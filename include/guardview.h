@@ -40,7 +40,7 @@ struct STEPVIEW {
 struct STEPGUARDVIEW {
     u8 unknown_0x0[0x26C];
     /* 0x26C */ struct GOALSTACK goalstack; /* STEP::pgoalstack() */
-    u8 unknown_0x274[0x2C0 - 0x274];
+    u8 unknown_0x294[0x2C0 - 0x294];
     /* 0x2C0 */ u64 grfsgs;
     u8 unknown_0x2C8[0x338 - 0x2C8];
     /* 0x338 */ s32 field_0x338;

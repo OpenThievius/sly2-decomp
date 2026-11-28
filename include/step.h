@@ -11,8 +11,9 @@
 #include "sly2.h"
 #include "po.h"
 #include "matrix3q.h"
+#include "goalstack.h"
 
-struct GOALSTACK;
+struct GEOM;
 
 struct STEP : PO {
     virtual void Slot82(int event, void *ppath, QW pos, QW tangent, QW posWorld); /* 82: func_00205008, func_00140C30 (JT); func_0019E950 passes 7, the PIPE and three quadwords;
@@ -31,18 +32,23 @@ struct STEP : PO {
     /* 0x1A8 */ f32 radHeading; /* ChooseJtSweepTarget, UpdateBinocHud (two readers); UpdateStep steers toward it */
     u8 unknown_0x1AC[0x4];
     /* 0x1B0 */ MATRIX3Q matHeading; /* SetStepRadTarget stores the rotation about the up axis; func_00209840 (GUARDHEADING) copies one in */
-    u8 unknown_0x1E0[0x14];
-    /* 0x1F4 */ f32 field_0x1F4; /* bevy_player_input_from_pad_cm */
-    u8 unknown_0x1F8[0x8];
+    /* 0x1E0 */ QW velLock; /* while fLock is 1, PresetStepAccel (slot 70) accelerates the linear velocity toward it; CarryThrow_SetState (on the JT)
+                               and func_00209618 (on a guard) store it, the first setting fLock to 1 with it */
+    /* 0x1F0 */ f32 spinRatio; /* SetStepSpinRatio stores its ratio here (InitStep passes 1) */
+    /* 0x1F4 */ f32 smpSpin[3]; /* the smoothing block (an SMP, three floats; sources declare SMP locally, so STEP keeps the floats) of the turn toward
+                                   radHeading: SetStepSpinRatio copies it from D_002C3CB8 and scales it, FixStepAngularVelocity passes it to RadSmooth,
+                                   PresetStepAccel to AccelSoTowardMatSmooth (the first two scaled by field_0x200); bevy_player_input_from_pad_cm reads
+                                   the first. Sly 1's STEP::smpSpin (sly1 include/step.h, CC0) */
     /* 0x200 */ f32 field_0x200; /* InitStep (STEP slot 7) sets 1.0 */
     /* 0x204 */ s32 field_0x204; /* func_00143C78 (JT slot 85) */
     /* 0x208 */ struct SO *psoSurface; /* what it stands on: func_00141588 (JT slot 97), UpdateJtStand */
     /* 0x20C */ f32 tJump; /* UpdateBentleyActive (from UpdateBentley, Bentley slot 16); UpdateStep stores the clock's time here while psoSurface is set */
-    u8 unknown_0x210[0x4];
+    /* 0x210 */ f32 zHullLowest; /* CloneStepHullGeom stores the smallest z of pgeomHull's vertices; AdjustStepXpVelocity smooths toward it */
     /* 0x214 */ f32 field_0x214; /* InitStep (STEP slot 7) sets -50 */
     /* 0x218 */ QW *ppos; /* the object's world position (a pointer to a quadword): AttachCrv_GetParam and Pipe_AddLoGrfEntry pass *ppos to the
                              curve search, GetJmpLaunchVelocity reads its z lane, the guard readers (UpdateGuard) copy it */
-    u8 unknown_0x21C[0x4];
+    /* 0x21C */ QW *pposBumper; /* CloneStepHullGeom points it at the hull vertex it adds field_0x214 above posLocal (ppos at the one at posLocal);
+                                   AddStepCustomXps picks ppos or this one. Named after Sly 1's STEP::pposBumper, the word after pposBase */
     /* 0x220 */ f32 field_0x220; /* InitMurray (Murray slot 7) sets 50; InitStep sets 30 */
     u8 unknown_0x224[0xC];
     union {
@@ -53,19 +59,21 @@ struct STEP : PO {
         /* 0x240 */ QW posLocal;      /* LoadStepFromBrx (slot 14) stores it, TranslateStepToPos reads it */
         /* 0x240 */ VECTOR vecLocal;  /* the same: LoadSlyFromBrx (Sly slot 14) sets it to (0, 0, -75); func_00141588 and FJtLandsWithin read its z */
     };
-    u8 unknown_0x250[0x10];
+    u8 unknown_0x250[0x8];
+    /* 0x258 */ struct GEOM *pgeomHull; /* CloneStepHullGeom takes the next of SO::ageom for it and clones the hull into it; AdjustStepNewXp,
+                                           AddStepCustomXps (PxpAdd's shape), UpdateStepPhys read it */
+    /* 0x25C */ struct GEOM *field_0x25C; /* UpdateStepPhys: when it and pgeomHull are both set, smooths its vertices into pgeomHull's frame
+                                             (reads its pxf, cfixed and vertex block as for pgeomHull) */
     /* 0x260 */ f32 field_0x260; /* PostGuardLoad (GUARD slot 15) */
     /* 0x264 */ s32 keyHull; /* PostStepLoad: key of the hull geometry (-1 = none) */
     /* 0x268 */ void *pasegDefault; /* the fallback of SetMurrayAnimBase and func_00135D80 (slot 90 of Murray and Bentley); PostStepLoad stores the hull geometry PpartFindAlo returns here */
-    u8 unknown_0x26C[0x4];
-    /* 0x270 */ s32 field_0x270; /* UpdateJt (JT slot 16) */
-    u8 unknown_0x274[0x20];
+    /* 0x26C */ struct GOALSTACK goalstack; /* the goal stack (goalstack.h): InitStep and CloneStep give it its owner, PostStepLoad allocates its goals;
+                                              GoalStack_Clear, GoalStack_PgoalFind, GoalStack_Update and GoalStack_HandleMessage take its address,
+                                              for a guard (OnGuardAdd, UpdateGuard) and for the player (UpdateJt, func_00141928) */
     /* 0x294 */ void *pcrv; /* func_0017C550, GoalGoto_SetState */
-    u8 unknown_0x298[0x28];
-    /* the goal stack (GOALSTACK, goals.h) lives in STEP's bytes at 0x26C (its count is field_0x270): GoalStack_Clear, GoalStack_PgoalFind,
-       GoalStack_Update and GoalStack_HandleMessage take its address, for a guard (OnGuardAdd, UpdateGuard) and for the player (UpdateJt,
-       func_00141928). STEP declares those bytes as unknown, so the stack is reached through this accessor. */
-    struct GOALSTACK *pgoalstack() { return (struct GOALSTACK *)((char *)this + 0x26C); }
+    /* 0x298 */ s32 fInvulnerable; /* FIsGuardInvulnerable (a guard) and ZapFInvulnerable (the JT) return true while it is set (two readers) */
+    u8 unknown_0x29C[0x24];
+    struct GOALSTACK *pgoalstack() { return &goalstack; }
 };
 
 #if defined(__mips__)
@@ -87,8 +95,15 @@ SLY2_OFFSET_CHECK(STEP, field_0x200, 0x200);
 SLY2_OFFSET_CHECK(STEP, field_0x214, 0x214);
 SLY2_OFFSET_CHECK(STEP, field_0x260, 0x260);
 SLY2_OFFSET_CHECK(STEP, pasegDefault, 0x268);
-SLY2_OFFSET_CHECK(STEP, field_0x270, 0x270);
-SLY2_OFFSET_CHECK(STEP, field_0x1F4, 0x1F4);
+SLY2_OFFSET_CHECK(STEP, goalstack, 0x26C);
+SLY2_OFFSET_CHECK(STEP, velLock, 0x1E0);
+SLY2_OFFSET_CHECK(STEP, spinRatio, 0x1F0);
+SLY2_OFFSET_CHECK(STEP, smpSpin, 0x1F4);
+SLY2_OFFSET_CHECK(STEP, zHullLowest, 0x210);
+SLY2_OFFSET_CHECK(STEP, pposBumper, 0x21C);
+SLY2_OFFSET_CHECK(STEP, pgeomHull, 0x258);
+SLY2_OFFSET_CHECK(STEP, field_0x25C, 0x25C);
+SLY2_OFFSET_CHECK(STEP, fInvulnerable, 0x298);
 SLY2_OFFSET_CHECK(STEP, fLock, 0x1A4);
 SLY2_OFFSET_CHECK(STEP, pcrv, 0x294);
 #endif

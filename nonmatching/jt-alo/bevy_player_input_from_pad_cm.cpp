@@ -183,7 +183,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
             SetStepRadTarget(psly, psly->pjoy->radStick);
         }
         QW vel = psly->Slot34();
-        float u = GLimitAbs(LaneZInGeneralRegister(vel) / (psly->field_0x1F4 * D_002BF35C), 1.0f);
+        float u = GLimitAbs(LaneZInGeneralRegister(vel) / (psly->smpSpin[0] * D_002BF35C), 1.0f);
         float g = D_002BF3CC * u;
         psly->field_0x2014 = GMax(0.0f, g);
         psly->field_0x202C = GMax(0.0f, -g);

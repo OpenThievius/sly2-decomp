@@ -13,6 +13,7 @@
 #define SLY2_GOALS_H
 #include "types.h"
 #include "guard.h"
+#include "goalstack.h"
 #ifdef __cplusplus
 #include "goal.h"
 #endif
@@ -37,12 +38,7 @@ struct JOY;
 #define GOAL_JT(goal) ((struct JTVIEW *)(goal)->pstep)
 #endif
 
-/* The goal stack, embedded in STEP at 0x26C (STEP::pgoalstack()): GoalStack_Push, GoalStack_PgoalFind, GoalStack_Clear */
-struct GOALSTACK {
-    u8 unknown_0x0[0x4];
-    /* 0x4 */ s32 count;                /* GoalStack_PgoalFind loops over it, GoalStack_Clear tests it */
-    /* 0x8 */ struct GOAL *apgoal[0];   /* GoalStack_PgoalFind, GoalStack_Clear (the first) */
-};
+/* The goal stack, embedded in STEP at 0x26C (STEP::goalstack): GOALSTACK, include/goalstack.h */
 
 /* A place a goal goes to or stands at, 0x20 bytes: func_001C1EC0 resolves it to a position (the curve's closest point to a given
    position, else the object's world position, else pos); func_002562A8 initializes one, SetGoalTarget hands one to a goal. */
