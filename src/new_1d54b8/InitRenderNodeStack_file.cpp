@@ -6,6 +6,7 @@
 #include "sly2.h"
 #include "alloc.h"
 #include "so.h"
+#include "sw.h"
 #include "include_asm.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
@@ -107,18 +108,16 @@ RTN *AllocRenderTreeNode()
 
 struct RTB { RTE aentry[3]; float x, y, z, radius; u64 bits; RTB *child; RTB *next; };
 
-struct TREE { u8 unknown_0x0[0x3E5C]; RTB *root; };
-
-extern "C" RTB *AllocRenderTreeNode(TREE *);
+extern "C" RTB *AllocRenderTreeNode(SW *);
 
 extern "C" float g_2a7870;
 
 static inline float GMin(float a, float b) { return a < b ? a : b; }
 
-extern "C" RTE *AddSphereToRenderTree(TREE *tree, QW pos, int grf, float radius, float sRadius)
+extern "C" RTE *AddSphereToRenderTree(SW *psw, QW pos, int grf, float radius, float sRadius)
 {
     RTE * result;
-    RTB *pblock = tree->root;
+    RTB *pblock = psw->prtbRoot;
     RTE *pfree;
     RTB *pb;
     if (pblock == 0)
@@ -164,7 +163,7 @@ extern "C" RTE *AddSphereToRenderTree(TREE *tree, QW pos, int grf, float radius,
         }
         if (pnext == 0) {
             if (pfree == 0) {
-                RTB *pnew = AllocRenderTreeNode(tree);
+                RTB *pnew = AllocRenderTreeNode(psw);
                 pb->next = pnew;
                 pfree = (RTE *)pnew;
             }

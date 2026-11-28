@@ -275,10 +275,7 @@ struct TCLIST { TIMEDCALL *phead; };
 
 extern TCLIST B_003E0E80;
 
-// What AddSwTimedCall reads of the world past sw.h: the counter of timed-call ids.
-struct SWG { u8 unknown_0x0[0x3D6C]; int cTimed; };
-
-extern SWG B_003DD490;
+extern SW B_003DD490;
 
 extern "C" void *PvAllocSlotheapImpl(void *);
 
@@ -294,7 +291,7 @@ TIMEDCALL *AddSwTimedCall(SW *psw, void *powner, CPair *ppair, float tFire)
     TIMEDCALL *pcall = (TIMEDCALL *)PvAllocSlotheapImpl(&psw->slotheapTimedcall);
     pcall->powner = powner;
     if (powner == 0)
-        pcall->idCall = ++B_003DD490.cTimed;
+        pcall->idCall = ++B_003DD490.idTimedcallLast;
     else
         pcall->idCall = -1;
     pcall->ppair = ppair;

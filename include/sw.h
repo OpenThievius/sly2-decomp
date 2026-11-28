@@ -34,6 +34,7 @@ struct JOY;
 struct LIGHT;
 struct FADE;
 struct HITFXDEF;
+struct RTB;
 
 /* A level's identity block, 0x40 bytes: a load request carries one at 4, the world keeps the current one at 0x3C40. Two blocks
    name the same level when their words 0x8 and 0x38, xored together, agree (ActivateWipe, RequestTransition). */
@@ -161,8 +162,9 @@ struct SW : BASIC {
     /* 0x3B4C */ struct SAVEPATH *psavepathReverseLookAround; /* "flags/fReverseLookAround" */
     /* 0x3B50 */ struct SAVEPATH *psavepathReverseAim; /* "flags/fReverseAim" */
     /* 0x3B54 */ struct SAVEPATH *psavepathAutosaveWarned; /* "flags/fAutosaveWarned" */
-    /* 0x3B58 */ struct SAVEPATH *apsavepathEpisodeDt[9]; /* "episode/<name>/dt" per episode */
-    /* 0x3B7C */ struct SAVEPATH *apsavepathEpisodePercent[9]; /* "episode/<name>/percent_complete" per episode */
+    /* 0x3B58 */ struct SAVEPATH *apsavepathEpisodeDt[9]; /* "episode/<name>/dt" per episode; read by UpdateEpsel, IrowLastEpselReplay */
+    /* 0x3B7C */ struct SAVEPATH *apsavepathEpisodePercent[9]; /* "episode/<name>/percent_complete" per episode; read by UpdateEpsel,
+                                                                IrowLastEpselReplay */
     /* 0x3BA0 */ HUDBLOT ahudblot[4]; /* InitSwHudBlots finds one blot object per entry (object ids D_002C3E70) and stores it in the first word */
     /* 0x3BD0 */ DL dlBlotModal; /* the modal blots: SetBlotModal (FFindDlEntry, AppendDlEntry, RemoveDlEntry), FBlotObscured walks it (B_003E1060,
                                    link 0xB4); Sw_Construct: InitDl ibDle 0xB4 */
@@ -201,9 +203,9 @@ struct SW : BASIC {
     /* 0x3D60 */ s32 field_0x3D60; /* func_001CDA80 counts its runs */
     /* 0x3D64 */ s32 frameLast; /* func_001CDA80 copies frame here when the two differ */
     /* 0x3D68 */ s32 idHitfxLast; /* func_00156548 increments it for each new hit effect */
-    u8 unknown_0x3D6C[0x4];
+    /* 0x3D6C */ s32 idTimedcallLast; /* AddSwTimedCall increments it for each ownerless timed call and gives it the new id */
     /* 0x3D70 */ s32 stamp; /* the pathzones' stamp: RemovePathzoneObstacle and the other pathzone functions of LoadSwPzgraphFromBrx_file (++ into
-                              PATHZONE::stamp), SetupDefaultPathzone (++ into ipathzone), CPathZone_LoadFromBrx (++ into its serial, own view) */
+                              PATHZONE::stamp), SetupDefaultPathzone (++ into ipathzone), CPathZone_LoadFromBrx (++ into its serial) */
     /* 0x3D74 */ s32 pzlinkChange; /* AddPzlinkHierarchy and RemovePzlinkHierarchy (PZLINK slots 11 and 12) agree: each adds 1 and copies it to ppzgraph->stamp */
     /* 0x3D78 */ s32 chandsOff;    /* SetHandsOff (+1; the first one calls AddGrfusr(2)), ClearHandsOff (-1; the last one calls RemoveGrfusr(2)),
                                       FSwHandsOff (> 0) */
@@ -226,15 +228,17 @@ struct SW : BASIC {
     /* 0x3E28 */ u8 vifParams[0x10]; /* reader: FlushRenderRecords (unpacked as one quadword to VU1 row 10) */
     /* 0x3E38 */ s32 field_0x3E38; /* AllocSwBuffers sets it when the load request has bit 0x20; UpdateCmLast, RestartAtTask test it */
     /* 0x3E3C */ s32 fDirectPacket; /* reader: FlushRenderRecords (nonzero: send the 0x25 direct packet) */
-    u8 unknown_0x3E40[0x4];
+    u8 unknown_0x3E40[0x4]; /* LoadGlobFromBrx tests it for zero (B_003E12D0, nonmatching): one reader */
     /* 0x3E44 */ SLOTHEAP field_0x3E44; /* Sw_Construct: 0x30-byte slots; func_001F2468 frees to it (B_003E12D4) */
-    u8 unknown_0x3E5C[0x4]; /* func_001F8668 tests it (B_003E12EC) before it adds or removes an object from the render tree: one reader */
+    /* 0x3E5C */ struct RTB *prtbRoot; /* the render tree's root block: AddSphereToRenderTree walks it from the world (Ghidra: called with
+                                          0x3DD490), func_001F8668 tests it (B_003E12EC) before it adds or removes an object from the tree,
+                                          func_0020E2B0 stores the word 0xC8 of the class-0x31 object it picks */
     /* 0x3E60 */ struct FADE *pfade; /* the screen fade: func_0020E338 creates it (PloNew class 0x74), WarpJtToSafePoint passes it to StartFade */
     /* 0x3E64 */ f32 field_0x3E64; /* Sw_Construct sets 128 */
     /* 0x3E68 */ f32 field_0x3E68; /* Sw_Construct sets 96 */
     /* 0x3E6C */ f32 field_0x3E6C; /* Sw_Construct sets 160 */
-    u8 unknown_0x3E70[0x30]; /* three HSV colours: func_001EA9F0 (B_003E1300, a VECTOR[3]) converts each to RGB with the alpha at 0x3E64 + 4i; one
-                                reader */
+    /* 0x3E70 */ QW ahsvClut[3]; /* the three HSV colours of the CLUT func_001EA9F0 builds: it converts each to RGB (B_003E1300, a VECTOR[3],
+                                    in the SW method func_001EA9F0) and pairs it with the alpha at 0x3E64 + 4i */
     /* 0x3EA0 */ u64 gs; /* a GS register value, func_001EA9F0 */
     /* 0x3EA8 */ s32 fGsDirty; /* readers: FlushRenderRecords (clears it, then func_001EA9F0), fun_00210978 */
     /* 0x3EAC */ struct JOY *pvjoyFirst; /* a list linked at 0x84: UpdateSw calls UpdateVjoy on each; Sw_Construct's InitSl gives the link */
@@ -306,7 +310,8 @@ struct SW : BASIC {
     /* 0x4590 */ u32 grfLightSlotFree[8];   /* RemoveLightFromSw sets the bit of a freed light slot */
     /* 0x45B0 */ DL dlObstacleGroup; /* the obstacle groups: Obstacle_Init_file appends each (B_003E1A40); Sw_Construct: InitDl ibDle 0x1D0 */
     /* 0x45BC */ DL dlObstacle; /* the obstacles: Obstacle_Init_file appends, finds, removes and empties them (B_003E1A4C); Sw_Construct: InitDl ibDle 0x1E0 */
-    /* 0x45C8 */ struct LO *ploPathzoneDefault; /* func_001C10C8 creates the default pathzone (PloNew class 0x11) and keeps it here until the graph exists */
+    /* 0x45C8 */ struct LO *ploPathzoneDefault; /* func_001C10C8 creates the default pathzone (PloNew class 0x11) and keeps it here until the graph exists;
+                                                  CPathZone_LoadFromBrx stores the zone of kind 0x2CA */
     /* 0x45CC */ struct PZGRAPH *ppzgraph; /* AddSoLoHierarchy */
     /* 0x45D0 */ f32 field_0x45D0[3]; /* Sw_Construct: a slope and offset from the constants D_002C3E60 to D_002C3E6C, then 0 */
     u8 unknown_0x45DC[0x4];
@@ -328,9 +333,10 @@ struct SW : BASIC {
     /* 0x474C */ f32 tGuardsFrozen; /* SetSwGuardsFrozen */
     /* 0x4750 */ f32 field_0x4750; /* Sw_Construct sets -60, as it sets tL3; UpdateCplook reads it through a local view (tLook) */
     /* 0x4754 */ f32 tL3; /* func_00140338 */
-    u8 unknown_0x4758[0x4];
+    /* 0x4758 */ f32 tNoticeNext; /* HandleJtMessage sets it to the clock plus g_2bcc94 (Ghidra, as DAT_003e1be8); GoalNotice_Update acts only
+                                     once the clock has reached it (B_FLT_003E1BE8): two readers agree */
     /* 0x475C */ f32 sTimeScale; /* StartSwAmbSfx adds it to the pitch */
-    u8 unknown_0x4760[0x4]; /* PostClueLoad hands out the next clue serial number from it (through its own view): one reader */
+    /* 0x4760 */ s32 serialClueNext; /* PostClueLoad hands out the next clue serial number from it (B_003DD490, post-increment) */
     /* 0x4764 */ s32 cclueFound; /* InitSwHudBlots stores CcluesFound(); func_001C8AF0, BindTextCounts */
     /* 0x4768 */ s32 cclueMax; /* the clues to find: InitSwHudBlots stores func_001C7D00()'s result, func_001C8AF0 compares cclueFound with it,
                                  BindTextCounts prints both ("%d/%d") */
@@ -508,5 +514,10 @@ SLY2_OFFSET_CHECK(SW, tEmit, 0x476C);
 SLY2_OFFSET_CHECK(SW, pfade, 0x3E60);
 SLY2_OFFSET_CHECK(SW, cclueMax, 0x4768);
 SLY2_OFFSET_CHECK(SW, phitfxdef2C7, 0x4034);
+SLY2_OFFSET_CHECK(SW, idTimedcallLast, 0x3D6C);
+SLY2_OFFSET_CHECK(SW, prtbRoot, 0x3E5C);
+SLY2_OFFSET_CHECK(SW, ahsvClut, 0x3E70);
+SLY2_OFFSET_CHECK(SW, tNoticeNext, 0x4758);
+SLY2_OFFSET_CHECK(SW, serialClueNext, 0x4760);
 #endif
 #endif

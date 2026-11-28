@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "so.h"
-struct LEVEL { u8 unknown_0x0[0x3E5C]; int value; void *plo; };
-extern "C" int CploFindSwObjectsByClass(LEVEL *, int, int, int, int, SO **);
+#include "sw.h"
+extern "C" int CploFindSwObjectsByClass(SW *, int, int, int, int, SO **);
 extern "C" void SetLoGrfzon(SO *, int);
 
-void func_0020E2B0(LEVEL *plevel)
+void func_0020E2B0(SW *psw)
 {
     SO *apso[16];
-    int count = CploFindSwObjectsByClass(plevel, 5, 0x31, 0, 16, apso);
+    int count = CploFindSwObjectsByClass(psw, 5, 0x31, 0, 16, apso);
     int best = 0;
     SO *pbest = 0;
     int i;
@@ -20,7 +20,7 @@ void func_0020E2B0(LEVEL *plevel)
         }
     }
     if (pbest) {
-        plevel->value = pbest->field_0xC8;
+        psw->prtbRoot = (RTB *)pbest->field_0xC8;
         SetLoGrfzon(pbest, 0xFF);
     }
 }

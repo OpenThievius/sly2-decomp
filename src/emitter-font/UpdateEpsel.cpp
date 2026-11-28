@@ -1,9 +1,9 @@
 #include "types.h"
+#include "sw.h"
 struct CRef_15CF30 { int tag; union { float g; int n; }; int p2; int p3; };
 struct EPSEL {
     u8 unknown_0x0[0x110]; int episode; int target; int last; int mode; int sub; int pad124; int replay; int hintState; float hintSince;
 };
-struct SW_15CF30 { u8 unknown_0x0[0x3B58]; int asaveWarp[9]; int asaveCoins[9]; };
 extern "C" {
 int CGc_FFindScreen(void *);
 void CRef_Destruct(CRef_15CF30 *);
@@ -13,10 +13,10 @@ int IrowLastEpselReplay(EPSEL *);
 int LabelFromEpselMode(EPSEL *);
 void *NewEmitter(int);
 int PdescFromEpisode(int);
-void *PloFindSwObject_thunk(SW_15CF30 *, int, int, int);
+void *PloFindSwObject_thunk(SW *, int, int, int);
 void QueueMovie(void *, int);
 void RefGetGameSaveValue(CRef_15CF30 *, int, void *);
-void RequestTransition(SW_15CF30 *, int, int, int, int, int);
+void RequestTransition(SW *, int, int, int, int, int);
 void SetEmitterUnpositioned(void *, void *);
 void SetEpselHint(EPSEL *, int);
 void SetEpselMode(EPSEL *, int, int);
@@ -31,7 +31,7 @@ extern char B_002F66B0[];
 extern char B_003D4A60[];
 extern char B_003D9ED0[];
 extern char B_003DA4F0[];
-extern SW_15CF30 B_003DD490;
+extern SW B_003DD490;
 extern int D_002BE200[];
 extern int D_002BE248[];
 extern int D_002BE26C;
@@ -91,7 +91,7 @@ void UpdateEpsel(EPSEL *self)
         switch (self->hintState) {
         case 0: {
             int hint = D_002BE248[self->episode];
-            int saved = B_003DD490.asaveCoins[self->episode];
+            int saved = (int)B_003DD490.apsavepathEpisodePercent[self->episode];
             int shown = 0;
             if ((saved != 0 && !(GetSaveInt_15CF30(saved) < 100)) || D_002BE26C != 0)
                 shown = 1;
@@ -161,7 +161,7 @@ void UpdateEpsel(EPSEL *self)
         break;
     case 10:
         if (!FBlotLabelPlaying(self, label)) {
-            int saved = B_003DD490.asaveWarp[self->episode];
+            int saved = (int)B_003DD490.apsavepathEpisodeDt[self->episode];
             int warp = 0;
             if (saved != 0) {
                 warp = 1;

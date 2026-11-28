@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "sw.h"
 struct CBinaryInputStream;
 struct AllocRequest { int size; int alignment; };
 struct PathVertex;
@@ -20,7 +21,6 @@ struct CPathZone {
     char fieldF8[0x114 - 0xF8];
     int serial;
 };
-struct GameWorld { char field0000[0x3D70]; int serial; char field3D74[0x45C8 - 0x3D74]; CPathZone *pathZone; };
 extern "C" {
 void LoadXfmFromBrx(void *, CBinaryInputStream *);
 void *PvAllocSwClearImpl__Fi(AllocRequest *);
@@ -30,8 +30,8 @@ float F32Read__18CBinaryInputStream(CBinaryInputStream *);
 int U16Read__18CBinaryInputStream(CBinaryInputStream *);
 int U8Read__18CBinaryInputStream(CBinaryInputStream *);
 void HookupCg__FP2CG(void *);
-extern GameWorld B_003DD490;
 }
+extern SW B_003DD490;
 // Both loops are plain `for` loops with their own counters: gcc splits the first iteration of the vertex loop itself (a hand-split `k = i +
 // 1` / do-while is not needed), and the edge loop's 3-slot countdown has its own counter, since reusing the vertex loop's inner counter
 // swapped $s1 and $s2.
@@ -85,7 +85,7 @@ extern "C" void CPathZone_LoadFromBrx(CPathZone *zone, CBinaryInputStream *strea
     }
     HookupCg__FP2CG(&zone->vertexCount);
     if (zone->kind == 0x2CA)
-        B_003DD490.pathZone = zone;
-    B_003DD490.serial++;
-    zone->serial = B_003DD490.serial;
+        B_003DD490.ploPathzoneDefault = (LO *)zone;
+    B_003DD490.stamp++;
+    zone->serial = B_003DD490.stamp;
 }
