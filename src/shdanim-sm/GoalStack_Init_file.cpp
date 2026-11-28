@@ -124,11 +124,11 @@ extern "C" void func_001EEFC0(GOAL *self) {
         if (FIsBasicDerivedFrom((int)self->pstep, 0x38) != 0) {
             AddGuardBusyGoal((int)self->pstep);
         }
-        GOALLINK *node = self->plink;
+        GOAL *node = self->plink;
         if (node != 0) {
             do {
-                node->count = node->count + 1;
-                node = node->next;
+                node->cActiveLinked = node->cActiveLinked + 1;
+                node = node->plink;
             } while (node != 0);
         }
     }
@@ -142,24 +142,18 @@ extern "C" void func_001EF038(GOAL *owner) {
         if (FIsBasicDerivedFrom((int)owner->pstep, 0x38) != 0) {
             RemoveGuardBusyGoal((int)owner->pstep);
         }
-        GOALLINK *link = owner->plink;
+        GOAL *link = owner->plink;
         if (link != 0) {
             do {
-                link->count = link->count - 1;
-                link = link->next;
+                link->cActiveLinked = link->cActiveLinked - 1;
+                link = link->plink;
             } while (link != 0);
         }
     }
 }
 
-/* the goal's word at 0x20, which func_001EF0A8 tests */
-struct GOALCOUNT {
-    u8 unknown_0x0[0x20];
-    s32 count;
-};
-
-extern "C" s32 func_001EF0A8(GOALCOUNT *goal) {
-    return goal->count > 0;
+extern "C" s32 func_001EF0A8(GOAL *goal) {
+    return goal->cActiveLinked > 0;
 }
 
 extern "C" {
