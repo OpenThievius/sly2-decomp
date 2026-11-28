@@ -499,7 +499,7 @@ extern "C" void func_001CB518(SO *so, void *pool)
 {
     func_001CB4E0_1CB518(so, pool);
     func_001F7A68(so, 0);
-    so->islot = -1;
+    so->globset.field_0x4C = -1;
     int link = 0;
     if (so->pphys != 0)
         link = (sptr)so->pphys->plink;

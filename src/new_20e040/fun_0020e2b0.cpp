@@ -14,13 +14,13 @@ void func_0020E2B0(SW *psw)
     int i;
     for (i = 0; i < count; i++) {
         SO *pso = apso[i];
-        if (best < pso->field_0xB8) {
-            best = pso->field_0xB8;
+        if (best < pso->globset.cglob) {
+            best = pso->globset.cglob;
             pbest = pso;
         }
     }
     if (pbest) {
-        psw->prtbRoot = (RTB *)pbest->field_0xC8;
+        psw->prtbRoot = (RTB *)pbest->globset.abndnode;
         SetLoGrfzon(pbest, 0xFF);
     }
 }

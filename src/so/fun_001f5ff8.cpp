@@ -2,9 +2,9 @@
 #include "so.h"
 extern "C" GLOBENTRY *func_001F5FF8(SO *so, int key)
 {
-    for (int index = 0; index < so->field_0xB8; index++) {
-        if (so->field_0xC0[index].oid == key)
-            return &so->field_0xC0[index];
+    for (int index = 0; index < so->globset.cglob; index++) {
+        if (so->globset.aglobi[index].oid == key)
+            return &so->globset.aglobi[index];
     }
     return 0;
 }

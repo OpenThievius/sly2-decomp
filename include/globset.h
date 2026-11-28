@@ -1,16 +1,19 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* GLOBSET, the globset an SO embeds at 0x80 (so.h field_0x80: func_001F3CC8 and CSo_LoadFromBrx pass its address). Only its
-   constructor is known: GLOBSET::GLOBSET (0x167310, mangled __7GLOBSET) sets the word at 0x4C to -1 and returns its argument;
-   the inlined constructor chains of SO-derived classes call it out of line (the factories of new_100008, ConstructGuard,
-   ConstructSly, ConstructMurray, func_00112100). Its real size is not known: the struct below holds the known part only, so a
-   view that reaches past it (0x174 of an SO-derived instance) pads with unknown_0xOFF arrays after it. C and C++. */
+/* GLOBSET, the globset an SO embeds at 0x80 (so.h SO::globset: func_001F3CC8, CSo_LoadFromBrx and func_001CD9E0 pass its address).
+   GLOBSET::GLOBSET (0x167310, mangled __7GLOBSET) sets the word at 0x4C to -1 and returns its argument; the inlined constructor
+   chains of SO-derived classes call it out of line (the factories of new_100008, ConstructGuard, ConstructSly, ConstructMurray,
+   func_00112100). Its real size is not known: the struct below holds the known part only (SO keeps a word of its own at 0xD0 and
+   CloneGlobset clears the word at 0x58, which may belong to it), so a view that reaches past it (0x174 of an SO-derived instance)
+   pads with unknown_0xOFF arrays after it. C and C++. */
 #ifndef SLY2_GLOBSET_H
 #define SLY2_GLOBSET_H
 #include "types.h"
 
 struct ALO;
 struct GLOBREC;
-struct GLOBINFO;
+struct SAA;
+struct XF;
+struct GEOM;
 
 /* one glob's bound, 0x18 bytes each (GLOBSET::asubglob): LoadGlobsetFromBrx reads it from the stream (the center, then the radius, a
    word and a distance that defaults by the glob's type); func_0016EF00 resets one to the world center with radius 1e6 */
@@ -21,6 +24,18 @@ typedef struct SUBGLOB {
     /* 0x14 */ u32 field_0x14;     /* LoadGlobsetFromBrx (U32Read) */
 } SUBGLOB;
 
+/* one glob's state, 0x28 bytes each (GLOBSET::aglobi): func_001F5FF8 looks one up by its oid; func_001F6978, func_001F69F8
+   (ShowHideLoGlob) and func_001F6A68 clear or set flag 0x800 of grf and bit 50 of its geom's word 0x10 (GEOM::grf);
+   LoadGlobsetFromBrx fills oid, pxf and that flag (its own view names the bits of grf) */
+typedef struct GLOBENTRY {
+    /* 0x0 */ s32 oid;             /* LoadGlobsetFromBrx (S32Read), func_001F5FF8, func_001F6978 compare it */
+    /* 0x4 */ struct XF *pxf;      /* LoadGlobsetFromBrx: what the owner's slot 51 (PxfFromRef) returns for the glob's shape id */
+    u8 unknown_0x8[0x4];
+    /* 0xC */ s32 grf;             /* flag 0x800: LoadGlobsetFromBrx (from the stream), func_001F6978, func_001F69F8, func_001F6A68 */
+    u8 unknown_0x10[0x14];
+    /* 0x24 */ struct GEOM *pgeom; /* func_001F6978, func_001F69F8, func_001F6A68 */
+} GLOBENTRY;
+
 typedef struct GLOBSET {
     /* 0x00 */ struct ALO *palo;   /* its owner: LoadGlobsetFromBrx stores it (and asks it for transforms through SO slot 51), func_0016EF00
                                       takes it out of the render tree (RemoveAloFromRenderTree) */
@@ -30,17 +45,23 @@ typedef struct GLOBSET {
                                       embed it at 8-aligned offsets */
     u8 unknown_0x1C[0x4];
     /* 0x20 */ f32 radius;         /* LoadGlobsetFromBrx (F32Read), func_0016EF00 (1e6) */
-    /* 0x24 */ s32 field_0x24;     /* LoadGlobsetFromBrx: the count of the ids at field_0x28 */
-    /* 0x28 */ s32 *field_0x28;    /* the ids (func_001ED7A8's results) */
-    /* 0x2C */ s32 field_0x2C;     /* a count: LoadGlobsetFromBrx */
-    /* 0x30 */ s32 *field_0x30;    /* its words (S32Read) */
-    /* 0x34 */ s32 field_0x34;     /* LoadGlobsetFromBrx sets 0 */
-    /* 0x38 */ s32 cglob;          /* LoadGlobsetFromBrx (S16Read; a skipped glob lowers it) */
+    /* 0x24 */ s32 cpsaa;          /* LoadGlobsetFromBrx (U8Read); SetAloScrollingMasterSpeeds, func_001F8038, SetAloEyesClosed and
+                                      func_001F8198 walk apsaa this far (Sly 1's GLOBSET::cpsaa: source:sly1-decomp include/glob.h,
+                                      AGPL-3.0; name only) */
+    /* 0x28 */ struct SAA **apsaa; /* LoadGlobsetFromBrx fills it with func_001ED7A8's results (SAA *); the four readers above test each
+                                      with FIsBasicDerivedFrom (0x8E, 0x8F: SAA classes) (Sly 1's GLOBSET::apsaa: source:sly1-decomp
+                                      include/glob.h, AGPL-3.0; name only) */
+    /* 0x2C */ s32 coid;           /* LoadGlobsetFromBrx (U8Read); SetAloSelectedOid: the count of aoid */
+    /* 0x30 */ s32 *aoid;          /* LoadGlobsetFromBrx (S32Read each); SetAloSelectedOid looks the oid up in it */
+    /* 0x34 */ s32 selected;       /* LoadGlobsetFromBrx and func_001F8238 set 0; SetAloSelectedOid 0 or -(index in aoid + 3) */
+    /* 0x38 */ s32 cglob;          /* LoadGlobsetFromBrx (S16Read; a skipped glob lowers it); func_001F5FF8, func_001F6978, func_001F69F8,
+                                      func_001F6A68 walk aglobi this far */
     /* 0x3C */ struct GLOBREC *aglob;   /* 0x14 bytes each: LoadGlobsetFromBrx and LoadGlobsetBndTreeFromBrx (its own view calls it asubglobi) */
-    /* 0x40 */ struct GLOBINFO *aglobi; /* 0x28 bytes each: the same two (the second's view calls it asubglob) */
+    /* 0x40 */ GLOBENTRY *aglobi;  /* 0x28 bytes each: the same two (the second's view calls it asubglob), the four above */
     /* 0x44 */ SUBGLOB *asubglob;  /* LoadGlobsetFromBrx allocates it unless the record says there are none; func_0016EF00 indexes it */
-    /* 0x48 */ void *abndnode;     /* LoadGlobsetBndTreeFromBrx */
-    /* 0x4C */ s32 field_0x4C; /* GLOBSET::GLOBSET sets it to -1 */
+    /* 0x48 */ void *abndnode;     /* LoadGlobsetBndTreeFromBrx; func_001B4478 renders the globset through a node stack when it is set */
+    /* 0x4C */ s32 field_0x4C;     /* GLOBSET::GLOBSET and func_001CB518 (SO's slot 26) set it to -1; func_001CD9E0 calls func_001681F8 on
+                                      the globset only while it differs from SW::frame */
 #ifdef __cplusplus
     GLOBSET();
 #endif

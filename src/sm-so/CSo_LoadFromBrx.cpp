@@ -38,7 +38,7 @@ extern "C" void CSo_LoadFromBrx(SO *pso, Bis *pbis)
     ALLOCREQ req;
     LoadAloFromBrx(pso, pbis);
     int grfzon = U32Read__18CBinaryInputStream(pbis);
-    LoadGlobsetFromBrx(&pso->field_0x80, pso, pbis);
+    LoadGlobsetFromBrx(&pso->globset, pso, pbis);
     int extra = pso->Slot63();
     int count = S16Read__18CBinaryInputStream(pbis);
     req.cb = (count + extra) * 0xB0;
@@ -95,7 +95,7 @@ extern "C" void CSo_LoadFromBrx(SO *pso, Bis *pbis)
         pso->Slot64();
     }
     LoadOptionsFromBrx__FPvP18CBinaryInputStream(pso, pbis);
-    if (pso->field_0xB8 != 0) {
+    if (pso->globset.cglob != 0) {
         u32 grf = pso->grfSw;
         if ((grf ^ 1) & 1) {
             pso->pgrfentry->grf |= 8;

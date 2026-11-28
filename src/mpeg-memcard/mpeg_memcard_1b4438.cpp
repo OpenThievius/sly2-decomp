@@ -22,11 +22,11 @@ extern "C" void RenderGlobset(void *, int, int, float, float);
 void func_001B4478(SO *arg0) {
     char sp[0x410];
 
-    if (arg0->field_0xC8 != 0) {
+    if (arg0->globset.abndnode != 0) {
         InitRenderNodeStack(sp);
-        RenderGlobsetTree(sp, &arg0->field_0x80);
+        RenderGlobsetTree(sp, &arg0->globset);
     } else {
-        RenderGlobset(&arg0->field_0x80, 0, 0, 1.0f, 1.0f);
+        RenderGlobset(&arg0->globset, 0, 0, 1.0f, 1.0f);
     }
 }
 
