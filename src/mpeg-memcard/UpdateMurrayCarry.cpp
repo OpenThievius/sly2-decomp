@@ -7,11 +7,6 @@
 #include "asega.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-/* The word at 0x1438 of the player that the throw test reads (murray.h has it as unknown); only this function reads it. */
-struct MURRAYTHROWVIEW {
-    u8 unknown_0x0[0x1438];
-    s32 field_0x1438;
-};
 union VU_SCALE { QW q; VECTOR v; };
 
 extern "C" {
@@ -46,7 +41,7 @@ void UpdateMurrayCarry(MURRAY *pmurray)
                     SetJmpState(pmurray->PvJmp(), 0xF, 0, 0);
                 } else if (FButtonPressedWithin(pmurray->pjoy, 0xA0, 0.0f)) {
                     SetMurrayState(pmurray, 7);
-                } else if (FButtonPressedWithin(pmurray->pjoy, 0x10, 0.0f) && ((MURRAYTHROWVIEW *)pmurray)->field_0x1438) {
+                } else if (FButtonPressedWithin(pmurray->pjoy, 0x10, 0.0f) && pmurray->pasegThrow) {
                     pmurray->field_0x143C = 0;
                     SetMurrayState(pmurray, 8);
                 } else if (GrfbtnVjoyPressedWithin(pmurray->pjoy, 0x400, 0.15f) && pmurray->FCanUseGadget(3)) {

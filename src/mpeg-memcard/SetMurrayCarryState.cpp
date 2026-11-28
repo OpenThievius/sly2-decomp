@@ -12,13 +12,10 @@ void ApplyAsegToHandle(float, float, void *, void *, int, void *);
 void func_001F1448(void *, void *, int, int, void *);
 extern QW g_2a2dd0;
 }
-/* What SetMurrayCarryState reads of the player past the fields of murray.h: the time of the last state change and the three
-   animation bindings of the carry states (the last two inside the carry blend part, one reader each: a view). The phase of the
-   carry blend is STEP::uPhase. */
+/* What SetMurrayCarryState reads of the player past the fields of murray.h: the three animation bindings of the carry states
+   (inside the carry blend part, one reader each: a view). The phase of the carry blend is STEP::uPhase. */
 struct MURRAYCARRYVIEW {
-    u8 unknown_0x0[0x145C];
-    f32 tStateChange;
-    u8 unknown_0x1460[0x4];
+    u8 unknown_0x0[0x1464];
     void *pasegState1;
     u8 unknown_0x1468[0xA8];
     void *psm;
@@ -47,7 +44,7 @@ void SetMurrayCarryState(MURRAY *m, int carrys)
     void *psm = 0;
     int grfapl = 1;
     float tStart = 0.0f;
-    view->tStateChange = g_2dded0.t;
+    m->tCarryStateChange = g_2dded0.t;
     switch (carrys) {
     case 0:
         SetXfKind(m, m->pxfLinear, 1);

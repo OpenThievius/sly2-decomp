@@ -1,12 +1,10 @@
 #include "murray.h"
 #include "joy.h"
 #include "types.h"
-/* two words of Murray's state machine that func_001B8EC0 alone reads (the state's start time after field_0x1840, and the jumper at 0x1900
-   in the part InitMurray hands to func_0020BD78): a local view of murray.h's MURRAY */
+/* the word of Murray's state machine that func_001B8EC0 alone reads (the jumper at 0x1900 in the part InitMurray hands to
+   func_0020BD78): a local view of murray.h's MURRAY */
 struct MURRAYJUMPVIEW {
-    u8 unknown_0x0[0x1844];
-    /* 0x1844 */ f32 tState;
-    u8 unknown_0x1848[0xB8];
+    u8 unknown_0x0[0x1900];
     /* 0x1900 */ s32 jumper;
 };
 extern "C" {
@@ -31,7 +29,7 @@ void func_001B8EC0(MURRAY *self) {
                 SetMurrayState(self, 0);
             } else if (self->field_0x1908 != 0) {
                 func_001B8D30(self, 2);
-            } else if (self->field_0x1AC0 == 0 && Ld(&RO_002C0A30) < g_2dded0 - ((MURRAYJUMPVIEW *)self)->tState) {
+            } else if (self->field_0x1AC0 == 0 && Ld(&RO_002C0A30) < g_2dded0 - self->field_0x1844) {
                 func_001B8D30(self, 3);
             }
             break;
@@ -46,7 +44,7 @@ void func_001B8EC0(MURRAY *self) {
         case 3:
             if ((int)self->field_0x1030 == 0 || FAsegaGone((int)self->field_0x1030) != 0) {
                 SetMurrayState(self, 0);
-            } else if (Ld(&RO_002C0A34) < g_2dded0 - ((MURRAYJUMPVIEW *)self)->tState) {
+            } else if (Ld(&RO_002C0A34) < g_2dded0 - self->field_0x1844) {
                 JOY *target = self->pjoy;
                 if (target->vjoym == 1 && target->uStick > 0.0f) SetMurrayState(self, 0);
             }

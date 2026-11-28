@@ -109,9 +109,6 @@ extern "C" JT *g_2e1e40;
 
 extern "C" MURRAY *g_2f7900;
 
-/* the one field of MURRAY (0x1974) that UpdateJmpBodyState reads: local view, one reader */
-struct MURRAYCARRYVIEW { u8 unknown_0x0[0x1974]; void *pasegCarryThrow; };
-
 extern "C" QW PosLoWorld(void *);
 
 extern "C" void bevy_player_19c828(JMP *);
@@ -272,7 +269,7 @@ extern "C" void UpdateJmpBodyState(JMP *pjmp)
             break;
         case 18:
             if (pjmp->pjt->pxfLinear->tArrive -
-                        TFindAsegLabel__FP4ASEG3OID(((MURRAYCARRYVIEW *)g_2f7900)->pasegCarryThrow, 0x1C7) <=
+                        TFindAsegLabel__FP4ASEG3OID(g_2f7900->pasegCarryThrow, 0x1C7) <=
                     g_2dded0.t &&
                 g_2f7900->stateCarry != 3) {
                 CarryThrow_SetState(g_2f7900->PvCarry(), 3);
