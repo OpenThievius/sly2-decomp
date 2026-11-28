@@ -2,7 +2,8 @@
 /* SLOTSO: class 96 of retail's class table, 0x250 bytes, derived from SO (include/so.h). Its vtable holds UpdateSlotSo (slot 16),
    AccelSlotSoRotation (70), FAbsorbSlotSoWkr (75) and its init function func_001B0B78 (7); the functions named *SlotSo* take it.
    The name is ours, from those functions. A field here is read by a matched method of this class at that offset, and no matched
-   function reads the offset differently; the readers are listed. C++ only. */
+   function reads the offset differently; the readers are listed (pcrvFlee and tState only by methods not matched yet, as their
+   comments say). C++ only. */
 #ifndef SLY2_SLOTSO_H
 #define SLY2_SLOTSO_H
 #include "so.h"
@@ -37,7 +38,10 @@ struct SLOTSO : SO {
     /* 0x164 */ f32 field_0x164;       /* func_001B0B78 sets it to 10 */
     /* 0x168 */ f32 dtFade;            /* UpdateSlotSo; func_001B0B78 sets it to 1 */
     /* 0x16C */ struct CRV *pcrvWander; /* UpdateSlotSo, func_001B0D90 */
-    u8 unknown_0x170[0x4];
+    /* 0x170 */ struct CRV *pcrvFlee; /* the curve of state 4 (flee in data/names/proposals): SetSlotSoState passes it to
+                                       FindCrvClosestPointAll and SMaxCrv when it enters state 4 (flees from the nearest player
+                                       when it is 0), SteerSlotSoAlongCrv steers along it in state 4 as along pcrvWander in state 1
+                                       (both unmatched; read from retail's code) */
     /* 0x174 */ f32 uWander;           /* func_001B0D90: the position along pcrvWander */
     /* 0x178 */ f32 duWander;          /* func_001B0D90 */
     /* 0x17C */ SLOTDEF aslot[6];      /* func_001B0B78 fills six entries (oid -1, def from a table); entry 3's second word is the
@@ -52,7 +56,7 @@ struct SLOTSO : SO {
     /* 0x1E0 */ ROWS3 rotation;        /* SetSlotSoHeading: the rotation LoadRotateMatrixRad builds from the heading */
     /* 0x210 */ SMP smp;               /* SetSlotSoSmp */
     /* 0x220 */ s32 state;             /* UpdateSlotSo, FAbsorbSlotSoWkr; func_001B0B78 sets it to -1 */
-    u8 unknown_0x224[0x4];
+    /* 0x224 */ f32 tState;            /* SetSlotSoState (unmatched) stores the clock (g_2dded0) at every change of state */
     /* 0x228 */ f32 tNext;             /* UpdateSlotSo */
     /* 0x22C */ f32 tFade;             /* UpdateSlotSo */
     /* 0x230 */ s32 field_0x230;      /* func_001B0B78 sets it to -1 */
@@ -63,6 +67,7 @@ struct SLOTSO : SO {
 SLY2_SIZE_CHECK(SLOTSO, 0x250);
 SLY2_OFFSET_CHECK(SLOTSO, dtFade, 0x168);
 SLY2_OFFSET_CHECK(SLOTSO, pcrvWander, 0x16C);
+SLY2_OFFSET_CHECK(SLOTSO, pcrvFlee, 0x170);
 SLY2_OFFSET_CHECK(SLOTSO, uWander, 0x174);
 SLY2_OFFSET_CHECK(SLOTSO, aslot, 0x17C);
 SLY2_OFFSET_CHECK(SLOTSO, field_0x1CC, 0x1CC);
@@ -74,6 +79,7 @@ SLY2_OFFSET_CHECK(SLOTSO, radHeading, 0x1D8);
 SLY2_OFFSET_CHECK(SLOTSO, rotation, 0x1E0);
 SLY2_OFFSET_CHECK(SLOTSO, smp, 0x210);
 SLY2_OFFSET_CHECK(SLOTSO, state, 0x220);
+SLY2_OFFSET_CHECK(SLOTSO, tState, 0x224);
 SLY2_OFFSET_CHECK(SLOTSO, tNext, 0x228);
 SLY2_OFFSET_CHECK(SLOTSO, tFade, 0x22C);
 #endif
