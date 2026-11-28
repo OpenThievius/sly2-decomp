@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// 0x12D210 FUN_0012d210
-struct LOOKAT_12D210 {
-    unsigned char unknown_0x0[0x70];
-    int field_0x70;
-    int field_0x74;
-};
+// 0x12D210 FUN_0012d210: the look-at act's slot 2 (vtable D_002CA7E0) forgets its target
+#include "types.h"
+#include "act.h"
 
-void FUN_0012D210(LOOKAT_12D210 *plookat)
+void FUN_0012D210(ACT2 *pact)
 {
-    plookat->field_0x70 = 0;
-    plookat->field_0x74 = 0;
+    pact->ploTarget = 0;
+    pact->fTracking = 0;
 }

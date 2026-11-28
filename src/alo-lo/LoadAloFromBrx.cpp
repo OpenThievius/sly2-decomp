@@ -88,14 +88,14 @@ extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
                 fresh->act.vtable = D_002CA7E0;
                 actB = fresh;
                 actB->act.xfk = S8Read__18CBinaryInputStream(pbis);
-                actB->field_0x60 = F32Read__18CBinaryInputStream(pbis);
-                func_00117F90(pbis, &actB->clq30);
-                func_00117FB0(pbis, &actB->lm50);
-                func_00117F90(pbis, &actB->clq40);
-                func_00117FB0(pbis, &actB->lm58);
-                actB->field_0x64 = S8Read__18CBinaryInputStream(pbis);
-                actB->field_0x68 = S8Read__18CBinaryInputStream(pbis);
-                actB->field_0x6C = S32Read__18CBinaryInputStream(pbis);
+                actB->sLookat = F32Read__18CBinaryInputStream(pbis);
+                func_00117F90(pbis, &actB->clqPan);
+                func_00117FB0(pbis, &actB->lmPan);
+                func_00117F90(pbis, &actB->clqTilt);
+                func_00117FB0(pbis, &actB->lmTilt);
+                actB->priorityLookat = S8Read__18CBinaryInputStream(pbis);
+                actB->priorityRest = S8Read__18CBinaryInputStream(pbis);
+                actB->oidTarget = S32Read__18CBinaryInputStream(pbis);
             }
             hasC = flags & 0x10;
             if (hasC) {
@@ -146,14 +146,14 @@ extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
                 actA->act.palo = palo;
                 actA->act.pxf = rec;
                 actA->act.priority = -1;
-                actA->vec20 = GetXfDofValue(rec, rec);
+                actA->posTarget = GetXfDofValue(rec, rec);
                 InsertXfAct(palo, rec, &actA->act);
             }
             if (hasB) {
                 actB->act.palo = palo;
                 actB->act.pxf = rec;
-                actB->act.priority = actB->field_0x68;
-                actB->vec20 = GetXfDofValue(rec, rec);
+                actB->act.priority = actB->priorityRest;
+                actB->posTarget = GetXfDofValue(rec, rec);
                 InsertXfAct(palo, rec, &actB->act);
             }
             if (hasC) {
