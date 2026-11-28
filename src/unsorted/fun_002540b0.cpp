@@ -1,8 +1,8 @@
 typedef unsigned int u32;
 typedef struct Unit {
-    char pad0[0xE8];
+    char unknown_0x0[0xE8];
     int fieldE8;
-    char padEC[0x174 - 0xEC];
+    char unknown_0xEC[0x174 - 0xEC];
     int field174;
     int field178;
     int field17C;

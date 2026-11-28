@@ -93,7 +93,8 @@ struct SLOT {
     /* 0x5C */ f32 tUpdated;
     /* 0x60 */ u8 fTween;
     /* 0x61 */ u8 flag;                 /* readers: func_00215960 sets it from QueueSpriteInstanceSlots' third word, DrawBlotMovie passes it to DrawMovieCharacter */
-    u8 unknown_0x62[6];
+    u8 unknown_0x62[2];
+    /* 0x64 */ s32 idDepth;          /* readers: FStartSpriteDepthInstance */
     /* 0x68 */ void *pslNext;
     u8 unknown_0x6C[4];
 };
