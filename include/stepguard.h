@@ -16,7 +16,9 @@
 #include "clq.h"
 
 struct RIGOBJ;
+struct ASEG;
 struct ASEGA;
+struct HITFXDEF;
 struct GOALSTACK;
 struct HITFX;
 
@@ -48,7 +50,8 @@ struct STEPGUARD : STEP {
     /* 0x310 */ f32 radHome; /* OnGuardAdd (26) */
     /* 0x314 */ f32 gNear; /* GoalNotice_Update: the distance under which it stops following (state 3) */
     /* 0x318 */ f32 gFar; /* GoalNotice_Update: the distance over which it starts following (state 0) */
-    u8 unknown_0x31C[0x8];
+    /* 0x31C */ LM lmHorizontalDistance; /* InitGuard (0x205EB8, the init subclass inits call first) stores 300 and 450 (swc1); func_0017BFF8 copies it (and lm) and clamps the target's
+                                           horizontal distance by it (GLimitLm before SetVectorCylind): two readers */
     /* 0x324 */ u8 lm[0x8]; /* func_0017C3E8 passes its address to FCheckLm (an embedded LM; size to fDown, a guess); one reader */
     /* 0x32C */ s32 fDown; /* func_0017A8C8 */
     /* 0x330 */ s32 field_0x330; /* OnGuardRemove (27) */
@@ -57,9 +60,13 @@ struct STEPGUARD : STEP {
     /* 0x33C */ s32 field_0x33C; /* OnGuardAdd (26); func_00155788 */
     /* 0x340 */ s32 field_0x340; /* OnGuardAdd (26) */
     /* 0x344 */ s32 field_0x344; /* OnGuardAdd (26) */
-    u8 unknown_0x348[0x4];
+    /* 0x348 */ struct ASEG *paseg; /* GoalBrain_FHandleMessage (guard code: it reads field_0x340 and field_0x344 beside it) applies it
+                                      with ApplyAsegToHandle into pasega while field_0x344 stays positive; one reader */
     /* 0x34C */ struct ASEGA *pasega; /* func_002064D8 (slot 12) retracts it, UpdateGuard (16) releases it once FAsegaGone */
-    u8 unknown_0x350[0xC];
+    /* 0x350 */ s32 grftakCommand9; /* InitGuard stores 0x20F800; GoalBrain_FHandleMessage: under command 9 a hit whose grftak misses
+                                       it is ignored: two readers */
+    /* 0x354 */ s32 grftakCommandA; /* the same for command 0xA; InitGuard stores 0x29FF7E */
+    /* 0x358 */ s32 grftakCommandB; /* the same for command 0xB; InitGuard stores 0xF800 */
     /* 0x35C */ struct HITFX *phitfx; /* the guard's hit effect: GoalHit_Activate, GoalHit_Deactivate, func_0017A4E8 and func_0017A558 pass its
                                         address to ReplaceSwHitFx, which replaces it; GoalHit_Update and func_0017A670 move it (HITFX::pos) to
                                         the guard (was field_0x35C) */
@@ -83,7 +90,11 @@ struct STEPGUARD : STEP {
     /* 0x3CC */ struct ALERT *palert; /* func_00208540: PalertEnsure's result (the UpdateGuardSensor draft called it ptarget) */
     /* 0x3D0 */ s32 blocked; /* func_0020A298 */
     /* 0x3D4 */ s32 field_0x3D4; /* func_00176060 (certain guard code: it hands palert of the same guard to func_0020A7E0 unless this is set) */
-    u8 unknown_0x3D8[0x3F4 - 0x3D8];
+    /* 0x3D8 */ s32 cprize; /* InitGuard stores -1; GoalKnockDown_Activate passes it to OnDifficultyBreak (cprize), counting the
+                               queued 0x2B3 guard acts instead while it is negative: two readers */
+    u8 unknown_0x3DC[0x4];
+    /* 0x3E0 */ QW posPrize; /* GoalKnockDown_Activate (lq): ConvertAloPos turns it into the world position OnDifficultyBreak gets; one reader */
+    /* 0x3F0 */ s32 dPrize; /* InitGuard stores -200; GoalKnockDown_Activate passes it to OnDifficultyBreak (dPrize): two readers */
     /* 0x3F4 */ struct LO *field_0x3F4; /* PostGuardLoad (15); func_001F17F8 */
     /* 0x3F8 */ struct LO *field_0x3F8; /* PostGuardLoad (15); func_001F17F8 */
     /* 0x3FC */ s32 state; /* func_001F17F8 */
@@ -108,18 +119,22 @@ struct STEPGUARD : STEP {
     /* 0xC10 */ ANIMREF aarefC[26]; /* the same */
     /* 0xDB0 */ JUMPER jumper; /* StartAnimref: the pinst of a kind-2 ANIMREF (StartJumpAnim clears 0x70 bytes of it and calls InitJumper on it) */
     /* 0xE20 */ u8 diranim[0x40]; /* StartAnimref: the pinst of a kind-3 ANIMREF (StartDirAnim clears 0x40 bytes of it: its DIRANIM) */
-    u8 unknown_0xE60[0x4];
+    /* 0xE60 */ struct HITFXDEF *phitfxdef; /* func_0020B140 (guard code: it sets tMin) spawns its hit effect from it, from the world's
+                                              phitfxdef2C6 (sw.h) when it is 0; one reader */
     /* 0xE64 */ s32 sensing; /* func_00208D70 */
     /* 0xE68 */ s32 field_0xE68; /* func_00208BE0 (89) */
     /* 0xE6C */ f32 field_0xE6C; /* func_00172560 (GoalSearch; it also reads field_0xE78 of the same guard): GRandInRange's minimum */
     /* 0xE70 */ f32 field_0xE70; /* the same: its maximum */
-    u8 unknown_0xE74[0x4];
+    /* 0xE74 */ struct LO *field_0xE74; /* func_00172658 (a guard goal: it also reads grf and field_0xE78) compares the guard's horizontal
+                                          distance with its position (PosLoWorld); one reader */
     /* 0xE78 */ s32 field_0xE78; /* OnGuardAdd (26); func_00172560 tests 1; func_0016F148 (a subclass init) sets 1 */
     /* 0xE7C */ f32 field_0xE7C; /* GoalFlinch_SetState (a goal of the guard: guard code): GRandInRange's minimum for its next flinch delay */
     /* 0xE80 */ f32 field_0xE80; /* the same: its maximum */
     /* 0xE84 */ s32 field_0xE84; /* OnGuardAdd (26) */
     /* 0xE88 */ s32 field_0xE88; /* OnGuardAdd (26) */
-    u8 unknown_0xE8C[0x8];
+    /* 0xE8C */ struct ASEG *pasegB; /* GoalBrain_FHandleMessage applies it with ApplyAsegToHandle into pasegaB while field_0xE88 stays
+                                       positive (as paseg/pasega above); one reader */
+    /* 0xE90 */ struct ASEGA *pasegaB; /* the same: ApplyAsegToHandle's handle */
     /* 0xE94 */ s32 field_0xE94; /* OnGuardRemove (27) clears it; func_0020A518 appends to field_0xE98 while it is below 8 (it compares a copy unsigned) */
     /* 0xE98 */ s32 field_0xE98[8]; /* func_0020A518 (a guard method beside AddGuardAimOid: the same append, bounded by 8) */
     /* 0xEB8 */ s32 aoid[8]; /* ResolveGuardAimObjects: object ids to look up; AddGuardAimOid appends one, func_0020A9C0 appends 0x2CC */
@@ -134,7 +149,10 @@ struct STEPGUARD : STEP {
     /* 0xF10 */ s32 field_0xF10; /* func_0020AC28: its third argument */
     u8 unknown_0xF14[0xC];
     /* 0xF20 */ QW vecLook; /* func_0020AC28: its fourth argument */
-    u8 unknown_0xF30[0xC];
+    /* 0xF30 */ s32 field_0xF30; /* func_0020A818 (PsenseFindNotice passes it the guard): while 0 it looks for another guard of the
+                                    knowledge with fFlag set; one reader */
+    /* 0xF34 */ s32 field_0xF34; /* func_0020A818: while 0 it checks the guard against the camera frustum; one reader */
+    u8 unknown_0xF38[0x4];
     /* 0xF3C */ s32 fFlag; /* func_001752F0; func_001751F0 sets it, func_001752C0 clears it */
     /* 0xF40 */ s32 fActive; /* GoalNotice_Update: tested before func_0020B140 runs; one reader */
     /* 0xF44 */ f32 tMin; /* GoalNotice_Update: the clock must have reached it; one reader */
@@ -151,10 +169,11 @@ struct STEPGUARD : STEP {
     /* 0xF88 */ f32 sPath; /* SetGuardPathTarget (FindCrvClosestPointAll out), func_00209C88 */
     /* 0xF8C */ s32 nPath; /* SetGuardPathTarget; func_0017CDB8 stores a flag (sPath below the curve's end) */
     /* 0xF90 */ void *prefPath; /* SetGuardPathTarget; func_00209C88 (its PosLoWorld) */
-    /* 0xF94 */ s32 field_0xF94; /* OnGuardRemove (27) clears it */
-    u8 unknown_0xF98[0x10];
-    /* 0xFA8 */ s32 field_0xFA8; /* OnGuardRemove (27) clears it */
-    u8 unknown_0xFAC[0x10];
+    /* 0xF94 */ s32 cploCandidate; /* SetGuardRefLists fills it and aploCandidate from its first list (func_002013D8, at most 4);
+                                      func_0017B9C0 walks them; OnGuardRemove (27) clears it; func_00177D20 tests it (was field_0xF94) */
+    /* 0xF98 */ struct LO *aploCandidate[4]; /* SetGuardRefLists, func_0017B9C0 (PosLoWorld of each): two readers agree */
+    /* 0xFA8 */ s32 cploBlocker; /* the same for the second list (was field_0xFA8) */
+    /* 0xFAC */ struct LO *aploBlocker[4]; /* SetGuardRefLists, func_0017B9C0 (PosLoWorld of each): two readers agree */
     /* 0xFBC */ s32 mode; /* SetGuardMode, GoalBrain_ChooseNextCommand, SetSwGuardsFrozen */
     /* 0xFC0 */ f32 tMode; /* SetGuardMode */
     /* 0xFC4 */ void *field_0xFC4; /* PostGuardLoad (15) stores func_0012DC18's act (an ACT1); SetGuardMode, GoalNotice_Update and StartSwAmbSfx read it */
@@ -165,8 +184,9 @@ struct STEPGUARD : STEP {
     u8 unknown_0xFE4[0x4];
     /* 0xFE8 */ u32 grf; /* OnGuardAdd (26); func_0017D450, func_0017D6C8 */
     /* 0xFEC */ struct LO *field_0xFEC; /* OnGuardAdd (26) */
-    u8 unknown_0xFF0[0x4];
-    /* 0xFF4 */ f32 field_0xFF4; /* OnGuardRemove (27) sets it from a constant */
+    /* 0xFF0 */ f32 animSaved[2]; /* GoalAnim_SetState (a guard goal): [0] the animation's progress (elapsed over length) saved when the
+                                     goal stops, [1] the clock then; it resumes at that progress when it starts again at the same clock.
+                                     InitGuard and OnGuardRemove (27) set [1] from a constant (was field_0xFF4) */
     /* 0xFF8 */ f32 field_0xFF8; /* AddStepguardHierarchy (23), RemoveStepguardHierarchy (22) */
     /* 0xFFC */ s32 busyGoalCount; /* AddGuardBusyGoal, RemoveGuardBusyGoal */
     /* 0x1000 */ s32 field_0x1000; /* func_0020B590 */
@@ -180,7 +200,8 @@ struct STEPGUARD : STEP {
    holds func_001BA408 (its look mode), func_001BA980 (it sets the zone command) and the zone script goal (UpdateZoneScriptBeh,
    SetZoneScriptState). The name comes from that goal (ZONESCRIPTBEH, mpeg_memcard_1ba0b8.cpp). guardview.h has its C view. */
 struct ZONEGUARD : STEPGUARD {
-    u8 unknown_0x1010[0x8];
+    /* 0x1010 */ LO *pvolumeA;       /* func_001BA128 (slot 16): the volume (func_00227C90) a guard in sgs 9 looks for other guards in */
+    /* 0x1014 */ LO *pvolumeB;       /* func_001BA128 (16): the same in sgs 2 */
     /* 0x1018 */ s32 modeLook;       /* func_001BA408: 0 or 1 */
     /* 0x101C */ f32 tModeLook;      /* func_001BA408: the clock at the last change */
     /* 0x1020 */ void *pasegLook;    /* func_001BA408 passes it to ApplyAseg, func_001BA018 (15) to PeaFindAsegLabel and PredictAsegEffect */
@@ -309,11 +330,28 @@ SLY2_OFFSET_CHECK(STEPGUARD, posGoto, 0xF70);
 SLY2_OFFSET_CHECK(STEPGUARD, field_0xFC8, 0xFC8);
 SLY2_OFFSET_CHECK(STEPGUARD, field_0x4A0, 0x4A0);
 SLY2_OFFSET_CHECK(STEPGUARD, field_0xE94, 0xE94);
-SLY2_OFFSET_CHECK(STEPGUARD, field_0xF94, 0xF94);
-SLY2_OFFSET_CHECK(STEPGUARD, field_0xFA8, 0xFA8);
+SLY2_OFFSET_CHECK(STEPGUARD, cploCandidate, 0xF94);
+SLY2_OFFSET_CHECK(STEPGUARD, aploCandidate, 0xF98);
+SLY2_OFFSET_CHECK(STEPGUARD, cploBlocker, 0xFA8);
+SLY2_OFFSET_CHECK(STEPGUARD, aploBlocker, 0xFAC);
 SLY2_OFFSET_CHECK(STEPGUARD, field_0xFCC, 0xFCC);
-SLY2_OFFSET_CHECK(STEPGUARD, field_0xFF4, 0xFF4);
+SLY2_OFFSET_CHECK(STEPGUARD, animSaved, 0xFF0);
+SLY2_OFFSET_CHECK(STEPGUARD, lmHorizontalDistance, 0x31C);
+SLY2_OFFSET_CHECK(STEPGUARD, paseg, 0x348);
+SLY2_OFFSET_CHECK(STEPGUARD, grftakCommand9, 0x350);
+SLY2_OFFSET_CHECK(STEPGUARD, grftakCommandB, 0x358);
+SLY2_OFFSET_CHECK(STEPGUARD, cprize, 0x3D8);
+SLY2_OFFSET_CHECK(STEPGUARD, posPrize, 0x3E0);
+SLY2_OFFSET_CHECK(STEPGUARD, dPrize, 0x3F0);
+SLY2_OFFSET_CHECK(STEPGUARD, phitfxdef, 0xE60);
+SLY2_OFFSET_CHECK(STEPGUARD, field_0xE74, 0xE74);
+SLY2_OFFSET_CHECK(STEPGUARD, pasegB, 0xE8C);
+SLY2_OFFSET_CHECK(STEPGUARD, pasegaB, 0xE90);
+SLY2_OFFSET_CHECK(STEPGUARD, field_0xF30, 0xF30);
+SLY2_OFFSET_CHECK(STEPGUARD, field_0xF34, 0xF34);
 SLY2_SIZE_CHECK(ZONEGUARD, 0x10A0);
+SLY2_OFFSET_CHECK(ZONEGUARD, pvolumeA, 0x1010);
+SLY2_OFFSET_CHECK(ZONEGUARD, pvolumeB, 0x1014);
 SLY2_OFFSET_CHECK(ZONEGUARD, modeLook, 0x1018);
 SLY2_OFFSET_CHECK(ZONEGUARD, pasegLook, 0x1020);
 SLY2_OFFSET_CHECK(ZONEGUARD, pxfLook, 0x1034);
