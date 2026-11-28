@@ -118,7 +118,7 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
         break;
     case 3: {
         QW posHide = ConvertAloPos(0, psly, PosLoWorld(psly->apartHide[1]));
-        QW posCane = ConvertAloPos(0, psly, *(QW *)((char *)psly->paloCane + 0x70));
+        QW posCane = ConvertAloPos(0, psly, *(QW *)((char *)psly->pxfCane + 0x70));
         VECTOR posMid;
         VECTOR scale;
         *(QW *)&scale = VectorFromFloat(0.5f);
