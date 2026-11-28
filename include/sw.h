@@ -191,7 +191,7 @@ struct SW : BASIC {
     /* 0x3CE0 */ SLOTHEAP slotheapOxa; /* PoxaAllocSw allocates an OXA (the contact record of the axis lists) from it; Sw_Construct: 0x80-byte slots */
     /* 0x3CF8 */ SLOTHEAP slotheapOx; /* AllocSwOx allocates a pair's node from it, UpdateSwPox frees them; Sw_Construct: 0x14-byte slots, 0x400 per block */
     /* 0x3D10 */ DL dlOxa; /* PoxaAllocSw appends the new OXA; RecalcSwOxfFilterForObject walks it (OXA link 0x48); Sw_Construct: InitDl ibDle 0x48 */
-    /* 0x3D1C */ DL dlOxaWorld; /* the records (OXA) of the objects in the world, linked through OXA::pnextWorld (0x40): Sw_Construct (InitDl
+    /* 0x3D1C */ DL dlOxaWorld; /* the records (OXA) of the objects in the world, linked through OXA::dleWorld (0x40): Sw_Construct (InitDl
                                   ibDle 0x40), PoxaAllocSw appends a new record when its object's root is in dlRootNext, func_001F3EA8 and
                                   func_001F3E00 add and remove them (B_003E11AC); func_001F8F80, IntersectSwBoundingSphere and
                                   bevy_camera_follow_push_out walk it (each used to declare the record as its own SWNODE) */

@@ -37,13 +37,12 @@ struct OXA {
     /* 0x34 */ struct DL dlGeom;    /* the geometry entered in the record: AddSoGeomToOxa (FFindDlEntry, AppendDlEntry), RemoveSoGeomFromOxa (FFindDlEntry,
                                        RemoveDlEntry, FIsDlEmpty); a method of SO (poxa's owner) in both; PoxaAllocSw: InitDl(.., 0x60);
                                        IntersectSwBoundingSphere and bevy_camera_follow_push_out walk it (GEOM::pgeomNext) */
-    /* 0x40 */ OXA *pnextWorld;     /* the link of SW::dlOxaWorld (Sw_Construct: ibDle 0x40): func_001F8F80, IntersectSwBoundingSphere,
-                                       bevy_camera_follow_push_out walk it (each used to call the record SWNODE) */
-    u8 unknown_0x44[0x4];
-    /* 0x48 */ OXA *pnext;          /* the link of SW::dlOxa (Sw_Construct: ibDle 0x48): RecalcSwOxfFilterForObject */
-    u8 unknown_0x4C[0xC];           /* 0x50: the link of SW::dlOxaRecalc (ibDle 0x50) */
-    /* 0x58 */ OXA *pnextDirty;     /* the link of SW::dlOxaDirty (ibDle 0x58): RecalcSwXpAll */
-    u8 unknown_0x5C[0x4];
+    /* The four entries (DLE: next, prev) of the world's lists of records; Sw_Construct gives each list its ibDle (InitDl). */
+    /* 0x40 */ DLE dleWorld;        /* SW::dlOxaWorld (ibDle 0x40): func_001F8F80, IntersectSwBoundingSphere, bevy_camera_follow_push_out
+                                       walk it (each used to call the record SWNODE) */
+    /* 0x48 */ DLE dle;             /* SW::dlOxa (ibDle 0x48): PoxaAllocSw appends, RecalcSwOxfFilterForObject walks it */
+    /* 0x50 */ DLE dleRecalc;       /* SW::dlOxaRecalc (ibDle 0x50) */
+    /* 0x58 */ DLE dleDirty;        /* SW::dlOxaDirty (ibDle 0x58): RecalcSwXpAll walks it */
     /* 0x60 */ struct SO *owner;    /* RecalcSoLocked, DiscardSoXps, FFilterOxa (as so), PoxaAllocSw (owner), UpdateSwPox, FPoxaPairInteracts */
     /* 0x64 */ OX *first;           /* the object's pairs (OX): AllocSwOx, PoxExtractFromPoxa, UpdateSwPox, RecalcSwXpAll, DiscardSoXps,
                                        func_001F4F10, func_001F8E90, func_001F90D0, AdjustStepXps, UpdateButton, NotifyBarrierImpact,
@@ -59,7 +58,10 @@ typedef char check_OX_size[(sizeof(OX) == 0x14) ? 1 : -1];
 typedef char check_OXA_size[(sizeof(OXA) == 0x80) ? 1 : -1]; /* SW::slotheapOxa: 0x80-byte slots */
 typedef char check_OXA_posCenter[((unsigned int)&((OXA *)0)->posCenter == 0x20) ? 1 : -1];
 typedef char check_OXA_dlGeom[((unsigned int)&((OXA *)0)->dlGeom == 0x34) ? 1 : -1];
-typedef char check_OXA_pnextWorld[((unsigned int)&((OXA *)0)->pnextWorld == 0x40) ? 1 : -1];
+typedef char check_OXA_dleWorld[((unsigned int)&((OXA *)0)->dleWorld == 0x40) ? 1 : -1];
+typedef char check_OXA_dle[((unsigned int)&((OXA *)0)->dle == 0x48) ? 1 : -1];
+typedef char check_OXA_dleRecalc[((unsigned int)&((OXA *)0)->dleRecalc == 0x50) ? 1 : -1];
+typedef char check_OXA_dleDirty[((unsigned int)&((OXA *)0)->dleDirty == 0x58) ? 1 : -1];
 typedef char check_OXA_first[((unsigned int)&((OXA *)0)->first == 0x64) ? 1 : -1];
 typedef char check_OXA_grf[((unsigned int)&((OXA *)0)->grf == 0x70) ? 1 : -1];
 #endif
