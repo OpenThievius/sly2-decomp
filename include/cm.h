@@ -95,11 +95,18 @@ struct CM : BASIC {
     /* 0x50 */ f32 sFarClip;       /* SetCmFarClip, RecalcCmFrustrum. source:sly1 */
     u8 unknown_0x54[0xC];
     /* 0x60 */ MATRIX4 mat;        /* row 3 the position: SetCmPosMat, SetCmMat, func_0014F3C8, func_0014F4E0, func_0014E078; InitCm */
-    u8 unknown_0xA0[0x60];
+    /* 0xA0 */ VECTOR anormalFrustrumTranspose[3]; /* anormalFrustrum transposed, one row per axis, lane i plane i: UpdateCmMat4
+                                      writes it; FInsideCmFrustrum, RenderGlobset and RenderGlobsetTree load the rows into VU0 with
+                                      mat's position. source:sly1 */
+    /* 0xD0 */ VECTOR anormalFrustrumWideTranspose[3]; /* anormalFrustrumWide, transposed: UpdateCmMat4 */
     /* 0x100 */ MATRIX4 matProj;   /* RecalcCmFrustrum (BuildSimpleProjectionMatrix). source:sly1 */
     /* 0x140 */ MATRIX4 matClip;   /* DrawPassSetupCamera and dmas_dzg_157fa0 send it as the first matrix; FlushRenderRecords uploads it to VU1
                                       with mat when there is no stereo pass (guess: name) */
-    u8 unknown_0x180[0xC0];
+    /* 0x180 */ MATRIX4 matClipToWorld; /* UpdateCmMat4: matClip inverted (FInvertMatrix4). source:sly1 */
+    /* 0x1C0 */ VECTOR anormalFrustrum[4]; /* UpdateCmMat4: BuildFrustrum's four plane normals from xScreenRange, yScreenRange
+                                      and mat. source:sly1 */
+    /* 0x200 */ VECTOR anormalFrustrumWide[4]; /* UpdateCmMat4: BuildFrustrum again with the screen ranges scaled by 7.93 and
+                                      18.1 */
     /* 0x240 */ f32 sNearFog;      /* SetCmNearFog, BuildCmFgfn; InitCm. source:sly1 */
     /* 0x244 */ f32 sFarFog;       /* SetCmFarFog, BuildCmFgfn; InitCm. source:sly1 */
     /* 0x248 */ f32 uFogMax;       /* SetCmUFogMax, BuildCmFgfn; InitCm. source:sly1 */
@@ -142,6 +149,10 @@ extern "C" CM B_002DDF40; /* the camera manager */
 typedef char check_CPDEFI_size[(sizeof(CPDEFI) == 0x50) ? 1 : -1];
 typedef char check_CPR_size[(sizeof(CPR) == 0x10) ? 1 : -1];
 typedef char check_CM_radFovTarget[((unsigned int)&((CM *)0)->radFovTarget == 0x24) ? 1 : -1];
+typedef char check_CM_anormalFrustrumTranspose[((unsigned int)&((CM *)0)->anormalFrustrumTranspose == 0xA0) ? 1 : -1];
+typedef char check_CM_matProj[((unsigned int)&((CM *)0)->matProj == 0x100) ? 1 : -1];
+typedef char check_CM_anormalFrustrum[((unsigned int)&((CM *)0)->anormalFrustrum == 0x1C0) ? 1 : -1];
+typedef char check_CM_sNearFog[((unsigned int)&((CM *)0)->sNearFog == 0x240) ? 1 : -1];
 typedef char check_CM_cpdefi[((unsigned int)&((CM *)0)->cpdefi == 0x270) ? 1 : -1];
 typedef char check_CM_acpr[((unsigned int)&((CM *)0)->acpr == 0x310) ? 1 : -1];
 typedef char check_CM_cptn[((unsigned int)&((CM *)0)->cptn == 0x3B0) ? 1 : -1];
