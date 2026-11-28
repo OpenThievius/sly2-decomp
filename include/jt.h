@@ -19,6 +19,14 @@ struct SM;
 struct GADGETSTATE;
 struct SEQNODE;
 struct GADGETOBJ;
+struct JMPASEGA;
+struct EDGESO;
+struct ACTVAL;
+struct TN;
+struct ASEG;
+struct ASEGA;
+struct BLOT;
+struct BINOC;
 
 /* One of the player's three gadget slots: LoadJtGadgetSlots fills gadget from the level data, three 0xC-byte entries. */
 struct GADGETSLOT {
@@ -65,59 +73,143 @@ struct JT : STEP {
     void *PvVjoy() { return (char *)this + 0xFD0; }      /* the virtual joystick InitJt starts with func_00144638: UpdateJt passes it to
                                                            func_00144640 and func_001449C8, GoalFollowCrvVjoy steers it (func_001448F0) */
     void *PvCarry() { return (char *)this + 0x11B0; }    /* CarryThrow_Init's part */
-    u8 unknown_0x2C0[0x4];
-    /* 0x2C4 */ s32 field_0x2C4; /* in the JMP: SetMurrayMode (Murray slot 88) */
-    u8 unknown_0x2C8[0x14];
+    void *PvBinocHud() { return (char *)this + 0xF24; } /* the binoculars' hud (BINOCHUD at BINOC + 0x24): SetReconTargetDone passes it to func_0019D948 */
+    /* The JMP InitJt starts at 0x2C0 (jmp.h JMP, whose fields InitJmp and the jump's own functions read or set: certain) */
+    /* 0x2C0 */ struct JT *pjtJmp; /* JMP::pjt: InitJmp stores its argument */
+    /* 0x2C4 */ s32 field_0x2C4; /* in the JMP (JMP::kind, InitJmp sets -1): SetMurrayMode (Murray slot 88) */
+    /* 0x2C8 */ s32 field_0x2C8; /* JMP::field_0x8: StartJmpDirectionAseg picks the direction animation by it */
+    /* 0x2CC */ struct JMPASEGA *pasegaJmp; /* JMP::pasega: the jump's own functions */
+    u8 unknown_0x2D0[0x4];
+    /* 0x2D4 */ f32 field_0x2D4; /* JMP::field_0x14: UpdateJmpBodyState stores it into sPipe */
+    u8 unknown_0x2D8[0x4];
     /* 0x2DC */ s32 jmpState; /* the jump state, in the JMP InitJt starts at 0x2C0: FInvulnerableJt (slot 76), func_00143C78 (85), func_00141588 (97) */
     /* 0x2E0 */ f32 tJmpState; /* the time the jump state was entered: JMP::tState (jmp.h, StartJmpDirectionAseg_file.cpp), JT + 0x2C0 + 0x20; reader: func_00149010 */
-    u8 unknown_0x2E4[0xF4];
-    /* 0x3D8 */ f32 field_0x3D8; /* InitBentley (Bentley slot 7) sets -70 */
-    u8 unknown_0x3DC[0x58];
+    /* 0x2E4 */ s32 field_0x2E4; /* JMP::field_0x24: the jump's update sets 1 */
+    /* 0x2E8 */ s32 field_0x2E8; /* JMP::field_0x28: the jump's update tests and clears it; StartNextSeqnodeRecord sets it, func_00141968 clears it */
+    /* 0x2EC */ s32 jmpPending; /* JMP::pending: the jump's own functions; func_00141968 clears it */
+    /* 0x2F0 */ s32 fJmpStarted; /* JMP::fStarted: the jump's own functions */
+    u8 unknown_0x2F4[0xC];
+    /* 0x300 */ s32 field_0x300; /* JMP::field_0x40: the jump's update tests 3; func_00141968 sets 3 */
+    u8 unknown_0x304[0x84];
+    /* 0x388 */ struct EDGESO *psoJmpEdge; /* JMP::psoEdge */
+    u8 unknown_0x38C[0x4];
+    /* 0x390 */ QW posJmpEdge; /* JMP::posEdge */
+    /* 0x3A0 */ QW dirJmpEdge; /* JMP::dirEdge */
+    /* 0x3B0 */ QW field_0x3B0; /* JMP::vecF0: InitJmp copies the constants at 0x2BF740 */
+    /* 0x3C0 */ s32 field_0x3C0; /* JMP::field_0x100 */
+    /* 0x3C4 */ s32 field_0x3C4; /* JMP::field_0x104 */
+    /* 0x3C8 */ f32 field_0x3C8; /* JMP::field_0x108: InitJmp sets -60 */
+    /* 0x3CC */ f32 field_0x3CC; /* JMP::field_0x10C: InitJmp sets -50 */
+    /* 0x3D0 */ f32 field_0x3D0; /* JMP::field_0x110: InitJmp sets 75 */
+    /* 0x3D4 */ f32 field_0x3D4; /* JMP::field_0x114: InitJmp sets 50 */
+    /* 0x3D8 */ f32 field_0x3D8; /* JMP::field_0x118 (InitJmp sets -150); InitBentley (Bentley slot 7) sets -70 */
+    /* 0x3DC */ f32 field_0x3DC; /* JMP::field_0x11C: InitJmp sets 75 */
+    /* 0x3E0 */ void *apasegJmpA[5]; /* JMP::apasegA: StartJmpDirectionAseg, the direction animations */
+    /* 0x3F4 */ void *apasegJmpB[5]; /* JMP::apasegB: StartJmpDirectionAseg (state 2), UpdateJmpBodyState */
+    u8 unknown_0x408[0x1C];
+    /* 0x424 */ f32 field_0x424; /* JMP::field_0x164: InitJmp sets 1 */
+    u8 unknown_0x428[0xC];
     /* 0x434 */ s32 field_0x434; /* GetJtCpdefi (JT slot 50) */
     u8 unknown_0x438[0x58];
     /* 0x490 */ QW field_0x490; /* WarpJtToSafePoint copies the safe point it warps to here: its first quadword (the object and a flag) */
     /* 0x4A0 */ QW field_0x4A0; /* WarpJtToSafePoint: the safe point's second quadword */
-    u8 unknown_0x4B0[0x18];
+    /* 0x4B0 */ struct ACTVAL *pactvalJmp; /* JMP::pactval */
+    u8 unknown_0x4B4[0xC];
+    /* The attachment InitJt starts at 0x4C0 (attach.h ATTACH, whose own functions InitAttach, LoadAttach and StartAttach read or set: certain) */
+    /* 0x4C0 */ struct JT *pjtAttach; /* ATTACH::pjt: InitAttach stores its argument */
+    /* 0x4C4 */ f32 tAttach; /* ATTACH::t: StartAttach stores the clock */
     /* 0x4C8 */ s32 attachKind; /* in the attachment InitJt starts at 0x4C0: func_00143C78 (85); func_00211420, UpdateSndMix */
     /* 0x4CC */ s32 field_0x4CC; /* func_0018A428 (Sly slot 50) */
     u8 unknown_0x4D0[0x4];
     /* 0x4D4 */ struct ATTACHEDOBJ *field_0x4D4; /* in the attachment: AdjustSlyNewXp (Sly slot 55) tests its word at 0x1BC; the object's class is not recovered */
-    u8 unknown_0x4D8[0x1C];
+    /* 0x4D8 */ s32 imemberAttach; /* ATTACH::imember: StartAttach; func_001942F0 passes it to AddSafePointOnMember */
+    u8 unknown_0x4DC[0x4];
+    /* 0x4E0 */ f32 valueAttach; /* ATTACH::value: func_001942F0 passes it to AddSafePointOnMember; MatchJtXmgRail reads it as the arc length on the rail (two readers) */
+    u8 unknown_0x4E4[0x10];
     /* 0x4F4 */ s32 attachMode; /* in the attachment InitJt starts at 0x4C0: AdjustCmCpdefi switches on it after testing the object is class 0x34 (JT) */
-    u8 unknown_0x4F8[0x28];
-    /* 0x520 */ void *field_0x520; /* BindJtStepAseg (Sly slot 90) */
-    u8 unknown_0x524[0x47C];
+    u8 unknown_0x4F8[0x1C];
+    /* 0x514 */ void *apasegAttach[5]; /* ATTACH::apaseg: PasegAttachBase picks the kind's animation; BindJtStepAseg (Sly slot 90) takes [3] in states 21 and 22 */
+    /* 0x528 */ struct TN *ptnAttach; /* ATTACH::ptn: LoadAttach creates it; ResetJtDynamicTunnel */
+    u8 unknown_0x52C[0x104];
+    /* 0x630 */ QW vecBlendAttachA; /* ATTACH::vecBlendA: LoadAttach */
+    u8 unknown_0x640[0x2B0];
+    /* 0x8F0 */ QW vecBlendAttachB; /* ATTACH::vecBlendB: LoadAttach */
+    /* The carry part at 0x900 (carrypart.h CARRYPART, PvAttachCarry, in the attachment; its own functions read or set these: certain) */
+    /* 0x900 */ struct JT *pjtCarry; /* CARRYPART::pjt: Carry_Attach */
+    u8 unknown_0x904[0x30];
+    /* 0x934 */ struct LO *psourceCarry; /* CARRYPART::source: Carry_Attach */
+    u8 unknown_0x938[0x4C];
+    /* 0x984 */ struct LO *ploCarryTarget; /* CARRYPART::plo (func_001CC9A8) and ATTACH::carryTarget (StartAttach): two readers */
+    u8 unknown_0x988[0x8];
+    /* 0x990 */ s32 field_0x990; /* CARRYPART::field_0x90: Carry_Init sets -1 */
+    /* 0x994 */ void *pactCarryA; /* CARRYPART::act94: Carry_Attach, Carry_Detach, func_001CD308 release the three acts together */
+    /* 0x998 */ void *pactCarryB; /* CARRYPART::act98 */
+    /* 0x99C */ void *pactCarryC; /* CARRYPART::act9C */
     /* 0x9A0 */ struct SO *pcarried; /* in the attachment: func_00211420, after testing the object is class 52 */
-    u8 unknown_0x9A4[0x18];
+    /* 0x9A4 */ s32 stateCarry; /* CARRYPART::state: Carry_Init sets -1 */
+    u8 unknown_0x9A8[0x14];
     /* 0x9BC */ s32 field_0x9BC; /* UseSlyGadget (Sly slot 100) */
-    u8 unknown_0x9C0[0x4];
+    /* 0x9C0 */ s32 fAttachNoHold; /* ATTACH::noHold: StartAttach sets it for kinds 11 and 12; func_0018DE18 sets 1 before a kind 6 attach (two readers) */
     /* 0x9C4 */ void *ptemplateTargetIndicator; /* UpdateSwTargetList spawns an indicator from it for a new candidate */
-    u8 unknown_0x9C8[0x1C];
+    u8 unknown_0x9C8[0x18];
+    /* 0x9E0 */ struct JT *pjtPart9E0; /* func_0019F3E8, the part's initialiser, stores its argument (InitJt passes the player) */
     /* 0x9E4 */ s32 field_0x9E4; /* in the part InitJt starts at 0x9E0: JT_TranslateToPos (STEP slot 29) clears it */
-    u8 unknown_0x9E8[0x40C];
+    u8 unknown_0x9E8[0x408];
+    /* The zap part InitJt starts at 0xDF0 (jtzap.h JTZAP, whose fields the zap part's own functions read or set: certain) */
+    /* 0xDF0 */ struct JT *pjtZap; /* JTZAP::pjt */
     /* 0xDF4 */ s32 zapState; /* in the zap state InitJt starts at 0xDF0: UpdateJt (16), func_00143C78 (85) */
-    u8 unknown_0xDF8[0x4];
+    /* 0xDF8 */ f32 tZapState; /* JTZAP::tState: UpdateZapPost */
     /* 0xDFC */ s32 field_0xDFC; /* JT_FLethalHit (86) */
     /* 0xE00 */ s32 *pnHealth; /* SetJtHealth stores into it; bevy_player_p18_gadget_refill points it into the save variables; bevy_player_p18_gadget_144268 reads it (field_0xDFC is the maximum) */
-    u8 unknown_0xE04[0xF8];
+    u8 unknown_0xE04[0x1C];
+    /* 0xE20 */ struct SO *ptargetZap; /* JTZAP::ptarget: func_001A1FA8, func_001A2080 */
+    u8 unknown_0xE24[0x5C];
+    /* 0xE80 */ s32 flashZap; /* JTZAP::flash: func_001A23C0, UpdateZapPost */
+    /* 0xE84 */ f32 tZapPulseStart; /* JTZAP::tPulseStart: UpdateZapPost */
+    /* 0xE88 */ f32 tZapFlash; /* JTZAP::tFlash: UpdateZapPost */
+    /* 0xE8C */ f32 dtZapFlash; /* JTZAP::dtFlash: UpdateZapPost */
+    u8 unknown_0xE90[0x6C];
     /* 0xEFC */ void *pasegaHandle; /* UpdateJt (16) releases it once gone; RetractAsegaHandle and ReleaseAsegaHandle take its address */
-    u8 unknown_0xF00[0x4];
+    /* The binoculars InitJt starts at 0xF00 (BINOC, bevy_player_p15_binoc_default_file.cpp: its own functions read or set these: certain) */
+    /* 0xF00 */ struct JT *pjtBinoc; /* BINOC::pjt: bevy_player_p15_binoc_default stores its argument */
     /* 0xF04 */ s32 binocState; /* the state of the binoculars InitJt starts at 0xF00 (PvBinoc, state at +4): StopBinoc switches on it, UpdateBinoc;
                                 UpdateBentleyBinoc; func_0018D500 (Sly slot 106) and RenderJt test 1 (in use) */
-    u8 unknown_0xF08[0x14];
+    u8 unknown_0xF08[0xC];
+    /* 0xF14 */ struct ASEGA *pasegaHandle2; /* BINOC::pasega (UpdateBinoc waits until it is gone); func_00141928 retracts it (jtview.h): two readers */
+    u8 unknown_0xF18[0x4];
     /* 0xF1C */ struct SO *field_0xF1C; /* func_001B81B8 (Murray slot 87) sets it to the held object */
     /* 0xF20 */ s32 binocPhase; /* in the binoculars InitJt starts at 0xF00: FInvulnerableJt (76); BindTextBinocReadout */
-    u8 unknown_0xF24[0x14];
+    /* 0xF24 */ struct BINOC *pbinocHud; /* BINOCHUD::pbinoc: InitBinocHud (PvBinocHud) */
+    /* 0xF28 */ s32 binocHudState; /* BINOCHUD::state: InitBinocHud sets -1, SetBinocHudState; FSeqnodeRecordDone tests 1 and -1 (two readers) */
+    /* 0xF2C */ struct BLOT *pblotBinocA; /* BINOCHUD::pblotA: PostBinocHudLoad finds it */
+    /* 0xF30 */ struct BLOT *pblotBinocB; /* BINOCHUD::pblotB: PostBinocHudLoad finds it */
+    /* 0xF34 */ struct BLOT *pblotBinocCurrent; /* BINOCHUD::pblotCur: SetBinocHudBlot */
     /* 0xF38 */ struct GADGETLIST *pgadgetlist; /* func_00211148, func_002111F0: the list of gadgets whose names and string ids the menu shows */
-    /* 0xF3C */ f32 field_0xF3C; /* BindTextBinocReadout, which reads binocPhase too */
-    u8 unknown_0xF40[0x10];
+    /* 0xF3C */ f32 field_0xF3C; /* BindTextBinocReadout, which reads binocPhase too; BINOC::fov (UpdateBinoc sets it) */
+    /* 0xF40 */ void *psoBinoc; /* BINOC::so: StartBinoc stores it; func_001BEED8 hands it on for a class 0x34 focus (two readers) */
+    /* 0xF44 */ void *pblotBinoc; /* BINOC::blot: StartBinoc */
+    u8 unknown_0xF48[0x8];
+    /* The pipe state InitJt starts at 0xF50 (JTPIPE, new_19e110_19e950.cpp: the pipe part's own functions) */
     /* 0xF50 */ s32 field_0xF50; /* in the pipe state InitJt starts at 0xF50: func_00141588 (97); func_0018A428 */
     /* 0xF54 */ s32 field_0xF54; /* func_00141588 (97); func_0018A428 */
-    u8 unknown_0xF58[0x8];
+    /* 0xF58 */ f32 tPipeState; /* JTPIPE::tState */
+    u8 unknown_0xF5C[0x4];
     /* 0xF60 */ f32 sPipe; /* the arc length along the pipe's curve (0xF5C, whose type the readers do not agree on): UpdateJmpBodyState
                               (StartJmpDirectionAseg_file) stores the jump's field_0x14 before SetMode(8); UpdateSeqnodeVjoy and FSeqnodeRecordDone
                               (AddJsgContext_file, PLAYERJT::sPipe) read it (name: c8, from those readers) */
-    u8 unknown_0xF64[0x9C];
+    u8 unknown_0xF64[0x4];
+    /* 0xF68 */ s32 fPipeReverse; /* JTPIPE::fReverse */
+    /* 0xF6C */ s32 field_0xF6C; /* JTPIPE::n1C */
+    /* 0xF70 */ s32 stateExitPipe; /* JTPIPE::stateExit */
+    u8 unknown_0xF74[0xC];
+    /* 0xF80 */ QW posPipeFoot; /* JTPIPE::foot: InitJtPipe, SetJtPipeHandFoot, SetJtPipeState */
+    /* 0xF90 */ QW posPipeHand; /* JTPIPE::hand: InitJtPipe, SetJtPipeHandFoot */
+    u8 unknown_0xFA0[0x20];
+    /* 0xFC0 */ struct ASEG *pasegPipeSlide; /* JTPIPE::pasegSlide: PostJtLoadPipe */
+    /* 0xFC4 */ struct ASEG *pasegPipeEnter; /* JTPIPE::pasegEnter */
+    /* 0xFC8 */ struct ASEG *pasegPipeExit; /* JTPIPE::pasegExit */
+    /* 0xFCC */ struct ASEG *pasegPipeSpin; /* JTPIPE::pasegSpin */
+    u8 unknown_0xFD0[0x30];
     /* 0x1000 */ s32 field_0x1000; /* InitMurray sets 4, InitBentley 2 */
     u8 unknown_0x1004[0xC];
     /* 0x1010 */ QW posOffset; /* SetJtPipeState (new_19e110_19e950, the pipe part's function) stores the pipe position minus the foot's;
@@ -181,16 +273,36 @@ struct JT : STEP {
     /* 0x1180 */ GADGETSLOT aslot[3]; /* LoadJtGadgetSlots (called by PostJtLoad, slot 15; calls slot 103) */
     u8 unknown_0x11A4[0x4];
     /* 0x11A8 */ struct LOOT *plootHeld; /* GiveJtLoot, DropJtLoot, DeliverJtLoot, Crfodb_OnGrab; level_loaded (class 52 objects) */
-    u8 unknown_0x11AC[0x8];
+    u8 unknown_0x11AC[0x4];
+    /* The carry part InitJt starts at 0x11B0 (carrythrow.h CARRYTHROW, whose own functions read or set these: certain) */
+    /* 0x11B0 */ struct JT *pjtCarryThrow; /* CARRYTHROW::pjtOwner: CarryThrow_Init stores its argument */
     /* 0x11B4 */ s32 field_0x11B4; /* in the carry state InitJt starts at 0x11B0: UseSlyGadget (Sly slot 100) */
     u8 unknown_0x11B8[0x8];
     /* 0x11C0 */ struct GADGETOBJ *pgadgetLeased; /* in the carry state InitJt starts at 0x11B0 (CARRYTHROW::pso, the carried object): UseSlyGadget
                                                     and UseBentleyGadget (slot 100 of Sly and Bentley) store the gadget object they leased (gadgetobj.h);
                                                     StartJtCarry stores the object it starts carrying */
-    u8 unknown_0x11C4[0xCC];
+    /* 0x11C4 */ f32 field_0x11C4; /* CARRYTHROW::field_0x14: CarryThrow_Init sets 1 */
+    /* 0x11C8 */ f32 field_0x11C8; /* CARRYTHROW::field_0x18: CarryThrow_Init sets 1 */
+    /* 0x11CC */ f32 field_0x11CC; /* CARRYTHROW::field_0x1C: CarryThrow_Init sets 500 */
+    /* 0x11D0 */ f32 field_0x11D0; /* CARRYTHROW::field_0x20: CarryThrow_Init sets 1500 */
+    /* 0x11D4 */ f32 field_0x11D4; /* CARRYTHROW::field_0x24: CarryThrow_Init sets 1.5 */
+    /* 0x11D8 */ f32 field_0x11D8; /* CARRYTHROW::field_0x28: CarryThrow_Init sets 1000 */
+    u8 unknown_0x11DC[0x4];
+    /* 0x11E0 */ QW omegaCarry; /* CARRYTHROW::omega: CarryThrow_Init sets (0, 0, 25), CarryThrow_Launch */
+    u8 unknown_0x11F0[0x18];
+    /* 0x1208 */ void *pasegblCarryHold; /* CARRYTHROW::pasegblHold: CarryThrow_EnsureBlends */
+    u8 unknown_0x120C[0x3C];
+    /* 0x1248 */ void *pasegblCarryAim; /* CARRYTHROW::pasegblAim: CarryThrow_EnsureBlends */
+    u8 unknown_0x124C[0x20];
+    /* 0x126C */ void *pasegblCarryThrow; /* CARRYTHROW::pasegblThrow: CarryThrow_EnsureBlends */
+    /* 0x1270 */ QW vecCarryAim; /* CARRYTHROW::vecAim: CarryThrow_Init sets (1000, 0, 0) */
+    /* 0x1280 */ QW vecCarryLaunch; /* CARRYTHROW::vecLaunch: CarryThrow_Init sets (42, -73, -50) */
     /* 0x1290 */ QW posCarryFrom; /* in the carry state InitJt starts at 0x11B0 (CARRYTHROW +0xE0): StartJtCarry stores the world position of
                                      the object the carried one is lifted from (one reader that calls JT slot 88, so the class is certain) */
-    u8 unknown_0x12A0[0x50];
+    /* 0x12A0 */ QW velocityCarry; /* CARRYTHROW::velocity: CarryThrow_Launch */
+    u8 unknown_0x12B0[0x2C];
+    /* 0x12DC */ struct LO *ploCarryDisplay; /* CARRYTHROW::ploDisplay: CarryThrow_Launch removes it */
+    u8 unknown_0x12E0[0x10];
     /* 0x12F0 */ s32 fGadgetsAllowed; /* InitJt sets 1; FAttachAllowsGadget, FJmpAllowsGadget test it */
     /* 0x12F4 */ s32 field_0x12F4; /* JT_RetainSmKinds (slot 83) counts up, JT_ReleaseSmKinds (84) down */
     u8 unknown_0x12F8[0x4];
@@ -227,7 +339,7 @@ SLY2_OFFSET_CHECK(JT, jmpState, 0x2DC);
 SLY2_OFFSET_CHECK(JT, field_0x3D8, 0x3D8);
 SLY2_OFFSET_CHECK(JT, attachKind, 0x4C8);
 SLY2_OFFSET_CHECK(JT, field_0x4CC, 0x4CC);
-SLY2_OFFSET_CHECK(JT, field_0x520, 0x520);
+SLY2_OFFSET_CHECK(JT, apasegAttach, 0x514);
 SLY2_OFFSET_CHECK(JT, pcarried, 0x9A0);
 SLY2_OFFSET_CHECK(JT, field_0x9BC, 0x9BC);
 SLY2_OFFSET_CHECK(JT, ptemplateTargetIndicator, 0x9C4);
@@ -287,5 +399,39 @@ SLY2_OFFSET_CHECK(JT, sPipe, 0xF60);
 SLY2_OFFSET_CHECK(JT, posOffset, 0x1010);
 SLY2_OFFSET_CHECK(JT, fLookHold, 0x1100);
 SLY2_OFFSET_CHECK(JT, posCarryFrom, 0x1290);
+SLY2_OFFSET_CHECK(JT, pjtJmp, 0x2C0);
+SLY2_OFFSET_CHECK(JT, pasegaJmp, 0x2CC);
+SLY2_OFFSET_CHECK(JT, field_0x2E8, 0x2E8);
+SLY2_OFFSET_CHECK(JT, field_0x300, 0x300);
+SLY2_OFFSET_CHECK(JT, psoJmpEdge, 0x388);
+SLY2_OFFSET_CHECK(JT, apasegJmpA, 0x3E0);
+SLY2_OFFSET_CHECK(JT, field_0x424, 0x424);
+SLY2_OFFSET_CHECK(JT, pactvalJmp, 0x4B0);
+SLY2_OFFSET_CHECK(JT, pjtAttach, 0x4C0);
+SLY2_OFFSET_CHECK(JT, valueAttach, 0x4E0);
+SLY2_OFFSET_CHECK(JT, ptnAttach, 0x528);
+SLY2_OFFSET_CHECK(JT, vecBlendAttachA, 0x630);
+SLY2_OFFSET_CHECK(JT, vecBlendAttachB, 0x8F0);
+SLY2_OFFSET_CHECK(JT, pjtCarry, 0x900);
+SLY2_OFFSET_CHECK(JT, ploCarryTarget, 0x984);
+SLY2_OFFSET_CHECK(JT, stateCarry, 0x9A4);
+SLY2_OFFSET_CHECK(JT, fAttachNoHold, 0x9C0);
+SLY2_OFFSET_CHECK(JT, pjtPart9E0, 0x9E0);
+SLY2_OFFSET_CHECK(JT, pjtZap, 0xDF0);
+SLY2_OFFSET_CHECK(JT, tZapState, 0xDF8);
+SLY2_OFFSET_CHECK(JT, ptargetZap, 0xE20);
+SLY2_OFFSET_CHECK(JT, dtZapFlash, 0xE8C);
+SLY2_OFFSET_CHECK(JT, pjtBinoc, 0xF00);
+SLY2_OFFSET_CHECK(JT, pasegaHandle2, 0xF14);
+SLY2_OFFSET_CHECK(JT, binocHudState, 0xF28);
+SLY2_OFFSET_CHECK(JT, psoBinoc, 0xF40);
+SLY2_OFFSET_CHECK(JT, tPipeState, 0xF58);
+SLY2_OFFSET_CHECK(JT, posPipeFoot, 0xF80);
+SLY2_OFFSET_CHECK(JT, pasegPipeSpin, 0xFCC);
+SLY2_OFFSET_CHECK(JT, pjtCarryThrow, 0x11B0);
+SLY2_OFFSET_CHECK(JT, omegaCarry, 0x11E0);
+SLY2_OFFSET_CHECK(JT, pasegblCarryThrow, 0x126C);
+SLY2_OFFSET_CHECK(JT, velocityCarry, 0x12A0);
+SLY2_OFFSET_CHECK(JT, ploCarryDisplay, 0x12DC);
 #endif
 #endif

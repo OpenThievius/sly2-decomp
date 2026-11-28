@@ -6,6 +6,7 @@
 #include "m2c_macros.h"
 #include "include_asm.h"
 #include "recon.h"
+#include "jt.h"
 
 INCLUDE_ASM(0X202D38);
 
@@ -98,16 +99,13 @@ extern "C" int FIsBasicDerivedFrom_2036E8(char *, int);
 
 extern "C" void func_0019D948(u8 *);
 
-/* local view: 0xF24 of the player lies in JT's unknown bytes and only SetReconTargetDone reads it */
-struct JTVIEW_F24 { u8 unknown_0x0[0xF24]; u8 field_0xF24[0x4]; };
-
 extern "C" void SetReconTargetDone(RECON *precon, int fDone)
 {
     if (precon->ptask != 0) {
         RequestTaskState(precon->ptask, 2, precon);
         char *ppo = PpoSwFocusBase_2036E8(&B_003DD490_2036E8);
         if (ppo != 0 && FIsBasicDerivedFrom_2036E8(ppo, 0x34))
-            func_0019D948(((JTVIEW_F24 *)ppo)->field_0xF24);
+            func_0019D948((u8 *)((JT *)ppo)->PvBinocHud());
     } else {
         precon->fDone = fDone;
     }
