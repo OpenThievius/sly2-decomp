@@ -38,7 +38,7 @@ struct STEP : PO {
     /* 0x1F4 */ f32 smpSpin[3]; /* the smoothing block (an SMP, three floats; sources declare SMP locally, so STEP keeps the floats) of the turn toward
                                    radHeading: SetStepSpinRatio copies it from D_002C3CB8 and scales it, FixStepAngularVelocity passes it to RadSmooth,
                                    PresetStepAccel to AccelSoTowardMatSmooth (the first two scaled by field_0x200); bevy_player_input_from_pad_cm reads
-                                   the first. Sly 1's STEP::smpSpin (sly1 include/step.h, CC0) */
+                                   the first. Sly 1's STEP::smpSpin (source:sly1-decomp include/step.h, AGPL-3.0; name only) */
     /* 0x200 */ f32 field_0x200; /* InitStep (STEP slot 7) sets 1.0 */
     /* 0x204 */ s32 field_0x204; /* func_00143C78 (JT slot 85) */
     /* 0x208 */ struct SO *psoSurface; /* what it stands on: func_00141588 (JT slot 97), UpdateJtStand */
