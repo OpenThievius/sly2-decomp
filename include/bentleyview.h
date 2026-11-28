@@ -29,9 +29,9 @@ struct BENTLEYVIEW {
     /* 0x16B4 */ struct BENTLEYSLOTVIEW *pslotActive; /* BENTLEY::pslotActive */
     u8 unknown_0x16B8[0x4];
     /* 0x16BC */ s32 aimState;             /* BENTLEY::aimState */
-    /* 0x16C0 */ f32 tAim;                 /* SetBentleyAimState sets it to the clock time when the aim state changes (one reader) */
+    /* 0x16C0 */ f32 tAim;                 /* BENTLEY::tAim */
     u8 unknown_0x16C4[0x4C];
-    /* 0x1710 */ u8 lookrig[0x4];          /* the look rig InitBentley starts: SetLookRigState takes its address */
+    /* 0x1710 */ u8 lookrig[0x4];          /* BENTLEY::lookrig (lookrig.h): SetLookRigState takes its address */
     u8 unknown_0x1714[0x158];
     /* 0x186C */ struct GADGETOBJ *ploGadget;   /* BENTLEY::ploGadget (gadgetobj.h) */
     u8 unknown_0x1870[0x10];

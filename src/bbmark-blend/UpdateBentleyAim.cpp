@@ -40,7 +40,7 @@ void UpdateBentleyAim(BENTLEY *self) {
             switch ((unsigned int)self->state) {
             case 0:
                 UpdateLookRig(self->PvLookRig(), 0);
-                if (self->field_0x181C != 0 && self->stateLookRig != -1 && self->field_0x1034 != 0 &&
+                if (self->field_0x181C != 0 && self->lookrig.state != -1 && self->field_0x1034 != 0 &&
                     IsmsFindSmOptional__FP2SM3OID(self->psm, 0x17B) >= 0) {
                     SeekSma(self->field_0x1034, 0x17B);
                 }

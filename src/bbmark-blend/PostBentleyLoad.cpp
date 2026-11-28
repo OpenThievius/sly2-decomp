@@ -11,14 +11,13 @@ extern QW D_002BC920;
 #include "bentley.h"
 void PostBentleyLoad(BENTLEY *b)
 {
-    char *c = (char *)b;
     PostJtLoad(b);
     b->field_0x10B8 = func_001F4C58(b, 0xB, 1);
-    BuildPlainBlend(b, c + 0x13E0, c + 0x14E0);
-    BuildPlainBlend(b, c + 0x14F0, c + 0x15F0);
-    PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(c + 0x1320);
-    PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(c + 0x1600);
-    InitLookRig(c + 0x1710, b, D_002BC920, -50.0f, 50.0f);
+    BuildPlainBlend(b, b->aentryBlendA, &b->pasegBlendA);
+    BuildPlainBlend(b, b->aentryBlendB, &b->pasegBlendB);
+    PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(b->PvBlendState1());
+    PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(b->PvBlendState7());
+    InitLookRig(b->PvLookRig(), b, D_002BC920, -50.0f, 50.0f);
     InitJtLookRig(b, 0x16);
     SetBentleyState(b, 0);
 }
