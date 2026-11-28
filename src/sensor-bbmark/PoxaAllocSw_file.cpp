@@ -230,7 +230,7 @@ extern "C" void RecalcSwXpAll(SW *sw)
     UpdateSwAaox__FP2SW_134040(sw);
     CStackFrame_Construct(frame);
     OXA *oxa;
-    for (oxa = (OXA *)sw->dlOxaDirty.head; oxa; oxa = oxa->pnextDirty) {
+    for (oxa = (OXA *)sw->dlOxaDirty.head; oxa; oxa = (OXA *)oxa->dleDirty.next) {
         u64 grf = oxa->grf;
         if (!(grf & 4)) {
             grf |= 0x10;
@@ -301,7 +301,7 @@ extern "C" void func_001F4BF8(SO *); /* extern */
 extern "C" void RecalcSwOxfFilterForObject(SW *world, SO *object) {
     if (object->poxa != 0) {
         func_001F4BF8(object);
-        for (OXA *node = (OXA *)world->dlOxa.head; node != 0; node = node->pnext) {
+        for (OXA *node = (OXA *)world->dlOxa.head; node != 0; node = (OXA *)node->dle.next) {
             if (node != object->poxa) {
                 UpdateSwPox(world, object->poxa, node, 0);
             }

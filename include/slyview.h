@@ -21,13 +21,13 @@ struct SLYVIEW {
     u8 unknown_0x0[0x18C8];
     /* 0x18C8 */ s32 jts; /* SLY::jts: the player's state (func_0018A238 tests 3) */
     u8 unknown_0x18CC[0x118];
-    /* 0x19E4 */ void *alookat[5]; /* SetJtLookats: look-at actors, set by bits 0 to 4 of its mask; UpdateJtStand and func_00189618 read the same words */
-    /* 0x19F8 */ void *plookatBit6; /* SetJtLookats: bit 6 */
-    /* 0x19FC */ void *plookatBit5; /* SetJtLookats: bit 5 */
+    /* 0x19E4 */ void *alookat[5]; /* SLY::alookat (ACTADJs PostSlyLoad creates): SetJtLookats: look-at actors, set by bits 0 to 4 of its mask; UpdateJtStand and func_00189618 read the same words */
+    /* 0x19F8 */ void *plookatBit6; /* SLY::plookatBit6: SetJtLookats, bit 6 */
+    /* 0x19FC */ void *plookatBit5; /* SLY::plookatBit5: SetJtLookats, bit 5 */
     u8 unknown_0x1A00[0x330];
-    /* 0x1D30 */ s32 field_0x1D30; /* bevy_player_p13_18df50 sets it; func_00188F20, func_0018A8C8, func_0018D760 and func_0018C250 read it */
+    /* 0x1D30 */ s32 field_0x1D30; /* SLY::field_0x1D30: bevy_player_p13_18df50 sets it; func_00188F20, func_0018A8C8, func_0018D760 and func_0018C250 read it */
     u8 unknown_0x1D34[0x26C];
-    /* 0x1FA0 */ s128 rideOffset; /* SetJtRideOffset */
+    /* 0x1FA0 */ s128 rideOffset; /* SLY::rideOffset: SetJtRideOffset */
     u8 unknown_0x1FB0[0xB0];
 };
 

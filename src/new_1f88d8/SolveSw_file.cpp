@@ -73,7 +73,7 @@ void func_001F8F80(SW *psw, unsigned grf)
     struct { SO *apso[769]; int cso; } l;
     OXA *poxa;
     SO *pso;
-    for (poxa = (OXA *)psw->dlOxaWorld.head; poxa != 0; poxa = poxa->pnextWorld) {
+    for (poxa = (OXA *)psw->dlOxaWorld.head; poxa != 0; poxa = (OXA *)poxa->dleWorld.next) {
         pso = poxa->owner;
         PHYS *pphys = pso->pphys;
         if (pphys == 0) continue;
@@ -86,7 +86,7 @@ void func_001F8F80(SW *psw, unsigned grf)
         func_001F8E90(psw, pso, &l.cso, l.apso);
         func_001F9240(psw, grf, l.cso, l.apso);
     }
-    for (poxa = (OXA *)psw->dlOxaWorld.head; poxa != 0; poxa = poxa->pnextWorld) {
+    for (poxa = (OXA *)psw->dlOxaWorld.head; poxa != 0; poxa = (OXA *)poxa->dleWorld.next) {
         pso = poxa->owner;
         pso->grfso &= ~0x8000000UL;
         pso->grfso &= ~0x10000000UL;

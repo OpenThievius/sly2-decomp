@@ -11,7 +11,7 @@ struct BATCH { int cprim; int cslot; int cvtx; PRIM *pfirst; PRIM *pend; };
 struct CHAR { int id; int kind; void *owner; u8 unknown_0xC[4]; union { struct { unsigned short cprim; unsigned short cbatch; int cvtxTotal; int cqw; int pk; } shape; float f[13]; int i[13]; } u; };
 struct SVEC { short x, y; };
 struct B8 { char b[8]; };
-struct PL { long v; } __attribute__((packed));
+struct PL { s64 v; } __attribute__((packed));
 struct GIFSX { u8 unknown_0x0[4]; char *ab; u8 unknown_0x8[4]; char *pb; u8 unknown_0x10[0x20]; };
 class CStackFrame {
 public:
@@ -26,8 +26,8 @@ void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
 void LoadMovieDictionary(BLOT *, Bis *, void *, void *, void *);
 void __4GIFS(void *);
 void AllocStack__4DMASi(void *, int);
-void AddPrimPack__4GIFSiiUl(void *, int, int, unsigned long);
-void PackAD__4GIFSll(void *, long, long);
+void AddPrimPack__4GIFSiiUl(void *, int, int, u64);
+void PackAD__4GIFSll(void *, s64, s64);
 void PackRGBA__4GIFSUi(void *, unsigned);
 void PackSTQ__4GIFSfff(void *, float, float, float);
 void PackXYZ__4GIFSiii(void *, int, int, int);
@@ -43,7 +43,7 @@ void AddVifStcycl__4VIFSii(void *, int, int);
 void UnpackHelper__4VIFS3UPKiiPiPPUi(void *, int, int, int, int *, unsigned **);
 void AddVifStmask__4VIFSUi(void *, unsigned);
 void DMAS_DetachCopy(void *, SLOTHEAP *, void *, int, void *);
-void QueueSwCallback(void *, BLOT *, long, void *);
+void QueueSwCallback(void *, BLOT *, s64, void *);
 extern int D_002C40A4;
 extern char B_003DD490[];
 extern char g_2a2e10[];

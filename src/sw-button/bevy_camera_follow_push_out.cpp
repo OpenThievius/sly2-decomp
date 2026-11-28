@@ -26,7 +26,7 @@ void bevy_camera_follow_push_out(SW *psw, QW posA, QW posB, int (*pfn)(void *, v
     GEOM **list = (GEOM **)PvAllocStackImpl__Fi(preq);
     func_00133E30(psw);
     UpdateSwAaox__FP2SW(psw);
-    for (OXA *poxa = (OXA *)psw->dlOxaWorld.head; poxa; poxa = poxa->pnextWorld) {
+    for (OXA *poxa = (OXA *)psw->dlOxaWorld.head; poxa; poxa = (OXA *)poxa->dleWorld.next) {
         if (poxa->aMin[0] > box.f[4] || poxa->aMax[0] < box.f[0] || poxa->aMin[1] > box.f[5] || poxa->aMax[1] < box.f[1] || poxa->aMin[2] > box.f[6] || poxa->aMax[2] < box.f[2])
             continue;
         GEOM *pgeom = (GEOM *)poxa->dlGeom.head;

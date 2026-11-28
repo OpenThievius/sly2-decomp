@@ -9,7 +9,7 @@ extern s32 g_2ddf54;
 void func_001F3C70(SO *pso) {
     if (((u8 *)&pso->grfo)[5] & g_2ddf54) {
         func_001F3C10(pso);
-        RenderGlobset(&pso->field_0x80, 0, pso->uFade, pso->uFade, pso->field_0x134);
+        RenderGlobset(&pso->globset, 0, pso->uFade, pso->uFade, pso->field_0x134);
     }
 }
 }

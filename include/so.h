@@ -5,6 +5,7 @@
 #define SLY2_SO_H
 #include "lo.h"
 #include "dl.h"
+#include "globset.h"
 
 struct XF;
 struct PHYS;
@@ -12,21 +13,13 @@ struct OXA;
 struct GEOM;
 struct RO;
 
-/* One 0x28-byte entry of SO::field_0xC0 (the object's globs): func_001F5FF8 looks one up by its key, first; func_001F69F8
-   (ShowHideLoGlob) and func_001F6A68 set flag 0x800 on one (or all) and bit 50 of its geom's word 0x10 (GEOM::grf). */
-struct GLOBENTRY {
-    /* 0x0 */ s32 oid;
-    u8 unknown_0x4[0x8];
-    /* 0xC */ s32 grf;
-    u8 unknown_0x10[0x14];
-    /* 0x24 */ struct GEOM *pgeom;
-};
-
 struct SO : LO {
     virtual void Slot49(int value);     /* 49: func_0010DAF0 passes -1 */
     virtual void GetCpdefi(struct CPDEFI *pcpdefi); /* 50: GetSoCpdefi; GetCmCpdefi, GetJtCpdefi pass the CPDEFI to fill (no override reads $f12) */
     virtual void *PxfFromRef(int id);   /* 51: PxfFromAloRef; CSo_LoadFromBrx passes a shape id and keeps the result */
-    virtual void Slot52();
+    virtual void Slot52(struct SO *psoBase, void *ppv); /* 52: CloneGlobset (0x16EA80: GLOBENTRY::pxf, the 0x50-byte records) and
+                                        CSo_Clone (0x1F6068: pxfLinear, pxfAngular, pxfRoot) call it on the clone with the template and
+                                        the address of a pointer to carry over; retail sets $a1 and $a2 at both (drafts in nonmatching/) */
     virtual struct OXA *PoxaAlloc();    /* 53: PoxaAllocSo; RecalcSoLocked keeps the result */
     virtual void Slot54(void *pso);     /* 54: func_001F5988; DiscardSoXps passes another SO or 0 */
     virtual void Slot55(void *pxp, int ixpd); /* 55: AdjustStepNewXp (STEP); PxpAdd calls it on the object of each side of a new contact pair, with the pair and the side's index (as RecalcSwXpMovement calls 56 and 57) */
@@ -37,7 +30,7 @@ struct SO : LO {
     virtual void Slot60(struct GEOM *pgeom, int cbsp, void *absp, void *pbspLast, void *ptarget); /* 60: func_001F5990; MarkSoCustomContacts */
     virtual int FIgnoreIntersection(struct SO *psoOther); /* 61: FIgnoreSoIntersection; FPoxaPairInteracts */
     virtual int FIsLocked();            /* 62: FIsSoLocked; func_00206380, AddSoGeomToOxa, RemoveSoGeomFromOxa */
-    virtual int Slot63();               /* 63: CSo_LoadFromBrx keeps an int (the number of extra records) */
+    virtual int Slot63();               /* 63: CSo_LoadFromBrx keeps an int (the number of extra records); CSo_Clone adds it to cgeom */
     virtual void Slot64();              /* 64: func_001F3590 */
     virtual void Slot65();
     virtual void Slot66();
@@ -59,20 +52,10 @@ struct SO : LO {
     /* 0x64 */ DL dlChild;             /* InitSo: InitDl(&dlChild, 0x24); func_001CB518, func_001CB5D0, func_001F3CC8 walk it */
     /* 0x70 */ struct LO *ploChildEnd; /* AddSoLoHierarchy (slot 11 of SO) walks dlChild until it meets this */
     u8 unknown_0x74[0xC];
-    /* 0x80 */ u8 field_0x80;         /* reader: func_001F3CC8 and CSo_LoadFromBrx pass its address (the globset) */
-    u8 unknown_0x81[0x23];
-    /* 0xA4 */ s32 cplo;               /* SetAloScrollingMasterSpeeds, func_001F8038, SetAloEyesClosed, func_001F8198 (four readers agree): the object's attached objects */
-    /* 0xA8 */ struct LO **aplo;       /* the same four: each entry is tested with FIsBasicDerivedFrom; func_001F8198 compares its oid (0x18) */
-    /* 0xAC */ s32 coid;               /* SetAloSelectedOid: the count of aoid */
-    /* 0xB0 */ s32 *aoid;              /* SetAloSelectedOid: the oids it looks up */
-    /* 0xB4 */ s32 selected;           /* SetAloSelectedOid sets it to 0 or -(index + 3); func_001F8238 clears it (they agree) */
-    /* 0xB8 */ s32 field_0xB8;        /* readers: func_001F5FF8 (count), CSo_LoadFromBrx (tested against 0) */
-    u8 unknown_0xBC[0x4];
-    /* 0xC0 */ struct GLOBENTRY *field_0xC0; /* readers: func_001F5FF8 (array of 0x28-byte entries, key first), func_001F69F8, func_001F6A68 (the same, field_0xB8 many) */
-    u8 unknown_0xC4[0x4];
-    /* 0xC8 */ s32 field_0xC8;        /* reader: func_001B4478 (an SO's render entry of vtable D_002D4260, whose Init func_001B4438 calls InitSo): it renders the globset through a node stack when it is set */
-    /* 0xCC */ s32 islot;              /* func_001CB518 (SO's slot 26) sets it to -1 */
-    /* 0xD0 */ u64 field_0xD0;        /* reader: func_001F2768 (sets bit 34 from a flag) */
+    /* 0x80 */ GLOBSET globset;        /* include/globset.h: SO's constructor builds it (GLOBSET::GLOBSET, factory.h NEWSO); func_001F3CC8,
+                                       CSo_LoadFromBrx and func_001CD9E0 pass its address, its members' readers are listed there */
+    /* 0xD0 */ u64 field_0xD0;        /* readers: func_001F2768 (sets bit 34 from a flag), func_001F2758 (reads it); past the known part of
+                                       GLOBSET, which may reach this far (globset.h) */
     u8 unknown_0xD8[0x8];
     /* 0xE0 */ s32 cgeom;              /* ProjectSoTransform, RemoveSoGeomFromOxa (elements of 0xB0 bytes) */
     /* 0xE4 */ struct GEOM *ageom;     /* the same functions, PpartFindAlo, func_001F7A68 (as PART) */
@@ -105,12 +88,9 @@ SLY2_OFFSET_CHECK(SO, ploChildEnd, 0x70);
 SLY2_OFFSET_CHECK(SO, field_0x13C, 0x13C);
 SLY2_OFFSET_CHECK(SO, cxf, 0x50);
 SLY2_OFFSET_CHECK(SO, axf, 0x54);
-SLY2_OFFSET_CHECK(SO, field_0x80, 0x80);
-SLY2_OFFSET_CHECK(SO, field_0xB8, 0xB8);
-SLY2_OFFSET_CHECK(SO, field_0xC0, 0xC0);
+SLY2_OFFSET_CHECK(SO, globset, 0x80);
 SLY2_OFFSET_CHECK(SO, field_0xD0, 0xD0);
 SLY2_OFFSET_CHECK(SO, field_0x134, 0x134);
-SLY2_OFFSET_CHECK(SO, islot, 0xCC);
 SLY2_OFFSET_CHECK(SO, cgeom, 0xE0);
 SLY2_OFFSET_CHECK(SO, ageom, 0xE4);
 SLY2_OFFSET_CHECK(SO, pphys, 0xE8);

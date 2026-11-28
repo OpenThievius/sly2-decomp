@@ -8,7 +8,7 @@ void InitSo(SO *pso);
 void InitPo(PO *ppo) {
     InitSo(ppo);
     ppo->magnet.field_0x0 = 1;
-    ppo->ppoSelf = ppo;
+    ppo->magnet.ppo = ppo;
     if (!(ppo->grfSw & 1)) {
         ppo->pgrfentry->grf |= 2;
     } else {

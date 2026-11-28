@@ -14,11 +14,11 @@ struct AnimTimes {
     f32 elapsed;
 };
 
-/* the pair the animation's progress is saved in when a goal stops: STEPGUARD's 0xFF0 (a gap in stepguard.h, only this function
-   reads it) and field_0xFF4 (OnGuardRemove clears it) */
+/* the pair the animation's progress is saved in when a goal stops: STEPGUARD's animSaved, read through one pointer
+   (indexing the member directly at each use scores 10) */
 static inline f32 *SavedRate(STEPGUARD *actor)
 {
-    return (f32 *)((char *)actor + 0xFF0);
+    return actor->animSaved;
 }
 
 extern "C" {

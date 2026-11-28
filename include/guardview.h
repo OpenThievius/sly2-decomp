@@ -40,7 +40,7 @@ struct STEPVIEW {
 struct STEPGUARDVIEW {
     u8 unknown_0x0[0x26C];
     /* 0x26C */ struct GOALSTACK goalstack; /* STEP::pgoalstack() */
-    u8 unknown_0x274[0x2C0 - 0x274];
+    u8 unknown_0x294[0x2C0 - 0x294];
     /* 0x2C0 */ u64 grfsgs;
     u8 unknown_0x2C8[0x338 - 0x2C8];
     /* 0x338 */ s32 field_0x338;
@@ -81,9 +81,9 @@ struct STEPGUARDVIEW {
     u8 unknown_0xF6C[0x4];
     /* 0xF70 */ QW posGoto;
     u8 unknown_0xF80[0xF94 - 0xF80];
-    /* 0xF94 */ s32 field_0xF94; /* STEPGUARD::field_0xF94 (OnGuardRemove clears it); func_00177D20 tests it */
+    /* 0xF94 */ s32 field_0xF94; /* STEPGUARD::cploCandidate (OnGuardRemove clears it); func_00177D20 tests it */
     u8 unknown_0xF98[0xFA8 - 0xF98];
-    /* 0xFA8 */ s32 field_0xFA8; /* STEPGUARD::field_0xFA8 (OnGuardRemove clears it); func_00177D20 tests it */
+    /* 0xFA8 */ s32 field_0xFA8; /* STEPGUARD::cploBlocker (OnGuardRemove clears it); func_00177D20 tests it */
     u8 unknown_0xFAC[0xFD0 - 0xFAC];
     /* 0xFD0 */ struct GUARDHEADING heading;
     u8 unknown_0xFE0[0x1010 - 0xFE0];

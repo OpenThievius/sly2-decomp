@@ -30,7 +30,7 @@ int OpenPauseMenu(PAUSEITEM *pitemCaller)
     void *ppo = PpoSwFocusBase(&B_003DD490);
     if (ppo != 0) {
         if (FIsBasicDerivedFrom(ppo, 0x34) != 0)
-            SetBinocState(((JT *)ppo)->unknown_0xF00, -1);
+            SetBinocState(((JT *)ppo)->PvBinoc(), -1);
     }
     if (func_002127C8() == 0) return 0;
     {

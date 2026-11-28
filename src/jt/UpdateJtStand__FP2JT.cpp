@@ -7,8 +7,9 @@ struct SM;
 struct ACTADJ;
 struct XMG;
 struct ALO;
-/* One reader on a guessed class: UpdateJtStand reads these words of the player (Sly's region past JT's 0x1320 bytes
-   that sly.h leaves unknown). Not in sly.h; names unproven. */
+/* UpdateJtStand reads these words of the player (Sly's region past JT's 0x1320 bytes). 0x1514 and the two XMGs: one reader on a
+   guessed class, not in sly.h, names unproven. 0x19D4 to 0x19E0 and 0x19F0, 0x19F4 are SLY::field_0x19D4 to field_0x19E0 and
+   SLY::alookat[3], [4] (sly.h); the view keeps them because RebuildJtXmg's mangled prototype takes ALOs. */
 struct JTSTANDVIEW {
     u8 unknown_0x0[0x1514];
     /* 0x1514 */ s32 field_0x1514;

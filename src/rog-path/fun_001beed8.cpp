@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
 #include "jt.h"
-/* the player's focus base, seen as a JT past its first 0xF40 bytes (JT has no member there yet: one reader) */
-struct JTREDIRECT { u8 unknown_0x0[0xF40]; void *field_0xF40; };
 extern "C" {
 extern SW B_003DD490;
 PO *PpoSwFocusBase(SW *);
@@ -14,7 +12,7 @@ static inline void *Redirect(PO *focus)
 {
     if (focus != 0) {
         if (FIsBasicDerivedFrom(focus, 0x34) != 0)
-            return ((JTREDIRECT *)focus)->field_0xF40;
+            return ((JT *)focus)->psoBinoc;
     }
     return focus;
 }

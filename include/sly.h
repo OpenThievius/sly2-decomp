@@ -7,6 +7,10 @@
 #include "jt.h"
 
 struct PART;
+struct XF;
+struct ACTADJ;
+struct SM;
+struct SMA;
 /* the object AddJtHangBodyReaction pushes its reaction into: +4 is the body it passes to AddSoAcceleration */
 struct HANGBODY {
     u8 unknown_0x0[0x4];
@@ -33,7 +37,9 @@ struct SLY : JT {
     void *PvPart1320() { return (char *)this + 0x1320; }
     void *PvPart1C30() { return (char *)this + 0x1C30; }
     void *PvPart1FF0() { return (char *)this + 0x1FF0; }
-    u8 unknown_0x1320[0x1B0];
+    u8 unknown_0x1320[0xB0];
+    /* 0x13D0 */ u8 blendA[0x100]; /* PostSlyLoad (15): BuildPlainBlend's second argument, with the word at 0x14D0; bevy_player_input_from_pad_cm passes
+                                      both to SetJtGoalVelocityFromStick */
     /* 0x14D0 */ void *field_0x14D0; /* bevy_player_input_from_pad_cm */
     /* 0x14D4 */ struct ASEG *apasegHide[2]; /* SetJtJtcs (states 10, 11) */
     u8 unknown_0x14DC[0x244];
@@ -41,7 +47,8 @@ struct SLY : JT {
                                            left before the carry state InitSly starts at 0x17D0, not a measured one */
     /* 0x17D0 */ u8 carry[0x30]; /* the carry state: Carry_SetState */
     /* 0x1800 */ struct ASEG *pasegCarry; /* SetJtJtcs (state 0) */
-    u8 unknown_0x1804[0x50];
+    /* 0x1804 */ struct PART *field_0x1804; /* PostSlyLoad (15) copies apartHide[1] here, just before starting the carry state */
+    u8 unknown_0x1808[0x4C];
     /* 0x1854 */ s32 field_0x1854; /* StartAttach (case 6 stores its target); guess, one reader */
     u8 unknown_0x1858[0x28];
     /* 0x1880 */ s32 cbounds; /* UpdateJtBounds (slot 49) */
@@ -69,13 +76,34 @@ struct SLY : JT {
     u8 unknown_0x1904[0x2C];
     /* 0x1930 */ QW accelHang;               /* AddJtHangBodyReaction: AddSoAcceleration's vector */
     /* 0x1940 */ QW accelAngularHang;        /* AddJtHangBodyReaction: AddSoAngularAcceleration's vector */
-    u8 unknown_0x1950[0x50];
+    u8 unknown_0x1950[0x20];
+    /* 0x1970 */ f32 awSwing[9]; /* PostSlyLoad passes it to PostJtLoadSwing, which blends 3 segments on it (EnsureAsegBlendDynamic; 3 weights
+                                    a segment, as in BL and at 0x1F60 and 0x2014) */
+    /* 0x1994 */ struct ASEGBL *pasegblSwing; /* PostJtLoadSwing stores the blended segment here (PostSlyLoad passes its address) */
+    u8 unknown_0x1998[0x8];
     /* 0x19A0 */ struct PART *apartHide[3]; /* SetSlyHide (87) */
     /* 0x19AC */ f32 rBounds; /* UpdateJtBounds */
     /* 0x19B0 */ f32 tJtcsNext; /* SetJtJtcs */
     u8 unknown_0x19B4[0xC];
-    /* 0x19C0 */ struct ALO *paloCane; /* SetJtJtcs: its position */
-    u8 unknown_0x19C4[0x40];
+    /* 0x19C0 to 0x19E0: transforms PostSlyLoad (15) finds in Sly's own XF pool with func_001F4C58 (its pool walks 0x100-byte XFs and
+       matches the oid at 0x9C and the kind at 0x94: oid and kind given) */
+    /* 0x19C0 */ struct XF *pxfCane; /* oid 0xC, kind 6 (was paloCane: func_001F4C58 returns an XF); SetJtJtcs reads its world position
+                                        (0x70), PostSlyLoad passes it to CreateXfActadj and func_0012DC18 */
+    /* 0x19C4 */ struct XF *field_0x19C4; /* oid 0xC, kind 1: PostSlyLoad builds alookat[2] on it */
+    /* 0x19C8 */ struct XF *field_0x19C8; /* oid 0xD, kind 1: PostSlyLoad builds alookat[1] on it */
+    /* 0x19CC */ struct XF *field_0x19CC; /* oid 0x1D, kind 6: PostSlyLoad */
+    /* 0x19D0 */ struct XF *field_0x19D0; /* oid 0x1C, kind 6: PostSlyLoad */
+    /* 0x19D4 */ struct XF *field_0x19D4; /* oid 0x12, kind 1: PostSlyLoad builds alookat[4] on it; UpdateJtStand passes it to RebuildJtXmg
+                                             with alookat[4] (two readers) */
+    /* 0x19D8 */ struct XF *field_0x19D8; /* oid 0x13, kind 1: PostSlyLoad builds alookat[3] on it; UpdateJtStand, with alookat[3] */
+    /* 0x19DC */ struct XF *field_0x19DC; /* oid 0x19, kind 6: PostSlyLoad; UpdateJtStand passes it to RebuildJtXmg with 0x19D4 */
+    /* 0x19E0 */ struct XF *field_0x19E0; /* oid 0x18, kind 6: PostSlyLoad; UpdateJtStand passes it to RebuildJtXmg with 0x19D8 */
+    /* 0x19E4 */ struct ACTADJ *alookat[5]; /* PostSlyLoad sets each from CreateXfActadj; SetJtLookats adds or removes each by bits 0 to 4
+                                               of its mask; UpdateJtStand passes [3] and [4] to RebuildJtXmg and FMatchJtXmg as ACTADJs */
+    /* 0x19F8 */ struct ACTADJ *plookatBit6; /* PostSlyLoad (CreateXfActadj on pxfCane); SetJtLookats, bit 6 */
+    /* 0x19FC */ struct ACTADJ *plookatBit5; /* PostSlyLoad (CreateXfActadj on apartHide[0]'s word 0x58); SetJtLookats, bit 5 */
+    /* 0x1A00 */ void *field_0x1A00; /* PostSlyLoad stores func_0012DC18's act on pxfCane and removes it from the transform (RemoveXfAct);
+                                        UpdateJtHangPose passes it to func_0012D108 */
     /* 0x1A04 */ SWEEP asweep[4]; /* SetJtJtcs (states 4 to 7) */
     /* 0x1A74 */ struct ASEG *pasegJtcs8;
     /* 0x1A78 */ struct ASEG *pasegJtcs9;
@@ -83,7 +111,9 @@ struct SLY : JT {
     /* 0x1A88 */ void *field_0x1A88; /* SetJtJtcs: func_001F2AD0 */
     u8 unknown_0x1A8C[0x18];
     /* 0x1AA4 */ f32 field_0x1AA4; /* func_0018A428 (50) */
-    u8 unknown_0x1AA8[0x118];
+    u8 unknown_0x1AA8[0x18];
+    /* 0x1AC0 */ u8 blendB[0x100]; /* PostSlyLoad: BuildPlainBlend's second argument, with the word at 0x1BC0; bevy_player_input_from_pad_cm
+                                      passes both to SetJtGoalVelocityFromStick */
     /* 0x1BC0 */ void *field_0x1BC0; /* bevy_player_input_from_pad_cm */
     u8 unknown_0x1BC4[0x8];
     /* 0x1BCC */ sptr field_0x1BCC; /* HandleSlyMessage (Sly slot 5): the object func_001F1E20 found, stored before func_001424E0 starts the attachment */
@@ -92,9 +122,23 @@ struct SLY : JT {
     u8 unknown_0x1BD8[0x108];
     /* 0x1CE0 */ struct ASEG *apasegJtcs[15]; /* SetJtJtcs (states 12 to 21 from 0, 22 and 23 at 13 and 14) */
     /* 0x1D1C */ void *field_0x1D1C; /* bevy_player_input_from_pad_cm */
-    u8 unknown_0x1D20[0xC];
+    /* 0x1D20 */ struct ALO *field_0x1D20; /* PostSlyLoad: PsmaApplySm's root object */
+    /* 0x1D24 */ struct SM *field_0x1D24;  /* PostSlyLoad: PsmaApplySm's state machine, when set */
+    /* 0x1D28 */ struct SMA *field_0x1D28; /* PostSlyLoad stores PsmaApplySm's result; SetJmpBodyState tests it and passes it to SetSmaGoal
+                                              (two readers) */
     /* 0x1D2C */ s32 field_0x1D2C; /* bevy_player_input_from_pad_cm */
-    u8 unknown_0x1D30[0x280];
+    /* 0x1D30 */ s32 field_0x1D30; /* bevy_player_p13_18df50 sets it; func_00188F20, func_0018A8C8, func_0018D760 and func_0018C250 read it
+                                      (slyview.h) */
+    u8 unknown_0x1D34[0xDC];
+    /* 0x1E10 */ u8 blendC[0x100]; /* PostSlyLoad: BuildPlainBlend's second argument, with the word at 0x1F10 */
+    /* 0x1F10 */ void *field_0x1F10; /* PostSlyLoad: BuildPlainBlend's third argument with blendC (as field_0x14D0 with blendA,
+                                        field_0x1BC0 with blendB); UpdateJtSurfaceWalk reads a word at its 0x78 */
+    u8 unknown_0x1F14[0x4C];
+    /* 0x1F60 */ f32 field_0x1F60[12]; /* PostSlyLoad: EnsureAsegBlendDynamic's blend for 4 segments (3 weights a segment) */
+    /* 0x1F90 */ struct ASEGBL *field_0x1F90; /* PostSlyLoad: EnsureAsegBlendDynamic's blended segment for the blend at 0x1F60;
+                                                 UpdateJtRide reblends it (ReblendAsegbl) */
+    u8 unknown_0x1F94[0xC];
+    /* 0x1FA0 */ QW rideOffset; /* SetJtRideOffset (slyview.h) */
     union {
         /* 0x1FB0 */ GADGETSLOT aslotSly[4]; /* the four gadget slots (0xC bytes each, JT::aslot's layout): func_0018D6F8 maps gadgets 0x1A, 0x25, 0x26 and 0x29 to them; HandleSlyMessage (Sly slot 5) reads each slot's plo and passes the slot to func_0018D698 */
         struct {
@@ -120,7 +164,8 @@ struct SLY : JT {
     /* 0x2038 */ void *field_0x2038; /* bevy_player_input_from_pad_cm */
     u8 unknown_0x203C[0x8];
     /* 0x2044 */ void *pemitter; /* UseSlyGadget (100): VirtualRefPtr_Assign takes its address, with the emitter of a time gadget */
-    u8 unknown_0x2048[0x4];
+    /* 0x2048 */ void *field_0x2048; /* ConstructSly clears it with pemitter; SetAttachSubstate assigns it a new emitter
+                                        (VirtualRefPtr_Assign) and clears it the same way */
     /* 0x204C */ s32 field_0x204C; /* UseSlyGadget (100) */
     u8 unknown_0x2050[0x10];
 };
@@ -152,5 +197,25 @@ SLY2_OFFSET_CHECK(SLY, field_0x2020, 0x2020);
 SLY2_OFFSET_CHECK(SLY, field_0x202C, 0x202C);
 SLY2_OFFSET_CHECK(SLY, field_0x2038, 0x2038);
 SLY2_OFFSET_CHECK(SLY, field_0x18F0, 0x18F0);
+SLY2_OFFSET_CHECK(SLY, blendA, 0x13D0);
+SLY2_OFFSET_CHECK(SLY, pxfCane, 0x19C0);
+SLY2_OFFSET_CHECK(SLY, field_0x19E0, 0x19E0);
+SLY2_OFFSET_CHECK(SLY, alookat, 0x19E4);
+SLY2_OFFSET_CHECK(SLY, plookatBit5, 0x19FC);
+SLY2_OFFSET_CHECK(SLY, field_0x1A00, 0x1A00);
+SLY2_OFFSET_CHECK(SLY, asweep, 0x1A04);
+SLY2_OFFSET_CHECK(SLY, blendB, 0x1AC0);
+SLY2_OFFSET_CHECK(SLY, field_0x1D28, 0x1D28);
+SLY2_OFFSET_CHECK(SLY, field_0x1D30, 0x1D30);
+SLY2_OFFSET_CHECK(SLY, blendC, 0x1E10);
+SLY2_OFFSET_CHECK(SLY, field_0x1F90, 0x1F90);
+SLY2_OFFSET_CHECK(SLY, rideOffset, 0x1FA0);
+SLY2_OFFSET_CHECK(SLY, aslotSly, 0x1FB0);
+SLY2_OFFSET_CHECK(SLY, field_0x2048, 0x2048);
+SLY2_OFFSET_CHECK(SLY, field_0x1804, 0x1804);
+SLY2_OFFSET_CHECK(SLY, awSwing, 0x1970);
+SLY2_OFFSET_CHECK(SLY, pasegblSwing, 0x1994);
+SLY2_OFFSET_CHECK(SLY, field_0x1F10, 0x1F10);
+SLY2_OFFSET_CHECK(SLY, field_0x1F60, 0x1F60);
 #endif
 #endif

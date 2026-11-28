@@ -29,27 +29,10 @@ void ApplyAsegToHandle(void *, void *, int, void *, float, float);
 void func_001F14F8(void *, void *, int, int, int, void *);
 }
 
-/* the animations and objects SetBentleyState picks per state: a view of BENTLEY (one reader each, and SetBentleyState is not in the class's vtable) */
+/* JT's word at 0x102C, a gap in jt.h: the second state machine of states 9 to 11 (one reader here) */
 struct BENTLEYSTATEANIMS {
-    u8 unknown_0x0[0x1A0];
-    /* 0x1A0 */ f32 field_0x1A0; /* STEP's word: the phase of the run animation, kept when leaving state 1 or 7 and restored on entering one */
-    u8 unknown_0x1A4[0xE88];
-    /* 0x102C */ SM *field_0x102C; /* JT's word: the second state machine of states 9 to 11 */
-    u8 unknown_0x1030[0x2F4];
-    /* 0x1324 */ ASEG *field_0x1324; /* state 1, at +4 of the run blend at 0x1320 */
-    u8 unknown_0x1328[0x4C];
-    /* 0x1374 */ ASEG *field_0x1374; /* state 14 when field_0x1878 is 0 */
-    u8 unknown_0x1378[0x168];
-    /* 0x14E0 */ ASEG *field_0x14E0; /* state 5 */
-    u8 unknown_0x14E4[0x120];
-    /* 0x1604 */ ASEG *field_0x1604; /* state 7, at +4 of the run blend at 0x1600 */
-    u8 unknown_0x1608[0xC8];
-    /* 0x16D0 */ LO *field_0x16D0; /* the object it adds, explodes and removes when leaving state 2 */
-    /* 0x16D4 */ LO *field_0x16D4; /* the same object when entering state 3 with attach kind 3 or 4 */
-    u8 unknown_0x16D8[0x148];
-    /* 0x1820 */ ASEG *field_0x1820; /* state 0 when field_0x181C is set */
-    u8 unknown_0x1824[0x54];
-    /* 0x1878 */ ASEG *field_0x1878; /* state 14 */
+    u8 unknown_0x0[0x102C];
+    /* 0x102C */ SM *field_0x102C;
 };
 
 extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
@@ -71,17 +54,17 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
             LO *pexpl = 0;
             switch (state) {
             case 0: case 1:
-                pexpl = ((BENTLEYSTATEANIMS *)pbentley)->field_0x16D0;
+                pexpl = pbentley->ploExplosion;
                 break;
             case 3:
                 switch (pbentley->attachKind) {
                 case 1:
                     break;
                 case 3: case 4:
-                    pexpl = ((BENTLEYSTATEANIMS *)pbentley)->field_0x16D4;
+                    pexpl = pbentley->ploExplosionAttach;
                     break;
                 default:
-                    pexpl = ((BENTLEYSTATEANIMS *)pbentley)->field_0x16D0;
+                    pexpl = pbentley->ploExplosion;
                     break;
                 }
                 break;
@@ -119,7 +102,7 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
     }
     case 1: case 7: {
         ASEGA *pasega = (ASEGA *)pbentley->field_0x1030;
-        ((BENTLEYSTATEANIMS *)pbentley)->field_0x1A0 = pasega->tLocal / pasega->paseg->tLength;
+        pbentley->uPhase = pasega->tLocal / pasega->paseg->tLength;
         break;
     }
     case 12:
@@ -142,7 +125,7 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
         SetXfKind(pbentley, pbentley->pxfLinear, 1);
         SetXfKind(pbentley, pbentley->pxfAngular, 1);
         if (pbentley->field_0x181C != 0) {
-            pasegNew = ((BENTLEYSTATEANIMS *)pbentley)->field_0x1820;
+            pasegNew = pbentley->pasegState0;
             cAseg = 9;
         } else {
             psm = pbentley->psm;
@@ -155,22 +138,22 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
         func_00142868(pbentley, 1);
         break;
     case 1:
-        pasegNew = ((BENTLEYSTATEANIMS *)pbentley)->field_0x1324;
+        pasegNew = pbentley->pasegRunState1;
         pfootsteps = pbentley->PvBlendState1();
         goto blend;
     case 7:
-        pasegNew = ((BENTLEYSTATEANIMS *)pbentley)->field_0x1604;
+        pasegNew = pbentley->pasegRunState7;
         pfootsteps = pbentley->PvBlendState7();
     blend:
         cAseg = 9;
-        tLocal = ((BENTLEYSTATEANIMS *)pbentley)->field_0x1A0 * pasegNew->tLength;
+        tLocal = pbentley->uPhase * pasegNew->tLength;
         ResetRunBlendFootsteps(pfootsteps);
         break;
     case 4:
         SetBinocState(pbentley->PvBinoc(), -1);
         break;
     case 5:
-        pasegNew = ((BENTLEYSTATEANIMS *)pbentley)->field_0x14E0;
+        pasegNew = pbentley->pasegBlendA;
         cAseg = 9;
         break;
     case 13:
@@ -192,9 +175,9 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
     case 12:
         return;
     case 14:
-        pasegNew = ((BENTLEYSTATEANIMS *)pbentley)->field_0x1878;
+        pasegNew = pbentley->pasegState14;
         if (pasegNew == 0) {
-            pasegNew = ((BENTLEYSTATEANIMS *)pbentley)->field_0x1374;
+            pasegNew = pbentley->pasegRunState1Second;
             svt = 1.5f;
         }
         cAseg = 9;

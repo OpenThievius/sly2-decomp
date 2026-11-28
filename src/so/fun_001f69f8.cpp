@@ -3,8 +3,8 @@
 #include "geom.h"
 extern "C" {
 void func_001F69F8(SO *pso, s32 oid) {
-    for (s32 iglob = 0; iglob < pso->field_0xB8; iglob++) {
-        GLOBENTRY *pglob = &pso->field_0xC0[iglob];
+    for (s32 iglob = 0; iglob < pso->globset.cglob; iglob++) {
+        GLOBENTRY *pglob = &pso->globset.aglobi[iglob];
         if (pglob->oid == oid) {
             GEOM *pgeom = pglob->pgeom;
             pglob->grf |= 0x800;

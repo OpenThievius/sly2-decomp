@@ -6,6 +6,7 @@
 #include "link.h"
 #include "sly2.h"
 #include "so.h"
+#include "saa.h"
 #include "types.h"
 #include "alloc.h"
 #include "xf.h"
@@ -296,27 +297,27 @@ struct BASIC;
 
 struct SCROLLER;
 
-extern "C" int FIsBasicDerivedFrom_1F7FA0(LO *, int);
+extern "C" int FIsBasicDerivedFrom_1F7FA0(BASIC *, int);
 
 void SetScrollerMasterSpeeds(SCROLLER *, float, float);
 
 void SetAloScrollingMasterSpeeds(SO *alo, float du, float dv)
 {
-    for (int i = 0; i < alo->cplo; i++) {
-        LO *item = alo->aplo[i];
+    for (int i = 0; i < alo->globset.cpsaa; i++) {
+        SAA *item = alo->globset.apsaa[i];
         if (FIsBasicDerivedFrom_1F7FA0(item, 0x8F))
             SetScrollerMasterSpeeds((SCROLLER *)item, du, dv);
     }
 }
 
-extern "C" int FIsBasicDerivedFrom_1F8038(LO *, int);
+extern "C" int FIsBasicDerivedFrom_1F8038(BASIC *, int);
 
 extern "C" void SetSaiDuDv(SCROLLER *, float, float);
 
 void func_001F8038(SO *alo, float du, float dv)
 {
-    for (int i = 0; i < alo->cplo; i++) {
-        LO *item = alo->aplo[i];
+    for (int i = 0; i < alo->globset.cpsaa; i++) {
+        SAA *item = alo->globset.apsaa[i];
         if (FIsBasicDerivedFrom_1F8038(item, 0x8F))
             SetSaiDuDv((SCROLLER *)item, du, dv);
     }
@@ -330,8 +331,8 @@ void SetEyesClosed__FP4EYESf(EYES *, float);
 
 extern "C" void SetAloEyesClosed(SO *alo, float closed)
 {
-    for (int index = 0; index < alo->cplo; index++) {
-        LO *eyes = alo->aplo[index];
+    for (int index = 0; index < alo->globset.cpsaa; index++) {
+        SAA *eyes = alo->globset.apsaa[index];
         if (FIsBasicDerivedFrom_1F80D0(eyes, 0x8E)) {
             SetEyesClosed__FP4EYESf((EYES *)eyes, closed);
         }
@@ -343,31 +344,31 @@ extern "C" void SetAloEyesClosed(SO *alo, float closed)
     }
 }
 
-extern "C" LO *func_001F8198(SO *holder, int key) {
-    for (int index = 0; index < holder->cplo; index++) {
-        LO *item = holder->aplo[index];
-        if (item->oid == key) return item;
+extern "C" SAA *func_001F8198(SO *holder, int key) {
+    for (int index = 0; index < holder->globset.cpsaa; index++) {
+        SAA *item = holder->globset.apsaa[index];
+        if (item->field_0x18 == key) return item;
     }
     return 0;
 }
 
 extern "C" void SetAloSelectedOid(SO *alo, int oid)
 {
-    if (oid == -1) { alo->selected = 0; return; }
+    if (oid == -1) { alo->globset.selected = 0; return; }
     int index = 0;
-    while (index < alo->coid) {
-        if (oid == alo->aoid[index]) {
-            alo->selected = -(index + 3);
+    while (index < alo->globset.coid) {
+        if (oid == alo->globset.aoid[index]) {
+            alo->globset.selected = -(index + 3);
             return;
         }
         index++;
     }
-    alo->selected = 0;
+    alo->globset.selected = 0;
 }
 
 extern "C" {
 void func_001F8238(SO *object) {
-    object->selected = 0;
+    object->globset.selected = 0;
 }
 }
 

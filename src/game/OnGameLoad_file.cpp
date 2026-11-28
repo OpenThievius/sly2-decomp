@@ -53,8 +53,8 @@ extern "C" void func_001CD9E0(SW *sw)
         unsigned bits = so->grfSw;
         if (!(bits & 1))
             bits = *(unsigned *)bits;
-        if ((bits & 8) && so->islot != sw->frame)
-            func_001681F8(&so->field_0x80);
+        if ((bits & 8) && so->globset.field_0x4C != sw->frame)
+            func_001681F8(&so->globset);
     }
 }
 

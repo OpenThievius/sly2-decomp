@@ -9,6 +9,6 @@ void BindGlobset(void *pglobset);
 void PostSoLoad(SO *pso) {
     PostLoLoad(pso);
     UpdateAloXfWorld(pso);
-    BindGlobset(&pso->field_0x80);
+    BindGlobset(&pso->globset);
 }
 }

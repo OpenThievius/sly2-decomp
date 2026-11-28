@@ -26,8 +26,8 @@ void OnGuardRemove(STEPGUARD *guard)
     guard->iguardactCur = 0;
     guard->fActionDone = 0;
     guard->fEnabled = 0;
-    guard->field_0xF94 = 0;
-    guard->field_0xFA8 = 0;
+    guard->cploCandidate = 0;
+    guard->cploBlocker = 0;
     guard->field_0x390 = 0;
     func_00208540(guard, 0);
     ClearGuardSensing(guard);
@@ -37,7 +37,7 @@ void OnGuardRemove(STEPGUARD *guard)
     guard->field_0xFCC = 0;
     guard->field_0x360 = -10.0f;
     guard->field_0x4A0 = 1;
-    guard->field_0xFF4 = RO_002A8610;
+    guard->animSaved[1] = RO_002A8610;
     guard->field_0x1000 = D_002C3CF0;
     func_001F17F8(guard, -1);
     SetGuardMode(guard, -1);

@@ -1720,7 +1720,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
             }
             WarpJtToSafePoint(pjt, &warp);
             if (prec->arg[1].n == 1)
-                RI(pjt, 0x2E8) = prec->arg[1].n;
+                ((JT *)pjt)->field_0x2E8 = prec->arg[1].n;
             if (FIsBasicDerivedFrom(pjt, 0x35) != 0)
                 ((SLY *)pjt)->field_0x18F0 = prec->arg[2].n;
             SetSeqnodeDrive(pseqnode, prec, pjt);

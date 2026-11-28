@@ -16,7 +16,7 @@ void func_001BEE60(RTALO *prtalo) {
                 pso = *ppso;
                 ichild += 1;
                 ppso += 1;
-                func_00169198(&pso->field_0x80, prtalo);
+                func_00169198(&pso->globset, prtalo);
             } while (ichild < prtalo->count);
         }
     }

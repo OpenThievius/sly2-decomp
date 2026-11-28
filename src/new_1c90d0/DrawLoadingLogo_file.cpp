@@ -56,7 +56,7 @@ extern "C" void DrawLoadingLogo(GIFS_1C93E0 *pgifs, XF2_1C93E0 *pxf, float alpha
 /* a part's colour, its four channels stored in offset order (retail's stores: 65 to 0 against indexing the bytes through a pointer) */
 inline void SetRgba(RGBA *rgba, u8 r, u8 g, u8 b, u8 a) { rgba->r = r; rgba->g = g; rgba->b = b; rgba->a = a; }
 
-extern "C" void *memset(void *, int, unsigned long);
+extern "C" void *memset(void *, int, unsigned int);
 
 extern "C" void CreateSlotheapSwAlign(void *, int, int, int);
 

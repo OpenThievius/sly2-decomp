@@ -31,7 +31,7 @@ void ReadVector__18CBinaryInputStreamP6VECTOR(BIS_167320 *, VEC_167320 *);
 void CBinaryInputStream_Read_thunk(BIS_167320 *, int, void *);
 void CBinaryInputStream_Skip(BIS_167320 *, int);
 void *PvAllocSwClearImpl__Fi(REQ_167320 *);
-int func_001ED7A8(int, BIS_167320 *);
+SAA *func_001ED7A8(int, BIS_167320 *);
 int func_0013FAD0(int, short *);
 void LoadGlobFromBrx(GLOBSET *, GLOBREC *, GLOBINFO *, INFO_167320 *, SUBGLOB *, int, BIS_167320 *);
 void LoadGlobSkinnedFromBrx(GLOBSET *, GLOBREC *, GLOBINFO *, INFO_167320 *, SUBGLOB *, int, BIS_167320 *);
@@ -56,23 +56,23 @@ extern "C" void LoadGlobsetFromBrx(GLOBSET *pglobset, ALO *palo, BIS_167320 *pbi
     int fNoSub = S8Read__18CBinaryInputStream(pbis);
     ReadVector__18CBinaryInputStreamP6VECTOR(pbis, (VEC_167320 *)pglobset->center);
     pglobset->radius = F32Read__18CBinaryInputStream(pbis);
-    pglobset->field_0x24 = U8Read__18CBinaryInputStream(pbis);
-    pglobset->field_0x28 = (int *)PvAllocSwClear(pglobset->field_0x24 * 4);
-    for (int i = 0; i < pglobset->field_0x24; i++)
-        pglobset->field_0x28[i] = func_001ED7A8(1, pbis);
-    pglobset->field_0x2C = U8Read__18CBinaryInputStream(pbis);
-    pglobset->field_0x30 = (int *)PvAllocSwClear(pglobset->field_0x2C * 4);
-    pglobset->field_0x34 = 0;
-    for (int i = 0; i < pglobset->field_0x2C; i++)
-        pglobset->field_0x30[i] = S32Read__18CBinaryInputStream(pbis);
+    pglobset->cpsaa = U8Read__18CBinaryInputStream(pbis);
+    pglobset->apsaa = (SAA **)PvAllocSwClear(pglobset->cpsaa * 4);
+    for (int i = 0; i < pglobset->cpsaa; i++)
+        pglobset->apsaa[i] = func_001ED7A8(1, pbis);
+    pglobset->coid = U8Read__18CBinaryInputStream(pbis);
+    pglobset->aoid = (int *)PvAllocSwClear(pglobset->coid * 4);
+    pglobset->selected = 0;
+    for (int i = 0; i < pglobset->coid; i++)
+        pglobset->aoid[i] = S32Read__18CBinaryInputStream(pbis);
     pglobset->cglob = S16Read__18CBinaryInputStream(pbis);
     pglobset->aglob = (GLOBREC *)PvAllocSwClear(pglobset->cglob * sizeof(GLOBREC));
-    pglobset->aglobi = (GLOBINFO *)PvAllocSwClear(pglobset->cglob * sizeof(GLOBINFO));
+    pglobset->aglobi = (GLOBENTRY *)PvAllocSwClear(pglobset->cglob * sizeof(GLOBINFO));
     if (!fNoSub)
         pglobset->asubglob = (SUBGLOB *)PvAllocSwClear(pglobset->cglob * sizeof(SUBGLOB));
     for (int iglob = 0; iglob < pglobset->cglob; iglob++) {
         GLOBREC *pglob = &pglobset->aglob[iglob];
-        GLOBINFO *pglobi = &pglobset->aglobi[iglob];
+        GLOBINFO *pglobi = (GLOBINFO *)&pglobset->aglobi[iglob];
         SUBGLOB *psubglob = pglobset->asubglob ? &pglobset->asubglob[iglob] : 0;
         INFO_167320 info;
         memset(&info, 0, sizeof(info));

@@ -21,7 +21,7 @@ void BindJtStepAseg(SLY *self) {
         break;
     case 21:
     case 22:
-        result = self->field_0x520;
+        result = self->apasegAttach[3];
         break;
     default:
         result = self->apasegJts[self->jts];

@@ -2,7 +2,7 @@
 /* ACT, an actuator of an XF: a pooled object (PactNew 0x12E238 allocates it from the act slot heap, PactNewForXf 0x12DB50 fills the
    header, InsertXfAct links it) with its vtable pointer at 0x18. The header (0x00 to 0x1B) is common to every kind; a kind's own fields
    start at 0x1C: ACTASEG (kind 0, 0x2C bytes: ApplyAseg's, which an ASEGA lists; SeekAsega, SnapAsega walk the list), ACT1 (kind 1:
-   PactNew sets 0x1C to 2), ACT2 (kind 2, 0x80 bytes: two quadratics and two ranges, read by LoadAloFromBrx), ACT4 (kind 4: two
+   PactNew sets 0x1C to 2), ACT2 (kind 2, 0x80 bytes: the look-at act, two quadratics and two ranges, read by LoadAloFromBrx), ACT4 (kind 4: two
    floats), ACT9 (kind 9: a vector), ACTVAL (kind 8: SetActvalGoal copies its goals to the transform's posGoal and velGoal).
    palo, pxf, priority and xfk are written by PactNewForXf from its arguments: the roles of palo and priority come from the argument
    order of the Create* callers (uncertain); pxf is certain (GetActvalPositionGoal, func_0012DEF0 read it as the XF); ApplyAseg sets
@@ -13,6 +13,7 @@
 #include "clq.h"
 
 struct ALO;
+struct LO;
 struct ASEGA;
 struct ASEGANIM;
 
@@ -69,31 +70,40 @@ struct ACTASEG {
 struct ACT1 {
     struct ACT act;
     /* 0x1C */ s32 field_0x1C;
-    /* 0x20 */ QW vec20;           /* LoadAloFromBrx: the dof value at load time */
+    /* 0x20 */ QW posTarget;       /* LoadAloFromBrx: the dof value at load time; func_0012DC18 sets it; func_0012D088 (slot 4)
+                                      copies it to XF::posGoal, func_0012D0D8 (slot 5) returns it */
 };
 
+/* the look-at act (vtable D_002CA7E0: slot 2 func_0012D210, slot 4 GetActlaRotationGoal, retail 0x12D220). Within sLookat of its
+   target object it turns the transform toward it, pan and tilt each a quadratic of the angle clamped to a range; farther away
+   it holds posTarget. Member roles from GetActlaRotationGoal's code in retail (no matched source yet) unless noted */
 struct ACT2 {
     struct ACT act;
     u8 unknown_0x1C[0x4];
-    /* 0x20 */ QW vec20;           /* LoadAloFromBrx: the dof value at load time */
-    /* 0x30 */ struct CLQ clq30;   /* LoadAloFromBrx reads 12 bytes into each (func_00117F90), 8 into each range (func_00117FB0) */
+    /* 0x20 */ QW posTarget;       /* LoadAloFromBrx: the dof value at load time; GetActlaRotationGoal makes it XF::posGoal while
+                                      the target is beyond sLookat */
+    /* 0x30 */ struct CLQ clqPan;  /* LoadAloFromBrx reads 12 bytes into each (func_00117F90), 8 into each range (func_00117FB0) */
     u8 unknown_0x3C[0x4];
-    /* 0x40 */ struct CLQ clq40;
+    /* 0x40 */ struct CLQ clqTilt;
     u8 unknown_0x4C[0x4];
-    /* 0x50 */ struct LM lm50;
-    /* 0x58 */ struct LM lm58;
-    /* 0x60 */ f32 field_0x60;
-    /* 0x64 */ s32 field_0x64;
-    /* 0x68 */ s32 field_0x68;     /* LoadAloFromBrx copies it to the act's priority */
-    /* 0x6C */ s32 field_0x6C;
-    u8 unknown_0x70[0x10];
+    /* 0x50 */ struct LM lmPan;    /* GetActlaRotationGoal clamps clqPan's value to it */
+    /* 0x58 */ struct LM lmTilt;   /* and clqTilt's to this one */
+    /* 0x60 */ f32 sLookat;        /* GetActlaRotationGoal: the distance to the target within which it looks at it */
+    /* 0x64 */ s32 priorityLookat; /* GetActlaRotationGoal: the act's priority within sLookat */
+    /* 0x68 */ s32 priorityRest;   /* GetActlaRotationGoal: the priority beyond it; LoadAloFromBrx starts the act with it */
+    /* 0x6C */ s32 oidTarget;      /* LoadAloFromBrx; GetActlaRotationGoal finds the object with this id (-1: none) */
+    /* 0x70 */ struct LO *ploTarget; /* readers: GetActlaRotationGoal caches the object found here; func_0012D210 clears it */
+    /* 0x74 */ s32 fTracking;      /* readers: GetActlaRotationGoal sets it while it looks at the target (then it derives the
+                                      goal velocity from the last goal) and clears it beyond sLookat; func_0012D210 clears it */
+    u8 unknown_0x78[0x8];
 };
 
 struct ACT4 {
     struct ACT act;
     /* 0x1C */ f32 field_0x1C;
     /* 0x20 */ f32 field_0x20;
-    u8 unknown_0x24[0x4];
+    /* 0x24 */ struct XF *pxfBank; /* reader: GetActbankRotationGoal (slot 4, retail 0x12D508) caches here the first transform up
+                                      the pxfParent chain whose word at 0x94 is 1, and reads its matrices and kind */
 };
 
 struct ACT9 {
@@ -112,6 +122,8 @@ struct ACTVAL {
 #if defined(__mips__)
 typedef char check_ACT_size[(sizeof(struct ACT) == 0x1C) ? 1 : -1];
 typedef char check_ACT2_size[(sizeof(struct ACT2) == 0x80) ? 1 : -1];
+typedef char check_ACT2_ploTarget[((unsigned int)&((struct ACT2 *)0)->ploTarget == 0x70) ? 1 : -1];
+typedef char check_ACT4_size[(sizeof(struct ACT4) == 0x28) ? 1 : -1];
 typedef char check_ACTASEG_size[(sizeof(struct ACTASEG) == 0x2C) ? 1 : -1];
 typedef char check_ACTVAL_size[(sizeof(struct ACTVAL) == 0x40) ? 1 : -1];
 typedef char check_ACTVT_slot4[((unsigned int)&((struct ACTVT *)0)->slot4 == 0x20) ? 1 : -1];

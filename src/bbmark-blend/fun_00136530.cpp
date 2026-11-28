@@ -22,15 +22,6 @@ void ApplyAsegToHandle(void *, void *, int, void *, float, float);
 }
 void FixStepAngularVelocity(STEP *);
 
-/* what func_00136530 keeps per state: a view of BENTLEY (one reader each; not a method of the class) */
-struct BENTLEYPOSE {
-    u8 unknown_0x0[0x1804];
-    /* 0x1804 */ f32 field_0x1804; /* the clock time when field_0x1800 changes */
-    /* 0x1808 */ ASEG *apasegState[2]; /* applied per state (0 and 1) */
-    /* 0x1810 */ ACT *field_0x1810; /* the act it starts on pxfLinear in state 0 */
-    /* 0x1814 */ ACT *field_0x1814; /* the same on pxfAngular */
-};
-
 extern "C" void func_00136530(BENTLEY *pbentley, int state)
 {
     if (state == pbentley->field_0x1800)
@@ -40,8 +31,8 @@ extern "C" void func_00136530(BENTLEY *pbentley, int state)
         int saved = pbentley->field_0x9E4;
         func_001A58D0(pbentley, 0, 0xF);
         pbentley->field_0x9E4 = saved;
-        func_0012E460(&((BENTLEYPOSE *)pbentley)->field_0x1810);
-        func_0012E460(&((BENTLEYPOSE *)pbentley)->field_0x1814);
+        func_0012E460(&pbentley->pactLinear);
+        func_0012E460(&pbentley->pactAngular);
         SetXfKind(pbentley, pbentley->pxfLinear, 2);
         SetXfKind(pbentley, pbentley->pxfAngular, 2);
         break;
@@ -53,8 +44,8 @@ extern "C" void func_00136530(BENTLEY *pbentley, int state)
         break;
     }
     pbentley->field_0x1800 = state;
-    ((BENTLEYPOSE *)pbentley)->field_0x1804 = g_2dded0.t;
-    void *paseg = ((BENTLEYPOSE *)pbentley)->apasegState[state];
+    pbentley->tField1800 = g_2dded0.t;
+    void *paseg = pbentley->apasegField1800[state];
     switch (state) {
     case -1:
         if (g_2f7900->state == 0xF && g_2f7900->stateCarry != 7)
@@ -70,8 +61,8 @@ extern "C" void func_00136530(BENTLEY *pbentley, int state)
         pbentley->field_0x9E4 = saved;
         pbentley->Slot35(g_2a2dd0);
         pbentley->Slot36(g_2a2dd0);
-        ((BENTLEYPOSE *)pbentley)->field_0x1810 = func_0012DC18(pbentley, pbentley->pxfLinear, 1, 7, 2, mat.row[3]);
-        ((BENTLEYPOSE *)pbentley)->field_0x1814 = func_0012DC18(pbentley, pbentley->pxfAngular, 1, 7, 2, DecomposeRotateMatrixEuler(&mat));
+        pbentley->pactLinear = func_0012DC18(pbentley, pbentley->pxfLinear, 1, 7, 2, mat.row[3]);
+        pbentley->pactAngular = func_0012DC18(pbentley, pbentley->pxfAngular, 1, 7, 2, DecomposeRotateMatrixEuler(&mat));
         break;
     }
     case 1:

@@ -437,20 +437,20 @@ INCLUDE_ASM(0X1BD8A8);
 void *memset(void *, int, unsigned int);
 
 struct OBSTACLEGROUP : LO {
-    u8 pad50[0x10];
+    u8 unknown_0x50[0x10];
     float mat[16];
-    u8 padA0[0x40];
+    u8 unknown_0xA0[0x40];
     s32 field_0xE0;
     s32 field_0xE4;
-    u8 padE8[4];
+    u8 unknown_0xE8[4];
     float *mpicv;
     void *field_0xF0;
     void *field_0xF4;
-    u8 padF8[0xC8];
+    u8 unknown_0xF8[0xC8];
     s32 field_0x1C0;
-    u8 pad1C4[0x14];
+    u8 unknown_0x1C4[0x14];
     s32 field_0x1D8;
-    u8 pad1DC[0xC];
+    u8 unknown_0x1DC[0xC];
     s32 field_0x1E8;
     void *field_0x1EC;
 };

@@ -10,6 +10,6 @@ void FixStepAngularVelocity(STEP *pstep)
     MATRIX4 *pmat = pstep->PmatWorld();
     MATRIX4 *pmat2 = pstep->PmatWorld();
     float radCur = atan2f(pmat->mat[0][1], pmat2->mat[0][0]);
-    RadSmooth(radCur, pstep->radHeading, 0.0f, (SMP *)&pstep->field_0x1F4, &w.z);
+    RadSmooth(radCur, pstep->radHeading, 0.0f, (SMP *)pstep->smpSpin, &w.z);
     pstep->Slot36(*(QW *)&w);
 }

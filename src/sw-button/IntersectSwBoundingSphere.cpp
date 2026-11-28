@@ -21,7 +21,7 @@ void IntersectSwBoundingSphere(SW *psw, QW posCenter, int (*pfnFilter)(void *, G
     GEOM **apgeom = (GEOM **)PvAllocStackImpl__Fi(&req);
     func_00133E30(psw);
     UpdateSwAaox__FP2SW(psw);
-    for (OXA *poxa = (OXA *)psw->dlOxaWorld.head; poxa != 0; poxa = poxa->pnextWorld) {
+    for (OXA *poxa = (OXA *)psw->dlOxaWorld.head; poxa != 0; poxa = (OXA *)poxa->dleWorld.next) {
         float sRadiusNode = poxa->sRadius;
         QW dpos = VectorSub(posCenter, poxa->posCenter);
         float sDistanceSquared = LaneX(SquaredLength(dpos));

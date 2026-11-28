@@ -36,5 +36,5 @@ extern "C" void RenderJt(JT *pjt)
         ((SO *)g_2e1e40->apartHide[1])->uFade = pjt->field_0x10D4;
     }
     float uFade = pjt->uFade;
-    RenderGlobset(&pjt->field_0x80, 0, pjt->field_0x134, uFade * pjt->field_0x10D4, uFade * pjt->field_0x10D8);
+    RenderGlobset(&pjt->globset, 0, pjt->field_0x134, uFade * pjt->field_0x10D4, uFade * pjt->field_0x10D8);
 }

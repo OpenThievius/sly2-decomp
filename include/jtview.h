@@ -17,7 +17,7 @@ struct TN;
 struct JTVIEW {
     u8 unknown_0x0[0x26C];
     /* 0x26C */ struct GOALSTACK goalstack; /* STEP::pgoalstack(): GoalStack_Clear takes its address (func_00141928) */
-    u8 unknown_0x274[0x4C];
+    u8 unknown_0x294[0x2C];
     /* 0x2C0 */ u8 jmp[0x1C];               /* JT::PvJmp(): SetJmpState, func_00199298 take its address */
     /* 0x2DC */ s32 jmpState;
     u8 unknown_0x2E0[0x1E0];
