@@ -163,6 +163,15 @@ static inline VectorHolder VectorHolderFromFloat(float value)
     return holder;
 }
 
+/* VectorFromWord with the quadword as a struct member (see VectorHolderFromFloat): retail loads the float with lw straight into a general register and
+   moves it with qmtc2.ni into a holder that has a stack home (DecomposeRotateMatrix, LoadMatrixFromPosRotScale) */
+static inline VectorHolder VectorHolderFromWord(u32 word)
+{
+    VectorHolder holder;
+    asm("qmtc2.ni %1, %0" : "=j"(holder.m_q) : "r"(word));
+    return holder;
+}
+
 /* qmtc2.ni from a 32-bit word: retail loads a float with lw straight into a general register and moves it to lane x
    (VectorFromWord(*(u32 *)&value)), where VectorFromFloat gives lwc1 and mfc1 (StartNextSeqnodeRecord, GoalAnimLeap_SetState) */
 static inline QW VectorFromWord(u32 word)

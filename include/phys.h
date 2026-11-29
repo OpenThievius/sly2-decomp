@@ -5,11 +5,14 @@
 #ifndef SLY2_PHYS_H
 #define SLY2_PHYS_H
 #include "lo.h"
+#include "matrix3q.h"
 
 struct LINK; /* each reader defines the part of the link it reads */
 
 struct PHYS {
-    u8 unknown_0x00[0x60];
+    u8 unknown_0x00[0x30];
+    /* 0x30 */ MATRIX3Q matTorqueScale; /* DwFromTorque (0x1FAA98): the torque taken into the body frame is multiplied by it, then returned to the
+                                           world frame (an inertia-like matrix; the name is our hypothesis from that one reader) */
     /* 0x60 */ QW linear;     /* ProjectSoTransform: the linear velocity copied from the SO's linear XF */
     /* 0x70 */ QW angular;    /* the angular velocity copied from its angular XF */
     union {
@@ -27,6 +30,7 @@ struct PHYS {
     /* 0xDC */ struct LINK *plink; /* the region link: UpdateSo, TranslateSoToPos, func_001F37C8, the Add/Remove hierarchy pair */
 };
 
+SLY2_OFFSET_CHECK(PHYS, matTorqueScale, 0x30);
 SLY2_OFFSET_CHECK(PHYS, linear, 0x60);
 SLY2_OFFSET_CHECK(PHYS, angular, 0x70);
 SLY2_OFFSET_CHECK(PHYS, dvGravity, 0x80);

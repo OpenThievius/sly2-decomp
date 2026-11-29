@@ -60,7 +60,11 @@ struct RIP {
     /* 0x60 */ QW field_0x60;
     /* 0x70 */ QW pos;              /* readers: UpdateRip (passed to SO slot 73), ProjectGlintTransform (kept in posPrev); InitRip sets it */
     /* 0x80 */ QW posPrev;          /* InitRip sets it to the position it gets; TouchDroplet reads it */
-    u8 unknown_0x90[0x50];
+    /* 0x90 */ QW field_0x90;       /* reader: RenderFlying (the axis it builds its matrix on) */
+    /* 0xA0 */ QW field_0xA0;       /* readers: InitDroplet (sets it from a constant), InitBublet (that constant scaled by -0.2) */
+    u8 unknown_0xB0[0x14];
+    /* 0xC4 */ f32 field_0xC4;      /* reader: InitBublet (sets it to -8.0) */
+    u8 unknown_0xC8[0x18];
     /* 0xE0 */ struct SO *psoTouch; /* readers: UpdateRip (pphys, grfo, slot 73); InitRip sets it to its SO argument */
     u8 unknown_0xE4[0x4];
     /* 0xE8 */ struct RIPSUB *psub; /* readers: ReleaseRip (frees each), SubscribeRipObject (pushes one) */
@@ -79,6 +83,10 @@ struct RIP {
 
 #if defined(__cplusplus) && defined(__mips__)
 typedef char check_RIP_size[(sizeof(RIP) == 0xF0) ? 1 : -1];
+SLY2_OFFSET_CHECK(RIP, field_0x90, 0x90);
+SLY2_OFFSET_CHECK(RIP, field_0xA0, 0xA0);
+SLY2_OFFSET_CHECK(RIP, field_0xC4, 0xC4);
+SLY2_OFFSET_CHECK(RIP, psoTouch, 0xE0);
 #endif
 
 /* RIP's constructor: the subclasses' constructors call it first with their own arguments (the name keeps retail's P6VECTOR,

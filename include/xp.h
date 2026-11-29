@@ -50,10 +50,29 @@ struct XP {
     /* 0xB0 */ QW velRel;          /* RecalcSwXpMovement: the first side's velocity less the second's */
 };
 
+/* The argument of slot 57 of SO (AdjustSoXpVelocity, AdjustJtXpVelocity): the solver's per-contact scratch, not an XP. Each side keeps the
+   velocity change the impulse gives it; the impulse and the contact it belongs to follow. Readers: AdjustSoXpVelocity (writes the sides,
+   reads impulse and pxp->axpd[side].pos), AdjustJtXpVelocity (scales the velocity and passes the record on). */
+struct XPARGSIDE {
+    /* 0x00 */ QW dv; /* AdjustSoXpVelocity: DvFromImpulse, unless the force is locked */
+    /* 0x10 */ QW dw; /* AdjustSoXpVelocity: DwFromImpulseAtPos, unless the torque is locked */
+};
+
+struct XPARG {
+    /* 0x00 */ XPARGSIDE aside[2];
+    union {
+        /* 0x40 */ QW impulse;       /* AdjustSoXpVelocity (negated for side 1) */
+        /* 0x40 */ VECTOR velocity;  /* AdjustJtXpVelocity: the same quadword as a VECTOR */
+    };
+    /* 0x50 */ XP *pxp;              /* the contact: AdjustSoXpVelocity reads the point of the side, AdjustJtXpVelocity the other side's root object */
+};
+
 #if defined(__mips__)
 typedef char check_XPD_size[(sizeof(XPD) == 0x40) ? 1 : -1];
 typedef char check_XP_kind[((unsigned int)&((XP *)0)->kind == 0x9C) ? 1 : -1];
 typedef char check_XP_pxpNext[((unsigned int)&((XP *)0)->pxpNext == 0xAC) ? 1 : -1];
 typedef char check_XP_size[(sizeof(XP) == 0xC0) ? 1 : -1];
+typedef char check_XPARG_impulse[((unsigned int)&((XPARG *)0)->impulse == 0x40) ? 1 : -1];
+typedef char check_XPARG_pxp[((unsigned int)&((XPARG *)0)->pxp == 0x50) ? 1 : -1];
 #endif
 #endif
