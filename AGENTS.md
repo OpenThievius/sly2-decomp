@@ -22,6 +22,8 @@ counts as matched.
 - **Shared types over local ones.** The fixed-width typedefs live in `include/types.h` only (`make cleanup` fails on a local copy in
   `src/`). Use a type from `include/` when it exists (`lo.h` for `BASIC` and `LO`, `so.h` for `SO`, `slotso.h` for `SLOTSO`, `dl.h` for the lists and their `PushDli`/`PvStep`/`PopDli` iteration, `xf.h` for `XF`, `cref.h` for Splice's `CRef`, since 2026-11-09; `sw.h` for the world `SW`, `alloc.h` for the allocators' `ALLOCREQ`, `po.h`, `step.h`, `jt.h`, `sly.h`, `murray.h` and `bentley.h` for the player classes, `stepguard.h` for the guards' `STEPGUARD` and `goal.h` for `GOAL`, since 2026-11-10; call their virtuals, not `vt->fn(obj + vt->delta)`); when a function needs a field it lacks, add the field
   there (re-prove its users) rather than declaring a padded local copy. A local struct stays allowed while no shared one exists.
+- **Host-neutral headers.** A header compiles on a 64-bit host without `__mips__` (`make host-headers`, part of `make check`): a pad is a fixed
+  size, never `N - sizeof(Type)`; layout asserts sit under `__mips__` (`SLY2_SIZE_CHECK`, `SLY2_OFFSET_CHECK`); one `Sqrt` in `ps2inline.h`, no local copy.
 - **Tie-break:** of two wordings that both score 0 and both follow the rules, land the typed one: a member over a cast offset
   (`*(int *)(base + 0x1404)`), a virtual call over a hand-written vtable call (`vt->fn(obj + vt->delta, ...)`), a shared type over a
   local one, a fixed-width typedef over a bare `long`. `make cleanup` warns on these in added code; a warning does not fail it.
@@ -51,7 +53,7 @@ counts as matched.
   square root through one shared `Sqrt` helper (`asm volatile("sqrt.s %0, %1" : "=&f"(r) : "f"(x))`, the early-clobber measured on every
   user: docs/contributing/exceptions.md). Since 2026-11-11 the other instructions GCC cannot emit (MMI such as `pextuw`, `prot3w`,
   `pextlw`, `pcpyld`; a lane move from a quadword to an FP register; `sync`; VU0 macro instructions) come from the shared helpers of
-  `include/ps2inline.h` and `include/vu0inline.h`: one such instruction each (plus the move it needs), reused across functions, never
+  `include/ps2inline.h`, `include/vu0inline.h` and, for helpers that build `VU_VECTOR` temporaries, `include/vu0class.h`: one such instruction each (plus the move it needs), reused across functions, never
   one function's own code, no register pins, no `"memory"` clobber, and `volatile` only on a barrier (`sync`, `ei`)
   (docs/build/inline-asm-helpers.md; `make repo-check` enforces it). A new helper goes into those headers, measured on more than one
   function. A matched source includes them and writes no inline asm of its own; `scripts/matching/record.py` scans every new match for it.

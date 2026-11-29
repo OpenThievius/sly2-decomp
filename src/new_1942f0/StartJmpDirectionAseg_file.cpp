@@ -507,8 +507,6 @@ extern float RO_002BF8D8;
 
 extern float RO_002BF8DC;
 
-static inline float Sqrt(float x) { float r; asm volatile("sqrt.s %0, %1" : "=&f"(r) : "f"(x)); return r; }
-
 static inline float GLimit(float g, float gMin, float gMax)
 {
     if (g < gMin)

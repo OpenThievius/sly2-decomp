@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "alloc.h"
 #include "sw.h"
+#include "ps2inline.h"
 struct CGV;
 struct CGVL { CGV *pcgv; int unk; };
 struct CGV { VECTOR pos; int ccgvl; CGVL *acgvl; int pad[2]; };
@@ -17,15 +18,6 @@ extern SW B_003DD490;
 extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void HookupCg(CG *);
-
-// Sqrt: sqrt.s with an early-clobber output (=&f). Measured on every sqrt.s user (16 sources): none gets worse, six get closer, two reach 0 (a third holds VU0 asm and stays out);
-// retail's helper keeps the result out of the operand's register. The one Sqrt helper form (docs/contributing/exceptions.md).
-static inline float SqrtF(float value)
-{
-    float result;
-    asm volatile("sqrt.s %0, %1" : "=&f"(result) : "f" (value));
-    return result;
-}
 
 // Retail builds the default graph: 4 vertices from D_002C0C10 (each with its edge list), 2 faces from D_002C0C90, one edge whose
 // weights are +/- sqrt(2)/2. In the edge-list loop retail computes j*8 into $a1 and loads pcgv->acgvl into $a0, then adds them:
@@ -70,7 +62,7 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
     req.cbAlign = 0x10;
     CGE *pcge = (CGE *)PvAllocSwClearImpl__Fi(&req);
     ppathzone->cg.acge = pcge;
-    float g = SqrtF(2.0f) * 0.5f;
+    float g = Sqrt(2.0f) * 0.5f;
     pcge->s0 = 0xC001;
     pcge->s1 = 0xC000;
     pcge->unk = 0;

@@ -236,3 +236,12 @@ lead with `try.py`, `TRY_VU0=1`; about 12 compiles per function at most):
   239,036 bytes left out. Headline code 72.52% to 66.86% (NTSC-U), 69.16% to 63.77% (PAL): the 144 functions (97 KB) enter the
   denominator while the matched bytes stay the same, so the fall is about 5.7 points, more than the 2.5 first estimated from the 2026-11-08
   audit (whose base was the old, smaller denominator).
+
+## VU class temporaries (ruled 2026-11-29, Theo: "Reclassify")
+
+A framed function that builds Sony's `VU_VECTOR` temporaries (a `jal` to the 8-byte constructor at 0x2564B8, `func_002564B8`, `__9VU_VECTOR`) is the inline kind whatever its share of
+VU0 instructions: it is compiled C++ whose inline vector operators are VU0 code in the compiled body. The 10% cutoff keeps applying to everything else (the 25% question above
+stays open and is not what this rule decides). `scripts/classify_blockers.py` (`uses_vu_class`): 17 functions moved from blockers to the inline list (812 to 795 blockers, 219 to 236
+inline), among them FtndCptnSquishConstraint 0x223A10 (42% VU0) and FObstacleContainsPos 0x1BC9F0 (23%), which reach 0 with a `PlaneDistance` helper and a shared `VU_VECTOR` class
+(notes in docs/IDEAS.md, 2026-11-29). A frameless function that calls the constructor stays a blocker. Measured: `classify_blockers.py --guard` finds 0 of the 5,740 matched
+functions outside the helpers; the headline code percentage moves when `make objdiff` and `make readme` next run (the 17 become to-do), which the next landing does.

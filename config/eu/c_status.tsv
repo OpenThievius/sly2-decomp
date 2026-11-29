@@ -882,6 +882,7 @@ us_address	name	other_address	pair	score	addresses
 0x118500	func_00118500	0X118500	gap	0	ok
 0x118510	CreateSharedSlotheaps_118510	0X118510	same	0	ok
 0x118648	func_00118648	0X118648	identical	0	ok
+0x118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	0X118A88	same	0	ok
 0x1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	0X1191E8	same	0	ok
 0x1193C0	SetPlane	0X1193C0	gap	0	ok
 0x119488	bsp__static_initialization_and_destruction_0	0X119488	same	0	ok
@@ -3244,6 +3245,7 @@ us_address	name	other_address	pair	score	addresses
 0x1B5380	UpdateMurrayCarry	0X1B55E8	same	0	ok
 0x1B5658	SetMurrayCarryState	0X1B58C0	same	0	ok
 0x1B5820	UpdateMurrayMash	0X1B5A88	same	0	ok
+0x1B5990	func_001B5990	0X1B5BF8	same	0	ok
 0x1B5D30	func_001B5D30	0X1B5F98	same	0	ok
 0x1B6728	GetMurrayCpdefi	0X1B6990	same	0	ok
 0x1B67F8	PresetMurrayAccel	0X1B6A60	same	0	ok
@@ -3341,6 +3343,7 @@ us_address	name	other_address	pair	score	addresses
 0x1BC198	Obstacle_RemoveLoHierarchy	0X1BC400	same	0	ok
 0x1BC530	Obstacle_IposWrap	0X1BC798	identical	0	ok
 0x1BC570	Obstacle_PostLoad	0X1BC7D8	same	0	ok
+0x1BC9F0	FObstacleContainsPos	0X1BCC58	same	0	ok
 0x1BCAC0	func_001BCAC0	0X1BCD28	same	0	ok
 0x1BCF18	FFindCrvSInPathzone	0X1BD180	same	0	ok
 0x1BD1E0	Obstacle_RemoveFromPathzone	0X1BD448	same	0	ok
@@ -3583,6 +3586,7 @@ us_address	name	other_address	pair	score	addresses
 0x1CC1F8	func_001CC1F8	0X1CC468	same	0	ok
 0x1CC288	Carry_SDistStartCurves	0X1CC4F8	same	0	ok
 0x1CC2B8	Carry_SDistEndCurves	0X1CC528	same	0	ok
+0x1CC2E8	func_001CC2E8	0X1CC558	same	0	ok
 0x1CC9A8	func_001CC9A8	0X1CCC18	same	0	ok
 0x1CCA20	Carry_UpdateReach_thunk	0X1CCC90	same	0	ok
 0x1CCA40	func_001CCA40	0X1CCCB0	same	0	ok
@@ -4993,6 +4997,7 @@ us_address	name	other_address	pair	score	addresses
 0x2219C8	bevy_camera_follow_new	0X2221E8	same	0	ok
 0x221CC0	DeactivateCptn	0X2224E0	same	0	ok
 0x221CE8	UpdateCptnClosestPoint	0X222508	same	0	ok
+0x223A10	FtndCptnSquishConstraint	0X224230	same	0	ok
 0x223E18	StaticInitSlotheaps_223e18	0X224638	same	0	ok
 0x223F50	func_00223F50	0X224770	same	0	ok
 0x223F70	InitGadgetObj	0X224790	same	0	ok

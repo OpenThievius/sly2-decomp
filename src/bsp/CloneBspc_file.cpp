@@ -6,10 +6,101 @@
 #include "types.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#include "ps2inline.h"
+#include "vu0class.h"
 
 INCLUDE_ASM(0X118668);
 
-INCLUDE_ASM(0X118A88);
+struct BSP
+{
+    BSP *pbspNeg;
+    BSP *pbspPos;
+    QW *ppln;
+};
+
+extern "C" BSP D_002BBB10;
+
+extern "C" BSP D_002BBB20;
+
+extern "C" s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *pbsp, BSP *pbspMax, QW pos, float radius, s32 *pcbspLeft, BSP **ppbspNext)
+{
+    float distance;
+    while (pbsp)
+    {
+        distance = LaneX(PlaneDistance(*pbsp->ppln, pos));
+        if (distance > radius)
+        {
+            pbsp = pbsp->pbspPos < pbspMax ? pbsp->pbspPos : 0;
+        }
+        else if (distance < -radius)
+        {
+            pbsp = pbsp->pbspNeg < pbspMax ? pbsp->pbspNeg : 0;
+        }
+        else
+        {
+            BSP *pbspNeg = pbsp->pbspNeg < pbspMax ? pbsp->pbspNeg : 0;
+            s32 resultNeg;
+            if (pbspNeg)
+            {
+                resultNeg = PruneBsp__FP3BSPP6VECTORfPP3BSP(pbspNeg, pbspMax, pos, radius, pcbspLeft, ppbspNext);
+                pbspNeg = *ppbspNext - 1;
+            }
+            else
+            {
+                resultNeg = 0;
+            }
+            BSP *pbspPos = pbsp->pbspPos < pbspMax ? pbsp->pbspPos : 0;
+            s32 resultPos;
+            if (pbspPos)
+            {
+                resultPos = PruneBsp__FP3BSPP6VECTORfPP3BSP(pbspPos, pbspMax, pos, radius, pcbspLeft, ppbspNext);
+                pbspPos = *ppbspNext - 1;
+            }
+            else
+            {
+                resultPos = 1;
+            }
+            if (resultNeg == resultPos && resultPos != 2)
+            {
+                return resultPos;
+            }
+            if (*pcbspLeft <= 0)
+            {
+                return 1;
+            }
+            BSP *pbspNew = *ppbspNext;
+            *ppbspNext = pbspNew + 1;
+            (*pcbspLeft)--;
+            pbspNew->ppln = pbsp->ppln;
+            switch (resultNeg)
+            {
+            case 0:
+                pbspNew->pbspNeg = 0;
+                break;
+            case 1:
+                pbspNew->pbspNeg = &D_002BBB10;
+                break;
+            case 2:
+                pbspNew->pbspNeg = pbspNeg;
+                break;
+            }
+            switch (resultPos)
+            {
+            case 0:
+                pbspNew->pbspPos = &D_002BBB20;
+                break;
+            case 1:
+                pbspNew->pbspPos = 0;
+                break;
+            case 2:
+                pbspNew->pbspPos = pbspPos;
+                break;
+            }
+            return 2;
+        }
+    }
+    return distance > 0.0f;
+}
 
 INCLUDE_ASM(0X118D08);
 

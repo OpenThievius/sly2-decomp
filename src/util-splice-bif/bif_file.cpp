@@ -41,9 +41,6 @@ INCLUDE_ASM(0X11E630);
 
 INCLUDE_ASM(0X11E7C8);
 
-// Sqrt: sqrt.s with an early-clobber output (=&f). The one Sqrt helper form (docs/contributing/exceptions.md).
-static inline float Sqrt(float x) { float r; asm volatile("sqrt.s %0, %1" : "=&f"(r) : "f"(x)); return r; }
-
 extern "C" float atan2f(float, float);
 
 extern "C" float RadNormalize__Ff(float);

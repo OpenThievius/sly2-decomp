@@ -8,18 +8,18 @@ AGENTS.md; the matching procedure in [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md); wha
 Preservation is the priority. What helps a later port is additive (headers, typedefs, asserts, metadata, notes) and never changes
 matched bytes or what counts as matched ([PRESERVATION_AND_PORT.md](PRESERVATION_AND_PORT.md) "The rule").
 
-## Where we are (2026-11-21)
+## Where we are (2026-11-29)
 
 From `progress/us/report.json` and `progress/eu/report.json` on `main` (`a08128db`), `scripts/list_functions.py` and `config/`.
 Numbers move; re-measure before each step.
 
-- **Code: 79.80%** (929,192 of 1,164,348 bytes), 5,732 of 6,064 functions. The 812 permanent blockers (`config/us/blockers.tsv`: VU0,
+- **Code: 79.49%** (935,720 of 1,177,172 bytes), 5,740 of 6,081 functions. The 795 permanent blockers (`config/us/blockers.tsv`: VU0,
   MMI, COP0, hand-written, remnants) stay original assembly and are left out of the totals, so this is the share of everything C
   can express.
 - **Work queue:** 271 unmatched functions with a draft in `nonmatching/`, 14 without one (all SDK range). 244 of them are measured
   walls (`config/matching/walls.tsv`): not attempted again without an unlocking finding.
 - **Data: 97.76% of the data C can define** (487,569 of 498,740 bytes, 2026-11-28). The other 512,992 bytes are not data a C global can define and are left out of the totals, as the permanent blockers are (`config/us/original_data.tsv`, `progress/us/original_data.json`, shown in the README): the `.irx` IOP modules (474,176), the `.vutext` VU microprograms (34,112) and three blobs of R5900 code the SDK copies into kernel memory (4,704). Sly 1 counts such data as matched instead (its `.vutext` row); leaving it out is this project's choice, made like the blockers' (2026-11-28).
-- **PAL: 77.20%**, 5,627 functions: 100 functions do not reproduce PAL from the same C.
+- **PAL: 77.15%**, 5,659 functions: 100 functions do not reproduce PAL from the same C.
 - **Whole files:** 199 of 209 proved (item 2).
 
 ## What "100%" means
@@ -92,7 +92,7 @@ waves. Item numbers are stable: tools and docs cite them.
    entries), `D_002BBB90` (508 pointers that are 12-byte `{fn, count, hasRest}` records), `D_002C36A0` (pairs, `SjisRange`),
    `D_002C5EF8` (TLB entries) and `D_002C60C0` (an `.eh_frame` table: close to a dump, no reader by label), `.bss`, and the list of
    defined globals feeding the report per global, as sly1-decomp does. Typed with the shared headers, not new per-file structs.
-4. **Port-facing metadata, no code change** (Not Started). Depends on 1. Details and reasons in [PORTING.md](PORTING.md).
+4. **Port-facing metadata, no code change** (In Progress). Depends on 1. 2026-11-29, from the porting team's host compile: `config/us/calls.tsv` (`make callgraph`), `config/us/host_syntax.tsv` (`make host-syntax`), `make host-headers` in `make check`, the `sizeof` pad of `SRC_DAMAGE` fixed, one shared `Sqrt` ([PORTING.md](PORTING.md) "What this repository gives a port"). Details and reasons in [PORTING.md](PORTING.md).
    - A layer column in `src/MANIFEST.tsv` and the registry: game logic, engine, platform (SDK range, GS, VIF and DMA, IOP, memory card,
      pad, VU microcode). The Sly 1 port keeps this list by hand (`libraries.tsv`).
    - Exports in sly1-decomp's schema, so the OpenThievius port tooling reads them unchanged: `config/us/functions.tsv`, the defined
@@ -107,8 +107,7 @@ waves. Item numbers are stable: tools and docs cite them.
    `work/matching/runs.log` before any wave. Open threads from the path-to-100 stages:
    - Near misses: `StartLoadingLogo` (9, a high-part register tie), `powf` and the libm drafts.
    - 2026-11-27: Sly 1's compiler notes gave one lever (the delay-slot rule for the SDK range, `scripts/build/delay_slots.py`: 3 matches, the old `toolchain` walls on it removed) and one class of mistake (a wrong or steering prototype recorded as a tie: 0x214100 matched, three other recorded scores corrected). `tsearch.py` and `sitesearch.py` now search near misses with rewrites that keep the meaning; the unwalled pool is small (27 searchable) and the tie walls did not move. Next only on a measured lever.
-   - Inline kind: `RenderGlobsetTree` (328, its `vcallms` and `cfc2.i` still inline asm), `func_001B8D30` (9), `func_001CC2E8` (4,
-     needs a two-instruction `DotProductXy` with one user), `UpdateVehicle` (43), `UpdateGuardSensor` (26), `RefOpMult` (33).
+   - Inline kind: `RenderGlobsetTree` (328, its `vcallms` and `cfc2.i` still inline asm), `func_001B8D30` (9), `func_001CC2E8` (landed 2026-11-29 with `DotProductXy`), `UpdateVehicle` (43), `UpdateGuardSensor` (26), `RefOpMult` (33).
    - Tail: `FireExplsExplso` (0x15C690) has no draft. What is left after that is a permanent wall: one line of semantics in
      `walls.tsv`, never equivalent C.
 6. **Inline kind** (Complete, 2026-11-11; cutoff 10% since 2026-11-12). Matching what is left is item 5.

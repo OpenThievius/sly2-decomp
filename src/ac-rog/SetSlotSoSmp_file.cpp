@@ -8,24 +8,16 @@
 #include "asega.h"
 #include "sw.h"
 #include "include_asm.h"
+#include "ps2inline.h"
 
 extern unsigned int D_002C0248[4]; /* src/data/ac-rog.cpp: the smoothing constant, read as a V3 */
-
-// Sqrt: sqrt.s with an early-clobber output (=&f). Measured on every sqrt.s user (16 sources): none gets worse, six get closer, two reach 0 (a third holds VU0 asm and stays out);
-// retail's helper keeps the result out of the operand's register. The one Sqrt helper form (docs/contributing/exceptions.md).
-static inline float SqrtSetSlot1B17B8(float value)
-{
-    float result;
-    asm volatile("sqrt.s %0, %1" : "=&f"(result) : "f" (value));
-    return result;
-}
 
 extern "C" void SetSlotSoSmp(SLOTSO *pso, float scale)
 {
     pso->smp.v = *(V3 *)D_002C0248;
     pso->smp.v.x *= scale;
     pso->smp.v.y *= scale;
-    float root = SqrtSetSlot1B17B8(scale);
+    float root = Sqrt(scale);
     pso->smp.scale = scale;
     pso->smp.v.z *= 1.0f / root;
 }

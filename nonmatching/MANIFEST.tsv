@@ -4,7 +4,6 @@ address	name	size	file	score
 0X117120	EvaluateBezierPos__FfffP6VECTORN63	488	bez/EvaluateBezierPos__FfffP6VECTORN63.c	120
 0X1179F0	Decompress__18CBinaryInputStream	472	bis/Decompress__18CBinaryInputStream.cpp	9
 0X118668	ClsgClipEdgeToBsp	1056	sce-libs-bsp/ClsgClipEdgeToBsp.c	281
-0X118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	640	bsp/PruneBsp__FP3BSPP6VECTORfPP3BSP.c	171
 0X118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	224	path/PcgtPointInCbspQuick__FP4CBSPP6VECTOR.c	42
 0X11B340	InvertMatrix3	144	new_11b340/InvertMatrix3.c	35
 0X11B480	LoadRotateMatrixSinCos	128	mat/LoadRotateMatrixSinCos.c	30
@@ -153,7 +152,7 @@ address	name	size	file	score
 0X173588	FInScreenBox	136	new_1715f0/FInScreenBox.c	32
 0X173768	func_00173768	448	new_1715f0/fun_00173768.c	117
 0X173D18	func_00173D18	352	new_1715f0/fun_00173d18.cpp	2
-0X1758A0	PsenseFindNotice	1120	new_1715f0/PsenseFindNotice.cpp	18
+0X1758A0	PsenseFindNotice	1120	new_1715f0/PsenseFindNotice.cpp	10
 0X176BE8	GoalBrain_FHandleMessage	2608	new_1715f0/GoalBrain_FHandleMessage.cpp	87
 0X177F78	GoalFollowCrv_Steer	2688	new_1715f0/GoalFollowCrv_Steer.c	638
 0X178D00	GoalFollowCrv_FAtEnd	128	new_1715f0/GoalFollowCrv_FAtEnd.c	20
@@ -224,7 +223,7 @@ address	name	size	file	score
 0X195368	EmitTargetSparkles	672	new_1942f0/EmitTargetSparkles.cpp	43
 0X195A00	SetJmpState	1464	new_1942f0/SetJmpState.c	289
 0X195FB8	SetJmpBodyState	2416	new_1942f0/SetJmpBodyState.cpp	60
-0X196928	DtSolveJumpLaunch	384	new_1942f0/DtSolveJumpLaunch.cpp	12
+0X196928	DtSolveJumpLaunch	384	new_1942f0/DtSolveJumpLaunch.cpp	0
 0X196AA8	LimitJmpAccelByContacts	848	new_1942f0/LimitJmpAccelByContacts.c	219
 0X1991A0	func_001991A0	248	new_1942f0/fun_001991a0.c	54
 0X1995D8	BuildJmpEdgeProbes	512	jump/BuildJmpEdgeProbes.c	123
@@ -279,7 +278,6 @@ address	name	size	file	score
 0X1B2398	PosPredictMissileTarget	208	missile-mpeg/PosPredictMissileTarget.c	41
 0X1B2FD8	CbWrite__15CQueueOutputIpuiPv	96	mpeg/CbWrite__15CQueueOutputIpuiPv.c	23
 0X1B50B0	UpdateMurray	720	mpeg-memcard/UpdateMurray.cpp	12
-0X1B5990	func_001B5990	928	mpeg-memcard/fun_001b5990.c	112
 0X1B6078	SetMurrayState	1712	mpeg-memcard/SetMurrayState.c	387
 0X1B6DA8	func_001B6DA8	600	mpeg-memcard/fun_001b6da8.cpp	24
 0X1B70A0	FMurrayTryGrabGuard	528	mpeg-memcard/FMurrayTryGrabGuard.c	85
@@ -292,7 +290,6 @@ address	name	size	file	score
 0X1BC208	CmpPosXy	112	new_1bc198/CmpPosXy.c	20
 0X1BC278	OrientXy	128	new_1bc198/OrientXy.c	38
 0X1BC2F8	func_001BC2F8	568	new_1bc198/fun_001bc2f8.c	150
-0X1BC9F0	FObstacleContainsPos	208	new_1bc198/FObstacleContainsPos.c	47
 0X1BCCE0	func_001BCCE0	568	new_1bc198/fun_001bcce0.cpp	60
 0X1BD040	Obstacle_AddToPathzone	416	new_1bc198/Obstacle_AddToPathzone.c	84
 0X1BD400	Obstacle_UpdatePlanes	352	new_1bc198/Obstacle_UpdatePlanes.c	74
@@ -324,7 +321,6 @@ address	name	size	file	score
 0X1CAEC8	PleaseAcquire	904	new_1c90d0/PleaseAcquire.cpp	45
 0X1CBB58	func_001CBB58	80	new_1c90d0/fun_001cbb58.c	15
 0X1CBBA8	func_001CBBA8	432	new_1c90d0/fun_001cbba8.c	99
-0X1CC2E8	func_001CC2E8	768	new_1c90d0/fun_001cc2e8.cpp	4
 0X1CC5E8	func_001CC5E8	960	new_1c90d0/fun_001cc5e8.cpp	61
 0X1CCAC0	Carry_SetState	456	new_1c90d0/Carry_SetState.cpp	48
 0X1CCC88	func_001CCC88	1040	new_1c90d0/fun_001ccc88.c	226
@@ -457,7 +453,6 @@ address	name	size	file	score
 0X221A18	ActivateCptn__FP4CPTNPv	680	tn_220dd8/ActivateCptn__FP4CPTNPv.cpp	34
 0X221DD8	UpdateCptn__FP4CPTNP6CPDEFIP3JOYf	6416	tn_220dd8/UpdateCptn__FP4CPTNP6CPDEFIP3JOYf.cpp	378
 0X2236E8	UpdateCptnSquishCut	808	tn_220dd8/UpdateCptnSquishCut.c	205
-0X223A10	FtndCptnSquishConstraint	96	tn_220dd8/FtndCptnSquishConstraint.c	21
 0X223A70	FindCptnClearEyePosition	936	tn_220dd8/FindCptnClearEyePosition.c	246
 0X2240B0	UpdateGadgetObj	224	tn-screen/UpdateGadgetObj.c	32
 0X224380	HandleGadgetObjXps	392	new_2241d8/HandleGadgetObjXps.cpp	2

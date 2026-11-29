@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "crv.h"
+#include "ps2inline.h"
 struct LM { float gMin; float gMax; };
 struct CM;
 struct ENTRY_14AA30 { int n0; int n4; int fActive; };
@@ -20,15 +21,6 @@ extern "C" LM D_002BD488;
 extern "C" LM D_002BD490;
 extern "C" LM D_002BD498;
 extern "C" LM D_002BD4A0;
-// sqrt.s as the game's math header writes it (asm volatile, precedent SetSlotSoSmp / 220D40)
-// Sqrt: sqrt.s with an early-clobber output (=&f). Measured on every sqrt.s user (16 sources): none gets worse, six get closer, two reach 0 (a third holds VU0 asm and stays out);
-// retail's helper keeps the result out of the operand's register. The one Sqrt helper form (docs/contributing/exceptions.md).
-static inline float SqrtfAsm(float value)
-{
-    float result;
-    asm volatile("sqrt.s %0, %1" : "=&f"(result) : "f" (value));
-    return result;
-}
 static inline float GFracLm(LM *plm, float g)
 {
     if (plm->gMin == plm->gMax)
@@ -67,7 +59,7 @@ extern "C" int func_0014AA30(OBJ_14AA30 *pobj)
         else
             gDepth = 0.0f;
         float gCenter;
-        ds = SqrtfAsm(posScreen.x * posScreen.x + posScreen.y * posScreen.y);
+        ds = Sqrt(posScreen.x * posScreen.x + posScreen.y * posScreen.y);
         if (FCheckLm(&D_002BD4A0, ds))
             gCenter = 1.0f - GFracLm(&D_002BD4A0, ds);
         else

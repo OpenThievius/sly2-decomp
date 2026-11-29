@@ -12,10 +12,6 @@ address	name	size	kind
 0X118218	func_00118218	8	remnant
 0X118378	func_00118378	8	remnant
 0X118478	func_00118478	8	remnant
-0X118668	ClsgClipEdgeToBsp	1056	vu
-0X118D08	bevy_physics_point_118d08	680	vu
-0X118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	224	vu
-0X119090	PcgtPointInCbsp	344	vu
 0X119308	BuildPlane	136	vu
 0X119390	InitPlaneFromNormalPos	48	vu
 0X1193D0	func_001193D0	8	remnant
@@ -133,7 +129,6 @@ address	name	size	kind
 0X14E6D0	SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR	152	vu
 0X14EB70	FindCmClosestClearPos	560	vu
 0X14EDA0	SquishCmEye	656	vu
-0X14F040	SvSquishCmEyeConstraint	208	vu
 0X14F110	ClipCmEye	344	vu
 0X14F268	ConvertCmScreenToWorld	160	vu
 0X14F308	ConvertCmWorldToScreen	184	vu
@@ -215,7 +210,6 @@ address	name	size	kind
 0X181478	func_00181478	288	vu
 0X181F58	func_00181F58	8	remnant
 0X1821C0	Swarm_Render	520	vu
-0X1823C8	Swarm_AddSoCustomXps	824	vu
 0X182810	Swarm_PriderNearest	152	vu
 0X1828A8	Swarm_FTakeHit	304	vu
 0X1830D8	AttachCrv_GetPosFromParam	320	vu
@@ -280,8 +274,6 @@ address	name	size	kind
 0X1A2C18	func_001A2C18	8	remnant
 0X1A2C40	func_001A2C40	8	remnant
 0X1A2D98	func_001A2D98	8	remnant
-0X1A3B80	AddLightToBspRegions	384	vu
-0X1A3F78	FindSwLights	736	vu
 0X1A4258	func_001A4258	544	vu
 0X1A4478	func_001A4478	1632	vu
 0X1A4E68	func_001A4E68	8	remnant
@@ -296,11 +288,8 @@ address	name	size	kind
 0X1A7348	ConvertAloVec	104	vu
 0X1A73B0	func_001A73B0	16	remnant
 0X1A7E60	RecalcSwXpPos	352	vu
-0X1A87F0	MarkSoEmbeddedContacts	864	vu
-0X1A8B50	MarkSoContactsBspBsp	1464	vu
 0X1A9108	bevy_physics_sphere_1a9108	704	vu
 0X1A93C8	CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI	1888	vu
-0X1A9B28	MarkSoContactsSphereBsp	280	vu
 0X1A9C40	MarkSoContactsSphereSphere	248	vu
 0X1A9D38	MarkSoContactsSweptPoints	680	vu
 0X1AB748	func_001AB748	8	remnant
@@ -327,8 +316,6 @@ address	name	size	kind
 0X1BC208	CmpPosXy	112	mmi
 0X1BC278	OrientXy	128	mmi
 0X1BC2F8	func_001BC2F8	568	vu
-0X1BC688	ClsgClipEdgeToObstacle	872	vu
-0X1BC9F0	FObstacleContainsPos	208	vu
 0X1BD040	Obstacle_AddToPathzone	416	vu
 0X1BD400	Obstacle_UpdatePlanes	352	vu
 0X1BD8A8	func_001BD8A8	344	vu
@@ -340,7 +327,6 @@ address	name	size	kind
 0X1BFDB0	PosClosestOnCgt	376	vu
 0X1BFF28	CposFindPath__FP2CGP6VECTORT1iT1	936	vu
 0X1C0880	HookupCg__FP2CG	160	vu
-0X1C0D70	PpathzoneFindPos	336	vu
 0X1C1FA0	func_001C1FA0	168	vu
 0X1C21D8	CpzlinkFindPath	1288	vu
 0X1C2EF0	SpewPrizes	840	vu
@@ -377,7 +363,6 @@ address	name	size	kind
 0X1D2490	func_001D2490	384	vu
 0X1D2610	UpdateVehicleAi	1984	vu
 0X1D2E18	func_001D2E18	1592	vu
-0X1D3450	func_001D3450	2552	vu
 0X1D41F8	func_001D41F8	880	vu
 0X1D4568	FAbsorbVehicleWkr	984	vu
 0X1D6378	AddAloToRenderTree	264	vu
@@ -486,7 +471,6 @@ address	name	size	kind
 0X221408	CalculateTnCrv	440	vu
 0X2215C0	CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1	600	vu
 0X2236E8	UpdateCptnSquishCut	808	vu
-0X223A10	FtndCptnSquishConstraint	96	vu
 0X223A70	FindCptnClearEyePosition	936	vu
 0X2240B0	UpdateGadgetObj	224	vu
 0X224698	PresetGadgetObjAccel	392	vu
@@ -499,7 +483,6 @@ address	name	size	kind
 0X227BB8	LoadVolumeFromBrx	216	vu
 0X227C90	func_00227C90	144	vu
 0X2297F8	AddSoWaterAcceleration	1384	vu
-0X22A220	func_0022A220	1768	vu
 0X22A908	func_0022A908	1504	vu
 0X22B040	func_0022B040	16	remnant
 0X22B7D8	UpdateWrStateVectors__FP2WR	1576	vu

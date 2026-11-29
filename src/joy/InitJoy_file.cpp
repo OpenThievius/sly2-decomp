@@ -6,6 +6,7 @@
 #include "joy.h"
 #include "clock.h"
 #include "cm.h"
+#include "ps2inline.h"
 
 extern "C" CLOCK g_2dded0;
 
@@ -224,10 +225,6 @@ extern "C" void SetJoyJoys__FP3JOY4JOYS4JOYK(JOY *pjoy, s32 joys, s32 joyk)
 }
 
 INCLUDE_ASM(0X187768);
-
-// Sqrt: sqrt.s with an early-clobber output (=&f). Measured on every sqrt.s user (16 sources): none gets worse, six get closer, two reach 0 (a third holds VU0 asm and stays out);
-// retail's helper keeps the result out of the operand's register. The one Sqrt helper form (docs/contributing/exceptions.md).
-static inline float Sqrt(float x) { float r; asm volatile("sqrt.s %0, %1" : "=&f"(r) : "f"(x)); return r; }
 
 extern "C" s32 FReadJoy__FP3JOY(JOY *self)
 {

@@ -5,6 +5,7 @@
 #include "sly2.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#include "ps2inline.h"
 
 extern "C" f32 GModPositive__Fff_11CF60(f32, f32);
 
@@ -191,10 +192,6 @@ void PrescaleClq__FP3CLQffT0(CLQ *source, CLQ *dest, f32 fparg0, f32 fparg1) {
     dest->field_0x0 = (f32) ((source->field_0x8 * fparg1 * fparg1) + (source->field_0x4 * fparg1) + source->field_0x0);
 }
 }
-
-// Sqrt: sqrt.s with an early-clobber output (=&f). Measured on every sqrt.s user (16 sources): none gets worse, six get closer, two reach 0 (a third holds VU0 asm and stays out);
-// retail's helper keeps the result out of the operand's register. The one Sqrt helper form (docs/contributing/exceptions.md).
-static inline float Sqrt(float x) { float r; asm volatile("sqrt.s %0, %1" : "=&f"(r) : "f"(x)); return r; }
 
 extern "C" void CalculateSinCos__FfPfT1(float rad, float *pgSin, float *pgCos)
 {

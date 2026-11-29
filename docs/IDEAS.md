@@ -272,3 +272,25 @@ not "the idea is wrong". Reports and variants: `work/scratch/c9/ideas/S1..S6`, `
   `0x1BDA00` as a per-file movables decision, the `const` pointer lever on the hi-only class (the one reached 0 only with a padded local type).
 - **Tools:** `tsearch.py` and `sitesearch.py` (docs/contributing/search-tools.md). A batch over the 27 searchable unwalled near misses
   improved 14 (best: `0x221A18` 34 to 15, `0x217058` 45 to 27) and reached no valid 0; the tie walls did not move.
+- **2026-11-29, `0x172798` (FAddSearchCand), one function studied slowly:** no lever, a mechanism (docs/toolchain/scheduling.md section 8). The load order before sched1 sets both the issue order (LUID tie) and the VU registers (first-born load gets vf1); retail has them the other way. 12 forms, no change to a shared helper separates the two. The recorded cause of `0x1467A0` was wrong (its difference is a GPR chosen by reload, not the VU load order); walls.tsv corrected. Lead for the next function of the class: a long-lived asm output pseudo tied to one input in local-alloc (the only case where the first-born load got vf2).
+- **2026-11-29, `0x224380` and `0x1467A0`, one class studied (c11 worker, not one tie class):** both stay walled, two independent mechanisms.
+  `0x224380` is not a reload: local-alloc's false-dependency rule (`fake_birth`/`fake_death`) keeps a block-local word born where its address
+  dies out of the address's register (`$v1` for `$v0`); `-fno-schedule-insns2` gives retail's register (diagnostic). Retail has `addu vX; lw vY,0(vX)`
+  with Y != X 429 times and Y = X 11 times (ten of them live past their block or returned), so retail's word lives across a block. `0x1467A0` is
+  reload rotation (`allocate_reload_reg` from `last_spill_reg+1`): retail has one more general reload taking `$v0`. Quick test for a one-register
+  near miss: count the reloads in `.greg` (numbered above the last original insn) and look for one too many or too few; for a load-then-use pair,
+  scan retail for the Y = X rate. No other function has the `0x224380` shape. Mechanism text is in walls.tsv.
+- **2026-11-29, `0x1A0300` (BuildPlainBlend), one function studied slowly (c11 worker):** walled with a mechanism, no lever. local-alloc ties an asm output (`=j`, no `&`)
+  to the first input, in operand order, that dies in the insn; quantities are then allocated by `floor_log2(refs)*refs/(death-birth)`, lowest free register first. For
+  `ScaleByReciprocalX(divisor, v)` the result joins the divisor, which wins vf1 over the chain. A duplicated divisor operand (extra weighted ref) gives retail's registers
+  (6 to 2) but is a steering operand and breaks `UpdateSeqnodeVjoy`, whose retail result is the divisor's register: no helper order serves both, so the difference is the caller's.
+  Reusable: for a one-VU-register near miss, read `Register N in R` in `.lreg`, the refs and the lifetimes, and check which input the output was tied to (docs/toolchain/scheduling.md).
+- **2026-11-29, the `VU_VECTOR` temporary idiom and `PlaneDistance` (c11 worker, ~30 compiles, nothing in the tree):** two zeros, `FtndCptnSquishConstraint` (0x223A10) and
+  `FObstacleContainsPos` (0x1BC9F0), with a shared `VU_VECTOR` class (`QW m_q`, out-of-line `VU_VECTOR();` = `__9VU_VECTOR`, the 8-byte `func_002564B8`; compiled alone it scores 0)
+  and a `PlaneDistance` helper whose two scratch registers are the class objects themselves as asm outputs (`"=j"(products)`, not `"=j"(products.q)`: a member output makes
+  expand_asm_operands add a second stack home, which was the 0x70 frame). The lane-x read differs per caller: `FloatFromWord(VectorWordX(...))` for 0x223A10, `LaneX(...) > 0` for 0x1BC9F0
+  (LaneX ties to TI_REGS and goes to `$v0` unless local-alloc ties the result to the plane). `AddLightToBspRegions` (24) is walled: retail has a VU-class result and a compiler-emitted
+  `qmfc2` next to `mtc1`; neither read gives that. `PruneBsp` has the LaneX shape (unmeasured, draft 171). 19 functions call the constructor, 18 carry the plane block; drafts exist for 8.
+  Blocked on rulings, not on matching: every caller but `PruneBsp` is a `vu`-kind permanent blocker in `config/us/blockers.tsv` (reclassification needed), the map must name 0x2564B8
+  `__9VU_VECTOR` (compare.py resolves an unknown `__` name to the first `__` symbol: a tool quirk), and the class needs a new `include/vu.h` (RefOpDiv and InitEmitb_file declare their own
+  `VU_VECTOR`/`VU_FLOAT`; RefOpDiv switched to vu.h still scores 0). Patches, sources and the scratch symbols file: work/matching/pending/vuvec/ (local).

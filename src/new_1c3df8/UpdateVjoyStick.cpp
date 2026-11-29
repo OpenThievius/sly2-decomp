@@ -1,9 +1,9 @@
+#include "ps2inline.h"
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 struct VJOY;
 extern "C" float atan2f(float, float);
 extern "C" float RadNormalize__Ff(float);
 extern "C" int CalculateSinCos__FfPfT1(float, float *, float *);
-static inline float Sqrt(float x) { float r; asm volatile("sqrt.s %0, %1" : "=&f"(r) : "f"(x)); return r; }
 static inline float GMax(float a, float b) { return a < b ? b : a; }
 extern "C" void UpdateVjoyStick(float radPan, VJOY *pvjoy, float *px, float *py, float *prad, float *ps, float *psHold)
 {

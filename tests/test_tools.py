@@ -21,6 +21,8 @@ import claim  # noqa: E402
 import check_source  # noqa: E402
 import adopt  # noqa: E402
 import classify_blockers  # noqa: E402
+import call_graph  # noqa: E402
+import check_host_syntax  # noqa: E402
 import classify_diffs  # noqa: E402
 import check_unit  # noqa: E402
 import commit_msg  # noqa: E402
@@ -1429,6 +1431,27 @@ class ElfminiTests(unittest.TestCase):
             elfmini.Elf(b'\x7fELF\x01\x02' + b'\0' * 60)
 
 
+class PortingDataTests(unittest.TestCase):
+    def test_the_call_graph_table_has_one_row_per_caller_and_a_header(self):
+        text = call_graph.render([(0x100, 'A', 0x200, 'B', 'call', 2), (0x100, 'A', 0x300, 'C', 'tail', 1), (0x100, 'A', -1, 'memset', 'call', 1),
+                                  (0x100, 'A', -1, '-', 'indirect', 3)])
+        self.assertEqual(text.splitlines()[0], 'caller_address\tcaller\tcallees\tindirect')
+        self.assertEqual(text.splitlines()[1], '0X100\tA\t200x2 t300 memset\t3')
+        self.assertEqual(len(text.splitlines()), 2)
+
+    def test_a_host_error_is_reduced_to_its_kind_for_the_counts(self):
+        self.assertEqual(check_host_syntax.kind("cast from pointer to smaller type 'int' loses information"), "cast from pointer to smaller type 'X' loses information")
+
+    def test_the_mips_only_headers_are_not_counted_as_host_failures(self):
+        self.assertIn('vu0inline.h', check_host_syntax.HEADERS_NOT_HOST)
+        self.assertIn('soview.h', check_host_syntax.HEADERS_NOT_HOST)
+
+    def test_every_c_view_header_says_it_is_c_only(self):
+        for name in os.listdir(os.path.join(check_host_syntax.ROOT, 'include')):
+            if name.endswith('view.h'):
+                self.assertIn(name, check_host_syntax.HEADERS_NOT_HOST)
+
+
 class BlockerTests(unittest.TestCase):
     @staticmethod
     def lines(instructions):
@@ -1445,6 +1468,14 @@ class BlockerTests(unittest.TestCase):
         lines = self.framed_function(['vadd.xyzw  $vf1, $vf2, $vf3'] * 5, 20)
         self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
 
+    def test_a_framed_function_that_builds_vu_vector_temporaries_is_inline_over_the_cutoff(self):
+        lines = self.framed_function(['vadd.xyzw  $vf1, $vf2, $vf3'] * 5 + ['jal        func_002564B8'], 20)
+        self.assertTrue(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
+
+    def test_a_frameless_function_that_builds_vu_vector_temporaries_stays_a_blocker(self):
+        lines = self.lines(['vadd.xyzw  $vf1, $vf2, $vf3', 'jal        func_002564B8', 'jr         $ra', 'nop'])
+        self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
+
     def test_a_frameless_function_stays_a_blocker(self):
         lines = self.lines(['pextuw     $v1, $zero, $v0'] + ['lw         $v0, 0x0($a0)'] * 40 + ['jr         $ra', 'nop'])
         self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
@@ -1453,6 +1484,7 @@ class BlockerTests(unittest.TestCase):
         import compile_unit
         self.assertTrue(compile_unit.includes_vu0_helpers('#include "types.h"\n#include "vu0inline.h"\n'))
         self.assertFalse(compile_unit.includes_vu0_helpers('#include "types.h"\n#include "ps2inline.h"\n'))
+        self.assertTrue(compile_unit.includes_vu0_helpers('#include "types.h"\n#include "vu0class.h"\n'))
 
     def test_guard_flags_a_matched_function_with_a_listed_instruction_and_no_helper_header(self):
         functions = [('Plain', 'a.cpp', ['lw', 'pextuw'], '#include "types.h"')]
