@@ -276,6 +276,17 @@ static inline QW VectorFromQuad(QW quad)
     return vector;
 }
 
+/* lw into a holder: the word in the low 32 bits of a quadword, the upper bits whatever the register held, as QuadFromFloat does with mfc1.
+   "=*r" hides the letter from regclass (as LaneXMoved's input), so the holder keeps the VU class its users give it: across a call it lives
+   in its stack home and reload writes the loaded register there with sq (retail: lw $v1; sq $v1,0x20($sp); lq/sq copy; lqc2 after the
+   call, bevy_player_p25_1375d0 16 to 4, func_001457A8). VectorHolderFromWord is the form with qmtc2.ni and sqc2 */
+static inline VectorHolder VectorHolderLoadWord(const u32 *word)
+{
+    VectorHolder holder;
+    asm("lw %0, %1" : "=*r"(holder.m_q) : "m"(*word));
+    return holder;
+}
+
 /* qmfc2.ni of a full quadword into a general register, for an sq or a por (retail: qmfc2.ni then sq); VectorWordX is the 32-bit form
    (UpdateCmMat4) */
 static inline QW GeneralFromVector(QW vector)

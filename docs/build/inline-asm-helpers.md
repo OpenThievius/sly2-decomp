@@ -258,3 +258,10 @@ helpers (`VectorAdd`, `VectorSub`, `CrossProduct`, `DotProduct`, `VectorScaleX`,
 from 14% to 67%: the three misses were a missing `VectorHolderFromWord` (a `VectorHolderFromFloat` with a general-register word) and two scheduling ties. Mnemonic coverage ignores
 operands, so it is an upper bound: 98 of the 363 framed VU blockers move at this cap (blockers 795 to 697, inline 236 to 334; 164 framed blockers are covered at any size).
 Measured: `classify_blockers.py --guard` finds 0 of 5,751 matched functions outside the helpers. The headline code percentage drops from 79.85% to 78.49% until the 98 are matched (their 20,420 bytes join the denominator: 1,177,172 to 1,197,592).
+
+## VectorHolderLoadWord: a bare `lw` into a holder (ruled 2026-11-29, Theo: "Let's say yes", on the c17 study)
+
+`VectorHolderLoadWord(const u32 *)` is one `lw` with a `"=*r"` output: the word lands in the low 32 bits of a quadword holder and the upper bits keep whatever the register held, as `QuadFromFloat` does with `mfc1`. GCC can emit `lw`, but no C form loads a word into a
+quadword without extending it (`(QW)u32` gives `lwu` plus `por`, a union goes through memory). `"=*r"` hides the register class from regclass, as `LaneXMoved`'s `"*r"` input does, so the holder keeps the VU class its users give it: across a call it lives in its stack home and reload writes
+the loaded register there with `sq` (retail: `lw $v1; sq $v1,0x20($sp); lq/sq; lqc2` after the call). Measured on two functions (0x1375D0 16 to 4, and to 0 with the frame lever of docs/contributing/matching.md; 0x1457A8 72 to 70) with all 44 control sources unchanged. A class it does not cover: a word
+that must share its address register (0x20BB58, 0x1C3A08) is a local-alloc lifetime rule, not a helper.
