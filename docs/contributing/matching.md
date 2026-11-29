@@ -326,6 +326,21 @@ Measured on the m2c module waves and the CM, CPLCY and RGBA passes (PR #75, #76)
 - **A header that must meet an opaque local type cannot include `types.h`.** `FillShaders` declares its own `struct QW;` (it mangles into the DMA
   methods' symbols, `types.h`'s `QW` is a 128-bit integer): `rgba.h` uses `unsigned char`, not `u8`, so the file can include it.
 
+## Reading retail's stack frame into source (study c17, 2026-11-29)
+
+GCC 2.95 hands out stack slots by three rules (dumps of our build: `-dr`, `.lreg`/`.greg`; `frame_diff.py` shows retail's frame next to ours). List retail's slots in offset order and read the source from them:
+
+- **A local whose type has no register mode** (`VECTOR`, `VECTORQW`, `MATRIX3Q`, `MATRIX4`, arrays, the `ALLOCREQ` struct) takes its slot when its declaration is expanded, in source order, through `assign_temp`: any slot freed by an earlier block's end can be reused. So a slot shared with a
+  temporary means one of these locals declared after the temporary's statement (or block) ended. A `QW`/`VectorHolder` is a TImode pseudo: no slot of its own unless its address escapes.
+- **A `QW`, `VectorHolder` or scalar local whose address escapes** (passed by pointer, a `float` whose address is taken) gets its slot late, from `purge_addressof`, after all expand-time slots: it is never shared and sits above them. `QW vecRoot` passed by address sat at 0x10 after a temporary at 0; `VECTORQW vecRoot` took the temporary's
+  place (0x1375D0 4 to 0).
+- **A struct returned by value** lands in a temporary that lives for ONE full-expression (g++ wraps each in a temp level, a declaration's initializer included): two declared holders in consecutive statements share one slot. `X = F()` returns into a temporary and then copies into X (retail's copy after the call); `T x = F()` returns straight into
+  `x`. A temp slot remembers the requested size, not the rounded size: a 16-byte temp cannot reuse a freed 8-byte `ALLOCREQ` slot until `combine_temp_slots` merges it with a freed neighbour; an inline function's frame is one temp rounded to 16 bytes, so an `ALLOCREQ` declared inside an inline (`PvAllocStackAligned(int cb)` owning its request, the
+  precedent is `PvAllocSwCopy` in `PloFindSpawn_file.cpp`) gives a reusable 16-byte slot. Reload's spill slots come last.
+- `ALLOCREQ` is 8 bytes (a 16-byte copy in `alloc.h` broke 0x143410, 0x16CAA0 and 0x1FF858 in a sweep of 151 sources): do not widen it to reproduce a frame.
+- Measured: ApplyDzg 32 to 18, RenderSmack 48 to 16, CreateStuck 51 to 38, each with a frame distance of 0; OriginateParticles 25 with one inline allocator instead of `union { ALLOCREQ req; QW scratch; }`, the same frame and score (no ruling on the union is needed). The word-fed-to-qmtc2 class (0x20BB58, 0x1C3A08) is a local-alloc lifetime rule and
+  needs a global pseudo, not a helper.
+
 ## Walls
 
 `config/matching/walls.tsv` is the list: address, name, class (`blocker`, `fragment`, `helper`, `toolchain`, `tie`, `exhausted`), the reason, the evidence and the `unlock` condition.
