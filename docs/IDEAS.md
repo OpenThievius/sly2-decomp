@@ -303,3 +303,11 @@ not "the idea is wrong". Reports and variants: `work/scratch/c9/ideas/S1..S6`, `
   hash=(13258+regno+const) mod N with N=(real insns entering gcse/2)|1 (0x1A87F0: 79 in every draft, retail needs 77 or similar); (4) a float argument takes no general-register slot, so its position in the declaration only
   reorders the argument moves (PxpAdd float sixth: 0x1A87F0 8 to 5, matched users stay 0); (5) `int clsg = 0;` declared at the top of a function held a callee-saved register over a loop (0x1BC688: moving it down gave retail's
   frame). Wall rows for the eight near misses carry the mechanisms; their best sources are in work/matching/pending/c12/near/ (local).
+- **2026-11-29, c12 wave 3 (VU class family; nothing landed):** two more shared forms. `VectorHolderFromFloat` (a `VectorFromFloat` whose quadword is a struct member, next to `LaneXMoved`
+  in vu0inline.h) takes MarkSoContactsSphereSphere (0x1A9C40) from 14 to 0 and, written for the four blend scales, MarkSoContactsBspBsp (0x1A8B50) from 52 to 15: a named `VU_SCALE` union local gives
+  user-variable stores that sched1 places right after each use (short lives, wrong vf numbers), the holder gives non-user `/i mem/f` stores to one shared slot placed late (retail's lives and registers).
+  `LaneXMoved` also took func_001467A0 (0x1467A0, a reload-rotation wall) and SetJtZapState (0x1A0B40, a VU-register wall, plus a misnamed `D_FLT_002BFA20` for the defined `D_002BFA20`) to 0: a sweep of
+  every unmatched draft that reads a lane through `LaneX(` or `FloatFromWord(VectorWordX(` found only those two; `"*r"` variants of LaneZ, LaneZInGeneralRegister and LaneYInGeneralRegister moved nothing.
+  A scan of 309 near-miss drafts for `LINK: X = unknown` found only SetJtZapState (a misnamed global) as a quick win; the `.rodata` hits are literal-pool order, not names. 0x118D08 scores 0 but its
+  whole file span (0x118668-0x1195E0) holds objects that start 16-aligned (0x118FB0, 0x119090): the assembler's `.align` is relative to the file start (8 mod 16), so the 8 pad bytes after a compiled
+  function cannot be produced (build tool limit, not a source problem; it may be the "compile to another size" of QueueSwCallback_file and PsoHitTestLineObjects_file).
