@@ -118,11 +118,11 @@ void Detach__4DMASPiPP2QW(DMAS *dmas, u32 *quadwordCount, QW **ppqw) {
 
 extern char g_2dd590[];
 
-extern "C" void DMAS_DetachCopy_1573C0(DMAS *, char *, int *, int *, unsigned *);
+extern "C" void DMAS_DetachCopy_1573C0(DMAS *, char *, int *, void **, void **);
 
-extern "C" void DMAS_DetachCopyPermanent(DMAS *dmas, int *count, int *start, unsigned *copy)
+extern "C" void DMAS_DetachCopyPermanent(DMAS *dmas, int *pcqw, void **ppqw, void **ppvCopy)
 {
-    DMAS_DetachCopy_1573C0(dmas, g_2dd590, count, start, copy);
+    DMAS_DetachCopy_1573C0(dmas, g_2dd590, pcqw, ppqw, ppvCopy);
 }
 
 extern "C" void EndDmaCnt__4DMAS_1573F8(DMAS *);
@@ -133,13 +133,13 @@ extern "C" void Clear__4DMAS_1573F8(DMAS *);
 
 extern "C" void *PvAllocCopyImpl(void *, int, void *, int);
 
-void DMAS_DetachCopy(DMAS *dmas, void *alloc, int *pcqw, unsigned *ppqw, void **ppvCopy)
+void DMAS_DetachCopy(DMAS *dmas, void *alloc, int *pcqw, void **ppqw, void **ppvCopy)
 {
     EndDmaCnt__4DMAS_1573F8(dmas);
     func_001574A0_1573F8(dmas);
     unsigned cqw = (unsigned)(dmas->pbCur - dmas->pbBase) >> 4;
     if (pcqw) *pcqw = cqw;
-    if (ppqw) *ppqw = (unsigned)dmas->pbBase;
+    if (ppqw) *ppqw = dmas->pbBase;
     if (ppvCopy) *ppvCopy = PvAllocCopyImpl(alloc, cqw << 4, dmas->pbBase, 4);
     Clear__4DMAS_1573F8(dmas);
 }

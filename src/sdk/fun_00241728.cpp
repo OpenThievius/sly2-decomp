@@ -3,8 +3,8 @@
 #include "dmachannel.h"
 extern "C" {
 void func_00241368(DMACHANNEL *);
-s32 func_002413E0(s32);
-void func_00241728(DMACHANNEL *channel, s32 tagAddress) {
+uptr func_002413E0(void *);
+void func_00241728(DMACHANNEL *channel, void *tagAddress) {
     s32 translated;
     translated = func_002413E0(tagAddress);
     func_00241368(channel);

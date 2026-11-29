@@ -1,8 +1,10 @@
-extern "C" int ReadMemcardDirectory(int, int, int, int, int *);
-int FindMemcardFile(int first, int second, int third)
+#include "types.h"
+#include "memcard.h"
+extern "C" int ReadMemcardDirectory(SAVE *, const char *, int, MCFILEINFO *, int *);
+int FindMemcardFile(SAVE *psave, const char *pchzPath, MCFILEINFO *pinfo)
 {
     int found;
-    int result = ReadMemcardDirectory(first, second, 1, third, &found);
+    int result = ReadMemcardDirectory(psave, pchzPath, 1, pinfo, &found);
     if (result)
         return result;
     return found == 1 ? 0 : 0xE;

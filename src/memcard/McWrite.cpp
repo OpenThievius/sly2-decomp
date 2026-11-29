@@ -1,9 +1,12 @@
+#include "types.h"
+#include "memcard.h"
 extern "C" {
-int McSync(int, int, int, int);
-int sceMcWrite(int, int, int);
+int McSync(void *, int, int, int *);
+int sceMcWrite(int, void *, int);
 
-void McWrite(int arg0, int arg1, int arg2, int arg3, int arg4) {
-    McSync(arg0 + 0xFD5C, sceMcWrite(arg1, arg2, arg3), 6, arg4);
+/* Returns McSync's result: retail leaves it in $v0 for the caller (load_file_from_disc reads it). */
+int McWrite(SAVE *psave, int fd, void *pvBuffer, int cb, int *pcbDone) {
+    return McSync(&psave->mc, sceMcWrite(fd, pvBuffer, cb), 6, pcbDone);
 }
 
 }
