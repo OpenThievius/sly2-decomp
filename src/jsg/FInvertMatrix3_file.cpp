@@ -6,6 +6,7 @@
 #include "include_asm.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "matrix3q.h"
 
 INCLUDE_ASM(0X11B300);
 
@@ -156,14 +157,29 @@ s32 TransposeMatrix4(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM(0X11C210);
 
-INCLUDE_ASM(0X11C288);
+extern "C" MATRIX4 *func_0011C288(MATRIX4 *pmat, QW pos, const MATRIX3Q *prot, float scale)
+{
+    float zero = 0.0f;
+    float one = 1.0f;
+    VectorHolder holder = VectorHolderFromFloat(scale);
+    pmat->row[0] = VectorScaleX(prot->row[0], holder.m_q);
+    VectorHolder second = VectorHolderFromFloat(scale);
+    pmat->row[1] = VectorScaleX(prot->row[1], second.m_q);
+    VectorHolder third = VectorHolderFromFloat(scale);
+    pmat->row[2] = VectorScaleX(prot->row[2], third.m_q);
+    pmat->row[3] = pos;
+    pmat->mat[2][3] = zero;
+    pmat->mat[1][3] = zero;
+    pmat->mat[0][3] = zero;
+    pmat->mat[3][3] = one;
+    return pmat;
+}
 
 void FInvertMatrix4__FP7MATRIX4T0(s32 arg0, s32 arg1) {
     FInvertMatrix__FiPfT1(4, 4, arg0, arg1);
 }
 
 INCLUDE_ASM(0X11C318);
-
 
 extern "C" {
 struct MATRIX4_11C3D0 { s128 row[4]; };

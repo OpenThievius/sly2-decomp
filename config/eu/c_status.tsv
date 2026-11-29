@@ -939,6 +939,7 @@ us_address	name	other_address	pair	score	addresses
 0x11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	0X11BCF8	same	0	ok
 0x11BFB8	DecomposeRotateMatrix	0X11BFB8	identical	0	ok
 0x11C1D8	TransposeMatrix4	0X11C1D8	identical	0	ok
+0x11C288	func_0011C288	0X11C288	identical	0	ok
 0x11C2F0	FInvertMatrix4__FP7MATRIX4T0	0X11C2F0	identical	0	ok
 0x11C3D0	CalculateDmat4	0X11C3D0	identical	0	ok
 0x11C448	BuildSimpleProjectionMatrix__FffffffP7MATRIX4	0X11C448	same	0	ok
@@ -1495,6 +1496,7 @@ us_address	name	other_address	pair	score	addresses
 0x1371C8	bevy_player_p25_1371c8	0X1371C8	identical	0	ok
 0x137218	bevy_player_p25_137218	0X137218	same	0	ok
 0x1374E0	func_001374E0	0X1374E0	gap	0	ok
+0x1374F0	bevy_player_p25_1374f0	0X1374F0	same	0	ok
 0x137780	StaticInitSlotheaps_137780	0X137780	same	0	ok
 0x1378B8	func_001378B8	0X1378B8	identical	0	ok
 0x1378D8	StaticInitSlotheaps_1378d8	0X1378D8	same	0	ok
@@ -1875,6 +1877,7 @@ us_address	name	other_address	pair	score	addresses
 0x14E920	ResetCmAdjust__FP2CMP2SOP6CPDEFI	0X14E948	same	0	ok
 0x14E968	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	0X14E990	same	0	ok
 0x14F030	func_0014F030	0X14F058	gap	0	ok
+0x14F308	ConvertCmWorldToScreen	0X14F330	identical	0	ok
 0x14F3C8	func_0014F3C8	0X14F3F0	same	0	ok
 0x14F428	SetCmMat	0X14F450	same	0	ok
 0x14F4E0	func_0014F4E0	0X14F508	same	0	ok
@@ -1974,6 +1977,7 @@ us_address	name	other_address	pair	score	addresses
 0x153D58	func_00153D58	0X153D80	same	0	ok
 0x153DB0	func_00153DB0	0X153DD8	same	0	ok
 0x153DE0	func_00153DE0	0X153E08	same	0	ok
+0x153E60	func_00153E60	0X153E88	same	0	ok
 0x153EF8	func_00153EF8	0X153F20	same	0	ok
 0x153F18	AddSensorLo	0X153F40	same	0	ok
 0x153F80	RemoveSensorLo	0X153FA8	same	0	ok
@@ -2662,6 +2666,7 @@ us_address	name	other_address	pair	score	addresses
 0x1833E0	AttachCyl_PostLoad	0X183368	same	0	ok
 0x183450	AttachCyl_Clone	0X1833D8	same	0	ok
 0x183498	func_00183498	0X183420	identical	0	ok
+0x183540	AttachCyl_GetPosFromParam	0X1834C8	same	0	ok
 0x183600	AttachCyl_GetRandomPos	0X183588	same	0	ok
 0x1836C8	AttachFlat_Init	0X183650	same	0	ok
 0x1836F8	AttachFlat_OnAdd	0X183680	same	0	ok
@@ -2752,6 +2757,7 @@ us_address	name	other_address	pair	score	addresses
 0x1885B8	LoadSlyFromBrx	0X188540	same	0	ok
 0x188608	PostSlyLoad	0X188590	same	0	ok
 0x188CC8	AdjustSlyNewXp	0X188C50	same	0	ok
+0x188E78	AdjustSlyXpVelocity	0X188E00	same	0	ok
 0x188F20	HandleSlyMessage	0X188EA8	same	0	ok
 0x189458	FFaceSlyAimTarget	0X1893E0	same	0	ok
 0x189488	GetSlyExposeMode	0X189410	same	0	ok
@@ -3025,6 +3031,7 @@ us_address	name	other_address	pair	score	addresses
 0x1A6EF0	func_001A6EF0	0X1A6ED0	gap	0	ok
 0x1A6EF8	func_001A6EF8	0X1A6ED8	gap	0	ok
 0x1A6F00	ConvertAloPos	0X1A6EE0	identical	0	ok
+0x1A6FC0	bevy_camera_follow_track_heading_weight	0X1A6FA0	same	0	ok
 0x1A71B0	ConvertAloMat	0X1A7190	identical	0	ok
 0x1A72D0	ConvertMatPos	0X1A72B0	identical	0	ok
 0x1A7348	ConvertAloVec	0X1A7328	identical	0	ok
@@ -3215,6 +3222,7 @@ us_address	name	other_address	pair	score	addresses
 0x1B2048	AddTrigBombCid	0X1B2208	identical	0	ok
 0x1B2070	InitRov__FP3ROV	0X1B2230	same	0	ok
 0x1B21F0	InitTarmiss	0X1B23B0	same	0	ok
+0x1B2398	PosPredictMissileTarget	0X1B2558	same	0	ok
 0x1B26C8	StaticInitSlotheaps_1b26c8	0X1B2888	same	0	ok
 0x1B2800	GlobalCtorSlotheaps_1b2800	0X1B29C0	same	0	ok
 0x1B2820	func_001B2820		none		
@@ -3486,6 +3494,7 @@ us_address	name	other_address	pair	score	addresses
 0x1C4940	SetSwFocusBase	0X1C4BA8	same	0	ok
 0x1C4A48	PpoSwFocus	0X1C4CB0	gap	0	ok
 0x1C4A60	SetSwFocusOverride	0X1C4CC8	same	0	ok
+0x1C4AF8	func_001C4AF8	0X1C4D60	same	0	ok
 0x1C4BD8	func_001C4BD8	0X1C4E40	same	0	ok
 0x1C4CF8	dprize__static_initialization_and_destruction_0	0X1C4F60	same	0	ok
 0x1C4E30	func_001C4E30	0X1C5098	same	0	ok
@@ -4699,6 +4708,7 @@ us_address	name	other_address	pair	score	addresses
 0x20AB58	ClearGuardAimObjects	0X20B318	gap	0	ok
 0x20AB68	func_0020AB68	0X20B328	same	0	ok
 0x20AC28	func_0020AC28	0X20B3E8	same	0	ok
+0x20ACC0	func_0020ACC0	0X20B480	same	0	ok
 0x20AD38	func_0020AD38	0X20B4F8	same	0	ok
 0x20ADE8	CloneGuardAim	0X20B5A8	same	0	ok
 0x20AE18	PostGuardAimLoad	0X20B5D8	same	0	ok
@@ -5050,6 +5060,7 @@ us_address	name	other_address	pair	score	addresses
 0x224BF8	ExplodeGadgetBurst	0X225418	same	0	ok
 0x224E70	DetonateGadgetObj	0X225690	same	0	ok
 0x2252E0	InitDysh__FP4DYSH	0X225B00	same	0	ok
+0x2255C8	func_002255C8	0X225DE8	same	0	ok
 0x225880	StaticInitSlotheaps_225880	0X2260A0	same	0	ok
 0x2259B8	func_002259B8	0X2261D8	same	0	ok
 0x2259D8	InitTank	0X2261F8	same	0	ok
@@ -5101,6 +5112,7 @@ us_address	name	other_address	pair	score	addresses
 0x227940	func_00227940	0X228160	same	0	ok
 0x227A60	StaticInitSlotheaps_227a60	0X228280	same	0	ok
 0x227B98	func_00227B98	0X2283B8	same	0	ok
+0x227C90	func_00227C90	0X2284B0	same	0	ok
 0x227D20	func_00227D20	0X228540	same	0	ok
 0x227E20	func_00227E20	0X228640	same	0	ok
 0x227E58	func_00227E58	0X228678	same	0	ok

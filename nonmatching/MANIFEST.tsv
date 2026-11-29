@@ -15,7 +15,6 @@ address	name	size	file	score
 0X11C128	__ml__FRC7MATRIX4G8VU_FLOAT	64	mat/__ml__FRC7MATRIX4G8VU_FLOAT.c	14
 0X11C168	__ml__FRC7MATRIX4T0	64	mat/__ml__FRC7MATRIX4T0.c	15
 0X11C210	LoadMatrixFromPosRotScale	120	mat/LoadMatrixFromPosRotScale.c	27
-0X11C288	func_0011C288	104	mat/fun_0011c288.c	23
 0X11C318	InvertMatrix4Affine	184	mat/InvertMatrix4Affine.c	45
 0X11C500	FInvertMatrix__FiPfT1	1000	mat/FInvertMatrix__FiPfT1.cpp	88
 0X11CAB0	GMaxAxisScale	160	util-alo/GMaxAxisScale.c	38
@@ -189,7 +188,6 @@ address	name	size	file	score
 0X186A50	SolveIkLimb	1160	binoc-joy/SolveIkLimb.c	274
 0X187768	GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM	560	joy_187030/GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM.cpp	29
 0X188960	PresetSlyAccel	872	joy-jt/PresetSlyAccel.cpp	188
-0X188E78	AdjustSlyXpVelocity	168	joy-jt/AdjustSlyXpVelocity.c	28
 0X189618	UpdateJtBalance	1576	joy-jt/UpdateJtBalance.c	322
 0X189C40	RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG	648	jt_189c40/RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG.c	158
 0X189EC8	FMatchJtXmg	512	jt_189c40/FMatchJtXmg.c	107
@@ -266,7 +264,6 @@ address	name	size	file	score
 0X1B1160	SteerSlotSoAlongCrv	456	ac-rog/SteerSlotSoAlongCrv.c	107
 0X1B1900	SenseSlotSoTargetState	312	ac-rog/SenseSlotSoTargetState.c	63
 0X1B20B8	PresetGroundmissAccel	312	new_1b20b8/PresetGroundmissAccel.c	74
-0X1B2398	PosPredictMissileTarget	208	missile-mpeg/PosPredictMissileTarget.c	41
 0X1B2FD8	CbWrite__15CQueueOutputIpuiPv	96	mpeg/CbWrite__15CQueueOutputIpuiPv.c	23
 0X1B50B0	UpdateMurray	720	mpeg-memcard/UpdateMurray.cpp	12
 0X1B6078	SetMurrayState	1712	mpeg-memcard/SetMurrayState.c	387
@@ -296,7 +293,6 @@ address	name	size	file	score
 0X1C3A08	func_001C3A08	128	new_1c3958/fun_001c3a08.c	25
 0X1C3A88	func_001C3A88	296	new_1c3958/fun_001c3a88.c	57
 0X1C4768	bevy_player_p14_1c4768	216	new_1c3df8/bevy_player_p14_1c4768.c	53
-0X1C4AF8	func_001C4AF8	224	new_1c3df8/fun_001c4af8.c	47
 0X1C5148	ProjectDprizeTransform	1064	new_1c3df8/ProjectDprizeTransform.c	246
 0X1C5B20	func_001C5B20	504	new_1c3df8/fun_001c5b20.c	120
 0X1C6DE8	func_001C6DE8	496	new_1c3df8/fun_001c6de8.c	132
@@ -403,7 +399,6 @@ address	name	size	file	score
 0X209618	func_00209618	336	step-rwm/fun_00209618.c	73
 0X20A168	NCompareHitfxForGuard	304	step-rwm/NCompareHitfxForGuard.c	43
 0X20A818	func_0020A818	400	rwm-steprun/fun_0020a818.c	108
-0X20ACC0	func_0020ACC0	120	rwm-steprun/fun_0020acc0.c	8
 0X20B140	func_0020B140	208	rwm-steprun/fun_0020b140.cpp	9
 0X20B868	PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL	624	steprun/PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL.cpp	5
 0X20BB58	SetRunBlendU	176	steprun-stream/SetRunBlendU.c	39
@@ -438,10 +433,8 @@ address	name	size	file	score
 0X224698	PresetGadgetObjAccel	392	new_2241d8/PresetGadgetObjAccel.c	77
 0X224EC8	SetGadgetObjState	1048	new_2241d8/SetGadgetObjState.c	212
 0X225300	UpdateDysh	712	new_225300/UpdateDysh.c	146
-0X2255C8	func_002255C8	152	new_225300/fun_002255c8.c	33
 0X225660	SetDyshState	544	new_225300/SetDyshState.c	102
 0X2267C0	UpdateSwPaused	416	new_225aa8/UpdateSwPaused.cpp	15
-0X227C90	func_00227C90	144	new_2271f8/fun_00227c90.c	20
 0X228C18	LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4	264	mat_228c18/LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4.cpp	24
 0X228E50	UpdateWater	1160	water-sw/UpdateWater.c	255
 0X229468	UGetWaterSubmerged	536	water-sw/UGetWaterSubmerged.c	113

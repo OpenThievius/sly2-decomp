@@ -195,13 +195,11 @@ QW DwFromImpulseAtPos(SO *pso, QW pos, QW impulse)
     return DwFromTorque(pso, CrossProduct(offset, impulse));
 }
 
-extern "C" void InvertMatrix3(MATRIX3Q *, const void *);
-
 QW DwFromTorque(SO *pso, QW torque)
 {
     XF *pxf = pso->pxfAngular;
     MATRIX3Q inverse;
-    InvertMatrix3(&inverse, &pxf->matWorld);
+    InvertMatrix3(&inverse, (const MATRIX3Q *)&pxf->matWorld);
     QW local = TransformVector(torque, inverse.row[0], inverse.row[1], inverse.row[2]);
     const MATRIX3Q *pmatPhys = &pso->pphys->matTorqueScale;
     QW scaled = TransformVector(local, pmatPhys->row[0], pmatPhys->row[1], pmatPhys->row[2]);

@@ -939,6 +939,7 @@ address	name	size	file	whole_file	symbol
 0X11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	704	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR
 0X11BFB8	DecomposeRotateMatrix	56	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	DecomposeRotateMatrix
 0X11C1D8	TransposeMatrix4	56	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	TransposeMatrix4
+0X11C288	func_0011C288	104	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	func_0011C288
 0X11C2F0	FInvertMatrix4__FP7MATRIX4T0	40	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	FInvertMatrix4__FP7MATRIX4T0
 0X11C3D0	CalculateDmat4	116	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	CalculateDmat4
 0X11C448	BuildSimpleProjectionMatrix__FffffffP7MATRIX4	172	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	BuildSimpleProjectionMatrix
@@ -1495,8 +1496,9 @@ address	name	size	file	whole_file	symbol
 0X1371C8	bevy_player_p25_1371c8	76	bbmark-blend/bevy_player_p25_1371c8.cpp		
 0X137218	bevy_player_p25_137218	44	bbmark-blend/bevy_player_p25_137218.c		
 0X1374E0	func_001374E0	16	bbmark-blend/fun_001374e0.cpp		
-0X137780	StaticInitSlotheaps_137780	308	bbmark-blend/bbmark_blend_1374f0.c	bbmark-blend/bbmark_blend_1374f0.c	StaticInitSlotheaps_137780
-0X1378B8	func_001378B8	32	bbmark-blend/bbmark_blend_1374f0.c	bbmark-blend/bbmark_blend_1374f0.c	func_001378B8
+0X1374F0	bevy_player_p25_1374f0	224	bbmark-blend/bbmark_blend_1374f0.cpp	bbmark-blend/bbmark_blend_1374f0.cpp	bevy_player_p25_1374f0
+0X137780	StaticInitSlotheaps_137780	308	bbmark-blend/bbmark_blend_1374f0.cpp	bbmark-blend/bbmark_blend_1374f0.cpp	StaticInitSlotheaps_137780
+0X1378B8	func_001378B8	32	bbmark-blend/bbmark_blend_1374f0.cpp	bbmark-blend/bbmark_blend_1374f0.cpp	func_001378B8
 0X1378D8	StaticInitSlotheaps_1378d8	308	bbmark-blend/bbmark_blend_1378d8.c	bbmark-blend/bbmark_blend_1378d8.c	StaticInitSlotheaps_1378d8
 0X137A10	func_00137A10	32	bbmark-blend/bbmark_blend_1378d8.c	bbmark-blend/bbmark_blend_1378d8.c	func_00137A10
 0X137FB8	FillBlAmrsg__FiiPviiP3OID	312	blend/FillBlAmrsg_file.cpp	blend/FillBlAmrsg_file.cpp	FillBlAmrsg
@@ -1875,6 +1877,7 @@ address	name	size	file	whole_file	symbol
 0X14E920	ResetCmAdjust__FP2CMP2SOP6CPDEFI	72	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	ResetCmAdjust__FP2CMP2SOP6CPDEFI
 0X14E968	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	160	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	GetCmCpdefi__FP2CMP2SOfP6CPDEFI
 0X14F030	func_0014F030	12	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	func_0014F030
+0X14F308	ConvertCmWorldToScreen	180	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	ConvertCmWorldToScreen
 0X14F3C8	func_0014F3C8	96	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	func_0014F3C8
 0X14F428	SetCmMat	80	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	SetCmMat
 0X14F4E0	func_0014F4E0	192	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	func_0014F4E0
@@ -1974,6 +1977,7 @@ address	name	size	file	whole_file	symbol
 0X153D58	func_00153D58	88	rip-game/fun_00153d58.cpp		
 0X153DB0	func_00153DB0	44	rip-game/fun_00153db0.c		
 0X153DE0	func_00153DE0	124	rip-game/fun_00153de0.cpp		
+0X153E60	func_00153E60	148	rip-game/fun_00153e60.cpp		
 0X153EF8	func_00153EF8	32	rip-game/fun_00153ef8.cpp		
 0X153F18	AddSensorLo	104	rip-game/AddSensorLo.c		
 0X153F80	RemoveSensorLo	116	rip-game/RemoveSensorLo.cpp		
@@ -2662,6 +2666,7 @@ address	name	size	file	whole_file	symbol
 0X1833E0	AttachCyl_PostLoad	108	pzo-hide/AttachCyl_PostLoad.cpp		
 0X183450	AttachCyl_Clone	72	pzo-hide/AttachCyl_Clone.cpp		
 0X183498	func_00183498	56	unsorted/fun_00183498.c		
+0X183540	AttachCyl_GetPosFromParam	192	pzo-hide/AttachCyl_GetPosFromParam.cpp		
 0X183600	AttachCyl_GetRandomPos	200	pzo-hide/AttachCyl_GetRandomPos.cpp		
 0X1836C8	AttachFlat_Init	44	pzo-hide/AttachFlat_Init.c		
 0X1836F8	AttachFlat_OnAdd	52	pzo-hide/AttachFlat_OnAdd.c		
@@ -2752,6 +2757,7 @@ address	name	size	file	whole_file	symbol
 0X1885B8	LoadSlyFromBrx	80	joy-jt/LoadSlyFromBrx.cpp		
 0X188608	PostSlyLoad	848	joy-jt/PostSlyLoad.cpp		
 0X188CC8	AdjustSlyNewXp	432	joy-jt/AdjustSlyNewXp.cpp		
+0X188E78	AdjustSlyXpVelocity	164	joy-jt/AdjustSlyXpVelocity.cpp		
 0X188F20	HandleSlyMessage	1336	joy-jt/HandleSlyMessage.cpp		
 0X189458	FFaceSlyAimTarget	44	joy-jt/FFaceSlyAimTarget.cpp		
 0X189488	GetSlyExposeMode	108	joy-jt/GetSlyExposeMode.cpp		
@@ -3025,6 +3031,7 @@ address	name	size	file	whole_file	symbol
 0X1A6EF0	func_001A6EF0	8	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A6EF0
 0X1A6EF8	func_001A6EF8	8	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A6EF8
 0X1A6F00	ConvertAloPos	188	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	ConvertAloPos
+0X1A6FC0	bevy_camera_follow_track_heading_weight	144	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	bevy_camera_follow_track_heading_weight
 0X1A71B0	ConvertAloMat	288	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	ConvertAloMat
 0X1A72D0	ConvertMatPos	120	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	ConvertMatPos
 0X1A7348	ConvertAloVec	104	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	ConvertAloVec
@@ -3215,6 +3222,7 @@ address	name	size	file	whole_file	symbol
 0X1B2048	AddTrigBombCid	40	ac-rog/InitMissile_file.cpp	ac-rog/InitMissile_file.cpp	AddTrigBombCid
 0X1B2070	InitRov__FP3ROV	68	ac-rog/InitMissile_file.cpp	ac-rog/InitMissile_file.cpp	InitRov__FP3ROV
 0X1B21F0	InitTarmiss	52	ac-rog/InitMissile_file.cpp	ac-rog/InitMissile_file.cpp	InitTarmiss
+0X1B2398	PosPredictMissileTarget	208	ac-rog/InitMissile_file.cpp	ac-rog/InitMissile_file.cpp	PosPredictMissileTarget
 0X1B26C8	StaticInitSlotheaps_1b26c8	308	ac-rog/InitMissile_file.cpp	ac-rog/InitMissile_file.cpp	StaticInitSlotheaps_1b26c8
 0X1B2800	GlobalCtorSlotheaps_1b2800	32	ac-rog/InitMissile_file.cpp	ac-rog/InitMissile_file.cpp	GlobalCtorSlotheaps_1b2800
 0X1B2820	func_001B2820	8	missile-mpeg/fun_001b2820.c		
@@ -3486,6 +3494,7 @@ address	name	size	file	whole_file	symbol
 0X1C4940	SetSwFocusBase	260	new_1c3df8/SetSwFocusBase.cpp		
 0X1C4A48	PpoSwFocus	20	new_1c3df8/PpoSwFocus.c		
 0X1C4A60	SetSwFocusOverride	152	new_1c3df8/SetSwFocusOverride.cpp		
+0X1C4AF8	func_001C4AF8	224	new_1c3df8/fun_001c4af8.cpp		
 0X1C4BD8	func_001C4BD8	288	new_1c3df8/new_1c3df8_1c4bd8.cpp	new_1c3df8/new_1c3df8_1c4bd8.cpp	func_001C4BD8
 0X1C4CF8	dprize__static_initialization_and_destruction_0	308	new_1c3df8/new_1c3df8_1c4bd8.cpp	new_1c3df8/new_1c3df8_1c4bd8.cpp	dprize__static_initialization_and_destruction_0
 0X1C4E30	func_001C4E30	32	new_1c3df8/new_1c3df8_1c4bd8.cpp	new_1c3df8/new_1c3df8_1c4bd8.cpp	func_001C4E30
@@ -4699,6 +4708,7 @@ address	name	size	file	whole_file	symbol
 0X20AB58	ClearGuardAimObjects	12	rwm-steprun/ClearGuardAimObjects.cpp		
 0X20AB68	func_0020AB68	192	rwm-steprun/fun_0020ab68.cpp		
 0X20AC28	func_0020AC28	152	rwm-steprun/fun_0020ac28.cpp		
+0X20ACC0	func_0020ACC0	116	rwm-steprun/fun_0020acc0.cpp		
 0X20AD38	func_0020AD38	176	rwm-steprun/fun_0020ad38.cpp		
 0X20ADE8	CloneGuardAim	44	rwm-steprun/CloneGuardAim.c		
 0X20AE18	PostGuardAimLoad	236	rwm-steprun/PostGuardAimLoad.cpp		
@@ -5050,6 +5060,7 @@ address	name	size	file	whole_file	symbol
 0X224BF8	ExplodeGadgetBurst	632	new_2241d8/ExplodeGadgetBurst.cpp		
 0X224E70	DetonateGadgetObj	88	new_2241d8/DetonateGadgetObj.cpp		
 0X2252E0	InitDysh__FP4DYSH	28	dysh/InitDysh__FP4DYSH.c		
+0X2255C8	func_002255C8	148	new_225300/fun_002255c8.cpp		
 0X225880	StaticInitSlotheaps_225880	308	new_225300/new_225300_225660.c	new_225300/new_225300_225660.c	StaticInitSlotheaps_225880
 0X2259B8	func_002259B8	32	new_225300/new_225300_225660.c	new_225300/new_225300_225660.c	func_002259B8
 0X2259D8	InitTank	140	new_225300/InitTank.cpp		
@@ -5101,6 +5112,7 @@ address	name	size	file	whole_file	symbol
 0X227940	func_00227940	288	new_2271f8/new_2271f8_227940.cpp	new_2271f8/new_2271f8_227940.cpp	func_00227940
 0X227A60	StaticInitSlotheaps_227a60	308	new_2271f8/new_2271f8_227940.cpp	new_2271f8/new_2271f8_227940.cpp	StaticInitSlotheaps_227a60
 0X227B98	func_00227B98	32	new_2271f8/new_2271f8_227940.cpp	new_2271f8/new_2271f8_227940.cpp	func_00227B98
+0X227C90	func_00227C90	144	new_2271f8/new_2271f8_227bb8.cpp	new_2271f8/new_2271f8_227bb8.cpp	func_00227C90
 0X227D20	func_00227D20	256	new_2271f8/new_2271f8_227bb8.cpp	new_2271f8/new_2271f8_227bb8.cpp	func_00227D20
 0X227E20	func_00227E20	52	new_2271f8/new_2271f8_227bb8.cpp	new_2271f8/new_2271f8_227bb8.cpp	func_00227E20
 0X227E58	func_00227E58	52	new_2271f8/new_2271f8_227bb8.cpp	new_2271f8/new_2271f8_227bb8.cpp	func_00227E58

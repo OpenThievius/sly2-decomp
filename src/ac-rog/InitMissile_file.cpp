@@ -6,6 +6,7 @@
 #include "sly2.h"
 #include "lo.h"
 #include "include_asm.h"
+#include "vu0inline.h"
 
 #include "so.h"
 #include "asega.h"
@@ -68,7 +69,7 @@ extern "C" void ApplyAsegToHandle(void *paseg, SO *palo, int grfapl, ASEGA **ppa
 
 extern "C" int CreateXfActbank(SO *, XF *, float, float, int, int);
 
-void FireMissile(MISSILE *pmissile, int target, VECTOR *pposTarget)
+void FireMissile(MISSILE *pmissile, LO *target, VECTOR *pposTarget)
 {
     VECTOR posTarget = *pposTarget;
     pmissile->target = target;
@@ -145,7 +146,25 @@ void InitTarmiss(TARMISS *tarmiss) {
 
 INCLUDE_ASM(0X1B2228);
 
-INCLUDE_ASM(0X1B2398);
+extern "C" void PredictXfTransform(void *pa0, void *pa1, float t, float *pm0, float *pm1);
+
+extern "C" VECTOR PosPredictMissileTarget(BOMB *pbomb, float dt)
+{
+    VECTOR result;
+    LO *plo = pbomb->target;
+    if (plo != 0) {
+        MATRIX4 matFirst;
+        MATRIX4 matSecond;
+        void *pxf = plo->Slot32(&matFirst);
+        PredictXfTransform(pxf, 0, dt, (float *)&matSecond, 0);
+        QW moved = TransformPoint(*(QW *)&pbomb->posTarget, matFirst.row[0], matFirst.row[1], matFirst.row[2], matFirst.row[3]);
+        QW rotated = TransformPoint(moved, matSecond.row[0], matSecond.row[1], matSecond.row[2], matSecond.row[3]);
+        result = *(VECTOR *)&rotated;
+    } else {
+        result = pbomb->posTarget;
+    }
+    return result;
+}
 
 INCLUDE_ASM(0X1B2468);
 

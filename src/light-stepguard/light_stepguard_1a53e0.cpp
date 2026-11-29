@@ -935,7 +935,21 @@ extern "C" QW ConvertAloPos(LO *from, LO *to, QW position)
     return position;
 }
 
-INCLUDE_ASM(0X1A6FC0);
+extern "C" const MATRIX3Q *PmatLoWorld_1A6FC0(void *);
+
+extern "C" QW bevy_camera_follow_track_heading_weight(void *from, void *to, QW vector)
+{
+    MATRIX3Q inverse;
+    if (from != 0) {
+        const MATRIX3Q *matrix = PmatLoWorld_1A6FC0(from);
+        vector = TransformVector(vector, matrix->row[0], matrix->row[1], matrix->row[2]);
+    }
+    if (to != 0) {
+        InvertMatrix3(&inverse, PmatLoWorld_1A6FC0(to));
+        vector = TransformVector(vector, inverse.row[0], inverse.row[1], inverse.row[2]);
+    }
+    return vector;
+}
 
 INCLUDE_ASM(0X1A7050);
 
@@ -968,8 +982,6 @@ extern "C" QW ConvertMatPos(MATRIX4 *from, MATRIX4 *to, QW position)
     }
     return position;
 }
-
-extern "C" void InvertMatrix3(MATRIX3Q *, const void *);
 
 extern "C" QW ConvertAloVec(const MATRIX3Q *from, const MATRIX3Q *to, QW vec)
 {

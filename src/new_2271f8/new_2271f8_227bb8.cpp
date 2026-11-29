@@ -4,26 +4,38 @@
 #include "sly2.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
-
-INCLUDE_ASM(0X227BB8);
-
-INCLUDE_ASM(0X227C90);
+#include "ps2inline.h"
+#include "vu0inline.h"
 
 struct BSP;
 
 #include "alloc.h"
 
-struct VOLUME { u8 unknown_0x0[0xE4]; int cnode; u8 unknown_0xE8[4]; BSP *pbsp; };
+/* A local volume layout (no shared type: BSPZONE is not retyped here): func_00227C90 reads the bounding sphere (centre 0x110, radius 0x120)
+   and the BSP tree at 0xEC, func_00227D20 the node count at 0xE4. */
+struct VOLUME { u8 unknown_0x0[0xE4]; int cnode; u8 unknown_0xE8[4]; BSP *pbsp; u8 unknown_0xF0[0x20]; QW center; float radius; };
 
-extern "C" int func_00227C90(VOLUME *, QW);
+extern "C" QW ConvertAloPos(void *, VOLUME *, QW);
+
+extern "C" int PcgtPointInCbspQuick__FP4CBSPP6VECTOR(void *, int, QW);
+
+INCLUDE_ASM(0X227BB8);
+
+extern "C" int func_00227C90(VOLUME *volume, QW pos)
+{
+    QW local = ConvertAloPos(0, volume, pos);
+    float distance = LaneXMoved(SquaredLength(VectorSub(local, volume->center)));
+    int outside = volume->radius < distance;
+    if (outside)
+        return 0;
+    return PcgtPointInCbspQuick__FP4CBSPP6VECTOR(volume->pbsp, 0x7FFFFFFF, local) != 0;
+}
 
 extern "C" void CStackFrame_Construct(void *);
 
 extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
-
-extern "C" QW ConvertAloPos(void *, VOLUME *, QW);
 
 extern "C" int PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *, BSP *, QW, float, int *, void *);
 

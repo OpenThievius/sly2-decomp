@@ -6,7 +6,7 @@ extern "C" char D_002BE800[];
 extern "C" char D_002BE810[];
 extern "C" void LoadRotateMatrixRad(M3 *, float, QW);
 extern "C" void AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(MOUNT *, M3 *, void *);
-extern "C" void AccelSoTowardPosSpring(MOUNT *, QW, int, QW, void *);
+extern "C" void AccelSoTowardPosSpring(MOUNT *, QW, void *, QW, void *);
 void Mount_AccelToward(MOUNT *mount)
 {
     if (mount->state != 3) {
