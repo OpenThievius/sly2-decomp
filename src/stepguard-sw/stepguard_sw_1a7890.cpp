@@ -7,7 +7,7 @@
 extern "C" {
 s32 FlushCache(s32);                        /* extern */
 
-s32 func_00241728(s32 *, s32 *);            /* extern */
+s32 func_00241728(s32 *, void *);            /* extern */
 
 s32 func_002417F0(s32 *, s32, s32);     /* extern */
 

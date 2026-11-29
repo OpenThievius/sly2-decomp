@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "memcard.h"
 extern "C" void BuildSlotFilePath(SAVE *, SLOT *, char *);
-extern "C" int FindMemcardFile(SAVE *, char *, void *);
+extern "C" int FindMemcardFile(SAVE *, const char *, MCFILEINFO *);
 int ReadMemcardFile(SAVE *, char *, void *, int);
 int ReadSaveSlot(SAVE *psave, SLOT *pslot)
 {
