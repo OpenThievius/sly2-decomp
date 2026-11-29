@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail .data 0X2C4640-0X2C46C0 (piece data/sdk), one global per Splat label: written by scripts/build/make_data_files.py,
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
+// Typed by hand (make_data_files.py keeps this file): the sound client's command buffers and callback tables are typed from their readers
+// (snd_FlushSoundCommands, the command sender fun_002325e0): D_002C4660, D_002C4670, D_002C4678, D_002C46A4, D_002C46A8.
+#include "sndcall.h"
 
 extern char D_443B80[];
 extern char D_444B80[];
@@ -34,16 +37,16 @@ unsigned int D_002C4658 = 0;
 unsigned int D_002C465C = 0;
 
 // data-ok: retail's bytes at 0X2C4660
-void *D_002C4660[2] = {(void *)D_443B80, (void *)D_444B80};
+int *D_002C4660[2] = {(int *)D_443B80, (int *)D_444B80};
 
 // data-ok: retail's bytes at 0X2C4668
 unsigned int D_002C4668[2] = {0xffc, 0xffc};
 
 // data-ok: retail's bytes at 0X2C4670
-void *D_002C4670[2] = {(void *)D_445B80, (void *)D_446B80};
+SndCall *D_002C4670[2] = {(SndCall *)D_445B80, (SndCall *)D_446B80};
 
 // data-ok: retail's bytes at 0X2C4678
-void *D_002C4678[2] = {(void *)D_447B80, (void *)D_447FC0};
+int *D_002C4678[2] = {(int *)D_447B80, (int *)D_447FC0};
 
 // data-ok: retail's bytes at 0X2C4680
 unsigned int D_002C4680 = 0;
@@ -58,10 +61,10 @@ unsigned int D_002C4688[2] = {0, 0};
 unsigned int D_002C4690[5] = {0, 0, 0, 0, 0x448500};
 
 // data-ok: retail's bytes at 0X2C46A4
-unsigned int D_002C46A4 = 0;
+SndCallback D_002C46A4 = 0;
 
 // data-ok: retail's bytes at 0X2C46A8
-unsigned int D_002C46A8[4] = {0, 0, 0, 0};
+s64 D_002C46A8[2] = {0, 0};
 
 // data-ok: retail's bytes at 0X2C46B8
 unsigned int D_002C46B8[2] = {0, 0};
