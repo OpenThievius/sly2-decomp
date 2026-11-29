@@ -1,6 +1,6 @@
 #include "shd.h"
 #include "types.h"
-struct GIFS { u8 unknown_0x0[0x30]; };
+#include "gifs.h"
 void *memset(void *, int, unsigned int);
 extern "C" s64 func_001EA6C8(TEX *, int, int);
 extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);

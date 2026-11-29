@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "mpeg.h"
+#include "ee.h"
 extern "C" {
 struct MacroblockCounters_250E98 {
     int count;
@@ -50,9 +51,9 @@ int func_00250E98(MPEGDEC *decoder, int limit)
         ok = 1;
         decoder->buffers[decoder->bufferIndex].noCoefficients = 0;
         func_00252358(decoder);
-        if (*(volatile int *)0x1000B020 != 0 && (*(volatile int *)0x10002010 & 0x4000) == 0) {
+        if (EE_REGISTER(volatile int, 0x1000B020) != 0 && (EE_REGISTER(volatile int, 0x10002010) & 0x4000) == 0) {
             for (;;) {
-                if (*(volatile int *)0x1000B420 == 0 && (*(volatile int *)0x1000B400 & 0x100) == 0) {
+                if (EE_REGISTER(volatile int, 0x1000B420) == 0 && (EE_REGISTER(volatile int, 0x1000B400) & 0x100) == 0) {
                     func_0024B6E8(decoder->field_0x868);
                 }
                 if (decoder->field_0x878 != 0) {
@@ -60,16 +61,16 @@ int func_00250E98(MPEGDEC *decoder, int limit)
                     result = 0;
                     goto check;
                 }
-                if (*(volatile int *)0x1000B020 == 0) {
+                if (EE_REGISTER(volatile int, 0x1000B020) == 0) {
                     break;
                 }
-                if (*(volatile int *)0x10002010 & 0x4000) {
+                if (EE_REGISTER(volatile int, 0x10002010) & 0x4000) {
                     break;
                 }
             }
         }
-        value = *(volatile int *)0x10002020;
-        wide = *(volatile s64 *)0x10002030;
+        value = EE_REGISTER(volatile int, 0x10002020);
+        wide = EE_REGISTER(volatile s64, 0x10002030);
         decoder->topBits = (int)wide;
         if (wide < 0) {
             int low = value & 0x1F;
@@ -77,7 +78,7 @@ int func_00250E98(MPEGDEC *decoder, int limit)
         } else {
             decoder->bitsAvailable = 0x20;
         }
-        if (*(volatile int *)0x10002010 & 0x4000) {
+        if (EE_REGISTER(volatile int, 0x10002010) & 0x4000) {
             func_0024F970(decoder, value);
             ok = 0;
         }

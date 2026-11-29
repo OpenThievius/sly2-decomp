@@ -1,15 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "sndcall.h"
 extern "C" {
-struct SndCall {
-    void (*function)(int, s64);
-    s64 argument;
-};
 extern int D_002C4640;
 extern int D_002C4654;
 extern int D_002C4688;
 extern int D_002C465C;
-extern void (*D_002C46A4)(int, s64);
+extern SndCallback D_002C46A4;
 extern s64 D_002C46A8;
 extern int B_00443844;
 extern int D_002C4680;

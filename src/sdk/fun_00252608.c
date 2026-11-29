@@ -1,5 +1,6 @@
 #include "ps2inline.h"
 #include "mpeg.h"
+#include "ee.h"
 extern int func_00239450();
 extern void func_002394A0();
 extern char D_451E80[];
@@ -28,10 +29,10 @@ void func_00252608(MPEGDEC *decoder)
     }
     flag = func_00239450();
     MemoryBarrier();
-    *(volatile unsigned *)0x1000D480 = (unsigned)decoder->buffers[decoder->bufferIndex].base;
-    *(volatile unsigned *)0x1000D430 = (uptr)D_451E80;
-    *(volatile unsigned *)0x1000D420 = 0;
-    *(volatile unsigned *)0x1000D400 = 0x105;
+    EE_REGISTER(volatile unsigned, 0x1000D480) = (unsigned)decoder->buffers[decoder->bufferIndex].base;
+    EE_REGISTER(volatile unsigned, 0x1000D430) = (uptr)D_451E80;
+    EE_REGISTER(volatile unsigned, 0x1000D420) = 0;
+    EE_REGISTER(volatile unsigned, 0x1000D400) = 0x105;
     if (flag) {
         func_002394A0();
         return;

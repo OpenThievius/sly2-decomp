@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+#include "ee.h"
 struct syscall_entry {
     int number;
     int handler;
@@ -19,7 +20,7 @@ void InitAlarm(void)
     struct syscall_entry *entry;
     unsigned int index;
 
-    if ((*(volatile unsigned int *)0x10001810 & 0x100) == 0) {
+    if ((EE_REGISTER(volatile unsigned int, 0x10001810) & 0x100) == 0) {
         RFU116_SetSyscall_3(D_002C59F0[0].number, D_002C59F0[0].handler);
         func_00239910(0x80076000, D_002C5288, 0x740);
         func_00239910(0x82000, D_002C59C8, 0x28);

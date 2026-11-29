@@ -1,4 +1,5 @@
 #include "types.h"
+#include "ee.h"
 int func_00239450();
 void func_002394A0();
 void func_00253478(u32 arg0, int arg1) {
@@ -9,9 +10,9 @@ void func_00253478(u32 arg0, int arg1) {
     } else {
         arg0 &= 0x0FFFFFFF;
     }
-    *(volatile u32 *)0x1000B010 = arg0;
-    *(volatile u32 *)0x1000B020 = arg1 >> 4;
-    *(volatile u32 *)0x1000B000 = 0x100;
+    EE_REGISTER(volatile u32, 0x1000B010) = arg0;
+    EE_REGISTER(volatile u32, 0x1000B020) = arg1 >> 4;
+    EE_REGISTER(volatile u32, 0x1000B000) = 0x100;
     if (enabled != 0) {
         func_002394A0();
     }

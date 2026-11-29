@@ -8,6 +8,7 @@
 #include "critsect.h"
 #include "include_asm.h"
 #include "rgba.h"
+#include "ee.h"
 
 struct GsPmode { u32 en1 : 1; u32 rest : 31; u32 hi : 32; };
 
@@ -176,7 +177,7 @@ void SwapGsBuffers(void)
         B_002DEDB4 = 0;
         D_002BE594 -= 1;
     } else {
-        unsigned csr = *(unsigned *)0x12001000; unsigned bit = (csr >> 13) & 1; B_002DEDB4 = bit == 0;
+        unsigned csr = EE_REGISTER(unsigned, 0x12001000); unsigned bit = (csr >> 13) & 1; B_002DEDB4 = bit == 0;
     }
     EnterCritSect(&B_002DFB40);
     if (g_2dedb0 & 1)
@@ -206,7 +207,7 @@ void RestoreGsBuffers(void)
         g_2dedbc = 2;
     if (B_002DFB60 != 0) {
         B_002DFB60 = 0;
-        unsigned csr = *(unsigned *)0x12001000; unsigned bit = (csr >> 13) & 1; B_002DEDB4 = bit == 0;
+        unsigned csr = EE_REGISTER(unsigned, 0x12001000); unsigned bit = (csr >> 13) & 1; B_002DEDB4 = bit == 0;
         if (g_2dedb0 & 1)
             drawenv = &g_2decd0;
         else
@@ -235,7 +236,7 @@ extern "C" void GS_Interrupt__Fi(void)
     SyncVBlank();
     B_002DFB5C = 0;
     sceGsResetGraph(0, 1, 2, 1);
-    field = ((u32) *(u32 *)0x12001000 >> 0xD) & 1;
+    field = ((u32) EE_REGISTER(u32, 0x12001000) >> 0xD) & 1;
     g_2dedbc = 0;
     D_002BE594 = 0;
     g_2dedb8 = field;
@@ -257,7 +258,7 @@ extern int B_002DFB54;
 
 s32 ResetGs(void)
 {
-    if (B_002DFB54 != 0 && (*(volatile u64*)0x12001000 & 2)) {
+    if (B_002DFB54 != 0 && (EE_REGISTER(volatile u64, 0x12001000) & 2)) {
         B_002DFB54 = 0;
         iSignalSema(B_002DFB50);
     }
@@ -278,7 +279,7 @@ extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(sceDmaChan *chan, QW *pa
 {
     EnterCritSect(&B_002DFB40);
     B_002DFB54 = 1;
-    *(volatile u64 *)0x12001000 |= 2;
+    EE_REGISTER(volatile u64, 0x12001000) |= 2;
     sceGsPutIMR(sceGsGetIMR() & ~0x200);
     FlushCache(0);
     func_00241728(chan, packet);
@@ -286,25 +287,14 @@ extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(sceDmaChan *chan, QW *pa
     LeaveCritSect(&B_002DFB40);
 }
 
-/* the DMA tag buffer builder (src/dmas/StartupDma_file.cpp: its constructor and Clear write these words, EndDmaCnt reads them; the GIFS and VIFS
-   constructors reuse them): this file only passes it on, so the last word before the derived classes' own is a gap */
-struct DMAS {
-    /* 0x00 */ u8 *pbMax;
-    /* 0x04 */ u8 *pbBase;
-    /* 0x08 */ u8 *pbCnt;
-    /* 0x0C */ u8 *pbCur;
-    /* 0x10 */ s32 fPad;
-    /* 0x14 */ s32 fEndPrim;
-    /* 0x18 */ const void *vt;
-    u8 unknown_0x1C[4];
-};
+#include "gifs.h"
+#include "vifs.h"
 
-struct GIFS : DMAS { u8 unknown_0x20[0x10]; };
+extern "C" void AddDmaCnt__4DMAS(DMAS *);
+extern "C" void EndDmaCnt__4DMAS(DMAS *);
+extern "C" void AddDmaRet__4DMAS(DMAS *);
+extern "C" void AddDmaEnd__4DMAS(DMAS *);
 
-struct VIFS : DMAS { u8 unknown_0x20[0x10]; };
-
-
-extern "C" void __4GIFS(GIFS *);
 
 extern "C" void AllocStatic__4DMASiP2QW(DMAS *, int, QW *);
 
@@ -317,7 +307,6 @@ extern "C" void AddPrimEnd__4GIFS(GIFS *);
 extern "C" void BuildClearGifs__FP2QWG4RGBAi(QW *pqw, RGBA *rgba, int clear)
 {
     GIFS gifs;
-    __4GIFS(&gifs);
     AllocStatic__4DMASiP2QW(&gifs, 0x25, pqw);
     int prim = ((s8)rgba->a >= 0) ? 0x46 : 6;
     AddPrimPack__4GIFSiiUl(&gifs, prim, 1, 0xE);
@@ -343,7 +332,6 @@ extern "C" void EndPrim__4GIFSi(GIFS *, int);
 extern "C" void BuildFbaGif(int count, QW *buffer, int value)
 {
     GIFS gifs;
-    __4GIFS(&gifs);
     AllocStatic__4DMASiP2QW(&gifs, count, buffer);
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
     PackAD__4GIFSll(&gifs, 0x4A, value);
@@ -366,13 +354,11 @@ extern "C" void BuildFrameTextureGifs(void)
         other = current - 1;
     }
     GIFS gifsA;
-    __4GIFS(&gifsA);
     AllocStatic__4DMASiP2QW(&gifsA, 2, B_002DFB00);
     AddPrimPack__4GIFSiiUl(&gifsA, 0, 1, 0xE);
     PackAD__4GIFSll(&gifsA, 7, (current->frame.ul & 0x1FF) << 5 | (current->frame.ul >> 16 & 0x3F) << 14 | 0x6A8000000UL);
     AddPrimEnd__4GIFS(&gifsA);
     GIFS gifsB;
-    __4GIFS(&gifsB);
     AllocStatic__4DMASiP2QW(&gifsB, 2, B_002DFB20);
     AddPrimPack__4GIFSiiUl(&gifsB, 0, 1, 0xE);
     PackAD__4GIFSll(&gifsB, 7, (other->frame.ul & 0x1FF) << 5 | (other->frame.ul >> 16 & 0x3F) << 14 | 0x6A8000000UL);
@@ -396,19 +382,12 @@ struct GSTEX0 {
 
 struct VIFBUF { int frame[2]; int tex0[2]; int frame16[2]; int tex016[2]; };
 
-extern "C" void __4VIFS(VIFS *);
-
-extern "C" void AddDmaCnt__4DMAS(DMAS *);
 
 extern "C" void AddVifDirectRefs__4VIFSiP2QWi(VIFS *, int, QW *, int);
 
 extern "C" void AddVifBaseOffset__4VIFSii(VIFS *, int, int);
 
 extern "C" void AddVifUnpack__4VIFS3UPKiPvi(VIFS *, int, int, void *, int);
-
-extern "C" void EndDmaCnt__4DMAS(DMAS *);
-
-extern "C" void AddDmaRet__4DMAS(DMAS *);
 
 extern "C" void BuildDrawEnvGifs(int cqwGifs, QW *aqwGifs, int cqwVifs, QW *aqwVifs, int fbmsk)
 {
@@ -422,7 +401,6 @@ extern "C" void BuildDrawEnvGifs(int cqwGifs, QW *aqwGifs, int cqwVifs, QW *aqwV
         penvOther = penv + 1;
     }
     GIFS gifs;
-    __4GIFS(&gifs);
     AllocStatic__4DMASiP2QW(&gifs, cqwGifs, aqwGifs);
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
     PackAD__4GIFSll(&gifs, 0x4C, penv->frame.f.FBP | (penv->frame.f.FBW << 16) | (penv->frame.f.PSM << 24) | ((u64)fbmsk << 32));
@@ -468,7 +446,6 @@ extern "C" void BuildDrawEnvGifs(int cqwGifs, QW *aqwGifs, int cqwVifs, QW *aqwV
     buf.tex016[1] = *(int *)&tex0;
 
     VIFS vifs;
-    __4VIFS(&vifs);
     AllocStatic__4DMASiP2QW(&vifs, cqwVifs, aqwVifs);
     AddDmaCnt__4DMAS(&vifs);
     AddVifDirectRefs__4VIFSiP2QWi(&vifs, cqwGifs, aqwGifs, 0);
@@ -571,7 +548,7 @@ void StartupGs(void)
     AddIntcHandler(0, (int (*)(int))ResetGs, 0);
     EnableIntc(0);
     GS_Interrupt__Fi();
-    *(volatile int *)0x10003010 = 0;
+    EE_REGISTER(volatile int, 0x10003010) = 0;
 }
 
 extern sceDmaChan *g_2de598;
@@ -597,11 +574,7 @@ extern "C" void BlastAqwGifsBothFrames__FP2QW(QW *pqw)
     LeaveCritSect(&B_002DFB40);
 }
 
-extern "C" void __4DMAS(DMAS *);
-
 extern "C" void AddDmaRefs__4DMASiP2QW(DMAS *, int, QW *);
-
-extern "C" void AddDmaEnd__4DMAS(DMAS *);
 
 extern "C" void Detach__4DMASPiPP2QW(DMAS *, int *, QW **);
 
@@ -611,8 +584,6 @@ void ClearFrameBuffers(void)
 {
     DMAS dmas __attribute__((aligned(16)));
     QW aqw[2];
-
-    __4DMAS(&dmas);
     AllocStatic__4DMASiP2QW(&dmas, 2, aqw);
     AddDmaRefs__4DMASiP2QW(&dmas, 0x25, B_002DF260);
     AddDmaEnd__4DMAS(&dmas);
@@ -726,7 +697,6 @@ extern "C" void UploadBitmaps__FiP3GSB(GSB *pgsb)
 {
     GIFS gifs;
     SFRAME frame;
-    __4GIFS(&gifs);
     CStackFrame_Construct(&frame);
     AllocStack__4DMASi(&gifs, (B_003DCF9C * 3 + B_003DCF98) * 8 | 4);
     AddDmaCnt__4DMAS(&gifs);

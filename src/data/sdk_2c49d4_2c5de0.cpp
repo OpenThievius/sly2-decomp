@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail .data 0X2C5DE0-0X2C67A4 (piece data/sdk_2c49d4), one global per Splat label: written by scripts/build/make_data_files.py,
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
+// Typed by hand (make_data_files.py keeps this file): D_002C6710, the DMA channel table, is typed from the code that reads it.
+#include "dmachannel.h"
 
 extern char D_002C8914[];
 extern "C" void __default_terminate();
@@ -64,8 +66,11 @@ unsigned int D_002C66D0[8] = {0x6000000, 0x3000000, 0x2000000, 0x4000000, 0x4949
 // data-ok: retail's bytes at 0X2C66F0
 unsigned int D_002C66F0[8] = {0x20001, 0x30001, 0, 0, 0x49497350, 0x6462696c, 0x2020616d, 0x30303033};
 
-// data-ok: retail's bytes at 0X2C6710
-unsigned int D_002C6710[16] = {0x10008000, 0x10009000, 0x1000a000, 0x1000b000, 0x1000b400, 0x1000c000, 0x1000c400, 0x1000c800, 0x1000d000, 0x1000d400, 0, 0, 0x49497350, 0x6362696c, 0x20647664, 0x30303033};
+// data-ok: typed from sceDmaGetChan and sceDmaReset: the ten DMA channel register blocks, then two words of padding (a quadword)
+DMACHANNEL *D_002C6710[12] = {(DMACHANNEL *)0x10008000, (DMACHANNEL *)0x10009000, (DMACHANNEL *)0x1000a000, (DMACHANNEL *)0x1000b000, (DMACHANNEL *)0x1000b400, (DMACHANNEL *)0x1000c000, (DMACHANNEL *)0x1000c400, (DMACHANNEL *)0x1000c800, (DMACHANNEL *)0x1000d000, (DMACHANNEL *)0x1000d400, 0, 0};
+
+// data-ok: retail's bytes at 0X2C6740: the next library's version tag, "PsIIlibcdvd 0003", which Splat joined to the table
+unsigned int D_002C6740[4] = {0x49497350, 0x6362696c, 0x20647664, 0x30303033};
 
 // data-ok: retail's bytes at 0X2C6750
 unsigned int D_002C6750 = 0;

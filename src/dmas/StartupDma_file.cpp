@@ -4,6 +4,8 @@
 #include "m2c_macros.h"
 #include "types.h"
 #include "sly2.h"
+#include "dmas.h"
+#include "ee.h"
 #include "include_asm.h"
 
 extern "C" {
@@ -34,30 +36,13 @@ void StartupDma__Fv(void) {
 }
 }
 
-/* the DMA tag buffer builder (retail's DMAS, mangled in AddDmaCnt__4DMAS and the others): a buffer from pbBase to pbMax, a cursor pbCur and the
-   open cnt tag pbCnt (EndDmaCnt closes it). The vtable at 0x18 is not at 0xC: DMAS is not a BASIC. */
-struct DMAS {
-    /* 0x00 */ u8 *pbMax;
-    /* 0x04 */ u8 *pbBase;
-    /* 0x08 */ u8 *pbCnt;
-    /* 0x0C */ u8 *pbCur;
-    /* 0x10 */ s32 fPad;     /* EndDmaCnt: pad the cursor to a quadword */
-    /* 0x14 */ s32 fEndPrim; /* EndDmaCnt: call the vtable's slot instead */
-    /* 0x18 */ const void *vt; /* retail's vtable (D_002CE488), written by the constructor; its first virtual is DMASVIEW::EndPrim */
-};
-/* DMAS seen through its vtable: EndDmaCnt calls slot 1 on the object (fEndPrim set) */
-struct DMASVIEW { u8 unknown_0x0[0x18]; virtual void EndPrim(int); };
-
 extern "C" void Clear__4DMAS_157278(DMAS *);
 
-extern "C" char D_002CE488[];
-
-extern "C" DMAS *__4DMAS(DMAS *dmas) {
-    dmas->fPad = 0;
-    dmas->fEndPrim = 0;
-    dmas->vt = D_002CE488;
-    Clear__4DMAS_157278(dmas);
-    return dmas;
+/* retail writes fPad, fEndPrim, then the vtable pointer (D_002CE488), then clears; the compiler's own constructor is this one */
+DMAS::DMAS() {
+    fPad = 0;
+    fEndPrim = 0;
+    Clear__4DMAS_157278(this);
 }
 
 // 0x1572B8 DMAS::Clear
@@ -118,11 +103,11 @@ void Detach__4DMASPiPP2QW(DMAS *dmas, u32 *quadwordCount, QW **ppqw) {
 
 extern char g_2dd590[];
 
-extern "C" void DMAS_DetachCopy_1573C0(DMAS *, char *, int *, int *, unsigned *);
+extern "C" void DMAS_DetachCopy_1573C0(DMAS *, char *, int *, void **, void **);
 
-extern "C" void DMAS_DetachCopyPermanent(DMAS *dmas, int *count, int *start, unsigned *copy)
+extern "C" void DMAS_DetachCopyPermanent(DMAS *dmas, int *pcqw, void **ppqw, void **ppvCopy)
 {
-    DMAS_DetachCopy_1573C0(dmas, g_2dd590, count, start, copy);
+    DMAS_DetachCopy_1573C0(dmas, g_2dd590, pcqw, ppqw, ppvCopy);
 }
 
 extern "C" void EndDmaCnt__4DMAS_1573F8(DMAS *);
@@ -133,13 +118,13 @@ extern "C" void Clear__4DMAS_1573F8(DMAS *);
 
 extern "C" void *PvAllocCopyImpl(void *, int, void *, int);
 
-void DMAS_DetachCopy(DMAS *dmas, void *alloc, int *pcqw, unsigned *ppqw, void **ppvCopy)
+void DMAS_DetachCopy(DMAS *dmas, void *alloc, int *pcqw, void **ppqw, void **ppvCopy)
 {
     EndDmaCnt__4DMAS_1573F8(dmas);
     func_001574A0_1573F8(dmas);
     unsigned cqw = (unsigned)(dmas->pbCur - dmas->pbBase) >> 4;
     if (pcqw) *pcqw = cqw;
-    if (ppqw) *ppqw = (unsigned)dmas->pbBase;
+    if (ppqw) *ppqw = dmas->pbBase;
     if (ppvCopy) *ppvCopy = PvAllocCopyImpl(alloc, cqw << 4, dmas->pbBase, 4);
     Clear__4DMAS_1573F8(dmas);
 }
@@ -178,7 +163,7 @@ extern "C" void AddDmaRefs__4DMASiP2QW(DMAS *pdmas, int cqw, QW *pqw)
     }
     u64 *pullTag = (u64 *)pdmas->pbCur;
     pdmas->pbCur = (u8 *)(pullTag + 2);
-    pullTag[0] = ((u64)(s64)cqw | 0x40000000UL) | ((s64)(sptr)pqw << 32);
+    pullTag[0] = ((u64)(s64)cqw | 0x40000000UL) | ((s64)DMA_ADDRESS(pqw) << 32);
     pullTag[1] = 0;
     if (fCntWasOpen) {
         u64 *pullCnt = (u64 *)pdmas->pbCur;
@@ -200,7 +185,7 @@ extern "C" void AddDmaCall__4DMASP2QW(DMAS *pdmas, QW *pqw)
     }
     u64 *pullTag = (u64 *)pdmas->pbCur;
     pdmas->pbCur = (u8 *)(pullTag + 2);
-    pullTag[0] = ((s64)(sptr)pqw << 32) | 0x50000000UL;
+    pullTag[0] = ((s64)DMA_ADDRESS(pqw) << 32) | 0x50000000UL;
     pullTag[1] = 0;
     if (fCntWasOpen) {
         u64 *pullCnt = (u64 *)pdmas->pbCur;
@@ -262,7 +247,7 @@ void EndDmaCnt__4DMAS(DMAS *dmas)
         }
         dmas->pbCur = (u8 *)cursor;
     } else if (dmas->fEndPrim) {
-        ((DMASVIEW *)dmas)->EndPrim(0);
+        dmas->EndPrim(0);
     }
     u32 *cnt = (u32 *)dmas->pbCnt;
     if (cnt) {

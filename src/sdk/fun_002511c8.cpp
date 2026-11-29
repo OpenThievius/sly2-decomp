@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "mpeg.h"
+#include "ee.h"
 extern "C" {
 void func_00252358(MPEGDEC *decoder);
 s64 func_00251FC8(MPEGDEC *decoder);
@@ -15,8 +16,8 @@ static inline short ReadVlcResult(MPEGDEC *decoder) {
     u32 bitPosition;
     s64 top;
     result = func_00251FC8(decoder);
-    bitPosition = *(volatile u32 *)0x10002020;
-    top = *(volatile s64 *)0x10002030;
+    bitPosition = EE_REGISTER(volatile u32, 0x10002020);
+    top = EE_REGISTER(volatile s64, 0x10002030);
     decoder->topBits = (int)top;
     if (top < 0) {
         decoder->bitsAvailable = (32 - (bitPosition & 0x1F)) & 0x1F;
@@ -29,14 +30,14 @@ static inline short ReadVlcResult(MPEGDEC *decoder) {
 
 static inline short GetMotionCode(MPEGDEC *decoder) {
     func_00252358(decoder);
-    *(volatile u32 *)0x10002000 = 0x38000000;
+    EE_REGISTER(volatile u32, 0x10002000) = 0x38000000;
     SendVlcCommand(decoder);
     return ReadVlcResult(decoder);
 }
 
 static inline short GetDualPrime(MPEGDEC *decoder) {
     func_00252358(decoder);
-    *(volatile u32 *)0x10002000 = 0x3C000000;
+    EE_REGISTER(volatile u32, 0x10002000) = 0x3C000000;
     SendVlcCommand(decoder);
     return ReadVlcResult(decoder);
 }

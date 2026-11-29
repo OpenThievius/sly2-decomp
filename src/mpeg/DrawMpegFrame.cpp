@@ -1,7 +1,7 @@
 #include "types.h"
 #include "cmpeg.h"
 // SPDX-License-Identifier: GPL-3.0-or-later
-struct GIFS { u8 unknown_0x0[0x30]; };
+#include "gifs.h"
 struct CFont;
 struct RGBA {
     unsigned char r, g, b, a;
@@ -12,7 +12,6 @@ struct CRichText { u8 unknown_0x0[0x170]; };
 struct CTextBox;
 struct SUBTITLE { int unk0; int istring; };
 extern "C" {
-GIFS *__4GIFS(GIFS *);
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
 void AddDmaCnt__4DMAS(GIFS *);
 void AddDmaEnd__4DMAS(GIFS *);
@@ -73,7 +72,6 @@ extern "C" {
 void DrawMpegFrame(CMpeg *self)
 {
     GIFS gifs;
-    __4GIFS(&gifs);
     AllocStatic__4DMASiP2QW(&gifs, 0x200, (QW *)((sptr)self->pbBuffer + 0x41BC00));
     AddDmaCnt__4DMAS(&gifs);
     AddPrimPack__4GIFSiiUl(&gifs, 6, 1, 0xE);

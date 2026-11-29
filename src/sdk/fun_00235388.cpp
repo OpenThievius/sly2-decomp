@@ -1,7 +1,7 @@
 #include "types.h"
 extern "C" {
 struct ThreadParam_235388 { int attr; void *entry; void *stack; int stackSize; void *gp; int initPriority; u8 unknown_0x18[8]; const char *name; };
-struct SemaParam_235388 { int attr; int initCount; int maxCount; int field0C; int field10; const char *name; };
+struct SemaParam_235388 { int attr; int maxCount; int initCount; int field0C; int field10; const char *name; };
 struct Pair_235388 { int first; int second; };
 int CreateSema(SemaParam_235388 *);
 int CreateThread(ThreadParam_235388 *);
@@ -21,8 +21,8 @@ int func_00235388(void) {
     if (D_002C49E8 > 0) {
         return -1;
     }
-    sema.initCount = 0xFF;
-    sema.maxCount = 0;
+    sema.maxCount = 0xFF;
+    sema.initCount = 0;
     sema.name = "SceKerneltopThread";
     B_00448940 = CreateSema(&sema);
     if (B_00448940 < 0) {

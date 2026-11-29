@@ -5,6 +5,7 @@
 #include "m2c_macros.h"
 #include "include_asm.h"
 #include "dmachannel.h"
+#include "ee.h"
 
 INCLUDE_ASM(0X201620);
 
@@ -24,28 +25,28 @@ extern "C" void func_002417A0(DMACHANNEL *);
 
 extern "C" void SaveSprBuf__FPve(void *pvDest, ...)
 {
-    int apvDest[8];
+    void *apvDest[8];
     int ientry = 0;
     SPRBUF *psprbuf = &B_003DD2C0[g_2c3c5c];
     psprbuf->sprbs = 3;
     func_002417F0(g_2de59c, 0, 0);
-    int pv = (sptr)pvDest;
+    void *pv = pvDest;
     char *argp = (char *)__builtin_next_arg(pvDest) - 56;
     while (pv != 0) {
         apvDest[ientry] = pv;
         argp += 8;
-        pv = *(int *)(argp - 8);
+        pv = *(void **)(argp - 8);
         ientry++;
     }
     ientry = psprbuf->centry - ientry;
     int ipvDest = 0;
     while (ientry < psprbuf->centry - 1) {
-        *(u64 *)(psprbuf->aentry[ientry].pvSpr - 0x10) = (u64)(psprbuf->aentry[ientry].cb >> 4) | 0x10000000UL | ((u64)apvDest[ipvDest] << 32);
+        *(u64 *)(psprbuf->aentry[ientry].pvSpr - 0x10) = (u64)(psprbuf->aentry[ientry].cb >> 4) | 0x10000000UL | ((u64)DMA_ADDRESS(apvDest[ipvDest]) << 32);
         ientry++;
         ipvDest++;
     }
     DMACHANNEL *channel = g_2de59c;
-    *(u64 *)(psprbuf->aentry[ientry].pvSpr - 0x10) = (u64)(psprbuf->aentry[ientry].cb >> 4) | 0x70000000UL | ((u64)apvDest[ipvDest] << 32);
+    *(u64 *)(psprbuf->aentry[ientry].pvSpr - 0x10) = (u64)(psprbuf->aentry[ientry].cb >> 4) | 0x70000000UL | ((u64)DMA_ADDRESS(apvDest[ipvDest]) << 32);
     channel->control = channel->control & ~0x40;
     channel->scratchAddress = (psprbuf->pvSpr & 0x0FFFFFFF) | 0x80000000;
     func_002417A0(channel);
@@ -81,7 +82,7 @@ extern char B_003DD380[], B_003DD400[];
 int CreateSlotheapSwAlign(int *slotheap, int cb, int c, int align);
 }
 // The uncached (0x20000000) mirror of a main-memory address.
-inline unsigned UncachedAddress(void *pv) { return (uptr)pv | 0x20000000; }
+inline unsigned UncachedAddress(void *pv) { return EE_UNCACHED(pv); }
 // data-ok: .bss in retail (zero), filled by this file's static initializer below
 extern "C" SPRBUF B_003DD2C0[2] = {
     {UncachedAddress(B_003DD380), 0x70000000},

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "mpeg.h"
+#include "ee.h"
 extern "C" {
 int func_00239450(void);
 void func_002394A0(void);
@@ -42,24 +43,24 @@ void func_0024B9F0(MPEGDEC *decoder, MPEGSTREAM *stream) {
         int index;
         for (index = 0; index < stream->count; index++) {
             int busy = func_00239450();
-            *(volatile unsigned int *)0x1000D480 = 0;
-            *(volatile unsigned int *)0x1000D410 = sourceAddress;
-            *(volatile unsigned int *)0x1000D420 = quadwordCount;
-            *(volatile unsigned int *)0x1000D400 = 0x101;
+            EE_REGISTER(volatile unsigned int, 0x1000D480) = 0;
+            EE_REGISTER(volatile unsigned int, 0x1000D410) = sourceAddress;
+            EE_REGISTER(volatile unsigned int, 0x1000D420) = quadwordCount;
+            EE_REGISTER(volatile unsigned int, 0x1000D400) = 0x101;
             if (busy != 0)
                 func_002394A0();
-            while (*(volatile unsigned int *)0x1000D400 & 0x100) {
+            while (EE_REGISTER(volatile unsigned int, 0x1000D400) & 0x100) {
             }
             busy = func_00239450();
-            *(volatile unsigned int *)0x1000D080 = 0;
-            *(volatile unsigned int *)0x1000D010 = destination;
-            *(volatile unsigned int *)0x1000D020 = quadwordCount;
-            *(volatile unsigned int *)0x1000D000 = 0x100;
+            EE_REGISTER(volatile unsigned int, 0x1000D080) = 0;
+            EE_REGISTER(volatile unsigned int, 0x1000D010) = destination;
+            EE_REGISTER(volatile unsigned int, 0x1000D020) = quadwordCount;
+            EE_REGISTER(volatile unsigned int, 0x1000D000) = 0x100;
             if (busy != 0)
                 func_002394A0();
-            while (*(volatile unsigned int *)0x1000D000 & 0x100) {
+            while (EE_REGISTER(volatile unsigned int, 0x1000D000) & 0x100) {
             }
-            while (*(volatile unsigned int *)0x1000D020 != 0) {
+            while (EE_REGISTER(volatile unsigned int, 0x1000D020) != 0) {
             }
             destination += destinationStep;
             sourceAddress += blockBytes;

@@ -14,6 +14,12 @@ struct ALLOCREQ {
 };
 typedef struct ALLOCREQ ALLOCREQ;
 
+/* One past the last byte of the EE's 32 MB main memory: the allocators' stack grows down from here (func_001AE168). A host
+   port redefines it to the end of its own arena. */
+#ifndef EE_MEMORY_END
+#define EE_MEMORY_END ((char *)0x02000000)
+#endif
+
 #if defined(__mips__)
 typedef char check_ALLOCREQ_size[(sizeof(struct ALLOCREQ) == 0x8) ? 1 : -1];
 #endif
