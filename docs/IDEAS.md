@@ -273,3 +273,10 @@ not "the idea is wrong". Reports and variants: `work/scratch/c9/ideas/S1..S6`, `
 - **Tools:** `tsearch.py` and `sitesearch.py` (docs/contributing/search-tools.md). A batch over the 27 searchable unwalled near misses
   improved 14 (best: `0x221A18` 34 to 15, `0x217058` 45 to 27) and reached no valid 0; the tie walls did not move.
 - **2026-11-29, `0x172798` (FAddSearchCand), one function studied slowly:** no lever, a mechanism (docs/toolchain/scheduling.md section 8). The load order before sched1 sets both the issue order (LUID tie) and the VU registers (first-born load gets vf1); retail has them the other way. 12 forms, no change to a shared helper separates the two. The recorded cause of `0x1467A0` was wrong (its difference is a GPR chosen by reload, not the VU load order); walls.tsv corrected. Lead for the next function of the class: a long-lived asm output pseudo tied to one input in local-alloc (the only case where the first-born load got vf2).
+- **2026-11-29, `0x224380` and `0x1467A0`, one class studied (c11 worker, not one tie class):** both stay walled, two independent mechanisms.
+  `0x224380` is not a reload: local-alloc's false-dependency rule (`fake_birth`/`fake_death`) keeps a block-local word born where its address
+  dies out of the address's register (`$v1` for `$v0`); `-fno-schedule-insns2` gives retail's register (diagnostic). Retail has `addu vX; lw vY,0(vX)`
+  with Y != X 429 times and Y = X 11 times (ten of them live past their block or returned), so retail's word lives across a block. `0x1467A0` is
+  reload rotation (`allocate_reload_reg` from `last_spill_reg+1`): retail has one more general reload taking `$v0`. Quick test for a one-register
+  near miss: count the reloads in `.greg` (numbered above the last original insn) and look for one too many or too few; for a load-then-use pair,
+  scan retail for the Y = X rate. No other function has the `0x224380` shape. Mechanism text is in walls.tsv.
