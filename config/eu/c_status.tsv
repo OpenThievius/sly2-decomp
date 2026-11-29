@@ -2893,6 +2893,7 @@ us_address	name	other_address	pair	score	addresses
 0x1A00D0	RemoveSafePointsOfLo	0X1A0058	same	0	ok
 0x1A01A8	StaticInitSlotheaps_1a01a8	0X1A0130	same	0	ok
 0x1A02E0	GlobalCtorSlotheaps_1a02e0	0X1A0268	same	0	ok
+0x1A0450	SolvePlainBlendWeights	0X1A03D8	identical	0	ok
 0x1A09C0	StaticInitSlotheaps_1a09c0	0X1A0948	same	0	ok
 0x1A0AF8	GlobalCtorSlotheaps_1a0af8	0X1A0A80	same	0	ok
 0x1A0B18	InitJtZap	0X1A0AA0	identical	0	ok
@@ -3508,6 +3509,7 @@ us_address	name	other_address	pair	score	addresses
 0x1C5E48	UpdateDprize	0X1C60B0	same	0	ok
 0x1C5FA0	RenderDprizeAll	0X1C6208	same	0	ok
 0x1C60B8	SetDprizeDprizes	0X1C6320	same	0	ok
+0x1C6308	func_001C6308	0X1C6570	same	0	ok
 0x1C64F8	func_001C64F8	0X1C6760	gap	0	ok
 0x1C6508	func_001C6508	0X1C6770	same	0	ok
 0x1C6588	func_001C6588	0X1C67F0	same	0	ok
@@ -4380,6 +4382,7 @@ us_address	name	other_address	pair	score	addresses
 0x1F8E90	func_001F8E90	0X1F9650	same	0	ok
 0x1F8F80	func_001F8F80	0X1F9740	same	0	ok
 0x1F90D0	func_001F90D0	0X1F9890	identical	0	ok
+0x1F9240	func_001F9240	0X1F9A00	same	0	ok
 0x1F9B20	AddSoGravityAcceleration	0X1FA2E0	same	0	ok
 0x1FAA48	DwFromImpulseAtPos	0X1FB208	same	0	ok
 0x1FAA98	DwFromTorque	0X1FB258	same	0	ok

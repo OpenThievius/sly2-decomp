@@ -2893,8 +2893,9 @@ address	name	size	file	whole_file	symbol
 0X1A00D0	RemoveSafePointsOfLo	212	jp-stepzap/AddSafePointOnMember_file.cpp	jp-stepzap/AddSafePointOnMember_file.cpp	RemoveSafePointsOfLo
 0X1A01A8	StaticInitSlotheaps_1a01a8	308	jp-stepzap/AddSafePointOnMember_file.cpp	jp-stepzap/AddSafePointOnMember_file.cpp	StaticInitSlotheaps_1a01a8
 0X1A02E0	GlobalCtorSlotheaps_1a02e0	32	jp-stepzap/AddSafePointOnMember_file.cpp	jp-stepzap/AddSafePointOnMember_file.cpp	GlobalCtorSlotheaps_1a02e0
-0X1A09C0	StaticInitSlotheaps_1a09c0	308	jp-stepzap/jp_stepzap_1a0300.c	jp-stepzap/jp_stepzap_1a0300.c	StaticInitSlotheaps_1a09c0
-0X1A0AF8	GlobalCtorSlotheaps_1a0af8	32	jp-stepzap/jp_stepzap_1a0300.c	jp-stepzap/jp_stepzap_1a0300.c	GlobalCtorSlotheaps_1a0af8
+0X1A0450	SolvePlainBlendWeights	716	jp-stepzap/jp_stepzap_1a0300.cpp	jp-stepzap/jp_stepzap_1a0300.cpp	SolvePlainBlendWeights
+0X1A09C0	StaticInitSlotheaps_1a09c0	308	jp-stepzap/jp_stepzap_1a0300.cpp	jp-stepzap/jp_stepzap_1a0300.cpp	StaticInitSlotheaps_1a09c0
+0X1A0AF8	GlobalCtorSlotheaps_1a0af8	32	jp-stepzap/jp_stepzap_1a0300.cpp	jp-stepzap/jp_stepzap_1a0300.cpp	GlobalCtorSlotheaps_1a0af8
 0X1A0B18	InitJtZap	40	jp-stepzap/InitJtZap.cpp		
 0X1A0B40	SetJtZapState	1368	jp-stepzap/SetJtZapState.cpp		
 0X1A1098	PostJtLoadZap__FP2JT	172	stepzap/PostJtLoadZap__FP2JT.cpp		
@@ -3508,6 +3509,7 @@ address	name	size	file	whole_file	symbol
 0X1C5E48	UpdateDprize	340	new_1c3df8/UpdateDprize.cpp		
 0X1C5FA0	RenderDprizeAll	276	new_1c3df8/RenderDprizeAll.cpp		
 0X1C60B8	SetDprizeDprizes	588	new_1c3df8/SetDprizeDprizes.cpp		
+0X1C6308	func_001C6308	496	new_1c3df8/fun_001c6308.cpp		
 0X1C64F8	func_001C64F8	16	new_1c3df8/fun_001c64f8.cpp		
 0X1C6508	func_001C6508	128	new_1c3df8/fun_001c6508.cpp		
 0X1C6588	func_001C6588	108	new_1c3df8/fun_001c6588.cpp		
@@ -4380,6 +4382,7 @@ address	name	size	file	whole_file	symbol
 0X1F8E90	func_001F8E90	236	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	func_001F8E90
 0X1F8F80	func_001F8F80	332	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	func_001F8F80
 0X1F90D0	func_001F90D0	364	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	func_001F90D0
+0X1F9240	func_001F9240	460	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	func_001F9240
 0X1F9B20	AddSoGravityAcceleration	296	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	AddSoGravityAcceleration
 0X1FAA48	DwFromImpulseAtPos	80	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	DwFromImpulseAtPos
 0X1FAA98	DwFromTorque	176	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	DwFromTorque

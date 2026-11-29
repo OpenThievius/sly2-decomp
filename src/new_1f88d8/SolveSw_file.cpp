@@ -135,7 +135,50 @@ int func_001F90D0(void *psw, int grf, int cso, SO **apso, int cxpMax, XP **axp)
     return cxp;
 }
 
-INCLUDE_ASM(0X1F9240);
+extern "C" void SolveSwGroup(SW *psw, int grf, int cso, SO **apso, int cxp, XP **axp);
+
+extern "C" void func_001F9240(SW *psw, int grf, int cso, SO **apso)
+{
+    XP *axp[64];
+    int index;
+    int cxp = func_001F90D0(psw, grf, cso, apso, 0x40, axp);
+    if (grf & 1) {
+        if (cxp == 0)
+            grf = 0;
+    } else {
+        if (grf & 4) {
+            for (index = 0; index < cxp; index++) {
+                XP *pxp = axp[index];
+                if (pxp->kind == 0xB) {
+                    if (__builtin_fabsf(pxp->gScale) > 0.1f)
+                        break;
+                } else if (pxp->gScale < -2.0f)
+                    break;
+            }
+            if (index >= cxp)
+                grf &= ~4;
+        }
+        if (grf & 2) {
+            index = 0;
+            if (cxp > 0) {
+                do {
+                    XP *pxp = axp[index];
+                    QW normal = pxp->normal;
+                    if (pxp->kind == 0xB ? __builtin_fabsf(LaneX(DotProduct(pxp->velRel, normal))) > 5.0f
+                                           : LaneX(DotProduct(pxp->velRel, normal)) < -5.0f)
+                        break;
+                    index++;
+                } while (index < cxp);
+                if (index < cxp)
+                    goto solve;
+            }
+            grf &= ~2;
+        }
+    }
+solve:
+    if (grf != 0)
+        SolveSwGroup(psw, grf, cso, apso, cxp, axp);
+}
 
 INCLUDE_ASM(0X1F9410);
 
