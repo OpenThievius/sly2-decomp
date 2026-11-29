@@ -141,7 +141,7 @@ def uses_vu_class(lines):
 
 
 HELPER_HEADERS_FOR_COVERAGE = ('vu0inline.h', 'vu0class.h', 'ps2inline.h')
-HELPER_COVERED_MAX_INSTRUCTIONS = 100  # about 400 bytes: the sizes the pilot of 2026-11-29 measured (15 of 18 reached 0); raised once a wave confirms it
+HELPER_COVERED_MAX_INSTRUCTIONS = 200  # about 800 bytes: 100 from the pilot of 2026-11-29 (15 of 18 reached 0), 200 after waves c14 and c15 (13 of 15 and 12 of 25); 300 adds only 5 functions more
 # the instructions GCC emits itself around a `"j"` operand (the moves between a general or FP register and a VU0 register, and the VU0 loads and stores)
 COMPILER_MOVES = {'lqc2', 'sqc2', 'qmtc2.ni', 'qmfc2.ni', 'qmtc2', 'qmfc2', 'ctc2', 'cfc2', 'por', 'lq', 'sq', 'mtc1', 'mfc1'}
 _HELPER_SEQUENCES = None

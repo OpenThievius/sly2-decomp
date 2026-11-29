@@ -13,13 +13,13 @@ matched bytes or what counts as matched ([PRESERVATION_AND_PORT.md](PRESERVATION
 From `progress/us/report.json` and `progress/eu/report.json` on `main` (`a08128db`), `scripts/list_functions.py` and `config/`.
 Numbers move; re-measure before each step.
 
-- **Code: 78.49%** (940,020 of 1,197,592 bytes), 5,747 of 6,179 functions. The 697 permanent blockers (`config/us/blockers.tsv`: VU0,
+- **Code: 77.83%** (945,416 of 1,214,700 bytes), 5,788 of 6,211 functions. The 619 permanent blockers (`config/us/blockers.tsv`: VU0,
   MMI, COP0, hand-written, remnants) stay original assembly and are left out of the totals, so this is the share of everything C
   can express.
 - **Work queue:** 271 unmatched functions with a draft in `nonmatching/`, 14 without one (all SDK range). 244 of them are measured
   walls (`config/matching/walls.tsv`): not attempted again without an unlocking finding.
 - **Data: 97.76% of the data C can define** (487,569 of 498,740 bytes, 2026-11-28). The other 512,992 bytes are not data a C global can define and are left out of the totals, as the permanent blockers are (`config/us/original_data.tsv`, `progress/us/original_data.json`, shown in the README): the `.irx` IOP modules (474,176), the `.vutext` VU microprograms (34,112) and three blobs of R5900 code the SDK copies into kernel memory (4,704). Sly 1 counts such data as matched instead (its `.vutext` row); leaving it out is this project's choice, made like the blockers' (2026-11-28).
-- **PAL: 76.11%**, 5,664 functions: 100 functions do not reproduce PAL from the same C.
+- **PAL: 75.48%**, 5,705 functions: 100 functions do not reproduce PAL from the same C.
 - **Whole files:** 199 of 209 proved (item 2).
 
 ## What "100%" means
@@ -43,7 +43,8 @@ measured walls, each with one line of semantics.
   Per-function exceptions are documented in [contributing/exceptions.md](contributing/exceptions.md).
 - Permanent blockers flagged (`make blockers`), remnants included (2026-11-09). Framed functions with at most 10% VU0, MMI and system
   instructions are an inline kind, counted as to-do and matched with the shared helpers of `include/ps2inline.h` and
-  `include/vu0inline.h` (2026-11-11, cutoff 10% since 2026-11-12).
+  `include/vu0inline.h` (2026-11-11, cutoff 10% since 2026-11-12). So is a small VU0 function whose arithmetic every shared helper emits
+  (2026-11-29: 100 instructions, 200 after waves c14 and c15; docs/build/inline-asm-helpers.md).
 - Shared types in `include/`: fixed-width typedefs, `LO`/`SO`/`SLOTSO` as real C++ classes with virtuals, `SW`, `DL`, `XF`, `CRef`,
   `ALLOCREQ`, the player classes, `STEPGUARD`, `GOAL`, `CLONESET`, `TIMEDCALL`, `PHYS`.
 - Whole files from the constructor list: 199 of 209 build whole; the whole file is the only record of its functions.

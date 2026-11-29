@@ -251,7 +251,7 @@ functions outside the helpers; the headline code percentage moves when `make obj
 The inline kind also takes a small framed function whose VU0 arithmetic every shared helper already emits, whatever its share: `scripts/classify_blockers.py` (`helper_covered`).
 The helpers' asm blocks (`include/vu0inline.h`, `vu0class.h`, `ps2inline.h`) give the mnemonic sequences (with field masks: `vmul.xyz` is not `vmul.xyzw`); the loads, stores and
 moves around them (`lqc2`, `sqc2`, `qmtc2`, `qmfc2`, `por`, `mtc1`, `mfc1`) are the compiler's. A function with an MMI or system instruction stays a blocker, and so does one over
-`HELPER_COVERED_MAX_INSTRUCTIONS` (100 instructions, about 400 bytes: the sizes the pilot measured; raised once a wave confirms the rate).
+`HELPER_COVERED_MAX_INSTRUCTIONS` (200 instructions, about 800 bytes; it was 100 from the pilot's sizes and was raised on 2026-11-29 after waves c14 and c15 confirmed the rate: 40 of 58 functions of the three waves reached 0). Measured on the tree of that day: cap 100 gave 334 inline-kind functions (213,688 bytes), 150 gave 357, 200 gave 366 (230,872 bytes), 300 gave 371, so 200 is where the curve flattens: 32 functions (about 17 KB) more than 100.
 
 Why: the 10% share was a proxy for "needs asm no helper emits". Pilot c13 (18 of the smallest covered functions, six Sonnet workers, nothing landed): 15 reached 0 with the existing
 helpers (`VectorAdd`, `VectorSub`, `CrossProduct`, `DotProduct`, `VectorScaleX`, `TransformVector`, `TransformPoint`, `ScaleAddX`, `VectorHolderFromFloat`), most on the first compile, at shares
