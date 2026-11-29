@@ -285,3 +285,12 @@ not "the idea is wrong". Reports and variants: `work/scratch/c9/ideas/S1..S6`, `
   `ScaleByReciprocalX(divisor, v)` the result joins the divisor, which wins vf1 over the chain. A duplicated divisor operand (extra weighted ref) gives retail's registers
   (6 to 2) but is a steering operand and breaks `UpdateSeqnodeVjoy`, whose retail result is the divisor's register: no helper order serves both, so the difference is the caller's.
   Reusable: for a one-VU-register near miss, read `Register N in R` in `.lreg`, the refs and the lifetimes, and check which input the output was tied to (docs/toolchain/scheduling.md).
+- **2026-11-29, the `VU_VECTOR` temporary idiom and `PlaneDistance` (c11 worker, ~30 compiles, nothing in the tree):** two zeros, `FtndCptnSquishConstraint` (0x223A10) and
+  `FObstacleContainsPos` (0x1BC9F0), with a shared `VU_VECTOR` class (`QW m_q`, out-of-line `VU_VECTOR();` = `__9VU_VECTOR`, the 8-byte `func_002564B8`; compiled alone it scores 0)
+  and a `PlaneDistance` helper whose two scratch registers are the class objects themselves as asm outputs (`"=j"(products)`, not `"=j"(products.q)`: a member output makes
+  expand_asm_operands add a second stack home, which was the 0x70 frame). The lane-x read differs per caller: `FloatFromWord(VectorWordX(...))` for 0x223A10, `LaneX(...) > 0` for 0x1BC9F0
+  (LaneX ties to TI_REGS and goes to `$v0` unless local-alloc ties the result to the plane). `AddLightToBspRegions` (24) is walled: retail has a VU-class result and a compiler-emitted
+  `qmfc2` next to `mtc1`; neither read gives that. `PruneBsp` has the LaneX shape (unmeasured, draft 171). 19 functions call the constructor, 18 carry the plane block; drafts exist for 8.
+  Blocked on rulings, not on matching: every caller but `PruneBsp` is a `vu`-kind permanent blocker in `config/us/blockers.tsv` (reclassification needed), the map must name 0x2564B8
+  `__9VU_VECTOR` (compare.py resolves an unknown `__` name to the first `__` symbol: a tool quirk), and the class needs a new `include/vu.h` (RefOpDiv and InitEmitb_file declare their own
+  `VU_VECTOR`/`VU_FLOAT`; RefOpDiv switched to vu.h still scores 0). Patches, sources and the scratch symbols file: work/matching/pending/vuvec/ (local).
