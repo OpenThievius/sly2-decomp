@@ -149,6 +149,7 @@ typedef struct MPEGWORKAREA {
     u32 start;
 } MPEGWORKAREA;
 
+#if defined(__mips__)
 typedef char check_MPEGBLOCK_size[(sizeof(MPEGBLOCK) == 0x1C) ? 1 : -1];
 typedef char check_MPEGBUFFER_size[(sizeof(MPEGBUFFER) == 0x140) ? 1 : -1];
 typedef char check_MPEGBUFFER_blocks[((uptr)&((MPEGBUFFER *)0)->blocks == 0x48) ? 1 : -1];
@@ -172,5 +173,6 @@ typedef char check_MPEGDEC_timestampLow[((uptr)&((MPEGDEC *)0)->timestampLow == 
 typedef char check_MPEGDEC_newGop[((uptr)&((MPEGDEC *)0)->newGop == 0x864) ? 1 : -1];
 typedef char check_MPEGHANDLE_state[((uptr)&((MPEGHANDLE *)0)->state == 0x40) ? 1 : -1];
 typedef char check_MPEGDEC_field_0x878[((uptr)&((MPEGDEC *)0)->field_0x878 == 0x878) ? 1 : -1];
+#endif
 
 #endif

@@ -53,6 +53,17 @@ static inline float LaneYInGeneralRegister(QW q)
     return y;
 }
 
+/* sqrt.s: the square root of a float. The one Sqrt helper form (docs/contributing/exceptions.md): `volatile` so nothing moves it, and an early-clobber
+   output because retail's helper keeps the result out of the operand's register (measured on every sqrt.s user, 16 sources: none gets worse, six get
+   closer, two reach 0). Retail's bare `sqrt.s` is not a C operation. Was copied into 14 files under six names (Sqrt, SqrtF, SqrtfAsm, sqrtf, SqrtHazard,
+   SqrtSetSlot1B17B8); one definition now, which a port replaces. Computes: sqrtf(x), single precision (no denormals, infinities or NaNs on the PS2 FPU). */
+static inline float Sqrt(float x)
+{
+    float root;
+    asm volatile("sqrt.s %0, %1" : "=&f"(root) : "f"(x));
+    return root;
+}
+
 /* mtc1 from a 32-bit word: the word's bits as a float. Paired with LaneWordZ it lets the scheduler place pextuw and mtc1 apart, as
    retail does when it extracts several lanes before moving them (0x184510, 0x18A350, 0x1E1238, 0x1E12E0, 0x1E57A0, 0x20D1F8, ...) */
 static inline float FloatFromWord(u32 word)

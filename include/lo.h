@@ -159,5 +159,9 @@ SLY2_SIZE_CHECK(SCOPE, 0x28);
 SLY2_OFFSET_CHECK(SCOPE, pscopeNextOid, 0xC);
 SLY2_OFFSET_CHECK(SCOPE, pscopeNextSibling, 0x14);
 SLY2_OFFSET_CHECK(SCOPE, sl, 0x18);
+#else
+/* A host build (no __mips__) cannot check retail's layout: the checks of every header expand to a repeatable declaration. */
+#define SLY2_OFFSET_CHECK(type, field, offset) extern int sly2_layout_check_skipped
+#define SLY2_SIZE_CHECK(type, size) extern int sly2_layout_check_skipped
 #endif
 #endif

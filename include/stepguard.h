@@ -25,7 +25,7 @@ struct HITFX;
 /* the object that damages a guard (GUARDDAMAGE::psrc, guard.h): an SO subclass (class not known; UpdateGuardDamage calls its slot 73 with
    the guard's position). The work item SetGuardDamageState builds takes both words. */
 struct SRC_DAMAGE : SO {
-    u8 unknown_0x150[0x184 - sizeof(SO)];
+    u8 unknown_0x150[0x34]; /* SO is 0x150 bytes (so.h): a fixed pad, not 0x184 - sizeof(SO), which a 64-bit host cannot size */
     /* 0x184 */ s32 ndamage; /* SetGuardDamageState (the damage), HandleStepguardMessage (message 4 ignores a source without damage) */
     /* 0x188 */ s32 grftak;  /* SetGuardDamageState, UpdateGuardDamage (FInvulnerable's argument) */
 };
@@ -235,6 +235,7 @@ struct STEPGUARD61 : STEPGUARD {
 };
 
 #if defined(__mips__)
+SLY2_OFFSET_CHECK(SRC_DAMAGE, ndamage, 0x184);
 SLY2_SIZE_CHECK(STEPGUARD, 0x1010);
 SLY2_OFFSET_CHECK(STEPGUARD, grfsgs, 0x2C0);
 SLY2_OFFSET_CHECK(STEPGUARD, field_0x2E8, 0x2E8);

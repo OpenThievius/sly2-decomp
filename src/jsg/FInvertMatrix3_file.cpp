@@ -4,6 +4,7 @@
 #include "m2c_macros.h"
 #include "sly2.h"
 #include "include_asm.h"
+#include "ps2inline.h"
 
 INCLUDE_ASM(0X11B300);
 
@@ -52,10 +53,6 @@ INCLUDE_ASM(0X11BA08);
 
 INCLUDE_ASM(0X11BC00);
 
-// Sqrt: sqrt.s with an early-clobber output (=&f); retail's helper keeps the result out of the operand's register.
-// The one Sqrt helper form (docs/contributing/exceptions.md).
-static inline float Sqrt(float x) { float r; asm volatile("sqrt.s %0, %1" : "=&f"(r) : "f"(x)); return r; }
-
 extern "C" float atan2f(float, float);
 
 // Retail loads mat[0][2] in the delay slot of the second atan2f call, after the sqrt.s: the source reads it
@@ -67,10 +64,6 @@ extern "C" void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *mat, float
     *pan = atan2f(values[1], values[0]);
     *tilt = atan2f(values[2], Sqrt(values[0] * values[0] + values[1] * values[1]));
 }
-
-// Sqrt: sqrt.s with an early-clobber output (=&f). Measured on every sqrt.s user (16 sources): none gets worse, six get closer, two reach 0 (a third holds VU0 asm and stays out);
-// retail's helper keeps the result out of the operand's register. The one Sqrt helper form (docs/contributing/exceptions.md).
-static inline float SqrtHazard(float x) { float r; asm volatile("sqrt.s %0, %1" : "=&f"(r) : "f"(x)); return r; }
 
 extern "C" {
 float acosf(float);
@@ -95,10 +88,10 @@ extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *pmat, fl
             square = remaining;
         else if (square < 0.0f)
             square = 0.0f;
-        normal[axis] = SqrtHazard(square);
+        normal[axis] = Sqrt(square);
         remaining -= square;
     }
-    pnormal->z = SqrtHazard(remaining);
+    pnormal->z = Sqrt(remaining);
     if (cosine < -0.9999f) {
         *prad = 3.1415927f;
         float x = pnormal->x;

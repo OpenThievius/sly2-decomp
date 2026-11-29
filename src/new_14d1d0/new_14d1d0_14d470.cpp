@@ -222,10 +222,6 @@ extern "C" void CombineEyeLookAtProj(const MATRIX4 *eye, const MATRIX4 *proj, MA
 
 INCLUDE_ASM(0X14DA08);
 
-// Sqrt: sqrt.s with an early-clobber output (=&f). Measured on every sqrt.s user (16 sources): none gets worse, six get closer, two reach 0 (a third holds VU0 asm and stays out);
-// retail's helper keeps the result out of the operand's register. The one Sqrt helper form (docs/contributing/exceptions.md).
-static inline float Sqrt(float x) { float r; asm volatile("sqrt.s %0, %1" : "=&f"(r) : "f"(x)); return r; }
-
 // GMax: the same g++ `>?` helper as src/util/FFloatsNear__Ffff.cpp and src/font-break/CMovieText_DxMaxLine.cpp.
 static inline float GMax(float a, float b) { return a >? b; }
 

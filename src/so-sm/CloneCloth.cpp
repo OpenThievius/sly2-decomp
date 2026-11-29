@@ -20,8 +20,6 @@ MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 void CopyAb(void *, void *, unsigned int);
 void CloneBspc(GEOM *, BSPC *, GEOM *, BSPC *);
-static inline float Sqrt(float x) { float r; asm volatile("sqrt.s %0, %1" : "=&f"(r) : "f"(x)); return r; }
-
 void CloneCloth(CLOTH *source, XF *pxf, int cadd, CLOTH *dest)
 {
     MATRIX4 matrix;

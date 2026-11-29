@@ -12,6 +12,7 @@
 #include "cfilelocation.h"
 
 #include "sndsystem.h"
+#include "ps2inline.h"
 
 extern "C" char D_002CA510[];
 
@@ -523,15 +524,6 @@ static inline int FAmbActive(AMB *pamb)
     return pamb->fPending != 0 || (pamb->grf & 1) != 0;
 }
 
-// Sqrt: sqrt.s with an early-clobber output (=&f). Measured on every sqrt.s user (16 sources): none gets worse, six get closer, two reach 0 (a third holds VU0 asm and stays out);
-// retail's helper keeps the result out of the operand's register. The one Sqrt helper form (docs/contributing/exceptions.md).
-static inline float SqrtF(float value)
-{
-    float result;
-    asm volatile("sqrt.s %0, %1" : "=&f"(result) : "f" (value));
-    return result;
-}
-
 void UpdateSndMix(SNDSYSTEM *psm)
 {
     psm->imix = 1;
@@ -570,7 +562,7 @@ void UpdateSndMix(SNDSYSTEM *psm)
         for (int i = 0; i < 3; i++)
             psm->aw[i] = i == psm->imix ? 1.0f : 0.0f;
     } else {
-        float scale = SqrtF((1.0f - w2) / sum);
+        float scale = Sqrt((1.0f - w2) / sum);
         for (int i = 0; i < 3; i++) {
             if (i != psm->imix)
                 psm->aw[i] *= scale;
