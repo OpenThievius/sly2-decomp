@@ -91,3 +91,18 @@ That is the case of `0x17CF10` (argument loads, three loads tied at priority 8 w
 move at priority 6). `0x122CE0` is the other kind: its tie is the dependents count (4 against 3), made by later register sets and call
 clobbers. A prototype `work/scratch/c9/ideas/S1/sched_ties.py FILE.sched2` lists, per block and cycle, the best ready insn and the ones
 tied with it; it is noisy without the diff's block. Five wordings of the last call of `0x17CF10` left it byte-identical.
+
+## 8. Load order decides both the issue order and the VU register (2026-11-29, `0x172798`)
+
+Two `lqc2` loads that feed one `vsub.xyzw` are a full tie in sched1 and sched2 (priority 7 and 8, three dependents each, same unit), so
+the LUID decides, and sched2's LUID is sched1's output order. local-alloc then gives the first load that comes out of sched1 the lower
+VU register: `Register 117 in 80` (vf1) for the first, `118 in 81` (vf2) for the second. Eight wordings (target or source declared first,
+a local for one and an inline read for the other, `delta` declared before the loads, `VectorSub(self->target, self->source)`, a reversed
+pseudo number) and two helper copies (`"=&j"` on the VectorSub output, swapped input order) all gave the same coupling: the first-born
+load is the first issued and gets vf1. Retail has the first-issued load in vf2. `0x1467A0` case 0 is the one place the compiler did the
+opposite: local-alloc tied the asm's long-lived output pseudo to the first load, so the short-lived second load was allocated first and
+the first got vf2. So a form that leaves the asm output as a pseudo tied to one input is a lead; for `0x172798` combine has already
+folded the vsub output into the argument register `$a0`, so no such tie exists. Pointers for the next function of this kind: a draft
+with two `lqc2` loads into one asm whose result lands in a hard argument register, and the first load in the higher register in retail.
+Helper copies for such experiments must keep the file name `vu0inline.h` (`compile_unit.includes_vu0_helpers` looks for it, else the VU0
+flag is missing and the compile fails with "fixed or forbidden register vf17 was spilled").
