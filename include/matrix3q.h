@@ -8,4 +8,10 @@
 struct MATRIX3Q {
     QW row[3];
 };
+
+#ifdef __cplusplus
+/* InvertMatrix3 (0x11B340, C linkage): writes the inverse of the rotation in the second argument into the first; the
+   second argument is read, never written. One declaration for every C++ caller. */
+extern "C" void InvertMatrix3(MATRIX3Q *, const MATRIX3Q *);
+#endif
 #endif
