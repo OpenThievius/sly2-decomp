@@ -245,3 +245,16 @@ stays open and is not what this rule decides). `scripts/classify_blockers.py` (`
 inline), among them FtndCptnSquishConstraint 0x223A10 (42% VU0) and FObstacleContainsPos 0x1BC9F0 (23%), which reach 0 with a `PlaneDistance` helper and a shared `VU_VECTOR` class
 (notes in docs/IDEAS.md, 2026-11-29). A frameless function that calls the constructor stays a blocker. Measured: `classify_blockers.py --guard` finds 0 of the 5,740 matched
 functions outside the helpers; the headline code percentage moves when `make objdiff` and `make readme` next run (the 17 become to-do), which the next landing does.
+
+## Helper-covered VU functions (ruled 2026-11-29, Theo: "Approve", on the recommendation to stage it)
+
+The inline kind also takes a small framed function whose VU0 arithmetic every shared helper already emits, whatever its share: `scripts/classify_blockers.py` (`helper_covered`).
+The helpers' asm blocks (`include/vu0inline.h`, `vu0class.h`, `ps2inline.h`) give the mnemonic sequences (with field masks: `vmul.xyz` is not `vmul.xyzw`); the loads, stores and
+moves around them (`lqc2`, `sqc2`, `qmtc2`, `qmfc2`, `por`, `mtc1`, `mfc1`) are the compiler's. A function with an MMI or system instruction stays a blocker, and so does one over
+`HELPER_COVERED_MAX_INSTRUCTIONS` (100 instructions, about 400 bytes: the sizes the pilot measured; raised once a wave confirms the rate).
+
+Why: the 10% share was a proxy for "needs asm no helper emits". Pilot c13 (18 of the smallest covered functions, six Sonnet workers, nothing landed): 15 reached 0 with the existing
+helpers (`VectorAdd`, `VectorSub`, `CrossProduct`, `DotProduct`, `VectorScaleX`, `TransformVector`, `TransformPoint`, `ScaleAddX`, `VectorHolderFromFloat`), most on the first compile, at shares
+from 14% to 67%: the three misses were a missing `VectorHolderFromWord` (a `VectorHolderFromFloat` with a general-register word) and two scheduling ties. Mnemonic coverage ignores
+operands, so it is an upper bound: 98 of the 363 framed VU blockers move at this cap (blockers 795 to 697, inline 236 to 334; 164 framed blockers are covered at any size).
+Measured: `classify_blockers.py --guard` finds 0 of 5,751 matched functions outside the helpers. The headline code percentage drops from 79.85% to 78.49% until the 98 are matched (their 20,420 bytes join the denominator: 1,177,172 to 1,197,592).
