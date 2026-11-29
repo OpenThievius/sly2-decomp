@@ -1497,6 +1497,7 @@ us_address	name	other_address	pair	score	addresses
 0x137218	bevy_player_p25_137218	0X137218	same	0	ok
 0x1374E0	func_001374E0	0X1374E0	gap	0	ok
 0x1374F0	bevy_player_p25_1374f0	0X1374F0	same	0	ok
+0x1375D0	bevy_player_p25_1375d0	0X1375D0	same	0	ok
 0x137780	StaticInitSlotheaps_137780	0X137780	same	0	ok
 0x1378B8	func_001378B8	0X1378B8	identical	0	ok
 0x1378D8	StaticInitSlotheaps_1378d8	0X1378D8	same	0	ok

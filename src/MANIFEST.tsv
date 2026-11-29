@@ -1497,6 +1497,7 @@ address	name	size	file	whole_file	symbol
 0X137218	bevy_player_p25_137218	44	bbmark-blend/bevy_player_p25_137218.c		
 0X1374E0	func_001374E0	16	bbmark-blend/fun_001374e0.cpp		
 0X1374F0	bevy_player_p25_1374f0	224	bbmark-blend/bbmark_blend_1374f0.cpp	bbmark-blend/bbmark_blend_1374f0.cpp	bevy_player_p25_1374f0
+0X1375D0	bevy_player_p25_1375d0	432	bbmark-blend/bbmark_blend_1374f0.cpp	bbmark-blend/bbmark_blend_1374f0.cpp	bevy_player_p25_1375d0
 0X137780	StaticInitSlotheaps_137780	308	bbmark-blend/bbmark_blend_1374f0.cpp	bbmark-blend/bbmark_blend_1374f0.cpp	StaticInitSlotheaps_137780
 0X1378B8	func_001378B8	32	bbmark-blend/bbmark_blend_1374f0.cpp	bbmark-blend/bbmark_blend_1374f0.cpp	func_001378B8
 0X1378D8	StaticInitSlotheaps_1378d8	308	bbmark-blend/bbmark_blend_1378d8.c	bbmark-blend/bbmark_blend_1378d8.c	StaticInitSlotheaps_1378d8

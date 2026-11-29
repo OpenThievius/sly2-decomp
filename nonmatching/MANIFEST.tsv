@@ -49,7 +49,6 @@ address	name	size	file	score
 0X135940	PresetBentleyAccel	264	bbmark-blend/PresetBentleyAccel.cpp	6
 0X136870	FBentleyCanUseGadget	440	bbmark-blend/FBentleyCanUseGadget.cpp	21
 0X137248	PresetJtOrbitAccel	664	bbmark-blend/PresetJtOrbitAccel.c	193
-0X1375D0	bevy_player_p25_1375d0	432	bbmark-blend/bevy_player_p25_1375d0.c	103
 0X137A30	EnsureAsegBlendDynamic	1416	bbmark-blend/EnsureAsegBlendDynamic.cpp	139
 0X138660	EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3	784	ac_138660/EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3.cpp	53
 0X138970	EvaluateAcpbl	560	ac-blip/EvaluateAcpbl.cpp	39
