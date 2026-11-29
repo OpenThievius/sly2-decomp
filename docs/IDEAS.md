@@ -294,3 +294,12 @@ not "the idea is wrong". Reports and variants: `work/scratch/c9/ideas/S1..S6`, `
   Blocked on rulings, not on matching: every caller but `PruneBsp` is a `vu`-kind permanent blocker in `config/us/blockers.tsv` (reclassification needed), the map must name 0x2564B8
   `__9VU_VECTOR` (compare.py resolves an unknown `__` name to the first `__` symbol: a tool quirk), and the class needs a new `include/vu.h` (RefOpDiv and InitEmitb_file declare their own
   `VU_VECTOR`/`VU_FLOAT`; RefOpDiv switched to vu.h still scores 0). Patches, sources and the scratch symbols file: work/matching/pending/vuvec/ (local).
+- **2026-11-29, wave c12 (VU_VECTOR / PlaneDistance family, 8 workers and 3 studies; nothing landed):** `LaneXMoved` (an `mtc1` with a `"*r"` input, next to `LaneX` in `vu0inline.h`) is the lane-x reader for a
+  `PlaneDistance` result: it keeps the product in a VU register so reload emits retail's own `qmfc2` (unit `vu0` in sched2, which waits for a ready `sqc2`); `LaneX` makes the product TI_REGS (a GPR, `sq $v0`) and
+  `VectorWordX` is an asm `qmfc2` (unit none: it issues beside the first `sqc2`). It took 0x1A9B28, 0x1A3B80, 0x119090 and 0x118D08 to 0 (0x118D08's whole file merges 8 bytes short: open), sly1 has the same form (`ToFloatMoved`).
+  Quick tests that came out of the misses, for any near miss that stops on a register or a slot: (1) callee-saved order = global-alloc priority `floor_log2(refs)*refs/live_length` read from `.lreg` ("Register N used X times
+  across Y insns"), live length doubled for REG_EQUIV constants (0x1823C8: 0.110/0.108 against 0.101, one codeless reference away); (2) a hoisted address that never appears = loop.c `reg_single_usage` substituted a single-use
+  invariant before movables (0x1A3F78); (3) two reload-spilled pseudos swapping slots in a loop function: grep `PRE: redundant` in `-dG`: if they are reaching registers the slot order follows the expression hash buckets,
+  hash=(13258+regno+const) mod N with N=(real insns entering gcse/2)|1 (0x1A87F0: 79 in every draft, retail needs 77 or similar); (4) a float argument takes no general-register slot, so its position in the declaration only
+  reorders the argument moves (PxpAdd float sixth: 0x1A87F0 8 to 5, matched users stay 0); (5) `int clsg = 0;` declared at the top of a function held a callee-saved register over a loop (0x1BC688: moving it down gave retail's
+  frame). Wall rows for the eight near misses carry the mechanisms; their best sources are in work/matching/pending/c12/near/ (local).
