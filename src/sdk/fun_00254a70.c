@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "mpeg.h"
+#include "ee.h"
 void func_00254898(u32);
 void func_00254910(u32);
 void func_00254A70(IPUSTATE *state) {
@@ -18,19 +19,19 @@ void func_00254A70(IPUSTATE *state) {
     toCount = state->toIpuCount + fifoQuadwords;
     toAddress = toAddressWord - fifoQuadwords * 0x10;
     if (fromAddress != 0 && state->fromIpuCount != 0) {
-        *(volatile s32 *)0x1000B010 = fromAddress;
-        *(volatile s32 *)0x1000B020 = state->fromIpuCount;
+        EE_REGISTER(volatile s32, 0x1000B010) = fromAddress;
+        EE_REGISTER(volatile s32, 0x1000B020) = state->fromIpuCount;
         func_00254898(state->fromIpuControl | 0x100);
     }
-    while (*(volatile s32 *)0x10002010 < 0) {
+    while (EE_REGISTER(volatile s32, 0x10002010) < 0) {
     }
-    *(volatile s32 *)0x10002000 = bits;
-    while (*(volatile s32 *)0x10002010 < 0) {
+    EE_REGISTER(volatile s32, 0x10002000) = bits;
+    while (EE_REGISTER(volatile s32, 0x10002010) < 0) {
     }
     if (toAddress != 0 && toCount != 0) {
-        *(volatile s32 *)0x1000B410 = toAddress;
-        *(volatile s32 *)0x1000B430 = state->toIpuTag;
-        *(volatile s32 *)0x1000B420 = toCount;
+        EE_REGISTER(volatile s32, 0x1000B410) = toAddress;
+        EE_REGISTER(volatile s32, 0x1000B430) = state->toIpuTag;
+        EE_REGISTER(volatile s32, 0x1000B420) = toCount;
         func_00254910(state->toIpuControl | 0x100);
     }
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "mpeg.h"
+#include "ee.h"
 extern "C" {
 void func_0024B6E8(int);
 void func_0024F8D0(void);
@@ -18,25 +19,25 @@ static inline int SyncDisplay(MPEGDEC *decoder)
     ok = 1;
     func_00252358(decoder);
     func_00252358(decoder);
-    if (*(volatile int *)0x1000B020 != 0 && (*(volatile int *)0x10002010 & 0x4000) == 0) {
+    if (EE_REGISTER(volatile int, 0x1000B020) != 0 && (EE_REGISTER(volatile int, 0x10002010) & 0x4000) == 0) {
         for (;;) {
-            if (*(volatile int *)0x1000B420 == 0 && (*(volatile int *)0x1000B400 & 0x100) == 0) {
+            if (EE_REGISTER(volatile int, 0x1000B420) == 0 && (EE_REGISTER(volatile int, 0x1000B400) & 0x100) == 0) {
                 func_0024B6E8(decoder->field_0x868);
             }
             if (decoder->field_0x878 != 0) {
                 func_0024F8D0();
                 return 0;
             }
-            if (*(volatile int *)0x1000B020 == 0) {
+            if (EE_REGISTER(volatile int, 0x1000B020) == 0) {
                 break;
             }
-            if (*(volatile int *)0x10002010 & 0x4000) {
+            if (EE_REGISTER(volatile int, 0x10002010) & 0x4000) {
                 break;
             }
         }
     }
-    value = *(volatile int *)0x10002020;
-    wide = *(volatile s64 *)0x10002030;
+    value = EE_REGISTER(volatile int, 0x10002020);
+    wide = EE_REGISTER(volatile s64, 0x10002030);
     decoder->topBits = (int)wide;
     if (wide < 0) {
         int low = value & 0x1F;
@@ -44,7 +45,7 @@ static inline int SyncDisplay(MPEGDEC *decoder)
     } else {
         decoder->bitsAvailable = 0x20;
     }
-    if (*(volatile int *)0x10002010 & 0x4000) {
+    if (EE_REGISTER(volatile int, 0x10002010) & 0x4000) {
         func_0024F970(decoder, value);
         ok = 0;
     }
@@ -80,7 +81,7 @@ finish:
         }
         status = 2;
     }
-    while ((*(volatile unsigned int *)0x1000D400 >> 8) & 1) {
+    while ((EE_REGISTER(volatile unsigned int, 0x1000D400) >> 8) & 1) {
     }
     if (status == 0) {
         func_00250A38(decoder, decoder->bufferIndex == 0);

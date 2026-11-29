@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "ee.h"
 struct DmaEnvironment {
     unsigned char stallSource;
     unsigned char stallDrain;
@@ -20,11 +21,11 @@ extern unsigned char RO_002AB3C8[];
 extern DmaEnvironment B_00450280;
 
 int sceDmaPutEnv(DmaEnvironment* environment) {
-    unsigned int control = *(volatile unsigned int*)0x1000E000;
-    unsigned int ringBufferStart = *(volatile unsigned int*)0x1000E020;
-    unsigned int ringBufferSize = *(volatile unsigned int*)0x1000E030;
-    unsigned int holdAddress = *(volatile unsigned int*)0x1000E050;
-    unsigned int holdCount = *(volatile unsigned int*)0x1000E040;
+    unsigned int control = EE_REGISTER(volatile unsigned int, 0x1000E000);
+    unsigned int ringBufferStart = EE_REGISTER(volatile unsigned int, 0x1000E020);
+    unsigned int ringBufferSize = EE_REGISTER(volatile unsigned int, 0x1000E030);
+    unsigned int holdAddress = EE_REGISTER(volatile unsigned int, 0x1000E050);
+    unsigned int holdCount = EE_REGISTER(volatile unsigned int, 0x1000E040);
 
     if (environment->stallSource >= 10) {
         return -1;
@@ -51,11 +52,11 @@ int sceDmaPutEnv(DmaEnvironment* environment) {
     ringBufferSize = (environment->field0A << 16) | environment->field08;
     holdCount = environment->field10;
     holdAddress = (uptr)environment->field0C;
-    *(volatile unsigned int*)0x1000E000 = control;
-    *(volatile unsigned int*)0x1000E020 = ringBufferStart;
-    *(volatile unsigned int*)0x1000E030 = ringBufferSize;
-    *(volatile unsigned int*)0x1000E050 = holdAddress;
-    *(volatile unsigned int*)0x1000E040 = holdCount;
+    EE_REGISTER(volatile unsigned int, 0x1000E000) = control;
+    EE_REGISTER(volatile unsigned int, 0x1000E020) = ringBufferStart;
+    EE_REGISTER(volatile unsigned int, 0x1000E030) = ringBufferSize;
+    EE_REGISTER(volatile unsigned int, 0x1000E050) = holdAddress;
+    EE_REGISTER(volatile unsigned int, 0x1000E040) = holdCount;
     B_00450280 = *environment;
     return 0;
 }

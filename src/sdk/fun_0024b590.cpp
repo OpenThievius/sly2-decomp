@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
 #include "mpeg.h"
+#include "ee.h"
 extern "C" {
 void func_0024AC10(MPEGDEC *);
 s32 func_0024B590(MPEGHANDLE *handle) {
@@ -16,7 +17,7 @@ s32 func_0024B590(MPEGHANDLE *handle) {
     func_0024AC10(decoder);
     decoder->field_0x128 = 0;
     decoder->field_0x858 = 0;
-    *(s32 *)0x10002010 = (*(s32 *)0x10002010 & 0xFF7FFFFF) | 0x800000;
+    EE_REGISTER(s32, 0x10002010) = (EE_REGISTER(s32, 0x10002010) & 0xFF7FFFFF) | 0x800000;
     return 1;
 }
 }

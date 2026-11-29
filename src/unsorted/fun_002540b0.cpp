@@ -1,3 +1,4 @@
+#include "ee.h"
 typedef unsigned int u32;
 typedef struct Unit {
     char unknown_0x0[0xE8];
@@ -15,8 +16,8 @@ typedef struct Unit {
     int field198;
 } Unit;
 extern "C" int func_00252148(Unit *unit, int bitCount);
-#define HW_REGISTER (*(u32 *)0x10002010)
-#define HW_VOLATILE (*(volatile u32 *)0x10002010)
+#define HW_REGISTER (EE_REGISTER(u32, 0x10002010))
+#define HW_VOLATILE (EE_REGISTER(volatile u32, 0x10002010))
 extern "C" void func_002540B0(Unit *unit) {
     int value;
     unit->field174 = func_00252148(unit, 4);

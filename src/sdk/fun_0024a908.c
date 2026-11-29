@@ -1,4 +1,5 @@
 #include "types.h"
+#include "ee.h"
 typedef struct Mpeg {
     u8 unknown_0x0[0x5A0];
     unsigned int field5A0;
@@ -22,7 +23,7 @@ void func_0024FA38(Mpeg *mpeg, char *message);
 
 void func_0024A908(Mpeg *mpeg)
 {
-    *(volatile unsigned int *)0x10002010 = (*(volatile unsigned int *)0x10002010 & 0xFF7FFFFF) | 0x800000;
+    EE_REGISTER(volatile unsigned int, 0x10002010) = (EE_REGISTER(volatile unsigned int, 0x10002010) & 0xFF7FFFFF) | 0x800000;
     if (mpeg->bufferType == 0) {
         unsigned int scratchpad = 0x70000000;
         mpeg->field830 = scratchpad + 0x3600;

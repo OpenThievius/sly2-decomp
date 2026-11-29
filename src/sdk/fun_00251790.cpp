@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "mpeg.h"
+#include "ee.h"
 extern "C" {
 extern const char RO_STR_002AC620[];
 void func_00252358(MPEGDEC *decoder);
@@ -24,8 +25,8 @@ static inline short ReadVlcResult(MPEGDEC *decoder) {
     u32 bitPosition;
     s64 top;
     result = func_00251FC8(decoder);
-    bitPosition = *(volatile u32 *)0x10002020;
-    top = *(volatile s64 *)0x10002030;
+    bitPosition = EE_REGISTER(volatile u32, 0x10002020);
+    top = EE_REGISTER(volatile s64, 0x10002030);
     decoder->topBits = (int)top;
     if (top < 0) {
         decoder->bitsAvailable = (32 - (bitPosition & 0x1F)) & 0x1F;
@@ -38,14 +39,14 @@ static inline short ReadVlcResult(MPEGDEC *decoder) {
 
 static inline short GetMacroblockType(MPEGDEC *decoder) {
     func_00252358(decoder);
-    *(volatile u32 *)0x10002000 = 0x34000000;
+    EE_REGISTER(volatile u32, 0x10002000) = 0x34000000;
     SendVlcCommand(decoder);
     return ReadVlcResult(decoder);
 }
 
 static inline void IssueCommand(MPEGDEC *decoder, u32 command) {
     unsigned state;
-    *(volatile u32 *)0x10002000 = command;
+    EE_REGISTER(volatile u32, 0x10002000) = command;
     state = command & 0xF0000000;
     decoder->commandState = state;
     if (state == 0x20000000 || state == 0x30000000 || state == 0x40000000) {
@@ -67,7 +68,7 @@ int func_00251790(MPEGDEC *decoder, int *macroblockType, int *motionType, int *d
     int dualPrimeFlag;
     int scaleVertical;
 
-    *(volatile u32 *)0x10002010 = (*(volatile u32 *)0x10002010 & 0xF8FFFFFF) | (decoder->pictureCodingType << 24);
+    EE_REGISTER(volatile u32, 0x10002010) = (EE_REGISTER(volatile u32, 0x10002010) & 0xF8FFFFFF) | (decoder->pictureCodingType << 24);
     *macroblockType = GetMacroblockType(decoder);
     if (*macroblockType == 0) {
         func_0024FA38(decoder, RO_STR_002AC620);

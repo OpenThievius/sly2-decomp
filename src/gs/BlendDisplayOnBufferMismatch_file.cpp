@@ -8,6 +8,7 @@
 #include "critsect.h"
 #include "include_asm.h"
 #include "rgba.h"
+#include "ee.h"
 
 struct GsPmode { u32 en1 : 1; u32 rest : 31; u32 hi : 32; };
 
@@ -176,7 +177,7 @@ void SwapGsBuffers(void)
         B_002DEDB4 = 0;
         D_002BE594 -= 1;
     } else {
-        unsigned csr = *(unsigned *)0x12001000; unsigned bit = (csr >> 13) & 1; B_002DEDB4 = bit == 0;
+        unsigned csr = EE_REGISTER(unsigned, 0x12001000); unsigned bit = (csr >> 13) & 1; B_002DEDB4 = bit == 0;
     }
     EnterCritSect(&B_002DFB40);
     if (g_2dedb0 & 1)
@@ -206,7 +207,7 @@ void RestoreGsBuffers(void)
         g_2dedbc = 2;
     if (B_002DFB60 != 0) {
         B_002DFB60 = 0;
-        unsigned csr = *(unsigned *)0x12001000; unsigned bit = (csr >> 13) & 1; B_002DEDB4 = bit == 0;
+        unsigned csr = EE_REGISTER(unsigned, 0x12001000); unsigned bit = (csr >> 13) & 1; B_002DEDB4 = bit == 0;
         if (g_2dedb0 & 1)
             drawenv = &g_2decd0;
         else
@@ -235,7 +236,7 @@ extern "C" void GS_Interrupt__Fi(void)
     SyncVBlank();
     B_002DFB5C = 0;
     sceGsResetGraph(0, 1, 2, 1);
-    field = ((u32) *(u32 *)0x12001000 >> 0xD) & 1;
+    field = ((u32) EE_REGISTER(u32, 0x12001000) >> 0xD) & 1;
     g_2dedbc = 0;
     D_002BE594 = 0;
     g_2dedb8 = field;
@@ -257,7 +258,7 @@ extern int B_002DFB54;
 
 s32 ResetGs(void)
 {
-    if (B_002DFB54 != 0 && (*(volatile u64*)0x12001000 & 2)) {
+    if (B_002DFB54 != 0 && (EE_REGISTER(volatile u64, 0x12001000) & 2)) {
         B_002DFB54 = 0;
         iSignalSema(B_002DFB50);
     }
@@ -278,7 +279,7 @@ extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(sceDmaChan *chan, QW *pa
 {
     EnterCritSect(&B_002DFB40);
     B_002DFB54 = 1;
-    *(volatile u64 *)0x12001000 |= 2;
+    EE_REGISTER(volatile u64, 0x12001000) |= 2;
     sceGsPutIMR(sceGsGetIMR() & ~0x200);
     FlushCache(0);
     func_00241728(chan, packet);
@@ -547,7 +548,7 @@ void StartupGs(void)
     AddIntcHandler(0, (int (*)(int))ResetGs, 0);
     EnableIntc(0);
     GS_Interrupt__Fi();
-    *(volatile int *)0x10003010 = 0;
+    EE_REGISTER(volatile int, 0x10003010) = 0;
 }
 
 extern sceDmaChan *g_2de598;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "ee.h"
 extern "C" {
 struct AlarmBlock_44C300 { AlarmBlock_44C300 *next; u8 unknown_0x4[0x3C]; };
 struct AlarmState_2C5A30 { s64 ticks; s32 handlerId; s32 pad0C; s32 field10; AlarmBlock_44C300 *pool; };
@@ -37,7 +38,7 @@ s32 func_00239AE0(s32 flags) {
     }
     D_002C5A30.handlerId = handlerId;
     hadPending = func_00239450();
-    control = *(volatile s32 *)0x10001010;
+    control = EE_REGISTER(volatile s32, 0x10001010);
     control = (control & 0xFFFFFFFC) | flags;
     control |= 0x300;
     if (!(control & 0x80)) {

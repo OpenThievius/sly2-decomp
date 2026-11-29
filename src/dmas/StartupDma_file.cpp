@@ -5,6 +5,7 @@
 #include "types.h"
 #include "sly2.h"
 #include "dmas.h"
+#include "ee.h"
 #include "include_asm.h"
 
 extern "C" {
@@ -162,7 +163,7 @@ extern "C" void AddDmaRefs__4DMASiP2QW(DMAS *pdmas, int cqw, QW *pqw)
     }
     u64 *pullTag = (u64 *)pdmas->pbCur;
     pdmas->pbCur = (u8 *)(pullTag + 2);
-    pullTag[0] = ((u64)(s64)cqw | 0x40000000UL) | ((s64)(sptr)pqw << 32);
+    pullTag[0] = ((u64)(s64)cqw | 0x40000000UL) | ((s64)DMA_ADDRESS(pqw) << 32);
     pullTag[1] = 0;
     if (fCntWasOpen) {
         u64 *pullCnt = (u64 *)pdmas->pbCur;
@@ -184,7 +185,7 @@ extern "C" void AddDmaCall__4DMASP2QW(DMAS *pdmas, QW *pqw)
     }
     u64 *pullTag = (u64 *)pdmas->pbCur;
     pdmas->pbCur = (u8 *)(pullTag + 2);
-    pullTag[0] = ((s64)(sptr)pqw << 32) | 0x50000000UL;
+    pullTag[0] = ((s64)DMA_ADDRESS(pqw) << 32) | 0x50000000UL;
     pullTag[1] = 0;
     if (fCntWasOpen) {
         u64 *pullCnt = (u64 *)pdmas->pbCur;
