@@ -4,6 +4,7 @@
 #include "m2c_macros.h"
 #include "types.h"
 #include "sly2.h"
+#include "dmas.h"
 #include "include_asm.h"
 
 extern "C" {
@@ -34,30 +35,13 @@ void StartupDma__Fv(void) {
 }
 }
 
-/* the DMA tag buffer builder (retail's DMAS, mangled in AddDmaCnt__4DMAS and the others): a buffer from pbBase to pbMax, a cursor pbCur and the
-   open cnt tag pbCnt (EndDmaCnt closes it). The vtable at 0x18 is not at 0xC: DMAS is not a BASIC. */
-struct DMAS {
-    /* 0x00 */ u8 *pbMax;
-    /* 0x04 */ u8 *pbBase;
-    /* 0x08 */ u8 *pbCnt;
-    /* 0x0C */ u8 *pbCur;
-    /* 0x10 */ s32 fPad;     /* EndDmaCnt: pad the cursor to a quadword */
-    /* 0x14 */ s32 fEndPrim; /* EndDmaCnt: call the vtable's slot instead */
-    /* 0x18 */ const void *vt; /* retail's vtable (D_002CE488), written by the constructor; its first virtual is DMASVIEW::EndPrim */
-};
-/* DMAS seen through its vtable: EndDmaCnt calls slot 1 on the object (fEndPrim set) */
-struct DMASVIEW { u8 unknown_0x0[0x18]; virtual void EndPrim(int); };
-
 extern "C" void Clear__4DMAS_157278(DMAS *);
 
-extern "C" char D_002CE488[];
-
-extern "C" DMAS *__4DMAS(DMAS *dmas) {
-    dmas->fPad = 0;
-    dmas->fEndPrim = 0;
-    dmas->vt = D_002CE488;
-    Clear__4DMAS_157278(dmas);
-    return dmas;
+/* retail writes fPad, fEndPrim, then the vtable pointer (D_002CE488), then clears; the compiler's own constructor is this one */
+DMAS::DMAS() {
+    fPad = 0;
+    fEndPrim = 0;
+    Clear__4DMAS_157278(this);
 }
 
 // 0x1572B8 DMAS::Clear
@@ -262,7 +246,7 @@ void EndDmaCnt__4DMAS(DMAS *dmas)
         }
         dmas->pbCur = (u8 *)cursor;
     } else if (dmas->fEndPrim) {
-        ((DMASVIEW *)dmas)->EndPrim(0);
+        dmas->EndPrim(0);
     }
     u32 *cnt = (u32 *)dmas->pbCnt;
     if (cnt) {

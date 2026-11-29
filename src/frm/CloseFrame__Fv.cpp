@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "frm.h"
-struct GIFS { u8 unknown_0x0[0x30]; };
-struct VIFS { u8 unknown_0x0[0x30]; };
+#include "gifs.h"
+#include "vifs.h"
 extern "C" {
 void FinalizeFrameVifs__FP4VIFSPiPP2QW(VIFS *, int *, QW **);
 void FinalizeFrameGifs__FP4GIFSPiPP2QW(GIFS *, int *, QW **);

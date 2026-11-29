@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-struct DMAS { u8 unknown_0x0[0xC]; unsigned *pb; };
+#include "dmas.h"
 struct COLOR4 { char c[4]; };
 struct MT {
     u8 unknown_0x0[0x6C];
@@ -26,24 +26,24 @@ extern QW g_2a2e10;
 extern QW g_2a2e20;
 extern DMAS g_2dea28;
 
-static inline void DmaSkip(DMAS *d) { d->pb += 4; }
-static inline void AddFlush(DMAS *d) { *d->pb = 0x11000000; d->pb += 1; }
+static inline void DmaSkip(DMAS *d) { d->pwCur += 4; }
+static inline void AddFlush(DMAS *d) { *d->pwCur = 0x11000000; d->pwCur += 1; }
 static inline void AddDirect(DMAS *d, void *src, int count)
 {
-    while (((uptr)d->pb & 0xF) != 0xC) {
-        *d->pb = 0;
-        d->pb += 1;
+    while (((uptr)d->pwCur & 0xF) != 0xC) {
+        *d->pwCur = 0;
+        d->pwCur += 1;
     }
-    *d->pb = 0x50000000 | count;
-    d->pb += 1;
-    CopyAqw__FPvT0i(d->pb, src, count);
-    d->pb += count * 4;
+    *d->pwCur = 0x50000000 | count;
+    d->pwCur += 1;
+    CopyAqw__FPvT0i(d->pwCur, src, count);
+    d->pwCur += count * 4;
 }
 static inline void PadEnd(DMAS *d)
 {
-    while ((uptr)d->pb & 0xF) {
-        *d->pb = 0;
-        d->pb += 1;
+    while ((uptr)d->pwCur & 0xF) {
+        *d->pwCur = 0;
+        d->pwCur += 1;
     }
 }
 
@@ -71,7 +71,7 @@ void CMovieText_Draw(MT *pmt, ARGS *pargs, int arg2)
         param.q20 = g_2a2e20;
         param.f8 = 16.0f;
         CMovieText_DrawGlyphs(pmt, matrix, &param);
-        unsigned *tag = g_2dea28.pb;
+        unsigned *tag = g_2dea28.pwCur;
         *(s64 *)tag = 0x10000000;
         DmaSkip(&g_2dea28);
         AddFlush(&g_2dea28);
@@ -79,9 +79,9 @@ void CMovieText_Draw(MT *pmt, ARGS *pargs, int arg2)
         AddDirect(&g_2dea28, B_002DF010, 0x25);
         AddFlush(&g_2dea28);
         PadEnd(&g_2dea28);
-        *tag = *tag | (((sptr)g_2dea28.pb - (sptr)tag) >> 4) - 1;
-        *(s64 *)g_2dea28.pb = 0x60000000;
-        g_2dea28.pb += 4;
+        *tag = *tag | (((sptr)g_2dea28.pwCur - (sptr)tag) >> 4) - 1;
+        *(s64 *)g_2dea28.pwCur = 0x60000000;
+        g_2dea28.pwCur += 4;
         PKT *p = OnGameLoad__FP4GAME();
         p->a = 0x15;
         p->b = (float)(pmt->i94 << 18);

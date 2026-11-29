@@ -3,9 +3,8 @@
 #include "bmp.h"
 struct FONTF { u8 unknown_0x0[4]; unsigned char dxChar; unsigned char dxSpace; unsigned char dy; unsigned char fontk; float rScale; unsigned short cglyff; };
 struct FONTD { FONTF *pfontf; GLYPH *aglyff; BMP *pbmp; CLUT *pclut; };
-struct GIFS { char data[0x30]; };
+#include "gifs.h"
 extern "C" void CFontBrx_Register(CFONT *);
-extern "C" void __4GIFS(GIFS *);
 extern "C" int AllocZpr(void *, int);
 extern "C" void BuildBmpTex0__FP3BMPi(BMP *, int);
 extern "C" void AllocStatic__4DMASiP2QW(GIFS *, int, void *);
@@ -26,7 +25,6 @@ extern "C" void func_0015F710(CFONT *pfont, FONTD *pfontd, void *pzpr)
     pfont->cglyff = pfontf->cglyff;
     pfont->aglyff = pfontd->aglyff;
     GIFS gifs;
-    __4GIFS(&gifs);
     BMP *pbmp = pfontd->pbmp;
     CLUT *pclut = pfontd->pclut;
     int iblock = AllocZpr(pzpr, pbmp->iblock);

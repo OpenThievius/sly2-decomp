@@ -1,9 +1,8 @@
 #include "sly2.h"
 #include "rgba.h"
-struct GIFS { u8 unknown_0x0[0x30]; };
+#include "gifs.h"
 struct CPROG { int f0; int max; int total; int remaining; u8 unknown_0x10[0x40]; int mode; RGBA c54; RGBA c58; RGBA c5c; RGBA c60; };
 extern "C" {
-void __4GIFS(GIFS *);
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
 void AddDmaCnt__4DMAS(GIFS *);
 void FillScreenRect__FP4RGBAP4GIFSffff(RGBA *, GIFS *, float, float, float, float);
@@ -16,7 +15,6 @@ void BlastAqwGifsBothFrames__FP2QW(QW *);
 void Draw__5CProg(CPROG *self) {
     QW aqw[0x400];
     GIFS gifs;
-    __4GIFS(&gifs);
     AllocStatic__4DMASiP2QW(&gifs, 0x400, aqw);
     AddDmaCnt__4DMAS(&gifs);
     int fullWidth = (int)((float)self->total * 620.0f / (float)self->max);

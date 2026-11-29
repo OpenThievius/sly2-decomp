@@ -4,11 +4,10 @@
 #define QW QW_TYPEDEF_UNUSED
 #include "types.h"
 #undef QW
-struct GIFS { u8 unknown_0x0[0x30]; };
-struct VIFS { u8 unknown_0x0[0x30]; };
 struct QW { char b[16]; } __attribute__((aligned(16)));
+#include "gifs.h"
+#include "vifs.h"
 extern "C" {
-void __4GIFS(GIFS *);
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
@@ -27,7 +26,6 @@ void FinalizeFrameVifs(VIFS *pvifs, int *pcqw, QW **ppqw)
 {
     QW buffer[8];
     GIFS gifs;
-    __4GIFS(&gifs);
     AllocStatic__4DMASiP2QW(&gifs, 8, buffer);
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
     PackAD__4GIFSll(&gifs, 0x61, 0);

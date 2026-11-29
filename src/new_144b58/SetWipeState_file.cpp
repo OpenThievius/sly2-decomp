@@ -69,7 +69,7 @@ extern "C" void SetWipeState(WIPE *wipe, int wipes)
     }
 }
 
-struct GIFS { u8 unknown_0x0[0x30]; };
+#include "gifs.h"
 
 extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 

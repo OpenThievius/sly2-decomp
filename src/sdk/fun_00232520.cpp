@@ -1,7 +1,8 @@
+#include "types.h"
 extern "C" {
-typedef void (*SndCommandCallback)(int, unsigned long);
-int snd_SendIOPCommandNoWait__FiiPcPFiUl_vUl(int, int, char *, SndCommandCallback, unsigned long);
-void snd_SendIOPCommand21(int a0, int a1, int a2, int a3, int a4, int a5, SndCommandCallback callback, unsigned long callbackArgument) {
+typedef void (*SndCommandCallback)(int, u64);
+int snd_SendIOPCommandNoWait__FiiPcPFiUl_vUl(int, int, char *, SndCommandCallback, u64);
+void snd_SendIOPCommand21(int a0, int a1, int a2, int a3, int a4, int a5, SndCommandCallback callback, u64 callbackArgument) {
     int buf[6];
     buf[0] = a0;
     buf[1] = a1;

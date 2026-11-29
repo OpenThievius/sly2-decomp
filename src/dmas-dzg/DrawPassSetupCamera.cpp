@@ -4,7 +4,7 @@
 struct V3_157CF0 { char xy[8]; int z; };
 struct V4_157CF0 { V3_157CF0 v; float w; };
 /* the DMA stream a pass appends to (name from the mangled methods; only the word at 0x20 is read here) */
-struct DMAS { u8 unknown_0x0[0x20]; s32 field_0x20; };
+#include "vifs.h"
 extern "C" {
 void AddDmaCall__4DMASP2QW(void *, void *);
 int AddDmaCnt__4DMAS(void *);
@@ -25,7 +25,7 @@ extern QW B_003E12B8;
 extern char D_002C1F00[];
 extern char D_002C1F10[];
 extern void *g_2dea4c;
-void DrawPassSetupCamera(DMAS *arg0, int arg1, int arg2) {
+void DrawPassSetupCamera(VIFS *arg0, int arg1, int arg2) {
     V4_157CF0 params[2];
     QW mat[8];
     if (B_003DD490.field_0x3E38 != 0) {
