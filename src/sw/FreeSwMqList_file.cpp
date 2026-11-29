@@ -10,11 +10,8 @@
 #include "include_asm.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
-
-struct GEOM {
-    u8 unknown_0x0[0x18];
-    s32 grftak; /* MarkSoCustomContacts: the take flags, passed to PaloFindWkrAbsorber */
-};
+#include "vu0class.h"
+#include "geom.h"
 
 extern "C" void FreeSlotheapPv(SLOTHEAP *, void *);
 
@@ -104,9 +101,54 @@ INCLUDE_ASM(0X1A9108);
 
 INCLUDE_ASM(0X1A93C8);
 
-INCLUDE_ASM(0X1A9B28);
+struct SBI { QW pos; QW normal; int xpk; int cookie; int pad[2]; };
 
-INCLUDE_ASM(0X1A9C40);
+extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, int, int, void *, int, SBI *);
+
+extern "C" void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, int, int, int, float, XP **);
+
+extern "C" void MarkSoContactsSphereBsp(SW *psw, GEOM *pgeomSphere, GEOM *pgeomBsp, int cbspPruned, void *abspPruned, XP **ppxpFirst)
+{
+    SBI asbi[0x40];
+    int csbi = CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(pgeomSphere->pxf->matWorld.row[3], pgeomSphere->radius, pgeomBsp, 0x7FFFFFFF, cbspPruned, abspPruned, 0x40, asbi);
+    for (int isbi = csbi - 1; isbi >= 0; isbi--)
+    {
+        SBI *psbi = &asbi[isbi];
+        QW pos = psbi->pos;
+        QW normal = psbi->normal;
+        float distance = LaneXMoved(PlaneDistance(normal, pos));
+        PxpAdd(psw, pgeomSphere, pgeomBsp, pos, normal, psbi->xpk, 0, psbi->cookie, distance, ppxpFirst);
+    }
+}
+
+extern QW g_2a2dc0;
+
+extern "C" void MarkSoContactsSphereSphere(SW *psw, GEOM *pgeomA, GEOM *pgeomB, XP **ppxpFirst)
+{
+    float radiusSum = pgeomA->radius + pgeomB->radius;
+    XF *pxfA = pgeomA->pxf;
+    XF *pxfB = pgeomB->pxf;
+    QW posB = pxfB->matWorld.row[3];
+    QW posA = pxfA->matWorld.row[3];
+    QW offset = VectorSub(posA, posB);
+    float squared = LaneXMoved(SquaredLength(offset));
+    if (radiusSum * radiusSum < squared)
+        return;
+    float distance;
+    QW normal;
+    if (squared < 0.0001f)
+    {
+        distance = 0.0f;
+        normal = g_2a2dc0;
+    }
+    else
+    {
+        distance = Sqrt(squared);
+        normal = ScaleByReciprocalX(offset, VectorHolderFromFloat(distance).m_q);
+    }
+    QW pos = ScaleAddX(posA, normal, VectorHolderFromFloat(-pgeomA->radius).m_q);
+    PxpAdd(psw, pgeomA, pgeomB, pos, normal, 7, 0, 0, distance - radiusSum, ppxpFirst);
+}
 
 INCLUDE_ASM(0X1A9D38);
 

@@ -4,11 +4,6 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "xp.h"
-struct XPARG {
-    u8 unknown_0x0[0x40];
-    VECTOR velocity;
-    XP *pxp;          /* the contact the velocity is adjusted for: the other side's root object is tested */
-};
 union VU_SCALE { QW q; VECTOR v; };
 extern SO *g_2e1e40;
 extern SO *g_2dd5bc;

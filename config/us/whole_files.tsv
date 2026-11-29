@@ -44,7 +44,7 @@ start	end	file
 0x132B00	0x1336F0	lo/OnLoAdd_file.cpp
 0x1336F0	0x1344F0	sensor-bbmark/PoxaAllocSw_file.cpp
 0x1344F0	0x134648	bbmark-blend/StaticInitBentley_file.c
-0x1374F0	0x1378D8	bbmark-blend/bbmark_blend_1374f0.c
+0x1374F0	0x1378D8	bbmark-blend/bbmark_blend_1374f0.cpp
 0x1378D8	0x137A30	bbmark-blend/bbmark_blend_1378d8.c
 0x137A30	0x138F08	blend/FillBlAmrsg_file.cpp
 0x13A1E8	0x13A9E8	blip-light/blip_light_13a1e8.cpp
@@ -111,7 +111,7 @@ start	end	file
 0x19E950	0x19F0A8	new_19e110/new_19e110_19e950.cpp
 0x19F0A8	0x19F3E8	new_19e110/new_19e110_19f0a8.cpp
 0x19FC30	0x1A0300	jp-stepzap/AddSafePointOnMember_file.cpp
-0x1A0300	0x1A0B18	jp-stepzap/jp_stepzap_1a0300.c
+0x1A0300	0x1A0B18	jp-stepzap/jp_stepzap_1a0300.cpp
 0x1A2358	0x1A2BD0	ub-light/ub_light_1a2358.cpp
 0x1A2DA0	0x1A3020	ub-light/ub_light_1a2da0.cpp
 0x1A3020	0x1A3260	ub-light/ub_light_1a3020.cpp

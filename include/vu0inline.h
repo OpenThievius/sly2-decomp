@@ -152,6 +152,26 @@ static inline QW VectorFromFloat(float value)
     return quad;
 }
 
+/* VectorFromFloat with the quadword as a member of a struct: GCC then keeps a stack home for the VU temporary (two sqc2 of the scale at 0x10($sp)
+   and a frame 0x10 larger, retail's, where a bare QW result gets none: MarkSoContactsSphereSphere 14 to 0). Same qmtc2.ni, no constructor call
+   (retail does not call VU_FLOAT's here); read the quadword through .m_q */
+struct VectorHolder { QW m_q; };
+static inline VectorHolder VectorHolderFromFloat(float value)
+{
+    VectorHolder holder;
+    asm("qmtc2.ni %1, %0" : "=j"(holder.m_q) : "r"(value));
+    return holder;
+}
+
+/* VectorFromWord with the quadword as a struct member (see VectorHolderFromFloat): retail loads the float with lw straight into a general register and
+   moves it with qmtc2.ni into a holder that has a stack home (DecomposeRotateMatrix, LoadMatrixFromPosRotScale) */
+static inline VectorHolder VectorHolderFromWord(u32 word)
+{
+    VectorHolder holder;
+    asm("qmtc2.ni %1, %0" : "=j"(holder.m_q) : "r"(word));
+    return holder;
+}
+
 /* qmtc2.ni from a 32-bit word: retail loads a float with lw straight into a general register and moves it to lane x
    (VectorFromWord(*(u32 *)&value)), where VectorFromFloat gives lwc1 and mfc1 (StartNextSeqnodeRecord, GoalAnimLeap_SetState) */
 static inline QW VectorFromWord(u32 word)
@@ -237,6 +257,16 @@ static inline u32 VectorWordX(QW v)
     return word;
 }
 
+/* lane x of a VU product as a float, the qmfc2 the compiler's: "*r" hides the letter from regclass, so the product keeps its "=j" class
+   (a VU register, stored with sqc2) and reload brings it to a GPR for the mtc1 (unit vu0 in sched2: it waits for a ready sqc2).
+   LaneX's "r" makes the product TI_REGS, which puts it in a GPR (MarkSoContactsSphereBsp, AddLightToBspRegions) */
+static inline float LaneXMoved(QW v)
+{
+    float f;
+    asm("mtc1 %1, %0" : "=f"(f) : "*r"(v));
+    return f;
+}
+
 /* qmtc2.ni from a 128-bit value already in a general register (retail copies the argument with por and moves the quad from there): a QW
    operand is "r" like VectorFromWord's word, but GCC keeps the whole quadword in the general register (AddSphereToRenderTree, UpdateCmMat4) */
 static inline QW VectorFromQuad(QW quad)
@@ -244,6 +274,17 @@ static inline QW VectorFromQuad(QW quad)
     QW vector;
     asm("qmtc2.ni %1, %0" : "=j"(vector) : "r"(quad));
     return vector;
+}
+
+/* lw into a holder: the word in the low 32 bits of a quadword, the upper bits whatever the register held, as QuadFromFloat does with mfc1.
+   "=*r" hides the letter from regclass (as LaneXMoved's input), so the holder keeps the VU class its users give it: across a call it lives
+   in its stack home and reload writes the loaded register there with sq (retail: lw $v1; sq $v1,0x20($sp); lq/sq copy; lqc2 after the
+   call, bevy_player_p25_1375d0 16 to 4, func_001457A8). VectorHolderFromWord is the form with qmtc2.ni and sqc2 */
+static inline VectorHolder VectorHolderLoadWord(const u32 *word)
+{
+    VectorHolder holder;
+    asm("lw %0, %1" : "=*r"(holder.m_q) : "m"(*word));
+    return holder;
 }
 
 /* qmfc2.ni of a full quadword into a general register, for an sq or a por (retail: qmfc2.ni then sq); VectorWordX is the 32-bit form

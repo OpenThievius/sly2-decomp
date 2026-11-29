@@ -46,7 +46,7 @@ struct BOMB : SO {
     /* 0x1FC */ struct BOMBXP *axp; /* AddBombCustomXps */
     /* 0x200 */ struct BOMB *pbombOwner; /* InitBomb sets it to itself; InferExpl and Bomb_OnPoolClaim; FIgnoreBombIntersection, DetonateBomb read it */
     u8 unknown_0x204[0xC];
-    /* 0x210 */ s32 target;      /* FireMissile */
+    /* 0x210 */ struct LO *target; /* FireMissile stores it; PosPredictMissileTarget calls its slot 32 (2026-11-29, was s32) */
     u8 unknown_0x214[0xC];
     /* 0x220 */ VECTOR posTarget; /* FireMissile */
     /* 0x230 */ void *paseg;     /* FireMissile passes it to ApplyAsegToHandle */

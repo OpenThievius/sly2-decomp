@@ -245,3 +245,23 @@ stays open and is not what this rule decides). `scripts/classify_blockers.py` (`
 inline), among them FtndCptnSquishConstraint 0x223A10 (42% VU0) and FObstacleContainsPos 0x1BC9F0 (23%), which reach 0 with a `PlaneDistance` helper and a shared `VU_VECTOR` class
 (notes in docs/IDEAS.md, 2026-11-29). A frameless function that calls the constructor stays a blocker. Measured: `classify_blockers.py --guard` finds 0 of the 5,740 matched
 functions outside the helpers; the headline code percentage moves when `make objdiff` and `make readme` next run (the 17 become to-do), which the next landing does.
+
+## Helper-covered VU functions (ruled 2026-11-29, Theo: "Approve", on the recommendation to stage it)
+
+The inline kind also takes a small framed function whose VU0 arithmetic every shared helper already emits, whatever its share: `scripts/classify_blockers.py` (`helper_covered`).
+The helpers' asm blocks (`include/vu0inline.h`, `vu0class.h`, `ps2inline.h`) give the mnemonic sequences (with field masks: `vmul.xyz` is not `vmul.xyzw`); the loads, stores and
+moves around them (`lqc2`, `sqc2`, `qmtc2`, `qmfc2`, `por`, `mtc1`, `mfc1`) are the compiler's. A function with an MMI or system instruction stays a blocker, and so does one over
+`HELPER_COVERED_MAX_INSTRUCTIONS` (200 instructions, about 800 bytes; it was 100 from the pilot's sizes and was raised on 2026-11-29 after waves c14 and c15 confirmed the rate: 40 of 58 functions of the three waves reached 0). Measured on the tree of that day: cap 100 gave 334 inline-kind functions (213,688 bytes), 150 gave 357, 200 gave 366 (230,872 bytes), 300 gave 371, so 200 is where the curve flattens: 32 functions (about 17 KB) more than 100.
+
+Why: the 10% share was a proxy for "needs asm no helper emits". Pilot c13 (18 of the smallest covered functions, six Sonnet workers, nothing landed): 15 reached 0 with the existing
+helpers (`VectorAdd`, `VectorSub`, `CrossProduct`, `DotProduct`, `VectorScaleX`, `TransformVector`, `TransformPoint`, `ScaleAddX`, `VectorHolderFromFloat`), most on the first compile, at shares
+from 14% to 67%: the three misses were a missing `VectorHolderFromWord` (a `VectorHolderFromFloat` with a general-register word) and two scheduling ties. Mnemonic coverage ignores
+operands, so it is an upper bound: 98 of the 363 framed VU blockers move at this cap (blockers 795 to 697, inline 236 to 334; 164 framed blockers are covered at any size).
+Measured: `classify_blockers.py --guard` finds 0 of 5,751 matched functions outside the helpers. The headline code percentage drops from 79.85% to 78.49% until the 98 are matched (their 20,420 bytes join the denominator: 1,177,172 to 1,197,592).
+
+## VectorHolderLoadWord: a bare `lw` into a holder (ruled 2026-11-29, Theo: "Let's say yes", on the c17 study)
+
+`VectorHolderLoadWord(const u32 *)` is one `lw` with a `"=*r"` output: the word lands in the low 32 bits of a quadword holder and the upper bits keep whatever the register held, as `QuadFromFloat` does with `mfc1`. GCC can emit `lw`, but no C form loads a word into a
+quadword without extending it (`(QW)u32` gives `lwu` plus `por`, a union goes through memory). `"=*r"` hides the register class from regclass, as `LaneXMoved`'s `"*r"` input does, so the holder keeps the VU class its users give it: across a call it lives in its stack home and reload writes
+the loaded register there with `sq` (retail: `lw $v1; sq $v1,0x20($sp); lq/sq; lqc2` after the call). Measured on two functions (0x1375D0 16 to 4, and to 0 with the frame lever of docs/contributing/matching.md; 0x1457A8 72 to 70) with all 44 control sources unchanged. A class it does not cover: a word
+that must share its address register (0x20BB58, 0x1C3A08) is a local-alloc lifetime rule, not a helper.

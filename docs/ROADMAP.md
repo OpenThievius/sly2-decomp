@@ -13,13 +13,13 @@ matched bytes or what counts as matched ([PRESERVATION_AND_PORT.md](PRESERVATION
 From `progress/us/report.json` and `progress/eu/report.json` on `main` (`a08128db`), `scripts/list_functions.py` and `config/`.
 Numbers move; re-measure before each step.
 
-- **Code: 79.49%** (935,720 of 1,177,172 bytes), 5,740 of 6,081 functions. The 795 permanent blockers (`config/us/blockers.tsv`: VU0,
+- **Code: 77.83%** (945,416 of 1,214,700 bytes), 5,788 of 6,211 functions. The 619 permanent blockers (`config/us/blockers.tsv`: VU0,
   MMI, COP0, hand-written, remnants) stay original assembly and are left out of the totals, so this is the share of everything C
   can express.
 - **Work queue:** 271 unmatched functions with a draft in `nonmatching/`, 14 without one (all SDK range). 244 of them are measured
   walls (`config/matching/walls.tsv`): not attempted again without an unlocking finding.
 - **Data: 97.76% of the data C can define** (487,569 of 498,740 bytes, 2026-11-28). The other 512,992 bytes are not data a C global can define and are left out of the totals, as the permanent blockers are (`config/us/original_data.tsv`, `progress/us/original_data.json`, shown in the README): the `.irx` IOP modules (474,176), the `.vutext` VU microprograms (34,112) and three blobs of R5900 code the SDK copies into kernel memory (4,704). Sly 1 counts such data as matched instead (its `.vutext` row); leaving it out is this project's choice, made like the blockers' (2026-11-28).
-- **PAL: 77.15%**, 5,659 functions: 100 functions do not reproduce PAL from the same C.
+- **PAL: 75.48%**, 5,705 functions: 100 functions do not reproduce PAL from the same C.
 - **Whole files:** 199 of 209 proved (item 2).
 
 ## What "100%" means
@@ -43,7 +43,8 @@ measured walls, each with one line of semantics.
   Per-function exceptions are documented in [contributing/exceptions.md](contributing/exceptions.md).
 - Permanent blockers flagged (`make blockers`), remnants included (2026-11-09). Framed functions with at most 10% VU0, MMI and system
   instructions are an inline kind, counted as to-do and matched with the shared helpers of `include/ps2inline.h` and
-  `include/vu0inline.h` (2026-11-11, cutoff 10% since 2026-11-12).
+  `include/vu0inline.h` (2026-11-11, cutoff 10% since 2026-11-12). So is a small VU0 function whose arithmetic every shared helper emits
+  (2026-11-29: 100 instructions, 200 after waves c14 and c15; docs/build/inline-asm-helpers.md).
 - Shared types in `include/`: fixed-width typedefs, `LO`/`SO`/`SLOTSO` as real C++ classes with virtuals, `SW`, `DL`, `XF`, `CRef`,
   `ALLOCREQ`, the player classes, `STEPGUARD`, `GOAL`, `CLONESET`, `TIMEDCALL`, `PHYS`.
 - Whole files from the constructor list: 199 of 209 build whole; the whole file is the only record of its functions.
@@ -108,9 +109,10 @@ waves. Item numbers are stable: tools and docs cite them.
    - Near misses: `StartLoadingLogo` (9, a high-part register tie), `powf` and the libm drafts.
    - 2026-11-27: Sly 1's compiler notes gave one lever (the delay-slot rule for the SDK range, `scripts/build/delay_slots.py`: 3 matches, the old `toolchain` walls on it removed) and one class of mistake (a wrong or steering prototype recorded as a tie: 0x214100 matched, three other recorded scores corrected). `tsearch.py` and `sitesearch.py` now search near misses with rewrites that keep the meaning; the unwalled pool is small (27 searchable) and the tie walls did not move. Next only on a measured lever.
    - Inline kind: `RenderGlobsetTree` (328, its `vcallms` and `cfc2.i` still inline asm), `func_001B8D30` (9), `func_001CC2E8` (landed 2026-11-29 with `DotProductXy`), `UpdateVehicle` (43), `UpdateGuardSensor` (26), `RefOpMult` (33).
+   - 2026-11-29, the VU class and helper-covered waves (c12 to c15, PR #86): 47 matches (6 + 29 + 12) with shared helpers and no new asm, 40 of 58 functions of the helper-covered pilot and waves c14 and c15 at 0. Levers: `LaneXMoved`, `VectorHolderFromFloat` and `VectorHolderFromWord`, `PlaneDistance` with `VU_VECTOR` temporaries, plain `QW` returns, rows through a `MATRIX3Q` base pointer, one fresh holder per use, the `if (cond) { return } return` arm form, `VectorFromQuad`; the list with scores is in [IDEAS.md](IDEAS.md). Open: 31 near misses with wall rows (three at 2 words; `0x20BB58` and `0x1C3A08` share a register-sharing class a tied-input helper might close), `0x118D08` (scores 0, its whole file cannot pad 16-aligned objects). The helper-covered cap is 200 instructions pending the maintainer's ruling (#86); wave c16 takes the 32 functions it added.
    - Tail: `FireExplsExplso` (0x15C690) has no draft. What is left after that is a permanent wall: one line of semantics in
      `walls.tsv`, never equivalent C.
-6. **Inline kind** (Complete, 2026-11-11; cutoff 10% since 2026-11-12). Matching what is left is item 5.
+6. **Inline kind** (Complete, 2026-11-11; cutoff 10% since 2026-11-12; helper-covered VU functions up to 200 instructions since 2026-11-29, 366 functions, 230,872 bytes). Matching what is left is item 5.
 7. **Host-portable source, same bytes** (Not Started). Each change keeps `make elf` byte for byte and every score at 0; a port then
    swaps a header instead of patching game files. The Sly 1 port patches each of these by regex over sly1-decomp's text
    ([PORTING.md](PORTING.md) "What the Sly 1 port patches"). Counts are a rough grep over `src/` and `include/` on 2026-11-21.

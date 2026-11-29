@@ -461,7 +461,26 @@ INCLUDE_ASM(0X14F110);
 
 INCLUDE_ASM(0X14F268);
 
-INCLUDE_ASM(0X14F308);
+union VIEW_14F308 { QW q; f32 f[4]; };
+
+// The view-space point: x forward depth, y horizontal, z vertical, divided by the depth when it is in front of the camera.
+extern "C" QW ConvertCmWorldToScreen(CM *camera, QW position)
+{
+    VIEW_14F308 view;
+    MATRIX4 inverse = InvertMatrix4Affine(&camera->mat);
+    view.q = TransformPoint(position, inverse.row[0], inverse.row[1], inverse.row[2], inverse.row[3]);
+    float depth = view.f[0];
+    float horizontal = -view.f[1] / camera->xScreenRange;
+    float vertical = view.f[2] / camera->yScreenRange;
+    view.f[2] = depth;
+    view.f[1] = vertical;
+    view.f[0] = horizontal;
+    if (depth > 0.0001f) {
+        view.f[0] = horizontal / depth;
+        view.f[1] = vertical / depth;
+    }
+    return view.q;
+}
 
 INCLUDE_ASM(0X14F3C0);
 

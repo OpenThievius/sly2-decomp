@@ -4,6 +4,7 @@ address	name	size	file	score
 0X117120	EvaluateBezierPos__FfffP6VECTORN63	488	bez/EvaluateBezierPos__FfffP6VECTORN63.c	120
 0X1179F0	Decompress__18CBinaryInputStream	472	bis/Decompress__18CBinaryInputStream.cpp	9
 0X118668	ClsgClipEdgeToBsp	1056	sce-libs-bsp/ClsgClipEdgeToBsp.c	281
+0X118D08	bevy_physics_point_118d08	680	new_118d08/bevy_physics_point_118d08.cpp	0
 0X118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	224	path/PcgtPointInCbspQuick__FP4CBSPP6VECTOR.c	42
 0X11B340	InvertMatrix3	144	new_11b340/InvertMatrix3.c	35
 0X11B480	LoadRotateMatrixSinCos	128	mat/LoadRotateMatrixSinCos.c	30
@@ -14,7 +15,6 @@ address	name	size	file	score
 0X11C128	__ml__FRC7MATRIX4G8VU_FLOAT	64	mat/__ml__FRC7MATRIX4G8VU_FLOAT.c	14
 0X11C168	__ml__FRC7MATRIX4T0	64	mat/__ml__FRC7MATRIX4T0.c	15
 0X11C210	LoadMatrixFromPosRotScale	120	mat/LoadMatrixFromPosRotScale.c	27
-0X11C288	func_0011C288	104	mat/fun_0011c288.c	23
 0X11C318	InvertMatrix4Affine	184	mat/InvertMatrix4Affine.c	45
 0X11C500	FInvertMatrix__FiPfT1	1000	mat/FInvertMatrix__FiPfT1.cpp	88
 0X11CAB0	GMaxAxisScale	160	util-alo/GMaxAxisScale.c	38
@@ -32,10 +32,7 @@ address	name	size	file	score
 0X121710	RefOpMap	552	splice-bif_120f80/RefOpMap.cpp	4
 0X1222C8	RefOpGetElement	248	splice-bif_120f80/RefOpGetElement.cpp	23
 0X122730	func_00122730	64	splice-bif_120f80/fun_00122730.c	14
-0X122770	RefOpVectorCrossProduct	96	splice-bif_120f80/RefOpVectorCrossProduct.c	10
 0X1227D0	func_001227D0	64	splice-bif_120f80/fun_001227d0.c	16
-0X122B08	RefOpVectorProjectNormal	104	splice-bif_120f80/RefOpVectorProjectNormal.c	13
-0X122B70	RefOpVectorProjectTangent	112	splice-bif_120f80/RefOpVectorProjectTangent.c	14
 0X122CE0	RefOpVectorRadianNormal	256	splice-bif_120f80/RefOpVectorRadianNormal.cpp	1
 0X122F00	RefOpMatrixInterpolateRotate	312	splice-bif_120f80/RefOpMatrixInterpolateRotate.c	85
 0X1242B8	func_001242B8	560	splice-bif-splice-eval/fun_001242b8.c	111
@@ -43,7 +40,6 @@ address	name	size	file	score
 0X1272E0	RefEvalApply	1368	splice-eval-splice-frame/RefEvalApply.cpp	53
 0X12D220	GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR	696	lookat/GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR.c	145
 0X12D508	GetActbankRotationGoal	848	new_12d508/GetActbankRotationGoal.c	190
-0X12D958	GetActadjGoal	120	new_12d508/GetActadjGoal.c	24
 0X12D9D0	GetActadjPositionGoal	96	new_12d508/GetActadjPositionGoal.c	20
 0X12E120	func_0012E120	208	alo-missile/fun_0012e120.c	50
 0X12F2A8	CAseg_LoadFromBrx	744	aseg/CAseg_LoadFromBrx.cpp	6
@@ -53,7 +49,6 @@ address	name	size	file	score
 0X135940	PresetBentleyAccel	264	bbmark-blend/PresetBentleyAccel.cpp	6
 0X136870	FBentleyCanUseGadget	440	bbmark-blend/FBentleyCanUseGadget.cpp	21
 0X137248	PresetJtOrbitAccel	664	bbmark-blend/PresetJtOrbitAccel.c	193
-0X1375D0	bevy_player_p25_1375d0	432	bbmark-blend/bevy_player_p25_1375d0.c	103
 0X137A30	EnsureAsegBlendDynamic	1416	bbmark-blend/EnsureAsegBlendDynamic.cpp	139
 0X138660	EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3	784	ac_138660/EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3.cpp	53
 0X138970	EvaluateAcpbl	560	ac-blip/EvaluateAcpbl.cpp	39
@@ -70,7 +65,6 @@ address	name	size	file	score
 0X13DA18	LoadSwFromBrx	1384	new_13d8b8/LoadSwFromBrx.cpp	7
 0X13E818	LoadOptionFromBrx	4088	new_13d8b8/LoadOptionFromBrx.cpp	139
 0X13FB40	LoadSwObjectsFromBrx	728	new_13f888/LoadSwObjectsFromBrx.cpp	24
-0X140C30	func_00140C30	88	new_13f888/fun_00140c30.c	6
 0X140F90	HandleJtMessage	1528	new_13f888/HandleJtMessage.c	249
 0X1428D8	GetJtFocusScore	544	new_13f888/GetJtFocusScore.c	136
 0X143220	PredictLoLead	192	new_13f888/PredictLoLead.c	40
@@ -80,7 +74,6 @@ address	name	size	file	score
 0X144BC8	GoalFollowCrvVjoy_FillVjoy	600	new_144b58/GoalFollowCrvVjoy_FillVjoy.c	119
 0X145DB0	func_00145DB0	696	new_144b58/fun_00145db0.c	187
 0X1462A8	func_001462A8	696	new_144b58/fun_001462a8.c	187
-0X1467A0	func_001467A0	888	new_144b58/fun_001467a0.cpp	2
 0X1477D8	UpdateWipe	1096	new_144b58/UpdateWipe.cpp	66
 0X147F40	func_00147F40	960	new_147f40/fun_00147f40.c	278
 0X148300	func_00148300	456	new_147f40/fun_00148300.cpp	40
@@ -97,14 +90,12 @@ address	name	size	file	score
 0X14EA08	FFindCmClearInterval	360	cm_14e270/FFindCmClearInterval.cpp	52
 0X14EB70	FindCmClosestClearPos	560	cm_14e270/FindCmClosestClearPos.c	131
 0X14EDA0	SquishCmEye	656	cm_14e270/SquishCmEye.c	154
-0X14F040	SvSquishCmEyeConstraint	208	cm_14e270/SvSquishCmEyeConstraint.c	48
+0X14F040	SvSquishCmEyeConstraint	208	cm_14e270/SvSquishCmEyeConstraint.cpp	6
 0X14F110	ClipCmEye	344	cm_14e270/ClipCmEye.c	110
 0X14F268	ConvertCmScreenToWorld	160	cm_14e270/ConvertCmScreenToWorld.c	39
 0X14F478	bevy_camera_cm_14f478	104	cm_14e270/bevy_camera_cm_14f478.c	22
 0X14F850	FInsideCmFrustrum	72	cm_14e270/FInsideCmFrustrum.c	17
 0X14F898	FInsideCmMrd	152	cm_14e270/FInsideCmMrd.c	20
-0X14FE58	PosCplookAnchor	112	tn-rip/PosCplookAnchor.c	28
-0X14FEC8	PosCplookEye	112	tn-rip/PosCplookEye.c	18
 0X151340	bevy_camera_looks_update	720	tn-rip/bevy_camera_looks_update.c	179
 0X151700	bevy_camera_policy_update	456	tn-rip/bevy_camera_policy_update.c	140
 0X151950	UpdateCpattach	672	rip/UpdateCpattach.c	161
@@ -181,6 +172,7 @@ address	name	size	file	score
 0X181B60	SwarmGroup_LayoutBands	336	pzo-hide/SwarmGroup_LayoutBands.cpp	38
 0X181F60	Swarm_Update	608	pzo-hide/Swarm_Update.c	134
 0X1821C0	Swarm_Render	520	pzo-hide/Swarm_Render.c	159
+0X1823C8	Swarm_AddSoCustomXps	824	pzo-hide/Swarm_AddSoCustomXps.cpp	17
 0X1828A8	Swarm_FTakeHit	304	pzo-hide/Swarm_FTakeHit.c	38
 0X1830D8	AttachCrv_GetPosFromParam	320	pzo-hide/AttachCrv_GetPosFromParam.c	79
 0X183218	AttachCrv_GetRandomPos	296	pzo-hide/AttachCrv_GetRandomPos.c	66
@@ -195,7 +187,6 @@ address	name	size	file	score
 0X186A50	SolveIkLimb	1160	binoc-joy/SolveIkLimb.c	274
 0X187768	GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM	560	joy_187030/GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM.cpp	29
 0X188960	PresetSlyAccel	872	joy-jt/PresetSlyAccel.cpp	188
-0X188E78	AdjustSlyXpVelocity	168	joy-jt/AdjustSlyXpVelocity.c	28
 0X189618	UpdateJtBalance	1576	joy-jt/UpdateJtBalance.c	322
 0X189C40	RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG	648	jt_189c40/RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG.c	158
 0X189EC8	FMatchJtXmg	512	jt_189c40/FMatchJtXmg.c	107
@@ -240,16 +231,13 @@ address	name	size	file	score
 0X19E1E0	UpdateJtActivePipe	1904	new_19e110/UpdateJtActivePipe.cpp	60
 0X19EA00	func_0019EA00	96	new_19e110/fun_0019ea00.c	20
 0X1A0300	BuildPlainBlend	336	jp-stepzap/BuildPlainBlend.cpp	6
-0X1A0450	SolvePlainBlendWeights	720	jp-stepzap/SolvePlainBlendWeights.c	163
 0X1A0720	SetJtGoalVelocityFromStick	672	jp-stepzap/SetJtGoalVelocityFromStick.c	166
-0X1A0B40	SetJtZapState	1368	jp-stepzap/SetJtZapState.cpp	11
 0X1A16C8	ZapKnockback	728	new_1a1148/ZapKnockback.c	177
 0X1A19A0	ZapTakeDamage	1480	new_1a1148/ZapTakeDamage.c	368
 0X1A2230	ZapFInvulnerable	296	ub-light/ZapFInvulnerable.cpp	6
 0X1A2460	UpdateJtWater	808	ub-light/UpdateJtWater.cpp	31
 0X1A2788	FFindWaterSurface	296	ub-light/FFindWaterSurface.c	75
 0X1A28B0	func_001A28B0	456	ub-light/fun_001a28b0.c	136
-0X1A3B80	AddLightToBspRegions	384	light-stepguard/AddLightToBspRegions.c	92
 0X1A3D00	AddLightToSw	392	light-stepguard/AddLightToSw.cpp	56
 0X1A4258	func_001A4258	544	light-stepguard/fun_001a4258.c	132
 0X1A4478	func_001A4478	1632	light-stepguard/fun_001a4478.c	399
@@ -262,9 +250,8 @@ address	name	size	file	score
 0X1A81F8	ClsgClipSoBspEdges	536	sw-mark/ClsgClipSoBspEdges.cpp	16
 0X1A8410	CategorizeAlsg__FiP3LSGPiT2PP3LSGT4	680	mark/CategorizeAlsg__FiP3LSGPiT2PP3LSGT4.cpp	44
 0X1A86B8	CplsgFindEdgePath__FP4SURFiiP3LSGPP3LSG	312	mark/CplsgFindEdgePath__FP4SURFiiP3LSGPP3LSG.cpp	36
+0X1A87F0	MarkSoEmbeddedContacts	864	mark/MarkSoEmbeddedContacts.cpp	5
 0X1A9108	bevy_physics_sphere_1a9108	704	mark/bevy_physics_sphere_1a9108.c	169
-0X1A9B28	MarkSoContactsSphereBsp	280	mark-memcard/MarkSoContactsSphereBsp.c	65
-0X1A9C40	MarkSoContactsSphereSphere	248	mark-memcard/MarkSoContactsSphereSphere.c	60
 0X1A9D38	MarkSoContactsSweptPoints	680	mark-memcard/MarkSoContactsSweptPoints.c	148
 0X1AA1D8	PxpMarkSwContactsRoot	1608	mark-memcard/PxpMarkSwContactsRoot.c	324
 0X1AB868	CreateSaveFilesOnCard	424	memcard/CreateSaveFilesOnCard.cpp	1
@@ -275,7 +262,6 @@ address	name	size	file	score
 0X1B1160	SteerSlotSoAlongCrv	456	ac-rog/SteerSlotSoAlongCrv.c	107
 0X1B1900	SenseSlotSoTargetState	312	ac-rog/SenseSlotSoTargetState.c	63
 0X1B20B8	PresetGroundmissAccel	312	new_1b20b8/PresetGroundmissAccel.c	74
-0X1B2398	PosPredictMissileTarget	208	missile-mpeg/PosPredictMissileTarget.c	41
 0X1B2FD8	CbWrite__15CQueueOutputIpuiPv	96	mpeg/CbWrite__15CQueueOutputIpuiPv.c	23
 0X1B50B0	UpdateMurray	720	mpeg-memcard/UpdateMurray.cpp	12
 0X1B6078	SetMurrayState	1712	mpeg-memcard/SetMurrayState.c	387
@@ -283,10 +269,8 @@ address	name	size	file	score
 0X1B70A0	FMurrayTryGrabGuard	528	mpeg-memcard/FMurrayTryGrabGuard.c	85
 0X1B72B0	func_001B72B0	1104	mpeg-memcard/fun_001b72b0.cpp	149
 0X1B7970	ThrowMurrayObject	264	mpeg-memcard/ThrowMurrayObject.c	55
-0X1B7A78	StartMurrayThrow	112	mpeg-memcard/StartMurrayThrow.c	23
 0X1B86B0	SetMurrayAttackState	648	mpeg-memcard/SetMurrayAttackState.c	125
 0X1B8B70	MoveMurrayAttack	448	mpeg-memcard/MoveMurrayAttack.c	101
-0X1B90B8	func_001B90B8	120	mpeg-memcard/fun_001b90b8.c	19
 0X1BC208	CmpPosXy	112	new_1bc198/CmpPosXy.c	20
 0X1BC278	OrientXy	128	new_1bc198/OrientXy.c	38
 0X1BC2F8	func_001BC2F8	568	new_1bc198/fun_001bc2f8.c	150
@@ -307,7 +291,6 @@ address	name	size	file	score
 0X1C3A08	func_001C3A08	128	new_1c3958/fun_001c3a08.c	25
 0X1C3A88	func_001C3A88	296	new_1c3958/fun_001c3a88.c	57
 0X1C4768	bevy_player_p14_1c4768	216	new_1c3df8/bevy_player_p14_1c4768.c	53
-0X1C4AF8	func_001C4AF8	224	new_1c3df8/fun_001c4af8.c	47
 0X1C5148	ProjectDprizeTransform	1064	new_1c3df8/ProjectDprizeTransform.c	246
 0X1C5B20	func_001C5B20	504	new_1c3df8/fun_001c5b20.c	120
 0X1C6DE8	func_001C6DE8	496	new_1c3df8/fun_001c6de8.c	132
@@ -319,7 +302,6 @@ address	name	size	file	score
 0X1CA118	LO_SetCloneId	496	new_1c90d0/LO_SetCloneId.cpp	19
 0X1CAA60	ReleaseLease	896	new_1c90d0/ReleaseLease.cpp	13
 0X1CAEC8	PleaseAcquire	904	new_1c90d0/PleaseAcquire.cpp	45
-0X1CBB58	func_001CBB58	80	new_1c90d0/fun_001cbb58.c	15
 0X1CBBA8	func_001CBBA8	432	new_1c90d0/fun_001cbba8.c	99
 0X1CC5E8	func_001CC5E8	960	new_1c90d0/fun_001cc5e8.cpp	61
 0X1CCAC0	Carry_SetState	456	new_1c90d0/Carry_SetState.cpp	48
@@ -336,7 +318,6 @@ address	name	size	file	score
 0X1CFE88	ProjectMatchTransform__FP5MATCHf	432	rip_1cf0a0/ProjectMatchTransform__FP5MATCHf.cpp	91
 0X1D0630	RenderSmack	464	rip_1cf0a0/RenderSmack.c	102
 0X1D09A0	ProjectLeafTransform__FP4LEAFf	600	rip_1cf0a0/ProjectLeafTransform__FP4LEAFf.c	146
-0X1D0E48	InitBublet__FP6BUBLETP6VECTORfP2SO	112	rip_1cf0a0/InitBublet__FP6BUBLETP6VECTORfP2SO.c	17
 0X1D0EB8	ProjectBubletTransform__FP6BUBLETf	560	rip_1cf0a0/ProjectBubletTransform__FP6BUBLETf.c	115
 0X1D19A8	UpdateVehicle	1960	rip-rumble/UpdateVehicle.cpp	22
 0X1D2490	func_001D2490	384	rip-rumble/fun_001d2490.c	86
@@ -384,7 +365,6 @@ address	name	size	file	score
 0X1F6068	CSo_Clone	1672	so_1f58f0/CSo_Clone.cpp	64
 0X1F6C08	EnsureSogeomLvo	752	so_1f58f0/EnsureSogeomLvo.cpp	41
 0X1F72F8	FPointInAloParts	280	so-sm/FPointInAloParts.c	77
-0X1F9240	func_001F9240	464	new_1f88d8/fun_001f9240.c	131
 0X1F9C48	SleepSo	552	new_1f88d8/SleepSo.c	144
 0X1F9E70	bevy_physics_driver_1f9e70	1208	new_1f88d8/bevy_physics_driver_1f9e70.c	335
 0X1FA328	func_001FA328	512	new_1f88d8/fun_001fa328.c	100
@@ -392,15 +372,9 @@ address	name	size	file	score
 0X1FA810	ApplyConstrLocal	352	new_1f88d8/ApplyConstrLocal.c	82
 0X1FA970	ApplyConstr	144	new_1f88d8/ApplyConstr.c	29
 0X1FAA00	DvFromImpulse	72	new_1f88d8/DvFromImpulse.c	18
-0X1FAA48	DwFromImpulseAtPos	80	new_1f88d8/DwFromImpulseAtPos.c	15
-0X1FAB78	AddSoImpulseAtPos	184	new_1f88d8/AddSoImpulseAtPos.c	40
-0X1FAC30	AddSoAcceleration	104	new_1f88d8/AddSoAcceleration.c	20
-0X1FAC98	AddSoAngularAcceleration	104	new_1f88d8/AddSoAngularAcceleration.c	20
-0X1FAD00	AdjustSoXpVelocity	208	new_1f88d8/AdjustSoXpVelocity.c	50
 0X1FB778	CalculateVolPan	360	sound/CalculateVolPan.c	77
 0X1FC510	StartStreamAmb	392	new_1fbf20/StartStreamAmb.cpp	77
 0X1FEA60	SetSndbankVolumeFactor	912	light-button/SetSndbankVolumeFactor.cpp	57
-0X1FF4F0	func_001FF4F0	72	button-spliceobj/fun_001ff4f0.c	13
 0X201620	LoadSprBuf__Fie	384	sprbuf/LoadSprBuf__Fie.cpp	45
 0X202378	ProbeReconTargetVisibility	456	sprbuf-stepguard/ProbeReconTargetVisibility.c	92
 0X202540	PickReconTarget	440	sprbuf-stepguard/PickReconTarget.c	98
@@ -409,7 +383,6 @@ address	name	size	file	score
 0X203D00	func_00203D00	264	new_203790/fun_00203d00.c	54
 0X203E08	UpdateStepPhys__FP4STEP	408	step/UpdateStepPhys__FP4STEP.cpp	29
 0X2044B0	AdjustStepXpVelocity	432	new_204250/AdjustStepXpVelocity.c	105
-0X2046F0	func_002046F0	80	new_204250/fun_002046f0.c	15
 0X2048C8	bevy_physics_motor_2048c8	512	new_204250/bevy_physics_motor_2048c8.cpp	18
 0X204AC8	AddStepCustomXps	408	new_204250/AddStepCustomXps.c	79
 0X204DA8	SetStepGravityRatio__FP4STEPf	144	step_204ca8/SetStepGravityRatio__FP4STEPf.c	26
@@ -423,10 +396,8 @@ address	name	size	file	score
 0X209618	func_00209618	336	step-rwm/fun_00209618.c	73
 0X20A168	NCompareHitfxForGuard	304	step-rwm/NCompareHitfxForGuard.c	43
 0X20A818	func_0020A818	400	rwm-steprun/fun_0020a818.c	108
-0X20ACC0	func_0020ACC0	120	rwm-steprun/fun_0020acc0.c	8
 0X20B140	func_0020B140	208	rwm-steprun/fun_0020b140.cpp	9
 0X20B868	PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL	624	steprun/PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL.cpp	5
-0X20BAD8	CalculateBlrunV	112	steprun-stream/CalculateBlrunV.c	26
 0X20BB58	SetRunBlendU	176	steprun-stream/SetRunBlendU.c	39
 0X20BD88	LoadJumpAnim	504	steprun-stream/LoadJumpAnim.cpp	4
 0X20C2F8	SetJumperState	1024	steprun-stream/SetJumperState.cpp	69
@@ -459,10 +430,8 @@ address	name	size	file	score
 0X224698	PresetGadgetObjAccel	392	new_2241d8/PresetGadgetObjAccel.c	77
 0X224EC8	SetGadgetObjState	1048	new_2241d8/SetGadgetObjState.c	212
 0X225300	UpdateDysh	712	new_225300/UpdateDysh.c	146
-0X2255C8	func_002255C8	152	new_225300/fun_002255c8.c	33
 0X225660	SetDyshState	544	new_225300/SetDyshState.c	102
 0X2267C0	UpdateSwPaused	416	new_225aa8/UpdateSwPaused.cpp	15
-0X227C90	func_00227C90	144	new_2271f8/fun_00227c90.c	20
 0X228C18	LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4	264	mat_228c18/LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4.cpp	24
 0X228E50	UpdateWater	1160	water-sw/UpdateWater.c	255
 0X229468	UGetWaterSubmerged	536	water-sw/UGetWaterSubmerged.c	113
@@ -477,7 +446,6 @@ address	name	size	file	score
 0X22FF40	ConvertXfMatrix4	216	alo-lo/ConvertXfMatrix4.cpp	9
 0X2303A0	SetXfKind	504	alo-lo/SetXfKind.cpp	24
 0X230710	PredictXfLocal	728	alo-lo/PredictXfLocal.c	238
-0X231468	GetXfmVelocity	104	lo-sdk/GetXfmVelocity.c	20
 0X2314D0	GetXfmAngularVelocity	128	lo-sdk/GetXfmAngularVelocity.c	31
 0X232380	func_00232380	40	sdk/fun_00232380.cpp	9
 0X2324C8	func_002324C8	56	sdk/fun_002324c8.cpp	13

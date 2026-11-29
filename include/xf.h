@@ -49,7 +49,10 @@ struct XF {
     /* 0xE0 */ QW field_0xE0;          /* LoadAloFromBrx (set to the first goal), SnapAsega (a bezier control point after velGoal); the acr
                                           functions (func_0012B738, func_0012BBD0, func_0012C768) store a key's position here and compare
                                           posGoal with it */
-    /* 0xF0 */ s32 accel[3];           /* ProjectSoTransform clears it for a dynamic kind (reached through SO::pxfLinear) */
+    union {
+        /* 0xF0 */ s32 accel[3];       /* ProjectSoTransform clears it for a dynamic kind (reached through SO::pxfLinear) */
+        /* 0xF0 */ QW accelQ;          /* AddSoAcceleration, AddSoAngularAcceleration, AddSoImpulseAtPos add a quadword to it (lq/sq) */
+    };
 };
 typedef struct XF XF;
 

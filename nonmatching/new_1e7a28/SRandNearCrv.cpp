@@ -1,6 +1,5 @@
 #include "sly2.h"
-// Sqrt: sqrt.s with an early-clobber output (=&f); retail's helper keeps the result out of the operand's register.
-static inline float Sqrt(float x) { float r; asm volatile("sqrt.s %0, %1" : "=&f"(r) : "f"(x)); return r; }
+#include "ps2inline.h"
 struct CRV { char pad0[0xE4]; int closed; };
 extern "C" {
 float SMaxCrv(CRV *);

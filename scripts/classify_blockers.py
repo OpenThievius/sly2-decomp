@@ -140,9 +140,55 @@ def uses_vu_class(lines):
     return any(VU_CLASS_CONSTRUCTOR.search(line) for line in lines)
 
 
+HELPER_HEADERS_FOR_COVERAGE = ('vu0inline.h', 'vu0class.h', 'ps2inline.h')
+HELPER_COVERED_MAX_INSTRUCTIONS = 200  # about 800 bytes: 100 from the pilot of 2026-11-29 (15 of 18 reached 0), 200 after waves c14 and c15 (13 of 15 and 12 of 25); 300 adds only 5 functions more
+# the instructions GCC emits itself around a `"j"` operand (the moves between a general or FP register and a VU0 register, and the VU0 loads and stores)
+COMPILER_MOVES = {'lqc2', 'sqc2', 'qmtc2.ni', 'qmfc2.ni', 'qmtc2', 'qmfc2', 'ctc2', 'cfc2', 'por', 'lq', 'sq', 'mtc1', 'mfc1'}
+_HELPER_SEQUENCES = None
+
+
+def helper_sequences():
+    """The mnemonic sequences of the shared helpers' asm blocks (include/vu0inline.h, vu0class.h, ps2inline.h), longest first."""
+    global _HELPER_SEQUENCES
+    if _HELPER_SEQUENCES is None:
+        found = set()
+        for name in HELPER_HEADERS_FOR_COVERAGE:
+            with open(os.path.join(ROOT, 'include', name), encoding='utf-8') as handle:
+                text = handle.read()
+            for match in re.finditer(r'asm(?:\s+volatile)?\("((?:[^"\\]|\\.)*)"', text):
+                block = match.group(1).replace('\\n', '\n').replace('\\t', ' ')
+                sequence = tuple(line.split()[0] for line in block.split('\n') if line.strip())
+                if sequence:
+                    found.add(sequence)
+        _HELPER_SEQUENCES = sorted(found, key=lambda sequence: -len(sequence))
+    return _HELPER_SEQUENCES
+
+
+def helper_covered(mnemonics):
+    """True when every VU0 arithmetic instruction of the function lies inside a sequence one shared helper emits (the loads, stores and moves
+    around them are the compiler's). Mnemonics carry their field masks (`vmul.xyz`), so `vmul.xyz` is not covered by a helper that only emits
+    `vmul.xyzw`; operands are not compared (the pilot of 2026-11-29: 15 of 18 covered functions reached 0)."""
+    arithmetic = [mnemonic for mnemonic in mnemonics if VU.match(mnemonic) and mnemonic not in COMPILER_MOVES]
+    index = 0
+    while index < len(arithmetic):
+        for sequence in helper_sequences():
+            if tuple(arithmetic[index:index + len(sequence)]) == sequence:
+                index += len(sequence)
+                break
+        else:
+            return False
+    return True
+
+
 def is_inline(lines, mnemonics):
-    """True for compiled C that only needs shared helpers: framed, and at most INLINE_SHARE special instructions, or one that builds VU_VECTOR temporaries."""
-    return framed(lines) and (special_share(mnemonics) <= INLINE_SHARE or uses_vu_class(lines))
+    """True for compiled C that only needs shared helpers: framed, and at most INLINE_SHARE special instructions, or one that builds VU_VECTOR
+    temporaries, or (ruled 2026-11-29) a small VU0 function whose arithmetic every shared helper already emits (helper_covered)."""
+    if not framed(lines):
+        return False
+    if special_share(mnemonics) <= INLINE_SHARE or uses_vu_class(lines):
+        return True
+    only_vu = not any(MMI.match(mnemonic) or SYSTEM.match(mnemonic) for mnemonic in mnemonics)
+    return only_vu and kind_of(mnemonics) == 'vu' and len(mnemonics) <= HELPER_COVERED_MAX_INSTRUCTIONS and helper_covered(mnemonics)
 
 
 def handwritten():

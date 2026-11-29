@@ -1465,7 +1465,7 @@ class BlockerTests(unittest.TestCase):
         self.assertTrue(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
 
     def test_a_framed_function_over_the_cutoff_stays_a_blocker(self):
-        lines = self.framed_function(['vadd.xyzw  $vf1, $vf2, $vf3'] * 5, 20)
+        lines = self.framed_function(['vftoi4.xyzw $vf1, $vf2'] * 5, 20)
         self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
 
     def test_a_framed_function_that_builds_vu_vector_temporaries_is_inline_over_the_cutoff(self):
@@ -1474,6 +1474,24 @@ class BlockerTests(unittest.TestCase):
 
     def test_a_frameless_function_that_builds_vu_vector_temporaries_stays_a_blocker(self):
         lines = self.lines(['vadd.xyzw  $vf1, $vf2, $vf3', 'jal        func_002564B8', 'jr         $ra', 'nop'])
+        self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
+
+    def test_a_small_framed_function_whose_vu_arithmetic_a_helper_emits_is_inline_over_the_cutoff(self):
+        lines = self.framed_function(['lqc2       $vf1, 0x0($a0)', 'vsub.xyzw  $vf1, $vf2, $vf1', 'sqc2       $vf1, 0x0($a1)'] * 6, 4)
+        self.assertGreater(classify_blockers.special_share(classify_blockers.mnemonics_of(lines)), classify_blockers.INLINE_SHARE)
+        self.assertTrue(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
+
+    def test_a_vu_instruction_no_helper_emits_keeps_the_function_a_blocker(self):
+        lines = self.framed_function(['vftoi4.xyzw $vf1, $vf2'] * 6, 4)
+        self.assertFalse(classify_blockers.helper_covered(classify_blockers.mnemonics_of(lines)))
+        self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
+
+    def test_a_helper_covered_function_over_the_size_cap_stays_a_blocker(self):
+        lines = self.framed_function(['vsub.xyzw  $vf1, $vf2, $vf1'] * 30, classify_blockers.HELPER_COVERED_MAX_INSTRUCTIONS)
+        self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
+
+    def test_a_covered_vu_function_with_an_mmi_instruction_stays_a_blocker(self):
+        lines = self.framed_function(['vsub.xyzw  $vf1, $vf2, $vf1'] * 6 + ['pextuw     $v1, $zero, $v0'], 4)
         self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
 
     def test_a_frameless_function_stays_a_blocker(self):

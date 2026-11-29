@@ -883,6 +883,7 @@ address	name	size	file	whole_file	symbol
 0X118510	CreateSharedSlotheaps_118510	308	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CreateSharedSlotheaps_118510
 0X118648	func_00118648	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118648
 0X118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	636	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PruneBsp__FP3BSPP6VECTORfPP3BSP
+0X119090	PcgtPointInCbsp	340	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PcgtPointInCbsp
 0X1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	284	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	CloneBspc
 0X1193C0	SetPlane	12	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	SetPlane
 0X119488	bsp__static_initialization_and_destruction_0	308	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	bsp__static_initialization_and_destruction_0
@@ -936,7 +937,9 @@ address	name	size	file	whole_file	symbol
 0X11B7E0	LoadLookAtMatrix	72	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	LoadLookAtMatrix
 0X11BC88	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1	108	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1
 0X11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	704	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR
+0X11BFB8	DecomposeRotateMatrix	56	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	DecomposeRotateMatrix
 0X11C1D8	TransposeMatrix4	56	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	TransposeMatrix4
+0X11C288	func_0011C288	104	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	func_0011C288
 0X11C2F0	FInvertMatrix4__FP7MATRIX4T0	40	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	FInvertMatrix4__FP7MATRIX4T0
 0X11C3D0	CalculateDmat4	116	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	CalculateDmat4
 0X11C448	BuildSimpleProjectionMatrix__FffffffP7MATRIX4	172	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	BuildSimpleProjectionMatrix
@@ -1045,6 +1048,10 @@ address	name	size	file	whole_file	symbol
 0X122650	RefOpAtan__FiP4CRefP6CFrame	48	splice-bif/RefOpAtan__FiP4CRefP6CFrame.cpp		
 0X122680	RefOpRadNormalize__FiP4CRefP6CFrame	48	splice-bif/RefOpRadNormalize__FiP4CRefP6CFrame.cpp		
 0X1226B0	RefOpAtan2	124	splice-bif/RefOpAtan2.cpp		
+0X122770	RefOpVectorCrossProduct	92	splice-bif/RefOpVectorCrossProduct.cpp		
+0X1228F0	RefOpVectorDistanceSquared	200	splice-bif/RefOpVectorDistanceSquared.cpp		
+0X122B08	RefOpVectorProjectNormal	104	splice-bif/RefOpVectorProjectNormal.cpp		
+0X122B70	RefOpVectorProjectTangent	108	splice-bif/RefOpVectorProjectTangent.cpp		
 0X122BE0	RefOpVectorBallisticVelocity	256	splice-bif/RefOpVectorBallisticVelocity.cpp		
 0X122DE0	RefOpMatrixTranspose	92	splice-bif/RefOpMatrixTranspose.cpp		
 0X122E40	RefOpMatrixInvert	92	splice-bif/RefOpMatrixInvert.cpp		
@@ -1291,6 +1298,7 @@ address	name	size	file	whole_file	symbol
 0X12D858	ActivateActadj	52	new_12d508/ActivateActadj.cpp		
 0X12D890	DeactivateActadj	68	new_12d508/DeactivateActadj.cpp		
 0X12D8D8	ReselectActadj	124	new_12d508/ReselectActadj.cpp		
+0X12D958	GetActadjGoal	116	new_12d508/GetActadjGoal.cpp		
 0X12DB50	PactNewForXf	92	new_12d508/PactNewForXf.cpp		
 0X12DBB0	CreateXfActadj	100	new_12d508/CreateXfActadj.cpp		
 0X12DC18	func_0012DC18	136	new_12d508/fun_0012dc18.cpp		
@@ -1488,8 +1496,10 @@ address	name	size	file	whole_file	symbol
 0X1371C8	bevy_player_p25_1371c8	76	bbmark-blend/bevy_player_p25_1371c8.cpp		
 0X137218	bevy_player_p25_137218	44	bbmark-blend/bevy_player_p25_137218.c		
 0X1374E0	func_001374E0	16	bbmark-blend/fun_001374e0.cpp		
-0X137780	StaticInitSlotheaps_137780	308	bbmark-blend/bbmark_blend_1374f0.c	bbmark-blend/bbmark_blend_1374f0.c	StaticInitSlotheaps_137780
-0X1378B8	func_001378B8	32	bbmark-blend/bbmark_blend_1374f0.c	bbmark-blend/bbmark_blend_1374f0.c	func_001378B8
+0X1374F0	bevy_player_p25_1374f0	224	bbmark-blend/bbmark_blend_1374f0.cpp	bbmark-blend/bbmark_blend_1374f0.cpp	bevy_player_p25_1374f0
+0X1375D0	bevy_player_p25_1375d0	432	bbmark-blend/bbmark_blend_1374f0.cpp	bbmark-blend/bbmark_blend_1374f0.cpp	bevy_player_p25_1375d0
+0X137780	StaticInitSlotheaps_137780	308	bbmark-blend/bbmark_blend_1374f0.cpp	bbmark-blend/bbmark_blend_1374f0.cpp	StaticInitSlotheaps_137780
+0X1378B8	func_001378B8	32	bbmark-blend/bbmark_blend_1374f0.cpp	bbmark-blend/bbmark_blend_1374f0.cpp	func_001378B8
 0X1378D8	StaticInitSlotheaps_1378d8	308	bbmark-blend/bbmark_blend_1378d8.c	bbmark-blend/bbmark_blend_1378d8.c	StaticInitSlotheaps_1378d8
 0X137A10	func_00137A10	32	bbmark-blend/bbmark_blend_1378d8.c	bbmark-blend/bbmark_blend_1378d8.c	func_00137A10
 0X137FB8	FillBlAmrsg__FiiPviiP3OID	312	blend/FillBlAmrsg_file.cpp	blend/FillBlAmrsg_file.cpp	FillBlAmrsg
@@ -1597,6 +1607,7 @@ address	name	size	file	whole_file	symbol
 0X140750	func_00140750	616	new_13f888/fun_00140750.cpp		
 0X1409B8	func_001409B8	44	new_13f888/fun_001409b8.c		
 0X1409E8	func_001409E8	272	new_13f888/fun_001409e8.cpp		
+0X140C30	func_00140C30	84	new_13f888/fun_00140c30.cpp		
 0X140C88	func_00140C88	116	new_13f888/fun_00140c88.c		
 0X140D00	func_00140D00	108	new_13f888/fun_00140d00.cpp		
 0X140D70	func_00140D70	60	new_13f888/fun_00140d70.c		
@@ -1708,6 +1719,7 @@ address	name	size	file	whole_file	symbol
 0X1466F0	func_001466F0	104	new_144b58/fun_001466f0.cpp		
 0X146758	func_00146758	56	new_144b58/fun_00146758.c		
 0X146790	GoalPartnerAttackSly_FIdle	16	new_144b58/GoalPartnerAttackSly_FIdle.c		
+0X1467A0	func_001467A0	884	new_144b58/fun_001467a0.cpp		
 0X146E18	func_00146E18	124	new_144b58/new_144b58_146e18.cpp	new_144b58/new_144b58_146e18.cpp	func_00146E18
 0X146E98	func_00146E98	72	new_144b58/new_144b58_146e18.cpp	new_144b58/new_144b58_146e18.cpp	func_00146E98
 0X146EE0	func_00146EE0	56	new_144b58/new_144b58_146e18.cpp	new_144b58/new_144b58_146e18.cpp	func_00146EE0
@@ -1866,6 +1878,7 @@ address	name	size	file	whole_file	symbol
 0X14E920	ResetCmAdjust__FP2CMP2SOP6CPDEFI	72	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	ResetCmAdjust__FP2CMP2SOP6CPDEFI
 0X14E968	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	160	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	GetCmCpdefi__FP2CMP2SOfP6CPDEFI
 0X14F030	func_0014F030	12	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	func_0014F030
+0X14F308	ConvertCmWorldToScreen	180	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	ConvertCmWorldToScreen
 0X14F3C8	func_0014F3C8	96	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	func_0014F3C8
 0X14F428	SetCmMat	80	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	SetCmMat
 0X14F4E0	func_0014F4E0	192	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	func_0014F4E0
@@ -1901,6 +1914,8 @@ address	name	size	file	whole_file	symbol
 0X14FDC0	UpdateCplcy_thunk	28	tn-rip/UpdateCplcy_thunk.c		
 0X14FDE0	InitCplook	72	tn-rip/InitCplook.c		
 0X14FE28	func_0014FE28	48	tn-rip/fun_0014fe28.c		
+0X14FE58	PosCplookAnchor	112	tn-rip/PosCplookAnchor.cpp		
+0X14FEC8	PosCplookEye	112	tn-rip/PosCplookEye.cpp		
 0X14FF38	ActivateCplook	548	tn-rip/ActivateCplook.cpp		
 0X150160	UpdateCplook	1144	tn-rip/UpdateCplook.cpp		
 0X1505D8	bevy_camera_looks_reset	56	tn-rip/bevy_camera_looks_reset.c		
@@ -1963,6 +1978,7 @@ address	name	size	file	whole_file	symbol
 0X153D58	func_00153D58	88	rip-game/fun_00153d58.cpp		
 0X153DB0	func_00153DB0	44	rip-game/fun_00153db0.c		
 0X153DE0	func_00153DE0	124	rip-game/fun_00153de0.cpp		
+0X153E60	func_00153E60	148	rip-game/fun_00153e60.cpp		
 0X153EF8	func_00153EF8	32	rip-game/fun_00153ef8.cpp		
 0X153F18	AddSensorLo	104	rip-game/AddSensorLo.c		
 0X153F80	RemoveSensorLo	116	rip-game/RemoveSensorLo.cpp		
@@ -2651,6 +2667,7 @@ address	name	size	file	whole_file	symbol
 0X1833E0	AttachCyl_PostLoad	108	pzo-hide/AttachCyl_PostLoad.cpp		
 0X183450	AttachCyl_Clone	72	pzo-hide/AttachCyl_Clone.cpp		
 0X183498	func_00183498	56	unsorted/fun_00183498.c		
+0X183540	AttachCyl_GetPosFromParam	192	pzo-hide/AttachCyl_GetPosFromParam.cpp		
 0X183600	AttachCyl_GetRandomPos	200	pzo-hide/AttachCyl_GetRandomPos.cpp		
 0X1836C8	AttachFlat_Init	44	pzo-hide/AttachFlat_Init.c		
 0X1836F8	AttachFlat_OnAdd	52	pzo-hide/AttachFlat_OnAdd.c		
@@ -2741,6 +2758,7 @@ address	name	size	file	whole_file	symbol
 0X1885B8	LoadSlyFromBrx	80	joy-jt/LoadSlyFromBrx.cpp		
 0X188608	PostSlyLoad	848	joy-jt/PostSlyLoad.cpp		
 0X188CC8	AdjustSlyNewXp	432	joy-jt/AdjustSlyNewXp.cpp		
+0X188E78	AdjustSlyXpVelocity	164	joy-jt/AdjustSlyXpVelocity.cpp		
 0X188F20	HandleSlyMessage	1336	joy-jt/HandleSlyMessage.cpp		
 0X189458	FFaceSlyAimTarget	44	joy-jt/FFaceSlyAimTarget.cpp		
 0X189488	GetSlyExposeMode	108	joy-jt/GetSlyExposeMode.cpp		
@@ -2876,9 +2894,11 @@ address	name	size	file	whole_file	symbol
 0X1A00D0	RemoveSafePointsOfLo	212	jp-stepzap/AddSafePointOnMember_file.cpp	jp-stepzap/AddSafePointOnMember_file.cpp	RemoveSafePointsOfLo
 0X1A01A8	StaticInitSlotheaps_1a01a8	308	jp-stepzap/AddSafePointOnMember_file.cpp	jp-stepzap/AddSafePointOnMember_file.cpp	StaticInitSlotheaps_1a01a8
 0X1A02E0	GlobalCtorSlotheaps_1a02e0	32	jp-stepzap/AddSafePointOnMember_file.cpp	jp-stepzap/AddSafePointOnMember_file.cpp	GlobalCtorSlotheaps_1a02e0
-0X1A09C0	StaticInitSlotheaps_1a09c0	308	jp-stepzap/jp_stepzap_1a0300.c	jp-stepzap/jp_stepzap_1a0300.c	StaticInitSlotheaps_1a09c0
-0X1A0AF8	GlobalCtorSlotheaps_1a0af8	32	jp-stepzap/jp_stepzap_1a0300.c	jp-stepzap/jp_stepzap_1a0300.c	GlobalCtorSlotheaps_1a0af8
+0X1A0450	SolvePlainBlendWeights	716	jp-stepzap/jp_stepzap_1a0300.cpp	jp-stepzap/jp_stepzap_1a0300.cpp	SolvePlainBlendWeights
+0X1A09C0	StaticInitSlotheaps_1a09c0	308	jp-stepzap/jp_stepzap_1a0300.cpp	jp-stepzap/jp_stepzap_1a0300.cpp	StaticInitSlotheaps_1a09c0
+0X1A0AF8	GlobalCtorSlotheaps_1a0af8	32	jp-stepzap/jp_stepzap_1a0300.cpp	jp-stepzap/jp_stepzap_1a0300.cpp	GlobalCtorSlotheaps_1a0af8
 0X1A0B18	InitJtZap	40	jp-stepzap/InitJtZap.cpp		
+0X1A0B40	SetJtZapState	1368	jp-stepzap/SetJtZapState.cpp		
 0X1A1098	PostJtLoadZap__FP2JT	172	stepzap/PostJtLoadZap__FP2JT.cpp		
 0X1A12F0	UpdateZap	104	new_1a1148/UpdateZap.cpp		
 0X1A1358	UpdateZapPost	600	new_1a1148/UpdateZapPost.cpp		
@@ -2934,6 +2954,7 @@ address	name	size	file	whole_file	symbol
 0X1A38A8	ConvertAngleStrength__FffffPfT4	188	light/ConvertAngleStrength__FffffPfT4.cpp		
 0X1A3968	RebuildLight	460	light-stepguard/RebuildLight.cpp		
 0X1A3B38	func_001A3B38	72	light-stepguard/fun_001a3b38.cpp		
+0X1A3B80	AddLightToBspRegions	380	light-stepguard/RemoveLightFromSw_file.cpp	light-stepguard/RemoveLightFromSw_file.cpp	AddLightToBspRegions
 0X1A3E88	RemoveLightFromSw	92	light-stepguard/RemoveLightFromSw_file.cpp	light-stepguard/RemoveLightFromSw_file.cpp	RemoveLightFromSw
 0X1A3EE8	func_001A3EE8	140	light-stepguard/RemoveLightFromSw_file.cpp	light-stepguard/RemoveLightFromSw_file.cpp	func_001A3EE8
 0X1A4AD8	func_001A4AD8	468	light-stepguard/RemoveLightFromSw_file.cpp	light-stepguard/RemoveLightFromSw_file.cpp	func_001A4AD8
@@ -3011,7 +3032,11 @@ address	name	size	file	whole_file	symbol
 0X1A6EE8	FReturnFalseLo	8	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	FReturnFalseLo
 0X1A6EF0	func_001A6EF0	8	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A6EF0
 0X1A6EF8	func_001A6EF8	8	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A6EF8
+0X1A6F00	ConvertAloPos	188	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	ConvertAloPos
+0X1A6FC0	bevy_camera_follow_track_heading_weight	144	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	bevy_camera_follow_track_heading_weight
 0X1A71B0	ConvertAloMat	288	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	ConvertAloMat
+0X1A72D0	ConvertMatPos	120	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	ConvertMatPos
+0X1A7348	ConvertAloVec	104	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	ConvertAloVec
 0X1A73C0	StaticInitSlotheaps_1a73c0	308	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	StaticInitSlotheaps_1a73c0
 0X1A74F8	GlobalCtorSlotheaps_1a74f8	32	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	GlobalCtorSlotheaps_1a74f8
 0X1A7518	main	276	stepguard-sw/main.cpp		
@@ -3024,6 +3049,8 @@ address	name	size	file	whole_file	symbol
 0X1A7E10	FreeSwMqList__FP2SWP2MQ	76	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	FreeSwMqList__FP2SWP2MQ
 0X1A7FC0	RecalcSwXpMovement	276	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	RecalcSwXpMovement
 0X1A80D8	ClsgClipSoAllEdges	284	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	ClsgClipSoAllEdges
+0X1A9B28	MarkSoContactsSphereBsp	276	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	MarkSoContactsSphereBsp
+0X1A9C40	MarkSoContactsSphereSphere	248	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	MarkSoContactsSphereSphere
 0X1A9FE0	PrependMqList	64	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	PrependMqList
 0X1AA020	CloneMqList	140	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	CloneMqList
 0X1AA0B0	MarkSoCustomContacts	296	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	MarkSoCustomContacts
@@ -3197,6 +3224,7 @@ address	name	size	file	whole_file	symbol
 0X1B2048	AddTrigBombCid	40	ac-rog/InitMissile_file.cpp	ac-rog/InitMissile_file.cpp	AddTrigBombCid
 0X1B2070	InitRov__FP3ROV	68	ac-rog/InitMissile_file.cpp	ac-rog/InitMissile_file.cpp	InitRov__FP3ROV
 0X1B21F0	InitTarmiss	52	ac-rog/InitMissile_file.cpp	ac-rog/InitMissile_file.cpp	InitTarmiss
+0X1B2398	PosPredictMissileTarget	208	ac-rog/InitMissile_file.cpp	ac-rog/InitMissile_file.cpp	PosPredictMissileTarget
 0X1B26C8	StaticInitSlotheaps_1b26c8	308	ac-rog/InitMissile_file.cpp	ac-rog/InitMissile_file.cpp	StaticInitSlotheaps_1b26c8
 0X1B2800	GlobalCtorSlotheaps_1b2800	32	ac-rog/InitMissile_file.cpp	ac-rog/InitMissile_file.cpp	GlobalCtorSlotheaps_1b2800
 0X1B2820	func_001B2820	8	missile-mpeg/fun_001b2820.c		
@@ -3253,6 +3281,7 @@ address	name	size	file	whole_file	symbol
 0X1B6BA8	func_001B6BA8	276	mpeg-memcard/fun_001b6ba8.cpp		
 0X1B7000	StartMurrayLift	76	mpeg-memcard/StartMurrayLift.cpp		
 0X1B7050	StartMurrayLiftGuard	76	mpeg-memcard/StartMurrayLiftGuard.cpp		
+0X1B7A78	StartMurrayThrow	108	mpeg-memcard/StartMurrayThrow.cpp		
 0X1B7AE8	func_001B7AE8	192	mpeg-memcard/fun_001b7ae8.cpp		
 0X1B7BA8	ReleaseMurrayObject	376	mpeg-memcard/ReleaseMurrayObject.cpp		
 0X1B7D20	DetachMurrayObject	284	mpeg-memcard/DetachMurrayObject.cpp		
@@ -3274,6 +3303,7 @@ address	name	size	file	whole_file	symbol
 0X1B8938	EndMurrayAttack	80	mpeg-memcard/EndMurrayAttack.cpp		
 0X1B8988	UpdateMurrayAttack	484	mpeg-memcard/UpdateMurrayAttack.cpp		
 0X1B8EC0	func_001B8EC0	500	mpeg-memcard/fun_001b8ec0.cpp		
+0X1B90B8	func_001B90B8	116	mpeg-memcard/fun_001b90b8.cpp		
 0X1B9130	AdjustMurrayNewXp	456	mpeg-memcard/AdjustMurrayNewXp.cpp		
 0X1B92F8	UpdateMurrayLift	240	mpeg-memcard/UpdateMurrayLift.cpp		
 0X1B93E8	SetMurrayLiftState	1176	mpeg-memcard/SetMurrayLiftState.cpp		
@@ -3466,6 +3496,7 @@ address	name	size	file	whole_file	symbol
 0X1C4940	SetSwFocusBase	260	new_1c3df8/SetSwFocusBase.cpp		
 0X1C4A48	PpoSwFocus	20	new_1c3df8/PpoSwFocus.c		
 0X1C4A60	SetSwFocusOverride	152	new_1c3df8/SetSwFocusOverride.cpp		
+0X1C4AF8	func_001C4AF8	224	new_1c3df8/fun_001c4af8.cpp		
 0X1C4BD8	func_001C4BD8	288	new_1c3df8/new_1c3df8_1c4bd8.cpp	new_1c3df8/new_1c3df8_1c4bd8.cpp	func_001C4BD8
 0X1C4CF8	dprize__static_initialization_and_destruction_0	308	new_1c3df8/new_1c3df8_1c4bd8.cpp	new_1c3df8/new_1c3df8_1c4bd8.cpp	dprize__static_initialization_and_destruction_0
 0X1C4E30	func_001C4E30	32	new_1c3df8/new_1c3df8_1c4bd8.cpp	new_1c3df8/new_1c3df8_1c4bd8.cpp	func_001C4E30
@@ -3479,6 +3510,7 @@ address	name	size	file	whole_file	symbol
 0X1C5E48	UpdateDprize	340	new_1c3df8/UpdateDprize.cpp		
 0X1C5FA0	RenderDprizeAll	276	new_1c3df8/RenderDprizeAll.cpp		
 0X1C60B8	SetDprizeDprizes	588	new_1c3df8/SetDprizeDprizes.cpp		
+0X1C6308	func_001C6308	496	new_1c3df8/fun_001c6308.cpp		
 0X1C64F8	func_001C64F8	16	new_1c3df8/fun_001c64f8.cpp		
 0X1C6508	func_001C6508	128	new_1c3df8/fun_001c6508.cpp		
 0X1C6588	func_001C6588	108	new_1c3df8/fun_001c6588.cpp		
@@ -3574,6 +3606,7 @@ address	name	size	file	whole_file	symbol
 0X1CBA20	func_001CBA20	72	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	func_001CBA20
 0X1CBA68	func_001CBA68	88	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	func_001CBA68
 0X1CBAC0	func_001CBAC0	152	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	func_001CBAC0
+0X1CBB58	func_001CBB58	76	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	func_001CBB58
 0X1CBD58	func_001CBD58	308	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	func_001CBD58
 0X1CBE90	StaticInitPipeFile_thunk	32	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	StaticInitPipeFile_thunk
 0X1CBEB0	func_001CBEB0	44	new_1c90d0/new_1c90d0_1cbeb0.cpp	new_1c90d0/new_1c90d0_1cbeb0.cpp	func_001CBEB0
@@ -3625,6 +3658,7 @@ address	name	size	file	whole_file	symbol
 0X1CF578	SubscribeRipObject	72	rip/SubscribeRipObject.c		
 0X1CF5C8	func_001CF5C8	8	rip/fun_001cf5c8.c		
 0X1CF5D0	PostFlyingEmit	68	rip/PostFlyingEmit.cpp		
+0X1CF618	RenderFlying__FP6FLYINGP2CM	148	rip/RenderFlying__FP6FLYINGP2CM.cpp		
 0X1CF968	FBounceFlying__FP6FLYINGP2SOP6VECTORT2	184	rip/FBounceFlying__FP6FLYINGP2SOP6VECTORT2.cpp		
 0X1CFA20	UpdateStuck__FP5STUCKf	28	rip/UpdateStuck__FP5STUCKf.c		
 0X1CFA40	RenderStuck__FP5STUCKP2CM	120	rip/RenderStuck__FP5STUCKP2CM.cpp		
@@ -3643,6 +3677,7 @@ address	name	size	file	whole_file	symbol
 0X1D0CA8	InitDroplet__FP7DROPLETP6VECTORfP2SO	64	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	InitDroplet__FP7DROPLETP6VECTORfP2SO
 0X1D0CE8	PostDropletEmit	60	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	PostDropletEmit
 0X1D0D28	TouchDroplet__FP7DROPLETi	284	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	TouchDroplet__FP7DROPLETi
+0X1D0E48	InitBublet__FP6BUBLETP6VECTORfP2SO	108	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	InitBublet__FP6BUBLETP6VECTORfP2SO
 0X1D10E8	TouchBublet__FP6BUBLETi	28	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	TouchBublet__FP6BUBLETi
 0X1D1108	PostRemitEmit__FP5REMITP5EMITB	88	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	PostRemitEmit__FP5REMITP5EMITB
 0X1D1160	UpdateRemit__FP5REMITf	184	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	UpdateRemit__FP5REMITf
@@ -4348,7 +4383,14 @@ address	name	size	file	whole_file	symbol
 0X1F8E90	func_001F8E90	236	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	func_001F8E90
 0X1F8F80	func_001F8F80	332	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	func_001F8F80
 0X1F90D0	func_001F90D0	364	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	func_001F90D0
+0X1F9240	func_001F9240	460	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	func_001F9240
 0X1F9B20	AddSoGravityAcceleration	296	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	AddSoGravityAcceleration
+0X1FAA48	DwFromImpulseAtPos	80	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	DwFromImpulseAtPos
+0X1FAA98	DwFromTorque	176	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	DwFromTorque
+0X1FAB78	AddSoImpulseAtPos	184	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	AddSoImpulseAtPos
+0X1FAC30	AddSoAcceleration	104	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	AddSoAcceleration
+0X1FAC98	AddSoAngularAcceleration	104	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	AddSoAngularAcceleration
+0X1FAD00	AdjustSoXpVelocity	208	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	AdjustSoXpVelocity
 0X1FADD0	func_001FADD0	68	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	func_001FADD0
 0X1FAE18	StaticInitSlotheaps_1fae18	308	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	StaticInitSlotheaps_1fae18
 0X1FAF50	func_001FAF50	32	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	func_001FAF50
@@ -4455,6 +4497,7 @@ address	name	size	file	whole_file	symbol
 0X1FF438	AddXfmObject	52	button/InitXfmObject_file.cpp	button/InitXfmObject_file.cpp	AddXfmObject
 0X1FF470	RemoveXfmObject	52	button/InitXfmObject_file.cpp	button/InitXfmObject_file.cpp	RemoveXfmObject
 0X1FF4A8	CloneXfmObject	72	button/InitXfmObject_file.cpp	button/InitXfmObject_file.cpp	CloneXfmObject
+0X1FF4F0	func_001FF4F0	72	button/InitXfmObject_file.cpp	button/InitXfmObject_file.cpp	func_001FF4F0
 0X1FF538	button__static_initialization_and_destruction_0	308	button/InitXfmObject_file.cpp	button/InitXfmObject_file.cpp	button__static_initialization_and_destruction_0
 0X1FF670	_GLOBAL__I_button	32	button/InitXfmObject_file.cpp	button/InitXfmObject_file.cpp	_GLOBAL__I_button
 0X1FF690	func_001FF690	308	button-spliceobj/button_spliceobj_1ff690.c	button-spliceobj/button_spliceobj_1ff690.c	func_001FF690
@@ -4522,6 +4565,7 @@ address	name	size	file	whole_file	symbol
 0X204248	CgeomExtraStep	8	stepguard/CgeomExtraStep.c		
 0X204660	SetStepRadTarget	80	new_204250/SetStepRadTarget.cpp		
 0X2046B0	SetStepRadTargetDir	60	new_204250/SetStepRadTargetDir.cpp		
+0X2046F0	func_002046F0	76	new_204250/fun_002046f0.cpp		
 0X204740	RadYawSo	36	new_204250/RadYawSo.c		
 0X204768	AdjustStepXps	352	new_204250/AdjustStepXps.cpp		
 0X204C60	func_00204C60	72	new_204250/fun_00204c60.c		
@@ -4668,6 +4712,7 @@ address	name	size	file	whole_file	symbol
 0X20AB58	ClearGuardAimObjects	12	rwm-steprun/ClearGuardAimObjects.cpp		
 0X20AB68	func_0020AB68	192	rwm-steprun/fun_0020ab68.cpp		
 0X20AC28	func_0020AC28	152	rwm-steprun/fun_0020ac28.cpp		
+0X20ACC0	func_0020ACC0	116	rwm-steprun/fun_0020acc0.cpp		
 0X20AD38	func_0020AD38	176	rwm-steprun/fun_0020ad38.cpp		
 0X20ADE8	CloneGuardAim	44	rwm-steprun/CloneGuardAim.c		
 0X20AE18	PostGuardAimLoad	236	rwm-steprun/PostGuardAimLoad.cpp		
@@ -4689,6 +4734,7 @@ address	name	size	file	whole_file	symbol
 0X20B6E8	func_0020B6E8	308	rwm-steprun/ClearGuardPathMode_file.cpp	rwm-steprun/ClearGuardPathMode_file.cpp	func_0020B6E8
 0X20B820	func_0020B820	32	rwm-steprun/ClearGuardPathMode_file.cpp	rwm-steprun/ClearGuardPathMode_file.cpp	func_0020B820
 0X20B840	func_0020B840	40	rwm-steprun/fun_0020b840.cpp		
+0X20BAD8	CalculateBlrunV	108	steprun-stream/CalculateBlrunV.cpp		
 0X20BB48	func_0020BB48	12	steprun-stream/fun_0020bb48.c		
 0X20BC08	UpdateRunBlendFootsteps	348	steprun-stream/UpdateRunBlendFootsteps.cpp		
 0X20BD68	ResetRunBlendFootsteps	12	steprun-stream/ResetRunBlendFootsteps.cpp		
@@ -5018,6 +5064,7 @@ address	name	size	file	whole_file	symbol
 0X224BF8	ExplodeGadgetBurst	632	new_2241d8/ExplodeGadgetBurst.cpp		
 0X224E70	DetonateGadgetObj	88	new_2241d8/DetonateGadgetObj.cpp		
 0X2252E0	InitDysh__FP4DYSH	28	dysh/InitDysh__FP4DYSH.c		
+0X2255C8	func_002255C8	148	new_225300/fun_002255c8.cpp		
 0X225880	StaticInitSlotheaps_225880	308	new_225300/new_225300_225660.c	new_225300/new_225300_225660.c	StaticInitSlotheaps_225880
 0X2259B8	func_002259B8	32	new_225300/new_225300_225660.c	new_225300/new_225300_225660.c	func_002259B8
 0X2259D8	InitTank	140	new_225300/InitTank.cpp		
@@ -5069,6 +5116,7 @@ address	name	size	file	whole_file	symbol
 0X227940	func_00227940	288	new_2271f8/new_2271f8_227940.cpp	new_2271f8/new_2271f8_227940.cpp	func_00227940
 0X227A60	StaticInitSlotheaps_227a60	308	new_2271f8/new_2271f8_227940.cpp	new_2271f8/new_2271f8_227940.cpp	StaticInitSlotheaps_227a60
 0X227B98	func_00227B98	32	new_2271f8/new_2271f8_227940.cpp	new_2271f8/new_2271f8_227940.cpp	func_00227B98
+0X227C90	func_00227C90	144	new_2271f8/new_2271f8_227bb8.cpp	new_2271f8/new_2271f8_227bb8.cpp	func_00227C90
 0X227D20	func_00227D20	256	new_2271f8/new_2271f8_227bb8.cpp	new_2271f8/new_2271f8_227bb8.cpp	func_00227D20
 0X227E20	func_00227E20	52	new_2271f8/new_2271f8_227bb8.cpp	new_2271f8/new_2271f8_227bb8.cpp	func_00227E20
 0X227E58	func_00227E58	52	new_2271f8/new_2271f8_227bb8.cpp	new_2271f8/new_2271f8_227bb8.cpp	func_00227E58
@@ -5159,6 +5207,8 @@ address	name	size	file	whole_file	symbol
 0X22FA20	func_0022FA20	124	alo-lo/fun_0022fa20.cpp		
 0X22FBD8	func_0022FBD8	8	alo-lo/fun_0022fbd8.c		
 0X22FBE0	UpdateAloXfWorldHierarchy	100	alo-lo/UpdateAloXfWorldHierarchy.cpp		
+0X22FC48	ConvertXfPos	124	alo-lo/ConvertXfPos.cpp		
+0X22FCC8	ConvertXfVec	108	alo-lo/ConvertXfVec.cpp		
 0X230018	InsertXfAct	232	alo-lo/InsertXfAct.cpp		
 0X230100	RemoveXfAct	204	alo-lo/RemoveXfAct.cpp		
 0X2301D0	ResortXfActList	320	alo-lo/ResortXfActList.cpp		
@@ -5182,6 +5232,7 @@ address	name	size	file	whole_file	symbol
 0X231368	UpdateXfmMatWorld	136	alo-lo/InitXfm_file.cpp	alo-lo/InitXfm_file.cpp	UpdateXfmMatWorld
 0X2313F0	InvalidateXfmMatWorld	76	alo-lo/InitXfm_file.cpp	alo-lo/InitXfm_file.cpp	InvalidateXfmMatWorld
 0X231440	GetXfmMatWorld	40	alo-lo/InitXfm_file.cpp	alo-lo/InitXfm_file.cpp	GetXfmMatWorld
+0X231468	GetXfmVelocity	104	alo-lo/InitXfm_file.cpp	alo-lo/InitXfm_file.cpp	GetXfmVelocity
 0X231550	func_00231550	68	alo-lo/InitXfm_file.cpp	alo-lo/InitXfm_file.cpp	func_00231550
 0X231598	ApplyXfmProxy	84	alo-lo/InitXfm_file.cpp	alo-lo/InitXfm_file.cpp	ApplyXfmProxy
 0X2315F0	SetXfmParent	372	alo-lo/InitXfm_file.cpp	alo-lo/InitXfm_file.cpp	SetXfmParent

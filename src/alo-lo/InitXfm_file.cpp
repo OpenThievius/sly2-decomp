@@ -6,6 +6,7 @@
 #include "types.h"
 #include "sly2.h"
 #include "include_asm.h"
+#include "vu0inline.h"
 
 void *memset(void *, int, unsigned int);
 
@@ -155,7 +156,19 @@ MATRIX4 *GetXfmMatWorld(XFM *pxfm) {
 }
 }
 
-INCLUDE_ASM(0X231468);
+extern "C" QW VelocityXfAtPos(XF *, int, QW);
+
+extern QW g_2a2dd0;
+
+// matLocal.row[3] is the local position; the velocity of the XF at that point, or zero without an XF
+extern "C" QW GetXfmVelocity(XFM *self)
+{
+    XF *pxf = self->pxf;
+    if (!pxf)
+        return g_2a2dd0;
+    const MATRIX4 *world = &pxf->matWorld;
+    return VelocityXfAtPos(pxf, 0, TransformPoint(self->matLocal.row[3], world->row[0], world->row[1], world->row[2], world->row[3]));
+}
 
 INCLUDE_ASM(0X2314D0);
 

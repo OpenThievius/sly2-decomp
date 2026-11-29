@@ -6,6 +6,8 @@
 #include "xfm.h"
 #include "bytes8.h"
 #include "include_asm.h"
+#include "step.h"
+#include "vu0inline.h"
 
 extern "C" {
 s32 InitXfm();                                  /* extern */
@@ -68,7 +70,13 @@ extern "C" void CloneXfmObject(XFMOBJECT *pxfmobject) {
     pxfmobject->field_0x104 = saved;
 }
 
-INCLUDE_ASM(0X1FF4F0);
+extern "C" QW PosLoWorld(void *);
+
+extern "C" void func_001FF4F0(void *plo, STEP *pstep, QW *pdelta)
+{
+    if (pdelta != 0)
+        *pdelta = VectorSub(PosLoWorld(plo), pstep->posLocal);
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */

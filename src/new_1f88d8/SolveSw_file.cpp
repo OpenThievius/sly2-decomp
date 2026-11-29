@@ -11,6 +11,7 @@
 #include "ps2inline.h"
 #include "types.h"
 #include "phys.h"
+#include "matrix3q.h"
 #include "step.h"
 #include "include_asm.h"
 
@@ -134,7 +135,50 @@ int func_001F90D0(void *psw, int grf, int cso, SO **apso, int cxpMax, XP **axp)
     return cxp;
 }
 
-INCLUDE_ASM(0X1F9240);
+extern "C" void SolveSwGroup(SW *psw, int grf, int cso, SO **apso, int cxp, XP **axp);
+
+extern "C" void func_001F9240(SW *psw, int grf, int cso, SO **apso)
+{
+    XP *axp[64];
+    int index;
+    int cxp = func_001F90D0(psw, grf, cso, apso, 0x40, axp);
+    if (grf & 1) {
+        if (cxp == 0)
+            grf = 0;
+    } else {
+        if (grf & 4) {
+            for (index = 0; index < cxp; index++) {
+                XP *pxp = axp[index];
+                if (pxp->kind == 0xB) {
+                    if (__builtin_fabsf(pxp->gScale) > 0.1f)
+                        break;
+                } else if (pxp->gScale < -2.0f)
+                    break;
+            }
+            if (index >= cxp)
+                grf &= ~4;
+        }
+        if (grf & 2) {
+            index = 0;
+            if (cxp > 0) {
+                do {
+                    XP *pxp = axp[index];
+                    QW normal = pxp->normal;
+                    if (pxp->kind == 0xB ? __builtin_fabsf(LaneX(DotProduct(pxp->velRel, normal))) > 5.0f
+                                           : LaneX(DotProduct(pxp->velRel, normal)) < -5.0f)
+                        break;
+                    index++;
+                } while (index < cxp);
+                if (index < cxp)
+                    goto solve;
+            }
+            grf &= ~2;
+        }
+    }
+solve:
+    if (grf != 0)
+        SolveSwGroup(psw, grf, cso, apso, cxp, axp);
+}
 
 INCLUDE_ASM(0X1F9410);
 
@@ -184,19 +228,85 @@ INCLUDE_ASM(0X1FA970);
 
 INCLUDE_ASM(0X1FAA00);
 
-INCLUDE_ASM(0X1FAA48);
+extern "C" QW PosLoWorld(SO *);
 
-INCLUDE_ASM(0X1FAA98);
+QW DwFromTorque(SO *, QW);
+
+QW DwFromImpulseAtPos(SO *pso, QW pos, QW impulse)
+{
+    QW offset = VectorSub(pos, PosLoWorld(pso));
+    return DwFromTorque(pso, CrossProduct(offset, impulse));
+}
+
+QW DwFromTorque(SO *pso, QW torque)
+{
+    XF *pxf = pso->pxfAngular;
+    MATRIX3Q inverse;
+    InvertMatrix3(&inverse, (const MATRIX3Q *)&pxf->matWorld);
+    QW local = TransformVector(torque, inverse.row[0], inverse.row[1], inverse.row[2]);
+    const MATRIX3Q *pmatPhys = &pso->pphys->matTorqueScale;
+    QW scaled = TransformVector(local, pmatPhys->row[0], pmatPhys->row[1], pmatPhys->row[2]);
+    const MATRIX3Q *pmatWorld = (const MATRIX3Q *)&pxf->matWorld;
+    QW world = TransformVector(scaled, pmatWorld->row[0], pmatWorld->row[1], pmatWorld->row[2]);
+    return ApplyConstrLocal(&pso->pphys->cnstrTorque, pso->pxfAngular, world);
+}
 
 INCLUDE_ASM(0X1FAB48);
 
-INCLUDE_ASM(0X1FAB78);
+extern "C" QW ConvertXfVec(int, XF *, QW);
 
-INCLUDE_ASM(0X1FAC30);
+QW DvFromImpulse(SO *, QW);
 
-INCLUDE_ASM(0X1FAC98);
+void AddSoImpulseAtPos(SO *pso, QW pos, QW impulse)
+{
+    QW dv = DvFromImpulse(pso, impulse);
+    QW dw = DwFromImpulseAtPos(pso, pos, impulse);
+    XF *pxfLinear = pso->pxfLinear;
+    QW before = pxfLinear->accelQ;
+    pxfLinear->accelQ = VectorAdd(before, ConvertXfVec(0, pxfLinear->pxfParent, dv));
+    XF *pxfAngular = pso->pxfAngular;
+    QW beforeAngular = pxfAngular->accelQ;
+    pxfAngular->accelQ = VectorAdd(beforeAngular, ConvertXfVec(0, pxfAngular->pxfParent, dw));
+}
 
-INCLUDE_ASM(0X1FAD00);
+extern "C" int FXfKindDynamic(int);
+
+void AddSoAcceleration(SO *pso, QW dv)
+{
+    if (FXfKindDynamic(pso->pxfLinear->kind)) {
+        XF *pxf = pso->pxfLinear;
+        QW before = pxf->accelQ;
+        QW converted = ConvertXfVec(0, pxf->pxfParent, dv);
+        pxf->accelQ = VectorAdd(before, converted);
+    }
+}
+
+void AddSoAngularAcceleration(SO *pso, QW dw)
+{
+    if (FXfKindDynamic(pso->pxfAngular->kind)) {
+        XF *pxf = pso->pxfAngular;
+        QW before = pxf->accelQ;
+        QW converted = ConvertXfVec(0, pxf->pxfParent, dw);
+        pxf->accelQ = VectorAdd(before, converted);
+    }
+}
+
+void AdjustSoXpVelocity(SO *pso, int, XPARG *pxp, int, int ixpd)
+{
+    PHYS *pphys = pso->pphys;
+    if (pphys != 0) {
+        QW impulse = pxp->impulse;
+        if (ixpd != 0) {
+            VectorHolder minusOne = VectorHolderFromFloat(-1.0f);
+            impulse = VectorScaleX(impulse, minusOne.m_q);
+        }
+        XPARGSIDE *pside = &pxp->aside[ixpd];
+        if (pphys->ctForce != 3)
+            pside->dv = DvFromImpulse(pso, impulse);
+        if (pphys->ctTorque != 3)
+            pside->dw = DwFromImpulseAtPos(pso, (pxp->pxp->axpd + ixpd)->pos, impulse);
+    }
+}
 
 union VECQW {
     s128 quadword;

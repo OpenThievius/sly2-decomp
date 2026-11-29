@@ -5,8 +5,6 @@
 
 extern "C" int CSolveQuadratic(float, float, float, float *);
 
-static inline float Sqrt(float x) { float r; asm volatile("sqrt.s %0, %1" : "=&f"(r) : "f"(x)); return r; }
-
 float DtSolveJumpLaunch(QW velocity, QW gravity, float lowX, float highX, float lowY, float highY)
 {
     float roots[4];
