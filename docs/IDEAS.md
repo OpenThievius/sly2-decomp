@@ -280,3 +280,8 @@ not "the idea is wrong". Reports and variants: `work/scratch/c9/ideas/S1..S6`, `
   reload rotation (`allocate_reload_reg` from `last_spill_reg+1`): retail has one more general reload taking `$v0`. Quick test for a one-register
   near miss: count the reloads in `.greg` (numbered above the last original insn) and look for one too many or too few; for a load-then-use pair,
   scan retail for the Y = X rate. No other function has the `0x224380` shape. Mechanism text is in walls.tsv.
+- **2026-11-29, `0x1A0300` (BuildPlainBlend), one function studied slowly (c11 worker):** walled with a mechanism, no lever. local-alloc ties an asm output (`=j`, no `&`)
+  to the first input, in operand order, that dies in the insn; quantities are then allocated by `floor_log2(refs)*refs/(death-birth)`, lowest free register first. For
+  `ScaleByReciprocalX(divisor, v)` the result joins the divisor, which wins vf1 over the chain. A duplicated divisor operand (extra weighted ref) gives retail's registers
+  (6 to 2) but is a steering operand and breaks `UpdateSeqnodeVjoy`, whose retail result is the divisor's register: no helper order serves both, so the difference is the caller's.
+  Reusable: for a one-VU-register near miss, read `Register N in R` in `.lreg`, the refs and the lifetimes, and check which input the output was tied to (docs/toolchain/scheduling.md).
