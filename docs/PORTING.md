@@ -147,6 +147,26 @@ In ROADMAP order; each keeps `make elf` byte for byte.
 4. **Layout asserts** in the headers ([PRESERVATION_AND_PORT.md](PRESERVATION_AND_PORT.md) item 3): on a host build they list
    every type that moves.
 
+## What this repository gives a port (2026-11-29)
+
+From the porting team's first compile of Sly 2's plain C on an x86-64 host (clang, no `__mips__`), measured again here: 3,690 of 3,992
+sources and 173 of 173 host-checkable headers compile, first error only. Everything below is additive: no matched byte, score or count moved.
+
+- **`include/` compiles on a host.** `make host-headers` (part of `make check`; `scripts/check_host_syntax.py --headers`) compiles every
+  header on its own. Fixed: `SRC_DAMAGE`'s pad was `0x184 - sizeof(SO)` (180 of the team's 337 failing files; it is `0x34` now, with the
+  offset asserted under `__mips__`), `mpeg.h`'s size asserts were not gated, `lo.h`'s check macros did not exist on a host. Rule from now on:
+  a pad is a fixed size, never computed from `sizeof` of a type that holds pointers. The headers that cannot compile on a host by design (the
+  `*view.h` C views, the three inline-assembly helper headers) are listed in the script.
+- **`config/us/host_syntax.tsv`** (`make host-syntax`, report only): every source, `ok` or `fail` with its first host error. What is left is
+  the port's: MIPS inline assembly (128 files: `"=f"`, `"=j"` constraints in the shared helpers and their users) and pointer casts to a
+  smaller integer (150 files). Changing them would move matched bytes; a port replaces the helper headers and shims the casts.
+- **One `Sqrt`.** The `sqrt.s` helper was copied into 14 files under six names; `include/ps2inline.h` holds the one definition now (the
+  15 functions that used a copy still score 0). Each shared helper's `Computes:` line says what a host body must do.
+- **`config/us/calls.tsv`** (`make callgraph`, run by `make land`): the static call graph, one row per caller: its callees as hex addresses
+  (`xN` for N sites, a `t` before a tail jump out of the function, a name when the split has no address for it) and an `indirect` column
+  counting its `jalr` sites (virtual calls, callbacks: no static callee). 17,794 edges from 5,235 functions. With `config/us/blockers.tsv` it
+  says which functions link without a blocker.
+
 ## On the port's side
 
 For OpenThievius, or whichever repository hosts the Sly 2 port:

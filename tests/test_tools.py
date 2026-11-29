@@ -21,6 +21,8 @@ import claim  # noqa: E402
 import check_source  # noqa: E402
 import adopt  # noqa: E402
 import classify_blockers  # noqa: E402
+import call_graph  # noqa: E402
+import check_host_syntax  # noqa: E402
 import classify_diffs  # noqa: E402
 import check_unit  # noqa: E402
 import commit_msg  # noqa: E402
@@ -1427,6 +1429,27 @@ class ElfminiTests(unittest.TestCase):
         import elfmini
         with self.assertRaises(ValueError):
             elfmini.Elf(b'\x7fELF\x01\x02' + b'\0' * 60)
+
+
+class PortingDataTests(unittest.TestCase):
+    def test_the_call_graph_table_has_one_row_per_caller_and_a_header(self):
+        text = call_graph.render([(0x100, 'A', 0x200, 'B', 'call', 2), (0x100, 'A', 0x300, 'C', 'tail', 1), (0x100, 'A', -1, 'memset', 'call', 1),
+                                  (0x100, 'A', -1, '-', 'indirect', 3)])
+        self.assertEqual(text.splitlines()[0], 'caller_address\tcaller\tcallees\tindirect')
+        self.assertEqual(text.splitlines()[1], '0X100\tA\t200x2 t300 memset\t3')
+        self.assertEqual(len(text.splitlines()), 2)
+
+    def test_a_host_error_is_reduced_to_its_kind_for_the_counts(self):
+        self.assertEqual(check_host_syntax.kind("cast from pointer to smaller type 'int' loses information"), "cast from pointer to smaller type 'X' loses information")
+
+    def test_the_mips_only_headers_are_not_counted_as_host_failures(self):
+        self.assertIn('vu0inline.h', check_host_syntax.HEADERS_NOT_HOST)
+        self.assertIn('soview.h', check_host_syntax.HEADERS_NOT_HOST)
+
+    def test_every_c_view_header_says_it_is_c_only(self):
+        for name in os.listdir(os.path.join(check_host_syntax.ROOT, 'include')):
+            if name.endswith('view.h'):
+                self.assertIn(name, check_host_syntax.HEADERS_NOT_HOST)
 
 
 class BlockerTests(unittest.TestCase):

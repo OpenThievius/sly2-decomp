@@ -2,7 +2,7 @@
 #
 # Setup: ./setup.sh --sly2 /path/to/SCUS_973.16, then `make elf`; names: docs/build/name-recovery.md.
 
- .PHONY: help elf objdiff blockers config nonmatching src report readme repo-check cleanup commits check test unit lint lint-shell compile-scripts links pal-check rules permute permute-stores fix-stack mutate adopt search land pal tsearch sitesearch
+ .PHONY: help elf objdiff blockers callgraph host-headers host-syntax config nonmatching src report readme repo-check cleanup commits check test unit lint lint-shell compile-scripts links pal-check rules permute permute-stores fix-stack mutate adopt search land pal tsearch sitesearch
 
 help: ## List the targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -78,6 +78,7 @@ land: ## After a search or a matching round (ONLY="0xADDR ..." registers just th
 	$(MAKE) src
 	$(MAKE) elf
 	$(MAKE) blockers
+	$(MAKE) callgraph
 	$(MAKE) report
 	$(MAKE) nonmatching
 	$(MAKE) objdiff
@@ -106,13 +107,22 @@ blockers: ## After `make elf`: config/us/blockers.tsv, the permanent blockers (V
 	python3 -I scripts/classify_blockers.py
 	.venv/bin/python scripts/classify_blockers.py --guard
 
+callgraph: ## After `make elf`: config/us/calls.tsv, the static call graph (caller, callee, kind, sites; indirect calls counted per caller)
+	python3 -I scripts/call_graph.py
+
+host-headers: ## Every include/*.h compiles on its own on a host (clang -fsyntax-only, no __mips__); the MIPS-only headers are listed in the script
+	.venv/bin/python scripts/check_host_syntax.py --headers
+
+host-syntax: ## Report only: what stops each src/ source compiling on a host (clang, no __mips__), written to config/us/host_syntax.tsv
+	.venv/bin/python scripts/check_host_syntax.py --sources --write
+
 report: ## After `make elf`: work/report.json (every function with its status, git-ignored), the input of `make nonmatching` and list_functions.py
 	.venv/bin/python scripts/gen_progress_report.py
 
 readme: ## Rewrite the progress table of README.md from progress/*/report.json
 	python3 -I scripts/readme_progress.py
 
-check: compile-scripts lint lint-shell links test repo-check pal-check cleanup commits ## The public CI checks, locally
+check: compile-scripts lint lint-shell links test repo-check host-headers pal-check cleanup commits ## The public CI checks, locally
 
 # The base of the branch checks: origin/main when it exists, else main. A local main left behind by a squash merge would list the merged commits
 # (and GitHub's Co-authored-by trailer on the squash commit) as this branch's own.

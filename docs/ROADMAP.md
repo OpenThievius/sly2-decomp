@@ -92,7 +92,7 @@ waves. Item numbers are stable: tools and docs cite them.
    entries), `D_002BBB90` (508 pointers that are 12-byte `{fn, count, hasRest}` records), `D_002C36A0` (pairs, `SjisRange`),
    `D_002C5EF8` (TLB entries) and `D_002C60C0` (an `.eh_frame` table: close to a dump, no reader by label), `.bss`, and the list of
    defined globals feeding the report per global, as sly1-decomp does. Typed with the shared headers, not new per-file structs.
-4. **Port-facing metadata, no code change** (Not Started). Depends on 1. Details and reasons in [PORTING.md](PORTING.md).
+4. **Port-facing metadata, no code change** (In Progress). Depends on 1. 2026-11-29, from the porting team's host compile: `config/us/calls.tsv` (`make callgraph`), `config/us/host_syntax.tsv` (`make host-syntax`), `make host-headers` in `make check`, the `sizeof` pad of `SRC_DAMAGE` fixed, one shared `Sqrt` ([PORTING.md](PORTING.md) "What this repository gives a port"). Details and reasons in [PORTING.md](PORTING.md).
    - A layer column in `src/MANIFEST.tsv` and the registry: game logic, engine, platform (SDK range, GS, VIF and DMA, IOP, memory card,
      pad, VU microcode). The Sly 1 port keeps this list by hand (`libraries.tsv`).
    - Exports in sly1-decomp's schema, so the OpenThievius port tooling reads them unchanged: `config/us/functions.tsv`, the defined
