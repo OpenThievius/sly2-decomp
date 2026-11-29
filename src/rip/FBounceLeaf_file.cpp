@@ -10,6 +10,7 @@
 #include "xf.h"
 #include "expl.h"
 #include "include_asm.h"
+#include "vu0inline.h"
 
 struct ALO;
 
@@ -45,14 +46,10 @@ int FBounceLeaf__FP4LEAFP2SOP6VECTORT2(LEAF *leaf, BOUNCEHIT *so, QW pos, QW nor
     return 1;
 }
 
-/* a DROPLET (a RIP) keeps its ripple's palette from 0xF4 and a quadword at 0xA0, in the RIP's gap */
+/* a DROPLET (a RIP) keeps its ripple's palette from 0xF4 */
 struct DROPLET : RIP {
     u8 unknown_0xF0[0x4];
     s32 paloRipple; /* readers: PostDropletEmit (sets it), TouchDroplet */
-};
-struct DROPLETWORDS {
-    u8 unknown_0x0[0xA0];
-    QW field_0xA0;
 };
 
 extern "C" {
@@ -61,7 +58,7 @@ extern QW D_002C1F40;
 void InitDroplet__FP7DROPLETP6VECTORfP2SO(DROPLET *droplet, QW pos, float field_0x20, SO *psoTouch) {
     InitRip__FP3RIPP6VECTORfP2SO(droplet, pos, field_0x20, psoTouch);
     droplet->dtLifetime = 5.0f;
-    ((DROPLETWORDS *)droplet)->field_0xA0 = D_002C1F40;
+    droplet->field_0xA0 = D_002C1F40;
 }
 }
 
@@ -106,7 +103,14 @@ extern "C" void TouchDroplet__FP7DROPLETi(DROPLET *droplet, int touching)
     TouchRip__FP3RIPi(droplet, touching);
 }
 
-INCLUDE_ASM(0X1D0E48);
+void InitBublet__FP6BUBLETP6VECTORfP2SO(RIP *bublet, QW pos, float radius, SO *psoTouch)
+{
+    InitRip__FP3RIPP6VECTORfP2SO(bublet, pos, radius, psoTouch);
+    bublet->field_0x20 = 0.33f;
+    VectorHolder scale = VectorHolderFromFloat(-0.2f);
+    bublet->field_0xA0 = VectorScaleX(D_002C1F40, scale.m_q);
+    bublet->field_0xC4 = -8.0f;
+}
 
 INCLUDE_ASM(0X1D0EB8);
 

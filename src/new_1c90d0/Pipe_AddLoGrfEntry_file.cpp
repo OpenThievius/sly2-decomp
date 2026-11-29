@@ -7,6 +7,8 @@
 #include "jt.h"
 #include "dl.h"
 #include "pipe.h"
+#include "step.h"
+#include "vu0inline.h"
 
 extern "C" {
 void AppendDlEntry(DL *pdl, void *pv);
@@ -75,7 +77,16 @@ void func_001CBAC0(CRV *pcrv, JT *pjt, float *ps)
     }
 }
 
-INCLUDE_ASM(0X1CBB58);
+extern "C" void GetPathPosFromS(CRV *, QW *, QW *, float);
+
+// The fourth parameter is GetPathPosFromS's s, handed on untouched: retail never sets $f12 before the call.
+extern "C" void func_001CBB58(CRV *pcrv, STEP *pstep, QW *pdelta, float s)
+{
+    QW pos;
+    GetPathPosFromS(pcrv, &pos, 0, s);
+    if (pdelta != 0)
+        *pdelta = VectorSub(pos, pstep->posLocal);
+}
 
 INCLUDE_ASM(0X1CBBA8);
 

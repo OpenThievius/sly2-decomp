@@ -33,10 +33,7 @@ address	name	size	file	score
 0X121710	RefOpMap	552	splice-bif_120f80/RefOpMap.cpp	4
 0X1222C8	RefOpGetElement	248	splice-bif_120f80/RefOpGetElement.cpp	23
 0X122730	func_00122730	64	splice-bif_120f80/fun_00122730.c	14
-0X122770	RefOpVectorCrossProduct	96	splice-bif_120f80/RefOpVectorCrossProduct.c	10
 0X1227D0	func_001227D0	64	splice-bif_120f80/fun_001227d0.c	16
-0X122B08	RefOpVectorProjectNormal	104	splice-bif_120f80/RefOpVectorProjectNormal.c	13
-0X122B70	RefOpVectorProjectTangent	112	splice-bif_120f80/RefOpVectorProjectTangent.c	14
 0X122CE0	RefOpVectorRadianNormal	256	splice-bif_120f80/RefOpVectorRadianNormal.cpp	1
 0X122F00	RefOpMatrixInterpolateRotate	312	splice-bif_120f80/RefOpMatrixInterpolateRotate.c	85
 0X1242B8	func_001242B8	560	splice-bif-splice-eval/fun_001242b8.c	111
@@ -44,7 +41,6 @@ address	name	size	file	score
 0X1272E0	RefEvalApply	1368	splice-eval-splice-frame/RefEvalApply.cpp	53
 0X12D220	GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR	696	lookat/GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR.c	145
 0X12D508	GetActbankRotationGoal	848	new_12d508/GetActbankRotationGoal.c	190
-0X12D958	GetActadjGoal	120	new_12d508/GetActadjGoal.c	24
 0X12D9D0	GetActadjPositionGoal	96	new_12d508/GetActadjPositionGoal.c	20
 0X12E120	func_0012E120	208	alo-missile/fun_0012e120.c	50
 0X12F2A8	CAseg_LoadFromBrx	744	aseg/CAseg_LoadFromBrx.cpp	6
@@ -71,7 +67,6 @@ address	name	size	file	score
 0X13DA18	LoadSwFromBrx	1384	new_13d8b8/LoadSwFromBrx.cpp	7
 0X13E818	LoadOptionFromBrx	4088	new_13d8b8/LoadOptionFromBrx.cpp	139
 0X13FB40	LoadSwObjectsFromBrx	728	new_13f888/LoadSwObjectsFromBrx.cpp	24
-0X140C30	func_00140C30	88	new_13f888/fun_00140c30.c	6
 0X140F90	HandleJtMessage	1528	new_13f888/HandleJtMessage.c	249
 0X1428D8	GetJtFocusScore	544	new_13f888/GetJtFocusScore.c	136
 0X143220	PredictLoLead	192	new_13f888/PredictLoLead.c	40
@@ -103,8 +98,6 @@ address	name	size	file	score
 0X14F478	bevy_camera_cm_14f478	104	cm_14e270/bevy_camera_cm_14f478.c	22
 0X14F850	FInsideCmFrustrum	72	cm_14e270/FInsideCmFrustrum.c	17
 0X14F898	FInsideCmMrd	152	cm_14e270/FInsideCmMrd.c	20
-0X14FE58	PosCplookAnchor	112	tn-rip/PosCplookAnchor.c	28
-0X14FEC8	PosCplookEye	112	tn-rip/PosCplookEye.c	18
 0X151340	bevy_camera_looks_update	720	tn-rip/bevy_camera_looks_update.c	179
 0X151700	bevy_camera_policy_update	456	tn-rip/bevy_camera_policy_update.c	140
 0X151950	UpdateCpattach	672	rip/UpdateCpattach.c	161
@@ -281,10 +274,8 @@ address	name	size	file	score
 0X1B70A0	FMurrayTryGrabGuard	528	mpeg-memcard/FMurrayTryGrabGuard.c	85
 0X1B72B0	func_001B72B0	1104	mpeg-memcard/fun_001b72b0.cpp	149
 0X1B7970	ThrowMurrayObject	264	mpeg-memcard/ThrowMurrayObject.c	55
-0X1B7A78	StartMurrayThrow	112	mpeg-memcard/StartMurrayThrow.c	23
 0X1B86B0	SetMurrayAttackState	648	mpeg-memcard/SetMurrayAttackState.c	125
 0X1B8B70	MoveMurrayAttack	448	mpeg-memcard/MoveMurrayAttack.c	101
-0X1B90B8	func_001B90B8	120	mpeg-memcard/fun_001b90b8.c	19
 0X1BC208	CmpPosXy	112	new_1bc198/CmpPosXy.c	20
 0X1BC278	OrientXy	128	new_1bc198/OrientXy.c	38
 0X1BC2F8	func_001BC2F8	568	new_1bc198/fun_001bc2f8.c	150
@@ -317,7 +308,6 @@ address	name	size	file	score
 0X1CA118	LO_SetCloneId	496	new_1c90d0/LO_SetCloneId.cpp	19
 0X1CAA60	ReleaseLease	896	new_1c90d0/ReleaseLease.cpp	13
 0X1CAEC8	PleaseAcquire	904	new_1c90d0/PleaseAcquire.cpp	45
-0X1CBB58	func_001CBB58	80	new_1c90d0/fun_001cbb58.c	15
 0X1CBBA8	func_001CBBA8	432	new_1c90d0/fun_001cbba8.c	99
 0X1CC5E8	func_001CC5E8	960	new_1c90d0/fun_001cc5e8.cpp	61
 0X1CCAC0	Carry_SetState	456	new_1c90d0/Carry_SetState.cpp	48
@@ -334,7 +324,6 @@ address	name	size	file	score
 0X1CFE88	ProjectMatchTransform__FP5MATCHf	432	rip_1cf0a0/ProjectMatchTransform__FP5MATCHf.cpp	91
 0X1D0630	RenderSmack	464	rip_1cf0a0/RenderSmack.c	102
 0X1D09A0	ProjectLeafTransform__FP4LEAFf	600	rip_1cf0a0/ProjectLeafTransform__FP4LEAFf.c	146
-0X1D0E48	InitBublet__FP6BUBLETP6VECTORfP2SO	112	rip_1cf0a0/InitBublet__FP6BUBLETP6VECTORfP2SO.c	17
 0X1D0EB8	ProjectBubletTransform__FP6BUBLETf	560	rip_1cf0a0/ProjectBubletTransform__FP6BUBLETf.c	115
 0X1D19A8	UpdateVehicle	1960	rip-rumble/UpdateVehicle.cpp	22
 0X1D2490	func_001D2490	384	rip-rumble/fun_001d2490.c	86
@@ -390,15 +379,9 @@ address	name	size	file	score
 0X1FA810	ApplyConstrLocal	352	new_1f88d8/ApplyConstrLocal.c	82
 0X1FA970	ApplyConstr	144	new_1f88d8/ApplyConstr.c	29
 0X1FAA00	DvFromImpulse	72	new_1f88d8/DvFromImpulse.c	18
-0X1FAA48	DwFromImpulseAtPos	80	new_1f88d8/DwFromImpulseAtPos.c	15
-0X1FAB78	AddSoImpulseAtPos	184	new_1f88d8/AddSoImpulseAtPos.c	40
-0X1FAC30	AddSoAcceleration	104	new_1f88d8/AddSoAcceleration.c	20
-0X1FAC98	AddSoAngularAcceleration	104	new_1f88d8/AddSoAngularAcceleration.c	20
-0X1FAD00	AdjustSoXpVelocity	208	new_1f88d8/AdjustSoXpVelocity.c	50
 0X1FB778	CalculateVolPan	360	sound/CalculateVolPan.c	77
 0X1FC510	StartStreamAmb	392	new_1fbf20/StartStreamAmb.cpp	77
 0X1FEA60	SetSndbankVolumeFactor	912	light-button/SetSndbankVolumeFactor.cpp	57
-0X1FF4F0	func_001FF4F0	72	button-spliceobj/fun_001ff4f0.c	13
 0X201620	LoadSprBuf__Fie	384	sprbuf/LoadSprBuf__Fie.cpp	45
 0X202378	ProbeReconTargetVisibility	456	sprbuf-stepguard/ProbeReconTargetVisibility.c	92
 0X202540	PickReconTarget	440	sprbuf-stepguard/PickReconTarget.c	98
@@ -407,7 +390,6 @@ address	name	size	file	score
 0X203D00	func_00203D00	264	new_203790/fun_00203d00.c	54
 0X203E08	UpdateStepPhys__FP4STEP	408	step/UpdateStepPhys__FP4STEP.cpp	29
 0X2044B0	AdjustStepXpVelocity	432	new_204250/AdjustStepXpVelocity.c	105
-0X2046F0	func_002046F0	80	new_204250/fun_002046f0.c	15
 0X2048C8	bevy_physics_motor_2048c8	512	new_204250/bevy_physics_motor_2048c8.cpp	18
 0X204AC8	AddStepCustomXps	408	new_204250/AddStepCustomXps.c	79
 0X204DA8	SetStepGravityRatio__FP4STEPf	144	step_204ca8/SetStepGravityRatio__FP4STEPf.c	26
@@ -424,7 +406,6 @@ address	name	size	file	score
 0X20ACC0	func_0020ACC0	120	rwm-steprun/fun_0020acc0.c	8
 0X20B140	func_0020B140	208	rwm-steprun/fun_0020b140.cpp	9
 0X20B868	PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL	624	steprun/PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL.cpp	5
-0X20BAD8	CalculateBlrunV	112	steprun-stream/CalculateBlrunV.c	26
 0X20BB58	SetRunBlendU	176	steprun-stream/SetRunBlendU.c	39
 0X20BD88	LoadJumpAnim	504	steprun-stream/LoadJumpAnim.cpp	4
 0X20C2F8	SetJumperState	1024	steprun-stream/SetJumperState.cpp	69
@@ -475,7 +456,6 @@ address	name	size	file	score
 0X22FF40	ConvertXfMatrix4	216	alo-lo/ConvertXfMatrix4.cpp	9
 0X2303A0	SetXfKind	504	alo-lo/SetXfKind.cpp	24
 0X230710	PredictXfLocal	728	alo-lo/PredictXfLocal.c	238
-0X231468	GetXfmVelocity	104	lo-sdk/GetXfmVelocity.c	20
 0X2314D0	GetXfmAngularVelocity	128	lo-sdk/GetXfmAngularVelocity.c	31
 0X232380	func_00232380	40	sdk/fun_00232380.cpp	9
 0X2324C8	func_002324C8	56	sdk/fun_002324c8.cpp	13

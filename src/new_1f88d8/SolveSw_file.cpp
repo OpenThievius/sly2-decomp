@@ -11,6 +11,7 @@
 #include "ps2inline.h"
 #include "types.h"
 #include "phys.h"
+#include "matrix3q.h"
 #include "step.h"
 #include "include_asm.h"
 
@@ -184,19 +185,87 @@ INCLUDE_ASM(0X1FA970);
 
 INCLUDE_ASM(0X1FAA00);
 
-INCLUDE_ASM(0X1FAA48);
+extern "C" QW PosLoWorld(SO *);
 
-INCLUDE_ASM(0X1FAA98);
+QW DwFromTorque(SO *, QW);
+
+QW DwFromImpulseAtPos(SO *pso, QW pos, QW impulse)
+{
+    QW offset = VectorSub(pos, PosLoWorld(pso));
+    return DwFromTorque(pso, CrossProduct(offset, impulse));
+}
+
+extern "C" void InvertMatrix3(MATRIX3Q *, const void *);
+
+QW DwFromTorque(SO *pso, QW torque)
+{
+    XF *pxf = pso->pxfAngular;
+    MATRIX3Q inverse;
+    InvertMatrix3(&inverse, &pxf->matWorld);
+    QW local = TransformVector(torque, inverse.row[0], inverse.row[1], inverse.row[2]);
+    const MATRIX3Q *pmatPhys = &pso->pphys->matTorqueScale;
+    QW scaled = TransformVector(local, pmatPhys->row[0], pmatPhys->row[1], pmatPhys->row[2]);
+    const MATRIX3Q *pmatWorld = (const MATRIX3Q *)&pxf->matWorld;
+    QW world = TransformVector(scaled, pmatWorld->row[0], pmatWorld->row[1], pmatWorld->row[2]);
+    return ApplyConstrLocal(&pso->pphys->cnstrTorque, pso->pxfAngular, world);
+}
 
 INCLUDE_ASM(0X1FAB48);
 
-INCLUDE_ASM(0X1FAB78);
+extern "C" QW ConvertXfVec(int, XF *, QW);
 
-INCLUDE_ASM(0X1FAC30);
+QW DvFromImpulse(SO *, QW);
 
-INCLUDE_ASM(0X1FAC98);
+void AddSoImpulseAtPos(SO *pso, QW pos, QW impulse)
+{
+    QW dv = DvFromImpulse(pso, impulse);
+    QW dw = DwFromImpulseAtPos(pso, pos, impulse);
+    XF *pxfLinear = pso->pxfLinear;
+    QW before = pxfLinear->accelQ;
+    pxfLinear->accelQ = VectorAdd(before, ConvertXfVec(0, pxfLinear->pxfParent, dv));
+    XF *pxfAngular = pso->pxfAngular;
+    QW beforeAngular = pxfAngular->accelQ;
+    pxfAngular->accelQ = VectorAdd(beforeAngular, ConvertXfVec(0, pxfAngular->pxfParent, dw));
+}
 
-INCLUDE_ASM(0X1FAD00);
+extern "C" int FXfKindDynamic(int);
+
+void AddSoAcceleration(SO *pso, QW dv)
+{
+    if (FXfKindDynamic(pso->pxfLinear->kind)) {
+        XF *pxf = pso->pxfLinear;
+        QW before = pxf->accelQ;
+        QW converted = ConvertXfVec(0, pxf->pxfParent, dv);
+        pxf->accelQ = VectorAdd(before, converted);
+    }
+}
+
+void AddSoAngularAcceleration(SO *pso, QW dw)
+{
+    if (FXfKindDynamic(pso->pxfAngular->kind)) {
+        XF *pxf = pso->pxfAngular;
+        QW before = pxf->accelQ;
+        QW converted = ConvertXfVec(0, pxf->pxfParent, dw);
+        pxf->accelQ = VectorAdd(before, converted);
+    }
+}
+
+void AdjustSoXpVelocity(SO *pso, int, XPARG *pxp, int, int ixpd)
+{
+    PHYS *pphys = pso->pphys;
+    if (pphys != 0) {
+        QW impulse = pxp->impulse;
+        if (ixpd != 0) {
+            VectorHolder minusOne = VectorHolderFromFloat(-1.0f);
+            impulse = VectorScaleX(impulse, minusOne.m_q);
+        }
+        XPARGSIDE *pside = &pxp->aside[ixpd];
+        if (pphys->ctForce != 3)
+            pside->dv = DvFromImpulse(pso, impulse);
+        if (pphys->ctTorque != 3)
+            pside->dw = DwFromImpulseAtPos(pso, (pxp->pxp->axpd + ixpd)->pos, impulse);
+    }
+}
 
 union VECQW {
     s128 quadword;

@@ -16,6 +16,7 @@
 #include "alloc.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "matrix3q.h"
 
 extern "C" char B_003DD4BC;
 
@@ -920,7 +921,19 @@ void func_001A6EF8(void) {
 }
 }
 
-INCLUDE_ASM(0X1A6F00);
+extern "C" QW ConvertAloPos(LO *from, LO *to, QW position)
+{
+    if (from) {
+        MATRIX4 *world = from->PmatWorld();
+        position = TransformPoint(position, world->row[0], world->row[1], world->row[2], world->row[3]);
+    }
+    if (to) {
+        MATRIX4 inverse;
+        InvertMatrix4Affine(&inverse, to->PmatWorld());
+        position = TransformPoint(position, inverse.row[0], inverse.row[1], inverse.row[2], inverse.row[3]);
+    }
+    return position;
+}
 
 INCLUDE_ASM(0X1A6FC0);
 
@@ -944,9 +957,31 @@ MATRIX4 ConvertAloMat(LO *paloFrom, LO *paloTo, MATRIX4 *pmat)
     return matCur;
 }
 
-INCLUDE_ASM(0X1A72D0);
+extern "C" QW ConvertMatPos(MATRIX4 *from, MATRIX4 *to, QW position)
+{
+    if (from)
+        position = TransformPoint(position, from->row[0], from->row[1], from->row[2], from->row[3]);
+    if (to) {
+        MATRIX4 inverse;
+        InvertMatrix4Affine(&inverse, to);
+        position = TransformPoint(position, inverse.row[0], inverse.row[1], inverse.row[2], inverse.row[3]);
+    }
+    return position;
+}
 
-INCLUDE_ASM(0X1A7348);
+extern "C" void InvertMatrix3(MATRIX3Q *, const void *);
+
+extern "C" QW ConvertAloVec(const MATRIX3Q *from, const MATRIX3Q *to, QW vec)
+{
+    if (from)
+        vec = TransformVector(vec, from->row[0], from->row[1], from->row[2]);
+    if (to) {
+        MATRIX3Q inverse;
+        InvertMatrix3(&inverse, to);
+        vec = TransformVector(vec, inverse.row[0], inverse.row[1], inverse.row[2]);
+    }
+    return vec;
+}
 
 INCLUDE_ASM(0X1A73B0);
 

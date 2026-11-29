@@ -5,6 +5,7 @@
 #include "sly2.h"
 #include "include_asm.h"
 #include "ps2inline.h"
+#include "vu0inline.h"
 
 INCLUDE_ASM(0X11B300);
 
@@ -129,7 +130,14 @@ extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *pmat, fl
         pnormal->x = -pnormal->x;
 }
 
-INCLUDE_ASM(0X11BFB8);
+extern "C" QW DecomposeRotateMatrix(MATRIX3 *pmat)
+{
+    VECTOR axis;
+    float rad;
+    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(pmat, &rad, &axis);
+    VectorHolder scale = VectorHolderFromWord(*(u32 *)&rad);
+    return VectorScaleX(*(QW *)&axis, scale.m_q);
+}
 
 INCLUDE_ASM(0X11BFF0);
 
