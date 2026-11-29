@@ -883,6 +883,7 @@ us_address	name	other_address	pair	score	addresses
 0x118510	CreateSharedSlotheaps_118510	0X118510	same	0	ok
 0x118648	func_00118648	0X118648	identical	0	ok
 0x118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	0X118A88	same	0	ok
+0x119090	PcgtPointInCbsp	0X119090	same	0	ok
 0x1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	0X1191E8	same	0	ok
 0x1193C0	SetPlane	0X1193C0	gap	0	ok
 0x119488	bsp__static_initialization_and_destruction_0	0X119488	same	0	ok
@@ -1708,6 +1709,7 @@ us_address	name	other_address	pair	score	addresses
 0x1466F0	func_001466F0	0X146730	same	0	ok
 0x146758	func_00146758	0X146798	same	0	ok
 0x146790	GoalPartnerAttackSly_FIdle	0X1467D0	gap	0	ok
+0x1467A0	func_001467A0	0X1467E0	same	0	ok
 0x146E18	func_00146E18	0X146E58	same	0	ok
 0x146E98	func_00146E98	0X146ED8	same	0	ok
 0x146EE0	func_00146EE0	0X146F20	same	0	ok
@@ -2879,6 +2881,7 @@ us_address	name	other_address	pair	score	addresses
 0x1A09C0	StaticInitSlotheaps_1a09c0	0X1A0948	same	0	ok
 0x1A0AF8	GlobalCtorSlotheaps_1a0af8	0X1A0A80	same	0	ok
 0x1A0B18	InitJtZap	0X1A0AA0	identical	0	ok
+0x1A0B40	SetJtZapState	0X1A0AC8	same	0	ok
 0x1A1098	PostJtLoadZap__FP2JT	0X1A1020	same	0	ok
 0x1A12F0	UpdateZap	0X1A1278	same	0	ok
 0x1A1358	UpdateZapPost	0X1A12E0	same	0	ok
@@ -2934,6 +2937,7 @@ us_address	name	other_address	pair	score	addresses
 0x1A38A8	ConvertAngleStrength__FffffPfT4	0X1A3870	same	0	ok
 0x1A3968	RebuildLight	0X1A3930	same	0	ok
 0x1A3B38	func_001A3B38	0X1A3B00	same	0	ok
+0x1A3B80	AddLightToBspRegions	0X1A3B48	same	0	ok
 0x1A3E88	RemoveLightFromSw	0X1A3E50	identical	0	ok
 0x1A3EE8	func_001A3EE8	0X1A3EB0	same	0	ok
 0x1A4AD8	func_001A4AD8	0X1A4AA0	same	0	ok
@@ -3024,6 +3028,8 @@ us_address	name	other_address	pair	score	addresses
 0x1A7E10	FreeSwMqList__FP2SWP2MQ	0X1A7F08	identical	0	ok
 0x1A7FC0	RecalcSwXpMovement	0X1A80B8	same	0	ok
 0x1A80D8	ClsgClipSoAllEdges	0X1A81D0	identical	0	ok
+0x1A9B28	MarkSoContactsSphereBsp	0X1A9C20	same	0	ok
+0x1A9C40	MarkSoContactsSphereSphere	0X1A9D38	same	0	ok
 0x1A9FE0	PrependMqList	0X1AA0D8	identical	0	ok
 0x1AA020	CloneMqList	0X1AA118	identical	0	ok
 0x1AA0B0	MarkSoCustomContacts	0X1AA1A8	same	0	ok

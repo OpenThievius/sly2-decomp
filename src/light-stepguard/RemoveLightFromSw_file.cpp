@@ -5,8 +5,34 @@
 #include "light.h"
 #include "sw.h"
 #include "include_asm.h"
+#include "types.h"
+#include "ps2inline.h"
+#include "vu0class.h"
 
-INCLUDE_ASM(0X1A3B80);
+struct BspNode1A3B80 { QW plane; BspNode1A3B80 *pfront; BspNode1A3B80 *pback; int regionFront; int regionBack; };
+
+struct Bsp1A3B80 { char pad[0x4564]; char *pregions; };
+
+extern "C" void AddLightToBspRegions(Bsp1A3B80 *pbsp, BspNode1A3B80 *pnode, QW pos, float radius, int ilight)
+{
+    float dist = LaneXMoved(PlaneDistance(pnode->plane, pos));
+    if (dist < radius) {
+        if (pnode->pfront != 0) {
+            AddLightToBspRegions(pbsp, pnode->pfront, pos, radius, ilight);
+        } else {
+            unsigned *pword = (unsigned *)((pnode->regionFront << 5) + (int)pbsp->pregions + (ilight / 32) * 4);
+            *pword |= 1 << ilight;
+        }
+    }
+    if (-radius < dist) {
+        if (pnode->pback != 0) {
+            AddLightToBspRegions(pbsp, pnode->pback, pos, radius, ilight);
+            return;
+        }
+        unsigned *pword = (unsigned *)((pnode->regionBack << 5) + (int)pbsp->pregions + (ilight / 32) * 4);
+        *pword |= 1 << ilight;
+    }
+}
 
 INCLUDE_ASM(0X1A3D00);
 

@@ -152,6 +152,17 @@ static inline QW VectorFromFloat(float value)
     return quad;
 }
 
+/* VectorFromFloat with the quadword as a member of a struct: GCC then keeps a stack home for the VU temporary (two sqc2 of the scale at 0x10($sp)
+   and a frame 0x10 larger, retail's, where a bare QW result gets none: MarkSoContactsSphereSphere 14 to 0). Same qmtc2.ni, no constructor call
+   (retail does not call VU_FLOAT's here); read the quadword through .m_q */
+struct VectorHolder { QW m_q; };
+static inline VectorHolder VectorHolderFromFloat(float value)
+{
+    VectorHolder holder;
+    asm("qmtc2.ni %1, %0" : "=j"(holder.m_q) : "r"(value));
+    return holder;
+}
+
 /* qmtc2.ni from a 32-bit word: retail loads a float with lw straight into a general register and moves it to lane x
    (VectorFromWord(*(u32 *)&value)), where VectorFromFloat gives lwc1 and mfc1 (StartNextSeqnodeRecord, GoalAnimLeap_SetState) */
 static inline QW VectorFromWord(u32 word)
@@ -235,6 +246,16 @@ static inline u32 VectorWordX(QW v)
     u32 word;
     asm("qmfc2.ni %0, %1" : "=r"(word) : "j"(v));
     return word;
+}
+
+/* lane x of a VU product as a float, the qmfc2 the compiler's: "*r" hides the letter from regclass, so the product keeps its "=j" class
+   (a VU register, stored with sqc2) and reload brings it to a GPR for the mtc1 (unit vu0 in sched2: it waits for a ready sqc2).
+   LaneX's "r" makes the product TI_REGS, which puts it in a GPR (MarkSoContactsSphereBsp, AddLightToBspRegions) */
+static inline float LaneXMoved(QW v)
+{
+    float f;
+    asm("mtc1 %1, %0" : "=f"(f) : "*r"(v));
+    return f;
 }
 
 /* qmtc2.ni from a 128-bit value already in a general register (retail copies the argument with por and moves the quad from there): a QW

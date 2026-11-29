@@ -106,7 +106,49 @@ INCLUDE_ASM(0X118D08);
 
 INCLUDE_ASM(0X118FB0);
 
-INCLUDE_ASM(0X119090);
+struct CBSP
+{
+    CBSP *pcbspNeg;
+    CBSP *pcbspPos;
+    QW *ppln;
+};
+
+extern "C" CBSP *PcgtPointInCbsp(CBSP *pcbsp, CBSP *pcbspMax, QW pos)
+{
+    while (pcbsp)
+    {
+        float distance = LaneXMoved(PlaneDistance(*pcbsp->ppln, pos));
+        if (distance < -0.0001f)
+        {
+            CBSP *next = pcbsp->pcbspNeg < pcbspMax ? pcbsp->pcbspNeg : 0;
+            if (!next)
+                return pcbsp;
+            pcbsp = next;
+        }
+        else if (distance > 0.0001f)
+        {
+            CBSP *next = pcbsp->pcbspPos < pcbspMax ? pcbsp->pcbspPos : 0;
+            if (!next)
+                return 0;
+            pcbsp = next;
+        }
+        else
+        {
+            CBSP *found = pcbsp->pcbspPos < pcbspMax ? pcbsp->pcbspPos : 0;
+            if (found)
+            {
+                found = PcgtPointInCbsp(found, pcbspMax, pos);
+                if (found)
+                    return found;
+            }
+            CBSP *next = pcbsp->pcbspNeg < pcbspMax ? pcbsp->pcbspNeg : 0;
+            if (!next)
+                return pcbsp;
+            pcbsp = next;
+        }
+    }
+    return 0;
+}
 
 struct BSPN { BSPN *neg; BSPN *pos; int psurf; };
 

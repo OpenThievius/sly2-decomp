@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "ps2inline.h"
 
 struct JOY { char pad0[0x1018]; float hold; };
 struct LM { float lo; float hi; };
 
 extern float D_FLT_002BE950[8];
-
-static inline float Sqrt(float x) { float r; asm volatile("sqrt.s %0, %1" : "=&f"(r) : "f"(x)); return r; }
 
 extern "C" void GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM(JOY *pjoy, u8 x, u8 y, float *pdx, float *pdy, float *pmagnitude, u8 *plastX, u8 *plastY, s32 *pactive, LM *plm)
 {

@@ -4,6 +4,7 @@ address	name	size	file	score
 0X117120	EvaluateBezierPos__FfffP6VECTORN63	488	bez/EvaluateBezierPos__FfffP6VECTORN63.c	120
 0X1179F0	Decompress__18CBinaryInputStream	472	bis/Decompress__18CBinaryInputStream.cpp	9
 0X118668	ClsgClipEdgeToBsp	1056	sce-libs-bsp/ClsgClipEdgeToBsp.c	281
+0X118D08	bevy_physics_point_118d08	680	new_118d08/bevy_physics_point_118d08.cpp	0
 0X118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	224	path/PcgtPointInCbspQuick__FP4CBSPP6VECTOR.c	42
 0X11B340	InvertMatrix3	144	new_11b340/InvertMatrix3.c	35
 0X11B480	LoadRotateMatrixSinCos	128	mat/LoadRotateMatrixSinCos.c	30
@@ -80,7 +81,6 @@ address	name	size	file	score
 0X144BC8	GoalFollowCrvVjoy_FillVjoy	600	new_144b58/GoalFollowCrvVjoy_FillVjoy.c	119
 0X145DB0	func_00145DB0	696	new_144b58/fun_00145db0.c	187
 0X1462A8	func_001462A8	696	new_144b58/fun_001462a8.c	187
-0X1467A0	func_001467A0	888	new_144b58/fun_001467a0.cpp	2
 0X1477D8	UpdateWipe	1096	new_144b58/UpdateWipe.cpp	66
 0X147F40	func_00147F40	960	new_147f40/fun_00147f40.c	278
 0X148300	func_00148300	456	new_147f40/fun_00148300.cpp	40
@@ -97,7 +97,7 @@ address	name	size	file	score
 0X14EA08	FFindCmClearInterval	360	cm_14e270/FFindCmClearInterval.cpp	52
 0X14EB70	FindCmClosestClearPos	560	cm_14e270/FindCmClosestClearPos.c	131
 0X14EDA0	SquishCmEye	656	cm_14e270/SquishCmEye.c	154
-0X14F040	SvSquishCmEyeConstraint	208	cm_14e270/SvSquishCmEyeConstraint.c	48
+0X14F040	SvSquishCmEyeConstraint	208	cm_14e270/SvSquishCmEyeConstraint.cpp	6
 0X14F110	ClipCmEye	344	cm_14e270/ClipCmEye.c	110
 0X14F268	ConvertCmScreenToWorld	160	cm_14e270/ConvertCmScreenToWorld.c	39
 0X14F478	bevy_camera_cm_14f478	104	cm_14e270/bevy_camera_cm_14f478.c	22
@@ -181,6 +181,7 @@ address	name	size	file	score
 0X181B60	SwarmGroup_LayoutBands	336	pzo-hide/SwarmGroup_LayoutBands.cpp	38
 0X181F60	Swarm_Update	608	pzo-hide/Swarm_Update.c	134
 0X1821C0	Swarm_Render	520	pzo-hide/Swarm_Render.c	159
+0X1823C8	Swarm_AddSoCustomXps	824	pzo-hide/Swarm_AddSoCustomXps.cpp	17
 0X1828A8	Swarm_FTakeHit	304	pzo-hide/Swarm_FTakeHit.c	38
 0X1830D8	AttachCrv_GetPosFromParam	320	pzo-hide/AttachCrv_GetPosFromParam.c	79
 0X183218	AttachCrv_GetRandomPos	296	pzo-hide/AttachCrv_GetRandomPos.c	66
@@ -242,14 +243,12 @@ address	name	size	file	score
 0X1A0300	BuildPlainBlend	336	jp-stepzap/BuildPlainBlend.cpp	6
 0X1A0450	SolvePlainBlendWeights	720	jp-stepzap/SolvePlainBlendWeights.c	163
 0X1A0720	SetJtGoalVelocityFromStick	672	jp-stepzap/SetJtGoalVelocityFromStick.c	166
-0X1A0B40	SetJtZapState	1368	jp-stepzap/SetJtZapState.cpp	11
 0X1A16C8	ZapKnockback	728	new_1a1148/ZapKnockback.c	177
 0X1A19A0	ZapTakeDamage	1480	new_1a1148/ZapTakeDamage.c	368
 0X1A2230	ZapFInvulnerable	296	ub-light/ZapFInvulnerable.cpp	6
 0X1A2460	UpdateJtWater	808	ub-light/UpdateJtWater.cpp	31
 0X1A2788	FFindWaterSurface	296	ub-light/FFindWaterSurface.c	75
 0X1A28B0	func_001A28B0	456	ub-light/fun_001a28b0.c	136
-0X1A3B80	AddLightToBspRegions	384	light-stepguard/AddLightToBspRegions.c	92
 0X1A3D00	AddLightToSw	392	light-stepguard/AddLightToSw.cpp	56
 0X1A4258	func_001A4258	544	light-stepguard/fun_001a4258.c	132
 0X1A4478	func_001A4478	1632	light-stepguard/fun_001a4478.c	399
@@ -262,9 +261,8 @@ address	name	size	file	score
 0X1A81F8	ClsgClipSoBspEdges	536	sw-mark/ClsgClipSoBspEdges.cpp	16
 0X1A8410	CategorizeAlsg__FiP3LSGPiT2PP3LSGT4	680	mark/CategorizeAlsg__FiP3LSGPiT2PP3LSGT4.cpp	44
 0X1A86B8	CplsgFindEdgePath__FP4SURFiiP3LSGPP3LSG	312	mark/CplsgFindEdgePath__FP4SURFiiP3LSGPP3LSG.cpp	36
+0X1A87F0	MarkSoEmbeddedContacts	864	mark/MarkSoEmbeddedContacts.cpp	5
 0X1A9108	bevy_physics_sphere_1a9108	704	mark/bevy_physics_sphere_1a9108.c	169
-0X1A9B28	MarkSoContactsSphereBsp	280	mark-memcard/MarkSoContactsSphereBsp.c	65
-0X1A9C40	MarkSoContactsSphereSphere	248	mark-memcard/MarkSoContactsSphereSphere.c	60
 0X1A9D38	MarkSoContactsSweptPoints	680	mark-memcard/MarkSoContactsSweptPoints.c	148
 0X1AA1D8	PxpMarkSwContactsRoot	1608	mark-memcard/PxpMarkSwContactsRoot.c	324
 0X1AB868	CreateSaveFilesOnCard	424	memcard/CreateSaveFilesOnCard.cpp	1

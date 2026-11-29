@@ -883,6 +883,7 @@ address	name	size	file	whole_file	symbol
 0X118510	CreateSharedSlotheaps_118510	308	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CreateSharedSlotheaps_118510
 0X118648	func_00118648	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118648
 0X118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	636	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PruneBsp__FP3BSPP6VECTORfPP3BSP
+0X119090	PcgtPointInCbsp	340	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PcgtPointInCbsp
 0X1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	284	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	CloneBspc
 0X1193C0	SetPlane	12	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	SetPlane
 0X119488	bsp__static_initialization_and_destruction_0	308	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	bsp__static_initialization_and_destruction_0
@@ -1708,6 +1709,7 @@ address	name	size	file	whole_file	symbol
 0X1466F0	func_001466F0	104	new_144b58/fun_001466f0.cpp		
 0X146758	func_00146758	56	new_144b58/fun_00146758.c		
 0X146790	GoalPartnerAttackSly_FIdle	16	new_144b58/GoalPartnerAttackSly_FIdle.c		
+0X1467A0	func_001467A0	884	new_144b58/fun_001467a0.cpp		
 0X146E18	func_00146E18	124	new_144b58/new_144b58_146e18.cpp	new_144b58/new_144b58_146e18.cpp	func_00146E18
 0X146E98	func_00146E98	72	new_144b58/new_144b58_146e18.cpp	new_144b58/new_144b58_146e18.cpp	func_00146E98
 0X146EE0	func_00146EE0	56	new_144b58/new_144b58_146e18.cpp	new_144b58/new_144b58_146e18.cpp	func_00146EE0
@@ -2879,6 +2881,7 @@ address	name	size	file	whole_file	symbol
 0X1A09C0	StaticInitSlotheaps_1a09c0	308	jp-stepzap/jp_stepzap_1a0300.c	jp-stepzap/jp_stepzap_1a0300.c	StaticInitSlotheaps_1a09c0
 0X1A0AF8	GlobalCtorSlotheaps_1a0af8	32	jp-stepzap/jp_stepzap_1a0300.c	jp-stepzap/jp_stepzap_1a0300.c	GlobalCtorSlotheaps_1a0af8
 0X1A0B18	InitJtZap	40	jp-stepzap/InitJtZap.cpp		
+0X1A0B40	SetJtZapState	1368	jp-stepzap/SetJtZapState.cpp		
 0X1A1098	PostJtLoadZap__FP2JT	172	stepzap/PostJtLoadZap__FP2JT.cpp		
 0X1A12F0	UpdateZap	104	new_1a1148/UpdateZap.cpp		
 0X1A1358	UpdateZapPost	600	new_1a1148/UpdateZapPost.cpp		
@@ -2934,6 +2937,7 @@ address	name	size	file	whole_file	symbol
 0X1A38A8	ConvertAngleStrength__FffffPfT4	188	light/ConvertAngleStrength__FffffPfT4.cpp		
 0X1A3968	RebuildLight	460	light-stepguard/RebuildLight.cpp		
 0X1A3B38	func_001A3B38	72	light-stepguard/fun_001a3b38.cpp		
+0X1A3B80	AddLightToBspRegions	380	light-stepguard/RemoveLightFromSw_file.cpp	light-stepguard/RemoveLightFromSw_file.cpp	AddLightToBspRegions
 0X1A3E88	RemoveLightFromSw	92	light-stepguard/RemoveLightFromSw_file.cpp	light-stepguard/RemoveLightFromSw_file.cpp	RemoveLightFromSw
 0X1A3EE8	func_001A3EE8	140	light-stepguard/RemoveLightFromSw_file.cpp	light-stepguard/RemoveLightFromSw_file.cpp	func_001A3EE8
 0X1A4AD8	func_001A4AD8	468	light-stepguard/RemoveLightFromSw_file.cpp	light-stepguard/RemoveLightFromSw_file.cpp	func_001A4AD8
@@ -3024,6 +3028,8 @@ address	name	size	file	whole_file	symbol
 0X1A7E10	FreeSwMqList__FP2SWP2MQ	76	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	FreeSwMqList__FP2SWP2MQ
 0X1A7FC0	RecalcSwXpMovement	276	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	RecalcSwXpMovement
 0X1A80D8	ClsgClipSoAllEdges	284	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	ClsgClipSoAllEdges
+0X1A9B28	MarkSoContactsSphereBsp	276	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	MarkSoContactsSphereBsp
+0X1A9C40	MarkSoContactsSphereSphere	248	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	MarkSoContactsSphereSphere
 0X1A9FE0	PrependMqList	64	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	PrependMqList
 0X1AA020	CloneMqList	140	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	CloneMqList
 0X1AA0B0	MarkSoCustomContacts	296	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	MarkSoCustomContacts

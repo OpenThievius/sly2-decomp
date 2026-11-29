@@ -45,7 +45,7 @@ extern "C" void func_001467A0(GOAL_1467A0 *pgoal)
         dir.q = *pdefault;
     else
         dir.q = ScaleByReciprocalX(flat, lengthq);
-    float distance = FloatFromWord(VectorWordX(lengthq));
+    float distance = LaneXMoved(lengthq);
     int state;
     do {
         state = pgoal->state;

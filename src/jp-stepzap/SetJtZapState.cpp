@@ -42,7 +42,7 @@ void ApplyAsegToHandle(void *, void *, int, void *, float, float);
 void func_001F1448(void *, void *, int, int, void *);
 extern VECTOR D_002BFA00;
 extern VECTOR D_002BFA10;
-extern COEFFS D_FLT_002BFA20;
+extern COEFFS D_002BFA20;
 extern LM g_2bbb60;
 extern CLOCK g_2dded0;
 extern QW g_2a2dd0;
@@ -125,12 +125,12 @@ extern "C" void SetJtZapState(ZAP *pzap, int state)
         break;
     case 8: {
         QW velNow = pzap->pjt->GetVelocityVec();
-        if (-250.0f < LaneX(DotProduct(velNow, ((JTFLAGS *)pzap->pjt)->normalZap))) {
+        if (-250.0f < LaneXMoved(DotProduct(velNow, ((JTFLAGS *)pzap->pjt)->normalZap))) {
             state = 9;
         } else {
             vel.q = pzap->pjt->GetVelocityVec();
-            float speed = LaneX(SqrtX(SquaredLengthXy(vel.q)));
-            float clamped = GLimitLm(&g_2bbb60, Quadratic(&D_FLT_002BFA20, speed));
+            float speed = LaneXMoved(SqrtX(SquaredLengthXy(vel.q)));
+            float clamped = GLimitLm(&g_2bbb60, Quadratic(&D_002BFA20, speed));
             SetStepRadTarget(pzap->pjt, pzap->pjt->radHeading +
                                             RadNormalize(atan2f(vel.v.y, vel.v.x) + 3.1415927f - pzap->pjt->radHeading) * clamped);
             FixStepAngularVelocity(pzap->pjt);
