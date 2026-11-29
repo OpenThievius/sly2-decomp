@@ -12,6 +12,8 @@
 #include "pathzone.h"
 #include "lsg.h"
 #include "vu0inline.h"
+#include "ps2inline.h"
+#include "vu0class.h"
 
 void InitDl(DL *, int);
 
@@ -154,7 +156,20 @@ extern "C" void Obstacle_PostLoad(OBSTACLE *pobstacle)
 
 INCLUDE_ASM(0X1BC688);
 
-INCLUDE_ASM(0X1BC9F0);
+extern "C" void Obstacle_UpdatePlanes(OBSTACLE *obstacle);
+
+extern "C" s32 FObstacleContainsPos(OBSTACLE *obstacle, QW pos)
+{
+    Obstacle_UpdatePlanes(obstacle);
+    for (s32 i = 0; i < obstacle->ccv - 1; i++)
+    {
+        if (LaneX(PlaneDistance(((QW *)obstacle->pplanes)[i], pos)) > 0.0f)
+        {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 extern "C" int IcvFindCrvS(CRV *pcrv, float s, float *pds, float *pdsSeg);
 

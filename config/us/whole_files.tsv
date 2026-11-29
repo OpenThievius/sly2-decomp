@@ -184,7 +184,7 @@ start	end	file
 0x21E718	0x21EFD0	text/WriteTft_file.cpp
 0x21EFD0	0x21F2E0	rwm/NewSema_file.cpp
 0x220498	0x220D40	new_21f188/new_21f188_220498.cpp
-0x223A10	0x223F70	tn-screen/tn_screen_223a10.c
+0x223A10	0x223F70	tn-screen/tn_screen_223a10.cpp
 0x225660	0x2259D8	new_225300/new_225300_225660.c
 0x225E98	0x226550	new_225aa8/UpdateTankFire_file.cpp
 0x226550	0x226AB8	new_225aa8/new_225aa8_226550.cpp

@@ -137,9 +137,9 @@ def vu0_for(address):
 
 
 def includes_vu0_helpers(text):
-    """True when a source includes include/vu0inline.h. Its helpers take `"j"` operands, which GCC rejects ("Invalid `asm' statement") without
+    """True when a source includes include/vu0inline.h (or include/vu0class.h, which includes it). Its helpers take `"j"` operands, which GCC rejects ("Invalid `asm' statement") without
     VU0_FLAG, so such a source is always compiled with the flag: claim.py verify, adopt.py and record.py judge it right without TRY_VU0=1."""
-    return 'vu0inline.h' in text
+    return 'vu0inline.h' in text or 'vu0class.h' in text
 
 
 @functools.lru_cache(maxsize=None)

@@ -882,6 +882,7 @@ address	name	size	file	whole_file	symbol
 0X118500	func_00118500	16	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118500
 0X118510	CreateSharedSlotheaps_118510	308	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CreateSharedSlotheaps_118510
 0X118648	func_00118648	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118648
+0X118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	636	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PruneBsp__FP3BSPP6VECTORfPP3BSP
 0X1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	284	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	CloneBspc
 0X1193C0	SetPlane	12	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	SetPlane
 0X119488	bsp__static_initialization_and_destruction_0	308	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	bsp__static_initialization_and_destruction_0
@@ -3244,6 +3245,7 @@ address	name	size	file	whole_file	symbol
 0X1B5380	UpdateMurrayCarry	728	mpeg-memcard/UpdateMurrayCarry.cpp		
 0X1B5658	SetMurrayCarryState	452	mpeg-memcard/SetMurrayCarryState.cpp		
 0X1B5820	UpdateMurrayMash	364	mpeg-memcard/UpdateMurrayMash.cpp		
+0X1B5990	func_001B5990	928	mpeg-memcard/fun_001b5990.cpp		
 0X1B5D30	func_001B5D30	360	mpeg-memcard/fun_001b5d30.cpp		
 0X1B6728	GetMurrayCpdefi	204	mpeg-memcard/GetMurrayCpdefi.cpp		
 0X1B67F8	PresetMurrayAccel	188	mpeg-memcard/PresetMurrayAccel.cpp		
@@ -3341,6 +3343,7 @@ address	name	size	file	whole_file	symbol
 0X1BC198	Obstacle_RemoveLoHierarchy	108	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	Obstacle_RemoveLoHierarchy
 0X1BC530	Obstacle_IposWrap	60	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	Obstacle_IposWrap
 0X1BC570	Obstacle_PostLoad	276	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	Obstacle_PostLoad
+0X1BC9F0	FObstacleContainsPos	204	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	FObstacleContainsPos
 0X1BCAC0	func_001BCAC0	540	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	func_001BCAC0
 0X1BCF18	FFindCrvSInPathzone	292	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	FFindCrvSInPathzone
 0X1BD1E0	Obstacle_RemoveFromPathzone	56	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	Obstacle_RemoveFromPathzone
@@ -3583,6 +3586,7 @@ address	name	size	file	whole_file	symbol
 0X1CC1F8	func_001CC1F8	144	new_1c90d0/fun_001cc1f8.cpp		
 0X1CC288	Carry_SDistStartCurves	44	new_1c90d0/Carry_SDistStartCurves.cpp		
 0X1CC2B8	Carry_SDistEndCurves	44	new_1c90d0/Carry_SDistEndCurves.cpp		
+0X1CC2E8	func_001CC2E8	768	new_1c90d0/fun_001cc2e8.cpp		
 0X1CC9A8	func_001CC9A8	116	new_1c90d0/fun_001cc9a8.c		
 0X1CCA20	Carry_UpdateReach_thunk	28	new_1c90d0/Carry_UpdateReach_thunk.cpp		
 0X1CCA40	func_001CCA40	128	new_1c90d0/fun_001cca40.cpp		
@@ -4993,8 +4997,9 @@ address	name	size	file	whole_file	symbol
 0X2219C8	bevy_camera_follow_new	76	tn/bevy_camera_follow_new.cpp		
 0X221CC0	DeactivateCptn	36	tn/DeactivateCptn.cpp		
 0X221CE8	UpdateCptnClosestPoint	236	tn/UpdateCptnClosestPoint.cpp		
-0X223E18	StaticInitSlotheaps_223e18	308	tn-screen/tn_screen_223a10.c	tn-screen/tn_screen_223a10.c	StaticInitSlotheaps_223e18
-0X223F50	func_00223F50	32	tn-screen/tn_screen_223a10.c	tn-screen/tn_screen_223a10.c	func_00223F50
+0X223A10	FtndCptnSquishConstraint	92	tn-screen/tn_screen_223a10.cpp	tn-screen/tn_screen_223a10.cpp	FtndCptnSquishConstraint
+0X223E18	StaticInitSlotheaps_223e18	308	tn-screen/tn_screen_223a10.cpp	tn-screen/tn_screen_223a10.cpp	StaticInitSlotheaps_223e18
+0X223F50	func_00223F50	32	tn-screen/tn_screen_223a10.cpp	tn-screen/tn_screen_223a10.cpp	func_00223F50
 0X223F70	InitGadgetObj	112	tn-screen/InitGadgetObj.cpp		
 0X223FE0	LoadGadgetObjFromBrx	72	tn-screen/LoadGadgetObjFromBrx.c		
 0X224028	AddGadgetObjLoHierarchy	64	tn-screen/AddGadgetObjLoHierarchy.cpp		

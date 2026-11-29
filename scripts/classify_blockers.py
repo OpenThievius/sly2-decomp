@@ -217,7 +217,7 @@ def final_names():
     return found
 
 
-HELPER_HEADERS = ('vu0inline.h', 'ps2inline.h')
+HELPER_HEADERS = ('vu0inline.h', 'ps2inline.h', 'vu0class.h')
 MANIFEST = os.path.join(ROOT, 'src', 'MANIFEST.tsv')
 
 

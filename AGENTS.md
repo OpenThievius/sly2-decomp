@@ -51,7 +51,7 @@ counts as matched.
   square root through one shared `Sqrt` helper (`asm volatile("sqrt.s %0, %1" : "=&f"(r) : "f"(x))`, the early-clobber measured on every
   user: docs/contributing/exceptions.md). Since 2026-11-11 the other instructions GCC cannot emit (MMI such as `pextuw`, `prot3w`,
   `pextlw`, `pcpyld`; a lane move from a quadword to an FP register; `sync`; VU0 macro instructions) come from the shared helpers of
-  `include/ps2inline.h` and `include/vu0inline.h`: one such instruction each (plus the move it needs), reused across functions, never
+  `include/ps2inline.h`, `include/vu0inline.h` and, for helpers that build `VU_VECTOR` temporaries, `include/vu0class.h`: one such instruction each (plus the move it needs), reused across functions, never
   one function's own code, no register pins, no `"memory"` clobber, and `volatile` only on a barrier (`sync`, `ei`)
   (docs/build/inline-asm-helpers.md; `make repo-check` enforces it). A new helper goes into those headers, measured on more than one
   function. A matched source includes them and writes no inline asm of its own; `scripts/matching/record.py` scans every new match for it.

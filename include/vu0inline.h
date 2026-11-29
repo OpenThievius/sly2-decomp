@@ -80,15 +80,21 @@ static inline QW SumXyInX(QW v)
     return sum;
 }
 
+/* vmul.xy then vaddy.x of two vectors: x*x' + y*y' in lane x (experiment) */
+static inline QW DotProductXy(QW first, QW second)
+{
+    QW products;
+    asm("vmul.xy %0, %1, %2\n\tvaddy.x %0, %0, %0y" : "=j"(products) : "j"(first), "j"(second));
+    return products;
+}
+
 /* vmul.xy then vaddy.x: x*x + y*y in lane x, the squared length in the xy plane. A pair without ACC or Q between them, allowed as one
    helper by ruling (Theo, 2026-11-12): retail has the two instructions adjacent in all four users (FSeqnodeRecordDone, GoalGoto_Replan,
    func_00173A68, AdjustSlyNewXp), and as two helpers GCC schedules a load between them (AdjustSlyNewXp: 7 with the pair split, 0
    with this). Lanes y, z and w of the result are not meaningful. */
 static inline QW SquaredLengthXy(QW v)
 {
-    QW squared;
-    asm("vmul.xy %0, %1, %1\n\tvaddy.x %0, %0, %0y" : "=j"(squared) : "j"(v));
-    return squared;
+    return DotProductXy(v, v);
 }
 
 /* Accumulator chains. ACC (like Q) has no C form and cannot be an asm operand, so a chain of instructions that writes ACC (vmula,
@@ -170,6 +176,20 @@ static inline QW VectorMiniXyz(QW first, QW second)
     QW minimum;
     asm("vmini.xyz %0, %1, %2" : "=j"(minimum) : "j"(first), "j"(second));
     return minimum;
+}
+
+/* the three rows of a 3x3 matrix each dotted with `v`, in lanes xyz (row0 . v, row1 . v, row2 . v): a matrix applied transposed. vmul x3, vmaxw for a
+   vector of ones, then vadday/vmaddz, vaddax/vmaddz and vaddax/vmaddy through ACC. The products are early-clobber (retail keeps them in
+   registers apart from the rows). Retail has the block in func_001B5990 and 13 more functions (CalculateTnCrv, UpdateJtBalance, UpdateTankFov, ...) */
+static inline QW RowDots(QW row0, QW row1, QW row2, QW v)
+{
+    QW result, ones, product0, product1, product2;
+    asm("vmul.xyzw %2, %5, %8\n\tvmaxw.xyzw %1, $vf0, $vf0w\n\tvmul.xyzw %3, %6, %8\n\tvmul.xyzw %4, %7, %8\n\t"
+        "vadday.x $ACC, %2, %2y\n\tvmaddz.x %0, %1, %2z\n\tvaddax.y $ACC, %3, %3x\n\tvmaddz.y %0, %1, %3z\n\t"
+        "vaddax.z $ACC, %4, %4x\n\tvmaddy.z %0, %1, %4y"
+        : "=j"(result), "=&j"(ones), "=&j"(product0), "=&j"(product1), "=&j"(product2)
+        : "j"(row0), "j"(row1), "j"(row2), "j"(v));
+    return result;
 }
 
 /* x*x' + y*y' + z*z' of two vectors in lane x: SquaredLength with two operands, the same four instructions through ACC (AddStepCustomXps,

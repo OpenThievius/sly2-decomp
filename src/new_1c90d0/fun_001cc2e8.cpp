@@ -78,7 +78,7 @@ extern "C" void func_001CC2E8(Carry *carry)
     VU_QUAD flat;
     probe.pcarry = carry;
     QW posLocal = ConvertAloPos(0, carry->pjt, posTarget.q);
-    QW squared = SumXyInX(VectorMultiplyXy(posLocal, posLocal));
+    QW squared = DotProductXy(posLocal, posLocal);
     flat.q = posLocal;
     QW root = SqrtX(squared);
     flat.v.y = 0.0f;

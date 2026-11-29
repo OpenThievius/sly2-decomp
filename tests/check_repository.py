@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / 'scripts' / 'matching'))
 import proprietary  # noqa: E402
 import check_source  # noqa: E402
 
-INLINE_HEADERS = {'ps2inline.h', 'vu0inline.h'}
+INLINE_HEADERS = {'ps2inline.h', 'vu0inline.h', 'vu0class.h'}
 
 SPDX = 'SPDX-License-Identifier: GPL-3.0-or-later'
 SPDX_AGPL = 'SPDX-License-Identifier: AGPL-3.0-or-later'
