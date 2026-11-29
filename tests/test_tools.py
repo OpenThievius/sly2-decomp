@@ -1445,6 +1445,14 @@ class BlockerTests(unittest.TestCase):
         lines = self.framed_function(['vadd.xyzw  $vf1, $vf2, $vf3'] * 5, 20)
         self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
 
+    def test_a_framed_function_that_builds_vu_vector_temporaries_is_inline_over_the_cutoff(self):
+        lines = self.framed_function(['vadd.xyzw  $vf1, $vf2, $vf3'] * 5 + ['jal        func_002564B8'], 20)
+        self.assertTrue(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
+
+    def test_a_frameless_function_that_builds_vu_vector_temporaries_stays_a_blocker(self):
+        lines = self.lines(['vadd.xyzw  $vf1, $vf2, $vf3', 'jal        func_002564B8', 'jr         $ra', 'nop'])
+        self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
+
     def test_a_frameless_function_stays_a_blocker(self):
         lines = self.lines(['pextuw     $v1, $zero, $v0'] + ['lw         $v0, 0x0($a0)'] * 40 + ['jr         $ra', 'nop'])
         self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))

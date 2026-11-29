@@ -24,7 +24,7 @@ the committed table is stale. See docs/build/vu0-mmi.md.
 Not a blocker, though it holds such an instruction: a function with the compiler's frame (`addiu $sp,$sp,-N` in its first six
 instructions and `+N` in its last eight) whose VU0, MMI and system instructions are at most INLINE_SHARE of its instructions, and that
 is not hand-written. It is compiled C that needs a shared inline-assembly helper (include/ps2inline.h) for those instructions, so it is
-work to do like any unmatched function; config/us/inline_functions.tsv lists them (docs/build/inline-asm-helpers.md, ruled 2026-11-11)."""
+work to do like any unmatched function (so is a framed one that constructs VU_VECTOR temporaries, whatever its share: 2026-11-29); config/us/inline_functions.tsv lists them (docs/build/inline-asm-helpers.md, ruled 2026-11-11)."""
 import os
 import re
 import struct
@@ -131,9 +131,18 @@ def framed(lines):
     return any(FRAME_OPEN.search(line) for line in code[:6]) and any(FRAME_CLOSE.search(line) for line in code[-8:])
 
 
+VU_CLASS_CONSTRUCTOR = re.compile(r'\bjal\s+(?:func_002564B8|__9VU_VECTOR)\b')
+
+
+def uses_vu_class(lines):
+    """True when the function constructs Sony's VU_VECTOR temporaries (a `jal` to the constructor at 0x2564B8): C++ that used the vector class
+    library, whose inline operators are VU0 instructions in compiled code (ruled 2026-11-29, docs/build/inline-asm-helpers.md)."""
+    return any(VU_CLASS_CONSTRUCTOR.search(line) for line in lines)
+
+
 def is_inline(lines, mnemonics):
-    """True for compiled C that only needs shared helpers: framed, and at most INLINE_SHARE special instructions."""
-    return framed(lines) and special_share(mnemonics) <= INLINE_SHARE
+    """True for compiled C that only needs shared helpers: framed, and at most INLINE_SHARE special instructions, or one that builds VU_VECTOR temporaries."""
+    return framed(lines) and (special_share(mnemonics) <= INLINE_SHARE or uses_vu_class(lines))
 
 
 def handwritten():
