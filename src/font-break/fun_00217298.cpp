@@ -1,4 +1,5 @@
 #include "blot.h"
+#include "ee.h"
 #include "vifs.h"
 struct SLOT { int a; float f; int c; int d; };
 extern "C" {
@@ -56,7 +57,7 @@ void func_00217298(BLOT *self, int kind, int unused, float base)
     SLOT *slot = OnGameLoad__FP4GAME();
     slot->a = 0x15;
     float scaled = (float)(self->order << 0x12);
-    slot->c = (sptr)tag & 0x0FFFFFFF;
+    slot->c = EE_PHYSICAL((sptr)tag);
     slot->d = 0;
     slot->f = base + scaled;
 }

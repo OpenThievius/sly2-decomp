@@ -6,7 +6,10 @@
    plain where it does not. A host cannot map those addresses and points the macro into a block of its own memory.
    DMA_ADDRESS(p): a pointer on its way into a DMA tag or a transfer call. A tag holds 31 bits, so a 64-bit host translates
    at this boundary through a table of registered regions.
-   EE_UNCACHED(p): the uncached alias (0x20000000) of a main-memory address. */
+   EE_UNCACHED(p): the uncached alias (0x20000000) of a main-memory address.
+   EE_PHYSICAL(address): the 28-bit physical address of a main-memory address, which is what a DMA channel's address register and a
+   transfer call take (retail masks with 0x0FFFFFFF; the macro takes the same integer expression the site has). A host that keeps
+   pointers wider than 32 bits translates here instead of truncating. */
 #ifndef SLY2_EE_H
 #define SLY2_EE_H
 #include "types.h"
@@ -19,5 +22,8 @@
 #endif
 #ifndef EE_UNCACHED
 #define EE_UNCACHED(pointer) ((uptr)(pointer) | 0x20000000)
+#endif
+#ifndef EE_PHYSICAL
+#define EE_PHYSICAL(address) ((address) & 0x0FFFFFFF)
 #endif
 #endif

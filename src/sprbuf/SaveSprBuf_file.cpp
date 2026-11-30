@@ -48,7 +48,7 @@ extern "C" void SaveSprBuf__FPve(void *pvDest, ...)
     DMACHANNEL *channel = g_2de59c;
     *(u64 *)(psprbuf->aentry[ientry].pvSpr - 0x10) = (u64)(psprbuf->aentry[ientry].cb >> 4) | 0x70000000UL | ((u64)DMA_ADDRESS(apvDest[ipvDest]) << 32);
     channel->control = channel->control & ~0x40;
-    channel->scratchAddress = (psprbuf->pvSpr & 0x0FFFFFFF) | 0x80000000;
+    channel->scratchAddress = EE_PHYSICAL(psprbuf->pvSpr) | 0x80000000;
     func_002417A0(channel);
     psprbuf = &B_003DD2C0[1 - g_2c3c5c];
     if (psprbuf->sprbs == 3)
