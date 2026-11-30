@@ -5,6 +5,7 @@
 // (snd_FlushSoundCommands, the command sender fun_002325e0): D_002C4660, D_002C4670, D_002C4678, D_002C46A4, D_002C46A8.
 #include "sndcall.h"
 
+extern char B_00448500[];
 extern char D_443B80[];
 extern char D_444B80[];
 extern char D_445B80[];
@@ -57,8 +58,11 @@ unsigned int D_002C4684 = 0;
 // data-ok: retail's bytes at 0X2C4688
 unsigned int D_002C4688[2] = {0, 0};
 
-// data-ok: retail's bytes at 0X2C4690
-unsigned int D_002C4690[5] = {0, 0, 0, 0, 0x448500};
+// data-ok: typed from snd_FlushSoundCommands (the pending call), retail's bytes at 0X2C4690
+SndCall D_002C4690 = {0, 0};
+
+// data-ok: a pointer to the .bss object at 0x448500 (nothing reads it by name yet), retail's bytes at 0X2C46A0
+char *D_002C46A0 = B_00448500;
 
 // data-ok: retail's bytes at 0X2C46A4
 SndCallback D_002C46A4 = 0;
