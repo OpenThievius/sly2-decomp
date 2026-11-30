@@ -54,7 +54,7 @@ counts as matched.
   user: docs/contributing/exceptions.md). Since 2026-11-11 the other instructions GCC cannot emit (MMI such as `pextuw`, `prot3w`,
   `pextlw`, `pcpyld`; a lane move from a quadword to an FP register; `sync`; VU0 macro instructions) come from the shared helpers of
   `include/ps2inline.h`, `include/vu0inline.h` and, for helpers that build `VU_VECTOR` temporaries, `include/vu0class.h`: one such instruction each (plus the move it needs), reused across functions, never
-  one function's own code, no register pins, no `"memory"` clobber, and `volatile` only on a barrier (`sync`, `ei`) a COP0 register read (`mfc0`, `ReadStatusRegister`) or a `$gp` access (`SwapGlobalPointer`, `ReadGlobalPointer`, `WriteGlobalPointer`; Theo, 2026-11-30)
+  one function's own code, no register pins, no `"memory"` clobber (but on the `$gp` helpers' `Clobber` variants, below), and `volatile` only on a barrier (`sync`, `ei`) a COP0 register read (`mfc0`, `ReadStatusRegister`) or a `$gp` access (`SwapGlobalPointer`, `ReadGlobalPointer`, `WriteGlobalPointer`, and their `...Clobber` variants, the only helpers allowed a `"memory"` clobber; Theo, 2026-11-30)
   (docs/build/inline-asm-helpers.md; `make repo-check` enforces it). A new helper goes into those headers, measured on more than one
   function. A matched source includes them and writes no inline asm of its own; `scripts/matching/record.py` scans every new match for it.
   `volatile` is one only where it stops the compiler. It is allowed where it is what the original had: a hardware register at a
