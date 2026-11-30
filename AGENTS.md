@@ -72,8 +72,10 @@ counts as matched.
 - **Permanent blockers.** A function with a VU0, MMI or COP0 instruction, hand-written assembly, or a remnant (a chunk nothing reaches that never
   transfers control, so not a function) (`config/us/blockers.tsv`, from `make blockers`), stays
   original assembly: it is left out of the work queues, counts as finished in the reports apart from the exact C, and is never matched with asm
-  (docs/build/vu0-mmi.md). Not a blocker: a function with the compiler's frame whose VU0, MMI and system instructions are at most 10% of it
-  (`config/us/inline_functions.tsv`, same command): compiled C that needs the shared helpers, in the work queues and counted as to-do.
+  (docs/build/vu0-mmi.md). Not a blocker: a function with the compiler's frame whose VU0, MMI and system instructions are at most 10% of it, or a frameless one
+  whose special instructions are all system ones (at most 10%; Theo, 2026-11-30), and a function that spimdisasm tags only `marker` as hand-written
+  (a guess, not proof) is judged by the same test unless it swaps `$gp` (`config/us/inline_functions.tsv`, same command): compiled C that needs
+  the shared helpers, in the work queues and counted as to-do. Syscall stubs and the `at`, `syscall`, `trap`, MMI and VU0 tags stay blockers.
 - **Never attempt a walled function without an unlocking finding.** `config/matching/walls.tsv` lists every function whose remaining
   difference was traced to the toolchain or to a register or scheduling tie that earlier runs could not move, with the reason, the
   evidence and what would unlock it. Check it, and the function's history in `work/matching/runs.log`, before queueing, claiming or
