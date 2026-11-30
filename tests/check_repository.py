@@ -49,7 +49,8 @@ def main():
             if kind == 'banned':
                 errors.append(f'{source}:{number}: {message}')
     # inline asm in include/ (docs/build/inline-asm-helpers.md, ruled 2026-11-11): only the shared helper headers, no "memory"
-    # clobber, and volatile only on a barrier (sync, ei) or the one named exception, sqrt.s (AGENTS.md)
+    # clobber, and volatile only on a barrier (sync, ei), the one named exception, sqrt.s, or a COP0 register read, mfc0 (AGENTS.md;
+    # docs/contributing/exceptions.md, 2026-11-30)
     for header in sorted((ROOT / 'include').glob('*.h')):
         text = header.read_text(encoding='utf-8')
         for number, line in enumerate(text.split('\n'), 1):
@@ -61,8 +62,8 @@ def main():
                 errors.append(f'{where}: inline asm outside {" and ".join(sorted(INLINE_HEADERS))}')
             if '"memory"' in code:
                 errors.append(f'{where}: a "memory" clobber (a barrier the ruling does not allow)')
-            if re.search(r'\basm\s+volatile\b', code) and not re.search(r'"\s*(sync|ei|sqrt\.s)\b', code):
-                errors.append(f'{where}: volatile asm that is not a barrier (sync, ei)')
+            if re.search(r'\basm\s+volatile\b', code) and not re.search(r'"\s*(sync|ei|sqrt\.s|mfc0)\b', code):
+                errors.append(f'{where}: volatile asm that is not a barrier or a COP0 read (sync, ei, mfc0)')
     if 'GNU GENERAL PUBLIC LICENSE' not in (ROOT / 'LICENSE').read_text(encoding='utf-8')[:200].upper():
         errors.append('LICENSE: not the GNU General Public License')
     for error in errors:

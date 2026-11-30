@@ -140,6 +140,17 @@ static inline void EnableInterrupts(void)
     asm volatile("ei");
 }
 
+/* mfc0 Status: the COP0 status register, read into a general register. The libkernel wrappers around a syscall test its EIE bit (0x10000) to
+   disable interrupts only when they are on, and restore them after (func_00235110, EnableIntc, func_002351E0, func_00235248). Volatile: the
+   register is changed by the hardware and by ei and di, and retail reads it where the source did, straight into the variable it masks in
+   place (measured 2026-11-30: 16 without volatile, 0 with it, on all four). */
+static inline u32 ReadStatusRegister(void)
+{
+    u32 value;
+    asm volatile("mfc0 %0, $12" : "=r"(value));
+    return value;
+}
+
 /* multu: unsigned 32 x 32 to 64 bits, high word and low word out of HI and LO (the "h" and "l" constraints name those registers, so GCC
    schedules the mfhi and mflo itself). libgcc's umul_ppmm: __divdi3, __moddi3, __udivdi3 and __umoddi3 each give retail's multu, mfhi, mflo
    with the same registers through it (2026-11-15) */

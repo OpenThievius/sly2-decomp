@@ -184,6 +184,8 @@ def helper_covered(mnemonics):
 def is_inline(lines, mnemonics):
     """True for compiled C that only needs shared helpers: at most INLINE_SHARE special instructions (framed, or system only), or a framed one that builds VU_VECTOR
     temporaries, or (ruled 2026-11-29) a small VU0 function whose arithmetic every shared helper already emits (helper_covered)."""
+    if uses_global_pointer(lines):  # $gp swapped around a call (Sony's ChangeGP): no C form, a gp-kind wall (ruled 2026-11-12)
+        return False
     only_system = kind_of(mnemonics) == 'system'
     if special_share(mnemonics) <= INLINE_SHARE and (only_system or framed(lines)):  # frameless too for system (ruled 2026-11-30)
         return True
@@ -202,12 +204,20 @@ def handwritten():
         return {int(line.split()[0], 16) for line in listing if line.strip() and not line.startswith('#')}
 
 
+def marker_only():
+    """Addresses whose only handwritten tag is spimdisasm's `marker` (no $at, syscall, trap, MMI or VU0 evidence): a guess, not proof (ruled 2026-11-30)."""
+    if not os.path.exists(HANDWRITTEN):
+        return set()
+    with open(HANDWRITTEN, encoding='utf-8') as listing:
+        return {int(line.split()[0], 16) for line in listing if line.strip() and not line.startswith('#') and line.split()[3:] == ['marker']}
+
+
 def build():
     sys.path.insert(0, os.path.join(ROOT, 'scripts', 'build'))
     from asm_units import read_units
     os.chdir(ROOT)
     _, units = read_units('build/splat')
-    hand = handwritten()
+    hand = handwritten() - marker_only()
     references = referenced_addresses()
     rows, inline = [], []
     for unit in units:

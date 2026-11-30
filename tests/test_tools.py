@@ -1468,6 +1468,19 @@ class BlockerTests(unittest.TestCase):
         lines = self.lines(['lw         $v0, 0x0($a0)'] * 40 + ['sync', 'jr         $ra', 'addiu      $v0, $zero, 6'])
         self.assertTrue(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
 
+    def test_a_marker_only_handwritten_line_is_listed_as_marker_only(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, 'handwritten_asm.txt')
+            with open(path, 'w') as handle:
+                handle.write('# comment\n0x235110 func_00235110 104 marker\n0x14CFE0 StaticInitClock 136 at\n0x234700 AddIntcHandler 16 marker,syscall\n')
+            saved = classify_blockers.HANDWRITTEN
+            classify_blockers.HANDWRITTEN = path
+            try:
+                self.assertEqual(classify_blockers.marker_only(), {0x235110})
+            finally:
+                classify_blockers.HANDWRITTEN = saved
+
     def test_a_syscall_stub_stays_a_blocker(self):
         lines = self.lines(['addiu      $v1, $zero, 0x3C', 'syscall', 'jr         $ra', 'nop'])
         self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))

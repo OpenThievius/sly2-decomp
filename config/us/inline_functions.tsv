@@ -65,6 +65,7 @@ address	name	size	kind
 0X1477D8	UpdateWipe	1096	vu
 0X148300	func_00148300	456	vu
 0X14B290	func_0014B290	464	vu
+0X14D240	TickReadCount	64	system
 0X14DC58	UpdateCmMat4	936	vu
 0X14E1A8	SetCmLookAt	200	vu
 0X14E6D0	SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR	152	vu
@@ -105,6 +106,8 @@ address	name	size	kind
 0X1604E8	UpdateXfMirror	352	vu
 0X1681F8	func_001681F8	728	vu
 0X169198	func_00169198	2032	vu
+0X16F468	VBlankS_Interrupt__Fi	248	system
+0X16F868	ResetGs__Fv	80	system
 0X172018	UpdateSearchBeh	776	vu
 0X172320	SetSearchState	560	vu
 0X172798	FAddSearchCand	240	vu
@@ -364,6 +367,15 @@ address	name	size	kind
 0X230A98	PredictXfTransformAdjust	568	vu
 0X231468	GetXfmVelocity	104	vu
 0X2314D0	GetXfmAngularVelocity	128	mmi
+0X234F48	func_00234F48	128	system
+0X235078	func_00235078	128	system
+0X235110	func_00235110	104	system
+0X235178	EnableIntc	104	system
+0X2351E0	func_002351E0	104	system
+0X235248	func_00235248	104	system
+0X235518	func_00235518	200	system
+0X23B3A8	func_0023B3A8	536	system
 0X241078	sceGsSetDefDrawEnv	488	system
 0X241260	sceGsSetDefClear	264	system
+0X24CC90	func_0024CC90	216	system
 0X252608	func_00252608	384	system
