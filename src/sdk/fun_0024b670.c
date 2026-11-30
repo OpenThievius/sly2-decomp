@@ -8,18 +8,17 @@ s32 func_0024B670(CallbackOwner *owner, s32 *index)
 {
     s32 result = 0;
     CallbackTable *table;
-    CallbackEntry *entry;
     u32 saved;
+    s32 (*callback)(void *, s32 *, s32);
     if (owner != 0) {
         table = owner->table;
         if (table != 0) {
-            entry = &table->entries[*index];
-            if (entry->callback != 0) {
-                saved = ReadGlobalPointer();
-                WriteGlobalPointer(entry->globalPointer);
-                result = entry->callback(owner, index, table->entries[*index].argument);
-                ReadGlobalPointer();
-                WriteGlobalPointer(saved);
+            callback = table->entries[*index].callback;
+            if (callback != 0) {
+                saved = SwapGlobalPointerFromRegisterClobber(table->entries[*index].globalPointer);
+                result = callback(owner, index, table->entries[*index].argument);
+                ReadGlobalPointerClobber();
+                WriteGlobalPointerClobber(saved);
             }
         }
     }
