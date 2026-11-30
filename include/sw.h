@@ -40,11 +40,13 @@ struct RTB;
 /* A level's identity block, 0x40 bytes: a load request carries one at 4, the world keeps the current one at 0x3C40. Two blocks
    name the same level when their words 0x8 and 0x38, xored together, agree (ActivateWipe, RequestTransition). */
 struct LEVELID {
-    u8 unknown_0x0[0x8];
+    /* 0x00 */ s32 field_0x0;
+    /* 0x04 */ s32 field_0x4;
     /* 0x08 */ u32 field_0x8;
-    u8 unknown_0xC[0x2C];
+    u8 unknown_0xC[0x28];
+    /* 0x34 */ s32 field_0x34;
     /* 0x38 */ u32 field_0x38;
-    u8 unknown_0x3C[0x4];
+    /* 0x3C */ s32 field_0x3C;
 };
 
 /* A level load request (SetSwLoadRequest copies one, 0x4C bytes, into the world). func_00165280 and func_0020E180 test and set

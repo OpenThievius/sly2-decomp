@@ -392,7 +392,7 @@ address	name	size	file	score
 0X20BD88	LoadJumpAnim	504	steprun-stream/LoadJumpAnim.cpp	4
 0X20C2F8	SetJumperState	1024	steprun-stream/SetJumperState.cpp	69
 0X20C7E0	LoadDirAnimSet	360	steprun-stream/LoadDirAnimSet.c	71
-0X20E890	ExecuteSwLoadRequest	1840	new_20e040/ExecuteSwLoadRequest.c	327
+0X20E890	ExecuteSwLoadRequest	1840	new_20e040/ExecuteSwLoadRequest.cpp	14
 0X215F40	CMovieText_ClineWrap	408	font-break/CMovieText_ClineWrap.cpp	5
 0X2160D8	CMovieText_UpdateFont	240	font-break/CMovieText_UpdateFont.cpp	38
 0X216750	CMovieText_DrawGlyphs	1008	font-break/CMovieText_DrawGlyphs.cpp	2
