@@ -2142,13 +2142,13 @@ extern "C" void GetSeqnodeObjectPosRad(SEQNODE *, LO *, VECTOR *, float *);
 
 extern "C" int GetSmaCur(LO *);
 
-extern "C" int GoalFollowCrv_FAtEnd(int);
+extern "C" int GoalFollowCrv_FAtEnd(GOAL *);
 
-extern "C" int GoalGotoPos_FArrived(int);
+extern "C" int GoalGotoPos_FArrived(GOAL *);
 
 extern "C" void GoalStack_Clear(void *);
 
-extern "C" void JT_EndPose(int pjt); /* as the whole file declares it */
+extern "C" void JT_EndPose(JT *pjt);
 
 extern "C" int JT_FPosing(int);
 
@@ -2188,7 +2188,7 @@ extern "C" void func_001E0070(LO *, int);
 
 extern "C" void func_001E5468(SEQNODE *pseqnode); /* as the whole file defines it */
 
-extern "C" int func_00205458(PLAYERJT *, int);
+extern "C" GOAL *func_00205458(PLAYERJT *, int);
 
 extern "C" int func_002121C8(int);
 
@@ -2401,7 +2401,7 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnodeBase, JSGE *precBase) {
             fDone = 1;
         }
         if (fDone != 0 && prec->arg[4].n != -1) {
-            JT_EndPose((sptr)pjt);
+            JT_EndPose((JT *)pjt);
         }
         return fDone;
     }
@@ -2412,14 +2412,14 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnodeBase, JSGE *precBase) {
         }
         PLAYERJT *pjt = (PLAYERJT *)pseqnode->psubject;
         fDone = 0;
-        int pgoal = func_00205458(pjt, 0xA8);
+        GOAL *pgoal = func_00205458(pjt, 0xA8);
         if (pgoal == 0 || GoalFollowCrv_FAtEnd(pgoal) != 0) {
             fDone = 1;
         }
         if (fDone != 0) {
             GoalStack_Clear(((JT *)pjt)->pgoalstack());
             if (prec->arg[5].n != -1) {
-                JT_EndPose((sptr)pjt);
+                JT_EndPose((JT *)pjt);
             }
         }
         return fDone;
@@ -2431,14 +2431,14 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnodeBase, JSGE *precBase) {
         }
         PLAYERJT *pjt = (PLAYERJT *)pseqnode->psubject;
         fDone = 0;
-        int pgoal = func_00205458(pjt, 0xC1);
+        GOAL *pgoal = func_00205458(pjt, 0xC1);
         if (pgoal == 0 || GoalGotoPos_FArrived(pgoal) != 0) {
             fDone = 1;
         }
         if (fDone != 0) {
             GoalStack_Clear(((JT *)pjt)->pgoalstack());
             if (prec->arg[5].n != -1) {
-                JT_EndPose((sptr)pjt);
+                JT_EndPose((JT *)pjt);
             }
         }
         return fDone;
@@ -3144,7 +3144,7 @@ INCLUDE_ASM(0X1E5280);
 
 extern "C" void RetractAsega(void *);
 
-extern "C" void JT_EndPose(int);
+extern "C" void JT_EndPose(JT *);
 
 extern "C" void ReleaseSeqnodeAnim(SEQNODE *self)
 {
@@ -3156,7 +3156,7 @@ extern "C" void ReleaseSeqnodeAnim(SEQNODE *self)
     }
     LO *pose = self->pjtPose;
     if (pose != 0) {
-        JT_EndPose((sptr)pose);
+        JT_EndPose((JT *)pose);
         self->pjtPose = 0;
     }
 }
