@@ -24,7 +24,7 @@ static inline void LocateGcNode(unsigned pnode, unsigned *pinode, unsigned *pich
 
 extern "C" void LinkSidebagNode(void *pnode, unsigned *ppnodeHead)
 {
-    unsigned pnodeAddress = (uptr)pnode;
+    uptr pnodeAddress = (uptr)pnode;
     unsigned inode;
     unsigned ichunk;
     LocateGcNode(pnodeAddress, &inode, &ichunk);

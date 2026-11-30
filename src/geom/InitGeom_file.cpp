@@ -104,7 +104,7 @@ void CBinaryInputStream_Read_thunk(void) {
 
 // 0x117988 CBinaryInputStream::Align
 extern "C" void Align__18CBinaryInputStreami(CBinaryInputStream *s, int n) {
-    int old = (sptr)s->pb;
+    sptr old = (sptr)s->pb;
     int mask = -n;
     int cb = s->cb;
     int nw = (old + (n - 1)) & mask;

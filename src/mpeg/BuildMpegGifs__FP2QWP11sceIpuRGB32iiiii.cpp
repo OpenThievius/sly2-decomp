@@ -19,7 +19,7 @@ void BuildMpegGifs__FP2QWP11sceIpuRGB32iiiii(CMpeg *pmpeg)
     GIFS gifs;
     int cbRow;
     int cbCol;
-    int ibImage = (sptr)pmpeg->pbBuffer + 0x285A80;
+    sptr ibImage = (sptr)pmpeg->pbBuffer + 0x285A80;
     cbRow = pmpeg->uFrame / 16;
     cbCol = pmpeg->vFrame / 16;
     __4GIFS(&gifs);

@@ -29,8 +29,8 @@ INCLUDE_ASM(0X158668);
 INCLUDE_ASM(0X158728);
 
 extern "C" {
-s32 func_00158958(DZG *pdzg, s32 address) {
-    return (s32)pdzg->axpd + (((s32)((address - (s32)pdzg->adz) * 0xCCCCCCCD) >> 3) * 0x60);
+sptr func_00158958(DZG *pdzg, sptr address) {
+    return (sptr)pdzg->axpd + (((s32)((address - (sptr)pdzg->adz) * 0xCCCCCCCD) >> 3) * 0x60);
 }
 }
 
@@ -38,17 +38,17 @@ extern "C" void AppendDlEntry(DL *, DZ *);
 
 extern "C" void EnforceDzgDz__FP3DZGP2DZ_158988(DZG *, DZ *);
 
-extern "C" void FillDzgDz(DZG *, s32, DZ *, s32);
+extern "C" void FillDzgDz(DZG *, s32, DZ *, sptr);
 
 extern "C" void RemoveDlEntry(DL *, DZ *);
 
-extern "C" s32 func_00158958_158988(DZG *, DZ *);
+extern "C" sptr func_00158958_158988(DZG *, DZ *);
 
 extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 arg1)
 {
     DLI iterator;
     DLI second;
-    s32 list = (sptr)&dzg->dlUncat;
+    sptr list = (sptr)&dzg->dlUncat;
     iterator.m_ppv = (void **)list;
     iterator.m_pdl = (DL *)list;
     DLI *previous = g_2dd2fc;
