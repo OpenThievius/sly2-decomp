@@ -140,6 +140,90 @@ static inline void EnableInterrupts(void)
     asm volatile("ei");
 }
 
+/* mfc0 Status: the COP0 status register, read into a general register. The libkernel wrappers around a syscall test its EIE bit (0x10000) to
+   disable interrupts only when they are on, and restore them after (func_00235110, EnableIntc, func_002351E0, func_00235248). Volatile: the
+   register is changed by the hardware and by ei and di, and retail reads it where the source did, straight into the variable it masks in
+   place (measured 2026-11-30: 16 without volatile, 0 with it, on all four). */
+static inline u32 ReadStatusRegister(void)
+{
+    u32 value;
+    asm volatile("mfc0 %0, $12" : "=r"(value));
+    return value;
+}
+
+/* $gp, the global pointer register. Retail never addresses data through it (-G0); Sony's libraries use it as an ordinary register to
+   switch a callback's global pointer: ChangeGP saves $gp, loads the callback's own value, calls it, and restores $gp. Volatile, so that
+   the saves, loads and restores stay in program order around the call; the registers are not allocated by the compiler (fixed).
+   Measured 2026-11-30: SwapGlobalPointer gives func_00241BB8 score 0 (a register pin scored 4, a separate read helper 2). */
+static inline u32 SwapGlobalPointer(const u32 *source)
+{
+    u32 saved;
+    asm volatile("move %0, $28\n\tlw $28, %1" : "=r"(saved) : "m"(*source));
+    return saved;
+}
+
+/* Load $gp without saving it: an interrupt handler that calls a callback with the callback's own gp and never restores it
+   (func_00239F28, the timer compare handler: retail has the lw and no move). */
+static inline void LoadGlobalPointer(const u32 *source)
+{
+    asm volatile("lw $28, %0" : : "m"(*source));
+}
+
+/* The same swap when the new value is already in a register (a table entry's gp loaded with the callback). */
+static inline u32 SwapGlobalPointerFromRegister(u32 value)
+{
+    u32 saved;
+    asm volatile("move %0, $28\n\tmove $28, %1" : "=&r"(saved) : "r"(value));
+    return saved;
+}
+
+static inline u32 ReadGlobalPointer(void)
+{
+    u32 value;
+    asm volatile("move %0, $28" : "=r"(value));
+    return value;
+}
+
+static inline void WriteGlobalPointer(u32 value)
+{
+    asm volatile("move $28, %0" : : "r"(value));
+}
+
+/* The same five with a "memory" clobber, for the callers where retail reloads a table pointer, callback, index or flags after the $gp
+   switch and before the call (the switch is a barrier to the compiler's loads, as ChangeGP's own macro was in retail). Measured 2026-11-30:
+   func_00236D60 8 -> 0 and func_0024B670 18 -> 0 with them, func_0023A420 9 -> 6; the plain helpers above stay for the functions that
+   match without the reload (func_00241BB8 drops from 0 to 6 with a clobber). "memory" is allowed on $28 asms only (tests/check_repository.py). */
+static inline u32 SwapGlobalPointerClobber(const u32 *source)
+{
+    u32 saved;
+    asm volatile("move %0, $28\n\tlw $28, %1" : "=r"(saved) : "m"(*source) : "memory");
+    return saved;
+}
+
+static inline u32 SwapGlobalPointerFromRegisterClobber(u32 value)
+{
+    u32 saved;
+    asm volatile("move %0, $28\n\tmove $28, %1" : "=&r"(saved) : "r"(value) : "memory");
+    return saved;
+}
+
+static inline void LoadGlobalPointerClobber(const u32 *source)
+{
+    asm volatile("lw $28, %0" : : "m"(*source) : "memory");
+}
+
+static inline u32 ReadGlobalPointerClobber(void)
+{
+    u32 value;
+    asm volatile("move %0, $28" : "=r"(value) : : "memory");
+    return value;
+}
+
+static inline void WriteGlobalPointerClobber(u32 value)
+{
+    asm volatile("move $28, %0" : : "r"(value) : "memory");
+}
+
 /* multu: unsigned 32 x 32 to 64 bits, high word and low word out of HI and LO (the "h" and "l" constraints name those registers, so GCC
    schedules the mfhi and mflo itself). libgcc's umul_ppmm: __divdi3, __moddi3, __udivdi3 and __umoddi3 each give retail's multu, mfhi, mflo
    with the same registers through it (2026-11-15) */

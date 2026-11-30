@@ -1,0 +1,16 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "types.h"
+#include "ps2inline.h"
+extern void (*B_004502C8)(s32);
+extern u32 B_004502CC;
+extern s32 B_004502D0;
+extern s32 D_002C6764;
+void func_00241BB8(void)
+{
+    u32 savedGlobalPointer;
+    if (B_004502C8 != 0 && D_002C6764 == 0) {
+        savedGlobalPointer = SwapGlobalPointer(&B_004502CC);
+        B_004502C8(B_004502D0);
+        WriteGlobalPointer(savedGlobalPointer);
+    }
+}

@@ -9,16 +9,9 @@
 #include "include_asm.h"
 #include "rgba.h"
 #include "ee.h"
+#include "gsenv.h"
 
-struct GsPmode { u32 en1 : 1; u32 rest : 31; u32 hi : 32; };
-
-struct GsDispFb { u32 fbp : 9; u32 fbw : 6; u32 psm : 5; u32 pad0 : 12; u32 dbx : 11; u32 dby : 11; u32 pad1 : 10; };
-
-struct GsDisplay { u32 dx : 12; u32 dy : 11; u32 magh : 4; u32 magv : 2; u32 pad0 : 3; u32 dw : 12; u32 dh : 11; u32 pad1 : 9; };
-
-struct DISPENV { GsPmode pmode; u64 smode2; GsDispFb dispfb; GsDisplay display; u64 bgcolor; };
-
-extern DISPENV B_002DEB80[2];
+extern DBUFF B_002DEB80;
 
 /* the GS's privileged registers at 0x12000000 (the public register map; sceGsPutDispEnv writes the same addresses): circuit 1's
    DISPFB1 and DISPLAY1 are the ones BlendDisplayOnBufferMismatch writes (it sets PMODE's EN1) */
@@ -45,11 +38,11 @@ void BlendDisplayOnBufferMismatch(void)
 {
     s32 i = g_2dedb0 & 1;
     s32 field = g_2dedb8;
-    GsPmode pm = B_002DEB80[i].pmode;
+    GsPmode pm = B_002DEB80.disp[i].pmode;
 
     if (field != (s32)((((GsPrivRegs*)0x12000000)->csr >> 13) & 1)) {
-        GsDisplay d = B_002DEB80[i].display;
-        GsDispFb fb = B_002DEB80[i].dispfb;
+        GsDisplay d = B_002DEB80.disp[i].display;
+        GsDispFb fb = B_002DEB80.disp[i].dispfb;
         d.dh = d.dh - 1;
         if (field != 0) {
             d.dy = d.dy + 1;
@@ -105,7 +98,7 @@ s32 VBlankS_Interrupt(s32 cause)
         s32 n = g_2dedb0 + 1;
         B_002DFB60 = 1;
         g_2dedb0 = n;
-        sceGsPutDispEnv(&B_002DEB80[n & 1]);
+        sceGsPutDispEnv(&B_002DEB80.disp[n & 1]);
         break;
     }
     }
@@ -124,35 +117,7 @@ void SyncVBlank(void)
 
 extern CRITSECT B_002DFB40;
 
-struct GSFRAME {
-    u64 FBP : 9;
-    u64 pad0 : 7;
-    u64 FBW : 6;
-    u64 pad1 : 2;
-    u64 PSM : 6;
-    u64 pad2 : 2;
-    u64 FBMSK : 32;
-};
 
-union GSFRAMEU { GSFRAME f; u64 ul; };
-
-/* sceGsDrawEnv1 as sceGsSetDefDrawEnv fills it: each register is followed by its A+D address word (0x4C, 0x4E, 0x18, 0x40, 0x1A, 0x46,
-   0x45, 0x47); then the clear packet and the next GIF tag (0x70 bytes) that sceGsSetDefDBuff lays out */
-struct DRAWENV {
-    GSFRAMEU frame; s64 frameAddress;
-    s64 zbuf; s64 zbufAddress;
-    s64 xyoffset; s64 xyoffsetAddress;
-    s64 scissor; s64 scissorAddress;
-    /* 0x40 */ s64 prmodecont; s64 prmodecontAddress;    /* sceGsSetDefDrawEnv sets bit 0 (address 0x1A) */
-    /* 0x50 */ s64 colclamp; s64 colclampAddress;        /* the same (address 0x46) */
-    /* 0x60 */ s64 dthe; s64 dtheAddress;                /* the same: bit 0 set from the pixel format (address 0x45) */
-    s64 test; s64 testAddress;
-    u8 unknown_0x80[0xF0 - 0x80];
-};
-
-extern DRAWENV B_002DEBE0;
-
-extern DRAWENV g_2decd0;
 
 extern int B_002DEDB4;
 
@@ -181,22 +146,18 @@ void SwapGsBuffers(void)
     }
     EnterCritSect(&B_002DFB40);
     if (g_2dedb0 & 1)
-        drawenv = &B_002DEBE0;
+        drawenv = &B_002DEB80.env0;
     else
-        drawenv = &g_2decd0;
+        drawenv = (&B_002DEB80.env0 + 1);
     sceGsSetHalfOffset(drawenv, 0x800, 0x800, (short)B_002DEDB4);
     FlushCache(0);
     g_2dedb0 = g_2dedb0 + 1;
-    sceGsSwapDBuff(B_002DEB80, g_2dedb0);
+    sceGsSwapDBuff(&B_002DEB80, g_2dedb0);
     if ((unsigned)(g_2dedbc - 1) < 2U)
         BlendDisplayOnBufferMismatch();
     sceGsSyncPath(0, 0);
     LeaveCritSect(&B_002DFB40);
 }
-
-extern QW B_002DEBD0;
-
-extern QW B_002DECC0;
 
 extern "C" void sceGsPutDrawEnv(void *);
 
@@ -209,15 +170,15 @@ void RestoreGsBuffers(void)
         B_002DFB60 = 0;
         unsigned csr = EE_REGISTER(unsigned, 0x12001000); unsigned bit = (csr >> 13) & 1; B_002DEDB4 = bit == 0;
         if (g_2dedb0 & 1)
-            drawenv = &g_2decd0;
+            drawenv = (&B_002DEB80.env0 + 1);
         else
-            drawenv = &B_002DEBE0;
+            drawenv = &B_002DEB80.env0;
         sceGsSetHalfOffset(drawenv, 0x800, 0x800, (short)B_002DEDB4);
         FlushCache(0);
         if (g_2dedb0 & 1)
-            drawenv = &B_002DECC0;
+            drawenv = &B_002DEB80.env0.tagNext;
         else
-            drawenv = &B_002DEBD0;
+            drawenv = &B_002DEB80.tag0;
         sceGsPutDrawEnv(drawenv);
     }
 }
@@ -242,14 +203,14 @@ extern "C" void GS_Interrupt__Fi(void)
     g_2dedb8 = field;
     B_002DEDB4 = field == 0;
     if (g_2dedb0 & 1) {
-        drawenv = &B_002DEBE0;
+        drawenv = &B_002DEB80.env0;
     } else {
-        drawenv = &g_2decd0;
+        drawenv = (&B_002DEB80.env0 + 1);
     }
     sceGsSetHalfOffset(drawenv, 0x800, 0x800, (s16) B_002DEDB4);
     FlushCache(0);
     g_2dedb0 = g_2dedb0 + 1;
-    sceGsSwapDBuff(B_002DEB80, g_2dedb0);
+    sceGsSwapDBuff(&B_002DEB80, g_2dedb0);
 }
 
 extern int B_002DFB50;
@@ -347,10 +308,10 @@ extern "C" void BuildFrameTextureGifs(void)
     DRAWENV *current;
     DRAWENV *other;
     if (g_2dedb0 & 1) {
-        current = &B_002DEBE0;
+        current = &B_002DEB80.env0;
         other = current + 1;
     } else {
-        current = &g_2decd0;
+        current = (&B_002DEB80.env0 + 1);
         other = current - 1;
     }
     GIFS gifsA;
@@ -394,10 +355,10 @@ extern "C" void BuildDrawEnvGifs(int cqwGifs, QW *aqwGifs, int cqwVifs, QW *aqwV
     DRAWENV *penv;
     DRAWENV *penvOther;
     if (g_2dedb0 & 1) {
-        penv = &g_2decd0;
+        penv = (&B_002DEB80.env0 + 1);
         penvOther = penv - 1;
     } else {
-        penv = &B_002DEBE0;
+        penv = &B_002DEB80.env0;
         penvOther = penv + 1;
     }
     GIFS gifs;
@@ -520,15 +481,15 @@ void StartupGs(void)
 {
     InitCritSect(&B_002DFB40);
     sceGsResetGraph(0, 1, 2, 1);
-    sceGsSetDefDBuff(B_002DEB80, 0, 0x200, 0xE0, 3, 0x30, 0);
-    sptr address = (sptr)B_002DEB80;
+    sceGsSetDefDBuff(&B_002DEB80, 0, 0x200, 0xE0, 3, 0x30, 0);
+    sptr address = (sptr)&B_002DEB80;
     do {
         int *pmode = (int *)address;
         *pmode &= -2;
         ((unsigned char *)pmode)[1] = 0x80;
         *pmode |= 0x20;
         address += 0x28;
-    } while (address < (sptr)B_002DEB80 + 0x50);
+    } while (address < (sptr)&B_002DEB80 + 0x50);
     u32 color;
     color = 0x80000000;
     BuildClearGifs__FP2QWG4RGBAi(B_002DEDC0, (RGBA *)&color, 3);
@@ -563,9 +524,9 @@ extern "C" void BlastAqwGifsBothFrames__FP2QW(QW *pqw)
     do {
         QW *drawenv;
         if ((i + g_2dedb0) & 1)
-            drawenv = &B_002DEBD0;
+            drawenv = &B_002DEB80.tag0;
         else
-            drawenv = &B_002DECC0;
+            drawenv = &B_002DEB80.env0.tagNext;
         i++;
         sceGsPutDrawEnv(drawenv);
         func_00241728(g_2de598, pqw);

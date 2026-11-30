@@ -15,7 +15,8 @@ int LabelFromEpselMode(EPSEL *);
 void *NewEmitter(int);
 int PdescFromEpisode(int);
 void *PloFindSwObject_thunk(SW *, int, int, int);
-void QueueMovie(void *, int);
+struct MOVIE;
+void QueueMovie(void *, const MOVIE *);
 void RefGetGameSaveValue(CRef_15CF30 *, int, void *);
 void RequestTransition(SW *, int, int, int, int, int);
 void SetEmitterUnpositioned(void *, void *);
@@ -32,8 +33,8 @@ extern char B_002F66B0[];
 extern char B_003D9ED0[];
 extern char B_003DA4F0[];
 extern SW B_003DD490;
-extern int D_002BE200[];
-extern int D_002BE248[];
+extern const MOVIE *D_002BE200[];
+extern const MOVIE *D_002BE248[];
 extern int D_002BE26C;
 extern int D_002BE270;
 extern int D_002BE278[];
@@ -90,7 +91,7 @@ void UpdateEpsel(EPSEL *self)
         }
         switch (self->hintState) {
         case 0: {
-            int hint = D_002BE248[self->episode];
+            const MOVIE *hint = D_002BE248[self->episode];
             int saved = (int)B_003DD490.apsavepathEpisodePercent[self->episode];
             int shown = 0;
             if ((saved != 0 && !(GetSaveInt_15CF30(saved) < 100)) || D_002BE26C != 0)

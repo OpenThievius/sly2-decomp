@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Typed by hand (make_data_files.py keeps this file)
 // Retail .data 0X2C3268-0X2C3288 (piece data/game-stepguard_2c3264), one global per Splat label: written by scripts/build/make_data_files.py,
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
-// data-ok: retail's bytes at 0X2C3268
-unsigned int D_002C3268[3] = {0x2a7988, 0x2a7990, 0x2a7998};
+extern "C" const char RO_002A7988[];
+extern "C" const char RO_002A7990[];
+extern "C" const char RO_002A7998[];
+
+// data-ok: typed from GetGadgetMenuText (the slot labels: strings of 8 bytes in .rodata)
+const char *D_002C3268[3] = {RO_002A7988, RO_002A7990, RO_002A7998};
 
 // data-ok: retail's bytes at 0X2C3274
 unsigned int g_2c3274 = 0x443b8000;

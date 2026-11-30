@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "ee.h"
 extern "C" {
 struct SifClient_2425F0 {
     char field_0x0[0x24];
@@ -82,7 +83,7 @@ int func_002425F0(int mode)
     if (D_002C6750 > 0) {
         func_00236960("DiskReady ended\n");
     }
-    result = *(int *)((sptr)D_002C81C0 | 0x20000000);
+    result = *(int *)EE_UNCACHED(D_002C81C0);
     SignalSema(D_002C6770);
     return result;
 }

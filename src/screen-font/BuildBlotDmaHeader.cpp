@@ -1,4 +1,5 @@
 #include "types.h"
+#include "ee.h"
 #include "dmas.h"
 struct Slot { int kind; float scale; int tagAddress; int zero; };
 struct BLOT { u8 unknown_0x0[0xA4]; int shift; };
@@ -58,5 +59,5 @@ extern "C" void BuildBlotDmaHeader(BLOT *self)
     slot->kind = 0x15; //P
     slot->scale = (float)(self->shift << 18); //P
     slot->zero = 0; //P
-    slot->tagAddress = (sptr)tag & 0x0FFFFFFF; //P
+    slot->tagAddress = EE_PHYSICAL((sptr)tag); //P
 }

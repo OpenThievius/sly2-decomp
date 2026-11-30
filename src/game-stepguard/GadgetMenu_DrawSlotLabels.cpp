@@ -17,10 +17,10 @@ void CTextBox_SetVerticalJust(CTextBox *, int);
 int FDrawBlotMovie(int);
 int FIsBasicDerivedFrom(void *, int);
 void *PpoSwFocusBase(void *);
-MT_1DAC58 *func_00215AC0(MT_1DAC58 *, int, float);
+MT_1DAC58 *func_00215AC0(MT_1DAC58 *, const char *, float);
 void CMovieText_Draw(MT_1DAC58 *, CTextBox *, int);
 extern char B_003DD490[];
-extern int D_002C3268[];
+extern const char *D_002C3268[];
 extern float D_002C3264;
 }
 struct CTextBox {

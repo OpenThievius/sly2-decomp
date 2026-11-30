@@ -58,7 +58,13 @@ extern "C" void CalculateVectorPanTilt__FP6VECTORPfT1(QW vec, float *pan, float 
     }
 }
 
-INCLUDE_ASM(0X11E9F8);
+extern "C" QW LimitVectorLength__FP6VECTORfT0(QW vector, float limit)
+{
+    float length = LaneX(SqrtX(SquaredLength(vector)));
+    if (limit < length)
+        return VectorScaleX(vector, VectorHolderFromFloat(limit / length).m_q);
+    return vector;
+}
 
 INCLUDE_ASM(0X11EA60);
 

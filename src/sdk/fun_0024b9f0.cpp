@@ -17,8 +17,8 @@ struct MPEGSTREAM {
 void func_0024B9F0(MPEGDEC *decoder, MPEGSTREAM *stream) {
     int passCount;
     unsigned int baseAddress;
-    unsigned int sourceAddress = stream->address & 0x0FFFFFFF;
-    baseAddress = decoder->imageBuffer & 0x0FFFFFFF;
+    unsigned int sourceAddress = EE_PHYSICAL(stream->address);
+    baseAddress = EE_PHYSICAL(decoder->imageBuffer);
     int blockBytes;
     int quadwordCount;
     int destinationStep;

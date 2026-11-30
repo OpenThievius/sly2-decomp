@@ -6,6 +6,8 @@ what was tried, and the decision (2026-11-04): these functions are **permanent b
 [contributing/exceptions.md](../contributing/exceptions.md). Since 2026-11-11 a function with the compiler's frame whose VU0, MMI and
 system instructions are at most 10% of it (5% until 2026-11-12) is not a blocker: it is compiled C matched with the shared helpers of `include/ps2inline.h` and
 `include/vu0inline.h`, listed in `config/us/inline_functions.tsv` and counted as to-do ([inline-asm-helpers.md](inline-asm-helpers.md)).
+Since 2026-11-30 a frameless function whose special instructions are all system ones, and a function tagged only `marker` as hand-written, are judged
+by the same test (see the entries at the end of the decision list).
 
 ## The size of it
 
@@ -79,6 +81,20 @@ original assembly as finished apart from the exact C:
   without the compiler's stack frame (a leaf has none): compiled C that needs the shared helpers. Two functions changed,
   `sceGsSetDefClear` and `CbWrite__15CQueueOutputIpuiPv`, one `sync` each. Frameless VU0 and MMI functions are unchanged (seven would
   flip; no ruling covers them), and the syscall stubs and hand-written routines stay blockers.
+- Since 2026-11-30 a function whose only hand-written tag is spimdisasm's `marker` (`config/us/handwritten_asm.txt`) is classified by its
+  instructions like any other: framed or system-only, with at most 10% special instructions and no `$gp` swap, it is inline kind. 12 functions moved (the
+  libkernel Intc and Dmac wrappers, `TickReadCount`, `VBlankS_Interrupt__Fi`, `ResetGs__Fv`...). Functions tagged `at`, `syscall`, `trap`,
+  `mmi` or `vu0` stay hand-written blockers: syscall stubs are libkernel assembly.
+- Since 2026-11-30 the `gp` kind is **final no more**: a function that uses `$gp` as an ordinary register (Sony's ChangeGP) is inline kind, written
+  with the `$gp` helpers of `include/ps2inline.h` (`SwapGlobalPointer`, `ReadGlobalPointer`, `WriteGlobalPointer`). 15 functions moved, 13 of kind
+  `gp` and the two `$gp` functions of kind `system` (`func_0023B028`, `func_00239F28`); `func_00237B90` and `func_00242E48` (more than 10% special) stay.
+- 2026-11-30, a classifier fix, not a new rule: the helper-covered test of 2026-11-29 could never match `SqrtX` (`vsqrt; vwaitq; vaddq.x`) or
+  `ScaleByReciprocalX` (`vdiv; vwaitq; vmulq.xyzw`). Retail's splat writes `vsqrt` as a `.word` with its mnemonic in a comment, which the stream
+  skipped, and the stream drops `vwaitq` while the helper sequences kept it. `mnemonics_of` now reads those `.word` lines (the 3-operand `mult`
+  too) and `helper_arithmetic` compares the sequences as the stream sees them. 79 VU0 functions (framed, at most 200 instructions, every
+  arithmetic instruction inside a helper sequence) are inline kind now: vu blockers 272 -> 193, blockers 636 -> 557, inline 395 -> 474. No other
+  kind moved. Counting the `.word` instructions put two matched functions (`func_001467A0`, `UpdateSeqnodeVjoy`) just over the 10% cutoff, so a
+  function listed in src/MANIFEST.tsv is never a blocker (`matched_addresses`).
 - A function leaves the list only if its instructions change: the table is content-based, regenerated from the split.
 
 The other options (a narrow written asm exception like `Sqrt`, a compiler with VU0 builtins, plain-math rewrites for the port) are not

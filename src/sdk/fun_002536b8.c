@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "ee.h"
 typedef struct {
     int base;
     int size;
@@ -87,9 +88,9 @@ void func_002536B8(Mpeg *mpeg)
         context->buffer[2] = func_0024B930(context, &context->workArea, size, 64);
         if (context->field87C == 0) {
             int offset = mpeg->width * mpeg->height / 512 * 384;
-            int buffer0 = (context->buffer[0] & 0x0FFFFFFF) | 0x20000000;
-            int buffer1 = (context->buffer[1] & 0x0FFFFFFF) | 0x20000000;
-            int buffer2 = (context->buffer[2] & 0x0FFFFFFF) | 0x20000000;
+            int buffer0 = EE_PHYSICAL(context->buffer[0]) | 0x20000000;
+            int buffer1 = EE_PHYSICAL(context->buffer[1]) | 0x20000000;
+            int buffer2 = EE_PHYSICAL(context->buffer[2]) | 0x20000000;
             context->frame[0].ptr = buffer0;
             context->frame[1].ptr = buffer1;
             context->frame[3].ptr = buffer0;

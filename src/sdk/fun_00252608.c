@@ -14,13 +14,13 @@ void func_00252608(MPEGDEC *decoder)
     if (decoder->sameFrame == 0) {
     index = decoder->bufferIndex;
     count = decoder->buffers[index].blockCount;
-    tag = (u64 *)(((uptr)D_451E80 & 0xFFFFFFF) | 0x20000000);
+    tag = (u64 *)(EE_PHYSICAL((uptr)D_451E80) | 0x20000000);
     for (slot = 0; slot < count; slot++) {
         unsigned first = (unsigned)decoder->buffers[index].upper[slot];
         unsigned second = (unsigned)decoder->buffers[index].lower[slot];
-        u64 head = ((u64)(first & 0xFFFFFFF) << 32) | 0x30000000UL;
+        u64 head = ((u64)EE_PHYSICAL(first) << 32) | 0x30000000UL;
         u64 last = (slot == count - 1) ? 0 : 3;
-        u64 tail = ((u64)(second & 0xFFFFFFF) << 32) | (last << 28);
+        u64 tail = ((u64)EE_PHYSICAL(second) << 32) | (last << 28);
         head |= 0x30;
         tail |= 0x30;
         tag[0] = head;

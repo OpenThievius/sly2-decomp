@@ -252,7 +252,7 @@ double GTrunc(double value)
     return value;
 }
 
-float GTrunc_11D7F0(float value)
+extern "C" float GTrunc__Ff(float value)
 {
     union { float f; unsigned u; } bits;
     bits.f = value;

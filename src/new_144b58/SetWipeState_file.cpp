@@ -7,6 +7,7 @@
 #include "sly2.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#include "gsenv.h"
 
 struct RootRecord { LO *plo; };
 
@@ -91,14 +92,14 @@ extern "C" GIFS B_002DEA00;
 
 extern "C" char B_002DFB00, B_002DFB20;
 
-extern "C" u64 g_2decd0[];
+extern "C" DBUFF B_002DEB80;
 
 extern "C" void DrawWipeSetup(void)
 {
     GIFS *pgifs = &B_002DEA00;
-    u64 *pg = g_2decd0;
+    DRAWENV *penv = (&B_002DEB80.env0 + 1);
     AddPrimPack__4GIFSiiUl(pgifs, 0, 1, 0xE);
-    PackAD__4GIFSll(pgifs, 0x4D, (pg[2] & 0x1FF) | (g_2decd0[0] & 0x3F0000));
+    PackAD__4GIFSll(pgifs, 0x4D, (penv->zbuf & 0x1FF) | (penv->frame.ul & 0x3F0000));
     PackAD__4GIFSll(pgifs, 0x48, 0x31001);
     EndDmaCnt__4DMAS(pgifs);
     AddDmaRefs__4DMASiP2QW(pgifs, 2, (QW *)&B_002DFB00);

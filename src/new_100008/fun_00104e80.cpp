@@ -11,7 +11,7 @@ struct SO_104E80 : SO {
 };
 struct AOT { int v[2]; };
 extern const AOT RO_002A3BF0;
-CRef T(SO_104E80 *object, int count, CRef *args)
+extern "C" CRef func_00104E80(SO_104E80 *object, int count, CRef *args)
 {
     AOT aotyp = RO_002A3BF0;
     int pobject;

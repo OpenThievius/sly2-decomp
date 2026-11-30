@@ -4,25 +4,28 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 #include "quadword.h"
+#include "cfont.h"
+#include "fontf.h"
+#include "bmp.h"
 
 extern char D_0027A790[];
+extern const FONTF D_0027A250;
+extern const GLYPH D_0027A260[];
 extern char D_002A2900[];
-extern char D_2DD500[];
-extern char D_2DD520[];
-extern char D_2DD548[];
-extern char D_2DD568[];
+extern BMP B_002DD520, B_002DD568;
+extern CLUT B_002DD500, B_002DD548;
 
-// data-ok: retail's bytes at 0X29A790
-extern void *const D_0029A790[12] = {(void *)0x659, (void *)2, (void *)0x2000200, (void *)0x2000814, (void *)0x20000, (void *)D_0027A790, (void *)0x27a250, (void *)0x27a260, (void *)D_2DD520, (void *)D_2DD500, 0, 0};
+// data-ok: typed from InitStaticBitmapA (copies the header into B_002DD520) and InitFonts (the FONTD at 0x29A7A8 is the first built-in font), retail's bytes at 0X29A790
+extern const STATICFONT D_0029A790 = {0x659, 2, 0x2000200, 0x2000814, 0x20000, D_0027A790, {&D_0027A250, D_0027A260, &B_002DD520, &B_002DD500}, {0, 0}};
 
 // data-ok: retail's bytes at 0X29A7C0
 extern const unsigned char D_0029A7C0[64] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
-// data-ok: retail's bytes at 0X29A800
-extern const unsigned int D_0029A800[4] = {0xffffffff, 0x1202020, 0x40000000, 22};
+// data-ok: typed from func_0015F710 (the second built-in font's FONTF), retail's bytes at 0X29A800
+extern const FONTF D_0029A800 = {{0xFF, 0xFF, 0xFF, 0xFF}, 0x20, 0x20, 0x20, 1, 2.0f, 22};
 
-// data-ok: retail's bytes at 0X29A810
-extern const unsigned int D_0029A810[44] = {0x370021, 0x2a0043, 0x850028, 0x200001, 0xa60029, 0x200001, 0xcb002b, 0x200022, 0x95003c, 0xd0022, 0xa3003e, 0xd0022, 0xc5003f, 0x200043, 0x1004c, 0x240022, 0x22004f, 0x200001, 0x260052, 0x240022, 0x430053, 0x200001, 0x640054, 0x200001, 0x10058, 0x200001, 0xb1005e, 0xc0022, 0x1005f, 0x350043, 0xc70061, 0x2c0001, 0x830063, 0x200043, 0x4b006c, 0x240022, 0xa4006d, 0x200043, 0x62006f, 0x200043, 0x700072, 0x240022, 0xbe0076, 0xc0022};
+// data-ok: typed from PglyffFromCh (the second built-in font's glyph table, 22 entries sorted by code), retail's bytes at 0X29A810
+extern const GLYPH D_0029A810[22] = {{0x21, 55, 67, 42}, {0x28, 133, 1, 32}, {0x29, 166, 1, 32}, {0x2b, 203, 34, 32}, {0x3c, 149, 34, 13}, {0x3e, 163, 34, 13}, {0x3f, 197, 67, 32}, {0x4c, 1, 34, 36}, {0x4f, 34, 1, 32}, {0x52, 38, 34, 36}, {0x53, 67, 1, 32}, {0x54, 100, 1, 32}, {0x58, 1, 1, 32}, {0x5e, 177, 34, 12}, {0x5f, 1, 67, 53}, {0x61, 199, 1, 44}, {0x63, 131, 67, 32}, {0x6c, 75, 34, 36}, {0x6d, 164, 67, 32}, {0x6f, 98, 67, 32}, {0x72, 112, 34, 36}, {0x76, 190, 34, 12}};
 
 // data-ok: retail's bytes at 0X29A8C0
 extern void *const D_0029A8C0[4] = {(void *)0x660, (void *)2, (void *)0x40100, (void *)D_002A2900};
@@ -543,5 +546,5 @@ extern const QUADWORD D_0029A8D0[0x800] = {
     {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff}, {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff}, {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff}, {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff},
 };
 
-// data-ok: retail's bytes at 0X2A28D0
-extern void *const D_002A28D0[12] = {(void *)0x65a, (void *)2, (void *)0x800100, (void *)0x800413, (void *)0x8000, (void *)&D_0029A8D0, (void *)&D_0029A800, (void *)&D_0029A810, (void *)D_2DD568, (void *)D_2DD548, 0, 0};
+// data-ok: typed from InitStaticBitmapB (copies the header into B_002DD568) and InitFonts (the FONTD at 0x2A28E8 is the second built-in font), retail's bytes at 0X2A28D0
+extern const STATICFONT D_002A28D0 = {0x65a, 2, 0x800100, 0x800413, 0x8000, &D_0029A8D0, {&D_0029A800, D_0029A810, &B_002DD568, &B_002DD548}, {0, 0}};

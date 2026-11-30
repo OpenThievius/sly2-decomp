@@ -1,5 +1,5 @@
 #include "cref.h"
-inline CRef *SetBoolRef(CRef *pref, int f)
+static inline CRef *SetBoolRef(CRef *pref, int f)
 {
     pref->m_tagk = TAGK_Bool;
     pref->m_tag.m_n = f;

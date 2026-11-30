@@ -12,6 +12,8 @@
 #include "sw.h"
 #include "xf.h"
 #include "include_asm.h"
+#include "ps2inline.h"
+#include "vu0inline.h"
 
 struct BIS_167870;
 
@@ -102,7 +104,22 @@ extern "C" void LoadGlobsetBndTreeFromBrx(GLOBSET_167870 *pglobset, BIS_167870 *
 
 INCLUDE_ASM(0X167B68);
 
-INCLUDE_ASM(0X167DA0);
+extern "C" QW D_002BE570;
+
+extern "C" QW func_00167DA0(MATRIX4 *pmatrix, QW position, float *pradius)
+{
+    QW transformed = TransformPoint(D_002BE570, pmatrix->row[0], pmatrix->row[1], pmatrix->row[2], pmatrix->row[3]);
+    QW delta = VectorSub(transformed, position);
+    float radius = *pradius;
+    float distance = LaneX(SqrtX(SquaredLength(delta)));
+    if (radius < distance) {
+        float scale = ((distance - radius) * 0.5f) / distance;
+        *pradius = (distance + radius) * 0.5f;
+        QW scaleVector = VectorHolderFromFloat(scale).m_q;
+        position = ScaleAddX(position, delta, scaleVector);
+    }
+    return position;
+}
 
 INCLUDE_ASM(0X167E58);
 
@@ -1129,8 +1146,6 @@ void AddVifFlushaPacket(s32 arg0) {
 }
 
 INCLUDE_ASM(0X16EA80);
-
-
 
 extern "C" void RemoveAloFromRenderTree(ALO *);
 

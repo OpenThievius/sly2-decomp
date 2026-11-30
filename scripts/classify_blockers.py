@@ -9,7 +9,7 @@ A function is a blocker when its code holds an instruction C has no form for and
   mmi          a multimedia instruction (`pextuw`, `pcpyld`, `prot3w`, `ppacw`...)
   system       a COP0 or system instruction (`mfc0`, `mtc0`, `ei`, `di`, `sync`, `eret`, `cache`, `syscall`; not `break`, which the compiler emits for a division by zero)
   handwritten  listed in config/us/handwritten_asm.txt (spimdisasm marks hand-written assembly)
-  gp           `$gp` used as an ordinary register (retail never addresses data through `$gp`, so any instruction naming it is
+  gp           (inline kind since 2026-11-30: the shared $gp helpers) `$gp` used as an ordinary register (retail never addresses data through `$gp`, so any instruction naming it is
                one): swapped around an indirect call (Sony's ChangeGP idiom) or read as a value and stored. C reaches it only through
                a register pin, which AGENTS.md bans (survey and ruling 2026-11-12, docs/build/vu0-mmi.md). Not final, like `mmi`
   remnant      not a function: nothing in retail reaches it (no `jal`, `j` or branch target, no data word, no `lui`+`addiu`/`ori` pair,
@@ -107,12 +107,19 @@ def referenced_addresses(path=ELF):
     return found
 
 
+WORD_COMMENT = re.compile(r'^\s*/\*[^*]*\*/\s+\.word\s+\S+\s*#\s*(\w[\w.]*)')
+
+
 def mnemonics_of(lines):
     found = []
     for line in lines:
         match = INSTRUCTION.match(line)
         if match:
             found.append(match.group(1))
+            continue
+        named = WORD_COMMENT.match(line)  # an instruction the disassembler does not know (vsqrt, the 3-operand mult) is a .word with its mnemonic in the comment
+        if named:
+            found.append(named.group(1))
     return found
 
 
@@ -165,6 +172,18 @@ def helper_sequences():
     return _HELPER_SEQUENCES
 
 
+_HELPER_ARITHMETIC = None
+
+
+def helper_arithmetic():
+    """The helper sequences as helper_covered sees a function: only their VU0 arithmetic (a vwaitq is not counted, as in the function's own stream)."""
+    global _HELPER_ARITHMETIC
+    if _HELPER_ARITHMETIC is None:
+        reduced = {tuple(m for m in sequence if VU.match(m) and m not in COMPILER_MOVES) for sequence in helper_sequences()}
+        _HELPER_ARITHMETIC = sorted((sequence for sequence in reduced if sequence), key=lambda sequence: -len(sequence))
+    return _HELPER_ARITHMETIC
+
+
 def helper_covered(mnemonics):
     """True when every VU0 arithmetic instruction of the function lies inside a sequence one shared helper emits (the loads, stores and moves
     around them are the compiler's). Mnemonics carry their field masks (`vmul.xyz`), so `vmul.xyz` is not covered by a helper that only emits
@@ -172,7 +191,7 @@ def helper_covered(mnemonics):
     arithmetic = [mnemonic for mnemonic in mnemonics if VU.match(mnemonic) and mnemonic not in COMPILER_MOVES]
     index = 0
     while index < len(arithmetic):
-        for sequence in helper_sequences():
+        for sequence in helper_arithmetic():
             if tuple(arithmetic[index:index + len(sequence)]) == sequence:
                 index += len(sequence)
                 break
@@ -202,19 +221,41 @@ def handwritten():
         return {int(line.split()[0], 16) for line in listing if line.strip() and not line.startswith('#')}
 
 
+def marker_only():
+    """Addresses whose only handwritten tag is spimdisasm's `marker` (no $at, syscall, trap, MMI or VU0 evidence): a guess, not proof (ruled 2026-11-30)."""
+    if not os.path.exists(HANDWRITTEN):
+        return set()
+    with open(HANDWRITTEN, encoding='utf-8') as listing:
+        return {int(line.split()[0], 16) for line in listing if line.strip() and not line.startswith('#') and line.split()[3:] == ['marker']}
+
+
+def matched_addresses():
+    """Addresses of the functions src/MANIFEST.tsv lists: matched C. One of them is never a blocker, whatever its share (the guard below
+    proves each reaches its special instructions through the shared helpers); counting `.word` instructions (vsqrt, the 3-operand mult)
+    put two of them just over the 10% cutoff (2026-11-30)."""
+    if not os.path.exists(MANIFEST):
+        return set()
+    with open(MANIFEST, encoding='utf-8') as handle:
+        return {int(line.split('\t')[0], 16) for line in list(handle)[1:] if line.strip()}
+
+
 def build():
     sys.path.insert(0, os.path.join(ROOT, 'scripts', 'build'))
     from asm_units import read_units
     os.chdir(ROOT)
     _, units = read_units('build/splat')
-    hand = handwritten()
+    hand = handwritten() - marker_only()
+    matched = matched_addresses()
     references = referenced_addresses()
     rows, inline = [], []
     for unit in units:
         mnemonics = mnemonics_of(unit['lines'])
         special = kind_of(mnemonics)
-        if special and unit['address'] not in hand and is_inline(unit['lines'], mnemonics):
+        if special and unit['address'] not in hand and (unit['address'] in matched or is_inline(unit['lines'], mnemonics)):
             inline.append((unit['address'], unit['name'], unit['end'] - unit['address'], special))
+            continue
+        if not special and unit['address'] not in hand and uses_global_pointer(unit['lines']):  # ChangeGP through the $gp helpers (ruled 2026-11-30)
+            inline.append((unit['address'], unit['name'], unit['end'] - unit['address'], 'gp'))
             continue
         kind = (special or ('handwritten' if unit['address'] in hand else None)
                 or ('gp' if uses_global_pointer(unit['lines']) else None)

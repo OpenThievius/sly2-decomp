@@ -72,7 +72,6 @@ extern "C" void StartJmpDirectionAseg(JMP *pthis)
     ApplyAsegToHandle(paseg, pthis->pjt, 1, &pthis->pjt->field_0x1030, phandle->tStart, phandle->tEnd);
 }
 
-
 /* the first contact chain of the object's pairs (retail name: Pmq, the contact's former name MQ) */
 XP *PmqFirstOxaContact(OXA *self)
 {
@@ -406,7 +405,6 @@ INCLUDE_ASM(0X197F98);
 
 INCLUDE_ASM(0X1991A0);
 
-
 struct MQROOT { u8 unknown_0x0[4]; SO *pinfo; };
 
 struct MQOWNER { SO *plevel; u8 unknown_0x4[0x18]; int kind; u8 unknown_0x20[0xA8]; MQROOT *proot; };
@@ -447,7 +445,54 @@ void func_00199298(MQOWNER *powner)
     }
 }
 
-INCLUDE_ASM(0X199408);
+struct JT;
+
+struct EDGERECORD { unsigned short v0; unsigned short v1; unsigned short f0; unsigned short f1; };
+
+struct SUBGEOMVIEW { int pad0; char *verts; int pad8; char *faces; };
+
+struct SOGEOMVIEW { char pad[0x90]; SUBGEOMVIEW sub; };
+
+struct FACERECORD { float nx; float ny; float nz; float pad; float pad2[4]; };
+
+union VU_DIR { QW q; VECTOR v; };
+
+extern QW g_2a2da0;
+
+extern "C" int FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(JT *pjt, SOGEOMVIEW *pso, EDGERECORD *pedge, QW *pnormal)
+{
+    SUBGEOMVIEW *psub = &pso->sub;
+    FACERECORD *pfaceA = (FACERECORD *)(psub->faces + (pedge->f0 << 5));
+    FACERECORD *pfaceB = (FACERECORD *)(psub->faces + (pedge->f1 << 5));
+    FACERECORD *pwall;
+    if (0.7f < pfaceA->nz && pfaceB->nz < 0.55f)
+        pwall = pfaceB;
+    else if (pfaceA->nz < 0.55f && 0.7f < pfaceB->nz)
+        pwall = pfaceA;
+    else
+        return 0;
+    QW fallback = g_2a2da0;
+    VU_DIR edge, side;
+    QW *averts = (QW *)psub->verts;
+    QW vertexEnd = averts[pedge->v1];
+    QW vertexStart = averts[pedge->v0];
+    edge.q = VectorSub(vertexEnd, vertexStart);
+    side.v.z = 0.0f;
+    side.v.x = -edge.v.y;
+    side.v.y = edge.v.x;
+    QW unit = side.q;
+    QW sq = SquaredLength(unit);
+    float length = LaneX(SqrtX(sq));
+    if (length < 0.0001f)
+        unit = fallback;
+    else
+        unit = ScaleByReciprocalX(unit, SqrtX(sq));
+    side.q = unit;
+    if (LaneX(DotProduct(unit, *(QW *)pwall)) < 0.0f)
+        side.q = VectorScaleX(unit, VectorHolderFromFloat(-1.0f).m_q);
+    *pnormal = side.q;
+    return 1;
+}
 
 INCLUDE_ASM(0X1995D8);
 
@@ -712,7 +757,33 @@ extern "C" float GMeasureJumpPipe(Mjp *pipe, float s)
     return frame.measure;
 }
 
-INCLUDE_ASM(0X19AC88);
+struct TRI19AC88 { char bytes[12]; };
+
+struct Spire19AC88 { JT **ppjt; void *plo; QW vel; };
+
+struct Locals19AC88 { TRI19AC88 tri; QW landing; QW velocity; QW bez0; QW bez1; };
+
+extern "C" int PredictSurfaceLanding(void *plo, QW pos, QW vel, QW gravity, TRI19AC88 *ptri, QW *pposLanding, QW *pvelLanding, float gStandoff, float time);
+
+extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
+
+extern "C" float GMeasureJumpSpire(Spire19AC88 *spire, float time)
+{
+    Locals19AC88 l;
+    void *plo = spire->plo;
+    JT *pjt = *spire->ppjt;
+    QW pos = PosLoWorld(pjt);
+    QW vel = spire->vel;
+    PredictSurfaceLanding(plo, pos, vel, *(QW *)(*(char **)((char *)pjt + 0xE8) + 0x80), &l.tri, &l.landing, &l.velocity,
+                          *(float *)((char *)pjt + 0x1F30), time);
+    EvaluateBezierPos__FfffP6VECTORN63(time, 0.0f, 1.0f, pos, vel, l.landing, l.velocity, 0, 0, &l.bez0);
+    float first = LaneX(SqrtX(SquaredLength(l.bez0)));
+    EvaluateBezierPos__FfffP6VECTORN63(time, time, 1.0f, pos, vel, l.landing, l.velocity, 0, 0, &l.bez1);
+    float halfTime = time * 0.5f;
+    float second = LaneX(SqrtX(SquaredLength(l.bez1)));
+    float total = (first + second) * halfTime;
+    return total < 1000000.0f ? total : 1000000.0f;
+}
 
 INCLUDE_ASM(0X19AE00);
 
