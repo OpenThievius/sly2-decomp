@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Shared inline-assembly helpers for the instructions GCC cannot emit (ruled 2026-11-11, docs/build/inline-asm-helpers.md): each wraps
    one such instruction (plus the register move it needs), reused across retail's functions, never one function's own code. No
-   register pins and no "memory" clobber; only the barriers (`sync`, `ei`) are volatile, so they do not move. A matched source includes
+   register pins and no "memory" clobber; only the barriers (`sync`, `ei`, and the empty `SchedulingBarrier`) are volatile, so they do not move. A matched source includes
    this header and writes no asm of its own (scripts/matching/record.py). VU0 macro instructions: include/vu0inline.h. C and C++.
 
    A quadword held in a 128-bit register (a vector returned or passed by value) is a QW (include/types.h): GCC cannot shift it (no
@@ -139,6 +139,22 @@ static inline void EnableInterrupts(void)
 {
     asm volatile("ei");
 }
+
+/* Scheduling helpers (ruled 2026-11-30, a pilot: docs/toolchain/fence-search.md; AGENTS.md). They emit no instruction. They exist because
+   retail's allocator or scheduler took a choice that no plain wording of the C reproduces, and a source may use them only as the last
+   resort, after the wording search, with `// fence-ok: <what it fixes>` on the same line (scripts/matching/check_source.py), and at most
+   ten sources in all (tests/check_repository.py). A host's ps2inline.h defines both empty.
+
+   SchedulingBarrier: sched1 and sched2 move nothing across it and reorg does not fill a delay slot across it. Computes: nothing. */
+static inline void SchedulingBarrier(void)
+{
+    asm volatile("");
+}
+
+/* REGISTER_FENCE(x) / REGISTER_FENCE_FLOAT(x): x keeps its own pseudo (combine cannot fold its value into a later instruction) and its
+   life gains a set and a use, which moves its priority in the allocator. Computes: nothing, x is unchanged. Not volatile. */
+#define REGISTER_FENCE(variable) asm("" : "+r"(variable))
+#define REGISTER_FENCE_FLOAT(variable) asm("" : "+f"(variable))
 
 /* mfc0 Status: the COP0 status register, read into a general register. The libkernel wrappers around a syscall test its EIE bit (0x10000) to
    disable interrupts only when they are on, and restore them after (func_00235110, EnableIntc, func_002351E0, func_00235248). Volatile: the

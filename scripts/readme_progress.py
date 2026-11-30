@@ -27,6 +27,13 @@ def inline_to_match():
     return found
 
 
+def scheduling_helper_sources():
+    """[path] of the sources in src/ that use the scheduling helpers of include/ps2inline.h (the pilot of 2026-11-30)."""
+    helper = re.compile(r'\b(?:SchedulingBarrier\s*\(|REGISTER_FENCE(?:_FLOAT)?\s*\()')
+    return [path for path in sorted((ROOT / 'src').rglob('*')) if path.suffix in ('.c', '.cpp')
+            and any(helper.search(line.split('//')[0]) for line in path.read_text(encoding='utf-8', errors='replace').split('\n'))]
+
+
 def table():
     blocked = {'functions': 0, 'bytes': 0}
     blockers = ROOT / 'progress' / 'us' / 'blockers.json'
@@ -63,6 +70,11 @@ def table():
             'register (kind `gp`) until a ruling on them. Compiled C that needs a shared inline-assembly helper for an '
             'instruction GCC cannot emit (`config/us/inline_functions.tsv`, [docs/build/inline-asm-helpers.md](docs/build/inline-asm-helpers.md)) '
             'is work to do; the last column counts those not matched yet.')
+    helpers = scheduling_helper_sources()
+    if helpers:
+        note += (' %d of the matched sources use a scheduling helper (an empty fence or barrier, a pilot of 2026-11-30, '
+                 '[docs/toolchain/fence-search.md](docs/toolchain/fence-search.md)); they count as matched, because their bytes are retail\'s, '
+                 'and are shown here so the figure stays honest.' % len(helpers))
     return '\n'.join(rows) + '\n\n' + note + '\n'
 
 

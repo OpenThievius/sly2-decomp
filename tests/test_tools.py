@@ -1287,6 +1287,17 @@ class CheckSourceTests(unittest.TestCase):
     def test_the_shared_sqrt_helper_is_not_banned(self):
         self.assertEqual(check_source.problems('float Sqrt(float x)\n{\n    float r;\n    asm volatile("sqrt.s %0, %1" : "=f"(r) : "f"(x));\n    return r;\n}\n'), [])
 
+    def test_a_scheduling_helper_needs_its_fence_ok_comment(self):
+        bare = 'void f(int x)\n{\n    SchedulingBarrier();\n}\n'
+        self.assertEqual([kind for kind, _ in self.kinds(bare)], ['cleanup'])
+        said = 'void f(int x)\n{\n    SchedulingBarrier(); // fence-ok: keeps the call out of the delay slot\n}\n'
+        self.assertEqual(check_source.problems(said), [])
+        fence = 'void f(int x)\n{\n    REGISTER_FENCE(x); // fence-ok: x keeps its register\n}\n'
+        self.assertEqual(check_source.problems(fence), [])
+
+    def test_a_raw_empty_barrier_is_still_banned(self):
+        self.assertEqual(self.kinds('void f() { __asm__ __volatile__(""); }\n')[0][0], 'banned')
+
     def test_raw_m2c_offsets_are_a_cleanup_problem(self):
         self.assertEqual(self.kinds('int f(char *p) { return M2C_FIELD(p, int *, 4); }\n'), [('cleanup', 'M2C_UNK / M2C_FIELD')])
 

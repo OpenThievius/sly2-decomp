@@ -1,7 +1,8 @@
 # Fences, barriers and loop wrappers: what a placement search finds (2026-11-30)
 
-**Status: a measurement, not a method.** AGENTS.md bans inline asm, artificial barriers and `do { } while (0)` outside a macro. Nothing
-here is in `src/`; every number below comes from scratch drafts. The decision whether any of it may land is the maintainer's.
+**Status: a pilot (Theo, 2026-11-30).** The fence and the barrier may be used through two shared helpers (`include/ps2inline.h`), last resort
+only, at most ten sources, each use tagged `// fence-ok:`; AGENTS.md has the rule. `do { } while (0)` outside a macro stays banned. The
+numbers below come from scratch drafts.
 
 ## What was tried
 
