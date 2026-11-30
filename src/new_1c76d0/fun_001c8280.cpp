@@ -37,7 +37,7 @@ extern "C" void func_001C8280(KEYPAD *po)
     po->field_0x194 = -1;
     int flags = po->grfSw;
     if (FIsPointer(flags)) {
-        *(int *)flags |= 2;
+        po->pgrfentry->grf |= 2;
     } else {
         po->grfSw = flags | 2;
     }

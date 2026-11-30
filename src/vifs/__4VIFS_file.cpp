@@ -42,7 +42,7 @@ void VIFS::AddVifBaseOffset(int base, int offset)
 
 void VIFS::AddVifMscal(void *program)
 {
-    sptr address = (sptr)program / 8; unsigned *slot = pwCur; pwCur = slot + 1; *slot = address | 0x14000000;
+    s32 address = (s32)((sptr)program / 8); unsigned *slot = pwCur; pwCur = slot + 1; *slot = address | 0x14000000;
 }
 
 extern "C" sptr AddVifFlush__4VIFS(VIFS *vifs)
@@ -208,7 +208,7 @@ extern "C" void VIFS_AddVifUnpackFromStream(void *thisVifs, void *upk, s32 arg2,
 
 struct VIFS_227010 {
     u8 unknown_0x0[8];
-    int cursor;
+    u8 *cursor;
     void AddVifUnpackRefs(UPK upk, int c, void *pvSrc, int uAddr, void ***ppvOut);
 };
 
@@ -225,7 +225,7 @@ void VIFS_227010::AddVifUnpackRefs(UPK upk, int c, void *pvSrc, int uAddr, void 
         int cb = VIFS_AddUnpackCommand_227010(this, upk, c, uAddr);
         AddDmaRefs__4DMASiP2QW(this, (cb + 15) / 16, pvSrc);
         if (ppvOut != 0)
-            *(int *)ppvOut = cursor - 0xC;
+            *ppvOut = (void **)(cursor - 0xC);
     }
 }
 
@@ -249,7 +249,7 @@ extern "C" void AddVifDirectRefs__4VIFSiP2QWi(VIFS *arg0, s32 arg1, QW *arg2, s3
 
 void VIFS::AddVifGifs(GIFS *gifs)
 {
-    AddVifDirect(((uptr)gifs->pbCur - (uptr)gifs->pbBase) >> 4, (QW *)gifs->pbBase, 0);
+    AddVifDirect((int)(((uptr)gifs->pbCur - (uptr)gifs->pbBase) >> 4), (QW *)gifs->pbBase, 0);
 }
 
 extern "C" {

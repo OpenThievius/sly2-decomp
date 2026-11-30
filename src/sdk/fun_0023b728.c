@@ -14,7 +14,7 @@ extern CtorFn D_002C85C0[];
             for (count = 0; (list)[count + 1] != 0; count++) {          \
             }                                                           \
         }                                                               \
-        for (index = count; index >= 1; index--) {                      \
+        for (index = (unsigned int)count; index >= 1; index--) {                      \
             (list)[index]();                                            \
         }                                                               \
     } while (0)

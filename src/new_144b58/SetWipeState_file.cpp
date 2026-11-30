@@ -42,8 +42,8 @@ extern "C" void SetWipeState(WIPE *wipe, int wipes)
         SetHandsOff(psw, 0);
         wipe->Add();
         if (FIsLoInWorld(wipe) == 0) {
-            AppendDlEntry(&psw->dlRootNext, (void *)wipe->proot);
-            LO *plo = ((RootRecord *)wipe->proot)->plo;
+            AppendDlEntry(&psw->dlRootNext, wipe->prootEntry);
+            LO *plo = ((RootRecord *)wipe->prootEntry)->plo;
             plo->Slot23();
         }
         }

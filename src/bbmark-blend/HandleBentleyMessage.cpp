@@ -14,7 +14,7 @@ extern "C" void HandleBentleyMessage(BENTLEY *pbentley, int msgid, int *pv)
     HandleJtMessage(pbentley, msgid, pv);
     if (msgid != 1) {
         if (msgid == 9) {
-            if (pv[0] == (int)pbentley->field_0x1030) {
+            if (((void **)pv)[0] == pbentley->field_0x1030) {
                 if (pv[2] == 0x216) {
                     void *plo = PloLeaseCloneObject(pbentley->pslotActive->ppool, 0);
                     pbentley->ploGadget = (LO *)plo;

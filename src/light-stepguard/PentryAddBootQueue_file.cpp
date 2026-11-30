@@ -32,7 +32,7 @@ extern "C" void AddBootQueueMovie(BOOTQ *pbq, MOVIE *pmovie)
 {
     int f; if (pmovie == 0) f = 0; else f = pmovie->field_0x4 != pmovie->field_0x3C;
     if (f)
-        PentryAddBootQueue_1A5020(pbq, 0)->field_0x4 = (s32)pmovie;
+        PentryAddBootQueue_1A5020(pbq, 0)->pmovie = pmovie;
 }
 
 INCLUDE_ASM(0X1A5070);
@@ -50,7 +50,7 @@ extern "C" void AddBootQueueLevel(BOOTQ *queue, Level_1A5078 *level, s32 arg2, s
     }
     if (changed != 0) {
         BOOTENTRY *entry = PentryAddBootQueue_1A5078(queue, 2);
-        entry->field_0x8 = (s32)level;
+        entry->plevel = level;
         entry->field_0xC = arg2;
         entry->field_0x10 = arg3;
     }

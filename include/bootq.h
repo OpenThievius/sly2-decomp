@@ -9,8 +9,8 @@
    are read per kind by RunNextBootQueueEntry. */
 struct BOOTENTRY {
     /* 0x00 */ s32 kind;
-    /* 0x04 */ s32 field_0x4;  /* kind 0 and 1: the movie */
-    /* 0x08 */ s32 field_0x8;  /* kind 2: the target oid pointer */
+    /* 0x04 */ struct MOVIE *pmovie; /* kind 0 and 1: the movie */
+    /* 0x08 */ void *plevel;  /* kind 2: the target level record */
     /* 0x0C */ s32 field_0xC;
     /* 0x10 */ s32 field_0x10;
     /* 0x14 */ s32 field_0x14; /* kind 3: restart arguments */

@@ -30,7 +30,7 @@ s64 func_00234350(int *perrno, const char *nptr, char **endptr, int base)
     if (base == 0)
         base = c == '0' ? 8 : 10;
     cutoff = neg ? (-1L << 63) : ((u64)-1 >> 1);
-    cutlim = cutoff % (u64)base;
+    cutlim = (int)(cutoff % (u64)base);
     cutoff /= (u64)base;
     any = 0;
     acc = 0;

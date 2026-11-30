@@ -11,7 +11,7 @@ struct MURRAYJUMPVIEW {
 extern "C" {
 extern float RO_002C0A30, RO_002C0A34;
 static inline float Ld(const float *p) { return *p; }
-int FAsegaGone(int);
+int FAsegaGone(ASEGA *);
 int FJumperDone(int);
 void SetMurrayState(MURRAY *, int);
 void UpdateJumper(int);
@@ -22,10 +22,10 @@ void func_001B8EC0(MURRAY *self) {
         previous = self->field_0x1840;
         switch (previous) {
         case 0:
-            if ((int)self->field_0x1030 == 0 || FAsegaGone((int)self->field_0x1030) != 0) func_001B8D30(self, 1);
+            if (self->field_0x1030 == 0 || FAsegaGone((ASEGA *)self->field_0x1030) != 0) func_001B8D30(self, 1);
             break;
         case 1:
-            if ((int)self->field_0x1030 == 0 || FAsegaGone((int)self->field_0x1030) != 0) {
+            if (self->field_0x1030 == 0 || FAsegaGone((ASEGA *)self->field_0x1030) != 0) {
                 SetMurrayState(self, 0);
             } else if (self->field_0x1908 != 0) {
                 func_001B8D30(self, 2);
@@ -42,7 +42,7 @@ void func_001B8EC0(MURRAY *self) {
             }
             break;
         case 3:
-            if ((int)self->field_0x1030 == 0 || FAsegaGone((int)self->field_0x1030) != 0) {
+            if (self->field_0x1030 == 0 || FAsegaGone((ASEGA *)self->field_0x1030) != 0) {
                 SetMurrayState(self, 0);
             } else if (Ld(&RO_002C0A34) < g_2dded0.t - self->field_0x1844) {
                 JOY *target = self->pjoy;

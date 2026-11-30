@@ -20,7 +20,7 @@ extern "C" void AddLightToBspRegions(Bsp1A3B80 *pbsp, BspNode1A3B80 *pnode, QW p
         if (pnode->pfront != 0) {
             AddLightToBspRegions(pbsp, pnode->pfront, pos, radius, ilight);
         } else {
-            unsigned *pword = (unsigned *)((pnode->regionFront << 5) + (int)pbsp->pregions + (ilight / 32) * 4);
+            unsigned *pword = (unsigned *)((pnode->regionFront << 5) + (uptr)pbsp->pregions + (ilight / 32) * 4);
             *pword |= 1 << ilight;
         }
     }
@@ -29,7 +29,7 @@ extern "C" void AddLightToBspRegions(Bsp1A3B80 *pbsp, BspNode1A3B80 *pnode, QW p
             AddLightToBspRegions(pbsp, pnode->pback, pos, radius, ilight);
             return;
         }
-        unsigned *pword = (unsigned *)((pnode->regionBack << 5) + (int)pbsp->pregions + (ilight / 32) * 4);
+        unsigned *pword = (unsigned *)((pnode->regionBack << 5) + (uptr)pbsp->pregions + (ilight / 32) * 4);
         *pword |= 1 << ilight;
     }
 }
@@ -121,7 +121,7 @@ void func_001A4AD8(void *unused, int clight, LIGHT **pplight, LIGHTLIST *plist)
     }
     for (; ilight < 4; ilight++)
         AppendBlock(&g_2dea28, ilight * 3 + 0x15, D_002BFC60);
-    plist->cwordBlocks = ((char *)g_2dea28.pwrite - (char *)plist->pstart) >> 4;
+    plist->cwordBlocks = (int)((char *)g_2dea28.pwrite - (char *)plist->pstart) >> 4;
 }
 
 extern "C" {

@@ -98,7 +98,7 @@ static inline int FEqualLevel(LEVELID *lhs, LEVELID *rhs) {
     return (rhs->field_0x8 ^ rhs->field_0x38) == (lhs->field_0x8 ^ lhs->field_0x38);
 }
 
-extern "C" s32 PloFindSwObject_thunk(s32 *, s32, s32, s32);
+extern "C" void *PloFindSwObject_thunk(s32 *, s32, s32, s32);
 
 extern "C" void SetWipeWipes(SCREENWIPE *, int);
 
@@ -116,7 +116,7 @@ extern "C" void ActivateWipe(SCREENWIPE *wipe, LOADREQ *request, int oidWipe, in
             request->grf |= 2;
         else
             request->grf &= ~2;
-        s32 found = PloFindSwObject_thunk((s32 *)B_003DD490, 0x405, oidWipe, 0);
+        void *found = PloFindSwObject_thunk((s32 *)B_003DD490, 0x405, oidWipe, 0);
         wipe->pblot = (BLOT *)found;
         if (found == 0) {
             SetSwLoadRequest(B_003DD490, request);
@@ -134,14 +134,14 @@ extern "C" void ActivateWipe(SCREENWIPE *wipe, LOADREQ *request, int oidWipe, in
 }
 
 extern "C" {
-s32 PloFindSwObject_thunk(s32 *, s32, s32, s32);
+void *PloFindSwObject_thunk(s32 *, s32, s32, s32);
 
 s32 SetWipeWipes_22B420(SCREENWIPE *, s32);
 
 extern s32 B_003DD490_22B420;
 
 void PostLoadWipe(SCREENWIPE *wipe) {
-    s32 found;
+    void *found;
 
     found = PloFindSwObject_thunk(&B_003DD490_22B420, 0x405, wipe->oidWipe, 0);
     wipe->pblot = (BLOT *)found;

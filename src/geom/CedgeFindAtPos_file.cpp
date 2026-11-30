@@ -32,12 +32,12 @@ struct CedgeSrc { s32 pad; s32 count; s32 pad2; s32 bsp; };
 struct CedgeDst { s32 pad; s128 *base; };
 void CStackFrame_Construct(s8 *);
 void CStackFrame_Destructor(s8 *, s32);
-s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(s32, s32, s128, s32 *, s32 *, f32);
-s32 PvAllocStackImpl__Fi(s32 *);
+s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(s32, s32, s128, sptr *, sptr *, f32);
+sptr PvAllocStackImpl__Fi(s32 *);
 s32 CedgeFindAtPos(CedgeDst *dst, CedgeSrc *src, s32 key, s32 maxOut, CedgeEntry **out) {
     s8 frame[0x10];
     CedgeRequest request;
-    s32 counts[2];
+    sptr counts[2];
     CStackFrame_Construct(frame);
     s32 srcCount = src->count;
     s32 count;
@@ -47,14 +47,14 @@ s32 CedgeFindAtPos(CedgeDst *dst, CedgeSrc *src, s32 key, s32 maxOut, CedgeEntry
     s32 *requestWords = (s32 *)&request;
     request.size = bytes;
     requestWords[1] = 0x10;
-    s32 buffer = PvAllocStackImpl__Fi(requestWords);
+    sptr buffer = PvAllocStackImpl__Fi(requestWords);
     counts[1] = buffer;
     if (PruneBsp__FP3BSPP6VECTORfPP3BSP(src->bsp, 0x7FFFFFFF, dst->base[key], &counts[0], &counts[1], 1.0f) != 2) {
         CStackFrame_Destructor(frame, 2);
         return 0;
     }
     s32 index = 0;
-    s32 total = ((counts[1] - buffer) * (s32)0xAAAAAAAB) >> 2;
+    s32 total = (((s32)(counts[1] - buffer)) * (s32)0xAAAAAAAB) >> 2;
     s32 found = 0;
     if (total > 0) {
         for (; index < total; index++) {

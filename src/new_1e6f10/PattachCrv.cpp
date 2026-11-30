@@ -9,7 +9,7 @@ static inline void ClearGrf(CRV *pcrv, unsigned mask)
 {
     unsigned tagged = pcrv->grfSw;
     if (((tagged ^ 1) & 1) != 0) {
-        unsigned *pu = (unsigned *)tagged;
+        unsigned *pu = (unsigned *)pcrv->pgrfentry;
         *pu = *pu & ~mask;
     } else {
         pcrv->grfSw = tagged & ~mask;
@@ -19,7 +19,7 @@ static inline void SetGrf(CRV *pcrv, unsigned mask)
 {
     unsigned tagged = pcrv->grfSw;
     if (((tagged ^ 1) & 1) != 0) {
-        unsigned *pu = (unsigned *)tagged;
+        unsigned *pu = (unsigned *)pcrv->pgrfentry;
         *pu = *pu | mask;
     } else {
         pcrv->grfSw = tagged | mask;

@@ -16,7 +16,7 @@ extern "C" CRef RefOpVectorDistanceSquared(int carg, CRef *aref, CFrame *pframe)
         QW first = *(QW *)aref[0].m_tag.m_pvector;
         refResult.SetF32(FloatFromWord(VectorWordX(SquaredLength(VectorSub(first, g_2a2dd0)))));
     } else {
-        POSHOLDER *pholder = (POSHOLDER *)aref[1].m_tag.m_n;
+        POSHOLDER *pholder = (POSHOLDER *)aref[1].m_tag.m_ppair;
         QW first = *(QW *)aref[0].m_tag.m_pvector;
         refResult.SetF32(FloatFromWord(VectorWordX(SquaredLength(VectorSub(first, *(QW *)pholder->ppos)))));
     }

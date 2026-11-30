@@ -1,6 +1,6 @@
 #include "heapalloc.h"
 #include "sly2.h"
-struct HashEntry { int hash; int key; int value; int next; };
+struct HashEntry { int hash; int key; int value; struct HashEntry *next; };
 struct HashTable { unsigned buckets; HashEntry **table; int count; HEAPALLOC *alloc; };
 extern "C" {
 void HashTable_Resize(HashTable *, int);
@@ -17,7 +17,7 @@ int *HashTable_Insert(HashTable *table, int *key, int *value)
     entry->hash = hash;
     entry->key = *key;
     entry->value = *value;
-    entry->next = (sptr)table->table[bucket];
+    entry->next = table->table[bucket];
     table->table[bucket] = entry;
     return &entry->value;
 }

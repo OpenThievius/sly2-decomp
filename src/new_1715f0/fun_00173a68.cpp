@@ -17,13 +17,13 @@ QW PosSpawnerFocus(GUARDSPAWNER *);
 void func_00173D18(GUARDSPAWNER *, QW);
 void *PpoSwFocusBase(SW *);
 ALERT *PalertFind(void *);
-GUARDSPAWNSLOT *func_00173E78(GUARDSPAWNER *, int);
+GUARDSPAWNSLOT *func_00173E78(GUARDSPAWNER *, void *);
 GUARDSPAWNPOINT *func_00173F18(GUARDSPAWNER *, QW, QW *, ROTATION *, int *);
 void func_00173928(GUARDSPAWNER *, GUARDSPAWNSLOT *, int, int);
 STEPGUARD *func_00174490(GUARDSPAWNER *, GUARDSPAWNPOINT *, QW *, ROTATION *, int);
 void SetAloAlpha(STEPGUARD *, float);
 void FadeAloIn(STEPGUARD *, float);
-void func_00154038(int, int, int);
+void func_00154038(SENSOR *, LO *, int);
 extern CLOCK g_2dded0;
 extern float D_002BE5CC;
 extern float D_002BE5D0;
@@ -69,9 +69,9 @@ void func_00173A68(GUARDSPAWNER *spawner)
             }
         }
     }
-    int handle = 0;
+    void *handle = 0;
     if (alert && alert->cguard == 1)
-        handle = (int)alert->apguard[0];
+        handle = alert->apguard[0];
     GUARDSPAWNSLOT *slot = func_00173E78(spawner, handle);
     if (!slot)
         return;
@@ -87,7 +87,7 @@ void func_00173A68(GUARDSPAWNER *spawner)
     SetAloAlpha(actor, 0.01f);
     FadeAloIn(actor, 0.5f);
     if (alert)
-        func_00154038((int)actor->psensor, (int)alert->palo, 2);
+        func_00154038(actor->psensor, alert->palo, 2);
     slot->pactor = actor;
     slot->tSpawn = g_2dded0.t;
     slot->ppoint = point;
@@ -96,6 +96,6 @@ void func_00173A68(GUARDSPAWNER *spawner)
     MESSAGE message;
     message.ppactor = (void **)&actor;
     spawner->tNext = g_2dded0.t + D_002BE5D8;
-    spawner->HandleSpliceEvent(0x19, 0, 1, (int)&message, 0);
+    spawner->HandleSpliceEvent(0x19, 0, 1, (sptr)&message, 0);
 }
 }

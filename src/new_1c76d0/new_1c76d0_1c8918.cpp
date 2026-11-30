@@ -64,20 +64,20 @@ extern SW B_003DD490;
 
 extern int B_003DD040;
 
-extern "C" void ShowClueBlot(SW *, int);
+extern "C" void ShowClueBlot(SW *);
 
 extern "C" void StartStream(int *, int, int);
 
 extern "C" void func_001C8730(KEYPAD *, int);
 
-extern "C" void func_001C8AF0(KEYPAD *pclue, int n)
+extern "C" void func_001C8AF0(KEYPAD *pclue, PO *ppoThief)
 {
     if (B_003DD490.cclueFound >= B_003DD490.cclueMax) {
-        pclue->ppoUser = (PO *)n;
+        pclue->ppoUser = ppoThief;
         func_001C8730(pclue, 1);
         return;
     }
-    ShowClueBlot(&B_003DD490, n);
+    ShowClueBlot(&B_003DD490);
     if (pclue->streamClue != -1)
         StartStream(&B_003DD040, pclue->streamClue, 1);
 }

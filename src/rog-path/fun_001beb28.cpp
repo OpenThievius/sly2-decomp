@@ -28,7 +28,7 @@ ROGWINDOW *func_001BEB28(RTALO *alo)
                     child->Add();
                     if (FIsLoInWorld(child) == 0) {
                         AppendDlEntry(B_003DD4BC, (void *)child->proot);
-                        LO *inner = *(LO **)child->proot;
+                        LO *inner = *(LO **)child->prootEntry;
                         inner->Slot23();
                     }
                 }

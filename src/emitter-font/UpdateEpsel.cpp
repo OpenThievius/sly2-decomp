@@ -17,7 +17,7 @@ int PdescFromEpisode(int);
 void *PloFindSwObject_thunk(SW *, int, int, int);
 struct MOVIE;
 void QueueMovie(void *, const MOVIE *);
-void RefGetGameSaveValue(CRef_15CF30 *, int, void *);
+void RefGetGameSaveValue(CRef_15CF30 *, SAVEPATH *, void *);
 void RequestTransition(SW *, int, int, int, int, int);
 void SetEmitterUnpositioned(void *, void *);
 void SetEpselHint(EPSEL *, int);
@@ -40,7 +40,7 @@ extern int D_002BE270;
 extern int D_002BE278[];
 extern int D_002BE2A8[];
 extern float g_2ddf0c;
-static inline int GetSaveInt_15CF30(int path)
+static inline int GetSaveInt_15CF30(SAVEPATH *path)
 {
     CRef_15CF30 ref;
     RefGetGameSaveValue(&ref, path, &B_003D4A60);
@@ -48,7 +48,7 @@ static inline int GetSaveInt_15CF30(int path)
     CRef_Destruct(&ref);
     return n;
 }
-static inline float GetSaveFloat_15CF30(int path)
+static inline float GetSaveFloat_15CF30(SAVEPATH *path)
 {
     CRef_15CF30 ref;
     RefGetGameSaveValue(&ref, path, &B_003D4A60);
@@ -92,7 +92,7 @@ void UpdateEpsel(EPSEL *self)
         switch (self->hintState) {
         case 0: {
             const MOVIE *hint = D_002BE248[self->episode];
-            int saved = (int)B_003DD490.apsavepathEpisodePercent[self->episode];
+            SAVEPATH *saved = B_003DD490.apsavepathEpisodePercent[self->episode];
             int shown = 0;
             if ((saved != 0 && !(GetSaveInt_15CF30(saved) < 100)) || D_002BE26C != 0)
                 shown = 1;
@@ -162,7 +162,7 @@ void UpdateEpsel(EPSEL *self)
         break;
     case 10:
         if (!FBlotLabelPlaying(self, label)) {
-            int saved = (int)B_003DD490.apsavepathEpisodeDt[self->episode];
+            SAVEPATH *saved = B_003DD490.apsavepathEpisodeDt[self->episode];
             int warp = 0;
             if (saved != 0) {
                 warp = 1;

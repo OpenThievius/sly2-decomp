@@ -11,7 +11,7 @@ typedef struct McWriteRequest {
     int tailSize;
     int pad10;
     int headLength;
-    int tailPointer;
+    sptr tailPointer;
     int pad1C;
     unsigned char data[0x10];
 } McWriteRequest;
@@ -49,7 +49,7 @@ int sceMcWrite(int fd, unsigned char *buffer, int size)
     } else {
         alignedEnd = (unsigned char *)(((uptr)buffer - 1) & 0xFFFFFFF0);
         headBase = buffer - 0x10;
-        offset = alignedEnd - headBase;
+        offset = (int)(alignedEnd - headBase);
         B_00450900.tailSize = size - offset;
         B_00450900.headLength = offset;
         B_00450900.tailPointer = (sptr)(buffer + offset);

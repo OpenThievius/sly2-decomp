@@ -52,7 +52,7 @@ extern "C" void func_001CD9E0(SW *sw)
         SO *so = apso[index];
         unsigned bits = so->grfSw;
         if (!(bits & 1))
-            bits = *(unsigned *)bits;
+            bits = so->pgrfentry->grf;
         if ((bits & 8) && so->globset.field_0x4C != sw->frame)
             func_001681F8(&so->globset);
     }

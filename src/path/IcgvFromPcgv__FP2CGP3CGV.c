@@ -2,5 +2,5 @@
 #include "cg.h"
 
 s32 IcgvFromPcgv__FP2CGP3CGV(struct CG *pcg, struct CGV *pcgv) {
-    return pcgv - pcg->acgv;
+    return (s32)(pcgv - pcg->acgv);
 }

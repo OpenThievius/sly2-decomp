@@ -12,7 +12,7 @@ CRef RefOpFindNearestObject(int count, CRef *args, void *frame)
     LO *ploContext = (LO *)args[1].m_tag.m_pbasic;
     LO *pfound;
     if (args[2].m_tagk != 0)
-        pfound = ((OBJ *)args[2].m_tag.m_n)->plo;
+        pfound = ((OBJ *)args[2].m_tag.m_pbasic)->plo;
     else
         pfound = ploContext;
     SW *psw = &B_003DD490;

@@ -29,7 +29,7 @@ struct SOVIEW {
     u8 unknown_0x0[0xC];
     /* 0xC */ const struct SOVT *vt;                 /* the vtable pointer */
     u8 unknown_0x10[0x38];
-    /* 0x48 */ s32 field_0x48;                      /* func_00204C60 compares it with the object a STEP discards xps for */
+    /* 0x48 */ struct SO *field_0x48;                /* func_00204C60 compares it with the object a STEP discards xps for */
     u8 unknown_0x4C[0xC];
     /* 0x58 */ struct XF *pxfLinear;                 /* SO::pxfLinear */
     /* 0x5C */ struct XF *pxfAngular;                /* SO::pxfAngular */

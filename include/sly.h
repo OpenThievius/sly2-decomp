@@ -49,7 +49,7 @@ struct SLY : JT {
     /* 0x1800 */ struct ASEG *pasegCarry; /* SetJtJtcs (state 0) */
     /* 0x1804 */ struct PART *field_0x1804; /* PostSlyLoad (15) copies apartHide[1] here, just before starting the carry state */
     u8 unknown_0x1808[0x4C];
-    /* 0x1854 */ s32 field_0x1854; /* StartAttach (case 6 stores its target); guess, one reader */
+    /* 0x1854 */ struct LO *field_0x1854; /* StartAttach (case 6 stores its target); guess, one reader */
     u8 unknown_0x1858[0x28];
     /* 0x1880 */ s32 cbounds; /* UpdateJtBounds (slot 49) */
     u8 unknown_0x1884[0xC];

@@ -15,11 +15,11 @@ typedef struct HND {
 
 s32 InitTarget();                                   /* extern */
 
-s32 bevy_player_p6_182c70(s32);                     /* extern */
+s32 bevy_player_p6_182c70(void *);                     /* extern */
 
 void InitHnd__FP3HND(HND *hnd) {
     InitTarget();
-    bevy_player_p6_182c70((sptr)hnd + 0x100);
+    bevy_player_p6_182c70((char *)hnd + 0x100);
     hnd->field_0xE8 = 1;
     hnd->field_0x12C = 8;
     hnd->field_0x130 = 9;

@@ -6,7 +6,7 @@ extern s64 func_0023A1D0(void);
 extern void func_00239E68(Slot*);
 extern void func_00239CD8(s64);
 int func_0023A2F0(u32 handle) {
-    Slot* slot = (Slot*)((handle >> 10) << 6);
+    Slot* slot = (Slot*)(uptr)((handle >> 10) << 6);
     s64 now;
     if ((int)handle < 0 || (handle & 0x3FF) != slot->id) return 0x80008002;
     if ((&D_002C5A30)->current == handle) return 0x80000010;

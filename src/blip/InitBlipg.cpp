@@ -12,7 +12,7 @@ void InitBlipg(BLIPG *pblipg)
     func_001A6CA8(pblipg, 1);
     u32 grf = pblipg->grfSw;
     if (((grf ^ 1) & 1) != 0) {
-        GRFENTRY *pgrfentry = (GRFENTRY *)grf;
+        GRFENTRY *pgrfentry = pblipg->pgrfentry;
         pgrfentry->grf = (pgrfentry->grf & 1) | 0xe;
     } else {
         pblipg->grfSw = (grf & 1) | 0xe;

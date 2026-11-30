@@ -153,7 +153,7 @@ int CchParsePchzTft(char *pchz, TFT *ptft, char **ppvaArg)
                 next = 6;
                 break;
             default:
-                return pch - (unsigned char *)pchz;
+                return (int)(pch - (unsigned char *)pchz);
             }
             pch += advance;
             state = next;
@@ -161,5 +161,5 @@ int CchParsePchzTft(char *pchz, TFT *ptft, char **ppvaArg)
                 break;
         }
     }
-    return pch - (unsigned char *)pchz;
+    return (int)(pch - (unsigned char *)pchz);
 }

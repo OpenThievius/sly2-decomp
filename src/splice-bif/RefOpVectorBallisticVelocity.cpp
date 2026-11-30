@@ -21,7 +21,7 @@ extern "C" CRef RefOpVectorBallisticVelocity(int carg, CRef *aref, CFrame *pfram
     accel.z = -1750.0f;
     accel.y = 0.0f;
     if (aref[3].m_tagk != 0) {
-        SO *pso = (SO *)((CPair *)aref[3].m_tag.m_n)->ref.m_tag.m_n;
+        SO *pso = (SO *)aref[3].m_tag.m_ppair->ref.m_tag.m_pbasic;
         if (pso != 0) {
             if (pso->pphys != 0) {
                 *(QW *)&accel = pso->pphys->dvGravity;

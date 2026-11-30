@@ -6,7 +6,7 @@ extern char D_002D4220[];
 
 extern "C" int FMpegDecodeVideo__FP7sceMpegP13sceMpegCbDataP5CMpeg(sceMpeg *, sceMpegCbData *, CMpeg *pmpeg)
 {
-    int work[16];
+    void *work[16];
 
     while (pmpeg->qVideo.cbData <= 0xfff) {
         int result = CMpeg_CbDemuxed(pmpeg, 1);
@@ -18,7 +18,7 @@ extern "C" int FMpegDecodeVideo__FP7sceMpegP13sceMpegCbDataP5CMpeg(sceMpeg *, sc
         if (result == 1)
             pmpeg->audio.Update();
     }
-    work[0] = (sptr)D_002D4220;
+    work[0] = D_002D4220;
     pmpeg->qVideo.FreeDrain(0);
     pmpeg->qVideo.CbDrain(0, (CQueueOutput *)work);
     return 1;

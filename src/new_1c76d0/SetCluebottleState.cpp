@@ -25,7 +25,7 @@ void SetCluebottleState(DPRIZE *pbottle, int state)
         if (owner != 0) {
             SINKMSG notice;
             notice.aw[0] = state;
-            notice.aw[1] = (int)pbottle;
+            notice.words.psource = pbottle;
             owner->Notify(notice.aw);
         } else {
             SetEmitterUnpositioned(NewEmitter(0x29), 0);

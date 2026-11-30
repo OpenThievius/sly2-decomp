@@ -6,15 +6,15 @@ struct VEC_188F20 {
 /* the object at SLY::field_0x1034: only its id at 0x30 is read here (one reader, so a view) */
 struct OBJ_188F20 { u8 unknown_0x0[0x30]; int id; };
 struct ITEM_188F20 { u8 unknown_0x0[0xC]; int grf; u8 unknown_0x10[0x44 - 0x10]; int grfFlags; };
-struct MSG9_188F20 { int src; u8 unknown_0x4[4]; int id; };
+struct MSG9_188F20 { union { void *pointer; int id; } src; u8 unknown_0x4[4]; int id; };
 struct MSG11_188F20 { u8 unknown_0x0[4]; SLY *psly; ITEM_188F20 *pitem; };
 extern "C" {
 void HandleJtMessage(SLY *, int, void *);
 void SetJtJtcs(SLY *, int);
 void SetJtState(SLY *, int, int);
 void SetJmpState(void *, int, int, int);
-void func_00131B10(int, SLY *, int);
-void func_00131B60(int, SLY *, int, void *);
+void func_00131B10(ASEGA *, SLY *, void *);
+void func_00131B60(ASEGA *, SLY *, int, void *);
 QW PosLoWorld(SLY *);
 int func_001F1E20(int, QW);
 int FIsBasicDerivedFrom(int, int);
@@ -34,12 +34,12 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
     HandleJtMessage(psly, msg, pv);
     switch (msg) {
     case 3:
-        if ((sptr)pv == (sptr)psly->pasegaJtcs) {
+        if (pv == psly->pasegaJtcs) {
             if (psly->jtcs == 10)
                 SetJtJtcs(psly, 2);
             else
                 SetJtJtcs(psly, -1);
-        } else if ((sptr)pv == (sptr)psly->field_0x1030) {
+        } else if (pv == psly->field_0x1030) {
             switch (psly->jts) {
             case 9:
             case 11:
@@ -60,17 +60,16 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
         break;
     case 9: {
         MSG9_188F20 *pmsg = (MSG9_188F20 *)pv;
-        int src = pmsg->src;
-        if (src == (sptr)psly->field_0x1030 || src == (sptr)psly->pasegaJtcs || (psly->field_0x1034 && src == ((OBJ_188F20 *)psly->field_0x1034)->id)) {
+        if (pmsg->src.pointer == psly->field_0x1030 || pmsg->src.pointer == psly->pasegaJtcs || (psly->field_0x1034 && pmsg->src.id == ((OBJ_188F20 *)psly->field_0x1034)->id)) {
             switch (pmsg->id) {
             case 0x16E:
-                func_00131B10((sptr)psly->pasegaJtcs, psly, (int)psly->field_0x10B8);
+                func_00131B10(psly->pasegaJtcs, psly, psly->field_0x10B8);
                 break;
             case 0x16F:
-                func_00131B60((sptr)psly->pasegaJtcs, psly, 3, D_002BF2A0);
+                func_00131B60(psly->pasegaJtcs, psly, 3, D_002BF2A0);
                 break;
             case 0x170:
-                func_00131B60((sptr)psly->pasegaJtcs, psly, 3, D_002BF2B8);
+                func_00131B60(psly->pasegaJtcs, psly, 3, D_002BF2B8);
                 break;
             case 0x164:
                 psly->field_0x18E4 = 1;
@@ -134,12 +133,12 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
         switch (psly->jts) {
         case 3:
         case 0x16:
-            if ((sptr)psly->ploJtcs == (sptr)pv)
+            if (psly->ploJtcs == pv)
                 SetJmpState(psly->PvJmp(), 0, 0, 0);
             break;
         case 7:
             if (psly->attachKind < 5) {
-                if (psly->attachKind >= 3 && (sptr)psly->field_0x4D4 == (sptr)pv)
+                if (psly->attachKind >= 3 && psly->field_0x4D4 == pv)
                     SetJmpState(psly->PvJmp(), 0, 0, 0);
             }
             break;
@@ -147,7 +146,7 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
         {
             GADGETSLOT *pwatch = psly->aslotSly;
             for (int i = 3; i >= 0; i--, pwatch++) {
-                if ((sptr)pwatch->plo == (sptr)pv)
+                if (pwatch->plo == pv)
                     func_0018D698(psly, pwatch, 0);
             }
         }

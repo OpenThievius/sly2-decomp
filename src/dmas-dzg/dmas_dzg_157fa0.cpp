@@ -79,7 +79,7 @@ extern "C" void FlushRenderRecords(SW *psw)
     int aiStart[28];
     int aiEnd[28];
     V4_157FA0 params[2];
-    int crec = SortRenderRecords(B_003D4A50 - B_003B3980, B_003B3980, aprec, aiStart, aiEnd);
+    int crec = SortRenderRecords((int)(B_003D4A50 - B_003B3980), B_003B3980, aprec, aiStart, aiEnd);
     QW *pqwCur = g_2dea28.pqwCur;
     g_2dea4c->pqwSaved = pqwCur;
     AddDmaCall__4DMASP2QW(&g_2dea28, B_002DF800);

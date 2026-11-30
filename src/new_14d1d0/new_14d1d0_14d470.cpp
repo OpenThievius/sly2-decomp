@@ -269,7 +269,7 @@ extern "C" int func_0014E000(BSPZONE **ppregionFirst, BSPZONE **ppregionSecond)
         return -1;
     if (pregionSecond->tState < pregionFirst->tState)
         return 1;
-    return pregionFirst - pregionSecond;
+    return (int)(pregionFirst - pregionSecond);
 }
 
 extern "C" int CploFindSwObjectsByClass(char *, unsigned, int, void *, int, BSPZONE **);
@@ -351,7 +351,7 @@ void RevokeCmPolicy(CM *pcm, int grf, CPP cpp, CPLCY *pcplcy, SO *pso, void *pv)
             *pcprOut++ = *pcpr;
         }
     }
-    pcm->ccpr = pcprOut - pcm->acpr;
+    pcm->ccpr = (int)(pcprOut - pcm->acpr);
     if (pcplcyFirst != 0) {
         pcplcyFirst->Deactivate(psoFirst, pvFirst);
         if (pcm->ccpr > 0) {

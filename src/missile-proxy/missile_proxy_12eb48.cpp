@@ -148,12 +148,12 @@ extern "C" void Proxy_RemoveAloHierarchy(PROXY *pproxy)
 
 extern "C" void AddProxySnd_12EE78(PROXY *, s32, s32, s32, f32, f32); /* extern */
 
-extern "C" s32 Proxy_PsndDefault(PROXY *proxy) {
+extern "C" SND *Proxy_PsndDefault(PROXY *proxy) {
     if (proxy->psndDefault == 0) {
         proxy->psndDefault = proxy->asnd + proxy->csnd;
         AddProxySnd_12EE78(proxy, -1, 0x12C, 0xBB8, 1.0f, 0.0f);
     }
-    return (s32)proxy->psndDefault;
+    return proxy->psndDefault;
 }
 
 extern "C" void AddProxySnd(PROXY *owner, s32 sfxid, s32 sStart, s32 sFull, f32 uVolume, f32 uPitch) {

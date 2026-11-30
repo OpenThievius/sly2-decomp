@@ -13,8 +13,8 @@ extern "C" CRef bevy_splice_bif_ref_equal(CRef *refA, CRef *refB)
     } else {
         switch (refA->m_tagk) {
         case 0x1F: {
-            CPair *pairA = (CPair *)refA->m_tag.m_n;
-            CPair *pairB = (CPair *)refB->m_tag.m_n;
+            CPair *pairA = refA->m_tag.m_ppair;
+            CPair *pairB = refB->m_tag.m_ppair;
             if (pairA == pairB) {
                 f = 1;
             } else if ((pairA->next == 0) != (pairB->next == 0)) {
@@ -39,8 +39,8 @@ extern "C" CRef bevy_splice_bif_ref_equal(CRef *refA, CRef *refB)
             break;
         }
         case 0x20: {
-            CProc *procA = (CProc *)refA->m_tag.m_n;
-            CProc *procB = (CProc *)refB->m_tag.m_n;
+            CProc *procA = (CProc *)refA->m_tag.m_pproc;
+            CProc *procB = (CProc *)refB->m_tag.m_pproc;
             if (procA == procB) {
                 f = 1;
             } else if (procA->cArg != procB->cArg || procA->fRest != procB->fRest || procA->frame != procB->frame) {
@@ -59,8 +59,8 @@ extern "C" CRef bevy_splice_bif_ref_equal(CRef *refA, CRef *refB)
             if (refA->m_tag.m_n == refB->m_tag.m_n) f = 1; else f = 0;
             break;
         case 0x22: {
-            CMeth *methA = (CMeth *)refA->m_tag.m_n;
-            CMeth *methB = (CMeth *)refB->m_tag.m_n;
+            CMeth *methA = (CMeth *)refA->m_tag.m_pmethod;
+            CMeth *methB = (CMeth *)refB->m_tag.m_pmethod;
             if (methA == methB) {
                 f = 1;
             } else if (f = 0, methA->ctx == methB->ctx) {

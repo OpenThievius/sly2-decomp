@@ -40,7 +40,7 @@ struct SAFEMEMBER {
 
 extern VECTOR g_2a2dd0;
 
-extern "C" void AddSafePointOnGeom(void *, int, QW);
+extern "C" void AddSafePointOnGeom(void *, sptr, QW);
 
 extern "C" void AddSafePointOnMember(float, void *, void *);
 
@@ -138,7 +138,7 @@ void AddSafePointOnMember(float parameter, SPL *list, SAFEMEMBEROBJ *pmember)
 
 extern "C" void *memset(void *, int, unsigned int);
 
-extern "C" void AddSafePointOnGeom(void *plist, int geomword, QW pos)
+extern "C" void AddSafePointOnGeom(void *plist, sptr geomword, QW pos)
 {
     SPL *list = (SPL *)plist;
     GEOM *pgeom = (GEOM *)geomword;
@@ -192,7 +192,7 @@ void RemoveSafePoints(SPL *list, LO *plo, GEOM *pgeom)
         }
         src++;
     }
-    list->count = dst - list->items;
+    list->count = (int)(dst - list->items);
 }
 
 extern "C" void RemoveSafePoints(void *, LO *, GEOM *);

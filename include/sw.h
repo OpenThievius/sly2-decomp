@@ -12,6 +12,7 @@
 #include "lo.h"
 #include "dl.h"
 #include "sl.h"
+#include "grfentry.h"
 #include "dcb.h"
 #include "rogwindow.h"
 
@@ -55,12 +56,6 @@ struct LOADREQ {
     /* 0x48 */ s32 field_0x48;
 };
 
-/* An entry of the world's table at 0x3F14: flags and an object (AddSwGrfEntry adds one; SolveSw and func_001CDA80 walk them and
-   call LO slots 17 and 19 on the object). */
-struct GRFENTRY {
-    u32 grf;
-    struct LO *plo;
-};
 
 /* A slot heap: a pool of same-sized slots (Sly 1's name, sly1 include/slotheap.h, CC0). Sly 2's is 0x18 bytes: the world keeps
    pairs of them back to back (slotheapRipg 0x403C and slotheapRip 0x4054, PripgNew and PripNewRipg), and a field follows

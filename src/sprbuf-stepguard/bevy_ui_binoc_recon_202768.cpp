@@ -21,7 +21,7 @@ void SetReconTargetDone(RECON *, int);
 float SetTimerTimers__FP5TIMER6TIMERS(BLOT *, int);
 void ShowReconLinks(BINOCRECON *);
 int StartStream(void *, int, int);
-void StartWipe(int, int, int);
+void StartWipe(void *, int, int);
 void UpdateReconLinkFades(BINOCRECON *);
 void bevy_camera_follow_activity(void *, int, int);
 void bevy_ui_binoc_recon_201f90(BINOCRECON *);
@@ -111,7 +111,7 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *arg0, int arg1) {
                 if (stream != -1) {
                     StartStream(&B_003DD040, stream, 0);
                 }
-                StartWipe((int)arg0->pobjWipe, 0x608, arg0->precon->stream);
+                StartWipe(arg0->pobjWipe, 0x608, arg0->precon->stream);
             }
             SetReconTargetDone(arg0->precon, 1);
             bevy_camera_follow_activity(&B_002DEB30, 0xA, 0);

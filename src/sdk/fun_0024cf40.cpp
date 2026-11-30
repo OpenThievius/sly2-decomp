@@ -32,7 +32,7 @@ static inline void SkipBits(BitReader *reader, int count) {
 }
 
 static inline u32 GetBits(BitReader *reader, int count) {
-    u32 value = reader->bits >> (64 - count);
+    u32 value = (u32)(reader->bits >> (64 - count));
     SkipBits(reader, count);
     return value;
 }

@@ -22,7 +22,7 @@ void *PvAllocSlotheapClearImpl__FP8SLOTHEAP(SLOTHEAP *, int, int);
 void LoadMovieSprites(BLOT *pblot, Bis *pbis, BLOT *pmovie)
 {
     pmovie->csprite = U16Read__18CBinaryInputStream(pbis);
-    pmovie->asprite = (s32)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pmovie->csprite * 0x30, 0x12);
+    pmovie->asprite = (sptr)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pmovie->csprite * 0x30, 0x12);
     for (int isprite = 0; isprite < pmovie->csprite; isprite++) {
         SPRITE *psprite = (SPRITE *)pmovie->asprite + isprite;
         psprite->fRoot = isprite == 0;

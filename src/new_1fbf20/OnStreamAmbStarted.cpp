@@ -3,7 +3,7 @@ extern "C" void SetAmbGrf(STREAMAMB *, int, int);
 extern "C" void ContinueAmb(STREAMAMB *);
 extern "C" void OnStreamAmbStarted(int started, s64 handle)
 {
-    STREAMAMB *amb = (STREAMAMB *)(int)handle;
+    STREAMAMB *amb = (STREAMAMB *)handle;
     amb->voice = started;
     if (started) {
         SetAmbGrf(amb, 0x1000, 0x1000);

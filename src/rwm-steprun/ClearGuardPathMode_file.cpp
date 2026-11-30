@@ -11,11 +11,11 @@
 
 typedef STEPGUARD GUARD;
 
-extern "C" void func_00204F78(void *, int, int);
+extern "C" void func_00204F78(void *, void *, int);
 
 void ClearGuardPathMode(GUARD *pguard)
 {
- switch (pguard->modePath) { case 0: func_00204F78(pguard, (int)pguard->ptargetPath, 0); break; case 1: func_00204F78(pguard, (int)pguard->ptargetPath, 0); break; case 2: func_00204F78(pguard, (int)pguard->ptargetPath, 0); break; case 3: func_00204F78(pguard, (int)pguard->ptargetPath, 0); break; }
+ switch (pguard->modePath) { case 0: func_00204F78(pguard, pguard->ptargetPath, 0); break; case 1: func_00204F78(pguard, pguard->ptargetPath, 0); break; case 2: func_00204F78(pguard, pguard->ptargetPath, 0); break; case 3: func_00204F78(pguard, pguard->ptargetPath, 0); break; }
  pguard->ptargetPath = 0; pguard->modePath = -1; }
 
 typedef STEPGUARD Guard;

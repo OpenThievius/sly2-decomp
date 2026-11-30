@@ -23,29 +23,29 @@ void func_00217298(BLOT *self, int kind, int unused, float base)
     switch (kind) {
     case 1:
         *(int *)g_2dea28.pbCur = 0x13000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = ((uptr)VU1_START_0 >> 3) | 0x14000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = ((uptr)(VU1_ENTRY_C0) >> 3) | 0x14000000;
+        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)VU1_START_0 >> 3) | 0x14000000;
+        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)(VU1_ENTRY_C0) >> 3) | 0x14000000;
         *(int *)(g_2dea28.pbCur += 4) = 0x13000000;
         g_2dea28.pbCur += 4;
         break;
     case 2:
         *(int *)g_2dea28.pbCur = 0x13000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = ((uptr)(VU1_START_0 + 0x30) >> 3) | 0x14000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = ((uptr)(VU1_ENTRY_C0) >> 3) | 0x14000000;
+        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)(VU1_START_0 + 0x30) >> 3) | 0x14000000;
+        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)(VU1_ENTRY_C0) >> 3) | 0x14000000;
         *(int *)(g_2dea28.pbCur += 4) = 0x13000000;
         g_2dea28.pbCur += 4;
         break;
     case 3:
         *(int *)g_2dea28.pbCur = 0x13000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = ((uptr)(VU1_ENTRY_100) >> 3) | 0x14000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = ((uptr)(VU1_START_0 + 0x60) >> 3) | 0x14000000;
+        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)(VU1_ENTRY_100) >> 3) | 0x14000000;
+        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)(VU1_START_0 + 0x60) >> 3) | 0x14000000;
         *(int *)(g_2dea28.pbCur += 4) = 0x13000000;
         g_2dea28.pbCur += 4;
         break;
     case 4:
         *(int *)g_2dea28.pbCur = 0x13000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = ((uptr)(VU1_ENTRY_100) >> 3) | 0x14000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = ((uptr)(VU1_START_0 + 0x90) >> 3) | 0x14000000;
+        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)(VU1_ENTRY_100) >> 3) | 0x14000000;
+        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)(VU1_START_0 + 0x90) >> 3) | 0x14000000;
         *(int *)(g_2dea28.pbCur += 4) = 0x13000000;
         g_2dea28.pbCur += 4;
         break;

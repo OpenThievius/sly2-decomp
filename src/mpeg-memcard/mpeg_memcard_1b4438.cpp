@@ -52,7 +52,7 @@ void func_001B44D8(int *pcgeom, GEOM ***papgeom)
                 *next++ = pgeom;
         }
     }
-    *pcgeom = next - apgeom;
+    *pcgeom = (s32)(next - apgeom);
     *papgeom = apgeom;
 }
 

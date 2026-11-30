@@ -13,7 +13,7 @@ static inline unsigned GrfValue(ASEG *aseg)
 {
     unsigned value = aseg->grfSw;
     if ((value ^ 1) & 1)
-        return *(unsigned *)value;
+        return aseg->pgrfentry->grf;
     return value;
 }
 struct AsegaHold {

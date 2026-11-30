@@ -1,17 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 
-extern "C" void *func_00125640(char *out, int unused, int *source)
+struct LINKEDNODE {
+    u8 unknown_0x0[0xC];
+    int flags;
+    LINKEDNODE *next;
+};
+struct LINKEDSOURCE {
+    int present;
+    LINKEDNODE *first;
+};
+extern "C" void *func_00125640(char *out, int unused, LINKEDSOURCE *source)
 {
     int flags = 0;
-    int *node = 0;
-    if (source[0] != 0) {
-        node = (int *)source[1];
+    LINKEDNODE *node = 0;
+    if (source->present != 0) {
+        node = source->first;
     }
     if (node != 0) {
         do {
-            flags |= node[3];
-            node = (int *)node[4];
+            flags |= node->flags;
+            node = node->next;
         } while (node != 0);
     }
     ((int *)out)[1] = flags;

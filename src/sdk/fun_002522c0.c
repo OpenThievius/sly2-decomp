@@ -20,6 +20,6 @@ void func_002522C0(Unit *unit, u32 flags) {
         unit->field828 = 0;
     else
         unit->field828 = 1;
-    unit->field848 = func_00251FC8(unit);
+    unit->field848 = (int)func_00251FC8(unit);
     unit->field84C = 0x20;
 }

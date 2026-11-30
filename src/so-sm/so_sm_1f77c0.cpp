@@ -265,7 +265,7 @@ void func_001F7EC8(SO *pso, int kind)
 int func_001F7EF0(SO *pso)
 {
     int  kind;
-    kind = pso->grfso;
+    kind = (int)pso->grfso;
     kind = kind << 0xC;
     kind = kind >> 28;
     return kind;
@@ -380,10 +380,10 @@ struct ALERTLINK {
     ALERT *next;
 };
 
-extern "C" ALERT *PalertFind(int key)
+extern "C" ALERT *PalertFind(void *key)
 {
     for (ALERT *alert = B_003E145C; alert; alert = ((ALERTLINK *)alert)->next) {
-        if ((int)alert->palo == key)
+        if (alert->palo == key)
             return alert;
     }
     return 0;
@@ -733,16 +733,16 @@ void func_001F89E0(XFREF *ref, int xfk, int prio, QW pos)
     }
 }
 
-extern "C" QW ConvertXfPos__Fiii(int, int, QW);
+extern "C" QW ConvertXfPos__Fiii(int, XF *, QW);
 
 extern "C" void func_001F89E0__FPviii(XFREF *, int, int, QW);
 
 extern "C" void func_001F8A78__FPvii(XFREF *arg0, int arg1, int arg2, QW arg3) {
-    QW result = ConvertXfPos__Fiii(0, (int)arg0->xf->pxfParent, arg3);
+    QW result = ConvertXfPos__Fiii(0, arg0->xf->pxfParent, arg3);
     func_001F89E0__FPviii(arg0, arg1, arg2, result);
 }
 
-extern "C" ROWS3 ConvertXfMat(int, int);
+extern "C" ROWS3 ConvertXfMat(int, XF *);
 
 extern "C" QW DecomposeRotateMatrixEuler(ROWS3 *);
 
@@ -751,7 +751,7 @@ extern "C" void func_001F89E0_1F8AD8(XFREF *, int, int, QW);
 extern "C" void func_001F8AD8(XFREF *obj, int a, int b)
 {
     ROWS3 copy;
-    ROWS3 matrix = ConvertXfMat(0, (int)obj->xf->pxfParent);
+    ROWS3 matrix = ConvertXfMat(0, obj->xf->pxfParent);
     copy = matrix;
     QW euler = DecomposeRotateMatrixEuler(&copy);
     func_001F89E0_1F8AD8(obj, a, b, euler);

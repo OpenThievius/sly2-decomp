@@ -15,13 +15,13 @@ struct CMD { unsigned op; int a; int b; int c; int d; float e; };
 
 struct CMDPOS { unsigned op; int a; QW *ppos; float g; };
 
-struct GTARGET { int target0; int target1; int pad18[2]; QW vec2; };
+struct GTARGET { LO *target0; LO *target1; int pad18[2]; QW vec2; };
 
 struct OBJ2 { u8 unknown_0x0[8]; float value; };
 
 struct GOALSCRIPT : GOAL {
     /* 0x30 */ struct SCRIPT *pscript;  /* the script: SetGuardScript; PcmdFindScriptLabel searches it */
-    /* 0x34 */ int object;              /* the command's context object (SetGuardScript's context) */
+    /* 0x34 */ LO *object;              /* the command's context object (SetGuardScript's context) */
     /* 0x38 */ CMD *pcmd;               /* the current command, 0 when done */
     /* 0x3C */ float timer;
     /* 0x40 */ int done;                /* nonzero while a goal it started runs: JumpGuardScript pops pgoalChild */
@@ -33,7 +33,7 @@ struct GOALSCRIPT : GOAL {
 
 extern "C" SW B_003DD490;
 
-extern "C" void *PloFindSwObject_thunk(SW *, int, int, int);
+extern "C" void *PloFindSwObject_thunk(SW *, int, int, LO *);
 
 void PloFindScriptObject(GOALSCRIPT *script, int oid)
 {
@@ -41,19 +41,19 @@ void PloFindScriptObject(GOALSCRIPT *script, int oid)
     PloFindSwObject_thunk(&B_003DD490, flags, oid, script->object);
 }
 
-extern "C" void ApplyAseg(int, int, float, float, int, void *);
+extern "C" void ApplyAseg(LO *, int, float, float, int, void *);
 
 extern "C" void BindAnimref(void *, void *);
 
-extern "C" void EnsureCrvExcludedRanges(int);
+extern "C" void EnsureCrvExcludedRanges(LO *);
 
-extern "C" void EnsureSggAlarm__FP3SGGP5ALARM_1715F0(int, int);
+extern "C" void EnsureSggAlarm__FP3SGGP5ALARM_1715F0(LO *, int);
 
-extern "C" int FIsBasicDerivedFrom(int, int);
+extern "C" int FIsBasicDerivedFrom(LO *, int);
 
 extern "C" CMD *PcmdFindScriptLabel(SCRIPT *, int);
 
-extern "C" int PloFindScriptObject_1715F0(GOALSCRIPT *, int);
+extern "C" LO *PloFindScriptObject_1715F0(GOALSCRIPT *, int);
 
 extern "C" void ResetAnimref(void *, void *);
 
@@ -61,7 +61,7 @@ extern "C" void SetGoalTarget(void *, void *);
 
 extern "C" void TeleportGuardScript_1715F0(GOALSCRIPT *, QW, float);
 
-extern "C" void func_00171AF8_1715F0(GOALSCRIPT *, int, void *, void *);
+extern "C" void func_00171AF8_1715F0(GOALSCRIPT *, LO *, void *, void *);
 
 extern "C" void func_0017CDB8(void *, int);
 
@@ -101,7 +101,7 @@ extern "C" void ExecuteGuardScriptCmd(GOALSCRIPT *self, CMD *cmd) {
         break;
     case 4: {
         argument = &cmd->a;
-        self->HandleSpliceEvent(4, 0, 1, (int)&argument, 0);
+        self->HandleSpliceEvent(4, 0, 1, (sptr)&argument, 0);
         break;
     }
     case 5: {
@@ -124,7 +124,7 @@ extern "C" void ExecuteGuardScriptCmd(GOALSCRIPT *self, CMD *cmd) {
         break;
     }
     case 6: {
-        int found = PloFindScriptObject_1715F0(self, self->pcmd->a);
+        LO *found = PloFindScriptObject_1715F0(self, self->pcmd->a);
         if (found != 0) {
             STEPGUARD *player = (STEPGUARD *)self->pstep;
             int mode = player->modePath;
@@ -168,7 +168,7 @@ extern "C" void ExecuteGuardScriptCmd(GOALSCRIPT *self, CMD *cmd) {
             target.vec2 = *((CMDPOS *)current)->ppos;
             self->value48 = ((CMDPOS *)current)->g;
         } else {
-            int found = PloFindScriptObject_1715F0(self, objectId);
+            LO *found = PloFindScriptObject_1715F0(self, objectId);
             if (found != 0) {
                 func_00171AF8_1715F0(self, found, 0, &self->value48);
                 if (FIsBasicDerivedFrom(found, 0xA))
@@ -183,7 +183,7 @@ extern "C" void ExecuteGuardScriptCmd(GOALSCRIPT *self, CMD *cmd) {
             GOALGOTO *obj = (GOALGOTO *)func_00205438(player, 0xBA);
             SetGoalTarget(obj, &target);
             int other = cmd->d;
-            if (other != mode) obj->ptarget = (LO *)PloFindScriptObject_1715F0(self, other);
+            if (other != mode) obj->ptarget = PloFindScriptObject_1715F0(self, other);
             obj->field_0xB0 = cmd->e;
             obj->fStraight = self->flag4C;
             obj->Activate();
@@ -206,9 +206,9 @@ extern "C" void ExecuteGuardScriptCmd(GOALSCRIPT *self, CMD *cmd) {
         func_001EF038(self);
         break;
     case 13: {
-        int found = PloFindScriptObject_1715F0(self, self->pcmd->a);
+        LO *found = PloFindScriptObject_1715F0(self, self->pcmd->a);
         GOALJUMP *obj = (GOALJUMP *)func_00205438((STEPGUARD *)self->pstep, 0xAC);
-        obj->ploTarget = (LO *)found;
+        obj->ploTarget = found;
         obj->fTrackTarget = 1;
         obj->fFacing = cmd->b;
         obj->Activate();
@@ -239,7 +239,7 @@ extern "C" void ExecuteGuardScriptCmd(GOALSCRIPT *self, CMD *cmd) {
 
 struct GUARDSCRIPTPOSE {
     CMD *pcmd;
-    s32 field_0x4;
+    LO *field_0x4;
     f32 field_0x8;
 };
 

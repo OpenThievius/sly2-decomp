@@ -47,7 +47,7 @@ extern "C" void JobMenu_BuildList(JOBMENU *menu)
                     item->labelDone = -1;
                     item->label = -1;
                     if (menu->pjobSel == owner)
-                        menu->isel = item - menu->aent;
+                        menu->isel = (int)(item - menu->aent);
                 }
             }
         }

@@ -65,7 +65,7 @@ union VECTORQW { QW q; f32 f[4]; };
 
 /* A command of the brain (0x70 bytes): GoalBrain_SetCommand switches on its type and copies its arguments to the goal it starts */
 struct GOALCMDARGS {
-    /* 0x0 */ s32 arg;              /* the command's object or id */
+    /* 0x0 */ sptr arg;             /* the command's object or id */
     /* 0x4 */ f32 argf;             /* command 18 */
     u8 unknown_0x8[0x4];
     /* 0xC */ u32 grfHit;           /* as GOALHIT::args: GoalHit_Activate tests 0x40000, func_001796D0 picks the animation from it */
@@ -408,12 +408,12 @@ GOAL_CLASS(GOALSNAPTOPOINT, GOAL, GOALSNAPTOPOINT_FIELDS)
 /* 0xC0 (192) GoalFollowCurve, 0x60 bytes: Init func_0017EB48, Activate func_0017EB88, Deactivate func_0017EC80, Update func_0017ECB0,
    Advance func_0017ECF0 */
 #define GOALFOLLOWCURVE_FIELDS \
-    /* 0x30 */ s32 pcrv;            /* reader: ExecuteGuardScriptCmd (type 6, guard mode -1) stores the found curve object here (guess) */ \
+    /* 0x30 */ struct LO *pcrv;     /* reader: ExecuteGuardScriptCmd (type 6, guard mode -1) stores the found curve object here (guess) */ \
     /* 0x34 */ s32 field_0x34;      /* the same: the command's word b */ \
     /* 0x38 */ f32 s;               /* the curve parameter, -1.0 before Activate (Init); ExecuteGuardScriptCmd copies the source's value in */ \
     u8 unknown_0x3C[0x4]; \
     /* 0x40 */ QW pos;              /* func_0017EB88 (Activate, a method of the class) stores the curve's closest point */ \
-    /* 0x50 */ s32 poidOther;       /* reader: ExecuteGuardScriptCmd stores the object of the command's word c (guess) */ \
+    /* 0x50 */ struct LO *poidOther; /* reader: ExecuteGuardScriptCmd stores the object of the command's word c (guess) */ \
     /* 0x54 */ s32 field_0x54;      /* func_0017EB88 (Activate, a method) copies it to the goto goal's 0xAC */ \
     /* 0x58 */ s32 field_0x58;      /* reader: ExecuteGuardScriptCmd stores the script's flag 0x4C */ \
     u8 unknown_0x5C[0x4];

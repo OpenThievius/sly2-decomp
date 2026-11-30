@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "asmlabel.h"
+struct CPair;
 struct CRef {
     int tagk;
-    int n;
+    union {
+        int n;
+        CPair *ppair;
+    };
     CRef() { tagk = -1; }
     CRef &operator=(const CRef &) SLY2_ASM_LABEL("__as__4CRefRC4CRef");
 };
@@ -21,7 +25,7 @@ extern "C" CRef *RefOpIsMember(CRef *pret, int carg, CRef *aref, CFrame *pframe)
     refFound.n = 0;
     if (aref[1].tagk == 0x1F) {
         arefPair[0] = aref[0];
-        CPair *ppair = (CPair *)aref[1].n;
+        CPair *ppair = aref[1].ppair;
         if (ppair) do {
             arefPair[1] = ppair->ref;
             {

@@ -140,17 +140,17 @@ void RemoveLo(LO *plo)
     }
 }
 
-extern "C" s32 RemoveDlEntry_1A57A8(s32, LO *);
+extern "C" s32 RemoveDlEntry_1A57A8(void *, LO *);
 
-extern "C" s32 func_001A5448_1A57A8(s32, s8 *, s32 **);
+extern "C" s32 func_001A5448_1A57A8(SO *, s8 *, LO ***);
 
-struct Buf1A57A8 { s32 first; s32 *second; s32 unknown_0x8[2]; };
+struct Buf1A57A8 { void *first; LO **second; s32 unknown_0x8[2]; };
 
 extern "C" void func_001A57A8(LO *lo) {
     Buf1A57A8 buf;
-    func_001A5448_1A57A8((sptr)lo->psoParent, (s8 *)&buf, &buf.second);
-    if (*buf.second == (sptr)lo) {
-        *buf.second = (sptr)lo->ploNext;
+    func_001A5448_1A57A8(lo->psoParent, (s8 *)&buf, &buf.second);
+    if (*buf.second == lo) {
+        *buf.second = lo->ploNext;
     }
     RemoveDlEntry_1A57A8(buf.first, lo);
 }
@@ -223,7 +223,7 @@ void SetLoParent(LO *plo, LO *ploParent, void *pv, int grf) {
     }
     if (FIsLoInWorld_1A5900(plo) != 0) {
         plo->RemoveAloHierarchy();
-        LO **link = (LO **)plo->proot;
+        LO **link = (LO **)plo->prootEntry;
         if (*link == plo) {
             RemoveDlEntry_1A5900(&B_003DD4BC, link);
         }
@@ -368,12 +368,12 @@ void UpdateLo(LO *plo) {
 
 extern "C" void func_001A5E80(LO *lo) {
     SO *parent;
-    s32 flags;
+    sptr flags;
     parent = lo->psoParent;
-    if ((parent == 0) || !(*(s32 *)parent->grfSw & 4)) {
+    if ((parent == 0) || !(parent->pgrfentry->grf & 4)) {
         flags = (s32)lo->grfSw;
         if ((flags ^ 1) & 1) {
-            *(s32 *)flags = *(s32 *)flags & ~4;
+            ((GRFENTRY *)flags)->grf = (s32)((GRFENTRY *)flags)->grf & ~4;
             return;
         }
         lo->grfSw = (u32)(flags & ~4);
@@ -750,7 +750,7 @@ void CLo_Clone(LO *plo, LO *ploBase)
     CopyAb__FPvT0Ui((char *)plo + sizeof(LO), (char *)ploBase + sizeof(LO), pcls->cb - sizeof(LO));
 }
 
-void CloneLoVirtual(LO *self, int argument)
+void CloneLoVirtual(LO *self, LO *argument)
 {
     self->Slot41((SO *)argument);
 }
@@ -783,10 +783,10 @@ float *func_001A6B30(int unused, float *matrix) {
 }
 
 extern "C" {
-s32 SetLoPosMat_1A6B88(s32, s32);                      /* extern */
+s32 SetLoPosMat_1A6B88(s32, void *);                      /* extern */
 
 void SetLoPosMatFromLo(s32 arg0, LO *plo) {
-    SetLoPosMat_1A6B88(arg0, (s32)plo->PmatWorld());
+    SetLoPosMat_1A6B88(arg0, plo->PmatWorld());
 }
 }
 
@@ -842,7 +842,7 @@ extern "C" void ReinsertSwRoot_1A6D28(char *, LO **);
 /* LO::proot (0x14) is declared as an s32; here it is the object's root slot, whose LO carries the flags in grfo. */
 void SetLoGrfzon(LO *plo, int grf)
 {
-    LO **proot = (LO **)plo->proot;
+    LO **proot = (LO **)plo->prootEntry;
     if ((((*proot)->grfo >> 60) & 1) == 1)
         ReinsertSwRoot_1A6D28(B_003DD490_1A6D28, proot);
     plo->Slot46(grf);
@@ -887,20 +887,20 @@ int func_001A6E70(LO *plo)
 extern "C" void func_001A6E80(LO *plo, int on)
 {
     if (on != 0) {
-        int word = plo->grfSw;
+        sptr word = plo->grfSw;
         if ((word ^ 1) & 1) {
-            *(int *)word = *(int *)word | 8;
+            ((GRFENTRY *)word)->grf |= 8;
             return;
         }
-        plo->grfSw = word | 8;
+        plo->grfSw = (u32)(word | 8);
         return;
     }
-    int word = plo->grfSw;
+    sptr word = plo->grfSw;
     if ((word ^ 1) & 1) {
-        *(int *)word = *(int *)word & ~8;
+        ((GRFENTRY *)word)->grf = (s32)((GRFENTRY *)word)->grf & ~8;
         return;
     }
-    plo->grfSw = word & ~8;
+    plo->grfSw = (u32)(word & ~8);
 }
 
 extern "C" {

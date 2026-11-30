@@ -5,7 +5,7 @@ void SetAmbGrf(AMB *, s32, s32);
 void StopAmb(AMB *, f32);
 void OnAmbVoicePolled(s32 finished, s64 arg)
 {
-    AMB *pamb = (AMB *)(s32)arg;
+    AMB *pamb = (AMB *)(sptr)arg;
     if (finished == 0) {
         StopAmb(pamb, 0.0f);
     } else {

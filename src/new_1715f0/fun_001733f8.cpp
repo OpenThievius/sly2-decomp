@@ -1,5 +1,6 @@
 #include "types.h"
 #include "guardspawner.h"
+#include "grfentry.h"
 struct Aux { u8 unknown_0x0[0x54]; void *data; };
 extern "C" char B_003DD490;
 extern "C" void PostLoLoad(GUARDSPAWNER *);
@@ -37,7 +38,7 @@ extern "C" void func_001733F8(GUARDSPAWNER *spawner)
     func_001A6CA8(spawner, 1);
     unsigned flags = spawner->grfSw;
     if (!(flags & 1)) {
-        *(unsigned *)flags |= 2;
+        spawner->pgrfentry->grf |= 2;
     } else {
         spawner->grfSw = flags | 2;
     }

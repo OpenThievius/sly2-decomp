@@ -209,11 +209,11 @@ s32 FStgSwitchDone(void) {
 extern "C" {
 s32 FStgSwitchInStageRange_1BBE68();
 
-s32 PstageStgSwitchCur(STGSWITCH *stage) {
+STGNODE *PstageStgSwitchCur(STGSWITCH *stage) {
     if (FStgSwitchInStageRange_1BBE68() == 0) {
         return 0;
     }
-    return (s32)(stage->anode + stage->istage);
+    return stage->anode + stage->istage;
 }
 }
 

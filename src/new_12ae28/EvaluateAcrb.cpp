@@ -11,7 +11,7 @@ extern "C" void EvaluateAcrb(ACRB *pacrb, float t, float svt, QW *pvecPos, QW *p
     QW posNext;
     int ikey = IkeyFindAcrb(pacrb, t);
     /* the key as an address: as a typed pointer the previous key's address is shared and the loads move (scores 10, 20) */
-    int pkey = ikey * 0x30 + (sptr)pacrb->akey;
+    sptr pkey = ikey * 0x30 + (sptr)pacrb->akey;
     *(B12 *)&posPrev = *(B12 *)(pkey - 0x30);
     *(B12 *)&posNext = *(B12 *)pkey;
     float tPrev = ((KEYB *)(pkey - 0x30))->t;

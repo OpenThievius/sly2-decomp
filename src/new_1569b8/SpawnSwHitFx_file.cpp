@@ -152,7 +152,7 @@ void InitHitFxSensor(HITFXSENSOR *sensor) {
     func_001A6CA8(sensor, 0);
     flags = sensor->grfSw;
     if ((flags ^ 1) & 1) {
-        *(s32 *)flags = (s32) (*(s32 *)flags | 2);
+        sensor->pgrfentry->grf |= 2;
         return;
     }
     sensor->grfSw = (s32) (flags | 2);

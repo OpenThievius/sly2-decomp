@@ -43,7 +43,7 @@ slots:
         int cactive = 0;
         for (int ient = 0; ient < cent; ient++) {
             AMBSLOTSOURCE *pent = &pamb->src[islot][ient];
-            LO *palo = (LO *)pent->palo;
+            LO *palo = pent->palo;
             if (palo == 0 || ((palo->grfo >> 60) & 1) == 0)
                 continue;
             cactive++;

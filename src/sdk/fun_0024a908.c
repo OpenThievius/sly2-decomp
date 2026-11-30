@@ -10,7 +10,7 @@ typedef struct Mpeg {
     u8 unknown_0x6E8[0x820 - 0x6E8];
     int field820;
     u8 unknown_0x824[0x830 - 0x824];
-    unsigned int field830;
+    uptr field830;
     u8 unknown_0x834[0x87C - 0x834];
     int bufferType;
     char buffer880[0x300];

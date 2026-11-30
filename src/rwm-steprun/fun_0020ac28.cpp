@@ -3,7 +3,7 @@
 #include "xf.h"
 #include "stepguard.h"
 extern "C" { extern QW g_2a2dd0; void func_0012E460(void *); void *func_0012DC18(void *, void *, int, int, int, QW); }
-void func_0020AC28(STEPGUARD *pguard, XF *paim, int pxfLookFrom, QW vecLook)
+void func_0020AC28(STEPGUARD *pguard, XF *paim, XF *pxfLookFrom, QW vecLook)
 {
     if (pguard->paim != 0) {
         func_0012E460(&pguard->pact);

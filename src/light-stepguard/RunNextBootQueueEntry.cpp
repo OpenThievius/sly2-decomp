@@ -26,14 +26,14 @@ extern "C" void RunNextBootQueueEntry__FP5BOOTQ(BOOTQ *pq)
     case 0:
     case 1: {
         CMpeg *pmq = &B_002F66B0;
-        QueueMovie(pmq, (MOVIE *)pentry->field_0x4);
+        QueueMovie(pmq, pentry->pmovie);
         if (pentry->kind == 1)
             pmq->fSkippable = pentry->kind;
         RequestTransition(&B_003DD490, &D_002BFCA0, 0x189, -1, 0, -1);
         break;
     }
     case 2:
-        RequestTransition(&B_003DD490, (void *)pentry->field_0x8, pentry->field_0xC, -1, pentry->field_0x10, 0x30A);
+        RequestTransition(&B_003DD490, pentry->plevel, pentry->field_0xC, -1, pentry->field_0x10, 0x30A);
         break;
     case 3:
         RestartAtTaskOid(&B_002DEB30, pentry->field_0x14, pentry->field_0x18);

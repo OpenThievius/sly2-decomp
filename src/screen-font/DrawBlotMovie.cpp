@@ -6,7 +6,7 @@ struct Ctx_213300 { int kind; int pad4; float z; int padC; float add[4]; float m
 extern "C" {
 void func_001A5ED8(BLOT *);
 int FDrawBlotMovie(BLOT *);
-void func_002185D0(int);
+void func_002185D0(SPRITE *);
 void BuildBlotDmaHeader(BLOT *);
 void func_00217298(BLOT *, int, float);
 void DrawMovieCharacter(void *, void *, Ctx_213300 *, int);
@@ -49,7 +49,7 @@ extern "C" void DrawBlotMovie(BLOT *self)
     func_001A5ED8(self);
     if (!FDrawBlotMovie(self)) return;
     float z = 16.0f;
-    func_002185D0(self->asprite);
+    func_002185D0((SPRITE *)self->asprite);
     Uncache(&g_2dea28);
     BuildBlotDmaHeader(self);
     SLOT *prev = 0;

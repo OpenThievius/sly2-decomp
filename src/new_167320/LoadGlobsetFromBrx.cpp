@@ -7,7 +7,7 @@ struct REQ_167320 { int size; int align; };
 struct GLOBREC { char c0; u8 unknown_0x1[2]; char type; float f4; u8 unknown_0x8[0x14 - 8]; };
 struct GLOBINFO {
     int n0;
-    int n4;
+    void *pxf;
     u8 unknown_0x8[4];
     unsigned type : 3;
     unsigned c : 5;
@@ -90,7 +90,7 @@ extern "C" void LoadGlobsetFromBrx(GLOBSET *pglobset, ALO *palo, BIS_167320 *pbi
         }
         pglob->type = S8Read__18CBinaryInputStream(pbis);
         int count = U16Read__18CBinaryInputStream(pbis);
-        pglobi->n4 = (int)palo->PxfFromRef(S16Read__18CBinaryInputStream(pbis));
+        pglobi->pxf = palo->PxfFromRef(S16Read__18CBinaryInputStream(pbis));
         pglob->c0 = S8Read__18CBinaryInputStream(pbis);
         float scale = F32Read__18CBinaryInputStream(pbis);
         pglob->f4 = scale == FLT_MAX_167320 ? FLT_MAX_167320 : scale * __builtin_fabsf(scale);

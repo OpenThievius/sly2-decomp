@@ -23,7 +23,7 @@ extern "C" void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 ime
     case 6: {
         SLY *jt = pattach->pjt;
         sub = 0;
-        jt->field_0x1854 = (sptr)ptarget;
+        jt->field_0x1854 = ptarget;
         SetJtJtcs(jt, 0);
         EnsureAloSfx__FP3ALO(jt);
         break;

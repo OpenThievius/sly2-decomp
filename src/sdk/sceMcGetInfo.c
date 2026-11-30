@@ -1,7 +1,7 @@
 #include "types.h"
 
 extern s32 B_00450880[];
-extern s32 B_00450900[];
+extern sptr B_00450900[];
 extern s32 B_00450D80[];
 extern s32 B_00451E40[];
 extern s32 B_004508A8;

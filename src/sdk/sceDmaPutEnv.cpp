@@ -51,7 +51,7 @@ int sceDmaPutEnv(DmaEnvironment* environment) {
     ringBufferStart = (environment->field04 << 16) | environment->field06;
     ringBufferSize = (environment->field0A << 16) | environment->field08;
     holdCount = environment->field10;
-    holdAddress = (uptr)environment->field0C;
+    holdAddress = (unsigned)DMA_ADDRESS(environment->field0C);
     EE_REGISTER(volatile unsigned int, 0x1000E000) = control;
     EE_REGISTER(volatile unsigned int, 0x1000E020) = ringBufferStart;
     EE_REGISTER(volatile unsigned int, 0x1000E030) = ringBufferSize;

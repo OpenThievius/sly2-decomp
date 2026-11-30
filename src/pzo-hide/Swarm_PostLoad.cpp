@@ -4,10 +4,10 @@
 #include "dl.h"
 #include "pzo_hide.h"
 #include "geom.h"
+#include "swfind.h"
 
 extern "C" {
-extern s32 B_003DD490[];
-s32 PloFindSwObject_thunk(void *, s32, s32, SWARM *);
+extern SW B_003DD490;
 void InitDl__FP2DLi(DL *, s32);
 void AppendDlEntry(DL *, void *);
 void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
@@ -20,7 +20,7 @@ void Swarm_PostLoad(SWARM *self)
     s32 count;
     for (index = 0; index < self->cgroup; index++) {
         SWARMGROUP *group = &self->agroup[index];
-        group->pcrv = (CRV *)PloFindSwObject_thunk(B_003DD490, 4, group->oid, self);
+        group->pcrv = (CRV *)PloFindSwObject_thunk(&B_003DD490, 4, group->oid, self);
         if (group->pcrv == 0) {
             index--;
             self->cgroup = self->cgroup - 1;

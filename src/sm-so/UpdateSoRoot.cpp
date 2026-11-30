@@ -2,13 +2,13 @@
 #include "so.h"
 extern "C" void RemoveSoGeomsFromOxa(SO *);
 extern "C" void AddSoGeomsToOxa(SO *);
-extern "C" void func_001A5B80(SO *, int, SO *);
+extern "C" void func_001A5B80(SO *, SO *, SO *);
 struct VECTOR { float x, y, z, w; } __attribute__((aligned(16)));
 #define FLAG (0x8000UL << 41)
 void UpdateSoRoot(SO *pso, SO *psoStop, SO *psoOther)
 {
     VECTOR local;
-    func_001A5B80(pso, (sptr)psoStop, psoOther);
+    func_001A5B80(pso, psoStop, psoOther);
     LO *plo;
     for (plo = (LO *)pso->dlChild.head; plo; plo = plo->ploNext)
         plo->Slot13(psoStop, psoOther);

@@ -17,7 +17,7 @@ typedef struct Packet {
     int field18;
     int field1C;
     int field20;
-    int field24;
+    sptr field24;
     int field28;
 } Packet;
 extern Packet *func_00236CF0(int);

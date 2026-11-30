@@ -22,7 +22,7 @@ StackFrame* next_stack_level(int unusedFirst, RegisterContext* context, int thir
     }
     if (context->registerKinds[frame->registerIndex] != 0) {
         s64 registerValue = *get_reg_addr(frame->registerIndex, context, 0);
-        frame->value = registerValue;
+        frame->value = (int)registerValue;
     } else {
         frame->value = context->firstValue;
     }

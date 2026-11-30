@@ -2,6 +2,6 @@
 #include "so.h"
 int func_001F2740(SO *pso)
 {
-    int grfso = pso->grfso;
+    int grfso = (int)pso->grfso;
     return (grfso << 8) >> 28;
 }

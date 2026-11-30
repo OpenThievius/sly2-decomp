@@ -56,7 +56,7 @@ extern "C" CRef *RefEval(CRef *pref, CPair *ppair, CFrame *pframe)
         RefEvalSymbol(pref, ppair, pframe);
         break;
     case 0x1F: {
-        CPair *head = (CPair *)ppair->ref.m_tag.m_n;
+        CPair *head = (CPair *)ppair->ref.m_tag.m_ppair;
         switch (head->ref.m_tagk) {
         case 1:
             RefEvalSet(pref, ppair, pframe);

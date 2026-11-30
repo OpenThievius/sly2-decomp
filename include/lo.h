@@ -26,7 +26,7 @@ struct SO;
 struct CLASSINFO;
 struct RO;
 struct SCOPE;
-struct GRFENTRY;
+#include "grfentry.h"
 struct CFrame;
 
 struct BASIC {
@@ -38,7 +38,7 @@ struct BASIC {
     /* 0xC: the vtable pointer */
     virtual void OnAdd();               /*  1: OnLoAdd */
     virtual void Slot2();               /*  2: func_00132B08 */
-    virtual void HandleSpliceEvent(int event, int argument0, int argument1, int argument2, int argument3); /*  3: HandleLoSpliceEvent (LO); SetHbskHbsks passes five words */
+    virtual void HandleSpliceEvent(int event, int argument0, int argument1, sptr argument2, sptr argument3); /*  3: HandleLoSpliceEvent (LO); SetHbskHbsks passes five words */
     virtual void PostMessage(int msgid, void *pv); /*  4: PostLoMessage (LO *, int, void *); UpdateWater passes a message id and its data */
     virtual void HandleMessage(int msgid, void *pv);       /*  5: HandleLoMessage; ReleaseRip passes 8 and the RIP */
     virtual struct CLASSINFO *Slot6();  /*  6: func_00113A30 (LO), func_00113D10 (SO); PeopidFind returns its result (cid at +4) */
@@ -109,7 +109,10 @@ struct LO : BASIC {
     virtual void ClearGrfField(u32 grf); /* 48: ClearLoGrfField; func_001F3078 passes a mask to each child */
 
     /* 0x10 */ struct SO *psoParent;   /* InitSo, FFilterSensorSight (followed up to the root) */
-    /* 0x14 */ s32 proot;              /* FFilterSensorSight (compared as an id), PoxaAllocSw (a list entry) */
+    /* 0x14 */ union {
+        s32 proot;                  /* FFilterSensorSight (compared as an id), PoxaAllocSw (a list entry) */
+        void *prootEntry;           /* the same word as a root slot: ClonePool_RemoveLoGrfEntry looks it up in the root list */
+    };
     /* 0x18 */ s32 oid; /* the object id: FLoHasOid, PostMurrayLoad (Murray slot 15) and others */
     /* 0x1C */ struct LO *ploNextOid;  /* the next object of the same oid hash chain: the link of SW::aslOid's lists (Sw_Construct's
                                        InitSl ibSle 0x1C); CploFindSwObjects walks them */

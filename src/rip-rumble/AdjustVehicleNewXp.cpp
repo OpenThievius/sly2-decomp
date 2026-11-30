@@ -17,7 +17,7 @@ extern "C" char B_003DD490[];
 extern "C" const UL RO_002A7840;
 void func_001F4FB0(SO *, XP *, int);
 int FIsBasicDerivedFrom(void *, int);
-void QueueSwCallbackOnce(void *, SO *, u64, int);
+void QueueSwCallbackOnce(void *, SO *, u64, sptr);
 
 void AdjustVehicleNewXp(SO *pvehicle, XP *pcontact, int side)
 {

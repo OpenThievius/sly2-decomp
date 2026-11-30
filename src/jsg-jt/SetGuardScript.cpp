@@ -7,7 +7,7 @@ struct SCRIPT : LO {
 /* a guard's script behaviour (a GOAL, GUARDSCRIPTBEH of guardscriptbeh.h with its virtuals) */
 struct BEH : GOAL {
     /* 0x30 */ SCRIPT *script;
-    /* 0x34 */ int context;
+    /* 0x34 */ sptr context;
     /* 0x38 */ int cmd;
     u8 unknown_0x3C[4];
     /* 0x40 */ int unk40;
@@ -17,7 +17,7 @@ struct BEH : GOAL {
     virtual void ExecuteCmd(int cmd); /* 15 */
 };
 extern "C" void Goal_Pop(void *);
-extern "C" void CFramePtr_Assign(void *, int);
+extern "C" void CFramePtr_Assign(void *, struct CFrame *);
 extern "C" void SidebagPtr_Assign(void *, int);
 extern "C" void SetGuardScript(BEH *beh, SCRIPT *script, int flag, SCRIPTSTATE *resume)
 {
@@ -36,7 +36,7 @@ extern "C" void SetGuardScript(BEH *beh, SCRIPT *script, int flag, SCRIPTSTATE *
     beh->script = script;
     if (script == 0)
         return;
-    CFramePtr_Assign(&beh->pframe, (int)script->pframe);
+    CFramePtr_Assign(&beh->pframe, script->pframe);
     beh->HandleSpliceEvent(2, 0, 0, 0, 0);
     beh->flag = flag;
     if (resume == 0 || resume->pcmd == 0) {

@@ -8,7 +8,7 @@ struct GOAL_175600 : GOAL {
 };
 extern "C" void func_001EEF98();
 extern "C" int func_001EF0A8(GOAL_175600 *);
-extern "C" int FGoalAnimDone(int);
+extern "C" int FGoalAnimDone(GOAL *);
 extern "C" void func_00175488(GOAL_175600 *, int);
 extern "C" void func_00175600(GOAL_175600 *goal)
 {
@@ -21,11 +21,11 @@ extern "C" void func_00175600(GOAL_175600 *goal)
         case 0:
             if (goal->target != 0)
                 func_00175488(goal, 1);
-            else if (FGoalAnimDone(((sptr)goal->pgoalChild)) != 0)
+            else if (FGoalAnimDone(goal->pgoalChild) != 0)
                 func_00175488(goal, -1);
             break;
         case 1:
-            if (FGoalAnimDone(((sptr)goal->pgoalChild)) != 0)
+            if (FGoalAnimDone(goal->pgoalChild) != 0)
                 func_00175488(goal, -1);
             break;
         }

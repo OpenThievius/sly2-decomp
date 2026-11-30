@@ -20,7 +20,7 @@ void func_001F3EA8(SO *self)
         int holderValue = self->grfSw;
         int isUntagged = !(holderValue & 1);
         if (isUntagged)
-            holderValue = *(int *)holderValue;
+            holderValue = self->pgrfentry->grf;
         if ((holderValue & 8) != 0)
             AddAloToRenderTree(self);
     }

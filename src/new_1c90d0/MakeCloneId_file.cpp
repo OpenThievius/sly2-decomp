@@ -309,7 +309,7 @@ s32 IcloneFromLease(CLONEPOOL *ppool, CLONELEASE *please) {
     CLONESET *set;
 
     set = ppool->set;
-    return (please - set->axf) + set->icloneFree;
+    return (s32)(please - set->axf) + set->icloneFree;
 }
 }
 
@@ -500,9 +500,9 @@ extern "C" void func_001CB518(SO *so, void *pool)
     func_001CB4E0_1CB518(so, pool);
     func_001F7A68(so, 0);
     so->globset.field_0x4C = -1;
-    int link = 0;
+    LINK *link = 0;
     if (so->pphys != 0)
-        link = (sptr)so->pphys->plink;
+        link = so->pphys->plink;
     if (link != 0) {
         QW pos = PosLoWorld_1CB518(so);
         func_001F37C8(so, PpathzoneFindPos(pos, 1));
@@ -524,9 +524,9 @@ void func_001F37C8_1CB5D0(void *, int);
 void func_001CB5D0(SO *so, void *pool)
 {
     func_001CB5C8_1CB5D0();
-    int link = 0;
+    LINK *link = 0;
     if (so->pphys != 0)
-        link = (sptr)so->pphys->plink;
+        link = so->pphys->plink;
     if (link != 0)
         func_001F37C8_1CB5D0(so, 0);
     for (LO *child = (LO *)so->dlChild.head; child != 0; child = child->ploNext)
@@ -556,10 +556,10 @@ void ClonePool_RemoveLoGrfEntry(CLONEPOOL *ppool)
 {
     while (ppool->head != 0)
         ReleaseLease(ppool, ppool->head);
-    if (FFindDlEntry(B_003DD4BC, (void *)ppool->proot) != 0) {
-        LO *plo = ((ROOT_1CB6D8 *)ppool->proot)->plo;
+    if (FFindDlEntry(B_003DD4BC, ppool->prootEntry) != 0) {
+        LO *plo = ((ROOT_1CB6D8 *)ppool->prootEntry)->plo;
         plo->RemoveAloHierarchy();
-        RemoveDlEntry(B_003DD4BC, (void *)ppool->proot);
+        RemoveDlEntry(B_003DD4BC, ppool->prootEntry);
     }
 }
 

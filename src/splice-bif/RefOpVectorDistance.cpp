@@ -17,7 +17,7 @@ extern "C" CRef RefOpVectorDistance(int carg, CRef *aref, CFrame *pframe)
         QW first = *(QW *)aref[0].m_tag.m_pvector;
         refDistance.SetF32(DistanceBetween(first, g_2a2dd0));
     } else {
-        CPAIR *ppair = (CPAIR *)aref[1].m_tag.m_n;
+        CPAIR *ppair = (CPAIR *)aref[1].m_tag.m_ppair;
         QW first = *(QW *)aref[0].m_tag.m_pvector;
         refDistance.SetF32(DistanceBetween(first, *(QW *)ppair->ref.m_tag.m_pvector));
     }

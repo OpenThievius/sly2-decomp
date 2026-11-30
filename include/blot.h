@@ -36,7 +36,7 @@ struct BLOT : LO {
     /* 0x7C */ s32 cur;                 /* Blot_Construct, LoadBlotFromBrx set -1 */
     /* 0x80 */ u16 csprite;             /* readers: SeekBlotLabel, func_00212F80, func_00213CD8 (the count of the sprites asprite points at) */
     u8 unknown_0x82[0x2];
-    /* 0x84 */ s32 asprite;             /* Blot_Show passes it to FSpriteHasLabel */
+    /* 0x84 */ sptr asprite;            /* Blot_Show passes it to FSpriteHasLabel */
     /* 0x88 */ f32 labelTime;           /* readers: UpdateBlotMovie adds the frame time while a label plays, StopBlotLabel clears it */
     /* 0x8C */ s32 field_0x8C;         /* reader: ShowCountdownBlot clears it (it calls this blot's Select(-1) next) */
     /* 0x90 */ f32 dwell;               /* LoadBlotFromBrx reads it from the stream */

@@ -84,13 +84,13 @@ void InitSndSystem()
 }
 
 extern "C" void func_001FCF70(int arg0, s64 arg1) {
-    SNDSYSTEM *psnd = (SNDSYSTEM *)(int)arg1;
+    SNDSYSTEM *psnd = (SNDSYSTEM *)arg1;
     *(int *)&psnd->progress = arg0;
     psnd->started = 0;
 }
 
 extern "C" void func_001FCF88(int arg0, s64 arg1) {
-    SNDSYSTEM *psnd = (SNDSYSTEM *)(int)arg1;
+    SNDSYSTEM *psnd = (SNDSYSTEM *)arg1;
     psnd->field_0xA4 = arg0;
     psnd->field_0xA0 = 0;
 }
@@ -129,19 +129,19 @@ extern "C" s32 *func_001FD028(SNDSYSTEM *psnd, int imap) {
 }
 
 extern "C" s32 func_001FD070(SNDSYSTEM *psnd, s32 *pbank) {
-    return pbank - psnd->banks;
+    return (s32)(pbank - psnd->banks);
 }
 
 // the stream kind (0 the stream object itself, 1 a listed record, 2 other) of a stream object id: InitStreamAmb picks the volume with it
-extern "C" int func_001FD080(SNDSYSTEM *psnd, int target) {
+extern "C" int func_001FD080(SNDSYSTEM *psnd, void *target) {
     SNDREC *rec = psnd->recs;
     while (rec != 0) {
-        if ((sptr)rec == target) {
+        if (rec == target) {
             return 1;
         }
         rec = rec->next;
     }
-    return ((sptr)psnd->amb ^ target) == 0 ? 0 : 2;
+    return psnd->amb == target ? 0 : 2;
 }
 
 extern "C" int D_002C3C40[];
@@ -602,7 +602,7 @@ extern "C" void UpdateStreamCues(SNDSYSTEM *self) {
     if (self->pambStream != 0) {
         if (!Busy(self->pambStream) && self->pambStream->cPause <= 0) {
             STREAMAMB *cue = self->pambStream;
-            SNDENT *sub = (SNDENT *)cue->sfxid;
+            SNDENT *sub = (SNDENT *)cue->pstreamRecord;
             self->total = self->total + g_2ddf10_1FDEC8;
             int idle = cue->voice == 0 && !Busy(cue);
             if (idle != 0) {
@@ -874,7 +874,7 @@ void StopStream(SNDSYSTEM *stream)
     if (stream->field_0x200 == 0)
         return;
     void *pamb = &stream->field_0x200;
-    SNDENT *rec = (SNDENT *)stream->pambStream->sfxid;
+    SNDENT *rec = (SNDENT *)stream->pambStream->pstreamRecord;
     int cue = stream->icue;
     while (cue < rec->count) {
         RunStreamCue_1FE738(stream, &((Entry *)rec->data)[cue]);
@@ -905,7 +905,7 @@ extern "C" int FStreamPlaying(SNDSYSTEM *psnd, int arg1)
 
     temp_v0 = psnd->pambStream;
     if (temp_v0 != 0) {
-        temp_v1 = (SNDENT *)temp_v0->sfxid;
+        temp_v1 = (SNDENT *)temp_v0->pstreamRecord;
         var_a0 = 0;
         if (arg1 == -1 || temp_v1->id == arg1) {
             var_a0 = 1;

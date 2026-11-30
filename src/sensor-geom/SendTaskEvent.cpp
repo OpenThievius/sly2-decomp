@@ -13,7 +13,7 @@ void SendTaskEvent(TASK *task, s32 first, s32 second) {
     if (FTaskRunning(task)) {
         args[0] = &values[0];
         args[1] = &values[1];
-        task->HandleSpliceEvent(0x11, 0, 2, (s32)args, 0);
+        task->HandleSpliceEvent(0x11, 0, 2, (sptr)args, 0);
     }
 }
 }

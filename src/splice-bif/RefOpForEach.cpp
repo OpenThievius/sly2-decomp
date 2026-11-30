@@ -21,7 +21,7 @@ extern "C" CRef *RefOpForEach(CRef *pretRef, int carg, CRef *aref, CFrame *pfram
         CRef *prefArg;
         func_00121578(&call, &prefCallee, &prefArg);
         *prefCallee = aref[0];
-        for (CPair *element = (CPair *)aref[1].m_tag.m_n; element; ) {
+        for (CPair *element = aref[1].m_tag.m_ppair; element; ) {
             *prefArg = element->ref;
             CRef refIgnored = RefEval(call.p, pframe);
             element = element->next;

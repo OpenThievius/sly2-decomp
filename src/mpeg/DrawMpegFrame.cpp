@@ -72,7 +72,7 @@ extern "C" {
 void DrawMpegFrame(CMpeg *self)
 {
     GIFS gifs;
-    AllocStatic__4DMASiP2QW(&gifs, 0x200, (QW *)((sptr)self->pbBuffer + 0x41BC00));
+    AllocStatic__4DMASiP2QW(&gifs, 0x200, (QW *)(self->pbBuffer + 0x41BC00));
     AddDmaCnt__4DMAS(&gifs);
     AddPrimPack__4GIFSiiUl(&gifs, 6, 1, 0xE);
     PackAD__4GIFSll(&gifs, 6, ((0xAA80L << 18) | 0xC600) << 2);
@@ -91,7 +91,7 @@ void DrawMpegFrame(CMpeg *self)
     AddDmaEnd__4DMAS(&gifs);
     Detach__4DMASPiPP2QW(&gifs, 0, 0);
     if (self->psubtitle != 0) {
-        AllocStatic__4DMASiP2QW(&gifs, 0x200, (QW *)((sptr)self->pbBuffer + 0x41DC00));
+        AllocStatic__4DMASiP2QW(&gifs, 0x200, (QW *)(self->pbBuffer + 0x41DC00));
         AddDmaCnt__4DMAS(&gifs);
         PushScaling__5CFontff(B_002DE760, 0.8f, 0.8f);
         CRichText richText;

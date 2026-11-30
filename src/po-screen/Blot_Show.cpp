@@ -4,7 +4,7 @@
 enum TIMERS { TIMERS_dummy };
 extern "C" void SetBlotBlots(BLOT *, int);
 extern "C" void SetTimerTimers__FP5TIMER6TIMERS(BLOT *, TIMERS);
-extern "C" int FSpriteHasLabel(BLOT *, int, int);
+extern "C" int FSpriteHasLabel(BLOT *, sptr, int);
 
 void Blot_Show(BLOT *pblot, int labelStart) {
     if (pblot->blots == 0)

@@ -49,7 +49,7 @@ void func_001C65F8(DPRIZECOIN *pcoin, int dprizes)
         MSGSINK *psink = (MSGSINK *)pcoin->aoidploB[1].plo;
         if (psink) {
             SINKMSG loc;
-            int *msg = loc.aw;
+            sptr *msg = loc.aw;
             msg[0] = 1;
             msg[1] = (sptr)pcoin;
             psink->Notify(msg);
