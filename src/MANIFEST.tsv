@@ -983,6 +983,7 @@ address	name	size	file	whole_file	symbol
 0X11E1A0	SetVectorCylind__FP6VECTORfff	100	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	SetVectorCylind__FP6VECTORfff
 0X11E208	SetVectorSphere__FP6VECTORfff	136	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	SetVectorSphere__FP6VECTORfff
 0X11E958	CalculateVectorPanTilt__FP6VECTORPfT1	156	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	CalculateVectorPanTilt__FP6VECTORPfT1
+0X11E9F8	LimitVectorLength__FP6VECTORfT0	104	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	LimitVectorLength__FP6VECTORfT0
 0X11F2E8	bif__static_initialization_and_destruction_0	308	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	bif__static_initialization_and_destruction_0
 0X11F420	bif__GLOBAL__I_slotheaps	32	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	bif__GLOBAL__I_slotheaps
 0X11FEC8	RefOpDiv	1032	util-splice-bif/RefOpDiv.cpp		
@@ -1049,6 +1050,7 @@ address	name	size	file	whole_file	symbol
 0X122680	RefOpRadNormalize__FiP4CRefP6CFrame	48	splice-bif/RefOpRadNormalize__FiP4CRefP6CFrame.cpp		
 0X1226B0	RefOpAtan2	124	splice-bif/RefOpAtan2.cpp		
 0X122770	RefOpVectorCrossProduct	92	splice-bif/RefOpVectorCrossProduct.cpp		
+0X122810	RefOpVectorDistance	224	splice-bif/RefOpVectorDistance.cpp		
 0X1228F0	RefOpVectorDistanceSquared	200	splice-bif/RefOpVectorDistanceSquared.cpp		
 0X122B08	RefOpVectorProjectNormal	104	splice-bif/RefOpVectorProjectNormal.cpp		
 0X122B70	RefOpVectorProjectTangent	108	splice-bif/RefOpVectorProjectTangent.cpp		
@@ -1530,6 +1532,7 @@ address	name	size	file	whole_file	symbol
 0X13AA70	LoadBombFromBrx	48	light/LoadBombFromBrx.c		
 0X13AAA0	CBomb_PostLoad	72	light-bomb/CBomb_PostLoad.cpp		
 0X13AAE8	HandleBombMessage__FP4BOMB5MSGIDPv	108	bomb/HandleBombMessage__FP4BOMB5MSGIDPv.cpp		
+0X13AB58	UpdateBomb__FP4BOMBf	192	bomb/UpdateBomb__FP4BOMBf.cpp		
 0X13ADE8	AddBombCustomXps	196	bomb/AddBombCustomXps.cpp		
 0X13B1C8	func_0013B1C8	136	bomb/fun_0013b1c8.cpp		
 0X13B250	func_0013B250	160	bomb/fun_0013b250.cpp		
@@ -2464,6 +2467,7 @@ address	name	size	file	whole_file	symbol
 0X177EF0	GoalFollowCrv_Activate	136	new_1715f0/GoalFollowCrv_Activate.cpp		
 0X1789F8	GoalFollowCrv_Update	736	new_1715f0/GoalFollowCrv_Update.cpp		
 0X178CD8	GoalFollowCrv_SetState	32	new_1715f0/GoalFollowCrv_SetState.c		
+0X178D00	GoalFollowCrv_FAtEnd	124	new_1715f0/GoalFollowCrv_FAtEnd.cpp		
 0X178D80	GoalFollowCrv_FBlocked	16	new_1715f0/GoalFollowCrv_FBlocked.c		
 0X178D90	GoalFollowCrv_SetCrv	260	new_1715f0/GoalFollowCrv_SetCrv.cpp		
 0X178E98	GoalFollowCrvAnim_Init	68	hide/GoalFollowCrvAnim_Init.c		
@@ -2700,6 +2704,7 @@ address	name	size	file	whole_file	symbol
 0X184330	LiftPt_OnGrab	76	hide-splice-gc/LiftPt_OnGrab.c		
 0X184380	func_00184380	60	hide-splice-gc/fun_00184380.cpp		
 0X1843C0	func_001843C0	44	hide-splice-gc/fun_001843c0.c		
+0X1843F0	func_001843F0	172	hide-splice-gc/fun_001843f0.cpp		
 0X1844A0	AttachZone_OnAdd	52	hide-splice-gc/AttachZone_OnAdd.c		
 0X1844D8	AttachZone_OnRemove	52	hide-splice-gc/AttachZone_OnRemove.c		
 0X184510	AttachZone_GetAimPos	144	hide-splice-gc/AttachZone_GetAimPos.cpp		
@@ -2831,6 +2836,7 @@ address	name	size	file	whole_file	symbol
 0X1974C8	PmqFirstOxaContact	52	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	PmqFirstOxaContact
 0X197500	UpdateJmpBodyState	2708	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	UpdateJmpBodyState
 0X199298	func_00199298	364	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	func_00199298
+0X199408	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	460	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR
 0X19A400	FTimeJtJumpToTarget	160	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	FTimeJtJumpToTarget
 0X19A750	GetJmpLaunchVelocity	776	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	GetJmpLaunchVelocity
 0X19AA58	GMeasureJumpRail__FP3MJRf	96	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	GMeasureJumpRail__FP3MJRf
