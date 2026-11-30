@@ -125,7 +125,6 @@ address	name	size	file	score
 0X165E38	StartGameFromSave	464	sensor-geom/StartGameFromSave.cpp	38
 0X166428	TransformPoints	120	sensor-geom/TransformPoints.c	24
 0X167B68	BindGlobset	568	new_167320/BindGlobset.cpp	65
-0X167DA0	func_00167DA0	184	new_167320/fun_00167da0.c	40
 0X167E58	func_00167E58	288	new_167320/fun_00167e58.cpp	37
 0X167F78	Vif1InterruptHandler	72	new_167320/Vif1InterruptHandler.c	6
 0X1681F8	func_001681F8	728	new_167320/fun_001681f8.cpp	81
@@ -136,7 +135,6 @@ address	name	size	file	score
 0X16EA80	CloneGlobset	1152	new_167320/CloneGlobset.cpp	18
 0X170548	AllocZpr	264	new_170448/AllocZpr.cpp	20
 0X170E90	FindClosestScriptCmd	616	jsg-jt/FindClosestScriptCmd.c	108
-0X172658	func_00172658	264	new_1715f0/fun_00172658.c	52
 0X172798	FAddSearchCand	240	new_1715f0/FAddSearchCand.cpp	2
 0X173588	FInScreenBox	136	new_1715f0/FInScreenBox.c	32
 0X173768	func_00173768	448	new_1715f0/fun_00173768.c	117
@@ -219,7 +217,6 @@ address	name	size	file	score
 0X199D48	PxpFindJtBestEdge__FP2JTPiP6VECTOR	848	jump/PxpFindJtBestEdge__FP2JTPiP6VECTOR.cpp	43
 0X19A098	FJtStuck	872	jump/FJtStuck.c	205
 0X19A4A0	MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1	688	stephide_19a4a0/MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1.c	162
-0X19AC88	GMeasureJumpSpire	376	stephide_19a4a0/GMeasureJumpSpire.c	89
 0X19B110	JtbsChooseJtLanding	4592	stephide_19a4a0/JtbsChooseJtLanding.cpp	101
 0X19C300	MeasureJtJumpToTargetAtTime	904	stephide_19a4a0/MeasureJtJumpToTargetAtTime.c	209
 0X19CD38	SetBinocState	1528	cnvo-steppipe/SetBinocState.cpp	280
@@ -257,7 +254,6 @@ address	name	size	file	score
 0X1ADC40	func_001ADC40	432	memcard-memory/fun_001adc40.cpp	42
 0X1AFFC0	CycleOptionItem	184	smartguard-ac/CycleOptionItem.cpp	15
 0X1B1160	SteerSlotSoAlongCrv	456	ac-rog/SteerSlotSoAlongCrv.c	107
-0X1B1900	SenseSlotSoTargetState	312	ac-rog/SenseSlotSoTargetState.c	63
 0X1B20B8	PresetGroundmissAccel	312	new_1b20b8/PresetGroundmissAccel.c	74
 0X1B2FD8	CbWrite__15CQueueOutputIpuiPv	96	mpeg/CbWrite__15CQueueOutputIpuiPv.c	23
 0X1B50B0	UpdateMurray	720	mpeg-memcard/UpdateMurray.cpp	12
@@ -265,9 +261,7 @@ address	name	size	file	score
 0X1B6DA8	func_001B6DA8	600	mpeg-memcard/fun_001b6da8.cpp	24
 0X1B70A0	FMurrayTryGrabGuard	528	mpeg-memcard/FMurrayTryGrabGuard.c	85
 0X1B72B0	func_001B72B0	1104	mpeg-memcard/fun_001b72b0.cpp	149
-0X1B7970	ThrowMurrayObject	264	mpeg-memcard/ThrowMurrayObject.c	55
 0X1B86B0	SetMurrayAttackState	648	mpeg-memcard/SetMurrayAttackState.c	125
-0X1B8B70	MoveMurrayAttack	448	mpeg-memcard/MoveMurrayAttack.c	101
 0X1BC208	CmpPosXy	112	new_1bc198/CmpPosXy.c	20
 0X1BC278	OrientXy	128	new_1bc198/OrientXy.c	38
 0X1BC2F8	func_001BC2F8	568	new_1bc198/fun_001bc2f8.c	150

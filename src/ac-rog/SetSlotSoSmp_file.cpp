@@ -7,8 +7,8 @@
 #include "slotso.h"
 #include "asega.h"
 #include "sw.h"
-#include "include_asm.h"
 #include "ps2inline.h"
+#include "vu0inline.h"
 
 extern unsigned int D_002C0248[4]; /* src/data/ac-rog.cpp: the smoothing constant, read as a V3 */
 
@@ -46,7 +46,38 @@ int FSlotSoFacingHeading(SLOTSO *pso)
     return mag < 0.017453294f;
 }
 
-INCLUDE_ASM(0X1B1900);
+extern "C" QW PosLoWorld(LO *plo);
+
+extern "C" LO *func_001C4AF8(SW *psw, QW pos);
+
+extern "C" void SetSlotSoHeading(SLOTSO *slotSo, f32 radians);
+
+extern SW B_003DD490;
+
+extern "C" int SenseSlotSoTargetState(SLOTSO *pslot)
+{
+    int stateKept = pslot->state;
+    QW selfPos = PosLoWorld(pslot);
+    LO *ptarget = func_001C4AF8(&B_003DD490, selfPos);
+    if (ptarget == 0)
+        return stateKept;
+    QW targetPos = PosLoWorld(ptarget);
+    union {
+        QW q;
+        VECTOR v;
+    } offset;
+    offset.q = VectorSub(targetPos, selfPos);
+    float distance = LaneX(SqrtX(SquaredLength(offset.q)));
+    if (pslot->field_0x154 < distance)
+        return stateKept;
+    if (pslot->field_0x150 < distance) {
+        QW velocity = ptarget->GetVelocityVec();
+        if (LaneX(SqrtX(SquaredLength(velocity))) < 150.0f)
+            return stateKept;
+    }
+    SetSlotSoHeading(pslot, atan2f(offset.v.y, offset.v.x));
+    return 3;
+}
 
 extern "C" ASEGCHN *PchnFindAseg(ASEG *, SO *, int, int);
 
