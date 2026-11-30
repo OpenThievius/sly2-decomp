@@ -757,7 +757,33 @@ extern "C" float GMeasureJumpPipe(Mjp *pipe, float s)
     return frame.measure;
 }
 
-INCLUDE_ASM(0X19AC88);
+struct TRI19AC88 { char bytes[12]; };
+
+struct Spire19AC88 { JT **ppjt; void *plo; QW vel; };
+
+struct Locals19AC88 { TRI19AC88 tri; QW landing; QW velocity; QW bez0; QW bez1; };
+
+extern "C" int PredictSurfaceLanding(void *plo, QW pos, QW vel, QW gravity, TRI19AC88 *ptri, QW *pposLanding, QW *pvelLanding, float gStandoff, float time);
+
+extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
+
+extern "C" float GMeasureJumpSpire(Spire19AC88 *spire, float time)
+{
+    Locals19AC88 l;
+    void *plo = spire->plo;
+    JT *pjt = *spire->ppjt;
+    QW pos = PosLoWorld(pjt);
+    QW vel = spire->vel;
+    PredictSurfaceLanding(plo, pos, vel, *(QW *)(*(char **)((char *)pjt + 0xE8) + 0x80), &l.tri, &l.landing, &l.velocity,
+                          *(float *)((char *)pjt + 0x1F30), time);
+    EvaluateBezierPos__FfffP6VECTORN63(time, 0.0f, 1.0f, pos, vel, l.landing, l.velocity, 0, 0, &l.bez0);
+    float first = LaneX(SqrtX(SquaredLength(l.bez0)));
+    EvaluateBezierPos__FfffP6VECTORN63(time, time, 1.0f, pos, vel, l.landing, l.velocity, 0, 0, &l.bez1);
+    float halfTime = time * 0.5f;
+    float second = LaneX(SqrtX(SquaredLength(l.bez1)));
+    float total = (first + second) * halfTime;
+    return total < 1000000.0f ? total : 1000000.0f;
+}
 
 INCLUDE_ASM(0X19AE00);
 
