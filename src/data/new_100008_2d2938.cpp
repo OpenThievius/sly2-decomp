@@ -71,8 +71,10 @@ extern "C" void func_0022FBD8();
 extern "C" void func_00231220();
 extern "C" void func_00231550();
 
+extern "C" void func_00259A70();
+
 // data-ok: retail's bytes at 0X2D2938
-void *D_002D2938[16] = {(void *)0xff00, 0, 0, (void *)Member_FGetWrapRange, 0, (void *)Member_GetParam, (void *)0xff00, (void *)func_00184F98, 0, (void *)func_00182D70, 0, (void *)Member_GetRandomPos, (void *)0xff00, (void *)0x259a70, 0, 0};
+void *D_002D2938[16] = {(void *)0xff00, 0, 0, (void *)Member_FGetWrapRange, 0, (void *)Member_GetParam, (void *)0xff00, (void *)func_00184F98, 0, (void *)func_00182D70, 0, (void *)Member_GetRandomPos, (void *)0xff00, (void *)func_00259A70, 0, 0};
 
 // data-ok: retail's bytes at 0X2D2978
 void *D_002D2978[104] = {0, 0, 0, (void *)OnLoAdd__FP2LO, 0, (void *)func_00132B08, 0, (void *)HandleLoSpliceEvent, 0, (void *)PostLoMessage, 0, (void *)HandleLoMessage, 0, (void *)func_00113B40, 0, (void *)InitHnd__FP3HND, 0, (void *)AddLo, 0, (void *)RemoveLo, 0, (void *)SetXfmParent, 0, (void *)AddLoHierarchy, 0, (void *)RemoveLoHierarchy, 0, (void *)func_001A5B80, 0, (void *)LoadXfmFromBrx, 0, (void *)func_0021D2C8, 0, (void *)UpdateLo, 0, (void *)func_001A5E80, 0, (void *)func_0022FBD8, 0, (void *)func_001A5ED8, 0, (void *)func_001A5EE0, 0, (void *)func_001A6E80, 0, (void *)RemoveTarget, 0, (void *)AddTarget, 0, (void *)func_00210330, 0, (void *)LO_SetCloneId, 0, (void *)func_001CB4E0, 0, (void *)func_001CB5C8, 0, (void *)CReturnZeroLo, 0, (void *)TranslateXfmToPos, 0, (void *)RotateXfmToMat, 0, (void *)GetXfmMatWorld, 0, (void *)func_00231550, 0, (void *)GetXfmVelocity, 0, (void *)GetXfmAngularVelocity, 0, (void *)func_001A6130, 0, (void *)func_001A6148, 0, (void *)ApplyXfmProxy, 0, (void *)SetLoPosMatFromLo, 0, (void *)SetLoPosMatFromXf, 0, (void *)CloneLoVirtual, 0, (void *)CloneTarget, 0, (void *)func_001A6C48, 0, (void *)FReturnFalseLo, 0, (void *)func_001A6EF0, 0, (void *)func_001A6EF8, 0, (void *)func_001A6DC0, 0, (void *)SetLoGrfField, 0, (void *)ClearLoGrfField, 0, (void *)FUN_0012a860, 0, (void *)func_00231220, 0, 0};

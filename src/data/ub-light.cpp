@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Typed by hand (make_data_files.py keeps this file)
 // Retail .data 0X2BFB20-0X2BFC60 (piece data/ub-light), one global per Splat label: written by scripts/build/make_data_files.py,
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
-extern char D_002A68A0[];
+#include "localestrings.h"
+
+extern const LOCALESTRINGS D_002A68A0;
 
 // data-ok: retail's bytes at 0X2BFB20
 float D_002BFB20 = 1.0f;
@@ -47,4 +50,4 @@ struct {
 };
 
 // data-ok: retail's bytes at 0X2BFBD0
-void *D_002BFBD0[36] = {(void *)1, (void *)&D_002BFB60, (void *)1, (void *)&D_002BFB68, (void *)5, (void *)&D_002BFB70, (void *)11, (void *)&D_002BFB88, (void *)1, (void *)&D_002BFBB8, (void *)1, (void *)&D_002BFBC0, (void *)1, (void *)&D_002BFBC8, (void *)D_002A68A0, (void *)0x2a68a8, (void *)0x2a68b0, (void *)0x2a68b8, (void *)0x2a68c0, (void *)0x2a68c8, (void *)0x2a68d0, (void *)0x2a68e0, (void *)0x2a68e8, (void *)0x2a68f0, (void *)0x2a6900, (void *)0x2a6908, (void *)0x2a6918, (void *)0x2a6920, (void *)0x2a6948, (void *)0x2a6950, (void *)0x2a6958, (void *)0x2a6960, (void *)0x2a6970, (void *)0x2a6978, (void *)0x2a6980, 0};
+void *D_002BFBD0[36] = {(void *)1, (void *)&D_002BFB60, (void *)1, (void *)&D_002BFB68, (void *)5, (void *)&D_002BFB70, (void *)11, (void *)&D_002BFB88, (void *)1, (void *)&D_002BFBB8, (void *)1, (void *)&D_002BFBC0, (void *)1, (void *)&D_002BFBC8, (void *)D_002A68A0.chzEnglish, (void *)D_002A68A0.chzFrench, (void *)D_002A68A0.chzItalian, (void *)D_002A68A0.chzGerman, (void *)D_002A68A0.chzSpanish, (void *)D_002A68A0.chzDutch, (void *)D_002A68A0.chzPortuguese, (void *)D_002A68A0.chzDanish, (void *)D_002A68A0.chzFinnish, (void *)D_002A68A0.chzNorwegian, (void *)D_002A68A0.chzSwedish, (void *)D_002A68A0.chzJapanese, (void *)D_002A68A0.chzKorean, (void *)D_002A68A0.chzChinese, (void *)D_002A68A0.chzAmerica, (void *)D_002A68A0.chzEurope1, (void *)D_002A68A0.chzEurope5, (void *)D_002A68A0.chzEurope11, (void *)D_002A68A0.chzJapan, (void *)D_002A68A0.chzKorea, (void *)D_002A68A0.chzChina, 0};

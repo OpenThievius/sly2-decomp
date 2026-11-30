@@ -9,8 +9,12 @@ extern "C" void OnCodeGrantGadgetIf100Percent();
 extern "C" void OnCodeWarpToEpisode();
 extern "C" void func_0014C140();
 
+extern "C" void func_0014C1E0();
+
+extern unsigned int g_2bd4c4[];
+
 // data-ok: retail's bytes at 0X2BD4E0
-void *D_002BD4E0[8] = {(void *)0x2bd4c8, (void *)6, (void *)func_0014C140, 0, 0, 0, 0, 0};
+void *D_002BD4E0[8] = {(void *)&g_2bd4c4[1], (void *)6, (void *)func_0014C140, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2BD500
 unsigned int D_002BD500[6] = {0x2000, 0x8000, 0x1000, 0x1000, 0x1000, 8};
@@ -70,13 +74,13 @@ void *D_002BD6D8[8] = {(void *)&D_002BD6C0, (void *)6, (void *)OnCodeWarpToEpiso
 unsigned int D_002BD6F8[6] = {0x8000, 8, 8, 0x4000, 0x4000, 0x8000};
 
 // data-ok: retail's bytes at 0X2BD710
-void *D_002BD710[8] = {(void *)&D_002BD6F8, (void *)6, (void *)0x14c1f0, (void *)D_3DD050, 0, 0, 0, 0};
+void *D_002BD710[8] = {(void *)&D_002BD6F8, (void *)6, (void *)((char *)func_0014C1E0 + 0x10), (void *)D_3DD050, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2BD730
 unsigned int D_002BD730[6] = {0x2000, 8, 0x4000, 8, 0x4000, 0x4000};
 
 // data-ok: retail's bytes at 0X2BD748
-void *D_002BD748[8] = {(void *)&D_002BD730, (void *)6, (void *)0x14c1f0, (void *)D_002BE26C, 0, 0, 0, 0};
+void *D_002BD748[8] = {(void *)&D_002BD730, (void *)6, (void *)((char *)func_0014C1E0 + 0x10), (void *)D_002BE26C, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2BD768
 unsigned int D_002BD768[6] = {0x2000, 0x8000, 0x2000, 0x8000, 8, 0x8000};

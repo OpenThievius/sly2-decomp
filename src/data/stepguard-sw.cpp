@@ -20,8 +20,11 @@ extern "C" void func_001AA978();
 extern "C" void func_001AE168();
 extern "C" void func_00211528();
 
+extern "C" void func_001A7630();
+extern "C" void func_001B2940();
+
 // data-ok: retail's bytes at 0X2BFCE0
-void *D_002BFCE0[20] = {(void *)StartupDma__Fv, (void *)StartupThread__Fv, (void *)0x1a7630, (void *)StartupGs__Fv, (void *)func_001AE168, (void *)func_0014BA30, (void *)func_0014B660, (void *)StartupFont, (void *)StartupJoy__Fv, (void *)StartupFrame, (void *)InitLoadingLogoThread, (void *)StaticInitClock, (void *)func_001A7890, (void *)func_001A7900, (void *)InitSndSystem, (void *)StartupBlips__Fv, (void *)func_00211528, (void *)func_001AA978, (void *)0x1b2940, 0};
+void *D_002BFCE0[20] = {(void *)StartupDma__Fv, (void *)StartupThread__Fv, (void *)func_001A7630, (void *)StartupGs__Fv, (void *)func_001AE168, (void *)func_0014BA30, (void *)func_0014B660, (void *)StartupFont, (void *)StartupJoy__Fv, (void *)StartupFrame, (void *)InitLoadingLogoThread, (void *)StaticInitClock, (void *)func_001A7890, (void *)func_001A7900, (void *)InitSndSystem, (void *)StartupBlips__Fv, (void *)func_00211528, (void *)func_001AA978, (void *)func_001B2940, 0};
 
 // data-ok: retail's bytes at 0X2BFD30
 float D_002BFD30 = 0.5f;

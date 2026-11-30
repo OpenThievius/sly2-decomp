@@ -720,6 +720,10 @@ extern "C" void func_00259D48();
 extern "C" void func_00259D70();
 extern char forward_D_002B0000[] asm("D_002B0000");
 
+extern "C" void func_0014F3C8();
+extern "C" void func_00256278();
+extern "C" void func_00259D60();
+
 // data-ok: retail's bytes at 0X2AC880
 void *D_002AC880[10] = {(void *)7, (void *)4, (void *)0xffff0000, (void *)CidGetBasic, 0, 0, 0, 0, 0, 0};
 
@@ -1324,10 +1328,10 @@ void *D_002AE2E8[10] = {(void *)1, (void *)0x122, (void *)0x248, 0, (void *)0xff
 void *D_002AE310[10] = {(void *)1, (void *)0x122, (void *)24, 0, (void *)0xffff0000, (void *)SetCmMrdRatio, (void *)0xffff0000, (void *)SetCmMrdRatio, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE338
-void *D_002AE338[10] = {(void *)2, (void *)36, (void *)0xffff0000, (void *)func_00256298, (void *)0xffff0000, (void *)0x14f3c8, 0, 0, 0, 0};
+void *D_002AE338[10] = {(void *)2, (void *)36, (void *)0xffff0000, (void *)func_00256298, (void *)0xffff0000, (void *)func_0014F3C8, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE360
-void *D_002AE360[10] = {(void *)4, (void *)36, (void *)0xffff0000, (void *)func_002562A0, (void *)0xffff0000, (void *)0x256278, 0, 0, 0, 0};
+void *D_002AE360[10] = {(void *)4, (void *)36, (void *)0xffff0000, (void *)func_002562A0, (void *)0xffff0000, (void *)func_00256278, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE388
 void *D_002AE388[10] = {(void *)2, (void *)36, (void *)0xffff0000, (void *)bevy_camera_cm_14f478, (void *)0xffff0000, (void *)func_0014F4E0, 0, 0, 0, 0};
@@ -1924,7 +1928,7 @@ void *D_002AF968[10] = {0, (void *)0x2092, (void *)240, 0, (void *)240, 0, (void
 void *D_002AF990[10] = {0, (void *)0x2092, (void *)244, 0, (void *)244, 0, (void *)244, 0, (void *)0xffff0000, (void *)func_00206378};
 
 // data-ok: retail's bytes at 0X2AF9B8
-void *D_002AF9B8[10] = {(void *)0x2016, (void *)0x124, (void *)0xffff0000, (void *)0x259d60, (void *)0xffff0000, (void *)func_00259D38, (void *)0xffff0000, (void *)func_00259D38, 0, 0};
+void *D_002AF9B8[10] = {(void *)0x2016, (void *)0x124, (void *)0xffff0000, (void *)func_00259D60, (void *)0xffff0000, (void *)func_00259D38, (void *)0xffff0000, (void *)func_00259D38, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF9E0
 void *D_002AF9E0[10] = {(void *)0x2016, (void *)0x124, (void *)0xffff0000, (void *)func_00259D70, (void *)0xffff0000, (void *)func_00259D48, (void *)0xffff0000, (void *)func_00259D48, 0, 0};
