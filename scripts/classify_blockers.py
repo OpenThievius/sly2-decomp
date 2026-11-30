@@ -9,7 +9,7 @@ A function is a blocker when its code holds an instruction C has no form for and
   mmi          a multimedia instruction (`pextuw`, `pcpyld`, `prot3w`, `ppacw`...)
   system       a COP0 or system instruction (`mfc0`, `mtc0`, `ei`, `di`, `sync`, `eret`, `cache`, `syscall`; not `break`, which the compiler emits for a division by zero)
   handwritten  listed in config/us/handwritten_asm.txt (spimdisasm marks hand-written assembly)
-  gp           `$gp` used as an ordinary register (retail never addresses data through `$gp`, so any instruction naming it is
+  gp           (inline kind since 2026-11-30: the shared $gp helpers) `$gp` used as an ordinary register (retail never addresses data through `$gp`, so any instruction naming it is
                one): swapped around an indirect call (Sony's ChangeGP idiom) or read as a value and stored. C reaches it only through
                a register pin, which AGENTS.md bans (survey and ruling 2026-11-12, docs/build/vu0-mmi.md). Not final, like `mmi`
   remnant      not a function: nothing in retail reaches it (no `jal`, `j` or branch target, no data word, no `lui`+`addiu`/`ori` pair,
@@ -184,8 +184,6 @@ def helper_covered(mnemonics):
 def is_inline(lines, mnemonics):
     """True for compiled C that only needs shared helpers: at most INLINE_SHARE special instructions (framed, or system only), or a framed one that builds VU_VECTOR
     temporaries, or (ruled 2026-11-29) a small VU0 function whose arithmetic every shared helper already emits (helper_covered)."""
-    if uses_global_pointer(lines):  # $gp swapped around a call (Sony's ChangeGP): no C form, a gp-kind wall (ruled 2026-11-12)
-        return False
     only_system = kind_of(mnemonics) == 'system'
     if special_share(mnemonics) <= INLINE_SHARE and (only_system or framed(lines)):  # frameless too for system (ruled 2026-11-30)
         return True
@@ -225,6 +223,9 @@ def build():
         special = kind_of(mnemonics)
         if special and unit['address'] not in hand and is_inline(unit['lines'], mnemonics):
             inline.append((unit['address'], unit['name'], unit['end'] - unit['address'], special))
+            continue
+        if not special and unit['address'] not in hand and uses_global_pointer(unit['lines']):  # ChangeGP through the $gp helpers (ruled 2026-11-30)
+            inline.append((unit['address'], unit['name'], unit['end'] - unit['address'], 'gp'))
             continue
         kind = (special or ('handwritten' if unit['address'] in hand else None)
                 or ('gp' if uses_global_pointer(unit['lines']) else None)

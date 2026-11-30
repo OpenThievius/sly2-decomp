@@ -85,6 +85,9 @@ original assembly as finished apart from the exact C:
   instructions like any other: framed or system-only, with at most 10% special instructions and no `$gp` swap, it is inline kind. 12 functions moved (the
   libkernel Intc and Dmac wrappers, `TickReadCount`, `VBlankS_Interrupt__Fi`, `ResetGs__Fv`...). Functions tagged `at`, `syscall`, `trap`,
   `mmi` or `vu0` stay hand-written blockers: syscall stubs are libkernel assembly.
+- Since 2026-11-30 the `gp` kind is **final no more**: a function that uses `$gp` as an ordinary register (Sony's ChangeGP) is inline kind, written
+  with the `$gp` helpers of `include/ps2inline.h` (`SwapGlobalPointer`, `ReadGlobalPointer`, `WriteGlobalPointer`). 15 functions moved, 13 of kind
+  `gp` and the two `$gp` functions of kind `system` (`func_0023B028`, `func_00239F28`); `func_00237B90` and `func_00242E48` (more than 10% special) stay.
 - A function leaves the list only if its instructions change: the table is content-based, regenerated from the split.
 
 The other options (a narrow written asm exception like `Sqrt`, a compiler with VU0 builtins, plain-math rewrites for the port) are not
