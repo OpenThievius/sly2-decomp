@@ -50,7 +50,7 @@ struct CFONT {
     /* 0x130 */ s32 cbClut2;
     /* 0x134 */ void *pqwClut2;
     /* 0x138 */ s32 cglyff;        /* func_0015F710 stores it, PglyffFromCh reads it (two agree) */
-    /* 0x13C */ struct GLYPH *aglyff; /* the same */
+    /* 0x13C */ const struct GLYPH *aglyff; /* the same */
 };
 
 /* the text box SetupDraw clips to (CleanupDraw resets the scissor): CTextBox, ctextbox.h */

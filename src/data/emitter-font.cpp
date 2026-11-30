@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Typed by hand (make_data_files.py keeps this file)
 // Retail .data 0X2BE080-0X2BE338 (piece data/emitter-font), one global per Splat label: written by scripts/build/make_data_files.py,
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
+
+#include "fontf.h"
+
+extern const STATICFONT D_0029A790, D_002A28D0;
 
 // data-ok: retail's bytes at 0X2BE080
 unsigned int D_002BE080[10] = {0x2bded0, 0x2bdf00, 0x2bdf30, 0x2bdf60, 0x2bdf90, 0x2bdfc0, 0x2bdff0, 0x2be020, 0x2be050, 0};
@@ -83,8 +88,8 @@ unsigned int D_002BE2D0[10] = {0xffffffff, 2, 4, 6, 8, 10, 12, 14, 16, 0};
 // data-ok: retail's bytes at 0X2BE2F8
 unsigned int D_002BE2F8[10] = {0xffffffff, 33, 34, 35, 36, 37, 38, 39, 40, 0};
 
-// data-ok: retail's bytes at 0X2BE320
-unsigned int D_002BE320[2] = {0x29a7a8, 0x2a28e8};
+// data-ok: typed from InitFonts (the FONTD of each built-in font: the tails of D_0029A790 at 0x29A7A8 and D_002A28D0 at 0x2A28E8), retail's bytes at 0X2BE320
+const FONTD *D_002BE320[2] = {&D_0029A790.fontd, &D_002A28D0.fontd};
 
 // data-ok: retail's bytes at 0X2BE328
 unsigned char D_002BE328[16] = {48, 50, 0, 0, 248, 255, 255, 255, 248, 255, 255, 255, 0, 0, 0, 0};
