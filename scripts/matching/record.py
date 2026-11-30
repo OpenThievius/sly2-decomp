@@ -48,12 +48,12 @@ VOLATILE_OK = re.compile(r'volatile-ok:\s*\S')
 # The address is part of the pattern, so no other function can use the marker (docs/contributing/exceptions.md).
 VCALLMS_ABI_OK = re.compile(r'vcallms-abi-ok:\s*0x1D5808\b', re.IGNORECASE)
 BANNED = [
-    ('volatile', re.compile(r'(?<!asm )(?<!asm\t)\bvolatile\b')),  # not the `asm volatile` of a statement: the inline asm check covers those
+    ('volatile', re.compile(r'(?<!asm )(?<!asm\t)(?<!__asm__ )(?<!__asm__\t)\bvolatile\b')),  # not the `asm volatile` of a statement: the inline asm check covers those
     ('register pin', re.compile(r'\bregister\b[^;]*\basm\b|\basm\s*\(\s*"\$')),
 ]
 # An inline asm statement: `asm` where a statement starts. An asm label on a declaration (`CRef(const CRef &) asm("Name");`) is a rename, not code.
 BARE_DO_WHILE_ZERO = re.compile(r'\bwhile\s*\(\s*0\s*\)')  # AGENTS.md: `do { } while (0)` only as the body of a C macro
-ASM_STATEMENT = re.compile(r'(?:^|[;{}])\s*(?:__)?asm(?:__)?\b(?:\s+volatile\b)?\s*\(', re.MULTILINE)
+ASM_STATEMENT = re.compile(r'(?:^|[;{}])\s*(?:__)?asm(?:__)?\b(?:\s+(?:__)?volatile(?:__)?\b)?\s*\(', re.MULTILINE)
 
 
 def scan(text):

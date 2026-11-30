@@ -942,6 +942,11 @@ class RecordScanTests(unittest.TestCase):
     def test_a_volatile_pointer_to_a_hardware_register_is_allowed(self):
         self.assertEqual(record.scan('void f(void) { *(volatile unsigned *)0x1000E010 = 1; }\n'), [])
 
+    def test_gcc_spelled_asm_statements_are_inline_asm(self):
+        for statement in ('__asm__ __volatile__("");', '__asm__("" : "+r"(x));', 'asm volatile("");', '__asm__ volatile ("");'):
+            found = record.scan('void f(int x) {\n    ' + statement + '\n}\n')
+            self.assertEqual([what for _, what, _ in found], ['inline asm'], statement)
+
     def test_a_register_pin_and_an_empty_asm_are_flagged(self):
         pin = record.scan('void f(void) { register int x asm("$6"); }\n')
         empty = record.scan('void f(void) { asm volatile("" : "+r"(x)); }\n')
