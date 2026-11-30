@@ -6,6 +6,8 @@ what was tried, and the decision (2026-11-04): these functions are **permanent b
 [contributing/exceptions.md](../contributing/exceptions.md). Since 2026-11-11 a function with the compiler's frame whose VU0, MMI and
 system instructions are at most 10% of it (5% until 2026-11-12) is not a blocker: it is compiled C matched with the shared helpers of `include/ps2inline.h` and
 `include/vu0inline.h`, listed in `config/us/inline_functions.tsv` and counted as to-do ([inline-asm-helpers.md](inline-asm-helpers.md)).
+Since 2026-11-30 a frameless function whose special instructions are all system ones, and a function tagged only `marker` as hand-written, are judged
+by the same test (see the entries at the end of the decision list).
 
 ## The size of it
 
