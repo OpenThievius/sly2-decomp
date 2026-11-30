@@ -5286,6 +5286,12 @@ address	name	size	file	whole_file	symbol
 0X234350	func_00234350	556	sdk/fun_00234350.c		
 0X234580	func_00234580	52	sdk/fun_00234580.cpp		
 0X2345B8	func_002345B8	32	sdk/fun_002345b8.c		
+0X234F48	func_00234F48	124	sdk/fun_00234f48.c		
+0X235078	func_00235078	124	sdk/fun_00235078.c		
+0X235110	func_00235110	104	sdk/fun_00235110.c		
+0X235178	EnableIntc	104	sdk/EnableIntc.c		
+0X2351E0	func_002351E0	104	sdk/fun_002351e0.c		
+0X235248	func_00235248	104	sdk/fun_00235248.c		
 0X2352B0	func_002352B0	216	sdk/fun_002352b0.c		
 0X235388	func_00235388	236	sdk/fun_00235388.cpp		
 0X235780	func_00235780	56	sdk/fun_00235780.c		
@@ -5561,6 +5567,7 @@ address	name	size	file	whole_file	symbol
 0X24BF40	func_0024BF40	1056	sdk/fun_0024bf40.c		
 0X24C360	func_0024C360	192	sdk/fun_0024c360.cpp		
 0X24C420	func_0024C420	144	sdk/fun_0024c420.cpp		
+0X24CC90	func_0024CC90	212	unsorted/fun_0024cc90.c		
 0X24CD70	func_0024CD70	464	sdk/fun_0024cd70.c		
 0X24CF40	func_0024CF40	1704	sdk/fun_0024cf40.cpp		
 0X24D5E8	func_0024D5E8	7592	sdk/fun_0024d5e8.cpp		

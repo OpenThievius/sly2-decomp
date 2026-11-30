@@ -5286,6 +5286,12 @@ us_address	name	other_address	pair	score	addresses
 0x234350	func_00234350	0X234B98	same	0	ok
 0x234580	func_00234580	0X234DC8	same	0	ok
 0x2345B8	func_002345B8	0X234E00	same	0	ok
+0x234F48	func_00234F48	0X235788	same	0	ok
+0x235078	func_00235078	0X2358B8	same	0	ok
+0x235110	func_00235110	0X235950	same	0	ok
+0x235178	EnableIntc	0X2359B8	same	0	ok
+0x2351E0	func_002351E0	0X235A20	same	0	ok
+0x235248	func_00235248	0X235A88	same	0	ok
 0x2352B0	func_002352B0	0X235AF0	same	0	ok
 0x235388	func_00235388	0X235BC8	same	0	ok
 0x235780	func_00235780	0X235FC0	identical	0	ok
@@ -5561,6 +5567,7 @@ us_address	name	other_address	pair	score	addresses
 0x24BF40	func_0024BF40	0X24C988	same	0	ok
 0x24C360	func_0024C360	0X24CDA8	same	0	ok
 0x24C420	func_0024C420	0X24CE68	same	0	ok
+0x24CC90	func_0024CC90	0X24D6D8	identical	0	ok
 0x24CD70	func_0024CD70	0X24D7B8	identical	0	ok
 0x24CF40	func_0024CF40	0X24D988	same	0	ok
 0x24D5E8	func_0024D5E8	0X24E030	same	0	ok
