@@ -51,7 +51,7 @@ void func_001C68F0(DPRIZECHARM *pcharm, int dprizes)
         MSGSINK *psink = (MSGSINK *)pcharm->aoidploB[1].plo;
         if (psink) {
             SINKMSG loc;
-            int *msg = loc.aw;
+            sptr *msg = loc.aw;
             msg[0] = 1;
             msg[1] = (sptr)pcharm;
             psink->Notify(msg);

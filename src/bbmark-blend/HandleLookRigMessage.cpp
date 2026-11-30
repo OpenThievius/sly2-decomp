@@ -8,7 +8,7 @@ void HandleLookRigMessage(LOOKRIG *plookrig, s32 msgid, s32 *pv) {
     s32 messageKind;
     JT *pjt;
 
-    if ((msgid == 9) && (sender = pv[0], (sender == (s32)plookrig->phandle))) {
+    if ((msgid == 9) && (sender = pv[0], (((void **)pv)[0] == plookrig->phandle))) {
         messageKind = pv[2];
         switch (messageKind) {                      /* irregular */
         case 0x16E:

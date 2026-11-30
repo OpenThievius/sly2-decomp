@@ -319,11 +319,11 @@ void func_00149828(VOLBTN *pvolbtn) {
 
 struct Dst;
 
-void func_00200F58(Dst *, int, int, int);
+void func_00200F58(Dst *, int, int, sptr);
 
 Dst *FGetVolbtnPushObjectsWithinList(Dst *self, VOLBTN *src)
 {
-    func_00200F58(self, src->field_0x2C0, 0x2002, (s32)src->field_0x2C4);
+    func_00200F58(self, src->field_0x2C0, 0x2002, (sptr)src->field_0x2C4);
     return self;
 }
 

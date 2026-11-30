@@ -10,7 +10,7 @@ extern "C" CRef RefOpVector(int carg, CRef *aref, CFrame *pframe)
     refVector.SetTag(TAGK_Vector);
     float *pvec = (float *)refVector.m_tag.m_pvector;
     CPair *ppair;
-    if (carg > 0) ppair = (CPair *)aref[0].m_tag.m_n;
+    if (carg > 0) ppair = aref[0].m_tag.m_ppair;
     switch (carg) {
     case 0:
         pvec[2] = 0.0f;

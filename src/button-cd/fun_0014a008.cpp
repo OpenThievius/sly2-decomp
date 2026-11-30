@@ -1,5 +1,5 @@
 #include "alloc.h"
-struct PATH { u8 unknown_0x0[0x54]; int cnode; int anode; };
+struct PATH { u8 unknown_0x0[0x54]; int cnode; void *anode; };
 extern "C" void *CStackFrame_Construct(void *);
 extern "C" void CStackFrame_Destructor(void *, int);
 extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
@@ -14,10 +14,10 @@ void func_0014A008(PATH *path, void *bis)
     int align = 0x10;
     preq->cb = 0xC00;
     preq->cbAlign = align;
-    path->anode = (sptr)PvAllocStackClearImpl__Fi(preq);
+    path->anode = PvAllocStackClearImpl__Fi(preq);
     LoadLoFromBrx(path, bis);
     preq->cb = path->cnode * 0xC;
     preq->cbAlign = align;
-    path->anode = (sptr)PvAllocSwCopyImpl__FiPv(preq, (void *)path->anode);
+    path->anode = PvAllocSwCopyImpl__FiPv(preq, path->anode);
     CStackFrame_Destructor(frame, 2);
 }

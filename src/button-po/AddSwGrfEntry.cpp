@@ -19,9 +19,9 @@ void AddSwGrfEntry(SW *sw, LO *lo)
             }
         }
         sw->cgrfentryDead = 0;
-        sw->cgrfentry = dest - sw->agrfentry;
+        sw->cgrfentry = (int)(dest - sw->agrfentry);
         if (sw->pigrfentryRunning)
-            *sw->pigrfentryRunning = runningEntry - sw->agrfentry;
+            *sw->pigrfentryRunning = (int)(runningEntry - sw->agrfentry);
     }
     int index = sw->cgrfentry;
     sw->cgrfentry = index + 1;

@@ -121,7 +121,7 @@ s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format,
                         }
                     }
                     start = pointer + 1;
-                    length = bufferEnd - pointer;
+                    length = (s32)(bufferEnd - pointer);
                     break;
                 case 'x':
                     digits = "0123456789abcdef";
@@ -159,7 +159,7 @@ s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format,
                         } while (value);
                     }
                     start = pointer + 1;
-                    length = bufferEnd - pointer;
+                    length = (s32)(bufferEnd - pointer);
                     break;
                 case 'd':
                 case 'i':
@@ -197,7 +197,7 @@ s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format,
                         }
                     }
                     start = pointer + 1;
-                    length = bufferEnd - pointer;
+                    length = (s32)(bufferEnd - pointer);
                     break;
                 case 'u':
                     if (flags & FLAG_LONG) {
@@ -219,7 +219,7 @@ s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format,
                         } while (value);
                     }
                     start = pointer + 1;
-                    length = bufferEnd - pointer;
+                    length = (s32)(bufferEnd - pointer);
                     break;
                 case 'e':
                 case 'f':
@@ -264,7 +264,7 @@ s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format,
                     pointer = bufferEnd;
                     *pointer-- = value;
                     start = pointer + 1;
-                    length = bufferEnd - pointer;
+                    length = (s32)(bufferEnd - pointer);
                     break;
                 case 'p':
                     value = VA_ARG(arguments, u32);
@@ -284,7 +284,7 @@ s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format,
                     prefix[1] = 'x';
                     prefixLength = 2;
                     start = pointer + 1;
-                    length = bufferEnd - pointer;
+                    length = (s32)(bufferEnd - pointer);
                     break;
                 default:
                     if (*format == 0) {
@@ -295,7 +295,7 @@ s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format,
                     pointer = bufferEnd;
                     *pointer-- = *format;
                     start = pointer + 1;
-                    length = bufferEnd - pointer;
+                    length = (s32)(bufferEnd - pointer);
                     break;
                 }
             if (length < precision) {

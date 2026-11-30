@@ -17,13 +17,13 @@ struct JSG : LO {
         s32 cjsge;              /* the same word as a count of ajsge's records: PjsgeAllocJsg and CSeq_LoadFromBrx agree (CSeq_LoadFromBrx
                                    copies cjsge * 0x50 bytes); the shared name `phase` stays for the sources that use it */
     };
-    /* 0x54 */ s32 ajsge;       /* StartJsg passes it to PseqnodeNew; CSeq_LoadFromBrx, CSeq_Clone, PjsgeAllocJsg
-                                   keep an array of 0x50-byte records here (an address held in an s32) */
+    /* 0x54 */ void *ajsge;     /* StartJsg passes it to PseqnodeNew; CSeq_LoadFromBrx, CSeq_Clone, PjsgeAllocJsg
+                                   keep an array of 0x50-byte records here */
     /* 0x58 */ s32 cjsgeMax;    /* the capacity of ajsge: CSeq_LoadFromBrx, CSeq_Clone (cb = cjsgeMax * 0x50), PjsgeAllocJsg; InitJsg sets -1;
                                    fun_001e01c8 stores its argument (1 to 0x1FF) while phase < 2 */
     /* 0x5C */ DL dlSeqnode;    /* StartJsg asks FIsDlEmpty; StopJsg stops each node */
     u8 unknown_0x68[4];
-    /* 0x6C */ s32 psoSubject;  /* StartJsg stores its argument, StopJsg clears it */
+    /* 0x6C */ sptr psoSubject;  /* StartJsg stores its argument, StopJsg clears it */
     /* 0x70 */ f32 tRun;        /* StopJsg zeroes it */
     /* 0x74 */ s32 fRunning;    /* FIsJsgActive, StartJsg, StopJsg */
     /* 0x78 */ s32 fLatched;    /* StartJsg sets it after taking grf bit 2; StopJsg clears that bit when it is set */

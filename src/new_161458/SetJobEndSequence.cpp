@@ -1,7 +1,8 @@
 #include "types.h"
 #include "blot.h"
+#include "grfentry.h"
 struct OBJ {
-    u8 unknown_0x0[0x40]; int tagged;
+    u8 unknown_0x0[0x40]; sptr tagged;
     u8 unknown_0x44[0x68 - 0x44]; OBJ *owner;
     u8 unknown_0x6C[0x94 - 0x6C]; int cdeps; int *deps; u8 unknown_0x9C[4]; int cmembers; OBJ **members;
     u8 unknown_0xA8[0xB0 - 0xA8]; int seqA; int seqB; BLOT *vB8; BLOT *vBC; OBJ *pick; int state; float timer;
@@ -38,9 +39,9 @@ void SetJobEndSequence(OBJ *self, int arg1) {
         }
         func_001A6CA8(self, 1);
         {
-            int raw = self->tagged;
+            sptr raw = self->tagged;
             if ((raw ^ 1) & 1)
-                *(int *)raw = *(int *)raw | 0x102;
+                ((GRFENTRY *)raw)->grf |= 0x102;
             else
                 self->tagged = raw | 0x102;
         }
@@ -60,9 +61,9 @@ void SetJobEndSequence(OBJ *self, int arg1) {
         }
         func_001A6CA8(self, 2);
         {
-            int raw = self->tagged;
+            sptr raw = self->tagged;
             if ((raw ^ 1) & 1)
-                *(int *)raw = *(int *)raw & ~0x102;
+                ((GRFENTRY *)raw)->grf = (s32)((GRFENTRY *)raw)->grf & ~0x102;
             else
                 self->tagged = raw & ~0x102;
         }

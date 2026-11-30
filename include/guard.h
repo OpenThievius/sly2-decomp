@@ -181,8 +181,8 @@ struct SENSOR {
    B_003E145C by InitAlert. AddAlertGuard stores a guard in apguard[] and counts it, RemoveAlertGuard takes it out. */
 struct ALERT {
     /* 0x0 */ f32 tStart;       /* AddAlertGuard stores the game time when the first guard joins */
-    u8 unknown_0x4[0x4];
-    /* 0x8 */ s32 field_0x8;    /* InitAlert: -1 */
+    /* 0x4 */ f32 tState;       /* SetAlertState: the time of the last state change */
+    /* 0x8 */ s32 field_0x8;    /* InitAlert: -1; SetAlertState stores the state */
     /* 0xC */ struct LO *palo;  /* InitAlert: its second argument, the object PalertFind searches for; func_0017C3E8 and func_0017C550 read it */
     /* 0x10 */ s32 field_0x10;  /* InitAlert: -1 */
     /* 0x14 */ f32 field_0x14;  /* InitAlert: 1.0 */

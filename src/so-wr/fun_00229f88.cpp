@@ -1,4 +1,5 @@
 #include "so.h"
+#include "grfentry.h"
 
 struct SOWATCH : SO {
     /* 0x150 */ u8 unknown_0x150[0x1C];
@@ -12,7 +13,7 @@ static inline void ClearGrf(LO *plo, unsigned mask)
 {
     unsigned g = plo->grfSw;
     if (((g ^ 1) & 1) != 0)
-        *(unsigned *)g &= ~mask;
+        plo->pgrfentry->grf &= ~mask;
     else
         plo->grfSw = g & ~mask;
 }

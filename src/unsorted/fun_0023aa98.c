@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-void func_0023AA98(int *source, int *target)
+struct TARGETVIEW {
+    unsigned char unknown_0x0[0x1C];
+    int *aslot;
+};
+void func_0023AA98(int *source, struct TARGETVIEW *target)
 {
-    ((int *)target[7])[source[4]] = source[5];
+    target->aslot[source[4]] = source[5];
 }

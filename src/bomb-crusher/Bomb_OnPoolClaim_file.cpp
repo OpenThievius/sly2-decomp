@@ -38,7 +38,7 @@ extern "C" s32 FIgnoreBombIntersection(BOMB *bomb, BOMB *other) {
 
     result = FIgnoreSoIntersection();
     owner = bomb->pbombOwner;
-    if (*(s32 *)other->proot == *(s32 *)owner->proot) {
+    if (*(s32 *)other->prootEntry == *(s32 *)owner->prootEntry) {
         result = IMax(result, 1);
     }
     return result;

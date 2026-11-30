@@ -20,9 +20,9 @@ extern "C" void RemoveSoLoHierarchy(SO *pso)
     pso->duFade = 0.0f;
     pso->uFade = 1.0f;
     PHYS *pphys = pso->pphys;
-    int hasXr = 0;
+    LINK *hasXr = 0;
     if (pphys != 0) {
-        hasXr = (sptr)pphys->plink;
+        hasXr = pphys->plink;
     }
     if (hasXr != 0) {
         CancelSwCallbacks(&B_003DD490, 3, pso, RO_002A8270.v, 0);

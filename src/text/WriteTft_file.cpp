@@ -118,7 +118,7 @@ int CchOstrmPrintf(OSTRM *postrm, char *format, char *va)
     if (*(unsigned char *)format != 0) {
         do {
             char *percent = strchr_21EAC8(format, '%');
-            int literal = percent - format;
+            int literal = (int)(percent - format);
             if (percent == 0) {
                 literal = strlen_21EAC8(format);
                 percent = format + literal;

@@ -32,25 +32,25 @@ SAA *func_001ED7A8(SAA *owner, CBinaryInputStream *stream)
 }
 
 extern "C" {
-s32 AppendSlEntry(s32 *, s32);              /* extern */
+s32 AppendSlEntry(s32 *, void *);              /* extern */
 
-s32 ClearSl(s32);                               /* extern */
+s32 ClearSl(void *);                               /* extern */
 
-s32 ClearSle(s32);                              /* extern */
+s32 ClearSle(void *);                              /* extern */
 
-s32 CopyAb__FPvT0Ui_1ED850(s32, void *, s32);          /* extern */
+s32 CopyAb__FPvT0Ui_1ED850(void *, void *, s32);          /* extern */
 
 extern s32 B_003E159C;
 
-s32 func_001ED850(BASIC *pobj) {
-    s32 temp_v0;
+void *func_001ED850(BASIC *pobj) {
+    void *temp_v0;
     struct CLASSINFO *pclassinfo;
 
     pclassinfo = pobj->Slot6();
-    temp_v0 = (s32)pclassinfo->pfnCreate();
+    temp_v0 = pclassinfo->pfnCreate();
     CopyAb__FPvT0Ui_1ED850(temp_v0, pobj, pclassinfo->cb);
-    ClearSl(temp_v0 + 0x34);
-    ClearSle(temp_v0 + 0x40);
+    ClearSl((char *)temp_v0 + 0x34);
+    ClearSle((char *)temp_v0 + 0x40);
     AppendSlEntry(&B_003E159C, temp_v0);
     return temp_v0;
 }
@@ -81,7 +81,7 @@ struct SAAF {
 
 extern "C" void AppendSlEntry_1ED8E0(s32 *, SAA *);
 
-extern "C" void InitSl(s32, s32);
+extern "C" void InitSl(SL *, s32);
 
 extern "C" s32 PrependSlEntry(s32 *, SAA *);
 
@@ -92,7 +92,7 @@ extern "C" void InitSaa(SAA *saa, SAAF *saaf) {
     saa->field_0x18 = saaf->field_0x4;
     saa->field_0x20 = saaf->field_0x8;
     saa->cframe = saaf->field_0xA;
-    InitSl((sptr)&saa->sl, 0x10);
+    InitSl(&saa->sl, 0x10);
     if (saa->owner == 0) {
         PrependSlEntry(&B_003E159C, saa);
         return;

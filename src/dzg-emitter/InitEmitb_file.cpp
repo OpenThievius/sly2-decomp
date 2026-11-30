@@ -85,8 +85,7 @@ void InitEmitter(EMITTER *pemitter)
     func_001A6CA8(pemitter, 0);
     unsigned grfSw = pemitter->grfSw;
     if (((grfSw ^ 1) & 1) != 0) {
-        unsigned *pu = (unsigned *)grfSw;
-        *pu = *pu | 2;
+        pemitter->pgrfentry->grf |= 2;
     } else {
         pemitter->grfSw = grfSw | 2;
     }
@@ -228,19 +227,19 @@ extern "C" void CEmitter_PostLoad(EMITTER *pemitter)
         AppendDlEntry(&ptarget->dlSrc, pemitter);
         int flags = pemitter->grfSw;
         if (((flags ^ 1) & 1) != 0)
-            *(int *)flags &= ~2;
+            pemitter->pgrfentry->grf = (s32)pemitter->pgrfentry->grf & ~2;
         else
             pemitter->grfSw = flags & ~2;
     }
 }
 
 extern "C" {
-void func_001A58D0(EMITTER *, s32, s32); /* extern */
+void func_001A58D0(EMITTER *, LO *, s32); /* extern */
 
-s32 func_001A5BF0(s32); /* extern */
+LO *func_001A5BF0(LO *); /* extern */
 
 void AttachEmitterToReference(EMITTER *emitter) {
-    func_001A58D0(emitter, func_001A5BF0((s32)emitter->pemitb->pinfo->plo), 0);
+    func_001A58D0(emitter, func_001A5BF0(emitter->pemitb->pinfo->plo), 0);
 }
 }
 
@@ -908,8 +907,8 @@ void LoadExplgFromBrx(EXPLG *pexplg, void *pbis)
 }
 
 extern "C" {
-s32 func_0015C310(EMITTER *emitter, s32 *out) {
-    *out = (s32)emitter->pemitb;
+s32 func_0015C310(EMITTER *emitter, EMITB **out) {
+    *out = emitter->pemitb;
     return emitter->ensured;
 }
 }

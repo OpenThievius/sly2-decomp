@@ -130,7 +130,7 @@ void func_0014B468(STEPGUARD *pguard, LO *plo)
     memset(&cmd, 0, 0x70);
     GOALBRAIN *pbrain = (GOALBRAIN *)func_00205458(pguard, 0x9C);
     if (plo) {
-        cmd.args.arg = (s32)plo;
+        cmd.args.arg = (sptr)plo;
         cmd.type = 0xE;
         GoalBrain_SetCommand(pbrain, &cmd);
     } else {

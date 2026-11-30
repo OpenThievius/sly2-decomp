@@ -47,17 +47,17 @@ extern "C" CRef RefOpScheduleCallback(int carg, CRef *aref, CFrame *pframe)
     void *pproc = (void *)aref[1].m_tag.m_n;
     PairHandle handle(PpairNew());
     bevy_splice_value_list_ref(&handle.p->ref, PpairNew());
-    CPair *form = (CPair *)handle.p->ref.m_tag.m_n;
+    CPair *form = handle.p->ref.m_tag.m_ppair;
     CRef_SetProc(&form->ref, pproc);
     if (carg > 2) {
         CPair *tail = form;
-        for (CPair *arg = (CPair *)aref[2].m_tag.m_n; arg != 0; arg = arg->next) {
+        for (CPair *arg = aref[2].m_tag.m_ppair; arg != 0; arg = arg->next) {
             CPair *tmp = PpairNew();
             PairHandle_Assign(&tail->next, tmp);
             tail = tail->next;
             CRef *prefTail = &tail->ref;
             bevy_splice_value_list_ref(prefTail, PpairNew());
-            CPair *quote = (CPair *)prefTail->m_tag.m_n;
+            CPair *quote = prefTail->m_tag.m_ppair;
             CRef *prefQuote = &quote->ref;
             prefQuote->Decref();
             SetTag__4CRef4TAGK(prefQuote, 0x12);

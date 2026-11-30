@@ -21,9 +21,9 @@ struct ParseWorkspace {
     s64 trailer;
 };
 EHFDE *func_0023F850(unsigned);
-unsigned func_0023F938(EHFDE *, ParseState *);
-unsigned func_0023FA40(unsigned, ParseResult *, ParseState *, unsigned *);
-int func_0023F240(unsigned, int *);
+uptr func_0023F938(EHFDE *, ParseState *);
+uptr func_0023FA40(uptr, ParseResult *, ParseState *, unsigned *);
+int func_0023F240(uptr, int *);
 void *memset(void *, int, unsigned);
 
 ParseResult *func_0023FE78(unsigned limit, ParseResult *output)
@@ -35,7 +35,7 @@ ParseResult *func_0023FE78(unsigned limit, ParseResult *output)
     EHFDE *chunk = func_0023F850(limit);
     if (chunk == 0)
         return 0;
-    unsigned cursor = func_0023F938(chunk, &state);
+    uptr cursor = func_0023F938(chunk, &state);
     if (cursor == 0)
         return 0;
     memset(&workspace, 0, sizeof(ParseWorkspace));

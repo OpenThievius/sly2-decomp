@@ -3,7 +3,7 @@ extern "C" {
 struct Segment_23F710 {
     int low;
     int high;
-    int single;
+    sptr single;
     int **list;
     int count;
 };
@@ -15,8 +15,8 @@ struct Builder_23F710 {
     unsigned int low;
     int high;
 };
-int func_0023F640(int);
-void func_0023F688(int, Builder_23F710 *, unsigned int *, int *);
+int func_0023F640(sptr);
+void func_0023F688(sptr, Builder_23F710 *, unsigned int *, int *);
 int *func_0023F3D8(Builder_23F710 *, int);
 void *malloc(int);
 void func_0023F710(Segment_23F710 *segment) {

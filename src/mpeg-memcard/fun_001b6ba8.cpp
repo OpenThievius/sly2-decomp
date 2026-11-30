@@ -4,7 +4,7 @@
 #include "sly2.h"
 #include "murray.h"
 #include "joy.h"
-extern "C" int FAsegaGone(int);
+extern "C" int FAsegaGone(ASEGA *);
 extern "C" int FJtStuck(MURRAY *, void *, float);
 extern "C" void SetMurrayState(MURRAY *, int);
 extern "C" QW SetVectorCylind__FP6VECTORfff(float, float, float);
@@ -17,7 +17,7 @@ extern "C" void func_001B6BA8(MURRAY *pmurray)
     int flops;
     for (;;) {
         int flopsStart = pmurray->field_0x13D8;
-        if (pmurray->field_0x1030 == 0 || FAsegaGone((int)pmurray->field_0x1030)) {
+        if (pmurray->field_0x1030 == 0 || FAsegaGone((ASEGA *)pmurray->field_0x1030)) {
             SetMurrayState(pmurray, 0);
         } else if (pmurray->field_0x13D8 == 1) {
             if (pmurray->field_0x13E4 != 0) {

@@ -11,7 +11,7 @@ void RemoveSensorLo(SENSOR *sensor, LO *plo) {
     if (entry != 0) {
         SetSensorEntryState(sensor, entry, 0);
         sensor->centry = sensor->centry - 1;
-        memmove(entry, entry + 1, (sensor->aentry + sensor->centry - entry) * sizeof(SENSORENTRY));
+        memmove(entry, entry + 1, (int)(sensor->aentry + sensor->centry - entry) * sizeof(SENSORENTRY));
     }
 }
 

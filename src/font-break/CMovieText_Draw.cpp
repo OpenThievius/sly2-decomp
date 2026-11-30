@@ -80,7 +80,7 @@ void CMovieText_Draw(MT *pmt, ARGS *pargs, int arg2)
         AddDirect(&g_2dea28, B_002DF010, 0x25);
         AddFlush(&g_2dea28);
         PadEnd(&g_2dea28);
-        *tag = *tag | (((sptr)g_2dea28.pwCur - (sptr)tag) >> 4) - 1;
+        *tag = *tag | (int)((((sptr)g_2dea28.pwCur - (sptr)tag) >> 4) - 1);
         *(s64 *)g_2dea28.pwCur = 0x60000000;
         g_2dea28.pwCur += 4;
         PKT *p = OnGameLoad__FP4GAME();

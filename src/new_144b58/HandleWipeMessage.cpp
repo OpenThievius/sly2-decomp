@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "wipe.h"
-struct MSGARGS { int unk0; int unk4; int msg; };
+struct MSGARGS { void *unk0; int unk4; int msg; };
 extern "C" void HandleLoMessage(WIPE *, int, MSGARGS *);
 extern "C" void SetWipeState(WIPE *, int);
 
@@ -8,7 +8,7 @@ void HandleWipeMessage(WIPE *wipe, int msgid, MSGARGS *args)
 {
     HandleLoMessage(wipe, msgid, args);
     if (msgid != 9) return;
-    if (args->unk0 != (int)wipe->pasega) return;
+    if (args->unk0 != wipe->pasega) return;
     switch (args->msg) {
     case 0x5FB: wipe->field_0x164 = 1; break;
     case 0x5FC: wipe->field_0x164 = 0; break;

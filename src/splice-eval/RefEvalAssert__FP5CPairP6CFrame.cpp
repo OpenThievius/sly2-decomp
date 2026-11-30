@@ -12,11 +12,11 @@ extern "C" CRef RefEvalAssert__FP5CPairP6CFrame(CPair *ppair, CFrame *pframe)
 {
     CRef refResult;
     refResult.m_tagk = TAGK_Nil;
-    CPair *pexpr = ((CPair *)ppair->ref.m_tag.m_n)->next;
+    CPair *pexpr = ppair->ref.m_tag.m_ppair->next;
     CPair *pmessage = pexpr->next;
     refResult = RefEval(pexpr, pframe);
     if (refResult.m_tag.m_n == 0) {
-        CPair *pmessageNext = ((CPair *)pmessage->ref.m_tag.m_n)->next;
+        CPair *pmessageNext = pmessage->ref.m_tag.m_ppair->next;
         printf("Splice assert: ");
         RefOpPrint(1, &pmessageNext->ref, pframe);
     }

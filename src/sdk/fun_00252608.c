@@ -16,8 +16,8 @@ void func_00252608(MPEGDEC *decoder)
     count = decoder->buffers[index].blockCount;
     tag = (u64 *)(EE_PHYSICAL((uptr)D_451E80) | 0x20000000);
     for (slot = 0; slot < count; slot++) {
-        unsigned first = (unsigned)decoder->buffers[index].upper[slot];
-        unsigned second = (unsigned)decoder->buffers[index].lower[slot];
+        uptr first = (uptr)decoder->buffers[index].upper[slot];
+        uptr second = (uptr)decoder->buffers[index].lower[slot];
         u64 head = ((u64)EE_PHYSICAL(first) << 32) | 0x30000000UL;
         u64 last = (slot == count - 1) ? 0 : 3;
         u64 tail = ((u64)EE_PHYSICAL(second) << 32) | (last << 28);
@@ -29,8 +29,8 @@ void func_00252608(MPEGDEC *decoder)
     }
     flag = func_00239450();
     MemoryBarrier();
-    EE_REGISTER(volatile unsigned, 0x1000D480) = (unsigned)decoder->buffers[decoder->bufferIndex].base;
-    EE_REGISTER(volatile unsigned, 0x1000D430) = (uptr)D_451E80;
+    EE_REGISTER(volatile unsigned, 0x1000D480) = (unsigned)DMA_ADDRESS(decoder->buffers[decoder->bufferIndex].base);
+    EE_REGISTER(volatile unsigned, 0x1000D430) = (unsigned)DMA_ADDRESS(D_451E80);
     EE_REGISTER(volatile unsigned, 0x1000D420) = 0;
     EE_REGISTER(volatile unsigned, 0x1000D400) = 0x105;
     if (flag) {

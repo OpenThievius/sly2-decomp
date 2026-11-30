@@ -24,7 +24,7 @@ struct MURRAY : JT {
     /* 0x13E0 */ struct ASEG *pasegState3; /* SetMurrayState, state 3 (key 0x1A1); pasegState3Gadget replaces it when field_0x13E8 is set */
     /* 0x13E4 */ s32 field_0x13E4; /* func_001B6BA8 */
     /* 0x13E8 */ s32 field_0x13E8; /* UseMurrayGadget (100) sets 1 */
-    /* 0x13EC */ s32 field_0x13EC; /* UpdateMurrayActive (from UpdateMurray, slot 16) */
+    /* 0x13EC */ struct SO *field_0x13EC; /* UpdateMurrayActive (from UpdateMurray, slot 16) */
     /* 0x13F0 */ struct LO *ploCarried; /* what Murray carries: SetMurrayMode (88), SetMurrayAnimBase (90), func_001B81B8 (87) */
     /* 0x13F4 */ s32 field_0x13F4; /* SetMurrayLiftState sets it, DetachMurrayObject clears it */
     /* 0x13F8 */ s32 field_0x13F8; /* as 0x13F4 */

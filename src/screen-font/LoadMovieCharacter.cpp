@@ -8,7 +8,9 @@ struct M3 { float mat[3][4]; } __attribute__((aligned(16)));
 #include "alloc.h"
 struct PRIM { int w0; int w4; int colour; unsigned char cvtx; char p0[3]; int cslot; unsigned char b14; char p1[3]; short *axy; unsigned char hasBytes; char p2[3]; unsigned char *abyte; };
 struct BATCH { int cprim; int cslot; int cvtx; PRIM *pfirst; PRIM *pend; };
-struct CHAR { int id; int kind; void *owner; u8 unknown_0xC[4]; union { struct { unsigned short cprim; unsigned short cbatch; int cvtxTotal; int cqw; int pk; } shape; float f[13]; int i[13]; } u; };
+struct CHAR { int id; int kind; void *owner; u8 unknown_0xC[4]; union { struct { unsigned short cprim; unsigned short cbatch; int cvtxTotal; int cqw; int pk; } shape; float f[13]; int i[13];
+    struct { int field0; int field1; int cfloat; float *afloat; int ccode; unsigned *acode; } dict;
+    struct { float f[8]; unsigned short cvtx; unsigned short padA; void *pdata; } blob; } u; };
 struct SVEC { short x, y; };
 struct B8 { char b[8]; };
 struct PL { s64 v; } __attribute__((packed));
@@ -87,14 +89,14 @@ void LoadMovieCharacter(BLOT *const pblot, Bis *pbis, void *owner, int cchar, ch
         D_002C40A4 = 1;
         LoadMovieDictionary(pblot, pbis, owner, &pchar->u.i[0], &pchar->u.i[1]);
         pchar->u.i[4] = pbis->U32Read();
-        pchar->u.i[5] = (int)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pchar->u.i[4] << 2, 0x13);
+        pchar->u.dict.acode = (unsigned *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pchar->u.i[4] << 2, 0x13);
         for (int icode = 0; icode < pchar->u.i[4]; icode++)
-            ((unsigned *)pchar->u.i[5])[icode] = pbis->U32Read();
+            pchar->u.dict.acode[icode] = pbis->U32Read();
         pchar->u.i[2] = pbis->U32Read();
-        pchar->u.i[3] = (int)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pchar->u.i[2] << 2, 0x13);
+        pchar->u.dict.afloat = (float *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pchar->u.i[2] << 2, 0x13);
         int i;
         for (i = 0; i < pchar->u.i[2]; i++)
-            ((float *)pchar->u.i[3])[i] = pbis->F32Read();
+            pchar->u.dict.afloat[i] = pbis->F32Read();
         D_002C40A4 = 0;
         break;
     case 3: {
@@ -122,7 +124,7 @@ void LoadMovieCharacter(BLOT *const pblot, Bis *pbis, void *owner, int cchar, ch
         Store2x3(&pchar->u.f[0], mat);
         *(unsigned short *)&pchar->u.i[8] = pbis->U16Read();
         void *pv = PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, *(unsigned short *)&pchar->u.i[8] * 0x18, 0x14);
-        pchar->u.i[9] = (int)pv;
+        pchar->u.blob.pdata = pv;
         CBinaryInputStream_Read_thunk(pbis, *(unsigned short *)&pchar->u.i[8] * 0x18, pv);
         break;
     }

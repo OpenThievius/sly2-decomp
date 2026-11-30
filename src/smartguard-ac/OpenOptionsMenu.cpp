@@ -36,9 +36,9 @@ void OpenOptionsMenu(PAUSEITEM *caller)
         source++;
     } while (index < 11);
     if (caller) {
-        func_001AF390(&B_003D9ED0, dest - B_002F6470, B_002F6470);
+        func_001AF390(&B_003D9ED0, (int)(dest - B_002F6470), B_002F6470);
         caller->grf |= 2;
     } else {
-        PauseMenu_Push(&B_003D9ED0, dest - B_002F6470, B_002F6470, B_003D9ED0.pblot, &D_002BFD38);
+        PauseMenu_Push(&B_003D9ED0, (int)(dest - B_002F6470), B_002F6470, B_003D9ED0.pblot, &D_002BFD38);
     }
 }

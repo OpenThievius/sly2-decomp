@@ -22,10 +22,10 @@ void RefuseTaskState(TASK *task, s32 state) {
     if (FTaskRunning(task)) {
         B_002DEB30.arg = local;
         bevy_camera_follow_activity(&B_002DEB30, 0x27, task);
-        task->HandleSpliceEvent(0x12, 0, 1, (s32)args, 0);
+        task->HandleSpliceEvent(0x12, 0, 1, (sptr)args, 0);
     }
     JOB *job = task->job;
     if (job != 0 && FJobRunning(job)) {
-        task->job->HandleSpliceEvent(0x12, 0, 1, (s32)args, 0);
+        task->job->HandleSpliceEvent(0x12, 0, 1, (sptr)args, 0);
     }
 }

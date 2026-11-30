@@ -17,7 +17,7 @@ void PostJtLoadPipe(void *);
 int CploFindSwObjects_thunk(SW *, int, int, void *, int, void **);
 void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
 void bevy_player_p18_gadget_refill(void *, int);
-int PalertEnsure(void *);
+void *PalertEnsure(void *);
 void SetSoMass__FP2SOf(void *, float);
 QW PosLoWorld(void *);
 QW *PmatLoWorld(void *);

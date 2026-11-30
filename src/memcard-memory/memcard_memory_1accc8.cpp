@@ -313,7 +313,7 @@ extern "C" void func_001AD538(void)
             break;
         case 25:
             if (B_002E65E0_1AD538.pslotCur != 0)
-                entry->iitemCur = B_002E65E0_1AD538.pslotCur - B_002E65E0_1AD538.aslot;
+                entry->iitemCur = (int)(B_002E65E0_1AD538.pslotCur - B_002E65E0_1AD538.aslot);
             break;
         }
     }

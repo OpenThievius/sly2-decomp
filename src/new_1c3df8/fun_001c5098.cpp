@@ -13,7 +13,7 @@ void func_001C5098(DPRIZE *pdprize, int msgid, SMAMSG *pmsg)
             if (pmsg->event == 0x186) {
                 MSGSINK *psink = (MSGSINK *)pdprize->aoidploB[2].plo;
                 if (psink) {
-                    int amsg[16];
+                    sptr amsg[16];
                     amsg[0] = 1;
                     amsg[1] = (sptr)pdprize;
                     psink->Notify(amsg);

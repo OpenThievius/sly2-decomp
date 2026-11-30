@@ -5,6 +5,6 @@ struct FOCUSOWNER {
     struct FOCUS *pfocus;
 };
 
-s32 func_00221958(struct FOCUSOWNER *owner) {
-    return (s32)owner->pfocus;
+struct FOCUS *func_00221958(struct FOCUSOWNER *owner) {
+    return owner->pfocus;
 }

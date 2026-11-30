@@ -48,7 +48,10 @@ struct AMB : AMBBASE {
     /* 0x50 */ u16 grf;                 /* SetAmbGrf; StartAmb, UpdateAmb */
     /* 0x52 */ u16 fPending;            /* OnAmbVoiceStarted clears it; StartAmb sets it, UpdateAmb (retail loads it with lhu: unsigned) */
     u8 unknown_0x54[0xC];
-    /* 0x60 */ s32 sfxid;               /* InitAmb sets it; StartAmb */
+    /* 0x60 */ union {
+        s32 sfxid;                   /* InitAmb sets it; StartAmb */
+        void *pstreamRecord;         /* a stream emitter holds the SNDENT record of its stream here (UpdateSnd, StopStream, InitStreamAmb) */
+    };
     u8 unknown_0x64[4];
     /* 0x68 */ u64 played;              /* func_001FC878 adds the elapsed clock ticks while the emitter is unpaused and its start flag is clear */
 };

@@ -24,11 +24,11 @@ extern "C" PairHandle *func_00121578(PairHandle *pret, CRef **pprefCallee, CRef 
     PairHandle_Init(&outer, PpairNew());
     CRef *prefOuter = &outer.p->ref;
     bevy_splice_value_list_ref(prefOuter, PpairNew());
-    CPair *call = (CPair *)outer.p->ref.m_tag.m_n;
+    CPair *call = outer.p->ref.m_tag.m_ppair;
     CRef *prefCall = &call->ref;
     bevy_splice_value_list_ref(prefCall, PpairNew());
     tmp = PpairNew(); PairHandle_Assign(&call->next, tmp);
-    CPair *callee = (CPair *)prefCall->m_tag.m_n;
+    CPair *callee = prefCall->m_tag.m_ppair;
     CRef *prefCallee = &callee->ref;
     CRef_Destruct(prefCallee);
     SetTag__4CRef4TAGK(prefCallee, 0x12);
@@ -36,7 +36,7 @@ extern "C" PairHandle *func_00121578(PairHandle *pret, CRef **pprefCallee, CRef 
     *pprefCallee = &callee->next->ref;
     CRef *prefArgForm = &call->next->ref;
     bevy_splice_value_list_ref(prefArgForm, PpairNew());
-    CPair *arg = (CPair *)prefArgForm->m_tag.m_n;
+    CPair *arg = prefArgForm->m_tag.m_ppair;
     CRef *prefArg = &arg->ref;
     CRef_Destruct(prefArg);
     SetTag__4CRef4TAGK(prefArg, 0x12);

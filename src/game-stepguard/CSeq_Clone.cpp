@@ -6,10 +6,10 @@ extern "C" void CSeq_Clone(JSG *seq)
 {
     CLo_Clone(seq);
     if (seq->fOwnsAjsge != 0) {
-        void *src = (void *)seq->ajsge;
+        void *src = seq->ajsge;
         ALLOCREQ req;
         req.cb = seq->cjsgeMax * 0x50;
         req.cbAlign = 0x10;
-        seq->ajsge = (sptr)PvAllocSwCopyImpl__FiPv(&req, src);
+        seq->ajsge = PvAllocSwCopyImpl__FiPv(&req, src);
     }
 }

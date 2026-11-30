@@ -11,7 +11,7 @@ extern "C" void UnsubscribeLoObject(LO *plo, LO *ploTarget);
 extern "C" void SubscribeLoObject(LO *plo, LO *ploTarget);
 extern "C" void Goal_Pop(GOAL **ppgoal);
 extern "C" GOAL *func_00205438(STEPGUARD *pguard, int classId);
-extern "C" void func_0020AC28(STEPGUARD *pguard, XF *paim, int pxfLookFrom, QW vecLook);
+extern "C" void func_0020AC28(STEPGUARD *pguard, XF *paim, void *pxfLookFrom, QW vecLook);
 extern "C" void func_001EF038(GOALREACT *goal);
 extern "C" void func_00175488(GOALREACT *goal, int state)
 {
@@ -35,7 +35,7 @@ extern "C" void func_00175488(GOALREACT *goal, int state)
         if (goal->pxf->pxfParent != 0) {
             MATRIX4 pose;
             void *pvPose = goal->ptarget->Slot32(&pose);
-            func_0020AC28(GOAL_GUARD(goal), goal->pxf, (int)pvPose, pose.row[3]);
+            func_0020AC28(GOAL_GUARD(goal), goal->pxf, pvPose, pose.row[3]);
         }
         look->Activate();
         break;

@@ -69,7 +69,7 @@ struct ACTASEG {
 
 struct ACT1 {
     struct ACT act;
-    /* 0x1C */ s32 field_0x1C;
+    /* 0x1C */ struct XF *pxfSource; /* func_00186610 keeps the transform it mirrors here, func_00186640 puts it back */
     /* 0x20 */ QW posTarget;       /* LoadAloFromBrx: the dof value at load time; func_0012DC18 sets it; func_0012D088 (slot 4)
                                       copies it to XF::posGoal, func_0012D0D8 (slot 5) returns it */
 };

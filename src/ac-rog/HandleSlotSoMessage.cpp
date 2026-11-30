@@ -16,7 +16,7 @@ extern "C" void HandleSlotSoMessage(SLOTSO *pslotso, int msgid, ACT *pact)
 {
     HandleLoMessage(pslotso, msgid, pact);
     if (msgid == 2 && pact == pslotso->pactAnim) {
-        if (pact->field_0x14 == (s32)pslotso->aslot[3].paseg) {
+        if (pact->field_0x14 == (sptr)pslotso->aslot[3].paseg) {
             SetSlotSoState(pslotso, 4);
         }
     }

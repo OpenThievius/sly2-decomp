@@ -72,7 +72,7 @@ void CAry_Reserve(CAry *ary, int needed)
     }
 }
 
-extern "C" int memcpy(int, int, int);
+extern "C" int memcpy(void *, int, int);
 
 void func_00116E30(CAry *ary, int arg1, int arg2)
 {
@@ -80,7 +80,7 @@ void func_00116E30(CAry *ary, int arg1, int arg2)
 
     CAry_Reserve(ary, ary->count + arg2);
     temp_v0 = ary->elemSize;
-    memcpy((int)ary->data + (temp_v0 * ary->count), arg1, temp_v0 * arg2);
+    memcpy((char *)ary->data + (temp_v0 * ary->count), arg1, temp_v0 * arg2);
     ary->count = ary->count + arg2;
 }
 

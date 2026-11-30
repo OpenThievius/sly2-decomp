@@ -1257,7 +1257,7 @@ static inline unsigned GrfSw(LO *psw)
     unsigned grf = psw->grfSw;
     unsigned grfT;
     if (!(grf & 1))
-        grfT = *(unsigned *)grf;
+        grfT = *(unsigned *)(uptr)grf;
     else
         grfT = grf;
     return grfT;
@@ -1354,7 +1354,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         void *pparams = &prec->arg[0].n;
         RP(pseqnode->psw, 0x68) = pseqnode;
         LO *psw = pseqnode->psw;
-        psw->HandleSpliceEvent(4, 0, 1, (int)&pparams, 0);
+        psw->HandleSpliceEvent(4, 0, 1, (sptr)&pparams, 0);
         RP(pseqnode->psw, 0x68) = 0;
         break;
     }
@@ -1435,14 +1435,14 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
             LO *psw = pseqnode->psw;
             int grf = psw->grfSw;
             if ((grf ^ 1) & 1)
-                *(int *)grf |= 0x100;
+                *(int *)(sptr)grf |= 0x100;
             else
                 psw->grfSw = grf | 0x100;
         } else {
             LO *psw = pseqnode->psw;
             int grf = psw->grfSw;
             if ((grf ^ 1) & 1)
-                *(int *)grf &= ~0x100;
+                *(int *)(sptr)grf &= ~0x100;
             else
                 psw->grfSw = grf & ~0x100;
         }
@@ -3352,7 +3352,7 @@ struct SEQNODE_1E5AE0 {
     /* 0x10 */ s32 cref;
     /* 0x14 */ OWNER *powner;     /* SEQNODE::psw */
     /* 0x18 */ OWNER *pownerRoot; /* SEQNODE::ploCtx */
-    /* 0x1C */ int plo;           /* SEQNODE::plo1C */
+    /* 0x1C */ LO *plo;           /* SEQNODE::plo1C */
     /* 0x20 */ LO *plo20;         /* SEQNODE::plo20 */
     /* 0x24 */ LO *psubject;      /* SEQNODE::psubject */
     /* 0x28 */ JSGE *prec;        /* SEQNODE::precFirst */
@@ -3424,7 +3424,7 @@ SEQNODE_1E5AE0 *PseqnodeNew(OWNER *powner, JSGE *prec, SEQNODE_1E5AE0 *pparent)
         pseqnode->pownerRoot = powner;
     int oid = prec->arg[0].n;
     if (oid != -1)
-        pseqnode->plo = (sptr)PloFindSwObject_thunk_1E5AE0(&B_003DD490_1E5AE0, 5, oid, 0);
+        pseqnode->plo = (LO *)PloFindSwObject_thunk_1E5AE0(&B_003DD490_1E5AE0, 5, oid, 0);
     pseqnode->prec = prec;
     DL *pdl = &powner->dlSeqnode;
     JSGE *precLast = &powner->arec[powner->crec - 1];

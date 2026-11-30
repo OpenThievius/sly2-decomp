@@ -31,7 +31,7 @@ void SetCoinState(COIN *coin, int state)
         if (psink) {
             SINKMSG notice;
             notice.aw[0] = state;
-            notice.aw[1] = (int)coin;
+            notice.words.psource = coin;
             psink->Notify(notice.aw);
         }
         state = 2;

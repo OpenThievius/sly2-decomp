@@ -78,6 +78,6 @@ int CchAchFromDouble__FPciP3TFTd(char *pch, int cch, TFT *ptft, double d)
             expFirst = (expFirst % divisor) * 10;
         } while (i >= 0);
     }
-    return pchCur - pch;
+    return (int)(pchCur - pch);
 }
 }

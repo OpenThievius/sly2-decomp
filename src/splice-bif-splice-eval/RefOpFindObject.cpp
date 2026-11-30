@@ -4,16 +4,16 @@ struct CFrame;
 #include "sw.h"
 struct CPair { int pad0; int pad4; CRef ref; };
 extern SW B_003DD490;
-extern "C" int PloFindSwObject(SW *, int, int, LO *, SCOPE *);
+extern "C" LO *PloFindSwObject(SW *, int, int, LO *, SCOPE *);
 
 CRef RefOpFindObject(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
-    LO *basis = (LO *)aref[1].m_tag.m_n;
+    LO *basis = (LO *)aref[1].m_tag.m_pbasic;
     refResult.m_tagk = TAGK_Nil;
     LO *scopeObject;
     if (aref[2].m_tagk != 0)
-        scopeObject = (LO *)((CPair *)aref[2].m_tag.m_n)->ref.m_tag.m_n;
+        scopeObject = (LO *)aref[2].m_tag.m_ppair->ref.m_tag.m_pbasic;
     else
         scopeObject = basis;
     SW *psw = &B_003DD490;
@@ -26,7 +26,7 @@ CRef RefOpFindObject(int carg, CRef *aref, CFrame *pframe)
         pscope = scopeObject->pscope;
     else
         pscope = psw->pscopeDefault;
-    int found = PloFindSwObject(psw, grffso, id, basis, pscope);
-    refResult.SetBasic((BASIC *)found);
+    LO *found = PloFindSwObject(psw, grffso, id, basis, pscope);
+    refResult.SetBasic(found);
     return refResult;
 }

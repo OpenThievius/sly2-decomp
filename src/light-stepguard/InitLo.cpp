@@ -4,13 +4,13 @@
 extern SCOPE *B_003E139C;
 extern "C" {
 void func_001A53A0(LO *);
-void func_001A5448(LO *, int *, int **);
-void InsertDlEntryBefore(int, int, LO *);
+void func_001A5448(LO *, void **, LO ***);
+void InsertDlEntryBefore(void *, LO *, LO *);
 }
 extern "C" void InitLo__FP2LO(LO *plo)
 {
-    int *pdl;
-    int *ppfirst;
+    void *pdl;
+    LO **ppfirst;
     SO *pparent = plo->psoParent;
     plo->field_0x38 = 1.0e10f;
     u64 grf = plo->grfo;
@@ -34,6 +34,6 @@ extern "C" void InitLo__FP2LO(LO *plo)
     else
         pscope = B_003E139C;
     plo->pscope = pscope;
-    func_001A5448(plo->psoParent, (int *)&pdl, (int **)&ppfirst);
-    InsertDlEntryBefore((sptr)pdl, *ppfirst, plo);
+    func_001A5448(plo->psoParent, &pdl, &ppfirst);
+    InsertDlEntryBefore(pdl, *ppfirst, plo);
 }

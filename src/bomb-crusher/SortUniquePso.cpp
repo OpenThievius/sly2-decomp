@@ -8,6 +8,6 @@ void SortUniquePso(void *unused, int *pcount, int *apso)
         qsort(apso, count, 4, (int (*)(const void *, const void *))func_0013B7A0);
         int *last = apso; int *end = apso + count;
         for (int *next = apso; next < end; next++) { if (*last != *next) { last++; *last = *next; } }
-        *pcount = (last - apso) + 1;
+        *pcount = (int)(last - apso) + 1;
     }
 }

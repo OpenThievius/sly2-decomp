@@ -14,7 +14,7 @@ extern "C" void CloneAct(void *);
 void func_00186610(ACT1 *pact)
 {
     CloneAct(pact);
-    pact->field_0x1C = *(s32 *)&pact->act.pxf->tArrive;
+    pact->pxfSource = pact->act.pxf->pxfSource;
 }
 
 extern "C" {
@@ -22,17 +22,17 @@ s32 ActivateAct();                                  /* extern */
 
 void func_00186640(ACT1 *pact) {
     ActivateAct();
-    pact->act.pxf->pxfSource = (XF *)pact->field_0x1C;
+    pact->act.pxf->pxfSource = pact->pxfSource;
 }
 }
 
 struct Bis;
 
 struct IKLIMB {
-    s32 xf0;
-    s32 pxfUpper;
-    s32 pxfLower;
-    s32 pxfEnd;
+    XF *xf0;
+    XF *pxfUpper;
+    XF *pxfLower;
+    XF *pxfEnd;
     u8 unknown_0x10[0x90];
     QW posTarget;
     QW posEffector;
@@ -45,12 +45,12 @@ int S16Read__18CBinaryInputStream(Bis *);
 void ReadVector__18CBinaryInputStreamP6VECTOR(Bis *, void *);
 void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
 void InitIkLimb(void *);
-void func_0012DD28(ALO *, int, int, void *);
+void func_0012DD28(ALO *, XF *, int, void *);
 }
 
-static inline int ReadXf(ALO *palo, Bis *pbis)
+static inline XF *ReadXf(ALO *palo, Bis *pbis)
 {
-    return (int)palo->PxfFromRef(S16Read__18CBinaryInputStream(pbis));
+    return (XF *)palo->PxfFromRef(S16Read__18CBinaryInputStream(pbis));
 }
 
 extern "C" void LoadAloIkLimbs(ALO *palo, Bis *pbis)

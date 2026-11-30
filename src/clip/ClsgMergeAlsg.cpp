@@ -90,7 +90,7 @@ extern "C" int ClsgMergeAlsg(int clsg0, LSG *alsg0, int clsg1, LSG *alsg1, int c
         if (iend == 1)
             *pplsg = plsgSrc + 1;
     }
-    int clsg = plsg - alsg;
+    int clsg = (int)(plsg - alsg);
     CopyAb__FPvT0Ui(alsgResult, alsg, clsg * sizeof(LSG));
     CStackFrame_Destructor(frame, 2);
     return clsg;

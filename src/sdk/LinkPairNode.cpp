@@ -10,7 +10,7 @@ static inline void LocateGcNode(PAIRNODE *pnode, unsigned *pinode, unsigned *pic
     for (unsigned ichunk = 0; ichunk < B_002DD284; ichunk++) {
         PAIRNODE *pchunk = B_00452098[ichunk];
         if (pchunk <= pnode && pnode < pchunk + 0x2000) {
-            *pinode = pnode - pchunk;
+            *pinode = (unsigned)(pnode - pchunk);
             *pichunk = ichunk;
             return;
         }

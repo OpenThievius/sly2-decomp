@@ -30,8 +30,8 @@ struct CBinaryAsyncStream {
     void StartSpooling();
 };
 
-CBinaryAsyncStream *__18CBinaryAsyncStreamPv(CBinaryAsyncStream *stream, s32 arg1, s32 size) {
-    stream->pbBuf = (char *)((size + 0x3F) & ~0x3F);
+CBinaryAsyncStream *__18CBinaryAsyncStreamPv(CBinaryAsyncStream *stream, s32 arg1, void *buffer) {
+    stream->pbBuf = (char *)(((sptr)buffer + 0x3F) & ~0x3F);
     stream->fd = -1;
     stream->isector = 0;
     stream->pbSpooling = 0;

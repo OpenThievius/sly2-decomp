@@ -45,13 +45,13 @@ void CRef_Destruct(CRefX_161A58 *);
 void CStackFrame_Construct(void *);
 void CStackFrame_Destructor(void *, int);
 int CploFindSwObjectsByClass(SW *, int, int, int, int, JT **);
-void EnterTask(int);
+void EnterTask(TASK *);
 int IEpisodeCurrent();
 void JobMgr_Construct(JOBMGR_161A58 *);
 int LootId(LOOT *);
 void OrderTasks(int *, TASK ***);
 void *PloFindSwObject_thunk(SW *, int, int, void *);
-void PostTaskJobEvent(int);
+void PostTaskJobEvent(TASK *);
 void RefGetGameSaveValue(CRefX_161A58 *, void *, void *);
 void RequestTransition(SW *, int, int, int, int, int);
 void RestoreTaskStateFromSave(TASK *);
@@ -129,12 +129,12 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR_161A58 *pjobmgr, int msg)
         if (B_003DD490.pjobCurrent != 0)
             StartJob(B_003DD490.pjobCurrent);
         if (B_003DD490.ptaskCurrent != 0)
-            EnterTask((int)B_003DD490.ptaskCurrent);
+            EnterTask(B_003DD490.ptaskCurrent);
         if (B_003DD490.loadreq.grf & 4) {
-            if ((int)B_003DD490.ptaskRestart != 0)
-                PostTaskJobEvent((int)B_003DD490.ptaskRestart);
+            if (B_003DD490.ptaskRestart != 0)
+                PostTaskJobEvent(B_003DD490.ptaskRestart);
             else if (B_003DD490.pjobCurrent != 0)
-                PostTaskJobEvent((int)B_003DD490.pjobCurrent->ptaskStart);
+                PostTaskJobEvent(B_003DD490.pjobCurrent->ptaskStart);
         }
         for (int index = 0; index < ctask; index++) {
             TASK *ptask = aptask[index];

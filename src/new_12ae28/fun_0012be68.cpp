@@ -11,7 +11,7 @@ extern "C" void func_0012BE68(ACRBL *pacrbl, float t, float svt, QW *pvecPos, QW
     QW posNext;
     int ikey = func_0012BB70(pacrbl, t);
     /* the key as an address: as a typed pointer the previous key's address is shared and the loads move (scores 10, 20) */
-    int pkey = ikey * 0x20 + (sptr)pacrbl->akey;
+    sptr pkey = ikey * 0x20 + (sptr)pacrbl->akey;
     *(B12 *)&posPrev = *(B12 *)(pkey - 0x20);
     *(B12 *)&posNext = *(B12 *)pkey;
     float tPrev = ((KEYBL *)(pkey - 0x20))->t;

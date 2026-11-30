@@ -21,7 +21,7 @@ int FGoalAnimDone(GOALANIM *);
 int FGoalNoticeDone(GOALNOTICE *);
 int FGuardScriptDone(GOAL *);
 int FIsBasicDerivedFrom(void *, int);
-void GoalBrain_AbsorbDamage(GOALBRAIN *, int, int);
+void GoalBrain_AbsorbDamage(GOALBRAIN *, int, sptr);
 void GoalBrain_ChooseNextCommand(GOALBRAIN *);
 int GoalBrain_FCmdEqual(GOALCMD *, GOALCMD *);
 int GoalBrain_FGotoTargetInWorld(GOALBRAIN *);
@@ -58,16 +58,16 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                 if (ptarget != 0) {
                     if (func_00208B38(GOAL_GUARD(goal), ptarget) != 0) {
                         next.type = 0x12;
-                        next.args.arg = (s32)ptarget;
+                        next.args.arg = (sptr)ptarget;
                         next.args.argf = func_00208BB0(GOAL_GUARD(goal));
                     } else {
-                        next.args.arg = (s32)ptarget;
+                        next.args.arg = (sptr)ptarget;
                         next.type = 3;
                     }
                 } else {
                     HITFX *phitfx = PhitfxChooseForGuard(GOAL_GUARD(goal), 0);
                     if (phitfx != 0) {
-                        next.args.arg = (s32)phitfx;
+                        next.args.arg = (sptr)phitfx;
                         next.type = 2;
                     } else {
                         u32 type = goal->cmd.type;
@@ -100,10 +100,10 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                     CMD next;
                     if (func_00208B38(GOAL_GUARD(goal), ptarget) != 0) {
                         next.type = 0x12;
-                        next.args.arg = (s32)ptarget;
+                        next.args.arg = (sptr)ptarget;
                         next.args.argf = func_00208BB0(GOAL_GUARD(goal));
                     } else {
-                        next.args.arg = (s32)ptarget;
+                        next.args.arg = (sptr)ptarget;
                         next.type = 3;
                     }
                     GoalBrain_SetCommand(goal, &next);
@@ -159,10 +159,10 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                     if (ptarget != 0) {
                         if (func_00208B38(GOAL_GUARD(goal), ptarget) != 0) {
                             next.type = 0x12;
-                            next.args.arg = (s32)ptarget;
+                            next.args.arg = (sptr)ptarget;
                             next.args.argf = func_00208BB0(GOAL_GUARD(goal));
                         } else {
-                            next.args.arg = (s32)ptarget;
+                            next.args.arg = (sptr)ptarget;
                             next.type = 3;
                         }
                     } else {
@@ -174,7 +174,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                                     void *pvictim = func_00174898(((JTVIEW *)pother)->field_0xE20);
                                     if (pvictim != 0) {
                                         if (pvictim != GOAL_GUARD(goal)) {
-                                            next.args.arg = (s32)pvictim;
+                                            next.args.arg = (sptr)pvictim;
                                             next.type = 0x11;
                                         }
                                     }
@@ -213,7 +213,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                 HITFX *phitfx = SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(goal->pstep), GOAL_GUARD(goal));
                 CMD next;
                 next.type = 2;
-                next.args.arg = (s32)phitfx;
+                next.args.arg = (sptr)phitfx;
                 GoalBrain_SetCommand(goal, &next);
                 HitFx_Remove(phitfx);
             }
@@ -227,7 +227,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                 if (phase != -1) {
                     if (phase == 3) GoalBrain_ChooseNextCommand(goal);
                 } else {
-                    GoalBrain_AbsorbDamage(goal, -0x32, (s32)pb1->psoHeld);
+                    GoalBrain_AbsorbDamage(goal, -0x32, (sptr)pb1->psoHeld);
                     if (goal->cmd.type == 7) GoalBrain_ChooseNextCommand(goal);
                 }
             }

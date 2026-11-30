@@ -3,16 +3,16 @@
 #include "gcnode.h"
 extern "C" {
 extern unsigned B_002DD2C4;
-extern unsigned B_00452138[];
+extern struct NODE *B_00452138[];
 }
 
 struct NODE { char b[0xC]; };
-static inline void LocateGcNode(unsigned pnode, unsigned *pinode, unsigned *pichunk)
+static inline void LocateGcNode(NODE *pnode, unsigned *pinode, unsigned *pichunk)
 {
     for (unsigned ichunk = 0; ichunk < B_002DD2C4; ichunk++) {
-        unsigned pvChunk = B_00452138[ichunk];
-        if (pvChunk <= pnode && pnode < pvChunk + 0x960) {
-            *pinode = (NODE *)pnode - (NODE *)pvChunk;
+        NODE *pvChunk = B_00452138[ichunk];
+        if (pvChunk <= pnode && pnode < (NODE *)((char *)pvChunk + 0x960)) {
+            *pinode = (unsigned)(pnode - pvChunk);
             *pichunk = ichunk;
             return;
         }
@@ -22,9 +22,9 @@ static inline void LocateGcNode(unsigned pnode, unsigned *pinode, unsigned *pich
 }
 
 
-extern "C" void LinkSidebagNode(void *pnode, unsigned *ppnodeHead)
+extern "C" void LinkSidebagNode(void *pnode, NODE **ppnodeHead)
 {
-    uptr pnodeAddress = (uptr)pnode;
+    NODE *pnodeAddress = (NODE *)pnode;
     unsigned inode;
     unsigned ichunk;
     LocateGcNode(pnodeAddress, &inode, &ichunk);

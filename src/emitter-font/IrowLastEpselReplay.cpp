@@ -6,15 +6,15 @@ struct EPSEL_15D798 { u8 unknown_0x0[0x118]; int last; };
 extern int D_002BE26C;
 extern int D_002BE2D0[];
 extern SW B_003DD490;
-extern "C" void RefGetGameSaveValue(CRef_15D798 *pref, int ppath, SAVEDATA *pgsv);
+extern "C" void RefGetGameSaveValue(CRef_15D798 *pref, SAVEPATH *ppath, SAVEDATA *pgsv);
 extern "C" void CRef_Destruct(CRef_15D798 *);
 extern "C" int IrowLastEpselReplay(EPSEL_15D798 *pepsel)
 {
     if (D_002BE26C != 0) return 0x10;
     int episode = pepsel->last;
     int irow = D_002BE2D0[episode];
-    int dt = (int)B_003DD490.apsavepathEpisodeDt[episode];
-    int ppath = (int)B_003DD490.apsavepathEpisodePercent[episode];
+    SAVEPATH *dt = B_003DD490.apsavepathEpisodeDt[episode];
+    SAVEPATH *ppath = B_003DD490.apsavepathEpisodePercent[episode];
     CRef_15D798 ref;
     RefGetGameSaveValue(&ref, dt, &B_003D4A60);
     float dtPlayed = ref.g;

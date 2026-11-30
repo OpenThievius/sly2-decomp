@@ -20,7 +20,7 @@ void SeekSpriteInstanceTime(float t, SPRITE *sprite, int iinst, SLOT *slot)
         l.mul[0] = slot->rgbaMul;
     } else {
         SPRITEMOVIE *movie = sprite->pmovie;
-        int index = sprite - movie->asprite;
+        int index = (int)(sprite - movie->asprite);
         if (!FGetSpriteSlotTransform(movie, index, &l.mat, l.add, l.mul, 0, 0))
             return;
     }

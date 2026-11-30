@@ -42,7 +42,7 @@ struct STEPGUARD : STEP {
                                    a goal's next time from it (GRandInRange(gMin, gMax), never while gMin is 0): two readers */
     /* 0x2D4 */ LM field_0x2D4; /* the same: ExecuteGuardScriptCmd (command 2), func_00179EF8 */
     /* 0x2DC */ u8 scratch[0xC]; /* func_0020A540 clears it (memset 0xC) */
-    /* 0x2E8 */ s32 field_0x2E8; /* OnGuardRemove (27); func_0020A540 (the variant, compared and set) */
+    /* 0x2E8 */ sptr field_0x2E8; /* OnGuardRemove (27); func_0020A540 (the variant, compared and set) */
     /* 0x2EC */ struct LO *field_0x2EC; /* PostGuardLoad (15) */
     /* 0x2F0 */ struct HOME *phome; /* OnGuardAdd (26), PostGuardLoad (15) */
     u8 unknown_0x2F4[0xC];
@@ -146,7 +146,7 @@ struct STEPGUARD : STEP {
                                 (lwc1), func_00155AE0 sets it to the clock plus a random wait or to FLT_MAX */
     /* 0xF08 */ struct XF *paim; /* func_0020AC28: the aim transform */
     /* 0xF0C */ void *pact; /* func_0020AC28: what func_0012DC18 returned for it; func_0012E460 gets its address */
-    /* 0xF10 */ s32 field_0xF10; /* func_0020AC28: its third argument */
+    /* 0xF10 */ struct XF *field_0xF10; /* func_0020AC28: its third argument */
     u8 unknown_0xF14[0xC];
     /* 0xF20 */ QW vecLook; /* func_0020AC28: its fourth argument */
     /* 0xF30 */ s32 field_0xF30; /* func_0020A818 (PsenseFindNotice passes it the guard): while 0 it looks for another guard of the

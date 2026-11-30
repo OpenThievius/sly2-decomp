@@ -19,11 +19,11 @@ void func_0024B9F0(struct CTX *, struct PIC *);
 static inline void SetCircuit(struct CTX *p, s64 *pdispfb, s64 *pdisplay, s64 *ppmode, struct PIC *pic)
 {
     if (p->f8C != 0 && pic->f18 < 0 && p->f98 >= 0) {
-        int field = p->fA0;
+        int field = (int)p->fA0;
         s64 odd = field & 1;
         s64 f90odd = p->f90 & 1;
         int bit = odd & (p->f9C & 1) & f90odd;
-        int half = (p->f90 * field) >> 1;
+        int half = (int)((p->f90 * field) >> 1);
         *pdispfb = p->f98 + (half + bit);
         if (odd & p->f90)
             p->f9C++;
@@ -71,10 +71,10 @@ void func_0024BF40(struct CTX *p, struct PIC *pic1, struct PIC *pic2)
         picB = pic1;
     }
     SetCircuit(p, &p->pkt->dispfb1, &p->pkt->display1, &p->pkt->pmode1, picA);
-    p->f98 = p->pkt->dispfb1;
+    p->f98 = (int)p->pkt->dispfb1;
     p->fA0 = 1;
     SetCircuit(p, &p->pkt->dispfb2, &p->pkt->display2, &p->pkt->pmode2, picB);
-    p->f98 = p->pkt->dispfb2;
+    p->f98 = (int)p->pkt->dispfb2;
     p->fA0 = 1;
 
     p->pkt->pmode1 |= mask;

@@ -72,7 +72,7 @@ int OpenPauseMenu(PAUSEITEM *pitemCaller)
         index++;
         source++;
     } while (index < 7);
-    PauseMenu_Push(&B_003D9ED0, dest - B_002F65D0, B_002F65D0, B_003D9ED0.pblot, &D_002BFD38);
+    PauseMenu_Push(&B_003D9ED0, (int)(dest - B_002F65D0), B_002F65D0, B_003D9ED0.pblot, &D_002BFD38);
     if (pitemCaller != 0)
         pitemCaller->grf |= 2;
     return 1;

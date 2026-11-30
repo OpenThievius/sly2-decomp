@@ -69,19 +69,19 @@ struct SORENDER { u8 unknown_0x0[0x144]; RTE *prte; };
 
 extern "C" {
 void RemoveAloFromRenderTree(SO *object) {
-    s32 flags;
+    GRFENTRY *pgrfentry;
     RTE *node;
     node = ((SORENDER *)object)->prte;
     if (node != NULL) {
         node->bits.kind = -1;
         object->field_0x140 = -1;
-        flags = object->grfSw;
+        pgrfentry = object->pgrfentry;
         ((SORENDER *)object)->prte = NULL;
-        if ((flags ^ 1) & 1) {
-            *(s32 *)flags = (s32) (*(s32 *)flags & ~0x80);
+        if (((sptr)pgrfentry ^ 1) & 1) {
+            pgrfentry->grf = (s32)pgrfentry->grf & ~0x80;
             return;
         }
-        object->grfSw = (s32) (flags & ~0x80);
+        object->grfSw = (u32) ((sptr)pgrfentry & ~0x80);
     }
 }
 }

@@ -27,11 +27,14 @@ struct SMAMSG {
 struct MSGSINK : LO {
     virtual void Slot49();
     virtual void Slot50();
-    virtual void Notify(int *pmsg);     /* 51: the message {1, source} of the collect and expire hooks */
+    virtual void Notify(sptr *pmsg);     /* 51: the message {1, source} of the collect and expire hooks */
 };
 /* the message a sink receives: {1, the prize} in its first two words; the callers' frames give it 0x40 bytes */
 struct SINKMSG {
-    /* 0x0 */ s32 aw[2];
+    union {
+        /* 0x0 */ sptr aw[2];
+        struct { s32 kind; void *psource; } words; /* the same two words, the second one as the pointer it is */
+    };
     u8 unknown_0x8[0x38];
 };
 

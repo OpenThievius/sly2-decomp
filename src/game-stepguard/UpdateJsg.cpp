@@ -19,7 +19,7 @@ void UpdateJsg(JSG *pjsg, float dt)
         return;
     unsigned grf = pjsg->grfSw;
     if (((grf ^ 1) & 1) != 0)
-        grf = *(unsigned *)grf;
+        grf = pjsg->pgrfentry->grf;
     pjsg->tRun = ((grf & 0x100) != 0) ? pjsg->tRun + g_2ddf10 : pjsg->tRun + g_2dded4;
 
     DLI dli;

@@ -13,7 +13,7 @@
 /* One block of a macroblock: a destination, two row counts and the sources of the two halves (0x1C bytes).
    `blocks` of a buffer holds four luma entries, then four chroma entries. */
 typedef struct MPEGBLOCK {
-    u32 address;
+    uptr address;
     int offset;
     int firstCount;
     int secondCount;

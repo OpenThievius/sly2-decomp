@@ -4,6 +4,7 @@
 #include "types.h"
 #include "clock.h"
 #include "lo.h"
+#include "grfentry.h"
 #include "sly2.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
@@ -66,7 +67,7 @@ extern "C" void func_0022B720(WR *alo) {
     func_001A6CA8(alo, 1);
     flags = (s32)alo->grfSw;
     if ((flags ^ 1) & 1) {
-        *(s32 *)flags = *(s32 *)flags | 2;
+        alo->pgrfentry->grf |= 2;
         return;
     }
     alo->grfSw = (u32)(flags | 2);

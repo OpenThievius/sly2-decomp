@@ -81,7 +81,7 @@ struct EMITB {
     /* 0x20 */ s32 oidReference;        /* PostSuvLoad (SUV slot 15), BindEmitter: the object the emitter follows (the first entry of pinfo's pointers); CEmitter_PostLoad */
     u8 unknown_0x24[0xC];
     union {
-        /* 0x30 */ s32 field_0x30;      /* SetEmitterEmitok writes it, func_00258B00 and func_00259598 read it */
+        /* 0x30 */ sptr field_0x30;      /* SetEmitterEmitok writes it, func_00258B00 and func_00259598 read it */
         s32 oidCurve;                    /* BindEmitter: the curve, looked up when emitok is 2 */
         struct EMITMESH *pemitmesh;      /* LoadEmitterFromBrx hands it to LoadEmitmeshFromBrx when emitok is 3 */
         struct EMITBBOX *pbox;           /* CEmitter_PostLoad (emitok 1) */

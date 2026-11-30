@@ -107,9 +107,9 @@ extern "C" void Align__18CBinaryInputStreami(CBinaryInputStream *s, int n) {
     sptr old = (sptr)s->pb;
     int mask = -n;
     int cb = s->cb;
-    int nw = (old + (n - 1)) & mask;
+    sptr nw = (old + (n - 1)) & mask;
     s->pb = (u8 *)nw;
-    s->cb = cb - (nw - old);
+    s->cb = cb - (int)(nw - old);
 }
 
 // 0x1179B8 FUN_001179b8
@@ -406,7 +406,7 @@ extern "C" void CBinaryInputStream_ReadGeom(CBinaryInputStream *pbis, GEOM_117FD
 
 INCLUDE_ASM(0X118218);
 
-struct BSPNODE { unsigned pbspNeg; unsigned pbspPos; unsigned psurf; };
+struct BSPNODE { BSPNODE *pbspNeg; BSPNODE *pbspPos; void *psurf; };
 
 struct BSPC { int cbsp; int unk4; int unk8; BSPNODE *absp; };
 
@@ -427,16 +427,16 @@ void CBinaryInputStream_ReadBspc(CBinaryInputStream *pbis, GEOM_117FD0 *pgeom, B
         BSPNODE *pbsp = &pbspc->absp[ibsp];
         unsigned isurf = pbis->U16Read();
         if (isurf == 0xFFFF) {
-            pbsp->psurf = (uptr)&D_002BBAF0;
+            pbsp->psurf = &D_002BBAF0;
             continue;
         }
-        pbsp->psurf = (uptr)(pgeom->aplane + isurf);
+        pbsp->psurf = (pgeom->aplane + isurf);
         unsigned ibspNeg = pbis->U32Read();
         if (ibspNeg != 0xFFFFFFFFu)
-            pbsp->pbspNeg = (uptr)(pbspc->absp + ibspNeg);
+            pbsp->pbspNeg = (pbspc->absp + ibspNeg);
         unsigned ibspPos = pbis->U32Read();
         if (ibspPos != 0xFFFFFFFFu)
-            pbsp->pbspPos = (uptr)(pbspc->absp + ibspPos);
+            pbsp->pbspPos = (pbspc->absp + ibspPos);
     }
 }
 
@@ -510,10 +510,10 @@ void func_001184E8(CBinaryInputStreamMem *state) {
 }
 }
 
-void func_00118500(CBinaryInputStreamMem *stream, int cbSource, int pbSource, int flags)
+void func_00118500(CBinaryInputStreamMem *stream, int cbSource, u8 *pbSource, int flags)
 {
     stream->cbSource = cbSource;
-    stream->pbSource = (u8 *)pbSource;
+    stream->pbSource = pbSource;
     stream->flags = flags;
 }
 

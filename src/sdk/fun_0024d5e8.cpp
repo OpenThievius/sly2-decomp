@@ -45,7 +45,7 @@ static inline void FlushBits(BitReader *reader, int count)
 
 static inline u32 GetBits(BitReader *reader, int count)
 {
-    u32 value = reader->buffer >> (64 - count);
+    u32 value = (u32)(reader->buffer >> (64 - count));
     FlushBits(reader, count);
     return value;
 }
@@ -82,7 +82,7 @@ int func_0024D5E8(void *context, BitReader *reader, PacketHeader *header)
     u32 timestampFlags, escrFlag, optionalFlags, extensionFlag, headerLength;
     int headerStart, remaining, payloadLength;
 
-    header->headerPosition = reader->position;
+    header->headerPosition = (int)reader->position;
     FlushBits(reader, 24);
     header->streamId = (u64)GetBits(reader, 8) << 32;
     header->length = GetBits(reader, 16);
@@ -100,7 +100,7 @@ int func_0024D5E8(void *context, BitReader *reader, PacketHeader *header)
         optionalFlags = GetBits(reader, 4);
         extensionFlag = GetBits(reader, 1);
         headerLength = GetBits(reader, 8);
-        headerStart = reader->position;
+        headerStart = (int)reader->position;
 
         if (timestampFlags & 2)
             header->pts = ReadTimestamp(reader);
@@ -146,7 +146,7 @@ int func_0024D5E8(void *context, BitReader *reader, PacketHeader *header)
 
         payloadLength = header->length - headerLength - 3;
         header->payloadLength = payloadLength;
-        header->payloadPosition = reader->position;
+        header->payloadPosition = (int)reader->position;
         if (header->streamId == 0xBD00000000UL) {
             header->streamId |= GetBits(reader, 32);
             payloadLength -= 4;

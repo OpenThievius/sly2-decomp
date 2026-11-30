@@ -36,14 +36,14 @@ extern "C" char *PchzAllocCopyImpl(void *arg0, const char *arg1, s32 arg2) {
     return (char *)PvAllocCopyImpl_1169D8(arg0, strlen(arg1) + 1, arg1, arg2);
 }
 
-void *PvAllocSwImpl(int);
+extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
 void *PvAllocSwAlign16(void *, int cb)
 {
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocSwImpl((sptr)&req);
+    return PvAllocSwImpl__Fi(&req);
 }
 
 /* an allocator with a default tag at 4, used when the caller passes -1 */

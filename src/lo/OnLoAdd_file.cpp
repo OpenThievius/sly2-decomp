@@ -232,14 +232,14 @@ extern "C" CPair_132ED8 **BuildScriptCall(CPair_132ED8 **ppairOut, void *pbasic,
     CPair_132ED8 *handle;
     PairHandle_Init(&handle, PpairNew());
     bevy_splice_value_list_ref(&handle->ref, PpairNew());
-    CPair_132ED8 *list = (CPair_132ED8 *)handle->ref.m_tag.m_n;
+    CPair_132ED8 *list = (CPair_132ED8 *)handle->ref.m_tag.m_ppair;
     CRef_SetSymid(&list->ref, oid);
     CPair_132ED8 *created = PpairNew();
     PairHandle_Assign(&list->next, created);
     CPair_132ED8 *object = list->next;
     CRef_SetBasic(&object->ref, pbasic);
     if (prefArgs != 0 && prefArgs->m_tagk != 0)
-        PairHandle_Assign(&object->next, (CPair_132ED8 *)prefArgs->m_tag.m_n);
+        PairHandle_Assign(&object->next, (CPair_132ED8 *)prefArgs->m_tag.m_ppair);
     PairHandle_Init(ppairOut, handle);
     CPair_132ED8 *ppair = handle;
     if (ppair != 0) {

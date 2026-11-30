@@ -71,14 +71,14 @@ void func_0019E9D8(JTPIPE *self, void *out)
 INCLUDE_ASM(0X19EA00);
 
 extern "C" {
-s32 AddSafePointOnMember(s32, void *, void *, f32); /* extern */
+s32 AddSafePointOnMember(void *, void *, void *, f32); /* extern */
 
 void UpdateJtPipeLook(JTPIPE *pjtpipe) {
     PIPE *pmember;
 
     pmember = pjtpipe->ppath;
     if (pmember->member.field_0xC == 0) {
-        AddSafePointOnMember((s32)pjtpipe->pjt->PvPart9E0(), (pmember == NULL) ? NULL : &pmember->member, pmember, pjtpipe->s);
+        AddSafePointOnMember(pjtpipe->pjt->PvPart9E0(), (pmember == NULL) ? NULL : &pmember->member, pmember, pjtpipe->s);
     }
 }
 }

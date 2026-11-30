@@ -3,7 +3,7 @@
 
 extern "C" {
 void AddSeqRecordEndThread(JSG *);
-void *PseqnodeNew(JSG *, int, int);
+void *PseqnodeNew(JSG *, void *, void *);
 void RunSeqnode(void *);
 int FIsDlEmpty__FP2DL(DL *);
 void StopJsg(JSG *);

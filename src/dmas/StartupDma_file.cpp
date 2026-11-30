@@ -251,7 +251,7 @@ void EndDmaCnt__4DMAS(DMAS *dmas)
     }
     u32 *cnt = (u32 *)dmas->pbCnt;
     if (cnt) {
-        *cnt = *cnt | (((sptr)dmas->pbCur - (sptr)cnt) >> 4) - 1;
+        *cnt = *cnt | (u32)((((sptr)dmas->pbCur - (sptr)cnt) >> 4) - 1);
         dmas->pbCnt = 0;
     }
 }

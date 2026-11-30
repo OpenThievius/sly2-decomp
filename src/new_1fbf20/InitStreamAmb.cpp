@@ -5,7 +5,7 @@ struct AMBVPTR { u8 unknown_0x0[0xC]; void *vptr; };
 extern "C" AMB *InitAmbBase(AMB *);
 extern "C" void SetAmbGrf(AMB *, int, int);
 extern "C" void PauseAmb(AMB *);
-extern "C" int func_001FD080(void *, int);
+extern "C" int func_001FD080(void *, void *);
 extern SNDSYSTEM B_003DD040;
 extern char D_002D9BE0[]; /* the vtable of the stream emitter class */
 
@@ -20,7 +20,7 @@ extern "C" STREAMAMB *InitStreamAmb(STREAMAMB *amb, int record, int start)
     }
     SetAmbGrf(amb, 0x801, 0x801);
     SNDSYSTEM *psnd = &B_003DD040;
-    int kind = func_001FD080(psnd, amb->sfxid);
+    int kind = func_001FD080(psnd, amb->pstreamRecord);
     if (*(psnd->grid[2] + kind) == 0.0f) {
         PauseAmb(amb);
     }

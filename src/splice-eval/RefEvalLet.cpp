@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
-struct P { int pad0; int pad4; int tagk; P *pv; P *next; };
+struct P { int pad0; int pad4; int tagk; union { P *pv; int symid; }; P *next; };
 struct CFrame { int refs; };
 extern "C" void CFrame_DeletingDestructor(CFrame *, int);
 struct CFramePtr {
@@ -37,7 +37,7 @@ extern "C" CRef RefEvalLet(P *ppair, CFrame *pframe)
         for (P *pentry = pbindings->pv; pentry != 0; pentry = pentry->next) {
             P *psym = pentry->pv;
             refInit = RefEval(psym->next, pframe);
-            refBinding = CFrame_RefAddBinding(pframeLet.p, (sptr)psym->pv, &refInit);
+            refBinding = CFrame_RefAddBinding(pframeLet.p, psym->symid, &refInit);
         }
         bevy_splice_frame_set_parent(pframeLet.p, pframe);
     } else {

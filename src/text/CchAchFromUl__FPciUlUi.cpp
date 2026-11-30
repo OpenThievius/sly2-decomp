@@ -12,7 +12,7 @@ int CchAchFromUl(char *buffer, int size, u64 value, unsigned int radix)
         value = value / radix;
         if (value == 0) break;
     } while (buffer <= cursor);
-    int count = end - cursor;
+    int count = (int)(end - cursor);
     if (count != 0 && buffer < cursor)
         CopyAb(buffer, cursor, count);
     return count;

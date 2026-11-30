@@ -39,11 +39,11 @@ extern "C" void GoalStack_AllocGoals(GOALSTACK *stack)
     }
 }
 
-extern "C" void Goal_Pop_1EECD0(int *popped, void *stack);
+extern "C" void Goal_Pop_1EECD0(GOAL **popped, void *stack);
 
 extern "C" void GoalStack_Clear(GOALSTACK *self, void *stack) {
     if (self->count > 0) {
-        int popped = (int)self->apgoal[0];
+        GOAL *popped = self->apgoal[0];
         Goal_Pop_1EECD0(&popped, stack);
     }
     self->count = 0;
@@ -72,11 +72,11 @@ extern "C" void GoalStack_Pop(GOALSTACK *stack) {
     stack->count = (s32) (stack->count - 1);
 }
 
-extern "C" int FIsBasicDerivedFrom(int, int);
+extern "C" int FIsBasicDerivedFrom(void *, int);
 
-extern "C" int GoalStack_PgoalFind(GOALSTACK *stack, int type) {
+extern "C" GOAL *GoalStack_PgoalFind(GOALSTACK *stack, int type) {
     for (int index = 0; index < stack->count; index++) {
-        int item = (int)stack->apgoal[index];
+        GOAL *item = stack->apgoal[index];
         if (FIsBasicDerivedFrom(item, type)) return item;
     }
     return 0;
@@ -116,13 +116,13 @@ void func_001EEFB8(void) {
 }
 }
 
-extern "C" void AddGuardBusyGoal(int);
+extern "C" void AddGuardBusyGoal(void *);
 
 extern "C" void func_001EEFC0(GOAL *self) {
     if (self->fActive == 0) {
         self->fActive = 1;
-        if (FIsBasicDerivedFrom((int)self->pstep, 0x38) != 0) {
-            AddGuardBusyGoal((int)self->pstep);
+        if (FIsBasicDerivedFrom(self->pstep, 0x38) != 0) {
+            AddGuardBusyGoal(self->pstep);
         }
         GOAL *node = self->plink;
         if (node != 0) {
@@ -134,13 +134,13 @@ extern "C" void func_001EEFC0(GOAL *self) {
     }
 }
 
-extern "C" void RemoveGuardBusyGoal(int);
+extern "C" void RemoveGuardBusyGoal(void *);
 
 extern "C" void func_001EF038(GOAL *owner) {
     if (owner->fActive != 0) {
         owner->fActive = 0;
-        if (FIsBasicDerivedFrom((int)owner->pstep, 0x38) != 0) {
-            RemoveGuardBusyGoal((int)owner->pstep);
+        if (FIsBasicDerivedFrom(owner->pstep, 0x38) != 0) {
+            RemoveGuardBusyGoal(owner->pstep);
         }
         GOAL *link = owner->plink;
         if (link != 0) {

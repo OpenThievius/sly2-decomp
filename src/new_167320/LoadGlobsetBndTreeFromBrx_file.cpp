@@ -365,9 +365,9 @@ extern "C" void func_00169AC8(CTX_169AC8 *pctx, HDR_169AC8 *phdrSrc, INFO_169AC8
                     if (!(pstrip->grf & 0x20))
                         continue;
                     int cb = pgeom->cb;
-                    unsigned short *pa = (unsigned short *)(pstrip->offA + cb);
-                    unsigned short *pb = (unsigned short *)(pstrip->offB + cb);
-                    unsigned char *pc = (unsigned char *)(pstrip->offC + cb);
+                    unsigned short *pa = (unsigned short *)((sptr)pstrip->offA + cb);
+                    unsigned short *pb = (unsigned short *)((sptr)pstrip->offB + cb);
+                    unsigned char *pc = (unsigned char *)((sptr)pstrip->offC + cb);
                     for (int k = 0; k < pstrip->cidx; k++) {
                         int ivtx = pstrip->aidx[k];
                         VTXL_169AC8 *pvtxl = &pmap->avtxl[pmap->aivtxl[istrip]];
@@ -386,7 +386,7 @@ struct DMAQUAD { unsigned tag; int address; u8 unknown_0x8[8]; };
 
 struct GLOB { u8 unknown_0x0[0x10]; int cqw; };
 
-struct GLOBI { u8 unknown_0x0[0x10]; int chain; int data; };
+struct GLOBI { u8 unknown_0x0[0x10]; char *chain; int data; };
 
 extern "C" void *PvAllocSwCopyImpl__FiPv_169EB8(ALLOCREQ *, void *);
 
@@ -397,12 +397,12 @@ void CopyGlobDmaChain(GLOB *pglob, GLOBI *pglobi, int cqw, char *source, int rel
     int align = 0x10;
     req.cb = cqw << 4;
     char *chain = (char *)PvAllocSwCopyImpl__FiPv_169EB8((req.cbAlign = align, &req), source);
-    pglobi->chain = (sptr)chain;
-    pglobi->data = pglobi->data + ((sptr)chain - (sptr)source);
+    pglobi->chain = chain;
+    pglobi->data = pglobi->data + (int)(chain - source);
     if (relocate != 0) {
         char *pw = chain;
         int delta = newBase - oldBase;
-        while (pw < (char *)pglobi->chain + pglob->cqw * 16) {
+        while (pw < pglobi->chain + pglob->cqw * 16) {
             switch ((int)(((DMAQUAD *)pw)->tag >> 28)) {
             case 4:
                 ((DMAQUAD *)pw)->address = ((DMAQUAD *)pw)->address + delta;
@@ -412,7 +412,7 @@ void CopyGlobDmaChain(GLOB *pglob, GLOBI *pglobi, int cqw, char *source, int rel
                 pw += *(unsigned short *)pw * 16 + 16;
                 break;
             case 6:
-                pw = (char *)pglobi->chain + pglob->cqw * 16;
+                pw = pglobi->chain + pglob->cqw * 16;
                 break;
             default:
                 break;

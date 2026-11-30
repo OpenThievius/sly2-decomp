@@ -10,7 +10,7 @@
 /* a loot definition as Crfodb_OnGrab reads it (LOOT::plootdefSel's target; loot.h knows only its id) */
 struct LootDef { u8 unknown_0x0[0x10]; int fAllowed; int kind; };
 
-struct LOOT { u8 unknown_0x0[0x158]; LootDef *pdef; int pguard; int pthief; };
+struct LOOT { u8 unknown_0x0[0x158]; LootDef *pdef; void *pguard; void *pthief; };
 
 extern int B_003E0F9C;
 
@@ -53,16 +53,16 @@ extern "C" void Crfodb_OnGrab(CRFODB *guard, JT *jt)
     UpdateJtLootSave(jt, 0, guard);
     if (jt->plootHeld != 0) {
         if (guard->ploot != 0) {
-            jt->plootHeld->pguard = (sptr)guard;
+            jt->plootHeld->pguard = guard;
             SetLootState(jt->plootHeld, 3);
-            guard->ploot->pthief = (sptr)jt;
+            guard->ploot->pthief = jt;
             SetLootState(guard->ploot, 2);
         } else {
-            jt->plootHeld->pguard = (sptr)guard;
+            jt->plootHeld->pguard = guard;
             SetLootState(jt->plootHeld, 3);
         }
     } else {
-        guard->ploot->pthief = (sptr)jt;
+        guard->ploot->pthief = jt;
         SetLootState(guard->ploot, 2);
     }
     func_00184130(guard, jt);

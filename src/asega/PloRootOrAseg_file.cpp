@@ -73,7 +73,7 @@ extern "C" void SetEyesClosedByOid(void *, int, int, void *, void *, float);
 
 extern "C" void SnapAsega(void *, void *);
 
-extern "C" void SetAloSelectedOid(LO *, int);
+extern "C" void SetAloSelectedOid(LO *, sptr);
 
 extern "C" int FIsBasicDerivedFrom(LO *, int);
 
@@ -144,7 +144,7 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, EVT *pevt)
     case 12: {
         void *apv[1];
         apv[0] = &pevt->pv;
-        pasega->HandleSpliceEvent(4, 0, 1, (int)apv, 0);
+        pasega->HandleSpliceEvent(4, 0, 1, (sptr)apv, 0);
         break;
     }
     case 17:
@@ -369,20 +369,20 @@ extern "C" void func_00131B60(ASEGA *pasega, ALO *palo, int cpair, PAIR *apair)
 /* what an act's transform points at when ActivateActseg and DeactivateActseg run (XF::pxfSource's target; two words at 0xD0, a local view of an XF) */
 struct ACTSEGTARGET {
     u8 unknown_0x0[0xD0];
-    s32 field_0xD0;
-    s32 field_0xD4;
+    struct ASEGANIM *panimAlt;
+    f32 *ptLocal;
 };
 
 extern "C" {
 void ActivateAct(ACTASEG *, ACTASEG *);
 
 void ActivateActseg(ACTASEG *arg0) {
-    s32 temp_a0;
+    ASEGANIM *temp_a0;
 
-    temp_a0 = (s32)arg0->panimAlt;
+    temp_a0 = arg0->panimAlt;
     if (temp_a0 != 0) {
-        ((ACTSEGTARGET *)arg0->act.pxf->pxfSource)->field_0xD0 = temp_a0;
-        ((ACTSEGTARGET *)arg0->act.pxf->pxfSource)->field_0xD4 = (s32)&arg0->pasega->tLocal;
+        ((ACTSEGTARGET *)arg0->act.pxf->pxfSource)->panimAlt = temp_a0;
+        ((ACTSEGTARGET *)arg0->act.pxf->pxfSource)->ptLocal = &arg0->pasega->tLocal;
         return;
     }
     ActivateAct(arg0, arg0);
@@ -394,8 +394,8 @@ void func_0012CED8();
 
 void DeactivateActseg(ACTASEG *arg0) {
     if (arg0->panimAlt != 0) {
-        ((ACTSEGTARGET *)arg0->act.pxf->pxfSource)->field_0xD0 = 0;
-        ((ACTSEGTARGET *)arg0->act.pxf->pxfSource)->field_0xD4 = 0;
+        ((ACTSEGTARGET *)arg0->act.pxf->pxfSource)->panimAlt = 0;
+        ((ACTSEGTARGET *)arg0->act.pxf->pxfSource)->ptLocal = 0;
         return;
     }
     func_0012CED8();

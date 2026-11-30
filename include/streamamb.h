@@ -8,7 +8,7 @@
 
 /* one source of a slot: an object, its range and its volume (AddAmbSlotSource) */
 struct AMBSLOTSOURCE {
-    /* 0x0 */ s32 palo;
+    /* 0x0 */ struct LO *palo;
     /* 0x4 */ f32 lmMin;
     /* 0x8 */ f32 lmMax;                /* AddAmbSlotSource widens it by 1.0 when it equals lmMin */
     /* 0xC */ f32 vol;

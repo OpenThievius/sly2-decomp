@@ -144,18 +144,18 @@ void UpdateBinoc(BINOC *binoc)
 }
 
 extern "C" {
-s32 FIsBasicDerivedFrom(s32, s32);
+s32 FIsBasicDerivedFrom(void *, s32);
 
-void func_00201D78(s32, BINOC *);
+void func_00201D78(BINOCRECON *, BINOC *);
 
 void InitBinocHud(BINOCHUD *hud, BINOC *pbinoc) {
-    s32 target;
+    BINOCRECON *target;
 
     hud->pbinoc = pbinoc;
     hud->state = -1;
-    if (FIsBasicDerivedFrom((s32)pbinoc->pjt, 0x35) != 0) {
-        target = (s32)hud->pbinoc->pjt + 0x1D40;
-        hud->precon = (BINOCRECON *)target;
+    if (FIsBasicDerivedFrom(pbinoc->pjt, 0x35) != 0) {
+        target = (BINOCRECON *)((char *)hud->pbinoc->pjt + 0x1D40);
+        hud->precon = target;
         func_00201D78(target, pbinoc);
         return;
     }

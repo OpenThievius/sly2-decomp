@@ -19,7 +19,7 @@ extern "C" void Pripg_InitSo(PRIPG *so)
     func_001A6CA8(so, 1);
     unsigned bits = so->grfSw;
     if (!(bits & 1)) {
-        *(unsigned *)bits = (*(unsigned *)bits & 1) | 0xE;
+        so->pgrfentry->grf = (so->pgrfentry->grf & 1) | 0xE;
     } else {
         so->grfSw = (bits & 1) | 0xE;
     }

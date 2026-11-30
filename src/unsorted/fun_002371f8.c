@@ -19,8 +19,8 @@ struct Queue {
     int handle;
     int busy;
     int word8;
-    int head;
-    int tail;
+    sptr head;
+    sptr tail;
 };
 struct Destination {
     int word0;
@@ -38,7 +38,7 @@ struct Destination {
     int word30;
     int word34;
     int word38;
-    int next;
+    sptr next;
     struct Queue *queue;
 };
 extern void func_00235478(int handle, struct Destination *destination, struct Queue *queue);

@@ -35,9 +35,9 @@ extern "C" void AddSoLoHierarchy(SO *pso)
         pso->grfSw = grf | 0x14;
     }
     PHYS *pphys = pso->pphys;
-    int hasXr = 0;
+    LINK *hasXr = 0;
     if (pphys != 0) {
-        hasXr = (sptr)pphys->plink;
+        hasXr = pphys->plink;
     }
     if (hasXr != 0) {
         PZGRAPH *pgraph = B_003DD490.ppzgraph;

@@ -197,7 +197,7 @@ extern "C" void UpdateSwAaox__FP2SW(SW *psw)
                 }
                 scan++;
                 OBR saved = *current;
-                memmove(scan + 1, scan, (current - scan) * sizeof(OBR));
+                memmove(scan + 1, scan, (int)(current - scan) * sizeof(OBR));
                 *scan = saved;
             }
             current++;

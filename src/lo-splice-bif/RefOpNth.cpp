@@ -10,7 +10,7 @@ CRef RefOpNth(int carg, CRef *aref, CFrame *pframe)
     if (aref[0].m_tagk == 0x1F) {
         CRef *pnth = &aref[1];
         int index = 0;
-        CPair *ppair = (CPair *)aref[0].m_tag.m_n;
+        CPair *ppair = aref[0].m_tag.m_ppair;
         while (ppair != 0) {
             if (index == pnth->m_tag.m_n) {
                 refResult = ppair->ref;

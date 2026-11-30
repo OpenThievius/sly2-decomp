@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "crv.h"
+#include "grfentry.h"
 struct ROPESIM { u8 unknown_0x0[0x4C]; s32 nMode; };
 extern "C" void *PattachCrv(CRV *, int);
 extern "C" void func_001A6CA8(CRV *, int);
@@ -7,7 +8,7 @@ extern "C" void func_001A6CA8(CRV *, int);
 static inline void SetFlags(CRV *pcrv, unsigned mask)
 {
     if (((pcrv->grfSw ^ 1) & 1) != 0)
-        *(unsigned *)pcrv->grfSw |= mask;
+        pcrv->pgrfentry->grf |= mask;
     else
         pcrv->grfSw |= mask;
 }
@@ -15,7 +16,7 @@ static inline void SetFlags(CRV *pcrv, unsigned mask)
 static inline void ClearFlags(CRV *pcrv, unsigned mask)
 {
     if (((pcrv->grfSw ^ 1) & 1) != 0)
-        *(unsigned *)pcrv->grfSw &= ~mask;
+        pcrv->pgrfentry->grf &= ~mask;
     else
         pcrv->grfSw &= ~mask;
 }

@@ -23,7 +23,7 @@ extern "C" CRef *RefOpCons(CRef *pref, int carg, CRef *aref, CFrame *pframe)
     h.p->ref = *aref;
     CRef *pcdr = &aref[1];
     if (pcdr->m_tagk == 0x1F) {
-        PairHandle_Assign(&h.p->next, (CPair *)pcdr->m_tag.m_n);
+        PairHandle_Assign(&h.p->next, pcdr->m_tag.m_ppair);
     }
     CRef_ConstructPair(pref, h.p);
     CPair *held = h.p;

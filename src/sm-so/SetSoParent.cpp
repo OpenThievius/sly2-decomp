@@ -3,13 +3,13 @@
 #include "xf.h"
 #include "so.h"
 extern "C" {
-void SetLoParent(SO *, SO *, int, int);
+void SetLoParent(SO *, SO *, XF *, int);
 void UpdateAloXfWorld(SO *);
 void __ml__FRC7MATRIX4T0(MATRIX4 *, void *, MATRIX4 *);
 void func_001F2468(SO *);
 void func_001F26A8(SO *);
 void func_001F8668(SO *, int);
-void SetSoParent(SO *self, SO *newParent, int arg2, int arg3)
+void SetSoParent(SO *self, SO *newParent, XF *arg2, int arg3)
 {
     MATRIX4 mat;
     QW pos;
@@ -45,28 +45,28 @@ void SetSoParent(SO *self, SO *newParent, int arg2, int arg3)
     }
     SO *owner = self->psoParent;
     int rangeCount;
-    int rangeBase;
+    XF *rangeBase;
     if (owner != 0) {
         rangeCount = owner->cxf;
-        rangeBase = (int)owner->axf;
+        rangeBase = owner->axf;
     } else {
         rangeCount = 1;
         rangeBase = 0;
     }
-    int value;
+    XF *value;
     if (arg2 != 0)
         value = arg2;
     else if (newParent != 0)
-        value = (int)newParent->pxfRoot;
+        value = newParent->pxfRoot;
     else
         value = 0;
     int index = 0;
     if (self->cxf > 0) {
         do {
             XF **slot = &self->axf[index].pxfParent;
-            int rel = ((int)*slot - rangeBase) >> 8;
+            int rel = (int)((char *)*slot - (char *)rangeBase) >> 8;
             if (rel >= 0 && rel < rangeCount)
-                *slot = (XF *)value;
+                *slot = value;
             index++;
         } while (index < self->cxf);
     }

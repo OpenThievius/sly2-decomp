@@ -3,7 +3,7 @@ extern "C" {
 void ContinueAmb(AMB *);
 void SetAmbGrf(AMB *, int, int);
 void func_001FCC30(int flag, s64 arg1) {
-    AMB *self = (AMB *)(int)arg1;
+    AMB *self = (AMB *)arg1;
     if (flag != 0) {
         self->fPending = 0;
         ContinueAmb(self);

@@ -42,7 +42,7 @@ void VIFS::AddVifBaseOffset(int base, int offset)
 
 void VIFS::AddVifMscal(void *program)
 {
-    sptr address = (sptr)program / 8; unsigned *slot = pwCur; pwCur = slot + 1; *slot = address | 0x14000000;
+    s32 address = (s32)((sptr)program / 8); unsigned *slot = pwCur; pwCur = slot + 1; *slot = address | 0x14000000;
 }
 
 extern "C" sptr AddVifFlush__4VIFS(VIFS *vifs)
@@ -249,7 +249,7 @@ extern "C" void AddVifDirectRefs__4VIFSiP2QWi(VIFS *arg0, s32 arg1, QW *arg2, s3
 
 void VIFS::AddVifGifs(GIFS *gifs)
 {
-    AddVifDirect(((uptr)gifs->pbCur - (uptr)gifs->pbBase) >> 4, (QW *)gifs->pbBase, 0);
+    AddVifDirect((int)(((uptr)gifs->pbCur - (uptr)gifs->pbBase) >> 4), (QW *)gifs->pbBase, 0);
 }
 
 extern "C" {

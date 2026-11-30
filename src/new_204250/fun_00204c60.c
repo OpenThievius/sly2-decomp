@@ -9,7 +9,7 @@ void func_00204C60(struct STEPVIEW *pstep, struct SO *psoDiscarded) {
 
     func_001F5988(pstep, psoDiscarded);
     psoSurface = (struct SOVIEW *)pstep->psoSurface;
-    if ((psoSurface != 0) && (psoSurface->field_0x48 == (s32)psoDiscarded)) {
+    if ((psoSurface != 0) && (psoSurface->field_0x48 == psoDiscarded)) {
         pstep->psoSurface = 0;
     }
 }

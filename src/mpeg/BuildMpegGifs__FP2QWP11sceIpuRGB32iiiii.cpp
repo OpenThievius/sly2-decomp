@@ -24,7 +24,7 @@ void BuildMpegGifs__FP2QWP11sceIpuRGB32iiiii(CMpeg *pmpeg)
     cbRow = pmpeg->uFrame / 16;
     cbCol = pmpeg->vFrame / 16;
     __4GIFS(&gifs);
-    AllocStatic__4DMASiP2QW(&gifs, 0x22D6, (QW *)((sptr)pmpeg->pbBuffer + 0x3F8E80));
+    AllocStatic__4DMASiP2QW(&gifs, 0x22D6, (QW *)(pmpeg->pbBuffer + 0x3F8E80));
     AddDmaCnt__4DMAS(&gifs);
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
     PackAD__4GIFSll(&gifs, 0x50, 0xC180L << 0x24);

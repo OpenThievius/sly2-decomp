@@ -53,7 +53,7 @@ extern "C" STEPGUARD *func_00174490(GUARDSPAWNER *pgen, GUARDSPAWNPOINT *pspawn,
             if (plo == 0)
                 goto done;
             ((SPAWNGOAL *)pspawn->auxData)->unk8 = goal;
-            plo->field_0x2E8 = (s32)pspawn->ploAux;
+            plo->field_0x2E8 = (sptr)pspawn->ploAux;
             GOALBRAIN *pbrain = (GOALBRAIN *)func_00205458(plo, 0x9C);
             CMD_174490 cmd;
             cmd.type = -1;
