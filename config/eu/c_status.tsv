@@ -3132,27 +3132,27 @@ us_address	name	other_address	pair	score	addresses
 0x1ADF98	StaticInitMenus_1adf98	0X1AE110	same	0	ok
 0x1AE110	func_001AE110	0X1AE288	same	0	ok
 0x1AE130	func_001AE130	0X1AE2A8	same	0	ok
-0x1AE150	func_001AE150	0X1AE2C8	same	0	ok
-0x1AE168	func_001AE168	0X1AE2E0	same	0	ok
-0x1AE1C8	CheckForOutOfMemory__Fv	0X1AE340	gap	0	ok
-0x1AE1D0	PvAllocSwImpl__Fi	0X1AE348	same	0	ok
-0x1AE238	PvAllocSwCopyImpl__FiPv	0X1AE3B0	same	0	ok
-0x1AE2A0	PvAllocSwClearImpl__Fi	0X1AE418	same	0	ok
-0x1AE300	FreeSw__Fv	0X1AE478	gap	0	ok
-0x1AE318	PvAllocStackImpl__Fi	0X1AE490	same	0	ok
-0x1AE378	PvAllocStackClearImpl__Fi	0X1AE4F0	same	0	ok
-0x1AE3D8	InitStackImpl__Fv	0X1AE550	same	0	ok
-0x1AE428	FreeStackImpl__Fv	0X1AE5A0	same	0	ok
-0x1AE478	CStackFrame_Construct	0X1AE5F0	same	0	ok
-0x1AE4A0	CStackFrame_Destructor	0X1AE618	same	0	ok
-0x1AE4E8	malloc	0X1AE660	gap	0	ok
-0x1AE4F0	free	0X1AE668	gap	0	ok
-0x1AE4F8	__builtin_new	0X1AE670	same	0	ok
-0x1AE520	__builtin_delete	0X1AE698	gap	0	ok
-0x1AE528	CopyAqw__FPvT0i	0X1AE6A0	identical	0	ok
-0x1AE5A0	CopyAb__FPvT0Ui	0X1AE718	same	0	ok
-0x1AE678	StaticInitSlotheaps_1ae678	0X1AE7F0	same	0	ok
-0x1AE7B0	GlobalCtorSlotheaps_1ae7b0	0X1AE928	same	0	ok
+0x1AE150	func_001AE150	0X1AE2C8	same		
+0x1AE168	func_001AE168	0X1AE2E0	same		
+0x1AE1C8	CheckForOutOfMemory__Fv	0X1AE340	gap		
+0x1AE1D0	PvAllocSwImpl__Fi	0X1AE348	same		
+0x1AE238	PvAllocSwCopyImpl__FiPv	0X1AE3B0	same		
+0x1AE2A0	PvAllocSwClearImpl__Fi	0X1AE418	same		
+0x1AE300	FreeSw__Fv	0X1AE478	gap		
+0x1AE318	PvAllocStackImpl__Fi	0X1AE490	same		
+0x1AE378	PvAllocStackClearImpl__Fi	0X1AE4F0	same		
+0x1AE3D8	InitStackImpl__Fv	0X1AE550	same		
+0x1AE428	FreeStackImpl__Fv	0X1AE5A0	same		
+0x1AE478	CStackFrame_Construct	0X1AE5F0	same		
+0x1AE4A0	CStackFrame_Destructor	0X1AE618	same		
+0x1AE4E8	malloc	0X1AE660	gap		
+0x1AE4F0	free	0X1AE668	gap		
+0x1AE4F8	__builtin_new	0X1AE670	same		
+0x1AE520	__builtin_delete	0X1AE698	gap		
+0x1AE528	CopyAqw__FPvT0i	0X1AE6A0	identical		
+0x1AE5A0	CopyAb__FPvT0Ui	0X1AE718	same		
+0x1AE678	StaticInitSlotheaps_1ae678	0X1AE7F0	same		
+0x1AE7B0	GlobalCtorSlotheaps_1ae7b0	0X1AE928	same		
 0x1AE7D0	StaticInitSlotheaps_1ae7d0	0X1AE948	same	0	ok
 0x1AE908	GlobalCtorSlotheaps_1ae908	0X1AEA80	same	0	ok
 0x1AE928	func_001AE928	0X1AEAA0	same	0	ok
@@ -3760,20 +3760,20 @@ us_address	name	other_address	pair	score	addresses
 0x1D7ED8	RefGetSaveValue	0X1D8150	same	0	ok
 0x1D80C8	RefSetSaveValue	0X1D8340	same	0	ok
 0x1D82B8	NPercentCompleteSaveData	0X1D8530	same	0	ok
-0x1D84B0	SnapshotSaveData	0X1D8728	same	0	ok
-0x1D8600	InitSymtab	0X1D8878	same	0	ok
-0x1D8640	NHashPchz	0X1D88B8	same	0	ok
-0x1D8690	AddSymtabEntry	0X1D8908	same	0	ok
-0x1D8720	SymidFindSymtab	0X1D8998	same	0	ok
-0x1D87C0	BuildSavePath	0X1D8A38	same	0	ok
-0x1D88D0	PsavepathNew	0X1D8B48	same	0	ok
-0x1D89A8	PsavepathNewStack	0X1D8C20	same	0	ok
-0x1D8A38	func_001D8A38	0X1D8CB0	same	0	ok
-0x1D8B20	func_001D8B20	0X1D8D98	same	0	ok
-0x1D8C10	PvFindSaveVarPath	0X1D8E88	same	0	ok
-0x1D8CC8	PpathConcatStack	0X1D8F40	same	0	ok
-0x1D9280	StaticInitSlotheaps_1d9280	0X1D95C8	same	0	ok
-0x1D93B8	GlobalCtorSlotheaps_1d93b8	0X1D9700	same	0	ok
+0x1D84B0	SnapshotSaveData	0X1D8728	same		
+0x1D8600	InitSymtab	0X1D8878	same		
+0x1D8640	NHashPchz	0X1D88B8	same		
+0x1D8690	AddSymtabEntry	0X1D8908	same		
+0x1D8720	SymidFindSymtab	0X1D8998	same		
+0x1D87C0	BuildSavePath	0X1D8A38	same		
+0x1D88D0	PsavepathNew	0X1D8B48	same		
+0x1D89A8	PsavepathNewStack	0X1D8C20	same		
+0x1D8A38	func_001D8A38	0X1D8CB0	same		
+0x1D8B20	func_001D8B20	0X1D8D98	same		
+0x1D8C10	PvFindSaveVarPath	0X1D8E88	same		
+0x1D8CC8	PpathConcatStack	0X1D8F40	same		
+0x1D9280	StaticInitSlotheaps_1d9280	0X1D95C8	same		
+0x1D93B8	GlobalCtorSlotheaps_1d93b8	0X1D9700	same		
 0x1D93D8	StartupJmt__Fv	0X1D9720	identical	0	ok
 0x1D9408	CGc_Shutdown	0X1D9750	same	0	ok
 0x1D9520	ShutdownSplice__Fv	0X1D9868	same	0	ok
@@ -5318,6 +5318,7 @@ us_address	name	other_address	pair	score	addresses
 0x236FD8	func_00236FD8	0X237FA0	same	0	ok
 0x2370A8	sceSifBindRpc	0X238070	same	0	ok
 0x2371F8	func_002371F8	0X2381C0	same	0	ok
+0x237288	sceSifCallRpc	0X238250	same	0	ok
 0x237488	sceSifCheckStatRpc	0X238450	identical	0	ok
 0x2374E0	func_002374E0	0X2384A8	same	0	ok
 0x237558	func_00237558	0X238520	same	0	ok
@@ -5462,6 +5463,7 @@ us_address	name	other_address	pair	score	addresses
 0x2417F0	func_002417F0	0X2421B0	same	0	ok
 0x241830	func_00241830	0X2421F0	same	0	ok
 0x241A30	func_00241A30	0X2423F0	same	0	ok
+0x241BB8	func_00241BB8	0X242578	same	0	ok
 0x241C10	func_00241C10	0X2425D0	same	0	ok
 0x241C98	func_00241C98	0X242658	same	0	ok
 0x241DF0	func_00241DF0	0X2427B0	same	0	ok
@@ -5554,6 +5556,7 @@ us_address	name	other_address	pair	score	addresses
 0x24B540	sceMpegGetPicture	0X24BF88	same	0	ok
 0x24B590	func_0024B590	0X24BFD8	same	0	ok
 0x24B610	sceMpegIsEnd	0X24C058	gap	0	ok
+0x24B628	sceMpegAddCallback	0X24C070	identical	0	ok
 0x24B760	func_0024B760	0X24C1A8	same	0	ok
 0x24B7A8	func_0024B7A8	0X24C1F0	identical	0	ok
 0x24B828	func_0024B828	0X24C270	same	0	ok
