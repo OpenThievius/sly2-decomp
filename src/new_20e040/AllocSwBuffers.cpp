@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "zpr.h"
 #include "sw.h"
 #include "alloc.h"
-struct ZPR { u8 unknown_0x0[0x630]; };
 struct ACT;
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);

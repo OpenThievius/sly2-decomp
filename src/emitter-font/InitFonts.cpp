@@ -1,6 +1,6 @@
 #include "types.h"
+#include "zpr.h"
 #include "fontf.h"
-struct ZPR { u8 unknown_0x0[0x630]; };
 struct FONT { u8 unknown_0x0[0x140]; };
 extern "C" void InitZpr__FP3ZPR3ZPKP2LO(ZPR *, int, int);
 extern "C" void func_0015F710(FONT *, const FONTD *, ZPR *);

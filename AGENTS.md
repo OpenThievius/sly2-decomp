@@ -57,6 +57,12 @@ counts as matched.
   one function's own code, no register pins, no `"memory"` clobber (but on the `$gp` helpers' `Clobber` variants, below), and `volatile` only on a barrier (`sync`, `ei`) a COP0 register read (`mfc0`, `ReadStatusRegister`) or a `$gp` access (`SwapGlobalPointer`, `ReadGlobalPointer`, `WriteGlobalPointer`, and their `...Clobber` variants, the only helpers allowed a `"memory"` clobber; Theo, 2026-11-30)
   (docs/build/inline-asm-helpers.md; `make repo-check` enforces it). A new helper goes into those headers, measured on more than one
   function. A matched source includes them and writes no inline asm of its own; `scripts/matching/record.py` scans every new match for it.
+  **One named, tagged pilot (Theo, 2026-11-30): the scheduling helpers.** `SchedulingBarrier()` (an empty `asm volatile`) and
+  `REGISTER_FENCE(x)` / `REGISTER_FENCE_FLOAT(x)` (an empty `asm` with a `"+r"` / `"+f"` operand) in `include/ps2inline.h` emit no instruction. A source
+  may use them only as the last resort (the wording search, `regalloc.py` and the permuter have failed, and the function has a wall row), with
+  `// fence-ok: <what it fixes>` on the same line, and at most ten sources in all until the pilot is reviewed (`tests/check_repository.py`).
+  The function counts as matched, because its bytes are retail's, and the README says how many use one; no source writes the asm itself, and
+  `do { } while (0)` stays allowed only in the form of a macro. Evidence and what was tried: docs/toolchain/fence-search.md.
   `volatile` is one only where it stops the compiler. It is allowed where it is what the original had: a hardware register at a
   fixed address (`*(volatile u32*)0x10002010`) or through a pointer to a register block (a DMA channel's), and data shared with
   hardware, an interrupt handler or another thread (a library's semaphore ids and state flags, a field an interrupt handler sets),
@@ -86,7 +92,7 @@ counts as matched.
 - **An unused local only as a type the original plausibly declared.** GCC 2.95 gives an unused struct local a stack slot, so retail's
   frames show where the original declared one. A padding array (`s32 scratch[4];`), an invented type or a field that exists only to
   size the frame is not allowed.
-- **Also not allowed**, because their only purpose is to steer the compiler: a callee declared with a return type or arguments it
+- **Also not allowed** (the scheduling helpers above are the one named exception), because their only purpose is to steer the compiler: a callee declared with a return type or arguments it
   does not have, a variable that exists only to move a register (a typed local bound to a value the code reads and then uses is ordinary code), a local that only holds a global's address so a constant does not
   fold, and source that defines game data without meeting docs/contributing/exceptions.md ("Game data defined in source": a global is defined in C only where its initial value reproduces retail's bytes at its address, typed: no byte dump and no plain word array over 64 elements unless a reader shows its type, `// data-ok: typed from <reader>`; the rest stays an `extern` at retail's address). The rulings are in
   docs/contributing/matching.md ("Rulings"); docs/contributing/exceptions.md lists what is allowed and why.

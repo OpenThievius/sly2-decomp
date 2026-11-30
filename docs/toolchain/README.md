@@ -9,6 +9,7 @@ only to move a register is a diagnostic, not a landing form. The things to try a
 | Page | Pass or topic | Use it when |
 | :--- | :--- | :--- |
 | [scheduling.md](scheduling.md) | sched1 and sched2: priorities, tie-breaks, invisible insns, delay slots | the diff is instruction order, after `regalloc.py` says registers follow from it (`sched1.py`) |
+| [fence-search.md](fence-search.md) | empty-asm fences, barriers and loop wrappers found by a placement search (a measurement: the forms are banned) | a tie that `regalloc.py` and every wording leave unchanged, and you want to know what the ruling would buy |
 | [alias-and-memory.md](alias-and-memory.md) | what lets a load pass a store; member against cast offset; pointer bases | two stores or loads are swapped, a value is reloaded, or a store order 'follows the wrong source order' |
 | [loops.md](loops.md) | loop.c hoisting thresholds, loop notes, the vf0-NN flag family | a constant or invariant is hoisted differently, a loop is top- or bottom-tested |
 | [cse-and-pre.md](cse-and-pre.md) | cse1/cse2, global CSE and PRE, copy propagation, the early `%hi` | an address or constant is shared or recomputed, or a `move` appears |

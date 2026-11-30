@@ -35,7 +35,7 @@ INCLUDE_ASM(0X1BA128);
 
 struct Clock { float time; float dt; };
 
-extern Clock g_2dded0;
+extern "C" Clock g_2dded0;
 
 extern LO *g_2e1e40;
 

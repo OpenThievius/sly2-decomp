@@ -942,6 +942,11 @@ class RecordScanTests(unittest.TestCase):
     def test_a_volatile_pointer_to_a_hardware_register_is_allowed(self):
         self.assertEqual(record.scan('void f(void) { *(volatile unsigned *)0x1000E010 = 1; }\n'), [])
 
+    def test_gcc_spelled_asm_statements_are_inline_asm(self):
+        for statement in ('__asm__ __volatile__("");', '__asm__("" : "+r"(x));', 'asm volatile("");', '__asm__ volatile ("");'):
+            found = record.scan('void f(int x) {\n    ' + statement + '\n}\n')
+            self.assertEqual([what for _, what, _ in found], ['inline asm'], statement)
+
     def test_a_register_pin_and_an_empty_asm_are_flagged(self):
         pin = record.scan('void f(void) { register int x asm("$6"); }\n')
         empty = record.scan('void f(void) { asm volatile("" : "+r"(x)); }\n')
@@ -1281,6 +1286,17 @@ class CheckSourceTests(unittest.TestCase):
 
     def test_the_shared_sqrt_helper_is_not_banned(self):
         self.assertEqual(check_source.problems('float Sqrt(float x)\n{\n    float r;\n    asm volatile("sqrt.s %0, %1" : "=f"(r) : "f"(x));\n    return r;\n}\n'), [])
+
+    def test_a_scheduling_helper_needs_its_fence_ok_comment(self):
+        bare = 'void f(int x)\n{\n    SchedulingBarrier();\n}\n'
+        self.assertEqual([kind for kind, _ in self.kinds(bare)], ['cleanup'])
+        said = 'void f(int x)\n{\n    SchedulingBarrier(); // fence-ok: keeps the call out of the delay slot\n}\n'
+        self.assertEqual(check_source.problems(said), [])
+        fence = 'void f(int x)\n{\n    REGISTER_FENCE(x); // fence-ok: x keeps its register\n}\n'
+        self.assertEqual(check_source.problems(fence), [])
+
+    def test_a_raw_empty_barrier_is_still_banned(self):
+        self.assertEqual(self.kinds('void f() { __asm__ __volatile__(""); }\n')[0][0], 'banned')
 
     def test_raw_m2c_offsets_are_a_cleanup_problem(self):
         self.assertEqual(self.kinds('int f(char *p) { return M2C_FIELD(p, int *, 4); }\n'), [('cleanup', 'M2C_UNK / M2C_FIELD')])

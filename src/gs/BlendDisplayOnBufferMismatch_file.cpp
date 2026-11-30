@@ -569,16 +569,7 @@ struct LO;
 
 enum ZPK { ZPK_UNKNOWN };
 
-struct CHUNK { s32 start; s32 end; CHUNK *next; };
-
-struct ZPR {
-    s32 field_0x0;
-    s32 cur;
-    LO *field_0x8;
-    CHUNK *free[8];
-    s32 count;
-    CHUNK chunks[128];
-};
+#include "zpr.h"
 
 void InitZpr(ZPR *zpr, ZPK zpk, LO *plo)
 {

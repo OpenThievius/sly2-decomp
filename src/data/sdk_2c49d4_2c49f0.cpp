@@ -4,6 +4,8 @@
 
 extern "C" void func_00239558();
 
+extern "C" void func_00239520();
+
 // data-ok: retail's bytes at 0X2C49F0
 unsigned int D_002C49F0[2] = {0, 0};
 
@@ -44,7 +46,7 @@ unsigned int D_002C4A9C = 0x2aacc0;
 unsigned int D_002C4AA0[2] = {0, 0};
 
 // data-ok: retail's bytes at 0X2C4AA8
-void *D_002C4AA8[4] = {(void *)131, (void *)func_00239558, (void *)90, (void *)0x239520};
+void *D_002C4AA8[4] = {(void *)131, (void *)func_00239558, (void *)90, (void *)func_00239520};
 
 // data-ok: retail's bytes at 0X2C4AB8
 unsigned int D_002C4AB8 = 0;

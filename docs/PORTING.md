@@ -167,6 +167,32 @@ sources and 173 of 173 host-checkable headers compile, first error only. Everyth
   counting its `jalr` sites (virtual calls, callbacks: no static callee). 17,794 edges from 5,235 functions. With `config/us/blockers.tsv` it
   says which functions link without a blocker.
 
+## What changed for the port since then (2026-11-30)
+
+From the port team's findings after #87 and #88 (OpenThievius PR #3), measured with its `address_tables.py` and `width_debt.py` against this
+checkout. Everything is source-only: `make elf` is the retail image byte for byte (sha1 `de2af92a`), matched functions 5,820.
+
+- **Addresses held as numbers: 118 to 22.** Every table entry and cast that names something is symbolic: the font table `D_002BE320` points
+  at the `FONTD` of two `STATICFONT` blocks, the episode and replay tables at their `MOVIE` records, libpad's state names at `PADSTRINGS`,
+  the libc state at `LIBCDATA`, the language names at `LOCALESTRINGS`, function addresses use their `func_` names (a code address inside a
+  function is `function + offset`). The 22 left are round numbers (sizes), which `address_tables.py` lists as `round`. A name whose bytes no
+  data piece defines yet stays an `extern` (three 8-byte strings at 0x2A7988..0x2A7998, the `B_` objects in .bss).
+- **`include/ee.h`** has `EE_PHYSICAL(address)` besides `EE_REGISTER`, `DMA_ADDRESS` and `EE_UNCACHED`: the 28-bit mask retail applies before a DMA
+  register, tag or transfer call (22 sites in 15 files) and the open-coded `| 0x20000000` of the CD and IOP handshake functions use them.
+  A host redefines each in one place; the sites that keep an address in an `unsigned` field (`SPRBUF`, `DMAS_213300`'s `base`) are still typed
+  `unsigned`.
+- **The GS double buffer is one record**, `DBUFF` in `include/gsenv.h` (0x230 bytes at `B_002DEB80`): `B_002DEBD0`, `B_002DEBE0`, `B_002DECC0` and
+  `g_2decd0` are `tag0`, `env0`, `env0.tagNext` and `env0 + 1`. `DRAWENV` keeps its 0xF0 stride because the code steps from one environment to
+  the other with `+ 1` and `- 1`.
+- **Names the port had to patch around:** `FillScreenRect__FP4RGBAP4GIFSffff` and `GTrunc__Ff` are defined under their retail names, the two stale
+  `AddPrimPack` declarations take `u64`, `sceDmaReset` reads `D_002AB380`, `SetBoolRef` and `SetIntRef` are `static inline`, and the four
+  `new_100008` units whose function was `T` carry their retail names.
+- **`link_image.py` provides the address of a name that only our C sources reference.** A typed table that points into a rodata piece with no
+  splat label linked to 0 before; a host never sees this (it has no linker script), a new table into rodata does.
+- **Still open for the port:** `sceGsSetDefDispEnv` and `sceGsSetDefClear` (near-miss drafts; the port stages them), the 60 units that cast a pointer
+  to an int (`width_debt.py --game sly2`: 502 pointer-wide code sites in 249 files; the graphics path first), `g_2dded0` (every plain `extern` of it is C linkage now, but about 30 local type spellings remain and
+  the whole-file generator's suffixed aliases such as `g_2dded0_1EE6D8` have no definition on a host; `B_003D4A60` is one `SAVEDATA` in `gamesave.h`), `TriggerRumbleRumpat` (overloads differing in return type), and data definitions for the first frames (the allocator's state first).
+
 ## On the port's side
 
 For OpenThievius, or whichever repository hosts the Sly 2 port:

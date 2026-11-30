@@ -23,6 +23,10 @@ import check_source  # noqa: E402
 
 INLINE_HEADERS = {'ps2inline.h', 'vu0inline.h', 'vu0class.h'}
 
+FENCE_HELPERS = re.compile(r'\b(?:SchedulingBarrier\s*\(|REGISTER_FENCE(?:_FLOAT)?\s*\()')
+FENCE_OK = re.compile(r'//\s*fence-ok:\s*\S')
+FENCE_PILOT_CAP = 10  # sources that may use the scheduling helpers until the review of the pilot (docs/toolchain/fence-search.md)
+
 SPDX = 'SPDX-License-Identifier: GPL-3.0-or-later'
 SPDX_AGPL = 'SPDX-License-Identifier: AGPL-3.0-or-later'
 AGPL_ORIGIN = 'sly1-decomp'
@@ -49,7 +53,7 @@ def main():
             if kind == 'banned':
                 errors.append(f'{source}:{number}: {message}')
     # inline asm in include/ (docs/build/inline-asm-helpers.md, ruled 2026-11-11): only the shared helper headers, no "memory"
-    # clobber, and volatile only on a barrier (sync, ei), the one named exception, sqrt.s, a COP0 register read, mfc0, or a $gp access, $28 (AGENTS.md;
+    # clobber, and volatile only on a barrier (sync, ei, or the empty SchedulingBarrier of the 2026-11-30 pilot), the one named exception, sqrt.s, a COP0 register read, mfc0, or a $gp access, $28 (AGENTS.md;
     # docs/contributing/exceptions.md, 2026-11-30)
     for header in sorted((ROOT / 'include').glob('*.h')):
         text = header.read_text(encoding='utf-8')
@@ -62,8 +66,23 @@ def main():
                 errors.append(f'{where}: inline asm outside {" and ".join(sorted(INLINE_HEADERS))}')
             if '"memory"' in code and '$28' not in code:  # $gp helpers only (2026-11-30)
                 errors.append(f'{where}: a "memory" clobber outside the $gp helpers (a barrier the ruling does not allow)')
-            if re.search(r'\basm\s+volatile\b', code) and not re.search(r'"\s*(sync|ei|sqrt\.s|mfc0)\b|\$28', code):
+            if re.search(r'\basm\s+volatile\b', code) and not re.search(r'"\s*(sync|ei|sqrt\.s|mfc0)\b|\$28|\(\s*""\s*\)', code):
                 errors.append(f'{where}: volatile asm that is not a barrier, a COP0 read or a $gp access (sync, ei, mfc0, $28)')
+    # scheduling helpers (pilot of 2026-11-30): every use says what it fixes, and only FENCE_PILOT_CAP sources use them
+    users = []
+    for source in sorted((ROOT / 'src').rglob('*')):
+        if source.suffix not in ('.c', '.cpp'):
+            continue
+        used = False
+        for number, line in enumerate(source.read_text(encoding='utf-8', errors='replace').split('\n'), 1):
+            if FENCE_HELPERS.search(line.split('//')[0]):
+                used = True
+                if not FENCE_OK.search(line):
+                    errors.append(f'{source.relative_to(ROOT)}:{number}: a scheduling helper without `// fence-ok: <what it fixes>` on the line')
+        if used:
+            users.append(source.relative_to(ROOT))
+    if len(users) > FENCE_PILOT_CAP:
+        errors.append(f'{len(users)} sources use the scheduling helpers, more than the pilot\'s cap of {FENCE_PILOT_CAP}: review the pilot before raising it')
     if 'GNU GENERAL PUBLIC LICENSE' not in (ROOT / 'LICENSE').read_text(encoding='utf-8')[:200].upper():
         errors.append('LICENSE: not the GNU General Public License')
     for error in errors:

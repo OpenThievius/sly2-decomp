@@ -434,14 +434,14 @@ extern "C" void GrowPathzoneSlots(PATHZONE *pz)
 
 extern "C" char B_003DD020[];
 
-extern "C" void FindCrvClosestPointAll(void *, int, char *, QW *, int, int, int);
+extern "C" void FindCrvClosestPointAll(void *, QW, char *, QW *, int, int, int);
 
 extern "C" QW PosLoWorld(void *);
 
-extern "C" QW func_001C1EC0(TARGETSLOT *target, int arg1) {
+extern "C" QW func_001C1EC0(TARGETSLOT *target, QW pos) {
     QW result;
     if (target->crv) {
-        FindCrvClosestPointAll(target->crv, arg1, B_003DD020, &result, 0, 0, 0);
+        FindCrvClosestPointAll(target->crv, pos, B_003DD020, &result, 0, 0, 0);
     } else if (target->plo) {
         result = PosLoWorld(target->plo);
     } else {
@@ -467,7 +467,31 @@ extern "C" QW func_001C1F28(TARGETSLOT *target)
     return pos;
 }
 
-INCLUDE_ASM(0X1C1FA0);
+/* the position of an LO's world transform lies behind its pointer at 0x218 (a view: LO's fields there are not named yet) */
+struct LoPositionView {
+    char pad[0x218];
+    QW *ppos;
+};
+
+extern "C" s32 FIsBasicDerivedFrom(void *, int);
+
+extern "C" int func_001C1FA0(float range, TARGETSLOT *point, LO *lo)
+{
+    int result;
+    if (FIsBasicDerivedFrom(lo, 0x40)) {
+        result = 1;
+    } else {
+        QW position = *((LoPositionView *)lo)->ppos;
+        QW closest = func_001C1EC0(point, position);
+        result = 1;
+        float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(position, closest))));
+        if (distance <= range)
+            ;
+        else
+            result = 0;
+    }
+    return result;
+}
 
 extern "C" void InitLo(void *);
 

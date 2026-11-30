@@ -164,6 +164,10 @@ def data_definitions(text):
     return found
 
 
+FENCE_HELPERS = re.compile(r'\b(?:SchedulingBarrier\s*\(|REGISTER_FENCE(?:_FLOAT)?\s*\()')  # the scheduling helpers of the 2026-11-30 pilot (include/ps2inline.h)
+FENCE_OK = re.compile(r'//\s*fence-ok:\s*\S')
+
+
 def problems(text):
     """[(line number, kind, message)] of everything wrong with a source; kind is `banned` or `cleanup`."""
     found = [(number, 'banned', what) for number, what, _ in record.scan(text)]
@@ -171,6 +175,9 @@ def problems(text):
         for pattern, message in check_cleanup.LINE_RULES:
             if pattern.search(line):
                 found.append((number, 'cleanup', message.split(':')[0]))
+    for number, line in enumerate(text.split('\n'), 1):
+        if FENCE_HELPERS.search(line.split('//')[0]) and not FENCE_OK.search(line):
+            found.append((number, 'cleanup', 'a scheduling helper without `// fence-ok: <what it fixes>` on the line'))
     found += [(number, 'cleanup', f'padding local: {line}') for number, line in padding_locals(text)]
     found += data_definitions(text)
     return sorted(found)

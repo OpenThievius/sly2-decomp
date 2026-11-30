@@ -51,6 +51,8 @@ extern "C" void func_00211390();
 extern "C" void func_002113B8();
 extern "C" void func_00211420();
 
+extern "C" void func_00210ED8();
+
 // data-ok: retail's bytes at 0X2A8B80
 extern const unsigned int D_002A8B80[2] = {0x6e6b6e55, 0x6e776f};
 
@@ -58,7 +60,7 @@ extern const unsigned int D_002A8B80[2] = {0x6e6b6e55, 0x6e776f};
 extern const char D_002A8B88[8] = "     ";
 
 // data-ok: retail's bytes at 0X2A8B90
-extern void *const D_002A8B90[4] = {(void *)0x2cf, (void *)0x210ed8, (void *)D_3E0FB0, 0};
+extern void *const D_002A8B90[4] = {(void *)0x2cf, (void *)func_00210ED8, (void *)D_3E0FB0, 0};
 
 // data-ok: retail's bytes at 0X2A8BA0
 extern void *const D_002A8BA0[4] = {(void *)0x2d0, (void *)BindTextCounts, 0, 0};

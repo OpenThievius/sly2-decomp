@@ -1,7 +1,13 @@
-struct CHUNK { int start; int end; CHUNK *next; };
-struct ZPR { char pad[4]; int cur; char pad2[4]; CHUNK *free[8]; };
+#include "types.h"
+
+#include "zpr.h"
+
 extern "C" int ICeilLog2(int);
 extern "C" void FlushZprPage(ZPR *);
+
+/* Takes count blocks from the ZPR: the first chunk of the smallest free class that fits (class ICeilLog2(count - 1) + 1 up), its start
+   advancing; a chunk that is used up leaves its list, one with blocks left moves to the class of what is left; with no chunk to take, the
+   cursor advances, flushing the partial page first. Near miss (21): retail keeps zpr in $s3 and the list head in $s2, this swaps them. */
 extern "C" int AllocZpr(ZPR *zpr, int count)
 {
     int alloc;
@@ -22,9 +28,9 @@ loop:
                 int rest = ICeilLog2(chunk->end - chunk->start);
                 CHUNK **prest = &afree[rest];
                 if (rest != iclass) {
-                    *prest = chunk;
                     *head = chunk->next;
                     chunk->next = *prest;
+                    *prest = chunk;
                 }
             }
             goto done;
