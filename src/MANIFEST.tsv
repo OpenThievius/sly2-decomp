@@ -5318,6 +5318,7 @@ address	name	size	file	whole_file	symbol
 0X236FD8	func_00236FD8	204	sdk/fun_00236fd8.c		
 0X2370A8	sceSifBindRpc	332	sdk/sceSifBindRpc.cpp		
 0X2371F8	func_002371F8	140	unsorted/fun_002371f8.c		
+0X237288	sceSifCallRpc	512	sdk/sceSifCallRpc.c		
 0X237488	sceSifCheckStatRpc	60	sdk/sceSifCheckStatRpc.cpp		
 0X2374E0	func_002374E0	112	sdk/fun_002374e0.cpp		
 0X237558	func_00237558	136	sdk/fun_00237558.c		
@@ -5462,6 +5463,7 @@ address	name	size	file	whole_file	symbol
 0X2417F0	func_002417F0	56	sdk/fun_002417f0.cpp		
 0X241830	func_00241830	152	sdk/fun_00241830.c		
 0X241A30	func_00241A30	228	sdk/fun_00241a30.c		
+0X241BB8	func_00241BB8	84	sdk/fun_00241bb8.c		
 0X241C10	func_00241C10	120	sdk/fun_00241c10.cpp		
 0X241C98	func_00241C98	344	sdk/fun_00241c98.cpp		
 0X241DF0	func_00241DF0	152	sdk/fun_00241df0.cpp		
@@ -5554,6 +5556,7 @@ address	name	size	file	whole_file	symbol
 0X24B540	sceMpegGetPicture	72	sdk/sceMpegGetPicture.cpp		
 0X24B590	func_0024B590	124	sdk/fun_0024b590.cpp		
 0X24B610	sceMpegIsEnd	12	sdk/sceMpegIsEnd.cpp		
+0X24B628	sceMpegAddCallback	52	sdk/sceMpegAddCallback.c		
 0X24B760	func_0024B760	68	sdk/fun_0024b760.cpp		
 0X24B7A8	func_0024B7A8	84	sdk/fun_0024b7a8.cpp		
 0X24B828	func_0024B828	204	sdk/fun_0024b828.cpp		

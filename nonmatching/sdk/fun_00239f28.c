@@ -21,7 +21,7 @@ typedef struct AlarmState {
     s32 count;
     AlarmSlot *freeList;
     AlarmSlot *head;
-    volatile u32 current; // volatile-ok: set and cleared by this alarm interrupt handler
+    volatile s32 current; // volatile-ok: set and cleared by this alarm interrupt handler
 } AlarmState;
 extern AlarmState D_002C5A30;
 extern void func_00239AC0(u32);
@@ -32,13 +32,15 @@ extern AlarmSlot *func_00239EF0(AlarmSlot *);
 static inline s64 ReadAlarmTime(void)
 {
     u32 mode;
-    (void)EE_REGISTER(volatile u32, 0x10001000);
+    u32 count;
+    count = EE_REGISTER(volatile u32, 0x10001000);
     mode = EE_REGISTER(volatile u32, 0x10001010);
     if (mode & 0x800) {
         D_002C5A30.ticks++;
         func_00239AC0(mode & 0xFFFFFBFF);
+        count = EE_REGISTER(volatile u32, 0x10001000);
     }
-    return (((s64)D_002C5A30.ticks << 16) | EE_REGISTER(volatile u32, 0x10001000)) << ((mode & 3) * 4);
+    return (((s64)D_002C5A30.ticks << 16) | count) << ((mode & 3) * 4);
 }
 
 s32 func_00239F28(s32 channel, s32 cause, s32 argument)
@@ -48,17 +50,20 @@ s32 func_00239F28(s32 channel, s32 cause, s32 argument)
     s64 now;
     s64 result;
     s64 key;
+    s64 lateness;
 
     if (EE_REGISTER(volatile u32, 0x10001010) & 0x400) {
         slot = D_002C5A30.head;
         while (slot != 0) {
-            now = ReadAlarmTime();
             key = slot->time + slot->interval - slot->base;
+            now = ReadAlarmTime();
             if (now < (u64)key) break;
             next = func_00239EF0(slot);
+            lateness = now + slot->base - slot->interval;
             D_002C5A30.current = ((u32)slot << 4) | slot->id;
+            LoadGlobalPointer((const u32 *)&slot->globalPointer);
             result = slot->callback(((u32)slot << 4) | slot->id, slot->time,
-                                    now + slot->base - slot->interval, slot->argument, argument);
+                                    lateness, slot->argument, argument);
             if (result == 0) {
                 slot->flags &= 0xFFFFFFFD;
             } else if (result == -1) {
