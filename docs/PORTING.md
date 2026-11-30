@@ -190,8 +190,8 @@ checkout. Everything is source-only: `make elf` is the retail image byte for byt
 - **`link_image.py` provides the address of a name that only our C sources reference.** A typed table that points into a rodata piece with no
   splat label linked to 0 before; a host never sees this (it has no linker script), a new table into rodata does.
 - **Still open for the port:** `sceGsSetDefDispEnv` and `sceGsSetDefClear` (near-miss drafts; the port stages them), the 60 units that cast a pointer
-  to an int (`width_debt.py --game sly2`: 502 pointer-wide code sites in 249 files; the graphics path first), `B_003D4A60` and `g_2dded0` declared with
-  both linkages, `TriggerRumbleRumpat` (overloads differing in return type), and data definitions for the first frames (the allocator's state first).
+  to an int (`width_debt.py --game sly2`: 502 pointer-wide code sites in 249 files; the graphics path first), `g_2dded0` (every plain `extern` of it is C linkage now, but about 30 local type spellings remain and
+  the whole-file generator's suffixed aliases such as `g_2dded0_1EE6D8` have no definition on a host; `B_003D4A60` is one `SAVEDATA` in `gamesave.h`), `TriggerRumbleRumpat` (overloads differing in return type), and data definitions for the first frames (the allocator's state first).
 
 ## On the port's side
 

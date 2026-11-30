@@ -96,7 +96,7 @@ struct SP {
 
 struct SPL { void *pjt; int count; u8 unknown_0x8[8]; SP items[1]; };
 
-extern float g_2dded0[];
+extern "C" float g_2dded0[];
 
 void *memmove(void *, const void *, unsigned int);
 

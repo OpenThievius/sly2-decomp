@@ -33,7 +33,7 @@ extern char B_003DA530[];
 extern char B_00443740[];
 extern char B_002DDEC0[];
 extern int g_2dfbc0;
-extern float g_2dded0[];
+extern "C" float g_2dded0[];
 
 void CGc_Update(DL *dl)
 {

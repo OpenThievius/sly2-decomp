@@ -2,7 +2,7 @@
 // Retail .data 0X2C44F0-0X2C45F0 (piece data/new_160260), one global per Splat label: written by scripts/build/make_data_files.py,
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
-extern char g_2dded0[];
+extern "C" char g_2dded0[];
 
 extern unsigned int D_002C44E0[];
 

@@ -2,7 +2,7 @@
 #include "xf.h"
 #include "so.h"
 #include "cm.h"
-extern float g_2dded0[];
+extern "C" float g_2dded0[];
 extern "C" QW VelocityXfAtPos(XF *, void *, QW);
 void TiltMatUpright(MATRIX3 *, MATRIX3 *, MATRIX3 *);
 extern "C" float atan2f(float, float);

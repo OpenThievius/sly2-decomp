@@ -3,7 +3,7 @@
 #include "blot.h"
 struct CLOCKS { u8 unknown_0x0[0x3C]; float dtScaled; };
 extern SW B_003DD490;
-extern CLOCKS g_2dded0;
+extern "C" CLOCKS g_2dded0;
 extern int g_2dd318;
 extern int g_2be538;
 extern "C" {
