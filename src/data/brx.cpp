@@ -430,6 +430,8 @@ extern "C" void bevy_player_p4_144068();
 extern "C" void func_00100A00();
 extern "C" void func_00100A90();
 extern "C" void func_00100B88();
+extern "C" void func_00259AE8();
+extern "C" void func_00259B20();
 extern "C" void func_00100C80();
 extern "C" void func_00101608();
 extern "C" void func_00101768();
@@ -805,8 +807,8 @@ void *D_002ACC68[10] = {(void *)18, (void *)0x4401, (void *)func_00100A90, 0, (v
 // data-ok: retail's bytes at 0X2ACC90
 void *D_002ACC90[10] = {(void *)18, (void *)0x4401, (void *)RefCallDeferLoRemove, 0, (void *)func_00100B88, 0, 0, 0, 0, 0};
 
-// data-ok: retail's bytes at 0X2ACCB8
-unsigned int D_002ACCB8[10] = {0, 4, 0xffff0000, 0x259ae8, 0, 0, 0, 0, 0, 0};
+// data-ok: typed from the table at 0x2ACC90 (a descriptor: kind, flags, handler; func_00259AE8 is the leaf at the end of func_00259AC8), retail's bytes at 0X2ACCB8
+void *D_002ACCB8[10] = {0, (void *)4, (void *)0xffff0000, (void *)func_00259AE8, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2ACCE0
 unsigned int D_002ACCE0[10] = {6, 0, 0, 0, 0, 0, 0, 0, 0, 0};
@@ -973,8 +975,8 @@ void *D_002AD528[10] = {(void *)1, (void *)0x124, (void *)0xffff0000, (void *)fu
 // data-ok: retail's bytes at 0X2AD550
 void *D_002AD550[10] = {(void *)1, (void *)0x124, (void *)0xffff0000, (void *)func_001F84A0, (void *)0xffff0000, (void *)func_001F8470, (void *)0xffff0000, (void *)func_001F8470, 0, 0};
 
-// data-ok: retail's bytes at 0X2AD578
-unsigned int D_002AD578[10] = {0x2011, 4, 0xffff0000, 0x259b20, 0, 0, 0, 0, 0, 0};
+// data-ok: typed from the table at 0x2ACC90 (a descriptor: kind, flags, handler), retail's bytes at 0X2AD578
+void *D_002AD578[10] = {(void *)0x2011, (void *)4, (void *)0xffff0000, (void *)func_00259B20, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD5A0
 unsigned int D_002AD5A0[10] = {1, 4, 0xa0000, 12, 0, 0, 0, 0, 0, 0};

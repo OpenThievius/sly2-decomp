@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Typed by hand (make_data_files.py keeps this file)
 // Retail .rodata 0X2AB6D0-0X2AB8C0 (piece rodata/sdk_2aa7b0), one global per Splat label: written by scripts/build/make_data_files.py,
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
+
+#include "padstrings.h"
 
 // data-ok: retail's bytes at 0X2AB6D0
 extern const struct {
@@ -14,24 +17,8 @@ extern const struct {
 // data-ok: retail's bytes at 0X2AB6F0
 extern const char D_002AB6F0[48] = "libpad: buffer addr is not 64 byte align. %08x\012";
 
-// data-ok: retail's bytes at 0X2AB720
-extern const struct {
-    char m0[44];
-    char m1[4];
-    char m2[8];
-    char m3[8];
-    char m4[8];
-    char m5[12];
-    char m6[4];
-    char m7[4];
-    char m8[4];
-    char m9[12];
-    char m10[4];
-    char m11[8];
-    char m12[8];
-    char m13[12];
-    char m14[4];
-} D_002AB720 = {
+// data-ok: typed from scePadPortOpen (the message) and the state-name table PADDATA::apchzState, retail's bytes at 0X2AB720
+extern const PADSTRINGS D_002AB720 = {
     "libpad: pad port is already open [%d][%d]\012",
     "",
     "ERROR",
