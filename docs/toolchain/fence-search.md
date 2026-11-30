@@ -1,7 +1,7 @@
 # Fences, barriers and loop wrappers: what a placement search finds (2026-11-30)
 
-**Status: a pilot (Theo, 2026-11-30).** The fence and the barrier may be used through two shared helpers (`include/ps2inline.h`), last resort
-only, at most ten sources, each use tagged `// fence-ok:`; AGENTS.md has the rule. `do { } while (0)` outside a macro stays banned. The
+**Status: pilot closed at two sources (Theo, 2026-11-30); see "Review" at the end.** The fence and the barrier are two shared helpers (`include/ps2inline.h`), last resort
+only, each use tagged `// fence-ok:`; AGENTS.md has the rule. `do { } while (0)` outside a macro stays banned. The
 numbers below come from scratch drafts.
 
 ## What was tried
@@ -43,3 +43,29 @@ in the slot of the entry `b`) and, with the wrapper, a `.p2align 3` that gcc add
 - `record.scan` did not see `__asm__ __volatile__ (` until c2a1dd07; a draft with a barrier printed `RULES: ok` before that.
 
 Not tried: statement swaps with a dependency check, a temporary for an expression, the scheduler replay (`sched_explain.py`).
+
+## Review (2026-11-30, pilot closed at two sources)
+
+**Measured.** The placement search (`fence_beam.py`, scratch, gitignored; kinds F fence, B barrier, W wrapper, D, U) ran on 81 walled functions
+(the tie class of `config/matching/walls.tsv`), by gap in words:
+
+| Gap | Searched | To 0 | Improved | Unchanged | Tool failure |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| 1-4 | 14 | 2 | 0 | 12 | 0 |
+| 5-10 | 31 | 1 | 8 | 21 | 1 |
+| 11-20 | 36 | 0 | 17 | 18 | 1 |
+| total | 81 | 3 | 25 | 51 | 2 |
+
+**Landed with a helper (2):** `RefOpMap` (552 B, one barrier) and `func_00241B18` (160 B, one barrier): 712 B, 0.057% of the code. The third zero,
+`func_001F2500`, needs `do { } while (0)` outside a macro, which stays banned, so it is not landed.
+
+**Near misses left:** `CMovieText_ClineWrap`, `PresetBentleyAccel`, `SetCmLookAt` at 2 words, `func_0020B140` at 3, `Swarm_AddSoCustomXps` 17 to 5,
+`ClsgClipSoBspEdges` 16 to 6. `AllocZpr` (0x170548): best with the allowed helpers 10 (a read-only fence, kind U, reaches 6 but is not ruled; with the
+banned wrapper 2); its wall row stays.
+
+**Assessment.** The helpers paid on 2 of 81 (2.5%), small functions only. Past a gap of 10 words they move the score but never reach 0, so they do
+not unlock the big walls. No function that got a helper had a plain wording found afterwards, and the helpers did not replace the wording search:
+every candidate was already a walled near miss. The cost is small (two tagged lines, one README sentence, a checker rule).
+
+**Recommendation (taken).** Close at two. Keep the helpers and both sources; `FENCE_PILOT_CAP = 2`, so a third use fails `make check` until a new ruling.
+Reopen only for a finding that is not a longer search: a lever measured against a control that takes a class of walls to 0.

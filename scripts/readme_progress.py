@@ -72,7 +72,7 @@ def table():
             'is work to do; the last column counts those not matched yet.')
     helpers = scheduling_helper_sources()
     if helpers:
-        note += (' %d of the matched sources use a scheduling helper (an empty fence or barrier, a pilot of 2026-11-30, '
+        note += (' %d of the matched sources use a scheduling helper (an empty fence or barrier, a pilot of 2026-11-30, closed at two sources, '
                  '[docs/toolchain/fence-search.md](docs/toolchain/fence-search.md)); they count as matched, because their bytes are retail\'s, '
                  'and are shown here so the figure stays honest.' % len(helpers))
     return '\n'.join(rows) + '\n\n' + note + '\n'

@@ -60,7 +60,7 @@ counts as matched.
   **One named, tagged pilot (Theo, 2026-11-30): the scheduling helpers.** `SchedulingBarrier()` (an empty `asm volatile`) and
   `REGISTER_FENCE(x)` / `REGISTER_FENCE_FLOAT(x)` (an empty `asm` with a `"+r"` / `"+f"` operand) in `include/ps2inline.h` emit no instruction. A source
   may use them only as the last resort (the wording search, `regalloc.py` and the permuter have failed, and the function has a wall row), with
-  `// fence-ok: <what it fixes>` on the same line, and at most ten sources in all until the pilot is reviewed (`tests/check_repository.py`).
+  `// fence-ok: <what it fixes>` on the same line, and no more than the two sources that have them (the pilot was closed at two on 2026-11-30; a third needs a new ruling, `tests/check_repository.py`).
   The function counts as matched, because its bytes are retail's, and the README says how many use one; no source writes the asm itself, and
   `do { } while (0)` stays allowed only in the form of a macro. Evidence and what was tried: docs/toolchain/fence-search.md.
   `volatile` is one only where it stops the compiler. It is allowed where it is what the original had: a hardware register at a
