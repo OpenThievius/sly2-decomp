@@ -107,7 +107,8 @@ void ExecuteSwLoadRequest(SW *psw)
         CStackFrame_Destructor(frame, 2);
         return;
     }
-    int fNewLevel = !SameLevel(&loadreq.level, &psw->level);
+    LEVELID *plevelNew = &loadreq.level;
+    int fNewLevel = !SameLevel(&psw->level, plevelNew);
     STREAM stream;
     CBinaryInputStream_ConstructFromBuffer(&stream, 0xD8000, B_002F7980, 0);
     if (fFile && !CBinaryFileStream_FOpenLocation(&stream, ploc)) {
