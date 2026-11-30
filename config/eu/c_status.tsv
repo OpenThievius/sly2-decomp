@@ -5478,6 +5478,7 @@ us_address	name	other_address	pair	score	addresses
 0x2417F0	func_002417F0	0X2421B0	same	0	ok
 0x241830	func_00241830	0X2421F0	same	0	ok
 0x241A30	func_00241A30	0X2423F0	same	0	ok
+0x241B18	func_00241B18	0X2424D8	same	0	ok
 0x241BB8	func_00241BB8	0X242578	same	0	ok
 0x241C10	func_00241C10	0X2425D0	same	0	ok
 0x241C98	func_00241C98	0X242658	same	0	ok

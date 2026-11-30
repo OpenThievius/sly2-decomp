@@ -5478,6 +5478,7 @@ address	name	size	file	whole_file	symbol
 0X2417F0	func_002417F0	56	sdk/fun_002417f0.cpp		
 0X241830	func_00241830	152	sdk/fun_00241830.c		
 0X241A30	func_00241A30	228	sdk/fun_00241a30.c		
+0X241B18	func_00241B18	160	sdk/fun_00241b18.c		
 0X241BB8	func_00241BB8	84	sdk/fun_00241bb8.c		
 0X241C10	func_00241C10	120	sdk/fun_00241c10.cpp		
 0X241C98	func_00241C98	344	sdk/fun_00241c98.cpp		
