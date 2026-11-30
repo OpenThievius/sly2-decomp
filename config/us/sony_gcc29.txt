@@ -1,5 +1,13 @@
 # Functions built with Sony's ee-gcc 2.9-ee-991111 and its own as.exe instead of SN 2.95.3 (the libgcc and libc units of the SDK range, see scripts/build/compile_unit.py).
 # One address per line; listed once a source matches only with it (docs/build/compiler-identification.md, "SDK range").
+0x234F48
+0x235078
+0x235110
+0x235178
+0x2351E0
+0x235248
+0x235518
+0x239F28
 0x23D748
 0x23D7A0
 0x23DD30
