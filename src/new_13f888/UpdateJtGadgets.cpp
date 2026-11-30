@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "jt.h"
+#include "clock.h"
 #include "joy.h"
 /* a gadget slot as UpdateJtGadgets reads it: GADGETSLOT's word at 4 is the slot's state here (jt.h declares it as the pool pointer UseSlyGadget leases from) */
 struct SLOT141A50 { int id; int state; int unknown_0x8; };
@@ -12,7 +13,6 @@ void SetEmitterUnpositioned(void *, int);
 void SetJtGadgetSlotState(JT *, SLOT141A50 *, int);
 extern GADGETDEF141A50 D_002BCD00[];
 extern int D_002C3258[];
-extern float g_2dded0;
 void UpdateJtGadgets(JT *self)
 {
     if (self->pjoy) {
@@ -27,7 +27,7 @@ void UpdateJtGadgets(JT *self)
                         SetEmitterUnpositioned(NewEmitter(0x2E), 0);
                     } else if (GetJtPower(self) < D_002BCD00[gadget].power) {
                         SetEmitterUnpositioned(NewEmitter(0x2E), 0);
-                        self->field_0x1304 = g_2dded0;
+                        self->field_0x1304 = g_2dded0.t;
                     } else {
                         SetJtGadgetSlotState(self, slot, D_002BCD00[gadget].id);
                     }

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "bentley.h"
+#include "clock.h"
 #include "sly2.h"
 struct LAUNCH { u8 unknown_0x0[0x50]; QW vecTarget; s32 field_0x60; };
 struct GEOM { u8 unknown_0x0[0x18]; s32 grf; };
 extern QW g_2a2dd0;
-extern float g_2dded0;
 extern "C" {
 void CalcBentleyBombTarget(BENTLEY *);
 SO *PloLeaseCloneObject(int, int);
@@ -39,5 +39,5 @@ void ThrowBentleyBomb(BENTLEY *pbentley, int grfGeom)
     pbomb->Slot36(g_2a2dd0);
     PrimeBomb__FP4BOMBf(pbomb, 4.0f);
     SetBentleyAimState(pbentley, 1);
-    pbentley->field_0x1700 = g_2dded0;
+    pbentley->field_0x1700 = g_2dded0.t;
 }

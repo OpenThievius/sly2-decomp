@@ -1,4 +1,5 @@
 #include "sly2.h"
+#include "clock.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "goal.h"
@@ -23,7 +24,6 @@ extern float D_002BD360[];
 extern float D_002BD368;
 extern float D_002BD36C;
 extern float D_002BD370;
-extern float g_2dded0;
 extern "C" void func_001467A0(GOAL_1467A0 *pgoal)
 {
     func_001EEF98(pgoal);
@@ -67,15 +67,15 @@ extern "C" void func_001467A0(GOAL_1467A0 *pgoal)
                 func_00146E18(pgoal, 0);
             break;
         case 2:
-            if (*(int *)((char *)pgoal->pstep + 0x18D8) == -1 && g_2dded0 - pgoal->tState > 0.1f)
+            if (*(int *)((char *)pgoal->pstep + 0x18D8) == -1 && g_2dded0.t - pgoal->tState > 0.1f)
                 func_00146E18(pgoal, -1);
             break;
         case 3:
-            if (g_2dded0 - pgoal->tState > 0.1f) {
+            if (g_2dded0.t - pgoal->tState > 0.1f) {
                 STEP_1467A0 *pstep = (STEP_1467A0 *)pgoal->pstep;
                 if (pstep->mode2DC != -1) {
                     if (pstep->mode2DC == 1) {
-                        if (D_002BD370 < g_2dded0 - pstep->t2E0)
+                        if (D_002BD370 < g_2dded0.t - pstep->t2E0)
                             func_00146E18(pgoal, 4);
                     }
                 } else {
@@ -84,7 +84,7 @@ extern "C" void func_001467A0(GOAL_1467A0 *pgoal)
             }
             break;
         case 4:
-            if (g_2dded0 - pgoal->tState > 0.1f && *(int *)((char *)pgoal->pstep + 0x18C8) != 0xD)
+            if (g_2dded0.t - pgoal->tState > 0.1f && *(int *)((char *)pgoal->pstep + 0x18C8) != 0xD)
                 func_00146E18(pgoal, -1);
             break;
         }

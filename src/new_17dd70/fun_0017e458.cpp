@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "phys.h"
+#include "clock.h"
 #include "step.h"
 #include "goals.h"
 #include "pathzone.h"
@@ -14,7 +15,6 @@ void func_0017E6B0(GOALFOLLOWROUTE *, int);
 int FGoalAnimDone(void *, ROUTE *);
 int GoalFollowCrv_FAtEnd(void *, ROUTE *);
 }
-extern float g_2dded0;
 extern "C" void func_0017E458(GOALFOLLOWROUTE *pgoal)
 {
     ROUTE *proute;
@@ -43,7 +43,7 @@ extern "C" void func_0017E458(GOALFOLLOWROUTE *pgoal)
             }
             break;
         case 0: {
-            if (pgoal->tEnd < g_2dded0) {
+            if (pgoal->tEnd < g_2dded0.t) {
             enter:
                 func_0017E6B0(pgoal, 1);
                 return;

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "clock.h"
 #include "stepguard.h"
 
 extern "C" {
 int FGuardOffGround(FALLCHECK *pfallcheck);
 void SetFallCheckState(FALLCHECK *pfallcheck, int state);
-extern float g_2dded0;
 extern float RO_002C3DF0; // 0.1f, the delay before a fall counts
 }
 
@@ -34,7 +34,7 @@ extern "C" void UpdateFallCheck(FALLCHECK *pfallcheck)
         case 1:
             if (fOffGround == 0) {
                 SetFallCheckState(pfallcheck, 0);
-            } else if (g_2dded0 - pfallcheck->tState > RO_002C3DF0) {
+            } else if (g_2dded0.t - pfallcheck->tState > RO_002C3DF0) {
                 if (pfallcheck->pguard->FInvulnerable(0x4000) == 0) {
                     SetFallCheckState(pfallcheck, 2);
                 }

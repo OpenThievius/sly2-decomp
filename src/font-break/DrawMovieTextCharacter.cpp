@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "clock.h"
 #include "sw.h"
 #include "rgba.h"
 struct Ctx_216BC8 { QW row[3]; };
@@ -20,7 +21,6 @@ extern char RO_002A8B88[];
 extern Hud_216BC8 B_003DA0C0;
 extern char B_004435F0[];
 extern RGBA B_004435F4;
-extern float g_2dded0;
 extern float D_002C40B8;
 char *PchzStringFromId(void *, int);
 char *strcpy(char *, const char *);
@@ -97,7 +97,7 @@ extern "C" void DrawMovieTextCharacter(Char_216BC8 *ch, Matrix_216BC8 *mat, Ctx_
             strcat(marquee, RO_002A8B88);
             strcat(marquee, str);
             strcat(marquee, RO_002A8B88);
-            float elapsed = g_2dded0 - B_003DA0C0.start;
+            float elapsed = g_2dded0.t - B_003DA0C0.start;
             if (elapsed < D_002C40B8) {
                 ((float *)ctx)[0xB] *= elapsed / D_002C40B8;
             } else {

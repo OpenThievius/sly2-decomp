@@ -1,7 +1,7 @@
 #include "types.h"
+#include "clock.h"
 #include "guardview.h"
 #include "goals.h"
-extern float g_2dded0;
 extern float D_FLT_002BE610;
 struct GOALREACTRANGE *PsenseFindNotice(struct STEPGUARDVIEW *, struct LO *, struct ALERT *);
 int func_00175FF0(struct GOALNOTICE *notice) {
@@ -12,8 +12,8 @@ int func_00175FF0(struct GOALNOTICE *notice) {
         return 1;
     }
     sense = (struct STEPGUARDVIEW *)notice->pstep;
-    if (sense->tCooldown < g_2dded0) {
-        sense->tCooldown = g_2dded0 + D_FLT_002BE610;
+    if (sense->tCooldown < g_2dded0.t) {
+        sense->tCooldown = g_2dded0.t + D_FLT_002BE610;
     }
     return 0;
 }

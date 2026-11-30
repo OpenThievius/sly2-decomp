@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "button.h"
+#include "clock.h"
 #include "sly.h"
 #include "oxa.h"
 #include "xp.h"
@@ -16,17 +17,16 @@ int FCheckButtonObject(BUTTON *, SO *);
 void QueueSwCallbackOnce(SW *, BUTTON *, u64, int);
 }
 extern SLY *g_2e1e40; /* the player */
-extern float g_2dded0;
 extern "C" void UpdateButton(BUTTON *button)
 {
     UpdateSo();
     switch (button->btn.buttons) {
     case 2:
         if (g_2e1e40 != 0 && g_2e1e40->jts == 3 && (s32)g_2e1e40->ploJtcs == button->id)
-            button->btn.tButtons = g_2dded0;
+            button->btn.tButtons = g_2dded0.t;
         {
             float time = button->btn.dtRepush;
-            if (time >= 0.0f && time < g_2dded0 - button->btn.tButtons)
+            if (time >= 0.0f && time < g_2dded0.t - button->btn.tButtons)
                 SetButtonButtons(button, 4);
         }
         break;

@@ -1,7 +1,7 @@
 #include "types.h"
+#include "clock.h"
 
 extern "C" {
-extern f32 g_2dded0;
 
 s32 GrfbtnVjoyPressedWithin(s8 *arg0, u32 arg1, f32 fparg0) {
     f32 limit;
@@ -10,7 +10,7 @@ s32 GrfbtnVjoyPressedWithin(s8 *arg0, u32 arg1, f32 fparg0) {
     s32 var_v1;
     u32 var_a1;
 
-    limit = g_2dded0;
+    limit = g_2dded0.t;
     var_a1 = arg1;
     var_a2 = 0;
     var_v1 = 0;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "stepguard.h"
-extern float g_2dded0;
+#include "clock.h"
 extern float D_002C3DE0;
 extern "C" {
 void SetJumperState(JUMPER *, int);
@@ -13,15 +13,15 @@ void UpdateJumper(JUMPER *pjumper)
         int state = pjumper->state;
         switch (state) {
         case 1:
-            if (pjumper->pso->psoSurface != 0 && pjumper->tState + 0.15f < g_2dded0)
+            if (pjumper->pso->psoSurface != 0 && pjumper->tState + 0.15f < g_2dded0.t)
                 SetJumperState(pjumper, 3);
-            else if (pjumper->tLandStart <= g_2dded0)
+            else if (pjumper->tLandStart <= g_2dded0.t)
                 SetJumperState(pjumper, 2);
             break;
         case 2:
-            if (pjumper->pso->psoSurface != 0 || D_002C3DE0 < g_2dded0 - pjumper->tLand)
+            if (pjumper->pso->psoSurface != 0 || D_002C3DE0 < g_2dded0.t - pjumper->tLand)
                 SetJumperState(pjumper, 3);
-            else if (pjumper->tLand <= g_2dded0) {
+            else if (pjumper->tLand <= g_2dded0.t) {
                 if (pjumper->fTrackTarget != 0)
                     SetJumperState(pjumper, 3);
                 else if (FIsBasicDerivedFrom(pjumper->pso, 0x38))

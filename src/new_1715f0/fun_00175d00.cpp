@@ -1,4 +1,5 @@
 #include "vu0inline.h"
+#include "clock.h"
 #include "stepguard.h"
 #include "sly.h"
 #include "clq.h"
@@ -19,7 +20,6 @@ float RadYawSo(void *);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);
 extern char B_003DD490;
 extern char FFilterOxaBasic;
-extern float g_2dded0;
 }
 int FCheckLm(LM *, float);
 float RadNormalize(float);
@@ -79,7 +79,7 @@ extern "C" int func_00175D00(GOALNOTICE *pcheck)
         return 0;
     if (!fForce) {
         if (pcheck->state == 0) {
-            if (g_2dded0 - pcheck->tState < 3.0f)
+            if (g_2dded0.t - pcheck->tState < 3.0f)
                 return 0;
         } else if (pcheck->state != 2) {
             return 0;

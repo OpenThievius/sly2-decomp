@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cplcy.h"
+#include "clock.h"
 #include "sly2.h"
 extern "C" {
-extern float g_2dded0;
 extern float g_3e1be0;
 void ActivateCplcy(K30CAM *, void *, void *);
 void *NewEmitter(int);
@@ -38,6 +38,6 @@ void bevy_classes_k30_cam_activate_2(K30CAM *pcpz, void *pso, void *pv)
     SetCmNearClip(camera, 49.0f);
     bevy_classes_k30_cam_150ef0(pcpz);
     camera->cplook.cActivate += 1;
-    g_3e1be0 = g_2dded0;
+    g_3e1be0 = g_2dded0.t;
 }
 }

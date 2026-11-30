@@ -1,5 +1,5 @@
 #include "rip.h"
-extern "C" float g_2dded0;
+#include "clock.h"
 extern "C" void RemoveRip(void *);
 
 struct B8 { char b[8]; };
@@ -15,7 +15,7 @@ struct SMACK : RIP {
 
 void UpdateSmack(SMACK *smack, float dt)
 {
-    if (smack->dtLifetime < g_2dded0 - smack->tStart) {
+    if (smack->dtLifetime < g_2dded0.t - smack->tStart) {
         PMF pmf;
         *(B8 *)&pmf = smack->info->pmf;
         (smack->target->*pmf)(smack->arg);

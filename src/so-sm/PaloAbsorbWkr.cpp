@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "clock.h"
 #include "sw.h"
 #include "so.h"
 #include "dl.h"
@@ -14,7 +15,6 @@ void AppendDlEntry(DL *, void *);
 void ClearDle__FP3DLE(DLE *);
 extern SLOTHEAP B_003E15A8;
 extern DL B_003E15C0;
-extern float g_2dded0;
 
 }
 inline void *operator new(unsigned int cb, SLOTHEAP *pslotheap)
@@ -39,7 +39,7 @@ SO *PaloAbsorbWkr(WKR *pwkr)
         if (palo->FAbsorbWkr(pwkr) != 0) {
             pwkr->psoAbsorbed = palo;
             WKR *pwkrCopy = new (&B_003E15A8) WKR(*pwkr);
-            pwkrCopy->tAbsorb = g_2dded0;
+            pwkrCopy->tAbsorb = g_2dded0.t;
             ClearDle__FP3DLE(&pwkrCopy->dle);
             AppendDlEntry(&B_003E15C0, pwkrCopy);
             if (pwkr->flags & 0xF8) {
