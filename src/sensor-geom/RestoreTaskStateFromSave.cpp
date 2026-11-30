@@ -1,8 +1,8 @@
 #include "sly2.h"
+#include "gamesave.h"
 #include "cref.h"
 #include "job.h"
-extern "C" int B_003D4A60;
-extern "C" CRef RefGetGameSaveValue(void *, int *);
+extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 extern "C" void ApplyTaskState(TASK *, int);
 void RestoreTaskStateFromSave(TASK *task)
 {

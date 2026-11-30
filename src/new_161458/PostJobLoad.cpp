@@ -1,15 +1,15 @@
 #include "sly2.h"
+#include "gamesave.h"
 #include "cref.h"
 struct JOB { u8 unknown_0x0[0x7C]; int cStart; u8 unknown_0x80[0xC]; int ctoggle; void *atoggle; int canim; void *aanim; u8 unknown_0x9C[8]; float tJob; int saveVar; int oidAseg; u8 unknown_0xB0[8]; int ploAseg; int ploAsegDone; u8 unknown_0xC0[0x10]; char pathStart[0x10]; char pathTime[8]; char pathVar[8]; };
 extern "C" char B_003E0EA8[];
-extern "C" int B_003D4A60;
 extern "C" void PostLoLoad(JOB *);
 extern "C" int FIsCurrentJob(JOB *);
 extern "C" int FJobRunning(JOB *);
 extern "C" void ApplyTaskToggles(JOB *, int, int, void *);
 extern "C" void ApplyTaskAnims(JOB *, int, int, void *, int);
-extern "C" CRef RefGetGameSaveValue(void *, int *);
-extern "C" int PvFindSaveVar(void *, void *, int *);
+extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
+extern "C" int PvFindSaveVar(void *, void *, SAVEDATA *);
 extern "C" int PloFindSwObject_thunk(void *, int, int, int);
 void PostJobLoad(JOB *job)
 {

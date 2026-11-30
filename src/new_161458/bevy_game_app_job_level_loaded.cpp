@@ -1,4 +1,5 @@
 #include "sly2.h"
+#include "gamesave.h"
 #include "jt.h"
 #include "sw.h"
 #include "job.h"
@@ -38,7 +39,6 @@ extern SW B_003DD490;
 extern SAVE B_002E65E0;
 extern LEVELID B_003E1088;
 extern const LEVELID RO_002A37E8;
-extern int B_003D4A60;
 void ApplyOptionsFromSave(void *);
 void ApplyPendingSave();
 void CRef_Destruct(CRefX_161A58 *);

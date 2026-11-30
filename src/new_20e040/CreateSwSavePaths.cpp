@@ -1,10 +1,10 @@
 #include "sw.h"
+#include "gamesave.h"
 #include "cref.h"
-struct SAVE;
 struct ACT;
 extern "C" {
 SAVEPATH *PsavepathNew(const char *first, ...);
-CRef RefSetGameSaveValue(SAVEPATH *path, const CRef &ref, SAVE *psave);
+CRef RefSetGameSaveValue(SAVEPATH *path, const CRef &ref, SAVEDATA *psave);
 CRef func_001D8B20(const CRef &value, const char *first, ...);
 int IdCurrentLevel(void);
 int IEpisodeCurrent(void);
@@ -12,7 +12,6 @@ int NEpisodeBest(void);
 void bevy_camera_follow_activity(ACT *pact, int n, void *p);
 extern ACT B_002DEB30;
 extern int B_002E1E54;
-extern SAVE B_003D4A60;
 extern const char RO_002A8968[], RO_002A8970[], RO_002A8980[], RO_002A8990[], RO_002A8998[], RO_002A89A0[], RO_002A89A8[], RO_002A89B0[], RO_002A89C0[], RO_002A89D0[], RO_002A89E0[], RO_002A89F0[], RO_002A8A00[], RO_002A8A10[], RO_002A8A20[], RO_002A8A38[], RO_002A8A48[], RO_002A8A58[], RO_002A8A60[], RO_002A8A78[];
 extern const char *RO_002A39E8[];
 }

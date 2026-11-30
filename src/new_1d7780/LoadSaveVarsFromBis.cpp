@@ -1,9 +1,9 @@
 #include "sly2.h"
+#include "gamesave.h"
 struct Bis;
 #include "alloc.h"
 struct SAVEVARS { int crec; void *arec; char symtab[1]; };
 extern char g_2dd590[];
-extern char B_003D4A60[];
 extern "C" {
 unsigned U16Read__18CBinaryInputStream(Bis *);
 void InitSymtab(void *, int);
@@ -11,7 +11,7 @@ void func_00118380(Bis *, char **, char *, int);
 void AddSymtabEntry(void *, char *, int);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void CBinaryInputStream_Read_thunk(Bis *, int, void *);
-void ValidateSaveData(SAVEVARS *, char *);
+void ValidateSaveData(SAVEVARS *, SAVEDATA *);
 }
 
 void LoadSaveVarsFromBis(SAVEVARS *vars, Bis *bis)
@@ -31,5 +31,5 @@ void LoadSaveVarsFromBis(SAVEVARS *vars, Bis *bis)
     req.cbAlign = 0x10;
     vars->arec = PvAllocSwImpl__Fi(&req);
     CBinaryInputStream_Read_thunk(bis, records * 10, vars->arec);
-    ValidateSaveData(vars, B_003D4A60);
+    ValidateSaveData(vars, &B_003D4A60);
 }
