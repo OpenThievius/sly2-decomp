@@ -79,6 +79,10 @@ original assembly as finished apart from the exact C:
   without the compiler's stack frame (a leaf has none): compiled C that needs the shared helpers. Two functions changed,
   `sceGsSetDefClear` and `CbWrite__15CQueueOutputIpuiPv`, one `sync` each. Frameless VU0 and MMI functions are unchanged (seven would
   flip; no ruling covers them), and the syscall stubs and hand-written routines stay blockers.
+- Since 2026-11-30 a function whose only hand-written tag is spimdisasm's `marker` (`config/us/handwritten_asm.txt`) is classified by its
+  instructions like any other: framed or system-only, with at most 10% special instructions and no `$gp` swap, it is inline kind. 12 functions moved (the
+  libkernel Intc and Dmac wrappers, `TickReadCount`, `VBlankS_Interrupt__Fi`, `ResetGs__Fv`...). Functions tagged `at`, `syscall`, `trap`,
+  `mmi` or `vu0` stay hand-written blockers: syscall stubs are libkernel assembly.
 - A function leaves the list only if its instructions change: the table is content-based, regenerated from the split.
 
 The other options (a narrow written asm exception like `Sqrt`, a compiler with VU0 builtins, plain-math rewrites for the port) are not

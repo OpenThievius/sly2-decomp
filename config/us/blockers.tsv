@@ -101,7 +101,6 @@ address	name	size	kind
 0X14C748	ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG	688	vu
 0X14CC50	func_0014CC50	8	remnant
 0X14CFE0	StaticInitClock	136	system
-0X14D240	TickReadCount	64	system
 0X14DA08	BuildFrustrum	360	vu
 0X14E320	func_0014E320	8	remnant
 0X14EB70	FindCmClosestClearPos	560	vu
@@ -142,8 +141,6 @@ address	name	size	kind
 0X167F78	Vif1InterruptHandler	72	system
 0X1684D0	UploadGlobPoseMatrices	360	vu
 0X168638	RenderGlobset	2912	vu
-0X16F468	VBlankS_Interrupt__Fi	248	system
-0X16F868	ResetGs__Fv	80	system
 0X1703B8	func_001703B8	8	remnant
 0X170E90	FindClosestScriptCmd	616	vu
 0X172658	func_00172658	264	vu
@@ -527,19 +524,12 @@ address	name	size	kind
 0X234E80	GetMemorySize	16	system
 0X234E90	_InitTLB	16	system
 0X234EA0	func_00234EA0	168	system
-0X234F48	func_00234F48	128	system
 0X234FC8	func_00234FC8	8	remnant
 0X234FD0	func_00234FD0	168	system
-0X235078	func_00235078	128	system
 0X2350F8	func_002350F8	8	remnant
 0X235100	func_00235100	16	system
-0X235110	func_00235110	104	system
-0X235178	EnableIntc	104	system
-0X2351E0	func_002351E0	104	system
-0X235248	func_00235248	104	system
 0X235478	func_00235478	152	system
 0X235510	func_00235510	8	remnant
-0X235518	func_00235518	200	system
 0X235758	func_00235758	40	system
 0X236D60	func_00236D60	208	gp
 0X236F40	func_00236F40	8	remnant
@@ -585,7 +575,6 @@ address	name	size	kind
 0X23B270	RFU091_3	16	system
 0X23B280	RFU116_SetSyscall_4	16	system
 0X23B358	RFU086_WaitEvnetFlag	16	system
-0X23B3A8	func_0023B3A8	536	system
 0X23B5C0	func_0023B5C0	360	system
 0X23BFD8	func_0023BFD8	8	remnant
 0X23E198	func_0023E198	48	remnant
@@ -622,7 +611,6 @@ address	name	size	kind
 0X24B6E8	func_0024B6E8	120	gp
 0X24B800	func_0024B800	40	remnant
 0X24CB48	func_0024CB48	328	system
-0X24CC90	func_0024CC90	216	system
 0X24CD68	func_0024CD68	8	remnant
 0X24F390	func_0024F390	992	gp
 0X24F790	sceMpegAddStrCallback	304	gp
