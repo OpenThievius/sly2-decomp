@@ -1481,6 +1481,11 @@ class BlockerTests(unittest.TestCase):
             finally:
                 classify_blockers.HANDWRITTEN = saved
 
+    def test_a_function_that_swaps_gp_around_a_call_is_inline(self):
+        lines = self.framed_function(['daddu      $s0, $gp, $zero', 'daddu      $gp, $v1, $zero', 'jalr       $a2', 'daddu      $gp, $s0, $zero'], 20)
+        self.assertTrue(classify_blockers.uses_global_pointer(lines))
+        self.assertEqual(classify_blockers.kind_of(classify_blockers.mnemonics_of(lines)), None)
+
     def test_a_syscall_stub_stays_a_blocker(self):
         lines = self.lines(['addiu      $v1, $zero, 0x3C', 'syscall', 'jr         $ra', 'nop'])
         self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
