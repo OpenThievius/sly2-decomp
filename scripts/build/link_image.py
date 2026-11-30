@@ -547,6 +547,13 @@ for directory, _, files in os.walk(os.path.join(SPLAT, 'asm')):
     for file in files:
         if file.endswith('.s'):
             referenced_names.update(re.findall(r'[A-Za-z_][A-Za-z0-9_]*', open(os.path.join(directory, file)).read()))
+# A name our own C sources refer to (a typed table pointing into a rodata piece that splat gave no label: D_002A3268, inside the movie
+# records) has no definition the linker can see either (every object's symbols are local), so it would resolve to 0. Providing it is
+# harmless when an object does define it: PROVIDE only defines a name that is referenced and still undefined.
+for directory, _, files in os.walk(os.path.join(ROOT, 'src')):
+    for file in files:
+        if file.endswith(('.c', '.cpp')):
+            referenced_names.update(re.findall(r'\b[A-Za-z]{1,6}_[0-9A-F]{8}\b', open(os.path.join(directory, file), encoding='utf-8', errors='replace').read()))
 piece_sources = {}
 
 def loaded_sections(path):
