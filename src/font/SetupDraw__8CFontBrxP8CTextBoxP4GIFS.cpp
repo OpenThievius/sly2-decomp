@@ -3,7 +3,7 @@
 
 extern "C" {
 void AddPrimList__4GIFSiUl(GIFS *, int, u64);
-void AddPrimPack__4GIFSiiUl(GIFS *, int, int, int);
+void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 int FEnsureLoaded__8CFontBrxP4GIFS(CFONT *, GIFS *);
 void PackAD__4GIFSll(GIFS *, int, s64);
 

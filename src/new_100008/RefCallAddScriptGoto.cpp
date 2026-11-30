@@ -8,7 +8,7 @@ struct B16 { B8 a; B8 b; };
 extern "C" void CRef_SetBasic(CRef *, BASIC *);
 extern "C" void AddScriptGoto(BASIC *, int, float, int);
 extern const B12 RO_002A3C60;
-CRef T(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddScriptGoto(BASIC *object, int count, CRef *args)
 {
     B12 aotyp;
     int a;
