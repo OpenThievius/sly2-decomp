@@ -133,7 +133,7 @@ address	name	size	file	score
 0X16CF78	LoadGlobIndexedFromBrx	1824	new_167320/LoadGlobIndexedFromBrx.cpp	119
 0X16E438	LoadGlobSkinnedFromBrx	1512	new_167320/LoadGlobSkinnedFromBrx.cpp	2
 0X16EA80	CloneGlobset	1152	new_167320/CloneGlobset.cpp	18
-0X170548	AllocZpr	264	new_170448/AllocZpr.cpp	20
+0X170548	AllocZpr	264	new_170448/AllocZpr.cpp	21
 0X170E90	FindClosestScriptCmd	616	jsg-jt/FindClosestScriptCmd.c	108
 0X172798	FAddSearchCand	240	new_1715f0/FAddSearchCand.cpp	2
 0X173588	FInScreenBox	136	new_1715f0/FInScreenBox.c	32
