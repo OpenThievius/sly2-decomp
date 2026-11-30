@@ -1486,6 +1486,14 @@ class BlockerTests(unittest.TestCase):
         self.assertTrue(classify_blockers.uses_global_pointer(lines))
         self.assertEqual(classify_blockers.kind_of(classify_blockers.mnemonics_of(lines)), None)
 
+    def test_a_vsqrt_word_is_read_as_vsqrt_and_a_sqrt_helper_function_is_helper_covered(self):
+        lines = self.framed_function(['vmul.xyz   $vf1, $vf2, $vf2', 'vaddw.x    $vf2, $vf0, $vf0w', 'vadday.x   $vf2, $vf1, $vf1', 'vmaddz.x   $vf1, $vf2, $vf1',
+                                      '.word      0x4A0103BD                    # vsqrt      $Q, $vf1x # 00000000 <InstrIdType: CPU_COP2>', 'vwaitq',
+                                      'vaddq.x    $vf1, $vf0, $Q'], 60)
+        mnemonics = classify_blockers.mnemonics_of(lines)
+        self.assertIn('vsqrt', mnemonics)
+        self.assertTrue(classify_blockers.helper_covered(mnemonics))
+
     def test_a_syscall_stub_stays_a_blocker(self):
         lines = self.lines(['addiu      $v1, $zero, 0x3C', 'syscall', 'jr         $ra', 'nop'])
         self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))

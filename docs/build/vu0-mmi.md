@@ -88,6 +88,13 @@ original assembly as finished apart from the exact C:
 - Since 2026-11-30 the `gp` kind is **final no more**: a function that uses `$gp` as an ordinary register (Sony's ChangeGP) is inline kind, written
   with the `$gp` helpers of `include/ps2inline.h` (`SwapGlobalPointer`, `ReadGlobalPointer`, `WriteGlobalPointer`). 15 functions moved, 13 of kind
   `gp` and the two `$gp` functions of kind `system` (`func_0023B028`, `func_00239F28`); `func_00237B90` and `func_00242E48` (more than 10% special) stay.
+- 2026-11-30, a classifier fix, not a new rule: the helper-covered test of 2026-11-29 could never match `SqrtX` (`vsqrt; vwaitq; vaddq.x`) or
+  `ScaleByReciprocalX` (`vdiv; vwaitq; vmulq.xyzw`). Retail's splat writes `vsqrt` as a `.word` with its mnemonic in a comment, which the stream
+  skipped, and the stream drops `vwaitq` while the helper sequences kept it. `mnemonics_of` now reads those `.word` lines (the 3-operand `mult`
+  too) and `helper_arithmetic` compares the sequences as the stream sees them. 79 VU0 functions (framed, at most 200 instructions, every
+  arithmetic instruction inside a helper sequence) are inline kind now: vu blockers 272 -> 193, blockers 636 -> 557, inline 395 -> 474. No other
+  kind moved. Counting the `.word` instructions put two matched functions (`func_001467A0`, `UpdateSeqnodeVjoy`) just over the 10% cutoff, so a
+  function listed in src/MANIFEST.tsv is never a blocker (`matched_addresses`).
 - A function leaves the list only if its instructions change: the table is content-based, regenerated from the split.
 
 The other options (a narrow written asm exception like `Sqrt`, a compiler with VU0 builtins, plain-math rewrites for the port) are not
