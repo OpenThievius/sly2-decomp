@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 struct BASIC;
 extern "C" CRef *CRef_SetVector(CRef *, QW);
 extern "C" QW PosClosestOnCrv(BASIC *, QW);

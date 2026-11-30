@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 struct BASIC;
 struct AOT { char b[8]; int w; };
 extern "C" void func_00141968(BASIC *, QW, float, float);

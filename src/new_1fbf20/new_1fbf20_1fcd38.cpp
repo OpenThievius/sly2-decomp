@@ -120,12 +120,12 @@ extern "C" SNDREC *func_001FCFF8(SNDSYSTEM *psnd, int id)
     return 0;
 }
 
-extern "C" int func_001FD028(SNDSYSTEM *psnd, int imap) {
+extern "C" s32 *func_001FD028(SNDSYSTEM *psnd, int imap) {
     if (imap < 0 || imap >= psnd->nmap) {
         return 0;
     }
     int ibank = psnd->map[imap];
-    return ibank >= 0 ? (int)(psnd->banks + ibank) : 0;
+    return ibank >= 0 ? psnd->banks + ibank : 0;
 }
 
 extern "C" s32 func_001FD070(SNDSYSTEM *psnd, s32 *pbank) {
@@ -1021,9 +1021,9 @@ struct REQ { int a; u8 unknown_0x4[0xC]; short b; u8 unknown_0x12[0xE]; short c;
 
 extern "C" int NRandInRange(int, int);
 
-extern "C" int func_001FD028_1FEED0(void *, int);
+extern "C" s32 *func_001FD028_1FEED0(void *, int);
 
-extern "C" short func_001FD070_1FEED0(void *, int);
+extern "C" short func_001FD070_1FEED0(void *, s32 *);
 
 extern "C" void func_002322F0(REQ *);
 

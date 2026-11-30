@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "murray.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 extern "C" void StartMurrayFlop(MURRAY *);
 
 extern "C" CRef RefCallStartMurrayFlop(MURRAY *object, int count, CRef *args)

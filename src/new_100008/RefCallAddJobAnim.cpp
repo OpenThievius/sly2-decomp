@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 struct OBJ;
 struct B8 { char b[8]; };
 struct B20 { B8 a; B8 b; int c; };

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 extern "C" int func_001841F0(BASIC *, BASIC *);
 
 extern "C" CRef RefCallFStateAccepted(BASIC *object, int count, CRef *args)

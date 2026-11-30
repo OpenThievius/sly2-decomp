@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "po.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 struct AOT { int v[1]; };
 
 CRef func_0010BC88(PO *object, int count, CRef *args)

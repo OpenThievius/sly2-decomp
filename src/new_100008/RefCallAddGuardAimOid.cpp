@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 extern "C" void AddGuardAimOid(void *, int);
 
 CRef RefCallAddGuardAimOid(void *self, int count, CRef *args)

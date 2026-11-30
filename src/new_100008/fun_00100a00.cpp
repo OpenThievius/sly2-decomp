@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "lo.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 extern "C" CRef *CRef_SetBool(CRef *, int);
 
 CRef func_00100A00(LO *object, int count, CRef *args)

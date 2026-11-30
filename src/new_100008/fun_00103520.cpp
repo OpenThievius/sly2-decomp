@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 extern "C" void AddGuardPriorityClass(void *, int);
 
 CRef func_00103520(void *self, int count, CRef *args)

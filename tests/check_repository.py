@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / 'scripts' / 'matching'))
 import proprietary  # noqa: E402
 import check_source  # noqa: E402
 
-INLINE_HEADERS = {'ps2inline.h', 'vu0inline.h', 'vu0class.h'}
+INLINE_HEADERS = {'ps2inline.h', 'vu0inline.h', 'vu0class.h', 'asmlabel.h'}  # asmlabel.h: SLY2_ASM_LABEL renames a symbol, it emits no instruction
 
 FENCE_HELPERS = re.compile(r'\b(?:SchedulingBarrier\s*\(|REGISTER_FENCE(?:_FLOAT)?\s*\()')
 FENCE_OK = re.compile(r'//\s*fence-ok:\s*\S')

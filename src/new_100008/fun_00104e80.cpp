@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "so.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 /* an SO subclass of unknown class whose slot 78 takes an object and a vector (SO declares slots up to 75) */
 struct SO_104E80 : SO {
     virtual void Slot76();

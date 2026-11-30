@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "stepguard.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 
 /* STEPGUARD61, class 61: stepguard.h */
 CRef RefCallSlot2D0(STEPGUARD61 *object, int count, CRef *args)

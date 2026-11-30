@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 struct BASIC;
 struct B24 { char b[8]; char c[8]; char d[8]; };
 extern "C" void AddTaskAnim(BASIC *, int, int, int, int, int, int);

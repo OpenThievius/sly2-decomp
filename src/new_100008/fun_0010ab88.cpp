@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "jt.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 extern "C" int func_001424D0(JT *);
 
 extern "C" CRef func_0010AB88(JT *object, int count, CRef *args)

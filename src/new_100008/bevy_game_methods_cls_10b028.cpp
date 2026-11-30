@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "jt.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 extern "C" CRef *CRef_SetBool(CRef *, int);
 
 CRef bevy_game_methods_cls_10b028(JT *object, int count, CRef *args)

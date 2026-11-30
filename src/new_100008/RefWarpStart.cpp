@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "warp.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 extern "C" void Warp_Start(WARP *);
 
 extern "C" CRef RefWarpStart(WARP *object, int count, CRef *args)

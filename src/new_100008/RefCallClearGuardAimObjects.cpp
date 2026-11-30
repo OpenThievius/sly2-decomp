@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "stepguard.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 extern "C" void ClearGuardAimObjects(STEPGUARD *);
 
 extern "C" CRef RefCallClearGuardAimObjects(STEPGUARD *object, int count, CRef *args)

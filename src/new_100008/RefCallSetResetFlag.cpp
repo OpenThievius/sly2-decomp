@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "cm.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 void SetResetFlag(CM *);
 
 extern "C" CRef RefCallSetResetFlag(CM *object, int count, CRef *args)

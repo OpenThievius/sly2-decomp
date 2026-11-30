@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 struct BASIC;
 struct B8 { int w[3]; };
 extern "C" void AddSeqRecordCut(BASIC *, int, int, int);

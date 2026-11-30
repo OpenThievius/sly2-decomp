@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 struct BASIC;
 extern "C" void SetButtonRsmg(BASIC *, int, int, int, int);
 extern const struct B16 { char b[16]; } RO_002A3BF8;

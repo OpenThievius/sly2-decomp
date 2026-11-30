@@ -13,6 +13,7 @@
 #ifndef SLY2_CREF_H
 #define SLY2_CREF_H
 #include "sly2.h"
+#include "asmlabel.h"
 
 enum TAGK {
     TAGK_Nil = -1, /* no value: RefOpDiv and the RefOp functions set a result's tag to -1 (addiu -1) before filling it */
@@ -73,10 +74,10 @@ struct CRef {
     CRef(int n, TAGK tagk) { m_tagk = tagk; m_tag.m_n = n; }
     CRef(const CRef &ref);
     ~CRef() { Decref(); }
-    CRef &operator=(const CRef &ref);
+    CRef &operator=(const CRef &ref) SLY2_ASM_LABEL("__as__4CRefRC4CRef");
     int operator==(const CRef &ref);
-    void Incref();
-    void Decref();
+    void Incref() SLY2_ASM_LABEL("CRef_AddRef");   /* the labels name the definitions (CRef_AddRef, CRef_Destruct, __as__4CRefRC4CRef): */
+    void Decref() SLY2_ASM_LABEL("CRef_Destruct"); /* a member call and a call by name reach one symbol on any build (include/asmlabel.h) */
     void SetTag(TAGK tagk);
     /* the setters return this (CRef_SetS32, CRef_SetBool, CRef_SetBasic end with it); a binding that sets its result with
        one schedules the call as retail only with that return type */

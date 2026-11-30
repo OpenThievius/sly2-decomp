@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "lo.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 extern "C" void EnableLasen__FP5LASEN5SENSM(LO *);
 
 extern "C" CRef RefCallSendLoSpliceEvent5(LO *object, int count, CRef *args)

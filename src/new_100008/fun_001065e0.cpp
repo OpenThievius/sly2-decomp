@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 struct AOT { int v[2]; };
 extern "C" const AOT RO_002A3C70;
 extern "C" void func_00170DD0(void *, int, int);

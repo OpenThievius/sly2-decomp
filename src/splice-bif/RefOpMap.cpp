@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "asmlabel.h"
 #include "ps2inline.h"
 struct CRef;
 struct CFrame;
@@ -14,7 +15,7 @@ struct CRef {
     CRef() {}
     CRef(const CRef &other) { CRef_CopyConstruct(this, &other); }
     ~CRef() { CRef_Destruct(this); }
-    CRef &operator=(const CRef &);
+    CRef &operator=(const CRef &) SLY2_ASM_LABEL("__as__4CRefRC4CRef");
 };
 struct CPair { int cref; int pad4; CRef ref; CPair *next; };
 struct PairHandle;

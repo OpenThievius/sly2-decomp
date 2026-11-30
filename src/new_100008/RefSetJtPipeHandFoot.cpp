@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "jt.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 struct AOT { int v[2]; };
 extern "C" const AOT RO_002A3EF8;
 extern "C" void SetJtPipeHandFoot(void *, QW, QW);
