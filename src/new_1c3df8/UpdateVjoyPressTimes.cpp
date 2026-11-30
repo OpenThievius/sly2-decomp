@@ -1,12 +1,12 @@
 #include "joy.h"
+#include "clock.h"
 extern "C" {
-extern float g_2dded0;
 }
 extern "C" void UpdateVjoyPressTimes(JOY *vjoy)
 {
     s32 buttonsOld = vjoy->field_0x78;
     s32 buttonsNew = vjoy->grfbtn;
-    float timeNow = g_2dded0;
+    float timeNow = g_2dded0.t;
     s32 buttonsPressed = buttonsNew & ~buttonsOld;
     vjoy->field_0x78 = buttonsNew;
     if (buttonsPressed != 0) {

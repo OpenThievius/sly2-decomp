@@ -1,15 +1,15 @@
 #include "sly2.h"
+#include "gamesave.h"
 #include "cref.h"
 struct EPSEL { u8 unknown_0x0[0x110]; int episode; int pad1; int last; u8 unknown_0x11C[0xC]; int row; };
 extern int D_002BE26C;
 extern int D_002BE270;
 extern int B_003E0FE8[];
-extern int B_003D4A60;
 extern int B_003E100C[];
 extern char B_002DFC00;
 static inline int PathAt(int *base, int index) { return base[index]; }
 extern "C" void PostBlotLoad(EPSEL *);
-extern "C" CRef RefGetGameSaveValue(int, int *);
+extern "C" CRef RefGetGameSaveValue(int, SAVEDATA *);
 extern "C" void SetEpselMode(EPSEL *, int, int);
 extern "C" void func_00187E78(char *);
 // steer-ok: GetSaveFloat and GetSaveInt read the value through an inline return, which shortens its live range and raises its allocation priority (matching.md "Register allocation"); the two CRef temporaries share one frame slot

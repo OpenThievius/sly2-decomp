@@ -1,12 +1,11 @@
 #include "sly2.h"
+#include "gamesave.h"
 #include "cref.h"
 #include "sw.h"
-struct GS;
 extern "C" {
-CRef RefSetGameSaveValue(void *path, const CRef &ref, GS *pgs);
+CRef RefSetGameSaveValue(void *path, const CRef &ref, SAVEDATA *pgs);
 void PauseMenu_SetState(int, int);
-void ApplyOptionsFromSave(GS *);
-extern GS B_003D4A60;
+void ApplyOptionsFromSave(SAVEDATA *);
 extern SW B_003DD490;
 extern void *B_003E0FC0, *B_003E0FC4, *B_003E0FC8, *B_003E0FCC, *B_003E0FD8, *B_003E0FDC, *B_003E0FE0;
 extern float B_003DD18C, B_003DD190;

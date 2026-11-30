@@ -1,15 +1,15 @@
 #include "cref.h"
+#include "gamesave.h"
 #include "job.h"
 #include "sw.h"
 extern "C" SW B_003DD490;
-extern "C" int B_003D4A60;
 extern "C" void PostLoLoad(TASK *);
 extern "C" void AppendSlEntry(SLLIST *, TASK *);
 extern "C" int FIsCurrentTask(TASK *);
 extern "C" int FTaskRunning(TASK *);
 extern "C" void ApplyTaskToggles(TASK *, int, int, void *);
 extern "C" void ApplyTaskAnims(TASK *, int, int, ANIMREC *, int);
-extern "C" CRef RefGetGameSaveValue(void *, int *);
+extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 extern "C" TASK *PloFindSwObject_thunk(SW *, int, int, int);
 extern "C" void func_001A6CA8(TASK *, int);
 extern "C" void PostLoadTask(TASK *task)

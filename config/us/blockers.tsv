@@ -231,7 +231,6 @@ address	name	size	kind
 0X1B1900	SenseSlotSoTargetState	312	vu
 0X1B20B8	PresetGroundmissAccel	312	vu
 0X1B2468	PresetTarmissAccel	608	vu
-0X1B2FD8	CbWrite__15CQueueOutputIpuiPv	96	system
 0X1B5E98	ChooseMurrayThrowTarget	480	vu
 0X1B70A0	FMurrayTryGrabGuard	528	vu
 0X1B7700	CalcMurrayThrow	624	vu
@@ -594,7 +593,6 @@ address	name	size	kind
 0X240338	sceGsResetPath	160	vu
 0X2403D8	sceGsSyncPath	136	vu
 0X240C28	_GetGsDxDyOffset	16	system
-0X241260	sceGsSetDefClear	264	system
 0X2413D8	func_002413D8	8	remnant
 0X241720	func_00241720	8	remnant
 0X241790	func_00241790	16	remnant

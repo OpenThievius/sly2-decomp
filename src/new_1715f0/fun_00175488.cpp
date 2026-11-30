@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "stepguard.h"
+#include "clock.h"
 #include "goals.h"
 #include "sly2.h"
 #include "xf.h"
 
 
-extern "C" float g_2dded0;
 extern "C" QW g_2a2dd0;
 extern "C" void UnsubscribeLoObject(LO *plo, LO *ploTarget);
 extern "C" void SubscribeLoObject(LO *plo, LO *ploTarget);
@@ -25,7 +25,7 @@ extern "C" void func_00175488(GOALREACT *goal, int state)
     Goal_Pop(&goal->pgoalChild);
     int *statep = &goal->state;
     *statep = state;
-    goal->tState = g_2dded0;
+    goal->tState = g_2dded0.t;
     switch (state) {
     case 0: {
         SubscribeLoObject(goal->ptarget, goal->pstep);

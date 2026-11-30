@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "stepguard.h"
+#include "clock.h"
 #include "stepguard.h"
 #include "goals.h"
 #include "sly2.h"
@@ -41,7 +42,6 @@ int func_001EF0A8(GOALBRAIN *);
 int func_00208B38(STEPGUARD *, LO *);
 float func_00208BB0(STEPGUARD *);
 extern SW B_003DD490;
-extern float g_2dded0;
 void GoalBrain_Update(GOALBRAIN *goal) {
     func_001EEF98();
     while (func_001EF0A8(goal) == 0) {
@@ -71,7 +71,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                         next.type = 2;
                     } else {
                         u32 type = goal->cmd.type;
-                        if (type == 0x11 && g_2dded0 < goal->tRetry) {
+                        if (type == 0x11 && g_2dded0.t < goal->tRetry) {
                             next.type = type;
                         } else {
                             if (GoalBrain_FGotoTargetInWorld(goal) == 0)

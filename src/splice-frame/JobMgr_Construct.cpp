@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "gamesave.h"
 
-struct SAVE;
 struct DIFFICULTY;
 
 /* the job manager, 0x1C bytes (JobMgr_Construct clears it, then sets three ids to -1; our name) */
@@ -14,8 +14,7 @@ struct JOBMGR {
 
 void OnDifficultyGameLoad(DIFFICULTY *);
 extern "C" {
-void ResetSaveKeepingOptions(SAVE *, s32);
-extern SAVE B_003D4A60;
+void ResetSaveKeepingOptions(SAVEDATA *, s32);
 extern DIFFICULTY B_002DE578;
 extern s32 g_2e1e00;
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "clock.h"
 #include "stepguard.h"
 #include "goals.h"
 
@@ -29,19 +30,18 @@ void func_001EF038(GOALANIM *);
 void func_00209788(void *, GOALANIM *);
 void func_00209790(void *, GOALANIM *);
 }
-extern f32 g_2dded0;
 
 extern "C" void GoalAnim_SetState(GOALANIM *goal, s32 state)
 {
     if (goal->state != state) {
         goal->state = state;
-        goal->tState = g_2dded0;
+        goal->tState = g_2dded0.t;
         switch (state) {
         case 0: {
             func_00209788(&((STEPGUARD *)goal->pstep)->heading, goal);
             ANIMREF *animref = goal->panimref;
             f32 rate;
-            if (animref->kind == 0 && FIsGuardInSgs(((STEPGUARD *)goal->pstep), 9) != 0 && g_2dded0 == SavedRate(((STEPGUARD *)goal->pstep))[1]) {
+            if (animref->kind == 0 && FIsGuardInSgs(((STEPGUARD *)goal->pstep), 9) != 0 && g_2dded0.t == SavedRate(((STEPGUARD *)goal->pstep))[1]) {
                 rate = ((AnimSource *)goal->panimref->pdata)->length * SavedRate(((STEPGUARD *)goal->pstep))[0];
             } else {
                 rate = 0.0f;
@@ -55,7 +55,7 @@ extern "C" void GoalAnim_SetState(GOALANIM *goal, s32 state)
                 if (goal->panimref->kind == 0 && FIsGuardInSgs(((STEPGUARD *)goal->pstep), 9) != 0) {
                     ANIMREF *animref = goal->panimref;
                     SavedRate(((STEPGUARD *)goal->pstep))[0] = ((AnimTimes *)animref->pinst)->elapsed / ((AnimSource *)animref->pdata)->length;
-                    SavedRate(((STEPGUARD *)goal->pstep))[1] = g_2dded0;
+                    SavedRate(((STEPGUARD *)goal->pstep))[1] = g_2dded0.t;
                 }
                 StopAnimref(goal->panimref);
                 goal->panimref = 0;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "gamesave.h"
 #include "sw.h"
 struct CRef_15CF30 { int tag; union { float g; int n; }; int p2; int p3; };
 struct EPSEL {
@@ -28,7 +29,6 @@ void Warp_Start(void *);
 extern char B_002DFC00[];
 extern char B_002E6550[];
 extern char B_002F66B0[];
-extern char B_003D4A60[];
 extern char B_003D9ED0[];
 extern char B_003DA4F0[];
 extern SW B_003DD490;
@@ -42,7 +42,7 @@ extern float g_2ddf0c;
 static inline int GetSaveInt_15CF30(int path)
 {
     CRef_15CF30 ref;
-    RefGetGameSaveValue(&ref, path, B_003D4A60);
+    RefGetGameSaveValue(&ref, path, &B_003D4A60);
     int n = ref.n;
     CRef_Destruct(&ref);
     return n;
@@ -50,7 +50,7 @@ static inline int GetSaveInt_15CF30(int path)
 static inline float GetSaveFloat_15CF30(int path)
 {
     CRef_15CF30 ref;
-    RefGetGameSaveValue(&ref, path, B_003D4A60);
+    RefGetGameSaveValue(&ref, path, &B_003D4A60);
     float g = ref.g;
     CRef_Destruct(&ref);
     return g;

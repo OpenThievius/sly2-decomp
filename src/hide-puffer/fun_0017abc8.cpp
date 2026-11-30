@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "clock.h"
 #include "jt.h"
 #include "xf.h"
 #include "so.h"
@@ -18,7 +19,6 @@ struct GOAL_17ABC8 : GOALANIM {
     /* 0x60 */ int fHeld;
     /* 0x64 */ ACTVAL *pact;
 };
-extern "C" float g_2dded0;
 extern "C" void func_0017AA78(GOAL_17ABC8 *, LEAD *, QW *, QW *);
 extern "C" QW ConvertXfPos(int, XF *, QW);
 extern "C" QW ConvertXfVec(int, XF *, QW);
@@ -29,7 +29,7 @@ void func_0017ABC8(GOAL_17ABC8 *pgoal)
     QW posAim, vecAim;
     if (pgoal->fHeld == 0)
         return;
-    pgoal->ptarget->PredictLead(&query, pgoal->pact->tGoal - g_2dded0);
+    pgoal->ptarget->PredictLead(&query, pgoal->pact->tGoal - g_2dded0.t);
     if (query.kind == 0) {
         pgoal->fHeld = 0;
         return;

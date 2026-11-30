@@ -1,7 +1,7 @@
 #include "sly2.h"
+#include "clock.h"
 extern "C" void GoalAnim_Update(void*);
 extern "C" QW PosLoWorld(void*);
-extern "C" float g_2dded0;
 #include "stepguard.h"
 #include "goals.h"
 #include "hitfx.h"
@@ -12,7 +12,7 @@ extern "C" void func_0017A670(GOALFLINCH* goal)
     int state;
     do {
         state = goal->stateFlinch;
-        if (state == 0 && g_2dded0 > goal->tNext) {
+        if (state == 0 && g_2dded0.t > goal->tNext) {
             GoalFlinch_SetState(goal, 1);
         }
     } while (goal->stateFlinch != state);

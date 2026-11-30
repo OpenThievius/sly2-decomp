@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "job.h"
+#include "gamesave.h"
 #include "cref.h"
 
 extern "C" {
-CRef RefGetGameSaveValue(void *, int *);
-extern int B_003D4A60;
+CRef RefGetGameSaveValue(void *, SAVEDATA *);
 
 s32 FTaskComplete(TASK *task) {
     if (task->state == -1) {

@@ -47,7 +47,10 @@ typedef struct MEMCARD {
 
 /* The game save blob; SAVEDATA of SnapshotSaveData (0x5408 bytes). */
 typedef struct SAVEDATA {
-    /* 0x0000 */ u8 unknown_0x0[0x5408];
+    union {
+        /* 0x0000 */ u8 unknown_0x0[0x5408];
+        u8 b[0x5408]; /* the byte view SnapshotSaveData indexes by a variable's offset */
+    };
 } SAVEDATA;
 
 /* A save slot: the blob and the memory card's directory entry for its file. */

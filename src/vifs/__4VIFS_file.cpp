@@ -17,7 +17,7 @@ VIFS::VIFS() {
 
 void VIFS::Align(int align)
 {
-    int addr = (sptr)pwCur;
+    sptr addr = (sptr)pwCur;
     int phase = (unsigned)(addr & 0xC) >> 2;
     int *pcur = (int *)addr;
     while (phase != align) {
@@ -42,26 +42,26 @@ void VIFS::AddVifBaseOffset(int base, int offset)
 
 void VIFS::AddVifMscal(void *program)
 {
-    int address = (sptr)program / 8; unsigned *slot = pwCur; pwCur = slot + 1; *slot = address | 0x14000000;
+    sptr address = (sptr)program / 8; unsigned *slot = pwCur; pwCur = slot + 1; *slot = address | 0x14000000;
 }
 
-extern "C" int AddVifFlush__4VIFS(VIFS *vifs)
+extern "C" sptr AddVifFlush__4VIFS(VIFS *vifs)
 {
     unsigned *slot = vifs->pwCur;
     unsigned *next = slot + 1;
     vifs->pwCur = next;
     *slot = 0x11000000;
-    return (int)next;
+    return (sptr)next;
 }
 
 // 0x226D28 VIFS::AddVifFlusha
-extern "C" int AddVifFlusha__4VIFS(VIFS *vifs)
+extern "C" sptr AddVifFlusha__4VIFS(VIFS *vifs)
 {
     unsigned *slot = vifs->pwCur;
     unsigned *next = slot + 1;
     vifs->pwCur = next;
     *slot = 0x13000000;
-    return (int)next;
+    return (sptr)next;
 }
 
 void VIFS::AddVifStcycl(int wl, int cl)
@@ -229,18 +229,18 @@ void VIFS_227010::AddVifUnpackRefs(UPK upk, int c, void *pvSrc, int uAddr, void 
     }
 }
 
-extern "C" void AddDmaBulk__4DMASiP2QW(VIFS *, s32, s32);
+extern "C" void AddDmaBulk__4DMASiP2QW(VIFS *, s32, QW *);
 
-extern "C" void AddVifDirect__4VIFSiP2QWi(VIFS *arg0, s32 arg1, s32 arg2, s32 arg3) {
+extern "C" void AddVifDirect__4VIFSiP2QWi(VIFS *arg0, s32 arg1, QW *arg2, s32 arg3) {
     arg0->Align(3);
     u32 *slot = arg0->pwCur;
     u32 hdr = (arg3 << 31) | 0x50000000; arg0->pwCur = slot + 1; *slot = arg1 | hdr;
     AddDmaBulk__4DMASiP2QW(arg0, arg1, arg2);
 }
 
-extern "C" void AddDmaRefs__4DMASiP2QW_227148(VIFS *, s32, s32);
+extern "C" void AddDmaRefs__4DMASiP2QW_227148(VIFS *, s32, QW *);
 
-extern "C" void AddVifDirectRefs__4VIFSiP2QWi(VIFS *arg0, s32 arg1, s32 arg2, s32 arg3) {
+extern "C" void AddVifDirectRefs__4VIFSiP2QWi(VIFS *arg0, s32 arg1, QW *arg2, s32 arg3) {
     arg0->Align(3);
     u32 *slot = arg0->pwCur;
     u32 hdr = (arg3 << 31) | 0x50000000; arg0->pwCur = slot + 1; *slot = arg1 | hdr;

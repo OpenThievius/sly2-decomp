@@ -1,4 +1,5 @@
 #include "sly2.h"
+#include "clock.h"
 #include "types.h"
 #include "cref.h"
 #include "timedcall.h"
@@ -22,7 +23,6 @@ void CPairPtr_Destructor(CPair **, int);
 void CRef_Destruct(CRef *);
 void UnlinkPairNode(CPair *);
 extern SLOTHEAP B_004520A8;
-extern float g_2dded0;
 }
 struct CFramePtr {
     CFrame *pframe;
@@ -53,7 +53,7 @@ extern "C" void UpdateSwCallbacks(SW *psw)
     }
     for (;;) {
         TIMEDCALL *pcall = psw->ptimedcallFirst;
-        if (pcall == 0 || g_2dded0 < pcall->tFire)
+        if (pcall == 0 || g_2dded0.t < pcall->tFire)
             break;
         OWNER *powner = (OWNER *)pcall->powner;
         pcall->idCall = -1;

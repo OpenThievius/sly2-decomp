@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // UpdateMurrayActive: per-frame state update of Murray's active states.
 #include "murray.h"
+#include "clock.h"
 #include "joy.h"
 
 extern "C" {
-extern float g_2dded0;
 extern float D_002C08DC;
 extern float D_002C08E0;
 void CarryThrow_Update(void *);
@@ -46,7 +46,7 @@ void UpdateMurrayActive(MURRAY *pmurray)
         case 14: case 15: case 16: case 17: case 18: case 20:
             break;
         default:
-            if (g_2dded0 - pmurray->tJump > 0.1f) {
+            if (g_2dded0.t - pmurray->tJump > 0.1f) {
                 switch (pmurray->state) {
                 case 5:
                     SetJmpState(pmurray->PvJmp(), 16, 0, 0);

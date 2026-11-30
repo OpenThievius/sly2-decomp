@@ -1,7 +1,7 @@
 #include "types.h"
 #include "memcard.h"
 extern "C" int ReadMemcardDirectory(SAVE *, const char *, int, MCFILEINFO *, int *);
-int FindMemcardFile(SAVE *psave, const char *pchzPath, MCFILEINFO *pinfo)
+extern "C" int FindMemcardFile(SAVE *psave, const char *pchzPath, MCFILEINFO *pinfo)
 {
     int found;
     int result = ReadMemcardDirectory(psave, pchzPath, 1, pinfo, &found);

@@ -41,7 +41,7 @@ ParseResult *func_0023FE78(unsigned limit, ParseResult *output)
     memset(&workspace, 0, sizeof(ParseWorkspace));
     workspace.head.field29A = state.field10;
     EHCIE *header = (EHCIE *)((char *)chunk - (chunk->cieOffset - 4));
-    unsigned end = (uptr)((char *)header + header->length + 4);
+    uptr end = (uptr)((char *)header + header->length + 4);
     workspace.head.field4 = state.field4;
     if (cursor < end) {
         do {

@@ -1,4 +1,5 @@
 #include "sly2.h"
+#include "clock.h"
 #include "cref.h"
 struct CFrame;
 struct SWW;
@@ -21,7 +22,6 @@ void FreeSlotheapPv(SLOTHEAP *, void *);
 TIMEDCALL *AddSwTimedCall(SWW *, void *, CPair *, float);
 extern SLOTHEAP B_004520A8;
 extern SWW B_003DD490;
-extern float g_2dded0;
 }
 struct PairHandle {
     CPair *p;
@@ -67,7 +67,7 @@ extern "C" CRef RefOpScheduleCallback(int carg, CRef *aref, CFrame *pframe)
         }
     }
     SWW *psw = &B_003DD490;
-    float tNow = g_2dded0;
+    float tNow = g_2dded0.t;
     TIMEDCALL *pcall = AddSwTimedCall(psw, 0, handle.p, tNow + CRef_RefCoerceF32(aref).m_tag.m_g);
     CRef_SetS32(&refId, pcall->idCall);
     return refId;

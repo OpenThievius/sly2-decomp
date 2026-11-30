@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "gamesave.h"
 #include "cref.h"
 #include "alloc.h"
 
@@ -42,11 +43,10 @@ void CopyAb(void *destination, void *source, unsigned int count);
 
 extern "C" {
 int FFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
-CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, char *pbBase);
+CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEDATA *pbBase);
 int SymidFindSymtab(void *symtab, const char *name);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 extern SWD B_003DD490;
-extern char B_003D4A60[];
 extern const char RO_002A4D88[];
 extern const char RO_002A4D90[];
 extern const char RO_002A4D98[];
@@ -60,7 +60,7 @@ static inline void *SymtabOfSave(SAVEVARS *psavevars)
 }
 
 // The game's save variables; an out-of-line copy is at 0x2581C0.
-static inline CRef RefGetGameSaveValue(SAVEPATH *ppath, char *pbBase)
+static inline CRef RefGetGameSaveValue(SAVEPATH *ppath, SAVEDATA *pbBase)
 {
     return RefGetSaveValue(&B_003DD490.savevars, ppath, pbBase);
 }
@@ -101,7 +101,7 @@ extern "C" SAVEPATH *PpathFindBootyOid(int oid)
             for (int index = 0; index < 15; index++) {
                 asym[6] = index;
                 path.csym = 7;
-                ref = RefGetGameSaveValue(&path, B_003D4A60);
+                ref = RefGetGameSaveValue(&path, &B_003D4A60);
                 if (ref.m_tag.m_n == oid) {
                     ALLOCREQ reqSym;
                     ALLOCREQ req;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "murray.h"
-extern "C" const float g_2dded0;
+#include "clock.h"
 extern "C" void GetJtCpdefi(MURRAY *, unsigned *);
 extern "C" void func_00220388(void *, unsigned *);
 extern "C" void func_0019EA00(void *, unsigned *);
@@ -10,7 +10,7 @@ void GetMurrayCpdefi(MURRAY *murray, unsigned *flags)
     if (murray->state != 0) {
         if (murray->state != 0x10) {
             if (murray->field_0x4CC != 0)
-                murray->field_0x1080 = g_2dded0;
+                murray->field_0x1080 = g_2dded0.t;
         }
     }
     GetJtCpdefi(murray, flags);

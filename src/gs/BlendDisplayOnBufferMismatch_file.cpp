@@ -521,7 +521,7 @@ void StartupGs(void)
     InitCritSect(&B_002DFB40);
     sceGsResetGraph(0, 1, 2, 1);
     sceGsSetDefDBuff(B_002DEB80, 0, 0x200, 0xE0, 3, 0x30, 0);
-    int address = (sptr)B_002DEB80;
+    sptr address = (sptr)B_002DEB80;
     do {
         int *pmode = (int *)address;
         *pmode &= -2;

@@ -1,11 +1,11 @@
 #include "cref.h"
-extern int B_003D4A60;
+#include "gamesave.h"
 extern int B_002E65E0;
 extern "C" void CStackFrame_Construct(void *);
 extern "C" void CStackFrame_Destructor(void *, int);
 extern "C" void *PpathVaultFlag(void);
-extern "C" CRef RefGetGameSaveValue(void *, int *);
-extern "C" CRef RefSetGameSaveValue(void *, const CRef &, int *);
+extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
+extern "C" CRef RefSetGameSaveValue(void *, const CRef &, SAVEDATA *);
 extern "C" void TryAutosave(int *, int);
 
 static inline void SetSaveBool(void *path, int fBool)

@@ -234,7 +234,7 @@ extern "C" void CopyAqw__FPvT0i_1AE5A0(void *, void *, int);
 
 void CopyAb__FPvT0Ui(void *pvDst, void *pvSrc, unsigned int cb)
 {
-    unsigned int grfAlign = (uptr)pvDst | (uptr)pvSrc | cb;
+    uptr grfAlign = (uptr)pvDst | (uptr)pvSrc | cb;
     if ((grfAlign & 3) != 0) {
         unsigned char *pbDst = (unsigned char *)pvDst;
         unsigned char *pbSrc = (unsigned char *)pvSrc;

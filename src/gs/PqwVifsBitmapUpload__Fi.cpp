@@ -24,7 +24,7 @@ void BuildBmpTex0__FP3BMPi(BMP *, int);
 void BuildBmpGifs__FP3BMPiP4GIFS(BMP *, int, GIFS *);
 void Detach__4DMASPiPP2QW(GIFS *, int *, QW **);
 void AddVifDirect__4VIFSiP2QWi(VIFS *, int, QW *, int);
-void AddVifDirectRefs__4VIFSiP2QWi(VIFS *, int, int, int);
+void AddVifDirectRefs__4VIFSiP2QWi(VIFS *, int, QW *, int);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 void AddPrimEnd__4GIFS(GIFS *);
@@ -69,7 +69,7 @@ extern "C" int PqwVifsBitmapUpload__Fi(Ctl *pctl, int group)
             { QWL *pqwl = gifs.pbCur - 1; pqwl->lo = pqwl->lo | 0x8000; }
             Detach__4DMASPiPP2QW(&gifs, &cbDetach, (QW **)&pqwDetach);
             AddVifDirect__4VIFSiP2QWi(&vifs, cbDetach, pqwDetach, 0);
-            AddVifDirectRefs__4VIFSiP2QWi(&vifs, pclut->cb2, (int)pclut->pqw2, 0);
+            AddVifDirectRefs__4VIFSiP2QWi(&vifs, pclut->cb2, (QW *)pclut->pqw2, 0);
         }
     }
     for (i = 0; i < B_003DCFF0; i++) {
@@ -83,7 +83,7 @@ extern "C" int PqwVifsBitmapUpload__Fi(Ctl *pctl, int group)
             { QWL *pqwl = gifs.pbCur - 1; pqwl->lo = pqwl->lo | 0x8000; }
             Detach__4DMASPiPP2QW(&gifs, &cbDetach, (QW **)&pqwDetach);
             AddVifDirect__4VIFSiP2QWi(&vifs, cbDetach, pqwDetach, 0);
-            AddVifDirectRefs__4VIFSiP2QWi(&vifs, pbmp->cqw, (int)pbmp->pvPixels, 0);
+            AddVifDirectRefs__4VIFSiP2QWi(&vifs, pbmp->cqw, (QW *)pbmp->pvPixels, 0);
         }
     }
     if (cStart < pctl->cur) {

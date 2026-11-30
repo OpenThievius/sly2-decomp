@@ -11,7 +11,7 @@ int sceGsPutDrawEnv(u64 *draw) {
         }
     }
     EE_REGISTER(volatile unsigned int, 0x1000A020) = (int)(*draw & 0x7FFF) + 1;
-    unsigned int address = (uptr)draw;
+    uptr address = (uptr)draw;
     if ((address & 0x70000000) == 0x70000000) {
         EE_REGISTER(volatile unsigned int, 0x1000A010) = (address & 0x0FFFFFFF) | 0x80000000;
     } else {

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "clock.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 
@@ -30,7 +31,6 @@ int func_0017B7F8(GOAL *);
 void func_0020B140(STEPGUARD *, void *);
 }
 extern float D_FLT_002BE614;
-extern float g_2dded0;
 extern float B_FLT_003E1BE8;
 
 static inline PATHZONE *ZoneOf(STEPGUARD *pstep)
@@ -126,6 +126,6 @@ extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
         }
     } while (state != pgoal->state);
     STEPGUARD *pstepEnd = (STEPGUARD *)pgoal->pstep;
-    if (pstepEnd->fActive != 0 && state < 4 && state >= 0 && pstepEnd->tMin <= g_2dded0 && B_FLT_003E1BE8 <= g_2dded0)
+    if (pstepEnd->fActive != 0 && state < 4 && state >= 0 && pstepEnd->tMin <= g_2dded0.t && B_FLT_003E1BE8 <= g_2dded0.t)
         func_0020B140(pstepEnd, pgoal->ptarget);
 }

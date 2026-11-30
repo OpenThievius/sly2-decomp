@@ -1,4 +1,5 @@
 #include "sly2.h"
+#include "clock.h"
 #include "goal.h"
 #include "stepguard.h"
 struct CMD { int op; u8 unknown_0x4[4]; float duration; };
@@ -12,7 +13,6 @@ int FGoalAnimDone(void *, CMD *);
 void func_00209818(void *, float);
 void Goal_Pop(void *);
 }
-extern float g_2dded0;
 // Retail loads pbeh->pcmd into $v0 for the switch, then copies it to $a1 (daddu $a1,$v0) before the jump table, and every
 // case passes that copy as the second argument without reloading it. That copy is what gcse inserts when each case reads
 // pbeh->pcmd again into its own pseudo: a scoped local per case (bound to the value the case passes on) reproduces it, while one
@@ -49,7 +49,7 @@ extern "C" int FGuardScriptWaiting(BEH *pbeh)
         break;
     }
     case 5:
-        if (pbeh->pcmd->duration < g_2dded0 - pbeh->tStart)
+        if (pbeh->pcmd->duration < g_2dded0.t - pbeh->tStart)
             pbeh->fWaiting = 0;
         break;
     case 13:

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ps2inline.h"
+#include "clock.h"
 #include "vu0inline.h"
 #include "sly2.h"
 #include "rip.h"
@@ -9,7 +10,6 @@
 struct MATRIX44 { float mat[4][4]; } __attribute__((aligned(16)));
 struct LM { float lo; float hi; };
 extern "C" LM g_2bbb60;
-extern "C" float g_2dded0;
 extern "C" int FInsideCmFrustrum(CM *, QW, QW);
 extern "C" int FInsideCmMrd(CM *, QW, float *, float);
 extern "C" MATRIX44 func_0011C288(QW, ROWS3 *, float);
@@ -35,7 +35,7 @@ int FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3(RIP *rip, QW pos, ROWS3 *rows)
     float duration = rip->dtLifetime;
     if (duration <= 0.0f)
         return 0;
-    float u = (g_2dded0 - rip->tStart) / duration;
+    float u = (g_2dded0.t - rip->tStart) / duration;
     float gScale = GLimitLm(&g_2bbb60, Quadratic(&rip->scale, u));
     float radius = Quadratic(&rip->radius, u);
     QW offset = VectorSub(pos, B_002DDF40.mat.row[3]);

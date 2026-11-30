@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "stepguard.h"
+#include "clock.h"
 #include "goals.h"
 #include "sly2.h"
 extern "C" {
@@ -11,12 +12,11 @@ void SetSearchGoal(GOALSEARCH *, GOAL *);
 GOAL *func_00205438(STEPGUARD *, int);
 void func_00208540(STEPGUARD *, LO *);
 extern float D_002BE618[2];
-extern float g_2dded0;
 void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd) {
     if (GoalBrain_FCmdEqual(pcmd, &goal->cmd) == 0) {
         Goal_Pop(&goal->pgoalChild);
         goal->cmd = *pcmd;
-        goal->tCommand = g_2dded0;
+        goal->tCommand = g_2dded0.t;
         int notify = 0;
         switch (pcmd->type) {
         case 5: {
@@ -124,7 +124,7 @@ void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd) {
             anim->sgs = 0x1A;
             anim->ptarget = (LO *)pcmd->args.arg;
             anim->Activate();
-            float now = g_2dded0;
+            float now = g_2dded0.t;
             goal->tRetry = now + GRandInRange(D_002BE618[0], D_002BE618[1]);
             break;
         }

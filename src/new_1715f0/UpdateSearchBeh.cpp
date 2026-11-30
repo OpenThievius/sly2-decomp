@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "clock.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "stepguard.h"
@@ -33,7 +34,6 @@ int GoalGoto_FBlocked(GOAL *);
 void SetSearchState(SEARCHBEH *, int);
 QW PosLoWorld(STEP *);
 float atan2f(float, float);
-extern float g_2dded0;
 }
 
 extern "C" void UpdateSearchBeh(SEARCHBEH *pbeh)
@@ -73,9 +73,9 @@ extern "C" void UpdateSearchBeh(SEARCHBEH *pbeh)
                 else
                     SetSearchState(pbeh, 1);
                 pbeh->fRequest = 0;
-            } else if (pbeh->tRetarget < g_2dded0 || FGoalAnimDone(pbeh->pgoalChild)) {
+            } else if (pbeh->tRetarget < g_2dded0.t || FGoalAnimDone(pbeh->pgoalChild)) {
                 SetSearchState(pbeh, 4);
-            } else if (pbeh->tSwitch < g_2dded0) {
+            } else if (pbeh->tSwitch < g_2dded0.t) {
                 SetSearchState(pbeh, 3);
             } else {
                 QW offset = VectorSub(func_00172760(pbeh), PosLoWorld(pbeh->pstep));
@@ -92,7 +92,7 @@ extern "C" void UpdateSearchBeh(SEARCHBEH *pbeh)
                 else
                     SetSearchState(pbeh, 1);
                 pbeh->fRequest = 0;
-            } else if (pbeh->tRetarget < g_2dded0) {
+            } else if (pbeh->tRetarget < g_2dded0.t) {
                 SetSearchState(pbeh, 4);
             } else {
                 func_00172F10(pbeh);

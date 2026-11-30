@@ -5,7 +5,7 @@ struct Ctl { u8 unknown_0x0[4]; int cur; int f8; };
 /* the GIFS' DMAS cursor at 0xC (DMAS::pbCur: StartupDma_file.cpp, __4GIFS_file.cpp) */
 struct Ctx { u8 unknown_0x0[0xC]; u8 *pbCur; };
 extern "C" {
-void AddDmaRefs__4DMASiP2QW(Ctx *, int, int);
+void AddDmaRefs__4DMASiP2QW(Ctx *, int, QW *);
 void AddToIdTableA_1ed470(BMP *);
 void AddToIdTableB_1ed560(CLUT *);
 int AllocZpr(Ctl *, int);
@@ -39,7 +39,7 @@ extern "C" int FBuildUploadBitmapGifs__FiP3GSBP4GIFS(int mask, Ctl *b, Ctx *c)
                 BuildClutTex2__FP4CLUTi(e, v);
                 if (c != 0 && b->cur <= b->f8) {
                     BuildClutGifs__FP4CLUTiP4GIFS(e, v, c);
-                    AddDmaRefs__4DMASiP2QW(c, e->cb2, (int)e->pqw2);
+                    AddDmaRefs__4DMASiP2QW(c, e->cb2, (QW *)e->pqw2);
                 }
                 AddToIdTableB_1ed560(e);
             }
@@ -61,7 +61,7 @@ extern "C" int FBuildUploadBitmapGifs__FiP3GSBP4GIFS(int mask, Ctl *b, Ctx *c)
                 BuildBmpTex0__FP3BMPi(e, v);
                 if (c != 0 && b->cur <= b->f8) {
                     BuildBmpGifs__FP3BMPiP4GIFS(e, v, c);
-                    AddDmaRefs__4DMASiP2QW(c, e->cqw, (int)e->pvPixels);
+                    AddDmaRefs__4DMASiP2QW(c, e->cqw, (QW *)e->pvPixels);
                 }
                 AddToIdTableA_1ed470(e);
             }

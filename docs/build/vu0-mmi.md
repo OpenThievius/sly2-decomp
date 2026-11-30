@@ -75,6 +75,10 @@ original assembly as finished apart from the exact C:
   is a register pin (`register void *g asm("$28")`, score 4 on 0x241BB8, and GCC then schedules the `$gp` load after the call), which
   AGENTS.md bans. They are left out of the work queues and counted as unmatched until a ruling on one shared form or on making the kind
   final. Survey: one line of semantics each in `config/matching/walls.tsv`.
+- Since 2026-11-30 a function whose special instructions are all **system** ones (`sync`, `ei`...) at most 10% of it is not a blocker even
+  without the compiler's stack frame (a leaf has none): compiled C that needs the shared helpers. Two functions changed,
+  `sceGsSetDefClear` and `CbWrite__15CQueueOutputIpuiPv`, one `sync` each. Frameless VU0 and MMI functions are unchanged (seven would
+  flip; no ruling covers them), and the syscall stubs and hand-written routines stay blockers.
 - A function leaves the list only if its instructions change: the table is content-based, regenerated from the split.
 
 The other options (a narrow written asm exception like `Sqrt`, a compiler with VU0 builtins, plain-math rewrites for the port) are not

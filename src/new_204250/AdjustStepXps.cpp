@@ -1,4 +1,5 @@
 #include "sly2.h"
+#include "clock.h"
 #include "sw.h"
 #include "laser.h"
 #include "xp.h"
@@ -6,7 +7,6 @@
 #include "oxa.h"
 extern "C" void func_001F4F10(void *);
 extern "C" void FreeSwMqList__FP2SWP2MQ(SW *, XP *);
-extern "C" float g_2dded0;
 extern "C" SW B_003DD490;
 extern "C" void AdjustStepXps(STEP *step)
 {
@@ -28,7 +28,7 @@ extern "C" void AdjustStepXps(STEP *step)
     }
     step->psoSurface = (SO *)best;
     if (best) {
-        step->tJump = g_2dded0;
+        step->tJump = g_2dded0.t;
         step->posWorld = best->axpd[1].pos;
     }
     XP *removed = 0;

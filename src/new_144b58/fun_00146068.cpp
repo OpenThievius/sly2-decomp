@@ -1,4 +1,5 @@
 #include "sly2.h"
+#include "clock.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 struct Vjoy { char p0[0x18]; float radLeft; float sLeft; char p1[0x30 - 0x20]; unsigned grfbtn; };
@@ -8,7 +9,6 @@ void Goal_FillVjoy(Goal *, Vjoy *);
 QW PosLoWorld(void *);
 float atan2f(float, float);
 void UpdateVjoyPressTimes(Vjoy *);
-extern float g_2dded0;
 }
 void func_00146068(Goal *pgoal, Vjoy *pvjoy)
 {
@@ -27,7 +27,7 @@ void func_00146068(Goal *pgoal, Vjoy *pvjoy)
             pvjoy->sLeft = speed;
             pvjoy->radLeft = atan2f(y, x);
             if (pgoal->state == 2) {
-                if (g_2dded0 - pgoal->tState < 0.1f) {
+                if (g_2dded0.t - pgoal->tState < 0.1f) {
                     pvjoy->grfbtn |= 0x80;
                     UpdateVjoyPressTimes(pvjoy);
                 }

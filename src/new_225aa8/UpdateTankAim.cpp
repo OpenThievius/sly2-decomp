@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "gamesave.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "tank.h"
@@ -8,13 +9,11 @@
 #include "cref.h"
 #include "clock.h"
 struct Locals_225BA0 { MATRIX3Q rotation; MATRIX3Q lookAt; float pan; float tilt; };
-struct SAVE;
 struct SMP;
 extern "C" {
-extern SAVE B_003D4A60;
 extern SW B_003DD490;
 extern unsigned int D_002C4408[4]; /* src/data/new_225aa8.cpp; GSmooth reads it as an SMP */
-CRef RefGetGameSaveValue(SAVEPATH *, SAVE *);
+CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
 void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3Q *, float *, float *);
 float GLimitAbs__Fff(float, float);
 float GLimitLm__FP2LMf(LM *, float);

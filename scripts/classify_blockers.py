@@ -23,7 +23,8 @@ the committed table is stale. See docs/build/vu0-mmi.md.
 
 Not a blocker, though it holds such an instruction: a function with the compiler's frame (`addiu $sp,$sp,-N` in its first six
 instructions and `+N` in its last eight) whose VU0, MMI and system instructions are at most INLINE_SHARE of its instructions, and that
-is not hand-written. It is compiled C that needs a shared inline-assembly helper (include/ps2inline.h) for those instructions, so it is
+is not hand-written; a function with system instructions only needs no frame (a leaf has none, ruled 2026-11-30; frameless VU0 and MMI
+functions stay blockers until a survey rules). It is compiled C that needs a shared inline-assembly helper (include/ps2inline.h) for those instructions, so it is
 work to do like any unmatched function (so is a framed one that constructs VU_VECTOR temporaries, whatever its share: 2026-11-29); config/us/inline_functions.tsv lists them (docs/build/inline-asm-helpers.md, ruled 2026-11-11)."""
 import os
 import re
@@ -181,11 +182,14 @@ def helper_covered(mnemonics):
 
 
 def is_inline(lines, mnemonics):
-    """True for compiled C that only needs shared helpers: framed, and at most INLINE_SHARE special instructions, or one that builds VU_VECTOR
+    """True for compiled C that only needs shared helpers: at most INLINE_SHARE special instructions (framed, or system only), or a framed one that builds VU_VECTOR
     temporaries, or (ruled 2026-11-29) a small VU0 function whose arithmetic every shared helper already emits (helper_covered)."""
+    only_system = kind_of(mnemonics) == 'system'
+    if special_share(mnemonics) <= INLINE_SHARE and (only_system or framed(lines)):  # frameless too for system (ruled 2026-11-30)
+        return True
     if not framed(lines):
         return False
-    if special_share(mnemonics) <= INLINE_SHARE or uses_vu_class(lines):
+    if uses_vu_class(lines):
         return True
     only_vu = not any(MMI.match(mnemonic) or SYSTEM.match(mnemonic) for mnemonic in mnemonics)
     return only_vu and kind_of(mnemonics) == 'vu' and len(mnemonics) <= HELPER_COVERED_MAX_INSTRUCTIONS and helper_covered(mnemonics)

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sohit.h"
+#include "clock.h"
 #include "oxa.h"
 
 /* a SOHIT subclass by its fields from 0x1C0 (the Splice binding RefCall180478 is of the SOHIT family, whose own fields start there); class unnamed */
@@ -13,7 +14,6 @@ extern "C" {
 void RecalcSwOxfFilterForObject(char *, FilterObject *);
 extern char B_003DD490[];
 extern float g_2a5654;
-extern float g_2dded0;
 }
 
 extern "C" void func_00180478(FilterObject *object, s32 mode)
@@ -27,7 +27,7 @@ extern "C" void func_00180478(FilterObject *object, s32 mode)
     float fraction = object->fraction;
     float result;
     if (fraction != 0.0f) {
-        result = g_2dded0 + fraction;
+        result = g_2dded0.t + fraction;
     } else {
         result = g_2a5654;
     }

@@ -1,4 +1,5 @@
 #include "sly2.h"
+#include "gamesave.h"
 #include "cref.h"
 #include "cplcy.h"
 #include "amb.h"
@@ -33,7 +34,6 @@ extern LM D_002BBB68;
 extern LM g_2bbb60;
 extern SMP D_002BD9A0;
 extern SW B_003DD490;
-extern char B_003D4A60[];
 }
 
 static inline float GClamp(float g, float gMin, float gMax)
@@ -71,7 +71,7 @@ extern "C" void UpdateCplook(CPLOOK *pcplook, void *pv, JOY *pjoy)
     float y = pjoy->yStick;
     float dradPan = -fabsf(x) * x * D_002BD990;
     float dradTilt = -fabsf(y) * y * D_002BD994;
-    int fInvert = RefGetGameSaveValue(B_003DD490.psavepathReverseLookAround, B_003D4A60).m_tag.m_n;
+    int fInvert = RefGetGameSaveValue(B_003DD490.psavepathReverseLookAround, &B_003D4A60).m_tag.m_n;
     if (fInvert)
         dradTilt = -dradTilt;
     dradPan = pcplook->dradPan + GLimitAbs__Fff(dradPan - pcplook->dradPan, D_002BD998 * g_2dded0.dt);

@@ -1,8 +1,7 @@
 #include "sly2.h"
+#include "gamesave.h"
 #include "cref.h"
-struct SAVE { char b[0x5408]; };
-extern SAVE B_003D4A60;
-extern "C" CRef RefGetGameSaveValue(void *, SAVE *);
+extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 extern "C" void *B_003E0FC0, *B_003E0FD8, *B_003E0FDC, *B_003E0FE0;
 extern "C" int B_003DD050;
 extern "C" int g_2c2d8c;

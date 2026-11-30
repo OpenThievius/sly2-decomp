@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sly2.h"
+#include "clock.h"
 struct SUBTITLE { int sid; };
 struct CMovieText { char *text; };
 extern "C" {
 extern char B_003DD040[];
-extern float g_2dded0;
 extern const char RO_STR_002A97F0[];
 float FFindLevel(void *, int);
 int CMovieText_Cch(CMovieText *);
@@ -31,7 +31,7 @@ void func_00227820(SUBTITLE *sub, CMovieText *text)
         CMovieText_Trim(text, show);
         append = 1;
     } else {
-        append = (int)(g_2dded0 * 4.0f) & 1;
+        append = (int)(g_2dded0.t * 4.0f) & 1;
     }
     if (append != 0) strcat(text->text, RO_STR_002A97F0);
 }

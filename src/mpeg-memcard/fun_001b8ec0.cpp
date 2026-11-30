@@ -1,4 +1,5 @@
 #include "murray.h"
+#include "clock.h"
 #include "joy.h"
 #include "types.h"
 /* the word of Murray's state machine that func_001B8EC0 alone reads (the jumper at 0x1900 in the part InitMurray hands to
@@ -8,7 +9,6 @@ struct MURRAYJUMPVIEW {
     /* 0x1900 */ s32 jumper;
 };
 extern "C" {
-extern float g_2dded0;
 extern float RO_002C0A30, RO_002C0A34;
 static inline float Ld(const float *p) { return *p; }
 int FAsegaGone(int);
@@ -29,7 +29,7 @@ void func_001B8EC0(MURRAY *self) {
                 SetMurrayState(self, 0);
             } else if (self->field_0x1908 != 0) {
                 func_001B8D30(self, 2);
-            } else if (self->field_0x1AC0 == 0 && Ld(&RO_002C0A30) < g_2dded0 - self->field_0x1844) {
+            } else if (self->field_0x1AC0 == 0 && Ld(&RO_002C0A30) < g_2dded0.t - self->field_0x1844) {
                 func_001B8D30(self, 3);
             }
             break;
@@ -44,7 +44,7 @@ void func_001B8EC0(MURRAY *self) {
         case 3:
             if ((int)self->field_0x1030 == 0 || FAsegaGone((int)self->field_0x1030) != 0) {
                 SetMurrayState(self, 0);
-            } else if (Ld(&RO_002C0A34) < g_2dded0 - self->field_0x1844) {
+            } else if (Ld(&RO_002C0A34) < g_2dded0.t - self->field_0x1844) {
                 JOY *target = self->pjoy;
                 if (target->vjoym == 1 && target->uStick > 0.0f) SetMurrayState(self, 0);
             }

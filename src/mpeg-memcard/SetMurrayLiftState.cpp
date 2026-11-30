@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "clock.h"
 #include "lo.h"
 #include "so.h"
 #include "xf.h"
@@ -35,7 +36,6 @@ void DetachMurrayObject(void *);
 void SetMurrayState(void *, int);
 extern float RO_002C0A3C, RO_002C0A40;
 extern QW RO_002A2D30;
-extern float g_2dded0;
 void SetMurrayLiftState(MURRAY *self, int state)
 {
     if (self->field_0x1450 == state) return;
@@ -44,7 +44,7 @@ void SetMurrayLiftState(MURRAY *self, int state)
         func_0012E460(&self->field_0x1400);
     }
     self->field_0x1450 = state;
-    self->field_0x1454 = Now(&g_2dded0);
+    self->field_0x1454 = Now(&g_2dded0.t);
     QW sp[8];
     float t;
     switch (state) {
@@ -67,7 +67,7 @@ void SetMurrayLiftState(MURRAY *self, int state)
             func_001B72B0(self, 0, sp, &sp[4], &sp[5]);
             if (FIsBasicDerivedFrom(so, 0x38)) PostGuardStunCommand(so, self);
             CalcMurrayThrow(self, sp[5], label, &t, &sp[6], &sp[7]);
-            self->field_0x13FC = func_0012DE58(so, so->pxfLinear, 5, sp[5], sp[7], Now(&g_2dded0) + t);
+            self->field_0x13FC = func_0012DE58(so, so->pxfLinear, 5, sp[5], sp[7], Now(&g_2dded0.t) + t);
             so->Slot35(ConvertXfVec((int)so->pxfLinear->pxfParent, 0, sp[6]));
             self->field_0x1400 = func_0012DC18(so, so->pxfAngular, 5, 7, 2, sp[4]);
         } else {
