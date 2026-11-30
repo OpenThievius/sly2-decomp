@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 struct TASK;
 extern "C" void SendTaskTimeLimit(TASK *, int);
 

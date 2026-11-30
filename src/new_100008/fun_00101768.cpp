@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 struct BASIC;
 extern "C" void AddProxySnd(BASIC *, int, int, int, float, float);
 extern const struct B20 { char b[16]; int w; } RO_002A3A98;

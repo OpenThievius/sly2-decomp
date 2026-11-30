@@ -1,0 +1,480 @@
+address	symbol	base	class	arguments	unique
+0X114590	FCanPuffcAttack__FP5PUFFC	FCanPuffcAttack		P5PUFFC	1
+0X116918	PvAllocSlotheapClearImpl__FP8SLOTHEAP	PvAllocSlotheapClearImpl		P8SLOTHEAP	1
+0X116AB8	PvAllocGlobalImpl__Fi	PvAllocGlobalImpl		i	1
+0X1177F0	InitGeom__FP4GEOM	InitGeom		P4GEOM	1
+0X117988	Align__18CBinaryInputStreami	Align	CBinaryInputStream	i	1
+0X117BD0	U8Read__18CBinaryInputStream	U8Read	CBinaryInputStream		1
+0X117C20	U16Read__18CBinaryInputStream	U16Read	CBinaryInputStream		1
+0X117C80	U32Read__18CBinaryInputStream	U32Read	CBinaryInputStream		1
+0X117D00	S8Read__18CBinaryInputStream	S8Read	CBinaryInputStream		1
+0X117D50	S16Read__18CBinaryInputStream	S16Read	CBinaryInputStream		1
+0X117DB8	S32Read__18CBinaryInputStream	S32Read	CBinaryInputStream		1
+0X117E38	F32Read__18CBinaryInputStream	F32Read	CBinaryInputStream		1
+0X117EB0	ReadVector__18CBinaryInputStreamP6VECTOR	ReadVector	CBinaryInputStream	P6VECTOR	1
+0X118420	Unknown1__18CBinaryInputStream	Unknown1	CBinaryInputStream		1
+0X118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	PruneBsp		P3BSPP6VECTORfPP3BSP	1
+0X1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	CloneBspc		P4GEOMP4BSPCT0T1	1
+0X1195E0	CroutDecomp__FiPfT1	CroutDecomp		iPfT1	1
+0X1198F8	CroutSolve__FiPfN21	CroutSolve		iPfN21	1
+0X11A1F8	InitDl__FP2DLi	InitDl		P2DLi	1
+0X11A200	ClearDl__FP2DL	ClearDl		P2DL	1
+0X11A210	ClearDle__FP3DLE	ClearDle		P3DLE	1
+0X11A3B0	FIsDlEmpty__FP2DL	FIsDlEmpty		P2DL	1
+0X11A3C0	CPvDl__FP2DL	CPvDl		P2DL	1
+0X11A6B8	ClearDzgSolution__FP3DZG	ClearDzgSolution		P3DZG	1
+0X11A770	EnforceDzgDz__FP3DZGP2DZ	EnforceDzgDz		P3DZGP2DZ	1
+0X11B318	FInvertMatrix3__FP7MATRIX3T0	FInvertMatrix3		P7MATRIX3T0	1
+0X11BC88	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1	DecomposeRotateMatrixPanTilt		P7MATRIX3PfT1	1
+0X11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	DecomposeRotateMatrixRad		P7MATRIX3PfP6VECTOR	1
+0X11C2F0	FInvertMatrix4__FP7MATRIX4T0	FInvertMatrix4		P7MATRIX4T0	1
+0X11C448	BuildSimpleProjectionMatrix__FffffffP7MATRIX4	BuildSimpleProjectionMatrix		ffffffP7MATRIX4	1
+0X11CF60	RadNormalize__Ff	RadNormalize		f	1
+0X11CFE0	GLimitAbs__Fff	GLimitAbs		ff	1
+0X11D018	GSmooth__FfffP3SMPPf	GSmooth		fffP3SMPPf	1
+0X11D1C0	GSmoothA__FffffP4SMPAPf	GSmoothA		ffffP4SMPAPf	1
+0X11D2D0	RadSmooth__FfffP3SMPPf	RadSmooth		fffP3SMPPf	1
+0X11D340	RadSmoothA__FffffP4SMPAPf	RadSmoothA		ffffP4SMPAPf	1
+0X11D4D0	FFloatsNear__Ffff	FFloatsNear		fff	1
+0X11D5B0	PrescaleClq__FP3CLQffT0	PrescaleClq		P3CLQffT0	1
+0X11D608	CalculateSinCos__FfPfT1	CalculateSinCos		fPfT1	1
+0X11D740	GTrunc__Fd	GTrunc		d	0
+0X11D7F0	GTrunc__Ff	GTrunc		f	0
+0X11D898	GModPositive__Fff	GModPositive		ff	1
+0X11D8D8	FitClq__FffffP3CLQ	FitClq		ffffP3CLQ	1
+0X11D910	FCheckLm__FP2LMf	FCheckLm		P2LMf	1
+0X11D948	GLimitLm__FP2LMf	GLimitLm		P2LMf	1
+0X11D9D8	Force__FPv	Force		Pv	1
+0X11D9E0	MinimizeRange__FPFPvf_fPvffffPfT6	MinimizeRange		PFPvf_fPvffffPfT6	1
+0X11DD90	ConvertHsvToRgb__FP6VECTORT0	ConvertHsvToRgb		P6VECTORT0	1
+0X11DFA0	ConvertUserHsvToUserRgb__FP6VECTORT0	ConvertUserHsvToUserRgb		P6VECTORT0	1
+0X11E1A0	SetVectorCylind__FP6VECTORfff	SetVectorCylind		P6VECTORfff	1
+0X11E208	SetVectorSphere__FP6VECTORfff	SetVectorSphere		P6VECTORfff	1
+0X11E958	CalculateVectorPanTilt__FP6VECTORPfT1	CalculateVectorPanTilt		P6VECTORPfT1	1
+0X11E9F8	LimitVectorLength__FP6VECTORfT0	LimitVectorLength		P6VECTORfT0	1
+0X1204E8	RefOpG__FiP4CRefP6CFrame	RefOpG		iP4CRefP6CFrame	1
+0X120518	RefOpGE__FiP4CRefP6CFrame	RefOpGE		iP4CRefP6CFrame	1
+0X1207F0	RefOpEqual__FiP4CRefP6CFrame	RefOpEqual		iP4CRefP6CFrame	1
+0X120BD0	SubscribeLoStruct__FP2LOPFPv5MSGIDPv_vPv	SubscribeLoStruct		P2LOPFPv5MSGIDPv_vPv	1
+0X120F80	RefOpList__FiP4CRefP6CFrame	RefOpList		iP4CRefP6CFrame	1
+0X1224A8	RefUfo__FP4CRef4UFOK	RefUfo		P4CRef4UFOK	1
+0X122530	RefOpSqrt__FiP4CRefP6CFrame	RefOpSqrt		iP4CRefP6CFrame	1
+0X122560	RefOpSin__FiP4CRefP6CFrame	RefOpSin		iP4CRefP6CFrame	1
+0X122590	RefOpCos__FiP4CRefP6CFrame	RefOpCos		iP4CRefP6CFrame	1
+0X1225C0	RefOpTan__FiP4CRefP6CFrame	RefOpTan		iP4CRefP6CFrame	1
+0X1225F0	RefOpAsin__FiP4CRefP6CFrame	RefOpAsin		iP4CRefP6CFrame	1
+0X122620	RefOpAcos__FiP4CRefP6CFrame	RefOpAcos		iP4CRefP6CFrame	1
+0X122650	RefOpAtan__FiP4CRefP6CFrame	RefOpAtan		iP4CRefP6CFrame	1
+0X122680	RefOpRadNormalize__FiP4CRefP6CFrame	RefOpRadNormalize		iP4CRefP6CFrame	1
+0X123EB0	RefOpObjectOption__FiP4CRefP6CFrame4BIFK	RefOpObjectOption		iP4CRefP6CFrame4BIFK	1
+0X1265F0	RefEvalAssert__FP5CPairP6CFrame	RefEvalAssert		P5CPairP6CFrame	1
+0X126758	RefEvalIf__FP5CPairP6CFrame	RefEvalIf		P5CPairP6CFrame	1
+0X126840	RefEvalOr__FP5CPairP6CFrame	RefEvalOr		P5CPairP6CFrame	1
+0X126928	RefEvalAnd__FP5CPairP6CFrame	RefEvalAnd		P5CPairP6CFrame	1
+0X126A18	RefEvalCond__FP5CPairP6CFrame	RefEvalCond		P5CPairP6CFrame	1
+0X126BA0	RefEvalCase__FP5CPairP6CFrame	RefEvalCase		P5CPairP6CFrame	1
+0X126F78	RefEvalWhile__FP5CPairP6CFrame	RefEvalWhile		P5CPairP6CFrame	1
+0X127CF0	RefSetBinding__6CFrameUiP4CRef	RefSetBinding	CFrame	UiP4CRef	1
+0X127D78	FFindBinding__6CFrameUiiP4CRef	FFindBinding	CFrame	UiiP4CRef	1
+0X127DB8	PrefFindBinding__6CFrameUii	PrefFindBinding	CFrame	Uii	1
+0X129558	SetF32__4CReff	SetF32	CRef	f	1
+0X129658	__as__4CRefRC4CRef	__as	CRef	RC4CRef	1
+0X129AC0	__eq__4CRefRC4CRef	__eq	CRef	RC4CRef	1
+0X12A0B0	SetTag__4CRef4TAGK	SetTag	CRef	4TAGK	1
+0X12AB28	FFindBinding__8CSidebagiP4CRef	FFindBinding	CSidebag	iP4CRef	1
+0X12AE18	StartupCatalog__Fv	StartupCatalog		v	1
+0X12CB98	PacpNew__F4ACVK	PacpNew		4ACVK	1
+0X12CC60	ExplodeExploExplso__FP5EXPLOP6EXPLSO	ExplodeExploExplso		P5EXPLOP6EXPLSO	1
+0X12D4D8	GetActPositionGoal__FP3ACTfP6VECTORT2	GetActPositionGoal		P3ACTfP6VECTORT2	1
+0X12E600	InitAccmiss__FP7ACCMISS	InitAccmiss		P7ACCMISS	1
+0X12EC50	CloneProxy__FP5PROXYT0	CloneProxy		P5PROXYT0	1
+0X12F248	InitAseg__FP4ASEG	InitAseg		P4ASEG	1
+0X12F990	TFindAsegLabel__FP4ASEG3OID	TFindAsegLabel		P4ASEG3OID	1
+0X1304A8	PasegaFindAseg__FP4ASEGP3ALO	PasegaFindAseg		P4ASEGP3ALO	1
+0X1304E0	EnsureAseg__FP4ASEGP3ALO4SEEKffiPP5ASEGA	EnsureAseg		P4ASEGP3ALO4SEEKffiPP5ASEGA	1
+0X130598	PasegaEnsureAseg__FP4ASEGP3ALO4SEEKffi	PasegaEnsureAseg		P4ASEGP3ALO4SEEKffi	1
+0X130EB0	UpdateAsegaIeaCur__FP5ASEGA	UpdateAsegaIeaCur		P5ASEGA	1
+0X131A40	SetAsegaPriority__FP5ASEGAi	SetAsegaPriority		P5ASEGAi	1
+0X132640	FOpenSector__18CBinaryAsyncStreamUiUi	FOpenSector	CBinaryAsyncStream	UiUi	1
+0X132688	Close__18CBinaryAsyncStream	Close	CBinaryAsyncStream		1
+0X132710	StartSpooling__18CBinaryAsyncStream	StartSpooling	CBinaryAsyncStream		1
+0X1327D0	FSpooling__18CBinaryAsyncStream	FSpooling	CBinaryAsyncStream		1
+0X1327E0	FSpoolingComplete__18CBinaryAsyncStream	FSpoolingComplete	CBinaryAsyncStream		1
+0X1328A8	FinishSpooling__18CBinaryAsyncStream	FinishSpooling	CBinaryAsyncStream		1
+0X132930	Spool__18CBinaryAsyncStream	Spool	CBinaryAsyncStream		1
+0X132998	Skip__18CBinaryAsyncStreami	Skip	CBinaryAsyncStream	i	1
+0X132B00	OnLoAdd__FP2LO	OnLoAdd		P2LO	1
+0X133340	EnableLasen__FP5LASEN5SENSM	EnableLasen		P5LASEN5SENSM	1
+0X133E80	UpdateSwAaox__FP2SW	UpdateSwAaox		P2SW	1
+0X137FB8	FillBlAmrsg__FiiPviiP3OID	FillBlAmrsg		iiPviiP3OID	1
+0X1380F0	CalculateBlendAmrsg__FiiPviiP4MRSGPf	CalculateBlendAmrsg		iiPviiP4MRSGPf	1
+0X138370	ImrsgLookUp__FffiP4MRSGPf	ImrsgLookUp		ffiP4MRSGPf	1
+0X138F08	BuildBlipAqwGifs__FiPP2QW	BuildBlipAqwGifs		iPP2QW	1
+0X138FC0	StartupBlips__Fv	StartupBlips		v	1
+0X138FF8	PblipNew__FP5BLIPG	PblipNew		P5BLIPG	1
+0X139098	RemoveBlip__FP4BLIP	RemoveBlip		P4BLIP	1
+0X139250	OnBlipgRemove__FP5BLIPG	OnBlipgRemove		P5BLIPG	1
+0X139370	PropagateBlipgShader__FP5BLIPG	PropagateBlipgShader		P5BLIPG	1
+0X139900	SubscribeBlipgObject__FP5BLIPGP2LO	SubscribeBlipgObject		P5BLIPGP2LO	1
+0X13AAE8	HandleBombMessage__FP4BOMB5MSGIDPv	HandleBombMessage		P4BOMB5MSGIDPv	1
+0X13AB58	UpdateBomb__FP4BOMBf	UpdateBomb		P4BOMBf	1
+0X13B5C8	PrimeBomb__FP4BOMBf	PrimeBomb		P4BOMBf	1
+0X13CEB8	InitCrfodb__FP6CRFODB	InitCrfodb		P6CRFODB	1
+0X13CEF8	PostCrfodbLoad__FP6CRFODB	PostCrfodbLoad		P6CRFODB	1
+0X13D558	Init__10CByteQueueiPv	Init	CByteQueue	iPv	1
+0X13D580	Reset__10CByteQueue	Reset	CByteQueue		1
+0X13D5A0	CbFill__10CByteQueueiP11CQueueInput	CbFill	CByteQueue	iP11CQueueInput	0
+0X13D6A8	CbDrain__10CByteQueueiP12CQueueOutput	CbDrain	CByteQueue	iP12CQueueOutput	1
+0X13D7D0	CbFill__10CByteQueueiPUc	CbFill	CByteQueue	iPUc	0
+0X13D818	FreeDrain__10CByteQueuei	FreeDrain	CByteQueue	i	1
+0X13D850	CbRead__17CQueueInputMemoryiPv	CbRead	CQueueInputMemory	iPv	1
+0X13F810	LoadOptionsFromBrx__FPvP18CBinaryInputStream	LoadOptionsFromBrx		PvP18CBinaryInputStream	1
+0X148A78	SetBtnButtons__FP3BTN7BUTTONS	SetBtnButtons		P3BTN7BUTTONS	1
+0X148B38	SetAlarmRsmg__FP5ALARMi3OIDN22	SetAlarmRsmg		P5ALARMi3OIDN22	1
+0X149358	LoadVolbtnFromBrx__FP6VOLBTNP18CBinaryInputStream	LoadVolbtnFromBrx		P6VOLBTNP18CBinaryInputStream	1
+0X1493F8	CloneVolbtn__FP6VOLBTNT0	CloneVolbtn		P6VOLBTNT0	1
+0X14B7F8	CpchzTokenizePath__FPc	CpchzTokenizePath		Pc	1
+0X14B9C0	FValidCdMmode__Fv	FValidCdMmode		v	1
+0X14BA00	SetCdMmode__Fv	SetCdMmode		v	1
+0X14BA38	UpdateCd__Fv	UpdateCd		v	1
+0X14BBB0	CdPath__FPcT0i	CdPath		PcT0i	1
+0X14BC78	ReadCdDirect__FUiUiPv	ReadCdDirect		UiUiPv	1
+0X14BD30	FCdCompleted__Fi	FCdCompleted		i	1
+0X14BF18	UnmarkAll__10CSplotheap	UnmarkAll	CSplotheap		1
+0X14BF48	_MatchCodes__FP3JOYUs	_MatchCodes		P3JOYUs	1
+0X14CC58	PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG	PsoHitTestLineObjects		iP6VECTORT1iPP2SOP3LSG	1
+0X14D0B8	MarkClockTick__FP5CLOCK	MarkClockTick		P5CLOCK	1
+0X14D8C0	SetResetFlag__FP2CM	SetResetFlag		P2CM	1
+0X14DB70	RecalcCmFrustrum__FP2CM	RecalcCmFrustrum		P2CM	1
+0X14E270	BuildCmFgfn__FP2CMfP4FGFN	BuildCmFgfn		P2CMfP4FGFN	1
+0X14E4C8	RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv	RevokeCmPolicy		P2CMi3CPPP5CPLCYP2SOPv	1
+0X14E698	CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR	CalcCmAdjust		P2CMP2SOP6CPDEFIP6VECTOR	1
+0X14E768	AdjustCmCpdefi__FP2CMP2SOfP6CPDEFI	AdjustCmCpdefi		P2CMP2SOfP6CPDEFI	1
+0X14E920	ResetCmAdjust__FP2CMP2SOP6CPDEFI	ResetCmAdjust		P2CMP2SOP6CPDEFI	1
+0X14E968	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	GetCmCpdefi		P2CMP2SOfP6CPDEFI	1
+0X14F6F0	SetCmRgbaFog__FP2CMP4RGBA	SetCmRgbaFog		P2CMP4RGBA	1
+0X154A60	OnDifficultyGameLoad__FP10DIFFICULTY	OnDifficultyGameLoad		P10DIFFICULTY	1
+0X154DC8	ChangeSuck__FfP10DIFFICULTY	ChangeSuck		fP10DIFFICULTY	1
+0X155228	SFromCrvlU__FP4CRVLf	SFromCrvlU		P4CRVLf	1
+0X157200	StartupDma__Fv	StartupDma		v	1
+0X1572B8	Clear__4DMAS	Clear	DMAS		1
+0X1572D0	Reset__4DMAS	Reset	DMAS		1
+0X1572E0	AllocStack__4DMASi	AllocStack	DMAS	i	1
+0X157330	AllocStatic__4DMASiP2QW	AllocStatic	DMAS	iP2QW	1
+0X157348	Detach__4DMASPiPP2QW	Detach	DMAS	PiPP2QW	1
+0X1574B8	AddDmaCnt__4DMAS	AddDmaCnt	DMAS		1
+0X157500	AddDmaRefs__4DMASiP2QW	AddDmaRefs	DMAS	iP2QW	1
+0X157598	AddDmaCall__4DMASP2QW	AddDmaCall	DMAS	P2QW	1
+0X157620	AddDmaRet__4DMAS	AddDmaRet	DMAS		1
+0X157660	AddDmaBulk__4DMASiP2QW	AddDmaBulk	DMAS	iP2QW	1
+0X1576B0	AddDmaEnd__4DMAS	AddDmaEnd	DMAS		1
+0X1576F0	EndDmaCnt__4DMAS	EndDmaCnt	DMAS		1
+0X158988	SolveDzg__FP3DZGiiPP2XPPiPPP2SO	SolveDzg		P3DZGiiPP2XPPiPPP2SO	1
+0X1591B0	InitEmitter__FP7EMITTER	InitEmitter		P7EMITTER	1
+0X159A20	ModifyEmitterParticles__FP7EMITTER	ModifyEmitterParticles		P7EMITTER	1
+0X159C80	UpdateEmitter__FP7EMITTERf	UpdateEmitter		P7EMITTERf	1
+0X15A138	PauseEmitter__FP7EMITTERf	PauseEmitter		P7EMITTERf	1
+0X15A150	PauseEmitterIndefinite__FP7EMITTER	PauseEmitterIndefinite		P7EMITTER	1
+0X15A160	UnpauseEmitter__FP7EMITTER	UnpauseEmitter		P7EMITTER	1
+0X15A170	FPausedEmitter__FP7EMITTER	FPausedEmitter		P7EMITTER	1
+0X15A1C0	OnEmitterValuesChanged__FP7EMITTER	OnEmitterValuesChanged		P7EMITTER	1
+0X15A240	SetEmitterEnabled__FP7EMITTERi	SetEmitterEnabled		P7EMITTERi	1
+0X15AD48	ConvertEmitoPosVec__FP5EMITOP6VECTORT1	ConvertEmitoPosVec		P5EMITOP6VECTORT1	1
+0X15AE38	CalculateEmitvx__FiP2LMiP6EMITVX	CalculateEmitvx		iP2LMiP6EMITVX	1
+0X15AF08	ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4	ChooseEmitVelocity		P6EMITVXffP2LMP6VECTORiT4	1
+0X15B1B0	EmitRips__FP5EMITBP5EMITGiP6VECTORT3PfT5	EmitRips		P5EMITBP5EMITGiP6VECTORT3PfT5	1
+0X15BD20	EmitParticles__FiP5EMITBP5EMITG	EmitParticles		iP5EMITBP5EMITG	1
+0X15BE28	EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO	EmitRipsSphere		P6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO	1
+0X15C198	ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff	ExplodeExplParams		P4EXPLUiP3ALOP6VECTORT3ff	1
+0X15C690	FireExplsExplso__FP5EXPLSP6EXPLSO	FireExplsExplso		P5EXPLSP6EXPLSO	1
+0X15F000	CleanupDraw__5CFontP8CTextBoxP4GIFS	CleanupDraw	CFont	P8CTextBoxP4GIFS	1
+0X15F078	PushScaling__5CFontff	PushScaling	CFont	ff	1
+0X15F0C0	PopScaling__5CFont	PopScaling	CFont		1
+0X15F0F0	DxFromCh__8CFontBrxc	DxFromCh	CFontBrx	c	1
+0X15F148	FEnsureLoaded__8CFontBrxP4GIFS	FEnsureLoaded	CFontBrx	P4GIFS	1
+0X15F220	SetupDraw__8CFontBrxP8CTextBoxP4GIFS	SetupDraw	CFontBrx	P8CTextBoxP4GIFS	1
+0X15F3E8	SwitchTex0__8CFontBrxP4GIFS	SwitchTex0	CFontBrx	P4GIFS	1
+0X15F480	DxDrawCh__8CFontBrxcffUiP4GIFS	DxDrawCh	CFontBrx	cffUiP4GIFS	1
+0X15F8A8	PglyffFromCh__8CFontBrxc	PglyffFromCh	CFontBrx	c	1
+0X15F970	Reset__9CRichText	Reset	CRichText		1
+0X15F9A8	SetBaseColor__9CRichTextP4RGBA	SetBaseColor	CRichText	P4RGBA	1
+0X15FF40	DxMaxLine__9CRichText	DxMaxLine	CRichText		1
+0X15FFD0	Draw__9CRichTextP8CTextBoxT1P4GIFS	Draw	CRichText	P8CTextBoxT1P4GIFS	1
+0X160828	OpenFrame__Fv	OpenFrame		v	1
+0X160918	EnsureVu1Code__FP4VIFSPvT1	EnsureVu1Code		P4VIFSPvT1	1
+0X160940	FinalizeFrameVifs__FP4VIFSPiPP2QW	FinalizeFrameVifs		P4VIFSPiPP2QW	1
+0X160A20	FinalizeFrameGifs__FP4GIFSPiPP2QW	FinalizeFrameGifs		P4GIFSPiPP2QW	1
+0X160A98	CloseFrame__Fv	CloseFrame		v	1
+0X160B70	FrameRenderLoop__FPv	FrameRenderLoop		Pv	1
+0X160C80	RenderFrame__FP3FRMi	RenderFrame		P3FRMi	1
+0X160CE0	ClearPendingFrame__FP3FRM	ClearPendingFrame		P3FRM	1
+0X160E68	FlushFrames__Fi	FlushFrames		i	1
+0X160F98	BlendPrevFrame__Fv	BlendPrevFrame		v	1
+0X166968	AddPrimEnd__4GIFS	AddPrimEnd	GIFS		1
+0X1669E0	EndPrim__4GIFSi	EndPrim	GIFS	i	1
+0X166A50	CheckReg__4GIFSii	CheckReg	GIFS	ii	1
+0X166B10	AddPrimBulk__4GIFSiiiUlPP2QW	AddPrimBulk	GIFS	iiiUlPP2QW	1
+0X166BD8	AddPrimPack__4GIFSiiUl	AddPrimPack	GIFS	iiUl	1
+0X166C70	PackRGBA__4GIFSUi	PackRGBA	GIFS	Ui	1
+0X166CE0	PackUV__4GIFSii	PackUV	GIFS	ii	1
+0X166D38	PackSTQ__4GIFSfff	PackSTQ	GIFS	fff	1
+0X166DA0	PackXYZ__4GIFSiii	PackXYZ	GIFS	iii	1
+0X166E08	PackXYZF__4GIFSiiii	PackXYZF	GIFS	iiii	1
+0X166E90	PackAD__4GIFSll	PackAD	GIFS	ll	1
+0X166EF0	AddPrimList__4GIFSiUl	AddPrimList	GIFS	iUl	1
+0X166F70	ListRGBAQ__4GIFSUif	ListRGBAQ	GIFS	Uif	1
+0X166FE8	ListUV__4GIFSii	ListUV	GIFS	ii	1
+0X1670B8	ListXYZF__4GIFSiiii	ListXYZF	GIFS	iiii	1
+0X167150	AddImage__4GIFSi	AddImage	GIFS	i	1
+0X16F2D0	BlendDisplayOnBufferMismatch__Fv	BlendDisplayOnBufferMismatch		v	1
+0X16F468	VBlankS_Interrupt__Fi	VBlankS_Interrupt		i	1
+0X16F560	SyncVBlank__Fv	SyncVBlank		v	1
+0X16F590	SwapGsBuffers__Fv	SwapGsBuffers		v	1
+0X16F6B8	RestoreGsBuffers__Fv	RestoreGsBuffers		v	1
+0X16F788	GS_Interrupt__Fi	GS_Interrupt		i	1
+0X16F868	ResetGs__Fv	ResetGs		v	1
+0X16F8B8	SendDmaSyncGsFinish__FP10sceDmaChanP2QW	SendDmaSyncGsFinish		P10sceDmaChanP2QW	1
+0X16F960	BuildClearGifs__FP2QWG4RGBAi	BuildClearGifs		P2QWG4RGBAi	1
+0X1700D0	StartupGs__Fv	StartupGs		v	1
+0X170278	BlastAqwGifsBothFrames__FP2QW	BlastAqwGifsBothFrames		P2QW	1
+0X170348	ClearFrameBuffers__Fv	ClearFrameBuffers		v	1
+0X1703C0	NLog2__FUi	NLog2		Ui	1
+0X1703F8	InitZpr__FP3ZPR3ZPKP2LO	InitZpr		P3ZPR3ZPKP2LO	1
+0X170650	BuildImageGifs__FiiiiiiP4GIFS	BuildImageGifs		iiiiiiP4GIFS	1
+0X170730	UploadBitmaps__FiP3GSB	UploadBitmaps		iP3GSB	1
+0X1800A0	UseStepguardDeathAnimation__FP9STEPGUARDi3OID	UseStepguardDeathAnimation		P9STEPGUARDi3OID	1
+0X1803A8	UntriggerDialog__FP6DIALOG	UntriggerDialog		P6DIALOG	1
+0X183900	InitHbsk__FP4HBSK	InitHbsk		P4HBSK	1
+0X183A08	CloneHbsk__FP4HBSKT0	CloneHbsk		P4HBSKT0	1
+0X183B00	PresetHbskAccel__FP4HBSKf	PresetHbskAccel		P4HBSKf	1
+0X184D98	FOpenSector__18CBinaryInputStreamUiUi	FOpenSector	CBinaryInputStream	UiUi	1
+0X184F50	InitHnd__FP3HND	InitHnd		P3HND	1
+0X185BF8	InitSpire__FP5SPIRE	InitSpire		P5SPIRE	1
+0X185C98	CloneSpire__FP5SPIRET0	CloneSpire		P5SPIRET0	1
+0X187030	StartupJoy__Fv	StartupJoy		v	1
+0X187078	AddGrfusr__Fi	AddGrfusr		i	1
+0X1870A0	RemoveGrfusr__Fi	RemoveGrfusr		i	1
+0X1870D0	UpdateGrfjoytFromGrfusr__Fv	UpdateGrfjoytFromGrfusr		v	1
+0X1871C0	UpdateJoy__FP3JOY	UpdateJoy		P3JOY	1
+0X1875B8	SetJoyJoys__FP3JOY4JOYS4JOYK	SetJoyJoys		P3JOY4JOYS4JOYK	1
+0X187998	FReadJoy__FP3JOY	FReadJoy		P3JOY	1
+0X187E28	TriggerJoyRumbleRumk__FP3JOY4RUMKf	TriggerJoyRumbleRumk		P3JOY4RUMKf	1
+0X18A0C8	UpdateJtStand__FP2JT	UpdateJtStand		P2JT	1
+0X18ED70	EnsureAloSfx__FP3ALO	EnsureAloSfx		P3ALO	1
+0X18F560	ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL	ChooseJtSweepTarget		P2JTP2BLP6ASEGBL	1
+0X18F688	ChooseJtRushTarget__FP2JT	ChooseJtRushTarget		P2JT	1
+0X18F740	ChooseJtSmashTarget__FP2JT	ChooseJtSmashTarget		P2JT	1
+0X190BE0	GetJtHangHeading__FP2JTPf	GetJtHangHeading		P2JTPf	1
+0X193C98	MatchJtXmgRail__FP2JTP3XMGP6ACTADJ	MatchJtXmgRail		P2JTP3XMGP6ACTADJ	1
+0X1940B0	SetJtHfdk__FP2JT4HFDK	SetJtHfdk		P2JT4HFDK	1
+0X194118	ResetJtDynamicTunnel__FP2JT	ResetJtDynamicTunnel		P2JT	1
+0X199408	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	FCheckJtSingleEdge		P2JTP2SOP4EDGEP6VECTOR	1
+0X19AA58	GMeasureJumpRail__FP3MJRf	GMeasureJumpRail		P3MJRf	1
+0X19C9B8	InitCnvo__FP4CNVO	InitCnvo		P4CNVO	1
+0X1A1098	PostJtLoadZap__FP2JT	PostJtLoadZap		P2JT	1
+0X1A1F68	UpdateUbgSgs__FP3UBG	UpdateUbgSgs		P3UBG	1
+0X1A3730	FitLinearFunction__FffffPfT4	FitLinearFunction		ffffPfT4	1
+0X1A37D0	FitRecipFunction__FffffPfT4	FitRecipFunction		ffffPfT4	1
+0X1A38A8	ConvertAngleStrength__FffffPfT4	ConvertAngleStrength		ffffPfT4	1
+0X1A7E10	FreeSwMqList__FP2SWP2MQ	FreeSwMqList		P2SWP2MQ	1
+0X1AAED8	InitMemcard__FP7MEMCARD	InitMemcard		P7MEMCARD	1
+0X1AAF90	CreateMemcardThread__FP7MEMCARDii	CreateMemcardThread		P7MEMCARDii	1
+0X1AB040	SetMemcardThreadHighPrio__FP7MEMCARD	SetMemcardThreadHighPrio		P7MEMCARD	1
+0X1AB088	FMemcardThreadValid__FP7MEMCARD	FMemcardThreadValid		P7MEMCARD	1
+0X1AB1A0	UpdateSave__FP4SAVE	UpdateSave		P4SAVE	1
+0X1AB398	CompareSaves__FP4SAVET0	CompareSaves		P4SAVET0	1
+0X1AE1C8	CheckForOutOfMemory__Fv	CheckForOutOfMemory		v	1
+0X1AE1D0	PvAllocSwImpl__Fi	PvAllocSwImpl		i	1
+0X1AE238	PvAllocSwCopyImpl__FiPv	PvAllocSwCopyImpl		iPv	1
+0X1AE2A0	PvAllocSwClearImpl__Fi	PvAllocSwClearImpl		i	1
+0X1AE300	FreeSw__Fv	FreeSw		v	1
+0X1AE318	PvAllocStackImpl__Fi	PvAllocStackImpl		i	1
+0X1AE378	PvAllocStackClearImpl__Fi	PvAllocStackClearImpl		i	1
+0X1AE3D8	InitStackImpl__Fv	InitStackImpl		v	1
+0X1AE428	FreeStackImpl__Fv	FreeStackImpl		v	1
+0X1AE528	CopyAqw__FPvT0i	CopyAqw		PvT0i	1
+0X1AE5A0	CopyAb__FPvT0Ui	CopyAb		PvT0Ui	1
+0X1B2070	InitRov__FP3ROV	InitRov		P3ROV	1
+0X1B2A80	Reset__15CQueueOutputIop	Reset	CQueueOutputIop		1
+0X1B2FD0	FAsyncDrain__15CQueueOutputIop	FAsyncDrain	CQueueOutputIop		1
+0X1B3038	FAsyncDrain__15CQueueOutputIpu	FAsyncDrain	CQueueOutputIpu		1
+0X1B3040	Init__10CMpegAudio	Init	CMpegAudio		1
+0X1B3130	Reset__10CMpegAudio	Reset	CMpegAudio		1
+0X1B3190	Close__10CMpegAudio	Close	CMpegAudio		1
+0X1B31E0	FAccept__10CMpegAudioiPUc	FAccept	CMpegAudio	iPUc	1
+0X1B32B8	Update__10CMpegAudio	Update	CMpegAudio		1
+0X1B3388	FMpegAcceptVideo__FP7sceMpegP16sceMpegCbDataStrP5CMpeg	FMpegAcceptVideo		P7sceMpegP16sceMpegCbDataStrP5CMpeg	1
+0X1B33C8	FMpegAcceptAudio__FP7sceMpegP16sceMpegCbDataStrP5CMpeg	FMpegAcceptAudio		P7sceMpegP16sceMpegCbDataStrP5CMpeg	1
+0X1B33F0	FMpegDecodeVideo__FP7sceMpegP13sceMpegCbDataP5CMpeg	FMpegDecodeVideo		P7sceMpegP13sceMpegCbDataP5CMpeg	1
+0X1B3510	BuildMpegGifs__FP2QWP11sceIpuRGB32iiiii	BuildMpegGifs		P2QWP11sceIpuRGB32iiiii	1
+0X1B3BD0	Execute__5CMpeg	Execute	CMpeg		1
+0X1B4058	Update__5CMpeg	Update	CMpeg		1
+0X1B4140	Finish__5CMpeg	Finish	CMpeg		1
+0X1BF970	IcgvFromPcgv__FP2CGP3CGV	IcgvFromPcgv		P2CGP3CGV	1
+0X1BF980	FindPathAStar__FP2CGP3CGVT1iPiPP3CGV	FindPathAStar		P2CGP3CGVT1iPiPP3CGV	1
+0X1BFC18	SimplifyApcgvNeighbor__FP4CBSPPiPP3CGV	SimplifyApcgvNeighbor		P4CBSPPiPP3CGV	1
+0X1C3390	InitPipe__FP4PIPE	InitPipe		P4PIPE	1
+0X1C7648	InitCoin__FP4COIN	InitCoin		P4COIN	1
+0X1C8D20	Begin__5CProg	Begin	CProg		1
+0X1C8D40	SetRemain__5CProgi	SetRemain	CProg	i	1
+0X1C8DB8	End__5CProg	End	CProg		1
+0X1C8DD8	Draw__5CProg	Draw	CProg		1
+0X1CD5F0	FillScreenRect__FP4RGBAP4GIFSffff	FillScreenRect		P4RGBAP4GIFSffff	1
+0X1CD998	OnGameLoad__FP4GAME	OnGameLoad		P4GAME	1
+0X1CDE70	SetRipgEmitb__FP4RIPGP5EMITB	SetRipgEmitb		P4RIPGP5EMITB	1
+0X1CE608	RenderRipgSelf__FP4RIPGP2CMP2RO	RenderRipgSelf		P4RIPGP2CMP2RO	1
+0X1CE920	InitRip__FP3RIPP6VECTORfP2SO	InitRip		P3RIPP6VECTORfP2SO	1
+0X1CE9C0	AddRipRef__FP3RIP	AddRipRef		P3RIP	1
+0X1CEA88	TouchRip__FP3RIPi	TouchRip		P3RIPi	1
+0X1CEAA8	ForceRipFade__FP3RIPf	ForceRipFade		P3RIPf	1
+0X1CF268	UpdateRip__FP3RIPf	UpdateRip		P3RIPf	1
+0X1CF338	FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3	FRenderRipPosMat		P3RIPP2CMP6VECTORP7MATRIX3	1
+0X1CF618	RenderFlying__FP6FLYINGP2CM	RenderFlying		P6FLYINGP2CM	1
+0X1CF968	FBounceFlying__FP6FLYINGP2SOP6VECTORT2	FBounceFlying		P6FLYINGP2SOP6VECTORT2	1
+0X1CFA20	UpdateStuck__FP5STUCKf	UpdateStuck		P5STUCKf	1
+0X1CFA40	RenderStuck__FP5STUCKP2CM	RenderStuck		P5STUCKP2CM	1
+0X1CFAB8	PostShrapnelEmit__FP8SHRAPNELP5EMITB	PostShrapnelEmit		P8SHRAPNELP5EMITB	1
+0X1CFCD8	InitMatch__FP5MATCHP6VECTORfP2SO	InitMatch		P5MATCHP6VECTORfP2SO	1
+0X1D0038	UpdateMatch__FP5MATCHf	UpdateMatch		P5MATCHf	1
+0X1D00D0	RenderMatch__FP5MATCHP2CM	RenderMatch		P5MATCHP2CM	1
+0X1D0108	InitGlint__FP5GLINTP6VECTORfP2SO	InitGlint		P5GLINTP6VECTORfP2SO	1
+0X1D04E8	InitSmack__FP5SMACKP6VECTORfP2SO	InitSmack		P5SMACKP6VECTORfP2SO	1
+0X1D05A0	ProjectSmackTransform__FP5SMACKf	ProjectSmackTransform		P5SMACKf	1
+0X1D08D8	PostLeafEmit__FP4LEAFP5EMITB	PostLeafEmit		P4LEAFP5EMITB	1
+0X1D0BF8	FBounceLeaf__FP4LEAFP2SOP6VECTORT2	FBounceLeaf		P4LEAFP2SOP6VECTORT2	1
+0X1D0CA8	InitDroplet__FP7DROPLETP6VECTORfP2SO	InitDroplet		P7DROPLETP6VECTORfP2SO	1
+0X1D0D28	TouchDroplet__FP7DROPLETi	TouchDroplet		P7DROPLETi	1
+0X1D0E48	InitBublet__FP6BUBLETP6VECTORfP2SO	InitBublet		P6BUBLETP6VECTORfP2SO	1
+0X1D10E8	TouchBublet__FP6BUBLETi	TouchBublet		P6BUBLETi	1
+0X1D1108	PostRemitEmit__FP5REMITP5EMITB	PostRemitEmit		P5REMITP5EMITB	1
+0X1D1160	UpdateRemit__FP5REMITf	UpdateRemit		P5REMITf	1
+0X1D5150	InitRumble__FP6RUMBLEii	InitRumble		P6RUMBLEii	1
+0X1D51B8	UpdateRumble__FP6RUMBLE	UpdateRumble		P6RUMBLE	1
+0X1D5310	TriggerRumbleRumk__FP6RUMBLE4RUMKf	TriggerRumbleRumk		P6RUMBLE4RUMKf	1
+0X1D5340	TriggerRumbleRumpat__FP6RUMBLEP6RUMPATf	TriggerRumbleRumpat		P6RUMBLEP6RUMPATf	1
+0X1D53C0	SetRumbleRums__FP6RUMBLE4RUMS	SetRumbleRums		P6RUMBLE4RUMS	1
+0X1D5468	StopRumbleActuators__FP6RUMBLE	StopRumbleActuators		P6RUMBLE	1
+0X1D5498	RumbleUnknown1__Fv	RumbleUnknown1		v	1
+0X1D93D8	StartupJmt__Fv	StartupJmt		v	1
+0X1D9520	ShutdownSplice__Fv	ShutdownSplice		v	1
+0X1D9820	UpdateRecyclable__3CGc	UpdateRecyclable	CGc		1
+0X1E0020	EnsureSggAlarm__FP3SGGP5ALARM	EnsureSggAlarm		P3SGGP5ALARM	1
+0X1E0AA0	SetMethod__4CRefP7CMethod	SetMethod	CRef	P7CMethod	1
+0X1EB1A8	LoadTexFromBrx__FP18CBinaryInputStreamP3TEX	LoadTexFromBrx		P18CBinaryInputStreamP3TEX	1
+0X1EB960	FillShaders__Fi	FillShaders		i	1
+0X1EC820	PshdFindShader__F3OID	PshdFindShader		3OID	1
+0X1EC9D0	BuildClutTex2__FP4CLUTi	BuildClutTex2		P4CLUTi	1
+0X1ECAB0	BuildClutGifs__FP4CLUTiP4GIFS	BuildClutGifs		P4CLUTiP4GIFS	1
+0X1ECB18	BuildBmpTex0__FP3BMPi	BuildBmpTex0		P3BMPi	1
+0X1ECBF0	BuildBmpGifs__FP3BMPiP4GIFS	BuildBmpGifs		P3BMPiP4GIFS	1
+0X1ECC28	FBuildUploadBitmapGifs__FiP3GSBP4GIFS	FBuildUploadBitmapGifs		iP3GSBP4GIFS	1
+0X1ECE58	PqwVifsBitmapUpload__Fi	PqwVifsBitmapUpload		i	1
+0X1EDA20	FUpdatableSaa__FP3SAA	FUpdatableSaa		P3SAA	1
+0X1EDA58	UCompleteSaa__FP3SAA	UCompleteSaa		P3SAA	1
+0X1EDB98	InitLoop__FP4LOOPP4SAAF	InitLoop		P4LOOPP4SAAF	1
+0X1EDC40	UpdateLoop__FP4LOOPf	UpdateLoop		P4LOOPf	1
+0X1EDD30	UCompleteLoop__FP4LOOP	UCompleteLoop		P4LOOP	1
+0X1EDD60	InitPingpong__FP8PINGPONGP4SAAF	InitPingpong		P8PINGPONGP4SAAF	1
+0X1EDE10	UpdatePingpong__FP8PINGPONGf	UpdatePingpong		P8PINGPONGf	1
+0X1EDF28	UCompletePingpong__FP8PINGPONG	UCompletePingpong		P8PINGPONG	1
+0X1EDFA0	CloneActseg__FP6ACTSEGT0	CloneActseg		P6ACTSEGT0	1
+0X1EDFE0	UpdateShuffle__FP7SHUFFLEf	UpdateShuffle		P7SHUFFLEf	1
+0X1EE090	InitEyes__FP4EYESP4SAAF	InitEyes		P4EYESP4SAAF	1
+0X1EE100	SetEyesEyess__FP4EYES5EYESS	SetEyesEyess		P4EYES5EYESS	1
+0X1EE228	UpdateEyes__FP4EYESf	UpdateEyes		P4EYESf	1
+0X1EE3B0	SetEyesClosed__FP4EYESf	SetEyesClosed		P4EYESf	1
+0X1EE420	PsaiFromEyesShd__FP4EYESP3SHD	PsaiFromEyesShd		P4EYESP3SHD	1
+0X1EE480	InitScroller__FP8SCROLLERP4SAAF	InitScroller		P8SCROLLERP4SAAF	1
+0X1EE4E0	UpdateScroller__FP8SCROLLERf	UpdateScroller		P8SCROLLERf	1
+0X1EE5B8	UCompleteScroller__FP8SCROLLER	UCompleteScroller		P8SCROLLER	1
+0X1EE678	SetScrollerMasterSpeeds__FP8SCROLLERff	SetScrollerMasterSpeeds		P8SCROLLERff	1
+0X1EE688	InitCircler__FP7CIRCLERP4SAAF	InitCircler		P7CIRCLERP4SAAF	1
+0X1EE6D8	UpdateCircler__FP7CIRCLERf	UpdateCircler		P7CIRCLERf	1
+0X1EE768	UCompleteCircler__FP7CIRCLER	UCompleteCircler		P7CIRCLER	1
+0X1F03C8	PsmaFindSm__FP2SMP3ALO	PsmaFindSm		P2SMP3ALO	1
+0X1F0400	IsmsFindSmOptional__FP2SM3OID	IsmsFindSmOptional		P2SM3OID	1
+0X1F0438	IsmsFindSmRequired__FP2SM3OID	IsmsFindSmRequired		P2SM3OID	1
+0X1F0660	SetSmaGoal__FP3SMA3OID	SetSmaGoal		P3SMA3OID	1
+0X1F35C8	SetSoMass__FP2SOf	SetSoMass		P2SOf	1
+0X1F58F0	GetSoCpdefi__FP2SOfP6CPDEFI	GetSoCpdefi		P2SOfP6CPDEFI	1
+0X1FAF70	NewSfx__FPP3SFX	NewSfx		PP3SFX	1
+0X1FBE80	StopSound__FP3AMBi	StopSound		P3AMBi	1
+0X1FE3F8	MarkClockTickRealOnly__FP5CLOCK	MarkClockTickRealOnly		P5CLOCK	1
+0X1FFCF8	PeopidFind__FP5BASICi	PeopidFind		P5BASICi	1
+0X200C28	RefSetOption__FP5BASICiP4CRef	RefSetOption		P5BASICiP4CRef	1
+0X200CA8	RefAddOption__FP5BASICiP4CRef	RefAddOption		P5BASICiP4CRef	1
+0X200D10	RefEnsureOption__FP5BASICiP4CRef	RefEnsureOption		P5BASICiP4CRef	1
+0X201110	RefSetPvsFromSplice__FiP4CRefP4OTYPPPv	RefSetPvsFromSplice		iP4CRefP4OTYPPPv	1
+0X201360	RefSetArgsFromSplice__FiP4CRefP4OTYPe	RefSetArgsFromSplice		iP4CRefP4OTYPe	1
+0X2017A0	SaveSprBuf__FPve	SaveSprBuf		Pve	1
+0X203638	OnStepguardAdd__FP9STEPGUARD	OnStepguardAdd		P9STEPGUARD	1
+0X204CA8	FixStepAngularVelocity__FP4STEP	FixStepAngularVelocity		P4STEP	1
+0X204D48	SetStepSpinRatio__FP4STEPf	SetStepSpinRatio		P4STEPf	1
+0X20D660	CbWrite__5OSTRMPvi	CbWrite	OSTRM	Pvi	1
+0X20D798	Flush__5OSTRM	Flush	OSTRM		1
+0X20F0C0	IncrementSwHandsOff__FP2SW	IncrementSwHandsOff		P2SW	1
+0X20F0F0	DecrementSwHandsOff__FP2SW	DecrementSwHandsOff		P2SW	1
+0X20FEC0	FAddRsmg__FP4RSMGiPii3OIDN24	FAddRsmg		P4RSMGiPii3OIDN24	1
+0X212A50	SetTimerTimers__FP5TIMER6TIMERS	SetTimerTimers		P5TIMER6TIMERS	1
+0X21BB88	InitFragile__FP7FRAGILE	InitFragile		P7FRAGILE	1
+0X21D638	CchParsePchzInt__FPcPi	CchParsePchzInt		PcPi	1
+0X21D6B0	CchParsePchzTft__FPcP3TFTPPc	CchParsePchzTft		PcP3TFTPPc	1
+0X21D9F0	WriteTftPchz__FP3TFTP5OSTRMPc	WriteTftPchz		P3TFTP5OSTRMPc	1
+0X21DB38	FNegTftUl__FP3TFTP2UL	FNegTftUl		P3TFTP2UL	1
+0X21DC18	UnRadixFromChConversion__Fc	UnRadixFromChConversion		c	1
+0X21DC70	CchAchFromUl__FPciUlUi	CchAchFromUl		PciUlUi	1
+0X21DD40	WriteTftUl__FP3TFTP5OSTRMUl	WriteTftUl		P3TFTP5OSTRMUl	1
+0X21E048	ExpFirstFromG__Fd	ExpFirstFromG		d	1
+0X21E0D8	ChDigitFromG__Fdii	ChDigitFromG		dii	1
+0X21E1B0	CchAchFromDouble__FPciP3TFTd	CchAchFromDouble		PciP3TFTd	1
+0X21E4B8	WriteTftDouble__FP3TFTP5OSTRMd	WriteTftDouble		P3TFTP5OSTRMd	1
+0X21E718	WriteTft__FP3TFTP5OSTRMPPcPci	WriteTft		P3TFTP5OSTRMPPcPci	1
+0X21EAC8	CchOstrmPrintf__FP5OSTRMPcT1	CchOstrmPrintf		P5OSTRMPcT1	1
+0X21EE30	UpperizePchz__FPc	UpperizePchz		Pc	1
+0X21F028	InitCritSect__FP8CRITSECT	InitCritSect		P8CRITSECT	1
+0X21F060	EnterCritSect__FP8CRITSECT	EnterCritSect		P8CRITSECT	1
+0X21F0C0	LeaveCritSect__FP8CRITSECT	LeaveCritSect		P8CRITSECT	1
+0X21F100	StartupThread__Fv	StartupThread		v	1
+0X220D40	UpdateStepXfWorld__FP4STEP	UpdateStepXfWorld		P4STEP	1
+0X220ED0	InitTn__FP2TN	InitTn		P2TN	1
+0X221178	SetTnTns__FP2TN3TNS	SetTnTns		P2TN3TNS	1
+0X221388	UpdateTn__FP2TNf	UpdateTn		P2TNf	1
+0X2252E0	InitDysh__FP4DYSH	InitDysh		P4DYSH	1
+0X226C58	Align__4VIFSi	Align	VIFS	i	1
+0X226CA8	AddVifBaseOffset__4VIFSii	AddVifBaseOffset	VIFS	ii	1
+0X226CE0	AddVifMscal__4VIFSPv	AddVifMscal	VIFS	Pv	1
+0X226D10	AddVifFlush__4VIFS	AddVifFlush	VIFS		1
+0X226D28	AddVifFlusha__4VIFS	AddVifFlusha	VIFS		1
+0X226D40	AddVifStcycl__4VIFSii	AddVifStcycl	VIFS	ii	1
+0X226D68	AddVifStrow__4VIFSP2QW	AddVifStrow	VIFS	P2QW	1
+0X226DD0	AddVifStmask__4VIFSUi	AddVifStmask	VIFS	Ui	1
+0X226E88	UnpackHelper__4VIFS3UPKiiPiPPUi	UnpackHelper	VIFS	3UPKiiPiPPUi	1
+0X226F28	AddVifUnpack__4VIFS3UPKiPvi	AddVifUnpack	VIFS	3UPKiPvi	1
+0X227010	AddVifUnpackRefs__4VIFS3UPKiPviPPPv	AddVifUnpackRefs	VIFS	3UPKiPviPPPv	1
+0X2270C8	AddVifDirect__4VIFSiP2QWi	AddVifDirect	VIFS	iP2QWi	1
+0X227148	AddVifDirectRefs__4VIFSiP2QWi	AddVifDirectRefs	VIFS	iP2QWi	1
+0X2271C8	AddVifGifs__4VIFSP4GIFS	AddVifGifs	VIFS	P4GIFS	1
+0X228958	AddBrkTouchObject__FP3BRK3OID	AddBrkTouchObject		P3BRK3OID	1
+0X228D20	UpdateSwXaList__FP2SWPP2XA	UpdateSwXaList		P2SWPP2XA	1
+0X2296C0	FreeSwXaList__FP2SWP2XA	FreeSwXaList		P2SWP2XA	1
+0X229710	AddSoXa__FP2SOP2XA	AddSoXa		P2SOP2XA	1
+0X229738	RemoveSoXa__FP2SOP2XA	RemoveSoXa		P2SOP2XA	1
+0X22BE08	UNoise__Fi	UNoise		i	0
+0X22BE60	UNoise__Ffff	UNoise		fff	0
+0X22BF40	UBias__Fff	UBias		ff	1
+0X22BF70	GFromOnz__FP3ONZ	GFromOnz		P3ONZ	1
+0X22C3B0	AddWrCircleWarp__FP2WR	AddWrCircleWarp		P2WR	1
+0X22C430	AddWrBendWarp__FP2WR	AddWrBendWarp		P2WR	1
+0X22C4A0	PwreGetWrCur__FP2WR4ENSK4WREK	PwreGetWrCur		P2WR4ENSK4WREK	1
+0X22C4D8	PwreGetWrCircle__FP2WR4ENSK	PwreGetWrCircle		P2WR4ENSK	1
+0X22C4F8	PwreGetWrBend__FP2WR4ENSK	PwreGetWrBend		P2WR4ENSK	1
+0X22C518	SetWrWavelength__FP2WRf	SetWrWavelength		P2WRf	1
+0X22C570	GetWrWavelength__FP2WRPf	GetWrWavelength		P2WRPf	1
+0X22C5B8	AddOnzOnze__FP3ONZffff	AddOnzOnze		P3ONZffff	1
+0X231E90	snd_GotReturns__Fv	snd_GotReturns		v	1
+0X232838	snd_SendIOPCommandNoWait__FiiPcPFiUl_vUl	snd_SendIOPCommandNoWait		iiPcPFiUl_vUl	1
+0X232BB8	snd_PostMessage__Fv	snd_PostMessage		v	1
+0X23B7D8	__main__Fv	__main		v	1
+0X256D18	__as__6VECTORG9VU_VECTOR	__as	VECTOR	G9VU_VECTOR	1
+0X258248	Clear__13CFileLocation	Clear	CFileLocation		1
+0X258620	CloneEmitter__FP7EMITTERT0	CloneEmitter		P7EMITTERT0	1

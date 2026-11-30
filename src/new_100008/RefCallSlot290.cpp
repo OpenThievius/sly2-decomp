@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "sohit.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 
 /* the Splice binding of SOHIT's slot 82 (option table of classes 71 to 76: SOHIT and its subclasses) */
 CRef RefCallSlot290(SOHIT *object, int count, CRef *args)

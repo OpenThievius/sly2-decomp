@@ -122,6 +122,9 @@ report: ## After `make elf`: work/report.json (every function with its status, g
 readme: ## Rewrite the progress table of README.md from progress/*/report.json
 	python3 -I scripts/readme_progress.py
 
+host-aliases: ## Rewrite config/us/host_aliases.tsv (the gcc 2.95 names of matched functions, split for a host port) from src/MANIFEST.tsv
+	python3 -I scripts/host_aliases.py
+
 check: compile-scripts lint lint-shell links test repo-check host-headers pal-check cleanup commits ## The public CI checks, locally
 
 # The base of the branch checks: origin/main when it exists, else main. A local main left behind by a squash merge would list the merged commits

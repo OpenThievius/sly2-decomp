@@ -1274,6 +1274,26 @@ class ScriptEntryPointTests(unittest.TestCase):
         self.assertEqual(missing, [])
 
 
+class HostAliasesTests(unittest.TestCase):
+    def test_a_free_function_name_is_split_into_base_and_arguments(self):
+        import host_aliases
+        self.assertEqual(host_aliases.split('CopyAb__FPvT0Ui'), ('CopyAb', '', 'PvT0Ui'))
+
+    def test_a_method_name_is_split_into_base_class_and_arguments(self):
+        import host_aliases
+        self.assertEqual(host_aliases.split('U16Read__18CBinaryInputStream'), ('U16Read', 'CBinaryInputStream', ''))
+        self.assertEqual(host_aliases.split('AddPrimPack__4GIFSiiUl'), ('AddPrimPack', 'GIFS', 'iiUl'))
+
+    def test_a_plain_or_address_suffixed_name_is_not_a_gcc2_name(self):
+        import host_aliases
+        self.assertIsNone(host_aliases.split('CRef_Destruct'))
+        self.assertIsNone(host_aliases.split('AddDmaCnt__4DMAS_167FC0'))
+
+    def test_the_committed_file_is_current(self):
+        import host_aliases
+        self.assertEqual(host_aliases.OUTPUT.read_text(encoding='utf-8'), host_aliases.text())
+
+
 class CheckSourceTests(unittest.TestCase):
     def kinds(self, text):
         return [(kind, message.split(':')[0]) for _, kind, message in check_source.problems(text)]

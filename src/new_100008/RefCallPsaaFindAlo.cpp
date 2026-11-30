@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "lo.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 extern "C" BASIC *func_001F8198(LO *, int);
 
 extern "C" CRef RefCallPsaaFindAlo(LO *object, int count, CRef *args)

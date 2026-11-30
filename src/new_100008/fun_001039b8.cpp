@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 extern "C" void RemoveGuardClassFilter(void *, int);
 
 extern "C" CRef func_001039B8(void *self, int count, CRef *args)

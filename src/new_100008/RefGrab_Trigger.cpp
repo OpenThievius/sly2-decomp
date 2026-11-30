@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "pzo_hide.h"
-CRef RefSetArgsFromSplice(int cref, CRef *aref, const void *aotyp, ...);
+#include "refsplice.h"
 extern "C" void func_00181780(GRAB *);
 
 extern "C" CRef RefGrab_Trigger(GRAB *object, int count, CRef *args)

@@ -193,6 +193,24 @@ checkout. Everything is source-only: `make elf` is the retail image byte for byt
   to an int (`width_debt.py --game sly2`: 502 pointer-wide code sites in 249 files; the graphics path first), `g_2dded0` (every plain `extern` of it is C linkage now, but about 30 local type spellings remain and
   the whole-file generator's suffixed aliases such as `g_2dded0_1EE6D8` have no definition on a host; `B_003D4A60` is one `SAVEDATA` in `gamesave.h`), `TriggerRumbleRumpat` (overloads differing in return type), and data definitions for the first frames (the allocator's state first).
 
+## Host symbols (2026-11-30, after issue 91)
+
+Measured with `port/tools/link_report.py` against this checkout: the whole game stopped at `_ZN4CRef6DecrefEv`, `_Z20RefSetArgsFromSpliceiP4CRefPKvz` and
+`_ZN4CRefaSERKS_` (563, 435 and 48 units). All three functions were matched already; the host just had no definition under the name a call
+reaches. Nothing in retail's bytes changed (`make elf` is byte for byte), and nothing here asks the port to guess.
+
+- **`SLY2_ASM_LABEL("name")` (`include/asmlabel.h`)** names the symbol a declaration refers to. `CRef::Incref`, `Decref` and `operator=` carry the labels
+  `CRef_AddRef`, `CRef_Destruct` and `__as__4CRefRC4CRef` (`include/cref.h`), so a member call reaches the C function that defines it. The 436
+  bindings that declared `RefSetArgsFromSplice` themselves include `include/refsplice.h`, which declares it under the definition's name. The label is
+  written with `__USER_LABEL_PREFIX__` (empty on ELF and on the PS2 compiler, `_` on Mach-O), because a compiler takes an asm label verbatim and the
+  definition of a C function gets the prefix. It is a rename, not code. Use it in headers: the stager leaves out a unit that contains the word `asm`
+  (the macro's name, with capitals, does not count).
+- **`config/us/host_aliases.tsv`** (`make host-aliases`, kept current by `make check`): every matched function whose retail name is the gcc 2.95 one,
+  split into base name, class and argument encoding, with a flag for whether the (class, base) pair is unambiguous. It is what a call by a host name
+  (`_Z6CopyAbPvS_j`, `_ZN18CBinaryInputStream7U16ReadEv`) needs to find a definition named `CopyAb__FPvT0Ui` or `U16Read__18CBinaryInputStream`:
+  479 functions, 473 unambiguous. It is derived from names only.
+- **Pointers held as `int`:** `AddCode` takes its list as `void *` and `func_001FD028` returns the bank as `s32 *`.
+
 ## On the port's side
 
 For OpenThievius, or whichever repository hosts the Sly 2 port:
