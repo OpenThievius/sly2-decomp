@@ -1304,7 +1304,7 @@ us_address	name	other_address	pair	score	addresses
 0x12D958	GetActadjGoal	0X12D958	identical	0	ok
 0x12DB50	PactNewForXf	0X12DB50	identical	0	ok
 0x12DBB0	CreateXfActadj	0X12DBB0	same	0	ok
-0x12DC18	func_0012DC18	0X12DC18	same	0	ok
+0x12DC18	func_0012DC18	0X12DC18	same		
 0x12DCA0	CreateXfActbank	0X12DCA0	same	0	ok
 0x12DD28	func_0012DD28	0X12DD28	same	0	ok
 0x12DDB0	func_0012DDB0	0X12DDB0	same	0	ok
@@ -1316,11 +1316,11 @@ us_address	name	other_address	pair	score	addresses
 0x12E0F0	SetActvalGoal	0X12E0F0	identical	0	ok
 0x12E1F0	PvAllocAct	0X12E1F0	same	0	ok
 0x12E210	FreeAct	0X12E210	same	0	ok
-0x12E238	PactNew	0X12E238	same	0	ok
-0x12E3F0	PactClone	0X12E3F0	identical	0	ok
-0x12E460	func_0012E460	0X12E460	identical	0	ok
-0x12E4A8	CreateSharedSlotheaps	0X12E4A8	same	0	ok
-0x12E5E0	CreateSharedSlotheaps_thunk	0X12E5E0	identical	0	ok
+0x12E238	PactNew	0X12E238	same		
+0x12E3F0	PactClone	0X12E3F0	identical		
+0x12E460	func_0012E460	0X12E460	identical		
+0x12E4A8	CreateSharedSlotheaps	0X12E4A8	same		
+0x12E5E0	CreateSharedSlotheaps_thunk	0X12E5E0	identical		
 0x12E600	InitAccmiss__FP7ACCMISS	0X12E600	same	0	ok
 0x12E648	Camobj_PostLoLoad	0X12E648	same	0	ok
 0x12E6A0	Camobj_AddLoHierarchy	0X12E6A0	same	0	ok
@@ -2815,7 +2815,7 @@ us_address	name	other_address	pair	score	addresses
 0x191070	StaticInitSlotheaps_190f38_thunk	0X190FF8	same	0	ok
 0x191090	InitAttach	0X191018	same	0	ok
 0x1910F8	LoadAttach	0X191080	same	0	ok
-0x1928F8	StartAttach	0X192880	same	0	ok
+0x1928F8	StartAttach	0X192880	same		
 0x192A28	ForgetJtGuards	0X1929B0	same	0	ok
 0x1938C0	FAttachGroundTarget	0X193848	same	0	ok
 0x193C98	MatchJtXmgRail__FP2JTP3XMGP6ACTADJ	0X193C20	same	0	ok
@@ -2972,7 +2972,7 @@ us_address	name	other_address	pair	score	addresses
 0x1A4DE8	func_001A4DE8	0X1A4DB0	same	0	ok
 0x1A4E08	StartBootQueue	0X1A4DD0	same	1	ok
 0x1A4E70	FBootQueueHasEntries	0X1A4E38	gap	0	ok
-0x1A4E80	RunNextBootQueueEntry	0X1A4E48	same	0	ok
+0x1A4E80	RunNextBootQueueEntry	0X1A4E48	same		
 0x1A4FB0	PentryAddBootQueue	0X1A4F78	same	0	ok
 0x1A5020	AddBootQueueMovie	0X1A4FE8	same	0	ok
 0x1A5078	AddBootQueueLevel	0X1A5040	same	0	ok
@@ -3900,10 +3900,10 @@ us_address	name	other_address	pair	score	addresses
 0x1DF980	StaticInitSlotheaps_1df980	0X1E0140	same	0	ok
 0x1DFAB8	StaticInitSlotheaps_1df980_thunk	0X1E0278	same	0	ok
 0x1DFAD8	InitJsg	0X1E0298	same	0	ok
-0x1DFB10	CSeq_LoadFromBrx	0X1E02D0	same	0	ok
-0x1DFBF8	CSeq_Clone	0X1E03B8	same	0	ok
+0x1DFB10	CSeq_LoadFromBrx	0X1E02D0	same		
+0x1DFBF8	CSeq_Clone	0X1E03B8	same		
 0x1DFC50	UpdateJsg	0X1E0410	same	0	ok
-0x1DFD58	StartJsg	0X1E0518	same	0	ok
+0x1DFD58	StartJsg	0X1E0518	same		
 0x1DFE80	StartJsgFocus	0X1E0640	same	0	ok
 0x1DFEB8	StopJsg	0X1E0678	same	0	ok
 0x1DFFD8	FIsJsgActive	0X1E0798	gap	0	ok
@@ -4447,7 +4447,7 @@ us_address	name	other_address	pair	score	addresses
 0x1FC270	ReplayStreamAmb	0X1FCA30	same	0	ok
 0x1FC2E0	SetAmbSlotVolume	0X1FCAA0	same	0	ok
 0x1FC380	SetAmbSlotPan	0X1FCB40	same	0	ok
-0x1FC408	AddAmbSlotSource	0X1FCBC8	same	0	ok
+0x1FC408	AddAmbSlotSource	0X1FCBC8	same		
 0x1FC4F8	GetStreamAmbKind	0X1FCCB8	identical	0	ok
 0x1FC698	StopStreamAmb	0X1FCE58	same	0	ok
 0x1FC6D0	PauseStreamAmb	0X1FCE90	same	0	ok
@@ -4725,7 +4725,7 @@ us_address	name	other_address	pair	score	addresses
 0x20AAA8	ResolveGuardAimObjects	0X20B268	same	0	ok
 0x20AB58	ClearGuardAimObjects	0X20B318	gap	0	ok
 0x20AB68	func_0020AB68	0X20B328	same	0	ok
-0x20AC28	func_0020AC28	0X20B3E8	same	0	ok
+0x20AC28	func_0020AC28	0X20B3E8	same		
 0x20ACC0	func_0020ACC0	0X20B480	same	0	ok
 0x20AD38	func_0020AD38	0X20B4F8	same	0	ok
 0x20ADE8	CloneGuardAim	0X20B5A8	same	0	ok
@@ -5216,7 +5216,7 @@ us_address	name	other_address	pair	score	addresses
 0x22D6B0	PxfFromRef	0X22DED0	same	0	ok
 0x22D750	FUN_0012a860	0X22DF70	same	0	ok
 0x22D778	PxfFromAloRef	0X22DF98	same	0	ok
-0x22D7A0	LoadAloFromBrx	0X22DFC0	same	0	ok
+0x22D7A0	LoadAloFromBrx	0X22DFC0	same		
 0x22DD00	RefreshXfActSegment	0X22E520	same	0	ok
 0x22FA20	func_0022FA20	0X230240	same	0	ok
 0x22FBD8	func_0022FBD8	0X2303F8	gap	0	ok
