@@ -1,8 +1,7 @@
 #include "sly2.h"
 #include "cfont.h"
 #include "bmp.h"
-struct FONTF { u8 unknown_0x0[4]; unsigned char dxChar; unsigned char dxSpace; unsigned char dy; unsigned char fontk; float rScale; unsigned short cglyff; };
-struct FONTD { FONTF *pfontf; GLYPH *aglyff; BMP *pbmp; CLUT *pclut; };
+#include "fontf.h"
 #include "gifs.h"
 extern "C" void CFontBrx_Register(CFONT *);
 extern "C" int AllocZpr(void *, int);
@@ -12,9 +11,9 @@ extern "C" void BuildBmpGifs__FP3BMPiP4GIFS(BMP *, int, GIFS *);
 extern "C" void Detach__4DMASPiPP2QW(GIFS *, int *, void **);
 extern "C" void BuildClutTex2__FP4CLUTi(CLUT *, int);
 extern "C" void BuildClutGifs__FP4CLUTiP4GIFS(CLUT *, int, GIFS *);
-extern "C" void func_0015F710(CFONT *pfont, FONTD *pfontd, void *pzpr)
+extern "C" void func_0015F710(CFONT *pfont, const FONTD *pfontd, void *pzpr)
 {
-    FONTF *pfontf = pfontd->pfontf;
+    const FONTF *pfontf = pfontd->pfontf;
     pfont->fontk = pfontf->fontk;
     CFontBrx_Register(pfont);
     pfont->dxChar = pfontf->dxChar;
