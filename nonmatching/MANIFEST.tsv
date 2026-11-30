@@ -100,7 +100,7 @@ address	name	size	file	score
 0X152C58	DrawRhythmHud	1232	rip-game/DrawRhythmHud.cpp	38
 0X1535A0	GAccuracyRhythmCue	152	rip-game/GAccuracyRhythmCue.cpp	11
 0X153760	GMeanRhythmScore	160	rip-game/GMeanRhythmScore.cpp	16
-0X154A90	OnDifficultyEvent	512	new_154a80/OnDifficultyEvent.c	45
+0X154A90	OnDifficultyEvent	512	new_154a80/OnDifficultyEvent.cpp	65
 0X155868	func_00155868	328	crv-lo/fun_00155868.c	73
 0X155FB0	PosAimAtPlayer	992	crv-lo/PosAimAtPlayer.c	215
 0X156918	FHitFxCoversPos	160	lo_156918/FHitFxCoversPos.c	33
