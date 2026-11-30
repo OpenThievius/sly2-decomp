@@ -37,7 +37,7 @@ struct Clock { float time; float dt; };
 
 extern "C" Clock g_2dded0;
 
-extern LO *g_2e1e40;
+extern "C" LO *g_2e1e40;
 
 extern QW g_2a2dd0;
 
@@ -145,7 +145,7 @@ extern "C" int func_001EF0A8(ZONESCRIPTBEH *);
 
 extern "C" QW PosLoWorld(void *);
 
-extern "C" int func_00227C90(int, QW);
+extern "C" int func_00227C90(sptr, QW);
 
 extern "C" void SetZoneScriptState_1BA608(ZONESCRIPTBEH *, int);
 
@@ -165,7 +165,7 @@ extern "C" void UpdateZoneScriptBeh(ZONESCRIPTBEH *self)
                 SetZoneScriptState_1BA608(self, 1);
             break;
         case 1:
-            if (func_00227C90((int)((ZONEGUARD *)GOAL_GUARD(self))->psensor->pvolume, PosLoWorld(g_2e1e40)) != 0)
+            if (func_00227C90((sptr)((ZONEGUARD *)GOAL_GUARD(self))->psensor->pvolume, PosLoWorld(g_2e1e40)) != 0)
                 SetZoneScriptState_1BA608(self, 0);
             else if (((ZONEGUARD *)GOAL_GUARD(self))->reach < g_2dded0.time - self->tState)
                 SetZoneScriptState_1BA608(self, 2);

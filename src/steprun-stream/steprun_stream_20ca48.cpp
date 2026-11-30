@@ -7,10 +7,11 @@
 
 extern "C" s32 ApplyAsegToHandle(s32, s32, s32, s32, f32, f32);
 
-extern "C" s32 func_0020CA98();
+struct FlagObject;
+extern "C" s32 func_0020CA98(struct FlagObject *);
 
 extern "C" void func_0020CA48(s32 arg0) {
-    if (func_0020CA98() == 0) {
+    if (func_0020CA98((struct FlagObject *)arg0) == 0) {
         ApplyAsegToHandle(0, 0, 0, 0x24 + arg0, 0.0f, 1.0f);
     }
 }

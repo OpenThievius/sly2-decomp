@@ -22,7 +22,7 @@ enum RUMS { RUMS_OFF, RUMS_ACTUATE = 2 };
 void SetRumbleRums(RUMBLE *, RUMS);
 
 extern "C" {
-s32 func_001D55B8();
+unsigned int func_001D55B8(void);
 
 void TriggerRumbleRumpat__FP6RUMBLEP6RUMPATf(RUMBLE *arg0, RUMPAT *arg1, f32 fparg0) {
     if ((arg0->rums != 0) && (arg1->count > 0) && (func_001D55B8() != 0)) {

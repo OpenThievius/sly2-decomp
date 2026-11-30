@@ -982,7 +982,7 @@ extern "C" LO *PloFindSwObject_thunk(void *objectTable, int kind, int id, LO *sc
 
 extern "C" LO *PloLeased(LO *object);
 
-extern char B_003DD490[];
+extern "C" char B_003DD490[];
 
 extern "C" LO *PloFindSeqnodeObject(SEQNODE *node, int id) {
     LO *object;
@@ -1023,11 +1023,11 @@ struct SWF : LO {
     virtual void Hide();        /* 50: kind 0xF */
 };
 
-extern char B_003DD490[], B_002DE460[], B_002DEB30[], B_002DFC00[], B_003DA0C0[], B_003DA530[], B_003DD040[], B_004435F0[];
+extern "C" char B_003DD490[], B_002DE460[], B_002DEB30[], B_002DFC00[], B_003DA0C0[], B_003DA530[], B_003DD040[], B_004435F0[];
 
 extern void *B_002DE570;
 
-extern int B_004435F8;
+extern "C" int B_004435F8;
 
 
 extern QW g_2a2dc0, g_2a2dd0;

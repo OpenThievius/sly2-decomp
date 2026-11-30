@@ -119,7 +119,7 @@ void WakeSoWater__FP2SOP5WATERfP6VECTORT3ff(SO *pso, Water *pwater, float dt, QW
         QW up = g_2a2dc0;
         f.w.i[2] = pwater->rip178;
         f.w.i[3] = pwater->rip17C;
-        f.w.i[4] = (int)pwater;
+        f.w.i[4] = (sptr)pwater;
         int c = NRandInRange(4, 6);
         EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO(posDroplet, up, c, &f.ripArg, &f.emitvArg, &f.w, 0, 0);
     }
