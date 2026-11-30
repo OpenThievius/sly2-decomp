@@ -16,7 +16,7 @@ struct GIFS {
 };
 
 
-void FillScreenRectImpl(RGBA *prgba, GIFS *pgifs, float x0, float y0, float x1, float y1)
+extern "C" void FillScreenRect__FP4RGBAP4GIFSffff(RGBA *prgba, GIFS *pgifs, float x0, float y0, float x1, float y1)
 {
     // Retail compares against 0xFE in a register (sltu), so the original held the threshold in a variable.
     unsigned int alphaOpaque = 0xFE;

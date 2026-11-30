@@ -7,7 +7,7 @@ struct B12 { B8 a; int b; };
 struct B16 { B8 a; B8 b; };
 extern "C" BASIC *PsmaApplySm(BASIC *, int, int, int);
 extern const B12 RO_002A3BC0;
-CRef T(BASIC *object, int count, CRef *args)
+extern "C" CRef RefPsmaApplySm(BASIC *object, int count, CRef *args)
 {
     B12 aotyp;
     int a;

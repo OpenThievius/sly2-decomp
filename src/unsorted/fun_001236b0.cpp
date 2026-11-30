@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
-inline CRef *SetIntRef(CRef *pref, int value)
+static inline CRef *SetIntRef(CRef *pref, int value)
 {
     pref->m_tagk = TAGK_S32;
     pref->m_tag.m_n = value;
