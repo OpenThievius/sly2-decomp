@@ -1952,6 +1952,7 @@ address	name	size	file	whole_file	symbol
 0X1520C8	RemoveDancer	52	rip-game/RemoveDancer.c		
 0X152100	PostDancerLoad	68	rip-game/PostDancerLoad.cpp		
 0X152148	UpdateDancer	264	rip-game/UpdateDancer.cpp		
+0X152250	HandleDancerMessage	256	rip-game/HandleDancerMessage.cpp		
 0X152350	GetDancerCpdefi	60	rip-game/GetDancerCpdefi.cpp		
 0X152390	PlayDancerMove	268	rip-game/PlayDancerMove.cpp		
 0X1524A0	PlayDancerAnim	56	rip-game/PlayDancerAnim.cpp		
