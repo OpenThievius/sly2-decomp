@@ -15,9 +15,8 @@ void QueueMovie(CMpeg *, MOVIE *);
 void RequestTransition(SW *, void *, int, int, int, int);
 void RestartAtTaskOid(void *, int, int);
 void func_001ACC38(MEMCARDMENU *, int);
-void RunNextBootQueueEntry(BOOTQ *);
 }
-extern "C" void RunNextBootQueueEntry__FP5BOOTQ(BOOTQ *pq)
+extern "C" void RunNextBootQueueEntry(BOOTQ *pq)
 {
     if (!FBootQueueHasEntries(pq))
         return;

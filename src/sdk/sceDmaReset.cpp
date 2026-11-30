@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ee.h"
+#include "dmaenv.h"
 extern "C" {
 void memclr(void* destination, int size);
 int sceDmaPutEnv(void* environment);
@@ -7,7 +8,7 @@ extern const int D_002AB380[10];
 extern volatile int* D_002C6710[]; // volatile-ok: DMA channel register blocks (0x10008000-0x1000D400)
 
 int sceDmaReset(int mode) {
-    char environment[0x14];
+    DmaEnvironment environment;
     int previousEnable = EE_REGISTER(volatile int, 0x1000E000) & 1;
     int channelIndex;
 
@@ -24,8 +25,8 @@ int sceDmaReset(int mode) {
     }
     EE_REGISTER(volatile int, 0x1000E010) = 0xFF1F;
     EE_REGISTER(int, 0x1000E010) = EE_REGISTER(volatile int, 0x1000E010) & 0xFF1F0000;
-    memclr(environment, 0x14);
-    sceDmaPutEnv(environment);
+    memclr(&environment, sizeof(DmaEnvironment));
+    sceDmaPutEnv(&environment);
     if (mode == 1) {
         EE_REGISTER(volatile int, 0x1000E000) |= 1;
     }

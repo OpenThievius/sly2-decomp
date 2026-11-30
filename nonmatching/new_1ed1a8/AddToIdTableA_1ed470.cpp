@@ -1,3 +1,4 @@
+#include "types.h"
 struct Bmp { int id; };
 extern "C" {
 extern int *B_003DD010;
@@ -10,6 +11,6 @@ body:
     slot = &B_003DD010[index];
 test:
     if (*slot != 0) goto body;
-    *slot = (int)bmp;
+    *slot = (sptr)bmp;
 }
 }

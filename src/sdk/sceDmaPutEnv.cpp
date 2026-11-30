@@ -1,18 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "ee.h"
-struct DmaEnvironment {
-    unsigned char stallSource;
-    unsigned char stallDrain;
-    unsigned char releaseCycle;
-    unsigned char memoryDrainMode;
-    unsigned short field04;
-    unsigned short field06;
-    unsigned short field08;
-    unsigned short field0A;
-    void *field0C;
-    unsigned int field10;
-};
+#include "dmaenv.h"
 
 extern "C" {
 extern unsigned char RO_002AB3A8[];

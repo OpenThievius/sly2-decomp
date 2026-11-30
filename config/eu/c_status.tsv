@@ -1952,6 +1952,7 @@ us_address	name	other_address	pair	score	addresses
 0x1520C8	RemoveDancer	0X1520F0	same	0	ok
 0x152100	PostDancerLoad	0X152128	same	0	ok
 0x152148	UpdateDancer	0X152170	same	0	ok
+0x152250	HandleDancerMessage	0X152278	same	0	ok
 0x152350	GetDancerCpdefi	0X152378	same	0	ok
 0x152390	PlayDancerMove	0X1523B8	same	0	ok
 0x1524A0	PlayDancerAnim	0X1524C8	identical	0	ok

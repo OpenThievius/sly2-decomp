@@ -673,7 +673,7 @@ void NotifySmaSpliceOnEnterState(SMA *psma, int ismsFrom, int ismsTo)
     int *args[2];
     args[0] = &msg.oidFrom;
     args[1] = &msg.oidTo;
-    psma->HandleSpliceEvent(8, 0, 2, (int)args, 0);
+    psma->HandleSpliceEvent(8, 0, 2, (sptr)args, 0);
 }
 
 extern "C" void RetractSma_1F1448(SMA *);

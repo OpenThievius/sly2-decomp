@@ -10,6 +10,6 @@ void RemoveGuardSgs(STEPGUARD *guard, s32 sgs) {
     s32 *argv[2];
     argv[0] = &sgsNone;
     argv[1] = &sgs;
-    guard->HandleSpliceEvent(7, 0, 2, (s32)argv, 0);
+    guard->HandleSpliceEvent(7, 0, 2, (sptr)argv, 0);
 }
 }

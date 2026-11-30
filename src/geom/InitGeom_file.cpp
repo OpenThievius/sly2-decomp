@@ -263,10 +263,10 @@ extern "C" int ReadVector__18CBinaryInputStreamP6VECTOR(void *stream, void *dest
 }
 
 extern "C" {
-s32 ReadVector__18CBinaryInputStreamP6VECTOR_117ED0(); /* extern */
+s32 ReadVector__18CBinaryInputStreamP6VECTOR_117ED0(s32, s32); /* extern */
 
 void CBinaryInputStream_ReadMatrix(s32 arg0, s32 arg1) {
-    ReadVector__18CBinaryInputStreamP6VECTOR_117ED0();
+    ReadVector__18CBinaryInputStreamP6VECTOR_117ED0(arg0, arg1);
     ReadVector__18CBinaryInputStreamP6VECTOR_117ED0(arg0, arg1 + 0x10);
     ReadVector__18CBinaryInputStreamP6VECTOR_117ED0(arg0, arg1 + 0x20);
 }

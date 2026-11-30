@@ -1,3 +1,4 @@
+#include "types.h"
 typedef int QW __attribute__((mode(TI)));
 struct Text_216750 {
     char pad0[8]; void *font; char pad0C[0x14]; QW row20; QW row30; char pad40[0x20]; int hasOutline; char pad64[0x10];
@@ -20,7 +21,7 @@ struct DMAS_216750 { int a0; unsigned ab; unsigned *pqwCnt; unsigned *pb; };
 extern DMAS_216750 g_2dea28;
 static inline void PadDmas(DMAS_216750 *dmas)
 {
-    while ((unsigned)dmas->pb & 0xF) {
+    while ((uptr)dmas->pb & 0xF) {
         *dmas->pb = 0;
         dmas->pb++;
     }
@@ -32,7 +33,7 @@ static inline void AddRet(DMAS_216750 *dmas)
 }
 void CMovieText_DrawGlyphs(Text_216750 *text, Ctx_216750 *ctx, Dest_216750 *dest) {
     float lineWidth[32];
-    int cursorAtStart = (int)g_2dea28.pb;
+    int cursorAtStart = (sptr)g_2dea28.pb;
     float lineHeight = text->scaleB * text->scaleA * 0.45454547f;
     int line = 0;
     float startX = ctx->x;

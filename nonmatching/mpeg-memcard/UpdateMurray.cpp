@@ -55,7 +55,7 @@ extern "C" void UpdateMurray(MURRAY *self)
     UpdateMurrayActive(self);
     switch (self->state) {
     case 0:
-        SetSmaMask((int)self->field_0x1034, func_001430C8(self));
+        SetSmaMask((sptr)self->field_0x1034, func_001430C8(self));
         break;
     case 1: {
         char *pblend = (char *)self + 0x1320;

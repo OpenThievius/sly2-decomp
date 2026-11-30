@@ -52,7 +52,7 @@ extern "C" LO *func_001C4AF8(SW *psw, QW pos);
 
 extern "C" void SetSlotSoHeading(SLOTSO *slotSo, f32 radians);
 
-extern SW B_003DD490;
+extern "C" SW B_003DD490;
 
 extern "C" int SenseSlotSoTargetState(SLOTSO *pslot)
 {

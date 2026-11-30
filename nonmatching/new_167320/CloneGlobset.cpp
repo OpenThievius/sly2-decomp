@@ -157,7 +157,7 @@ extern "C" void CloneGlobset(GS *self, VOBJ *parent, int arg)
                 for (unsigned ientry = pdst->bits.start; ientry < pdst->bits.end; ientry++) {
                     SLENT *pentry = &B_003DA798[ientry];
                     if (fresh != 0) {
-                        pentry->f4 = (int)pdst->pobj + 0x24;
+                        pentry->f4 = (sptr)pdst->pobj + 0x24;
                         pentry->pobj = pdst->pobj;
                     }
                     ClearSle(&B_003DA798[ientry].sle);

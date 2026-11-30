@@ -25,7 +25,7 @@ int FAbsorbHbskWkr(HBSK *phbsk, WKR *pwkr)
             void *args[2];
             args[0] = pwkr;
             args[1] = &pwkr->grftak;
-            phbsk->HandleSpliceEvent(0xB, 0, 2, (int)args, 0);
+            phbsk->HandleSpliceEvent(0xB, 0, 2, (sptr)args, 0);
         }
     }
     return 1;
