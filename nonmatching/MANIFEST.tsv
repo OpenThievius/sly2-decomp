@@ -457,7 +457,6 @@ address	name	size	file	score
 0X2355E0	func_002355E0	376	sdk/fun_002355e0.c	71
 0X235930	func_00235930	472	sdk/fun_00235930.cpp	99
 0X236A60	sceSifInitRpc	416	sdk/sceSifInitRpc.c	26
-0X236D60	func_00236D60	208	sdk/fun_00236d60.cpp	32
 0X237740	func_00237740	952	sdk/fun_00237740.cpp	142
 0X237BD8	func_00237BD8	520	sdk/fun_00237bd8.cpp	67
 0X237EA8	func_00237EA8	656	sdk/fun_00237ea8.cpp	127
@@ -503,7 +502,6 @@ address	name	size	file	score
 0X249CE0	rint	512	sdk/rint.cpp	31
 0X24AE90	func_0024AE90	696	sdk/fun_0024ae90.cpp	33
 0X24B660	func_0024B660	16	sdk/fun_0024b660.cpp	3
-0X24B670	func_0024B670	120	sdk/fun_0024b670.c	18
 0X24B6E8	func_0024B6E8	120	sdk/fun_0024b6e8.cpp	27
 0X24BC80	func_0024BC80	704	sdk/fun_0024bc80.cpp	99
 0X24C4B0	func_0024C4B0	448	sdk/fun_0024c4b0.cpp	109

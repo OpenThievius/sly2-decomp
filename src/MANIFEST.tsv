@@ -5311,6 +5311,7 @@ address	name	size	file	whole_file	symbol
 0X236CD0	func_00236CD0	28	sdk/fun_00236cd0.cpp		
 0X236CF0	func_00236CF0	48	sdk/fun_00236cf0.c		
 0X236D20	func_00236D20	64	sdk/fun_00236d20.cpp		
+0X236D60	func_00236D60	204	sdk/fun_00236d60.c		
 0X236E30	func_00236E30	64	sdk/fun_00236e30.cpp		
 0X236E70	func_00236E70	208	sdk/fun_00236e70.c		
 0X236F48	func_00236F48	76	sdk/fun_00236f48.cpp		
@@ -5557,6 +5558,7 @@ address	name	size	file	whole_file	symbol
 0X24B590	func_0024B590	124	sdk/fun_0024b590.cpp		
 0X24B610	sceMpegIsEnd	12	sdk/sceMpegIsEnd.cpp		
 0X24B628	sceMpegAddCallback	52	sdk/sceMpegAddCallback.c		
+0X24B670	func_0024B670	120	sdk/fun_0024b670.c		
 0X24B760	func_0024B760	68	sdk/fun_0024b760.cpp		
 0X24B7A8	func_0024B7A8	84	sdk/fun_0024b7a8.cpp		
 0X24B828	func_0024B828	204	sdk/fun_0024b828.cpp		

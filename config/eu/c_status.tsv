@@ -5311,6 +5311,7 @@ us_address	name	other_address	pair	score	addresses
 0x236CD0	func_00236CD0	0X237C98	identical	0	ok
 0x236CF0	func_00236CF0	0X237CB8	identical	0	ok
 0x236D20	func_00236D20	0X237CE8	same	0	ok
+0x236D60	func_00236D60	0X237D28	same	0	ok
 0x236E30	func_00236E30	0X237DF8	same	0	ok
 0x236E70	func_00236E70	0X237E38	same	0	ok
 0x236F48	func_00236F48	0X237F10	identical	0	ok
@@ -5557,6 +5558,7 @@ us_address	name	other_address	pair	score	addresses
 0x24B590	func_0024B590	0X24BFD8	same	0	ok
 0x24B610	sceMpegIsEnd	0X24C058	gap	0	ok
 0x24B628	sceMpegAddCallback	0X24C070	identical	0	ok
+0x24B670	func_0024B670	0X24C0B8	identical	0	ok
 0x24B760	func_0024B760	0X24C1A8	same	0	ok
 0x24B7A8	func_0024B7A8	0X24C1F0	identical	0	ok
 0x24B828	func_0024B828	0X24C270	same	0	ok
