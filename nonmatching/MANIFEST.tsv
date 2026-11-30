@@ -91,6 +91,7 @@ address	name	size	file	score
 0X14F110	ClipCmEye	344	cm_14e270/ClipCmEye.c	110
 0X14F268	ConvertCmScreenToWorld	160	cm_14e270/ConvertCmScreenToWorld.c	39
 0X14F478	bevy_camera_cm_14f478	104	cm_14e270/bevy_camera_cm_14f478.c	22
+0X14F768	bevy_camera_cm_14f768	232	cm_14e270/bevy_camera_cm_14f768.cpp	19
 0X14F850	FInsideCmFrustrum	72	cm_14e270/FInsideCmFrustrum.c	17
 0X14F898	FInsideCmMrd	152	cm_14e270/FInsideCmMrd.c	20
 0X151340	bevy_camera_looks_update	720	tn-rip/bevy_camera_looks_update.c	179
