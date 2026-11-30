@@ -12,6 +12,7 @@ needs no disc and no compiler.
 3. LICENSE is the GNU General Public License.
 """
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -83,6 +84,9 @@ def main():
             users.append(source.relative_to(ROOT))
     if len(users) > FENCE_PILOT_CAP:
         errors.append(f'{len(users)} sources use the scheduling helpers, more than the pilot\'s cap of {FENCE_PILOT_CAP}: review the pilot before raising it')
+    # config/us/host_aliases.tsv is derived from src/MANIFEST.tsv (scripts/host_aliases.py): it must be current
+    if subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / 'host_aliases.py'), '--check']).returncode:
+        errors.append('config/us/host_aliases.tsv is not current: run python3 scripts/host_aliases.py (make host-aliases)')
     if 'GNU GENERAL PUBLIC LICENSE' not in (ROOT / 'LICENSE').read_text(encoding='utf-8')[:200].upper():
         errors.append('LICENSE: not the GNU General Public License')
     for error in errors:
