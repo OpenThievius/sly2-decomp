@@ -212,6 +212,7 @@ address	name	size	kind
 0X1AA1D8	PxpMarkSwContactsRoot	1608	vu
 0X1B2228	FireSplmiss__FP7SPLMISSP3ALOP6VECTOR	368	vu
 0X1B2398	PosPredictMissileTarget	208	vu
+0X1B2FD8	CbWrite__15CQueueOutputIpuiPv	96	system
 0X1B50B0	UpdateMurray	720	vu
 0X1B5380	UpdateMurrayCarry	728	vu
 0X1B5990	func_001B5990	928	vu
@@ -364,4 +365,5 @@ address	name	size	kind
 0X231468	GetXfmVelocity	104	vu
 0X2314D0	GetXfmAngularVelocity	128	mmi
 0X241078	sceGsSetDefDrawEnv	488	system
+0X241260	sceGsSetDefClear	264	system
 0X252608	func_00252608	384	system

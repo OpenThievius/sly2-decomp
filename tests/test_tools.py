@@ -1464,6 +1464,14 @@ class BlockerTests(unittest.TestCase):
         lines = self.framed_function(['pextuw     $v1, $zero, $v0'], 40)
         self.assertTrue(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
 
+    def test_a_frameless_function_with_one_sync_is_inline(self):
+        lines = self.lines(['lw         $v0, 0x0($a0)'] * 40 + ['sync', 'jr         $ra', 'addiu      $v0, $zero, 6'])
+        self.assertTrue(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
+
+    def test_a_syscall_stub_stays_a_blocker(self):
+        lines = self.lines(['addiu      $v1, $zero, 0x3C', 'syscall', 'jr         $ra', 'nop'])
+        self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
+
     def test_a_framed_function_over_the_cutoff_stays_a_blocker(self):
         lines = self.framed_function(['vftoi4.xyzw $vf1, $vf2'] * 5, 20)
         self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
