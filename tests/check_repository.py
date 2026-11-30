@@ -26,7 +26,7 @@ INLINE_HEADERS = {'ps2inline.h', 'vu0inline.h', 'vu0class.h', 'asmlabel.h'}  # a
 
 FENCE_HELPERS = re.compile(r'\b(?:SchedulingBarrier\s*\(|REGISTER_FENCE(?:_FLOAT)?\s*\()')
 FENCE_OK = re.compile(r'//\s*fence-ok:\s*\S')
-FENCE_PILOT_CAP = 10  # sources that may use the scheduling helpers until the review of the pilot (docs/toolchain/fence-search.md)
+FENCE_PILOT_CAP = 2  # sources that may use the scheduling helpers: the pilot closed at two on 2026-11-30 (docs/toolchain/fence-search.md "Review")
 
 SPDX = 'SPDX-License-Identifier: GPL-3.0-or-later'
 SPDX_AGPL = 'SPDX-License-Identifier: AGPL-3.0-or-later'
@@ -83,7 +83,7 @@ def main():
         if used:
             users.append(source.relative_to(ROOT))
     if len(users) > FENCE_PILOT_CAP:
-        errors.append(f'{len(users)} sources use the scheduling helpers, more than the pilot\'s cap of {FENCE_PILOT_CAP}: review the pilot before raising it')
+        errors.append(f'{len(users)} sources use the scheduling helpers, more than the {FENCE_PILOT_CAP} the closed pilot allows: a new use needs a new ruling')
     # config/us/host_aliases.tsv is derived from src/MANIFEST.tsv (scripts/host_aliases.py): it must be current
     if subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / 'host_aliases.py'), '--check']).returncode:
         errors.append('config/us/host_aliases.tsv is not current: run python3 scripts/host_aliases.py (make host-aliases)')

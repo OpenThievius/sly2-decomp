@@ -143,7 +143,7 @@ static inline void EnableInterrupts(void)
 /* Scheduling helpers (ruled 2026-11-30, a pilot: docs/toolchain/fence-search.md; AGENTS.md). They emit no instruction. They exist because
    retail's allocator or scheduler took a choice that no plain wording of the C reproduces, and a source may use them only as the last
    resort, after the wording search, with `// fence-ok: <what it fixes>` on the same line (scripts/matching/check_source.py), and at most
-   ten sources in all (tests/check_repository.py). A host's ps2inline.h defines both empty.
+   the two sources that have them (pilot closed 2026-11-30; tests/check_repository.py). A host's ps2inline.h defines both empty.
 
    SchedulingBarrier: sched1 and sched2 move nothing across it and reorg does not fill a delay slot across it. Computes: nothing. */
 static inline void SchedulingBarrier(void)

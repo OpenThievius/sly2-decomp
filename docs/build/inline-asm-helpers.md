@@ -266,11 +266,11 @@ quadword without extending it (`(QW)u32` gives `lwu` plus `por`, a union goes th
 the loaded register there with `sq` (retail: `lw $v1; sq $v1,0x20($sp); lq/sq; lqc2` after the call). Measured on two functions (0x1375D0 16 to 4, and to 0 with the frame lever of docs/contributing/matching.md; 0x1457A8 72 to 70) with all 44 control sources unchanged. A class it does not cover: a word
 that must share its address register (0x20BB58, 0x1C3A08) is a local-alloc lifetime rule, not a helper.
 
-## Scheduling helpers: a pilot (2026-11-30)
+## Scheduling helpers: a pilot, closed at two sources (2026-11-30)
 
 Not an instruction the compiler cannot emit: two helpers that emit nothing and change what the allocator and the scheduler choose
-(`SchedulingBarrier`, `REGISTER_FENCE`, `REGISTER_FENCE_FLOAT` in `include/ps2inline.h`). Ruled by the maintainer as a pilot of at most ten
-sources, last resort only, each use tagged `// fence-ok: <what it fixes>`, reported separately in the README. The measurement is in
-[../toolchain/fence-search.md](../toolchain/fence-search.md) (R&C3's placement search: 2 of 14 small tie walls to 0). Review the pilot at ten sources:
-how many of them later got a plain wording, and whether workers reached for the helpers before the wording search.
+(`SchedulingBarrier`, `REGISTER_FENCE`, `REGISTER_FENCE_FLOAT` in `include/ps2inline.h`). Ruled by the maintainer as a pilot (cap ten), closed at two
+sources on 2026-11-30 and reviewed; last resort only, each use tagged `// fence-ok: <what it fixes>`, reported separately in the README. The measurement is in
+[../toolchain/fence-search.md](../toolchain/fence-search.md) (R&C3's placement search: 2 of 14 small tie walls to 0). The review is in the same file ("Review"). The two
+sources stay; a third needs a new ruling, and a later plain wording of either replaces its helper.
 
