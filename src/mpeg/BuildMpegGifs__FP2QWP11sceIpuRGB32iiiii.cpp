@@ -1,4 +1,5 @@
 #include "types.h"
+#include "ee.h"
 #include "cmpeg.h"
 // SPDX-License-Identifier: GPL-3.0-or-later
 struct GIFS { u8 unknown_0x0[0x30]; };
@@ -34,7 +35,7 @@ void BuildMpegGifs__FP2QWP11sceIpuRGB32iiiii(CMpeg *pmpeg)
             PackAD__4GIFSll(&gifs, 0x51, ((s64)row << 0x24) | ((s64)(col * 0x10) << 0x30));
             PackAD__4GIFSll(&gifs, 0x53, 0);
             AddImage__4GIFSi(&gifs, 0x40);
-            AddDmaRefs__4DMASiP2QW(&gifs, 0x40, ibImage & 0x0FFFFFFF);
+            AddDmaRefs__4DMASiP2QW(&gifs, 0x40, EE_PHYSICAL(ibImage));
             ibImage += 0x400;
         }
     }

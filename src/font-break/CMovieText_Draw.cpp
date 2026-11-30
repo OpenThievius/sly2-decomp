@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "ee.h"
 #include "dmas.h"
 struct COLOR4 { char c[4]; };
 struct MT {
@@ -85,7 +86,7 @@ void CMovieText_Draw(MT *pmt, ARGS *pargs, int arg2)
         PKT *p = OnGameLoad__FP4GAME();
         p->a = 0x15;
         p->b = (float)(pmt->i94 << 18);
-        p->c = (uptr)tag & 0x0FFFFFFF;
+        p->c = EE_PHYSICAL((uptr)tag);
         p->d = 0;
     }
 }

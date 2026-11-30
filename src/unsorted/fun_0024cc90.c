@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
+#include "ee.h"
 #include "ps2inline.h"
 
 s32 func_0024CC90(void *unusedArgument, u32 *transfer)
@@ -17,7 +18,7 @@ s32 func_0024CC90(void *unusedArgument, u32 *transfer)
         *(volatile u32 *)0x1000B410 = transfer[1];
         *(volatile u32 *)0x1000B420 = maximumQuadwords;
         *(volatile u32 *)0x1000B400 = 0x101;
-        transfer[1] = (transfer[1] + (maximumQuadwords << 4)) & 0x0FFFFFFF;
+        transfer[1] = EE_PHYSICAL(transfer[1] + (maximumQuadwords << 4));
         transfer[0] -= maximumQuadwords;
     } else {
         *(volatile u32 *)0x1000B410 = transfer[1];

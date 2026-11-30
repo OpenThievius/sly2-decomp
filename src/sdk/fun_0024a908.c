@@ -34,8 +34,8 @@ void func_0024A908(Mpeg *mpeg)
         mpeg->field820 = 0;
     } else if (mpeg->bufferType == 1) {
         mpeg->field830 = (uptr)mpeg->bufferE80;
-        mpeg->field5A4 = ((uptr)mpeg->buffer880 & 0xFFFFFFF) | 0x30000000;
-        mpeg->field6E4 = ((uptr)mpeg->bufferB80 & 0xFFFFFFF) | 0x30000000;
+        mpeg->field5A4 = EE_PHYSICAL((uptr)mpeg->buffer880) | 0x30000000;
+        mpeg->field6E4 = EE_PHYSICAL((uptr)mpeg->bufferB80) | 0x30000000;
         mpeg->field5A0 = 0;
         mpeg->field6E0 = 0;
         mpeg->field820 = 0;

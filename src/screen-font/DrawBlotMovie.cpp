@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "fbsprite.h"
+#include "ee.h"
 struct DMAS_213300 { unsigned base; int pad4[2]; char *p; };
 struct Ctx_213300 { int kind; int pad4; float z; int padC; float add[4]; float mul[4]; };
 extern "C" {
@@ -22,8 +23,8 @@ static inline void Uncache(DMAS_213300 *dmas) {
 }
 static inline void Recache(DMAS_213300 *dmas) {
     Pad64(dmas);
-    dmas->p = (char *)((uptr)dmas->p & 0x0FFFFFFF);
-    dmas->base &= 0x0FFFFFFF;
+    dmas->p = (char *)EE_PHYSICAL((uptr)dmas->p);
+    dmas->base = EE_PHYSICAL(dmas->base);
 }
 static inline float Clamp(float value, float low, float high) {
     float result = value > high ? high : value;
