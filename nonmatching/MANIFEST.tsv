@@ -28,7 +28,6 @@ address	name	size	file	score
 0X11F440	RefOpAdd	656	util-splice-bif/RefOpAdd.c	160
 0X11F6D0	RefOpSub	656	util-splice-bif/RefOpSub.c	160
 0X11F960	RefOpMult	1384	util-splice-bif/RefOpMult.cpp	30
-0X121710	RefOpMap	552	splice-bif_120f80/RefOpMap.cpp	4
 0X1222C8	RefOpGetElement	248	splice-bif_120f80/RefOpGetElement.cpp	23
 0X122730	func_00122730	64	splice-bif_120f80/fun_00122730.c	14
 0X1227D0	func_001227D0	64	splice-bif_120f80/fun_001227d0.c	16
@@ -275,7 +274,6 @@ address	name	size	file	score
 0X1BFDB0	PosClosestOnCgt	376	path_1bf970/PosClosestOnCgt.c	92
 0X1C0880	HookupCg__FP2CG	160	path_1bf970/HookupCg__FP2CG.c	32
 0X1C1A38	InsertPathzoneEndpoints	360	new_1c0920/InsertPathzoneEndpoints.cpp	25
-0X1C1FA0	func_001C1FA0	168	new_1c0920/fun_001c1fa0.c	41
 0X1C26E0	FPzlinkUsable	232	new_1c0920/FPzlinkUsable.cpp	18
 0X1C2EF0	SpewPrizes	840	new_1c0920/SpewPrizes.c	284
 0X1C3500	GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3	1112	steppipe_1c3500/GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3.c	233

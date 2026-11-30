@@ -1030,6 +1030,7 @@ address	name	size	file	whole_file	symbol
 0X120FB0	bevy_splice_bif_bif41_shuffle	840	splice-bif/bevy_splice_bif_bif41_shuffle.cpp		
 0X1212F8	RefOpAppend	636	splice-bif/RefOpAppend.cpp		
 0X121578	func_00121578	408	splice-bif/fun_00121578.cpp		
+0X121710	RefOpMap	552	splice-bif/RefOpMap.cpp		
 0X121938	RefOpFilter	740	splice-bif/RefOpFilter.cpp		
 0X121C20	RefOpForEach	256	splice-bif/RefOpForEach.cpp		
 0X121D20	RefOpEval	180	splice-bif/RefOpEval.cpp		

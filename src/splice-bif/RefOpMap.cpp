@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "ps2inline.h"
 struct CRef;
 struct CFrame;
 struct SLOTHEAP;
@@ -59,6 +60,7 @@ extern "C" CRef RefOpMap(int carg, CRef *aref, CFrame *pframe) return result
     CRef *prefArg;
     PairHandle holder(PpairNew());
     PairHandle call;
+    SchedulingBarrier(); // fence-ok: without it the argument move of the second PairHandle_Init call is not in the jal's delay slot (4 words)
     func_00121578(&call, &prefCallee, &prefArg);
     *prefCallee = aref[0];
     CPair *element = (CPair *)aref[1].pv;
