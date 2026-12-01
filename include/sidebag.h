@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The two script-heap node types PsidebagNew and PvarbNew allocate from their slot heaps (B_00452148, B_004520D0): a GNODE (reference
    count, pool links, generation: include/gcnode.h) first. A sidebag holds its first varb at 0x8 (PsidebagNew clears it); a varb holds
-   a CRef at 0xC (PvarbNew sets its tag to TAGK_Nil) and the next varb at 0x14 (PvarbNew clears it; VarbPtr_Assign destroys it). C++ */
+   a CRef at 0xC (PvarbNew sets its tag to TAGK_Nil) and the next varb at 0x14 (PvarbNew clears it; VarbPtr_Assign destroys it). C and C++. */
 #ifndef SLY2_SIDEBAG_H
 #define SLY2_SIDEBAG_H
 #include "cref.h"
@@ -11,13 +11,13 @@ struct VARB;
 
 struct SIDEBAG {
     GNODE node;
-    VARB *pvarb;
+    struct VARB *pvarb;
 };
 
 struct VARB {
     GNODE node;
     /* 0x8 */ u32 symid;      /* the binding's symbol: CFrame_RefAddBinding stores it, func_0012B0E8 copies it (guess: its readers are the frame lookups) */
     CRef ref;
-    VARB *pvarbNext;
+    struct VARB *pvarbNext;
 };
 #endif

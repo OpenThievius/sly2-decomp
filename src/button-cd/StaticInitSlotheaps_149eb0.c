@@ -1,3 +1,4 @@
+#include "splicesizes.h"
 #include "types.h"
 
 typedef struct SLOTHEAP SLOTHEAP;
@@ -28,12 +29,12 @@ void StaticInitSlotheaps_149eb0(s32 arg0, s32 arg1) {
         count0 = B_002DD2E0 + 1;
         B_002DD2E0 = count0;
         if (count0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, 0x14, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         count1 = B_002DD2E4 + 1;
         B_002DD2E4 = count1;
         if (count1 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, 0x18, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         count2 = B_002DD2E8 + 1;
         B_002DD2E8 = count2;
@@ -43,17 +44,17 @@ void StaticInitSlotheaps_149eb0(s32 arg0, s32 arg1) {
         count3 = B_002DD2EC + 1;
         B_002DD2EC = count3;
         if (count3 == 1) {
-            CreateSlotheapSwAlign(&B_00452120, 0x1C, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         count4 = B_002DD2F0 + 1;
         B_002DD2F0 = count4;
         if (count4 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, 0xC, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         count5 = B_002DD2F4 + 1;
         B_002DD2F4 = count5;
         if (count5 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, 0x14, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }
