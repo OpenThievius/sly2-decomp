@@ -351,6 +351,7 @@ address	name	size	file	score
 0X1D2490	func_001D2490	384	rip-rumble/fun_001d2490.c	86
 0X1D3450	func_001D3450	2552	rip-rumble/fun_001d3450.cpp	320
 0X1D54B8	StoreAudioModeInSave	256	new_1d54b8/StoreAudioModeInSave.cpp	9
+0X1D5808	RenderGlobsetTree	2824	new_1d54b8/RenderGlobsetTree.cpp	331
 0X1D6378	AddAloToRenderTree	264	new_1d54b8/AddAloToRenderTree.cpp	2
 0X1D6848	FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO	424	vec_1d6848/FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO.c	96
 0X1D69F0	VelBallistic	160	vec-coin/VelBallistic.c	38

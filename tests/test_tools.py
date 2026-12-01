@@ -939,6 +939,22 @@ class RecordScanTests(unittest.TestCase):
         source = 'void f(void) { register QW row asm("vf10"); }  // vcallms-abi-ok: 0x13A498 particle filter\n'
         self.assertEqual([what for _, what, _ in record.scan(source)], ['register pin'])
 
+    def test_the_vcallms_statement_marked_for_render_globset_tree_is_allowed(self):
+        source = 'void f(void) {\n    asm volatile("vcallms 0x1c0" : : "j"(a));  // vcallms-abi-ok: 0x1D5808 microprogram call\n    asm volatile("cfc2.i $0, $vi0" : "=j"(b));  // vcallms-abi-ok: 0x1D5808 microprogram result\n}\n'
+        self.assertEqual(record.scan(source), [])
+
+    def test_the_vcallms_statement_without_the_marker_is_flagged(self):
+        source = 'void f(void) {\n    asm volatile("vcallms 0x1c0" : : "j"(a));\n}\n'
+        self.assertEqual([what for _, what, _ in record.scan(source)], ['inline asm'])
+
+    def test_another_asm_statement_on_a_marked_line_is_flagged(self):
+        source = 'void f(void) {\n    asm volatile("vcallms 0x60" : : "j"(a));  // vcallms-abi-ok: 0x1D5808 not this call\n}\n'
+        self.assertEqual([what for _, what, _ in record.scan(source)], ['inline asm'])
+
+    def test_the_marker_of_another_function_does_not_allow_the_vcallms_statement(self):
+        source = 'void f(void) {\n    asm volatile("vcallms 0x1c0" : : "j"(a));  // vcallms-abi-ok: 0x13A498 particle filter\n}\n'
+        self.assertEqual([what for _, what, _ in record.scan(source)], ['inline asm'])
+
     def test_a_volatile_pointer_to_a_hardware_register_is_allowed(self):
         self.assertEqual(record.scan('void f(void) { *(volatile unsigned *)0x1000E010 = 1; }\n'), [])
 

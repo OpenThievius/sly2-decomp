@@ -34160,9 +34160,9 @@
     {
      "name": "RenderGlobsetTree",
      "size": "2820",
+     "fuzzy_match_percent": 0.0,
      "metadata": {},
-     "address": "848",
-     "fuzzy_match_percent": 0.0
+     "address": "848"
     },
     {
      "name": "RemoveAloFromRenderTree",
