@@ -11,6 +11,7 @@
 #include "sly2.h"
 #include "rows3.h"
 #include "so.h"
+#include "pmf.h"
 #include "asega.h"
 #include "sma.h"
 
@@ -57,6 +58,19 @@ struct RIPVT {
     u8 unknown_0x0[0x8];
     /* 0x8 */ RIPVTENTRY slot1;
 };
+/* The parameter block of a RIPHUDSPOT's variant (D_002C0DA0 the coin's, D_002C0E10 the charm's): 28 words. Words 24 and 25 are the PMF
+   UpdateSmack calls on the target when the spot's lifetime ends (retail: delta 0, index -1, a function); the others are floats the
+   spot's update reads. On a host the PMF is 16 bytes, so there the block is this struct (RIPHUDSPOT::pparam points at it). */
+struct RIPHUDSPOTPARAM {
+    u32 aw[24];
+    PMF pmf;
+    u32 awTail[2];
+};
+#if defined(__mips__)
+SLY2_SIZE_CHECK(RIPHUDSPOTPARAM, 0x70);
+SLY2_OFFSET_CHECK(RIPHUDSPOTPARAM, pmf, 0x60);
+#endif
+
 struct RIPHUDSPOT {
     u8 unknown_0x0[0x1C];
     /* 0x1C */ struct DPRIZE *pdprize;  /* SetDprizeCoinDprizes, SetDprizeCharmDprizes store the prize that spawned it */
