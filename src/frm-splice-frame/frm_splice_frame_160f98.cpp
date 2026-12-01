@@ -12,6 +12,10 @@ struct sceDmaChan;
 
 extern "C" GIFS *__4GIFS(GIFS *);
 
+struct VIFS;
+
+extern "C" VIFS *__4VIFS(VIFS *);
+
 extern "C" void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
 
 extern "C" void AddDmaCnt__4DMAS(GIFS *);
@@ -91,10 +95,6 @@ extern "C" void BlendPrevFrame__Fv(void)
 
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
 
-s32 __4GIFS(s32 *);                         /* extern */
-
-s32 __4VIFS(s32 *);                         /* extern */
-
 extern s32 B_002DD2E0;
 
 extern s32 B_002DD2E4;
@@ -107,7 +107,7 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_002DEA00;
+extern GIFS B_002DEA00;
 
 extern s32 B_004520A8;
 
@@ -121,7 +121,7 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-extern s32 g_2dea28;
+extern VIFS g_2dea28;
 
 void func_00161238(s32 arg0, s32 arg1) {
     s32 temp_v0;
