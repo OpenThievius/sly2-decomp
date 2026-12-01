@@ -9,7 +9,7 @@ extern MENU B_002E6550;
 extern float g_2ddf0c;
 struct UL { s64 v; } __attribute__((packed));
 extern const UL g_2a6ba0;
-void CreateMemcardThread__FP7MEMCARDii(MEMCARD *, s64);
+void CreateMemcardThread__FP7MEMCARDii(MEMCARD *, MCPMFARG);
 void func_001AB630(SAVE *, int);
 void SetSaveState(SAVE *, int);
 int func_001B42C0(void *);
@@ -29,7 +29,7 @@ void UpdateSave(SAVE *psave)
     if (FMemcardThreadValid(pmc) != 0) return;
     if (psave->state == psave->cardState) {
         if (psave->tNext <= g_2ddf0c)
-            CreateMemcardThread__FP7MEMCARDii(pmc, g_2a6ba0.v);
+            CreateMemcardThread__FP7MEMCARDii(pmc, MCPMF_ARG(g_2a6ba0));
         else
             func_001AB630(psave, psave->cardState);
     } else {

@@ -1788,6 +1788,7 @@ src/new_13f888/fun_00141e70.c	ok
 src/new_13f888/fun_001421a0.cpp	ok	
 src/new_13f888/fun_001421f8.cpp	ok	
 src/new_13f888/fun_00142310.cpp	ok	
+src/new_13f888/fun_001423a0.cpp	fail	invalid output constraint '=f' in asm
 src/new_13f888/fun_001424c0.c	ok	
 src/new_13f888/fun_001424d0.c	ok	
 src/new_13f888/fun_001424e0.c	ok	
@@ -2087,6 +2088,7 @@ src/new_1942f0/fun_001959c0.cpp	ok
 src/new_19e110/bevy_player_p14_19e110.cpp	ok	
 src/new_19e110/fun_0019f3e8.c	ok	
 src/new_19e110/fun_0019f3f0.c	ok	
+src/new_19e110/fun_0019f3f8.cpp	fail	invalid output constraint '=f' in asm
 src/new_19e110/new_19e110_19e950.cpp	fail	invalid output constraint '=f' in asm
 src/new_19e110/new_19e110_19f0a8.cpp	ok	
 src/new_1a1148/SetZapContinuation.cpp	ok	
@@ -2896,6 +2898,7 @@ src/sdk/fun_0023e1c8.cpp	ok
 src/sdk/fun_0023e260.cpp	ok	
 src/sdk/fun_0023f240.cpp	ok	
 src/sdk/fun_0023f288.cpp	ok	
+src/sdk/fun_0023f3d8.cpp	ok	
 src/sdk/fun_0023f640.c	ok	
 src/sdk/fun_0023f688.cpp	ok	
 src/sdk/fun_0023f710.cpp	ok	
@@ -3040,6 +3043,7 @@ src/sdk/sceGsPutDispEnv.cpp	ok
 src/sdk/sceGsPutDrawEnv.cpp	ok	
 src/sdk/sceGsPutIMR.cpp	ok	
 src/sdk/sceGsResetGraph.c	ok	
+src/sdk/sceGsSetDefClear.c	fail	invalid output constraint '=f' in asm
 src/sdk/sceGsSetDefDBuff.c	fail	invalid output constraint '=f' in asm
 src/sdk/sceGsSetDefDrawEnv.c	fail	invalid output constraint '=f' in asm
 src/sdk/sceGsSetHalfOffset.c	ok	

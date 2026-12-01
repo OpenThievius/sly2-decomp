@@ -38,6 +38,15 @@ typedef struct MCPMF {
     /* 0x2 */ s16 index;
     /* 0x4 */ int (*pfn)(void *); /* reader: MemcardThreadMain calls it */
 } MCPMF;
+/* How CreateMemcardThread receives its start callback. Retail passes the 8-byte constant in one 64-bit register (the callers load it
+   with an ldl/ldr pair, `.v`); a host's MCPMF is 16 bytes (its pointer is 8), so there the argument is the constant's address. */
+#ifdef __mips__
+typedef s64 MCPMFARG;
+#define MCPMF_ARG(constant) ((constant).v)
+#else
+typedef const MCPMF *MCPMFARG;
+#define MCPMF_ARG(constant) ((const MCPMF *)&(constant))
+#endif
 typedef struct MEMCARD {
     /* 0x00 */ s32 semaphoreId;
     /* 0x04 */ s32 threadId; /* -1 when there is no thread */

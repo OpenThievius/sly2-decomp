@@ -11,12 +11,20 @@ void *memset(void *, int, unsigned int);
 extern char B_002E2080[], B_002E5270[];
 extern int B_004425D8;
 
-void CreateMemcardThread__FP7MEMCARDii(MEMCARD *card, s64 pmfArg)
+void CreateMemcardThread__FP7MEMCARDii(MEMCARD *card, MCPMFARG pmfArg)
 {
+#ifdef __mips__
     struct F { s64 pmf; s64 pad; THREADPARAM param; } f;
     f.pmf = pmfArg;
+#else
+    struct F { THREADPARAM param; } f;
+#endif
     SetMemcardThreadHighPrio__FP7MEMCARD(card);
+#ifdef __mips__
     card->pmf = *(MCPMF *)&f.pmf;
+#else
+    card->pmf = *pmfArg;
+#endif
     card->busy = 0x21;
     memset(&f.param, 0, 0x30);
     f.param.entry = (void *)MemcardThreadMain;

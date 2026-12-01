@@ -18,7 +18,7 @@ struct B8 { s64 v; } __attribute__((packed));
 
 struct MEMCARD;
 
-extern "C" void CreateMemcardThread__FP7MEMCARDii_1ACCC8(MEMCARD *, s64);
+extern "C" void CreateMemcardThread__FP7MEMCARDii_1ACCC8(MEMCARD *, MCPMFARG);
 
 extern "C" int FJoyButtonPressed(JOY *, int);
 
@@ -95,7 +95,7 @@ extern "C" void MemcardMenu_Update(MEMCARDMENU *self)
         case 19:
             if (FMemcardThreadValid__FP7MEMCARD_1ACCC8(B_002F633C) == 0) {
                 if (B_002E65E0.mc.busy == 0) {
-                    CreateMemcardThread__FP7MEMCARDii_1ACCC8((MEMCARD *)B_002F633C, D_002A6D88.v);
+                    CreateMemcardThread__FP7MEMCARDii_1ACCC8((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6D88));
                     MemcardMenu_SetState(self, 0x16);
                 } else {
                     MemcardMenu_SetState(self, 0x14);
@@ -147,7 +147,7 @@ INCLUDE_ASM(0X1ACFE0);
 
 struct MEMCARD;
 
-extern "C" void CreateMemcardThread__FP7MEMCARDii(MEMCARD *, s64);
+extern "C" void CreateMemcardThread__FP7MEMCARDii(MEMCARD *, MCPMFARG);
 
 extern "C" void MemcardMenu_SetState(MEMCARDMENU *, int);
 
@@ -168,15 +168,15 @@ extern "C" void func_001AD168(MEMCARDMENU *pmenu)
         func_001AD3E0();
         break;
     case 0x12:
-        CreateMemcardThread__FP7MEMCARDii((MEMCARD *)B_002F633C, D_002A6E88.v);
+        CreateMemcardThread__FP7MEMCARDii((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6E88));
         MemcardMenu_SetState(pmenu, 0x13);
         break;
     case 0x15:
-        CreateMemcardThread__FP7MEMCARDii((MEMCARD *)B_002F633C, D_002A6D88.v);
+        CreateMemcardThread__FP7MEMCARDii((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6D88));
         MemcardMenu_SetState(pmenu, 0x16);
         break;
     case 0x20:
-        CreateMemcardThread__FP7MEMCARDii((MEMCARD *)B_002F633C, D_002A6E90.v);
+        CreateMemcardThread__FP7MEMCARDii((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6E90));
         MemcardMenu_SetState(pmenu, 0x21);
         break;
     }
