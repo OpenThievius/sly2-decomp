@@ -4,7 +4,7 @@
 
   python3 scripts/matching/status.py show 0x1B6CC0     every reason the queue tools would give for this function
   python3 scripts/matching/status.py due [LEVER]       the soft rows a measured lever may unlock (all levers, or one)
-  python3 scripts/matching/status.py check             validate config/matching/function_status.tsv and levers.tsv (committed files only: CI runs it)
+  python3 scripts/matching/status.py check             validate config/matching/function_status.tsv and levers.tsv (CI runs it on the committed files; with the local registry it also finds rows of matched functions)
 
 A function is left out of the work queues, searches and waves for one of these reasons, checked in this order:
 
@@ -15,7 +15,7 @@ A function is left out of the work queues, searches and waves for one of these r
      `semantics` and `fpu` hold the one line of what the function computes, for a later port (AGENTS.md "Blockers get one line of semantics").
   2. `config/us/blockers.tsv` (`make blockers`): the permanent blockers found from the instructions (VU0, MMI, COP0, system, remnant). Derived, never
      copied into function_status.tsv.
-  3. the run history (`history.py`, local): at least 20 runs over 3 arms and none better in the last 15 gets `exhausted`, computed when asked. It is
+  3. the run history (`history.py`, local): an open function with at least 20 runs over 3 arms and its registry best unchanged for 15 runs gets `exhausted`, computed when asked. It is
      a measure of effort, not proof, and is never written to a committed file.
 
 `config/matching/levers.tsv` lists the findings that may unlock soft rows: an id, a date, the classes it applies to, the finding and its evidence.
@@ -34,6 +34,7 @@ STATUS = os.path.join(ROOT, 'config', 'matching', 'function_status.tsv')
 LEVERS = os.path.join(ROOT, 'config', 'matching', 'levers.tsv')
 BLOCKERS = os.path.join(ROOT, 'config', 'us', 'blockers.tsv')
 NOTES = os.path.join(ROOT, 'data', 'matching', 'notes')
+FUNCTIONS = os.path.join(ROOT, 'data', 'matching', 'functions.tsv')
 FIELDS = ['address', 'name', 'kind', 'class', 'reason', 'evidence', 'unlock', 'reviewed', 'semantics', 'fpu']
 LEVER_FIELDS = ['id', 'date', 'applies_to', 'finding', 'evidence', 'measured']
 KINDS = ('hard', 'helper', 'soft')
@@ -42,12 +43,13 @@ DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 
 def configure(root):
     """Points the module at another repository root (the tests build a temporary one)."""
-    global ROOT, STATUS, LEVERS, BLOCKERS, NOTES
+    global ROOT, STATUS, LEVERS, BLOCKERS, NOTES, FUNCTIONS
     ROOT = root
     STATUS = os.path.join(root, 'config', 'matching', 'function_status.tsv')
     LEVERS = os.path.join(root, 'config', 'matching', 'levers.tsv')
     BLOCKERS = os.path.join(root, 'config', 'us', 'blockers.tsv')
     NOTES = os.path.join(root, 'data', 'matching', 'notes')
+    FUNCTIONS = os.path.join(root, 'data', 'matching', 'functions.tsv')
 
 
 def read_table(path):
@@ -91,10 +93,10 @@ def note(address):
     return path if os.path.exists(path) else None
 
 
-def blocked(address, status=None, blocker_table=None, history=None, lever=None, known=None):
+def blocked(address, status=None, blocker_table=None, history=None, lever=None, known=None, floors=None):
     """Why this function is not taken by default, or None: {'source', 'kind', 'class', 'reason', 'unlock'}.
-    `lever` is a lever id: soft rows due for it are let through. `status`, `blocker_table`, `history` (history.read_rows()) and `known` (levers())
-    may be passed when asking about many functions."""
+    `lever` is a lever id: soft rows due for it are let through. `status`, `blocker_table`, `history` (history.read_rows()), `known` (levers())
+    and `floors` (history.registry_best()) may be passed when asking about many functions."""
     status = rows() if status is None else status
     row = status.get(address)
     if row:
@@ -108,15 +110,21 @@ def blocked(address, status=None, blocker_table=None, history=None, lever=None, 
     if history is not None:
         sys.path.insert(0, HERE)
         import history as history_module
-        reason = history_module.exhausted(address, history)
+        reason = history_module.exhausted(address, history, floors)
         if reason:
             return {'source': 'history', 'kind': 'soft', 'class': 'exhausted', 'reason': reason,
                     'unlock': 'a measured lever for this function\'s difference (levers.tsv), or a new reading of retail\'s structure; reordering is not one'}
     return None
 
 
+def matched():
+    """The addresses the local registry (data/matching/functions.tsv, not committed) holds as matched; empty without it."""
+    return {int(row['address'], 16) for row in read_table(FUNCTIONS) if row['status'] == 'matched'}
+
+
 def problems():
-    """[message] about function_status.tsv and levers.tsv that CI can know from committed files alone."""
+    """[message] about function_status.tsv and levers.tsv. Most come from the committed files alone (CI runs them); a row for a function the local
+    registry holds as matched is found only where data/matching/functions.tsv exists."""
     found = []
     if not os.path.exists(STATUS):
         return [f'{os.path.relpath(STATUS, ROOT)} is missing']
@@ -151,6 +159,8 @@ def problems():
             found.append(f"{label}: reviewed {row['reviewed']!r} is not YYYY-MM-DD")
         if address in permanent and row['kind'] == 'hard':
             found.append(f'{label}: already in config/us/blockers.tsv ({permanent[address]}): the permanent blockers are derived, not copied here')
+    for address in sorted(seen & matched()):
+        found.append(f'0x{address:06X}: matched in the registry, delete its row')
     for identifier, lever in known.items():
         if not DATE.match(lever['date']):
             found.append(f"lever {identifier}: date {lever['date']!r} is not YYYY-MM-DD")

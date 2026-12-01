@@ -9,7 +9,7 @@ searches) ask the same module (`scripts/matching/status.py`), so a rule lives on
 | :--- | :--- | :--- |
 | `config/matching/function_status.tsv` | committed | one row per function someone measured or read: `kind`, `class`, `reason`, `evidence`, `unlock`, `reviewed`, and for hard rows one line of `semantics` (and `fpu`) |
 | `config/us/blockers.tsv` | committed, derived (`make blockers`) | the permanent blockers found from the instructions: VU0, MMI, system, remnant. Never copied into function_status.tsv (`make check` fails on a duplicate) |
-| `data/matching/history.tsv` | local | one row per function distilled from every run: tries, arms, best score, tries since the best, runs that scored 0 |
+| `data/matching/history.tsv` | local | one row per function distilled from every run: tries, arms, the lowest score ever logged (information only), the registry best last seen and the tries since it improved, runs that scored 0 |
 | `data/matching/notes/<ADDRESS>.md` | local | free-form notes; `claim.py init` prints the path of one before queueing |
 
 `kind` in function_status.tsv:
@@ -18,7 +18,7 @@ searches) ask the same module (`scripts/matching/status.py`), so a rule lives on
 - `helper`: needs a shared helper of `include/ps2inline.h` or `include/vu0inline.h` that does not exist yet. Adding one unlocks it.
 - `soft`: a measured give-up (`class` `tie` for a register or scheduling tie, `toolchain` for a compiler or assembler limit). `unlock` says what would justify a retry.
 
-A function whose history shows at least 20 runs over 3 arms and none better in the last 15 is `exhausted`. That is computed when asked and never
+An open function whose history shows at least 20 runs over 3 arms, with the best score of the registry (`data/matching/functions.tsv`) unchanged for the last 15 runs, is `exhausted`. The best that decides is the registry's, which is rejudged after a toolchain change: the lowest score in the log (`best` in history.tsv) can come from an old toolchain, a wrong-call draft or a banned construct, and re-judging the best draft is not progress. A near miss only counts once it is recorded (`try.py --record`, or a landing). That is computed when asked and never
 stored: it measures effort, not proof (`UpdateAsegaIeaCur` matched after 289 runs once a structural change was found), so the way past it is a
 named finding, as for any other wall.
 
@@ -38,7 +38,7 @@ function through, as before, and the finding goes in the commit.
 - A function ends NEAR after its bound: add a `soft` row (`class`, `reason`, `evidence`, `unlock`, today's date as `reviewed`). A blocker that
   needs a helper gets `helper`; one that stays assembly gets `hard` and its line of semantics, noting PS2 FPU behaviour where results depend on it.
 - A function is retried and fails: update its `reviewed` date, so a later lever is measured against that attempt.
-- A function matches: delete its row.
+- A function matches: delete its row (`make status-check` finds the rows of matched functions where the local registry exists).
 - `make check` runs `status.py check` on the committed files: columns, kinds, an `unlock` on every soft row, no duplicate of blockers.tsv, lever fields.
 
 ## Run history
@@ -49,7 +49,9 @@ function through, as before, and the finding goes in the commit.
 ```
 .venv/bin/python scripts/matching/history.py update     # fold new lines into history.tsv (incremental: history.meta holds the offset)
 .venv/bin/python scripts/matching/history.py compact    # update, gzip the log to work/matching/archive/, keep the lines something reads
+
 .venv/bin/python scripts/matching/history.py show 0x1B6CC0
+.venv/bin/python scripts/matching/history.py rebuild work/matching/archive/runs-<stamp>.log.gz   # redo history.tsv from a full archived log
 ```
 
 `compact` keeps every line of a wave under the current toolchain fingerprint (what `claim.py status`, `verify` and `land` read), each new best score,

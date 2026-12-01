@@ -1080,7 +1080,7 @@ class ClaimTests(unittest.TestCase):
 
     def test_a_function_the_history_calls_exhausted_is_not_queued_unless_an_unlock_is_named(self):
         self.one_near_miss()
-        self.write('data/matching/history.tsv', '\t'.join(history.FIELDS) + '\n0x100000\t120\ta,b,c\t1\t2\t7\t1\tkept/a.cpp\tnow\t119\t0\n')
+        self.write('data/matching/history.tsv', '\t'.join(history.FIELDS) + '\n0x100000\t120\ta,b,c\t1\t2\t7\t1\tkept/a.cpp\tnow\t119\t2\t0\n')
         self.assertEqual(self.queue_after(), [])
         self.assertEqual(self.queue_after(unlock='commit abc'), [0x100000])
 
@@ -3039,6 +3039,10 @@ class HistoryTests(unittest.TestCase):
         with open(history.RUNS_LOG, 'w', encoding='utf-8') as handle:
             handle.writelines(lines)
 
+    def write_registry(self, status_name='tried', best='9'):
+        with open(history.FUNCTIONS, 'w', encoding='utf-8') as handle:
+            handle.write('address\tname\tsize\tstatus\tbest\ttries\tsource\tname_source\toption_name\n' + f'0x000100\tf\t64\t{status_name}\t{best}\t1\t\t\t\n')
+
     def test_update_counts_each_line_once(self):
         self.write_log([self.run_line(1, 'S1-a', 0x100, 9, 'aa'), self.run_line(2, 'S1-b', 0x100, 5, 'bb')])
         self.assertEqual(history.update(), 2)
@@ -3047,18 +3051,40 @@ class HistoryTests(unittest.TestCase):
             handle.write(self.run_line(3, 'S2-a', 0x100, 5, 'cc'))
         self.assertEqual(history.update(), 1)
         summary = history.summarize(0x100)
-        self.assertEqual((summary['tries'], summary['arms'], summary['best'], summary['since_best']), (3, 2, 5, 1))
+        self.assertEqual((summary['tries'], summary['arms'], summary['best'], summary['since_floor']), (3, 2, 5, 3))
 
-    def test_a_function_is_exhausted_after_enough_runs_without_progress(self):
-        lines = [self.run_line(1, f'S{number % 3}-a', 0x100, 9 if number else 7, f'{number:02x}') for number in range(25)]
-        self.write_log(lines)
+    def test_a_function_is_exhausted_after_enough_runs_without_the_registry_best_improving(self):
+        self.write_registry()
+        self.write_log([self.run_line(number, f'S{number % 3}-a', 0x100, 9, f'{number:02x}') for number in range(25)])
         history.update()
-        self.assertIn('25 runs over 3 arms', history.exhausted(0x100))
+        self.assertIn('25 runs over 3 arms, registry best 9', history.exhausted(0x100))
 
-    def test_a_function_that_reached_zero_is_not_exhausted(self):
+    def test_rejudging_the_best_draft_is_not_progress(self):
+        self.write_registry(best='9')
+        self.write_log([self.run_line(number, f'S{number % 3}-a', 0x100, 9, 'same') for number in range(25)])
+        history.update()
+        self.assertNotEqual(history.exhausted(0x100), '')
+
+    def test_an_improved_registry_best_resets_the_count(self):
+        self.write_registry(best='9')
+        self.write_log([self.run_line(number, f'S{number % 3}-a', 0x100, 9, f'{number:02x}') for number in range(25)])
+        history.update()
+        self.write_registry(best='6')
+        history.update()
+        self.assertEqual(history.exhausted(0x100), '')
+        self.assertEqual(history.summarize(0x100)['since_floor'], 0)
+
+    def test_a_matched_function_is_never_exhausted(self):
+        self.write_registry(status_name='matched', best='0')
         self.write_log([self.run_line(number, f'S{number % 3}-a', 0x100, 0 if number == 1 else 9, f'{number:02x}') for number in range(30)])
         history.update()
         self.assertEqual(history.exhausted(0x100), '')
+
+    def test_a_history_best_from_another_toolchain_does_not_decide(self):
+        self.write_registry(best='21')
+        self.write_log([self.run_line(number, f'S{number % 3}-a', 0x100, 7 if number == 0 else 30, f'{number:02x}', 'old') for number in range(25)])
+        history.update()
+        self.assertIn('registry best 21', history.exhausted(0x100))
 
     def test_compaction_keeps_the_new_bests_and_the_current_runs_of_a_wave(self):
         os.makedirs(os.path.join(history.WAVES, 'W1'))
@@ -3133,6 +3159,13 @@ class StatusTests(unittest.TestCase):
         self.registry(self.row('0x100', kind='hard', cls='fragment'))
         self.write('config/us/blockers.tsv', 'address\tname\tsize\tkind\n0X100\tf\t8\tvu\n')
         self.assertTrue(any('already in config/us/blockers.tsv' in message for message in status.problems()))
+
+    def test_the_check_finds_a_row_for_a_function_the_local_registry_holds_as_matched(self):
+        self.registry(self.row('0x100'), self.row('0x200'))
+        self.assertEqual(status.problems(), [])
+        os.makedirs(os.path.join(self.directory, 'data', 'matching'))
+        self.write('data/matching/functions.tsv', 'address\tname\tsize\tstatus\tbest\ttries\tsource\tname_source\toption_name\n0x000100\tf\t8\tmatched\t0\t1\t\t\t\n')
+        self.assertEqual(status.problems(), ['0x000100: matched in the registry, delete its row'])
 
     def test_the_check_wants_an_unlock_on_a_soft_row_and_a_known_kind(self):
         self.registry(self.row('0x100', unlock=''), self.row('0x200', kind='weird'))

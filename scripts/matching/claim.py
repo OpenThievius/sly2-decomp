@@ -206,12 +206,13 @@ def init(arguments):
     if lever and lever not in function_status.levers():
         sys.exit(f'unknown lever {lever!r}: config/matching/levers.tsv lists {", ".join(sorted(function_status.levers())) or "none"}')
     if not arguments.unlock or lever:
-        status_rows, blocker_table, past, known = function_status.rows(), function_status.blockers(), history.read_rows(), function_status.levers()
+        status_rows, blocker_table, past, known, floors = (function_status.rows(), function_status.blockers(), history.read_rows(), function_status.levers(),
+                                                           history.registry_best())
         for address in sorted(queue):
-            why = function_status.blocked(address, status_rows, blocker_table, past, lever, known)
+            why = function_status.blocked(address, status_rows, blocker_table, past, lever, known, floors)
             if why:
                 print(f'skipped 0x{address:06X} {names[address]}: {why["kind"]} / {why["class"]} ({why["reason"]}); unlock needs: {why["unlock"]}')
-        queue = [a for a in queue if not function_status.blocked(a, status_rows, blocker_table, past, lever, known)]
+        queue = [a for a in queue if not function_status.blocked(a, status_rows, blocker_table, past, lever, known, floors)]
     for address in queue:
         path = function_status.note(address)
         if path:

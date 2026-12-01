@@ -55,14 +55,14 @@ def _cached(loader):
     return get
 
 
-STATUS_ROWS, BLOCKER_ROWS, HISTORY_ROWS = _cached(status.rows), _cached(status.blockers), _cached(history.read_rows)
+STATUS_ROWS, BLOCKER_ROWS, HISTORY_ROWS, FLOORS = _cached(status.rows), _cached(status.blockers), _cached(history.read_rows), _cached(history.registry_best)
 
 
 def skipped(address):
     """The reason a function is left out of a search, or None. `address` is an int or a hex string."""
     address = int(address, 16) if isinstance(address, str) else address
     if not os.environ.get('SEARCH_INCLUDE_WALLS'):
-        why = status.blocked(address, STATUS_ROWS(), BLOCKER_ROWS(), HISTORY_ROWS())
+        why = status.blocked(address, STATUS_ROWS(), BLOCKER_ROWS(), HISTORY_ROWS(), floors=FLOORS())
         if why and why['source'] != 'blockers.tsv':
             return f"wall ({why['kind']} / {why['class']}): {why['reason']}"
     reason = table(SUSPECTS, 'reason').get(address)
