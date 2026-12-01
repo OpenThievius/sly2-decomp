@@ -1,4 +1,7 @@
 #include "shd.h"
+#ifndef __mips__
+#define QW QW_CLASS /* host: types.h may already be in (a forced include) and hold the name for its typedef; the class takes another */
+#endif
 struct QW;
 
 

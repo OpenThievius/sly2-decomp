@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// GCC 2.95's setjmp/longjmp exception runtime (libgcc's __sjthrow family): a handler chain node holds the next node, its cleanup list
+// and, from word 2, the jump buffer of __builtin_setjmp. A host has no __builtin_setjmp on its target and its own C++ exceptions, so
+// nothing it compiles registers such nodes; its form keeps the semantics with <setjmp.h>, the jump buffer at the same place (word 2),
+// for a host runtime that registers nodes with setjmp and gives each room for a jmp_buf.
+#ifndef __mips__
+#include <setjmp.h>
+#endif
 extern "C" {
 struct EhContext {
     void *pad0;
@@ -17,7 +24,11 @@ void func_0023E618(void) {
         void **buffer = (void **)store;
         buffer[1] = 0;
         buffer[0] = (void *)*handlerChain;
+#ifdef __mips__
         if (!__builtin_setjmp((void **)&buffer[2])) {
+#else
+        if (!setjmp(*(jmp_buf *)&buffer[2])) { /* host: store has room for a jmp_buf after its two words */
+#endif
             *handlerChain = buffer;
             while (cleanup[0] != 0) {
                 void (*function)(void *, int) = (void (*)(void *, int))cleanup[0][1];

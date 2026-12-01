@@ -50,11 +50,21 @@ struct PairHandle {
         }
     }
 };
+#ifdef __mips__
 extern "C" CRef RefOpMap(int carg, CRef *aref, CFrame *pframe) return result
 {
+#else
+extern "C" CRef RefOpMap(int carg, CRef *aref, CFrame *pframe)
+{
+    CRef result; /* host: g++'s named return value as a local returned on every path (NRVO builds it in the return slot, as retail's does) */
+#endif
     if (aref[1].tagk == 0) {
         CRef_CopyConstruct(&result, &aref[1]);
+#ifdef __mips__
         return;
+#else
+        return result;
+#endif
     }
     CPair *tail;
     CRef *prefCallee;
@@ -79,5 +89,9 @@ extern "C" CRef RefOpMap(int carg, CRef *aref, CFrame *pframe) return result
         tail = t;
     }
     CRef_ConstructPair(&result, holder.p->ref.pv);
+#ifdef __mips__
     return;
+#else
+    return result;
+#endif
 }

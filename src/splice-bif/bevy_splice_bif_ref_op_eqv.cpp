@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cref.h"
 struct CFrame;
+#ifdef __mips__
 extern "C" CRef bevy_splice_bif_ref_op_eqv(int cref, CRef *aref, CFrame *pframe) return ref
 {
+#else
+extern "C" CRef bevy_splice_bif_ref_op_eqv(int cref, CRef *aref, CFrame *pframe)
+{
+    CRef ref; /* host: g++'s named return value as a local returned at the end (NRVO builds it in the return slot, as retail's does) */
+#endif
     CRef *refB = aref + 1;
     int f;
     if (aref->m_tagk != refB->m_tagk) {
@@ -33,4 +39,7 @@ extern "C" CRef bevy_splice_bif_ref_op_eqv(int cref, CRef *aref, CFrame *pframe)
     }
     ref.m_tag.m_n = f;
     ref.m_tagk = TAGK_Bool;
+#ifndef __mips__
+    return ref;
+#endif
 }
