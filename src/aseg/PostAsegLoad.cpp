@@ -7,13 +7,13 @@ extern "C" {
 void PostLoLoad();
 void QueueSwCallback(SW *, ASEG *, u64, int);
 extern SW B_003DD490;
-extern const UL RO_002A46C8;
+extern const UL D_002A46C8;
 void PostAsegLoad(ASEG *paseg)
 {
     PostLoLoad();
     int count = paseg->field_0xB0;
     if (count != 0) {
-        QueueSwCallback(&B_003DD490, paseg, RO_002A46C8.v, count);
+        QueueSwCallback(&B_003DD490, paseg, D_002A46C8.v, count);
     }
 }
 }

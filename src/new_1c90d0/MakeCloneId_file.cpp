@@ -295,12 +295,12 @@ extern "C" void QueueSwCallbackOnce(char *, CLONEPOOL *, u64, int);
 
 extern "C" void func_001A6178(LO *plo);
 
-extern "C" const UL RO_002A77C0;
+extern "C" const UL D_002A77C0;
 
 extern "C" void ClonePool_AddLoGrfEntry(CLONEPOOL *ppool) {
     func_001A6178(ppool);
     if (ppool->fixed == 0) {
-        QueueSwCallbackOnce(B_003DD490, ppool, RO_002A77C0.v, 0);
+        QueueSwCallbackOnce(B_003DD490, ppool, D_002A77C0.v, 0);
     }
 }
 

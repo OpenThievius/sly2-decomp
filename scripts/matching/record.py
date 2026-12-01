@@ -47,6 +47,10 @@ VOLATILE_OK = re.compile(r'volatile-ok:\s*\S')
 # after sly1-decomp's func_0013A498 ruling of 2026-11-12): RenderGlobsetTree's culling microprogram (vcallms 0x1C0) reads fixed $vf10 to $vf17.
 # The address is part of the pattern, so no other function can use the marker (docs/contributing/exceptions.md).
 VCALLMS_ABI_OK = re.compile(r'vcallms-abi-ok:\s*0x1D5808\b', re.IGNORECASE)
+# The two statements of that microprogram's call: `asm volatile("vcallms 0x1c0" : : "j"(...))` and `asm volatile("cfc2.i $0, $vi0" : "=j"(...))`.
+# A statement on a line carrying the marker, whose first string is exactly one of these, is not flagged as inline asm; any other asm, on that line or
+# elsewhere, is (Theo, 2026-12-01: the 2026-11-15 exception names the vcallms as the consumer of the pinned registers, so the call itself is covered).
+VCALLMS_STATEMENT = re.compile(r'\s*(?:vcallms\s+0x1[cC]0|cfc2\.i\s+\$0\s*,\s*\$vi0)\s*')
 BANNED = [
     ('volatile', re.compile(r'(?<!asm )(?<!asm\t)(?<!__asm__ )(?<!__asm__\t)\bvolatile\b')),  # not the `asm volatile` of a statement: the inline asm check covers those
     ('register pin', re.compile(r'\bregister\b[^;]*\basm\b|\basm\s*\(\s*"\$')),
@@ -79,6 +83,10 @@ def scan(text):
     for match in ASM_STATEMENT.finditer(code):
         if 'sqrt.s' not in code[match.start():match.start() + 200]:
             number = code.count('\n', 0, match.end()) + 1
+            if VCALLMS_ABI_OK.search(lines[number - 1].partition('//')[2]):
+                first_string = re.search(r'"((?:[^"\\]|\\.)*)"', code[match.end():])
+                if first_string and VCALLMS_STATEMENT.fullmatch(first_string.group(1)):
+                    continue
             found.append((number, 'inline asm', lines[number - 1].strip()[:100]))
     return found
 

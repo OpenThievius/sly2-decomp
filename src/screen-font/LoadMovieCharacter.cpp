@@ -49,7 +49,7 @@ void QueueSwCallback(void *, BLOT *, s64, void *);
 extern int D_002C40A4;
 extern char B_003DD490[];
 extern char g_2a2e10[];
-extern const B8 RO_002A8B08;
+extern const B8 D_002A8B08;
 extern char VU1_ENTRY_650[], VU1_ENTRY_140[];
 }
 static inline void *PvAllocStackClear(int cb)
@@ -191,7 +191,7 @@ void LoadMovieCharacter(BLOT *const pblot, Bis *pbis, void *owner, int cchar, ch
             DMAS_DetachCopy(&vifs2, (SLOTHEAP *)pblot->palloc, &pchar->u.i[2], 0, &pchar->u.i[3]);
         } else {
             DMAS_DetachCopy(&vifs2, (SLOTHEAP *)pblot->palloc, &pchar->u.i[1], 0, &pchar->u.i[2]);
-            QueueSwCallback(B_003DD490, pblot, ((const PL *)&RO_002A8B08)->v, pchar);
+            QueueSwCallback(B_003DD490, pblot, ((const PL *)&D_002A8B08)->v, pchar);
         }
         break;
     }

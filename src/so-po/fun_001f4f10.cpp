@@ -3,9 +3,9 @@ struct PMF { s64 v; } __attribute__((packed));
 #include "so.h"
 #include "oxa.h"
 extern "C" char B_003DD490[];
-extern PMF RO_002A8278;
+extern PMF D_002A8278;
 extern "C" void QueueSwCallbackOnce(char *, SO *, s64, int);
-#define PM (RO_002A8278.v)
+#define PM (D_002A8278.v)
 
 void func_001F4F10(SO *so)
 {

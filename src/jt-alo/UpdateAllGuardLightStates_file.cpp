@@ -28,11 +28,11 @@ extern "C" s32 RO_002A5F9F;
 
 struct UL { u64 v; } __attribute__((packed));
 
-extern "C" char RO_002A5F98[];
+extern "C" char D_002A5F98[];
 
 extern "C" void func_0018E3A0(s32 arg0) {
     JT_OnPoActive();
-    QueueSwCallbackOnce(&B_003DD490_18E3A0, arg0, ((UL *)RO_002A5F98)->v, 0);
+    QueueSwCallbackOnce(&B_003DD490_18E3A0, arg0, ((UL *)D_002A5F98)->v, 0);
 }
 
 extern "C" {
