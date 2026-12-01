@@ -179,7 +179,7 @@ def main():
     left_out = [row for row in rows if search_guard.skipped(int(row['address'], 16))]
     rows = [row for row in rows if row not in left_out]
     if left_out:
-        print(f'{len(left_out)} functions left out (config/matching/walls.tsv, boundary suspects)')
+        print(f'{len(left_out)} functions left out (config/matching/function_status.tsv, run history, boundary suspects)')
     rows = [row for row in rows if regions(open(os.path.join('nonmatching', row['file']), encoding='utf-8').read().split('\n'))]
     os.makedirs(arguments.out, exist_ok=True)
     improved = matched = 0

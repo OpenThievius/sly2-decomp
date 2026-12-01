@@ -321,7 +321,7 @@ matched bytes or what counts as matched ([PRESERVATION_AND_PORT.md](PRESERVATION
      is left among the open functions (no group over 12 by module, name or size); reorder-mode assembly for the SDK range
      (negative, 2026-11-09).
    - A worker that meets a permanent blocker reports
-     one line of what it computes (`SKIP wall <semantics>`); the lead records it in `config/matching/walls.tsv`, with a note on
+     one line of what it computes (`SKIP wall <semantics>`); the lead records it in `config/matching/function_status.tsv`, with a note on
      PS2 FPU behaviour (no denormals, infinities or NaNs) where the result depends on it.
 6. Done 2026-11-11 (maintainer ruling, PR #45 and the waves after it): framed blockers with at most 5% VU0, MMI and system
    instructions are inline functions (`config/us/inline_functions.tsv`, 75 found), counted as to-do and matched with the shared helpers of
@@ -422,7 +422,7 @@ Waves yield about 20 bytes per claimed function. What moved the number: loop5, `
 - Status 2026-11-15: `MultiplyUnsignedWide` (libgcc's `umul_ppmm`, one `multu`) landed in `ps2inline.h`; it gives retail's `multu`, `mfhi`, `mflo` in all four 64-bit division functions. `__divdi3` and `__udivdi3` match (the second only with `sony29-01`, now in `config/us/sony_gcc29_01.txt`): matched code 71.95% to 72.23%, 5586 to 5588 functions. `__moddi3` (7) and `__umoddi3` (4) keep an unused 0x20 of frame that nothing accesses; `__umoddi3`'s tail is a split epilogue (`func_0023D32C`).
 - Eight SDK near misses ran as single waves: `func_002542B8` 1 (one rodata link word), `func_002358A0` 2, `sceMpegInit` 2, `func_00235780` 2 (with `sony29`), `func_002540B0` 6. Four of them end on an unfilled delay slot where retail filled it; the volatile-store-in-delay-slot wall of stage 2 is the likely common cause.
 - Status 2026-11-16: seven more landed as single waves (`S5-<addr>`): `__ieee754_log`, `func_0024D5E8` (7,592 bytes, libmpeg PES header reader), `func_0024FC58`, `func_002358A0`, `func_002542B8`, `__moddi3`, `__umoddi3`. Matched code 72.23% to 73.31%, 5588 to 5594 functions. `__moddi3` and `__umoddi3` need `sony29-01` (the unused 0x20 frame goes away); `__umoddi3`'s split epilogue is a `merges.tsv` row; `func_0024D5E8` joins `sony_gcc29.txt`. `func_002358A0` was not the delay-slot wall: `return fixed >> 32` after merged `<< 32` tails lets gcc fill the `jr` slot (a single-instruction step); `(int)` of a long compiles to a two-instruction truncate and leaves the slot empty. `func_002542B8`'s one word was a second anonymous rodata table: copy the table from the existing `D_002AC838` global instead of a local initialiser. Also fixed: a statement swap from `make search` had broken `__udivdi3` (8); restored.
-- Walls (measured, `config/matching/walls.tsv`): `func_002540B0` (6), `sceMpegInit` (2), `func_00235780` (2), `func_0024C670` (12, plus a v0/v1 swap). Retail puts a constant-address store in a delay slot; Sony's gcc reorg never puts a volatile store there, a plain one folds to the `$at` form, and neither assembler swaps it in. Same class: `0x24C4B0`, `0x2539D0`.
+- Walls (measured, `config/matching/function_status.tsv`): `func_002540B0` (6), `sceMpegInit` (2), `func_00235780` (2), `func_0024C670` (12, plus a v0/v1 swap). Retail puts a constant-address store in a delay slot; Sony's gcc reorg never puts a volatile store there, a plain one folds to the `$at` form, and neither assembler swaps it in. Same class: `0x24C4B0`, `0x2539D0`.
 - Resolved 2026-11-16: `make unit` had reported `__udivdi3` from assembly although `try.py` scored 0: `link_image.py` held it back from a stale `build/image/seed.json` (run it with `--fresh` after a repair). The same unit check also surfaced five more functions that never became link candidates (`build/image/skipped.tsv`); all 5,601 matched functions now link from C.
 - Left: nothing in the SDK range except the walls above and the libm drafts of stage 2.
 
@@ -431,7 +431,7 @@ Waves yield about 20 bytes per claimed function. What moved the number: loop5, `
 - Status 2026-11-16: `__throw` (0x23EE78) noted as the same unwind-and-jump wall as `__rethrow`. `func_0021BD18`: the draft's 32 uses raw asm; the helper rewrite (`DotProduct`, `ScaleAddX`, `VectorFromFloat`) scores 71 to 101 (extra saved registers, frame 0x8C0 against 0x8A0), noted. `FireExplsExplso` (0x15C690, 14 VU0 words of 273) still has no draft.
 
 - What is left after stages 1 to 5 is a permanent wall.
-- Each gets one line of semantics in `config/matching/walls.tsv` (PS2 FPU behaviour where it matters).
+- Each gets one line of semantics in `config/matching/function_status.tsv` (PS2 FPU behaviour where it matters).
 - Report these as walls. Do not count equivalent C.
 
 Expected ceiling: the 90s of the C-expressible code, not 100%. Stage 6 decides the number.

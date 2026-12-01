@@ -65,7 +65,7 @@ sigs: ## Return types of the callees of the near misses scoring MIN to MAX, read
 	.venv/bin/python scripts/matching/callee_sigs.py build
 	.venv/bin/python scripts/matching/callee_sigs.py sweep --min-score $(MIN) --max-score $(MAX) --jobs $(JOBS) --write
 
-search: ## Everything in order: boundary-suspects, sigs, fix-stack, permute-stores, adopt, rules (MIN, MAX, BUDGET, JOBS apply); then register matches with try.py --record. A rewrite that adds a banned construct, a cleanup problem or a review warning is not written (search_guard.py); config/matching/walls.tsv lists what is left out
+search: ## Everything in order: boundary-suspects, sigs, fix-stack, permute-stores, adopt, rules (MIN, MAX, BUDGET, JOBS apply); then register matches with try.py --record. A rewrite that adds a banned construct, a cleanup problem or a review warning is not written (search_guard.py); config/matching/function_status.tsv lists what is left out
 	$(MAKE) boundary-suspects
 	$(MAKE) sigs
 	$(MAKE) fix-stack
@@ -125,7 +125,7 @@ readme: ## Rewrite the progress table of README.md from progress/*/report.json
 host-aliases: ## Rewrite config/us/host_aliases.tsv (the gcc 2.95 names of matched functions, split for a host port) from src/MANIFEST.tsv
 	python3 -I scripts/host_aliases.py
 
-check: compile-scripts lint lint-shell links test repo-check host-headers pal-check cleanup commits ## The public CI checks, locally
+check: compile-scripts lint lint-shell links test repo-check host-headers pal-check status-check cleanup commits ## The public CI checks, locally
 
 # The base of the branch checks: origin/main when it exists, else main. A local main left behind by a squash merge would list the merged commits
 # (and GitHub's Co-authored-by trailer on the squash commit) as this branch's own.
@@ -142,6 +142,9 @@ repo-check: ## No game data or proprietary material, licence headers (tests/chec
 
 lint: ## ruff: syntax errors and undefined names in the scripts
 	.venv/bin/ruff check .
+
+status-check: ## config/matching/function_status.tsv and levers.tsv are well formed (no executable or local data needed)
+	python3 -I scripts/matching/status.py check
 
 pal-check: ## The committed PAL data is current: every matched function has a PAL status row, the PAL report matches (no executable needed)
 	python3 -I scripts/pal_report.py --check

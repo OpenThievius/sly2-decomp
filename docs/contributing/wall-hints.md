@@ -1,7 +1,7 @@
 # Hints for the walls
 
 Written 2026-11-20 after wave Z29. These are **hypotheses to test, not findings**: a lever becomes a finding only when it takes a function of
-the class to 0 against a control (`config/matching/walls.tsv`, `unlock` column; AGENTS.md "Never attempt a walled function"). Use this page to
+the class to 0 against a control (`config/matching/function_status.tsv`, `unlock` column; AGENTS.md "Never attempt a walled function"). Use this page to
 pick what to try first when a wave on walls is unlocked; `claim.py init --unlock '<finding>'` queues them.
 
 ## Tie walls (102)
@@ -28,7 +28,7 @@ Levers that took a near miss to 0 or closer in waves Z23 to Z29 (details in matc
 
 ## "Exhausted" walls (90)
 
-`classify_walls.py` labels these from run counts, which is unreliable: `UpdateAsegaIeaCur` (289 logged runs) and `FillScreenRect` (183) matched
+The run history labels these (`history.py`: 100 runs over 3 arms, 75 since the last progress), which is unreliable: `UpdateAsegaIeaCur` (289 logged runs) and `FillScreenRect` (183) matched
 once a structural change was found with the dumps. Re-triage them with the list above: one worker per function, a bound of 6 to 12 runs, no
 off-log compiles, the ones at score 30 or lower first. A new reading of retail's block structure (a type, a field, an inline, a callee
 signature) is the unlock the walls name.

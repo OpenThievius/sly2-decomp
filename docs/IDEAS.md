@@ -268,7 +268,7 @@ not "the idea is wrong". Reports and variants: `work/scratch/c9/ideas/S1..S6`, `
   named stride, member against offset for reloads, a goto back edge with a real second use (diagnostic only: score 32 to 100).
 - **Stale, close or rewrite:** the second-stage splat helper (premise gone: `VectorFromFloats3` exists), the FromFloats ruling (done
   2026-11-15), `ReadCop0Status` (no user in game code), "46 near misses" in the classification item (38 by a fresh measure).
-- **Still open:** the tie-wall mechanism table (docs: config/matching/walls.tsv evidence columns), `flag_sweep.py` over the 44 near misses,
+- **Still open:** the tie-wall mechanism table (docs: config/matching/function_status.tsv evidence columns), `flag_sweep.py` over the 44 near misses,
   `0x1BDA00` as a per-file movables decision, the `const` pointer lever on the hi-only class (the one reached 0 only with a padded local type).
 - **Tools:** `tsearch.py` and `sitesearch.py` (docs/contributing/search-tools.md). A batch over the 27 searchable unwalled near misses
   improved 14 (best: `0x221A18` 34 to 15, `0x217058` 45 to 27) and reached no valid 0; the tie walls did not move.

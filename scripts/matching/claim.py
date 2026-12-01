@@ -195,13 +195,28 @@ def init(arguments):
     for address in sorted(blocked):
         print(f'skipped 0x{address:06X} {names[address]}: permanent blocker (VU0, MMI, COP0 or hand-written: config/us/blockers.tsv)')
     queue = [a for a in queue if a not in blocked]
-    # walled functions (config/matching/walls.tsv) are not queued without a named finding that unlocks them (AGENTS.md "Never attempt a walled function")
-    walls_path = os.path.join(LAB, 'config/matching/walls.tsv')
-    walls = {int(row['address'], 16): row for row in csv.DictReader(open(walls_path, encoding='utf-8'), delimiter='\t')} if os.path.exists(walls_path) else {}
-    if not arguments.unlock:
-        for address in sorted(a for a in queue if a in walls):
-            print(f'skipped 0x{address:06X} {names[address]}: wall ({walls[address]["class"]}); unlock needs: {walls[address]["unlock"]}')
-        queue = [a for a in queue if a not in walls]
+    # functions with a status (config/matching/function_status.tsv: hard, helper or soft rows) or a history that says exhausted (history.py) are not
+    # queued without a named finding that unlocks them (AGENTS.md "Never attempt a walled function"); `--unlock lever:<id>` lets through the soft rows
+    # a measured lever of levers.tsv makes due, any other `--unlock '<finding>'` lets everything through
+    import history
+    import status as function_status
+    history.configure(LAB)
+    function_status.configure(LAB)
+    lever = arguments.unlock[len('lever:'):] if arguments.unlock and arguments.unlock.startswith('lever:') else None
+    if lever and lever not in function_status.levers():
+        sys.exit(f'unknown lever {lever!r}: config/matching/levers.tsv lists {", ".join(sorted(function_status.levers())) or "none"}')
+    if not arguments.unlock or lever:
+        status_rows, blocker_table, past, known, floors = (function_status.rows(), function_status.blockers(), history.read_rows(), function_status.levers(),
+                                                           history.registry_best())
+        for address in sorted(queue):
+            why = function_status.blocked(address, status_rows, blocker_table, past, lever, known, floors)
+            if why:
+                print(f'skipped 0x{address:06X} {names[address]}: {why["kind"]} / {why["class"]} ({why["reason"]}); unlock needs: {why["unlock"]}')
+        queue = [a for a in queue if not function_status.blocked(a, status_rows, blocker_table, past, lever, known, floors)]
+    for address in queue:
+        path = function_status.note(address)
+        if path:
+            print(f'note 0x{address:06X} {names[address]}: read {os.path.relpath(path, LAB)} before spending compiles')
     os.makedirs(os.path.join(WAVES, arguments.wave), exist_ok=True)
     json.dump({'queue': queue, 'claims': {}, 'budget': arguments.budget}, open(state_path(arguments.wave), 'w'), indent=1)
     print(f'{arguments.wave}: {len(queue)} functions queued, budget {arguments.budget} runs each')
@@ -435,7 +450,7 @@ def main():
     sub.add_argument('--min-size', type=int, default=0)
     sub.add_argument('--max-size', type=int, default=1 << 30)
     sub.add_argument('--budget', type=int, default=12)
-    sub.add_argument('--unlock', help='queue walled functions (config/matching/walls.tsv) anyway: the finding that unlocks them, one line (cite a commit or doc)')
+    sub.add_argument('--unlock', help='queue walled and exhausted functions (config/matching/function_status.tsv, history.py) anyway: `lever:<id>` for the soft rows a measured lever of config/matching/levers.tsv makes due, else the finding that unlocks them, one line (cite a commit or doc)')
     sub = commands.add_parser('take')
     sub.add_argument('wave')
     sub.add_argument('worker')
