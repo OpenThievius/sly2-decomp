@@ -270,6 +270,17 @@ The pause menu (part 4) is a real class too: `PAUSEMENU` is a `BASIC` subclass w
 Not host-safe yet: the two other `OBJ` globals of `StaticInitMenus` are still plain records that get their vtable as data, so a host leaves them unconstructed (a null vptr):
 `B_003D9E80` is a meter (`D_002D8668`, `UpdateMeter`, two vtable halves: multiple inheritance) and `B_003DA0C0` a plain `BASIC` (`D_002CA490`, slot 6 `func_001143B0`).
 
+### Globals named inside another global (2026-12-01, issue 91)
+
+At retail an address inside an object has no name of its own; splat gave one to every address the code touches, so a word could be a global of its own in one source and a
+member of a struct in another. On a host each name is its own object. `config/us/aliased_globals.tsv` (`scripts/aliased_globals.py`; a snapshot, regenerate it with `--write`) lists
+every such pair found in `src/` (container, alias, offset, the sources that name the alias): 92 rows, 85 of them words of the world (`B_003DD490`: slot heaps, lists and counters named
+one by one). It is a lower bound: a container whose size the source does not show is not listed.
+
+Fixed: the thread ids (`THREADIDS`, `include/threadids.h`: `StartupFrame` started the render thread with the id of a variable nobody had written, which is why `FrameRenderLoop` never
+ran), the clock (`g_2ddf0c`, `g_2dded4` and `B_FLT_002DDEE0` are `g_2dded0.tReal`, `.dt` and `.field_0x10`: 22 sources and 7 whole files), the pause menu's pages (`B_003D9ED0.apage[depth - 1]`),
+the memory card menu's state and phase, the shop and job menu words and the memory card's state. Left: the 85 words of the world, `B_002DDF40` (two words), `g_2deb70`, and three SDK globals.
+
 ## On the port's side
 
 For OpenThievius, or whichever repository hosts the Sly 2 port:

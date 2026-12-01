@@ -49,6 +49,7 @@ import history  # noqa: E402
 import status  # noqa: E402
 import constructor_list  # noqa: E402
 import view_headers  # noqa: E402
+import aliased_globals  # noqa: E402
 import sitesearch  # noqa: E402
 import source_tree  # noqa: E402
 import tsearch  # noqa: E402
@@ -3198,6 +3199,32 @@ class ConstructorListTests(unittest.TestCase):
         self.assertEqual(len(rows), 210)
         with open(constructor_list.OUTPUT, encoding='utf-8') as handle:
             self.assertEqual(handle.read(), constructor_list.render(rows))
+
+
+class AliasedGlobalTests(unittest.TestCase):
+    def test_a_name_gives_its_retail_address(self):
+        self.assertEqual(aliased_globals.address_of('B_004425D4'), 0x4425D4)
+        self.assertEqual(aliased_globals.address_of('B_FLT_002DDEE0'), 0x2DDEE0)
+        self.assertEqual(aliased_globals.address_of('g_2ddf0c'), 0x2DDF0C)
+
+    def test_a_declared_size_comes_from_the_type_a_dimension_or_the_largest_index_used(self):
+        sizes = dict(aliased_globals.SCALAR_SIZES)
+        self.assertEqual(aliased_globals.declared_size('int', None, None, 'B_004425D0', '', sizes), 4)
+        self.assertEqual(aliased_globals.declared_size('int', None, '[8]', 'B_004425D0', '', sizes), 32)
+        self.assertEqual(aliased_globals.declared_size('int', None, '[]', 'B_004425D0', 'B_004425D0[4] = 1;', sizes), 20)
+        self.assertIsNone(aliased_globals.declared_size('int', None, '[]', 'B_004425D0', 'no index', sizes))
+        self.assertIsNone(aliased_globals.declared_size('UNKNOWN', None, None, 'B_004425D0', '', sizes))
+
+    def test_a_simple_local_struct_has_a_size_and_one_with_an_unknown_member_has_none(self):
+        sizes = dict(aliased_globals.SCALAR_SIZES)
+        aliased_globals.local_struct_sizes('struct TIDS { int startup; int render; };\nstruct BAD { MYSTERY pm; };', sizes)
+        self.assertEqual(sizes.get('TIDS'), 8)
+        self.assertNotIn('BAD', sizes)
+
+    def test_the_thread_ids_are_no_longer_aliased(self):
+        rows = aliased_globals.build()
+        self.assertFalse([row for row in rows if row['container'] == 'B_004425D0'])
+        self.assertFalse([row for row in rows if row['alias'] in ('g_2ddf0c', 'g_2dded4')])
 
 
 class ViewHeaderTests(unittest.TestCase):
