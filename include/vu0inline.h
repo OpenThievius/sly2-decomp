@@ -5,7 +5,7 @@
 #ifndef SLY2_VU0INLINE_H
 #define SLY2_VU0INLINE_H
 #include "types.h"
-
+#ifdef __mips__ /* the PS2 build: the helpers below; a host (no __mips__) gets their plain C forms after the #else */
 /* vadd.xyzw: the lane-wise sum of two quadwords */
 static inline QW VectorAdd(QW first, QW second)
 {
@@ -296,4 +296,359 @@ static inline QW GeneralFromVector(QW vector)
     return general;
 }
 
+#else /* !__mips__ */
+/* Host forms (a port's build: 64-bit, no __mips__). Plain C with the same names and results, never compiled into the PS2 image. A QW holds
+   four floats, lane x in bits 0-31 up to lane w in bits 96-127, as in a VU0 register; the host reads them with shifts, whatever its byte order.
+   vf0 is (0, 0, 0, 1). ACC and Q are locals here. A lane an instruction does not write keeps, on the PS2, whatever its destination register
+   held (GCC's choice): the host takes it from the first QW operand and the callers never read it. A float or word moved in with qmtc2.ni
+   (or lw) puts it in lane x; the other lanes, the rest of the general register on the PS2, are 0. Arithmetic is the host's IEEE single
+   precision, each product rounded before its sum (VU0's multiply-adds are not fused): VU0 has no denormals, infinities or NaNs, clamps
+   overflow to the largest float and rounds toward zero, so the lowest bit can differ, and a division by 0 gives an infinity here where
+   VU0 gives the largest float. */
+
+typedef struct HostVector4
+{
+    float lane[4]; /* x, y, z, w */
+} HostVector4;
+
+static inline HostVector4 HostVectorFromQuad(QW quad)
+{
+    HostVector4 vector;
+    int index;
+    for (index = 0; index < 4; index++)
+    {
+        u32 bits = (u32)((u128)quad >> (32 * index));
+        __builtin_memcpy(&vector.lane[index], &bits, sizeof(bits));
+    }
+    return vector;
+}
+
+static inline QW HostQuadFromVector(HostVector4 vector)
+{
+    u128 quad = 0;
+    int index;
+    for (index = 0; index < 4; index++)
+    {
+        u32 bits;
+        __builtin_memcpy(&bits, &vector.lane[index], sizeof(bits));
+        quad |= (u128)bits << (32 * index);
+    }
+    return (QW)quad;
+}
+
+/* a 32-bit word in lane x, the other lanes 0 */
+static inline QW HostQuadFromLowWord(u32 word)
+{
+    return (QW)(u128)word;
+}
+
+/* vadd.xyzw: the lane-wise sum */
+static inline QW VectorAdd(QW first, QW second)
+{
+    HostVector4 a = HostVectorFromQuad(first), b = HostVectorFromQuad(second);
+    int index;
+    for (index = 0; index < 4; index++)
+        a.lane[index] = a.lane[index] + b.lane[index];
+    return HostQuadFromVector(a);
+}
+
+/* vsub.xyzw: the lane-wise difference */
+static inline QW VectorSub(QW first, QW second)
+{
+    HostVector4 a = HostVectorFromQuad(first), b = HostVectorFromQuad(second);
+    int index;
+    for (index = 0; index < 4; index++)
+        a.lane[index] = a.lane[index] - b.lane[index];
+    return HostQuadFromVector(a);
+}
+
+/* x*x + y*y + z*z in lane x, summed (x*x + y*y) + z*z as ACC does; lanes y and z hold y*y and z*z, w is v's */
+static inline QW SquaredLength(QW v)
+{
+    HostVector4 a = HostVectorFromQuad(v);
+    float squareX = a.lane[0] * a.lane[0], squareY = a.lane[1] * a.lane[1], squareZ = a.lane[2] * a.lane[2];
+    float accumulator = squareX + squareY;
+    a.lane[0] = accumulator + squareZ;
+    a.lane[1] = squareY;
+    a.lane[2] = squareZ;
+    return HostQuadFromVector(a);
+}
+
+/* the square root of lane x in lane x. VU0's vsqrt takes the root of the magnitude (a negative input sets a flag, never a NaN), so the host
+   takes the root of |x| too. Lanes y, z, w are v's */
+static inline QW SqrtX(QW v)
+{
+    HostVector4 a = HostVectorFromQuad(v);
+    a.lane[0] = __builtin_sqrtf(__builtin_fabsf(a.lane[0]));
+    return HostQuadFromVector(a);
+}
+
+/* every lane of v times Q = 1 / divisor.x */
+static inline QW ScaleByReciprocalX(QW v, QW divisor)
+{
+    HostVector4 a = HostVectorFromQuad(v);
+    float quotient = 1.0f / HostVectorFromQuad(divisor).lane[0];
+    int index;
+    for (index = 0; index < 4; index++)
+        a.lane[index] = a.lane[index] * quotient;
+    return HostQuadFromVector(a);
+}
+
+/* every lane of v times s.x */
+static inline QW VectorScaleX(QW v, QW s)
+{
+    HostVector4 a = HostVectorFromQuad(v);
+    float scale = HostVectorFromQuad(s).lane[0];
+    int index;
+    for (index = 0; index < 4; index++)
+        a.lane[index] = a.lane[index] * scale;
+    return HostQuadFromVector(a);
+}
+
+/* lanes x and y of first times those of second; z and w are first's */
+static inline QW VectorMultiplyXy(QW first, QW second)
+{
+    HostVector4 a = HostVectorFromQuad(first), b = HostVectorFromQuad(second);
+    a.lane[0] = a.lane[0] * b.lane[0];
+    a.lane[1] = a.lane[1] * b.lane[1];
+    return HostQuadFromVector(a);
+}
+
+/* lane x plus lane y in lane x; y, z and w are v's */
+static inline QW SumXyInX(QW v)
+{
+    HostVector4 a = HostVectorFromQuad(v);
+    a.lane[0] = a.lane[0] + a.lane[1];
+    return HostQuadFromVector(a);
+}
+
+/* x*x' + y*y' in lane x; lane y holds y*y', z and w are first's */
+static inline QW DotProductXy(QW first, QW second)
+{
+    return SumXyInX(VectorMultiplyXy(first, second));
+}
+
+/* x*x + y*y in lane x */
+static inline QW SquaredLengthXy(QW v)
+{
+    return DotProductXy(v, v);
+}
+
+/* row0 * v.x + row1 * v.y + row2 * v.z + row3 in xyz, accumulated in that order; w is v's */
+static inline QW TransformPoint(QW v, QW row0, QW row1, QW row2, QW row3)
+{
+    HostVector4 point = HostVectorFromQuad(v);
+    HostVector4 r0 = HostVectorFromQuad(row0), r1 = HostVectorFromQuad(row1), r2 = HostVectorFromQuad(row2), r3 = HostVectorFromQuad(row3);
+    float x = point.lane[0], y = point.lane[1], z = point.lane[2];
+    int index;
+    for (index = 0; index < 3; index++)
+    {
+        float accumulator = r0.lane[index] * x;
+        float product = r1.lane[index] * y;
+        accumulator = accumulator + product;
+        product = r2.lane[index] * z;
+        accumulator = accumulator + product;
+        point.lane[index] = accumulator + r3.lane[index];
+    }
+    return HostQuadFromVector(point);
+}
+
+/* the zero vector */
+static inline QW VectorZero(void)
+{
+    return 0;
+}
+
+/* a + vf0 + b * s.x in every lane (lane w gains 1 from vf0) */
+static inline QW ScaleAddX(QW a, QW b, QW s)
+{
+    HostVector4 sum = HostVectorFromQuad(a), scaled = HostVectorFromQuad(b);
+    float scale = HostVectorFromQuad(s).lane[0];
+    int index;
+    sum.lane[3] = sum.lane[3] + 1.0f;
+    for (index = 0; index < 4; index++)
+    {
+        float product = scaled.lane[index] * scale;
+        sum.lane[index] = sum.lane[index] + product;
+    }
+    return HostQuadFromVector(sum);
+}
+
+/* a + vf0 + b * sb.x + c * sc.x in every lane (lane w gains 1 from vf0) */
+static inline QW ScaleAddTwoX(QW a, QW b, QW sb, QW c, QW sc)
+{
+    HostVector4 sum = HostVectorFromQuad(a), first = HostVectorFromQuad(b), second = HostVectorFromQuad(c);
+    float firstScale = HostVectorFromQuad(sb).lane[0], secondScale = HostVectorFromQuad(sc).lane[0];
+    int index;
+    sum.lane[3] = sum.lane[3] + 1.0f;
+    for (index = 0; index < 4; index++)
+    {
+        float product = first.lane[index] * firstScale;
+        sum.lane[index] = sum.lane[index] + product;
+        product = second.lane[index] * secondScale;
+        sum.lane[index] = sum.lane[index] + product;
+    }
+    return HostQuadFromVector(sum);
+}
+
+/* a float's bits in lane x */
+static inline QW VectorFromFloat(float value)
+{
+    u32 bits;
+    __builtin_memcpy(&bits, &value, sizeof(bits));
+    return HostQuadFromLowWord(bits);
+}
+
+typedef struct VectorHolder { QW m_q; } VectorHolder; /* the typedef lets a C source name it too */
+static inline VectorHolder VectorHolderFromFloat(float value)
+{
+    VectorHolder holder;
+    holder.m_q = VectorFromFloat(value);
+    return holder;
+}
+
+static inline VectorHolder VectorHolderFromWord(u32 word)
+{
+    VectorHolder holder;
+    holder.m_q = HostQuadFromLowWord(word);
+    return holder;
+}
+
+/* a 32-bit word in lane x */
+static inline QW VectorFromWord(u32 word)
+{
+    return HostQuadFromLowWord(word);
+}
+
+/* per-lane maximum and minimum of x, y and z; w is first's */
+static inline QW VectorMaxXyz(QW first, QW second)
+{
+    HostVector4 a = HostVectorFromQuad(first), b = HostVectorFromQuad(second);
+    int index;
+    for (index = 0; index < 3; index++)
+        a.lane[index] = a.lane[index] > b.lane[index] ? a.lane[index] : b.lane[index];
+    return HostQuadFromVector(a);
+}
+
+static inline QW VectorMiniXyz(QW first, QW second)
+{
+    HostVector4 a = HostVectorFromQuad(first), b = HostVectorFromQuad(second);
+    int index;
+    for (index = 0; index < 3; index++)
+        a.lane[index] = a.lane[index] < b.lane[index] ? a.lane[index] : b.lane[index];
+    return HostQuadFromVector(a);
+}
+
+/* row0.xyz . v.xyz, row1.xyz . v.xyz, row2.xyz . v.xyz in lanes x, y, z, summed in retail's orders ((x + y) + z, (y + x) + z, (z + x) + y);
+   w is row0's */
+static inline QW RowDots(QW row0, QW row1, QW row2, QW v)
+{
+    HostVector4 result = HostVectorFromQuad(row0), r1 = HostVectorFromQuad(row1), r2 = HostVectorFromQuad(row2), point = HostVectorFromQuad(v);
+    float product0[3], product1[3], product2[3];
+    int index;
+    for (index = 0; index < 3; index++)
+    {
+        product0[index] = result.lane[index] * point.lane[index];
+        product1[index] = r1.lane[index] * point.lane[index];
+        product2[index] = r2.lane[index] * point.lane[index];
+    }
+    result.lane[0] = (product0[0] + product0[1]) + product0[2];
+    result.lane[1] = (product1[1] + product1[0]) + product1[2];
+    result.lane[2] = (product2[2] + product2[0]) + product2[1];
+    return HostQuadFromVector(result);
+}
+
+/* x*x' + y*y' + z*z' in lane x, summed (x + y) + z; lanes y and z hold y*y' and z*z', w is first's */
+static inline QW DotProduct(QW first, QW second)
+{
+    HostVector4 a = HostVectorFromQuad(first), b = HostVectorFromQuad(second);
+    float productX = a.lane[0] * b.lane[0], productY = a.lane[1] * b.lane[1], productZ = a.lane[2] * b.lane[2];
+    float accumulator = productX + productY;
+    a.lane[0] = accumulator + productZ;
+    a.lane[1] = productY;
+    a.lane[2] = productZ;
+    return HostQuadFromVector(a);
+}
+
+/* first x second in xyz (vopmula then vopmsub: each lane a product minus a product, both rounded); w is first's */
+static inline QW CrossProduct(QW first, QW second)
+{
+    HostVector4 a = HostVectorFromQuad(first), b = HostVectorFromQuad(second);
+    float accumulatorX = a.lane[1] * b.lane[2], accumulatorY = a.lane[2] * b.lane[0], accumulatorZ = a.lane[0] * b.lane[1];
+    float subtrahendX = b.lane[1] * a.lane[2], subtrahendY = b.lane[2] * a.lane[0], subtrahendZ = b.lane[0] * a.lane[1];
+    a.lane[0] = accumulatorX - subtrahendX;
+    a.lane[1] = accumulatorY - subtrahendY;
+    a.lane[2] = accumulatorZ - subtrahendZ;
+    return HostQuadFromVector(a);
+}
+
+/* row0 * v.x + row1 * v.y + row2 * v.z in xyz, accumulated in that order; w is v's */
+static inline QW TransformVector(QW v, QW row0, QW row1, QW row2)
+{
+    HostVector4 point = HostVectorFromQuad(v);
+    HostVector4 r0 = HostVectorFromQuad(row0), r1 = HostVectorFromQuad(row1), r2 = HostVectorFromQuad(row2);
+    float x = point.lane[0], y = point.lane[1], z = point.lane[2];
+    int index;
+    for (index = 0; index < 3; index++)
+    {
+        float accumulator = r0.lane[index] * x;
+        float product = r1.lane[index] * y;
+        accumulator = accumulator + product;
+        product = r2.lane[index] * z;
+        point.lane[index] = accumulator + product;
+    }
+    return HostQuadFromVector(point);
+}
+
+/* a * scaleA.x + b * scaleB.x in every lane */
+static inline QW BlendX(QW scaleA, QW a, QW scaleB, QW b)
+{
+    HostVector4 first = HostVectorFromQuad(a), second = HostVectorFromQuad(b);
+    float firstScale = HostVectorFromQuad(scaleA).lane[0], secondScale = HostVectorFromQuad(scaleB).lane[0];
+    int index;
+    for (index = 0; index < 4; index++)
+    {
+        float accumulator = first.lane[index] * firstScale;
+        float product = second.lane[index] * secondScale;
+        first.lane[index] = accumulator + product;
+    }
+    return HostQuadFromVector(first);
+}
+
+/* lane x as a 32-bit word */
+static inline u32 VectorWordX(QW v)
+{
+    return (u32)(u128)v;
+}
+
+/* lane x as a float */
+static inline float LaneXMoved(QW v)
+{
+    float value;
+    u32 bits = (u32)(u128)v;
+    __builtin_memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+/* a quadword moved between register files: unchanged */
+static inline QW VectorFromQuad(QW quad)
+{
+    return quad;
+}
+
+/* a word loaded into lane x of a holder, the other lanes 0 */
+static inline VectorHolder VectorHolderLoadWord(const u32 *word)
+{
+    VectorHolder holder;
+    holder.m_q = HostQuadFromLowWord(*word);
+    return holder;
+}
+
+/* a quadword moved between register files: unchanged */
+static inline QW GeneralFromVector(QW vector)
+{
+    return vector;
+}
+
+#endif /* __mips__ */
 #endif
