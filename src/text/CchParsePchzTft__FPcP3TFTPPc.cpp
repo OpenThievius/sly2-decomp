@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#ifndef __mips__
+#include <stdarg.h> /* host: a `*` width or precision comes from the caller's va_list; retail steps a pointer over 8-byte argument slots */
+#endif
 #include "sly2.h"
 #include "tft.h"
 extern unsigned char RO_002AA6A1[];
 int CchParsePchzInt(char *, int *);
+#ifdef __mips__
 int CchParsePchzTft(char *pchz, TFT *ptft, char **ppvaArg)
+#else
+int CchParsePchzTft(char *pchz, TFT *ptft, va_list *ppvaArg) /* host: advances the caller's va_list, as retail advances its slot pointer */
+#endif
 {
     int state = 0;
     unsigned char *pch = (unsigned char *)pchz;
@@ -61,10 +68,14 @@ int CchParsePchzTft(char *pchz, TFT *ptft, char **ppvaArg)
                 break;
             case 2:
                 if (*pch == '*') {
+#ifdef __mips__
                     int *pnArg = (int *)*ppvaArg;
                     int width;
                     *ppvaArg = (char *)(pnArg + 2);
                     width = *pnArg;
+#else
+                    int width = va_arg(*ppvaArg, int);
+#endif
                     ptft->cchWidth = width;
                     if (width < 0) {
                         width = (width < 0) ? -width : width;
@@ -84,10 +95,14 @@ int CchParsePchzTft(char *pchz, TFT *ptft, char **ppvaArg)
                 break;
             case 3:
                 if (*pch == '*') {
+#ifdef __mips__
                     int *pnArg = (int *)*ppvaArg;
                     int prec;
                     *ppvaArg = (char *)(pnArg + 2);
                     prec = *pnArg;
+#else
+                    int prec = va_arg(*ppvaArg, int);
+#endif
                     advance = 1;
                     prec = (prec < 0) ? -prec : prec;
                     ptft->cchPrec = prec;

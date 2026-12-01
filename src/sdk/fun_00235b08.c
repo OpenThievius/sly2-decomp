@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#ifndef __mips__
+#include <stdarg.h> /* host: the callers pass their arguments as a va_list; retail walks the 8-byte slots of the register save area */
+#endif
 #include "types.h"
 
 /* The output callback: writes one character, counts it against *size, returns how many characters it wrote. */
@@ -6,8 +9,13 @@ typedef s32 (*PutCharacter)(void *context, u32 *size, s32 character);
 
 s32 func_00235930(PutCharacter out, void *context, u32 *size, double value);
 
+#ifdef __mips__
 /* Each argument takes one 8-byte slot of the register save area. */
 #define VA_ARG(arguments, type) (*(type *)((arguments += 8) - 8))
+#else
+/* host: va_arg of the promoted type; the narrow reads (u16, s16, char, and %p's pointer) are spelled out where they happen */
+#define VA_ARG(arguments, type) va_arg(arguments, type)
+#endif
 #define IS_DIGIT(character) ((character) >= '0' && (character) <= '9')
 
 #define FLAG_LEFT 0x1
@@ -21,7 +29,11 @@ s32 func_00235930(PutCharacter out, void *context, u32 *size, double value);
 #define FLAG_CHARACTER 0x100
 
 /* A small vprintf core: formats format with the arguments at arguments through out, returns the count out reported. */
+#ifdef __mips__
 s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format, char *arguments)
+#else
+s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format, va_list arguments)
+#endif
 {
     char buffer[32];
     char prefix[32];
@@ -102,7 +114,11 @@ s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format,
                     if (flags & FLAG_LONG) {
                         value = VA_ARG(arguments, u64);
                     } else if (flags & FLAG_SHORT) {
+#ifdef __mips__
                         value = VA_ARG(arguments, u16);
+#else
+                        value = (u16)va_arg(arguments, int); /* host: a short argument arrives promoted to int */
+#endif
                     } else {
                         value = VA_ARG(arguments, u32);
                     }
@@ -142,7 +158,11 @@ s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format,
                     if (flags & FLAG_LONG) {
                         value = VA_ARG(arguments, u64);
                     } else if (flags & FLAG_SHORT) {
+#ifdef __mips__
                         value = VA_ARG(arguments, u16);
+#else
+                        value = (u16)va_arg(arguments, int); /* host: a short argument arrives promoted to int */
+#endif
                     } else {
                         value = VA_ARG(arguments, u32);
                     }
@@ -166,7 +186,11 @@ s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format,
                     if (flags & FLAG_LONG) {
                         signedValue = VA_ARG(arguments, s64);
                     } else if (flags & FLAG_SHORT) {
+#ifdef __mips__
                         signedValue = VA_ARG(arguments, s16);
+#else
+                        signedValue = (s16)va_arg(arguments, int); /* host: a short argument arrives promoted to int */
+#endif
                     } else {
                         signedValue = VA_ARG(arguments, s32);
                     }
@@ -203,7 +227,11 @@ s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format,
                     if (flags & FLAG_LONG) {
                         value = VA_ARG(arguments, u64);
                     } else if (flags & FLAG_SHORT) {
+#ifdef __mips__
                         value = VA_ARG(arguments, u16);
+#else
+                        value = (u16)va_arg(arguments, int); /* host: a short argument arrives promoted to int */
+#endif
                     } else {
                         value = VA_ARG(arguments, u32);
                     }
@@ -258,7 +286,11 @@ s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format,
                     start = string;
                     break;
                 case 'c':
+#ifdef __mips__
                     value = VA_ARG(arguments, char);
+#else
+                    value = (char)va_arg(arguments, int); /* host: a char argument arrives promoted to int */
+#endif
                     flags |= FLAG_CHARACTER;
                     precision = 1;
                     pointer = bufferEnd;
@@ -267,7 +299,11 @@ s32 func_00235B08(PutCharacter out, void *context, u32 size, const char *format,
                     length = (s32)(bufferEnd - pointer);
                     break;
                 case 'p':
+#ifdef __mips__
                     value = VA_ARG(arguments, u32);
+#else
+                    value = (u64)va_arg(arguments, void *); /* host: a pointer is wider than retail's 32-bit slot read */
+#endif
                     digits = "0123456789abcdef";
                     pointer = bufferEnd;
                     if (value == 0) {
