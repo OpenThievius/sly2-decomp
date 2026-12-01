@@ -37,6 +37,8 @@
 #define RIP_SIZE 0xF0
 #define BLIPG_SIZE 0x460
 #define BLIP_SIZE 0x10C0
+#define BLIPG_DLE_OFFSET 0x454
+#define BLIP_DLE_OFFSET 0x1090
 #define XA_SIZE 0x10
 #define WKR_SIZE 0x60
 #define WKR_DLE_OFFSET 0x50
@@ -108,6 +110,8 @@
 #define RIP_SIZE SWHEAPS_SIZE(struct RIP)
 #define BLIPG_SIZE SWHEAPS_SIZE(struct BLIPG)
 #define BLIP_SIZE SWHEAPS_SIZE(struct BLIP)
+#define BLIPG_DLE_OFFSET SWHEAPS_OFFSET(struct BLIPG, dle)
+#define BLIP_DLE_OFFSET SWHEAPS_OFFSET(struct BLIP, dle)
 /* SW::slotheapXa */
 #define XA_SIZE SWHEAPS_SIZE(struct XA)
 /* SW::slotheapWkr and dlWkr */

@@ -5,7 +5,24 @@
 #include "sly2.h"
 #include "m2c_macros.h"
 
+#ifdef __mips__
+/* retail's view of the two frames of B_002DEA50 (the FRM of frm.h): the GIF buffer at 0x8 and the VIF buffer at 0x18, each a pointer and a size */
 struct DESC { u8 unknown_0x0[8]; char *pbufA; int cbA; u8 unknown_0x10[0x18 - 0x10]; char *pbufB; int cbB; u8 unknown_0x20[0x50 - 0x20]; };
+#define DESC_PBUFA pbufA
+#define DESC_CBA cbA
+#define DESC_PBUFB pbufB
+#define DESC_CBB cbB
+#define DESC_BUFFER(address) (address)
+#else
+/* a host: pointers are 8 bytes, so a frame is the shared FRM and its buffers are the ones OpenFrame hands the GIF and VIF streams */
+#include "frm.h"
+typedef FRM DESC;
+#define DESC_PBUFA pqwGifBuffer
+#define DESC_CBA cqwGifBuffer
+#define DESC_PBUFB pqwVifBuffer
+#define DESC_CBB cqwVifBuffer
+#define DESC_BUFFER(address) ((QW *)(address))
+#endif
 
 extern "C" int B_003D3980;
 
@@ -37,28 +54,28 @@ extern "C" void func_001C2A78(int bufmode)
     case 3:
         for (idesc = 0; idesc < 2; idesc++) {
             pdesc = &B_002DEA50[idesc];
-            pdesc->pbufA = B_002F7980 + idesc * 0x6000;
-            pdesc->cbA = 0x600;
-            pdesc->pbufB = B_00303980 + idesc * 0x58000;
-            pdesc->cbB = 0x5800;
+            pdesc->DESC_PBUFA = DESC_BUFFER(B_002F7980 + idesc * 0x6000);
+            pdesc->DESC_CBA = 0x600;
+            pdesc->DESC_PBUFB = DESC_BUFFER(B_00303980 + idesc * 0x58000);
+            pdesc->DESC_CBB = 0x5800;
         }
         break;
     case 2:
         for (idesc = 0; idesc < 2; idesc++) {
             pdesc = &B_002DEA50[idesc];
-            pdesc->pbufA = B_003CF980 + idesc * 0x1800;
-            pdesc->cbA = 0x180;
-            pdesc->pbufB = B_003CF980 + 0x3000 + idesc * 0x800;
-            pdesc->cbB = 0x80;
+            pdesc->DESC_PBUFA = DESC_BUFFER(B_003CF980 + idesc * 0x1800);
+            pdesc->DESC_CBA = 0x180;
+            pdesc->DESC_PBUFB = DESC_BUFFER(B_003CF980 + 0x3000 + idesc * 0x800);
+            pdesc->DESC_CBB = 0x80;
         }
         break;
     default:
         for (idesc = 0; idesc < 2; idesc++) {
             pdesc = &B_002DEA50[idesc];
-            pdesc->cbA = 0;
-            pdesc->pbufA = 0;
-            pdesc->cbB = 0;
-            pdesc->pbufB = 0;
+            pdesc->DESC_CBA = 0;
+            pdesc->DESC_PBUFA = DESC_BUFFER(0);
+            pdesc->DESC_CBB = 0;
+            pdesc->DESC_PBUFB = DESC_BUFFER(0);
         }
     }
 }

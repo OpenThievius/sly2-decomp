@@ -1,4 +1,6 @@
 #include "sly2.h"
+#include "blip.h"
+#include "swheaps.h"
 extern "C" void Vif1InterruptHandler();
 extern "C" void AddIntcHandler(int, void (*)(), int);
 extern "C" void EnableIntc(int);
@@ -17,7 +19,7 @@ void StartupFrame()
     EnableIntc(5);
     g_2deb18 = NewSema(0, 2);
     g_2deb1c = NewSema(2, 2);
-    InitDl__FP2DLi(B_002DEAF0, 0x454);
-    InitDl__FP2DLi(B_002DEB00, 0x1090);
+    InitDl__FP2DLi(B_002DEAF0, BLIPG_DLE_OFFSET);
+    InitDl__FP2DLi(B_002DEB00, BLIP_DLE_OFFSET);
     func_002355E0(B_004425D4, 0);
 }

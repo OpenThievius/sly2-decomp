@@ -20,7 +20,8 @@ struct BLIPG : LO {
     /* 0x438 */ void *pgifs;    /* PropagateBlipgShader: the shader's GIF packet template, picked by the shader's flag 1 */
     u8 unknown_0x43C[0xC];
     /* 0x448 */ DL dlBlips;     /* InitBlipg: InitDl with ibDle 0x1090; PblipNew appends, RemoveBlip, OnBlipgRemove */
-    u8 unknown_0x454[0xC];
+    /* 0x454 */ DLE dle;        /* the entry in the frame's list of groups (B_002DEAF0, InitDl with ibDle 0x454) */
+    u8 unknown_0x45C[0x4];
 };
 
 struct BLIP {
@@ -36,6 +37,7 @@ SLY2_SIZE_CHECK(BLIPG, 0x460);
 SLY2_SIZE_CHECK(BLIP, 0x10C0);
 SLY2_OFFSET_CHECK(BLIPG, mode, 0x160);
 SLY2_OFFSET_CHECK(BLIPG, dlBlips, 0x448);
+SLY2_OFFSET_CHECK(BLIPG, dle, 0x454);
 SLY2_OFFSET_CHECK(BLIP, pblipg, 0x108C);
 SLY2_OFFSET_CHECK(BLIP, dle, 0x1090);
 #endif
