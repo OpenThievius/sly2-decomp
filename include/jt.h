@@ -190,7 +190,8 @@ struct JT : STEP {
             f32 tZapState;                   /* JTZAP::tState */
             s32 field_0xDFC;                 /* JTZAP::field_0xC: JT_FLethalHit (86) */
             s32 *pnHealth;                   /* JTZAP::phealth: SetJtHealth, bevy_player_p18_gadget_refill, bevy_player_p18_gadget_144268 */
-            u8 unknown_0xE04[0x8];           /* JTZAP::unknown_0x14 */
+            s32 cpointZap;                   /* JTZAP::cpoint: PostJtLoadZap */
+            ZAPPOINT *apointZap;             /* JTZAP::apoint: PostJtLoadZap */
             const PMF *pcontinuationZap;     /* JTZAP::pcontinuation (retail 0xE0C, 8 unaligned bytes) */
             u8 unknown_0xE14[0xC];           /* JTZAP::unknown_0x24 */
             struct SO *ptargetZap;           /* JTZAP::ptarget */
@@ -482,6 +483,8 @@ SLY2_JT_ZAP_CHECK(zapState, state);
 SLY2_JT_ZAP_CHECK(tZapState, tState);
 SLY2_JT_ZAP_CHECK(field_0xDFC, field_0xC);
 SLY2_JT_ZAP_CHECK(pnHealth, phealth);
+SLY2_JT_ZAP_CHECK(cpointZap, cpoint);
+SLY2_JT_ZAP_CHECK(apointZap, apoint);
 SLY2_JT_ZAP_CHECK(pcontinuationZap, pcontinuation);
 SLY2_JT_ZAP_CHECK(ptargetZap, ptarget);
 SLY2_JT_ZAP_CHECK(flashZap, flash);
