@@ -4,6 +4,7 @@
 import json
 import os
 import re
+import shutil
 import sys
 import struct
 import tempfile
@@ -3218,6 +3219,32 @@ class ViewHeaderTests(unittest.TestCase):
     def test_every_view_row_names_a_header_that_exists(self):
         for row in view_headers.build():
             self.assertTrue(os.path.exists(os.path.join(view_headers.ROOT, row['header'])))
+
+
+class HostMenuTests(unittest.TestCase):
+    """BusyMenu's host branch (src/memcard-memory/memcard_memory_1accc8.cpp) built with clang on the host: every slot of the compiler's vtable runs the
+    function retail's table holds at that index, with the object as `this`, and the fields sit at the host layout."""
+
+    @unittest.skipUnless(shutil.which('clang++'), 'needs clang++')
+    def test_every_slot_of_the_busy_menu_dispatches_to_its_retail_function(self):
+        import subprocess
+        root = os.path.dirname(HERE)
+        with open(os.path.join(root, 'src', 'memcard-memory', 'memcard_memory_1accc8.cpp'), encoding='utf-8') as handle:
+            text = handle.read()
+        start = text.index('#else\n#include <new>') + len('#else\n')
+        branch = text[start:text.index('#endif', start)]
+        with open(os.path.join(root, 'tests', 'host', 'busymenu_slots.cpp'), encoding='utf-8') as handle:
+            harness = handle.read().replace('//HOST_BRANCH', branch)
+        with tempfile.TemporaryDirectory() as folder:
+            source, program = os.path.join(folder, 'busymenu.cpp'), os.path.join(folder, 'busymenu')
+            with open(source, 'w', encoding='utf-8') as handle:
+                handle.write(harness)
+            built = subprocess.run(['clang++', '-std=gnu++98', '-w', '-I', os.path.join(root, 'include'), '-I', os.path.join(root, 'data', 'matching', 'include'),
+                                    '-include', 'types.h', source, '-o', program], capture_output=True, text=True)
+            self.assertEqual(built.returncode, 0, built.stderr[-800:])
+            ran = subprocess.run([program], capture_output=True, text=True)
+            self.assertEqual(ran.returncode, 0, ran.stdout)
+            self.assertIn('all slots dispatch', ran.stdout)
 
 
 class StatusTests(unittest.TestCase):

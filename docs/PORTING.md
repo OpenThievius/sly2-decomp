@@ -240,6 +240,21 @@ it is called directly now. `StartupJmt__Fv` took the collector's screen list as 
 - **`INCLUDE_ASM`.** Off `__mips__` it expands to a typedef, not to assembler text: a whole file with unmatched functions compiles on a host with those
   functions absent (`InitEmitb_file.cpp` has 11, so its explosion records and `expl__static_initialization_and_destruction_0` are now reachable).
 
+### The busy menu as a real class (2026-12-01, issue 91)
+
+The first of the menus (`BusyMenu`, entry 127, the port's stop in `BusyMenu_Update`). Part 1 of the menu change:
+
+- **The base layer is typed over `MENU`**: `Menu_Construct`, `Menu_ResetState`, `Menu_SetDialog` (it declared its own `struct MENU` at hard-coded offsets), `Menu_PostLoad` (a C
+  source) and `CGc_PushScreen`/`CGc_PopScreen` (they took the menu as an `s32`, which truncates a host pointer). `Menu_ResetState` keeps retail's word indexing on MIPS
+  (a member access lets gcc 2.95 hoist the load of `g_2ddf0c`, 6 words off) and uses the typed members on a host.
+- **`BUSYMENU`**, a host-only class in `memcard_memory_1accc8.cpp`: the compiler emits its vtable and each slot calls the function retail's table (`D_002D36D0`) holds at that
+  index, with the object as `this`. `BusyMenu_Construct(MENU *)` places it in the global's storage. **A host `MENU` is 88 bytes (retail's is 0x40): the storage behind
+  `B_002E65A0` must be at least that.** `tests/host/busymenu_slots.cpp` builds the branch with clang and checks all 14 slots.
+- **`BASIC` and `MENU` virtuals** have trapping inline bodies off `__mips__` (`SLY2_HOST_TRAP` in `lo.h`), so a host class that derives from them can emit a vtable: a slot nobody
+  overrides crashes with its name in the backtrace instead of failing to link. The MIPS declarations are unchanged.
+
+The other menus (`MemcardMenu` in the same entry, the five of `StaticInitMenus`, the three `OBJ` globals) still store their vtables by hand into the flat `MENUVIEW`; the same recipe applies.
+
 ## On the port's side
 
 For OpenThievius, or whichever repository hosts the Sly 2 port:
