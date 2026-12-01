@@ -211,6 +211,25 @@ reaches. Nothing in retail's bytes changed (`make elf` is byte for byte), and no
   479 functions, 473 unambiguous. It is derived from names only.
 - **Pointers held as `int`:** `AddCode` takes its list as `void *` and `func_001FD028` returns the bank as `s32 *`.
 
+## The constructor list on a host (2026-12-01, issue 91)
+
+Retail's C runtime runs `D_002C85C0` before `main`: a count (210) and that many thunks, run from the last to the first (`RUN_CONSTRUCTOR_LIST`). A host
+calls `main` directly, so none of it runs unless the port runs the list. `config/us/constructor_list.tsv` (made by `scripts/constructor_list.py` from the
+list's data file, the call graph and `src/`; `make constructor-list-check` keeps it current) says what each entry does:
+
+- **194 only create slot heaps** (`CreateSlotheapSwAlign`, `InitDl`) and **4 also clear static buffers** (`memset`, `InitArena`): no object with a vtable,
+  safe to run as they are. `RegisterGlobalObject` (entry 210, the one that runs first) fills the destructor table.
+- **10 build objects** (`kind constructs`), and **6 of them store a vtable**: the camera manager (`CM_Construct`, entry 71), `GIFS` and `VIFS` (real C++
+  constructors, entry 91: this is what builds `B_002DEA00` and `g_2dea28`), the memory card and busy menus (entry 127), the five menus of `StaticInitMenus`
+  (entry 161, with the three `OBJ` globals that get their vtable as data), the sound system (`func_001FCD38`, entry 174) and `Sw_Construct` (entry 186).
+  `InitDynamicTextStatics` (entry 187, `kind statics`) stores one too, so seven entries in all need a typed object on a host. The other four
+  (`InitStaticBitmapA/B`, `CGc_Construct`, `InitWipe`) store none.
+- **Entry 179 has no function**: `src/sprbuf/SaveSprBuf_file.cpp` writes the static initializer as the globals' own C++ initialisers, so a host's own
+  static initialisation runs it. The port must not call a thunk for it.
+
+`func_0022B5C0` and `func_0022B700` (entry 206) are C, not assembly: `InitWipe` is the `bevy_gfx_screen_22b050` the old draft called by retail's address, and
+it is called directly now. `StartupJmt__Fv` took the collector's screen list as an `int`; it takes a `DL *`, which was the fault on a host.
+
 ## On the port's side
 
 For OpenThievius, or whichever repository hosts the Sly 2 port:

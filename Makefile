@@ -125,7 +125,7 @@ readme: ## Rewrite the progress table of README.md from progress/*/report.json
 host-aliases: ## Rewrite config/us/host_aliases.tsv (the gcc 2.95 names of matched functions, split for a host port) from src/MANIFEST.tsv
 	python3 -I scripts/host_aliases.py
 
-check: compile-scripts lint lint-shell links test repo-check host-headers pal-check status-check cleanup commits ## The public CI checks, locally
+check: compile-scripts lint lint-shell links test repo-check host-headers pal-check status-check constructor-list-check cleanup commits ## The public CI checks, locally
 
 # The base of the branch checks: origin/main when it exists, else main. A local main left behind by a squash merge would list the merged commits
 # (and GitHub's Co-authored-by trailer on the squash commit) as this branch's own.
@@ -145,6 +145,9 @@ lint: ## ruff: syntax errors and undefined names in the scripts
 
 status-check: ## config/matching/function_status.tsv and levers.tsv are well formed (no executable or local data needed)
 	python3 -I scripts/matching/status.py check
+
+constructor-list-check: ## config/us/constructor_list.tsv is current (what each entry of retail's constructor list does; no executable needed)
+	python3 -I scripts/constructor_list.py --check
 
 pal-check: ## The committed PAL data is current: every matched function has a PAL status row, the PAL report matches (no executable needed)
 	python3 -I scripts/pal_report.py --check

@@ -46,6 +46,7 @@ import permute_stores  # noqa: E402
 import search_guard  # noqa: E402
 import history  # noqa: E402
 import status  # noqa: E402
+import constructor_list  # noqa: E402
 import sitesearch  # noqa: E402
 import source_tree  # noqa: E402
 import tsearch  # noqa: E402
@@ -3173,6 +3174,28 @@ class HistoryTests(unittest.TestCase):
         self.write_log([])
         with self.assertRaises(SystemExit):
             history.update()
+
+
+class ConstructorListTests(unittest.TestCase):
+    def test_a_function_body_is_found_through_extern_c_and_braces(self):
+        text = 'int a() { return 1; }\nextern "C" SND *func(SND *p)\n{\n    if (p) { p->vtable = D_1; }\n    return p;\n}\nint b() { return 2; }\n'
+        body = constructor_list.function_body(text, 'func')
+        self.assertTrue(body.startswith('extern "C" SND *func') and body.endswith('return p;\n}') and 'b()' not in body)
+
+    def test_a_vtable_store_is_seen_in_a_body_and_a_plain_store_is_not(self):
+        self.assertTrue(constructor_list.VTABLE_STORE.search('menu->vtable = &D_002D8568;'))
+        self.assertTrue(constructor_list.VTABLE_STORE.search('B_003E1C80.pvtbl = D_002CA578;'))
+        self.assertFalse(constructor_list.VTABLE_STORE.search('pmenu->oid = 0x52C;'))
+
+    def test_a_mangled_constructor_is_a_class_constructor(self):
+        self.assertTrue(constructor_list.CPP_CONSTRUCTOR.match('__4GIFS'))
+        self.assertFalse(constructor_list.CPP_CONSTRUCTOR.match('__static_initialization_and_destruction_0'))
+
+    def test_the_committed_table_covers_the_whole_list_and_is_current(self):
+        rows = constructor_list.build()
+        self.assertEqual(len(rows), 210)
+        with open(constructor_list.OUTPUT, encoding='utf-8') as handle:
+            self.assertEqual(handle.read(), constructor_list.render(rows))
 
 
 class StatusTests(unittest.TestCase):
