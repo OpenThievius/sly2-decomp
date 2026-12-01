@@ -1,8 +1,8 @@
 path	status	first_error
 src/ac-rog/HandleSlotSoMessage.cpp	ok	
-src/ac-rog/InitMissile_file.cpp	fail	invalid output constraint '=j' in asm
+src/ac-rog/InitMissile_file.cpp	ok	
 src/ac-rog/RenderSoSelf_thunk.c	ok	
-src/ac-rog/SetSlotSoSmp_file.cpp	fail	invalid output constraint '=f' in asm
+src/ac-rog/SetSlotSoSmp_file.cpp	ok	
 src/ac/AccelSlotSoRotation.cpp	ok	
 src/ac/PacpNew__F4ACVK.cpp	ok	
 src/act/GetActPositionGoal__FP3ACTfP6VECTORT2.cpp	ok	
@@ -15,15 +15,15 @@ src/alarm-button/PostButtonLoad.c	ok
 src/alarm-button/UpdateButton.cpp	ok	
 src/alarm-button/fun_00148b78.cpp	ok	
 src/alarm/SetAlarmRsmg__FP5ALARMi3OIDN22.cpp	ok	
-src/alo-lo/ConvertXfPos.cpp	fail	invalid output constraint '=j' in asm
-src/alo-lo/ConvertXfVec.cpp	fail	invalid output constraint '=j' in asm
+src/alo-lo/ConvertXfPos.cpp	ok	
+src/alo-lo/ConvertXfVec.cpp	ok	
 src/alo-lo/FXfKindDynamic.cpp	ok	
 src/alo-lo/FXfKindHasVelocity.cpp	ok	
 src/alo-lo/FXfKindStatic.cpp	ok	
-src/alo-lo/InitXfm_file.cpp	fail	invalid output constraint '=j' in asm
+src/alo-lo/InitXfm_file.cpp	ok	
 src/alo-lo/InsertXfAct.cpp	ok	
 src/alo-lo/LoadAloFromBrx.cpp	ok	
-src/alo-lo/PredictXfTransform_file.cpp	fail	invalid output constraint '=j' in asm
+src/alo-lo/PredictXfTransform_file.cpp	ok	
 src/alo-lo/PxfFromAloRef.c	ok	
 src/alo-lo/RefreshXfActSegment.cpp	ok	
 src/alo-lo/RemoveXfAct.cpp	ok	
@@ -102,7 +102,7 @@ src/bbmark-blend/UpdateBentleyGadget.cpp	ok
 src/bbmark-blend/UpdateBentleyGadgetGlob.c	ok	
 src/bbmark-blend/UpdateLookRig.cpp	ok	
 src/bbmark-blend/UseBentleyGadget.cpp	ok	
-src/bbmark-blend/bbmark_blend_1374f0.cpp	fail	invalid output constraint '=j' in asm
+src/bbmark-blend/bbmark_blend_1374f0.cpp	ok	
 src/bbmark-blend/bbmark_blend_1378d8.c	ok	
 src/bbmark-blend/bevy_player_p25_1371c8.cpp	ok	
 src/bbmark-blend/bevy_player_p25_137218.c	ok	
@@ -166,7 +166,7 @@ src/blip/SubscribeBlipgObject__FP5BLIPGP2LO.c	ok
 src/blip/fun_001398e0.c	ok	
 src/bomb-crusher/AdjustLootNewXp.cpp	ok	
 src/bomb-crusher/Bomb_OnPoolClaim_file.cpp	ok	
-src/bomb-crusher/DetonateBomb.cpp	fail	invalid output constraint '=j' in asm
+src/bomb-crusher/DetonateBomb.cpp	ok	
 src/bomb-crusher/FAbsorbLootWkr.c	ok	
 src/bomb-crusher/FIgnoreLootIntersection.cpp	ok	
 src/bomb-crusher/GetBombVictims.cpp	ok	
@@ -187,7 +187,7 @@ src/bomb-crusher/fun_0013c448.cpp	ok
 src/bomb/AddBombCustomXps.cpp	ok	
 src/bomb/HandleBombMessage__FP4BOMB5MSGIDPv.cpp	ok	
 src/bomb/PrimeBomb__FP4BOMBf.cpp	ok	
-src/bomb/UpdateBomb__FP4BOMBf.cpp	fail	invalid output constraint '=f' in asm
+src/bomb/UpdateBomb__FP4BOMBf.cpp	ok	
 src/bomb/fun_0013b1c8.cpp	ok	
 src/bomb/fun_0013b250.cpp	ok	
 src/bq/Init_file.cpp	ok	
@@ -196,7 +196,7 @@ src/break-text/InitTarget_file.cpp	ok
 src/break-text/break_text_21c820.cpp	ok	
 src/break/InitFragile_file.cpp	ok	
 src/brx/LoadOptionsFromBrx__FPvP18CBinaryInputStream.cpp	ok	
-src/bsp/CloneBspc_file.cpp	fail	invalid output constraint '=f' in asm
+src/bsp/CloneBspc_file.cpp	ok	
 src/button-alarm/AddBtnAseg.c	ok	
 src/button-alarm/AddBtnOffAseg.c	ok	
 src/button-cd/CancelSwCallbacks.cpp	ok	
@@ -205,7 +205,7 @@ src/button-cd/QueueSwCallbackOnce.c	ok
 src/button-cd/StaticInitSlotheaps_149eb0.c	ok	
 src/button-cd/StaticInitSlotheaps_149eb0_thunk.c	ok	
 src/button-cd/UpdateSwCallbacks.cpp	ok	
-src/button-cd/button_cd_14b1a0.cpp	fail	invalid output constraint '=j' in asm
+src/button-cd/button_cd_14b1a0.cpp	ok	
 src/button-cd/fun_0014a008.cpp	ok	
 src/button-cd/fun_0014a0a8.cpp	ok	
 src/button-cd/fun_0014a178.cpp	ok	
@@ -214,7 +214,7 @@ src/button-cd/fun_0014a200.cpp	ok
 src/button-cd/fun_0014a248.c	ok	
 src/button-cd/fun_0014a2a0.cpp	ok	
 src/button-cd/fun_0014a478.cpp	ok	
-src/button-cd/fun_0014aa30.cpp	fail	invalid output constraint '=f' in asm
+src/button-cd/fun_0014aa30.cpp	ok	
 src/button-cd/fun_0014ad70.cpp	ok	
 src/button-cd/fun_0014ae18.c	ok	
 src/button-cd/fun_0014ae38.cpp	ok	
@@ -245,7 +245,7 @@ src/button-po/fun_00210b68.c	ok
 src/button-spliceobj/InitSwRootFrame_file.cpp	ok	
 src/button-spliceobj/button_spliceobj_1ff690.c	ok	
 src/button/FAddRsmg__FP4RSMGiPii3OIDN24.cpp	ok	
-src/button/InitXfmObject_file.cpp	fail	invalid output constraint '=j' in asm
+src/button/InitXfmObject_file.cpp	ok	
 src/button/SetBtnButtons__FP3BTN7BUTTONS.cpp	ok	
 src/cat/StartupCatalog_file.c	ok	
 src/cd/CpchzTokenizePath__FPc.cpp	ok	
@@ -291,9 +291,9 @@ src/crv-lo/fun_001559b0.cpp	ok
 src/crv-lo/fun_001559f8.c	ok	
 src/crv-lo/fun_00155a38.c	ok	
 src/crv-lo/fun_00155a68.cpp	ok	
-src/crv-lo/fun_00155ae0.cpp	fail	invalid output constraint '=f' in asm
+src/crv-lo/fun_00155ae0.cpp	ok	
 src/crv-lo/fun_001564e8.cpp	ok	
-src/crv-lo/guardposts_file.cpp	fail	invalid output constraint '=j' in asm
+src/crv-lo/guardposts_file.cpp	ok	
 src/crv/FindCrvcClosestPointFromU.cpp	ok	
 src/dialog/UntriggerDialog__FP6DIALOG.cpp	ok	
 src/difficulty/OnDifficultyGameLoad_file.cpp	ok	
@@ -305,7 +305,7 @@ src/dmas-dzg/dmas_dzg_1578f8.c	ok
 src/dmas-dzg/dmas_dzg_157fa0.cpp	ok	
 src/dmas/StartupDma_file.cpp	ok	
 src/dysh/InitDysh__FP4DYSH.c	ok	
-src/dzg-emitter/InitEmitb_file.cpp	fail	invalid output constraint '=j' in asm
+src/dzg-emitter/InitEmitb_file.cpp	fail	use of undeclared identifier 'fabsf'
 src/dzg-jsg/HashSz_file.cpp	ok	
 src/dzg-jsg/dzg_jsg_11b1a8.c	ok	
 src/emitter-font/FormatEpselPercent.cpp	ok	
@@ -372,7 +372,7 @@ src/font-break/SeekSpriteInstanceTime.cpp	ok
 src/font-break/StartSpriteInstance.cpp	ok	
 src/font-break/StopRootSprite.cpp	ok	
 src/font-break/StopSpriteInstance.cpp	ok	
-src/font-break/UpdateRootSprite.cpp	fail	invalid output constraint '=j' in asm
+src/font-break/UpdateRootSprite.cpp	ok	
 src/font-break/UpdateSpriteInstance.cpp	ok	
 src/font-break/fun_00217298.cpp	ok	
 src/font-break/fun_00217fb8.cpp	ok	
@@ -513,7 +513,7 @@ src/gs-jsg/fun_00170b60.cpp	ok
 src/gs-jsg/fun_00170ba0.cpp	ok	
 src/gs-jsg/fun_00170be0.cpp	ok	
 src/gs-jsg/fun_00170c00.cpp	ok	
-src/gs/BlendDisplayOnBufferMismatch_file.cpp	fail	invalid output constraint '=f' in asm
+src/gs/BlendDisplayOnBufferMismatch_file.cpp	ok	
 src/gs/BuildBmpGifs__FP3BMPiP4GIFS.cpp	ok	
 src/gs/BuildBmpTex0__FP3BMPi.cpp	ok	
 src/gs/BuildClutGifs__FP4CLUTiP4GIFS.cpp	ok	
@@ -526,14 +526,14 @@ src/hide-puffer/GoalFlinch_SetState.cpp	ok
 src/hide-puffer/GoalFollowCrvAnim_SetState.cpp	ok	
 src/hide-puffer/GoalGrab_Activate.cpp	ok	
 src/hide-puffer/GoalGrab_Init.cpp	ok	
-src/hide-puffer/GoalHit_Activate.cpp	fail	invalid output constraint '=f' in asm
+src/hide-puffer/GoalHit_Activate.cpp	ok	
 src/hide-puffer/GoalHit_Deactivate.cpp	ok	
 src/hide-puffer/GoalHit_Update.cpp	ok	
 src/hide-puffer/GoalIdle_Deactivate.cpp	ok	
 src/hide-puffer/GoalIdle_Init.c	ok	
 src/hide-puffer/GoalIdle_SetState.cpp	ok	
 src/hide-puffer/GoalIdle_Update.cpp	ok	
-src/hide-puffer/GoalJump_Activate.cpp	fail	invalid output constraint '=j' in asm
+src/hide-puffer/GoalJump_Activate.cpp	ok	
 src/hide-puffer/fun_001792e8.cpp	ok	
 src/hide-puffer/fun_001796a0.cpp	ok	
 src/hide-puffer/fun_001796d0.cpp	ok	
@@ -574,7 +574,7 @@ src/hide-puffer/fun_0017bd78.cpp	ok
 src/hide-puffer/fun_0017bed0.cpp	ok	
 src/hide-puffer/fun_0017bf08.cpp	ok	
 src/hide-puffer/fun_0017bfb8.c	ok	
-src/hide-puffer/fun_0017c3e8.cpp	fail	invalid output constraint '=j' in asm
+src/hide-puffer/fun_0017c3e8.cpp	ok	
 src/hide-puffer/fun_0017c550.cpp	ok	
 src/hide-puffer/fun_0017c638.c	ok	
 src/hide-puffer/fun_0017c670.c	ok	
@@ -588,14 +588,14 @@ src/hide-splice-gc/AttachPt_FAddTaskStateRequest.cpp	ok
 src/hide-splice-gc/AttachPt_GetAimPos.cpp	ok	
 src/hide-splice-gc/AttachPt_OnAdd.c	ok	
 src/hide-splice-gc/AttachPt_OnRemove.c	ok	
-src/hide-splice-gc/AttachZone_GetAimPos.cpp	fail	invalid output constraint '=j' in asm
+src/hide-splice-gc/AttachZone_GetAimPos.cpp	ok	
 src/hide-splice-gc/AttachZone_OnAdd.c	ok	
 src/hide-splice-gc/AttachZone_OnRemove.c	ok	
 src/hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	ok	
 src/hide-splice-gc/FAbsorbHbskWkr.cpp	ok	
 src/hide-splice-gc/LiftPt_OnGrab.c	ok	
-src/hide-splice-gc/PmemberFromLo_file.cpp	fail	invalid output constraint '=j' in asm
-src/hide-splice-gc/SetHbskHbsks.cpp	fail	invalid output constraint '=f' in asm
+src/hide-splice-gc/PmemberFromLo_file.cpp	ok	
+src/hide-splice-gc/SetHbskHbsks.cpp	ok	
 src/hide-splice-gc/fun_00183f08.c	ok	
 src/hide-splice-gc/fun_00183f50.cpp	ok	
 src/hide-splice-gc/fun_00184130.cpp	ok	
@@ -604,7 +604,7 @@ src/hide-splice-gc/fun_00184268.cpp	ok
 src/hide-splice-gc/fun_001842b0.c	ok	
 src/hide-splice-gc/fun_00184380.cpp	ok	
 src/hide-splice-gc/fun_001843c0.c	ok	
-src/hide-splice-gc/fun_001843f0.cpp	fail	invalid output constraint '=j' in asm
+src/hide-splice-gc/fun_001843f0.cpp	ok	
 src/hide/CloneHbsk__FP4HBSKT0.cpp	ok	
 src/hide/FIgnoreHbskIntersection.cpp	ok	
 src/hide/GoalFollowCrvAnim_Init.c	ok	
@@ -614,8 +614,8 @@ src/hide/OnHbskPoolClaim.c	ok
 src/hide/OnHbskRemove.c	ok	
 src/hide/PresetHbskAccel__FP4HBSKf.cpp	ok	
 src/hnd/InitHnd_file.cpp	ok	
-src/joy-jt/AdjustSlyNewXp.cpp	fail	invalid output constraint '=f' in asm
-src/joy-jt/AdjustSlyXpVelocity.cpp	fail	invalid output constraint '=j' in asm
+src/joy-jt/AdjustSlyNewXp.cpp	ok	
+src/joy-jt/AdjustSlyXpVelocity.cpp	ok	
 src/joy-jt/FAllowBinocSly.cpp	ok	
 src/joy-jt/FFaceSlyAimTarget.cpp	ok	
 src/joy-jt/GetSlyExposeMode.cpp	ok	
@@ -625,17 +625,17 @@ src/joy-jt/LoadSlyFromBrx.cpp	ok
 src/joy-jt/PostSlyLoad.cpp	ok	
 src/joy-jt/SetSlyHide.cpp	ok	
 src/joy/AddGrfusr__Fi.c	ok	
-src/joy/InitJoy_file.cpp	fail	invalid output constraint '=f' in asm
+src/joy/InitJoy_file.cpp	ok	
 src/joy/RemoveGrfusr__Fi.cpp	ok	
 src/joy/StartupJoy__Fv.c	ok	
 src/joy/UpdateGrfjoytFromGrfusr__Fv.cpp	ok	
 src/joy/_MatchCodes__FP3JOYUs.cpp	ok	
-src/jp-stepzap/AddSafePointOnMember_file.cpp	fail	invalid output constraint '=f' in asm
-src/jp-stepzap/FindBestSafePoint.cpp	fail	invalid output constraint '=j' in asm
+src/jp-stepzap/AddSafePointOnMember_file.cpp	ok	
+src/jp-stepzap/FindBestSafePoint.cpp	ok	
 src/jp-stepzap/InitJtZap.cpp	ok	
-src/jp-stepzap/SetJtZapState.cpp	fail	invalid output constraint '=f' in asm
-src/jp-stepzap/jp_stepzap_1a0300.cpp	fail	invalid output constraint '=j' in asm
-src/jp/ScoreSafePoint.cpp	fail	invalid output constraint '=f' in asm
+src/jp-stepzap/SetJtZapState.cpp	ok	
+src/jp-stepzap/jp_stepzap_1a0300.cpp	ok	
+src/jp/ScoreSafePoint.cpp	fail	expected expression
 src/jsg-jt/AddScriptAseg.cpp	ok	
 src/jsg-jt/AddScriptJump.cpp	ok	
 src/jsg-jt/AddScriptLabel.cpp	ok	
@@ -655,7 +655,7 @@ src/jsg-jt/fun_00170d70.cpp	ok
 src/jsg-jt/fun_00170da0.cpp	ok	
 src/jsg-jt/fun_00170dd0.cpp	ok	
 src/jsg/AddScriptGoto.cpp	ok	
-src/jsg/FInvertMatrix3_file.cpp	fail	invalid output constraint '=f' in asm
+src/jsg/FInvertMatrix3_file.cpp	ok	
 src/jt-alo/BindJtStepAseg.cpp	ok	
 src/jt-alo/ClearJtJtcs.cpp	ok	
 src/jt-alo/NSlyActionCategory.cpp	ok	
@@ -671,7 +671,7 @@ src/jt-alo/UpdateJtBounds.cpp	ok
 src/jt-alo/UseSlyGadget.cpp	ok	
 src/jt-alo/bevy_player_p13_18df50.c	ok	
 src/jt-alo/fun_0018a238.c	ok	
-src/jt-alo/fun_0018a350.cpp	fail	invalid output constraint '=f' in asm
+src/jt-alo/fun_0018a350.cpp	ok	
 src/jt-alo/fun_0018a428.cpp	ok	
 src/jt-alo/fun_0018d500.cpp	ok	
 src/jt-alo/fun_0018d568.cpp	ok	
@@ -680,7 +680,7 @@ src/jt-alo/fun_0018d698.c	ok
 src/jt-alo/fun_0018d6f8.cpp	ok	
 src/jt-alo/fun_0018de18.cpp	ok	
 src/jt/PloFindScriptObject_file.cpp	ok	
-src/jt/UpdateJtStand__FP2JT.cpp	fail	invalid output constraint '=f' in asm
+src/jt/UpdateJtStand__FP2JT.cpp	ok	
 src/jump-splice-spliceutils/CGc_Shutdown.cpp	ok	
 src/jump/StartupJmt__Fv.cpp	ok	
 src/light-bomb/CBomb_PostLoad.cpp	ok	
@@ -689,12 +689,12 @@ src/light-stepguard/FBootQueueHasEntries.c	ok
 src/light-stepguard/InitLo.cpp	ok	
 src/light-stepguard/PentryAddBootQueue_file.cpp	ok	
 src/light-stepguard/RebuildLight.cpp	ok	
-src/light-stepguard/RemoveLightFromSw_file.cpp	fail	invalid output constraint '=f' in asm
+src/light-stepguard/RemoveLightFromSw_file.cpp	ok	
 src/light-stepguard/RunNextBootQueueEntry.cpp	ok	
 src/light-stepguard/StartBootQueue.cpp	ok	
 src/light-stepguard/fun_001a3b38.cpp	ok	
 src/light-stepguard/fun_001a53a0.c	ok	
-src/light-stepguard/light_stepguard_1a53e0.cpp	fail	invalid output constraint '=f' in asm
+src/light-stepguard/light_stepguard_1a53e0.cpp	ok	
 src/light/ConvertAngleStrength__FffffPfT4.cpp	ok	
 src/light/FitLinearFunction__FffffPfT4.cpp	ok	
 src/light/FitRecipFunction__FffffPfT4.cpp	ok	
@@ -780,10 +780,10 @@ src/missile-mpeg/CQueueOutputIop_FInit.cpp	ok
 src/missile-mpeg/MpegDisplayThread.cpp	ok	
 src/missile-mpeg/fun_001b2820.c	ok	
 src/missile-proxy/missile_proxy_12eb48.cpp	ok	
-src/missile/InitAccmiss_file.cpp	fail	invalid output constraint '=j' in asm
+src/missile/InitAccmiss_file.cpp	ok	
 src/mpeg-memcard/AddStgSwitchClass.cpp	ok	
 src/mpeg-memcard/AddStgSwitchStage.cpp	ok	
-src/mpeg-memcard/AdjustMurrayNewXp.cpp	fail	invalid output constraint '=f' in asm
+src/mpeg-memcard/AdjustMurrayNewXp.cpp	ok	
 src/mpeg-memcard/DetachMurrayObject.cpp	ok	
 src/mpeg-memcard/EndMurrayAttack.cpp	ok	
 src/mpeg-memcard/FInvulnerableMurray.cpp	ok	
@@ -801,10 +801,10 @@ src/mpeg-memcard/InitStgSwitch.c	ok
 src/mpeg-memcard/InitStgSwitchPreStage.cpp	ok	
 src/mpeg-memcard/LoadMurrayFromBrx.cpp	ok	
 src/mpeg-memcard/LoadStgSwitchFromBrx.cpp	ok	
-src/mpeg-memcard/MoveMurrayAttack.cpp	fail	invalid output constraint '=f' in asm
+src/mpeg-memcard/MoveMurrayAttack.cpp	ok	
 src/mpeg-memcard/NMurrayActionCategory.cpp	ok	
 src/mpeg-memcard/NopMurray.c	ok	
-src/mpeg-memcard/Obstacle_Init_file.cpp	fail	invalid output constraint '=j' in asm
+src/mpeg-memcard/Obstacle_Init_file.cpp	ok	
 src/mpeg-memcard/PostMurrayLoad.cpp	ok	
 src/mpeg-memcard/PredictMurrayLead_file.cpp	ok	
 src/mpeg-memcard/PresetMurrayAccel.cpp	ok	
@@ -817,38 +817,38 @@ src/mpeg-memcard/SetMurrayLiftState.cpp	ok
 src/mpeg-memcard/SetMurrayMode.cpp	ok	
 src/mpeg-memcard/SetStgSwitchHitter.cpp	ok	
 src/mpeg-memcard/SetStgSwitchStageHits.cpp	ok	
-src/mpeg-memcard/StartMurrayAttackA.cpp	fail	invalid output constraint '=f' in asm
-src/mpeg-memcard/StartMurrayAttackB.cpp	fail	invalid output constraint '=f' in asm
+src/mpeg-memcard/StartMurrayAttackA.cpp	ok	
+src/mpeg-memcard/StartMurrayAttackB.cpp	ok	
 src/mpeg-memcard/StartMurrayLift.cpp	ok	
 src/mpeg-memcard/StartMurrayLiftGuard.cpp	ok	
-src/mpeg-memcard/StartMurrayThrow.cpp	fail	invalid output constraint '=j' in asm
+src/mpeg-memcard/StartMurrayThrow.cpp	ok	
 src/mpeg-memcard/StepStgSwitch.cpp	ok	
-src/mpeg-memcard/ThrowMurrayObject.cpp	fail	invalid output constraint '=j' in asm
+src/mpeg-memcard/ThrowMurrayObject.cpp	ok	
 src/mpeg-memcard/UpdateMurrayActive.cpp	ok	
 src/mpeg-memcard/UpdateMurrayAttack.cpp	ok	
 src/mpeg-memcard/UpdateMurrayBinoc.cpp	ok	
-src/mpeg-memcard/UpdateMurrayCarry.cpp	fail	invalid output constraint '=f' in asm
+src/mpeg-memcard/UpdateMurrayCarry.cpp	ok	
 src/mpeg-memcard/UpdateMurrayLift.cpp	ok	
 src/mpeg-memcard/UpdateMurrayMash.cpp	ok	
 src/mpeg-memcard/UpdateMurrayStandOn.cpp	ok	
 src/mpeg-memcard/UseMurrayGadget.cpp	ok	
-src/mpeg-memcard/fun_001b5990.cpp	fail	invalid output constraint '=j' in asm
+src/mpeg-memcard/fun_001b5990.cpp	ok	
 src/mpeg-memcard/fun_001b5d30.cpp	ok	
 src/mpeg-memcard/fun_001b6ba8.cpp	ok	
 src/mpeg-memcard/fun_001b7ae8.cpp	ok	
 src/mpeg-memcard/fun_001b81b8.cpp	ok	
 src/mpeg-memcard/fun_001b8450.cpp	ok	
 src/mpeg-memcard/fun_001b8ec0.cpp	ok	
-src/mpeg-memcard/fun_001b90b8.cpp	fail	invalid output constraint '=j' in asm
+src/mpeg-memcard/fun_001b90b8.cpp	ok	
 src/mpeg-memcard/fun_001b9880.cpp	ok	
 src/mpeg-memcard/fun_001b9f80.c	ok	
-src/mpeg-memcard/fun_001ba018.cpp	fail	invalid output constraint '=j' in asm
+src/mpeg-memcard/fun_001ba018.cpp	ok	
 src/mpeg-memcard/fun_001bad80.c	ok	
 src/mpeg-memcard/fun_001badb8.c	ok	
 src/mpeg-memcard/fun_001badf0.cpp	ok	
 src/mpeg-memcard/fun_001bb250.cpp	ok	
 src/mpeg-memcard/mpeg_memcard_1b4438.cpp	ok	
-src/mpeg-memcard/mpeg_memcard_1ba0b8.cpp	fail	invalid output constraint '=j' in asm
+src/mpeg-memcard/mpeg_memcard_1ba0b8.cpp	ok	
 src/mpeg-memcard/mpeg_memcard_1bba60.cpp	ok	
 src/mpeg/BuildMpegGifs__FP2QWP11sceIpuRGB32iiiii.cpp	ok	
 src/mpeg/CMpeg_Start.cpp	ok	
@@ -1693,27 +1693,27 @@ src/new_12ae28/IkeyFindAcrb.cpp	ok
 src/new_12ae28/LoadAcrbFromBrx.cpp	ok	
 src/new_12ae28/LoadAcrcFromBrx.c	ok	
 src/new_12ae28/PacrNew.cpp	ok	
-src/new_12ae28/bevy_anim_keys_axis_segment.cpp	fail	invalid output constraint '=f' in asm
+src/new_12ae28/bevy_anim_keys_axis_segment.cpp	ok	
 src/new_12ae28/fun_0012b4f0.c	ok	
 src/new_12ae28/fun_0012b520.cpp	ok	
-src/new_12ae28/fun_0012b738.cpp	fail	invalid output constraint '=f' in asm
+src/new_12ae28/fun_0012b738.cpp	ok	
 src/new_12ae28/fun_0012ba98.cpp	ok	
 src/new_12ae28/fun_0012bb70.cpp	ok	
-src/new_12ae28/fun_0012bbd0.cpp	fail	invalid output constraint '=f' in asm
+src/new_12ae28/fun_0012bbd0.cpp	ok	
 src/new_12ae28/fun_0012be68.cpp	ok	
 src/new_12ae28/fun_0012bf30.cpp	ok	
 src/new_12ae28/fun_0012c0e0.cpp	ok	
 src/new_12ae28/fun_0012c440.cpp	ok	
 src/new_12ae28/fun_0012c570.cpp	ok	
 src/new_12ae28/fun_0012c708.cpp	ok	
-src/new_12ae28/fun_0012c768.cpp	fail	invalid output constraint '=f' in asm
+src/new_12ae28/fun_0012c768.cpp	ok	
 src/new_12ae28/fun_0012ca68.cpp	ok	
 src/new_12ae28/new_12ae28_12b0e8.cpp	ok	
 src/new_12d508/ActivateActadj.cpp	ok	
 src/new_12d508/CreateXfActadj.cpp	ok	
 src/new_12d508/CreateXfActbank.cpp	ok	
 src/new_12d508/DeactivateActadj.cpp	ok	
-src/new_12d508/GetActadjGoal.cpp	fail	invalid output constraint '=j' in asm
+src/new_12d508/GetActadjGoal.cpp	ok	
 src/new_12d508/PactNewForXf.cpp	ok	
 src/new_12d508/ReselectActadj.cpp	ok	
 src/new_12d508/fun_0012dc18.cpp	ok	
@@ -1733,20 +1733,20 @@ src/new_13d8b8/LoadSwStringsFromBrx_file.cpp	ok
 src/new_13d8b8/PchzStringFromId.cpp	ok	
 src/new_13d8b8/PloCloneLo.cpp	ok	
 src/new_13d8b8/PloNew.cpp	ok	
-src/new_13f888/AdjustJtXpVelocity.cpp	fail	invalid output constraint '=f' in asm
+src/new_13f888/AdjustJtXpVelocity.cpp	ok	
 src/new_13f888/AppendPloarray_file.cpp	ok	
 src/new_13f888/DeliverJtLoot.cpp	ok	
 src/new_13f888/DrainJtGadget.cpp	ok	
 src/new_13f888/DropJtLoot.cpp	ok	
 src/new_13f888/EquipJtGadget.cpp	ok	
 src/new_13f888/FInvulnerableJt.cpp	ok	
-src/new_13f888/GetJtCpdefi.cpp	fail	invalid output constraint '=f' in asm
+src/new_13f888/GetJtCpdefi.cpp	ok	
 src/new_13f888/GiveJtLoot.cpp	ok	
 src/new_13f888/GrfbtnJtGadget.cpp	ok	
 src/new_13f888/InitJt.cpp	ok	
 src/new_13f888/InitPloarray.c	ok	
 src/new_13f888/IslotJtGadget.cpp	ok	
-src/new_13f888/JT_TranslateToPos_file.cpp	fail	invalid output constraint '=f' in asm
+src/new_13f888/JT_TranslateToPos_file.cpp	ok	
 src/new_13f888/LoadJtGadgetSlots.cpp	ok	
 src/new_13f888/PostJtLoad.cpp	ok	
 src/new_13f888/PpathFindBootyOid.cpp	ok	
@@ -1770,7 +1770,7 @@ src/new_13f888/fun_001406e8.cpp	ok
 src/new_13f888/fun_00140750.cpp	ok	
 src/new_13f888/fun_001409b8.c	ok	
 src/new_13f888/fun_001409e8.cpp	ok	
-src/new_13f888/fun_00140c30.cpp	fail	invalid output constraint '=j' in asm
+src/new_13f888/fun_00140c30.cpp	ok	
 src/new_13f888/fun_00140c88.c	ok	
 src/new_13f888/fun_00140d00.cpp	ok	
 src/new_13f888/fun_00140d70.c	ok	
@@ -1788,18 +1788,18 @@ src/new_13f888/fun_00141e70.c	ok
 src/new_13f888/fun_001421a0.cpp	ok	
 src/new_13f888/fun_001421f8.cpp	ok	
 src/new_13f888/fun_00142310.cpp	ok	
-src/new_13f888/fun_001423a0.cpp	fail	invalid output constraint '=f' in asm
+src/new_13f888/fun_001423a0.cpp	ok	
 src/new_13f888/fun_001424c0.c	ok	
 src/new_13f888/fun_001424d0.c	ok	
 src/new_13f888/fun_001424e0.c	ok	
 src/new_13f888/fun_00142530.c	ok	
 src/new_13f888/fun_00142540.cpp	ok	
 src/new_13f888/fun_00142868.cpp	ok	
-src/new_13f888/fun_001430c8.cpp	fail	invalid output constraint '=f' in asm
+src/new_13f888/fun_001430c8.cpp	ok	
 src/new_13f888/fun_001431d0.c	ok	
 src/new_13f888/fun_00143bd8.cpp	ok	
 src/new_13f888/fun_00143c78.cpp	ok	
-src/new_13f888/new_13f888_144638.cpp	fail	invalid output constraint '=f' in asm
+src/new_13f888/new_13f888_144638.cpp	ok	
 src/new_144b58/GoalFollowCrvVjoy_Activate.c	ok	
 src/new_144b58/GoalFollowCrvVjoy_Update.c	ok	
 src/new_144b58/GoalGotoPos_FArrived.cpp	ok	
@@ -1807,7 +1807,7 @@ src/new_144b58/GoalGotoPos_SetPos.cpp	ok
 src/new_144b58/GoalPartnerAttackBentley_FIdle.c	ok	
 src/new_144b58/GoalPartnerAttackMurray_FIdle.c	ok	
 src/new_144b58/GoalPartnerAttackSly_FIdle.c	ok	
-src/new_144b58/GoalPartnerFollow_PloFindEnemy.cpp	fail	invalid output constraint '=f' in asm
+src/new_144b58/GoalPartnerFollow_PloFindEnemy.cpp	ok	
 src/new_144b58/GoalPartnerFollow_PpathzoneTarget.cpp	ok	
 src/new_144b58/HandleWipeMessage.cpp	ok	
 src/new_144b58/InitWipe.cpp	ok	
@@ -1827,17 +1827,17 @@ src/new_144b58/fun_00145b18.cpp	ok
 src/new_144b58/fun_00145cd0.cpp	ok	
 src/new_144b58/fun_00145d00.cpp	ok	
 src/new_144b58/fun_00145d68.c	ok	
-src/new_144b58/fun_00146068.cpp	fail	invalid output constraint '=f' in asm
+src/new_144b58/fun_00146068.cpp	ok	
 src/new_144b58/fun_00146158.c	ok	
 src/new_144b58/fun_001461c8.cpp	ok	
 src/new_144b58/fun_001461f8.cpp	ok	
 src/new_144b58/fun_00146260.c	ok	
-src/new_144b58/fun_00146560.cpp	fail	invalid output constraint '=f' in asm
+src/new_144b58/fun_00146560.cpp	ok	
 src/new_144b58/fun_00146650.c	ok	
 src/new_144b58/fun_001466c0.cpp	ok	
 src/new_144b58/fun_001466f0.cpp	ok	
 src/new_144b58/fun_00146758.c	ok	
-src/new_144b58/fun_001467a0.cpp	fail	invalid output constraint '=f' in asm
+src/new_144b58/fun_001467a0.cpp	ok	
 src/new_144b58/new_144b58_146e18.cpp	ok	
 src/new_147f40/FAddAshOid.cpp	ok	
 src/new_147f40/InitBtn.cpp	ok	
@@ -1857,10 +1857,10 @@ src/new_14cdb0/InitClock_file.cpp	ok
 src/new_14cdb0/StaticInitSharedSlotheaps_thunk.c	ok	
 src/new_14cdb0/fun_0014ce88.c	ok	
 src/new_14d1d0/CM_Construct.c	ok	
-src/new_14d1d0/new_14d1d0_14d470.cpp	fail	invalid output constraint '=j' in asm
+src/new_14d1d0/new_14d1d0_14d470.cpp	fail	expected expression
 src/new_154180/FFilterSensorBasic.cpp	ok	
 src/new_154180/FFilterSensorSight.cpp	ok	
-src/new_154180/NNextSensorState.cpp	fail	invalid output constraint '=j' in asm
+src/new_154180/NNextSensorState.cpp	ok	
 src/new_154180/PentryFindSensorLo.cpp	ok	
 src/new_154180/StaticInitSensorSight_file.c	ok	
 src/new_1569b8/SpawnSwHitFx_file.cpp	ok	
@@ -1912,14 +1912,14 @@ src/new_161458/fun_00161f10.cpp	ok
 src/new_161458/fun_00162050.cpp	ok	
 src/new_161458/fun_00162250.cpp	ok	
 src/new_161458/fun_00163430.cpp	ok	
-src/new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	fail	invalid output constraint '=f' in asm
+src/new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	ok	
 src/new_167320/LoadGlobsetFromBrx.cpp	ok	
 src/new_167320/new_167320_16f148.cpp	ok	
 src/new_1715f0/AddSpawnerOffset.cpp	ok	
 src/new_1715f0/FGoalAnimDone.c	ok	
 src/new_1715f0/FGoalNoticeDone.c	ok	
 src/new_1715f0/FGoalReactDone.c	ok	
-src/new_1715f0/GoalAnim_FHandleMessage.cpp	fail	invalid output constraint '=f' in asm
+src/new_1715f0/GoalAnim_FHandleMessage.cpp	ok	
 src/new_1715f0/GoalAnim_SetState.cpp	ok	
 src/new_1715f0/GoalAnim_Update.cpp	ok	
 src/new_1715f0/GoalBrain_AbsorbDamage.cpp	ok	
@@ -1931,30 +1931,30 @@ src/new_1715f0/GoalBrain_Init.cpp	ok
 src/new_1715f0/GoalBrain_SetCommand.cpp	ok	
 src/new_1715f0/GoalBrain_Update.cpp	ok	
 src/new_1715f0/GoalFollowCrv_Activate.cpp	ok	
-src/new_1715f0/GoalFollowCrv_FAtEnd.cpp	fail	invalid output constraint '=f' in asm
+src/new_1715f0/GoalFollowCrv_FAtEnd.cpp	ok	
 src/new_1715f0/GoalFollowCrv_FBlocked.c	ok	
 src/new_1715f0/GoalFollowCrv_Init.cpp	ok	
 src/new_1715f0/GoalFollowCrv_SetCrv.cpp	ok	
 src/new_1715f0/GoalFollowCrv_SetState.c	ok	
-src/new_1715f0/GoalFollowCrv_Update.cpp	fail	invalid output constraint '=f' in asm
+src/new_1715f0/GoalFollowCrv_Update.cpp	ok	
 src/new_1715f0/GoalNotice_SetState.cpp	ok	
-src/new_1715f0/GoalNotice_Update.cpp	fail	invalid output constraint '=f' in asm
+src/new_1715f0/GoalNotice_Update.cpp	ok	
 src/new_1715f0/PosSpawnerFocus.cpp	ok	
 src/new_1715f0/SetSearchGoal.cpp	ok	
-src/new_1715f0/SetSearchState.cpp	fail	invalid output constraint '=f' in asm
-src/new_1715f0/UpdateSearchBeh.cpp	fail	invalid output constraint '=f' in asm
+src/new_1715f0/SetSearchState.cpp	ok	
+src/new_1715f0/UpdateSearchBeh.cpp	ok	
 src/new_1715f0/fun_00171f58.cpp	ok	
 src/new_1715f0/fun_00171fa0.c	ok	
 src/new_1715f0/fun_00171fd0.c	ok	
 src/new_1715f0/fun_00172550.c	ok	
 src/new_1715f0/fun_00172560.cpp	ok	
-src/new_1715f0/fun_00172658.cpp	fail	invalid output constraint '=j' in asm
+src/new_1715f0/fun_00172658.cpp	ok	
 src/new_1715f0/fun_00172760.cpp	ok	
 src/new_1715f0/fun_00173158.cpp	ok	
 src/new_1715f0/fun_001731b8.cpp	ok	
 src/new_1715f0/fun_001733f8.cpp	ok	
 src/new_1715f0/fun_00173928.cpp	ok	
-src/new_1715f0/fun_00173a68.cpp	fail	invalid output constraint '=f' in asm
+src/new_1715f0/fun_00173a68.cpp	ok	
 src/new_1715f0/fun_00173e78.cpp	ok	
 src/new_1715f0/fun_00174898.cpp	ok	
 src/new_1715f0/fun_00174920.cpp	ok	
@@ -1980,7 +1980,7 @@ src/new_1715f0/fun_00175758.cpp	ok
 src/new_1715f0/fun_00175790.c	ok	
 src/new_1715f0/fun_001757d0.c	ok	
 src/new_1715f0/fun_00175820.cpp	ok	
-src/new_1715f0/fun_00175d00.cpp	fail	invalid output constraint '=j' in asm
+src/new_1715f0/fun_00175d00.cpp	ok	
 src/new_1715f0/fun_00175ff0.c	ok	
 src/new_1715f0/fun_00176060.cpp	ok	
 src/new_1715f0/fun_00177d20.c	ok	
@@ -2017,7 +2017,7 @@ src/new_17dd70/Mount_PostLoad.cpp	ok
 src/new_17dd70/Mount_Reset.c	ok	
 src/new_17dd70/Mount_ResetState.c	ok	
 src/new_17dd70/Mount_SetState.cpp	ok	
-src/new_17dd70/Mount_Update.cpp	fail	invalid output constraint '=f' in asm
+src/new_17dd70/Mount_Update.cpp	ok	
 src/new_17dd70/SoHit_Kill.cpp	ok	
 src/new_17dd70/fun_0017dd70.cpp	ok	
 src/new_17dd70/fun_0017dda8.c	ok	
@@ -2032,12 +2032,12 @@ src/new_17dd70/fun_0017e570.c	ok
 src/new_17dd70/fun_0017e580.c	ok	
 src/new_17dd70/fun_0017e5f0.cpp	ok	
 src/new_17dd70/fun_0017e628.cpp	ok	
-src/new_17dd70/fun_0017e6b0.cpp	fail	invalid output constraint '=j' in asm
+src/new_17dd70/fun_0017e6b0.cpp	ok	
 src/new_17dd70/fun_0017e888.c	ok	
 src/new_17dd70/fun_0017e8b8.c	ok	
 src/new_17dd70/fun_0017e8e8.c	ok	
 src/new_17dd70/fun_0017e918.cpp	ok	
-src/new_17dd70/fun_0017e9b0.cpp	fail	invalid output constraint '=j' in asm
+src/new_17dd70/fun_0017e9b0.cpp	ok	
 src/new_17dd70/fun_0017eae8.cpp	ok	
 src/new_17dd70/fun_0017eb48.c	ok	
 src/new_17dd70/fun_0017eb88.cpp	ok	
@@ -2070,26 +2070,26 @@ src/new_184f98/InitXfm_thunk.c	ok
 src/new_184f98/LoadSpireFromBrx.cpp	ok	
 src/new_184f98/fun_001856b8.cpp	ok	
 src/new_18ed98/ChooseJtCaneAlternateSwing.cpp	ok	
-src/new_18ed98/ChooseJtCaneSwing.cpp	fail	invalid output constraint '=f' in asm
+src/new_18ed98/ChooseJtCaneSwing.cpp	ok	
 src/new_18ed98/UpdateJtCaneInput.cpp	ok	
 src/new_190c58/FAttachGroundTarget.cpp	ok	
-src/new_190c58/ForgetJtGuards.cpp	fail	invalid output constraint '=j' in asm
+src/new_190c58/ForgetJtGuards.cpp	ok	
 src/new_190c58/InitAttach.cpp	ok	
 src/new_190c58/LoadAttach.cpp	ok	
 src/new_190c58/StartAttach.cpp	ok	
-src/new_1942f0/BuildJtTargetList.cpp	fail	invalid output constraint '=f' in asm
+src/new_1942f0/BuildJtTargetList.cpp	ok	
 src/new_1942f0/FAttachAllowsGadget.cpp	ok	
 src/new_1942f0/InitJmp.cpp	ok	
 src/new_1942f0/PasegAttachBase.cpp	ok	
-src/new_1942f0/StartJmpDirectionAseg_file.cpp	fail	invalid output constraint '=f' in asm
-src/new_1942f0/fun_001942f0.cpp	fail	invalid output constraint '=j' in asm
+src/new_1942f0/StartJmpDirectionAseg_file.cpp	fail	expected expression
+src/new_1942f0/fun_001942f0.cpp	ok	
 src/new_1942f0/fun_00194640.cpp	ok	
 src/new_1942f0/fun_001959c0.cpp	ok	
 src/new_19e110/bevy_player_p14_19e110.cpp	ok	
 src/new_19e110/fun_0019f3e8.c	ok	
 src/new_19e110/fun_0019f3f0.c	ok	
-src/new_19e110/fun_0019f3f8.cpp	fail	invalid output constraint '=f' in asm
-src/new_19e110/new_19e110_19e950.cpp	fail	invalid output constraint '=f' in asm
+src/new_19e110/fun_0019f3f8.cpp	ok	
+src/new_19e110/new_19e110_19e950.cpp	ok	
 src/new_19e110/new_19e110_19f0a8.cpp	ok	
 src/new_1a1148/SetZapContinuation.cpp	ok	
 src/new_1a1148/UpdateZap.cpp	ok	
@@ -2105,10 +2105,10 @@ src/new_1c0920/FClipEdgeToPathzone.c	ok
 src/new_1c0920/FFindPathzoneClosestPoint.c	ok	
 src/new_1c0920/FPosFreeInPathzone.cpp	ok	
 src/new_1c0920/FPosInPathzone.c	ok	
-src/new_1c0920/LoadSwPzgraphFromBrx_file.cpp	fail	invalid output constraint '=j' in asm
+src/new_1c0920/LoadSwPzgraphFromBrx_file.cpp	ok	
 src/new_1c0920/PostPrizeSpewerLoad.cpp	ok	
 src/new_1c0920/RenderPrizeSpewer_file.cpp	ok	
-src/new_1c0920/fun_001c0b50.cpp	fail	invalid output constraint '=f' in asm
+src/new_1c0920/fun_001c0b50.cpp	ok	
 src/new_1c0920/new_1c0920_1c2920.c	ok	
 src/new_1c0920/new_1c0920_1c2a78.cpp	ok	
 src/new_1c3958/InitPo.cpp	ok	
@@ -2141,10 +2141,10 @@ src/new_1c3df8/SetPoPlayable.cpp	ok
 src/new_1c3df8/SetSwFocusBase.cpp	ok	
 src/new_1c3df8/SetSwFocusOverride.cpp	ok	
 src/new_1c3df8/SetVjoyMode.c	ok	
-src/new_1c3df8/UpdateDprize.cpp	fail	invalid output constraint '=j' in asm
+src/new_1c3df8/UpdateDprize.cpp	ok	
 src/new_1c3df8/UpdateVjoy.cpp	ok	
 src/new_1c3df8/UpdateVjoyPressTimes.cpp	ok	
-src/new_1c3df8/UpdateVjoyStick.cpp	fail	invalid output constraint '=f' in asm
+src/new_1c3df8/UpdateVjoyStick.cpp	ok	
 src/new_1c3df8/VJOY_constructor.cpp	ok	
 src/new_1c3df8/fun_001c3ed0.c	ok	
 src/new_1c3df8/fun_001c4098.c	ok	
@@ -2153,9 +2153,9 @@ src/new_1c3df8/fun_001c41b8.cpp	ok
 src/new_1c3df8/fun_001c4228.cpp	ok	
 src/new_1c3df8/fun_001c4848.cpp	ok	
 src/new_1c3df8/fun_001c48c0.cpp	ok	
-src/new_1c3df8/fun_001c4af8.cpp	fail	invalid output constraint '=j' in asm
+src/new_1c3df8/fun_001c4af8.cpp	ok	
 src/new_1c3df8/fun_001c5098.cpp	ok	
-src/new_1c3df8/fun_001c6308.cpp	fail	invalid output constraint '=j' in asm
+src/new_1c3df8/fun_001c6308.cpp	ok	
 src/new_1c3df8/fun_001c64f8.cpp	ok	
 src/new_1c3df8/fun_001c6508.cpp	ok	
 src/new_1c3df8/fun_001c6588.cpp	ok	
@@ -2203,18 +2203,18 @@ src/new_1c90d0/DrawLoadingLogo_file.cpp	ok
 src/new_1c90d0/InitLoadingLogoThread.cpp	ok	
 src/new_1c90d0/LoadingLogoThread.cpp	ok	
 src/new_1c90d0/MakeCloneId_file.cpp	ok	
-src/new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	fail	invalid output constraint '=j' in asm
+src/new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	ok	
 src/new_1c90d0/Pipe_PostLoLoad.cpp	ok	
 src/new_1c90d0/fun_001cb908.cpp	ok	
 src/new_1c90d0/fun_001cc168.cpp	ok	
 src/new_1c90d0/fun_001cc1f8.cpp	ok	
-src/new_1c90d0/fun_001cc2e8.cpp	fail	invalid output constraint '=f' in asm
+src/new_1c90d0/fun_001cc2e8.cpp	ok	
 src/new_1c90d0/fun_001cc9a8.c	ok	
 src/new_1c90d0/fun_001cca40.cpp	ok	
 src/new_1c90d0/new_1c90d0_1cbeb0.cpp	ok	
 src/new_1cd9e0/PripgNew.cpp	ok	
 src/new_1cd9e0/Pripg_InitSo.cpp	ok	
-src/new_1d54b8/InitRenderNodeStack_file.cpp	fail	invalid output constraint '=j' in asm
+src/new_1d54b8/InitRenderNodeStack_file.cpp	ok	
 src/new_1d7780/FFindSaveVar.cpp	ok	
 src/new_1d7780/FSaveDataMatchesLayout.cpp	ok	
 src/new_1d7780/LoadSaveVarsFromBis.cpp	ok	
@@ -2238,7 +2238,7 @@ src/new_1e6f10/bevy_player_p5_target_1e77e8.cpp	ok
 src/new_1e6f10/fun_001e7930.cpp	ok	
 src/new_1e6f10/fun_001e7968.cpp	ok	
 src/new_1e6f10/fun_001e79a0.cpp	ok	
-src/new_1e7a28/ConstructRopeSim.cpp	fail	invalid output constraint '=j' in asm
+src/new_1e7a28/ConstructRopeSim.cpp	ok	
 src/new_1e7a28/CopyPaletteHeader.cpp	ok	
 src/new_1e7a28/PcrvNew.cpp	ok	
 src/new_1e7a28/RemeasureRopeSim_file.cpp	ok	
@@ -2256,7 +2256,7 @@ src/new_1ed1a8/FilterColorRgba5551_1ed1a8.cpp	ok
 src/new_1ed1a8/FilterColorRgba8_1ed278.cpp	ok	
 src/new_1ed1a8/new_1ed1a8_1ed3a8.c	fail	incompatible integer to pointer conversion assigning to 's32 *' (aka 'int *') from 'int'; take the address wit
 src/new_1ed1a8/new_1ed1a8_1ed7a8.cpp	ok	
-src/new_1f88d8/SolveSw_file.cpp	fail	invalid output constraint '=j' in asm
+src/new_1f88d8/SolveSw_file.cpp	ok	
 src/new_1fbf20/AMB_AddRef.c	ok	
 src/new_1fbf20/AMB_Release.cpp	ok	
 src/new_1fbf20/AddAmbSlotSource.cpp	ok	
@@ -2280,11 +2280,11 @@ src/new_1fbf20/SetAmbSlotVolume.cpp	ok
 src/new_1fbf20/StopStreamAmb.cpp	ok	
 src/new_1fbf20/StreamAmb_AddRef.c	ok	
 src/new_1fbf20/StreamAmb_Release.cpp	ok	
-src/new_1fbf20/UpdateStreamAmbPositional.cpp	fail	invalid output constraint '=f' in asm
+src/new_1fbf20/UpdateStreamAmbPositional.cpp	ok	
 src/new_1fbf20/fun_001fc878.cpp	ok	
 src/new_1fbf20/fun_001fc9a8.c	ok	
 src/new_1fbf20/fun_001fcc30.cpp	ok	
-src/new_1fbf20/new_1fbf20_1fcd38.cpp	fail	invalid output constraint '=f' in asm
+src/new_1fbf20/new_1fbf20_1fcd38.cpp	ok	
 src/new_203790/CloneStep.c	ok	
 src/new_203790/InitStep.cpp	ok	
 src/new_203790/LoadStepFromBrx.c	ok	
@@ -2298,8 +2298,8 @@ src/new_203fc0/fun_002040f8.c	ok
 src/new_204250/AdjustStepXps.cpp	ok	
 src/new_204250/RadYawSo.c	ok	
 src/new_204250/SetStepRadTarget.cpp	ok	
-src/new_204250/SetStepRadTargetDir.cpp	fail	invalid output constraint '=f' in asm
-src/new_204250/fun_002046f0.cpp	fail	invalid output constraint '=j' in asm
+src/new_204250/SetStepRadTargetDir.cpp	ok	
+src/new_204250/fun_002046f0.cpp	ok	
 src/new_204250/fun_00204c60.c	ok	
 src/new_20e040/AllocSwBuffers.cpp	ok	
 src/new_20e040/ClearHandsOff.cpp	ok	
@@ -2317,7 +2317,7 @@ src/new_21f188/fun_0021fb18.cpp	ok
 src/new_21f188/new_21f188_220498.cpp	ok	
 src/new_2241d8/AdjustGadgetObjNewXp.cpp	ok	
 src/new_2241d8/DetonateGadgetObj.cpp	ok	
-src/new_2241d8/ExplodeGadgetBurst.cpp	fail	invalid output constraint '=j' in asm
+src/new_2241d8/ExplodeGadgetBurst.cpp	ok	
 src/new_2241d8/FGadgetObjAcceptsStick.cpp	ok	
 src/new_2241d8/FGadgetObjActive.cpp	ok	
 src/new_2241d8/FGadgetObjCanStick.cpp	ok	
@@ -2328,13 +2328,13 @@ src/new_2241d8/HandleGadgetObjMessage.cpp	ok
 src/new_2241d8/ReleaseGadgetObj.cpp	ok	
 src/new_2241d8/StickGadgetObj.cpp	ok	
 src/new_225300/InitTank.cpp	ok	
-src/new_225300/fun_002255c8.cpp	fail	invalid output constraint '=j' in asm
+src/new_225300/fun_002255c8.cpp	ok	
 src/new_225300/new_225300_225660.c	ok	
 src/new_225aa8/OnTankActive.cpp	ok	
 src/new_225aa8/PostTankLoad.cpp	ok	
 src/new_225aa8/UpdateTank.c	ok	
-src/new_225aa8/UpdateTankAim.cpp	fail	invalid output constraint '=f' in asm
-src/new_225aa8/UpdateTankFire_file.cpp	fail	invalid output constraint '=f' in asm
+src/new_225aa8/UpdateTankAim.cpp	ok	
+src/new_225aa8/UpdateTankFire_file.cpp	ok	
 src/new_225aa8/new_225aa8_226550.cpp	ok	
 src/new_225aa8/new_225aa8_226ab8.c	ok	
 src/new_2271f8/PloFindSpawn_file.cpp	ok	
@@ -2345,7 +2345,7 @@ src/new_2271f8/fun_002277d0.c	ok
 src/new_2271f8/fun_00227820.cpp	ok	
 src/new_2271f8/new_2271f8_227350.cpp	ok	
 src/new_2271f8/new_2271f8_227940.cpp	ok	
-src/new_2271f8/new_2271f8_227bb8.cpp	fail	invalid output constraint '=f' in asm
+src/new_2271f8/new_2271f8_227bb8.cpp	ok	
 src/new_256d40/CPairPtr_Destructor.cpp	ok	
 src/new_256d40/PframeNew.cpp	ok	
 src/new_256f48/CFrame_DeletingDestructor.cpp	ok	
@@ -2380,10 +2380,10 @@ src/new_258658/fun_00258f30.c	ok
 src/path/CPathZone_LoadFromBrx.cpp	ok	
 src/path/FFindClosestPointInCg.cpp	ok	
 src/path/FFindPathzoneCrv.cpp	ok	
-src/path/FindPathAStar__FP2CGP3CGVT1iPiPP3CGV.cpp	fail	invalid output constraint '=j' in asm
+src/path/FindPathAStar__FP2CGP3CGVT1iPiPP3CGV.cpp	ok	
 src/path/IcgvFromPcgv__FP2CGP3CGV.c	ok	
 src/path/InitPathzone.cpp	ok	
-src/path/SetupDefaultPathzone.cpp	fail	invalid output constraint '=f' in asm
+src/path/SetupDefaultPathzone.cpp	ok	
 src/path/SimplifyApcgvNeighbor__FP4CBSPPiPP3CGV.cpp	ok	
 src/pipe-steppipe/AddCrv.c	ok	
 src/pipe-steppipe/ClonePipe.cpp	ok	
@@ -2470,8 +2470,8 @@ src/pzo-hide/AttachCrv_OnAdd.c	ok
 src/pzo-hide/AttachCrv_OnRemove.c	ok	
 src/pzo-hide/AttachCrv_PostLoad.cpp	ok	
 src/pzo-hide/AttachCyl_Clone.cpp	ok	
-src/pzo-hide/AttachCyl_GetPosFromParam.cpp	fail	invalid output constraint '=j' in asm
-src/pzo-hide/AttachCyl_GetRandomPos.cpp	fail	invalid output constraint '=j' in asm
+src/pzo-hide/AttachCyl_GetPosFromParam.cpp	ok	
+src/pzo-hide/AttachCyl_GetRandomPos.cpp	ok	
 src/pzo-hide/AttachCyl_Init.c	ok	
 src/pzo-hide/AttachCyl_OnAdd.c	ok	
 src/pzo-hide/AttachCyl_OnRemove.c	ok	
@@ -2491,7 +2491,7 @@ src/pzo-hide/Member_FGetWrapRange.c	ok
 src/pzo-hide/Member_GetParam.cpp	ok	
 src/pzo-hide/Member_GetPosFromParam.c	ok	
 src/pzo-hide/Member_GetPosNearJt.cpp	ok	
-src/pzo-hide/Member_GetRandomPos.cpp	fail	invalid output constraint '=j' in asm
+src/pzo-hide/Member_GetRandomPos.cpp	ok	
 src/pzo-hide/SwarmGroup_PlaceRiders.cpp	ok	
 src/pzo-hide/SwarmGroup_UpdateTargets.cpp	ok	
 src/pzo-hide/Swarm_AbsorbTouch_file.cpp	ok	
@@ -2524,7 +2524,7 @@ src/rip-game/AddRhythmScore.cpp	ok
 src/rip-game/AddSensorLo.c	ok	
 src/rip-game/BindRhythmCrowd.cpp	ok	
 src/rip-game/GetDancerCpdefi.cpp	ok	
-src/rip-game/HandleDancerMessage.cpp	fail	invalid output constraint '=f' in asm
+src/rip-game/HandleDancerMessage.cpp	ok	
 src/rip-game/ICheerFromOid.cpp	ok	
 src/rip-game/JudgeRhythmPress.cpp	ok	
 src/rip-game/OidFromICheer.cpp	ok	
@@ -2542,7 +2542,7 @@ src/rip-game/ResolveDancerMoves.cpp	ok
 src/rip-game/SetRhythmBeats.cpp	ok	
 src/rip-game/SetRhythmState.c	ok	
 src/rip-game/SetSensorEntryState.cpp	ok	
-src/rip-game/UpdateDancer.cpp	fail	invalid output constraint '=f' in asm
+src/rip-game/UpdateDancer.cpp	ok	
 src/rip-game/UpdateRhythm.cpp	ok	
 src/rip-game/UpdateRhythmCrowd.cpp	ok	
 src/rip-game/fun_00153638.c	ok	
@@ -2551,7 +2551,7 @@ src/rip-game/fun_00153988.c	ok
 src/rip-game/fun_00153d58.cpp	ok	
 src/rip-game/fun_00153db0.c	ok	
 src/rip-game/fun_00153de0.cpp	ok	
-src/rip-game/fun_00153e60.cpp	fail	invalid output constraint '=j' in asm
+src/rip-game/fun_00153e60.cpp	ok	
 src/rip-game/fun_00153ef8.cpp	ok	
 src/rip-game/fun_00154038.cpp	ok	
 src/rip-game/rip_game_1539a8.c	ok	
@@ -2560,7 +2560,7 @@ src/rip-rumble/AddVehicleAxle.cpp	ok
 src/rip-rumble/AddVehicleCustomXps.cpp	ok	
 src/rip-rumble/AddVehicleGun.cpp	ok	
 src/rip-rumble/AddVehicleWheel.cpp	ok	
-src/rip-rumble/AdjustVehicleNewXp.cpp	fail	invalid output constraint '=f' in asm
+src/rip-rumble/AdjustVehicleNewXp.cpp	ok	
 src/rip-rumble/CloneVehicle.cpp	ok	
 src/rip-rumble/CopyVehicleGun_file.cpp	ok	
 src/rip-rumble/InitVehicle.cpp	ok	
@@ -2575,8 +2575,8 @@ src/rip-rumble/fun_001d14c0.c	ok
 src/rip-rumble/fun_001d1910.c	ok	
 src/rip-rumble/fun_001d2150.cpp	ok	
 src/rip-rumble/fun_001d2240.cpp	ok	
-src/rip-rumble/fun_001d22d0.cpp	fail	invalid output constraint '=f' in asm
-src/rip-rumble/fun_001d2420.cpp	fail	invalid output constraint '=f' in asm
+src/rip-rumble/fun_001d22d0.cpp	ok	
+src/rip-rumble/fun_001d2420.cpp	ok	
 src/rip-rumble/fun_001d2dd0.cpp	ok	
 src/rip-rumble/fun_001d3fa8.cpp	ok	
 src/rip-rumble/fun_001d3ff0.cpp	ok	
@@ -2586,9 +2586,9 @@ src/rip-rumble/fun_001d4d18.c	ok
 src/rip/AddRipRef__FP3RIP.c	ok	
 src/rip/ConstructRipOfType.cpp	ok	
 src/rip/FBounceFlying__FP6FLYINGP2SOP6VECTORT2.cpp	ok	
-src/rip/FBounceLeaf_file.cpp	fail	invalid output constraint '=j' in asm
+src/rip/FBounceLeaf_file.cpp	ok	
 src/rip/FBounceShrapnel.cpp	ok	
-src/rip/FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3.cpp	fail	invalid output constraint '=f' in asm
+src/rip/FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3.cpp	ok	
 src/rip/ForceRipFade__FP3RIPf.c	ok	
 src/rip/InitGlint__FP5GLINTP6VECTORfP2SO.c	ok	
 src/rip/InitMatch__FP5MATCHP6VECTORfP2SO.cpp	ok	
@@ -2598,12 +2598,12 @@ src/rip/OnRipRemoveNop.c	ok
 src/rip/OnRipgRemove.cpp	ok	
 src/rip/PostFlyingEmit.cpp	ok	
 src/rip/PostLeafEmit__FP4LEAFP5EMITB.cpp	ok	
-src/rip/PostShrapnelEmit__FP8SHRAPNELP5EMITB.cpp	fail	invalid output constraint '=j' in asm
+src/rip/PostShrapnelEmit__FP8SHRAPNELP5EMITB.cpp	ok	
 src/rip/PripNewRipg.cpp	ok	
 src/rip/ProjectGlintTransform.c	ok	
 src/rip/ProjectSmackTransform__FP5SMACKf.cpp	ok	
 src/rip/ReleaseRip.cpp	ok	
-src/rip/RenderFlying__FP6FLYINGP2CM.cpp	fail	invalid output constraint '=j' in asm
+src/rip/RenderFlying__FP6FLYINGP2CM.cpp	ok	
 src/rip/RenderMatch__FP5MATCHP2CM.cpp	ok	
 src/rip/RenderRip.cpp	ok	
 src/rip/RenderRipgSelf__FP4RIPGP2CMP2RO.cpp	ok	
@@ -2625,7 +2625,7 @@ src/rog-path/CreateSharedSlotheaps_1befb8_thunk.c	ok
 src/rog-path/FClipEdgeToCg.cpp	ok	
 src/rog-path/RtAlo_LoadFromBrx.c	ok	
 src/rog-path/RtAlo_Show_thunk.c	ok	
-src/rog-path/fun_001be6f0.cpp	fail	invalid output constraint '=j' in asm
+src/rog-path/fun_001be6f0.cpp	ok	
 src/rog-path/fun_001be990.c	ok	
 src/rog-path/fun_001be9e8.c	ok	
 src/rog-path/fun_001bea40.c	ok	
@@ -2655,7 +2655,7 @@ src/rwm-steprun/fun_0020a7e0.cpp	ok
 src/rwm-steprun/fun_0020a9c0.cpp	ok	
 src/rwm-steprun/fun_0020ab68.cpp	ok	
 src/rwm-steprun/fun_0020ac28.cpp	ok	
-src/rwm-steprun/fun_0020acc0.cpp	fail	invalid output constraint '=j' in asm
+src/rwm-steprun/fun_0020acc0.cpp	ok	
 src/rwm-steprun/fun_0020ad38.cpp	ok	
 src/rwm-steprun/fun_0020af38.c	ok	
 src/rwm-steprun/fun_0020af88.c	ok	
@@ -2709,7 +2709,7 @@ src/sdk/AtoiPchz.cpp	ok
 src/sdk/ConstructGuard.cpp	ok	
 src/sdk/ConstructMurray.c	ok	
 src/sdk/ConstructSly.c	ok	
-src/sdk/EnableIntc.c	fail	invalid output constraint '=f' in asm
+src/sdk/EnableIntc.c	ok	
 src/sdk/HashTable_Clear.cpp	ok	
 src/sdk/HashTable_Clear_thunk.cpp	ok	
 src/sdk/HashTable_Insert.cpp	ok	
@@ -2745,7 +2745,7 @@ src/sdk/Vector_Load.cpp	ok
 src/sdk/Vector_NotifyAdd.cpp	ok	
 src/sdk/__adddf3.cpp	ok	
 src/sdk/__default_terminate.cpp	ok	
-src/sdk/__divdi3.c	fail	invalid output constraint '=f' in asm
+src/sdk/__divdi3.c	ok	
 src/sdk/__fixdfsi.cpp	ok	
 src/sdk/__floatdidf.cpp	ok	
 src/sdk/__floatdisf.cpp	ok	
@@ -2768,14 +2768,14 @@ src/sdk/__kernel_rem_pio2f.c	ok
 src/sdk/__kernel_sinf.cpp	ok	
 src/sdk/__kernel_tanf.cpp	ok	
 src/sdk/__main__Fv.c	ok	
-src/sdk/__moddi3.c	fail	invalid output constraint '=f' in asm
+src/sdk/__moddi3.c	ok	
 src/sdk/__muldf3.cpp	ok	
 src/sdk/__sjthrow.cpp	fail	__builtin_setjmp is not supported for the current target
 src/sdk/__subdf3.cpp	ok	
 src/sdk/__terminate.cpp	ok	
 src/sdk/__throw_type_match.cpp	ok	
-src/sdk/__udivdi3.c	fail	invalid output constraint '=f' in asm
-src/sdk/__umoddi3.c	fail	invalid output constraint '=f' in asm
+src/sdk/__udivdi3.c	ok	
+src/sdk/__umoddi3.c	ok	
 src/sdk/__unwinding_cleanup.cpp	ok	
 src/sdk/acosf.cpp	ok	
 src/sdk/asinf.cpp	ok	
@@ -2810,11 +2810,11 @@ src/sdk/fun_00233130.cpp	ok
 src/sdk/fun_00234350.c	ok	
 src/sdk/fun_00234580.cpp	ok	
 src/sdk/fun_002345b8.c	ok	
-src/sdk/fun_00234f48.c	fail	invalid output constraint '=f' in asm
-src/sdk/fun_00235078.c	fail	invalid output constraint '=f' in asm
-src/sdk/fun_00235110.c	fail	invalid output constraint '=f' in asm
-src/sdk/fun_002351e0.c	fail	invalid output constraint '=f' in asm
-src/sdk/fun_00235248.c	fail	invalid output constraint '=f' in asm
+src/sdk/fun_00234f48.c	ok	
+src/sdk/fun_00235078.c	ok	
+src/sdk/fun_00235110.c	ok	
+src/sdk/fun_002351e0.c	ok	
+src/sdk/fun_00235248.c	ok	
 src/sdk/fun_002352b0.c	ok	
 src/sdk/fun_00235388.cpp	ok	
 src/sdk/fun_00235780.c	ok	
@@ -2833,7 +2833,7 @@ src/sdk/fun_00236c28.c	ok
 src/sdk/fun_00236cd0.cpp	ok	
 src/sdk/fun_00236cf0.c	ok	
 src/sdk/fun_00236d20.cpp	ok	
-src/sdk/fun_00236d60.c	fail	invalid output constraint '=f' in asm
+src/sdk/fun_00236d60.c	ok	
 src/sdk/fun_00236e30.cpp	ok	
 src/sdk/fun_00236e70.c	ok	
 src/sdk/fun_00236f48.cpp	ok	
@@ -2915,8 +2915,8 @@ src/sdk/fun_002417a0.cpp	ok
 src/sdk/fun_002417f0.cpp	ok	
 src/sdk/fun_00241830.c	ok	
 src/sdk/fun_00241a30.c	ok	
-src/sdk/fun_00241b18.c	fail	invalid output constraint '=f' in asm
-src/sdk/fun_00241bb8.c	fail	invalid output constraint '=f' in asm
+src/sdk/fun_00241b18.c	ok	
+src/sdk/fun_00241bb8.c	ok	
 src/sdk/fun_00241c10.cpp	ok	
 src/sdk/fun_00241c98.cpp	ok	
 src/sdk/fun_00241df0.cpp	ok	
@@ -2946,7 +2946,7 @@ src/sdk/fun_0024ac10.c	ok
 src/sdk/fun_0024acd8.c	ok	
 src/sdk/fun_0024b530.cpp	ok	
 src/sdk/fun_0024b590.cpp	ok	
-src/sdk/fun_0024b670.c	fail	invalid output constraint '=f' in asm
+src/sdk/fun_0024b670.c	ok	
 src/sdk/fun_0024b760.cpp	ok	
 src/sdk/fun_0024b7a8.cpp	ok	
 src/sdk/fun_0024b828.cpp	ok	
@@ -2982,7 +2982,7 @@ src/sdk/fun_002522c0.c	ok
 src/sdk/fun_00252358.c	ok	
 src/sdk/fun_00252390.c	ok	
 src/sdk/fun_00252398.c	ok	
-src/sdk/fun_00252608.c	fail	invalid output constraint '=f' in asm
+src/sdk/fun_00252608.c	ok	
 src/sdk/fun_00253478.c	ok	
 src/sdk/fun_00253518.c	ok	
 src/sdk/fun_002536b8.c	ok	
@@ -3043,9 +3043,9 @@ src/sdk/sceGsPutDispEnv.cpp	ok
 src/sdk/sceGsPutDrawEnv.cpp	ok	
 src/sdk/sceGsPutIMR.cpp	ok	
 src/sdk/sceGsResetGraph.c	ok	
-src/sdk/sceGsSetDefClear.c	fail	invalid output constraint '=f' in asm
-src/sdk/sceGsSetDefDBuff.c	fail	invalid output constraint '=f' in asm
-src/sdk/sceGsSetDefDrawEnv.c	fail	invalid output constraint '=f' in asm
+src/sdk/sceGsSetDefClear.c	ok	
+src/sdk/sceGsSetDefDBuff.c	ok	
+src/sdk/sceGsSetDefDrawEnv.c	ok	
 src/sdk/sceGsSetHalfOffset.c	ok	
 src/sdk/sceGsSwapDBuff.cpp	ok	
 src/sdk/sceGszbufaddr.c	ok	
@@ -3060,7 +3060,7 @@ src/sdk/sceMcOpen.cpp	ok
 src/sdk/sceMcRead.cpp	ok	
 src/sdk/sceMcSync.cpp	ok	
 src/sdk/sceMcWrite.c	ok	
-src/sdk/sceMpegAddCallback.c	fail	invalid output constraint '=f' in asm
+src/sdk/sceMpegAddCallback.c	ok	
 src/sdk/sceMpegCreate.cpp	ok	
 src/sdk/sceMpegGetPicture.cpp	ok	
 src/sdk/sceMpegInit.c	ok	
@@ -3077,7 +3077,7 @@ src/sdk/scePadSetActDirect.cpp	ok
 src/sdk/scePadSetMainMode.cpp	ok	
 src/sdk/sceScfGetLanguage.cpp	ok	
 src/sdk/sceSifBindRpc.cpp	ok	
-src/sdk/sceSifCallRpc.c	fail	invalid output constraint '=f' in asm
+src/sdk/sceSifCallRpc.c	ok	
 src/sdk/sceSifCheckStatRpc.cpp	ok	
 src/sdk/sceSifLoadFileReset.cpp	ok	
 src/sdk/sceSifLoadModule.cpp	ok	
@@ -3170,7 +3170,7 @@ src/shd/fun_001ec7a0.c	ok
 src/shd/fun_001ec7e8.cpp	ok	
 src/shdanim-sm/GoalStack_Init_file.cpp	ok	
 src/shdanim-sm/InitSm_file.cpp	ok	
-src/shdanim-sm/shdanim_sm_1ef850.cpp	fail	invalid output constraint '=f' in asm
+src/shdanim-sm/shdanim_sm_1ef850.cpp	ok	
 src/shdanim/SjisFromAsciiChar_file.cpp	ok	
 src/slotheap/PvAllocSlotheapClearImpl_file.cpp	ok	
 src/sm-so/AddSoGeomToOxa.cpp	ok	
@@ -3242,7 +3242,7 @@ src/so-po/MatchSoOtherObject.cpp	ok
 src/so-po/PmatWorldSo.cpp	ok	
 src/so-po/PostSoLoad.cpp	ok	
 src/so-po/ProjectSoTransform.cpp	ok	
-src/so-po/SetSoVelocityVec.cpp	fail	invalid output constraint '=j' in asm
+src/so-po/SetSoVelocityVec.cpp	ok	
 src/so-po/TranslateSoToPos.cpp	ok	
 src/so-po/UpdateSo.cpp	ok	
 src/so-po/fun_001f37c8.cpp	ok	
@@ -3272,7 +3272,7 @@ src/so-po/fun_001f4fa8.c	ok
 src/so-po/fun_001f4fb0.c	ok	
 src/so-po/fun_001f4fb8.c	ok	
 src/so-po/fun_001f4fc0.c	ok	
-src/so-sm/CloneCloth.cpp	fail	invalid output constraint '=j' in asm
+src/so-sm/CloneCloth.cpp	ok	
 src/so-sm/FAbsorbSoWkr.cpp	ok	
 src/so-sm/PaloAbsorbWkr.cpp	ok	
 src/so-sm/PaloFindWkrAbsorber.cpp	ok	
@@ -3280,7 +3280,7 @@ src/so-sm/fun_001f7410.cpp	ok
 src/so-sm/so_sm_1f77c0.cpp	ok	
 src/so-wr/fun_00229ef0.cpp	ok	
 src/so-wr/fun_00229f88.cpp	ok	
-src/so-wr/fun_0022a060.cpp	fail	invalid output constraint '=f' in asm
+src/so-wr/fun_0022a060.cpp	ok	
 src/so-wr/so_wr_22a908.c	ok	
 src/so-wr/so_wr_22b040.cpp	ok	
 src/so-wr/so_wr_22b720.cpp	ok	
@@ -3320,16 +3320,16 @@ src/sound/PauseAmbVoice.c	ok
 src/sound/SetAmbGrf.cpp	ok	
 src/sound/SetAmbPan.c	ok	
 src/sound/SetAmbPitch.cpp	ok	
-src/sound/SetAmbPos.cpp	fail	invalid output constraint '=f' in asm
+src/sound/SetAmbPos.cpp	ok	
 src/sound/SetAmbRange.cpp	ok	
 src/sound/SetAmbVolume.cpp	ok	
-src/sound/SetEmitterUnpositioned.cpp	fail	invalid output constraint '=f' in asm
+src/sound/SetEmitterUnpositioned.cpp	ok	
 src/sound/StartAmb.cpp	ok	
 src/sound/StopAmb.cpp	ok	
 src/sound/StopSound__FP3AMBi.cpp	ok	
 src/sound/UpdateAmb.cpp	ok	
 src/sound/UpdateAmbPositional.cpp	ok	
-src/sound/fun_001fb0c0.cpp	fail	invalid output constraint '=f' in asm
+src/sound/fun_001fb0c0.cpp	ok	
 src/sound/fun_001fb520.c	ok	
 src/spire/CloneSpire__FP5SPIRET0.cpp	ok	
 src/spire/InitSpire__FP5SPIRE.cpp	ok	
@@ -3400,7 +3400,7 @@ src/splice-bif/RefOpList__FiP4CRefP6CFrame.cpp	ok
 src/splice-bif/RefOpLm.cpp	ok	
 src/splice-bif/RefOpLmCheck.cpp	ok	
 src/splice-bif/RefOpLmLimit.cpp	ok	
-src/splice-bif/RefOpMap.cpp	fail	invalid output constraint '=f' in asm
+src/splice-bif/RefOpMap.cpp	fail	expected function body after function declarator
 src/splice-bif/RefOpMatrix.cpp	ok	
 src/splice-bif/RefOpMatrixCalculateDmat.cpp	ok	
 src/splice-bif/RefOpMatrixDecomposeToEuler.cpp	ok	
@@ -3408,7 +3408,7 @@ src/splice-bif/RefOpMatrixDecomposeToRadianNormal.cpp	ok
 src/splice-bif/RefOpMatrixDecomposeToRotate.cpp	ok	
 src/splice-bif/RefOpMatrixDecomposeToTranslate.cpp	ok	
 src/splice-bif/RefOpMatrixInvert.cpp	ok	
-src/splice-bif/RefOpMatrixLookAt.cpp	fail	invalid output constraint '=j' in asm
+src/splice-bif/RefOpMatrixLookAt.cpp	ok	
 src/splice-bif/RefOpMatrixTiltUpright.cpp	ok	
 src/splice-bif/RefOpMatrixTranspose.cpp	ok	
 src/splice-bif/RefOpMaximum.cpp	ok	
@@ -3423,13 +3423,13 @@ src/splice-bif/RefOpSqrt__FiP4CRefP6CFrame.cpp	ok
 src/splice-bif/RefOpTan__FiP4CRefP6CFrame.cpp	ok	
 src/splice-bif/RefOpVector.cpp	ok	
 src/splice-bif/RefOpVectorBallisticVelocity.cpp	ok	
-src/splice-bif/RefOpVectorCrossProduct.cpp	fail	invalid output constraint '=f' in asm
-src/splice-bif/RefOpVectorDistance.cpp	fail	invalid output constraint '=j' in asm
-src/splice-bif/RefOpVectorDistanceSquared.cpp	fail	invalid output constraint '=f' in asm
-src/splice-bif/RefOpVectorProjectNormal.cpp	fail	invalid output constraint '=f' in asm
-src/splice-bif/RefOpVectorProjectTangent.cpp	fail	invalid output constraint '=f' in asm
+src/splice-bif/RefOpVectorCrossProduct.cpp	ok	
+src/splice-bif/RefOpVectorDistance.cpp	ok	
+src/splice-bif/RefOpVectorDistanceSquared.cpp	ok	
+src/splice-bif/RefOpVectorProjectNormal.cpp	ok	
+src/splice-bif/RefOpVectorProjectTangent.cpp	ok	
 src/splice-bif/RefUfo__FP4CRef4UFOK.cpp	ok	
-src/splice-bif/__8VU_FLOATf.cpp	fail	invalid output constraint '=f' in asm
+src/splice-bif/__8VU_FLOATf.cpp	ok	
 src/splice-bif/__9VU_VECTORRC6VECTOR.c	ok	
 src/splice-bif/__as__6VECTORG9VU_VECTOR.cpp	ok	
 src/splice-bif/bevy_splice_bif_bif41_shuffle.cpp	ok	
@@ -3533,7 +3533,7 @@ src/spliceobj/RefSetPeopid.cpp	ok
 src/sprbuf-stepguard/ClearReconVisibility.cpp	ok	
 src/sprbuf-stepguard/HideReconLinks.cpp	ok	
 src/sprbuf-stepguard/ShowReconLinks.cpp	ok	
-src/sprbuf-stepguard/UpdateReconLinkFades.cpp	fail	invalid output constraint '=j' in asm
+src/sprbuf-stepguard/UpdateReconLinkFades.cpp	ok	
 src/sprbuf-stepguard/bevy_ui_binoc_recon_201f90.cpp	ok	
 src/sprbuf-stepguard/bevy_ui_binoc_recon_202030.cpp	ok	
 src/sprbuf-stepguard/bevy_ui_binoc_recon_2021f8.cpp	ok	
@@ -3633,7 +3633,7 @@ src/step-rwm/fun_00208018.cpp	ok
 src/step-rwm/fun_00208038.cpp	ok	
 src/step-rwm/fun_00208058.cpp	ok	
 src/step-rwm/fun_00208078.cpp	ok	
-src/step-rwm/fun_002082d0.cpp	fail	invalid output constraint '=j' in asm
+src/step-rwm/fun_002082d0.cpp	ok	
 src/step-rwm/fun_00208540.c	ok	
 src/step-rwm/fun_002087c8.cpp	ok	
 src/step-rwm/fun_002089f0.cpp	ok	
@@ -3664,19 +3664,19 @@ src/step-rwm/fun_0020a378.c	ok
 src/step-rwm/fun_0020a540.cpp	ok	
 src/step-rwm/step_rwm_205910.c	ok	
 src/step/FixStepAngularVelocity__FP4STEP.cpp	ok	
-src/step/SetStepSpinRatio__FP4STEPf.cpp	fail	invalid output constraint '=f' in asm
-src/step/UpdateStepXfWorld__FP4STEP.cpp	fail	invalid output constraint '=f' in asm
+src/step/SetStepSpinRatio__FP4STEPf.cpp	ok	
+src/step/UpdateStepXfWorld__FP4STEP.cpp	ok	
 src/stepcane-stephang/PostJtLoadSwing.cpp	ok	
 src/stepcane/ChooseJtRushTarget__FP2JT.cpp	ok	
 src/stepcane/ChooseJtSmashTarget_file.cpp	ok	
 src/stepcane/ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL.cpp	ok	
-src/stepguard-jsg/AddJsgContext_file.cpp	fail	invalid output constraint '=j' in asm
+src/stepguard-jsg/AddJsgContext_file.cpp	ok	
 src/stepguard-jsg/FSggHasAlarm.cpp	ok	
 src/stepguard-jsg/PjsgeAllocJsg.cpp	ok	
 src/stepguard-jsg/PseqnodeFind.cpp	ok	
 src/stepguard-jsg/fun_001e0070.cpp	ok	
 src/stepguard-jsg/fun_001e0120.c	ok	
-src/stepguard-sw/PxpAdd.cpp	fail	invalid output constraint '=j' in asm
+src/stepguard-sw/PxpAdd.cpp	ok	
 src/stepguard-sw/main.cpp	ok	
 src/stepguard-sw/stepguard_sw_1a7890.cpp	ok	
 src/stepguard/CgeomExtraStep.c	ok	
@@ -3685,10 +3685,10 @@ src/stepguard/UseStepguardDeathAnimation__FP9STEPGUARDi3OID.cpp	ok
 src/stephang/AddJtHangBodyReaction.cpp	ok	
 src/stephang/FindCrvClosestPointFromU.c	ok	
 src/stephang/GetJtHangHeading_file.cpp	ok	
-src/stephide/MatchJtXmgRail__FP2JTP3XMGP6ACTADJ.cpp	fail	invalid output constraint '=j' in asm
+src/stephide/MatchJtXmgRail__FP2JTP3XMGP6ACTADJ.cpp	ok	
 src/stephide/ResetJtDynamicTunnel__FP2JT.cpp	ok	
 src/stephide/SetJtHfdk__FP2JT4HFDK.cpp	ok	
-src/steprun-stream/CalculateBlrunV.cpp	fail	invalid output constraint '=j' in asm
+src/steprun-stream/CalculateBlrunV.cpp	ok	
 src/steprun-stream/CancelJumper.cpp	ok	
 src/steprun-stream/EndJumperFlight.cpp	ok	
 src/steprun-stream/FGuardOffGround.cpp	ok	
@@ -3696,7 +3696,7 @@ src/steprun-stream/FJumperDone.c	ok
 src/steprun-stream/HandleJumperMessage.cpp	ok	
 src/steprun-stream/InitJumper.cpp	ok	
 src/steprun-stream/ResetRunBlendFootsteps.cpp	ok	
-src/steprun-stream/SetFallCheckState_file.cpp	fail	invalid output constraint '=f' in asm
+src/steprun-stream/SetFallCheckState_file.cpp	ok	
 src/steprun-stream/SetJumperTarget.cpp	ok	
 src/steprun-stream/StartDirAnim.cpp	ok	
 src/steprun-stream/StartJumpAnim.c	ok	
@@ -3755,7 +3755,7 @@ src/suv-end/fun_00259b48.cpp	ok
 src/suv-end/fun_00259bb0.cpp	ok	
 src/suv-end/fun_00259c08.c	ok	
 src/suv-end/fun_00259cf8.cpp	ok	
-src/suv-end/fun_00259d98.cpp	fail	invalid output constraint '=f' in asm
+src/suv-end/fun_00259d98.cpp	ok	
 src/suv/CloneSuv.c	ok	
 src/sw-button/DecrementSwBinocCount.c	ok	
 src/sw-button/DecrementSwShowCount.c	ok	
@@ -3767,18 +3767,18 @@ src/sw-button/FSwBinocActive.c	ok
 src/sw-button/IncrementSwBinocCount.c	ok	
 src/sw-button/IncrementSwShowCount.c	ok	
 src/sw-button/InitSwHudBlots.cpp	ok	
-src/sw-button/IntersectSwBoundingSphere.cpp	fail	invalid output constraint '=f' in asm
+src/sw-button/IntersectSwBoundingSphere.cpp	ok	
 src/sw-button/LoadLevelTableFromBrx.cpp	ok	
 src/sw-button/SetSwFogHsv.c	ok	
-src/sw-button/UpdateSwFog.cpp	fail	invalid output constraint '=f' in asm
+src/sw-button/UpdateSwFog.cpp	ok	
 src/sw-button/UpdateSwHudBlots.cpp	ok	
-src/sw-button/bevy_camera_follow_push_out.cpp	fail	invalid output constraint '=j' in asm
+src/sw-button/bevy_camera_follow_push_out.cpp	ok	
 src/sw-button/fun_0020f2d8.c	ok	
 src/sw-button/fun_0020f2f8.c	ok	
 src/sw-button/fun_0020f5d0.cpp	ok	
 src/sw-button/fun_0020f640.cpp	ok	
 src/sw/DecrementSwHandsOff__FP2SW.c	ok	
-src/sw/FreeSwMqList_file.cpp	fail	invalid output constraint '=j' in asm
+src/sw/FreeSwMqList_file.cpp	ok	
 src/sw/IncrementSwHandsOff__FP2SW.c	ok	
 src/sw/LoadPoFromBrx.cpp	ok	
 src/tank/CloneTank.cpp	ok	
@@ -3801,8 +3801,8 @@ src/tn-rip/DeactivateCplook.cpp	ok
 src/tn-rip/FActiveCplcy.c	ok	
 src/tn-rip/InitCplook.c	ok	
 src/tn-rip/InitCpman.c	ok	
-src/tn-rip/PosCplookAnchor.cpp	fail	invalid output constraint '=j' in asm
-src/tn-rip/PosCplookEye.cpp	fail	invalid output constraint '=j' in asm
+src/tn-rip/PosCplookAnchor.cpp	ok	
+src/tn-rip/PosCplookEye.cpp	ok	
 src/tn-rip/ResetCplcy.c	ok	
 src/tn-rip/UpdateCplcy.c	ok	
 src/tn-rip/UpdateCplcy_thunk.c	ok	
@@ -3824,8 +3824,8 @@ src/tn-rip/fun_00150728.c	ok
 src/tn-rip/fun_00150e60.c	ok	
 src/tn-rip/fun_00150ea0.c	ok	
 src/tn-rip/fun_00150ee8.c	ok	
-src/tn-rip/fun_00150f58.cpp	fail	invalid output constraint '=f' in asm
-src/tn-rip/fun_00151018.cpp	fail	invalid output constraint '=f' in asm
+src/tn-rip/fun_00150f58.cpp	ok	
+src/tn-rip/fun_00151018.cpp	ok	
 src/tn-rip/fun_001510d8.cpp	ok	
 src/tn-rip/fun_00151208.c	ok	
 src/tn-rip/fun_00151610.c	ok	
@@ -3834,7 +3834,7 @@ src/tn-screen/AddGadgetObjLoHierarchy.cpp	ok
 src/tn-screen/InitGadgetObj.cpp	ok	
 src/tn-screen/LoadGadgetObjFromBrx.c	ok	
 src/tn-screen/RemoveGadgetObjLoHierarchy.cpp	ok	
-src/tn-screen/tn_screen_223a10.cpp	fail	invalid output constraint '=f' in asm
+src/tn-screen/tn_screen_223a10.cpp	ok	
 src/tn/CloneTn.c	ok	
 src/tn/DeactivateCptn.cpp	ok	
 src/tn/InitCptn.c	ok	
@@ -3846,14 +3846,14 @@ src/tn/RevokeCplcy.c	ok
 src/tn/SetCplcy.c	ok	
 src/tn/SetTnTnsOverride.cpp	ok	
 src/tn/SetTnTns__FP2TN3TNS.cpp	ok	
-src/tn/UpdateCptnClosestPoint.cpp	fail	invalid output constraint '=f' in asm
+src/tn/UpdateCptnClosestPoint.cpp	ok	
 src/tn/UpdateTnCallback.cpp	ok	
 src/tn/UpdateTn__FP2TNf.cpp	ok	
 src/tn/bevy_camera_follow_new.cpp	ok	
 src/tn/fun_00221120.cpp	ok	
 src/tn/fun_00221818.cpp	ok	
 src/tn/fun_00221940.c	ok	
-src/transition-jp/WarpJtToSafePoint.cpp	fail	invalid output constraint '=f' in asm
+src/transition-jp/WarpJtToSafePoint.cpp	ok	
 src/transition/WarpJtToPoint.cpp	ok	
 src/ub-light/AdjustJtZapNewXp.cpp	ok	
 src/ub-light/InitLight.cpp	ok	
@@ -3876,7 +3876,7 @@ src/ub-light/fun_001a2bd0.cpp	ok
 src/ub-light/fun_001a2c20.c	ok	
 src/ub-light/fun_001a2c48.cpp	ok	
 src/ub-light/fun_001a2c98.cpp	ok	
-src/ub-light/fun_001a3260.cpp	fail	invalid output constraint '=f' in asm
+src/ub-light/fun_001a3260.cpp	ok	
 src/ub-light/fun_001a3430.c	ok	
 src/ub-light/fun_001a3460.c	ok	
 src/ub-light/fun_001a34b0.c	ok	
@@ -3986,7 +3986,7 @@ src/unsorted/fun_0023aab8.c	ok
 src/unsorted/fun_0023b238.cpp	ok	
 src/unsorted/fun_0023e618.cpp	fail	__builtin_setjmp is not supported for the current target
 src/unsorted/fun_00244518.c	ok	
-src/unsorted/fun_0024cc90.c	fail	invalid output constraint '=f' in asm
+src/unsorted/fun_0024cc90.c	ok	
 src/unsorted/fun_00254090.c	ok	
 src/unsorted/fun_002540a0.c	ok	
 src/unsorted/fun_002540b0.cpp	ok	
@@ -4023,21 +4023,21 @@ src/unsorted/unsorted_14ba30.cpp	ok
 src/unsorted/unsorted_194f48.cpp	ok	
 src/util-alo/CreateSlotheapSwAlign_file.cpp	ok	
 src/util-splice-bif/RefCmp.cpp	ok	
-src/util-splice-bif/RefOpDiv.cpp	fail	invalid output constraint '=f' in asm
+src/util-splice-bif/RefOpDiv.cpp	ok	
 src/util-splice-bif/RefOpL.cpp	ok	
 src/util-splice-bif/RefOpLE.cpp	ok	
 src/util-splice-bif/RefOpPrint.cpp	ok	
 src/util-splice-bif/RefOpPrintFrame.cpp	ok	
 src/util-splice-bif/RefOpPrintSidebag.cpp	ok	
-src/util-splice-bif/bif_file.cpp	fail	invalid output constraint '=j' in asm
-src/util/RadNormalize_file.cpp	fail	invalid output constraint '=f' in asm
+src/util-splice-bif/bif_file.cpp	ok	
+src/util/RadNormalize_file.cpp	fail	expected expression
 src/vec-alo/PxfFromRef.cpp	ok	
-src/vec-alo/fun_0022d148.cpp	fail	invalid output constraint '=j' in asm
+src/vec-alo/fun_0022d148.cpp	ok	
 src/vec-alo/fun_0022d670.cpp	ok	
 src/vec-alo/fun_0022d698.c	ok	
 src/vec-coin/InitLaunch_file.cpp	ok	
 src/vifs/__4VIFS_file.cpp	ok	
 src/wipe/Menu_Construct.cpp	ok	
-src/wr-vec/GetXfDofValue.cpp	fail	invalid output constraint '=f' in asm
+src/wr-vec/GetXfDofValue.cpp	ok	
 src/wr-vec/InvalidateXfSegment.cpp	ok	
 src/wr-vec/fun_0022c818.cpp	ok	
