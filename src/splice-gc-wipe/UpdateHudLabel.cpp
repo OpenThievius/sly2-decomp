@@ -1,10 +1,10 @@
+#include "clock.h"
 #include "hudlabel.h"
 #include "sly2.h"
 extern "C" {
 void SetHudLabelState(HUDLABEL *, int);
 int FDrawBlotMovie(BLOT *);
 int FBlotLabelPlaying(BLOT *, int);
-extern float g_2dded4;
 }
 void UpdateHudLabel(HUDLABEL *phudlabel)
 {
@@ -34,7 +34,7 @@ void UpdateHudLabel(HUDLABEL *phudlabel)
                 return;
             if (FDrawBlotMovie(phudlabel->pblot) != 0)
                 return;
-            phudlabel->tState = phudlabel->tState + g_2dded4;
+            phudlabel->tState = phudlabel->tState + g_2dded0.dt;
         }
         return;
     case 3:

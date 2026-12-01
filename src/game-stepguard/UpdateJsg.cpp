@@ -1,3 +1,4 @@
+#include "clock.h"
 #include "jsg.h"
 extern "C" {
 void UpdateLo(JSG *);
@@ -6,7 +7,6 @@ int FIsDlEmpty__FP2DL(DL *);
 void StopJsg(JSG *);
 }
 extern float g_2ddf10;
-extern float g_2dded4;
 
 // Retail computes &pjsg->dlSeqnode once in $v0 for the iterator stores (ppv at 4, pdl at 0, both kept) and copies it
 // to $s1 for FIsDlEmpty after the loop: the address is written out at both uses and CSE joins them. A named local for
@@ -20,7 +20,7 @@ void UpdateJsg(JSG *pjsg, float dt)
     unsigned grf = pjsg->grfSw;
     if (((grf ^ 1) & 1) != 0)
         grf = pjsg->pgrfentry->grf;
-    pjsg->tRun = ((grf & 0x100) != 0) ? pjsg->tRun + g_2ddf10 : pjsg->tRun + g_2dded4;
+    pjsg->tRun = ((grf & 0x100) != 0) ? pjsg->tRun + g_2ddf10 : pjsg->tRun + g_2dded0.dt;
 
     DLI dli;
     PushDli(&dli, &pjsg->dlSeqnode);

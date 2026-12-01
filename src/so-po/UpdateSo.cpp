@@ -1,7 +1,7 @@
+#include "clock.h"
 #include "sly2.h"
 #include "phys.h"
 #include "so.h"
-extern "C" float g_2dded4;
 extern "C" {
 void UpdateLo(SO *);
 QW PosLoWorld(SO *);
@@ -19,7 +19,7 @@ extern "C" void UpdateSo(SO *pso)
         func_001F37C8(pso, PpathzoneFindPos(pos, 1));
     }
     if (pso->duFade != 0.0f) {
-        float uFade = pso->uFade + g_2dded4 * pso->duFade;
+        float uFade = pso->uFade + g_2dded0.dt * pso->duFade;
         pso->uFade = uFade;
         if (uFade <= 0.0f) {
             pso->uFade = 0.0f;

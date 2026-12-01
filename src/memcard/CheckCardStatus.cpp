@@ -1,9 +1,9 @@
+#include "clock.h"
 #include "sly2.h"
 #include "memcard.h"
 extern "C" {
 int sceMcGetInfo(int, int, int *, int *, int *);
 int McSync(void *, int, int, int *);
-extern float g_2ddf0c;
 }
 // Retail lays out one block per case (0xB, 9, 10/12, 0) and every case ends in
 // one shared `sw v0, 0xC(s1)`. Case 9's `li v0, 3; b` stays its own block: with
@@ -45,6 +45,6 @@ int CheckCardStatus(SAVE *psave)
             psave->cardState = 1;
         }
     }
-    psave->tNext = g_2ddf0c + 0.3f;
+    psave->tNext = g_2dded0.tReal + 0.3f;
     return nError;
 }

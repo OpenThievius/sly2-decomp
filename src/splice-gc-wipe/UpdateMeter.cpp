@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "clock.h"
 #include "jt.h"
 struct Meter_1D9DF8 {
     u8 unknown_0x0[0x20]; float f20; float f24; float f28; float f2C; unsigned state; JT *player; void *blot;
@@ -14,7 +15,6 @@ extern "C" void SeekBlotLabel(void *, int, float);
 extern "C" void SetMeterState(Meter_1D9DF8 *, int);
 extern char B_003DD490[];
 extern char D_002C3248[];
-extern float g_2dded4;
 static inline void SetMeterIds(Meter_1D9DF8 *self, int first, int second, int third, int fourth, int fifth)
 {
     self->id3C = first;
@@ -125,7 +125,7 @@ extern "C" void UpdateMeter(Meter_1D9DF8 *self) {
         if (shown < goal) {
             self->f20 = goal;
         } else {
-            self->f20 = GSmooth__FfffP3SMPPf(shown, goal, g_2dded4, D_002C3248, 0);
+            self->f20 = GSmooth__FfffP3SMPPf(shown, goal, g_2dded0.dt, D_002C3248, 0);
         }
         SeekBlotLabel(self->blot, 0x34F, 1.0f - self->f20);
         if (FFloatsNear__Ffff(self->f20, self->f24, 0.0001f) != 0) {
@@ -140,7 +140,7 @@ extern "C" void UpdateMeter(Meter_1D9DF8 *self) {
         if (shown < goal) {
             self->f28 = goal;
         } else {
-            self->f28 = GSmooth__FfffP3SMPPf(shown, goal, g_2dded4, D_002C3248, 0);
+            self->f28 = GSmooth__FfffP3SMPPf(shown, goal, g_2dded0.dt, D_002C3248, 0);
         }
         SeekBlotLabel(self->blot, 0x350, 1.0f - self->f28);
         if (FFloatsNear__Ffff(self->f28, self->f2C, 0.0001f) != 0) {

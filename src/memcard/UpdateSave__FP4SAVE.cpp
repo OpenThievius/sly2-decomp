@@ -1,3 +1,4 @@
+#include "clock.h"
 #include "sly2.h"
 #include "memcard.h"
 extern "C" {
@@ -6,7 +7,6 @@ extern char B_003DD490[];
 extern int g_2deb4c;
 struct MENU { u8 unknown_0x0[0x44]; int phase; };
 extern MENU B_002E6550;
-extern float g_2ddf0c;
 struct UL { s64 v; } __attribute__((packed));
 extern const UL g_2a6ba0;
 void CreateMemcardThread__FP7MEMCARDii(MEMCARD *, MCPMFARG);
@@ -28,7 +28,7 @@ void UpdateSave(SAVE *psave)
     MEMCARD *pmc = &psave->mc;
     if (FMemcardThreadValid(pmc) != 0) return;
     if (psave->state == psave->cardState) {
-        if (psave->tNext <= g_2ddf0c)
+        if (psave->tNext <= g_2dded0.tReal)
             CreateMemcardThread__FP7MEMCARDii(pmc, MCPMF_ARG(g_2a6ba0));
         else
             func_001AB630(psave, psave->cardState);
@@ -39,7 +39,7 @@ void UpdateSave(SAVE *psave)
     if (func_001B42C0(B_002F66B0) != 0) return;
     int phase = B_002E6550.phase;
     if (phase != 1) return;
-    if (0.3f <= g_2ddf0c - psave->tStamp) {
+    if (0.3f <= g_2dded0.tReal - psave->tStamp) {
         if (func_001B01E8(B_003D9ED0) != 0) {
             if (psave->state != 6)
                 MemcardMenu_SetState(&B_002E6550, 0x2E);

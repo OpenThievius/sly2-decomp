@@ -2216,7 +2216,6 @@ extern "C" float RO_002C3628;
 extern "C" float RO_002C362C;
 
 
-extern "C" float g_2ddf0c;
 
 /* the time the node has run: the clock its owner's flags pick (0x100: the real-time one), less its start */
 static inline float TSeqnode(SEQNODEDONE *pseqnode) {
@@ -2229,7 +2228,7 @@ static inline float TSeqnode(SEQNODEDONE *pseqnode) {
     }
     float t;
     if (grf & 0x100) {
-        t = g_2ddf0c;
+        t = g_2dded0.tReal;
     } else {
         t = g_2dded0.t;
     }

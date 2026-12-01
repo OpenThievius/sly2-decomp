@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "clock.h"
 #include "sly2.h"
 #include "epsel.h"
 extern char B_002E65E0;
-extern "C" float g_2ddf0c;
 extern "C" void TryAutosave(char *, int);
 extern "C" void SetEpselHint(EPSEL *, int);
 extern "C" void SetTimerTimers__FP5TIMER6TIMERS(EPSEL *, int);
@@ -39,7 +39,7 @@ extern "C" void SetEpselMode(EPSEL *pepsel, int mode, int sub)
     SetBlotBlots(pepsel, 1);
     pepsel->mode = mode;
     pepsel->sub = sub;
-    pepsel->tMode = *(float *)&g_2ddf0c;
+    pepsel->tMode = *(float *)&g_2dded0.tReal;
     int label = LabelFromEpselMode(pepsel);
     if (label != -1) {
         pepsel->Select(label);

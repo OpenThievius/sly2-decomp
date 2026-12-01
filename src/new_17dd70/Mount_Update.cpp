@@ -1,3 +1,4 @@
+#include "clock.h"
 #include "sly2.h"
 #include "ps2inline.h"
 #include "mount.h"
@@ -25,7 +26,6 @@ void func_0012D108(void *, QW);
 int func_0017F550(MOUNT *);
 extern SMP D_002BE7F0;
 extern float g_2be7e8;
-extern float g_2dded4;
 void Mount_Update(MOUNT *mount) {
     unsigned state;
     unsigned after;
@@ -109,7 +109,7 @@ void Mount_Update(MOUNT *mount) {
         } else {
             goal = 0.0f;
         }
-        float smoothed = GSmooth__FfffP3SMPPf(mount->volAmb, goal, g_2dded4, &D_002BE7F0, 0);
+        float smoothed = GSmooth__FfffP3SMPPf(mount->volAmb, goal, g_2dded0.dt, &D_002BE7F0, 0);
         mount->volAmb = smoothed;
         SetAmbVolume(mount->pamb, smoothed);
         AMB *amb = mount->pamb;
