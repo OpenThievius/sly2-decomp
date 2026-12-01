@@ -2895,6 +2895,7 @@ us_address	name	other_address	pair	score	addresses
 0x19F3C8	func_0019F3C8	0X19F350	same	0	ok
 0x19F3E8	func_0019F3E8	0X19F370	gap	0	ok
 0x19F3F0	func_0019F3F0	0X19F378	gap	0	ok
+0x19F3F8	func_0019F3F8	0X19F380	same	0	ok
 0x19F540	WarpJtToPoint	0X19F4C8	same	0	ok
 0x19F590	WarpJtToSafePoint	0X19F518	same	0	ok
 0x19F7D0	ScoreSafePoint	0X19F758	same	0	ok
@@ -3788,6 +3789,7 @@ us_address	name	other_address	pair	score	addresses
 0x1D8B20	func_001D8B20	0X1D8D98	same	0	ok
 0x1D8C10	PvFindSaveVarPath	0X1D8E88	same	0	ok
 0x1D8CC8	PpathConcatStack	0X1D8F40	same	0	ok
+0x1D8D80	ResetSaveKeepingOptions		none		
 0x1D9280	StaticInitSlotheaps_1d9280	0X1D95C8	same	0	ok
 0x1D93B8	GlobalCtorSlotheaps_1d93b8	0X1D9700	same	0	ok
 0x1D93D8	StartupJmt__Fv	0X1D9720	identical	0	ok
