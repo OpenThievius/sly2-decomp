@@ -187,7 +187,7 @@ void StaticInitSlotheaps_13d400(s32 fInit, s32 grfPhase) {
         cusers2 = B_002DD2E8 + 1;
         B_002DD2E8 = cusers2;
         if (cusers2 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, 0x28, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         cusers3 = B_002DD2EC + 1;
         B_002DD2EC = cusers3;
