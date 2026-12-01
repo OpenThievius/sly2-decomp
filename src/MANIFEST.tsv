@@ -3802,8 +3802,8 @@ address	name	size	file	whole_file	symbol
 0X1D9878	func_001D9878	8	splice-gc-wipe/fun_001d9878.c		
 0X1D9880	CGc_FFindScreen	36	splice-gc-wipe/CGc_FFindScreen.c		
 0X1D98A8	func_001D98A8	8	splice-gc-wipe/fun_001d98a8.c		
-0X1D98B0	CGc_PushScreen	96	splice-gc-wipe/CGc_PushScreen.c		
-0X1D9910	CGc_PopScreen	88	splice-gc-wipe/CGc_PopScreen.c		
+0X1D98B0	CGc_PushScreen	96	splice-gc-wipe/CGc_PushScreen.cpp		
+0X1D9910	CGc_PopScreen	88	splice-gc-wipe/CGc_PopScreen.cpp		
 0X1D9968	InitMeter	456	splice-gc-wipe/InitMeter.cpp		
 0X1D9B30	ReleaseMeter	44	splice-gc-wipe/ReleaseMeter.cpp		
 0X1D9B60	SetMeterState	660	splice-gc-wipe/SetMeterState.cpp		
@@ -3816,7 +3816,7 @@ address	name	size	file	whole_file	symbol
 0X1DA5B0	func_001DA5B0	24	splice-gc-wipe/fun_001da5b0.c		
 0X1DA5C8	SetHudLabelState	352	splice-gc-wipe/SetHudLabelState.cpp		
 0X1DA728	Menu_Construct	68	wipe/Menu_Construct.cpp		
-0X1DA770	Menu_PostLoad	60	game/Menu_PostLoad.c		
+0X1DA770	Menu_PostLoad	60	game/Menu_PostLoad.cpp		
 0X1DA7B0	Menu_Reset	32	game/Menu_Reset.cpp		
 0X1DA7D0	Menu_ResetState	56	game/Menu_ResetState.cpp		
 0X1DA808	Menu_Update	76	game/Menu_Update.cpp		
