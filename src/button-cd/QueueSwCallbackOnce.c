@@ -52,14 +52,16 @@ void QueueSwCallbackOnce(struct SWVIEW *psw, int fn, SwKey key, int arg)
 #include "swcb.h"
 
 /* On a host the entry holds the whole PMF (swcb.h): the callback arrives as the constant's address. */
-void QueueSwCallback(struct SWVIEW *psw, void *plo, PMFARG pmf, int arg);
+struct SW;
+struct CB *PcbFirstSw(struct SW *psw);
+void QueueSwCallback(struct SW *psw, void *plo, PMFARG pmf, int arg);
 
-void QueueSwCallbackOnce(struct SWVIEW *psw, void *plo, PMFARG pmfArg, int arg)
+void QueueSwCallbackOnce(struct SW *psw, void *plo, PMFARG pmfArg, int arg)
 {
     const PMF *pmf = (const PMF *)pmfArg;
     struct CB *callback;
 
-    for (callback = psw->pcbFirst; callback != 0; callback = callback->pnext) {
+    for (callback = PcbFirstSw(psw); callback != 0; callback = callback->pnext) {
         if (callback->plo == plo && callback->pmf.index == pmf->index) {
             if ((callback->pmf.index != -1 && callback->pmf.pfn_or_delta2.delta2 == pmf->pfn_or_delta2.delta2)
                     || callback->pmf.pfn_or_delta2.pfn == pmf->pfn_or_delta2.pfn) {

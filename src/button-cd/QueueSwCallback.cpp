@@ -28,5 +28,10 @@ void QueueSwCallback(SW *psw, void *plo, PMFARG pmf, int nArg)
     pcb->nArg = nArg;
     AppendSlEntry(&psw->pcbFirst, pcb);
 }
+/* The head of the queue, for QueueSwCallbackOnce (a C source, which cannot see SW's layout). */
+CB *PcbFirstSw(SW *psw)
+{
+    return psw->pcbFirst;
+}
 }
 #endif
