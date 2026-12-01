@@ -3,7 +3,7 @@
 #include "pausemenu.h"
 #include "memcard.h"
 extern "C" {
-int FBlotLabelPlaying(PAUSEBLOT *, int);
+int FBlotLabelPlaying(BLOT *, int);
 int FJoyButtonPressed(void *, int);
 void MemcardMenu_SetState(void *, int);
 void PauseMenu_AdjustOption(PAUSEMENU *, PAUSEPAGE *, PAUSEITEM *);
@@ -51,8 +51,8 @@ extern "C" void PauseMenu_Update(PAUSEMENU *pmenu)
                 else
                     pmenu->depth--;
                 if (pmenu->depth == 0) {
-                    PAUSEBLOT *pblot = ppage->pblot;
-                    pblot->vt->pfnHide((char *)pblot + pblot->vt->deltaHide);
+                    BLOT *pblot = ppage->pblot;
+                    pblot->Hide();
                     PauseMenu_SetState(pmenu, 0);
                 } else {
                     PauseMenu_SetState(pmenu, 7);
@@ -72,8 +72,8 @@ extern "C" void PauseMenu_Update(PAUSEMENU *pmenu)
             break;
         case 8:
             if (!FBlotLabelPlaying(ppage->pblot, 0x314)) {
-                PAUSEBLOT *pblot = ppage->pblot;
-                pblot->vt->pfnHide((char *)pblot + pblot->vt->deltaHide);
+                BLOT *pblot = ppage->pblot;
+                pblot->Hide();
                 PauseMenu_SetState(pmenu, 0);
             }
             break;

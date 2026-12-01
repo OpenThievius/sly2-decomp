@@ -1,20 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* EPSEL, the episode-select screen object: SetEpselMode, SetEpselHint and LabelFromEpselMode (src/emitter-font/) read it. Its
-   vtable pointer is at +0xC and slot 49 is the blot's select slot, as pausemenu.h's PAUSEBLOTVT declares it (called through the
-   delta word before it). C and C++. */
+/* EPSEL, the episode-select screen object: SetEpselMode, SetEpselHint and LabelFromEpselMode (src/emitter-font/) read it. A BLOT (blot.h) with its own
+   fields from 0x110, as JOBBLOT and RESTARTBLOT have; the label ids SetEpselMode clears on every mode change are the BLOT's at 0x70 to 0x78, and it selects
+   a label through the blot's select slot as a virtual. C++ only. */
 #ifndef SLY2_EPSEL_H
 #define SLY2_EPSEL_H
 #include "types.h"
-#include "pausemenu.h"
+#include "blot.h"
 
-struct EPSEL {
-    u8 unknown_0x0[0xC];
-    /* 0x0C */ PAUSEBLOTVT *vt;
-    u8 unknown_0x10[0x60];
-    /* 0x70 */ s32 field_0x70;     /* SetEpselMode sets the three to -1 on every mode change */
-    /* 0x74 */ s32 field_0x74;
-    /* 0x78 */ s32 field_0x78;
-    u8 unknown_0x7C[0x94];
+struct EPSEL : BLOT {
     /* 0x110 */ s32 episode;       /* SetEpselMode, LabelFromEpselMode (row of D_002BE080) */
     /* 0x114 */ s32 episodeNext;   /* SetEpselMode: moved into episode on leaving mode 4 or 6 */
     u8 unknown_0x118[4];

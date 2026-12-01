@@ -6,8 +6,8 @@ struct DISPENV { u64 pmode; u64 smode2; u64 dispfb; GsDisplay display; u64 bgcol
 extern DISPENV B_002DEB80[2];
 extern float B_002F6468, B_002F646C, B_003DD18C, B_003DD190;
 extern "C" {
-void func_00213B00(PAUSEBLOT *, int);
-void SeekBlotLabel(float u, PAUSEBLOT *pblot, int label);
+void func_00213B00(BLOT *, int);
+void SeekBlotLabel(float u, BLOT *pblot, int label);
 }
 extern "C" void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state)
 {
@@ -36,7 +36,7 @@ extern "C" void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state)
         }
         break;
     case 0:
-        pmenu->vt->pfnLeave((char *)pmenu + pmenu->vt->deltaLeave);
+        pmenu->Slot10();
         break;
     case 1:
     case 2:
@@ -55,7 +55,7 @@ extern "C" void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state)
         switch (state) {
         case 1:
             if (ppage && ppage->pblot) {
-                ppage->pblot->vt->pfnSelect((char *)ppage->pblot + ppage->pblot->vt->deltaSelect, ppage->plabels->selEnter);
+                ppage->pblot->Select(ppage->plabels->selEnter);
                 func_00213B00(ppage->pblot, ppage->plabels->labelEnter);
             }
             break;
@@ -70,7 +70,7 @@ extern "C" void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state)
         case 2:
         case 8:
             if (ppage && ppage->pblot) {
-                ppage->pblot->vt->pfnSelect((char *)ppage->pblot + ppage->pblot->vt->deltaSelect, ppage->plabels->selBack);
+                ppage->pblot->Select(ppage->plabels->selBack);
                 func_00213B00(ppage->pblot, ppage->plabels->labelBack);
             }
             break;
@@ -114,12 +114,12 @@ extern "C" void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state)
             break;
         case 7:
             if (ppage && ppage->pblot) {
-                ppage->pblot->vt->pfnSelect((char *)ppage->pblot + ppage->pblot->vt->deltaSelect, ppage->plabels->selIdle);
+                ppage->pblot->Select(ppage->plabels->selIdle);
                 func_00213B00(ppage->pblot, ppage->plabels->labelIdle);
             }
             break;
         case 0:
-            pmenu->vt->pfnEnter((char *)pmenu + pmenu->vt->deltaEnter);
+            pmenu->Slot11();
             break;
         }
     }

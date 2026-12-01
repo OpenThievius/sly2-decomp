@@ -57,10 +57,10 @@ extern "C" float g_2ddf0c;
 
 extern "C" void MemcardMenu_Update(MEMCARDMENU *self)
 {
-    MENUOBJECT *pobject = self->pobject;
-    if (pobject == 0 || pobject->field_0x58 != 2 || pobject->field_0x64 != 2 || FSwLoadBusy(&B_003DD490) != 0)
+    BLOT *pblot = self->pblot;
+    if (pblot == 0 || pblot->blots != 2 || pblot->field_0x64 != 2 || FSwLoadBusy(&B_003DD490) != 0)
         return;
-    if (g_2ddf0c - self->pobject->field_0x5C <= 0.1f)
+    if (g_2ddf0c - self->pblot->time <= 0.1f)
         return;
     {
         int kind = MemcardMenu_KindOfState(self);
@@ -468,6 +468,7 @@ void func_001ADBB8(char *dest)
 
 INCLUDE_ASM(0X1ADC40);
 
+#ifdef __mips__
 extern "C" s32 Menu_Construct();
 
 extern "C" void Menu_ResetState(MENUVIEW *);
@@ -481,6 +482,36 @@ extern "C" MENUVIEW *BusyMenu_Construct(MENUVIEW *menu) {
     Menu_ResetState(menu);
     return menu;
 }
+#else
+#include <new> /* host: placement new */
+#include "menuhost.h"
+/* On a host the busy menu is a real class (menuhost.h): the compiler emits its vtable, and each slot calls the function retail's table (D_002D36D0,
+   src/data/memcard-memory.cpp) holds at that index. */
+extern "C" {
+void Menu_PostLoad(MENU *);
+void BusyMenu_SetDir(MENU *, s32);
+void Menu_Reset(MENU *);
+void Menu_ResetState(MENU *);
+MENU *Menu_Construct(MENU *);
+}
+void BusyMenu_Update(MENU *);
+
+struct BUSYMENU : MENU {
+    HOST_MENU_SHARED_SLOTS
+    virtual void Slot7() { BusyMenu_Update(this); }
+    virtual void Slot12() { Menu_PostLoad(this); }
+    virtual void Slot13() { Menu_Reset(this); }
+    virtual void Slot14(s32 selector) { BusyMenu_SetDir(this, selector); }
+};
+
+extern "C" MENU *BusyMenu_Construct(MENU *menu) {
+    BUSYMENU *pbusy = new (menu) BUSYMENU;
+    Menu_Construct(pbusy);
+    pbusy->oid = 0x5D4;
+    Menu_ResetState(pbusy);
+    return pbusy;
+}
+#endif
 
 void BusyMenu_Show(MENU *menu)
 {

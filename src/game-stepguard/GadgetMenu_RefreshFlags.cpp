@@ -1,5 +1,6 @@
 #include "gadgetmenu.h"
 
+extern "C" {
 s32 FGadgetAcquired(s32);
 s32 FGadgetOnSale(s32);
 
@@ -16,4 +17,5 @@ void GadgetMenu_RefreshFlags(GADGETMENU *menu) {
             entry->flags = (entry->flags & ~4) | ((FGadgetAcquired(entry->id) & 1) * 4);
         } while (index < menu->cgme);
     }
+}
 }

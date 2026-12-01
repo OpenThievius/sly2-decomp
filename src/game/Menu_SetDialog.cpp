@@ -1,11 +1,5 @@
 #include "sly2.h"
-/* the menu object (Menu_Update, ShopMenu_*): 0x30 the dialog kind (-1 none, 0 or the general one), 0x34 the time it ends, 0x38 its argument */
-struct MENU {
-    u8 unknown_0x0[0x30];
-    /* 0x30 */ s32 dialogKind;
-    /* 0x34 */ f32 tDialogEnd;
-    /* 0x38 */ s32 dialogArg;
-};
+#include "menu.h"
 extern "C" float g_2ddf0c;
 extern "C" float D_002C3254;
 extern "C" void *NewEmitter(int);

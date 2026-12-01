@@ -240,6 +240,36 @@ it is called directly now. `StartupJmt__Fv` took the collector's screen list as 
 - **`INCLUDE_ASM`.** Off `__mips__` it expands to a typedef, not to assembler text: a whole file with unmatched functions compiles on a host with those
   functions absent (`InitEmitb_file.cpp` has 11, so its explosion records and `expl__static_initialization_and_destruction_0` are now reachable).
 
+### The menus as real classes (2026-12-01, issue 91)
+
+The menus store retail's vtable by hand into a flat view, so a host object has no virtual dispatch and its fields sit at retail's offsets. All six are real
+classes on a host now: `BusyMenu` and `MemcardMenu` (entry 127, the port's stop in `BusyMenu_Update`), and `ShopMenu`, `JobMenu`, `GadgetMenu`, `TitleMenu` and the
+0x52D menu (`func_001DD648`) of `StaticInitMenus` (entry 161).
+
+- **The classes are typed.** `GADGETMENU` and `MEMCARDMENU` are `MENU` subclasses (the flat structs and `MENUOBJECT`, which was a `BLOT`, are gone); `SHOPMENU` and `JOBMENU` already were.
+  The base layer is typed over `MENU`: `Menu_Construct`, `Menu_ResetState`, `Menu_SetDialog`, `Menu_PostLoad`, `CGc_PushScreen`/`CGc_PopScreen` (they took the menu as an
+  `s32`, which truncates a host pointer), `Menu52D_SetDirection`, `TitleMenu_SetDirection`, `MemcardMenu_SetDir`, `JobMenu_InitPage`, and the gadget and memory card functions.
+  `Menu_ResetState` and `JobMenu_InitPage` keep retail's offsets on MIPS (with members gcc 2.95 hoists a load of `g_2ddf0c`: 6 and 8 words off) and use the typed members on a
+  host. `Menu_Reset` is `extern "C"`: the C pass-throughs call it by that name. `Menu_PostLoad()` and `Menu_Reset()` called with no argument (retail leaves it in `$a0`)
+  take the menu on a host.
+- **`include/menuhost.h`** (off `__mips__` only) lists the ten slots every menu's retail table shares (1 to 6 and 8 to 11) as `HOST_MENU_SHARED_SLOTS`. Each menu's constructor has a host
+  branch: a class that derives from the menu, lists those and overrides slots 7 (Update), 12 (PostLoad), 13 (Reset) and 14 (SetDirection), placed in the global's storage with `new`.
+  The compiler emits its vtable and each slot calls the function retail's table holds at that index, with the object as `this`. **Slot 14 of the gadget menu is
+  `GadgetMenu_SetDirection`, a VU0 function that stays assembly: it keeps `MENU`'s trapping default.**
+- **Sizes.** A host `MENU` is 88 bytes (retail's is 0x40) and the derived menus grow with it: the storage behind each menu global must be `sizeof` of the host class
+  (the constructors take the object, they do not allocate).
+- **`BASIC` and `MENU` virtuals** have trapping inline bodies off `__mips__` (`SLY2_HOST_TRAP` in `lo.h`), so a host class that derives from them can emit a vtable: a slot nobody
+  overrides crashes with its name in the backtrace instead of failing to link. The MIPS declarations are unchanged.
+- **`tests/host/menu_slots.cpp`** builds the six host branches with clang and checks that every slot of each menu reaches the right function with the object as `this`.
+
+The pause menu (part 4) is a real class too: `PAUSEMENU` is a `BASIC` subclass with its five virtuals (Update, Slot8, Freeze, Show, Hide), its pages hold `BLOT *`, and
+`PauseMenu_SetState` and `PauseMenu_Update` call the blots' select and hide slots and the menu's own two as virtuals instead of through hand-written vtable words (each of the
+28 sources scored 0 against retail, the 270- and 297-instruction ones included). `EPSEL` (the episode-select object, which read the same `PAUSEBLOTVT`) is a `BLOT` subclass.
+`StaticInitMenus` builds the pause menu on a host with `new` (its class lists `HOST_BASIC_SLOTS` and the five overrides), and `NewEmitter` returns the emitter.
+
+Not host-safe yet: the two other `OBJ` globals of `StaticInitMenus` are still plain records that get their vtable as data, so a host leaves them unconstructed (a null vptr):
+`B_003D9E80` is a meter (`D_002D8668`, `UpdateMeter`, two vtable halves: multiple inheritance) and `B_003DA0C0` a plain `BASIC` (`D_002CA490`, slot 6 `func_001143B0`).
+
 ## On the port's side
 
 For OpenThievius, or whichever repository hosts the Sly 2 port:

@@ -29,6 +29,14 @@ struct SCOPE;
 #include "grfentry.h"
 struct CFrame;
 
+/* Off MIPS a virtual that no host class overrides still needs a body, or the class's vtable cannot be emitted: it traps (an unimplemented slot is a
+   crash with the function's name in the backtrace, not a link error). The MIPS build declares them as before. */
+#ifdef __mips__
+#define SLY2_HOST_TRAP ;
+#else
+#define SLY2_HOST_TRAP { __builtin_trap(); }
+#endif
+
 struct BASIC {
     /* 0x0 */ struct CFrame *pframe;    /* the object's frame pointer (a CFramePtr): ApplyAseg copies it from the ASEG to its ASEGA
                                           (CFramePtr_Assign), Asega_Release clears it, PostLoLoad (LO slot 15) asks it for binding 1 */
@@ -36,12 +44,12 @@ struct BASIC {
                                             RefEnsureOption (retail names P5BASIC) pass it to the CSidebag binding functions */
     /* 0x8 */ struct SUBSCRIBER *psubFirst; /* the objects subscribed to this one, a list of SUBSCRIBER (defined where used): SubscribeLoObject, UnsubscribeLoObject, Basic_FreeSubscribers (three readers, one per function of OnLoAdd_file.cpp) */
     /* 0xC: the vtable pointer */
-    virtual void OnAdd();               /*  1: OnLoAdd */
-    virtual void Slot2();               /*  2: func_00132B08 */
-    virtual void HandleSpliceEvent(int event, int argument0, int argument1, sptr argument2, sptr argument3); /*  3: HandleLoSpliceEvent (LO); SetHbskHbsks passes five words */
-    virtual void PostMessage(int msgid, void *pv); /*  4: PostLoMessage (LO *, int, void *); UpdateWater passes a message id and its data */
-    virtual void HandleMessage(int msgid, void *pv);       /*  5: HandleLoMessage; ReleaseRip passes 8 and the RIP */
-    virtual struct CLASSINFO *Slot6();  /*  6: func_00113A30 (LO), func_00113D10 (SO); PeopidFind returns its result (cid at +4) */
+    virtual void OnAdd() SLY2_HOST_TRAP               /*  1: OnLoAdd */
+    virtual void Slot2() SLY2_HOST_TRAP               /*  2: func_00132B08 */
+    virtual void HandleSpliceEvent(int event, int argument0, int argument1, sptr argument2, sptr argument3) SLY2_HOST_TRAP /*  3: HandleLoSpliceEvent (LO); SetHbskHbsks passes five words */
+    virtual void PostMessage(int msgid, void *pv) SLY2_HOST_TRAP /*  4: PostLoMessage (LO *, int, void *); UpdateWater passes a message id and its data */
+    virtual void HandleMessage(int msgid, void *pv) SLY2_HOST_TRAP       /*  5: HandleLoMessage; ReleaseRip passes 8 and the RIP */
+    virtual struct CLASSINFO *Slot6() SLY2_HOST_TRAP  /*  6: func_00113A30 (LO), func_00113D10 (SO); PeopidFind returns its result (cid at +4) */
 };
 
 /* A search scope, 0x28 bytes: AllocSwBuffers allocates the world's default (SW::pscopeDefault) at that size, sets words 0x0 and

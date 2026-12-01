@@ -32,9 +32,9 @@ extern "C" void SetEpselMode(EPSEL *pepsel, int mode, int sub)
         SetEpselHint(pepsel, -1);
         SetEpselHint(pepsel, 0);
     }
-    pepsel->field_0x74 = -1;
-    pepsel->field_0x70 = -1;
-    pepsel->field_0x78 = -1;
+    pepsel->labelAppear = -1;
+    pepsel->labelVisible = -1;
+    pepsel->labelDisappear = -1;
     SetTimerTimers__FP5TIMER6TIMERS(pepsel, 1);
     SetBlotBlots(pepsel, 1);
     pepsel->mode = mode;
@@ -42,7 +42,6 @@ extern "C" void SetEpselMode(EPSEL *pepsel, int mode, int sub)
     pepsel->tMode = *(float *)&g_2ddf0c;
     int label = LabelFromEpselMode(pepsel);
     if (label != -1) {
-        PAUSEBLOTVT *vt = pepsel->vt;
-        vt->pfnSelect((char *)pepsel + vt->deltaSelect, label);
+        pepsel->Select(label);
     }
 }

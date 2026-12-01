@@ -3116,11 +3116,11 @@ address	name	size	file	whole_file	symbol
 0X1AC9A0	ReadMemcardFile	160	memcard-memory/ReadMemcardFile.cpp		
 0X1ACA40	DeleteMemcardFile	84	memcard-memory/DeleteMemcardFile.c		
 0X1ACA98	MemcardMenu_Construct	76	memcard-memory/MemcardMenu_Construct.cpp		
-0X1ACAE8	MemcardMenu_PostLoad	76	memcard-memory/MemcardMenu_PostLoad.c		
-0X1ACB38	MemcardMenu_Reset	28	memcard-memory/MemcardMenu_Reset.c		
+0X1ACAE8	MemcardMenu_PostLoad	76	memcard-memory/MemcardMenu_PostLoad.cpp		
+0X1ACB38	MemcardMenu_Reset	28	memcard-memory/MemcardMenu_Reset.cpp		
 0X1ACB58	MemcardMenu_SetState	96	memcard-memory/MemcardMenu_SetState.cpp		
 0X1ACBB8	MemcardMenu_ClearState	96	memcard-memory/MemcardMenu_ClearState.cpp		
-0X1ACC18	MemcardMenu_SetDir	32	memcard-memory/MemcardMenu_SetDir.c		
+0X1ACC18	MemcardMenu_SetDir	32	memcard-memory/MemcardMenu_SetDir.cpp		
 0X1ACC38	func_001ACC38	72	memcard-memory/fun_001acc38.cpp		
 0X1ACC80	MemcardMenu_KindOfState	68	memcard-memory/MemcardMenu_KindOfState.cpp		
 0X1ACCC8	MemcardMenu_Update	788	memcard-memory/memcard_memory_1accc8.cpp	memcard-memory/memcard_memory_1accc8.cpp	MemcardMenu_Update
@@ -3168,9 +3168,9 @@ address	name	size	file	whole_file	symbol
 0X1AE7B0	GlobalCtorSlotheaps_1ae7b0	32	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	GlobalCtorSlotheaps_1ae7b0
 0X1AE7D0	StaticInitSlotheaps_1ae7d0	308	new_1ae678/new_1ae678_1ae7d0.c	new_1ae678/new_1ae678_1ae7d0.c	StaticInitSlotheaps_1ae7d0
 0X1AE908	GlobalCtorSlotheaps_1ae908	32	new_1ae678/new_1ae678_1ae7d0.c	new_1ae678/new_1ae678_1ae7d0.c	GlobalCtorSlotheaps_1ae908
-0X1AE928	func_001AE928	72	new_1ae678/fun_001ae928.c		
-0X1AE970	func_001AE970	52	new_1ae678/fun_001ae970.c		
-0X1AE9A8	PauseMenu_Freeze	64	smartguard/PauseMenu_Freeze.c		
+0X1AE928	func_001AE928	72	new_1ae678/fun_001ae928.cpp		
+0X1AE970	func_001AE970	52	new_1ae678/fun_001ae970.cpp		
+0X1AE9A8	PauseMenu_Freeze	64	smartguard/PauseMenu_Freeze.cpp		
 0X1AE9E8	PauseMenu_Show	84	smartguard-ac/PauseMenu_Show.cpp		
 0X1AEA40	PauseMenu_Hide	100	smartguard-ac/PauseMenu_Hide.cpp		
 0X1AEAA8	PauseMenu_SetState	1080	smartguard-ac/PauseMenu_SetState.cpp		
@@ -3180,23 +3180,23 @@ address	name	size	file	whole_file	symbol
 0X1AF490	func_001AF490	68	smartguard-ac/fun_001af490.cpp		
 0X1AF4D8	PauseMenu_Push	300	smartguard-ac/PauseMenu_Push.cpp		
 0X1AF608	PauseMenu_Pop	88	smartguard-ac/PauseMenu_Pop.cpp		
-0X1AF660	PauseMenu_Close	64	smartguard-ac/PauseMenu_Close.c		
+0X1AF660	PauseMenu_Close	64	smartguard-ac/PauseMenu_Close.cpp		
 0X1AF6A0	func_001AF6A0	44	smartguard-ac/fun_001af6a0.cpp		
 0X1AF6D0	PauseMenu_AdjustOption	756	smartguard-ac/PauseMenu_AdjustOption.cpp		
 0X1AF9C8	RefreshOptionItem	444	smartguard-ac/RefreshOptionItem.cpp		
 0X1AFB88	PauseMenu_ApplyOption	1024	smartguard-ac/PauseMenu_ApplyOption.cpp		
-0X1AFF88	PauseMenu_CancelOption	56	smartguard-ac/PauseMenu_CancelOption.c		
+0X1AFF88	PauseMenu_CancelOption	56	smartguard-ac/PauseMenu_CancelOption.cpp		
 0X1B0078	func_001B0078	144	smartguard-ac/fun_001b0078.cpp		
 0X1B0108	func_001B0108	84	smartguard-ac/fun_001b0108.cpp		
 0X1B0160	func_001B0160	132	smartguard-ac/fun_001b0160.cpp		
 0X1B01E8	func_001B01E8	132	smartguard-ac/fun_001b01e8.cpp		
-0X1B0270	PauseMenu_Close_thunk	32	smartguard-ac/PauseMenu_Close_thunk.c		
+0X1B0270	PauseMenu_Close_thunk	32	smartguard-ac/PauseMenu_Close_thunk.cpp		
 0X1B0290	OpenPauseMenu	592	smartguard-ac/OpenPauseMenu.cpp		
 0X1B04E0	OpenOptionsMenu	388	smartguard-ac/OpenOptionsMenu.cpp		
-0X1B0668	PauseMenu_PopPage_thunk	32	smartguard-ac/PauseMenu_PopPage_thunk.c		
+0X1B0668	PauseMenu_PopPage_thunk	32	smartguard-ac/PauseMenu_PopPage_thunk.cpp		
 0X1B0688	func_001B0688	80	smartguard-ac/fun_001b0688.cpp		
-0X1B06D8	func_001B06D8	72	smartguard-ac/fun_001b06d8.c		
-0X1B0720	PauseMenu_BeginAdjust_thunk	32	smartguard-ac/PauseMenu_BeginAdjust_thunk.c		
+0X1B06D8	func_001B06D8	72	smartguard-ac/fun_001b06d8.cpp		
+0X1B0720	PauseMenu_BeginAdjust_thunk	32	smartguard-ac/PauseMenu_BeginAdjust_thunk.cpp		
 0X1B0740	func_001B0740	200	smartguard-ac/fun_001b0740.cpp		
 0X1B0808	func_001B0808	64	smartguard-ac/smartguard_ac_1b0808.cpp	smartguard-ac/smartguard_ac_1b0808.cpp	func_001B0808
 0X1B0848	func_001B0848	48	smartguard-ac/smartguard_ac_1b0808.cpp	smartguard-ac/smartguard_ac_1b0808.cpp	func_001B0848
@@ -3802,8 +3802,8 @@ address	name	size	file	whole_file	symbol
 0X1D9878	func_001D9878	8	splice-gc-wipe/fun_001d9878.c		
 0X1D9880	CGc_FFindScreen	36	splice-gc-wipe/CGc_FFindScreen.c		
 0X1D98A8	func_001D98A8	8	splice-gc-wipe/fun_001d98a8.c		
-0X1D98B0	CGc_PushScreen	96	splice-gc-wipe/CGc_PushScreen.c		
-0X1D9910	CGc_PopScreen	88	splice-gc-wipe/CGc_PopScreen.c		
+0X1D98B0	CGc_PushScreen	96	splice-gc-wipe/CGc_PushScreen.cpp		
+0X1D9910	CGc_PopScreen	88	splice-gc-wipe/CGc_PopScreen.cpp		
 0X1D9968	InitMeter	456	splice-gc-wipe/InitMeter.cpp		
 0X1D9B30	ReleaseMeter	44	splice-gc-wipe/ReleaseMeter.cpp		
 0X1D9B60	SetMeterState	660	splice-gc-wipe/SetMeterState.cpp		
@@ -3816,23 +3816,23 @@ address	name	size	file	whole_file	symbol
 0X1DA5B0	func_001DA5B0	24	splice-gc-wipe/fun_001da5b0.c		
 0X1DA5C8	SetHudLabelState	352	splice-gc-wipe/SetHudLabelState.cpp		
 0X1DA728	Menu_Construct	68	wipe/Menu_Construct.cpp		
-0X1DA770	Menu_PostLoad	60	game/Menu_PostLoad.c		
+0X1DA770	Menu_PostLoad	60	game/Menu_PostLoad.cpp		
 0X1DA7B0	Menu_Reset	32	game/Menu_Reset.cpp		
 0X1DA7D0	Menu_ResetState	56	game/Menu_ResetState.cpp		
 0X1DA808	Menu_Update	76	game/Menu_Update.cpp		
 0X1DA858	Menu_UpdateStick	244	game/Menu_UpdateStick.cpp		
 0X1DA950	Menu_SetDialog	152	game/Menu_SetDialog.cpp		
 0X1DA9E8	Menu_ClearDialog	32	game/Menu_ClearDialog.cpp		
-0X1DAA08	GadgetMenu_Construct	60	game/GadgetMenu_Construct.c		
+0X1DAA08	GadgetMenu_Construct	60	game/GadgetMenu_Construct.cpp		
 0X1DAA48	GadgetMenu_Reset	44	game-stepguard/GadgetMenu_Reset.c		
-0X1DAA78	GadgetMenu_InitPage	24	game-stepguard/GadgetMenu_InitPage.c		
+0X1DAA78	GadgetMenu_InitPage	24	game-stepguard/GadgetMenu_InitPage.cpp		
 0X1DAA90	GadgetMenu_Update	452	game-stepguard/GadgetMenu_Update.cpp		
 0X1DAC58	GadgetMenu_DrawSlotLabels	452	game-stepguard/GadgetMenu_DrawSlotLabels.cpp		
 0X1DAE20	GadgetMenu_PgmeFind	56	game-stepguard/GadgetMenu_PgmeFind.cpp		
 0X1DAE58	FGadgetOnSale	80	game-stepguard/FGadgetOnSale.cpp		
 0X1DAEA8	FGadgetAcquired	144	game-stepguard/FGadgetAcquired.cpp		
 0X1DAF38	SetGadgetAcquired	216	game-stepguard/SetGadgetAcquired.cpp		
-0X1DB010	GadgetMenu_RefreshFlags	180	game-stepguard/GadgetMenu_RefreshFlags.c		
+0X1DB010	GadgetMenu_RefreshFlags	180	game-stepguard/GadgetMenu_RefreshFlags.cpp		
 0X1DB390	GadgetMenu_SelectGadget	252	game-stepguard/GadgetMenu_SelectGadget.cpp		
 0X1DB490	GadgetMenu_Open	144	game-stepguard/GadgetMenu_Open.c		
 0X1DB520	GadgetMenu_SetPage	648	game-stepguard/GadgetMenu_SetPage.cpp		
@@ -3868,13 +3868,13 @@ address	name	size	file	whole_file	symbol
 0X1DD6C8	func_001DD6C8	92	game-stepguard/fun_001dd6c8.cpp		
 0X1DD728	func_001DD728	88	game-stepguard/fun_001dd728.cpp		
 0X1DD780	func_001DD780	56	game-stepguard/fun_001dd780.cpp		
-0X1DD7B8	Menu52D_SetDirection	32	game-stepguard/Menu52D_SetDirection.c		
+0X1DD7B8	Menu52D_SetDirection	32	game-stepguard/Menu52D_SetDirection.cpp		
 0X1DD7D8	TitleMenu_Construct	68	game-stepguard/TitleMenu_Construct.cpp		
 0X1DD820	func_001DD820	100	game-stepguard/fun_001dd820.cpp		
 0X1DD888	func_001DD888	88	game-stepguard/fun_001dd888.cpp		
 0X1DD8E0	SelectLanguage	60	game-stepguard/SelectLanguage.cpp		
 0X1DD920	TitleMenu_Update	484	game-stepguard/TitleMenu_Update.cpp		
-0X1DDBD0	TitleMenu_SetDirection	32	game-stepguard/TitleMenu_SetDirection.c		
+0X1DDBD0	TitleMenu_SetDirection	32	game-stepguard/TitleMenu_SetDirection.cpp		
 0X1DDBF0	GetTitlePromptText	336	game-stepguard/GetTitlePromptText.cpp		
 0X1DDD40	SidEpisodeName	116	game-stepguard/SidEpisodeName.cpp		
 0X1DDDB8	GetEpisodeNameText	84	game-stepguard/GetEpisodeNameText.c		
@@ -4432,7 +4432,7 @@ address	name	size	file	whole_file	symbol
 0X1FB8E0	UpdateAmb	532	sound/UpdateAmb.cpp		
 0X1FBAF8	OnAmbVoiceStarted	56	sound/OnAmbVoiceStarted.cpp		
 0X1FBB30	OnAmbVoicePolled	96	sound/OnAmbVoicePolled.cpp		
-0X1FBB90	NewEmitter	52	sound/NewEmitter.c		
+0X1FBB90	NewEmitter	52	sound/NewEmitter.cpp		
 0X1FBBC8	InitAmb	84	sound/InitAmb.cpp		
 0X1FBC20	GetAmbKind	52	sound/GetAmbKind.cpp		
 0X1FBC58	StartAmb	552	sound/StartAmb.cpp		

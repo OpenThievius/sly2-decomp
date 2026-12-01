@@ -17,7 +17,7 @@ int func_001A2C98();
 void *PloFindSwObject_thunk(void *, int, int, int);
 void func_001A2C48(int *, int **);
 void *memset(void *, int, unsigned);
-void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, PAUSEBLOT *, PAUSELABELS *);
+void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, BLOT *, PAUSELABELS *);
 void SelectLanguage(PAUSEITEM *);
 extern MEMCARDMENU B_002E6550;
 extern char B_003DD490[];
@@ -65,7 +65,7 @@ void TitleMenu_Update(MENU *menu)
                 item->pfnActivate = SelectLanguage;
                 item->kind = kind;
             }
-            PauseMenu_Push(&B_003D9ED0, clanguage, B_003DA578, (PAUSEBLOT *)blot, &D_002C35F0);
+            PauseMenu_Push(&B_003D9ED0, clanguage, B_003DA578, (BLOT *)blot, &D_002C35F0);
         }
     }
 }

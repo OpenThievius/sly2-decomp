@@ -99,6 +99,10 @@ with open(os.path.join(ROOT, 'build.ninja'), 'w') as handle:
             return False
         return True
 
+    # Every unit depends on every header of include/: ninja has no depfile of the compiler's, so a header that is not named here left the objects that include
+    # it stale and `make elf` passed on code that no longer compiled (2026-12-01: epsel.h against a pausemenu.h without PAUSEBLOTVT). A header change rebuilds all.
+    headers = [os.path.join('include', name) for name in sorted(os.listdir(os.path.join(ROOT, 'include'))) if name.endswith('.h')]
+
     def options(address):
         """The compile_unit.py options of a function: its compiler for the SDK range (config/us/sony_gcc29.txt) --vu0 (config/us/vu0_regs.txt) and --movables (config/us/move_movables.txt)."""
         return ' '.join(part for part in (f'--assembler {assembler_for(address)}' if assembler_for(address) else '', '--vu0' if compile_unit.vu0_for(address) else '', '--movables' if compile_unit.movables_for(address) else '', f"--flags='{' '.join(compile_unit.flags_for(address))}'" if compile_unit.flags_for(address) else '') if part)
@@ -116,7 +120,7 @@ with open(os.path.join(ROOT, 'build.ninja'), 'w') as handle:
             address = int(columns[0], 16)
             if not buildable(address):
                 continue
-            ninja.build(unit, 'compile_c' if source.endswith('.c') else 'compile_cpp', source, implicit=['include/sly2.h', 'include/m2c_macros.h'],
+            ninja.build(unit, 'compile_c' if source.endswith('.c') else 'compile_cpp', source, implicit=headers,
                         variables={'assembler': options(address)})
             units.append(unit)
         # whole files (config/us/whole_files.tsv): one source per retail file, its unmatched functions included from Splat's assembly
@@ -124,7 +128,7 @@ with open(os.path.join(ROOT, 'build.ninja'), 'w') as handle:
         for start, _, source in asm_units.whole_files():
             unit = os.path.join('build', 'units', source + '.o')
             ninja.build(unit, 'compile_c' if source.endswith('.c') else 'compile_cpp', os.path.join('src', source),
-                        implicit=['include/sly2.h', 'include/m2c_macros.h', 'include/include_asm.h', os.path.join(SPLAT_OUTPUT, 'undefined_syms_auto.txt')],
+                        implicit=headers + [os.path.join(SPLAT_OUTPUT, 'undefined_syms_auto.txt')],
                         variables={'assembler': options(start)})
             units.append(unit)
         # data files (config/us/data_files.tsv): a source that defines game data (docs/contributing/exceptions.md); link_image.py links its .data or .rodata
@@ -146,7 +150,7 @@ with open(os.path.join(ROOT, 'build.ninja'), 'w') as handle:
             address = int(line.split('\t')[0], 16)
             if not buildable(address):
                 continue
-            ninja.build(unit, 'compile_c' if source.endswith('.c') else 'compile_cpp', source, implicit=['include/sly2.h', 'include/m2c_macros.h'],
+            ninja.build(unit, 'compile_c' if source.endswith('.c') else 'compile_cpp', source, implicit=headers,
                         variables={'assembler': options(address)})
             drafts.append(unit)
         ninja.build('nonmatching', 'phony', drafts)

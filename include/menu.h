@@ -33,16 +33,16 @@ typedef struct MENUVIEW {
 
 #ifdef __cplusplus
 struct MENU : BASIC {
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();             /* 10: the menu's Open? JobMenu_SetPage and ShopMenu_SetPage call it when the first page opens, func_001DD6C8 and func_001DD820 before the blot's select */
-    virtual void Slot11();             /* 11: the matching close: SetPage's page -1, func_001DD728, func_001DD888 */
-    virtual void Slot12();
-    virtual void Slot13();
-    virtual void Slot14(s32 selector); /* 14: SetPage ends with it, passing -1 */
-    virtual void Slot15();
-    virtual void Slot16();
+    virtual void Slot7() SLY2_HOST_TRAP
+    virtual void Slot8() SLY2_HOST_TRAP
+    virtual void Slot9() SLY2_HOST_TRAP
+    virtual void Slot10() SLY2_HOST_TRAP             /* 10: the menu's Open? JobMenu_SetPage and ShopMenu_SetPage call it when the first page opens, func_001DD6C8 and func_001DD820 before the blot's select */
+    virtual void Slot11() SLY2_HOST_TRAP             /* 11: the matching close: SetPage's page -1, func_001DD728, func_001DD888 */
+    virtual void Slot12() SLY2_HOST_TRAP
+    virtual void Slot13() SLY2_HOST_TRAP
+    virtual void Slot14(s32 selector) SLY2_HOST_TRAP /* 14: SetPage ends with it, passing -1 */
+    virtual void Slot15() SLY2_HOST_TRAP
+    virtual void Slot16() SLY2_HOST_TRAP
     /* 0x10 */ struct JOY *pjoy;
     u8 unknown_0x14[0xC];
     /* 0x20 */ s32 oid;

@@ -1,5 +1,10 @@
 #include "dl.h"
 #include "splicesizes.h"
+#ifndef __mips__
+#include <new> /* host: placement new */
+#include "menuhost.h"
+#include "pausemenu.h"
+#endif
 struct OBJ { int a; int b; int c; void *vt; };
 extern "C" {
 DL *StartupJmt__Fv(DL *);
@@ -12,7 +17,11 @@ void CreateSlotheapSwAlign(void *, int, int, int);
 void BASIC_Destruct(void *, int);
 extern DL B_003D9E70;
 extern OBJ B_003D9E80;
+#ifdef __mips__
 extern OBJ B_003D9ED0;
+#else
+extern PAUSEMENU B_003D9ED0;
+#endif
 extern OBJ B_003DA0C0;
 extern char B_003DA0F0[];
 extern char B_003DA150[];
@@ -36,6 +45,26 @@ extern char B_00452148[];
 extern char B_00452170[];
 }
 
+#ifndef __mips__
+extern "C" {
+void PauseMenu_Update(PAUSEMENU *);
+void func_001AF388(void);
+void PauseMenu_Freeze(PAUSEMENU *, s32);
+void PauseMenu_Show(PAUSEMENU *);
+void PauseMenu_Hide(PAUSEMENU *);
+}
+
+/* A host's pause menu: a real class, its vtable emitted by the compiler (src/data holds retail's, D_002D37D0). */
+struct PAUSEMENUHOST : PAUSEMENU {
+    HOST_BASIC_SLOTS
+    virtual void Update() { PauseMenu_Update(this); }
+    virtual void Slot8() { func_001AF388(); }
+    virtual void Freeze(s32 fResetNav) { PauseMenu_Freeze(this, fResetNav); }
+    virtual void Slot10() { PauseMenu_Show(this); }
+    virtual void Slot11() { PauseMenu_Hide(this); }
+};
+#endif
+
 void StaticInitMenus(int init, int priority)
 {
     if (priority != 0xFFFF)
@@ -43,13 +72,23 @@ void StaticInitMenus(int init, int priority)
     if (init != 0) {
         StartupJmt__Fv(&B_003D9E70);
         B_003D9E80.vt = D_002D8668;
+#ifdef __mips__
         B_003D9ED0.vt = D_002D37D0;
+#endif
         B_003DA0C0.vt = D_002CA490;
         B_003D9E80.a = 0;
+#ifdef __mips__
         B_003D9ED0.a = 0;
+#endif
         B_003DA0C0.a = 0;
         B_003D9E80.b = 0;
+#ifdef __mips__
         B_003D9ED0.b = 0;
+#else
+        /* A host builds the pause menu as a real class (retail's table is D_002D37D0). The other two objects are not typed yet: B_003D9E80 is a meter with
+           two vtable halves (multiple inheritance) and B_003DA0C0 a plain BASIC; they stay unconstructed (a null vptr) rather than hold retail's table. */
+        new (&B_003D9ED0) PAUSEMENUHOST;
+#endif
         B_003DA0C0.b = 0;
         GadgetMenu_Construct(B_003DA0F0);
         ShopMenu_Construct(B_003DA150);
