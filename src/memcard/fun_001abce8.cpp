@@ -15,10 +15,10 @@ void CreateMemcardThread__FP7MEMCARDii(MEMCARD *, s64);
 void SnapshotSaveData(SAVEVARS *, SAVEDATA *);
 void StoreAudioModeInSave();
 extern SAVEVARS B_003E0EA8;
-extern Bytes8 RO_002A6C88;
+extern Bytes8 g_2a6c88;
 void func_001ABCE8(SAVE *save) {
     StoreAudioModeInSave();
     SnapshotSaveData(&B_003E0EA8, &save->pslotCur->data);
-    CreateMemcardThread__FP7MEMCARDii(&save->mc, RO_002A6C88.v);
+    CreateMemcardThread__FP7MEMCARDii(&save->mc, g_2a6c88.v);
 }
 }

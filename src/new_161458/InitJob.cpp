@@ -7,8 +7,8 @@ void InitSl(SLLIST *psllist, s32 ibLink);
 
 void InitJob(JOB *pjob) {
     InitLo(pjob);
-    pjob->field_0x9C = 480.0f;
-    pjob->field_0xA0 = 720.0f;
+    pjob->tRampStart = 480.0f;
+    pjob->tRampEnd = 720.0f;
     pjob->field_0x6C = -1;
     pjob->field_0x70 = -1;
     pjob->field_0xAC = -1;

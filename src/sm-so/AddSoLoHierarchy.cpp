@@ -14,7 +14,7 @@ QW PosLoWorld(void *);
 void func_001F37C8(SO *, int);
 int PpathzoneFindPos(QW, int);
 extern SW B_003DD490;
-extern const UL RO_002A8270;
+extern const UL D_002A8270;
 }
 
 static inline int FIsInline(unsigned flags)
@@ -44,7 +44,7 @@ extern "C" void AddSoLoHierarchy(SO *pso)
         if (pgraph != 0 && pgraph->fHookedUp != 0) {
             func_001F37C8(pso, PpathzoneFindPos(PosLoWorld(pso), 1));
         } else {
-            QueueSwCallback(&B_003DD490, pso, RO_002A8270.v, 0);
+            QueueSwCallback(&B_003DD490, pso, D_002A8270.v, 0);
         }
     }
     for (LO *plo = (LO *)pso->dlChild.head; plo != pso->ploChildEnd; plo = plo->ploNext) {

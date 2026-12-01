@@ -104,9 +104,10 @@ struct JOB {
     /* 0x90 */ void *atoggle;
     /* 0x94 */ s32 canim;               /* readers: StartJob, StopJob pass canim, aanim and cause to ApplyTaskAnims (two agree) */
     /* 0x98 */ void *aanim;
-    /* 0x9C */ f32 field_0x9C;          /* InitJob sets 480.0f */
-    /* 0xA0 */ f32 field_0xA0;          /* InitJob sets 720.0f */
-    u8 unknown_0xA4[0x8];
+    /* 0x9C */ f32 tRampStart;          /* InitJob sets 480.0f; UpdatePlayTime: the job time after which AddSuck starts */
+    /* 0xA0 */ f32 tRampEnd;            /* InitJob sets 720.0f; UpdatePlayTime divides by tRampEnd - tRampStart */
+    /* 0xA4 */ f32 tJob;                /* UpdatePlayTime: the time the job has run, advanced by the frame's dt */
+    u8 unknown_0xA8[0x4];
     /* 0xAC */ s32 field_0xAC;          /* InitJob sets -1; SetJobCompleteAseg */
     /* 0xB0 */ s32 field_0xB0;          /* same */
     /* 0xB4 */ s32 field_0xB4;          /* same */

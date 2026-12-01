@@ -86,7 +86,7 @@ address	name	size	file	score
 0X145DB0	func_00145DB0	696	new_144b58/fun_00145db0.c	187
 0X1462A8	func_001462A8	696	new_144b58/fun_001462a8.c	187
 0X1477D8	UpdateWipe	1096	new_144b58/UpdateWipe.cpp	66
-0X147F40	func_00147F40	960	new_147f40/fun_00147f40.c	278
+0X147F40	func_00147F40	960	new_147f40/fun_00147f40.cpp	36
 0X148300	func_00148300	456	new_147f40/fun_00148300.cpp	40
 0X149440	UpdateVolbtn	728	button-cd/UpdateVolbtn.c	101
 0X14A4D0	func_0014A4D0	1376	button-cd/fun_0014a4d0.c	383
@@ -139,7 +139,7 @@ address	name	size	file	score
 0X15F9D0	ChNext__9CRichText	904	font_15f000/ChNext__9CRichText.cpp	51
 0X15FD68	ClineWrap__9CRichTextf	400	font_15f000/ClineWrap__9CRichTextf.cpp	4
 0X1604E8	UpdateXfMirror	352	new_160260/UpdateXfMirror.cpp	22
-0X161478	UpdatePlayTime	488	new_161458/UpdatePlayTime.cpp	42
+0X161478	UpdatePlayTime	488	new_161458/UpdatePlayTime.cpp	80
 0X1617E0	SetGameCoins	136	new_161458/SetGameCoins.cpp	9
 0X163460	SaveJobVariables	320	new_161458/SaveJobVariables.cpp	23
 0X1643B0	SaveTaskVariables	544	sensor-geom/SaveTaskVariables.cpp	32

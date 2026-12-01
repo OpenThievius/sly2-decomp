@@ -105,7 +105,7 @@ void AddSwFocusFollower_thunk(s32 arg0) {
 
 struct UL_159500 { u64 v; } __attribute__((packed));
 
-extern "C" const UL_159500 RO_002A5140;
+extern "C" const UL_159500 D_002A5140;
 
 extern "C" const float RO_002A5148;
 
@@ -137,7 +137,7 @@ extern "C" void CEmitter_PostLoad(EMITTER *pemitter)
 {
     BindEmitter(pemitter);
     if (pemitter->pemitb->pinfo->plo != 0)
-        QueueSwCallback(B_003DD490_159500, pemitter, RO_002A5140.v, 0);
+        QueueSwCallback(B_003DD490_159500, pemitter, D_002A5140.v, 0);
     if (pemitter->emitk == -1) {
         if (pemitter->uPause != 0.0f || pemitter->fPauseIndefinite != 0)
             pemitter->emitk = 3;

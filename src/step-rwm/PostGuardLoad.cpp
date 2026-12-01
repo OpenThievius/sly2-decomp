@@ -21,7 +21,7 @@ void *func_001F4C58(STEPGUARD *, int, int);
 void *func_0012DC18(STEPGUARD *, void *, int, int, int, QW);
 extern char D_002C3CF8[];
 extern char B_003DD490[];
-extern const UL RO_002A8608;
+extern const UL D_002A8608;
 extern QW RO_002A2DE0;
 }
 void PostGuardLoad(STEPGUARD *guard)
@@ -40,7 +40,7 @@ void PostGuardLoad(STEPGUARD *guard)
     guard->pdamage = (GUARDDAMAGE *)damage;
     func_0020D1B0(damage, guard);
     if (guard->pscope->field_0x24 == 0)
-        QueueSwCallback(B_003DD490, guard, RO_002A8608.v, 0);
+        QueueSwCallback(B_003DD490, guard, D_002A8608.v, 0);
     ROUTINE *routine = PloNew(0x71, 0, 0x2CB, -1);
     guard->field_0x2EC = routine;
     AddScriptGoto(routine, -1, -1, 40.0f);
