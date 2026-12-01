@@ -3868,7 +3868,7 @@ address	name	size	file	whole_file	symbol
 0X1DD6C8	func_001DD6C8	92	game-stepguard/fun_001dd6c8.cpp		
 0X1DD728	func_001DD728	88	game-stepguard/fun_001dd728.cpp		
 0X1DD780	func_001DD780	56	game-stepguard/fun_001dd780.cpp		
-0X1DD7B8	Menu52D_SetDirection	32	game-stepguard/Menu52D_SetDirection.c		
+0X1DD7B8	Menu52D_SetDirection	32	game-stepguard/Menu52D_SetDirection.cpp		
 0X1DD7D8	TitleMenu_Construct	68	game-stepguard/TitleMenu_Construct.cpp		
 0X1DD820	func_001DD820	100	game-stepguard/fun_001dd820.cpp		
 0X1DD888	func_001DD888	88	game-stepguard/fun_001dd888.cpp		
