@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* C view of SW (sw.h), which is C++ only: the part of the world that the sources written in C read, with sw.h's names and
    offsets (the *Sw* functions take the world as their first argument, so the class is certain). A field sw.h lacks is here only,
-   with its readers. A C++ source uses SW itself. C only. */
+   with its readers. A C++ source uses SW itself. C only. Only QueueSwCallbackOnce (the MIPS branch of a C source) still uses it: the others
+   are C++ over SW since 2026-12-01, because on a host a flat view reads the wrong word of the world (config/us/view_headers.tsv lists the
+   other views and what uses them). */
 #ifndef SLY2_SWVIEW_H
 #define SLY2_SWVIEW_H
 #ifdef __cplusplus
