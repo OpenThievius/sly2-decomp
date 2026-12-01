@@ -1,4 +1,5 @@
 #include "sw.h"
+#include "swcb.h"
 /* What Sw_Construct writes outside SW's declared fields: the vtable pointer it sets by hand (as a compiler-made constructor
    would). */
 struct SWCTORVIEW {
@@ -20,7 +21,7 @@ SW *Sw_Construct(SW *this_)
     ((SWCTORVIEW *)this_)->vtable = D_002DC018;
     CreateSlotheapSwAlign(&this_->slotheapRoot, 0x14, 0x100, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapTimedcall, 0x14, 0x100, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapCb, 0x14, 0x100, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapCb, CB_SIZE, 0x100, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapSubscriber, 0xC, 0x200, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapOxa, 0x80, 0x300, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapOx, 0x14, 0x400, 0x10);
@@ -54,7 +55,7 @@ SW *Sw_Construct(SW *this_)
     InitDl__FP2DLi(&this_->dlOxaDirty, 0x58);
     InitDl__FP2DLi(&this_->dlAsega, 0x24);
     InitSl(&this_->ptimedcallFirst, 0x10);
-    InitSl(&this_->pcbFirst, 0x10);
+    InitSl(&this_->pcbFirst, CB_NEXT_OFFSET);
     InitDl__FP2DLi(&this_->dlTarget, 0xE0);
     InitDl__FP2DLi(&this_->dlCrv, 0x1B4);
     InitDl__FP2DLi(&this_->dlPipe, 0x1B4);

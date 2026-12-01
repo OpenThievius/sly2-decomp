@@ -1,5 +1,6 @@
 #include "sly2.h"
 #include "so.h"
+#include "pmfarg.h"
 #include "laser.h"
 #include "xp.h"
 #include "ps2inline.h"
@@ -17,7 +18,7 @@ extern "C" char B_003DD490[];
 extern "C" const UL RO_002A7840;
 void func_001F4FB0(SO *, XP *, int);
 int FIsBasicDerivedFrom(void *, int);
-void QueueSwCallbackOnce(void *, SO *, u64, sptr);
+void QueueSwCallbackOnce(void *, SO *, PMFARG, sptr);
 
 void AdjustVehicleNewXp(SO *pvehicle, XP *pcontact, int side)
 {
@@ -39,6 +40,6 @@ void AdjustVehicleNewXp(SO *pvehicle, XP *pcontact, int side)
         pcontact->bounce = 0.1f;
     }
     if (FIsBasicDerivedFrom(plo, 0x6C)) {
-        QueueSwCallbackOnce(B_003DD490, pvehicle, RO_002A7840.v, (sptr)plo);
+        QueueSwCallbackOnce(B_003DD490, pvehicle, PMF_ARG(RO_002A7840, RO_002A7840.v), (sptr)plo);
     }
 }

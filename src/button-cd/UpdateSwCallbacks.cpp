@@ -3,10 +3,14 @@
 #include "types.h"
 #include "cref.h"
 #include "timedcall.h"
+#ifdef __mips__
 struct B8 { char b[8]; };
 struct OBJ { virtual void v0(); int pad; };
 typedef void (OBJ::*PMF)(int);
 struct CB { OBJ *plo; B8 pmf; int nArg; CB *pnext; };
+#else
+#include "swcb.h"
+#endif
 #include "sw.h"
 struct CFrame { int refs; };
 struct OWNER { CFrame *pframe; };
@@ -43,9 +47,16 @@ extern "C" void UpdateSwCallbacks(SW *psw)
         CB *pcb = psw->pcbFirst;
         ClearSl(&psw->pcbFirst);
         for (; pcb != 0; ) {
+#ifdef __mips__
             PMF pmf;
             *(B8 *)&pmf = pcb->pmf;
             (pcb->plo->*pmf)(pcb->nArg);
+#else
+            /* the entry holds the whole PMF (swcb.h); a virtual member (index not -1) needs retail's vtable records */
+            if (pcb->pmf.index != -1)
+                __builtin_trap();
+            ((void (*)(void *, int))pcb->pmf.pfn_or_delta2.pfn)((char *)pcb->plo + pcb->pmf.delta, pcb->nArg);
+#endif
             CB *pnext = pcb->pnext;
             FreeSlotheapPv(&psw->slotheapCb, pcb);
             pcb = pnext;
