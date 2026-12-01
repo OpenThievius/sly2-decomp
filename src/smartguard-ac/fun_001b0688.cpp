@@ -1,5 +1,5 @@
 #include "pausemenu.h"
-extern "C" void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, PAUSEBLOT *, PAUSELABELS *);
+extern "C" void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, BLOT *, PAUSELABELS *);
 extern PAUSEMENU B_003D9ED0;
 
 void func_001B0688(PAUSEITEM *arg0) {

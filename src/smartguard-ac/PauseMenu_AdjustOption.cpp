@@ -10,7 +10,7 @@ struct DisplayRegs { u8 unknown_0x0[0x18]; DisplayReg32 f18; u8 unknown_0x20[0x2
 extern "C" {
 float GLimitLm__FP2LMf(LM *, float);
 void SetSndbankVolumeFactor(SNDBANKS *, int, float, int);
-void SeekBlotLabel(PAUSEBLOT *, int, float);
+void SeekBlotLabel(BLOT *, int, float);
 int UpdateJoyNavX(void *);
 int UpdateJoyNavY(void *);
 s32 func_0023E1C8(float);

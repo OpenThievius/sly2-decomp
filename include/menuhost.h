@@ -24,7 +24,8 @@ void CGc_PopScreen(void *);
 }
 void PostLoMessage(LO *, int, void *);
 
-#define HOST_MENU_SHARED_SLOTS                                                                                           \
+/* slots 1 to 6, which every BASIC-derived object's retail table starts with (a menu's slot 6 is func_00113A10; a plain BASIC's is func_001143B0) */
+#define HOST_BASIC_SLOTS                                                                                                 \
     virtual void OnAdd() { OnLoAdd__FP2LO(); }                                                                           \
     virtual void Slot2() { func_00132B08(); }                                                                            \
     virtual void HandleSpliceEvent(int event, int argument0, int argument1, sptr argument2, sptr argument3)             \
@@ -33,7 +34,11 @@ void PostLoMessage(LO *, int, void *);
     }                                                                                                                    \
     virtual void PostMessage(int msgid, void *pv) { PostLoMessage((LO *)this, msgid, pv); }                              \
     virtual void HandleMessage(int, void *) { HandleLoMessage(); }                                                       \
-    virtual CLASSINFO *Slot6() { return func_00113A10(); }                                                               \
+    virtual CLASSINFO *Slot6() { return func_00113A10(); }
+
+/* a MENU's: the six above and slots 8 to 11 */
+#define HOST_MENU_SHARED_SLOTS                                                                                           \
+    HOST_BASIC_SLOTS                                                                                                     \
     virtual void Slot8() { func_001D9878(); }                                                                            \
     virtual void Slot9() { func_001D98A8(); }                                                                            \
     virtual void Slot10() { CGc_PushScreen(this); }                                                                      \

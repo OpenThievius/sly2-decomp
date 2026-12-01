@@ -3227,7 +3227,7 @@ class HostMenuTests(unittest.TestCase):
     BRANCHES = {'busy': 'src/memcard-memory/memcard_memory_1accc8.cpp', 'shop': 'src/game-stepguard/ShopMenu_Construct.cpp',
                 'job': 'src/game-stepguard/JobMenu_Construct.cpp', 'menu52d': 'src/game-stepguard/fun_001dd648.cpp',
                 'gadget': 'src/game/GadgetMenu_Construct.cpp', 'memcard': 'src/memcard-memory/MemcardMenu_Construct.cpp',
-                'title': 'src/game-stepguard/TitleMenu_Construct.cpp'}
+                'title': 'src/game-stepguard/TitleMenu_Construct.cpp', 'pause': 'src/game-stepguard/StaticInitMenus.cpp'}
 
     @unittest.skipUnless(shutil.which('clang++'), 'needs clang++')
     def test_every_slot_of_every_host_menu_dispatches_to_its_retail_function(self):
@@ -3238,7 +3238,10 @@ class HostMenuTests(unittest.TestCase):
         for name, path in self.BRANCHES.items():
             with open(os.path.join(root, path), encoding='utf-8') as handle:
                 text = handle.read()
-            start = text.index('#else\n#include <new>') + len('#else\n')
+            if name == 'pause':  # the host class of the pause menu, built inline by StaticInitMenus (no constructor function)
+                start = text.index('#ifndef __mips__\nextern "C" {\nvoid PauseMenu_Update') + len('#ifndef __mips__\n')
+            else:
+                start = text.index('#else\n#include <new>') + len('#else\n')
             harness = harness.replace(f'//BRANCH {name}', text[start:text.index('#endif', start)])
         with tempfile.TemporaryDirectory() as folder:
             source, program = os.path.join(folder, 'menus.cpp'), os.path.join(folder, 'menus')

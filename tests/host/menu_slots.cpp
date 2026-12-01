@@ -8,6 +8,7 @@
 #include "jobmenu.h"
 #include "gadgetmenu.h"
 #include "memcardmenu.h"
+#include "pausemenu.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,6 +43,11 @@ void JobMenu_SetDirection(JOBMENU *p, int) { RAN("JobMenu_SetDirection", p); }
 void JobMenu_InitPage(JOBMENU *p) { p->page = -1; }
 void func_001DD690(MENU *p) { RAN("func_001DD690", p); }
 void GadgetMenu_Update(GADGETMENU *p) { RAN("GadgetMenu_Update", p); }
+void PauseMenu_Update(PAUSEMENU *p) { RAN("PauseMenu_Update", p); }
+void func_001AF388(void) { RAN("func_001AF388", 0); }
+void PauseMenu_Freeze(PAUSEMENU *p, s32) { RAN("PauseMenu_Freeze", p); }
+void PauseMenu_Show(PAUSEMENU *p) { RAN("PauseMenu_Show", p); }
+void PauseMenu_Hide(PAUSEMENU *p) { RAN("PauseMenu_Hide", p); }
 void TitleMenu_SetDirection(MENU *p, s32) { RAN("TitleMenu_SetDirection", p); }
 void MemcardMenu_Update(MEMCARDMENU *p) { RAN("MemcardMenu_Update", p); }
 void MemcardMenu_PostLoad(MEMCARDMENU *p) { RAN("MemcardMenu_PostLoad", p); }
@@ -63,6 +69,7 @@ void JobMenu_Update(JOBMENU *p) { RAN("JobMenu_Update", p); }
 //BRANCH gadget
 //BRANCH memcard
 //BRANCH title
+//BRANCH pause
 
 static int bad = 0;
 
@@ -101,6 +108,23 @@ static void check(const char *label, MENU *m, int oid, const char *update, const
     printf("%s: checked\n", label);
 }
 
+static void checkPause(PAUSEMENU *m)
+{
+    const char *label = "pause";
+    SLOT(1, "OnLoAdd", m->OnAdd());
+    SLOT(2, "func_00132B08", m->Slot2());
+    SLOT(3, "PostScriptMessage", m->HandleSpliceEvent(1, 2, 3, 4, 5));
+    SLOT(4, "PostLoMessage", m->PostMessage(1, 0));
+    SLOT(5, "HandleLoMessage", m->HandleMessage(1, 0));
+    SLOT(6, "func_00113A10", m->Slot6());
+    SLOT(7, "PauseMenu_Update", m->Update());
+    SLOT(8, "func_001AF388", m->Slot8());
+    SLOT(9, "PauseMenu_Freeze", m->Freeze(1));
+    SLOT(10, "PauseMenu_Show", m->Slot10());
+    SLOT(11, "PauseMenu_Hide", m->Slot11());
+    printf("pause: checked\n");
+}
+
 int main()
 {
     check("busy", BusyMenu_Construct((MENU *)calloc(1, 4096)), 0x5D4, "BusyMenu_Update", "Menu_PostLoad", "Menu_Reset", "BusyMenu_SetDir");
@@ -118,6 +142,8 @@ int main()
     if (card->state != -1) { printf("FAIL memcard: state not set\n"); bad++; }
     check("memcard", card, 0x52C, "MemcardMenu_Update", "MemcardMenu_PostLoad", "MemcardMenu_Reset", "MemcardMenu_SetDir");
     check("title", TitleMenu_Construct((MENU *)calloc(1, 4096)), 0x5D2, "TitleMenu_Update", "Menu_PostLoad", "Menu_Reset", "TitleMenu_SetDirection");
+    PAUSEMENU *pause = new (calloc(1, 4096)) PAUSEMENUHOST;
+    checkPause(pause);
     printf(bad ? "%d FAILED\n" : "all menus dispatch\n", bad);
     return bad != 0;
 }

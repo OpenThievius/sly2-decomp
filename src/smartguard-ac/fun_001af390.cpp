@@ -6,7 +6,7 @@ extern "C" void func_001AF390(PAUSEMENU *pmenu, int citem, PAUSEITEM *aitem)
 {
     PauseMenu_SetState(pmenu, 3);
     PAUSELABELS *plabels;
-    PAUSEBLOT *pblot;
+    BLOT *pblot;
     PAUSEPAGE *ppageNew;
     int depth = pmenu->depth;
     if (depth > 0) {
@@ -16,7 +16,7 @@ extern "C" void func_001AF390(PAUSEMENU *pmenu, int citem, PAUSEITEM *aitem)
     }
     pmenu->depthNext = depth + 1;
     ppageNew = &pmenu->apage[depth];
-    memset(ppageNew, 0, 0x1C);
+    memset(ppageNew, 0, sizeof(PAUSEPAGE));
     ppageNew->aitem = aitem;
     ppageNew->pblot = pblot;
     ppageNew->fSub = 1;

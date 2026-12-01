@@ -3,12 +3,12 @@
 extern "C" void *memset(void *, int, unsigned int);
 extern "C" void PauseMenu_SetState(PAUSEMENU *, int);
 extern "C" int func_001B0108(PAUSEMENU *);
-extern "C" void PauseMenu_Push(PAUSEMENU *pmenu, int citem, PAUSEITEM *aitem, PAUSEBLOT *pblot, PAUSELABELS *plabels)
+extern "C" void PauseMenu_Push(PAUSEMENU *pmenu, int citem, PAUSEITEM *aitem, BLOT *pblot, PAUSELABELS *plabels)
 {
     if (pblot == 0 && pmenu->depth > 0)
         pblot = pmenu->apage[pmenu->depth - 1].pblot;
     PAUSEPAGE *ppage = &pmenu->apage[pmenu->depth++];
-    memset(ppage, 0, 0x1C);
+    memset(ppage, 0, sizeof(PAUSEPAGE));
     ppage->aitem = aitem;
     ppage->citem = citem;
     ppage->pblot = pblot;

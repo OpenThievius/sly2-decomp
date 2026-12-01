@@ -20,7 +20,7 @@ void SetBinocState(void *, int);
 int func_002127C8();
 int IEpisodeCurrent();
 int CidGetBasic(void *);
-void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, PAUSEBLOT *, PAUSELABELS *);
+void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, BLOT *, PAUSELABELS *);
 }
 int OpenPauseMenu(PAUSEITEM *pitemCaller)
 {

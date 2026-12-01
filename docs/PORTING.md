@@ -262,10 +262,13 @@ classes on a host now: `BusyMenu` and `MemcardMenu` (entry 127, the port's stop 
   overrides crashes with its name in the backtrace instead of failing to link. The MIPS declarations are unchanged.
 - **`tests/host/menu_slots.cpp`** builds the six host branches with clang and checks that every slot of each menu reaches the right function with the object as `this`.
 
-Not host-safe yet (part 4): `TitleMenu_Update` reads the memory card and pause menus through the flat `PAUSEMENU` (29 sources); `NewEmitter` (`sound/NewEmitter.c`) is declared to return
-`void` although its callers use the result; and the three `OBJ` globals of `StaticInitMenus` are still plain records that get their vtable as data: `B_003D9E80` is a meter
-(`D_002D8668`, `UpdateMeter`, two vtable halves: multiple inheritance), `B_003D9ED0` is the pause menu (`D_002D37D0`, `PauseMenu_Update`) and `B_003DA0C0` is a plain `BASIC`
-(`D_002CA490`).
+The pause menu (part 4) is a real class too: `PAUSEMENU` is a `BASIC` subclass with its five virtuals (Update, Slot8, Freeze, Show, Hide), its pages hold `BLOT *`, and
+`PauseMenu_SetState` and `PauseMenu_Update` call the blots' select and hide slots and the menu's own two as virtuals instead of through hand-written vtable words (each of the
+28 sources scored 0 against retail, the 270- and 297-instruction ones included). `EPSEL` (the episode-select object, which read the same `PAUSEBLOTVT`) is a `BLOT` subclass.
+`StaticInitMenus` builds the pause menu on a host with `new` (its class lists `HOST_BASIC_SLOTS` and the five overrides), and `NewEmitter` returns the emitter.
+
+Not host-safe yet: the two other `OBJ` globals of `StaticInitMenus` are still plain records that get their vtable as data, so a host leaves them unconstructed (a null vptr):
+`B_003D9E80` is a meter (`D_002D8668`, `UpdateMeter`, two vtable halves: multiple inheritance) and `B_003DA0C0` a plain `BASIC` (`D_002CA490`, slot 6 `func_001143B0`).
 
 ## On the port's side
 
