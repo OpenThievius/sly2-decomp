@@ -369,7 +369,7 @@ to `f5413b76`.
   `div.s` out of delay slots; 991111a and 991111b (the build of the rest of the SDK range) write a plain `div.s` and fill delay slots with it.
   Probe: a function with two float divides, `-S -O2 -G0` (`work/matching/divprobe/`, local). Sly 1's `docs/toolchain/still-to-qualify.md`
   found the same for its libm (OpenRAC builds Sony's libm objects with 991111-01 as well). The 2026-11-12 wave A1 wrote that 991111-01 "has no
-  such option"; that was wrong, and the eight `toolchain` rows it put in `config/matching/walls.tsv` are removed. The two builds give identical
+  such option"; that was wrong, and the eight `toolchain` rows it put in `config/matching/function_status.tsv` are removed. The two builds give identical
   objects here.
 - **Scores** with 991111-01 on the drafts (`-x c++ -O2 -G0`, before the 991111b score): `__ieee754_acosf` 173 to **0**, `__kernel_tanf` 72 to
   **0** (both landed), atanf 39 to 8, `__ieee754_asinf` 66 to 42, `__ieee754_fmodf` 33 to 26, `__ieee754_atan2f` 184 and `__ieee754_sqrtf` 69

@@ -37,7 +37,8 @@ Reference data, tracked (what the name recovery produced and the Sly 1 decompila
 | `names/resolutions.tsv` | How conflicting name proposals were resolved |
 | `matching/symbol_addrs.txt` | Names the compile-and-compare tools give to functions |
 | `matching/merges.tsv` | Split chunks that are one function (lead, end, members, branch evidence) |
-| `matching/walls.tsv` | Every function nobody should attempt without an unlocking finding (AGENTS.md): class (`blocker`, `fragment`, `helper`, `toolchain`, `tie`, `exhausted`), reason, evidence, `unlock` condition, and for blockers what the function computes and whether the result depends on PS2 FPU behaviour; the search tools and `claim.py init` skip it; `scripts/matching/classify_walls.py` maintains the `exhausted` rows |
+| `matching/function_status.tsv` | Every function nobody should attempt without an unlocking finding (AGENTS.md): kind (`hard`, `helper`, `soft`), class (`tie`, `toolchain`, ...), reason, evidence, `unlock` condition, `reviewed` date, and for hard rows what the function computes and whether the result depends on PS2 FPU behaviour; the search tools and `claim.py init` skip it (docs/contributing/function-status.md) |
+| `matching/levers.tsv` | The findings that may unlock soft rows of function_status.tsv: id, date, the classes it applies to, the finding, evidence, and whether it is `measured` against a control |
 
 `data/` is git-ignored working space for the local tools (matching drafts and exports).
 

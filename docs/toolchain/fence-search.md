@@ -22,7 +22,7 @@ runs a beam search of up to six edits through `try.py`. It never reorders or rem
 
 ## Results
 
-On 14 tie-class walls with a gap of 1 to 4 words (`config/matching/walls.tsv`), at most 400 compiles each:
+On 14 tie-class walls with a gap of 1 to 4 words (`config/matching/function_status.tsv`), at most 400 compiles each:
 
 | Function | Before | After | The edit |
 |---|---|---|---|
@@ -47,7 +47,7 @@ Not tried: statement swaps with a dependency check, a temporary for an expressio
 ## Review (2026-11-30, pilot closed at two sources)
 
 **Measured.** The placement search (`fence_beam.py`, scratch, gitignored; kinds F fence, B barrier, W wrapper, D, U) ran on 81 walled functions
-(the tie class of `config/matching/walls.tsv`), by gap in words:
+(the tie class of `config/matching/function_status.tsv`), by gap in words:
 
 | Gap | Searched | To 0 | Improved | Unchanged | Tool failure |
 | :--- | ---: | ---: | ---: | ---: | ---: |

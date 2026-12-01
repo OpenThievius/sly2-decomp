@@ -1,0 +1,3 @@
+id	date	applies_to	finding	evidence	measured
+delay-slot-postpass	2026-11-27	toolchain	scripts/build/delay_slots.py puts a volatile store into the delay slot of the jump after it, as Sony's library assembler did	"AGENTS.md (assembler); docs/build/assembler.md ""Delay slots of the SDK range""; 3 matches landed in 4a86650b"	yes
+lane-x-moved	2026-12-01	tie	LaneXMoved in place of LaneX for a quotient's operands took ClosestPointOnSegment (0x11EE08) from 23 to 2; one function, no control yet	wave Q1 k03, work/matching/waves/Q1/k03/11EE08/c.cpp	no

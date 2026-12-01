@@ -162,7 +162,7 @@ to its own block so they share a slot, a dead `QW junk[N]` the frame shows, and 
   does not block an improvement. Before this, only `adopt.py` checked; the others wrote a lower score into `data/matching/src/fn` with whatever it held.
   The literal-local warning fires on 0.6% of the matched sources and on 3.7% of the unmatched ones, so it is a warning to read, not a ban.
 - **Functions left out.** Permanent blockers (`config/us/blockers.tsv`: a VU0, MMI or COP0 instruction, hand-written assembly) are never searched, as AGENTS.md
-  leaves them out of the work queues. `config/matching/walls.tsv` lists the near misses whose remaining difference was traced to the toolchain (a store in a delay slot
+  leaves them out of the work queues. `config/matching/function_status.tsv` (docs/contributing/function-status.md; the search tools also skip what the run history calls exhausted) lists the near misses whose remaining difference was traced to the toolchain (a store in a delay slot
   whose address is in a register; a `$gp` save: class `toolchain`) or to a scheduling or allocation tie found in the RTL dumps after a long manual
   search (class `tie`); each row has its reason and evidence. The tools skip them, and `SEARCH_INCLUDE_WALLS=1` searches them anyway. The boundary
   suspects of `make boundary-suspects` are skipped the same way, and so is a function whose current source holds a banned construct (inline asm, a

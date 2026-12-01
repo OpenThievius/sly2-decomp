@@ -44,6 +44,8 @@ import neighborhood  # noqa: E402
 import permute  # noqa: E402
 import permute_stores  # noqa: E402
 import search_guard  # noqa: E402
+import history  # noqa: E402
+import status  # noqa: E402
 import sitesearch  # noqa: E402
 import source_tree  # noqa: E402
 import tsearch  # noqa: E402
@@ -998,6 +1000,8 @@ class ClaimTests(unittest.TestCase):
     def tearDown(self):
         import shutil
         claim.LAB, claim.WAVES, claim.RUNS_LOG, claim.fingerprint, claim.fragment_reason, classify_blockers.TABLE = self.saved
+        history.configure(self.saved[0])
+        status.configure(self.saved[0])
         shutil.rmtree(self.directory)
 
     def write(self, name, text):
@@ -1051,7 +1055,7 @@ class ClaimTests(unittest.TestCase):
         header = 'address\tname\tsize\tstatus\tbest\ttries\tsource\tname_source\toption_name\n'
         self.write('data/matching/functions.tsv', header + '0x100000\tnear_miss\t64\ttried\t2\t1\t\t\t\n')
         self.write('data/matching/src/fn/100000.cpp', 'int f();\n')
-        self.write('config/matching/walls.tsv', 'address\tname\tclass\treason\tevidence\tunlock\n0x100000\tnear_miss\ttie\twhy\tproof\ta lever\n')
+        self.write('config/matching/function_status.tsv', '\t'.join(status.FIELDS) + '\n0x100000\tnear_miss\tsoft\ttie\twhy\tproof\ta lever\t\t\t\n')
         import argparse
         base = dict(wave='T', addresses=None, near=2, min_score=1, min_size=0, max_size=1 << 30, budget=10)
         claim.init(argparse.Namespace(unlock=None, **base))
@@ -1060,6 +1064,33 @@ class ClaimTests(unittest.TestCase):
         claim.init(argparse.Namespace(unlock='commit abc', **base))
         with open(os.path.join(claim.WAVES, 'T', 'wave.json')) as handle:
             self.assertEqual(json.load(handle)['queue'], [0x100000])
+
+    def queue_after(self, **overrides):
+        import argparse
+        arguments = dict(wave='T', addresses=None, near=2, min_score=1, min_size=0, max_size=1 << 30, budget=10, unlock=None)
+        arguments.update(overrides)
+        claim.init(argparse.Namespace(**arguments))
+        with open(os.path.join(claim.WAVES, 'T', 'wave.json')) as handle:
+            return json.load(handle)['queue']
+
+    def one_near_miss(self):
+        header = 'address\tname\tsize\tstatus\tbest\ttries\tsource\tname_source\toption_name\n'
+        self.write('data/matching/functions.tsv', header + '0x100000\tnear_miss\t64\ttried\t2\t1\t\t\t\n')
+        self.write('data/matching/src/fn/100000.cpp', 'int f();\n')
+
+    def test_a_function_the_history_calls_exhausted_is_not_queued_unless_an_unlock_is_named(self):
+        self.one_near_miss()
+        self.write('data/matching/history.tsv', '\t'.join(history.FIELDS) + '\n0x100000\t120\ta,b,c\t1\t2\t7\t1\tkept/a.cpp\tnow\t119\t0\n')
+        self.assertEqual(self.queue_after(), [])
+        self.assertEqual(self.queue_after(unlock='commit abc'), [0x100000])
+
+    def test_a_measured_lever_unlocks_only_the_soft_rows_due_for_it(self):
+        self.one_near_miss()
+        self.write('config/matching/function_status.tsv', '\t'.join(status.FIELDS) + '\n0x100000\tnear_miss\tsoft\ttie\twhy\tproof\ta lever\t2026-11-01\t\t\n')
+        self.write('config/matching/levers.tsv', '\t'.join(status.LEVER_FIELDS) + '\nfound\t2026-11-20\ttie\twhat\tproof\tyes\nbetter\t2026-11-20\ttoolchain\twhat\tproof\tyes\nunmeasured\t2026-11-21\ttie\twhat\tproof\tno\n')
+        self.assertEqual(self.queue_after(), [])
+        self.assertEqual(self.queue_after(unlock='lever:found'), [0x100000])
+        self.assertEqual(self.queue_after(unlock='lever:better'), [])
 
     def test_a_function_registered_larger_than_its_chunk_is_a_merged_tail_not_a_fragment(self):
         self.write('work/matching/split/asm/functions/SCUS_973/tail.s', 'nonmatching tail, 0x534\n')
@@ -2298,9 +2329,9 @@ class SearchGuardTests(unittest.TestCase):
         self.assertTrue(search_guard.accept(self.CLEAN, self.CLEAN.replace('p[0] = 1;', 'p[0] = 2;')))
 
     def test_a_wall_is_skipped_unless_the_environment_says_otherwise(self):
-        wall = next(iter(search_guard.table(search_guard.WALLS, 'reason')))
+        wall = next(iter(status.rows()))
         os.environ.pop('SEARCH_INCLUDE_WALLS', None)
-        self.assertTrue(search_guard.skipped(wall).startswith('wall:'))
+        self.assertTrue(search_guard.skipped(wall).startswith('wall'))
         os.environ['SEARCH_INCLUDE_WALLS'] = '1'
         try:
             self.assertIsNone(search_guard.skipped(wall))
@@ -2331,11 +2362,8 @@ class SearchGuardTests(unittest.TestCase):
             finally:
                 search_guard.LAB = saved
 
-    def test_every_wall_row_has_a_reason_and_evidence(self):
-        import csv
-        with open(search_guard.WALLS, encoding='utf-8') as handle:
-            rows = list(csv.DictReader(handle, delimiter='\t'))
-        self.assertTrue(rows and all(row['reason'] and row['evidence'] and row['unlock'] and row['class'] in ('blocker', 'fragment', 'helper', 'toolchain', 'tie', 'exhausted') for row in rows))
+    def test_the_committed_status_registry_is_valid(self):
+        self.assertEqual(status.problems(), [])
 
 
 class BoundarySuspectTests(unittest.TestCase):
@@ -2988,6 +3016,129 @@ class ZeroObjectTests(unittest.TestCase):
 
     def test_an_empty_symbol_is_ignored(self):
         self.assertEqual(zero_objects.zero_ranges([(0x1000, 0, '.bss')], self.retail(b''), 0x1000, 0x2000), [])
+
+
+class HistoryTests(unittest.TestCase):
+    def run_line(self, when, arm, address, score, digest, fingerprint='now'):
+        return f'{when}\t{arm}\t{address:06X}\t{score}\t{digest}\tkept/{address:06X}-{digest}.cpp\t{fingerprint}\n'
+
+    def setUp(self):
+        self.directory = tempfile.mkdtemp()
+        self.saved_root = history.ROOT
+        history.configure(self.directory)
+        os.makedirs(os.path.join(self.directory, 'work', 'matching', 'kept'))
+        os.makedirs(os.path.join(self.directory, 'data', 'matching'))
+        history.current_fingerprint = lambda: 'now'
+
+    def tearDown(self):
+        import shutil
+        history.configure(self.saved_root)
+        shutil.rmtree(self.directory)
+
+    def write_log(self, lines):
+        with open(history.RUNS_LOG, 'w', encoding='utf-8') as handle:
+            handle.writelines(lines)
+
+    def test_update_counts_each_line_once(self):
+        self.write_log([self.run_line(1, 'S1-a', 0x100, 9, 'aa'), self.run_line(2, 'S1-b', 0x100, 5, 'bb')])
+        self.assertEqual(history.update(), 2)
+        self.assertEqual(history.update(), 0)
+        with open(history.RUNS_LOG, 'a', encoding='utf-8') as handle:
+            handle.write(self.run_line(3, 'S2-a', 0x100, 5, 'cc'))
+        self.assertEqual(history.update(), 1)
+        summary = history.summarize(0x100)
+        self.assertEqual((summary['tries'], summary['arms'], summary['best'], summary['since_best']), (3, 2, 5, 1))
+
+    def test_a_function_is_exhausted_after_enough_runs_without_progress(self):
+        lines = [self.run_line(1, f'S{number % 3}-a', 0x100, 9 if number else 7, f'{number:02x}') for number in range(25)]
+        self.write_log(lines)
+        history.update()
+        self.assertIn('25 runs over 3 arms', history.exhausted(0x100))
+
+    def test_a_function_that_reached_zero_is_not_exhausted(self):
+        self.write_log([self.run_line(number, f'S{number % 3}-a', 0x100, 0 if number == 1 else 9, f'{number:02x}') for number in range(30)])
+        history.update()
+        self.assertEqual(history.exhausted(0x100), '')
+
+    def test_compaction_keeps_the_new_bests_and_the_current_runs_of_a_wave(self):
+        os.makedirs(os.path.join(history.WAVES, 'W1'))
+        lines = [self.run_line(1, 'S1-a', 0x100, 9, 'aa', 'old'), self.run_line(2, 'S1-a', 0x100, 9, 'ab', 'old'), self.run_line(3, 'S1-a', 0x100, 4, 'ac', 'old'),
+                 self.run_line(4, 'W1-k01', 0x200, 6, 'ba'), self.run_line(5, 'W1-k01', 0x200, 8, 'bb'), self.run_line(6, 'W1-k01', 0x200, 8, 'bc', 'old')]
+        self.write_log(lines)
+        before, after, removed, archive = history.compact()
+        self.assertEqual((before, after), (6, 4))
+        self.assertTrue(os.path.exists(archive))
+        kept = open(history.RUNS_LOG, encoding='utf-8').read()
+        self.assertIn('\tac\t', kept)
+        self.assertEqual(kept.count('W1-k01'), 2)
+
+    def test_the_log_is_read_the_same_by_the_claim_tool_after_compaction(self):
+        os.makedirs(os.path.join(history.WAVES, 'W1'))
+        self.write_log([self.run_line(1, 'W1-a', 0x100, 9, 'aa'), self.run_line(2, 'W1-a', 0x100, 3, 'ab'), self.run_line(3, 'W1-a', 0x100, 5, 'ac')])
+        saved = claim.RUNS_LOG, claim.fingerprint
+        claim.RUNS_LOG, claim.fingerprint = history.RUNS_LOG, lambda: 'now'
+        try:
+            before = claim.runs('W1')
+            history.compact()
+            self.assertEqual(claim.runs('W1'), before)
+        finally:
+            claim.RUNS_LOG, claim.fingerprint = saved
+
+    def test_update_refuses_a_log_rewritten_without_compaction(self):
+        self.write_log([self.run_line(1, 'S1-a', 0x100, 9, 'aa')])
+        history.update()
+        self.write_log([])
+        with self.assertRaises(SystemExit):
+            history.update()
+
+
+class StatusTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.mkdtemp()
+        self.saved_root = status.ROOT
+        status.configure(self.directory)
+        os.makedirs(os.path.join(self.directory, 'config', 'matching'))
+        os.makedirs(os.path.join(self.directory, 'config', 'us'))
+
+    def tearDown(self):
+        import shutil
+        status.configure(self.saved_root)
+        shutil.rmtree(self.directory)
+
+    def write(self, name, text):
+        with open(os.path.join(self.directory, name), 'w', encoding='utf-8') as handle:
+            handle.write(text)
+
+    def registry(self, *rows):
+        self.write('config/matching/function_status.tsv', '\t'.join(status.FIELDS) + '\n' + ''.join('\t'.join(row) + '\n' for row in rows))
+
+    def row(self, address, kind='soft', cls='tie', reviewed='', unlock='a lever'):
+        return (address, 'name', kind, cls, 'why', 'proof', unlock, reviewed, '', '')
+
+    def test_a_soft_row_is_due_only_for_a_measured_lever_of_its_class_newer_than_its_review(self):
+        self.write('config/matching/levers.tsv', '\t'.join(status.LEVER_FIELDS) + '\na\t2026-11-20\ttie\tf\te\tyes\nb\t2026-11-20\tbogus\tf\te\tyes\nc\t2026-11-20\ttie\tf\te\tno\nd\t2026-10-01\ttie\tf\te\tyes\n')
+        row = dict(zip(status.FIELDS, self.row('0x100', reviewed='2026-11-01')))
+        self.assertEqual(status.due(row), ['a'])
+        self.assertEqual(status.due(dict(row, reviewed='')), ['a', 'd'])
+        self.assertEqual(status.due(dict(row, kind='hard')), [])
+
+    def test_the_permanent_blockers_are_read_from_the_derived_table(self):
+        self.registry()
+        self.write('config/us/blockers.tsv', 'address\tname\tsize\tkind\n0X100\tf\t8\tvu\n')
+        why = status.blocked(0x100)
+        self.assertEqual((why['kind'], why['class'], why['source']), ('hard', 'vu', 'blockers.tsv'))
+        self.assertIsNone(status.blocked(0x200))
+
+    def test_the_check_reports_a_hard_row_the_blockers_table_already_has(self):
+        self.registry(self.row('0x100', kind='hard', cls='fragment'))
+        self.write('config/us/blockers.tsv', 'address\tname\tsize\tkind\n0X100\tf\t8\tvu\n')
+        self.assertTrue(any('already in config/us/blockers.tsv' in message for message in status.problems()))
+
+    def test_the_check_wants_an_unlock_on_a_soft_row_and_a_known_kind(self):
+        self.registry(self.row('0x100', unlock=''), self.row('0x200', kind='weird'))
+        messages = ' '.join(status.problems())
+        self.assertIn('says what would unlock it', messages)
+        self.assertIn("kind 'weird'", messages)
 
 
 if __name__ == '__main__':

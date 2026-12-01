@@ -17,7 +17,7 @@ Numbers move; re-measure before each step.
   MMI, COP0, hand-written, remnants) stay original assembly and are left out of the totals, so this is the share of everything C
   can express.
 - **Work queue:** 271 unmatched functions with a draft in `nonmatching/`, 14 without one (all SDK range). 244 of them are measured
-  walls (`config/matching/walls.tsv`): not attempted again without an unlocking finding.
+  walls (`config/matching/function_status.tsv`): not attempted again without an unlocking finding.
 - **Data: 97.76% of the data C can define** (487,569 of 498,740 bytes, 2026-11-28). The other 512,992 bytes are not data a C global can define and are left out of the totals, as the permanent blockers are (`config/us/original_data.tsv`, `progress/us/original_data.json`, shown in the README): the `.irx` IOP modules (474,176), the `.vutext` VU microprograms (34,112) and three blobs of R5900 code the SDK copies into kernel memory (4,704). Sly 1 counts such data as matched instead (its `.vutext` row); leaving it out is this project's choice, made like the blockers' (2026-11-28).
 - **PAL: 75.48%**, 5,705 functions: 100 functions do not reproduce PAL from the same C.
 - **Whole files:** 199 of 209 proved (item 2).

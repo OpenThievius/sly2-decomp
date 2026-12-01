@@ -19,7 +19,7 @@ the only proof that a function is the original's source.
 - **Clean-room and licence discipline:** nothing from the prototype, `source:` on every recovered name, THIRD_PARTY_NOTICES.md.
 - **PAL checked, not rebuilt:** cheap, and it catches regional drift.
 - **Dead ends recorded** ([contributing/lessons.md](contributing/lessons.md), [build/assembler.md](build/assembler.md) "Short loops",
-  `config/matching/walls.tsv`), so they are not paid for twice.
+  `config/matching/function_status.tsv`), so they are not paid for twice.
 
 ## What falls short of preservation
 

@@ -16,9 +16,10 @@ not block an improvement; only a finding the rewrite adds does.
 The skip list has these sources:
   * config/us/blockers.tsv (`make blockers`): permanent blockers, a function with a VU0, MMI or COP0 instruction or hand-written assembly. AGENTS.md leaves
     them out of the work queues; the first `make search` did not, and 53 of its 82 "improved" sources were blockers (VU0 and MMI inline asm).
-  * config/matching/walls.tsv: functions whose remaining difference was traced to the toolchain and no plain-C form reached it (a store in a delay
-    slot whose address is in a register, a $gp save) or that hold a scheduling tie found in the RTL dumps after a long manual search. Searching them
-    only spends the budget. SEARCH_INCLUDE_WALLS=1 searches them anyway.
+  * config/matching/function_status.tsv (status.py): functions whose remaining difference was traced to the toolchain and no plain-C form reached it
+    (a store in a delay slot whose address is in a register, a $gp save) or that hold a scheduling tie found in the RTL dumps after a long manual
+    search, and the functions the run history calls exhausted (history.py). Searching them only spends the budget. SEARCH_INCLUDE_WALLS=1 searches
+    them anyway.
   * work/matching/boundary_suspects.tsv (boundary_suspects.py): functions whose score is probably a split artifact, not a code difference.
   * a source that holds a banned construct (inline asm, a register pin, `volatile` on ordinary data): it can never match as written."""
 import csv
@@ -29,8 +30,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LAB = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 import check_source  # noqa: E402
+import history  # noqa: E402
+import status  # noqa: E402
 
-WALLS = os.path.join(LAB, 'config', 'matching', 'walls.tsv')
 SUSPECTS = os.path.join(LAB, 'work', 'matching', 'boundary_suspects.tsv')
 BLOCKERS = os.path.join(LAB, 'config', 'us', 'blockers.tsv')
 
@@ -43,13 +45,26 @@ def table(path, reason_column):
         return {int(row['address'], 16): row[reason_column] for row in csv.DictReader(handle, delimiter='\t') if row.get('address')}
 
 
+def _cached(loader):
+    cache = []
+
+    def get():
+        if not cache:
+            cache.append(loader())
+        return cache[0]
+    return get
+
+
+STATUS_ROWS, BLOCKER_ROWS, HISTORY_ROWS = _cached(status.rows), _cached(status.blockers), _cached(history.read_rows)
+
+
 def skipped(address):
     """The reason a function is left out of a search, or None. `address` is an int or a hex string."""
     address = int(address, 16) if isinstance(address, str) else address
     if not os.environ.get('SEARCH_INCLUDE_WALLS'):
-        reason = table(WALLS, 'reason').get(address)
-        if reason:
-            return f'wall: {reason}'
+        why = status.blocked(address, STATUS_ROWS(), BLOCKER_ROWS(), HISTORY_ROWS())
+        if why and why['source'] != 'blockers.tsv':
+            return f"wall ({why['kind']} / {why['class']}): {why['reason']}"
     reason = table(SUSPECTS, 'reason').get(address)
     if reason:
         return f'boundary suspect: {reason}'
