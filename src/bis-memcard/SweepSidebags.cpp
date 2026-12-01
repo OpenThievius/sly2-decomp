@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "splicesizes.h"
 #include "types.h"
 struct LinksSidebag257AB0 {
     unsigned prevIndex : 13;
@@ -11,7 +12,9 @@ struct LinksSidebag257AB0 {
 struct SidebagNode257AB0 {
     u8 unknown_0x0[4];
     LinksSidebag257AB0 links;
-    u8 unknown_0x8[4];
+    /* to the slot size of B_00452148 (splicesizes.h): retail's under __mips__, the host node's on a host, so `chunk[pool] + index` steps by
+       the heap's own slot */
+    char pad8[SIDEBAG_SIZE - 8];
 };
 struct SlotHeap257AB0;
 extern "C" {

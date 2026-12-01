@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "splicesizes.h"
 #include "types.h"
 struct LinksProc257C18 {
     unsigned prevIndex : 13;
@@ -11,7 +12,9 @@ struct LinksProc257C18 {
 struct ProcNode257C18 {
     u8 unknown_0x0[4];
     LinksProc257C18 links;
-    u8 unknown_0x8[0xC];
+    /* to the slot size of B_00452170 (splicesizes.h): retail's under __mips__, the host node's on a host, so `chunk[pool] + index` steps by
+       the heap's own slot */
+    char pad8[METHOD_SIZE - 8];
 };
 struct SlotHeap257C18;
 extern "C" {

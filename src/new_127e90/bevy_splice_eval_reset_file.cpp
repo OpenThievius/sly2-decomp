@@ -172,10 +172,13 @@ void CGc_MarkRef(Gc *gc, Ref *ref)
     }
 }
 
-// The slot heaps of the Splice nodes (CreateSlotheapSwAlign at 0x4520A8, 0x4520F8, 0x452120): sw.h SLOTHEAP lacks the
-// live-slot count at +0x10 (its unknown_0x10), so this overlay names it.
+// The slot heaps of the Splice nodes (CreateSlotheapSwAlign at 0x4520A8, 0x4520F8, 0x452120): sw.h SLOTHEAP's first
+// fields, typed as there so the live-slot count (SLOTHEAP::cslotUsed, +0x10) follows the free-slot pointer on a host too.
 struct SlotHeap_1286E0 {
-    char unknown_0x0[0x10];
+    int cb;
+    int c;
+    int cbAlign;
+    void *pslotFree;
     int cslot;
     int cslotMax;
 };
@@ -289,11 +292,11 @@ extern "C" void CGc_Collect(Gc_1286E0 *gc)
     func_00257500();
     func_00257508();
     CStackFrame_Construct(frame);
-    gc->frames.array = (FrameNode_1286E0 **)PvAllocStack(B_004520F8_1286E0.cslot * 4);
+    gc->frames.array = (FrameNode_1286E0 **)PvAllocStack(B_004520F8_1286E0.cslot * (int)sizeof(FrameNode_1286E0 *));
     gc->frames.count = 0;
-    gc->procs.array = (FrameNode_1286E0 **)PvAllocStack(B_004520A8_1286E0.cslot * 4);
+    gc->procs.array = (FrameNode_1286E0 **)PvAllocStack(B_004520A8_1286E0.cslot * (int)sizeof(FrameNode_1286E0 *));
     gc->procs.count = 0;
-    gc->pairs.array = (FrameNode_1286E0 **)PvAllocStack(B_00452120_1286E0.cslot * 4);
+    gc->pairs.array = (FrameNode_1286E0 **)PvAllocStack(B_00452120_1286E0.cslot * (int)sizeof(FrameNode_1286E0 *));
     gc->pairs.count = 0;
     for (FrameNode_1286E0 *node = B_002DD2AC; node;) {
         if (node->links.mark != g_2dd598_1286E0.gen) {

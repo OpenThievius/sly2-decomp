@@ -13,7 +13,7 @@ typedef struct SlotheapSwAlign {
     s32 field_0x0;
     s32 field_0x4;
     s32 field_0x8;
-    s32 field_0xC;
+    void *field_0xC; /* SLOTHEAP::pslotFree (sw.h): a pointer, so it is the free list on a host too */
 } SlotheapSwAlign;
 
 SlotheapSwAlign *CreateSlotheapSwAlign(SlotheapSwAlign *self, s32 arg1, s32 arg2, s32 arg3) {
