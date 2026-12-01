@@ -225,7 +225,11 @@ extern "C" void CombineEyeLookAtProj(const MATRIX4 *eye, const MATRIX4 *proj, MA
 INCLUDE_ASM(0X14DA08);
 
 // GMax: the same g++ `>?` helper as src/util/FFloatsNear__Ffff.cpp and src/font-break/CMovieText_DxMaxLine.cpp.
+#ifdef __mips__
 static inline float GMax(float a, float b) { return a >? b; }
+#else
+static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GCC 2.95 has no >? on clang */
+#endif
 
 extern "C" float tanf(float);
 
@@ -688,7 +692,7 @@ void cm__static_initialization_and_destruction_0(s32 arg0, s32 arg1) {
             temp_v0_3 = B_002DD2E8 + 1;
             B_002DD2E8 = temp_v0_3;
             if (temp_v0_3 == 1) {
-                CreateSlotheapSwAlign(&B_004520F8, 0x28, 0x200, 0x10);
+                CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
             }
             temp_v0_4 = B_002DD2EC + 1;
             B_002DD2EC = temp_v0_4;

@@ -4,6 +4,9 @@
 #define QW QW_TYPEDEF_UNUSED
 #include "types.h"
 #undef QW
+#ifndef __mips__
+#define QW QW_CLASS /* host: types.h may already be in (a forced include) and hold the name for its typedef; the class takes another */
+#endif
 struct QW { char b[16]; } __attribute__((aligned(16)));
 #include "gifs.h"
 #include "vifs.h"

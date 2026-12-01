@@ -139,7 +139,7 @@ void func_001A3108(s32 fActive, s32 phase) {
         count2 = B_002DD2E8 + 1;
         B_002DD2E8 = count2;
         if (count2 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, 0x28, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         count3 = B_002DD2EC + 1;
         B_002DD2EC = count3;

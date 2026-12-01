@@ -10,6 +10,7 @@
 #include "cref.h"
 #include "sly2.h"
 #include "timedcall.h"
+#include "splicenodes.h"
 #include "sw.h"
 #include "lo.h"
 
@@ -347,8 +348,6 @@ struct CPair_1331F8 { int cref; int unknown_0x4; CRef_1331F8 ref; CPair_1331F8 *
 
 struct SW;
 
-struct CFrame { void *PrefFindBinding(unsigned, int); };
-
 extern "C" void CRef_Destruct_1331F8(CRef_1331F8 *);
 
 extern "C" void CPairPtr_Destructor_1331F8(CPair_1331F8 **, int);
@@ -521,7 +520,7 @@ void StaticInitBasic(s32 arg0, s32 arg1) {
         temp_v0 = B_002DD2E0 + 1;
         B_002DD2E0 = temp_v0;
         if (temp_v0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8_133598, 0x14, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8_133598, PAIR_SIZE, 0x2000, 0x10);
         }
         temp_v0_2 = B_002DD2E4 + 1;
         B_002DD2E4 = temp_v0_2;
@@ -531,7 +530,7 @@ void StaticInitBasic(s32 arg0, s32 arg1) {
         temp_v0_3 = B_002DD2E8 + 1;
         B_002DD2E8 = temp_v0_3;
         if (temp_v0_3 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, 0x28, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         temp_v0_4 = B_002DD2EC + 1;
         B_002DD2EC = temp_v0_4;

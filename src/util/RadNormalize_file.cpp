@@ -171,7 +171,11 @@ float GRandInRange(float low, float high) {
 }
 }
 
+#ifdef __mips__
 static inline float GMax(float a, float b) { return a >? b; }
+#else
+static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GCC 2.95 has no >? on clang */
+#endif
 
 int FFloatsNear(float a, float b, float eps)
 {
@@ -566,7 +570,7 @@ void StaticInitSlotheaps_11e040(s32 arg0, s32 arg1) {
         count2 = B_002DD2E8 + 1;
         B_002DD2E8 = count2;
         if (count2 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, 0x28, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         count3 = B_002DD2EC + 1;
         B_002DD2EC = count3;

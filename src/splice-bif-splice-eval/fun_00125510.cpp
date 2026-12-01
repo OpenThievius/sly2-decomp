@@ -1,24 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
-struct CFrame {
-    u8 unknown_0x0[8];
-    int cpframeParent;
-    CFrame *pframeParent;
-    u8 unknown_0x10[0x14];
-    int unk0x24;
-    CRef *PrefFindBinding(unsigned, int);
-};
+#include "splicenodes.h"
+/* From a frame with one parent, climbs through first parents to the top frame of the splice block entry (CFrame::fBlockEntry,
+   RunSpliceBlockEntry) and looks the symbol up from that frame's parent. */
 extern "C" CRef func_00125510(int carg, CRef *aref, CFrame *pframe)
 {
     if (pframe != 0 && pframe->cpframeParent == 1) {
         CFrame *pframeCur = pframe;
-        while (pframeCur->unk0x24 == 0) {
-            pframeCur = pframeCur->pframeParent;
+        while (pframeCur->fBlockEntry == 0) {
+            pframeCur = pframeCur->apframeParent[0];
             if (pframeCur == 0 || pframeCur->cpframeParent != 1)
                 goto fail;
         }
-        CRef *pref = pframeCur->pframeParent->PrefFindBinding(aref[0].m_tag.m_n, 1);
+        CRef *pref = pframeCur->apframeParent[0]->PrefFindBinding(aref[0].m_tag.m_n, 1);
         if (pref != 0)
             return *pref;
     }

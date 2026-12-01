@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "splicesizes.h"
 #include "sly2.h"
 #include "gcnode.h"
 extern "C" {
@@ -6,12 +7,13 @@ extern unsigned B_002DD2A4;
 extern struct NODE *B_004520E8[];
 }
 
-struct NODE { char b[0x28]; };
+/* one slot of B_004520F8 (splicesizes.h); a chunk is 0x200 of them, as the heap's creation sets */
+struct NODE { char b[FRAME_SIZE]; };
 static inline void LocateGcNode(NODE *pnode, unsigned *pinode, unsigned *pichunk)
 {
     for (unsigned ichunk = 0; ichunk < B_002DD2A4; ichunk++) {
         NODE *pvChunk = B_004520E8[ichunk];
-        if (pvChunk <= pnode && pnode < (NODE *)((char *)pvChunk + 0x5000)) {
+        if (pvChunk <= pnode && pnode < (NODE *)((char *)pvChunk + FRAME_SIZE * 0x200)) {
             *pinode = (unsigned)(pnode - pvChunk);
             *pichunk = ichunk;
             return;

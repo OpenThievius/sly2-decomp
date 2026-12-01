@@ -2,6 +2,7 @@
 struct JOY { char pad[0x18]; float radHeading; };
 #include "sly2.h"
 #include "jt.h"
+#include "jtzap.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 
@@ -15,16 +16,6 @@ struct GLOWSO { char pad[0x60]; GLOWXF *pxf; };
 struct GLOWLO { char pad[0xA8]; GLOWSO *pso; };
 struct SLYGLOW { char pad[0x19B8]; GLOWLO *aplo[2]; };
 struct JTFLAGS { char pad[0x15C]; int fZapping; char pad160[0x1B0 - 0x160]; QW normalZap; };
-
-struct ZAP {
-    JT *pjt;
-    int state;
-    float tState;
-    char pad0c[0x98 - 0xC];
-    float tNext;
-    char pad9c[4];
-    void *aaseg[16];
-};
 
 struct TARGETINFO { char pad[0x90]; QW pos; };
 
@@ -67,7 +58,7 @@ static inline float GLimitLm(LM *plm, float g)
 }
 void FixStepAngularVelocity(STEP *);
 
-extern "C" void SetJtZapState(ZAP *pzap, int state)
+extern "C" void SetJtZapState(JTZAP *pzap, int state)
 {
     VU_SCALE vel;
     void *paseg;
@@ -92,7 +83,7 @@ extern "C" void SetJtZapState(ZAP *pzap, int state)
             pvel->x = 0.0f;
         }
         ((JTFLAGS *)pzap->pjt)->fZapping = 0;
-        pzap->tNext = 3.4028235e38f;
+        pzap->tFlash = 3.4028235e38f;
         break;
     case 3:
     case 10:
@@ -121,7 +112,7 @@ extern "C" void SetJtZapState(ZAP *pzap, int state)
             prgba->x = 0.0f;
         }
         ((JTFLAGS *)pzap->pjt)->fZapping = 1;
-        pzap->tNext = g_2dded0.t;
+        pzap->tFlash = g_2dded0.t;
         break;
     case 8: {
         QW velNow = pzap->pjt->GetVelocityVec();

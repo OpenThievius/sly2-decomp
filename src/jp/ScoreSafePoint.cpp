@@ -32,7 +32,11 @@ extern float g_2bf9d0[3];
 extern float g_2bf9e0[2];
 }
 
+#ifdef __mips__
 static inline float GMax(float a, float b) { return a >? b; }
+#else
+static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GCC 2.95 has no >? on clang */
+#endif
 
 static inline float GClamp(float g, float gMin, float gMax)
 {

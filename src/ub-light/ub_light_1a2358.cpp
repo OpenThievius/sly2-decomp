@@ -118,17 +118,15 @@ int bevy_player_p7_damage_1a23c0(JTZAP *pzap)
     return pzap->flash == 1;
 }
 
-struct OBJ { u8 unknown_0x0[4]; int index; u8 unknown_0x8[0xCC]; int slots[1]; };
-
 extern int D_002BFB28[];
 
-extern "C" int bevy_player_p7_damage_1a23f8(OBJ *obj, int *out)
+extern "C" void *bevy_player_p7_damage_1a23f8(JTZAP *pzap, int *out)
 {
-    int result = 0;
-    int index = obj->index;
-    while (index != -1) { result = obj->slots[index]; if (result != 0) break; index = D_002BFB28[index]; }
+    void *paseg = 0;
+    int state = pzap->state;
+    while (state != -1) { paseg = pzap->aasegBase[state]; if (paseg != 0) break; state = D_002BFB28[state]; }
     *out = 0;
-    return result;
+    return paseg;
 }
 
 INCLUDE_ASM(0X1A2460);
@@ -177,7 +175,7 @@ void func_001A2A78(s32 fActive, s32 phase) {
         count2 = B_002DD2E8 + 1;
         B_002DD2E8 = count2;
         if (count2 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, 0x28, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         count3 = B_002DD2EC + 1;
         B_002DD2EC = count3;

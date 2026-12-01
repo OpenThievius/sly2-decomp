@@ -6,6 +6,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "sidebag.h"
+#include "splicenodes.h"
 #include "m2c_macros.h"
 
 extern "C" {
@@ -23,40 +24,30 @@ void bevy_splice_frame_set_parent(struct SPLICEFRAME *pspliceframe) {
 }
 }
 
-struct CFrame {
-    int unk0;
-    int unk4;
-    int cparent;
-    int aparent[4];            /* the parents CFrame_AddParent fills (CFrame_127E90 below: slots[4]) */
-    VARB *pvarb;               /* 0x1C: the first binding (CFrame_RefAddBinding, the clone at 127E90 reads it as varbs) */
-    CRef RefSetBinding(unsigned int symid, CRef *pref);
-    CRef *PrefFindBinding(unsigned int symid, int fRecurse);
-    int FFindBinding(unsigned int symid, int fRecurse, CRef *pref);
-};
+/* CFrame is splicenodes.h's: the count of parents at 0x8, the parents at 0xC, the first binding at 0x1C, the visiting flag at 0x20 */
 
-extern "C" void CFramePtr_Assign_127B40(int *);
+extern "C" void CFramePtr_Assign_127B40(CFrame **);
 
 extern "C" void CFrame_AddParent(CFrame *pframe)
 {
-    int index = pframe->cparent;
-    pframe->cparent = index + 1;
-    CFramePtr_Assign_127B40((int *)(index * 4 + (sptr)pframe + 12));
+    int index = pframe->cpframeParent;
+    pframe->cpframeParent = index + 1;
+    /* the slot's address as retail adds it, the index's bytes first (the member's address puts the 0xC first) */
+    CFramePtr_Assign_127B40((CFrame **)(index * sizeof(CFrame *) + (sptr)pframe + (sptr)&((CFrame *)0)->apframeParent));
 }
 
-struct CFrame_127B70 { int pad0; int pad4; int count; CFrame_127B70 *parents[1]; };
-
-extern "C" void CFramePtr_Assign_127B70(CFrame_127B70 **, CFrame_127B70 *);
+extern "C" void CFramePtr_Assign_127B70(CFrame **, CFrame *);
 
 void CopyAb(void *, void *, unsigned int);
 
-extern "C" void CFrame_RemoveParent(CFrame_127B70 *pframe, CFrame_127B70 *pparent)
+extern "C" void CFrame_RemoveParent(CFrame *pframe, CFrame *pparent)
 {
-    for (int index = 0; index < pframe->count; index++) {
-        CFrame_127B70 **pslot = &pframe->parents[index];
+    for (int index = 0; index < pframe->cpframeParent; index++) {
+        CFrame **pslot = &pframe->apframeParent[index];
         if (*pslot == pparent) {
             CFramePtr_Assign_127B70(pslot, 0);
-            int remaining = --pframe->count;
-            CopyAb(pslot[0], pslot[1], (remaining - index) * 4);
+            int remaining = --pframe->cpframeParent;
+            CopyAb(pslot[0], pslot[1], (remaining - index) * sizeof(CFrame *));
             return;
         }
     }
@@ -124,34 +115,23 @@ int CFrame::FFindBinding(unsigned int symid, int fRecurse, CRef *pref)
     return 0;
 }
 
-struct Node127DB8 { int pad0; int pad4; int key; char value[8]; Node127DB8 *next; };
-
-struct Tree127DB8 {
-    int pad0;
-    int pad4;
-    int count;
-    Tree127DB8 *items[4];
-    Node127DB8 *head;
-    int flag;
-};
-
-extern "C" void *PrefFindBinding__6CFrameUii(Tree127DB8 *self, int key, int flag)
+extern "C" void *PrefFindBinding__6CFrameUii(CFrame *self, int key, int flag)
 {
     void *found = 0;
-    Node127DB8 *node;
+    VARB *node;
     int index;
 
-    self->flag = 1;
-    for (node = self->head; node != 0; node = node->next) {
-        if (node->key == key) {
-            found = &node->value;
+    self->fVisiting = 1;
+    for (node = self->pvarb; node != 0; node = node->pvarbNext) {
+        if (node->symid == key) {
+            found = &node->ref;
             goto done;
         }
     }
     if (flag != 0) {
-        for (index = 0; index < self->count; index++) {
-            Tree127DB8 *child = self->items[index];
-            if (child->flag == 0) {
+        for (index = 0; index < self->cpframeParent; index++) {
+            CFrame *child = self->apframeParent[index];
+            if (child->fVisiting == 0) {
                 found = PrefFindBinding__6CFrameUii(child, key, flag);
                 if (found != 0)
                     goto done;
@@ -159,20 +139,18 @@ extern "C" void *PrefFindBinding__6CFrameUii(Tree127DB8 *self, int key, int flag
         }
     }
 done:
-    self->flag = 0;
+    self->fVisiting = 0;
     return found;
 }
 
 
-struct CFrame_127E90 { int cref; u8 unknown_0x4[4]; int slotCount; void *slots[4]; VARB *varbs; };
-
 struct HV_127E90 { VARB *p; int pad[3]; };
 
-struct HFrame { CFrame_127E90 *p; int pad[3]; };
+struct HFrame { CFrame *p; int pad[3]; };
 
-extern "C" CFrame_127E90 *PframeNew(void);
+extern "C" CFrame *PframeNew(void);
 
-extern "C" void func_00257058(HFrame *h, CFrame_127E90 *p);
+extern "C" void func_00257058(HFrame *h, CFrame *p);
 
 extern "C" void CFramePtr_Assign_127E90(void *dst, void *src);
 
@@ -180,24 +158,24 @@ extern "C" void VarbPtr_Assign_127E90(void *h, VARB *v);
 
 extern "C" void UnlinkVarbNode_127E90(VARB *v);
 
-extern "C" void CFrame_DeletingDestructor(CFrame_127E90 *p, int flags);
+extern "C" void CFrame_DeletingDestructor(CFrame *p, int flags);
 
-extern "C" void func_0012B0E8(HV_127E90 *result, VARB *src, CFrame_127E90 *frame, u64 arg);
+extern "C" void func_0012B0E8(HV_127E90 *result, VARB *src, CFrame *frame, u64 arg);
 
-extern "C" HFrame *PframeClone(HFrame *result, CFrame_127E90 *src, u64 arg)
+extern "C" HFrame *PframeClone(HFrame *result, CFrame *src, u64 arg)
 {
     HFrame h;
     int i = 0;
     func_00257058(&h, PframeNew());
-    h.p->slotCount = src->slotCount;
-    for (i = 0; i < src->slotCount; i++) {
-        CFramePtr_Assign_127E90((char *)(i * 4) + (sptr)h.p + 0xC, src->slots[i]);
+    h.p->cpframeParent = src->cpframeParent;
+    for (i = 0; i < src->cpframeParent; i++) {
+        CFramePtr_Assign_127E90((char *)(i * sizeof(CFrame *)) + (sptr)h.p + (sptr)&((CFrame *)0)->apframeParent, src->apframeParent[i]);
     }
-    if (src->varbs != 0) {
+    if (src->pvarb != 0) {
         HV_127E90 varbs;
-        CFrame_127E90 *pframeNew = h.p;
-        func_0012B0E8(&varbs, src->varbs, pframeNew, arg);
-        VarbPtr_Assign_127E90(&pframeNew->varbs, varbs.p);
+        CFrame *pframeNew = h.p;
+        func_0012B0E8(&varbs, src->pvarb, pframeNew, arg);
+        VarbPtr_Assign_127E90(&pframeNew->pvarb, varbs.p);
         VARB *t = varbs.p;
         if (t && --t->node.cref == 0) {
             VarbPtr_Destructor(&t->pvarbNext, 2);
@@ -207,8 +185,8 @@ extern "C" HFrame *PframeClone(HFrame *result, CFrame_127E90 *src, u64 arg)
         }
     }
     func_00257058(result, h.p);
-    CFrame_127E90 *t = h.p;
-    if (t && --t->cref == 0) {
+    CFrame *t = h.p;
+    if (t && --t->node.cref == 0) {
         CFrame_DeletingDestructor(t, 3);
     }
     return result;
@@ -258,12 +236,12 @@ void frame__static_initialization_and_destruction_0(s32 arg0, s32 arg1) {
         temp_v0_2 = B_002DD2E4 + 1;
         B_002DD2E4 = temp_v0_2;
         if (temp_v0_2 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0_127FE0, 0x18, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0_127FE0, VARB_SIZE, 0x800, 0x10);
         }
         temp_v0_3 = B_002DD2E8 + 1;
         B_002DD2E8 = temp_v0_3;
         if (temp_v0_3 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, 0x28, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         temp_v0_4 = B_002DD2EC + 1;
         B_002DD2EC = temp_v0_4;

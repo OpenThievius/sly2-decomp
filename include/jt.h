@@ -12,6 +12,9 @@
 #ifndef SLY2_JT_H
 #define SLY2_JT_H
 #include "step.h"
+#ifndef __mips__
+#include "jtzappart.h" /* JTZAP: on a host the zap part is a member of JT (zap, below) */
+#endif
 
 struct STEPGUARD;
 struct LOOT;
@@ -67,7 +70,11 @@ struct JT : STEP {
     void *PvAttach() { return (char *)this + 0x4C0; }
     void *PvPipe() { return (char *)this + 0xF50; }
     void *PvPart9E0() { return (char *)this + 0x9E0; }   /* InitJt starts func_0019F3E8's part here */
+#ifdef __mips__
     void *PvZap() { return (char *)this + 0xDF0; }       /* InitJtZap's part */
+#else
+    void *PvZap() { return &zap; }                       /* InitJtZap's part: a member on a host, whose JT layout is not retail's */
+#endif
     void *PvBinoc() { return (char *)this + 0xF00; }     /* the binoculars */
     void *PvAttachCarry() { return (char *)this + 0x900; } /* in the attachment: func_001CD308 and func_001CC9A8 take it (its object is pcarried, 0x9A0) */
     void *PvVjoy() { return (char *)this + 0xFD0; }      /* the virtual joystick InitJt starts with func_00144638: UpdateJt passes it to
@@ -155,7 +162,9 @@ struct JT : STEP {
     /* 0x9E0 */ struct JT *pjtPart9E0; /* func_0019F3E8, the part's initialiser, stores its argument (InitJt passes the player) */
     /* 0x9E4 */ s32 field_0x9E4; /* in the part InitJt starts at 0x9E0: JT_TranslateToPos (STEP slot 29) clears it */
     u8 unknown_0x9E8[0x408];
-    /* The zap part InitJt starts at 0xDF0 (jtzap.h JTZAP, whose fields the zap part's own functions read or set: certain) */
+    /* The zap part InitJt starts at 0xDF0, 0x110 bytes to the binoculars (jtzappart.h JTZAP, whose fields the zap part's own
+       functions read or set: certain) */
+#ifdef __mips__
     /* 0xDF0 */ struct JT *pjtZap; /* JTZAP::pjt */
     /* 0xDF4 */ s32 zapState; /* in the zap state InitJt starts at 0xDF0: UpdateJt (16), func_00143C78 (85) */
     /* 0xDF8 */ f32 tZapState; /* JTZAP::tState: UpdateZapPost */
@@ -170,6 +179,33 @@ struct JT : STEP {
     /* 0xE8C */ f32 dtZapFlash; /* JTZAP::dtFlash: UpdateZapPost */
     u8 unknown_0xE90[0x6C];
     /* 0xEFC */ void *pasegaHandle; /* UpdateJt (16) releases it once gone; RetractAsegaHandle and ReleaseAsegaHandle take its address */
+#else
+    /* On a host the part is the JTZAP member zap (PvZap), and JT's names for its words share zap's storage: the struct below
+       repeats JTZAP's member types in order, so each name lands on the JTZAP field its comment gives (checked after JT) */
+    union {
+        JTZAP zap;
+        struct {
+            struct JT *pjtZap;               /* JTZAP::pjt */
+            s32 zapState;                    /* JTZAP::state: UpdateJt (16), func_00143C78 (85) */
+            f32 tZapState;                   /* JTZAP::tState */
+            s32 field_0xDFC;                 /* JTZAP::field_0xC: JT_FLethalHit (86) */
+            s32 *pnHealth;                   /* JTZAP::phealth: SetJtHealth, bevy_player_p18_gadget_refill, bevy_player_p18_gadget_144268 */
+            s32 cpointZap;                   /* JTZAP::cpoint: PostJtLoadZap */
+            ZAPPOINT *apointZap;             /* JTZAP::apoint: PostJtLoadZap */
+            const PMF *pcontinuationZap;     /* JTZAP::pcontinuation (retail 0xE0C, 8 unaligned bytes) */
+            u8 unknown_0xE14[0xC];           /* JTZAP::unknown_0x24 */
+            struct SO *ptargetZap;           /* JTZAP::ptarget */
+            u8 unknown_0xE24[0x5C];          /* JTZAP::unknown_0x34 */
+            s32 flashZap;                    /* JTZAP::flash */
+            f32 tZapPulseStart;              /* JTZAP::tPulseStart */
+            f32 tZapFlash;                   /* JTZAP::tFlash */
+            f32 dtZapFlash;                  /* JTZAP::dtFlash */
+            void *unknown_0xE90[0x1B];       /* JTZAP::aaseg, aasegBase and pasegHit */
+            void *pasegaHandle;              /* JTZAP::pasegaHandle (retail 0xEFC): UpdateJt (16) releases it once gone; RetractAsegaHandle
+                                                and ReleaseAsegaHandle take its address */
+        };
+    };
+#endif
     /* The binoculars InitJt starts at 0xF00 (BINOC, bevy_player_p15_binoc_default_file.cpp: its own functions read or set these: certain) */
     /* 0xF00 */ struct JT *pjtBinoc; /* BINOC::pjt: bevy_player_p15_binoc_default stores its argument */
     /* 0xF04 */ s32 binocState; /* the state of the binoculars InitJt starts at 0xF00 (PvBinoc, state at +4): StopBinoc switches on it, UpdateBinoc;
@@ -435,5 +471,30 @@ SLY2_OFFSET_CHECK(JT, omegaCarry, 0x11E0);
 SLY2_OFFSET_CHECK(JT, pasegblCarryThrow, 0x126C);
 SLY2_OFFSET_CHECK(JT, velocityCarry, 0x12A0);
 SLY2_OFFSET_CHECK(JT, ploCarryDisplay, 0x12DC);
+#else
+/* A host checks that each of JT's names for the zap part's words is the JTZAP field it stands for (JT is not standard-layout, so
+   offsetof warns; the offsets are still the compiler's own) */
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#define SLY2_JT_ZAP_CHECK(name, field) \
+    typedef char check_JT_zap_##name[(__builtin_offsetof(JT, name) == __builtin_offsetof(JT, zap) + __builtin_offsetof(JTZAP, field)) ? 1 : -1]
+SLY2_JT_ZAP_CHECK(pjtZap, pjt);
+SLY2_JT_ZAP_CHECK(zapState, state);
+SLY2_JT_ZAP_CHECK(tZapState, tState);
+SLY2_JT_ZAP_CHECK(field_0xDFC, field_0xC);
+SLY2_JT_ZAP_CHECK(pnHealth, phealth);
+SLY2_JT_ZAP_CHECK(cpointZap, cpoint);
+SLY2_JT_ZAP_CHECK(apointZap, apoint);
+SLY2_JT_ZAP_CHECK(pcontinuationZap, pcontinuation);
+SLY2_JT_ZAP_CHECK(ptargetZap, ptarget);
+SLY2_JT_ZAP_CHECK(flashZap, flash);
+SLY2_JT_ZAP_CHECK(tZapPulseStart, tPulseStart);
+SLY2_JT_ZAP_CHECK(tZapFlash, tFlash);
+SLY2_JT_ZAP_CHECK(dtZapFlash, dtFlash);
+SLY2_JT_ZAP_CHECK(unknown_0xE90, aaseg);
+SLY2_JT_ZAP_CHECK(pasegaHandle, pasegaHandle);
+typedef char check_JT_zap_size[(sizeof(((JT *)0)->zap) == __builtin_offsetof(JTZAP, pasegaHandle) + sizeof(void *)) ? 1 : -1];
+#undef SLY2_JT_ZAP_CHECK
+#pragma GCC diagnostic pop
 #endif
 #endif

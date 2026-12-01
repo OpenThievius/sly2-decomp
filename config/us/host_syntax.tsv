@@ -305,7 +305,7 @@ src/dmas-dzg/dmas_dzg_1578f8.c	ok
 src/dmas-dzg/dmas_dzg_157fa0.cpp	ok	
 src/dmas/StartupDma_file.cpp	ok	
 src/dysh/InitDysh__FP4DYSH.c	ok	
-src/dzg-emitter/InitEmitb_file.cpp	fail	use of undeclared identifier 'fabsf'
+src/dzg-emitter/InitEmitb_file.cpp	ok	
 src/dzg-jsg/HashSz_file.cpp	ok	
 src/dzg-jsg/dzg_jsg_11b1a8.c	ok	
 src/emitter-font/FormatEpselPercent.cpp	ok	
@@ -403,7 +403,7 @@ src/frm/ClearPendingFrame__FP3FRM.cpp	ok
 src/frm/CloseFrame__Fv.cpp	ok	
 src/frm/EnsureVu1Code__FP4VIFSPvT1.cpp	ok	
 src/frm/FinalizeFrameGifs__FP4GIFSPiPP2QW.cpp	ok	
-src/frm/FinalizeFrameVifs__FP4VIFSPiPP2QW.cpp	fail	definition of type 'QW' conflicts with typedef of the same name
+src/frm/FinalizeFrameVifs__FP4VIFSPiPP2QW.cpp	ok	
 src/frm/FlushFrames__Fi.cpp	ok	
 src/frm/FrameRenderLoop__FPv.cpp	ok	
 src/frm/OpenFrame__Fv.cpp	ok	
@@ -635,7 +635,7 @@ src/jp-stepzap/FindBestSafePoint.cpp	ok
 src/jp-stepzap/InitJtZap.cpp	ok	
 src/jp-stepzap/SetJtZapState.cpp	ok	
 src/jp-stepzap/jp_stepzap_1a0300.cpp	ok	
-src/jp/ScoreSafePoint.cpp	fail	expected expression
+src/jp/ScoreSafePoint.cpp	ok	
 src/jsg-jt/AddScriptAseg.cpp	ok	
 src/jsg-jt/AddScriptJump.cpp	ok	
 src/jsg-jt/AddScriptLabel.cpp	ok	
@@ -1857,7 +1857,7 @@ src/new_14cdb0/InitClock_file.cpp	ok
 src/new_14cdb0/StaticInitSharedSlotheaps_thunk.c	ok	
 src/new_14cdb0/fun_0014ce88.c	ok	
 src/new_14d1d0/CM_Construct.c	ok	
-src/new_14d1d0/new_14d1d0_14d470.cpp	fail	expected expression
+src/new_14d1d0/new_14d1d0_14d470.cpp	ok	
 src/new_154180/FFilterSensorBasic.cpp	ok	
 src/new_154180/FFilterSensorSight.cpp	ok	
 src/new_154180/NNextSensorState.cpp	ok	
@@ -2081,7 +2081,7 @@ src/new_1942f0/BuildJtTargetList.cpp	ok
 src/new_1942f0/FAttachAllowsGadget.cpp	ok	
 src/new_1942f0/InitJmp.cpp	ok	
 src/new_1942f0/PasegAttachBase.cpp	ok	
-src/new_1942f0/StartJmpDirectionAseg_file.cpp	fail	expected expression
+src/new_1942f0/StartJmpDirectionAseg_file.cpp	ok	
 src/new_1942f0/fun_001942f0.cpp	ok	
 src/new_1942f0/fun_00194640.cpp	ok	
 src/new_1942f0/fun_001959c0.cpp	ok	
@@ -2222,7 +2222,7 @@ src/new_1d7780/NPercentCompleteSaveData.cpp	ok
 src/new_1d7780/PvFindSaveVar.cpp	ok	
 src/new_1d7780/RefGetSaveValue.cpp	ok	
 src/new_1d7780/RefSetSaveValue.cpp	ok	
-src/new_1d7780/SnapshotSaveData_file.cpp	fail	use of undeclared identifier '__builtin_next_arg'; did you mean '__builtin_carg'?
+src/new_1d7780/SnapshotSaveData_file.cpp	ok	
 src/new_1d7780/ValidateSaveData.cpp	ok	
 src/new_1d7780/save_file.c	ok	
 src/new_1d95b8/CGc_Update.cpp	ok	
@@ -2254,7 +2254,7 @@ src/new_1e7a28/fun_001ea9f0.cpp	ok
 src/new_1e7a28/fun_001eae40.cpp	ok	
 src/new_1ed1a8/FilterColorRgba5551_1ed1a8.cpp	ok	
 src/new_1ed1a8/FilterColorRgba8_1ed278.cpp	ok	
-src/new_1ed1a8/new_1ed1a8_1ed3a8.c	fail	incompatible integer to pointer conversion assigning to 's32 *' (aka 'int *') from 'int'; take the address wit
+src/new_1ed1a8/new_1ed1a8_1ed3a8.c	ok	
 src/new_1ed1a8/new_1ed1a8_1ed7a8.cpp	ok	
 src/new_1f88d8/SolveSw_file.cpp	ok	
 src/new_1fbf20/AMB_AddRef.c	ok	
@@ -2770,7 +2770,7 @@ src/sdk/__kernel_tanf.cpp	ok
 src/sdk/__main__Fv.c	ok	
 src/sdk/__moddi3.c	ok	
 src/sdk/__muldf3.cpp	ok	
-src/sdk/__sjthrow.cpp	fail	__builtin_setjmp is not supported for the current target
+src/sdk/__sjthrow.cpp	ok	
 src/sdk/__subdf3.cpp	ok	
 src/sdk/__terminate.cpp	ok	
 src/sdk/__throw_type_match.cpp	ok	
@@ -2824,10 +2824,10 @@ src/sdk/fun_002358a0.c	ok
 src/sdk/fun_00235b08.c	ok	
 src/sdk/fun_00236878.cpp	ok	
 src/sdk/fun_002368a0.cpp	ok	
-src/sdk/fun_002368c8.c	fail	use of unknown builtin '__builtin_next_arg' [-Wimplicit-function-declaration]
-src/sdk/fun_00236918.c	fail	use of unknown builtin '__builtin_next_arg' [-Wimplicit-function-declaration]
-src/sdk/fun_00236960.cpp	fail	use of undeclared identifier '__builtin_next_arg'; did you mean '__builtin_carg'?
-src/sdk/fun_002369e0.cpp	fail	use of undeclared identifier '__builtin_next_arg'; did you mean '__builtin_carg'?
+src/sdk/fun_002368c8.c	ok	
+src/sdk/fun_00236918.c	ok	
+src/sdk/fun_00236960.cpp	ok	
+src/sdk/fun_002369e0.cpp	ok	
 src/sdk/fun_00236c00.cpp	ok	
 src/sdk/fun_00236c28.c	ok	
 src/sdk/fun_00236cd0.cpp	ok	
@@ -3156,7 +3156,7 @@ src/shd-glob/PsaaFromOid.cpp	ok
 src/shd-glob/PshdFromIndex.c	ok	
 src/shd-glob/PshdframesFromOid.cpp	ok	
 src/shd-glob/PshdframesOrFirst.c	ok	
-src/shd/FillShaders__Fi.cpp	fail	definition of type 'QW' conflicts with typedef of the same name
+src/shd/FillShaders__Fi.cpp	ok	
 src/shd/LoadShadersFromBrx.cpp	ok	
 src/shd/LoadShdFromBrx.cpp	ok	
 src/shd/LoadTexFromBrx__FP18CBinaryInputStreamP3TEX.cpp	ok	
@@ -3400,7 +3400,7 @@ src/splice-bif/RefOpList__FiP4CRefP6CFrame.cpp	ok
 src/splice-bif/RefOpLm.cpp	ok	
 src/splice-bif/RefOpLmCheck.cpp	ok	
 src/splice-bif/RefOpLmLimit.cpp	ok	
-src/splice-bif/RefOpMap.cpp	fail	expected function body after function declarator
+src/splice-bif/RefOpMap.cpp	ok	
 src/splice-bif/RefOpMatrix.cpp	ok	
 src/splice-bif/RefOpMatrixCalculateDmat.cpp	ok	
 src/splice-bif/RefOpMatrixDecomposeToEuler.cpp	ok	
@@ -3434,7 +3434,7 @@ src/splice-bif/__9VU_VECTORRC6VECTOR.c	ok
 src/splice-bif/__as__6VECTORG9VU_VECTOR.cpp	ok	
 src/splice-bif/bevy_splice_bif_bif41_shuffle.cpp	ok	
 src/splice-bif/bevy_splice_bif_ref_equal.cpp	ok	
-src/splice-bif/bevy_splice_bif_ref_op_eqv.cpp	fail	expected function body after function declarator
+src/splice-bif/bevy_splice_bif_ref_op_eqv.cpp	ok	
 src/splice-bif/fun_00121578.cpp	ok	
 src/splice-bif/fun_00123a60.c	ok	
 src/splice-bif/fun_00123ad0.cpp	ok	
@@ -3527,7 +3527,7 @@ src/splice-ref/bevy_splice_value_list_ref.cpp	ok
 src/splice-spliceutils/ShutdownSplice__Fv.c	ok	
 src/splice-splotheap/UnmarkAll__10CSplotheap.cpp	ok	
 src/spliceobj/PeopidFind__FP5BASICi.cpp	ok	
-src/spliceobj/RefGetOption_file.cpp	fail	use of undeclared identifier '__builtin_next_arg'; did you mean '__builtin_carg'?
+src/spliceobj/RefGetOption_file.cpp	ok	
 src/spliceobj/RefGetPeopid.cpp	ok	
 src/spliceobj/RefSetPeopid.cpp	ok	
 src/sprbuf-stepguard/ClearReconVisibility.cpp	ok	
@@ -3544,7 +3544,7 @@ src/sprbuf-stepguard/fun_00201dc8.cpp	ok
 src/sprbuf-stepguard/fun_002026f8.cpp	ok	
 src/sprbuf-stepguard/fun_00202730.cpp	ok	
 src/sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	ok	
-src/sprbuf/SaveSprBuf_file.cpp	fail	use of undeclared identifier '__builtin_next_arg'; did you mean '__builtin_carg'?
+src/sprbuf/SaveSprBuf_file.cpp	ok	
 src/step-rwm/AddGuardClassFilter.cpp	ok	
 src/step-rwm/AddGuardIgnoredClass.cpp	ok	
 src/step-rwm/AddGuardPriorityClass.cpp	ok	
@@ -3793,7 +3793,7 @@ src/text/UnRadixFromChConversion__Fc.cpp	ok
 src/text/WriteTftDouble__FP3TFTP5OSTRMd.cpp	ok	
 src/text/WriteTftPchz__FP3TFTP5OSTRMPc.cpp	ok	
 src/text/WriteTftUl__FP3TFTP5OSTRMUl.cpp	ok	
-src/text/WriteTft_file.cpp	fail	use of undeclared identifier '__builtin_next_arg'; did you mean '__builtin_carg'?
+src/text/WriteTft_file.cpp	ok	
 src/tn-rip/ActivateCpattach.cpp	ok	
 src/tn-rip/ActivateCplook.cpp	ok	
 src/tn-rip/CPLCY_Destruct_thunk.c	ok	
@@ -3984,7 +3984,7 @@ src/unsorted/fun_00239aa8.cpp	ok
 src/unsorted/fun_0023aa98.c	ok	
 src/unsorted/fun_0023aab8.c	ok	
 src/unsorted/fun_0023b238.cpp	ok	
-src/unsorted/fun_0023e618.cpp	fail	__builtin_setjmp is not supported for the current target
+src/unsorted/fun_0023e618.cpp	ok	
 src/unsorted/fun_00244518.c	ok	
 src/unsorted/fun_0024cc90.c	ok	
 src/unsorted/fun_00254090.c	ok	
@@ -4030,7 +4030,7 @@ src/util-splice-bif/RefOpPrint.cpp	ok
 src/util-splice-bif/RefOpPrintFrame.cpp	ok	
 src/util-splice-bif/RefOpPrintSidebag.cpp	ok	
 src/util-splice-bif/bif_file.cpp	ok	
-src/util/RadNormalize_file.cpp	fail	expected expression
+src/util/RadNormalize_file.cpp	ok	
 src/vec-alo/PxfFromRef.cpp	ok	
 src/vec-alo/fun_0022d148.cpp	ok	
 src/vec-alo/fun_0022d670.cpp	ok	

@@ -111,12 +111,12 @@ void StaticInitSlotheaps_12b258(s32 arg0, s32 arg1) {
         temp_v0_2 = B_002DD2E4 + 1;
         B_002DD2E4 = temp_v0_2;
         if (temp_v0_2 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0_12B258, 0x18, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0_12B258, VARB_SIZE, 0x800, 0x10);
         }
         temp_v0_3 = B_002DD2E8 + 1;
         B_002DD2E8 = temp_v0_3;
         if (temp_v0_3 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, 0x28, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         temp_v0_4 = B_002DD2EC + 1;
         B_002DD2EC = temp_v0_4;

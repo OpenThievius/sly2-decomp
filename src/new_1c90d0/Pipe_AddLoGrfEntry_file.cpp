@@ -140,7 +140,7 @@ void func_001CBD58(s32 initialize_p, s32 priority) {
         refcount2 = B_002DD2E8 + 1;
         B_002DD2E8 = refcount2;
         if (refcount2 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, 0x28, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         refcount3 = B_002DD2EC + 1;
         B_002DD2EC = refcount3;

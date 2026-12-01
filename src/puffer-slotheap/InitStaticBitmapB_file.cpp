@@ -6,6 +6,7 @@
 // - RO_002A2900: a 256-entry palette built entry by entry (retail keeps it in .rodata, zero until this code runs).
 // - B_002DD548, B_002DD568: a palette and a bitmap header copied from their templates.
 // - six slot heaps created by the first file that includes their header (the counted static objects of SLOTHEAP_INIT).
+#include "splicesizes.h"
 struct RGBA {
     unsigned char r, g, b, a;
     RGBA(int red, int green, int blue, int alpha) { r = red; g = green; b = blue; a = alpha; }
@@ -281,10 +282,10 @@ const RGBA RO_002A2900[256] = {
 };
 PALH B_002DD548(RO_0029A8C0);
 BMPH B_002DD568(RO_002A28D0);
-SLOTHEAP_INIT(SH0, B_002DD2E0, B_004520A8, 0x14, 0x2000)
-SLOTHEAP_INIT(SH1, B_002DD2E4, B_004520D0, 0x18, 0x800)
-SLOTHEAP_INIT(SH2, B_002DD2E8, B_004520F8, 0x28, 0x200)
-SLOTHEAP_INIT(SH3, B_002DD2EC, B_00452120, 0x1C, 0x800)
-SLOTHEAP_INIT(SH4, B_002DD2F0, B_00452148, 0xC, 0xC8)
-SLOTHEAP_INIT(SH5, B_002DD2F4, B_00452170, 0x14, 0x100)
+SLOTHEAP_INIT(SH0, B_002DD2E0, B_004520A8, PAIR_SIZE, 0x2000)
+SLOTHEAP_INIT(SH1, B_002DD2E4, B_004520D0, VARB_SIZE, 0x800)
+SLOTHEAP_INIT(SH2, B_002DD2E8, B_004520F8, FRAME_SIZE, 0x200)
+SLOTHEAP_INIT(SH3, B_002DD2EC, B_00452120, PROC_SIZE, 0x800)
+SLOTHEAP_INIT(SH4, B_002DD2F0, B_00452148, SIDEBAG_SIZE, 0xC8)
+SLOTHEAP_INIT(SH5, B_002DD2F4, B_00452170, METHOD_SIZE, 0x100)
 

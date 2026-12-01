@@ -7,6 +7,7 @@
 #include "xf.h"
 #include "sl.h"
 #include "sidebag.h"
+#include "splicenodes.h"
 #include "classinfo.h"
 #include "sly2.h"
 #include "m2c_macros.h"
@@ -291,8 +292,6 @@ void LoadLoFromBrx(void) {
     LoadOptionsFromBrx__FPvP18CBinaryInputStream_1A5C28();
 }
 }
-
-struct CFrame { int PrefFindBinding(unsigned, int); };
 
 void func_001A5D98(LO *plo);
 
@@ -1047,7 +1046,7 @@ void StaticInitSlotheaps_1a73c0(s32 arg0, s32 arg1) {
         temp_v0_3 = B_002DD2E8 + 1;
         B_002DD2E8 = temp_v0_3;
         if (temp_v0_3 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, 0x28, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         temp_v0_4 = B_002DD2EC + 1;
         B_002DD2EC = temp_v0_4;

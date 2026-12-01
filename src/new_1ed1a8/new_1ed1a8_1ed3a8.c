@@ -9,9 +9,16 @@
 
 extern void *PvAllocStackImpl__Fi(void *);
 
+#ifdef __mips__
 extern int *B_003DD010;
 
 extern int *B_003DD018;
+#else
+/* host: the two tables hold entry pointers (the finders return them), pointer-wide on a host; retail's slots are 4 bytes */
+extern s32 **B_003DD010;
+
+extern s32 **B_003DD018;
+#endif
 
 extern int B_003DD00C;
 
@@ -20,6 +27,7 @@ extern int B_003DD014;
 extern void InitIdHashTables_1ed3a8()
 {
     int req[2];
+#ifdef __mips__
     req[0] = 0xfff4;
     req[1] = 0x10;
     B_003DD010 = (int *)PvAllocStackImpl__Fi(req);
@@ -28,6 +36,17 @@ extern void InitIdHashTables_1ed3a8()
     req[1] = 0x10;
     B_003DD018 = (int *)PvAllocStackImpl__Fi(req);
     memset(B_003DD018, 0, 0xfff4);
+#else
+    /* host: 16381 entry pointers per table (retail: 16381 four-byte slots, 0xfff4 bytes) */
+    req[0] = 16381 * sizeof(s32 *);
+    req[1] = 0x10;
+    B_003DD010 = (s32 **)PvAllocStackImpl__Fi(req);
+    memset(B_003DD010, 0, 16381 * sizeof(s32 *));
+    req[0] = 16381 * sizeof(s32 *);
+    req[1] = 0x10;
+    B_003DD018 = (s32 **)PvAllocStackImpl__Fi(req);
+    memset(B_003DD018, 0, 16381 * sizeof(s32 *));
+#endif
     B_003DD00C = B_003DD014 = 0;
 }
 
@@ -132,7 +151,7 @@ void StaticInitSlotheaps_1ed650(s32 arg0, s32 arg1) {
         temp_v0_3 = B_002DD2E8 + 1;
         B_002DD2E8 = temp_v0_3;
         if (temp_v0_3 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, 0x28, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         temp_v0_4 = B_002DD2EC + 1;
         B_002DD2EC = temp_v0_4;
