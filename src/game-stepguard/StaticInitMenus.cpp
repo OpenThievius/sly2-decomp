@@ -1,7 +1,8 @@
+#include "dl.h"
 #include "splicesizes.h"
 struct OBJ { int a; int b; int c; void *vt; };
 extern "C" {
-void StartupJmt__Fv(void *);
+DL *StartupJmt__Fv(DL *);
 int GadgetMenu_Construct(void *);
 void ShopMenu_Construct(void *);
 void JobMenu_Construct(void *);
@@ -9,7 +10,7 @@ void func_001DD648(void *);
 void TitleMenu_Construct(void *);
 void CreateSlotheapSwAlign(void *, int, int, int);
 void BASIC_Destruct(void *, int);
-extern char B_003D9E70[];
+extern DL B_003D9E70;
 extern OBJ B_003D9E80;
 extern OBJ B_003D9ED0;
 extern OBJ B_003DA0C0;
@@ -40,7 +41,7 @@ void StaticInitMenus(int init, int priority)
     if (priority != 0xFFFF)
         return;
     if (init != 0) {
-        StartupJmt__Fv(B_003D9E70);
+        StartupJmt__Fv(&B_003D9E70);
         B_003D9E80.vt = D_002D8668;
         B_003D9ED0.vt = D_002D37D0;
         B_003DA0C0.vt = D_002CA490;

@@ -191,8 +191,6 @@ void RequestTransition(SW *sw, void *level, int oidSpawn, int oidSpawnParent, un
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
 
-s32 bevy_gfx_screen_22b050(s32 *);          /* extern */
-
 extern s32 B_002DD2E0;
 
 extern s32 B_002DD2E4;
@@ -204,8 +202,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-extern s32 B_00443740_22B5C0;
 
 extern s32 B_004520A8;
 
@@ -228,7 +224,7 @@ void func_0022B5C0(s32 arg0, s32 arg1) {
     s32 temp_v0_6;
 
     if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        bevy_gfx_screen_22b050(&B_00443740_22B5C0);
+        InitWipe((SCREENWIPE *)B_00443740);
         temp_v0 = B_002DD2E0 + 1;
         B_002DD2E0 = temp_v0;
         if (temp_v0 == 1) {
