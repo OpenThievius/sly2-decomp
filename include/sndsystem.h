@@ -74,9 +74,11 @@ struct SNDSYSTEM {
     /* 0x120 */ CLQ clqB;               /* func_001FCD38 */
     /* 0x12C */ CLQ clqC;               /* func_001FCD38 */
     /* 0x138 */ s32 field_0x138;        /* ResetSnd clears it */
-    /* 0x13C */ f32 grid[8][4];         /* InitSndSystem sets all 1.0; InitStreamAmb reads grid[2][kind] (the volume of a stream's kind) */
+    /* 0x13C */ f32 grid[8][4];         /* the volume factors, [factor][bank]: InitSndSystem sets all 1.0; SetSndbankVolumeFactor
+                                           stores one (factor 2 at 0 pauses the bank's emitters); InitStreamAmb reads grid[2][kind] */
     /* 0x1BC */ f32 field_0x1BC;        /* InitSndSystem sets 1.0 */
-    /* 0x1C0 */ f32 mix[4];             /* InitSndSystem sets all 1.0 */
+    /* 0x1C0 */ f32 mix[4];             /* each bank's volume, the product of its eight factors in grid: InitSndSystem sets all 1.0;
+                                           SetSndbankVolumeFactor recomputes it and hands it to snd_SetMasterVolume (x 1024) */
     /* 0x1D0 */ s32 nstream;           /* LoadSndFromBrx; ResetSnd clears it */
     /* 0x1D4 */ s32 streams[6];         /* LoadSndFromBrx (-1 for unused) */
     u8 unknown_0x1EC[4];
@@ -84,25 +86,37 @@ struct SNDSYSTEM {
     /* 0x1F8 */ s64 prev;               /* InitSndSystem stores the tick count; func_001FC878 */
     union {
         s32 field_0x200;                /* func_001FCD38 clears it; ResetSnd hands its address to func_00259B48 */
-        STREAMAMB *pambStream;          /* the current stream's emitter: UpdateSnd, StartStream, StopStream, TStream */
+        STREAMAMB *pambStream;          /* the current stream's emitter: UpdateSnd, StartStream, StopStream, TStream; SetSndbankVolumeFactor
+                                           pauses or continues it with bank 2 */
     };
     union {
         struct {
-            s32 field_0x204;            /* ResetSnd clears it; the number of stacked stream emitters (UpdateSnd, UpdateSndMix, QueueStream) */
+            s32 field_0x204;            /* ResetSnd clears it; the number of stacked stream emitters (UpdateSnd, UpdateSndMix, QueueStream,
+                                           SetSndbankVolumeFactor) */
             union {
                 s32 words[8];           /* func_001FCD38 and ResetSnd clear them */
-                STREAMAMB *queue[8];    /* the queue of stream emitters QueueStream fills, func_001FE478 takes one from */
+                STREAMAMB *queue[8];    /* the queue of stream emitters QueueStream fills, func_001FE478 takes one from;
+                                           SetSndbankVolumeFactor pauses or continues the first field_0x204 with bank 1 */
             };
         };
         STREAMAMB *apamb[9];            /* the stack: apamb[field_0x204] is the top one (index 0 overlaps the count) */
     };
     union {
         s32 field_0x228;                /* func_001FCD38 clears it; LoadSndFromBrx and ResetSnd hand its address to func_00259B48 */
-        STREAMAMB *pambC;               /* UpdateSnd pauses and continues it with the others */
+        STREAMAMB *pambC;               /* UpdateSnd pauses and continues it with the others; SetSndbankVolumeFactor with bank 0 */
     };
     /* 0x22C */ struct LO *aplo[6];     /* StartStream fills, StopStream releases and clears them (ResetSnd clears them) */
     /* 0x244 */ s32 icue;               /* StartStream clears it; StopStream and UpdateStreamCues step it */
     /* 0x248 */ f32 elapsed;            /* StartStream clears it; UpdateStreamCues */
     /* 0x24C */ f32 total;              /* StartStream clears it; UpdateStreamCues, TStream */
 };
+
+/* the offsets retail's readers use (SetSndbankVolumeFactor, InitStreamAmb, UpdateSnd); checked on the PS2 only */
+SLY2_OFFSET_CHECK(SNDSYSTEM, grid, 0x13C);
+SLY2_OFFSET_CHECK(SNDSYSTEM, mix, 0x1C0);
+SLY2_OFFSET_CHECK(SNDSYSTEM, pambStream, 0x200);
+SLY2_OFFSET_CHECK(SNDSYSTEM, field_0x204, 0x204);
+SLY2_OFFSET_CHECK(SNDSYSTEM, queue, 0x208);
+SLY2_OFFSET_CHECK(SNDSYSTEM, pambC, 0x228);
+SLY2_OFFSET_CHECK(SNDSYSTEM, total, 0x24C);
 #endif

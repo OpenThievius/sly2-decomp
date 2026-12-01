@@ -409,7 +409,7 @@ address	name	size	file	score
 0X1FAA00	DvFromImpulse	72	new_1f88d8/DvFromImpulse.c	18
 0X1FB778	CalculateVolPan	360	sound/CalculateVolPan.c	77
 0X1FC510	StartStreamAmb	392	new_1fbf20/StartStreamAmb.cpp	77
-0X1FEA60	SetSndbankVolumeFactor	912	light-button/SetSndbankVolumeFactor.cpp	57
+0X1FEA60	SetSndbankVolumeFactor	912	light-button/SetSndbankVolumeFactor.cpp	66
 0X201620	LoadSprBuf__Fie	384	sprbuf/LoadSprBuf__Fie.cpp	45
 0X202378	ProbeReconTargetVisibility	456	sprbuf-stepguard/ProbeReconTargetVisibility.c	92
 0X202540	PickReconTarget	440	sprbuf-stepguard/PickReconTarget.c	98
