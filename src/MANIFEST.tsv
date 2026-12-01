@@ -1643,6 +1643,7 @@ address	name	size	file	whole_file	symbol
 0X142278	StartJtCarry	148	new_13f888/StartJtCarry.cpp		
 0X142310	func_00142310	44	new_13f888/fun_00142310.cpp		
 0X142340	SetJtAttach9	96	new_13f888/SetJtAttach9.cpp		
+0X1423A0	func_001423A0	284	new_13f888/fun_001423a0.cpp		
 0X1424C0	func_001424C0	16	new_13f888/fun_001424c0.c		
 0X1424D0	func_001424D0	16	new_13f888/fun_001424d0.c		
 0X1424E0	func_001424E0	76	new_13f888/fun_001424e0.c		
@@ -5447,6 +5448,7 @@ address	name	size	file	whole_file	symbol
 0X23EB40	__unwinding_cleanup	8	sdk/__unwinding_cleanup.cpp		
 0X23F240	func_0023F240	68	sdk/fun_0023f240.cpp		
 0X23F288	func_0023F288	80	sdk/fun_0023f288.cpp		
+0X23F3D8	func_0023F3D8	616	sdk/fun_0023f3d8.cpp		
 0X23F640	func_0023F640	72	sdk/fun_0023f640.c		
 0X23F688	func_0023F688	136	sdk/fun_0023f688.cpp		
 0X23F710	func_0023F710	316	sdk/fun_0023f710.cpp		
@@ -5468,6 +5470,7 @@ address	name	size	file	whole_file	symbol
 0X240B88	checkModelVersion	160	sdk/checkModelVersion.cpp		
 0X240FB0	sceGszbufaddr	200	sdk/sceGszbufaddr.c		
 0X241078	sceGsSetDefDrawEnv	484	sdk/sceGsSetDefDrawEnv.c		
+0X241260	sceGsSetDefClear	260	sdk/sceGsSetDefClear.c		
 0X241368	func_00241368	112	sdk/fun_00241368.c		
 0X2413E0	func_002413E0	40	sdk/fun_002413e0.cpp		
 0X241408	memclr	52	sdk/memclr.cpp		

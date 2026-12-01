@@ -74,7 +74,6 @@ address	name	size	file	score
 0X13FB40	LoadSwObjectsFromBrx	728	new_13f888/LoadSwObjectsFromBrx.cpp	24
 0X140AF8	FJtInFocusRange	312	new_13f888/FJtInFocusRange.cpp	15
 0X140F90	HandleJtMessage	1528	new_13f888/HandleJtMessage.c	249
-0X1423A0	func_001423A0	288	new_13f888/fun_001423a0.cpp	0
 0X1426E8	InitJtLookRig	224	new_13f888/InitJtLookRig.cpp	22
 0X1428D8	GetJtFocusScore	544	new_13f888/GetJtFocusScore.c	136
 0X143220	PredictLoLead	192	new_13f888/PredictLoLead.c	40
@@ -538,12 +537,10 @@ address	name	size	file	score
 0X23EE78	__throw	480	sdk/__throw.c	8
 0X23F058	__rethrow	488	sdk/__rethrow.c	23
 0X23F2D8	func_0023F2D8	256	sdk/fun_0023f2d8.cpp	42
-0X23F3D8	func_0023F3D8	616	sdk/fun_0023f3d8.cpp	0
 0X23F850	func_0023F850	232	sdk/fun_0023f850.c	23
 0X23FA40	func_0023FA40	920	sdk/fun_0023fa40.cpp	81
 0X240050	func_00240050	376	sdk/fun_00240050.c	92
 0X240C38	sceGsSetDefDispEnv	888	sdk/sceGsSetDefDispEnv.cpp	126
-0X241260	sceGsSetDefClear	264	sdk/sceGsSetDefClear.c	0
 0X2418C8	func_002418C8	168	sdk/fun_002418c8.cpp	77
 0X2420F0	sceCdInit	744	sdk/sceCdInit.cpp	139
 0X2423D8	sceCdDiskReady	536	sdk/sceCdDiskReady.c	64
