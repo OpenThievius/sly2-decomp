@@ -230,6 +230,16 @@ list's data file, the call graph and `src/`; `make constructor-list-check` keeps
 `func_0022B5C0` and `func_0022B700` (entry 206) are C, not assembly: `InitWipe` is the `bevy_gfx_screen_22b050` the old draft called by retail's address, and
 it is called directly now. `StartupJmt__Fv` took the collector's screen list as an `int`; it takes a `DL *`, which was the fault on a host.
 
+### Flat views and unmatched functions on a host (2026-12-01, issue 91)
+
+- **`*VIEW` structs.** A flat view (`SWVIEW`, `JTVIEW`, `MENUVIEW`...) is retail's layout with 4-byte pointers, for sources written in C; on a host it reads
+  the wrong word of the object. `config/us/view_headers.tsv` (made by `scripts/view_headers.py`, a snapshot: regenerate it with `--write`) lists the 18
+  views, the header that defines each, the class it stands for and the sources that name it: 97 uses in all, 84 of them in C files (`STEPGUARDVIEW` 29,
+  `JTVIEW` 17, `MENUVIEW` 10, `SOVIEW` 8, `STEPVIEW` 8). The fix is the sources as C++ over the class, with `extern "C"` and one `make elf`; the 17 readers of
+  `SWVIEW` were done that way, and `QueueSwCallbackOnce` (a C source that must stay C on MIPS) takes the queue's head from `PcbFirstSw`, a host-only accessor.
+- **`INCLUDE_ASM`.** Off `__mips__` it expands to a typedef, not to assembler text: a whole file with unmatched functions compiles on a host with those
+  functions absent (`InitEmitb_file.cpp` has 11, so its explosion records and `expl__static_initialization_and_destruction_0` are now reachable).
+
 ## On the port's side
 
 For OpenThievius, or whichever repository hosts the Sly 2 port:

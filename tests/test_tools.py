@@ -47,6 +47,7 @@ import search_guard  # noqa: E402
 import history  # noqa: E402
 import status  # noqa: E402
 import constructor_list  # noqa: E402
+import view_headers  # noqa: E402
 import sitesearch  # noqa: E402
 import source_tree  # noqa: E402
 import tsearch  # noqa: E402
@@ -3196,6 +3197,27 @@ class ConstructorListTests(unittest.TestCase):
         self.assertEqual(len(rows), 210)
         with open(constructor_list.OUTPUT, encoding='utf-8') as handle:
             self.assertEqual(handle.read(), constructor_list.render(rows))
+
+
+class ViewHeaderTests(unittest.TestCase):
+    def test_a_view_struct_and_its_class_header_are_found(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            view = os.path.join(folder, 'thing.h')
+            with open(view, 'w', encoding='utf-8') as handle:
+                handle.write('/* struct THING in a comment */\nstruct THINGVIEW { int a; };\nstruct THING { virtual void F(); };\n')
+            self.assertEqual(view_headers.view_definitions([view]), {'THINGVIEW': view})
+            self.assertEqual(os.path.basename(view_headers.class_header('THING', [view])), 'thing.h')
+            self.assertEqual(view_headers.class_header('OTHER', [view]), '')
+
+    def test_the_world_view_is_used_by_one_source_only(self):
+        rows = {row['view']: row for row in view_headers.build()}
+        self.assertEqual(rows['SWVIEW']['sources'], 1)
+        self.assertTrue(rows['SWVIEW']['paths'].endswith('QueueSwCallbackOnce.c'))
+
+    def test_every_view_row_names_a_header_that_exists(self):
+        for row in view_headers.build():
+            self.assertTrue(os.path.exists(os.path.join(view_headers.ROOT, row['header'])))
 
 
 class StatusTests(unittest.TestCase):
