@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "pzo_hide.h"
+#ifndef __mips__
+#include <math.h> /* host: fabsf is a builtin of retail's compiler */
+#endif
 extern "C" float SMaxCrv(CRV *);
 static inline float GClamp(float value, float lower, float upper)
 {

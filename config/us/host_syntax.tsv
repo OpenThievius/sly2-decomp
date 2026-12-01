@@ -1,6 +1,6 @@
 path	status	first_error
-src/ac-rog/HandleSlotSoMessage.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
-src/ac-rog/InitMissile_file.cpp	ok	
+src/ac-rog/HandleSlotSoMessage.cpp	ok	
+src/ac-rog/InitMissile_file.cpp	fail	invalid output constraint '=j' in asm
 src/ac-rog/RenderSoSelf_thunk.c	ok	
 src/ac-rog/SetSlotSoSmp_file.cpp	fail	invalid output constraint '=f' in asm
 src/ac/AccelSlotSoRotation.cpp	ok	
@@ -8,17 +8,19 @@ src/ac/PacpNew__F4ACVK.cpp	ok
 src/act/GetActPositionGoal__FP3ACTfP6VECTORT2.cpp	ok	
 src/actseg/RetractSwRoot.cpp	ok	
 src/alarm-button/CloneButton.c	ok	
-src/alarm-button/FAbsorbButtonWkr_file.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/alarm-button/FAbsorbButtonWkr_file.cpp	ok	
 src/alarm-button/InitButton.cpp	ok	
 src/alarm-button/LoadButtonFromBrx.c	ok	
 src/alarm-button/PostButtonLoad.c	ok	
-src/alarm-button/UpdateButton.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/alarm-button/UpdateButton.cpp	ok	
 src/alarm-button/fun_00148b78.cpp	ok	
 src/alarm/SetAlarmRsmg__FP5ALARMi3OIDN22.cpp	ok	
+src/alo-lo/ConvertXfPos.cpp	fail	invalid output constraint '=j' in asm
+src/alo-lo/ConvertXfVec.cpp	fail	invalid output constraint '=j' in asm
 src/alo-lo/FXfKindDynamic.cpp	ok	
 src/alo-lo/FXfKindHasVelocity.cpp	ok	
 src/alo-lo/FXfKindStatic.cpp	ok	
-src/alo-lo/InitXfm_file.cpp	ok	
+src/alo-lo/InitXfm_file.cpp	fail	invalid output constraint '=j' in asm
 src/alo-lo/InsertXfAct.cpp	ok	
 src/alo-lo/LoadAloFromBrx.cpp	ok	
 src/alo-lo/PredictXfTransform_file.cpp	fail	invalid output constraint '=j' in asm
@@ -66,9 +68,9 @@ src/aseg/fun_0012fde8.cpp	ok
 src/aseg/fun_00130010.cpp	ok	
 src/asega-bas/InitBarrier_file.cpp	ok	
 src/asega-bas/asega_bas_131f70.c	ok	
-src/asega/HandleAsegaEvents.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
-src/asega/HandleAsegaEventsFF.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
-src/asega/PloRootOrAseg_file.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/asega/HandleAsegaEvents.cpp	ok	
+src/asega/HandleAsegaEventsFF.cpp	ok	
+src/asega/PloRootOrAseg_file.cpp	ok	
 src/asega/UpdateAsegaIeaCur__FP5ASEGA.cpp	ok	
 src/bas/__18CBinaryAsyncStreamPv_file.cpp	ok	
 src/bbmark-blend/AdjustBentleyNewXp.cpp	ok	
@@ -77,8 +79,8 @@ src/bbmark-blend/FInvulnerableBentley.cpp	ok
 src/bbmark-blend/GetBentleyCpdefi.c	ok	
 src/bbmark-blend/GetBentleyMode.cpp	ok	
 src/bbmark-blend/GetBentleySaveRoot.cpp	ok	
-src/bbmark-blend/HandleBentleyMessage.cpp	fail	cast from pointer to smaller type 'int' loses information
-src/bbmark-blend/HandleLookRigMessage.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/bbmark-blend/HandleBentleyMessage.cpp	ok	
+src/bbmark-blend/HandleLookRigMessage.cpp	ok	
 src/bbmark-blend/InitBentley.cpp	ok	
 src/bbmark-blend/InitLookRig.cpp	ok	
 src/bbmark-blend/LoadBentleyFromBrx.c	ok	
@@ -100,7 +102,7 @@ src/bbmark-blend/UpdateBentleyGadget.cpp	ok
 src/bbmark-blend/UpdateBentleyGadgetGlob.c	ok	
 src/bbmark-blend/UpdateLookRig.cpp	ok	
 src/bbmark-blend/UseBentleyGadget.cpp	ok	
-src/bbmark-blend/bbmark_blend_1374f0.c	ok	
+src/bbmark-blend/bbmark_blend_1374f0.cpp	fail	invalid output constraint '=j' in asm
 src/bbmark-blend/bbmark_blend_1378d8.c	ok	
 src/bbmark-blend/bevy_player_p25_1371c8.cpp	ok	
 src/bbmark-blend/bevy_player_p25_137218.c	ok	
@@ -116,7 +118,7 @@ src/bbmark-blend/fun_001367d8.cpp	ok
 src/bbmark-blend/fun_001374e0.cpp	ok	
 src/bez-geom/CBinaryInputStream_Constructor.c	ok	
 src/binoc-joy/binoc_joy_185e30.cpp	ok	
-src/binoc-joy/binoc_joy_186610.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/binoc-joy/binoc_joy_186610.cpp	ok	
 src/binoc/PostSpireLoad.c	ok	
 src/bis-memcard/PsidebagNew.cpp	ok	
 src/bis-memcard/PvarbNew.cpp	ok	
@@ -185,13 +187,14 @@ src/bomb-crusher/fun_0013c448.cpp	ok
 src/bomb/AddBombCustomXps.cpp	ok	
 src/bomb/HandleBombMessage__FP4BOMB5MSGIDPv.cpp	ok	
 src/bomb/PrimeBomb__FP4BOMBf.cpp	ok	
+src/bomb/UpdateBomb__FP4BOMBf.cpp	fail	invalid output constraint '=f' in asm
 src/bomb/fun_0013b1c8.cpp	ok	
 src/bomb/fun_0013b250.cpp	ok	
 src/bq/Init_file.cpp	ok	
-src/break-mat/InitBrk_file.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/break-mat/InitBrk_file.cpp	ok	
 src/break-text/InitTarget_file.cpp	ok	
 src/break-text/break_text_21c820.cpp	ok	
-src/break/InitFragile_file.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/break/InitFragile_file.cpp	ok	
 src/brx/LoadOptionsFromBrx__FPvP18CBinaryInputStream.cpp	ok	
 src/bsp/CloneBspc_file.cpp	fail	invalid output constraint '=f' in asm
 src/button-alarm/AddBtnAseg.c	ok	
@@ -203,8 +206,8 @@ src/button-cd/StaticInitSlotheaps_149eb0.c	ok
 src/button-cd/StaticInitSlotheaps_149eb0_thunk.c	ok	
 src/button-cd/UpdateSwCallbacks.cpp	ok	
 src/button-cd/button_cd_14b1a0.cpp	fail	invalid output constraint '=j' in asm
-src/button-cd/fun_0014a008.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
-src/button-cd/fun_0014a0a8.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/button-cd/fun_0014a008.cpp	ok	
+src/button-cd/fun_0014a0a8.cpp	ok	
 src/button-cd/fun_0014a178.cpp	ok	
 src/button-cd/fun_0014a1b0.cpp	ok	
 src/button-cd/fun_0014a200.cpp	ok	
@@ -223,7 +226,7 @@ src/button-po/IrowFromLevelDesc.cpp	ok
 src/button-po/NEpisodeBest.cpp	ok	
 src/button-po/PdcbAllocSw.c	ok	
 src/button-po/PdescFromLevelRow.cpp	ok	
-src/button-po/RemoveSwGrfEntry.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/button-po/RemoveSwGrfEntry.cpp	ok	
 src/button-po/SetEyesClosedByOid.cpp	ok	
 src/button-po/ShowHideLo.cpp	ok	
 src/button-po/ShowHideLoGlob.cpp	ok	
@@ -241,8 +244,8 @@ src/button-po/fun_00210a98.cpp	ok
 src/button-po/fun_00210b68.c	ok	
 src/button-spliceobj/InitSwRootFrame_file.cpp	ok	
 src/button-spliceobj/button_spliceobj_1ff690.c	ok	
-src/button/FAddRsmg__FP4RSMGiPii3OIDN24.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
-src/button/InitXfmObject_file.cpp	ok	
+src/button/FAddRsmg__FP4RSMGiPii3OIDN24.cpp	ok	
+src/button/InitXfmObject_file.cpp	fail	invalid output constraint '=j' in asm
 src/button/SetBtnButtons__FP3BTN7BUTTONS.cpp	ok	
 src/cat/StartupCatalog_file.c	ok	
 src/cd/CpchzTokenizePath__FPc.cpp	ok	
@@ -259,7 +262,7 @@ src/cm-tn/InitCplcy.c	ok
 src/cm-tn/cm_tn_14fac8.cpp	ok	
 src/cnvo-steppipe/InitJtPipe.cpp	ok	
 src/cnvo-steppipe/PostJtLoadPipe.cpp	ok	
-src/cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp	ok	
 src/coin/InitCoin__FP4COIN.cpp	ok	
 src/coin/InitHub_file.cpp	ok	
 src/crout-dl/InitSl_file.cpp	ok	
@@ -273,7 +276,7 @@ src/crv-lo/AddGuardPost.cpp	ok
 src/crv-lo/FHitFxGone.c	ok	
 src/crv-lo/HitFx_AddRef.c	ok	
 src/crv-lo/HitFx_CheckExpiry.c	ok	
-src/crv-lo/HitFx_GIntensity.cpp	fail	expected expression
+src/crv-lo/HitFx_GIntensity.cpp	ok	
 src/crv-lo/HitFx_Release.cpp	ok	
 src/crv-lo/HitFx_Remove.cpp	ok	
 src/crv-lo/PhitfxSpawn.cpp	ok	
@@ -296,11 +299,11 @@ src/dialog/UntriggerDialog__FP6DIALOG.cpp	ok
 src/difficulty/OnDifficultyGameLoad_file.cpp	ok	
 src/dl-dzg/dl_dzg_11a550.cpp	ok	
 src/dmas-dzg/DrawPassSetupCamera.cpp	ok	
-src/dmas-dzg/InitDzg_file.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/dmas-dzg/InitDzg_file.cpp	ok	
 src/dmas-dzg/SortRenderRecords.cpp	ok	
 src/dmas-dzg/dmas_dzg_1578f8.c	ok	
 src/dmas-dzg/dmas_dzg_157fa0.cpp	ok	
-src/dmas/StartupDma_file.cpp	fail	cast from pointer to smaller type 'unsigned int' loses information
+src/dmas/StartupDma_file.cpp	ok	
 src/dysh/InitDysh__FP4DYSH.c	ok	
 src/dzg-emitter/InitEmitb_file.cpp	fail	invalid output constraint '=j' in asm
 src/dzg-jsg/HashSz_file.cpp	ok	
@@ -310,7 +313,7 @@ src/emitter-font/FormatEpselTime.cpp	ok
 src/emitter-font/InitEpsel.cpp	ok	
 src/emitter-font/InitFade_file.cpp	ok	
 src/emitter-font/InitFonts.cpp	ok	
-src/emitter-font/IrowLastEpselReplay.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/emitter-font/IrowLastEpselReplay.cpp	ok	
 src/emitter-font/LabelFromEpselMode.cpp	ok	
 src/emitter-font/PdlFromSwOid_file.cpp	ok	
 src/emitter-font/PfontFromCh.cpp	ok	
@@ -318,12 +321,12 @@ src/emitter-font/PostEpselLoad.cpp	ok
 src/emitter-font/SetEpselHint.cpp	ok	
 src/emitter-font/SetEpselMode.cpp	ok	
 src/emitter-font/StartupFont.cpp	ok	
-src/emitter-font/UpdateEpsel.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/emitter-font/UpdateEpsel.cpp	ok	
 src/emitter-font/emitter_font_15da88.cpp	ok	
 src/emitter-lookat/ActivateAct.c	ok	
 src/emitter-lookat/AddLookat.c	ok	
 src/emitter-lookat/CloneAct.cpp	ok	
-src/emitter-lookat/EvaluateAcgb.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/emitter-lookat/EvaluateAcgb.cpp	ok	
 src/emitter-lookat/FActDrivesXf.cpp	ok	
 src/emitter-lookat/FLookatInList.cpp	ok	
 src/emitter-lookat/RemoveLookat.c	ok	
@@ -342,14 +345,14 @@ src/emitter/LoadAcgbFromBrx.cpp	ok
 src/emitter/SetCrvRopeLength.cpp	ok	
 src/emitter/fun_0012cc68.c	ok	
 src/emitter/fun_0012cc98.cpp	ok	
-src/font-break/AdvanceSpriteInstance.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/font-break/AdvanceSpriteInstance.cpp	ok	
 src/font-break/CMovieText_BuildGsMatrix.cpp	ok	
-src/font-break/CMovieText_Draw.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/font-break/CMovieText_Draw.cpp	ok	
 src/font-break/CMovieText_DrawAffine.cpp	ok	
 src/font-break/CMovieText_Dx.cpp	ok	
-src/font-break/CMovieText_DxMaxLine.cpp	fail	expected expression
+src/font-break/CMovieText_DxMaxLine.cpp	ok	
 src/font-break/CMovieText_GetExtents.cpp	ok	
-src/font-break/ClearSpriteInstance.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/font-break/ClearSpriteInstance.cpp	ok	
 src/font-break/ClearSpriteKeySlots.cpp	ok	
 src/font-break/CombineColorTransforms.cpp	ok	
 src/font-break/DrawMovieTextCharacter.cpp	ok	
@@ -362,16 +365,16 @@ src/font-break/PglyphFromFontCh.cpp	ok
 src/font-break/PlaceSpriteInstance.cpp	ok	
 src/font-break/PlayRootSpriteLabel.cpp	ok	
 src/font-break/PlayRootSpriteLabelIndex.cpp	ok	
-src/font-break/QueueSpriteInstanceSlots.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
-src/font-break/RefreshSpriteInstance.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/font-break/QueueSpriteInstanceSlots.cpp	ok	
+src/font-break/RefreshSpriteInstance.cpp	ok	
 src/font-break/SeekSpriteInstanceFraction.cpp	ok	
 src/font-break/SeekSpriteInstanceTime.cpp	ok	
 src/font-break/StartSpriteInstance.cpp	ok	
 src/font-break/StopRootSprite.cpp	ok	
-src/font-break/StopSpriteInstance.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/font-break/StopSpriteInstance.cpp	ok	
 src/font-break/UpdateRootSprite.cpp	fail	invalid output constraint '=j' in asm
 src/font-break/UpdateSpriteInstance.cpp	ok	
-src/font-break/fun_00217298.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/font-break/fun_00217298.cpp	ok	
 src/font-break/fun_00217fb8.cpp	ok	
 src/font-break/fun_00218038.cpp	ok	
 src/font-break/fun_002185d0.cpp	ok	
@@ -397,7 +400,7 @@ src/font/fun_0015f710.cpp	ok
 src/frm-splice-frame/frm_splice_frame_160f98.cpp	ok	
 src/frm-splice-frame/fun_001613a8.c	ok	
 src/frm/ClearPendingFrame__FP3FRM.cpp	ok	
-src/frm/CloseFrame__Fv.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/frm/CloseFrame__Fv.cpp	ok	
 src/frm/EnsureVu1Code__FP4VIFSPvT1.cpp	ok	
 src/frm/FinalizeFrameGifs__FP4GIFSPiPP2QW.cpp	ok	
 src/frm/FinalizeFrameVifs__FP4VIFSPiPP2QW.cpp	fail	definition of type 'QW' conflicts with typedef of the same name
@@ -405,8 +408,8 @@ src/frm/FlushFrames__Fi.cpp	ok
 src/frm/FrameRenderLoop__FPv.cpp	ok	
 src/frm/OpenFrame__Fv.cpp	ok	
 src/frm/RenderFrame__FP3FRMi.cpp	ok	
-src/game-stepguard/CSeq_Clone.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
-src/game-stepguard/CSeq_LoadFromBrx.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/game-stepguard/CSeq_Clone.cpp	ok	
+src/game-stepguard/CSeq_LoadFromBrx.cpp	ok	
 src/game-stepguard/ClearJsg.cpp	ok	
 src/game-stepguard/CloneLaser.cpp	ok	
 src/game-stepguard/FGadgetAcquired.cpp	ok	
@@ -457,7 +460,7 @@ src/game-stepguard/ShopMenu_Select.cpp	ok
 src/game-stepguard/ShopMenu_SetDirection.cpp	ok	
 src/game-stepguard/ShopMenu_SetPage.cpp	ok	
 src/game-stepguard/ShopMenu_Update.cpp	ok	
-src/game-stepguard/ShopMenu_UpdateBlot.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/game-stepguard/ShopMenu_UpdateBlot.cpp	ok	
 src/game-stepguard/SidEpisodeName.cpp	ok	
 src/game-stepguard/StartJsg.cpp	ok	
 src/game-stepguard/StartJsgFocus.c	ok	
@@ -495,9 +498,9 @@ src/game/Menu_Update.cpp	ok
 src/game/Menu_UpdateStick.cpp	ok	
 src/game/NGetSensorLoState.cpp	ok	
 src/game/OnGameLoad_file.cpp	ok	
-src/geom/CedgeFindAtPos_file.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
-src/geom/InitGeom_file.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
-src/gifs/__4GIFS_file.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/geom/CedgeFindAtPos_file.cpp	ok	
+src/geom/InitGeom_file.cpp	ok	
+src/gifs/__4GIFS_file.cpp	ok	
 src/glob/UpdateSaas.cpp	ok	
 src/gs-jsg/AddScriptContext.cpp	ok	
 src/gs-jsg/AddScriptPause.cpp	ok	
@@ -515,16 +518,16 @@ src/gs/BuildBmpGifs__FP3BMPiP4GIFS.cpp	ok
 src/gs/BuildBmpTex0__FP3BMPi.cpp	ok	
 src/gs/BuildClutGifs__FP4CLUTiP4GIFS.cpp	ok	
 src/gs/BuildClutTex2__FP4CLUTi.cpp	ok	
-src/gs/FBuildUploadBitmapGifs__FiP3GSBP4GIFS.cpp	fail	cast from pointer to smaller type 'int' loses information
-src/gs/PqwVifsBitmapUpload__Fi.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/gs/FBuildUploadBitmapGifs__FiP3GSBP4GIFS.cpp	ok	
+src/gs/PqwVifsBitmapUpload__Fi.cpp	ok	
 src/hide-puffer/GoalAnimLeap_Deactivate.cpp	ok	
 src/hide-puffer/GoalAnimLeap_FHandleMessage.cpp	ok	
 src/hide-puffer/GoalFlinch_SetState.cpp	ok	
 src/hide-puffer/GoalFollowCrvAnim_SetState.cpp	ok	
-src/hide-puffer/GoalGrab_Activate.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/hide-puffer/GoalGrab_Activate.cpp	ok	
 src/hide-puffer/GoalGrab_Init.cpp	ok	
 src/hide-puffer/GoalHit_Activate.cpp	fail	invalid output constraint '=f' in asm
-src/hide-puffer/GoalHit_Deactivate.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/hide-puffer/GoalHit_Deactivate.cpp	ok	
 src/hide-puffer/GoalHit_Update.cpp	ok	
 src/hide-puffer/GoalIdle_Deactivate.cpp	ok	
 src/hide-puffer/GoalIdle_Init.c	ok	
@@ -533,7 +536,7 @@ src/hide-puffer/GoalIdle_Update.cpp	ok
 src/hide-puffer/GoalJump_Activate.cpp	fail	invalid output constraint '=j' in asm
 src/hide-puffer/fun_001792e8.cpp	ok	
 src/hide-puffer/fun_001796a0.cpp	ok	
-src/hide-puffer/fun_001796d0.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/hide-puffer/fun_001796d0.cpp	ok	
 src/hide-puffer/fun_00179750.cpp	ok	
 src/hide-puffer/fun_00179780.cpp	ok	
 src/hide-puffer/fun_00179820.cpp	ok	
@@ -545,7 +548,7 @@ src/hide-puffer/fun_00179f70.cpp	ok
 src/hide-puffer/fun_0017a3d0.c	ok	
 src/hide-puffer/fun_0017a400.cpp	ok	
 src/hide-puffer/fun_0017a4b0.cpp	ok	
-src/hide-puffer/fun_0017a4e8.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/hide-puffer/fun_0017a4e8.cpp	ok	
 src/hide-puffer/fun_0017a558.cpp	ok	
 src/hide-puffer/fun_0017a670.cpp	ok	
 src/hide-puffer/fun_0017a6f8.cpp	ok	
@@ -580,7 +583,7 @@ src/hide-puffer/fun_0017c928.cpp	ok
 src/hide-puffer/fun_0017cac8.cpp	ok	
 src/hide-puffer/fun_0017cb10.c	ok	
 src/hide-puffer/fun_0017cb40.c	ok	
-src/hide-splice-gc/AttachPt_FAddRsmg.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/hide-splice-gc/AttachPt_FAddRsmg.cpp	ok	
 src/hide-splice-gc/AttachPt_FAddTaskStateRequest.cpp	ok	
 src/hide-splice-gc/AttachPt_GetAimPos.cpp	ok	
 src/hide-splice-gc/AttachPt_OnAdd.c	ok	
@@ -589,7 +592,7 @@ src/hide-splice-gc/AttachZone_GetAimPos.cpp	fail	invalid output constraint '=j' 
 src/hide-splice-gc/AttachZone_OnAdd.c	ok	
 src/hide-splice-gc/AttachZone_OnRemove.c	ok	
 src/hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	ok	
-src/hide-splice-gc/FAbsorbHbskWkr.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/hide-splice-gc/FAbsorbHbskWkr.cpp	ok	
 src/hide-splice-gc/LiftPt_OnGrab.c	ok	
 src/hide-splice-gc/PmemberFromLo_file.cpp	fail	invalid output constraint '=j' in asm
 src/hide-splice-gc/SetHbskHbsks.cpp	fail	invalid output constraint '=f' in asm
@@ -601,6 +604,7 @@ src/hide-splice-gc/fun_00184268.cpp	ok
 src/hide-splice-gc/fun_001842b0.c	ok	
 src/hide-splice-gc/fun_00184380.cpp	ok	
 src/hide-splice-gc/fun_001843c0.c	ok	
+src/hide-splice-gc/fun_001843f0.cpp	fail	invalid output constraint '=j' in asm
 src/hide/CloneHbsk__FP4HBSKT0.cpp	ok	
 src/hide/FIgnoreHbskIntersection.cpp	ok	
 src/hide/GoalFollowCrvAnim_Init.c	ok	
@@ -609,12 +613,13 @@ src/hide/OnHbskAdd.c	ok
 src/hide/OnHbskPoolClaim.c	ok	
 src/hide/OnHbskRemove.c	ok	
 src/hide/PresetHbskAccel__FP4HBSKf.cpp	ok	
-src/hnd/InitHnd_file.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/hnd/InitHnd_file.cpp	ok	
 src/joy-jt/AdjustSlyNewXp.cpp	fail	invalid output constraint '=f' in asm
+src/joy-jt/AdjustSlyXpVelocity.cpp	fail	invalid output constraint '=j' in asm
 src/joy-jt/FAllowBinocSly.cpp	ok	
 src/joy-jt/FFaceSlyAimTarget.cpp	ok	
 src/joy-jt/GetSlyExposeMode.cpp	ok	
-src/joy-jt/HandleSlyMessage.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/joy-jt/HandleSlyMessage.cpp	ok	
 src/joy-jt/InitSly.cpp	ok	
 src/joy-jt/LoadSlyFromBrx.cpp	ok	
 src/joy-jt/PostSlyLoad.cpp	ok	
@@ -628,7 +633,8 @@ src/joy/_MatchCodes__FP3JOYUs.cpp	ok
 src/jp-stepzap/AddSafePointOnMember_file.cpp	fail	invalid output constraint '=f' in asm
 src/jp-stepzap/FindBestSafePoint.cpp	fail	invalid output constraint '=j' in asm
 src/jp-stepzap/InitJtZap.cpp	ok	
-src/jp-stepzap/jp_stepzap_1a0300.c	ok	
+src/jp-stepzap/SetJtZapState.cpp	fail	invalid output constraint '=f' in asm
+src/jp-stepzap/jp_stepzap_1a0300.cpp	fail	invalid output constraint '=j' in asm
 src/jp/ScoreSafePoint.cpp	fail	invalid output constraint '=f' in asm
 src/jsg-jt/AddScriptAseg.cpp	ok	
 src/jsg-jt/AddScriptJump.cpp	ok	
@@ -641,7 +647,7 @@ src/jsg-jt/InitGuardScriptBeh.c	ok
 src/jsg-jt/PcmdAllocScript.c	ok	
 src/jsg-jt/PcmdFindScriptLabel.cpp	ok	
 src/jsg-jt/RunGuardScriptIfActor.c	ok	
-src/jsg-jt/SetGuardScript.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/jsg-jt/SetGuardScript.cpp	ok	
 src/jsg-jt/UpdateGuardScriptBeh.cpp	ok	
 src/jsg-jt/fun_00170d30.cpp	ok	
 src/jsg-jt/fun_00170d50.cpp	ok	
@@ -673,17 +679,17 @@ src/jt-alo/fun_0018d620.cpp	ok
 src/jt-alo/fun_0018d698.c	ok	
 src/jt-alo/fun_0018d6f8.cpp	ok	
 src/jt-alo/fun_0018de18.cpp	ok	
-src/jt/PloFindScriptObject_file.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/jt/PloFindScriptObject_file.cpp	ok	
 src/jt/UpdateJtStand__FP2JT.cpp	fail	invalid output constraint '=f' in asm
 src/jump-splice-spliceutils/CGc_Shutdown.cpp	ok	
 src/jump/StartupJmt__Fv.cpp	ok	
 src/light-bomb/CBomb_PostLoad.cpp	ok	
 src/light-rip/fun_001ce9b8.c	ok	
 src/light-stepguard/FBootQueueHasEntries.c	ok	
-src/light-stepguard/InitLo.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
-src/light-stepguard/PentryAddBootQueue_file.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/light-stepguard/InitLo.cpp	ok	
+src/light-stepguard/PentryAddBootQueue_file.cpp	ok	
 src/light-stepguard/RebuildLight.cpp	ok	
-src/light-stepguard/RemoveLightFromSw_file.cpp	ok	
+src/light-stepguard/RemoveLightFromSw_file.cpp	fail	invalid output constraint '=f' in asm
 src/light-stepguard/RunNextBootQueueEntry.cpp	ok	
 src/light-stepguard/StartBootQueue.cpp	ok	
 src/light-stepguard/fun_001a3b38.cpp	ok	
@@ -714,8 +720,8 @@ src/memcard-memory/MemcardMenu_SetDir.c	ok
 src/memcard-memory/MemcardMenu_SetState.cpp	ok	
 src/memcard-memory/ReadMemcardFile.cpp	ok	
 src/memcard-memory/fun_001acc38.cpp	ok	
-src/memcard-memory/memcard_memory_1accc8.cpp	fail	declaration of 'B_003D4A60' has a different language linkage
-src/memcard-memory/memcard_memory_1ae150.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/memcard-memory/memcard_memory_1accc8.cpp	ok	
+src/memcard-memory/memcard_memory_1ae150.cpp	ok	
 src/memcard-suv/BASIC_Destruct.cpp	ok	
 src/memcard-suv/CM_Destruct.cpp	ok	
 src/memcard-suv/CTextBox_SetHorizontalJust.c	ok	
@@ -744,7 +750,7 @@ src/memcard/MakeMemcardDirectory.c	ok
 src/memcard/McClose.c	ok	
 src/memcard/McErrorFromResult.cpp	ok	
 src/memcard/McOpenFile.c	ok	
-src/memcard/McRead.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/memcard/McRead.cpp	ok	
 src/memcard/McSync.cpp	ok	
 src/memcard/McWrite.cpp	ok	
 src/memcard/MemcardThreadMain.cpp	ok	
@@ -769,11 +775,11 @@ src/memcard/fun_001abd40.cpp	ok
 src/memcard/load_file_from_disc.cpp	ok	
 src/memcard/load_sly_icon_from_disc.cpp	ok	
 src/memory-bez/EvaluateBezierFloat_file.cpp	ok	
-src/memory-bez/ary.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/memory-bez/ary.cpp	ok	
 src/missile-mpeg/CQueueOutputIop_FInit.cpp	ok	
 src/missile-mpeg/MpegDisplayThread.cpp	ok	
 src/missile-mpeg/fun_001b2820.c	ok	
-src/missile-proxy/missile_proxy_12eb48.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/missile-proxy/missile_proxy_12eb48.cpp	ok	
 src/missile/InitAccmiss_file.cpp	fail	invalid output constraint '=j' in asm
 src/mpeg-memcard/AddStgSwitchClass.cpp	ok	
 src/mpeg-memcard/AddStgSwitchStage.cpp	ok	
@@ -795,6 +801,7 @@ src/mpeg-memcard/InitStgSwitch.c	ok
 src/mpeg-memcard/InitStgSwitchPreStage.cpp	ok	
 src/mpeg-memcard/LoadMurrayFromBrx.cpp	ok	
 src/mpeg-memcard/LoadStgSwitchFromBrx.cpp	ok	
+src/mpeg-memcard/MoveMurrayAttack.cpp	fail	invalid output constraint '=f' in asm
 src/mpeg-memcard/NMurrayActionCategory.cpp	ok	
 src/mpeg-memcard/NopMurray.c	ok	
 src/mpeg-memcard/Obstacle_Init_file.cpp	fail	invalid output constraint '=j' in asm
@@ -803,10 +810,10 @@ src/mpeg-memcard/PredictMurrayLead_file.cpp	ok
 src/mpeg-memcard/PresetMurrayAccel.cpp	ok	
 src/mpeg-memcard/ReleaseMurrayObject.cpp	ok	
 src/mpeg-memcard/RunStgSwitch.cpp	ok	
-src/mpeg-memcard/RunStgSwitchStage.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/mpeg-memcard/RunStgSwitchStage.cpp	ok	
 src/mpeg-memcard/SetMurrayAnimBase.cpp	ok	
 src/mpeg-memcard/SetMurrayCarryState.cpp	ok	
-src/mpeg-memcard/SetMurrayLiftState.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/mpeg-memcard/SetMurrayLiftState.cpp	ok	
 src/mpeg-memcard/SetMurrayMode.cpp	ok	
 src/mpeg-memcard/SetStgSwitchHitter.cpp	ok	
 src/mpeg-memcard/SetStgSwitchStageHits.cpp	ok	
@@ -814,22 +821,25 @@ src/mpeg-memcard/StartMurrayAttackA.cpp	fail	invalid output constraint '=f' in a
 src/mpeg-memcard/StartMurrayAttackB.cpp	fail	invalid output constraint '=f' in asm
 src/mpeg-memcard/StartMurrayLift.cpp	ok	
 src/mpeg-memcard/StartMurrayLiftGuard.cpp	ok	
+src/mpeg-memcard/StartMurrayThrow.cpp	fail	invalid output constraint '=j' in asm
 src/mpeg-memcard/StepStgSwitch.cpp	ok	
+src/mpeg-memcard/ThrowMurrayObject.cpp	fail	invalid output constraint '=j' in asm
 src/mpeg-memcard/UpdateMurrayActive.cpp	ok	
 src/mpeg-memcard/UpdateMurrayAttack.cpp	ok	
 src/mpeg-memcard/UpdateMurrayBinoc.cpp	ok	
 src/mpeg-memcard/UpdateMurrayCarry.cpp	fail	invalid output constraint '=f' in asm
 src/mpeg-memcard/UpdateMurrayLift.cpp	ok	
-src/mpeg-memcard/UpdateMurrayMash.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/mpeg-memcard/UpdateMurrayMash.cpp	ok	
 src/mpeg-memcard/UpdateMurrayStandOn.cpp	ok	
 src/mpeg-memcard/UseMurrayGadget.cpp	ok	
 src/mpeg-memcard/fun_001b5990.cpp	fail	invalid output constraint '=j' in asm
 src/mpeg-memcard/fun_001b5d30.cpp	ok	
-src/mpeg-memcard/fun_001b6ba8.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/mpeg-memcard/fun_001b6ba8.cpp	ok	
 src/mpeg-memcard/fun_001b7ae8.cpp	ok	
 src/mpeg-memcard/fun_001b81b8.cpp	ok	
 src/mpeg-memcard/fun_001b8450.cpp	ok	
-src/mpeg-memcard/fun_001b8ec0.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/mpeg-memcard/fun_001b8ec0.cpp	ok	
+src/mpeg-memcard/fun_001b90b8.cpp	fail	invalid output constraint '=j' in asm
 src/mpeg-memcard/fun_001b9880.cpp	ok	
 src/mpeg-memcard/fun_001b9f80.c	ok	
 src/mpeg-memcard/fun_001ba018.cpp	fail	invalid output constraint '=j' in asm
@@ -839,15 +849,15 @@ src/mpeg-memcard/fun_001badf0.cpp	ok
 src/mpeg-memcard/fun_001bb250.cpp	ok	
 src/mpeg-memcard/mpeg_memcard_1b4438.cpp	ok	
 src/mpeg-memcard/mpeg_memcard_1ba0b8.cpp	fail	invalid output constraint '=j' in asm
-src/mpeg-memcard/mpeg_memcard_1bba60.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
-src/mpeg/BuildMpegGifs__FP2QWP11sceIpuRGB32iiiii.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
-src/mpeg/CMpeg_Start.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/mpeg-memcard/mpeg_memcard_1bba60.cpp	ok	
+src/mpeg/BuildMpegGifs__FP2QWP11sceIpuRGB32iiiii.cpp	ok	
+src/mpeg/CMpeg_Start.cpp	ok	
 src/mpeg/CQueueOutputIop_CbWrite.cpp	ok	
 src/mpeg/CQueueOutputIop_Deinterleave.cpp	ok	
 src/mpeg/CQueueOutputIop_SendToIop.cpp	ok	
 src/mpeg/CQueueOutputIop_Update.cpp	ok	
 src/mpeg/Close__10CMpegAudio.cpp	ok	
-src/mpeg/DrawMpegFrame.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/mpeg/DrawMpegFrame.cpp	ok	
 src/mpeg/Execute__5CMpeg.cpp	ok	
 src/mpeg/FAccept__10CMpegAudioiPUc.cpp	ok	
 src/mpeg/FAsyncDrain__15CQueueOutputIop.c	ok	
@@ -855,7 +865,7 @@ src/mpeg/FAsyncDrain__15CQueueOutputIpu.c	ok
 src/mpeg/FMpegAcceptAudio__FP7sceMpegP16sceMpegCbDataStrP5CMpeg.cpp	ok	
 src/mpeg/FMpegAcceptVideo__FP7sceMpegP16sceMpegCbDataStrP5CMpeg.cpp	ok	
 src/mpeg/FMpegBackground.cpp	ok	
-src/mpeg/FMpegDecodeVideo__FP7sceMpegP13sceMpegCbDataP5CMpeg.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/mpeg/FMpegDecodeVideo__FP7sceMpegP13sceMpegCbDataP5CMpeg.cpp	ok	
 src/mpeg/FPlayQueuedMovies.cpp	ok	
 src/mpeg/Finish_file.cpp	ok	
 src/mpeg/Init__10CMpegAudio.cpp	ok	
@@ -964,7 +974,7 @@ src/new_100008/RefCallClearLootDef.cpp	ok
 src/new_100008/RefCallClearSeqSignal.cpp	ok	
 src/new_100008/RefCallClearSignals.cpp	ok	
 src/new_100008/RefCallClimb.cpp	ok	
-src/new_100008/RefCallCompleteJob.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/new_100008/RefCallCompleteJob.cpp	ok	
 src/new_100008/RefCallConfrontCamera.cpp	ok	
 src/new_100008/RefCallContinueAmb.cpp	ok	
 src/new_100008/RefCallCrawl.cpp	ok	
@@ -1677,7 +1687,7 @@ src/new_127e90/PprocClone_file.cpp	ok
 src/new_127e90/bevy_splice_eval_reset_file.cpp	ok	
 src/new_127e90/fun_00128148.c	ok	
 src/new_127e90/new_127e90_128b60.c	ok	
-src/new_12ae28/EvaluateAcrb.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_12ae28/EvaluateAcrb.cpp	ok	
 src/new_12ae28/EvaluateAcrc.c	ok	
 src/new_12ae28/IkeyFindAcrb.cpp	ok	
 src/new_12ae28/LoadAcrbFromBrx.cpp	ok	
@@ -1690,11 +1700,11 @@ src/new_12ae28/fun_0012b738.cpp	fail	invalid output constraint '=f' in asm
 src/new_12ae28/fun_0012ba98.cpp	ok	
 src/new_12ae28/fun_0012bb70.cpp	ok	
 src/new_12ae28/fun_0012bbd0.cpp	fail	invalid output constraint '=f' in asm
-src/new_12ae28/fun_0012be68.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_12ae28/fun_0012be68.cpp	ok	
 src/new_12ae28/fun_0012bf30.cpp	ok	
 src/new_12ae28/fun_0012c0e0.cpp	ok	
 src/new_12ae28/fun_0012c440.cpp	ok	
-src/new_12ae28/fun_0012c570.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_12ae28/fun_0012c570.cpp	ok	
 src/new_12ae28/fun_0012c708.cpp	ok	
 src/new_12ae28/fun_0012c768.cpp	fail	invalid output constraint '=f' in asm
 src/new_12ae28/fun_0012ca68.cpp	ok	
@@ -1703,6 +1713,7 @@ src/new_12d508/ActivateActadj.cpp	ok
 src/new_12d508/CreateXfActadj.cpp	ok	
 src/new_12d508/CreateXfActbank.cpp	ok	
 src/new_12d508/DeactivateActadj.cpp	ok	
+src/new_12d508/GetActadjGoal.cpp	fail	invalid output constraint '=j' in asm
 src/new_12d508/PactNewForXf.cpp	ok	
 src/new_12d508/ReselectActadj.cpp	ok	
 src/new_12d508/fun_0012dc18.cpp	ok	
@@ -1713,7 +1724,7 @@ src/new_12d508/fun_0012def0.cpp	ok
 src/new_12d508/fun_0012dfe0.cpp	ok	
 src/new_12d508/fun_0012e010.cpp	ok	
 src/new_13cf38/Crfodb_OnAdd.cpp	ok	
-src/new_13cf38/Crfodb_OnGrab_file.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_13cf38/Crfodb_OnGrab_file.cpp	ok	
 src/new_13cf38/Crfodb_SpawnLoot.cpp	ok	
 src/new_13d8b8/DcbCallOptionPlo.cpp	ok	
 src/new_13d8b8/DcbSetOptionPlo.cpp	ok	
@@ -1744,7 +1755,7 @@ src/new_13f888/RenderJt.cpp	ok
 src/new_13f888/ScheduleJtGlance.cpp	ok	
 src/new_13f888/SetJtAttach5.cpp	ok	
 src/new_13f888/SetJtAttach9.cpp	ok	
-src/new_13f888/SetJtFocus.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_13f888/SetJtFocus.cpp	ok	
 src/new_13f888/SetJtGadgetSlotState.cpp	ok	
 src/new_13f888/SetJtLookLimits.cpp	ok	
 src/new_13f888/SetJtLookTarget.cpp	ok	
@@ -1759,6 +1770,7 @@ src/new_13f888/fun_001406e8.cpp	ok
 src/new_13f888/fun_00140750.cpp	ok	
 src/new_13f888/fun_001409b8.c	ok	
 src/new_13f888/fun_001409e8.cpp	ok	
+src/new_13f888/fun_00140c30.cpp	fail	invalid output constraint '=j' in asm
 src/new_13f888/fun_00140c88.c	ok	
 src/new_13f888/fun_00140d00.cpp	ok	
 src/new_13f888/fun_00140d70.c	ok	
@@ -1796,7 +1808,7 @@ src/new_144b58/GoalPartnerAttackMurray_FIdle.c	ok
 src/new_144b58/GoalPartnerAttackSly_FIdle.c	ok	
 src/new_144b58/GoalPartnerFollow_PloFindEnemy.cpp	fail	invalid output constraint '=f' in asm
 src/new_144b58/GoalPartnerFollow_PpathzoneTarget.cpp	ok	
-src/new_144b58/HandleWipeMessage.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/new_144b58/HandleWipeMessage.cpp	ok	
 src/new_144b58/InitWipe.cpp	ok	
 src/new_144b58/PostWipeLoad.cpp	ok	
 src/new_144b58/ReinsertSwRoot.cpp	ok	
@@ -1824,6 +1836,7 @@ src/new_144b58/fun_00146650.c	ok
 src/new_144b58/fun_001466c0.cpp	ok	
 src/new_144b58/fun_001466f0.cpp	ok	
 src/new_144b58/fun_00146758.c	ok	
+src/new_144b58/fun_001467a0.cpp	fail	invalid output constraint '=f' in asm
 src/new_144b58/new_144b58_146e18.cpp	ok	
 src/new_147f40/FAddAshOid.cpp	ok	
 src/new_147f40/InitBtn.cpp	ok	
@@ -1875,13 +1888,13 @@ src/new_161458/InitJob.cpp	ok
 src/new_161458/LoadJobFromBrx.cpp	ok	
 src/new_161458/NPercentComplete.cpp	ok	
 src/new_161458/NotifyJobTaskState.c	ok	
-src/new_161458/OnJobEvent.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_161458/OnJobEvent.cpp	ok	
 src/new_161458/PostJobLoad.cpp	ok	
 src/new_161458/PublishJobEnd.cpp	ok	
 src/new_161458/ResetJob.cpp	ok	
 src/new_161458/SetCurrentJob.c	ok	
 src/new_161458/SetJobCompleteAseg.cpp	ok	
-src/new_161458/SetJobEndSequence.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_161458/SetJobEndSequence.cpp	ok	
 src/new_161458/ShowClueBlot.cpp	ok	
 src/new_161458/ShowCoinBlot.cpp	ok	
 src/new_161458/ShowCountdownBlot.cpp	ok	
@@ -1890,7 +1903,7 @@ src/new_161458/StopJob.cpp	ok
 src/new_161458/StopJobIfCurrent.c	ok	
 src/new_161458/UpdateJob.cpp	ok	
 src/new_161458/bevy_camera_follow_activity.cpp	ok	
-src/new_161458/bevy_game_app_job_level_loaded.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/new_161458/bevy_game_app_job_level_loaded.cpp	ok	
 src/new_161458/bevy_jobs_162dd0.c	ok	
 src/new_161458/bevy_jobs_162df8.c	ok	
 src/new_161458/bevy_jobs_162e38.cpp	ok	
@@ -1898,10 +1911,10 @@ src/new_161458/fun_00161f10.cpp	ok
 src/new_161458/fun_00162050.cpp	ok	
 src/new_161458/fun_00162250.cpp	ok	
 src/new_161458/fun_00163430.cpp	ok	
-src/new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
-src/new_167320/LoadGlobsetFromBrx.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	fail	invalid output constraint '=f' in asm
+src/new_167320/LoadGlobsetFromBrx.cpp	ok	
 src/new_167320/new_167320_16f148.cpp	ok	
-src/new_1715f0/AddSpawnerOffset.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/new_1715f0/AddSpawnerOffset.cpp	ok	
 src/new_1715f0/FGoalAnimDone.c	ok	
 src/new_1715f0/FGoalNoticeDone.c	ok	
 src/new_1715f0/FGoalReactDone.c	ok	
@@ -1910,13 +1923,14 @@ src/new_1715f0/GoalAnim_SetState.cpp	ok
 src/new_1715f0/GoalAnim_Update.cpp	ok	
 src/new_1715f0/GoalBrain_AbsorbDamage.cpp	ok	
 src/new_1715f0/GoalBrain_Activate.cpp	ok	
-src/new_1715f0/GoalBrain_ChooseNextCommand.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_1715f0/GoalBrain_ChooseNextCommand.cpp	ok	
 src/new_1715f0/GoalBrain_FCmdEqual.cpp	ok	
 src/new_1715f0/GoalBrain_FGotoTargetInWorld.cpp	ok	
 src/new_1715f0/GoalBrain_Init.cpp	ok	
 src/new_1715f0/GoalBrain_SetCommand.cpp	ok	
-src/new_1715f0/GoalBrain_Update.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/new_1715f0/GoalBrain_Update.cpp	ok	
 src/new_1715f0/GoalFollowCrv_Activate.cpp	ok	
+src/new_1715f0/GoalFollowCrv_FAtEnd.cpp	fail	invalid output constraint '=f' in asm
 src/new_1715f0/GoalFollowCrv_FBlocked.c	ok	
 src/new_1715f0/GoalFollowCrv_Init.cpp	ok	
 src/new_1715f0/GoalFollowCrv_SetCrv.cpp	ok	
@@ -1933,6 +1947,7 @@ src/new_1715f0/fun_00171fa0.c	ok
 src/new_1715f0/fun_00171fd0.c	ok	
 src/new_1715f0/fun_00172550.c	ok	
 src/new_1715f0/fun_00172560.cpp	ok	
+src/new_1715f0/fun_00172658.cpp	fail	invalid output constraint '=j' in asm
 src/new_1715f0/fun_00172760.cpp	ok	
 src/new_1715f0/fun_00173158.cpp	ok	
 src/new_1715f0/fun_001731b8.cpp	ok	
@@ -1957,8 +1972,8 @@ src/new_1715f0/fun_001752f0.cpp	ok
 src/new_1715f0/fun_001753d8.cpp	ok	
 src/new_1715f0/fun_00175410.c	ok	
 src/new_1715f0/fun_00175448.c	ok	
-src/new_1715f0/fun_00175488.cpp	fail	cast from pointer to smaller type 'int' loses information
-src/new_1715f0/fun_00175600.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_1715f0/fun_00175488.cpp	ok	
+src/new_1715f0/fun_00175600.cpp	ok	
 src/new_1715f0/fun_001756c0.c	ok	
 src/new_1715f0/fun_00175758.cpp	ok	
 src/new_1715f0/fun_00175790.c	ok	
@@ -1970,7 +1985,7 @@ src/new_1715f0/fun_00176060.cpp	ok
 src/new_1715f0/fun_00177d20.c	ok	
 src/new_1715f0/fun_00177d70.c	ok	
 src/new_1715f0/new_1715f0_172f10.cpp	ok	
-src/new_1715f0/new_1715f0_174490.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/new_1715f0/new_1715f0_174490.cpp	ok	
 src/new_17cd00/GoalGoto_Activate.c	ok	
 src/new_17cd00/GoalGoto_Deactivate.c	ok	
 src/new_17cd00/GoalGoto_FArrived.c	ok	
@@ -2014,7 +2029,7 @@ src/new_17dd70/fun_0017e410.c	ok
 src/new_17dd70/fun_0017e458.cpp	ok	
 src/new_17dd70/fun_0017e570.c	ok	
 src/new_17dd70/fun_0017e580.c	ok	
-src/new_17dd70/fun_0017e5f0.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_17dd70/fun_0017e5f0.cpp	ok	
 src/new_17dd70/fun_0017e628.cpp	ok	
 src/new_17dd70/fun_0017e6b0.cpp	fail	invalid output constraint '=j' in asm
 src/new_17dd70/fun_0017e888.c	ok	
@@ -2060,7 +2075,7 @@ src/new_190c58/FAttachGroundTarget.cpp	ok
 src/new_190c58/ForgetJtGuards.cpp	fail	invalid output constraint '=j' in asm
 src/new_190c58/InitAttach.cpp	ok	
 src/new_190c58/LoadAttach.cpp	ok	
-src/new_190c58/StartAttach.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_190c58/StartAttach.cpp	ok	
 src/new_1942f0/BuildJtTargetList.cpp	fail	invalid output constraint '=f' in asm
 src/new_1942f0/FAttachAllowsGadget.cpp	ok	
 src/new_1942f0/InitJmp.cpp	ok	
@@ -2132,19 +2147,21 @@ src/new_1c3df8/VJOY_constructor.cpp	ok
 src/new_1c3df8/fun_001c3ed0.c	ok	
 src/new_1c3df8/fun_001c4098.c	ok	
 src/new_1c3df8/fun_001c4130.cpp	ok	
-src/new_1c3df8/fun_001c41b8.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
-src/new_1c3df8/fun_001c4228.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_1c3df8/fun_001c41b8.cpp	ok	
+src/new_1c3df8/fun_001c4228.cpp	ok	
 src/new_1c3df8/fun_001c4848.cpp	ok	
 src/new_1c3df8/fun_001c48c0.cpp	ok	
-src/new_1c3df8/fun_001c5098.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_1c3df8/fun_001c4af8.cpp	fail	invalid output constraint '=j' in asm
+src/new_1c3df8/fun_001c5098.cpp	ok	
+src/new_1c3df8/fun_001c6308.cpp	fail	invalid output constraint '=j' in asm
 src/new_1c3df8/fun_001c64f8.cpp	ok	
 src/new_1c3df8/fun_001c6508.cpp	ok	
 src/new_1c3df8/fun_001c6588.cpp	ok	
-src/new_1c3df8/fun_001c65f8.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_1c3df8/fun_001c65f8.cpp	ok	
 src/new_1c3df8/fun_001c67a0.c	ok	
 src/new_1c3df8/fun_001c67d8.cpp	ok	
 src/new_1c3df8/fun_001c6880.cpp	ok	
-src/new_1c3df8/fun_001c68f0.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_1c3df8/fun_001c68f0.cpp	ok	
 src/new_1c3df8/fun_001c6ab0.c	ok	
 src/new_1c3df8/fun_001c6ab8.cpp	ok	
 src/new_1c3df8/fun_001c6b28.cpp	ok	
@@ -2159,8 +2176,8 @@ src/new_1c76d0/PostClueLoad.cpp	ok
 src/new_1c76d0/PpathClueFlag.cpp	ok	
 src/new_1c76d0/PpathVaultFlag.cpp	ok	
 src/new_1c76d0/SelectCoinLootDef.cpp	ok	
-src/new_1c76d0/SetCluebottleState.cpp	fail	cast from pointer to smaller type 'int' loses information
-src/new_1c76d0/SetCoinState.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/new_1c76d0/SetCluebottleState.cpp	ok	
+src/new_1c76d0/SetCoinState.cpp	ok	
 src/new_1c76d0/SetVaultOpen.cpp	ok	
 src/new_1c76d0/UpdateCoin.cpp	ok	
 src/new_1c76d0/fun_001c7988.cpp	ok	
@@ -2183,8 +2200,8 @@ src/new_1c90d0/Carry_UpdateReach_thunk.cpp	ok
 src/new_1c90d0/DrawLoadingLogo_file.cpp	ok	
 src/new_1c90d0/InitLoadingLogoThread.cpp	ok	
 src/new_1c90d0/LoadingLogoThread.cpp	ok	
-src/new_1c90d0/MakeCloneId_file.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
-src/new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	ok	
+src/new_1c90d0/MakeCloneId_file.cpp	ok	
+src/new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	fail	invalid output constraint '=j' in asm
 src/new_1c90d0/Pipe_PostLoLoad.cpp	ok	
 src/new_1c90d0/fun_001cb908.cpp	ok	
 src/new_1c90d0/fun_001cc168.cpp	ok	
@@ -2226,7 +2243,7 @@ src/new_1e7a28/RemeasureRopeSim_file.cpp	ok
 src/new_1e7a28/SDiffCrv.c	ok	
 src/new_1e7a28/SetCrvRopeMode.cpp	ok	
 src/new_1e7a28/SetRopeSimEnd.cpp	ok	
-src/new_1e7a28/fun_001ea568.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_1e7a28/fun_001ea568.cpp	ok	
 src/new_1e7a28/fun_001ea688.cpp	ok	
 src/new_1e7a28/fun_001ea6c8.cpp	ok	
 src/new_1e7a28/fun_001ea750.cpp	ok	
@@ -2236,7 +2253,7 @@ src/new_1e7a28/fun_001eae40.cpp	ok
 src/new_1ed1a8/FilterColorRgba5551_1ed1a8.cpp	ok	
 src/new_1ed1a8/FilterColorRgba8_1ed278.cpp	ok	
 src/new_1ed1a8/new_1ed1a8_1ed3a8.c	fail	incompatible integer to pointer conversion assigning to 's32 *' (aka 'int *') from 'int'; take the address wit
-src/new_1ed1a8/new_1ed1a8_1ed7a8.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/new_1ed1a8/new_1ed1a8_1ed7a8.cpp	ok	
 src/new_1f88d8/SolveSw_file.cpp	fail	invalid output constraint '=j' in asm
 src/new_1fbf20/AMB_AddRef.c	ok	
 src/new_1fbf20/AMB_Release.cpp	ok	
@@ -2280,6 +2297,7 @@ src/new_204250/AdjustStepXps.cpp	ok
 src/new_204250/RadYawSo.c	ok	
 src/new_204250/SetStepRadTarget.cpp	ok	
 src/new_204250/SetStepRadTargetDir.cpp	fail	invalid output constraint '=f' in asm
+src/new_204250/fun_002046f0.cpp	fail	invalid output constraint '=j' in asm
 src/new_204250/fun_00204c60.c	ok	
 src/new_20e040/AllocSwBuffers.cpp	ok	
 src/new_20e040/ClearHandsOff.cpp	ok	
@@ -2308,6 +2326,7 @@ src/new_2241d8/HandleGadgetObjMessage.cpp	ok
 src/new_2241d8/ReleaseGadgetObj.cpp	ok	
 src/new_2241d8/StickGadgetObj.cpp	ok	
 src/new_225300/InitTank.cpp	ok	
+src/new_225300/fun_002255c8.cpp	fail	invalid output constraint '=j' in asm
 src/new_225300/new_225300_225660.c	ok	
 src/new_225aa8/OnTankActive.cpp	ok	
 src/new_225aa8/PostTankLoad.cpp	ok	
@@ -2316,7 +2335,7 @@ src/new_225aa8/UpdateTankAim.cpp	fail	invalid output constraint '=f' in asm
 src/new_225aa8/UpdateTankFire_file.cpp	fail	invalid output constraint '=f' in asm
 src/new_225aa8/new_225aa8_226550.cpp	ok	
 src/new_225aa8/new_225aa8_226ab8.c	ok	
-src/new_2271f8/PloFindSpawn_file.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_2271f8/PloFindSpawn_file.cpp	ok	
 src/new_2271f8/fun_002275b8.cpp	ok	
 src/new_2271f8/fun_00227728.cpp	ok	
 src/new_2271f8/fun_00227788.cpp	ok	
@@ -2324,7 +2343,7 @@ src/new_2271f8/fun_002277d0.c	ok
 src/new_2271f8/fun_00227820.cpp	ok	
 src/new_2271f8/new_2271f8_227350.cpp	ok	
 src/new_2271f8/new_2271f8_227940.cpp	ok	
-src/new_2271f8/new_2271f8_227bb8.cpp	ok	
+src/new_2271f8/new_2271f8_227bb8.cpp	fail	invalid output constraint '=f' in asm
 src/new_256d40/CPairPtr_Destructor.cpp	ok	
 src/new_256d40/PframeNew.cpp	ok	
 src/new_256f48/CFrame_DeletingDestructor.cpp	ok	
@@ -2344,7 +2363,7 @@ src/new_258658/PemitbEnsureEmitter.cpp	ok
 src/new_258658/PemitblipEnsureEmitter.cpp	ok	
 src/new_258658/PemitripEnsureEmitter.cpp	ok	
 src/new_258658/SetEmitterBlipmk.cpp	ok	
-src/new_258658/SetEmitterEmitok.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/new_258658/SetEmitterEmitok.cpp	ok	
 src/new_258658/SetEmitterRipt.cpp	ok	
 src/new_258658/fun_002589a8.cpp	ok	
 src/new_258658/fun_00258ac8.cpp	ok	
@@ -2395,7 +2414,7 @@ src/po-screen/SetBlotLabelList.cpp	ok
 src/po-screen/SetBlotLabelListFromRef.cpp	ok	
 src/po-screen/StaticInitSw_file.cpp	ok	
 src/po-screen/bevy_jobs_restart_current.cpp	ok	
-src/po-screen/fun_00210eb0.cpp	fail	use of undeclared identifier 'strcpy'
+src/po-screen/fun_00210eb0.cpp	ok	
 src/po-screen/fun_00211148.cpp	ok	
 src/po-screen/fun_002111f0.cpp	ok	
 src/po-screen/fun_00211348.cpp	ok	
@@ -2449,6 +2468,7 @@ src/pzo-hide/AttachCrv_OnAdd.c	ok
 src/pzo-hide/AttachCrv_OnRemove.c	ok	
 src/pzo-hide/AttachCrv_PostLoad.cpp	ok	
 src/pzo-hide/AttachCyl_Clone.cpp	ok	
+src/pzo-hide/AttachCyl_GetPosFromParam.cpp	fail	invalid output constraint '=j' in asm
 src/pzo-hide/AttachCyl_GetRandomPos.cpp	fail	invalid output constraint '=j' in asm
 src/pzo-hide/AttachCyl_Init.c	ok	
 src/pzo-hide/AttachCyl_OnAdd.c	ok	
@@ -2471,7 +2491,7 @@ src/pzo-hide/Member_GetPosFromParam.c	ok
 src/pzo-hide/Member_GetPosNearJt.cpp	ok	
 src/pzo-hide/Member_GetRandomPos.cpp	fail	invalid output constraint '=j' in asm
 src/pzo-hide/SwarmGroup_PlaceRiders.cpp	ok	
-src/pzo-hide/SwarmGroup_UpdateTargets.cpp	fail	use of undeclared identifier 'fabsf'
+src/pzo-hide/SwarmGroup_UpdateTargets.cpp	ok	
 src/pzo-hide/Swarm_AbsorbTouch_file.cpp	ok	
 src/pzo-hide/Swarm_AdjustNewXp.cpp	ok	
 src/pzo-hide/Swarm_Init.cpp	ok	
@@ -2502,6 +2522,7 @@ src/rip-game/AddRhythmScore.cpp	ok
 src/rip-game/AddSensorLo.c	ok	
 src/rip-game/BindRhythmCrowd.cpp	ok	
 src/rip-game/GetDancerCpdefi.cpp	ok	
+src/rip-game/HandleDancerMessage.cpp	fail	invalid output constraint '=f' in asm
 src/rip-game/ICheerFromOid.cpp	ok	
 src/rip-game/JudgeRhythmPress.cpp	ok	
 src/rip-game/OidFromICheer.cpp	ok	
@@ -2518,7 +2539,7 @@ src/rip-game/ResetSensorStates.cpp	ok
 src/rip-game/ResolveDancerMoves.cpp	ok	
 src/rip-game/SetRhythmBeats.cpp	ok	
 src/rip-game/SetRhythmState.c	ok	
-src/rip-game/SetSensorEntryState.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/rip-game/SetSensorEntryState.cpp	ok	
 src/rip-game/UpdateDancer.cpp	fail	invalid output constraint '=f' in asm
 src/rip-game/UpdateRhythm.cpp	ok	
 src/rip-game/UpdateRhythmCrowd.cpp	ok	
@@ -2528,6 +2549,7 @@ src/rip-game/fun_00153988.c	ok
 src/rip-game/fun_00153d58.cpp	ok	
 src/rip-game/fun_00153db0.c	ok	
 src/rip-game/fun_00153de0.cpp	ok	
+src/rip-game/fun_00153e60.cpp	fail	invalid output constraint '=j' in asm
 src/rip-game/fun_00153ef8.cpp	ok	
 src/rip-game/fun_00154038.cpp	ok	
 src/rip-game/rip_game_1539a8.c	ok	
@@ -2562,7 +2584,7 @@ src/rip-rumble/fun_001d4d18.c	ok
 src/rip/AddRipRef__FP3RIP.c	ok	
 src/rip/ConstructRipOfType.cpp	ok	
 src/rip/FBounceFlying__FP6FLYINGP2SOP6VECTORT2.cpp	ok	
-src/rip/FBounceLeaf_file.cpp	ok	
+src/rip/FBounceLeaf_file.cpp	fail	invalid output constraint '=j' in asm
 src/rip/FBounceShrapnel.cpp	ok	
 src/rip/FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3.cpp	fail	invalid output constraint '=f' in asm
 src/rip/ForceRipFade__FP3RIPf.c	ok	
@@ -2579,6 +2601,7 @@ src/rip/PripNewRipg.cpp	ok
 src/rip/ProjectGlintTransform.c	ok	
 src/rip/ProjectSmackTransform__FP5SMACKf.cpp	ok	
 src/rip/ReleaseRip.cpp	ok	
+src/rip/RenderFlying__FP6FLYINGP2CM.cpp	fail	invalid output constraint '=j' in asm
 src/rip/RenderMatch__FP5MATCHP2CM.cpp	ok	
 src/rip/RenderRip.cpp	ok	
 src/rip/RenderRipgSelf__FP4RIPGP2CMP2RO.cpp	ok	
@@ -2612,24 +2635,25 @@ src/rog-path/fun_001bee60.cpp	ok
 src/rog-path/fun_001beed8.cpp	ok	
 src/rumble/InitRumble__FP6RUMBLEii.cpp	ok	
 src/rumble/TriggerRumbleRumk__FP6RUMBLE4RUMKf.cpp	ok	
-src/rumble/TriggerRumbleRumpat_file.cpp	fail	functions that differ only in their return type cannot be overloaded
+src/rumble/TriggerRumbleRumpat_file.cpp	ok	
 src/rumble/UpdateRumble__FP6RUMBLE.cpp	ok	
 src/rwm-steprun/AddAlertGuard.cpp	ok	
 src/rwm-steprun/AddGuardAimOid.cpp	ok	
 src/rwm-steprun/AddGuardAimOidResolve.c	ok	
 src/rwm-steprun/ClearGuardAimObjects.cpp	ok	
-src/rwm-steprun/ClearGuardPathMode_file.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/rwm-steprun/ClearGuardPathMode_file.cpp	ok	
 src/rwm-steprun/CloneGuardAim.c	ok	
 src/rwm-steprun/GrfGuardCustomXps.cpp	ok	
 src/rwm-steprun/PostGuardAimLoad.cpp	ok	
 src/rwm-steprun/RemoveAlertGuard.c	ok	
 src/rwm-steprun/ResolveGuardAimObjects.cpp	ok	
-src/rwm-steprun/SetAlertState.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/rwm-steprun/SetAlertState.cpp	ok	
 src/rwm-steprun/SetGuardAimOids.cpp	ok	
 src/rwm-steprun/fun_0020a7e0.cpp	ok	
 src/rwm-steprun/fun_0020a9c0.cpp	ok	
 src/rwm-steprun/fun_0020ab68.cpp	ok	
 src/rwm-steprun/fun_0020ac28.cpp	ok	
+src/rwm-steprun/fun_0020acc0.cpp	fail	invalid output constraint '=j' in asm
 src/rwm-steprun/fun_0020ad38.cpp	ok	
 src/rwm-steprun/fun_0020af38.c	ok	
 src/rwm-steprun/fun_0020af88.c	ok	
@@ -2638,24 +2662,24 @@ src/rwm-steprun/fun_0020b060.c	ok
 src/rwm-steprun/fun_0020b840.cpp	ok	
 src/rwm/GetAlertPan.cpp	ok	
 src/rwm/NewSema_file.cpp	ok	
-src/screen-font/BuildBlotDmaHeader.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/screen-font/BuildBlotDmaHeader.cpp	ok	
 src/screen-font/CMovieText_Cch.cpp	ok	
 src/screen-font/CMovieText_ChNext.cpp	ok	
 src/screen-font/CMovieText_Reset.cpp	ok	
 src/screen-font/CMovieText_SetBaseColor.cpp	ok	
-src/screen-font/DrawBlotMovie.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/screen-font/DrawBlotMovie.cpp	ok	
 src/screen-font/DrawMovieCharacter.cpp	ok	
 src/screen-font/FBlotObscured.cpp	ok	
 src/screen-font/FDrawBlotMovie.cpp	ok	
-src/screen-font/FGetSpriteSlotTransform.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/screen-font/FGetSpriteSlotTransform.cpp	ok	
 src/screen-font/FSpriteHasLabel.cpp	ok	
 src/screen-font/FStartSpriteDepthInstance.cpp	ok	
 src/screen-font/FStartSpriteLabelInstance.cpp	ok	
 src/screen-font/IglyphFromFontCh.cpp	ok	
 src/screen-font/InitDepthSlot.cpp	ok	
-src/screen-font/LoadMovieCharacter.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/screen-font/LoadMovieCharacter.cpp	ok	
 src/screen-font/LoadMovieDictionary.cpp	ok	
-src/screen-font/LoadMovieSprites.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/screen-font/LoadMovieSprites.cpp	ok	
 src/screen-font/PlayBlotLabel.cpp	ok	
 src/screen-font/SeekBlotLabel.cpp	ok	
 src/screen-font/SetBlotBlots.cpp	ok	
@@ -2683,9 +2707,10 @@ src/sdk/AtoiPchz.cpp	ok
 src/sdk/ConstructGuard.cpp	ok	
 src/sdk/ConstructMurray.c	ok	
 src/sdk/ConstructSly.c	ok	
+src/sdk/EnableIntc.c	fail	invalid output constraint '=f' in asm
 src/sdk/HashTable_Clear.cpp	ok	
 src/sdk/HashTable_Clear_thunk.cpp	ok	
-src/sdk/HashTable_Insert.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/sdk/HashTable_Insert.cpp	ok	
 src/sdk/HashTable_Resize.cpp	ok	
 src/sdk/InitAlarm.c	ok	
 src/sdk/InitExecPS2.cpp	ok	
@@ -2693,11 +2718,11 @@ src/sdk/InitFrameNode.cpp	ok
 src/sdk/InitProcNode.cpp	ok	
 src/sdk/InitSidebagNode.cpp	ok	
 src/sdk/InitVarbNode.cpp	ok	
-src/sdk/LinkFrameNode.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/sdk/LinkFrameNode.cpp	ok	
 src/sdk/LinkPairNode.cpp	ok	
-src/sdk/LinkProcNode.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
-src/sdk/LinkSidebagNode.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
-src/sdk/LinkVarbNode.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/sdk/LinkProcNode.cpp	ok	
+src/sdk/LinkSidebagNode.cpp	ok	
+src/sdk/LinkVarbNode.cpp	ok	
 src/sdk/PairHandle_Assign.cpp	ok	
 src/sdk/PairHandle_Init.cpp	ok	
 src/sdk/PatchIsNeeded.c	ok	
@@ -2783,6 +2808,11 @@ src/sdk/fun_00233130.cpp	ok
 src/sdk/fun_00234350.c	ok	
 src/sdk/fun_00234580.cpp	ok	
 src/sdk/fun_002345b8.c	ok	
+src/sdk/fun_00234f48.c	fail	invalid output constraint '=f' in asm
+src/sdk/fun_00235078.c	fail	invalid output constraint '=f' in asm
+src/sdk/fun_00235110.c	fail	invalid output constraint '=f' in asm
+src/sdk/fun_002351e0.c	fail	invalid output constraint '=f' in asm
+src/sdk/fun_00235248.c	fail	invalid output constraint '=f' in asm
 src/sdk/fun_002352b0.c	ok	
 src/sdk/fun_00235388.cpp	ok	
 src/sdk/fun_00235780.c	ok	
@@ -2801,6 +2831,7 @@ src/sdk/fun_00236c28.c	ok
 src/sdk/fun_00236cd0.cpp	ok	
 src/sdk/fun_00236cf0.c	ok	
 src/sdk/fun_00236d20.cpp	ok	
+src/sdk/fun_00236d60.c	fail	invalid output constraint '=f' in asm
 src/sdk/fun_00236e30.cpp	ok	
 src/sdk/fun_00236e70.c	ok	
 src/sdk/fun_00236f48.cpp	ok	
@@ -2867,10 +2898,10 @@ src/sdk/fun_0023f240.cpp	ok
 src/sdk/fun_0023f288.cpp	ok	
 src/sdk/fun_0023f640.c	ok	
 src/sdk/fun_0023f688.cpp	ok	
-src/sdk/fun_0023f710.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
-src/sdk/fun_0023f938.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/sdk/fun_0023f710.cpp	ok	
+src/sdk/fun_0023f938.cpp	ok	
 src/sdk/fun_0023fe00.c	ok	
-src/sdk/fun_0023fe78.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/sdk/fun_0023fe78.cpp	ok	
 src/sdk/fun_002401c8.cpp	ok	
 src/sdk/fun_00240328.cpp	ok	
 src/sdk/fun_002405f0.c	ok	
@@ -2881,12 +2912,14 @@ src/sdk/fun_002417a0.cpp	ok
 src/sdk/fun_002417f0.cpp	ok	
 src/sdk/fun_00241830.c	ok	
 src/sdk/fun_00241a30.c	ok	
+src/sdk/fun_00241b18.c	fail	invalid output constraint '=f' in asm
+src/sdk/fun_00241bb8.c	fail	invalid output constraint '=f' in asm
 src/sdk/fun_00241c10.cpp	ok	
 src/sdk/fun_00241c98.cpp	ok	
-src/sdk/fun_00241df0.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/sdk/fun_00241df0.cpp	ok	
 src/sdk/fun_00241f28.cpp	ok	
 src/sdk/fun_00241f98.cpp	ok	
-src/sdk/fun_002425f0.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/sdk/fun_002425f0.cpp	ok	
 src/sdk/fun_00242ab8.cpp	ok	
 src/sdk/fun_00242e90.c	ok	
 src/sdk/fun_00243270.cpp	ok	
@@ -2910,6 +2943,7 @@ src/sdk/fun_0024ac10.c	ok
 src/sdk/fun_0024acd8.c	ok	
 src/sdk/fun_0024b530.cpp	ok	
 src/sdk/fun_0024b590.cpp	ok	
+src/sdk/fun_0024b670.c	fail	invalid output constraint '=f' in asm
 src/sdk/fun_0024b760.cpp	ok	
 src/sdk/fun_0024b7a8.cpp	ok	
 src/sdk/fun_0024b828.cpp	ok	
@@ -2932,7 +2966,7 @@ src/sdk/fun_0024fa38.cpp	ok
 src/sdk/fun_0024fa90.cpp	ok	
 src/sdk/fun_0024fad0.cpp	ok	
 src/sdk/fun_0024fc58.cpp	ok	
-src/sdk/fun_002505b0.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/sdk/fun_002505b0.cpp	ok	
 src/sdk/fun_00250a38.c	ok	
 src/sdk/fun_00250c58.cpp	ok	
 src/sdk/fun_00250e98.cpp	ok	
@@ -2970,7 +3004,7 @@ src/sdk/fun_00254bc0.c	ok
 src/sdk/fun_00254c28.c	ok	
 src/sdk/fun_00254ed8.c	ok	
 src/sdk/fun_002550a0.cpp	ok	
-src/sdk/fun_00255f38.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/sdk/fun_00255f38.cpp	ok	
 src/sdk/fun_002560c8.cpp	ok	
 src/sdk/fun_00256120.cpp	ok	
 src/sdk/fun_002562a8.cpp	ok	
@@ -2998,12 +3032,12 @@ src/sdk/sceCdGetReadPos.c	ok
 src/sdk/sceCdMmode.c	ok	
 src/sdk/sceCdSync.cpp	ok	
 src/sdk/sceDmaGetChan.cpp	ok	
-src/sdk/sceDmaPutEnv.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/sdk/sceDmaPutEnv.cpp	ok	
 src/sdk/sceDmaReset.cpp	ok	
 src/sdk/sceFsReset.cpp	ok	
 src/sdk/sceGsGetIMR.cpp	ok	
 src/sdk/sceGsPutDispEnv.cpp	ok	
-src/sdk/sceGsPutDrawEnv.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/sdk/sceGsPutDrawEnv.cpp	ok	
 src/sdk/sceGsPutIMR.cpp	ok	
 src/sdk/sceGsResetGraph.c	ok	
 src/sdk/sceGsSetDefDBuff.c	fail	invalid output constraint '=f' in asm
@@ -3022,7 +3056,8 @@ src/sdk/sceMcOpen.cpp	ok
 src/sdk/sceMcRead.cpp	ok	
 src/sdk/sceMcSync.cpp	ok	
 src/sdk/sceMcWrite.c	ok	
-src/sdk/sceMpegCreate.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/sdk/sceMpegAddCallback.c	fail	invalid output constraint '=f' in asm
+src/sdk/sceMpegCreate.cpp	ok	
 src/sdk/sceMpegGetPicture.cpp	ok	
 src/sdk/sceMpegInit.c	ok	
 src/sdk/sceMpegIsEnd.cpp	ok	
@@ -3038,6 +3073,7 @@ src/sdk/scePadSetActDirect.cpp	ok
 src/sdk/scePadSetMainMode.cpp	ok	
 src/sdk/sceScfGetLanguage.cpp	ok	
 src/sdk/sceSifBindRpc.cpp	ok	
+src/sdk/sceSifCallRpc.c	fail	invalid output constraint '=f' in asm
 src/sdk/sceSifCheckStatRpc.cpp	ok	
 src/sdk/sceSifLoadFileReset.cpp	ok	
 src/sdk/sceSifLoadModule.cpp	ok	
@@ -3089,13 +3125,13 @@ src/sensor-geom/LoadTaskFromBrx.cpp	ok
 src/sensor-geom/OrderTasks.cpp	ok	
 src/sensor-geom/PostLoadTask.cpp	ok	
 src/sensor-geom/PostTaskJobEvent.c	ok	
-src/sensor-geom/RefuseTaskState.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/sensor-geom/RefuseTaskState.cpp	ok	
 src/sensor-geom/RequestTaskState.cpp	ok	
 src/sensor-geom/RestartAtTask.cpp	ok	
 src/sensor-geom/RestartAtTaskOid.cpp	ok	
 src/sensor-geom/RestoreTaskStateFromSave.cpp	ok	
-src/sensor-geom/SendTaskEvent.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
-src/sensor-geom/SendTaskTimeLimit.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/sensor-geom/SendTaskEvent.cpp	ok	
+src/sensor-geom/SendTaskTimeLimit.cpp	ok	
 src/sensor-geom/SetSwCurrentJob.cpp	ok	
 src/sensor-geom/SetSwCurrentTask.cpp	ok	
 src/sensor-geom/SetSwRestartTask.cpp	ok	
@@ -3121,29 +3157,29 @@ src/shd/LoadShadersFromBrx.cpp	ok
 src/shd/LoadShdFromBrx.cpp	ok	
 src/shd/LoadTexFromBrx__FP18CBinaryInputStreamP3TEX.cpp	ok	
 src/shd/PshdFindShader__F3OID.cpp	ok	
-src/shd/fun_001eb678.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/shd/fun_001eb678.cpp	ok	
 src/shd/fun_001ec688.cpp	ok	
 src/shd/fun_001ec6d0.cpp	ok	
 src/shd/fun_001ec718.c	ok	
 src/shd/fun_001ec740.cpp	ok	
 src/shd/fun_001ec7a0.c	ok	
 src/shd/fun_001ec7e8.cpp	ok	
-src/shdanim-sm/GoalStack_Init_file.cpp	fail	cast from pointer to smaller type 'int' loses information
-src/shdanim-sm/InitSm_file.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/shdanim-sm/GoalStack_Init_file.cpp	ok	
+src/shdanim-sm/InitSm_file.cpp	ok	
 src/shdanim-sm/shdanim_sm_1ef850.cpp	fail	invalid output constraint '=f' in asm
 src/shdanim/SjisFromAsciiChar_file.cpp	ok	
-src/slotheap/PvAllocSlotheapClearImpl_file.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/slotheap/PvAllocSlotheapClearImpl_file.cpp	ok	
 src/sm-so/AddSoGeomToOxa.cpp	ok	
 src/sm-so/AddSoGeomsToOxa.cpp	ok	
-src/sm-so/AddSoLoHierarchy.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
-src/sm-so/CSo_LoadFromBrx.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/sm-so/AddSoLoHierarchy.cpp	ok	
+src/sm-so/CSo_LoadFromBrx.cpp	ok	
 src/sm-so/EnsureSoOxa.c	ok	
 src/sm-so/InitSo.cpp	ok	
-src/sm-so/RemoveSoGeomFromOxa.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/sm-so/RemoveSoGeomFromOxa.cpp	ok	
 src/sm-so/RemoveSoGeomsFromOxa.cpp	ok	
-src/sm-so/RemoveSoLoHierarchy.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
-src/sm-so/SetSoParent.cpp	fail	cast from pointer to smaller type 'int' loses information
-src/sm-so/UpdateSoRoot.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/sm-so/RemoveSoLoHierarchy.cpp	ok	
+src/sm-so/SetSoParent.cpp	ok	
+src/sm-so/UpdateSoRoot.cpp	ok	
 src/sm-so/fun_001f1768.cpp	ok	
 src/sm-so/fun_001f17b0.cpp	ok	
 src/sm-so/fun_001f17f8.cpp	ok	
@@ -3156,7 +3192,7 @@ src/sm-so/fun_001f2fe0.cpp	ok
 src/sm-so/fun_001f3078.cpp	ok	
 src/sm-so/fun_001f3118.cpp	ok	
 src/sm-so/fun_001f3590.cpp	ok	
-src/sm-so/sm_so_1f1900.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/sm-so/sm_so_1f1900.cpp	ok	
 src/smartguard-ac/FAbsorbSlotSoWkr.cpp	ok	
 src/smartguard-ac/OpenOptionsMenu.cpp	ok	
 src/smartguard-ac/OpenPauseMenu.cpp	ok	
@@ -3224,7 +3260,7 @@ src/so-po/fun_001f4b58.cpp	ok
 src/so-po/fun_001f4ba8.cpp	ok	
 src/so-po/fun_001f4bf8.cpp	ok	
 src/so-po/fun_001f4c58.cpp	ok	
-src/so-po/fun_001f4ca0.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/so-po/fun_001f4ca0.cpp	ok	
 src/so-po/fun_001f4d50.cpp	ok	
 src/so-po/fun_001f4da8.cpp	ok	
 src/so-po/fun_001f4f10.cpp	ok	
@@ -3234,10 +3270,10 @@ src/so-po/fun_001f4fb8.c	ok
 src/so-po/fun_001f4fc0.c	ok	
 src/so-sm/CloneCloth.cpp	fail	invalid output constraint '=j' in asm
 src/so-sm/FAbsorbSoWkr.cpp	ok	
-src/so-sm/PaloAbsorbWkr.cpp	fail	'operator new' takes type size_t ('unsigned long') as 1st parameter
+src/so-sm/PaloAbsorbWkr.cpp	ok	
 src/so-sm/PaloFindWkrAbsorber.cpp	ok	
 src/so-sm/fun_001f7410.cpp	ok	
-src/so-sm/so_sm_1f77c0.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/so-sm/so_sm_1f77c0.cpp	ok	
 src/so-wr/fun_00229ef0.cpp	ok	
 src/so-wr/fun_00229f88.cpp	ok	
 src/so-wr/fun_0022a060.cpp	fail	invalid output constraint '=f' in asm
@@ -3256,7 +3292,7 @@ src/so/fun_001f5988.c	ok
 src/so/fun_001f5990.c	ok	
 src/so/fun_001f5998.c	ok	
 src/so/fun_001f5ff8.cpp	ok	
-src/so/fun_001f68a8.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/so/fun_001f68a8.cpp	ok	
 src/so/fun_001f6918.cpp	ok	
 src/so/fun_001f6978.cpp	ok	
 src/so/fun_001f69f8.cpp	ok	
@@ -3360,6 +3396,7 @@ src/splice-bif/RefOpList__FiP4CRefP6CFrame.cpp	ok
 src/splice-bif/RefOpLm.cpp	ok	
 src/splice-bif/RefOpLmCheck.cpp	ok	
 src/splice-bif/RefOpLmLimit.cpp	ok	
+src/splice-bif/RefOpMap.cpp	fail	invalid output constraint '=f' in asm
 src/splice-bif/RefOpMatrix.cpp	ok	
 src/splice-bif/RefOpMatrixCalculateDmat.cpp	ok	
 src/splice-bif/RefOpMatrixDecomposeToEuler.cpp	ok	
@@ -3382,6 +3419,11 @@ src/splice-bif/RefOpSqrt__FiP4CRefP6CFrame.cpp	ok
 src/splice-bif/RefOpTan__FiP4CRefP6CFrame.cpp	ok	
 src/splice-bif/RefOpVector.cpp	ok	
 src/splice-bif/RefOpVectorBallisticVelocity.cpp	ok	
+src/splice-bif/RefOpVectorCrossProduct.cpp	fail	invalid output constraint '=f' in asm
+src/splice-bif/RefOpVectorDistance.cpp	fail	invalid output constraint '=j' in asm
+src/splice-bif/RefOpVectorDistanceSquared.cpp	fail	invalid output constraint '=f' in asm
+src/splice-bif/RefOpVectorProjectNormal.cpp	fail	invalid output constraint '=f' in asm
+src/splice-bif/RefOpVectorProjectTangent.cpp	fail	invalid output constraint '=f' in asm
 src/splice-bif/RefUfo__FP4CRef4UFOK.cpp	ok	
 src/splice-bif/__8VU_FLOATf.cpp	fail	invalid output constraint '=f' in asm
 src/splice-bif/__9VU_VECTORRC6VECTOR.c	ok	
@@ -3399,13 +3441,13 @@ src/splice-eval-splice-frame/RefEvalBegin.cpp	ok
 src/splice-eval-splice-frame/RefEvalLambda.cpp	ok	
 src/splice-eval-splice-frame/RefEvalProcBody.cpp	ok	
 src/splice-eval-splice-frame/RefEval_file.cpp	ok	
-src/splice-eval-splice-frame/bevy_splice_frame_set_parent_file.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/splice-eval-splice-frame/bevy_splice_frame_set_parent_file.cpp	ok	
 src/splice-eval/RefEvalAnd__FP5CPairP6CFrame.cpp	ok	
 src/splice-eval/RefEvalAssert__FP5CPairP6CFrame.cpp	ok	
 src/splice-eval/RefEvalCase__FP5CPairP6CFrame.cpp	ok	
 src/splice-eval/RefEvalCond__FP5CPairP6CFrame.cpp	ok	
 src/splice-eval/RefEvalIf__FP5CPairP6CFrame.cpp	ok	
-src/splice-eval/RefEvalLet.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/splice-eval/RefEvalLet.cpp	ok	
 src/splice-eval/RefEvalOr__FP5CPairP6CFrame.cpp	ok	
 src/splice-eval/RefEvalWhile__FP5CPairP6CFrame.cpp	ok	
 src/splice-eval/fun_001266c8.cpp	ok	
@@ -3470,7 +3512,7 @@ src/splice-ref/CRef_SetMethod.cpp	ok
 src/splice-ref/CRef_SetProc.cpp	ok	
 src/splice-ref/CRef_SetS32.cpp	ok	
 src/splice-ref/CRef_SetSmpPtr.cpp	ok	
-src/splice-ref/CRef_SetSymid.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/splice-ref/CRef_SetSymid.cpp	ok	
 src/splice-ref/CRef_SetVector.cpp	ok	
 src/splice-ref/CRef_SetVectorPtr.cpp	ok	
 src/splice-ref/SetF32__4CReff.cpp	ok	
@@ -3480,7 +3522,7 @@ src/splice-ref/__eq__4CRefRC4CRef.cpp	ok
 src/splice-ref/bevy_splice_value_list_ref.cpp	ok	
 src/splice-spliceutils/ShutdownSplice__Fv.c	ok	
 src/splice-splotheap/UnmarkAll__10CSplotheap.cpp	ok	
-src/spliceobj/PeopidFind__FP5BASICi.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/spliceobj/PeopidFind__FP5BASICi.cpp	ok	
 src/spliceobj/RefGetOption_file.cpp	fail	use of undeclared identifier '__builtin_next_arg'; did you mean '__builtin_carg'?
 src/spliceobj/RefGetPeopid.cpp	ok	
 src/spliceobj/RefSetPeopid.cpp	ok	
@@ -3492,19 +3534,19 @@ src/sprbuf-stepguard/bevy_ui_binoc_recon_201f90.cpp	ok
 src/sprbuf-stepguard/bevy_ui_binoc_recon_202030.cpp	ok	
 src/sprbuf-stepguard/bevy_ui_binoc_recon_2021f8.cpp	ok	
 src/sprbuf-stepguard/bevy_ui_binoc_recon_2022d8.cpp	ok	
-src/sprbuf-stepguard/bevy_ui_binoc_recon_202768.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/sprbuf-stepguard/bevy_ui_binoc_recon_202768.cpp	ok	
 src/sprbuf-stepguard/fun_00201d78.cpp	ok	
 src/sprbuf-stepguard/fun_00201dc8.cpp	ok	
 src/sprbuf-stepguard/fun_002026f8.cpp	ok	
 src/sprbuf-stepguard/fun_00202730.cpp	ok	
 src/sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	ok	
-src/sprbuf/SaveSprBuf_file.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/sprbuf/SaveSprBuf_file.cpp	fail	use of undeclared identifier '__builtin_next_arg'; did you mean '__builtin_carg'?
 src/step-rwm/AddGuardClassFilter.cpp	ok	
 src/step-rwm/AddGuardIgnoredClass.cpp	ok	
 src/step-rwm/AddGuardPriorityClass.cpp	ok	
-src/step-rwm/AddGuardSensedObject.cpp	fail	cast from pointer to smaller type 'uptr' (aka 'unsigned int') loses information
+src/step-rwm/AddGuardSensedObject.cpp	ok	
 src/step-rwm/AddGuardSensedObject_thunk.c	ok	
-src/step-rwm/AddGuardSgs.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/step-rwm/AddGuardSgs.cpp	ok	
 src/step-rwm/AddStepguardHierarchy.cpp	ok	
 src/step-rwm/AsgsFromGrfsgs.cpp	ok	
 src/step-rwm/BindAnimref.cpp	ok	
@@ -3548,7 +3590,7 @@ src/step-rwm/RemoveGuardClassFilter.cpp	ok
 src/step-rwm/RemoveGuardIgnoredClass.cpp	ok	
 src/step-rwm/RemoveGuardPriorityClass.cpp	ok	
 src/step-rwm/RemoveGuardSensedObject.cpp	ok	
-src/step-rwm/RemoveGuardSgs.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/step-rwm/RemoveGuardSgs.cpp	ok	
 src/step-rwm/RemoveStepguardHierarchy.cpp	ok	
 src/step-rwm/ResetAnimref.c	ok	
 src/step-rwm/ResetAnimrefArray.cpp	ok	
@@ -3576,7 +3618,7 @@ src/step-rwm/fun_002064d8.c	ok
 src/step-rwm/fun_00206820.cpp	ok	
 src/step-rwm/fun_00206db0.cpp	ok	
 src/step-rwm/fun_00206e50.cpp	ok	
-src/step-rwm/fun_00207c48.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/step-rwm/fun_00207c48.cpp	ok	
 src/step-rwm/fun_00207cf8.cpp	ok	
 src/step-rwm/fun_00207d98.cpp	ok	
 src/step-rwm/fun_00207e08.cpp	ok	
@@ -3595,7 +3637,7 @@ src/step-rwm/fun_00208b38.cpp	ok
 src/step-rwm/fun_00208bb0.cpp	ok	
 src/step-rwm/fun_00208be0.cpp	ok	
 src/step-rwm/fun_00208d70.cpp	ok	
-src/step-rwm/fun_00208e70.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/step-rwm/fun_00208e70.cpp	ok	
 src/step-rwm/fun_00209098.cpp	ok	
 src/step-rwm/fun_00209518.cpp	ok	
 src/step-rwm/fun_00209768.c	ok	
@@ -3631,7 +3673,7 @@ src/stepguard-jsg/PseqnodeFind.cpp	ok
 src/stepguard-jsg/fun_001e0070.cpp	ok	
 src/stepguard-jsg/fun_001e0120.c	ok	
 src/stepguard-sw/PxpAdd.cpp	fail	invalid output constraint '=j' in asm
-src/stepguard-sw/main.cpp	fail	second parameter of 'main' (argument array) must be of type 'char **'
+src/stepguard-sw/main.cpp	ok	
 src/stepguard-sw/stepguard_sw_1a7890.cpp	ok	
 src/stepguard/CgeomExtraStep.c	ok	
 src/stepguard/EnsureSggAlarm__FP3SGGP5ALARM.cpp	ok	
@@ -3642,6 +3684,7 @@ src/stephang/GetJtHangHeading_file.cpp	ok
 src/stephide/MatchJtXmgRail__FP2JTP3XMGP6ACTADJ.cpp	fail	invalid output constraint '=j' in asm
 src/stephide/ResetJtDynamicTunnel__FP2JT.cpp	ok	
 src/stephide/SetJtHfdk__FP2JT4HFDK.cpp	ok	
+src/steprun-stream/CalculateBlrunV.cpp	fail	invalid output constraint '=j' in asm
 src/steprun-stream/CancelJumper.cpp	ok	
 src/steprun-stream/EndJumperFlight.cpp	ok	
 src/steprun-stream/FGuardOffGround.cpp	ok	
@@ -3666,15 +3709,15 @@ src/steprun-stream/fun_0020ca20.c	ok
 src/steprun-stream/fun_0020ce28.cpp	ok	
 src/steprun-stream/fun_0020ce40.cpp	ok	
 src/steprun-stream/fun_0020cfc0.cpp	ok	
-src/steprun-stream/steprun_stream_20ca48.cpp	fail	conflicting types for 'func_0020CA98'
-src/stepzap/PostJtLoadZap__FP2JT.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/steprun-stream/steprun_stream_20ca48.cpp	ok	
+src/stepzap/PostJtLoadZap__FP2JT.cpp	ok	
 src/stream-chkpnt/Sw_Construct.cpp	ok	
 src/stream/__5OSTRMi_file.cpp	ok	
 src/suv-end/PmethodNew.cpp	ok	
 src/suv-end/PostSuvLoad.cpp	ok	
 src/suv-end/SetStepRadTarget_thunk.c	ok	
 src/suv-end/SetSuvSuvgk.cpp	ok	
-src/suv-end/SetSuvSuvs.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/suv-end/SetSuvSuvs.cpp	ok	
 src/suv-end/fun_002590f0.cpp	ok	
 src/suv-end/fun_00259330.cpp	ok	
 src/suv-end/fun_002593b8.cpp	ok	
@@ -3754,10 +3797,12 @@ src/tn-rip/DeactivateCplook.cpp	ok
 src/tn-rip/FActiveCplcy.c	ok	
 src/tn-rip/InitCplook.c	ok	
 src/tn-rip/InitCpman.c	ok	
+src/tn-rip/PosCplookAnchor.cpp	fail	invalid output constraint '=j' in asm
+src/tn-rip/PosCplookEye.cpp	fail	invalid output constraint '=j' in asm
 src/tn-rip/ResetCplcy.c	ok	
 src/tn-rip/UpdateCplcy.c	ok	
 src/tn-rip/UpdateCplcy_thunk.c	ok	
-src/tn-rip/UpdateCplook.cpp	fail	use of undeclared identifier 'fabsf'
+src/tn-rip/UpdateCplook.cpp	ok	
 src/tn-rip/bevy_camera_looks_activate.cpp	ok	
 src/tn-rip/bevy_camera_looks_deactivate.c	ok	
 src/tn-rip/bevy_camera_looks_reset.c	ok	
@@ -3937,6 +3982,7 @@ src/unsorted/fun_0023aab8.c	ok
 src/unsorted/fun_0023b238.cpp	ok	
 src/unsorted/fun_0023e618.cpp	fail	__builtin_setjmp is not supported for the current target
 src/unsorted/fun_00244518.c	ok	
+src/unsorted/fun_0024cc90.c	fail	invalid output constraint '=f' in asm
 src/unsorted/fun_00254090.c	ok	
 src/unsorted/fun_002540a0.c	ok	
 src/unsorted/fun_002540b0.cpp	ok	
@@ -3986,7 +4032,7 @@ src/vec-alo/fun_0022d148.cpp	fail	invalid output constraint '=j' in asm
 src/vec-alo/fun_0022d670.cpp	ok	
 src/vec-alo/fun_0022d698.c	ok	
 src/vec-coin/InitLaunch_file.cpp	ok	
-src/vifs/__4VIFS_file.cpp	fail	cast from pointer to smaller type 'sptr' (aka 'int') loses information
+src/vifs/__4VIFS_file.cpp	ok	
 src/wipe/Menu_Construct.cpp	ok	
 src/wr-vec/GetXfDofValue.cpp	fail	invalid output constraint '=f' in asm
 src/wr-vec/InvalidateXfSegment.cpp	ok	

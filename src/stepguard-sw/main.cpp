@@ -22,9 +22,15 @@ extern int B_002E2050, B_002E2054, g_2be538;
 extern void *g_2dd644;
 extern char g_2dded0[], B_002DDF40[], B_002DFC00[], B_003DD490[], B_003D9E70[];
 }
+#ifdef __mips__
 int main(int argc, int argv) {
     B_002E2050 = argc;
     B_002E2054 = argv;
+#else
+int main(int argc, char **argv) { /* host: the argument array is a pointer array */
+    B_002E2050 = argc;
+    B_002E2054 = (int)(__INTPTR_TYPE__)argv;
+#endif
     StartupAll();
     func_001613A8();
     for (;;) {

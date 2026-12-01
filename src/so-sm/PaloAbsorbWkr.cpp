@@ -17,7 +17,12 @@ extern SLOTHEAP B_003E15A8;
 extern DL B_003E15C0;
 
 }
-inline void *operator new(unsigned int cb, SLOTHEAP *pslotheap)
+#ifdef __mips__
+typedef unsigned int NEWSIZE;
+#else
+typedef __SIZE_TYPE__ NEWSIZE; /* host: operator new takes size_t */
+#endif
+inline void *operator new(NEWSIZE cb, SLOTHEAP *pslotheap)
 {
     return PvAllocSlotheapImpl(pslotheap);
 }

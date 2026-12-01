@@ -1,3 +1,6 @@
+#ifndef __mips__
+#include <math.h> /* host: fabsf is a builtin of retail's compiler */
+#endif
 #include "sly2.h"
 #include "gamesave.h"
 #include "cref.h"
