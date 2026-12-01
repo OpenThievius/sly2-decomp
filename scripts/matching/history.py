@@ -6,6 +6,7 @@
   .venv/bin/python scripts/matching/history.py compact       update, gzip the raw log to work/matching/archive/, keep the lines that matter
   .venv/bin/python scripts/matching/history.py show 0x1B6CC0 what the history says of one function
   .venv/bin/python scripts/matching/history.py summary       how many functions the history calls exhausted
+  .venv/bin/python scripts/matching/history.py replay [--sweep] [ARCHIVE]   the rule over the archived history of the matched functions: its false positives
 
 work/matching/runs.log is one line per try.py run (time, arm, address, score, sha1, kept copy, toolchain fingerprint) and grows without bound
 (1 million lines by 2026-12-01, mostly the same source re-judged). history.tsv keeps what a decision needs, one row per function: tries, arms, first and last time, the best score and the run that reached it, the tries since, and how many runs scored 0.
@@ -21,13 +22,21 @@ whole log, then rewrites runs.log with only the lines that something still reads
 claim.py and try.py read the compacted log unchanged (same columns). Do not compact while workers run: a live arm's budget (TRY_BUDGET) counts its lines.
 
 `best` in a row is the lowest score any run ever logged, under any toolchain, including drafts later banned or rejudged: it is information, never a
-decision. The decisions use the registry's best (data/matching/functions.tsv `best`, rejudged after a toolchain change): `floor` is the registry's
-best the last time `update` looked, and `since_floor` counts the runs since it last improved (it resets to 0 when `update` finds a lower one), so a
-function nobody has brought below its honest best counts every try. Re-judging the best draft is not progress.
+decision. Progress is measured two ways that survive a toolchain change:
+  * `epoch_best` is the lowest score under the toolchain fingerprint the function was last run with; a run that beats it, or the first run under
+    a new fingerprint (the registry's best is rejudged after a toolchain change, so a new toolchain is a new start), is progress;
+  * `floor` is the registry's best (data/matching/functions.tsv) when `update` last looked; `update` counts it as progress when it got lower
+    (a near miss recorded with try.py --record, or a landing).
+`since_progress` counts the runs since the last progress; a run that beats `floor` is progress too. Re-judging a draft is not progress.
 
 `exhausted(address)` is the effort test the queue tools use (claim.py init): the function is still open (registry status `tried` or `todo`) with a
-best above 0, and has at least MIN_TRIES runs over MIN_ARMS arms and at least STAGNANT runs since the registry's best improved. It measures effort,
-not proof: the function_status.tsv row says what would unlock a retry, and a named finding always overrides it."""
+best above 0, and the rule held at some point (at least MIN_TRIES runs over MIN_ARMS arms and at least STAGNANT runs since the last progress)
+and nothing has cleared it since: the flag latches, because a toolchain change restarts the progress count and must not lift a wall (a measured lever
+of levers.tsv does that), and only a lower registry best or a run below it clears it. The thresholds are applied as runs are folded in, so changing
+them means `rebuild`. The defaults are measured:
+`replay` runs the rule over the archived history of every matched function, and at 100 runs over 3 arms with 75 since progress it would have blocked
+2 of 5,830 before their first 0 while flagging 75 open functions (20 / 3 / 15 blocked 227 to 277 of them). It measures effort, not proof: the
+function_status.tsv row says what would unlock a retry, and a named finding always overrides it."""
 import argparse
 import collections
 import csv
@@ -45,8 +54,9 @@ WAVES = os.path.join(ROOT, 'work', 'matching', 'waves')
 HISTORY = os.path.join(ROOT, 'data', 'matching', 'history.tsv')
 META = os.path.join(ROOT, 'data', 'matching', 'history.meta')
 FUNCTIONS = os.path.join(ROOT, 'data', 'matching', 'functions.tsv')
-FIELDS = ['address', 'tries', 'arms', 'first_time', 'last_time', 'best', 'best_time', 'best_kept', 'best_fingerprint', 'since_floor', 'floor', 'zeros']
-MIN_TRIES, MIN_ARMS, STAGNANT = 20, 3, 15
+FIELDS = ['address', 'tries', 'arms', 'first_time', 'last_time', 'best', 'best_time', 'best_kept', 'best_fingerprint', 'since_progress', 'epoch_fingerprint',
+          'epoch_best', 'floor', 'exhausted', 'zeros']
+MIN_TRIES, MIN_ARMS, STAGNANT = 100, 3, 75
 NO_FINGERPRINT = '-'
 
 
@@ -126,20 +136,44 @@ def write_offset(offset):
         handle.write(f'{offset}\n')
 
 
+def holds(tries, arms, since, min_tries=None, min_arms=None, stagnant=None):
+    """True when a function with this many runs over this many arms, `since` runs after its last progress, has been tried enough."""
+    return (tries >= (MIN_TRIES if min_tries is None else min_tries) and arms >= (MIN_ARMS if min_arms is None else min_arms)
+            and since >= (STAGNANT if stagnant is None else stagnant))
+
+
+def advance(epoch_fingerprint, epoch_best, since, run):
+    """(epoch fingerprint, epoch best or None, runs since progress) after one run. The first run under a new fingerprint, or a score below the epoch's
+    lowest, is progress (since goes to 0); anything else adds one."""
+    score, fingerprint = run[3], run[6]
+    if fingerprint != epoch_fingerprint:
+        return fingerprint, score, 0
+    if score is not None and (epoch_best is None or score < epoch_best):
+        return fingerprint, score, 0
+    return epoch_fingerprint, epoch_best, since + 1
+
+
 def fold(rows, run):
-    """Adds one parsed run to the rows (since_floor counts it: apply_floors resets it when the registry's best has improved)."""
+    """Adds one parsed run to the rows (apply_floors resets since_progress when the registry's best has improved)."""
     when, arm, address, score, digest, kept, fingerprint = run
     row = rows.get(address)
     if row is None:
         row = rows[address] = {'address': f'0x{address:06X}', 'tries': '0', 'arms': '', 'first_time': str(when), 'last_time': str(when), 'best': '',
-                               'best_time': '', 'best_kept': '', 'best_fingerprint': '', 'since_floor': '0', 'floor': '', 'zeros': '0'}
+                               'best_time': '', 'best_kept': '', 'best_fingerprint': '', 'since_progress': '0', 'epoch_fingerprint': '', 'epoch_best': '',
+                               'floor': '', 'exhausted': '0', 'zeros': '0'}
     row['tries'] = str(int(row['tries']) + 1)
     arms = set(filter(None, row['arms'].split(',')))
     arms.add(arm_family(arm))
     row['arms'] = ','.join(sorted(arms))
     row['last_time'] = str(max(when, int(row['last_time'])))
     row['first_time'] = str(min(when, int(row['first_time'])))
-    row['since_floor'] = str(int(row['since_floor']) + 1)
+    epoch_fingerprint, epoch_best, since = advance(row['epoch_fingerprint'], int(row['epoch_best']) if row['epoch_best'] != '' else None,
+                                                   int(row['since_progress']), run)
+    if row['floor'] != '' and score is not None and score < int(row['floor']):  # a draft better than the registry's best: progress, even before it is recorded
+        since, row['exhausted'] = 0, '0'
+    row.update(epoch_fingerprint=epoch_fingerprint, epoch_best='' if epoch_best is None else str(epoch_best), since_progress=str(since))
+    if row['exhausted'] == '0' and holds(int(row['tries']), len(arms), since):
+        row['exhausted'] = '1'
     if score == 0:
         row['zeros'] = str(int(row['zeros']) + 1)
     if score is not None and (row['best'] == '' or score < int(row['best'])):
@@ -147,14 +181,14 @@ def fold(rows, run):
 
 
 def apply_floors(rows, floors):
-    """Notes the registry's best of each open function in its row, and resets since_floor when it is lower than the one noted before."""
+    """Notes the registry's best of each open function in its row, and resets since_progress when it is lower than the one noted before."""
     for address, row in rows.items():
         now = floors.get(address)
         if now is None:
             row['floor'] = ''
         else:
-            if row['floor'] == '' or now < int(row['floor']):
-                row['since_floor'] = '0' if row['floor'] != '' else row['since_floor']
+            if row['floor'] != '' and now < int(row['floor']):
+                row['since_progress'], row['exhausted'] = '0', '0'
             row['floor'] = str(now)
 
 
@@ -207,6 +241,49 @@ def rebuild(archive):
     apply_floors(rows, registry_best())
     write_rows(rows)
     return count
+
+
+def replay(archive, thresholds):
+    """[(tries, arms, stagnant, matched blocked, matched with a first 0, open flagged, open functions)] for each threshold triple: the exhaustion rule
+    run over the archived log. For each matched function it asks whether the rule would have held before the function's first run that scored 0
+    (a false positive: the function matched anyway), and for each open non-blocker function whether it holds at any point."""
+    sys.path.insert(0, HERE)
+    import status
+    registry = {}
+    with open(FUNCTIONS, encoding='utf-8') as handle:
+        for row in csv.DictReader(handle, delimiter='\t'):
+            registry[int(row['address'], 16)] = row['status']
+    permanent = status.blockers()
+    runs = collections.defaultdict(list)
+    with gzip.open(archive, 'rt', encoding='utf-8') as handle:
+        for line in handle:
+            run = parse(line)
+            if run:
+                runs[run[2]].append(run)
+    matched, still_open = {}, {}
+    for address, sequence in runs.items():
+        sequence.sort(key=lambda run: run[0])
+        if registry.get(address) == 'matched':
+            zero = next((index for index, run in enumerate(sequence) if run[3] == 0), None)
+            if zero is not None:
+                matched[address] = sequence[:zero]
+        elif registry.get(address) in ('tried', 'todo') and address not in permanent:
+            still_open[address] = sequence
+
+    def held(sequence, tries, arms, stagnant):
+        seen, epoch_fingerprint, epoch_best, since = set(), '', None, 0
+        for count, run in enumerate(sequence, 1):
+            seen.add(arm_family(run[1]))
+            epoch_fingerprint, epoch_best, since = advance(epoch_fingerprint, epoch_best, since, run)
+            if holds(count, len(seen), since, tries, arms, stagnant):
+                return True
+        return False
+    return [(tries, arms, stagnant, sum(held(sequence, tries, arms, stagnant) for sequence in matched.values()), len(matched),
+             sum(held(sequence, tries, arms, stagnant) for sequence in still_open.values()), len(still_open))
+            for tries, arms, stagnant in thresholds]
+
+
+SWEEP = ((20, 3, 15), (50, 3, 40), (100, 3, 75), (100, 4, 75), (200, 3, 150))
 
 
 def wave_prefixes():
@@ -291,7 +368,7 @@ def prune_kept():
 
 
 def summarize(address, rows=None):
-    """{tries, arms, best, since_floor, zeros, first_time, last_time, best_kept, best_fingerprint} of one function, or None without history.
+    """{tries, arms, best, since_progress, zeros, first_time, last_time, best_kept, best_fingerprint} of one function, or None without history.
     `rows` is read_rows() (pass it when asking about many functions). `best` is the lowest score ever logged, under any toolchain."""
     rows = read_rows() if rows is None else rows
     row = rows.get(address)
@@ -299,19 +376,17 @@ def summarize(address, rows=None):
         return None
     return {'tries': int(row['tries']), 'arms': len([arm for arm in row['arms'].split(',') if arm]), 'zeros': int(row['zeros']),
             'first_time': int(row['first_time']), 'last_time': int(row['last_time']), 'best': int(row['best']) if row['best'] != '' else None,
-            'since_floor': int(row['since_floor']), 'best_kept': row['best_kept'], 'best_fingerprint': row['best_fingerprint']}
+            'since_progress': int(row['since_progress']), 'latched': row['exhausted'] == '1', 'best_kept': row['best_kept'], 'best_fingerprint': row['best_fingerprint']}
 
 
-def exhausted(address, rows=None, floors=None, min_tries=MIN_TRIES, min_arms=MIN_ARMS, stagnant=STAGNANT):
-    """The one-line reason when this open function was tried enough without reaching the registry's best again, else ''. `floors` is registry_best()
-    (pass it when asking about many functions); a function not in it (matched, no score, a best of 0) is never exhausted."""
+def exhausted(address, rows=None, floors=None):
+    """The one-line reason when this open function was tried enough without progress (the rule held at some point and nothing has cleared it), else ''.
+    `floors` is registry_best() (pass it when asking about many functions); a function not in it (matched, no score, a best of 0) is never exhausted."""
     floors = registry_best() if floors is None else floors
     summary = summarize(address, rows)
-    if not summary or address not in floors:
+    if not summary or address not in floors or not summary['latched']:
         return ''
-    if summary['tries'] < min_tries or summary['arms'] < min_arms or summary['since_floor'] < stagnant:
-        return ''
-    return (f"{summary['tries']} runs over {summary['arms']} arms, registry best {floors[address]}, unchanged for the last {summary['since_floor']} runs")
+    return f"{summary['tries']} runs over {summary['arms']} arms, registry best {floors[address]}, no progress in the last {summary['since_progress']} runs"
 
 
 def main():
@@ -321,6 +396,9 @@ def main():
     sub.add_parser('compact')
     sub.add_parser('summary')
     sub.add_parser('rebuild').add_argument('archive')
+    replaying = sub.add_parser('replay')
+    replaying.add_argument('archive', nargs='?', help='a gzipped full log (default: the newest in work/matching/archive)')
+    replaying.add_argument('--sweep', action='store_true', help=f'also try {len(SWEEP)} other thresholds')
     show = sub.add_parser('show')
     show.add_argument('address', type=lambda text: int(text, 16))
     arguments = parser.parse_args()
@@ -329,6 +407,16 @@ def main():
     elif arguments.command == 'compact':
         before, after, removed, archive = compact()
         print(f'runs.log {before} -> {after} lines; {removed} kept copies removed; full log archived at {os.path.relpath(archive, ROOT)}')
+    elif arguments.command == 'replay':
+        archive = arguments.archive or max((os.path.join(ARCHIVE, name) for name in os.listdir(ARCHIVE)), default=None)
+        if not archive or not os.path.exists(FUNCTIONS):
+            sys.exit('replay needs a gzipped full log (work/matching/archive) and the registry (data/matching/functions.tsv)')
+        thresholds = [(MIN_TRIES, MIN_ARMS, STAGNANT)] + [row for row in SWEEP if row != (MIN_TRIES, MIN_ARMS, STAGNANT)] * arguments.sweep
+        print(f'{os.path.relpath(archive, ROOT)}: the rule run over each function\'s history; progress = a new lowest score under the same toolchain, or a new toolchain')
+        print(f'{"tries/arms/stagnant":22} {"matched blocked":>20} {"open flagged":>16} {"share flagged that never matched":>34}')
+        for tries, arms, stagnant, blocked_matched, matched_total, flagged, open_total in replay(archive, thresholds):
+            share = flagged / (flagged + blocked_matched) if flagged + blocked_matched else 0
+            print(f'{str((tries, arms, stagnant)):22} {f"{blocked_matched} of {matched_total}":>20} {f"{flagged} of {open_total}":>16} {share:34.2f}')
     elif arguments.command == 'rebuild':
         print(f'{rebuild(arguments.archive)} run line(s) folded into {os.path.relpath(HISTORY, ROOT)}')
     elif arguments.command == 'show':
@@ -345,7 +433,7 @@ def main():
         floors = registry_best()
         addresses = sorted(rows)
         flagged = [address for address in addresses if exhausted(address, rows, floors)]
-        print(f'{len(addresses)} functions with history, {len(flagged)} exhausted (>= {MIN_TRIES} runs, {MIN_ARMS} arms, {STAGNANT} since the registry best)')
+        print(f'{len(addresses)} functions with history, {len(flagged)} exhausted (>= {MIN_TRIES} runs, {MIN_ARMS} arms, {STAGNANT} since progress)')
     return 0
 
 

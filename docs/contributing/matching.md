@@ -345,7 +345,7 @@ GCC 2.95 hands out stack slots by three rules (dumps of our build: `-dr`, `.lreg
 
 `config/matching/function_status.tsv` is the list (docs/contributing/function-status.md): address, name, kind (`hard`, `helper`, `soft`), class (`tie`, `toolchain`, ...),
 the reason, the evidence, the `unlock` condition and the date it was last reviewed. **Never attempt a walled function without an unlocking finding**
-(AGENTS.md); `claim.py init` skips them, and the functions the run history calls exhausted (an open function with 20 runs over 3 arms and its registry best unchanged for 15 runs: computed from
+(AGENTS.md); `claim.py init` skips them, and the functions the run history calls exhausted (an open function with 100 runs over 3 arms and 75 since its last progress, measured by replay on the matched functions: computed from
 `data/matching/history.tsv`, never stored), and `--unlock` overrides it with the finding named (`lever:<id>` for a measured lever of
 `config/matching/levers.tsv`). Add a row whenever a function ends NEAR after its bound. Wave S9 (2026-11-17) spent 14 workers on near misses
 that 5 of its own functions' wall rows already described and that earlier waves had run 10 to 50 times: 0 matched by lever, 1 by luck.

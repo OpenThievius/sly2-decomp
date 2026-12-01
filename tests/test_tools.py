@@ -1080,7 +1080,9 @@ class ClaimTests(unittest.TestCase):
 
     def test_a_function_the_history_calls_exhausted_is_not_queued_unless_an_unlock_is_named(self):
         self.one_near_miss()
-        self.write('data/matching/history.tsv', '\t'.join(history.FIELDS) + '\n0x100000\t120\ta,b,c\t1\t2\t7\t1\tkept/a.cpp\tnow\t119\t2\t0\n')
+        row = dict(address='0x100000', tries='120', arms='a,b,c', first_time='1', last_time='2', best='7', best_time='1', best_kept='kept/a.cpp',
+                   best_fingerprint='now', since_progress='110', epoch_fingerprint='now', epoch_best='7', floor='2', exhausted='1', zeros='0')
+        self.write('data/matching/history.tsv', '\t'.join(history.FIELDS) + '\n' + '\t'.join(row[field] for field in history.FIELDS) + '\n')
         self.assertEqual(self.queue_after(), [])
         self.assertEqual(self.queue_after(unlock='commit abc'), [0x100000])
 
@@ -3033,6 +3035,7 @@ class HistoryTests(unittest.TestCase):
     def tearDown(self):
         import shutil
         history.configure(self.saved_root)
+        status.configure(self.saved_root)
         shutil.rmtree(self.directory)
 
     def write_log(self, lines):
@@ -3051,40 +3054,94 @@ class HistoryTests(unittest.TestCase):
             handle.write(self.run_line(3, 'S2-a', 0x100, 5, 'cc'))
         self.assertEqual(history.update(), 1)
         summary = history.summarize(0x100)
-        self.assertEqual((summary['tries'], summary['arms'], summary['best'], summary['since_floor']), (3, 2, 5, 3))
+        self.assertEqual((summary['tries'], summary['arms'], summary['best'], summary['since_progress']), (3, 2, 5, 1))
 
-    def test_a_function_is_exhausted_after_enough_runs_without_the_registry_best_improving(self):
+    def same_runs(self, count, score=9, fingerprint='now', start=0):
+        return [self.run_line(start + number, f'S{number % 3}-a', 0x100, score, f'{start + number:03x}', fingerprint) for number in range(count)]
+
+    def test_a_function_is_exhausted_after_enough_runs_without_progress(self):
         self.write_registry()
-        self.write_log([self.run_line(number, f'S{number % 3}-a', 0x100, 9, f'{number:02x}') for number in range(25)])
+        self.write_log(self.same_runs(105))
         history.update()
-        self.assertIn('25 runs over 3 arms, registry best 9', history.exhausted(0x100))
+        self.assertIn('105 runs over 3 arms, registry best 9', history.exhausted(0x100))
+
+    def test_too_few_runs_are_not_exhaustion(self):
+        self.write_registry()
+        self.write_log(self.same_runs(99))
+        history.update()
+        self.assertEqual(history.exhausted(0x100), '')
 
     def test_rejudging_the_best_draft_is_not_progress(self):
         self.write_registry(best='9')
-        self.write_log([self.run_line(number, f'S{number % 3}-a', 0x100, 9, 'same') for number in range(25)])
+        self.write_log([self.run_line(number, f'S{number % 3}-a', 0x100, 9, 'same') for number in range(105)])
         history.update()
         self.assertNotEqual(history.exhausted(0x100), '')
 
-    def test_an_improved_registry_best_resets_the_count(self):
+    def test_a_new_lowest_score_under_the_same_toolchain_is_progress(self):
+        self.write_registry()
+        self.write_log(self.same_runs(70) + self.same_runs(1, score=8, start=70) + self.same_runs(10, start=71))
+        history.update()
+        self.assertEqual(history.summarize(0x100)['since_progress'], 10)
+        self.assertEqual(history.exhausted(0x100), '')
+
+    def test_progress_after_the_wall_latched_does_not_lift_it_until_it_beats_the_registry_best(self):
         self.write_registry(best='9')
-        self.write_log([self.run_line(number, f'S{number % 3}-a', 0x100, 9, f'{number:02x}') for number in range(25)])
+        self.write_log(self.same_runs(100))
+        history.update()
+        with open(history.RUNS_LOG, 'a', encoding='utf-8') as handle:
+            handle.write(self.run_line(500, 'S1-a', 0x100, 9, 'again'))
+        history.update()
+        self.assertNotEqual(history.exhausted(0x100), '')
+
+    def test_a_toolchain_change_does_not_lift_the_wall(self):
+        self.write_registry()
+        self.write_log(self.same_runs(105) + self.same_runs(3, fingerprint='newer', start=105))
+        history.update()
+        self.assertEqual(history.summarize(0x100)['since_progress'], 2)
+        self.assertNotEqual(history.exhausted(0x100), '')
+
+    def test_an_improved_registry_best_clears_it(self):
+        self.write_registry(best='9')
+        self.write_log(self.same_runs(105))
         history.update()
         self.write_registry(best='6')
         history.update()
         self.assertEqual(history.exhausted(0x100), '')
-        self.assertEqual(history.summarize(0x100)['since_floor'], 0)
+        self.assertEqual(history.summarize(0x100)['since_progress'], 0)
+
+    def test_a_run_below_the_registry_best_clears_it_before_it_is_recorded(self):
+        self.write_registry(best='9')
+        self.write_log(self.same_runs(105))
+        history.update()
+        with open(history.RUNS_LOG, 'a', encoding='utf-8') as handle:
+            handle.write(self.run_line(500, 'S1-a', 0x100, 4, 'better'))
+        history.update()
+        self.assertEqual(history.exhausted(0x100), '')
 
     def test_a_matched_function_is_never_exhausted(self):
         self.write_registry(status_name='matched', best='0')
-        self.write_log([self.run_line(number, f'S{number % 3}-a', 0x100, 0 if number == 1 else 9, f'{number:02x}') for number in range(30)])
+        self.write_log(self.same_runs(130))
         history.update()
         self.assertEqual(history.exhausted(0x100), '')
 
     def test_a_history_best_from_another_toolchain_does_not_decide(self):
         self.write_registry(best='21')
-        self.write_log([self.run_line(number, f'S{number % 3}-a', 0x100, 7 if number == 0 else 30, f'{number:02x}', 'old') for number in range(25)])
+        self.write_log([self.run_line(0, 'S0-a', 0x100, 7, 'first', 'old')] + self.same_runs(110, score=30, fingerprint='old', start=1))
         history.update()
         self.assertIn('registry best 21', history.exhausted(0x100))
+
+    def test_replay_counts_a_matched_function_the_rule_would_have_blocked(self):
+        import gzip
+        self.write_registry(status_name='matched', best='0')
+        status.configure(self.directory)
+        os.makedirs(os.path.join(self.directory, 'config', 'us'), exist_ok=True)
+        with open(os.path.join(self.directory, 'config', 'us', 'blockers.tsv'), 'w', encoding='utf-8') as handle:
+            handle.write('address\tname\tsize\tkind\n')
+        archive = os.path.join(self.directory, 'full.log.gz')
+        with gzip.open(archive, 'wt', encoding='utf-8') as handle:
+            handle.writelines(self.same_runs(110) + self.same_runs(1, score=0, start=110))
+        (tries, arms, stagnant, blocked, matched, flagged, still_open), = history.replay(archive, [(100, 3, 75)])
+        self.assertEqual((blocked, matched, flagged, still_open), (1, 1, 0, 0))
 
     def test_compaction_keeps_the_new_bests_and_the_current_runs_of_a_wave(self):
         os.makedirs(os.path.join(history.WAVES, 'W1'))

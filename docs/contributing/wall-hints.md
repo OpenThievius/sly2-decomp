@@ -28,7 +28,7 @@ Levers that took a near miss to 0 or closer in waves Z23 to Z29 (details in matc
 
 ## "Exhausted" walls (90)
 
-The run history labels these (`history.py`: 20 runs over 3 arms, the registry best unchanged for 15), which is unreliable: `UpdateAsegaIeaCur` (289 logged runs) and `FillScreenRect` (183) matched
+The run history labels these (`history.py`: 100 runs over 3 arms, 75 since the last progress), which is unreliable: `UpdateAsegaIeaCur` (289 logged runs) and `FillScreenRect` (183) matched
 once a structural change was found with the dumps. Re-triage them with the list above: one worker per function, a bound of 6 to 12 runs, no
 off-log compiles, the ones at score 30 or lower first. A new reading of retail's block structure (a type, a field, an inline, a callee
 signature) is the unlock the walls name.

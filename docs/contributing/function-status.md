@@ -18,7 +18,7 @@ searches) ask the same module (`scripts/matching/status.py`), so a rule lives on
 - `helper`: needs a shared helper of `include/ps2inline.h` or `include/vu0inline.h` that does not exist yet. Adding one unlocks it.
 - `soft`: a measured give-up (`class` `tie` for a register or scheduling tie, `toolchain` for a compiler or assembler limit). `unlock` says what would justify a retry.
 
-An open function whose history shows at least 20 runs over 3 arms, with the best score of the registry (`data/matching/functions.tsv`) unchanged for the last 15 runs, is `exhausted`. The best that decides is the registry's, which is rejudged after a toolchain change: the lowest score in the log (`best` in history.tsv) can come from an old toolchain, a wrong-call draft or a banned construct, and re-judging the best draft is not progress. A near miss only counts once it is recorded (`try.py --record`, or a landing). That is computed when asked and never
+An open function is `exhausted` when its history shows at least 100 runs over 3 arms and 75 runs since its last progress. Progress is a new lowest score under the same toolchain fingerprint, the first run under a new one (the registry best is rejudged after a toolchain change), a run below the registry's best (`data/matching/functions.tsv`), or that best getting lower (`try.py --record`, a landing). The flag latches: a toolchain change restarts the count but does not lift a wall (a measured lever does), and only a lower registry best, or a run below it, clears it. Re-judging a draft is not progress, and the lowest score in the log (`best` in history.tsv) can come from an old toolchain, a wrong-call draft or a banned construct, so it never decides. The thresholds are measured, not guessed: `history.py replay --sweep` runs the rule over the archived history of every matched function, and at 100 / 3 / 75 it would have blocked 2 of 5,830 before their first 0, against 227 to 277 at the first guess of 20 / 3 / 15, while flagging 75 open functions (97% of what it flags never matched). Changing them means `rebuild`. That is computed when asked and never
 stored: it measures effort, not proof (`UpdateAsegaIeaCur` matched after 289 runs once a structural change was found), so the way past it is a
 named finding, as for any other wall.
 
@@ -52,6 +52,7 @@ function through, as before, and the finding goes in the commit.
 
 .venv/bin/python scripts/matching/history.py show 0x1B6CC0
 .venv/bin/python scripts/matching/history.py rebuild work/matching/archive/runs-<stamp>.log.gz   # redo history.tsv from a full archived log
+.venv/bin/python scripts/matching/history.py replay --sweep    # the exhaustion rule over the matched functions' history: its false positives
 ```
 
 `compact` keeps every line of a wave under the current toolchain fingerprint (what `claim.py status`, `verify` and `land` read), each new best score,

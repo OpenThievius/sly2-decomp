@@ -15,7 +15,7 @@ A function is left out of the work queues, searches and waves for one of these r
      `semantics` and `fpu` hold the one line of what the function computes, for a later port (AGENTS.md "Blockers get one line of semantics").
   2. `config/us/blockers.tsv` (`make blockers`): the permanent blockers found from the instructions (VU0, MMI, COP0, system, remnant). Derived, never
      copied into function_status.tsv.
-  3. the run history (`history.py`, local): an open function with at least 20 runs over 3 arms and its registry best unchanged for 15 runs gets `exhausted`, computed when asked. It is
+  3. the run history (`history.py`, local): an open function with at least 100 runs over 3 arms and 75 since its last progress gets `exhausted` (it latches until its registry best improves), computed when asked. It is
      a measure of effort, not proof, and is never written to a committed file.
 
 `config/matching/levers.tsv` lists the findings that may unlock soft rows: an id, a date, the classes it applies to, the finding and its evidence.
