@@ -25,7 +25,7 @@ void StartMurrayAttackA(MURRAY *);
 void StartMurrayAttackB(MURRAY *);
 void UpdateRunBlendFootsteps(void *);
 void func_001B5D30(MURRAY *, int);
-void func_002046F0(MURRAY *, int);
+void func_002046F0(MURRAY *, STEPGUARD *);
 
 void func_001B5990(MURRAY *pmurray)
 {
@@ -71,10 +71,10 @@ void func_001B5990(MURRAY *pmurray)
 
     switch (stateEnd) {
     case 0:
-        func_002046F0(pmurray, *(int *)((char *)pmurray + 0x10DC));
+        func_002046F0(pmurray, pmurray->field_0x10DC);
         break;
     case 2: {
-        func_002046F0(pmurray, *(int *)((char *)pmurray + 0x10DC));
+        func_002046F0(pmurray, pmurray->field_0x10DC);
         JOY *pjoy = (JOY *)pmurray->pjoy;
         float distance = LaneX(SqrtX(SquaredLengthXy(*(QW *)((char *)pmurray + 0x1720))));
         QW goal = SetVectorCylind__FP6VECTORfff(pjoy->rad + 3.1415927f,

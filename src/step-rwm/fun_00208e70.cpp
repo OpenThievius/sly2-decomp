@@ -6,7 +6,7 @@
 extern "C" {
 extern const float D_FLT_002C3D90;
 extern const float D_FLT_002C3D94;
-void GetJtFocusScore(JT *, STEPGUARD *, sptr *, float *, float *);
+void GetJtFocusScore(JT *, STEPGUARD *, STEPGUARD **, float *, float *);
 u64 GrfsgsFromSgs(int);
 int FIsGuardInSgs(STEPGUARD *, int);
 GOAL *func_00205458(STEPGUARD *, int);
@@ -46,7 +46,7 @@ int func_00208E70(STEPGUARD *pguard, JT *pjt, float *pscore)
             }
         }
         LO *pvolume;
-        if ((sptr)pguard == pjt->field_0x10DC && pjt->focusKind == 3)
+        if (pguard == pjt->field_0x10DC && pjt->focusKind == 3)
             pvolume = pguard->field_0x3F8;
         else
             pvolume = pguard->field_0x3F4;

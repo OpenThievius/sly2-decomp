@@ -58,16 +58,16 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                 if (ptarget != 0) {
                     if (func_00208B38(GOAL_GUARD(goal), ptarget) != 0) {
                         next.type = 0x12;
-                        next.args.arg = (sptr)ptarget;
+                        next.args.arg = ptarget;
                         next.args.argf = func_00208BB0(GOAL_GUARD(goal));
                     } else {
-                        next.args.arg = (sptr)ptarget;
+                        next.args.arg = ptarget;
                         next.type = 3;
                     }
                 } else {
                     HITFX *phitfx = PhitfxChooseForGuard(GOAL_GUARD(goal), 0);
                     if (phitfx != 0) {
-                        next.args.arg = (sptr)phitfx;
+                        next.args.arg = phitfx;
                         next.type = 2;
                     } else {
                         u32 type = goal->cmd.type;
@@ -100,10 +100,10 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                     CMD next;
                     if (func_00208B38(GOAL_GUARD(goal), ptarget) != 0) {
                         next.type = 0x12;
-                        next.args.arg = (sptr)ptarget;
+                        next.args.arg = ptarget;
                         next.args.argf = func_00208BB0(GOAL_GUARD(goal));
                     } else {
-                        next.args.arg = (sptr)ptarget;
+                        next.args.arg = ptarget;
                         next.type = 3;
                     }
                     GoalBrain_SetCommand(goal, &next);
@@ -159,10 +159,10 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                     if (ptarget != 0) {
                         if (func_00208B38(GOAL_GUARD(goal), ptarget) != 0) {
                             next.type = 0x12;
-                            next.args.arg = (sptr)ptarget;
+                            next.args.arg = ptarget;
                             next.args.argf = func_00208BB0(GOAL_GUARD(goal));
                         } else {
-                            next.args.arg = (sptr)ptarget;
+                            next.args.arg = ptarget;
                             next.type = 3;
                         }
                     } else {
@@ -174,7 +174,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                                     void *pvictim = func_00174898(((JTVIEW *)pother)->field_0xE20);
                                     if (pvictim != 0) {
                                         if (pvictim != GOAL_GUARD(goal)) {
-                                            next.args.arg = (sptr)pvictim;
+                                            next.args.arg = pvictim;
                                             next.type = 0x11;
                                         }
                                     }
@@ -213,7 +213,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                 HITFX *phitfx = SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(goal->pstep), GOAL_GUARD(goal));
                 CMD next;
                 next.type = 2;
-                next.args.arg = (sptr)phitfx;
+                next.args.arg = phitfx;
                 GoalBrain_SetCommand(goal, &next);
                 HitFx_Remove(phitfx);
             }

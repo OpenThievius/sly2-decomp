@@ -19,7 +19,7 @@ void func_0020AB68(STEPGUARD *pguard, void *panim, int mode, QW vec);
 void func_001EEFC0(GOAL *pgoal);
 void ReplaceSwHitFx(SW *pworld, int, QW, STEPGUARD *pguard, void *pfx);
 int PpoSwFocusBase(SW *pworld);
-int func_001A6AF8(int, int);
+int func_001A6AF8(void *, int);
 void TriggerJoyRumbleRumk__FP3JOY4RUMKf(void *pjoy, int, float);
 extern SW B_003DD490;
 extern char B_002DFC00[];

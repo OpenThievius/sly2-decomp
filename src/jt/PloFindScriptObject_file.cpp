@@ -344,7 +344,7 @@ extern "C" void func_00171D58(void *self) {
 
 extern "C" GOALBRAIN *func_00205458_171DA8(s32, s32);
 
-extern "C" s32 func_00171DA8(s32 arg0, s32 arg1) {
+extern "C" s32 func_00171DA8(s32 arg0, void *arg1) {
     s32 var_a1;
     GOALBRAIN *temp_v0;
 
