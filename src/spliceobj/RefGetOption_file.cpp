@@ -72,7 +72,12 @@ s32 RefEnsureOption__FP5BASICiP4CRef(s32 arg0, BASIC *arg1, s32 arg2, s32 arg3) 
 
 struct CPAIR { int refcount; u8 unknown_0x4[4]; char ref[8]; CPAIR *next; };
 
+#ifdef __mips__
 struct EOPID { int otyp; int grfeopid; int ibGet; int fieldC[7]; };
+#else
+/* A host: the shared option record (include/eopid.h), the one RefGetPeopid reads; its offset is get.ibGet. */
+#include "eopid.h"
+#endif
 
 extern "C" CPAIR *PpairNew(void);
 
@@ -120,7 +125,11 @@ CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **a
     }
     EOPID eopid;
     PairHandle head;
+#ifdef __mips__
     memset(&eopid, 0, 0x28);
+#else
+    memset(&eopid, 0, sizeof(eopid));
+#endif
     eopid.grfeopid = 2;
     PairHandle *tail = &head;
     for (int ipv = 0; ipv < cpv; ipv++) {
@@ -158,7 +167,11 @@ extern "C" CRef *func_00200F58(CRef *pret, int count, int otyp, BASIC *pbasic)
     head = 0;
     PairHandle *tail = &head;
     for (int index = 0; index < count; index++) {
+#ifdef __mips__
         eopid.ibGet = index * 4;
+#else
+        eopid.get.ibGet = index * 4;
+#endif
         PairHandle handle(PpairNew());
         CRef *dst = (CRef *)handle.p->ref;
         *dst = RefGetPeopid(pbasic, &eopid);

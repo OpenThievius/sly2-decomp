@@ -1,4 +1,5 @@
 #include "sly2.h"
+#ifdef __mips__
 struct OWNER { virtual void f0(void *); void g(void *); };
 typedef void (OWNER::*PMF)(void *);
 struct ARGS { int oid; PMF pmf; };
@@ -9,3 +10,16 @@ void DcbCallOptionPlo(OWNER *owner, ARGS *args)
     void *plo = PloFindSwObject_thunk(B_003DD490, 4, args->oid, owner);
     (owner->*(args->pmf))(plo);
 }
+#else
+/* The host form: the deferred call LoadOptionFromBrx (0x13E818) queues for an object option (otyp 0x2000 kind): the oid and the record's
+   setter as the shared PMF (include/pmf.h), called as a plain function with the owner plus delta and the object found (a virtual PMF traps). */
+#include "eopid.h"
+struct ARGS { int oid; PMF pmf; };
+extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
+extern char B_003DD490[];
+void DcbCallOptionPlo(void *owner, ARGS *args)
+{
+    void *plo = PloFindSwObject_thunk(B_003DD490, 4, args->oid, owner);
+    ((void (*)(void *, void *))PfnFromPmf(&args->pmf))(PvThisFromPmf(&args->pmf, owner), plo);
+}
+#endif
