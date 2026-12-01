@@ -966,7 +966,7 @@ address	name	size	file	whole_file	symbol
 0X11D5B0	PrescaleClq__FP3CLQffT0	88	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	PrescaleClq__FP3CLQffT0
 0X11D608	CalculateSinCos__FfPfT1	308	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	CalculateSinCos__FfPfT1
 0X11D740	GTrunc__Fd	176	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	GTrunc
-0X11D7F0	GTrunc__Ff	168	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	
+0X11D7F0	GTrunc__Ff	168	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	GTrunc
 0X11D898	GModPositive__Fff	60	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	GModPositive
 0X11D8D8	FitClq__FffffP3CLQ	52	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	FitClq__FffffP3CLQ
 0X11D910	FCheckLm__FP2LMf	48	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	FCheckLm__FP2LMf
@@ -3645,7 +3645,7 @@ address	name	size	file	whole_file	symbol
 0X1CD308	func_001CD308	400	new_1c90d0/Carry_Attach_file.cpp	new_1c90d0/Carry_Attach_file.cpp	func_001CD308
 0X1CD498	StaticInitSlotheaps_1cd498	308	new_1c90d0/Carry_Attach_file.cpp	new_1c90d0/Carry_Attach_file.cpp	StaticInitSlotheaps_1cd498
 0X1CD5D0	func_001CD5D0	32	new_1c90d0/Carry_Attach_file.cpp	new_1c90d0/Carry_Attach_file.cpp	func_001CD5D0
-0X1CD5F0	FillScreenRect__FP4RGBAP4GIFSffff	400	game/OnGameLoad_file.cpp	game/OnGameLoad_file.cpp	
+0X1CD5F0	FillScreenRect__FP4RGBAP4GIFSffff	400	game/OnGameLoad_file.cpp	game/OnGameLoad_file.cpp	FillScreenRectImpl
 0X1CD998	OnGameLoad__FP4GAME	68	game/OnGameLoad_file.cpp	game/OnGameLoad_file.cpp	OnGameLoad__FP4GAME
 0X1CD9E0	func_001CD9E0	160	game/OnGameLoad_file.cpp	game/OnGameLoad_file.cpp	func_001CD9E0
 0X1CDA80	func_001CDA80	244	game/OnGameLoad_file.cpp	game/OnGameLoad_file.cpp	func_001CDA80
