@@ -3,7 +3,7 @@ extern "C" {
 extern int D_002C3258[];
 extern char B_003DD490[];
 void Menu_Update(GADGETMENU *);
-int FJoyButtonPressed(int, int);
+int FJoyButtonPressed(JOY *, int);
 void *PpoSwFocusBase(void *);
 int FIsBasicDerivedFrom(void *, int);
 void GadgetMenu_SetPage(GADGETMENU *, int);
@@ -19,7 +19,7 @@ void GadgetMenu_Update(GADGETMENU *menu)
     if (menu->pblot == 0 || menu->page == -1 || menu->pjoy == 0)
         return;
     void *pjt = 0;
-    if (menu->dialog == 0 || FJoyButtonPressed(menu->pjoy, 0x10) == 0) {
+    if (menu->dialogKind == 0 || FJoyButtonPressed(menu->pjoy, 0x10) == 0) {
         pjt = PpoSwFocusBase(B_003DD490);
         if (pjt == 0 || FIsBasicDerivedFrom(pjt, 0x34) == 0) {
             GadgetMenu_SetPage(menu, -1);

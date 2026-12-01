@@ -3225,7 +3225,9 @@ class HostMenuTests(unittest.TestCase):
     """The menus' host branches built with clang on the host (tests/host/menu_slots.cpp): each menu is built through its constructor and every slot of the
     compiler's vtable runs the function retail's table holds at that index, with the object as `this`."""
     BRANCHES = {'busy': 'src/memcard-memory/memcard_memory_1accc8.cpp', 'shop': 'src/game-stepguard/ShopMenu_Construct.cpp',
-                'job': 'src/game-stepguard/JobMenu_Construct.cpp', 'menu52d': 'src/game-stepguard/fun_001dd648.cpp'}
+                'job': 'src/game-stepguard/JobMenu_Construct.cpp', 'menu52d': 'src/game-stepguard/fun_001dd648.cpp',
+                'gadget': 'src/game/GadgetMenu_Construct.cpp', 'memcard': 'src/memcard-memory/MemcardMenu_Construct.cpp',
+                'title': 'src/game-stepguard/TitleMenu_Construct.cpp'}
 
     @unittest.skipUnless(shutil.which('clang++'), 'needs clang++')
     def test_every_slot_of_every_host_menu_dispatches_to_its_retail_function(self):

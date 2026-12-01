@@ -14,7 +14,7 @@ void CTextBox_SetSize(CTextBox *, float, float);
 void CTextBox_SetTextColor(CTextBox *, RGBA *);
 void CTextBox_SetHorizontalJust(CTextBox *, int);
 void CTextBox_SetVerticalJust(CTextBox *, int);
-int FDrawBlotMovie(int);
+int FDrawBlotMovie(void *);
 int FIsBasicDerivedFrom(void *, int);
 void *PpoSwFocusBase(void *);
 MT_1DAC58 *func_00215AC0(MT_1DAC58 *, const char *, float);

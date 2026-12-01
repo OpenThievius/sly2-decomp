@@ -18,8 +18,8 @@ void GetGadgetMenuText(char *pchz)
 {
     char achzHint[0x100];
     const char *pchzDesc;
-    if (B_003DA0F0.dialog != -1) {
-        strcpy(pchz, PchzStringFromId(&B_003DD490, B_003DA0F0.msgDialog));
+    if (B_003DA0F0.dialogKind != -1) {
+        strcpy(pchz, PchzStringFromId(&B_003DD490, B_003DA0F0.dialogArg));
         return;
     }
     if (B_003DA0F0.gadget == -1) {

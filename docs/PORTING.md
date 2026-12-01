@@ -242,24 +242,30 @@ it is called directly now. `StartupJmt__Fv` took the collector's screen list as 
 
 ### The menus as real classes (2026-12-01, issue 91)
 
-The menus store retail's vtable by hand into a flat view, so a host object has no virtual dispatch and its fields sit at retail's offsets. Four of the six are real
-classes on a host now: `BusyMenu` (entry 127, the port's stop in `BusyMenu_Update`), `ShopMenu`, `JobMenu` and the 0x52D menu (`func_001DD648`; entry 161).
+The menus store retail's vtable by hand into a flat view, so a host object has no virtual dispatch and its fields sit at retail's offsets. All six are real
+classes on a host now: `BusyMenu` and `MemcardMenu` (entry 127, the port's stop in `BusyMenu_Update`), and `ShopMenu`, `JobMenu`, `GadgetMenu`, `TitleMenu` and the
+0x52D menu (`func_001DD648`) of `StaticInitMenus` (entry 161).
 
-- **The base layer is typed over `MENU`**: `Menu_Construct`, `Menu_ResetState`, `Menu_SetDialog` (it declared its own `struct MENU` at hard-coded offsets), `Menu_PostLoad` (a C
-  source), `CGc_PushScreen`/`CGc_PopScreen` (they took the menu as an `s32`, which truncates a host pointer), `Menu52D_SetDirection` and `JobMenu_InitPage` (it read a
-  `char *` at offsets). `Menu_ResetState` and `JobMenu_InitPage` keep retail's offsets on MIPS (with members gcc 2.95 hoists a load of `g_2ddf0c` and the functions are 6 and 8 words
-  off) and use the typed members on a host. `Menu_Reset` is `extern "C"` now: the C pass-throughs `ShopMenu_Reset` and `JobMenu_Reset` call it by that name.
+- **The classes are typed.** `GADGETMENU` and `MEMCARDMENU` are `MENU` subclasses (the flat structs and `MENUOBJECT`, which was a `BLOT`, are gone); `SHOPMENU` and `JOBMENU` already were.
+  The base layer is typed over `MENU`: `Menu_Construct`, `Menu_ResetState`, `Menu_SetDialog`, `Menu_PostLoad`, `CGc_PushScreen`/`CGc_PopScreen` (they took the menu as an
+  `s32`, which truncates a host pointer), `Menu52D_SetDirection`, `TitleMenu_SetDirection`, `MemcardMenu_SetDir`, `JobMenu_InitPage`, and the gadget and memory card functions.
+  `Menu_ResetState` and `JobMenu_InitPage` keep retail's offsets on MIPS (with members gcc 2.95 hoists a load of `g_2ddf0c`: 6 and 8 words off) and use the typed members on a
+  host. `Menu_Reset` is `extern "C"`: the C pass-throughs call it by that name. `Menu_PostLoad()` and `Menu_Reset()` called with no argument (retail leaves it in `$a0`)
+  take the menu on a host.
 - **`include/menuhost.h`** (off `__mips__` only) lists the ten slots every menu's retail table shares (1 to 6 and 8 to 11) as `HOST_MENU_SHARED_SLOTS`. Each menu's constructor has a host
   branch: a class that derives from the menu, lists those and overrides slots 7 (Update), 12 (PostLoad), 13 (Reset) and 14 (SetDirection), placed in the global's storage with `new`.
-  The compiler emits its vtable and each slot calls the function retail's table holds at that index, with the object as `this`.
+  The compiler emits its vtable and each slot calls the function retail's table holds at that index, with the object as `this`. **Slot 14 of the gadget menu is
+  `GadgetMenu_SetDirection`, a VU0 function that stays assembly: it keeps `MENU`'s trapping default.**
 - **Sizes.** A host `MENU` is 88 bytes (retail's is 0x40) and the derived menus grow with it: the storage behind each menu global must be `sizeof` of the host class
-  (`SHOPMENU` and `JOBMENU` are typed; the constructors take the object, they do not allocate).
+  (the constructors take the object, they do not allocate).
 - **`BASIC` and `MENU` virtuals** have trapping inline bodies off `__mips__` (`SLY2_HOST_TRAP` in `lo.h`), so a host class that derives from them can emit a vtable: a slot nobody
   overrides crashes with its name in the backtrace instead of failing to link. The MIPS declarations are unchanged.
-- **`tests/host/menu_slots.cpp`** builds the four host branches with clang and checks that every one of the 14 slots of each menu reaches the right function with the object as `this`.
+- **`tests/host/menu_slots.cpp`** builds the six host branches with clang and checks that every slot of each menu reaches the right function with the object as `this`.
 
-Still flat (part 3): `GadgetMenu` (`GADGETMENU`, 11 sources) and `MemcardMenu` (`MEMCARDMENU`, 10) keep their fields in flat structs, `TitleMenu_Update` reads the memory card and pause
-menus through them, and the three `OBJ` globals of `StaticInitMenus` (`D_002D8668`, `D_002D37D0`, `D_002CA490`) are plain records that get their vtable as data.
+Not host-safe yet (part 4): `TitleMenu_Update` reads the memory card and pause menus through the flat `PAUSEMENU` (29 sources); `NewEmitter` (`sound/NewEmitter.c`) is declared to return
+`void` although its callers use the result; and the three `OBJ` globals of `StaticInitMenus` are still plain records that get their vtable as data: `B_003D9E80` is a meter
+(`D_002D8668`, `UpdateMeter`, two vtable halves: multiple inheritance), `B_003D9ED0` is the pause menu (`D_002D37D0`, `PauseMenu_Update`) and `B_003DA0C0` is a plain `BASIC`
+(`D_002CA490`).
 
 ## On the port's side
 

@@ -1,6 +1,6 @@
 #include "gadgetmenu.h"
-extern "C" void func_00213928(int, int);
-extern "C" void func_00213B00(int, int);
+extern "C" void func_00213928(void *, int);
+extern "C" void func_00213B00(void *, int);
 
 void GadgetMenu_SelectGadget(GADGETMENU *menu, int gadget)
 {

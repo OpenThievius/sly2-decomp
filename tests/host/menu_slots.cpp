@@ -6,6 +6,8 @@
 #include "menu.h"
 #include "shopmenu.h"
 #include "jobmenu.h"
+#include "gadgetmenu.h"
+#include "memcardmenu.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -39,16 +41,28 @@ void JobMenu_Reset(MENU *p) { RAN("JobMenu_Reset", p); }
 void JobMenu_SetDirection(JOBMENU *p, int) { RAN("JobMenu_SetDirection", p); }
 void JobMenu_InitPage(JOBMENU *p) { p->page = -1; }
 void func_001DD690(MENU *p) { RAN("func_001DD690", p); }
+void GadgetMenu_Update(GADGETMENU *p) { RAN("GadgetMenu_Update", p); }
+void TitleMenu_SetDirection(MENU *p, s32) { RAN("TitleMenu_SetDirection", p); }
+void MemcardMenu_Update(MEMCARDMENU *p) { RAN("MemcardMenu_Update", p); }
+void MemcardMenu_PostLoad(MEMCARDMENU *p) { RAN("MemcardMenu_PostLoad", p); }
+void MemcardMenu_Reset(MENU *p) { RAN("MemcardMenu_Reset", p); }
+void MemcardMenu_SetDir(MEMCARDMENU *p, s32) { RAN("MemcardMenu_SetDir", p); }
+void GadgetMenu_Reset(MENU *p) { RAN("GadgetMenu_Reset", p); }
+void GadgetMenu_InitPage(GADGETMENU *p) { p->page = -1; }
 void Menu52D_SetDirection(MENU *p, int) { RAN("Menu52D_SetDirection", p); }
 }
 void PostLoMessage(LO *p, int, void *) { RAN("PostLoMessage", p); }
 void BusyMenu_Update(MENU *p) { RAN("BusyMenu_Update", p); }
+void TitleMenu_Update(MENU *p) { RAN("TitleMenu_Update", p); }
 void JobMenu_Update(JOBMENU *p) { RAN("JobMenu_Update", p); }
 
 //BRANCH busy
 //BRANCH shop
 //BRANCH job
 //BRANCH menu52d
+//BRANCH gadget
+//BRANCH memcard
+//BRANCH title
 
 static int bad = 0;
 
@@ -83,7 +97,7 @@ static void check(const char *label, MENU *m, int oid, const char *update, const
     SLOT(11, "CGc_PopScreen", m->Slot11());
     SLOT(12, postload, m->Slot12());
     SLOT(13, reset, m->Slot13());
-    SLOT(14, setdir, m->Slot14(7));
+    if (setdir) SLOT(14, setdir, m->Slot14(7)); /* a slot retail leaves to assembly keeps MENU's trapping default: not called */
     printf("%s: checked\n", label);
 }
 
@@ -97,6 +111,13 @@ int main()
     if (job->page != -1) { printf("FAIL job: InitPage did not run\n"); bad++; }
     check("job", job, 0x4E0, "JobMenu_Update", "JobMenu_PostLoad", "JobMenu_Reset", "JobMenu_SetDirection");
     check("menu52d", func_001DD648((MENU *)calloc(1, 4096)), 0x52D, "Menu_Update", "func_001DD690", "Menu_Reset", "Menu52D_SetDirection");
+    GADGETMENU *gadget = (GADGETMENU *)GadgetMenu_Construct((MENU *)calloc(1, 4096));
+    if (gadget->page != -1) { printf("FAIL gadget: InitPage did not run\n"); bad++; }
+    check("gadget", gadget, -1, "GadgetMenu_Update", "Menu_PostLoad", "GadgetMenu_Reset", 0);
+    MEMCARDMENU *card = (MEMCARDMENU *)MemcardMenu_Construct((MENU *)calloc(1, 4096));
+    if (card->state != -1) { printf("FAIL memcard: state not set\n"); bad++; }
+    check("memcard", card, 0x52C, "MemcardMenu_Update", "MemcardMenu_PostLoad", "MemcardMenu_Reset", "MemcardMenu_SetDir");
+    check("title", TitleMenu_Construct((MENU *)calloc(1, 4096)), 0x5D2, "TitleMenu_Update", "Menu_PostLoad", "Menu_Reset", "TitleMenu_SetDirection");
     printf(bad ? "%d FAILED\n" : "all menus dispatch\n", bad);
     return bad != 0;
 }

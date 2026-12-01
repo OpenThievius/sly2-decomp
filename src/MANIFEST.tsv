@@ -3116,11 +3116,11 @@ address	name	size	file	whole_file	symbol
 0X1AC9A0	ReadMemcardFile	160	memcard-memory/ReadMemcardFile.cpp		
 0X1ACA40	DeleteMemcardFile	84	memcard-memory/DeleteMemcardFile.c		
 0X1ACA98	MemcardMenu_Construct	76	memcard-memory/MemcardMenu_Construct.cpp		
-0X1ACAE8	MemcardMenu_PostLoad	76	memcard-memory/MemcardMenu_PostLoad.c		
-0X1ACB38	MemcardMenu_Reset	28	memcard-memory/MemcardMenu_Reset.c		
+0X1ACAE8	MemcardMenu_PostLoad	76	memcard-memory/MemcardMenu_PostLoad.cpp		
+0X1ACB38	MemcardMenu_Reset	28	memcard-memory/MemcardMenu_Reset.cpp		
 0X1ACB58	MemcardMenu_SetState	96	memcard-memory/MemcardMenu_SetState.cpp		
 0X1ACBB8	MemcardMenu_ClearState	96	memcard-memory/MemcardMenu_ClearState.cpp		
-0X1ACC18	MemcardMenu_SetDir	32	memcard-memory/MemcardMenu_SetDir.c		
+0X1ACC18	MemcardMenu_SetDir	32	memcard-memory/MemcardMenu_SetDir.cpp		
 0X1ACC38	func_001ACC38	72	memcard-memory/fun_001acc38.cpp		
 0X1ACC80	MemcardMenu_KindOfState	68	memcard-memory/MemcardMenu_KindOfState.cpp		
 0X1ACCC8	MemcardMenu_Update	788	memcard-memory/memcard_memory_1accc8.cpp	memcard-memory/memcard_memory_1accc8.cpp	MemcardMenu_Update
@@ -3823,16 +3823,16 @@ address	name	size	file	whole_file	symbol
 0X1DA858	Menu_UpdateStick	244	game/Menu_UpdateStick.cpp		
 0X1DA950	Menu_SetDialog	152	game/Menu_SetDialog.cpp		
 0X1DA9E8	Menu_ClearDialog	32	game/Menu_ClearDialog.cpp		
-0X1DAA08	GadgetMenu_Construct	60	game/GadgetMenu_Construct.c		
+0X1DAA08	GadgetMenu_Construct	60	game/GadgetMenu_Construct.cpp		
 0X1DAA48	GadgetMenu_Reset	44	game-stepguard/GadgetMenu_Reset.c		
-0X1DAA78	GadgetMenu_InitPage	24	game-stepguard/GadgetMenu_InitPage.c		
+0X1DAA78	GadgetMenu_InitPage	24	game-stepguard/GadgetMenu_InitPage.cpp		
 0X1DAA90	GadgetMenu_Update	452	game-stepguard/GadgetMenu_Update.cpp		
 0X1DAC58	GadgetMenu_DrawSlotLabels	452	game-stepguard/GadgetMenu_DrawSlotLabels.cpp		
 0X1DAE20	GadgetMenu_PgmeFind	56	game-stepguard/GadgetMenu_PgmeFind.cpp		
 0X1DAE58	FGadgetOnSale	80	game-stepguard/FGadgetOnSale.cpp		
 0X1DAEA8	FGadgetAcquired	144	game-stepguard/FGadgetAcquired.cpp		
 0X1DAF38	SetGadgetAcquired	216	game-stepguard/SetGadgetAcquired.cpp		
-0X1DB010	GadgetMenu_RefreshFlags	180	game-stepguard/GadgetMenu_RefreshFlags.c		
+0X1DB010	GadgetMenu_RefreshFlags	180	game-stepguard/GadgetMenu_RefreshFlags.cpp		
 0X1DB390	GadgetMenu_SelectGadget	252	game-stepguard/GadgetMenu_SelectGadget.cpp		
 0X1DB490	GadgetMenu_Open	144	game-stepguard/GadgetMenu_Open.c		
 0X1DB520	GadgetMenu_SetPage	648	game-stepguard/GadgetMenu_SetPage.cpp		
@@ -3874,7 +3874,7 @@ address	name	size	file	whole_file	symbol
 0X1DD888	func_001DD888	88	game-stepguard/fun_001dd888.cpp		
 0X1DD8E0	SelectLanguage	60	game-stepguard/SelectLanguage.cpp		
 0X1DD920	TitleMenu_Update	484	game-stepguard/TitleMenu_Update.cpp		
-0X1DDBD0	TitleMenu_SetDirection	32	game-stepguard/TitleMenu_SetDirection.c		
+0X1DDBD0	TitleMenu_SetDirection	32	game-stepguard/TitleMenu_SetDirection.cpp		
 0X1DDBF0	GetTitlePromptText	336	game-stepguard/GetTitlePromptText.cpp		
 0X1DDD40	SidEpisodeName	116	game-stepguard/SidEpisodeName.cpp		
 0X1DDDB8	GetEpisodeNameText	84	game-stepguard/GetEpisodeNameText.c		

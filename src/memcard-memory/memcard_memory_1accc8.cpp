@@ -57,10 +57,10 @@ extern "C" float g_2ddf0c;
 
 extern "C" void MemcardMenu_Update(MEMCARDMENU *self)
 {
-    MENUOBJECT *pobject = self->pobject;
-    if (pobject == 0 || pobject->field_0x58 != 2 || pobject->field_0x64 != 2 || FSwLoadBusy(&B_003DD490) != 0)
+    BLOT *pblot = self->pblot;
+    if (pblot == 0 || pblot->blots != 2 || pblot->field_0x64 != 2 || FSwLoadBusy(&B_003DD490) != 0)
         return;
-    if (g_2ddf0c - self->pobject->field_0x5C <= 0.1f)
+    if (g_2ddf0c - self->pblot->time <= 0.1f)
         return;
     {
         int kind = MemcardMenu_KindOfState(self);
