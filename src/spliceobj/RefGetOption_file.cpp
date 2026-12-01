@@ -351,7 +351,7 @@ void func_002014C8(s32 arg0, s32 arg1) {
         temp_v0 = B_002DD2E0 + 1;
         B_002DD2E0 = temp_v0;
         if (temp_v0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8_2014C8, 0x14, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8_2014C8, PAIR_SIZE, 0x2000, 0x10);
         }
         temp_v0_2 = B_002DD2E4 + 1;
         B_002DD2E4 = temp_v0_2;

@@ -4,6 +4,7 @@
 #ifndef __mips__
 #include <stdarg.h> /* host: SaveSprBuf reads its destinations through stdarg; retail walks the slots from __builtin_next_arg */
 #endif
+#include "splicesizes.h"
 #include "sly2.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
@@ -105,9 +106,9 @@ extern "C" SPRBUF B_003DD2C0[2] = {
 };
 // The counted static objects of the slot heaps' header: the first file to run creates each heap.
 #define SLOTHEAP_INIT(cls, count, heap, cb, c) struct cls { cls() { if (++count == 1) CreateSlotheapSwAlign(&heap, cb, c, 0x10); } }; static cls s_##cls;
-SLOTHEAP_INIT(SH0, B_002DD2E0, B_004520A8, 0x14, 0x2000)
-SLOTHEAP_INIT(SH1, B_002DD2E4, B_004520D0, 0x18, 0x800)
-SLOTHEAP_INIT(SH2, B_002DD2E8, B_004520F8, 0x28, 0x200)
-SLOTHEAP_INIT(SH3, B_002DD2EC, B_00452120, 0x1C, 0x800)
-SLOTHEAP_INIT(SH4, B_002DD2F0, B_00452148, 0xC, 0xC8)
-SLOTHEAP_INIT(SH5, B_002DD2F4, B_00452170, 0x14, 0x100)
+SLOTHEAP_INIT(SH0, B_002DD2E0, B_004520A8, PAIR_SIZE, 0x2000)
+SLOTHEAP_INIT(SH1, B_002DD2E4, B_004520D0, VARB_SIZE, 0x800)
+SLOTHEAP_INIT(SH2, B_002DD2E8, B_004520F8, FRAME_SIZE, 0x200)
+SLOTHEAP_INIT(SH3, B_002DD2EC, B_00452120, PROC_SIZE, 0x800)
+SLOTHEAP_INIT(SH4, B_002DD2F0, B_00452148, SIDEBAG_SIZE, 0xC8)
+SLOTHEAP_INIT(SH5, B_002DD2F4, B_00452170, METHOD_SIZE, 0x100)

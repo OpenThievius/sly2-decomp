@@ -236,7 +236,7 @@ void frame__static_initialization_and_destruction_0(s32 arg0, s32 arg1) {
         temp_v0_2 = B_002DD2E4 + 1;
         B_002DD2E4 = temp_v0_2;
         if (temp_v0_2 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0_127FE0, 0x18, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0_127FE0, VARB_SIZE, 0x800, 0x10);
         }
         temp_v0_3 = B_002DD2E8 + 1;
         B_002DD2E8 = temp_v0_3;
