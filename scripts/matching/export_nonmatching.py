@@ -88,6 +88,13 @@ def main():
     report = json.load(open(os.path.join('work', 'report.json')))
     swept = {address: (path, 'c' if path.endswith('.c') else 'c++') for address, _, _, path in json.load(open(arguments.sweep)) if path}
     jobs, functions, banned_dropped = [], {}, []
+    published_sources = {}
+    previous_rows = os.path.join(OUTPUT, 'MANIFEST.tsv')
+    if os.path.exists(previous_rows):
+        for line in open(previous_rows, encoding='utf-8').read().split('\n')[1:]:
+            columns = line.split('\t')
+            if len(columns) > 4 and os.path.exists(os.path.join(OUTPUT, columns[3])):
+                published_sources[int(columns[0], 16)] = (os.path.join(OUTPUT, columns[3]), 'c' if columns[3].endswith('.c') else 'c++')
     fragments = {int(row['address'], 16) for row in csv.DictReader(open(os.path.join('data', 'matching', 'functions.tsv'), encoding='utf-8'), delimiter='\t')
                  if row['status'] == 'fragment'}  # words between two functions: no source to publish for them
     for function in report['functions']:
@@ -98,7 +105,8 @@ def main():
         candidates = []
         hand = [(os.path.join('data', 'matching', 'src', 'fn', f'{address:06X}{extension}'), language)
                 for extension, language in (('.cpp', 'c++'), ('.c', 'c'))]
-        for candidate in [entry for entry in hand if os.path.exists(entry[0])] + ([swept[address]] if address in swept else []):
+        published = published_sources.get(address)  # a source that lives only in nonmatching/ (no hand draft): keep it, never delete it
+        for candidate in [entry for entry in hand if os.path.exists(entry[0])] + ([swept[address]] if address in swept else []) + ([published] if published else []):
             if scan(open(candidate[0], encoding='utf-8').read()):
                 banned_dropped.append(address)
             else:

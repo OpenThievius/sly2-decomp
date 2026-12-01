@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "ps2inline.h"
 
 extern s32 func_00234A20(s32 *parameter);
@@ -16,12 +17,11 @@ s32 func_00235518(s32 argument)
 
     enabled = ReadStatusRegister();
     enabled &= 0x10000;
+    value = 0x2B0000;
+    if (enabled == 0)
+        value = 0x80008008;
     parameter[1] = 1;
-    if (enabled == 0) {
-        parameter[5] = 0x80008008 - 0x5810;
-    } else {
-        parameter[5] = 0x2B0000 - 0x5810;
-    }
+    parameter[5] = value - 0x5810;
     parameter[2] = 0;
     semaphoreId = func_00234A20(parameter);
     if (semaphoreId < 0)
