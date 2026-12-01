@@ -3222,29 +3222,32 @@ class ViewHeaderTests(unittest.TestCase):
 
 
 class HostMenuTests(unittest.TestCase):
-    """BusyMenu's host branch (src/memcard-memory/memcard_memory_1accc8.cpp) built with clang on the host: every slot of the compiler's vtable runs the
-    function retail's table holds at that index, with the object as `this`, and the fields sit at the host layout."""
+    """The menus' host branches built with clang on the host (tests/host/menu_slots.cpp): each menu is built through its constructor and every slot of the
+    compiler's vtable runs the function retail's table holds at that index, with the object as `this`."""
+    BRANCHES = {'busy': 'src/memcard-memory/memcard_memory_1accc8.cpp', 'shop': 'src/game-stepguard/ShopMenu_Construct.cpp',
+                'job': 'src/game-stepguard/JobMenu_Construct.cpp', 'menu52d': 'src/game-stepguard/fun_001dd648.cpp'}
 
     @unittest.skipUnless(shutil.which('clang++'), 'needs clang++')
-    def test_every_slot_of_the_busy_menu_dispatches_to_its_retail_function(self):
+    def test_every_slot_of_every_host_menu_dispatches_to_its_retail_function(self):
         import subprocess
         root = os.path.dirname(HERE)
-        with open(os.path.join(root, 'src', 'memcard-memory', 'memcard_memory_1accc8.cpp'), encoding='utf-8') as handle:
-            text = handle.read()
-        start = text.index('#else\n#include <new>') + len('#else\n')
-        branch = text[start:text.index('#endif', start)]
-        with open(os.path.join(root, 'tests', 'host', 'busymenu_slots.cpp'), encoding='utf-8') as handle:
-            harness = handle.read().replace('//HOST_BRANCH', branch)
+        with open(os.path.join(root, 'tests', 'host', 'menu_slots.cpp'), encoding='utf-8') as handle:
+            harness = handle.read()
+        for name, path in self.BRANCHES.items():
+            with open(os.path.join(root, path), encoding='utf-8') as handle:
+                text = handle.read()
+            start = text.index('#else\n#include <new>') + len('#else\n')
+            harness = harness.replace(f'//BRANCH {name}', text[start:text.index('#endif', start)])
         with tempfile.TemporaryDirectory() as folder:
-            source, program = os.path.join(folder, 'busymenu.cpp'), os.path.join(folder, 'busymenu')
+            source, program = os.path.join(folder, 'menus.cpp'), os.path.join(folder, 'menus')
             with open(source, 'w', encoding='utf-8') as handle:
                 handle.write(harness)
             built = subprocess.run(['clang++', '-std=gnu++98', '-w', '-I', os.path.join(root, 'include'), '-I', os.path.join(root, 'data', 'matching', 'include'),
                                     '-include', 'types.h', source, '-o', program], capture_output=True, text=True)
-            self.assertEqual(built.returncode, 0, built.stderr[-800:])
+            self.assertEqual(built.returncode, 0, built.stderr[-1200:])
             ran = subprocess.run([program], capture_output=True, text=True)
             self.assertEqual(ran.returncode, 0, ran.stdout)
-            self.assertIn('all slots dispatch', ran.stdout)
+            self.assertIn('all menus dispatch', ran.stdout)
 
 
 class StatusTests(unittest.TestCase):

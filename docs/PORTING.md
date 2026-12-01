@@ -240,20 +240,26 @@ it is called directly now. `StartupJmt__Fv` took the collector's screen list as 
 - **`INCLUDE_ASM`.** Off `__mips__` it expands to a typedef, not to assembler text: a whole file with unmatched functions compiles on a host with those
   functions absent (`InitEmitb_file.cpp` has 11, so its explosion records and `expl__static_initialization_and_destruction_0` are now reachable).
 
-### The busy menu as a real class (2026-12-01, issue 91)
+### The menus as real classes (2026-12-01, issue 91)
 
-The first of the menus (`BusyMenu`, entry 127, the port's stop in `BusyMenu_Update`). Part 1 of the menu change:
+The menus store retail's vtable by hand into a flat view, so a host object has no virtual dispatch and its fields sit at retail's offsets. Four of the six are real
+classes on a host now: `BusyMenu` (entry 127, the port's stop in `BusyMenu_Update`), `ShopMenu`, `JobMenu` and the 0x52D menu (`func_001DD648`; entry 161).
 
 - **The base layer is typed over `MENU`**: `Menu_Construct`, `Menu_ResetState`, `Menu_SetDialog` (it declared its own `struct MENU` at hard-coded offsets), `Menu_PostLoad` (a C
-  source) and `CGc_PushScreen`/`CGc_PopScreen` (they took the menu as an `s32`, which truncates a host pointer). `Menu_ResetState` keeps retail's word indexing on MIPS
-  (a member access lets gcc 2.95 hoist the load of `g_2ddf0c`, 6 words off) and uses the typed members on a host.
-- **`BUSYMENU`**, a host-only class in `memcard_memory_1accc8.cpp`: the compiler emits its vtable and each slot calls the function retail's table (`D_002D36D0`) holds at that
-  index, with the object as `this`. `BusyMenu_Construct(MENU *)` places it in the global's storage. **A host `MENU` is 88 bytes (retail's is 0x40): the storage behind
-  `B_002E65A0` must be at least that.** `tests/host/busymenu_slots.cpp` builds the branch with clang and checks all 14 slots.
+  source), `CGc_PushScreen`/`CGc_PopScreen` (they took the menu as an `s32`, which truncates a host pointer), `Menu52D_SetDirection` and `JobMenu_InitPage` (it read a
+  `char *` at offsets). `Menu_ResetState` and `JobMenu_InitPage` keep retail's offsets on MIPS (with members gcc 2.95 hoists a load of `g_2ddf0c` and the functions are 6 and 8 words
+  off) and use the typed members on a host. `Menu_Reset` is `extern "C"` now: the C pass-throughs `ShopMenu_Reset` and `JobMenu_Reset` call it by that name.
+- **`include/menuhost.h`** (off `__mips__` only) lists the ten slots every menu's retail table shares (1 to 6 and 8 to 11) as `HOST_MENU_SHARED_SLOTS`. Each menu's constructor has a host
+  branch: a class that derives from the menu, lists those and overrides slots 7 (Update), 12 (PostLoad), 13 (Reset) and 14 (SetDirection), placed in the global's storage with `new`.
+  The compiler emits its vtable and each slot calls the function retail's table holds at that index, with the object as `this`.
+- **Sizes.** A host `MENU` is 88 bytes (retail's is 0x40) and the derived menus grow with it: the storage behind each menu global must be `sizeof` of the host class
+  (`SHOPMENU` and `JOBMENU` are typed; the constructors take the object, they do not allocate).
 - **`BASIC` and `MENU` virtuals** have trapping inline bodies off `__mips__` (`SLY2_HOST_TRAP` in `lo.h`), so a host class that derives from them can emit a vtable: a slot nobody
   overrides crashes with its name in the backtrace instead of failing to link. The MIPS declarations are unchanged.
+- **`tests/host/menu_slots.cpp`** builds the four host branches with clang and checks that every one of the 14 slots of each menu reaches the right function with the object as `this`.
 
-The other menus (`MemcardMenu` in the same entry, the five of `StaticInitMenus`, the three `OBJ` globals) still store their vtables by hand into the flat `MENUVIEW`; the same recipe applies.
+Still flat (part 3): `GadgetMenu` (`GADGETMENU`, 11 sources) and `MemcardMenu` (`MEMCARDMENU`, 10) keep their fields in flat structs, `TitleMenu_Update` reads the memory card and pause
+menus through them, and the three `OBJ` globals of `StaticInitMenus` (`D_002D8668`, `D_002D37D0`, `D_002CA490`) are plain records that get their vtable as data.
 
 ## On the port's side
 
