@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "button.h"
+#include "pmfarg.h"
 #include "clock.h"
 #include "sly.h"
 #include "oxa.h"
@@ -14,7 +15,7 @@ extern "C" {
 void UpdateSo(void);
 void SetButtonButtons(BUTTON *, unsigned);
 int FCheckButtonObject(BUTTON *, SO *);
-void QueueSwCallbackOnce(SW *, BUTTON *, u64, int);
+void QueueSwCallbackOnce(SW *, BUTTON *, PMFARG, int);
 }
 extern SLY *g_2e1e40; /* the player */
 extern "C" void UpdateButton(BUTTON *button)
@@ -66,7 +67,7 @@ extern "C" void UpdateButton(BUTTON *button)
                     SO *psoOther = pxp->axpd[1 - side].psoRoot;
                     if (pxp->axpd[side].pso == button && FCheckButtonObject(button, psoOther)) {
                         button->ptarget = psoOther;
-                        QueueSwCallbackOnce(&B_003DD490, button, RO_002A4E80.v, 0);
+                        QueueSwCallbackOnce(&B_003DD490, button, PMF_ARG(RO_002A4E80, RO_002A4E80.v), 0);
                         buttons = button->btn.buttons;
                         goto done;
                     }

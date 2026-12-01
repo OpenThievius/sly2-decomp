@@ -23,7 +23,7 @@ void func_001ACC38(MENU *, int);
 int BusyMenu_FShowing(void *);
 void BusyMenu_Hide(void *);
 void MemcardMenu_SetState(MENU *, int);
-void CreateMemcardThread__FP7MEMCARDii(MEMCARD *, s64);
+void CreateMemcardThread__FP7MEMCARDii(MEMCARD *, MCPMFARG);
 CRef RefGetGameSaveValue(void *, void *);
 void ResetSaveKeepingOptions(SLOT *, int);
 int CompareSaves__FP4SAVET0(MCFILEINFO *, MCFILEINFO *);
@@ -47,10 +47,10 @@ void SetSaveState(SAVE *psave, int nState)
     switch (nState) {
     case 0:
     case 1:
-        CreateMemcardThread__FP7MEMCARDii(&psave->mc, g_2a6ba0.v);
+        CreateMemcardThread__FP7MEMCARDii(&psave->mc, MCPMF_ARG(g_2a6ba0));
         break;
     case 3:
-        CreateMemcardThread__FP7MEMCARDii(&psave->mc, g_2a6ba8.v);
+        CreateMemcardThread__FP7MEMCARDii(&psave->mc, MCPMF_ARG(g_2a6ba8));
         break;
     case 6:
         psave->pslotNewest = &psave->aslot[0];

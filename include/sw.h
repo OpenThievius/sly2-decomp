@@ -49,6 +49,15 @@ struct LEVELID {
     /* 0x3C */ s32 field_0x3C;
 };
 
+/* A root slot, 0x14 bytes (SW::slotheapRoot hands them out, Sw_Construct: slots of 0x14): the entry of the world's two root
+   lists (dlRoot: InitDl ibDle 4, dlRootNext: InitDl ibDle 0xC). LO::proot points at it. func_00147F40 reads the object at 0 of
+   each entry it walks in dlRoot; SetLoGrfzon reads it through LO::prootEntry. */
+struct ROOT {
+    /* 0x0 */ struct LO *plo;   /* the root object: func_00147F40, SetLoGrfzon */
+    /* 0x4 */ DLE dleRoot;      /* the link of SW::dlRoot (Sw_Construct ibDle 4) */
+    /* 0xC */ DLE dleRootNext;  /* the link of SW::dlRootNext (Sw_Construct ibDle 0xC) */
+};
+
 /* A level load request (SetSwLoadRequest copies one, 0x4C bytes, into the world). func_00165280 and func_0020E180 test and set
    bits 4 and 8 of its first word; func_00165280 also writes 0x44 and 0x48. */
 struct LOADREQ {
@@ -119,7 +128,10 @@ struct SW : BASIC {
     /* 0x398C */ SLOTHEAP slotheapRoot; /* the root slots (LO::proot): func_001A53A0 allocates one, func_001A53E0 frees it (B_003E0E1C, B_003DD4BC +
                                           0x3960); Sw_Construct: slots of 0x14 bytes, 0x100 per block */
     /* 0x39A4 */ void *field_0x39A4; /* RetractSwRoot: set to the root it moves when null */
-    u8 unknown_0x39A8[0x28];
+    /* 0x39A8 */ s32 grfzonPass;  /* func_00147F40: the camera's zone mask (CM::field_0x14) at the last restart of the root pass */
+    u8 unknown_0x39AC[0x4];
+    /* 0x39B0 */ QW posCameraPass; /* func_00147F40: the camera's position at the last restart of the root pass */
+    /* 0x39C0 */ QW posFocusPass;  /* func_00147F40: the focus object's position (or the camera's) at that restart */
     /* 0x39D0 */ struct DCB *adcb; /* the object callback pool PdcbAllocSw hands out from (12-byte entries); func_0020E740 empties it */
     /* 0x39D4 */ s32 cdcb;         /* PdcbAllocSw: the next free entry */
     /* 0x39D8 */ struct OPTSET *aoptset; /* the option-set pool func_00210120 hands out from (12-byte entries); func_0020E740 empties it */
@@ -367,6 +379,12 @@ SLY2_OFFSET_CHECK(SW, cclueFound, 0x4764);
 SLY2_OFFSET_CHECK(SW, aslOid, 0x38);
 SLY2_OFFSET_CHECK(SW, aslCid, 0x3038);
 SLY2_OFFSET_CHECK(SW, field_0x39A4, 0x39A4);
+SLY2_OFFSET_CHECK(SW, grfzonPass, 0x39A8);
+SLY2_OFFSET_CHECK(SW, posCameraPass, 0x39B0);
+SLY2_OFFSET_CHECK(SW, posFocusPass, 0x39C0);
+SLY2_SIZE_CHECK(ROOT, 0x14);
+SLY2_OFFSET_CHECK(ROOT, dleRoot, 0x4);
+SLY2_OFFSET_CHECK(ROOT, dleRootNext, 0xC);
 SLY2_OFFSET_CHECK(SW, adcb, 0x39D0);
 SLY2_OFFSET_CHECK(SW, coptset, 0x39DC);
 SLY2_OFFSET_CHECK(SW, pploPostLoadBegin, 0x39E0);

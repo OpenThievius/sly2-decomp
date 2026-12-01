@@ -29,7 +29,6 @@ TABLE = os.path.join(ROOT, 'config', 'us', 'host_syntax.tsv')
 # Headers that cannot compile on a host by design: the C views say so with an #error, the helper headers hold MIPS and VU0 inline assembly.
 HEADERS_NOT_HOST = {
     'ambview.h', 'bentleyview.h', 'blipview.h', 'guardview.h', 'jtview.h', 'slyview.h', 'soview.h', 'swview.h',
-    'ps2inline.h', 'vu0inline.h', 'vu0class.h',
 }
 SKIPPED_DIRECTORIES = ('src/data/', 'src/rodata/')  # generated data tables: no code
 FLAGS = ['-fsyntax-only', '-w', '-ferror-limit=1', '-I', 'include', '-I', 'data/matching/include']

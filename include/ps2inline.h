@@ -10,7 +10,7 @@
 #ifndef SLY2_PS2INLINE_H
 #define SLY2_PS2INLINE_H
 #include "types.h"
-
+#ifdef __mips__ /* the PS2 build: the helpers below; a host (no __mips__) gets their plain C forms after the #else */
 /* lane 0 (x) of a quadword as a float: mtc1 reads the register's low word */
 static inline float LaneX(QW q)
 {
@@ -251,4 +251,217 @@ static inline void MultiplyUnsignedWide(u32 left, u32 right, u32 *high, u32 *low
     *low = lowWord;
 }
 
+#else /* !__mips__ */
+/* Host forms (a port's build: 64-bit, no __mips__). Plain C with the same names and the same results, never compiled into the PS2 image.
+   A QW is a 128-bit integer whose word i is bits 32*i to 32*i+31 (lane x is word 0, w is word 3), as in an EE register, so the lanes are read
+   with shifts and the result does not depend on the host's byte order. A float that the PS2 code holds in a general register is there
+   sign-extended to 64 bits (mfc1 and lw do it); the MMI forms below keep that, so the words they copy from it are retail's. Bits the PS2 leaves
+   as whatever the register held (the upper 64 bits after mfc1 or lw) are 0 here. Float arithmetic is the host's IEEE single precision:
+   the PS2 FPU has no denormals, infinities or NaNs and rounds toward zero, so the lowest bit can differ. */
+
+static inline u32 HostWordOfQuad(QW quad, int index)
+{
+    return (u32)((u128)quad >> (32 * index));
+}
+
+static inline QW HostQuadFromWords(u32 word0, u32 word1, u32 word2, u32 word3)
+{
+    return (QW)((u128)word0 | ((u128)word1 << 32) | ((u128)word2 << 64) | ((u128)word3 << 96));
+}
+
+static inline float HostFloatFromBits(u32 bits)
+{
+    float value;
+    __builtin_memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+static inline u32 HostBitsFromFloat(float value)
+{
+    u32 bits;
+    __builtin_memcpy(&bits, &value, sizeof(bits));
+    return bits;
+}
+
+/* the upper word of a 32-bit value sign-extended to 64 bits, as mfc1 and lw leave it in an EE general register */
+static inline u32 HostSignWord(u32 word)
+{
+    return (word & 0x80000000u) ? 0xFFFFFFFFu : 0u;
+}
+
+/* lane x as a float */
+static inline float LaneX(QW q)
+{
+    return HostFloatFromBits(HostWordOfQuad(q, 0));
+}
+
+/* lane z as a float */
+static inline float LaneZ(QW q)
+{
+    return HostFloatFromBits(HostWordOfQuad(q, 2));
+}
+
+/* word 2 (lane z) as a 32-bit word */
+static inline u32 LaneWordZ(QW q)
+{
+    return HostWordOfQuad(q, 2);
+}
+
+/* lane z as a float (on the PS2 held in a general register first) */
+static inline float LaneZInGeneralRegister(QW q)
+{
+    return HostFloatFromBits(HostWordOfQuad(q, 2));
+}
+
+/* lane y as a float (prot3w puts word 1 low) */
+static inline float LaneYInGeneralRegister(QW q)
+{
+    return HostFloatFromBits(HostWordOfQuad(q, 1));
+}
+
+/* the square root of a float. The PS2 FPU's sqrt.s of a negative number gives the root of its magnitude (and sets a flag), so the host takes
+   the root of |x| too, never a NaN */
+static inline float Sqrt(float x)
+{
+    return __builtin_sqrtf(__builtin_fabsf(x));
+}
+
+/* a 32-bit word's bits as a float */
+static inline float FloatFromWord(u32 word)
+{
+    return HostFloatFromBits(word);
+}
+
+/* prot3w: words (1, 2, 0, 3) of q in words 0 to 3 */
+static inline QW RotateWords3(QW q)
+{
+    return HostQuadFromWords(HostWordOfQuad(q, 1), HostWordOfQuad(q, 2), HostWordOfQuad(q, 0), HostWordOfQuad(q, 3));
+}
+
+/* pextlw of two floats held in general registers: low, high, then their sign-extension words */
+static inline QW InterleaveLowWords(float high, float low)
+{
+    u32 highBits = HostBitsFromFloat(high);
+    u32 lowBits = HostBitsFromFloat(low);
+    return HostQuadFromWords(lowBits, highBits, HostSignWord(lowBits), HostSignWord(highBits));
+}
+
+/* pcpyld: low's low doubleword, then high's (the float and its sign-extension word) */
+static inline QW JoinLowDoublewords(float high, QW low)
+{
+    u32 highBits = HostBitsFromFloat(high);
+    return HostQuadFromWords(HostWordOfQuad(low, 0), HostWordOfQuad(low, 1), highBits, HostSignWord(highBits));
+}
+
+/* lanes x, y, z from three floats; word 3 is z's sign-extension word, as retail's mfc1 and pcpyld leave it (0 for z >= 0, all ones
+   otherwise: a NaN pattern, so the lane is not a number to read) */
+static inline QW VectorFromFloats3(float x, float y, float z)
+{
+    u32 zBits = HostBitsFromFloat(z);
+    return HostQuadFromWords(HostBitsFromFloat(x), HostBitsFromFloat(y), zBits, HostSignWord(zBits));
+}
+
+/* pand: the 128-bit AND */
+static inline QW QuadAnd(QW first, QW second)
+{
+    return first & second;
+}
+
+/* mfc1 into a quadword: the float in word 0, its sign-extension in word 1, the upper 64 bits 0 (on the PS2 what the register held) */
+static inline QW QuadFromFloat(float value)
+{
+    u32 bits = HostBitsFromFloat(value);
+    return HostQuadFromWords(bits, HostSignWord(bits), 0, 0);
+}
+
+/* sync: a full memory fence on the host (the PS2 code uses it before reading what DMA or an interrupt handler wrote) */
+static inline void MemoryBarrier(void)
+{
+    __sync_synchronize();
+}
+
+/* ei: no interrupts to enable on a host; a port's platform layer replaces the handlers that call it. Does nothing */
+static inline void EnableInterrupts(void)
+{
+}
+
+/* the scheduling helpers emit nothing on the PS2 either: nothing to do, and x is unchanged */
+static inline void SchedulingBarrier(void)
+{
+}
+
+#define REGISTER_FENCE(variable) ((void)(variable))
+#define REGISTER_FENCE_FLOAT(variable) ((void)(variable))
+
+/* mfc0 Status: a host has no COP0. Returns 0: interrupts read as off (EIE clear), so the libkernel wrappers neither disable nor re-enable them */
+static inline u32 ReadStatusRegister(void)
+{
+    return 0;
+}
+
+/* $gp: a host has no global pointer register and its callbacks reach their globals directly, so the switch does nothing. The saved value
+   read back is 0, and writing it back does nothing either */
+static inline u32 SwapGlobalPointer(const u32 *source)
+{
+    (void)source;
+    return 0;
+}
+
+static inline void LoadGlobalPointer(const u32 *source)
+{
+    (void)source;
+}
+
+static inline u32 SwapGlobalPointerFromRegister(u32 value)
+{
+    (void)value;
+    return 0;
+}
+
+static inline u32 ReadGlobalPointer(void)
+{
+    return 0;
+}
+
+static inline void WriteGlobalPointer(u32 value)
+{
+    (void)value;
+}
+
+static inline u32 SwapGlobalPointerClobber(const u32 *source)
+{
+    (void)source;
+    return 0;
+}
+
+static inline u32 SwapGlobalPointerFromRegisterClobber(u32 value)
+{
+    (void)value;
+    return 0;
+}
+
+static inline void LoadGlobalPointerClobber(const u32 *source)
+{
+    (void)source;
+}
+
+static inline u32 ReadGlobalPointerClobber(void)
+{
+    return 0;
+}
+
+static inline void WriteGlobalPointerClobber(u32 value)
+{
+    (void)value;
+}
+
+/* multu: the 64-bit product of two unsigned words, split in its high and low words */
+static inline void MultiplyUnsignedWide(u32 left, u32 right, u32 *high, u32 *low)
+{
+    unsigned long long product = (unsigned long long)left * right; /* not u64: long is 32 bits on some hosts */
+    *high = (u32)(product >> 32);
+    *low = (u32)product;
+}
+
+#endif /* __mips__ */
 #endif

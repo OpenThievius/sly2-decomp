@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "splicesizes.h"
 struct Links255438 {
     unsigned prevIndex : 13;
     unsigned prevPool : 2;
@@ -10,7 +11,9 @@ struct Links255438 {
 struct PairNode255438 {
     int pad0;
     Links255438 links;
-    int pad8[4];
+    /* to the slot size of B_004520D0 (splicesizes.h): retail's under __mips__, the host node's on a host, so `chunk[pool] + index` steps by
+       the heap's own slot */
+    char pad8[VARB_SIZE - 8];
 };
 extern "C" {
 extern PairNode255438 *B_002DD290;

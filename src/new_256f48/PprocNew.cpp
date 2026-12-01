@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "sw.h"
+/* CProc (splicenodes.h): the frame at 0x8, the formals at 0x14 and the code at 0x18 are pointers, typed so on a host too */
 struct PROC {
     u8 unknown_0x0[0x8];
-    s32 frame;
+    struct CFrame *frame;
     u8 unknown_0xC[0x8];
-    s32 params;
-    s32 body;
+    struct CPair *params;
+    struct CPair *body;
 };
 extern "C" {
 void *PvAllocSlotheapImpl(SLOTHEAP *);

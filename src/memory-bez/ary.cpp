@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail 0x116CA0-0x117030: one source file, ending at constructor 5 of the list at 0x2C85C0 (config/us/whole_files.tsv).
 // The functions in retail order; the bodies are the matched sources of src/MANIFEST.tsv, the rest come from assembly.
+#include "splicesizes.h"
 #include "include_asm.h"
 
 extern "C" int memcmp(const void *, const void *, unsigned int);
@@ -114,12 +115,12 @@ void func_00116ED8(int arg0, int arg1)
         temp_v0 = B_002DD2E0 + 1;
         B_002DD2E0 = temp_v0;
         if (temp_v0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, 0x14, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         temp_v0_2 = B_002DD2E4 + 1;
         B_002DD2E4 = temp_v0_2;
         if (temp_v0_2 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, 0x18, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         temp_v0_3 = B_002DD2E8 + 1;
         B_002DD2E8 = temp_v0_3;
@@ -129,17 +130,17 @@ void func_00116ED8(int arg0, int arg1)
         temp_v0_4 = B_002DD2EC + 1;
         B_002DD2EC = temp_v0_4;
         if (temp_v0_4 == 1) {
-            CreateSlotheapSwAlign(&B_00452120, 0x1C, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         temp_v0_5 = B_002DD2F0 + 1;
         B_002DD2F0 = temp_v0_5;
         if (temp_v0_5 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, 0xC, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         temp_v0_6 = B_002DD2F4 + 1;
         B_002DD2F4 = temp_v0_6;
         if (temp_v0_6 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, 0x14, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

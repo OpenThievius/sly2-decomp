@@ -252,7 +252,9 @@ struct JT : STEP {
     /* 0x10D0 */ f32 field_0x10D0; /* func_00140750: eased by slot 98's result, spawns the hit effect at 1 */
     /* 0x10D4 */ f32 field_0x10D4; /* InitJt sets 1 */
     /* 0x10D8 */ f32 field_0x10D8; /* InitJt sets 1 */
-    /* 0x10DC */ sptr field_0x10DC; /* a STEPGUARD address: SetJtFocus (JT slot 95) stores pguardNear in it; bevy_player_input_from_pad_cm; func_001431D0 takes its goal stack */
+    /* 0x10DC */ struct STEPGUARD *field_0x10DC; /* the focused guard: SetJtFocus (JT slot 95) stores pguardNear in it, func_00208E70 compares it with
+                                                  a STEPGUARD, ChooseJtCaneSwing and func_001431D0 take its goal stack, HandleSlyMessage passes it to
+                                                  func_001F1E20 (STEPGUARD *) and func_00205458 (STEPGUARD *) */
     /* 0x10E0 */ s32 fFocusBusy; /* UpdateJtFocus (which calls slot 95, so holds a JT) */
     /* 0x10E4 */ s32 focusKind; /* InitJt sets -1; UpdateBinocHud */
     /* 0x10E8 */ struct STEPGUARD *pguardBest; /* SetJtFocus (JT slot 95) stores pguardBest in it */

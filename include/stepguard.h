@@ -79,7 +79,8 @@ struct STEPGUARD : STEP {
     /* 0x380 */ u8 field_0x380[0x8]; /* func_00208E70 passes its address to FCheckLm for level 1 */
     /* 0x388 */ f32 field_0x388; /* func_00208E70: alert level 1 range */
     /* 0x38C */ struct BASIC *pbasicAlert; /* func_00208540 (the object its alert is made for), func_00208E70, GoalBrain_Update */
-    /* 0x390 */ s32 field_0x390; /* OnGuardRemove (27) */
+    /* 0x390 */ struct LO *field_0x390; /* the object the guard keeps picking while it is active (grfo bit 60): func_002082D0 and
+                                             func_0014B290 read its grfo and return it; OnGuardRemove (27) clears it */
     /* 0x394 */ s32 cgroup; /* UpdateGuardSensor draft (nonmatching) */
     /* 0x398 */ s32 agroup[3]; /* UpdateGuardSensor draft */
     /* 0x3A4 */ s32 csensed; /* UpdateGuardSensor draft */

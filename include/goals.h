@@ -65,7 +65,9 @@ union VECTORQW { QW q; f32 f[4]; };
 
 /* A command of the brain (0x70 bytes): GoalBrain_SetCommand switches on its type and copies its arguments to the goal it starts */
 struct GOALCMDARGS {
-    /* 0x0 */ sptr arg;             /* the command's object or id */
+    /* 0x0 */ void *arg;            /* the command's object, of a type each command picks: an LO (GoalBrain_SetCommand's
+                                       ptarget commands, func_00208E70), an SO (command 0xB1's psoHeld), a GOAL (SetSearchGoal),
+                                       a HITFX (GoalBrain_Update, command 2) or a script (command 5, SetGuardScript) */
     /* 0x4 */ f32 argf;             /* command 18 */
     u8 unknown_0x8[0x4];
     /* 0xC */ u32 grfHit;           /* as GOALHIT::args: GoalHit_Activate tests 0x40000, func_001796D0 picks the animation from it */

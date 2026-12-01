@@ -2895,6 +2895,7 @@ address	name	size	file	whole_file	symbol
 0X19F3C8	func_0019F3C8	32	new_19e110/new_19e110_19f0a8.cpp	new_19e110/new_19e110_19f0a8.cpp	func_0019F3C8
 0X19F3E8	func_0019F3E8	8	new_19e110/fun_0019f3e8.c		
 0X19F3F0	func_0019F3F0	8	new_19e110/fun_0019f3f0.c		
+0X19F3F8	func_0019F3F8	324	new_19e110/fun_0019f3f8.cpp		
 0X19F540	WarpJtToPoint	76	transition/WarpJtToPoint.cpp		
 0X19F590	WarpJtToSafePoint	572	transition-jp/WarpJtToSafePoint.cpp		
 0X19F7D0	ScoreSafePoint	808	jp/ScoreSafePoint.cpp		
@@ -3788,6 +3789,7 @@ address	name	size	file	whole_file	symbol
 0X1D8B20	func_001D8B20	240	new_1d7780/SnapshotSaveData_file.cpp	new_1d7780/SnapshotSaveData_file.cpp	func_001D8B20
 0X1D8C10	PvFindSaveVarPath	184	new_1d7780/SnapshotSaveData_file.cpp	new_1d7780/SnapshotSaveData_file.cpp	PvFindSaveVarPath
 0X1D8CC8	PpathConcatStack	184	new_1d7780/SnapshotSaveData_file.cpp	new_1d7780/SnapshotSaveData_file.cpp	PpathConcatStack
+0X1D8D80	ResetSaveKeepingOptions	628	new_1d7780/SnapshotSaveData_file.cpp	new_1d7780/SnapshotSaveData_file.cpp	ResetSaveKeepingOptions
 0X1D9280	StaticInitSlotheaps_1d9280	308	new_1d7780/SnapshotSaveData_file.cpp	new_1d7780/SnapshotSaveData_file.cpp	StaticInitSlotheaps_1d9280
 0X1D93B8	GlobalCtorSlotheaps_1d93b8	32	new_1d7780/SnapshotSaveData_file.cpp	new_1d7780/SnapshotSaveData_file.cpp	GlobalCtorSlotheaps_1d93b8
 0X1D93D8	StartupJmt__Fv	44	jump/StartupJmt__Fv.cpp		

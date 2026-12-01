@@ -21,24 +21,25 @@ void PredictXfTransform(XF *, XF *, MATRIX4 *, int, float);
 
 QW func_0019F3F8(JT *pjt, AIMTARGET *paim, float dt)
 {
-    struct { QW aim; MATRIX4 mat; QW local; } frame;
+    struct { QW aim; MATRIX4 mat; } frame;
+    QW local;
     XF *pxf;
     if (paim->ptgtdef != 0) {
         paim->ptgtdef->GetIndicatorPos(pjt, &frame.aim, 0, *(float *)&paim->pos);
         pxf = (XF *)paim->plo->Slot32(0);
-        frame.local = ConvertXfPos(0, pxf, frame.aim);
+        local = ConvertXfPos(0, pxf, frame.aim);
     } else {
         pxf = 0;
         if (paim->ppxfFixed != 0)
             pxf = *paim->ppxfFixed;
-        frame.local = paim->pos;
+        local = paim->pos;
     }
     QW posWorld;
     if (pxf != 0 && dt > 0.0f) {
         PredictXfTransform(pxf, 0, &frame.mat, 0, dt);
-        posWorld = TransformPoint(frame.local, frame.mat.row[0], frame.mat.row[1], frame.mat.row[2], frame.mat.row[3]);
+        posWorld = TransformPoint(local, frame.mat.row[0], frame.mat.row[1], frame.mat.row[2], frame.mat.row[3]);
     } else {
-        posWorld = VectorFromQuad(ConvertXfPos(pxf, 0, frame.local));
+        posWorld = VectorFromQuad(ConvertXfPos(pxf, 0, local));
     }
     if (paim->ptgtdef == 0)
         posWorld = VectorSub(posWorld, pjt->posLocal);

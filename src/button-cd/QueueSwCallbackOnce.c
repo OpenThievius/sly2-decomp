@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "swview.h"
 
+#ifdef __mips__
 /* The switch message key: an 8-byte struct of halfwords, passed by value in one 64-bit register. */
 typedef struct SwKey {
     short kind;
@@ -47,3 +48,27 @@ void QueueSwCallbackOnce(struct SWVIEW *psw, int fn, SwKey key, int arg)
     }
     QueueSwCallback(psw, fn, key, arg);
 }
+#else
+#include "swcb.h"
+
+/* On a host the entry holds the whole PMF (swcb.h): the callback arrives as the constant's address. */
+void QueueSwCallback(struct SWVIEW *psw, void *plo, PMFARG pmf, int arg);
+
+void QueueSwCallbackOnce(struct SWVIEW *psw, void *plo, PMFARG pmfArg, int arg)
+{
+    const PMF *pmf = (const PMF *)pmfArg;
+    struct CB *callback;
+
+    for (callback = psw->pcbFirst; callback != 0; callback = callback->pnext) {
+        if (callback->plo == plo && callback->pmf.index == pmf->index) {
+            if ((callback->pmf.index != -1 && callback->pmf.pfn_or_delta2.delta2 == pmf->pfn_or_delta2.delta2)
+                    || callback->pmf.pfn_or_delta2.pfn == pmf->pfn_or_delta2.pfn) {
+                if (callback->nArg == arg) {
+                    return;
+                }
+            }
+        }
+    }
+    QueueSwCallback(psw, plo, pmfArg, arg);
+}
+#endif

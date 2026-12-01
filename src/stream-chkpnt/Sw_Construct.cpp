@@ -1,4 +1,6 @@
 #include "sw.h"
+#include "swcb.h"
+#include "swheaps.h"
 /* What Sw_Construct writes outside SW's declared fields: the vtable pointer it sets by hand (as a compiler-made constructor
    would). */
 struct SWCTORVIEW {
@@ -18,48 +20,48 @@ SW *Sw_Construct(SW *this_)
     this_->pframe = 0;
     this_->psidebag = 0;
     ((SWCTORVIEW *)this_)->vtable = D_002DC018;
-    CreateSlotheapSwAlign(&this_->slotheapRoot, 0x14, 0x100, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapTimedcall, 0x14, 0x100, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapCb, 0x14, 0x100, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapSubscriber, 0xC, 0x200, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapOxa, 0x80, 0x300, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapOx, 0x14, 0x400, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapMq, 0xC0, 0x100, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapAsega, 0x60, 0x100, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapAct, 0x80, 0x400, 0x10);
-    CreateSlotheapSwAlign(&this_->field_0x3DC4, 0x14, 8, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapSma, 0x50, 0x80, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapRoot, ROOT_SIZE, 0x100, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapTimedcall, TIMEDCALL_SIZE, 0x100, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapCb, CB_SIZE, 0x100, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapSubscriber, SUBSCRIBER_SIZE, 0x200, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapOxa, OXA_SIZE, 0x300, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapOx, OX_SIZE, 0x400, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapMq, XP_SIZE, 0x100, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapAsega, ASEGA_SIZE, 0x100, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapAct, ACT_SLOT_SIZE, 0x400, 0x10);
+    CreateSlotheapSwAlign(&this_->field_0x3DC4, PARTLINK_SIZE, 8, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapSma, SMA_SIZE, 0x80, 0x10);
     this_->field_0x3E00 = 0x80000000;
     CreateSlotheapSwAlign(&this_->field_0x3E44, 0x30, 0x40, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapHitfx, 0x60, 0x40, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapRipg, 0x1B0, 0x10, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapHitfx, HITFX_SIZE, 0x40, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapRipg, RIPG_SIZE, 0x10, 0x10);
     int cb = func_001CF5C8();
-    CreateSlotheapSwAlign(&this_->slotheapRip, (cb != 0) ? cb : 0xF0, 0x80, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapBlipg, 0x460, 0x28, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapBlip, 0x10C0, 0x80, 0x40);
+    CreateSlotheapSwAlign(&this_->slotheapRip, (cb != 0) ? cb : RIP_SIZE, 0x80, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapBlipg, BLIPG_SIZE, 0x28, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapBlip, BLIP_SIZE, 0x80, 0x40);
     CreateSlotheapSwAlign(&this_->slotheapBlipSp, 0x560, 8, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapPcmd, 0x1C, 0x200, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapSeqnode, 0xF0, 0x20, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapXa, 0x10, 0x10, 0x10);
-    CreateSlotheapSwAlign(&this_->slotheapWkr, 0x60, 0x20, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapXa, XA_SIZE, 0x10, 0x10);
+    CreateSlotheapSwAlign(&this_->slotheapWkr, WKR_SIZE, 0x20, 0x10);
     CreateSlotheapSwAlign(&this_->field_0x413C, 0x30, 0x10, 0x10);
     CreateSlotheapSwAlign(&this_->field_0x4648, 0x40, 0x10, 0x10);
     CreateSlotheapSwAlign(&this_->field_0x4660, 0xD0, 0x10, 0x10);
     InitDl__FP2DLi(&this_->field_0x10, 0x24);
-    InitDl__FP2DLi(&this_->dlRoot, 4);
-    InitDl__FP2DLi(&this_->dlRootNext, 0xC);
-    InitDl__FP2DLi(&this_->dlOxa, 0x48);
-    InitDl__FP2DLi(&this_->dlOxaWorld, 0x40);
-    InitDl__FP2DLi(&this_->dlOxaRecalc, 0x50);
-    InitDl__FP2DLi(&this_->dlOxaDirty, 0x58);
-    InitDl__FP2DLi(&this_->dlAsega, 0x24);
-    InitSl(&this_->ptimedcallFirst, 0x10);
-    InitSl(&this_->pcbFirst, 0x10);
+    InitDl__FP2DLi(&this_->dlRoot, ROOT_DLE_ROOT_OFFSET);
+    InitDl__FP2DLi(&this_->dlRootNext, ROOT_DLE_ROOT_NEXT_OFFSET);
+    InitDl__FP2DLi(&this_->dlOxa, OXA_DLE_OFFSET);
+    InitDl__FP2DLi(&this_->dlOxaWorld, OXA_DLE_WORLD_OFFSET);
+    InitDl__FP2DLi(&this_->dlOxaRecalc, OXA_DLE_RECALC_OFFSET);
+    InitDl__FP2DLi(&this_->dlOxaDirty, OXA_DLE_DIRTY_OFFSET);
+    InitDl__FP2DLi(&this_->dlAsega, ASEGA_NEXT_ALL_OFFSET);
+    InitSl(&this_->ptimedcallFirst, TIMEDCALL_NEXT_OFFSET);
+    InitSl(&this_->pcbFirst, CB_NEXT_OFFSET);
     InitDl__FP2DLi(&this_->dlTarget, 0xE0);
     InitDl__FP2DLi(&this_->dlCrv, 0x1B4);
     InitDl__FP2DLi(&this_->dlPipe, 0x1B4);
     InitDl__FP2DLi(&this_->dlXfmObject, 0x104);
-    InitDl__FP2DLi(&this_->dlHbsk, 0x174);
+    InitDl__FP2DLi(&this_->dlHbsk, HBSK_DLE_OFFSET);
     InitDl__FP2DLi(&this_->dlAttachCrv, 0x1B4);
     InitDl__FP2DLi(&this_->dlAttachCyl, 0x104);
     InitDl__FP2DLi(&this_->dlAttachFlat, 0x104);
@@ -67,14 +69,14 @@ SW *Sw_Construct(SW *this_)
     InitDl__FP2DLi(&this_->dlCnvo, 0xE0);
     InitDl__FP2DLi(&this_->dlAttachZone, 0x154);
     InitDl__FP2DLi(&this_->dlSpire, 0x100);
-    InitDl__FP2DLi(&this_->dlSma, 0x1C);
-    InitDl__FP2DLi(&this_->dlHitfx, 0x58);
+    InitDl__FP2DLi(&this_->dlSma, SMA_NEXT_ALL_OFFSET);
+    InitDl__FP2DLi(&this_->dlHitfx, HITFX_NEXT_OFFSET);
     InitDl__FP2DLi(&this_->dlStepguard, 0xFE0);
     InitDl__FP2DLi(&this_->field_0x3FC0, 0x174);
     InitSl(&this_->pvjoyFirst, 0x84);
-    InitSl(&this_->slShdframes, 0x18);
-    InitSl(&this_->slSaa, 0x40);
-    InitDl__FP2DLi(&this_->dlWkr, 0x50);
+    InitSl(&this_->slShdframes, SHDFRAMES_NEXT_OFFSET);
+    InitSl(&this_->slSaa, SAA_NEXT_OFFSET);
+    InitDl__FP2DLi(&this_->dlWkr, WKR_DLE_OFFSET);
     InitDl__FP2DLi(&this_->dlAlert, 0x20);
     InitDl__FP2DLi(&this_->dlHitfxsensor, 0x104);
     InitDl__FP2DLi(&this_->dlObstacleGroup, 0x1D0);
@@ -85,18 +87,18 @@ SW *Sw_Construct(SW *this_)
     InitDl__FP2DLi(&this_->dlBlotModal, 0xB4);
     InitSl(&this_->slStream, 0x4C);
     for (u32 i = 0; i < 0x200; i++)
-        InitSl(&this_->aslOid[i], 0x1C);
+        InitSl(&this_->aslOid[i], LO_NEXT_OID_OFFSET);
     f32 *phsv = (f32 *)&this_->hsvFog;
     f32 *pv2 = this_->field_0x45E0;
     f32 *pv3 = this_->field_0x45D0;
     u32 *pgrf = this_->grfLightSlotFree;
     SL *psl = this_->aslCid;
     for (s32 i = 0xC6; i >= 0; i--) {
-        InitSl(psl, 0x20);
+        InitSl(psl, LO_NEXT_CID_OFFSET);
         psl++;
     }
     for (u32 i = 0; i < 0x200; i++)
-        InitSl(&this_->field_0x1838[i], 0xC);
+        InitSl(&this_->field_0x1838[i], SCOPE_NEXT_OID_OFFSET);
     float fd = D_002C3E6C, fc = D_002C3E68, fb = D_002C3E64, fa = D_002C3E60;
     float denom = fb - fa;
     ((f32 *)&this_->hsvFog)[0] = 180.0f;

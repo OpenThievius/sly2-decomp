@@ -1494,9 +1494,12 @@ class PortingDataTests(unittest.TestCase):
     def test_a_host_error_is_reduced_to_its_kind_for_the_counts(self):
         self.assertEqual(check_host_syntax.kind("cast from pointer to smaller type 'int' loses information"), "cast from pointer to smaller type 'X' loses information")
 
-    def test_the_mips_only_headers_are_not_counted_as_host_failures(self):
-        self.assertIn('vu0inline.h', check_host_syntax.HEADERS_NOT_HOST)
+    def test_the_c_view_headers_are_not_counted_as_host_failures(self):
         self.assertIn('soview.h', check_host_syntax.HEADERS_NOT_HOST)
+
+    def test_the_inline_helper_headers_compile_on_a_host(self):
+        for name in ('ps2inline.h', 'vu0inline.h', 'vu0class.h'):
+            self.assertNotIn(name, check_host_syntax.HEADERS_NOT_HOST)
 
     def test_every_c_view_header_says_it_is_c_only(self):
         for name in os.listdir(os.path.join(check_host_syntax.ROOT, 'include')):

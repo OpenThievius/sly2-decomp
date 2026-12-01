@@ -23,11 +23,21 @@ unsigned int D_002C0D80[4] = {0x3f800000, 0x3f800000, 0, 0};
 // data-ok: retail's bytes at 0X2C0D90
 float D_002C0D90[4] = {1.0f, 0.0f, 0.0f, 0.0f};
 
+#ifdef __mips__
 // data-ok: retail's bytes at 0X2C0DA0
 void *D_002C0DA0[28] = {(void *)0x3f547ae1, (void *)0x3f400000, (void *)0x42c80000, 0, (void *)0x3f800000, (void *)0xbf800000, 0, 0, (void *)0xbf800000, (void *)0x40000000, 0, 0, (void *)0x3f800000, (void *)0x40400000, 0, 0, 0, 0, (void *)0x3f800000, 0, (void *)0x3f800000, (void *)0xbf666666, 0, 0, (void *)0xffff0000, (void *)func_001C67A0, 0, 0};
 
 // data-ok: retail's bytes at 0X2C0E10
 void *D_002C0E10[28] = {(void *)0xbf333333, (void *)0x3f3851ec, (void *)0x42c80000, 0, (void *)0x3f800000, (void *)0xbf800000, 0, 0, (void *)0xbf800000, (void *)0x40000000, 0, 0, (void *)0x3f800000, (void *)0x40400000, 0, 0, 0, 0, (void *)0x3f800000, 0, (void *)0x3f800000, (void *)0xbf4ccccd, 0, 0, (void *)0xffff0000, (void *)func_001C6AB0, 0, 0};
+#else
+// On a host the block is RIPHUDSPOTPARAM (include/dprize.h): its PMF (words 24 and 25) is 16 bytes there.
+#include "dprize.h"
+// data-ok: typed from UpdateSmack (a RIPHUDSPOT parameter block: the coin's, retail's words at 0X2C0DA0, PMF {0, -1, func_001C67A0} at +0x60)
+RIPHUDSPOTPARAM D_002C0DA0 = {{0x3f547ae1, 0x3f400000, 0x42c80000, 0, 0x3f800000, 0xbf800000, 0, 0, 0xbf800000, 0x40000000, 0, 0, 0x3f800000, 0x40400000, 0, 0, 0, 0, 0x3f800000, 0, 0x3f800000, 0xbf666666, 0, 0}, {0, -1, {(void (*)())func_001C67A0}}, {0, 0}};
+
+// data-ok: typed from UpdateSmack (the charm's block, retail's words at 0X2C0E10, PMF {0, -1, func_001C6AB0} at +0x60)
+RIPHUDSPOTPARAM D_002C0E10 = {{0xbf333333, 0x3f3851ec, 0x42c80000, 0, 0x3f800000, 0xbf800000, 0, 0, 0xbf800000, 0x40000000, 0, 0, 0x3f800000, 0x40400000, 0, 0, 0, 0, 0x3f800000, 0, 0x3f800000, 0xbf4ccccd, 0, 0}, {0, -1, {(void (*)())func_001C6AB0}}, {0, 0}};
+#endif
 
 // data-ok: retail's bytes at 0X2C0E80
 float D_002C0E80 = 2e+03f;

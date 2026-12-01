@@ -121,7 +121,17 @@ struct LO : BASIC {
     /* 0x24 */ struct LO *ploNext;     /* the next child of the same parent: func_001CB518, func_001CB5D0, func_001F3CC8. The parent's
                                        list has ibDle 0x24 (InitSo), but this is not declared as a DLE: its prev would be 0x28,
                                        and retail reads grfo there as 64 bits (ld 0x28 in RecalcSoLocked, func_001C4BD8) */
-    /* 0x28 */ u64 grfo;               /* RecalcSoLocked, func_001C4BD8, UpdateRip */
+    /* 0x28 */ union {
+        u64 grfo;                      /* RecalcSoLocked, func_001C4BD8, UpdateRip */
+        struct {
+            u8 unknown_0x28[0x5];
+            /* 0x2D */ u8 grfzon;      /* bits 40 to 47 of grfo, read and written as a byte: the zones the object belongs to.
+                                          SetLoGrfzon ors its grf into each parent's, func_001A6DC0 and func_001A6DC8 store it,
+                                          InitLo sets 0xFF, func_001CB4E0 and func_00147F40 read it. Byte 5 of the u64 is bits
+                                          40 to 47 on a little-endian machine (the EE, and the port's hosts) */
+            u8 unknown_0x2E[0x2];
+        } grfoBytes;
+    };
     /* 0x30 */ f32 tUpdate;            /* UpdateLo (slot 16) runs HandleSpliceEvent 1 once the clock has passed it */
     /* 0x34 */ struct DCB *pdcb;       /* the object's callback table (PdcbAllocSw's result): func_001A5D98 runs its pfn(plo, pv). DCB is declared by its users */
     /* 0x38 */ f32 field_0x38;         /* func_001F3118 (SO slot 42): set to its argument, compared with each child's */
@@ -156,6 +166,7 @@ SLY2_OFFSET_CHECK(LO, ploNextCid, 0x20);
 SLY2_OFFSET_CHECK(LO, ploNext, 0x24);
 SLY2_OFFSET_CHECK(LO, tUpdate, 0x30);
 SLY2_OFFSET_CHECK(LO, grfo, 0x28);
+typedef char check_LO_grfzon[((unsigned int)&((LO *)0)->grfoBytes.grfzon == 0x2D) ? 1 : -1];
 SLY2_OFFSET_CHECK(LO, pscope, 0x3C);
 SLY2_OFFSET_CHECK(LO, pgrfentry, 0x40);
 SLY2_SIZE_CHECK(SCOPE, 0x28);

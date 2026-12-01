@@ -10,7 +10,7 @@ extern int B_004425D8;
 void MemcardThreadMain(MEMCARD *card) {
     WaitSema(card->semaphoreId);
     card->busy = card->pmf.pfn(card->pmf.delta + B_002E65E0);
-    memset(&card->pmf, 0, 8);
+    memset(&card->pmf, 0, sizeof card->pmf);
     card->threadId = -1;
     B_004425D8 = -1;
     SignalSema(*(int *)card);

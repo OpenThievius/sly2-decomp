@@ -1,5 +1,6 @@
 #include "sly2.h"
 #include "alloc.h"
+#include "pmfarg.h"
 #include "jt.h"
 #include "xf.h"
 #include "sw.h"
@@ -21,7 +22,7 @@ void *PalertEnsure(void *);
 void SetSoMass__FP2SOf(void *, float);
 QW PosLoWorld(void *);
 QW *PmatLoWorld(void *);
-void QueueSwCallback(SW *, void *, u64, int);
+void QueueSwCallback(SW *, void *, PMFARG, int);
 void LoadJtGadgetSlots(JT *);
 extern SW B_003DD490;
 extern char D_002BC9F0[];
@@ -80,5 +81,5 @@ extern "C" void PostJtLoad(JT *self)
         self->TranslateToPos(position);
         self->Slot30(saved);
     }
-    QueueSwCallback(&B_003DD490, self, D_002A4D10.v, 0);
+    QueueSwCallback(&B_003DD490, self, PMF_ARG(D_002A4D10, D_002A4D10.v), 0);
 }

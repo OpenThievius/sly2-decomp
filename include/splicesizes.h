@@ -1,0 +1,26 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The slot sizes of Splice's node heaps, as every module's static initialiser passes them to CreateSlotheapSwAlign: B_004520A8
+   (pairs), B_004520D0 (varbs), B_00452120 (procedures), B_00452148 (sidebags) and B_00452170 (methods). Under `__mips__` each is
+   retail's constant and this file includes nothing, so a source that declares its own view of a node still compiles what it did;
+   on a host each is the sizeof of the node's shared type (splicenodes.h), whose pointers are 8 bytes. The frames' heap (B_004520F8,
+   0x28) and the boxes of vectors, matrices, clqs, lms and smps (B_00452188 to B_004521E8: a value copied in whole and a count, crefboxes.h,
+   CRef_SetLmPtr, CRef_SetSmpPtr: no reader shows a pointer) keep their literals. As swcb.h and swheaps.h do for the world's heaps. C and C++. */
+#ifndef SLY2_SPLICESIZES_H
+#define SLY2_SPLICESIZES_H
+
+#ifdef __mips__
+#define PAIR_SIZE 0x14
+#define VARB_SIZE 0x18
+#define PROC_SIZE 0x1C
+#define SIDEBAG_SIZE 0xC
+#define METHOD_SIZE 0x14
+#else
+#include "splicenodes.h"
+#define PAIR_SIZE ((int)sizeof(struct CPair))
+#define VARB_SIZE ((int)sizeof(struct VARB))
+#define PROC_SIZE ((int)sizeof(struct CProc))
+#define SIDEBAG_SIZE ((int)sizeof(struct SIDEBAG))
+#define METHOD_SIZE ((int)sizeof(struct CMethod))
+#endif
+
+#endif

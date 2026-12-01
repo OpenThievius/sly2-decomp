@@ -27,7 +27,8 @@ struct RIPQUADRATIC {
 /* a subscriber of a RIP: a 0xC-byte slot of the heap at 0x3E1144; ReleaseRip sends each one's object message 8 */
 struct RIPSUB {
     struct LO *plo;          /* readers: SubscribeRipObject (sets it), ReleaseRip */
-    u8 unknown_0x4[0x4];
+    s32 csub;                /* the subscription count: SubscribeLoObject adds 1 for an object already subscribed (else a new slot
+                                starts at 1), UnsubscribeLoObject takes 1 and frees the slot at 0 (retail 0x1333C0, 0x133448) */
     struct RIPSUB *psubNext; /* the same two */
 };
 

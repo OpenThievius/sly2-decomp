@@ -39,7 +39,7 @@ void SetJtGoalVelocityFromStick(SLY *, void *, void *, float, float);
 void func_0018B460(SLY *);
 void SetRunBlendU(void *, float);
 void SetStepRadTarget(SLY *, float);
-void func_002046F0(SLY *, int);
+void func_002046F0(SLY *, STEPGUARD *);
 QW SetVectorCylind__FP6VECTORfff(float, float, float);
 QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
 int FGadgetAcquired(int);

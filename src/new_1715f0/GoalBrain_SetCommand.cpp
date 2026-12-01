@@ -7,7 +7,7 @@ extern "C" {
 float GRandInRange(float, float);
 int GoalBrain_FCmdEqual(GOALCMD *, GOALCMD *);
 void Goal_Pop(GOAL **ppgoal);
-void SetGuardScript(GOAL *, sptr, int, int);
+void SetGuardScript(GOAL *, void *, int, int);
 void SetSearchGoal(GOALSEARCH *, GOAL *);
 GOAL *func_00205438(STEPGUARD *, int);
 void func_00208540(STEPGUARD *, LO *);
