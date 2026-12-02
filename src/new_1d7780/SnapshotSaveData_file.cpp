@@ -11,11 +11,8 @@
 #include "types.h"
 #include "alloc.h"
 #include "include_asm.h"
-#ifndef __mips__
 #include "sw.h"
-struct GLOBALS_1D8D80;
-extern "C" GLOBALS_1D8D80 B_003DD490;
-#endif
+extern "C" SW B_003DD490;
 
 // a symbol table's entry: a hash, the name, the symbol id and the next entry of the bucket
 struct SYMENTRY { unsigned nHash; const char *pchz; int symid; SYMENTRY *next; };
@@ -384,9 +381,6 @@ struct SAVEVARS;
 
 struct SAVEPATH;
 
-struct GLOBALS_1D8D80 { char pad0[0x3B2C]; SAVEPATH *akey[11]; };
-
-extern "C" GLOBALS_1D8D80 B_003DD490;
 
 extern "C" int FSaveDataMatchesLayout(SAVEVARS *, SAVEDATA *);
 
@@ -411,9 +405,10 @@ extern "C" void ResetSaveKeepingOptions(SAVEDATA *pbSave, int fKeepOptions)
     char frame[0x10];
     CStackFrame_Construct(frame);
     {
-    GLOBALS_1D8D80 *pglobals = &B_003DD490;
-    SAVEPATH *apath[11] = { pglobals->akey[0], pglobals->akey[7], pglobals->akey[10], pglobals->akey[8], pglobals->akey[9],
-        pglobals->akey[1], pglobals->akey[2], pglobals->akey[3], pglobals->akey[4], pglobals->akey[5], pglobals->akey[6] };
+    SW *pglobals = &B_003DD490;
+    SAVEPATH *apath[11] = { pglobals->psavepathLang, pglobals->psavepathNoVibration, pglobals->psavepathAutosaveWarned, pglobals->psavepathReverseLookAround,
+        pglobals->psavepathReverseAim, pglobals->psavepathMixerMode, pglobals->psavepathMusicVolume, pglobals->psavepathEffectsVolume,
+        pglobals->psavepathUseHeadset, pglobals->psavepathDxScreenCenter, pglobals->psavepathDyScreenCenter };
     CRefNil aref[11];
     if (fKeepOptions) {
         if (!FSaveDataMatchesLayout(&B_003E0EA8, pbSave))

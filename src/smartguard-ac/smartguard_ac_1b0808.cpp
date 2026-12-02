@@ -27,7 +27,7 @@ extern "C" s32 B_003DA3C0;
 #ifdef __mips__
 extern "C" s32 B_003E0F9C;
 #else
-#define B_003E0F9C (*(s32 *)&B_003DD490.pjobCurrent)
+#define B_003E0F9C (*(void * *)&B_003DD490.pjobCurrent)
 #endif
 
 extern "C" void func_001B0808(void) {
@@ -54,9 +54,9 @@ extern SAVE B_002E65E0_1B0878;
 extern MEMCARDMENU B_002E6550;
 
 #ifdef __mips__
-extern int B_003E0FE4;
+extern void * B_003E0FE4;
 #else
-#define B_003E0FE4 (*(int *)&B_003DD490.psavepathAutosaveWarned)
+#define B_003E0FE4 (*(void * *)&B_003DD490.psavepathAutosaveWarned)
 #endif
 
 
@@ -64,7 +64,7 @@ extern "C" void bevy_camera_follow_activity_1B0878(void *, int, int);
 
 extern "C" void RestartBootQueue();
 
-extern "C" CRef RefGetGameSaveValue(int, SAVEDATA *);
+extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 
 extern "C" void MemcardMenu_SetState(void *, int);
 

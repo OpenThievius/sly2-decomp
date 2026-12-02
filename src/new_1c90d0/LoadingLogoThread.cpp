@@ -2,8 +2,16 @@
 #include "clock.h"
 struct SEMA_1C9190 { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
 struct XF2_1C9190 { float a, b, c, d, x, y, field_0x18, field_0x1C; };
+#ifdef __mips__
 struct DMAS_1C9190 { u8 unknown_0x0[0xC]; int mark; u8 unknown_0x10[0x10]; int field20; };
 struct FRM_1C9190 { u8 unknown_0x0[0x24]; int mark; u8 unknown_0x28[8]; int grf; };
+#else
+/* host: the frame's mark is the packet cursor, a pointer; the fixed offsets are retail's 4-byte layout */
+#include "vifs.h"
+#include "frm.h"
+typedef VIFS DMAS_1C9190;
+typedef FRM FRM_1C9190;
+#endif
 extern "C" {
 int WaitSema(int);
 int SignalSema(int);
@@ -35,10 +43,17 @@ extern char B_002DF260[];
 extern char B_002DEA00[];
 }
 
+#ifdef __mips__
 static inline void SetFrameMark(int mark)
 {
     g_2dea4c->mark = mark;
 }
+#else
+static inline void SetFrameMark(QW *mark)
+{
+    g_2dea4c->pqwVifSend = mark;
+}
+#endif
 
 static inline void InitXf(XF2_1C9190 *pxf)
 {
@@ -62,8 +77,13 @@ extern "C" void LoadingLogoThread()
         for (;;) {
             MarkClockTick__FP5CLOCK(&g_2dded0, 1);
             OpenFrame__Fv();
+#ifdef __mips__
             SetFrameMark(g_2dea28.mark);
             g_2dea28.field20 = 1;
+#else
+            SetFrameMark((QW *)g_2dea28.pbCur);
+            g_2dea28.field_0x20 = 1;
+#endif
             AddDmaCnt__4DMAS(&g_2dea28);
             AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, B_002DF260, 0);
             EndDmaCnt__4DMAS(&g_2dea28);

@@ -7,8 +7,6 @@ B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E0E80	0x39F0		lo/OnLoAdd_file
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E0EA8	0x3A18		new_13cf38/Crfodb_OnGrab_file.cpp;new_14bff8/UpdateCodes_file.cpp;new_1d7780/SnapshotSaveData_file.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E0F90	0x3B00		new_161458/bevy_camera_follow_activity.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E0F9C	0x3B0C		difficulty/OnDifficultyGameLoad_file.cpp;new_13cf38/Crfodb_OnGrab_file.cpp;sensor-geom/UpdateTask.cpp;smartguard-ac/smartguard_ac_1b0808.cpp
-B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E0FA0	0x3B10		splice-bif/fun_00123b00.cpp
-B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E0FA4	0x3B14		splice-bif/fun_00123b30.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E0FAC	0x3B1C		memcard-memory/memcard_memory_1accc8.cpp;smartguard-ac/PauseMenu_Update.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E0FB0	0x3B20		new_161458/GetGameCoins.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E0FD8	0x3B48		rumble/TriggerRumbleRumpat_file.cpp

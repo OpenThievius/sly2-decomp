@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "gamesave.h"
+#include "sw.h"
 
 struct SAVEPATH
 {
@@ -23,14 +24,6 @@ struct SAVENODE
     unsigned short inodeNext;
 };
 
-struct SWD
-{
-    char field0[0x3A18];
-    char save[4];
-    char *nodes;
-    char symtab[4];
-};
-
 void CopyAb(void *destination, void *source, unsigned int count);
 
 extern "C" {
@@ -39,7 +32,7 @@ LEVELPATH *func_002109B8(int idLevel);
 int FFindSaveVar(void *save, SAVEPATH *path, SAVENODE **pnode);
 unsigned *PvFindSaveVar(void *save, SAVEPATH *path, void *defaultValue);
 int SymidFindSymtab(void *symtab, const char *name);
-extern SWD B_003DD490;
+extern SW B_003DD490;
 extern const char RO_002A7788[];
 }
 
@@ -58,14 +51,14 @@ int CcluesFound()
     CopyAb(asym, plevel->asym, 6);
     path.csym = 3;
     path.asym = asym;
-    FFindSaveVar(B_003DD490.save, &path, &pnodeLevel);
+    FFindSaveVar(&B_003DD490.savevars, &path, &pnodeLevel);
     path.csym = 5;
-    asym[4] = SymidFindSymtab(B_003DD490.symtab, RO_002A7788);
+    asym[4] = SymidFindSymtab(B_003DD490.savevars.symtab, RO_002A7788);
     unsigned inode = pnodeLevel->inodeFirstChild;
     while (inode != 0) {
-        SAVENODE *pnode = (SAVENODE *)(B_003DD490.nodes + inode * 10);
+        SAVENODE *pnode = (SAVENODE *)((char *)B_003DD490.savevars.arec + inode * 10);
         asym[3] = pnode->sym;
-        unsigned bits = *PvFindSaveVar(B_003DD490.save, &path, &B_003D4A60);
+        unsigned bits = *PvFindSaveVar(&B_003DD490.savevars, &path, &B_003D4A60);
         while (bits != 0) {
             bits &= bits - 1;
             count++;

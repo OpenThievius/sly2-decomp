@@ -97,13 +97,13 @@ INCLUDE_ASM(0X1D54B8);
 extern int g_2c2d8c;
 
 #ifdef __mips__
-extern int B_003E0FD8;
+extern void * B_003E0FD8;
 #else
-#define B_003E0FD8 (*(int *)&B_003DD490.psavepathNoVibration)
+#define B_003E0FD8 (*(void * *)&B_003DD490.psavepathNoVibration)
 #endif
 
 
-extern "C" CRef RefGetGameSaveValue(int, SAVEDATA *);
+extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 
 unsigned int func_001D55B8(void)
 {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "gamesave.h"
+#include "sw.h"
 #include "cref.h"
 #include "alloc.h"
 
@@ -12,13 +13,6 @@ struct SAVEVARREC
     unsigned short ib;
     unsigned short irecChild;
     unsigned short irecNext;
-};
-
-struct SAVEVARS
-{
-    int crec;
-    SAVEVARREC *arec;
-    u8 symtab[0]; /* the symbol table follows the save variables */
 };
 
 struct SAVEPATH
@@ -33,20 +27,14 @@ struct SAVEVARLOC
     int iElement;
 };
 
-struct SWD
-{
-    char field0[0x3A18];
-    SAVEVARS savevars;
-};
-
 void CopyAb(void *destination, void *source, unsigned int count);
 
 extern "C" {
-int FFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
-CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEDATA *pbBase);
+int FFindSaveVar(SWSAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
+CRef RefGetSaveValue(SWSAVEVARS *psavevars, SAVEPATH *ppath, SAVEDATA *pbBase);
 int SymidFindSymtab(void *symtab, const char *name);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
-extern SWD B_003DD490;
+extern SW B_003DD490;
 extern const char RO_002A4D88[];
 extern const char RO_002A4D90[];
 extern const char RO_002A4D98[];
@@ -54,7 +42,7 @@ extern const char RO_002A4DA0[];
 }
 
 // The symbol table follows the save variables.
-static inline void *SymtabOfSave(SAVEVARS *psavevars)
+static inline void *SymtabOfSave(SWSAVEVARS *psavevars)
 {
     return psavevars->symtab;
 }

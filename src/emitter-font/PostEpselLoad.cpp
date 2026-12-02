@@ -7,18 +7,18 @@ struct EPSEL { u8 unknown_0x0[0x110]; int episode; int pad1; int last; u8 unknow
 extern int D_002BE26C;
 extern int D_002BE270;
 extern char B_002DFC00;
-static inline int PathAt(int *base, int index) { return base[index]; }
+static inline void *PathAt(void **base, int index) { return base[index]; }
 extern "C" void PostBlotLoad(EPSEL *);
-extern "C" CRef RefGetGameSaveValue(int, SAVEDATA *);
+extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 extern "C" void SetEpselMode(EPSEL *, int, int);
 extern "C" void func_00187E78(char *);
 // steer-ok: GetSaveFloat and GetSaveInt read the value through an inline return, which shortens its live range and raises its allocation priority (matching.md "Register allocation"); the two CRef temporaries share one frame slot
-static inline float GetSaveFloat(int path)
+static inline float GetSaveFloat(void *path)
 {
     float g = RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_g;
     return g;
 }
-static inline int GetSaveInt(int path)
+static inline int GetSaveInt(void *path)
 {
     int n = RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_n;
     return n;
@@ -29,11 +29,11 @@ extern "C" void PostEpselLoad(EPSEL *pepsel)
     pepsel->last = 8;
     if (D_002BE26C == 0) {
         do {
-            float dtPlayed = GetSaveFloat(((int *)&B_003DD490.apsavepathEpisodeDt)[pepsel->last]);
+            float dtPlayed = GetSaveFloat(((void **)&B_003DD490.apsavepathEpisodeDt)[pepsel->last]);
             if (dtPlayed != 0.0f)
                 break;
-            int *percentbase = &((int *)&B_003DD490.apsavepathEpisodeDt)[9];
-            int ppath = PathAt(percentbase, pepsel->last - 1);
+            void **percentbase = &((void **)&B_003DD490.apsavepathEpisodeDt)[9];
+            void *ppath = PathAt(percentbase, pepsel->last - 1);
             int percent = 0;
             if (ppath != 0) percent = GetSaveInt(ppath);
             if (99 < percent)
