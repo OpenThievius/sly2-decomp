@@ -7,13 +7,21 @@
 #include "crfodb.h"
 #include "jt.h"
 #include "include_asm.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 /* a loot definition as Crfodb_OnGrab reads it (LOOT::plootdefSel's target; loot.h knows only its id) */
 struct LootDef { u8 unknown_0x0[0x10]; int fAllowed; int kind; };
 
 struct LOOT { u8 unknown_0x0[0x158]; LootDef *pdef; void *pguard; void *pthief; };
 
+#ifdef __mips__
 extern int B_003E0F9C;
+#else
+#define B_003E0F9C (*(int *)&B_003DD490.pjobCurrent)
+#endif
 
 extern char B_003DA0C0[];
 
@@ -79,7 +87,11 @@ extern "C" void *func_002109B8(int);
 
 extern "C" SAVEPATH *PpathConcatStack(void *, SAVEPATH *);
 
+#ifdef __mips__
 extern "C" char B_003E0EA8[];
+#else
+#define B_003E0EA8 ((char *)&B_003DD490.savevars)
+#endif
 
 static inline void *SymtabOfSave(char *save) { return save + 8; }
 

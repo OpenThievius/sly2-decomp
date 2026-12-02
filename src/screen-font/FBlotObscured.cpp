@@ -1,6 +1,8 @@
+#include "sw.h"
 #include "sly2.h"
+extern SW B_003DD490;
 
-/* a blot in the modal list B_003E1060: sort key at 0xA4, list link at 0xB4 */
+/* a blot in the modal list ((BLOTNODE *)B_003DD490.dlBlotModal.head): sort key at 0xA4, list link at 0xB4 */
 struct BLOTNODE {
     u8 unknown_0x0[0xA4];
     s32 order;
@@ -8,11 +10,10 @@ struct BLOTNODE {
     BLOTNODE *next;
 };
 
-extern BLOTNODE *B_003E1060;
 
 s32 FBlotObscured(BLOTNODE *blot) {
     VECTOR local;
-    BLOTNODE *node = B_003E1060;
+    BLOTNODE *node = ((BLOTNODE *)B_003DD490.dlBlotModal.head);
     if (node != 0) {
         s32 key = blot->order;
         do {

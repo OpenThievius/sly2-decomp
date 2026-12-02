@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "sw.h"
 #include "light.h"
 #include "ps2inline.h"
+extern SW B_003DD490;
 struct M3 { QW row[3]; };
-/* the global light list: B_003E04F8 is its head and each light links the next at 0x20, inside LO's unknown bytes (0x24 is
+/* the global light list: ((LIGHT *)B_003DD490.aslCid[4].pvFirst) is its head and each light links the next at 0x20, inside LO's unknown bytes (0x24 is
    the sibling link of the parent's children, retail reads 0x20 here) */
 struct LIGHTLISTNODE {
     u8 unknown_0x0[0x20];
     /* 0x20 */ LIGHT *plightNext;
 };
-extern LIGHT *B_003E04F8;
 extern QW g_2a2dc0;
 extern "C" {
 void *PloNew(int, int, int, int);
@@ -18,7 +19,7 @@ void func_001A3630(LIGHT *, float);
 }
 extern "C" void func_001A3260()
 {
-    LIGHT *plight = B_003E04F8;
+    LIGHT *plight = ((LIGHT *)B_003DD490.aslCid[4].pvFirst);
     while (plight && plight->fDynamic != 0)
         plight = ((LIGHTLISTNODE *)plight)->plightNext;
     if (plight) return;

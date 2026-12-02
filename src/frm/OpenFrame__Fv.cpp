@@ -1,12 +1,12 @@
 #include "sly2.h"
 #include "frm.h"
+#include "cm.h"
 struct DMAS;
 extern int B_003D3980;
 extern int g_2deb1c;
 extern unsigned B_002DEB10;
 extern FRM B_002DEA50[2];
 extern FRM *g_2dea4c;
-extern int g_2ddf54;
 extern char B_002DEA00[];
 extern char g_2dea28[];
 extern char B_002DF740[];
@@ -26,7 +26,7 @@ void OpenFrame__Fv()
     if (B_002DEB10 >= 2) B_002DEB10 = 0;
     ClearPendingFrame(g_2dea4c);
     FRM *f = g_2dea4c;
-    f->field_0x4C = g_2ddf54;
+    f->field_0x4C = B_002DDF40.field_0x14;
     f->grf = 1;
     f->grfFontLoaded = 0;
     f->pqwVifSend = 0;

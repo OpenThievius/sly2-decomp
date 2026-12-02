@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "sw.h"
 #include "types.h"
 #include "dl.h"
 #include "guard.h"
+extern SW B_003DD490;
+extern "C" {
 
 void AppendDlEntry(struct DL *, void *);
-extern struct DL B_003E145C;
 
 struct ALERT *InitAlert(struct ALERT *palert, struct LO *palo) {
     palert->palo = palo;
@@ -12,6 +14,7 @@ struct ALERT *InitAlert(struct ALERT *palert, struct LO *palo) {
     palert->radCone = 2.0f;
     palert->field_0x10 = -1;
     palert->field_0x8 = -1;
-    AppendDlEntry(&B_003E145C, palert);
+    AppendDlEntry(&B_003DD490.dlAlert, palert);
     return palert;
+}
 }

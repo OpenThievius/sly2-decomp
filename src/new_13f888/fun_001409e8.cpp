@@ -3,6 +3,10 @@
 #include "jt.h"
 #include "stepguard.h"
 #include "hitfx.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 extern "C" {
 int bevy_player_p15_binoc_active(void *);
 QW PosLoWorld(void *);
@@ -12,8 +16,16 @@ int FHitFxSensorReaches(void *, void *);
 void HitFx_Remove(void *);
 }
 struct HITFXSENSOR { u8 unknown_0x0[0x104]; HITFXSENSOR *pnext; };
+#ifdef __mips__
 extern "C" STEPGUARD *B_003E1444;
+#else
+#define B_003E1444 (*(STEPGUARD * *)&B_003DD490.dlStepguard)
+#endif
+#ifdef __mips__
 extern HITFXSENSOR *B_003E1468;
+#else
+#define B_003E1468 (*(HITFXSENSOR * *)&B_003DD490.dlHitfxsensor)
+#endif
 int func_001409E8(JT *jt)
 {
     struct { float x, y, z, w; } unused;

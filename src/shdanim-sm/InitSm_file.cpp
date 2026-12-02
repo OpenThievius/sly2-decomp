@@ -11,6 +11,10 @@
 #include "sly2.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#ifndef __mips__
+#include "sw.h"
+extern "C" s32 B_003DD490;
+#endif
 
 extern "C" void InitLo(SM *);
 
@@ -71,7 +75,11 @@ struct BASICHOLD {
 
 struct SMAHEAP { DL dl; int heap; };
 
+#ifdef __mips__
 extern "C" SMAHEAP B_003E126C;
+#else
+#define B_003E126C (*(SMAHEAP *)&(*(SW *)&B_003DD490).dlSma)
+#endif
 
 extern "C" char D_002D9768[];
 /* the flat view the constructor sets the vtable pointer through by hand (as a compiler-made constructor would, as BLOTVIEW does) */
@@ -210,7 +218,11 @@ extern "C" void FreeSlotheapPv(s32 *, SMA *);
 
 extern "C" void SidebagPtr_Assign(CSidebag **, CSidebag *);
 
+#ifdef __mips__
 extern "C" s32 B_003E1278;
+#else
+#define B_003E1278 (*(s32 *)&(*(SW *)&B_003DD490).slotheapSma)
+#endif
 
 extern "C" void Sma_Release(SMA *psma) {
     s32 remaining;

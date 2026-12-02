@@ -1,12 +1,13 @@
+#include "sw.h"
 #include "saa.h"
+extern SW B_003DD490;
 extern "C" {
-extern SAA *B_003E159C;
 SAA *PsaaFromOid(int oid)
 {
     char frame[0x10] __attribute__((aligned(16)));
     if (oid == -1)
         return 0;
-    SAA *psaa = B_003E159C;
+    SAA *psaa = ((SAA *)B_003DD490.slSaa.pvFirst);
     while (psaa && psaa->owner == 0) {
         if (psaa->oid == oid)
             return psaa;

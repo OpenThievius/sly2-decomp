@@ -15,6 +15,10 @@
 #include "joy.h"
 #include "menu.h"
 #include "blot.h"
+#ifndef __mips__
+#include "sw.h"
+extern "C" s32 B_003DD490;
+#endif
 
 struct B8 { s64 v; } __attribute__((packed));
 
@@ -181,7 +185,11 @@ extern "C" void func_001AD168(MEMCARDMENU *pmenu)
     }
 }
 
+#ifdef __mips__
 extern "C" void *B_003E0FAC;
+#else
+#define B_003E0FAC (*(void * *)&(*(SW *)&B_003DD490).psavepathDt)
+#endif
 
 // The menu item of a save slot: the slot index and the flags word func_001AD250, SlotItem_Load and func_001AD480 read.
 struct SLOTITEM { u8 unknown_0x0[8]; int slot; u8 unknown_0xC[0x10]; unsigned flags; };
@@ -231,7 +239,11 @@ extern SAVE B_002E65E0;
 
 extern MEMCARDMENU B_002E6550;
 
+#ifdef __mips__
 extern void *B_003E0FE4;
+#else
+#define B_003E0FE4 (*(void * *)&(*(SW *)&B_003DD490).psavepathAutosaveWarned)
+#endif
 
 
 extern "C" void func_001ABD40(void *);

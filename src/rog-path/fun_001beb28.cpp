@@ -1,9 +1,21 @@
 #include "rtalo.h"
 #include "sw.h"
 #include "sly2.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 extern "C" {
+#ifdef __mips__
 extern ROGWINDOW B_003E1A78[];
+#else
+#define B_003E1A78 (B_003DD490.arogwindow)
+#endif
+#ifdef __mips__
 extern char B_003DD4BC[];
+#else
+#define B_003DD4BC ((char *)&B_003DD490.dlRootNext)
+#endif
 int FIsLoInWorld(void *);
 void AppendDlEntry(void *, void *);
 }

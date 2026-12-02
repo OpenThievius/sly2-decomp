@@ -1,8 +1,9 @@
+#include "sw.h"
+extern SW B_003DD490;
 extern "C" {
-extern int B_003E0EA8;
 int ValidateSaveData(int *);
 int ValidateSaveSlot(void *save, void *slot) {
-    ValidateSaveData(&B_003E0EA8);
+    ValidateSaveData(((int *)&B_003DD490.savevars));
     return 0;
 }
 }

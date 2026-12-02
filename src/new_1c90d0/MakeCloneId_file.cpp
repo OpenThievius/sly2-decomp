@@ -16,6 +16,10 @@
 #include "xfm.h"
 #include "phys.h"
 #include "include_asm.h"
+#ifndef __mips__
+#include "sw.h"
+extern "C" char B_003DD490[];
+#endif
 
 extern "C" {
 s32 MakeCloneId(s32 iset, s32 iclone) {
@@ -39,7 +43,11 @@ extern "C" s32 IcloneFromCloneId_1C9968(s32 cloneid);
 
 extern "C" s32 IsetFromCloneId_1C9968(s32 cloneid);
 
+#ifdef __mips__
 extern "C" CLONESET *B_003E1398;
+#else
+#define B_003E1398 ((*(SW *)&B_003DD490).acloneset)
+#endif
 
 extern "C" s32 OidFromCloneId(s32 cloneid) {
     if (IcloneFromCloneId_1C9968(cloneid) == -1) {
@@ -552,7 +560,11 @@ struct ROOT_1CB6D8 { LO *plo; };
 extern "C" void ReleaseLease(CLONEPOOL *, CLONELEASE *);
 extern "C" int FFindDlEntry(void *, void *);
 extern "C" void RemoveDlEntry(void *, void *);
+#ifdef __mips__
 extern "C" char B_003DD4BC[];
+#else
+#define B_003DD4BC ((char *)&(*(SW *)&B_003DD490).dlRootNext)
+#endif
 void ClonePool_RemoveLoGrfEntry(CLONEPOOL *ppool)
 {
     while (ppool->head != 0)

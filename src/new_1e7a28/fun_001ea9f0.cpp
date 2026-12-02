@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
+extern SW B_003DD490;
 struct GIFS { u8 unknown_0x0[0x30]; };
 struct VECTOR { float x, y, z, w; } __attribute__((aligned(16)));
 struct CLR {
@@ -24,7 +25,6 @@ void BuildImageGifs__FiiiiiiP4GIFS(int, int, int, int, int, int, GIFS *);
 void ConvertUserHsvToUserRgb__FP6VECTORT0(VECTOR *, VECTOR *);
 void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(int, int);
 s64 AllocZpr(int, int);
-extern VECTOR B_003E1300[];
 extern int D_002C3680[];
 extern int g_2de598;
 void func_001EA9F0(SW *self, int arg1)
@@ -34,9 +34,9 @@ void func_001EA9F0(SW *self, int arg1)
         CLR colors[3];
         VECTOR rgb;
         for (int color = 0; color < 3; color++) {
-            ConvertUserHsvToUserRgb__FP6VECTORT0(&B_003E1300[color], &rgb);
+            ConvertUserHsvToUserRgb__FP6VECTORT0(&((VECTOR *)&B_003DD490.ahsvClut)[color], &rgb);
             colors[color].Set((int)rgb.x | ((int)rgb.y << 8) | ((int)rgb.z << 16));
-            alpha[color] = ((float *)B_003E1300)[color - 3] * 0.003921569f;
+            alpha[color] = ((float *)((VECTOR *)&B_003DD490.ahsvClut))[color - 3] * 0.003921569f;
         }
         CLR palette[0x100];
         GIFS gifs;

@@ -3,11 +3,19 @@
 #include "clock.h"
 #include "gadgetobj.h"
 #include "sly2.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 // the gadget object PloLeaseCloneObject leases: the gadget it stands for and the player that holds it
 extern "C" {
 struct ACT { u8 unknown_0x0[0xC]; int gadget; };
 extern ACT B_002DEB30;
+#ifdef __mips__
 extern float B_003E1BEC;
+#else
+#define B_003E1BEC (*(float *)&B_003DD490.sTimeScale)
+#endif
 extern float D_002BF3EC;
 extern float D_002BF3F0;
 void bevy_camera_follow_activity(ACT *, int, void *);

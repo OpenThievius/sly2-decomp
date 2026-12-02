@@ -1,10 +1,11 @@
+#include "sw.h"
 #include "sly2.h"
 #include "cref.h"
 #include "jt.h"
+extern SW B_003DD490;
 extern "C" {
 CRef func_001D8A38(const void *, const void *, int);
 extern char RO_002A4DB0[];
-extern unsigned B_003E1084;
 void func_00143AF0(void *, int);
 void GiveJtLoot(void *, int);
 }
@@ -12,7 +13,7 @@ void func_00143BD8(JT *jt)
 {
     int id = func_001D8A38(jt->Slot103(), RO_002A4DB0, 0).m_tag.m_n;
     if (1u < (unsigned)(id + 1)) {
-        if (B_003E1084 & 0x40)
+        if (B_003DD490.loadreq.grf & 0x40)
             func_00143AF0(jt, id);
         else
             GiveJtLoot(jt, id);

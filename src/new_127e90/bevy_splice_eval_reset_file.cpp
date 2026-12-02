@@ -6,6 +6,10 @@
 #include "m2c_macros.h"
 #include "include_asm.h"
 #include "alloc.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 struct Node_1281B0 { int pad0; unsigned low : 31; unsigned mark : 1; };
 
@@ -250,7 +254,11 @@ void SweepSidebags(void);
 void func_00257C18(void);
 extern FrameNode_1286E0 *B_002DD2AC;
 extern SidebagNode_1286E0 *B_002DD2CC;
+#ifdef __mips__
 extern Link_1286E0 *B_003E0E80;
+#else
+#define B_003E0E80 (*(Link_1286E0 * *)&B_003DD490.ptimedcallFirst)
+#endif
 extern SlotHeap_1286E0 B_004520A8_1286E0;
 extern SlotHeap_1286E0 B_004520F8_1286E0;
 extern SlotHeap_1286E0 B_00452120_1286E0;

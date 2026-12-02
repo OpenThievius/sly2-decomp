@@ -5,7 +5,6 @@
 #include "clock.h"
 extern SW B_003DD490;
 extern "C" {
-extern JOB *B_003E0F9C;
 void SetHandsOff(void *, int);
 void ClearHandsOff(void *, int);
 void SetBlotBlots(BLOT *, int);
@@ -51,7 +50,7 @@ void JobMenu_SetPage(JOBMENU *menu, int page)
         if (menu->isel >= 0 && menu->isel < menu->cent)
             menu->pjobSel = menu->aent[menu->isel].pjob;
         else
-            menu->pjobSel = B_003E0F9C;
+            menu->pjobSel = B_003DD490.pjobCurrent;
         menu->fFromJobs = pagePrev == 0;
         menu->crowMax = 4;
         menu->pblot->labelVisible = 0x4E6;

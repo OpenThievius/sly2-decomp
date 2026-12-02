@@ -1,11 +1,19 @@
 #include "types.h"
 #include "so.h"
 #include "oxa.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 extern "C" void func_001A6178(SO *);
 extern "C" void AddAloToRenderTree(SO *);
 extern "C" int FFindDlEntry(void *, void *);
 extern "C" void AppendDlEntry(void *, void *);
+#ifdef __mips__
 extern "C" char B_003E11AC;
+#else
+#define B_003E11AC (*(char *)&B_003DD490.dlOxaWorld)
+#endif
 struct VECTOR { float x, y, z, w; } __attribute__((aligned(16)));
 /* slot 49 is SO's Slot49(int), but retail calls it here without an argument (as func_001F3E00 does): kept as the vtable call,
    through a view of the object */

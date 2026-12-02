@@ -8,6 +8,10 @@
 #include "types.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#ifndef __mips__
+#include "sw.h"
+extern "C" s8 B_003DD490[];
+#endif
 
 struct CODE {
     int field0;
@@ -124,7 +128,11 @@ s32 SetEmitterUnpositioned_14C200(s32, s32);       /* extern */
 s32 SetGadgetAcquired(s32, s32);        /* extern */
 
 
+#ifdef __mips__
 extern s32 B_003E0EA8;
+#else
+#define B_003E0EA8 (*(s32 *)&(*(SW *)&B_003DD490).savevars)
+#endif
 
 void OnCodeGrantGadgetIf100Percent(void) {
     if (NPercentCompleteSaveData(&B_003E0EA8, &B_003D4A60) >= 0x64) {

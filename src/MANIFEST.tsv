@@ -1282,8 +1282,8 @@ address	name	size	file	whole_file	symbol
 0X12CC98	func_0012CC98	32	emitter/fun_0012cc98.cpp		
 0X12CCB8	LoadAcgbFromBrx	228	emitter/LoadAcgbFromBrx.cpp		
 0X12CDA0	EvaluateAcgb	172	emitter-lookat/EvaluateAcgb.cpp		
-0X12CE50	func_0012CE50	32	emitter-lookat/fun_0012ce50.c		
-0X12CE70	func_0012CE70	36	emitter-lookat/fun_0012ce70.c		
+0X12CE50	func_0012CE50	32	emitter-lookat/fun_0012ce50.cpp		
+0X12CE70	func_0012CE70	36	emitter-lookat/fun_0012ce70.cpp		
 0X12CE98	ActivateAct	60	emitter-lookat/ActivateAct.c		
 0X12CED8	func_0012CED8	8	emitter-lookat/fun_0012ced8.c		
 0X12CEE0	FActDrivesXf	60	emitter-lookat/FActDrivesXf.cpp		
@@ -1314,8 +1314,8 @@ address	name	size	file	whole_file	symbol
 0X12E010	func_0012E010	80	new_12d508/fun_0012e010.cpp		
 0X12E060	GetActvalPositionGoal	140	alo/GetActvalPositionGoal.cpp		
 0X12E0F0	SetActvalGoal	44	alo-missile/SetActvalGoal.c		
-0X12E1F0	PvAllocAct	32	alo-missile/PvAllocAct.c		
-0X12E210	FreeAct	36	alo-missile/FreeAct.c		
+0X12E1F0	PvAllocAct	32	alo-missile/PvAllocAct.cpp		
+0X12E210	FreeAct	36	alo-missile/FreeAct.cpp		
 0X12E238	PactNew	440	alo-missile/PactNew_file.cpp	alo-missile/PactNew_file.cpp	PactNew
 0X12E3F0	PactClone	112	alo-missile/PactNew_file.cpp	alo-missile/PactNew_file.cpp	PactClone
 0X12E460	func_0012E460	72	alo-missile/PactNew_file.cpp	alo-missile/PactNew_file.cpp	func_0012E460
@@ -2029,7 +2029,7 @@ address	name	size	file	whole_file	symbol
 0X1566C8	HitFx_Release	92	crv-lo/HitFx_Release.cpp		
 0X156728	HitFx_CheckExpiry	84	crv-lo/HitFx_CheckExpiry.c		
 0X156780	HitFx_Remove	240	crv-lo/HitFx_Remove.cpp		
-0X156870	FHitFxGone	40	crv-lo/FHitFxGone.c		
+0X156870	FHitFxGone	40	crv-lo/FHitFxGone.cpp		
 0X156898	HitFx_GIntensity	124	crv-lo/HitFx_GIntensity.cpp		
 0X1569B8	InitSwHitFxParms	476	new_1569b8/SpawnSwHitFx_file.cpp	new_1569b8/SpawnSwHitFx_file.cpp	InitSwHitFxParms
 0X156B98	SpawnSwHitFx	68	new_1569b8/SpawnSwHitFx_file.cpp	new_1569b8/SpawnSwHitFx_file.cpp	SpawnSwHitFx
@@ -2208,7 +2208,7 @@ address	name	size	file	whole_file	symbol
 0X162728	AddJobAnim	84	new_161458/AddJobAnim.cpp		
 0X162780	PostJobLoad	300	new_161458/PostJobLoad.cpp		
 0X1628B0	func_001628B0	8	unsorted/fun_001628b0.c		
-0X1628B8	SetCurrentJob	76	new_161458/SetCurrentJob.c		
+0X1628B8	SetCurrentJob	76	new_161458/SetCurrentJob.cpp		
 0X162908	StopJobIfCurrent	52	new_161458/StopJobIfCurrent.c		
 0X162940	ResetJob	96	new_161458/ResetJob.cpp		
 0X1629A0	StartJob	188	new_161458/StartJob.cpp		
@@ -2217,7 +2217,7 @@ address	name	size	file	whole_file	symbol
 0X162CD0	NotifyJobTaskState	124	new_161458/NotifyJobTaskState.c		
 0X162D50	ActivateJobOfTask	128	new_161458/ActivateJobOfTask.c		
 0X162DD0	bevy_jobs_162dd0	40	new_161458/bevy_jobs_162dd0.c		
-0X162DF8	bevy_jobs_162df8	60	new_161458/bevy_jobs_162df8.c		
+0X162DF8	bevy_jobs_162df8	60	new_161458/bevy_jobs_162df8.cpp		
 0X162E38	bevy_jobs_162e38	104	new_161458/bevy_jobs_162e38.cpp		
 0X162EA0	EndJob	112	new_161458/EndJob.cpp		
 0X162F10	BeginJobComplete	76	new_161458/BeginJobComplete.cpp		
@@ -2225,7 +2225,7 @@ address	name	size	file	whole_file	symbol
 0X162FD0	AdvanceAfterJobEnd	164	new_161458/AdvanceAfterJobEnd.cpp		
 0X163078	UpdateJob	248	new_161458/UpdateJob.cpp		
 0X163170	SetJobEndSequence	632	new_161458/SetJobEndSequence.cpp		
-0X1633E8	FIsCurrentJob	20	new_161458/FIsCurrentJob.c		
+0X1633E8	FIsCurrentJob	20	new_161458/FIsCurrentJob.cpp		
 0X163400	FEndTaskComplete	44	new_161458/FEndTaskComplete.c		
 0X163430	func_00163430	44	new_161458/fun_00163430.cpp		
 0X1635A0	InitTask	88	sensor/InitTask.cpp		
@@ -2240,7 +2240,7 @@ address	name	size	file	whole_file	symbol
 0X163D18	EnterTask	368	sensor-geom/EnterTask.cpp		
 0X163E88	RefuseTaskState	188	sensor-geom/RefuseTaskState.cpp		
 0X163F48	LeaveTask	204	sensor-geom/LeaveTask.cpp		
-0X164018	FIsCurrentTask	20	sensor-geom/FIsCurrentTask.c		
+0X164018	FIsCurrentTask	20	sensor-geom/FIsCurrentTask.cpp		
 0X164030	FTaskComplete	104	sensor-geom/FTaskComplete.cpp		
 0X164098	func_00164098	104	unsorted/fun_00164098.cpp		
 0X164100	VisitTaskInOrder	368	sensor-geom/VisitTaskInOrder.cpp		
@@ -2372,7 +2372,7 @@ address	name	size	file	whole_file	symbol
 0X170D70	func_00170D70	48	jsg-jt/fun_00170d70.cpp		
 0X170DA0	func_00170DA0	48	jsg-jt/fun_00170da0.cpp		
 0X170DD0	func_00170DD0	48	jsg-jt/fun_00170dd0.cpp		
-0X170E00	PcmdAllocScript	104	jsg-jt/PcmdAllocScript.c		
+0X170E00	PcmdAllocScript	104	jsg-jt/PcmdAllocScript.cpp		
 0X170E68	RunGuardScriptIfActor	40	jsg-jt/RunGuardScriptIfActor.c		
 0X1710F8	GetScriptPose	244	jsg-jt/GetScriptPose.cpp		
 0X1711F0	PcmdFindScriptLabel	56	jsg-jt/PcmdFindScriptLabel.cpp		
@@ -2685,8 +2685,8 @@ address	name	size	file	whole_file	symbol
 0X1837D0	AttachFlat_Clone	72	pzo-hide/AttachFlat_Clone.cpp		
 0X183900	InitHbsk__FP4HBSK	108	hide/InitHbsk__FP4HBSK.c		
 0X183970	OnHbskPoolClaim	40	hide/OnHbskPoolClaim.c		
-0X183998	OnHbskAdd	52	hide/OnHbskAdd.c		
-0X1839D0	OnHbskRemove	52	hide/OnHbskRemove.c		
+0X183998	OnHbskAdd	52	hide/OnHbskAdd.cpp		
+0X1839D0	OnHbskRemove	52	hide/OnHbskRemove.cpp		
 0X183A08	CloneHbsk__FP4HBSKT0	72	hide/CloneHbsk__FP4HBSKT0.cpp		
 0X183A50	FIgnoreHbskIntersection	172	hide/FIgnoreHbskIntersection.cpp		
 0X183B00	PresetHbskAccel__FP4HBSKf	124	hide/PresetHbskAccel__FP4HBSKf.cpp		
@@ -2734,8 +2734,8 @@ address	name	size	file	whole_file	symbol
 0X185150	LoadSpireFromBrx	444	new_184f98/LoadSpireFromBrx.cpp		
 0X1856B8	func_001856B8	8	new_184f98/fun_001856b8.cpp		
 0X185BF8	InitSpire__FP5SPIRE	48	spire/InitSpire__FP5SPIRE.cpp		
-0X185C28	Spire_AddLoHierarchy	52	spire/Spire_AddLoHierarchy.c		
-0X185C60	Spire_RemoveLoHierarchy	52	spire/Spire_RemoveLoHierarchy.c		
+0X185C28	Spire_AddLoHierarchy	52	spire/Spire_AddLoHierarchy.cpp		
+0X185C60	Spire_RemoveLoHierarchy	52	spire/Spire_RemoveLoHierarchy.cpp		
 0X185C98	CloneSpire__FP5SPIRET0	72	spire/CloneSpire__FP5SPIRET0.cpp		
 0X185CE0	PostSpireLoad	56	binoc/PostSpireLoad.c		
 0X185E30	func_00185E30	16	binoc-joy/binoc_joy_185e30.cpp	binoc-joy/binoc_joy_185e30.cpp	func_00185E30
@@ -2983,7 +2983,7 @@ address	name	size	file	whole_file	symbol
 0X1A5118	func_001A5118	308	light-stepguard/PentryAddBootQueue_file.cpp	light-stepguard/PentryAddBootQueue_file.cpp	func_001A5118
 0X1A5250	func_001A5250	32	light-stepguard/PentryAddBootQueue_file.cpp	light-stepguard/PentryAddBootQueue_file.cpp	func_001A5250
 0X1A5270	InitLo	300	light-stepguard/InitLo.cpp		
-0X1A53A0	func_001A53A0	64	light-stepguard/fun_001a53a0.c		
+0X1A53A0	func_001A53A0	64	light-stepguard/fun_001a53a0.cpp		
 0X1A53E0	func_001A53E0	104	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A53E0
 0X1A5448	func_001A5448	48	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A5448
 0X1A5478	AddLo	436	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	AddLo
@@ -3350,8 +3350,8 @@ address	name	size	file	whole_file	symbol
 0X1BAB30	GlobalCtorStgSwitch	32	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	GlobalCtorStgSwitch
 0X1BAB50	InitStgSwitch	76	mpeg-memcard/InitStgSwitch.c		
 0X1BABA0	LoadStgSwitchFromBrx	476	mpeg-memcard/LoadStgSwitchFromBrx.cpp		
-0X1BAD80	func_001BAD80	52	mpeg-memcard/fun_001bad80.c		
-0X1BADB8	func_001BADB8	52	mpeg-memcard/fun_001badb8.c		
+0X1BAD80	func_001BAD80	52	mpeg-memcard/fun_001bad80.cpp		
+0X1BADB8	func_001BADB8	52	mpeg-memcard/fun_001badb8.cpp		
 0X1BADF0	func_001BADF0	232	mpeg-memcard/fun_001badf0.cpp		
 0X1BAED8	SetStgSwitchHitter	64	mpeg-memcard/SetStgSwitchHitter.cpp		
 0X1BAF18	StepStgSwitch	824	mpeg-memcard/StepStgSwitch.cpp		
@@ -3404,8 +3404,8 @@ address	name	size	file	whole_file	symbol
 0X1BE240	CreateSharedSlotheaps_1be240	308	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	CreateSharedSlotheaps_1be240
 0X1BE378	CreateSharedSlotheaps_1be240_thunk	32	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	CreateSharedSlotheaps_1be240_thunk
 0X1BE6F0	func_001BE6F0	672	rog-path/fun_001be6f0.cpp		
-0X1BE990	func_001BE990	88	rog-path/fun_001be990.c		
-0X1BE9E8	func_001BE9E8	88	rog-path/fun_001be9e8.c		
+0X1BE990	func_001BE990	88	rog-path/fun_001be990.cpp		
+0X1BE9E8	func_001BE9E8	88	rog-path/fun_001be9e8.cpp		
 0X1BEA40	func_001BEA40	72	rog-path/fun_001bea40.c		
 0X1BEA88	RtAlo_LoadFromBrx	28	rog-path/RtAlo_LoadFromBrx.c		
 0X1BEAA8	func_001BEAA8	40	unsorted/fun_001beaa8.cpp		
@@ -3472,8 +3472,8 @@ address	name	size	file	whole_file	symbol
 0X1C3238	static_initialization_and_destruction_0_1c3238	308	new_1c0920/RenderPrizeSpewer_file.cpp	new_1c0920/RenderPrizeSpewer_file.cpp	static_initialization_and_destruction_0_1c3238
 0X1C3370	static_initialization_and_destruction_0_1c3238_thunk	32	new_1c0920/RenderPrizeSpewer_file.cpp	new_1c0920/RenderPrizeSpewer_file.cpp	static_initialization_and_destruction_0_1c3238_thunk
 0X1C3390	InitPipe__FP4PIPE	84	pipe/InitPipe__FP4PIPE.cpp		
-0X1C33E8	AddCrv	52	pipe-steppipe/AddCrv.c		
-0X1C3420	RemoveCrv	52	pipe-steppipe/RemoveCrv.c		
+0X1C33E8	AddCrv	52	pipe-steppipe/AddCrv.cpp		
+0X1C3420	RemoveCrv	52	pipe-steppipe/RemoveCrv.cpp		
 0X1C3458	PostCrvLoad	96	pipe-steppipe/PostCrvLoad.cpp		
 0X1C34B8	ClonePipe	72	pipe-steppipe/ClonePipe.cpp		
 0X1C3958	func_001C3958	172	new_1c3958/fun_001c3958.cpp		
@@ -3672,7 +3672,7 @@ address	name	size	file	whole_file	symbol
 0X1CF338	FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3	476	rip/FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3.cpp		
 0X1CF518	RenderRip	84	rip/RenderRip.cpp		
 0X1CF570	OnRipRemoveNop	8	rip/OnRipRemoveNop.c		
-0X1CF578	SubscribeRipObject	72	rip/SubscribeRipObject.c		
+0X1CF578	SubscribeRipObject	72	rip/SubscribeRipObject.cpp		
 0X1CF5C8	func_001CF5C8	8	rip/fun_001cf5c8.c		
 0X1CF5D0	PostFlyingEmit	68	rip/PostFlyingEmit.cpp		
 0X1CF618	RenderFlying__FP6FLYINGP2CM	148	rip/RenderFlying__FP6FLYINGP2CM.cpp		
@@ -3883,7 +3883,7 @@ address	name	size	file	whole_file	symbol
 0X1DDEA0	func_001DDEA0	96	game-stepguard/fun_001ddea0.cpp		
 0X1DDF00	func_001DDF00	96	game-stepguard/fun_001ddf00.cpp		
 0X1DDF60	GetTriangleHintText	76	game-stepguard/GetTriangleHintText.c		
-0X1DDFB0	GetPercentCompleteText	84	game-stepguard/GetPercentCompleteText.c		
+0X1DDFB0	GetPercentCompleteText	84	game-stepguard/GetPercentCompleteText.cpp		
 0X1DE008	StaticInitMenus	600	game-stepguard/StaticInitMenus.cpp		
 0X1DE260	StaticInitMenus_thunk	32	game-stepguard/StaticInitMenus_thunk.c		
 0X1DE280	StaticDestructMenus_thunk	32	game-stepguard/StaticDestructMenus_thunk.c		
@@ -4106,7 +4106,7 @@ address	name	size	file	whole_file	symbol
 0X1EC7E8	func_001EC7E8	56	shd/fun_001ec7e8.cpp		
 0X1EC820	PshdFindShader__F3OID	92	shd/PshdFindShader__F3OID.cpp		
 0X1EC880	PshdframesFromOid	76	shd-glob/PshdframesFromOid.cpp		
-0X1EC8D0	PshdframesOrFirst	40	shd-glob/PshdframesOrFirst.c		
+0X1EC8D0	PshdframesOrFirst	40	shd-glob/PshdframesOrFirst.cpp		
 0X1EC8F8	PshdFromIndex	24	shd-glob/PshdFromIndex.c		
 0X1EC918	PsaaFromOid	76	shd-glob/PsaaFromOid.cpp		
 0X1EC968	UpdateSaas	100	glob/UpdateSaas.cpp		
@@ -4716,7 +4716,7 @@ address	name	size	file	whole_file	symbol
 0X20A408	PhitfxChooseForGuard	272	step-rwm/PhitfxChooseForGuard.cpp		
 0X20A518	func_0020A518	40	unsorted/fun_0020a518.cpp		
 0X20A540	func_0020A540	184	step-rwm/fun_0020a540.cpp		
-0X20A5F8	InitAlert	92	step-rwm/InitAlert.c		
+0X20A5F8	InitAlert	92	step-rwm/InitAlert.cpp		
 0X20A658	IndexOfAlertGuard	56	step-rwm/IndexOfAlertGuard.cpp		
 0X20A690	GetAlertPan	156	rwm/GetAlertPan.cpp		
 0X20A730	AddAlertGuard	96	rwm-steprun/AddAlertGuard.cpp		
@@ -4758,8 +4758,8 @@ address	name	size	file	whole_file	symbol
 0X20BD68	ResetRunBlendFootsteps	12	steprun-stream/ResetRunBlendFootsteps.cpp		
 0X20BD78	func_0020BD78	12	steprun-stream/fun_0020bd78.c		
 0X20BF80	StartJumpAnim	140	steprun-stream/StartJumpAnim.c		
-0X20C010	func_0020C010	32	steprun-stream/fun_0020c010.c		
-0X20C030	func_0020C030	36	steprun-stream/fun_0020c030.c		
+0X20C010	func_0020C010	32	steprun-stream/fun_0020c010.cpp		
+0X20C030	func_0020C030	36	steprun-stream/fun_0020c030.cpp		
 0X20C058	InitJumper	36	steprun-stream/InitJumper.cpp		
 0X20C080	CancelJumper	88	steprun-stream/CancelJumper.cpp		
 0X20C0D8	FJumperDone	16	steprun-stream/FJumperDone.c		
@@ -4769,8 +4769,8 @@ address	name	size	file	whole_file	symbol
 0X20C760	EndJumperFlight	120	steprun-stream/EndJumperFlight.cpp		
 0X20C7D8	func_0020C7D8	8	steprun-stream/fun_0020c7d8.c		
 0X20C948	StartDirAnim	184	steprun-stream/StartDirAnim.cpp		
-0X20CA00	func_0020CA00	32	steprun-stream/fun_0020ca00.c		
-0X20CA20	func_0020CA20	36	steprun-stream/fun_0020ca20.c		
+0X20CA00	func_0020CA00	32	steprun-stream/fun_0020ca00.cpp		
+0X20CA20	func_0020CA20	36	steprun-stream/fun_0020ca20.cpp		
 0X20CA48	func_0020CA48	76	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	func_0020CA48
 0X20CA98	func_0020CA98	12	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	func_0020CA98
 0X20CAA8	HandleDirAnimMessage	128	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	HandleDirAnimMessage
@@ -4853,7 +4853,7 @@ address	name	size	file	whole_file	symbol
 0X210990	PdescFromLevelRow	36	button-po/PdescFromLevelRow.cpp		
 0X2109B8	func_002109B8	20	button-po/fun_002109b8.c		
 0X2109D0	IrowFromLevelDesc	180	button-po/IrowFromLevelDesc.cpp		
-0X210A88	IdCurrentLevel	12	button-po/IdCurrentLevel.c		
+0X210A88	IdCurrentLevel	12	button-po/IdCurrentLevel.cpp		
 0X210A98	func_00210A98	68	button-po/fun_00210a98.cpp		
 0X210AE0	IEpisodeCurrent	68	button-po/IEpisodeCurrent.cpp		
 0X210B28	NEpisodeBest	64	button-po/NEpisodeBest.cpp		
@@ -4925,7 +4925,7 @@ address	name	size	file	whole_file	symbol
 0X213F70	FStartSpriteLabelInstance	396	screen-font/FStartSpriteLabelInstance.cpp		
 0X214100	FStartSpriteDepthInstance	432	screen-font/FStartSpriteDepthInstance.cpp		
 0X2142B0	FSpriteHasLabel	80	screen-font/FSpriteHasLabel.cpp		
-0X214300	SetBlotModal	152	screen-font/SetBlotModal.c		
+0X214300	SetBlotModal	152	screen-font/SetBlotModal.cpp		
 0X214398	LoadMovieDictionary	200	screen-font/LoadMovieDictionary.cpp		
 0X214460	LoadMovieSprites	1396	screen-font/LoadMovieSprites.cpp		
 0X2149D8	LoadMovieCharacter	3044	screen-font/LoadMovieCharacter.cpp		

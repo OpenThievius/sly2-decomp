@@ -19,6 +19,10 @@
 #include "phys.h"
 #include "act.h"
 #include "rows3.h"
+#ifndef __mips__
+#include "sw.h"
+extern "C" s32 B_003DD490;
+#endif
 
 
 extern "C" void FreeSlotheapPv(void *, void *);
@@ -373,7 +377,11 @@ void func_001F8238(SO *object) {
 }
 }
 
+#ifdef __mips__
 extern "C" ALERT *B_003E145C;
+#else
+#define B_003E145C (*(ALERT * *)&(*(SW *)&B_003DD490).dlAlert)
+#endif
 
 /* the alert list's link word at 0x20 (PalertFind follows it; one reader, so a local view of guard.h's ALERT) */
 struct ALERTLINK {
@@ -524,7 +532,11 @@ struct XFREF {
     u8 unknown_0x28[8];
 };
 
+#ifdef __mips__
 extern SLOTHEAP B_003E15CC;
+#else
+#define B_003E15CC ((*(SW *)&B_003DD490).field_0x413C)
+#endif
 
 extern char D_002CA2C0[];
 
@@ -576,7 +588,11 @@ extern "C" void RemoveAloFromRenderTree(SO *);
 
 extern "C" int FIsBasicDerivedFrom_1F8668(void *, int);
 
+#ifdef __mips__
 extern int B_003E12EC[];
+#else
+#define B_003E12EC ((int *)&(*(SW *)&B_003DD490).prtbRoot)
+#endif
 
 extern "C" void func_001F8668(SO *, s64);
 

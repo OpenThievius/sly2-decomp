@@ -11,6 +11,11 @@
 #include "types.h"
 #include "alloc.h"
 #include "include_asm.h"
+#ifndef __mips__
+#include "sw.h"
+struct GLOBALS_1D8D80;
+extern "C" GLOBALS_1D8D80 B_003DD490;
+#endif
 
 // a symbol table's entry: a hash, the name, the symbol id and the next entry of the bucket
 struct SYMENTRY { unsigned nHash; const char *pchz; int symid; SYMENTRY *next; };
@@ -108,7 +113,11 @@ extern "C" int SymidFindSymtab_1D87C0(SYMTAB *, const char *);
 
 extern "C" int AtoiPchz(const char *);
 
+#ifdef __mips__
 extern "C" SAVEVARS B_003E0EA8;
+#else
+#define B_003E0EA8 (*(SAVEVARS *)&(*(SW *)&B_003DD490).savevars)
+#endif
 
 // The symbol table sits 8 bytes into the save variables; the same accessor as in
 // PpathVaultFlag and PpathClueFlag.

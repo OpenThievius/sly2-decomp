@@ -1,11 +1,19 @@
 #include "sly2.h"
 #include "cplcy.h"
 #include "clock.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 struct B8 { char b[8]; };
 extern "C" {
 extern const B8 D_002BD950, D_002BD958, D_002BD968, D_002BD970;
 extern char D_002BD960[];
+#ifdef __mips__
 extern float B_FLT_003E1BE0;
+#else
+#define B_FLT_003E1BE0 (*(float *)&B_003DD490.field_0x4750)
+#endif
 void ActivateCplcy(CPLOOK *);
 void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, void *);

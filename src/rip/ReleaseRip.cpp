@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "sw.h"
 #include "sly2.h"
 #include "rip.h"
+extern SW B_003DD490;
 struct SLOTHEAP;
 extern "C" void FreeSlotheapPv(SLOTHEAP *heap, void *item);
-extern SLOTHEAP B_003E1144;
-extern SLOTHEAP B_003E14E4;
 
 void ReleaseRip(RIP *rip)
 {
@@ -19,10 +19,10 @@ void ReleaseRip(RIP *rip)
             LO *lo = sub->plo;
             lo->HandleMessage(8, rip);
             RIPSUB *next = sub->psubNext;
-            FreeSlotheapPv(&B_003E1144, sub);
+            FreeSlotheapPv(&B_003DD490.slotheapSubscriber, sub);
             sub = next;
         } while (sub != 0);
     }
     rip->psub = 0;
-    FreeSlotheapPv(&B_003E14E4, rip);
+    FreeSlotheapPv(&B_003DD490.slotheapRip, rip);
 }

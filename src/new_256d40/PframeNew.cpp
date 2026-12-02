@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "sw.h"
 #include "splicenodes.h"
+extern SW B_003DD490;
 extern "C" {
 void *PvAllocSlotheapImpl(SLOTHEAP *);
 void FreeSlotheapPv(SLOTHEAP *, void *);
@@ -10,12 +11,11 @@ void InitFrameNode(void *);
 extern SLOTHEAP B_004520F8;
 extern void *B_004520E8[];
 extern unsigned B_002DD2A4;
-extern int B_003E0EA4;
 extern char g_2dd598;
 void *PframeNew(void)
 {
     if (!B_004520F8.pslotFree) {
-        if (!B_003E0EA4 || B_002DD2A4 >= 4) CGc_Collect(&g_2dd598);
+        if (!B_003DD490.fRootFrame || B_002DD2A4 >= 4) CGc_Collect(&g_2dd598);
         if (!B_004520F8.pslotFree) {
             void *chunk = PvAllocSlotheapImpl(&B_004520F8);
             if (B_002DD2A4) FreeSlotheapPv(&B_004520F8, chunk);

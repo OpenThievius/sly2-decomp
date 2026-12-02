@@ -5,6 +5,10 @@
 #include "m2c_macros.h"
 #include "types.h"
 #include "gsenv.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 struct GIFS { u8 unknown_0x0[0x30]; };
 
@@ -40,7 +44,11 @@ extern "C" sceDmaChan *g_2de598;
 
 extern "C" int g_2deb24;
 
+#ifdef __mips__
 extern "C" int B_003E12C8;
+#else
+#define B_003E12C8 (B_003DD490.field_0x3E38)
+#endif
 
 extern "C" int g_2dedb0;
 

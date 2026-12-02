@@ -6,6 +6,10 @@
 #include "alloc.h"
 #include "so.h"
 #include "geom.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 extern "C" void InitSo(SO *);
 
@@ -33,7 +37,11 @@ void func_001B4478(SO *arg0) {
 
 extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
 
+#ifdef __mips__
 extern SO *B_003E0714;
+#else
+#define B_003E0714 (*(SO * *)&B_003DD490.aslCid[49])
+#endif
 
 void func_001B44D8(int *pcgeom, GEOM ***papgeom)
 {

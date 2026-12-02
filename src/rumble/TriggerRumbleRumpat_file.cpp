@@ -9,6 +9,10 @@
 #include "include_asm.h"
 
 #include "rumble.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 /* a rumble pattern: the number of steps, the two actuator bytes SetRumbleRums sends, the step time */
 struct RUMPAT {
@@ -92,7 +96,11 @@ INCLUDE_ASM(0X1D54B8);
 
 extern int g_2c2d8c;
 
+#ifdef __mips__
 extern int B_003E0FD8;
+#else
+#define B_003E0FD8 (*(int *)&B_003DD490.psavepathNoVibration)
+#endif
 
 
 extern "C" CRef RefGetGameSaveValue(int, SAVEDATA *);

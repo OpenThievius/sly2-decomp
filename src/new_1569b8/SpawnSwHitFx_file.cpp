@@ -10,6 +10,10 @@
 #include "sw.h"
 #include "hitfx.h"
 #include "dl.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 INCLUDE_ASM(0X156918);
 
@@ -164,7 +168,11 @@ s32 AddLoHierarchy();                           /* extern */
 
 s32 AppendDlEntry(s32 *, s32);              /* extern */
 
+#ifdef __mips__
 extern s32 B_003E1468;
+#else
+#define B_003E1468 (*(s32 *)&B_003DD490.dlHitfxsensor)
+#endif
 
 void AddHitFxSensorHierarchy(s32 arg0) {
     AddLoHierarchy();
@@ -212,7 +220,11 @@ void SweepHitFxSensor(HITFXSENSOR *psensor, int fRemoveAll)
 }
 }
 
+#ifdef __mips__
 extern "C" HITFX *B_003E148C;
+#else
+#define B_003E148C (*(HITFX * *)&B_003DD490.dlHitfx)
+#endif
 
 extern "C" void UpdateLo(LO *);
 

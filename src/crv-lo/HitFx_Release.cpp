@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "hitfx.h"
 #include "sw.h"
+extern SW B_003DD490;
 extern "C" {
 void Basic_FreeSubscribers(BASIC *);
 void CFramePtr_Assign(void *, int);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 void SidebagPtr_Assign(CSidebag **, int);
-extern SLOTHEAP B_003E1498;
 
 void HitFx_Release(HITFX *pfx)
 {
@@ -18,7 +18,7 @@ void HitFx_Release(HITFX *pfx)
         CFramePtr_Assign(pfx, 0);
         SidebagPtr_Assign(&pfx->psidebag, 0);
         Basic_FreeSubscribers(pfx);
-        FreeSlotheapPv(&B_003E1498, pfx);
+        FreeSlotheapPv(&B_003DD490.slotheapHitfx, pfx);
     }
 }
 }

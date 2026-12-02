@@ -19,6 +19,10 @@
 #include "sly.h"
 #include "jmp.h"
 #include "xf.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 INCLUDE_ASM(0X195FB8);
 
@@ -994,7 +998,11 @@ void AddLoHierarchy();
 
 void AppendDlEntry(s32 *, s32);
 
+#ifdef __mips__
 extern s32 B_003E1420;
+#else
+#define B_003E1420 (*(s32 *)&B_003DD490.dlCnvo)
+#endif
 
 void AddCnvo(s32 pcnvo) {
     AddLoHierarchy();

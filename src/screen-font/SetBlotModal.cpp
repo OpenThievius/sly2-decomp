@@ -1,5 +1,8 @@
+#include "sw.h"
 #include "types.h"
 #include "sl.h"
+extern SW B_003DD490;
+extern "C" {
 
 typedef struct BLOTMOVIE {
     u8 unknown_0x0[0x44];
@@ -74,19 +77,19 @@ typedef struct BLOT {
 s32 AppendDlEntry(s32 *, BLOT *);
 s32 FFindDlEntry(s32 *, BLOT *);
 s32 RemoveDlEntry(s32 *, BLOT *);
-extern s32 B_003E1060;
 
 void SetBlotModal(BLOT *arg0, s32 arg1) {
     s32 temp_v0;
 
     temp_v0 = arg0->field_0xA8;
     if (temp_v0 != arg1) {
-        if ((temp_v0 == 0) && (FFindDlEntry(&B_003E1060, arg0) != 0)) {
-            RemoveDlEntry(&B_003E1060, arg0);
+        if ((temp_v0 == 0) && (FFindDlEntry(((s32 *)&B_003DD490.dlBlotModal.head), arg0) != 0)) {
+            RemoveDlEntry(((s32 *)&B_003DD490.dlBlotModal.head), arg0);
         }
         arg0->field_0xA8 = arg1;
-        if ((arg1 == 0) && (FFindDlEntry(&B_003E1060, arg0) == 0)) {
-            AppendDlEntry(&B_003E1060, arg0);
+        if ((arg1 == 0) && (FFindDlEntry(((s32 *)&B_003DD490.dlBlotModal.head), arg0) == 0)) {
+            AppendDlEntry(((s32 *)&B_003DD490.dlBlotModal.head), arg0);
         }
     }
+}
 }

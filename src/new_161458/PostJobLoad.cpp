@@ -1,8 +1,9 @@
+#include "sw.h"
 #include "sly2.h"
 #include "gamesave.h"
 #include "cref.h"
+extern SW B_003DD490;
 struct JOB { u8 unknown_0x0[0x7C]; int cStart; u8 unknown_0x80[0xC]; int ctoggle; void *atoggle; int canim; void *aanim; u8 unknown_0x9C[8]; float tJob; int saveVar; int oidAseg; u8 unknown_0xB0[8]; int ploAseg; int ploAsegDone; u8 unknown_0xC0[0x10]; char pathStart[0x10]; char pathTime[8]; char pathVar[8]; };
-extern "C" char B_003E0EA8[];
 extern "C" void PostLoLoad(JOB *);
 extern "C" int FIsCurrentJob(JOB *);
 extern "C" int FJobRunning(JOB *);
@@ -29,7 +30,7 @@ void PostJobLoad(JOB *job)
         float time = RefGetGameSaveValue(pathTime, &B_003D4A60).m_tag.m_g;
         job->tJob = time;
     }
-    base = B_003E0EA8;
+    base = ((char *)&B_003DD490.savevars);
     job->saveVar = PvFindSaveVar(base, job->pathVar, &B_003D4A60);
     if (job->oidAseg != -1)
         job->ploAseg = PloFindSwObject_thunk(base - 0x3A18, 0x405, job->oidAseg, 0);

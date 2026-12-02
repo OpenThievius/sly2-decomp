@@ -6,6 +6,10 @@
 #include "m2c_macros.h"
 #include "xfm.h"
 #include "bytes8.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 /* an XFM with its own fields from 0xE0 (InitTarget sets them, CloneTarget keeps the first across CloneXfm) */
 struct TARGET : XFM {
@@ -47,7 +51,11 @@ s32 RemoveAloHierarchy();                       /* extern */
 
 s32 RemoveDlEntry(s32 *, s32);              /* extern */
 
+#ifdef __mips__
 extern s32 B_003E13B4;
+#else
+#define B_003E13B4 (*(s32 *)&B_003DD490.dlTarget)
+#endif
 
 void RemoveTarget(s32 arg0) {
     RemoveAloHierarchy();
@@ -95,7 +103,11 @@ void func_0021D3D8(XFMBOUNDS *object) {
 }
 
 extern "C" {
+#ifdef __mips__
 extern s32 B_003E1474;
+#else
+#define B_003E1474 (*(s32 *)&B_003DD490.field_0x3FE4)
+#endif
 
 void func_0021D428(s32 arg0) {
     RemoveAloHierarchy();

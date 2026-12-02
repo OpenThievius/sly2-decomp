@@ -15,6 +15,10 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "vu0class.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 void InitDl(DL *, int);
 
@@ -64,7 +68,11 @@ s32 AddLoHierarchy();                           /* extern */
 
 s32 AppendDlEntry(s32 *, s32);              /* extern */
 
+#ifdef __mips__
 extern s32 B_003E1A4C;
+#else
+#define B_003E1A4C (*(s32 *)&B_003DD490.dlObstacle)
+#endif
 
 void Obstacle_AddLoHierarchy(s32 arg0) {
     AddLoHierarchy();
@@ -82,7 +90,10 @@ extern "C" void RemoveDlEntry(s32 *, OBSTACLE *);
 
 extern "C" void RemoveLoHierarchy();
 
+#ifdef __mips__
 extern "C" s32 B_003E1A4C;
+#else
+#endif
 
 extern "C" void Obstacle_RemoveLoHierarchy(OBSTACLE *obstacle) {
     OBSTACLE *group;
@@ -290,7 +301,11 @@ void Obstacle_RemoveFromPathzone(OBSTACLE *obstacle) {
 
 extern "C" char B_003E1A4C_1BD218[];
 
+#ifdef __mips__
 extern "C" char B_003E1A40[];
+#else
+#define B_003E1A40 ((char *)&B_003DD490.dlObstacleGroup)
+#endif
 
 void RemoveDlEntry_1BD218(DL *, void *);
 

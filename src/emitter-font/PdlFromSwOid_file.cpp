@@ -7,6 +7,10 @@
 #include "include_asm.h"
 #include "sw.h"
 #include "classinfo.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 extern "C" SL *PdlFromSwOid(SW *psw, int oid)
 {
@@ -161,7 +165,11 @@ struct LINK_15E678 {
 /* frame: retail's 0xD0 frame has a 4-byte slot at sp+0x10 that nothing reads or writes; the first word is that slot (ruled 2026-11-13) */
 struct FIND_15E678 { int unused; int cploMatch; int ipsl; LO_15E678 *plstContext; };
 
+#ifdef __mips__
 extern LO_15E3E8 *B_003E139C;
+#else
+#define B_003E139C (*(LO_15E3E8 * *)&B_003DD490.pscopeDefault)
+#endif
 
 // Retail calls PdlFromSwOid and func_0015E3C0 twice each and keeps only the second result, so the source calls them twice.
 // fAll is an ordinary local that gets no register (all nine callee-saved ones are taken) and lives in a spill slot.

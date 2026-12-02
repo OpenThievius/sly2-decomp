@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "sw.h"
 #include "sly2.h"
 #include "hitfx.h"
 #include "stepguard.h"
 #include "clock.h"
+extern SW B_003DD490;
 extern "C" {
 int func_00208D70(STEPGUARD *);
 int NCompareHitfxForGuard(STEPGUARD *, HITFX *, HITFX *);
 SENSORENTRY *PentryFindSensorLo(SENSOR *, LO *);
 void SetSensorEntryState(SENSOR *, SENSORENTRY *, int);
-extern HITFX *B_003E148C;
 extern float D_002C3DB0;
 }
 extern "C" HITFX *PhitfxChooseForGuard(STEPGUARD *pguard, HITFX *phitfxCurrent)
@@ -17,7 +18,7 @@ extern "C" HITFX *PhitfxChooseForGuard(STEPGUARD *pguard, HITFX *phitfxCurrent)
     if (func_00208D70(pguard) == 0)
         return phitfxCurrent;
     HITFX *pbest = phitfxCurrent;
-    HITFX *phitfx = B_003E148C;
+    HITFX *phitfx = ((HITFX *)B_003DD490.dlHitfx.head);
     while (phitfx != 0) {
         if (pguard->Slot89(phitfx) != 0) {
             if (pbest == 0 || NCompareHitfxForGuard(pguard, phitfx, pbest) < 0)

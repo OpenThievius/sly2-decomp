@@ -11,6 +11,10 @@
 #include "asega.h"
 #include "chn.h"
 #include "wkr.h"
+#ifndef __mips__
+#include "sw.h"
+extern "C" SW B_003DD490;
+#endif
 
 /* an animation segment (PasegaFindAlo, PasegaApplyAseg, PchnFindAseg take it) */
 
@@ -142,7 +146,11 @@ extern "C" void AppendDlEntry(void *, void *);
 
 extern "C" float fmodf(float, float);
 
+#ifdef __mips__
 extern "C" char B_003E11C4[];
+#else
+#define B_003E11C4 ((char *)&B_003DD490.dlOxaDirty)
+#endif
 
 void AdvanceLaserBeams(LASER *plaser)
 {

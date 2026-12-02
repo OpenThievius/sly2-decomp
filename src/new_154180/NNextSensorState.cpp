@@ -3,6 +3,10 @@
 #include "step.h"
 #include "oxa.h"
 #include "guard.h"
+#ifndef __mips__
+#include "sw.h"
+extern "C" char B_003DD490;
+#endif
 /* a local view of the SENSOR words at 0xF0 and 0xF4 (guard.h leaves them a gap): only this function reads them */
 struct SENSORFORCE { u8 unknown_0x0[0xF0]; int fForce; int fSuppress; };
 struct CLIPEDGE { char data[0x180]; };
@@ -25,7 +29,11 @@ int func_00227C90(void *, QW);
 int func_00154770(SENSOR *, OBJ *);
 int FSensorSightBlocked(SENSOR *, OBJ *);
 extern char B_003DD490;
+#ifdef __mips__
 extern BSP *B_003E1480;
+#else
+#define B_003E1480 (*(BSP * *)&(*(SW *)&B_003DD490).dlBsp)
+#endif
 }
 
 extern "C" int NNextSensorState(SENSOR *psensor, OBJ *pobj, int state)

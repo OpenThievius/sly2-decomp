@@ -2,8 +2,16 @@
 #include "cplcy.h"
 #include "clock.h"
 #include "sly2.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 extern "C" {
+#ifdef __mips__
 extern float g_3e1be0;
+#else
+#define g_3e1be0 (*(float *)&B_003DD490.field_0x4750)
+#endif
 void ActivateCplcy(K30CAM *, void *, void *);
 void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, int);

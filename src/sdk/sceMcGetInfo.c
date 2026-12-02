@@ -4,9 +4,21 @@ extern s32 B_00450880[];
 extern sptr B_00450900[];
 extern s32 B_00450D80[];
 extern s32 B_00451E40[];
+#ifdef __mips__
 extern s32 B_004508A8;
+#else
+#define B_004508A8 B_00450880[10]
+#endif
+#ifdef __mips__
 extern s32 B_004508AC;
+#else
+#define B_004508AC B_00450880[11]
+#endif
+#ifdef __mips__
 extern s32 B_004508B0;
+#else
+#define B_004508B0 B_00450880[12]
+#endif
 extern s32 D_002C8350;
 extern s32 D_002C8354;
 

@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "sw.h"
 #include "so.h"
 #include "oxa.h"
+extern SW B_003DD490;
 
 extern "C" {
 void AppendDlEntry(DL *pdl, void *pv);
-extern DL B_003E11B8;
 
 void func_001F4B58(SO *pso) {
     OXA *poxa = pso->poxa;
@@ -12,7 +13,7 @@ void func_001F4B58(SO *pso) {
         u64 grf = poxa->grf;
         if ((grf & 1) == 0) {
             poxa->grf = grf | 1;
-            AppendDlEntry(&B_003E11B8, pso->poxa);
+            AppendDlEntry(&B_003DD490.dlOxaRecalc, pso->poxa);
         }
     }
 }

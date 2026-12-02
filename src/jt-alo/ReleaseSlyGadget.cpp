@@ -1,10 +1,18 @@
 #include "sly.h"
 #include "clock.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 extern "C" void SetClockRate(void *, int, float);
 extern "C" void StopAmb(void *, float);
 extern "C" void VirtualRefPtr_Assign(void *, void *);
 extern "C" void func_00141E28(void *);
+#ifdef __mips__
 extern float g_3e1bec;
+#else
+#define g_3e1bec (*(float *)&B_003DD490.sTimeScale)
+#endif
 
 extern "C" void ReleaseSlyGadget(SLY *sly, int gadget)
 {

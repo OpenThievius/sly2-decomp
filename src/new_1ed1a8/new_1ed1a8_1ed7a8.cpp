@@ -11,6 +11,10 @@
 #include "sl.h"
 #include "saa.h"
 #include "shd.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 struct CBinaryInputStream;
 
@@ -42,7 +46,11 @@ s32 ClearSle(void *);                              /* extern */
 
 s32 CopyAb__FPvT0Ui_1ED850(void *, void *, s32);          /* extern */
 
+#ifdef __mips__
 extern s32 B_003E159C;
+#else
+#define B_003E159C (*(s32 *)&B_003DD490.slSaa)
+#endif
 
 void *func_001ED850(BASIC *pobj) {
     void *temp_v0;
@@ -87,7 +95,10 @@ extern "C" void InitSl(SL *, s32);
 
 extern "C" s32 PrependSlEntry(s32 *, SAA *);
 
+#ifdef __mips__
 extern "C" s32 B_003E159C;
+#else
+#endif
 
 extern "C" void InitSaa(SAA *saa, SAAF *saaf) {
     saa->oid = saaf->field_0x0;

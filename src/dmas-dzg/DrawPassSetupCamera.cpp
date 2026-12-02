@@ -21,7 +21,6 @@ extern char B_002DF800[];
 extern char B_002DF940[];
 extern char B_002DFA80[];
 extern SW B_003DD490;
-extern QW B_003E12B8;
 extern char D_002C1F00[];
 extern char D_002C1F10[];
 extern void *g_2dea4c;
@@ -69,7 +68,7 @@ void DrawPassSetupCamera(VIFS *arg0, int arg1, int arg2) {
     }
     AddVifUnpack__4VIFS3UPKiPvi(arg0, 0xC, 4, mat, 2);
     AddVifUnpack__4VIFS3UPKiPvi(arg0, 0xC, 4, mat + 4, 6);
-    AddVifUnpack__4VIFS3UPKiPvi(arg0, 0xC, 1, &B_003E12B8, 0xA);
+    AddVifUnpack__4VIFS3UPKiPvi(arg0, 0xC, 1, ((QW *)&B_003DD490.vifParams), 0xA);
     AddVifBaseOffset__4VIFSii(arg0, 0x32, 0x1E7);
     EndDmaCnt__4DMAS(arg0);
     func_0016E1A8(arg0, arg1, arg2);
