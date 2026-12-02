@@ -23,6 +23,10 @@
 #include "asega.h"
 #include "crv.h"
 #include "tn.h"
+#ifndef __mips__
+#include "sw.h"
+extern "C" char B_003DD490[];
+#endif
 
 /* a record of the sequence's step list (0x50 bytes, PjsgeAllocJsg): the kind, whether it is asynchronous, then the arguments the
    AddSeqRecord function stored: a word each, an integer or a float according to the kind */
@@ -893,7 +897,11 @@ extern "C" void FreeSlotheapPv(void *slotheap, void *pointer);
 
 extern "C" void SidebagPtr_Assign(void *target, s32 value);
 
+#ifdef __mips__
 extern "C" s32 B_003E1560;
+#else
+#define B_003E1560 (*(s32 *)&(*(SW *)&B_003DD490).slotheapSeqnode)
+#endif
 
 extern "C" void Seqnode_Release(SEQNODE *node) {
     s32 remaining = node->cref - 1;
@@ -2201,7 +2209,11 @@ extern "C" char B_003DA530[];
 
 extern "C" char B_003DD040[];
 
+#ifdef __mips__
 extern "C" JOY *B_003E133C; /* SW::pvjoyFirst, the world's list of virtual joysticks */
+#else
+#define B_003E133C ((*(SW *)&B_003DD490).pvjoyFirst)
+#endif
 
 extern "C" int B_004435F8;
 
@@ -2216,7 +2228,6 @@ extern "C" float RO_002C3628;
 extern "C" float RO_002C362C;
 
 
-extern "C" float g_2ddf0c;
 
 /* the time the node has run: the clock its owner's flags pick (0x100: the real-time one), less its start */
 static inline float TSeqnode(SEQNODEDONE *pseqnode) {
@@ -2229,7 +2240,7 @@ static inline float TSeqnode(SEQNODEDONE *pseqnode) {
     }
     float t;
     if (grf & 0x100) {
-        t = g_2ddf0c;
+        t = g_2dded0.tReal;
     } else {
         t = g_2dded0.t;
     }

@@ -7,6 +7,10 @@
 #include "include_asm.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 struct BSP;
 
@@ -72,7 +76,11 @@ s32 AppendDlEntry(s32 *, s32);              /* extern */
 
 s32 func_001A6178();                            /* extern */
 
+#ifdef __mips__
 extern s32 B_003E1480;
+#else
+#define B_003E1480 (*(s32 *)&B_003DD490.dlBsp)
+#endif
 
 void func_00227E20(s32 arg0) {
     func_001A6178();

@@ -3,7 +3,6 @@
 #include "sw.h"
 extern "C" {
 extern SW B_003DD490;
-extern s32 B_003E19E4;
 
 void func_001A3B38(LIGHT *plight) {
     if (plight->fDynamic == 0) {
@@ -11,7 +10,7 @@ void func_001A3B38(LIGHT *plight) {
         psw->frame = (s32) (psw->frame + 1);
     }
     if ((plight->fExcludeDynamicObjects == 0) && (plight->mode != 0)) {
-        B_003E19E4 = 1;
+        B_003DD490.fLightsDirty = 1;
     }
 }
 

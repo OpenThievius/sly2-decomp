@@ -2,6 +2,10 @@
 #include "cref.h"
 #include "pausemenu.h"
 #include "memcard.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 extern "C" {
 int FBlotLabelPlaying(BLOT *, int);
 int FJoyButtonPressed(void *, int);
@@ -19,7 +23,11 @@ int func_001B0078(PAUSEMENU *);
 void func_001D9870();
 extern char B_002E6550[];
 extern SAVE B_002E65E0;
+#ifdef __mips__
 extern int B_003E0FAC;
+#else
+#define B_003E0FAC (*(int *)&B_003DD490.psavepathDt)
+#endif
 }
 
 extern "C" void PauseMenu_Update(PAUSEMENU *pmenu)

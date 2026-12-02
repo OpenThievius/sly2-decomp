@@ -9,6 +9,10 @@
 #include "include_asm.h"
 #include "step.h"
 #include "vu0inline.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 extern "C" {
 s32 InitXfm();                                  /* extern */
@@ -44,7 +48,11 @@ s32 AppendDlEntry(s32 *, s32);              /* extern */
 
 s32 func_001A6178();                            /* extern */
 
+#ifdef __mips__
 extern s32 B_003E13D8;
+#else
+#define B_003E13D8 (*(s32 *)&B_003DD490.dlXfmObject)
+#endif
 
 void AddXfmObject(s32 arg0) {
     func_001A6178();

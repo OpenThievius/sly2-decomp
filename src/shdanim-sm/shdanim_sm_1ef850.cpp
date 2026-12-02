@@ -6,6 +6,9 @@
 #include "po.h"
 #include "sly2.h"
 #include "ps2inline.h"
+#ifndef __mips__
+#include "cm.h"
+#endif
 #include "so.h"
 #include "sw.h"
 
@@ -31,7 +34,11 @@ extern "C" void UpdateSo(PO *, float);
 
 extern "C" QW PosLoWorld(void *);
 
+#ifdef __mips__
 extern MATRIX4 g_2ddfa0;
+#else
+#define g_2ddfa0 (B_002DDF40.mat)
+#endif
 
 void bevy_gfx_screen_C2d9500_v15(PO *ppo, float dt)
 {

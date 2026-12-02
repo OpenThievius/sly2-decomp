@@ -4,6 +4,10 @@
 #include "sw.h"
 #include "jt.h"
 #include "xfm.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 
 /* the target interface of a targetable object: sw.h's TGTDEF (vtable at 0x20, label id at 0x14), the list link follows at 0x24. It is
@@ -35,15 +39,51 @@ struct POOLO { u8 unknown_0x0[0x18]; s32 oid; };
 
 extern SW B_003DD490;
 extern HUD B_003DA0C0;
+#ifdef __mips__
 extern DL B_003E13B4;
+#else
+#define B_003E13B4 (B_003DD490.dlTarget)
+#endif
+#ifdef __mips__
 extern DL B_003E13C0;
+#else
+#define B_003E13C0 (B_003DD490.dlCrv)
+#endif
+#ifdef __mips__
 extern DL B_003E13CC;
+#else
+#define B_003E13CC (B_003DD490.dlPipe)
+#endif
+#ifdef __mips__
 extern DL B_003E13D8;
+#else
+#define B_003E13D8 (B_003DD490.dlXfmObject)
+#endif
+#ifdef __mips__
 extern DL B_003E13F0;
+#else
+#define B_003E13F0 (B_003DD490.dlAttachCrv)
+#endif
+#ifdef __mips__
 extern DL B_003E13FC;
+#else
+#define B_003E13FC (B_003DD490.dlAttachCyl)
+#endif
+#ifdef __mips__
 extern DL B_003E1408;
+#else
+#define B_003E1408 (B_003DD490.dlAttachFlat)
+#endif
+#ifdef __mips__
 extern DL B_003E1414;
+#else
+#define B_003E1414 (B_003DD490.dlAttachPt)
+#endif
+#ifdef __mips__
 extern DL B_003E1438;
+#else
+#define B_003E1438 (B_003DD490.dlAttachZone)
+#endif
 extern f32 RO_002BF660;
 extern f32 RO_002BF664;
 extern f32 RO_002BF70C;

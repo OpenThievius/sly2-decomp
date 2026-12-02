@@ -20,7 +20,15 @@
 #include "vu0inline.h"
 #include "matrix3q.h"
 
+#ifdef __mips__
 extern "C" char B_003DD4BC;
+#else
+#define B_003DD4BC (*(char *)&(*(SW *)&B_003DD490).dlRootNext)
+#endif
+#ifndef __mips__
+#include "sw.h"
+extern char B_003DD490;
+#endif
 
 extern "C" s32 FFindDlEntry(void *, s32);
 
@@ -40,7 +48,11 @@ extern "C" void func_001A53E0(LO *lo) {
     lo->proot = 0;
 }
 
+#ifdef __mips__
 extern "C" char B_003DD4A0;
+#else
+#define B_003DD4A0 (*(char *)&(*(SW *)&B_003DD490).field_0x10)
+#endif
 
 void func_001A5448(char *self, char **first, char **second)
 {

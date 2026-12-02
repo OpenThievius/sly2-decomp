@@ -10,12 +10,20 @@
 #include "pipe.h"
 #include "step.h"
 #include "vu0inline.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 extern "C" {
 void AppendDlEntry(DL *pdl, void *pv);
 void func_001A6178(LO *plo);
 
+#ifdef __mips__
 extern DL B_003E13CC;
+#else
+#define B_003E13CC (B_003DD490.dlPipe)
+#endif
 
 void Pipe_AddLoGrfEntry(LO *plo) {
     func_001A6178(plo);

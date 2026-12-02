@@ -7,6 +7,10 @@
 #include "goals.h"
 #include "phys.h"
 #include "pathzone.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 struct LINK { u8 unknown_0x0[0x10]; PATHZONE *zone; }; /* the region link of a PHYS: only the zone is read here, as its other readers do */
 /* what STEPGUARD::field_0xFC4 points at: only its divisor at 0x20 is read, here */
@@ -31,7 +35,11 @@ int func_0017B7F8(GOAL *);
 void func_0020B140(STEPGUARD *, void *);
 }
 extern float D_FLT_002BE614;
+#ifdef __mips__
 extern float B_FLT_003E1BE8;
+#else
+#define B_FLT_003E1BE8 (*(float *)&B_003DD490.tNoticeNext)
+#endif
 
 static inline PATHZONE *ZoneOf(STEPGUARD *pstep)
 {

@@ -1,3 +1,4 @@
+#include "clock.h"
 #include "types.h"
 #include "gamesave.h"
 #include "sw.h"
@@ -39,7 +40,6 @@ extern int D_002BE26C;
 extern int D_002BE270;
 extern int D_002BE278[];
 extern int D_002BE2A8[];
-extern float g_2ddf0c;
 static inline int GetSaveInt_15CF30(SAVEPATH *path)
 {
     CRef_15CF30 ref;
@@ -96,7 +96,7 @@ void UpdateEpsel(EPSEL *self)
             int shown = 0;
             if ((saved != 0 && !(GetSaveInt_15CF30(saved) < 100)) || D_002BE26C != 0)
                 shown = 1;
-            if (hint != 0 && shown != 0 && g_2ddf0c - self->hintSince > 10.0f)
+            if (hint != 0 && shown != 0 && g_2dded0.tReal - self->hintSince > 10.0f)
                 SetEpselHint(self, 1);
             break;
         }
@@ -107,7 +107,7 @@ void UpdateEpsel(EPSEL *self)
                 SetEmitterUnpositioned(NewEmitter(0x34), 0);
                 break;
             }
-            if (g_2ddf0c - self->hintSince > 2.0f)
+            if (g_2dded0.tReal - self->hintSince > 2.0f)
                 SetEpselHint(self, 0);
             break;
         }

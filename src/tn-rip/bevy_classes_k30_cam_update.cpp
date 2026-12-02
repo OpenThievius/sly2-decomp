@@ -2,6 +2,10 @@
 #include "cplcy.h"
 #include "amb.h"
 #include "sly2.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 struct SMP { float a, b, c, d; };
 struct Rows { QW row[3]; };
 struct M4x { Rows rot; QW pos; }; /* MATRIX4 viewed as three rotation rows and a position */
@@ -34,7 +38,11 @@ void UpdateCplcy();
 s32 __as__6VECTORG9VU_VECTOR(void *, QW);
 QW bevy_classes_k30_cam_150780(K30CAM *);
 QW bevy_classes_k30_cam_1507f8(K30CAM *);
+#ifdef __mips__
 extern float B_003E1BE0;
+#else
+#define B_003E1BE0 (*(float *)&B_003DD490.field_0x4750)
+#endif
 extern SMP D_002BBB68;
 extern SMP D_002BD9B8, D_002BD9C8, D_002BD9D8, D_002BD9E8, D_002BD9F8;
 extern char g_2bbb60[];

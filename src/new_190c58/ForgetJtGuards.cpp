@@ -4,6 +4,10 @@
 #include "stepguard.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#ifndef __mips__
+#include "sw.h"
+extern "C" SW B_003DD490;
+#endif
 
 struct CSF { char unknown_0x0; };
 struct CSFSLOT { char unknown_0x0; CSF frame; char unknown_0x2[2]; int count; int list; };
@@ -18,7 +22,11 @@ int PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, int);
 extern SW B_003DD490; /* the world */
 extern char FFilterSensorSight[];
 extern float g_2bf638;
+#ifdef __mips__
 extern DL B_003E1444; /* the world list of guards */
+#else
+#define B_003E1444 (B_003DD490.dlStepguard)
+#endif
 }
 
 extern "C" void ForgetJtGuards(ATTACH *pattach)

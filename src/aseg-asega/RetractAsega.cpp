@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "sw.h"
 #include "asega.h"
 #include "sly2.h"
+extern SW B_003DD490;
 
 extern "C" int FAsegaGone(ASEGA *);
 extern "C" void HandleAsegaEvent(ASEGA *, ASEGEVENT *);
@@ -11,7 +13,6 @@ extern "C" void FreeAct(ACT *);
 extern "C" void func_0012CE70(PARTLINK *);
 extern "C" void VirtualRefPtr_Assign(void *, void *);
 extern "C" void PostLoMessage(ASEGA *, int, void *);
-extern "C" DL B_003E1218;
 
 /* RetractAsega's view of the segment: the retract events it replays from the handle's ieaRetract (asega.h leaves them undeclared:
    one reader, not a method of ASEG) */
@@ -41,7 +42,7 @@ extern "C" void RetractAsega(ASEGA *pasega)
         pasega->ieaRetract++;
     }
     SetAsegaHandsOff(pasega, 0);
-    RemoveDlEntry(&B_003E1218, pasega);
+    RemoveDlEntry(&B_003DD490.dlAsega, pasega);
     RemoveDlEntry(&pasega->paseg->dlAsega, pasega);
     ACTASEG *pact = pasega->pactFirst;
     while (pact) {

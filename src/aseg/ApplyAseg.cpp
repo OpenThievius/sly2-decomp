@@ -4,6 +4,7 @@
 #include "asega.h"
 #include "sw.h"
 #include "sly2.h"
+extern SW B_003DD490;
 
 void *PvAllocSlotheapImpl(SLOTHEAP *);
 
@@ -30,8 +31,6 @@ struct ASEGAVTABLE {
     void *vtable;
 };
 extern "C" {
-extern SLOTHEAP B_003E1224;
-extern DL B_003E1218; /* every playing handle (ibDle 0x2C like ASEG::dlAsega) */
 extern char B_002DE578[];
 extern void *D_002CAF48[]; /* the handle's vtable */
 extern void *D_002CAF08[]; /* the act kind 0's vtable */
@@ -53,7 +52,7 @@ void UpdateAsegaIeaCur__FP5ASEGA(ASEGA *);
 }
 extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega)
 {
-    ASEGA *pasega = (ASEGA *)PvAllocSlotheapImpl(&B_003E1224);
+    ASEGA *pasega = (ASEGA *)PvAllocSlotheapImpl(&B_003DD490.slotheapAsega);
     memset(pasega, 0, 0x60);
     pasega->pframe = 0;
     pasega->psidebag = 0;
@@ -67,7 +66,7 @@ extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLoc
     float suck = GetSuck(B_002DE578);
     pasega->factor = GLimitLm(&paseg->lmSpeed, GFromClq(&paseg->clqSpeed, suck));
     SetAsegaSpeed(pasega, svtLocal);
-    AppendDlEntry(&B_003E1218, pasega);
+    AppendDlEntry(&B_003DD490.dlAsega, pasega);
     AppendDlEntry(&paseg->dlAsega, pasega);
     pasega->OnAdd();
     ASEGALOCK lock(pasega);

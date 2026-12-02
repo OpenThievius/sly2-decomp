@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "sw.h"
 #include "pairnode.h"
+extern SW B_003DD490;
 extern "C" {
 void *PvAllocSlotheapImpl(SLOTHEAP *);
 void FreeSlotheapPv(SLOTHEAP *, void *);
@@ -10,12 +11,11 @@ void func_002550A0(void *);
 extern SLOTHEAP B_004520A8;
 extern void *B_00452098[];
 extern unsigned B_002DD284;
-extern int B_003E0EA4;
 extern char g_2dd598;
 void *PpairNew(void)
 {
     if (!B_004520A8.pslotFree) {
-        if (!B_003E0EA4 || B_002DD284 >= 4) CGc_Collect(&g_2dd598);
+        if (!B_003DD490.fRootFrame || B_002DD284 >= 4) CGc_Collect(&g_2dd598);
         if (!B_004520A8.pslotFree) {
             void *chunk = PvAllocSlotheapImpl(&B_004520A8);
             if (B_002DD284) FreeSlotheapPv(&B_004520A8, chunk);

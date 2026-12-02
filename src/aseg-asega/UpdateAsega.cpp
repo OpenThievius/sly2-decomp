@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "clock.h"
 #include "asega.h"
 #include "sly2.h"
 extern float g_2ddf10;
-extern float g_2dded4;
 extern "C" {
 void HandleAsegaEvents(ASEGA *);
 int FAsegaGone(ASEGA *);
@@ -30,7 +30,7 @@ extern "C" void UpdateAsega(ASEGA *asega)
     if (grf & 0x100)
         asega->tLocal = asega->tLocal + asega->svtLocal * g_2ddf10;
     else
-        asega->tLocal = asega->tLocal + asega->svtLocal * g_2dded4;
+        asega->tLocal = asega->tLocal + asega->svtLocal * g_2dded0.dt;
     HandleAsegaEvents(asega);
     if (FAsegaGone(asega))
         return;

@@ -8,6 +8,10 @@
 #include "types.h"
 #include "lo.h"
 #include "xf.h"
+#ifndef __mips__
+#include "sw.h"
+extern "C" int B_003DD490;
+#endif
 
 // 0x131270 PloRootOrAseg
 extern "C" LO *PloRootOrAseg(ASEGA *pasega)
@@ -260,7 +264,11 @@ extern "C" int FWrapAsegaTime(ASEGA *pasega, float *ptLocal, float *psvtLocal)
 extern "C" {
 s32 FFindDlEntry(void *, ASEGA *);
 
+#ifdef __mips__
 extern s32 B_003E1218;
+#else
+#define B_003E1218 (*(s32 *)&(*(SW *)&B_003DD490).dlAsega)
+#endif
 
 s32 FAsegaGone(ASEGA *arg0) {
     return FFindDlEntry(&B_003E1218, arg0) == 0;

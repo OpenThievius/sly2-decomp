@@ -1,8 +1,10 @@
+#include "sw.h"
 #include "alloc.h"
 #include "bis.h"
 #include "shd.h"
 #include "shdframes.h"
 #include "sl.h"
+extern SW B_003DD490;
 extern "C" {
 void func_001EAE40(CBinaryInputStream *);
 void LoadBitmapsFromBrx(CBinaryInputStream *);
@@ -22,7 +24,6 @@ extern int B_003DCFE8;
 extern SHD *B_003DCFEC;
 extern unsigned int B_003DCFA0;
 extern void *B_003DCFA8[];
-extern SL B_003E1590;
 void LoadShadersFromBrx(void *arg0, void *arg1, CBinaryInputStream *pbis) {
     ALLOCREQ request;
     func_001EAE40(pbis);
@@ -54,7 +55,7 @@ void LoadShadersFromBrx(void *arg0, void *arg1, CBinaryInputStream *pbis) {
             request.cbAlign = 0x10;
             SHDFRAMES *entry = (SHDFRAMES *)PvAllocSwClearImpl__Fi(&request);
             func_001EB678(shader, entry);
-            AppendSlEntry(&B_003E1590, entry);
+            AppendSlEntry(&B_003DD490.slShdframes, entry);
         }
     }
 }

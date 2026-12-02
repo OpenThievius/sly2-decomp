@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "threadids.h"
 #include "types.h"
 
 #include "memcard.h"
@@ -9,7 +10,6 @@ extern "C" int CreateThread(THREADPARAM *);
 extern "C" void func_002355E0(int, MEMCARD *);
 void *memset(void *, int, unsigned int);
 extern char B_002E2080[], B_002E5270[];
-extern int B_004425D8;
 
 void CreateMemcardThread__FP7MEMCARDii(MEMCARD *card, MCPMFARG pmfArg)
 {
@@ -34,6 +34,6 @@ void CreateMemcardThread__FP7MEMCARDii(MEMCARD *card, MCPMFARG pmfArg)
     f.param.priority = 3;
     int id = CreateThread(&f.param);
     card->threadId = id;
-    char *pb = (char *)&B_004425D8; *(int *)pb = id;
+    B_004425D0.memcard = id;
     func_002355E0(card->threadId, card);
 }

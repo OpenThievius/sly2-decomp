@@ -1,11 +1,11 @@
+#include "sw.h"
 #include "sly2.h"
 #include "gamesave.h"
 #include "cref.h"
+extern SW B_003DD490;
 struct EPSEL { u8 unknown_0x0[0x110]; int episode; int pad1; int last; u8 unknown_0x11C[0xC]; int row; };
 extern int D_002BE26C;
 extern int D_002BE270;
-extern int B_003E0FE8[];
-extern int B_003E100C[];
 extern char B_002DFC00;
 static inline int PathAt(int *base, int index) { return base[index]; }
 extern "C" void PostBlotLoad(EPSEL *);
@@ -29,10 +29,10 @@ extern "C" void PostEpselLoad(EPSEL *pepsel)
     pepsel->last = 8;
     if (D_002BE26C == 0) {
         do {
-            float dtPlayed = GetSaveFloat(B_003E0FE8[pepsel->last]);
+            float dtPlayed = GetSaveFloat(((int *)&B_003DD490.apsavepathEpisodeDt)[pepsel->last]);
             if (dtPlayed != 0.0f)
                 break;
-            int *percentbase = &B_003E0FE8[9];
+            int *percentbase = &((int *)&B_003DD490.apsavepathEpisodeDt)[9];
             int ppath = PathAt(percentbase, pepsel->last - 1);
             int percent = 0;
             if (ppath != 0) percent = GetSaveInt(ppath);

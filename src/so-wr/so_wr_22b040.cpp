@@ -8,6 +8,10 @@
 #include "include_asm.h"
 #include "sw.h"
 #include "blot.h"
+#ifndef __mips__
+#include "sw.h"
+extern "C" char B_003DD490[];
+#endif
 
 INCLUDE_ASM(0X22B040);
 
@@ -103,7 +107,11 @@ extern "C" void *PloFindSwObject_thunk(s32 *, s32, s32, s32);
 
 extern "C" void SetWipeWipes(SCREENWIPE *, int);
 
+#ifdef __mips__
 extern "C" LEVELID B_003E10D0;
+#else
+#define B_003E10D0 ((*(SW *)&B_003DD490).level)
+#endif
 
 extern "C" void ActivateWipe(SCREENWIPE *wipe, LOADREQ *request, int oidWipe, int wipesNew) {
     switch (wipe->wipes) {

@@ -1,6 +1,8 @@
+#include "sw.h"
 #include "clock.h"
 #include "dl.h"
 #include "job.h"
+extern SW B_003DD490;
 extern "C" {
 void AppendDlEntry(DL *, TASK *);
 void ApplyTaskAnims(TASK *, int, int, ANIMREC *, int);
@@ -13,14 +15,13 @@ void SwitchCurrentTask(TASK *);
 void bevy_camera_follow_activity(void *, int, TASK *);
 extern char B_002DEB30[];
 extern int B_002DEB44;
-extern DL B_003E0F90;
 void ApplyTaskState(TASK *task, int newState) {
     if (task->state != newState) {
         if (FTaskRunning(task) != 0) {
             bevy_camera_follow_activity(B_002DEB30, 0x26, task);
             task->HandleSpliceEvent(0x16, 0, 0, 0, 0);
         }
-        if (task->state == 1) RemoveDlEntry(&B_003E0F90, task);
+        if (task->state == 1) RemoveDlEntry(&B_003DD490.dlTask, task);
         if (FTaskRunning(task) != 0) {
             ApplyTaskToggles(task, newState, task->ctoggle, task->atoggle);
             ApplyTaskAnims(task, newState, task->canim, task->aanim, task->cause);
@@ -37,7 +38,7 @@ void ApplyTaskState(TASK *task, int newState) {
             }
             break;
         case 1:
-            AppendDlEntry(&B_003E0F90, task);
+            AppendDlEntry(&B_003DD490.dlTask, task);
             break;
         case 2:
             if (task->cause == 0) task->cComplete = task->cComplete + 1;

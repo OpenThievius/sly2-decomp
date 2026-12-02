@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "alloc.h"
 #include "blot.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 /* cfilelocation.h's CFileLocation stores slot before hash in Set; this one stores hash first (23 words differ with the shared one) */
 struct CFileLocation { unsigned hash; unsigned slot; unsigned kind; unsigned field0C; char path[0x100]; void Clear(); int Set(const MOVIE *movie)
     {
@@ -29,7 +33,11 @@ void func_001179D8(STREAM *, int, int);
 int func_00233470(const void *, const void *, int);
 void LoadMovieDictionary(BLOT *, STREAM *, BLOT *, int *, int *);
 void LoadMovieSprites(BLOT *, STREAM *, BLOT *);
+#ifdef __mips__
 extern BLOTSTREAM *B_003E106C;
+#else
+#define B_003E106C (*(BLOTSTREAM * *)&B_003DD490.slStream)
+#endif
 extern COUNTERS B_003E1C70;
 extern int g_2be538;
 }

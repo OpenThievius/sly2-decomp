@@ -1,9 +1,9 @@
+#include "clock.h"
 #include "murray.h"
 extern "C" char B_003DD490[];
 extern "C" int D_002C0908[][5];
 extern "C" int D_002C0948[][5];
 extern "C" const float RO_002C0900;
-extern "C" float g_2dded4;
 
 extern "C" void *PpoSwFocusBase(void *);
 extern "C" int FSwHandsOff(void *);
@@ -21,7 +21,7 @@ void UpdateMurrayMash(MURRAY *arg0)
     if (PpoSwFocusBase(B_003DD490) == arg0 && FSwHandsOff(B_003DD490) == 0) {
         var_s1 = GetSmaCur(arg0->field_0x1034);
         if (var_s1 == GetSmaGoal(arg0->field_0x1034) && var_s1 < 0x1D0 && var_s1 >= 0x1CB) {
-            arg0->tMashLeft = arg0->tMashLeft - g_2dded4;
+            arg0->tMashLeft = arg0->tMashLeft - g_2dded0.dt;
             if (FButtonPressedWithin(arg0->pjoy, 0xF0, 0.0f) != 0) {
                 arg0->cMashLeft = arg0->cMashLeft - 1;
                 arg0->field_0x1528 = arg0->tMashLeft;

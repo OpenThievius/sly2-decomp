@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "joy.h"
+#ifndef __mips__
+/* host: the camera manager's matrix is read as a member; cm.h's MATRIX3 (4-byte aligned) is not this file's (16-byte, by-value return) */
+#define MATRIX3 CMMATRIX3
+#include "cm.h"
+#undef MATRIX3
+#endif
 struct MATRIX3 { float mat[3][4]; } __attribute__((aligned(16)));
 
 struct TARGET {
@@ -31,7 +37,11 @@ extern "C" {
 extern int g_2dfbc0;
 extern JOY B_002DFC00;
 extern JOY B_002E0D00;
+#ifdef __mips__
 extern MATRIX3 g_2ddfa0;
+#else
+#define g_2ddfa0 (*(MATRIX3 *)&B_002DDF40.mat)
+#endif
 void ResetVjoy(VJOY *pvjoy);
 MATRIX3 LoadRotateMatrixPanTilt(float pan, float tilt);
 void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *pmat, float *ppan, float *ptilt);

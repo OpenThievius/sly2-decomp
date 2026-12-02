@@ -1,6 +1,6 @@
+#include "clock.h"
 #include "sly2.h"
 #include "menu.h"
-extern "C" float g_2ddf0c;
 extern "C" float D_002C3254;
 extern "C" void *NewEmitter(int);
 extern "C" void SetEmitterUnpositioned(void *, int);
@@ -18,6 +18,6 @@ zero:
     SetEmitterUnpositioned(NewEmitter(0x29), 0);
     return;
 general:
-    self->tDialogEnd = g_2ddf0c + D_002C3254;
+    self->tDialogEnd = g_2dded0.tReal + D_002C3254;
     SetEmitterUnpositioned(NewEmitter(0x36), 0);
 }

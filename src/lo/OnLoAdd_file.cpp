@@ -13,6 +13,10 @@
 #include "splicenodes.h"
 #include "sw.h"
 #include "lo.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 extern "C" {
 void OnLoAdd__FP2LO(void) {
@@ -276,7 +280,11 @@ extern "C" void EvalScriptCall(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 struct TCLIST { TIMEDCALL *phead; };
 
+#ifdef __mips__
 extern TCLIST B_003E0E80;
+#else
+#define B_003E0E80 (*(TCLIST *)&B_003DD490.ptimedcallFirst)
+#endif
 
 extern SW B_003DD490;
 
@@ -409,7 +417,11 @@ extern "C" void func_00133380(LO *plo)
 // One subscription: the object subscribed to, how many times, and the next one (BASIC::psubFirst starts the list).
 struct SUBSCRIBER { BASIC *plo; int csub; SUBSCRIBER *pnext; };
 
+#ifdef __mips__
 extern SLOTHEAP B_003E1144;
+#else
+#define B_003E1144 (B_003DD490.slotheapSubscriber)
+#endif
 
 extern "C" void *PvAllocSlotheapImpl_1333C0(SLOTHEAP *);
 

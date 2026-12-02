@@ -8,7 +8,7 @@ extern int D_002C4688;
 extern int D_002C465C;
 extern SndCallback D_002C46A4;
 extern s64 D_002C46A8;
-extern int B_00443844;
+extern int B_00443840[];
 extern int D_002C4680;
 extern int *D_002C4660[];
 extern SndCall *D_002C4670[];
@@ -28,7 +28,7 @@ int snd_FlushSoundCommands(void) {
         if (snd_GotReturns__Fv() != 0) {
             if (D_002C465C != 0) {
                 if (D_002C46A4 != 0) {
-                    D_002C46A4(B_00443844, D_002C46A8);
+                    D_002C46A4(B_00443840[1], D_002C46A8);
                 }
                 D_002C46A4 = 0;
                 D_002C465C = 0;

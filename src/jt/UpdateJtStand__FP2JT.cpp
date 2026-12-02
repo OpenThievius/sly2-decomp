@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "clock.h"
 #include "sly2.h"
 #include "ps2inline.h"
 #include "so.h"
@@ -31,7 +32,6 @@ struct SOBASEVIEW {
     /* 0x4C */ LO *base;
 };
 extern "C" {
-extern float g_2dded4;
 int func_001430C8(JT *);
 void SetSmaMask(void *, int);
 float GLimitAbs__Fff(float, float);
@@ -50,7 +50,7 @@ void UpdateJtStand(JT *jt)
         union { QW q; float f[4]; } angular;
         angular.q = base->Slot34();
         angular.f[2] = GLimitAbs__Fff(angular.f[2], 10.0f);
-        SetStepRadTarget(jt, jt->radHeading + angular.f[2] * g_2dded4);
+        SetStepRadTarget(jt, jt->radHeading + angular.f[2] * g_2dded0.dt);
     }
     if (view->leftAdj) {
         XMG *left = (XMG *)view->xmgLeft;

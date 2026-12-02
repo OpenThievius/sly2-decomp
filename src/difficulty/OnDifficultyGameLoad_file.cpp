@@ -9,6 +9,10 @@
 #include "include_asm.h"
 #include "clq.h"
 #include "sw.h"
+#ifndef __mips__
+#include "sw.h"
+extern SW B_003DD490;
+#endif
 
 /* the parameters a DIFFICULTY points at: OnDifficultyBreak reads its ranges, ChangeSuck passes its first 8 bytes (an LM) to GLimitLm */
 struct DIFFPARAMS {
@@ -53,7 +57,11 @@ INCLUDE_ASM(0X154A90);
 /* the object whose word at 0xA8 points at the "suck" value: B_003E0F9C, and SW::pjobCurrent in ChangeSuck */
 struct SUCKER { u8 unknown_0x0[0xA8]; float *psuck; };
 
+#ifdef __mips__
 extern SUCKER *B_003E0F9C;
+#else
+#define B_003E0F9C (*(SUCKER * *)&B_003DD490.pjobCurrent)
+#endif
 
 
 extern "C" CRef RefGetGameSaveValue(int, SAVEDATA *);

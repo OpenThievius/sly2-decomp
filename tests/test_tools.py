@@ -49,6 +49,8 @@ import history  # noqa: E402
 import status  # noqa: E402
 import constructor_list  # noqa: E402
 import view_headers  # noqa: E402
+import aliased_globals  # noqa: E402
+import suffixed_globals  # noqa: E402
 import sitesearch  # noqa: E402
 import source_tree  # noqa: E402
 import tsearch  # noqa: E402
@@ -3198,6 +3200,53 @@ class ConstructorListTests(unittest.TestCase):
         self.assertEqual(len(rows), 210)
         with open(constructor_list.OUTPUT, encoding='utf-8') as handle:
             self.assertEqual(handle.read(), constructor_list.render(rows))
+
+
+class AliasedGlobalTests(unittest.TestCase):
+    def test_a_name_gives_its_retail_address(self):
+        self.assertEqual(aliased_globals.address_of('B_004425D4'), 0x4425D4)
+        self.assertEqual(aliased_globals.address_of('B_FLT_002DDEE0'), 0x2DDEE0)
+        self.assertEqual(aliased_globals.address_of('g_2ddf0c'), 0x2DDF0C)
+
+    def test_a_declared_size_comes_from_the_type_a_dimension_or_the_largest_index_used(self):
+        sizes = dict(aliased_globals.SCALAR_SIZES)
+        self.assertEqual(aliased_globals.declared_size('int', None, None, 'B_004425D0', '', sizes), 4)
+        self.assertEqual(aliased_globals.declared_size('int', None, '[8]', 'B_004425D0', '', sizes), 32)
+        self.assertEqual(aliased_globals.declared_size('int', None, '[]', 'B_004425D0', 'B_004425D0[4] = 1;', sizes), 20)
+        self.assertIsNone(aliased_globals.declared_size('int', None, '[]', 'B_004425D0', 'no index', sizes))
+        self.assertIsNone(aliased_globals.declared_size('UNKNOWN', None, None, 'B_004425D0', '', sizes))
+
+    def test_a_simple_local_struct_has_a_size_and_one_with_an_unknown_member_has_none(self):
+        sizes = dict(aliased_globals.SCALAR_SIZES)
+        aliased_globals.local_struct_sizes('struct TIDS { int startup; int render; };\nstruct BAD { MYSTERY pm; };', sizes)
+        self.assertEqual(sizes.get('TIDS'), 8)
+        self.assertNotIn('BAD', sizes)
+
+    def test_the_thread_ids_are_no_longer_aliased(self):
+        rows = aliased_globals.build()
+        self.assertFalse([row for row in rows if row['container'] == 'B_004425D0'])
+        self.assertFalse([row for row in rows if row['alias'] in ('g_2ddf0c', 'g_2dded4')])
+
+
+    def test_no_world_field_is_read_as_a_separate_global_on_a_host(self):
+        rows = [row for row in aliased_globals.build() if row['container'] == 'B_003DD490']
+        self.assertFalse([row['alias'] for row in rows if row['alias_sources']])
+        self.assertTrue([row for row in rows if row['host_macro_sources']])
+
+    def test_every_row_names_a_source_that_reads_the_alias(self):
+        for row in aliased_globals.build():
+            self.assertTrue(row['alias_sources'] or row['host_macro_sources'], row['alias'])
+
+
+class SuffixedGlobalTests(unittest.TestCase):
+    def test_a_suffixed_name_gives_its_base_and_file_address(self):
+        match = suffixed_globals.SUFFIXED.fullmatch('B_003DD490_154E10')
+        self.assertEqual((match.group(1), match.group(2)), ('B_003DD490', '154E10'))
+        self.assertIsNone(suffixed_globals.SUFFIXED.fullmatch('B_003DD490'))
+
+    def test_every_suffixed_name_has_a_base_some_source_declares(self):
+        for row in suffixed_globals.build():
+            self.assertTrue(row['base_declared_in'], row['alias'])
 
 
 class ViewHeaderTests(unittest.TestCase):

@@ -45,9 +45,7 @@ void RecalcCmFrustrum(CM *);
 
 extern int g_2dfbc0;
 
-extern float g_2dded4;
 
-extern float B_FLT_002DDEE0;
 
 extern "C" void UpdateCmLast(CM *pcm)
 {
@@ -85,13 +83,13 @@ extern "C" void UpdateCmLast(CM *pcm)
         float radFovTarget = pcm->radFovTarget;
         float radFov = pcm->radFov;
         if (radFovTarget != radFov) {
-            pcm->radFov = GSmoothA__FffffP4SMPAPf_14D478(radFov, pcm->dradFov, radFovTarget, g_2dded4, &pcm->smpaFov, &pcm->dradFov);
+            pcm->radFov = GSmoothA__FffffP4SMPAPf_14D478(radFov, pcm->dradFov, radFovTarget, g_2dded0.dt, &pcm->smpaFov, &pcm->dradFov);
             RecalcCmFrustrum(pcm);
         }
     }
     pcm->fCut = 0;
     if (((SW *)&B_003DD490)->field_0x3E38 != 0)
-        pcm->sStereo = GSmooth__FfffP3SMPPf_14D478(pcm->sStereo, pcm->sStereoTarget, B_FLT_002DDEE0, D_002BD810, 0);
+        pcm->sStereo = GSmooth__FfffP3SMPPf_14D478(pcm->sStereo, pcm->sStereoTarget, g_2dded0.field_0x10, D_002BD810, 0);
 }
 
 void bevy_camera_cm_14d650(CM *pcm)

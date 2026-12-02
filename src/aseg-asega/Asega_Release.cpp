@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "asega.h"
 #include "sw.h"
+extern SW B_003DD490;
 
 extern "C" {
 void Basic_FreeSubscribers(ASEGA *);
 void CFramePtr_Assign(void *, void *);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 void SidebagPtr_Assign(void *, void *);
-extern SLOTHEAP B_003E1224;
 
 void Asega_Release(ASEGA *pasega)
 {
@@ -17,7 +17,7 @@ void Asega_Release(ASEGA *pasega)
         CFramePtr_Assign(pasega, 0);
         SidebagPtr_Assign(&pasega->psidebag, 0);
         Basic_FreeSubscribers(pasega);
-        FreeSlotheapPv(&B_003E1224, pasega);
+        FreeSlotheapPv(&B_003DD490.slotheapAsega, pasega);
     }
 }
 }

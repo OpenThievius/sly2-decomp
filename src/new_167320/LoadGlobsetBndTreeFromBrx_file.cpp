@@ -15,6 +15,10 @@
 #include "include_asm.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#ifndef __mips__
+#include "sw.h"
+extern "C" SW B_003DD490;
+#endif
 
 struct BIS_167870;
 
@@ -786,7 +790,11 @@ extern "C" void func_0016D6C8_16DA48(GIFS *, int, void **);
 
 extern "C" char B_002DF800[];
 
+#ifdef __mips__
 extern "C" int B_003E12C8;
+#else
+#define B_003E12C8 (B_003DD490.field_0x3E38)
+#endif
 
 extern "C" char RO_0025C1C0[];
 
@@ -904,13 +912,16 @@ extern "C" char B_002DFA80[];
 
 extern "C" SW B_003DD490;
 
+#ifdef __mips__
 extern "C" s64 B_003E1330;
+#else
+#define B_003E1330 (*(s64 *)&B_003DD490.gs)
+#endif
 
 extern "C" char *g_2dea4c;
 
 extern "C" int g_2deb70[2];
 
-extern "C" int g_2deb74;
 
 extern "C" void func_0016DD58(void *arg0, int unused, int arg2) {
     GIFS gifs;
@@ -923,7 +934,7 @@ extern "C" void func_0016DD58(void *arg0, int unused, int arg2) {
     c16DD58__4GIFS(&gifs);
     AllocStatic__4DMASiP2QW_16DD58(&gifs, 0x200, buffer);
     if (arg2 != 8) {
-        if (g_2deb74 != 0) {
+        if (g_2deb70[1] != 0) {
             AddPrimPack__4GIFSiiUl_16DD58(&gifs, 0, 1, 0xE);
             func_0016D698_16DD58(0, &gifs, &cursor);
             PackAD__4GIFSll_16DD58(&gifs, 0x4C, (s64)(int)0xBFC00000 << 10);

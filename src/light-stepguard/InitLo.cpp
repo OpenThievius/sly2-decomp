@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "sw.h"
 #include "types.h"
 #include "so.h"
-extern SCOPE *B_003E139C;
+extern SW B_003DD490;
 extern "C" {
 void func_001A53A0(LO *);
 void func_001A5448(LO *, void **, LO ***);
@@ -32,7 +33,7 @@ extern "C" void InitLo__FP2LO(LO *plo)
     if (plo->psoParent)
         pscope = plo->psoParent->pscope;
     else
-        pscope = B_003E139C;
+        pscope = B_003DD490.pscopeDefault;
     plo->pscope = pscope;
     func_001A5448(plo->psoParent, &pdl, &ppfirst);
     InsertDlEntryBefore(pdl, *ppfirst, plo);

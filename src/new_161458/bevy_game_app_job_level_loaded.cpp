@@ -37,7 +37,6 @@ struct CTaskHold_161A58 {
 extern "C" {
 extern SW B_003DD490;
 extern SAVE B_002E65E0;
-extern LEVELID B_003E1088;
 extern const LEVELID RO_002A37E8;
 void ApplyOptionsFromSave(void *);
 void ApplyPendingSave();
@@ -84,7 +83,7 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR_161A58 *pjobmgr, int msg)
 {
     switch (msg) {
     case 1:
-        if (FCidEqual_161A58(&B_003E1088, &RO_002A37E8)) {
+        if (FCidEqual_161A58(&B_003DD490.loadreq.level, &RO_002A37E8)) {
             JT *apobj[3];
             int cobj = CploFindSwObjectsByClass(&B_003DD490, 5, 0x34, 0, 3, apobj);
             for (int index = 0; index < cobj; index++) {
