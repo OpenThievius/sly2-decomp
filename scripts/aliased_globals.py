@@ -25,7 +25,7 @@ import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 OUTPUT = os.path.join(ROOT, 'config', 'us', 'aliased_globals.tsv')
-FIELDS = ['container', 'container_bytes', 'container_source', 'alias', 'offset', 'alias_sources']
+FIELDS = ['container', 'container_bytes', 'container_source', 'alias', 'offset', 'alias_sources', 'host_macro_sources']
 SCALAR_SIZES = {'int': 4, 's32': 4, 'u32': 4, 'unsigned': 4, 'float': 4, 'f32': 4, 'long': 8, 's64': 8, 'u64': 8, 'short': 2, 's16': 2, 'u16': 2,
                 'char': 1, 's8': 1, 'u8': 1, 'QW': 16}
 GLOBAL_NAME = r'(?:(?:B|D|RO)_(?:[A-Z]+_)?[0-9A-Fa-f]{8}|g_[0-9a-f]{6})'
@@ -93,10 +93,13 @@ def build():
         text = read(path)
         file_sizes = dict(sizes)  # a struct a source defines itself is known in that source only
         local_struct_sizes(text, file_sizes)
+        relative = os.path.relpath(path, os.path.join(ROOT, 'src'))
         for match in DECLARATION.finditer(text):
             type_name, is_pointer, name, dimension = match.groups()
-            declarations.append((address_of(name), name, declared_size(type_name, is_pointer, dimension, name, text, file_sizes),
-                                 os.path.relpath(path, os.path.join(ROOT, 'src'))))
+            # a host branch (`#ifdef __mips__ extern ...; #else #define NAME member #endif`) reads the container's member on a host: resolved there,
+            # still retail's wording on MIPS (the typed member changed the compiler's schedule): listed apart
+            macro = bool(re.search(rf'^\s*#\s*define\s+{name}\b', text, re.M))
+            declarations.append((address_of(name), name, declared_size(type_name, is_pointer, dimension, name, text, file_sizes), relative, macro))
     by_address = collections.defaultdict(list)
     for declaration in declarations:
         by_address[declaration[0]].append(declaration)
@@ -109,9 +112,11 @@ def build():
             for other in sorted(by_address):
                 if address < other < address + size and (address, other) not in seen:
                     seen.add((address, other))
-                    rows.append({'container': container[1], 'container_bytes': size, 'container_source': container[3], 'alias': by_address[other][0][1],
-                                 'offset': f'0x{other - address:X}',
-                                 'alias_sources': ';'.join(sorted({declaration[3] for declaration in by_address[other]}))})
+                    unresolved = sorted({declaration[3] for declaration in by_address[other] if not declaration[4]})
+                    resolved = sorted({declaration[3] for declaration in by_address[other] if declaration[4]})
+                    if unresolved or resolved:
+                        rows.append({'container': container[1], 'container_bytes': size, 'container_source': container[3], 'alias': by_address[other][0][1],
+                                     'offset': f'0x{other - address:X}', 'alias_sources': ';'.join(unresolved), 'host_macro_sources': ';'.join(resolved)})
     return rows
 
 
@@ -125,7 +130,10 @@ def main():
     arguments = parser.parse_args()
     rows = build()
     containers = collections.Counter(row['container'] for row in rows)
+    open_rows = [row for row in rows if row['alias_sources']]
     print(f'{len(rows)} aliased globals in {len(containers)} containers: ' + ', '.join(f'{name} {count}' for name, count in containers.most_common(6)))
+    print(f'{len(open_rows)} still read as a separate global in some source ({sum(len(row["alias_sources"].split(";")) for row in open_rows)} uses); '
+          f'{sum(len(row["host_macro_sources"].split(";")) for row in rows if row["host_macro_sources"])} source uses resolved by a host macro')
     if arguments.write:
         with open(OUTPUT, 'w', encoding='utf-8', newline='') as handle:
             handle.write(render(rows))

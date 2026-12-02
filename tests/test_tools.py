@@ -3227,6 +3227,16 @@ class AliasedGlobalTests(unittest.TestCase):
         self.assertFalse([row for row in rows if row['alias'] in ('g_2ddf0c', 'g_2dded4')])
 
 
+    def test_no_world_field_is_read_as_a_separate_global_on_a_host(self):
+        rows = [row for row in aliased_globals.build() if row['container'] == 'B_003DD490']
+        self.assertFalse([row['alias'] for row in rows if row['alias_sources']])
+        self.assertTrue([row for row in rows if row['host_macro_sources']])
+
+    def test_every_row_names_a_source_that_reads_the_alias(self):
+        for row in aliased_globals.build():
+            self.assertTrue(row['alias_sources'] or row['host_macro_sources'], row['alias'])
+
+
 class ViewHeaderTests(unittest.TestCase):
     def test_a_view_struct_and_its_class_header_are_found(self):
         import tempfile
