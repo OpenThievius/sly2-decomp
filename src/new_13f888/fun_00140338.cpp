@@ -1,9 +1,9 @@
 #include "sly2.h"
 #include "clock.h"
 #include "sw.h"
-struct G2 { u8 unknown_0x0[0x4A4]; int cL3; };
+#include "cm.h"
 extern "C" SW B_003DD490;
-extern "C" G2 B_002DDF40;
+extern "C" CM B_002DDF40;
 int IEpisodeCurrent();
 void ShowCoinBlot(SW *);
 void ShowClueBlot(SW *);
@@ -18,6 +18,6 @@ void func_00140338()
             ShowClueBlot(&B_003DD490);
         SetEmitterUnpositioned(NewEmitter(0x32), 0);
         B_003DD490.tL3 = g_2dded0.t;
-        B_002DDF40.cL3 = B_002DDF40.cL3 + 1;
+        B_002DDF40.cplook.cActivate = B_002DDF40.cplook.cActivate + 1;
     }
 }

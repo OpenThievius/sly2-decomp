@@ -2,6 +2,7 @@
 struct JOY { char pad[0x18]; float radHeading; };
 #include "sly2.h"
 #include "jt.h"
+#include "cm.h"
 #include "jtzap.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
@@ -17,7 +18,6 @@ struct GLOWLO { char pad[0xA8]; GLOWSO *pso; };
 struct SLYGLOW { char pad[0x19B8]; GLOWLO *aplo[2]; };
 struct JTFLAGS { char pad[0x15C]; int fZapping; char pad160[0x1B0 - 0x160]; QW normalZap; };
 
-struct TARGETINFO { char pad[0x90]; QW pos; };
 
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
@@ -37,7 +37,7 @@ extern COEFFS D_002BFA20;
 extern LM g_2bbb60;
 extern CLOCK g_2dded0;
 extern QW g_2a2dd0;
-extern TARGETINFO B_002DDF40;
+extern CM B_002DDF40;
 }
 float RadNormalize(float);
 
@@ -134,7 +134,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
     case 10:
         grf = 0x21;
         {
-            QW posTarget = B_002DDF40.pos;
+            QW posTarget = B_002DDF40.mat.row[3];
             SetStepRadTargetDir(pzap->pjt, VectorSub(posTarget, PosLoWorld(pzap->pjt)));
         }
     case 3:
@@ -145,7 +145,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
     case 5:
     case 11:
         {
-            QW posTarget = B_002DDF40.pos;
+            QW posTarget = B_002DDF40.mat.row[3];
             SetStepRadTargetDir(pzap->pjt, VectorSub(posTarget, PosLoWorld(pzap->pjt)));
         }
         if (state == 11)

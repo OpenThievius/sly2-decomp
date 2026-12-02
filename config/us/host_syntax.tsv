@@ -239,7 +239,7 @@ src/button-po/fun_002102a0.cpp	ok
 src/button-po/fun_00210330.c	ok	
 src/button-po/fun_00210538.cpp	ok	
 src/button-po/fun_00210940.cpp	ok	
-src/button-po/fun_002109b8.c	ok	
+src/button-po/fun_002109b8.cpp	ok	
 src/button-po/fun_00210a98.cpp	ok	
 src/button-po/fun_00210b68.c	ok	
 src/button-spliceobj/InitSwRootFrame_file.cpp	ok	
@@ -417,7 +417,7 @@ src/game-stepguard/FGadgetOnSale.cpp	ok
 src/game-stepguard/FIsJsgActive.c	ok	
 src/game-stepguard/GadgetMenu_DrawSlotLabels.cpp	ok	
 src/game-stepguard/GadgetMenu_InitPage.cpp	ok	
-src/game-stepguard/GadgetMenu_Open.c	ok	
+src/game-stepguard/GadgetMenu_Open.cpp	ok	
 src/game-stepguard/GadgetMenu_PgmeFind.cpp	ok	
 src/game-stepguard/GadgetMenu_RefreshFlags.cpp	ok	
 src/game-stepguard/GadgetMenu_Reset.c	ok	
@@ -3153,7 +3153,7 @@ src/sensor-geom/fun_00165280.cpp	ok
 src/sensor/GoalFollowCrvVjoy_Init.c	ok	
 src/sensor/InitTask.cpp	ok	
 src/shd-glob/PsaaFromOid.cpp	ok	
-src/shd-glob/PshdFromIndex.c	ok	
+src/shd-glob/PshdFromIndex.cpp	ok	
 src/shd-glob/PshdframesFromOid.cpp	ok	
 src/shd-glob/PshdframesOrFirst.cpp	ok	
 src/shd/FillShaders__Fi.cpp	ok	

@@ -18,13 +18,13 @@ void SetJumperTarget(void *ptarget, QW position);
 void func_0020AB68(STEPGUARD *pguard, void *panim, int mode, QW vec);
 void func_001EEFC0(GOAL *pgoal);
 void ReplaceSwHitFx(SW *pworld, int, QW, STEPGUARD *pguard, void *pfx);
-int PpoSwFocusBase(SW *pworld);
-int func_001A6AF8(void *, int);
+void *PpoSwFocusBase(SW *pworld);
+int func_001A6AF8(void *, void *);
 void TriggerJoyRumbleRumk__FP3JOY4RUMKf(void *pjoy, int, float);
 extern SW B_003DD490;
 extern char B_002DFC00[];
 extern QW g_2a2dd0;
-extern int g_2f7900;
+extern void *g_2f7900;
 void GoalHit_Activate(GOALHIT *pgoal) {
     func_00174950(pgoal);
     QW squares = SquaredLength(pgoal->args.vecVelocity.q);
@@ -59,7 +59,7 @@ void GoalHit_Activate(GOALHIT *pgoal) {
     pgoal->tJolt = 3.4028235e38f;
     ((STEPGUARD *)pgoal->pstep)->tCooldown = 0;
     if (((STEPGUARD *)pgoal->pstep)->field_0x334 != 0) {
-        int focus = PpoSwFocusBase(&B_003DD490);
+        void *focus = PpoSwFocusBase(&B_003DD490);
         if (focus != 0) {
             if (func_001A6AF8(pgoal->args.arg, focus) != 0) {
                 if (focus == g_2f7900 || (pgoal->args.grfHit & 0x40000) != 0) {

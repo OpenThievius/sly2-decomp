@@ -3834,7 +3834,7 @@ address	name	size	file	whole_file	symbol
 0X1DAF38	SetGadgetAcquired	216	game-stepguard/SetGadgetAcquired.cpp		
 0X1DB010	GadgetMenu_RefreshFlags	180	game-stepguard/GadgetMenu_RefreshFlags.cpp		
 0X1DB390	GadgetMenu_SelectGadget	252	game-stepguard/GadgetMenu_SelectGadget.cpp		
-0X1DB490	GadgetMenu_Open	144	game-stepguard/GadgetMenu_Open.c		
+0X1DB490	GadgetMenu_Open	144	game-stepguard/GadgetMenu_Open.cpp		
 0X1DB520	GadgetMenu_SetPage	648	game-stepguard/GadgetMenu_SetPage.cpp		
 0X1DB7A8	ShopMenu_Construct	68	game-stepguard/ShopMenu_Construct.cpp		
 0X1DB7F0	ShopMenu_Reset	44	game-stepguard/ShopMenu_Reset.c		
@@ -4107,7 +4107,7 @@ address	name	size	file	whole_file	symbol
 0X1EC820	PshdFindShader__F3OID	92	shd/PshdFindShader__F3OID.cpp		
 0X1EC880	PshdframesFromOid	76	shd-glob/PshdframesFromOid.cpp		
 0X1EC8D0	PshdframesOrFirst	40	shd-glob/PshdframesOrFirst.cpp		
-0X1EC8F8	PshdFromIndex	24	shd-glob/PshdFromIndex.c		
+0X1EC8F8	PshdFromIndex	24	shd-glob/PshdFromIndex.cpp		
 0X1EC918	PsaaFromOid	76	shd-glob/PsaaFromOid.cpp		
 0X1EC968	UpdateSaas	100	glob/UpdateSaas.cpp		
 0X1EC9D0	BuildClutTex2__FP4CLUTi	220	gs/BuildClutTex2__FP4CLUTi.cpp		
@@ -4851,7 +4851,7 @@ address	name	size	file	whole_file	symbol
 0X210940	func_00210940	52	button-po/fun_00210940.cpp		
 0X210978	func_00210978	20	unsorted/fun_00210978.c		
 0X210990	PdescFromLevelRow	36	button-po/PdescFromLevelRow.cpp		
-0X2109B8	func_002109B8	20	button-po/fun_002109b8.c		
+0X2109B8	func_002109B8	20	button-po/fun_002109b8.cpp		
 0X2109D0	IrowFromLevelDesc	180	button-po/IrowFromLevelDesc.cpp		
 0X210A88	IdCurrentLevel	12	button-po/IdCurrentLevel.cpp		
 0X210A98	func_00210A98	68	button-po/fun_00210a98.cpp		

@@ -3,13 +3,13 @@
 #include "xf.h"
 #include "phys.h"
 #include "sw.h"
+#include "cm.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 
 struct SAFEPT { void *pbasic; s32 field4; u8 unknown_0x8[8]; QW second; };
 
-struct CMG { u8 unknown_0x0[0x60]; QW dir; };
-extern CMG B_002DDF40;
+extern CM B_002DDF40;
 extern SW B_003DD490;
 extern f32 D_FLT_002BF940;
 
@@ -43,7 +43,7 @@ void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)
                 s32 saved = pjt->field_0x9E4;
                 pjt->TranslateToPos(offset);
                 pjt->field_0x9E4 = saved;
-                SetStepRadTargetDir(pjt, B_002DDF40.dir);
+                SetStepRadTargetDir(pjt, B_002DDF40.mat.row[0]);
                 pjt->Slot30(&pjt->matHeading);
                 SetResetFlag__FP2CM(&B_002DDF40);
                 SetJmpState(pjt->PvJmp(), 0xB, 0, 0);

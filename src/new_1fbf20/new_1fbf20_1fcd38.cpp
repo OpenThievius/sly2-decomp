@@ -679,11 +679,11 @@ struct AMBREF {
     }
 };
 
-extern "C" int g_2dd5bc;
+extern "C" void *g_2dd5bc;
 
-extern "C" int g_2f7900;
+extern "C" void *g_2f7900;
 
-extern "C" int g_2e1e40;
+extern "C" void *g_2e1e40;
 
 extern "C" AMBREF func_001FE478_1FE150(SNDSYSTEM *, int);
 
@@ -693,7 +693,7 @@ extern "C" void *func_001FCFF8_1FE150(SNDSYSTEM *, int);
 
 extern "C" void *NewStreamAmb(void *, int);
 
-extern "C" void AddAmbSlotSource(STREAMAMB *, unsigned, int, float, const RANGE *);
+extern "C" void AddAmbSlotSource(STREAMAMB *, unsigned, void *, float, const RANGE *);
 
 // `taken` is an AMBREF, a reference-holding smart pointer: its copy constructor and assignment call the real functions func_00259BB0 and
 // func_00259B48 and its inline destructor releases through the vtable. That makes func_001FE478 return it through a hidden pointer (taken

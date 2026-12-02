@@ -295,9 +295,14 @@ object of its own. The port defines each row as an alias of its base name; every
 
 Two more splits that 4-byte pointers hide. The DMA channels `B_002DE590` and `g_2de594` to `g_2de5a0` were `int` in five sources, so `FrameRenderLoop` passed half an address to the DMA send:
 they are `DMACHANNEL *` (`include/dmachans.h`). `func_001B2940` stored the movie thread's semaphore through a local `MPEGSTATE` at the fixed offset 0x23C, while `CMpeg::sema` is at
-0x268 on a host (pointers in `CMpeg`): it is `CMpeg` now. `config/us/global_views.tsv` (`scripts/scalar_pointer_globals.py`, a snapshot) lists the leads left: 60 globals declared as an
-integer in one source and a pointer in another, 43 declared with a source's own struct in one and a type of `include/` in another. A row is a lead (an integer whose address is only taken is
-harmless), each needs its own check against retail.
+0x268 on a host (pointers in `CMpeg`): it is `CMpeg` now. `config/us/global_views.tsv` (`scripts/scalar_pointer_globals.py`, a snapshot) lists the leads: globals declared as an integer in one source and a pointer in another, and globals
+read through a source's own struct in one and a type of `include/` in another. A row is a lead (an integer whose address is only taken is harmless), each needs its own check against retail.
+Worked through (2026-12-02): the pair, frame, var, proc and sidebag heap resets, the shader table (`PshdFromIndex` returns `SHD *`), the level table, `FIsCurrentJob` and `FIsCurrentTask`,
+the gadget menu's focus compare, the focus globals `g_2e1e40`, `g_2f7900`, `g_2dd5bc` and the hub, `g_2deb4c`, `AddSensorLo`'s caller, and the camera manager's local views (`CM`'s `mat`, `cplook`
+and `k30cam` in place of fixed offsets). Left, and not small: much of the code passes a pointer as an `int` through its signature (`RefGetGameSaveValue(s32, s32, s32)` returns its first
+argument, a `CRef *`; `CRef_ConstructBasic(pref, int)`; the save paths `B_003E0FAC`, `B_003E0FB0`, `B_003E0FE4` reach them through host macros that read half a pointer), `LoadTexFromBrx`'s
+`unsigned` tables of pointers (allocated at 4 bytes an entry), and the local struct views of `DMAS`, `FRM`, `ACT`, `SW` (`PpathFindBootyOid`, `CcluesFound`), `PADPORT`, `GADGETDEF`.
+The port's stops will say which of these run first; each is a signature or a view to type, then one `make elf`.
 
 ## On the port's side
 

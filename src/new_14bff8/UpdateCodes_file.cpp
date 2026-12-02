@@ -144,11 +144,11 @@ void OnCodeGrantGadgetIf100Percent(void) {
 }
 
 extern "C" {
-s32 EquipJtGadget(s32, s32, s32);           /* extern */
+s32 EquipJtGadget(void *, s32, s32);           /* extern */
 
-s32 IslotJtGadget(s32, s32);                    /* extern */
+s32 IslotJtGadget(void *, s32);                    /* extern */
 
-extern s32 g_2e1e40;
+extern void *g_2e1e40;
 
 void func_0014C258(void) {
     s32 temp_v0;

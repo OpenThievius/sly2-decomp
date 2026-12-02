@@ -1,9 +1,9 @@
 extern "C" {
 void ResetSlotheap(void *);
-extern unsigned B_002DD2C0;
+extern void *B_002DD2C0;
 extern unsigned B_002DD2C4;
-extern unsigned B_002DD2C8;
-extern unsigned B_002DD2CC;
+extern void *B_002DD2C8;
+extern void *B_002DD2CC;
 extern char B_00452148[];
 }
 

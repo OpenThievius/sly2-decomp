@@ -4,6 +4,7 @@
 #include "splicesizes.h"
 #include "m2c_macros.h"
 #include "types.h"
+#include "cm.h"
 #include "sly2.h"
 #include "jt.h"
 #include "include_asm.h"
@@ -94,13 +95,12 @@ extern "C" void StopBinoc(BINOC *pbinoc)
 INCLUDE_ASM(0X19CD38);
 
 /* the camera manager's binocular settings, read by UpdateBinoc only: a local view of B_002DDF40 */
-struct CM_19D330 { u8 unknown_0x0[0x460]; float radA; u8 unknown_0x464[0xC]; float fovA; u8 unknown_0x474[0x150]; float radB; u8 unknown_0x5C8[4]; float fovB; };
 
 extern "C" int FAsegaGone(ASEGA *);
 extern "C" void SetBinocState_19D330(BINOC *, int);
 extern "C" void SetStepRadTarget(STEP *, float);
 extern "C" void UpdateBinocHud_19D330(BINOCHUD *);
-extern CM_19D330 B_002DDF40;
+extern CM B_002DDF40;
 extern "C" QW g_2a2dd0;
 
 void UpdateBinoc(BINOC *binoc)
@@ -118,13 +118,13 @@ void UpdateBinoc(BINOC *binoc)
             binoc->pjt->velGoal = g_2a2dd0;
             switch (binoc->mode) {
             case 0:
-                SetStepRadTarget(binoc->pjt, B_002DDF40.radA);
-                binoc->fov = B_002DDF40.fovA;
+                SetStepRadTarget(binoc->pjt, B_002DDF40.cplook.radPan);
+                binoc->fov = B_002DDF40.cplook.u;
                 UpdateBinocHud_19D330(&binoc->hud);
                 break;
             case 1:
-                SetStepRadTarget(binoc->pjt, B_002DDF40.radB);
-                binoc->fov = B_002DDF40.fovB;
+                SetStepRadTarget(binoc->pjt, B_002DDF40.k30cam.radPan);
+                binoc->fov = B_002DDF40.k30cam.distance;
                 UpdateBinocHud_19D330(&binoc->hud);
                 break;
             }

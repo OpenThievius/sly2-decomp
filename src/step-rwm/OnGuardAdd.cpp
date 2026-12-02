@@ -15,12 +15,13 @@ float RadYawSo(STEPGUARD *);
 void SetStepRadTarget(STEPGUARD *, float);
 int GrfsgsFromSgs(int);
 GUARDANIM *PguardanimBestMatch(STEPGUARD *, int);
-void func_00153EF8(SENSOR *, STEPGUARD *, int);
+void func_00153EF8(SENSOR *, STEPGUARD *, LO *);
 void func_001F1A40(STEPGUARD *);
 void func_001F1CF8(STEPGUARD *);
 GOAL *func_00205438(STEPGUARD *, int);
 void func_001A58D0(SENSOR *, STEPGUARD *, int);
-extern int g_2e1e40, g_2f7900, g_2dd5bc, B_002DD648;
+extern LO *g_2e1e40, *g_2f7900, *g_2dd5bc;
+extern int B_002DD648;
 }
 void OnGuardAdd(STEPGUARD *pguard, void *ppool)
 {
@@ -54,7 +55,7 @@ void OnGuardAdd(STEPGUARD *pguard, void *ppool)
     func_00153EF8(pguard->psensor, pguard, g_2e1e40);
     func_00153EF8(pguard->psensor, pguard, g_2f7900);
     func_00153EF8(pguard->psensor, pguard, g_2dd5bc);
-    func_00153EF8(pguard->psensor, pguard, B_002DD648);
+    func_00153EF8(pguard->psensor, pguard, (LO *)B_002DD648);
     if (pguard->prig) {
         func_001F1A40(pguard);
         func_001F1CF8(pguard);
