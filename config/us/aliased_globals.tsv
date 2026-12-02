@@ -1,5 +1,5 @@
 container	container_bytes	container_source	alias	offset	alias_sources	host_macro_sources
-B_002DDF40	160	sprbuf-stepguard/UpdateReconLinkFades.cpp	g_2ddfa0	0x60	new_1c3df8/UpdateVjoy.cpp	shdanim-sm/shdanim_sm_1ef850.cpp
+B_002DDF40	160	sprbuf-stepguard/UpdateReconLinkFades.cpp	g_2ddfa0	0x60		new_1c3df8/UpdateVjoy.cpp;shdanim-sm/shdanim_sm_1ef850.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003DD4A0	0x10		light-stepguard/light_stepguard_1a53e0.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003DD4BC	0x2C		light-stepguard/light_stepguard_1a53e0.cpp;new_1c90d0/MakeCloneId_file.cpp;rog-path/fun_001beb28.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E0714	0x3284		mpeg-memcard/mpeg_memcard_1b4438.cpp

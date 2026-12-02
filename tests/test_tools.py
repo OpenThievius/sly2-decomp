@@ -50,6 +50,7 @@ import status  # noqa: E402
 import constructor_list  # noqa: E402
 import view_headers  # noqa: E402
 import aliased_globals  # noqa: E402
+import suffixed_globals  # noqa: E402
 import sitesearch  # noqa: E402
 import source_tree  # noqa: E402
 import tsearch  # noqa: E402
@@ -3235,6 +3236,17 @@ class AliasedGlobalTests(unittest.TestCase):
     def test_every_row_names_a_source_that_reads_the_alias(self):
         for row in aliased_globals.build():
             self.assertTrue(row['alias_sources'] or row['host_macro_sources'], row['alias'])
+
+
+class SuffixedGlobalTests(unittest.TestCase):
+    def test_a_suffixed_name_gives_its_base_and_file_address(self):
+        match = suffixed_globals.SUFFIXED.fullmatch('B_003DD490_154E10')
+        self.assertEqual((match.group(1), match.group(2)), ('B_003DD490', '154E10'))
+        self.assertIsNone(suffixed_globals.SUFFIXED.fullmatch('B_003DD490'))
+
+    def test_every_suffixed_name_has_a_base_some_source_declares(self):
+        for row in suffixed_globals.build():
+            self.assertTrue(row['base_declared_in'], row['alias'])
 
 
 class ViewHeaderTests(unittest.TestCase):

@@ -285,8 +285,11 @@ the memory card menu's state and phase, the shop and job menu words and the memo
 Two forms, by what the compiler does. Where the typed member scores 0 and keeps the image (60 per-function sources, 31 small C sources now C++ over `SW`, with `extern "C"`), the source reads
 `B_003DD490.slotheapAct`. Where gcc 2.95 schedules the typed access differently (23 per-function sources, the 29 whole files, `sceMcGetInfo`, `shdanim_sm_1ef850`), the source keeps retail's
 wording on MIPS and a host reads the member through a macro (`#ifdef __mips__ extern DL B_003E1444; #else #define B_003E1444 (B_003DD490.dlStepguard) #endif`): the bytes are untouched,
-and the host gets one object. The table lists those apart (`host_macro_sources`). Left: `UpdateVjoy` (its local `MATRIX3` is not cm.h's, and the by-value return changes with the type, so
-the word `g_2ddfa0` stays a separate global), and the three words of `sceMcGetInfo`'s `B_00450880` (a host macro on `B_00450880[10..12]`: the array form scores 25 on MIPS).
+and the host gets one object. The table lists those apart (`host_macro_sources`). `UpdateVjoy` reads `g_2ddfa0` through a host macro too (its 16-byte-aligned `MATRIX3` is not sly2.h's, so cm.h comes in with that name renamed on a host). Left: the three words of `sceMcGetInfo`'s `B_00450880` (a host macro on `B_00450880[10..12]`: the array form scores 25 on MIPS).
+
+`config/us/suffixed_globals.tsv` (`scripts/suffixed_globals.py`, a snapshot) lists the other half of the same problem: 102 names a source spells with a file address after the retail name
+(`B_003DD490_154E10`, the world as the file at 0x154E10 declares it), 40 objects. At retail the linker puts every spelling at one address; on a host a suffixed name has no definition, or is an
+object of its own. The port defines each row as an alias of its base name; every base is declared by some source.
 
 ## On the port's side
 
