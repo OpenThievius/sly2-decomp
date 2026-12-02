@@ -4,6 +4,7 @@
 #include "splicesizes.h"
 #include "m2c_macros.h"
 #include "types.h"
+#include "dmachans.h"
 #include "gsenv.h"
 #ifndef __mips__
 #include "sw.h"
@@ -12,7 +13,6 @@ extern SW B_003DD490;
 
 struct GIFS { u8 unknown_0x0[0x30]; };
 
-struct sceDmaChan;
 
 extern "C" GIFS *__4GIFS(GIFS *);
 
@@ -38,9 +38,8 @@ extern "C" void PackUV__4GIFSii(GIFS *, int, int);
 
 extern "C" void PackXYZF__4GIFSiiii(GIFS *, int, int, int, int);
 
-extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(sceDmaChan *, QW *);
+extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(DMACHANNEL *, QW *);
 
-extern "C" sceDmaChan *g_2de598;
 
 extern "C" int g_2deb24;
 

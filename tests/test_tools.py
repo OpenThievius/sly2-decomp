@@ -51,6 +51,7 @@ import constructor_list  # noqa: E402
 import view_headers  # noqa: E402
 import aliased_globals  # noqa: E402
 import suffixed_globals  # noqa: E402
+import scalar_pointer_globals  # noqa: E402
 import sitesearch  # noqa: E402
 import source_tree  # noqa: E402
 import tsearch  # noqa: E402
@@ -3247,6 +3248,17 @@ class SuffixedGlobalTests(unittest.TestCase):
     def test_every_suffixed_name_has_a_base_some_source_declares(self):
         for row in suffixed_globals.build():
             self.assertTrue(row['base_declared_in'], row['alias'])
+
+
+class GlobalViewTests(unittest.TestCase):
+    def test_the_dma_channels_and_the_mpeg_state_are_no_longer_leads(self):
+        names = {row['global'] for row in scalar_pointer_globals.build()}
+        self.assertFalse(names & {'g_2de594', 'g_2de598', 'B_002F66B0'})
+
+    def test_every_lead_is_a_scalar_or_a_local_struct_with_a_real_type(self):
+        for row in scalar_pointer_globals.build():
+            self.assertIn(row['kind'], ('scalar', 'local'))
+            self.assertTrue(row['real_type'])
 
 
 class ViewHeaderTests(unittest.TestCase):

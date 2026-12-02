@@ -1,15 +1,14 @@
 #include "types.h"
 #include "cmpeg.h"
+#include "dmachans.h"
 struct LM;
-struct sceDmaChan;
 struct TIMES { u8 unknown_0x0[0x3C]; float tScreen; };
 extern "C" void WaitSema(int);
-extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(sceDmaChan *, void *);
+extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(DMACHANNEL *, void *);
 extern "C" void RestoreGsBuffers__Fv();
 extern "C" void SwapGsBuffers__Fv();
 extern "C" int FCheckLm__FP2LMf(LM *, float);
 extern "C" CMpeg B_002F66B0;
-extern "C" sceDmaChan *g_2de598;
 extern "C" TIMES g_2dded0;
 void MpegDisplayThread()
 {

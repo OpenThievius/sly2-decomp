@@ -291,6 +291,14 @@ and the host gets one object. The table lists those apart (`host_macro_sources`)
 (`B_003DD490_154E10`, the world as the file at 0x154E10 declares it), 40 objects. At retail the linker puts every spelling at one address; on a host a suffixed name has no definition, or is an
 object of its own. The port defines each row as an alias of its base name; every base is declared by some source.
 
+### Integers and local structs over pointers (2026-12-02, issue 91)
+
+Two more splits that 4-byte pointers hide. The DMA channels `B_002DE590` and `g_2de594` to `g_2de5a0` were `int` in five sources, so `FrameRenderLoop` passed half an address to the DMA send:
+they are `DMACHANNEL *` (`include/dmachans.h`). `func_001B2940` stored the movie thread's semaphore through a local `MPEGSTATE` at the fixed offset 0x23C, while `CMpeg::sema` is at
+0x268 on a host (pointers in `CMpeg`): it is `CMpeg` now. `config/us/global_views.tsv` (`scripts/scalar_pointer_globals.py`, a snapshot) lists the leads left: 60 globals declared as an
+integer in one source and a pointer in another, 43 declared with a source's own struct in one and a type of `include/` in another. A row is a lead (an integer whose address is only taken is
+harmless), each needs its own check against retail.
+
 ## On the port's side
 
 For OpenThievius, or whichever repository hosts the Sly 2 port:

@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "frm.h"
+#include "dmachans.h"
 
 extern "C" {
 void BuildAllDrawEnvGifs();
 int FlushSaaUnpacks();
-void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(int, QW *);
-extern int g_2de594;
-extern int g_2de598;
+void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(DMACHANNEL *, QW *);
 
 void RenderFrame__FP3FRMi(FRM *frm, int fSendGif) {
     FlushSaaUnpacks();

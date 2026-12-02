@@ -4,38 +4,37 @@
 #include "splicesizes.h"
 #include "m2c_macros.h"
 #include "rgba.h"
+#include "dmachans.h"
 
 extern "C" {
 s32 FlushCache(s32);                        /* extern */
 
-s32 func_00241728(s32 *, void *);            /* extern */
+s32 func_00241728(DMACHANNEL *, void *);            /* extern */
 
-s32 func_002417F0(s32 *, s32, s32);     /* extern */
+s32 func_002417F0(DMACHANNEL *, s32, s32);     /* extern */
 
-extern s32 *B_002DE590;
 
 extern s32 RO_00259DF0;
 
 void func_001A7890(void) {
-    *B_002DE590 |= 0x40;
+    B_002DE590->control |= 0x40;
     FlushCache(0);
     func_00241728(B_002DE590, &RO_00259DF0);
     func_002417F0(B_002DE590, 0, 0);
-    *B_002DE590 &= ~0x40;
+    B_002DE590->control &= ~0x40;
 }
 }
 
 extern "C" {
 extern s32 RO_0025E050;
 
-extern s32 *g_2de594;
 
 void func_001A7900(void) {
-    *g_2de594 |= 0x40;
+    g_2de594->control |= 0x40;
     FlushCache(0);
     func_00241728(g_2de594, &RO_0025E050);
     func_002417F0(g_2de594, 0, 0);
-    *g_2de594 &= ~0x40;
+    g_2de594->control &= ~0x40;
 }
 }
 

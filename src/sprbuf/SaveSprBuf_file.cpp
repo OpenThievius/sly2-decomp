@@ -10,6 +10,7 @@
 #include "include_asm.h"
 #include "dmachannel.h"
 #include "ee.h"
+#include "dmachans.h"
 
 INCLUDE_ASM(0X201620);
 
@@ -21,7 +22,6 @@ extern "C" SPRBUF B_003DD2C0[2];
 
 extern "C" int g_2c3c5c;
 
-extern "C" DMACHANNEL *g_2de59c;
 
 extern "C" void func_002417F0(DMACHANNEL *, int, int);
 
@@ -73,11 +73,10 @@ extern "C" void SaveSprBuf__FPve(void *pvDest, ...)
 
 struct Slot_201998 { u8 unknown_0x0[0x4C]; int mode; };
 
-extern "C" void func_002417F0_201998(int, int, int);
+extern "C" void func_002417F0_201998(DMACHANNEL *, int, int);
 
 extern "C" Slot_201998 B_003DD2C0_201998[];
 
-extern "C" int g_2de5a0;
 
 extern "C" void func_00201998(void)
 {
