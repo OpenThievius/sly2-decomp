@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "fbsprite.h"
 #include "ee.h"
-struct DMAS_213300 { unsigned base; int pad4[2]; char *p; };
+#include "vifs.h"
 struct Ctx_213300 { int kind; int pad4; float z; int padC; float add[4]; float mul[4]; };
 extern "C" {
 void func_001A5ED8(BLOT *);
@@ -11,20 +11,20 @@ void BuildBlotDmaHeader(BLOT *);
 void func_00217298(BLOT *, int, float);
 void DrawMovieCharacter(void *, void *, Ctx_213300 *, int);
 void ClearSl(void *);
-extern DMAS_213300 g_2dea28;
+extern VIFS g_2dea28;
 }
-static inline void Pad64(DMAS_213300 *dmas) {
-    while ((sptr)dmas->p & 0x3F) { *(int *)dmas->p = 0; dmas->p = dmas->p + 4; }
+static inline void Pad64(VIFS *dmas) {
+    while ((sptr)dmas->pbCur & 0x3F) { *dmas->piCur = 0; dmas->pbCur = dmas->pbCur + 4; }
 }
-static inline void Uncache(DMAS_213300 *dmas) {
+static inline void Uncache(VIFS *dmas) {
     Pad64(dmas);
-    dmas->p = (char *)((uptr)dmas->p | 0x30000000);
-    dmas->base |= 0x30000000;
+    dmas->pbCur = (u8 *)((uptr)dmas->pbCur | 0x30000000);
+    dmas->pbMax = (u8 *)((uptr)dmas->pbMax | 0x30000000);
 }
-static inline void Recache(DMAS_213300 *dmas) {
+static inline void Recache(VIFS *dmas) {
     Pad64(dmas);
-    dmas->p = (char *)EE_PHYSICAL((uptr)dmas->p);
-    dmas->base = EE_PHYSICAL(dmas->base);
+    dmas->pbCur = (u8 *)EE_PHYSICAL((uptr)dmas->pbCur);
+    dmas->pbMax = (u8 *)EE_PHYSICAL((uptr)dmas->pbMax);
 }
 static inline float Clamp(float value, float low, float high) {
     float result = value > high ? high : value;

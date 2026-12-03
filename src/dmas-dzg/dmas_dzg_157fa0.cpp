@@ -6,12 +6,13 @@
 #include "sly2.h"
 #include "sw.h"
 #include "cm.h"
+#include "vifs.h"
 
 struct V3_157FA0 { char xy[8]; int z; };
 
 struct V4_157FA0 { V3_157FA0 v; float w; };
 
-struct Vifs_157FA0 { u8 unknown_0x0[0xC]; QW *pqwCur; u8 unknown_0x10[0x10]; int fActive; };
+typedef VIFS Vifs_157FA0;
 
 struct Dmas_157FA0 { u8 unknown_0x0[0x24]; QW *pqwSaved; };
 
@@ -81,10 +82,10 @@ extern "C" void FlushRenderRecords(SW *psw)
     int aiEnd[28];
     V4_157FA0 params[2];
     int crec = SortRenderRecords((int)(B_003D4A50 - B_003B3980), B_003B3980, aprec, aiStart, aiEnd);
-    QW *pqwCur = g_2dea28.pqwCur;
+    QW *pqwCur = (QW *)g_2dea28.pbCur;
     g_2dea4c->pqwSaved = pqwCur;
     AddDmaCall__4DMASP2QW(&g_2dea28, B_002DF800);
-    g_2dea28.fActive = 1;
+    g_2dea28.field_0x20 = 1;
     AddDmaCnt__4DMAS(&g_2dea28);
     if (psw->fDirectPacket != 0 || aiStart[1] == aiEnd[1]) {
         AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, B_002DEDC0, 0);
@@ -145,12 +146,12 @@ extern "C" void FlushRenderRecords(SW *psw)
             ipassCurrent = ipass;
         }
         if (prec->chain0 != 0) {
-            *(u64 *)g_2dea28.pqwCur = ((u64)prec->chain0 << 32) | 0x50000000;
-            g_2dea28.pqwCur++;
+            *g_2dea28.pdwCur = ((u64)prec->chain0 << 32) | 0x50000000;
+            g_2dea28.pbCur += 16;
         }
         if (prec->chain1 != 0) {
-            *(u64 *)g_2dea28.pqwCur = ((u64)prec->chain1 << 32) | 0x50000000;
-            g_2dea28.pqwCur++;
+            *g_2dea28.pdwCur = ((u64)prec->chain1 << 32) | 0x50000000;
+            g_2dea28.pbCur += 16;
         }
     }
     if (ipassCurrent != -1) {

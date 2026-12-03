@@ -64,9 +64,6 @@ g_2dded0	local	crv-lo/PhitfxSpawn_156548.cpp	CLOCK	hide-puffer/fun_0017a8c8.cpp;
 g_2dded0	local	step-rwm/AddGuardSensedObject.cpp	CLOCK	hide-puffer/fun_0017a8c8.cpp;joy/InitJoy_file.cpp;jp-stepzap/SetJtZapState.cpp;new_1715f0/fun_00173a68.cpp;sm-so/fun_001f17f8.cpp;step-rwm/SetGuardMode.cpp
 g_2dded0	local	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	CLOCK	hide-puffer/fun_0017a8c8.cpp;joy/InitJoy_file.cpp;jp-stepzap/SetJtZapState.cpp;new_1715f0/fun_00173a68.cpp;sm-so/fun_001f17f8.cpp;step-rwm/SetGuardMode.cpp
 g_2dded0	local	missile-mpeg/MpegDisplayThread.cpp	CLOCK	hide-puffer/fun_0017a8c8.cpp;joy/InitJoy_file.cpp;jp-stepzap/SetJtZapState.cpp;new_1715f0/fun_00173a68.cpp;sm-so/fun_001f17f8.cpp;step-rwm/SetGuardMode.cpp
-g_2dea28	local	new_1c90d0/LoadingLogoThread.cpp	DMAS	font-break/CMovieText_Draw.cpp;screen-font/BuildBlotDmaHeader.cpp
-g_2dea28	local	screen-font/DrawBlotMovie.cpp	DMAS	font-break/CMovieText_Draw.cpp;screen-font/BuildBlotDmaHeader.cpp
-g_2dea28	local	emitter-font/InitFade_file.cpp	DMAS	font-break/CMovieText_Draw.cpp;screen-font/BuildBlotDmaHeader.cpp
-g_2dea28	local	light-stepguard/RemoveLightFromSw_file.cpp	DMAS	font-break/CMovieText_Draw.cpp;screen-font/BuildBlotDmaHeader.cpp
-g_2dea28	local	dmas-dzg/dmas_dzg_157fa0.cpp	DMAS	font-break/CMovieText_Draw.cpp;screen-font/BuildBlotDmaHeader.cpp
-g_2dea28	scalar	splice-gc/UpdateRecyclable__3CGc.c	DMAS	font-break/CMovieText_Draw.cpp;screen-font/BuildBlotDmaHeader.cpp
+g_2dea28	local	new_1c90d0/LoadingLogoThread.cpp	DMAS	font-break/CMovieText_Draw.cpp;light-stepguard/RemoveLightFromSw_file.cpp;screen-font/BuildBlotDmaHeader.cpp
+g_2dea28	local	emitter-font/InitFade_file.cpp	DMAS	font-break/CMovieText_Draw.cpp;light-stepguard/RemoveLightFromSw_file.cpp;screen-font/BuildBlotDmaHeader.cpp
+g_2dea28	scalar	splice-gc/UpdateRecyclable__3CGc.c	DMAS	font-break/CMovieText_Draw.cpp;light-stepguard/RemoveLightFromSw_file.cpp;screen-font/BuildBlotDmaHeader.cpp
