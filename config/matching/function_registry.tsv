@@ -2009,7 +2009,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal
 0x14CDB0	ClsgClipEdgeToObjects	216	matched	new_14cdb0/ClsgClipEdgeToObjects.cpp	0				same
 0x14CE88	func_0014CE88	308	matched	new_14cdb0/fun_0014ce88.c	0				same
 0x14CFC0	StaticInitSharedSlotheaps_thunk	32	matched	new_14cdb0/StaticInitSharedSlotheaps_thunk.c	0				same
-0x14CFE0	StaticInitClock	136	blocker	new_14cdb0/StaticInitClock.c	28	system			
+0x14CFE0	StaticInitClock	136	blocker	new_14cdb0/StaticInitClock.c	30	system			
 0x14D068	InitClock	76	matched	new_14cdb0/InitClock_file.cpp	0				same
 0x14D0B8	MarkClockTick__FP5CLOCK	280	matched	new_14cdb0/InitClock_file.cpp	0				same
 0x14D1D0	SetClockRate	36	matched	new_14cdb0/InitClock_file.cpp	0				same
@@ -2183,7 +2183,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal
 0x154A40	GlobalCtorSensorSight	32	matched	new_154180/StaticInitSensorSight_file.c	0				same
 0x154A60	OnDifficultyGameLoad__FP10DIFFICULTY	32	matched	difficulty/OnDifficultyGameLoad_file.cpp	0				same
 0x154A80	func_00154A80	16	matched	difficulty/OnDifficultyGameLoad_file.cpp	0				gap
-0x154A90	OnDifficultyEvent	512	wall	new_154a80/OnDifficultyEvent.cpp	65			soft/tie	
+0x154A90	OnDifficultyEvent	512	wall	new_154a80/OnDifficultyEvent.c	45			soft/tie	
 0x154C90	GetSuck	248	matched	difficulty/OnDifficultyGameLoad_file.cpp	0				same
 0x154D88	AddSuck	60	matched	difficulty/OnDifficultyGameLoad_file.cpp	0				same
 0x154DC8	ChangeSuck__FfP10DIFFICULTY	68	matched	difficulty/OnDifficultyGameLoad_file.cpp	0				same
@@ -2584,7 +2584,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal
 0x1703F8	InitZpr__FP3ZPR3ZPKP2LO	80	matched	gs/BlendDisplayOnBufferMismatch_file.cpp	0				same
 0x170448	ICeilLog2	108	matched	gs/BlendDisplayOnBufferMismatch_file.cpp	0				identical
 0x1704B8	FlushZprPage	144	matched	gs/BlendDisplayOnBufferMismatch_file.cpp	0				same
-0x170548	AllocZpr	264	wall	new_170448/AllocZpr.cpp	21			soft/tie	
+0x170548	AllocZpr	264	wall	new_170448/AllocZpr.cpp	20			soft/tie	
 0x170650	BuildImageGifs__FiiiiiiP4GIFS	220	matched	gs/BlendDisplayOnBufferMismatch_file.cpp	0				same
 0x170730	UploadBitmaps__FiP3GSB	244	matched	gs/BlendDisplayOnBufferMismatch_file.cpp	0				same
 0x170828	func_00170828	36	matched	gs/BlendDisplayOnBufferMismatch_file.cpp	0				same
@@ -2719,7 +2719,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal
 0x177DC0	GoalBrain_FCmdEqual	188	matched	new_1715f0/GoalBrain_FCmdEqual.cpp	0				same
 0x177E80	GoalFollowCrv_Init	108	matched	new_1715f0/GoalFollowCrv_Init.cpp	0				same
 0x177EF0	GoalFollowCrv_Activate	136	matched	new_1715f0/GoalFollowCrv_Activate.cpp	0				same
-0x177F78	GoalFollowCrv_Steer	2688	blocker	new_1715f0/GoalFollowCrv_Steer.c	638	vu			
+0x177F78	GoalFollowCrv_Steer	2688	blocker	new_1715f0/GoalFollowCrv_Steer.c	639	vu			
 0x1789F8	GoalFollowCrv_Update	736	matched	new_1715f0/GoalFollowCrv_Update.cpp	0		vu		same
 0x178CD8	GoalFollowCrv_SetState	32	matched	new_1715f0/GoalFollowCrv_SetState.c	0				same
 0x178CF8	func_00178CF8	8	blocker			remnant			
@@ -2925,7 +2925,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal
 0x181EB0	Swarm_SetRiderState	164	matched	pzo-hide/Swarm_SetRiderState.cpp	0				same
 0x181F58	func_00181F58	8	blocker			remnant			
 0x181F60	Swarm_Update	608	wall	pzo-hide/Swarm_Update.c	134			soft/tie	
-0x1821C0	Swarm_Render	520	wall	pzo-hide/Swarm_Render.c	159		vu	soft/tie	
+0x1821C0	Swarm_Render	520	wall	pzo-hide/Swarm_Render.c	160		vu	soft/tie	
 0x1823C8	Swarm_AddSoCustomXps	824	wall	pzo-hide/Swarm_AddSoCustomXps.cpp	17		vu	soft/tie	
 0x182700	Swarm_AdjustNewXp	116	matched	pzo-hide/Swarm_AdjustNewXp.cpp	0				same
 0x182778	func_00182778	8	matched	pzo-hide/fun_00182778.c	0				gap
@@ -3029,7 +3029,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal
 0x185CE0	PostSpireLoad	56	matched	binoc/PostSpireLoad.c	0				same
 0x185D18	PredictSurfaceLanding	280	draft	binoc-joy/PredictSurfaceLanding.c	65		vu		
 0x185E30	func_00185E30	16	matched	binoc-joy/binoc_joy_185e30.cpp	0				gap
-0x185E40	UpdateJtSurfaceWalk	1656	blocker	binoc-joy/UpdateJtSurfaceWalk.c	450	vu			
+0x185E40	UpdateJtSurfaceWalk	1656	blocker	binoc-joy/UpdateJtSurfaceWalk.c	451	vu			
 0x1864B8	StaticInitSlotheaps_1864b8	308	matched	binoc-joy/binoc_joy_185e30.cpp	0				same
 0x1865F0	StaticInitSlotheaps_1864b8_thunk	32	matched	binoc-joy/binoc_joy_185e30.cpp	0				same
 0x186610	func_00186610	48	matched	binoc-joy/binoc_joy_186610.cpp	0				identical
@@ -3169,7 +3169,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal
 0x1959C0	func_001959C0	60	matched	new_1942f0/fun_001959c0.cpp	0				identical
 0x195A00	SetJmpState	1464	draft	new_1942f0/SetJmpState.c	289		vu		
 0x195FB8	SetJmpBodyState	2416	draft	new_1942f0/SetJmpBodyState.cpp	60		vu		
-0x196928	DtSolveJumpLaunch	384	draft	new_1942f0/DtSolveJumpLaunch.cpp	0		vu		
+0x196928	DtSolveJumpLaunch	380	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0		vu		identical
 0x196AA8	LimitJmpAccelByContacts	848	blocker	new_1942f0/LimitJmpAccelByContacts.c	219	vu			
 0x196DF8	bevy_player_p18_gadget_glide_force	1400	blocker			vu			
 0x197370	StartJmpDirectionAseg	344	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0				same
@@ -3196,7 +3196,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal
 0x19AE00	FFindJtObstruction	648	draft	stephide_19a4a0/FFindJtObstruction.cpp	2		vu		
 0x19B088	GAdjustJtLandingScore	32	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0				same
 0x19B0A8	func_0019B0A8	104	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0				identical
-0x19B110	JtbsChooseJtLanding	4592	draft	stephide_19a4a0/JtbsChooseJtLanding.cpp	101		vu		
+0x19B110	JtbsChooseJtLanding	4592	draft	stephide_19a4a0/JtbsChooseJtLanding.cpp	102		vu		
 0x19C300	MeasureJtJumpToTargetAtTime	904	blocker	stephide_19a4a0/MeasureJtJumpToTargetAtTime.c	209	vu			
 0x19C688	bevy_player_p14_jts8_enter	416	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0				same
 0x19C828	bevy_player_19c828	68	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0				same
@@ -3820,7 +3820,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal
 0x1BDBC8	func_001BDBC8	36	matched	mpeg-memcard/Obstacle_Init_file.cpp	0				identical
 0x1BDBF0	Obstacle_SetConvexHull	552	blocker			vu			
 0x1BDE18	Obstacle_JoinGroup	104	matched	mpeg-memcard/Obstacle_Init_file.cpp	0				same
-0x1BDE80	MergeObstacles	872	blocker	new_1bc198/MergeObstacles.c	186	vu			
+0x1BDE80	MergeObstacles	872	blocker	new_1bc198/MergeObstacles.c	187	vu			
 0x1BE1E8	AssignObstaclesToPathzones	84	matched	mpeg-memcard/Obstacle_Init_file.cpp	0				same
 0x1BE240	CreateSharedSlotheaps_1be240	308	matched	mpeg-memcard/Obstacle_Init_file.cpp	0				same
 0x1BE378	CreateSharedSlotheaps_1be240_thunk	32	matched	mpeg-memcard/Obstacle_Init_file.cpp	0				same
@@ -4387,7 +4387,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal
 0x1DEDB0	func_001DEDB0	244	matched	game-stepguard/game_stepguard_1dedb0.cpp	0				same
 0x1DEEA8	NotifyLaserXpEnded	236	matched	game-stepguard/game_stepguard_1dedb0.cpp	0				gap
 0x1DEF98	GetLaserBeamPoints	264	draft	game-stepguard/GetLaserBeamPoints.cpp	9		vu		
-0x1DF0A0	AddLaserCustomXps	448	draft	game-stepguard/AddLaserCustomXps.c	102		vu		
+0x1DF0A0	AddLaserCustomXps	448	draft	game-stepguard/AddLaserCustomXps.c	103		vu		
 0x1DF260	ClipLaserBeams	320	matched	game-stepguard/game_stepguard_1dedb0.cpp	0				same
 0x1DF3A0	UpdateLaser	44	matched	game-stepguard/game_stepguard_1dedb0.cpp	0				same
 0x1DF3D0	AdvanceLaserBeams	480	matched	game-stepguard/game_stepguard_1dedb0.cpp	0				same
@@ -5822,7 +5822,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal
 0x229EF0	func_00229EF0	148	matched	so-wr/fun_00229ef0.cpp	0				same
 0x229F88	func_00229F88	216	matched	so-wr/fun_00229f88.cpp	0				same
 0x22A060	func_0022A060	448	matched	so-wr/fun_0022a060.cpp	0		vu		same
-0x22A220	func_0022A220	1768	wall	so-wr/fun_0022a220.cpp	113		vu	soft/tie	
+0x22A220	func_0022A220	1768	wall	so-wr/fun_0022a220.cpp	114		vu	soft/tie	
 0x22A908	func_0022A908	1504	blocker	so-wr/fun_0022a908.c	434	vu			
 0x22AEE8	func_0022AEE8	308	matched	so-wr/so_wr_22a908.c	0				same
 0x22B020	func_0022B020	32	matched	so-wr/so_wr_22a908.c	0				same

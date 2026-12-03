@@ -2837,6 +2837,7 @@ address	name	size	file	whole_file	symbol
 0X195930	GlobalInitSlotheaps	32	unsorted/unsorted_194f48.cpp	unsorted/unsorted_194f48.cpp	GlobalInitSlotheaps
 0X195950	InitJmp	112	new_1942f0/InitJmp.cpp		
 0X1959C0	func_001959C0	60	new_1942f0/fun_001959c0.cpp		
+0X196928	DtSolveJumpLaunch	380	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	DtSolveJumpLaunch
 0X197370	StartJmpDirectionAseg	344	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	StartJmpDirectionAseg
 0X1974C8	PmqFirstOxaContact	52	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	PmqFirstOxaContact
 0X197500	UpdateJmpBodyState	2708	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	UpdateJmpBodyState

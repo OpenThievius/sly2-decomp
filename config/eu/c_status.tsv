@@ -2837,6 +2837,7 @@ us_address	name	other_address	pair	score	addresses
 0x195930	GlobalInitSlotheaps	0X1958B8	same	0	ok
 0x195950	InitJmp	0X1958D8	same	0	ok
 0x1959C0	func_001959C0	0X195948	identical	0	ok
+0x196928	DtSolveJumpLaunch	0X1968B0	identical	0	ok
 0x197370	StartJmpDirectionAseg	0X1972F8	same	0	ok
 0x1974C8	PmqFirstOxaContact	0X197450	identical	0	ok
 0x197500	UpdateJmpBodyState	0X197488	same	0	ok

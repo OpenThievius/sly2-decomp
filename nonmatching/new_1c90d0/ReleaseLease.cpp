@@ -74,9 +74,9 @@ extern "C" void ReleaseLease(CLONEOWNER *self, LEASE *lease) {
         }
         object->Slot27(self);
         objectRef = &object;
-        self->HandleSpliceEvent(0xF, 0, 1, (sptr)&objectRef, 0);
+        self->HandleSpliceEvent(0xF, 0, 1, (int)&objectRef, 0);
         objectRef = (LO **)&selfSlot;
-        object->HandleSpliceEvent(0xF, 0, 1, (sptr)&objectRef, 0);
+        object->HandleSpliceEvent(0xF, 0, 1, (int)&objectRef, 0);
         object->Remove();
         object->Slot37(scratch);
         func_001A58D0(object, 0, 0);
