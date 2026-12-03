@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 MAX_BYTES = 512 * 1024
-LARGE_OK = re.compile(r'^progress/[a-z0-9_]+/report\.json$')
+LARGE_OK = re.compile(r'^(progress/[a-z0-9_]+/report\.json|config/matching/function_registry\.tsv)$')
 LARGE_MAX = 2_500_000
 BINARY_SUFFIXES = {
     '.iso', '.img', '.bin', '.cue', '.ccd', '.sub', '.mdf', '.mds', '.nrg', '.chd', '.cso',
