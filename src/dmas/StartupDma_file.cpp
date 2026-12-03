@@ -76,12 +76,12 @@ extern "C" void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 count, QW *pqw) {
 extern "C" {
 void Clear__4DMAS_157348(DMAS *);
 
-void EndDmaCnt__4DMAS_157348();
+void EndDmaCnt__4DMAS_157348(DMAS *);
 
 void func_001574A0_157348(DMAS *);
 
 void Detach__4DMASPiPP2QW(DMAS *dmas, u32 *quadwordCount, QW **ppqw) {
-    EndDmaCnt__4DMAS_157348();
+    EndDmaCnt__4DMAS_157348(dmas);
     func_001574A0_157348(dmas);
     if (quadwordCount != 0) {
         *quadwordCount = (u32)(dmas->pbCur - dmas->pbBase) >> 4;
@@ -130,12 +130,12 @@ void func_001574A0(void) {
 INCLUDE_ASM(0X1574A8);
 
 extern "C" {
-void EndDmaCnt__4DMAS_1574B8();
+void EndDmaCnt__4DMAS_1574B8(DMAS *);
 
 void AddDmaCnt__4DMAS(DMAS *dmas) {
     s64 *cursor;
 
-    EndDmaCnt__4DMAS_1574B8();
+    EndDmaCnt__4DMAS_1574B8(dmas);
     cursor = (s64 *)dmas->pbCur;
     dmas->pbCnt = (u8 *)cursor;
     dmas->pbCur = (u8 *)(cursor + 2);
@@ -194,12 +194,12 @@ struct DMATAG {
     s64 high;
 };
 
-s32 EndDmaCnt__4DMAS_157620();                         /* extern */
+s32 EndDmaCnt__4DMAS_157620(DMAS *);                         /* extern */
 
 void AddDmaRet__4DMAS(DMAS *pdmas) {
     struct DMATAG *pdmatag;
 
-    EndDmaCnt__4DMAS_157620();
+    EndDmaCnt__4DMAS_157620(pdmas);
     pdmatag = (DMATAG *)pdmas->pbCur;
     pdmas->pbCur = (u8 *)(pdmatag + 1);
     pdmatag->low = 0x60000000;
@@ -215,12 +215,12 @@ extern "C" void AddDmaBulk__4DMASiP2QW(DMAS *dmas, s32 count, QW *source) {
 }
 
 extern "C" {
-s32 EndDmaCnt__4DMAS_1576B0();                         /* extern */
+s32 EndDmaCnt__4DMAS_1576B0(DMAS *);                         /* extern */
 
 void AddDmaEnd__4DMAS(DMAS *pdmas) {
     struct DMATAG *pdmatag;
 
-    EndDmaCnt__4DMAS_1576B0();
+    EndDmaCnt__4DMAS_1576B0(pdmas);
     pdmatag = (DMATAG *)pdmas->pbCur;
     pdmas->pbCur = (u8 *)(pdmatag + 1);
     pdmatag->low = 0x70000000;
