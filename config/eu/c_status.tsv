@@ -1537,6 +1537,7 @@ us_address	name	other_address	pair	score	addresses
 0x13ADE8	AddBombCustomXps	0X13ADE8	same	0	ok
 0x13B1C8	func_0013B1C8	0X13B1C8	same	0	ok
 0x13B250	func_0013B250	0X13B250	same	0	ok
+0x13B2F0	FAbsorbBombWkr	0X13B2F0	same	0	ok
 0x13B5C8	PrimeBomb__FP4BOMBf	0X13B5C8	same	0	ok
 0x13B5E8	GetBombVictims	0X13B5E8	same	0	ok
 0x13B7A0	func_0013B7A0	0X13B7A0	identical	0	ok

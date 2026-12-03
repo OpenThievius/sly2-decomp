@@ -12,6 +12,17 @@ void PrepareBombDetonation(BOMB *, QW, QW);
 void PrimeBomb__FP4BOMBf(BOMB *, float);
 extern QW g_2a2dc0;
 
+static inline void NormalizeOrFallback(QW *presult, QW *pvector, QW fallback)
+{
+    QW velocity = *pvector;
+    QW length = SqrtX(SquaredLength(velocity));
+    if (LaneX(length) < 0.0001f)
+        length = fallback;
+    else
+        length = ScaleByReciprocalX(velocity, length);
+    *presult = length;
+}
+
 int FAbsorbBombWkr(BOMB *pbomb, WKR *pwkr)
 {
     if (pbomb->field_0x150 == 1)
@@ -19,14 +30,8 @@ int FAbsorbBombWkr(BOMB *pbomb, WKR *pwkr)
     int fAbsorbed = FAbsorbSoWkr(pbomb, pwkr);
     if (fAbsorbed != 0) {
         if (pwkr->flags & 8) {
-            QW velocity = pwkr->vel;
-            QW fallback = g_2a2dc0;
-            QW length = SqrtX(SquaredLength(velocity));
             VECTOR direction;
-            if (LaneX(length) < 0.0001f)
-                *(QW *)&direction = fallback;
-            else
-                *(QW *)&direction = ScaleByReciprocalX(velocity, length);
+            NormalizeOrFallback((QW *)&direction, (QW *)&pwkr->vel, g_2a2dc0);
             PrepareBombDetonation(pbomb, PosLoWorld(pbomb), *(QW *)&direction);
             if (FIsBasicDerivedFrom(*(void **)pwkr, 0x4F) != 0)
                 PrimeBomb__FP4BOMBf(pbomb, 0.25f);

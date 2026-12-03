@@ -1537,6 +1537,7 @@ address	name	size	file	whole_file	symbol
 0X13ADE8	AddBombCustomXps	196	bomb/AddBombCustomXps.cpp		
 0X13B1C8	func_0013B1C8	136	bomb/fun_0013b1c8.cpp		
 0X13B250	func_0013B250	160	bomb/fun_0013b250.cpp		
+0X13B2F0	FAbsorbBombWkr	308	bomb/FAbsorbBombWkr.cpp		
 0X13B5C8	PrimeBomb__FP4BOMBf	28	bomb/PrimeBomb__FP4BOMBf.cpp		
 0X13B5E8	GetBombVictims	440	bomb-crusher/GetBombVictims.cpp		
 0X13B7A0	func_0013B7A0	24	unsorted/fun_0013b7a0.c		

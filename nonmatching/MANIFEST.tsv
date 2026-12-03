@@ -65,7 +65,6 @@ address	name	size	file	score
 0X13A1E8	DrawBlipg	1184	blip-light/DrawBlipg.c	279
 0X13AC18	UpdateBombCustomXps	464	bomb/UpdateBombCustomXps.c	107
 0X13AEB0	func_0013AEB0	792	bomb/fun_0013aeb0.c	183
-0X13B2F0	FAbsorbBombWkr	312	bomb/FAbsorbBombWkr.cpp	4
 0X13B428	PrepareBombDetonation	416	bomb/PrepareBombDetonation.c	109
 0X13C560	SetLootState	2392	bomb-crusher/SetLootState.cpp	5
 0X13D328	Crfodb_SetLootId	216	new_13cf38/Crfodb_SetLootId.cpp	20
