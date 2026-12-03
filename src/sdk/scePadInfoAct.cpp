@@ -1,7 +1,5 @@
-#include "types.h"
+#include "pad.h"
 extern "C" {
-struct PadSlot { int buffer; int pad4[3]; int opened; int pad14[2]; };
-struct PadPort { PadSlot slots[4]; };
 struct PadActuatorEntry { unsigned char values[4]; };
 struct PadReport {
     u8 unknown_0x0[0x30];
@@ -12,11 +10,11 @@ struct PadReport {
     u8 unknown_0x6B[7];
     unsigned char status;
 };
-extern PadPort B_004505D0[];
+extern PADPORT B_004505D0[];
 PadReport *func_00243270(int port, int slot);
 int scePadInfoAct(int port, int slot, int actuator, int term) {
     PadReport *report;
-    if (B_004505D0[port].slots[slot].opened == 0) {
+    if (B_004505D0[port].slot[slot].opened == 0) {
         return 0;
     }
     report = func_00243270(port, slot);

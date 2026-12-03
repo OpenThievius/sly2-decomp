@@ -7,6 +7,7 @@
 #include "sw.h"
 #include "cm.h"
 #include "vifs.h"
+#include "frm.h"
 
 struct V3_157FA0 { char xy[8]; int z; };
 
@@ -14,7 +15,7 @@ struct V4_157FA0 { V3_157FA0 v; float w; };
 
 typedef VIFS Vifs_157FA0;
 
-struct Dmas_157FA0 { u8 unknown_0x0[0x24]; QW *pqwSaved; };
+typedef FRM Dmas_157FA0;
 
 struct Rec_157FA0 { int type; int unk4; u32 chain0; u32 chain1; };
 
@@ -83,7 +84,7 @@ extern "C" void FlushRenderRecords(SW *psw)
     V4_157FA0 params[2];
     int crec = SortRenderRecords((int)(B_003D4A50 - B_003B3980), B_003B3980, aprec, aiStart, aiEnd);
     QW *pqwCur = (QW *)g_2dea28.pbCur;
-    g_2dea4c->pqwSaved = pqwCur;
+    g_2dea4c->pqwVifSend = pqwCur;
     AddDmaCall__4DMASP2QW(&g_2dea28, B_002DF800);
     g_2dea28.field_0x20 = 1;
     AddDmaCnt__4DMAS(&g_2dea28);
