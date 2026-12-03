@@ -1,5 +1,10 @@
 #include "sly2.h"
+#ifdef __mips__
 struct GIFS_211528 { u8 unknown_0x0[0x30]; };
+#else
+/* a host's GIFS_211528 is 0x40 bytes (8-byte pointers and vptr): the constructor writes all of it */
+struct GIFS_211528 { u8 unknown_0x0[0x40] __attribute__((aligned(8))); };
+#endif
 extern "C" {
 void AddPrimBulk__4GIFSiiiUlPP2QW(GIFS_211528 *, int, int, int, u64, QW **);
 void AddPrimEnd__4GIFS(GIFS_211528 *);

@@ -21,7 +21,12 @@ public:
     CStackFrame();
     ~CStackFrame();
 };
+#ifdef __mips__
 struct VIFSX { u8 unknown_0x0[0x30]; } __attribute__((aligned(16)));
+#else
+/* a host's VIFS is 0x38 bytes: the constructor writes all of it */
+struct VIFSX { u8 unknown_0x0[0x40]; } __attribute__((aligned(16)));
+#endif
 extern "C" {
 void CBinaryInputStream_Read_thunk(Bis *, int, void *);
 void *PvAllocSlotheapClearImpl__FP8SLOTHEAP(SLOTHEAP *, int, int);

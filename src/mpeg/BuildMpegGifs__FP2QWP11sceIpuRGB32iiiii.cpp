@@ -2,7 +2,12 @@
 #include "ee.h"
 #include "cmpeg.h"
 // SPDX-License-Identifier: GPL-3.0-or-later
+#ifdef __mips__
 struct GIFS { u8 unknown_0x0[0x30]; };
+#else
+/* a host's GIFS is 0x40 bytes (8-byte pointers and vptr): the constructor writes all of it */
+struct GIFS { u8 unknown_0x0[0x40] __attribute__((aligned(8))); };
+#endif
 extern "C" {
 GIFS *__4GIFS(GIFS *);
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
