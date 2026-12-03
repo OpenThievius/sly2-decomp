@@ -65,14 +65,12 @@ address	name	size	file	score
 0X13A1E8	DrawBlipg	1184	blip-light/DrawBlipg.c	279
 0X13AC18	UpdateBombCustomXps	464	bomb/UpdateBombCustomXps.c	107
 0X13AEB0	func_0013AEB0	792	bomb/fun_0013aeb0.c	183
-0X13B2F0	FAbsorbBombWkr	312	bomb/FAbsorbBombWkr.cpp	4
 0X13B428	PrepareBombDetonation	416	bomb/PrepareBombDetonation.c	109
 0X13C560	SetLootState	2392	bomb-crusher/SetLootState.cpp	5
 0X13D328	Crfodb_SetLootId	216	new_13cf38/Crfodb_SetLootId.cpp	20
 0X13DA18	LoadSwFromBrx	1384	new_13d8b8/LoadSwFromBrx.cpp	7
 0X13E818	LoadOptionFromBrx	4088	new_13d8b8/LoadOptionFromBrx.cpp	139
 0X13FB40	LoadSwObjectsFromBrx	728	new_13f888/LoadSwObjectsFromBrx.cpp	24
-0X140AF8	FJtInFocusRange	312	new_13f888/FJtInFocusRange.cpp	15
 0X140F90	HandleJtMessage	1528	new_13f888/HandleJtMessage.c	249
 0X1426E8	InitJtLookRig	224	new_13f888/InitJtLookRig.cpp	22
 0X1428D8	GetJtFocusScore	544	new_13f888/GetJtFocusScore.c	136
@@ -498,7 +496,6 @@ address	name	size	file	score
 0X232E68	func_00232E68	128	sdk/fun_00232e68.cpp	31
 0X2332B8	memmove	440	sdk/memmove.cpp	61
 0X233828	func_00233828	152	sdk/fun_00233828.cpp	19
-0X235518	func_00235518	200	sdk/fun_00235518.c	13
 0X2355E0	func_002355E0	376	sdk/fun_002355e0.c	71
 0X235930	func_00235930	472	sdk/fun_00235930.cpp	99
 0X236A60	sceSifInitRpc	416	sdk/sceSifInitRpc.c	26
