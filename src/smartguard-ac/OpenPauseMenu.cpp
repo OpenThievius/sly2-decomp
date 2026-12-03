@@ -2,14 +2,13 @@
 #include "sw.h"
 #include "jt.h"
 #include "pausemenu.h"
-/* an unmapped object: OpenPauseMenu tests the word at 0x24 */
-struct G1 { u8 unknown_0x0[0x24]; s32 f; };
+#include "jobmenu.h"
 extern "C" {
 extern PAUSEITEM D_002C00E8[];
 extern PAUSEITEM B_002F65D0[];
 extern PAUSEMENU B_003D9ED0;
 extern SW B_003DD490;
-extern G1 B_003DA3C0;
+extern JOBMENU B_003DA3C0;
 extern char B_002E6550[];
 extern PAUSELABELS D_002BFD38;
 int FSwLoadBusy(SW *);
@@ -44,7 +43,7 @@ int OpenPauseMenu(PAUSEITEM *pitemCaller)
             break;
         case 0x6A:
             show = 0;
-            if (B_003DA3C0.f != 0)
+            if (B_003DA3C0.pblot != 0)
                 if (IEpisodeCurrent() != 0) show = 1;
             break;
         case 0x6B:
