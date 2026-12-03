@@ -200,16 +200,16 @@ extern "C" void UploadRelightLights(void *vifs)
 }
 
 extern "C" {
-s32 AddDmaCnt__4DMAS_1681B0();                         /* extern */
+s32 AddDmaCnt__4DMAS_1681B0(void *);                         /* extern */
 
-s32 AddVifBaseOffset__4VIFSii_1681B0(s32, s32, s32); /* extern */
+s32 AddVifBaseOffset__4VIFSii_1681B0(void *, s32, s32); /* extern */
 
-s32 AddVifFlusha__4VIFS_1681B0(s32);                   /* extern */
+s32 AddVifFlusha__4VIFS_1681B0(void *);                   /* extern */
 
-s32 EndDmaCnt__4DMAS_1681B0(s32);                      /* extern */
+s32 EndDmaCnt__4DMAS_1681B0(void *);                      /* extern */
 
-void func_001681B0(s32 arg0) {
-    AddDmaCnt__4DMAS_1681B0();
+void func_001681B0(void *arg0) {
+    AddDmaCnt__4DMAS_1681B0(arg0);
     AddVifFlusha__4VIFS_1681B0(arg0);
     AddVifBaseOffset__4VIFSii_1681B0(arg0, 0x32, 0x1E7);
     EndDmaCnt__4DMAS_1681B0(arg0);
@@ -1032,21 +1032,21 @@ extern "C" void func_0016E1A8(VIFS_16E1A8 *arg0) {
 
 extern "C" char D_00003AB0[];
 
-extern "C" void AddDmaCnt__4DMAS_16E228();
+extern "C" void AddDmaCnt__4DMAS_16E228(void *);
 
-extern "C" void AddVifFlusha__4VIFS_16E228(s32);
+extern "C" void AddVifFlusha__4VIFS_16E228(void *);
 
-extern "C" void AddVifMscal__4VIFSPv_16E228(s32, void *);
+extern "C" void AddVifMscal__4VIFSPv_16E228(void *, void *);
 
-extern "C" void EndDmaCnt__4DMAS_16E228(s32);
+extern "C" void EndDmaCnt__4DMAS_16E228(void *);
 
-extern "C" void UnpackHelper__4VIFS3UPKiiPiPPUi_16E228(s32, s32, s32, s32, s32, void *);
+extern "C" void UnpackHelper__4VIFS3UPKiiPiPPUi_16E228(void *, s32, s32, s32, s32, void *);
 
 extern "C" void *memset_16E228(void *, s32, s32);
 
-extern "C" void func_0016E228(s32 vifs) {
+extern "C" void func_0016E228(void *vifs) {
     void *buffer;
-    AddDmaCnt__4DMAS_16E228();
+    AddDmaCnt__4DMAS_16E228(vifs);
     UnpackHelper__4VIFS3UPKiiPiPPUi_16E228(vifs, 0xD, 0xB, 0xA, 0, &buffer);
     memset_16E228(buffer, 0, 0x58);
     AddVifMscal__4VIFSPv_16E228(vifs, D_00003AB0);
@@ -1072,16 +1072,16 @@ extern "C" void AddBitmapUploads(s32 dmas) {
 }
 
 extern "C" {
-s32 AddDmaCnt__4DMAS_16E318();                         /* extern */
+s32 AddDmaCnt__4DMAS_16E318(void *);                         /* extern */
 
-s32 AddVifDirect__4VIFSiP2QWi_16E318(s32, s32, s32, s32); /* extern */
+s32 AddVifDirect__4VIFSiP2QWi_16E318(void *, s32, s32, s32); /* extern */
 
-s32 AddVifFlush__4VIFS_16E318(s32);                    /* extern */
+s32 AddVifFlush__4VIFS_16E318(void *);                    /* extern */
 
-s32 EndDmaCnt__4DMAS_16E318(s32);                      /* extern */
+s32 EndDmaCnt__4DMAS_16E318(void *);                      /* extern */
 
-void AddDirectPacket(s32 arg0, s32 arg1, s32 arg2) {
-    AddDmaCnt__4DMAS_16E318();
+void AddDirectPacket(void *arg0, s32 arg1, s32 arg2) {
+    AddDmaCnt__4DMAS_16E318(arg0);
     AddVifFlush__4VIFS_16E318(arg0);
     AddVifDirect__4VIFSiP2QWi_16E318(arg0, arg1, arg2, 0);
     AddVifFlush__4VIFS_16E318(arg0);
@@ -1144,14 +1144,14 @@ void func_0016EA20(VIFS *pvifs)
 }
 
 extern "C" {
-s32 AddDmaCnt__4DMAS_16EA48();                         /* extern */
+s32 AddDmaCnt__4DMAS_16EA48(void *);                         /* extern */
 
-s32 AddVifFlusha__4VIFS_16EA48(s32);                   /* extern */
+s32 AddVifFlusha__4VIFS_16EA48(void *);                   /* extern */
 
-s32 EndDmaCnt__4DMAS_16EA48(s32);                      /* extern */
+s32 EndDmaCnt__4DMAS_16EA48(void *);                      /* extern */
 
-void AddVifFlushaPacket(s32 arg0) {
-    AddDmaCnt__4DMAS_16EA48();
+void AddVifFlushaPacket(void *arg0) {
+    AddDmaCnt__4DMAS_16EA48(arg0);
     AddVifFlusha__4VIFS_16EA48(arg0);
     EndDmaCnt__4DMAS_16EA48(arg0);
 }

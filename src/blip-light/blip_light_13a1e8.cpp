@@ -73,14 +73,14 @@ void EnsureBlipVu1Code(VIFS *pvifs)
 }
 
 extern "C" {
-s32 AddDmaCnt__4DMAS();                         /* extern */
+s32 AddDmaCnt__4DMAS(void *);                       /* extern */
 
-s32 AddVifFlusha__4VIFS(s32);                   /* extern */
+s32 AddVifFlusha__4VIFS(void *);                   /* extern */
 
-s32 EndDmaCnt__4DMAS(s32);                      /* extern */
+s32 EndDmaCnt__4DMAS(void *);                    /* extern */
 
-void func_0013A858(s32 arg0) {
-    AddDmaCnt__4DMAS();
+void func_0013A858(void *arg0) {
+    AddDmaCnt__4DMAS(arg0);
     AddVifFlusha__4VIFS(arg0);
     EndDmaCnt__4DMAS(arg0);
 }
