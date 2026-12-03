@@ -2,7 +2,7 @@
 #
 # Setup: ./setup.sh --sly2 /path/to/SCUS_973.16, then `make elf`; names: docs/build/name-recovery.md.
 
- .PHONY: registry-check help elf objdiff blockers callgraph host-headers host-syntax config nonmatching src report readme repo-check cleanup commits check test unit lint lint-shell compile-scripts links pal-check rules permute permute-stores fix-stack mutate adopt search land pal tsearch sitesearch
+ .PHONY: registry registry-check help elf objdiff blockers callgraph host-headers host-syntax config nonmatching src report readme repo-check cleanup commits check test unit lint lint-shell compile-scripts links pal-check rules permute permute-stores fix-stack mutate adopt search land pal tsearch sitesearch
 
 help: ## List the targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -81,6 +81,7 @@ land: ## After a search or a matching round (ONLY="0xADDR ..." registers just th
 	$(MAKE) callgraph
 	$(MAKE) report
 	$(MAKE) nonmatching
+	$(MAKE) registry
 	$(MAKE) objdiff
 	@if [ -f work/elf/SCES_525.29 ]; then $(MAKE) pal; else echo "no work/elf/SCES_525.29: PAL skipped"; fi
 	$(MAKE) readme
@@ -145,6 +146,9 @@ lint: ## ruff: syntax errors and undefined names in the scripts
 
 status-check: ## config/matching/function_status.tsv and levers.tsv are well formed (no executable or local data needed)
 	python3 -I scripts/matching/status.py check
+
+registry: ## Regenerate config/matching/function_registry.tsv from the per-function tables (make land runs it)
+	python3 -I scripts/function_registry.py --write
 
 registry-check: ## config/matching/function_registry.tsv is current and the per-function tables agree (no executable needed)
 	python3 -I scripts/function_registry.py --check
