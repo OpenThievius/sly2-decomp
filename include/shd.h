@@ -9,6 +9,15 @@
 
 struct SHD;
 
+/* A bitmap record of the shader tables (0x28 bytes, B_003DCFF4's entries) and a palette record (0x20 bytes, B_003DCFFC's): LoadTexFromBrx hands out their addresses;
+   FillShaders and func_001EA6C8 read them through their own views. */
+struct BMP {
+    unsigned char unknown_0x0[0x28];
+};
+struct CLUT {
+    unsigned char unknown_0x0[0x20];
+};
+
 /* One texture of a shader (0x14 bytes); LoadTexFromBrx reads its first eight bytes from the stream. */
 struct TEX {
     unsigned char unknown_0x0[4];
@@ -16,8 +25,8 @@ struct TEX {
     /* 0x6 */ unsigned char cbmp;      /* LoadTexFromBrx: how many bitmaps; LoadShdFromBrx copies the first texture's into SHD::cframe; func_001EB678 sizes the frame table by it */
     /* 0x7 */ unsigned char cpal;      /* LoadTexFromBrx: how many palettes */
     /* 0x8 */ struct SHD *owner;       /* LoadShdFromBrx sets it to the shader (the stream does not hold it) */
-    /* 0xC */ unsigned *abmp;          /* LoadTexFromBrx: the bitmap table's entries (B_003DCFF4 + index * 0x28) */
-    /* 0x10 */ unsigned *apal;         /* LoadTexFromBrx: the palette table's entries (B_003DCFFC + index * 0x20), 0 for index 0xFFFF */
+    /* 0xC */ struct BMP **abmp;      /* LoadTexFromBrx: the bitmap table's entries (B_003DCFF4 + index * 0x28) */
+    /* 0x10 */ struct CLUT **apal;     /* LoadTexFromBrx: the palette table's entries (B_003DCFFC + index * 0x20), 0 for index 0xFFFF */
 };
 
 /* A shader's part: a count and its memory (LoadShdFromBrx allocates it; FillShaders reads the same pair as a DMA reference,

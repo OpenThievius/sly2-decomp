@@ -2,7 +2,7 @@
 #include "types.h"
 #include "sndcall.h"
 extern "C" {
-extern int D_002C4640;
+extern char *D_002C4640;
 extern int D_002C4654;
 extern int D_002C4688;
 extern int D_002C465C;

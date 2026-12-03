@@ -291,6 +291,21 @@ and the host gets one object. The table lists those apart (`host_macro_sources`)
 (`B_003DD490_154E10`, the world as the file at 0x154E10 declares it), 40 objects. At retail the linker puts every spelling at one address; on a host a suffixed name has no definition, or is an
 object of its own. The port defines each row as an alias of its base name; every base is declared by some source.
 
+### Integers and local structs over pointers (2026-12-02, issue 91)
+
+Two more splits that 4-byte pointers hide. The DMA channels `B_002DE590` and `g_2de594` to `g_2de5a0` were `int` in five sources, so `FrameRenderLoop` passed half an address to the DMA send:
+they are `DMACHANNEL *` (`include/dmachans.h`). `func_001B2940` stored the movie thread's semaphore through a local `MPEGSTATE` at the fixed offset 0x23C, while `CMpeg::sema` is at
+0x268 on a host (pointers in `CMpeg`): it is `CMpeg` now. `config/us/global_views.tsv` (`scripts/scalar_pointer_globals.py`, a snapshot) lists the leads: globals declared as an integer in one source and a pointer in another, and globals
+read through a source's own struct in one and a type of `include/` in another. A row is a lead (an integer whose address is only taken is harmless), each needs its own check against retail.
+Worked through (2026-12-02): the pair, frame, var, proc and sidebag heap resets, the shader table (`PshdFromIndex` returns `SHD *`), the level table, `FIsCurrentJob` and `FIsCurrentTask`,
+the gadget menu's focus compare, the focus globals `g_2e1e40`, `g_2f7900`, `g_2dd5bc` and the hub, `g_2deb4c`, `AddSensorLo`'s caller, and the camera manager's local views (`CM`'s `mat`, `cplook` and `k30cam` in place of fixed offsets). Also (second pass): `RefGetGameSaveValue` and `RefSetGameSaveValue` are typed
+(`CRef` returned through the caller's slot, `SAVEPATH *`, `SAVEDATA *`: they cast their arguments through `s32` before), so the save-path globals (`B_003E0FAC`, `B_003E0FB0`, `B_003E0FE4`,
+`B_003E0FD8`) are pointers on MIPS too and the host macros that read half of one are gone; `CRef_ConstructBasic`'s two callers and `RefOpStartSound`; `DIFFICULTY`'s save paths; `TEX`'s tables
+are `BMP **` and `CLUT **` (shd.h; `LoadTexFromBrx` allocates `sizeof(BMP *)` an entry); `CcluesFound`, `PpathFindBootyOid` and `ResetSaveKeepingOptions` read `SW::savevars` and the save-path
+members instead of a local view of the world; `LoadingLogoThread` reads `VIFS` and `FRM` on a host (a host branch: the typed form scores 8). Left: the local views of `DMAS` in `DrawBlotMovie`
+(it sets the uncached bit of PS2 addresses, which a host drops), `ACT`, `GADGETDEF`, `EMITPARAMS`, `PADPORT` (the SDK's), `JOY`, `SAVE` in `GetTitlePromptText`, and the remaining integers passed as
+pointers (`scripts/scalar_pointer_globals.py` lists them). The port's stops will say which of these run first; each is a signature or a view to type, then one `make elf`.
+
 ## On the port's side
 
 For OpenThievius, or whichever repository hosts the Sly 2 port:

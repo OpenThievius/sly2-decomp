@@ -13,7 +13,7 @@ extern char B_00443800[];
 extern int B_00443840[];
 extern char B_00443880[];
 extern char B_0044388C[];
-extern int D_002C4640;
+extern char *D_002C4640;
 extern int *D_002C4660[];
 extern int D_002C4680;
 extern int D_002C4684;

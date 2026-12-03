@@ -6,7 +6,7 @@
 extern "C" SW B_003DD490;
 extern "C" MEMCARDMENU B_002E6550;
 extern "C" char B_002E65A0[];
-extern int g_2deb4c;
+extern void *g_2deb4c;
 extern "C" {
 int FSwLoadBusy(void *);
 int IEpisodeCurrent(void);

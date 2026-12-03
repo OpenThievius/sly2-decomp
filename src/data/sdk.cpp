@@ -14,7 +14,7 @@ extern char D_447B80[];
 extern char D_447FC0[];
 
 // data-ok: retail's bytes at 0X2C4640
-unsigned int D_002C4640 = 0;
+char *D_002C4640 = 0;
 
 // data-ok: retail's bytes at 0X2C4644
 unsigned int D_002C4644 = 0;

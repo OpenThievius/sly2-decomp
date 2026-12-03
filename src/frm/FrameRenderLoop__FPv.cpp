@@ -1,9 +1,8 @@
 #include "sly2.h"
 #include "frm.h"
+#include "dmachans.h"
 extern FRM B_002DEA50[2];
 extern unsigned B_002DEB0C;
-extern int g_2de594;
-extern int g_2de598;
 extern FRM *g_2deb14;
 extern int g_2deb18;
 extern int g_2deb1c;
@@ -14,11 +13,11 @@ extern "C" void SignalSema(int);
 extern "C" void FlushSaaUnpacks(void);
 extern "C" void RestoreGsBuffers__Fv(void);
 extern "C" void BuildAllDrawEnvGifs(void);
-extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(int, void *);
+extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(DMACHANNEL *, void *);
 extern "C" void BlendPrevFrame__Fv(void);
-extern "C" void func_002417F0(int, int, int);
+extern "C" void func_002417F0(DMACHANNEL *, int, int);
 extern "C" void SwapGsBuffers__Fv(void);
-static inline void SendDmaSync_160B70(int chan, void *pqw)
+static inline void SendDmaSync_160B70(DMACHANNEL *chan, void *pqw)
 {
     SendDmaSyncGsFinish__FP10sceDmaChanP2QW(chan, pqw);
 }

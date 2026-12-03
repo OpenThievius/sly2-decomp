@@ -31,9 +31,9 @@ struct DIFFPARAMS {
 struct DIFFICULTY {
     s32 nBreak;
     s32 nPrize;
-    s32 path0;
-    s32 path1;
-    s32 path2;
+    void *path0;
+    void *path1;
+    void *path2;
     DIFFPARAMS *pparams;
 };
 
@@ -64,9 +64,9 @@ extern SUCKER *B_003E0F9C;
 #endif
 
 
-extern "C" CRef RefGetGameSaveValue(int, SAVEDATA *);
+extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 
-static inline float Load(int path)
+static inline float Load(void *path)
 {
     CRef ref = RefGetGameSaveValue(path, &B_003D4A60);
     return ref.m_tag.m_g;

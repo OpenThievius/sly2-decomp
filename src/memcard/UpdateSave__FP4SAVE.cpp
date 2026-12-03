@@ -4,7 +4,7 @@
 extern "C" {
 int FSwLoadBusy(void *);
 extern char B_003DD490[];
-extern int g_2deb4c;
+extern void *g_2deb4c;
 struct MENU { u8 unknown_0x0[0x44]; int phase; };
 extern MENU B_002E6550;
 struct UL { s64 v; } __attribute__((packed));

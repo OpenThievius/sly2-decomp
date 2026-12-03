@@ -1,17 +1,7 @@
-#include "m2c_macros.h"
-
-#ifdef __mips__
-extern s32 B_003E0FA0;
-#else
-#define B_003E0FA0 (*(s32 *)&B_003DD490.ptaskCurrent)
-#endif
-#ifndef __mips__
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
-extern SW B_003DD490;
-#endif
-extern "C" {
 
-s32 FIsCurrentTask(s32 arg0) {
-    return B_003E0FA0 == arg0;
-}
+extern SW B_003DD490;
+extern "C" s32 FIsCurrentTask(struct TASK *p) {
+    return B_003DD490.ptaskCurrent == p;
 }

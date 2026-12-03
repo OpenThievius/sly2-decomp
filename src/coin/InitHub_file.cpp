@@ -29,11 +29,11 @@ struct HUB : PO {
     /* 0x224 */ s32 aoid[6];
 };
 
-extern "C" int B_003D4A54;
+extern "C" void *B_003D4A54;
 
 extern "C" void InitPo(void);
 
-extern "C" void InitHub(int hub)
+extern "C" void InitHub(void *hub)
 {
     InitPo();
     B_003D4A54 = hub;

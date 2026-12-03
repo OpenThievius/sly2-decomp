@@ -20,7 +20,7 @@ struct LOOT { u8 unknown_0x0[0x158]; LootDef *pdef; void *pguard; void *pthief; 
 #ifdef __mips__
 extern int B_003E0F9C;
 #else
-#define B_003E0F9C (*(int *)&B_003DD490.pjobCurrent)
+#define B_003E0F9C (*(void * *)&B_003DD490.pjobCurrent)
 #endif
 
 extern char B_003DA0C0[];

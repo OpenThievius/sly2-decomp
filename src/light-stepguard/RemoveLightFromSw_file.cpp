@@ -9,6 +9,7 @@
 #include "types.h"
 #include "ps2inline.h"
 #include "vu0class.h"
+#include "dmas.h"
 
 struct BspNode1A3B80 { QW plane; BspNode1A3B80 *pfront; BspNode1A3B80 *pback; int regionFront; int regionBack; };
 
@@ -73,11 +74,9 @@ INCLUDE_ASM(0X1A4258);
 
 INCLUDE_ASM(0X1A4478);
 
-struct PACKETSTATE { u8 unknown_0x0[0xC]; u32 *pwrite; };
-
 struct LIGHTLIST { u8 unknown_0x0[0x14]; int cwordBlocks; u32 *pstart; };
 
-extern PACKETSTATE g_2dea28;
+extern DMAS g_2dea28;
 
 extern int D_002BFC60[12];
 
@@ -101,20 +100,20 @@ void RebuildLight(LIGHT *plight);
         } \
     } while (0)
 
-static inline void AppendBlock(PACKETSTATE *pps, int icommand, const int *psource)
+static inline void AppendBlock(DMAS *pps, int icommand, const int *psource)
 {
-    *pps->pwrite = 0x6C03C000 | icommand;
-    pps->pwrite = pps->pwrite + 1;
-    u32 *pdest = pps->pwrite;
+    *pps->pwCur = 0x6C03C000 | icommand;
+    pps->pwCur = pps->pwCur + 1;
+    u32 *pdest = pps->pwCur;
     const int *psrc = psource;
     COPY_WORDS(pdest, psrc, 12);
-    pps->pwrite += 12;
+    pps->pwCur += 12;
 }
 
 void func_001A4AD8(void *unused, int clight, LIGHT **pplight, LIGHTLIST *plist)
 {
     int ilight = 0;
-    plist->pstart = g_2dea28.pwrite;
+    plist->pstart = g_2dea28.pwCur;
     for (; ilight < clight; ilight++) {
         LIGHT *plight = pplight[ilight];
         RebuildLight(plight);
@@ -122,7 +121,7 @@ void func_001A4AD8(void *unused, int clight, LIGHT **pplight, LIGHTLIST *plist)
     }
     for (; ilight < 4; ilight++)
         AppendBlock(&g_2dea28, ilight * 3 + 0x15, D_002BFC60);
-    plist->cwordBlocks = (int)((char *)g_2dea28.pwrite - (char *)plist->pstart) >> 4;
+    plist->cwordBlocks = (int)((char *)g_2dea28.pwCur - (char *)plist->pstart) >> 4;
 }
 
 extern "C" {

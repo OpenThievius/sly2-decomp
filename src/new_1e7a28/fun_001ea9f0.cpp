@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
+#include "dmachans.h"
 extern SW B_003DD490;
 struct GIFS { u8 unknown_0x0[0x30]; };
 struct VECTOR { float x, y, z, w; } __attribute__((aligned(16)));
@@ -23,10 +24,9 @@ void AddDmaEnd__4DMAS(GIFS *);
 void Detach__4DMASPiPP2QW(GIFS *, int, int *);
 void BuildImageGifs__FiiiiiiP4GIFS(int, int, int, int, int, int, GIFS *);
 void ConvertUserHsvToUserRgb__FP6VECTORT0(VECTOR *, VECTOR *);
-void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(int, int);
+void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(DMACHANNEL *, int);
 s64 AllocZpr(int, int);
 extern int D_002C3680[];
-extern int g_2de598;
 void func_001EA9F0(SW *self, int arg1)
 {
     if (arg1 != 0 || (self->gs & (0xFFFCUL << 35))) {

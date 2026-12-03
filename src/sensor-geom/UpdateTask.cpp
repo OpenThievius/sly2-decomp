@@ -11,7 +11,7 @@ extern "C" void SendTaskTimeLimit(TASK *task, int limit);
 #ifdef __mips__
 extern "C" int B_003E0F9C;
 #else
-#define B_003E0F9C (*(int *)&B_003DD490.pjobCurrent)
+#define B_003E0F9C (*(void * *)&B_003DD490.pjobCurrent)
 #endif
 
 extern "C" void UpdateTask(TASK *task)

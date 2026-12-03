@@ -1,14 +1,17 @@
-#include "types.h"
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "gadgetmenu.h"
+#include "sw.h"
 
-void GadgetMenu_SetPage(s32, s32);
-s32 PpoSwFocusBase(s32 *);
-extern s32 B_003DD490;
-extern s32 g_2dd5bc;
-extern s32 g_2e1e40;
-extern s32 g_2f7900;
+extern "C" {
+void GadgetMenu_SetPage(GADGETMENU *, s32);
+void *PpoSwFocusBase(SW *);
+extern SW B_003DD490;
+extern void *g_2dd5bc;
+extern void *g_2e1e40;
+extern void *g_2f7900;
 
-void GadgetMenu_Open(s32 menu) {
-    s32 focus;
+void GadgetMenu_Open(GADGETMENU *menu) {
+    void *focus;
 
     focus = PpoSwFocusBase(&B_003DD490);
     if (focus != 0) {
@@ -24,4 +27,5 @@ void GadgetMenu_Open(s32 menu) {
             GadgetMenu_SetPage(menu, 2);
         }
     }
+}
 }

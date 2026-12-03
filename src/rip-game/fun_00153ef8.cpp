@@ -1,6 +1,8 @@
-extern "C" void AddSensorLo(int, int);
-extern "C" void func_00153EF8(int unused, int a, int b)
+struct SENSOR;
+struct LO;
+extern "C" void AddSensorLo(SENSOR *, LO *);
+extern "C" void func_00153EF8(SENSOR *psensor, void *plo, LO *ploAdd)
 {
-    if (a != b)
-        AddSensorLo(unused, b);
+    if (plo != ploAdd)
+        AddSensorLo(psensor, ploAdd);
 }

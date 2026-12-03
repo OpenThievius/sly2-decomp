@@ -2,10 +2,10 @@
 #include "sw.h"
 extern "C" {
 void ResetSlotheap(SLOTHEAP *);
-extern s32 B_002DD2A0;
+extern void *B_002DD2A0;
 extern s32 B_002DD2A4;
-extern s32 B_002DD2A8;
-extern s32 B_002DD2AC;
+extern void *B_002DD2A8;
+extern void *B_002DD2AC;
 extern SLOTHEAP B_004520F8;
 
 void ResetFrameHeap(void) {

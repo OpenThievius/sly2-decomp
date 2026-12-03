@@ -1,12 +1,10 @@
-#include "types.h"
-struct PadSlot_4505D0 { u8 unknown_0x0[0x10]; int opened; u8 unknown_0x14[0x8]; };
-struct PadPort_4505D0 { PadSlot_4505D0 slots[4]; };
-extern PadPort_4505D0 B_004505D0[];
+#include "pad.h"
+extern PADPORT B_004505D0[];
 extern "C" {
 char *func_00243270(int port, int slot);
 int func_00243A08(int port, int slot) {
     int result;
-    if (B_004505D0[port].slots[slot].opened == 0) return 0;
+    if (B_004505D0[port].slot[slot].opened == 0) return 0;
     unsigned char *pad = (unsigned char *)func_00243270(port, slot);
     if (pad[0x72] != 1) { result = 0; goto done; }
     if (pad[0x64] < 2) { result = 0; goto done; }

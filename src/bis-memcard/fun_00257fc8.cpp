@@ -2,10 +2,10 @@
 #include "sw.h"
 extern "C" {
 void ResetSlotheap(SLOTHEAP *);
-extern s32 B_002DD2D0;
+extern void *B_002DD2D0;
 extern s32 g_2dd2d4;
-extern s32 B_002DD2D8;
-extern s32 B_002DD2DC;
+extern void *B_002DD2D8;
+extern void *B_002DD2DC;
 extern SLOTHEAP B_00452170;
 
 void func_00257FC8(void) {
