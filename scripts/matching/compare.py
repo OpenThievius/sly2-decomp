@@ -249,8 +249,16 @@ def compare(arguments):
                     link_errors[target_index] = f"calls {name} ({'unknown' if wanted is None else hex(expected)}), binary {actual:#x}"
             elif kind == 5:
                 pending_hi[name] = object_index
-            elif kind == 6 and name in pending_hi and aligned.get(pending_hi[name]) is not None:
-                hi_object, hi_target = pending_hi[name], aligned[pending_hi[name]]
+            elif kind == 6:
+                hi_object = pending_hi.get(name)
+                if hi_object is None:
+                    # a %lo before any %hi of its symbol (the lui sits later, in a loop's delay slot): the next %hi
+                    # of that symbol is its high half, as the linker pairs them (the relocation table's order)
+                    hi_object = next((later for later in sorted(relocations)
+                                      if later > object_index and relocations[later] == (5, name)), None)
+                hi_target = aligned.get(hi_object)
+                if hi_target is None:
+                    continue
                 actual = ((target_words[hi_target] & 0xFFFF) << 16) + sign16(target_words[target_index] & 0xFFFF)
                 addend = ((object_words[hi_object] & 0xFFFF) << 16) + sign16(object_words[object_index] & 0xFFFF)
                 expected = None if wanted is None else wanted + addend
