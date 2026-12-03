@@ -1612,6 +1612,7 @@ address	name	size	file	whole_file	symbol
 0X140750	func_00140750	616	new_13f888/fun_00140750.cpp		
 0X1409B8	func_001409B8	44	new_13f888/fun_001409b8.c		
 0X1409E8	func_001409E8	272	new_13f888/fun_001409e8.cpp		
+0X140AF8	FJtInFocusRange	308	new_13f888/FJtInFocusRange.cpp		
 0X140C30	func_00140C30	84	new_13f888/fun_00140c30.cpp		
 0X140C88	func_00140C88	116	new_13f888/fun_00140c88.c		
 0X140D00	func_00140D00	108	new_13f888/fun_00140d00.cpp		
@@ -5313,6 +5314,7 @@ address	name	size	file	whole_file	symbol
 0X235248	func_00235248	104	sdk/fun_00235248.c		
 0X2352B0	func_002352B0	216	sdk/fun_002352b0.c		
 0X235388	func_00235388	236	sdk/fun_00235388.cpp		
+0X235518	func_00235518	200	sdk/fun_00235518.c		
 0X235780	func_00235780	56	sdk/fun_00235780.c		
 0X2357B8	func_002357B8	176	sdk/fun_002357b8.c		
 0X235868	func_00235868	52	sdk/fun_00235868.c		
