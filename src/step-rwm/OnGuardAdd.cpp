@@ -21,7 +21,7 @@ void func_001F1CF8(STEPGUARD *);
 GOAL *func_00205438(STEPGUARD *, int);
 void func_001A58D0(SENSOR *, STEPGUARD *, int);
 extern LO *g_2e1e40, *g_2f7900, *g_2dd5bc;
-extern int B_002DD648;
+extern STEPGUARD *B_002DD648;
 }
 void OnGuardAdd(STEPGUARD *pguard, void *ppool)
 {

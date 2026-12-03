@@ -25,7 +25,7 @@ int sceSifCheckStatRpc(void *);
 int snd_FlushSoundCommands(void);
 extern char B_00443800[];
 extern int B_00443840[];
-extern int D_002C4640;
+extern char *D_002C4640;
 extern int *D_002C4660[];
 extern int D_002C4668[];
 extern SoundCallbackEntry *D_002C4670[];

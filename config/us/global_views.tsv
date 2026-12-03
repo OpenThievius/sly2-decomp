@@ -6,7 +6,6 @@ B_002DD2B0	scalar	sdk/InitProcNode.cpp	PairNode255AB0 *	sdk/UnlinkProcNode.cpp
 B_002DD2C0	scalar	sdk/InitSidebagNode.cpp	PairNode255DE8 *	sdk/UnlinkSidebagNode.cpp
 B_002DD2CC	scalar	bis-memcard/fun_00258178.cpp	PairNode255DE8 *	sdk/UnlinkSidebagNode.cpp
 B_002DD2D0	scalar	sdk/fun_002560c8.cpp	PairNode256120 *	sdk/fun_00256120.cpp
-B_002DD648	scalar	step-rwm/OnGuardAdd.cpp	STEPGUARD *	button-cd/button_cd_14b1a0.cpp
 B_002DE720	local	new_258658/PemitblipEnsureEmitter.cpp;new_258658/PemitripEnsureEmitter.cpp	EMITPARAMS	suv-end/fun_00259330.cpp;suv-end/fun_002593b8.cpp
 B_002DEA00	scalar	splice-gc/UpdateRecyclable__3CGc.c	GIFS	font/FEnsureLoaded__8CFontBrxP4GIFS.cpp;frm-splice-frame/frm_splice_frame_160f98.cpp;frm/CloseFrame__Fv.cpp;new_144b58/SetWipeState_file.cpp
 B_002DEA50	local	new_1c0920/new_1c0920_1c2a78.cpp	FRM	frm/FlushFrames__Fi.cpp;frm/FrameRenderLoop__FPv.cpp;frm/OpenFrame__Fv.cpp
@@ -54,7 +53,6 @@ D_002BCD00	local	splice-gc-wipe/SetMeterState.cpp	GADGETDEF	game-stepguard/FGadg
 D_002BDE10	local	new_258658/PemitblipEnsureEmitter.cpp	EMITPARAMS	suv-end/fun_00259330.cpp
 D_002BDE70	local	new_258658/PemitripEnsureEmitter.cpp	EMITPARAMS	suv-end/fun_002593b8.cpp
 D_002C3288	local	po-screen/fun_00211420.cpp	LOOTROW	game-stepguard/GetLootRowName.cpp;game-stepguard/GetLootRowPrice.cpp;game-stepguard/ShopMenu_Update.cpp;game-stepguard/fun_001dcab0.cpp
-D_002C4640	scalar	sdk/fun_002325e0.cpp;sdk/snd_FlushSoundCommands.cpp;sdk/snd_SendIOPCommandNoWait__FiiPcPFiUl_vUl.cpp	char *	sdk/fun_00231f38.cpp
 D_002CAF08	scalar	alo-missile/PactNew_file.cpp	void *	aseg/ApplyAseg.cpp
 g_2a2dc0	local	so-sm/so_sm_1f77c0.cpp	VECTOR	dzg-emitter/InitEmitb_file.cpp
 g_2bbb60	local	new_13f888/GetJtCpdefi.cpp	LM	bomb-crusher/RenderLoot.cpp;jp-stepzap/SetJtZapState.cpp;mpeg-memcard/MoveMurrayAttack.cpp;new_1a1148/UpdateZapPost.cpp;new_1fbf20/SetAmbSlotVolume.cpp;rip/FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX
