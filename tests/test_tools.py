@@ -15,6 +15,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, 'build'), os.path.join(HERE, 'matching'
 sys.path.insert(0, os.path.join(HERE, 'build'))
 
 import asm_units  # noqa: E402
+import function_registry  # noqa: E402
 import blockers_report  # noqa: E402
 import check_calls  # noqa: E402
 import check_cleanup  # noqa: E402
@@ -3392,3 +3393,23 @@ class StatusTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FunctionRegistryTests(unittest.TestCase):
+    def sources(self, **tables):
+        names = ('matched', 'draft', 'blocker', 'inline', 'wall', 'pal', 'local', 'history')
+        return {name: tables.get(name, {}) for name in names}
+
+    def test_a_function_matched_and_still_a_draft_is_flagged(self):
+        row = {'name': 'Foo', 'size': '8', 'file': 'a/Foo.cpp', 'score': '3'}
+        sources = self.sources(matched={0x100000: row}, draft={0x100000: row}, pal={0x100000: {'name': 'Foo', 'pair': 'same'}})
+        found, _ = function_registry.problems(sources, function_registry.derive(sources))
+        self.assertTrue(any('still a draft' in line for line in found))
+
+    def test_a_hard_row_counts_as_a_blocker_without_a_blockers_row(self):
+        wall = {'name': 'Foo', 'kind': 'hard', 'class': 'fragment'}
+        sources = self.sources(wall={0x100000: wall})
+        self.assertEqual(function_registry.derive(sources)[0x100000]['state'], 'blocker')
+
+    def test_a_mangled_and_a_plain_name_agree(self):
+        self.assertEqual(function_registry.unmangled('Foo__FP2JT'), function_registry.unmangled('Foo'))

@@ -2,7 +2,7 @@
 #
 # Setup: ./setup.sh --sly2 /path/to/SCUS_973.16, then `make elf`; names: docs/build/name-recovery.md.
 
- .PHONY: help elf objdiff blockers callgraph host-headers host-syntax config nonmatching src report readme repo-check cleanup commits check test unit lint lint-shell compile-scripts links pal-check rules permute permute-stores fix-stack mutate adopt search land pal tsearch sitesearch
+ .PHONY: registry-check help elf objdiff blockers callgraph host-headers host-syntax config nonmatching src report readme repo-check cleanup commits check test unit lint lint-shell compile-scripts links pal-check rules permute permute-stores fix-stack mutate adopt search land pal tsearch sitesearch
 
 help: ## List the targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -125,7 +125,7 @@ readme: ## Rewrite the progress table of README.md from progress/*/report.json
 host-aliases: ## Rewrite config/us/host_aliases.tsv (the gcc 2.95 names of matched functions, split for a host port) from src/MANIFEST.tsv
 	python3 -I scripts/host_aliases.py
 
-check: compile-scripts lint lint-shell links test repo-check host-headers pal-check status-check constructor-list-check class-factories-check cleanup commits ## The public CI checks, locally
+check: compile-scripts lint lint-shell links test repo-check host-headers pal-check status-check registry-check constructor-list-check class-factories-check cleanup commits ## The public CI checks, locally
 
 # The base of the branch checks: origin/main when it exists, else main. A local main left behind by a squash merge would list the merged commits
 # (and GitHub's Co-authored-by trailer on the squash commit) as this branch's own.
@@ -145,6 +145,9 @@ lint: ## ruff: syntax errors and undefined names in the scripts
 
 status-check: ## config/matching/function_status.tsv and levers.tsv are well formed (no executable or local data needed)
 	python3 -I scripts/matching/status.py check
+
+registry-check: ## config/matching/function_registry.tsv is current and the per-function tables agree (no executable needed)
+	python3 -I scripts/function_registry.py --check
 
 constructor-list-check: ## config/us/constructor_list.tsv is current (what each entry of retail's constructor list does; no executable needed)
 	python3 -I scripts/constructor_list.py --check
