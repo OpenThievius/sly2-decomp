@@ -3366,6 +3366,12 @@ class StatusTests(unittest.TestCase):
         self.write('data/matching/functions.tsv', 'address\tname\tsize\tstatus\tbest\ttries\tsource\tname_source\toption_name\n0x000100\tf\t8\tmatched\t0\t1\t\t\t\n')
         self.assertEqual(status.problems(), ['0x000100: matched in the registry, delete its row'])
 
+    def test_open_lists_the_drafts_of_the_registry_best_first(self):
+        self.write('config/matching/function_registry.tsv', 'address\tname\tsize\tstate\tfile\tscore\tblocker\tinline\twall\tpal\n'
+                   '0x000100\tb\t8\tdraft\tx\t9\t\t\t\t\n0x000200\ta\t8\tdraft\tx\t2\t\t\t\t\n0x000300\tc\t8\twall\tx\t1\t\t\tsoft/tie\t\n')
+        self.assertEqual([(score, name) for score, _, name, _, _ in status.open_work()], [(2, 'a'), (9, 'b')])
+        self.assertEqual(len(status.open_work(5)), 1)
+
     def test_the_check_wants_an_unlock_on_a_soft_row_and_a_known_kind(self):
         self.registry(self.row('0x100', unlock=''), self.row('0x200', kind='weird'))
         messages = ' '.join(status.problems())

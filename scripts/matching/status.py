@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""status.py show ADDRESS | due [LEVER] | check - why a function is not taken by default, from one place.
+"""status.py show ADDRESS | due [LEVER] | open [MAXSCORE] | check - why a function is not taken by default, from one place.
 
   python3 scripts/matching/status.py show 0x1B6CC0     every reason the queue tools would give for this function
   python3 scripts/matching/status.py due [LEVER]       the soft rows a measured lever may unlock (all levers, or one)
+  python3 scripts/matching/status.py open [MAXSCORE]   the drafts that are open work: state `draft` in config/matching/function_registry.tsv, not history-exhausted (best score first)
   python3 scripts/matching/status.py check             validate config/matching/function_status.tsv and levers.tsv (CI runs it on the committed files; with the local registry it also finds rows of matched functions)
 
 A function is left out of the work queues, searches and waves for one of these reasons, checked in this order:
@@ -196,8 +197,34 @@ def show(address):
         print(f'  note: {os.path.relpath(path, ROOT)}')
 
 
+def open_work(maxscore=None):
+    """[(score, address, name, size, tries)] of the drafts that are open work, from the generated registry; history-exhausted ones are left out."""
+    history = None
+    floors = None
+    try:
+        sys.path.insert(0, HERE)
+        import history as history_module
+        history = history_module.read_rows()
+        floors = history_module.registry_best()
+    except Exception:  # no local history: every draft the registry lists is open
+        history_module = None
+    found = []
+    for row in read_table(os.path.join(ROOT, 'config', 'matching', 'function_registry.tsv')):
+        if row['state'] != 'draft' or not row['score'].isdigit() or int(row['score']) == 0:
+            continue
+        address = int(row['address'], 16)
+        tries = 0
+        if history_module and history is not None:
+            if history_module.exhausted(address, history, floors):
+                continue
+            tries = (history_module.summarize(address, history) or {}).get('tries', 0)
+        if maxscore is None or int(row['score']) <= maxscore:
+            found.append((int(row['score']), address, row['name'], int(row['size'] or 0), tries))
+    return sorted(found)
+
+
 def main(argv):
-    if not argv or argv[0] not in ('show', 'due', 'check'):
+    if not argv or argv[0] not in ('show', 'due', 'check', 'open'):
         sys.exit(__doc__.split('\n\n')[0])
     if argv[0] == 'check':
         found = problems()
@@ -205,6 +232,12 @@ def main(argv):
             print(f'function_status: {message}')
         print(f'function_status: {len(rows())} rows, {len(levers())} levers, {len(found)} problem(s)')
         return 1 if found else 0
+    if argv[0] == 'open':
+        found = open_work(int(argv[1]) if len(argv) > 1 else None)
+        for score, address, name, size, tries in found:
+            print(f'score {score:4d}  0x{address:06X}  {size:5d} bytes  {tries:4d} tries  {name}')
+        print(f'{len(found)} open draft(s)')
+        return 0
     if argv[0] == 'due':
         known = levers()
         count = 0
