@@ -35,7 +35,9 @@ struct CLONESET {
     /* 0x10 */ s32 field_0x10;     /* func_001CB770 searches the sets for the one holding a given value here */
     /* 0x14 */ s32 value;           /* InitCloneSets */
     /* 0x18 */ s32 *aoidClone;      /* InitCloneSets, InstantiateClone */
-    u8 unknown_0x1C[0x48];
+    /* 0x1C */ char achName[0x40];  /* LoadSwFromBrx: the level's name, read from the stream (PchzFidName_14b690 shows it) */
+    /* 0x5C */ s32 fNoClone;        /* LoadSwFromBrx: read from the stream; a set that is not cloned keeps its objects and counts icloneFree up */
+    /* 0x60 */ s32 field_0x60;      /* LoadSwFromBrx: read from the stream, not read back there */
     /* 0x64 */ struct CLONEMAT *amat;          /* InitCloneSets: matrices, 0x10-aligned */
     /* 0x68 */ struct CLONELEASE *axf;           /* InitCloneSets: transforms, 0x10-aligned */
 };
@@ -45,6 +47,8 @@ SLY2_SIZE_CHECK(CLONESET, 0x6C);
 SLY2_OFFSET_CHECK(CLONESET, apalo, 0x04);
 SLY2_OFFSET_CHECK(CLONESET, icloneFree, 0x0C);
 SLY2_OFFSET_CHECK(CLONESET, aoidClone, 0x18);
+SLY2_OFFSET_CHECK(CLONESET, achName, 0x1C);
+SLY2_OFFSET_CHECK(CLONESET, fNoClone, 0x5C);
 SLY2_OFFSET_CHECK(CLONESET, amat, 0x64);
 SLY2_OFFSET_CHECK(CLONESET, axf, 0x68);
 #endif
