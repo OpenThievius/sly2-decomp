@@ -6,8 +6,8 @@
 #include "sw.h"
 #include "types.h"
 #include "sly2.h"
-#include "include_asm.h"
 #include "vu0inline.h"
+#include "ps2inline.h"
 
 void *memset(void *, int, unsigned int);
 
@@ -171,7 +171,25 @@ extern "C" QW GetXfmVelocity(XFM *self)
     return VelocityXfAtPos(pxf, 0, TransformPoint(self->matLocal.row[3], world->row[0], world->row[1], world->row[2], world->row[3]));
 }
 
-INCLUDE_ASM(0X2314D0);
+struct Mat_2314D0 { QW row[4]; };
+
+extern "C" void func_0022D148(Mat_2314D0 *, int, int);
+
+extern "C" QW g_2a2dd0;
+
+extern "C" QW GetXfmAngularVelocity(char *self) {
+    int source = *(int *)(self + 0x50);
+    if (source == 0)
+        return g_2a2dd0;
+    Mat_2314D0 matrix;
+    Mat_2314D0 raw;
+    func_0022D148(&raw, source, 0);
+    matrix = raw;
+    float *cells = (float *)&matrix;
+    QW result = VectorFromFloats3(cells[6], cells[8], cells[1]);
+    raw.row[0] = result;
+    return result;
+}
 
 extern "C" {
 extern void *D_002C44F0[64]; /* src/data/new_160260.cpp: an XF template (identity matrices) */

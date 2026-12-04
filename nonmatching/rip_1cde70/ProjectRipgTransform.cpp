@@ -42,9 +42,9 @@ extern "C" void ProjectRipgTransform(RIPG *pripg)
     }
     float margin = pbounds->dMargin;
     if (margin != 0.0f) {
-        box.f[8] = margin;
         box.f[10] = margin;
         box.f[9] = margin;
+        box.f[8] = margin;
         box.q[0] = VectorSub(box.q[0], box.q[2]);
         box.q[1] = VectorSub(box.q[1], box.q[2]);
     }
@@ -53,11 +53,11 @@ extern "C" void ProjectRipgTransform(RIPG *pripg)
         QW highValue = box.q[1];
         QW lowValue = box.q[0];
         QW center = BlendX(half.m_q, lowValue, half.m_q, highValue);
-        box.q[2] = center;
         pbounds->boundsMin = lowValue;
         pbounds->boundsMax = highValue;
         pbounds->radius = VectorWordX(SqrtX(SquaredLength(VectorSub(center, highValue))));
         pbounds->center = center;
+        box.q[2] = center;
         func_001F4B58(pripg);
     }
     PopDli(&iterator);

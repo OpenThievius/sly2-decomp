@@ -16,8 +16,9 @@ void func_001B6CC0(MURRAY *self)
             return;
         if (flops != 0)
             return;
+        QW pathVector = *(QW *)(self->pphys + 0x80);
         scale.q = VectorFromFloat(-1.0f);
-        QW arg = VectorScaleX(*(QW *)(self->pphys + 0x80), scale.q);
+        QW arg = VectorScaleX(pathVector, scale.q);
         AddSoAcceleration(self, arg);
     }
     QW current = self->vt->fn((char *)self + self->vt->delta);

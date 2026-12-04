@@ -47,7 +47,7 @@ void func_0017DE50(GOAL_17DE50 *pgoal)
                 if (remaining <= 0.0f) {
                     OBJ_17DE50 *obj = (OBJ_17DE50 *)pgoal->pstep;
                     int result = obj->vt->fn((char *)obj + obj->vt->delta);
-                    if (result == (sptr)pgoal->target && func_00208B38(pgoal->pstep, result) != 0)
+                    if (result == (int)pgoal->target && func_00208B38(pgoal->pstep, result) != 0)
                         pgoal->sRemaining = func_00208BB0(pgoal->pstep);
                     else
                         func_0017E278(pgoal, -1);
