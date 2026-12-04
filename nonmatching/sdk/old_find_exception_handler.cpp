@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 extern "C" {
 struct ExceptionEntry {
     unsigned int start;
@@ -6,35 +7,31 @@ struct ExceptionEntry {
 };
 
 unsigned int old_find_exception_handler(unsigned int pc, struct ExceptionEntry *table) {
-    unsigned int result;
-    int entryIndex = 0;
     int bestIndex = -1;
+    int entryIndex;
     struct ExceptionEntry *entry;
-    unsigned int entryStart;
 
     if (table != 0) {
-      if (table->start != 0xFFFFFFFF) {
-        entry = table;
-        do {
-            entryStart = entry->start;
-            if (pc >= entryStart && pc < entry->end) {
-                if (bestIndex == -1 ||
-                    (table[bestIndex].end >= entry->end && entryStart >= table[bestIndex].start)) {
-                    bestIndex = entryIndex;
+        entryIndex = 0;
+        if (table->start != 0xFFFFFFFF) {
+            entry = table;
+            do {
+                if (pc >= entry->start && pc < entry->end) {
+                    if (bestIndex == -1 ||
+                        (table[bestIndex].end >= entry->end && entry->start >= table[bestIndex].start)) {
+                        bestIndex = entryIndex;
+                    }
+                } else if (bestIndex != -1 && pc < entry->start) {
+                    break;
                 }
-            } else if (bestIndex != -1 && pc < entryStart) {
-                break;
-            }
-            entry++;
-            entryIndex++;
-        } while (entry->start != 0xFFFFFFFF);
-      }
+                entry++;
+                entryIndex++;
+            } while (entry->start != 0xFFFFFFFF);
+        }
+        if (bestIndex != -1) {
+            return table[bestIndex].handler;
+        }
     }
-    if (bestIndex != -1) {
-        { result = table[bestIndex].handler; goto done; }
-    }
-    { result = 0; goto done; }
-done:
-    return result;
+    return 0;
 }
 }

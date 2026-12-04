@@ -15,12 +15,10 @@ extern "C" int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, long fSte
 {
     Locals l;
     CStackFrame_Construct(l.frame);
-    l.scale.q = VectorFromFloat(sStart);
-    QW start = l.scale.q;
-    QW up = g_2a2dc0;
-    l.scale.q = VectorFromFloat(sEnd);
-    QW end = l.scale.q;
     QW pos = *ppos;
+    QW start = VectorFromFloat(sStart);
+    QW up = g_2a2dc0;
+    QW end = VectorFromFloat(sEnd);
     l.posEnd.q = ScaleAddX(pos, up, end);
     l.posStart.q = ScaleAddX(pos, up, start);
     if (pfnFilter == 0)

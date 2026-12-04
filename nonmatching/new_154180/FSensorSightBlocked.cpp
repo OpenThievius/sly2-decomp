@@ -25,7 +25,7 @@ extern "C" int FFilterSensorSight(void *, void *);
 extern "C" int FFilterSensorBasic(void *, void *);
 extern "C" void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);
 extern "C" void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, int);
-extern "C" int FSensorSightBlocked(SENSOR *sensor, void *plo)
+extern "C" int FSensorSightBlocked(void *plo, SENSOR *sensor)
 {
     LOCALS1545F0 l;
     CStackFrame_Construct(l.frame);

@@ -18,7 +18,7 @@ typedef struct AlarmState {
     volatile s64 ticks; // volatile-ok: advanced by this handler and read by the alarm routines
     s32 field08;
     s32 generation;
-    s32 count;
+    volatile s32 count; // volatile-ok: alarm count changed by this interrupt handler and the alarm routines
     AlarmSlot *freeList;
     AlarmSlot *head;
     volatile s32 current; // volatile-ok: set and cleared by this alarm interrupt handler

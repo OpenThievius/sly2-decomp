@@ -92,7 +92,7 @@ extern "C" SENSE *PsenseFindNotice(GUARD *pguard, PO *ptarget, void *pknowledge)
     float sDistance = LaneX(SqrtX(SquaredLengthXy(delta)));
     int isetTarget = IsetFromCloneId(*(int *)ptarget->pscope);
     if (isetTarget == IsetFromCloneId(*(int *)pguard->pscope)) {
-        if ((uptr)ptarget < (uptr)pguard)
+        if ((unsigned)ptarget < (unsigned)pguard)
             sDistance += 75.0f;
         else
             sDistance += -75.0f;
@@ -144,7 +144,7 @@ extern "C" SENSE *PsenseFindNotice(GUARD *pguard, PO *ptarget, void *pknowledge)
             parg = psense->field_0x18;
             CRef *pref = &ref;
             pref->m_tagk = TAGK_Bool;
-            pguard->HandleSpliceEvent(0x18, 0, 1, (sptr)&parg, (sptr)&ref);
+            pguard->HandleSpliceEvent(0x18, 0, 1, (int)&parg, (int)&ref);
             pref->m_tag.m_bool = 1;
             if (ref.m_tagk != TAGK_Bool || ref.m_tag.m_bool == 0) {
                 continue;

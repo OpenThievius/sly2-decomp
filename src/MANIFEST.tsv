@@ -5253,6 +5253,7 @@ address	name	size	file	whole_file	symbol
 0X2313F0	InvalidateXfmMatWorld	76	alo-lo/InitXfm_file.cpp	alo-lo/InitXfm_file.cpp	InvalidateXfmMatWorld
 0X231440	GetXfmMatWorld	40	alo-lo/InitXfm_file.cpp	alo-lo/InitXfm_file.cpp	GetXfmMatWorld
 0X231468	GetXfmVelocity	104	alo-lo/InitXfm_file.cpp	alo-lo/InitXfm_file.cpp	GetXfmVelocity
+0X2314D0	GetXfmAngularVelocity	128	alo-lo/InitXfm_file.cpp	alo-lo/InitXfm_file.cpp	GetXfmAngularVelocity
 0X231550	func_00231550	68	alo-lo/InitXfm_file.cpp	alo-lo/InitXfm_file.cpp	func_00231550
 0X231598	ApplyXfmProxy	84	alo-lo/InitXfm_file.cpp	alo-lo/InitXfm_file.cpp	ApplyXfmProxy
 0X2315F0	SetXfmParent	372	alo-lo/InitXfm_file.cpp	alo-lo/InitXfm_file.cpp	SetXfmParent
@@ -5384,6 +5385,7 @@ address	name	size	file	whole_file	symbol
 0X239C40	func_00239C40	144	sdk/fun_00239c40.cpp		
 0X239E68	func_00239E68	132	sdk/fun_00239e68.cpp		
 0X239EF0	func_00239EF0	56	sdk/fun_00239ef0.cpp		
+0X239F28	func_00239F28	676	sdk/fun_00239f28.cpp		
 0X23A298	func_0023A298	72	sdk/fun_0023a298.cpp		
 0X23A2F0	func_0023A2F0	172	sdk/fun_0023a2f0.c		
 0X23A3A0	func_0023A3A0	76	sdk/fun_0023a3a0.cpp		
@@ -5408,6 +5410,7 @@ address	name	size	file	whole_file	symbol
 0X23B728	func_0023B728	176	sdk/fun_0023b728.c		
 0X23B7D8	__main__Fv	32	sdk/__main__Fv.c		
 0X23B7F8	__divdi3	1772	sdk/__divdi3.c		
+0X23BEE8	__fixunsdfdi	236	sdk/__fixunsdfdi.cpp		
 0X23BFE0	__floatdidf	152	sdk/__floatdidf.cpp		
 0X23C078	__floatdisf	224	sdk/__floatdisf.cpp		
 0X23C158	__moddi3	1640	sdk/__moddi3.c		

@@ -5253,6 +5253,7 @@ us_address	name	other_address	pair	score	addresses
 0x2313F0	InvalidateXfmMatWorld	0X231C10	same	0	ok
 0x231440	GetXfmMatWorld	0X231C60	same	0	ok
 0x231468	GetXfmVelocity	0X231C88	same	0	ok
+0x2314D0	GetXfmAngularVelocity	0X231CF0	same	0	ok
 0x231550	func_00231550	0X231D70	same	0	ok
 0x231598	ApplyXfmProxy	0X231DB8	same	0	ok
 0x2315F0	SetXfmParent	0X231E10	same	0	ok
@@ -5384,6 +5385,7 @@ us_address	name	other_address	pair	score	addresses
 0x239C40	func_00239C40	0X23AD88	same	0	ok
 0x239E68	func_00239E68	0X23AFB0	same	0	ok
 0x239EF0	func_00239EF0	0X23B038	same	0	ok
+0x239F28	func_00239F28	0X23B070	same	0	ok
 0x23A298	func_0023A298	0X23B3E0	same	0	ok
 0x23A2F0	func_0023A2F0	0X23B438	same	0	ok
 0x23A3A0	func_0023A3A0	0X23B4E8	same	0	ok
@@ -5408,6 +5410,7 @@ us_address	name	other_address	pair	score	addresses
 0x23B728	func_0023B728	0X23C0E8	same	0	ok
 0x23B7D8	__main__Fv	0X23C198	same	0	ok
 0x23B7F8	__divdi3	0X23C1B8	same	0	ok
+0x23BEE8	__fixunsdfdi	0X23C8A8	same	0	ok
 0x23BFE0	__floatdidf	0X23C9A0	same	0	ok
 0x23C078	__floatdisf	0X23CA38	same	0	ok
 0x23C158	__moddi3	0X23CB18	same	0	ok
