@@ -20,7 +20,7 @@ src/alo-lo/ConvertXfVec.cpp	ok
 src/alo-lo/FXfKindDynamic.cpp	ok	
 src/alo-lo/FXfKindHasVelocity.cpp	ok	
 src/alo-lo/FXfKindStatic.cpp	ok	
-src/alo-lo/InitXfm_file.cpp	ok	
+src/alo-lo/InitXfm_file.cpp	fail	declaration of 'g_2a2dd0' has a different language linkage
 src/alo-lo/InsertXfAct.cpp	ok	
 src/alo-lo/LoadAloFromBrx.cpp	ok	
 src/alo-lo/PredictXfTransform_file.cpp	ok	
@@ -185,6 +185,7 @@ src/bomb-crusher/fun_0013c3b8.c	ok
 src/bomb-crusher/fun_0013c440.c	ok	
 src/bomb-crusher/fun_0013c448.cpp	ok	
 src/bomb/AddBombCustomXps.cpp	ok	
+src/bomb/FAbsorbBombWkr.cpp	ok	
 src/bomb/HandleBombMessage__FP4BOMB5MSGIDPv.cpp	ok	
 src/bomb/PrimeBomb__FP4BOMBf.cpp	ok	
 src/bomb/UpdateBomb__FP4BOMBf.cpp	ok	
@@ -1740,6 +1741,7 @@ src/new_13f888/DrainJtGadget.cpp	ok
 src/new_13f888/DropJtLoot.cpp	ok	
 src/new_13f888/EquipJtGadget.cpp	ok	
 src/new_13f888/FInvulnerableJt.cpp	ok	
+src/new_13f888/FJtInFocusRange.cpp	ok	
 src/new_13f888/GetJtCpdefi.cpp	ok	
 src/new_13f888/GiveJtLoot.cpp	ok	
 src/new_13f888/GrfbtnJtGadget.cpp	ok	
@@ -2747,6 +2749,7 @@ src/sdk/__adddf3.cpp	ok
 src/sdk/__default_terminate.cpp	ok	
 src/sdk/__divdi3.c	ok	
 src/sdk/__fixdfsi.cpp	ok	
+src/sdk/__fixunsdfdi.cpp	ok	
 src/sdk/__floatdidf.cpp	ok	
 src/sdk/__floatdisf.cpp	ok	
 src/sdk/__floatsidf.cpp	ok	
@@ -2817,6 +2820,7 @@ src/sdk/fun_002351e0.c	ok
 src/sdk/fun_00235248.c	ok	
 src/sdk/fun_002352b0.c	ok	
 src/sdk/fun_00235388.cpp	ok	
+src/sdk/fun_00235518.c	ok	
 src/sdk/fun_00235780.c	ok	
 src/sdk/fun_002357b8.c	ok	
 src/sdk/fun_00235868.c	ok	
@@ -2865,6 +2869,7 @@ src/sdk/fun_00239ae0.cpp	ok
 src/sdk/fun_00239c40.cpp	ok	
 src/sdk/fun_00239e68.cpp	ok	
 src/sdk/fun_00239ef0.cpp	ok	
+src/sdk/fun_00239f28.cpp	fail	cast from pointer to smaller type 'u32' (aka 'unsigned int') loses information
 src/sdk/fun_0023a298.cpp	ok	
 src/sdk/fun_0023a2f0.c	ok	
 src/sdk/fun_0023a3a0.cpp	ok	

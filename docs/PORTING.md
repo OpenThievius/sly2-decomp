@@ -298,8 +298,12 @@ object of its own. The port defines each row as an alias of its base name; every
 (`extern "C"`, scores 0 as before): its MIPS branch stores retail's table by hand through `BASICVIEW` and `CPLCYVIEW` (`cplcy.h`, MIPS only) and calls the init
 functions; its host branch is `new (pcm) CM`, which constructs every policy member as its real class. The nine init functions (`InitCpman`, `InitCptn`, `InitCplook`,
 `InitCplcyCamobj`, `func_00151208`, `func_00151610`, `func_00150728`, `func_001518C8`, `InitCplcy`) have no other caller and are not called on a host.
-- **Virtuals.** `CPLCY`'s seven virtuals have trapping inline bodies off `__mips__` (`SLY2_HOST_TRAP`), as `BASIC`'s do. No policy class overrides them yet: a slot a host
-  reaches crashes with its name (`Activate`, `Update`...) until the class lists its retail table's functions (D_002CD3C0 to D_002CD528, D_002CD378, D_002DB858, D_002CAB90).
+- **Virtuals.** Off `__mips__` every policy class overrides the slots its retail table fills (`include/cmhost.h`, `CPHOST_SLOTS_<CLASS>` in each class of `cplcy.h`): the base
+  `CPLCY` and `cpman` are D_002CD528, and `CPATTACH` (new, `cm.h`'s `cpattach`, no fields), `CPPOLICY`, `CPCLOSE`, `K30CAM`, `CPLOOK`, `CPLOOKAT`, `CPTN` and `CPLCYCAMOBJ`
+  list their own activate, deactivate and update (`K30CAM` and `CPLOOK` also reset). Each body calls the retail function with the object first and the virtual's arguments after
+  it, through an alias bound by an asm label (`host_<name>`, so a source that declares the name with another signature still compiles). The MIPS declarations are unchanged.
+  Left as the trapping default: `CPTN::Update` (retail's `UpdateCptn` also reads a time step in `$f12` that the virtual does not pass). Several targets are still assembly
+  or unmatched (`UpdateCpattach`, the looks and policy updates, `ActivateCplook`...): they link once the port supplies them.
 - **Size.** A host `CM` is not 0x630: `func_00112da8` allocates `__builtin_new(0x630)` and calls `CM_Construct` on it, so a host must allocate `sizeof(CM)` there. It is C
   and stays so on MIPS.
 

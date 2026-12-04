@@ -134,7 +134,7 @@ struct CM : BASIC {
     /* 0x4C0 */ CPCLOSE cpclose;   /* func_00151208 */
     /* 0x500 */ CPPOLICY cppolicy; /* func_00151610 */
     /* 0x520 */ K30CAM k30cam;     /* func_00150728; Warp_Start revokes it; CM_Destruct releases field_0xC0 and field_0xC4 */
-    /* 0x5F0 */ CPLCY cpattach;    /* no fields of its own, 0x10 bytes: func_001518C8 (vtable D_002CD3C0, ActivateCpattach);
+    /* 0x5F0 */ CPATTACH cpattach;    /* no fields of its own, 0x10 bytes: func_001518C8 (vtable D_002CD3C0, ActivateCpattach);
                                       OnTankActive sets it (CPP_TANK) */
     /* 0x600 */ CPLOOKAT cplookat; /* CM_Construct; func_001CBF90 sets it (CPP_LOOK_AROUND) */
     /* 0x618 */ f32 tJolt;         /* JoltCm: the clock's time; InitCm: -10.0. source:sly1 */
