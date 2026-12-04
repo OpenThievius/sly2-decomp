@@ -1865,7 +1865,7 @@ address	name	size	file	whole_file	symbol
 0X14D1F8	RecalcClockRate	68	new_14cdb0/InitClock_file.cpp	new_14cdb0/InitClock_file.cpp	RecalcClockRate
 0X14D280	StaticInitSlotheaps_14d280	308	new_14cdb0/InitClock_file.cpp	new_14cdb0/InitClock_file.cpp	StaticInitSlotheaps_14d280
 0X14D3B8	GlobalCtorSlotheaps_14d3b8	32	new_14cdb0/InitClock_file.cpp	new_14cdb0/InitClock_file.cpp	GlobalCtorSlotheaps_14d3b8
-0X14D3D8	CM_Construct	152	new_14d1d0/CM_Construct.c		
+0X14D3D8	CM_Construct	152	new_14d1d0/CM_Construct.cpp		
 0X14D470	func_0014D470	8	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	func_0014D470
 0X14D478	UpdateCmLast	468	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	UpdateCmLast
 0X14D650	bevy_camera_cm_14d650	132	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	bevy_camera_cm_14d650

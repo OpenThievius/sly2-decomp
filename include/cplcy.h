@@ -22,6 +22,7 @@
 #include "types.h"
 
 #ifdef __cplusplus
+#include "lo.h" /* SLY2_HOST_TRAP: off MIPS a virtual needs a body so a host class can be constructed (an unoverridden slot traps) */
 struct SO;
 struct JOY;
 struct CPDEFI;
@@ -33,17 +34,35 @@ struct CPLCY {
     /* 0x8 */ f32 savedNearClip;       /* ActivateCplcy saves CM::sNearClip, DeactivateCplcy hands it to SetCmNearClip;
                                           bevy_camera_cm_14f630 sets it on the current policy */
     /* 0xC: the vtable pointer */
-    virtual void Destruct();                      /* 1: CPLCY_Destruct */
-    virtual void Activate(SO *pso, void *pv);     /* 2: ActivateCplcy; RevokeCmPolicy passes the new first record's object and data */
-    virtual void Deactivate(SO *pso, void *pv);   /* 3: DeactivateCplcy; RevokeCmPolicy passes the old first record's */
-    virtual void Set();                           /* 4: SetCplcy */
-    virtual void Revoke(void *pv);                /* 5: RevokeCplcy; RevokeCmPolicy passes each revoked record's data */
-    virtual void Update(CPDEFI *pcpdefi, JOY *pjoy); /* 6: UpdateCplcy; UpdateCmLast passes the focus's CPDEFI (or 0) and a
+    virtual void Destruct() SLY2_HOST_TRAP                      /* 1: CPLCY_Destruct */
+    virtual void Activate(SO *pso, void *pv) SLY2_HOST_TRAP     /* 2: ActivateCplcy; RevokeCmPolicy passes the new first record's object and data */
+    virtual void Deactivate(SO *pso, void *pv) SLY2_HOST_TRAP   /* 3: DeactivateCplcy; RevokeCmPolicy passes the old first record's */
+    virtual void Set() SLY2_HOST_TRAP                           /* 4: SetCplcy */
+    virtual void Revoke(void *pv) SLY2_HOST_TRAP                /* 5: RevokeCplcy; RevokeCmPolicy passes each revoked record's data */
+    virtual void Update(CPDEFI *pcpdefi, JOY *pjoy) SLY2_HOST_TRAP /* 6: UpdateCplcy; UpdateCmLast passes the focus's CPDEFI (or 0) and a
                                                      controller: B_002DFC00 or B_002E0D00 by g_2dfbc0 (both JOYs, joy.h) */
-    virtual void Reset();                         /* 7: ResetCplcy; bevy_camera_cm_14d650 calls it on every record */
+    virtual void Reset() SLY2_HOST_TRAP                         /* 7: ResetCplcy; bevy_camera_cm_14d650 calls it on every record */
 };
 #define CPLCY_BASE : CPLCY
 #define CPLCY_C_HEADER
+#ifdef __mips__
+/* The base's words with the vtable pointer as a field: the MIPS build of the policies' init functions stores retail's table by hand, as the C
+   sources did (a C++ CPLCY has no such field). Off MIPS they build the real class. */
+struct CPLCYVIEW {
+    s32 active;
+    f32 savedRadFovTarget;
+    f32 savedNearClip;
+    void *vtable;
+};
+
+/* BASIC's three words and the vtable pointer at 0xC, for CM_Construct's by-hand store */
+struct BASICVIEW {
+    void *pframe;
+    void *psidebag;
+    void *psubFirst;
+    void *vtable;
+};
+#endif
 #else
 /* C view of CPLCY: the vtable pointer is a plain field */
 struct CPLCY {

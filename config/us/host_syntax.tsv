@@ -1856,7 +1856,7 @@ src/new_14cdb0/ClsgClipEdgeToObjects.cpp	ok
 src/new_14cdb0/InitClock_file.cpp	ok	
 src/new_14cdb0/StaticInitSharedSlotheaps_thunk.c	ok	
 src/new_14cdb0/fun_0014ce88.c	ok	
-src/new_14d1d0/CM_Construct.c	ok	
+src/new_14d1d0/CM_Construct.cpp	ok	
 src/new_14d1d0/new_14d1d0_14d470.cpp	ok	
 src/new_154180/FFilterSensorBasic.cpp	ok	
 src/new_154180/FFilterSensorSight.cpp	ok	

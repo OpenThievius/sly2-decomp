@@ -291,6 +291,18 @@ and the host gets one object. The table lists those apart (`host_macro_sources`)
 (`B_003DD490_154E10`, the world as the file at 0x154E10 declares it), 40 objects. At retail the linker puts every spelling at one address; on a host a suffixed name has no definition, or is an
 object of its own. The port defines each row as an alias of its base name; every base is declared by some source.
 
+### The camera manager as one layout (2026-12-04, issue 91)
+
+`CM_Construct` was C over `cplcy.h`'s flat view of `CM` (vtable at 0xC, fixed pads), while everything else reads `cm.h`'s C++ `CM : BASIC`. On a host the two disagree
+(`cpman` at 944 and at 1104, the vtable at 24 and at 0), so the constructor filled a view and `SetCmPolicy` read the zeroed class. `CM_Construct` is C++ now
+(`extern "C"`, scores 0 as before): its MIPS branch stores retail's table by hand through `BASICVIEW` and `CPLCYVIEW` (`cplcy.h`, MIPS only) and calls the init
+functions; its host branch is `new (pcm) CM`, which constructs every policy member as its real class. The nine init functions (`InitCpman`, `InitCptn`, `InitCplook`,
+`InitCplcyCamobj`, `func_00151208`, `func_00151610`, `func_00150728`, `func_001518C8`, `InitCplcy`) have no other caller and are not called on a host.
+- **Virtuals.** `CPLCY`'s seven virtuals have trapping inline bodies off `__mips__` (`SLY2_HOST_TRAP`), as `BASIC`'s do. No policy class overrides them yet: a slot a host
+  reaches crashes with its name (`Activate`, `Update`...) until the class lists its retail table's functions (D_002CD3C0 to D_002CD528, D_002CD378, D_002DB858, D_002CAB90).
+- **Size.** A host `CM` is not 0x630: `func_00112da8` allocates `__builtin_new(0x630)` and calls `CM_Construct` on it, so a host must allocate `sizeof(CM)` there. It is C
+  and stays so on MIPS.
+
 ### Integers and local structs over pointers (2026-12-02, issue 91)
 
 Two more splits that 4-byte pointers hide. The DMA channels `B_002DE590` and `g_2de594` to `g_2de5a0` were `int` in five sources, so `FrameRenderLoop` passed half an address to the DMA send:
