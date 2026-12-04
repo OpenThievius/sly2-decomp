@@ -22,6 +22,27 @@
 #include "types.h"
 
 #ifdef __cplusplus
+#include "lo.h" /* SLY2_HOST_TRAP: off MIPS a virtual needs a body so a host class can be constructed (an unoverridden slot traps) */
+#ifdef __mips__
+/* the MIPS build declares the slots as before: retail's tables are stored by hand (cmhost.h has the host's overrides) */
+#define CPHOST_CPLCY_DESTRUCT ;
+#define CPHOST_CPLCY_ACTIVATE ;
+#define CPHOST_CPLCY_DEACTIVATE ;
+#define CPHOST_CPLCY_SET ;
+#define CPHOST_CPLCY_REVOKE ;
+#define CPHOST_CPLCY_UPDATE ;
+#define CPHOST_CPLCY_RESET ;
+#define CPHOST_SLOTS_CPATTACH
+#define CPHOST_SLOTS_CPPOLICY
+#define CPHOST_SLOTS_CPCLOSE
+#define CPHOST_SLOTS_K30CAM
+#define CPHOST_SLOTS_CPLOOK
+#define CPHOST_SLOTS_CPLOOKAT
+#define CPHOST_SLOTS_CPTN
+#define CPHOST_SLOTS_CPLCYCAMOBJ
+#else
+#include "cmhost.h"
+#endif
 struct SO;
 struct JOY;
 struct CPDEFI;
@@ -33,17 +54,35 @@ struct CPLCY {
     /* 0x8 */ f32 savedNearClip;       /* ActivateCplcy saves CM::sNearClip, DeactivateCplcy hands it to SetCmNearClip;
                                           bevy_camera_cm_14f630 sets it on the current policy */
     /* 0xC: the vtable pointer */
-    virtual void Destruct();                      /* 1: CPLCY_Destruct */
-    virtual void Activate(SO *pso, void *pv);     /* 2: ActivateCplcy; RevokeCmPolicy passes the new first record's object and data */
-    virtual void Deactivate(SO *pso, void *pv);   /* 3: DeactivateCplcy; RevokeCmPolicy passes the old first record's */
-    virtual void Set();                           /* 4: SetCplcy */
-    virtual void Revoke(void *pv);                /* 5: RevokeCplcy; RevokeCmPolicy passes each revoked record's data */
-    virtual void Update(CPDEFI *pcpdefi, JOY *pjoy); /* 6: UpdateCplcy; UpdateCmLast passes the focus's CPDEFI (or 0) and a
+    virtual void Destruct() CPHOST_CPLCY_DESTRUCT                      /* 1: CPLCY_Destruct */
+    virtual void Activate(SO *pso, void *pv) CPHOST_CPLCY_ACTIVATE     /* 2: ActivateCplcy; RevokeCmPolicy passes the new first record's object and data */
+    virtual void Deactivate(SO *pso, void *pv) CPHOST_CPLCY_DEACTIVATE   /* 3: DeactivateCplcy; RevokeCmPolicy passes the old first record's */
+    virtual void Set() CPHOST_CPLCY_SET                           /* 4: SetCplcy */
+    virtual void Revoke(void *pv) CPHOST_CPLCY_REVOKE                /* 5: RevokeCplcy; RevokeCmPolicy passes each revoked record's data */
+    virtual void Update(CPDEFI *pcpdefi, JOY *pjoy) CPHOST_CPLCY_UPDATE /* 6: UpdateCplcy; UpdateCmLast passes the focus's CPDEFI (or 0) and a
                                                      controller: B_002DFC00 or B_002E0D00 by g_2dfbc0 (both JOYs, joy.h) */
-    virtual void Reset();                         /* 7: ResetCplcy; bevy_camera_cm_14d650 calls it on every record */
+    virtual void Reset() CPHOST_CPLCY_RESET                         /* 7: ResetCplcy; bevy_camera_cm_14d650 calls it on every record */
 };
 #define CPLCY_BASE : CPLCY
 #define CPLCY_C_HEADER
+#ifdef __mips__
+/* The base's words with the vtable pointer as a field: the MIPS build of the policies' init functions stores retail's table by hand, as the C
+   sources did (a C++ CPLCY has no such field). Off MIPS they build the real class. */
+struct CPLCYVIEW {
+    s32 active;
+    f32 savedRadFovTarget;
+    f32 savedNearClip;
+    void *vtable;
+};
+
+/* BASIC's three words and the vtable pointer at 0xC, for CM_Construct's by-hand store */
+struct BASICVIEW {
+    void *pframe;
+    void *psidebag;
+    void *psubFirst;
+    void *vtable;
+};
+#endif
 #else
 /* C view of CPLCY: the vtable pointer is a plain field */
 struct CPLCY {
@@ -53,6 +92,14 @@ struct CPLCY {
     /* 0xC */ void *vtable; /* InitCplcy sets it; func_00151208, func_00151610, func_001518C8, InitCpman, CM_Construct set their own */
 };
 #define CPLCY_BASE
+#define CPHOST_SLOTS_CPATTACH
+#define CPHOST_SLOTS_CPPOLICY
+#define CPHOST_SLOTS_CPCLOSE
+#define CPHOST_SLOTS_K30CAM
+#define CPHOST_SLOTS_CPLOOK
+#define CPHOST_SLOTS_CPLOOKAT
+#define CPHOST_SLOTS_CPTN
+#define CPHOST_SLOTS_CPLCYCAMOBJ
 #define CPLCY_C_HEADER u8 unknown_0x0[0xC]; /* CPLCY's words */ void *vtable; /* 0xC: CPLCY's vtable pointer */
 #endif
 
@@ -60,6 +107,7 @@ struct CPLCY {
    read the tunnel and its steering function at 0x10 and 0x14 */
 struct CPTN CPLCY_BASE {
     CPLCY_C_HEADER
+    CPHOST_SLOTS_CPTN
     /* 0x10 */ struct TN *ptn;
     /* 0x14 */ struct TNFN *ptnfn;
     u8 unknown_0x18[0x88];
@@ -68,6 +116,7 @@ struct CPTN CPLCY_BASE {
 /* CPLOOK, the look policy, 0x58 bytes */
 struct CPLOOK CPLCY_BASE {
     CPLCY_C_HEADER
+    CPHOST_SLOTS_CPLOOK
     /* 0x10 */ f32 radPan;     /* the pan the look camera aims at: ActivateCplook decomposes the camera's matrix into it, UpdateCplook integrates it, DeactivateCplook turns the camera back by it */
     /* 0x14 */ f32 radTilt;    /* the same for the tilt */
     /* 0x18 */ f32 dradPan;    /* the pan speed: UpdateCplook smooths it, ActivateCplook clears it */
@@ -92,6 +141,7 @@ struct CPLOOK CPLCY_BASE {
 /* CPLCYCAMOBJ, the policy of a camera object, 0x18 bytes: InitCplcyCamobj (vtable D_002CAB90) */
 struct CPLCYCAMOBJ CPLCY_BASE {
     CPLCY_C_HEADER
+    CPHOST_SLOTS_CPLCYCAMOBJ
     /* 0x10 */ struct LO *pcamobj; /* CplcyCamobj_Update: the camera object it follows (PosLoWorld, PmatLoWorld) */
     u8 unknown_0x14[0x4];
 };
@@ -99,6 +149,7 @@ struct CPLCYCAMOBJ CPLCY_BASE {
 /* CPCLOSE, 0x40 bytes: func_00151208 (vtable D_002CD450, bevy_camera_looks_*) */
 struct CPCLOSE CPLCY_BASE {
     CPLCY_C_HEADER
+    CPHOST_SLOTS_CPCLOSE
     /* 0x10 */ s32 xf;    /* bevy_camera_looks_activate (the class's own activate, slot 2) stores its third argument, the transform it aims */
     /* 0x14 */ s32 lookat; /* func_0012E460 frees it; bevy_camera_looks_activate stores it */
     /* 0x18 */ f32 tJiggle; /* bevy_camera_looks_activate sets it to -1 */
@@ -133,6 +184,7 @@ struct CPSOURCE {
 /* CPPOLICY, 0x20 bytes: func_00151610 (vtable D_002CD408, bevy_camera_policy_*) */
 struct CPPOLICY CPLCY_BASE {
     CPLCY_C_HEADER
+    CPHOST_SLOTS_CPPOLICY
     /* 0x10 */ struct CPHOLDER *holder;
     u8 unknown_0x14[0xC];
 };
@@ -140,6 +192,7 @@ struct CPPOLICY CPLCY_BASE {
 /* K30CAM, 0xD0 bytes: func_00150728 (vtable D_002CD498), bevy_classes_k30_cam_* */
 struct K30CAM CPLCY_BASE {
     CPLCY_C_HEADER
+    CPHOST_SLOTS_K30CAM
     /* 0x10 */ s32 field_0x10; /* bevy_classes_k30_cam_150780 reads it as the target object */
     /* 0x14 */ s32 field_0x14;
     /* 0x18 */ f32 minDistance; /* bevy_classes_k30_cam_150ef0's minDistance */
@@ -170,8 +223,15 @@ struct K30CAM CPLCY_BASE {
 /* CPLOOKAT, 0x18 bytes: InitCplcy, then vtable D_002CD378 (CM_Construct); ActivateCplookat stores its two arguments */
 struct CPLOOKAT CPLCY_BASE {
     CPLCY_C_HEADER
+    CPHOST_SLOTS_CPLOOKAT
     /* 0x10 */ s32 field_0x10; /* ActivateCplookat's second argument */
     /* 0x14 */ s32 field_0x14; /* ActivateCplookat's first */
+};
+
+/* CPATTACH, the tank-attach policy (cm.h's cpattach, 0x10 bytes, no fields of its own): vtable D_002CD3C0, ActivateCpattach */
+struct CPATTACH CPLCY_BASE {
+    CPLCY_C_HEADER
+    CPHOST_SLOTS_CPATTACH
 };
 
 struct CPATTACHSOURCE {
