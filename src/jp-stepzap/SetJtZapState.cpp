@@ -6,11 +6,11 @@ struct JOY { char pad[0x18]; float radHeading; };
 #include "jtzap.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "clock.h"
 
 union VU_SCALE { QW q; VECTOR v; };
 
 struct GLOWXF { char pad[0x20]; VECTOR rgba; };
-struct CLOCK { float t; };
 struct LM { float lo; float hi; };
 struct COEFFS { float c0, c1, c2; };
 struct GLOWSO { char pad[0x60]; GLOWXF *pxf; };
@@ -35,7 +35,6 @@ extern VECTOR D_002BFA00;
 extern VECTOR D_002BFA10;
 extern COEFFS D_002BFA20;
 extern LM g_2bbb60;
-extern CLOCK g_2dded0;
 extern QW g_2a2dd0;
 extern CM B_002DDF40;
 }
