@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "bentley.h"
-struct LSG { QW pos; char rest[0x50]; };
+#include "lsg.h"
 extern "C" char B_002DDF40;
 extern "C" char B_003DD490;
 extern "C" QW g_2bc970;
@@ -23,7 +23,7 @@ extern "C" void CalcBentleyBombTarget(BENTLEY *pbentley)
     CStackFrame_Construct(frame);
     bevy_camera_follow_push_out(&B_003DD490, posNear, posFar, (void *)FFilterOxaBasic, pbentley->poxa, &cpso, &apso);
     if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(1, posNear, posFar, cpso, apso, &lsg))
-        pbentley->posTarget = lsg.pos;
+        pbentley->posTarget = lsg.apos[0];
     else
         pbentley->posTarget = posFar;
     CStackFrame_Destructor(frame, 2);
