@@ -19,7 +19,7 @@ extern "C" void InitLo__FP2LO(LO *plo)
     grf &= ~0x00F0000000000000UL;
     grf |= 0x0020000000000000UL;
     plo->grfo = grf;
-    ((unsigned char *)plo)[0x2D] = 0xFF;
+    plo->grfoBytes.grfzon = 0xFF;
     if (pparent != 0) {
         plo->proot = pparent->proot;
         unsigned bit = (unsigned)(pparent->grfo >> 60) & 1;
