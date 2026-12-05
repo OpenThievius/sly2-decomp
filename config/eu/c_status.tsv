@@ -5661,6 +5661,7 @@ us_address	name	other_address	pair	score	addresses
 0x254A70	func_00254A70	0X2554C0	same	0	ok
 0x254BC0	func_00254BC0	0X255610	identical	0	ok
 0x254C28	func_00254C28	0X255678	same	0	ok
+0x254CA0	InitIpu	0X2556F0	same	0	ok
 0x254ED8	func_00254ED8	0X255928	gap	0	ok
 0x254F00	LinkPairNode	0X255950	same	0	ok
 0x2550A0	func_002550A0	0X255AF0	same	0	ok

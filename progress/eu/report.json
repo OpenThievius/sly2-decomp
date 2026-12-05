@@ -1,13 +1,13 @@
 {
  "measures": {
-  "fuzzy_match_percent": 74.657124,
+  "fuzzy_match_percent": 74.702638,
   "total_code": "1247972",
-  "matched_code": "931700",
-  "matched_code_percent": 74.657124,
+  "matched_code": "932268",
+  "matched_code_percent": 74.702638,
   "total_data": "530628",
   "total_functions": 6306,
-  "matched_functions": 5760,
-  "matched_functions_percent": 91.341579,
+  "matched_functions": 5761,
+  "matched_functions_percent": 91.357437,
   "complete_code": "189220",
   "complete_code_percent": 15.162199,
   "total_units": 432,
@@ -41894,7 +41894,7 @@
     {
      "name": ".text",
      "size": "145268",
-     "fuzzy_match_percent": 76.589476,
+     "fuzzy_match_percent": 76.980477,
      "metadata": {}
     }
    ],
@@ -45258,7 +45258,7 @@
     {
      "name": "InitIpu",
      "size": "568",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "144056"
     },
@@ -45627,14 +45627,14 @@
     ]
    },
    "measures": {
-    "fuzzy_match_percent": 76.589476,
+    "fuzzy_match_percent": 76.980477,
     "total_code": "145268",
-    "matched_code": "111260",
-    "matched_code_percent": 76.589476,
+    "matched_code": "111828",
+    "matched_code_percent": 76.980477,
     "matched_data_percent": 100.0,
     "total_functions": 530,
-    "matched_functions": 432,
-    "matched_functions_percent": 81.509434,
+    "matched_functions": 433,
+    "matched_functions_percent": 81.698113,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data_percent": 100.0,
@@ -60806,14 +60806,14 @@
    "id": "sdk",
    "name": "Sony SDK",
    "measures": {
-    "fuzzy_match_percent": 76.589476,
+    "fuzzy_match_percent": 76.980477,
     "total_code": "145268",
-    "matched_code": "111260",
-    "matched_code_percent": 76.589476,
+    "matched_code": "111828",
+    "matched_code_percent": 76.980477,
     "matched_data_percent": 100.0,
     "total_functions": 530,
-    "matched_functions": 432,
-    "matched_functions_percent": 81.509434,
+    "matched_functions": 433,
+    "matched_functions_percent": 81.698113,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data_percent": 100.0,

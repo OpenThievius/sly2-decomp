@@ -550,7 +550,6 @@ address	name	size	file	score
 0X251CE8	func_00251CE8	376	sdk/fun_00251ce8.cpp	46
 0X252148	func_00252148	232	sdk/fun_00252148.c	11
 0X2539D0	func_002539D0	688	sdk/fun_002539d0.c	27
-0X254CA0	InitIpu	568	sdk/InitIpu.c	30
 0X254EF0	func_00254EF0	16	sdk/fun_00254ef0.cpp	6
 0X256AF0	func_00256AF0	88	sdk/fun_00256af0.cpp	7
 0X256D28	__ml__FG8VU_FLOATG9VU_VECTOR	24	splice-bif_256ce8/__ml__FG8VU_FLOATG9VU_VECTOR.c	4

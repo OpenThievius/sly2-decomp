@@ -5661,6 +5661,7 @@ address	name	size	file	whole_file	symbol
 0X254A70	func_00254A70	336	sdk/fun_00254a70.c		
 0X254BC0	func_00254BC0	104	sdk/fun_00254bc0.c		
 0X254C28	func_00254C28	116	sdk/fun_00254c28.c		
+0X254CA0	InitIpu	568	sdk/InitIpu.cpp		
 0X254ED8	func_00254ED8	20	sdk/fun_00254ed8.c		
 0X254F00	LinkPairNode	416	sdk/LinkPairNode.cpp		
 0X2550A0	func_002550A0	88	sdk/fun_002550a0.cpp		
