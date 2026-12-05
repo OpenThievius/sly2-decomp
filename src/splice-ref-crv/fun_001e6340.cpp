@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "crv.h"
-
-/* the rope simulation PattachCrv builds (ConstructRopeSim); only the mode is read here */
-struct ROPESIM {
-    u8 unknown_0x0[0x4C];
-    /* 0x4C */ s32 mode; /* func_001E6340: 0 and 3 update it as a free rope, 1 and 2 as a chain */
-};
+#include "ropesim.h"
 
 extern "C" void UpdateRopeSimChain(ROPESIM *, CRV *);
 extern "C" void UpdateRopeSimFree(ROPESIM *, CRV *);

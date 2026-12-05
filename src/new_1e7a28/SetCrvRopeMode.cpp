@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "crv.h"
 #include "grfentry.h"
-struct ROPESIM { u8 unknown_0x0[0x4C]; s32 nMode; };
+#include "ropesim.h"
 extern "C" void *PattachCrv(CRV *, int);
 extern "C" void func_001A6CA8(CRV *, int);
 
@@ -21,9 +21,9 @@ static inline void ClearFlags(CRV *pcrv, unsigned mask)
         pcrv->grfSw &= ~mask;
 }
 
-extern "C" void SetCrvRopeMode(CRV *pcrv, int nMode)
+extern "C" void SetCrvRopeMode(CRV *pcrv, int mode)
 {
-    if (nMode != -1) {
+    if (mode != -1) {
         PattachCrv(pcrv, 1);
         func_001A6CA8(pcrv, 0);
         ClearFlags(pcrv, 0x20u);
@@ -34,5 +34,5 @@ extern "C" void SetCrvRopeMode(CRV *pcrv, int nMode)
         ClearFlags(pcrv, 0xCu);
     }
     if (pcrv->pattach != 0)
-        pcrv->pattach->nMode = nMode;
+        pcrv->pattach->mode = mode;
 }

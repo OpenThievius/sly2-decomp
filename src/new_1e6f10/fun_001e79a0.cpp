@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "crv.h"
-// The rope simulation PattachCrv attaches; ConstructRopeSim stores the curve's cumulative lengths at 0x5C (ROPESIM::as).
-struct ROPESIM {
-    u8 unknown_0x0[0x5C];
-    /* 0x5C */ f32 *as;
-};
+#include "ropesim.h"
 extern "C" {
 ROPESIM *PattachCrv(CRV *pcrv, s32 n);
 
