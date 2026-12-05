@@ -14,7 +14,7 @@ void Asega_Release(ASEGA *pasega)
     s32 cref = pasega->cref - 1;
     pasega->cref = cref;
     if (cref <= 0) {
-        CFramePtr_Assign(pasega, 0);
+        CFramePtr_Assign(&pasega->pframe, 0);
         SidebagPtr_Assign(&pasega->psidebag, 0);
         Basic_FreeSubscribers(pasega);
         FreeSlotheapPv(&B_003DD490.slotheapAsega, pasega);

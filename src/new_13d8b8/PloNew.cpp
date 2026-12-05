@@ -6,7 +6,7 @@
 extern "C" CLASSINFO D_002BAAE8[];
 extern "C" SW B_003DD490;
 extern "C" void *PframeFromSpliceBlock(SW *, int, LO *);
-extern "C" void CFramePtr_Assign(LO *, void *);
+extern "C" void CFramePtr_Assign(void *, void *);
 extern "C" void *PdlFromSwOid(SW *, int);
 extern "C" void *PdlFromSwCid(SW *, int);
 extern "C" void AppendSlEntry(void *, LO *);
@@ -17,7 +17,7 @@ extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice)
     LO *plo = (LO *)D_002BAAE8[cid].pfnCreate();
     plo->psoParent = paloParent;
     plo->oid = oid;
-    CFramePtr_Assign(plo, PframeFromSpliceBlock(&B_003DD490, isplice, plo));
+    CFramePtr_Assign(&plo->pframe, PframeFromSpliceBlock(&B_003DD490, isplice, plo));
     AppendSlEntry(PdlFromSwOid(&B_003DD490, oid), plo);
     AppendSlEntry(PdlFromSwCid(&B_003DD490, cid), plo);
     plo->Init();

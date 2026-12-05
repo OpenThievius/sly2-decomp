@@ -18,7 +18,7 @@ extern "C" void InitDl__FP2DLi(void *, int);
 
 extern "C" void AppendDlEntry(void *, void *);
 
-extern "C" int FFindDlEntry(void *, int);
+extern "C" int FFindDlEntry(void *, sptr);
 
 void *PoxaAllocSw(SW *psw, SO *pso)
 {

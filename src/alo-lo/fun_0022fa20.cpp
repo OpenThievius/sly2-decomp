@@ -5,7 +5,7 @@
 
 extern "C" {
 void AddAloToRenderTree(ALO *);
-void ReinsertSwRoot(SW *, s32);
+void ReinsertSwRoot(SW *, sptr);
 void RemoveAloFromRenderTree(ALO *);
 extern SW B_003DD490;
 

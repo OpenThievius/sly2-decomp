@@ -15,7 +15,7 @@ void HitFx_Release(HITFX *pfx)
     cRef = pfx->cRef - 1;
     pfx->cRef = cRef;
     if (cRef <= 0) {
-        CFramePtr_Assign(pfx, 0);
+        CFramePtr_Assign(&pfx->pframe, 0);
         SidebagPtr_Assign(&pfx->psidebag, 0);
         Basic_FreeSubscribers(pfx);
         FreeSlotheapPv(&B_003DD490.slotheapHitfx, pfx);

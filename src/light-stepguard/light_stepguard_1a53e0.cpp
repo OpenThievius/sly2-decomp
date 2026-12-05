@@ -30,13 +30,13 @@ extern "C" char B_003DD4BC;
 extern char B_003DD490;
 #endif
 
-extern "C" s32 FFindDlEntry(void *, s32);
+extern "C" s32 FFindDlEntry(void *, sptr);
 
-extern "C" void RemoveDlEntry(void *, s32);
+extern "C" void RemoveDlEntry(void *, sptr);
 
-extern "C" void RemoveSwRoot(void *, s32);
+extern "C" void RemoveSwRoot(void *, sptr);
 
-extern "C" void FreeSlotheapPv(void *, s32);
+extern "C" void FreeSlotheapPv(void *, sptr);
 
 extern "C" void func_001A53E0(LO *lo) {
     char *base = &B_003DD4BC;
@@ -56,6 +56,7 @@ extern "C" char B_003DD4A0;
 
 void func_001A5448(char *self, char **first, char **second)
 {
+#ifdef __mips__
     if (self) {
         *first = self + 0x64;
         *second = self + 0x70;
@@ -63,6 +64,18 @@ void func_001A5448(char *self, char **first, char **second)
     }
     *first = &B_003DD4A0;
     *second = &B_003DD4A0 + 0xC;
+#else
+    /* a host's DL is not 12 bytes: hand out the members, not retail's offsets (the same addresses on MIPS) */
+    if (self) {
+        SO *pso = (SO *)self;
+        *first = (char *)&pso->dlChild;
+        *second = (char *)&pso->ploChildEnd;
+        return;
+    }
+    SW *psw = (SW *)&B_003DD490;
+    *first = (char *)&psw->field_0x10;
+    *second = (char *)&psw->ploEnd;
+#endif
 }
 
 extern "C" int FIsLoInWorld_1A5478(LO *);
@@ -71,7 +84,7 @@ extern "C" void RemoveDlEntry_1A5478(void *, void *);
 
 extern "C" void InsertDlEntryBefore_1A5478(void *, void *, void *);
 
-extern "C" void ReinsertSwRoot_1A5478(void *, s32);
+extern "C" void ReinsertSwRoot_1A5478(void *, sptr);
 
 extern "C" void func_00148300_1A5478(void *, void *);
 
@@ -115,7 +128,7 @@ extern "C" void RemoveDlEntry_1A5630(void *, void *);
 
 extern "C" void AppendDlEntry(void *, void *);
 
-extern "C" void RemoveSwRoot_1A5630(void *, s32);
+extern "C" void RemoveSwRoot_1A5630(void *, sptr);
 
 extern "C" void func_001A5448_1A5630(SO *, void **, void ***);
 
@@ -273,7 +286,7 @@ extern "C" void func_001A5B80(LO *plo, LO *ploChanged, SO *psoOldParent) {
         if ((ploChanged == plo) && (psoOldParent == 0)) {
             func_001A53E0_1A5B80(plo);
         }
-        plo->proot = (s32) plo->psoParent->proot;
+        plo->proot = plo->psoParent->proot;
         return;
     }
     if (psoOldParent != 0) {
@@ -817,7 +830,7 @@ extern "C" void SetLoPosMat(LO *plo, XF *pxf) {
     plo->Slot30(pxf);
 }
 
-extern "C" s32 ReinsertSwRoot(s32 *, s32);
+extern "C" s32 ReinsertSwRoot(s32 *, sptr);
 
 extern "C" s32 B_003DD490_1A6C48;
 
@@ -834,11 +847,11 @@ extern "C" int GetAloFreezeMode(LO *plo)
     return (int)((flags << 8) >> 60);
 }
 
-extern "C" void ReinsertSwRoot_1A6CA8(char *, int);
+extern "C" void ReinsertSwRoot_1A6CA8(char *, sptr);
 
 extern "C" char B_003DD490_1A6CA8[];
 
-struct S6CA8 { u8 unknown_0x0[0x10]; int field10; int field14; u8 unknown_0x18[0x10]; u64 low:52; s64 nib:4; u64 mid:4; unsigned top:4; };
+struct S6CA8 { u8 unknown_0x0[0x10]; int field10; sptr field14; u8 unknown_0x18[0x10]; u64 low:52; s64 nib:4; u64 mid:4; unsigned top:4; };
 
 extern "C" void func_001A6CA8(S6CA8 *self, int arg1) {
     if (arg1 == self->nib) return;
