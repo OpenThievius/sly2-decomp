@@ -47,7 +47,7 @@ SW *Sw_Construct(SW *this_)
     CreateSlotheapSwAlign(&this_->field_0x413C, 0x30, 0x10, 0x10);
     CreateSlotheapSwAlign(&this_->field_0x4648, 0x40, 0x10, 0x10);
     CreateSlotheapSwAlign(&this_->field_0x4660, 0xD0, 0x10, 0x10);
-    InitDl__FP2DLi(&this_->field_0x10, 0x24);
+    InitDl__FP2DLi(&this_->field_0x10, LO_DLE_SIBLING_OFFSET);
     InitDl__FP2DLi(&this_->dlRoot, ROOT_DLE_ROOT_OFFSET);
     InitDl__FP2DLi(&this_->dlRootNext, ROOT_DLE_ROOT_NEXT_OFFSET);
     InitDl__FP2DLi(&this_->dlOxa, OXA_DLE_OFFSET);
@@ -71,9 +71,9 @@ SW *Sw_Construct(SW *this_)
     InitDl__FP2DLi(&this_->dlSpire, 0x100);
     InitDl__FP2DLi(&this_->dlSma, SMA_NEXT_ALL_OFFSET);
     InitDl__FP2DLi(&this_->dlHitfx, HITFX_NEXT_OFFSET);
-    InitDl__FP2DLi(&this_->dlStepguard, 0xFE0);
+    InitDl__FP2DLi(&this_->dlStepguard, STEPGUARD_NEXT_OFFSET);
     InitDl__FP2DLi(&this_->field_0x3FC0, 0x174);
-    InitSl(&this_->pvjoyFirst, 0x84);
+    InitSl(&this_->pvjoyFirst, JOY_NEXT_OFFSET);
     InitSl(&this_->slShdframes, SHDFRAMES_NEXT_OFFSET);
     InitSl(&this_->slSaa, SAA_NEXT_OFFSET);
     InitDl__FP2DLi(&this_->dlWkr, WKR_DLE_OFFSET);

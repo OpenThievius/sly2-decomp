@@ -68,6 +68,11 @@ struct CNODE {
     SL slChild;
     int field24;
 };
+#ifdef __mips__
+#define CNODE_NEXT_OFFSET 0x14
+#else
+#define CNODE_NEXT_OFFSET ((int)__builtin_offsetof(CNODE, pcnodeNext))
+#endif
 
 extern "C" void *PvAllocSwClearImpl__Fi_1C99D8(ALLOCREQ *preq);
 
@@ -110,7 +115,7 @@ again:
     CNODE *pcnodeLast = pcnodeParent;
     for (int index = 0; index < count; index++) {
         pcnode = &acnode[index];
-        InitSl(&pcnode->slChild, 0x14);
+        InitSl(&pcnode->slChild, CNODE_NEXT_OFFSET);
         int cloneid = acloneid[index];
         pcnode->cloneid = cloneid;
         pcnode->oid = OidFromCloneId_1C99D8(cloneid);

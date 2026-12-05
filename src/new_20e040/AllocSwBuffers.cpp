@@ -3,6 +3,7 @@
 #include "zpr.h"
 #include "sw.h"
 #include "alloc.h"
+#include "swheaps.h"
 struct ACT;
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
@@ -32,7 +33,7 @@ void AllocSwBuffers(SW *sw)
     sw->pscopeDefault = pscope;
     pscope->field_0x0 = -1;
     sw->pscopeDefault->field_0x8 = -1;
-    InitSl(sw->pscopeDefault->sl, 0x14);
+    InitSl(sw->pscopeDefault->sl, SCOPE_NEXT_SIBLING_OFFSET);
     InitZpr__FP3ZPR3ZPKP2LO(&zpr, 0x1400, 0x1800);
     for (; index < 2; index++) {
         func_001BE398(entry, &zpr);

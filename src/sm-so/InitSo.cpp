@@ -8,7 +8,7 @@ void InitSo(SO *so)
 {
     InitLo(so);
     func_001A6CA8(so, 0);
-    InitDl(&so->dlChild, 0x24);
+    InitDl(&so->dlChild, LO_DLE_SIBLING_OFFSET);
     so->bGrfso[0] = -10;
     so->bGrfso[1] = -20;
     so->uFade = 1.0f;

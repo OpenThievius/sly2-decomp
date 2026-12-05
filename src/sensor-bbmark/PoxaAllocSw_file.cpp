@@ -6,6 +6,7 @@
 #include "sw.h"
 #include "so.h"
 #include "oxa.h"
+#include "swheaps.h"
 #include "types.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
@@ -23,7 +24,7 @@ extern "C" int FFindDlEntry(void *, sptr);
 void *PoxaAllocSw(SW *psw, SO *pso)
 {
     OXA *poxa = (OXA *)PvAllocSlotheapImpl(&psw->slotheapOxa);
-    InitDl__FP2DLi(&poxa->dlGeom, 0x60);
+    InitDl__FP2DLi(&poxa->dlGeom, GEOM_NEXT_OFFSET);
     poxa->owner = pso;
     AppendDlEntry(&psw->dlOxa, poxa);
     if (FFindDlEntry(&psw->dlRootNext, pso->proot))

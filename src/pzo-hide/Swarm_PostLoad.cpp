@@ -3,6 +3,7 @@
 #include "alloc.h"
 #include "dl.h"
 #include "pzo_hide.h"
+#include "swheaps.h"
 #include "geom.h"
 #include "swfind.h"
 
@@ -25,7 +26,7 @@ void Swarm_PostLoad(SWARM *self)
             index--;
             self->cgroup = self->cgroup - 1;
         } else {
-            InitDl__FP2DLi(&group->dl, 0x60);
+            InitDl__FP2DLi(&group->dl, SWARMRIDER_DLE_OFFSET);
             for (count = 0; count < group->total; count++) {
                 ALLOCREQ request;
                 request.cb = 0x70;
