@@ -173,12 +173,12 @@ extern "C" QW GetXfmVelocity(XFM *self)
 
 struct Mat_2314D0 { QW row[4]; };
 
-extern "C" void func_0022D148(Mat_2314D0 *, int, int);
+extern "C" void func_0022D148(Mat_2314D0 *, XF *, XF *);
 
 extern "C" QW g_2a2dd0;
 
-extern "C" QW GetXfmAngularVelocity(char *self) {
-    int source = *(int *)(self + 0x50);
+extern "C" QW GetXfmAngularVelocity(XFM *self) {
+    XF *source = self->pxf;
     if (source == 0)
         return g_2a2dd0;
     Mat_2314D0 matrix;
