@@ -5,9 +5,9 @@
 #include "stepguard.h"
 #include "guardspawner.h"
 #include "vu0inline.h"
+#include "clock.h"
 
 struct ROTATION { QW right; QW up; QW forward; };
-struct CLOCK { float t; float dt; };
 struct MESSAGE { void **ppactor; };
 
 extern SW B_003DD490;
@@ -24,7 +24,6 @@ STEPGUARD *func_00174490(GUARDSPAWNER *, GUARDSPAWNPOINT *, QW *, ROTATION *, in
 void SetAloAlpha(STEPGUARD *, float);
 void FadeAloIn(STEPGUARD *, float);
 void func_00154038(SENSOR *, LO *, int);
-extern CLOCK g_2dded0;
 extern float D_002BE5CC;
 extern float D_002BE5D0;
 extern float D_002BE5D4;

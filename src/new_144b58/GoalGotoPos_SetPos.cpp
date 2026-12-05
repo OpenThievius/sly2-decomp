@@ -3,8 +3,8 @@
 #include "step.h"
 #include "phys.h"
 #include "crv.h"
-struct LINK { u8 unknown_0x0[0x10]; void *zone; };
 #include "goal.h"
+#include "link.h"
 struct GOAL_144F48 : GOAL {
     int fSimple;
     u8 unknown_0x34[0xC];

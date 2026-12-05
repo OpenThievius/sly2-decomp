@@ -2,8 +2,8 @@
 #include "sly2.h"
 #include "clock.h"
 #include "loot.h"
+#include "rows3.h"
 struct MATRIX44 { float mat[4][4]; } __attribute__((aligned(16)));
-struct ROWS3 { VECTOR row[3]; };
 // local view: the blend duration sits inside LOOT's unknown span, read here only
 struct LOOTBLENDVIEW { u8 unknown_0x0[0x180]; float dtBlend; };
 /* RenderLoot's stack frame: the scale vector, the matrix it hands to func_001A5EE8 and the one LoadMatrixFromPosRotScale builds */

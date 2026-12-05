@@ -4,6 +4,7 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "asega.h"
+#include "clock.h"
 
 extern "C" {
 int FCanSetGuardMode(STEPGUARD *, int);
@@ -19,8 +20,6 @@ void *PpoSwFocusBase(void *);
 void SetGuardMode(STEPGUARD *pguard, int mode);
 void GoalBrain_ChooseNextCommand(GOALBRAIN *);
 extern char B_003DD490[];
-struct CLOCK { f32 t; f32 dt; };
-extern CLOCK g_2dded0;
 extern QW RO_002A2DE0;
 extern QW D_002C3D30;
 }

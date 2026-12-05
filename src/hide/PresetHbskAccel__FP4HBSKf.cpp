@@ -2,8 +2,8 @@
 #include "hbsk.h"
 #include "crefboxes.h"
 #include "sly2.h"
+#include "rows3.h"
 
-struct ROWS3 { VECTOR row[3]; };
 extern "C" {
 void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(HBSK *, ROWS3 *, CLQ *, QW, CLQ *);
 void AddSoGravityAcceleration(HBSK *);

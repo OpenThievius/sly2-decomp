@@ -4,7 +4,7 @@
 #include "sly.h"
 #include "clq.h"
 #include "goals.h"
-struct LSG { QW pos; u8 unknown_0x10[0x50]; };
+#include "lsg.h"
 struct HITOBJ { u8 unknown_0x0[0x14]; JT **pptarget; };
 struct HIT { u8 unknown_0x0[4]; HITOBJ *pobj; };
 extern "C" {
