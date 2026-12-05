@@ -24,6 +24,9 @@ struct GEOM {
     /* 0x20 */ struct MATRIX4 matWorld; /* func_001F3900 copies the XF's world matrix here */
     /* 0x60 */ struct GEOM *pgeomNext; /* the link of its object's OXA::dlGeom (PoxaAllocSw: InitDl ibDle 0x60; AddSoGeomToOxa appends): IntersectSwBoundingSphere
                                           and bevy_camera_follow_push_out walk it */
+#ifndef __mips__
+    struct GEOM *pgeomPrev;         /* host only: the DLE's prev word (retail's is unknown_0x64); a host's link is two wide pointers */
+#endif
     u8 unknown_0x64[0x4];
     /* 0x68 */ u8 field_0x68[0x10];     /* CloneCloth hands both blocks to CloneBspc as the tree (0x68) and its planes (0x90); CSo_LoadFromBrx passes 0x68 to ReadBspc */
     /* 0x78 */ u8 field_0x78[0x18];     /* func_001F38A8 passes both blocks to TransformGeom with the XF's world matrix */

@@ -182,6 +182,9 @@ struct STEPGUARD : STEP {
     /* 0xFCC */ s32 field_0xFCC; /* OnGuardRemove (27) clears it; func_00174FF8 copies it to its goal when nonzero */
     /* 0xFD0 */ GUARDHEADING heading; /* GrfGuardCustomXps (85) reads its first word; OnGuardAdd, CloneGuard and UpdateGuard pass its address */
     /* 0xFE0 */ struct STEPGUARD *pnext; /* the world list of guards: UpdateJtFocus */
+#ifndef __mips__
+    struct STEPGUARD *pstepguardPrev; /* host only: the DLE's prev word (retail's is unknown_0xFE4); a host's link is two wide pointers */
+#endif
     u8 unknown_0xFE4[0x4];
     /* 0xFE8 */ u32 grf; /* OnGuardAdd (26); func_0017D450, func_0017D6C8 */
     /* 0xFEC */ struct LO *field_0xFEC; /* OnGuardAdd (26) */

@@ -48,6 +48,12 @@
 #define LO_NEXT_OID_OFFSET 0x1C
 #define LO_NEXT_CID_OFFSET 0x20
 #define SCOPE_NEXT_OID_OFFSET 0xC
+#define SCOPE_NEXT_SIBLING_OFFSET 0x14
+#define ASEGA_NEXT_OFFSET 0x2C
+#define GEOM_NEXT_OFFSET 0x60
+#define STEPGUARD_NEXT_OFFSET 0xFE0
+#define JOY_NEXT_OFFSET 0x84
+#define SWARMRIDER_DLE_OFFSET 0x60
 #else
 #include "sw.h"
 #include "lo.h"
@@ -65,6 +71,10 @@
 #include "shdframes.h"
 #include "saa.h"
 #include "hbsk.h"
+#include "geom.h"
+#include "stepguard.h"
+#include "joy.h"
+#include "pzo_hide.h"
 
 #define SWHEAPS_SIZE(type) ((int)sizeof(type))
 #define SWHEAPS_OFFSET(type, field) ((int)__builtin_offsetof(type, field))
@@ -126,6 +136,14 @@
 #define LO_NEXT_OID_OFFSET SWHEAPS_OFFSET(struct LO, ploNextOid)
 #define LO_NEXT_CID_OFFSET SWHEAPS_OFFSET(struct LO, ploNextCid)
 #define SCOPE_NEXT_OID_OFFSET SWHEAPS_OFFSET(struct SCOPE, pscopeNextOid)
+/* SCOPE's sibling chain (AllocSwBuffers), the lists that link ASEGA (ASEG::dlAsega), GEOM (OXA::dlGeom), STEPGUARD (SW::dlStepguard),
+   JOY (SW::pvjoyFirst) and SWARMRIDER (the swarm's lists) through the member that holds the link */
+#define SCOPE_NEXT_SIBLING_OFFSET SWHEAPS_OFFSET(struct SCOPE, pscopeNextSibling)
+#define ASEGA_NEXT_OFFSET SWHEAPS_OFFSET(struct ASEGA, pasegaNext)
+#define GEOM_NEXT_OFFSET SWHEAPS_OFFSET(struct GEOM, pgeomNext)
+#define STEPGUARD_NEXT_OFFSET SWHEAPS_OFFSET(struct STEPGUARD, pnext)
+#define JOY_NEXT_OFFSET SWHEAPS_OFFSET(struct JOY, pjoyNext)
+#define SWARMRIDER_DLE_OFFSET SWHEAPS_OFFSET(struct SWARMRIDER, dle)
 #endif
 
 #endif

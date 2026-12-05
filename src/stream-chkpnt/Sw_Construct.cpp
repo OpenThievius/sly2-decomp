@@ -71,9 +71,9 @@ SW *Sw_Construct(SW *this_)
     InitDl__FP2DLi(&this_->dlSpire, 0x100);
     InitDl__FP2DLi(&this_->dlSma, SMA_NEXT_ALL_OFFSET);
     InitDl__FP2DLi(&this_->dlHitfx, HITFX_NEXT_OFFSET);
-    InitDl__FP2DLi(&this_->dlStepguard, 0xFE0);
+    InitDl__FP2DLi(&this_->dlStepguard, STEPGUARD_NEXT_OFFSET);
     InitDl__FP2DLi(&this_->field_0x3FC0, 0x174);
-    InitSl(&this_->pvjoyFirst, 0x84);
+    InitSl(&this_->pvjoyFirst, JOY_NEXT_OFFSET);
     InitSl(&this_->slShdframes, SHDFRAMES_NEXT_OFFSET);
     InitSl(&this_->slSaa, SAA_NEXT_OFFSET);
     InitDl__FP2DLi(&this_->dlWkr, WKR_DLE_OFFSET);

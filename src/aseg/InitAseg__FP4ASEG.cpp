@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "asega.h"
+#include "swheaps.h"
 
 void InitDl(DL *, int);
 
@@ -9,7 +10,7 @@ void InitLo();
 void InitAseg__FP4ASEG(ASEG *paseg)
 {
     InitLo();
-    InitDl(&paseg->dlAsega, 0x2C);
+    InitDl(&paseg->dlAsega, ASEGA_NEXT_OFFSET);
     CLQ *pclq = &paseg->clqSpeed;
     paseg->svtMaster = 1.0f;
     pclq->g0 = 1.0f;

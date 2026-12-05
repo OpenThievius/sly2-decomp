@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pzo_hide.h"
+#include "swheaps.h"
 
 extern "C" void func_0017F090(SWARM *);
 extern "C" void InitDl__FP2DLi(DL *, int);
@@ -11,5 +12,5 @@ extern "C" void Swarm_Init(SWARM *swarm)
         swarm->pgrfentry->grf |= 8;
     else
         swarm->grfSw |= 8;
-    InitDl__FP2DLi(&swarm->dlDead, 0x60);
+    InitDl__FP2DLi(&swarm->dlDead, SWARMRIDER_DLE_OFFSET);
 }
