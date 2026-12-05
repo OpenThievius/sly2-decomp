@@ -2628,6 +2628,7 @@ address	name	size	file	whole_file	symbol
 0X1805C8	Chaser_PostLoad	108	new_1803e0/Chaser_PostLoad.cpp		
 0X180638	Chaser_OnAdd	48	new_1803e0/Chaser_OnAdd.c		
 0X180FF0	Chaser_AdjustNewXp	112	pzo/Chaser_AdjustNewXp.cpp		
+0X181060	Chaser_HandleMessage	344	pzo-hide/Chaser_HandleMessage.cpp		
 0X1811B8	Chaser_FTakeHit	124	pzo-hide/Chaser_FTakeHit.cpp		
 0X181238	Chaser_Reset	48	pzo-hide/Chaser_Reset.c		
 0X181268	Chaser_SetState	160	pzo-hide/Chaser_SetState.cpp		
@@ -2785,6 +2786,7 @@ address	name	size	file	whole_file	symbol
 0X18A350	func_0018A350	212	jt-alo/fun_0018a350.cpp		
 0X18A428	func_0018A428	192	jt-alo/fun_0018a428.cpp		
 0X18B2C0	UpdateJtBinocInput	132	jt-alo/UpdateJtBinocInput.cpp		
+0X18B348	func_0018B348	280	jt-alo/fun_0018b348.cpp		
 0X18C060	BindJtStepAseg	188	jt-alo/BindJtStepAseg.cpp		
 0X18C120	SetJtLookats	304	jt-alo/SetJtLookats.c		
 0X18D500	func_0018D500	68	jt-alo/fun_0018d500.cpp		
@@ -3255,6 +3257,7 @@ address	name	size	file	whole_file	symbol
 0X1B2DB8	CQueueOutputIop_SendToIop	252	mpeg/CQueueOutputIop_SendToIop.cpp		
 0X1B2EB8	CQueueOutputIop_Update	280	mpeg/CQueueOutputIop_Update.cpp		
 0X1B2FD0	FAsyncDrain__15CQueueOutputIop	8	mpeg/FAsyncDrain__15CQueueOutputIop.c		
+0X1B2FD8	CbWrite__15CQueueOutputIpuiPv	92	mpeg/CbWrite__15CQueueOutputIpuiPv.cpp		
 0X1B3038	FAsyncDrain__15CQueueOutputIpu	8	mpeg/FAsyncDrain__15CQueueOutputIpu.c		
 0X1B3040	Init__10CMpegAudio	236	mpeg/Init__10CMpegAudio.cpp		
 0X1B3130	Reset__10CMpegAudio	92	mpeg/Reset__10CMpegAudio.cpp		
@@ -4579,6 +4582,7 @@ address	name	size	file	whole_file	symbol
 0X203A38	PostStepLoad	148	new_203790/PostStepLoad.cpp		
 0X203AD0	func_00203AD0	28	new_203790/fun_00203ad0.c		
 0X203CB8	func_00203CB8	68	new_203790/fun_00203cb8.cpp		
+0X203D00	func_00203D00	260	new_203790/fun_00203d00.cpp		
 0X203FA0	func_00203FA0	32	unsorted/fun_00203fa0.c		
 0X203FC0	UpdateStep	308	new_203fc0/UpdateStep.cpp		
 0X2040F8	func_002040F8	16	new_203fc0/fun_002040f8.c		
@@ -5619,6 +5623,7 @@ address	name	size	file	whole_file	symbol
 0X250C58	func_00250C58	576	sdk/fun_00250c58.cpp		
 0X250E98	func_00250E98	812	sdk/fun_00250e98.cpp		
 0X2511C8	func_002511C8	1064	sdk/fun_002511c8.cpp		
+0X2515F0	func_002515F0	412	sdk/fun_002515f0.c		
 0X251790	func_00251790	1368	sdk/fun_00251790.cpp		
 0X251E60	func_00251E60	360	sdk/fun_00251e60.cpp		
 0X251FC8	func_00251FC8	384	sdk/fun_00251fc8.cpp		

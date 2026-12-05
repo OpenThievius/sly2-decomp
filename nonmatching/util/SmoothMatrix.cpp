@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// SmoothMatrix 0x11C950: turn `from` toward `to` through GSmooth on the angle between them, writing the stepped
-// rotation to `out` and, when asked, the angular velocity (axis times smoothed rate) to `pvelocity`.
 #include "sly2.h"
 #include "slotso.h"
 #include "matrix3q.h"
@@ -10,7 +8,7 @@
 extern "C" void MatMulMatTransMat(MATRIX3 *, const MATRIX3Q *, const MATRIX3Q *);
 extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *, float *, QW *);
 extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
-extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
+extern "C" void LoadRotateMatrixRad(MATRIX3Q *, float, QW);
 
 union DELTAMATRIX
 {
@@ -37,19 +35,16 @@ extern "C" void SmoothMatrix(float dt, MATRIX3Q *from, MATRIX3Q *to, SMP *psmp, 
         }
         else
         {
-            step = LoadRotateMatrixRad(axis, smoothed);
-            QW step0 = step.row[0];
-            QW step1 = step.row[1];
-            QW step2 = step.row[2];
-            rotated.row[2] = TransformVector(from->row[2], step0, step1, step2);
-            rotated.row[0] = TransformVector(from->row[0], step0, step1, step2);
-            rotated.row[1] = TransformVector(from->row[1], step0, step1, step2);
+            LoadRotateMatrixRad(&step, smoothed, axis);
+            rotated.row[2] = TransformVector(from->row[2], step.row[0], step.row[1], step.row[2]);
+            rotated.row[0] = TransformVector(from->row[0], step.row[0], step.row[1], step.row[2]);
+            rotated.row[1] = TransformVector(from->row[1], step.row[0], step.row[1], step.row[2]);
             delta.quad = *out = rotated;
         }
     }
     if (pvelocity != 0)
     {
-        VectorHolder scale = VectorHolderFromWord(*(u32 *)&velocity[0]);
-        *pvelocity = VectorScaleX(axis, scale.m_q);
+        QW scale = VectorFromWord(*(u32 *)&velocity[0]);
+        *pvelocity = VectorScaleX(axis, scale);
     }
 }

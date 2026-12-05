@@ -21,7 +21,7 @@ address	name	size	file	score
 0X11C210	LoadMatrixFromPosRotScale	120	mat/LoadMatrixFromPosRotScale.c	27
 0X11C318	InvertMatrix4Affine	184	mat/InvertMatrix4Affine.c	45
 0X11C500	FInvertMatrix__FiPfT1	1000	mat/FInvertMatrix__FiPfT1.cpp	88
-0X11C950	SmoothMatrix	352	util/SmoothMatrix.cpp	58
+0X11C950	SmoothMatrix	352	util/SmoothMatrix.cpp	57
 0X11CAB0	GMaxAxisScale	160	util-alo/GMaxAxisScale.c	38
 0X11D508	CSolveQuadratic__FfffPf	168	util_11cf60/CSolveQuadratic__FfffPf.cpp	14
 0X11E290	SProjectVector__FP6VECTORT0	72	vec/SProjectVector__FP6VECTORT0.c	14
@@ -183,7 +183,6 @@ address	name	size	file	score
 0X1801B8	func_001801B8	496	new_1800d8/fun_001801b8.c	88
 0X180668	Chaser_Update	2176	new_1803e0/Chaser_Update.c	419
 0X180EE8	Chaser_AccelToward	264	new_1803e0/Chaser_AccelToward.c	39
-0X181060	Chaser_HandleMessage	344	pzo-hide/Chaser_HandleMessage.c	58
 0X181478	func_00181478	288	pzo-hide/fun_00181478.c	46
 0X181B60	SwarmGroup_LayoutBands	336	pzo-hide/SwarmGroup_LayoutBands.cpp	38
 0X181F60	Swarm_Update	608	pzo-hide/Swarm_Update.c	134
@@ -207,7 +206,6 @@ address	name	size	file	score
 0X189EC8	FMatchJtXmg	512	jt_189c40/FMatchJtXmg.c	107
 0X18A4E8	GetAttachCpdefi	992	jt-alo/GetAttachCpdefi.cpp	56
 0X18A8C8	UpdateJtStateTransitions	2552	jt-alo/UpdateJtStateTransitions.c	458
-0X18B348	func_0018B348	280	jt-alo/fun_0018b348.c	70
 0X18B7E8	bevy_player_input_from_pad_cm	1272	jt-alo/bevy_player_input_from_pad_cm.cpp	6
 0X18BCE0	bevy_player_p5_states_18bce0	896	jt-alo/bevy_player_p5_states_18bce0.cpp	56
 0X18C250	SetJtState	4784	jt-alo/SetJtState.cpp	108
@@ -261,7 +259,7 @@ address	name	size	file	score
 0X1A5FB8	func_001A5FB8	344	stepguard-jt/fun_001a5fb8.c	85
 0X1A6340	GetLoEulerDegrees	112	new_1a6290/GetLoEulerDegrees.c	22
 0X1A64E8	SetSoProperties	480	new_1a6290/SetSoProperties.cpp	50
-0X1A7050	ConvertLoMat	352	stepguard-sw/ConvertLoMat.c	82
+0X1A7050	ConvertLoMat	352	stepguard-sw/ConvertLoMat.cpp	55
 0X1A7630	func_001A7630	608	stepguard-sw/fun_001a7630.cpp	15
 0X1A7E60	RecalcSwXpPos	352	sw-mark/RecalcSwXpPos.c	69
 0X1A81F8	ClsgClipSoBspEdges	536	sw-mark/ClsgClipSoBspEdges.cpp	16
@@ -280,7 +278,6 @@ address	name	size	file	score
 0X1B1160	SteerSlotSoAlongCrv	456	ac-rog/SteerSlotSoAlongCrv.c	107
 0X1B20B8	PresetGroundmissAccel	312	new_1b20b8/PresetGroundmissAccel.c	74
 0X1B2228	FireSplmiss__FP7SPLMISSP3ALOP6VECTOR	368	missile_1b2228/FireSplmiss__FP7SPLMISSP3ALOP6VECTOR.cpp	36
-0X1B2FD8	CbWrite__15CQueueOutputIpuiPv	96	mpeg/CbWrite__15CQueueOutputIpuiPv.c	23
 0X1B50B0	UpdateMurray	720	mpeg-memcard/UpdateMurray.cpp	12
 0X1B6078	SetMurrayState	1712	mpeg-memcard/SetMurrayState.c	387
 0X1B6CC0	func_001B6CC0	232	mpeg-memcard/fun_001b6cc0.cpp	15
@@ -355,7 +352,7 @@ address	name	size	file	score
 0X1DB0C8	GadgetMenu_SetDirection	712	game-stepguard/GadgetMenu_SetDirection.c	162
 0X1DDB08	StartNewGame	200	game-stepguard/StartNewGame.cpp	8
 0X1DE5D8	BuildLaserBeams	2008	game-stepguard/BuildLaserBeams.cpp	110
-0X1DEF98	GetLaserBeamPoints	264	game-stepguard/GetLaserBeamPoints.cpp	9
+0X1DEF98	GetLaserBeamPoints	264	game-stepguard/GetLaserBeamPoints.cpp	7
 0X1DF0A0	AddLaserCustomXps	448	game-stepguard/AddLaserCustomXps.c	103
 0X1DF908	AddLaserBeam	120	game-stepguard/AddLaserBeam.cpp	15
 0X1E5280	DetachSeqnodeObject	240	splice-ref-crv/DetachSeqnodeObject.cpp	18
@@ -411,7 +408,6 @@ address	name	size	file	score
 0X202540	PickReconTarget	440	sprbuf-stepguard/PickReconTarget.c	98
 0X202D38	bevy_ui_binoc_recon_202d38	2096	sprbuf-stepguard/bevy_ui_binoc_recon_202d38.cpp	123
 0X203AF0	CloneStepHullGeom	456	new_203790/CloneStepHullGeom.cpp	7
-0X203D00	func_00203D00	264	new_203790/fun_00203d00.c	54
 0X203E08	UpdateStepPhys__FP4STEP	408	step/UpdateStepPhys__FP4STEP.cpp	29
 0X204108	PresetStepAccel	184	new_203fc0/PresetStepAccel.cpp	19
 0X204250	AdjustStepNewXp	608	new_204250/AdjustStepNewXp.cpp	46
@@ -428,7 +424,7 @@ address	name	size	file	score
 0X206900	UpdateGuardSensor	1096	step-rwm/UpdateGuardSensor.cpp	26
 0X207690	RenderStepguardSelf	784	step-rwm/RenderStepguardSelf.cpp	122
 0X209618	func_00209618	336	step-rwm/fun_00209618.c	73
-0X20A168	NCompareHitfxForGuard	304	step-rwm/NCompareHitfxForGuard.c	43
+0X20A168	NCompareHitfxForGuard	304	step-rwm/NCompareHitfxForGuard.cpp	8
 0X20A818	func_0020A818	400	rwm-steprun/fun_0020a818.cpp	75
 0X20B140	func_0020B140	208	rwm-steprun/fun_0020b140.cpp	9
 0X20B868	PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL	624	steprun/PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL.cpp	5
@@ -527,7 +523,7 @@ address	name	size	file	score
 0X23F058	__rethrow	488	sdk/__rethrow.c	23
 0X23F2D8	func_0023F2D8	256	sdk/fun_0023f2d8.cpp	42
 0X23F850	func_0023F850	232	sdk/fun_0023f850.c	23
-0X23FA40	func_0023FA40	920	sdk/fun_0023fa40.cpp	81
+0X23FA40	func_0023FA40	920	sdk/fun_0023fa40.cpp	73
 0X240050	func_00240050	376	sdk/fun_00240050.c	92
 0X240C38	sceGsSetDefDispEnv	888	sdk/sceGsSetDefDispEnv.cpp	126
 0X2418C8	func_002418C8	168	sdk/fun_002418c8.cpp	77
@@ -552,7 +548,6 @@ address	name	size	file	score
 0X24F790	sceMpegAddStrCallback	304	sdk/sceMpegAddStrCallback.c	31
 0X24F970	func_0024F970	200	sdk/fun_0024f970.cpp	13
 0X250360	func_00250360	592	sdk/fun_00250360.cpp	139
-0X2515F0	func_002515F0	416	sdk/fun_002515f0.c	95
 0X251CE8	func_00251CE8	376	sdk/fun_00251ce8.cpp	46
 0X252148	func_00252148	232	sdk/fun_00252148.c	11
 0X2539D0	func_002539D0	688	sdk/fun_002539d0.c	27

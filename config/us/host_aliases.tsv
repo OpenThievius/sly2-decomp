@@ -297,6 +297,7 @@ address	symbol	base	class	arguments	unique
 0X1B2070	InitRov__FP3ROV	InitRov		P3ROV	1
 0X1B2A80	Reset__15CQueueOutputIop	Reset	CQueueOutputIop		1
 0X1B2FD0	FAsyncDrain__15CQueueOutputIop	FAsyncDrain	CQueueOutputIop		1
+0X1B2FD8	CbWrite__15CQueueOutputIpuiPv	CbWrite	CQueueOutputIpu	iPv	1
 0X1B3038	FAsyncDrain__15CQueueOutputIpu	FAsyncDrain	CQueueOutputIpu		1
 0X1B3040	Init__10CMpegAudio	Init	CMpegAudio		1
 0X1B3130	Reset__10CMpegAudio	Reset	CMpegAudio		1
