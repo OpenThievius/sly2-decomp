@@ -2640,6 +2640,7 @@ address	name	size	file	whole_file	symbol
 0X1813F0	func_001813F0	20	pzo-hide/fun_001813f0.cpp		
 0X181408	func_00181408	52	pzo-hide/fun_00181408.c		
 0X181440	func_00181440	52	pzo-hide/fun_00181440.c		
+0X181478	func_00181478	284	pzo-hide/fun_00181478.cpp		
 0X181598	func_00181598	76	pzo-hide/fun_00181598.cpp		
 0X1815E8	func_001815E8	216	pzo-hide/fun_001815e8.c		
 0X1816C0	func_001816C0	36	pzo-hide/fun_001816c0.cpp		
@@ -3405,6 +3406,7 @@ address	name	size	file	whole_file	symbol
 0X1BD310	PobstacleFindEdgeBlocker	240	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	PobstacleFindEdgeBlocker
 0X1BD560	func_001BD560	436	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	func_001BD560
 0X1BD718	func_001BD718	396	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	func_001BD718
+0X1BD8A8	func_001BD8A8	344	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	func_001BD8A8
 0X1BDA00	PobstacleGroupAlloc	452	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	PobstacleGroupAlloc
 0X1BDBC8	func_001BDBC8	36	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	func_001BDBC8
 0X1BDE18	Obstacle_JoinGroup	104	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	Obstacle_JoinGroup
@@ -4721,6 +4723,7 @@ address	name	size	file	whole_file	symbol
 0X20A010	CHitClingingGuard	68	step-rwm/CHitClingingGuard.cpp		
 0X20A058	SetGuardRefLists	164	step-rwm/SetGuardRefLists.cpp		
 0X20A100	SetGuardGotoTarget	104	step-rwm/SetGuardGotoTarget.c		
+0X20A168	NCompareHitfxForGuard	300	step-rwm/NCompareHitfxForGuard.cpp		
 0X20A298	func_0020A298	224	step-rwm/fun_0020a298.cpp		
 0X20A378	func_0020A378	144	step-rwm/fun_0020a378.c		
 0X20A408	PhitfxChooseForGuard	272	step-rwm/PhitfxChooseForGuard.cpp		
@@ -5079,6 +5082,7 @@ address	name	size	file	whole_file	symbol
 0X223FE0	LoadGadgetObjFromBrx	72	tn-screen/LoadGadgetObjFromBrx.c		
 0X224028	AddGadgetObjLoHierarchy	64	tn-screen/AddGadgetObjLoHierarchy.cpp		
 0X224068	RemoveGadgetObjLoHierarchy	68	tn-screen/RemoveGadgetObjLoHierarchy.cpp		
+0X2240B0	UpdateGadgetObj	220	tn-screen/UpdateGadgetObj.cpp		
 0X224190	FReleaseGadgetObj	72	screen/FReleaseGadgetObj.cpp		
 0X2241D8	HandleGadgetObjMessage	124	new_2241d8/HandleGadgetObjMessage.cpp		
 0X224258	StickGadgetObj	132	new_2241d8/StickGadgetObj.cpp		
@@ -5596,6 +5600,7 @@ address	name	size	file	whole_file	symbol
 0X24B610	sceMpegIsEnd	12	sdk/sceMpegIsEnd.cpp		
 0X24B628	sceMpegAddCallback	52	sdk/sceMpegAddCallback.c		
 0X24B670	func_0024B670	120	sdk/fun_0024b670.c		
+0X24B6E8	func_0024B6E8	116	sdk/fun_0024b6e8.cpp		
 0X24B760	func_0024B760	68	sdk/fun_0024b760.cpp		
 0X24B7A8	func_0024B7A8	84	sdk/fun_0024b7a8.cpp		
 0X24B828	func_0024B828	204	sdk/fun_0024b828.cpp		

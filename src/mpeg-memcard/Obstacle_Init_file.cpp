@@ -463,7 +463,28 @@ extern "C" int func_001BD718(float sNow, QW pos, void *ppathzone, void *pquery, 
     return func_001BCCE0(pobstacle, ppathzone, psExit, -1, l.sPos);
 }
 
-INCLUDE_ASM(0X1BD8A8);
+extern "C" int func_001BD8A8(OBSTACLE *self, OBSTACLE *other)
+{
+    MATRIX4 mat;
+    LSG alsg[1];
+    int ipos = 1;
+    mat = *self->PmatWorld();
+    QW posPrev = TransformPoint(self->apos[0], mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
+    if (ipos < self->ccv) {
+        do {
+            QW posCur = TransformPoint(self->apos[ipos], mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
+            if (ClsgClipEdgeToObstacle(other, posPrev, posCur, 1, alsg) != 0)
+                break;
+            posPrev = posCur;
+            ipos++;
+        } while (ipos < self->ccv);
+    }
+    if (ipos < self->ccv)
+        return 1;
+    MATRIX4 *matOther = other->PmatWorld();
+    QW posOther = TransformPoint(other->apos[0], matOther->row[0], matOther->row[1], matOther->row[2], matOther->row[3]);
+    return FObstacleContainsPos(self, posOther) != 0;
+}
 
 void *memset(void *, int, unsigned int);
 
