@@ -19,12 +19,20 @@ struct FADE : LO {
     /* 0x6C */ s32 kind;      /* DrawFade: 0 or 1 picks the display-list word */
 };
 
+#ifdef __mips__
 extern "C" void InitLo();
+#else
+extern "C" void InitLo(FADE *); /* host: the object goes in explicitly, retail leaves it in $a0 */
+#endif
 
 extern "C" void func_001A6CA8(FADE *, s32);
 
 extern "C" void InitFade(FADE *fade) {
+#ifdef __mips__
     InitLo();
+#else
+    InitLo(fade);
+#endif
     func_001A6CA8(fade, 1);
     u32 flags = fade->grfSw;
     if ((flags ^ 1) & 1) {
@@ -34,10 +42,18 @@ extern "C" void InitFade(FADE *fade) {
     fade->grfSw = flags | 0xA;
 }
 
+#ifdef __mips__
 extern "C" void UpdateLo();
+#else
+extern "C" void UpdateLo(FADE *);
+#endif
 
 extern "C" void UpdateFade(FADE *self) {
+#ifdef __mips__
     UpdateLo();
+#else
+    UpdateLo(self);
+#endif
     float limit = g_2dded0.t - self->start;
     if (self->d1 + self->d2 + self->d3 < limit) {
         self->Remove();

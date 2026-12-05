@@ -307,6 +307,22 @@ functions; its host branch is `new (pcm) CM`, which constructs every policy memb
 - **Size.** A host `CM` is not 0x630: `func_00112da8` allocates `__builtin_new(0x630)` and calls `CM_Construct` on it, so a host must allocate `sizeof(CM)` there. It is C
   and stays so on MIPS.
 
+### Class factories as real classes: FADE (2026-12-05, issue 91)
+
+Same split as the camera manager, on the class table's factories: `func_00112970` (class 0x74, `FADE`) built retail's object (`__builtin_new(0x70)`, the vtable stored at 0xC), and
+`PloNew` then called `plo->Init()` through the C++ `LO`, whose vptr is at offset 0 and was never set (a jump to address 0).
+
+- **Host branch.** Off `__mips__` the factory places a `FADEHOST : FADE` in zeroed storage of `sizeof(FADEHOST)`; the MIPS code is unchanged.
+- **Slots.** `include/lohost.h` has `LOHOST_SLOTS(slot6, slot7, slot16, slot19)`: all 48 virtuals of an LO, each calling the function retail's table holds at that index with the object
+  first and the virtual's own arguments after it (asm-label aliases through `SLY2_ASM_LABEL`, as in `cmhost.h`). `LOHOST_SLOTS_FADE` names FADE's four differences from the LO's own table
+  `D_002D3540`: slot 6 `func_00114150`, 7 `InitFade`, 16 `UpdateFade`, 19 `DrawFade`. A class whose table differs elsewhere needs another parameter or its own override after the macro.
+- **`LO`'s virtuals** have trapping inline bodies off `__mips__` (`SLY2_HOST_TRAP`, as `BASIC`'s), so a derived class can emit a vtable; a slot nobody overrides crashes with its name.
+- **`InitFade` and `UpdateFade`** called `InitLo()` and `UpdateLo()` without the object (retail leaves it in `$a0`); a host branch passes it.
+- **Test.** `tests/host/lo_slots.cpp` (`HostLoSlotsTests`) builds the factory's host branch with clang and calls all 48 slots against stubs: each reaches the retail function of FADE's table, with the object as `this`.
+- **Next.** About 25 other factories have this plain shape (a class from `__builtin_new(size)`, the vtable and a few fields stored by hand): each is a host class over its real header plus `LOHOST_SLOTS` and its own
+  differences. About 160 chain constructors through the `NEWSO` and `NEWSUB30` views and need the camera manager's treatment (the real class, placement `new`). `LO_SetCloneId` is a draft in `nonmatching/`
+  (staging takes it from there); several slot functions are assembly or unmatched and link once the port supplies them.
+
 ### Integers and local structs over pointers (2026-12-02, issue 91)
 
 Two more splits that 4-byte pointers hide. The DMA channels `B_002DE590` and `g_2de594` to `g_2de5a0` were `int` in five sources, so `FrameRenderLoop` passed half an address to the DMA send:
