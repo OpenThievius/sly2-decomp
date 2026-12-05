@@ -39,28 +39,28 @@ struct BLENDENTRY { float w; ASEG *paseg; };
 
 void FillBlAmrsg(int cbBl, int cbl, void *abl, int ibMrsg, int coid, OID *aoid)
 {
-    int i;
+    int ioid;
     for (int ibl = 0; ibl < cbl; ibl++) {
         char *pbl = (char *)abl + ibl * cbBl;
         ASEG *paseg = ((BLENDENTRY *)pbl)->paseg;
         if (paseg == 0)
             continue;
-        PAIR *p = (PAIR *)(pbl + ibMrsg);
-        PAIR *amrsg = p;
+        PAIR *ppair = (PAIR *)(pbl + ibMrsg);
+        PAIR *amrsg = ppair;
         OID *oid = aoid;
-        for (i = 0; i < coid; i++) {
-            p->t = TFindAsegLabel(paseg, aoid[i]);
-            p++;
+        for (ioid = 0; ioid < coid; ioid++) {
+            ppair->t = TFindAsegLabel(paseg, aoid[ioid]);
+            ppair++;
         }
-        p = amrsg;
-        PAIR *prev = p + (coid - 1);
-        for (i = 0; i < coid; i++) {
-            float dt = p->t - prev->t;
+        ppair = amrsg;
+        PAIR *prev = ppair + (coid - 1);
+        for (ioid = 0; ioid < coid; ioid++) {
+            float dt = ppair->t - prev->t;
             prev->dt = dt;
             if (dt < 0.0f)
                 prev->dt = dt + paseg->tLength;
-            prev = p;
-            p++;
+            prev = ppair;
+            ppair++;
         }
     }
 }
@@ -75,11 +75,12 @@ static inline BLENDENTRY *Entry(ASEGBL *p, int i) { return (BLENDENTRY *)(p->abl
 extern "C" void CalculateBlendAmrsg__FiiPviiP4MRSGPf(ASEGBL *pblend, int ib, int cmrsg, MRSG *amrsg, float *pgSum)
 {
     float sum = 0.0f;
-    int i;
+    int ibl;
+    int imrsg;
     if (cmrsg == 0) {
         if (pgSum != 0) {
-            for (i = 0; i < pblend->cbl; i++) {
-                BLENDENTRY *pentry = Entry(pblend, i);
+            for (ibl = 0; ibl < pblend->cbl; ibl++) {
+                BLENDENTRY *pentry = Entry(pblend, ibl);
                 if (pentry->w != 0.0f)
                     sum += pentry->paseg->tLength * pentry->w;
             }
@@ -87,41 +88,41 @@ extern "C" void CalculateBlendAmrsg__FiiPviiP4MRSGPf(ASEGBL *pblend, int ib, int
         }
         return;
     }
-    for (i = 0; i < cmrsg; i++) {
-        amrsg[i].gLength = 0.0f;
-        for (int j = 0; j < pblend->cbl; j++) {
-            BLENDENTRY *pentry = Entry(pblend, j);
+    for (imrsg = 0; imrsg < cmrsg; imrsg++) {
+        amrsg[imrsg].gLength = 0.0f;
+        for (int ibl = 0; ibl < pblend->cbl; ibl++) {
+            BLENDENTRY *pentry = Entry(pblend, ibl);
             if (pentry->w != 0.0f)
-                amrsg[i].gLength += ((MRSG *)((char *)pentry + ib))[i].gLength * pentry->w;
+                amrsg[imrsg].gLength += ((MRSG *)((char *)pentry + ib))[imrsg].gLength * pentry->w;
         }
-        sum += amrsg[i].gLength;
+        sum += amrsg[imrsg].gLength;
     }
     int fFirst = 1;
-    float g;
+    float gBlend;
     float gFirst;
-    for (i = 0; i < pblend->cbl; i++) {
-        BLENDENTRY *pentry = Entry(pblend, i);
+    for (ibl = 0; ibl < pblend->cbl; ibl++) {
+        BLENDENTRY *pentry = Entry(pblend, ibl);
         if (pentry->w != 0.0f) {
             if (fFirst) {
                 fFirst = 0;
-                g = ((MRSG *)((char *)pentry + ib))->gStart / pentry->paseg->tLength;
-                gFirst = g;
+                gBlend = ((MRSG *)((char *)pentry + ib))->gStart / pentry->paseg->tLength;
+                gFirst = gBlend;
             } else {
-                float d = ((MRSG *)((char *)pentry + ib))->gStart / pentry->paseg->tLength - gFirst;
-                if (d <= -0.5f)
-                    d += 1.0f;
-                else if (d > 0.5f)
-                    d -= 1.0f;
-                g += d * pentry->w;
+                float gDelta = ((MRSG *)((char *)pentry + ib))->gStart / pentry->paseg->tLength - gFirst;
+                if (gDelta <= -0.5f)
+                    gDelta += 1.0f;
+                else if (gDelta > 0.5f)
+                    gDelta -= 1.0f;
+                gBlend += gDelta * pentry->w;
             }
         }
     }
-    amrsg[0].gStart = GModPositive__Fff(g, 1.0f) * sum;
-    for (i = 1; i < cmrsg; i++) {
-        float f = amrsg[i - 1].gStart + amrsg[i - 1].gLength;
-        amrsg[i].gStart = f;
-        if (sum <= f)
-            amrsg[i].gStart = f - sum;
+    amrsg[0].gStart = GModPositive__Fff(gBlend, 1.0f) * sum;
+    for (imrsg = 1; imrsg < cmrsg; imrsg++) {
+        float gStart = amrsg[imrsg - 1].gStart + amrsg[imrsg - 1].gLength;
+        amrsg[imrsg].gStart = gStart;
+        if (sum <= gStart)
+            amrsg[imrsg].gStart = gStart - sum;
     }
     if (pgSum != 0)
         *pgSum = sum;
@@ -132,15 +133,15 @@ int ImrsgLookUp(float t, float period, int cmrsg, MRSG *amrsg, float *pdt)
     int imrsg;
     for (imrsg = 0; imrsg < cmrsg; imrsg++) {
         MRSG *pmrsg = &amrsg[imrsg];
-        float w = pmrsg->gLength;
-        if (w == 0.0f)
+        float gLength = pmrsg->gLength;
+        if (gLength == 0.0f)
             continue;
-        float d = t - pmrsg->gStart;
-        if (d < 0.0f)
-            d += period;
-        if (d < w + 0.0001f) {
+        float gElapsed = t - pmrsg->gStart;
+        if (gElapsed < 0.0f)
+            gElapsed += period;
+        if (gElapsed < gLength + 0.0001f) {
             if (pdt != 0)
-                *pdt = d;
+                *pdt = gElapsed;
             break;
         }
     }
@@ -200,9 +201,9 @@ void ReblendAsegbl(ASEGBL *pasegbl)
     SetAsegblIpasegDominant_1384C0(pasegbl, ipaseg);
     for (ASEGA *pasega = (ASEGA *)pasegbl->dlAsega.head; pasega != 0; pasega = pasega->pasegaNext)
         pasega->tLocal = pasega->tLocal / pasegbl->tLength;
-    int i;
-    for (i = 0; i < pasegbl->cmrsgc; i++) {
-        MRSGC *pmrsgc = &pasegbl->pamrsgc[i];
+    int imrsgc;
+    for (imrsgc = 0; imrsgc < pasegbl->cmrsgc; imrsgc++) {
+        MRSGC *pmrsgc = &pasegbl->pamrsgc[imrsgc];
         CalculateBlendAmrsg__FiiPviiP4MRSGPf_1384C0(pasegbl, pmrsgc->ibMrsg, pmrsgc->cmrsg, pmrsgc->pamrsg, &pasegbl->tLength);
     }
     if (pasegbl->cmrsgc == 0)
