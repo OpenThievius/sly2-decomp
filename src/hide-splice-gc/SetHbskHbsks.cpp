@@ -5,8 +5,8 @@
 #include "so.h"
 #include "xf.h"
 #include "hbsk.h"
+#include "rows3.h"
 
-struct ROWS3 { VECTOR row[3]; };
 struct NODE { u8 unknown_0x0[0x70]; QW pos; };
 struct TARGET : LO { u8 unknown_0x50[0x60 - 0x50]; NODE *pnode60; u8 unknown_0x64[0x10BC - 0x64]; NODE *pnode10BC; };
 
