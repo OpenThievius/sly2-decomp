@@ -1,18 +1,16 @@
-#include "sly2.h"
-struct SW; struct LO;
-struct RECON { char p0[0x20]; QW posEye; char p1[0xB8 - 0x30]; int fInVolume; };
+#include "recon.h"
 extern char B_003DD490[];
 extern "C" int CploFindSwObjectsByClass(void *, unsigned, int, LO *, int, LO **);
 extern "C" int func_00227C90(LO *, QW);
-extern "C" void bevy_ui_binoc_recon_201f90(RECON *recon)
+extern "C" void bevy_ui_binoc_recon_201f90(BINOCRECON *precon)
 {
     LO *aplo[16];
-    recon->fInVolume = 0;
+    precon->fInVolume = 0;
     int count = CploFindSwObjectsByClass(B_003DD490, 0x505, 0x19, 0, 0x10, aplo);
-    LO **plo = aplo;
-    for (int index = 0; index < count; plo++, index++) {
-        if (func_00227C90(*plo, recon->posEye) != 0) {
-            recon->fInVolume = 1;
+    LO **pplo = aplo;
+    for (int index = 0; index < count; pplo++, index++) {
+        if (func_00227C90(*pplo, precon->posEye) != 0) {
+            precon->fInVolume = 1;
             break;
         }
     }
