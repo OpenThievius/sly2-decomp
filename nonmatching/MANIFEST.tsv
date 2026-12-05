@@ -333,7 +333,6 @@ address	name	size	file	score
 0X1CF0A0	ProjectRipTransform__FP3RIPf	456	rip_1cf0a0/ProjectRipTransform__FP3RIPf.c	100
 0X1CF6B0	CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK	696	rip_1cf0a0/CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK.cpp	38
 0X1CFC88	RenderOrbit__FP5ORBITP2CM	80	rip_1cf0a0/RenderOrbit__FP5ORBITP2CM.c	19
-0X1CFD30	LaunchMatch__FP5MATCH	344	rip_1cf0a0/LaunchMatch__FP5MATCH.c	44
 0X1CFE88	ProjectMatchTransform__FP5MATCHf	432	rip_1cf0a0/ProjectMatchTransform__FP5MATCHf.cpp	91
 0X1D0630	RenderSmack	464	rip_1cf0a0/RenderSmack.c	102
 0X1D09A0	ProjectLeafTransform__FP4LEAFf	600	rip_1cf0a0/ProjectLeafTransform__FP4LEAFf.c	146

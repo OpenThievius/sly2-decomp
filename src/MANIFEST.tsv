@@ -3689,6 +3689,7 @@ address	name	size	file	whole_file	symbol
 0X1CFAB8	PostShrapnelEmit__FP8SHRAPNELP5EMITB	292	rip/PostShrapnelEmit__FP8SHRAPNELP5EMITB.cpp		
 0X1CFBE0	FBounceShrapnel	164	rip/FBounceShrapnel.cpp		
 0X1CFCD8	InitMatch__FP5MATCHP6VECTORfP2SO	88	rip/InitMatch__FP5MATCHP6VECTORfP2SO.cpp		
+0X1CFD30	LaunchMatch__FP5MATCH	340	rip/LaunchMatch__FP5MATCH.cpp		
 0X1D0038	UpdateMatch__FP5MATCHf	152	rip/UpdateMatch__FP5MATCHf.cpp		
 0X1D00D0	RenderMatch__FP5MATCHP2CM	56	rip/RenderMatch__FP5MATCHP2CM.cpp		
 0X1D0108	InitGlint__FP5GLINTP6VECTORfP2SO	80	rip/InitGlint__FP5GLINTP6VECTORfP2SO.c		

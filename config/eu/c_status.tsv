@@ -3689,6 +3689,7 @@ us_address	name	other_address	pair	score	addresses
 0x1CFAB8	PostShrapnelEmit__FP8SHRAPNELP5EMITB	0X1CFD28	same	0	ok
 0x1CFBE0	FBounceShrapnel	0X1CFE50	same	0	ok
 0x1CFCD8	InitMatch__FP5MATCHP6VECTORfP2SO	0X1CFF48	same	0	ok
+0x1CFD30	LaunchMatch__FP5MATCH	0X1CFFA0	same	0	ok
 0x1D0038	UpdateMatch__FP5MATCHf	0X1D02A8	same	0	ok
 0x1D00D0	RenderMatch__FP5MATCHP2CM	0X1D0340	same	0	ok
 0x1D0108	InitGlint__FP5GLINTP6VECTORfP2SO	0X1D0378	same	0	ok
