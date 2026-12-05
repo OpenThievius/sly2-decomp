@@ -28,7 +28,8 @@ struct RECON : XFM {
 
 struct BINOCRECON {
     /* 0x0 */ s32 state;
-    u8 unknown_0x4[0x2C];
+    u8 unknown_0x4[0x1C];
+    /* 0x20 */ QW posEye;         /* bevy_ui_binoc_recon_201f90: the point it tests against each recon volume (func_00227C90) */
     /* 0x30 */ s32 ctarget;       /* the targets found: fun_00201dc8 stores CploFindSwObjectsByClass's count; ClearReconVisibility, ShowReconLinks, UpdateReconLinkFades, bevy_ui_binoc_recon_202030 walk them */
     /* 0x34 */ RECON *aptarget[16];
     /* 0x74 */ s32 clist;         /* the targets listed on the screen: bevy_ui_binoc_recon_202030 */
@@ -41,7 +42,7 @@ struct BINOCRECON {
     /* 0xAC */ BLOT *pblotA;      /* fun_00201dc8, bevy_ui_binoc_recon_202768 */
     /* 0xB0 */ BLOT *pblotB;
     u8 unknown_0xB4[0x4];
-    /* 0xB8 */ s32 field_0xB8;    /* bevy_ui_binoc_recon_2022d8 */
+    /* 0xB8 */ s32 fInVolume;     /* bevy_ui_binoc_recon_201f90 clears it and sets it when posEye is inside a volume; bevy_ui_binoc_recon_2022d8 returns 1 while it is set */
     /* 0xBC */ s32 sidA;          /* func_00202730 looks the string up by it (PchzStringFromId) */
     /* 0xC0 */ s32 sidB;          /* func_002026F8 the same */
 };
