@@ -118,16 +118,16 @@ INCLUDE_ASM(0X1BC2F8);
 extern "C" int Obstacle_IposWrap(OBSTACLE *p, int ipos)
 {
     int cpos = p->ccv;
-    int r = ipos % cpos;
-    if (!(r >= 0)) {
-        int before = r - 1;
-        r = before + cpos;
+    int iposWrapped = ipos % cpos;
+    if (!(iposWrapped >= 0)) {
+        int before = iposWrapped - 1;
+        iposWrapped = before + cpos;
     } else {
-        if (r == cpos - 1) {
-            r = 0;
+        if (iposWrapped == cpos - 1) {
+            iposWrapped = 0;
         }
     }
-    return r;
+    return iposWrapped;
 }
 
 extern "C" void PostLoLoad(OBSTACLE *);
@@ -540,10 +540,10 @@ extern "C" OBSTACLEGROUP *PobstacleGroupAlloc()
     return group;
 }
 
-int func_001BDBC8(float *a, float *b) {
-    int r = -1;
-    if (*a > *b) r = 1;
-    return r;
+int func_001BDBC8(float *pleft, float *pright) {
+    int result = -1;
+    if (*pleft > *pright) result = 1;
+    return result;
 }
 
 INCLUDE_ASM(0X1BDBF0);
