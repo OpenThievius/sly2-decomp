@@ -319,6 +319,9 @@ Same split as the camera manager, on the class table's factories: `func_00112970
 - **`LO`'s virtuals** have trapping inline bodies off `__mips__` (`SLY2_HOST_TRAP`, as `BASIC`'s), so a derived class can emit a vtable; a slot nobody overrides crashes with its name.
 - **`InitFade` and `UpdateFade`** called `InitLo()` and `UpdateLo()` without the object (retail leaves it in `$a0`); a host branch passes it.
 - **Test.** `tests/host/lo_slots.cpp` (`HostLoSlotsTests`) builds the factory's host branch with clang and calls all 48 slots against stubs: each reaches the retail function of FADE's table, with the object as `this`.
+- **Worklist.** `config/us/class_factories.tsv` (`scripts/class_factories.py`, `make class-factories-check`) lists all 184 records of the class table: factory, source, shape (136 plain, 34 chain, 14 no source) and,
+  for the plain ones, the slots where the stored vtable differs from the LO's. 16 differ in four slots or fewer (FADE, class 116, is one: 6 7 16 19). What is missing to wire them is each class's real
+  struct: the table has the size, not the name, so a class is taken up when the port's run reaches it.
 - **Next.** About 25 other factories have this plain shape (a class from `__builtin_new(size)`, the vtable and a few fields stored by hand): each is a host class over its real header plus `LOHOST_SLOTS` and its own
   differences. About 160 chain constructors through the `NEWSO` and `NEWSUB30` views and need the camera manager's treatment (the real class, placement `new`). `LO_SetCloneId` is a draft in `nonmatching/`
   (staging takes it from there); several slot functions are assembly or unmatched and link once the port supplies them.
