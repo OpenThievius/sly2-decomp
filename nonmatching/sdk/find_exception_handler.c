@@ -26,14 +26,14 @@ int find_exception_handler(unsigned int argument, ExceptionTable *table, Excepti
     if (table == 0)
         return result;
     result = index = 0;
-    if (isEntry == 0) {
-        key = argument - 1;
-    } else {
+    if (isEntry != 0) {
         ExceptionEntry *cursor = (ExceptionEntry *)argument;
         index = ((int)cursor - (int)table->entries) >> 4;
         key = cursor->second - 1;
         if (table->entries[index].first != 0xFFFFFFFF)
             index++;
+    } else {
+        key = argument - 1;
     }
     for (entry = &table->entries[index]; entry->first != 0xFFFFFFFF; entry++) {
         if (key < entry->first)

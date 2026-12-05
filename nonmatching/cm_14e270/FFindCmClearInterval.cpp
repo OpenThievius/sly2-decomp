@@ -1,4 +1,5 @@
 #include "sly2.h"
+class CScope { public: CScope() {} ~CScope() {} };
 struct SO { char pad[0x70]; int count; char *first; };
 extern "C" {
 int ClsgClipEdgeToBsp(char *first, char *end, QW from, QW to, int max, void *out);
@@ -6,6 +7,7 @@ int ClsgMergeAlsg(int count, void *a, int countNew, void *b, int max, void *dest
 }
 extern "C" int FFindCmClearInterval(float duMin, int cpso, SO **apso, QW posFrom, QW posTo, float *puFrom, float *puTo)
 {
+    CScope scope;
     char lsg[0x1800];
     int clsg = 0;
     for (int ipso = 0; ipso < cpso; ipso++) {

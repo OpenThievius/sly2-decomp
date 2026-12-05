@@ -70,51 +70,51 @@ struct SCOPE {
 };
 
 struct LO : BASIC {
-    virtual void Init();                /*  7: InitLo, InitSo */
-    virtual void Add();                 /*  8: AddLo; InstantiateClone calls it without arguments */
-    virtual void Remove();              /*  9: RemoveLo; called without arguments (UpdateSo, InitFragile) */
-    virtual void SetParent(struct LO *ploParent, void *pv, int grf); /* 10: SetLoParent, SetSoParent; func_001CD308 and
+    virtual void Init() SLY2_HOST_TRAP                /*  7: InitLo, InitSo */
+    virtual void Add() SLY2_HOST_TRAP                 /*  8: AddLo; InstantiateClone calls it without arguments */
+    virtual void Remove() SLY2_HOST_TRAP              /*  9: RemoveLo; called without arguments (UpdateSo, InitFragile) */
+    virtual void SetParent(struct LO *ploParent, void *pv, int grf) SLY2_HOST_TRAP /* 10: SetLoParent, SetSoParent; func_001CD308 and
                                            Carry_Attach pass a pointer second */
-    virtual void AddHierarchy();        /* 11: AddLoHierarchy, AddSoLoHierarchy */
-    virtual void RemoveHierarchy();     /* 12: RemoveLoHierarchy */
-    virtual void Slot13(struct LO *plo, struct SO *psoOldParent); /* 13: func_001A5B80; SetLoParent passes the object and its old parent */
-    virtual void LoadFromBrx();         /* 14: LoadLoFromBrx, CSo_LoadFromBrx */
-    virtual void PostLoad();            /* 15: PostLoLoad, PostSoLoad */
-    virtual void Update();              /* 16: UpdateLo, UpdateSo */
-    virtual void ProjectTransform();    /* 17: func_001A5E80, ProjectSoTransform */
-    virtual void UpdateXfWorldHierarchy(); /* 18: func_0022FBD8, UpdateAloXfWorldHierarchy; called without arguments (TranslateSoToPos) */
-    virtual void Slot19();
-    virtual void Slot20(void *pcm, float uAlpha, float uAlphaOther, struct RO *pro); /* 20: called on each child by func_001F3CC8 (render) */
-    virtual void Slot21(int arg); /* 21: called by func_001B81B8 on the carried object, with 0 (take) or 1 (let go) */
-    virtual void RemoveAloHierarchy();  /* 22: RemoveAloHierarchy */
-    virtual void Slot23();
-    virtual void Slot24();
-    virtual void SetCloneId(u32 cloneid, int grf); /* 25: LO_SetCloneId, ALO_SetCloneId (SO); InstantiateClone and
+    virtual void AddHierarchy() SLY2_HOST_TRAP        /* 11: AddLoHierarchy, AddSoLoHierarchy */
+    virtual void RemoveHierarchy() SLY2_HOST_TRAP     /* 12: RemoveLoHierarchy */
+    virtual void Slot13(struct LO *plo, struct SO *psoOldParent) SLY2_HOST_TRAP /* 13: func_001A5B80; SetLoParent passes the object and its old parent */
+    virtual void LoadFromBrx() SLY2_HOST_TRAP         /* 14: LoadLoFromBrx, CSo_LoadFromBrx */
+    virtual void PostLoad() SLY2_HOST_TRAP            /* 15: PostLoLoad, PostSoLoad */
+    virtual void Update() SLY2_HOST_TRAP              /* 16: UpdateLo, UpdateSo */
+    virtual void ProjectTransform() SLY2_HOST_TRAP    /* 17: func_001A5E80, ProjectSoTransform */
+    virtual void UpdateXfWorldHierarchy() SLY2_HOST_TRAP /* 18: func_0022FBD8, UpdateAloXfWorldHierarchy; called without arguments (TranslateSoToPos) */
+    virtual void Slot19() SLY2_HOST_TRAP
+    virtual void Slot20(void *pcm, float uAlpha, float uAlphaOther, struct RO *pro) SLY2_HOST_TRAP /* 20: called on each child by func_001F3CC8 (render) */
+    virtual void Slot21(int arg) SLY2_HOST_TRAP /* 21: called by func_001B81B8 on the carried object, with 0 (take) or 1 (let go) */
+    virtual void RemoveAloHierarchy() SLY2_HOST_TRAP  /* 22: RemoveAloHierarchy */
+    virtual void Slot23() SLY2_HOST_TRAP
+    virtual void Slot24() SLY2_HOST_TRAP
+    virtual void SetCloneId(u32 cloneid, int grf) SLY2_HOST_TRAP /* 25: LO_SetCloneId, ALO_SetCloneId (SO); InstantiateClone and
                                            InitCloneSets pass MakeCloneId's result and 1 */
-    virtual void Slot26(void *pv);      /* 26: func_001CB4E0, func_001CB518 (SO); func_001CB518 calls it on each child */
-    virtual void Slot27(void *pv);      /* 27: func_001CB5C8, func_001CB5D0 (SO); func_001CB5D0 calls it on each child */
-    virtual int CReturnZero(struct LO ***papalo); /* 28: CReturnZeroLo returns 0 (no children); AddLo, RemoveLo and SetLoParent pass the
+    virtual void Slot26(void *pv) SLY2_HOST_TRAP      /* 26: func_001CB4E0, func_001CB518 (SO); func_001CB518 calls it on each child */
+    virtual void Slot27(void *pv) SLY2_HOST_TRAP      /* 27: func_001CB5C8, func_001CB5D0 (SO); func_001CB5D0 calls it on each child */
+    virtual int CReturnZero(struct LO ***papalo) SLY2_HOST_TRAP /* 28: CReturnZeroLo returns 0 (no children); AddLo, RemoveLo and SetLoParent pass the
                                            address of a child array pointer and loop over the returned count */
-    virtual void TranslateToPos(QW pos); /* 29: TranslateSoToPos (SO); func_001B0D90 passes a quadword */
-    virtual void Slot30(void *pv);
-    virtual struct MATRIX4 *PmatWorld(); /* 31: LO_PmatWorld, PmatWorldSo; Carry_Attach copies four quadwords from it */
-    virtual void *Slot32(void *pmat);   /* 32: func_001A6B30, func_001F3FB0; func_001CD308 passes a matrix buffer, keeps the result as an XF */
-    virtual QW GetVelocityVec();        /* 33: GetSoVelocityVec (SO); MatchSoOtherObject, func_001F7950 keep the quadword */
-    virtual QW Slot34();                /* 34: MatchSoOtherObject */
-    virtual void Slot35(QW vec);        /* 35: MatchSoOtherObject passes slot 33's result */
-    virtual void Slot36(QW vec);        /* 36: MatchSoOtherObject passes slot 34's result */
-    virtual void Slot37(void *pmat);    /* 37: func_001A6450, func_001F4010 (SO); InstantiateClone passes the clone's matrix */
-    virtual void SetPosMatFromLo(struct LO *plo);     /* 38: SetLoPosMatFromLo */
-    virtual void SetPosMatFromXf();     /* 39: SetLoPosMatFromXf */
-    virtual void CloneVirtual(struct LO *ploSource); /* 40: CloneLoVirtual; PloCloneLo passes the object it clones (signature from that caller) */
-    virtual void Slot41(struct SO *psoSource); /* 41: CloneAloHierarchy passes the source object (an SO) */
-    virtual void Slot42(float value);   /* 42: func_001F3118 (SO) stores it in field_0x38 and passes it to each child's slot 42 */
-    virtual unsigned FReturnFalse(int ipart); /* 43: FReturnFalseLo; func_00130010 passes a part index and keeps the unsigned the ALO override returns */
-    virtual void Slot44(int ipart);     /* 44: ApplyAseg calls it on each part's object with the part index */
-    virtual void Slot45(int ipart);     /* 45: RetractAsega calls it on each part link's object with the part index (the same word ApplyAseg passed to slot 44) */
-    virtual void Slot46(int grf);       /* 46: SetLoGrfzon passes its grf (the zone bits it then ors into each parent) */
-    virtual void SetGrfField(u32 grf);  /* 47: SetLoGrfField; func_001F2FE0 passes a mask to each child */
-    virtual void ClearGrfField(u32 grf); /* 48: ClearLoGrfField; func_001F3078 passes a mask to each child */
+    virtual void TranslateToPos(QW pos) SLY2_HOST_TRAP /* 29: TranslateSoToPos (SO); func_001B0D90 passes a quadword */
+    virtual void Slot30(void *pv) SLY2_HOST_TRAP
+    virtual struct MATRIX4 *PmatWorld() SLY2_HOST_TRAP /* 31: LO_PmatWorld, PmatWorldSo; Carry_Attach copies four quadwords from it */
+    virtual void *Slot32(void *pmat) SLY2_HOST_TRAP   /* 32: func_001A6B30, func_001F3FB0; func_001CD308 passes a matrix buffer, keeps the result as an XF */
+    virtual QW GetVelocityVec() SLY2_HOST_TRAP        /* 33: GetSoVelocityVec (SO); MatchSoOtherObject, func_001F7950 keep the quadword */
+    virtual QW Slot34() SLY2_HOST_TRAP                /* 34: MatchSoOtherObject */
+    virtual void Slot35(QW vec) SLY2_HOST_TRAP        /* 35: MatchSoOtherObject passes slot 33's result */
+    virtual void Slot36(QW vec) SLY2_HOST_TRAP        /* 36: MatchSoOtherObject passes slot 34's result */
+    virtual void Slot37(void *pmat) SLY2_HOST_TRAP    /* 37: func_001A6450, func_001F4010 (SO); InstantiateClone passes the clone's matrix */
+    virtual void SetPosMatFromLo(struct LO *plo) SLY2_HOST_TRAP     /* 38: SetLoPosMatFromLo */
+    virtual void SetPosMatFromXf() SLY2_HOST_TRAP     /* 39: SetLoPosMatFromXf */
+    virtual void CloneVirtual(struct LO *ploSource) SLY2_HOST_TRAP /* 40: CloneLoVirtual; PloCloneLo passes the object it clones (signature from that caller) */
+    virtual void Slot41(struct SO *psoSource) SLY2_HOST_TRAP /* 41: CloneAloHierarchy passes the source object (an SO) */
+    virtual void Slot42(float value) SLY2_HOST_TRAP   /* 42: func_001F3118 (SO) stores it in field_0x38 and passes it to each child's slot 42 */
+    virtual unsigned FReturnFalse(int ipart) SLY2_HOST_TRAP /* 43: FReturnFalseLo; func_00130010 passes a part index and keeps the unsigned the ALO override returns */
+    virtual void Slot44(int ipart) SLY2_HOST_TRAP     /* 44: ApplyAseg calls it on each part's object with the part index */
+    virtual void Slot45(int ipart) SLY2_HOST_TRAP     /* 45: RetractAsega calls it on each part link's object with the part index (the same word ApplyAseg passed to slot 44) */
+    virtual void Slot46(int grf) SLY2_HOST_TRAP       /* 46: SetLoGrfzon passes its grf (the zone bits it then ors into each parent) */
+    virtual void SetGrfField(u32 grf) SLY2_HOST_TRAP  /* 47: SetLoGrfField; func_001F2FE0 passes a mask to each child */
+    virtual void ClearGrfField(u32 grf) SLY2_HOST_TRAP /* 48: ClearLoGrfField; func_001F3078 passes a mask to each child */
 
     /* 0x10 */ struct SO *psoParent;   /* InitSo, FFilterSensorSight (followed up to the root) */
     /* 0x14 */ union {

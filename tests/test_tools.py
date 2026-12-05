@@ -3316,6 +3316,24 @@ class HostMenuTests(unittest.TestCase):
             self.assertIn('all menus dispatch', ran.stdout)
 
 
+class HostLoSlotsTests(unittest.TestCase):
+    """The FADE factory's host branch built with clang on the host (tests/host/lo_slots.cpp): func_00112970 builds a FADE with the compiler's vtable and every
+    slot runs the function retail's table D_002CF058 holds at that index, with the object as `this` (include/lohost.h)."""
+
+    @unittest.skipUnless(shutil.which('clang++'), 'needs clang++')
+    def test_every_slot_of_the_host_fade_dispatches_to_its_retail_function(self):
+        import subprocess
+        root = os.path.dirname(HERE)
+        with tempfile.TemporaryDirectory() as folder:
+            program = os.path.join(folder, 'lo_slots')
+            built = subprocess.run(['clang++', '-std=gnu++98', '-w', '-I', os.path.join(root, 'include'), '-I', os.path.join(root, 'data', 'matching', 'include'),
+                                    '-include', 'types.h', os.path.join(root, 'tests', 'host', 'lo_slots.cpp'), '-o', program], capture_output=True, text=True)
+            self.assertEqual(built.returncode, 0, built.stderr[-1200:])
+            ran = subprocess.run([program], capture_output=True, text=True)
+            self.assertEqual(ran.returncode, 0, ran.stdout)
+            self.assertIn('fade dispatches all 48 slots', ran.stdout)
+
+
 class StatusTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.mkdtemp()

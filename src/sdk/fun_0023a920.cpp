@@ -19,7 +19,6 @@ u32 func_0023A920(s32 useTable, void *a1) {
     s32 count;
     s32 remaining;
     u32 savedGlobalPointer;
-    u32 result;
 
     if (useTable) {
         count = 32;
@@ -41,7 +40,5 @@ u32 func_0023A920(s32 useTable, void *a1) {
             entry++;
         } while (remaining != 0);
     }
-    result = ReadGlobalPointerClobber();
-    WriteGlobalPointerClobber(savedGlobalPointer);
-    return result;
+    return SwapGlobalPointerFromRegisterClobber(savedGlobalPointer);
 }

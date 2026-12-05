@@ -16,7 +16,6 @@ address	name	size	file	score
 0X11B830	BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3	264	mat/BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3.c	63
 0X11B938	TiltMatUpright__FP7MATRIX3N20	200	mat/TiltMatUpright__FP7MATRIX3N20.cpp	25
 0X11BA08	BuildRotateVectorsMatrix	504	mat/BuildRotateVectorsMatrix.cpp	63
-0X11BFF0	DecomposeRotateMatrixEuler	312	mat/DecomposeRotateMatrixEuler.c	57
 0X11C128	__ml__FRC7MATRIX4G8VU_FLOAT	64	mat/__ml__FRC7MATRIX4G8VU_FLOAT.c	14
 0X11C168	__ml__FRC7MATRIX4T0	64	mat/__ml__FRC7MATRIX4T0.c	15
 0X11C210	LoadMatrixFromPosRotScale	120	mat/LoadMatrixFromPosRotScale.c	27
@@ -95,7 +94,7 @@ address	name	size	file	score
 0X14E1A8	SetCmLookAt	200	font-cm/SetCmLookAt.cpp	6
 0X14E328	SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv	416	cm_14e270/SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv.cpp	9
 0X14E6D0	SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR	152	cm_14e270/SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR.c	38
-0X14EA08	FFindCmClearInterval	360	cm_14e270/FFindCmClearInterval.cpp	52
+0X14EA08	FFindCmClearInterval	360	cm_14e270/FFindCmClearInterval.cpp	43
 0X14EB70	FindCmClosestClearPos	560	cm_14e270/FindCmClosestClearPos.c	131
 0X14EDA0	SquishCmEye	656	cm_14e270/SquishCmEye.c	154
 0X14F040	SvSquishCmEyeConstraint	208	cm_14e270/SvSquishCmEyeConstraint.cpp	6
@@ -190,7 +189,6 @@ address	name	size	file	score
 0X181F60	Swarm_Update	608	pzo-hide/Swarm_Update.c	134
 0X1821C0	Swarm_Render	520	pzo-hide/Swarm_Render.c	160
 0X1823C8	Swarm_AddSoCustomXps	824	pzo-hide/Swarm_AddSoCustomXps.cpp	17
-0X1828A8	Swarm_FTakeHit	304	pzo-hide/Swarm_FTakeHit.c	38
 0X1830D8	AttachCrv_GetPosFromParam	320	pzo-hide/AttachCrv_GetPosFromParam.c	79
 0X183218	AttachCrv_GetRandomPos	296	pzo-hide/AttachCrv_GetRandomPos.c	66
 0X1834D0	AttachCyl_GetParam	112	pzo-hide/AttachCyl_GetParam.c	20
@@ -431,7 +429,7 @@ address	name	size	file	score
 0X207690	RenderStepguardSelf	784	step-rwm/RenderStepguardSelf.cpp	122
 0X209618	func_00209618	336	step-rwm/fun_00209618.c	73
 0X20A168	NCompareHitfxForGuard	304	step-rwm/NCompareHitfxForGuard.c	43
-0X20A818	func_0020A818	400	rwm-steprun/fun_0020a818.c	108
+0X20A818	func_0020A818	400	rwm-steprun/fun_0020a818.cpp	75
 0X20B140	func_0020B140	208	rwm-steprun/fun_0020b140.cpp	9
 0X20B868	PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL	624	steprun/PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL.cpp	5
 0X20BB58	SetRunBlendU	176	steprun-stream/SetRunBlendU.c	39
@@ -450,7 +448,7 @@ address	name	size	file	score
 0X219400	PlaceSpriteKeyCharacters	3040	font-break/PlaceSpriteKeyCharacters.cpp	265
 0X21BC08	func_0021BC08	272	break-text/fun_0021bc08.cpp	17
 0X21BD18	func_0021BD18	960	break-text/fun_0021bd18.cpp	83
-0X21C1C8	func_0021C1C8	376	break-text/fun_0021c1c8.c	39
+0X21C1C8	func_0021C1C8	376	break-text/fun_0021c1c8.cpp	6
 0X21C340	func_0021C340	696	break-text/fun_0021c340.c	211
 0X21C888	func_0021C888	656	break-text/fun_0021c888.cpp	39
 0X21F418	CarryThrow_Update	1792	new_21f188/CarryThrow_Update.c	522
@@ -458,7 +456,6 @@ address	name	size	file	score
 0X220388	func_00220388	272	new_21f188/fun_00220388.cpp	39
 0X220508	func_00220508	160	new_21f188/fun_00220508.c	28
 0X2206C8	CarryThrow_SetState	1312	new_21f188/CarryThrow_SetState.cpp	25
-0X220DD8	GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN	248	tn_220dd8/GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN.c	49
 0X221408	CalculateTnCrv	440	tn_220dd8/CalculateTnCrv.c	93
 0X2215C0	CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1	600	tn_220dd8/CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1.cpp	28
 0X221A18	ActivateCptn__FP4CPTNPv	680	tn_220dd8/ActivateCptn__FP4CPTNPv.cpp	34
@@ -513,7 +510,6 @@ address	name	size	file	score
 0X23A3F0	func_0023A3F0	48	sdk/fun_0023a3f0.cpp	11
 0X23A420	func_0023A420	248	sdk/fun_0023a420.cpp	8
 0X23A598	func_0023A598	112	sdk/fun_0023a598.c	8
-0X23A920	func_0023A920	168	sdk/fun_0023a920.cpp	9
 0X23A9D8	func_0023A9D8	104	sdk/fun_0023a9d8.cpp	24
 0X23AAE0	func_0023AAE0	16	sdk/fun_0023aae0.cpp	3
 0X23AAF0	func_0023AAF0	640	sdk/fun_0023aaf0.c	7
@@ -525,7 +521,7 @@ address	name	size	file	score
 0X23D508	func_0023D508	576	sdk/fun_0023d508.cpp	27
 0X23E198	func_0023E198	48	sdk/fun_0023e198.cpp	10
 0X23E788	old_find_exception_handler	216	sdk/old_find_exception_handler.cpp	17
-0X23E860	find_exception_handler	328	sdk/find_exception_handler.c	61
+0X23E860	find_exception_handler	328	sdk/find_exception_handler.c	58
 0X23EB48	throw_helper	816	sdk/throw_helper.cpp	100
 0X23EE78	__throw	480	sdk/__throw.c	8
 0X23F058	__rethrow	488	sdk/__rethrow.c	23
@@ -548,7 +544,7 @@ address	name	size	file	score
 0X24B148	func_0024B148	368	sdk/fun_0024b148.c	4
 0X24B2B8	func_0024B2B8	456	sdk/fun_0024b2b8.c	11
 0X24B660	func_0024B660	16	sdk/fun_0024b660.cpp	3
-0X24B6E8	func_0024B6E8	120	sdk/fun_0024b6e8.cpp	27
+0X24B6E8	func_0024B6E8	120	sdk/fun_0024b6e8.cpp	3
 0X24BC80	func_0024BC80	704	sdk/fun_0024bc80.cpp	99
 0X24C4B0	func_0024C4B0	448	sdk/fun_0024c4b0.cpp	109
 0X24C670	func_0024C670	1240	sdk/fun_0024c670.cpp	8
