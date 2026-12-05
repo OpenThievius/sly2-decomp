@@ -39,6 +39,8 @@ void GetLaserBeamPoints(LASER *plaser, LASER_BEAM *pbeam, QW *apos, float *psLen
         }
     }
     if (psLength != 0) {
-        *(u32 *)psLength = VectorWordX(SqrtX(SquaredLength(VectorSub(apos[0], apos[1]))));
+        QW pointStart = apos[0];
+        QW pointEnd = apos[1];
+        *(u32 *)psLength = VectorWordX(SqrtX(SquaredLength(VectorSub(pointEnd, pointStart))));
     }
 }

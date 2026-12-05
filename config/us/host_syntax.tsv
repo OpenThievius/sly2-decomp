@@ -674,6 +674,7 @@ src/jt-alo/bevy_player_p13_18df50.c	ok
 src/jt-alo/fun_0018a238.c	ok	
 src/jt-alo/fun_0018a350.cpp	ok	
 src/jt-alo/fun_0018a428.cpp	ok	
+src/jt-alo/fun_0018b348.cpp	ok	
 src/jt-alo/fun_0018d500.cpp	ok	
 src/jt-alo/fun_0018d568.cpp	ok	
 src/jt-alo/fun_0018d620.cpp	ok	
@@ -857,6 +858,7 @@ src/mpeg/CQueueOutputIop_CbWrite.cpp	ok
 src/mpeg/CQueueOutputIop_Deinterleave.cpp	ok	
 src/mpeg/CQueueOutputIop_SendToIop.cpp	ok	
 src/mpeg/CQueueOutputIop_Update.cpp	ok	
+src/mpeg/CbWrite__15CQueueOutputIpuiPv.cpp	ok	
 src/mpeg/Close__10CMpegAudio.cpp	ok	
 src/mpeg/DrawMpegFrame.cpp	ok	
 src/mpeg/Execute__5CMpeg.cpp	ok	
@@ -2293,6 +2295,7 @@ src/new_203790/LoadStepFromBrx.c	ok
 src/new_203790/PostStepLoad.cpp	ok	
 src/new_203790/fun_00203ad0.c	ok	
 src/new_203790/fun_00203cb8.cpp	ok	
+src/new_203790/fun_00203d00.cpp	ok	
 src/new_203fc0/RotateStepToMat.c	ok	
 src/new_203fc0/TranslateStepToPos.c	ok	
 src/new_203fc0/UpdateStep.cpp	ok	
@@ -2484,6 +2487,7 @@ src/pzo-hide/AttachFlat_OnAdd.c	ok
 src/pzo-hide/AttachFlat_OnRemove.c	ok	
 src/pzo-hide/AttachFlat_PostLoad.cpp	ok	
 src/pzo-hide/Chaser_FTakeHit.cpp	ok	
+src/pzo-hide/Chaser_HandleMessage.cpp	ok	
 src/pzo-hide/Chaser_Reset.c	ok	
 src/pzo-hide/Chaser_SetState.cpp	ok	
 src/pzo-hide/Chaser_SetStateAngleRanges.cpp	ok	
@@ -2498,6 +2502,7 @@ src/pzo-hide/SwarmGroup_PlaceRiders.cpp	ok
 src/pzo-hide/SwarmGroup_UpdateTargets.cpp	ok	
 src/pzo-hide/Swarm_AbsorbTouch_file.cpp	ok	
 src/pzo-hide/Swarm_AdjustNewXp.cpp	ok	
+src/pzo-hide/Swarm_FTakeHit.cpp	ok	
 src/pzo-hide/Swarm_Init.cpp	ok	
 src/pzo-hide/Swarm_PostLoad.cpp	ok	
 src/pzo-hide/Swarm_Reset.cpp	ok	
@@ -2596,6 +2601,7 @@ src/rip/InitGlint__FP5GLINTP6VECTORfP2SO.c	ok
 src/rip/InitMatch__FP5MATCHP6VECTORfP2SO.cpp	ok	
 src/rip/InitRip__FP3RIPP6VECTORfP2SO.cpp	ok	
 src/rip/InitSmack__FP5SMACKP6VECTORfP2SO.cpp	ok	
+src/rip/LaunchMatch__FP5MATCH.cpp	ok	
 src/rip/OnRipRemoveNop.c	ok	
 src/rip/OnRipgRemove.cpp	ok	
 src/rip/PostFlyingEmit.cpp	ok	
@@ -2719,6 +2725,7 @@ src/sdk/HashTable_Resize.cpp	ok
 src/sdk/InitAlarm.c	ok	
 src/sdk/InitExecPS2.cpp	ok	
 src/sdk/InitFrameNode.cpp	ok	
+src/sdk/InitIpu.cpp	ok	
 src/sdk/InitProcNode.cpp	ok	
 src/sdk/InitSidebagNode.cpp	ok	
 src/sdk/InitVarbNode.cpp	ok	
@@ -2879,6 +2886,7 @@ src/sdk/fun_0023a668.c	ok
 src/sdk/fun_0023a6c8.c	ok	
 src/sdk/fun_0023a7f8.c	ok	
 src/sdk/fun_0023a8e8.c	ok	
+src/sdk/fun_0023a920.cpp	ok	
 src/sdk/fun_0023a9c8.cpp	ok	
 src/sdk/fun_0023aa40.cpp	ok	
 src/sdk/fun_0023aac8.cpp	ok	
@@ -2979,6 +2987,7 @@ src/sdk/fun_00250a38.c	ok
 src/sdk/fun_00250c58.cpp	ok	
 src/sdk/fun_00250e98.cpp	ok	
 src/sdk/fun_002511c8.cpp	ok	
+src/sdk/fun_002515f0.c	ok	
 src/sdk/fun_00251790.cpp	ok	
 src/sdk/fun_00251e60.cpp	ok	
 src/sdk/fun_00251fc8.cpp	ok	
@@ -3842,6 +3851,7 @@ src/tn-screen/RemoveGadgetObjLoHierarchy.cpp	ok
 src/tn-screen/tn_screen_223a10.cpp	ok	
 src/tn/CloneTn.c	ok	
 src/tn/DeactivateCptn.cpp	ok	
+src/tn/GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN.cpp	ok	
 src/tn/InitCptn.c	ok	
 src/tn/InitTn__FP2TN.cpp	ok	
 src/tn/LoadTnFromBrx.cpp	ok	

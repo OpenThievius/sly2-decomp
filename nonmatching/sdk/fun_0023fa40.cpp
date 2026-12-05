@@ -23,21 +23,20 @@ void free(void *);
 unsigned char *func_0023FA40(unsigned char *code, Machine_23FA40 *machine, Context_23FA40 *context, int *accumulator)
 {
     int values[3];
-    unsigned int opcode = *code++;
-    unsigned int index = opcode & 0x3F;
-    int delta;
+    unsigned int opcode = *code;
+    code++;
 
     if (opcode & 0x40) {
-        delta = index * context->scaleA;
-        goto add;
+        *accumulator += (opcode & 0x3F) * context->scaleA;
+        goto done;
     }
     if (opcode & 0x80) {
-        values[1] = index;
+        values[1] = opcode & 0x3F;
         code = func_0023F240(code, &values[0]);
         goto store;
     }
     if (opcode & 0xC0) {
-        values[1] = index;
+        values[1] = opcode & 0x3F;
         machine->kinds[values[1]] = 0;
         return code;
     }
@@ -47,17 +46,18 @@ unsigned char *func_0023FA40(unsigned char *code, Machine_23FA40 *machine, Conte
         code += 4;
         break;
     case 2:
-        delta = *code++;
-        goto add;
+        *accumulator += *code++;
+        break;
     case 3:
-        delta = (unsigned short)(code[1] << 8 | code[0]);
-        code += 2;
-        goto add;
+        {
+            unsigned short half = code[1] << 8 | code[0];
+            *accumulator += half;
+            code += 2;
+        }
+        break;
     case 4:
+        *accumulator += ((UnalignedWord_23FA40 *)code)->value;
         code += 4;
-        delta = ((UnalignedWord_23FA40 *)code)->value;
-    add:
-        *accumulator = *accumulator + delta;
         break;
     case 5:
         code = func_0023F240(code, &values[1]);
@@ -123,6 +123,7 @@ unsigned char *func_0023FA40(unsigned char *code, Machine_23FA40 *machine, Conte
         func_00240328();
         break;
     }
+done:
     return code;
 }
 }

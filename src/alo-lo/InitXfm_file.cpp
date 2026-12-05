@@ -137,7 +137,7 @@ extern "C" void UpdateXfmMatWorld(XFM *pxfm)
     }
 }
 
-extern "C" void ReinsertSwRoot(SW *, s32);
+extern "C" void ReinsertSwRoot(SW *, sptr);
 
 extern "C" SW B_003DD490;
 

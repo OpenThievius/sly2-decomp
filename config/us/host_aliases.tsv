@@ -297,6 +297,7 @@ address	symbol	base	class	arguments	unique
 0X1B2070	InitRov__FP3ROV	InitRov		P3ROV	1
 0X1B2A80	Reset__15CQueueOutputIop	Reset	CQueueOutputIop		1
 0X1B2FD0	FAsyncDrain__15CQueueOutputIop	FAsyncDrain	CQueueOutputIop		1
+0X1B2FD8	CbWrite__15CQueueOutputIpuiPv	CbWrite	CQueueOutputIpu	iPv	1
 0X1B3038	FAsyncDrain__15CQueueOutputIpu	FAsyncDrain	CQueueOutputIpu		1
 0X1B3040	Init__10CMpegAudio	Init	CMpegAudio		1
 0X1B3130	Reset__10CMpegAudio	Reset	CMpegAudio		1
@@ -335,6 +336,7 @@ address	symbol	base	class	arguments	unique
 0X1CFA40	RenderStuck__FP5STUCKP2CM	RenderStuck		P5STUCKP2CM	1
 0X1CFAB8	PostShrapnelEmit__FP8SHRAPNELP5EMITB	PostShrapnelEmit		P8SHRAPNELP5EMITB	1
 0X1CFCD8	InitMatch__FP5MATCHP6VECTORfP2SO	InitMatch		P5MATCHP6VECTORfP2SO	1
+0X1CFD30	LaunchMatch__FP5MATCH	LaunchMatch		P5MATCH	1
 0X1D0038	UpdateMatch__FP5MATCHf	UpdateMatch		P5MATCHf	1
 0X1D00D0	RenderMatch__FP5MATCHP2CM	RenderMatch		P5MATCHP2CM	1
 0X1D0108	InitGlint__FP5GLINTP6VECTORfP2SO	InitGlint		P5GLINTP6VECTORfP2SO	1

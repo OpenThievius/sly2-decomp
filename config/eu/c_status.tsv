@@ -2628,6 +2628,7 @@ us_address	name	other_address	pair	score	addresses
 0x1805C8	Chaser_PostLoad	0X180550	same	0	ok
 0x180638	Chaser_OnAdd	0X1805C0	same	0	ok
 0x180FF0	Chaser_AdjustNewXp	0X180F78	same	0	ok
+0x181060	Chaser_HandleMessage	0X180FE8	same	0	ok
 0x1811B8	Chaser_FTakeHit	0X181140	same	0	ok
 0x181238	Chaser_Reset	0X1811C0	same	0	ok
 0x181268	Chaser_SetState	0X1811F0	same	0	ok
@@ -2785,6 +2786,7 @@ us_address	name	other_address	pair	score	addresses
 0x18A350	func_0018A350	0X18A2D8	same	0	ok
 0x18A428	func_0018A428	0X18A3B0	same	0	ok
 0x18B2C0	UpdateJtBinocInput	0X18B248	same	0	ok
+0x18B348	func_0018B348	0X18B2D0	identical	0	ok
 0x18C060	BindJtStepAseg	0X18BFE8	same	0	ok
 0x18C120	SetJtLookats	0X18C0A8	identical	0	ok
 0x18D500	func_0018D500	0X18D488	same	0	ok
@@ -3255,6 +3257,7 @@ us_address	name	other_address	pair	score	addresses
 0x1B2DB8	CQueueOutputIop_SendToIop	0X1B3040	same	0	ok
 0x1B2EB8	CQueueOutputIop_Update	0X1B3140	same	0	ok
 0x1B2FD0	FAsyncDrain__15CQueueOutputIop	0X1B3258	gap	0	ok
+0x1B2FD8	CbWrite__15CQueueOutputIpuiPv	0X1B3260	identical	0	ok
 0x1B3038	FAsyncDrain__15CQueueOutputIpu	0X1B32C0	gap	0	ok
 0x1B3040	Init__10CMpegAudio	0X1B32C8	same	0	ok
 0x1B3130	Reset__10CMpegAudio	0X1B33B8	same	0	ok
@@ -3686,6 +3689,7 @@ us_address	name	other_address	pair	score	addresses
 0x1CFAB8	PostShrapnelEmit__FP8SHRAPNELP5EMITB	0X1CFD28	same	0	ok
 0x1CFBE0	FBounceShrapnel	0X1CFE50	same	0	ok
 0x1CFCD8	InitMatch__FP5MATCHP6VECTORfP2SO	0X1CFF48	same	0	ok
+0x1CFD30	LaunchMatch__FP5MATCH	0X1CFFA0	same	0	ok
 0x1D0038	UpdateMatch__FP5MATCHf	0X1D02A8	same	0	ok
 0x1D00D0	RenderMatch__FP5MATCHP2CM	0X1D0340	same	0	ok
 0x1D0108	InitGlint__FP5GLINTP6VECTORfP2SO	0X1D0378	same	0	ok
@@ -4579,6 +4583,7 @@ us_address	name	other_address	pair	score	addresses
 0x203A38	PostStepLoad	0X2041F8	same	0	ok
 0x203AD0	func_00203AD0	0X204290	same	0	ok
 0x203CB8	func_00203CB8	0X204478	same	0	ok
+0x203D00	func_00203D00	0X2044C0	same	0	ok
 0x203FA0	func_00203FA0	0X204760	identical	0	ok
 0x203FC0	UpdateStep	0X204780	same	0	ok
 0x2040F8	func_002040F8	0X2048B8	gap	0	ok
@@ -5619,6 +5624,7 @@ us_address	name	other_address	pair	score	addresses
 0x250C58	func_00250C58	0X2516A8	same	0	ok
 0x250E98	func_00250E98	0X2518E8	same	0	ok
 0x2511C8	func_002511C8	0X251C18	same	0	ok
+0x2515F0	func_002515F0	0X252040	same	0	ok
 0x251790	func_00251790	0X2521E0	same	0	ok
 0x251E60	func_00251E60	0X2528B0	same	0	ok
 0x251FC8	func_00251FC8	0X252A18	same	0	ok
@@ -5655,6 +5661,7 @@ us_address	name	other_address	pair	score	addresses
 0x254A70	func_00254A70	0X2554C0	same	0	ok
 0x254BC0	func_00254BC0	0X255610	identical	0	ok
 0x254C28	func_00254C28	0X255678	same	0	ok
+0x254CA0	InitIpu	0X2556F0	same	0	ok
 0x254ED8	func_00254ED8	0X255928	gap	0	ok
 0x254F00	LinkPairNode	0X255950	same	0	ok
 0x2550A0	func_002550A0	0X255AF0	same	0	ok

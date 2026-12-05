@@ -118,7 +118,7 @@ struct LO : BASIC {
 
     /* 0x10 */ struct SO *psoParent;   /* InitSo, FFilterSensorSight (followed up to the root) */
     /* 0x14 */ union {
-        s32 proot;                  /* FFilterSensorSight (compared as an id), PoxaAllocSw (a list entry) */
+        sptr proot;                 /* pointer-wide on a host (sptr is s32 on MIPS): the word is a root slot's address. FFilterSensorSight (compared as an id), PoxaAllocSw (a list entry) */
         void *prootEntry;           /* the same word as a root slot: ClonePool_RemoveLoGrfEntry looks it up in the root list */
     };
     /* 0x18 */ s32 oid; /* the object id: FLoHasOid, PostMurrayLoad (Murray slot 15) and others */

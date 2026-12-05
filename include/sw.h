@@ -123,8 +123,8 @@ struct SWSAVEVARS {
 
 struct SW : BASIC {
     /* 0x10 */ DL field_0x10; /* Sw_Construct: InitDl ibDle 0x24 */
-    u8 unknown_0x1C[0x4]; /* func_001A5448 hands out 0x10 and 0x1C as an object's two lists (an LO's are at 0x64 and 0x70): one reader, and 0x1C
-                             would overlap dlRoot as a DL */
+    /* 0x1C */ LO *ploEnd; /* func_001A5448 hands out 0x10 and 0x1C as an object's two lists (an LO's are at 0x64 and 0x70, dlChild and ploChildEnd): the
+                              second is a pointer slot, not a DL (it would overlap dlRoot); a pointer so that a host's address of it is the slot's own */
     /* 0x20 */ DL dlRoot;  /* the world's root objects: RemoveSwRoot (FFindDlEntry, RemoveDlEntry), ReinsertSwRoot (InsertDlEntryBefore), RemoveSwRootRaw (RemoveDlEntry) */
     /* 0x2C */ DL dlRootNext; /* PoxaAllocSw looks the object's proot up in it (FFindDlEntry); Sw_Construct: InitDl ibDle 0xC */
     /* 0x38 */ SL aslOid[0x200]; /* the objects hashed by id ((oid * 0x95675) & 0x1FF), linked through the word at 0x1C (InitSl ibSle 0x1C):
