@@ -127,8 +127,14 @@ struct LO : BASIC {
     /* 0x20 */ struct LO *ploNextCid;  /* the next object of the same class id: the link of SW::aslCid's lists (Sw_Construct's InitSl
                                        ibSle 0x20); func_002102A0 walks them */
     /* 0x24 */ struct LO *ploNext;     /* the next child of the same parent: func_001CB518, func_001CB5D0, func_001F3CC8. The parent's
-                                       list has ibDle 0x24 (InitSo), but this is not declared as a DLE: its prev would be 0x28,
-                                       and retail reads grfo there as 64 bits (ld 0x28 in RecalcSoLocked, func_001C4BD8) */
+                                       list has ibDle 0x24 (InitSo): the link is a DLE, its prev is the low half of grfo (0x28), declared only on a host
+                                       (ploPrevSibling), as retail reads grfo there as 64 bits (ld 0x28 in RecalcSoLocked, func_001C4BD8) */
+#ifndef __mips__
+    /* Host only: the DLE's `prev` word. Retail's is the 4 bytes at 0x28 (RemoveDlEntry stores prev at ibDle + 4 and clears it),
+       the low half of grfo, which no code reads (every grfo field sits at bit 40 or above). A host's pointers are wider, so
+       prev needs a word of its own right after ploNext (a DLE is two pointers); LO_DLE_SIBLING_OFFSET names where it starts. */
+    struct LO *ploPrevSibling;
+#endif
     /* 0x28 */ union {
         u64 grfo;                      /* RecalcSoLocked, func_001C4BD8, UpdateRip */
         struct {
@@ -156,6 +162,13 @@ struct LO : BASIC {
     };
     u8 unknown_0x44[0xC];
 };
+
+/* The ibDle of every list that links LOs through ploNext (InitSo's dlChild, Sw_Construct's field_0x10): retail's 0x24, a host's offset. */
+#ifdef __mips__
+#define LO_DLE_SIBLING_OFFSET 0x24
+#else
+#define LO_DLE_SIBLING_OFFSET ((int)__builtin_offsetof(struct LO, ploNext))
+#endif
 
 /* Retail's layout, checked by the PS2 build: a field or a size that moves fails to compile. */
 #if defined(__mips__)

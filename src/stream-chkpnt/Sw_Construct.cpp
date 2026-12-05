@@ -47,7 +47,7 @@ SW *Sw_Construct(SW *this_)
     CreateSlotheapSwAlign(&this_->field_0x413C, 0x30, 0x10, 0x10);
     CreateSlotheapSwAlign(&this_->field_0x4648, 0x40, 0x10, 0x10);
     CreateSlotheapSwAlign(&this_->field_0x4660, 0xD0, 0x10, 0x10);
-    InitDl__FP2DLi(&this_->field_0x10, 0x24);
+    InitDl__FP2DLi(&this_->field_0x10, LO_DLE_SIBLING_OFFSET);
     InitDl__FP2DLi(&this_->dlRoot, ROOT_DLE_ROOT_OFFSET);
     InitDl__FP2DLi(&this_->dlRootNext, ROOT_DLE_ROOT_NEXT_OFFSET);
     InitDl__FP2DLi(&this_->dlOxa, OXA_DLE_OFFSET);
