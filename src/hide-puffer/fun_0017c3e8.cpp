@@ -3,9 +3,9 @@
 #include "vu0inline.h"
 #include "stepguard.h"
 #include "phys.h"
-struct LINK { u8 unknown_0x0[0x10]; void *zone; };
 #include "crv.h"
 #include "goal.h"
+#include "link.h"
 struct GOAL_17C3E8 : GOAL {
     int state;
     u8 unknown_0x34[0x3C];

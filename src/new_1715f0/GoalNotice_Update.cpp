@@ -7,12 +7,12 @@
 #include "goals.h"
 #include "phys.h"
 #include "pathzone.h"
+#include "link.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
 
-struct LINK { u8 unknown_0x0[0x10]; PATHZONE *zone; }; /* the region link of a PHYS: only the zone is read here, as its other readers do */
 /* what STEPGUARD::field_0xFC4 points at: only its divisor at 0x20 is read, here */
 struct DIVISOR { u8 unknown_0x0[0x20]; float gDivisor; };
 struct TARGET { int a[4]; QW pos; };

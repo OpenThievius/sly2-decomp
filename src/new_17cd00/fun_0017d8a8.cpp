@@ -5,7 +5,7 @@
 #include "sly2.h"
 #include "sw.h"
 #include "pathzone.h"
-struct LINK { u8 unknown_0x0[0x10]; PATHZONE *zone; };
+#include "link.h"
 extern SW B_003DD490;
 extern "C" {
 QW PosLoWorld(void *);
