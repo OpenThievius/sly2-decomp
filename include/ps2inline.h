@@ -410,6 +410,13 @@ static inline u32 ReadStatusRegister(void)
     return 0;
 }
 
+/* mfc0 Count: a host has no COP0 cycle counter. Returns 0, so TickReadCount never wraps and MarkClockTick sees no elapsed ticks (it clamps the
+   frame to its 1/60 s floor); a port that wants real time supplies its own reader. */
+static inline u64 ReadCountRegister(void)
+{
+    return 0;
+}
+
 /* $gp: a host has no global pointer register and its callbacks reach their globals directly, so the switch does nothing. The saved value
    read back is 0, and writing it back does nothing either */
 static inline u32 SwapGlobalPointer(const u32 *source)
