@@ -88,7 +88,7 @@ address	name	size	file	score
 0X14A4D0	func_0014A4D0	1376	button-cd/fun_0014a4d0.c	383
 0X14C748	ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG	688	clip/ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG.c	169
 0X14CFE0	StaticInitClock	136	new_14cdb0/StaticInitClock.c	30
-0X14D240	TickReadCount	64	new_14d1d0/TickReadCount.c	10
+0X14D240	TickReadCount	64	new_14d1d0/TickReadCount.cpp	0
 0X14DA08	BuildFrustrum	360	cm_14d478/BuildFrustrum.c	88
 0X14DC58	UpdateCmMat4	936	cm_14d478/UpdateCmMat4.cpp	93
 0X14E1A8	SetCmLookAt	200	font-cm/SetCmLookAt.cpp	6

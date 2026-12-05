@@ -167,6 +167,17 @@ static inline u32 ReadStatusRegister(void)
     return value;
 }
 
+/* mfc0 Count: the COP0 count register (register 9), read into a general register. TickReadCount and StaticInitClock read it to
+   timestamp the game clock. Volatile: the hardware advances it every cycle, so each read must stay where the source put it
+   (same form as ReadStatusRegister). Computes: the cycle count in the whole 64-bit register, as mfc0 leaves it (the low 32 bits sign
+   extended): a caller masks it itself, which is the and retail's code does. */
+static inline u64 ReadCountRegister(void)
+{
+    u64 value;
+    asm volatile("mfc0 %0, $9" : "=r"(value));
+    return value;
+}
+
 /* $gp, the global pointer register. Retail never addresses data through it (-G0); Sony's libraries use it as an ordinary register to
    switch a callback's global pointer: ChangeGP saves $gp, loads the callback's own value, calls it, and restores $gp. Volatile, so that
    the saves, loads and restores stay in program order around the call; the registers are not allocated by the compiler (fixed).

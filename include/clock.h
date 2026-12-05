@@ -18,6 +18,10 @@ struct CLOCK {
     /* 0x3C */ f32 tReal;  /* the real time (the global g_2ddf0c is this field: 0x2DDED0 + 0x3C): SetJoyJoys, FReadJoy, UpdateJoyNavX/Y,
                               _MatchCodes */
     /* 0x40 */ f32 dtReal; /* the real frame length: FReadJoy divides the stick's change by it */
+    u8 unknown_0x44[0x4];
+    /* 0x48 */ s64 tickStart; /* StaticInitClock stores TickReadCount's first result */
+    /* 0x50 */ u64 tickLast;  /* the last Count read: TickReadCount compares the next read with it, StaticInitClock seeds it */
+    /* 0x58 */ s32 tickWraps; /* the wraps of the 32-bit Count: TickReadCount adds one when a read is below tickLast; the high word of its result */
 };
 
 #ifdef __cplusplus

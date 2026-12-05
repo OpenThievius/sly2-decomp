@@ -7,6 +7,7 @@
 #include "types.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#include "ps2inline.h"
 
 INCLUDE_ASM(0X14CFE0);
 
@@ -36,14 +37,14 @@ struct CLOCKTICKVIEW {
 
 extern "C" char B_002DEB30;
 
-extern "C" u64 TickReadCount(void);
+extern "C" s64 TickReadCount(CLOCK *);
 
 extern "C" void UpdatePlayTime(void *);
 
 void MarkClockTick__FP5CLOCK(CLOCK *clock, int realOnly)
 {
     CLOCKTICKVIEW *view = (CLOCKTICKVIEW *)clock;
-    u64 now = TickReadCount();
+    u64 now = TickReadCount(clock);
     u64 diff = now - view->ticks;
     float seconds = (float)diff * 3.390842e-9f;
     float hi = 0.033333335f;
@@ -96,7 +97,15 @@ void RecalcClockRate(CLOCK *pclock) {
 }
 }
 
-INCLUDE_ASM(0X14D240);
+extern "C" s64 TickReadCount(CLOCK *clock)
+{
+    u64 count = ReadCountRegister();
+    count = count & 0xFFFFFFFFUL;
+    if (count < clock->tickLast)
+        clock->tickWraps = clock->tickWraps + 1;
+    clock->tickLast = count;
+    return ((s64)clock->tickWraps << 32) | count;
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
