@@ -1,32 +1,30 @@
-typedef struct
-{
-    char pad0x18[0x18];
-    int (*fn)();
-    int *g;
-} T1;
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "types.h"
+#include "sly2.h"
+#include "ps2inline.h"
 
-typedef struct
-{
-    int x;
-    int y;
-} T2;
+typedef struct CallbackEntry { u8 unknown_0x0[0x10]; s32 argument; } CallbackEntry;
+typedef struct CallbackTable { u8 unknown_0x0[0x18]; s32 (*callback)(void *, s32 *, s32); s32 argument; u32 globalPointer; } CallbackTable;
+typedef struct CallbackOwner { u8 unknown_0x0[0x40]; CallbackTable *table; } CallbackOwner;
 
-int func_0024B6E8(T2 *a0)
+extern "C" s32 func_0024B6E8(CallbackOwner *owner)
 {
-    int r = 1;
-    if (a0)
-    {
-        T1 *p = (T1 *)(*(int **)(a0 + 4));
-        if (p)
-        {
-            if (p->fn)
-            {
-                int g = (int)((char *)p->g - (char *)p);
-                T2 *q = (T2 *)((char *)p + g * 3);
-                p->fn();
-                r = q->y;
+    CallbackTable *table;
+    s32 (*callback)(void *, s32 *, s32);
+    s32 index = 1;
+    u32 saved;
+    if (owner != 0) {
+        VECTOR vecUnused; // frame: retail has an untouched 16-byte slot at sp+0x10
+        table = owner->table;
+        if (table != 0) {
+            callback = table->callback;
+            if (callback != 0) {
+                saved = SwapGlobalPointerFromRegisterClobber(table->globalPointer);
+                callback(owner, &index, ((CallbackEntry *)((char *)table + index * 12))->argument);
+                ReadGlobalPointerClobber();
+                WriteGlobalPointerClobber(saved);
             }
         }
     }
-    return r;
+    return 1;
 }

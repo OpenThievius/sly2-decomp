@@ -938,6 +938,7 @@ address	name	size	file	whole_file	symbol
 0X11BC88	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1	108	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1
 0X11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	704	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR
 0X11BFB8	DecomposeRotateMatrix	56	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	DecomposeRotateMatrix
+0X11BFF0	DecomposeRotateMatrixEuler	308	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	DecomposeRotateMatrixEuler
 0X11C1D8	TransposeMatrix4	56	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	TransposeMatrix4
 0X11C288	func_0011C288	104	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	func_0011C288
 0X11C2F0	FInvertMatrix4__FP7MATRIX4T0	40	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	FInvertMatrix4__FP7MATRIX4T0
@@ -5043,6 +5044,7 @@ address	name	size	file	whole_file	symbol
 0X220BE8	func_00220BE8	308	new_21f188/new_21f188_220498.cpp	new_21f188/new_21f188_220498.cpp	func_00220BE8
 0X220D20	InitSharedSlotheaps_3_thunk	32	new_21f188/new_21f188_220498.cpp	new_21f188/new_21f188_220498.cpp	InitSharedSlotheaps_3_thunk
 0X220D40	UpdateStepXfWorld__FP4STEP	148	step/UpdateStepXfWorld__FP4STEP.cpp		
+0X220DD8	GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN	248	tn/GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN.cpp		
 0X220ED0	InitTn__FP2TN	180	tn/InitTn__FP2TN.cpp		
 0X220F88	RemoveTn	72	tn/RemoveTn.cpp		
 0X220FD0	LoadTnFromBrx	336	tn/LoadTnFromBrx.cpp		
@@ -5395,6 +5397,7 @@ address	name	size	file	whole_file	symbol
 0X23A6C8	func_0023A6C8	300	sdk/fun_0023a6c8.c		
 0X23A7F8	func_0023A7F8	240	sdk/fun_0023a7f8.c		
 0X23A8E8	func_0023A8E8	36	sdk/fun_0023a8e8.c		
+0X23A920	func_0023A920	168	sdk/fun_0023a920.cpp		
 0X23A9C8	func_0023A9C8	12	sdk/fun_0023a9c8.cpp		
 0X23AA40	func_0023AA40	36	sdk/fun_0023aa40.cpp		
 0X23AA98	func_0023AA98	28	unsorted/fun_0023aa98.c		

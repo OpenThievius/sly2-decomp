@@ -436,6 +436,7 @@ address	symbol	base	class	arguments	unique
 0X21F0C0	LeaveCritSect__FP8CRITSECT	LeaveCritSect		P8CRITSECT	1
 0X21F100	StartupThread__Fv	StartupThread		v	1
 0X220D40	UpdateStepXfWorld__FP4STEP	UpdateStepXfWorld		P4STEP	1
+0X220DD8	GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN	GetTnfnNose		P4TNFNP6CPDEFIP6VECTORP2TN	1
 0X220ED0	InitTn__FP2TN	InitTn		P2TN	1
 0X221178	SetTnTns__FP2TN3TNS	SetTnTns		P2TN3TNS	1
 0X221388	UpdateTn__FP2TNf	UpdateTn		P2TNf	1

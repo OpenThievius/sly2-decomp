@@ -938,6 +938,7 @@ us_address	name	other_address	pair	score	addresses
 0x11BC88	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1	0X11BC88	same	0	ok
 0x11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	0X11BCF8	same	0	ok
 0x11BFB8	DecomposeRotateMatrix	0X11BFB8	identical	0	ok
+0x11BFF0	DecomposeRotateMatrixEuler	0X11BFF0	same	0	ok
 0x11C1D8	TransposeMatrix4	0X11C1D8	identical	0	ok
 0x11C288	func_0011C288	0X11C288	identical	0	ok
 0x11C2F0	FInvertMatrix4__FP7MATRIX4T0	0X11C2F0	identical	0	ok
@@ -5043,6 +5044,7 @@ us_address	name	other_address	pair	score	addresses
 0x220BE8	func_00220BE8	0X221408	same	0	ok
 0x220D20	InitSharedSlotheaps_3_thunk	0X221540	same	0	ok
 0x220D40	UpdateStepXfWorld__FP4STEP	0X221560	same	0	ok
+0x220DD8	GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN	0X2215F8	same	0	ok
 0x220ED0	InitTn__FP2TN	0X2216F0	same	0	ok
 0x220F88	RemoveTn	0X2217A8	gap	0	ok
 0x220FD0	LoadTnFromBrx	0X2217F0	same	0	ok
@@ -5395,6 +5397,7 @@ us_address	name	other_address	pair	score	addresses
 0x23A6C8	func_0023A6C8	0X23B810	same	0	ok
 0x23A7F8	func_0023A7F8	0X23B940	same	0	ok
 0x23A8E8	func_0023A8E8	0X23BA30	same	0	ok
+0x23A920	func_0023A920	0X23BA68	same	0	ok
 0x23A9C8	func_0023A9C8	0X23BB10	gap	0	ok
 0x23AA40	func_0023AA40	0X23BB88	same	0	ok
 0x23AA98	func_0023AA98		none		

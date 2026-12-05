@@ -141,7 +141,32 @@ extern "C" QW DecomposeRotateMatrix(MATRIX3 *pmat)
     return VectorScaleX(*(QW *)&axis, scale.m_q);
 }
 
-INCLUDE_ASM(0X11BFF0);
+struct Frame_11BFF0 { QW dead[1]; };
+
+extern "C" float GLimitAbs__Fff(float, float);
+
+extern "C" float asinf(float);
+
+extern "C" QW DecomposeRotateMatrixEuler(float *pmat)
+{
+    Frame_11BFF0 frame;
+    QW result;
+    float eulY = asinf(GLimitAbs__Fff(-pmat[2], 1.0f));
+    if (eulY < 1.5706964f) {
+        if (-1.5706964f < eulY) {
+            float a = atan2f(pmat[6], pmat[10]);
+            float b = atan2f(pmat[1], pmat[0]);
+            { QW t = VectorFromFloats3(a, eulY, b); frame.dead[0] = t; result = t; }
+        } else {
+            float b = atan2f(-pmat[4], -pmat[8]);
+            { QW t = VectorFromFloats3(0.0f, eulY, b); frame.dead[0] = t; result = t; }
+        }
+    } else {
+        float b = atan2f(-pmat[4], pmat[8]);
+        { QW t = VectorFromFloats3(0.0f, eulY, b); frame.dead[0] = t; result = t; }
+    }
+    return result;
+}
 
 INCLUDE_ASM(0X11C128);
 
