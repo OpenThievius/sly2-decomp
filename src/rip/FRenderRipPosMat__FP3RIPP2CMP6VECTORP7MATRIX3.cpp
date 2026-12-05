@@ -44,7 +44,7 @@ int FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3(RIP *rip, QW pos, ROWS3 *rows)
     if (!FInsideCmFrustrum(&B_002DDF40, offset, extent.q))
         return 1;
     float t;
-    if (!FInsideCmMrd(&B_002DDF40, offset, &t, rip->palo->field_0x38))
+    if (!FInsideCmMrd(&B_002DDF40, offset, &t, rip->palo->radius))
         return 0;
     if (gScale < 0.0001f && radius < 0.0001f)
         return 1;

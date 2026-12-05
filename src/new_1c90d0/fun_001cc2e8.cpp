@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "xf.h"
 struct M4 { QW row[4]; };
 struct Aloobj { char pad0[0xC]; struct VT *vtable; };
 struct VT { char pad[0xF8]; short delta; short index; M4 *(*fn)(void *); };
@@ -14,7 +15,7 @@ struct Carry {
     char pad1[0x30 - 0x20];
     void *pasegbl;
     char pad2[0x38 - 0x34];
-    char *pxfBase;
+    XF *pxfBase;
     char pad3[0x40 - 0x3C];
     M4 matBase;
     void *pactLook;
@@ -89,7 +90,7 @@ extern "C" void func_001CC2E8(Carry *carry)
         MinimizeRange__FPFPvf_fPvffffPfT6(Carry_SDistEndCurves, &probe, &u, &sdist, 0.5f, 0.1f, 0.0f, 1.0f);
         func_001CC1F8(carry, probe.posFlat, &gblend, 0, u);
         QW rot2[3];
-        M4 inParent = ConvertXfMat(0, *(void **)(carry->pxfBase + 0xA0), rot);
+        M4 inParent = ConvertXfMat(0, carry->pxfBase->pxfParent, rot);
         rot2[0] = inParent.row[0];
         rot2[1] = inParent.row[1];
         rot2[2] = inParent.row[2];

@@ -142,7 +142,9 @@ struct LO : BASIC {
     };
     /* 0x30 */ f32 tUpdate;            /* UpdateLo (slot 16) runs HandleSpliceEvent 1 once the clock has passed it */
     /* 0x34 */ struct DCB *pdcb;       /* the object's callback table (PdcbAllocSw's result): func_001A5D98 runs its pfn(plo, pv). DCB is declared by its users */
-    /* 0x38 */ f32 field_0x38;         /* func_001F3118 (SO slot 42): set to its argument, compared with each child's */
+    /* 0x38 */ f32 radius;             /* the object's bounding radius: 1e10 until PostLoLoad's subclasses (PostCrvLoad, Pipe_PostLoLoad, AttachCrv_PostLoad)
+                                       replace it with SRadiusCrv plus a margin; FRenderRipPosMat reads it; func_001F3118 (SO slot 42) sets it to its argument
+                                       and compares it with each child's. Was field_0x38 (source:rogue-byte radius-by-readers) */
     /* 0x3C */ struct SCOPE *pscope;   /* what PloFindSwObject searches when this object is the context: RefOpFindObject,
                                        func_001241E8, func_00124578, RefOpFindNearestObject; InitCloneSets sets its 0x24 */
     /* 0x40: flags until AddSwGrfEntry enters the object in the world's table (include/sw.h), then its entry, which keeps the

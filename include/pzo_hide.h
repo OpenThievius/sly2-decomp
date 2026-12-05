@@ -55,8 +55,10 @@ struct MEMBER {
 
 /* a curve attachment: a CRV (InitCrv, CloneCrv, SMinCrv, SMaxCrv) with a MEMBER at +0x190 */
 struct ATTACHCRV {
-    u8 unknown_0x0[0xE4];
-    /* 0xE4 */ s32 closed;         /* AttachCrv_FGetWrapRange (a wrap range only when closed? it returns 0 when 0), AttachCrv_GetParam */
+    u8 unknown_0x0[0x38];
+    /* 0x38 */ f32 radius;          /* LO::radius: AttachCrv_PostLoad replaces the 1e10 InitLo left */
+    u8 unknown_0x3C[0xE4 - 0x3C];
+    /* 0xE4 */ s32 closed;        /* AttachCrv_FGetWrapRange (a wrap range only when closed? it returns 0 when 0), AttachCrv_GetParam */
     u8 unknown_0xE8[0x190 - 0xE8];
     /* 0x190 */ struct MEMBER member;
     /* 0x1B4 */ struct BYTES8 kept; /* AttachCrv_Clone */
@@ -75,7 +77,9 @@ struct ATTACHCYL {
 
 /* a flat attachment: an XFM with a MEMBER at +0xE0 */
 struct ATTACHFLAT {
-    u8 unknown_0x0[0xE0];
+    u8 unknown_0x0[0x38];
+    /* 0x38 */ f32 radius;          /* LO::radius: AttachFlat_PostLoad sets a fixed one in place of the 1e10 InitLo left */
+    u8 unknown_0x3C[0xE0 - 0x3C];
     /* 0xE0 */ struct MEMBER member;
     /* 0x104 */ struct BYTES8 kept; /* AttachFlat_Clone */
 };

@@ -8,7 +8,7 @@ extern char B_003DD490;
 extern "C" void func_001F3118(SO *pso, float value)
 {
     VECTOR vector;
-    pso->field_0x38 = value;
+    pso->radius = value;
     if (pso->field_0x140 != -1) {
         RemoveAloFromRenderTree(pso);
         AddAloToRenderTree(pso);
@@ -18,7 +18,7 @@ extern "C" void func_001F3118(SO *pso, float value)
     }
     LO *plo = (LO *)pso->dlChild.head;
     while (plo) {
-        if (value < plo->field_0x38) {
+        if (value < plo->radius) {
             plo->Slot42(value);
         }
         plo = plo->ploNext;

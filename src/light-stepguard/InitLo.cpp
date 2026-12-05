@@ -13,7 +13,7 @@ extern "C" void InitLo__FP2LO(LO *plo)
     void *pdl;
     LO **ppfirst;
     SO *pparent = plo->psoParent;
-    plo->field_0x38 = 1.0e10f;
+    plo->radius = 1.0e10f;
     u64 grf = plo->grfo;
     grf |= 0x000F000000000000UL;
     grf &= ~0x00F0000000000000UL;

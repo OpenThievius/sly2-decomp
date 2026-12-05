@@ -79,14 +79,14 @@ void func_001B5990(MURRAY *pmurray)
         float distance = LaneX(SqrtX(SquaredLengthXy(*(QW *)((char *)pmurray + 0x1720))));
         QW goal = SetVectorCylind__FP6VECTORfff(pjoy->rad + 3.1415927f,
                                                 pjoy->uStick * distance * ((PASEGA *)pmurray->field_0x1030)->scale, 0.0f);
-        *(QW *)((char *)pmurray + 0x190) = goal;
-        QW *rows = (QW *)((char *)pmurray + 0x1B0);
+        pmurray->velGoal = goal;
+        QW *rows = (QW *)&pmurray->matHeading;
         QW row0 = rows[0];
         QW row1 = rows[1];
         QW row2 = rows[2];
         QW local = RowDots(row0, row1, row2, goal);
-        *(int *)((char *)pmurray + 0x1038) = -1;
-        *(QW *)((char *)pmurray + 0x190) = local;
+        pmurray->field_0x1038 = -1;
+        pmurray->velGoal = local;
         SolvePlainBlendWeights(pmurray, (char *)pmurray + 0x16F0, *(int *)((char *)pmurray + 0x17F0));
         break;
     }

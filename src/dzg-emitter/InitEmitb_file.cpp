@@ -183,14 +183,14 @@ extern "C" void CEmitter_PostLoad(EMITTER *pemitter)
             float dx = fabsf(pbox->maxX - pbox->minX);
             float dy = fabsf(pbox->maxY - pbox->minY);
             float dz = fabsf(pbox->maxZ - pbox->minZ);
-            float r;
+            float longestSide;
             if (dy < dx && dz < dx)
-                r = dx;
+                longestSide = dx;
             else if (dz < dy)
-                r = dy;
+                longestSide = dy;
             else
-                r = dz;
-            pemitter->sRadius = r * 0.5f;
+                longestSide = dz;
+            pemitter->sRadius = longestSide * 0.5f;
         }
         if (pemitter->field_0x100 != 0) {
             if (pemitter->cMax != 0.0f)
@@ -317,11 +317,11 @@ extern "C" void ModifyEmitterParticles__FP7EMITTER(EMITTER *pemitter)
         if (pemitter->pemitb->emitpk == 0) {
             if (pemitter->pblipg != 0) {
                 for (EMITBLOCK *pblock = (EMITBLOCK *)pemitter->pblipg->dlBlips.head; pblock != 0; pblock = pblock->pnext) {
-                    s32 i = 0;
+                    s32 iparticle = 0;
                     VECTOR *avec = ((PARTBUF *)pblock)[pblock->iSlot].avec;
                     if (pblock->cparticle > 0) {
                         do {
-                            pvec = &avec[i];
+                            pvec = &avec[iparticle];
                             if (pvec->x < vecMin.x || vecMax.x < pvec->x) {
                                 vecDelta.x = (vecMin.x + GModPositive__Fff(pvec->x - vecMin.x, vecScale.x)) - pvec->x;
                                 pvec->x = pvec->x + vecDelta.x;
@@ -334,8 +334,8 @@ extern "C" void ModifyEmitterParticles__FP7EMITTER(EMITTER *pemitter)
                                 vecDelta.z = (vecMin.z + GModPositive__Fff(pvec->z - vecMin.z, vecScale.z)) - pvec->z;
                                 pvec->z = pvec->z + vecDelta.z;
                             }
-                            i++;
-                        } while (i < pblock->cparticle);
+                            iparticle++;
+                        } while (iparticle < pblock->cparticle);
                     }
                 }
             }
@@ -386,7 +386,7 @@ extern "C" void UpdateEmitter__FP7EMITTERf(EMITTER *pemitter, float dt)
                 continue;
             if (!psrc->psoParent)
                 goto LActive;
-            float radius = psrc->field_0x38 * B_002DDF40.rMrd;
+            float radius = psrc->radius * B_002DDF40.rMrd;
             QW delta = VectorSub(PosLoWorld(psrc), B_002DDF40.mat.row[3]);
             int fNear = LaneX(SquaredLength(delta)) < radius * radius;
             if (fNear)
@@ -394,7 +394,7 @@ extern "C" void UpdateEmitter__FP7EMITTERf(EMITTER *pemitter, float dt)
         }
         return;
     } else if (pemitter->psoParent) {
-        float radius = pemitter->field_0x38 * B_002DDF40.rMrd;
+        float radius = pemitter->radius * B_002DDF40.rMrd;
         QW delta = VectorSub(PosLoWorld(pemitter), B_002DDF40.mat.row[3]);
         int fFar = radius * radius < LaneX(SquaredLength(delta));
         if (fFar)
@@ -406,9 +406,9 @@ LActive:
     int cParticles = 0;
     switch (pemitter->emitk) {
     case 3: {
-        float c = pemitter->fracParticles + pemitter->rate * pemitter->svRate * ((CLOCK_159C80 *)&g_2dded0.t)->dt;
-        cParticles = (int)c;
-        pemitter->fracParticles = c - cParticles;
+        float particlesExact = pemitter->fracParticles + pemitter->rate * pemitter->svRate * ((CLOCK_159C80 *)&g_2dded0.t)->dt;
+        cParticles = (int)particlesExact;
+        pemitter->fracParticles = particlesExact - cParticles;
         if (cParticles > 1.0f) {
             int cLeft = pemitter->cParticlesLeft;
             if (cLeft >= 0) {
@@ -442,9 +442,9 @@ LActive:
         break;
     }
     case 0: {
-        float c = pemitter->fracParticles + pemitter->rate * pemitter->svRate * ((CLOCK_159C80 *)&g_2dded0.t)->dt;
-        cParticles = (int)c;
-        pemitter->fracParticles = c - cParticles;
+        float particlesExact = pemitter->fracParticles + pemitter->rate * pemitter->svRate * ((CLOCK_159C80 *)&g_2dded0.t)->dt;
+        cParticles = (int)particlesExact;
+        pemitter->fracParticles = particlesExact - cParticles;
         if (cParticles) {
             int cLeft = pemitter->cParticlesLeft;
             if (cLeft >= 0) {
@@ -930,15 +930,15 @@ extern "C" LO *PloCloneLo(LO *, void *);
 
 extern "C" void CloneExplg(EXPLG *pexplg, EXPLG *pexplgBase)
 {
-    int i = 0;
+    int iexpl = 0;
     CloneXfm(pexplg, pexplgBase);
     ALLOCREQ req;
     req.cb = pexplg->cexpl << 2;
     req.cbAlign = 0x10;
     pexplg->apexpl = (LO **)PvAllocSwCopyImpl__FiPv_15C320(&req, pexplg->apexpl);
-    while (i < pexplg->cexpl) {
-        pexplg->apexpl[i] = PloCloneLo(pexplg->apexpl[i], pexplg->psoParent);
-        i++;
+    while (iexpl < pexplg->cexpl) {
+        pexplg->apexpl[iexpl] = PloCloneLo(pexplg->apexpl[iexpl], pexplg->psoParent);
+        iexpl++;
     }
 }
 

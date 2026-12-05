@@ -38,8 +38,8 @@ extern "C" f32 RO_002C3C58;
 extern "C" void PostXfmObjectLoad(XFMOBJECT *object)
 {
     PostLoLoad();
-    if (object->field_0x38 == 1e10f) {
-        object->field_0x38 = RO_002C3C58;
+    if (object->radius == 1e10f) {
+        object->radius = RO_002C3C58;
     }
 }
 

@@ -7,100 +7,100 @@
 // source:sly1-decomp FactorSymmetricMatrix (src/main/symmetric_solve.cpp, AGPL-3.0, same maintainers), a draft that scores 0
 #include "types.h"
 
-void CroutDecomp(s32 n, f32* a, f32* l)
+void CroutDecomp(s32 dimension, f32* matrix, f32* factor)
 {
-    s32 i;
-    s32 j;
-    s32 k;
+    s32 index;
+    s32 pivot;
+    s32 inner;
     f32 sum;
 
-    if (n == 0)
+    if (dimension == 0)
     {
         return;
     }
-    for (i = 0; i < n; i++)
+    for (index = 0; index < dimension; index++)
     {
-        l[i] = a[i];
+        factor[index] = matrix[index];
     }
-    if (__builtin_fabsf(l[0]) < 1e-8f)
+    if (__builtin_fabsf(factor[0]) < 1e-8f)
     {
-        for (j = 0; j < n; j++)
+        for (pivot = 0; pivot < dimension; pivot++)
         {
-            l[j * n] = 0.0f;
+            factor[pivot * dimension] = 0.0f;
         }
     }
     else
     {
-        for (j = 1; j < n; j++)
+        for (pivot = 1; pivot < dimension; pivot++)
         {
-            l[j * n] = a[j * n] / l[0];
+            factor[pivot * dimension] = matrix[pivot * dimension] / factor[0];
         }
     }
-    for (j = 1; j < n - 1; j++)
+    for (pivot = 1; pivot < dimension - 1; pivot++)
     {
-        for (i = j; i < n; i++)
+        for (index = pivot; index < dimension; index++)
         {
             sum = 0.0f;
-            for (k = 0; k < j; k++)
+            for (inner = 0; inner < pivot; inner++)
             {
-                sum += l[i + k * n] * l[j * n + k];
+                sum += factor[index + inner * dimension] * factor[pivot * dimension + inner];
             }
-            l[j * n + i] = a[j * n + i] - sum;
+            factor[pivot * dimension + index] = matrix[pivot * dimension + index] - sum;
         }
-        if (__builtin_fabsf(l[j * n + j]) < 1e-8f)
+        if (__builtin_fabsf(factor[pivot * dimension + pivot]) < 1e-8f)
         {
-            for (k = j; k < n; k++)
+            for (inner = pivot; inner < dimension; inner++)
             {
-                l[k * n + j] = 0.0f;
+                factor[inner * dimension + pivot] = 0.0f;
             }
         }
         else
         {
-            for (k = j + 1; k < n; k++)
+            for (inner = pivot + 1; inner < dimension; inner++)
             {
                 sum = 0.0f;
-                for (i = 0; i < j; i++)
+                for (index = 0; index < pivot; index++)
                 {
-                    sum += l[j + i * n] * l[k * n + i];
+                    sum += factor[pivot + index * dimension] * factor[inner * dimension + index];
                 }
-                l[k * n + j] = (a[k * n + j] - sum) / l[j * n + j];
+                factor[inner * dimension + pivot] = (matrix[inner * dimension + pivot] - sum) / factor[pivot * dimension + pivot];
             }
         }
     }
     sum = 0.0f;
-    for (k = 0; k < n - 1; k++)
+    for (inner = 0; inner < dimension - 1; inner++)
     {
-        sum += l[(n - 1) + k * n] * l[(n - 1) * n + k];
+        sum += factor[(dimension - 1) + inner * dimension] * factor[(dimension - 1) * dimension + inner];
     }
-    l[(n - 1) * n + (n - 1)] = a[(n - 1) * n + (n - 1)] - sum;
-    if (__builtin_fabsf(l[(n - 1) * n + (n - 1)]) < 1e-8f)
+    factor[(dimension - 1) * dimension + (dimension - 1)] = matrix[(dimension - 1) * dimension + (dimension - 1)] - sum;
+    if (__builtin_fabsf(factor[(dimension - 1) * dimension + (dimension - 1)]) < 1e-8f)
     {
-        l[(n - 1) * n + (n - 1)] = 0.0f;
+        factor[(dimension - 1) * dimension + (dimension - 1)] = 0.0f;
     }
 }
 
-extern "C" void CroutSolve__FiPfN21(int n, float *a, float *b, float *x) {
-    int i;
-    int j;
+extern "C" void CroutSolve__FiPfN21(int dimension, float *factor, float *rightHandSide, float *solution) {
+    int row;
+    int column;
     float sum;
-    for (i = 0; i < n; i++) {
-        if (a[i * n + i] == 0.0f) {
-            x[i] = 0;
+    for (row = 0; row < dimension; row++) {
+        if (factor[row * dimension + row] == 0.0f) {
+            solution[row] = 0;
         } else {
             sum = 0.0f;
-            for (j = 0; j < i; j++) {
-                sum += a[j * n + i] * x[j];
+            for (column = 0; column < row; column++) {
+                sum += factor[column * dimension + row] * solution[column];
             }
-            x[i] = (b[i] - sum) / a[i * n + i];
+            solution[row] = (rightHandSide[row] - sum) / factor[row * dimension + row];
         }
     }
-    for (i = n - 2; i >= 0; i--) {
-        if (a[i * n + i] != 0.0f) {
+    for (row = dimension - 2; row >= 0; row--) {
+        if (factor[row * dimension + row] != 0.0f) {
             sum = 0.0f;
-            for (j = i + 1; j < n; j++) {
-                sum += a[j * n + i] * x[j];
+            for (column = row + 1; column < dimension; column++) {
+                sum += factor[column * dimension + row] * solution[column];
             }
-            x[i] -= sum;
+            solution[row] -= sum;
         }
     }
 }

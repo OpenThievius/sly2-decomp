@@ -16,8 +16,8 @@ void func_00183F50(ATTACHPT_183F50* attach) {
     if (attach->member.field_0x1C == 0) {
         attach->member.field_0x1C = 7;
     }
-    if (attach->field_0x38 == 1e10f) {
-        attach->field_0x38 = RO_002BE900;
+    if (attach->radius == 1e10f) {
+        attach->radius = RO_002BE900;
     }
 }
 }

@@ -53,25 +53,25 @@ INCLUDE_ASM(0X21BD18);
 extern "C" void UpdateLo(SO *);
 
 
-void func_0021C0D8(FRAGILE *s)
+void func_0021C0D8(FRAGILE *pfragile)
 {
-    UpdateLo(s);
-    float du = s->duFade;
+    UpdateLo(pfragile);
+    float du = pfragile->duFade;
     if (du != 0.0f) {
-        float u = s->uFade + g_2dded0.dt * du;
-        s->uFade = u;
-        if (u <= 0.0f) {
-            s->uFade = 0.0f;
-            s->duFade = 0.0f;
+        float uFadeNew = pfragile->uFade + g_2dded0.dt * du;
+        pfragile->uFade = uFadeNew;
+        if (uFadeNew <= 0.0f) {
+            pfragile->uFade = 0.0f;
+            pfragile->duFade = 0.0f;
         } else {
-            if (u >= 1.0f) {
-                s->uFade = 1.0f;
-                s->duFade = 0.0f;
+            if (uFadeNew >= 1.0f) {
+                pfragile->uFade = 1.0f;
+                pfragile->duFade = 0.0f;
             }
         }
     }
-    if (s->uFade <= 0.0f && s->duFade <= 0.0f && s->cRec >= s->cIdle) {
-        s->Remove();
+    if (pfragile->uFade <= 0.0f && pfragile->duFade <= 0.0f && pfragile->cRec >= pfragile->cIdle) {
+        pfragile->Remove();
     }
 }
 
@@ -95,14 +95,14 @@ extern "C" float Vec4_GetZ(VECTOR *);
 
 void func_0021C5F8(SO_21C5F8 *so, QW center)
 {
-    VECTOR v;
+    VECTOR vecCenter;
     for (NODE *node = so->first; node != 0; node = node->next) {
         int index = (int)(node->glob - so->globs);
         CENTER *entry = (CENTER *)(index * sizeof(CENTER) + (uptr)so->centers);
-        *(QW *)&v = center;
-        float x = func_00259D98(&v);
-        float y = Vec4_GetY(&v);
-        float z = Vec4_GetZ(&v);
+        *(QW *)&vecCenter = center;
+        float x = func_00259D98(&vecCenter);
+        float y = Vec4_GetY(&vecCenter);
+        float z = Vec4_GetZ(&vecCenter);
         entry->x = x;
         entry->y = y;
         entry->z = z;
