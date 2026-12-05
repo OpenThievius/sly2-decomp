@@ -50,7 +50,7 @@ extern "C" void AddAloToRenderTree(SO *pso)
     QW posCenter = TransformPoint(center, row0, row1, row2, row3);
     mat.row[3] = row3;
     float scale = GMaxAxisScale(&mat);
-    RTE *prte = AddSphereToRenderTree(&B_003DD490, posCenter, ((u8 *)pso)[0x2D], scale * pso->globset.radius, pso->field_0x38);
+    RTE *prte = AddSphereToRenderTree(&B_003DD490, posCenter, ((u8 *)pso)[0x2D], scale * pso->globset.radius, pso->radius);
     ((SORENDER *)pso)->prte = prte;
     if (prte != 0) {
         prte->bits.kind = 4;
