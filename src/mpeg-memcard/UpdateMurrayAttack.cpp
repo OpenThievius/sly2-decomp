@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "murray.h"
-
-/* The controller as UpdateMurrayAttack reads it: the stick value at 0x1C. */
-struct JOY {
-    u8 unknown_0x0[0x1C];
-    /* 0x1C */ f32 field_0x1C;
-};
+#include "joy.h"
 
 extern "C" {
 int FAsegaGone(void *pasega);
@@ -30,7 +25,7 @@ void UpdateMurrayAttack(MURRAY *pmurray)
                 if (FMurrayAttackCanChain(pmurray) && FButtonPressedWithin(pmurray->pjoy, 0x80, 0.25f)) {
                     SetMurrayAttackState(pmurray, pmurray->field_0x1810 == 0);
                 } else if ((!FMurrayAttackCanChain(pmurray) || !FMurrayTryGrabGuard(pmurray)) && pmurray->field_0x181C != 0
-                           && pmurray->pjoy->field_0x1C > 0.0f) {
+                           && pmurray->pjoy->uStick > 0.0f) {
                     EndMurrayAttack(pmurray);
                 }
                 break;
@@ -39,7 +34,7 @@ void UpdateMurrayAttack(MURRAY *pmurray)
                 if (FMurrayAttackCanChain(pmurray) && FButtonPressedWithin(pmurray->pjoy, 0x10, 0.25f)) {
                     SetMurrayAttackState(pmurray, pmurray->field_0x1810 == 2 ? 3 : 2);
                 } else if ((!FMurrayAttackCanChain(pmurray) || !FMurrayTryGrabGuard(pmurray)) && pmurray->field_0x181C != 0
-                           && pmurray->pjoy->field_0x1C > 0.0f) {
+                           && pmurray->pjoy->uStick > 0.0f) {
                     EndMurrayAttack(pmurray);
                 }
                 break;

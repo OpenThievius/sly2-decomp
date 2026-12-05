@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-struct JOY { char pad[0x18]; float radHeading; };
 #include "sly2.h"
 #include "jt.h"
 #include "cm.h"
@@ -7,11 +6,11 @@ struct JOY { char pad[0x18]; float radHeading; };
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "clock.h"
+#include "joy.h"
 
 union VU_SCALE { QW q; VECTOR v; };
 
 struct GLOWXF { char pad[0x20]; VECTOR rgba; };
-struct LM { float lo; float hi; };
 struct COEFFS { float c0, c1, c2; };
 struct GLOWSO { char pad[0x60]; GLOWXF *pxf; };
 struct GLOWLO { char pad[0xA8]; GLOWSO *pso; };
@@ -47,12 +46,12 @@ static inline float Quadratic(COEFFS *pcoeffs, float u)
 
 static inline float GLimitLm(LM *plm, float g)
 {
-    float lo = plm->lo;
-    float hi = plm->hi;
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
+    float gMin = plm->gMin;
+    float gMax = plm->gMax;
+    if (g < gMin)
+        return gMin;
+    if (gMax < g)
+        return gMax;
     return g;
 }
 void FixStepAngularVelocity(STEP *);
@@ -162,14 +161,14 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
         SetStepRadTarget(pzap->pjt, RadYawSo(pzap->pjt));
         if (state == 12)
             grf = 0x21;
-        pzap->pjt->pjoy->radHeading = pzap->pjt->radHeading;
+        pzap->pjt->pjoy->radStick = pzap->pjt->radHeading;
         paseg = pzap->aaseg[state];
         break;
     case 1:
     case 2:
         grf = 0;
         SetStepRadTarget(pzap->pjt, RadYawSo(pzap->pjt));
-        pzap->pjt->pjoy->radHeading = pzap->pjt->radHeading;
+        pzap->pjt->pjoy->radStick = pzap->pjt->radHeading;
         paseg = pzap->aaseg[state];
         break;
     }
