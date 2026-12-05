@@ -3,9 +3,9 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "goal.h"
+#include "sly.h"
 union VU_DIR { QW q; VECTOR v; };
 struct LO_TARGET { char pad[0x330]; int fBlocked; };
-struct STEP_1467A0 { char pad_0[0x2DC]; int mode2DC; float t2E0; };
 struct GOAL_1467A0 : GOAL {
     int state;
     float tState;
@@ -29,7 +29,7 @@ extern "C" void func_001467A0(GOAL_1467A0 *pgoal)
     func_001EEF98(pgoal);
     if (pgoal->state == -1)
         return;
-    if (*(int *)((char *)pgoal->pstep + 0xDF4) != -1 || !FIsLoInWorld(pgoal->ptarget) || pgoal->ptarget->fBlocked != 0) {
+    if (((JT *)pgoal->pstep)->zapState != -1 || !FIsLoInWorld(pgoal->ptarget) || pgoal->ptarget->fBlocked != 0) {
         func_00146E18(pgoal, -1);
         return;
     }
@@ -67,15 +67,15 @@ extern "C" void func_001467A0(GOAL_1467A0 *pgoal)
                 func_00146E18(pgoal, 0);
             break;
         case 2:
-            if (*(int *)((char *)pgoal->pstep + 0x18D8) == -1 && g_2dded0.t - pgoal->tState > 0.1f)
+            if (((SLY *)pgoal->pstep)->jtcs == -1 && g_2dded0.t - pgoal->tState > 0.1f)
                 func_00146E18(pgoal, -1);
             break;
         case 3:
             if (g_2dded0.t - pgoal->tState > 0.1f) {
-                STEP_1467A0 *pstep = (STEP_1467A0 *)pgoal->pstep;
-                if (pstep->mode2DC != -1) {
-                    if (pstep->mode2DC == 1) {
-                        if (D_002BD370 < g_2dded0.t - pstep->t2E0)
+                JT *pstep = (JT *)pgoal->pstep;
+                if (pstep->jmpState != -1) {
+                    if (pstep->jmpState == 1) {
+                        if (D_002BD370 < g_2dded0.t - pstep->tJmpState)
                             func_00146E18(pgoal, 4);
                     }
                 } else {
@@ -84,7 +84,7 @@ extern "C" void func_001467A0(GOAL_1467A0 *pgoal)
             }
             break;
         case 4:
-            if (g_2dded0.t - pgoal->tState > 0.1f && *(int *)((char *)pgoal->pstep + 0x18C8) != 0xD)
+            if (g_2dded0.t - pgoal->tState > 0.1f && ((SLY *)pgoal->pstep)->jts != 0xD)
                 func_00146E18(pgoal, -1);
             break;
         }
