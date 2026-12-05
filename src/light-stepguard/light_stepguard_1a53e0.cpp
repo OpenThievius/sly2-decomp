@@ -717,7 +717,7 @@ void CLo_Clone(LO *plo, LO *ploBase)
         func_00259A88(phandles->pframe);
     }
 
-    plo->field_0x38 = ploBase->field_0x38;
+    plo->radius = ploBase->radius;
 
     GRFO_1A6730 *pgrfo = (GRFO_1A6730 *)&plo->grfo;
     GRFO_1A6730 *pgrfoBase = (GRFO_1A6730 *)&ploBase->grfo;
@@ -822,7 +822,7 @@ extern "C" s32 ReinsertSwRoot(s32 *, s32);
 extern "C" s32 B_003DD490_1A6C48;
 
 extern "C" void func_001A6C48(LO *lo, f32 value) {
-    lo->field_0x38 = value;
+    lo->radius = value;
     if (lo->psoParent == 0 && ((s32)(lo->grfo >> 0x3C) & 1)) {
         ReinsertSwRoot(&B_003DD490_1A6C48, lo->proot);
     }

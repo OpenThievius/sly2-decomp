@@ -386,7 +386,7 @@ extern "C" void UpdateEmitter__FP7EMITTERf(EMITTER *pemitter, float dt)
                 continue;
             if (!psrc->psoParent)
                 goto LActive;
-            float radius = psrc->field_0x38 * B_002DDF40.rMrd;
+            float radius = psrc->radius * B_002DDF40.rMrd;
             QW delta = VectorSub(PosLoWorld(psrc), B_002DDF40.mat.row[3]);
             int fNear = LaneX(SquaredLength(delta)) < radius * radius;
             if (fNear)
@@ -394,7 +394,7 @@ extern "C" void UpdateEmitter__FP7EMITTERf(EMITTER *pemitter, float dt)
         }
         return;
     } else if (pemitter->psoParent) {
-        float radius = pemitter->field_0x38 * B_002DDF40.rMrd;
+        float radius = pemitter->radius * B_002DDF40.rMrd;
         QW delta = VectorSub(PosLoWorld(pemitter), B_002DDF40.mat.row[3]);
         int fFar = radius * radius < LaneX(SquaredLength(delta));
         if (fFar)

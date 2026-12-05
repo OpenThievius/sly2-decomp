@@ -12,12 +12,12 @@
 /* LO (lo.h): the word SubscribeBlipgObject copies */
 struct LOVIEW {
     u8 unknown_0x0[0x38];
-    /* 0x38 */ f32 field_0x38; /* LO::field_0x38 */
+    /* 0x38 */ f32 radius; /* LO::radius */
 };
 
 struct BLIPGVIEW {
     u8 unknown_0x0[0x38];
-    /* 0x38 */ f32 field_0x38;              /* LO::field_0x38: SubscribeBlipgObject copies the subscribed object's */
+    /* 0x38 */ f32 radius;                  /* LO::radius: SubscribeBlipgObject copies the subscribed object's */
     u8 unknown_0x3C[0xA4];
     /* 0xE0 */ struct LOVIEW *ploSource;    /* SubscribeBlipgObject: the subscribed object (class 29 and up) */
     u8 unknown_0xE4[0x364];

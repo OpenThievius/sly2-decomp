@@ -8,6 +8,6 @@ void SubscribeBlipgObject__FP5BLIPGP2LO(struct BLIPGVIEW *pblipg, struct LOVIEW 
     SubscribeLoObject(pblipg, plo);
     if (FIsBasicDerivedFrom(plo, 0x1D) != 0) {
         pblipg->ploSource = plo;
-        pblipg->field_0x38 = plo->field_0x38;
+        pblipg->radius = plo->radius;
     }
 }

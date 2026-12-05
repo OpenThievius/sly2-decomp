@@ -41,8 +41,8 @@ extern "C" f32 RO_002C40C0;
 
 extern "C" void func_0021D2C8(TARGET *object) {
     PostLoLoad();
-    if (object->field_0x38 == 1e10f) {
-        object->field_0x38 = object->field_0xEC + RO_002C40C0;
+    if (object->radius == 1e10f) {
+        object->radius = object->field_0xEC + RO_002C40C0;
     }
 }
 
