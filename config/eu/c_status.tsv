@@ -5416,6 +5416,7 @@ us_address	name	other_address	pair	score	addresses
 0x23AAC8	func_0023AAC8		none		
 0x23AD70	func_0023AD70		none		
 0x23AE20	func_0023AE20		none		
+0x23AE70	func_0023AE70		none		
 0x23AFA8	func_0023AFA8		none		
 0x23AFE8	func_0023AFE8		none		
 0x23B238	func_0023B238	0X23BBF8	identical	0	ok
@@ -5539,6 +5540,7 @@ us_address	name	other_address	pair	score	addresses
 0x243EF0	sceMcOpen	0X244938	same	0	ok
 0x244018	sceMcMkdir	0X244A60	same	0	ok
 0x244050	sceMcClose	0X244A98	same	0	ok
+0x244110	func_00244110	0X244B58	same	0	ok
 0x2441C0	sceMcRead	0X244C08	same	0	ok
 0x2442D8	sceMcWrite	0X244D20	same	0	ok
 0x244450	sceMcSync	0X244E98	same	0	ok

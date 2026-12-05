@@ -5416,6 +5416,7 @@ address	name	size	file	whole_file	symbol
 0X23AAC8	func_0023AAC8	24	sdk/fun_0023aac8.cpp		
 0X23AD70	func_0023AD70	52	sdk/fun_0023ad70.cpp		
 0X23AE20	func_0023AE20	76	sdk/fun_0023ae20.c		
+0X23AE70	func_0023AE70	308	sdk/fun_0023ae70.cpp		
 0X23AFA8	func_0023AFA8	60	sdk/fun_0023afa8.c		
 0X23AFE8	func_0023AFE8	60	sdk/fun_0023afe8.c		
 0X23B238	func_0023B238	56	unsorted/fun_0023b238.cpp		
@@ -5539,6 +5540,7 @@ address	name	size	file	whole_file	symbol
 0X243EF0	sceMcOpen	296	sdk/sceMcOpen.cpp		
 0X244018	sceMcMkdir	52	sdk/sceMcMkdir.cpp		
 0X244050	sceMcClose	188	sdk/sceMcClose.cpp		
+0X244110	func_00244110	176	unsorted/fun_00244110.c		
 0X2441C0	sceMcRead	276	sdk/sceMcRead.cpp		
 0X2442D8	sceMcWrite	376	sdk/sceMcWrite.c		
 0X244450	sceMcSync	196	sdk/sceMcSync.cpp		
