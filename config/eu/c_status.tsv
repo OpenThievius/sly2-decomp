@@ -2654,6 +2654,7 @@ us_address	name	other_address	pair	score	addresses
 0x182700	Swarm_AdjustNewXp	0X182688	same	0	ok
 0x182778	func_00182778	0X182700	gap	0	ok
 0x182780	Swarm_UpdateBounds	0X182708	same	0	ok
+0x1828A8	Swarm_FTakeHit	0X182830	same	0	ok
 0x1829D8	Swarm_AbsorbTouch	0X182960	same	0	ok
 0x182AB8	Swarm_AddGroup	0X182A40	same	0	ok
 0x182B18	StaticInitSlotheapsSwarm_182b18	0X182AA0	same	0	ok

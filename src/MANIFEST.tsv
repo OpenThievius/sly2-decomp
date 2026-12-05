@@ -2654,6 +2654,7 @@ address	name	size	file	whole_file	symbol
 0X182700	Swarm_AdjustNewXp	116	pzo-hide/Swarm_AdjustNewXp.cpp		
 0X182778	func_00182778	8	pzo-hide/fun_00182778.c		
 0X182780	Swarm_UpdateBounds	140	pzo-hide/Swarm_UpdateBounds.cpp		
+0X1828A8	Swarm_FTakeHit	300	pzo-hide/Swarm_FTakeHit.cpp		
 0X1829D8	Swarm_AbsorbTouch	224	pzo-hide/Swarm_AbsorbTouch_file.cpp	pzo-hide/Swarm_AbsorbTouch_file.cpp	Swarm_AbsorbTouch
 0X182AB8	Swarm_AddGroup	92	pzo-hide/Swarm_AbsorbTouch_file.cpp	pzo-hide/Swarm_AbsorbTouch_file.cpp	Swarm_AddGroup
 0X182B18	StaticInitSlotheapsSwarm_182b18	308	pzo-hide/Swarm_AbsorbTouch_file.cpp	pzo-hide/Swarm_AbsorbTouch_file.cpp	StaticInitSlotheapsSwarm_182b18

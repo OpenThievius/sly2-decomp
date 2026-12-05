@@ -6681,6 +6681,7 @@ GetBentleySaveRoot__Fv = 0x00136CB0; // source:provisional alias-of:GetBentleySa
 RO_STR_002A4EF0 = 0x002A4EF0; // source:provisional
 GetBentleySaveRoot__F0 = 0x00136CB0; // source:provisional alias-of:GetBentleySaveRoot
 D_FLT_002BE87C = 0x002BE87C; // source:provisional
+D_FLT_002BE8A8 = 0x002BE8A8; // source:provisional
 CFramePtr_Construct = 0x00257038; // source:provisional alias-of:func_00257038
 VarbPtr_Construct__FPvPi = 0x00257430; // source:provisional alias-of:func_00257430
 SidebagPtr_Construct = 0x00257E68; // source:provisional alias-of:func_00257E68

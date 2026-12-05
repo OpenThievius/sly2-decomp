@@ -189,7 +189,6 @@ address	name	size	file	score
 0X181F60	Swarm_Update	608	pzo-hide/Swarm_Update.c	134
 0X1821C0	Swarm_Render	520	pzo-hide/Swarm_Render.c	160
 0X1823C8	Swarm_AddSoCustomXps	824	pzo-hide/Swarm_AddSoCustomXps.cpp	17
-0X1828A8	Swarm_FTakeHit	304	pzo-hide/Swarm_FTakeHit.cpp	1
 0X1830D8	AttachCrv_GetPosFromParam	320	pzo-hide/AttachCrv_GetPosFromParam.c	79
 0X183218	AttachCrv_GetRandomPos	296	pzo-hide/AttachCrv_GetRandomPos.c	66
 0X1834D0	AttachCyl_GetParam	112	pzo-hide/AttachCyl_GetParam.c	20
