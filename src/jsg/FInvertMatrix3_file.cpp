@@ -154,16 +154,16 @@ extern "C" QW DecomposeRotateMatrixEuler(float *pmat)
     float eulY = asinf(GLimitAbs__Fff(-pmat[2], 1.0f));
     if (eulY < 1.5706964f) {
         if (-1.5706964f < eulY) {
-            float a = atan2f(pmat[6], pmat[10]);
-            float b = atan2f(pmat[1], pmat[0]);
-            { QW t = VectorFromFloats3(a, eulY, b); frame.dead[0] = t; result = t; }
+            float eulX = atan2f(pmat[6], pmat[10]);
+            float eulZ = atan2f(pmat[1], pmat[0]);
+            { QW eulerVector = VectorFromFloats3(eulX, eulY, eulZ); frame.dead[0] = eulerVector; result = eulerVector; }
         } else {
-            float b = atan2f(-pmat[4], -pmat[8]);
-            { QW t = VectorFromFloats3(0.0f, eulY, b); frame.dead[0] = t; result = t; }
+            float eulZ = atan2f(-pmat[4], -pmat[8]);
+            { QW eulerVector = VectorFromFloats3(0.0f, eulY, eulZ); frame.dead[0] = eulerVector; result = eulerVector; }
         }
     } else {
-        float b = atan2f(-pmat[4], pmat[8]);
-        { QW t = VectorFromFloats3(0.0f, eulY, b); frame.dead[0] = t; result = t; }
+        float eulZ = atan2f(-pmat[4], pmat[8]);
+        { QW eulerVector = VectorFromFloats3(0.0f, eulY, eulZ); frame.dead[0] = eulerVector; result = eulerVector; }
     }
     return result;
 }
