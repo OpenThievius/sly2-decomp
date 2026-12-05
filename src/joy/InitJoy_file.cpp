@@ -65,74 +65,74 @@ extern "C" void UpdateJoy__FP3JOY(JOY *self) {
         return;
     }
     s32 ready = 0;
-    s32 r = func_00243388(self->port, self->slot);
-    if (r == 6 || r == 2) {
+    s32 padStatus = func_00243388(self->port, self->slot);
+    if (padStatus == 6 || padStatus == 2) {
         ready = 1;
     }
-    s32 cur = self->joyk;
-    if (self->joys != 3 && cur != 0 && 2.0f <= g_2dded0.tReal - self->tJoys) {
-        r = 0;
+    s32 currentJoyk = self->joyk;
+    if (self->joys != 3 && currentJoyk != 0 && 2.0f <= g_2dded0.tReal - self->tJoys) {
+        padStatus = 0;
     }
-    if (cur != 0 && r == 0) {
+    if (currentJoyk != 0 && padStatus == 0) {
         SetJoyJoys__FP3JOY4JOYS4JOYK(self, 1, 0);
     }
     if (!ready) {
         return;
     }
     s32 two = 2;
-    s32 mode = self->joys;
-    s32 n = self->joyk;
-    switch (mode) {
+    s32 nextJoys = self->joys;
+    s32 nextJoyk = self->joyk;
+    switch (nextJoys) {
     case 1:
-        switch (n) {
+        switch (nextJoyk) {
         case 0: {
-            s32 a = scePadInfoMode(self->port, self->slot, 1, 0);
-            if (a != 0) {
-                s32 b = scePadInfoMode(self->port, self->slot, 2, 0);
-                if (b > 0) {
-                    a = b;
+            s32 firstMode = scePadInfoMode(self->port, self->slot, 1, 0);
+            if (firstMode != 0) {
+                s32 secondMode = scePadInfoMode(self->port, self->slot, 2, 0);
+                if (secondMode > 0) {
+                    firstMode = secondMode;
                 }
-                if (a == 4 || a == 7) {
-                    n = 1;
-                    mode = 3;
-                    if (b != 0) {
-                        mode = n;
+                if (firstMode == 4 || firstMode == 7) {
+                    nextJoyk = 1;
+                    nextJoys = 3;
+                    if (secondMode != 0) {
+                        nextJoys = nextJoyk;
                     }
                 }
             }
             break;
         }
         case 1:
-            mode = (scePadSetMainMode(self->port, self->slot, 1, 3) == 1) ? two : n;
+            nextJoys = (scePadSetMainMode(self->port, self->slot, 1, 3) == 1) ? two : nextJoyk;
             break;
         case 2: {
             s32 count = scePadInfoAct(self->port, self->slot, -1, 0);
-            if (count != n
-                || scePadInfoAct(self->port, self->slot, 0, 1) != mode
-                || scePadInfoAct(self->port, self->slot, 0, 2) != n
+            if (count != nextJoyk
+                || scePadInfoAct(self->port, self->slot, 0, 1) != nextJoys
+                || scePadInfoAct(self->port, self->slot, 0, 2) != nextJoyk
                 || scePadInfoAct(self->port, self->slot, 0, 3) != 0
-                || scePadInfoAct(self->port, self->slot, 1, 1) != mode
-                || scePadInfoAct(self->port, self->slot, 1, 2) != mode
-                || scePadInfoAct(self->port, self->slot, 1, 3) != mode) {
-                mode = 3;
+                || scePadInfoAct(self->port, self->slot, 1, 1) != nextJoys
+                || scePadInfoAct(self->port, self->slot, 1, 2) != nextJoys
+                || scePadInfoAct(self->port, self->slot, 1, 3) != nextJoys) {
+                nextJoys = 3;
                 break;
             }
             memset(buf, 0xFF, 6);
-            for (s32 i = 0; i < count; i++) {
-                buf[i] = i;
+            for (s32 actuatorIndex = 0; actuatorIndex < count; actuatorIndex++) {
+                buf[actuatorIndex] = actuatorIndex;
             }
             if (scePadSetActAlign(self->port, self->slot, buf) == 1) {
-                mode = 2;
+                nextJoys = 2;
             }
             break;
         }
         case 3:
-            if (scePadInfoPressMode(self->port, self->slot) != mode) {
-                mode = 3;
+            if (scePadInfoPressMode(self->port, self->slot) != nextJoys) {
+                nextJoys = 3;
                 break;
             }
             if (scePadEnterPressMode(self->port, self->slot) == 1) {
-                mode = two;
+                nextJoys = two;
             }
             break;
         }
@@ -142,29 +142,29 @@ extern "C" void UpdateJoy__FP3JOY(JOY *self) {
         case 0:
             switch (self->joyk) {
             case 1:
-                n = 2;
-                mode = 1;
+                nextJoyk = 2;
+                nextJoys = 1;
                 break;
             case 2:
-                n = 3;
-                mode = 1;
+                nextJoyk = 3;
+                nextJoys = 1;
                 break;
             case 3:
-                n = 4;
-                mode = 3;
+                nextJoyk = 4;
+                nextJoys = 3;
                 break;
             default:
-                n = 0;
+                nextJoyk = 0;
                 break;
             }
             break;
         case 1:
-            mode = 1;
+            nextJoys = 1;
             break;
         case 2:
             break;
         default:
-            n = 0;
+            nextJoyk = 0;
             break;
         }
         break;
@@ -174,12 +174,12 @@ extern "C" void UpdateJoy__FP3JOY(JOY *self) {
                 UpdateRumble__FP6RUMBLE(&self->rumble);
             }
         } else {
-            mode = 1;
-            n = 0;
+            nextJoys = 1;
+            nextJoyk = 0;
         }
         break;
     }
-    SetJoyJoys__FP3JOY4JOYS4JOYK(self, mode, n);
+    SetJoyJoys__FP3JOY4JOYS4JOYK(self, nextJoys, nextJoyk);
 }
 
 // Retail: the four running pointers of the reset loop (0x1084, 0x1050, 0x1088, 0x1054, stride 8) are set up after the
@@ -351,8 +351,8 @@ extern "C" void func_00187E78(JOY *joy)
 
 extern "C" s32 UpdateJoyNavX(JOY *self)
 {
-    float c;
-    float base;
+    float interval;
+    float baseTime;
     if (self->dirNavX == 0) {
         s32 pressed = FJoyButtonPressed(self, 0xA000);
         if (pressed & 0x8000) {
@@ -360,9 +360,9 @@ extern "C" s32 UpdateJoyNavX(JOY *self)
         } else if (pressed & 0x2000) {
             self->dirNavX = 1;
         } else if (0.8f <= self->uStickLeft) {
-            float a = fabsf(self->xStick);
-            float b = fabsf(self->yStick);
-            if (b < a) {
+            float alongMagnitude = fabsf(self->xStick);
+            float acrossMagnitude = fabsf(self->yStick);
+            if (acrossMagnitude < alongMagnitude) {
                 if (self->xStick < 0.0f) {
                     self->dirNavX = -1;
                 } else {
@@ -372,62 +372,62 @@ extern "C" s32 UpdateJoyNavX(JOY *self)
         }
         if (self->dirNavX == 0)
             goto done;
-        c = 0.3333f;
-        self->dtNavX = c;
-        base = g_2dded0.tReal;
+        interval = 0.3333f;
+        self->dtNavX = interval;
+        baseTime = g_2dded0.tReal;
     } else {
-        s32 v1 = 0;
+        s32 stillHeld = 0;
         if (self->dirNavX < 0) {
             if (self->grfbtnLatest & 0x8000) {
-                v1 = 1;
+                stillHeld = 1;
             } else if (0.25f <= self->uStickLeft) {
-                float a = fabsf(self->xStick);
-                float b = fabsf(self->yStick);
-                if (b < a) {
-                    if (self->xStick < 0.0f) v1 = 1;
+                float alongMagnitude = fabsf(self->xStick);
+                float acrossMagnitude = fabsf(self->yStick);
+                if (acrossMagnitude < alongMagnitude) {
+                    if (self->xStick < 0.0f) stillHeld = 1;
                 }
             }
         } else {
             if (self->grfbtnLatest & 0x2000) {
-                v1 = 1;
+                stillHeld = 1;
             } else if (0.25f <= self->uStickLeft) {
-                float a = fabsf(self->xStick);
-                float b = fabsf(self->yStick);
-                if (b < a) {
-                    if (0.0f < self->xStick) v1 = 1;
+                float alongMagnitude = fabsf(self->xStick);
+                float acrossMagnitude = fabsf(self->yStick);
+                if (acrossMagnitude < alongMagnitude) {
+                    if (0.0f < self->xStick) stillHeld = 1;
                 }
             }
         }
-        if (v1 == 0) {
+        if (stillHeld == 0) {
             self->dirNavX = 0;
             goto done;
         }
         if (self->tNavX <= g_2dded0.tReal) {
-            float lo = 0.1f;
-            float hi = 0.3333f;
-            float t = (self->dtNavX + self->dtNavX) * 0.33333334f;
-            if (t < lo) {
-                c = lo;
-            } else if (hi < t) {
-                c = hi;
+            float minimumInterval = 0.1f;
+            float maximumInterval = 0.3333f;
+            float scaledInterval = (self->dtNavX + self->dtNavX) * 0.33333334f;
+            if (scaledInterval < minimumInterval) {
+                interval = minimumInterval;
+            } else if (maximumInterval < scaledInterval) {
+                interval = maximumInterval;
             } else {
-                c = t;
+                interval = scaledInterval;
             }
-            self->dtNavX = c;
-            base = g_2dded0.tReal;
+            self->dtNavX = interval;
+            baseTime = g_2dded0.tReal;
         } else {
             return 0;
         }
     }
-    self->tNavX = base + c;
+    self->tNavX = baseTime + interval;
 done:
     return self->dirNavX;
 }
 
 extern "C" s32 UpdateJoyNavY(JOY *self)
 {
-    float c;
-    float base;
+    float interval;
+    float baseTime;
     if (self->dirNavY == 0) {
         s32 pressed = FJoyButtonPressed(self, 0x5000);
         if (pressed & 0x1000) {
@@ -435,9 +435,9 @@ extern "C" s32 UpdateJoyNavY(JOY *self)
         } else if (pressed & 0x4000) {
             self->dirNavY = 1;
         } else if (0.8f <= self->uStickLeft) {
-            float a = fabsf(self->yStick);
-            float b = fabsf(self->xStick);
-            if (b < a) {
+            float alongMagnitude = fabsf(self->yStick);
+            float acrossMagnitude = fabsf(self->xStick);
+            if (acrossMagnitude < alongMagnitude) {
                 if (0.0f < self->yStick) {
                     self->dirNavY = -1;
                 } else {
@@ -447,54 +447,54 @@ extern "C" s32 UpdateJoyNavY(JOY *self)
         }
         if (self->dirNavY == 0)
             goto done;
-        c = 0.3333f;
-        self->dtNavY = c;
-        base = g_2dded0.tReal;
+        interval = 0.3333f;
+        self->dtNavY = interval;
+        baseTime = g_2dded0.tReal;
     } else {
-        s32 v1 = 0;
+        s32 stillHeld = 0;
         if (self->dirNavY < 0) {
             if (self->grfbtnLatest & 0x1000) {
-                v1 = 1;
+                stillHeld = 1;
             } else if (0.25f <= self->uStickLeft) {
-                float a = fabsf(self->yStick);
-                float b = fabsf(self->xStick);
-                if (b < a) {
-                    if (0.0f < self->yStick) v1 = 1;
+                float alongMagnitude = fabsf(self->yStick);
+                float acrossMagnitude = fabsf(self->xStick);
+                if (acrossMagnitude < alongMagnitude) {
+                    if (0.0f < self->yStick) stillHeld = 1;
                 }
             }
         } else {
             if (self->grfbtnLatest & 0x4000) {
-                v1 = 1;
+                stillHeld = 1;
             } else if (0.25f <= self->uStickLeft) {
-                float a = fabsf(self->yStick);
-                float b = fabsf(self->xStick);
-                if (b < a) {
-                    if (self->yStick < 0.0f) v1 = 1;
+                float alongMagnitude = fabsf(self->yStick);
+                float acrossMagnitude = fabsf(self->xStick);
+                if (acrossMagnitude < alongMagnitude) {
+                    if (self->yStick < 0.0f) stillHeld = 1;
                 }
             }
         }
-        if (v1 == 0) {
+        if (stillHeld == 0) {
             self->dirNavY = 0;
             goto done;
         }
         if (self->tNavY <= g_2dded0.tReal) {
-            float lo = 0.1f;
-            float hi = 0.3333f;
-            float t = (self->dtNavY + self->dtNavY) * 0.33333334f;
-            if (t < lo) {
-                c = lo;
-            } else if (hi < t) {
-                c = hi;
+            float minimumInterval = 0.1f;
+            float maximumInterval = 0.3333f;
+            float scaledInterval = (self->dtNavY + self->dtNavY) * 0.33333334f;
+            if (scaledInterval < minimumInterval) {
+                interval = minimumInterval;
+            } else if (maximumInterval < scaledInterval) {
+                interval = maximumInterval;
             } else {
-                c = t;
+                interval = scaledInterval;
             }
-            self->dtNavY = c;
-            base = g_2dded0.tReal;
+            self->dtNavY = interval;
+            baseTime = g_2dded0.tReal;
         } else {
             return 0;
         }
     }
-    self->tNavY = base + c;
+    self->tNavY = baseTime + interval;
 done:
     return self->dirNavY;
 }
