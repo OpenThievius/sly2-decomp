@@ -24,6 +24,7 @@ import check_source  # noqa: E402
 import adopt  # noqa: E402
 import classify_blockers  # noqa: E402
 import call_graph  # noqa: E402
+import pointer_tables  # noqa: E402
 import check_host_syntax  # noqa: E402
 import classify_diffs  # noqa: E402
 import check_unit  # noqa: E402
@@ -1530,6 +1531,12 @@ class PortingDataTests(unittest.TestCase):
         self.assertEqual(text.splitlines()[0], 'caller_address\tcaller\tcallees\tindirect')
         self.assertEqual(text.splitlines()[1], '0X100\tA\t200x2 t300 memset\t3')
         self.assertEqual(len(text.splitlines()), 2)
+
+    def test_pointer_tables_find_plain_arrays_and_vtable_slot_pairs(self):
+        starts = {0x100, 0x200, 0x300}
+        words = (0x100, 0x200, 7, 0, 0x300, 0, 0x100, 0x400)
+        self.assertEqual(pointer_tables.find_runs(0, words, starts, 4, 0), [(0, 4, [0x100, 0x200])])
+        self.assertEqual(pointer_tables.find_runs(0, words[2:], starts, 8, 0), [(8, 8, [0x300, 0x100])])
 
     def test_a_host_error_is_reduced_to_its_kind_for_the_counts(self):
         self.assertEqual(check_host_syntax.kind("cast from pointer to smaller type 'int' loses information"), "cast from pointer to smaller type 'X' loses information")

@@ -166,6 +166,11 @@ sources and 173 of 173 host-checkable headers compile, first error only. Everyth
   (`xN` for N sites, a `t` before a tail jump out of the function, a name when the split has no address for it) and an `indirect` column
   counting its `jalr` sites (virtual calls, callbacks: no static callee). 17,794 edges from 5,235 functions. With `config/us/blockers.tsv` it
   says which functions link without a blocker.
+- **`config/us/pointer_tables.tsv`** (`make pointer-tables`, run by `make land`): every table of function pointers in the data, found by
+  scanning the image for runs of words that are function starts: `stride` 4 for plain arrays (callbacks, Splice bindings), 8 for g++ 2.95
+  vtable slots (`{delta, function}`), then the entry addresses in order. A port that maps retail's data at its PS2 addresses rewrites each
+  one. A measurement of the bytes, not a typed table: a stray word equal to a function start makes a short run, a table with a null or
+  mid-function slot is split. 545 tables, 10,783 entries (2026-12-06).
 
 ## What changed for the port since then (2026-11-30)
 

@@ -2,7 +2,7 @@
 #
 # Setup: ./setup.sh --sly2 /path/to/SCUS_973.16, then `make elf`; names: docs/build/name-recovery.md.
 
- .PHONY: registry registry-check help elf objdiff blockers callgraph host-headers host-syntax config nonmatching src report readme repo-check cleanup commits check test unit lint lint-shell compile-scripts links pal-check rules permute permute-stores fix-stack mutate adopt search land pal tsearch sitesearch
+ .PHONY: registry registry-check help elf objdiff blockers callgraph pointer-tables host-headers host-syntax config nonmatching src report readme repo-check cleanup commits check test unit lint lint-shell compile-scripts links pal-check rules permute permute-stores fix-stack mutate adopt search land pal tsearch sitesearch
 
 help: ## List the targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -79,6 +79,7 @@ land: ## After a search or a matching round (ONLY="0xADDR ..." registers just th
 	$(MAKE) elf
 	$(MAKE) blockers
 	$(MAKE) callgraph
+	$(MAKE) pointer-tables
 	$(MAKE) report
 	$(MAKE) nonmatching
 	$(MAKE) registry
@@ -110,6 +111,9 @@ blockers: ## After `make elf`: config/us/blockers.tsv, the permanent blockers (V
 
 callgraph: ## After `make elf`: config/us/calls.tsv, the static call graph (caller, callee, kind, sites; indirect calls counted per caller)
 	python3 -I scripts/call_graph.py
+
+pointer-tables: ## After `make elf`: config/us/pointer_tables.tsv, every table of function pointers in the data (plain arrays and g++ 2.95 vtable slots)
+	.venv/bin/python scripts/pointer_tables.py
 
 host-headers: ## Every include/*.h compiles on its own on a host (clang -fsyntax-only, no __mips__); the MIPS-only headers are listed in the script
 	.venv/bin/python scripts/check_host_syntax.py --headers
