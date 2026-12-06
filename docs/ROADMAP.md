@@ -104,7 +104,8 @@ waves. Item numbers are stable: tools and docs cite them.
    - Exports in sly1-decomp's schema, so the OpenThievius port tooling reads them unchanged: `config/us/functions.tsv`, the defined
      globals (`c_data.tsv`), symbols, the class tree, vtable layouts and struct offsets generated from the headers.
    - The addresses of every table of function pointers in data (vtables, callback and Splice binding tables): a port that maps
-     retail's data must rewrite them.
+     retail's data must rewrite them. Done 2026-12-06: `config/us/pointer_tables.tsv` (`make pointer-tables`), 545 tables, 10,783
+     entries, measured from the bytes.
    - One line of semantics per blocker and per shared inline helper, PS2 FPU behaviour noted where results depend on it.
 5. **Matching on a measured lever only** (In Progress, procedure: [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md)). Waves yield about 20
    bytes per claimed function; what moved the number was systematic unlocks (loop5, `-fmove-all-movables`, `function_flags.tsv`,
