@@ -11,7 +11,7 @@ to exactly the bytes of the retail executable.
   source file, its unmatched functions included from assembly (`INCLUDE_ASM`). They are the only record of their functions: no
   per-function copy is published, and a new match lands in place of its `INCLUDE_ASM` line (`make land`).
 - Data defined in C (`config/us/data_files.tsv`) is linked at retail's address.
-- `MANIFEST.tsv` lists address, name, size and file of every function; one inside a whole file has its `whole_file` and `symbol`.
+- `MANIFEST.tsv` lists address, name, size and file of every function; one inside a whole file has its `whole_file` and `symbol`; `layer` (platform, engine or game: `scripts/layers.py`, approximate) says where it sits for a port.
 - Shared declarations are in `include/`; use them over local copies (AGENTS.md "Preservation first", the tie-break rule in
   `docs/contributing/code-cleanup.md`).
 - Regenerate with `python3 scripts/matching/export_src.py` (`make src`) from the working copies in `data/matching/src`

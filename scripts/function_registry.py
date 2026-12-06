@@ -14,7 +14,9 @@ state, first rule that applies:
   blocker    in blockers.tsv, or a `hard` row of function_status.tsv (permanent: stays original assembly)
   wall       a `soft` row of function_status.tsv
   draft      in nonmatching/MANIFEST.tsv
-  asm        none of the above"""
+  asm        none of the above
+
+layer: platform, engine or game, from the function's module (scripts/layers.py, config/us/categories.json `layers`); approximate."""
 
 import argparse
 import csv
@@ -22,9 +24,12 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import layers  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 OUT = os.path.join(ROOT, "config", "matching", "function_registry.tsv")
-COLUMNS = ["address", "name", "size", "state", "file", "score", "blocker", "inline", "wall", "pal"]
+COLUMNS = ["address", "name", "size", "state", "file", "score", "blocker", "inline", "wall", "pal", "layer"]
 
 
 def path(*parts):
@@ -76,6 +81,7 @@ def load():
 def derive(sources):
     """{address: row} of the registry."""
     symbols = functions_in_symbols()
+    layer_of = layers.layer_function()
     addresses = set()  # symbol_addrs.txt also tags labels and data as functions: it only gives a size
     for name in ("matched", "draft", "blocker", "inline", "wall"):
         addresses |= set(sources[name])
@@ -108,6 +114,7 @@ def derive(sources):
             "inline": found["inline"]["kind"] if found["inline"] else "",
             "wall": f"{wall['kind']}/{wall['class']}" if wall else "",
             "pal": found["pal"]["pair"] if found["pal"] else "",
+            "layer": layer_of(address),
         }
     return registry
 

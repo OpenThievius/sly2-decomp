@@ -8,9 +8,9 @@ a whole file keeps its copy there only). Reads data/matching/functions.tsv (stat
 of each function: Sly 1's source file names carried over by the code matcher). Unnamed functions (func_<address>) become fun_<address>.
 Whole files are written by hand or by scripts/build/make_whole_files.py (`--land` puts a new match in), never generated here: they are
 kept as they are. A matched function inside a whole file that still includes it from assembly (`INCLUDE_ASM`) is not published (landing
-failed or was not run) and is listed. Writes src/MANIFEST.tsv (address, name, size, file, whole_file, symbol: `file` is the source in src/
+failed or was not run) and is listed. Writes src/MANIFEST.tsv (address, name, size, file, whole_file, symbol, layer: `file` is the source in src/
 that holds the function, `whole_file` the same path when that is a whole file and empty for a per-function source, `symbol` the
-function's name in the whole file, empty for a per-function source: it defines that one function) and copies the shared headers to include/."""
+function's name in the whole file, empty for a per-function source: it defines that one function, `layer` platform, engine or game: scripts/layers.py) and copies the shared headers to include/."""
 import csv
 import os
 import re
@@ -19,8 +19,10 @@ import sys
 LAB = os.environ.get('SLY2_DECOMP_DIR') or os.environ.get('ROGUE_BYTE_DIR') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build'))
 import make_whole_files  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import layers  # noqa: E402
 
-COLUMNS = ('address', 'name', 'size', 'file', 'whole_file', 'symbol')
+COLUMNS = ('address', 'name', 'size', 'file', 'whole_file', 'symbol', 'layer')
 
 
 def directory_name(module):
@@ -64,6 +66,7 @@ def manifest_rows(registry_rows, modules, wholes, whole_texts, read_source=None)
     per-function source's text (None when it is missing); nothing else is read or written."""
     read_source = read_source or (lambda path: open(path, encoding='utf-8').read() if os.path.exists(path) else None)
     rows, copies, unlanded, taken = [], [], [], set()
+    layer_of = layers.layer_function()
     for row in registry_rows:
         if row['status'] != 'matched':
             continue
@@ -75,7 +78,7 @@ def manifest_rows(registry_rows, modules, wholes, whole_texts, read_source=None)
                 continue
             text = read_source(row['source'])
             symbol = source_symbol(text, row['name']) if text is not None else row['name']
-            rows.append({'address': f'{address:#X}', 'name': row['name'], 'size': row['size'], 'file': whole, 'whole_file': whole, 'symbol': symbol})
+            rows.append({'address': f'{address:#X}', 'name': row['name'], 'size': row['size'], 'file': whole, 'whole_file': whole, 'symbol': symbol, 'layer': layer_of(address)})
             continue
         name = row['name']
         if name.startswith('func_'):
@@ -88,7 +91,7 @@ def manifest_rows(registry_rows, modules, wholes, whole_texts, read_source=None)
             destination = os.path.join(folder, f'{name}_{address:X}{extension}')
         taken.add(destination.lower())
         copies.append((row['source'], destination))
-        rows.append({'address': f'{address:#X}', 'name': row['name'], 'size': row['size'], 'file': destination, 'whole_file': '', 'symbol': ''})
+        rows.append({'address': f'{address:#X}', 'name': row['name'], 'size': row['size'], 'file': destination, 'whole_file': '', 'symbol': '', 'layer': layer_of(address)})
     return sorted(rows, key=lambda entry: entry['address']), copies, unlanded
 
 
