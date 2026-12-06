@@ -3,26 +3,12 @@
 
    The readers named by their mangled symbol (U8Read__18CBinaryInputStream and the rest, config/matching/symbol_addrs.txt)
    are member functions; the ones with a plain C symbol (CBinaryInputStream_Read, _Skip, _ReadMatrix...) are declared
-   extern "C" with the stream first. Return types are what each reader loads: lbu, lb, lhu, lh, lw, lwc1. The layout is
-   left out: the loaders call the readers and never read the stream's fields. */
+   extern "C" with the stream first. Return types are what each reader loads: lbu, lb, lhu, lh, lw, lwc1. The
+   loaders call the readers and never read the stream's fields; the layout is for the stream's own sources. */
 #ifndef SLY2_BIS_H
 #define SLY2_BIS_H
 #include "sly2.h"
-
-class CBinaryInputStream {
-public:
-    void Align(int cb);
-    void Decompress();
-    u8 U8Read();
-    u16 U16Read();
-    u32 U32Read();
-    s8 S8Read();
-    s16 S16Read();
-    s32 S32Read();
-    f32 F32Read();
-    void ReadVector(VECTOR *pvec);
-    void Unknown1();
-};
+#include "bislayout.h"
 
 extern "C" {
 int CBinaryInputStream_Read(CBinaryInputStream *pbis, int cb, void *pv);
