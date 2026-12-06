@@ -1988,19 +1988,19 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x14BF10	func_0014BF10	8	blocker			remnant				game
 0x14BF18	UnmarkAll__10CSplotheap	48	matched	splice-splotheap/UnmarkAll__10CSplotheap.cpp	0				identical	engine
 0x14BF48	_MatchCodes__FP3JOYUs	176	matched	joy/_MatchCodes__FP3JOYUs.cpp	0				same	platform
-0x14BFF8	UpdateCodes	328	matched	new_14bff8/UpdateCodes_file.cpp	0				same	platform
-0x14C140	func_0014C140	80	matched	new_14bff8/UpdateCodes_file.cpp	0				same	platform
-0x14C190	OnCodeWarpToEpisode	76	matched	new_14bff8/UpdateCodes_file.cpp	0				same	platform
-0x14C1E0	func_0014C1E0		blocker			hard/fragment		hard/fragment		platform
-0x14C200	OnCodeGrantGadgetIf100Percent	88	matched	new_14bff8/UpdateCodes_file.cpp	0				same	platform
-0x14C258	func_0014C258	88	matched	new_14bff8/UpdateCodes_file.cpp	0				same	platform
-0x14C2B0	OnCodeGrantGadget	40	matched	new_14bff8/UpdateCodes_file.cpp	0				same	platform
-0x14C2D8	InitCodes	280	matched	new_14bff8/UpdateCodes_file.cpp	0				same	platform
-0x14C3F0	StaticInitSlotheaps_14c3f0	308	matched	new_14bff8/UpdateCodes_file.cpp	0				same	platform
-0x14C528	func_0014C528	32	matched	new_14bff8/UpdateCodes_file.cpp	0				same	platform
-0x14C548	StaticInitSlotheaps_14c548	308	matched	new_14bff8/new_14bff8_14c548.c	0				same	platform
-0x14C680	func_0014C680	32	matched	new_14bff8/new_14bff8_14c548.c	0				same	platform
-0x14C6A0	ClsgClipEdgeToObject	56	matched	new_14bff8/ClsgClipEdgeToObject.cpp	0				same	platform
+0x14BFF8	UpdateCodes	328	matched	new_14bff8/UpdateCodes_file.cpp	0				same	engine
+0x14C140	func_0014C140	80	matched	new_14bff8/UpdateCodes_file.cpp	0				same	engine
+0x14C190	OnCodeWarpToEpisode	76	matched	new_14bff8/UpdateCodes_file.cpp	0				same	engine
+0x14C1E0	func_0014C1E0		blocker			hard/fragment		hard/fragment		engine
+0x14C200	OnCodeGrantGadgetIf100Percent	88	matched	new_14bff8/UpdateCodes_file.cpp	0				same	engine
+0x14C258	func_0014C258	88	matched	new_14bff8/UpdateCodes_file.cpp	0				same	engine
+0x14C2B0	OnCodeGrantGadget	40	matched	new_14bff8/UpdateCodes_file.cpp	0				same	engine
+0x14C2D8	InitCodes	280	matched	new_14bff8/UpdateCodes_file.cpp	0				same	engine
+0x14C3F0	StaticInitSlotheaps_14c3f0	308	matched	new_14bff8/UpdateCodes_file.cpp	0				same	engine
+0x14C528	func_0014C528	32	matched	new_14bff8/UpdateCodes_file.cpp	0				same	engine
+0x14C548	StaticInitSlotheaps_14c548	308	matched	new_14bff8/new_14bff8_14c548.c	0				same	engine
+0x14C680	func_0014C680	32	matched	new_14bff8/new_14bff8_14c548.c	0				same	engine
+0x14C6A0	ClsgClipEdgeToObject	56	matched	new_14bff8/ClsgClipEdgeToObject.cpp	0				same	engine
 0x14C6D8	ClsgClipEdgeToObjectPruned	112	matched	clip/ClsgClipEdgeToObjectPruned.cpp	0				same	engine
 0x14C748	ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG	688	draft	clip/ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG.c	169		vu			engine
 0x14C9F8	ClsgMergeAlsg	600	matched	clip/ClsgMergeAlsg.cpp	0				same	engine
@@ -2519,8 +2519,8 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1670B8	ListXYZF__4GIFSiiii	144	matched	gifs/__4GIFS_file.cpp	0				same	platform
 0x167148	func_00167148	8	blocker			remnant				platform
 0x167150	AddImage__4GIFSi	100	matched	gifs/__4GIFS_file.cpp	0				identical	platform
-0x1671B8	glob__static_initialization_and_destruction_0	308	matched	gifs/__4GIFS_file.cpp	0				same	platform
-0x1672F0	func_001672F0	32	matched	gifs/__4GIFS_file.cpp	0				same	platform
+0x1671B8	glob__static_initialization_and_destruction_0	308	matched	gifs/__4GIFS_file.cpp	0				same	engine
+0x1672F0	func_001672F0	32	matched	gifs/__4GIFS_file.cpp	0				same	engine
 0x167310	__7GLOBSET	16	matched	splice-ref/__7GLOBSET.cpp	0				gap	engine
 0x167320	LoadGlobsetFromBrx	1360	matched	new_167320/LoadGlobsetFromBrx.cpp	0				same	engine
 0x167870	LoadGlobsetBndTreeFromBrx	760	matched	new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	0				same	engine
@@ -3670,130 +3670,130 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1B3EC0	CMpeg_Start	404	matched	mpeg/CMpeg_Start.cpp	0				same	engine
 0x1B4058	Update__5CMpeg	228	matched	mpeg/Update__5CMpeg.cpp	0				same	engine
 0x1B4140	Finish__5CMpeg	144	matched	mpeg/Finish_file.cpp	0				same	engine
-0x1B41D0	CMpeg_CbDemuxed	236	matched	mpeg/Finish_file.cpp	0				same	engine
-0x1B42C0	func_001B42C0	12	matched	mpeg/Finish_file.cpp	0				none	engine
-0x1B42D0	StaticInitMpeg	324	matched	mpeg/Finish_file.cpp	0				none	engine
-0x1B4418	GlobalCtorMpeg	32	matched	mpeg/Finish_file.cpp	0				same	engine
-0x1B4438	func_001B4438	64	matched	mpeg-memcard/mpeg_memcard_1b4438.cpp	0				same	engine
-0x1B4478	func_001B4478	96	matched	mpeg-memcard/mpeg_memcard_1b4438.cpp	0				same	engine
-0x1B44D8	func_001B44D8	248	matched	mpeg-memcard/mpeg_memcard_1b4438.cpp	0				same	engine
-0x1B45D0	StaticInitMurray	308	matched	mpeg-memcard/mpeg_memcard_1b4438.cpp	0				same	engine
-0x1B4708	GlobalCtorMurray	32	matched	mpeg-memcard/mpeg_memcard_1b4438.cpp	0				same	engine
-0x1B4728	InitMurray	352	matched	mpeg-memcard/InitMurray.cpp	0				same	engine
-0x1B4888	LoadMurrayFromBrx	344	matched	mpeg-memcard/LoadMurrayFromBrx.cpp	0				same	engine
-0x1B49E0	PostMurrayLoad	188	matched	mpeg-memcard/PostMurrayLoad.cpp	0				same	engine
-0x1B4AA0	UpdateMurrayActive	1432	matched	mpeg-memcard/UpdateMurrayActive.cpp	0				same	engine
-0x1B5038	UpdateMurrayBinoc	120	matched	mpeg-memcard/UpdateMurrayBinoc.cpp	0				same	engine
-0x1B50B0	UpdateMurray	720	wall	mpeg-memcard/UpdateMurray.cpp	12		vu	soft/tie		engine
-0x1B5380	UpdateMurrayCarry	728	matched	mpeg-memcard/UpdateMurrayCarry.cpp	0		vu		same	engine
-0x1B5658	SetMurrayCarryState	452	matched	mpeg-memcard/SetMurrayCarryState.cpp	0				same	engine
-0x1B5820	UpdateMurrayMash	364	matched	mpeg-memcard/UpdateMurrayMash.cpp	0				same	engine
-0x1B5990	func_001B5990	928	matched	mpeg-memcard/fun_001b5990.cpp	0		vu		same	engine
-0x1B5D30	func_001B5D30	360	matched	mpeg-memcard/fun_001b5d30.cpp	0				same	engine
-0x1B5E98	ChooseMurrayThrowTarget	480	blocker			vu				engine
-0x1B6078	SetMurrayState	1712	draft	mpeg-memcard/SetMurrayState.c	387		vu			engine
-0x1B6728	GetMurrayCpdefi	204	matched	mpeg-memcard/GetMurrayCpdefi.cpp	0				same	engine
-0x1B67F8	PresetMurrayAccel	188	matched	mpeg-memcard/PresetMurrayAccel.cpp	0				same	engine
-0x1B68B8	HandleMurrayMessage	752	matched	mpeg-memcard/HandleMurrayMessage.cpp	0				same	engine
-0x1B6BA8	func_001B6BA8	276	matched	mpeg-memcard/fun_001b6ba8.cpp	0				same	engine
-0x1B6CC0	func_001B6CC0	232	draft	mpeg-memcard/fun_001b6cc0.cpp	15		vu			engine
-0x1B6DA8	func_001B6DA8	600	wall	mpeg-memcard/fun_001b6da8.cpp	24		vu	soft/tie		engine
-0x1B7000	StartMurrayLift	76	matched	mpeg-memcard/StartMurrayLift.cpp	0				same	engine
-0x1B7050	StartMurrayLiftGuard	76	matched	mpeg-memcard/StartMurrayLiftGuard.cpp	0				same	engine
-0x1B70A0	FMurrayTryGrabGuard	528	blocker	mpeg-memcard/FMurrayTryGrabGuard.c	85	vu				engine
-0x1B72B0	func_001B72B0	1104	draft	mpeg-memcard/fun_001b72b0.cpp	149					engine
-0x1B7700	CalcMurrayThrow	624	blocker			vu				engine
-0x1B7970	ThrowMurrayObject	260	matched	mpeg-memcard/ThrowMurrayObject.cpp	0		vu		same	engine
-0x1B7A78	StartMurrayThrow	108	matched	mpeg-memcard/StartMurrayThrow.cpp	0		vu		same	engine
-0x1B7AE8	func_001B7AE8	192	matched	mpeg-memcard/fun_001b7ae8.cpp	0				same	engine
-0x1B7BA8	ReleaseMurrayObject	376	matched	mpeg-memcard/ReleaseMurrayObject.cpp	0				same	engine
-0x1B7D20	DetachMurrayObject	284	matched	mpeg-memcard/DetachMurrayObject.cpp	0				same	engine
-0x1B7E40	SetMurrayMode	336	matched	mpeg-memcard/SetMurrayMode.cpp	0				same	engine
-0x1B7F90	GetMurrayMode	120	matched	mpeg-memcard/GetMurrayMode.cpp	0				same	engine
-0x1B8008	SetMurrayAnimBase	228	matched	mpeg-memcard/SetMurrayAnimBase.cpp	0				same	engine
-0x1B80F0	NopMurray	8	matched	mpeg-memcard/NopMurray.c	0				gap	engine
-0x1B80F8	FReturnFalseMurray	8	matched	mpeg-memcard/FReturnFalseMurray.c	0				gap	engine
-0x1B8100	GetMurrayExposeMode	124	matched	mpeg-memcard/GetMurrayExposeMode.cpp	0				same	engine
-0x1B8180	FMurrayOnFoot	52	matched	mpeg-memcard/FMurrayOnFoot.cpp	0				identical	engine
-0x1B81B8	func_001B81B8	232	matched	mpeg-memcard/fun_001b81b8.cpp	0				same	engine
-0x1B82A0	UpdateMurrayStandOn	196	matched	mpeg-memcard/UpdateMurrayStandOn.cpp	0				same	engine
-0x1B8368	NMurrayActionCategory	76	matched	mpeg-memcard/NMurrayActionCategory.cpp	0				same	engine
-0x1B83B8	FInvulnerableMurray	148	matched	mpeg-memcard/FInvulnerableMurray.cpp	0				same	engine
-0x1B8450	func_001B8450	140	matched	mpeg-memcard/fun_001b8450.cpp	0				same	engine
-0x1B84E0	FMurrayAttackCanChain	40	matched	mpeg-memcard/FMurrayAttackCanChain.c	0				identical	engine
-0x1B8508	StartMurrayAttackA	196	matched	mpeg-memcard/StartMurrayAttackA.cpp	0		vu		same	engine
-0x1B85D0	StartMurrayAttackB	220	matched	mpeg-memcard/StartMurrayAttackB.cpp	0		vu		same	engine
-0x1B86B0	SetMurrayAttackState	648	blocker	mpeg-memcard/SetMurrayAttackState.c	125	vu				engine
-0x1B8938	EndMurrayAttack	80	matched	mpeg-memcard/EndMurrayAttack.cpp	0				same	engine
-0x1B8988	UpdateMurrayAttack	484	matched	mpeg-memcard/UpdateMurrayAttack.cpp	0				same	engine
-0x1B8B70	MoveMurrayAttack	448	matched	mpeg-memcard/MoveMurrayAttack.cpp	0		vu		same	engine
-0x1B8D30	func_001B8D30	400	draft	mpeg-memcard/fun_001b8d30.cpp	8		vu			engine
-0x1B8EC0	func_001B8EC0	500	matched	mpeg-memcard/fun_001b8ec0.cpp	0				same	engine
-0x1B90B8	func_001B90B8	116	matched	mpeg-memcard/fun_001b90b8.cpp	0		vu		same	engine
-0x1B9130	AdjustMurrayNewXp	456	matched	mpeg-memcard/AdjustMurrayNewXp.cpp	0				same	engine
-0x1B92F8	UpdateMurrayLift	240	matched	mpeg-memcard/UpdateMurrayLift.cpp	0				same	engine
-0x1B93E8	SetMurrayLiftState	1176	matched	mpeg-memcard/SetMurrayLiftState.cpp	0				same	engine
-0x1B9880	func_001B9880	28	matched	mpeg-memcard/fun_001b9880.cpp	0				same	engine
-0x1B98A0	FMurrayCanUseGadget	356	matched	mpeg-memcard/FMurrayCanUseGadget.cpp	0				same	engine
-0x1B9A08	UseMurrayGadget	344	matched	mpeg-memcard/UseMurrayGadget.cpp	0				same	engine
-0x1B9B60	GetMurraySaveRoot	12	matched	mpeg-memcard/GetMurraySaveRoot.cpp	0				gap	engine
-0x1B9B70	PredictMurrayLead	144	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				same	engine
-0x1B9C00	StartMurrayMash	160	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				same	engine
-0x1B9CA0	func_001B9CA0	92	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				same	engine
-0x1B9D00	StartMurrayFlop	36	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				same	engine
-0x1B9D28	func_001B9D28	140	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				same	engine
-0x1B9DB8	func_001B9DB8	108	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				identical	engine
-0x1B9E28	StaticInitGuardLook	308	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				same	engine
-0x1B9F60	GlobalCtorGuardLook	32	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				same	engine
-0x1B9F80	func_001B9F80	148	matched	mpeg-memcard/fun_001b9f80.c	0				same	engine
-0x1BA018	func_001BA018	160	matched	mpeg-memcard/fun_001ba018.cpp	0		vu		same	engine
-0x1BA0B8	func_001BA0B8	68	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	engine
-0x1BA100	func_001BA100	36	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				identical	engine
-0x1BA128	func_001BA128	736	wall	mpeg-memcard/fun_001ba128.cpp	7		vu	soft/tie		engine
-0x1BA408	func_001BA408	344	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	engine
-0x1BA560	InitZoneScriptBeh	56	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	engine
-0x1BA598	EnterZoneScriptBeh	48	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	engine
-0x1BA5C8	ExitZoneScriptBeh	60	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	engine
-0x1BA608	UpdateZoneScriptBeh	544	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0		vu		same	engine
-0x1BA828	SetZoneScriptState	340	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	engine
-0x1BA980	func_001BA980	116	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	engine
-0x1BA9F8	StaticInitStgSwitch	308	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	engine
-0x1BAB30	GlobalCtorStgSwitch	32	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	engine
-0x1BAB50	InitStgSwitch	76	matched	mpeg-memcard/InitStgSwitch.c	0				same	engine
-0x1BABA0	LoadStgSwitchFromBrx	476	matched	mpeg-memcard/LoadStgSwitchFromBrx.cpp	0				same	engine
-0x1BAD80	func_001BAD80	52	matched	mpeg-memcard/fun_001bad80.cpp	0				same	engine
-0x1BADB8	func_001BADB8	52	matched	mpeg-memcard/fun_001badb8.cpp	0				same	engine
-0x1BADF0	func_001BADF0	232	matched	mpeg-memcard/fun_001badf0.cpp	0				same	engine
-0x1BAED8	SetStgSwitchHitter	64	matched	mpeg-memcard/SetStgSwitchHitter.cpp	0				gap	engine
-0x1BAF18	StepStgSwitch	824	matched	mpeg-memcard/StepStgSwitch.cpp	0				same	engine
-0x1BB250	func_001BB250	428	matched	mpeg-memcard/fun_001bb250.cpp	0				same	engine
-0x1BB400	RunStgSwitch	584	matched	mpeg-memcard/RunStgSwitch.cpp	0				same	engine
-0x1BB648	RunStgSwitchStage	716	matched	mpeg-memcard/RunStgSwitchStage.cpp	0				same	engine
-0x1BB918	AddStgSwitchClass	52	matched	mpeg-memcard/AddStgSwitchClass.cpp	0				identical	engine
-0x1BB950	AddStgSwitchStage	104	matched	mpeg-memcard/AddStgSwitchStage.cpp	0				same	engine
-0x1BB9B8	InitStgSwitchPreStage	96	matched	mpeg-memcard/InitStgSwitchPreStage.cpp	0				same	engine
-0x1BBA18	SetStgSwitchStageHits	72	matched	mpeg-memcard/SetStgSwitchStageHits.cpp	0				same	engine
-0x1BBA60	func_001BBA60	44	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBA90	func_001BBA90	44	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBAC0	AddStgActionShake	44	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBAF0	AddStgActionRumble	44	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBB20	AddStgActionSound	44	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBB50	func_001BBB50	44	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBB80	AddStgActionShow	44	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBBB0	AddStgActionShowGlob	84	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBC08	AddStgActionEnablePart	84	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBC60	AddStgActionHide	56	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBC98	AddStgActionHideGlob	84	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBCF0	AddStgActionDisablePart	84	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBD48	func_001BBD48	104	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBDB0	PactAddStgAction	100	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBE18	FStgSwitchInStageRange	48	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				identical	engine
-0x1BBE48	FStgSwitchDone	32	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBE68	PstageStgSwitchCur	60	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBEA8	func_001BBEA8	80	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BBEF8	StaticInitObstacle	308	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BC030	func_001BC030	32	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	engine
-0x1BC050	Obstacle_Init	56	matched	mpeg-memcard/Obstacle_Init_file.cpp	0				same	engine
+0x1B41D0	CMpeg_CbDemuxed	236	matched	mpeg/Finish_file.cpp	0				same	game
+0x1B42C0	func_001B42C0	12	matched	mpeg/Finish_file.cpp	0				none	game
+0x1B42D0	StaticInitMpeg	324	matched	mpeg/Finish_file.cpp	0				none	game
+0x1B4418	GlobalCtorMpeg	32	matched	mpeg/Finish_file.cpp	0				same	game
+0x1B4438	func_001B4438	64	matched	mpeg-memcard/mpeg_memcard_1b4438.cpp	0				same	game
+0x1B4478	func_001B4478	96	matched	mpeg-memcard/mpeg_memcard_1b4438.cpp	0				same	game
+0x1B44D8	func_001B44D8	248	matched	mpeg-memcard/mpeg_memcard_1b4438.cpp	0				same	game
+0x1B45D0	StaticInitMurray	308	matched	mpeg-memcard/mpeg_memcard_1b4438.cpp	0				same	game
+0x1B4708	GlobalCtorMurray	32	matched	mpeg-memcard/mpeg_memcard_1b4438.cpp	0				same	game
+0x1B4728	InitMurray	352	matched	mpeg-memcard/InitMurray.cpp	0				same	game
+0x1B4888	LoadMurrayFromBrx	344	matched	mpeg-memcard/LoadMurrayFromBrx.cpp	0				same	game
+0x1B49E0	PostMurrayLoad	188	matched	mpeg-memcard/PostMurrayLoad.cpp	0				same	game
+0x1B4AA0	UpdateMurrayActive	1432	matched	mpeg-memcard/UpdateMurrayActive.cpp	0				same	game
+0x1B5038	UpdateMurrayBinoc	120	matched	mpeg-memcard/UpdateMurrayBinoc.cpp	0				same	game
+0x1B50B0	UpdateMurray	720	wall	mpeg-memcard/UpdateMurray.cpp	12		vu	soft/tie		game
+0x1B5380	UpdateMurrayCarry	728	matched	mpeg-memcard/UpdateMurrayCarry.cpp	0		vu		same	game
+0x1B5658	SetMurrayCarryState	452	matched	mpeg-memcard/SetMurrayCarryState.cpp	0				same	game
+0x1B5820	UpdateMurrayMash	364	matched	mpeg-memcard/UpdateMurrayMash.cpp	0				same	game
+0x1B5990	func_001B5990	928	matched	mpeg-memcard/fun_001b5990.cpp	0		vu		same	game
+0x1B5D30	func_001B5D30	360	matched	mpeg-memcard/fun_001b5d30.cpp	0				same	game
+0x1B5E98	ChooseMurrayThrowTarget	480	blocker			vu				game
+0x1B6078	SetMurrayState	1712	draft	mpeg-memcard/SetMurrayState.c	387		vu			game
+0x1B6728	GetMurrayCpdefi	204	matched	mpeg-memcard/GetMurrayCpdefi.cpp	0				same	game
+0x1B67F8	PresetMurrayAccel	188	matched	mpeg-memcard/PresetMurrayAccel.cpp	0				same	game
+0x1B68B8	HandleMurrayMessage	752	matched	mpeg-memcard/HandleMurrayMessage.cpp	0				same	game
+0x1B6BA8	func_001B6BA8	276	matched	mpeg-memcard/fun_001b6ba8.cpp	0				same	game
+0x1B6CC0	func_001B6CC0	232	draft	mpeg-memcard/fun_001b6cc0.cpp	15		vu			game
+0x1B6DA8	func_001B6DA8	600	wall	mpeg-memcard/fun_001b6da8.cpp	24		vu	soft/tie		game
+0x1B7000	StartMurrayLift	76	matched	mpeg-memcard/StartMurrayLift.cpp	0				same	game
+0x1B7050	StartMurrayLiftGuard	76	matched	mpeg-memcard/StartMurrayLiftGuard.cpp	0				same	game
+0x1B70A0	FMurrayTryGrabGuard	528	blocker	mpeg-memcard/FMurrayTryGrabGuard.c	85	vu				game
+0x1B72B0	func_001B72B0	1104	draft	mpeg-memcard/fun_001b72b0.cpp	149					game
+0x1B7700	CalcMurrayThrow	624	blocker			vu				game
+0x1B7970	ThrowMurrayObject	260	matched	mpeg-memcard/ThrowMurrayObject.cpp	0		vu		same	game
+0x1B7A78	StartMurrayThrow	108	matched	mpeg-memcard/StartMurrayThrow.cpp	0		vu		same	game
+0x1B7AE8	func_001B7AE8	192	matched	mpeg-memcard/fun_001b7ae8.cpp	0				same	game
+0x1B7BA8	ReleaseMurrayObject	376	matched	mpeg-memcard/ReleaseMurrayObject.cpp	0				same	game
+0x1B7D20	DetachMurrayObject	284	matched	mpeg-memcard/DetachMurrayObject.cpp	0				same	game
+0x1B7E40	SetMurrayMode	336	matched	mpeg-memcard/SetMurrayMode.cpp	0				same	game
+0x1B7F90	GetMurrayMode	120	matched	mpeg-memcard/GetMurrayMode.cpp	0				same	game
+0x1B8008	SetMurrayAnimBase	228	matched	mpeg-memcard/SetMurrayAnimBase.cpp	0				same	game
+0x1B80F0	NopMurray	8	matched	mpeg-memcard/NopMurray.c	0				gap	game
+0x1B80F8	FReturnFalseMurray	8	matched	mpeg-memcard/FReturnFalseMurray.c	0				gap	game
+0x1B8100	GetMurrayExposeMode	124	matched	mpeg-memcard/GetMurrayExposeMode.cpp	0				same	game
+0x1B8180	FMurrayOnFoot	52	matched	mpeg-memcard/FMurrayOnFoot.cpp	0				identical	game
+0x1B81B8	func_001B81B8	232	matched	mpeg-memcard/fun_001b81b8.cpp	0				same	game
+0x1B82A0	UpdateMurrayStandOn	196	matched	mpeg-memcard/UpdateMurrayStandOn.cpp	0				same	game
+0x1B8368	NMurrayActionCategory	76	matched	mpeg-memcard/NMurrayActionCategory.cpp	0				same	game
+0x1B83B8	FInvulnerableMurray	148	matched	mpeg-memcard/FInvulnerableMurray.cpp	0				same	game
+0x1B8450	func_001B8450	140	matched	mpeg-memcard/fun_001b8450.cpp	0				same	game
+0x1B84E0	FMurrayAttackCanChain	40	matched	mpeg-memcard/FMurrayAttackCanChain.c	0				identical	game
+0x1B8508	StartMurrayAttackA	196	matched	mpeg-memcard/StartMurrayAttackA.cpp	0		vu		same	game
+0x1B85D0	StartMurrayAttackB	220	matched	mpeg-memcard/StartMurrayAttackB.cpp	0		vu		same	game
+0x1B86B0	SetMurrayAttackState	648	blocker	mpeg-memcard/SetMurrayAttackState.c	125	vu				game
+0x1B8938	EndMurrayAttack	80	matched	mpeg-memcard/EndMurrayAttack.cpp	0				same	game
+0x1B8988	UpdateMurrayAttack	484	matched	mpeg-memcard/UpdateMurrayAttack.cpp	0				same	game
+0x1B8B70	MoveMurrayAttack	448	matched	mpeg-memcard/MoveMurrayAttack.cpp	0		vu		same	game
+0x1B8D30	func_001B8D30	400	draft	mpeg-memcard/fun_001b8d30.cpp	8		vu			game
+0x1B8EC0	func_001B8EC0	500	matched	mpeg-memcard/fun_001b8ec0.cpp	0				same	game
+0x1B90B8	func_001B90B8	116	matched	mpeg-memcard/fun_001b90b8.cpp	0		vu		same	game
+0x1B9130	AdjustMurrayNewXp	456	matched	mpeg-memcard/AdjustMurrayNewXp.cpp	0				same	game
+0x1B92F8	UpdateMurrayLift	240	matched	mpeg-memcard/UpdateMurrayLift.cpp	0				same	game
+0x1B93E8	SetMurrayLiftState	1176	matched	mpeg-memcard/SetMurrayLiftState.cpp	0				same	game
+0x1B9880	func_001B9880	28	matched	mpeg-memcard/fun_001b9880.cpp	0				same	game
+0x1B98A0	FMurrayCanUseGadget	356	matched	mpeg-memcard/FMurrayCanUseGadget.cpp	0				same	game
+0x1B9A08	UseMurrayGadget	344	matched	mpeg-memcard/UseMurrayGadget.cpp	0				same	game
+0x1B9B60	GetMurraySaveRoot	12	matched	mpeg-memcard/GetMurraySaveRoot.cpp	0				gap	game
+0x1B9B70	PredictMurrayLead	144	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				same	game
+0x1B9C00	StartMurrayMash	160	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				same	game
+0x1B9CA0	func_001B9CA0	92	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				same	game
+0x1B9D00	StartMurrayFlop	36	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				same	game
+0x1B9D28	func_001B9D28	140	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				same	game
+0x1B9DB8	func_001B9DB8	108	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				identical	game
+0x1B9E28	StaticInitGuardLook	308	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				same	game
+0x1B9F60	GlobalCtorGuardLook	32	matched	mpeg-memcard/PredictMurrayLead_file.cpp	0				same	game
+0x1B9F80	func_001B9F80	148	matched	mpeg-memcard/fun_001b9f80.c	0				same	game
+0x1BA018	func_001BA018	160	matched	mpeg-memcard/fun_001ba018.cpp	0		vu		same	game
+0x1BA0B8	func_001BA0B8	68	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	game
+0x1BA100	func_001BA100	36	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				identical	game
+0x1BA128	func_001BA128	736	wall	mpeg-memcard/fun_001ba128.cpp	7		vu	soft/tie		game
+0x1BA408	func_001BA408	344	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	game
+0x1BA560	InitZoneScriptBeh	56	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	game
+0x1BA598	EnterZoneScriptBeh	48	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	game
+0x1BA5C8	ExitZoneScriptBeh	60	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	game
+0x1BA608	UpdateZoneScriptBeh	544	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0		vu		same	game
+0x1BA828	SetZoneScriptState	340	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	game
+0x1BA980	func_001BA980	116	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	game
+0x1BA9F8	StaticInitStgSwitch	308	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	game
+0x1BAB30	GlobalCtorStgSwitch	32	matched	mpeg-memcard/mpeg_memcard_1ba0b8.cpp	0				same	game
+0x1BAB50	InitStgSwitch	76	matched	mpeg-memcard/InitStgSwitch.c	0				same	game
+0x1BABA0	LoadStgSwitchFromBrx	476	matched	mpeg-memcard/LoadStgSwitchFromBrx.cpp	0				same	game
+0x1BAD80	func_001BAD80	52	matched	mpeg-memcard/fun_001bad80.cpp	0				same	game
+0x1BADB8	func_001BADB8	52	matched	mpeg-memcard/fun_001badb8.cpp	0				same	game
+0x1BADF0	func_001BADF0	232	matched	mpeg-memcard/fun_001badf0.cpp	0				same	game
+0x1BAED8	SetStgSwitchHitter	64	matched	mpeg-memcard/SetStgSwitchHitter.cpp	0				gap	game
+0x1BAF18	StepStgSwitch	824	matched	mpeg-memcard/StepStgSwitch.cpp	0				same	game
+0x1BB250	func_001BB250	428	matched	mpeg-memcard/fun_001bb250.cpp	0				same	game
+0x1BB400	RunStgSwitch	584	matched	mpeg-memcard/RunStgSwitch.cpp	0				same	game
+0x1BB648	RunStgSwitchStage	716	matched	mpeg-memcard/RunStgSwitchStage.cpp	0				same	game
+0x1BB918	AddStgSwitchClass	52	matched	mpeg-memcard/AddStgSwitchClass.cpp	0				identical	game
+0x1BB950	AddStgSwitchStage	104	matched	mpeg-memcard/AddStgSwitchStage.cpp	0				same	game
+0x1BB9B8	InitStgSwitchPreStage	96	matched	mpeg-memcard/InitStgSwitchPreStage.cpp	0				same	game
+0x1BBA18	SetStgSwitchStageHits	72	matched	mpeg-memcard/SetStgSwitchStageHits.cpp	0				same	game
+0x1BBA60	func_001BBA60	44	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBA90	func_001BBA90	44	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBAC0	AddStgActionShake	44	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBAF0	AddStgActionRumble	44	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBB20	AddStgActionSound	44	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBB50	func_001BBB50	44	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBB80	AddStgActionShow	44	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBBB0	AddStgActionShowGlob	84	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBC08	AddStgActionEnablePart	84	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBC60	AddStgActionHide	56	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBC98	AddStgActionHideGlob	84	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBCF0	AddStgActionDisablePart	84	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBD48	func_001BBD48	104	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBDB0	PactAddStgAction	100	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBE18	FStgSwitchInStageRange	48	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				identical	game
+0x1BBE48	FStgSwitchDone	32	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBE68	PstageStgSwitchCur	60	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBEA8	func_001BBEA8	80	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BBEF8	StaticInitObstacle	308	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BC030	func_001BC030	32	matched	mpeg-memcard/mpeg_memcard_1bba60.cpp	0				same	game
+0x1BC050	Obstacle_Init	56	matched	mpeg-memcard/Obstacle_Init_file.cpp	0				same	game
 0x1BC088	Obstacle_LoadFromBrx	72	matched	mpeg-memcard/Obstacle_Init_file.cpp	0				same	platform
 0x1BC0D0	Obstacle_Clone	144	matched	mpeg-memcard/Obstacle_Init_file.cpp	0				same	platform
 0x1BC160	Obstacle_AddLoHierarchy	52	matched	mpeg-memcard/Obstacle_Init_file.cpp	0				same	game
@@ -4023,81 +4023,81 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1C9058	StartLoadingLogo	56	wall	prog-memcard/StartLoadingLogo.cpp	3			soft/tie		game
 0x1C9090	func_001C9090	8	matched	prog-memcard/fun_001c9090.c	0				gap	game
 0x1C9098	StopLoadingLogo	56	matched	memcard/StopLoadingLogo.c	0				same	platform
-0x1C90D0	InitLoadingLogoThread	188	matched	new_1c90d0/InitLoadingLogoThread.cpp	0				same	platform
-0x1C9190	LoadingLogoThread	588	matched	new_1c90d0/LoadingLogoThread.cpp	0				same	platform
-0x1C93E0	DrawLoadingLogo	676	matched	new_1c90d0/DrawLoadingLogo_file.cpp	0				same	platform
-0x1C9688	StaticInitLoadingLogo	664	matched	new_1c90d0/DrawLoadingLogo_file.cpp	0				same	platform
-0x1C9920	StaticInitLoadingLogo_thunk	32	matched	new_1c90d0/DrawLoadingLogo_file.cpp	0				same	platform
-0x1C9940	MakeCloneId	16	matched	new_1c90d0/MakeCloneId_file.cpp	0				gap	platform
-0x1C9950	IsetFromCloneId	8	matched	new_1c90d0/MakeCloneId_file.cpp	0				gap	platform
-0x1C9958	IcloneFromCloneId	12	matched	new_1c90d0/MakeCloneId_file.cpp	0				gap	platform
-0x1C9968	OidFromCloneId	108	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1C99D8	PcnodeFindOrAddClonePath	300	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1C9B08	func_001C9B08	1552	draft	new_1c90d0/fun_001c9b08.cpp	24					platform
-0x1CA118	LO_SetCloneId	496	wall	new_1c90d0/LO_SetCloneId.cpp	19			soft/tie		platform
-0x1CA308	ALO_SetCloneId	104	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CA370	InstantiateClone	396	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CA500	InitCloneSets	648	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CA788	func_001CA788	48	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CA7B8	func_001CA7B8	260	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CA8C0	ClonePool_AcquireLeaseCallback	28	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CA8E0	ClonePool_AddLoGrfEntry	80	matched	new_1c90d0/MakeCloneId_file.cpp	0				gap	platform
-0x1CA930	IcloneFromLease	40	matched	new_1c90d0/MakeCloneId_file.cpp	0				identical	platform
-0x1CA958	PleaseFromIclone	32	matched	new_1c90d0/MakeCloneId_file.cpp	0				identical	platform
-0x1CA978	NGradeLease	228	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CAA60	ReleaseLease	896	wall	new_1c90d0/ReleaseLease.cpp	13			soft/tie		platform
-0x1CADE0	PleaseFindBest	228	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CAEC8	PleaseAcquire	904	wall	new_1c90d0/PleaseAcquire.cpp	45			soft/toolchain		platform
-0x1CB250	PloLeaseCloneObject	112	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB2C0	FCanLease	32	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB2E0	PloLeased	72	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB328	EnsureLeasedObject	56	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB360	func_001CB360	172	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB410	PleaseFromPlo	120	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB488	LockLeaseOfPlo	44	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB4B8	UnlockLeaseOfPlo	36	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB4E0	func_001CB4E0	56	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB518	func_001CB518	172	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB5C8	func_001CB5C8	8	matched	new_1c90d0/MakeCloneId_file.cpp	0				gap	platform
-0x1CB5D0	func_001CB5D0	132	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB658	PpoolFromLoClone	128	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB6D8	ClonePool_RemoveLoGrfEntry	152	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB770	func_001CB770	64	matched	new_1c90d0/MakeCloneId_file.cpp	0				identical	platform
-0x1CB7B0	func_001CB7B0	308	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB8E8	StaticInitCloneFile_thunk	32	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	platform
-0x1CB908	func_001CB908	68	matched	new_1c90d0/fun_001cb908.cpp	0				same	platform
-0x1CB950	Pipe_PostLoLoad	96	matched	new_1c90d0/Pipe_PostLoLoad.cpp	0				same	platform
-0x1CB9B0	Pipe_AddLoGrfEntry	52	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	platform
-0x1CB9E8	Pipe_RemoveLoGrfEntry	52	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	platform
-0x1CBA20	func_001CBA20	72	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	platform
-0x1CBA68	func_001CBA68	88	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	platform
-0x1CBAC0	func_001CBAC0	152	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	platform
-0x1CBB58	func_001CBB58	76	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0		vu		same	platform
-0x1CBBA8	func_001CBBA8	432	draft	new_1c90d0/fun_001cbba8.c	99		vu			platform
-0x1CBD58	func_001CBD58	308	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	platform
-0x1CBE90	StaticInitPipeFile_thunk	32	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	platform
-0x1CBEB0	func_001CBEB0	44	matched	new_1c90d0/new_1c90d0_1cbeb0.cpp	0				same	platform
-0x1CBEE0	func_001CBEE0	176	matched	new_1c90d0/new_1c90d0_1cbeb0.cpp	0				same	platform
-0x1CBF90	func_001CBF90	112	matched	new_1c90d0/new_1c90d0_1cbeb0.cpp	0				same	platform
-0x1CC000	func_001CC000	308	matched	new_1c90d0/new_1c90d0_1cbeb0.cpp	0				same	platform
-0x1CC138	StaticInitCarryFile_thunk	32	matched	new_1c90d0/new_1c90d0_1cbeb0.cpp	0				same	platform
-0x1CC158	Carry_Init	16	matched	new_1c90d0/Carry_Init.cpp	0				gap	platform
-0x1CC168	func_001CC168	144	matched	new_1c90d0/fun_001cc168.cpp	0				same	platform
-0x1CC1F8	func_001CC1F8	144	matched	new_1c90d0/fun_001cc1f8.cpp	0				same	platform
-0x1CC288	Carry_SDistStartCurves	44	matched	new_1c90d0/Carry_SDistStartCurves.cpp	0				same	platform
-0x1CC2B8	Carry_SDistEndCurves	44	matched	new_1c90d0/Carry_SDistEndCurves.cpp	0				same	platform
-0x1CC2E8	func_001CC2E8	768	matched	new_1c90d0/fun_001cc2e8.cpp	0		vu		same	platform
-0x1CC5E8	func_001CC5E8	960	wall	new_1c90d0/fun_001cc5e8.cpp	61		vu	soft/tie		platform
-0x1CC9A8	func_001CC9A8	116	matched	new_1c90d0/fun_001cc9a8.c	0				same	platform
-0x1CCA20	Carry_UpdateReach_thunk	28	matched	new_1c90d0/Carry_UpdateReach_thunk.cpp	0				same	platform
-0x1CCA40	func_001CCA40	128	matched	new_1c90d0/fun_001cca40.cpp	0				same	platform
-0x1CCAC0	Carry_SetState	456	wall	new_1c90d0/Carry_SetState.cpp	48			soft/tie		platform
-0x1CCC88	func_001CCC88	1040	draft	new_1c90d0/fun_001ccc88.c	226		vu			platform
-0x1CD098	Carry_Attach	548	matched	new_1c90d0/Carry_Attach_file.cpp	0				same	platform
-0x1CD2C0	Carry_Detach	72	matched	new_1c90d0/Carry_Attach_file.cpp	0				identical	platform
-0x1CD308	func_001CD308	400	matched	new_1c90d0/Carry_Attach_file.cpp	0				same	platform
-0x1CD498	StaticInitSlotheaps_1cd498	308	matched	new_1c90d0/Carry_Attach_file.cpp	0				same	platform
-0x1CD5D0	func_001CD5D0	32	matched	new_1c90d0/Carry_Attach_file.cpp	0				same	platform
+0x1C90D0	InitLoadingLogoThread	188	matched	new_1c90d0/InitLoadingLogoThread.cpp	0				same	engine
+0x1C9190	LoadingLogoThread	588	matched	new_1c90d0/LoadingLogoThread.cpp	0				same	engine
+0x1C93E0	DrawLoadingLogo	676	matched	new_1c90d0/DrawLoadingLogo_file.cpp	0				same	engine
+0x1C9688	StaticInitLoadingLogo	664	matched	new_1c90d0/DrawLoadingLogo_file.cpp	0				same	engine
+0x1C9920	StaticInitLoadingLogo_thunk	32	matched	new_1c90d0/DrawLoadingLogo_file.cpp	0				same	engine
+0x1C9940	MakeCloneId	16	matched	new_1c90d0/MakeCloneId_file.cpp	0				gap	engine
+0x1C9950	IsetFromCloneId	8	matched	new_1c90d0/MakeCloneId_file.cpp	0				gap	engine
+0x1C9958	IcloneFromCloneId	12	matched	new_1c90d0/MakeCloneId_file.cpp	0				gap	engine
+0x1C9968	OidFromCloneId	108	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1C99D8	PcnodeFindOrAddClonePath	300	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1C9B08	func_001C9B08	1552	draft	new_1c90d0/fun_001c9b08.cpp	24					engine
+0x1CA118	LO_SetCloneId	496	wall	new_1c90d0/LO_SetCloneId.cpp	19			soft/tie		engine
+0x1CA308	ALO_SetCloneId	104	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CA370	InstantiateClone	396	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CA500	InitCloneSets	648	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CA788	func_001CA788	48	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CA7B8	func_001CA7B8	260	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CA8C0	ClonePool_AcquireLeaseCallback	28	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CA8E0	ClonePool_AddLoGrfEntry	80	matched	new_1c90d0/MakeCloneId_file.cpp	0				gap	engine
+0x1CA930	IcloneFromLease	40	matched	new_1c90d0/MakeCloneId_file.cpp	0				identical	engine
+0x1CA958	PleaseFromIclone	32	matched	new_1c90d0/MakeCloneId_file.cpp	0				identical	engine
+0x1CA978	NGradeLease	228	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CAA60	ReleaseLease	896	wall	new_1c90d0/ReleaseLease.cpp	13			soft/tie		engine
+0x1CADE0	PleaseFindBest	228	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CAEC8	PleaseAcquire	904	wall	new_1c90d0/PleaseAcquire.cpp	45			soft/toolchain		engine
+0x1CB250	PloLeaseCloneObject	112	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB2C0	FCanLease	32	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB2E0	PloLeased	72	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB328	EnsureLeasedObject	56	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB360	func_001CB360	172	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB410	PleaseFromPlo	120	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB488	LockLeaseOfPlo	44	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB4B8	UnlockLeaseOfPlo	36	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB4E0	func_001CB4E0	56	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB518	func_001CB518	172	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB5C8	func_001CB5C8	8	matched	new_1c90d0/MakeCloneId_file.cpp	0				gap	engine
+0x1CB5D0	func_001CB5D0	132	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB658	PpoolFromLoClone	128	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB6D8	ClonePool_RemoveLoGrfEntry	152	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB770	func_001CB770	64	matched	new_1c90d0/MakeCloneId_file.cpp	0				identical	engine
+0x1CB7B0	func_001CB7B0	308	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB8E8	StaticInitCloneFile_thunk	32	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
+0x1CB908	func_001CB908	68	matched	new_1c90d0/fun_001cb908.cpp	0				same	engine
+0x1CB950	Pipe_PostLoLoad	96	matched	new_1c90d0/Pipe_PostLoLoad.cpp	0				same	engine
+0x1CB9B0	Pipe_AddLoGrfEntry	52	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	engine
+0x1CB9E8	Pipe_RemoveLoGrfEntry	52	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	engine
+0x1CBA20	func_001CBA20	72	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	engine
+0x1CBA68	func_001CBA68	88	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	engine
+0x1CBAC0	func_001CBAC0	152	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	engine
+0x1CBB58	func_001CBB58	76	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0		vu		same	engine
+0x1CBBA8	func_001CBBA8	432	draft	new_1c90d0/fun_001cbba8.c	99		vu			engine
+0x1CBD58	func_001CBD58	308	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	engine
+0x1CBE90	StaticInitPipeFile_thunk	32	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	engine
+0x1CBEB0	func_001CBEB0	44	matched	new_1c90d0/new_1c90d0_1cbeb0.cpp	0				same	engine
+0x1CBEE0	func_001CBEE0	176	matched	new_1c90d0/new_1c90d0_1cbeb0.cpp	0				same	engine
+0x1CBF90	func_001CBF90	112	matched	new_1c90d0/new_1c90d0_1cbeb0.cpp	0				same	engine
+0x1CC000	func_001CC000	308	matched	new_1c90d0/new_1c90d0_1cbeb0.cpp	0				same	engine
+0x1CC138	StaticInitCarryFile_thunk	32	matched	new_1c90d0/new_1c90d0_1cbeb0.cpp	0				same	engine
+0x1CC158	Carry_Init	16	matched	new_1c90d0/Carry_Init.cpp	0				gap	engine
+0x1CC168	func_001CC168	144	matched	new_1c90d0/fun_001cc168.cpp	0				same	engine
+0x1CC1F8	func_001CC1F8	144	matched	new_1c90d0/fun_001cc1f8.cpp	0				same	engine
+0x1CC288	Carry_SDistStartCurves	44	matched	new_1c90d0/Carry_SDistStartCurves.cpp	0				same	engine
+0x1CC2B8	Carry_SDistEndCurves	44	matched	new_1c90d0/Carry_SDistEndCurves.cpp	0				same	engine
+0x1CC2E8	func_001CC2E8	768	matched	new_1c90d0/fun_001cc2e8.cpp	0		vu		same	engine
+0x1CC5E8	func_001CC5E8	960	wall	new_1c90d0/fun_001cc5e8.cpp	61		vu	soft/tie		engine
+0x1CC9A8	func_001CC9A8	116	matched	new_1c90d0/fun_001cc9a8.c	0				same	engine
+0x1CCA20	Carry_UpdateReach_thunk	28	matched	new_1c90d0/Carry_UpdateReach_thunk.cpp	0				same	engine
+0x1CCA40	func_001CCA40	128	matched	new_1c90d0/fun_001cca40.cpp	0				same	engine
+0x1CCAC0	Carry_SetState	456	wall	new_1c90d0/Carry_SetState.cpp	48			soft/tie		engine
+0x1CCC88	func_001CCC88	1040	draft	new_1c90d0/fun_001ccc88.c	226		vu			engine
+0x1CD098	Carry_Attach	548	matched	new_1c90d0/Carry_Attach_file.cpp	0				same	engine
+0x1CD2C0	Carry_Detach	72	matched	new_1c90d0/Carry_Attach_file.cpp	0				identical	engine
+0x1CD308	func_001CD308	400	matched	new_1c90d0/Carry_Attach_file.cpp	0				same	engine
+0x1CD498	StaticInitSlotheaps_1cd498	308	matched	new_1c90d0/Carry_Attach_file.cpp	0				same	engine
+0x1CD5D0	func_001CD5D0	32	matched	new_1c90d0/Carry_Attach_file.cpp	0				same	engine
 0x1CD5F0	FillScreenRect__FP4RGBAP4GIFSffff	400	matched	game/OnGameLoad_file.cpp	0				same	engine
 0x1CD780	bevy_camera_cm_screen_px_ps2	536	wall	new_1cd780/bevy_camera_cm_screen_px_ps2.c	125		mmi	soft/tie		engine
 0x1CD998	OnGameLoad__FP4GAME	68	matched	game/OnGameLoad_file.cpp	0				same	game
@@ -4221,20 +4221,20 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1D53C0	SetRumbleRums__FP6RUMBLE4RUMS	168	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	platform
 0x1D5468	StopRumbleActuators__FP6RUMBLE	44	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	platform
 0x1D5498	RumbleUnknown1__Fv	28	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	platform
-0x1D54B8	StoreAudioModeInSave	256	wall	new_1d54b8/StoreAudioModeInSave.cpp	9			soft/tie		platform
-0x1D55B8	func_001D55B8	152	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	platform
-0x1D5650	StaticInitSlotheaps_1d5650	308	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	platform
-0x1D5788	func_001D5788	32	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	platform
-0x1D57A8	InitRenderNodeStack	12	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				gap	platform
-0x1D57B8	PushRenderNode	40	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				identical	platform
-0x1D57E0	PopRenderNode	40	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				identical	platform
-0x1D5808	RenderGlobsetTree	2824	wall	new_1d54b8/RenderGlobsetTree.cpp	331		vu	helper/helper		platform
-0x1D6310	RemoveAloFromRenderTree	100	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				identical	platform
-0x1D6378	AddAloToRenderTree	264	wall	new_1d54b8/AddAloToRenderTree.cpp	2		vu	soft/tie		platform
-0x1D6480	AllocRenderTreeNode	132	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				same	platform
-0x1D6508	AddSphereToRenderTree	488	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0		vu		same	platform
-0x1D66F0	StaticInitSlotheaps_1d66f0	308	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				same	platform
-0x1D6828	func_001D6828	32	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				same	platform
+0x1D54B8	StoreAudioModeInSave	256	wall	new_1d54b8/StoreAudioModeInSave.cpp	9			soft/tie		engine
+0x1D55B8	func_001D55B8	152	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	engine
+0x1D5650	StaticInitSlotheaps_1d5650	308	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	engine
+0x1D5788	func_001D5788	32	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	engine
+0x1D57A8	InitRenderNodeStack	12	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				gap	engine
+0x1D57B8	PushRenderNode	40	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				identical	engine
+0x1D57E0	PopRenderNode	40	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				identical	engine
+0x1D5808	RenderGlobsetTree	2824	wall	new_1d54b8/RenderGlobsetTree.cpp	331		vu	helper/helper		engine
+0x1D6310	RemoveAloFromRenderTree	100	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				identical	engine
+0x1D6378	AddAloToRenderTree	264	wall	new_1d54b8/AddAloToRenderTree.cpp	2		vu	soft/tie		engine
+0x1D6480	AllocRenderTreeNode	132	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				same	engine
+0x1D6508	AddSphereToRenderTree	488	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0		vu		same	engine
+0x1D66F0	StaticInitSlotheaps_1d66f0	308	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				same	engine
+0x1D6828	func_001D6828	32	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				same	engine
 0x1D6848	FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO	424	draft	vec_1d6848/FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO.c	96		vu			engine
 0x1D69F0	VelBallistic	160	blocker	vec-coin/VelBallistic.c	38	vu				engine
 0x1D6A90	InitLaunch	112	matched	vec-coin/InitLaunch_file.cpp	0				same	engine
@@ -4630,21 +4630,21 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1ECC28	FBuildUploadBitmapGifs__FiP3GSBP4GIFS	556	matched	gs/FBuildUploadBitmapGifs__FiP3GSBP4GIFS.cpp	0				same	platform
 0x1ECE58	PqwVifsBitmapUpload__Fi	840	matched	gs/PqwVifsBitmapUpload__Fi.cpp	0				same	platform
 0x1ED1A0	func_001ED1A0	8	blocker			remnant				platform
-0x1ED1A8	FilterColorRgba5551_1ed1a8	208	matched	new_1ed1a8/FilterColorRgba5551_1ed1a8.cpp	0				same	platform
-0x1ED278	FilterColorRgba8_1ed278	96	matched	new_1ed1a8/FilterColorRgba8_1ed278.cpp	0				same	platform
-0x1ED2D8	GreyColor_1ed2d8	208	wall	new_1ed1a8/GreyColor_1ed2d8.c	43		vu	soft/tie		platform
-0x1ED3A8	InitIdHashTables_1ed3a8	156	matched	new_1ed1a8/new_1ed1a8_1ed3a8.c	0				same	platform
-0x1ED448	ShutdownIdHashTables_1ed448	36	matched	new_1ed1a8/new_1ed1a8_1ed3a8.c	0				same	platform
-0x1ED470	AddToIdTableA_1ed470	112	wall	new_1ed1a8/AddToIdTableA_1ed470.cpp	15			soft/tie		platform
-0x1ED4E0	PidFindInIdTableA_1ed4e0	124	matched	new_1ed1a8/new_1ed1a8_1ed3a8.c	0				same	platform
-0x1ED560	AddToIdTableB_1ed560	112	wall	new_1ed1a8/AddToIdTableB_1ed560.c	12			soft/tie		platform
-0x1ED5D0	PidFindInIdTableB_1ed5d0	124	matched	new_1ed1a8/new_1ed1a8_1ed3a8.c	0				same	platform
-0x1ED650	StaticInitSlotheaps_1ed650	308	matched	new_1ed1a8/new_1ed1a8_1ed3a8.c	0				same	platform
-0x1ED788	GlobalCtorSlotheaps_1ed788	32	matched	new_1ed1a8/new_1ed1a8_1ed3a8.c	0				same	platform
-0x1ED7A8	func_001ED7A8	164	matched	new_1ed1a8/new_1ed1a8_1ed7a8.cpp	0				same	platform
-0x1ED850	func_001ED850	140	matched	new_1ed1a8/new_1ed1a8_1ed7a8.cpp	0				same	platform
-0x1ED8E0	InitSaa	124	matched	new_1ed1a8/new_1ed1a8_1ed7a8.cpp	0				same	platform
-0x1ED960	func_001ED960	188	matched	new_1ed1a8/new_1ed1a8_1ed7a8.cpp	0				same	platform
+0x1ED1A8	FilterColorRgba5551_1ed1a8	208	matched	new_1ed1a8/FilterColorRgba5551_1ed1a8.cpp	0				same	engine
+0x1ED278	FilterColorRgba8_1ed278	96	matched	new_1ed1a8/FilterColorRgba8_1ed278.cpp	0				same	engine
+0x1ED2D8	GreyColor_1ed2d8	208	wall	new_1ed1a8/GreyColor_1ed2d8.c	43		vu	soft/tie		engine
+0x1ED3A8	InitIdHashTables_1ed3a8	156	matched	new_1ed1a8/new_1ed1a8_1ed3a8.c	0				same	engine
+0x1ED448	ShutdownIdHashTables_1ed448	36	matched	new_1ed1a8/new_1ed1a8_1ed3a8.c	0				same	engine
+0x1ED470	AddToIdTableA_1ed470	112	wall	new_1ed1a8/AddToIdTableA_1ed470.cpp	15			soft/tie		engine
+0x1ED4E0	PidFindInIdTableA_1ed4e0	124	matched	new_1ed1a8/new_1ed1a8_1ed3a8.c	0				same	engine
+0x1ED560	AddToIdTableB_1ed560	112	wall	new_1ed1a8/AddToIdTableB_1ed560.c	12			soft/tie		engine
+0x1ED5D0	PidFindInIdTableB_1ed5d0	124	matched	new_1ed1a8/new_1ed1a8_1ed3a8.c	0				same	engine
+0x1ED650	StaticInitSlotheaps_1ed650	308	matched	new_1ed1a8/new_1ed1a8_1ed3a8.c	0				same	engine
+0x1ED788	GlobalCtorSlotheaps_1ed788	32	matched	new_1ed1a8/new_1ed1a8_1ed3a8.c	0				same	engine
+0x1ED7A8	func_001ED7A8	164	matched	new_1ed1a8/new_1ed1a8_1ed7a8.cpp	0				same	engine
+0x1ED850	func_001ED850	140	matched	new_1ed1a8/new_1ed1a8_1ed7a8.cpp	0				same	engine
+0x1ED8E0	InitSaa	124	matched	new_1ed1a8/new_1ed1a8_1ed7a8.cpp	0				same	engine
+0x1ED960	func_001ED960	188	matched	new_1ed1a8/new_1ed1a8_1ed7a8.cpp	0				same	engine
 0x1EDA20	FUpdatableSaa__FP3SAA	44	matched	new_1ed1a8/new_1ed1a8_1ed7a8.cpp	0				same	engine
 0x1EDA50	func_001EDA50	8	matched	new_1ed1a8/new_1ed1a8_1ed7a8.cpp	0				gap	engine
 0x1EDA58	UCompleteSaa__FP3SAA	12	matched	new_1ed1a8/new_1ed1a8_1ed7a8.cpp	0				gap	engine
@@ -4990,39 +4990,39 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1FBE80	StopSound__FP3AMBi	92	matched	sound/StopSound__FP3AMBi.cpp	0				same	platform
 0x1FBEE0	PauseAmbVoice	28	matched	sound/PauseAmbVoice.c	0				same	platform
 0x1FBF00	ContinueAmbVoice	28	matched	sound/ContinueAmbVoice.c	0				same	platform
-0x1FBF20	ApplyAmbParams	140	matched	new_1fbf20/ApplyAmbParams.cpp	0				same	platform
-0x1FBFB0	PollAmb	104	matched	new_1fbf20/PollAmb.cpp	0				same	platform
-0x1FC018	SetAmbSilent	120	matched	new_1fbf20/SetAmbSilent.cpp	0				same	platform
-0x1FC090	AMB_AddRef	16	matched	new_1fbf20/AMB_AddRef.c	0				gap	platform
-0x1FC0A0	AMB_Release	76	matched	new_1fbf20/AMB_Release.cpp	0				same	platform
-0x1FC0F0	PvAllocAmb	32	matched	new_1fbf20/PvAllocAmb.c	0				same	platform
-0x1FC110	FreeAmb	36	matched	new_1fbf20/FreeAmb.c	0				same	platform
-0x1FC138	NewStreamAmb	84	matched	new_1fbf20/NewStreamAmb.cpp	0				same	platform
-0x1FC190	InitStreamAmb	220	matched	new_1fbf20/InitStreamAmb.cpp	0				same	platform
-0x1FC270	ReplayStreamAmb	108	matched	new_1fbf20/ReplayStreamAmb.cpp	0				same	platform
-0x1FC2E0	SetAmbSlotVolume	160	matched	new_1fbf20/SetAmbSlotVolume.cpp	0				same	platform
-0x1FC380	SetAmbSlotPan	132	matched	new_1fbf20/SetAmbSlotPan.cpp	0				same	platform
-0x1FC408	AddAmbSlotSource	236	matched	new_1fbf20/AddAmbSlotSource.cpp	0				same	platform
-0x1FC4F8	GetStreamAmbKind	24	matched	new_1fbf20/GetStreamAmbKind.cpp	0				identical	platform
-0x1FC510	StartStreamAmb	392	wall	new_1fbf20/StartStreamAmb.cpp	77			soft/tie		platform
-0x1FC698	StopStreamAmb	56	matched	new_1fbf20/StopStreamAmb.cpp	0				same	platform
-0x1FC6D0	PauseStreamAmb	56	matched	new_1fbf20/PauseStreamAmb.cpp	0				same	platform
-0x1FC708	ContinueStreamAmb	56	matched	new_1fbf20/ContinueStreamAmb.cpp	0				same	platform
-0x1FC740	ApplyStreamAmbParams	308	matched	new_1fbf20/ApplyStreamAmbParams.cpp	0				same	platform
-0x1FC878	func_001FC878	304	matched	new_1fbf20/fun_001fc878.cpp	0				same	platform
-0x1FC9A8	func_001FC9A8	8	matched	new_1fbf20/fun_001fc9a8.c	0				gap	platform
-0x1FC9B0	UpdateStreamAmbPositional	504	matched	new_1fbf20/UpdateStreamAmbPositional.cpp	0		mmi		same	platform
-0x1FCBA8	OnStreamAmbStarted	132	matched	new_1fbf20/OnStreamAmbStarted.cpp	0				same	platform
-0x1FCC30	func_001FCC30	96	matched	new_1fbf20/fun_001fcc30.cpp	0				same	platform
-0x1FCC90	StreamAmb_AddRef	16	matched	new_1fbf20/StreamAmb_AddRef.c	0				gap	platform
-0x1FCCA0	StreamAmb_Release	76	matched	new_1fbf20/StreamAmb_Release.cpp	0				same	platform
-0x1FCCF0	PvAllocStreamAmb	32	matched	new_1fbf20/PvAllocStreamAmb.c	0				same	platform
-0x1FCD10	FreeStreamAmb	36	matched	new_1fbf20/FreeStreamAmb.c	0				same	platform
-0x1FCD38	func_001FCD38	356	matched	new_1fbf20/new_1fbf20_1fcd38.cpp	0				same	platform
-0x1FCEA0	InitSndSystem	204	matched	new_1fbf20/new_1fbf20_1fcd38.cpp	0				same	platform
-0x1FCF70	func_001FCF70	20	matched	new_1fbf20/new_1fbf20_1fcd38.cpp	0				gap	platform
-0x1FCF88	func_001FCF88	20	matched	new_1fbf20/new_1fbf20_1fcd38.cpp	0				gap	platform
-0x1FCFA0	func_001FCFA0	48	matched	new_1fbf20/new_1fbf20_1fcd38.cpp	0				identical	platform
+0x1FBF20	ApplyAmbParams	140	matched	new_1fbf20/ApplyAmbParams.cpp	0				same	engine
+0x1FBFB0	PollAmb	104	matched	new_1fbf20/PollAmb.cpp	0				same	engine
+0x1FC018	SetAmbSilent	120	matched	new_1fbf20/SetAmbSilent.cpp	0				same	engine
+0x1FC090	AMB_AddRef	16	matched	new_1fbf20/AMB_AddRef.c	0				gap	engine
+0x1FC0A0	AMB_Release	76	matched	new_1fbf20/AMB_Release.cpp	0				same	engine
+0x1FC0F0	PvAllocAmb	32	matched	new_1fbf20/PvAllocAmb.c	0				same	engine
+0x1FC110	FreeAmb	36	matched	new_1fbf20/FreeAmb.c	0				same	engine
+0x1FC138	NewStreamAmb	84	matched	new_1fbf20/NewStreamAmb.cpp	0				same	engine
+0x1FC190	InitStreamAmb	220	matched	new_1fbf20/InitStreamAmb.cpp	0				same	engine
+0x1FC270	ReplayStreamAmb	108	matched	new_1fbf20/ReplayStreamAmb.cpp	0				same	engine
+0x1FC2E0	SetAmbSlotVolume	160	matched	new_1fbf20/SetAmbSlotVolume.cpp	0				same	engine
+0x1FC380	SetAmbSlotPan	132	matched	new_1fbf20/SetAmbSlotPan.cpp	0				same	engine
+0x1FC408	AddAmbSlotSource	236	matched	new_1fbf20/AddAmbSlotSource.cpp	0				same	engine
+0x1FC4F8	GetStreamAmbKind	24	matched	new_1fbf20/GetStreamAmbKind.cpp	0				identical	engine
+0x1FC510	StartStreamAmb	392	wall	new_1fbf20/StartStreamAmb.cpp	77			soft/tie		engine
+0x1FC698	StopStreamAmb	56	matched	new_1fbf20/StopStreamAmb.cpp	0				same	engine
+0x1FC6D0	PauseStreamAmb	56	matched	new_1fbf20/PauseStreamAmb.cpp	0				same	engine
+0x1FC708	ContinueStreamAmb	56	matched	new_1fbf20/ContinueStreamAmb.cpp	0				same	engine
+0x1FC740	ApplyStreamAmbParams	308	matched	new_1fbf20/ApplyStreamAmbParams.cpp	0				same	engine
+0x1FC878	func_001FC878	304	matched	new_1fbf20/fun_001fc878.cpp	0				same	engine
+0x1FC9A8	func_001FC9A8	8	matched	new_1fbf20/fun_001fc9a8.c	0				gap	engine
+0x1FC9B0	UpdateStreamAmbPositional	504	matched	new_1fbf20/UpdateStreamAmbPositional.cpp	0		mmi		same	engine
+0x1FCBA8	OnStreamAmbStarted	132	matched	new_1fbf20/OnStreamAmbStarted.cpp	0				same	engine
+0x1FCC30	func_001FCC30	96	matched	new_1fbf20/fun_001fcc30.cpp	0				same	engine
+0x1FCC90	StreamAmb_AddRef	16	matched	new_1fbf20/StreamAmb_AddRef.c	0				gap	engine
+0x1FCCA0	StreamAmb_Release	76	matched	new_1fbf20/StreamAmb_Release.cpp	0				same	engine
+0x1FCCF0	PvAllocStreamAmb	32	matched	new_1fbf20/PvAllocStreamAmb.c	0				same	engine
+0x1FCD10	FreeStreamAmb	36	matched	new_1fbf20/FreeStreamAmb.c	0				same	engine
+0x1FCD38	func_001FCD38	356	matched	new_1fbf20/new_1fbf20_1fcd38.cpp	0				same	engine
+0x1FCEA0	InitSndSystem	204	matched	new_1fbf20/new_1fbf20_1fcd38.cpp	0				same	engine
+0x1FCF70	func_001FCF70	20	matched	new_1fbf20/new_1fbf20_1fcd38.cpp	0				gap	engine
+0x1FCF88	func_001FCF88	20	matched	new_1fbf20/new_1fbf20_1fcd38.cpp	0				gap	engine
+0x1FCFA0	func_001FCFA0	48	matched	new_1fbf20/new_1fbf20_1fcd38.cpp	0				identical	engine
 0x1FCFD0	FFindLevel	40	matched	new_1fbf20/new_1fbf20_1fcd38.cpp	0				same	game
 0x1FCFF8	func_001FCFF8	48	matched	new_1fbf20/new_1fbf20_1fcd38.cpp	0				identical	game
 0x1FD028	func_001FD028	72	matched	new_1fbf20/new_1fbf20_1fcd38.cpp	0				identical	game
@@ -5752,45 +5752,45 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2270C8	AddVifDirect__4VIFSiP2QWi	124	matched	vifs/__4VIFS_file.cpp	0				same	platform
 0x227148	AddVifDirectRefs__4VIFSiP2QWi	124	matched	vifs/__4VIFS_file.cpp	0				same	platform
 0x2271C8	AddVifGifs__4VIFSP4GIFS	48	matched	vifs/__4VIFS_file.cpp	0				same	platform
-0x2271F8	StaticInitSlotheaps_2271f8	308	matched	vifs/__4VIFS_file.cpp	0				same	platform
-0x227330	func_00227330	32	matched	vifs/__4VIFS_file.cpp	0				same	platform
-0x227350	func_00227350	44	matched	new_2271f8/new_2271f8_227350.cpp	0				same	platform
-0x227380	func_00227380	112	matched	new_2271f8/new_2271f8_227350.cpp	0				same	platform
-0x2273F0	func_002273F0	80	matched	new_2271f8/new_2271f8_227350.cpp	0				same	platform
-0x227440	func_00227440	32	matched	new_2271f8/new_2271f8_227350.cpp	0				same	platform
-0x227460	StaticInitSlotheaps_227460	308	matched	new_2271f8/new_2271f8_227350.cpp	0				same	platform
-0x227598	func_00227598	32	matched	new_2271f8/new_2271f8_227350.cpp	0				same	platform
-0x2275B8	func_002275B8	364	matched	new_2271f8/fun_002275b8.cpp	0				same	platform
-0x227728	func_00227728	92	matched	new_2271f8/fun_00227728.cpp	0				same	platform
-0x227788	func_00227788	72	matched	new_2271f8/fun_00227788.cpp	0				same	platform
-0x2277D0	func_002277D0	80	matched	new_2271f8/fun_002277d0.c	0				same	platform
-0x227820	func_00227820	284	matched	new_2271f8/fun_00227820.cpp	0				same	platform
-0x227940	func_00227940	288	matched	new_2271f8/new_2271f8_227940.cpp	0				same	platform
-0x227A60	StaticInitSlotheaps_227a60	308	matched	new_2271f8/new_2271f8_227940.cpp	0				same	platform
-0x227B98	func_00227B98	32	matched	new_2271f8/new_2271f8_227940.cpp	0				same	platform
-0x227BB8	LoadVolumeFromBrx	216	wall	new_2271f8/LoadVolumeFromBrx.cpp	8		vu	soft/tie		platform
-0x227C90	func_00227C90	144	matched	new_2271f8/new_2271f8_227bb8.cpp	0		vu		same	platform
-0x227D20	func_00227D20	256	matched	new_2271f8/new_2271f8_227bb8.cpp	0				same	platform
-0x227E20	func_00227E20	52	matched	new_2271f8/new_2271f8_227bb8.cpp	0				same	platform
-0x227E58	func_00227E58	52	matched	new_2271f8/new_2271f8_227bb8.cpp	0				same	platform
-0x227E90	StaticInitSlotheaps_227e90	308	matched	new_2271f8/new_2271f8_227bb8.cpp	0				same	platform
-0x227FC8	func_00227FC8	32	matched	new_2271f8/new_2271f8_227bb8.cpp	0				same	platform
-0x227FE8	PloFindSpawn	232	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x2280D0	func_002280D0	108	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x228140	func_00228140	44	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x228170	func_00228170	116	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x2281E8	InitWarp	104	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x228250	func_00228250	96	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x2282B0	LoadWarpFromBrx	164	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x228358	Warp_SetState	120	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x2283D0	Warp_Start	268	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x2284E0	func_002284E0	56	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x228518	func_00228518	28	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x228538	UpdateWarp	488	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x228720	func_00228720	44	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x228750	ActivateSpawn	388	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x2288D8	Spawn_AddRsmg	68	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
-0x228920	Spawn_AddTask	56	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	platform
+0x2271F8	StaticInitSlotheaps_2271f8	308	matched	vifs/__4VIFS_file.cpp	0				same	engine
+0x227330	func_00227330	32	matched	vifs/__4VIFS_file.cpp	0				same	engine
+0x227350	func_00227350	44	matched	new_2271f8/new_2271f8_227350.cpp	0				same	engine
+0x227380	func_00227380	112	matched	new_2271f8/new_2271f8_227350.cpp	0				same	engine
+0x2273F0	func_002273F0	80	matched	new_2271f8/new_2271f8_227350.cpp	0				same	engine
+0x227440	func_00227440	32	matched	new_2271f8/new_2271f8_227350.cpp	0				same	engine
+0x227460	StaticInitSlotheaps_227460	308	matched	new_2271f8/new_2271f8_227350.cpp	0				same	engine
+0x227598	func_00227598	32	matched	new_2271f8/new_2271f8_227350.cpp	0				same	engine
+0x2275B8	func_002275B8	364	matched	new_2271f8/fun_002275b8.cpp	0				same	engine
+0x227728	func_00227728	92	matched	new_2271f8/fun_00227728.cpp	0				same	engine
+0x227788	func_00227788	72	matched	new_2271f8/fun_00227788.cpp	0				same	engine
+0x2277D0	func_002277D0	80	matched	new_2271f8/fun_002277d0.c	0				same	engine
+0x227820	func_00227820	284	matched	new_2271f8/fun_00227820.cpp	0				same	engine
+0x227940	func_00227940	288	matched	new_2271f8/new_2271f8_227940.cpp	0				same	engine
+0x227A60	StaticInitSlotheaps_227a60	308	matched	new_2271f8/new_2271f8_227940.cpp	0				same	engine
+0x227B98	func_00227B98	32	matched	new_2271f8/new_2271f8_227940.cpp	0				same	engine
+0x227BB8	LoadVolumeFromBrx	216	wall	new_2271f8/LoadVolumeFromBrx.cpp	8		vu	soft/tie		engine
+0x227C90	func_00227C90	144	matched	new_2271f8/new_2271f8_227bb8.cpp	0		vu		same	engine
+0x227D20	func_00227D20	256	matched	new_2271f8/new_2271f8_227bb8.cpp	0				same	engine
+0x227E20	func_00227E20	52	matched	new_2271f8/new_2271f8_227bb8.cpp	0				same	engine
+0x227E58	func_00227E58	52	matched	new_2271f8/new_2271f8_227bb8.cpp	0				same	engine
+0x227E90	StaticInitSlotheaps_227e90	308	matched	new_2271f8/new_2271f8_227bb8.cpp	0				same	engine
+0x227FC8	func_00227FC8	32	matched	new_2271f8/new_2271f8_227bb8.cpp	0				same	engine
+0x227FE8	PloFindSpawn	232	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x2280D0	func_002280D0	108	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x228140	func_00228140	44	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x228170	func_00228170	116	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x2281E8	InitWarp	104	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x228250	func_00228250	96	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x2282B0	LoadWarpFromBrx	164	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x228358	Warp_SetState	120	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x2283D0	Warp_Start	268	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x2284E0	func_002284E0	56	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x228518	func_00228518	28	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x228538	UpdateWarp	488	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x228720	func_00228720	44	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x228750	ActivateSpawn	388	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x2288D8	Spawn_AddRsmg	68	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
+0x228920	Spawn_AddTask	56	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	engine
 0x228958	AddBrkTouchObject__FP3BRK3OID	48	matched	new_2271f8/PloFindSpawn_file.cpp	0				identical	game
 0x228988	AddBrkTouchClass	40	matched	new_2271f8/PloFindSpawn_file.cpp	0				identical	game
 0x2289B0	func_002289B0	28	matched	new_2271f8/PloFindSpawn_file.cpp	0				same	game

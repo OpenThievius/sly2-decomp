@@ -4,7 +4,7 @@
 
 `layer_of(address)` answers `platform`, `engine` or `game` from where the function sits in retail: its module (config/recovered/modules.tsv, the
 Sly 1 file tokens of the run it belongs to) and config/us/categories.json (`layers`). The SDK range is platform. A run of Sly 2-only code
-(`new_<address>`) takes the layer of the run before it, as the objdiff categories do. Approximate by construction, like the categories: a module
+(`new_<address>`) takes the layer of the run before it, as the objdiff categories do, except after a platform run (engine then). `layer_modules` overrides single modules. Approximate by construction, like the categories: a module
 run can mix files, and the table is meant to be edited. `--summary` prints the bytes and functions per layer from the registry."""
 import bisect
 import csv
@@ -28,8 +28,8 @@ def layer_of_module(module, categories):
     config = categories['layers']
     if module == 'sdk':
         return 'platform'
-    if module in config['platform_modules']:
-        return 'platform'
+    if module in config['layer_modules']:
+        return config['layer_modules'][module]
     if module.startswith('new_'):
         return None
     tokens = module.split('+')
@@ -47,8 +47,10 @@ def layer_function():
     previous = 'engine'
     for _, module in entries:
         layer = layer_of_module(module, categories)
-        previous = layer or previous
-        resolved.append(layer or previous)
+        if layer is None:
+            layer = 'engine' if previous == 'platform' else previous
+        previous = layer
+        resolved.append(layer)
 
     def layer_of(address):
         return resolved[max(bisect.bisect_right(addresses, address) - 1, 0)]

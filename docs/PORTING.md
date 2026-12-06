@@ -168,9 +168,9 @@ sources and 173 of 173 host-checkable headers compile, first error only. Everyth
   says which functions link without a blocker.
 - **A `layer` column** in `src/MANIFEST.tsv` and `config/matching/function_registry.tsv` (every function): `platform` (the SDK range, GS, VIF
   and DMA, memory card, pad, rumble, sound), `game` (player, objects, UI, camera) or `engine` (the rest). From the module a function sits in
-  (`scripts/layers.py`, `layers` in `config/us/categories.json`), so approximate: a module run can mix files (the `mpeg-memcard` run holds
-  Murray's code, which is `game`, and counts as `engine`). `python3 scripts/layers.py` prints the split: 1,239 platform functions (237,972
-  bytes), 2,769 engine (526,256), 2,823 game (640,380), 2026-12-06. Edit the table, not the column.
+  (`scripts/layers.py`, `layers` in `config/us/categories.json`), so approximate: a module run can mix files, so `layer_modules` overrides single
+  runs (`mpeg+memcard`, which holds Murray and the stage switches, is `game`) and a Sly 2-only run behind a platform run is `engine`. `python3 scripts/layers.py` prints the split: 1,048 platform functions (201,104
+  bytes), 2,836 engine (530,936), 2,947 game (672,568), 2026-12-06. Edit the table, not the column.
 - **`config/us/pointer_tables.tsv`** (`make pointer-tables`, run by `make land`): every table of function pointers in the data, found by
   scanning the image for runs of words that are function starts: `stride` 4 for plain arrays (callbacks, Splice bindings), 8 for g++ 2.95
   vtable slots (`{delta, function}`), then the entry addresses in order. A port that maps retail's data at its PS2 addresses rewrites each

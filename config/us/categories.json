@@ -194,7 +194,7 @@
   "new_100008": "script"
  },
  "layers": {
-  "_comment": "Layer of a function for a port (ROADMAP item 4, scripts/layers.py): platform = the SDK range and what talks to PS2 hardware or the IOP (GS, VIF and DMA, memory card, pad, rumble, sound, movie decode); game = gameplay (player, objects, UI, camera); engine = the rest (core, graphics, the Splice VM). Approximate like the categories, edit freely. A module token in `platform_files` or `platform_modules` is platform; else the subsystem decides.",
+  "_comment": "Layer of a function for a port (ROADMAP item 4, scripts/layers.py): platform = the SDK range and what talks to PS2 hardware or the IOP (GS, VIF and DMA, memory card, pad, rumble, sound); game = gameplay (player, objects, UI, camera); engine = the rest (core, graphics, the Splice VM). Approximate like the categories. A module in `layer_modules` has that layer whatever its first file says (`mpeg+memcard` is Murray and the stage switches); else a first file in `platform_files` is platform, else the subsystem decides. A Sly 2-only run (new_<address>) takes the layer of the run before it, except after a platform run: it is engine then, because those runs are mostly game or engine code that landed behind a platform file (MakeCloneId behind the loading logo).",
   "platform_files": [
    "dmas",
    "gifs",
@@ -206,12 +206,14 @@
    "sound",
    "sce/libs"
   ],
-  "platform_modules": [],
   "game_subsystems": [
    "player",
    "objects",
    "ui",
    "camera"
-  ]
+  ],
+  "layer_modules": {
+   "mpeg+memcard": "game"
+  }
  }
 }

@@ -1535,8 +1535,12 @@ class PortingDataTests(unittest.TestCase):
         self.assertEqual(len(text.splitlines()), 2)
 
     def test_the_sdk_range_is_platform_and_a_sly2_only_run_takes_the_layer_before_it(self):
-        categories = {'layers': {'platform_files': ['gs'], 'platform_modules': [], 'game_subsystems': ['player']}, 'modules': {}, 'files': {'jt': 'player', 'dl': 'core'}}
-        self.assertEqual([layers.layer_of_module(module, categories) for module in ('sdk', 'gs', 'jt', 'dl', 'new_1234')], ['platform', 'platform', 'game', 'engine', None])
+        categories = {'layers': {'platform_files': ['gs'], 'layer_modules': {'x+y': 'game'}, 'game_subsystems': ['player']}, 'modules': {}, 'files': {'jt': 'player', 'dl': 'core'}}
+        self.assertEqual([layers.layer_of_module(module, categories) for module in ('sdk', 'gs', 'jt', 'dl', 'x+y', 'new_1234')], ['platform', 'platform', 'game', 'engine', 'game', None])
+
+    def test_murray_is_game_and_a_new_run_behind_a_platform_run_is_engine(self):
+        layer_of = layers.layer_function()
+        self.assertEqual((layer_of(0x1B4438), layer_of(0x1C9940)), ('game', 'engine'))
 
     def test_pointer_tables_find_plain_arrays_and_vtable_slot_pairs(self):
         starts = {0x100, 0x200, 0x300}
