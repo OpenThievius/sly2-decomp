@@ -29,7 +29,7 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
     int i;
     int j;
     ppathzone->cg.ccgv = 4;
-    req.cb = 0x80;
+    req.cb = 4 * sizeof(CGV);
     req.cbAlign = 0x10;
     ppathzone->cg.acgv = (CGV *)PvAllocSwClearImpl__Fi(&req);
     for (i = 0; i < ppathzone->cg.ccgv; i++) {
@@ -38,7 +38,7 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
         pcgv->pos = pdef->pos;
         int ccgv = pdef->ccgv;
         pcgv->ccgvl = ccgv;
-        req.cb = ccgv * 8 + 8;
+        req.cb = ccgv * sizeof(CGVL) + sizeof(CGVL);
         req.cbAlign = 0x10;
         pcgv->acgvl = (CGVL *)PvAllocSwImpl__Fi(&req);
         for (j = 0; j < pcgv->ccgvl; j++) {
@@ -47,7 +47,7 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
         }
     }
     ppathzone->cg.ccgf = 2;
-    req.cb = 0x18;
+    req.cb = 2 * sizeof(CGF);
     req.cbAlign = 0x10;
     ppathzone->cg.acgf = (CGF *)PvAllocSwClearImpl__Fi(&req);
     int icgf;
@@ -58,7 +58,7 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
             *ppcgv++ = &ppathzone->cg.acgv[*picgv++];
     }
     ppathzone->cg.ccge = 1;
-    req.cb = 0x10;
+    req.cb = sizeof(CGE);
     req.cbAlign = 0x10;
     CGE *pcge = (CGE *)PvAllocSwClearImpl__Fi(&req);
     ppathzone->cg.acge = pcge;

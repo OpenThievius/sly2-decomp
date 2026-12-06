@@ -5,39 +5,28 @@
 #include "sly2.h"
 #include "types.h"
 #include "include_asm.h"
-
-// The fields of the stream (class CBinaryInputStream, CBinaryFileStream derives from it) as the functions of this file read them.
-struct BINARYSTREAM {
-    /* 0x00 */ s32 grf;                 /* ConstructFromBuffer */
-    u8 unknown_0x4[0xC];
-    /* 0x10 */ s32 field_0x10;          /* PumpFile and FOpenSector set it to the buffer; Pump clears it */
-    /* 0x14 */ s32 field_0x14;          /* what PumpFile's sceRead returned; Pump clears it */
-    u8 unknown_0x18[0x18];
-    /* 0x30 */ void *field_0x30;        /* ConstructFromBuffer and the destructor store D_002D2918 */
-    /* 0x34 */ s32 cbBuffer;            /* the length PumpFile passes to sceRead */
-    /* 0x38 */ s32 pbBuffer;            /* the buffer PumpFile passes to sceRead */
-    /* 0x3C */ s32 fd;                  /* the file handle, -1 when none: Pump tests it, PumpFile reads from it, Close closes it */
-    /* 0x40 */ s32 field_0x40;
-    /* 0x44 */ s32 field_0x44;          /* Close: nonzero means sceCdBreak first */
-    /* 0x48 */ s32 field_0x48;
-    /* 0x4C */ s32 field_0x4C;
-    /* 0x50 */ s32 field_0x50;          /* the cd read's id, -1 when none: Pump, Close */
-    /* 0x54 */ s32 field_0x54;
-    /* 0x58 */ s32 field_0x58;
-    /* 0x5C */ s32 field_0x5C;
-    /* 0x60 */ s32 field_0x60;
-};
+#include "bislayout.h"
+#ifndef __mips__
+#include <new> /* host: placement new */
+#endif
 
 extern "C" void CBinaryInputStream_Constructor(void *);
 
 extern "C" char D_002D2918[];
 
-void *CBinaryInputStream_ConstructFromBuffer(BINARYSTREAM *pstream, int size, int address, int grf)
+void *CBinaryInputStream_ConstructFromBuffer(CBinaryFileStream *pstream, int size, int address, int grf)
 {
+#ifdef __mips__
     CBinaryInputStream_Constructor(pstream);
+#else
+    /* host: the class sets its own vptr; the constructor of retail's flat object would overwrite the fields */
+    new (pstream) CBinaryFileStream;
+#endif
     int start = (address + 0x3F) & ~0x3F;
-    pstream->field_0x30 = D_002D2918;
-    pstream->grf = grf;
+#ifdef __mips__
+    ((STREAMVPTR *)pstream)->vt = D_002D2918;
+#endif
+    pstream->flags = grf;
     pstream->cbBuffer = (address + size - start) & ~0x3F;
     pstream->field_0x50 = -1;
     pstream->fd = -1;
@@ -57,8 +46,10 @@ s32 CBinaryFileStream_Close();                  /* extern */
 
 s32 __builtin_delete(void *);                   /* extern */
 
-void CBinaryFileStream_Destructor(BINARYSTREAM *stream, s32 flags) {
-    stream->field_0x30 = &D_002D2918;
+void CBinaryFileStream_Destructor(CBinaryFileStream *stream, s32 flags) {
+#ifdef __mips__
+    ((STREAMVPTR *)stream)->vt = &D_002D2918;
+#endif
     CBinaryFileStream_Close();
     if (flags & 1) {
         __builtin_delete(stream);
@@ -67,21 +58,21 @@ void CBinaryFileStream_Destructor(BINARYSTREAM *stream, s32 flags) {
 
 INCLUDE_ASM(0X1849A0);
 
-s32 sceRead(s32, s32, s32);                         /* extern */
+s32 sceRead(s32, sptr, s32);                         /* extern */
 
-void CBinaryFileStream_PumpFile(BINARYSTREAM *stream) {
-    s32 buffer;
+void CBinaryFileStream_PumpFile(CBinaryFileStream *stream) {
+    sptr buffer;
 
     buffer = stream->pbBuffer;
-    stream->field_0x10 = buffer;
-    stream->field_0x14 = sceRead(stream->fd, buffer, stream->cbBuffer);
+    stream->pbRaw = (u8 *)buffer;
+    stream->cbRaw = sceRead(stream->fd, buffer, stream->cbBuffer);
 }
 
 void CBinaryFileStream_PumpFile(void *);
 
 void PumpCd__18CBinaryInputStream(void *);
 
-void CBinaryFileStream_Pump(BINARYSTREAM *stream)
+void CBinaryFileStream_Pump(CBinaryFileStream *stream)
 {
     if (stream->fd >= 0) {
         CBinaryFileStream_PumpFile(stream);
@@ -91,8 +82,8 @@ void CBinaryFileStream_Pump(BINARYSTREAM *stream)
         PumpCd__18CBinaryInputStream(stream);
         return;
     }
-    stream->field_0x10 = 0;
-    stream->field_0x14 = 0;
+    stream->pbRaw = 0;
+    stream->cbRaw = 0;
 }
 
 s32 InitGeom__FP4GEOM(void *);                  /* extern */
@@ -101,7 +92,7 @@ s32 sceCdBreak();                               /* extern */
 
 s32 sceClose(s32);                              /* extern */
 
-void CBinaryFileStream_Close(BINARYSTREAM *stream) {
+void CBinaryFileStream_Close(CBinaryFileStream *stream) {
     s32 handle;
 
     handle = stream->fd;
@@ -120,8 +111,6 @@ void CBinaryFileStream_Close(BINARYSTREAM *stream) {
 
 struct Loc { unsigned sector; unsigned count; int kind; };
 
-struct CBinaryInputStream { unsigned FOpenSector(unsigned, unsigned); };
-
 struct CBinaryFileStream_184D60 : CBinaryInputStream { unsigned FOpenLocation(Loc *); };
 
 unsigned CBinaryFileStream_184D60::FOpenLocation(Loc *loc)
@@ -133,7 +122,7 @@ unsigned CBinaryFileStream_184D60::FOpenLocation(Loc *loc)
 }
 
 extern "C" {
-s32 FOpenSector__18CBinaryInputStreamUiUi(BINARYSTREAM *stream, s32 sector, s32 count) {
+s32 FOpenSector__18CBinaryInputStreamUiUi(CBinaryFileStream *stream, s32 sector, s32 count) {
     s32 megabytes;
     s32 ctBuffer;
     s32 size;
@@ -141,7 +130,7 @@ s32 FOpenSector__18CBinaryInputStreamUiUi(BINARYSTREAM *stream, s32 sector, s32 
     size = stream->cbBuffer;
     stream->field_0x50 = sector;
     stream->field_0x48 = count;
-    stream->field_0x10 = stream->pbBuffer;
+    stream->pbRaw = (u8 *)stream->pbBuffer;
     stream->field_0x40 = 0;
     stream->field_0x4C = 0;
     stream->field_0x44 = 0;

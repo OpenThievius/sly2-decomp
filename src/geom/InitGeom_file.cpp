@@ -6,27 +6,8 @@
 #include "m2c_macros.h"
 #include "types.h"
 #include "alloc.h"
+#include "bislayout.h"
 #include "include_asm.h"
-
-/* the binary input stream: Pump refills it, the Read functions take bytes from pb while cb lasts. g++ puts the vtable pointer after the
-   own fields, at 0x30 (func_00118480 and func_001184B8 write it by hand, see STREAMVPTR). */
-struct CBinaryInputStream {
-    /* 0x00 */ unsigned flags;       /* bit 1: the data is compressed (Pump decompresses) */
-    /* 0x04 */ u8 *pb;               /* the next byte to read */
-    /* 0x08 */ int cb;               /* bytes left at pb; -1 after a short read */
-    /* 0x0C */ int cbPumped;
-    /* 0x10 */ u8 *pbRaw;           /* the raw bytes not yet pumped */
-    /* 0x14 */ int cbRaw;
-    /* 0x18 */ s32 field_0x18;      /* writer: InitGeom__FP4GEOM (the stream's reset, which CBinaryFileStream_Close calls) clears it */
-    /* 0x1C */ s32 field_0x1C;      /* the same */
-    /* 0x20 */ s32 field_0x20;       /* func_001179D8: its first argument, with flag 2 set */
-    /* 0x24 */ s32 field_0x24;       /* its second argument */
-    u8 unknown_0x28[0x8];
-    virtual void RawPump();
-    void Decompress();
-    unsigned U16Read();
-    unsigned U32Read();
-};
 
 void InitGeom__FP4GEOM(void *arg0) {
     CBinaryInputStream *stream = (CBinaryInputStream *)arg0;
@@ -43,12 +24,6 @@ struct CBinaryInputStreamMem : CBinaryInputStream {
     /* 0x34 */ s32 cbSource;
     /* 0x38 */ u8 *pbSource;
 };
-/* a stream's vtable pointer, written by hand where retail's constructor and destructor store it */
-struct STREAMVPTR {
-    u8 unknown_0x0[0x30];
-    /* 0x30 */ void *vt;
-};
-
 void CBinaryInputStream_Pump(CBinaryInputStream *pbis)
 {
     if (pbis->cb == 0) {
