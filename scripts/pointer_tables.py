@@ -8,7 +8,7 @@ function. `stride` is the bytes between entries: 4 for a plain array (callback a
 a pair {delta, function} (the word between two functions is not a function start: `delta`, usually 0). `targets` are the hex addresses of
 the entries in order. A run is a measurement of the bytes, not a typed table: a word that happens to equal a function start inside a data array
 shows up as a short run, and a table whose entry is not a function start (a jump into the middle of a function, a null slot) is split in two.
-Needs `make elf` first (`build/splat`) and `work/elf/SCUS_973.16`. With --check it exits 1 when the committed table is stale.
+Needs `make elf` first (`build/splat`) and `work/elf/SCUS_973.16`. With --check it exits 1 when the committed table is stale, and passes with a notice when the executable or the split is missing (CI).
 """
 import os
 import struct
@@ -82,6 +82,9 @@ def render(rows):
 
 
 def main():
+    if '--check' in sys.argv and not (os.path.exists(IMAGE) and os.path.isdir(os.path.join(ROOT, 'build', 'splat'))):
+        print('pointer_tables --check skipped: needs work/elf/SCUS_973.16 and build/splat (make elf)')
+        return 0
     text = render(build())
     if '--check' in sys.argv:
         current = open(TABLE, encoding='utf-8').read() if os.path.exists(TABLE) else ''
