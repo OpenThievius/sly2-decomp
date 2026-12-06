@@ -18,7 +18,12 @@ struct CFileLocation { unsigned hash; unsigned slot; unsigned kind; unsigned fie
     }
 };
 struct COUNTERS { u8 unknown_0x0[0xC]; int limit; };
+#ifdef __mips__
 struct STREAM { char bytes[0x70]; };
+#else
+#include "bislayout.h" /* host: the stream is the real class (vptr first, pointer-wide fields), never a flat retail-size view */
+typedef CBinaryFileStream STREAM;
+#endif
 extern "C" {
 void *CStackFrame_Construct(void *);
 void CStackFrame_Destructor(void *, int);

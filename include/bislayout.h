@@ -43,6 +43,7 @@ public:
     f32 F32Read();
     void ReadVector(VECTOR *pvec);
     void Unknown1();
+    unsigned FOpenSector(unsigned sector, unsigned count);
 };
 
 /* The stream over a file or a cd read (CBinaryInputStream_ConstructFromBuffer, 0x1848A8): the buffer it reads into and the cd read's state. */
@@ -62,4 +63,9 @@ public:
     /* 0x60 */ s32 field_0x60;
 };
 
+/* a stream's vtable pointer, written by hand where retail's constructors and destructor store it (the class has no constructor of its own there) */
+struct STREAMVPTR {
+    u8 unknown_0x0[0x30];
+    /* 0x30 */ void *vt;
+};
 #endif

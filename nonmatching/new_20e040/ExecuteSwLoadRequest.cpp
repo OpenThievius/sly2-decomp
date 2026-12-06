@@ -13,7 +13,12 @@
 struct ACT;
 struct BOOTQ;
 struct SCREENWIPE;
+#ifdef __mips__
 struct STREAM { u8 unknown_0x0[0x70]; };
+#else
+#include "bislayout.h" /* host: the stream is the real class (vptr first, pointer-wide fields), never a flat retail-size view */
+typedef CBinaryFileStream STREAM;
+#endif
 extern "C" {
 void FlushFrames__Fi(int);
 void CStackFrame_Construct(void *);

@@ -24,12 +24,6 @@ struct CBinaryInputStreamMem : CBinaryInputStream {
     /* 0x34 */ s32 cbSource;
     /* 0x38 */ u8 *pbSource;
 };
-/* a stream's vtable pointer, written by hand where retail's constructor and destructor store it */
-struct STREAMVPTR {
-    u8 unknown_0x0[0x30];
-    /* 0x30 */ void *vt;
-};
-
 void CBinaryInputStream_Pump(CBinaryInputStream *pbis)
 {
     if (pbis->cb == 0) {

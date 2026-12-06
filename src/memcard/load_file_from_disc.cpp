@@ -3,7 +3,12 @@
 struct SAVE;
 #include "alloc.h"
 #include "cfilelocation.h"
+#ifdef __mips__
 struct STREAM { u8 unknown_0x0[0x70]; };
+#else
+#include "bislayout.h" /* host: the stream is the real class (vptr first, pointer-wide fields), never a flat retail-size view */
+typedef CBinaryFileStream STREAM;
+#endif
 extern "C" {
 void CStackFrame_Construct(void *);
 void CStackFrame_Destructor(void *, int);
