@@ -59,3 +59,12 @@ function through, as before, and the finding goes in the commit.
 the first source that scored 0, and the last line of each (arm, function) under the current fingerprint; then it prunes the kept sources nothing
 names. Run it between waves, never while workers run (a live arm's `TRY_BUDGET` counts its lines). A score of 0 in the log is not a match: `make elf`
 decides. The first compaction (2026-12-01) took the log from 1,014,391 lines to about 10,000 and `kept/` from 844 MB to 44 MB.
+
+## One row per function: the registry
+
+`config/matching/function_registry.tsv` merges every per-function table (`src/MANIFEST.tsv`, `nonmatching/MANIFEST.tsv`,
+`config/us/blockers.tsv`, `config/us/inline_functions.tsv`, `function_status.tsv`, `config/eu/c_status.tsv`) into one row per function
+with a derived `state`: `matched`, `blocker` (a `blockers.tsv` row or a `hard` row here), `wall` (a `soft` row), `draft` or `asm`.
+It is generated, never edited: `python3 scripts/function_registry.py --write`. `make registry-check` (part of `make check`) fails when
+two tables contradict each other (a function both matched and a draft, a row for a file that is not on disk, two names or sizes) or when
+the view is stale. On a machine with `data/matching/functions.tsv` and `history.tsv` it also prints their disagreements as warnings.
