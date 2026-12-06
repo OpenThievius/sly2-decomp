@@ -8,27 +8,32 @@ AGENTS.md; the matching procedure in [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md); wha
 Preservation is the priority. What helps a later port is additive (headers, typedefs, asserts, metadata, notes) and never changes
 matched bytes or what counts as matched ([PRESERVATION_AND_PORT.md](PRESERVATION_AND_PORT.md) "The rule").
 
-## Where we are (2026-11-29)
+## Where we are (2026-12-06)
 
-From `progress/us/report.json` and `progress/eu/report.json` on `main` (`a08128db`), `scripts/list_functions.py` and `config/`.
-Numbers move; re-measure before each step.
+From `progress/us/report.json`, `progress/eu/report.json` and `progress/us/blockers.json` on `main` plus the open branch
+`feat/function-registry` (`eb2cfb04`), and `config/`. Numbers move; re-measure before each step.
 
-- **Code: 77.83%** (945,416 of 1,214,700 bytes), 5,788 of 6,211 functions. The 619 permanent blockers (`config/us/blockers.tsv`: VU0,
-  MMI, COP0, hand-written, remnants) stay original assembly and are left out of the totals, so this is the share of everything C
-  can express.
-- **Work queue:** 271 unmatched functions with a draft in `nonmatching/`, 14 without one (all SDK range). 244 of them are measured
-  walls (`config/matching/function_status.tsv`): not attempted again without an unlocking finding.
-- **Data: 97.76% of the data C can define** (487,569 of 498,740 bytes, 2026-11-28). The other 512,992 bytes are not data a C global can define and are left out of the totals, as the permanent blockers are (`config/us/original_data.tsv`, `progress/us/original_data.json`, shown in the README): the `.irx` IOP modules (474,176), the `.vutext` VU microprograms (34,112) and three blobs of R5900 code the SDK copies into kernel memory (4,704). Sly 1 counts such data as matched instead (its `.vutext` row); leaving it out is this project's choice, made like the blockers' (2026-11-28).
-- **PAL: 75.48%**, 5,705 functions: 100 functions do not reproduce PAL from the same C.
-- **Whole files:** 199 of 209 proved (item 2).
+- **Code: 77.11%** (962,260 of 1,247,972 bytes), 5,852 of 6,306 functions (92.8%), 279 of 434 units complete. The 524 permanent blockers
+  (`config/us/blockers.tsv`: 193 VU0, 164 remnants, 167 system; 154,524 bytes) stay original assembly and are left out of the totals. The
+  percentage fell from 77.83% on 2026-11-29 because the denominator grew (1,214,700 to 1,247,972 bytes: functions that stopped counting
+  as blockers entered it as to-do, the MMI and `$gp` inline kinds), not because matches were lost.
+- **Work queue:** 192 open drafts (`scripts/matching/status.py open`); 196 rows in `config/matching/function_status.tsv`, the measured
+  walls, not attempted again without an unlocking finding. Waves D1 to D6 landed since the last update (D6: 7 matches, #123).
+  Since 2026-12-01 one generated registry holds the per-function state (`scripts/matching/status.py show|open|due|check`).
+- **Data: 98.24% of the data C can define** (489,983 of 498,740 bytes). The other 512,992 bytes are not data a C global can define and are
+  left out of the totals, as the permanent blockers are (`config/us/original_data.tsv`, `progress/us/original_data.json`, shown in the
+  README): the `.irx` IOP modules (474,176), the `.vutext` VU microprograms (34,112) and three blobs of R5900 code the SDK copies into
+  kernel memory (4,704). Sly 1 counts such data as matched instead; leaving it out is this project's choice (2026-11-28).
+- **PAL: 74.85%** (934,152 bytes), 5,769 functions.
+- **Whole files:** 199 of 209 proved (item 2; not re-measured on 2026-12-06).
 
 ## What "100%" means
 
 | Target | Meaning | State |
 | :--- | :--- | :--- |
-| A. C-expressible code | every function outside the blockers scores 0 and `make elf` passes | 79.65% |
+| A. C-expressible code | every function outside the blockers scores 0 and `make elf` passes | 77.11% |
 | B. Whole image | `make elf` reproduces retail byte for byte | holds (a gate, not work) |
-| C. Data | data defined from C where a reader shows its type | 97.76% of the doable data |
+| C. Data | data defined from C where a reader shows its type | 98.24% of the doable data |
 | D. Source shape | one definition per type, real classes and virtuals, files as retail had them | items 1, 2, 7 |
 
 Exact C of all code (blockers counted back in) tops out near 83%. The expected ceiling of A is in the 90s, not 100%: what stays is
