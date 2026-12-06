@@ -4,7 +4,7 @@
 // pass, or the zone mask changed, restarts the pass (SW::field_0x39A4 = 0) and records the new points (SW::grfzonPass,
 // posCameraPass, posFocusPass). Then it walks the root list (SW::dlRoot, ROOT entries) up to field_0x39A4 and decides for each
 // root whether its object is active, from the object's kind (LO::grfo bits 52 to 55): 1 always, 2 never (both leave the root
-// list), 0 near the camera, 3 near the focus (within LO::field_0x38, and only in the camera's zones, LO::grfoBytes.grfzon). A
+// list), 0 near the camera, 3 near the focus (within LO::radius, and only in the camera's zones, LO::grfoBytes.grfzon). A
 // root far from where it was last judged is retracted (RetractSwRoot, moved to the end and judged again later). An object that
 // changes state is entered in or removed from SW::dlRootNext and told through LO slot 23 or slot 22.
 #include "sw.h"
@@ -74,7 +74,7 @@ extern "C" void func_00147F40(SW *psw)
                 RetractSwRoot(psw, proot);
             } else {
                 pos = PosLoWorld(plo);
-                d = LaneX(SqrtX(SquaredLength(VectorSub(pos, posCamera)))) - plo->field_0x38;
+                d = LaneX(SqrtX(SquaredLength(VectorSub(pos, posCamera)))) - plo->radius;
                 fActive = d < 0.0f;
                 if (D_002BD450[0] < __builtin_fabsf(d) - dposCamera) {
                     RetractSwRoot(psw, proot);
@@ -86,7 +86,7 @@ extern "C" void func_00147F40(SW *psw)
                 fActive = 0;
             } else {
                 pos = PosLoWorld(plo);
-                d = LaneX(SqrtX(SquaredLength(VectorSub(pos, posFocus)))) - plo->field_0x38;
+                d = LaneX(SqrtX(SquaredLength(VectorSub(pos, posFocus)))) - plo->radius;
                 fActive = d < 0.0f;
                 if (D_002BD450[0] < __builtin_fabsf(d) - dposFocus) {
                     RetractSwRoot(psw, proot);
