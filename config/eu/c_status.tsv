@@ -2640,6 +2640,7 @@ us_address	name	other_address	pair	score	addresses
 0x1813F0	func_001813F0	0X181378	gap	0	ok
 0x181408	func_00181408	0X181390	same	0	ok
 0x181440	func_00181440	0X1813C8	same	0	ok
+0x181478	func_00181478	0X181400	same	0	ok
 0x181598	func_00181598	0X181520	same	0	ok
 0x1815E8	func_001815E8	0X181570	same	0	ok
 0x1816C0	func_001816C0	0X181648	identical	0	ok
@@ -3405,6 +3406,7 @@ us_address	name	other_address	pair	score	addresses
 0x1BD310	PobstacleFindEdgeBlocker	0X1BD578	same	0	ok
 0x1BD560	func_001BD560	0X1BD7C8	same	0	ok
 0x1BD718	func_001BD718	0X1BD980	same	0	ok
+0x1BD8A8	func_001BD8A8	0X1BDB10	same	0	ok
 0x1BDA00	PobstacleGroupAlloc	0X1BDC68	same	0	ok
 0x1BDBC8	func_001BDBC8	0X1BDE30	identical	0	ok
 0x1BDE18	Obstacle_JoinGroup	0X1BE080	same	0	ok
@@ -4721,6 +4723,7 @@ us_address	name	other_address	pair	score	addresses
 0x20A010	CHitClingingGuard	0X20A7D0	same	0	ok
 0x20A058	SetGuardRefLists	0X20A818	same	0	ok
 0x20A100	SetGuardGotoTarget	0X20A8C0	same	0	ok
+0x20A168	NCompareHitfxForGuard	0X20A928	same	0	ok
 0x20A298	func_0020A298	0X20AA58	same	0	ok
 0x20A378	func_0020A378	0X20AB38	same	0	ok
 0x20A408	PhitfxChooseForGuard	0X20ABC8	same	0	ok
@@ -5079,6 +5082,7 @@ us_address	name	other_address	pair	score	addresses
 0x223FE0	LoadGadgetObjFromBrx	0X224800	same	0	ok
 0x224028	AddGadgetObjLoHierarchy	0X224848	same	0	ok
 0x224068	RemoveGadgetObjLoHierarchy	0X224888	same	0	ok
+0x2240B0	UpdateGadgetObj	0X2248D0	same	0	ok
 0x224190	FReleaseGadgetObj	0X2249B0	identical	0	ok
 0x2241D8	HandleGadgetObjMessage	0X2249F8	identical	0	ok
 0x224258	StickGadgetObj	0X224A78	same	0	ok
@@ -5412,6 +5416,7 @@ us_address	name	other_address	pair	score	addresses
 0x23AAC8	func_0023AAC8		none		
 0x23AD70	func_0023AD70		none		
 0x23AE20	func_0023AE20		none		
+0x23AE70	func_0023AE70		none		
 0x23AFA8	func_0023AFA8		none		
 0x23AFE8	func_0023AFE8		none		
 0x23B238	func_0023B238	0X23BBF8	identical	0	ok
@@ -5535,6 +5540,7 @@ us_address	name	other_address	pair	score	addresses
 0x243EF0	sceMcOpen	0X244938	same	0	ok
 0x244018	sceMcMkdir	0X244A60	same	0	ok
 0x244050	sceMcClose	0X244A98	same	0	ok
+0x244110	func_00244110	0X244B58	same	0	ok
 0x2441C0	sceMcRead	0X244C08	same	0	ok
 0x2442D8	sceMcWrite	0X244D20	same	0	ok
 0x244450	sceMcSync	0X244E98	same	0	ok
@@ -5596,6 +5602,7 @@ us_address	name	other_address	pair	score	addresses
 0x24B610	sceMpegIsEnd	0X24C058	gap	0	ok
 0x24B628	sceMpegAddCallback	0X24C070	identical	0	ok
 0x24B670	func_0024B670	0X24C0B8	identical	0	ok
+0x24B6E8	func_0024B6E8	0X24C130	identical	0	ok
 0x24B760	func_0024B760	0X24C1A8	same	0	ok
 0x24B7A8	func_0024B7A8	0X24C1F0	identical	0	ok
 0x24B828	func_0024B828	0X24C270	same	0	ok
