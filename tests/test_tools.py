@@ -25,6 +25,7 @@ import adopt  # noqa: E402
 import classify_blockers  # noqa: E402
 import call_graph  # noqa: E402
 import pointer_tables  # noqa: E402
+import layers  # noqa: E402
 import check_host_syntax  # noqa: E402
 import classify_diffs  # noqa: E402
 import check_unit  # noqa: E402
@@ -755,7 +756,8 @@ class WholeFileRecordTests(unittest.TestCase):
 
     def test_a_function_outside_whole_files_keeps_its_row(self):
         rows, _, _ = self.rows('')
-        self.assertIn({'address': '0X200000', 'name': 'func_00200000', 'size': '8', 'file': 'mod/fun_00200000.c', 'whole_file': '', 'symbol': ''}, rows)
+        self.assertIn({'address': '0X200000', 'name': 'func_00200000', 'size': '8', 'file': 'mod/fun_00200000.c', 'whole_file': '', 'symbol': '',
+                       'layer': layers.layer_function()(0x200000)}, rows)
 
     def test_a_match_its_whole_file_still_includes_from_assembly_is_not_published(self):
         rows, _, unlanded = self.rows('void First() {}\nINCLUDE_ASM(0x100010);\n')
@@ -1531,6 +1533,10 @@ class PortingDataTests(unittest.TestCase):
         self.assertEqual(text.splitlines()[0], 'caller_address\tcaller\tcallees\tindirect')
         self.assertEqual(text.splitlines()[1], '0X100\tA\t200x2 t300 memset\t3')
         self.assertEqual(len(text.splitlines()), 2)
+
+    def test_the_sdk_range_is_platform_and_a_sly2_only_run_takes_the_layer_before_it(self):
+        categories = {'layers': {'platform_files': ['gs'], 'platform_modules': [], 'game_subsystems': ['player']}, 'modules': {}, 'files': {'jt': 'player', 'dl': 'core'}}
+        self.assertEqual([layers.layer_of_module(module, categories) for module in ('sdk', 'gs', 'jt', 'dl', 'new_1234')], ['platform', 'platform', 'game', 'engine', None])
 
     def test_pointer_tables_find_plain_arrays_and_vtable_slot_pairs(self):
         starts = {0x100, 0x200, 0x300}

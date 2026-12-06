@@ -192,5 +192,26 @@
  },
  "modules": {
   "new_100008": "script"
+ },
+ "layers": {
+  "_comment": "Layer of a function for a port (ROADMAP item 4, scripts/layers.py): platform = the SDK range and what talks to PS2 hardware or the IOP (GS, VIF and DMA, memory card, pad, rumble, sound, movie decode); game = gameplay (player, objects, UI, camera); engine = the rest (core, graphics, the Splice VM). Approximate like the categories, edit freely. A module token in `platform_files` or `platform_modules` is platform; else the subsystem decides.",
+  "platform_files": [
+   "dmas",
+   "gifs",
+   "gs",
+   "vifs",
+   "memcard",
+   "joy",
+   "rumble",
+   "sound",
+   "sce/libs"
+  ],
+  "platform_modules": [],
+  "game_subsystems": [
+   "player",
+   "objects",
+   "ui",
+   "camera"
+  ]
  }
 }

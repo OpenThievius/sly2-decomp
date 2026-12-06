@@ -166,6 +166,11 @@ sources and 173 of 173 host-checkable headers compile, first error only. Everyth
   (`xN` for N sites, a `t` before a tail jump out of the function, a name when the split has no address for it) and an `indirect` column
   counting its `jalr` sites (virtual calls, callbacks: no static callee). 17,794 edges from 5,235 functions. With `config/us/blockers.tsv` it
   says which functions link without a blocker.
+- **A `layer` column** in `src/MANIFEST.tsv` and `config/matching/function_registry.tsv` (every function): `platform` (the SDK range, GS, VIF
+  and DMA, memory card, pad, rumble, sound), `game` (player, objects, UI, camera) or `engine` (the rest). From the module a function sits in
+  (`scripts/layers.py`, `layers` in `config/us/categories.json`), so approximate: a module run can mix files (the `mpeg-memcard` run holds
+  Murray's code, which is `game`, and counts as `engine`). `python3 scripts/layers.py` prints the split: 1,239 platform functions (237,972
+  bytes), 2,769 engine (526,256), 2,823 game (640,380), 2026-12-06. Edit the table, not the column.
 - **`config/us/pointer_tables.tsv`** (`make pointer-tables`, run by `make land`): every table of function pointers in the data, found by
   scanning the image for runs of words that are function starts: `stride` 4 for plain arrays (callbacks, Splice bindings), 8 for g++ 2.95
   vtable slots (`{delta, function}`), then the entry addresses in order. A port that maps retail's data at its PS2 addresses rewrites each
