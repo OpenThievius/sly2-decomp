@@ -14,7 +14,7 @@ extern "C" void CBinaryInputStream_Constructor(void *);
 
 extern "C" char D_002D2918[];
 
-void *CBinaryInputStream_ConstructFromBuffer(CBinaryFileStream *pstream, int size, int address, int grf)
+void *CBinaryInputStream_ConstructFromBuffer(CBinaryFileStream *pstream, int size, sptr address, int grf)
 {
 #ifdef __mips__
     CBinaryInputStream_Constructor(pstream);
@@ -22,12 +22,12 @@ void *CBinaryInputStream_ConstructFromBuffer(CBinaryFileStream *pstream, int siz
     /* host: the class sets its own vptr; the constructor of retail's flat object would overwrite the fields */
     new (pstream) CBinaryFileStream;
 #endif
-    int start = (address + 0x3F) & ~0x3F;
+    sptr start = (address + 0x3F) & ~(sptr)0x3F;
 #ifdef __mips__
     ((STREAMVPTR *)pstream)->vt = D_002D2918;
 #endif
     pstream->flags = grf;
-    pstream->cbBuffer = (address + size - start) & ~0x3F;
+    pstream->cbBuffer = (int)((address + size - start) & ~(sptr)0x3F);
     pstream->field_0x50 = -1;
     pstream->fd = -1;
     pstream->pbBuffer = start;
