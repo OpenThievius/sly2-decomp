@@ -69,6 +69,17 @@ public:
 #endif
 };
 
+/* The stream over a memory block (func_00118480 builds it, func_00118500 gives it the block; its table is D_002CA5A0, slot 1 func_001184E8): the block's
+   size and address wait at 0x34 and 0x38 until the first pump hands them over as the raw bytes. A host's RawPump is that function. */
+class CBinaryInputStreamMem : public CBinaryInputStream {
+public:
+    /* 0x34 */ s32 cbSource;
+    /* 0x38 */ u8 *pbSource;
+#ifndef __mips__
+    virtual void RawPump();
+#endif
+};
+
 /* a stream's vtable pointer, written by hand where retail's constructors and destructor store it (the class has no constructor of its own there) */
 struct STREAMVPTR {
     u8 unknown_0x0[0x30];
