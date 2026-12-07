@@ -16,6 +16,7 @@
 #include "rip.h"
 #include "blip.h"
 #include "cm.h"
+#include "ploarray.h"
 #include "m2c_macros.h"
 #include "types.h"
 #include "alloc.h"
@@ -874,7 +875,6 @@ struct EXPLG : EXPL {
     /* 0xE4 */ LO **apexpl; /* LoadExplgFromBrx, CloneExplg: the objects themselves (EXPLs, cloned with the group) */
 };
 
-struct PLOARRAY { int a; int b; int cplo; LO **aplo; };
 
 extern "C" void LoadXfmFromBrx(EXPLG *, void *);
 
@@ -898,7 +898,7 @@ void LoadExplgFromBrx(EXPLG *pexplg, void *pbis)
     InitPloarray(&ploarray);
     LoadPloarrayFromBrx(pexplg, pbis, &ploarray);
     ALLOCREQ *preq = &req;
-    preq->cb = ploarray.cplo * 4;
+    preq->cb = ploarray.cplo * sizeof(LO *);
     preq->cbAlign = 0x10;
     pexplg->apexpl = (LO **)PvAllocSwClearImpl__Fi(preq);
     for (int iplo = 0; iplo < ploarray.cplo; iplo++) {

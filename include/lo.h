@@ -28,6 +28,7 @@ struct RO;
 struct SCOPE;
 #include "grfentry.h"
 struct CFrame;
+class CBinaryInputStream;
 
 /* Off MIPS a virtual that no host class overrides still needs a body, or the class's vtable cannot be emitted: it traps (an unimplemented slot is a
    crash with the function's name in the backtrace, not a link error). The MIPS build declares them as before. */
@@ -78,7 +79,7 @@ struct LO : BASIC {
     virtual void AddHierarchy() SLY2_HOST_TRAP        /* 11: AddLoHierarchy, AddSoLoHierarchy */
     virtual void RemoveHierarchy() SLY2_HOST_TRAP     /* 12: RemoveLoHierarchy */
     virtual void Slot13(struct LO *plo, struct SO *psoOldParent) SLY2_HOST_TRAP /* 13: func_001A5B80; SetLoParent passes the object and its old parent */
-    virtual void LoadFromBrx() SLY2_HOST_TRAP         /* 14: LoadLoFromBrx, CSo_LoadFromBrx */
+    virtual void LoadFromBrx(CBinaryInputStream *pbis) SLY2_HOST_TRAP /* 14: LoadLoFromBrx, CSo_LoadFromBrx; LoadSwObjectsFromBrx passes the stream */
     virtual void PostLoad() SLY2_HOST_TRAP            /* 15: PostLoLoad, PostSoLoad */
     virtual void Update() SLY2_HOST_TRAP              /* 16: UpdateLo, UpdateSo */
     virtual void ProjectTransform() SLY2_HOST_TRAP    /* 17: func_001A5E80, ProjectSoTransform */

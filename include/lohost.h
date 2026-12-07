@@ -32,7 +32,7 @@ LOHOST_ALIAS(void, SetLoParent, void *, void *, void *, int);
 LOHOST_ALIAS(void, AddLoHierarchy, void *);
 LOHOST_ALIAS(void, RemoveLoHierarchy, void *);
 LOHOST_ALIAS(void, func_001A5B80, void *, void *, void *);
-LOHOST_ALIAS(void, LoadLoFromBrx, void *);
+LOHOST_ALIAS(void, LoadLoFromBrx, void *, CBinaryInputStream *);
 LOHOST_ALIAS(void, PostLoLoad, void *);
 LOHOST_ALIAS(void, func_001A5E80, void *);
 LOHOST_ALIAS(void, func_0022FBD8, void *);
@@ -89,7 +89,7 @@ LOHOST_ALIAS(void, func_001A5ED8, void *);
     virtual void AddHierarchy() { host_lo_AddLoHierarchy(this); }                                                        \
     virtual void RemoveHierarchy() { host_lo_RemoveLoHierarchy(this); }                                                  \
     virtual void Slot13(LO *plo, SO *psoOldParent) { host_lo_func_001A5B80(this, plo, psoOldParent); }                   \
-    virtual void LoadFromBrx() { host_lo_LoadLoFromBrx(this); }                                                          \
+    virtual void LoadFromBrx(CBinaryInputStream *pbis) { host_lo_LoadLoFromBrx(this, pbis); }                                                          \
     virtual void PostLoad() { host_lo_PostLoLoad(this); }                                                                \
     virtual void Update() { host_lo_##slot16(this); }                                                                    \
     virtual void ProjectTransform() { host_lo_func_001A5E80(this); }                                                     \

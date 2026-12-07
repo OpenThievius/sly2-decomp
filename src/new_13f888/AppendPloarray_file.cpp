@@ -8,8 +8,8 @@
 #include "include_asm.h"
 
 #include "alloc.h"
+#include "ploarray.h"
 
-struct PLOARRAY { int unk0; int cploMax; int cplo; int *aplo; };
 
 extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
 
@@ -17,7 +17,7 @@ extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned);
 
 static inline int GMaxI(int a, int b) { return a >= b ? a : b; }
 
-void AppendPloarray(PLOARRAY *pploarray, int cplo, int *aplo)
+void AppendPloarray(PLOARRAY *pploarray, int cplo, LO **aplo)
 {
     if (pploarray->cploMax < pploarray->cplo + cplo) {
         int cploMax = pploarray->cploMax;
@@ -25,14 +25,14 @@ void AppendPloarray(PLOARRAY *pploarray, int cplo, int *aplo)
             cploMax = GMaxI(cploMax << 1, 0x20);
         } while (cploMax < pploarray->cplo + cplo);
         ALLOCREQ allocreq;
-        allocreq.cb = cploMax << 2;
+        allocreq.cb = cploMax * sizeof(LO *);
         allocreq.cbAlign = 0x10;
-        int *aploNew = (int *)PvAllocStackImpl__Fi(&allocreq);
-        CopyAb__FPvT0Ui(aploNew, pploarray->aplo, pploarray->cplo << 2);
+        LO **aploNew = (LO **)PvAllocStackImpl__Fi(&allocreq);
+        CopyAb__FPvT0Ui(aploNew, pploarray->aplo, pploarray->cplo * sizeof(LO *));
         pploarray->cploMax = cploMax;
         pploarray->aplo = aploNew;
     }
-    CopyAb__FPvT0Ui(pploarray->aplo + pploarray->cplo, aplo, cplo << 2);
+    CopyAb__FPvT0Ui(pploarray->aplo + pploarray->cplo, aplo, cplo * sizeof(LO *));
     pploarray->cplo = pploarray->cplo + cplo;
 }
 

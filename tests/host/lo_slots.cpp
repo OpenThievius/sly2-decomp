@@ -27,7 +27,7 @@ STUB(void, SetLoParent, void *, void *, int) { RAN("SetLoParent", self); }
 STUB(void, AddLoHierarchy) { RAN("AddLoHierarchy", self); }
 STUB(void, RemoveLoHierarchy) { RAN("RemoveLoHierarchy", self); }
 STUB(void, func_001A5B80, void *, void *) { RAN("func_001A5B80", self); }
-STUB(void, LoadLoFromBrx) { RAN("LoadLoFromBrx", self); }
+STUB(void, LoadLoFromBrx, void *) { RAN("LoadLoFromBrx", self); }
 STUB(void, PostLoLoad) { RAN("PostLoLoad", self); }
 STUB(void, UpdateFade) { RAN("UpdateFade", self); }
 STUB(void, func_001A5E80) { RAN("func_001A5E80", self); }
@@ -92,7 +92,7 @@ int main()
     SLOT(11, "AddLoHierarchy", lo->AddHierarchy());
     SLOT(12, "RemoveLoHierarchy", lo->RemoveHierarchy());
     SLOT(13, "func_001A5B80", lo->Slot13(0, 0));
-    SLOT(14, "LoadLoFromBrx", lo->LoadFromBrx());
+    SLOT(14, "LoadLoFromBrx", lo->LoadFromBrx(0));
     SLOT(15, "PostLoLoad", lo->PostLoad());
     SLOT(16, "UpdateFade", lo->Update());
     SLOT(17, "func_001A5E80", lo->ProjectTransform());

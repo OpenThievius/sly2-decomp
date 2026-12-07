@@ -69,7 +69,7 @@ address	name	size	file	score
 0X13D328	Crfodb_SetLootId	216	new_13cf38/Crfodb_SetLootId.cpp	20
 0X13DA18	LoadSwFromBrx	1384	new_13d8b8/LoadSwFromBrx.cpp	7
 0X13E818	LoadOptionFromBrx	4088	new_13d8b8/LoadOptionFromBrx.cpp	139
-0X13FB40	LoadSwObjectsFromBrx	728	new_13f888/LoadSwObjectsFromBrx.cpp	24
+0X13FB40	LoadSwObjectsFromBrx	728	new_13f888/LoadSwObjectsFromBrx.cpp	26
 0X140F90	HandleJtMessage	1528	new_13f888/HandleJtMessage.c	249
 0X1426E8	InitJtLookRig	224	new_13f888/InitJtLookRig.cpp	22
 0X1428D8	GetJtFocusScore	544	new_13f888/GetJtFocusScore.c	136

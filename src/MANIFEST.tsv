@@ -1596,7 +1596,7 @@ address	name	size	file	whole_file	symbol	layer
 0X13E5E0	DcbCallOptionPlo	172	new_13d8b8/DcbCallOptionPlo.cpp			engine
 0X13E690	LoadRefFromBrx	392	new_13d8b8/LoadRefFromBrx.cpp			engine
 0X13F810	LoadOptionsFromBrx__FPvP18CBinaryInputStream	116	brx/LoadOptionsFromBrx__FPvP18CBinaryInputStream.cpp			engine
-0X13F888	InitPloarray	32	new_13f888/InitPloarray.c			engine
+0X13F888	InitPloarray	32	new_13f888/InitPloarray.cpp			engine
 0X13F8A8	AppendPloarray	232	new_13f888/AppendPloarray_file.cpp	new_13f888/AppendPloarray_file.cpp	AppendPloarray	engine
 0X13F990	func_0013F990	156	new_13f888/AppendPloarray_file.cpp	new_13f888/AppendPloarray_file.cpp	func_0013F990	engine
 0X13FA30	func_0013FA30	156	new_13f888/AppendPloarray_file.cpp	new_13f888/AppendPloarray_file.cpp	AddPlosToSink	engine
