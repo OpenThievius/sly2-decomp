@@ -4,7 +4,7 @@
 extern "C" void FilterColorRgba8_1ed278(void *);
 void LoadTexFromBrx(CBinaryInputStream *, TEX *);
 extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
-extern int *B_003DD004;
+extern MAT **B_003DD004;
 extern "C" void LoadShdFromBrx(CBinaryInputStream *stream, SHD *shd) {
     ALLOCREQ request;
     CBinaryInputStream_Read_thunk(stream, 0x18, shd);
@@ -13,7 +13,7 @@ extern "C" void LoadShdFromBrx(CBinaryInputStream *stream, SHD *shd) {
     FilterColorRgba8_1ed278(&shd->rgbaTex);
     int textureIndex = stream->S16Read();
     if (textureIndex >= 0) {
-        shd->field_0x28 = B_003DD004[textureIndex];
+        shd->pmat = B_003DD004[textureIndex];
     }
     request.cbAlign = 0x10;
     request.cb = shd->ctex * sizeof(TEX);

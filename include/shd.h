@@ -8,6 +8,7 @@
 #include "rgba.h"
 
 struct SHD;
+struct MAT;
 
 /* A bitmap record of the shader tables (0x28 bytes, B_003DCFF4's entries) and a palette record (0x20 bytes, B_003DCFFC's): LoadTexFromBrx hands out their addresses;
    FillShaders and func_001EA6C8 read them through their own views. */
@@ -51,7 +52,7 @@ struct SHD {
     /* 0x1C */ int cpart;              /* LoadShdFromBrx: how many parts its kind has */
     /* 0x20 */ struct SHDPART *apart;  /* LoadShdFromBrx allocates and fills them; FillShaders walks them as DMA references */
     /* 0x24 */ int cframe;             /* LoadShdFromBrx: the first texture's cbmp */
-    /* 0x28 */ int field_0x28;         /* LoadShdFromBrx: the entry of B_003DD004 the stream names */
+    /* 0x28 */ struct MAT *pmat;       /* LoadShdFromBrx: the entry of B_003DD004 the stream names (mat.h); LoadGlobFromBrx asks it FUsable */
 };
 
 #if defined(__mips__)
