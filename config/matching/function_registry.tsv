@@ -1717,12 +1717,12 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x13E690	LoadRefFromBrx	392	matched	new_13d8b8/LoadRefFromBrx.cpp	0				same	engine
 0x13E818	LoadOptionFromBrx	4088	draft	new_13d8b8/LoadOptionFromBrx.cpp	139		mmi			engine
 0x13F810	LoadOptionsFromBrx__FPvP18CBinaryInputStream	116	matched	brx/LoadOptionsFromBrx__FPvP18CBinaryInputStream.cpp	0				same	engine
-0x13F888	InitPloarray	32	matched	new_13f888/InitPloarray.c	0				same	engine
+0x13F888	InitPloarray	32	matched	new_13f888/InitPloarray.cpp	0				same	engine
 0x13F8A8	AppendPloarray	232	matched	new_13f888/AppendPloarray_file.cpp	0				same	engine
 0x13F990	func_0013F990	156	matched	new_13f888/AppendPloarray_file.cpp	0				same	engine
 0x13FA30	func_0013FA30	156	matched	new_13f888/AppendPloarray_file.cpp	0				same	engine
 0x13FAD0	func_0013FAD0	108	matched	new_13f888/AppendPloarray_file.cpp	0				same	engine
-0x13FB40	LoadSwObjectsFromBrx	728	wall	new_13f888/LoadSwObjectsFromBrx.cpp	24			soft/tie		engine
+0x13FB40	LoadSwObjectsFromBrx	728	wall	new_13f888/LoadSwObjectsFromBrx.cpp	26			soft/tie		engine
 0x13FE18	StaticInitJtPools	308	matched	new_13f888/AppendPloarray_file.cpp	0				same	engine
 0x13FF50	GlobalCtorJtPools	32	matched	new_13f888/AppendPloarray_file.cpp	0				same	engine
 0x13FF70	InitJt	324	matched	new_13f888/InitJt.cpp	0				same	engine

@@ -8,6 +8,9 @@
 #include "alloc.h"
 #include "bislayout.h"
 #include "include_asm.h"
+#ifndef __mips__
+#include <new> /* host: placement new */
+#endif
 
 void InitGeom__FP4GEOM(void *arg0) {
     CBinaryInputStream *stream = (CBinaryInputStream *)arg0;
@@ -19,11 +22,6 @@ void InitGeom__FP4GEOM(void *arg0) {
     stream->field_0x1C = 0;
 }
 
-/* the stream over a memory block (its vtable is D_002CA5A0): the block's size and address wait at 0x34 and 0x38 */
-struct CBinaryInputStreamMem : CBinaryInputStream {
-    /* 0x34 */ s32 cbSource;
-    /* 0x38 */ u8 *pbSource;
-};
 void CBinaryInputStream_Pump(CBinaryInputStream *pbis)
 {
     if (pbis->cb == 0) {
@@ -461,8 +459,13 @@ void CBinaryInputStream_Constructor(); /* extern */
 extern char D_002CA5A0;
 
 STREAMVPTR *func_00118480(STREAMVPTR *holder) {
+#ifdef __mips__
     CBinaryInputStream_Constructor();
     holder->vt = &D_002CA5A0;
+#else
+    /* host: the class sets its own vptr; retail's constructor would overwrite it */
+    new (holder) CBinaryInputStreamMem;
+#endif
     return holder;
 }
 }
@@ -473,7 +476,9 @@ extern "C" void __builtin_delete(void *);
 
 void func_001184B8(STREAMVPTR *o, int flags)
 {
+#ifdef __mips__
     o->vt = D_002CA5A0_1184B8;
+#endif
     if (flags & 1)
         __builtin_delete(o);
 }
@@ -485,6 +490,13 @@ void func_001184E8(CBinaryInputStreamMem *state) {
     state->cbSource = 0;
 }
 }
+
+#ifndef __mips__
+void CBinaryInputStreamMem::RawPump()
+{
+    func_001184E8(this);
+}
+#endif
 
 void func_00118500(CBinaryInputStreamMem *stream, int cbSource, u8 *pbSource, int flags)
 {

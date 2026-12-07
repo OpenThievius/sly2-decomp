@@ -1,6 +1,7 @@
 #include "sly2.h"
 #include "sw.h"
 #include "so.h"
+#include "bislayout.h"
 struct LEASE { void *pool; LEASE *next; int pad[2]; QW matrix[4]; };
 struct POOLSET { int count; LO **clones; };
 struct CLONESLOT { int kind; int pad; char *source; int bisStart; int bisSize; int *out; };
@@ -11,8 +12,8 @@ struct CLONEOWNER : LO {
     char padA0[0xE0 - 0xA0];
     POOLSET *pool; int locked; LEASE *leases; int slotCount; CLONESLOT *slots;
 };
-extern "C" void CFramePtr_Assign(int *, int);
-extern "C" void CFrame_AddParent(int, int);
+extern "C" void CFramePtr_Assign(int *, sptr);
+extern "C" void CFrame_AddParent(sptr, int);
 extern "C" int CploFindSwObjects(void *, int, int, int, CNODE *, int, int **);
 extern "C" int IcloneFromLease(CLONEOWNER *, LEASE *);
 extern "C" void LoadOptionFromBrx(int *, void *, int, void *);
@@ -28,7 +29,13 @@ struct SWX { char pad[0x3F08]; SETX *sets; char *cnodes; };
 extern SWX B_003DD490;
 extern char D_002AC880[];
 extern "C" LEASE *PleaseAcquire(CLONEOWNER *self, int grade, int flag) {
+#ifdef __mips__
     char stream[0x40];
+#else
+    /* host: the class of bislayout.h (func_00118480 builds it in place) */
+    CBinaryInputStreamMem streamObject;
+    CBinaryInputStreamMem *stream = &streamObject;
+#endif
     unsigned cloneId;
     int *found;
     CLONEOWNER *selfSlot;
@@ -74,9 +81,9 @@ extern "C" LEASE *PleaseAcquire(CLONEOWNER *self, int grade, int flag) {
             }
             if (slot->source != 0 && self->locked == 0) {
                 if (*found != 0) {
-                    CFrame_AddParent((int)slot->source, *found);
+                    CFrame_AddParent((sptr)slot->source, *found);
                 }
-                CFramePtr_Assign(found, (int)slot->source);
+                CFramePtr_Assign(found, (sptr)slot->source);
             }
             func_001184B8(stream, 2);
         }
@@ -89,14 +96,14 @@ extern "C" LEASE *PleaseAcquire(CLONEOWNER *self, int grade, int flag) {
             index++;
 #define VCALLX(obj, off, T, args...) ((T)(*(void **)(*(char **)((char *)(obj) + 0xC) + (off) + 4)))((char *)(obj) + *(short *)(*(char **)((char *)(obj) + 0xC) + (off)), ## args)
             VCALLX(object, 0x150, void (*)(void *, float), *(float *)((char *)self + 0x38));
-            object->SetParent(self->psoParent, (void *)self->val50, 0);
+            object->SetParent(self->psoParent, (void *)(sptr)self->val50, 0);
             object->Slot37(&self->matrix);
             object->Add();
             object->Slot26(self);
             objectRef = &object;
             objectRef = (LO **)&selfSlot;
-            self->HandleSpliceEvent(0xE, 0, 1, (int)&objectRef, 0);
-            object->HandleSpliceEvent(0xE, 0, 1, (int)&objectRef, 0);
+            self->HandleSpliceEvent(0xE, 0, 1, (sptr)&objectRef, 0);
+            object->HandleSpliceEvent(0xE, 0, 1, (sptr)&objectRef, 0);
         } while (index < self->pool->count);
     }
     return lease;

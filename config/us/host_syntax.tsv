@@ -1748,7 +1748,7 @@ src/new_13f888/GetJtCpdefi.cpp	ok
 src/new_13f888/GiveJtLoot.cpp	ok	
 src/new_13f888/GrfbtnJtGadget.cpp	ok	
 src/new_13f888/InitJt.cpp	ok	
-src/new_13f888/InitPloarray.c	ok	
+src/new_13f888/InitPloarray.cpp	ok	
 src/new_13f888/IslotJtGadget.cpp	ok	
 src/new_13f888/JT_TranslateToPos_file.cpp	ok	
 src/new_13f888/LoadJtGadgetSlots.cpp	ok	

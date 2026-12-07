@@ -1,12 +1,7 @@
 #include "alloc.h"
 #include "tn.h"
 #include "crv.h"
-struct PLOARRAY {
-    void *field_0x0;
-    s32 cploMax;
-    s32 cplo;
-    LO **aplo;
-};
+#include "ploarray.h"
 extern "C" {
 void LoadXfmBaseFromBrx(void *, void *);
 void CBinaryInputStream_ReadGeom(void *, void *);
