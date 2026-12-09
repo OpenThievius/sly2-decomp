@@ -7,8 +7,8 @@ struct REFSLOT {
 };
 void CRef_Destruct(REFSLOT *);
 s32 GrfsgsFromAsgs(s32, s32 *);
-REFSLOT *func_002013D8(REFSLOT *, s32, s32, s32, s32 *, s32 *);
-s32 GrfsgsFromRef(s32 refList) {
+REFSLOT *func_002013D8(REFSLOT *, void *, s32, s32, s32 *, s32 *);
+s32 GrfsgsFromRef(void *refList) {
     s32 asgs[0x10] __attribute__((aligned(16)));
     REFSLOT ref __attribute__((aligned(16)));
     s32 casgs;

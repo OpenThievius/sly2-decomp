@@ -435,11 +435,11 @@ void func_00118380(CBinaryInputStream *stream, char **out, ALLOC *alloc, int arg
 }
 
 extern "C" {
-s32 CBinaryInputStream_Read_thunk_118420(s32, s32, s32); /* extern */
+s32 CBinaryInputStream_Read_thunk_118420(void *, s32, s32); /* extern */
 
 s32 U16Read__18CBinaryInputStream_118420();                /* extern */
 
-void Unknown1__18CBinaryInputStream(s32 arg0) {
+void Unknown1__18CBinaryInputStream(void *arg0) {
     CBinaryInputStream_Read_thunk_118420(arg0, U16Read__18CBinaryInputStream_118420(), 0);
 }
 }
