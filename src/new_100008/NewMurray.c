@@ -3,7 +3,7 @@
 
 void *ConstructMurray(void *);
 
-void NewMurray(void)
+void *NewMurray(void)
 {
-    ConstructMurray(__builtin_new(0x1B00));
+    return ConstructMurray(__builtin_new(0x1B00));
 }

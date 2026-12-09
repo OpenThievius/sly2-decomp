@@ -3,7 +3,7 @@
 
 void *ConstructSly(void *);
 
-void NewSly(void)
+void *NewSly(void)
 {
-    ConstructSly(__builtin_new(0x2060));
+    return ConstructSly(__builtin_new(0x2060));
 }

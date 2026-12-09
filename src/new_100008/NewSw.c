@@ -3,7 +3,7 @@
 
 void *Sw_Construct(void *);
 
-void NewSw(void)
+void *NewSw(void)
 {
-    Sw_Construct(__builtin_new(0x4790));
+    return Sw_Construct(__builtin_new(0x4790));
 }
