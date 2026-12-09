@@ -1,44 +1,20 @@
 #include "sly2.h"
 #include "clock.h"
 #include "cref.h"
+#include "pairhandle.h"
 struct CFrame;
 struct SWW;
 struct SLOTHEAP;
-struct CPair { int cref; int pad4; CRef ref; CPair *next; };
-struct TIMEDCALL { float tFire; void *powner; CPair *ppair; int idCall; };
-struct PairHandle;
 extern "C" {
 CPair *PpairNew(void);
-void PairHandle_Init(PairHandle *, CPair *);
-void PairHandle_Assign(CPair **, CPair *);
 CRef *bevy_splice_value_list_ref(CRef *, CPair *);
 void CRef_SetProc(CRef *, void *);
 void CRef_SetS32(CRef *, int);
 CRef CRef_RefCoerceF32(CRef *);
 void SetTag__4CRef4TAGK(CRef *, int);
-void CPairPtr_Destructor(CPair **, int);
-void UnlinkPairNode(CPair *);
-void FreeSlotheapPv(SLOTHEAP *, void *);
 TIMEDCALL *AddSwTimedCall(SWW *, void *, CPair *, float);
-extern SLOTHEAP B_004520A8;
 extern SWW B_003DD490;
 }
-struct PairHandle {
-    CPair *p;
-    PairHandle(CPair *pair) { PairHandle_Init(this, pair); }
-    ~PairHandle()
-    {
-        CPair *held = p;
-        if (held) {
-            if (--held->cref == 0) {
-                CPairPtr_Destructor(&held->next, 2);
-                held->ref.Decref();
-                UnlinkPairNode(held);
-                FreeSlotheapPv(&B_004520A8, held);
-            }
-        }
-    }
-};
 extern "C" CRef RefOpScheduleCallback(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refId;
