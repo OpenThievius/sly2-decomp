@@ -31,7 +31,7 @@ extern "C" void FreeSlotheapPv(void *heap, void *p);
 
 extern "C" char B_004520A8[];
 
-extern "C" HP *func_00128CB8(HP *result, Pair *src, Frame *frame, u64 arg);
+extern "C" HP *PpairClone(HP *result, Pair *src, Frame *frame, u64 arg);
 
 extern "C" HP *PpairClone(HP *result, Pair *src, Frame *frame, u64 arg)
 {
@@ -47,7 +47,7 @@ extern "C" HP *PpairClone(HP *result, Pair *src, Frame *frame, u64 arg)
     if (src->next) {
         HP next;
         Pair *cur = h.p;
-        func_00128CB8(&next, src->next, frame, arg);
+        PpairClone(&next, src->next, frame, arg);
         PairHandle_Assign(&cur->next, next.p);
         Pair *t = next.p;
         if (t && --t->cref == 0) {
