@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void AddSeqRecordDestroyThread(BASIC *, int);
 
-CRef func_00106B80(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallDestroyThread(BASIC *object, int count, CRef *args)
 {
     int aotyp = 6;
     int value;

@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void AddStgActionShowGlob(BASIC *, int);
 
-CRef func_0010CBE8(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddStgActionShowGlob(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int value;

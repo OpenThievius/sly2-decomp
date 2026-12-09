@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void AddScriptLabel(BASIC *, int);
 
-CRef func_00106290(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddScriptLabel(BASIC *object, int count, CRef *args)
 {
     int aotyp = 6;
     int value;

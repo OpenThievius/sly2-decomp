@@ -5,7 +5,7 @@ struct AOT { int v[2]; };
 extern "C" const AOT RO_002A3B18;
 extern "C" void AddSeqRecordWait(void *, int, int);
 
-extern "C" CRef F106CA8(void *self, int count, CRef *args)
+extern "C" CRef RefCallWait(void *self, int count, CRef *args)
 {
     AOT aotyp = RO_002A3B18;
     int first;

@@ -4,7 +4,7 @@
 #include "refsplice.h"
 extern "C" void *func_001E1540(BASIC *);
 
-extern "C" CRef RefCallAddJsgKind41(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallBinocCut(BASIC *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef refResult;

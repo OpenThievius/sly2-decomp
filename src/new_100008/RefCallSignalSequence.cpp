@@ -5,7 +5,7 @@ struct BASIC;
 struct AOT { char b[8]; };
 extern "C" const AOT RO_002A3C70;
 extern "C" void AddSeqRecordSignalSequence(void *, int, int);
-extern "C" CRef F106D50(void *self, int count, CRef *args)
+extern "C" CRef RefCallSignalSequence(void *self, int count, CRef *args)
 {
     AOT aotyp = RO_002A3C70;
     int first, second;

@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void AddScriptJump(BASIC *, int);
 
-CRef func_00106318(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddScriptJump(BASIC *object, int count, CRef *args)
 {
     int aotyp = 6;
     int value;

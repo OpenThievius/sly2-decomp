@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void AddStgActionShake(BASIC *, int);
 
-CRef func_0010CA50(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddStgActionShake(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x1004};
     int value;

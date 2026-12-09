@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void AddJsgContext(BASIC *, int);
 
-CRef func_00106A80(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddJsgContext(BASIC *object, int count, CRef *args)
 {
     int aotyp = 6;
     int value;

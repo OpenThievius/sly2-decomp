@@ -4,7 +4,7 @@
 #include "refsplice.h"
 extern "C" void *func_001E0820(BASIC *);
 
-extern "C" CRef RefAddJsgEvent17(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallCutCamera(BASIC *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef refResult;
