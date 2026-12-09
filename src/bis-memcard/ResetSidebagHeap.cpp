@@ -1,5 +1,5 @@
 extern "C" {
-void ResetSlotheap(void *);
+extern "C" void ResetSlotheap(void *);
 extern void *B_002DD2C0;
 extern unsigned B_002DD2C4;
 extern void *B_002DD2C8;

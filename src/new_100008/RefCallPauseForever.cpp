@@ -5,7 +5,7 @@
 struct EMITTER;
 void PauseEmitterIndefinite(EMITTER *);
 
-extern "C" CRef func_00105A00(EMITTER *object, int count, CRef *args)
+extern "C" CRef RefCallPauseForever(EMITTER *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef refResult;

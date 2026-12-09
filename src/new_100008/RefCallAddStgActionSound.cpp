@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void AddStgActionSound(BASIC *, int);
 
-CRef func_0010CB60(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddStgActionSound(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {5};
     int value;

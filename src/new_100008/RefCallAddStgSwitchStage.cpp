@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void AddStgSwitchStage(BASIC *, int);
 
-CRef func_0010C8C8(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddStgSwitchStage(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int value;

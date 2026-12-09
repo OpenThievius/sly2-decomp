@@ -32,7 +32,7 @@ int FIsBasicDerivedFrom(void *, int);
 void ShowHudLabel(void *, int, float);
 void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, int);
-void bevy_camera_follow_activity(void *, int, void *);
+extern "C" void bevy_camera_follow_activity(void *, int, void *);
 void UpdateJtLootSave(void *, int, void *);
 void SetLootState(void *, int);
 void func_00184130(void *, void *);

@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void AddScriptAseg(BASIC *, int);
 
-CRef func_00106208(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddScriptAseg(BASIC *object, int count, CRef *args)
 {
     int aotyp = 6;
     int value;

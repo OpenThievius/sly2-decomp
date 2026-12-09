@@ -8,6 +8,6 @@ CRef *__as__4CRefRC4CRef(CRef *pref, CRef *prefSource) {
     CRef_AddRef(prefSource);
     CRef_Destruct(pref);
     pref->m_tagk = prefSource->m_tagk;
-    pref->m_tag.m_n = prefSource->m_tag.m_n;
+    pref->m_tag = prefSource->m_tag;
     return pref;
 }

@@ -8,7 +8,7 @@ int IdlootCrfodb(CRFODB *);
 LOOT *PloLeaseCloneObject(void *, int);
 void SelectLootDef(LOOT *, int);
 void SetLootState(LOOT *, int);
-void Crfodb_SpawnLoot(CRFODB *pguard)
+extern "C" void Crfodb_SpawnLoot(CRFODB *pguard)
 {
     SW *psw;
     if (pguard->ploot == 0) {

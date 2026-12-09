@@ -48,7 +48,7 @@ void EnterTask(TASK *);
 int IEpisodeCurrent();
 void JobMgr_Construct(JOBMGR_161A58 *);
 int LootId(LOOT *);
-void OrderTasks(int *, TASK ***);
+extern "C" void OrderTasks(int *, TASK ***);
 void *PloFindSwObject_thunk(SW *, int, int, void *);
 void PostTaskJobEvent(TASK *);
 void RefGetGameSaveValue(CRefX_161A58 *, void *, void *);

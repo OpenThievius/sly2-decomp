@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void ClearHandsOff(BASIC *, int);
 
-CRef func_0010C260(BASIC *object, int count, CRef *args)
+extern "C" CRef RefClearHandsOff(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x1058};
     int value;

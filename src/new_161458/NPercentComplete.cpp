@@ -8,7 +8,7 @@ extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 #include "sw.h"
 extern "C" SW B_003DD490;
 static inline int Clamp(int v, int lo, int hi) { if (v < lo) return lo; if (v > hi) return hi; return v; }
-int NPercentComplete(void)
+extern "C" int NPercentComplete(void)
 {
     char frame[16];
     int total = 0;

@@ -16,7 +16,7 @@ extern "C" void bevy_game_app_job_level_loaded(void *, int, void *);
 extern "C" void OnDifficultyEvent(void *, int, void *);
 extern "C" void SendTaskEvent(TASK *, int, void *);
 extern "C" void OnJobEvent(void *, int, void *);
-void bevy_camera_follow_activity(void *mgr, int event, void *arg)
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg)
 {
     bevy_game_app_job_level_loaded(mgr, event, arg);
     OnDifficultyEvent(B_002DE578, event, arg);

@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void SetHandsOff(BASIC *, int);
 
-CRef func_0010C1D8(BASIC *object, int count, CRef *args)
+extern "C" CRef RefSetHandsOff(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x1058};
     int value;

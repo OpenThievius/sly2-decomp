@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void StartJsg(BASIC *, int);
 
-CRef func_00106688(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallStartJsg(BASIC *object, int count, CRef *args)
 {
     int aotyp = 8194;
     int value;

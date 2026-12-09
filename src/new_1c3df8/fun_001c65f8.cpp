@@ -11,7 +11,7 @@ ROWS3 *PmatLoWorld(DPRIZE *);
 int NewEmitter(int);
 void SetEmitterUnpositioned(int, int);
 void ShowCoinBlot(SW *);
-void bevy_camera_follow_activity(void *, int, DPRIZE *);
+extern "C" void bevy_camera_follow_activity(void *, int, DPRIZE *);
 void SetDprizeDprizes(DPRIZE *, int);
 void func_001C67A0(DPRIZECOIN *, int);
 extern SW B_003DD490;

@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void func_001E0070(BASIC *, int);
 
-CRef func_00106888(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallClearSeqSignal(BASIC *object, int count, CRef *args)
 {
     int aotyp = 6;
     int value;

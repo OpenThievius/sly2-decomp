@@ -37,7 +37,7 @@ extern const char RO_002A5238[];
 void CRef_Destruct(CRefX *);
 void CStackFrame_Construct(void *);
 void CStackFrame_Destructor(void *, int);
-void OrderTasks(int *, TASK ***);
+extern "C" void OrderTasks(int *, TASK ***);
 TASK *PloFindSwObject_thunk(SW *, int, int, void *);
 void RestoreTaskStateFromSave(TASK *);
 void SetTaskState(TASK *, int);

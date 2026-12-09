@@ -3,7 +3,7 @@
 
 void *CM_Construct(void *);
 
-void func_00112DA8(void)
+void *func_00112DA8(void)
 {
-    CM_Construct(__builtin_new(0x630));
+    return CM_Construct(__builtin_new(0x630));
 }

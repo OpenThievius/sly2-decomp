@@ -3,7 +3,7 @@
 
 void *InitJumper(void *);
 
-void func_00112F58(void)
+void *func_00112F58(void)
 {
-    InitJumper(__builtin_new(0x70));
+    return InitJumper(__builtin_new(0x70));
 }

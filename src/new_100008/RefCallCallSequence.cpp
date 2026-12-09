@@ -7,7 +7,7 @@ struct B12 { B8 a; int b; };
 extern "C" void AddSeqRecordCallSequence(BASIC *, int, int, int);
 extern const B12 RO_002A3C88;
 
-CRef Thunk_1070E0(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallCallSequence(BASIC *object, int count, CRef *args)
 {
     B12 aotyp;
     int a;

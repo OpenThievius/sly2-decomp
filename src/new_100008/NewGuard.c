@@ -3,7 +3,7 @@
 
 void *ConstructGuard(void *);
 
-void NewGuard(void)
+void *NewGuard(void)
 {
-    ConstructGuard(__builtin_new(0x1010));
+    return ConstructGuard(__builtin_new(0x1010));
 }

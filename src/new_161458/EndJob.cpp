@@ -20,7 +20,7 @@ void LeaveTaskIfCurrent(TASK *);
 void ResetJob(JOB *);
 void SetTaskState(TASK *, int);
 void StopJobIfCurrent(JOB *);
-void bevy_camera_follow_activity(void *, int, JOB *);
+extern "C" void bevy_camera_follow_activity(void *, int, JOB *);
 extern int B_002DEB30;
 extern SW B_003DD490;
 }

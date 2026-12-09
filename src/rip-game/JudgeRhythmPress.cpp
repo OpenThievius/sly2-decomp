@@ -8,7 +8,7 @@ float GAccuracyRhythmCue(RHYTHM *, RHYTHMNOTE *);
 int GrfbtnVjoyPressedWithin(JOY *, int, float);
 float MarkClockTickRealOnly__FP5CLOCK(void *);
 void PlayDancerMove(DANCER *, int, int, int);
-void bevy_camera_follow_activity(void *, int, void *);
+extern "C" void bevy_camera_follow_activity(void *, int, void *);
 float func_00153638(RHYTHM *, float);
 extern char B_002DEB30[];
 extern char B_003DD040[];

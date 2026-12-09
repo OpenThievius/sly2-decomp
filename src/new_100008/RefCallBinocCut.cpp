@@ -2,14 +2,14 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void *func_001E1540(BASIC *);
+extern "C" void *AddSeqRecordBinocCut(BASIC *);
 
-extern "C" CRef RefCallAddJsgKind41(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallBinocCut(BASIC *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef refResult;
     refResult.SetTag(TAGK_Void);
-    func_001E1540(object);
+    AddSeqRecordBinocCut(object);
     return refResult;
 }
 

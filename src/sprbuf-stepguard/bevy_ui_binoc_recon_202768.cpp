@@ -23,7 +23,7 @@ void ShowReconLinks(BINOCRECON *);
 int StartStream(void *, int, int);
 void StartWipe(void *, int, int);
 void UpdateReconLinkFades(BINOCRECON *);
-void bevy_camera_follow_activity(void *, int, int);
+extern "C" void bevy_camera_follow_activity(void *, int, int);
 void bevy_ui_binoc_recon_201f90(BINOCRECON *);
 int bevy_ui_binoc_recon_202030(BINOCRECON *);
 void bevy_ui_binoc_recon_2021f8(BINOCRECON *);

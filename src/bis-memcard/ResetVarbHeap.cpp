@@ -1,6 +1,6 @@
 #include "types.h"
 extern "C" {
-void ResetSlotheap(void *);
+extern "C" void ResetSlotheap(void *);
 extern void *B_002DD290;
 extern s32 B_002DD294;
 extern void *B_002DD298;

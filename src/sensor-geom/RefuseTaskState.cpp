@@ -9,7 +9,7 @@ struct CAMERAFOLLOW {
 extern "C" {
 s32 FTaskRunning(TASK *);
 s32 FJobRunning(JOB *);
-void bevy_camera_follow_activity(CAMERAFOLLOW *, s32, LO *);
+extern "C" void bevy_camera_follow_activity(CAMERAFOLLOW *, s32, LO *);
 extern CAMERAFOLLOW B_002DEB30;
 }
 

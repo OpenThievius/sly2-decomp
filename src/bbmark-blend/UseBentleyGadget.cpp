@@ -6,7 +6,7 @@ extern "C" {
 /* the activity record bevy_camera_follow_activity takes: UseBentleyGadget stores the gadget in its fourth word */
 struct ACT { u8 unknown_0x0[0xC]; int gadget; };
 extern ACT B_002DEB30;
-void bevy_camera_follow_activity(ACT *, int, void *);
+extern "C" void bevy_camera_follow_activity(ACT *, int, void *);
 BENTLEYSLOT *PslotBentleyGadget(void *, int);
 void CarryThrow_SetState(void *, int);
 void *PloLeaseCloneObject(void *, int);

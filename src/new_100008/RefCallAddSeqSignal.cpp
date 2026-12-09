@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void EnsureSggAlarm__FP3SGGP5ALARM(BASIC *, int);
 
-CRef func_00106800(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddSeqSignal(BASIC *object, int count, CRef *args)
 {
     int aotyp = 6;
     int value;

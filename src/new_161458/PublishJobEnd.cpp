@@ -8,7 +8,7 @@ extern "C" {
 void SetTaskState(TASK *ptask, s32 state);
 void StopJobIfCurrent(JOB *pjob);
 void TryAutosave(AUTOSAVE *pautosave, s32 arg1);
-void bevy_camera_follow_activity(CAMERAFOLLOW *pmanager, s32 event, JOB *pjob);
+extern "C" void bevy_camera_follow_activity(CAMERAFOLLOW *pmanager, s32 event, JOB *pjob);
 extern CAMERAFOLLOW B_002DEB30;
 extern AUTOSAVE B_002E65E0;
 

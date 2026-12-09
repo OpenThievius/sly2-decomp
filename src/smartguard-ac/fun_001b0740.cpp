@@ -8,7 +8,7 @@ extern char D_002C0210;
 #include "pausemenu.h"
 
 extern "C" {
-void bevy_camera_follow_activity(void *, int, int);
+extern "C" void bevy_camera_follow_activity(void *, int, int);
 void *PpoSwFocusBase(void *);
 int CidGetBasic(void *);
 void PauseMenu_Push(void *, int, int, int, void *);

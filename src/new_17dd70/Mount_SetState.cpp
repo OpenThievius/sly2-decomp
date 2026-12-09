@@ -19,7 +19,7 @@ void SetSoCnstrTorque(MOUNT *, int);
 void SetXfKind(MOUNT *, XF *, int);
 void StopAmb(AMB *, float);
 void VirtualRefPtr_Assign(AMB **, AMB *);
-void bevy_camera_follow_activity(void *, int, MOUNT *);
+extern "C" void bevy_camera_follow_activity(void *, int, MOUNT *);
 int func_0012DC18(MOUNT *, XF *, int, int, int, QW);
 void func_0012E460(int *);
 void func_0017F4C0(MOUNT *, ANIMENTRY *);

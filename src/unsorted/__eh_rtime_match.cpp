@@ -6,7 +6,7 @@ struct EhInfo {
 typedef void *(*EhMatcher)(void *, void *, void *);
 EhInfo **__get_eh_info(void);
 
-int __eh_rtime_match(void *runtimeType) {
+extern "C" int __eh_rtime_match(void *runtimeType) {
     EhInfo *info = *__get_eh_info();
     EhMatcher matcher = (EhMatcher)info->match;
     void *result;

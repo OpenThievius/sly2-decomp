@@ -110,7 +110,7 @@ void JT_Die(JT *self)
     func_00140EB0(self);
 }
 
-int bevy_player_p7_damage_1a23c0(JTZAP *pzap)
+extern "C" int bevy_player_p7_damage_1a23c0(JTZAP *pzap)
 {
     if (pzap->state != -1) {
         return *pzap->phealth <= 0 ? 2 : 1;

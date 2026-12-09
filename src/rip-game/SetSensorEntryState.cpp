@@ -5,7 +5,7 @@ struct SENSOREVENT { SENSORENTRY *pentry; s32 *pstate; s32 *pstateNew; };
 extern "C" {
 extern char B_002DEB30;
 int FIsBasicDerivedFrom(void *, int);
-void bevy_camera_follow_activity(char *, int, void *);
+extern "C" void bevy_camera_follow_activity(char *, int, void *);
 void SetSensorEntryState(SENSOR *psensor, SENSORENTRY *pentry, int nState)
 {
     if (pentry == 0 || nState == pentry->state)

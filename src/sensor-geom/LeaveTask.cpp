@@ -10,8 +10,8 @@ extern CAMERAFOLLOW B_002DEB30;
 extern HUD B_003DA0C0;
 void SetSwCurrentTask(SW *, TASK *);
 s32 FTaskRunning(TASK *);
-void bevy_camera_follow_activity(CAMERAFOLLOW *, s32, LO *);
-void ApplyTaskToggles(TASK *, s32, s32, void *);
+extern "C" void bevy_camera_follow_activity(CAMERAFOLLOW *, s32, LO *);
+extern "C" void ApplyTaskToggles(TASK *, s32, s32, void *);
 void ApplyTaskAnims(TASK *, s32, s32, ANIMREC *, s32);
 void ClearHudLabel(HUD *, s32);
 

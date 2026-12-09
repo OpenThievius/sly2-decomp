@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void PrimeBomb__FP4BOMBf(BASIC *, float);
 
-extern "C" CRef RefPrimeBomb(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallPrime(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {1};
     float value;

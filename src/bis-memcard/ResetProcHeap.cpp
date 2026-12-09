@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
 extern "C" {
-void ResetSlotheap(SLOTHEAP *);
+extern "C" void ResetSlotheap(SLOTHEAP *);
 extern void *B_002DD2B0;
 extern s32 B_002DD2B4;
 extern void *B_002DD2B8;

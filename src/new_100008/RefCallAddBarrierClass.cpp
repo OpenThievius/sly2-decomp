@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void AddBarrierClass(BASIC *, int);
 
-extern "C" CRef RefAddBarrierClass(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddBarrierClass(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {7};
     int value;

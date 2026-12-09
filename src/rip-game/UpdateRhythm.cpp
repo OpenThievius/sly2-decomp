@@ -9,7 +9,7 @@ f32 MarkClockTickRealOnly__FP5CLOCK(void *);
 void PlayDancerMove(DANCER *, s32, s32, s32);
 void UpdateLo();
 void UpdateRhythmCrowd(RHYTHM *);
-void bevy_camera_follow_activity(void *, s32, RHYTHM *);
+extern "C" void bevy_camera_follow_activity(void *, s32, RHYTHM *);
 extern char B_002DEB30;
 extern char B_003DD040;
 void UpdateRhythm(RHYTHM *self) {

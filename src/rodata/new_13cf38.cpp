@@ -6,7 +6,7 @@
 #include "pmf.h"
 
 extern "C" {
-void Crfodb_SpawnLoot();
+extern "C" void Crfodb_SpawnLoot();
 }
 
 // data-ok: typed from Crfodb_OnAdd (a pointer to member function, non-virtual, Crfodb_SpawnLoot), retail's bytes at 0X2A4BB0

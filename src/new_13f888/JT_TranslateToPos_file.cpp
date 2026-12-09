@@ -154,7 +154,7 @@ extern "C" s32 bevy_player_p4_144068(JT *pjt) {
 }
 
 extern "C" {
-int bevy_player_p7_damage_1a23c0(void *pvZap);
+extern "C" int bevy_player_p7_damage_1a23c0(void *pvZap);
 
 s32 func_001C41B8(JT *pjt);
 

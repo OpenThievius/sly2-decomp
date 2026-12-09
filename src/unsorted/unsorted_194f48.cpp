@@ -32,7 +32,7 @@ extern SMP D_002BF718;
 extern float RO_002BF710;
 extern float RO_002BF714;
 extern float g_2dded0[];
-void bevy_camera_follow_activity(char *, int, int);
+extern "C" void bevy_camera_follow_activity(char *, int, int);
 void *memmove(void *, const void *, unsigned int);
 void qsort(void *, int, int, int (*)(const void *, const void *));
 }

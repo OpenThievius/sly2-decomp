@@ -3,7 +3,7 @@
 
 void *func_00211C58(void *);
 
-void func_00112CD0(void)
+void *func_00112CD0(void)
 {
-    func_00211C58(__builtin_new(0x130));
+    return func_00211C58(__builtin_new(0x130));
 }
