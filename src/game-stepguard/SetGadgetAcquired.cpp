@@ -6,7 +6,7 @@ struct GAME { u8 unknown_0x0[0xC]; s32 arg; };
 extern "C" {
 CRef func_001D8B20(const CRef &value, const char *first, ...);
 int sprintf(char *, const char *, ...);
-void bevy_camera_follow_activity(GAME *, int, int);
+extern "C" void bevy_camera_follow_activity(GAME *, int, int);
 extern const char RO_002A79A0[];
 extern const char RO_002A79A8[];
 extern const char RO_002A79B8[];

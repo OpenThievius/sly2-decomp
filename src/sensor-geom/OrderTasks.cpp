@@ -8,7 +8,7 @@ extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
 extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 extern "C" void VisitTaskInOrder(TASK *, int *, TASK **, int, int);
 extern "C" SW B_003DD490;
-void OrderTasks(int *pctask, TASK ***paptask)
+extern "C" void OrderTasks(int *pctask, TASK ***paptask)
 {
     *pctask = 0;
     ALLOCREQ req;

@@ -9,7 +9,7 @@ extern "C" char *PchzStringFromId(SW *, int);
 extern "C" char *PchzAllocCopyImpl(ARENA *, char *, int);
 extern "C" unsigned strlen(const char *);
 
-void ResolveStringTable(STRTAB *table)
+extern "C" void ResolveStringTable(STRTAB *table)
 {
     if (B_003DD490.field_0x4640 != 0) {
         ARENA arena;

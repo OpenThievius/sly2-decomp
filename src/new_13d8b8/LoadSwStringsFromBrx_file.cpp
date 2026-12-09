@@ -22,7 +22,7 @@ int S16Read__18CBinaryInputStream(void *);
 void Unknown1__18CBinaryInputStream(void *);
 void func_00118380(void *, void *, char *, int);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-void ResolveStringTable(char *);
+extern "C" void ResolveStringTable(char *);
 void LoadSwStringsFromBrx(SW *sw, void *stream)
 {
     int ilanguage = 0;

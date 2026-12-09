@@ -5,7 +5,7 @@ extern "C" {
 int CStackFrame_Construct(void *);
 void CStackFrame_Destructor(void *, int);
 void JobMenu_Select(JOBMENU *, int);
-void OrderTasks(int *, TASK ***);
+extern "C" void OrderTasks(int *, TASK ***);
 int func_00163430(JOB *);
 void func_00213928(BLOT *, int);
 void *memmove(void *, const void *, unsigned int);

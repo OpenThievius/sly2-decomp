@@ -5,7 +5,7 @@ extern "C" {
 void CGc_PushScreen();
 void SetClockRate(float *clocks, int index, float rate);
 void SetHandsOff(SW *psw, int index);
-void bevy_camera_follow_activity(void *pmgr, int event, void *parg);
+extern "C" void bevy_camera_follow_activity(void *pmgr, int event, void *parg);
 extern char B_002DEB30;
 extern SW B_003DD490;
 

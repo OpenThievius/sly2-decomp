@@ -15,7 +15,7 @@ struct BLOT {
     JOBENT entriesA[1];
 };
 
-void JobBlot_PostLoad(BLOT *blot)
+extern "C" void JobBlot_PostLoad(BLOT *blot)
 {
     int index = 0;
     PostBlotLoad(blot);

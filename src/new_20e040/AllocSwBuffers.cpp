@@ -12,7 +12,7 @@ extern "C" void InitZpr__FP3ZPR3ZPKP2LO(ZPR *, int, int);
 extern "C" void func_001BE398(ROGWINDOW *, ZPR *);
 extern "C" void bevy_camera_follow_activity(ACT *, int, void *);
 extern "C" ACT B_002DEB30;
-void AllocSwBuffers(SW *sw)
+extern "C" void AllocSwBuffers(SW *sw)
 {
     ALLOCREQ req;
     ZPR zpr;

@@ -6,7 +6,7 @@ extern SW B_003DD490;
 extern "C" int FIsCurrentTask(TASK *);
 extern "C" void LeaveTaskIfCurrent(TASK *);
 extern "C" void EnterTask(TASK *);
-void SwitchCurrentTask(TASK *task)
+extern "C" void SwitchCurrentTask(TASK *task)
 {
     if (FIsCurrentTask(task))
         return;

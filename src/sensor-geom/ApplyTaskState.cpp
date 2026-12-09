@@ -6,13 +6,13 @@ extern SW B_003DD490;
 extern "C" {
 void AppendDlEntry(DL *, TASK *);
 void ApplyTaskAnims(TASK *, int, int, ANIMREC *, int);
-void ApplyTaskToggles(TASK *, int, int, void *);
+extern "C" void ApplyTaskToggles(TASK *, int, int, void *);
 int FTaskRunning(TASK *);
 void LeaveTaskIfCurrent(TASK *);
 void RemoveDlEntry(DL *, TASK *);
 void SaveTaskVariables(TASK *);
-void SwitchCurrentTask(TASK *);
-void bevy_camera_follow_activity(void *, int, TASK *);
+extern "C" void SwitchCurrentTask(TASK *);
+extern "C" void bevy_camera_follow_activity(void *, int, TASK *);
 extern char B_002DEB30[];
 extern int B_002DEB44;
 void ApplyTaskState(TASK *task, int newState) {

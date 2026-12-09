@@ -6,7 +6,7 @@ extern "C" {
 void SetGuardGrfsgs(STEPGUARD *, u64);
 int FIsSgsInGrfsgs(u64, int);
 u64 GrfsgsFromSgs(int);
-void bevy_camera_follow_activity(void *, int, STEPGUARD *);
+extern "C" void bevy_camera_follow_activity(void *, int, STEPGUARD *);
 extern char B_002DEB30[];
 extern ENTRY D_002C3D98[];
 }

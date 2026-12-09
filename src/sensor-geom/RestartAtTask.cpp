@@ -68,7 +68,7 @@ int PdescFromLevelRow(int);
 void RequestTransition(SW *, int, int, int, int, int);
 void SetCurrentJob(JOB *);
 void SetTaskState(TASK *, int);
-void SwitchCurrentTask(TASK *);
+extern "C" void SwitchCurrentTask(TASK *);
 void func_001D8B20(CRefX *, CRefX *, const char *, int);
 void RestartAtTask(TASK *task)
 {

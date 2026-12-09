@@ -4,7 +4,7 @@
 #include "sly2.h"
 extern "C" {
 void GoalHit_Activate(GOALHIT *pgoal);
-void bevy_camera_follow_activity(void *mgr, int event, STEPGUARD *arg);
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, STEPGUARD *arg);
 void func_00154038(void *psensor, void *plo, s32 sensorState);
 s32 func_001F78A0(u32 mask);
 extern char B_002DEB30[];

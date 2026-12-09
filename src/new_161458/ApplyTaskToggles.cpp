@@ -14,7 +14,7 @@ extern "C" unsigned GrfOfState(int);
 extern "C" unsigned GrfOfStates(int, int *);
 extern "C" int IdCurrentLevel(void);
 extern "C" LOBJ *PloFindSwObject_thunk(SW *, int, int, LOBJ *);
-void ApplyTaskToggles(void *owner, int state, int count, TOGGLEREC *toggles)
+extern "C" void ApplyTaskToggles(void *owner, int state, int count, TOGGLEREC *toggles)
 {
     unsigned grfThis = GrfOfState(state);
     unsigned grfGroup;

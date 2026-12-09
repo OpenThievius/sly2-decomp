@@ -23,7 +23,7 @@ static inline int FSameDesc(DESC *descA, DESC *descB)
     unsigned idB = descB->idA ^ descB->idB;
     return idA == idB;
 }
-void StopJob(JOB *job)
+extern "C" void StopJob(JOB *job)
 {
     SetSwCurrentJob(&B_003DD490, 0);
     TASK *restart = B_003DD490.ptaskRestart;

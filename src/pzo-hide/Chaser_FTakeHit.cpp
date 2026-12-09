@@ -3,7 +3,7 @@
 struct CHASER { u8 unknown_0x0[0x184]; int health; u8 unknown_0x188[0x38]; int state; };
 extern "C" {
 void Chaser_SetState(CHASER *, int);
-void bevy_camera_follow_activity(void *, int, CHASER *);
+extern "C" void bevy_camera_follow_activity(void *, int, CHASER *);
 int func_0017F1D0(CHASER *, int *);
 extern char B_002DEB30;
 

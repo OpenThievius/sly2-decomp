@@ -4,7 +4,7 @@
 extern "C" {
 struct ACT { int pad[3]; int field; };
 extern ACT B_002DEB30;
-void bevy_camera_follow_activity(ACT *, int, void *);
+extern "C" void bevy_camera_follow_activity(ACT *, int, void *);
 void SpendJtGadgetPower(void *, int);
 void StartAttach(void *, int, void *, int);
 void func_00141D38(void *, int);

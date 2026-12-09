@@ -25,7 +25,7 @@ void RunStgSwitchStage(STGSWITCH *, STGNODE *);
 int FStgSwitchInStageRange(STGSWITCH *);
 QW PosLoWorld(LO *);
 void SpawnSwHitFx(SW *, int, QW, LO *);
-void bevy_camera_follow_activity(void *, int, void *);
+extern "C" void bevy_camera_follow_activity(void *, int, void *);
 extern SW B_003DD490;
 extern char B_002DEB30[];
 

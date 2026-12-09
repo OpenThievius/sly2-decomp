@@ -18,7 +18,7 @@ extern float B_003E1BEC;
 #endif
 extern float D_002BF3EC;
 extern float D_002BF3F0;
-void bevy_camera_follow_activity(ACT *, int, void *);
+extern "C" void bevy_camera_follow_activity(ACT *, int, void *);
 void CarryThrow_SetState(void *, int);
 void ExplodeExpl(int);
 int FGadgetObjKept(void *);

@@ -583,7 +583,7 @@ void func_001A63B0(LO *plo, QW vec)
     plo->Slot30(&l.copy);
 }
 
-void bevy_world_loads_b5_apply_xform(LO *plo, void *pmat)
+extern "C" void bevy_world_loads_b5_apply_xform(LO *plo, void *pmat)
 {
     LO **aplo;
     int count = plo->CReturnZero(&aplo);
