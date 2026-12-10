@@ -2899,6 +2899,7 @@ us_address	name	other_address	pair	score	addresses
 0x19E950	func_0019E950	0X19E8D8	same	0	ok
 0x19E9C8	func_0019E9C8	0X19E950	gap	0	ok
 0x19E9D8	func_0019E9D8	0X19E960	same	0	ok
+0x19EA00	func_0019EA00	0X19E988	same	0	ok
 0x19EA60	UpdateJtPipeLook	0X19E9E8	same	0	ok
 0x19EAA0	SetJtPipeHandFoot	0X19EA28	gap	0	ok
 0x19EAB0	SetJtPipeState	0X19EA38	same	0	ok
@@ -4708,6 +4709,7 @@ us_address	name	other_address	pair	score	addresses
 0x209430	FDoneAnimref	0X209BF0	same	0	ok
 0x209518	func_00209518	0X209CD8	identical	0	ok
 0x209590	CloneAnimref	0X209D50	same	0	ok
+0x209618	func_00209618	0X209DD8	same	0	ok
 0x209768	func_00209768	0X209F28	gap	0	ok
 0x209770	func_00209770	0X209F30	gap	0	ok
 0x209778	func_00209778	0X209F38	gap	0	ok

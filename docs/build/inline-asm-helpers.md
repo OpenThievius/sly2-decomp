@@ -266,6 +266,24 @@ quadword without extending it (`(QW)u32` gives `lwu` plus `por`, a union goes th
 the loaded register there with `sq` (retail: `lw $v1; sq $v1,0x20($sp); lq/sq; lqc2` after the call). Measured on two functions (0x1375D0 16 to 4, and to 0 with the frame lever of docs/contributing/matching.md; 0x1457A8 72 to 70) with all 44 control sources unchanged. A class it does not cover: a word
 that must share its address register (0x20BB58, 0x1C3A08) is a local-alloc lifetime rule, not a helper.
 
+## VectorHolderFromMemory: `qmtc2.ni` from a float read through its address (ruled 2026-12-10, Theo: "Accept")
+
+Retail has `lw rX,off(rX); qmtc2.ni rX,$vfN` at 14 sites in 13 functions (0x138660, 0x138970, 0x19EA00, 0x20B868, 0x20C7E0, 0x14E6D0, 0x185E40,
+0x190C58, 0x1A0720, 0x1A7E60, 0x209618, 0x20CB28, 0x224380), none matched before: the float is loaded into the register that held its own
+address, which dies there. That is a reload load. `VectorHolderFromMemory(const float &)` is one `qmtc2.ni` whose input has the constraint
+`"rV"`: the `V` letter lets the operand stay a MEM through expand, and reload then loads it for `"r"` and reuses the dying address register.
+With plain `"r"` (or `VectorHolderFromWord(*(u32 *)&x)`) expand gives the input a fresh pseudo (`lwc1; mfc1 $v0; qmtc2.ni $v0`). The value
+must come by reference: by value it is a pseudo before the asm sees it. One instruction, no register pin, no `"memory"` clobber, no `volatile`;
+the precedents are `LaneXMoved`'s `"*r"` input and `VectorHolderLoadWord`'s `"=*r"` output (constraint letters that change what reload does).
+
+Measured (2026-12-10) on two functions to 0, both landed: `func_0019EA00` 3 to 0 (control: the same by-reference helper with `"r"` scores 7)
+and `func_00209618` 2 to 0 (the scale is a `VectorHolder` local assigned from the helper and then from `VectorHolderFromFloat(-1.0f)`; calling
+the helper beside a separate scale local adds a second 16-byte holder slot, frame 0x70 against retail's 0x60). The other sites, whose remaining
+differences are other ties: `0x20B868` 5 to 2 (a delay-slot scheduling tie), `0x190C58` 12 to 10, `0x224380` 2 to 5 (the site is fixed, three
+scheduling words appear), `0x20CB28` 19 to 20, `0x138970` 39 (both sites now retail's), `0x138660` 50 (`lw $s2,0($s2)` where retail has `$s3`,
+a separate allocation tie). `0x1A7E60` already matches the site in plain code, so the helper does not apply there; `0x14E6D0` and `0x20C7E0`
+are raw-asm drafts; `0x185E40` and `0x1A0720` are permanent blockers. Use it only where retail loads through the dying address register. No bare-`QW` twin yet: add `VectorFromMemory` when a source needs it.
+
 ## Scheduling helpers: a pilot, closed at two sources (2026-11-30)
 
 Not an instruction the compiler cannot emit: two helpers that emit nothing and change what the allocator and the scheduler choose

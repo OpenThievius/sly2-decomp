@@ -70,6 +70,12 @@ counts as matched.
   carries `// volatile-ok: <reason>` on its line, naming the register block or the handler that writes it (scripts/matching/record.py).
   `do { } while (0)` is one too: in game code it is allowed only as the form C macros take (`#define NAME(...) do { ... } while (0)`)
   that the original plausibly had and retail's code needs. Never a wrapper written only to move instructions.
+- **One named helper with a memory operand (Theo, 2026-12-10): `VectorHolderFromMemory(const float &)`** in `include/vu0inline.h`, `qmtc2.ni`
+  from a float read through its address, input constraint `"rV"`. Allowed because it is one instruction with no register pin, no `"memory"`
+  clobber and no `volatile`: the `V` letter only keeps the operand a MEM through expand, so reload loads it for `"r"` into the address register
+  that dies there, as retail does (`lw $s0,0x14($s0); qmtc2.ni $s0`), where a plain `"r"` takes a fresh pseudo. Precedents: the `"*r"` input
+  of `LaneXMoved`, the `"=*r"` output of `VectorHolderLoadWord`. It replaces `VectorHolderFromWord(*(u32 *)&x)` only where retail loads
+  through the dying address register (docs/build/inline-asm-helpers.md; `config/matching/levers.tsv` `qmtc2-from-memory`).
 - **One named exception to "no register pins".** `RenderGlobsetTree` (`0x1D5808`) may hold the fixed registers its culling microprogram reads
   (`vcallms 0x1C0` reads `$vf10` to `$vf17`) as register variables named as `"j"` inputs of that `vcallms`, in the form its programmer
   plausibly wrote (the maintainer allowed it on 2026-11-15, after sly1-decomp's `func_0013A498` ruling of 2026-11-12). Each such line carries

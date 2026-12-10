@@ -4,7 +4,7 @@ Written 2026-11-20 after wave Z29. These are **hypotheses to test, not findings*
 the class to 0 against a control (`config/matching/function_status.tsv`, `unlock` column; AGENTS.md "Never attempt a walled function"). Use this page to
 pick what to try first when a wave on walls is unlocked; `claim.py init --unlock '<finding>'` queues them.
 
-## Tie walls (102)
+## Tie walls (155)
 
 Levers that took a near miss to 0 or closer in waves Z23 to Z29 (details in matching.md, "More fixes from 2026-11-20"):
 
@@ -43,6 +43,18 @@ Levers that took a near miss to 0 or closer in waves Z23 to Z29 (details in matc
   on 2026-12-10, the second function after `AddSpawnerOffset`. The scan of 156 tie rows that day found no other row it unlocks: class A empty;
   partials `OriginateParticles` 0x15B7E8 25 to 24, `EvaluateAcsb` 0x138660 49 to 48, `func_0022A220` 113 to 111; GCC canonicalises the
   operand order of `and`/`or`, so those forms do nothing.
+- **Measured 2026-12-10, no lever** (rows in `function_status.tsv`): `DrawRhythmHud` 0x152C58 is a full sched2 tie that sched1 decided (the
+  weight-0 moves take cycle 1); `EvaluateAcsb` 0x138660 is several gaps, not a `$s2`/`$s3` tie (best 50): among them retail loads a word through
+  its own address register before `qmtc2` (`lw $s3,0($s3); qmtc2.ni $s3`), a pattern at 14 sites in 13 retail functions, none matched; our
+  `VectorFromWord` path cannot give it (the asm input is a block-local pseudo). Unlock for that class: a helper shape plus a ruling, measured on two of them.
+- **A float loaded into its own dying address register before `qmtc2`** (2026-12-10, ruled; two functions to 0: `func_0019EA00` 3 to 0,
+  `func_00209618` 2 to 0). Retail's `lw rX,off(rX); qmtc2.ni rX` is a reload load: `VectorHolderFromMemory(obj->field)` (include/vu0inline.h,
+  a by-reference input with the constraint `"rV"`) reproduces it where `VectorHolderFromWord(*(u32 *)&x)` takes a fresh `$v0`; the plain
+  `VectorFromWord` form is not enough at a `$v0` site either (at 0x224380 it gives `lw $v1`). Fold an existing scale local into the
+  `VectorHolder` rather than adding a second holder (0x209618: frame 0x70 against 0x60). Elsewhere: `0x20B868` 5 to 2 (a delay-slot tie
+  left), `0x190C58` 12 to 10, `0x224380` 2 to 5 (site fixed, three scheduling words appear), `0x20CB28` 19 to 20, `0x138970` 39, `0x138660`
+  50 (`$s2` against retail's `$s3`); 0x1A7E60 matches the site in plain code; 0x14E6D0 and 0x20C7E0 are raw-asm drafts; 0x185E40 and
+  0x1A0720 are permanent blockers (`config/matching/levers.tsv`, `qmtc2-from-memory`, measured `yes`).
 - **Diagnose before each run**: `sched1.py`, `globalalloc.py`, `regalloc.py` and the `-dL`/`-dG` dumps say which of priority, alias set or
   hoisting decides. Reordering statements is not a lever.
 

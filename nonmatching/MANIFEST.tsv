@@ -231,7 +231,6 @@ address	name	size	file	score
 0X19D948	func_0019D948	304	cnvo-steppipe/fun_0019d948.cpp	19
 0X19DF70	PresetJtAccelPipe__FP2JT	416	steppipe/PresetJtAccelPipe__FP2JT.cpp	16
 0X19E1E0	UpdateJtActivePipe	1904	new_19e110/UpdateJtActivePipe.cpp	60
-0X19EA00	func_0019EA00	96	new_19e110/fun_0019ea00.c	20
 0X1A0300	BuildPlainBlend	336	jp-stepzap/BuildPlainBlend.cpp	6
 0X1A0720	SetJtGoalVelocityFromStick	672	jp-stepzap/SetJtGoalVelocityFromStick.c	166
 0X1A16C8	ZapKnockback	728	new_1a1148/ZapKnockback.c	177
@@ -405,7 +404,6 @@ address	name	size	file	score
 0X205EB8	InitGuard	584	step-rwm/InitGuard.cpp	56
 0X206900	UpdateGuardSensor	1096	step-rwm/UpdateGuardSensor.cpp	26
 0X207690	RenderStepguardSelf	784	step-rwm/RenderStepguardSelf.cpp	122
-0X209618	func_00209618	336	step-rwm/fun_00209618.c	73
 0X20A818	func_0020A818	400	rwm-steprun/fun_0020a818.cpp	75
 0X20B140	func_0020B140	208	rwm-steprun/fun_0020b140.cpp	9
 0X20B868	PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL	624	steprun/PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL.cpp	5

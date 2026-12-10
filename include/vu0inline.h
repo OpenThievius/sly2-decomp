@@ -172,6 +172,17 @@ static inline VectorHolder VectorHolderFromWord(u32 word)
     return holder;
 }
 
+/* qmtc2.ni from a float read through its address (by reference): "V" keeps the operand a MEM through expand, reload then loads it for "r"
+   and reuses the address register when it dies there (retail: lw $s0,0x14($s0); qmtc2.ni $s0,$vf2 in func_0019EA00), where
+   VectorHolderFromWord(*(u32 *)&value) gives a fresh pseudo ($v0). Only where retail loads through the dying address register (ruled
+   2026-12-10, AGENTS.md; docs/build/inline-asm-helpers.md) */
+static inline VectorHolder VectorHolderFromMemory(const float &value)
+{
+    VectorHolder holder;
+    asm("qmtc2.ni %1, %0" : "=j"(holder.m_q) : "rV"(value));
+    return holder;
+}
+
 /* qmtc2.ni from a 32-bit word: retail loads a float with lw straight into a general register and moves it to lane x
    (VectorFromWord(*(u32 *)&value)), where VectorFromFloat gives lwc1 and mfc1 (StartNextSeqnodeRecord, GoalAnimLeap_SetState) */
 static inline QW VectorFromWord(u32 word)
@@ -643,6 +654,14 @@ static inline VectorHolder VectorHolderLoadWord(const u32 *word)
     holder.m_q = HostQuadFromLowWord(*word);
     return holder;
 }
+
+#ifdef __cplusplus
+/* a float read through its address in lane x of a holder, the other lanes 0 */
+static inline VectorHolder VectorHolderFromMemory(const float &value)
+{
+    return VectorHolderFromFloat(value);
+}
+#endif
 
 /* a quadword moved between register files: unchanged */
 static inline QW GeneralFromVector(QW vector)

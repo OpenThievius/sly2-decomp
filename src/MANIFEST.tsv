@@ -2899,6 +2899,7 @@ address	name	size	file	whole_file	symbol	layer
 0X19E950	func_0019E950	116	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	func_0019E950	game
 0X19E9C8	func_0019E9C8	12	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	func_0019E9C8	game
 0X19E9D8	func_0019E9D8	36	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	func_0019E9D8	game
+0X19EA00	func_0019EA00	92	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	func_0019EA00	game
 0X19EA60	UpdateJtPipeLook	64	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	UpdateJtPipeLook	game
 0X19EAA0	SetJtPipeHandFoot	12	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	SetJtPipeHandFoot	game
 0X19EAB0	SetJtPipeState	1084	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	SetJtPipeState	game
@@ -4708,6 +4709,7 @@ address	name	size	file	whole_file	symbol	layer
 0X209430	FDoneAnimref	228	step-rwm/FDoneAnimref.cpp			game
 0X209518	func_00209518	116	step-rwm/fun_00209518.cpp			game
 0X209590	CloneAnimref	136	step-rwm/CloneAnimref.cpp			game
+0X209618	func_00209618	336	step-rwm/fun_00209618.cpp			game
 0X209768	func_00209768	8	step-rwm/fun_00209768.c			game
 0X209770	func_00209770	8	step-rwm/fun_00209770.c			game
 0X209778	func_00209778	16	step-rwm/fun_00209778.cpp			game
