@@ -384,8 +384,6 @@ struct SAVEPATH;
 
 extern "C" int FSaveDataMatchesLayout(SAVEVARS *, SAVEDATA *);
 
-extern "C" CRef RefSetGameSaveValue(SAVEPATH *, CRef &, SAVEDATA *);
-
 extern "C" void StoreAudioModeInSave(void);
 
 extern "C" void *memset(void *, int, unsigned int);

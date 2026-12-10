@@ -883,6 +883,7 @@ us_address	name	other_address	pair	score	addresses
 0x118510	CreateSharedSlotheaps_118510	0X118510	same	0	ok
 0x118648	func_00118648	0X118648	identical	0	ok
 0x118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	0X118A88	same	0	ok
+0x118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	0X118FB0	same	0	ok
 0x119090	PcgtPointInCbsp	0X119090	same	0	ok
 0x1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	0X1191E8	same	0	ok
 0x1193C0	SetPlane	0X1193C0	gap	0	ok
@@ -1573,6 +1574,7 @@ us_address	name	other_address	pair	score	addresses
 0x13D020	Crfodb_OnGrab	0X13D020	same	1	ok
 0x13D1A8	PpathCrfodbLoot	0X13D1A8	same	0	ok
 0x13D248	IdlootCrfodb	0X13D248	same	0	ok
+0x13D328	Crfodb_SetLootId	0X13D328	gap	14	10
 0x13D400	StaticInitSlotheaps_13d400	0X13D400	same	0	ok
 0x13D538	func_0013D538	0X13D538	identical	0	ok
 0x13D558	Init__10CByteQueueiPv	0X13D558	identical	0	ok
@@ -1665,6 +1667,8 @@ us_address	name	other_address	pair	score	addresses
 0x143380	DropJtLoot	0X143398	same	0	ok
 0x1433C8	DeliverJtLoot	0X1433E0	same	0	ok
 0x143410	PpathFindBootyOid	0X143428	same	0	ok
+0x143678	UpdateJtLootSave		none		
+0x143AF0	func_00143AF0		none		
 0x143BD8	func_00143BD8	0X143C18	same	0	ok
 0x143C78	func_00143C78	0X143CB8	same	0	ok
 0x143CF8	JT_TranslateToPos	0X143D38	same	0	ok
@@ -2188,6 +2192,7 @@ us_address	name	other_address	pair	score	addresses
 0x161458	ClearDifficultySuckPaths_thunk	0X161480	same	0	ok
 0x161660	NPercentComplete	0X161688	same	0	ok
 0x161798	GetGameCoins	0X1617C0	same	0	ok
+0x1617E0	SetGameCoins		none		
 0x161868	ShowCoinBlot	0X161898	same	0	ok
 0x1618B0	ShowClueBlot	0X1618E0	same	0	ok
 0x1618F8	ShowCountdownBlot	0X161928	same	0	ok
@@ -2232,6 +2237,7 @@ us_address	name	other_address	pair	score	addresses
 0x1633E8	FIsCurrentJob	0X163340	gap	0	ok
 0x163400	FEndTaskComplete	0X163358	same	0	ok
 0x163430	func_00163430	0X163388	identical	0	ok
+0x163460	SaveJobVariables		none		
 0x1635A0	InitTask	0X163508	same	0	ok
 0x1635F8	LoadTaskFromBrx	0X163560	same	0	ok
 0x1637E8	FTaskRunning	0X163750	same	0	ok
@@ -2249,6 +2255,7 @@ us_address	name	other_address	pair	score	addresses
 0x164098	func_00164098	0X164000	identical	0	ok
 0x164100	VisitTaskInOrder	0X164068	same	0	ok
 0x164270	RestoreTaskStateFromSave	0X1641D8	same	0	ok
+0x1643B0	SaveTaskVariables		none		
 0x1645D0	FTaskPrerequisitesDone	0X164548	identical	0	ok
 0x164640	RequestTaskState	0X1645B8	same	0	ok
 0x164858	ForceTaskState	0X1647D0	same	0	ok
@@ -2258,6 +2265,7 @@ us_address	name	other_address	pair	score	addresses
 0x164BC8	func_00164BC8	0X164B40	same	0	ok
 0x164C58	func_00164C58	0X164BD0	same	0	ok
 0x164CE8	CollectTaskPrerequisites	0X164C60	same	0	ok
+0x164DF0	SetTaskState	0X164D68	gap	20	10
 0x165118	SendTaskTimeLimit	0X165090	same	0	ok
 0x165170	SendTaskEvent	0X1650E8	same	0	ok
 0x1651D8	RestartAtTaskOid	0X165150	same	0	ok
@@ -3133,6 +3141,7 @@ us_address	name	other_address	pair	score	addresses
 0x1ACC38	func_001ACC38	0X1ACD20	same	0	ok
 0x1ACC80	MemcardMenu_KindOfState	0X1ACD68	same	1	ok
 0x1ACCC8	MemcardMenu_Update		none		
+0x1ACFE0	func_001ACFE0		none		
 0x1AD168	func_001AD168		none		
 0x1AD250	func_001AD250	0X1AD3C8	same	0	ok
 0x1AD320	SlotItem_Load	0X1AD498	same	0	ok
@@ -3564,6 +3573,7 @@ us_address	name	other_address	pair	score	addresses
 0x1C7B10	func_001C7B10	0X1C7D78	gap	0	ok
 0x1C7B18	PpathClueFlag	0X1C7D80	same	0	ok
 0x1C7BB8	FClueFound	0X1C7E20	same	0	ok
+0x1C7C30	SetClueFound	0X1C7E98	gap	6	8
 0x1C7D00	func_001C7D00	0X1C7F68	gap	0	ok
 0x1C7D08	CcluesFound	0X1C7F70	same	0	ok
 0x1C7E38	func_001C7E38	0X1C80A0	same	0	ok
@@ -3755,6 +3765,7 @@ us_address	name	other_address	pair	score	addresses
 0x1D53C0	SetRumbleRums__FP6RUMBLE4RUMS	0X1D5630	same	0	ok
 0x1D5468	StopRumbleActuators__FP6RUMBLE	0X1D56D8	same	0	ok
 0x1D5498	RumbleUnknown1__Fv	0X1D5708	same	0	ok
+0x1D54B8	StoreAudioModeInSave		none		
 0x1D55B8	func_001D55B8	0X1D5830	same	0	ok
 0x1D5650	StaticInitSlotheaps_1d5650	0X1D58C8	same	0	ok
 0x1D5788	func_001D5788	0X1D5A00	same	0	ok

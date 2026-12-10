@@ -34,6 +34,14 @@ def scheduling_helper_sources():
             and any(helper.search(line.split('//')[0]) for line in path.read_text(encoding='utf-8', errors='replace').split('\n'))]
 
 
+def save_setter_sources():
+    """[path] of the sources in src/ that call a save-data member helper of include/gamesave.h (SAVEDATA::SetInt, SetBool, SetFloat: members that
+    never read `this`, ruled 2026-12-10)."""
+    helper = re.compile(r'\bB_003D4A60\s*\.\s*Set(?:Int|Bool|Float)\s*\(')
+    return [path for path in sorted((ROOT / 'src').rglob('*')) if path.suffix in ('.c', '.cpp')
+            and any(helper.search(line.split('//')[0]) for line in path.read_text(encoding='utf-8', errors='replace').split('\n'))]
+
+
 def table():
     blocked = {'functions': 0, 'bytes': 0}
     blockers = ROOT / 'progress' / 'us' / 'blockers.json'
@@ -75,6 +83,10 @@ def table():
         note += (' %d of the matched sources use a scheduling helper (an empty fence or barrier, a pilot of 2026-11-30, closed at two sources, '
                  '[docs/toolchain/fence-search.md](docs/toolchain/fence-search.md)); they count as matched, because their bytes are retail\'s, '
                  'and are shown here so the figure stays honest.' % len(helpers))
+    setters = save_setter_sources()
+    if setters:
+        note += (' %d source files store save data through a member helper that never reads `this` (`// this-ok:`, a ruling of 2026-12-10, '
+                 '[docs/contributing/exceptions.md](docs/contributing/exceptions.md)); they count as matched too.' % len(setters))
     return '\n'.join(rows) + '\n\n' + note + '\n'
 
 

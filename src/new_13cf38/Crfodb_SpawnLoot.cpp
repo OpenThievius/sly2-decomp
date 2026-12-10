@@ -8,7 +8,8 @@ int IdlootCrfodb(CRFODB *);
 LOOT *PloLeaseCloneObject(void *, int);
 void SelectLootDef(LOOT *, int);
 void SetLootState(LOOT *, int);
-extern "C" void Crfodb_SpawnLoot(CRFODB *pguard)
+/* A world callback (pmf.h: UpdateSwCallbacks calls `void (OBJ::*)(int)`); Crfodb_SetLootId passes 0. The argument is never read. */
+extern "C" void Crfodb_SpawnLoot(CRFODB *pguard, int nUnused)
 {
     SW *psw;
     if (pguard->ploot == 0) {

@@ -6,7 +6,6 @@
 #include "gamesave.h"
 #include "crfodb.h"
 #include "jt.h"
-#include "include_asm.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -95,7 +94,7 @@ extern "C" char B_003E0EA8[];
 
 static inline void *SymtabOfSave(char *save) { return save + 8; }
 
-extern "C" void *PpathCrfodbLoot(CRFODB *guard)
+extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *guard)
 {
     short asym[3];
     SAVEPATH path;
@@ -115,10 +114,9 @@ extern "C" void *PpathCrfodbLoot(CRFODB *guard)
 extern "C" {
 void CStackFrame_Construct(void *);
 void CStackFrame_Destructor(void *, int);
-void *PpathCrfodbLoot(CRFODB *);
+SAVEPATH *PpathCrfodbLoot(CRFODB *);
 CRef RefGetGameSaveValue(void *, SAVEDATA *);
 }
-
 
 static inline int GetSaveInt_13D248(void *path)
 {
@@ -147,7 +145,28 @@ int IdlootCrfodb(CRFODB *pcrfodb)
     return id;
 }
 
-INCLUDE_ASM(0X13D328);
+extern "C" void CStackFrame_Construct(void *);
+
+extern "C" void CStackFrame_Destructor(void *, int);
+
+extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *);
+
+extern "C" void Crfodb_SpawnLoot(CRFODB *, int);
+
+extern "C" void SetLootState(void *, int);
+
+/* Drops the crate's loot, stores the new loot id in the save and, unless the id is -1, spawns that loot. */
+extern "C" void Crfodb_SetLootId(CRFODB *pcrfodb, int idLoot)
+{
+    if (pcrfodb->ploot != 0)
+        SetLootState(pcrfodb->ploot, 0);
+    char frame[16];
+    CStackFrame_Construct(frame);
+    B_003D4A60.SetInt(PpathCrfodbLoot(pcrfodb), idLoot);
+    if (idLoot != -1)
+        Crfodb_SpawnLoot(pcrfodb, 0);
+    CStackFrame_Destructor(frame, 2);
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(void *pheap, s32 cbElement, s32 celement, s32 cbAlign); /* extern */
