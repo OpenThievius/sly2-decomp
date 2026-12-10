@@ -5,7 +5,6 @@
 #include "sly2.h"
 #include "m2c_macros.h"
 #include "types.h"
-#include "include_asm.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "pipe.h"
@@ -23,7 +22,7 @@ struct JTPIPE {
     /* 0x8 */ f32 tState;
     /* 0xC */ PIPE *ppath;
     /* 0x10 */ f32 s;
-    u8 unknown_0x14[0x4];
+    /* 0x14 */ f32 sv;  /* func_0019EA00 scales the path tangent by it into a velocity: the speed along the pipe */
     /* 0x18 */ s32 fReverse;
     /* 0x1C */ s32 n1C;
     /* 0x20 */ s32 stateExit;
@@ -37,14 +36,15 @@ struct JTPIPE {
     /* 0x7C */ ASEG *pasegSpin;
 };
 
-extern "C" void GetPathPosFromS(float, void *, QW *, QW *);
+/* the matched GetPathPosFromS (0x1E6F10): the curve, the position and the unit tangent out (either may be 0), then s */
+extern "C" void GetPathPosFromS(void *, QW *, QW *, float);
 
 extern "C" QW ConvertAloPos(void *, void *, QW);
 
 extern "C" void func_0019E950(JTPIPE *ppipe)
 {
     struct { QW pos; QW tangent; QW posWorld; } l;
-    GetPathPosFromS(ppipe->s, ppipe->ppath, &l.pos, &l.tangent);
+    GetPathPosFromS(ppipe->ppath, &l.pos, &l.tangent, ppipe->s);
     l.posWorld = ConvertAloPos(ppipe->pjt, 0, ppipe->foot);
     ppipe->pjt->Slot82(7, ppipe->ppath, l.pos, l.tangent, l.posWorld);
 }
@@ -62,14 +62,27 @@ void func_0019E9C8(void* a0, PIPECONSTRAINT *record)
     record->field_0x98 = 0;
 }
 
-extern "C" void GetPathPosFromS_19E9D8(void *, void *, int, float);
-
-void func_0019E9D8(JTPIPE *self, void *out)
+void func_0019E9D8(JTPIPE *self, QW *ppos)
 {
-    GetPathPosFromS_19E9D8(self->ppath, out, 0, self->s);
+    GetPathPosFromS(self->ppath, ppos, 0, self->s);
 }
 
-INCLUDE_ASM(0X19EA00);
+/* what func_0019EA00 fills: a velocity at 0x20 and a word it clears at 0x34 */
+struct PIPEMOTION {
+    u8 unknown_0x0[0x20];
+    /* 0x20 */ QW vel;
+    u8 unknown_0x30[0x4];
+    /* 0x34 */ s32 field_0x34;
+};
+
+/* the velocity along the pipe: the path's unit tangent at s scaled by sv */
+extern "C" void func_0019EA00(JTPIPE *ppipe, PIPEMOTION *pmotion)
+{
+    VECTOR tangent;
+    GetPathPosFromS(ppipe->ppath, 0, (QW *)&tangent, ppipe->s);
+    pmotion->vel = VectorScaleX(*(QW *)&tangent, VectorHolderFromMemory(ppipe->sv).m_q);
+    pmotion->field_0x34 = 0;
+}
 
 extern "C" {
 s32 AddSafePointOnMember(void *, void *, void *, f32); /* extern */
@@ -96,7 +109,6 @@ struct VEC_19EAB0 {
 } __attribute__((aligned(16)));
 
 struct LM_19EAB0 { float gMin; float gMax; };
-
 
 extern "C" void SubscribeLoObject(PIPE *, JT *);
 
@@ -151,9 +163,9 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
         func_00204F78(ppipe->pjt, ppipe->ppath, 1);
         ppipe->stateExit = stateOld;
         float sAhead = func_001E6728(ppipe->ppath, ppipe->s + ds);
-        GetPathPosFromS(sAhead, ppipe->ppath, &l.posAhead, 0);
+        GetPathPosFromS(ppipe->ppath, &l.posAhead, 0, sAhead);
         float sBehind = func_001E6728(ppipe->ppath, ppipe->s - ds);
-        GetPathPosFromS(sBehind, ppipe->ppath, &l.posBehind, 0);
+        GetPathPosFromS(ppipe->ppath, &l.posBehind, 0, sBehind);
         QW dir = g_2a2dc0;
         QW delta = VectorSub(l.posAhead, l.posBehind);
         QW length = SqrtX(SquaredLength(delta));
@@ -164,7 +176,7 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
         ppipe->fReverse = LaneZInGeneralRegister(dir) < -0.5f;
         bevy_player_p14_19e110(ppipe, &l.lm);
         ppipe->s = GLimitLm__FP2LMf(&l.lm, ppipe->s);
-        GetPathPosFromS(ppipe->s, ppipe->ppath, &l.pos, 0);
+        GetPathPosFromS(ppipe->ppath, &l.pos, 0, ppipe->s);
         l.posLocal = ConvertAloPos(ppipe->pjt, 0, ppipe->foot);
         ppipe->pjt->posOffset = VectorSub(l.pos, l.posLocal);
         JT *pjt = ppipe->pjt;

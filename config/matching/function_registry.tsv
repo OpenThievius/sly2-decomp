@@ -3231,7 +3231,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x19E950	func_0019E950	116	matched	new_19e110/new_19e110_19e950.cpp	0				same	game
 0x19E9C8	func_0019E9C8	12	matched	new_19e110/new_19e110_19e950.cpp	0				gap	game
 0x19E9D8	func_0019E9D8	36	matched	new_19e110/new_19e110_19e950.cpp	0				same	game
-0x19EA00	func_0019EA00	96	wall	new_19e110/fun_0019ea00.c	20		vu	soft/tie		game
+0x19EA00	func_0019EA00	92	matched	new_19e110/new_19e110_19e950.cpp	0		vu		same	game
 0x19EA60	UpdateJtPipeLook	64	matched	new_19e110/new_19e110_19e950.cpp	0				same	game
 0x19EAA0	SetJtPipeHandFoot	12	matched	new_19e110/new_19e110_19e950.cpp	0				gap	game
 0x19EAB0	SetJtPipeState	1084	matched	new_19e110/new_19e110_19e950.cpp	0		vu		same	game

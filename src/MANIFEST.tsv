@@ -2899,6 +2899,7 @@ address	name	size	file	whole_file	symbol	layer
 0X19E950	func_0019E950	116	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	func_0019E950	game
 0X19E9C8	func_0019E9C8	12	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	func_0019E9C8	game
 0X19E9D8	func_0019E9D8	36	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	func_0019E9D8	game
+0X19EA00	func_0019EA00	92	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	func_0019EA00	game
 0X19EA60	UpdateJtPipeLook	64	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	UpdateJtPipeLook	game
 0X19EAA0	SetJtPipeHandFoot	12	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	SetJtPipeHandFoot	game
 0X19EAB0	SetJtPipeState	1084	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	SetJtPipeState	game
