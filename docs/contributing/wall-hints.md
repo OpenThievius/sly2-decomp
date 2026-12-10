@@ -47,6 +47,11 @@ Levers that took a near miss to 0 or closer in waves Z23 to Z29 (details in matc
   weight-0 moves take cycle 1); `EvaluateAcsb` 0x138660 is several gaps, not a `$s2`/`$s3` tie (best 50): among them retail loads a word through
   its own address register before `qmtc2` (`lw $s3,0($s3); qmtc2.ni $s3`), a pattern at 14 sites in 13 retail functions, none matched; our
   `VectorFromWord` path cannot give it (the asm input is a block-local pseudo). Unlock for that class: a helper shape plus a ruling, measured on two of them.
+- **A float loaded into its own dying address register before `qmtc2`** (2026-12-10, ruled; `func_0019EA00` 3 to 0). Retail's
+  `lw rX,off(rX); qmtc2.ni rX` is a reload load: `VectorHolderFromMemory(obj->field)` (include/vu0inline.h, a by-reference input with the
+  constraint `"rV"`) reproduces it where `VectorHolderFromWord(*(u32 *)&x)` takes a fresh `$v0`. It removed the class diff in `0x20B868` (5 to 2,
+  a delay-slot tie left), `0x138970` (39) and `0x138660` (50, `$s2` against retail's `$s3`). The other retail sites: 0x20C7E0 0x14E6D0
+  0x185E40 0x190C58 0x1A0720 0x1A7E60 0x209618 0x20CB28 0x224380 (`config/matching/levers.tsv`, `qmtc2-from-memory`, measured `yes`).
 - **Diagnose before each run**: `sched1.py`, `globalalloc.py`, `regalloc.py` and the `-dL`/`-dG` dumps say which of priority, alias set or
   hoisting decides. Reordering statements is not a lever.
 
