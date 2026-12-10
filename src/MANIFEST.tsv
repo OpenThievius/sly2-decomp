@@ -1304,6 +1304,7 @@ address	name	size	file	whole_file	symbol	layer
 0X12D890	DeactivateActadj	68	new_12d508/DeactivateActadj.cpp			engine
 0X12D8D8	ReselectActadj	124	new_12d508/ReselectActadj.cpp			engine
 0X12D958	GetActadjGoal	116	new_12d508/GetActadjGoal.cpp			engine
+0X12D9D0	GetActadjPositionGoal	92	new_12d508/GetActadjPositionGoal.cpp			engine
 0X12DB50	PactNewForXf	92	new_12d508/PactNewForXf.cpp			engine
 0X12DBB0	CreateXfActadj	100	new_12d508/CreateXfActadj.cpp			engine
 0X12DC18	func_0012DC18	136	new_12d508/fun_0012dc18.cpp			engine

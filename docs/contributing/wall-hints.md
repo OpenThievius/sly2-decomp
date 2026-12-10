@@ -29,6 +29,16 @@ Levers that took a near miss to 0 or closer in waves Z23 to Z29 (details in matc
   saved register. The same function needed its child test as one inline (`PcbspClip`, retail's `daddu $v0,$v1` is its return) in both arms.
   One function, no control yet (`config/matching/levers.tsv`, `early-return-endless-loop`, measured `no`): try it where the wall row says a
   loop constant is hoisted that retail rebuilds in the loop.
+- **A temp above the first free argument register means lower argument registers are live into a call** (2026-12-10,
+  `GetActadjPositionGoal` 0x12D9D0, 3 to 0). Retail held the act pointer in `$a3` while ours took `$a1`: `$a1` and `$a2` were still live
+  into the call, so retail's callee takes more arguments than the draft gave it. Check the callee's argument list in retail (its other callers,
+  its matched occupant), then forward the caller's own arguments through a call typed with the real signature: the draft called the act's
+  vtable slot 5 with the act alone; typed as `(void *, QW *ppos, QW *pvel)` (`ACTVT::slot5`, `GetActPositionGoalVirtual` in `include/act.h`)
+  and passed `ppos` and `pvel` through, it scores 0. Control: `func_001B9DB8` (matched) stays 0, and 4 with its pass-through removed. The same
+  reading applies to any hand-ordered or wrong prototype. Scan of 156 tie rows on 2026-12-10: 5 of class A (a call whose argument registers
+  disagree), only 0x12D9D0 reached 0; partials `InsertPathzoneEndpoints` 0x1C1A38 25 to 12 (real `memmove` signature), `EvaluateAcsb`
+  0x138660 49 to 51 (call regions now match, see its row), 0x122CE0 (a signature fix) and 0x17D608. One function, one control
+  (`config/matching/levers.tsv`, `pass-through-arguments`).
 - **Diagnose before each run**: `sched1.py`, `globalalloc.py`, `regalloc.py` and the `-dL`/`-dG` dumps say which of priority, alias set or
   hoisting decides. Reordering statements is not a lever.
 

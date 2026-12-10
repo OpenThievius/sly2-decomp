@@ -34,14 +34,25 @@ struct ACTVTENTRY {
     void (*fn)(void *);
 };
 
+/* the position-goal entry (slot 5): the same layout, its function takes the goal position and velocity to fill, either may be
+   null (GetActPositionGoal, retail 0x12D4D8, is the base act's; func_0012D0D8 is ACT1's) */
+struct ACTVTGOALENTRY {
+    s16 delta;
+    s16 index;
+    void (*fn)(void *, QW *ppos, QW *pvel);
+};
+
 /* the vtable an act points at: slot 1 (entry at 0x08: ActivateActadj calls it), slot 4 (entry at 0x20: SeekAsega and
-   RefreshXfActSegment call it without arguments when the clock leaves the transform's range) */
+   RefreshXfActSegment call it without arguments when the clock leaves the transform's range), slot 5 (entry at 0x28: the position
+   goal; readers GetActadjPositionGoal, which forwards its own ppos and pvel, and PredictXfLocal, retail 0x230710, with two stack
+   vectors) */
 struct ACTVT {
     u8 unknown_0x0[0x8];
     /* 0x08 */ struct ACTVTENTRY slot1;
     /* 0x10 */ struct ACTVTENTRY slot2; /* reader: InsertXfAct, RemoveXfAct, ResortXfActList call it on the act that stops being the top one */
     /* 0x18 */ struct ACTVTENTRY slot3; /* reader: the same three call it on a top act that stays the top one */
     /* 0x20 */ struct ACTVTENTRY slot4;
+    /* 0x28 */ struct ACTVTGOALENTRY slot5;
 };
 
 /* an act's virtual call, as g++ 2.95 makes one: the entry's function on the act moved by the entry's delta. Slot 1 starts the
@@ -57,6 +68,12 @@ static inline void CallActSlot1(struct ACT *pact)
 static inline void CallActSlot2(struct ACT *pact)
 {
     CallActvtEntry(pact, &((struct ACTVT *)pact->vtable)->slot2);
+}
+/* slot 5: the act's goal position and velocity, written through ppos and pvel (either may be null) */
+static inline void GetActPositionGoalVirtual(struct ACT *pact, QW *ppos, QW *pvel)
+{
+    const struct ACTVTGOALENTRY *pentry = &((struct ACTVT *)pact->vtable)->slot5;
+    pentry->fn((char *)pact + pentry->delta, ppos, pvel);
 }
 
 struct ACTASEG {
@@ -130,5 +147,6 @@ typedef char check_ACT4_size[(sizeof(struct ACT4) == 0x28) ? 1 : -1];
 typedef char check_ACTASEG_size[(sizeof(struct ACTASEG) == 0x2C) ? 1 : -1];
 typedef char check_ACTVAL_size[(sizeof(struct ACTVAL) == 0x40) ? 1 : -1];
 typedef char check_ACTVT_slot4[((unsigned int)&((struct ACTVT *)0)->slot4 == 0x20) ? 1 : -1];
+typedef char check_ACTVT_slot5[((unsigned int)&((struct ACTVT *)0)->slot5 == 0x28) ? 1 : -1];
 #endif
 #endif

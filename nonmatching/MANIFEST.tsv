@@ -45,7 +45,6 @@ address	name	size	file	score
 0X1272E0	RefEvalApply	1368	splice-eval-splice-frame/RefEvalApply.cpp	53
 0X12D220	GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR	696	lookat/GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR.c	145
 0X12D508	GetActbankRotationGoal	848	new_12d508/GetActbankRotationGoal.c	190
-0X12D9D0	GetActadjPositionGoal	96	new_12d508/GetActadjPositionGoal.c	20
 0X12E120	func_0012E120	208	alo-missile/fun_0012e120.c	50
 0X12F2A8	CAseg_LoadFromBrx	744	aseg/CAseg_LoadFromBrx.cpp	6
 0X1300B8	PredictAsegEffect	976	aseg/PredictAsegEffect.cpp	19

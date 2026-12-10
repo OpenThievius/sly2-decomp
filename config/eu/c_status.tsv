@@ -1304,6 +1304,7 @@ us_address	name	other_address	pair	score	addresses
 0x12D890	DeactivateActadj	0X12D890	identical	0	ok
 0x12D8D8	ReselectActadj	0X12D8D8	same	0	ok
 0x12D958	GetActadjGoal	0X12D958	identical	0	ok
+0x12D9D0	GetActadjPositionGoal	0X12D9D0	identical	0	ok
 0x12DB50	PactNewForXf	0X12DB50	identical	0	ok
 0x12DBB0	CreateXfActadj	0X12DBB0	same	0	ok
 0x12DC18	func_0012DC18	0X12DC18	same	0	ok
