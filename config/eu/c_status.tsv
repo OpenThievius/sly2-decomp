@@ -4709,6 +4709,7 @@ us_address	name	other_address	pair	score	addresses
 0x209430	FDoneAnimref	0X209BF0	same	0	ok
 0x209518	func_00209518	0X209CD8	identical	0	ok
 0x209590	CloneAnimref	0X209D50	same	0	ok
+0x209618	func_00209618	0X209DD8	same	0	ok
 0x209768	func_00209768	0X209F28	gap	0	ok
 0x209770	func_00209770	0X209F30	gap	0	ok
 0x209778	func_00209778	0X209F38	gap	0	ok

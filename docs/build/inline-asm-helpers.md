@@ -276,10 +276,13 @@ With plain `"r"` (or `VectorHolderFromWord(*(u32 *)&x)`) expand gives the input 
 must come by reference: by value it is a pseudo before the asm sees it. One instruction, no register pin, no `"memory"` clobber, no `volatile`;
 the precedents are `LaneXMoved`'s `"*r"` input and `VectorHolderLoadWord`'s `"=*r"` output (constraint letters that change what reload does).
 
-Measured (Fable run, 2026-12-10, 25 compiles): `func_0019EA00` 3 to 0 and landed (control: the same by-reference helper with `"r"` scores 7);
-the class difference disappears in three more whose remaining differences are other ties: `0x20B868` 5 to 2 (a delay-slot scheduling tie),
-`0x138970` 39 (both sites now retail's), `0x138660` 50 (`lw $s2,0($s2)` where retail has `$s3`, a separate allocation tie). Use it only where
-retail loads through the dying address register. No bare-`QW` twin yet: add `VectorFromMemory` when a source needs it.
+Measured (2026-12-10) on two functions to 0, both landed: `func_0019EA00` 3 to 0 (control: the same by-reference helper with `"r"` scores 7)
+and `func_00209618` 2 to 0 (the scale is a `VectorHolder` local assigned from the helper and then from `VectorHolderFromFloat(-1.0f)`; calling
+the helper beside a separate scale local adds a second 16-byte holder slot, frame 0x70 against retail's 0x60). The other sites, whose remaining
+differences are other ties: `0x20B868` 5 to 2 (a delay-slot scheduling tie), `0x190C58` 12 to 10, `0x224380` 2 to 5 (the site is fixed, three
+scheduling words appear), `0x20CB28` 19 to 20, `0x138970` 39 (both sites now retail's), `0x138660` 50 (`lw $s2,0($s2)` where retail has `$s3`,
+a separate allocation tie). `0x1A7E60` already matches the site in plain code, so the helper does not apply there; `0x14E6D0` and `0x20C7E0`
+are raw-asm drafts; `0x185E40` and `0x1A0720` are permanent blockers. Use it only where retail loads through the dying address register. No bare-`QW` twin yet: add `VectorFromMemory` when a source needs it.
 
 ## Scheduling helpers: a pilot, closed at two sources (2026-11-30)
 

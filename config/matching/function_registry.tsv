@@ -5258,7 +5258,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x209430	FDoneAnimref	228	matched	step-rwm/FDoneAnimref.cpp	0				same	game
 0x209518	func_00209518	116	matched	step-rwm/fun_00209518.cpp	0				identical	game
 0x209590	CloneAnimref	136	matched	step-rwm/CloneAnimref.cpp	0				same	game
-0x209618	func_00209618	336	draft	step-rwm/fun_00209618.c	73		vu			game
+0x209618	func_00209618	336	matched	step-rwm/fun_00209618.cpp	0		vu		same	game
 0x209768	func_00209768	8	matched	step-rwm/fun_00209768.c	0				gap	game
 0x209770	func_00209770	8	matched	step-rwm/fun_00209770.c	0				gap	game
 0x209778	func_00209778	16	matched	step-rwm/fun_00209778.cpp	0				gap	game

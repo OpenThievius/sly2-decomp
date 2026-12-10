@@ -404,7 +404,6 @@ address	name	size	file	score
 0X205EB8	InitGuard	584	step-rwm/InitGuard.cpp	56
 0X206900	UpdateGuardSensor	1096	step-rwm/UpdateGuardSensor.cpp	26
 0X207690	RenderStepguardSelf	784	step-rwm/RenderStepguardSelf.cpp	122
-0X209618	func_00209618	336	step-rwm/fun_00209618.c	73
 0X20A818	func_0020A818	400	rwm-steprun/fun_0020a818.cpp	75
 0X20B140	func_0020B140	208	rwm-steprun/fun_0020b140.cpp	9
 0X20B868	PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL	624	steprun/PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL.cpp	5
