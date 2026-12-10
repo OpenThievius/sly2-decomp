@@ -4,7 +4,7 @@ Written 2026-11-20 after wave Z29. These are **hypotheses to test, not findings*
 the class to 0 against a control (`config/matching/function_status.tsv`, `unlock` column; AGENTS.md "Never attempt a walled function"). Use this page to
 pick what to try first when a wave on walls is unlocked; `claim.py init --unlock '<finding>'` queues them.
 
-## Tie walls (102)
+## Tie walls (155)
 
 Levers that took a near miss to 0 or closer in waves Z23 to Z29 (details in matching.md, "More fixes from 2026-11-20"):
 
@@ -43,6 +43,10 @@ Levers that took a near miss to 0 or closer in waves Z23 to Z29 (details in matc
   on 2026-12-10, the second function after `AddSpawnerOffset`. The scan of 156 tie rows that day found no other row it unlocks: class A empty;
   partials `OriginateParticles` 0x15B7E8 25 to 24, `EvaluateAcsb` 0x138660 49 to 48, `func_0022A220` 113 to 111; GCC canonicalises the
   operand order of `and`/`or`, so those forms do nothing.
+- **Measured 2026-12-10, no lever** (rows in `function_status.tsv`): `DrawRhythmHud` 0x152C58 is a full sched2 tie that sched1 decided (the
+  weight-0 moves take cycle 1); `EvaluateAcsb` 0x138660 is several gaps, not a `$s2`/`$s3` tie (best 50): among them retail loads a word through
+  its own address register before `qmtc2` (`lw $s3,0($s3); qmtc2.ni $s3`), a pattern at 14 sites in 13 retail functions, none matched; our
+  `VectorFromWord` path cannot give it (the asm input is a block-local pseudo). Unlock for that class: a helper shape plus a ruling, measured on two of them.
 - **Diagnose before each run**: `sched1.py`, `globalalloc.py`, `regalloc.py` and the `-dL`/`-dG` dumps say which of priority, alias set or
   hoisting decides. Reordering statements is not a lever.
 
