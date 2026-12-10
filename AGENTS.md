@@ -94,6 +94,12 @@ counts as matched.
 - **An unused local only as a type the original plausibly declared.** GCC 2.95 gives an unused struct local a stack slot, so retail's
   frames show where the original declared one. A padding array (`s32 scratch[4];`), an invented type or a field that exists only to
   size the frame is not allowed.
+- **One named exception to "a variable that exists only to move a register": the save-data member helper (Theo, 2026-12-10).** A member function of a
+  save-data or global object (`B_003D4A60.SetInt(path, number)`, an inline method) whose body uses the global directly and never reads `this`: retail
+  evaluates `&global` once, early, as a lone `lui` that the helper leaves dead, and sched1 then keeps it above or sinks it below the copy call per site.
+  Measured uniform on `UpdateJtLootSave`, `StoreAudioModeInSave`, `SaveJobVariables`, `SaveTaskVariables` and three matched controls (evidence: docs/contributing/exceptions.md).
+  Allowed only as a member (`this`) of the global's own type, never a free function with a dead parameter, never a bare unused local or argument; each helper carries
+  `// this-ok: <what it fixes>` on its declaration in the class (`SAVEDATA`, `include/memcard.h`; `tests/check_repository.py` fails on a marker anywhere else). Not a general scheduling lever: try the wording search first.
 - **Also not allowed** (the scheduling helpers above are the one named exception), because their only purpose is to steer the compiler: a callee declared with a return type or arguments it
   does not have, a variable that exists only to move a register (a typed local bound to a value the code reads and then uses is ordinary code), a local that only holds a global's address so a constant does not
   fold, and source that defines game data without meeting docs/contributing/exceptions.md ("Game data defined in source": a global is defined in C only where its initial value reproduces retail's bytes at its address, typed: no byte dump and no plain word array over 64 elements unless a reader shows its type, `// data-ok: typed from <reader>`; the rest stays an `extern` at retail's address). The rulings are in

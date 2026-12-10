@@ -27,6 +27,10 @@ INLINE_HEADERS = {'ps2inline.h', 'vu0inline.h', 'vu0class.h', 'asmlabel.h'}  # a
 FENCE_HELPERS = re.compile(r'\b(?:SchedulingBarrier\s*\(|REGISTER_FENCE(?:_FLOAT)?\s*\()')
 FENCE_OK = re.compile(r'//\s*fence-ok:\s*\S')
 FENCE_PILOT_CAP = 2  # sources that may use the scheduling helpers: the pilot closed at two on 2026-11-30 (docs/toolchain/fence-search.md "Review")
+# the save-data member helper (AGENTS.md, Theo 2026-12-10): `// this-ok: <what it fixes>` only on a member function's declaration inside SAVEDATA
+THIS_OK = re.compile(r'//\s*this-ok:')
+THIS_OK_DECLARATION = re.compile(r'^\s*inline\s+void\s+Set\w+\s*\(\s*SAVEPATH\s*\*[^;{}]*\)\s*;\s*//\s*this-ok:\s*\S')
+THIS_OK_CLASS = re.compile(r'typedef struct SAVEDATA \{.*?\} SAVEDATA;', re.S)
 
 SPDX = 'SPDX-License-Identifier: GPL-3.0-or-later'
 SPDX_AGPL = 'SPDX-License-Identifier: AGPL-3.0-or-later'
@@ -84,6 +88,18 @@ def main():
             users.append(source.relative_to(ROOT))
     if len(users) > FENCE_PILOT_CAP:
         errors.append(f'{len(users)} sources use the scheduling helpers, more than the {FENCE_PILOT_CAP} the closed pilot allows: a new use needs a new ruling')
+    # the save-data member helper: a `this-ok` marker sits on a member declaration of SAVEDATA (include/memcard.h) and nowhere else
+    for source in sorted(list((ROOT / 'include').glob('*.h')) + [path for path in (ROOT / 'src').rglob('*') if path.suffix in ('.c', '.cpp', '.h')]):
+        text = source.read_text(encoding='utf-8', errors='replace')
+        if not THIS_OK.search(text):
+            continue
+        relative = str(source.relative_to(ROOT))
+        found = THIS_OK_CLASS.search(text) if relative == 'include/memcard.h' else None
+        first = text.count('\n', 0, found.start()) + 1 if found else 0
+        last = text.count('\n', 0, found.end()) + 1 if found else 0
+        for number, line in enumerate(text.split('\n'), 1):
+            if THIS_OK.search(line) and not (first <= number <= last and THIS_OK_DECLARATION.match(line)):
+                errors.append(f'{relative}:{number}: a `this-ok` marker that is not on a member declaration of SAVEDATA (include/memcard.h)')
     # config/us/host_aliases.tsv is derived from src/MANIFEST.tsv (scripts/host_aliases.py): it must be current
     if subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / 'host_aliases.py'), '--check']).returncode:
         errors.append('config/us/host_aliases.tsv is not current: run python3 scripts/host_aliases.py (make host-aliases)')

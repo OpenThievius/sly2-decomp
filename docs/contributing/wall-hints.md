@@ -23,6 +23,12 @@ Levers that took a near miss to 0 or closer in waves Z23 to Z29 (details in matc
   (`FillScreenRect`, exceptions.md). Only where retail shows the register compare.
 - **A constant with life 1 in a long loop** is rejected by loop.c ("savings 1 not desirable"); it moves a constant of life 2 or more.
   `-fmove-all-movables` fixes it but only as a file's flag, and breaks other loops in `LoadMovieCharacter`.
+- **An early `return` before an endless `for (;;)`** (2026-12-10, `PcgtPointInCbspQuick` 0x118FB0, 19 to 0). `if (!p) return 0; for (;;) { ... }`
+  in place of `while (p) { ... }`: the loop is then entered from two places, loop.c prints "Loop at N ignored due to multiple entry points" (`-dL`)
+  and moves nothing out of it, so a constant retail rebuilds on every pass (`lui`/`ori`/`mtc1` inside the loop) is no longer hoisted into a
+  saved register. The same function needed its child test as one inline (`PcbspClip`, retail's `daddu $v0,$v1` is its return) in both arms.
+  One function, no control yet (`config/matching/levers.tsv`, `early-return-endless-loop`, measured `no`): try it where the wall row says a
+  loop constant is hoisted that retail rebuilds in the loop.
 - **Diagnose before each run**: `sched1.py`, `globalalloc.py`, `regalloc.py` and the `-dL`/`-dG` dumps say which of priority, alias set or
   hoisting decides. Reordering statements is not a lever.
 
