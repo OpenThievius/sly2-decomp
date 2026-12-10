@@ -3875,7 +3875,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1C1700	CobstacleFindPathzoneBox	436	matched	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	0		vu		same	engine
 0x1C18B8	RemovePathzoneEndpoints	176	matched	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	0				same	engine
 0x1C1968	RemovePathzoneObstacle	204	matched	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	0				same	engine
-0x1C1A38	InsertPathzoneEndpoints	360	wall	new_1c0920/InsertPathzoneEndpoints.cpp	25			soft/tie		engine
+0x1C1A38	InsertPathzoneEndpoints	356	matched	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	0				same	engine
 0x1C1BA0	AddPathzoneObstacle	380	matched	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	0				same	engine
 0x1C1D20	GrowPathzoneSlots	412	matched	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	0				same	engine
 0x1C1EC0	func_001C1EC0	104	matched	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	0				same	engine
