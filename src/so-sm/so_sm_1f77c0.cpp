@@ -776,17 +776,15 @@ extern "C" void func_001F8AD8(XFREF *obj, int a, int b)
 
 extern "C" ACT *func_001F8910_1F8B58(XFREF *, int, int, int);
 
-extern "C" void CreateXfActbank(SO *, XF *, int, int, float, float);
-
 void func_001F8B58(XFREF *ref, int xfk, int prio, float ga, float gb)
 {
     ACT4 *act = (ACT4 *)func_001F8910_1F8B58(ref, 4, xfk, prio);
     if (act) {
         act->act.xfk = xfk;
-        act->field_0x1C = ga;
-        act->field_0x20 = gb;
+        act->uBank = ga;
+        act->dtPredict = gb;
     } else if (xfk != -1) {
-        CreateXfActbank(ref->alo, ref->xf, prio, xfk, ga, gb);
+        CreateXfActbank((ALO *)ref->alo, ref->xf, prio, xfk, ga, gb);
     }
 }
 

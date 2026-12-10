@@ -55,11 +55,21 @@ typedef struct MEMCARD {
 } MEMCARD;
 
 /* The game save blob; SAVEDATA of SnapshotSaveData (0x5408 bytes). */
+#ifdef __cplusplus
+struct SAVEPATH;
+#endif
 typedef struct SAVEDATA {
     union {
         /* 0x0000 */ u8 unknown_0x0[0x5408];
         u8 b[0x5408]; /* the byte view SnapshotSaveData indexes by a variable's offset */
     };
+#ifdef __cplusplus
+    /* Setters of one save variable (gamesave.h defines them). They never read `this`: retail evaluates &B_003D4A60 once, early, as a
+       lone lui before the CRef copy (docs/contributing/exceptions.md, "save-data member helper"). */
+    inline void SetInt(SAVEPATH *path, s32 number); // this-ok: lone lui %hi(B_003D4A60) before the CRef copy
+    inline void SetBool(SAVEPATH *path, s32 fBool); // this-ok: same
+    inline void SetFloat(SAVEPATH *path, f32 number); // this-ok: same
+#endif
 } SAVEDATA;
 
 /* A save slot: the blob and the memory card's directory entry for its file. */

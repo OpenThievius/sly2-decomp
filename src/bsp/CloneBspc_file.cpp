@@ -105,14 +105,48 @@ extern "C" s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *pbsp, BSP *pbspMax, QW pos, 
 
 INCLUDE_ASM(0X118D08);
 
-INCLUDE_ASM(0X118FB0);
-
 struct CBSP
 {
     CBSP *pcbspNeg;
     CBSP *pcbspPos;
     QW *ppln;
 };
+
+/* a child at or past the end of the node array counts as none */
+static inline CBSP *PcbspClip(CBSP *pcbsp, CBSP *pcbspMax)
+{
+    if (pcbsp >= pcbspMax)
+        pcbsp = 0;
+    return pcbsp;
+}
+
+/* The quick form of PcgtPointInCbsp: no band around the plane, so no recursion. Walks down from pcbsp, to the negative child when
+   the point is behind the node's plane (within 0.0001) and to the positive child otherwise; a child at or past pcbspMax counts as
+   none. Returns the node whose negative side holds the point, or 0 when the walk leaves through a positive side.
+   The null test returns before an endless loop: the loop then has two entry points for loop.c, which leaves the 0.0001f where it is. */
+extern "C" CBSP *PcgtPointInCbspQuick__FP4CBSPP6VECTOR(CBSP *pcbsp, CBSP *pcbspMax, QW pos)
+{
+    CBSP *next;
+    if (!pcbsp)
+        return 0;
+    for (;;)
+    {
+        float distance = LaneXMoved(PlaneDistance(*pcbsp->ppln, pos));
+        if (distance < 0.0001f)
+        {
+            next = PcbspClip(pcbsp->pcbspNeg, pcbspMax);
+            if (!next)
+                return pcbsp;
+            pcbsp = next;
+        }
+        else
+        {
+            pcbsp = PcbspClip(pcbsp->pcbspPos, pcbspMax);
+            if (!pcbsp)
+                return 0;
+        }
+    }
+}
 
 extern "C" CBSP *PcgtPointInCbsp(CBSP *pcbsp, CBSP *pcbspMax, QW pos)
 {

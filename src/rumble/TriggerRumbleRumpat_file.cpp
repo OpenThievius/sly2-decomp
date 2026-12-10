@@ -6,13 +6,10 @@
 #include "gamesave.h"
 #include "sly2.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 
 #include "rumble.h"
-#ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
-#endif
+extern "C" SW B_003DD490;
 
 /* a rumble pattern: the number of steps, the two actuator bytes SetRumbleRums sends, the step time */
 struct RUMPAT {
@@ -90,7 +87,23 @@ void RumbleUnknown1__Fv(void) {
 }
 }
 
-INCLUDE_ASM(0X1D54B8);
+extern "C" s32 g_2c2d8c;
+
+/* Writes the rumble mode into the save's "flags/fNoVibration": mode 2 stores false, mode 3 true; modes 0 and 1 leave the save alone. */
+extern "C" void StoreAudioModeInSave(void)
+{
+    switch (g_2c2d8c) {
+    case 0:
+    case 1:
+        break;
+    case 2:
+        B_003D4A60.SetBool(B_003DD490.psavepathNoVibration, 0);
+        break;
+    case 3:
+        B_003D4A60.SetBool(B_003DD490.psavepathNoVibration, 1);
+        break;
+    }
+}
 
 #include "cref.h"
 
@@ -101,7 +114,6 @@ extern void * B_003E0FD8;
 #else
 #define B_003E0FD8 (*(void * *)&B_003DD490.psavepathNoVibration)
 #endif
-
 
 extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 

@@ -378,6 +378,10 @@ Patterns the source cannot reach (record them in the file and move on):
   hoist, scores 8 to 9). Matched `SetVaultOpen` and `FClueFound` use the same global and the same copy and match, but they use the address twice
   (a get, then a set), so the hi is shared: a first lever to test is whether the retail function reads the global a second time. A lever
   that takes one of the four to 0 against that control unlocks the rest.
+  Resolved 2026-12-10 by a ruling, not a wording (AGENTS.md "save-data member helper", docs/contributing/exceptions.md): the setters are
+  members of `SAVEDATA` (`B_003D4A60.SetInt(path, n)`, `SetBool`, `SetFloat`; `include/memcard.h`, `include/gamesave.h`) that never read
+  `this`, so `&B_003D4A60` is evaluated early and left as a lone `lui`. Ten functions of the class reached 0 with the one shared body and
+  the three matched users were moved onto it (`SetBool` stores its argument as it comes: write `n != 0` at the call where retail has the `sltu`).
 
 ## Teams of workers
 

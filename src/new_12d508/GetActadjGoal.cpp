@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "act.h"
 #include "vu0inline.h"
-struct ACTADJ { ACT act; ACT *pactBase; QW offset; };
 extern "C" void func_0012CF28(ACTADJ *);
 extern "C" void GetActadjGoal(ACTADJ *pactadj)
 {

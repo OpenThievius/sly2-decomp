@@ -5,10 +5,10 @@
 
 extern SW B_003DD490;
 extern "C" {
-CRef RefSetSaveValue(SWSAVEVARS *, SAVEPATH *, CRef *, SAVEDATA *);
+CRef RefSetSaveValue(SWSAVEVARS *, SAVEPATH *, const CRef *, SAVEDATA *);
 
-/* the same with the value to store; the CRef comes back through the caller's slot */
-CRef RefSetGameSaveValue(SAVEPATH *path, CRef *pvalue, SAVEDATA *data) {
-    return RefSetSaveValue(&B_003DD490.savevars, path, pvalue, data);
+/* the same with the value to store; the CRef comes back through the caller's slot (declared in gamesave.h) */
+CRef RefSetGameSaveValue(SAVEPATH *path, const CRef &value, SAVEDATA *data) {
+    return RefSetSaveValue(&B_003DD490.savevars, path, &value, data);
 }
 }

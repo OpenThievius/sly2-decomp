@@ -901,7 +901,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x118668	ClsgClipEdgeToBsp	1056	wall	sce-libs-bsp/ClsgClipEdgeToBsp.c	281		vu	soft/tie		platform
 0x118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	636	matched	bsp/CloneBspc_file.cpp	0		vu		same	engine
 0x118D08	bevy_physics_point_118d08	680	draft	new_118d08/bevy_physics_point_118d08.cpp	0		vu			engine
-0x118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	224	wall	path/PcgtPointInCbspQuick__FP4CBSPP6VECTOR.c	42		vu	soft/tie		engine
+0x118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	220	matched	bsp/CloneBspc_file.cpp	0		vu		same	engine
 0x119090	PcgtPointInCbsp	340	matched	bsp/CloneBspc_file.cpp	0		vu		same	engine
 0x1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	284	matched	bsp/CloneBspc_file.cpp	0				same	engine
 0x119308	BuildPlane	136	draft	bsp-crout/BuildPlane.cpp	2		vu			engine
@@ -1398,7 +1398,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x12D890	DeactivateActadj	68	matched	new_12d508/DeactivateActadj.cpp	0				identical	engine
 0x12D8D8	ReselectActadj	124	matched	new_12d508/ReselectActadj.cpp	0				same	engine
 0x12D958	GetActadjGoal	116	matched	new_12d508/GetActadjGoal.cpp	0		vu		identical	engine
-0x12D9D0	GetActadjPositionGoal	96	wall	new_12d508/GetActadjPositionGoal.c	20		vu	soft/tie		engine
+0x12D9D0	GetActadjPositionGoal	92	matched	new_12d508/GetActadjPositionGoal.cpp	0		vu		identical	engine
 0x12DA30	SetActadjOffset	288	blocker			vu				engine
 0x12DB50	PactNewForXf	92	matched	new_12d508/PactNewForXf.cpp	0				identical	engine
 0x12DBB0	CreateXfActadj	100	matched	new_12d508/CreateXfActadj.cpp	0				same	engine
@@ -1618,7 +1618,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x138370	ImrsgLookUp__FffiP4MRSGPf	128	matched	blend/FillBlAmrsg_file.cpp	0				identical	engine
 0x1383F0	SetAsegblIpasegDominant	204	matched	blend/FillBlAmrsg_file.cpp	0				same	engine
 0x1384C0	ReblendAsegbl	412	matched	blend/FillBlAmrsg_file.cpp	0				identical	engine
-0x138660	EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3	784	draft	ac_138660/EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3.cpp	53		vu			game
+0x138660	EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3	784	wall	ac_138660/EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3.cpp	53		vu	soft/tie		game
 0x138970	EvaluateAcpbl	560	draft	ac-blip/EvaluateAcpbl.cpp	39		vu			game
 0x138BA0	func_00138BA0	528	matched	blend/FillBlAmrsg_file.cpp	0				identical	game
 0x138DB0	StaticInitSlotheaps_138db0	308	matched	blend/FillBlAmrsg_file.cpp	0				same	game
@@ -1691,7 +1691,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x13D020	Crfodb_OnGrab	392	matched	new_13cf38/Crfodb_OnGrab_file.cpp	0				same	game
 0x13D1A8	PpathCrfodbLoot	156	matched	new_13cf38/Crfodb_OnGrab_file.cpp	0				same	game
 0x13D248	IdlootCrfodb	220	matched	new_13cf38/Crfodb_OnGrab_file.cpp	0				same	game
-0x13D328	Crfodb_SetLootId	216	draft	new_13cf38/Crfodb_SetLootId.cpp	20					game
+0x13D328	Crfodb_SetLootId	212	matched	new_13cf38/Crfodb_OnGrab_file.cpp	0				gap	game
 0x13D400	StaticInitSlotheaps_13d400	308	matched	new_13cf38/Crfodb_OnGrab_file.cpp	0				same	game
 0x13D538	func_0013D538	32	matched	new_13cf38/Crfodb_OnGrab_file.cpp	0				identical	game
 0x13D558	Init__10CByteQueueiPv	36	matched	bq/Init_file.cpp	0				identical	engine
@@ -1793,8 +1793,8 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x143380	DropJtLoot	68	matched	new_13f888/DropJtLoot.cpp	0				same	engine
 0x1433C8	DeliverJtLoot	68	matched	new_13f888/DeliverJtLoot.cpp	0				same	engine
 0x143410	PpathFindBootyOid	616	matched	new_13f888/PpathFindBootyOid.cpp	0				same	engine
-0x143678	UpdateJtLootSave	1144	wall	new_13f888/UpdateJtLootSave.cpp	13			soft/tie		engine
-0x143AF0	func_00143AF0	232	draft	new_13f888/fun_00143af0.cpp	6					engine
+0x143678	UpdateJtLootSave	1144	matched	new_13f888/UpdateJtLootSave.cpp	0				none	engine
+0x143AF0	func_00143AF0	228	matched	new_13f888/fun_00143af0.cpp	0				none	engine
 0x143BD8	func_00143BD8	156	matched	new_13f888/fun_00143bd8.cpp	0				same	engine
 0x143C78	func_00143C78	128	matched	new_13f888/fun_00143c78.cpp	0				same	engine
 0x143CF8	JT_TranslateToPos	40	matched	new_13f888/JT_TranslateToPos_file.cpp	0				same	engine
@@ -2397,7 +2397,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x161478	UpdatePlayTime	488	wall	new_161458/UpdatePlayTime.cpp	80			soft/tie		engine
 0x161660	NPercentComplete	312	matched	new_161458/NPercentComplete.cpp	0				same	engine
 0x161798	GetGameCoins	68	matched	new_161458/GetGameCoins.cpp	0				same	engine
-0x1617E0	SetGameCoins	136	wall	new_161458/SetGameCoins.cpp	9			soft/tie		engine
+0x1617E0	SetGameCoins	136	matched	new_161458/SetGameCoins.cpp	0				none	engine
 0x161868	ShowCoinBlot	68	matched	new_161458/ShowCoinBlot.cpp	0				same	engine
 0x1618B0	ShowClueBlot	68	matched	new_161458/ShowClueBlot.cpp	0				same	engine
 0x1618F8	ShowCountdownBlot	96	matched	new_161458/ShowCountdownBlot.cpp	0				same	engine
@@ -2442,7 +2442,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1633E8	FIsCurrentJob	20	matched	new_161458/FIsCurrentJob.cpp	0				gap	engine
 0x163400	FEndTaskComplete	44	matched	new_161458/FEndTaskComplete.c	0				same	engine
 0x163430	func_00163430	44	matched	new_161458/fun_00163430.cpp	0				identical	engine
-0x163460	SaveJobVariables	320	wall	new_161458/SaveJobVariables.cpp	23			soft/tie		engine
+0x163460	SaveJobVariables	320	matched	new_161458/SaveJobVariables.cpp	0				none	engine
 0x1635A0	InitTask	88	matched	sensor/InitTask.cpp	0				same	game
 0x1635F8	LoadTaskFromBrx	492	matched	sensor-geom/LoadTaskFromBrx.cpp	0				same	game
 0x1637E8	FTaskRunning	76	matched	sensor-geom/FTaskRunning.cpp	0				same	game
@@ -2460,7 +2460,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x164098	func_00164098	104	matched	unsorted/fun_00164098.cpp	0				identical	game
 0x164100	VisitTaskInOrder	368	matched	sensor-geom/VisitTaskInOrder.cpp	0				same	game
 0x164270	RestoreTaskStateFromSave	316	matched	sensor-geom/RestoreTaskStateFromSave.cpp	0				same	game
-0x1643B0	SaveTaskVariables	544	wall	sensor-geom/SaveTaskVariables.cpp	32			soft/tie		game
+0x1643B0	SaveTaskVariables	540	matched	sensor-geom/SaveTaskVariables.cpp	0				none	game
 0x1645D0	FTaskPrerequisitesDone	108	matched	sensor-geom/FTaskPrerequisitesDone.cpp	0				identical	game
 0x164640	RequestTaskState	536	matched	sensor-geom/RequestTaskState.cpp	0				same	game
 0x164858	ForceTaskState	372	matched	sensor-geom/ForceTaskState.cpp	0				same	game
@@ -2470,7 +2470,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x164BC8	func_00164BC8	144	matched	sensor-geom/fun_00164bc8.cpp	0				same	game
 0x164C58	func_00164C58	144	matched	sensor-geom/fun_00164c58.cpp	0				same	game
 0x164CE8	CollectTaskPrerequisites	260	matched	sensor-geom/CollectTaskPrerequisites.cpp	0				same	game
-0x164DF0	SetTaskState	808	wall	sensor-geom/SetTaskState.cpp	77			soft/tie		game
+0x164DF0	SetTaskState	804	matched	sensor-geom/SetTaskState.cpp	0				gap	game
 0x165118	SendTaskTimeLimit	88	matched	sensor-geom/SendTaskTimeLimit.cpp	0				same	game
 0x165170	SendTaskEvent	104	matched	sensor-geom/SendTaskEvent.cpp	0				same	game
 0x1651D8	RestartAtTaskOid	168	matched	sensor-geom/RestartAtTaskOid.cpp	0				same	game
@@ -3514,7 +3514,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1ACC38	func_001ACC38	72	matched	memcard-memory/fun_001acc38.cpp	0				same	platform
 0x1ACC80	MemcardMenu_KindOfState	68	matched	memcard-memory/MemcardMenu_KindOfState.cpp	0				same	platform
 0x1ACCC8	MemcardMenu_Update	788	matched	memcard-memory/memcard_memory_1accc8.cpp	0				none	platform
-0x1ACFE0	func_001ACFE0	392	wall	memcard-memory/fun_001acfe0.cpp	3			soft/tie		platform
+0x1ACFE0	func_001ACFE0	388	matched	memcard-memory/memcard_memory_1accc8.cpp	0				none	platform
 0x1AD168	func_001AD168	232	matched	memcard-memory/memcard_memory_1accc8.cpp	0				none	platform
 0x1AD250	func_001AD250	208	matched	memcard-memory/memcard_memory_1accc8.cpp	0				same	platform
 0x1AD320	SlotItem_Load	192	matched	memcard-memory/memcard_memory_1accc8.cpp	0				same	platform
@@ -3875,7 +3875,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1C1700	CobstacleFindPathzoneBox	436	matched	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	0		vu		same	engine
 0x1C18B8	RemovePathzoneEndpoints	176	matched	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	0				same	engine
 0x1C1968	RemovePathzoneObstacle	204	matched	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	0				same	engine
-0x1C1A38	InsertPathzoneEndpoints	360	wall	new_1c0920/InsertPathzoneEndpoints.cpp	25			soft/tie		engine
+0x1C1A38	InsertPathzoneEndpoints	356	matched	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	0				same	engine
 0x1C1BA0	AddPathzoneObstacle	380	matched	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	0				same	engine
 0x1C1D20	GrowPathzoneSlots	412	matched	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	0				same	engine
 0x1C1EC0	func_001C1EC0	104	matched	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	0				same	engine
@@ -3995,7 +3995,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1C7B10	func_001C7B10	8	matched	unsorted/fun_001c7b10.c	0				gap	game
 0x1C7B18	PpathClueFlag	156	matched	new_1c76d0/PpathClueFlag.cpp	0				same	game
 0x1C7BB8	FClueFound	120	matched	new_1c76d0/FClueFound.cpp	0				same	game
-0x1C7C30	SetClueFound	208	wall	new_1c76d0/SetClueFound.cpp	7			soft/tie		game
+0x1C7C30	SetClueFound	204	matched	new_1c76d0/SetClueFound.cpp	0				gap	game
 0x1C7D00	func_001C7D00	8	matched	new_1c76d0/fun_001c7d00.c	0				gap	game
 0x1C7D08	CcluesFound	300	matched	new_1c76d0/CcluesFound.cpp	0				same	game
 0x1C7E38	func_001C7E38	48	matched	new_1c76d0/fun_001c7e38.c	0				same	game
@@ -4221,7 +4221,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1D53C0	SetRumbleRums__FP6RUMBLE4RUMS	168	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	platform
 0x1D5468	StopRumbleActuators__FP6RUMBLE	44	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	platform
 0x1D5498	RumbleUnknown1__Fv	28	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	platform
-0x1D54B8	StoreAudioModeInSave	256	wall	new_1d54b8/StoreAudioModeInSave.cpp	9			soft/tie		engine
+0x1D54B8	StoreAudioModeInSave	252	matched	rumble/TriggerRumbleRumpat_file.cpp	0				none	engine
 0x1D55B8	func_001D55B8	152	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	engine
 0x1D5650	StaticInitSlotheaps_1d5650	308	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	engine
 0x1D5788	func_001D5788	32	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	engine

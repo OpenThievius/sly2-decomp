@@ -4,7 +4,6 @@
 struct ACT;
 extern "C" {
 SAVEPATH *PsavepathNew(const char *first, ...);
-CRef RefSetGameSaveValue(SAVEPATH *path, const CRef &ref, SAVEDATA *psave);
 CRef func_001D8B20(const CRef &value, const char *first, ...);
 int IdCurrentLevel(void);
 int IEpisodeCurrent(void);
@@ -23,17 +22,6 @@ struct CRefS32 : CRef {
         m_tag.m_n = n;
     }
 };
-static inline void SetSaveValue(SAVEPATH *path, CRef ref)
-{
-    RefSetGameSaveValue(path, ref, &B_003D4A60);
-}
-static inline void SetSaveS32(SAVEPATH *path, int n)
-{
-    CRef ref;
-    ref.m_tagk = TAGK_S32;
-    ref.m_tag.m_n = n;
-    SetSaveValue(path, ref);
-}
 extern "C" void CreateSwSavePaths(SW *psw)
 {
     psw->psavepathDt = PsavepathNew(RO_002A8968, 0);
@@ -55,9 +43,9 @@ extern "C" void CreateSwSavePaths(SW *psw)
         psw->apsavepathEpisodeDt[iepisode] = PsavepathNew(RO_002A8A58, RO_002A39E8[iepisode], RO_002A8968, 0);
         psw->apsavepathEpisodePercent[iepisode] = PsavepathNew(RO_002A8A58, RO_002A39E8[iepisode], RO_002A8A60, 0);
     }
-    SetSaveS32(psw->psavepathLang, B_002E1E54);
-    SetSaveS32(psw->psavepathWidCurrent, IdCurrentLevel());
-    SetSaveS32(psw->psavepathEpisodeCurrent, IEpisodeCurrent());
+    B_003D4A60.SetInt(psw->psavepathLang, B_002E1E54);
+    B_003D4A60.SetInt(psw->psavepathWidCurrent, IdCurrentLevel());
+    B_003D4A60.SetInt(psw->psavepathEpisodeCurrent, IEpisodeCurrent());
     if (IEpisodeCurrent() > NEpisodeBest()) {
         func_001D8B20(CRefS32(IEpisodeCurrent()), RO_002A8A78, 0);
     }

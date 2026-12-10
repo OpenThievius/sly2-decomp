@@ -17,7 +17,7 @@
 #include "blot.h"
 #ifndef __mips__
 #include "sw.h"
-extern "C" s32 B_003DD490;
+extern "C" SW B_003DD490;
 #endif
 
 struct B8 { s64 v; } __attribute__((packed));
@@ -52,10 +52,9 @@ extern "C" char B_002F633C[];
 
 extern "C" PAUSEMENU B_003D9ED0;
 
-extern "C" s32 B_003DD490;
+extern "C" SW B_003DD490;
 
 extern "C" const B8 D_002A6D88;
-
 
 extern "C" void MemcardMenu_Update(MEMCARDMENU *self)
 {
@@ -146,7 +145,67 @@ extern "C" void MemcardMenu_Update(MEMCARDMENU *self)
     }
 }
 
-INCLUDE_ASM(0X1ACFE0);
+extern "C" char B_003DA530[];
+
+extern "C" int CGc_FFindScreen(void *);
+
+extern "C" int func_001B0160(PAUSEMENU *);
+
+extern "C" int func_001B0108(PAUSEMENU *);
+
+extern "C" void func_001ACC38(MEMCARDMENU *, int);
+
+extern "C" void PauseMenu_Pop(PAUSEMENU *);
+
+extern "C" void StartNewGame(void *);
+
+extern "C" void func_001ABD40(void *);
+
+/* The card menu's answer to a confirmed prompt, by state: leave the menu (and start a new game when the title asked), clear the
+   state, or (0x22, the autosave warning) note in the save that the player was warned and go on to the save. */
+extern "C" void func_001ACFE0(MEMCARDMENU *pmenu)
+{
+    switch (pmenu->state) {
+    case 0x11:
+    case 0x12:
+    case 0x15:
+    case 0x18:
+        if (CGc_FFindScreen(B_003DA530) != 0) {
+            if (func_001B0160(&B_003D9ED0) != 0) {
+                MemcardMenu_ClearState(pmenu);
+                func_001ACC38(pmenu, 2);
+                PauseMenu_Close(&B_003D9ED0);
+                StartNewGame(B_003DA530);
+                return;
+            }
+        }
+    case 0x14:
+    case 0x17:
+    case 0x1D:
+    case 0x23:
+    case 0x24:
+    case 0x2E:
+        MemcardMenu_ClearState(pmenu);
+        func_001ACC38(pmenu, 2);
+        if (func_001B0108(&B_003D9ED0) != 0)
+            PauseMenu_Pop(&B_003D9ED0);
+        break;
+    case 0x1B:
+    case 0x1C:
+    case 0x20:
+        MemcardMenu_ClearState(pmenu);
+        break;
+    case 0x22:
+        B_003D4A60.SetBool(B_003DD490.psavepathAutosaveWarned, 1);
+        if (pmenu->mode < 4) {
+            if (pmenu->mode > 0) {
+                MemcardMenu_SetState(pmenu, 0x1A);
+                func_001ABD40(&B_002E65E0);
+            }
+        }
+        break;
+    }
+}
 
 struct MEMCARD;
 
@@ -244,7 +303,6 @@ extern void *B_003E0FE4;
 #else
 #define B_003E0FE4 (*(void * *)&(*(SW *)&B_003DD490).psavepathAutosaveWarned)
 #endif
-
 
 extern "C" void func_001ABD40(void *);
 
@@ -353,11 +411,9 @@ void func_001AD740(ITEM_1AD740 *pitem)
 }
 
 extern "C" {
-const char *PchzStringFromId(s32 *, s32);
+const char *PchzStringFromId(SW *, s32);
 
 char *strcpy(char *, const char *);
-
-extern s32 B_003DD490;
 
 void FormatDialogText(char *pchz) {
     strcpy(pchz, PchzStringFromId(&B_003DD490, B_002E6550.state));
@@ -414,14 +470,11 @@ void func_001AD928(char *pchz) {
 }
 }
 
-
 extern "C" char B_003DA530[];
 
 extern "C" char B_003DD490_1AD980[];
 
 extern "C" char RO_002A6EC8[];
-
-extern "C" int CGc_FFindScreen(char *);
 
 extern "C" int NEpisodeBest();
 
@@ -539,7 +592,6 @@ extern "C" int BusyMenu_FShowing(MENU *pmenu) {
 }
 
 extern "C" MEMCARD B_002F633C_1ADEE8;
-
 
 extern "C" void Menu_Update(MENU *);
 

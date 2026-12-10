@@ -342,7 +342,34 @@ void RemovePathzoneObstacle(PATHZONE *pz, OBSTACLE *pobstacle)
     pz->stamp = NextStamp((SW *)B_003DD490);
 }
 
-INCLUDE_ASM(0X1C1A38);
+extern "C" void *memmove(void *, const void *, unsigned int);
+
+extern "C" void InsertPathzoneEndpoints(int cep, PZEP *aep, int islot, float gMin, float gMax)
+{
+    int iepMin;
+    int iepMax;
+    for (iepMin = 0; iepMin < cep; iepMin++) {
+        if (gMin <= aep[iepMin].g)
+            break;
+    }
+    for (iepMax = iepMin; iepMax < cep; iepMax++) {
+        if (gMax < aep[iepMax].g)
+            break;
+    }
+    /* scaled index first: the (u32) sum only fixes the addu operand order (as in AddSpawnerOffset) */
+    PZEP *pepMax = (PZEP *)(iepMax * sizeof(PZEP) + (u32)aep);
+    pepMax += 2;
+    memmove(pepMax, (PZEP *)(iepMax * sizeof(PZEP) + (u32)aep), (cep - iepMax) * sizeof(PZEP));
+    aep[iepMax + 1].g = gMax;
+    aep[iepMax + 1].fMin = 0;
+    aep[iepMax + 1].islot = islot;
+    PZEP *pepMin = (PZEP *)(iepMin * sizeof(PZEP) + (u32)aep);
+    pepMin += 1;
+    memmove(pepMin, (PZEP *)(iepMin * sizeof(PZEP) + (u32)aep), (iepMax - iepMin) * sizeof(PZEP));
+    aep[iepMin].islot = islot;
+    aep[iepMin].g = gMin;
+    aep[iepMin].fMin = 1;
+}
 
 extern SW B_003DD490_1C1BA0;
 extern "C" int CobstacleFindPathzoneBox(PATHZONE *, PATHQUERY *, QW, QW, int, OBSTACLE **);

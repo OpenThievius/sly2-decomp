@@ -14,6 +14,7 @@ address	symbol	base	class	arguments	unique
 0X117EB0	ReadVector__18CBinaryInputStreamP6VECTOR	ReadVector	CBinaryInputStream	P6VECTOR	1
 0X118420	Unknown1__18CBinaryInputStream	Unknown1	CBinaryInputStream		1
 0X118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	PruneBsp		P3BSPP6VECTORfPP3BSP	1
+0X118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	PcgtPointInCbspQuick		P4CBSPP6VECTOR	1
 0X1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	CloneBspc		P4GEOMP4BSPCT0T1	1
 0X1195E0	CroutDecomp__FiPfT1	CroutDecomp		iPfT1	1
 0X1198F8	CroutSolve__FiPfN21	CroutSolve		iPfN21	1

@@ -112,7 +112,11 @@ struct JOB {
     /* 0xB0 */ s32 field_0xB0;          /* same */
     /* 0xB4 */ s32 field_0xB4;          /* same */
     /* 0xB8 */ void *field_0xB8;        /* BeginJobComplete: non-null starts the end sequence */
-    u8 unknown_0xBC[0x34];
+    u8 unknown_0xBC[0x14];
+    /* 0xD0 */ s32 pathStart[2];        /* the 8-byte save paths, as TASK's: PostJobLoad reads count through it, SaveJobVariables stores it */
+    /* 0xD8 */ s32 pathComplete[2];     /* SaveJobVariables stores FEndTaskComplete's result */
+    /* 0xE0 */ s32 pathTime[2];         /* PostJobLoad reads tJob through it, SaveJobVariables stores it */
+    /* 0xE8 */ s32 pathVar[2];          /* PostJobLoad finds the job's save variable with it (PvFindSaveVar) */
     /* 0xF0 */ s32 cause;               /* readers: StartJob, StopJob (the last argument of ApplyTaskAnims) */
     /* 0xF4 */ s32 causeArg;            /* readers: ForceTaskState, RequestTaskState (the CAUSESCOPE's job half saves and sets the pair) */
 };

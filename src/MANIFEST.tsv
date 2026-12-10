@@ -883,6 +883,7 @@ address	name	size	file	whole_file	symbol	layer
 0X118510	CreateSharedSlotheaps_118510	308	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CreateSharedSlotheaps_118510	platform
 0X118648	func_00118648	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118648	platform
 0X118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	636	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PruneBsp__FP3BSPP6VECTORfPP3BSP	engine
+0X118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	220	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	engine
 0X119090	PcgtPointInCbsp	340	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PcgtPointInCbsp	engine
 0X1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	284	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	CloneBspc	engine
 0X1193C0	SetPlane	12	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	SetPlane	engine
@@ -1303,6 +1304,7 @@ address	name	size	file	whole_file	symbol	layer
 0X12D890	DeactivateActadj	68	new_12d508/DeactivateActadj.cpp			engine
 0X12D8D8	ReselectActadj	124	new_12d508/ReselectActadj.cpp			engine
 0X12D958	GetActadjGoal	116	new_12d508/GetActadjGoal.cpp			engine
+0X12D9D0	GetActadjPositionGoal	92	new_12d508/GetActadjPositionGoal.cpp			engine
 0X12DB50	PactNewForXf	92	new_12d508/PactNewForXf.cpp			engine
 0X12DBB0	CreateXfActadj	100	new_12d508/CreateXfActadj.cpp			engine
 0X12DC18	func_0012DC18	136	new_12d508/fun_0012dc18.cpp			engine
@@ -1573,6 +1575,7 @@ address	name	size	file	whole_file	symbol	layer
 0X13D020	Crfodb_OnGrab	392	new_13cf38/Crfodb_OnGrab_file.cpp	new_13cf38/Crfodb_OnGrab_file.cpp	Crfodb_OnGrab	game
 0X13D1A8	PpathCrfodbLoot	156	new_13cf38/Crfodb_OnGrab_file.cpp	new_13cf38/Crfodb_OnGrab_file.cpp	PpathCrfodbLoot	game
 0X13D248	IdlootCrfodb	220	new_13cf38/Crfodb_OnGrab_file.cpp	new_13cf38/Crfodb_OnGrab_file.cpp	IdlootCrfodb	game
+0X13D328	Crfodb_SetLootId	212	new_13cf38/Crfodb_OnGrab_file.cpp	new_13cf38/Crfodb_OnGrab_file.cpp	Crfodb_SetLootId	game
 0X13D400	StaticInitSlotheaps_13d400	308	new_13cf38/Crfodb_OnGrab_file.cpp	new_13cf38/Crfodb_OnGrab_file.cpp	StaticInitSlotheaps_13d400	game
 0X13D538	func_0013D538	32	new_13cf38/Crfodb_OnGrab_file.cpp	new_13cf38/Crfodb_OnGrab_file.cpp	func_0013D538	game
 0X13D558	Init__10CByteQueueiPv	36	bq/Init_file.cpp	bq/Init_file.cpp	CByteQueue::Init	engine
@@ -1665,6 +1668,8 @@ address	name	size	file	whole_file	symbol	layer
 0X143380	DropJtLoot	68	new_13f888/DropJtLoot.cpp			engine
 0X1433C8	DeliverJtLoot	68	new_13f888/DeliverJtLoot.cpp			engine
 0X143410	PpathFindBootyOid	616	new_13f888/PpathFindBootyOid.cpp			engine
+0X143678	UpdateJtLootSave	1144	new_13f888/UpdateJtLootSave.cpp			engine
+0X143AF0	func_00143AF0	228	new_13f888/fun_00143af0.cpp			engine
 0X143BD8	func_00143BD8	156	new_13f888/fun_00143bd8.cpp			engine
 0X143C78	func_00143C78	128	new_13f888/fun_00143c78.cpp			engine
 0X143CF8	JT_TranslateToPos	40	new_13f888/JT_TranslateToPos_file.cpp	new_13f888/JT_TranslateToPos_file.cpp	JT_TranslateToPos	engine
@@ -2188,6 +2193,7 @@ address	name	size	file	whole_file	symbol	layer
 0X161458	ClearDifficultySuckPaths_thunk	32	new_161458/ClearDifficultySuckPaths_thunk.c			engine
 0X161660	NPercentComplete	312	new_161458/NPercentComplete.cpp			engine
 0X161798	GetGameCoins	68	new_161458/GetGameCoins.cpp			engine
+0X1617E0	SetGameCoins	136	new_161458/SetGameCoins.cpp			engine
 0X161868	ShowCoinBlot	68	new_161458/ShowCoinBlot.cpp			engine
 0X1618B0	ShowClueBlot	68	new_161458/ShowClueBlot.cpp			engine
 0X1618F8	ShowCountdownBlot	96	new_161458/ShowCountdownBlot.cpp			engine
@@ -2232,6 +2238,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1633E8	FIsCurrentJob	20	new_161458/FIsCurrentJob.cpp			engine
 0X163400	FEndTaskComplete	44	new_161458/FEndTaskComplete.c			engine
 0X163430	func_00163430	44	new_161458/fun_00163430.cpp			engine
+0X163460	SaveJobVariables	320	new_161458/SaveJobVariables.cpp			engine
 0X1635A0	InitTask	88	sensor/InitTask.cpp			game
 0X1635F8	LoadTaskFromBrx	492	sensor-geom/LoadTaskFromBrx.cpp			game
 0X1637E8	FTaskRunning	76	sensor-geom/FTaskRunning.cpp			game
@@ -2249,6 +2256,7 @@ address	name	size	file	whole_file	symbol	layer
 0X164098	func_00164098	104	unsorted/fun_00164098.cpp			game
 0X164100	VisitTaskInOrder	368	sensor-geom/VisitTaskInOrder.cpp			game
 0X164270	RestoreTaskStateFromSave	316	sensor-geom/RestoreTaskStateFromSave.cpp			game
+0X1643B0	SaveTaskVariables	540	sensor-geom/SaveTaskVariables.cpp			game
 0X1645D0	FTaskPrerequisitesDone	108	sensor-geom/FTaskPrerequisitesDone.cpp			game
 0X164640	RequestTaskState	536	sensor-geom/RequestTaskState.cpp			game
 0X164858	ForceTaskState	372	sensor-geom/ForceTaskState.cpp			game
@@ -2258,6 +2266,7 @@ address	name	size	file	whole_file	symbol	layer
 0X164BC8	func_00164BC8	144	sensor-geom/fun_00164bc8.cpp			game
 0X164C58	func_00164C58	144	sensor-geom/fun_00164c58.cpp			game
 0X164CE8	CollectTaskPrerequisites	260	sensor-geom/CollectTaskPrerequisites.cpp			game
+0X164DF0	SetTaskState	804	sensor-geom/SetTaskState.cpp			game
 0X165118	SendTaskTimeLimit	88	sensor-geom/SendTaskTimeLimit.cpp			game
 0X165170	SendTaskEvent	104	sensor-geom/SendTaskEvent.cpp			game
 0X1651D8	RestartAtTaskOid	168	sensor-geom/RestartAtTaskOid.cpp			game
@@ -3133,6 +3142,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1ACC38	func_001ACC38	72	memcard-memory/fun_001acc38.cpp			platform
 0X1ACC80	MemcardMenu_KindOfState	68	memcard-memory/MemcardMenu_KindOfState.cpp			platform
 0X1ACCC8	MemcardMenu_Update	788	memcard-memory/memcard_memory_1accc8.cpp	memcard-memory/memcard_memory_1accc8.cpp	MemcardMenu_Update	platform
+0X1ACFE0	func_001ACFE0	388	memcard-memory/memcard_memory_1accc8.cpp	memcard-memory/memcard_memory_1accc8.cpp	func_001ACFE0	platform
 0X1AD168	func_001AD168	232	memcard-memory/memcard_memory_1accc8.cpp	memcard-memory/memcard_memory_1accc8.cpp	func_001AD168	platform
 0X1AD250	func_001AD250	208	memcard-memory/memcard_memory_1accc8.cpp	memcard-memory/memcard_memory_1accc8.cpp	func_001AD250	platform
 0X1AD320	SlotItem_Load	192	memcard-memory/memcard_memory_1accc8.cpp	memcard-memory/memcard_memory_1accc8.cpp	SlotItem_Load	platform
@@ -3457,6 +3467,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1C1700	CobstacleFindPathzoneBox	436	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	CobstacleFindPathzoneBox	engine
 0X1C18B8	RemovePathzoneEndpoints	176	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	RemovePathzoneEndpoints	engine
 0X1C1968	RemovePathzoneObstacle	204	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	RemovePathzoneObstacle	engine
+0X1C1A38	InsertPathzoneEndpoints	356	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	InsertPathzoneEndpoints	engine
 0X1C1BA0	AddPathzoneObstacle	380	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	AddPathzoneObstacle	engine
 0X1C1D20	GrowPathzoneSlots	412	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	GrowPathzoneSlots	engine
 0X1C1EC0	func_001C1EC0	104	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	func_001C1EC0	engine
@@ -3564,6 +3575,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1C7B10	func_001C7B10	8	unsorted/fun_001c7b10.c			game
 0X1C7B18	PpathClueFlag	156	new_1c76d0/PpathClueFlag.cpp			game
 0X1C7BB8	FClueFound	120	new_1c76d0/FClueFound.cpp			game
+0X1C7C30	SetClueFound	204	new_1c76d0/SetClueFound.cpp			game
 0X1C7D00	func_001C7D00	8	new_1c76d0/fun_001c7d00.c			game
 0X1C7D08	CcluesFound	300	new_1c76d0/CcluesFound.cpp			game
 0X1C7E38	func_001C7E38	48	new_1c76d0/fun_001c7e38.c			game
@@ -3755,6 +3767,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1D53C0	SetRumbleRums__FP6RUMBLE4RUMS	168	rumble/TriggerRumbleRumpat_file.cpp	rumble/TriggerRumbleRumpat_file.cpp	SetRumbleRums	platform
 0X1D5468	StopRumbleActuators__FP6RUMBLE	44	rumble/TriggerRumbleRumpat_file.cpp	rumble/TriggerRumbleRumpat_file.cpp	StopRumbleActuators__FP6RUMBLE	platform
 0X1D5498	RumbleUnknown1__Fv	28	rumble/TriggerRumbleRumpat_file.cpp	rumble/TriggerRumbleRumpat_file.cpp	RumbleUnknown1__Fv	platform
+0X1D54B8	StoreAudioModeInSave	252	rumble/TriggerRumbleRumpat_file.cpp	rumble/TriggerRumbleRumpat_file.cpp	StoreAudioModeInSave	engine
 0X1D55B8	func_001D55B8	152	rumble/TriggerRumbleRumpat_file.cpp	rumble/TriggerRumbleRumpat_file.cpp	func_001D55B8	engine
 0X1D5650	StaticInitSlotheaps_1d5650	308	rumble/TriggerRumbleRumpat_file.cpp	rumble/TriggerRumbleRumpat_file.cpp	StaticInitSlotheaps_1d5650	engine
 0X1D5788	func_001D5788	32	rumble/TriggerRumbleRumpat_file.cpp	rumble/TriggerRumbleRumpat_file.cpp	func_001D5788	engine

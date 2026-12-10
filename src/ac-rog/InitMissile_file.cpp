@@ -19,7 +19,7 @@
 struct MISSILE : BOMB {
     /* 0x260 */ f32 field_0x260; /* InitMissile sets it to 800 */
     /* 0x264 */ s32 fActbank;    /* InitMissile sets it to 1; FireMissile tests it (InitRov clears it) */
-    /* 0x268 */ s32 actbank;     /* FireMissile stores CreateXfActbank's result; func_001B1E38, StickTrigBomb release it through func_0012E460 */
+    /* 0x268 */ ACT4 *actbank;   /* FireMissile stores CreateXfActbank's result; func_001B1E38, StickTrigBomb release it through func_0012E460 */
     /* 0x26C */ f32 gain;        /* InitMissile sets it to 1; FireMissile passes it to CreateXfActbank */
 };
 
@@ -68,8 +68,6 @@ void func_001B1E38(MISSILE *pmissile)
 
 extern "C" void ApplyAsegToHandle(void *paseg, SO *palo, int grfapl, ASEGA **ppasega, float tLocal, float svtLocal);
 
-extern "C" int CreateXfActbank(SO *, XF *, float, float, int, int);
-
 void FireMissile(MISSILE *pmissile, LO *target, VECTOR *pposTarget)
 {
     VECTOR posTarget = *pposTarget;
@@ -77,7 +75,7 @@ void FireMissile(MISSILE *pmissile, LO *target, VECTOR *pposTarget)
     pmissile->posTarget = posTarget;
     ApplyAsegToHandle(pmissile->paseg, pmissile, 8, &pmissile->pasega, 0.0f, 1.0f);
     if (pmissile->fActbank != 0)
-        pmissile->actbank = CreateXfActbank(pmissile, pmissile->pxfAngular, pmissile->gain, 0.0f, 0, 5);
+        pmissile->actbank = CreateXfActbank((ALO *)pmissile, pmissile->pxfAngular, 0, 5, pmissile->gain, 0.0f);
 }
 
 s32 func_0012E460(s32 *);                       /* extern */
