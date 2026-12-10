@@ -104,8 +104,8 @@ extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
                 fresh->act.vtable = D_002CA7A0;
                 actC = fresh;
                 actC->act.xfk = S8Read__18CBinaryInputStream(pbis);
-                actC->field_0x1C = F32Read__18CBinaryInputStream(pbis);
-                actC->field_0x20 = F32Read__18CBinaryInputStream(pbis);
+                actC->uBank = F32Read__18CBinaryInputStream(pbis);
+                actC->dtPredict = F32Read__18CBinaryInputStream(pbis);
             }
             int hasD = flags & 0x20;
             if (hasD) {
