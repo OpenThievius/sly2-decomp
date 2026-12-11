@@ -1,12 +1,6 @@
 #include "sly2.h"
-struct CBinaryInputStream {
-    int pad;
-    void ReadVector(VECTOR *pvec);
-    int U16Read();
-    int U8Read();
-    float F32Read();
-};
 #include "alloc.h"
+#include "bislayout.h"
 struct ACRAXIS {
     int vtbl;
     int ckey;
