@@ -70,11 +70,13 @@ a port is **additive** (headers, typedefs, asserts, metadata, notes) and never c
 - **Never attempt a walled function without an unlocking finding.** Before queueing, claiming or compiling, run
   `python3 scripts/matching/status.py show 0xADDR`. A row in `config/matching/function_status.tsv` gets no wave, worker or compile until a
   *finding* meets its `unlock` column: a lever measured against a control, or a toolchain change measured on two functions. Another wording
-  or a stronger model is not a finding. A function that ends near after its bound gets a new row
+  or a stronger model is not a finding, and neither is an explanation read from the compiler's source until retail's compiler scores a lever
+  with it ([docs/contributing/matching.md](docs/contributing/matching.md) "Reading the compiler's source"). A function that ends near after its bound gets a new row
   ([docs/contributing/function-status.md](docs/contributing/function-status.md)).
 - **One flag set per source file, one assembler for all game code**, never per function or per attempt: SN's `ps2eeas` with the short-loop
   patch, Sony's toolchain for the SDK range (`config/us/sony_gcc29.txt`) with its delay-slot post-pass. Measure with
-  `scripts/matching/assembler_probe.py` before changing either ([docs/TOOLCHAIN.md](docs/TOOLCHAIN.md)).
+  `scripts/matching/assembler_probe.py` before changing either ([docs/TOOLCHAIN.md](docs/TOOLCHAIN.md)). The local source reconstructions of these compilers
+  (`EE_SN_RECON`, `scripts/build/build_recon_compilers.sh`) are for dumps and reading, never the judge: retail's `cc1plus.exe` decides what matches.
 - **Our own names and types.** Retail is stripped: every name is ours, chosen from what the code does. Keep each recovered name's source
   visible (`source:...`) and measure a new heuristic against a control before trusting it.
 - **Bound.** Stop on a function after about ten compiles without getting closer; keep the attempt in `nonmatching/` with what still differs.
@@ -105,6 +107,10 @@ share a function (contiguous ones go to one worker), and never edit `src/`; only
   `source:sly1-decomp <function>`. Names, symbol maps, types, offsets, splits and notes from another project only when its licence permits it
   (CC0, MIT, CC BY-SA, GPL-compatible) and it is listed in THIRD_PARTY_NOTICES.md before the material lands. A project with no licence is
   read-only: facts and ideas, nothing copied. Never Sony's SDK source, samples or headers, or leaked or NDA material, not even as a reference.
+  One named exception (Theo, 2026-12-11): the public GPL sources of the compilers themselves, Sony's EE GCC 2.9 and the reconstruction of SN's
+  2.95.3 build 1.36 ([docs/build/recon-compiler.md](docs/build/recon-compiler.md)), may be read and built locally under `work/ref/` to understand what
+  the compiler does. They are tools: nothing from them is copied into `src/` or committed, and a name or lever taken from them says so
+  (`source:recon-compiler <file>`) and still has to score 0 on retail's compiler.
 - **Nothing from the prototype.** No code, data, symbol names, signatures, types, field names or file lists from any prototype build, and no
   tool that extracts them. When in doubt, treat it as copied and leave it out.
 - **No proprietary material in the repository**: disc images, executables, Ghidra projects, raw decompiler output, disassembly, dumps, build
