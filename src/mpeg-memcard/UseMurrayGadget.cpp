@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "murray.h"
+#include "act.h"
 #include "sly2.h"
 extern "C" {
-struct ACT { int pad[3]; int field; };
 extern ACT B_002DEB30;
 extern "C" void bevy_camera_follow_activity(ACT *, int, void *);
 void SpendJtGadgetPower(void *, int);
@@ -13,7 +13,7 @@ void func_001B8D30(void *, int);
 }
 extern "C" void UseMurrayGadget(MURRAY *pmurray, int gadget)
 {
-    B_002DEB30.field = gadget;
+    B_002DEB30.priority = gadget;
     bevy_camera_follow_activity(&B_002DEB30, 0x3C, pmurray);
     void *plo;
     switch (gadget) {

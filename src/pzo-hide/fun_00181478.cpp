@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-struct GRAB { char pad[0x1C0]; int state; int field1C4; void *pgrabbed; void *planchor; };
+#include "pzo_hide.h"
 extern "C" {
 void UpdateSo(GRAB *);
 QW PosLoWorld(void *);
@@ -20,11 +20,11 @@ extern "C" void func_00181478(GRAB *pgrab)
         case 0:
             if (g_2dfb80) {
                 QW posPlayer = PosLoWorld(g_2dfb80);
-                QW posAnchor = PosLoWorld(pgrab->planchor);
+                QW posAnchor = PosLoWorld(pgrab->anchor);
                 float distance = LaneX(SqrtX(SquaredLength(VectorSub(posPlayer, posAnchor))));
                 int inRange = distance < g_2be880;
                 if (inRange) {
-                    pgrab->pgrabbed = g_2dfb80;
+                    pgrab->pmount = (MOUNT *)g_2dfb80;
                     func_001815E8(pgrab, 1);
                 }
             }

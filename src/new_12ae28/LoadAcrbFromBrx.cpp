@@ -1,8 +1,7 @@
 #include "sly2.h"
 struct Bis;
 #include "alloc.h"
-struct KEYB { float pos[3]; float t; float vecIn[4]; float vecOut[4]; };
-struct ACRB { int pad0; int ckey; KEYB *akey; };
+#include "acr.h"
 extern "C" {
 void ReadVector__18CBinaryInputStreamP6VECTOR(Bis *, VECTOR *);
 unsigned short U16Read__18CBinaryInputStream(Bis *);
@@ -20,8 +19,8 @@ extern "C" void LoadAcrbFromBrx(ACRB *pacrb, Bis *pbis)
         KEYB *pkey = pacrb->akey + ikey;
         int frame = U16Read__18CBinaryInputStream(pbis);
         pkey->t = frame * (1.0f / 60.0f);
-        ReadVector__18CBinaryInputStreamP6VECTOR(pbis, (VECTOR *)pkey->pos);
-        ReadVector__18CBinaryInputStreamP6VECTOR(pbis, (VECTOR *)pkey->vecIn);
-        ReadVector__18CBinaryInputStreamP6VECTOR(pbis, (VECTOR *)pkey->vecOut);
+        ReadVector__18CBinaryInputStreamP6VECTOR(pbis, (VECTOR *)&pkey->pos);
+        ReadVector__18CBinaryInputStreamP6VECTOR(pbis, (VECTOR *)&pkey->in);
+        ReadVector__18CBinaryInputStreamP6VECTOR(pbis, (VECTOR *)&pkey->out);
     }
 }

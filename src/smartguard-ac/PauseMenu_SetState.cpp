@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "pausemenu.h"
-struct GsDisplay { u32 dx : 12; u32 dy : 11; u32 magh : 4; u32 magv : 2; u32 pad0 : 3; u32 dw : 12; u32 dh : 11; u32 pad1 : 9; };
-struct DISPENV { u64 pmode; u64 smode2; u64 dispfb; GsDisplay display; u64 bgcolor; };
+#include "gsenv.h"
 extern DISPENV B_002DEB80[2];
 extern float B_002F6468, B_002F646C, B_003DD18C, B_003DD190;
 extern "C" {

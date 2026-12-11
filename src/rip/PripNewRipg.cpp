@@ -1,6 +1,5 @@
 #include "types.h"
-struct RIPG { u8 unknown_0x0[0x15C]; int dl; };
-struct RIP { int pad0, pad1; RIPG *pripg; };
+#include "rip.h"
 #include "sw.h"
 void AddRipRef(RIP *);
 extern "C" {
@@ -22,7 +21,7 @@ RIP *PripNewRipg(SW *psw, int ript, RIPG *pripg)
     if (pvSlot != 0) {
         RIP *prip = ConstructRipOfType(pvSlot, ript);
         prip->pripg = pripg;
-        AppendDlEntry(&pripg->dl, prip);
+        AppendDlEntry(&pripg->rips, prip);
         AddRipRef(prip);
         return prip;
     }
