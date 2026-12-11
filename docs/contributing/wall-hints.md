@@ -55,6 +55,12 @@ Levers that took a near miss to 0 or closer in waves Z23 to Z29 (details in matc
   left), `0x190C58` 12 to 10, `0x224380` 2 to 5 (site fixed, three scheduling words appear), `0x20CB28` 19 to 20, `0x138970` 39, `0x138660`
   50 (`$s2` against retail's `$s3`); 0x1A7E60 matches the site in plain code; 0x14E6D0 and 0x20C7E0 are raw-asm drafts; 0x185E40 and
   0x1A0720 are permanent blockers (`config/matching/levers.tsv`, `qmtc2-from-memory`, measured `yes`).
+- **Alias class of a holder store** (2026-12-11, one function, no control: `config/matching/levers.tsv`, `alias-class-reference-load`). After
+  `VectorHolderFromMemory` a holder store at a fixed address and a struct-member `lqc2` count as non-aliasing and sched1 sinks the store
+  (`HandleGadgetObjXps` 0x224380, 5 to 0): read the member through a `const QW &`.
+- **A vector result written through a pointer** (`normalize-through-pointer`, measured `yes` on 0x190C58 and 0x20CB28). Retail's `bc1t +6` /
+  `qmtc2 rX` delay-slot idiom is a compiler move, not an asm: write the result through a pointer in each branch of an inline. About 57 sites
+  in retail, 12 with `bc1t`; all but 0x1CBBA8 are permanent blockers. Also: one call with the arguments assigned in each arm, not two calls.
 - **Diagnose before each run**: `sched1.py`, `globalalloc.py`, `regalloc.py` and the `-dL`/`-dG` dumps say which of priority, alias set or
   hoisting decides. Reordering statements is not a lever.
 
