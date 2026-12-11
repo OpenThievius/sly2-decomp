@@ -5359,7 +5359,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x20CA48	func_0020CA48	76	matched	steprun-stream/steprun_stream_20ca48.cpp	0				same	game
 0x20CA98	func_0020CA98	12	matched	steprun-stream/steprun_stream_20ca48.cpp	0				gap	game
 0x20CAA8	HandleDirAnimMessage	128	matched	steprun-stream/steprun_stream_20ca48.cpp	0				identical	game
-0x20CB28	SetDirAnimDirection	420	matched	steprun-stream/steprun_stream_20ca48.cpp	0		vu			game
+0x20CB28	SetDirAnimDirection	420	matched	steprun-stream/steprun_stream_20ca48.cpp	0		vu		same	game
 0x20CCD0	func_0020CCD0	308	matched	steprun-stream/steprun_stream_20ca48.cpp	0				same	game
 0x20CE08	func_0020CE08	32	matched	steprun-stream/steprun_stream_20ca48.cpp	0				same	game
 0x20CE28	func_0020CE28	24	matched	steprun-stream/fun_0020ce28.cpp	0				identical	game
