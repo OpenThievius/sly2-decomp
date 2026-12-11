@@ -22,6 +22,9 @@ import sys
 
 from elftools.elf.elffile import ELFFile
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # scripts/: tables
+import tables  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 os.chdir(ROOT)
 BINUTILS = os.path.join('tools', 'binutils-mips-ps2-decompals', 'mips-ps2-decompals')
@@ -59,14 +62,10 @@ header, functions = read_units(SPLAT)
 by_address = {function['address']: function for function in functions}
 
 symbols = {}  # name -> address, from Splat's input
-for line in open(os.path.join('config', 'us', 'symbol_addrs.txt')):
-    match = re.match(r'(\S+) = (0x[0-9A-Fa-f]+);', line)
-    if match:
-        symbols[match.group(1)] = int(match.group(2), 16)
-for line in open(os.path.join(SPLAT, 'undefined_syms_auto.txt')):
-    match = re.match(r'(\S+) = (0x[0-9A-Fa-f]+);', line)
-    if match:
-        symbols.setdefault(match.group(1), int(match.group(2), 16))
+for name, address, _ in tables.symbol_entries(os.path.join('config', 'us', 'symbol_addrs.txt')):
+    symbols[name] = address
+for name, address, _ in tables.symbol_entries(os.path.join(SPLAT, 'undefined_syms_auto.txt')):
+    symbols.setdefault(name, address)
 
 def function_offset(object_path, name):
     """Offset of the function in the object's .text (the compiler can emit a local helper in front of it), or 0."""

@@ -23,6 +23,8 @@ os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'scripts', 'build'))
 from asm_units import read_units, whole_files  # noqa: E402
 import make_whole_files  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import tables  # noqa: E402
 
 BINUTILS = os.path.join('tools', 'binutils-mips-ps2-decompals', 'mips-ps2-decompals')
 OBJDIFF = os.path.join('tools', 'objdiff', 'objdiff-cli')
@@ -70,10 +72,8 @@ for line in open('build/splat/undefined_syms_auto.txt'):
     match = re.match(r'(\S+) = (0x[0-9A-Fa-f]+);', line)
     if match:
         data_name.setdefault(int(match.group(2), 16), match.group(1))
-for line in open('config/us/symbol_addrs.txt'):
-    match = re.match(r'(\S+) = (0x[0-9A-Fa-f]+);', line)
-    if match:
-        symbols[match.group(1)] = int(match.group(2), 16)
+for name, address, _ in tables.symbol_entries('config/us/symbol_addrs.txt'):
+    symbols[name] = address
 for line in open('build/image/derived.tsv'):
     name, address = line.rstrip('\n').split('\t')
     symbols.setdefault(name, int(address, 16))

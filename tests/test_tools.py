@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.join(HERE, 'build'))
 
 import asm_units  # noqa: E402
 import function_registry  # noqa: E402
+import tables  # noqa: E402
 import blockers_report  # noqa: E402
 import check_calls  # noqa: E402
 import check_cleanup  # noqa: E402
@@ -3463,3 +3464,43 @@ class FunctionRegistryTests(unittest.TestCase):
 
     def test_a_mangled_and_a_plain_name_agree(self):
         self.assertEqual(function_registry.unmangled('Foo__FP2JT'), function_registry.unmangled('Foo'))
+
+
+class TablesTests(unittest.TestCase):
+    def write(self, directory, name, text):
+        path = os.path.join(directory, name)
+        with open(path, 'w', encoding='utf-8') as handle:
+            handle.write(text)
+        return path
+
+    def test_an_absent_table_reads_as_no_rows(self):
+        self.assertEqual(tables.read_tsv('/nonexistent/table.tsv'), [])
+
+    def test_a_table_reads_as_dicts_by_header(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.write(directory, 'a.tsv', 'address\tname\n0X100\tFoo\n')
+            self.assertEqual(tables.read_tsv(path), [{'address': '0X100', 'name': 'Foo'}])
+
+    def test_a_symbol_line_gives_name_address_and_comment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.write(directory, 's.txt', 'Foo__FP2JT = 0x001191E8; // type:func size:0x11C\n')
+            self.assertEqual(list(tables.symbol_entries(path)), [('Foo__FP2JT', 0x1191E8, ' // type:func size:0x11C')])
+
+    def test_comment_and_blank_lines_are_not_symbols(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.write(directory, 's.txt', '// Generated = 0x1;\n\nBar=0x20;\n')
+            self.assertEqual([name for name, _, _ in tables.symbol_entries(path)], ['Bar'])
+
+    def test_an_absent_symbol_file_is_an_error(self):
+        with self.assertRaises(FileNotFoundError):
+            list(tables.symbol_entries('/nonexistent/symbol_addrs.txt'))
+
+    def test_a_comment_attribute_is_found_by_key(self):
+        self.assertEqual(tables.symbol_attribute(' // type:func size:0x11C', 'size'), '0x11C')
+
+    def test_a_missing_attribute_is_none(self):
+        self.assertIsNone(tables.symbol_attribute(' // type:func', 'size'))
+
+    def test_an_unknown_manifest_is_refused(self):
+        with self.assertRaises(ValueError):
+            tables.manifest('include')
