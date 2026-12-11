@@ -47,8 +47,9 @@ a port is **additive** (headers, typedefs, asserts, metadata, notes) and never c
 - **Plain C++.** The test for every construct: allowed when the original source plausibly had it and it changes no behaviour; banned when its
   only purpose is to steer the compiler. So: no inline assembly in functions, no register pins, no artificial barriers, no `volatile` on
   ordinary data, no `do { } while (0)` outside a macro, no callee declared with a return type or arguments it does not have, no variable that
-  exists only to move a register, no local that only holds a global's address so a constant does not fold, no padding array or invented type
-  to size a frame (an unused local only as a type the original plausibly declared). `record.py` and `check_source.py` scan for these.
+  exists only to move a register, no local that only holds a global's address so a constant does not fold, no padding array, invented type or
+  filler member to size a frame (a gap is an unused local of a type the original plausibly declared; exceptions.md "Frames").
+  `record.py` and `check_source.py` scan for these.
 - **Named exceptions.** Each is allowed exactly as [docs/contributing/exceptions.md](docs/contributing/exceptions.md) "Allowed now" words it,
   and nowhere else; a new one needs the maintainer's ruling and a row there first.
 

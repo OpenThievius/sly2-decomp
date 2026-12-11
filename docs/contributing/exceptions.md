@@ -60,17 +60,22 @@ Still open: 11 matched sources use `volatile` on ordinary data (`record.py` flag
 | **An allocation-request pointer local** (`ALLOCREQ *preq = &req; preq->cbAlign = n; PvAllocStackImpl(preq);`) | The idiom of `LoadCoinFromBrx`; the only form that gives retail's store through the returned pointer. | 2026-11-03 | `1B2AA0`, `LoadCoinFromBrx` |
 | **A volatile access to a hardware register** (address from `0x10000000`) | Hardware registers are volatile in the original; `record.py` allows that range. | 2026-10 | `16F868`, `167F78` |
 
-## Waiting for a ruling
+## Frames (Theo, 2026-12-11)
 
-Allowed when they were decided, but they read against the later rule on frames (AGENTS.md "Plain C++": no padding array, invented type or
-field that exists only to size the frame; an unused local only as a type the original plausibly declared). Matched sources still use them
-(`GetTnfnNose`, a `struct Frame` with dead stores into `dpos`). Until the maintainer rules, a new source does not use them and the
-existing users stay as they are.
+Two rows of 2026-11-02 and 2026-11-03 read against the later rule on frames (AGENTS.md "Plain C++"), and matched sources still used them.
+The ruling splits each by what retail's bytes show.
 
-| Construct | Why it was allowed (evidence) | Decided | Seen in |
-| :--- | :--- | :--- | :--- |
-| **A struct that groups locals with pad fields to reproduce the frame** | Retail's frame offsets show the layout; separate locals move them. | 2026-11-02 | `16CAA0` |
-| **A dead scratch local the frame shows** (`QW scratch[1]; scratch[0] = v;`, `frame.junk = scale`) | Retail stores a vector to a slot it never reads; a plain local lets the compiler delete the store, an array or a struct member keeps it. | 2026-11-03 | `167DA0`, `1CF618`, `11C288` |
+| Construct | Ruling | Why |
+| :--- | :--- | :--- |
+| **A dead store into an aggregate local** (a vector written to a slot nothing reads) | Allowed when retail's code holds the store: the local is typed (a `VECTOR`, a header's struct) and named for what it holds, never `scratch`, `junk` or `dead`. No marker. | GCC 2.95 keeps a store into an aggregate (an array, a struct member) and deletes one into a scalar nothing reads, so retail's dead `sq` means the original wrote an aggregate local it did not read: ordinary code. A gap in the frame with no store is not this case. Example: `GetTnfnNose` (`frame.dpos`). |
+| **A struct that groups real locals** (`struct L { PairHandle h; float gAngle[4]; } l;`) | Allowed when it reads as an aggregate the original plausibly had. | Plain C; about 40 matched sources declare one. |
+| **A filler member in a local struct** (`int pad[3]`, `s64 pad`, `QW junk`, `u8 unknown_0x14[...]` between real members) | Not allowed. Write the gap as the unused local the original declared, with a plausible type, separately. | A gap in retail's frame is the slot GCC 2.95 gives an unused aggregate local. The member exists only to place the next one: the invented type AGENTS.md bans. `check_source.py --review` names it (`frame filler in a local struct`). |
+
+To convert (2026-12-11, `check_source.frame_padding_locals` over `src/`): `InitEmitb_file.cpp` (0x802 `unknown_0x14`),
+`light_stepguard_1a53e0.cpp` (`QW junk`), `CreateMemcardThread__FP7MEMCARDii.cpp` (`s64 pad`), `LoadGlobsetBndTreeFromBrx_file.cpp`
+(`unknown_0x48`), `RefOpMatrixDecomposeToRadianNormal.cpp` (`int pad[3]`), `CRef_RefClone.cpp` (`int pad[3]`), `ub_light_1a2da0.cpp`
+(`int pad[2]`). Each filler becomes a typed unused local and is judged again; a function that no longer scores 0 goes back to
+`nonmatching/` with a `soft` row of class `frame` in `config/matching/function_status.tsv`.
 
 ## History: inline asm in sources, before 2026-11-04 (no longer in force)
 
