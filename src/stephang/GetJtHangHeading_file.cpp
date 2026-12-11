@@ -5,8 +5,10 @@
 #include "sly2.h"
 #include "sly.h"
 #include "include_asm.h"
-
-
+#include "types.h"
+#include "ps2inline.h"
+#include "vu0inline.h"
+#include "xf.h"
 
 extern "C" float atan2f(float, float);
 
@@ -15,7 +17,34 @@ extern "C" void GetJtHangHeading__FP2JTPf(SLY *sly, float *out) {
     *out = atan2f(first->mat[0][1], sly->ploJtcs->PmatWorld()->mat[0][0]);
 }
 
-INCLUDE_ASM(0X190C58);
+extern "C" QW PosLoWorld(void *);
+
+extern "C" QW g_2a2dc0;
+
+/* what SLY::ploJtcs points at, as this function reads it: a bounding radius at +0x134 */
+struct JtcsRadius { u8 unknown_0x0[0x134]; f32 radius; };
+
+/* a normalized direction, or `fallback` when the vector is shorter than 0.0001 */
+static inline void NormalizeOrFallback(QW *presult, QW *pvector, QW fallback)
+{
+    QW vector = *pvector;
+    QW length = SqrtX(SquaredLength(vector));
+    if (LaneX(length) < 0.0001f)
+        *presult = fallback;
+    else
+        *presult = ScaleByReciprocalX(vector, length);
+}
+
+QW PosJtHangGrip(JT *pjt)
+{
+    SLY *psly = (SLY *)pjt;
+    QW position = PosLoWorld(psly->ploJtcs);
+    QW difference = VectorSub(position, psly->field_0x19CC->matWorld.row[3]);
+    QW direction;
+    NormalizeOrFallback(&direction, &difference, g_2a2dc0);
+    QW radiusVector = VectorHolderFromMemory(((JtcsRadius *)psly->ploJtcs)->radius).m_q;
+    return ScaleAddX(position, direction, radiusVector);
+}
 
 INCLUDE_ASM(0X190D10);
 

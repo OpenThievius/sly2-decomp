@@ -3132,7 +3132,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1904E0	AddJtHangBodyReaction	64	matched	stephang/AddJtHangBodyReaction.cpp	0				same	game
 0x190520	UpdateJtActiveHang__FP2JTP3JOY	1728	blocker	stephang/UpdateJtActiveHang__FP2JTP3JOY.c	398	vu				game
 0x190BE0	GetJtHangHeading__FP2JTPf	120	matched	stephang/GetJtHangHeading_file.cpp	0				same	game
-0x190C58	PosJtHangGrip	184	draft	new_190c58/PosJtHangGrip.c	44		vu			game
+0x190C58	PosJtHangGrip	184	matched	stephang/GetJtHangHeading_file.cpp	0		vu			game
 0x190D10	func_00190D10	264	draft	new_190c58/fun_00190d10.c	75		vu			game
 0x190E18	UpdateJtHangPose	288	draft	new_190c58/UpdateJtHangPose.c	55		vu			game
 0x190F38	StaticInitSlotheaps_190f38	308	matched	stephang/GetJtHangHeading_file.cpp	0				same	game
@@ -5698,7 +5698,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x224258	StickGadgetObj	132	matched	new_2241d8/StickGadgetObj.cpp	0				same	game
 0x2242E0	FIgnoreGadgetObjIntersection	108	matched	new_2241d8/FIgnoreGadgetObjIntersection.cpp	0				same	game
 0x224350	AdjustGadgetObjNewXp	48	matched	new_2241d8/AdjustGadgetObjNewXp.cpp	0				same	game
-0x224380	HandleGadgetObjXps	392	wall	new_2241d8/HandleGadgetObjXps.cpp	2		vu	soft/tie		game
+0x224380	HandleGadgetObjXps	392	matched	new_2241d8/HandleGadgetObjXps.cpp	0		vu	soft/tie		game
 0x224508	FGadgetObjAcceptsStick	136	matched	new_2241d8/FGadgetObjAcceptsStick.cpp	0				same	game
 0x224590	FGadgetObjActive	36	matched	new_2241d8/FGadgetObjActive.cpp	0				identical	game
 0x2245B8	ReleaseGadgetObj	88	matched	new_2241d8/ReleaseGadgetObj.cpp	0				identical	game

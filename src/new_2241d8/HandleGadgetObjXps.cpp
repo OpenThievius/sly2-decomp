@@ -28,7 +28,6 @@ extern float D_002C42E0;
 extern float g_2dded0;
 void HandleGadgetObjXps(Gadget224380 *gadget)
 {
-    VECTOR scratch;
     func_001F4F10();
     if (gadget->fLocked == 0 && g_2dded0 - gadget->tStamp < D_002C42E0) return;
     Owner224380 *owner = gadget->owner;
@@ -41,10 +40,9 @@ void HandleGadgetObjXps(Gadget224380 *gadget)
             if (node->state != 8 && FGadgetObjCanStick(gadget) != 0 && FGadgetObjAcceptsStick(gadget, other) != 0) {
                 gadget->stuckTo = other;
                 gadget->mode = 2;
-                int *tableWord = (int *)D_002C3C60;
-                QW scale = VectorFromWord(tableWord[flag]);
-                *(QW *)&scratch = scale;
-                gadget->slideVector = VectorScaleX(node->vector, scale);
+                const QW &vector = node->vector;
+                VectorHolder scale = VectorHolderFromMemory(D_002C3C60[flag]);
+                gadget->slideVector = VectorScaleX(vector, scale.m_q);
             } else if (gadget->fLocked == 0 && gadget->mode == -1) {
                 gadget->mode = 4;
             }

@@ -205,7 +205,6 @@ address	name	size	file	score
 0X18F2B0	ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2	688	stepcane/ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2.cpp	40
 0X1903B8	PresetJtAccelHang__FP2JT	296	stephang/PresetJtAccelHang__FP2JT.c	73
 0X190520	UpdateJtActiveHang__FP2JTP3JOY	1728	stephang/UpdateJtActiveHang__FP2JTP3JOY.c	398
-0X190C58	PosJtHangGrip	184	new_190c58/PosJtHangGrip.c	44
 0X190D10	func_00190D10	264	new_190c58/fun_00190d10.c	75
 0X190E18	UpdateJtHangPose	288	new_190c58/UpdateJtHangPose.c	55
 0X1911A8	UpdateAttachInput	2152	new_190c58/UpdateAttachInput.c	576
@@ -437,7 +436,6 @@ address	name	size	file	score
 0X221DD8	UpdateCptn__FP4CPTNP6CPDEFIP3JOYf	6416	tn_220dd8/UpdateCptn__FP4CPTNP6CPDEFIP3JOYf.cpp	378
 0X2236E8	UpdateCptnSquishCut	808	tn_220dd8/UpdateCptnSquishCut.c	205
 0X223A70	FindCptnClearEyePosition	936	tn_220dd8/FindCptnClearEyePosition.c	246
-0X224380	HandleGadgetObjXps	392	new_2241d8/HandleGadgetObjXps.cpp	2
 0X224698	PresetGadgetObjAccel	392	new_2241d8/PresetGadgetObjAccel.c	77
 0X224EC8	SetGadgetObjState	1048	new_2241d8/SetGadgetObjState.c	212
 0X225300	UpdateDysh	712	new_225300/UpdateDysh.c	146

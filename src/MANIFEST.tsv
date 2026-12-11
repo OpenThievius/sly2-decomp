@@ -2830,6 +2830,7 @@ address	name	size	file	whole_file	symbol	layer
 0X18F908	PostJtLoadSwing	76	stepcane-stephang/PostJtLoadSwing.cpp			game
 0X1904E0	AddJtHangBodyReaction	64	stephang/AddJtHangBodyReaction.cpp			game
 0X190BE0	GetJtHangHeading__FP2JTPf	120	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	GetJtHangHeading__FP2JTPf	game
+0X190C58	PosJtHangGrip	184	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	PosJtHangGrip	game
 0X190F38	StaticInitSlotheaps_190f38	308	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	StaticInitSlotheaps_190f38	game
 0X191070	StaticInitSlotheaps_190f38_thunk	32	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	StaticInitSlotheaps_190f38_thunk	game
 0X191090	InitAttach	100	new_190c58/InitAttach.cpp			game
@@ -5104,6 +5105,7 @@ address	name	size	file	whole_file	symbol	layer
 0X224258	StickGadgetObj	132	new_2241d8/StickGadgetObj.cpp			game
 0X2242E0	FIgnoreGadgetObjIntersection	108	new_2241d8/FIgnoreGadgetObjIntersection.cpp			game
 0X224350	AdjustGadgetObjNewXp	48	new_2241d8/AdjustGadgetObjNewXp.cpp			game
+0X224380	HandleGadgetObjXps	392	new_2241d8/HandleGadgetObjXps.cpp			game
 0X224508	FGadgetObjAcceptsStick	136	new_2241d8/FGadgetObjAcceptsStick.cpp			game
 0X224590	FGadgetObjActive	36	new_2241d8/FGadgetObjActive.cpp			game
 0X2245B8	ReleaseGadgetObj	88	new_2241d8/ReleaseGadgetObj.cpp			game

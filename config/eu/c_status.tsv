@@ -2830,6 +2830,7 @@ us_address	name	other_address	pair	score	addresses
 0x18F908	PostJtLoadSwing	0X18F890	identical	0	ok
 0x1904E0	AddJtHangBodyReaction	0X190468	same	0	ok
 0x190BE0	GetJtHangHeading__FP2JTPf	0X190B68	same	0	ok
+0x190C58	PosJtHangGrip	0X190BE0	same	0	ok
 0x190F38	StaticInitSlotheaps_190f38	0X190EC0	same	0	ok
 0x191070	StaticInitSlotheaps_190f38_thunk	0X190FF8	same	0	ok
 0x191090	InitAttach	0X191018	same	0	ok
@@ -5104,6 +5105,7 @@ us_address	name	other_address	pair	score	addresses
 0x224258	StickGadgetObj	0X224A78	same	0	ok
 0x2242E0	FIgnoreGadgetObjIntersection	0X224B00	same	0	ok
 0x224350	AdjustGadgetObjNewXp	0X224B70	same	0	ok
+0x224380	HandleGadgetObjXps	0X224BA0	same	0	ok
 0x224508	FGadgetObjAcceptsStick	0X224D28	same	0	ok
 0x224590	FGadgetObjActive	0X224DB0	identical	0	ok
 0x2245B8	ReleaseGadgetObj	0X224DD8	identical	0	ok
