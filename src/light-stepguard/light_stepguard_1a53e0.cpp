@@ -572,12 +572,12 @@ extern "C" void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(M3 *, QW);
 
 void func_001A63B0(LO *plo, QW vec)
 {
-    struct L { M3 copy; QW junk; M3 mat; } l;
+    struct L { M3 copy; QW angles; M3 mat; } l; /* angles: a store retail keeps and never reads (exceptions.md "Frames") */
     float x = LaneX(vec) * 0.017453294f;
     float y = LaneYInGeneralRegister(vec) * 0.017453294f;
     float z = LaneZInGeneralRegister(vec) * 0.017453294f;
     QW euler = VectorFromFloats3(x, y, z);
-    l.junk = euler;
+    l.angles = euler;
     LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&l.mat, euler);
     l.copy = l.mat;
     plo->Slot30(&l.copy);

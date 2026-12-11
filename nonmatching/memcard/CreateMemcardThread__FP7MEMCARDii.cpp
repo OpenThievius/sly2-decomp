@@ -14,25 +14,27 @@ extern char B_002E2080[], B_002E5270[];
 void CreateMemcardThread__FP7MEMCARDii(MEMCARD *card, MCPMFARG pmfArg)
 {
 #ifdef __mips__
-    struct F { s64 pmf; s64 pad; THREADPARAM param; } f;
-    f.pmf = pmfArg;
+    s64 pmf;
+    MCPMF unused;
+    THREADPARAM param;
+    pmf = pmfArg;
 #else
     struct F { THREADPARAM param; } f;
 #endif
     SetMemcardThreadHighPrio__FP7MEMCARD(card);
 #ifdef __mips__
-    card->pmf = *(MCPMF *)&f.pmf;
+    card->pmf = *(MCPMF *)&pmf;
 #else
     card->pmf = *pmfArg;
 #endif
     card->busy = 0x21;
-    memset(&f.param, 0, 0x30);
-    f.param.entry = (void *)MemcardThreadMain;
-    f.param.stack = B_002E2080;
-    f.param.stackSize = 0x4000;
-    f.param.gp = B_002E5270;
-    f.param.priority = 3;
-    int id = CreateThread(&f.param);
+    memset(&param, 0, 0x30);
+    param.entry = (void *)MemcardThreadMain;
+    param.stack = B_002E2080;
+    param.stackSize = 0x4000;
+    param.gp = B_002E5270;
+    param.priority = 3;
+    int id = CreateThread(&param);
     card->threadId = id;
     B_004425D0.memcard = id;
     func_002355E0(card->threadId, card);

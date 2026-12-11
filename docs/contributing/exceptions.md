@@ -71,11 +71,14 @@ The ruling splits each by what retail's bytes show.
 | **A struct that groups real locals** (`struct L { PairHandle h; float gAngle[4]; } l;`) | Allowed when it reads as an aggregate the original plausibly had. | Plain C; about 40 matched sources declare one. |
 | **A filler member in a local struct** (`int pad[3]`, `s64 pad`, `QW junk`, `u8 unknown_0x14[...]` between real members) | Not allowed. Write the gap as the unused local the original declared, with a plausible type, separately. | A gap in retail's frame is the slot GCC 2.95 gives an unused aggregate local. The member exists only to place the next one: the invented type AGENTS.md bans. `check_source.py --review` names it (`frame filler in a local struct`). |
 
-To convert (2026-12-11, `check_source.frame_padding_locals` over `src/`): `InitEmitb_file.cpp` (0x802 `unknown_0x14`),
-`light_stepguard_1a53e0.cpp` (`QW junk`), `CreateMemcardThread__FP7MEMCARDii.cpp` (`s64 pad`), `LoadGlobsetBndTreeFromBrx_file.cpp`
-(`unknown_0x48`), `RefOpMatrixDecomposeToRadianNormal.cpp` (`int pad[3]`), `CRef_RefClone.cpp` (`int pad[3]`), `ub_light_1a2da0.cpp`
-(`int pad[2]`). Each filler becomes a typed unused local and is judged again; a function that no longer scores 0 goes back to
-`nonmatching/` with a `soft` row of class `frame` in `config/matching/function_status.tsv`.
+Converted on 2026-12-11 (`check_source.frame_padding_locals` over `src/` found seven users; `make elf` PASS after):
+`EmitParticles` (InitEmitb_file.cpp), `func_00169AC8` (LoadGlobsetBndTreeFromBrx_file.cpp) and `func_001A2DA0` (ub_light_1a2da0.cpp) as
+separate locals: a BLKmode local gets a 16-aligned slot, which is all the filler did (and `EmitParticles` loses its host-only branch);
+`RefOpMatrixDecomposeToRadianNormal` with a `VECTOR` for the angles; `CRef_RefClone` with handle classes that declare a copy constructor
+(BLKmode, so the two case-scoped handles share one slot); `func_001A63B0` (light_stepguard_1a53e0.cpp) by renaming its dead store
+`junk` to `angles`, the first rule above. `CreateMemcardThread` (0x1AAF90) did not reach 0 without the filler (best 11 in about twenty
+compiles) and went back to `nonmatching/` with a `soft` row of class `frame`. The lever is `frame-gap-as-local` in
+`config/matching/levers.tsv`.
 
 ## History: inline asm in sources, before 2026-11-04 (no longer in force)
 

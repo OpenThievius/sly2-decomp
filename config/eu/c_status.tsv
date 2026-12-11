@@ -3097,7 +3097,6 @@ us_address	name	other_address	pair	score	addresses
 0x1AABC0	McErrorFromResult	0X1AACB8	same	0	ok
 0x1AAED8	InitMemcard__FP7MEMCARD	0X1AAFD0	same	0	ok
 0x1AAF18	MemcardThreadMain	0X1AB010	same	0	ok
-0x1AAF90	CreateMemcardThread__FP7MEMCARDii	0X1AB088	same	0	ok
 0x1AB040	SetMemcardThreadHighPrio__FP7MEMCARD	0X1AB138	same	0	ok
 0x1AB088	FMemcardThreadValid__FP7MEMCARD	0X1AB180	gap	0	ok
 0x1AB098	McSync	0X1AB190	same	0	ok

@@ -279,7 +279,6 @@ address	symbol	base	class	arguments	unique
 0X1A38A8	ConvertAngleStrength__FffffPfT4	ConvertAngleStrength		ffffPfT4	1
 0X1A7E10	FreeSwMqList__FP2SWP2MQ	FreeSwMqList		P2SWP2MQ	1
 0X1AAED8	InitMemcard__FP7MEMCARD	InitMemcard		P7MEMCARD	1
-0X1AAF90	CreateMemcardThread__FP7MEMCARDii	CreateMemcardThread		P7MEMCARDii	1
 0X1AB040	SetMemcardThreadHighPrio__FP7MEMCARD	SetMemcardThreadHighPrio		P7MEMCARD	1
 0X1AB088	FMemcardThreadValid__FP7MEMCARD	FMemcardThreadValid		P7MEMCARD	1
 0X1AB1A0	UpdateSave__FP4SAVE	UpdateSave		P4SAVE	1

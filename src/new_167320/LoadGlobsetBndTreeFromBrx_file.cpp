@@ -318,14 +318,11 @@ extern "C" void CopyAb__FPvT0Ui_169AC8(void *, void *, unsigned);
 extern "C" void func_00169AC8(CTX_169AC8 *pctx, HDR_169AC8 *phdrSrc, INFO_169AC8 *pinfoSrc, EXTRA_169AC8 *pextraSrc, DESC_169AC8 *pdesc,
                    GEOM_169AC8 *pgeom, EXTRA_169AC8 *pextra, int cstrip, int *acstrip, STRIP_169AC8 **aastrip, BIS_169AC8 *pbis)
 {
-    struct {
-        MATRIX4_169AC8 mat;
-        REQ_169AC8 req;
-        u8 unknown_0x48[8];
-        char frame[0x10];
-        MATRIX4_169AC8 matCopy;
-        MATRIX4_169AC8 matProduct;
-    } l;
+    MATRIX4_169AC8 mat;
+    REQ_169AC8 req;
+    char frame[0x10];
+    MATRIX4_169AC8 matCopy;
+    MATRIX4_169AC8 matProduct;
     S8Read__18CBinaryInputStream_169AC8(pbis);
     *(HDR_169AC8 *)pdesc = *phdrSrc;
     *(INFO_169AC8 *)pgeom = *pinfoSrc;
@@ -336,30 +333,30 @@ extern "C" void func_00169AC8(CTX_169AC8 *pctx, HDR_169AC8 *phdrSrc, INFO_169AC8
     SO *pso = pctx->pso;
     pgeom->pxf = (XF *)pso->PxfFromRef(S16Read__18CBinaryInputStream_169AC8(pbis));
     if (pgeom->grf & 0x1000) {
-        CBinaryInputStream_ReadMatrix4(pbis, &l.mat);
+        CBinaryInputStream_ReadMatrix4(pbis, &mat);
     } else {
-        REQ_169AC8 *preq = &l.req;
-        l.req.size = 0x40;
+        REQ_169AC8 *preq = &req;
+        req.size = 0x40;
         preq->align = 0x10;
         pgeom->pmat = (MATRIX4_169AC8 *)PvAllocSwImpl__Fi_169AC8(preq);
         CBinaryInputStream_ReadMatrix4(pbis, pgeom->pmat);
     }
     pgeom->unk0 = S32Read__18CBinaryInputStream_169AC8(pbis);
     pgeom->grf = (pgeom->grf & ~0x800) | ((S8Read__18CBinaryInputStream_169AC8(pbis) & 1) << 11);
-    CStackFrame_Construct(l.frame);
+    CStackFrame_Construct(frame);
     MAP_169AC8 *pmap = func_0016C8E0(pctx, pbis);
     if (!(pdesc->fShared & 1) && pdesc->fSkip == 0) {
         char *pbOld = pgeom->pb;
-        REQ_169AC8 *preq = &l.req;
-        l.req.size = pdesc->cqw << 4;
+        REQ_169AC8 *preq = &req;
+        req.size = pdesc->cqw << 4;
         preq->align = 0x10;
         char *pbNew = (char *)PvAllocSwCopyImpl__FiPv_169AC8(preq, pbOld);
         pgeom->cb += pbNew - pbOld;
         pgeom->pb = pbNew;
         if (pgeom->grf & 0x1000) {
-            c169AC8__ml__FRC7MATRIX4T0(&l.matProduct, (MATRIX4_169AC8 *)&pgeom->pxf->matWorld, &l.mat);
-            l.matCopy = l.matProduct;
-            CopyAb__FPvT0Ui_169AC8(pgeom->pb + 0x14, &l.matCopy, 0x40);
+            c169AC8__ml__FRC7MATRIX4T0(&matProduct, (MATRIX4_169AC8 *)&pgeom->pxf->matWorld, &mat);
+            matCopy = matProduct;
+            CopyAb__FPvT0Ui_169AC8(pgeom->pb + 0x14, &matCopy, 0x40);
         }
         if (pmap != 0) {
             for (int istrip = 0; istrip < cstrip; istrip++) {
@@ -384,7 +381,7 @@ extern "C" void func_00169AC8(CTX_169AC8 *pctx, HDR_169AC8 *phdrSrc, INFO_169AC8
             }
         }
     }
-    CStackFrame_Destructor(l.frame, 2);
+    CStackFrame_Destructor(frame, 2);
 }
 
 struct DMAQUAD { unsigned tag; int address; u8 unknown_0x8[8]; };

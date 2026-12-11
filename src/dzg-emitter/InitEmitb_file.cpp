@@ -798,26 +798,24 @@ void EmitBlips(EMITB *, EMITG *, int, VECTOR *, VECTOR *, float *, float *, VECT
 void EmitParticles(int count, EMITB *pemitb, EMITG *pemitg)
 {
     if (count == 0) return;
-#ifdef __mips__
-    struct L { EMITGEN gen; u8 unknown_0x14[0x20 - sizeof(EMITGEN)]; char frame[0x10]; EMITGEN target; } l;
-#else
-    struct L { EMITGEN gen; char frame[0x10]; EMITGEN target; } l; /* host: the pad only puts frame at retail's 0x20; EMITGEN holds pointers, wider on a host */
-#endif
-    CStackFrame_Construct(l.frame);
-    l.gen.fconv = 1;
-    OriginateParticles(count, pemitb, &l.gen);
+    EMITGEN gen;
+    char frame[0x10];
+    EMITGEN target;
+    CStackFrame_Construct(frame);
+    gen.fconv = 1;
+    OriginateParticles(count, pemitb, &gen);
     if (pemitb->emitpk == 1) {
-        EmitRips(pemitb, pemitg, count, l.gen.apos, l.gen.av, l.gen.atc, l.gen.atd);
+        EmitRips(pemitb, pemitg, count, gen.apos, gen.av, gen.atc, gen.atd);
     } else {
         if (pemitb->params.blipmk == 2) {
-            OriginateSplineSinkParticles(count, pemitb, l.gen, l.target);
+            OriginateSplineSinkParticles(count, pemitb, gen, target);
         } else {
-            l.target.apos = 0;
-            l.target.av = 0;
+            target.apos = 0;
+            target.av = 0;
         }
-        EmitBlips(pemitb, pemitg, count, l.gen.apos, l.gen.av, l.gen.atc, l.gen.atd, l.target.apos, l.target.av);
+        EmitBlips(pemitb, pemitg, count, gen.apos, gen.av, gen.atc, gen.atd, target.apos, target.av);
     }
-    CStackFrame_Destructor(l.frame, 2);
+    CStackFrame_Destructor(frame, 2);
 }
 
 extern "C" void EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO(QW pos, QW vec, int crip, EMITRIP *pemitrip, EMITV *pemitv, EMITBINFO *pemitref, RIPG **ppripg, LO *plo)
