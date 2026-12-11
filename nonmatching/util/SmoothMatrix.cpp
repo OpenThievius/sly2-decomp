@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SmoothMatrix 0x11C950: turn `from` toward `to` through GSmooth on the angle between them, writing the stepped
+// rotation to `out` and, when asked, the angular velocity (axis times smoothed rate) to `pvelocity`.
 #include "sly2.h"
 #include "slotso.h"
 #include "matrix3q.h"
@@ -8,7 +10,7 @@
 extern "C" void MatMulMatTransMat(MATRIX3 *, const MATRIX3Q *, const MATRIX3Q *);
 extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *, float *, QW *);
 extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
-extern "C" void LoadRotateMatrixRad(MATRIX3Q *, float, QW);
+extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 
 union DELTAMATRIX
 {
@@ -20,9 +22,8 @@ extern "C" void SmoothMatrix(float dt, MATRIX3Q *from, MATRIX3Q *to, SMP *psmp, 
 {
     float velocity[3];
     float rad;
-    MATRIX3Q rotated;
-    MATRIX3Q step;
     DELTAMATRIX delta;
+    MATRIX3Q rotated;
     QW axis;
     MatMulMatTransMat(&delta.mat, from, to);
     DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&delta.mat, &rad, &axis);
@@ -35,16 +36,19 @@ extern "C" void SmoothMatrix(float dt, MATRIX3Q *from, MATRIX3Q *to, SMP *psmp, 
         }
         else
         {
-            LoadRotateMatrixRad(&step, smoothed, axis);
-            rotated.row[2] = TransformVector(from->row[2], step.row[0], step.row[1], step.row[2]);
-            rotated.row[0] = TransformVector(from->row[0], step.row[0], step.row[1], step.row[2]);
-            rotated.row[1] = TransformVector(from->row[1], step.row[0], step.row[1], step.row[2]);
+            MATRIX3Q step = LoadRotateMatrixRad(axis, smoothed);
+            QW step0 = step.row[0];
+            QW step1 = step.row[1];
+            QW step2 = step.row[2];
+            rotated.row[1] = TransformVector(from->row[1], step0, step1, step2);
+            rotated.row[2] = TransformVector(from->row[2], step0, step1, step2);
+            rotated.row[0] = TransformVector(from->row[0], step0, step1, step2);
             delta.quad = *out = rotated;
         }
     }
     if (pvelocity != 0)
     {
-        QW scale = VectorFromWord(*(u32 *)&velocity[0]);
-        *pvelocity = VectorScaleX(axis, scale);
+        VectorHolder scale = VectorHolderFromWord(*(u32 *)&velocity[0]);
+        *pvelocity = VectorScaleX(axis, scale.m_q);
     }
 }

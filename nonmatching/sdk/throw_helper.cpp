@@ -26,10 +26,10 @@ int throw_helper(eh_context *eh, int pc, frame_state *myUdata, frame_state **uda
     frame_state *udata = *udataPointer;
     frame_state ustruct;
     frame_state *subUdata = &ustruct;
-    int savedPc = pc;
     int handler = 0;
-    int pcPointer = 0;
     int handlerPointer = 0;
+    int pcPointer = 0;
+    int savedPc = pc;
     frame_state savedUstruct;
     int newEhModel;
     int cleanup = 0;

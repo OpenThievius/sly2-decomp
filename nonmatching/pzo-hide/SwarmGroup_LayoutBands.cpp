@@ -20,9 +20,8 @@ extern "C" void SwarmGroup_LayoutBands(void *pswarm, GROUP *pgroup)
     float bandEnd = ((ridersF + ridersF) - 1.0f) * gap;
     float perBand = (sCurve - (aliveF + aliveF) * gap) / countF;
     float gap2 = gap + gap;
-    float step = perBand + gap2;
-    float shift = step * lastF;
-    float bandMax = (bandEnd + ridersF * perBand) - shift;
+    float shift = (perBand + gap2) * lastF;
+    float bandMax = (ridersF + bandEnd * perBand) - shift;
     float bandMin = bandEnd - shift;
     float outerMin = bandMin - ridersF * gap;
     float outerMax = bandMax + ridersF * gap;
@@ -31,6 +30,6 @@ extern "C" void SwarmGroup_LayoutBands(void *pswarm, GROUP *pgroup)
     for (RIDER *prider = pgroup->pfirst; prider; prider = prider->pnext) {
         prider->band = *(B8 *)&lay.bandMin;
         prider->outer = *(B8 *)&lay.outerMin;
-        lay.bandMin += step; lay.bandMax += step; lay.outerMin += step; lay.outerMax += step;
+        lay.bandMin += (perBand + gap2); lay.bandMax += (perBand + gap2); lay.outerMin += (perBand + gap2); lay.outerMax += (perBand + gap2);
     }
 }

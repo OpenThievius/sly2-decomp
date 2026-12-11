@@ -32,7 +32,6 @@ void func_0024FC58(Context *context, int a1, int a2, u32 a3);
 void func_00252608(Context *context);
 int func_00250360(Context *context, int index, int enable, u32 flags, int type) {
     int quotient = index / context->divisor;
-    int remainder = index % context->divisor;
     Table *table;
     if ((flags & 1) != 0) {
         goto test_37;
@@ -46,7 +45,7 @@ test_37:
             context->failed = 1;
             return 0;
         }
-        func_0024FC58(context, remainder << 4, quotient << 4, flags);
+        func_0024FC58(context, (index % context->divisor) << 4, quotient << 4, flags);
         while ((*(volatile u32 *)0x1000D400 >> 8) & 1) {
         }
         func_00252608(context);
@@ -65,7 +64,7 @@ test_37:
     } else {
         table = context->tableD;
     }
-    context->slots[context->current].target = table->base + (remainder * table->stride + quotient) * 0x180;
+    context->slots[context->current].target = table->base + ((index % context->divisor) * table->stride + quotient) * 0x180;
     return 1;
 }
 }

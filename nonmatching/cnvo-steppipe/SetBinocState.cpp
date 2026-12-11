@@ -21,7 +21,7 @@ s32 SetBinocHudBlot(s8 *, s32);
 void SetBinocHudState(s8 *, M2C_UNK);
 void SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv(M2C_UNK *, M2C_UNK, s8 *, s8 *, M2C_UNK);
 s32 SetResetFlag__FP2CM(M2C_UNK *);
-void SetSndbankVolumeFactor(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK);
+void SetSndbankVolumeFactor(M2C_UNK *, M2C_UNK, M2C_UNK, f32);
 void SetSoCnstrForce(s8 *, M2C_UNK);
 void SetStepRadTarget(s8 *, f32);
 extern M2C_UNK B_002DDF40;
@@ -187,8 +187,8 @@ block_57:
                     M2C_FIELD(temp_v1_5, M2C_UNK (**)(s8 *, M2C_UNK, M2C_UNK), 0x29C)(temp_s1 + M2C_FIELD(temp_v1_5, s16 *, 0x298), 0x3F, 1);
                     SetSoCnstrForce(temp_s1, 1);
                     temp_v0_7 = temp_s1 + 0x190;
-                    M2C_FIELD(temp_v0_7, s32 *, 4) = 0;
                     M2C_FIELD(temp_v0_7, s32 *, 8) = 0;
+                    M2C_FIELD(temp_v0_7, s32 *, 4) = 0;
                     M2C_FIELD(temp_s1, s32 *, 0x190) = 0;
                     temp_v0_8 = M2C_FIELD(temp_s1, s8 **, 0xC);
                     M2C_FIELD(temp_v0_8, M2C_UNK (**)(s8 *, s128), 0x11C)(temp_s1 + M2C_FIELD(temp_v0_8, s16 *, 0x118), g_2a2dd0);
@@ -204,8 +204,8 @@ block_57:
             }
             temp_v1_6 = M2C_FIELD(arg0, s8 **, 0);
             temp_v0_11 = temp_v1_6 + 0x190;
-            M2C_FIELD(temp_v0_11, s32 *, 4) = 0;
             M2C_FIELD(temp_v0_11, s32 *, 8) = 0;
+            M2C_FIELD(temp_v0_11, s32 *, 4) = 0;
             M2C_FIELD(temp_v1_6, s32 *, 0x190) = 0;
             temp_a2_2 = M2C_FIELD(arg0, s8 **, 0);
             temp_v0_12 = M2C_FIELD(temp_a2_2, s8 **, 0xC);

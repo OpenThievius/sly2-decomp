@@ -15,7 +15,7 @@ struct Node23A420 {
 
 extern void func_00239CD8(s32);
 extern void func_00239E68(struct Node23A420 *);
-extern void func_00239EF0(struct Node23A420 *, s64);
+extern void func_00239EF0(struct Node23A420 *);
 extern s32 func_0023A1D0(void);
 extern struct Node23A420 D_002C5A30;
 
@@ -31,7 +31,7 @@ s32 func_0023A420(u32 arg0, s64 arg1, s32 arg2, s32 arg3)
         result = 0x80000010;
     } else {
         if (node->flagsC & 2) {
-            func_00239EF0(node, arg1);
+            func_00239EF0(node);
         }
         node->field28 = arg2;
         if (arg2 == 0) {

@@ -23,8 +23,7 @@ void free(void *);
 unsigned char *func_0023FA40(unsigned char *code, Machine_23FA40 *machine, Context_23FA40 *context, int *accumulator)
 {
     int values[3];
-    unsigned int opcode = *code;
-    code++;
+    unsigned int opcode = *code++;
 
     if (opcode & 0x40) {
         *accumulator += (opcode & 0x3F) * context->scaleA;
@@ -38,7 +37,7 @@ unsigned char *func_0023FA40(unsigned char *code, Machine_23FA40 *machine, Conte
     if (opcode & 0xC0) {
         values[1] = opcode & 0x3F;
         machine->kinds[values[1]] = 0;
-        return code;
+        goto done;
     }
     switch (opcode) {
     case 1:
@@ -50,8 +49,8 @@ unsigned char *func_0023FA40(unsigned char *code, Machine_23FA40 *machine, Conte
         break;
     case 3:
         {
-            unsigned short half = code[1] << 8 | code[0];
-            *accumulator += half;
+            long wide = (long)code[1] << 8 | code[0];
+            *accumulator += (unsigned short)wide;
             code += 2;
         }
         break;

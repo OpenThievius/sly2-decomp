@@ -28,11 +28,12 @@ extern "C" int ChNext__9CRichText(CRichText *self)
                 unsigned int value = 0;
                 unsigned int digit;
                 while (*pdigit != 0 && pdigit - self->cur < 7) {
-                    if ((unsigned int)(*pdigit - '0') < 10)
-                        digit = *pdigit - '0';
-                    else if ((unsigned int)(*pdigit - 'A') < 6)
+                    char ch = *pdigit;
+                    if ((unsigned int)(ch - '0') < 10)
+                        digit = (unsigned char)ch - '0';
+                    else if ((unsigned int)(ch - 'A') < 6)
                         digit = *pdigit - 'A' + 10;
-                    else if ((unsigned int)(*pdigit - 'a') < 6)
+                    else if ((unsigned int)(ch - 'a') < 6)
                         digit = *pdigit - 'a' + 10;
                     else
                         break;
@@ -67,13 +68,14 @@ extern "C" int ChNext__9CRichText(CRichText *self)
                     self->font = *pfont;
                     self->base = &self->font;
                     self->cur += 2;
-                    float ratio = ((float)self->baseFont->height * self->baseFont->sy) / ((float)self->font.height * self->font.sy);
+                    CFont *pbase = self->base;
+                    float ratio = ((float)self->baseFont->height * self->baseFont->sy) / ((float)pbase->height * pbase->sy);
                     self->font.sx *= ratio;
-                    self->flag = 1;
-                    Word saved = self->rgbaSaved;
                     self->font.sy *= ratio;
+                    Word saved = self->rgbaSaved;
                     saved.b[3] = self->rgbaCur.b[3];
                     self->rgbaCur = saved;
+                    self->flag = 1;
                 } else {
                     self->base = self->baseFont;
                     self->rgbaCur = self->rgbaBase;
@@ -100,6 +102,5 @@ extern "C" int ChNext__9CRichText(CRichText *self)
             break;
         }
     } while (!done);
-    self->cur = self->cur + 1;
-    return *self->cur;
+    return *self->cur++;
 }

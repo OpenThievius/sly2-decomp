@@ -9,11 +9,11 @@ struct OBJ2 { char pad[0xC]; VT2 *vt; };
 extern "C" {
 void func_0012E460(void *);
 void SetXfKind(void *, void *, int);
-void RecalcSwOxfFilterForObject(void *, void *);
+void RecalcSwOxfFilterForObject(void *, int);
 void DiscardSoXps(void *);
 void GoalAnim_SetState(void *, int);
 void func_0017AA78(void *, void *, QW *, QW *);
-void *func_0012DE58(void *, void *, int, QW, QW, float);
+void *func_0012DE58(void *, void *, int, QW, float, QW);
 void *PpoSwFocusBase(void *);
 void TriggerJoyRumbleRumk__FP3JOY4RUMKf(void *, int, float);
 float *PeaFindAsegLabel(void *, int);
@@ -76,7 +76,7 @@ void GoalAnimLeap_SetState(char *goal, int state)
     *(int *)(goal + 0x50) = state;
     if (drivenBefore != drivenAfter) {
         void *pobj = *(void **)(goal + 0x10);
-        RecalcSwOxfFilterForObject(B_003DD490, pobj);
+        RecalcSwOxfFilterForObject(B_003DD490, state);
         DiscardSoXps(*(void **)(goal + 0x10));
         *(int *)(goal + 0x50) = state;
     }
@@ -106,7 +106,7 @@ void GoalAnimLeap_SetState(char *goal, int state)
             float tEnd = g_2dded0 + g_2be700;
             QW posLocal = ConvertXfPos(0, *(void **)((*(char **)(*(char **)(goal + 0x10) + 0x58)) + 0xA0), l.posAim);
             QW vecLocal = ConvertXfVec(0);
-            *(void **)(goal + 0x64) = func_0012DE58(*(void **)(goal + 0x10), (*(char **)(*(char **)(goal + 0x10) + 0x58)), 0, posLocal, vecLocal, tEnd);
+            *(void **)(goal + 0x64) = func_0012DE58(*(void **)(goal + 0x10), (*(char **)(*(char **)(goal + 0x10) + 0x58)), 0, vecLocal, tEnd, posLocal);
         }
         int held = 0;
         if (l.fFound)

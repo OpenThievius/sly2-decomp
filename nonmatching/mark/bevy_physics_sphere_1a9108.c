@@ -44,8 +44,8 @@ loop_2:
         if ((temp_v0 >= 0) && (temp_v0 >= 2) && (temp_v0 == 2)) {
             var_f21 = 0.0f;
             var_s1 = 0;
-            temp_v0_2 = (s32) ((sp624 - temp_s2) * 0xAAAAAAAB) >> 2;
             sp620 = temp_v0_2;
+            temp_v0_2 = (s32) ((sp624 - temp_s2) * 0xAAAAAAAB) >> 2;
             if (temp_v0_2 > 0) {
                 var_s0 = temp_s2 + 8;
                 do {

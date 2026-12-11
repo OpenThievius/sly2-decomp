@@ -10,8 +10,8 @@ struct RIPGBOUNDS {
     u8 unknown_0x158[0x18];
     QW boundsMin;
     QW boundsMax;
-    QW center;
     u32 radius;
+    QW center;
 };
 union BOUNDSBOX { QW q[3]; float f[12]; };
 

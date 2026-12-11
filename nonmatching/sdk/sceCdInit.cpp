@@ -1,9 +1,9 @@
 typedef unsigned int u32;
 extern "C" {
 struct SifClient { char pad0[0x24]; int serverReady; };
-int func_00241F28(int arg);
+int func_00241F28(void);
 void sceSifInitRpc(int mode);
-int sceSifBindRpc(SifClient *client, u32 serverId, int mode);
+int sceSifBindRpc(int, u32 serverId, int mode);
 int sceSifCallRpc(SifClient *client, int rpcNumber, int mode, void *sendBuffer, int sendSize, void *receiveBuffer, int receiveSize, void *endFunction, void *endArgument);
 int func_00236960(const char *format, ...);
 void func_0023B170(int, int size);
@@ -33,7 +33,7 @@ int sceCdInit(int mode) {
     int delay;
     int second;
     int third;
-    if (func_00241F28(1) != 0) {
+    if (func_00241F28() != 0) {
         return 0;
     }
     sceSifInitRpc(0);
@@ -47,7 +47,7 @@ int sceCdInit(int mode) {
     D_002C679C = D_002C679C + 1;
     D_002C6798 = -1;
     for (;;) {
-        result = sceSifBindRpc(&B_004504E8, 0x80000592, 0);
+        result = sceSifBindRpc(mode, 0x80000592, 0);
         if (result < 0) {
             if (D_002C6750 > 0) {
                 func_00236960("Libcdvd bind err %d CD_Init %d\n", result, D_002C679C);
@@ -65,7 +65,7 @@ int sceCdInit(int mode) {
     }
     B_00450540 = mode;
     D_002C6798 = 0;
-    func_0023B170(mode, 4);
+    func_0023B170(B_00450540, 4);
     if (sceSifCallRpc(&B_004504E8, 0, 0, &B_00450540, 4, D_002C7940, 0x10, 0, 0) < 0) {
         D_002C6764 = 0;
         return 0;
@@ -83,7 +83,7 @@ int sceCdInit(int mode) {
         }
     }
     D_002C6764 = 0;
-    if (mode >= 0 && mode >= 2 && mode == 5) {
+    if (B_00450540 >= 0 && mode >= 2 && mode == 5) {
         if (D_002C6750 > 0) {
             func_00236960("Libcdvd Exit\n");
         }

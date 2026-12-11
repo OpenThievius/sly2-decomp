@@ -17,7 +17,7 @@ void FireMissile(SPLMISS *, void *, QW *);
 void PosPredictMissileTarget(void *, SPLMISS *, float);
 QW LimitVectorLength__FP6VECTORfT0(QW, float);
 QW PosLoWorld(void *);
-int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, float, QW, QW, int, LSG *);
+int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, float, QW, QW, int);
 }
 
 void FireSplmiss__FP7SPLMISSP3ALOP6VECTOR(SPLMISS *p, void *alo, QW *pos)
@@ -34,9 +34,8 @@ void FireSplmiss__FP7SPLMISSP3ALOP6VECTOR(SPLMISS *p, void *alo, QW *pos)
         VT *vt = p->vt;
         QW half = VectorFromFloat(-0.5f);
         int delta = vt->d108;
-        f.q30 = half;
         QW (*fn)(void *) = vt->f108;
-        f.qD0 = half;
+        f.q30 = f.qD0 = half;
         QW vel = fn((char *)p + delta);
         float sv = p->svMax;
         QW scaled = VectorScaleX(vel, f.qD0);
@@ -46,11 +45,11 @@ void FireSplmiss__FP7SPLMISSP3ALOP6VECTOR(SPLMISS *p, void *alo, QW *pos)
         f.q20 = line0;
         f.qC0 = f.q10;
         f.qD0 = line0;
-        f.q40 = f.qB0;
         QW world = PosLoWorld(p);
+        f.q40 = f.qB0;
         QW line1 = ScaleAddX(f.qD0, VectorSub(f.qC0, world), f.qB0);
         f.q30 = line1;
-        ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(g_2a2dd0, p->svMax, f.q20, line1, 1, &f.lsg);
+        ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(g_2a2dd0, p->svMax, f.q20, line1, 1);
         float hit = f.lsg.as[1];
         float u = hit > 0.25f ? hit : 0.25f;
         result = g_2dded0.time + 1.0f / u;

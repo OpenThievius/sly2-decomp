@@ -36,11 +36,10 @@ Entry *func_0023F850(unsigned int address) {
             entry = region->entries[middle];
             if (address < entry->start) {
                 high = middle;
+            } else if (address < entry->start + entry->size) {
+                return entry;
             } else {
                 low = middle + 1;
-                if (address < entry->start + entry->size) {
-                    return entry;
-                }
             }
         }
     }

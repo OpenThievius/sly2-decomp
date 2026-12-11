@@ -68,8 +68,8 @@ void RenderStepguardSelf(GUARD *pguard)
         else if (g_2bbb60[1] < env)
             env = g_2bbb60[1];
         float wobble = ((1.0f - uSine) * D_FLT_002C3D60[0] + uSine * D_FLT_002C3D60[1]) * env;
-        scaleZ = wobble + 1.0f;
         scaleXy = 1.0f - wobble;
+        scaleZ = wobble + 1.0f;
     }
     ((float *)&matScale)[0] = scaleXy;
     ((float *)&matScale)[5] = scaleXy;

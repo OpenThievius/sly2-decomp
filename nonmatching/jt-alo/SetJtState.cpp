@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "jt.h"
 #include "ps2inline.h"
@@ -395,20 +396,22 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
                     kind = *(int *)((char *)FIELD(LO *, 0x18C4) + 0x124);
                 }
                 switch (kind) {
-                case 0:
-                    if (__builtin_fabsf(RadNormalize(radHeading - *(float *)(FIELD(char *, 0x150) + 0x18))) < 1.5707964f) {
-                        goto forward;
-                    }
-                    goto reverse;
+                case 2:
+                    SetStepRadTarget(pjt, radReverse);
+                    FIELD(int, 0x18FC) = 1;
+                    break;
                 case 1:
-                forward:
                     SetStepRadTarget(pjt, radHeading);
                     FIELD(int, 0x18FC) = 0;
                     break;
-                case 2:
-                reverse:
-                    SetStepRadTarget(pjt, radReverse);
-                    FIELD(int, 0x18FC) = 1;
+                case 0:
+                    if (__builtin_fabsf(RadNormalize(radHeading - *(float *)(FIELD(char *, 0x150) + 0x18))) < 1.5707964f) {
+                        SetStepRadTarget(pjt, radHeading);
+                        FIELD(int, 0x18FC) = 0;
+                    } else {
+                        SetStepRadTarget(pjt, radReverse);
+                        FIELD(int, 0x18FC) = 1;
+                    }
                     break;
                 }
             }
@@ -462,9 +465,9 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
             break;
         case 11:
             paseg = FIELD(ASEG *, 0x1BC8);
+            FIELD(QW, 0x190) = g_2a2dd0;
             FIELD(int, 0x10E0) |= 2;
             grfLookats = 100;
-            FIELD(QW, 0x190) = g_2a2dd0;
             FIELD(int, 0x1BD4) = 0;
             break;
         case 12:

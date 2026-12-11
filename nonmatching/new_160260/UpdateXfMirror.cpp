@@ -48,10 +48,10 @@ extern "C" void UpdateXfMirror(void *unused, XFMIRROR *pmirror)
         XF *pxfMirror = pmirror->pxf;
         pxfMirror->mat.row[0] = rotation.row[0];
         pxfMirror->mat.row[1] = rotation.row[1];
-        pxfMirror->mat.mat[0][3] = 0.0f;
         pxfMirror->mat.row[2] = rotation.row[2];
-        pxfMirror->mat.mat[2][3] = 0.0f;
+        pxfMirror->mat.mat[0][3] = 0.0f;
         pxfMirror->mat.mat[1][3] = 0.0f;
+        pxfMirror->mat.mat[2][3] = 0.0f;
     }
     s32 generation = B_003DD490.generation + 1;
     B_003DD490.generation = generation;

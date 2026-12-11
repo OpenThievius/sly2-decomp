@@ -36,8 +36,8 @@ void AccelSoTowardPosSpring(SO *pso, QW posTarget, CLQ *pclqPos, QW vTarget, CLQ
             if (cap < scale)
                 scale = cap;
             VU_SCALE scaleHolder;
-            scaleHolder.q = QuadFromFloat(scale);
             VU_SCALE copy = scaleHolder;
+            scaleHolder.q = QuadFromFloat(scale);
             QW before = pxf->accelQ;
             QW converted = ConvertXfVec(0, pxf->pxfParent, delta);
             pxf->accelQ = ScaleAddX(before, converted, scaleHolder.q);

@@ -39,8 +39,8 @@ extern "C" void EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3(ACSB *pacsb, OUT *pout)
             pa[1] = 0;
             pf[2] = 0;
             pa[2] = 0;
-            pout->p8C = &pout->f84;
             pf[1] = 0;
+            pout->p8C = &pout->f84;
             pout->p88 = (float *)&pout->i80;
             *pf = 0;
             pout->f84 = 1.0f;
@@ -59,8 +59,8 @@ extern "C" void EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3(ACSB *pacsb, OUT *pout)
         ratio = *(float *)(sp + 0x130) / *(float *)(pacsb->pm->table + imrsg * 8 + 4);
     }
     QW zero = VectorZero();
-    *(QW *)(sp + 0x140) = zero;
     *(QW *)(sp + 0x150) = zero;
+    *(QW *)(sp + 0x140) = zero;
     int cbez = 0;
     CDEF *pd = pacsb->pdef;
     if (pd->count > 0) {
@@ -71,8 +71,8 @@ extern "C" void EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3(ACSB *pacsb, OUT *pout)
                 float len;
                 if (pobj == 0) {
                     *(float *)(sp + 0x18) = 0.0f;
-                    *(float *)(sp + 0x10) = 0.0f;
                     *(float *)(sp + 0x14) = 0.0f;
+                    *(float *)(sp + 0x10) = 0.0f;
                     *(QW *)sp = pacsb->vec;
                 } else {
                     MIDX *pmidx = pacsb->pm;

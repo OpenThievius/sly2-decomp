@@ -71,22 +71,21 @@ void EmitBlips__FP5EMITBP5EMITGiP6VECTORT3PfT5T3T3(EMITB_15B428 *pemitb, EMITG_1
                 pblip->pos[index].w = atc[iblip];
                 pblip->vel[index] = av[iblip];
                 pblip->vel[index].w = atd[iblip];
-                ROWC_15B428 *prow = &pblip->row[index];
-                memset(prow, 0, 0x10);
-                prow->i0 = NRandInRange(0, pblipg->cRand - 1);
+                memset((&pblip->row[index]), 0, 0x10);
+                (&pblip->row[index])->i0 = NRandInRange(0, pblipg->cRand - 1);
                 if (pblipg->fEven != 0)
-                    prow->i0 &= ~1;
+                    (&pblip->row[index])->i0 &= ~1;
                 if (pemitb->fRow != 0)
-                    prow->i4 = NRandInRange(0, pblipg->cRow - 1);
+                    (&pblip->row[index])->i4 = NRandInRange(0, pblipg->cRow - 1);
                 if (pblipg->mode == 2) {
                     float angle = GRandInRange(pemitb->gMin, pemitb->gMax);
-                    prow->f8 = angle;
+                    (&pblip->row[index])->f8 = angle;
                     if (pemitb->fF0 == 0) {
                         if (LaneX(DotProduct(*(QW *)(B_002DDF40 + 0x70), *(QW *)&pblip->vel[index])) > 0.0f)
-                            prow->f8 = -angle;
+                            (&pblip->row[index])->f8 = -angle;
                     }
                     if (pemitb->fF4 != 0)
-                        prow->fC = GRandInRange(-3.1415927f, 3.1415927f);
+                        (&pblip->row[index])->fC = GRandInRange(-3.1415927f, 3.1415927f);
                 }
                 if (pblipg->fTable == 2) {
                     pblip->ptable[index].a = av2[iblip];
@@ -95,7 +94,7 @@ void EmitBlips__FP5EMITBP5EMITGiP6VECTORT3PfT5T3T3(EMITB_15B428 *pemitb, EMITG_1
                 index++;
                 pblip->pos2[index - 1] = pblip->pos[index - 1];
                 pblip->vel2[index - 1] = pblip->vel[index - 1];
-                pblip->row2[index - 1] = *prow;
+                pblip->row2[index - 1] = *(&pblip->row[index]);
                 pblip->cblip++;
                 pblipg->cblip++;
                 iblip++;

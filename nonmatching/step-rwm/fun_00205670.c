@@ -37,8 +37,8 @@ s32 func_00205670(void *arg0, s128 arg1, s128 arg2, s32 arg3) {
             M2C_ERROR(/* unknown instruction: vmulq.xyzw $vf1, $vf3, $q */);
             M2C_ERROR(/* unknown instruction: sqc2 $vf1, 0x60($sp) */);
         }
-        var_s0 = &sp20;
         var_s1 = sp;
+        var_s0 = &sp20;
 loop_6:
         temp_v0 = FIntersectRayTriangle(sp60, spA0, M2C_FIELD(var_s0, s128 *, -0x20), M2C_FIELD(var_s0, s128 *, -0x10)) & 1;
         if (!(sp80 <= M2C_ERROR(/* unknown instruction: qmfc2.ni $v0, $vf2 */)) || (temp_v0 == 0)) {

@@ -57,6 +57,8 @@ int sceClose(void)
     }
     WaitSema(semaphore);
     DeleteSema(semaphore);
-    return (result > 0) ? 0 : result;
+    int status = result;
+    if (status >= 0) return 0;
+    return status;
 }
 }

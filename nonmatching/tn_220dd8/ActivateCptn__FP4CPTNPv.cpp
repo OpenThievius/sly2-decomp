@@ -68,8 +68,8 @@ extern "C" void ActivateCptn__FP4CPTNPv(CPTN *pcptn, void *pso, TN *ptn)
 {
     char cpdefi[0x50];
     QW nose[1];
-    QW closest[1];
     QW sum[1];
+    QW closest[1];
     ActivateCplcy(pcptn, pso);
     pcptn->ptn = ptn;
     if (ptn == 0) {

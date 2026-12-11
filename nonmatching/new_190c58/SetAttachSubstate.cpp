@@ -205,8 +205,8 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         case 4: {
             LO *plo = pattach->plo;
             plo->HandleSpliceEvent(5, 0, 0, 0, 0);
-            SubscribeLoObject(plo, pattach->pjt);
             func_00204F78(pattach->pjt, plo, 1);
+            SubscribeLoObject(plo, pattach->pjt);
             pattach->pjt->posAttach = PosLoWorld(plo);
             break;
         }

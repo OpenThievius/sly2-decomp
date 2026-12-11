@@ -126,8 +126,8 @@ extern "C" void EnsureAsegBlendDynamic(ALO *paloRoot, int cb, int cbl, BL_137A30
     pasegFrame = 0;
     pasegFirst = 0;
     for (i = 0; i < cbl; i++) {
-        pbl = Pbl(abl, cb, i);
         ASEG_137A30 *paseg = pbl->paseg;
+        pbl = Pbl(abl, cb, i);
         if (paseg) {
             if (!pasegFirst)
                 pasegFirst = paseg;

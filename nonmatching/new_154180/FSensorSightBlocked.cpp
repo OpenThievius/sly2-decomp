@@ -38,8 +38,8 @@ extern "C" int FSensorSightBlocked(void *plo, SENSOR *sensor)
     for (int i = 0; i < 1; i++) {
         QW pos = ConvertAloPos(plo, 0, D_002BDBF0[i]);
         probes[i] = pos;
-        l.spillMax = VectorMaxXyz(l.spillMax, pos);
         l.spillMin = VectorMiniXyz(l.spillMin, pos);
+        l.spillMax = VectorMaxXyz(l.spillMax, pos);
     }
     void *filter = (void *)FFilterSensorSight;
     if (sensor->flags & 4) filter = (void *)FFilterSensorBasic;

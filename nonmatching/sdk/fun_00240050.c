@@ -6,7 +6,7 @@ void func_00240050(struct List_240050 *list, struct Out_240050 *out)
 {
     unsigned int count = list->count;
     int nextIndex[count];
-    int head = -1;
+    unsigned int head = -1;
     int index = 0;
     int link;
     int cursor;

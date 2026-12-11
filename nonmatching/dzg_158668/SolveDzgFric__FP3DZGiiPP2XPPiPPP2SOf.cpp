@@ -72,8 +72,7 @@ void SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf(DZG *dzg, int flags) {
                     frame.vec = ScaleAddX(frame.vec, group->rows[index].row, scale.q);
                 }
             }
-            QW axis = object->axis;
-            QW along = VectorScaleX(axis, DotProduct(frame.vec, axis));
+            QW along = VectorScaleX(object->axis, DotProduct(frame.vec, object->axis));
             frame.vec = VectorSub(frame.vec, along);
             float squared = LaneX(SquaredLength(frame.vec));
             if (bestSquared < squared) {
@@ -112,8 +111,8 @@ void SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf(DZG *dzg, int flags) {
         } else {
             limit = __builtin_fabsf(fresh->link->weight) * bestObject->mass;
         }
-        fresh->scaleLimit = limit;
         fresh->negScale = -fresh->scaleLimit;
+        fresh->scaleLimit = limit;
         AppendDzgDz__FP3DZGP2DZ(dzg, fresh);
     }
 }
