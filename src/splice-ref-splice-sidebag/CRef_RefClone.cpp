@@ -3,8 +3,11 @@
 #include "timedcall.h"
 struct Frame;
 struct SLOTHEAP;
-struct HP { CPair *p; int pad[3]; };
+/* Counted handles. A declared copy constructor makes each a BLKmode aggregate in g++ 2.95, so the two case-scoped handles share
+   one 16-byte stack slot as in retail (docs/contributing/exceptions.md "Frames"). */
+struct HP { CPair *p; HP() {} HP(const HP &); };
 struct Proc { int cref; };
+struct ProcHandle { Proc *p; ProcHandle() {} ProcHandle(const ProcHandle &); };
 extern "C" {
 void CRef_ConstructVector(CRef *, void *);
 void CRef_ConstructMatrix(CRef *, void *);
@@ -57,10 +60,10 @@ extern "C" CRef *CRef_RefClone(CRef *pref, CRef *ref, Frame *pframe, u64 ulArg)
         return pref;
     }
     case TAGK_Proc: {
-        struct { Proc *p; int pad[3]; } cloneBox;
-        PprocClone(&cloneBox.p, (void *)ref->m_tag.m_n, pframe);
-        CRef_ConstructProc(pref, cloneBox.p);
-        Proc *held = cloneBox.p;
+        ProcHandle clone;
+        PprocClone(&clone.p, (void *)ref->m_tag.m_n, pframe);
+        CRef_ConstructProc(pref, clone.p);
+        Proc *held = clone.p;
         if (held) {
             if (--held->cref == 0)
                 CProc_DeletingDestructor(held, 3);

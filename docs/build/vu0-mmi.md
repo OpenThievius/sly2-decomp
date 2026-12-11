@@ -35,7 +35,7 @@ function did, matched code would stop at about 70% of the code bytes.
 ## What was tried here (2026-10 to 2026-11-03)
 
 About 540 matched sources used inline asm for these instructions before the rule changed. The constructs, with the evidence for each, are
-in [contributing/exceptions.md](../contributing/exceptions.md) ("Allowed before 2026-11-04"):
+in [contributing/exceptions.md](../contributing/exceptions.md) ("History: inline asm in sources, before 2026-11-04"):
 
 - inline `asm` blocks with `"r"`, `"m"` and `"=m"` operands, and fence tokens to order blocks;
 - `"j"` operands (the compiler's VU register class) on `QW` variables, compiled with `-mvu0-use-vf0-15`

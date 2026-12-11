@@ -3462,7 +3462,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1AABC0	McErrorFromResult	788	matched	memcard/McErrorFromResult.cpp	0				same	platform
 0x1AAED8	InitMemcard__FP7MEMCARD	64	matched	memcard/InitMemcard__FP7MEMCARD.c	0				same	platform
 0x1AAF18	MemcardThreadMain	116	matched	memcard/MemcardThreadMain.cpp	0				same	platform
-0x1AAF90	CreateMemcardThread__FP7MEMCARDii	176	matched	memcard/CreateMemcardThread__FP7MEMCARDii.cpp	0				same	platform
+0x1AAF90	CreateMemcardThread__FP7MEMCARDii	176	wall	memcard/CreateMemcardThread__FP7MEMCARDii.cpp	11			soft/frame		platform
 0x1AB040	SetMemcardThreadHighPrio__FP7MEMCARD	72	matched	memcard/SetMemcardThreadHighPrio__FP7MEMCARD.c	0				same	platform
 0x1AB088	FMemcardThreadValid__FP7MEMCARD	16	matched	memcard/FMemcardThreadValid__FP7MEMCARD.c	0				gap	platform
 0x1AB098	McSync	140	matched	memcard/McSync.cpp	0				same	platform

@@ -46,6 +46,8 @@ The game is C++ built by SN Systems' GCC 2.95.3 and assembled by SN's `ps2eeas` 
    Data it refers to is an `extern` at retail's address; a function it calls is declared with the arguments it is given.
 3. `python3 scripts/matching/try.py ADDRESS FILE.cpp` until it prints `score 0`. Read the diff: the lines that differ are the
    instructions to fix. Then check the usual fixes in [contributing/matching.md](contributing/matching.md).
+   When the diff is a swapped register or an instruction order, do the compiler's arithmetic first (`regalloc.py`, then the priority formula and the
+   source reconstructions in [contributing/matching.md](contributing/matching.md) "Reading the compiler's source") instead of trying more wordings.
 4. Keep a near miss in `nonmatching/` with what still differs and move on.
 
 ## 4. Land

@@ -2917,6 +2917,33 @@ class LocalSharedTypeReviewTests(unittest.TestCase):
         found = check_source.review('struct ONLY_HERE_9Z {\n    int pad[2];\n};\n')
         self.assertIn('padding member', ' '.join(message for _, _, message in found))
 
+    def test_a_pad_array_in_a_one_line_local_struct_is_named(self):
+        text = 'void F()\n{\n    struct L { int h; int pad[3]; float g[4]; } l;\n    l.h = 0;\n}\n'
+        self.assertEqual(check_source.frame_padding_locals(text), [(3, 'int pad[3]')])
+
+    def test_a_junk_vector_in_a_local_struct_is_named(self):
+        text = 'void F(int x)\n{\n    struct L { QW copy; QW junk; QW mat; } l;\n}\n'
+        self.assertEqual([member for _, member in check_source.frame_padding_locals(text)], ['QW junk'])
+
+    def test_an_unknown_gap_in_a_local_struct_is_named(self):
+        text = 'void F()\n{\n    struct L { EMITGEN gen; u8 unknown_0x14[0xC]; EMITGEN target; } l;\n}\n'
+        self.assertEqual([member for _, member in check_source.frame_padding_locals(text)], ['u8 unknown_0x14[0xC]'])
+
+    def test_a_local_struct_of_real_locals_is_not_named(self):
+        text = 'void F()\n{\n    struct L { int h; float g[4]; } l;\n}\n'
+        self.assertEqual(check_source.frame_padding_locals(text), [])
+
+    def test_a_file_level_struct_is_left_to_the_padding_member_check(self):
+        self.assertEqual(check_source.frame_padding_locals('struct S { int a; int pad[3]; };\nvoid F() { }\n'), [])
+
+    def test_a_struct_nested_in_a_file_level_type_is_not_a_local(self):
+        self.assertEqual(check_source.frame_padding_locals('struct S {\n    void M() const;\n    struct { int pad; } inner;\n};\n'), [])
+
+    def test_the_review_names_frame_filler_once(self):
+        text = 'void F()\n{\n    struct L {\n        int h;\n        int pad[3];\n    } l;\n}\n'
+        messages = [message for _, _, message in check_source.review(text) if 'pad' in message]
+        self.assertEqual(len(messages), 2)  # the multi-line pad array (padding member, line 5) and the struct line (frame filler, line 3)
+
     def test_the_tsearch_zero_of_0x1d54b8_is_named_twice(self):
         text = 'struct CRef {\n    int tagk;\n    int n;\n    int pad[2];\n};\n'
         kinds = [message.split(':')[0].split(' (')[0] for _, _, message in check_source.review(text)]

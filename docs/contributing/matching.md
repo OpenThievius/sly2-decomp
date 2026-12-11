@@ -467,7 +467,8 @@ Read from the RTL dumps (`-dl` local-alloc, `-dg` global-alloc, `-dG` GCSE) of f
 - **An insn's output takes the register of its first input that dies there.** Operand order is fixed before allocation (`fold` makes `1.0f < t ? 1.0f : t` a
   `MIN_EXPR` with the constant second). To keep a constant first, pass it through an inline helper: `static inline float GMin(float a, float b) { return a <? b; }`
   (`GMax` in `src/cm/RecalcCmFrustrum__FP2CM.cpp`, `GClamp` in `src/font-break/SeekSpriteInstanceFraction.cpp`).
-- **Global-alloc order is by priority**, about `floor_log2(refs) * refs / live length`; the lowest free register goes to the highest priority. A short-lived value
+- **Global-alloc order is by priority**, exactly `floor_log2(refs) * refs / live length * 10000 * size` (`allocno_compare` in `global.c`, read from the
+  reconstruction, [below](#reading-the-compilers-source-2026-12-11)); the lowest free register goes to the highest priority. A short-lived value
   that retail keeps in a lower register is usually read through an inline helper's return, which shortens its live range (`PostEpselLoad`: `GetSaveFloat`,
   `GetSaveInt`; each inlined `CRef` shares one frame slot).
 - **A tie goes by pseudo number, and GCSE PRE numbers its pseudos in hash-bucket order** (hash mod `(insn count before GCSE / 2) | 1`; the `-dG` dump prints
@@ -478,6 +479,38 @@ Read from the RTL dumps (`-dl` local-alloc, `-dg` global-alloc, `-dG` GCSE) of f
   their constructor loop runs where they are declared) gave the frame. A post-increment store of an inline-constructor temporary (`*out++ = CLR(x)`) copies the
   pointer into a register per case and cross-jumping shares the tail; `arr[i].Set(v)` (address as `this`) makes that array the loop's strength-reduction base,
   `arr[i] = v` does not. `static inline int ScaleAlpha(float scale, float alpha)` keeps `scaled * (alpha * 128)` from being re-associated (a steering helper, like `GMin`).
+
+## Reading the compiler's source (2026-12-11)
+
+Source reconstructions of SN 1.36 and of Sony's 2.9 compilers rebuild here and give the same assembly as retail's programs on every unit measured
+(1,016 of 1,016 for SN 1.36 `cc1plus`; 410 of 410 SDK-range sources and 150 of 150 assembler objects for each Sony build;
+[build/recon-compiler.md](../build/recon-compiler.md) has the numbers, the pins and `scripts/build/build_recon_compilers.sh`). They are **a lab, not the judge**:
+a match is still retail's `cc1plus.exe` scoring 0 under `try.py` and `make elf`. What they add is the compiler's own source, so a near miss can be explained
+from the pass that decides it instead of searched for by wording.
+
+When to reach for it: a near miss whose last words are a register swap, a scheduling order or a loop-form choice, after `regalloc.py` has said where it differs.
+
+1. **Name the pass.** `regalloc.py` (retail's compiler, `-dl -dg`) says which pseudo took which register and in what order. The reconstruction says why:
+   `global.c` `allocno_compare` for the allocation order, `sched1` (`haifa-sched.c`, `-dS`) for the order of independent insns, `reorg.c` for what fills a delay
+   slot, `loop.c` for strength reduction and hoisting.
+2. **Do the arithmetic before compiling.** The priority of a pseudo is `floor_log2(refs) * refs / live length` (refs and live length are the
+   `Register N used R times across L insns` lines of the `.lreg` dump). `floor_log2` steps at 4, 8, 16, so one reference more or less flips an order: refs 4 gives 8/L,
+   refs 5 gives 10/L, refs 6 gives 12/L. A wording that does not change refs or live length cannot change the order; do not search it.
+3. **Check a candidate wording without spending a try.** `EE_SN_RECON=work/ref/out/sn136` makes `compile_unit.compile_assembly` (and so `regalloc.py`) preprocess
+   with retail's `cpp.exe` and compile with the reconstructed `cc1plus` in Docker, with the dumps beside the output. It is about 2x slower than wibo on an Apple
+   Silicon Mac, so it is for dumps and for a patched copy that prints what a pass decided, not for the scoring loop.
+4. **Score on retail's compiler.** A lever counts when `try.py` reaches a lower score with it, measured against a control like any other lever
+   (`config/matching/levers.tsv`). A finding from the reconstruction alone unlocks nothing in `function_status.tsv`.
+
+Worked example, `AllocZpr` (`0x170548`): the wall row called it a sched1 tie. The dump says it is arithmetic: `zpr` has 6 refs over 25 insns (12/25 = 0.480) and `head`
+4 refs over 19 (8/19 = 0.421), so `zpr` is allocated first and takes `$s2`; retail needs `head` first. Any form that gives `head` a fifth reference over 20 insns or
+fewer, drops `zpr` to 5 references, or lengthens `zpr`'s life to 29 insns flips it; 32 structural rewordings (a locals matrix) changed none of those and stayed at 21
+(`data/matching/notes/170548.md`). A second, separate difference remains there: retail's loop top is `sll` before `addiu zpr+12` (reorg moves the `sll` into the
+`bnez` delay slot), ours the other way round.
+
+Where the walls are (2026-12-11, 153 soft `tie` rows of `function_status.tsv`): about 64 name a register choice, about 49 a scheduling or ordering choice, the rest a mix. The
+register ones with a few words left and a priority in their reason are the ones to do the arithmetic on first: `0x14E328` (`pcm` and `icpr`, 15 against 16 refs),
+`0x17D6C8` (two hoisted `lui` constants), `0x12F2A8`, `0x1337D0` (a divide constant at 0.333) and `0x15FD68`.
 
 ## VU0 near misses: two tricks measured (2026-11-12)
 

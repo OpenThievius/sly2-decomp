@@ -304,6 +304,38 @@ def linux_command(runner, command, directory, include, source, output, workdir=N
     return [*runner, *[word for mount in mounts for word in ('-v', f'{mount}:{mount}')], '-w', workdir or ROOT, LINUX_IMAGE, *command]
 
 
+def recon_directory():
+    """EE_SN_RECON: the directory holding a reconstructed SN 1.36 `cc1` and `cc1plus` (a Linux i386 build of SN-1.36 source, kept in work/ref, never committed),
+    or None. An opt-in, measured identical to retail's cc1plus.exe on 1,016 of 1,016 units; retail's cc1plus.exe stays the judge,
+    this is for reading and instrumenting what the compiler does (dumps, debug prints)."""
+    directory = os.environ.get('EE_SN_RECON')
+    return os.path.abspath(directory) if directory and os.path.isfile(os.path.join(directory, 'cc1plus')) else None
+
+
+def compile_assembly_recon(language, source, output, options, extra, directory):
+    """`compile_assembly` for the SN compiler with the reconstructed cc1/cc1plus: the preprocessor is retail's (cpp.exe under wibo, the reconstruction's cpp is another
+    version), the compiler proper is `directory`/cc1plus run by `linux_runner`. Dumps (`extra`) land beside `output`, as with retail's. Returns (ok, message)."""
+    runner = linux_runner()
+    if runner is None:
+        return False, 'nothing runs the reconstructed compiler: start Docker, or set EE_LINUX_RUNNER'
+    retail = compiler_directory()
+    version = os.listdir(os.path.join(retail, 'lib', 'gcc-lib', 'ee'))[0]
+    include = os.path.join(ROOT, 'include')
+    preprocessed = output + '.ii'
+    result = subprocess.run([WIBO, os.path.join(retail, 'bin', 'ee-gcc.exe'), '-x', language, f'-B{os.path.join(retail, "lib", "gcc-lib", "ee", version)}/',
+                             f'-I{include}', *options, '-E', source, '-o', preprocessed], capture_output=True, text=True, cwd=os.path.dirname(output))
+    if result.returncode or not os.path.exists(preprocessed):
+        return False, result.stderr or result.stdout
+    program = os.path.join(directory, 'cc1plus' if language == 'c++' else 'cc1')
+    base = os.path.splitext(os.path.basename(source))[0]
+    command = [program, preprocessed, '-quiet', '-dumpbase', f'{base}.cc', '-version', *options, *extra, '-o', output]
+    result = subprocess.run(linux_command(runner, command, directory, include, source, output, os.path.dirname(output)), capture_output=True, text=True, cwd=os.path.dirname(output))
+    os.remove(preprocessed)
+    if result.returncode or not os.path.exists(output):
+        return False, result.stderr or result.stdout
+    return True, ''
+
+
 def compile_assembly(language, source, output, assembler=None, extra=(), vu0=False, movables=False, flags=()):
     """The compiler's assembly (`-S`) for `source` in `output` with the build's compiler and flags plus `extra` (the register allocator's dumps, `-dl -dg -dp`, land
     beside it): scripts/matching/regalloc.py reads them. Returns (ok, message). No INCLUDE_ASM expansion and no assembler run."""
@@ -326,6 +358,8 @@ def compile_assembly(language, source, output, assembler=None, extra=(), vu0=Fal
                 with open(source, encoding='utf-8', errors='replace') as handle:
                     vu0 = includes_vu0_helpers(handle.read())
             options = [*FLAGS, *([VU0_FLAG] if vu0 else []), *([MOVE_FLAG] if movables else []), *flags]
+            if recon_directory():
+                return compile_assembly_recon(language, source, output, options, extra, recon_directory())
         version = os.listdir(os.path.join(directory, 'lib', 'gcc-lib', 'ee'))[0]
         result = subprocess.run([WIBO, os.path.join(directory, 'bin', 'ee-gcc.exe'), '-x', language, f'-B{os.path.join(directory, "lib", "gcc-lib", "ee", version)}/',
                                  f'-I{include}', *options, *extra, '-S', source, '-o', output], capture_output=True, text=True, cwd=os.path.dirname(output))

@@ -20,7 +20,7 @@ extern SLOTHEAP B_004520A8;
 extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *, float *, QW *);
 extern "C" CRef *RefOpMatrixDecomposeToRadianNormal(CRef *pref, int carg, CRef *aref, CFrame *pframe)
 {
-    struct L { PairHandle h; int pad[3]; float gAngle[4]; } l;
+    struct L { PairHandle h; VECTOR gAngle; } l;
     PairHandle &h = l.h;
     PairHandle_Init(&h, PpairNew());
     CPair *pp = h.p;
@@ -29,8 +29,8 @@ extern "C" CRef *RefOpMatrixDecomposeToRadianNormal(CRef *pref, int carg, CRef *
     CRef *pnormal = &h.p->next.p->ref;
     pnormal->Decref();
     pnormal->SetTag(TAGK_Vector);
-    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR((MATRIX3 *)aref[0].m_tag.m_pmatrix, l.gAngle, (QW *)pnormal->m_tag.m_pvector);
-    SetF32__4CReff(&h.p->ref, l.gAngle[0]);
+    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR((MATRIX3 *)aref[0].m_tag.m_pmatrix, (float *)&l.gAngle, (QW *)pnormal->m_tag.m_pvector);
+    SetF32__4CReff(&h.p->ref, l.gAngle.x);
     CRef_ConstructPair(pref, h.p);
     CPair *held = h.p;
     if (held) {

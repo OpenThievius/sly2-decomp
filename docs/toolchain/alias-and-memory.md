@@ -95,7 +95,7 @@ Where they split:
 
 - **Search is free to use a cast offset or a local pointer** to find which flag the retail schedule needs. A match with a cast offset
   stays allowed; add the member to the shared header and re-prove if a typed form also scores 0.
-- **A pointer declared once** (a normal local) is ordinary code. A pointer that only moves a register is not (AGENTS.md "Also not allowed").
+- **A pointer declared once** (a normal local) is ordinary code. A pointer that only moves a register is not (AGENTS.md "Plain C++").
   The test is whether the original plausibly had that variable.
 - **Scalar slot casts** `Q((s128)r)` are shared-helper territory (`include/vu0inline.h`): a helper's body is the only place for the form.
 - **Not allowed as a lever:** an empty `asm` barrier, a register pin, a `volatile` outside the hardware rule, a padding local.

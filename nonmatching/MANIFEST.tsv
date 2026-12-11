@@ -255,6 +255,7 @@ address	name	size	file	score
 0X1A9108	bevy_physics_sphere_1a9108	704	mark/bevy_physics_sphere_1a9108.c	147
 0X1A9D38	MarkSoContactsSweptPoints	680	mark-memcard/MarkSoContactsSweptPoints.c	148
 0X1AA1D8	PxpMarkSwContactsRoot	1608	mark-memcard/PxpMarkSwContactsRoot.cpp	309
+0X1AAF90	CreateMemcardThread__FP7MEMCARDii	176	memcard/CreateMemcardThread__FP7MEMCARDii.cpp	11
 0X1AB868	CreateSaveFilesOnCard	424	memcard/CreateSaveFilesOnCard.cpp	1
 0X1ADA20	func_001ADA20	408	memcard-memory/fun_001ada20.cpp	25
 0X1ADC40	func_001ADC40	432	memcard-memory/fun_001adc40.cpp	42

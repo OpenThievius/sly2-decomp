@@ -3097,7 +3097,6 @@ address	name	size	file	whole_file	symbol	layer
 0X1AABC0	McErrorFromResult	788	memcard/McErrorFromResult.cpp			platform
 0X1AAED8	InitMemcard__FP7MEMCARD	64	memcard/InitMemcard__FP7MEMCARD.c			platform
 0X1AAF18	MemcardThreadMain	116	memcard/MemcardThreadMain.cpp			platform
-0X1AAF90	CreateMemcardThread__FP7MEMCARDii	176	memcard/CreateMemcardThread__FP7MEMCARDii.cpp			platform
 0X1AB040	SetMemcardThreadHighPrio__FP7MEMCARD	72	memcard/SetMemcardThreadHighPrio__FP7MEMCARD.c			platform
 0X1AB088	FMemcardThreadValid__FP7MEMCARD	16	memcard/FMemcardThreadValid__FP7MEMCARD.c			platform
 0X1AB098	McSync	140	memcard/McSync.cpp			platform

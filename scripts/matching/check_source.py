@@ -273,6 +273,50 @@ def padding_members(text):
     return [(number, line.strip()) for number, line in enumerate(strip_comments(text).split('\n'), 1) if PADDING_MEMBER.match(line)]
 
 
+LOCAL_STRUCT = re.compile(r'\b(?:struct|union)\s*[A-Za-z_]?\w*\s*\{')
+FRAME_FILLER = re.compile(r'^(?:pad|padding|junk|scratch|dead|unused|unknown)\w*$', re.I)
+MEMBER_NAME = re.compile(r'([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*(?::\s*\d+\s*)?$')
+
+
+def function_body_spans(clean):
+    """[(start, end)] of the outermost braces that open a function body: the text before the `{` ends with `)` (or `) const`)."""
+    spans, stack = [], []
+    for position, character in enumerate(clean):
+        if character == '{':
+            before = clean[:position].rstrip()
+            opens_function = before.endswith(')') or before.endswith(') const')
+            inside_function = any(is_function for _, is_function in stack)
+            stack.append((position, opens_function and not inside_function))
+        elif character == '}' and stack:
+            start, is_function = stack.pop()
+            if is_function:
+                spans.append((start, position))
+    return spans
+
+
+def frame_padding_locals(text):
+    """[(line number, member)]: filler members (pad*, junk*, scratch*, dead*, unused*, unknown*) of a struct defined inside a function body. The ruling of
+    2026-12-11 (docs/contributing/exceptions.md "Frames"): a gap in retail's frame is an unused local the original declared, written as that
+    local with a plausible type, never as a member that only places the next one. Real locals grouped in a struct are not named."""
+    clean = strip_comments(text)
+    spans = function_body_spans(clean)
+    found = []
+    for match in LOCAL_STRUCT.finditer(clean):
+        if not any(start < match.start() < end for start, end in spans):
+            continue
+        level, position = 1, match.end()
+        while position < len(clean) and level:
+            level += {'{': 1, '}': -1}.get(clean[position], 0)
+            position += 1
+        body = clean[match.end():position - 1]
+        body = re.sub(r'\{[^{}]*\}', ' ', body)  # a nested aggregate's own members are reported by its own match
+        for declaration in body.split(';'):
+            name = MEMBER_NAME.search(declaration.strip())
+            if name and FRAME_FILLER.match(name.group(1)) and len(declaration.split()) > 1:
+                found.append((clean.count('\n', 0, match.start()) + 1, ' '.join(declaration.split())[:60]))
+    return found
+
+
 def review(text):
     """[(line number, 'review', message)]: what the rules do not ban but a person should read before a rewrite is adopted (a literal-holding local, a
     constant-true condition). Kept apart from `problems`: record.py parks a source that has a problem, and these are warnings. A lint for a callee
@@ -281,6 +325,9 @@ def review(text):
     found = [(number, 'review', f'literal local: {line}') for number, line in literal_locals(text)]
     found += [(number, 'review', f'a local copy of the shared type {name} (include/ defines it)') for number, name in local_shared_types(text)]
     found += [(number, 'review', f'padding member: {line[:80]}') for number, line in padding_members(text)]
+    reported = {number for number, kind, message in found if message.startswith('padding member')}
+    found += [(number, 'review', f'frame filler in a local struct (write the unused local instead): {member}')
+              for number, member in frame_padding_locals(text) if number not in reported]
     for number, line in enumerate(strip_comments(text).split('\n'), 1):
         if CONSTANT_CONDITION.search(line):
             found.append((number, 'review', f'constant condition: {line.strip()[:100]}'))
