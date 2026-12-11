@@ -12,6 +12,10 @@ commits and SHA-256). Linux x86-64 and macOS arm64 only; on Windows use WSL or D
 | SDK range | Sony's own ee-gcc 2.9-ee-991111 and its driver, for the addresses in `config/us/sony_gcc29.txt` | `tools/compilers/ee-gcc2.9-991111b/` |
 | Compare | objdiff (reports) and `scripts/matching/compare.py` (the per-function score) | `tools/objdiff/` |
 
+Optional, local only: source reconstructions of the same compilers (SN 1.36, Sony 2.9 991111b and 991111-01), rebuilt in Docker by
+`scripts/build/build_recon_compilers.sh` into `work/ref/out/` and measured identical to the programs above on every unit tried. They are for reading the
+compiler and dumping its passes (`EE_SN_RECON`), never the judge: [build/recon-compiler.md](build/recon-compiler.md).
+
 Why these, and how each was identified: [build/compiler-identification.md](build/compiler-identification.md) and
 [build/assembler.md](build/assembler.md) (which also records the `ps2eeas` setup this one replaced and why).
 
