@@ -4804,6 +4804,7 @@ us_address	name	other_address	pair	score	addresses
 0x20CA48	func_0020CA48	0X20D208	same	0	ok
 0x20CA98	func_0020CA98	0X20D258	gap	0	ok
 0x20CAA8	HandleDirAnimMessage	0X20D268	identical	0	ok
+0x20CB28	SetDirAnimDirection	0X20D2E8	same	0	ok
 0x20CCD0	func_0020CCD0	0X20D490	same	0	ok
 0x20CE08	func_0020CE08	0X20D5C8	same	0	ok
 0x20CE28	func_0020CE28	0X20D5E8	identical	0	ok

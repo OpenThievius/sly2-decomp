@@ -4804,6 +4804,7 @@ address	name	size	file	whole_file	symbol	layer
 0X20CA48	func_0020CA48	76	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	func_0020CA48	game
 0X20CA98	func_0020CA98	12	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	func_0020CA98	game
 0X20CAA8	HandleDirAnimMessage	128	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	HandleDirAnimMessage	game
+0X20CB28	SetDirAnimDirection	420	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	SetDirAnimDirection	game
 0X20CCD0	func_0020CCD0	308	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	func_0020CCD0	game
 0X20CE08	func_0020CE08	32	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	func_0020CE08	game
 0X20CE28	func_0020CE28	24	steprun-stream/fun_0020ce28.cpp			game

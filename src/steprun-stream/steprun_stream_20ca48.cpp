@@ -4,7 +4,8 @@
 #include "splicesizes.h"
 #include "types.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
+#include "ps2inline.h"
+#include "vu0inline.h"
 
 extern "C" s32 ApplyAsegToHandle(s32, s32, s32, s32, f32, f32);
 
@@ -77,7 +78,77 @@ extern "C" void HandleDirAnimMessage(DirAnim *object, s32 message, LoMessage *ar
     HandleLoMessage(object, message, arguments);
 }
 
-INCLUDE_ASM(0X20CB28);
+struct ASEGA_HANDLE { u8 unknown_0x0[0x14]; void *paseg; };
+
+struct DIRCHOICE { void *paseg; u8 unknown_0x4[0xC]; QW direction; float word; u8 unknown_0x24[0xC]; };
+
+struct DIRANIM {
+    u8 unknown_0x0[0x10];
+    QW direction;
+    u32 root;
+    ASEGA_HANDLE *phandle;
+    DIRCHOICE *achoice;
+    DIRCHOICE *pchoice;
+    u32 grfapl;
+    int fPrimary;
+    int fSecondary;
+};
+
+extern "C" float *PeaFindAsegLabel(void *, int);
+
+extern "C" void SubscribeLoObject(void *, void *);
+
+extern float D_002C3DE4;
+
+static inline void NormalizeInto(QW *presult, QW *pvector)
+{
+    QW vector = *pvector;
+    *presult = ScaleByReciprocalX(vector, SqrtX(DotProduct(vector, vector)));
+}
+
+extern "C" void SetDirAnimDirection(DIRANIM *pdiranim, QW direction)
+{
+    QW normal;
+    NormalizeInto(&normal, &direction);
+    float best = -3.4028235e38f;
+    DIRCHOICE *pbest = 0;
+    if (pdiranim->fPrimary != 0 || pdiranim->fSecondary != 0) {
+        DIRCHOICE *pchoice = pdiranim->achoice;
+        for (u32 index = 0; index < 4; index++, pchoice++) {
+            if (pchoice->paseg != 0) {
+                QW unit = ScaleByReciprocalX(pchoice->direction, SqrtX(SquaredLength(pchoice->direction)));
+                float score = FloatFromWord(VectorWordX(DotProduct(normal, unit)));
+                if (pchoice->paseg == pdiranim->phandle->paseg)
+                    score *= D_002C3DE4;
+                if (best < score) {
+                    best = score;
+                    pbest = pchoice;
+                }
+            }
+        }
+        if (pbest != pdiranim->pchoice) {
+            float label = 0.0f;
+            float *plabel;
+            void *paseg;
+            int oid;
+            if (pdiranim->fPrimary != 0) {
+                paseg = pbest->paseg;
+                oid = 0x17D;
+            } else {
+                paseg = pbest->paseg;
+                oid = 0x17F;
+            }
+            plabel = PeaFindAsegLabel(paseg, oid);
+            if (plabel != 0)
+                label = *plabel;
+            ApplyAsegToHandle((s32)pbest->paseg, pdiranim->root, pdiranim->grfapl, (s32)&pdiranim->phandle, label, 1.0f);
+            SubscribeLoObject(pdiranim->phandle, pdiranim);
+            pdiranim->pchoice = pbest;
+        }
+    }
+    VectorHolder scale = VectorHolderFromMemory(pdiranim->pchoice->word);
+    pdiranim->direction = VectorScaleX(normal, scale.m_q);
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
