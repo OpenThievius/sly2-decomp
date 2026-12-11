@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
-struct CPair { int pad0; int pad4; CRef ref; CPair *next; };
+#include "timedcall.h"
 struct CProc { int pad0; int pad4; int frame; int cArg; int fRest; int pad14; CPair *body; };
 struct CMeth { int pad0; int pad4; int ctx; int fn; };
 extern "C" void CRef_ConstructPair(CRef *, CPair *);

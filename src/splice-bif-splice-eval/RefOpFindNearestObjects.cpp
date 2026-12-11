@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
-struct CPair { int pad0; int pad4; CRef ref; };
 #include "sw.h"
+#include "timedcall.h"
 struct CFrame;
 extern SW B_003DD490;
 extern "C" {

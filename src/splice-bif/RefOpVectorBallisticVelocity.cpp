@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
-struct CPair { int cref; int pad4; CRef ref; CPair *next; };
 #include "phys.h"
 #include "so.h"
+#include "timedcall.h"
 struct CFrame;
 extern "C" {
 void CRef_RefCoerceF32(CRef *, CRef *);

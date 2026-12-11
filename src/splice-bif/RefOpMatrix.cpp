@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
-struct CPair { int cref; int pad4; CRef ref; CPair *next; };
+#include "timedcall.h"
 struct CFrame;
 extern "C" CRef CRef_RefCoerceF32(CRef *pref);
 void *memset(void *, int, unsigned int);
