@@ -5,8 +5,8 @@ struct SemaParam { int currentCount; int maxCount; int initCount; int numWaitThr
 struct Request {
     int semaphoreId;
     int *result;
-    int mode;
     int handle;
+    int mode;
     int source;
     int size;
     int length;

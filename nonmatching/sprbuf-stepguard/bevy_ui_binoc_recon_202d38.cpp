@@ -88,7 +88,7 @@ void bevy_ui_binoc_recon_202d38(RECON *precon)
         QW pos = PosLoWorld(precon->ptarget);
         QW *pcm = g_2ddfa0;
         scale.q = VectorFromWord(*(u32 *)&precon->ptarget->rRadius);
-        QW posTop = VectorAdd(pos, VectorScaleX(pcm[1], scale.q));
+        QW posTop = VectorAdd(VectorScaleX(pcm[1], scale.q), pos);
         pcm -= 6;
         QW scr = ConvertCmWorldToScreen(pcm, pos);
         QW scrTop = ConvertCmWorldToScreen(pcm, posTop);
@@ -96,16 +96,16 @@ void bevy_ui_binoc_recon_202d38(RECON *precon)
         float y = LaneYInGeneralRegister(scr) * -246.40001f + 246.40001f;
         float z = FloatFromWord(LaneWordZ(scr));
         scale.q = JoinLowDoublewords(z, InterleaveLowWords(y, x));
+        float dCenter = LaneX(SqrtX(SquaredLengthXy(VectorSub(scale.q, precon->posCenter))));
         float xTop = LaneX(scrTop) * 320.0f + 320.0f;
         float yTop = LaneYInGeneralRegister(scrTop) * -246.40001f + 246.40001f;
         float zTop = FloatFromWord(LaneWordZ(scrTop));
         QW top = JoinLowDoublewords(zTop, InterleaveLowWords(yTop, xTop));
-        float dCenter = LaneX(SqrtX(SquaredLengthXy(VectorSub(scale.q, precon->posCenter))));
         float fCenter = 1.0f - (dCenter - 128.0f) * 0.0078125f;
         float fSize = LaneX(SqrtX(SquaredLengthXy(VectorSub(scale.q, top)))) * 0.008333334f;
         scale.q = top;
+        fCenter = 1.0f < fCenter ? 1.0f : fCenter;
         precon->fCenter = 0.0f > fCenter ? 0.0f : fCenter;
-        fCenter = fCenter < 1.0f ? fCenter : 1.0f;
         precon->fSize = fSize;
         precon->fSmall = 1;
         if (1.0f < fSize) {
@@ -179,8 +179,8 @@ void bevy_ui_binoc_recon_202d38(RECON *precon)
                 bevy_ui_binoc_recon_202768(precon, 9);
             } else {
                 precon->label = ptarget->labelAlt;
-                fSet = 1;
                 bevy_ui_binoc_recon_202768(precon, 7);
+                fSet = 1;
             }
         } else if (ptarget != 0 && ptarget->kind != 1) {
             precon->label = precon->pblot->alabel[0];

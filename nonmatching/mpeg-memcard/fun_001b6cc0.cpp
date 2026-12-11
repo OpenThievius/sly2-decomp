@@ -21,7 +21,7 @@ void func_001B6CC0(MURRAY *self)
         QW arg = VectorScaleX(pathVector, scale.q);
         AddSoAcceleration(self, arg);
     }
-    QW current = self->vt->fn((char *)self + self->vt->delta);
+    QW current = self->vt->fn((unsigned int *)self + self->vt->delta);
     scale.q = VectorFromFloat(-1.0f);
     QW away = VectorSub(VectorScaleX(self->goal, scale.q), current);
     QW up = g_2a2dc0;

@@ -68,8 +68,8 @@ struct LASER {
     char pad64[0xE0 - 0x64];
     int fHasSo;
     LASERSO *pso;
-    char padE8[0x198 - 0xE8];
     int cbeam;
+    char padE8[0x198 - 0xE8];
     LASERBEAM *abeam;
 };
 

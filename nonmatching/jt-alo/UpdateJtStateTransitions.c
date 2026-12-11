@@ -13,7 +13,7 @@ s32 FSmaRetracted(s32);                             /* extern */
 s32 GetJtPower(void *);                             /* extern */
 M2C_UNK GetPathPosFromS(void *, void *, M2C_UNK, f32); /* extern */
 s32 GrfbtnJtGadget(void *, M2C_UNK);                /* extern */
-s32 GrfbtnVjoyPressedWithin(void *, M2C_UNK, M2C_UNK); /* extern */
+s32 GrfbtnVjoyPressedWithin(void *, M2C_UNK, f32); /* extern */
 M2C_UNK LoadRotateMatrixRad(s128 *, s128, f32, s128); /* extern */
 M2C_UNK PmatLoWorld(void *);                        /* extern */
 M2C_UNK PosLoWorld(void *);                         /* extern */

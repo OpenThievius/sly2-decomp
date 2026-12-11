@@ -11,7 +11,7 @@
 
 extern "C" {
 void func_001F4FB0(STEP *, XP *, int);
-void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, int, int, int, float, XP **);
+void PxpAdd(STEP *, GEOM *, GEOM *, QW, QW, int, int, int, float, XP **);
 extern float D_002C3C60[];
 extern float D_002C3C90;
 extern QW g_2a2da0;
@@ -54,7 +54,7 @@ extern "C" void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside)
             u32 word = VectorWordX(DotProduct(difference, *(QW *)&direction));
             scale = VectorHolderFromWord(word);
             *(QW *)&point = ScaleAddX(pxpdOther->pos, *(QW *)&direction, scale.m_q);
-            PxpAdd(&B_003DD490, pstep->pgeomHull, pxpdOther->pgeom, *(QW *)&point, *(QW *)&direction, 0xA, 0, 0, FloatFromWord(word), &pxp->pxpNext);
+            PxpAdd(pstep, pstep->pgeomHull, pxpdOther->pgeom, *(QW *)&point, *(QW *)&direction, 0xA, 0, 0, FloatFromWord(word), &pxp->pxpNext);
         }
     }
 }

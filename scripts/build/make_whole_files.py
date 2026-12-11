@@ -945,9 +945,16 @@ def insert_function(whole_text, address, source_text, source_is_c, language, wra
     text = whole_text[:marker.start()] + chunk + whole_text[marker.end():]
     added = [include for include in merge.includes if include not in known]
     if added:
-        last = None
-        for last in re.finditer(r'^#include[^\n]*\n', text, re.M):
-            pass
+        # after the file's last unconditional include: one inside `#if ... #endif` (a host-only block) would hide the new one from the build
+        last, depth = None, 0
+        for line in re.finditer(r'^[ \t]*#[ \t]*(if|ifdef|ifndef|endif|include)\b[^\n]*\n', text, re.M):
+            directive = line.group(1)
+            if directive.startswith('if'):
+                depth += 1
+            elif directive == 'endif':
+                depth = max(depth - 1, 0)
+            elif depth == 0:
+                last = line
         at = last.end() if last else re.match(r'(?:(?://[^\n]*|/\*.*?\*/)?\n)*', text, re.S).end()
         text = text[:at] + ''.join(include + '\n' for include in added) + text[at:]
     if not re.search(r'^[ \t]*INCLUDE_ASM\(', text, re.M):

@@ -20,8 +20,8 @@ extern "C" void CarryThrow_AdjustCameraGoal(CARRY *pcarry, char *pcam)
             float nback = -back;
             VectorHolder negativeOne = VectorHolderFromFloat(-1.0f);
             VectorHolder backward = VectorHolderFromFloat(nback);
-            scale.q = ScaleAddTwoX(pcarry->anchor, *camera, negativeOne.m_q, *(QW *)(axisBase + 0x10), backward.m_q);
             scale.v.z = 0;
+            scale.q = ScaleAddTwoX(pcarry->anchor, *camera, negativeOne.m_q, *(QW *)(axisBase + 0x10), backward.m_q);
             VectorHolder reach = VectorHolderFromWord(g_2c410c);
             float eps = 0.0001f;
             QW offset = scale.q;

@@ -18,7 +18,7 @@ Slot *func_002376D0(unsigned int);
 void func_00237B50(int);
 void func_00237BD8(void);
 void func_00237B80(void);
-int CreateSema(SemaParam *);
+int CreateSema(SemaParam *, int);
 int DeleteSema(int);
 int WaitSema(int);
 int SignalSema(int);
@@ -95,11 +95,11 @@ int sceIoctl(int handle, int command, void *argument) {
         param.initCount = 1;
         param.maxCount = 0;
         param.name = RO_002AAB28;
-        semaphore = CreateSema(&param);
+        semaphore = CreateSema(&param, command);
         packet->result = argument;
         packet->resultSize = 4;
         packet->semaphore = semaphore;
-        func_0023B170(request, 0x420);
+        func_0023B170(request, command);
         if ((int)func_002375E0(B_0044BD80, 5, 0, request, 0x420, B_0044B2C0, 4, 0, 0, 0) < 0) {
             DeleteSema(semaphore);
             func_00237B80();

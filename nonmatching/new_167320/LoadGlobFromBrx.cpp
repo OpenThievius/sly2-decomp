@@ -19,15 +19,8 @@ struct VIFS {
     char pad10[0x20];
 };
 
-#ifdef __mips__
-#define MAT_USABLE(pmat) ((pmat)->vtable->method((char *)(pmat) + (pmat)->vtable->offset))
 struct VTBL_16A000 { char pad[0x50]; short offset; short pad52; int (*method)(void *); };
-struct MAT_16A000 { char pad0[0xC]; VTBL_16A000 *vtable; char pad10[0x10]; int grf; char pad24[0x20]; int cqwDetach; int qwTo; };
-#else
-#include "mat.h"
-typedef MAT MAT_16A000;
-#define MAT_USABLE(pmat) ((pmat)->FUsable())
-#endif
+struct MAT_16A000 { char pad0[0xC]; VTBL_16A000 *vtable; char pad10[0x10]; int grf; char pad24[0x20]; int qw44; int qw48; };
 
 struct SHD_16A000 { char pad0[4]; u8 type; u8 grf; char pad6[2]; RGBA rgba; char padC[8]; u16 field14; char pad16[0xE]; u16 field24; char pad26[2]; MAT_16A000 *pmat; };
 
@@ -496,11 +489,11 @@ extern "C" void LoadGlobFromBrx(GLOBSET_16A000 *pglobset, GLOB_16A000 *pglob, GL
                 psm->pshd = PshdFromIndex(u80.aread[1]);
                 psm->grf = u80.aread[2];
                 MAT_16A000 *pmat = pglobi->pmat;
-                if (pmat != 0 && MAT_USABLE(pmat))
+                if (pmat != 0 && pmat->vtable->method((char *)pmat + pmat->vtable->offset))
                     psm->pmat = pglobi->pmat;
                 if (psm->pmat == 0) {
                     pmat = psm->pshd->pmat;
-                    if (pmat != 0 && MAT_USABLE(pmat))
+                    if (pmat != 0 && pmat->vtable->method((char *)pmat + pmat->vtable->offset))
                         psm->pmat = psm->pshd->pmat;
                 }
                 if (psm->pmat != 0) {
@@ -760,8 +753,8 @@ extern "C" void LoadGlobFromBrx(GLOBSET_16A000 *pglobset, GLOB_16A000 *pglob, GL
                 Align__4VIFSi(&l.vifs, 0);
                 AddDmaRefs__4DMASiP2QW(&l.vifsRefs, (int)(l.vifs.end - qwRefStart) >> 4, (void *)qwRefStart);
                 qwRefStart = l.vifs.end;
-                AddDmaCnt__4DMAS(&l.vifsRefs);
                 UnpackHelper__4VIFS3UPKiiPiPPUi(&l.vifsRefs, 0xF, psm->cvtx, pdesc->base + 1, 0, &psm->aiNormal);
+                AddDmaCnt__4DMAS(&l.vifsRefs);
                 if ((psm->grf & 2) && psm->pshd->type != 3)
                     UnpackHelper__4VIFS3UPKiiPiPPUi(&l.vifsRefs, 0xF, psm->cvtx, pdesc->base + 2, 0, &psm->aiNormal2);
                 if (cweight != 0 || psm->aiNormal2 != 0) {
@@ -798,7 +791,7 @@ extern "C" void LoadGlobFromBrx(GLOBSET_16A000 *pglobset, GLOB_16A000 *pglob, GL
                 SLE_16A000 *psle = (SLE_16A000 *)PvAllocSwClearImpl__Fi((ALLOCREQ *)&u80);
                 AppendSlEntry(&pglobi->pobj->sl, psle);
                 psle->cvtx = psm->cvtx;
-                psle->apos = (u32)(sptr)psm->apos;
+                psle->apos = (u32)psm->apos;
                 for (int iobj = 0; iobj < pglobi->pobj->count; iobj++) {
                     UnpackHelper__4VIFS3UPKiiPiPPUi(&l.vifs, 0xC, psm->cvtx, qwObj, 0, &psle->aptr[iobj]);
                     memset((void *)psle->aptr[iobj], 0, psm->cvtx << 4);
@@ -837,13 +830,13 @@ extern "C" void LoadGlobFromBrx(GLOBSET_16A000 *pglobset, GLOB_16A000 *pglob, GL
                             pbatch[2] = pbatch[1];
                             pbatch[3] = pbatch[2] + cvtxBatch;
                             pbatch[4] = pbatch[3] + cvtxBatch;
-                            pbatch[5] = (int)(sptr)(psm->aiNormal + ivtxBatch);
-                            pbatch[6] = (int)(sptr)(psm->aiNormal2 + ivtxBatch);
+                            pbatch[5] = (int)(psm->aiNormal + ivtxBatch);
+                            pbatch[6] = (int)(psm->aiNormal2 + ivtxBatch);
                             if (cweight != 0)
-                                pbatch[8] = (int)(sptr)(psm->aweightA + ivtxBatch);
+                                pbatch[8] = (int)(psm->aweightA + ivtxBatch);
                             else
                                 pbatch[8] = 0;
-                            pbatch[9] = (int)(sptr)(psm->aweightB + ivtxBatch);
+                            pbatch[9] = (int)(psm->aweightB + ivtxBatch);
                             ((float *)pbatch)[7] = psm->pshd->field14 * 0.000244140625f;
                             lb.apbatch[cbatch++] = pbatch;
                             AddVifStcycl__4VIFSii(&lb.uC0.s.vifsBatch, 1, 3);
@@ -1046,8 +1039,8 @@ extern "C" void LoadGlobFromBrx(GLOBSET_16A000 *pglobset, GLOB_16A000 *pglob, GL
         AddDmaRet__4DMAS(&l.vifsRefs);
         DMAS_DetachCopyPermanent(&l.vifs, &cqwDetach, &qwFrom, &qwTo);
         if (pglobi->pmat != 0) {
-            pglobi->pmat->cqwDetach = cqwDetach;
-            pglobi->pmat->qwTo = qwTo;
+            pglobi->pmat->qw44 = cqwDetach;
+            pglobi->pmat->qw48 = qwTo;
         }
         CopyGlobDmaChain(pglob, pglobi, (l.vifsRefs.end - l.vifsRefs.start) >> 4, l.vifsRefs.start, cqwDetach, qwTo, qwFrom);
         if (cbatch > 0) {
@@ -1093,11 +1086,11 @@ extern "C" void LoadGlobFromBrx(GLOBSET_16A000 *pglobset, GLOB_16A000 *pglob, GL
             for (int ism = 0; ism < acsm[isubglob]; ism++) {
                 psavedsm->cvtx = psm->cvtx;
                 psavedsm->grf = psm->grf;
-                psavedsm->apos = QwRelocated((u32)(sptr)psm->apos, cqwDetach << 4, qwFrom, qwTo);
-                psavedsm->ast = QwRelocated((u32)(sptr)psm->ast, cqwDetach << 4, qwFrom, qwTo);
-                psavedsm->auvl = QwRelocated((u32)(sptr)psm->auvl, cqwDetach << 4, qwFrom, qwTo);
-                psavedsm->alight = QwRelocated((u32)(sptr)psm->argbaLight, cqwDetach << 4, qwFrom, qwTo);
-                psavedsm->anormal = QwRelocated((u32)(sptr)psm->argbaNormal, cqwDetach << 4, qwFrom, qwTo);
+                psavedsm->apos = QwRelocated((u32)psm->apos, cqwDetach << 4, qwFrom, qwTo);
+                psavedsm->ast = QwRelocated((u32)psm->ast, cqwDetach << 4, qwFrom, qwTo);
+                psavedsm->auvl = QwRelocated((u32)psm->auvl, cqwDetach << 4, qwFrom, qwTo);
+                psavedsm->alight = QwRelocated((u32)psm->argbaLight, cqwDetach << 4, qwFrom, qwTo);
+                psavedsm->anormal = QwRelocated((u32)psm->argbaNormal, cqwDetach << 4, qwFrom, qwTo);
                 psavedsm->field1C = 0;
                 psm++;
                 psavedsm++;

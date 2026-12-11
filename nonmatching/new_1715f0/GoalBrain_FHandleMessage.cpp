@@ -99,11 +99,8 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, HIT *phit)
     case 9:
         if (!(GrficFromAlo((*(char **)(pgoal + 0x10)), phit->grftak) & 0x40)) {
             int hitA = *(int *)(*(char **)(pgoal + 0x10) + 0x350);
-            if (!(phit->grftak & hitA))
+            if (!(phit->grftak & hitA) || (*(int *)(*(char **)(pgoal + 0x18) + 0x5C) & hitA))
                 return 1;
-            if (*(int *)(*(char **)(pgoal + 0x18) + 0x5C) & hitA)
-                return 1;
-            break;
         }
         break;
     case 0xA:
@@ -128,11 +125,10 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, HIT *phit)
             GoalFlinch_SetState(child, 0);
             float tMin = g_2dded0 + D_002BE620;
             float tEnd = *(float *)(child + 0x58);
-            *(float *)(child + 0x58) = tEnd < tMin ? tMin : tEnd;
+            *(float *)(child + 0x58) = tMin < tEnd ? tEnd : tMin;
         } else {
+            *(int *)(*(char **)(pgoal + 0x10) + 0xE88) += phit->cDamage;
             char *g = *(char **)(pgoal + 0x10);
-            *(int *)(g + 0xE88) = *(int *)(g + 0xE88) + phit->cDamage;
-            g = *(char **)(pgoal + 0x10);
             if (*(int *)(g + 0xE88) <= 0) {
                 *(int *)(g + 0xE88) = *(int *)(g + 0xE84);
                 memset(&fr.cmd, 0, 0x70);
@@ -185,7 +181,7 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, HIT *phit)
             int kindRunning = *(int *)(pgoal + 0x30);
             if (kindRunning < 0xB) {
                 if (kindRunning >= 8) {
-                    if (FIsBasicDerivedFrom(phit->ploSource, 0x65) && (phit->grfhit & 0xB0))
+                    if (FIsBasicDerivedFrom(phit->ploSource, 0x65) && (flags & 0xB0))
                         flags |= 0x40;
                 }
             }
@@ -222,10 +218,10 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, HIT *phit)
                 if (*(int *)(g + 0x340) < 1) {
                     flags |= 0x20;
                 } else {
-                    *(int *)(g + 0x344) = *(int *)(g + 0x344) + phit->cDamage;
-                    g = *(char **)(pgoal + 0x10);
-                    if (*(int *)(g + 0x344) > 0) {
-                        ApplyAsegToHandle(0.0f, 1.0f, *(void **)(g + 0x348), g, 1, g + 0x34C);
+                    *(int *)(g + 0x344) += phit->cDamage;
+                    char *gNow = *(char **)(pgoal + 0x10);
+                    if (*(int *)(gNow + 0x344) > 0) {
+                        ApplyAsegToHandle(0.0f, 1.0f, *(void **)(gNow + 0x348), gNow, 1, gNow + 0x34C);
                         *(float *)(*(char **)(pgoal + 0x10) + 0x360) = g_2dded0;
                     } else {
                         flags |= 0x20;
@@ -233,9 +229,8 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, HIT *phit)
                 }
             }
             if (flags & 0xA0) {
+                *(int *)(*(char **)(pgoal + 0x10) + 0x344) = *(int *)(*(char **)(pgoal + 0x10) + 0x340);
                 char *g = *(char **)(pgoal + 0x10);
-                *(int *)(g + 0x344) = *(int *)(g + 0x340);
-                g = *(char **)(pgoal + 0x10);
                 int armor = *(int *)(g + 0x340);
                 int loss;
                 if (armor > 0)

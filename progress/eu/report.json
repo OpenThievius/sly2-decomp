@@ -1,13 +1,13 @@
 {
  "measures": {
-  "fuzzy_match_percent": 74.941425,
+  "fuzzy_match_percent": 75.165148,
   "total_code": "1247972",
-  "matched_code": "935248",
-  "matched_code_percent": 74.941425,
+  "matched_code": "938040",
+  "matched_code_percent": 75.165148,
   "total_data": "530628",
   "total_functions": 6306,
-  "matched_functions": 5774,
-  "matched_functions_percent": 91.56359,
+  "matched_functions": 5779,
+  "matched_functions_percent": 91.64288,
   "complete_code": "192704",
   "complete_code_percent": 15.441372,
   "total_units": 432,
@@ -31104,7 +31104,7 @@
     {
      "name": ".text",
      "size": "8508",
-     "fuzzy_match_percent": 20.780442,
+     "fuzzy_match_percent": 22.943112,
      "metadata": {}
     }
    ],
@@ -31112,7 +31112,7 @@
     {
      "name": "PosJtHangGrip",
      "size": "184",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "0"
     },
@@ -31210,14 +31210,14 @@
     ]
    },
    "measures": {
-    "fuzzy_match_percent": 20.780442,
+    "fuzzy_match_percent": 22.943112,
     "total_code": "8508",
-    "matched_code": "1768",
-    "matched_code_percent": 20.780442,
+    "matched_code": "1952",
+    "matched_code_percent": 22.943112,
     "matched_data_percent": 100.0,
     "total_functions": 13,
-    "matched_functions": 7,
-    "matched_functions_percent": 53.846154,
+    "matched_functions": 8,
+    "matched_functions_percent": 61.538462,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data_percent": 100.0,
@@ -31231,7 +31231,7 @@
     {
      "name": ".text",
      "size": "13828",
-     "fuzzy_match_percent": 49.175586,
+     "fuzzy_match_percent": 50.969048,
      "metadata": {}
     }
    ],
@@ -31393,7 +31393,7 @@
     {
      "name": "func_001991A0",
      "size": "248",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "20144"
     },
@@ -31414,14 +31414,14 @@
     ]
    },
    "measures": {
-    "fuzzy_match_percent": 49.175586,
+    "fuzzy_match_percent": 50.969048,
     "total_code": "13828",
-    "matched_code": "6800",
-    "matched_code_percent": 49.175586,
+    "matched_code": "7048",
+    "matched_code_percent": 50.969048,
     "matched_data_percent": 100.0,
     "total_functions": 24,
-    "matched_functions": 18,
-    "matched_functions_percent": 75.0,
+    "matched_functions": 19,
+    "matched_functions_percent": 79.166667,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data_percent": 100.0,
@@ -33421,7 +33421,7 @@
     {
      "name": ".text",
      "size": "17556",
-     "fuzzy_match_percent": 57.894737,
+     "fuzzy_match_percent": 66.712235,
      "metadata": {}
     }
    ],
@@ -33499,7 +33499,7 @@
     {
      "name": "func_001C9B08",
      "size": "1548",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2616"
     },
@@ -33961,14 +33961,14 @@
     ]
    },
    "measures": {
-    "fuzzy_match_percent": 57.894737,
+    "fuzzy_match_percent": 66.712235,
     "total_code": "17556",
-    "matched_code": "10164",
-    "matched_code_percent": 57.894737,
+    "matched_code": "11712",
+    "matched_code_percent": 66.712235,
     "matched_data_percent": 100.0,
     "total_functions": 75,
-    "matched_functions": 66,
-    "matched_functions_percent": 88.0,
+    "matched_functions": 67,
+    "matched_functions_percent": 89.333333,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data_percent": 100.0,
@@ -36418,7 +36418,7 @@
     {
      "name": ".text",
      "size": "2308",
-     "fuzzy_match_percent": 66.031196,
+     "fuzzy_match_percent": 83.015598,
      "metadata": {}
     }
    ],
@@ -36454,7 +36454,7 @@
     {
      "name": "HandleGadgetObjXps",
      "size": "392",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "424"
     },
@@ -36531,14 +36531,14 @@
     ]
    },
    "measures": {
-    "fuzzy_match_percent": 66.031196,
+    "fuzzy_match_percent": 83.015598,
     "total_code": "2308",
-    "matched_code": "1524",
-    "matched_code_percent": 66.031196,
+    "matched_code": "1916",
+    "matched_code_percent": 83.015598,
     "matched_data_percent": 100.0,
     "total_functions": 14,
-    "matched_functions": 12,
-    "matched_functions_percent": 85.714286,
+    "matched_functions": 13,
+    "matched_functions_percent": 92.857143,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data_percent": 100.0,
@@ -56154,7 +56154,7 @@
     {
      "name": ".text",
      "size": "6792",
-     "fuzzy_match_percent": 63.663133,
+     "fuzzy_match_percent": 69.846879,
      "metadata": {}
     }
    ],
@@ -56344,7 +56344,7 @@
     {
      "name": "SetDirAnimDirection",
      "size": "420",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4176"
     },
@@ -56477,14 +56477,14 @@
     ]
    },
    "measures": {
-    "fuzzy_match_percent": 63.663133,
+    "fuzzy_match_percent": 69.846879,
     "total_code": "6792",
-    "matched_code": "4324",
-    "matched_code_percent": 63.663133,
+    "matched_code": "4744",
+    "matched_code_percent": 69.846879,
     "matched_data_percent": 100.0,
     "total_functions": 44,
-    "matched_functions": 39,
-    "matched_functions_percent": 88.636364,
+    "matched_functions": 40,
+    "matched_functions_percent": 90.909091,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data_percent": 100.0,
@@ -60787,14 +60787,14 @@
    "id": "game",
    "name": "Game code",
    "measures": {
-    "fuzzy_match_percent": 74.646324,
+    "fuzzy_match_percent": 74.89952,
     "total_code": "1102704",
-    "matched_code": "823128",
-    "matched_code_percent": 74.646324,
+    "matched_code": "825920",
+    "matched_code_percent": 74.89952,
     "matched_data_percent": 100.0,
     "total_functions": 5776,
-    "matched_functions": 5339,
-    "matched_functions_percent": 92.434211,
+    "matched_functions": 5344,
+    "matched_functions_percent": 92.520776,
     "complete_code": "192704",
     "complete_code_percent": 17.475587,
     "complete_data_percent": 100.0,
@@ -60825,14 +60825,14 @@
    "id": "sly1",
    "name": "Sly 1 engine code",
    "measures": {
-    "fuzzy_match_percent": 74.518321,
+    "fuzzy_match_percent": 74.576943,
     "total_code": "716452",
-    "matched_code": "533888",
-    "matched_code_percent": 74.518321,
+    "matched_code": "534308",
+    "matched_code_percent": 74.576943,
     "matched_data_percent": 100.0,
     "total_functions": 3635,
-    "matched_functions": 3326,
-    "matched_functions_percent": 91.499312,
+    "matched_functions": 3327,
+    "matched_functions_percent": 91.526823,
     "complete_code": "142552",
     "complete_code_percent": 19.896937,
     "complete_data_percent": 100.0,
@@ -60844,14 +60844,14 @@
    "id": "new",
    "name": "Sly 2-only code",
    "measures": {
-    "fuzzy_match_percent": 74.883755,
+    "fuzzy_match_percent": 75.497861,
     "total_code": "386252",
-    "matched_code": "289240",
-    "matched_code_percent": 74.883755,
+    "matched_code": "291612",
+    "matched_code_percent": 75.497861,
     "matched_data_percent": 100.0,
     "total_functions": 2141,
-    "matched_functions": 2013,
-    "matched_functions_percent": 94.021485,
+    "matched_functions": 2017,
+    "matched_functions_percent": 94.208314,
     "complete_code": "50152",
     "complete_code_percent": 12.984269,
     "complete_data_percent": 100.0,
@@ -60939,14 +60939,14 @@
    "id": "player",
    "name": "Sly and guards",
    "measures": {
-    "fuzzy_match_percent": 59.969868,
+    "fuzzy_match_percent": 60.434953,
     "total_code": "183192",
-    "matched_code": "109860",
-    "matched_code_percent": 59.969868,
+    "matched_code": "110712",
+    "matched_code_percent": 60.434953,
     "matched_data_percent": 100.0,
     "total_functions": 807,
-    "matched_functions": 715,
-    "matched_functions_percent": 88.599752,
+    "matched_functions": 718,
+    "matched_functions_percent": 88.971499,
     "complete_code": "15056",
     "complete_code_percent": 8.2187,
     "complete_data_percent": 100.0,
@@ -60977,14 +60977,14 @@
    "id": "ui",
    "name": "UI, menus and saves",
    "measures": {
-    "fuzzy_match_percent": 71.085191,
+    "fuzzy_match_percent": 72.647893,
     "total_code": "124144",
-    "matched_code": "88248",
-    "matched_code_percent": 71.085191,
+    "matched_code": "90188",
+    "matched_code_percent": 72.647893,
     "matched_data_percent": 100.0,
     "total_functions": 499,
-    "matched_functions": 428,
-    "matched_functions_percent": 85.771543,
+    "matched_functions": 430,
+    "matched_functions_percent": 86.172345,
     "complete_code": "17668",
     "complete_code_percent": 14.23186,
     "complete_data_percent": 100.0,

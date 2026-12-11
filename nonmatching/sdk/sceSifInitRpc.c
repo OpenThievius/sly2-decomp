@@ -25,12 +25,15 @@ extern void func_00236E70(void);
 extern void func_00236FD8(void);
 extern void func_002371F8(void);
 extern int D_002C49F0;
-extern char B_00448E00[];
+typedef struct SifPacket { int word00; int word04; int word08; int word0C; } SifPacket;
+typedef struct SifBuffer { char header[0x40]; SifPacket packet; } SifBuffer;
+extern SifBuffer B_00448E00;
 extern char B_00449600[];
 extern char B_00449E00[];
 extern RpcServerState B_0044A600;
 
 void sceSifInitRpc(void) {
+    SifPacket* packet;
     func_00239450();
     if (D_002C49F0 != 0) {
         func_002394A0();
@@ -41,7 +44,7 @@ void sceSifInitRpc(void) {
     func_0023AAF0();
     func_00239450();
     B_0044A600.field00 = 1;
-    B_0044A600.field04 = (unsigned int)B_00448E00 | 0x20000000;
+    B_0044A600.field04 = (unsigned int)&B_00448E00 | 0x20000000;
     B_0044A600.field08 = 0x20;
     B_0044A600.field0C = 0;
     B_0044A600.field10 = 0;
@@ -58,8 +61,9 @@ void sceSifInitRpc(void) {
     if (sceSifGetReg(0x80000002) != 0) {
         return;
     }
-    *(int*)(B_00448E00 + 0x4C) = 1;
-    func_0023AFA8(0x80000002, B_00448E00 + 0x40, 0x10, 0, 0, 0);
+    packet = &B_00448E00.packet;
+    packet->word0C = 1;
+    func_0023AFA8(0x80000002, packet, 0x10, 0, 0, 0);
     while (func_0023AAC8(0) == 0) {
     }
     sceSifSetReg(0x80000002, 1);

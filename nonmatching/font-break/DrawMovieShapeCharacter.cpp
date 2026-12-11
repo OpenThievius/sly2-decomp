@@ -15,7 +15,7 @@ static inline void Skip(VIFS *pv, int n) { pv->p = pv->p + n; }
 static inline void Tail(VIFS *pv, char *tail)
 {
     int *to = (int *)(pv->p += 4);
-    *(int *)pv->p = 0x6C03C004;
+    *(short *)pv->p = 0x6C03C004;
     int *from = (int *)tail;
     int n = 8;
     do {
@@ -60,8 +60,8 @@ void DrawMovieShapeCharacter(SELF *self, PAIR *pair, TAIL *tail, int fade)
     }
     char *tag = g_2dea28.p;
     *(long *)tag = 0x10000000;
-    g_2dea28.p = g_2dea28.p + 0x10;
     *(int *)g_2dea28.p = 0x6C04C000;
+    g_2dea28.p = g_2dea28.p + 0x10;
     int *to = (int *)(g_2dea28.p += 4);
     int *from = (int *)&loc;
     int n = 0xC;

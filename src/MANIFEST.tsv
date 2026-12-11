@@ -2830,6 +2830,7 @@ address	name	size	file	whole_file	symbol	layer
 0X18F908	PostJtLoadSwing	76	stepcane-stephang/PostJtLoadSwing.cpp			game
 0X1904E0	AddJtHangBodyReaction	64	stephang/AddJtHangBodyReaction.cpp			game
 0X190BE0	GetJtHangHeading__FP2JTPf	120	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	GetJtHangHeading__FP2JTPf	game
+0X190C58	PosJtHangGrip	184	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	PosJtHangGrip	game
 0X190F38	StaticInitSlotheaps_190f38	308	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	StaticInitSlotheaps_190f38	game
 0X191070	StaticInitSlotheaps_190f38_thunk	32	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	StaticInitSlotheaps_190f38_thunk	game
 0X191090	InitAttach	100	new_190c58/InitAttach.cpp			game
@@ -2858,6 +2859,7 @@ address	name	size	file	whole_file	symbol	layer
 0X197370	StartJmpDirectionAseg	344	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	StartJmpDirectionAseg	game
 0X1974C8	PmqFirstOxaContact	52	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	PmqFirstOxaContact	game
 0X197500	UpdateJmpBodyState	2708	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	UpdateJmpBodyState	game
+0X1991A0	func_001991A0	248	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	func_001991A0	game
 0X199298	func_00199298	364	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	func_00199298	game
 0X199408	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	460	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	game
 0X19A400	FTimeJtJumpToTarget	160	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	FTimeJtJumpToTarget	game
@@ -3612,6 +3614,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1C9958	IcloneFromCloneId	12	new_1c90d0/MakeCloneId_file.cpp	new_1c90d0/MakeCloneId_file.cpp	IcloneFromCloneId	engine
 0X1C9968	OidFromCloneId	108	new_1c90d0/MakeCloneId_file.cpp	new_1c90d0/MakeCloneId_file.cpp	OidFromCloneId	engine
 0X1C99D8	PcnodeFindOrAddClonePath	300	new_1c90d0/MakeCloneId_file.cpp	new_1c90d0/MakeCloneId_file.cpp	PcnodeFindOrAddClonePath	engine
+0X1C9B08	func_001C9B08	1548	new_1c90d0/MakeCloneId_file.cpp	new_1c90d0/MakeCloneId_file.cpp	PvAllocSw_1C9B08	engine
 0X1CA308	ALO_SetCloneId	104	new_1c90d0/MakeCloneId_file.cpp	new_1c90d0/MakeCloneId_file.cpp	ALO_SetCloneId	engine
 0X1CA370	InstantiateClone	396	new_1c90d0/MakeCloneId_file.cpp	new_1c90d0/MakeCloneId_file.cpp	InstantiateClone	engine
 0X1CA500	InitCloneSets	648	new_1c90d0/MakeCloneId_file.cpp	new_1c90d0/MakeCloneId_file.cpp	InitCloneSets	engine
@@ -4803,6 +4806,7 @@ address	name	size	file	whole_file	symbol	layer
 0X20CA48	func_0020CA48	76	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	func_0020CA48	game
 0X20CA98	func_0020CA98	12	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	func_0020CA98	game
 0X20CAA8	HandleDirAnimMessage	128	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	HandleDirAnimMessage	game
+0X20CB28	SetDirAnimDirection	420	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	SetDirAnimDirection	game
 0X20CCD0	func_0020CCD0	308	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	func_0020CCD0	game
 0X20CE08	func_0020CE08	32	steprun-stream/steprun_stream_20ca48.cpp	steprun-stream/steprun_stream_20ca48.cpp	func_0020CE08	game
 0X20CE28	func_0020CE28	24	steprun-stream/fun_0020ce28.cpp			game
@@ -5104,6 +5108,7 @@ address	name	size	file	whole_file	symbol	layer
 0X224258	StickGadgetObj	132	new_2241d8/StickGadgetObj.cpp			game
 0X2242E0	FIgnoreGadgetObjIntersection	108	new_2241d8/FIgnoreGadgetObjIntersection.cpp			game
 0X224350	AdjustGadgetObjNewXp	48	new_2241d8/AdjustGadgetObjNewXp.cpp			game
+0X224380	HandleGadgetObjXps	392	new_2241d8/HandleGadgetObjXps.cpp			game
 0X224508	FGadgetObjAcceptsStick	136	new_2241d8/FGadgetObjAcceptsStick.cpp			game
 0X224590	FGadgetObjActive	36	new_2241d8/FGadgetObjActive.cpp			game
 0X2245B8	ReleaseGadgetObj	88	new_2241d8/ReleaseGadgetObj.cpp			game

@@ -7,8 +7,8 @@ int ClsgMergeAlsg(int count, void *a, int countNew, void *b, int max, void *dest
 }
 extern "C" int FFindCmClearInterval(float duMin, int cpso, SO **apso, QW posFrom, QW posTo, float *puFrom, float *puTo)
 {
-    CScope scope;
     char lsg[0x1800];
+    CScope scope;
     int clsg = 0;
     for (int ipso = 0; ipso < cpso; ipso++) {
         SO *pso = apso[ipso];

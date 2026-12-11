@@ -88,11 +88,11 @@ extern "C" void DrawMovieBitmapCharacter(DMC *pdmc, IN *pin, OUT *pout)
         pout->i4 = 0;
         DMAS *dma = &g_2dea28;
         unsigned *tag = dma->pb;
-        *(long *)tag = 0x10000000;
+        *(unsigned char *)tag = 0x10000000;
         dma->pb += 4;
         *dma->pb = 0x6C04C000;
-        dma->pb += 1;
         CopyWords((int *)dma->pb, (int *)&loc, 16);
+        dma->pb += 1;
         dma->pb += 0x10;
         AddUnpack(&g_2dea28, 0x6C03C004, (int *)pout, 12);
         DMAS *dma2 = &g_2dea28;
@@ -101,8 +101,8 @@ extern "C" void DrawMovieBitmapCharacter(DMC *pdmc, IN *pin, OUT *pout)
         if (pdmc->mode == 6) {
             SRC *ps = pdmc->psrc;
             count = ps->count;
-            src = ps->src;
             Align3(dma2);
+            src = ps->src;
         } else {
             count = pdmc->i1C;
             src = pdmc->p20;

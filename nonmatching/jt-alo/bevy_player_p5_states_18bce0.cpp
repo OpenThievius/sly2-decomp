@@ -13,7 +13,7 @@ void UpdateJtStand__FP2JT(char *);
 void UpdateJtHangPose(char *);
 void UpdateJtSurfaceWalk(char *);
 void UpdateJtRide(char *);
-void RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(char *, int, int, int, char *, float);
+void RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(char *, int, float, int, int, char *);
 int FMatchJtXmg(char *, char *, int);
 void EnsureAloSfx__FP3ALO(char *);
 int FIsBasicDerivedFrom(char *, int);
@@ -22,8 +22,8 @@ QW PosLoWorld(char *);
 void FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0(QW, QW, QW, QW, VECTOR *, float *, VECTOR *);
 void SetJtState(char *, int, int);
 void UpdateJtBalance(char *);
-extern int D_002BF3D4;
-extern int D_002BF3D8;
+extern unsigned int D_002BF3D4;
+extern unsigned int D_002BF3D8;
 extern float D_FLT_002BF3DC;
 }
 void bevy_player_p5_states_18bce0(char *jt)
@@ -74,8 +74,8 @@ void bevy_player_p5_states_18bce0(char *jt)
             if (*(int *)(jt + 0x19F0) != 0) {
                 char *first = jt + 0x1520;
                 char *second = jt + 0x1620;
-                RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(jt, *(int *)(jt + 0x19D8), *(int *)(jt + 0x19E0), *(int *)(jt + 0x19F0), first, D_FLT_002BF3DC);
-                RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(jt, *(int *)(jt + 0x19D4), *(int *)(jt + 0x19DC), *(int *)(jt + 0x19F4), second, D_FLT_002BF3DC);
+                RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(jt, *(int *)(jt + 0x19D8), D_FLT_002BF3DC, *(int *)(jt + 0x19E0), *(int *)(jt + 0x19F0), first);
+                RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(jt, *(int *)(jt + 0x19D4), D_FLT_002BF3DC, *(int *)(jt + 0x19DC), *(int *)(jt + 0x19F4), second);
                 FMatchJtXmg(jt, first, *(int *)(jt + 0x19F0));
                 FMatchJtXmg(jt, second, *(int *)(jt + 0x19F4));
             }
@@ -83,40 +83,38 @@ void bevy_player_p5_states_18bce0(char *jt)
         }
         EnsureAloSfx__FP3ALO(jt);
         if (*(int *)(jt + 0x18D8) == 0) {
-            char *target = *(char **)(jt + 0x1854);
-            bool ready = false;
-            if (FIsBasicDerivedFrom(target, 0xB) != 0) {
+            if (FIsBasicDerivedFrom(*(char **)(jt + 0x1854), 0xB) != 0) {
+                char *target = *(char **)(jt + 0x1854);
                 for (int index = 0; index < 3; index++)
                     FindCrvClosestPointFromS(target, ((QW *)(jt + 0x1890))[index], 0, &points[index], 0, 0, 0, *(float *)(jt + 0x1858));
-                ready = true;
-            } else if (FIsBasicDerivedFrom(*(char **)(jt + 0x1854), 0x13) != 0) {
+            } else {
+                if (FIsBasicDerivedFrom(*(char **)(jt + 0x1854), 0x13) == 0)
+                    goto done;
                 QW position = PosLoWorld(*(char **)(jt + 0x1854));
-                *(QW *)&points[0] = position;
                 *(QW *)&points[2] = position;
                 *(QW *)&points[1] = position;
-                ready = true;
+                *(QW *)&points[0] = position;
             }
-            if (ready) {
-                for (int index = 1; index < *(int *)(jt + 0x1880); index++) {
-                    FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0(((QW *)(jt + 0x1890))[index - 1], ((QW *)(jt + 0x1890))[index], *(QW *)&points[index - 1], *(QW *)&points[index], &scale.v, &tDistance, &other);
-                    if (tDistance < *(float *)(jt + 0x19AC)) {
-                        if (FIsBasicDerivedFrom(*(char **)(jt + 0x1854), 0x13) == 0) {
-                            *(char **)(jt + 0xF5C) = *(char **)(jt + 0x1854);
-                            *(float *)(jt + 0xF60) = *(float *)(jt + 0x1858);
-                            SetJtState(jt, 8, -1);
-                        } else {
-                            char *ride = *(char **)(jt + 0x1854);
-                            *(char **)(jt + 0x18C4) = ride;
-                            if (*(int *)(ride + 0x124) != 3)
-                                SetJtState(jt, 3, 1);
-                            else
-                                SetJtState(jt, 0x16, -1);
-                        }
-                        break;
+            for (int index = 1; index < *(int *)(jt + 0x1880); index++) {
+                FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0(((QW *)(jt + 0x1890))[index - 1], ((QW *)(jt + 0x1890))[index], *(QW *)&points[index - 1], *(QW *)&points[index], &scale.v, &tDistance, &other);
+                if (tDistance < *(float *)(jt + 0x19AC)) {
+                    if (FIsBasicDerivedFrom(*(char **)(jt + 0x1854), 0x13) != 0) {
+                        char *ride = *(char **)(jt + 0x1854);
+                        *(char **)(jt + 0x18C4) = ride;
+                        if (*(int *)(ride + 0x124) == 3)
+                            SetJtState(jt, 0x16, -1);
+                        else
+                            SetJtState(jt, 3, 1);
+                    } else {
+                        *(char **)(jt + 0xF5C) = *(char **)(jt + 0x1854);
+                        *(float *)(jt + 0xF60) = *(float *)(jt + 0x1858);
+                        SetJtState(jt, 8, -1);
                     }
+                    break;
                 }
             }
         }
+    done:
         UpdateJtBalance(jt);
     }
 }

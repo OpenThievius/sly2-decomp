@@ -47,9 +47,9 @@ void func_00140C88(char *, void *);
 QW func_0019F3F8(char *, char *, float);
 void func_00204F78(char *, int, int);
 extern char B_003DD490[];
-extern float D_FLT_002BF780[];
-extern float D_FLT_002BF798[];
-extern float D_FLT_002BF7A0;
+extern float D_002BF780[6];
+extern float D_002BF798[2];
+extern float D_002BF7A0[2];
 extern QW g_2a2db0;
 extern QW g_2a2dc0;
 extern QW g_2a2dd0;
@@ -67,6 +67,7 @@ void SetJmpBodyState(char *jmp, int jmpbs, void *param)
     VU_SCALE gravity;
     VU_SCALE velocity;
     VU_SCALE landing;
+    QW dtq;
 
     if (jmpbs == F(jmp, int, 0x1C))
         return;
@@ -264,11 +265,11 @@ void SetJmpBodyState(char *jmp, int jmpbs, void *param)
         break;
     case 19: {
         char *lo = F(jmp, char *, 0);
-        SetStepRadTarget(lo, F(lo, float, 0x1A8) - D_FLT_002BF780[F(jmp, int, 8)]);
+        SetStepRadTarget(lo, F(lo, float, 0x1A8) - D_002BF780[F(jmp, int, 8)]);
         F(jmp, int, 0x28) = 0;
         aseg = F(jmp, void *, 0x178);
         func_00140C88(F(jmp, char *, 0), F(jmp, void *, 0x1BC));
-        F(F(F(jmp, char *, 0x1BC), char *, 0x114), float, 4) = D_FLT_002BF798[0] * 0.5f + D_FLT_002BF798[1] * 0.5f;
+        F(F(F(jmp, char *, 0x1BC), char *, 0x114), float, 4) = D_002BF798[0] * 0.5f + D_002BF798[1] * 0.5f;
         void *sma = F(F(jmp, char *, 0), void *, 0x1D28);
         if (sma != 0)
             SetSmaGoal__FP3SMA3OID(sma, 0x5F7);
@@ -293,18 +294,18 @@ void SetJmpBodyState(char *jmp, int jmpbs, void *param)
             t = 0.0f;
             dt = 500.0f;
         }
-        target.q = func_0019F3F8(F(jmp, char *, 0), jmp + 0x1D0, D_FLT_002BF7A0);
+        target.q = func_0019F3F8(F(jmp, char *, 0), jmp + 0x1D0, D_002BF7A0[0]);
         dir.q = VectorSub(VectorFromQuad(target.q), origin.q);
         gravity.q = F(F(F(jmp, char *, 0), char *, 0xE8), QW, 0x80);
-        float dtSolve = DtSolveJumpLaunch(dir.q, gravity.q, 1000.0f, t, 1.0f, dt);
-        dt = dtSolve > D_FLT_002BF7A0 ? dtSolve : D_FLT_002BF7A0;
+        float dtSolve = DtSolveJumpLaunch(*(QW *)&dir.v, gravity.q, 1000.0f, t, 1.0f, dt);
+        dt = dtSolve > D_002BF7A0[0] ? dtSolve : D_002BF7A0[0];
         JT *jt = F(jmp, JT *, 0);
         temp.q = VectorFromFloat(dt);
-        QW dtq = temp.q;
+        dtq = temp.q;
         QW launch = ScaleByReciprocalX(dir.q, dtq);
         temp.q = VectorFromFloat(dt * -0.5f);
         velocity.q = ScaleAddX(launch, gravity.q, temp.q);
-        jt->Slot35(velocity.q);
+        jt->Slot35(*(QW *)&velocity.v);
         landing.q = ScaleAddX(velocity.q, gravity.q, dtq);
         t = g_2dded0 + dt;
         temp.q = dtq;

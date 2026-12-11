@@ -12,7 +12,7 @@ struct _m2c_stack_func_00235930 {
 };                                                  /* size = 0x80 */
 s32 __fixunsdfdi(s32);                              /* extern */
 s32 __muldf3(s32, s64);                             /* extern */
-s32 __subdf3(M2C_UNK, s32);                         /* extern */
+s32 __subdf3(f32, s32);                         /* extern */
 s32 dpcmp(s32, s64);                                /* extern */
 M2C_UNK func_002358A0(s32);                         /* extern */
 s32 func_002368C8(M2C_UNK (*)(s32, s32 *, M2C_UNK), s32, s32 *, M2C_UNK *); /* extern */
@@ -60,6 +60,6 @@ loop_13:
     } else {
         var_a3 = (M2C_UNK *)("e%d");
     }
-    return temp_s4 + func_002368C8(arg0, arg1, arg2, var_a3);
+    temp_s4 + func_002368C8(arg0, arg1, arg2, var_a3);
 }
 }

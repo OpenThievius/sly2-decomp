@@ -23,7 +23,7 @@ extern "C" int FUpdatableSaa__FP3SAA(void *);
 extern "C" void func_001A4AD8(void *, int, void *, void *);
 extern "C" int func_001BEE10(void *, int);
 extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned);
-extern "C" void __ml__FRC7MATRIX4T0(M4 *, const M4 &, const M4 &);
+extern "C" void __ml__FRC7MATRIX4T0(M4 *, const M4 &);
 extern "C" M4 mlval(const M4 &, const M4 &) __asm__("__ml__FRC7MATRIX4T0");
 extern "C" void InvertMatrix4Affine(M4 *, M4 *);
 extern "C" unsigned *OnGameLoad__FP4GAME(void);
@@ -39,10 +39,10 @@ static inline void DmaQuads(const void *psrc, int cqw)
         unsigned w1 = src[i + 1];
         unsigned w2 = src[i + 2];
         unsigned w3 = src[i + 3];
-        dst[i] = w0;
+        dst[i + 3] = w3;
         dst[i + 1] = w1;
         dst[i + 2] = w2;
-        dst[i + 3] = w3;
+        dst[i] = w0;
     }
     g_2dea28.cursor = g_2dea28.cursor + cqw * 4;
 }
@@ -82,7 +82,7 @@ extern "C" void func_00169198(char *pglobset, char *pso)
             memcpy(&matLocal, *(char **)(pglobi + 4) + 0x40, 0x40);
             char *pnode = *(char **)(pglobi + 8);
             if (pnode != 0) {
-                __ml__FRC7MATRIX4T0(&matTemp, matLocal, *(M4 *)pnode);
+                __ml__FRC7MATRIX4T0(&matTemp, matLocal);
                 memcpy(&matLocal, &matTemp, 0x40);
             }
             matGlob = matLocal;
@@ -122,7 +122,7 @@ extern "C" void func_00169198(char *pglobset, char *pso)
                 M4 &matTemp2 = *(M4 *)(fr + 0xF0);
                 char *ppose = *(char **)(pglobi + 0x18) + ipose * 0x50;
                 if (*(char **)(ppose + 0xC) != 0) {
-                    __ml__FRC7MATRIX4T0(&matTemp2, *(M4 *)(*(char **)(ppose + 0xC) + 0x40), *(M4 *)(ppose + 0x10));
+                    __ml__FRC7MATRIX4T0(&matTemp2, *(M4 *)(*(char **)(ppose + 0xC) + 0x40));
                     matPose = matTemp2;
                 } else {
                     matPose = *(M4 *)(ppose + 0x10);
@@ -140,7 +140,7 @@ extern "C" void func_00169198(char *pglobset, char *pso)
                 if (*(int *)(pvu + 0x14) != 0) {
                     M4 &matEntry = *(M4 *)(fr + 0xC0);
                     M4 &matTemp3 = *(M4 *)(fr + 0x130);
-                    __ml__FRC7MATRIX4T0(&matTemp3, matInverse, *(M4 *)(*(char **)(pvu + 0xC) + imat * 0x40 + 0x6F0));
+                    __ml__FRC7MATRIX4T0(&matTemp3, matInverse);
                     matEntry = matTemp3;
                     DmaWord(ivu | 0x6C04C000);
                     DmaQuads(&matEntry, 4);
@@ -148,8 +148,8 @@ extern "C" void func_00169198(char *pglobset, char *pso)
                 }
                 if (*(int *)(pvu + 0x18) != 0) {
                     DmaWord(ivu | 0x6C04C000);
-                    DmaQuads(*(char **)(pvu + 0xC) + imat * 0x40 + 0x7F0, 4);
                     ivu += 4;
+                    DmaQuads(*(char **)(pvu + 0xC) + imat * 0x40 + 0x7F0, 4);
                 }
             }
         }
@@ -161,7 +161,7 @@ extern "C" void func_00169198(char *pglobset, char *pso)
         DmaTag(0x60000000, 0);
         unsigned *prec = OnGameLoad__FP4GAME();
         prec[0] = ipassSo;
-        if (*(unsigned *)(pglobi + 0xC) & 0x400) {
+        if (*(unsigned char *)(pglobi + 0xC) & 0x400) {
             *(float *)&prec[1] = *(float *)(pglob + 4);
         } else {
             prec[1] = (unsigned)SquaredLength(posRelative);

@@ -242,7 +242,7 @@ extern "C" void JtbsChooseJtLanding(JMP_19B110 *pjmp, void *ploForce)
             float uHigh = UFromCrvS(pobj, SMaxCrv(pobj) - 50.0f);
             MinimizeRange(GMeasureJumpRail__FP3MJRf, &l.u.mjr, uKnot, uFirst, uLow, uHigh, &l.uRail, &l.g);
             if (pobj != ploForce) {
-                if (l.g >= D_002BF8E0)
+                if (D_002BF8E0 <= l.g)
                     continue;
                 l.g = GAdjustJtLandingScore(pjmp, pobj, l.g, D_002BF8E8);
                 if (gBest <= l.g)
@@ -257,10 +257,10 @@ extern "C" void JtbsChooseJtLanding(JMP_19B110 *pjmp, void *ploForce)
                 continue;
             pobjBest = pobj;
             gBest = l.g < gBest ? l.g : gBest;
-            uJump = l.uRail;
             jtbsBest = 10;
             l.posAimBest = l.posAim;
             l.vAimBest = l.vAim;
+            uJump = l.uRail;
             dtBest = l.dt;
             sJump = SFromCrvU(pobjBest, uJump);
         }

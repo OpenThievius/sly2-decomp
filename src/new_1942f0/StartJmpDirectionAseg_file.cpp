@@ -439,7 +439,27 @@ extern "C" void UpdateJmpBodyState(JMP *pjmp)
 
 INCLUDE_ASM(0X197F98);
 
-INCLUDE_ASM(0X1991A0);
+extern "C" void GetNormalVectors__FP6VECTORN30(QW, QW, QW, void *);
+
+extern QW g_2a2dc0;
+
+extern QW g_2a2db0;
+
+struct LEDGEHANG { QW posJt; QW posLedge; QW normalIn; QW side0; QW side1; };
+
+extern "C" void func_001991A0(JMP *pjmp)
+{
+    LEDGEHANG l;
+    if (pjmp->state != 0x11) return;
+    l.posJt = PosLoWorld(pjmp->pjt);
+    l.posLedge = ConvertXfPos(pjmp->psoEdge->pxf, 0, pjmp->posEdge);
+    union VU_SCALE { QW q; VECTOR v; } scale;
+    scale.q = VectorFromFloat(-1.0f);
+    l.normalIn = VectorScaleX(pjmp->dirEdge, scale.q);
+    GetNormalVectors__FP6VECTORN30(l.normalIn, g_2a2dc0, g_2a2db0, &l.side0);
+    l.posLedge = VectorSub(l.posLedge, TransformVector(pjmp->vecF0, l.normalIn, l.side0, l.side1));
+    pjmp->pjt->Slot82(7, pjmp->psoEdge->phost, l.posLedge, g_2a2db0, l.posJt);
+}
 
 struct MQROOT { u8 unknown_0x0[4]; SO *pinfo; };
 

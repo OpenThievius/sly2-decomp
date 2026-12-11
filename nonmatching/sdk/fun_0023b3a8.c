@@ -22,7 +22,7 @@ typedef struct TlbMap {
 extern TlbMap D_002C6098;
 int func_002369E0(const char *format, ...);
 void exit(int status);
-int RFU086_WaitEvnetFlag(int index, int word0, int word1, int word2, int word3);
+void RFU086_WaitEvnetFlag(int index, int word0, int word1, int word2, int word3);
 void WriteWiredRegister(u32 value);
 
 int func_0023B3A8(void)
@@ -34,8 +34,8 @@ int func_0023B3A8(void)
     func_002369E0("# TLB spad=0 kernel=1:%d default=%d:%d extended=%d:%d\n", D_002C6098.kernelCount - 1, D_002C6098.kernelCount,
                   D_002C6098.kernelCount + D_002C6098.defaultCount - 1, D_002C6098.kernelCount + D_002C6098.defaultCount,
                   D_002C6098.kernelCount + D_002C6098.defaultCount + D_002C6098.extendedCount - 1);
-    WriteWiredRegister(0);
     end = D_002C6098.kernelCount;
+    WriteWiredRegister(0);
     if (end > 0x30) {
         func_002369E0("# TLB over flow (1)");
         exit(1);

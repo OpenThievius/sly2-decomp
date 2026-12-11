@@ -6,9 +6,9 @@ typedef struct ExceptionEntry {
 } ExceptionEntry;
 
 typedef struct ExceptionTable {
-    ExceptionEntry entries[1];
     int header00;
     int header04;
+    ExceptionEntry entries[1];
 } ExceptionTable;
 
 typedef struct ExceptionHandler {
@@ -18,27 +18,28 @@ typedef struct ExceptionHandler {
 int find_exception_handler(unsigned int argument, ExceptionTable *table, ExceptionHandler *handler, int isEntry, int *pFound)
 {
     int result;
-    unsigned int key;
-    int index;
+    ExceptionEntry *base;
     ExceptionEntry *entry;
+    int index;
 
     *pFound = 1;
     if (table == 0)
         return result;
     result = index = 0;
+    base = table->entries;
     if (isEntry != 0) {
         ExceptionEntry *cursor = (ExceptionEntry *)argument;
-        index = ((int)cursor - (int)table->entries) >> 4;
-        key = cursor->second - 1;
-        if (table->entries[index].first != 0xFFFFFFFF)
+        index = cursor - base;
+        argument = cursor->second - 1;
+        if (base[index].first != 0xFFFFFFFF)
             index++;
     } else {
-        key = argument - 1;
+        argument = argument - 1;
     }
-    for (entry = &table->entries[index]; entry->first != 0xFFFFFFFF; entry++) {
-        if (key < entry->first)
+    for (entry = &base[index]; entry->first != 0xFFFFFFFF; entry++) {
+        if (argument < entry->first)
             continue;
-        if (key >= entry->second)
+        if (argument >= entry->second)
             continue;
         if (entry->handlerArg == 0) {
             if (result == 0)

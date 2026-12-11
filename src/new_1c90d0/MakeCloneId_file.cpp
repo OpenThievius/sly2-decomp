@@ -16,6 +16,7 @@
 #include "xfm.h"
 #include "phys.h"
 #include "include_asm.h"
+#include "ploarray.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" char B_003DD490[];
@@ -56,7 +57,6 @@ extern "C" s32 OidFromCloneId(s32 cloneid) {
     CLONESET *set = &B_003E1398[IsetFromCloneId_1C9968(cloneid)];
     return set->aoidClone[IcloneFromCloneId_1C9968(cloneid)];
 }
-
 
 struct CNODE {
     int cloneid;
@@ -127,7 +127,197 @@ again:
     return pcnode;
 }
 
-INCLUDE_ASM(0X1C9B08);
+extern "C" int S32Read__18CBinaryInputStream(void *);
+
+extern "C" int S8Read__18CBinaryInputStream(void *);
+
+extern "C" int S16Read__18CBinaryInputStream(void *);
+
+extern "C" unsigned U32Read__18CBinaryInputStream(void *);
+
+extern "C" unsigned U16Read__18CBinaryInputStream(void *);
+
+extern "C" unsigned U8Read__18CBinaryInputStream(void *);
+
+extern "C" XF *PxfFromRef(int, void *, int);
+
+extern "C" void CBinaryInputStream_ReadMatrix4(void *, MATRIX4 *);
+
+extern "C" void CBinaryInputStream_Skip(void *, int);
+
+extern "C" void CBinaryInputStream_Read_thunk(void *, int, void *);
+
+extern "C" int func_001CB770(SW *, int);
+
+extern "C" int MakeCloneId(int, int);
+
+extern "C" CLONEPOOL *PloNew(int, void *, int, int);
+
+extern "C" void InvalidateXfmMatWorld(XFM *);
+
+extern "C" void SetLoGrfzon(LO *, unsigned);
+
+extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+
+extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
+
+extern "C" CFrame *PframeFromSpliceBlock(SW *, int, LO *);
+
+extern "C" void CFramePtr_Assign(void *, CFrame *);
+
+extern "C" void CFrame_AddParent(CFrame *, CFrame *);
+
+extern "C" int FIsBasicDerivedFrom(void *, int);
+
+extern "C" void LoadOptionsFromBrx__FPvP18CBinaryInputStream(void *, void *);
+
+extern "C" void InitStackImpl__Fv(void);
+
+extern "C" void FreeStackImpl__Fv(void);
+
+extern "C" void InitPloarray(PLOARRAY *);
+
+extern "C" void InstantiateClone(SW *, int, void *, XF *, int, MATRIX4 *, PLOARRAY *);
+
+extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *, int, int *);
+
+extern "C" void CploFindSwObjects(SW *, int, int, int, SCOPE *, int, LO **);
+
+extern "C" void func_0022D670(XF *);
+
+extern "C" void func_0022D698(XF *);
+
+extern "C" void LoadSwObjectsFromBrx(void *, void *, PLOARRAY *);
+
+static inline void *PvAllocSwClear_1C9B08(int cb)
+{
+    ALLOCREQ req;
+    req.cb = cb;
+    req.cbAlign = 0x10;
+    return PvAllocSwClearImpl__Fi(&req);
+}
+
+static inline void *PvAllocSw_1C9B08(int cb)
+{
+    ALLOCREQ req;
+    req.cb = cb;
+    req.cbAlign = 0x10;
+    return PvAllocSwImpl__Fi(&req);
+}
+
+extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int isplice, void *pbis, CPloSink *psink)
+{
+    MATRIX4 mat;
+    int idSet = S32Read__18CBinaryInputStream(pbis);
+    int kind = S8Read__18CBinaryInputStream(pbis);
+    XF *pxf = PxfFromRef(S16Read__18CBinaryInputStream(pbis), paloParent, 0);
+    CBinaryInputStream_ReadMatrix4(pbis, &mat);
+    unsigned grfzon = U32Read__18CBinaryInputStream(pbis);
+    int iset = func_001CB770(psw, idSet);
+    int cloneid = MakeCloneId(iset, psw->acloneset[iset].icloneFree);
+    int fNew = 0;
+    if (kind == 1 || (kind == -1 && psw->acloneset[iset].field_0x60 != 0))
+        fNew = 1;
+    if (fNew) {
+        CLONEPOOL *ploNew = PloNew(cid, paloParent, oid, -1);
+        CLONEPOOL *plo = ploNew;
+        ploNew->pxf = pxf;
+        ploNew->matLocal = mat;
+        InvalidateXfmMatWorld(ploNew);
+        SetLoGrfzon(plo, grfzon);
+        CLONESET *set = &psw->acloneset[iset];
+        plo->set = set;
+        int cpalo = set->cpalo;
+        if (cpalo > 0)
+            plo->radius = set->apalo[cpalo * set->cclone - 1]->radius;
+        plo->coption = U8Read__18CBinaryInputStream(pbis);
+        plo->aoption = (CLONEOPTION *)PvAllocSwClear_1C9B08(plo->coption * 0x18);
+        for (int ioption = 0; ioption < plo->coption; ioption++) {
+            CLONEOPTION *poption = &plo->aoption[ioption];
+            poption->kind = S32Read__18CBinaryInputStream(pbis);
+            poption->cid = S16Read__18CBinaryInputStream(pbis);
+            int iblock = S16Read__18CBinaryInputStream(pbis);
+            if (iblock != -1)
+                poption->pframe = PframeFromSpliceBlock(psw, iblock, 0);
+            if (poption->kind == 5) {
+                CFramePtr_Assign(plo, poption->pframe);
+                int cb = U16Read__18CBinaryInputStream(pbis);
+                if (!FIsBasicDerivedFrom(plo, poption->cid))
+                    CBinaryInputStream_Skip(pbis, cb);
+                else
+                    LoadOptionsFromBrx__FPvP18CBinaryInputStream(plo, pbis);
+            } else {
+                poption->cb = U16Read__18CBinaryInputStream(pbis);
+                poption->pv = PvAllocSw_1C9B08(poption->cb);
+                CBinaryInputStream_Read_thunk(pbis, poption->cb, poption->pv);
+            }
+        }
+        int cbSkip = S32Read__18CBinaryInputStream(pbis);
+        S16Read__18CBinaryInputStream(pbis);
+        CBinaryInputStream_Skip(pbis, cbSkip - 2);
+        if (psink)
+            psink->Append(1, (LO **)&plo);
+    } else {
+    if (!psink)
+        InitStackImpl__Fv();
+    PLOARRAY ploarrayClone;
+    PLOARRAY ploarrayLoaded;
+    InitPloarray(&ploarrayClone);
+    InstantiateClone(psw, iset, paloParent, pxf, oid, &mat, &ploarrayClone);
+    for (int iplo = 0; iplo < ploarrayClone.cplo; iplo++) {
+        LO *plo = ploarrayClone.aplo[iplo];
+        if (!(plo->grfo & ((unsigned long)0x8000 << 43)))
+            SetLoGrfzon(plo, grfzon);
+    }
+    SCOPE *pcnode = PcnodeFindOrAddClonePath(psw->pscopeDefault, 1, &cloneid);
+    int cpatch = U8Read__18CBinaryInputStream(pbis);
+    {
+        for (int ipatch = 0; ipatch < cpatch; ipatch++) {
+            LO *ploTarget = 0;
+            int oidTarget = S32Read__18CBinaryInputStream(pbis);
+            int cidTarget = S16Read__18CBinaryInputStream(pbis);
+            if ((unsigned)(oidTarget - 5) < 2) {
+                if (ploarrayClone.cplo > 0)
+                    ploTarget = ploarrayClone.aplo[0];
+            } else {
+                CploFindSwObjects(psw, 0xA05, oidTarget, 0, pcnode, 1, &ploTarget);
+            }
+            if (ploTarget && !FIsBasicDerivedFrom(ploTarget, cidTarget))
+                ploTarget = 0;
+            int iblock = S16Read__18CBinaryInputStream(pbis);
+            if (ploTarget && iblock != -1) {
+                CFrame *pframe = PframeFromSpliceBlock(psw, iblock, ploTarget);
+                if (ploTarget->pframe)
+                    CFrame_AddParent(pframe, ploTarget->pframe);
+                CFramePtr_Assign(ploTarget, pframe);
+            }
+            int cb = U16Read__18CBinaryInputStream(pbis);
+            if (ploTarget)
+                LoadOptionsFromBrx__FPvP18CBinaryInputStream(ploTarget, pbis);
+            else
+                CBinaryInputStream_Skip(pbis, cb);
+        }
+    }
+    InitPloarray(&ploarrayLoaded);
+    S32Read__18CBinaryInputStream(pbis);
+    func_0022D670(pxf);
+    LoadSwObjectsFromBrx(paloParent, pbis, &ploarrayLoaded);
+    func_0022D698(pxf);
+    for (int iplo = 0; iplo < ploarrayLoaded.cplo; iplo++) {
+        LO *plo = ploarrayLoaded.aplo[iplo];
+        plo->SetCloneId(cloneid, 1);
+        plo->Slot37(&mat);
+        if (!(plo->grfo & ((unsigned long)0x8000 << 43)))
+            SetLoGrfzon(plo, grfzon);
+    }
+    if (!psink) {
+        FreeStackImpl__Fv();
+    } else {
+        psink->Append(ploarrayClone.cplo, ploarrayClone.aplo);
+        psink->Append(ploarrayLoaded.cplo, ploarrayLoaded.aplo);
+    }
+}
+}
 
 INCLUDE_ASM(0X1CA118);
 
@@ -493,7 +683,6 @@ void UnlockLeaseOfPlo(CLONEPOOL *pool, LO *plo) {
     if (lease) lease->pinned = 0;
 }
 
-extern "C" void SetLoGrfzon(void *, unsigned char);
 // the byte at 0x2D of the other object is byte 5 of its grfo
 extern "C" void func_001CB4E0(LO *self, LO *other)
 {
@@ -559,7 +748,6 @@ extern "C" CLONEPOOL *PpoolFromLoClone(LO *self) {
         lease += clone_index - set->icloneFree;
     return lease->ppool;
 }
-
 
 struct ROOT_1CB6D8 { LO *plo; };
 extern "C" void ReleaseLease(CLONEPOOL *, CLONELEASE *);

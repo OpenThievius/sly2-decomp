@@ -57,14 +57,14 @@ public:
 
 extern "C" {
 QW ConvertAloPos(void *ploFrom, void *ploTo, QW pos);
-void __as__6VECTORG9VU_VECTOR(void *, QW);
+s32 __as__6VECTORG9VU_VECTOR(void *, QW);
 MATRIX4 InvertMatrix4Affine(MATRIX4 *pmat);
 void InitPlaneFromNormalPos(VECTOR *pplane, QW normal, QW pos);
 void *memset(void *, int, unsigned int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *pbsp, BSP *pbspMax, QW pos, float radius, s32 *pcbspLeft, BSP **ppbspNext);
-int ClsgClipEdgeToBsp(BSP *pbsp, BSP *pbspMax, QW pos0, QW pos1, int clsgMax, LSG *alsg);
-QW TransformPlane(MATRIX4 *pmat, QW plane);
+int ClsgClipEdgeToBsp(VEHICLE *, BSP *pbspMax, QW pos0, QW pos1, int clsgMax, LSG *alsg);
+QW TransformPlane(VEHICLE *, QW plane);
 void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, int, int, int, float, void **);
 QW *func_002564C0(QW *);
 extern SW B_003DD490;
@@ -199,7 +199,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
             posProbe = BlendX(QuadFromFloat(sRadius), D_002C2150[4], scale.q, g_2a2dc0);
         }
         QW posNext = TransformPoint(posProbe, matWheel.row[0], matWheel.row[1], matWheel.row[2], matWheel.row[3]);
-        int clsg = ClsgClipEdgeToBsp(pbspNext, (BSP *)0x7FFFFFFF, posPrev, posNext, 16, alsg);
+        int clsg = ClsgClipEdgeToBsp(pvehicle, (BSP *)0x7FFFFFFF, posPrev, posNext, 16, alsg);
         LSG *plsg = alsg;
         for (int ilsg = 0; ilsg < clsg; ilsg++, plsg++) {
             if (plsg->aiface[0] != 0) {
@@ -260,7 +260,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
                 break;
             }
             VU_QUAD planeLocal;
-            planeLocal.q = TransformPlane(&matInverse, pcross->apsurf[1 - ipass]->plane);
+            planeLocal.q = TransformPlane(pvehicle, pcross->apsurf[1 - ipass]->plane);
             if (planeLocal.v.z < 0.0f)
                 continue;
             float gSlope = -planeLocal.v.x / planeLocal.v.z;

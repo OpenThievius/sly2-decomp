@@ -7,8 +7,8 @@ extern "C" void ClosestPointOnSegment(QW pos, QW posA, QW posB, QW *pclosest, fl
     QW offset = VectorSub(pos, posA);
     QW squares = SquaredLength(edge);
     QW products = DotProduct(offset, edge);
-    float numerator = LaneX(products);
-    float denominator = LaneX(squares);
+    float numerator = LaneXMoved(products);
+    float denominator = LaneXMoved(squares);
     float u = numerator / denominator;
     float zero = 0.0f;
     float one = 1.0f;
@@ -21,8 +21,9 @@ extern "C" void ClosestPointOnSegment(QW pos, QW posA, QW posB, QW *pclosest, fl
     if (pclosest != 0 || pdist != 0) {
         VectorHolder scale = VectorHolderFromFloat(u);
         QW closest = ScaleAddX(posA, edge, scale.m_q);
+        QW general = GeneralFromVector(closest);
         if (pclosest != 0)
-            *pclosest = GeneralFromVector(closest);
+            *pclosest = general;
         if (pdist != 0)
             *(u32 *)pdist = VectorWordX(SqrtX(SquaredLength(VectorSub(pos, closest))));
     }

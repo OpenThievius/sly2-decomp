@@ -97,16 +97,23 @@ extern "C" void UpdateJtActivePipe(JTPIPE *pjtpipe)
 
     GetPathPosFromS(func_001E6728(pjtpipe->pipe, pjtpipe->s + 50.0f), pjtpipe->pipe, &l.pos0, 0);
     GetPathPosFromS(func_001E6728(pjtpipe->pipe, pjtpipe->s - 50.0f), pjtpipe->pipe, &l.pos1, 0);
-    QW tangent = NormalizeOr(VectorSub(l.pos0, l.pos1), g_2a2dc0);
+    QW fallback = g_2a2dc0;
+    QW difference = VectorSub(l.pos0, l.pos1);
+    QW length = SqrtX(SquaredLength(difference));
+    if (LaneX(length) < 0.0001f)
+        length = fallback;
+    else
+        length = ScaleByReciprocalX(difference, length);
+    QW tangent = length;
     {
         float half = 0.5f;
         float z = LaneZ(tangent);
         float zero = 0.0f;
         if (half < __builtin_fabsf(z)) {
             if (zero < z) {
-                if (pjtpipe->fReverse != 0) goto turn;
+                if (pjtpipe->fReverse != 0) { SetJtPipeState(pjtpipe, 4); return; }
             } else {
-                if (pjtpipe->fReverse == 0) goto turn;
+                if (pjtpipe->fReverse == 0) { SetJtPipeState(pjtpipe, 4); return; }
             }
         }
     }
@@ -116,7 +123,7 @@ extern "C" void UpdateJtActivePipe(JTPIPE *pjtpipe)
             if (pjtpipe->fReverse != 0) {
                 float low = -0.3f;
                 float zz = LaneZInGeneralRegister(tangent);
-                if (low < zz) goto turn;
+                if (low < zz) { SetJtPipeState(pjtpipe, 4); return; }
             }
         }
         float low2 = -0.4f;
@@ -124,21 +131,16 @@ extern "C" void UpdateJtActivePipe(JTPIPE *pjtpipe)
             if (pjtpipe->fReverse == 0) {
                 float high2 = 0.3f;
                 float zz = LaneZInGeneralRegister(tangent);
-                if (zz < high2) goto turn;
+                if (zz < high2) { SetJtPipeState(pjtpipe, 4); return; }
             }
         }
     }
-    if (0) {
-turn:
-        SetJtPipeState(pjtpipe, 4);
-        return;
-    }
     {
-    float sStick = *(float *)((char *)pjoy + 0x1C);
     QW screen = bevy_player_p14_1c4768(pjoy, VectorSub(l.pos0, l.pos1));
-    float joyy = *(float *)((char *)pjoy + 0x14);
     float joyx = *(float *)((char *)pjoy + 0x10);
-    QW stick = JoinLowDoublewords(0.0f, InterleaveLowWords(joyy, joyx));
+    float joyy = *(float *)((char *)pjoy + 0x14);
+    QW stick = VectorFromFloats3(joyx, joyy, 0.0f);
+    float sStick = *(float *)((char *)pjoy + 0x1C);
     float zero = 0.0f;
     l.stick = stick;
     float gAlong = LaneX(DotProduct(screen, stick));

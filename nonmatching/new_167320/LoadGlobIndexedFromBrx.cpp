@@ -24,7 +24,7 @@ void EndDmaCnt__4DMAS(void *);
 void AddDmaRet__4DMAS(void *);
 void DMAS_DetachCopyPermanent(void *, void *, void *, void *);
 SHD *PshdFromIndex(int);
-int func_001EC688(SHD *, int, int, void *);
+int func_001EC688(SHD *, int, GLOBI *, void *);
 float func_002599D8(VECTOR *);
 float func_002599E0(VECTOR *);
 float func_002599E8(VECTOR *);
@@ -106,8 +106,8 @@ extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOB *pglob, GLOBI *pglobi, GLO
             VECTOR *apos = (VECTOR *)PvAllocStack(cpos * sizeof(VECTOR));
             for (int ipos = 0; ipos < cpos; ipos++)
                 pbis->ReadVector(&apos[ipos]);
-            int cweight = pglob->cweight < 4 ? pglob->cweight : 4;
             unsigned char *aweight;
+            int cweight = pglob->cweight < 4 ? pglob->cweight : 4;
             if (pglob->cweight != 0) {
                 for (int slot = 0; slot < 4; slot++)
                     punpack->aweight[slot] = pglob->base + pbis->U8Read() * 4;
@@ -124,7 +124,7 @@ extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOB *pglob, GLOBI *pglobi, GLO
             int cursor = base;
             for (int ishd = 0; ishd < pshd->cpass; ishd++) {
                 punpack->ashd[ishd] = cursor;
-                cursor += func_001EC688(pshd, ishd, cursor, vifs);
+                cursor += func_001EC688(pshd, ishd, pglobi, vifs);
             }
             cursor++;
             punpack->w[8] = cursor;

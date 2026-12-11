@@ -26,10 +26,10 @@ extern "C" void FillDzgDz(char *pdzs, int arg1, char *arg2, char *pgroup)
     request.cbAlign = 0x10;
     QW *pdifference = (QW *)PvAllocStackImpl__Fi(&request);
     *(QW **)(pgroup + 0x54) = pdifference;
-    for (int index = 0; index < *(int *)(pdzs + 0x50); pdifference++, index++) {
+    for (int index = 0; index < *(int *)(pdzs + 0x50); index++, pdifference++) {
         char *pentry = *(char **)(*(char **)(pdzs + 0x54) + index * 4);
         QW *pout = pair;
-        for (slot = 1; slot >= 0; slot--, pout++, pentry += 0x40) {
+        for (slot = 1; slot >= 0; pout++, slot--, pentry += 0x40) {
             char *pnode = *(char **)(pentry + 8);
             char *pcontext;
             if (pnode != 0 && (pnode == *(char **)(pnodes + 8) ? (pcontext = pgroup, 1) : (pnode == *(char **)(pnodes + 0x48) ? (pcontext = pgroup + 0x20, 1) : 0))) {

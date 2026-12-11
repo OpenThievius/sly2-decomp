@@ -135,8 +135,8 @@ block_29:
             var_s1 += var_a5_2;
             var_v0_2 = var_a3_2 & 0x80000000;
         }
-        var_a5_2 = var_a5_2 >> 1;
         var_a3_2 *= 2;
+        var_a5_2 = var_a5_2 >> 1;
         var_a2_3 += var_a2_3 + (var_v0_2 >> 0x1F);
     } while (var_a5_2 != 0);
     var_a3_3 = var_s1 >> 1;

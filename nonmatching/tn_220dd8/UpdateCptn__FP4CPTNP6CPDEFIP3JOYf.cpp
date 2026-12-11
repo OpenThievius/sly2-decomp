@@ -628,8 +628,8 @@ done:
         float gDamp = pcptn->ptnfn->gDamp * D_002C426C * g_2dded0.dt + 1.0f;
         float gSpring = pcptn->ptnfn->gSpring * D_002C4270 * g_2dded0.dt;
         pcptn->vrad = gDamp * pcptn->vrad + (radEye - pcptn->rad) * gSpring;
-        pcptn->vtilt = gDamp * pcptn->vtilt + (panLook - pcptn->dradSpring) * gSpring;
         radEye = pcptn->rad + pcptn->vrad * g_2dded0.dt;
+        pcptn->vtilt = gDamp * pcptn->vtilt + (panLook - pcptn->dradSpring) * gSpring;
         panLook = pcptn->dradSpring + pcptn->vtilt * g_2dded0.dt;
     }
     dposT.q = SetVectorSphere__FP6VECTORfff(panEye, tiltEye, radEye);

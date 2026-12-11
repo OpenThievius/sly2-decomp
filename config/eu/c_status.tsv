@@ -2830,6 +2830,7 @@ us_address	name	other_address	pair	score	addresses
 0x18F908	PostJtLoadSwing	0X18F890	identical	0	ok
 0x1904E0	AddJtHangBodyReaction	0X190468	same	0	ok
 0x190BE0	GetJtHangHeading__FP2JTPf	0X190B68	same	0	ok
+0x190C58	PosJtHangGrip	0X190BE0	same	0	ok
 0x190F38	StaticInitSlotheaps_190f38	0X190EC0	same	0	ok
 0x191070	StaticInitSlotheaps_190f38_thunk	0X190FF8	same	0	ok
 0x191090	InitAttach	0X191018	same	0	ok
@@ -2858,6 +2859,7 @@ us_address	name	other_address	pair	score	addresses
 0x197370	StartJmpDirectionAseg	0X1972F8	same	0	ok
 0x1974C8	PmqFirstOxaContact	0X197450	identical	0	ok
 0x197500	UpdateJmpBodyState	0X197488	same	0	ok
+0x1991A0	func_001991A0	0X199128	same	0	ok
 0x199298	func_00199298	0X199220	same	0	ok
 0x199408	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	0X199390	same	0	ok
 0x19A400	FTimeJtJumpToTarget	0X19A388	identical	0	ok
@@ -3612,6 +3614,7 @@ us_address	name	other_address	pair	score	addresses
 0x1C9958	IcloneFromCloneId	0X1C9BC8	gap	0	ok
 0x1C9968	OidFromCloneId	0X1C9BD8	same	0	ok
 0x1C99D8	PcnodeFindOrAddClonePath	0X1C9C48	same	0	ok
+0x1C9B08	func_001C9B08	0X1C9D78	same	0	ok
 0x1CA308	ALO_SetCloneId	0X1CA578	same	0	ok
 0x1CA370	InstantiateClone	0X1CA5E0	same	0	ok
 0x1CA500	InitCloneSets	0X1CA770	same	0	ok
@@ -4803,6 +4806,7 @@ us_address	name	other_address	pair	score	addresses
 0x20CA48	func_0020CA48	0X20D208	same	0	ok
 0x20CA98	func_0020CA98	0X20D258	gap	0	ok
 0x20CAA8	HandleDirAnimMessage	0X20D268	identical	0	ok
+0x20CB28	SetDirAnimDirection	0X20D2E8	same	0	ok
 0x20CCD0	func_0020CCD0	0X20D490	same	0	ok
 0x20CE08	func_0020CE08	0X20D5C8	same	0	ok
 0x20CE28	func_0020CE28	0X20D5E8	identical	0	ok
@@ -5104,6 +5108,7 @@ us_address	name	other_address	pair	score	addresses
 0x224258	StickGadgetObj	0X224A78	same	0	ok
 0x2242E0	FIgnoreGadgetObjIntersection	0X224B00	same	0	ok
 0x224350	AdjustGadgetObjNewXp	0X224B70	same	0	ok
+0x224380	HandleGadgetObjXps	0X224BA0	same	0	ok
 0x224508	FGadgetObjAcceptsStick	0X224D28	same	0	ok
 0x224590	FGadgetObjActive	0X224DB0	identical	0	ok
 0x2245B8	ReleaseGadgetObj	0X224DD8	identical	0	ok

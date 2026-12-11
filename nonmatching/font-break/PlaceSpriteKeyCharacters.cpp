@@ -29,8 +29,8 @@ struct TMP {
 struct FRAME { AFF xf; P16 outAdd, outMul, s40, s50; TMP tmp; };
 extern "C" void ClearSle(void *);
 extern "C" void CombineColorTransforms(RGBA4 *, RGBA4 *, RGBA4 *, RGBA4 *, RGBA4 *, RGBA4 *);
-extern "C" void func_00215850(MOVIECHAR *, SLOT *, float, AFF *, RGBA4 *, RGBA4 *);
-extern "C" void func_00215730(MOVIECHAR *, SLOT *, AFF *, RGBA4 *, RGBA4 *);
+extern "C" void func_00215850(float, MOVIECHAR *, SLOT *, AFF *, RGBA4 *, RGBA4 *);
+extern "C" void func_00215730(void);
 extern "C" void func_002158C0(MOVIECHAR *, SLOT *);
 float GLimitLm(LM *, float);
 
@@ -66,8 +66,8 @@ extern "C" void PlaceSpriteKeyCharacters(float tKey, float gAdvance, LABEL *labe
             fr.s50.v = slot->rgbaMulFrom = pcolor->mul;
         }
         slot->pxfFrom = &pplace->xf;
-        slot->pxfTo = 0;
         slot->tFrom = pkey->t;
+        slot->pxfTo = 0;
         slot->tTo = 0.0f;
         if (pplace->fTween != 0) {
             int ikeyNext = ikey + 1;
@@ -150,21 +150,21 @@ extern "C" void PlaceSpriteKeyCharacters(float tKey, float gAdvance, LABEL *labe
             if (pcharOld == 0) {
                 fr.tmp.v.c.t0 = fr.outAdd.v;
                 fr.tmp.v.c.t1 = fr.outMul.v;
-                func_00215730(pcharNew, slot, &fr.xf, &fr.tmp.v.c.t0, &fr.tmp.v.c.t1);
+                func_00215730();
             } else if (pcharOld->id == idChar) {
                 fr.tmp.v.c.t0 = fr.outAdd.v;
                 fr.tmp.v.c.t1 = fr.outMul.v;
-                func_00215850(pcharOld, slot, gAdvance, &fr.xf, &fr.tmp.v.c.t0, &fr.tmp.v.c.t1);
+                func_00215850(gAdvance, pcharOld, slot, &fr.xf, &fr.tmp.v.c.t0, &fr.tmp.v.c.t1);
             } else {
                 func_002158C0(pcharOld, slot);
                 fr.tmp.v.c.t0 = fr.outAdd.v;
                 fr.tmp.v.c.t1 = fr.outMul.v;
-                func_00215730(pcharNew, slot, &fr.xf, &fr.tmp.v.c.t0, &fr.tmp.v.c.t1);
+                func_00215730();
             }
         } else {
             fr.tmp.v.c.t0 = fr.outAdd.v;
             fr.tmp.v.c.t1 = fr.outMul.v;
-            func_00215850(slot->pchar, slot, gAdvance, &fr.xf, &fr.tmp.v.c.t0, &fr.tmp.v.c.t1);
+            func_00215850(gAdvance, slot->pchar, slot, &fr.xf, &fr.tmp.v.c.t0, &fr.tmp.v.c.t1);
         }
         slot->tUpdated = tKey;
         slot->xf = fr.xf;

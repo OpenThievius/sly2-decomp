@@ -6,7 +6,7 @@ struct GEOMSURF { QW normal; u8 unknown_0x10[0xC]; s32 iposVertex; };
 struct GEOMMESH { s32 cposVertex; QW *aposVertex; s32 csurf; GEOMSURF *asurf; s32 field_0x10; s32 field_0x14; };
 extern "C" {
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-void InitPlaneFromNormalPos(GEOMSURF *, QW, QW);
+void InitPlaneFromNormalPos(GEOMSURF *, QW);
 }
 static inline ALLOCREQ *Aligned(ALLOCREQ *request)
 {
@@ -31,11 +31,11 @@ extern "C" void CloneGeom(GEOMMESH *source, MATRIX4 *pmat, GEOMMESH *clone)
             *pvertex = TransformPoint(*pvertex, mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
         }
         for (int index = 0; index < clone->csurf; index++) {
-            GEOMSURF *psurf = &clone->asurf[index];
+            GEOMSURF *psurf = (__typeof__(&(clone->asurf)[0]))((index) * sizeof((clone->asurf)[0]) + (unsigned)(clone->asurf));
             QW *prow = mat.row;
             QW rotated = TransformVector(psurf->normal, prow[0], prow[1], prow[2]);
             QW unit = ScaleByReciprocalX(rotated, SqrtX(SquaredLength(rotated)));
-            InitPlaneFromNormalPos(psurf, GeneralFromVector(unit), clone->aposVertex[psurf->iposVertex]);
+            InitPlaneFromNormalPos(psurf, GeneralFromVector(unit));
         }
     }
 }

@@ -19,7 +19,7 @@ float SRandNearCrv(CRV *pcrv, float s, float ds)
         float sCenter;
         if (s < ds) {
             sCenter = ds;
-        } else if (sMax - ds < s) {
+        } else if (sMax - s > ds) {
             sCenter = sMax - ds;
         } else {
             sCenter = s;

@@ -20,7 +20,7 @@ static inline void Tail(VIFS *pv, char *tail)
 }
 static inline void Full(VIFS *pv, char *src, int *flagp)
 {
-    *(int *)(pv->p) = 0x6C04C000;
+    *(short *)(pv->p) = 0x6C04C000;
     int *from = (int *)src;
     int *to = (int *)(pv->p += 4);
     *flagp &= 2;
@@ -45,8 +45,8 @@ static inline void Half(VIFS *pv, char *src, int *flagp)
         n -= 4;
         int w0 = from[0]; int w1 = from[1]; int w2 = from[2]; int w3 = from[3];
         from += 4;
-        to += 4;
         to[0] = w0; to[1] = w1; to[2] = w2; to[3] = w3;
+        to += 4;
     } while (n >= 0);
     pv->p = pv->p + 0x10;
 }
