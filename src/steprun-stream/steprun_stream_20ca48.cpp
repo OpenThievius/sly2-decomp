@@ -6,15 +6,17 @@
 #include "m2c_macros.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "alo.h"
+#include "asega.h"
 
-extern "C" s32 ApplyAsegToHandle(s32, s32, s32, s32, f32, f32);
+extern "C" void ApplyAsegToHandle(ASEG *, ALO *, int, ASEGA **, float, float);
 
 struct FlagObject;
 extern "C" s32 func_0020CA98(struct FlagObject *);
 
 extern "C" void func_0020CA48(s32 arg0) {
     if (func_0020CA98((struct FlagObject *)arg0) == 0) {
-        ApplyAsegToHandle(0, 0, 0, 0x24 + arg0, 0.0f, 1.0f);
+        ApplyAsegToHandle(0, 0, 0, (ASEGA **)(0x24 + arg0), 0.0f, 1.0f);
     }
 }
 
@@ -78,15 +80,13 @@ extern "C" void HandleDirAnimMessage(DirAnim *object, s32 message, LoMessage *ar
     HandleLoMessage(object, message, arguments);
 }
 
-struct ASEGA_HANDLE { u8 unknown_0x0[0x14]; void *paseg; };
-
-struct DIRCHOICE { void *paseg; u8 unknown_0x4[0xC]; QW direction; float word; u8 unknown_0x24[0xC]; };
+struct DIRCHOICE { ASEG *paseg; u8 unknown_0x4[0xC]; QW direction; float word; u8 unknown_0x24[0xC]; };
 
 struct DIRANIM {
     u8 unknown_0x0[0x10];
     QW direction;
-    u32 root;
-    ASEGA_HANDLE *phandle;
+    ALO *proot;
+    ASEGA *phandle;
     DIRCHOICE *achoice;
     DIRCHOICE *pchoice;
     u32 grfapl;
@@ -94,7 +94,7 @@ struct DIRANIM {
     int fSecondary;
 };
 
-extern "C" float *PeaFindAsegLabel(void *, int);
+extern "C" float *PeaFindAsegLabel(ASEG *, int);
 
 extern "C" void SubscribeLoObject(void *, void *);
 
@@ -129,7 +129,7 @@ extern "C" void SetDirAnimDirection(DIRANIM *pdiranim, QW direction)
         if (pbest != pdiranim->pchoice) {
             float label = 0.0f;
             float *plabel;
-            void *paseg;
+            ASEG *paseg;
             int oid;
             if (pdiranim->fPrimary != 0) {
                 paseg = pbest->paseg;
@@ -141,7 +141,7 @@ extern "C" void SetDirAnimDirection(DIRANIM *pdiranim, QW direction)
             plabel = PeaFindAsegLabel(paseg, oid);
             if (plabel != 0)
                 label = *plabel;
-            ApplyAsegToHandle((s32)pbest->paseg, pdiranim->root, pdiranim->grfapl, (s32)&pdiranim->phandle, label, 1.0f);
+            ApplyAsegToHandle(pbest->paseg, pdiranim->proot, pdiranim->grfapl, &pdiranim->phandle, label, 1.0f);
             SubscribeLoObject(pdiranim->phandle, pdiranim);
             pdiranim->pchoice = pbest;
         }
