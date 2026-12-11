@@ -338,8 +338,8 @@ candidates = {}
 skipped = {}  # address -> why a matched function never became a candidate (written to skipped.tsv, read by check_unit.py)
 manifest_addresses = set()
 retargeted = set()  # addresses whose object keeps its rodata out of the image (retarget_rodata)  # address -> (object path, undefined names)
-for line in list(open(os.path.join('src', 'MANIFEST.tsv')))[1:]:
-    address_text, name, size, file, whole_file = (line.rstrip('\n').split('\t') + [''])[:5]
+for row in tables.read_tsv(os.path.join('src', 'MANIFEST.tsv')):
+    address_text, name, size, file, whole_file = row['address'], row['name'], row['size'], row['file'], row.get('whole_file') or ''
     address = int(address_text, 16)
     manifest_addresses.add(address)
     if whole_file:  # its whole file is its only source: no object of its own

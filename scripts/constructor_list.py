@@ -73,9 +73,8 @@ def read_calls(address_names):
 def read_sources():
     """{function name: text of src/ file that holds it} from src/MANIFEST.tsv (the whole file when the function is inside one)."""
     held = {}
-    with open(os.path.join(ROOT, 'src', 'MANIFEST.tsv'), encoding='utf-8') as handle:
-        for row in csv.DictReader(handle, delimiter='\t'):
-            held[row['name']] = row['whole_file'] or row['file']
+    for row in tables.read_tsv(os.path.join(ROOT, 'src', 'MANIFEST.tsv')):
+        held[row['name']] = row['whole_file'] or row['file']
     return held
 
 

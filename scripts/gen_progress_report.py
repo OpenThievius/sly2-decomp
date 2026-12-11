@@ -26,6 +26,8 @@ TEXT_END = 0x259DF0
 
 sys.path.insert(0, os.path.join(ROOT, 'scripts', 'build'))
 from asm_units import read_units  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import tables  # noqa: E402
 _, units = read_units('build/splat')
 addresses = [(function['address'], function['name']) for function in units]
 unit_of = {function['address']: function['unit'] for function in units}
@@ -34,11 +36,10 @@ modules = {}
 for row in csv.DictReader(open('config/recovered/modules.tsv'), delimiter='\t'):
     modules[int(row['sly2_entry'], 16)] = row['module']
 swapped = {int(line.split('\t')[0], 16) for line in open('config/us/swapped.tsv')}
-matched = {int(line.split('\t')[0], 16) for line in list(open('src/MANIFEST.tsv'))[1:]}
+matched = {int(row['address'], 16) for row in tables.read_tsv('src/MANIFEST.tsv')}
 
-drafts = {int(line.split('\t')[0], 16) for line in list(open('nonmatching/MANIFEST.tsv'))[1:]} if os.path.exists('nonmatching/MANIFEST.tsv') else set()
+drafts = {int(row['address'], 16) for row in tables.read_tsv('nonmatching/MANIFEST.tsv')}
 
-sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import classify_blockers  # noqa: E402
 blockers = classify_blockers.names()
 functions = []

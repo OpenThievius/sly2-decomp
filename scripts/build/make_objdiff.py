@@ -91,13 +91,14 @@ def run(command):
     if result.returncode:
         sys.exit(' '.join(command[:3]) + ' failed: ' + result.stderr.strip())
 
-manifest = {int(line.split('\t')[0], 16): line.rstrip('\n').split('\t')[3] for line in list(open('src/MANIFEST.tsv'))[1:]}
+matched_rows = tables.read_tsv('src/MANIFEST.tsv')
+manifest = {int(row['address'], 16): row['file'] for row in matched_rows}
 # a function inside a whole file (src/MANIFEST.tsv `whole_file`) is read from that file's object: start of the range + symbol offset
 whole_start = {file: start for start, _, file in whole_files()}
-in_whole = {address: (row[4], whole_start[row[4]]) for address, row in
-            ((int(line.split('\t')[0], 16), line.rstrip('\n').split('\t') + [''] * 2) for line in list(open('src/MANIFEST.tsv'))[1:]) if row[4] in whole_start}
-drafts = {int(line.split('\t')[0], 16): line.rstrip('\n').split('\t')[3] for line in list(open('nonmatching/MANIFEST.tsv'))[1:]} if os.path.exists('nonmatching/MANIFEST.tsv') else {}
-manifest_size = {int(line.split('\t')[0], 16): int(line.split('\t')[2]) for line in list(open('src/MANIFEST.tsv'))[1:]}
+in_whole = {int(row['address'], 16): (row['whole_file'], whole_start[row['whole_file']]) for row in matched_rows
+            if (row.get('whole_file') or '') in whole_start}
+drafts = {int(row['address'], 16): row['file'] for row in tables.read_tsv('nonmatching/MANIFEST.tsv')}
+manifest_size = {int(row['address'], 16): int(row['size']) for row in matched_rows}
 
 def unit_source(unit):
     """The unit's assembly from asm_units' chunks (cut at the matched functions' bounds), each function with a `.size` of its own."""

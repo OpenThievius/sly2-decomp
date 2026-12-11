@@ -161,7 +161,7 @@ def write_bridge(bridge, path=None):
 def check(arguments):
     """The problems of the committed PAL data, empty when it is current."""
     problems = []
-    manifest = {int(row['address'], 16): row['name'] for row in csv.DictReader(open(os.path.join(LAB, 'src', 'MANIFEST.tsv'), encoding='utf-8'), delimiter='\t')}
+    manifest = {int(row['address'], 16): row['name'] for row in tables.read_tsv(os.path.join(LAB, 'src', 'MANIFEST.tsv'))}
     us_names = us_symbol_names()
     if us_names is not None and make_bridge(arguments.status, us_names) != read_bridge():
         problems.append(f'{os.path.relpath(bridge_path(), LAB)} is not what config/us/symbol_addrs.txt gives: run `make pal`')

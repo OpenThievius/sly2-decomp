@@ -24,6 +24,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # scripts/: tables
+import tables  # noqa: E402
 import permute  # noqa: E402
 from progress import Progress  # noqa: E402
 import search_guard  # noqa: E402
@@ -488,7 +490,7 @@ def batch(arguments):
     rows = list(csv.DictReader(open(os.path.join(LAB, 'data', 'matching', 'functions.tsv'), encoding='utf-8'), delimiter='\t'))
     pool = []
     if arguments.manifest:  # the current scores of nonmatching/MANIFEST.tsv instead of the registry's best
-        for row in csv.DictReader(open(os.path.join(LAB, 'nonmatching', 'MANIFEST.tsv'), encoding='utf-8'), delimiter='\t'):
+        for row in tables.read_tsv(os.path.join(LAB, 'nonmatching', 'MANIFEST.tsv')):
             path = os.path.join(LAB, 'data', 'matching', 'src', 'fn', f'{int(row["address"], 16):06X}.cpp')
             if arguments.min_score <= int(row['score']) <= arguments.max_score and os.path.exists(path) and not search_guard.skipped(int(row['address'], 16)):
                 pool.append((int(row['score']), f"0x{int(row['address'], 16):06X}", path))
