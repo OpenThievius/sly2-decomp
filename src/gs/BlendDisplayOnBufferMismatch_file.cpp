@@ -631,7 +631,9 @@ struct GSB;
 
 int FBuildUploadBitmapGifs(int, GSB *, GIFS *);
 
-struct SFRAME { int a; QW *pqw; int pad[2]; };
+/* The Splice stack frame: its constructor writes nothing (it calls InitStackImpl); the declared copy constructor makes it a
+   BLKmode aggregate in g++ 2.95, which takes the 16-byte stack slot retail gives it (docs/contributing/exceptions.md "Frames"). */
+struct SFRAME { int a; QW *pqw; SFRAME() {} SFRAME(const SFRAME &); };
 
 extern int B_003DCF98;
 

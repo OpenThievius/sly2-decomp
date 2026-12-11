@@ -1,6 +1,8 @@
 #include "sly2.h"
 #include "job.h"
-struct CRefX { int tagk; int n; int pad[2]; };
+/* The reference cell, 8 bytes: the declared copy constructor makes it a BLKmode aggregate in g++ 2.95 (a 16-byte stack slot,
+   returned through memory) as in retail (docs/contributing/exceptions.md "Frames"). */
+struct CRefX { int tagk; int n; CRefX() {} CRefX(const CRefX &); };
 #include "sw.h"
 struct CTaskHold {
     JOB *pother;

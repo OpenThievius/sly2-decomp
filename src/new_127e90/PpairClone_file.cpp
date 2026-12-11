@@ -9,7 +9,9 @@ struct Frame;
 
 struct Pair { int cref; int pad4; char ref[8]; Pair *next; };
 
-struct HP { Pair *p; int pad[3]; };
+/* A counted handle: the declared copy constructor makes it a BLKmode aggregate in g++ 2.95, so it takes a 16-byte stack slot
+   of its own as in retail (docs/contributing/exceptions.md "Frames"). */
+struct HP { Pair *p; HP() {} HP(const HP &); };
 
 extern "C" Pair *PpairNew(void);
 

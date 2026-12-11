@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "lo.h"
-struct REF { int tagk; void *pv; int pad[2]; };
+/* The reference cell, 8 bytes: the declared copy constructor makes it a BLKmode aggregate in g++ 2.95 (a 16-byte stack slot,
+   returned through memory) as in retail (docs/contributing/exceptions.md "Frames"). */
+struct REF { int tagk; void *pv; REF() {} REF(const REF &); };
 struct ROW { QW q; };
 struct MAT3 { union { QW aq[3]; int an[12]; }; };
 struct HMETHOD;

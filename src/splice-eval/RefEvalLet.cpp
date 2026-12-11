@@ -4,7 +4,7 @@ struct P { int pad0; int pad4; int tagk; union { P *pv; int symid; }; P *next; }
 struct CFrame { int refs; };
 extern "C" void CFrame_DeletingDestructor(CFrame *, int);
 struct CFramePtr {
-    CFrame *p; int pad[3];
+    CFrame *p;
     ~CFramePtr() {
         CFrame *pf = p;
         if (pf != 0) {
