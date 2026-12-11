@@ -9,6 +9,7 @@
 #include "include_asm.h"
 #include "ps2inline.h"
 #include "vu0class.h"
+#include "bspzone.h"
 
 INCLUDE_ASM(0X118668);
 
@@ -189,8 +190,6 @@ struct BSPN { BSPN *neg; BSPN *pos; char *psurf; };
 
 struct GEOM { int cbsp; int cbspFull; int pad; BSPN *absn; };
 
-struct BSPC { int pad[3]; int *plane; };
-
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
 extern "C" char D_002BBAF0[];
@@ -209,7 +208,7 @@ void CloneBspc(GEOM *src, BSPC *srcBspc, GEOM *dst, BSPC *dstBspc)
         if (s->psurf == D_002BBAF0)
             d->psurf = s->psurf;
         else
-            d->psurf = (char *)dstBspc->plane + (s->psurf - (char *)srcBspc->plane);
+            d->psurf = (char *)dstBspc->pcbsp + (s->psurf - (char *)srcBspc->pcbsp);
         d->neg = s->neg == 0 ? 0 : (BSPN *)((char *)dst->absn + ((char *)s->neg - (char *)src->absn));
         d->pos = s->pos == 0 ? 0 : (BSPN *)((char *)dst->absn + ((char *)s->pos - (char *)src->absn));
     }
