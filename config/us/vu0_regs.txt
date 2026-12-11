@@ -169,3 +169,5 @@
 0x19FC30
 0x2149D8
 0x118668
+0x1C9940  # MakeCloneId_file: 0x1C9B08 needs the flag with the shared types, and the file does not reproduce with -fmove-all-movables
+0x1C9B08  # func_001C9B08 inside MakeCloneId_file (0x1C9940): the function address and the file start are both looked up
