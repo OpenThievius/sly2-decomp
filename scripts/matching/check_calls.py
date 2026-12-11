@@ -23,6 +23,10 @@ import argparse
 import collections
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check_source import strip_comments  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PROTOTYPE = re.compile(r'(?:^|[;{}\n])\s*(?:extern\s+"C"\s+)?(?:static\s+|inline\s+|virtual\s+)*'
@@ -34,9 +38,6 @@ SCALARS = {'char', 'u8', 's8', 'int', 's32', 'u32', 'unsigned', 'short', 's16', 
 RAW = {'char', 'u8', 's8', 'int', 's32', 'u32'}
 
 
-def strip_comments(text):
-    text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.S)
-    return re.sub(r'//[^\n]*', ' ', text)
 
 
 def arity(parameters, c_file=False):
