@@ -179,7 +179,7 @@ another project and not measured here are marked *unverified*.
   gives the right count and worse scheduling.
 - **A shared-header change needs a clean rebuild, not a `PASS`.** After adding `struct BL` to `sly.h`, ChooseJtSweepTarget (its own local `BL`) stopped compiling
   while `make elf` still printed `PASS: reconstructed image matches retail`: the failed unit fell back to a stale object or to the original assembly, and the
-  usual greps for "error" never matched 2.95's `redefinition of ...`. After touching `include/*.h`: `ninja -t clean`, `make elf`, and grep the log for `FAILED`;
+  usual greps for "error" never matched 2.95's `redefinition of ...`. After touching `include/*.h`: `.venv/bin/ninja -f build/build.ninja -t clean`, `make elf`, and grep the log for `FAILED`;
   before adding a type name to a header, `grep -rn "struct NAME" src include` for local definitions (use the shared one and its fields instead).
 
 ## 7. Domain facts

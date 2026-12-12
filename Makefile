@@ -16,7 +16,7 @@ export PROGRESS ?= 1
 elf: ## Split the executable, rebuild it from asm and check it byte for byte (the gate)
 	.venv/bin/python configure.py --split
 	mkdir -p build/image
-	.venv/bin/ninja -k 0 pieces units
+	.venv/bin/ninja -f build/build.ninja -k 0 pieces units
 	.venv/bin/python scripts/build/link_image.py
 	.venv/bin/python scripts/build/pack_elf.py
 	.venv/bin/python scripts/verify_image.py build/image/image.bin
@@ -24,7 +24,7 @@ elf: ## Split the executable, rebuild it from asm and check it byte for byte (th
 
 objdiff: ## After `make elf`: objdiff.json, the objects it compares (matched functions and the non-matching sources) and progress/us/report.json
 	.venv/bin/python configure.py
-	.venv/bin/ninja -k 0 nonmatching
+	.venv/bin/ninja -f build/build.ninja -k 0 nonmatching
 	.venv/bin/python scripts/build/make_objdiff.py
 
 MIN ?= 1
