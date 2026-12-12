@@ -904,7 +904,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	220	matched	bsp/CloneBspc_file.cpp	0		vu		same	engine
 0x119090	PcgtPointInCbsp	340	matched	bsp/CloneBspc_file.cpp	0		vu		same	engine
 0x1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	284	matched	bsp/CloneBspc_file.cpp	0				same	engine
-0x119308	BuildPlane	136	draft	bsp-crout/BuildPlane.cpp	2		vu			engine
+0x119308	BuildPlane	132	matched	bsp/CloneBspc_file.cpp	0		vu		identical	engine
 0x119390	InitPlaneFromNormalPos	48	blocker			vu				engine
 0x1193C0	SetPlane	12	matched	bsp/CloneBspc_file.cpp	0				gap	engine
 0x1193D0	func_001193D0	8	blocker			remnant				engine
@@ -1572,7 +1572,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1356E8	CalcBentleyBombTarget	212	matched	bbmark-blend/CalcBentleyBombTarget.cpp	0				same	game
 0x1357C0	ThrowBentleyBomb	232	matched	bbmark-blend/ThrowBentleyBomb.cpp	0				same	game
 0x1358A8	GetBentleyCpdefi	152	matched	bbmark-blend/GetBentleyCpdefi.c	0				same	game
-0x135940	PresetBentleyAccel	264	draft	bbmark-blend/PresetBentleyAccel.cpp	6		vu			game
+0x135940	PresetBentleyAccel	264	matched	bbmark-blend/PresetBentleyAccel.cpp	0		vu		same	game
 0x135A48	AdjustBentleyNewXp	144	matched	bbmark-blend/AdjustBentleyNewXp.cpp	0				same	game
 0x135AD8	HandleBentleyMessage	324	matched	bbmark-blend/HandleBentleyMessage.cpp	0				same	game
 0x135C20	SetBentleyMode	232	matched	bbmark-blend/SetBentleyMode.cpp	0				same	game

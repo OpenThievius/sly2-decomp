@@ -307,6 +307,31 @@ static inline QW GeneralFromVector(QW vector)
     return general;
 }
 
+/* mfc1 of a float into a holder: the twin of VectorHolderLoadWord for a value retail has in an FP register (mfc1 straight into the general
+   register the holder lives in, then its stack home across a call). "=*r" hides the letter from regclass as in VectorHolderLoadWord, so the
+   holder keeps the VU class its users give it. One instruction (ruled 2026-12-12, docs/contributing/exceptions.md): PresetBentleyAccel
+   0x135940 (the scale -D_FLT_002BC990 read by a vmulx after the call) and AccelSoTowardPosSpring 0x1F5E10 */
+static inline VectorHolder VectorHolderMoveFloat(float value)
+{
+    VectorHolder holder;
+    asm("mfc1 %0, %1" : "=*r"(holder.m_q) : "f"(value));
+    return holder;
+}
+
+/* DotProduct of x, y and z and the qmfc2.ni of its lane x in one helper (an ACC chain stays one helper, as for DotProduct): the product is
+   stored as a word, retail's vmul.xyz, vaddw.x, vadday.x, vmaddz.x then qmfc2.ni and sw. With DotProduct and VectorWordX as two asms sched1
+   sees the sw ready a cycle later than the three lwc1 of the normal and orders it after them (BuildPlane 0x119308: 0 of 108 statement orders
+   match with the two helpers, 3 of 108 with this one). Ruled 2026-12-12, docs/contributing/exceptions.md */
+static inline u32 DotProductWord(QW first, QW second)
+{
+    QW products, one;
+    u32 word;
+    asm("vmul.xyz %0, %3, %4\n\tvaddw.x %1, $vf0, $vf0w\n\tvadday.x $ACC, %0, %0y\n\tvmaddz.x %0, %1, %0z\n\tqmfc2.ni %2, %0"
+        : "=j"(products), "=&j"(one), "=r"(word)
+        : "j"(first), "j"(second));
+    return word;
+}
+
 #else /* !__mips__ */
 /* Host forms (a port's build: 64-bit, no __mips__). Plain C with the same names and results, never compiled into the PS2 image. A QW holds
    four floats, lane x in bits 0-31 up to lane w in bits 96-127, as in a VU0 register; the host reads them with shifts, whatever its byte order.
@@ -667,6 +692,20 @@ static inline VectorHolder VectorHolderFromMemory(const float &value)
 static inline QW GeneralFromVector(QW vector)
 {
     return vector;
+}
+
+/* a float's bits in lane x of a holder, the other lanes 0 */
+static inline VectorHolder VectorHolderMoveFloat(float value)
+{
+    VectorHolder holder;
+    holder.m_q = VectorFromFloat(value);
+    return holder;
+}
+
+/* the dot product of x, y and z as a 32-bit word */
+static inline u32 DotProductWord(QW first, QW second)
+{
+    return VectorWordX(DotProduct(first, second));
 }
 
 #endif /* __mips__ */

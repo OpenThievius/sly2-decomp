@@ -887,6 +887,7 @@ us_address	name	other_address	pair	score	addresses
 0x118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	0X118FB0	same	0	ok
 0x119090	PcgtPointInCbsp	0X119090	same	0	ok
 0x1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	0X1191E8	same	0	ok
+0x119308	BuildPlane	0X119308	identical	0	ok
 0x1193C0	SetPlane	0X1193C0	gap	0	ok
 0x119488	bsp__static_initialization_and_destruction_0	0X119488	same	0	ok
 0x1195C0	func_001195C0	0X1195C0	identical	0	ok
@@ -1475,6 +1476,7 @@ us_address	name	other_address	pair	score	addresses
 0x1356E8	CalcBentleyBombTarget	0X1356E8	same	0	ok
 0x1357C0	ThrowBentleyBomb	0X1357C0	same	0	ok
 0x1358A8	GetBentleyCpdefi	0X1358A8	same	0	ok
+0x135940	PresetBentleyAccel	0X135940	same	0	ok
 0x135A48	AdjustBentleyNewXp	0X135A48	same	0	ok
 0x135AD8	HandleBentleyMessage	0X135AD8	same	0	ok
 0x135C20	SetBentleyMode	0X135C20	same	0	ok

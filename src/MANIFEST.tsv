@@ -887,6 +887,7 @@ address	name	size	file	whole_file	symbol	layer
 0X118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	220	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	engine
 0X119090	PcgtPointInCbsp	340	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PcgtPointInCbsp	engine
 0X1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	284	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	CloneBspc	engine
+0X119308	BuildPlane	132	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	BuildPlane	engine
 0X1193C0	SetPlane	12	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	SetPlane	engine
 0X119488	bsp__static_initialization_and_destruction_0	308	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	bsp__static_initialization_and_destruction_0	engine
 0X1195C0	func_001195C0	32	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	func_001195C0	engine
@@ -1475,6 +1476,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1356E8	CalcBentleyBombTarget	212	bbmark-blend/CalcBentleyBombTarget.cpp			game
 0X1357C0	ThrowBentleyBomb	232	bbmark-blend/ThrowBentleyBomb.cpp			game
 0X1358A8	GetBentleyCpdefi	152	bbmark-blend/GetBentleyCpdefi.c			game
+0X135940	PresetBentleyAccel	264	bbmark-blend/PresetBentleyAccel.cpp			game
 0X135A48	AdjustBentleyNewXp	144	bbmark-blend/AdjustBentleyNewXp.cpp			game
 0X135AD8	HandleBentleyMessage	324	bbmark-blend/HandleBentleyMessage.cpp			game
 0X135C20	SetBentleyMode	232	bbmark-blend/SetBentleyMode.cpp			game
