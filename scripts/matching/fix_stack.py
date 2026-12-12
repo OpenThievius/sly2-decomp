@@ -18,6 +18,8 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # scripts/: tables
+import tables  # noqa: E402
 import permute  # noqa: E402
 from progress import Progress  # noqa: E402
 
@@ -78,7 +80,7 @@ def main():
     os.chdir(ROOT)
     wanted = {int(address, 16) for address in arguments.addresses}
     rows = []
-    for row in csv.DictReader(open(os.path.join('nonmatching', 'MANIFEST.tsv'), encoding='utf-8'), delimiter='\t'):
+    for row in tables.read_tsv(os.path.join('nonmatching', 'MANIFEST.tsv')):
         if wanted and int(row['address'], 16) not in wanted:
             continue
         found = BUFFER.search(open(os.path.join('nonmatching', row['file']), encoding='utf-8').read())

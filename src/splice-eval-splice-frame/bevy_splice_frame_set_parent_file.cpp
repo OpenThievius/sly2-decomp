@@ -54,7 +54,9 @@ extern "C" void CFrame_RemoveParent(CFrame *pframe, CFrame *pparent)
 }
 
 
-struct HV { VARB *p; int pad[3]; };
+/* A counted handle: the declared copy constructor makes it a BLKmode aggregate in g++ 2.95, so it takes a 16-byte stack slot
+   of its own as in retail (docs/contributing/exceptions.md "Frames"). */
+struct HV { VARB *p; HV() {} HV(const HV &); };
 
 extern "C" VARB *PvarbNew(void);
 
@@ -144,9 +146,9 @@ done:
 }
 
 
-struct HV_127E90 { VARB *p; int pad[3]; };
+struct HV_127E90 { VARB *p; HV_127E90() {} HV_127E90(const HV_127E90 &); };
 
-struct HFrame { CFrame *p; int pad[3]; };
+struct HFrame { CFrame *p; HFrame() {} HFrame(const HFrame &); };
 
 extern "C" CFrame *PframeNew(void);
 

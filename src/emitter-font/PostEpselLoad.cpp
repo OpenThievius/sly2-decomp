@@ -2,13 +2,13 @@
 #include "sly2.h"
 #include "gamesave.h"
 #include "cref.h"
+#include "epsel.h"
 extern SW B_003DD490;
-struct EPSEL { u8 unknown_0x0[0x110]; int episode; int pad1; int last; u8 unknown_0x11C[0xC]; int row; };
 extern int D_002BE26C;
 extern int D_002BE270;
 extern char B_002DFC00;
 static inline void *PathAt(void **base, int index) { return base[index]; }
-extern "C" void PostBlotLoad(EPSEL *);
+extern "C" void PostBlotLoad(BLOT *);
 extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 extern "C" void SetEpselMode(EPSEL *, int, int);
 extern "C" void func_00187E78(char *);
@@ -47,7 +47,7 @@ extern "C" void PostEpselLoad(EPSEL *pepsel)
         pepsel->episode = pepsel->last;
         SetEpselMode(pepsel, 0, -1);
     } else {
-        pepsel->row = D_002BE270;
+        pepsel->field_0x128 = D_002BE270;
         pepsel->episode = 0;
         D_002BE270 = -1;
         SetEpselMode(pepsel, 8, 0);

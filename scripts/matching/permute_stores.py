@@ -19,6 +19,8 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # scripts/: tables
+import tables  # noqa: E402
 import permute  # noqa: E402
 from progress import Progress  # noqa: E402
 import search_guard  # noqa: E402
@@ -174,7 +176,7 @@ def main():
     arguments = parser.parse_args()
     os.chdir(ROOT)
     wanted = {int(address, 16) for address in arguments.addresses}
-    rows = [row for row in csv.DictReader(open(os.path.join('nonmatching', 'MANIFEST.tsv'), encoding='utf-8'), delimiter='\t')
+    rows = [row for row in tables.read_tsv(os.path.join('nonmatching', 'MANIFEST.tsv'))
             if (int(row['address'], 16) in wanted if wanted else arguments.min <= int(row['score']) <= arguments.max)]
     left_out = [row for row in rows if search_guard.skipped(int(row['address'], 16))]
     rows = [row for row in rows if row not in left_out]

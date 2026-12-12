@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
-struct CPair { int pad0; int pad4; CRef ref; CPair *unk0x10; };
+#include "timedcall.h"
 struct CFrame;
 
 CRef RefOpNth(int carg, CRef *aref, CFrame *pframe)
@@ -17,7 +17,7 @@ CRef RefOpNth(int carg, CRef *aref, CFrame *pframe)
                 break;
             }
             index++;
-            ppair = ppair->unk0x10;
+            ppair = ppair->next;
         }
     }
     return refResult;

@@ -128,7 +128,7 @@ VU0_FLAG = '-mvu0-use-vf0-15'  # lets the register allocator use vf0..vf15 for t
 
 def vu0_functions():
     """Addresses of the functions compiled with VU0_FLAG (config/us/vu0_regs.txt): retail's VU0 moves around an asm block are compiler insns that
-    GCC schedules and puts in delay slots itself, which only `"j"` operands under this option reproduce (docs/contributing/matching.md)."""
+    GCC schedules and puts in delay slots itself, which only `"j"` operands under this option reproduce (docs/contributing/levers.md "VU0 near misses")."""
     return listed_functions('vu0_regs.txt')
 
 

@@ -102,7 +102,7 @@ INCLUDE_ASM(0X1A9108);
 
 INCLUDE_ASM(0X1A93C8);
 
-struct SBI { QW pos; QW normal; int xpk; int cookie; int pad[2]; };
+struct SBI { QW pos; QW normal; int xpk; int cookie; };
 
 extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, int, int, void *, int, SBI *);
 

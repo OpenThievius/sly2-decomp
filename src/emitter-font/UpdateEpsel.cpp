@@ -2,14 +2,12 @@
 #include "types.h"
 #include "gamesave.h"
 #include "sw.h"
+#include "epsel.h"
 struct CRef_15CF30 { int tag; union { float g; int n; }; int p2; int p3; };
-struct EPSEL {
-    u8 unknown_0x0[0x110]; int episode; int target; int last; int mode; int sub; int pad124; int replay; int hintState; float hintSince;
-};
 extern "C" {
 int CGc_FFindScreen(void *);
 void CRef_Destruct(CRef_15CF30 *);
-int FBlotLabelPlaying(EPSEL *, int);
+int FBlotLabelPlaying(BLOT *, int);
 int FJoyButtonPressed(void *, int);
 int IrowLastEpselReplay(EPSEL *);
 int LabelFromEpselMode(EPSEL *);
@@ -23,7 +21,7 @@ void RequestTransition(SW *, int, int, int, int, int);
 void SetEmitterUnpositioned(void *, void *);
 void SetEpselHint(EPSEL *, int);
 void SetEpselMode(EPSEL *, int, int);
-void UpdateBlotMovie(EPSEL *);
+void UpdateBlotMovie(BLOT *);
 int UpdateJoyNavX(void *);
 int UpdateJoyNavY(void *, int);
 void Warp_SetState(void *, int);
@@ -71,9 +69,9 @@ void UpdateEpsel(EPSEL *self)
         }
         if (nav != 0.0f) {
             if (nav < 0.0f)
-                self->target = self->episode - 1;
+                self->episodeNext = self->episode - 1;
             else
-                self->target = self->episode + 1;
+                self->episodeNext = self->episode + 1;
             int mode = 6;
             if (nav > 0.0f)
                 mode = 4;
@@ -85,18 +83,18 @@ void UpdateEpsel(EPSEL *self)
             break;
         }
         if (self->episode != 0 && FJoyButtonPressed(B_002DFC00, 0x10)) {
-            self->target = 0;
+            self->episodeNext = 0;
             SetEpselMode(self, 6, -1);
             break;
         }
-        switch (self->hintState) {
+        switch (self->hint) {
         case 0: {
             const MOVIE *hint = D_002BE248[self->episode];
             SAVEPATH *saved = B_003DD490.apsavepathEpisodePercent[self->episode];
             int shown = 0;
             if ((saved != 0 && !(GetSaveInt_15CF30(saved) < 100)) || D_002BE26C != 0)
                 shown = 1;
-            if (hint != 0 && shown != 0 && g_2dded0.tReal - self->hintSince > 10.0f)
+            if (hint != 0 && shown != 0 && g_2dded0.tReal - self->tHint > 10.0f)
                 SetEpselHint(self, 1);
             break;
         }
@@ -107,7 +105,7 @@ void UpdateEpsel(EPSEL *self)
                 SetEmitterUnpositioned(NewEmitter(0x34), 0);
                 break;
             }
-            if (g_2dded0.tReal - self->hintSince > 2.0f)
+            if (g_2dded0.tReal - self->tHint > 2.0f)
                 SetEpselHint(self, 0);
             break;
         }
@@ -125,7 +123,7 @@ void UpdateEpsel(EPSEL *self)
             break;
         case 0: {
             if (FJoyButtonPressed(B_002DFC00, 0x40)) {
-                int replay = self->replay;
+                int replay = self->field_0x128;
                 D_002BE270 = replay;
                 QueueMovie(B_002F66B0, D_002BE200[replay]);
                 RequestTransition(&B_003DD490, 0, 0x189, -1, 0, -1);
@@ -137,15 +135,15 @@ void UpdateEpsel(EPSEL *self)
                 break;
             }
             float nav = (float)UpdateJoyNavX(B_002DFC00);
-            if ((nav < 0.0f && self->replay <= 0) || (nav > 0.0f && !(self->replay < IrowLastEpselReplay(self)))) {
+            if ((nav < 0.0f && self->field_0x128 <= 0) || (nav > 0.0f && !(self->field_0x128 < IrowLastEpselReplay(self)))) {
                 SetEmitterUnpositioned(NewEmitter(0x36), 0);
                 break;
             }
             if (nav != 0.0f) {
                 if (nav < 0.0f)
-                    self->replay = self->replay - 1;
+                    self->field_0x128 = self->field_0x128 - 1;
                 else
-                    self->replay = self->replay + 1;
+                    self->field_0x128 = self->field_0x128 + 1;
                 int dir = 1;
                 if (nav > 0.0f)
                     dir = 2;
@@ -192,7 +190,7 @@ void UpdateEpsel(EPSEL *self)
             int next = D_002BE278[self->mode];
             int sub = -1;
             if (next == 8 && self->episode == 0) {
-                self->replay = 0;
+                self->field_0x128 = 0;
                 sub = 0;
             }
             SetEpselMode(self, next, sub);

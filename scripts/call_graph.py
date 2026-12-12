@@ -22,14 +22,15 @@ LABEL = re.compile(r'^\.?L[0-9A-F]+$|^\.L')
 
 def build():
     sys.path.insert(0, os.path.join(ROOT, 'scripts', 'build'))
+    sys.path.insert(0, os.path.join(ROOT, 'scripts'))
     from asm_units import read_units
+    import tables
     os.chdir(ROOT)
     _, units = read_units('build/splat')
     by_name = {unit['name']: unit['address'] for unit in units}
-    for line in open(os.path.join(ROOT, 'config', 'matching', 'symbol_addrs.txt'), encoding='utf-8'):
-        match = re.match(r'(\w+)\s*=\s*0x([0-9A-Fa-f]+);\s*//\s*type:func', line)
-        if match:
-            by_name.setdefault(match.group(1), int(match.group(2), 16))
+    for name, address, comment in tables.symbol_entries(os.path.join(ROOT, 'config', 'matching', 'symbol_addrs.txt')):
+        if tables.symbol_attribute(comment, 'type') == 'func':
+            by_name.setdefault(name, address)
     rows = []
     for unit in units:
         sites = {}

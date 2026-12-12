@@ -1,20 +1,5 @@
-struct CByteQueue {
-    int pad[4];
-    int cbFree;
-    int pad2[3];
-    int CbFill(int, unsigned char *);
-};
-struct CQueueOutputIop { int pad[4]; };
+#include "cmpeg.h"
 extern "C" int CQueueOutputIop_FInit(CQueueOutputIop *, void *);
-struct CMpegAudio {
-    int state;
-    int idStream;
-    char header[0x28];
-    CByteQueue qHeader;
-    CByteQueue qData;
-    CQueueOutputIop qIop;
-    int FAccept(int, unsigned char *);
-};
 int CMpegAudio::FAccept(int cb, unsigned char *pb)
 {
     if (state == 0)

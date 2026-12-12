@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "lo.h"
-struct CPair { int pad0; int pad4; CRef ref; CPair *next; };
+#include "timedcall.h"
 extern "C" {
 void CRef_CopyConstruct(CRef *, CRef *);
 void PairHandle_Assign(CPair **, CPair *);

@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
-struct CPair { int count; int pad4; CRef ref; CPair *next; };
+#include "timedcall.h"
 struct CFrame;
 extern "C" {
 CRef RefEval(CPair *, CFrame *);

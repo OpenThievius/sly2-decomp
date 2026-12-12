@@ -26,6 +26,8 @@ from collections import Counter
 LAB = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 sys.path.insert(0, os.path.join(LAB, 'scripts', 'matching'))
 sys.path.insert(0, os.path.join(LAB, 'scripts', 'build'))
+sys.path.insert(0, os.path.join(LAB, 'scripts'))
+import tables  # noqa: E402
 import compile_unit  # noqa: E402
 from asm_units import whole_files  # noqa: E402
 import make_whole_files  # noqa: E402
@@ -79,7 +81,7 @@ def whole_rows(manifest_path=None):
     starts = {file: start for start, _, file in whole_files()}
     path = manifest_path or os.path.join(LAB, 'src', 'MANIFEST.tsv')
     found = {}
-    for row in csv.DictReader(open(path, encoding='utf-8'), delimiter='\t'):
+    for row in tables.read_tsv(path):
         if row.get('whole_file') and row['whole_file'] in starts:
             found[int(row['address'], 16)] = (row['whole_file'], starts[row['whole_file']])
     return found

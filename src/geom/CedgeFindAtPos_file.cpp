@@ -4,6 +4,7 @@
 #include "splicesizes.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#include "alloc.h"
 
 INCLUDE_ASM(0X166270);
 
@@ -25,7 +26,6 @@ INCLUDE_ASM(0X1664A0);
 #define NULL 0
 
 extern "C" {
-struct CedgeRequest { s32 size; s32 alignment; s32 pad[2]; };
 struct CedgeEntry { u16 key0; u16 key1; s32 pad; CedgeEntry *next; };
 struct CedgeHolder { s32 pad[4]; CedgeEntry *head; };
 struct CedgeElem { s32 pad[2]; CedgeHolder *holder; };
@@ -37,7 +37,7 @@ s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(s32, s32, s128, sptr *, sptr *, f32);
 sptr PvAllocStackImpl__Fi(s32 *);
 s32 CedgeFindAtPos(CedgeDst *dst, CedgeSrc *src, s32 key, s32 maxOut, CedgeEntry **out) {
     s8 frame[0x10];
-    CedgeRequest request;
+    ALLOCREQ request;
     sptr counts[2];
     CStackFrame_Construct(frame);
     s32 srcCount = src->count;
@@ -46,7 +46,7 @@ s32 CedgeFindAtPos(CedgeDst *dst, CedgeSrc *src, s32 key, s32 maxOut, CedgeEntry
     counts[0] = count;
     s32 bytes = count * 12;
     s32 *requestWords = (s32 *)&request;
-    request.size = bytes;
+    request.cb = bytes;
     requestWords[1] = 0x10;
     sptr buffer = PvAllocStackImpl__Fi(requestWords);
     counts[1] = buffer;

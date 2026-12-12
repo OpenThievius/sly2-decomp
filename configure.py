@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""configure.py [--split]: write build.ninja for the pieces of the Sly 2 image: the raw segments wrapped as objects and the
+"""configure.py [--split]: write build/build.ninja for the pieces of the Sly 2 image: the raw segments wrapped as objects and the
 matched functions of src/ compiled (targets `pieces` and `units`).
 
 --split runs Splat first (config/us/sly2.us.yaml on work/elf/SCUS_973.16, output in build/splat). `make elf` then builds
@@ -67,7 +67,8 @@ if '--split' in sys.argv:
         with open(stamp_path, 'w') as handle:
             handle.write(digest.hexdigest())
 
-with open(os.path.join(ROOT, 'build.ninja'), 'w') as handle:
+os.makedirs(os.path.join(ROOT, 'build'), exist_ok=True)
+with open(os.path.join(ROOT, 'build', 'build.ninja'), 'w') as handle:
     ninja = ninja_syntax.Writer(handle, width=120)
     ninja.variable('binutils', BINUTILS)
     ninja.rule('wrap_binary', command='printf \'.section .data, "aw"\\n.global %s\\n%s:\\n.incbin "%s"\\n\' $symbol $symbol $piece'
@@ -156,4 +157,4 @@ with open(os.path.join(ROOT, 'build.ninja'), 'w') as handle:
         ninja.build('nonmatching', 'phony', drafts)
 if sony_01_missing:
     print(f'{len(set(sony_01_missing))} functions of config/us/sony_gcc29_01.txt come from assembly: Sony gcc 2.9-ee-991111-01 is not installed or nothing runs it (start Docker); the image still matches')
-print('wrote build.ninja')
+print('wrote build/build.ninja')

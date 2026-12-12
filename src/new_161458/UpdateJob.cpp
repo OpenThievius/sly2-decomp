@@ -1,5 +1,5 @@
 #include "sly2.h"
-struct JOB { u8 unknown_0x0[0xB0]; int fB0; int fB4; void *pB8; void *pBC; int fC0; int fC4; int pad; int fCC; };
+#include "job.h"
 extern "C" void UpdateLo(JOB *);
 extern "C" int FBlotLabelPlaying(void *, int);
 extern "C" void PublishJobEnd(JOB *);
@@ -8,24 +8,24 @@ extern "C" void AdvanceAfterJobEnd(JOB *);
 extern "C" void UpdateJob(JOB *pjob)
 {
     UpdateLo(pjob);
-    switch (pjob->fC4) {
+    switch (pjob->field_0xC4) {
     case 1:
-        if (FBlotLabelPlaying(pjob->pB8, pjob->fB0) == 0) {
+        if (FBlotLabelPlaying(pjob->field_0xB8, pjob->field_0xB0) == 0) {
             PublishJobEnd(pjob);
-            if (pjob->fC0 != 0 || pjob->fCC != 0)
+            if (pjob->field_0xC0 != 0 || pjob->field_0xCC != 0)
                 SetJobEndSequence(pjob, 3);
             else
                 SetJobEndSequence(pjob, 2);
         }
         break;
     case 2:
-        if (FBlotLabelPlaying(pjob->pB8, pjob->fB4) == 0) {
+        if (FBlotLabelPlaying(pjob->field_0xB8, pjob->field_0xB4) == 0) {
             AdvanceAfterJobEnd(pjob);
             SetJobEndSequence(pjob, 0);
         }
         break;
     case 3:
-        if (FBlotLabelPlaying(pjob->pBC, 0x30f) == 0)
+        if (FBlotLabelPlaying(pjob->field_0xBC, 0x30f) == 0)
             AdvanceAfterJobEnd(pjob);
         break;
     }

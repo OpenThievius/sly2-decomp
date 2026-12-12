@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The class flags of one entry of the C library's character table (`_ctype_`, 0x2AA6A0: 257 bytes, entry 0 is for EOF, entry 1 + c is for the character c;
    the library's isalpha, isdigit... read it as `(_ctype_ + 1)[c] & flags`). The values are the ones of the usual newlib layout, proved against
-   retail's table by tests/test_tools.py (CtypeTableTests). C and C++. */
+   retail's table by tests/test_source_checks.py (VerifiedByteTableTests). C and C++. */
 #ifndef SLY2_CTYPEFLAGS_H
 #define SLY2_CTYPEFLAGS_H
 #define CTYPE_UPPER 0x01  /* A-Z */

@@ -27,7 +27,7 @@ struct Carry {
     int state;
 };
 union VU_QUAD { QW q; VECTOR v; };
-struct Probe { Carry *pcarry; char pad[0xC]; QW posFlat; };
+struct Probe { Carry *pcarry; QW posFlat; };
 extern "C" {
 QW PosLoWorld(void *);
 void FindCrvClosestPointFromS(void *, QW, float, int, QW *, int, int, float *);

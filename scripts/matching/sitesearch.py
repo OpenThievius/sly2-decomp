@@ -9,7 +9,7 @@ tsearch.py rewrites the statements a source has; a near miss sometimes needs a s
 arms, a field read once into a local, a clamp in another of its four forms, a flag computed as a value, a counted loop counting down, a copy
 of a variable after a join, an empty `case` the jump table shows. Each generator below knows where such a statement can stand (its sites)
 and what it may be there (its forms), and yields every candidate; a candidate is the whole source with the statement written in. The forms
-are the ones measured on our near misses and in sly1-decomp's toolchain notes (docs/IDEAS.md sections 4 and 5, docs/contributing/matching.md
+are the ones measured on our near misses and in sly1-decomp's toolchain notes (docs/IDEAS.md sections 4 and 5, docs/contributing/levers.md
 "Levers"); sly1-decomp's tools/sitesearch.py (AGPL-3.0, read for the idea only; it has one generator for one function) is not used.
 
 Unlike sly1-decomp's, no generator here writes a statement that is not the original's in meaning: each one is checked like tsearch.py's
@@ -82,7 +82,7 @@ def store_in_both_arms(source):
 
 def read_once_local(source):
     """A member or element read of a statement (no call in it) named by a local of its type declared just before: `T f = p->f;
-    use(f)`. docs/contributing/matching.md ("Read a member into a local", wave S14), docs/IDEAS.md 1."""
+    use(f)`. docs/contributing/levers.md ("Read a member into a local", wave S14), docs/IDEAS.md 1."""
     found = []
     parents = source.parent_map()
     for statement in source.body.walk():
@@ -137,7 +137,7 @@ def substitute_name(source, node, name, replacement):
 def clamp_forms(source):
     """A conditional store in the forms the compiler tells apart: `v = X; if (c) v = Y;`, `v = Y; if (!c) v = X;`, `if (c) v = Y; else
     v = X;` and `v = c ? Y : X;` (X, Y and c without side effects, X and Y not reading v; a c that reads v after `v = X` has X written in
-    its place). The negated comparison is exact on the PS2 (no NaN). docs/IDEAS.md 5 ("jump.c clamp form"), docs/contributing/matching.md
+    its place). The negated comparison is exact on the PS2 (no NaN). docs/IDEAS.md 5 ("jump.c clamp form"), docs/contributing/levers.md
     wave Y19 (`if` forms for clamps)."""
     if has_labels(source):
         return []
@@ -328,7 +328,7 @@ def copy_after_join(source):
 def empty_case(source):
     """An empty `case K: break;` added to a switch with no default (or a default that only breaks), for the values next to and between its
     labels, at its start and at its end: the case tree and jump table follow the labels. docs/IDEAS.md 4 ("Empty second `case`"),
-    docs/contributing/matching.md waves S14 and Z30 (`case 0: break;` in a final switch)."""
+    docs/contributing/levers.md waves S14 and Z30 (`case 0: break;` in a final switch)."""
     found = []
     for statement in source.body.walk():
         if statement.kind != 'switch':

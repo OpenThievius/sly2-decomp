@@ -23,6 +23,8 @@ os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'scripts', 'build'))
 from asm_units import read_units, whole_files  # noqa: E402
 import make_whole_files  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import tables  # noqa: E402
 
 BINUTILS = os.path.join('tools', 'binutils-mips-ps2-decompals', 'mips-ps2-decompals')
 OBJDIFF = os.path.join('tools', 'objdiff', 'objdiff-cli')
@@ -70,10 +72,8 @@ for line in open('build/splat/undefined_syms_auto.txt'):
     match = re.match(r'(\S+) = (0x[0-9A-Fa-f]+);', line)
     if match:
         data_name.setdefault(int(match.group(2), 16), match.group(1))
-for line in open('config/us/symbol_addrs.txt'):
-    match = re.match(r'(\S+) = (0x[0-9A-Fa-f]+);', line)
-    if match:
-        symbols[match.group(1)] = int(match.group(2), 16)
+for name, address, _ in tables.symbol_entries('config/us/symbol_addrs.txt'):
+    symbols[name] = address
 for line in open('build/image/derived.tsv'):
     name, address = line.rstrip('\n').split('\t')
     symbols.setdefault(name, int(address, 16))
@@ -91,13 +91,14 @@ def run(command):
     if result.returncode:
         sys.exit(' '.join(command[:3]) + ' failed: ' + result.stderr.strip())
 
-manifest = {int(line.split('\t')[0], 16): line.rstrip('\n').split('\t')[3] for line in list(open('src/MANIFEST.tsv'))[1:]}
+matched_rows = tables.read_tsv('src/MANIFEST.tsv')
+manifest = {int(row['address'], 16): row['file'] for row in matched_rows}
 # a function inside a whole file (src/MANIFEST.tsv `whole_file`) is read from that file's object: start of the range + symbol offset
 whole_start = {file: start for start, _, file in whole_files()}
-in_whole = {address: (row[4], whole_start[row[4]]) for address, row in
-            ((int(line.split('\t')[0], 16), line.rstrip('\n').split('\t') + [''] * 2) for line in list(open('src/MANIFEST.tsv'))[1:]) if row[4] in whole_start}
-drafts = {int(line.split('\t')[0], 16): line.rstrip('\n').split('\t')[3] for line in list(open('nonmatching/MANIFEST.tsv'))[1:]} if os.path.exists('nonmatching/MANIFEST.tsv') else {}
-manifest_size = {int(line.split('\t')[0], 16): int(line.split('\t')[2]) for line in list(open('src/MANIFEST.tsv'))[1:]}
+in_whole = {int(row['address'], 16): (row['whole_file'], whole_start[row['whole_file']]) for row in matched_rows
+            if (row.get('whole_file') or '') in whole_start}
+drafts = {int(row['address'], 16): row['file'] for row in tables.read_tsv('nonmatching/MANIFEST.tsv')}
+manifest_size = {int(row['address'], 16): int(row['size']) for row in matched_rows}
 
 def unit_source(unit):
     """The unit's assembly from asm_units' chunks (cut at the matched functions' bounds), each function with a `.size` of its own."""

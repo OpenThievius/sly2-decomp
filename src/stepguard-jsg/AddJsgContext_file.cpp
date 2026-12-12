@@ -10,6 +10,7 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "sw.h"
+#include "safept.h"
 #include "lo.h"
 #include "jt.h"
 #include "murray.h"
@@ -1020,7 +1021,6 @@ extern "C" LO *PloFindSeqnodeObject(SEQNODE *node, int id) {
 /* one beat SetRhythmBeats takes (0x30 bytes): the time and the word of a kind 0x4A record (AddSeqRecordDanceMove) */
 struct BEAT { float t; int n; u8 unknown_0x8[0x28]; };
 
-struct WARP { LO *plo; MEMBER *pmember; int pad[2]; VECTOR pos; };
 
 struct MAT3 { QW a, b, c; };
 
@@ -1137,7 +1137,7 @@ extern "C" MEMBER *PmemberFromLo(LO *);
 
 extern "C" void FFindSurfaceAlongUp(VECTOR *, int, int, float, float);
 
-extern "C" void WarpJtToSafePoint(LO *, WARP *);
+extern "C" void WarpJtToSafePoint(LO *, SAFEPT *);
 
 extern "C" void func_00141968(LO *, QW, float, float);
 
@@ -1707,13 +1707,13 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
             LO *pjt = pseqnode->psubject;
             LO *pdest = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
-            WARP warp;
+            SAFEPT warp;
             memset(&warp, 0, sizeof(warp));
             if (pdest == 0) {
                 QW posJt = PosLoWorld(pjt);
                 QW posLo = RQ(pjt, 0x240);
                 QW sum = VectorAdd(posJt, posLo);
-                *(QW *)&warp.pos = sum;
+                warp.pos = sum;
             } else {
                 MEMBER *pmember = PmemberFromLo(pdest);
                 warp.pmember = pmember;
@@ -1723,8 +1723,8 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
                     pmember->GetParam(pjt, (f32 *)&warp.pos);
                     warp.plo = pdest;
                 } else {
-                    GetSeqnodeObjectPosRad(pseqnode, pdest, &warp.pos, 0);
-                    FFindSurfaceAlongUp(&warp.pos, 0, 0, 100.0f, -150.0f);
+                    GetSeqnodeObjectPosRad(pseqnode, pdest, (VECTOR *)&warp.pos, 0);
+                    FFindSurfaceAlongUp((VECTOR *)&warp.pos, 0, 0, 100.0f, -150.0f);
                 }
             }
             WarpJtToSafePoint(pjt, &warp);

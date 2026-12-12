@@ -8,32 +8,27 @@ AGENTS.md; the matching procedure in [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md); wha
 Preservation is the priority. What helps a later port is additive (headers, typedefs, asserts, metadata, notes) and never changes
 matched bytes or what counts as matched ([PRESERVATION_AND_PORT.md](PRESERVATION_AND_PORT.md) "The rule").
 
-## Where we are (2026-12-06)
+## Where we are
 
-From `progress/us/report.json`, `progress/eu/report.json` and `progress/us/blockers.json` on `main` plus the open branch
-`feat/function-registry` (`eb2cfb04`), and `config/`. Numbers move; re-measure before each step.
+The current numbers are the progress table of [README.md](../README.md), which `make readme` regenerates from `progress/` on every
+landing; `python3 scripts/matching/status.py open` lists the open drafts and `config/matching/function_status.tsv` the measured walls,
+not attempted again without an unlocking finding. What the numbers leave out, and why:
 
-- **Code: 77.11%** (962,260 of 1,247,972 bytes), 5,852 of 6,306 functions (92.8%), 279 of 434 units complete. The 524 permanent blockers
-  (`config/us/blockers.tsv`: 193 VU0, 164 remnants, 167 system; 154,524 bytes) stay original assembly and are left out of the totals. The
-  percentage fell from 77.83% on 2026-11-29 because the denominator grew (1,214,700 to 1,247,972 bytes: functions that stopped counting
-  as blockers entered it as to-do, the MMI and `$gp` inline kinds), not because matches were lost.
-- **Work queue:** 192 open drafts (`scripts/matching/status.py open`); 196 rows in `config/matching/function_status.tsv`, the measured
-  walls, not attempted again without an unlocking finding. Waves D1 to D6 landed since the last update (D6: 7 matches, #123).
-  Since 2026-12-01 one generated registry holds the per-function state (`scripts/matching/status.py show|open|due|check`).
-- **Data: 98.24% of the data C can define** (489,983 of 498,740 bytes). The other 512,992 bytes are not data a C global can define and are
-  left out of the totals, as the permanent blockers are (`config/us/original_data.tsv`, `progress/us/original_data.json`, shown in the
-  README): the `.irx` IOP modules (474,176), the `.vutext` VU microprograms (34,112) and three blobs of R5900 code the SDK copies into
-  kernel memory (4,704). Sly 1 counts such data as matched instead; leaving it out is this project's choice (2026-11-28).
-- **PAL: 74.85%** (934,152 bytes), 5,769 functions.
-- **Whole files:** 199 of 209 proved (item 2; not re-measured on 2026-12-06).
+- **Code:** the 524 permanent blockers (`config/us/blockers.tsv`: VU0, remnants, system code) stay original assembly and are left out of
+  the totals. The percentage can fall without a match being lost: a function that stops counting as a blocker enters the denominator as
+  to-do (as the MMI and `$gp` inline kinds did on 2026-11-29).
+- **Data:** the bytes no C global can define are left out of the totals, as the blockers are (`config/us/original_data.tsv`,
+  `progress/us/original_data.json`): the `.irx` IOP modules, the `.vutext` VU microprograms and three blobs of R5900 code the SDK copies
+  into kernel memory. Sly 1 counts such data as matched instead; leaving it out is this project's choice (2026-11-28).
+- **Per-function state:** one generated registry, `config/matching/function_registry.tsv` (`scripts/matching/status.py show|open|due|check`).
 
 ## What "100%" means
 
 | Target | Meaning | State |
 | :--- | :--- | :--- |
-| A. C-expressible code | every function outside the blockers scores 0 and `make elf` passes | 77.11% |
+| A. C-expressible code | every function outside the blockers scores 0 and `make elf` passes | README "Code matched" |
 | B. Whole image | `make elf` reproduces retail byte for byte | holds (a gate, not work) |
-| C. Data | data defined from C where a reader shows its type | 98.24% of the doable data |
+| C. Data | data defined from C where a reader shows its type | README "Data matched" (of the doable data) |
 | D. Source shape | one definition per type, real classes and virtuals, files as retail had them | items 1, 2, 7 |
 
 Exact C of all code (blockers counted back in) tops out near 83%. The expected ceiling of A is in the 90s, not 100%: what stays is

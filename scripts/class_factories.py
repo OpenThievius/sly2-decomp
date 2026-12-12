@@ -17,19 +17,16 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tables  # noqa: E402
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 OUTPUT = os.path.join(ROOT, 'config', 'us', 'class_factories.tsv')
 FIELDS = ['cid', 'last_cid', 'size', 'factory', 'source', 'shape', 'vtable', 'slots_differing_from_lo', 'differing_slots']
 
 
 def manifest():
-    names = {}
-    with open(os.path.join(ROOT, 'src', 'MANIFEST.tsv'), encoding='utf-8') as handle:
-        for line in handle:
-            parts = line.rstrip('\n').split('\t')
-            if len(parts) > 3:
-                names[parts[1]] = parts[3]
-    return names
+    return {row['name']: row['file'] for row in tables.read_tsv(os.path.join(ROOT, 'src', 'MANIFEST.tsv'))}
 
 
 def records():

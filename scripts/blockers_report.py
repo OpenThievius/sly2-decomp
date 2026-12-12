@@ -8,7 +8,7 @@ It also writes progress/<version>/blockers.json (how many functions and bytes we
 A unit whose functions are all left out is complete (its `complete` metadata, the one field objdiff's report schema allows for it).
 
 The measures are recomputed with scripts/pal_report.py `measures`; `--check` recomputes without any blockers and fails when that does not
-give the report's own numbers (a test of the aggregation, run by tests/test_tools.py on a sample). Names, addresses and sizes only."""
+give the report's own numbers (a test of the aggregation, run by tests/test_reports.py on a sample). Names, addresses and sizes only."""
 import json
 import os
 import sys

@@ -12,7 +12,7 @@ Matching a function, recovering a name, fixing a tool and improving the docs all
 4. `make check` before committing (ruff, compile, shellcheck, links, regression tests). After touching `src/` run `make elf`, then `make unit UNIT=<module>`: every matched function must still link from C. Then `make objdiff` and `make readme` and commit `progress/` and the README table: ByteMatch reads `progress/us/report.json`, which CI cannot rebuild. Commit messages: [docs/contributing/commit-messages.md](docs/contributing/commit-messages.md); the added code follows [docs/contributing/code-cleanup.md](docs/contributing/code-cleanup.md).
 5. Optional, PAL: with `work/elf/SCES_525.29` (`scripts/disc_extract.py`), `make pal` checks the matched functions against PAL; commit `config/eu/` and `progress/eu/report.json` with the change. Without the executable `make check` still verifies that the committed PAL data is current (`pal-check`).
 6. Optional: `pre-commit install --hook-type pre-commit --hook-type commit-msg` (or `prek install`) with `.pre-commit-config.yaml`.
-7. Judge and fix a function: [docs/contributing/matching.md](docs/contributing/matching.md) (what `score` counts, the usual fixes).
+7. Judge and fix a function: [docs/contributing/matching.md](docs/contributing/matching.md) (what `score` counts), [docs/contributing/levers.md](docs/contributing/levers.md) (the usual fixes).
 8. Finish a draft: `nonmatching/` holds the best compiling source of every unmatched function ([nonmatching/README.md](nonmatching/README.md)).
 9. Pick the next function to match with `python3 scripts/list_functions.py --status asm --sort size` (after `make report`).
 

@@ -2,7 +2,7 @@
 #include "cref.h"
 struct CFrame;
 #include "sw.h"
-struct CPair { int pad0; int pad4; CRef ref; };
+#include "timedcall.h"
 extern SW B_003DD490;
 extern "C" LO *PloFindSwObject(SW *, int, int, LO *, SCOPE *);
 

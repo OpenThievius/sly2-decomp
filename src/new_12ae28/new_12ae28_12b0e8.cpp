@@ -7,7 +7,9 @@
 
 struct Varb { int cref; int pad4; int symid; char ref[8]; Varb *next; };
 
-struct HV { Varb *p; int pad[3]; };
+/* A counted handle: the declared copy constructor makes it a BLKmode aggregate in g++ 2.95, so it takes a 16-byte stack slot
+   of its own as in retail (docs/contributing/exceptions.md "Frames"). */
+struct HV { Varb *p; HV() {} HV(const HV &); };
 
 extern "C" Varb *PvarbNew(void);
 

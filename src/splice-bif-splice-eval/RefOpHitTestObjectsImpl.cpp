@@ -1,39 +1,15 @@
 #include "sly2.h"
 #include "cref.h"
-#include "timedcall.h"
+#include "pairhandle.h"
 #include "geom.h"
 #include "so.h"
-struct PairHandle;
-struct SLOTHEAP;
 struct CLIP { QW pos; QW normal; QW rest[4]; };
 extern "C" {
 CPair *PpairNew(void);
-void PairHandle_Assign(CPair **, CPair *);
-void CPairPtr_Destructor(CPair **, int);
-void UnlinkPairNode(CPair *);
-void FreeSlotheapPv(SLOTHEAP *, void *);
 void CRef_SetVectorPtr(CRef *, QW *);
 CRef *bevy_splice_value_list_ref(CRef *, CPair *);
 int ClsgClipEdgeToObject(GEOM *, QW, QW, int, CLIP *);
-extern SLOTHEAP B_004520A8;
 }
-static inline void ReleasePair_1249A8(CPair *held)
-{
-    if (held) {
-        if (--held->cref == 0) {
-            CPairPtr_Destructor(&held->next, 2);
-            held->ref.Decref();
-            UnlinkPairNode(held);
-            FreeSlotheapPv(&B_004520A8, held);
-        }
-    }
-}
-struct PairHandle {
-    CPair *p;
-    int pad[3];
-    PairHandle(CPair *) asm("PairHandle_Init");
-    ~PairHandle() { ReleasePair_1249A8(p); }
-};
 extern "C" CRef RefOpHitTestObjectsImpl(int op, int unused, CRef *aref)
 {
     CRef result;

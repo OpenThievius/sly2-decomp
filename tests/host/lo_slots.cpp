@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Host test of the FADE factory's host branch (tests/test_tools.py HostLoSlotsTests): func_00112970 builds a FADE with the compiler's vtable and each slot
+// Host test of the FADE factory's host branch (tests/test_reports.py HostLoSlotsTests): func_00112970 builds a FADE with the compiler's vtable and each slot
 // must reach the function retail's table D_002CF058 holds at that index, with the object as `this`. The retail functions are stubs that record which ran.
 #include "types.h"
 #include "lo.h"

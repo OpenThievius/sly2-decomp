@@ -32,7 +32,7 @@ struct CByteQueue {
     void Reset();
     int CbFill(int cb, u8 *pb);     /* FMpegAcceptVideo, FMpegDecodeVideo */
     void FreeDrain(int cb);
-    void CbDrain(int cb, CQueueOutput *poutput);
+    int CbDrain(int cb, CQueueOutput *poutput); /* bytes drained (bq/Init_file.cpp) */
 };
 
 struct CQueueOutputIop {
