@@ -18,6 +18,7 @@ import original_data  # noqa: E402
 import zero_objects  # noqa: E402
 import export_nonmatching  # noqa: E402
 import make_whole_files  # noqa: E402
+import object_files  # noqa: E402
 import export_src  # noqa: E402
 import prologue_profile  # noqa: E402
 
@@ -858,6 +859,26 @@ class PublishedRegressionTests(unittest.TestCase):
     def test_the_names_come_by_address(self):
         names = export_nonmatching.published_regressions({'0X20': ('B', 1), '0X10': ('A', 1)}, {})
         self.assertEqual([entry[0] for entry in names], ['0X10', '0X20'])
+
+
+
+class ObjectFilesTests(unittest.TestCase):
+    def test_an_objects_statements_stay_in_one_link_run(self):
+        statements = [('a.text', 'a.o'), ('b.text', 'b.o'), ('a.rodata', 'a.o'), ('c.text', 'c.o')]
+        chunks = object_files.chunk_groups(statements, 2)
+        run_of = {statements[index][1]: number for number, chunk in enumerate(chunks) for index in chunk if statements[index][1] == 'a.o'}
+        self.assertEqual(len(set(run_of.values())), 1)
+
+    def test_every_statement_lands_in_exactly_one_run(self):
+        statements = [(f'{index}.text', f'{index % 3}.o') for index in range(10)]
+        chunks = object_files.chunk_groups(statements, 4)
+        self.assertEqual(sorted(index for chunk in chunks for index in chunk), list(range(10)))
+
+    def test_no_run_is_empty(self):
+        self.assertEqual(object_files.chunk_groups([('a', 'a.o')], 4), [[0]])
+
+    def test_an_address_name_is_recognised(self):
+        self.assertTrue(object_files.ADDRESS_NAME.match('B_002DD548'))
 
 
 if __name__ == '__main__':
