@@ -4,6 +4,7 @@ address	symbol	base	class	arguments	unique
 0X116AB8	PvAllocGlobalImpl__Fi	PvAllocGlobalImpl		i	1
 0X1177F0	InitGeom__FP4GEOM	InitGeom		P4GEOM	1
 0X117988	Align__18CBinaryInputStreami	Align	CBinaryInputStream	i	1
+0X1179F0	Decompress__18CBinaryInputStream	Decompress	CBinaryInputStream		1
 0X117BD0	U8Read__18CBinaryInputStream	U8Read	CBinaryInputStream		1
 0X117C20	U16Read__18CBinaryInputStream	U16Read	CBinaryInputStream		1
 0X117C80	U32Read__18CBinaryInputStream	U32Read	CBinaryInputStream		1
@@ -26,6 +27,7 @@ address	symbol	base	class	arguments	unique
 0X11A6B8	ClearDzgSolution__FP3DZG	ClearDzgSolution		P3DZG	1
 0X11A770	EnforceDzgDz__FP3DZGP2DZ	EnforceDzgDz		P3DZGP2DZ	1
 0X11B318	FInvertMatrix3__FP7MATRIX3T0	FInvertMatrix3		P7MATRIX3T0	1
+0X11B628	LoadRotateMatrixEuler__FP6VECTORP7MATRIX3	LoadRotateMatrixEuler		P6VECTORP7MATRIX3	1
 0X11BC88	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1	DecomposeRotateMatrixPanTilt		P7MATRIX3PfT1	1
 0X11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	DecomposeRotateMatrixRad		P7MATRIX3PfP6VECTOR	1
 0X11C2F0	FInvertMatrix4__FP7MATRIX4T0	FInvertMatrix4		P7MATRIX4T0	1
@@ -170,6 +172,7 @@ address	symbol	base	class	arguments	unique
 0X157660	AddDmaBulk__4DMASiP2QW	AddDmaBulk	DMAS	iP2QW	1
 0X1576B0	AddDmaEnd__4DMAS	AddDmaEnd	DMAS		1
 0X1576F0	EndDmaCnt__4DMAS	EndDmaCnt	DMAS		1
+0X158668	AppendDzgDz__FP3DZGP2DZ	AppendDzgDz		P3DZGP2DZ	1
 0X158988	SolveDzg__FP3DZGiiPP2XPPiPPP2SO	SolveDzg		P3DZGiiPP2XPPiPPP2SO	1
 0X1591B0	InitEmitter__FP7EMITTER	InitEmitter		P7EMITTER	1
 0X159A20	ModifyEmitterParticles__FP7EMITTER	ModifyEmitterParticles		P7EMITTER	1
@@ -279,6 +282,7 @@ address	symbol	base	class	arguments	unique
 0X1A38A8	ConvertAngleStrength__FffffPfT4	ConvertAngleStrength		ffffPfT4	1
 0X1A7E10	FreeSwMqList__FP2SWP2MQ	FreeSwMqList		P2SWP2MQ	1
 0X1AAED8	InitMemcard__FP7MEMCARD	InitMemcard		P7MEMCARD	1
+0X1AAF90	CreateMemcardThread__FP7MEMCARDii	CreateMemcardThread		P7MEMCARDii	1
 0X1AB040	SetMemcardThreadHighPrio__FP7MEMCARD	SetMemcardThreadHighPrio		P7MEMCARD	1
 0X1AB088	FMemcardThreadValid__FP7MEMCARD	FMemcardThreadValid		P7MEMCARD	1
 0X1AB1A0	UpdateSave__FP4SAVE	UpdateSave		P4SAVE	1

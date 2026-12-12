@@ -14,16 +14,15 @@ extern char B_002E2080[], B_002E5270[];
 void CreateMemcardThread__FP7MEMCARDii(MEMCARD *card, MCPMFARG pmfArg)
 {
 #ifdef __mips__
-    s64 pmf;
-    MCPMF unused;
+    MCPMF pmf;
     THREADPARAM param;
-    pmf = pmfArg;
+    *(s64 *)&pmf = pmfArg;
 #else
     struct F { THREADPARAM param; } f;
 #endif
     SetMemcardThreadHighPrio__FP7MEMCARD(card);
 #ifdef __mips__
-    card->pmf = *(MCPMF *)&pmf;
+    card->pmf = pmf;
 #else
     card->pmf = *pmfArg;
 #endif

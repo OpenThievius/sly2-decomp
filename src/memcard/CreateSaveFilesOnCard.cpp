@@ -26,7 +26,9 @@ extern "C" int CreateSaveFilesOnCard(CARD *card)
         need += 5;
         need += (FUN_0018c1e8(RO_002A38E8) + 0x3FF) / 0x400;
         need += 0x42;
-        if (card->freeBlocks >= need) {
+        if (card->freeBlocks < need) {
+            result = 1;
+        } else {
             result = CreateSaveDirectory(card);
             if (result == 0) {
                 int index = 0;
@@ -54,8 +56,6 @@ extern "C" int CreateSaveFilesOnCard(CARD *card)
             DeleteMemcardFile(card, "/BASCUS-97316YAOTWTD!/memcard_icon.ico");
             DeleteMemcardFile(card, RO_002A6BC8);
             DeleteMemcardFile(card, RO_002A6BB0);
-        } else {
-            result = 1;
         }
     }
     if (result != 0)

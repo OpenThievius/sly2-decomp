@@ -46,6 +46,7 @@ s32 func_0024B148(MpegOwner *owner, s32 low, s32 high)
     s32 result;
     sceMpegCbData request;
     s32 stepped;
+    s32 found;
     MpegState *table;
     CallbackEntry *entry;
     u32 saved;
@@ -55,7 +56,9 @@ s32 func_0024B148(MpegOwner *owner, s32 low, s32 high)
             owner->field_0x8 = 0;
             state->field_0x8 = 1;
         }
-        stepped = func_0024AE90(state, 0) ? func_0024B828(state) != 0 : 0;
+        found = func_0024AE90(state, 0);
+        stepped = 0;
+        if (found) stepped = func_0024B828(state) != 0;
         result = stepped;
     } else {
         result = func_0024AE90(state, 0);
