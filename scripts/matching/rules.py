@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""rules.py - the source shapes the deep dives found, as rewrites the search can try (docs/contributing/matching.md, "One function per kind").
+"""rules.py - the source shapes the deep dives found, as rewrites the search can try (docs/contributing/levers.md, "Fixes that recur in m2c drafts").
 
 Each rule turns an m2c-shaped source into the shape the original code most likely had; none is a trick (no volatile, pins or empty asm).
 `edits(text)` returns {changed source: (label, 0)}, the format of neighborhood.py's single edits, so `neighborhood.py` judges them with

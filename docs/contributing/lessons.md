@@ -1,7 +1,7 @@
 # Lessons
 
 What cost time here, distilled by topic. Read it before matching or touching the tools; when something costs you time, add a dated bullet to
-the topic it belongs to (what you saw, what fixed it). Source patterns for a near miss are in [matching.md](matching.md), the tools in
+the topic it belongs to (what you saw, what fixed it). Source patterns for a near miss are in [levers.md](levers.md), the tools in
 [search-tools.md](search-tools.md). This page replaces the dated log of 2026-10-28 to 2026-11-12 and the procedure notes of sly1-decomp's
 `docs/AGENT_WORKFLOW.md` (same maintainers, AGPL-3.0: [AGENTS.md](../../AGENTS.md) "Rules"); the old text is in git history. Claims taken from
 another project and not measured here are marked *unverified*.

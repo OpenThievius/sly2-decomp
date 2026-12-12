@@ -21,8 +21,9 @@ executable only; `make pal` (the end of `make land`) then says whether the same 
 | `work/`, `data/` | your executables, Ghidra projects, dumps, drafts: local only, never committed |
 
 Where to read next: [docs/AGENT_WORKFLOW.md](docs/AGENT_WORKFLOW.md) to match a function from pick to land,
-[docs/build/building.md](docs/build/building.md) to set up, [docs/contributing/matching.md](docs/contributing/matching.md) for the scorer,
-near misses and the rulings, [docs/contributing/lessons.md](docs/contributing/lessons.md) before touching the tools.
+[docs/build/building.md](docs/build/building.md) to set up, [docs/contributing/matching.md](docs/contributing/matching.md) for the scorer
+and the rulings, [docs/contributing/levers.md](docs/contributing/levers.md) for near misses,
+[docs/contributing/lessons.md](docs/contributing/lessons.md) before touching the tools.
 
 ## Preservation first, a port second
 

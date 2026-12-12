@@ -22,7 +22,8 @@ Then [CONTRIBUTING.md](../CONTRIBUTING.md) and [AGENTS.md](../AGENTS.md).
 | [build/inline-asm-helpers.md](build/inline-asm-helpers.md) | the open question of blockers that are compiled C (sly1-decomp's reclassification) |
 | [build/name-recovery.md](build/name-recovery.md) | rebuilding the Ghidra projects and recovered names |
 | [build/decompilation.md](build/decompilation.md) | the decompilation inputs and workflow |
-| [contributing/matching.md](contributing/matching.md) | judging a function (what `score` counts), fixing a near miss, the rulings, teams of workers |
+| [contributing/matching.md](contributing/matching.md) | judging a function (what `score` counts), walls, the rulings, teams of workers |
+| [contributing/levers.md](contributing/levers.md) | fixing a near miss: the source changes measured to move the bytes, by round |
 | [contributing/exceptions.md](contributing/exceptions.md) | what is allowed beyond plain C and why (`Sqrt`, flag lists, `steer-ok`, data in C) |
 | [contributing/queue-worker.md](contributing/queue-worker.md) | you are a worker claiming functions from a wave |
 | [contributing/search-tools.md](contributing/search-tools.md) | running the tools that search for a near miss's fix |
