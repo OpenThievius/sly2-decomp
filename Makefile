@@ -5,13 +5,14 @@
  .PHONY: registry registry-check help elf objdiff blockers callgraph pointer-tables pointer-tables-check host-headers host-syntax config nonmatching src report readme repo-check cleanup commits check test unit lint lint-shell compile-scripts links pal-check rules permute permute-stores fix-stack mutate adopt search land pal tsearch sitesearch
 
 help: ## List the targets
-	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
+	@grep -hE '^([a-z-]+:.*## |##@ )' $(MAKEFILE_LIST) | awk -F':.*## ' '/^##@ /{printf "\n%s\n", substr($$0, 5); next} {printf "  %-22s %s\n", $$1, $$2}'
 
 .DEFAULT_GOAL := help
 
 # The long searches print a progress line (scripts/matching/progress.py) when started through make; PROGRESS=0 silences them
 export PROGRESS ?= 1
 
+##@ Build
 elf: ## Split the executable, rebuild it from asm and check it byte for byte (the gate)
 	.venv/bin/python configure.py --split
 	mkdir -p build/image
@@ -30,6 +31,7 @@ MIN ?= 1
 MAX ?= 20
 BUDGET ?= 800
 JOBS ?= 8
+##@ Search for a fix
 rules: ## Try the deep-dive rewrites (scripts/matching/rules.py) and the neighborhood search on the near misses scoring MIN to MAX (default 1 to 20, BUDGET compiles each): a better source is written to data/matching/src/fn
 	.venv/bin/python scripts/matching/neighborhood.py --batch --min-score $(MIN) --max-score $(MAX) --budget $(BUDGET) --jobs $(JOBS) --write
 
@@ -73,6 +75,7 @@ search: ## Everything in order: boundary-suspects, sigs, fix-stack, permute-stor
 	$(MAKE) adopt
 	$(MAKE) rules
 
+##@ Land and publish
 land: ## After a search or a matching round (ONLY="0xADDR ..." registers just those, as claim.py land prints): register the matches (stops on a banned construct: FORCE=1 skips that), publish src/, the byte gate, then the reports (PAL too when its executable is there) and the README table and nonmatching/
 	.venv/bin/python scripts/matching/record.py --jobs $(JOBS) $(if $(FORCE),--no-scan) $(if $(ONLY),--only $(ONLY))
 	$(MAKE) src
@@ -133,6 +136,7 @@ readme: ## Rewrite the progress table of README.md from progress/*/report.json
 host-aliases: ## Rewrite config/us/host_aliases.tsv (the gcc 2.95 names of matched functions, split for a host port) from src/MANIFEST.tsv
 	python3 -I scripts/host_aliases.py
 
+##@ Checks
 check: compile-scripts lint lint-shell links test repo-check host-headers pal-check status-check registry-check pointer-tables-check constructor-list-check class-factories-check cleanup commits ## The public CI checks, locally
 
 # The base of the branch checks: origin/main when it exists, else main. A local main left behind by a squash merge would list the merged commits
