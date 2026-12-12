@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
-struct CPair { int pad0; int pad4; CRef ref; CPair *next; };
-struct CProc { int pad0; int pad4; int frame; int cArg; int fRest; int pad14; CPair *body; };
-struct CMeth { int pad0; int pad4; int ctx; int fn; };
+#include "timedcall.h"
+#include "splicenodes.h"
 extern "C" void CRef_ConstructPair(CRef *, CPair *);
 extern "C" CRef bevy_splice_bif_ref_equal(CRef *refA, CRef *refB)
 {
@@ -43,13 +42,13 @@ extern "C" CRef bevy_splice_bif_ref_equal(CRef *refA, CRef *refB)
             CProc *procB = (CProc *)refB->m_tag.m_pproc;
             if (procA == procB) {
                 f = 1;
-            } else if (procA->cArg != procB->cArg || procA->fRest != procB->fRest || procA->frame != procB->frame) {
+            } else if (procA->crefReq != procB->crefReq || procA->fVarArg != procB->fVarArg || procA->pframe != procB->pframe) {
                 f = 0;
             } else {
                 CRef bodyA;
                 CRef bodyB;
-                CRef_ConstructPair(&bodyA, procA->body);
-                CRef_ConstructPair(&bodyB, procB->body);
+                CRef_ConstructPair(&bodyA, procA->ppairCode);
+                CRef_ConstructPair(&bodyB, procB->ppairCode);
                 CRef bodies = bevy_splice_bif_ref_equal(&bodyA, &bodyB);
                 f = bodies.m_tag.m_n;
             }
@@ -59,12 +58,12 @@ extern "C" CRef bevy_splice_bif_ref_equal(CRef *refA, CRef *refB)
             if (refA->m_tag.m_n == refB->m_tag.m_n) f = 1; else f = 0;
             break;
         case 0x22: {
-            CMeth *methA = (CMeth *)refA->m_tag.m_pmethod;
-            CMeth *methB = (CMeth *)refB->m_tag.m_pmethod;
+            CMethod *methA = (CMethod *)refA->m_tag.m_pmethod;
+            CMethod *methB = (CMethod *)refB->m_tag.m_pmethod;
             if (methA == methB) {
                 f = 1;
-            } else if (f = 0, methA->ctx == methB->ctx) {
-                f = methA->fn == methB->fn;
+            } else if (f = 0, methA->pbasic == methB->pbasic) {
+                f = methA->pfnMethod == methB->pfnMethod;
             }
             break;
         }

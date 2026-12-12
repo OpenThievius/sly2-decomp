@@ -23,6 +23,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tables  # noqa: E402
 
 LAB = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 DEFAULT_OUT = os.path.join(LAB, 'progress', 'eu', 'report.json')
@@ -123,10 +124,8 @@ def us_symbol_names(path=None):
     if not os.path.exists(path):
         return None
     names = {}
-    for line in open(path, encoding='utf-8'):
-        match = re.match(r'\s*([A-Za-z_$][\w$.]*)\s*=\s*0x([0-9A-Fa-f]+)\s*;', line)
-        if match:
-            names.setdefault(int(match.group(2), 16), match.group(1))
+    for name, address, _ in tables.symbol_entries(path):
+        names.setdefault(address, name)
     return names
 
 
@@ -162,7 +161,7 @@ def write_bridge(bridge, path=None):
 def check(arguments):
     """The problems of the committed PAL data, empty when it is current."""
     problems = []
-    manifest = {int(row['address'], 16): row['name'] for row in csv.DictReader(open(os.path.join(LAB, 'src', 'MANIFEST.tsv'), encoding='utf-8'), delimiter='\t')}
+    manifest = {int(row['address'], 16): row['name'] for row in tables.read_tsv(os.path.join(LAB, 'src', 'MANIFEST.tsv'))}
     us_names = us_symbol_names()
     if us_names is not None and make_bridge(arguments.status, us_names) != read_bridge():
         problems.append(f'{os.path.relpath(bridge_path(), LAB)} is not what config/us/symbol_addrs.txt gives: run `make pal`')

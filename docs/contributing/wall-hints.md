@@ -6,7 +6,7 @@ pick what to try first when a wave on walls is unlocked; `claim.py init --unlock
 
 ## Tie walls (155)
 
-Levers that took a near miss to 0 or closer in waves Z23 to Z29 (details in matching.md, "More fixes from 2026-11-20"):
+Levers that took a near miss to 0 or closer in waves Z23 to Z29 (details in levers.md, "More fixes from 2026-11-20"):
 
 - **`T *const` on a spilled pointer parameter.** The const marks the spill slot as unchanging, so sched2 no longer orders its reload after stores
   through another pointer (`LoadMovieCharacter`, 17 to 5, found with the sched2 dump). Try on scheduling ties where a reload or load sits on the
@@ -39,7 +39,7 @@ Levers that took a near miss to 0 or closer in waves Z23 to Z29 (details in matc
   disagree), only 0x12D9D0 reached 0; partials `InsertPathzoneEndpoints` 0x1C1A38 25 to 12 (real `memmove` signature), `EvaluateAcsb`
   0x138660 49 to 51 (call regions now match, see its row), 0x122CE0 (a signature fix) and 0x17D608. One function, one control
   (`config/matching/levers.tsv`, `pass-through-arguments`).
-- **Scaled index first in an address sum** (matching.md, "Scaled index first", 2026-11-16) took `InsertPathzoneEndpoints` 0x1C1A38 from 12 to 0
+- **Scaled index first in an address sum** (levers.md, "Scaled index first", 2026-11-16) took `InsertPathzoneEndpoints` 0x1C1A38 from 12 to 0
   on 2026-12-10, the second function after `AddSpawnerOffset`. The scan of 156 tie rows that day found no other row it unlocks: class A empty;
   partials `OriginateParticles` 0x15B7E8 25 to 24, `EvaluateAcsb` 0x138660 49 to 48, `func_0022A220` 113 to 111; GCC canonicalises the
   operand order of `and`/`or`, so those forms do nothing.

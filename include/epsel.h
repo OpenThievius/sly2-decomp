@@ -10,7 +10,7 @@
 struct EPSEL : BLOT {
     /* 0x110 */ s32 episode;       /* SetEpselMode, LabelFromEpselMode (row of D_002BE080) */
     /* 0x114 */ s32 episodeNext;   /* SetEpselMode: moved into episode on leaving mode 4 or 6 */
-    u8 unknown_0x118[4];
+    /* 0x118 */ s32 last;          /* PostEpselLoad (the last unlocked episode), UpdateEpsel (upper bound of episode navigation) */
     /* 0x11C */ s32 mode;          /* SetEpselMode, LabelFromEpselMode */
     /* 0x120 */ s32 sub;           /* SetEpselMode, LabelFromEpselMode (mode 8's column of D_002BE1B8) */
     /* 0x124 */ f32 tMode;         /* SetEpselMode: g_2ddf0c when the mode changed */

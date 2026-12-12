@@ -26,6 +26,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import layers  # noqa: E402
+import tables  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 OUT = os.path.join(ROOT, "config", "matching", "function_registry.tsv")
@@ -38,11 +39,7 @@ def path(*parts):
 
 def table(relative):
     """The rows of a tab-separated table, [] when the file is absent (the local ones)."""
-    location = path(relative)
-    if not os.path.exists(location):
-        return []
-    with open(location, encoding="utf-8", newline="") as handle:
-        return list(csv.DictReader(handle, delimiter="\t"))
+    return tables.read_tsv(path(relative))
 
 
 def key(text):
@@ -53,13 +50,11 @@ def functions_in_symbols():
     """{address: size} of every `type:func` entry of symbol_addrs.txt: the committed list of functions."""
     found = {}
     location = path("config", "matching", "symbol_addrs.txt")
-    pattern = re.compile(r"=\s*(0x[0-9A-Fa-f]+);.*type:func(?:.*size:(0x[0-9A-Fa-f]+))?")
     if os.path.exists(location):
-        with open(location, encoding="utf-8") as handle:
-            for line in handle:
-                match = pattern.search(line)
-                if match:
-                    found[key(match.group(1))] = key(match.group(2)) if match.group(2) else 0
+        for _, address, comment in tables.symbol_entries(location):
+            if tables.symbol_attribute(comment, "type") == "func":
+                size = tables.symbol_attribute(comment, "size")
+                found[address] = key(size) if size else 0
     return found
 
 

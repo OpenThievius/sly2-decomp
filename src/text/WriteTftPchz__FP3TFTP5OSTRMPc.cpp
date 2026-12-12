@@ -1,4 +1,4 @@
-struct TFT { int fLeft; int pad4; int pad8; int padC; int fZero; int fPrecZero; int cchWidth; int cchPrecision; };
+#include "tft.h"
 struct OSTRM { int CbWrite(void *pv, int cb); };
 extern "C" unsigned int strlen(const char *);
 extern "C" const char RO_STR_002A9370[];
@@ -22,10 +22,10 @@ void WriteTftPchz(TFT *ptft, OSTRM *postrm, char *pchz)
     int length = strlen(pchz);
     int written = length;
     int padLeft = 0;
-    if (ptft->cchPrecision != 0 && ptft->cchPrecision < length) {
-        written = ptft->cchPrecision;
+    if (ptft->cchPrec != 0 && ptft->cchPrec < length) {
+        written = ptft->cchPrec;
     } else {
-        if (ptft->fPrecZero != 0)
+        if (ptft->fPrec != 0)
             written = 0;
     }
 

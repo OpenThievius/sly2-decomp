@@ -19,7 +19,7 @@ ends early leaves free functions in the queue.
    `SKIP need-helper <instructions>`, one line of what it computes ("4x4 matrix times vector, w ignored"; add "FPU" when the result
    depends on PS2 FPU behaviour: no denormals, infinities or NaNs), and take the next function; the lead records it in
    `config/matching/function_status.tsv`. Otherwise use the helpers and run `try.py` with `TRY_VU0=1`. Two VU0 tricks, measured
-   (docs/contributing/matching.md "VU0 near misses"): a scalar quad that retail stores to the stack is a `union VU_SCALE { QW q; VECTOR v; }`
+   (docs/contributing/levers.md "VU0 near misses"): a scalar quad that retail stores to the stack is a `union VU_SCALE { QW q; VECTOR v; }`
    local, and a commutative helper's operand order decides register sharing (swap it first at score 2 to 4). A `nop` that no wording
    of the C gives is not a wall by itself: the build's assembler pads short loops like retail (docs/build/assembler.md), so look for
    the real cause first.

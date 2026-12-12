@@ -28,6 +28,8 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import tables  # noqa: E402
 os.chdir(ROOT)
 
 ELF = os.path.join('work', 'elf', 'SCUS_973.16')
@@ -74,10 +76,9 @@ def known_names():
                     labels.setdefault(int(match.group(2), 16), match.group(1))
     # names Splat's labels lack: the symbol list and the auto-generated ones (an address inside an object); a small value (< TEXT_START) is a number, not an address
     for path in (os.path.join('config', 'us', 'symbol_addrs.txt'), os.path.join(SPLAT, 'undefined_syms_auto.txt')):
-        for line in open(path):
-            match = re.match(r'(\S+) = (0x[0-9A-Fa-f]+);', line)
-            if match and int(match.group(2), 16) >= TEXT_START:
-                labels.setdefault(int(match.group(2), 16), match.group(1))
+        for name, address, _ in tables.symbol_entries(path):
+            if address >= TEXT_START:
+                labels.setdefault(address, name)
     return labels, {function['name'] for function in functions}
 
 

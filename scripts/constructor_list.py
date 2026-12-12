@@ -29,6 +29,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tables  # noqa: E402
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 LIST_SOURCE = os.path.join(ROOT, 'src', 'data', 'sdk_2c49d4_2c8358.cpp')
 OUTPUT = os.path.join(ROOT, 'config', 'us', 'constructor_list.tsv')
@@ -50,12 +53,7 @@ def read_list():
 
 
 def read_symbols():
-    by_name = {}
-    for line in open(os.path.join(ROOT, 'config', 'matching', 'symbol_addrs.txt'), encoding='utf-8'):
-        match = re.match(r'(\w+) = 0x([0-9A-Fa-f]+);', line)
-        if match:
-            by_name[match.group(1)] = int(match.group(2), 16)
-    return by_name
+    return {name: address for name, address, _ in tables.symbol_entries(os.path.join(ROOT, 'config', 'matching', 'symbol_addrs.txt'))}
 
 
 def read_calls(address_names):
@@ -75,9 +73,8 @@ def read_calls(address_names):
 def read_sources():
     """{function name: text of src/ file that holds it} from src/MANIFEST.tsv (the whole file when the function is inside one)."""
     held = {}
-    with open(os.path.join(ROOT, 'src', 'MANIFEST.tsv'), encoding='utf-8') as handle:
-        for row in csv.DictReader(handle, delimiter='\t'):
-            held[row['name']] = row['whole_file'] or row['file']
+    for row in tables.read_tsv(os.path.join(ROOT, 'src', 'MANIFEST.tsv')):
+        held[row['name']] = row['whole_file'] or row['file']
     return held
 
 

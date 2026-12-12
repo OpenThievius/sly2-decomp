@@ -2,7 +2,7 @@
 // Typed by hand (make_data_files.py keeps this file)
 // Retail .rodata 0X2AA6A0-0X2AA7A1: the C library's character table, `_ctype_[1 + 256]`: entry 0 is for EOF and entry 1 + c holds the class flags of the character c
 // (the library's character tests read `(_ctype_ + 1)[c]`, which is the Splat label D_002AA6A1). Each entry is the flags of its character in the C locale
-// (include/ctypeflags.h): tests/test_tools.py (CtypeTableTests) rebuilds the table from the character classes and compares it with this one. The
+// (include/ctypeflags.h): tests/test_source_checks.py (VerifiedByteTableTests) rebuilds the table from the character classes and compares it with this one. The
 // original wrote it as a literal, as the library's source does.
 #include "ctypeflags.h"
 

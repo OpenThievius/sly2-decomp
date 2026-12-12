@@ -6,8 +6,8 @@
 #include "cm.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "safept.h"
 
-struct SAFEPT { void *pbasic; s32 field4; u8 unknown_0x8[8]; QW second; };
 
 extern CM B_002DDF40;
 extern SW B_003DD490;
@@ -47,13 +47,13 @@ void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)
                 pjt->Slot30(&pjt->matHeading);
                 SetResetFlag__FP2CM(&B_002DDF40);
                 SetJmpState(pjt->PvJmp(), 0xB, 0, 0);
-                if (point.field4 != 0 &&
-                    (FIsBasicDerivedFrom(point.pbasic, 0x13) || FIsBasicDerivedFrom(point.pbasic, 0xB) ||
-                     FIsBasicDerivedFrom(point.pbasic, 0xD) || FIsBasicDerivedFrom(point.pbasic, 0x27) ||
-                     FIsBasicDerivedFrom(point.pbasic, 0xC) || FIsBasicDerivedFrom(point.pbasic, 0x22) ||
-                     FIsBasicDerivedFrom(point.pbasic, 0x26))) {
-                    func_00148300(&B_003DD490, point.pbasic);
-                    JtbsChooseJtLanding(pjt->PvJmp(), point.pbasic);
+                if (point.pmember != 0 &&
+                    (FIsBasicDerivedFrom(point.plo, 0x13) || FIsBasicDerivedFrom(point.plo, 0xB) ||
+                     FIsBasicDerivedFrom(point.plo, 0xD) || FIsBasicDerivedFrom(point.plo, 0x27) ||
+                     FIsBasicDerivedFrom(point.plo, 0xC) || FIsBasicDerivedFrom(point.plo, 0x22) ||
+                     FIsBasicDerivedFrom(point.plo, 0x26))) {
+                    func_00148300(&B_003DD490, point.plo);
+                    JtbsChooseJtLanding(pjt->PvJmp(), point.plo);
                 }
                 StartFade(B_003DD490.pfade);
                 return;
@@ -61,6 +61,6 @@ void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)
         }
     }
     pjt->field_0x490 = *(QW *)ppoint;
-    pjt->field_0x4A0 = ppoint->second;
+    pjt->field_0x4A0 = ppoint->pos;
     SetJmpState(pjt->PvJmp(), 0xA, 0, 0);
 }

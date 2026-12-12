@@ -1,9 +1,9 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "sly2.h"
+#include "pzo_hide.h"
 struct RIDER { QW pos; QW tangent; char pad[0x4C - 0x20]; int hp; char pad2[0x58 - 0x50]; float vSide; float vRoll; };
 struct MSG { char pad[0x10]; int dhp; char pad1[0x20 - 0x14]; QW hitPos; QW hitDir; char pad2[0x44 - 0x40]; unsigned flags; };
-struct SWARM { char pad[0x190]; void *pexpl; };
 extern "C" {
 RIDER *Swarm_PriderNearest(SWARM *, QW);
 float GRandInRange(float, float);

@@ -9,18 +9,19 @@ function's bytes are compared with the retail ones and the ones that differ (rel
 unresolved names, size) fall back to assembly. A whole file (config/us/whole_files.tsv) is linked as one object over its range and
 compared as a whole; if it differs, its functions come from assembly (a function inside a whole file has no source of its own). Writes build/image/image.bin and config/us/swapped.tsv (address, name)."""
 import concurrent.futures
-import functools
 import hashlib
 import json
 import os
 import re
 import shutil
-import struct
 import subprocess
 import time
 import sys
 
 from elftools.elf.elffile import ELFFile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # scripts/: tables
+import tables  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 os.chdir(ROOT)
@@ -36,8 +37,8 @@ shutil.rmtree(os.path.join(BUILD, 'byname'), ignore_errors=True)
 RETAIL = os.path.join('work', 'elf', 'SCUS_973.16')
 TEXT_START, TEXT_END, FILE_OFFSET_OF_TEXT = 0x100000, 0x259DF0, 0x80
 RODATA_START, RODATA_END = 0x262380, 0x2AC864
-ADDRESS_NAME = re.compile(r'^([A-Z]{1,3})_([0-9A-Fa-f]{8})$')
 import zero_objects  # noqa: E402  (scripts/build)
+from object_files import ADDRESS_NAME, chunk_groups, function_offset, inspect, loaded_sections, text_and_relocations  # noqa: E402
 
 os.makedirs(RUNS, exist_ok=True)
 os.makedirs(os.path.join(BUILD, 'data'), exist_ok=True)
@@ -54,26 +55,14 @@ piece_ranges = {(start, start + size): name for name, start, size in piece_list}
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from asm_units import read_units, whole_files  # noqa: E402
-import elfmini  # noqa: E402
 header, functions = read_units(SPLAT)
 by_address = {function['address']: function for function in functions}
 
 symbols = {}  # name -> address, from Splat's input
-for line in open(os.path.join('config', 'us', 'symbol_addrs.txt')):
-    match = re.match(r'(\S+) = (0x[0-9A-Fa-f]+);', line)
-    if match:
-        symbols[match.group(1)] = int(match.group(2), 16)
-for line in open(os.path.join(SPLAT, 'undefined_syms_auto.txt')):
-    match = re.match(r'(\S+) = (0x[0-9A-Fa-f]+);', line)
-    if match:
-        symbols.setdefault(match.group(1), int(match.group(2), 16))
-
-def function_offset(object_path, name):
-    """Offset of the function in the object's .text (the compiler can emit a local helper in front of it), or 0."""
-    elf = elfmini.Elf.read(object_path)
-    text_index = elf.section_index('.text')
-    offsets = [value for symbol_name, value, _, _, index in elf.symbols() if index == text_index and (symbol_name == name or symbol_name.startswith(name + '__'))]
-    return offsets[0] if len(offsets) == 1 else 0
+for name, address, _ in tables.symbol_entries(os.path.join('config', 'us', 'symbol_addrs.txt')):
+    symbols[name] = address
+for name, address, _ in tables.symbol_entries(os.path.join(SPLAT, 'undefined_syms_auto.txt')):
+    symbols.setdefault(name, address)
 
 def trim_object(object_path, start, size, keep):
     """A copy of the object whose .text (and the relocations in it) is the `size` bytes from `start`, padded to `keep`: the compiler emits the local
@@ -154,33 +143,6 @@ def trim_data(object_path, size, section_name='.data'):
     os.makedirs(os.path.dirname(trimmed), exist_ok=True)
     open(trimmed, 'wb').write(blob)
     return trimmed
-
-def inspect(object_path, by_name=None):
-    """(text size, undefined symbol names, own rodata size) of an object, or None when it cannot stand in for assembly: a
-    relocation into a section other than .text means the function uses its own data (jump table, literal), which the image
-    keeps elsewhere. With a `by_name` set (whole files only), a relocation against a .bss object the file defines under a
-    retail address name (B_002DD548) is allowed and its name added to the set: link_whole_data() resolves it to that address."""
-    elf = elfmini.Elf.read(object_path)
-    text = elf.section('.text')
-    if text is None:
-        return None
-    symbols = elf.symbols()
-    undefined = set()
-    uses_rodata = False
-    for _, _, symbol_index in elf.relocations('.rel.text'):
-        symbol_name, _, _, _, index = symbols[symbol_index]
-        if index == elfmini.SHN_UNDEF:
-            undefined.add(symbol_name)
-        elif index < elfmini.SHN_LORESERVE:
-            section_name = elf.sections[index]['name']
-            if section_name == '.rodata':
-                uses_rodata = True
-            elif by_name is not None and section_name in ('.bss', '.sbss') and ADDRESS_NAME.match(symbol_name):
-                by_name.add(symbol_name)
-            elif section_name != '.text':
-                return None
-    rodata = elf.section('.rodata')
-    return text['size'], undefined, (rodata['size'] if uses_rodata and rodata else 0)
 
 def link_whole_data(start, object_path, names):
     """A whole file that defines game objects (a C++ file's globals, built by its static initializer) keeps them in .bss, which
@@ -301,15 +263,6 @@ def retarget_rodata(address, object_path):
     open(path, 'wb').write(patched)
     return path
 
-@functools.lru_cache(maxsize=None)
-def text_and_relocations(object_path):
-    """(.text bytes, [(offset, relocation type, symbol name)]) of an object. definitions() asks for each undefined name of an object in turn,
-    and parsing the object again for each one was a third of the time of a link: an object does not change during a run."""
-    elf = elfmini.Elf.read(object_path)
-    text = elf.section('.text')
-    symbols = elf.symbols()
-    return elf.data[text['offset']:text['offset'] + text['size']], [(offset, kind, symbols[index][0]) for offset, kind, index in elf.relocations('.rel.text')]
-
 def derive_addresses(address, object_path, names):
     """Addresses of names the symbol table lacks, read from the retail instructions at their relocation sites: a jal
     gives its target, a lui/addiu or load pair its hi/lo halves; the addend the object carries is subtracted."""
@@ -339,8 +292,8 @@ candidates = {}
 skipped = {}  # address -> why a matched function never became a candidate (written to skipped.tsv, read by check_unit.py)
 manifest_addresses = set()
 retargeted = set()  # addresses whose object keeps its rodata out of the image (retarget_rodata)  # address -> (object path, undefined names)
-for line in list(open(os.path.join('src', 'MANIFEST.tsv')))[1:]:
-    address_text, name, size, file, whole_file = (line.rstrip('\n').split('\t') + [''])[:5]
+for row in tables.read_tsv(os.path.join('src', 'MANIFEST.tsv')):
+    address_text, name, size, file, whole_file = row['address'], row['name'], row['size'], row['file'], row.get('whole_file') or ''
     address = int(address_text, 16)
     manifest_addresses.add(address)
     if whole_file:  # its whole file is its only source: no object of its own
@@ -555,40 +508,6 @@ for directory, _, files in os.walk(os.path.join(ROOT, 'src')):
         if file.endswith(('.c', '.cpp')):
             referenced_names.update(re.findall(r'\b[A-Za-z]{1,6}_[0-9A-F]{8}\b', open(os.path.join(directory, file), encoding='utf-8', errors='replace').read()))
 piece_sources = {}
-
-def loaded_sections(path):
-    """[(name, address, offset, size)] of the sections of a linked ELF32 that carry bytes at an address (SHT_PROGBITS, SHF_ALLOC), read with struct:
-    pyelftools took seconds per file here."""
-    data = open(path, 'rb').read()
-    section_offset = struct.unpack_from('<I', data, 0x20)[0]
-    entry_size, count, names_index = struct.unpack_from('<HHH', data, 0x2E)
-    headers = [struct.unpack_from('<10I', data, section_offset + index * entry_size) for index in range(count)]
-    names = data[headers[names_index][4]:headers[names_index][4] + headers[names_index][5]]
-    found = []
-    for name, kind, flags, address, offset, size, *_ in headers:
-        if kind == 1 and flags & 2 and size:
-            found.append((names[name:names.index(b'\0', name)].decode(), address, offset, size))
-    return found, data
-
-def chunk_groups(statements, count):
-    """Splits [(line, object path)] into `count` lists that keep every object's statements together (an object's text and its own rodata must
-    link in the same run: its code refers to its rodata) and are about the same size. GNU ld matches each statement against every input
-    file, so one link costs statements times files: eight runs of an eighth of each take about a fiftieth of the time of one."""
-    parent = {}
-    def find(item):
-        while parent.setdefault(item, item) != item:
-            parent[item] = parent[parent[item]]
-            item = parent[item]
-        return item
-    for _, path in statements:
-        find(path)
-    groups = {}
-    for index, (_, path) in enumerate(statements):
-        groups.setdefault(find(path), []).append(index)
-    chunks = [[] for _ in range(count)]
-    for members in sorted(groups.values(), key=len, reverse=True):
-        min(chunks, key=len).extend(members)
-    return [sorted(chunk) for chunk in chunks if chunk]
 
 LINK_RUNS = os.cpu_count() or 4
 

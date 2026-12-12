@@ -9,7 +9,9 @@ struct Proc { int cref; int pad4; int frame; int pad0xC; int pad0x10; int params
 
 struct Frame;
 
-struct HP { Proc *p; int pad[3]; };
+/* A counted handle: the declared copy constructor makes it a BLKmode aggregate in g++ 2.95, so it takes a 16-byte stack slot
+   of its own as in retail (docs/contributing/exceptions.md "Frames"). */
+struct HP { Proc *p; HP() {} HP(const HP &); };
 
 extern "C" {
 Proc *PprocNew(void);

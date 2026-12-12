@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-struct CRef_124690 { int tag; int value; int pad[2]; };
+/* The reference cell, 8 bytes: the declared copy constructor makes it a BLKmode aggregate in g++ 2.95 (a 16-byte stack slot,
+   returned through memory) as in retail (docs/contributing/exceptions.md "Frames"). */
+struct CRef_124690 { int tag; int value; CRef_124690() {} CRef_124690(const CRef_124690 &); };
 struct BASIC_124690;
 extern "C" void CRef_CopyConstruct(CRef_124690 *, CRef_124690 *);
 extern "C" void CRef_Destruct(CRef_124690 *);

@@ -263,7 +263,7 @@ Measured: `classify_blockers.py --guard` finds 0 of 5,751 matched functions outs
 
 `VectorHolderLoadWord(const u32 *)` is one `lw` with a `"=*r"` output: the word lands in the low 32 bits of a quadword holder and the upper bits keep whatever the register held, as `QuadFromFloat` does with `mfc1`. GCC can emit `lw`, but no C form loads a word into a
 quadword without extending it (`(QW)u32` gives `lwu` plus `por`, a union goes through memory). `"=*r"` hides the register class from regclass, as `LaneXMoved`'s `"*r"` input does, so the holder keeps the VU class its users give it: across a call it lives in its stack home and reload writes
-the loaded register there with `sq` (retail: `lw $v1; sq $v1,0x20($sp); lq/sq; lqc2` after the call). Measured on two functions (0x1375D0 16 to 4, and to 0 with the frame lever of docs/contributing/matching.md; 0x1457A8 72 to 70) with all 44 control sources unchanged. A class it does not cover: a word
+the loaded register there with `sq` (retail: `lw $v1; sq $v1,0x20($sp); lq/sq; lqc2` after the call). Measured on two functions (0x1375D0 16 to 4, and to 0 with the frame lever of docs/contributing/levers.md "Reading retail's stack frame into source"; 0x1457A8 72 to 70) with all 44 control sources unchanged. A class it does not cover: a word
 that must share its address register (0x20BB58, 0x1C3A08) is a local-alloc lifetime rule, not a helper.
 
 ## VectorHolderFromMemory: `qmtc2.ni` from a float read through its address (ruled 2026-12-10, Theo: "Accept")

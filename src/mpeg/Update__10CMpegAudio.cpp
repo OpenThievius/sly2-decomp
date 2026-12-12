@@ -1,29 +1,6 @@
-struct CQueueOutput;
-struct CByteQueue {
-    int pad[8];
-    int CbDrain(int, CQueueOutput *);
-};
-struct CQueueOutputIop {
-    int pad0;
-    int wfmt;
-    int rate;
-    int cChannel;
-    int pad10;
-    int pbIop;
-    int cbBuffer;
-    int pad1C[2];
-    int cbFree;
-};
+#include "cmpeg.h"
 extern "C" void snd_InitMovieSound(int, int, int, int, int);
 extern "C" void CQueueOutputIop_Update(CQueueOutputIop *);
-struct CMpegAudio {
-    int state;
-    int pad4[11];
-    CByteQueue qHeader;
-    CByteQueue qData;
-    CQueueOutputIop qIop;
-    void Update();
-};
 void CMpegAudio::Update()
 {
     switch (state) {

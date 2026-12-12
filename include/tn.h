@@ -26,7 +26,7 @@ struct TN {
     /* 0x114 */ void *pstep;        /* the camera steps: LoadTnFromBrx reads the stack copy, then keeps the world copy */
     /* 0x118 */ void *pstepCurrent; /* the current camera step: func_00221818 sets it, func_00221940 clears it; LoadTnFromBrx points it at the world copy */
     /* 0x11C */ s32 fStepsFixed;    /* LoadTnFromBrx sets 1 once the steps live in the world heap */
-    u8 unknown_0x120[0x4];
+    /* 0x120 */ s32 field_0x120;   /* GetTnfnNose: cleared around CalculateTnCrv/CalculateTnPos, then restored */
     /* 0x124 */ s32 fAir;           /* UpdateTnCallback: when it is set the callback always applies the state */
     /* 0x128 */ s32 pri;            /* SetTnTns: the camera policy priority, 2 added */
     /* 0x12C */ s32 fFakeCylinder;  /* UpdateCptnClosestPoint (CPTN's update, slot 6): without a curve, the tunnel is a cylinder around posFake */

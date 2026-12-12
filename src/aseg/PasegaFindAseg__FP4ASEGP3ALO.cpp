@@ -1,10 +1,8 @@
-struct ALO;
-struct VECTOR { float x, y, z, w; } __attribute__((aligned(16)));
-struct ASEGA { int pad0[6]; ALO* alo; int pad1[4]; ASEGA* next; };
-struct ASEG { int pad[20]; ASEGA* firstAsega; };
+#include "asega.h"
+#include "alo.h"
 extern "C" ASEGA* PasegaFindAseg__FP4ASEGP3ALO(ASEG* aseg, ALO* alo) {
     VECTOR local;
-    for (ASEGA* asega = aseg->firstAsega; asega; asega = asega->next)
-        if (asega->alo == alo) return asega;
+    for (ASEGA* asega = (ASEGA*)aseg->dlAsega.head; asega; asega = asega->pasegaNext)
+        if (asega->paloRoot == alo) return asega;
     return 0;
 }

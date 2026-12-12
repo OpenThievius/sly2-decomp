@@ -1,5 +1,5 @@
 #include "sly2.h"
-struct Lsg { QW head[4]; float key; int pad[3]; QW tail; };
+struct Lsg { QW head[4]; float key; QW tail; };
 struct Obj;
 extern "C" int ClsgClipEdgeToObject(Obj *, QW, QW, int, Lsg *);
 extern "C" float g_bestKeyInit;

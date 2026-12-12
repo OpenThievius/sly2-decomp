@@ -1,7 +1,7 @@
 # How matching work runs
 
 The whole procedure, for people and AI agents alike. [AGENTS.md](../AGENTS.md) has the rules; this page has the steps, in the shape of
-sly1-decomp's workflow with this repository's tools. Fixes that usually move the bytes: [contributing/matching.md](contributing/matching.md).
+sly1-decomp's workflow with this repository's tools. Fixes that usually move the bytes: [contributing/levers.md](contributing/levers.md).
 
 ## The parts
 
@@ -45,7 +45,7 @@ The game is C++ built by SN Systems' GCC 2.95.3 and assembled by SN's `ps2eeas` 
    when they exist, and of two wordings that both score 0 keep the typed one ([AGENTS.md](../AGENTS.md) "Preservation first").
    Data it refers to is an `extern` at retail's address; a function it calls is declared with the arguments it is given.
 3. `python3 scripts/matching/try.py ADDRESS FILE.cpp` until it prints `score 0`. Read the diff: the lines that differ are the
-   instructions to fix. Then check the usual fixes in [contributing/matching.md](contributing/matching.md).
+   instructions to fix. Then check the usual fixes in [contributing/levers.md](contributing/levers.md).
    When the diff is a swapped register or an instruction order, do the compiler's arithmetic first (`regalloc.py`, then the priority formula and the
    source reconstructions in [contributing/matching.md](contributing/matching.md) "Reading the compiler's source") instead of trying more wordings.
 4. Keep a near miss in `nonmatching/` with what still differs and move on.

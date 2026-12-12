@@ -16,7 +16,7 @@ struct CMD { unsigned op; int a; int b; int c; int d; float e; };
 
 struct CMDPOS { unsigned op; int a; QW *ppos; float g; };
 
-struct GTARGET { LO *target0; LO *target1; int pad18[2]; QW vec2; };
+struct GTARGET { LO *target0; LO *target1; QW vec2; };
 
 struct OBJ2 { u8 unknown_0x0[8]; float value; };
 

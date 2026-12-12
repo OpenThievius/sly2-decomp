@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Host test of the menus' host branches (tests/test_tools.py HostMenuTests). The branch of each constructor's source (between `#else` and `#endif`) replaces
+// Host test of the menus' host branches (tests/test_reports.py HostMenuTests). The branch of each constructor's source (between `#else` and `#endif`) replaces
 // its marker below; the retail functions the slots forward to are stubs that record which one ran. Each menu is built on a zeroed buffer through its
 // constructor and every slot of the compiler's vtable is called: it must reach the function retail's table holds at that index, with the object as `this`.
 #include "types.h"

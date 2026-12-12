@@ -1,5 +1,5 @@
 #include "jt.h"
-struct ATTACH { JT *pjt; int pad; int kind; };
+#include "attach.h"
 extern "C" int FActiveCplcy(void *);
 extern "C" char B_002DE2E0[];
 extern int g_2dfbc0;
