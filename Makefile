@@ -169,7 +169,11 @@ class-factories-check: ## config/us/class_factories.tsv is current (what each cl
 pal-check: ## The committed PAL data is current: every matched function has a PAL status row, the PAL report matches (no executable needed)
 	python3 -I scripts/pal_report.py --check
 
-test: ## Regression tests of the scripts
+test: ## Regression tests of the scripts, the repository scans included
+	.venv/bin/python -m unittest discover -s tests
+	.venv/bin/python -m unittest discover -s tests -p "scan_*.py"
+
+test-fast: ## Regression tests of the scripts without the repository scans (a few seconds)
 	.venv/bin/python -m unittest discover -s tests
 
 unit: ## After `make elf`: do the matched functions of UNIT (module, address or src file; default all) link from C?
