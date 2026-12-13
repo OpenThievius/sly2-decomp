@@ -19,6 +19,7 @@
 #include "sly.h"
 #include "jmp.h"
 #include "xf.h"
+#include "lsg.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -845,7 +846,67 @@ extern "C" float GMeasureJumpSpire(Spire19AC88 *spire, float time)
     return total < 1000000.0f ? total : 1000000.0f;
 }
 
-INCLUDE_ASM(0X19AE00);
+struct SW;
+
+struct SO;
+
+extern "C" void CStackFrame_Construct(void *);
+
+extern "C" void CStackFrame_Destructor(void *, int);
+
+extern "C" void bevy_camera_follow_push_out(SW *, QW, QW, int, int, int *, SO ***);
+
+extern "C" SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, SO **, LSG *);
+
+extern "C" int FFindJtObstruction(int unused, int filterA, int filterB, float tMax, QW p0, QW q0, QW p1, QW q1, QW *pextra)
+{
+    VECTOR cur;
+    LSG hit;
+    int frame;
+    int cgeom;
+    SO **apso;
+    CStackFrame_Construct(&frame);
+    QW low, high;
+    if (pextra != 0) {
+        low = VectorMiniXyz(p1, *pextra);
+        high = VectorMaxXyz(p1, *pextra);
+        low = VectorMiniXyz(p0, low);
+        high = VectorMaxXyz(p0, high);
+    } else {
+        low = p0;
+        high = p1;
+    }
+    bevy_camera_follow_push_out(&B_003DD490, low, high, filterA, filterB, &cgeom, &apso);
+    float t = 0.0f;
+    QW prev;
+    for (;;) {
+        EvaluateBezierPos__FfffP6VECTORN63(tMax, t, 1.0f, p0, q0, p1, q1, (QW *)&cur, 0, 0);
+        if (t != 0.0f) {
+            if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, prev, *(QW *)&cur, cgeom, apso, &hit) != 0) {
+                if (LaneX(SqrtX(SquaredLength(VectorSub(hit.apos[0], p1)))) > 100.0f) {
+                    CStackFrame_Destructor(&frame, 2);
+                    return 1;
+                }
+            }
+        }
+        prev = *(QW *)&cur;
+        if (t == tMax) break;
+        float next = t + 0.1f;
+        t = next < tMax ? next : tMax;
+    }
+    if (pextra != 0) {
+        if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, p1, *pextra, cgeom, apso, &hit) != 0) {
+            if (hit.as[1] != 1.0f) {
+                if (LaneX(SqrtX(SquaredLength(VectorSub(hit.apos[0], *pextra)))) > 50.0f) {
+                    CStackFrame_Destructor(&frame, 2);
+                    return 1;
+                }
+            }
+        }
+    }
+    CStackFrame_Destructor(&frame, 2);
+    return 0;
+}
 
 struct Jt { u8 unknown_0x0[0xBC]; int landing; };
 

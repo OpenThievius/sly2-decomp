@@ -6,6 +6,7 @@ struct CRef {
     CRef(const CRef &) asm("CRef_CopyConstruct");
     inline ~CRef();
     CRef &operator=(const CRef &);
+    inline void SetNil();
 };
 struct CPair { int cref; int pad4; CRef ref; CPair *next; };
 struct SLOTHEAP;
@@ -19,12 +20,15 @@ extern SLOTHEAP B_004520A8;
 void CFrame_DeletingDestructor(CFrame *, int);
 CPair *PpairNew(void);
 void PairHandle_Assign(CPair **, CPair *);
+void PairHandle_Init(CPair **, CPair *);
+void func_00257058(CFrame **, CFrame *);
 void SetTag__4CRef4TAGK(CRef *, int);
 CRef *bevy_splice_value_list_ref(CRef *, CPair *);
 CFrame *PframeNew(void);
 void bevy_splice_frame_set_parent(CFrame *, CFrame *);
 }
 CRef::~CRef() { CRef_Destruct(this); }
+void CRef::SetNil() { CRef_Destruct(this); SetTag__4CRef4TAGK(this, 0); }
 
 static inline void ReleasePair_1272E0(CPair *held)
 {
@@ -39,15 +43,16 @@ static inline void ReleasePair_1272E0(CPair *held)
 }
 struct PairHandle {
     CPair *p;
-    int pad;
     PairHandle() { p = 0; }
-    PairHandle(CPair *) asm("PairHandle_Init");
+    PairHandle(const PairHandle &);
+    PairHandle(CPair *pair) { PairHandle_Init(&p, pair); }
+    void operator=(CPair *pair) { PairHandle_Assign(&p, pair); }
     ~PairHandle() { ReleasePair_1272E0(p); }
 };
 struct FrameHandle {
     CFrame *p;
-    int pad;
-    FrameHandle(CFrame *) asm("func_00257058");
+    FrameHandle(CFrame *frame) { func_00257058(&p, frame); }
+    FrameHandle(const FrameHandle &);
     ~FrameHandle()
     {
         CFrame *held = p;
@@ -63,7 +68,7 @@ struct PROC { int pad0; int pad4; CFrame *frame; int count; int rest; CPair *par
 extern "C" {
 CRef RefEval(CPair *, CFrame *);
 CRef RefEvalProcBody(PROC *, CFrame *);
-CRef CFrame_RefAddBinding(void);
+CRef CFrame_RefAddBinding(CFrame *, int, CRef *);
 extern ENTRY D_002BBB90[];
 }
 
@@ -115,13 +120,12 @@ extern "C" CRef RefEvalApply(CPair *expr, CFrame *env)
                 PairHandle_Assign(&head.p, tail.p);
             }
             count++;
-            PairHandle_Assign(&rest.p, rest.p->next);
+            rest = rest.p->next;
         }
         if (head.p) {
             bevy_splice_value_list_ref(&args[index], head.p);
         } else {
-            CRef_Destruct(&args[index]);
-            SetTag__4CRef4TAGK(&args[index], 0);
+            args[index].SetNil();
         }
     }
     switch (kind.tagk) {
@@ -132,11 +136,10 @@ extern "C" CRef RefEvalApply(CPair *expr, CFrame *env)
         FrameHandle frame(PframeNew());
         bevy_splice_frame_set_parent(frame.p, proc->frame);
         cursor = proc->params;
-        for (int bound = 0; bound < total; bound++) {
+        for (index = 0; index < total; index++) {
             if (cursor->ref.tagk == 0x14)
                 cursor = cursor->next;
-            CRef  binding;
-            binding = CFrame_RefAddBinding();
+            CRef binding = CFrame_RefAddBinding(frame.p, cursor->ref.n, &args[index]);
             cursor = cursor->next;
         }
         result = RefEvalProcBody(proc, frame.p);

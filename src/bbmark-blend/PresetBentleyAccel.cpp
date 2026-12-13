@@ -4,7 +4,6 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
-union VU_SCALE { QW q; VECTOR v; };
 extern "C" {
 void AddSoGravityAcceleration(BENTLEY *);
 void PresetStepAccel(BENTLEY *);
@@ -17,7 +16,6 @@ void PresetJtAccelHide(JT *);
 void PresetJtAccelPipe(JT *);
 
 struct VTENTRY { short delta; short index; QW (*pfn)(void *); };
-static inline QW ScaleVector(VU_SCALE s, QW v) { return VectorScaleX(v, s.q); }
 extern "C" void PresetBentleyAccel(BENTLEY *pbentley, float dt)
 {
     if (pbentley->state == 0xD)
@@ -42,9 +40,8 @@ extern "C" void PresetBentleyAccel(BENTLEY *pbentley, float dt)
             VTENTRY *pentry = &(*(VTENTRY **)((char *)pbentley + 0xC))[33];
             void *pthis = (char *)pbentley + pentry->delta;
             QW (*pfn)(void *) = pentry->pfn;
-            VU_SCALE scale;
-            scale.q = QuadFromFloat(-D_FLT_002BC990);
-            AddSoAcceleration(pbentley, ScaleVector(scale, pfn(pthis)));
+            VectorHolder scale = VectorHolderMoveFloat(-D_FLT_002BC990);
+            AddSoAcceleration(pbentley, VectorScaleX(pfn(pthis), scale.m_q));
         }
         break;
     }

@@ -10,6 +10,7 @@
 #include "ps2inline.h"
 #include "vu0class.h"
 #include "bspzone.h"
+#include "vu0inline.h"
 
 INCLUDE_ASM(0X118668);
 
@@ -214,7 +215,25 @@ void CloneBspc(GEOM *src, BSPC *srcBspc, GEOM *dst, BSPC *dstBspc)
     }
 }
 
-INCLUDE_ASM(0X119308);
+struct PLANE_119308 { float x, y, z; int w; };
+
+union NORMAL { QW q; float f[4]; };
+
+void BuildPlane(PLANE_119308 *pplane, QW pos0, QW pos1, QW pos2)
+{
+    NORMAL normal;
+    QW edge0 = VectorSub(pos1, pos0);
+    QW edge1 = VectorSub(pos2, pos0);
+    QW cross = CrossProduct(edge0, edge1);
+    normal.q = ScaleByReciprocalX(cross, SqrtX(SquaredLength(cross)));
+    float x = normal.f[0];
+    float y = normal.f[1];
+    float z = normal.f[2];
+    pplane->x = x;
+    pplane->y = y;
+    pplane->z = z;
+    pplane->w = DotProductWord(normal.q, pos0);
+}
 
 INCLUDE_ASM(0X119390);
 

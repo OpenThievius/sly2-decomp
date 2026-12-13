@@ -40,7 +40,7 @@ struct Decoder {
 };
 
 extern "C" {
-void func_0024B670(int semaphore, DecoderMessage *message);
+int func_0024B670(int semaphore, DecoderMessage *message); /* returns a status nobody here reads (src/sdk/fun_0024b670.c) */
 void FlushCache(int mode);
 int AddDmacHandler_2(int channel, int (*handler)(int), int next, void *argument);
 int func_0024CC90(int channel);
@@ -91,7 +91,7 @@ extern "C" void func_0024C670(Decoder *decoder, Picture *picture)
     int macroblockCount = picture->macroblockWidth * picture->macroblockHeight;
     message.command = 2;
     func_0024B670(decoder->semaphore, &message);
-    if (((u32 *)0x10002010)[0] & 0x4000)
+    if (*IPU_CTRL & 0x4000)
         *(u32 *)0x10002010 = 0x40000000;
     while ((int)*IPU_CTRL < 0)
         ;

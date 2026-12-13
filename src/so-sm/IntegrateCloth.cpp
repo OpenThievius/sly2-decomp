@@ -47,7 +47,8 @@ extern "C" void IntegrateCloth(CLOTH *pcloth, float dt)
     PLANE *aplane = pcloth->aplane;
     TRI *atri = pcloth->pdata->atri;
     for (int itri = 0; itri < pcloth->ctri; itri++) {
+        PLANE *pplane = &aplane[itri];
         TRI *ptri = &atri[itri];
-        BuildPlane(&aplane[itri], apos[ptri->aipos[0]], apos[ptri->aipos[1]], apos[ptri->aipos[2]]);
+        BuildPlane(pplane, apos[ptri->aipos[0]], apos[ptri->aipos[1]], apos[ptri->aipos[2]]);
     }
 }

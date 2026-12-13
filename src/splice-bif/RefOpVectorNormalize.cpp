@@ -7,7 +7,7 @@ struct CFrame;
 /* a list cell of Splice: the argument after the first is held at +8 */
 struct CPair { int m_cref; int m_unknown4; CRef m_ref; CPair *m_ppairNext; };
 extern "C" {
-void CRef_ConstructVector(CRef *pref, VECTOR *pvector);
+CRef *CRef_ConstructVector(CRef *pref, VECTOR *pvector);
 CRef *CRef_CopyConstruct(CRef *pref, CRef *prefSource);
 extern QW g_2a2dd0;
 

@@ -4,8 +4,9 @@
 Sony's ee-gcc 2.9-ee-991111 never puts a volatile access into a delay slot: it marks the access with `#.set volatile` / `#.set novolatile`
 (comments in its output) and leaves the `jal` after a volatile store in reorder mode with an empty slot. The assembler we have for that
 range then adds a `nop`; retail's moved the store into the slot (0x24B480 sceMpegInit: `jal InitIpu` with `sw $zero, 0($v1)` in its slot).
-This rewrites the compiler's assembly text the way that assembler did: a volatile store that directly precedes a reorder-mode `jal` or
-return moves into its slot, under `.set noreorder`. A store to a symbol or a constant address keeps the assembler's `lui $at` before the
+This rewrites the compiler's assembly text the way that assembler did: a volatile store that directly precedes a reorder-mode `jal`, return
+or conditional branch (`beq`, `bne`, `beqz`, `bnez`, `bgez`, `bgtz`, `blez`, `bltz`; not the branch-likely forms) moves into its slot, under
+`.set noreorder`. A store to a symbol or a constant address keeps the assembler's `lui $at` before the
 jump and the `sw ...($at)` goes into the slot.
 
 Applied to the compiler's output of every `sony29` function by scripts/build/compile_unit.py; nothing else uses the text. The rule and its
@@ -21,6 +22,8 @@ STORE = re.compile(r'^\s*(sb|sh|sw|sd)\s+(\$\w+),\s*(\S.*?)\s*$')
 BASED = re.compile(r'^(.*)\((\$\w+)\)$')
 JUMP_AND_LINK = re.compile(r'^\s*jal\s+\S+\s*$')
 RETURN = re.compile(r'^\s*j\s+\$(31|ra)\s*$')
+# A conditional branch, not a branch-likely: the store runs on both paths, as it did before the branch (a store writes no register the branch reads).
+CONDITIONAL_BRANCH = re.compile(r'^\s*(beq|bne|beqz|bnez|bgez|bgtz|blez|bltz)\s+\S.*$')
 RETURN_ADDRESS = ('$31', '$ra')
 
 
@@ -52,7 +55,7 @@ def fits_a_slot(operation_line):
 
 
 def fill(assembly):
-    """The assembly with each volatile store that directly precedes a reorder-mode `jal` or return moved into the slot of that jump."""
+    """The assembly with each volatile store that directly precedes a reorder-mode `jal`, return or conditional branch moved into the slot of that jump."""
     out = []
     reorder = True
     volatile = False
@@ -67,7 +70,7 @@ def fill(assembly):
             volatile = True
         elif stripped.replace(' ', '\t') == '#.set\tnovolatile':
             volatile = False
-        if reorder and store is not None and (JUMP_AND_LINK.match(line) or RETURN.match(line)) and fits_a_slot(out[store]):
+        if reorder and store is not None and (JUMP_AND_LINK.match(line) or RETURN.match(line) or CONDITIONAL_BRANCH.match(line)) and fits_a_slot(out[store]):
             operation, register, address = STORE.match(out[store]).groups()
             based = BASED.match(address)
             del out[store]
