@@ -182,7 +182,30 @@ int FFloatsNear(float a, float b, float eps)
     return __builtin_fabsf(a - b) / GMax(1.0f, __builtin_fabsf(a)) < eps;
 }
 
-INCLUDE_ASM(0X11D508);
+/* Solves a*x^2 + b*x + c = 0. Returns 0 when the discriminant is negative, 1 (a double root in roots[0]) when the half spread
+   sqrt(discriminant)/2a is below 0.0001, else 2 with roots[0] <= roots[1]. a, b and the discriminant are reused in place. */
+int CSolveQuadratic(float a, float b, float c, float *roots)
+{
+    float discriminant = b * b - 4.0f * a * c;
+    if (discriminant < 0.0f)
+        return 0;
+    a = a + a;
+    discriminant = Sqrt(discriminant) / a;
+    b = b / a;
+    if (__builtin_fabsf(discriminant) < 0.0001f) {
+        roots[0] = -b;
+        return 1;
+    }
+    float high = -b + discriminant;
+    float low = -b - discriminant;
+    roots[1] = low;
+    roots[0] = high;
+    if (low < high) {
+        roots[0] = low;
+        roots[1] = high;
+    }
+    return 2;
+}
 
 extern "C" {
 typedef struct CLQ {

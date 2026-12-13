@@ -254,7 +254,32 @@ void SetPlane(PLANE *plane, s128 normal, f32 distance) {
 
 INCLUDE_ASM(0X1193D0);
 
-INCLUDE_ASM(0X1193D8);
+/* 0x2564C0 only returns its argument (default constructor of a quadword holder); 0x2564A8 stores the quadword and returns the address */
+extern "C" QW *func_002564C0(QW *);
+
+extern "C" QW *func_002564A8(QW *, QW);
+
+extern "C" void SetPlane_1193D8(QW *, QW, float);
+
+extern "C" QW TransformPlane(MATRIX4 *pmat, QW plane)
+{
+    QW result;
+    QW copy;
+    QW *rows = (QW *)pmat;
+    QW *resultPointer = &result;
+    func_002564C0(&copy);
+    copy = plane;
+    QW normal = TransformVector(plane, rows[0], rows[1], rows[2]);
+    QW translation = rows[3];
+    func_002564A8(resultPointer, plane);
+    float offset = ((float *)&result)[3];
+    QW offsetVector = VectorFromFloat(offset);
+    QW moved = ScaleAddX(translation, normal, offsetVector);
+    float distance = LaneX(DotProduct(moved, normal));
+    *resultPointer = offsetVector;
+    SetPlane_1193D8(resultPointer, normal, distance);
+    return result;
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */

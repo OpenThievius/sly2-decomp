@@ -889,6 +889,7 @@ us_address	name	other_address	pair	score	addresses
 0x1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	0X1191E8	same	0	ok
 0x119308	BuildPlane	0X119308	identical	0	ok
 0x1193C0	SetPlane	0X1193C0	gap	0	ok
+0x1193D8	TransformPlane	0X1193D8	same	0	ok
 0x119488	bsp__static_initialization_and_destruction_0	0X119488	same	0	ok
 0x1195C0	func_001195C0	0X1195C0	identical	0	ok
 0x1195E0	CroutDecomp__FiPfT1	0X1195E0	identical	0	ok
@@ -939,11 +940,13 @@ us_address	name	other_address	pair	score	addresses
 0x11B318	FInvertMatrix3__FP7MATRIX3T0	0X11B318	identical	0	ok
 0x11B628	LoadRotateMatrixEuler__FP6VECTORP7MATRIX3	0X11B628	identical	0	ok
 0x11B7E0	LoadLookAtMatrix	0X11B7E0	same	0	ok
+0x11B938	TiltMatUpright__FP7MATRIX3N20	0X11B938	same	0	ok
 0x11BC88	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1	0X11BC88	same	0	ok
 0x11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	0X11BCF8	same	0	ok
 0x11BFB8	DecomposeRotateMatrix	0X11BFB8	identical	0	ok
 0x11BFF0	DecomposeRotateMatrixEuler	0X11BFF0	same	0	ok
 0x11C1D8	TransposeMatrix4	0X11C1D8	identical	0	ok
+0x11C210	LoadMatrixFromPosRotScale	0X11C210	identical	0	ok
 0x11C288	func_0011C288	0X11C288	identical	0	ok
 0x11C2F0	FInvertMatrix4__FP7MATRIX4T0	0X11C2F0	identical	0	ok
 0x11C3D0	CalculateDmat4	0X11C3D0	identical	0	ok
@@ -968,6 +971,7 @@ us_address	name	other_address	pair	score	addresses
 0x11D3F8	NRandInRange	0X11D3F8	identical	0	ok
 0x11D448	GRandInRange	0X11D448	identical	0	ok
 0x11D4D0	FFloatsNear__Ffff	0X11D4D0	identical	0	ok
+0x11D508	CSolveQuadratic__FfffPf	0X11D508	identical	0	ok
 0x11D5B0	PrescaleClq__FP3CLQffT0	0X11D5B0	identical	0	ok
 0x11D608	CalculateSinCos__FfPfT1	0X11D608	identical	0	ok
 0x11D740	GTrunc__Fd	0X11D740	same	0	ok
@@ -1574,6 +1578,7 @@ us_address	name	other_address	pair	score	addresses
 0x13C490	SelectLootDef	0X13C490	identical	0	ok
 0x13C4D8	func_0013C4D8	0X13C4D8	gap	0	ok
 0x13C4E0	ReturnLootToGuard	0X13C4E0	same	0	ok
+0x13C560	SetLootState	0X13C560	same	0	ok
 0x13CEB8	InitCrfodb__FP6CRFODB	0X13CEB8	same	0	ok
 0x13CEF8	PostCrfodbLoad__FP6CRFODB	0X13CEF8	same	0	ok
 0x13CF38	Crfodb_SpawnLoot	0X13CF38	same	0	ok
@@ -1670,6 +1675,7 @@ us_address	name	other_address	pair	score	addresses
 0x143090	SetJtLookLimits	0X1430A8	identical	0	ok
 0x1430C8	func_001430C8	0X1430E0	same	0	ok
 0x1431D0	func_001431D0	0X1431E8	same	0	ok
+0x143220	PredictLoLead	0X143238	same	0	ok
 0x1432E0	GiveJtLoot	0X1432F8	same	0	ok
 0x143380	DropJtLoot	0X143398	same	0	ok
 0x1433C8	DeliverJtLoot	0X1433E0	same	0	ok
@@ -1985,6 +1991,7 @@ us_address	name	other_address	pair	score	addresses
 0x1531A8	SetRhythmBeats	0X1531D0	same	4	ok
 0x1532D8	QueueRhythmCue	0X153300	same	0	ok
 0x1533B0	JudgeRhythmPress	0X1533D8	same	0	ok
+0x1535A0	GAccuracyRhythmCue	0X1535C8	same	0	ok
 0x153638	func_00153638	0X153660	gap	0	ok
 0x153640	AddRhythmScore	0X153668	same	0	ok
 0x153800	ResetRhythmScore	0X153828	gap	0	ok
@@ -2847,6 +2854,7 @@ us_address	name	other_address	pair	score	addresses
 0x192A28	ForgetJtGuards	0X1929B0	same	0	ok
 0x1938C0	FAttachGroundTarget	0X193848	same	0	ok
 0x193C98	MatchJtXmgRail__FP2JTP3XMGP6ACTADJ	0X193C20	same	0	ok
+0x193DE8	func_00193DE8	0X193D70	same	0	ok
 0x1940B0	SetJtHfdk__FP2JT4HFDK	0X194038	same	0	ok
 0x194118	ResetJtDynamicTunnel__FP2JT	0X1940A0	same	0	ok
 0x1942F0	func_001942F0	0X194278	same	0	ok
@@ -2960,6 +2968,7 @@ us_address	name	other_address	pair	score	addresses
 0x1A2388	JT_Die	0X1A2310	same	0	ok
 0x1A23C0	bevy_player_p7_damage_1a23c0	0X1A2348	identical	0	ok
 0x1A23F8	bevy_player_p7_damage_1a23f8	0X1A2380	same	0	ok
+0x1A28B0	func_001A28B0	0X1A2838	same	0	ok
 0x1A2A78	func_001A2A78	0X1A2A00	same	0	ok
 0x1A2BB0	func_001A2BB0	0X1A2B38	same	0	ok
 0x1A2BD0	func_001A2BD0	0X1A2B58	same	0	ok

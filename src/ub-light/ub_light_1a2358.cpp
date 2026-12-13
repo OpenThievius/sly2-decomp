@@ -4,6 +4,15 @@
 #include "splicesizes.h"
 #include "jtzap.h"
 #include "include_asm.h"
+#include "sly2.h"
+#include "jt.h"
+#include "so.h"
+#include "phys.h"
+#include "cm.h"
+#include "clock.h"
+#include "matrix3q.h"
+#include "vu0inline.h"
+#include "ps2inline.h"
 
 struct Obj {
     u8 unknown_0x0[0xC];
@@ -133,7 +142,70 @@ INCLUDE_ASM(0X1A2460);
 
 INCLUDE_ASM(0X1A2788);
 
-INCLUDE_ASM(0X1A28B0);
+union QF { QW q; float f[4]; };
+
+extern "C" void AddSoWaterAcceleration(JT *, void *);
+
+extern "C" int FFindWaterSurface(JT *, void *, QW *);
+
+extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(void *, QW, void *, void *);
+
+extern "C" float GSmoothA__FffffP4SMPAPf(float, float, float, float, SMPA *, float *);
+
+extern "C" QW PosLoWorld(void *);
+
+extern "C" void AddSoAcceleration(SO *, QW);
+
+extern "C" void func_001A28B0(JT *self, void *pwater)
+{
+    if (self->jmpState == 5) {
+        goto falling;
+    }
+    switch (self->zapState) {
+    case 7:
+    falling: {
+        QF velocity;
+        velocity.q = self->GetVelocityVec();
+        if (velocity.f[2] < 0.0f) {
+            AddSoWaterAcceleration(self, pwater);
+        }
+        return;
+    }
+    case 3:
+    case 10: {
+        QF pos;
+        QF velocity;
+        QF surface;
+        QF steer;
+        QF offset;
+        VECTOR unused;
+        QF accel;
+        if (FFindWaterSurface(self, pwater, &surface.q) == 0) {
+            return;
+        }
+        const MATRIX3Q *heading = &self->matHeading;
+        QW goal = self->velGoal;
+        QW row1 = heading->row[1];
+        QW row2 = heading->row[2];
+        QW row0 = heading->row[0];
+        steer.q = TransformVector(goal, row0, row1, row2);
+        LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(pwater, surface.q, &offset.q, &unused);
+        velocity.q = self->GetVelocityVec();
+        VectorHolder gain = VectorHolderFromWord(*(u32 *)&self->field_0x10A4);
+        accel.q = VectorScaleX(VectorSub(VectorAdd(velocity.q, steer.q), offset.q), gain.m_q);
+        pos.q = PosLoWorld(self);
+        float smoothed;
+        GSmoothA__FffffP4SMPAPf(pos.f[2] + self->field_0x10A0, velocity.f[2] - offset.f[2], surface.f[2], g_2dded0.dt, (SMPA *)&self->field_0x10A8, &smoothed);
+        float wanted = (smoothed - velocity.f[2]) / g_2dded0.dt - ((PHYS *)self->pphys)->gravity[2];
+        float current = accel.f[2];
+        accel.f[2] = current > wanted ? current : wanted;
+        AddSoAcceleration(self, accel.q);
+        return;
+    }
+    default:
+        AddSoWaterAcceleration(self, pwater);
+    }
+}
 
 struct SLOTHEAP;
 

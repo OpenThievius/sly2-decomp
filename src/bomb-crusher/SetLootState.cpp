@@ -271,15 +271,15 @@ extern "C" void SetLootState(LOOT *ploot, int state)
     case 5: {
         VECTOR vel;
         VECTOR dw;
-        VECTOR scale;
-        VECTOR posUnused;
         func_001A58D0(ploot, 0, 3);
         SetSoCnstrForce(ploot, 0);
         SetSoCnstrTorque(ploot, 0);
         QW row = ploot->PmatWorld()->row[0];
-        *(QW *)&scale = VectorFromFloat(1000.0f);
-        *(QW *)&vel = VectorScaleX(row, *(QW *)&scale);
+        VectorHolder scale = VectorHolderFromFloat(1000.0f);
+        *(QW *)&vel = VectorScaleX(row, scale.m_q);
         ploot->Slot35(*(QW *)&vel);
+        VECTOR posUnused;
+        VECTOR velUnused;
         float dx = GRandInRange(-6.2831855f, 6.2831855f);
         float dy = GRandInRange(-6.2831855f, 6.2831855f);
         float dz = GRandInRange(-6.2831855f, 6.2831855f);
