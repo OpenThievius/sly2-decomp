@@ -7,7 +7,6 @@ address	name	size	file	score
 0X11B340	InvertMatrix3	144	new_11b340/InvertMatrix3.c	35
 0X11B480	LoadRotateMatrixSinCos	128	mat/LoadRotateMatrixSinCos.c	30
 0X11B500	LoadRotateMatrixRad	112	mat/LoadRotateMatrixRad.cpp	8
-0X11B720	LoadRotateMatrixPanTilt	192	mat/LoadRotateMatrixPanTilt.cpp	18
 0X11B830	BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3	264	mat/BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3.c	63
 0X11BA08	BuildRotateVectorsMatrix	504	mat/BuildRotateVectorsMatrix.cpp	42
 0X11C128	__ml__FRC7MATRIX4G8VU_FLOAT	64	mat/__ml__FRC7MATRIX4G8VU_FLOAT.c	14
@@ -57,7 +56,6 @@ address	name	size	file	score
 0X13E818	LoadOptionFromBrx	4088	new_13d8b8/LoadOptionFromBrx.cpp	139
 0X13FB40	LoadSwObjectsFromBrx	728	new_13f888/LoadSwObjectsFromBrx.cpp	24
 0X140F90	HandleJtMessage	1528	new_13f888/HandleJtMessage.c	249
-0X1426E8	InitJtLookRig	224	new_13f888/InitJtLookRig.cpp	22
 0X1428D8	GetJtFocusScore	544	new_13f888/GetJtFocusScore.c	136
 0X1448F0	func_001448F0	216	new_13f888/fun_001448f0.c	36
 0X144BC8	GoalFollowCrvVjoy_FillVjoy	600	new_144b58/GoalFollowCrvVjoy_FillVjoy.c	119

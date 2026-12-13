@@ -939,6 +939,7 @@ address	name	size	file	whole_file	symbol	layer
 0X11B2E0	func_0011B2E0	32	dzg-jsg/dzg_jsg_11b1a8.c	dzg-jsg/dzg_jsg_11b1a8.c	func_0011B2E0	game
 0X11B318	FInvertMatrix3__FP7MATRIX3T0	40	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	FInvertMatrix3__FP7MATRIX3T0	engine
 0X11B628	LoadRotateMatrixEuler__FP6VECTORP7MATRIX3	244	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	LoadRotateMatrixEuler__FP6VECTORP7MATRIX3	engine
+0X11B720	LoadRotateMatrixPanTilt	192	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	LoadRotateMatrixPanTilt	engine
 0X11B7E0	LoadLookAtMatrix	72	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	LoadLookAtMatrix	engine
 0X11B938	TiltMatUpright__FP7MATRIX3N20	196	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	TiltMatUpright	engine
 0X11BC88	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1	108	jsg/FInvertMatrix3_file.cpp	jsg/FInvertMatrix3_file.cpp	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1	engine
@@ -1667,6 +1668,7 @@ address	name	size	file	whole_file	symbol	layer
 0X142530	func_00142530	16	new_13f888/fun_00142530.c			engine
 0X142540	func_00142540	112	new_13f888/fun_00142540.cpp			engine
 0X1425B0	RenderJt	312	new_13f888/RenderJt.cpp			engine
+0X1426E8	InitJtLookRig	224	new_13f888/InitJtLookRig.cpp			engine
 0X1427C8	SetJtLookTarget	104	new_13f888/SetJtLookTarget.cpp			engine
 0X142830	SetJtLookTargetHeld	44	new_13f888/SetJtLookTargetHeld.cpp			engine
 0X142860	ReleaseJtLookHold	8	new_13f888/ReleaseJtLookHold.c			engine
