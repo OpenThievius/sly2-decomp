@@ -28,6 +28,14 @@ ends early leaves free functions in the queue.
    removed) with the score still 0; an asm-archive one needs the plain C its inline asm or register pin stood in for.
    Work in your scratch folder only. Never edit `src/`, `nonmatching/`, `config/` or `data/`. Start from the best draft; rewrite from
    retail's block structure with real types and prototypes before fiddling with statement order.
+3a. **Diagnose before the second compile** (docs/contributing/matching.md "Reading the compiler's source", docs/build/recon-compiler.md). When the diff of the
+   best draft is a register swap, an instruction order, a delay-slot fill or a loop form, do not search wordings. First run `.venv/bin/python scripts/matching/regalloc.py`
+   (and `sched1.py` or `globalalloc.py` where the diff is an order) on the draft, name the deciding pass (allocation priority, sched1, reorg, loop), and do the
+   priority arithmetic (`floor_log2(refs) * refs / live length`, from the `.lreg` dump). To test a candidate wording without spending a try, compile it with
+   `EE_SN_RECON=work/ref/out/sn136` (dumps land beside the output; about 2x slower than retail's wibo). Spend a `try.py` run only on a wording the dump says
+   changes refs, live length or the pass's input. The reconstruction is a lab, never the judge: only `try.py` under retail's compiler scores. A lever found from
+   it is named `source:recon-compiler <file>` in your report. A diff that is a type, a field or a callee signature needs no dump.
+   Your final line per function also says which pass decided the diff and where the dump is (`PASS <pass> <scratch dump path>`), or `PASS none <why no dump>`.
 4. Run every attempt as the packet says: `TRY_ARM=$WAVE-$ID TRY_BUDGET=<n> python3 scripts/matching/try.py 0xADDR file`. The tool logs
    each run and refuses past the budget (`BUDGET`, exit 3): stop there. The log decides; nothing you write counts as a match. A source
    that does not compile also costs a run: check the syntax first.
@@ -44,5 +52,5 @@ ends early leaves free functions in the queue.
    source may not hold (inline asm, register pins, `volatile` on plain data, raw `M2C_UNK` offsets, m2c temp names, tabs, a padding
    local); a source that scores 0 and fails it is parked, not matched. Then re-run `try.py` on that exact file: only its `score 0`
    in the log counts.
-8. Final message, after `done` printed `DONE`: one line per function, `0xADDR EXACT <scratch file>|NEAR <what still differs>|SKIP <why>`.
+8. Final message, after `done` printed `DONE`: one line per function, `0xADDR EXACT <scratch file>|NEAR <what still differs>|SKIP <why>`, plus the `PASS` field of step 3a.
    A function you claimed by mistake and never touched is reported as `0xADDR UNTOUCHED`.
