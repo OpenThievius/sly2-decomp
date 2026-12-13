@@ -250,6 +250,17 @@ static inline QW TransformVector(QW v, QW row0, QW row1, QW row2)
     return out;
 }
 
+/* TransformVector with the rows first in the operand list (the same three instructions). local-alloc ties the output to the first input operand that dies in
+   the insn, so the order decides which value shares the output's register: with `v` first the third product takes `v`'s register, with the rows first it takes
+   the first row's, as retail does where that row dies in the third product. Neither order is better in general: a user takes the one whose registers match
+   (0x11B720, 0x1426E8) */
+static inline QW TransformVectorRowsFirst(QW v, QW row0, QW row1, QW row2)
+{
+    QW out;
+    asm("vmulax.xyz $ACC, %1, %4x\n\tvmadday.xyz $ACC, %2, %4y\n\tvmaddz.xyz %0, %3, %4z" : "=j"(out) : "j"(row0), "j"(row1), "j"(row2), "j"(v));
+    return out;
+}
+
 /* a * scaleA.x + b * scaleB.x: vmulax.xyzw then vmaddx.xyzw through ACC, the two-scalar blend (SetRopeSimLength, PresetTarmissAccel); ScaleAddX is
    the form that adds onto vf0 */
 static inline QW BlendX(QW scaleA, QW a, QW scaleB, QW b)
@@ -634,6 +645,12 @@ static inline QW TransformVector(QW v, QW row0, QW row1, QW row2)
         point.lane[index] = accumulator + product;
     }
     return HostQuadFromVector(point);
+}
+
+/* the same result as TransformVector: the operand order of the asm form is a register-allocation choice of the PS2 compiler */
+static inline QW TransformVectorRowsFirst(QW v, QW row0, QW row1, QW row2)
+{
+    return TransformVector(v, row0, row1, row2);
 }
 
 /* a * scaleA.x + b * scaleB.x in every lane */

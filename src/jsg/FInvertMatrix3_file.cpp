@@ -52,11 +52,30 @@ extern "C" MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResul
     return pmatResult;
 }
 
-INCLUDE_ASM(0X11B720);
+extern "C" const QW g_2a2dc0;
+
+extern "C" const QW g_2a2db0;
+
+extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
+
+/* the rows of `right` turned by `left` */
+static inline MATRIX3Q MultiplyRotations(const MATRIX3Q &left, const MATRIX3Q &right)
+{
+    MATRIX3Q result;
+    result.row[0] = TransformVectorRowsFirst(right.row[0], left.row[0], left.row[1], left.row[2]);
+    result.row[1] = TransformVectorRowsFirst(right.row[1], left.row[0], left.row[1], left.row[2]);
+    result.row[2] = TransformVectorRowsFirst(right.row[2], left.row[0], left.row[1], left.row[2]);
+    return result;
+}
+
+extern "C" MATRIX3 *LoadRotateMatrixPanTilt(MATRIX3 *out, float pan, float tilt)
+{
+    MATRIX3Q product = MultiplyRotations(LoadRotateMatrixRad(g_2a2dc0, pan), LoadRotateMatrixRad(g_2a2db0, -tilt));
+    memcpy(out, &product, sizeof(MATRIX3));
+    return out;
+}
 
 extern "C" void BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(void *out, int passthrough, QW basis);
-
-extern "C" QW g_2a2dc0;
 
 extern "C" void *LoadLookAtMatrix(void *matrix, int passthrough) {
     QW scratch[3];

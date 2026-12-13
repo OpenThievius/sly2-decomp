@@ -939,6 +939,7 @@ us_address	name	other_address	pair	score	addresses
 0x11B2E0	func_0011B2E0	0X11B2E0	identical	0	ok
 0x11B318	FInvertMatrix3__FP7MATRIX3T0	0X11B318	identical	0	ok
 0x11B628	LoadRotateMatrixEuler__FP6VECTORP7MATRIX3	0X11B628	identical	0	ok
+0x11B720	LoadRotateMatrixPanTilt	0X11B720	same	0	ok
 0x11B7E0	LoadLookAtMatrix	0X11B7E0	same	0	ok
 0x11B938	TiltMatUpright__FP7MATRIX3N20	0X11B938	same	0	ok
 0x11BC88	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1	0X11BC88	same	0	ok
@@ -1667,6 +1668,7 @@ us_address	name	other_address	pair	score	addresses
 0x142530	func_00142530	0X142548	gap	0	ok
 0x142540	func_00142540	0X142558	same	0	ok
 0x1425B0	RenderJt	0X1425C8	same	0	ok
+0x1426E8	InitJtLookRig	0X142700	same	0	ok
 0x1427C8	SetJtLookTarget	0X1427E0	same	0	ok
 0x142830	SetJtLookTargetHeld	0X142848	same	0	ok
 0x142860	ReleaseJtLookHold	0X142878	gap	0	ok

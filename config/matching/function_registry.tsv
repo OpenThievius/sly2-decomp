@@ -969,7 +969,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x11B500	LoadRotateMatrixRad	112	draft	mat/LoadRotateMatrixRad.cpp	8					engine
 0x11B570	LoadRotateMatrix	184	blocker			vu				engine
 0x11B628	LoadRotateMatrixEuler__FP6VECTORP7MATRIX3	244	matched	jsg/FInvertMatrix3_file.cpp	0		mmi		identical	engine
-0x11B720	LoadRotateMatrixPanTilt	192	wall	mat/LoadRotateMatrixPanTilt.cpp	18		vu	soft/tie		engine
+0x11B720	LoadRotateMatrixPanTilt	192	matched	jsg/FInvertMatrix3_file.cpp	0		vu		same	engine
 0x11B7E0	LoadLookAtMatrix	72	matched	jsg/FInvertMatrix3_file.cpp	0				same	engine
 0x11B828	func_0011B828	8	blocker			remnant				engine
 0x11B830	BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3	264	blocker	mat/BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3.c	63	vu				engine
@@ -1777,7 +1777,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x142530	func_00142530	16	matched	new_13f888/fun_00142530.c	0				gap	engine
 0x142540	func_00142540	112	matched	new_13f888/fun_00142540.cpp	0				same	engine
 0x1425B0	RenderJt	312	matched	new_13f888/RenderJt.cpp	0				same	engine
-0x1426E8	InitJtLookRig	224	wall	new_13f888/InitJtLookRig.cpp	22		vu	soft/tie		engine
+0x1426E8	InitJtLookRig	224	matched	new_13f888/InitJtLookRig.cpp	0		vu		same	engine
 0x1427C8	SetJtLookTarget	104	matched	new_13f888/SetJtLookTarget.cpp	0				same	engine
 0x142830	SetJtLookTargetHeld	44	matched	new_13f888/SetJtLookTargetHeld.cpp	0				same	engine
 0x142860	ReleaseJtLookHold	8	matched	new_13f888/ReleaseJtLookHold.c	0				gap	engine
