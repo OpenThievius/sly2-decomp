@@ -28,6 +28,7 @@ address	symbol	base	class	arguments	unique
 0X11A770	EnforceDzgDz__FP3DZGP2DZ	EnforceDzgDz		P3DZGP2DZ	1
 0X11B318	FInvertMatrix3__FP7MATRIX3T0	FInvertMatrix3		P7MATRIX3T0	1
 0X11B628	LoadRotateMatrixEuler__FP6VECTORP7MATRIX3	LoadRotateMatrixEuler		P6VECTORP7MATRIX3	1
+0X11B938	TiltMatUpright__FP7MATRIX3N20	TiltMatUpright		P7MATRIX3N20	1
 0X11BC88	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1	DecomposeRotateMatrixPanTilt		P7MATRIX3PfT1	1
 0X11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	DecomposeRotateMatrixRad		P7MATRIX3PfP6VECTOR	1
 0X11C2F0	FInvertMatrix4__FP7MATRIX4T0	FInvertMatrix4		P7MATRIX4T0	1
@@ -39,6 +40,7 @@ address	symbol	base	class	arguments	unique
 0X11D2D0	RadSmooth__FfffP3SMPPf	RadSmooth		fffP3SMPPf	1
 0X11D340	RadSmoothA__FffffP4SMPAPf	RadSmoothA		ffffP4SMPAPf	1
 0X11D4D0	FFloatsNear__Ffff	FFloatsNear		fff	1
+0X11D508	CSolveQuadratic__FfffPf	CSolveQuadratic		fffPf	1
 0X11D5B0	PrescaleClq__FP3CLQffT0	PrescaleClq		P3CLQffT0	1
 0X11D608	CalculateSinCos__FfPfT1	CalculateSinCos		fPfT1	1
 0X11D740	GTrunc__Fd	GTrunc		d	0

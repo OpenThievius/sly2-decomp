@@ -69,7 +69,37 @@ INCLUDE_ASM(0X11B828);
 
 INCLUDE_ASM(0X11B830);
 
-INCLUDE_ASM(0X11B938);
+extern "C" void BuildRotateVectorsMatrix(MATRIX3Q *, QW, QW);
+
+/* Builds the rotation that keeps the forward axis (row 2 of mat) and puts the world up (g_2a2dc0) on it; writes it to out (a scratch
+   copy when out is null). With outRelative, also writes the rows of mat carried through that rotation. */
+void TiltMatUpright(MATRIX3 *mat, MATRIX3 *out, MATRIX3 *outRelative)
+{
+    MATRIX3Q discarded;
+    MATRIX3Q upright;
+    MATRIX3Q *destination = out ? (MATRIX3Q *)out : &discarded;
+    MATRIX3Q *source = (MATRIX3Q *)mat;
+    BuildRotateVectorsMatrix(&upright, source->row[2], g_2a2dc0);
+    QW rightAxis = upright.row[0];
+    destination->row[0] = rightAxis;
+    QW upAxis = upright.row[1];
+    destination->row[1] = upAxis;
+    QW forwardAxis = upright.row[2];
+    destination->row[2] = forwardAxis;
+    if (outRelative != 0) {
+        MATRIX3Q *relative = (MATRIX3Q *)outRelative;
+        MATRIX3Q carried;
+        carried.row[0] = TransformVector(source->row[0], rightAxis, upAxis, forwardAxis);
+        upright.row[0] = carried.row[0];
+        carried.row[1] = TransformVector(source->row[1], rightAxis, upAxis, forwardAxis);
+        upright.row[1] = carried.row[1];
+        carried.row[2] = TransformVector(source->row[2], rightAxis, upAxis, forwardAxis);
+        upright.row[2] = carried.row[2];
+        relative->row[0] = carried.row[0];
+        relative->row[1] = carried.row[1];
+        relative->row[2] = carried.row[2];
+    }
+}
 
 INCLUDE_ASM(0X11BA00);
 
@@ -202,7 +232,26 @@ s32 TransposeMatrix4(s32 arg0, s32 arg1) {
     return arg0;
 }
 
-INCLUDE_ASM(0X11C210);
+struct Mat4 { QW row[4]; };
+
+extern "C" Mat4 *LoadMatrixFromPosRotScale(Mat4 *out, QW pos, QW *rot, float *scale)
+{
+    VectorHolder scaleX = VectorHolderFromMemory(scale[0]);
+    out->row[0] = VectorScaleX(rot[0], scaleX.m_q);
+    VectorHolder scaleY = VectorHolderFromMemory(scale[1]);
+    out->row[1] = VectorScaleX(rot[1], scaleY.m_q);
+    VectorHolder scaleZ = VectorHolderFromMemory(scale[2]);
+    out->row[2] = VectorScaleX(rot[2], scaleZ.m_q);
+    out->row[3] = pos;
+    float zero = 0.0f;
+    float one = 1.0f;
+    float *flat = (float *)out;
+    flat[11] = zero;
+    flat[7] = zero;
+    flat[3] = zero;
+    flat[15] = one;
+    return out;
+}
 
 extern "C" MATRIX4 *func_0011C288(MATRIX4 *pmat, QW pos, const MATRIX3Q *prot, float scale)
 {

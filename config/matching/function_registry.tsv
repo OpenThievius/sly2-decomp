@@ -908,7 +908,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x119390	InitPlaneFromNormalPos	48	blocker			vu				engine
 0x1193C0	SetPlane	12	matched	bsp/CloneBspc_file.cpp	0				gap	engine
 0x1193D0	func_001193D0	8	blocker			remnant				engine
-0x1193D8	TransformPlane	176	wall	bsp-crout/TransformPlane.cpp	33		vu	soft/tie		engine
+0x1193D8	TransformPlane	176	matched	bsp/CloneBspc_file.cpp	0		vu		same	engine
 0x119488	bsp__static_initialization_and_destruction_0	308	matched	bsp/CloneBspc_file.cpp	0				same	engine
 0x1195C0	func_001195C0	32	matched	bsp/CloneBspc_file.cpp	0				identical	engine
 0x1195E0	CroutDecomp__FiPfT1	792	matched	crout/CroutSolve_file.cpp	0				identical	engine
@@ -973,7 +973,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x11B7E0	LoadLookAtMatrix	72	matched	jsg/FInvertMatrix3_file.cpp	0				same	engine
 0x11B828	func_0011B828	8	blocker			remnant				engine
 0x11B830	BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3	264	blocker	mat/BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3.c	63	vu				engine
-0x11B938	TiltMatUpright__FP7MATRIX3N20	200	wall	mat/TiltMatUpright__FP7MATRIX3N20.cpp	25		vu	soft/tie		engine
+0x11B938	TiltMatUpright__FP7MATRIX3N20	196	matched	jsg/FInvertMatrix3_file.cpp	0		vu		same	engine
 0x11BA00	func_0011BA00	8	blocker			remnant				engine
 0x11BA08	BuildRotateVectorsMatrix	504	draft	mat/BuildRotateVectorsMatrix.cpp	42		vu			engine
 0x11BC00	MatMulMatTransMat	136	blocker			vu				engine
@@ -985,7 +985,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x11C168	__ml__FRC7MATRIX4T0	64	blocker	mat/__ml__FRC7MATRIX4T0.c	15	vu				engine
 0x11C1A8	__ml__FRC7MATRIX4G10VU_VECTOR4	48	blocker			vu				engine
 0x11C1D8	TransposeMatrix4	56	matched	jsg/FInvertMatrix3_file.cpp	0				identical	engine
-0x11C210	LoadMatrixFromPosRotScale	120	wall	mat/LoadMatrixFromPosRotScale.c	27		vu	soft/tie		engine
+0x11C210	LoadMatrixFromPosRotScale	120	matched	jsg/FInvertMatrix3_file.cpp	0		vu		identical	engine
 0x11C288	func_0011C288	104	matched	jsg/FInvertMatrix3_file.cpp	0		vu		identical	engine
 0x11C2F0	FInvertMatrix4__FP7MATRIX4T0	40	matched	jsg/FInvertMatrix3_file.cpp	0				identical	engine
 0x11C318	InvertMatrix4Affine	184	blocker	mat/InvertMatrix4Affine.c	45	vu				engine
@@ -1018,7 +1018,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x11D3F8	NRandInRange	76	matched	util/RadNormalize_file.cpp	0				identical	engine
 0x11D448	GRandInRange	136	matched	util/RadNormalize_file.cpp	0				identical	engine
 0x11D4D0	FFloatsNear__Ffff	56	matched	util/RadNormalize_file.cpp	0				identical	engine
-0x11D508	CSolveQuadratic__FfffPf	168	wall	util_11cf60/CSolveQuadratic__FfffPf.cpp	14			soft/tie		engine
+0x11D508	CSolveQuadratic__FfffPf	164	matched	util/RadNormalize_file.cpp	0				identical	engine
 0x11D5B0	PrescaleClq__FP3CLQffT0	88	matched	util/RadNormalize_file.cpp	0				identical	engine
 0x11D608	CalculateSinCos__FfPfT1	308	matched	util/RadNormalize_file.cpp	0				identical	engine
 0x11D740	GTrunc__Fd	176	matched	util/RadNormalize_file.cpp	0				same	engine
@@ -1683,7 +1683,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x13C490	SelectLootDef	68	matched	bomb-crusher/SelectLootDef.cpp	0				identical	game
 0x13C4D8	func_0013C4D8	8	matched	unsorted/fun_0013c4d8.c	0				gap	game
 0x13C4E0	ReturnLootToGuard	124	matched	bomb-crusher/ReturnLootToGuard.cpp	0				same	game
-0x13C560	SetLootState	2392	wall	bomb-crusher/SetLootState.cpp	5		vu	soft/tie		game
+0x13C560	SetLootState	2392	matched	bomb-crusher/SetLootState.cpp	0		vu		same	game
 0x13CEB8	InitCrfodb__FP6CRFODB	64	matched	crusher/InitCrfodb__FP6CRFODB.cpp	0				same	game
 0x13CEF8	PostCrfodbLoad__FP6CRFODB	60	matched	crusher/PostCrfodbLoad__FP6CRFODB.cpp	0				same	game
 0x13CF38	Crfodb_SpawnLoot	156	matched	new_13cf38/Crfodb_SpawnLoot.cpp	0				same	game
@@ -1788,7 +1788,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x143090	SetJtLookLimits	56	matched	new_13f888/SetJtLookLimits.cpp	0				identical	engine
 0x1430C8	func_001430C8	260	matched	new_13f888/fun_001430c8.cpp	0		mmi		same	engine
 0x1431D0	func_001431D0	76	matched	new_13f888/fun_001431d0.c	0				same	engine
-0x143220	PredictLoLead	192	wall	new_13f888/PredictLoLead.c	40		vu	soft/tie		engine
+0x143220	PredictLoLead	192	matched	new_13f888/PredictLoLead.cpp	0		vu		same	engine
 0x1432E0	GiveJtLoot	160	matched	new_13f888/GiveJtLoot.cpp	0				same	engine
 0x143380	DropJtLoot	68	matched	new_13f888/DropJtLoot.cpp	0				same	engine
 0x1433C8	DeliverJtLoot	68	matched	new_13f888/DeliverJtLoot.cpp	0				same	engine
@@ -2148,7 +2148,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1531A8	SetRhythmBeats	304	matched	rip-game/SetRhythmBeats.cpp	0				same	engine
 0x1532D8	QueueRhythmCue	212	matched	rip-game/QueueRhythmCue.cpp	0				same	engine
 0x1533B0	JudgeRhythmPress	492	matched	rip-game/JudgeRhythmPress.cpp	0				same	engine
-0x1535A0	GAccuracyRhythmCue	152	wall	rip-game/GAccuracyRhythmCue.cpp	11			soft/tie		engine
+0x1535A0	GAccuracyRhythmCue	152	matched	rip-game/GAccuracyRhythmCue.cpp	0				same	engine
 0x153638	func_00153638	8	matched	rip-game/fun_00153638.c	0				gap	engine
 0x153640	AddRhythmScore	284	matched	rip-game/AddRhythmScore.cpp	0				same	engine
 0x153760	GMeanRhythmScore	160	draft	rip-game/GMeanRhythmScore.cpp	16					engine
@@ -3147,7 +3147,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1938C0	FAttachGroundTarget	420	matched	new_190c58/FAttachGroundTarget.cpp	0				same	game
 0x193A68	GetAttachRopeSlide	560	draft	new_190c58/GetAttachRopeSlide.c	137		vu			game
 0x193C98	MatchJtXmgRail__FP2JTP3XMGP6ACTADJ	332	matched	stephide/MatchJtXmgRail__FP2JTP3XMGP6ACTADJ.cpp	0		vu		same	game
-0x193DE8	func_00193DE8	712	wall	stephide/fun_00193de8.c	152		vu	soft/tie		game
+0x193DE8	func_00193DE8	708	matched	stephide/fun_00193de8.cpp	0		vu		same	game
 0x1940B0	SetJtHfdk__FP2JT4HFDK	104	matched	stephide/SetJtHfdk__FP2JT4HFDK.cpp	0				same	game
 0x194118	ResetJtDynamicTunnel__FP2JT	84	matched	stephide/ResetJtDynamicTunnel__FP2JT.cpp	0				same	game
 0x194170	PresetJtAccelHide__FP2JT	384	draft	stephide/PresetJtAccelHide__FP2JT.c	84		vu			game
@@ -3288,7 +3288,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1A23F8	bevy_player_p7_damage_1a23f8	100	matched	ub-light/ub_light_1a2358.cpp	0				same	game
 0x1A2460	UpdateJtWater	808	draft	ub-light/UpdateJtWater.cpp	31		mmi			game
 0x1A2788	FFindWaterSurface	296	draft	ub-light/FFindWaterSurface.c	75		vu			game
-0x1A28B0	func_001A28B0	456	wall	ub-light/fun_001a28b0.c	136		vu	soft/tie		game
+0x1A28B0	func_001A28B0	456	matched	ub-light/ub_light_1a2358.cpp	0		vu		same	game
 0x1A2A78	func_001A2A78	308	matched	ub-light/ub_light_1a2358.cpp	0				same	game
 0x1A2BB0	func_001A2BB0	32	matched	ub-light/ub_light_1a2358.cpp	0				same	game
 0x1A2BD0	func_001A2BD0	68	matched	ub-light/fun_001a2bd0.cpp	0				same	game
