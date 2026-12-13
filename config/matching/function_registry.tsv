@@ -6544,7 +6544,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x24C360	func_0024C360	192	matched	sdk/fun_0024c360.cpp	0				same	platform
 0x24C420	func_0024C420	144	matched	sdk/fun_0024c420.cpp	0				same	platform
 0x24C4B0	func_0024C4B0	448	wall	sdk/fun_0024c4b0.cpp	109			soft/toolchain		platform
-0x24C670	func_0024C670	1240	wall	sdk/fun_0024c670.cpp	8			soft/toolchain		platform
+0x24C670	func_0024C670	1240	matched	sdk/fun_0024c670.cpp	0				same	platform
 0x24CB48	func_0024CB48	328	blocker			system				platform
 0x24CC90	func_0024CC90	212	matched	unsorted/fun_0024cc90.c	0		system		identical	platform
 0x24CD68	func_0024CD68	8	blocker			remnant				platform

@@ -5654,6 +5654,7 @@ us_address	name	other_address	pair	score	addresses
 0x24BF40	func_0024BF40	0X24C988	same	0	ok
 0x24C360	func_0024C360	0X24CDA8	same	0	ok
 0x24C420	func_0024C420	0X24CE68	same	0	ok
+0x24C670	func_0024C670	0X24D0B8	same	0	ok
 0x24CC90	func_0024CC90	0X24D6D8	identical	0	ok
 0x24CD70	func_0024CD70	0X24D7B8	identical	0	ok
 0x24CF40	func_0024CF40	0X24D988	same	0	ok

@@ -174,6 +174,13 @@ matched SDK function moved. The `dsra $r,$r,32`, volatile-load and any-single-in
 are not implemented: measured 2026-11-28 (a scratch copy of the rule with each case, scored on `0x24C670`, `0x2539D0`, `0x24C4B0`, `0x252148`
 and `0x23A420`), none of those five has such a site and no score moved; add one only with a function that does.
 
+Extension (Theo, 2026-12-12): the same move applies to a volatile store that directly precedes a reorder-mode conditional branch (`beq`, `bne`,
+`beqz`, `bnez`, `bgez`, `bgtz`, `blez`, `bltz`; not the branch-likely forms, whose slot runs only when taken). A store writes no register, so the
+branch reads the same values and the store runs on both paths as before. Evidence: `func_0024C670` 4 to 0 (retail's `beqz` has `sw` of
+`0x101` to `DMA4_CHCR` in its slot; the source also needs `func_0024B670` declared with its real `int` return and a volatile first `IPU_CTRL` read);
+control: every matched `sony29` function re-scored with the rule on (see the commit body) and the 46 matched sources that hold `volatile`
+compile to the same assembly with and without it. `tests/test_build.py` `DelaySlotTests` covers the branch and the branch-likely case.
+
 ## Before changing the assembler
 
 The assembler changed three times in one day on opinion and was measured only afterwards. Measure first:

@@ -833,6 +833,14 @@ class DelaySlotTests(unittest.TestCase):
         text = 'x:\n\t.set\tnoreorder\n' + self.VOLATILE_STORE + '\tjal\tInitIpu\n\tnop\n'
         self.assertEqual(delay_slots.fill(text), text)
 
+    def test_a_volatile_store_before_a_conditional_branch_moves_into_its_slot(self):
+        filled = delay_slots.fill('x:\n' + self.VOLATILE_STORE + '\tbeqz\t$2,.L1\n')
+        self.assertIn('\t.set\tnoreorder\n\tbeqz\t$2,.L1\n\tsw\t$0,0($3)\n\t.set\treorder', filled)
+
+    def test_a_volatile_store_before_a_branch_likely_stays(self):
+        text = 'x:\n' + self.VOLATILE_STORE + '\tbeql\t$2,$3,.L1\n'
+        self.assertEqual(delay_slots.fill(text), text)
+
     def test_a_store_of_the_return_address_stays(self):
         text = 'x:\n' + self.VOLATILE_STORE.replace('$0,0($3)', '$31,0($3)') + '\tjal\tInitIpu\n'
         self.assertEqual(delay_slots.fill(text), text)
