@@ -5679,7 +5679,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x221980	func_00221980	12	matched	unsorted/fun_00221980.c	0				gap	game
 0x221990	InitCptn	52	matched	tn/InitCptn.c	0				same	game
 0x2219C8	bevy_camera_follow_new	76	matched	tn/bevy_camera_follow_new.cpp	0				same	game
-0x221A18	ActivateCptn__FP4CPTNPv	680	draft	tn_220dd8/ActivateCptn__FP4CPTNPv.cpp	32		vu			game
+0x221A18	ActivateCptn__FP4CPTNPv	680	wall	tn_220dd8/ActivateCptn__FP4CPTNPv.cpp	32		vu	soft/toolchain		game
 0x221CC0	DeactivateCptn	36	matched	tn/DeactivateCptn.cpp	0				same	game
 0x221CE8	UpdateCptnClosestPoint	236	matched	tn/UpdateCptnClosestPoint.cpp	0		vu		same	game
 0x221DD8	UpdateCptn__FP4CPTNP6CPDEFIP3JOYf	6416	draft	tn_220dd8/UpdateCptn__FP4CPTNP6CPDEFIP3JOYf.cpp	349		vu			game
