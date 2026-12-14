@@ -501,6 +501,8 @@ address	name	size	kind
 0X241790	func_00241790	16	remnant
 0X2417E8	func_002417E8	8	remnant
 0X241828	func_00241828	8	remnant
+0X2418C8	func_002418C8	8	remnant
+0X241970	func_00241970	8	remnant
 0X241C88	func_00241C88	16	remnant
 0X242D00	func_00242D00	8	remnant
 0X242E48	func_00242E48	72	system
