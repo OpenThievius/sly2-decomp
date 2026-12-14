@@ -2301,6 +2301,7 @@ us_address	name	other_address	pair	score	addresses
 0x1660F8	RestartBootQueue	0X166080	same	0	ok
 0x166118	StaticInitSlotheaps_166118	0X1660A0	same	0	ok
 0x166250	func_00166250	0X1661D8	same	0	ok
+0x166270	CloneGeom	0X1661F8	same	0	ok
 0x1665F0	CedgeFindAtPos	0X166578	same	0	ok
 0x1667C8	StaticInitSlotheaps_1667c8	0X166750	same	0	ok
 0x166900	func_00166900	0X166888	same	0	ok
@@ -5513,6 +5514,7 @@ us_address	name	other_address	pair	score	addresses
 0x23E730	__eh_rtime_match	0X23F0F0	same	0	ok
 0x23E778	__get_eh_table_version	0X23F138	gap	0	ok
 0x23E780	__get_eh_table_language	0X23F140	gap	0	ok
+0x23E788	old_find_exception_handler	0X23F148	identical	0	ok
 0x23E9A8	get_reg_addr	0X23F368	same	0	ok
 0x23EA30	copy_reg	0X23F3F0	same	0	ok
 0x23EAB0	next_stack_level	0X23F470	same	0	ok
@@ -5629,6 +5631,7 @@ us_address	name	other_address	pair	score	addresses
 0x249C60	func_00249C60	0X24A6A8	identical	0	ok
 0x249C80	func_00249C80	0X24A6C8	identical	0	ok
 0x249CB8	matherr	0X24A700	same	0	ok
+0x249CE0	rint	0X24A728	same	0	ok
 0x249EE0	func_00249EE0	0X24A928	same	0	ok
 0x24A098	func_0024A098	0X24AAE0	identical	0	ok
 0x24A0C0	func_0024A0C0	0X24AB08	identical	0	ok

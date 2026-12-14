@@ -3292,3 +3292,5 @@ PmethodNew = 0x259C18; // type:func source:provisional confidence:medium
 SetStepRadTarget_thunk = 0x259D18; // type:func source:provisional confidence:high
 Vec4_GetY = 0x259DA8; // type:func source:provisional confidence:high
 Vec4_GetZ = 0x259DC0; // type:func source:provisional confidence:high
+func_002418D0 = 0x002418D0; // type:func source:provisional confidence:high
+func_00241978 = 0x00241978; // type:func source:provisional confidence:high

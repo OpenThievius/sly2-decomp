@@ -9,24 +9,22 @@ struct ExceptionEntry {
 unsigned int old_find_exception_handler(unsigned int pc, struct ExceptionEntry *table) {
     int bestIndex = -1;
     int entryIndex;
-    struct ExceptionEntry *entry;
 
     if (table != 0) {
         entryIndex = 0;
-        if (table->start != 0xFFFFFFFF) {
-            entry = table;
+        if (table[0].start != 0xFFFFFFFF) {
             do {
-                if (pc >= entry->start && pc < entry->end) {
+                if (pc >= table[entryIndex].start && pc < table[entryIndex].end) {
                     if (bestIndex == -1 ||
-                        (table[bestIndex].end >= entry->end && entry->start >= table[bestIndex].start)) {
+                        (table[bestIndex].end >= table[entryIndex].end &&
+                         table[entryIndex].start >= table[bestIndex].start)) {
                         bestIndex = entryIndex;
                     }
-                } else if (bestIndex != -1 && pc < entry->start) {
+                } else if (bestIndex >= 0 && pc < table[entryIndex].start) {
                     break;
                 }
-                entry++;
                 entryIndex++;
-            } while (entry->start != 0xFFFFFFFF);
+            } while (table[entryIndex].start != 0xFFFFFFFF);
         }
         if (bestIndex != -1) {
             return table[bestIndex].handler;

@@ -2301,6 +2301,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1660F8	RestartBootQueue	32	sensor-geom/ApplyPendingSave_file.cpp	sensor-geom/ApplyPendingSave_file.cpp	RestartBootQueue	game
 0X166118	StaticInitSlotheaps_166118	308	sensor-geom/ApplyPendingSave_file.cpp	sensor-geom/ApplyPendingSave_file.cpp	StaticInitSlotheaps_166118	game
 0X166250	func_00166250	32	sensor-geom/ApplyPendingSave_file.cpp	sensor-geom/ApplyPendingSave_file.cpp	func_00166250	game
+0X166270	CloneGeom	436	geom/CedgeFindAtPos_file.cpp	geom/CedgeFindAtPos_file.cpp	CloneGeom	game
 0X1665F0	CedgeFindAtPos	468	geom/CedgeFindAtPos_file.cpp	geom/CedgeFindAtPos_file.cpp	CedgeFindAtPos	engine
 0X1667C8	StaticInitSlotheaps_1667c8	308	geom/CedgeFindAtPos_file.cpp	geom/CedgeFindAtPos_file.cpp	StaticInitSlotheaps_1667c8	engine
 0X166900	func_00166900	32	geom/CedgeFindAtPos_file.cpp	geom/CedgeFindAtPos_file.cpp	func_00166900	engine
@@ -5513,6 +5514,7 @@ address	name	size	file	whole_file	symbol	layer
 0X23E730	__eh_rtime_match	72	unsorted/__eh_rtime_match.cpp			platform
 0X23E778	__get_eh_table_version	8	unsorted/__get_eh_table_version.c			platform
 0X23E780	__get_eh_table_language	8	unsorted/__get_eh_table_language.c			platform
+0X23E788	old_find_exception_handler	216	sdk/old_find_exception_handler.cpp			platform
 0X23E9A8	get_reg_addr	136	sdk/get_reg_addr.c			platform
 0X23EA30	copy_reg	124	sdk/copy_reg.cpp			platform
 0X23EAB0	next_stack_level	140	sdk/next_stack_level.cpp			platform
@@ -5629,6 +5631,7 @@ address	name	size	file	whole_file	symbol	layer
 0X249C60	func_00249C60	32	sdk/fun_00249c60.c			platform
 0X249C80	func_00249C80	56	sdk/fun_00249c80.cpp			platform
 0X249CB8	matherr	36	sdk/matherr.cpp			platform
+0X249CE0	rint	508	sdk/rint.cpp			platform
 0X249EE0	func_00249EE0	436	sdk/fun_00249ee0.cpp			platform
 0X24A098	func_0024A098	36	sdk/fun_0024a098.c			platform
 0X24A0C0	func_0024A0C0	36	sdk/fun_0024a0c0.c			platform

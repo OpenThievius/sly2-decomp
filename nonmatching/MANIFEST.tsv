@@ -115,7 +115,6 @@ address	name	size	file	score
 0X1604E8	UpdateXfMirror	352	new_160260/UpdateXfMirror.cpp	19
 0X161478	UpdatePlayTime	488	new_161458/UpdatePlayTime.cpp	80
 0X165E38	StartGameFromSave	464	sensor-geom/StartGameFromSave.cpp	38
-0X166270	CloneGeom	440	sensor-geom/CloneGeom.cpp	25
 0X166428	TransformPoints	120	sensor-geom/TransformPoints.c	24
 0X167B68	BindGlobset	568	new_167320/BindGlobset.cpp	65
 0X167E58	func_00167E58	288	new_167320/fun_00167e58.cpp	37
@@ -461,7 +460,6 @@ address	name	size	file	score
 0X23C7C0	__muldi3	96	sdk/__muldi3.c	17
 0X23D508	func_0023D508	576	sdk/fun_0023d508.cpp	27
 0X23E198	func_0023E198	48	sdk/fun_0023e198.cpp	10
-0X23E788	old_find_exception_handler	216	sdk/old_find_exception_handler.cpp	17
 0X23E860	find_exception_handler	328	sdk/find_exception_handler.c	54
 0X23EB48	throw_helper	816	sdk/throw_helper.cpp	99
 0X23EE78	__throw	480	sdk/__throw.c	8
@@ -471,7 +469,8 @@ address	name	size	file	score
 0X23FA40	func_0023FA40	920	sdk/fun_0023fa40.cpp	56
 0X240050	func_00240050	376	sdk/fun_00240050.c	91
 0X240C38	sceGsSetDefDispEnv	888	sdk/sceGsSetDefDispEnv.cpp	126
-0X2418C8	func_002418C8	168	sdk/fun_002418c8.cpp	77
+0X2418D0	func_002418D0	160	sdk/fun_002418d0.cpp	3
+0X241978	func_00241978	184	sdk/fun_00241978.cpp	67
 0X2420F0	sceCdInit	744	sdk/sceCdInit.cpp	127
 0X2423D8	sceCdDiskReady	536	sdk/sceCdDiskReady.c	64
 0X242840	sceCdRead	480	sdk/sceCdRead.c	44
@@ -479,7 +478,6 @@ address	name	size	file	score
 0X243088	scePadPortOpen	488	sdk/scePadPortOpen.cpp	23
 0X243CB0	sceMcInit	552	sdk/sceMcInit.cpp	110
 0X247028	__ieee754_sqrt	776	sdk/__ieee754_sqrt.cpp	208
-0X249CE0	rint	512	sdk/rint.cpp	31
 0X24AE90	func_0024AE90	696	sdk/fun_0024ae90.cpp	33
 0X24B2B8	func_0024B2B8	456	sdk/fun_0024b2b8.c	11
 0X24B660	func_0024B660	16	sdk/fun_0024b660.cpp	3
