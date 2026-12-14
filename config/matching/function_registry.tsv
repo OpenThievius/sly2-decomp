@@ -6400,7 +6400,9 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x241828	func_00241828	8	blocker			remnant				platform
 0x241830	func_00241830	152	matched	sdk/fun_00241830.c	0				same	platform
 0x2418C8	func_002418C8	8	blocker			remnant				platform
+0x2418D0	func_002418D0	160	wall	sdk/fun_002418d0.cpp	3			soft/toolchain		platform
 0x241970	func_00241970	8	blocker			remnant				platform
+0x241978	func_00241978	184	blocker	sdk/fun_00241978.cpp	67	hard/toolchain		hard/toolchain		platform
 0x241A30	func_00241A30	228	matched	sdk/fun_00241a30.c	0				same	platform
 0x241B18	func_00241B18	160	matched	sdk/fun_00241b18.c	0				same	platform
 0x241BB8	func_00241BB8	84	matched	sdk/fun_00241bb8.c	0		gp		same	platform

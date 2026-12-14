@@ -471,6 +471,8 @@ address	name	size	file	score
 0X23FA40	func_0023FA40	920	sdk/fun_0023fa40.cpp	56
 0X240050	func_00240050	376	sdk/fun_00240050.c	91
 0X240C38	sceGsSetDefDispEnv	888	sdk/sceGsSetDefDispEnv.cpp	126
+0X2418D0	func_002418D0	160	sdk/fun_002418d0.cpp	3
+0X241978	func_00241978	184	sdk/fun_00241978.cpp	67
 0X2420F0	sceCdInit	744	sdk/sceCdInit.cpp	127
 0X2423D8	sceCdDiskReady	536	sdk/sceCdDiskReady.c	64
 0X242840	sceCdRead	480	sdk/sceCdRead.c	44
