@@ -2301,6 +2301,7 @@ us_address	name	other_address	pair	score	addresses
 0x1660F8	RestartBootQueue	0X166080	same	0	ok
 0x166118	StaticInitSlotheaps_166118	0X1660A0	same	0	ok
 0x166250	func_00166250	0X1661D8	same	0	ok
+0x166270	CloneGeom	0X1661F8	same	0	ok
 0x1665F0	CedgeFindAtPos	0X166578	same	0	ok
 0x1667C8	StaticInitSlotheaps_1667c8	0X166750	same	0	ok
 0x166900	func_00166900	0X166888	same	0	ok

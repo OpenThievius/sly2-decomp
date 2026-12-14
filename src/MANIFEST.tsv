@@ -2301,6 +2301,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1660F8	RestartBootQueue	32	sensor-geom/ApplyPendingSave_file.cpp	sensor-geom/ApplyPendingSave_file.cpp	RestartBootQueue	game
 0X166118	StaticInitSlotheaps_166118	308	sensor-geom/ApplyPendingSave_file.cpp	sensor-geom/ApplyPendingSave_file.cpp	StaticInitSlotheaps_166118	game
 0X166250	func_00166250	32	sensor-geom/ApplyPendingSave_file.cpp	sensor-geom/ApplyPendingSave_file.cpp	func_00166250	game
+0X166270	CloneGeom	436	geom/CedgeFindAtPos_file.cpp	geom/CedgeFindAtPos_file.cpp	CloneGeom	game
 0X1665F0	CedgeFindAtPos	468	geom/CedgeFindAtPos_file.cpp	geom/CedgeFindAtPos_file.cpp	CedgeFindAtPos	engine
 0X1667C8	StaticInitSlotheaps_1667c8	308	geom/CedgeFindAtPos_file.cpp	geom/CedgeFindAtPos_file.cpp	StaticInitSlotheaps_1667c8	engine
 0X166900	func_00166900	32	geom/CedgeFindAtPos_file.cpp	geom/CedgeFindAtPos_file.cpp	func_00166900	engine

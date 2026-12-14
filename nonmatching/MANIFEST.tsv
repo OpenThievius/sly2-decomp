@@ -115,7 +115,6 @@ address	name	size	file	score
 0X1604E8	UpdateXfMirror	352	new_160260/UpdateXfMirror.cpp	19
 0X161478	UpdatePlayTime	488	new_161458/UpdatePlayTime.cpp	80
 0X165E38	StartGameFromSave	464	sensor-geom/StartGameFromSave.cpp	38
-0X166270	CloneGeom	440	sensor-geom/CloneGeom.cpp	25
 0X166428	TransformPoints	120	sensor-geom/TransformPoints.c	24
 0X167B68	BindGlobset	568	new_167320/BindGlobset.cpp	65
 0X167E58	func_00167E58	288	new_167320/fun_00167e58.cpp	37
