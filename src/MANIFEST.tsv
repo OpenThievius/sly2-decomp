@@ -5514,6 +5514,7 @@ address	name	size	file	whole_file	symbol	layer
 0X23E730	__eh_rtime_match	72	unsorted/__eh_rtime_match.cpp			platform
 0X23E778	__get_eh_table_version	8	unsorted/__get_eh_table_version.c			platform
 0X23E780	__get_eh_table_language	8	unsorted/__get_eh_table_language.c			platform
+0X23E788	old_find_exception_handler	216	sdk/old_find_exception_handler.cpp			platform
 0X23E9A8	get_reg_addr	136	sdk/get_reg_addr.c			platform
 0X23EA30	copy_reg	124	sdk/copy_reg.cpp			platform
 0X23EAB0	next_stack_level	140	sdk/next_stack_level.cpp			platform
