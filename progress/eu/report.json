@@ -1,15 +1,15 @@
 {
  "measures": {
-  "fuzzy_match_percent": 76.259403,
-  "total_code": "1247972",
-  "matched_code": "951696",
-  "matched_code_percent": 76.259403,
+  "fuzzy_match_percent": 76.301088,
+  "total_code": "1247956",
+  "matched_code": "952204",
+  "matched_code_percent": 76.301088,
   "total_data": "530628",
   "total_functions": 6306,
-  "matched_functions": 5809,
-  "matched_functions_percent": 92.118617,
+  "matched_functions": 5810,
+  "matched_functions_percent": 92.134475,
   "complete_code": "213812",
-  "complete_code_percent": 17.132756,
+  "complete_code_percent": 17.132976,
   "total_units": 432,
   "complete_units": 275
  },
@@ -41893,8 +41893,8 @@
    "sections": [
     {
      "name": ".text",
-     "size": "145268",
-     "fuzzy_match_percent": 78.45637,
+     "size": "145252",
+     "fuzzy_match_percent": 78.81475,
      "metadata": {}
     }
    ],
@@ -43807,17 +43807,17 @@
      "address": "65096"
     },
     {
-     "name": "func_002418C8",
-     "size": "168",
-     "fuzzy_match_percent": 0.0,
+     "name": "func_002418D0",
+     "size": "160",
      "metadata": {},
-     "address": "65248"
+     "address": "65256",
+     "fuzzy_match_percent": 0.0
     },
     {
-     "name": "func_00241970",
-     "size": "192",
+     "name": "func_00241978",
+     "size": "184",
      "metadata": {},
-     "address": "65416",
+     "address": "65424",
      "fuzzy_match_percent": 0.0
     },
     {
@@ -44418,7 +44418,7 @@
     {
      "name": "rint",
      "size": "508",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "99064"
     },
@@ -45627,14 +45627,14 @@
     ]
    },
    "measures": {
-    "fuzzy_match_percent": 78.45637,
-    "total_code": "145268",
-    "matched_code": "113972",
-    "matched_code_percent": 78.45637,
+    "fuzzy_match_percent": 78.81475,
+    "total_code": "145252",
+    "matched_code": "114480",
+    "matched_code_percent": 78.81475,
     "matched_data_percent": 100.0,
     "total_functions": 530,
-    "matched_functions": 439,
-    "matched_functions_percent": 82.830189,
+    "matched_functions": 440,
+    "matched_functions_percent": 83.018868,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data_percent": 100.0,
@@ -60806,14 +60806,14 @@
    "id": "sdk",
    "name": "Sony SDK",
    "measures": {
-    "fuzzy_match_percent": 78.45637,
-    "total_code": "145268",
-    "matched_code": "113972",
-    "matched_code_percent": 78.45637,
+    "fuzzy_match_percent": 78.81475,
+    "total_code": "145252",
+    "matched_code": "114480",
+    "matched_code_percent": 78.81475,
     "matched_data_percent": 100.0,
     "total_functions": 530,
-    "matched_functions": 439,
-    "matched_functions_percent": 82.830189,
+    "matched_functions": 440,
+    "matched_functions_percent": 83.018868,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data_percent": 100.0,

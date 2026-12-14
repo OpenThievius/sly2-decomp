@@ -5629,6 +5629,7 @@ us_address	name	other_address	pair	score	addresses
 0x249C60	func_00249C60	0X24A6A8	identical	0	ok
 0x249C80	func_00249C80	0X24A6C8	identical	0	ok
 0x249CB8	matherr	0X24A700	same	0	ok
+0x249CE0	rint	0X24A728	same	0	ok
 0x249EE0	func_00249EE0	0X24A928	same	0	ok
 0x24A098	func_0024A098	0X24AAE0	identical	0	ok
 0x24A0C0	func_0024A0C0	0X24AB08	identical	0	ok

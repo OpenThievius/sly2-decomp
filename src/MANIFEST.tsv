@@ -5629,6 +5629,7 @@ address	name	size	file	whole_file	symbol	layer
 0X249C60	func_00249C60	32	sdk/fun_00249c60.c			platform
 0X249C80	func_00249C80	56	sdk/fun_00249c80.cpp			platform
 0X249CB8	matherr	36	sdk/matherr.cpp			platform
+0X249CE0	rint	508	sdk/rint.cpp			platform
 0X249EE0	func_00249EE0	436	sdk/fun_00249ee0.cpp			platform
 0X24A098	func_0024A098	36	sdk/fun_0024a098.c			platform
 0X24A0C0	func_0024A0C0	36	sdk/fun_0024a0c0.c			platform
