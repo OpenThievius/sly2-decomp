@@ -2264,7 +2264,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1585B8	func_001585B8	32	matched	dmas-dzg/dmas_dzg_157fa0.cpp	0				same	platform
 0x1585D8	InitDzg	144	matched	dmas-dzg/InitDzg_file.cpp	0				same	platform
 0x158668	AppendDzgDz__FP3DZGP2DZ	188	matched	dmas-dzg/InitDzg_file.cpp	0		vu		identical	game
-0x158728	FillDzgDz	560	draft	dzg_158668/FillDzgDz.cpp	18		vu			game
+0x158728	FillDzgDz	560	wall	dzg_158668/FillDzgDz.cpp	18		vu	soft/toolchain		game
 0x158958	func_00158958	44	matched	dmas-dzg/InitDzg_file.cpp	0				identical	game
 0x158988	SolveDzg__FP3DZGiiPP2XPPiPPP2SO	408	matched	dmas-dzg/InitDzg_file.cpp	0				same	game
 0x158B20	SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf	768	draft	dzg_158668/SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf.cpp	89		vu			game
