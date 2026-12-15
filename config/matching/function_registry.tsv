@@ -3218,7 +3218,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x19D4D0	InitBinocHud	108	matched	cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp	0				same	game
 0x19D540	PostBinocHudLoad	284	matched	cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp	0				same	game
 0x19D660	SetBinocHudState	740	matched	cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp	0				same	game
-0x19D948	func_0019D948	304	draft	cnvo-steppipe/fun_0019d948.cpp	19					game
+0x19D948	func_0019D948	304	draft	cnvo-steppipe/fun_0019d948.cpp	14					game
 0x19DA78	UpdateBinocHud	548	matched	cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp	0				same	game
 0x19DCA0	SetBinocHudBlot	24	matched	cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp	0				identical	game
 0x19DCB8	StaticInitSlotheaps_Steppipe	308	matched	cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp	0				same	game

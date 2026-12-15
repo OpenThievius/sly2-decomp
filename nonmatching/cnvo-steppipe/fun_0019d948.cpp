@@ -25,20 +25,21 @@ extern "C" void func_0019D948(HudView *hud)
     BLOT *blot = hud->pblot;
     if (blot) {
         blot->alabel[0] = blot->alabel[1] = -1;
-        SW *sw = &B_003DD490;
-        JOB *job = sw->pjobCurrent;
+        JOB *job = B_003DD490.pjobCurrent;
         if (job) {
             int id = job->field_0x6C;
             if (id != -1) {
                 hud->pblot->alabel[0] = id;
                 int label = 1;
-                TaskFrame frame;
+                int frame;
+                int count;
+                TASK **tasks;
                 CStackFrame_Construct(&frame);
-                OrderTasks(&frame.count, &frame.tasks);
-                qsort(frame.tasks, frame.count, sizeof(TASK *), (int (*)(const void *, const void *))func_00165C28);
-                for (int i = 0; i < frame.count; ++i) {
-                    TASK *task = frame.tasks[i];
-                    if (sw->pjobCurrent == task->job && task->labelId != -1 && !FTaskComplete(task)) {
+                OrderTasks(&count, &tasks);
+                qsort(tasks, count, sizeof(TASK *), (int (*)(const void *, const void *))func_00165C28);
+                for (int i = 0; i < count; ++i) {
+                    TASK *task = tasks[i];
+                    if (B_003DD490.pjobCurrent == task->job && task->labelId != -1 && !FTaskComplete(task)) {
                         hud->pblot->alabel[label] = task->labelId;
                         break;
                     }

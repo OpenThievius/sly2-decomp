@@ -200,7 +200,7 @@ address	name	size	file	score
 0X19B110	JtbsChooseJtLanding	4592	stephide_19a4a0/JtbsChooseJtLanding.cpp	85
 0X19C300	MeasureJtJumpToTargetAtTime	904	stephide_19a4a0/MeasureJtJumpToTargetAtTime.c	209
 0X19CD38	SetBinocState	1528	cnvo-steppipe/SetBinocState.cpp	251
-0X19D948	func_0019D948	304	cnvo-steppipe/fun_0019d948.cpp	19
+0X19D948	func_0019D948	304	cnvo-steppipe/fun_0019d948.cpp	14
 0X1A0720	SetJtGoalVelocityFromStick	672	jp-stepzap/SetJtGoalVelocityFromStick.c	166
 0X1A16C8	ZapKnockback	728	new_1a1148/ZapKnockback.c	177
 0X1A19A0	ZapTakeDamage	1480	new_1a1148/ZapTakeDamage.c	368
