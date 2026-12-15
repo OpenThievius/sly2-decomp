@@ -211,7 +211,7 @@ address	name	size	file	score
 0X1A19A0	ZapTakeDamage	1480	new_1a1148/ZapTakeDamage.c	368
 0X1A2230	ZapFInvulnerable	296	ub-light/ZapFInvulnerable.cpp	6
 0X1A2460	UpdateJtWater	808	ub-light/UpdateJtWater.cpp	31
-0X1A2788	FFindWaterSurface	296	ub-light/FFindWaterSurface.c	75
+0X1A2788	FFindWaterSurface	296	ub-light/FFindWaterSurface.cpp	25
 0X1A3D00	AddLightToSw	392	light-stepguard/AddLightToSw.cpp	56
 0X1A3F78	FindSwLights	736	light-stepguard/FindSwLights.cpp	74
 0X1A4258	func_001A4258	544	light-stepguard/fun_001a4258.cpp	113
