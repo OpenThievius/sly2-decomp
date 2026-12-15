@@ -5143,7 +5143,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2041C0	TranslateStepToPos	56	matched	new_203fc0/TranslateStepToPos.c	0				same	game
 0x2041F8	RotateStepToMat	76	matched	new_203fc0/RotateStepToMat.c	0				same	game
 0x204248	CgeomExtraStep	8	matched	stepguard/CgeomExtraStep.c	0				gap	game
-0x204250	AdjustStepNewXp	608	draft	new_204250/AdjustStepNewXp.cpp	40		vu			game
+0x204250	AdjustStepNewXp	608	draft	new_204250/AdjustStepNewXp.cpp	46		vu			game
 0x2044B0	AdjustStepXpVelocity	432	wall	new_204250/AdjustStepXpVelocity.c	105		vu	soft/tie		game
 0x204660	SetStepRadTarget	80	matched	new_204250/SetStepRadTarget.cpp	0				same	game
 0x2046B0	SetStepRadTargetDir	60	matched	new_204250/SetStepRadTargetDir.cpp	0		mmi		same	game
