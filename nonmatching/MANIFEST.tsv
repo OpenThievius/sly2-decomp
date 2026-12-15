@@ -20,7 +20,7 @@ address	name	size	file	score
 0X11E4B0	RadBetweenVectors__FP6VECTORN20	384	vec/RadBetweenVectors__FP6VECTORN20.cpp	2
 0X11EBB0	FIntersectRayTriangle	392	new_11ea60/FIntersectRayTriangle.cpp	25
 0X11EE08	ClosestPointOnSegment	248	new_11ea60/ClosestPointOnSegment.cpp	2
-0X11F088	PosSmooth	272	util_11f088/PosSmooth.cpp	30
+0X11F088	PosSmooth	272	util_11f088/PosSmooth.cpp	29
 0X11F288	VecMinOfVerts	48	util-splice-bif/VecMinOfVerts.c	9
 0X11F2B8	VecMaxOfVerts	48	util-splice-bif/VecMaxOfVerts.c	9
 0X11F440	RefOpAdd	656	util-splice-bif/RefOpAdd.cpp	7

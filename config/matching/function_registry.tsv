@@ -1059,7 +1059,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x11EF00	func_0011EF00	8	blocker			remnant				engine
 0x11EF08	DecomposeCylind	168	blocker			vu				game
 0x11EFB0	DecomposeSphere	216	blocker			vu				game
-0x11F088	PosSmooth	272	draft	util_11f088/PosSmooth.cpp	30		vu			engine
+0x11F088	PosSmooth	272	draft	util_11f088/PosSmooth.cpp	29		vu			engine
 0x11F198	GCosAngle	224	blocker			vu				engine
 0x11F278	func_0011F278	16	blocker			remnant				engine
 0x11F288	VecMinOfVerts	48	blocker	util-splice-bif/VecMinOfVerts.c	9	vu				engine
