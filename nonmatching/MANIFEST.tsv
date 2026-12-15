@@ -446,7 +446,7 @@ address	name	size	file	score
 0X23C7C0	__muldi3	96	sdk/__muldi3.c	17
 0X23D508	func_0023D508	576	sdk/fun_0023d508.cpp	27
 0X23E198	func_0023E198	48	sdk/fun_0023e198.cpp	10
-0X23E860	find_exception_handler	328	sdk/find_exception_handler.c	54
+0X23E860	find_exception_handler	328	sdk/find_exception_handler.c	46
 0X23EB48	throw_helper	816	sdk/throw_helper.cpp	59
 0X23EE78	__throw	480	sdk/__throw.c	8
 0X23F058	__rethrow	488	sdk/__rethrow.c	23

@@ -6342,7 +6342,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x23E778	__get_eh_table_version	8	matched	unsorted/__get_eh_table_version.c	0				gap	platform
 0x23E780	__get_eh_table_language	8	matched	unsorted/__get_eh_table_language.c	0				gap	platform
 0x23E788	old_find_exception_handler	216	matched	sdk/old_find_exception_handler.cpp	0				identical	platform
-0x23E860	find_exception_handler	328	draft	sdk/find_exception_handler.c	54					platform
+0x23E860	find_exception_handler	328	draft	sdk/find_exception_handler.c	46					platform
 0x23E9A8	get_reg_addr	136	matched	sdk/get_reg_addr.c	0				same	platform
 0x23EA30	copy_reg	124	matched	sdk/copy_reg.cpp	0				same	platform
 0x23EAB0	next_stack_level	140	matched	sdk/next_stack_level.cpp	0				same	platform
