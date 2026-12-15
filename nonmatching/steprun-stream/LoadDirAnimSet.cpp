@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "sly2.h"
 #include "alo.h"
 #include "asega.h"
 #include "vu0inline.h"
@@ -27,11 +28,11 @@ extern "C" void LoadDirAnimSet(DIRANIMS *set, SO *scope)
         if (paseg) {
             ASEGCHN *channel = PchnFindAseg(paseg, scope, 1, 1);
             VectorHolder duration;
-            float start[4], end[4];
-            channel->panim->GetValues(0.0f, 1.0f, start, 0);
-            channel->panim->GetValues(paseg->tLength, 1.0f, end, 0);
+            VECTOR start, end;
+            channel->panim->GetValues(0.0f, 1.0f, &start.x, 0);
+            channel->panim->GetValues(paseg->tLength, 1.0f, &end.x, 0);
             duration = VectorHolderFromMemory(paseg->tLength);
-            QW direction = ScaleByReciprocalX(VectorSub(*(QW *)end, *(QW *)start), duration.m_q);
+            QW direction = ScaleByReciprocalX(VectorSub(*(QW *)&end, *(QW *)&start), duration.m_q);
             entry->direction = direction;
             *(u32 *)&entry->speed = VectorWordX(SqrtX(SquaredLength(direction)));
         }
