@@ -5356,6 +5356,7 @@ us_address	name	other_address	pair	score	addresses
 0x2325E0	func_002325E0	0X232E28	same	0	ok
 0x232838	snd_SendIOPCommandNoWait__FiiPcPFiUl_vUl	0X233080	same	0	ok
 0x232BB8	snd_PostMessage__Fv	0X233400	same	0	ok
+0x232BF8	snd_SendCurrentBatch__Fv	0X233440	same	0	ok
 0x232D80	snd_StreamSafeCheckCDIdle	0X2335C8	same	0	ok
 0x232DA8	snd_StreamSafeCdSync	0X2335F0	same	0	ok
 0x232EE8	snd_PlaySoundVolPanPMPB	0X233730	same	0	ok

@@ -422,7 +422,6 @@ address	name	size	file	score
 0X232380	func_00232380	40	sdk/fun_00232380.cpp	9
 0X2324C8	func_002324C8	56	sdk/fun_002324c8.cpp	13
 0X2325A8	func_002325A8	56	sdk/fun_002325a8.cpp	13
-0X232BF8	snd_SendCurrentBatch__Fv	328	sdk/snd_SendCurrentBatch__Fv.cpp	28
 0X232E68	func_00232E68	128	sdk/fun_00232e68.cpp	31
 0X2332B8	memmove	440	sdk/memmove.cpp	61
 0X233828	func_00233828	152	sdk/fun_00233828.cpp	11
