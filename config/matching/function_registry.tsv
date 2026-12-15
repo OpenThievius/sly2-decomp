@@ -6417,7 +6417,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2423D8	sceCdDiskReady	536	draft	sdk/sceCdDiskReady.c	64					platform
 0x2425F0	func_002425F0	544	matched	sdk/fun_002425f0.cpp	0				same	platform
 0x242810	sceCdGetReadPos	48	matched	sdk/sceCdGetReadPos.c	0				same	platform
-0x242840	sceCdRead	480	draft	sdk/sceCdRead.c	44					platform
+0x242840	sceCdRead	480	draft	sdk/sceCdRead.c	51					platform
 0x242A20	sceCdGetDiskType	152	matched	sdk/sceCdGetDiskType.c	0				same	platform
 0x242AB8	func_00242AB8	36	matched	sdk/fun_00242ab8.cpp	0				same	platform
 0x242AE0	sceCdGetError	152	matched	sdk/sceCdGetError.c	0				same	platform

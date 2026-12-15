@@ -465,7 +465,7 @@ address	name	size	file	score
 0X241978	func_00241978	184	sdk/fun_00241978.cpp	67
 0X2420F0	sceCdInit	744	sdk/sceCdInit.c	153
 0X2423D8	sceCdDiskReady	536	sdk/sceCdDiskReady.c	64
-0X242840	sceCdRead	480	sdk/sceCdRead.c	44
+0X242840	sceCdRead	480	sdk/sceCdRead.c	51
 0X242F70	func_00242F70	280	sdk/fun_00242f70.cpp	42
 0X243088	scePadPortOpen	488	sdk/scePadPortOpen.cpp	23
 0X243CB0	sceMcInit	552	sdk/sceMcInit.c	149
