@@ -420,7 +420,7 @@ address	name	size	file	score
 0X2332B8	memmove	440	sdk/memmove.cpp	61
 0X233828	func_00233828	152	sdk/fun_00233828.cpp	11
 0X2355E0	func_002355E0	376	sdk/fun_002355e0.c	71
-0X235930	func_00235930	472	sdk/fun_00235930.cpp	98
+0X235930	func_00235930	472	sdk/fun_00235930.cpp	90
 0X236A60	sceSifInitRpc	416	sdk/sceSifInitRpc.c	20
 0X237740	func_00237740	952	sdk/fun_00237740.cpp	136
 0X237BD8	func_00237BD8	520	sdk/fun_00237bd8.cpp	67

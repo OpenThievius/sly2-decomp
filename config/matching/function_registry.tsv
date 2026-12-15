@@ -6148,7 +6148,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2357B8	func_002357B8	176	matched	sdk/fun_002357b8.c	0				same	platform
 0x235868	func_00235868	52	matched	sdk/fun_00235868.c	0				same	platform
 0x2358A0	func_002358A0	144	matched	sdk/fun_002358a0.c	0				identical	platform
-0x235930	func_00235930	472	draft	sdk/fun_00235930.cpp	98					platform
+0x235930	func_00235930	472	draft	sdk/fun_00235930.cpp	90					platform
 0x235B08	func_00235B08	3348	matched	sdk/fun_00235b08.c	0				same	platform
 0x236820	func_00236820	88	matched	unsorted/fun_00236820.c	0				identical	platform
 0x236878	func_00236878	40	matched	sdk/fun_00236878.cpp	0				same	platform
