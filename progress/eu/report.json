@@ -53763,9 +53763,9 @@
     {
      "name": "func_002052E0",
      "size": "340",
+     "fuzzy_match_percent": 0.0,
      "metadata": {},
-     "address": "1192",
-     "fuzzy_match_percent": 0.0
+     "address": "1192"
     },
     {
      "name": "func_00205438",

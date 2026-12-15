@@ -6558,7 +6558,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x24F790	sceMpegAddStrCallback	304	blocker	sdk/sceMpegAddStrCallback.c	31	hard/blocker	gp	hard/blocker		platform
 0x24F8C0	func_0024F8C0	16	matched	sdk/fun_0024f8c0.c	0				gap	platform
 0x24F8D0	func_0024F8D0	160	matched	sdk/fun_0024f8d0.cpp	0				same	platform
-0x24F970	func_0024F970	200	draft	sdk/fun_0024f970.cpp	13					platform
+0x24F970	func_0024F970	200	draft	sdk/fun_0024f970.c	30					platform
 0x24FA38	func_0024FA38	84	matched	sdk/fun_0024fa38.cpp	0				same	platform
 0x24FA90	func_0024FA90	64	matched	sdk/fun_0024fa90.cpp	0				same	platform
 0x24FAD0	func_0024FAD0	388	matched	sdk/fun_0024fad0.cpp	0				identical	platform

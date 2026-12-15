@@ -471,7 +471,7 @@ address	name	size	file	score
 0X24C4B0	func_0024C4B0	448	sdk/fun_0024c4b0.cpp	109
 0X24F390	func_0024F390	992	sdk/fun_0024f390.c	342
 0X24F790	sceMpegAddStrCallback	304	sdk/sceMpegAddStrCallback.c	31
-0X24F970	func_0024F970	200	sdk/fun_0024f970.cpp	13
+0X24F970	func_0024F970	200	sdk/fun_0024f970.c	30
 0X250360	func_00250360	592	sdk/fun_00250360.cpp	95
 0X251CE8	func_00251CE8	376	sdk/fun_00251ce8.cpp	46
 0X2539D0	func_002539D0	688	sdk/fun_002539d0.c	27
