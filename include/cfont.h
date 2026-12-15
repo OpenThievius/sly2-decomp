@@ -23,7 +23,7 @@ struct GLYPH {
     u16 width;
 };
 
-struct CFONT {
+struct __attribute__((aligned(16))) CFONT {
     /* 0x00 */ s32 fontk;          /* FEnsureLoaded: the font's bit in the loaded mask */
     /* 0x04 */ s32 dxChar;        /* reader: func_0015F710 (loads the font record into the object; it also writes the fields below) */
     /* 0x08 */ s32 dxSpace;        /* DxFromCh: advance of a character with no glyph, before scaling */

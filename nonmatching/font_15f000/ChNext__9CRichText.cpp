@@ -1,5 +1,8 @@
-struct Word { unsigned char b[4]; };
-struct CFont { char pad0[0xC]; int height; float sx; float sy; char pad[0x140 - 0x18]; } __attribute__((aligned(16)));
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "cfont.h"
+#include "rgba.h"
+struct Word { RGBA rgba; };
+typedef CFONT CFont;
 struct CRichText {
     int start; unsigned char *cur; CFont *base; CFont *baseFont;
     CFont font;
@@ -41,9 +44,9 @@ extern "C" int ChNext__9CRichText(CRichText *self)
                     value = value * 16 + digit;
                 }
                 if (pdigit - self->cur >= 7) {
-                    self->rgbaMarkup.b[0] = (((value >> 16) & 0xFF) + 1) >> 1;
-                    self->rgbaMarkup.b[1] = (((value & 0xFF00) >> 8) + 1) >> 1;
-                    self->rgbaMarkup.b[2] = ((value & 0xFF) + 1) >> 1;
+                    self->rgbaMarkup.rgba.r = (((value >> 16) & 0xFF) + 1) >> 1;
+                    self->rgbaMarkup.rgba.g = (((value & 0xFF00) >> 8) + 1) >> 1;
+                    self->rgbaMarkup.rgba.b = ((value & 0xFF) + 1) >> 1;
                     self->rgbaCur = self->rgbaMarkup;
                     self->cur += 7;
                 } else {
@@ -69,11 +72,11 @@ extern "C" int ChNext__9CRichText(CRichText *self)
                     self->base = &self->font;
                     self->cur += 2;
                     CFont *pbase = self->base;
-                    float ratio = ((float)self->baseFont->height * self->baseFont->sy) / ((float)pbase->height * pbase->sy);
-                    self->font.sx *= ratio;
-                    self->font.sy *= ratio;
+                    float ratio = ((float)self->baseFont->lineHeight * self->baseFont->scaleY) / ((float)pbase->lineHeight * pbase->scaleY);
+                    self->font.scaleX *= ratio;
+                    self->font.scaleY *= ratio;
                     Word saved = self->rgbaSaved;
-                    saved.b[3] = self->rgbaCur.b[3];
+                    saved.rgba.a = self->rgbaCur.rgba.a;
                     self->rgbaCur = saved;
                     self->flag = 1;
                 } else {
@@ -93,7 +96,7 @@ extern "C" int ChNext__9CRichText(CRichText *self)
                 self->cur += 2;
             } else {
                 float scale = (float)(self->cur[1] - '0') + (float)(self->cur[2] - '0') * 0.1f;
-                PushScaling__5CFontff(self->base, scale * self->base->sx, scale * self->base->sy);
+                PushScaling__5CFontff(self->base, scale * self->base->scaleX, scale * self->base->scaleY);
                 self->cur += 3;
             }
             break;
