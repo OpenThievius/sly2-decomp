@@ -8,7 +8,7 @@ address	name	size	file	score
 0X11B480	LoadRotateMatrixSinCos	128	mat/LoadRotateMatrixSinCos.c	30
 0X11B500	LoadRotateMatrixRad	112	mat/LoadRotateMatrixRad.cpp	2
 0X11B830	BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3	264	mat/BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3.c	63
-0X11BA08	BuildRotateVectorsMatrix	504	mat/BuildRotateVectorsMatrix.cpp	42
+0X11BA08	BuildRotateVectorsMatrix	504	mat/BuildRotateVectorsMatrix.cpp	22
 0X11C128	__ml__FRC7MATRIX4G8VU_FLOAT	64	mat/__ml__FRC7MATRIX4G8VU_FLOAT.c	14
 0X11C168	__ml__FRC7MATRIX4T0	64	mat/__ml__FRC7MATRIX4T0.c	15
 0X11C318	InvertMatrix4Affine	184	mat/InvertMatrix4Affine.c	45

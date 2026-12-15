@@ -15,9 +15,8 @@ extern "C" MATRIX3 BuildRotateVectorsMatrix(QW vec1, QW vec2) return __ret
     MATRIX3 mat;
     VU_SCALE len1, len2;
     len1.q = SqrtX(SquaredLength(vec1));
-    float length1 = LaneX(len1.q);
     len2.q = SqrtX(SquaredLength(vec2));
-    if (length1 < 0.0001f || LaneX(len2.q) < 0.0001f) {
+    if (len1.v.x < 0.0001f || len2.v.x < 0.0001f) {
         memset((&__ret), 0, sizeof(MATRIX3));
         __ret.mat[2][2] = 1.0f;
         __ret.mat[1][1] = 1.0f;
@@ -26,11 +25,11 @@ extern "C" MATRIX3 BuildRotateVectorsMatrix(QW vec1, QW vec2) return __ret
     }
     QW axis = CrossProduct(vec1, vec2);
     QW lenAxis = SqrtX(SquaredLength(axis));
-    if (LaneX(lenAxis) > 1e-8f)
+    if (LaneXMoved(lenAxis) > 1e-8f)
         axis = ScaleByReciprocalX(axis, lenAxis);
     else
         axis = GetPerpendicularVector(vec1);
-    scale.q = QuadFromFloat(LaneX(DotProduct(vec1, vec2)) / (LaneX(len1.q) * LaneX(len2.q)));
+    scale.q = QuadFromFloat(LaneXMoved(DotProduct(vec1, vec2)) / (len1.v.x * len2.v.x));
     scale.q = QuadFromFloat(GLimitAbs__Fff(LaneX(scale.q), 1.0f));
     QW cosine = scale.q;
     float gCos = LaneX(cosine);
