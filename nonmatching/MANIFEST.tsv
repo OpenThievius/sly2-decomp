@@ -154,7 +154,6 @@ address	name	size	file	score
 0X1801B8	func_001801B8	496	new_1800d8/fun_001801b8.c	88
 0X180668	Chaser_Update	2176	new_1803e0/Chaser_Update.c	419
 0X180EE8	Chaser_AccelToward	264	new_1803e0/Chaser_AccelToward.c	39
-0X181B60	SwarmGroup_LayoutBands	336	pzo-hide/SwarmGroup_LayoutBands.cpp	30
 0X181F60	Swarm_Update	608	pzo-hide/Swarm_Update.c	134
 0X1821C0	Swarm_Render	520	pzo-hide/Swarm_Render.c	160
 0X1823C8	Swarm_AddSoCustomXps	824	pzo-hide/Swarm_AddSoCustomXps.cpp	17

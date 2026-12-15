@@ -2679,6 +2679,7 @@ address	name	size	file	whole_file	symbol	layer
 0X181840	Swarm_PostLoad	412	pzo-hide/Swarm_PostLoad.cpp			game
 0X1819E0	Swarm_Reset	176	pzo-hide/Swarm_Reset.cpp			game
 0X181A90	SwarmGroup_PlaceRiders	208	pzo-hide/SwarmGroup_PlaceRiders.cpp			game
+0X181B60	SwarmGroup_LayoutBands	332	pzo-hide/SwarmGroup_LayoutBands.cpp			game
 0X181CB0	SwarmGroup_UpdateTargets	352	pzo-hide/SwarmGroup_UpdateTargets.cpp			game
 0X181E10	Swarm_UpdateRiderState	160	pzo-hide/Swarm_UpdateRiderState.cpp			game
 0X181EB0	Swarm_SetRiderState	164	pzo-hide/Swarm_SetRiderState.cpp			game

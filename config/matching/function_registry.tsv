@@ -2919,7 +2919,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x181840	Swarm_PostLoad	412	matched	pzo-hide/Swarm_PostLoad.cpp	0				same	game
 0x1819E0	Swarm_Reset	176	matched	pzo-hide/Swarm_Reset.cpp	0				same	game
 0x181A90	SwarmGroup_PlaceRiders	208	matched	pzo-hide/SwarmGroup_PlaceRiders.cpp	0				same	game
-0x181B60	SwarmGroup_LayoutBands	336	draft	pzo-hide/SwarmGroup_LayoutBands.cpp	30					game
+0x181B60	SwarmGroup_LayoutBands	332	matched	pzo-hide/SwarmGroup_LayoutBands.cpp	0				same	game
 0x181CB0	SwarmGroup_UpdateTargets	352	matched	pzo-hide/SwarmGroup_UpdateTargets.cpp	0				same	game
 0x181E10	Swarm_UpdateRiderState	160	matched	pzo-hide/Swarm_UpdateRiderState.cpp	0				same	game
 0x181EB0	Swarm_SetRiderState	164	matched	pzo-hide/Swarm_SetRiderState.cpp	0				same	game

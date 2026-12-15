@@ -2679,6 +2679,7 @@ us_address	name	other_address	pair	score	addresses
 0x181840	Swarm_PostLoad	0X1817C8	same	0	ok
 0x1819E0	Swarm_Reset	0X181968	same	0	ok
 0x181A90	SwarmGroup_PlaceRiders	0X181A18	same	0	ok
+0x181B60	SwarmGroup_LayoutBands	0X181AE8	same	0	ok
 0x181CB0	SwarmGroup_UpdateTargets	0X181C38	same	0	ok
 0x181E10	Swarm_UpdateRiderState	0X181D98	same	0	ok
 0x181EB0	Swarm_SetRiderState	0X181E38	same	0	ok
