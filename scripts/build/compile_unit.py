@@ -123,7 +123,7 @@ def listed_functions(name):
         return {int(line.split()[0], 16) for line in listing if line.strip() and not line.startswith('#')}
 
 
-VU0_FLAG = '-mvu0-use-vf0-15'  # lets the register allocator use vf0..vf15 for the `"j"` (VU0 register) operands of inline asm: the moves to and from them become ordinary insns
+VU0_FLAG = os.environ.get('TRY_VU0_FLAG') or '-mvu0-use-vf0-15'  # lets the register allocator use vf0..vf15 for the `"j"` (VU0 register) operands of inline asm: the moves to and from them become ordinary insns
 
 
 def vu0_functions():
@@ -133,7 +133,7 @@ def vu0_functions():
 
 
 def vu0_for(address):
-    return os.environ.get('TRY_VU0') == '1' or address in vu0_functions()
+    return os.environ.get('TRY_VU0') == '1' or bool(os.environ.get('TRY_VU0_FLAG')) or address in vu0_functions()
 
 
 def includes_vu0_helpers(text):
@@ -159,7 +159,8 @@ def function_flags():
 
 
 def flags_for(address):
-    return function_flags().get(address, [])
+    """The function's row of config/us/function_flags.tsv, then TRY_FLAGS (a probe: extra options for one try.py or scorer run, never a build setting)."""
+    return [*function_flags().get(address, []), *os.environ.get('TRY_FLAGS', '').split()]
 
 
 MOVE_FLAG = '-fmove-all-movables'  # loop.c treats every loop-invariant movable as worth hoisting, not only the ones it judges profitable
@@ -172,6 +173,8 @@ def movables_functions():
 
 
 def movables_for(address):
+    if os.environ.get('TRY_MOVABLES') == '0':  # a probe: score the function without the flag its row asks for
+        return False
     return os.environ.get('TRY_MOVABLES') == '1' or address in movables_functions()
 
 

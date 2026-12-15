@@ -195,7 +195,6 @@ address	name	size	file	score
 0X194688	InsertTargetCandidate	952	new_1942f0/InsertTargetCandidate_194688.cpp	121
 0X195368	EmitTargetSparkles	672	new_1942f0/EmitTargetSparkles.cpp	43
 0X195A00	SetJmpState	1464	new_1942f0/SetJmpState.c	289
-0X195FB8	SetJmpBodyState	2416	new_1942f0/SetJmpBodyState.cpp	56
 0X196AA8	LimitJmpAccelByContacts	848	new_1942f0/LimitJmpAccelByContacts.c	219
 0X1995D8	BuildJmpEdgeProbes	512	jump/BuildJmpEdgeProbes.c	123
 0X1997D8	FCheckJtEdgeNormal__FP2JTP6VECTORT1	504	jump/FCheckJtEdgeNormal__FP2JTP6VECTORT1.cpp	39
@@ -206,7 +205,6 @@ address	name	size	file	score
 0X19C300	MeasureJtJumpToTargetAtTime	904	stephide_19a4a0/MeasureJtJumpToTargetAtTime.c	209
 0X19CD38	SetBinocState	1528	cnvo-steppipe/SetBinocState.cpp	251
 0X19D948	func_0019D948	304	cnvo-steppipe/fun_0019d948.cpp	19
-0X19E1E0	UpdateJtActivePipe	1904	new_19e110/UpdateJtActivePipe.cpp	34
 0X1A0720	SetJtGoalVelocityFromStick	672	jp-stepzap/SetJtGoalVelocityFromStick.c	166
 0X1A16C8	ZapKnockback	728	new_1a1148/ZapKnockback.c	177
 0X1A19A0	ZapTakeDamage	1480	new_1a1148/ZapTakeDamage.c	368
