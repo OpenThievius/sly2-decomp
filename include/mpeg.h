@@ -38,6 +38,35 @@ typedef struct MPEGBUFFER {
     int noCoefficients;                           /* 0x13C */
 } MPEGBUFFER;
 
+/* A destination base and macroblock stride for a picture layout. */
+typedef struct MPEGMOTIONTABLE {
+    u32 base;
+    u8 unknown_04[0xC];
+    int stride;
+} MPEGMOTIONTABLE;
+
+typedef struct MPEGTIMING {
+    u8 unknown_00[0x10];
+    s64 current;
+    s64 input;
+    u64 flags;
+} MPEGTIMING;
+
+typedef struct MPEGPICTURE {
+    u32 address;
+    int unknown_04[2];
+    int macroblockWidth;
+    int macroblockHeight;
+    int unknown_14;
+    s64 timestamp;
+    s64 input;
+    int flags;
+    int field_2C[6];
+    int field_44[6];
+    int field_5C;
+    int field_60;
+} MPEGPICTURE;
+
 /* The IPU and its two DMA channels as func_00254988 saves them and func_00254A70 restores them (0x24 bytes): channel 4
    (to the IPU, 0x1000B400), channel 3 (from the IPU, 0x1000B000), then IPU_BP (0x10002020) and IPU_CTRL (0x10002010).
    Names from the public PS2 hardware register map; source:hardware. */
@@ -59,9 +88,11 @@ typedef struct MPEGDEC {
     int field_0x8;                                /* 0x008, func_0024B590 clears it */
     u8 unknown_0xC[0x68 - 0xC];
     IPUSTATE ipuState;                            /* 0x068, saved and restored around other users of the IPU; func_0024B9A0, func_0024B9C8 */
-    u8 unknown_0x8C[0x98 - 0x8C];
+    int timingEnabled;                            /* 0x08C */
+    s64 timingScale;                              /* 0x090 */
     int field_0x98;                               /* 0x098, func_0024B590 sets -1 */
-    u8 unknown_0x9C[0xA8 - 0x9C];
+    int timingCount;                              /* 0x09C */
+    s64 timingRate;                              /* 0x0A0 */
     int countA8;                                  /* 0x0A8, the three counts and three indices are read by one function */
     int countAC;                                  /* 0x0AC */
     int countB0;                                  /* 0x0B0 */
@@ -69,14 +100,19 @@ typedef struct MPEGDEC {
     int indexB8;                                  /* 0x0B8 */
     int indexBC;                                  /* 0x0BC */
     int field_0xC0;                               /* 0x0C0, func_0024B590 clears it */
-    u8 unknown_0xC4[0xE8 - 0xC4];
+    int usePictureDecode;                         /* 0x0C4 */
+    int pictureFields[6];                         /* 0x0C8 */
+    int pictureField5C;                           /* 0x0E0 */
+    int pictureField60;                           /* 0x0E4 */
     int targetE8;                                 /* 0x0E8 */
     unsigned int imageBuffer;                     /* 0x0EC */
-    u8 unknown_0xF0[4];
+    int field_0xF0;                               /* 0x0F0 */
     int strideSelect;                             /* 0x0F4, a multiple of 16: 0 means the destination steps by the block size; source:func_0024B9F0 */
     int strideStep;                               /* 0x0F8, the base advances by strideStep * 0xC0 per pass; source:func_0024B9F0 */
     int field_0xFC;                               /* 0x0FC, func_00253C80 (picture start) clears it; reader: func_00253C80 */
-    u8 unknown_0x100[0x128 - 0x100];
+    s64 pendingTimestamp;                         /* 0x100 */
+    int timestampState;                          /* 0x108 */
+    u8 unknown_0x10C[0x128 - 0x10C];
     int field_0x128;                              /* 0x128, func_0024B590 clears it */
     int field_0x12C;                              /* a fault flag in one reader, "last code zero" in another */
     u8 unknown_0x130[0x134 - 0x130];
@@ -107,7 +143,13 @@ typedef struct MPEGDEC {
     int pictureIndex;                             /* 0x1BC, gopBase + temporal reference; func_00253D20 */
     int resetDcPredictor;                         /* 0x1C0 */
     int quantizerScaleCode;                       /* 0x1C4 */
-    u8 unknown_0x1C8[0x5A0 - 0x1C8];
+    u8 unknown_0x1C8[0x1D0 - 0x1C8];
+    MPEGMOTIONTABLE *motionTableFrame;            /* 0x1D0 */
+    u8 unknown_1D4[0xC];
+    MPEGMOTIONTABLE *motionTableOther;            /* 0x1E0 */
+    u8 unknown_1E4[0xC];
+    MPEGMOTIONTABLE *motionTableField;            /* 0x1F0 */
+    u8 unknown_1F4[0x5A0 - 0x1F4];
     MPEGBUFFER buffers[2];                        /* 0x5A0 */
     int bufferIndex;                              /* 0x820 */
     int field_0x824;                              /* 0x824, cleared with the buffer index by one reader */
@@ -125,7 +167,11 @@ typedef struct MPEGDEC {
     int gopBase;                                  /* 0x85C, picture index of the first picture of the group; func_00253C80, func_00253D20 */
     int maxPictureIndex;                          /* 0x860, highest pictureIndex so far */
     int newGop;                                   /* 0x864, set by a group header, cleared by the first picture after it */
+#ifdef __cplusplus
+    union { int field_0x868; MPEGTIMING *timing; }; /* 0x868 */
+#else
     int field_0x868;                              /* 0x868 */
+#endif
     u8 unknown_0x86C[0x878 - 0x86C];
     int field_0x878;                              /* "aborted" in one reader */
     int sameFrame;                                /* 0x87C */

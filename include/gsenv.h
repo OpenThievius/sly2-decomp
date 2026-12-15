@@ -8,13 +8,22 @@
 #define SLY2_GSENV_H
 #include "types.h"
 
+/* State returned by sceGsGetGParam. */
+struct GsCrtState { s16 interlace; s16 mode; s16 ffmode; s16 revision; s32 handlerId; s32 handlerCookie; };
+
 struct GsPmode { u32 en1 : 1; u32 rest : 31; u32 hi : 32; };
 
 struct GsDispFb { u32 fbp : 9; u32 fbw : 6; u32 psm : 5; u32 pad0 : 12; u32 dbx : 11; u32 dby : 11; u32 pad1 : 10; };
 
 struct GsDisplay { u32 dx : 12; u32 dy : 11; u32 magh : 4; u32 magv : 2; u32 pad0 : 3; u32 dw : 12; u32 dh : 11; u32 pad1 : 9; };
 
-struct DISPENV { GsPmode pmode; u64 smode2; GsDispFb dispfb; GsDisplay display; u64 bgcolor; };
+struct DISPENV {
+    union { GsPmode pmode; u64 pmodeValue; };
+    u64 smode2;
+    union { GsDispFb dispfb; u64 dispfbValue; };
+    union { GsDisplay display; u64 displayValue; };
+    u64 bgcolor;
+};
 
 struct GSFRAME {
     u64 FBP : 9;

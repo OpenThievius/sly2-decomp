@@ -8,12 +8,10 @@
 #ifndef SLY2_CLQ_H
 #define SLY2_CLQ_H
 #include "types.h"
+#include "lm.h"
 
 struct CLQ {
     f32 g0, g1, g2;
 };
 
-struct LM {
-    f32 gMin, gMax;
-};
 #endif

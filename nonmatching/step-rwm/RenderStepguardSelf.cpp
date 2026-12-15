@@ -1,85 +1,76 @@
-#include "sly2.h"
-#include "ps2inline.h"
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "stepguard.h"
+#include "cm.h"
+#include "clock.h"
+#include "xf.h"
 #include "vu0inline.h"
-struct SO;
-
-struct GUARD { char pad0[0x2D]; unsigned char grfrop; char pad1[0x60 - 0x2E]; char *pxfRoot; char pad2[0x80 - 0x64]; char globset[0xAC]; float fade; char pad3[4]; void *pro; char pad4[0x240 - 0x138]; float cx, cy, cz; char pad5[0x360 - 0x24C]; float tStamp; };
+#include "ps2inline.h"
 extern "C" {
-extern char B_002DDF40[];
-extern float B_FLT_003E1A60[6];
-extern float g_2dded0;
-extern float D_FLT_002C3D4C;
-extern float D_FLT_002C3D50[3];
-extern float D_FLT_002C3D60[2];
-extern float g_2bbb60[2];
-void func_001F3C10(GUARD *);
-int FActiveCplcy(void *);
-void RenderGlobset(void *, MATRIX4 *, void *, float, float);
-QW PosLoWorld(GUARD *);
+extern f32 B_FLT_003E1A60[6];
+extern f32 D_FLT_002C3D4C;
+extern f32 D_FLT_002C3D50[3];
+extern f32 D_FLT_002C3D60[2];
+extern f32 g_2bbb60[2];
+void func_001F3C10(SO *);
+int FActiveCplcy(CPTN *);
+void RenderGlobset(GLOBSET *, MATRIX4 *, RO *, f32, f32);
+QW PosLoWorld(LO *);
 QW *__as__6VECTORG9VU_VECTOR(QW *, QW);
 void InvertMatrix4Affine(MATRIX4 *, const MATRIX4 *);
-float sinf(float);
+f32 sinf(f32);
 }
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
-static inline MATRIX4 ScaledAboutRoot(const MATRIX4 *world, const MATRIX4 *scale)
+void RenderStepguardSelf(STEPGUARD *pguard)
 {
-    MATRIX4 scaled = *world * *scale;
-    MATRIX4 inverse;
-    InvertMatrix4Affine(&inverse, world);
-    return scaled * inverse;
-}
-void RenderStepguardSelf(GUARD *pguard)
-{
-    char *pcam = B_002DDF40;
-    if ((pguard->grfrop & *(int *)(pcam + 0x14)) == 0)
+    CM *pcam = &B_002DDF40;
+    if ((((u8 *)&pguard->grfo)[5] & pcam->field_0x14) == 0)
         return;
     func_001F3C10(pguard);
-    if (!FActiveCplcy(pcam + 0x3B0)) {
-        RenderGlobset(pguard->globset, 0, pguard->pro, pguard->fade, pguard->fade);
+    if (!FActiveCplcy(&pcam->cptn)) {
+        RenderGlobset(&pguard->globset, 0, pguard->field_0x134, pguard->uFade, pguard->uFade);
         return;
     }
-    MATRIX4 matScale;
-    VECTOR vec;
-    MATRIX4 matWorld;
-    memset(&matScale, 0, 0x40);
-    ((float *)&matScale)[0] = 1.0f;
-    ((float *)&matScale)[15] = 1.0f;
-    ((float *)&matScale)[5] = 1.0f;
-    ((float *)&matScale)[10] = 1.0f;
-    QW posGuard = PosLoWorld(pguard);
-    const float *pc = B_FLT_003E1A60;
-    float g0 = B_FLT_003E1A60[0];
-    float g2 = pc[2];
-    float g1 = pc[1];
-    float sCamera = LaneX(SqrtX(SquaredLength(VectorSub(posGuard, *(QW *)(pcam + 0x90)))));
-    float scale = g0 + sCamera * (g1 + sCamera * g2);
-    if (scale < pc[4])
-        scale = pc[4];
-    else if (pc[5] < scale)
-        scale = pc[5];
-    float scaleXy = scale;
-    float dt = g_2dded0 - pguard->tStamp;
-    float scaleZ = scale;
+    MATRIX4 scale;
+    memset(&scale, 0, sizeof(scale));
+    scale.mat[0][0] = 1.0f;
+    scale.mat[1][1] = 1.0f;
+    scale.mat[2][2] = 1.0f;
+    scale.mat[3][3] = 1.0f;
+    QW pos = PosLoWorld(pguard);
+    float distance = LaneX(SqrtX(SquaredLength(VectorSub(pos, pcam->mat.row[3]))));
+    float size = B_FLT_003E1A60[0] + distance * (B_FLT_003E1A60[1] + distance * B_FLT_003E1A60[2]);
+    if (size < B_FLT_003E1A60[4])
+        size = B_FLT_003E1A60[4];
+    else if (B_FLT_003E1A60[5] < size)
+        size = B_FLT_003E1A60[5];
+    float xy = size;
+    float z = size;
+    float dt = g_2dded0.t - pguard->field_0x360;
     if (dt < 0.85f) {
-        float uSine = (sinf(dt * D_FLT_002C3D4C) + 1.0f) * 0.5f;
-        float env = D_FLT_002C3D50[0] + (dt * 1.1764705f) * (D_FLT_002C3D50[1] + (dt * 1.1764705f) * D_FLT_002C3D50[2]);
+        float wave = (sinf(dt * D_FLT_002C3D4C) + 1.0f) * 0.5f;
+        float t = dt * 1.1764705f;
+        float env = D_FLT_002C3D50[0] + t * (D_FLT_002C3D50[1] + t * D_FLT_002C3D50[2]);
         if (env < g_2bbb60[0])
             env = g_2bbb60[0];
         else if (g_2bbb60[1] < env)
             env = g_2bbb60[1];
-        float wobble = ((1.0f - uSine) * D_FLT_002C3D60[0] + uSine * D_FLT_002C3D60[1]) * env;
-        scaleXy = 1.0f - wobble;
-        scaleZ = wobble + 1.0f;
+        float wobble = ((1.0f - wave) * D_FLT_002C3D60[0] + wave * D_FLT_002C3D60[1]) * env;
+        xy = 1.0f - wobble;
+        z = wobble + 1.0f;
     }
-    ((float *)&matScale)[0] = scaleXy;
-    ((float *)&matScale)[5] = scaleXy;
-    ((float *)&matScale)[10] = scaleZ;
-    vec.y = (1.0f - scaleXy) * pguard->cy;
-    vec.z = (1.0f - scaleZ) * pguard->cz;
-    vec.x = (1.0f - scaleXy) * pguard->cx;
-    __as__6VECTORG9VU_VECTOR(&matScale.row[3], *(QW *)&vec);
-    ((float *)&matScale)[15] = 1.0f;
-    matWorld = *(MATRIX4 *)(pguard->pxfRoot + 0x40);
-    MATRIX4 matDraw = ScaledAboutRoot(&matWorld, &matScale);
-    RenderGlobset(pguard->globset, &matDraw, pguard->pro, pguard->fade, pguard->fade);
+    scale.mat[0][0] = xy;
+    scale.mat[1][1] = xy;
+    scale.mat[2][2] = z;
+    VECTOR v;
+    v.x = (1.0f - xy) * pguard->vecLocal.x;
+    v.y = (1.0f - xy) * pguard->vecLocal.y;
+    v.z = (1.0f - z) * pguard->vecLocal.z;
+    __as__6VECTORG9VU_VECTOR(&scale.row[3], *(QW *)&v);
+    scale.mat[3][3] = 1.0f;
+    MATRIX4 world = pguard->pxfRoot->matWorld;
+    MATRIX4 scaled = world * scale;
+    MATRIX4 inverse;
+    InvertMatrix4Affine(&inverse, &world);
+    MATRIX4 draw = scaled * inverse;
+    RenderGlobset(&pguard->globset, &draw, pguard->field_0x134, pguard->uFade, pguard->uFade);
 }

@@ -1,216 +1,194 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "sly2.h"
+#include "asega.h"
 #include "alloc.h"
-struct ALO;
-struct ALOV;
-struct XF;
-union CHN_137A30 {
-    int grf;
-    struct { unsigned id : 20; unsigned kind : 10; unsigned fSkip : 1; unsigned fPos : 1; } bits;
+#include "xf.h"
+
+struct MRSGC;
+struct ASEGBL : ASEG {
+    u8 unknown_0xB8[8];
+    s32 cbBl;
+    s32 cbl;
+    char *abl;
+    s32 cmrsgc;
+    MRSGC *pamrsgc;
+    s32 dominant;
+    ASEG *pasegEvents;
 };
-struct ASEGCHN_137A30 { CHN_137A30 chn; int val; };
-struct ENT_137A30 { CHN_137A30 chn; struct ACR_137A30 *pacr; };
-struct ACR_137A30 { int n0; struct ASEG_137A30 *paseg; void *p8; int *an; QW dof; };
-struct DOF_137A30 { int n0; int n4; void *p8; };
-struct VT_137A30 { char pad[0x48]; short delta; short index; void (*fn)(void *); };
-struct ASEG_137A30 {
-    void *pframe;
-    char pad0[8];
-    VT_137A30 *vt;
-    char pad1[0x5C - 0x10];
-    int cent;
-    ENT_137A30 *aent;
-    char pad2[0x6C - 0x64];
-    int n6C;
-    char pad3[0x78 - 0x70];
-    float g78;
-    char pad4[0x98 - 0x7C];
-    int n98;
-    int n9C;
-    int cA0;
-    QW *aA4;
-    int nA8;
-    int nAC;
-    char pad5[0xC0 - 0xB0];
-    int cb;
-    int cbl;
-    struct BL_137A30 *abl;
-    int cdof;
-    DOF_137A30 *adof;
-    int nD4;
-    ASEG_137A30 *pasegSrc;
+struct BLENDENTRY { f32 w; ASEG *paseg; };
+struct BLACR {
+    void *pvt;
+    ASEG *paseg;
+    void *padof;
+    s32 *an;
+    QW dof;
 };
-struct BL_137A30 { float w; ASEG_137A30 *paseg; };
+struct BLDOF { s32 n0; s32 n4; void *p8; };
 extern "C" {
 void CStackFrame_Construct(void *);
 void CStackFrame_Destructor(void *, int);
-ASEG_137A30 *PloNew(int, ALO *, int, int);
+LO *PloNew(int, ALO *, int, int);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
 void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-void BindAsegChn(ASEG_137A30 *, ALO *, ENT_137A30 *, ALOV **, XF **);
+void BindAsegChn(ASEG *, ALO *, ASEGCHN *, SO **, XF **);
 QW GetXfDofValue(XF *, XF *);
 void CFramePtr_Assign(void *, void *);
-void ReblendAsegbl(void *);
+void ReblendAsegbl(ASEGBL *);
+BLACR *PacrNew(int);
+BLACR *PacpNew__F4ACVK(int);
 }
-extern "C" ACR_137A30 *PacrNew(int);
-enum ACVK { ACVK_Nil };
-ACR_137A30 *PacpNew(ACVK);
-static inline void *PvAllocSw(int cb)
+static inline void *AllocBlend(int cb)
 {
     ALLOCREQ req;
     req.cb = cb;
-    req.cbAlign = 0x10;
+    req.cbAlign = 16;
     return PvAllocSwImpl__Fi(&req);
 }
-static inline void *PvAllocSwClear(int cb)
+static inline void *AllocBlendClear(int cb)
 {
     ALLOCREQ req;
     req.cb = cb;
-    req.cbAlign = 0x10;
+    req.cbAlign = 16;
     return PvAllocSwClearImpl__Fi(&req);
 }
-static inline void *PvAllocStackClear(int cb)
+static inline void *AllocBlendStack(int cb)
 {
     ALLOCREQ req;
     req.cb = cb;
-    req.cbAlign = 0x10;
+    req.cbAlign = 16;
     return PvAllocStackClearImpl__Fi(&req);
 }
-static inline void *PvAllocSwCopy(int cb, void *pv)
+static inline void *CopyBlend(int cb, void *pv)
 {
     ALLOCREQ req;
     req.cb = cb;
-    req.cbAlign = 0x10;
+    req.cbAlign = 16;
     return PvAllocSwCopyImpl__FiPv(&req, pv);
 }
-static inline ACR_137A30 *PacrEnsure(ASEG_137A30 *paseg, ALO *paloRoot, ENT_137A30 *pent, int cbl)
+static inline BLENDENTRY *BlendEntry(void *abl, int cb, int i)
 {
-    ACR_137A30 *pacr = pent->pacr;
-    if (!pacr) {
+    return (BLENDENTRY *)((char *)abl + i * cb);
+}
+static inline BLACR *EnsureBlendCurve(ASEGBL *pbl, ALO *palo, ASEGCHN *pchn, int cbl)
+{
+    BLACR *pacr = (BLACR *)pchn->panim;
+    if (pacr == 0) {
         pacr = PacrNew(5);
-        ALOV *palo;
+        SO *pso;
         XF *pxf;
-        BindAsegChn(paseg, paloRoot, pent, &palo, &pxf);
+        BindAsegChn(pbl, palo, pchn, &pso, &pxf);
         pacr->dof = GetXfDofValue(pxf, pxf);
-        pacr->paseg = paseg;
-        pacr->p8 = paseg->adof;
-        pacr->an = (int *)PvAllocSwClear(cbl * 4);
-        pent->pacr = pacr;
+        pacr->paseg = pbl;
+        pacr->padof = (char *)pbl->pamrsgc;
+        pacr->an = (s32 *)AllocBlendClear(cbl * 4);
+        pchn->panim = (ASEGANIM *)pacr;
     }
     return pacr;
 }
-static inline ACR_137A30 *PacpEnsure(ASEG_137A30 *paseg, ENT_137A30 *pent, int cbl)
+static inline BLACR *EnsureBlendPosition(ASEGBL *pbl, ASEGCHN *pchn, int cbl)
 {
-    ACR_137A30 *pacr = pent->pacr;
-    if (!pacr) {
-        pacr = PacpNew((ACVK)2);
-        pacr->paseg = paseg;
-        pacr->p8 = paseg->adof;
-        pacr->an = (int *)PvAllocSwClear(cbl * 4);
-        pent->pacr = pacr;
-        pent->chn.grf |= 0x80000000;
+    BLACR *pacr = (BLACR *)pchn->panim;
+    if (pacr == 0) {
+        pacr = PacpNew__F4ACVK(2);
+        pacr->paseg = pbl;
+        pacr->padof = (char *)pbl->pamrsgc;
+        pacr->an = (s32 *)AllocBlendClear(cbl * 4);
+        pchn->panim = (ASEGANIM *)pacr;
+        pchn->grf |= 0x80000000;
     }
     return pacr;
 }
-static inline BL_137A30 *Pbl(BL_137A30 *abl, int cb, int i) { return (BL_137A30 *)((char *)abl + i * cb); }
-extern "C" void EnsureAsegBlendDynamic(ALO *paloRoot, int cb, int cbl, BL_137A30 *abl, int cdof, int *an0, int *an4, ASEG_137A30 **ppaseg)
+extern "C" void EnsureAsegBlendDynamic(ALO *palo, int cb, int cbl, void *abl, int cdof, int *an0, int *an4, ASEGBL **ppbl)
 {
-    BL_137A30 *pbl;
-    ASEG_137A30 *pasegFirst;
-    ASEG_137A30 *pasegFrame;
-    ASEG_137A30 *pasegSrc = 0;
-    int ichn;
-    int i;
-    pasegFrame = 0;
-    pasegFirst = 0;
-    for (i = 0; i < cbl; i++) {
-        ASEG_137A30 *paseg = pbl->paseg;
-        pbl = Pbl(abl, cb, i);
-        if (paseg) {
-            if (!pasegFirst)
-                pasegFirst = paseg;
-            if (!pasegSrc && (paseg->n98 || paseg->nA8 || paseg->cA0))
-                pasegSrc = pbl->paseg;
-            if (!pasegFrame)
-                pasegFrame = pbl->paseg->pframe ? pbl->paseg : 0;
+    ASEG *first = 0;
+    ASEG *frame = 0;
+    ASEG *events = 0;
+    for (int i = 0; i < cbl; i++) {
+        ASEG *pseg = BlendEntry(abl, cb, i)->paseg;
+        if (pseg != 0) {
+            if (first == 0)
+                first = pseg;
+            if (events == 0 && (pseg->cevent || pseg->wordsA8[0] || pseg->iea))
+                events = pseg;
+            if (frame == 0 && pseg->pframe != 0)
+                frame = pseg;
         }
     }
-    if (!pasegFirst) {
-        *ppaseg = 0;
+    if (first == 0) {
+        *ppbl = 0;
         return;
     }
-    char frame[0x10];
-    CStackFrame_Construct(frame);
-    ASEG_137A30 *paseg = PloNew(0x6E, paloRoot, -1, -1);
-    paseg->vt->fn((char *)paseg + paseg->vt->delta);
-    paseg->cb = cb;
-    paseg->cbl = cbl;
-    paseg->cdof = cdof;
-    paseg->abl = abl;
-    paseg->adof = (DOF_137A30 *)PvAllocSw(cdof * sizeof(DOF_137A30));
-    for (i = 0; i < cdof; i++) {
-        DOF_137A30 *pdof = &paseg->adof[i];
-        pdof->n0 = an0[i];
-        pdof->n4 = an4[i];
-        pdof->p8 = PvAllocSw(pdof->n4 * 8);
+    char stackFrame[16];
+    CStackFrame_Construct(stackFrame);
+    ASEGBL *pbl = (ASEGBL *)PloNew(0x6E, palo, -1, -1);
+    pbl->Remove();
+    pbl->cbBl = cb;
+    pbl->cbl = cbl;
+    pbl->abl = (char *)abl;
+    pbl->cmrsgc = cdof;
+    BLDOF *dof = (BLDOF *)AllocBlend(cdof * sizeof(BLDOF));
+    pbl->pamrsgc = (MRSGC *)dof;
+    for (int i = 0; i < cdof; i++) {
+        dof[i].n0 = an0[i];
+        dof[i].n4 = an4[i];
+        dof[i].p8 = AllocBlend(dof[i].n4 * 8);
     }
-    if (pasegSrc) {
-        paseg->pasegSrc = pasegSrc;
-        paseg->n98 = pasegSrc->n98;
-        paseg->n9C = pasegSrc->n9C;
-        paseg->cA0 = pasegSrc->cA0;
-        paseg->aA4 = (QW *)PvAllocSwCopy(pasegSrc->cA0 * sizeof(QW), pasegSrc->aA4);
-        paseg->nA8 = pasegSrc->nA8;
-        paseg->nAC = pasegSrc->nAC;
+    if (events != 0) {
+        pbl->cevent = events->cevent;
+        pbl->aevent = events->aevent;
+        pbl->iea = events->iea;
+        pbl->paea = (float *)CopyBlend(events->iea * 16, events->paea);
+        pbl->wordsA8[0] = events->wordsA8[0];
+        pbl->wordsA8[1] = events->wordsA8[1];
     }
     int cent = 0;
-    for (i = 0; i < cbl; i++) {
-        pbl = Pbl(abl, cb, i);
-        if (pbl->paseg)
-            cent += pbl->paseg->cent;
+    for (int i = 0; i < cbl; i++) {
+        ASEG *pseg = BlendEntry(abl, cb, i)->paseg;
+        if (pseg != 0)
+            cent += pseg->cchn;
     }
-    paseg->aent = (ENT_137A30 *)PvAllocStackClear(cent * sizeof(ENT_137A30));
-    paseg->cent = 0;
-    for (i = 0; i < cbl; i++) {
-        pbl = Pbl(abl, cb, i);
-        if (!pbl->paseg)
+    pbl->achn = (ASEGCHN *)AllocBlendStack(cent * sizeof(ASEGCHN));
+    pbl->cchn = 0;
+    for (int i = 0; i < cbl; i++) {
+        ASEG *pseg = BlendEntry(abl, cb, i)->paseg;
+        if (pseg == 0)
             continue;
-        for (ichn = 0; ichn < pbl->paseg->cent; ichn++) {
-            ASEGCHN_137A30 *pchn = (ASEGCHN_137A30 *)&pbl->paseg->aent[ichn];
-            if (pchn->chn.bits.fSkip)
+        for (int j = 0; j < pseg->cchn; j++) {
+            ASEGCHN *chn = &pseg->achn[j];
+            if (chn->grf & 0x40000000)
                 continue;
-            ENT_137A30 *pent;
-            int ient;
-            for (ient = 0; ient < paseg->cent; ient++) {
-                pent = &paseg->aent[ient];
-                if ((pchn->chn.grf & 0x3FFFFFFF) == (paseg->aent[ient].chn.grf & 0x3FFFFFFF))
-                    goto found;
+            ASEGCHN *dst;
+            int k;
+            for (k = 0; k < pbl->cchn; k++) {
+                dst = &pbl->achn[k];
+                if ((chn->grf & 0x3FFFFFFF) == (dst->grf & 0x3FFFFFFF))
+                    break;
             }
-            pent = &paseg->aent[paseg->cent++];
-            pent->chn.grf = (pent->chn.grf & 0xFFF00000) | ((unsigned)(pchn->chn.grf << 12) >> 12);
-            pent->chn.grf = (pent->chn.grf & 0xC00FFFFF) | (pchn->chn.grf & 0x3FF00000);
-        found:
-            ACR_137A30 *pacr;
-            if (!(pchn->chn.grf & 0x80000000))
-                pacr = PacrEnsure(paseg, paloRoot, pent, cbl);
+            if (k == pbl->cchn) {
+                dst = &pbl->achn[pbl->cchn++];
+                dst->grf = (dst->grf & 0xFFF00000) | (chn->grf & 0xFFFFF);
+                dst->grf = (dst->grf & 0xC00FFFFF) | (chn->grf & 0x3FF00000);
+            }
+            BLACR *curve;
+            if (chn->grf & 0x80000000)
+                curve = EnsureBlendPosition(pbl, dst, cbl);
             else
-                pacr = PacpEnsure(paseg, pent, cbl);
-            pacr->an[i] = pchn->val;
+                curve = EnsureBlendCurve(pbl, palo, dst, cbl);
+            curve->an[i] = (s32)chn->panim;
         }
     }
-    paseg->aent = (ENT_137A30 *)PvAllocSwCopy(paseg->cent * sizeof(ENT_137A30), paseg->aent);
-    paseg->n6C = pasegFirst->n6C;
-    paseg->g78 = pasegFirst->g78;
-    paseg->nD4 = -1;
-    if (pasegFrame)
-        CFramePtr_Assign(paseg, pasegFrame->pframe);
-    for (i = 0; i < cbl; i++) {
-        pbl = Pbl(abl, cb, i);
-        pbl->w = pbl->paseg == pasegFirst ? 1.0f : 0.0f;
+    pbl->achn = (ASEGCHN *)CopyBlend(pbl->cchn * sizeof(ASEGCHN), pbl->achn);
+    pbl->priorityAct = first->priorityAct;
+    pbl->svtMaster = first->svtMaster;
+    pbl->dominant = -1;
+    if (frame != 0)
+        CFramePtr_Assign(pbl, frame->pframe);
+    for (int i = 0; i < cbl; i++) {
+        BLENDENTRY *entry = BlendEntry(abl, cb, i);
+        entry->w = entry->paseg == first ? 1.0f : 0.0f;
     }
-    ReblendAsegbl(paseg);
-    *ppaseg = paseg;
-    CStackFrame_Destructor(frame, 2);
+    ReblendAsegbl(pbl);
+    *ppbl = pbl;
+    CStackFrame_Destructor(stackFrame, 2);
 }

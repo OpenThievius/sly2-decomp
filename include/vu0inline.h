@@ -72,6 +72,14 @@ static inline QW VectorMultiplyXy(QW first, QW second)
     return product;
 }
 
+/* Multiply the xyz lanes; the w lane is not written. */
+static inline QW VectorMultiplyXyz(QW first, QW second)
+{
+    QW product;
+    asm("vmul.xyz %0, %1, %2" : "=j"(product) : "j"(first), "j"(second));
+    return product;
+}
+
 /* vaddy.x: lane x plus lane y, in lane x; the other lanes of the result are not written */
 static inline QW SumXyInX(QW v)
 {

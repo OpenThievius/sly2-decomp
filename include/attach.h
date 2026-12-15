@@ -27,7 +27,11 @@ struct ATTACH {
     /* 0x070 */ u8 blendA[0x100]; /* LoadAttach: BuildPlainBlend's second argument, with the quadword at 0x170 */
     /* 0x170 */ QW vecBlendA;
     /* 0x180 */ u8 runA[0xC0];     /* InitAttach and LoadAttach take its address (func_0020B840, PostStepLoadRun) */
-    /* 0x240 */ u8 runB[0xB0];    /* the same two functions */
+    /* 0x240 */ u8 runB[0x20];    /* InitAttach and LoadAttach take its address (func_0020B840, PostStepLoadRun) */
+    /* 0x260 */ f32 field_0x260; /* GetAttachRopeSlide passes this as the second SMP value to GSmooth */
+    u8 unknown_0x264[0x3C];
+    /* 0x2A0 */ f32 field_0x2A0; /* GetAttachRopeSlide passes this as the first SMP value to GSmooth */
+    u8 unknown_0x2A4[0x4C];
     /* 0x2F0 */ u8 asegblA[0x24]; /* LoadAttach: EnsureAsegBlendDynamic's fifth argument */
     /* 0x314 */ u8 asegblB[0x1C]; /* LoadAttach: its last argument */
     /* 0x330 */ u8 blendB[0x100]; /* LoadAttach: BuildPlainBlend's second argument, with the quadword at 0x430 */
@@ -38,6 +42,11 @@ struct ATTACH {
     /* 0x4FC */ s32 field_0x4FC;  /* InitAttach sets -1 */
     /* 0x500 */ s32 noHold;       /* StartAttach: set for kinds 11 and 12 */
 };
+
+#if defined(__mips__)
+SLY2_OFFSET_CHECK(ATTACH, field_0x260, 0x260);
+SLY2_OFFSET_CHECK(ATTACH, field_0x2A0, 0x2A0);
+#endif
 
 extern "C" void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 imember);
 extern "C" void ForgetJtGuards(ATTACH *pattach);

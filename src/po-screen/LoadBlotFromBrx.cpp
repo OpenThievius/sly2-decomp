@@ -38,7 +38,7 @@ void LoadBlotFromBrx(BLOT *blot, BIS *stream) {
     } else {
         blot->blots = 1;
         blot->palloc = B_003E1C80;
-        LoadMovieDictionary(blot, stream, blot, &blot->field_0x50, &blot->field_0x54);
+        LoadMovieDictionary(blot, stream, blot, &blot->field_0x50, &blot->achar);
         LoadMovieSprites(blot, stream, blot);
     }
     blot->cur = -1;

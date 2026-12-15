@@ -8,7 +8,6 @@
 #include "cm.h"
 #include "rows3.h"
 struct MATRIX44 { float mat[4][4]; } __attribute__((aligned(16)));
-struct LM { float lo; float hi; };
 extern "C" LM g_2bbb60;
 extern "C" int FInsideCmFrustrum(CM *, QW, QW);
 extern "C" int FInsideCmMrd(CM *, QW, float *, float);
@@ -20,8 +19,8 @@ static inline float Quadratic(RIPQUADRATIC *pcoeffs, float u)
 }
 static inline float GLimitLm(LM *plm, float g)
 {
-    float lo = plm->lo;
-    float hi = plm->hi;
+    float lo = plm->gMin;
+    float hi = plm->gMax;
     if (g < lo)
         return lo;
     if (hi < g)

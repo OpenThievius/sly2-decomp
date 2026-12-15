@@ -1,70 +1,55 @@
-typedef unsigned int u32;
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "mpeg.h"
+#include "ee.h"
+
 extern "C" {
-struct Table { int base; char pad4[0xC]; int stride; };
-struct Slot {
-    int target;
-    int pad4;
-    int selected;
-    int forced;
-    int done;
-    char pad14[0x140 - 0x14];
-};
-struct Context {
-    char pad0[0x12C];
-    int failed;
-    char pad130[0xC];
-    int divisor;
-    char pad140[0x44];
-    int mode;
-    char pad188[0x48];
-    Table *tableC;
-    char pad1D4[0xC];
-    Table *tableD;
-    char pad1E4[0xC];
-    Table *tableE;
-    char pad1F4[0x6C8 - 0x1F4];
-    Slot slots[1];
-    char pad808[0x820 - 0x6C8 - 0x140];
-    int current;
-};
-void func_0024FA90(Context *context, const char *format, ...);
-void func_0024FC58(Context *context, int a1, int a2, u32 a3);
-void func_00252608(Context *context);
-int func_00250360(Context *context, int index, int enable, u32 flags, int type) {
-    int quotient = index / context->divisor;
-    Table *table;
-    if ((flags & 1) != 0) {
-        goto test_37;
-loop_37:
-test_37:
-        if ((*(volatile u32 *)0x1000D400 >> 8) & 1) goto loop_37;
-        context->slots[context->current].done = 0;
+void func_0024FA90(MPEGDEC *, const char *, unsigned int);
+extern const char D_002AC570[];
+void func_0024FC58(MPEGDEC *, int, int, int, int, int[2][2][2], int[2][2], int *);
+void func_00252608(MPEGDEC *);
+
+int func_00250360(MPEGDEC *decoder, int index, int enable, int flags, int type,
+                   int vectors[2][2][2], int fieldSelect[2][2], int *dmvector) {
+    int intra = flags & 1;
+    int remainder = index % decoder->width;
+    int quotient = index / decoder->width;
+    int x = remainder << 4;
+    int y = quotient << 4;
+    MPEGMOTIONTABLE *table;
+    if (intra) {
+        while ((EE_REGISTER(volatile unsigned int, 0x1000D400) >> 8) & 1) {
+        }
+        decoder->buffers[decoder->bufferIndex].hasBlocks = 0;
     } else {
-        if ((u32)(type - 1) >= 3) {
-            func_0024FA90(context, "Invalid modion type -- ignored(%d)", type);
-            context->failed = 1;
+        if ((unsigned int)(type - 1) >= 3) {
+            func_0024FA90(decoder, D_002AC570, type);
+            decoder->field_0x12C = 1;
             return 0;
         }
-        func_0024FC58(context, (index % context->divisor) << 4, quotient << 4, flags);
-        while ((*(volatile u32 *)0x1000D400 >> 8) & 1) {
+        func_0024FC58(decoder, x, y, flags, type,
+                      vectors, fieldSelect, dmvector);
+        while ((EE_REGISTER(volatile unsigned int, 0x1000D400) >> 8) & 1) {
         }
-        func_00252608(context);
-        context->slots[context->current].done = 1;
+        func_00252608(decoder);
+        decoder->buffers[decoder->bufferIndex].hasBlocks = 1;
     }
-    if (enable == 1 && (flags & 2) != 0) {
-        context->slots[context->current].forced = enable;
+    if (enable == 1 && (flags & 2))
+        decoder->buffers[decoder->bufferIndex].field_0x134 = enable;
+    else
+        decoder->buffers[decoder->bufferIndex].field_0x134 = 0;
+    decoder->buffers[decoder->bufferIndex].intra = intra;
+    if (decoder->pictureStructure == 3) {
+        table = decoder->motionTableFrame;
+        decoder->buffers[decoder->bufferIndex].destination =
+            (void *)(table->base + (remainder * table->stride + quotient) * 0x180);
     } else {
-        context->slots[context->current].forced = 0;
+        if (decoder->pictureStructure == 2)
+            table = decoder->motionTableField;
+        else
+            table = decoder->motionTableOther;
+        decoder->buffers[decoder->bufferIndex].destination =
+            (void *)(table->base + (remainder * table->stride + quotient) * 0x180);
     }
-    context->slots[context->current].selected = flags & 1;
-    if (context->mode == 3) {
-        table = context->tableC;
-    } else if (context->mode == 2) {
-        table = context->tableE;
-    } else {
-        table = context->tableD;
-    }
-    context->slots[context->current].target = table->base + ((index % context->divisor) * table->stride + quotient) * 0x180;
     return 1;
 }
 }

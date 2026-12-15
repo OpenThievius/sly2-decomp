@@ -114,7 +114,7 @@ extern "C" void PrepareBlotMovie(BLOT *pblot)
         }
     }
     pblot->pstream->start = B_003E1C70.limit;
-    LoadMovieDictionary(pblot, &stream, pblot, &pblot->field_0x50, &pblot->field_0x54);
+    LoadMovieDictionary(pblot, &stream, pblot, &pblot->field_0x50, (int *)&pblot->achar);
     LoadMovieSprites(pblot, &stream, pblot);
     pblot->pstream->end = B_003E1C70.limit;
     CBinaryFileStream_Destructor(&stream, 2);

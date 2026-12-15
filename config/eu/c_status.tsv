@@ -2121,6 +2121,7 @@ us_address	name	other_address	pair	score	addresses
 0x15AD48	ConvertEmitoPosVec__FP5EMITOP6VECTORT1	0X15AD70	same	0	ok
 0x15AE38	CalculateEmitvx__FiP2LMiP6EMITVX	0X15AE60	identical	0	ok
 0x15AF08	ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4	0X15AF30	same	0	ok
+0x15B0C8	ChooseEmitvVelocityAge__FP5EMITVP6EMITVXP5EMITOiP6VECTORN24PfT7	0X15B0F0	same	0	ok
 0x15B1B0	EmitRips__FP5EMITBP5EMITGiP6VECTORT3PfT5	0X15B1D8	same	0	ok
 0x15BD20	EmitParticles__FiP5EMITBP5EMITG	0X15BD48	same	0	ok
 0x15BE28	EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO	0X15BE50	same	0	ok
@@ -2917,6 +2918,7 @@ us_address	name	other_address	pair	score	addresses
 0x19DDF0	StaticInit_Steppipe	0X19DD78	same	0	ok
 0x19DE10	InitJtPipe	0X19DD98	identical	0	ok
 0x19DE58	PostJtLoadPipe	0X19DDE0	identical	0	ok
+0x19DF70	PresetJtAccelPipe__FP2JT	0X19DEF8	same	0	ok
 0x19E110	bevy_player_p14_19e110	0X19E098	same	0	ok
 0x19E950	func_0019E950	0X19E8D8	same	0	ok
 0x19E9C8	func_0019E9C8	0X19E950	gap	0	ok

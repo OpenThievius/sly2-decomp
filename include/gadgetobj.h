@@ -43,7 +43,7 @@ struct GADGETOBJ {
 #endif
     /* 0x150 */ s32 state;       /* the lifecycle state: InitGadgetObj sets -1; FGadgetObjActive (1 to 2), FGadgetObjCanStick and
                                     FIgnoreGadgetObjIntersection (0 and 4), HandleGadgetObjMessage (1 to 2) */
-    u8 unknown_0x154[0x4];
+    /* 0x154 */ f32 field_0x154; /* UpdateDysh records a time here and measures elapsed time */
     /* 0x158 */ s32 field_0x158; /* UpdateBentleyGadget: 2 sticks the object (StickGadgetObj), 4 releases it; InitGadgetObj sets -1 */
     /* 0x15C */ s32 gadget;      /* the gadget it is for: UseBentleyGadget and HandleBentleyMessage set it from the slot; FGadgetObjKept tests
                                     7 and 0xB; FGadgetObjCanStick, FGadgetObjIsKindB, StickGadgetObj, ReleaseGadgetObj test it */
