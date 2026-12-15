@@ -15,18 +15,24 @@ extern "C" void LoadRotateMatrixRad(MATRIX3Q *, QW, float);
 extern "C" QW DecomposeRotateMatrixEuler(MATRIX3Q *);
 extern "C" void func_0012D108(void *, QW);
 extern "C" QW PosSmooth(QW, QW, void *, int, float);
+static inline MATRIX3Q MultiplyRotation(const MATRIX3Q &rotation, const MATRIX3Q &basis)
+{
+    MATRIX3Q result;
+    result.row[0] = TransformVectorRowsFirst(rotation.row[0], basis.row[0], basis.row[1], basis.row[2]);
+    result.row[1] = TransformVectorRowsFirst(rotation.row[1], basis.row[0], basis.row[1], basis.row[2]);
+    result.row[2] = TransformVectorRowsFirst(rotation.row[2], basis.row[0], basis.row[1], basis.row[2]);
+    return result;
+}
 extern "C" void UpdateJtHangPose(SLY *sly)
 {
     QW pos = PosLoWorld(sly->ploJtcs);
     QW direction = ConvertXfVec(0, sly->pxfCane->pxfParent, VectorSub(pos, sly->field_0x19CC->matWorld.row[3]));
+    MATRIX3Q pose;
     MATRIX3Q basis;
     MATRIX3Q rotation;
-    MATRIX3Q pose;
     BuildRotateVectorsMatrix(&basis, g_2a2da0, direction);
     LoadRotateMatrixRad(&rotation, g_2a2da0, D_002BF594);
-    pose.row[0] = TransformVector(rotation.row[0], basis.row[0], basis.row[1], basis.row[2]);
-    pose.row[1] = TransformVector(rotation.row[1], basis.row[0], basis.row[1], basis.row[2]);
-    pose.row[2] = TransformVector(rotation.row[2], basis.row[0], basis.row[1], basis.row[2]);
+    pose = MultiplyRotation(rotation, basis);
     func_0012D108(sly->field_0x1A00, DecomposeRotateMatrixEuler(&pose));
     sly->posHangOffset = PosSmooth(sly->posHangOffset, g_2a2dd0, D_002BF598, 0, g_2dded0.dt);
 }
