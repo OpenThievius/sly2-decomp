@@ -4521,7 +4521,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1E5000	func_001E5000	224	matched	stepguard-jsg/AddJsgContext_file.cpp	0		vu		same	engine
 0x1E50E0	SetSeqnodeHandsOff	192	matched	stepguard-jsg/AddJsgContext_file.cpp	0				same	engine
 0x1E51A0	AttachSeqnodeObject	224	matched	stepguard-jsg/AddJsgContext_file.cpp	0				identical	engine
-0x1E5280	DetachSeqnodeObject	240	draft	splice-ref-crv/DetachSeqnodeObject.cpp	18					engine
+0x1E5280	DetachSeqnodeObject	240	draft	splice-ref-crv/DetachSeqnodeObject.cpp	21					engine
 0x1E5370	ReleaseSeqnodeAnim	104	matched	stepguard-jsg/AddJsgContext_file.cpp	0				same	engine
 0x1E53D8	func_001E53D8	56	matched	stepguard-jsg/AddJsgContext_file.cpp	0				same	engine
 0x1E5410	ReleaseSeqnodeSma	84	matched	stepguard-jsg/AddJsgContext_file.cpp	0				identical	engine
