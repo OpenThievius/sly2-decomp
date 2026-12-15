@@ -256,7 +256,7 @@ address	name	size	file	score
 0X1C2EF0	SpewPrizes	840	new_1c0920/SpewPrizes.c	284
 0X1C3500	GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3	1112	steppipe_1c3500/GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3.c	233
 0X1C3A08	func_001C3A08	128	new_1c3958/fun_001c3a08.c	25
-0X1C3A88	func_001C3A88	296	new_1c3958/fun_001c3a88.cpp	56
+0X1C3A88	func_001C3A88	296	new_1c3958/fun_001c3a88.cpp	52
 0X1C4768	bevy_player_p14_1c4768	216	new_1c3df8/bevy_player_p14_1c4768.c	53
 0X1C5148	ProjectDprizeTransform	1064	new_1c3df8/ProjectDprizeTransform.c	246
 0X1C5B20	func_001C5B20	504	new_1c3df8/fun_001c5b20.c	120

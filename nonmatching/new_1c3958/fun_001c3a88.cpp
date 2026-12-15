@@ -13,15 +13,15 @@ QW SetVectorCylind__FP6VECTORfff(void *, float, float, float);
 extern float g_2c0d08, g_2c0d0c, g_2c0d10;
 void func_001C3A88(PIPE *pipe, float s, QW *position, QW *normal)
 {
-    MATRIX3Q rotation;
     QW origin;
+    MATRIX3Q rotation;
     float arc = SRandNearCrv(pipe, s, g_2c0d10);
     GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(pipe, 1, arc, &rotation);
     GetPathPosFromS(pipe, &origin, 0, arc);
     float random = GRandInRange(-1.0f, 1.0f);
     QW cylinder = SetVectorCylind__FP6VECTORfff(&origin, random * fabsf(random) * g_2c0d08, -1.0f, 0.0f);
-    QW direction = TransformVectorRowsFirst(cylinder, rotation.row[0], rotation.row[1], rotation.row[2]);
-    VectorHolder radius = VectorHolderFromFloat(GRandInRange(0.0f, g_2c0d0c));
+    QW direction = TransformVector(cylinder, rotation.row[0], rotation.row[1], rotation.row[2]);
+    VectorHolder radius = VectorHolderFromFloat(fabsf(random) * GRandInRange(0.0f, g_2c0d0c));
     *position = ScaleAddX(origin, direction, radius.m_q);
     *normal = direction;
 }
