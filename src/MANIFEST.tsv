@@ -5354,6 +5354,7 @@ address	name	size	file	whole_file	symbol	layer
 0X2325E0	func_002325E0	600	sdk/fun_002325e0.cpp			platform
 0X232838	snd_SendIOPCommandNoWait__FiiPcPFiUl_vUl	896	sdk/snd_SendIOPCommandNoWait__FiiPcPFiUl_vUl.cpp			platform
 0X232BB8	snd_PostMessage__Fv	64	sdk/snd_PostMessage__Fv.cpp			platform
+0X232BF8	snd_SendCurrentBatch__Fv	328	sdk/snd_SendCurrentBatch__Fv.cpp			platform
 0X232D80	snd_StreamSafeCheckCDIdle	40	sdk/snd_StreamSafeCheckCDIdle.cpp			platform
 0X232DA8	snd_StreamSafeCdSync	192	sdk/snd_StreamSafeCdSync.cpp			platform
 0X232EE8	snd_PlaySoundVolPanPMPB	60	sdk/snd_PlaySoundVolPanPMPB.cpp			platform
