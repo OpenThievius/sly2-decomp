@@ -50,6 +50,12 @@ VCALLMS_ABI_OK = re.compile(r'vcallms-abi-ok:\s*0x1D5808\b', re.IGNORECASE)
 # The two statements of that microprogram's call: `asm volatile("vcallms 0x1c0" : : "j"(...))` and `asm volatile("cfc2.i $0, $vi0" : "=j"(...))`.
 # A statement on a line carrying the marker, whose first string is exactly one of these, is not flagged as inline asm; any other asm, on that line or
 # elsewhere, is (Theo, 2026-12-01: the 2026-11-15 exception names the vcallms as the consumer of the pinned registers, so the call itself is covered).
+# `// steered: <what it fixes>; honest best <N>` on the line of a steering construct (Theo, 2026-12-15, after rac3-decomp's FAKEMATCH tier): a
+# register pin, an empty `asm volatile("")` barrier or a bare `do { } while (0)` that makes the function reproduce retail's bytes after its honest
+# source reached the bound. Every marker has a row in config/matching/steered.tsv (scripts/matching/steered.py), so the tier is counted and can
+# be cleaned up later. The marker never covers `volatile` on data or an asm statement that has an instruction.
+STEER_OK = re.compile(r"steered:\s*\S")
+EMPTY_ASM = re.compile(r'(?:__)?asm(?:__)?\s+(?:__)?volatile(?:__)?\s*\(\s*""\s*(?::[^)]*)?\)')
 VCALLMS_STATEMENT = re.compile(r'\s*(?:vcallms\s+0x1[cC]0|cfc2\.i\s+\$0\s*,\s*\$vi0)\s*')
 BANNED = [
     ('volatile', re.compile(r'(?<!asm )(?<!asm\t)(?<!__asm__ )(?<!__asm__\t)\bvolatile\b')),  # not the `asm volatile` of a statement: the inline asm check covers those
@@ -70,19 +76,21 @@ def scan(text):
         for what, pattern in BANNED:
             if what == 'volatile' and (HARDWARE_ADDRESS.search(code) or VOLATILE_OK.search(comment)):
                 continue
-            if what == 'register pin' and VCALLMS_ABI_OK.search(comment):
+            if what == 'register pin' and (VCALLMS_ABI_OK.search(comment) or STEER_OK.search(comment)):
                 continue
             if pattern.search(code):
                 found.append((number, what, line.strip()[:100]))
     for number, line in enumerate(lines, 1):
         code_line = line.split('//')[0].rstrip()
         in_macro = code_line.lstrip().startswith('#') or code_line.endswith('\\') or (number > 1 and lines[number - 2].split('//')[0].rstrip().endswith('\\'))
-        if BARE_DO_WHILE_ZERO.search(code_line) and not in_macro:
+        if BARE_DO_WHILE_ZERO.search(code_line) and not in_macro and not STEER_OK.search(line.partition('//')[2]):
             found.append((number, 'do-while(0) outside a macro', line.strip()[:100]))
     code = '\n'.join(line.split('//')[0] for line in lines)
     for match in ASM_STATEMENT.finditer(code):
         if 'sqrt.s' not in code[match.start():match.start() + 200]:
             number = code.count('\n', 0, match.end()) + 1
+            if STEER_OK.search(lines[number - 1].partition('//')[2]) and EMPTY_ASM.match(code[match.start():].lstrip(';{} \t\n')):
+                continue
             if VCALLMS_ABI_OK.search(lines[number - 1].partition('//')[2]):
                 first_string = re.search(r'"((?:[^"\\]|\\.)*)"', code[match.end():])
                 if first_string and VCALLMS_STATEMENT.fullmatch(first_string.group(1)):

@@ -137,7 +137,7 @@ host-aliases: ## Rewrite config/us/host_aliases.tsv (the gcc 2.95 names of match
 	python3 -I scripts/host_aliases.py
 
 ##@ Checks
-check: compile-scripts lint lint-shell links test repo-check host-headers pal-check status-check registry-check pointer-tables-check constructor-list-check class-factories-check cleanup commits ## The public CI checks, locally
+check: compile-scripts lint lint-shell links test repo-check host-headers pal-check status-check steered-check registry-check pointer-tables-check constructor-list-check class-factories-check cleanup commits ## The public CI checks, locally
 
 # The base of the branch checks: origin/main when it exists, else main. A local main left behind by a squash merge would list the merged commits
 # (and GitHub's Co-authored-by trailer on the squash commit) as this branch's own.
@@ -157,6 +157,12 @@ lint: ## ruff: syntax errors and undefined names in the scripts
 
 status-check: ## config/matching/function_status.tsv and levers.tsv are well formed (no executable or local data needed)
 	python3 -I scripts/matching/status.py check
+
+steered: ## The matches that lean on a compiler-steering construct (config/matching/steered.tsv; `--write` regenerates it)
+	python3 -I scripts/matching/steered.py --write
+
+steered-check: ## config/matching/steered.tsv lists every `// steered:` marker, each with `honest best N`
+	python3 -I scripts/matching/steered.py --check
 
 registry: ## Regenerate config/matching/function_registry.tsv from the per-function tables (make land runs it)
 	python3 -I scripts/function_registry.py --write

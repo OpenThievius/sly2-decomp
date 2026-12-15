@@ -60,6 +60,7 @@ a port is **additive** (headers, typedefs, asserts, metadata, notes) and never c
   | The one `Sqrt` helper (`sqrt.s`, `=&f`) | `include/ps2inline.h` | none |
   | `VectorHolderFromMemory`, input constraint `"rV"` | `include/vu0inline.h` | none |
   | Scheduling helpers `SchedulingBarrier`, `REGISTER_FENCE(_FLOAT)`: last resort, pilot closed at two sources | `include/ps2inline.h` ([fence-search.md](docs/toolchain/fence-search.md)) | `// fence-ok: <what it fixes>` |
+  | Steered match: register pin, empty `asm volatile("")`, bare `do { } while (0)`, dead store, unset local; only after the honest source reached the bound | any source | `// steered: <what it fixes>; honest best <N>` (listed in `config/matching/steered.tsv`, `make steered-check`) |
   | `volatile` on a register block or on data hardware, an interrupt handler or another thread writes (fixed addresses from `0x10000000` need no marker) | any source | `// volatile-ok: <reason>` |
   | Fixed `$vf10`-`$vf17` register variables and the `vcallms`/`cfc2.i` statements of `RenderGlobsetTree` | `0x1D5808` only | `// vcallms-abi-ok: 0x1D5808 <reason>` |
   | The save-data member helper, which never reads `this` | `SAVEDATA` in `include/memcard.h` only | `// this-ok: <what it fixes>` |
