@@ -2521,6 +2521,7 @@ address	name	size	file	whole_file	symbol	layer
 0X179868	func_00179868	44	hide-puffer/fun_00179868.cpp			game
 0X179A20	func_00179A20	52	hide-puffer/fun_00179a20.c			game
 0X179A58	GoalIdle_Init	72	hide-puffer/GoalIdle_Init.c			game
+0X179AA0	GoalIdle_Activate	188	hide-puffer/GoalIdle_Activate.cpp			game
 0X179B60	GoalIdle_Deactivate	60	hide-puffer/GoalIdle_Deactivate.cpp			game
 0X179BA0	GoalIdle_Update	396	hide-puffer/GoalIdle_Update.cpp			game
 0X179D30	GoalIdle_SetState	332	hide-puffer/GoalIdle_SetState.cpp			game

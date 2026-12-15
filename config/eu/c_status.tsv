@@ -2521,6 +2521,7 @@ us_address	name	other_address	pair	score	addresses
 0x179868	func_00179868	0X1797F0	same	0	ok
 0x179A20	func_00179A20	0X1799A8	same	0	ok
 0x179A58	GoalIdle_Init	0X1799E0	same	0	ok
+0x179AA0	GoalIdle_Activate	0X179A28	same	0	ok
 0x179B60	GoalIdle_Deactivate	0X179AE8	same	0	ok
 0x179BA0	GoalIdle_Update	0X179B28	same	0	ok
 0x179D30	GoalIdle_SetState	0X179CB8	same	0	ok

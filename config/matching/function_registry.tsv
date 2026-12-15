@@ -2742,7 +2742,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x179898	GoalKnockDown_Activate	392	wall	hide-puffer/GoalKnockDown_Activate.cpp	10			soft/tie		game
 0x179A20	func_00179A20	52	matched	hide-puffer/fun_00179a20.c	0				same	game
 0x179A58	GoalIdle_Init	72	matched	hide-puffer/GoalIdle_Init.c	0				same	game
-0x179AA0	GoalIdle_Activate	192	draft	hide-puffer/GoalIdle_Activate.cpp	11					game
+0x179AA0	GoalIdle_Activate	188	matched	hide-puffer/GoalIdle_Activate.cpp	0				same	game
 0x179B60	GoalIdle_Deactivate	60	matched	hide-puffer/GoalIdle_Deactivate.cpp	0				same	game
 0x179BA0	GoalIdle_Update	396	matched	hide-puffer/GoalIdle_Update.cpp	0				same	game
 0x179D30	GoalIdle_SetState	332	matched	hide-puffer/GoalIdle_SetState.cpp	0				same	game
