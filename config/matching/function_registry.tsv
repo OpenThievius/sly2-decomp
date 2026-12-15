@@ -3635,7 +3635,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1B2070	InitRov__FP3ROV	68	matched	ac-rog/InitMissile_file.cpp	0				same	game
 0x1B20B8	PresetGroundmissAccel	312	draft	new_1b20b8/PresetGroundmissAccel.c	74		vu			game
 0x1B21F0	InitTarmiss	52	matched	ac-rog/InitMissile_file.cpp	0				same	game
-0x1B2228	FireSplmiss__FP7SPLMISSP3ALOP6VECTOR	368	draft	missile_1b2228/FireSplmiss__FP7SPLMISSP3ALOP6VECTOR.cpp	30		vu			game
+0x1B2228	FireSplmiss__FP7SPLMISSP3ALOP6VECTOR	368	wall	missile_1b2228/FireSplmiss__FP7SPLMISSP3ALOP6VECTOR.cpp	30		vu	soft/tie		game
 0x1B2398	PosPredictMissileTarget	208	matched	ac-rog/InitMissile_file.cpp	0		vu		same	game
 0x1B2468	PresetTarmissAccel	608	blocker			vu				game
 0x1B26C8	StaticInitSlotheaps_1b26c8	308	matched	ac-rog/InitMissile_file.cpp	0				same	game
@@ -4386,7 +4386,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1DE5D8	BuildLaserBeams	2008	wall	game-stepguard/BuildLaserBeams.cpp	107		vu	soft/toolchain		game
 0x1DEDB0	func_001DEDB0	244	matched	game-stepguard/game_stepguard_1dedb0.cpp	0				same	game
 0x1DEEA8	NotifyLaserXpEnded	236	matched	game-stepguard/game_stepguard_1dedb0.cpp	0				gap	game
-0x1DEF98	GetLaserBeamPoints	264	draft	game-stepguard/GetLaserBeamPoints.cpp	7		vu			game
+0x1DEF98	GetLaserBeamPoints	264	wall	game-stepguard/GetLaserBeamPoints.cpp	7		vu	soft/tie		game
 0x1DF0A0	AddLaserCustomXps	448	draft	game-stepguard/AddLaserCustomXps.c	103		vu			game
 0x1DF260	ClipLaserBeams	320	matched	game-stepguard/game_stepguard_1dedb0.cpp	0				same	game
 0x1DF3A0	UpdateLaser	44	matched	game-stepguard/game_stepguard_1dedb0.cpp	0				same	game
@@ -5670,7 +5670,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x221388	UpdateTn__FP2TNf	76	matched	tn/UpdateTn__FP2TNf.cpp	0				gap	game
 0x2213D8	OnTnRemove	48	matched	tn/OnTnRemove.c	0				same	game
 0x221408	CalculateTnCrv	440	blocker	tn_220dd8/CalculateTnCrv.c	93	vu				game
-0x2215C0	CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1	600	draft	tn_220dd8/CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1.cpp	28		vu			game
+0x2215C0	CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1	600	wall	tn_220dd8/CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1.cpp	28		vu	soft/tie		game
 0x221818	func_00221818	296	matched	tn/fun_00221818.cpp	0				same	game
 0x221940	func_00221940	8	matched	tn/fun_00221940.c	0				gap	game
 0x221948	func_00221948	12	matched	unsorted/fun_00221948.c	0				gap	game
