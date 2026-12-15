@@ -3082,7 +3082,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x18A2E0	UpdateJtBounds	108	matched	jt-alo/UpdateJtBounds.cpp	0				same	game
 0x18A350	func_0018A350	212	matched	jt-alo/fun_0018a350.cpp	0		mmi		same	game
 0x18A428	func_0018A428	192	matched	jt-alo/fun_0018a428.cpp	0				same	game
-0x18A4E8	GetAttachCpdefi	992	draft	jt-alo/GetAttachCpdefi.cpp	56		vu			game
+0x18A4E8	GetAttachCpdefi	992	draft	jt-alo/GetAttachCpdefi.cpp	50		vu			game
 0x18A8C8	UpdateJtStateTransitions	2552	draft	jt-alo/UpdateJtStateTransitions.c	446		vu			game
 0x18B2C0	UpdateJtBinocInput	132	matched	jt-alo/UpdateJtBinocInput.cpp	0				same	game
 0x18B348	func_0018B348	280	matched	jt-alo/fun_0018b348.cpp	0		vu		identical	game
