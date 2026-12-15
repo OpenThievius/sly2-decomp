@@ -76,7 +76,8 @@ struct SLY : JT {
     u8 unknown_0x1904[0x2C];
     /* 0x1930 */ QW accelHang;               /* AddJtHangBodyReaction: AddSoAcceleration's vector */
     /* 0x1940 */ QW accelAngularHang;        /* AddJtHangBodyReaction: AddSoAngularAcceleration's vector */
-    u8 unknown_0x1950[0x20];
+    u8 unknown_0x1950[0x10];
+    /* 0x1960 */ QW posHangOffset; /* UpdateJtHangPose smooths this toward zero */
     /* 0x1970 */ f32 awSwing[9]; /* PostSlyLoad passes it to PostJtLoadSwing, which blends 3 segments on it (EnsureAsegBlendDynamic; 3 weights
                                     a segment, as in BL and at 0x1F60 and 0x2014) */
     /* 0x1994 */ struct ASEGBL *pasegblSwing; /* PostJtLoadSwing stores the blended segment here (PostSlyLoad passes its address) */

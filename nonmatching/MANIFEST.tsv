@@ -186,7 +186,7 @@ address	name	size	file	score
 0X1903B8	PresetJtAccelHang__FP2JT	296	stephang/PresetJtAccelHang__FP2JT.c	73
 0X190520	UpdateJtActiveHang__FP2JTP3JOY	1728	stephang/UpdateJtActiveHang__FP2JTP3JOY.c	398
 0X190D10	func_00190D10	264	new_190c58/fun_00190d10.c	75
-0X190E18	UpdateJtHangPose	288	new_190c58/UpdateJtHangPose.c	55
+0X190E18	UpdateJtHangPose	288	new_190c58/UpdateJtHangPose.cpp	39
 0X1911A8	UpdateAttachInput	2152	new_190c58/UpdateAttachInput.c	576
 0X192BD8	SetAttachSubstate	3304	new_190c58/SetAttachSubstate.cpp	357
 0X193A68	GetAttachRopeSlide	560	new_190c58/GetAttachRopeSlide_R7.cpp	88
