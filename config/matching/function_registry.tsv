@@ -6427,7 +6427,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x242D08	scePadInit	320	matched	sdk/scePadInit.cpp	0				same	platform
 0x242E48	func_00242E48	72	blocker			system				platform
 0x242E90	func_00242E90	224	matched	sdk/fun_00242e90.c	0				same	platform
-0x242F70	func_00242F70	280	draft	sdk/fun_00242f70.cpp	42					platform
+0x242F70	func_00242F70	280	draft	sdk/fun_00242f70.cpp	55					platform
 0x243088	scePadPortOpen	488	wall	sdk/scePadPortOpen.cpp	23			soft/tie		platform
 0x243270	func_00243270	96	matched	sdk/fun_00243270.cpp	0				same	platform
 0x2432D0	scePadRead	180	matched	sdk/scePadRead.cpp	0				same	platform
