@@ -2895,7 +2895,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1805C8	Chaser_PostLoad	108	matched	new_1803e0/Chaser_PostLoad.cpp	0				same	game
 0x180638	Chaser_OnAdd	48	matched	new_1803e0/Chaser_OnAdd.c	0				same	game
 0x180668	Chaser_Update	2176	blocker	new_1803e0/Chaser_Update.c	419	vu				game
-0x180EE8	Chaser_AccelToward	264	draft	new_1803e0/Chaser_AccelToward.c	39		vu			game
+0x180EE8	Chaser_AccelToward	264	wall	new_1803e0/Chaser_AccelToward.c	39		vu	soft/tie		game
 0x180FF0	Chaser_AdjustNewXp	112	matched	pzo/Chaser_AdjustNewXp.cpp	0				same	game
 0x181060	Chaser_HandleMessage	344	matched	pzo-hide/Chaser_HandleMessage.cpp	0		vu		same	game
 0x1811B8	Chaser_FTakeHit	124	matched	pzo-hide/Chaser_FTakeHit.cpp	0				same	game
@@ -3440,7 +3440,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1A7FC0	RecalcSwXpMovement	276	matched	sw/FreeSwMqList_file.cpp	0		vu		same	game
 0x1A80D8	ClsgClipSoAllEdges	284	matched	sw/FreeSwMqList_file.cpp	0				identical	game
 0x1A81F8	ClsgClipSoBspEdges	536	draft	sw-mark/ClsgClipSoBspEdges.cpp	16					game
-0x1A8410	CategorizeAlsg__FiP3LSGPiT2PP3LSGT4	680	draft	mark/CategorizeAlsg__FiP3LSGPiT2PP3LSGT4.cpp	44					game
+0x1A8410	CategorizeAlsg__FiP3LSGPiT2PP3LSGT4	680	wall	mark/CategorizeAlsg__FiP3LSGPiT2PP3LSGT4.cpp	44			soft/toolchain		game
 0x1A86B8	CplsgFindEdgePath__FP4SURFiiP3LSGPP3LSG	312	wall	mark/CplsgFindEdgePath__FP4SURFiiP3LSGPP3LSG.cpp	36			soft/tie		game
 0x1A87F0	MarkSoEmbeddedContacts	864	wall	mark/MarkSoEmbeddedContacts.cpp	5		vu	soft/tie		game
 0x1A8B50	MarkSoContactsBspBsp	1464	wall	mark/MarkSoContactsBspBsp.cpp	15		vu	soft/tie		game
@@ -4850,7 +4850,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1F5998	func_001F5998	8	matched	so/fun_001f5998.c	0				gap	game
 0x1F59A0	AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP	656	wall	so_1f58f0/AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP.cpp	121		vu	soft/tie		game
 0x1F5C30	AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f	480	draft	so_1f58f0/AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f.c	124		vu			game
-0x1F5E10	AccelSoTowardPosSpring	488	draft	so_1f58f0/AccelSoTowardPosSpring.cpp	39		vu			game
+0x1F5E10	AccelSoTowardPosSpring	488	wall	so_1f58f0/AccelSoTowardPosSpring.cpp	39		vu	helper/helper		game
 0x1F5FF8	func_001F5FF8	56	matched	so/fun_001f5ff8.cpp	0				identical	game
 0x1F6030	PpartFindAlo	56	matched	so/PpartFindAlo.cpp	0				identical	game
 0x1F6068	CSo_Clone	1672	wall	so_1f58f0/CSo_Clone.cpp	44			soft/toolchain		game
@@ -5143,7 +5143,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2041C0	TranslateStepToPos	56	matched	new_203fc0/TranslateStepToPos.c	0				same	game
 0x2041F8	RotateStepToMat	76	matched	new_203fc0/RotateStepToMat.c	0				same	game
 0x204248	CgeomExtraStep	8	matched	stepguard/CgeomExtraStep.c	0				gap	game
-0x204250	AdjustStepNewXp	608	draft	new_204250/AdjustStepNewXp.cpp	40		vu			game
+0x204250	AdjustStepNewXp	608	wall	new_204250/AdjustStepNewXp.cpp	40		vu	soft/tie		game
 0x2044B0	AdjustStepXpVelocity	432	wall	new_204250/AdjustStepXpVelocity.c	105		vu	soft/tie		game
 0x204660	SetStepRadTarget	80	matched	new_204250/SetStepRadTarget.cpp	0				same	game
 0x2046B0	SetStepRadTargetDir	60	matched	new_204250/SetStepRadTargetDir.cpp	0		mmi		same	game
@@ -6417,7 +6417,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2423D8	sceCdDiskReady	536	draft	sdk/sceCdDiskReady.c	64					platform
 0x2425F0	func_002425F0	544	matched	sdk/fun_002425f0.cpp	0				same	platform
 0x242810	sceCdGetReadPos	48	matched	sdk/sceCdGetReadPos.c	0				same	platform
-0x242840	sceCdRead	480	draft	sdk/sceCdRead.c	44					platform
+0x242840	sceCdRead	480	wall	sdk/sceCdRead.c	44			soft/tie		platform
 0x242A20	sceCdGetDiskType	152	matched	sdk/sceCdGetDiskType.c	0				same	platform
 0x242AB8	func_00242AB8	36	matched	sdk/fun_00242ab8.cpp	0				same	platform
 0x242AE0	sceCdGetError	152	matched	sdk/sceCdGetError.c	0				same	platform
