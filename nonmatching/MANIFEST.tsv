@@ -307,7 +307,7 @@ address	name	size	file	score
 0X1DF908	AddLaserBeam	120	game-stepguard/AddLaserBeam.cpp	15
 0X1E5280	DetachSeqnodeObject	240	splice-ref-crv/DetachSeqnodeObject.cpp	21
 0X1E57A0	StartSeqnodeCameraMove	760	splice-ref-crv/StartSeqnodeCameraMove.cpp	2
-0X1E5FC8	FillCrvcCache	440	splice-ref-crv/FillCrvcCache.c	113
+0X1E5FC8	FillCrvcCache	440	splice-ref-crv/FillCrvcCache.cpp	77
 0X1E6180	MeasureCrv	432	splice-ref-crv/MeasureCrv.c	78
 0X1E67B8	EvaluateCrvFromU	488	splice-ref-crv/EvaluateCrvFromU_1E67B8.cpp	51
 0X1E69A0	GMeasureCrvU	144	splice-ref-crv/GMeasureCrvU.cpp	6

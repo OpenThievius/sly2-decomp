@@ -28,7 +28,8 @@ struct CRV {
     /* 0xEC */ f32 *au;          /* UMinCrv reads the first, UMaxCrv the last, UWrapCrv both */
     /* 0xF0 */ f32 *as;          /* SMinCrv reads the first, SMaxCrv the last */
     /* 0xF4 */ QW *apos;
-    u8 unknown_0xF8[0x48];
+    u8 unknown_0xF8[0x8];
+    /* 0x100 */ QW arowCurve[4]; /* FillCrvcCache transforms curve points and tangents through these rows */
     /* 0x140 */ QW *field_0x140; /* LoadCrvFromBrx allocates and reads ccv vectors into it when crvk is not 0 */
     /* 0x144 */ QW *field_0x144; /* the same: the second array */
     /* 0x148 */ s32 field_0x148; /* InitCrv and InvalidateCrvCache set -1 */

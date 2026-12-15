@@ -4539,7 +4539,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1E5D80	InitCrv	52	matched	splice-ref-crv/InitCrv.cpp	0				same	engine
 0x1E5DB8	CloneCrv	60	matched	splice-ref-crv/CloneCrv.cpp	0				same	engine
 0x1E5DF8	LoadCrvFromBrx	460	matched	splice-ref-crv/LoadCrvFromBrx.cpp	0				same	engine
-0x1E5FC8	FillCrvcCache	440	draft	splice-ref-crv/FillCrvcCache.c	113		vu			engine
+0x1E5FC8	FillCrvcCache	440	draft	splice-ref-crv/FillCrvcCache.cpp	77		vu			engine
 0x1E6180	MeasureCrv	432	blocker	splice-ref-crv/MeasureCrv.c	78	vu				engine
 0x1E6330	InvalidateCrvCache	16	matched	splice-ref-crv/InvalidateCrvCache.c	0				gap	engine
 0x1E6340	func_001E6340	124	matched	splice-ref-crv/fun_001e6340.cpp	0				same	engine
