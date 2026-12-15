@@ -1187,7 +1187,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x124078	RefFromAplo	216	matched	splice-bif-splice-eval/RefFromAplo.cpp	0				same	engine
 0x124150	RefOpFindObject	152	matched	splice-bif-splice-eval/RefOpFindObject.cpp	0				same	engine
 0x1241E8	RefOpFindObjects	204	matched	splice-bif-splice-eval/RefOpFindObjects.cpp	0				same	engine
-0x1242B8	func_001242B8	560	draft	splice-bif-splice-eval/fun_001242b8.c	111					engine
+0x1242B8	func_001242B8	560	wall	splice-bif-splice-eval/fun_001242b8.cpp	64			soft/tie		engine
 0x1244E8	RefOpFindNearestObject	140	matched	splice-bif-splice-eval/RefOpFindNearestObject.cpp	0				same	engine
 0x124578	RefOpFindNearestObjects	196	matched	splice-bif-splice-eval/RefOpFindNearestObjects.cpp	0				same	engine
 0x124640	RefOpFindWorldObject	80	matched	splice-bif-splice-eval/RefOpFindWorldObject.cpp	0				same	engine
@@ -6180,7 +6180,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x237558	func_00237558	136	matched	sdk/fun_00237558.c	0				same	platform
 0x2375E0	func_002375E0	236	matched	sdk/fun_002375e0.c	0				same	platform
 0x2376D0	func_002376D0	108	matched	sdk/fun_002376d0.cpp	0				same	platform
-0x237740	func_00237740	952	draft	sdk/fun_00237740.cpp	142					platform
+0x237740	func_00237740	952	wall	sdk/fun_00237740.cpp	136			soft/tie		platform
 0x237AF8	func_00237AF8	84	matched	sdk/fun_00237af8.cpp	0				same	platform
 0x237B50	func_00237B50	44	matched	sdk/fun_00237b50.cpp	0				same	platform
 0x237B80	func_00237B80	12	matched	sdk/fun_00237b80.c	0				gap	platform
