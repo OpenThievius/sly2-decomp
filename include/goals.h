@@ -385,7 +385,7 @@ GOAL_CLASS(GOALGOTO, GOAL, GOALGOTO_FIELDS)
     /* 0x34 */ f32 tState;          /* the clock at the last state change (SetState) */ \
     /* 0x38 */ struct LO *ptarget;  /* func_0017DDA8 hands it to func_00208540 (the guard's alert object); SetState gives it to the
                                        idle goal; GoalBrain_SetCommand (command 18) sets it */ \
-    u8 unknown_0x3C[0x4]; \
+    /* 0x3C */ f32 tTarget;         /* func_0017E0E0 records the time when it selects a flee target */ \
     /* 0x40 */ f32 field_0x40;      /* GoalBrain_SetCommand (command 18): the command's float */ \
     u8 unknown_0x44[0xC];
 GOAL_CLASS(GOALFLEE, GOAL, GOALFLEE_FIELDS)
