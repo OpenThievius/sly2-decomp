@@ -4461,6 +4461,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1F90D0	func_001F90D0	364	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	func_001F90D0	game
 0X1F9240	func_001F9240	460	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	func_001F9240	game
 0X1F9B20	AddSoGravityAcceleration	296	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	AddSoGravityAcceleration	game
+0X1FAA00	DvFromImpulse	72	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	DvFromImpulse	game
 0X1FAA48	DwFromImpulseAtPos	80	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	DwFromImpulseAtPos	game
 0X1FAA98	DwFromTorque	176	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	DwFromTorque	game
 0X1FAB78	AddSoImpulseAtPos	184	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	AddSoImpulseAtPos	game

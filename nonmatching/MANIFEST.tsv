@@ -348,7 +348,6 @@ address	name	size	file	score
 0X1FA528	func_001FA528	744	new_1f88d8/fun_001fa528.c	149
 0X1FA810	ApplyConstrLocal	352	new_1f88d8/ApplyConstrLocal.c	82
 0X1FA970	ApplyConstr	144	new_1f88d8/ApplyConstr.c	29
-0X1FAA00	DvFromImpulse	72	new_1f88d8/DvFromImpulse.c	18
 0X1FB778	CalculateVolPan	360	sound/CalculateVolPan.c	77
 0X1FC510	StartStreamAmb	392	new_1fbf20/StartStreamAmb.cpp	77
 0X1FEA60	SetSndbankVolumeFactor	912	light-button/SetSndbankVolumeFactor.cpp	66

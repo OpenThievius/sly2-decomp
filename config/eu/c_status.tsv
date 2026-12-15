@@ -4461,6 +4461,7 @@ us_address	name	other_address	pair	score	addresses
 0x1F90D0	func_001F90D0	0X1F9890	identical	0	ok
 0x1F9240	func_001F9240	0X1F9A00	same	0	ok
 0x1F9B20	AddSoGravityAcceleration	0X1FA2E0	same	0	ok
+0x1FAA00	DvFromImpulse	0X1FB1C0	same	0	ok
 0x1FAA48	DwFromImpulseAtPos	0X1FB208	same	0	ok
 0x1FAA98	DwFromTorque	0X1FB258	same	0	ok
 0x1FAB78	AddSoImpulseAtPos	0X1FB338	same	0	ok
