@@ -36,7 +36,7 @@ struct CARRYTHROW {
     /* 0xBC */ void *pasegblThrow; /* CarryThrow_EnsureBlends */
     /* 0xC0 */ union CARRYVECTOR vecAim;    /* CarryThrow_Init sets (1000, 0, 0) */
     /* 0xD0 */ union CARRYVECTOR vecLaunch; /* CarryThrow_Init sets (42, -73, -50) */
-    u8 unknown_0xE0[0x10];
+    union CARRYVECTOR cameraAnchor; /* func_00220388 uses this position for the camera goal */
     /* 0xF0 */ QW velocity;         /* CarryThrow_Launch passes it to slot 35 of the carried object */
     u8 unknown_0x100[0x2C];
     /* 0x12C */ struct LO *ploDisplay; /* CarryThrow_Launch removes it (slot 9) when set */
@@ -47,6 +47,7 @@ typedef char check_CARRYTHROW_pso[((unsigned int)&((struct CARRYTHROW *)0)->pso 
 typedef char check_CARRYTHROW_omega[((unsigned int)&((struct CARRYTHROW *)0)->omega == 0x30) ? 1 : -1];
 typedef char check_CARRYTHROW_vecAim[((unsigned int)&((struct CARRYTHROW *)0)->vecAim == 0xC0) ? 1 : -1];
 typedef char check_CARRYTHROW_vecLaunch[((unsigned int)&((struct CARRYTHROW *)0)->vecLaunch == 0xD0) ? 1 : -1];
+typedef char check_CARRYTHROW_cameraAnchor[((unsigned int)&((struct CARRYTHROW *)0)->cameraAnchor == 0xE0) ? 1 : -1];
 typedef char check_CARRYTHROW_velocity[((unsigned int)&((struct CARRYTHROW *)0)->velocity == 0xF0) ? 1 : -1];
 typedef char check_CARRYTHROW_ploDisplay[((unsigned int)&((struct CARRYTHROW *)0)->ploDisplay == 0x12C) ? 1 : -1];
 #endif

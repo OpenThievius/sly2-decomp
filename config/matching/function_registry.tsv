@@ -5650,7 +5650,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x21F418	CarryThrow_Update	1792	blocker	new_21f188/CarryThrow_Update.c	522	vu				engine
 0x21FB18	func_0021FB18	84	matched	new_21f188/fun_0021fb18.cpp	0				same	engine
 0x21FB70	CarryThrow_UpdateArc	2072	blocker	new_21f188/CarryThrow_UpdateArc.c	451	vu				engine
-0x220388	func_00220388	272	draft	new_21f188/fun_00220388.cpp	36		vu			engine
+0x220388	func_00220388	272	draft	new_21f188/fun_00220388.cpp	53		vu			engine
 0x220498	func_00220498	108	matched	new_21f188/new_21f188_220498.cpp	0				same	engine
 0x220508	func_00220508	160	wall	new_21f188/fun_00220508.c	28		vu	soft/tie		engine
 0x2205A8	CarryThrow_Launch	288	matched	new_21f188/new_21f188_220498.cpp	0				same	engine

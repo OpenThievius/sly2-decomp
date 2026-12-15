@@ -391,7 +391,7 @@ address	name	size	file	score
 0X21C888	func_0021C888	656	break-text/fun_0021c888.cpp	39
 0X21F418	CarryThrow_Update	1792	new_21f188/CarryThrow_Update.c	522
 0X21FB70	CarryThrow_UpdateArc	2072	new_21f188/CarryThrow_UpdateArc.c	451
-0X220388	func_00220388	272	new_21f188/fun_00220388.cpp	36
+0X220388	func_00220388	272	new_21f188/fun_00220388.cpp	53
 0X220508	func_00220508	160	new_21f188/fun_00220508.c	28
 0X2206C8	CarryThrow_SetState	1312	new_21f188/CarryThrow_SetState.cpp	25
 0X221408	CalculateTnCrv	440	tn_220dd8/CalculateTnCrv.c	93
