@@ -14575,9 +14575,9 @@
     {
      "name": "func_0018E1E0",
      "size": "336",
+     "fuzzy_match_percent": 0.0,
      "metadata": {},
-     "address": "16296",
-     "fuzzy_match_percent": 0.0
+     "address": "16296"
     },
     {
      "name": "UpdateAllGuardLightStates",

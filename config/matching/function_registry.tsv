@@ -3133,7 +3133,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x190520	UpdateJtActiveHang__FP2JTP3JOY	1728	blocker	stephang/UpdateJtActiveHang__FP2JTP3JOY.c	398	vu				game
 0x190BE0	GetJtHangHeading__FP2JTPf	120	matched	stephang/GetJtHangHeading_file.cpp	0				same	game
 0x190C58	PosJtHangGrip	184	matched	stephang/GetJtHangHeading_file.cpp	0		vu		same	game
-0x190D10	func_00190D10	264	draft	new_190c58/fun_00190d10.c	75		vu			game
+0x190D10	func_00190D10	264	draft	new_190c58/func_00190D10.cpp	3		vu			game
 0x190E18	UpdateJtHangPose	288	draft	new_190c58/UpdateJtHangPose.cpp	25		vu			game
 0x190F38	StaticInitSlotheaps_190f38	308	matched	stephang/GetJtHangHeading_file.cpp	0				same	game
 0x191070	StaticInitSlotheaps_190f38_thunk	32	matched	stephang/GetJtHangHeading_file.cpp	0				same	game
