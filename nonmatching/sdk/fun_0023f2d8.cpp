@@ -5,16 +5,21 @@ struct SortList { SortItem **items; s32 count; };
 extern "C" void func_0023F2D8(SortList *dest, SortList *src)
 {
     s32 remaining = src->count;
-    if (!remaining) return;
+    if (remaining == 0)
+        return;
     s32 count = dest->count;
-    s32 index = count - 1;
-    s32 output = count + remaining - 1;
-    while (remaining) {
-        SortItem *item = src->items[--remaining];
-        while (index >= 0 && dest->items[index]->key > item->key) {
-            dest->items[output--] = dest->items[index--];
+    s32 left = count;
+    SortItem **from = src->items + remaining;
+    SortItem **end = dest->items + count;
+    SortItem **out = end + remaining;
+    do {
+        SortItem *item = *--from;
+        --remaining;
+        while (left != 0 && end[-1]->key - item->key > 0) {
+            *--out = *--end;
+            --left;
         }
-        dest->items[output--] = item;
-    }
+        *--out = item;
+    } while (remaining != 0);
     dest->count = count + src->count;
 }

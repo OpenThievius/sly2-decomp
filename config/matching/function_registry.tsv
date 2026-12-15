@@ -6352,7 +6352,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x23F058	__rethrow	488	blocker	sdk/__rethrow.c	23	hard/blocker		hard/blocker		platform
 0x23F240	func_0023F240	68	matched	sdk/fun_0023f240.cpp	0				identical	platform
 0x23F288	func_0023F288	80	matched	sdk/fun_0023f288.cpp	0				identical	platform
-0x23F2D8	func_0023F2D8	256	draft	sdk/fun_0023f2d8.cpp	62					platform
+0x23F2D8	func_0023F2D8	256	draft	sdk/fun_0023f2d8.cpp	60					platform
 0x23F3D8	func_0023F3D8	616	matched	sdk/fun_0023f3d8.cpp	0				same	platform
 0x23F640	func_0023F640	72	matched	sdk/fun_0023f640.c	0				identical	platform
 0x23F688	func_0023F688	136	matched	sdk/fun_0023f688.cpp	0				identical	platform
