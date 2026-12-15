@@ -42,6 +42,30 @@ class RecordScanTests(unittest.TestCase):
         source = 'void f(void) { register QW row asm("vf10"); }  // vcallms-abi-ok: 0x1D5808 culling microprogram reads vf10\n'
         self.assertEqual(record.scan(source), [])
 
+    def test_a_register_pin_marked_steered_is_allowed(self):
+        source = 'void f(void) { register int n asm("$5"); }  // steered: keeps n in $a1; honest best 6\n'
+        self.assertEqual(record.scan(source), [])
+
+    def test_an_empty_asm_barrier_marked_steered_is_allowed(self):
+        source = 'void f(void) {\n    g();\n    asm volatile("");  // steered: holds the store below the call; honest best 4\n}\n'
+        self.assertEqual(record.scan(source), [])
+
+    def test_an_empty_asm_barrier_without_the_marker_is_flagged(self):
+        found = record.scan('void f(void) {\n    g();\n    asm volatile("");\n}\n')
+        self.assertEqual([what for _, what, _ in found], ['inline asm'])
+
+    def test_a_steered_marker_does_not_cover_an_asm_instruction(self):
+        found = record.scan('void f(void) {\n    asm volatile("sync");  // steered: orders the store; honest best 4\n}\n')
+        self.assertEqual([what for _, what, _ in found], ['inline asm'])
+
+    def test_a_do_while_zero_marked_steered_is_allowed(self):
+        source = 'void f(void) {\n    do { x = 1; } while (0);  // steered: a scheduling split; honest best 3\n}\n'
+        self.assertEqual(record.scan(source), [])
+
+    def test_a_volatile_marked_steered_is_still_flagged(self):
+        found = record.scan('extern volatile int g;  // steered: moves a load; honest best 3\n')
+        self.assertEqual([what for _, what, _ in found], ['volatile'])
+
     def test_a_register_variable_marked_for_another_function_is_flagged(self):
         source = 'void f(void) { register QW row asm("vf10"); }  // vcallms-abi-ok: 0x13A498 particle filter\n'
         self.assertEqual([what for _, what, _ in record.scan(source)], ['register pin'])

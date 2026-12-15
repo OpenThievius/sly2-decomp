@@ -7,7 +7,7 @@ sys.path.insert(0,'scripts/build')
 import compile_unit
 bodies=json.load(open('work/matching/sly1seed/bodies.json'))
 fn={int(r['address'],16):r for r in csv.DictReader(open('data/matching/functions.tsv'),delimiter='\t')}
-pairs=list(csv.DictReader(open('config/recovered/matches.tsv'),delimiter='\t'))
+pairs=list(csv.DictReader(open(os.environ.get('SLY1_PAIRS','config/recovered/matches.tsv')),delimiter='\t'))  # SLY1_PAIRS: another pairs file, e.g. sly1_nearsearch.py --pairs-out
 mode=sys.argv[1]  # unmatched | matched
 limit=int(sys.argv[2]) if len(sys.argv)>2 else 10**9
 sel=[]
@@ -57,7 +57,7 @@ with concurrent.futures.ThreadPoolExecutor(8) as pool:
     list(pool.map(compile_file,files))
 with concurrent.futures.ThreadPoolExecutor(8) as pool:
     res=list(pool.map(one,sel))
-out='work/matching/sly1seed/result-%s.tsv'%mode
+out=os.environ.get('SLY1_OUT','work/matching/sly1seed/result-%s.tsv'%mode)
 with open(out,'w') as f:
     for r in res: f.write('\t'.join('' if x is None else str(x) for x in r)+'\n')
 print(len(res),'candidates',len(files),'files ->',out, 'files compiled:',sum(1 for v in objs.values() if v[0]))
