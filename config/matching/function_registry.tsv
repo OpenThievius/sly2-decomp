@@ -5549,7 +5549,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x216B40	PglyphFromFontCh	64	matched	font-break/PglyphFromFontCh.cpp	0				same	game
 0x216B80	DxFromFontCh	68	matched	font-break/DxFromFontCh.cpp	0				same	game
 0x216BC8	DrawMovieTextCharacter	1168	matched	font-break/DrawMovieTextCharacter.cpp	0				same	game
-0x217058	EmitGlyphDma	576	draft	font-break/EmitGlyphDma.cpp	27					game
+0x217058	EmitGlyphDma	576	draft	font-break/EmitGlyphDma.cpp	28					game
 0x217298	func_00217298	560	matched	font-break/fun_00217298.cpp	0				same	game
 0x2174C8	DrawMovieShapeCharacter	792	draft	font-break/DrawMovieShapeCharacter.cpp	32					game
 0x2177E0	DrawMovieBitmapCharacter	952	draft	font-break/DrawMovieBitmapCharacter.cpp	38					game
