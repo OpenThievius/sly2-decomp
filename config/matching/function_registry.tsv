@@ -5165,7 +5165,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x205458	func_00205458	28	matched	step-rwm/fun_00205458.c	0				same	game
 0x205478	RetainAloSmKinds	268	matched	step-rwm/RetainAloSmKinds.cpp	0				same	game
 0x205588	ReleaseAloSmKinds	232	matched	step-rwm/ReleaseAloSmKinds.cpp	0				same	game
-0x205670	func_00205670	376	draft	step-rwm/fun_00205670.c	80		vu			game
+0x205670	func_00205670	376	draft	step-rwm/func_00205670.cpp	55		vu			game
 0x2057E8	func_002057E8	296	draft	step-rwm/fun_002057e8.cpp	51		vu			game
 0x205910	func_00205910	1016	blocker	step-rwm/fun_00205910.c	287	vu				game
 0x205D08	func_00205D08	8	matched	step-rwm/step_rwm_205910.c	0				gap	game
