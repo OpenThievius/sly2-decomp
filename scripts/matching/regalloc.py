@@ -438,10 +438,26 @@ def registry_row(address):
     raise RuntimeError("no function at %#x in %s" % (address, FUNCTIONS))
 
 
+VU_REGISTER = re.compile(r"(?<![\w$.])(vf\d+[xyzw]?|vi\d+|ACC)\b")
+
+
+def gas_dialect(text):
+    """The compiler's assembly with the VU0 registers spelled as GNU as wants them (`$vf1`, `$vf1x`, `$vi1`, `$ACC`): the compiler writes `vf1` and `ACC` bare, which
+    GNU as rejects ("invalid operands `qmtc2.ni $3,vf1'"), so no listing was possible for a source with VU0 helpers. Only lines that name a vf register are touched, and
+    no line is added or removed, so the listing's line numbers stay the compiler's."""
+    lines = []
+    for line in text.split("\n"):
+        if re.search(r"(?<![\w$.])vf\d", line):
+            line = VU_REGISTER.sub(lambda match: "$" + match.group(1), line)
+        lines.append(line)
+    return "\n".join(lines)
+
+
 def assemble_listing(folder):
     """GNU as on the compiler's assembly: the listing (offset, insn number) and the object whose code is what the listing numbers. ps2eeas has no listing; the
     two assemble the same instructions, give or take hazard nops, which only shift the alignment."""
-    proc = subprocess.run([str(GAS), "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-alm=unit.lst", "unit.s", "-o", "listing.o"],
+    (folder / "unit_gas.s").write_text(gas_dialect((folder / "unit.s").read_text(errors="replace")))
+    proc = subprocess.run([str(GAS), "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-alm=unit.lst", "unit_gas.s", "-o", "listing.o"],
                           cwd=folder, capture_output=True, text=True)
     if proc.returncode or not (folder / "unit.lst").exists():
         raise RuntimeError("the assembler's listing failed: %s" % proc.stderr.strip()[:400])
@@ -472,6 +488,12 @@ def dump(folder, kind):
     return found[0]
 
 
+def address_options(address):
+    """The per-address compiler options the build and try.py apply (the VU0 option, `-fmove-all-movables`, config/us/function_flags.tsv): a dump made without them
+    explains another compile than the one that is scored (a worker on 0x1F6068 had to pass COMPILE_FLAGS by hand, 2026-12-15)."""
+    return {"vu0": compile_unit.vu0_for(address), "movables": compile_unit.movables_for(address), "flags": compile_unit.flags_for(address)}
+
+
 def compile_dumps(path, func, address, keep, flags):
     """Compile PATH with the build's compiler for ADDRESS and the dump FLAGS (-dl, -dg, -dS...), keeping the assembly and the dumps in KEEP; returns KEEP."""
     keep = Path(keep)
@@ -479,7 +501,7 @@ def compile_dumps(path, func, address, keep, flags):
     unit = keep / ("unit" + Path(path).suffix)
     shutil.copyfile(path, unit)
     assembler = os.environ.get("TRY_ASSEMBLER") or compile_unit.assembler_for(address)
-    ok, message = compile_unit.compile_assembly("c" if unit.suffix == ".c" else "c++", unit, keep / "unit.s", assembler, flags)
+    ok, message = compile_unit.compile_assembly("c" if unit.suffix == ".c" else "c++", unit, keep / "unit.s", assembler, flags, **address_options(address))
     if not ok:
         raise RuntimeError(message.strip()[:600])
     return keep
@@ -502,7 +524,7 @@ def compile_with_dumps(path, func, address, keep):
         folder.mkdir(parents=True)
         unit = folder / ("unit" + path.suffix)
         shutil.copyfile(path, unit)
-        ok, message = compile_unit.compile_assembly(language, unit, folder / "unit.s", assembler, extra)
+        ok, message = compile_unit.compile_assembly(language, unit, folder / "unit.s", assembler, extra, **address_options(address))
         if not ok:
             raise RuntimeError(message.strip()[:600])
         assemble_listing(folder)

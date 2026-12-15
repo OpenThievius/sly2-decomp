@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "joy.h"
 struct SMP { float a; float b; float c; };
 struct PIPEV { char pad[0x28]; unsigned long grf; char pad2[0xE4 - 0x30]; int closed; };
 struct JTV { char pad0[0xC]; char *vptr; };
@@ -51,18 +52,16 @@ static inline float GClamp(float g, float lo, float hi)
     return g;
 }
 
-#define NOPF(name, value) float name = value
-
 extern "C" void UpdateJtActivePipe(JTPIPE *pjtpipe)
 {
     struct { QW pos0; QW pos1; union { QW stick; SMP smp; }; float lm[4]; float out[4]; } l;
     float dt = g_2dded0[1];
     char *pjt0 = (char *)pjtpipe->pjt;
     *(QW *)(pjt0 + 0x1010) = PosSmooth(dt, *(QW *)(pjt0 + 0x1010), g_2a2dd0, D_002BF928, 0);
-    void *pjoy;
+    JOY *pjoy;
     {
         PIPEV *pipe0 = pjtpipe->pipe;
-        pjoy = *(void **)((char *)pjtpipe->pjt + 0x150);
+        pjoy = *(JOY **)((char *)pjtpipe->pjt + 0x150);
         if (((pipe0->grf >> 60) & 1) == 0) {
             SetJmpState((char *)pjtpipe->pjt + 0x2c0, 0, 0, 0);
             return;
@@ -97,17 +96,10 @@ extern "C" void UpdateJtActivePipe(JTPIPE *pjtpipe)
 
     GetPathPosFromS(func_001E6728(pjtpipe->pipe, pjtpipe->s + 50.0f), pjtpipe->pipe, &l.pos0, 0);
     GetPathPosFromS(func_001E6728(pjtpipe->pipe, pjtpipe->s - 50.0f), pjtpipe->pipe, &l.pos1, 0);
-    QW fallback = g_2a2dc0;
-    QW difference = VectorSub(l.pos0, l.pos1);
-    QW length = SqrtX(SquaredLength(difference));
-    if (LaneX(length) < 0.0001f)
-        length = fallback;
-    else
-        length = ScaleByReciprocalX(difference, length);
-    QW tangent = length;
+    QW tangent = GeneralFromVector(NormalizeOr(VectorSub(l.pos0, l.pos1), g_2a2dc0));
     {
         float half = 0.5f;
-        float z = LaneZ(tangent);
+        float z = LaneZInGeneralRegister(tangent);
         float zero = 0.0f;
         if (half < __builtin_fabsf(z)) {
             if (zero < z) {
@@ -137,36 +129,36 @@ extern "C" void UpdateJtActivePipe(JTPIPE *pjtpipe)
     }
     {
     QW screen = bevy_player_p14_1c4768(pjoy, VectorSub(l.pos0, l.pos1));
-    float joyx = *(float *)((char *)pjoy + 0x10);
-    float joyy = *(float *)((char *)pjoy + 0x14);
+    float joyx = pjoy->xLeft;
+    float joyy = pjoy->yLeft;
     QW stick = VectorFromFloats3(joyx, joyy, 0.0f);
-    float sStick = *(float *)((char *)pjoy + 0x1C);
+    float sStick = pjoy->uStick;
     float zero = 0.0f;
     l.stick = stick;
-    float gAlong = LaneX(DotProduct(screen, stick));
+    float g = LaneXMoved(DotProduct(screen, stick));
     switch (pjtpipe->nStick) {
     case 0: {
-        NOPF(quarter, 0.25f);
+        float quarter = 0.25f;
         if (sStick < quarter) pjtpipe->nStick = -1;
         else {
-            NOPF(minus7, -0.7f);
-            if (gAlong < minus7) pjtpipe->nStick = 1;
+            float minus7 = -0.7f;
+            if (g < minus7) pjtpipe->nStick = 1;
         }
         break;
     }
     case 1: {
-        NOPF(quarter, 0.25f);
+        float quarter = 0.25f;
         if (sStick < quarter) pjtpipe->nStick = -1;
         else {
-            NOPF(plus7, 0.7f);
-            if (plus7 < gAlong) pjtpipe->nStick = 0;
+            float plus7 = 0.7f;
+            if (plus7 < g) pjtpipe->nStick = 0;
         }
         break;
     }
     case -1: {
-        NOPF(third, 0.35f);
+        float third = 0.35f;
         if (third < sStick) {
-            if (zero <= gAlong)
+            if (zero <= g)
                 pjtpipe->nStick = 0;
             else
                 pjtpipe->nStick = 1;
@@ -175,25 +167,24 @@ extern "C" void UpdateJtActivePipe(JTPIPE *pjtpipe)
     }
     }
     int stateNew = -1;
-    float gSpeed = gAlong;
     switch (pjtpipe->nStick) {
     case 0:
         stateNew = pjtpipe->fReverse != 0 ? 3 : 2;
-        gSpeed = sStick;
+        g = sStick;
         break;
     case 1:
         stateNew = pjtpipe->fReverse != 0 ? 2 : 3;
-        gSpeed = sStick;
+        g = sStick;
         break;
     case -1:
         stateNew = 1;
-        gSpeed = 0.0f;
+        g = 0.0f;
         break;
     }
     float vTarget;
-    NOPF(hundredth, 0.01f);
-    if (hundredth < gSpeed) {
-        vTarget = (1.0f - gSpeed) * pjtpipe->sv0 + gSpeed * pjtpipe->sv1;
+    float hundredth = 0.01f;
+    if (hundredth < g) {
+        vTarget = (1.0f - g) * pjtpipe->sv0 + g * pjtpipe->sv1;
         if (stateNew == 3) vTarget = -vTarget;
     } else {
         vTarget = 0.0f;
@@ -209,8 +200,7 @@ extern "C" void UpdateJtActivePipe(JTPIPE *pjtpipe)
         bevy_player_p14_19e110(pjtpipe, l.lm);
         GSmooth(pjtpipe->s, l.lm[0], g_2dded0[1], &l.smp, &l.out[0]);
         GSmooth(pjtpipe->s, l.lm[1], g_2dded0[1], &l.smp, &l.out[1]);
-        if (vTarget < -l.out[1]) vTarget = -l.out[1];
-        else if (-l.out[0] < vTarget) vTarget = -l.out[0];
+        vTarget = GClamp(vTarget, -l.out[1], -l.out[0]);
     }
     pjtpipe->vS = -vTarget;
     if (vTarget != 0.0f) {
@@ -219,14 +209,14 @@ extern "C" void UpdateJtActivePipe(JTPIPE *pjtpipe)
     }
     if (pjtpipe->pipe->closed != 0)
         pjtpipe->s = GModPositive(pjtpipe->s, SMaxCrv(pjtpipe->pipe));
-    NOPF(hundredth2, 0.01f);
+    float hundredth2 = 0.01f;
     if (__builtin_fabsf(vTarget) < hundredth2) {
         stateNew = 1;
     } else {
-        float gBlend = (__builtin_fabsf(vTarget) - __builtin_fabsf(pjtpipe->sv0)) / (__builtin_fabsf(pjtpipe->sv1) - __builtin_fabsf(pjtpipe->sv0));
-        gBlend = GClamp(gBlend, 0.0f, 1.0f);
-        pjtpipe->w1 = gBlend;
-        pjtpipe->w0 = 1.0f - gBlend;
+        g = (__builtin_fabsf(vTarget) - __builtin_fabsf(pjtpipe->sv0)) / (__builtin_fabsf(pjtpipe->sv1) - __builtin_fabsf(pjtpipe->sv0));
+        g = GClamp(g, 0.0f, 1.0f);
+        pjtpipe->w1 = g;
+        pjtpipe->w0 = 1.0f - g;
         ReblendAsegbl(pjtpipe->pasegbl);
     }
     SetJtPipeState(pjtpipe, stateNew);

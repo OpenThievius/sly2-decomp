@@ -25,6 +25,7 @@ import source_tree  # noqa: E402
 import tsearch  # noqa: E402
 import boundary_suspects  # noqa: E402
 import rules  # noqa: E402
+import regalloc  # noqa: E402
 
 
 class PermuteMarkedTests(unittest.TestCase):
@@ -875,6 +876,34 @@ class TreeSearchTests(unittest.TestCase):
     def test_next_beam_prefers_another_kind_at_an_equal_score(self):
         judged = [self.candidate('move_statement@1', 4), self.candidate('move_statement@2', 4), self.candidate('loop_forms@3', 4), self.candidate('case_order@4', 9)]
         self.assertEqual([candidate.label for candidate in tsearch.next_beam(judged, 2)], ['move_statement@1', 'loop_forms@3'])
+
+
+class RegallocGasDialectTests(unittest.TestCase):
+    def test_a_bare_vf_register_gets_a_dollar_sign(self):
+        self.assertEqual(regalloc.gas_dialect('\tqmtc2.ni\t$3,vf1'), '\tqmtc2.ni\t$3,$vf1')
+
+    def test_a_broadcast_field_register_keeps_its_field(self):
+        self.assertEqual(regalloc.gas_dialect('\tvmulx.xyzw\tvf3,vf2,vf1x'), '\tvmulx.xyzw\t$vf3,$vf2,$vf1x')
+
+    def test_the_accumulator_is_spelled_with_a_dollar_sign_on_a_vu_line(self):
+        self.assertEqual(regalloc.gas_dialect('\tvadda.xyzw\tACC,vf2,vf0'), '\tvadda.xyzw\t$ACC,$vf2,$vf0')
+
+    def test_a_line_without_a_vf_register_is_left_alone(self):
+        self.assertEqual(regalloc.gas_dialect('\tlui\t$2,%hi(ACC)'), '\tlui\t$2,%hi(ACC)')
+
+    def test_the_line_count_stays_the_same(self):
+        self.assertEqual(len(regalloc.gas_dialect('a\nsqc2\tvf1,0($sp)\nb').split('\n')), 3)
+
+
+class RegallocOptionsTests(unittest.TestCase):
+    def test_a_function_with_a_movables_row_is_dumped_with_the_flag(self):
+        self.assertTrue(regalloc.address_options(0x1F6068)['movables'])
+
+    def test_a_function_without_a_movables_row_is_dumped_without_the_flag(self):
+        self.assertFalse(regalloc.address_options(0x100000)['movables'])
+
+    def test_the_options_are_the_ones_compile_assembly_takes(self):
+        self.assertEqual(sorted(regalloc.address_options(0x1F6068)), ['flags', 'movables', 'vu0'])
 
 
 if __name__ == '__main__':
