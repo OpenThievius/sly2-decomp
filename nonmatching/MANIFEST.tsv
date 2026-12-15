@@ -331,7 +331,7 @@ address	name	size	file	score
 0X1F3B28	func_001F3B28	232	so-po/fun_001f3b28.cpp	24
 0X1F42E0	RotateSoToMat	352	so-po/RotateSoToMat.c	72
 0X1F4558	GetSoAngularVelocityVec	384	so-po/GetSoAngularVelocityVec.c	84
-0X1F46D8	SetSoAngularVelocityVec	368	so-po/SetSoAngularVelocityVec.c	65
+0X1F46D8	SetSoAngularVelocityVec	368	so-po/SetSoAngularVelocityVec.cpp	48
 0X1F4A80	func_001F4A80	216	so-po/fun_001f4a80.c	50
 0X1F50E0	UpdateSoBounds	928	po-so/UpdateSoBounds.c	224
 0X1F5510	ConstrFromCnstr	184	po-so/ConstrFromCnstr.c	44
