@@ -135,7 +135,7 @@ address	name	size	file	score
 0X177F78	GoalFollowCrv_Steer	2688	new_1715f0/GoalFollowCrv_Steer.c	639
 0X178EE0	GoalFollowCrvAnim_Update	744	hide-puffer/GoalFollowCrvAnim_Update.c	192
 0X179898	GoalKnockDown_Activate	392	hide-puffer/GoalKnockDown_Activate.cpp	10
-0X179AA0	GoalIdle_Activate	192	hide-puffer/GoalIdle_Activate.c	12
+0X179AA0	GoalIdle_Activate	192	hide-puffer/GoalIdle_Activate.cpp	11
 0X17A468	func_0017A468	72	hide-puffer/fun_0017a468.c	16
 0X17AA78	func_0017AA78	336	hide-puffer/fun_0017aa78.c	80
 0X17AC90	GoalAnimLeap_Update	672	hide-puffer/GoalAnimLeap_Update.cpp	9
