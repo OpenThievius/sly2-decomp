@@ -6,7 +6,7 @@ address	name	size	file	score
 0X118D08	bevy_physics_point_118d08	680	new_118d08/bevy_physics_point_118d08.cpp	0
 0X11B340	InvertMatrix3	144	new_11b340/InvertMatrix3.c	35
 0X11B480	LoadRotateMatrixSinCos	128	mat/LoadRotateMatrixSinCos.c	30
-0X11B500	LoadRotateMatrixRad	112	mat/LoadRotateMatrixRad.cpp	8
+0X11B500	LoadRotateMatrixRad	112	mat/LoadRotateMatrixRad.cpp	2
 0X11B830	BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3	264	mat/BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3.c	63
 0X11BA08	BuildRotateVectorsMatrix	504	mat/BuildRotateVectorsMatrix.cpp	42
 0X11C128	__ml__FRC7MATRIX4G8VU_FLOAT	64	mat/__ml__FRC7MATRIX4G8VU_FLOAT.c	14
