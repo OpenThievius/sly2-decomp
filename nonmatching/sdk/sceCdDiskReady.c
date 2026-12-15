@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 extern int D_002C6750;
+extern char D_002AB5A0[];
+extern char D_002AB5B8[];
+extern char D_002AB5D8[];
 extern int D_002C6780;
-extern volatile int D_002C676C;  // volatile-ok: the CD library semaphore id (a library semaphore id shared between threads), signalled on every exit
+extern int D_002C676C;
 extern int D_002C6790;
 extern int D_002C7940[];
 extern int B_00450550;
@@ -23,7 +26,7 @@ int sceCdDiskReady(int mode)
     int delay;
     int result;
     if (D_002C6750 > 0) {
-        func_00236960("OLD DiskReady Call\n");
+        func_00236960(D_002AB5A0);
     }
     result = func_00239450();
     D_002C6780 = 1;
@@ -48,7 +51,7 @@ retry:
 bind:
         if (sceSifBindRpc(B_00450510, 0x8000059A, 0) < 0) {
             if (D_002C6750 > 0) {
-                func_00236960("Libcdvd bind err CdDiskReady\n");
+                func_00236960(D_002AB5B8);
             }
             delay = 0x100000;
             do {
@@ -69,7 +72,7 @@ fail:
         return mode != 8 ? 6 : -1;
     }
     if (D_002C6750 > 0) {
-        func_00236960("DiskReady ended\n");
+        func_00236960(D_002AB5D8);
     }
     result = *(int *)((unsigned int)D_002C7940 | 0x20000000);
     SignalSema(D_002C676C);
