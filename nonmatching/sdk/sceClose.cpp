@@ -17,6 +17,7 @@ extern Slot B_0044BB80[];
 extern char B_0044B2C0[];
 extern char B_0044BD80[];
 extern int D_002C4A7C;
+extern char D_002AAAC8[];
 
 int sceClose(int fd)
 {
@@ -38,7 +39,7 @@ int sceClose(int fd)
     state->handle = record->handle;
     state->index = record - B_0044BB80;
     param.initCount = 0;
-    param.name = "SceStdioCloseSema";
+    param.name = D_002AAAC8;
     param.maxCount = 1;
     semaphore = CreateSema(&param);
     B_0044A680.sema = semaphore;
