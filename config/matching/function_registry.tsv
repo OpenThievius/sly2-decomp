@@ -5320,7 +5320,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x20AFF0	func_0020AFF0	108	matched	rwm-steprun/fun_0020aff0.cpp	0				same	game
 0x20B060	func_0020B060	48	matched	rwm-steprun/fun_0020b060.c	0				same	game
 0x20B090	GrfGuardCustomXps	172	matched	rwm-steprun/GrfGuardCustomXps.cpp	0				same	game
-0x20B140	func_0020B140	208	draft	rwm-steprun/fun_0020b140.cpp	9					game
+0x20B140	func_0020B140	208	matched	rwm-steprun/fun_0020b140.cpp	0				same	game
 0x20B210	ClearGuardPathMode	148	matched	rwm-steprun/ClearGuardPathMode_file.cpp	0				same	game
 0x20B2A8	SetGuardPathTarget	296	matched	rwm-steprun/ClearGuardPathMode_file.cpp	0				same	game
 0x20B3D0	NGuardAlertLevel	104	matched	rwm-steprun/ClearGuardPathMode_file.cpp	0				same	game

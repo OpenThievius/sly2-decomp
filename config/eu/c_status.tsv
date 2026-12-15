@@ -4805,6 +4805,7 @@ us_address	name	other_address	pair	score	addresses
 0x20AFF0	func_0020AFF0	0X20B7B0	same	0	ok
 0x20B060	func_0020B060	0X20B820	same	0	ok
 0x20B090	GrfGuardCustomXps	0X20B850	same	0	ok
+0x20B140	func_0020B140	0X20B900	same	0	ok
 0x20B210	ClearGuardPathMode	0X20B9D0	same	0	ok
 0x20B2A8	SetGuardPathTarget	0X20BA68	same	0	ok
 0x20B3D0	NGuardAlertLevel	0X20BB90	same	0	ok

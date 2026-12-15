@@ -370,7 +370,6 @@ address	name	size	file	score
 0X206900	UpdateGuardSensor	1096	step-rwm/UpdateGuardSensor.cpp	26
 0X207690	RenderStepguardSelf	784	step-rwm/RenderStepguardSelf.cpp	111
 0X20A818	func_0020A818	400	rwm-steprun/fun_0020a818.cpp	26
-0X20B140	func_0020B140	208	rwm-steprun/fun_0020b140.cpp	9
 0X20B868	PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL	624	steprun/PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL.cpp	5
 0X20BB58	SetRunBlendU	176	steprun-stream/SetRunBlendU.c	39
 0X20BD88	LoadJumpAnim	504	steprun-stream/LoadJumpAnim.cpp	4

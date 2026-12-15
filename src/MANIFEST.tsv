@@ -4805,6 +4805,7 @@ address	name	size	file	whole_file	symbol	layer
 0X20AFF0	func_0020AFF0	108	rwm-steprun/fun_0020aff0.cpp			game
 0X20B060	func_0020B060	48	rwm-steprun/fun_0020b060.c			game
 0X20B090	GrfGuardCustomXps	172	rwm-steprun/GrfGuardCustomXps.cpp			game
+0X20B140	func_0020B140	208	rwm-steprun/fun_0020b140.cpp			game
 0X20B210	ClearGuardPathMode	148	rwm-steprun/ClearGuardPathMode_file.cpp	rwm-steprun/ClearGuardPathMode_file.cpp	ClearGuardPathMode	game
 0X20B2A8	SetGuardPathTarget	296	rwm-steprun/ClearGuardPathMode_file.cpp	rwm-steprun/ClearGuardPathMode_file.cpp	SetGuardPathTarget	game
 0X20B3D0	NGuardAlertLevel	104	rwm-steprun/ClearGuardPathMode_file.cpp	rwm-steprun/ClearGuardPathMode_file.cpp	NGuardAlertLevel	game
