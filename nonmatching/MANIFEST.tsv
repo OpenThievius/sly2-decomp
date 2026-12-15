@@ -92,7 +92,7 @@ address	name	size	file	score
 0X1545F0	FSensorSightBlocked	384	new_154180/FSensorSightBlocked.cpp	32
 0X154770	func_00154770	408	new_154180/fun_00154770.cpp	64
 0X154A90	OnDifficultyEvent	512	new_154a80/OnDifficultyEvent.c	45
-0X155868	func_00155868	328	crv-lo/fun_00155868.cpp	35
+0X155868	func_00155868	328	crv-lo/fun_00155868.cpp	21
 0X155FB0	PosAimAtPlayer	992	crv-lo/PosAimAtPlayer.c	215
 0X156918	FHitFxCoversPos	160	lo_156918/FHitFxCoversPos.c	33
 0X156FE8	FHitFxSensorReaches	192	new_1569b8/FHitFxSensorReaches.c	39

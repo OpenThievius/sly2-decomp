@@ -11,14 +11,19 @@ extern "C" POSTPAIR *func_00155868(GOALPOSTRUN *goal)
     QW target = PosLoWorld(goal->ptarget);
     float best = g_2a5130;
     POSTPAIR *selected = 0;
-    STEPGUARDPOSTS *guard = (STEPGUARDPOSTS *)goal->pstep;
-    for (int i = 0; i < guard->cpost; i++) {
-        POSTPAIR *post = &guard->apost[i];
+    for (int i = 0; i < ((STEPGUARDPOSTS *)goal->pstep)->cpost; i++) {
+        POSTPAIR *post = &((STEPGUARDPOSTS *)goal->pstep)->apost[i];
         if (g_2bdc50 || !post->used) {
             QW a = PosLoWorld(post->ploA);
             QW b = PosLoWorld(post->ploB);
-            float da = LaneX(SqrtX(SquaredLength(VectorSub(a, target))));
-            float db = LaneX(SqrtX(SquaredLength(VectorSub(b, target))));
+            QW offsetA = VectorSub(a, target);
+            QW offsetB = VectorSub(b, target);
+            QW lengthA = SquaredLength(offsetA);
+            QW lengthB = SquaredLength(offsetB);
+            QW rootA = SqrtX(lengthA);
+            QW rootB = SqrtX(lengthB);
+            float da = LaneX(rootA);
+            float db = LaneX(rootB);
             float distance = da < db ? da : db;
             if (best < distance) {
                 best = distance;

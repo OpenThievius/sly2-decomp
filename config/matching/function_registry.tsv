@@ -2199,7 +2199,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1555E0	func_001555E0	124	matched	crv-lo/fun_001555e0.cpp	0				same	game
 0x155660	func_00155660	296	blocker			vu				game
 0x155788	func_00155788	224	matched	crv-lo/fun_00155788.cpp	0				same	game
-0x155868	func_00155868	328	draft	crv-lo/fun_00155868.cpp	35		vu			game
+0x155868	func_00155868	328	draft	crv-lo/fun_00155868.cpp	21		vu			game
 0x1559B0	func_001559B0	68	matched	crv-lo/fun_001559b0.cpp	0				same	game
 0x1559F8	func_001559F8	60	matched	crv-lo/fun_001559f8.c	0				same	game
 0x155A38	func_00155A38	48	matched	crv-lo/fun_00155a38.c	0				same	game
