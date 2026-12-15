@@ -26,7 +26,8 @@ struct PHYS {
     /* 0xC0 */ s32 ctForce;   /* 3 when the force is locked */
     u8 unknown_0xC4[0xC];
     /* 0xD0 */ f32 field_0xD0;  /* reader: CSo_LoadFromBrx (read from the brx stream into the freshly allocated block) */
-    u8 unknown_0xD4[0x8];
+    /* 0xD4 */ f32 field_0xD4; /* UpdateWater tests this before processing a submerged object */
+    u8 unknown_0xD8[0x4];
     /* 0xDC */ struct LINK *plink; /* the region link: UpdateSo, TranslateSoToPos, func_001F37C8, the Add/Remove hierarchy pair */
 };
 
@@ -39,5 +40,6 @@ SLY2_OFFSET_CHECK(PHYS, ctTorque, 0xA0);
 SLY2_OFFSET_CHECK(PHYS, cnstrForce, 0xB0);
 SLY2_OFFSET_CHECK(PHYS, ctForce, 0xC0);
 SLY2_OFFSET_CHECK(PHYS, field_0xD0, 0xD0);
+SLY2_OFFSET_CHECK(PHYS, field_0xD4, 0xD4);
 SLY2_OFFSET_CHECK(PHYS, plink, 0xDC);
 #endif

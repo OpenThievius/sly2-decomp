@@ -15,13 +15,14 @@
 #include "cmpeg.h"
 
 struct BLOTSTREAM;
+struct MOVIECHAR;
 
 struct BLOT : LO {
     virtual void Select(s32 selector);  /* 49: called with -1 by SetBlotLabelList, SetBlotLabelListFromRef, PostBlotLoad, JobBlot_Update; PauseMenu_SetState
                                            passes a page's selector words (pausemenu.h) */
     virtual void Hide();                /* 50: JobBlot_Update (when every task is complete), bevy_jobs_restart_current; PauseMenu_Update hides a page's blot */
     /* 0x50 */ s32 field_0x50;          /* LoadBlotFromBrx: LoadMovieDictionary writes it */
-    /* 0x54 */ s32 field_0x54;          /* the same */
+    /* 0x54 */ MOVIECHAR *achar;        /* character dictionary, written by LoadMovieDictionary */
     /* 0x58 */ s32 blots;               /* SetBlotBlots' state: LoadBlotFromBrx sets 0 (streamed) or 1 (movie); Blot_Show, bevy_jobs_restart_current test 2 */
     /* 0x5C */ f32 time;                /* bevy_jobs_restart_current: the prompt waits 0.5 s after it */
     /* 0x60 */ s32 tagState;           /* reader: SetBlotBlots (the blot's own state setter) stores B_002BE538's tag */

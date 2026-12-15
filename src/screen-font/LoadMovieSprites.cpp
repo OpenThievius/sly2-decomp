@@ -4,9 +4,6 @@ struct SLOTHEAP;
 struct Bis;
 struct B4 { char b[4]; };
 struct M3 { QW r[3]; };
-/* the loader's own views of what a key holds (nothing else in the matched code reads them) */
-struct SPRITEPLACE { unsigned short a, b, c; short d; u8 unknown_0x8[0x8]; float m[6]; u8 unknown_0x28[0x8]; unsigned char e, f; u8 unknown_0x32[0x2]; int g; u8 unknown_0x38[0x8]; };
-struct SPRITEPAIR { int second; int first; };
 struct SPRITEACTION { unsigned kind; int arg; };
 extern "C" {
 unsigned short U16Read__18CBinaryInputStream(Bis *);
@@ -59,17 +56,17 @@ void LoadMovieSprites(BLOT *pblot, Bis *pbis, BLOT *pmovie)
                 pkey->aplace = (SPRITEPLACE *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pkey->cplace << 6, 0x12);
                 for (int iplace = 0; iplace < pkey->cplace; iplace++) {
                     SPRITEPLACE *pplace = pkey->aplace + iplace;
-                    pplace->a = U16Read__18CBinaryInputStream(pbis);
-                    pplace->b = U16Read__18CBinaryInputStream(pbis);
-                    pplace->c = U16Read__18CBinaryInputStream(pbis);
-                    pplace->d = S16Read__18CBinaryInputStream(pbis);
-                    pplace->e = U8Read__18CBinaryInputStream(pbis);
-                    pplace->f = U8Read__18CBinaryInputStream(pbis);
-                    pplace->g = S32Read__18CBinaryInputStream(pbis);
+                    pplace->idChar = U16Read__18CBinaryInputStream(pbis);
+                    pplace->islot = U16Read__18CBinaryInputStream(pbis);
+                    pplace->cmask = U16Read__18CBinaryInputStream(pbis);
+                    pplace->icolor = S16Read__18CBinaryInputStream(pbis);
+                    pplace->fTween = U8Read__18CBinaryInputStream(pbis);
+                    pplace->flag = U8Read__18CBinaryInputStream(pbis);
+                    pplace->idDepth = S32Read__18CBinaryInputStream(pbis);
                     M3 mat;
                     CBinaryInputStream_ReadMatrix(pbis, &mat);
                     M3 mat2 = mat;
-                    float *pf = pplace->m;
+                    float *pf = &pplace->xf.a;
                     pf[0] = ((float *)&mat2)[0];
                     pf[1] = ((float *)&mat2)[1];
                     pf[2] = ((float *)&mat2)[4];
@@ -84,8 +81,8 @@ void LoadMovieSprites(BLOT *pblot, Bis *pbis, BLOT *pmovie)
                     B4 first, second;
                     *(unsigned *)&first = U32Read__18CBinaryInputStream(pbis);
                     *(unsigned *)&second = U32Read__18CBinaryInputStream(pbis);
-                    *(B4 *)&ppair->first = first;
-                    *(B4 *)&ppair->second = second;
+                    *(B4 *)&ppair->add = first;
+                    *(B4 *)&ppair->mul = second;
                 }
                 pkey->cclear = U8Read__18CBinaryInputStream(pbis);
                 pkey->aclear = (u16 *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pkey->cclear << 1, 0x12);

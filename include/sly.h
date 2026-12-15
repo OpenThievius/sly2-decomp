@@ -133,7 +133,9 @@ struct SLY : JT {
     /* 0x1E10 */ u8 blendC[0x100]; /* PostSlyLoad: BuildPlainBlend's second argument, with the word at 0x1F10 */
     /* 0x1F10 */ void *field_0x1F10; /* PostSlyLoad: BuildPlainBlend's third argument with blendC (as field_0x14D0 with blendA,
                                         field_0x1BC0 with blendB); UpdateJtSurfaceWalk reads a word at its 0x78 */
-    u8 unknown_0x1F14[0x4C];
+    u8 unknown_0x1F14[0x4];
+    /* 0x1F18 */ struct LO *field_0x1F18; /* InsertTargetCandidate excludes this player target */
+    u8 unknown_0x1F1C[0x44];
     /* 0x1F60 */ f32 field_0x1F60[12]; /* PostSlyLoad: EnsureAsegBlendDynamic's blend for 4 segments (3 weights a segment) */
     /* 0x1F90 */ struct ASEGBL *field_0x1F90; /* PostSlyLoad: EnsureAsegBlendDynamic's blended segment for the blend at 0x1F60;
                                                  UpdateJtRide reblends it (ReblendAsegbl) */

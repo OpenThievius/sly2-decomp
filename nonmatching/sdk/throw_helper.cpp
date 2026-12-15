@@ -1,28 +1,29 @@
+#include "types.h"
 extern "C" {
 struct frame_state {
     char pad0[4];
-    int *ehPointer;
+    s32 *ehPointer;
     char pad1[0x29A - 8];
-    unsigned short retaddrColumn;
+    u16 retaddrColumn;
     char saved[0x4F];
 } __attribute__((aligned(8)));
 struct eh_context {
-    int handlerLabel;
-    int pad4;
-    int ehInfoValue;
-    int tableIndex;
+    s32 handlerLabel;
+    s32 pad4;
+    s32 ehInfoValue;
+    s32 tableIndex;
 };
 void __terminate(void);
 void __unwinding_cleanup(void);
 void copy_reg(int, frame_state *);
 int find_exception_handler(int, int *, int, int, int *);
-long *get_reg_addr(unsigned short, frame_state *, frame_state *);
+s64 *get_reg_addr(u16, frame_state *, frame_state *);
 frame_state *next_stack_level(int, frame_state *, frame_state *);
 int old_find_exception_handler(int, int *);
 static inline int getReturnAddress(frame_state *udata, frame_state *subUdata) {
     return (int)*get_reg_addr(udata->retaddrColumn, udata, subUdata);
 }
-int throw_helper(eh_context *eh, int pc, frame_state *myUdata, frame_state **udataPointer) {
+s32 throw_helper(eh_context *eh, s32 pc, frame_state *myUdata, frame_state **udataPointer) {
     frame_state *udata = *udataPointer;
     frame_state ustruct;
     frame_state *subUdata = &ustruct;
@@ -60,15 +61,13 @@ int throw_helper(eh_context *eh, int pc, frame_state *myUdata, frame_state **uda
             handler = old_find_exception_handler(pc, udata->ehPointer);
         }
         if (handler) {
-            if (cleanup) {
-                if (!savedState) {
-                    savedUstruct = *udata;
-                    handlerPointer = handler;
-                    pcPointer = pc;
-                    savedState = 1;
-                    onlyCleanup = 1;
-                }
-            } else {
+            if (cleanup && !savedState) {
+                savedUstruct = *udata;
+                handlerPointer = handler;
+                pcPointer = pc;
+                savedState = 1;
+                onlyCleanup = 1;
+            } else if (!cleanup) {
                 onlyCleanup = 0;
                 break;
             }

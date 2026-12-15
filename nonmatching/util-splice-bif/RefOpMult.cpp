@@ -1,11 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-#include "cref.h"
+#include "timedcall.h"
+#include "clq.h"
 struct CFrame;
+struct MATRIX { QW row[4]; };
+CRef *CRef_SetMatrixPtr(CRef *, MATRIX *);
 /* a list cell of Splice: the argument after the first is held at +8, the next cell at +0x10 */
-struct CPair { int m_cref; int m_unknown4; CRef m_ref; CPair *m_ppairNext; };
-struct LM { float gMin; float gMax; };
 union VU_SCALE { QW q; VECTOR v; };
 struct VU_FLOAT { QW m_q; VU_FLOAT(float g); };
 struct VU_VECTOR { QW m_q; VU_VECTOR(const VECTOR &vector); };
@@ -14,7 +16,6 @@ MATRIX4 operator*(const MATRIX4 &matrixLeft, const MATRIX4 &matrixRight);
 extern "C" {
 CRef *SetF32__4CReff(CRef *pref, float g);
 CRef *CRef_SetVector(CRef *pref, QW vector);
-CRef *CRef_SetMatrixPtr(CRef *pref);
 CRef *CRef_RefClone(CRef *pref, CRef *ref, CFrame *pframe, unsigned long ulArg);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *pvector, VU_VECTOR vuv);
 }
@@ -74,8 +75,8 @@ CRef RefOpMult(int cref, CRef *aref)
     CPair *ppair = 0;
     if (aref[1].m_tagk != 0)
         ppair = aref[1].m_tag.m_ppair;
-    for (; ppair != 0; ppair = ppair->m_ppairNext) {
-        CRef *prefArg = &ppair->m_ref;
+    for (; ppair != 0; ppair = ppair->next) {
+        CRef *prefArg = &ppair->ref;
         switch (ref.m_tagk) {
         case TAGK_F32:
             switch (prefArg->m_tagk) {
@@ -102,7 +103,7 @@ CRef RefOpMult(int cref, CRef *aref)
                 float *pgDst = &matrix.mat[0][0];
                 for (int i = 0; i < 16; i++)
                     pgDst[i] = gScale * pgSrc[i];
-                CRef_SetMatrixPtr(&ref);
+                CRef_SetMatrixPtr(&ref, (MATRIX *)&matrix);
                 break;
             }
             case TAGK_Clq: {
@@ -132,7 +133,7 @@ CRef RefOpMult(int cref, CRef *aref)
                 MultiplyVector(ref.m_tag.m_pvector, VectorFromFloat((float)prefArg->m_tag.m_n));
                 break;
             case TAGK_F32:
-                MultiplyVector(ref.m_tag.m_pvector, VectorFromWord(*(u32 *)&prefArg->m_tag.m_g));
+                MultiplyVector(ref.m_tag.m_pvector, VectorHolderFromMemory(prefArg->m_tag.m_g).m_q);
                 break;
             }
             break;

@@ -2121,6 +2121,7 @@ address	name	size	file	whole_file	symbol	layer
 0X15AD48	ConvertEmitoPosVec__FP5EMITOP6VECTORT1	240	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ConvertEmitoPosVec__FP5EMITOP6VECTORT1	engine
 0X15AE38	CalculateEmitvx__FiP2LMiP6EMITVX	208	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	CalculateEmitvx	engine
 0X15AF08	ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4	444	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4	engine
+0X15B0C8	ChooseEmitvVelocityAge__FP5EMITVP6EMITVXP5EMITOiP6VECTORN24PfT7	228	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ChooseEmitvVelocityAge__FP5EMITVP6EMITVXP5EMITOiP6VECTORN24PfT7	engine
 0X15B1B0	EmitRips__FP5EMITBP5EMITGiP6VECTORT3PfT5	632	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	EmitRips	engine
 0X15BD20	EmitParticles__FiP5EMITBP5EMITG	264	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	EmitParticles	engine
 0X15BE28	EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO	272	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO	engine
@@ -2917,6 +2918,7 @@ address	name	size	file	whole_file	symbol	layer
 0X19DDF0	StaticInit_Steppipe	32	cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp	cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp	StaticInit_Steppipe	game
 0X19DE10	InitJtPipe	72	cnvo-steppipe/InitJtPipe.cpp			game
 0X19DE58	PostJtLoadPipe	280	cnvo-steppipe/PostJtLoadPipe.cpp			game
+0X19DF70	PresetJtAccelPipe__FP2JT	416	steppipe/PresetJtAccelPipe__FP2JT.cpp			game
 0X19E110	bevy_player_p14_19e110	204	new_19e110/bevy_player_p14_19e110.cpp			game
 0X19E950	func_0019E950	116	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	func_0019E950	game
 0X19E9C8	func_0019E9C8	12	new_19e110/new_19e110_19e950.cpp	new_19e110/new_19e110_19e950.cpp	func_0019E9C8	game

@@ -7,6 +7,7 @@
 #define SLY2_DZG_H
 #include "types.h"
 #include "dl.h"
+#include "xp.h"
 
 struct DZ {
     /* 0x00 */ s32 dzk;        /* SolveDzgPrefilled (dl-dzg), SolveDzg: 1 moves it from the uncategorised list to the positive one */
@@ -16,11 +17,20 @@ struct DZ {
     /* 0x10 */ f32 sf;         /* SolveDzgPrefilled and SolveDzg pick the uncategorised one with the most negative; ClearDzgSolution clears it; EnforceDzgDz moves it */
     /* 0x14 */ f32 db;         /* EnforceDzgDz: the change of sf per unit step */
     /* 0x18 */ f32 *row;       /* its row of the matrix (SolveInequalities fills it); SolveDzg: null means FillDzgDz has not run for the row */
-    u8 unknown_0x1C[4];
+    /* 0x1C */ DZ *pother; /* SolveDzgFric links the two inequalities here */
     /* 0x20 */ union {
         DLE dle;                /* the entry in one of the DZG's lists */
         struct { DZ *next; DZ *prev; };
     };
+};
+
+/* A contact's two sides and the directions for each solver inequality. */
+struct DZCONTACT {
+    XPD axpd[2];
+    /* 0x40 */ QW direction; /* SolveDzgFric stores the unit friction direction */
+    /* 0x50 */ XP *pxp;      /* the contact this entry constrains */
+    /* 0x54 */ QW *adirection;
+    u8 unknown_0x58[8];
 };
 
 struct DZG {

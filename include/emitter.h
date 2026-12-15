@@ -8,10 +8,20 @@
 #define SLY2_EMITTER_H
 #include "types.h"
 #include "sly2.h"
+#include "lm.h"
 
 struct LO;
 struct EMITMESH;
 struct XFR;
+
+/* EMITDV, the transform acceleration embedded in a BLIPG (CalculateEmitdvMatrix). */
+struct EMITDV {
+    /* 0x00 */ f32 acc[3];
+    /* 0x0C */ f32 unknown_0xC;
+    /* 0x10 */ QW axis;
+    /* 0x20 */ f32 swCurl;
+    /* 0x24 */ f32 damp;
+};
 
 /* One parameter block of an EMITB, 16-byte aligned: a kind word, then the payload at +0x30 (the func_002596F8 family returns
    &payload when the kind matches). */
@@ -38,12 +48,45 @@ struct EMITPARAMS {
     };
     /* 0x20 */ struct VECTOR vecScale; /* EMITB 0xE0: FireExplsExplso scales it for a blip-kind block (EmitRips reads the rip kind's words at 0x24
                                           and 0x28 through its own view: one reader) */
-    /* 0x30 */ s32 payload;     /* EMITB 0xF0: PostFlyingEmit and PostRemitEmit read its first word */
-    /* 0x34 */ f32 field_0x34;  /* EMITB 0xF4: PostRemitEmit */
-    u8 unknown_0x38[0x8];
+    union {
+        /* EMITB 0xF0: PostFlyingEmit and PostRemitEmit read its first word. */
+        s32 payload;
+        f32 payloadFloat; /* SetBlipgEmitb reads the word as a float. */
+    };
+    union {
+        /* EMITB 0xF4: PostRemitEmit and EmitBlips read the word. */
+        f32 field_0x34;
+        s32 field_0x34Word;
+    };
+    union {
+        /* EMITB 0xF8 and 0xFC: EmitBlips draws the particle angle from this range. */
+        struct { f32 min; f32 max; } blipAngle;
+        u8 unknown_0x38[0x8];
+    };
 } __attribute__((aligned(16)));
 
-struct EMITV { QW q[7]; };    /* 0x70 bytes: EMITB 0x50, copied as one block by InitEmitb and EmitRipsSphere */
+struct EMITV {
+    union {
+    QW q[7];
+    struct {
+        u8 unknown_0x00[8];
+        f32 field_0x08; /* SetBlipgEmitb tests this alongside field_0x30. */
+        f32 speed; /* ChooseEmitvVelocityAge passes this to ChooseEmitVelocity. */
+        QW direction;
+        u8 unknown_0x20[0x10];
+        f32 field_0x30;
+        u8 unknown_0x34[4];
+        f32 spread; /* ChooseEmitvVelocityAge passes this to ChooseEmitVelocity. */
+        f32 duration; /* SetBlipgEmitb uses this to scale the curves. */
+        u8 unknown_0x40[8];
+        struct LM skip; /* ChooseEmitvVelocityAge samples this range. */
+        struct LM birth; /* ChooseEmitvVelocityAge samples this range. */
+        u8 unknown_0x58[8];
+        f32 rate[3];
+        u8 unknown_0x6C[4];
+    } fields;
+    };
+}; /* 0x70 bytes, copied as one block by InitEmitb and EmitRipsSphere */
 struct EMITRIP { QW q[4]; };  /* 0x40 bytes: EMITB 0xC0, the params block copied by EmitRipsSphere */
 struct EMITBBOX { f32 minX, minY, minZ, minW, maxX, maxY, maxZ, maxW; };
 

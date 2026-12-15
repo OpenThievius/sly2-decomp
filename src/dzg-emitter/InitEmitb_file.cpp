@@ -632,7 +632,7 @@ void ConvertEmitoPosVec__FP5EMITOP6VECTORT1(EMITO *pemit, VECTOR *ppos, VECTOR *
     }
 }
 
-struct LM { float lo; float hi; };
+
 
 struct EMITVX { int perRing; float tiltStep; float panStep; float tiltMin; float panMin; };
 
@@ -647,16 +647,16 @@ void CalculateEmitvx(int cParticlePerRing, LM *plm, int cParticle, EMITVX *pemit
     int perRing = pemitvx->perRing;
     int last = cParticle - 1;
     int rings = (last + perRing) / perRing;
-    float tilt = RadNormalize(plm->hi - plm->lo) / (float)rings;
+    float tilt = RadNormalize(plm->gMax - plm->gMin) / (float)rings;
     pemitvx->panStep = 6.2831855f / (float)pemitvx->perRing;
     pemitvx->tiltStep = tilt;
-    pemitvx->tiltMin = plm->lo + tilt * 0.5f;
+    pemitvx->tiltMin = plm->gMin + tilt * 0.5f;
     pemitvx->panMin = GRandInRange(0.0f, 6.2831855f);
 }
 
 struct EMITVX_15AF08 { int cpos; float gStepX; float gStepY; float gBaseX; float gBaseY; };
 
-struct LM_15AF08 { float gMin; float gMax; };
+
 
 extern "C" float RadNormalize__Ff_15AF08(float);
 
@@ -668,7 +668,7 @@ extern QW g_2a2da0;
 
 extern QW g_2a2db0;
 
-void ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4(EMITVX_15AF08 *pemitvx, float gSpread, float gSpeed, LM_15AF08 *plm, QW *pvecDirection, int ipos, QW *pvecOut)
+void ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4(EMITVX_15AF08 *pemitvx, float gSpread, float gSpeed, LM *plm, QW *pvecDirection, int ipos, QW *pvecOut)
 {
     union VU_SCALE sphere;
     QW basis[2];
@@ -692,7 +692,28 @@ void ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4(EMITVX_15AF08 *pemitvx, floa
     *pvecOut = TransformVector(sphere.q, basis[0], basis[1], direction[0]);
 }
 
-INCLUDE_ASM(0X15B0C8);
+struct EMITVX;
+
+struct EMITVX_15AF08;
+
+void ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4(EMITVX_15AF08 *, float, float, LM *, QW *, int, QW *);
+
+void ChooseEmitvVelocityAge(EMITV *pemitv, EMITVX *pemitvx, EMITO *pemitb, int iParticle,
+                           VECTOR *ppos, VECTOR *pnormal, VECTOR *pv, float *ptCreated, float *ptDestroy)
+{
+    ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4((EMITVX_15AF08 *)pemitvx, pemitv->fields.spread, pemitv->fields.speed,
+                                               (LM *)pemitv, (QW *)pnormal, iParticle, (QW *)pv);
+    float tNow = g_2dded0.t;
+    float dtBirth = GRandInRange(pemitv->fields.birth.gMin, pemitv->fields.birth.gMax);
+    *ptCreated = tNow - dtBirth;
+    *ptDestroy = (tNow - dtBirth) + pemitv->fields.duration;
+    float dtSkip = GRandInRange(pemitv->fields.skip.gMin, pemitv->fields.skip.gMax);
+    union VU_SCALE { QW q; VECTOR v; } scale;
+    if (dtSkip != 0.0f) {
+        scale.q = VectorFromFloat(dtSkip);
+        *(QW *)ppos = ScaleAddX(*(QW *)ppos, *(QW *)pv, scale.q);
+    }
+}
 
 struct MAT3_15B1B0 { QW r0, r1, r2; };
 

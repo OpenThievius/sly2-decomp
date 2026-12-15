@@ -28,6 +28,24 @@ struct AFFINE2D {
     f32 unknown_0x1C;
 } __attribute__((aligned(16)));
 
+/* A placement and a colour pair read by LoadMovieSprites. */
+struct SPRITEPLACE {
+    u16 idChar, islot, cmask;
+    s16 icolor;
+    u8 unknown_0x8[8];
+    AFFINE2D xf;
+    u8 fTween, flag;
+    u8 unknown_0x32[2];
+    s32 idDepth;
+    u8 unknown_0x38[8];
+};
+struct SPRITEPAIR { RGBA mul, add; };
+#if defined(__mips__)
+typedef char check_SPRITEPLACE_size[(sizeof(SPRITEPLACE) == 0x40) ? 1 : -1];
+typedef char check_SPRITEPLACE_xf[((unsigned int)&((SPRITEPLACE *)0)->xf == 0x10) ? 1 : -1];
+typedef char check_SPRITEPAIR_size[(sizeof(SPRITEPAIR) == 8) ? 1 : -1];
+#endif
+
 /* one key of a label: its actions (func_002190F8 pauses the instance on action 7) */
 struct SPRITEKEY {
     /* 0x00 */ f32 t;               /* the key's time: AdvanceSpriteInstance, LoadMovieSprites (UpdateSpriteInstance reads it through its own view) */
@@ -36,7 +54,7 @@ struct SPRITEKEY {
     /* 0x06 */ u8 cclear;           /* the slots the key clears: ClearSpriteKeySlots, LoadMovieSprites (two readers agree) */
     /* 0x07 */ u8 caction;
     /* 0x08 */ u8 *aaction;
-    /* 0x0C */ struct SPRITEPLACE *aplace; /* LoadMovieSprites: cplace 0x40-byte places (SPRITEPLACE is defined there) */
+    /* 0x0C */ struct SPRITEPLACE *aplace; /* LoadMovieSprites: cplace 0x40-byte places */
     /* 0x10 */ struct SPRITEPAIR *apair; /* LoadMovieSprites: cpair 8-byte pairs */
     /* 0x14 */ u16 *aclear;         /* the indices of the slots it clears: ClearSpriteKeySlots, LoadMovieSprites (cclear halfwords) */
     /* 0x18 */ u8 cactionRec;       /* LoadMovieSprites: the number of 8-byte {kind, argument} records at aactionRec */
@@ -61,10 +79,9 @@ struct SPRITELABEL {
 
 /* a movie character (the dictionary of LoadMovieDictionary keeps them 0x40 bytes apart); a slot's pchar points at one. Readers of the fields:
    type: FGetSpriteSlotTransform, FStartSpriteLabelInstance, func_00215730, func_002158C0, func_00215960 (DrawMovieCharacter and
-   func_00215850 read it as `kind`); pblot: func_00215730, func_002158C0, func_00215960; id: the four first ones (a sprite index for type 4, an
-   object id for type 6); pwindow: func_00215730 sets it (func_001BEB28's window), func_002158C0 reads its pcamobj and clears it. */
+   func_00215850 read it as `kind`); pblot: func_00215730, func_002158C0, func_00215960; id: an object id for type 6; pwindow: func_00215730 sets it (func_001BEB28's window), func_002158C0 reads its pcamobj and clears it. */
 struct MOVIECHAR {
-    u8 unknown_0x0[4];
+    s32 idChar;
     /* 0x04 */ s32 type;            /* 4: a sprite, 6: a rog-path object, 1, 3, 7: drawn through the slot's list */
     /* 0x08 */ BLOT *pblot;
     u8 unknown_0xC[4];

@@ -1,90 +1,61 @@
-#include "m2c_macros.h"
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "goals.h"
+#include "stepguard.h"
+#include "ps2inline.h"
+#include "vu0inline.h"
 extern "C" {
-
-M2C_UNK ConvertAloPos(s32, M2C_UNK, s128);          /* extern */
-s128 PosLoWorld(s32);                               /* extern */
-M2C_UNK SetGoalTarget(s32, void *, s128);           /* extern */
-M2C_UNK func_0017C928(void *, M2C_UNK);             /* extern */
-M2C_UNK func_001EEF98();                            /* extern */
-s32 func_001EF0A8(void *);                          /* extern */
-s32 func_00209098(s32);                             /* extern */
-M2C_UNK func_002562A8(void *);                      /* extern */
-
-void func_0017C6D0(void *arg0) {
-    char sp[0x40];
-    s128 sp20;
-    f32 temp_v0;
-    s32 temp_s2;
-
-    func_001EEF98();
-    sp20 = PosLoWorld(M2C_FIELD(arg0, s32 *, 0x30));
-    PosLoWorld(M2C_FIELD(arg0, s32 *, 0x10));
-    M2C_ERROR(/* unknown instruction: qmtc2.ni $v0, $vf3 */);
-    M2C_ERROR(/* unknown instruction: lqc2 $vf2, 0x20($sp) */);
-    M2C_ERROR(/* unknown instruction: vsub.xyzw $vf1, $vf2, $vf3 */);
-    M2C_ERROR(/* unknown instruction: vmul.xy $vf1, $vf1, $vf1 */);
-    M2C_ERROR(/* unknown instruction: vaddy.x $vf1, $vf1, $vf1y */);
-    M2C_ERROR(/* unknown instruction: vwaitq */);
-    M2C_ERROR(/* unknown instruction: vaddq.x $vf1, $vf0, $q */);
-    temp_v0 = M2C_ERROR(/* unknown instruction: qmfc2.ni $v0, $vf1 */);
-loop_25:
-    if (func_001EF0A8(arg0) == 0) {
-        temp_s2 = M2C_FIELD(arg0, s32 *, 0x50);
-        switch (temp_s2) {                          /* irregular */
-        case 0:
-            if (func_00209098(M2C_FIELD(arg0, s32 *, 0x10)) == 0) {
-                if (!(temp_v0 > 1000.0f)) {
-                    M2C_ERROR(/* unknown instruction: lqc2 $vf1, 0x60($s1) */);
-                    M2C_ERROR(/* unknown instruction: lqc2 $vf2, 0x20($sp) */);
-                    M2C_ERROR(/* unknown instruction: vsub.xyzw $vf1, $vf1, $vf2 */);
-                    M2C_ERROR(/* unknown instruction: vmul.xy $vf1, $vf1, $vf1 */);
-                    M2C_ERROR(/* unknown instruction: vaddy.x $vf1, $vf1, $vf1y */);
-                    M2C_ERROR(/* unknown instruction: vwaitq */);
-                    M2C_ERROR(/* unknown instruction: vaddq.x $vf1, $vf0, $q */);
-                    if (M2C_ERROR(/* unknown instruction: qmfc2.ni $v0, $vf1 */) > 250.0f) {
-                        M2C_FIELD(arg0, s128 *, 0x60) = (s128) M2C_ERROR(/* unknown instruction: qmfc2.ni $v0, $vf2 */);
-                        ConvertAloPos(M2C_FIELD(arg0, s32 *, 0x30), 0, M2C_FIELD(arg0, s128 *, 0x40));
-                        func_002562A8(sp);
-                        SetGoalTarget(M2C_FIELD(arg0, s32 *, 0x18), sp, M2C_ERROR(/* unknown instruction: por $s0, $zero, $v0 */));
-                    }
-                } else {
-                    func_0017C928(arg0, 1);
-                }
-            } else {
-block_15:
-                func_0017C928(arg0, 2);
-            }
-            break;
-        case 1:
-            if (func_00209098(M2C_FIELD(arg0, s32 *, 0x10)) != 0) {
-                goto block_15;
-            }
-            if (!(temp_v0 < 700.0f)) {
-                M2C_ERROR(/* unknown instruction: lqc2 $vf1, 0x60($s1) */);
-                M2C_ERROR(/* unknown instruction: lqc2 $vf2, 0x20($sp) */);
-                M2C_ERROR(/* unknown instruction: vsub.xyzw $vf1, $vf1, $vf2 */);
-                M2C_ERROR(/* unknown instruction: vmul.xy $vf1, $vf1, $vf1 */);
-                M2C_ERROR(/* unknown instruction: vaddy.x $vf1, $vf1, $vf1y */);
-                M2C_ERROR(/* unknown instruction: vwaitq */);
-                M2C_ERROR(/* unknown instruction: vaddq.x $vf1, $vf0, $q */);
-                if (M2C_ERROR(/* unknown instruction: qmfc2.ni $v0, $vf1 */) > 250.0f) {
-                    M2C_FIELD(arg0, s128 *, 0x60) = (s128) M2C_ERROR(/* unknown instruction: qmfc2.ni $v0, $vf2 */);
-                    func_002562A8(sp);
-                    SetGoalTarget(M2C_FIELD(arg0, s32 *, 0x18), sp, sp20);
-                }
-            } else {
-                func_0017C928(arg0, 0);
-            }
-            break;
-        case 2:
-            if (func_00209098(M2C_FIELD(arg0, s32 *, 0x10)) == 0) {
-                func_0017C928(arg0, 0);
-            }
-            break;
-        }
-        if (temp_s2 != M2C_FIELD(arg0, s32 *, 0x50)) {
-            goto loop_25;
-        }
-    }
+void func_001EEF98(GOAL *);
+int func_001EF0A8(GOAL *);
+int func_00209098(STEPGUARD *);
+void func_0017C928(GOALGOTOTARGET *, int);
+QW PosLoWorld(LO *);
+QW ConvertAloPos(void *, void *, QW);
+void func_002562A8(GOALTARGET *);
+void SetGoalTarget(GOALGOTO *, GOALTARGET *);
 }
+extern "C" void func_0017C6D0(GOALGOTOTARGET *goal)
+{
+    func_001EEF98(goal);
+    QW target = PosLoWorld(goal->ptarget);
+    QW actor = PosLoWorld(goal->pstep);
+    float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(target, actor))));
+    while (!func_001EF0A8(goal)) {
+        int state = goal->state;
+        if (state == 0) {
+            if (func_00209098((STEPGUARD *)goal->pstep)) {
+                func_0017C928(goal, 2);
+            } else if (distance > 1000.0f) {
+                func_0017C928(goal, 1);
+            } else {
+                float drift = LaneX(SqrtX(SquaredLengthXy(VectorSub(goal->pos, target))));
+                if (drift > 250.0f) {
+                    goal->pos = ConvertAloPos(goal->ptarget, 0, goal->offset);
+                    GOALTARGET dest;
+                    func_002562A8(&dest);
+                    dest.pos = target;
+                    SetGoalTarget((GOALGOTO *)goal->pgoalChild, &dest);
+                }
+            }
+        } else if (state == 1) {
+            if (func_00209098((STEPGUARD *)goal->pstep)) {
+                func_0017C928(goal, 2);
+            } else if (distance < 700.0f) {
+                func_0017C928(goal, 0);
+            } else {
+                float drift = LaneX(SqrtX(SquaredLengthXy(VectorSub(goal->pos, target))));
+                if (drift > 250.0f) {
+                    goal->pos = target;
+                    GOALTARGET dest;
+                    func_002562A8(&dest);
+                    dest.pos = target;
+                    SetGoalTarget((GOALGOTO *)goal->pgoalChild, &dest);
+                }
+            }
+        } else if (state == 2) {
+            if (!func_00209098((STEPGUARD *)goal->pstep))
+                func_0017C928(goal, 0);
+        }
+        if (state == goal->state)
+            break;
+    }
 }

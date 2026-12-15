@@ -84,13 +84,16 @@ struct SLOTHEAP {
 /* The target interface a candidate of the player's target list points at: its label id at 0x14 and its vtable at 0x20
    (UpdateSwTargetList). */
 struct TGTDEF {
-    u8 unknown_0x0[0x14];
+    /* 0x00 */ u8 unknown_0x0[0x10];
+    /* 0x10 */ s32 priority; /* InsertTargetCandidate orders candidates by this word */
     /* 0x14 */ s32 idLabel;
-    u8 unknown_0x18[0x8];
+    /* 0x18 */ s32 group; /* InsertTargetCandidate replaces an existing candidate from the same nonzero group */
+    /* 0x1C */ u32 grfTarget; /* InsertTargetCandidate filters candidates against JT::field_0x1000 */
     /* 0x20: the vtable pointer */
     virtual int FGetWrapRange(float *prange);   /* 1: two floats, the low and the high end */
-    virtual void Slot2();
+    virtual void GetParam(struct JT *pjt, float *pu); /* 2: InsertTargetCandidate gets this target's parameter */
     virtual void GetIndicatorPos(struct JT *pjt, QW *ppos, int grf, float s); /* 3 */
+    virtual void AdjustDistance(float *pdistance); /* 4: AttachPt's target interface adjusts InsertTargetCandidate's distance */
 };
 
 /* A candidate of the player's target list, 0x30 bytes: the world keeps four (atgt, from 0x4680) and UpdateSwTargetList merges

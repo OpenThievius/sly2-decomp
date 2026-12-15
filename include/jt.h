@@ -97,7 +97,11 @@ struct JT : STEP {
     /* 0x2F0 */ s32 fJmpStarted; /* JMP::fStarted: the jump's own functions */
     u8 unknown_0x2F4[0xC];
     /* 0x300 */ s32 field_0x300; /* JMP::field_0x40: the jump's update tests 3; func_00141968 sets 3 */
-    u8 unknown_0x304[0x84];
+    u8 unknown_0x304[0x2C];
+    /* 0x330 */ s32 field_0x330; /* func_00145DB0: a leader with this set cannot be followed */
+    u8 unknown_0x334[0x48];
+    /* 0x37C */ struct LO *field_0x37C; /* InsertTargetCandidate excludes this object from the target list */
+    u8 unknown_0x380[0x8];
     /* 0x388 */ struct EDGESO *psoJmpEdge; /* JMP::psoEdge */
     u8 unknown_0x38C[0x4];
     /* 0x390 */ QW posJmpEdge; /* JMP::posEdge */
@@ -129,7 +133,7 @@ struct JT : STEP {
     /* 0x4CC */ s32 field_0x4CC; /* func_0018A428 (Sly slot 50) */
     u8 unknown_0x4D0[0x4];
     /* 0x4D4 */ struct ATTACHEDOBJ *field_0x4D4; /* in the attachment: AdjustSlyNewXp (Sly slot 55) tests its word at 0x1BC; the object's class is not recovered */
-    /* 0x4D8 */ s32 imemberAttach; /* ATTACH::imember: StartAttach; func_001942F0 passes it to AddSafePointOnMember */
+    /* 0x4D8 */ void *imemberAttach; /* StartAttach: target-list member or jump-attach record; InsertTargetCandidate reads its group */
     u8 unknown_0x4DC[0x4];
     /* 0x4E0 */ f32 valueAttach; /* ATTACH::value: func_001942F0 passes it to AddSafePointOnMember; MatchJtXmgRail reads it as the arc length on the rail (two readers) */
     u8 unknown_0x4E4[0x10];
@@ -229,7 +233,7 @@ struct JT : STEP {
     /* 0xF50 */ s32 field_0xF50; /* in the pipe state InitJt starts at 0xF50: func_00141588 (97); func_0018A428 */
     /* 0xF54 */ s32 field_0xF54; /* func_00141588 (97); func_0018A428 */
     /* 0xF58 */ f32 tPipeState; /* JTPIPE::tState */
-    u8 unknown_0xF5C[0x4];
+    /* 0xF5C */ struct LO *field_0xF5C; /* InsertTargetCandidate excludes this object from the target list */
     /* 0xF60 */ f32 sPipe; /* the arc length along the pipe's curve (0xF5C, whose type the readers do not agree on): UpdateJmpBodyState
                               (StartJmpDirectionAseg_file) stores the jump's field_0x14 before SetMode(8); UpdateSeqnodeVjoy and FSeqnodeRecordDone
                               (AddJsgContext_file, PLAYERJT::sPipe) read it (name: c8, from those readers) */

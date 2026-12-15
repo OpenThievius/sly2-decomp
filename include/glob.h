@@ -1,0 +1,55 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Records used while loading a glob and its indexed geometry. */
+#ifndef SLY2_GLOB_H
+#define SLY2_GLOB_H
+#include "lo.h"
+
+struct GLOBREC {
+    /* 0x00 */ char c0;
+    /* 0x01 */ s8 cweight;
+    u8 unknown_0x2;
+    /* 0x03 */ char type;
+    /* 0x04 */ f32 f4;
+    u8 unknown_0x8[4];
+    /* 0x0C */ s32 base;
+    /* 0x10 */ u32 dma;
+};
+
+struct GLOBWEIGHT {
+    /* 0x00 */ s32 field_0x0; /* indexed loader reads a word from the stream */
+    /* 0x04 */ s32 field_0x4;
+    /* 0x08 */ s32 field_0x8; /* indexed loader reads a signed halfword */
+    u8 unknown_0xC[0x44];
+};
+
+struct GLOBINFO {
+    /* 0x00 */ int n0;
+    /* 0x04 */ void *pxf;
+    u8 unknown_0x8[4];
+    unsigned type : 3;
+    unsigned c : 5;
+    unsigned pad8b : 2;
+    unsigned fHasF : 1;
+    unsigned fFlag : 1;
+    /* 0x10 */ u32 dma;
+    /* 0x14 */ s32 field_0x14;
+    /* 0x18 */ GLOBWEIGHT *aweight;
+    u8 unknown_0x1C[0xC];
+};
+
+struct GLOBLOADINFO {
+    f32 f0;
+    s32 field_0x4;
+    s32 field_0x8;
+};
+
+#if defined(__mips__)
+SLY2_SIZE_CHECK(GLOBREC, 0x14);
+SLY2_OFFSET_CHECK(GLOBREC, base, 0xC);
+SLY2_OFFSET_CHECK(GLOBREC, dma, 0x10);
+SLY2_SIZE_CHECK(GLOBWEIGHT, 0x50);
+SLY2_SIZE_CHECK(GLOBINFO, 0x28);
+SLY2_OFFSET_CHECK(GLOBINFO, dma, 0x10);
+SLY2_OFFSET_CHECK(GLOBINFO, aweight, 0x18);
+#endif
+#endif

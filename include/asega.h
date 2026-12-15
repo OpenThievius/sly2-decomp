@@ -69,7 +69,10 @@ struct ASEG : LO {
     /* 0x9C */ ASEGEVENT *aevent; /* ApplyAseg */
     /* 0xA0 */ s32 iea;        /* ApplyAseg: the handle's current event index */
     /* 0xA4 */ f32 *paea;     /* reader: ReblendAsegbl (a blend aseg keeps its event frames here and copies them, rescaled, from its events aseg) */
-    u8 unknown_0xA8[0x8];
+    union {
+        u8 unknown_0xA8[0x8];
+        s32 wordsA8[2]; /* EnsureAsegBlendDynamic copies both words with the event data. */
+    };
     /* 0xB0 */ s32 field_0xB0; /* PostAsegLoad passes it to its queued callback when it is not 0 */
 };
 
