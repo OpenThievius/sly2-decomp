@@ -336,7 +336,7 @@ address	name	size	file	score
 0X1F5510	ConstrFromCnstr	184	po-so/ConstrFromCnstr.c	44
 0X1F59A0	AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP	656	so_1f58f0/AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP.cpp	121
 0X1F5C30	AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f	480	so_1f58f0/AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f.c	124
-0X1F5E10	AccelSoTowardPosSpring	488	so_1f58f0/AccelSoTowardPosSpring.cpp	39
+0X1F5E10	AccelSoTowardPosSpring	488	so_1f58f0/AccelSoTowardPosSpring.cpp	30
 0X1F6068	CSo_Clone	1672	so_1f58f0/CSo_Clone.cpp	44
 0X1F6C08	EnsureSogeomLvo	752	so_1f58f0/EnsureSogeomLvo.cpp	41
 0X1F72F8	FPointInAloParts	280	so-sm/FPointInAloParts.c	77

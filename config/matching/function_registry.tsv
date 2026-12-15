@@ -4850,7 +4850,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1F5998	func_001F5998	8	matched	so/fun_001f5998.c	0				gap	game
 0x1F59A0	AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP	656	wall	so_1f58f0/AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP.cpp	121		vu	soft/tie		game
 0x1F5C30	AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f	480	draft	so_1f58f0/AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f.c	124		vu			game
-0x1F5E10	AccelSoTowardPosSpring	488	draft	so_1f58f0/AccelSoTowardPosSpring.cpp	39		vu			game
+0x1F5E10	AccelSoTowardPosSpring	488	draft	so_1f58f0/AccelSoTowardPosSpring.cpp	30		vu			game
 0x1F5FF8	func_001F5FF8	56	matched	so/fun_001f5ff8.cpp	0				identical	game
 0x1F6030	PpartFindAlo	56	matched	so/PpartFindAlo.cpp	0				identical	game
 0x1F6068	CSo_Clone	1672	draft	so_1f58f0/CSo_Clone.cpp	44					game
