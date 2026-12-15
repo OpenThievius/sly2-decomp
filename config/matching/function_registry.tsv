@@ -2025,7 +2025,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x14D8C0	SetResetFlag__FP2CM	24	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				identical	game
 0x14D8D8	bevy_camera_cm_14d8d8	32	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				identical	game
 0x14D8F8	CombineEyeLookAtProj	272	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
-0x14DA08	BuildFrustrum	360	draft	cm_14d478/BuildFrustrum.c	88		vu			game
+0x14DA08	BuildFrustrum	360	draft	cm_14d478/BuildFrustrum.cpp	17		vu			game
 0x14DB70	RecalcCmFrustrum__FP2CM	228	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
 0x14DC58	UpdateCmMat4	936	wall	cm_14d478/UpdateCmMat4.cpp	93		vu	soft/tie		game
 0x14E000	func_0014E000	120	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				identical	game
