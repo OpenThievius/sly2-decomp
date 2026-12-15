@@ -57,7 +57,6 @@ address	name	size	file	score
 0X13FB40	LoadSwObjectsFromBrx	728	new_13f888/LoadSwObjectsFromBrx.cpp	24
 0X140F90	HandleJtMessage	1528	new_13f888/HandleJtMessage.c	249
 0X1428D8	GetJtFocusScore	544	new_13f888/GetJtFocusScore.c	136
-0X1448F0	func_001448F0	216	new_13f888/fun_001448f0.c	36
 0X144BC8	GoalFollowCrvVjoy_FillVjoy	600	new_144b58/GoalFollowCrvVjoy_FillVjoy.c	119
 0X1457A8	func_001457A8	536	new_144b58/fun_001457a8.cpp	40
 0X145DB0	func_00145DB0	696	new_144b58/fun_00145db0.cpp	58
@@ -369,7 +368,6 @@ address	name	size	file	score
 0X205EB8	InitGuard	584	step-rwm/InitGuard.cpp	56
 0X206900	UpdateGuardSensor	1096	step-rwm/UpdateGuardSensor.cpp	26
 0X207690	RenderStepguardSelf	784	step-rwm/RenderStepguardSelf.cpp	111
-0X20A818	func_0020A818	400	rwm-steprun/fun_0020a818.cpp	26
 0X20B140	func_0020B140	208	rwm-steprun/fun_0020b140.cpp	9
 0X20B868	PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL	624	steprun/PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL.cpp	5
 0X20BB58	SetRunBlendU	176	steprun-stream/SetRunBlendU.c	39
@@ -378,7 +376,6 @@ address	name	size	file	score
 0X20C7E0	LoadDirAnimSet	360	steprun-stream/LoadDirAnimSet.c	71
 0X20E890	ExecuteSwLoadRequest	1840	new_20e040/ExecuteSwLoadRequest.cpp	12
 0X215F40	CMovieText_ClineWrap	408	font-break/CMovieText_ClineWrap.cpp	5
-0X2160D8	CMovieText_UpdateFont	240	font-break/CMovieText_UpdateFont.cpp	22
 0X216750	CMovieText_DrawGlyphs	1008	font-break/CMovieText_DrawGlyphs.cpp	2
 0X217058	EmitGlyphDma	576	font-break/EmitGlyphDma.cpp	27
 0X2174C8	DrawMovieShapeCharacter	792	font-break/DrawMovieShapeCharacter.cpp	32

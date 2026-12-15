@@ -51,7 +51,9 @@ extern "C" char B_002DEB30[];
 
 extern "C" char B_003DD490[];
 
-extern "C" float D_002BD2D0;
+extern "C" const float D_002BD2D0;
+
+extern "C" const float D_002BD2D8;
 
 extern "C" float D_002BD2D4;
 
@@ -115,7 +117,20 @@ extern "C" void func_00144640(Act_144640 *self) {
     }
 }
 
-INCLUDE_ASM(0X1448F0);
+/* the rescue anchor update: Act_144640's anchor point at 0x10, its distance at 0x20, its flag at 0x28 */
+void func_001448F0(Act_144640 *self, QW posNew) {
+    if (self->flag == 0) {
+        QW moved = SqrtX(SquaredLength(VectorSub(self->pos, posNew)));
+        int tooClose = LaneX(moved) < D_002BD2D8;
+        if (!tooClose) {
+            self->pos = posNew;
+            QW posJt = PosLoWorld(self->jt);
+            QW away = SqrtX(SquaredLength(VectorSub(posJt, self->pos)));
+            *(u32 *)&self->distance = VectorWordX(away);
+            self->tNext = g_2dded0.t + D_002BD2D0;
+        }
+    }
+}
 
 /* the vjoy part JT::PvVjoy() (Act_144640, the part func_00144640 updates): UpdateJt passes it to both; its flag is at 0x28 */
 s32 func_001449C8(Act_144640 *self) {
