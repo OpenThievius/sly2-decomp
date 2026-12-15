@@ -3036,7 +3036,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x186640	func_00186640	48	matched	binoc-joy/binoc_joy_186610.cpp	0				identical	game
 0x186670	LoadAloIkLimbs	432	matched	binoc-joy/binoc_joy_186610.cpp	0				same	game
 0x186820	RefreshAloIkLimbLengths	272	blocker	binoc-joy/RefreshAloIkLimbLengths.c	66	vu				game
-0x186930	InitIkLimb	288	draft	binoc-joy/InitIkLimb.c	52		vu			game
+0x186930	InitIkLimb	288	draft	binoc-joy/InitIkLimb.cpp	33		vu			game
 0x186A50	SolveIkLimb	1160	blocker	binoc-joy/SolveIkLimb.c	274	vu				game
 0x186ED8	StaticInitSlotheaps_186ed8	308	matched	binoc-joy/binoc_joy_186610.cpp	0				same	game
 0x187010	StaticInitSlotheaps_186ed8_thunk	32	matched	binoc-joy/binoc_joy_186610.cpp	0				same	game
