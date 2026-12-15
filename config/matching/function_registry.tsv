@@ -995,7 +995,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x11C500	FInvertMatrix__FiPfT1	1000	wall	mat/FInvertMatrix__FiPfT1.cpp	88			soft/tie		engine
 0x11C8E8	bevy_splice_bif_transpose	96	matched	jsg/FInvertMatrix3_file.cpp	0				identical	engine
 0x11C948	func_0011C948	8	blocker			remnant				engine
-0x11C950	SmoothMatrix	352	draft	util/SmoothMatrix.cpp	50		vu			engine
+0x11C950	SmoothMatrix	352	draft	util/SmoothMatrix.cpp	17		vu			engine
 0x11CAB0	GMaxAxisScale	160	blocker	util-alo/GMaxAxisScale.c	38	vu				engine
 0x11CB50	StaticInitSlotheaps_11cb50	308	matched	jsg/FInvertMatrix3_file.cpp	0				same	engine
 0x11CC88	func_0011CC88	32	matched	jsg/FInvertMatrix3_file.cpp	0				identical	engine
