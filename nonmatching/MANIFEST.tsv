@@ -433,7 +433,7 @@ address	name	size	file	score
 0X237740	func_00237740	952	sdk/fun_00237740.cpp	136
 0X237BD8	func_00237BD8	520	sdk/fun_00237bd8.cpp	67
 0X237EA8	func_00237EA8	656	sdk/fun_00237ea8.cpp	130
-0X238138	sceClose	376	sdk/sceClose.cpp	29
+0X238138	sceClose	376	sdk/sceClose.cpp	11
 0X2382B8	sceRead	624	sdk/sceRead.cpp	19
 0X238528	func_00238528	704	sdk/fun_00238528.cpp	94
 0X2387E8	sceIoctl	904	sdk/sceIoctl.cpp	148
