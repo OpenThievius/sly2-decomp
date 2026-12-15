@@ -219,7 +219,7 @@ address	name	size	file	score
 0X1A5FB8	func_001A5FB8	344	stepguard-jt/fun_001a5fb8.c	85
 0X1A6340	GetLoEulerDegrees	112	new_1a6290/GetLoEulerDegrees.c	22
 0X1A64E8	SetSoProperties	480	new_1a6290/SetSoProperties.cpp	50
-0X1A7050	ConvertLoMat	352	stepguard-sw/ConvertLoMat.cpp	45
+0X1A7050	ConvertLoMat	352	stepguard-sw/ConvertLoMat.cpp	64
 0X1A7630	func_001A7630	608	stepguard-sw/fun_001a7630.cpp	15
 0X1A7E60	RecalcSwXpPos	352	sw-mark/RecalcSwXpPos.cpp	20
 0X1A81F8	ClsgClipSoBspEdges	536	sw-mark/ClsgClipSoBspEdges.cpp	16

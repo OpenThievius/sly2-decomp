@@ -3420,7 +3420,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1A6EF8	func_001A6EF8	8	matched	light-stepguard/light_stepguard_1a53e0.cpp	0				gap	game
 0x1A6F00	ConvertAloPos	188	matched	light-stepguard/light_stepguard_1a53e0.cpp	0		vu		identical	game
 0x1A6FC0	bevy_camera_follow_track_heading_weight	144	matched	light-stepguard/light_stepguard_1a53e0.cpp	0		vu		same	game
-0x1A7050	ConvertLoMat	352	draft	stepguard-sw/ConvertLoMat.cpp	45		vu			game
+0x1A7050	ConvertLoMat	352	draft	stepguard-sw/ConvertLoMat.cpp	64		vu			game
 0x1A71B0	ConvertAloMat	288	matched	light-stepguard/light_stepguard_1a53e0.cpp	0				identical	game
 0x1A72D0	ConvertMatPos	120	matched	light-stepguard/light_stepguard_1a53e0.cpp	0		vu		identical	game
 0x1A7348	ConvertAloVec	104	matched	light-stepguard/light_stepguard_1a53e0.cpp	0		vu		identical	game
