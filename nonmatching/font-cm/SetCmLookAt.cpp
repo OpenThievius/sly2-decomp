@@ -1,28 +1,27 @@
-#include "sly2.h"
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "cm.h"
 #include "vu0inline.h"
-struct Cm { char pad[0x60]; QW row[3]; QW pos; };
-extern "C" {
-void DecomposeSphere(QW, float *, float *, int);
-void LoadRotateMatrixPanTilt(void *, float, float);
-void UpdateCmMat4(Cm *);
-void __as__6VECTORG9VU_VECTOR(void *, QW);
-void SetCmLookAt(Cm *pcm, float dradPan, float dradTilt, QW posEye, QW posTarget)
+#include "matrix3q.h"
+
+extern "C" void DecomposeSphere(QW, float *, float *, float *);
+extern "C" MATRIX3 *LoadRotateMatrixPanTilt(MATRIX3 *, float, float);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *, QW);
+extern "C" void UpdateCmMat4(CM *);
+
+extern "C" void SetCmLookAt(CM *pcm, float dPan, float dTilt, QW posEye, QW posTarget)
 {
-    QW mat[3];
-    float radPan;
-    float radTilt;
-    QW *prow = pcm->row;
-    QW diff = VectorSub(posTarget, posEye);
-    DecomposeSphere(diff, &radPan, &radTilt, 0);
-    LoadRotateMatrixPanTilt(mat, radPan + dradPan, radTilt + dradTilt);
-    __as__6VECTORG9VU_VECTOR(&pcm->pos, posEye);
-    pcm->row[0] = mat[0];
-    prow[1] = mat[1];
-    ((int *)&prow[1])[3] = 0;
-    prow[2] = mat[2];
-    ((int *)&prow[2])[3] = 0;
-    ((int *)&prow[0])[3] = 0;
-    ((float *)&prow[3])[3] = 1.0f;
+    MATRIX3Q mat;
+    float pan, tilt;
+    QW *rows = pcm->mat.row;
+    DecomposeSphere(VectorSub(posTarget, posEye), &pan, &tilt, 0);
+    LoadRotateMatrixPanTilt((MATRIX3 *)&mat, pan + dPan, tilt + dTilt);
+    __as__6VECTORG9VU_VECTOR(&rows[3], posEye);
+    rows[0] = mat.row[0];
+    rows[1] = mat.row[1];
+    rows[2] = mat.row[2];
+    ((float *)&rows[1])[3] = 0.0f;
+    ((float *)&rows[2])[3] = 0.0f;
+    ((float *)&rows[0])[3] = 0.0f;
+    ((float *)&rows[3])[3] = 1.0f;
     UpdateCmMat4(pcm);
-}
 }
