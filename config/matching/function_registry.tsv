@@ -2771,7 +2771,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x17AC90	GoalAnimLeap_Update	672	wall	hide-puffer/GoalAnimLeap_Update.cpp	9		vu	soft/tie		game
 0x17AF30	GoalAnimLeap_FHandleMessage	580	matched	hide-puffer/GoalAnimLeap_FHandleMessage.cpp	0				same	game
 0x17B178	GoalAnimLeap_Deactivate	48	matched	hide-puffer/GoalAnimLeap_Deactivate.cpp	0				same	game
-0x17B1A8	GoalAnimLeap_SetState	976	draft	hide-puffer/GoalAnimLeap_SetState.cpp	45		vu			game
+0x17B1A8	GoalAnimLeap_SetState	976	draft	hide-puffer/GoalAnimLeap_SetState.cpp	136		vu			game
 0x17B578	func_0017B578	24	matched	hide-puffer/fun_0017b578.cpp	0				identical	game
 0x17B590	func_0017B590	44	matched	hide-puffer/fun_0017b590.cpp	0				same	game
 0x17B5C0	func_0017B5C0	48	matched	hide-puffer/fun_0017b5c0.c	0				same	game

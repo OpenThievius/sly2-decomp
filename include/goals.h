@@ -309,12 +309,13 @@ GOAL_CLASS(GOALB0, GOAL, GOALB0_FIELDS)
 #define GOALGRAB_FIELDS \
     /* 0x50 */ s32 phase;           /* GoalGrab_Init writes -1, GoalAnimLeap_SetState; func_0017B578, GoalAnimLeap_FHandleMessage, func_00206380,
                                        GoalBrain_Update read it */ \
-    u8 unknown_0x54[0x4]; \
+    /* 0x54 */ f32 tPhase;          /* GoalAnimLeap_SetState records the current clock */ \
     /* 0x58 */ s32 chit;            /* GoalAnimLeap_FHandleMessage counts the hits; CHitClingingGuard returns it */ \
     /* 0x5C */ struct SO *psoHeld;  /* GoalBrain_SetCommand (command 7) sets it; func_00206380 compares its poxa; func_00208E70;
                                        GoalGrab_Activate hands it to func_00154038 */ \
     /* 0x60 */ s32 field_0x60;      /* func_001431D0 clears it (a function that gets the goal by class id) */ \
-    u8 unknown_0x64[0xC];
+    /* 0x64 */ struct ACTVAL *pact; /* GoalAnimLeap_SetState and func_0017ABC8 maintain the transform act */ \
+    u8 unknown_0x68[0x8];
 GOAL_CLASS(GOALGRAB, GOALANIM, GOALGRAB_FIELDS)
 
 /* 0xB2 (178), 0x50 bytes, no recovered name: Init func_0017B808, Activate func_0017B840, Deactivate func_0017B870, Update
