@@ -266,7 +266,7 @@ address	name	size	file	score
 0X1CA118	LO_SetCloneId	496	new_1c90d0/LO_SetCloneId.cpp	19
 0X1CAA60	ReleaseLease	896	new_1c90d0/ReleaseLease.cpp	13
 0X1CAEC8	PleaseAcquire	904	new_1c90d0/PleaseAcquire.cpp	45
-0X1CBBA8	func_001CBBA8	432	new_1c90d0/fun_001cbba8.c	99
+0X1CBBA8	func_001CBBA8	432	new_1c90d0/fun_001cbba8.cpp	75
 0X1CC5E8	func_001CC5E8	960	new_1c90d0/fun_001cc5e8.cpp	61
 0X1CCAC0	Carry_SetState	456	new_1c90d0/Carry_SetState.cpp	48
 0X1CCC88	func_001CCC88	1040	new_1c90d0/fun_001ccc88.c	226

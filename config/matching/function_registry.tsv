@@ -4073,7 +4073,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1CBA68	func_001CBA68	88	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	engine
 0x1CBAC0	func_001CBAC0	152	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	engine
 0x1CBB58	func_001CBB58	76	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0		vu		same	engine
-0x1CBBA8	func_001CBBA8	432	draft	new_1c90d0/fun_001cbba8.c	99		vu			engine
+0x1CBBA8	func_001CBBA8	432	draft	new_1c90d0/fun_001cbba8.cpp	75		vu			engine
 0x1CBD58	func_001CBD58	308	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	engine
 0x1CBE90	StaticInitPipeFile_thunk	32	matched	new_1c90d0/Pipe_AddLoGrfEntry_file.cpp	0				same	engine
 0x1CBEB0	func_001CBEB0	44	matched	new_1c90d0/new_1c90d0_1cbeb0.cpp	0				same	engine
