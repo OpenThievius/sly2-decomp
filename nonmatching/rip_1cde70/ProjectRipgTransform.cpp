@@ -4,15 +4,6 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 
-struct RIPGBOUNDS {
-    u8 unknown_0x0[0x154];
-    f32 dMargin;
-    u8 unknown_0x158[0x18];
-    QW boundsMin;
-    QW boundsMax;
-    u32 radius;
-    QW center;
-};
 union BOUNDSBOX { QW q[3]; float f[12]; };
 
 extern "C" void func_001F4B58(SO *);
@@ -22,7 +13,6 @@ extern "C" void ProjectRipgTransform(RIPG *pripg)
     DLI iterator;
     BOUNDSBOX box;
     VectorHolder half;
-    RIPGBOUNDS *pbounds = (RIPGBOUNDS *)pripg;
     PushDli(&iterator, &pripg->rips);
     float *plow = &box.f[0];
     float *phigh = &box.f[4];
@@ -40,7 +30,7 @@ extern "C" void ProjectRipgTransform(RIPG *pripg)
         box.q[0] = VectorMiniXyz(box.q[0], VectorMiniXyz(rip->pos, rip->posPrev));
         box.q[1] = VectorMaxXyz(box.q[1], VectorMaxXyz(rip->pos, rip->posPrev));
     }
-    float margin = pbounds->dMargin;
+    float margin = pripg->boundsMargin;
     if (margin != 0.0f) {
         box.f[10] = margin;
         box.f[9] = margin;
@@ -53,10 +43,10 @@ extern "C" void ProjectRipgTransform(RIPG *pripg)
         QW highValue = box.q[1];
         QW lowValue = box.q[0];
         QW center = BlendX(half.m_q, lowValue, half.m_q, highValue);
-        pbounds->boundsMin = lowValue;
-        pbounds->boundsMax = highValue;
-        pbounds->radius = VectorWordX(SqrtX(SquaredLength(VectorSub(center, highValue))));
-        pbounds->center = center;
+        pripg->boundsMin = lowValue;
+        pripg->boundsMax = highValue;
+        pripg->boundsRadius = VectorWordX(SqrtX(SquaredLength(VectorSub(center, highValue))));
+        pripg->boundsCenter = center;
         box.q[2] = center;
         func_001F4B58(pripg);
     }
