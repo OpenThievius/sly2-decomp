@@ -1619,7 +1619,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1383F0	SetAsegblIpasegDominant	204	matched	blend/FillBlAmrsg_file.cpp	0				same	engine
 0x1384C0	ReblendAsegbl	412	matched	blend/FillBlAmrsg_file.cpp	0				identical	engine
 0x138660	EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3	784	wall	ac_138660/EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3.cpp	49		vu	soft/tie		game
-0x138970	EvaluateAcpbl	560	draft	ac-blip/EvaluateAcpbl.cpp	39		vu			game
+0x138970	EvaluateAcpbl	560	draft	ac-blip/EvaluateAcpbl.cpp	36		vu			game
 0x138BA0	func_00138BA0	528	matched	blend/FillBlAmrsg_file.cpp	0				identical	game
 0x138DB0	StaticInitSlotheaps_138db0	308	matched	blend/FillBlAmrsg_file.cpp	0				same	game
 0x138EE8	func_00138EE8	32	matched	blend/FillBlAmrsg_file.cpp	0				identical	game
