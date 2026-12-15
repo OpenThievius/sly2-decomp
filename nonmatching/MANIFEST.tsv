@@ -168,7 +168,7 @@ address	name	size	file	score
 0X186820	RefreshAloIkLimbLengths	272	binoc-joy/RefreshAloIkLimbLengths.c	66
 0X186930	InitIkLimb	288	binoc-joy/InitIkLimb.cpp	33
 0X186A50	SolveIkLimb	1160	binoc-joy/SolveIkLimb.c	274
-0X187768	GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM	560	joy_187030/GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM.cpp	29
+0X187768	GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM	560	joy_187030/GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM.cpp	25
 0X188960	PresetSlyAccel	872	joy-jt/PresetSlyAccel.cpp	188
 0X189618	UpdateJtBalance	1576	joy-jt/UpdateJtBalance.c	322
 0X189C40	RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG	648	jt_189c40/RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG.c	158

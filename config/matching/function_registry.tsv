@@ -3047,7 +3047,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x187150	InitJoy	112	matched	joy/InitJoy_file.cpp	0				same	platform
 0x1871C0	UpdateJoy__FP3JOY	1016	matched	joy/InitJoy_file.cpp	0				same	platform
 0x1875B8	SetJoyJoys__FP3JOY4JOYS4JOYK	432	matched	joy/InitJoy_file.cpp	0				same	platform
-0x187768	GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM	560	draft	joy_187030/GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM.cpp	29					platform
+0x187768	GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM	560	draft	joy_187030/GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM.cpp	25					platform
 0x187998	FReadJoy__FP3JOY	996	matched	joy/InitJoy_file.cpp	0				same	platform
 0x187D80	FJoyButtonPressed	76	matched	joy/InitJoy_file.cpp	0				same	platform
 0x187DD0	FJoyButtonPeek	12	matched	joy/InitJoy_file.cpp	0				gap	platform
