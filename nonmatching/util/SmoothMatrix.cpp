@@ -7,7 +7,7 @@ extern "C" {
 void MatMulMatTransMat(MATRIX3 *, const MATRIX3Q *, const MATRIX3Q *);
 void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *, float *, VECTOR *);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
-MATRIX3Q LoadRotateMatrixRad(QW, float);
+void LoadRotateMatrixRad(MATRIX3Q *, QW, float);
 void SmoothMatrix(float dt, MATRIX3Q *from, MATRIX3Q *to, SMP *smp, MATRIX3Q *out, QW *velocity)
 {
     VECTOR axis;
@@ -21,7 +21,8 @@ void SmoothMatrix(float dt, MATRIX3Q *from, MATRIX3Q *to, SMP *smp, MATRIX3Q *ou
         if (step == rad) {
             *out = *to;
         } else {
-            MATRIX3Q rotation = LoadRotateMatrixRad(*(QW *)&axis, step);
+            MATRIX3Q rotation;
+            LoadRotateMatrixRad(&rotation, *(QW *)&axis, step);
             MATRIX3Q rotated;
             rotated.row[0] = TransformVectorRowsFirst(from->row[0], rotation.row[0], rotation.row[1], rotation.row[2]);
             rotated.row[1] = TransformVectorRowsFirst(from->row[1], rotation.row[0], rotation.row[1], rotation.row[2]);
