@@ -438,10 +438,26 @@ def registry_row(address):
     raise RuntimeError("no function at %#x in %s" % (address, FUNCTIONS))
 
 
+VU_REGISTER = re.compile(r"(?<![\w$.])(vf\d+[xyzw]?|vi\d+|ACC)\b")
+
+
+def gas_dialect(text):
+    """The compiler's assembly with the VU0 registers spelled as GNU as wants them (`$vf1`, `$vf1x`, `$vi1`, `$ACC`): the compiler writes `vf1` and `ACC` bare, which
+    GNU as rejects ("invalid operands `qmtc2.ni $3,vf1'"), so no listing was possible for a source with VU0 helpers. Only lines that name a vf register are touched, and
+    no line is added or removed, so the listing's line numbers stay the compiler's."""
+    lines = []
+    for line in text.split("\n"):
+        if re.search(r"(?<![\w$.])vf\d", line):
+            line = VU_REGISTER.sub(lambda match: "$" + match.group(1), line)
+        lines.append(line)
+    return "\n".join(lines)
+
+
 def assemble_listing(folder):
     """GNU as on the compiler's assembly: the listing (offset, insn number) and the object whose code is what the listing numbers. ps2eeas has no listing; the
     two assemble the same instructions, give or take hazard nops, which only shift the alignment."""
-    proc = subprocess.run([str(GAS), "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-alm=unit.lst", "unit.s", "-o", "listing.o"],
+    (folder / "unit_gas.s").write_text(gas_dialect((folder / "unit.s").read_text(errors="replace")))
+    proc = subprocess.run([str(GAS), "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-alm=unit.lst", "unit_gas.s", "-o", "listing.o"],
                           cwd=folder, capture_output=True, text=True)
     if proc.returncode or not (folder / "unit.lst").exists():
         raise RuntimeError("the assembler's listing failed: %s" % proc.stderr.strip()[:400])

@@ -878,6 +878,23 @@ class TreeSearchTests(unittest.TestCase):
         self.assertEqual([candidate.label for candidate in tsearch.next_beam(judged, 2)], ['move_statement@1', 'loop_forms@3'])
 
 
+class RegallocGasDialectTests(unittest.TestCase):
+    def test_a_bare_vf_register_gets_a_dollar_sign(self):
+        self.assertEqual(regalloc.gas_dialect('\tqmtc2.ni\t$3,vf1'), '\tqmtc2.ni\t$3,$vf1')
+
+    def test_a_broadcast_field_register_keeps_its_field(self):
+        self.assertEqual(regalloc.gas_dialect('\tvmulx.xyzw\tvf3,vf2,vf1x'), '\tvmulx.xyzw\t$vf3,$vf2,$vf1x')
+
+    def test_the_accumulator_is_spelled_with_a_dollar_sign_on_a_vu_line(self):
+        self.assertEqual(regalloc.gas_dialect('\tvadda.xyzw\tACC,vf2,vf0'), '\tvadda.xyzw\t$ACC,$vf2,$vf0')
+
+    def test_a_line_without_a_vf_register_is_left_alone(self):
+        self.assertEqual(regalloc.gas_dialect('\tlui\t$2,%hi(ACC)'), '\tlui\t$2,%hi(ACC)')
+
+    def test_the_line_count_stays_the_same(self):
+        self.assertEqual(len(regalloc.gas_dialect('a\nsqc2\tvf1,0($sp)\nb').split('\n')), 3)
+
+
 class RegallocOptionsTests(unittest.TestCase):
     def test_a_function_with_a_movables_row_is_dumped_with_the_flag(self):
         self.assertTrue(regalloc.address_options(0x1F6068)['movables'])
