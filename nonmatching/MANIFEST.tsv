@@ -323,7 +323,7 @@ address	name	size	file	score
 0X1ED2D8	GreyColor_1ed2d8	208	new_1ed1a8/GreyColor_1ed2d8.c	43
 0X1ED470	AddToIdTableA_1ed470	112	new_1ed1a8/AddToIdTableA_1ed470.cpp	15
 0X1ED560	AddToIdTableB_1ed560	112	new_1ed1a8/AddToIdTableB_1ed560.c	12
-0X1EEE00	GoalStack_Push	208	shdanim-sm/GoalStack_Push.cpp	9
+0X1EEE00	GoalStack_Push	208	shdanim-sm/GoalStack_Push.cpp	12
 0X1EFAC0	CSm_LoadFromBrx	1544	sm/CSm_LoadFromBrx.cpp	39
 0X1F11A8	DtSmaReachState	424	sm-so/DtSmaReachState.cpp	16
 0X1F1A40	func_001F1A40	696	sm-so/fun_001f1a40.cpp	21

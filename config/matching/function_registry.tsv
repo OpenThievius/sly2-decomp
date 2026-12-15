@@ -4685,7 +4685,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1EECD0	GoalStack_Clear	60	matched	shdanim-sm/GoalStack_Init_file.cpp	0				same	engine
 0x1EED10	GoalStack_Update	104	matched	shdanim-sm/GoalStack_Init_file.cpp	0				identical	engine
 0x1EED78	GoalStack_HandleMessage	132	matched	shdanim-sm/GoalStack_Init_file.cpp	0				identical	engine
-0x1EEE00	GoalStack_Push	208	draft	shdanim-sm/GoalStack_Push.cpp	9					engine
+0x1EEE00	GoalStack_Push	208	draft	shdanim-sm/GoalStack_Push.cpp	12					engine
 0x1EEED0	GoalStack_Pop	16	matched	shdanim-sm/GoalStack_Init_file.cpp	0				gap	engine
 0x1EEEE0	GoalStack_PgoalFind	136	matched	shdanim-sm/GoalStack_Init_file.cpp	0				identical	engine
 0x1EEF68	func_001EEF68	8	matched	shdanim-sm/GoalStack_Init_file.cpp	0				gap	engine
