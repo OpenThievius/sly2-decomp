@@ -2526,7 +2526,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x167870	LoadGlobsetBndTreeFromBrx	760	matched	new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	0				same	engine
 0x167B68	BindGlobset	568	wall	new_167320/BindGlobset.cpp	65			soft/tie		engine
 0x167DA0	func_00167DA0	180	matched	new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	0		vu		same	engine
-0x167E58	func_00167E58	288	draft	new_167320/fun_00167e58.cpp	37					engine
+0x167E58	func_00167E58	288	wall	new_167320/fun_00167e58.cpp	37			soft/tie		engine
 0x167F78	Vif1InterruptHandler	72	blocker	new_167320/Vif1InterruptHandler.c	6	system				engine
 0x167FC0	UploadRelightLights	492	matched	new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	0				same	engine
 0x1681B0	func_001681B0	68	matched	new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	0				same	engine
@@ -3088,7 +3088,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x18B348	func_0018B348	280	matched	jt-alo/fun_0018b348.cpp	0		vu		identical	game
 0x18B460	func_0018B460	904	blocker			vu				game
 0x18B7E8	bevy_player_input_from_pad_cm	1272	wall	jt-alo/bevy_player_input_from_pad_cm.cpp	6		vu	soft/tie		game
-0x18BCE0	bevy_player_p5_states_18bce0	896	draft	jt-alo/bevy_player_p5_states_18bce0.cpp	7		vu			game
+0x18BCE0	bevy_player_p5_states_18bce0	896	wall	jt-alo/bevy_player_p5_states_18bce0.cpp	7		vu	soft/tie		game
 0x18C060	BindJtStepAseg	188	matched	jt-alo/BindJtStepAseg.cpp	0				same	game
 0x18C120	SetJtLookats	304	matched	jt-alo/SetJtLookats.c	0				identical	game
 0x18C250	SetJtState	4784	wall	jt-alo/SetJtState.cpp	87		vu	soft/tie		game
@@ -5551,7 +5551,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x216BC8	DrawMovieTextCharacter	1168	matched	font-break/DrawMovieTextCharacter.cpp	0				same	game
 0x217058	EmitGlyphDma	576	draft	font-break/EmitGlyphDma.cpp	27					game
 0x217298	func_00217298	560	matched	font-break/fun_00217298.cpp	0				same	game
-0x2174C8	DrawMovieShapeCharacter	792	draft	font-break/DrawMovieShapeCharacter.cpp	32					game
+0x2174C8	DrawMovieShapeCharacter	792	wall	font-break/DrawMovieShapeCharacter.cpp	32			soft/tie		game
 0x2177E0	DrawMovieBitmapCharacter	952	draft	font-break/DrawMovieBitmapCharacter.cpp	38					game
 0x217B98	func_00217B98	8	blocker			remnant				game
 0x217BA0	PlayRootSpriteLabel	124	matched	font-break/PlayRootSpriteLabel.cpp	0				same	game
@@ -6515,7 +6515,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x24A9D8	sceMpegCreate	568	matched	sdk/sceMpegCreate.cpp	0				same	platform
 0x24AC10	func_0024AC10	200	matched	sdk/fun_0024ac10.c	0				same	platform
 0x24ACD8	func_0024ACD8	436	matched	sdk/fun_0024acd8.c	0				same	platform
-0x24AE90	func_0024AE90	696	draft	sdk/fun_0024ae90.cpp	33					platform
+0x24AE90	func_0024AE90	696	wall	sdk/fun_0024ae90.cpp	33			soft/tie		platform
 0x24B148	func_0024B148	368	matched	sdk/fun_0024b148.c	0		gp		same	platform
 0x24B2B8	func_0024B2B8	456	wall	sdk/fun_0024b2b8.c	11		gp	soft/tie		platform
 0x24B480	sceMpegInit	176	matched	sdk/sceMpegInit.c	0				same	platform
