@@ -45,17 +45,17 @@ extern s32 func_002544C8(MpegState *state);
 s32 func_0024B2B8(MpegOwner *owner, s32 low, s32 high)
 {
     MpegState *state = owner->state;
-    s32 forward = 0;
     s32 sent;
+    s32 forward = 1;
     s32 status;
     s32 expected;
     MpegState *table;
     u32 saved;
     s32 found;
-    s32 (*callback)(void *, s32 *, s32);
+    s32 (*callback)(void *, void *, s32);
     state->field_0x130 = 0;
-    if (high == -1 || low < high) {
-        forward = 1;
+    if (high != -1 && low >= high) {
+        forward = 0;
     }
     if (state->field_0x8 == 0) {
         owner->field_0x8 = 0;
@@ -89,7 +89,7 @@ s32 func_0024B2B8(MpegOwner *owner, s32 low, s32 high)
     state->field_0x4++;
     if (forward == 0) {
         sceMpegCbData request;
-    request.type = 1;
+        request.type = 1;
         if (owner != 0) {
             table = owner->state;
             if (table == 0) return sent;

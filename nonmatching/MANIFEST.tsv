@@ -473,7 +473,7 @@ address	name	size	file	score
 0X243CB0	sceMcInit	552	sdk/sceMcInit.c	149
 0X247028	__ieee754_sqrt	776	sdk/__ieee754_sqrt.c	140
 0X24AE90	func_0024AE90	696	sdk/fun_0024ae90.cpp	33
-0X24B2B8	func_0024B2B8	456	sdk/fun_0024b2b8.c	11
+0X24B2B8	func_0024B2B8	456	sdk/fun_0024b2b8.c	5
 0X24B660	func_0024B660	16	sdk/fun_0024b660.cpp	3
 0X24BC80	func_0024BC80	704	sdk/fun_0024bc80.cpp	154
 0X24C4B0	func_0024C4B0	448	sdk/fun_0024c4b0.cpp	109

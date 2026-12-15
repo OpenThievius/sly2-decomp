@@ -6517,7 +6517,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x24ACD8	func_0024ACD8	436	matched	sdk/fun_0024acd8.c	0				same	platform
 0x24AE90	func_0024AE90	696	draft	sdk/fun_0024ae90.cpp	33					platform
 0x24B148	func_0024B148	368	matched	sdk/fun_0024b148.c	0		gp		same	platform
-0x24B2B8	func_0024B2B8	456	draft	sdk/fun_0024b2b8.c	11		gp			platform
+0x24B2B8	func_0024B2B8	456	draft	sdk/fun_0024b2b8.c	5		gp			platform
 0x24B480	sceMpegInit	176	matched	sdk/sceMpegInit.c	0				same	platform
 0x24B530	func_0024B530	8	matched	sdk/fun_0024b530.cpp	0				gap	platform
 0x24B538	func_0024B538	8	blocker			remnant				platform
