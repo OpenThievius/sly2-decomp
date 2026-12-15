@@ -458,7 +458,7 @@ address	name	size	file	score
 0X23EB48	throw_helper	816	sdk/throw_helper.cpp	59
 0X23EE78	__throw	480	sdk/__throw.c	8
 0X23F058	__rethrow	488	sdk/__rethrow.c	23
-0X23F2D8	func_0023F2D8	256	sdk/fun_0023f2d8.cpp	42
+0X23F2D8	func_0023F2D8	256	sdk/fun_0023f2d8.cpp	62
 0X23F850	func_0023F850	232	sdk/fun_0023f850.c	11
 0X23FA40	func_0023FA40	920	sdk/fun_0023fa40.cpp	56
 0X240050	func_00240050	376	sdk/fun_00240050.c	91
