@@ -57,7 +57,7 @@ address	name	size	file	score
 0X13FB40	LoadSwObjectsFromBrx	728	new_13f888/LoadSwObjectsFromBrx.cpp	24
 0X140F90	HandleJtMessage	1528	new_13f888/HandleJtMessage.c	249
 0X1428D8	GetJtFocusScore	544	new_13f888/GetJtFocusScore.c	136
-0X1448F0	func_001448F0	216	new_13f888/fun_001448f0.c	36
+0X1448F0	func_001448F0	216	new_13f888/fun_001448f0.cpp	13
 0X144BC8	GoalFollowCrvVjoy_FillVjoy	600	new_144b58/GoalFollowCrvVjoy_FillVjoy.c	119
 0X1457A8	func_001457A8	536	new_144b58/fun_001457a8.cpp	40
 0X145DB0	func_00145DB0	696	new_144b58/fun_00145db0.cpp	58
