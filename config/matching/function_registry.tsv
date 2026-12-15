@@ -5352,7 +5352,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x20C6F8	SetJumperTarget	104	matched	steprun-stream/SetJumperTarget.cpp	0				same	game
 0x20C760	EndJumperFlight	120	matched	steprun-stream/EndJumperFlight.cpp	0				same	game
 0x20C7D8	func_0020C7D8	8	matched	steprun-stream/fun_0020c7d8.c	0				gap	game
-0x20C7E0	LoadDirAnimSet	360	draft	steprun-stream/LoadDirAnimSet.c	71		vu			game
+0x20C7E0	LoadDirAnimSet	360	draft	steprun-stream/LoadDirAnimSet.cpp	15		vu			game
 0x20C948	StartDirAnim	184	matched	steprun-stream/StartDirAnim.cpp	0				same	game
 0x20CA00	func_0020CA00	32	matched	steprun-stream/fun_0020ca00.cpp	0				same	game
 0x20CA20	func_0020CA20	36	matched	steprun-stream/fun_0020ca20.cpp	0				same	game
