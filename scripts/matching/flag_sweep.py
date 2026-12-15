@@ -48,6 +48,12 @@ VARIANTS = {
     'vfv30': BASE + ['-mvu0-use-vf0-vf30'],
     'vfv31': BASE + ['-mvu0-use-vf0-vf31'],
     'movables': BASE + ['-fmove-all-movables'],
+    # rac3-decomp (docs/contributing/LESSONS.md): loop tail-block insns sitting in earlier blocks point at sched1's interblock motion; unsplit
+    # addresses and strict aliasing are the other per-file cuts that project uses
+    'no-interblock': BASE + ['-fno-sched-interblock'],
+    'no-split-addresses': BASE + ['-mno-split-addresses'],
+    'no-strict-aliasing': BASE + ['-fno-strict-aliasing'],
+    'no-sched-spec': BASE + ['-fno-sched-spec'],
 }
 
 
