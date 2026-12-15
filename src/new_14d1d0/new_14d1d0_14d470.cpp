@@ -438,7 +438,40 @@ extern "C" void GetCmCpdefi__FP2CMP2SOfP6CPDEFI(CM *pcm, SO *pso, CPDEFI *pcpdef
     }
 }
 
-INCLUDE_ASM(0X14EA08);
+/* the shared SO of so.h has a pointer at 0x70; this function reads the bsp edge count and first edge there */
+struct SOBSP { char pad[0x70]; int count; char *first; };
+extern "C" {
+int ClsgClipEdgeToBsp(char *first, char *end, QW from, QW to, int max, void *out);
+int ClsgMergeAlsg(int count, void *a, int countNew, void *b, int max, void *dest, int flag);
+}
+extern "C" int FFindCmClearInterval(float duMin, int cpso, SOBSP **apso, QW posFrom, QW posTo, float *puFrom, float *puTo)
+{
+    char lsg[0x1800];
+    int clsg = 0;
+    for (int ipso = 0; ipso < cpso; ipso++) {
+        SOBSP *pso = apso[ipso];
+        char *first = pso->first;
+        int clsgNew = ClsgClipEdgeToBsp(first, first + pso->count * 12, posFrom, posTo, 0x40 - clsg, lsg + clsg * 0x60);
+        if (clsgNew)
+            clsg = ClsgMergeAlsg(clsg, lsg, clsgNew, lsg + clsg * 0x60, 0x40, lsg, 0);
+    }
+    int ilsg;
+    float uFrom;
+    float uTo;
+    for (ilsg = 0; ilsg <= clsg; ilsg++) {
+        uFrom = ilsg > 0 ? *(float *)(lsg + (ilsg - 1) * 0x60 + 0x44) : 0.0f;
+        uTo = ilsg < clsg ? *(float *)(lsg + ilsg * 0x60 + 0x40) : 1.0f;
+        if (duMin < uTo - uFrom)
+            break;
+    }
+    if (ilsg > clsg)
+        return 0;
+    if (puFrom)
+        *puFrom = uFrom;
+    if (puTo)
+        *puTo = uTo;
+    return 1;
+}
 
 INCLUDE_ASM(0X14EB70);
 

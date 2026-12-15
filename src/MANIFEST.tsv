@@ -1905,6 +1905,7 @@ address	name	size	file	whole_file	symbol	layer
 0X14E768	AdjustCmCpdefi__FP2CMP2SOfP6CPDEFI	440	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	AdjustCmCpdefi__FP2CMP2SOfP6CPDEFI	game
 0X14E920	ResetCmAdjust__FP2CMP2SOP6CPDEFI	72	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	ResetCmAdjust__FP2CMP2SOP6CPDEFI	game
 0X14E968	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	160	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	game
+0X14EA08	FFindCmClearInterval	360	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	FFindCmClearInterval	game
 0X14F030	func_0014F030	12	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	func_0014F030	game
 0X14F308	ConvertCmWorldToScreen	180	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	ConvertCmWorldToScreen	game
 0X14F3C8	func_0014F3C8	96	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	func_0014F3C8	game

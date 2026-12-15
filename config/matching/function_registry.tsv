@@ -2042,7 +2042,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x14E768	AdjustCmCpdefi__FP2CMP2SOfP6CPDEFI	440	matched	new_14d1d0/new_14d1d0_14d470.cpp	0		vu		same	game
 0x14E920	ResetCmAdjust__FP2CMP2SOP6CPDEFI	72	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
 0x14E968	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	160	matched	new_14d1d0/new_14d1d0_14d470.cpp	0		vu		same	game
-0x14EA08	FFindCmClearInterval	360	draft	cm_14e270/FFindCmClearInterval.cpp	30					game
+0x14EA08	FFindCmClearInterval	360	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
 0x14EB70	FindCmClosestClearPos	560	blocker	cm_14e270/FindCmClosestClearPos.c	131	vu				game
 0x14EDA0	SquishCmEye	656	wall	cm_14e270/SquishCmEye.c	154		vu	soft/tie		game
 0x14F030	func_0014F030	12	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				gap	game

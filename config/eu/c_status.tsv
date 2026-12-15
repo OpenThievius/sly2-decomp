@@ -1905,6 +1905,7 @@ us_address	name	other_address	pair	score	addresses
 0x14E768	AdjustCmCpdefi__FP2CMP2SOfP6CPDEFI	0X14E790	same	0	ok
 0x14E920	ResetCmAdjust__FP2CMP2SOP6CPDEFI	0X14E948	same	0	ok
 0x14E968	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	0X14E990	same	0	ok
+0x14EA08	FFindCmClearInterval	0X14EA30	same	0	ok
 0x14F030	func_0014F030	0X14F058	gap	0	ok
 0x14F308	ConvertCmWorldToScreen	0X14F330	identical	0	ok
 0x14F3C8	func_0014F3C8	0X14F3F0	same	0	ok
