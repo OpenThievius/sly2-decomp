@@ -258,7 +258,7 @@ struct JT : STEP {
     u8 unknown_0x1024[0x4];
     /* 0x1028 */ struct SM *psm; /* SetJtJtcs: IsmsFindSmOptional */
     u8 unknown_0x102C[0x4];
-    /* 0x1030 */ void *field_0x1030; /* JT_StartPose (which calls slot 88, so holds a JT) */
+    /* 0x1030 */ void *field_0x1030; /* JT_StartPose (which calls slot 88, so holds a JT); PresetJtAccelPipe reads a clock pointer at +0x14 and a float at +0x1C through its local JTWORLD, so the pointee's type is not settled */
     /* 0x1034 */ void *field_0x1034; /* JT_StartPose, UpdateJtStand */
     /* 0x1038 */ s32 field_0x1038; /* HandleSlyMessage (Sly slot 5) sets -1 in states 7 and 21: the player's own message handler */
     /* 0x103C */ f32 field_0x103C; /* InitJt sets 20 */

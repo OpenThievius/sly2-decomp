@@ -4,19 +4,10 @@
 #include "sly2.h"
 #include "jt.h"
 #include "pipe.h"
+#include "jtpipe.h"
 #include "clock.h"
 #include "matrix3q.h"
 
-/* The pipe state at the start of JTPIPE, as in func_0019E950. */
-struct JTPIPE {
-    JT *pjt;
-    s32 state;
-    f32 tState;
-    PIPE *ppath;
-    f32 s;
-    f32 sv;
-    s32 fReverse;
-};
 struct WORLDCLOCK { u8 unknown_0x0[0x74]; float t; };
 struct JTWORLD { u8 unknown_0x0[0x14]; WORLDCLOCK *pclock; u8 unknown_0x18[0x4]; float tDelta; };
 
@@ -49,10 +40,9 @@ void PresetJtAccelPipe(JT *pipeJt)
     } else {
         matTarget = matGoal;
     }
-    MATRIX3Q *pmatUse = &matTarget;
     {
         MATRIX3Q matDelta;
-        MatMulMatTransMat(&matDelta, PmatLoWorld(ppipe->pjt), pmatUse);
+        MatMulMatTransMat(&matDelta, PmatLoWorld(ppipe->pjt), &matTarget);
         matRot = matDelta;
     }
     DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matRot, &rad, &axis);
