@@ -78,7 +78,7 @@ address	name	size	file	score
 0X14EB70	FindCmClosestClearPos	560	cm_14e270/FindCmClosestClearPos.c	131
 0X14EDA0	SquishCmEye	656	cm_14e270/SquishCmEye.c	154
 0X14F040	SvSquishCmEyeConstraint	208	cm_14e270/SvSquishCmEyeConstraint.cpp	6
-0X14F110	ClipCmEye	344	cm_14e270/ClipCmEye.c	110
+0X14F110	ClipCmEye	344	cm_14e270/ClipCmEye.cpp	37
 0X14F268	ConvertCmScreenToWorld	160	cm_14e270/ConvertCmScreenToWorld.c	39
 0X14F478	bevy_camera_cm_14f478	104	cm_14e270/bevy_camera_cm_14f478.c	22
 0X14F768	bevy_camera_cm_14f768	232	cm_14e270/bevy_camera_cm_14f768.cpp	19
