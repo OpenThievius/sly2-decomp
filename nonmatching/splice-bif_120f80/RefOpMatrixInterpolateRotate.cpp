@@ -18,15 +18,17 @@ extern "C" CRef *RefOpMatrixInterpolateRotate(CRef *result, int count, CRef *arg
     MATRIX4 *matrix = value.m_tag.m_pmatrix;
     memset(matrix, 0, sizeof(MATRIX4));
     matrix->mat[0][0] = 1.0f;
-    matrix->mat[1][1] = 1.0f;
-    matrix->mat[2][2] = 1.0f;
     matrix->mat[3][3] = 1.0f;
+    matrix->mat[2][2] = 1.0f;
+    matrix->mat[1][1] = 1.0f;
     MATRIX3Q rotation;
     LoadRotateMatrixRad(&rotation, *(QW *)&axis, angle * args[2].m_tag.m_g);
     MATRIX4 *base = args[0].m_tag.m_pmatrix;
-    matrix->row[0] = TransformVector(base->row[0], rotation.row[0], rotation.row[1], rotation.row[2]);
-    matrix->row[1] = TransformVector(base->row[1], rotation.row[0], rotation.row[1], rotation.row[2]);
-    matrix->row[2] = TransformVector(base->row[2], rotation.row[0], rotation.row[1], rotation.row[2]);
+    MATRIX3Q transformed;
+    transformed.row[0] = TransformVectorRowsFirst(base->row[0], rotation.row[0], rotation.row[1], rotation.row[2]);
+    transformed.row[1] = TransformVectorRowsFirst(base->row[1], rotation.row[0], rotation.row[1], rotation.row[2]);
+    transformed.row[2] = TransformVectorRowsFirst(base->row[2], rotation.row[0], rotation.row[1], rotation.row[2]);
+    *(MATRIX3Q *)matrix = transformed;
     CRef_CopyConstruct(result, &value);
     return result;
 }
