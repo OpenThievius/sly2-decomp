@@ -8,7 +8,7 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *request)
     request->cbAlign = 0x10;
     return request;
 }
-struct SOGEOMLVO { int *aedge; int *aedge2; int *atri; };
+struct SOGEOMLVO { QW *aedge; QW *aedge2; int *atri; };
 struct SOGEOMX {
     char pad0[0x10];
     SOGEOMLVO *plvo;
@@ -44,9 +44,9 @@ extern "C" void EnsureSogeomLvo(SOGEOMX *psogeom)
     req.cb = 0xC;
     psogeom->plvo = (SOGEOMLVO *)PvAllocSwImpl__Fi(Aligned(&req));
     req.cb = psogeom->cpos << 4;
-    psogeom->plvo->aedge = (int *)PvAllocSwClearImpl__Fi(Aligned(&req));
+    psogeom->plvo->aedge = (QW *)PvAllocSwClearImpl__Fi(Aligned(&req));
     req.cb = psogeom->cpos << 4;
-    psogeom->plvo->aedge2 = (int *)PvAllocSwClearImpl__Fi(Aligned(&req));
+    psogeom->plvo->aedge2 = (QW *)PvAllocSwClearImpl__Fi(Aligned(&req));
     req.cb = psogeom->ctri * 0xC;
     psogeom->plvo->atri = (int *)PvAllocSwClearImpl__Fi(Aligned(&req));
     req.cb = psogeom->ctri << 2;
@@ -60,9 +60,9 @@ extern "C" void EnsureSogeomLvo(SOGEOMX *psogeom)
             int ifound;
             for (int ivertex = 0; ivertex < 2; ivertex++) {
                 unsigned int vertex = pindex[ivertex];
-                for (ifound = 0; ifound < acount[itri]; ifound++)
-                    if (vertex == atri[ifound])
-                        break;
+                ifound = 0;
+                while (ifound < acount[itri] && vertex != atri[ifound])
+                    ifound++;
                 if (ifound >= acount[itri] && ifound < 3) {
                     atri[acount[itri]] = vertex;
                     acount[itri] += 1;
