@@ -339,7 +339,7 @@ address	name	size	file	score
 0X1F5E10	AccelSoTowardPosSpring	488	so_1f58f0/AccelSoTowardPosSpring.cpp	30
 0X1F6068	CSo_Clone	1672	so_1f58f0/CSo_Clone.cpp	44
 0X1F6C08	EnsureSogeomLvo	752	so_1f58f0/EnsureSogeomLvo.cpp	41
-0X1F72F8	FPointInAloParts	280	so-sm/FPointInAloParts.c	77
+0X1F72F8	FPointInAloParts	280	so-sm/FPointInAloParts.cpp	3
 0X1F9C48	SleepSo	552	new_1f88d8/SleepSo.cpp	50
 0X1F9E70	bevy_physics_driver_1f9e70	1208	new_1f88d8/bevy_physics_driver_1f9e70.c	335
 0X1FA328	func_001FA328	512	new_1f88d8/fun_001fa328.c	100

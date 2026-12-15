@@ -4872,7 +4872,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1F6C08	EnsureSogeomLvo	752	draft	so_1f58f0/EnsureSogeomLvo.cpp	41		vu			game
 0x1F6EF8	IntegrateCloth	456	matched	so-sm/IntegrateCloth.cpp	0		vu		identical	game
 0x1F70C0	CloneCloth	568	matched	so-sm/CloneCloth.cpp	0		vu		same	game
-0x1F72F8	FPointInAloParts	280	draft	so-sm/FPointInAloParts.c	77		vu			game
+0x1F72F8	FPointInAloParts	280	draft	so-sm/FPointInAloParts.cpp	3		vu			game
 0x1F7410	func_001F7410	288	matched	so-sm/fun_001f7410.cpp	0				same	game
 0x1F7530	PaloFindWkrAbsorber	84	matched	so-sm/PaloFindWkrAbsorber.cpp	0				same	game
 0x1F7588	FAbsorbSoWkr	12	matched	so-sm/FAbsorbSoWkr.cpp	0				gap	game
