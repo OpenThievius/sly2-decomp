@@ -472,6 +472,12 @@ def dump(folder, kind):
     return found[0]
 
 
+def address_options(address):
+    """The per-address compiler options the build and try.py apply (the VU0 option, `-fmove-all-movables`, config/us/function_flags.tsv): a dump made without them
+    explains another compile than the one that is scored (a worker on 0x1F6068 had to pass COMPILE_FLAGS by hand, 2026-12-15)."""
+    return {"vu0": compile_unit.vu0_for(address), "movables": compile_unit.movables_for(address), "flags": compile_unit.flags_for(address)}
+
+
 def compile_dumps(path, func, address, keep, flags):
     """Compile PATH with the build's compiler for ADDRESS and the dump FLAGS (-dl, -dg, -dS...), keeping the assembly and the dumps in KEEP; returns KEEP."""
     keep = Path(keep)
@@ -479,7 +485,7 @@ def compile_dumps(path, func, address, keep, flags):
     unit = keep / ("unit" + Path(path).suffix)
     shutil.copyfile(path, unit)
     assembler = os.environ.get("TRY_ASSEMBLER") or compile_unit.assembler_for(address)
-    ok, message = compile_unit.compile_assembly("c" if unit.suffix == ".c" else "c++", unit, keep / "unit.s", assembler, flags)
+    ok, message = compile_unit.compile_assembly("c" if unit.suffix == ".c" else "c++", unit, keep / "unit.s", assembler, flags, **address_options(address))
     if not ok:
         raise RuntimeError(message.strip()[:600])
     return keep
@@ -502,7 +508,7 @@ def compile_with_dumps(path, func, address, keep):
         folder.mkdir(parents=True)
         unit = folder / ("unit" + path.suffix)
         shutil.copyfile(path, unit)
-        ok, message = compile_unit.compile_assembly(language, unit, folder / "unit.s", assembler, extra)
+        ok, message = compile_unit.compile_assembly(language, unit, folder / "unit.s", assembler, extra, **address_options(address))
         if not ok:
             raise RuntimeError(message.strip()[:600])
         assemble_listing(folder)

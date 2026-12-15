@@ -2875,6 +2875,7 @@ us_address	name	other_address	pair	score	addresses
 0x195930	GlobalInitSlotheaps	0X1958B8	same	0	ok
 0x195950	InitJmp	0X1958D8	same	0	ok
 0x1959C0	func_001959C0	0X195948	identical	0	ok
+0x195FB8	SetJmpBodyState	0X195F40	same	0	ok
 0x196928	DtSolveJumpLaunch	0X1968B0	identical	0	ok
 0x197370	StartJmpDirectionAseg	0X1972F8	same	0	ok
 0x1974C8	PmqFirstOxaContact	0X197450	identical	0	ok
@@ -2920,6 +2921,7 @@ us_address	name	other_address	pair	score	addresses
 0x19DE58	PostJtLoadPipe	0X19DDE0	identical	0	ok
 0x19DF70	PresetJtAccelPipe__FP2JT	0X19DEF8	same	0	ok
 0x19E110	bevy_player_p14_19e110	0X19E098	same	0	ok
+0x19E1E0	UpdateJtActivePipe	0X19E168	same	0	ok
 0x19E950	func_0019E950	0X19E8D8	same	0	ok
 0x19E9C8	func_0019E9C8	0X19E950	gap	0	ok
 0x19E9D8	func_0019E9D8	0X19E960	same	0	ok
