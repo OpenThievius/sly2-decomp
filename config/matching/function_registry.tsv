@@ -1045,7 +1045,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x11E290	SProjectVector__FP6VECTORT0	72	blocker	vec/SProjectVector__FP6VECTORT0.c	14	vu				engine
 0x11E2D8	GetNormalVectors__FP6VECTORN30	184	blocker			vu				engine
 0x11E390	GetPerpendicularVector	288	blocker	vec/GetPerpendicularVector.c	69	vu				engine
-0x11E4B0	RadBetweenVectors__FP6VECTORN20	384	draft	vec/RadBetweenVectors__FP6VECTORN20.c	90		vu			engine
+0x11E4B0	RadBetweenVectors__FP6VECTORN20	384	draft	vec/RadBetweenVectors__FP6VECTORN20.cpp	2		vu			engine
 0x11E630	FindClosestPointBetweenLines__FP6VECTORN30PfT4T0	408	blocker			vu				engine
 0x11E7C8	FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0	400	blocker			vu				engine
 0x11E958	CalculateVectorPanTilt__FP6VECTORPfT1	156	matched	util-splice-bif/bif_file.cpp	0		mmi		same	engine
