@@ -72,7 +72,7 @@ struct CRef {
     TAG m_tag;
     CRef() {}
     CRef(int n, TAGK tagk) { m_tagk = tagk; m_tag.m_n = n; }
-    CRef(const CRef &ref);
+    CRef(const CRef &ref) SLY2_ASM_LABEL("CRef_CopyConstruct");
     ~CRef() { Decref(); }
     CRef &operator=(const CRef &ref) SLY2_ASM_LABEL("__as__4CRefRC4CRef");
     int operator==(const CRef &ref);

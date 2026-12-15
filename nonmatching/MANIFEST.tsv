@@ -300,7 +300,7 @@ address	name	size	file	score
 0X1D6B00	LaunchSoAtTarget	1504	vec-coin/LaunchSoAtTarget.c	322
 0X1D8FF8	ApplyOptionsFromSave	648	splice-pair-jump/ApplyOptionsFromSave.cpp	19
 0X1DB0C8	GadgetMenu_SetDirection	712	game-stepguard/GadgetMenu_SetDirection.c	162
-0X1DDB08	StartNewGame	200	game-stepguard/StartNewGame.cpp	8
+0X1DDB08	StartNewGame	200	game-stepguard/StartNewGame.cpp	20
 0X1DE5D8	BuildLaserBeams	2008	game-stepguard/BuildLaserBeams.cpp	107
 0X1DEF98	GetLaserBeamPoints	264	game-stepguard/GetLaserBeamPoints.cpp	7
 0X1DF0A0	AddLaserCustomXps	448	game-stepguard/AddLaserCustomXps.c	103
