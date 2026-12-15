@@ -18,8 +18,9 @@ void snd_SendCurrentBatch__Fv(void) {
     s32 index;
     s32 value;
 
+    s32 first = D_002C4678[D_002C4680];
     index = D_002C4680;
-    func_00231F38(D_002C4678[index], *D_002C4660[index], D_002C4660[index]);
+    func_00231F38(first, *D_002C4660[index], D_002C4660[index]);
     while (sceSifCheckStatRpc(B_00443800) != 0) {
         if (D_002C46B8 == 0) {
             printf(RO_002AA1C8);

@@ -485,6 +485,7 @@ address	symbol	base	class	arguments	unique
 0X231E90	snd_GotReturns__Fv	snd_GotReturns		v	1
 0X232838	snd_SendIOPCommandNoWait__FiiPcPFiUl_vUl	snd_SendIOPCommandNoWait		iiPcPFiUl_vUl	1
 0X232BB8	snd_PostMessage__Fv	snd_PostMessage		v	1
+0X232BF8	snd_SendCurrentBatch__Fv	snd_SendCurrentBatch		v	1
 0X23B7D8	__main__Fv	__main		v	1
 0X256D18	__as__6VECTORG9VU_VECTOR	__as	VECTOR	G9VU_VECTOR	1
 0X258248	Clear__13CFileLocation	Clear	CFileLocation		1
