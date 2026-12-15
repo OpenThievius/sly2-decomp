@@ -17,7 +17,13 @@ extern void func_00239CD8(s32);
 extern void func_00239E68(struct Node23A420 *);
 extern void func_00239EF0(struct Node23A420 *);
 extern s32 func_0023A1D0(void);
-extern struct Node23A420 D_002C5A30;
+struct AlarmControl {
+    s64 ticks;
+    s32 field08, generation, count;
+    void *freeList, *head;
+    volatile s32 current; // volatile-ok: updated by the alarm interrupt handler
+};
+extern struct AlarmControl D_002C5A30;
 
 s32 func_0023A420(u32 arg0, s64 arg1, s32 arg2, s32 arg3)
 {
@@ -27,7 +33,7 @@ s32 func_0023A420(u32 arg0, s64 arg1, s32 arg2, s32 arg3)
     node = (struct Node23A420 *)(((s32)(arg0 >> 0xA)) << 6);
     if ((s32)arg0 < 0 || (arg0 & 0x3FF) != node->field8) {
         result = 0x80008002;
-    } else if (D_002C5A30.field1C == arg0) {
+    } else if ((&D_002C5A30)->current == arg0) {
         result = 0x80000010;
     } else {
         if (node->flagsC & 2) {
