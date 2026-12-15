@@ -1713,6 +1713,7 @@ us_address	name	other_address	pair	score	addresses
 0x144618	GlobalCtorSlotheaps_144618	0X144658	same	0	ok
 0x144638	func_00144638	0X144678	gap	0	ok
 0x144640	func_00144640	0X144680	same	0	ok
+0x1448F0	func_001448F0	0X144930	same	0	ok
 0x1449C8	func_001449C8	0X144A08	gap	0	ok
 0x1449D0	StaticInitSlotheaps_1449d0	0X144A10	same	0	ok
 0x144B08	GlobalCtorSlotheaps_144b08	0X144B48	same	0	ok
@@ -4786,6 +4787,7 @@ us_address	name	other_address	pair	score	addresses
 0x20A730	AddAlertGuard	0X20AEF0	same	0	ok
 0x20A790	RemoveAlertGuard	0X20AF50	same	0	ok
 0x20A7E0	func_0020A7E0	0X20AFA0	same	0	ok
+0x20A818	func_0020A818	0X20AFD8	same	0	ok
 0x20A9A8	SetAlertState	0X20B168	gap	0	ok
 0x20A9C0	func_0020A9C0	0X20B180	same	0	ok
 0x20AA40	AddGuardAimOid	0X20B200	identical	0	ok
@@ -5010,6 +5012,7 @@ us_address	name	other_address	pair	score	addresses
 0x215E30	CMovieText_Cch	0X216650	same	0	ok
 0x215E80	CMovieText_Trim	0X2166A0	same	0	ok
 0x215ED8	CMovieText_Dx	0X2166F8	same	0	ok
+0x2160D8	CMovieText_UpdateFont	0X2168F8	identical	0	ok
 0x2161C8	CMovieText_DxMaxLine	0X2169E8	same	0	ok
 0x216260	CMovieText_GetExtents	0X216A80	same	0	ok
 0x2162D8	CMovieText_BuildGsMatrix	0X216AF8	same	2	ok

@@ -1713,6 +1713,7 @@ address	name	size	file	whole_file	symbol	layer
 0X144618	GlobalCtorSlotheaps_144618	32	new_13f888/JT_TranslateToPos_file.cpp	new_13f888/JT_TranslateToPos_file.cpp	GlobalCtorSlotheaps_144618	engine
 0X144638	func_00144638	8	new_13f888/new_13f888_144638.cpp	new_13f888/new_13f888_144638.cpp	func_00144638	engine
 0X144640	func_00144640	688	new_13f888/new_13f888_144638.cpp	new_13f888/new_13f888_144638.cpp	func_00144640	engine
+0X1448F0	func_001448F0	216	new_13f888/new_13f888_144638.cpp	new_13f888/new_13f888_144638.cpp	func_001448F0	engine
 0X1449C8	func_001449C8	8	new_13f888/new_13f888_144638.cpp	new_13f888/new_13f888_144638.cpp	func_001449C8	engine
 0X1449D0	StaticInitSlotheaps_1449d0	308	new_13f888/new_13f888_144638.cpp	new_13f888/new_13f888_144638.cpp	StaticInitSlotheaps_1449d0	engine
 0X144B08	GlobalCtorSlotheaps_144b08	32	new_13f888/new_13f888_144638.cpp	new_13f888/new_13f888_144638.cpp	GlobalCtorSlotheaps_144b08	engine
@@ -4786,6 +4787,7 @@ address	name	size	file	whole_file	symbol	layer
 0X20A730	AddAlertGuard	96	rwm-steprun/AddAlertGuard.cpp			game
 0X20A790	RemoveAlertGuard	76	rwm-steprun/RemoveAlertGuard.c			game
 0X20A7E0	func_0020A7E0	52	rwm-steprun/fun_0020a7e0.cpp			game
+0X20A818	func_0020A818	400	rwm-steprun/fun_0020a818.cpp			game
 0X20A9A8	SetAlertState	20	rwm-steprun/SetAlertState.cpp			game
 0X20A9C0	func_0020A9C0	124	rwm-steprun/fun_0020a9c0.cpp			game
 0X20AA40	AddGuardAimOid	52	rwm-steprun/AddGuardAimOid.cpp			game
@@ -5010,6 +5012,7 @@ address	name	size	file	whole_file	symbol	layer
 0X215E30	CMovieText_Cch	80	screen-font/CMovieText_Cch.cpp			game
 0X215E80	CMovieText_Trim	84	font/CMovieText_Trim.cpp			game
 0X215ED8	CMovieText_Dx	100	font-break/CMovieText_Dx.cpp			game
+0X2160D8	CMovieText_UpdateFont	236	font-break/CMovieText_UpdateFont.cpp			game
 0X2161C8	CMovieText_DxMaxLine	148	font-break/CMovieText_DxMaxLine.cpp			game
 0X216260	CMovieText_GetExtents	120	font-break/CMovieText_GetExtents.cpp			game
 0X2162D8	CMovieText_BuildGsMatrix	216	font-break/CMovieText_BuildGsMatrix.cpp			game
