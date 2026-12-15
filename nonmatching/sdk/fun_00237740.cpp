@@ -7,7 +7,6 @@ struct Bytes144 { char bytes[0x144]; };
 struct Header { int count; int type; int *target; unsigned length; };
 struct Bytes16Half { char bytes[16]; } __attribute__((aligned(2)));
 union HeaderCopy { Bytes16Half raw; Header header; };
-struct Scratch { char *destination; unsigned length; };
 struct Packet { int firstLength; int secondLength; char *firstDestination; char *secondDestination; unsigned char firstData[0x40]; unsigned char secondData[0x40]; };
 
 extern "C" {
@@ -34,7 +33,6 @@ void func_00237740(int *self)
     if (copy.header.count >= 0) {
         memcpy(copy.header.target, record + 0x10, copy.header.length);
     }
-    Scratch scratch;
     switch (copy.header.type) {
     case 2: {
         Packet *packet = (Packet *)(record + 0x14);
@@ -73,14 +71,17 @@ void func_00237740(int *self)
     }
     case 23:
     case 25:
-    case 26:
-        *(Bytes4 *)&scratch.destination = *(Bytes4 *)(record + 0x14);
-        *(Bytes4 *)&scratch.length = *(Bytes4 *)(record + 0x18);
-        if (scratch.length > 0x400) {
-            scratch.length = 0x400;
+    case 26: {
+        char *destination;
+        unsigned length;
+        *(Bytes4 *)&destination = *(Bytes4 *)(record + 0x14);
+        *(Bytes4 *)&length = *(Bytes4 *)(record + 0x18);
+        if (length > 0x400) {
+            length = 0x400;
         }
-        memcpy(scratch.destination, record + 0x1C, scratch.length);
+        memcpy(destination, record + 0x1C, length);
         break;
+    }
     }
     if (copy.header.count < 0) {
         int identifier = -copy.header.count;
