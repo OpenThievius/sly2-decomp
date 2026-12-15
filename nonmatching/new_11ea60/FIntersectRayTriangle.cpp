@@ -10,8 +10,8 @@ extern "C" s32 FIntersectRayTriangle(QW direction, QW origin, QW vertex0, QW ver
     QW edge1[1], edge2[1], pvec[1], tvec[1], qvec[1];
     edge2[0] = VectorSub(vertex2, vertex0);
     pvec[0] = CrossProduct(direction, edge2[0]);
-    float det = LaneX(DotProduct(edge1[0], pvec[0]));
     edge1[0] = VectorSub(vertex1, vertex0);
+    float det = LaneX(DotProduct(edge1[0], pvec[0]));
     if (-1e-6f < det && det < 1e-6f)
     {
         return 0;

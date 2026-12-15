@@ -18,7 +18,7 @@ address	name	size	file	score
 0X11E290	SProjectVector__FP6VECTORT0	72	vec/SProjectVector__FP6VECTORT0.c	14
 0X11E390	GetPerpendicularVector	288	vec/GetPerpendicularVector.c	69
 0X11E4B0	RadBetweenVectors__FP6VECTORN20	384	vec/RadBetweenVectors__FP6VECTORN20.c	90
-0X11EBB0	FIntersectRayTriangle	392	new_11ea60/FIntersectRayTriangle.cpp	24
+0X11EBB0	FIntersectRayTriangle	392	new_11ea60/FIntersectRayTriangle.cpp	25
 0X11EE08	ClosestPointOnSegment	248	new_11ea60/ClosestPointOnSegment.cpp	2
 0X11F088	PosSmooth	272	util_11f088/PosSmooth.cpp	30
 0X11F288	VecMinOfVerts	48	util-splice-bif/VecMinOfVerts.c	9
