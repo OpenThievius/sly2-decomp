@@ -3108,7 +3108,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x18DF50	bevy_player_p13_18df50	8	matched	jt-alo/bevy_player_p13_18df50.c	0				gap	game
 0x18DF58	SetJtRideOffset	8	matched	jt-alo/SetJtRideOffset.c	0				gap	game
 0x18DF60	UpdateJtRide	640	blocker	jt-alo/UpdateJtRide.c	155	vu				game
-0x18E1E0	func_0018E1E0	336	draft	jt-alo/fun_0018e1e0.c	73		vu			game
+0x18E1E0	func_0018E1E0	336	draft	jt-alo/func_0018E1E0.cpp	44		vu			game
 0x18E330	UpdateAllGuardLightStates	108	matched	jt-alo/UpdateAllGuardLightStates_file.cpp	0				same	game
 0x18E3A0	func_0018E3A0	68	matched	jt-alo/UpdateAllGuardLightStates_file.cpp	0				gap	game
 0x18E3E8	func_0018E3E8	308	matched	jt-alo/UpdateAllGuardLightStates_file.cpp	0				same	game
