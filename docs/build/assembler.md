@@ -153,6 +153,32 @@ The patched binary is derived from the pinned download and is made locally (`set
 pinned build. **If a `ps2eeas` release that pads to five is ever found, switch back to it and delete the patch**; measure it with
 `assembler_probe.py` first (below).
 
+### A source build of `ps2eeas` (2026-12-17)
+
+[Joseph-DiGiovanni/ee-binutils](https://github.com/Joseph-DiGiovanni/ee-binutils), branch `ps2eeas` (`a8c01a9d`, GPL-2.0), is source for an assembler
+that is compatible with `ps2eeas` 1.9.25.758, with `configure --with-short-loop=N` (default 6) for the padding length. It is a reconstruction,
+not SN's source. The 2026-12-11 ruling in AGENTS.md names the compilers only; Theo asked for this one to be read and built locally on 2026-12-17, and
+a ruling row for it is still open. Built here as a Linux
+i386 program in the Docker container of `scripts/build/build_recon_compilers.sh` (`--enable-win32-compat`, `-m32`), once with `N=6` and once with `N=5`,
+into `work/ref/out-new/ps2eeas` and `ps2eeas5`; never committed, never the build's assembler.
+
+Every non-SDK `src/` unit (4,385, compiled with retail's compiler, `INCLUDE_ASM` expanded, `.extern` lines hoisted, `-G0`) was assembled by the
+pinned binaries under wibo and by the source builds in the container, and the objects compared by section headers, section contents,
+disassembly, relocations and symbols (the `.file` symbol, which holds the input path, ignored):
+
+| Pair | Identical objects |
+| :--- | ---: |
+| source `N=6` against `Ps2EeAs.exe` (unpatched) | 4,385 of 4,385 |
+| source `N=5` against `Ps2EeAs-loop5.exe` (the build's assembler) | 4,385 of 4,385 |
+| 18 synthetic loops of 1 to 9 `addu`, `noreorder` and reorder: `N=5` against loop5, `N=6` against unpatched | 18 of 18, each |
+
+141 of the 4,385 units hold a loop the padding changes (loop5 and the unpatched binary differ), so the loop rule is exercised by real code, not only by
+the synthetic loops. What this shows: the reconstruction behaves like the pinned binary for every setting measured, so the patched byte is the same
+rule as a source parameter. What it does not show: that retail used an assembler built with `N=5` (the parameter is the reconstruction's author's, chosen
+to reproduce the same measurement as ours); the "release that pads to five" the decision above waits for has still not been found. The patched
+binary stays the build's assembler. The source is for reading what `ps2eeas` does with a construct that scores near; a lever found that way counts
+only when `try.py` scores it 0 (`source:recon-compiler ps2eeas`).
+
 ## Delay slots of the SDK range
 
 Decision (Theo, 2026-11-27, after reading OpenThievius/sly1-decomp's `docs/TOOLCHAIN.md`, "Sony's libraries had another assembler"). Sony's
@@ -173,6 +199,21 @@ Measured (`try.py`, rule off then on; every draft is in `nonmatching/sdk/`): `sc
 matched SDK function moved. The `dsra $r,$r,32`, volatile-load and any-single-instruction-before-a-return cases that sly1-decomp's tool also covers
 are not implemented: measured 2026-11-28 (a scratch copy of the rule with each case, scored on `0x24C670`, `0x2539D0`, `0x24C4B0`, `0x252148`
 and `0x23A420`), none of those five has such a site and no score moved; add one only with a function that does.
+
+Source builds of Sony's assemblers (2026-12-17, [ee-binutils](https://github.com/Joseph-DiGiovanni/ee-binutils) branches `ee-991111-01` `76a39882` and
+`ee-991111-01-noswap` `c388643b`, Linux i386 builds in Docker, `-G0 -O2 -mabi=eabi`): the 416 `src/sdk` sources compiled with Sony's compiler to raw `-S` output,
+assembled five ways, objects compared as above.
+
+| Pair | Identical objects |
+| :--- | ---: |
+| `as.exe` on the raw output against `noswap` | 416 of 416 |
+| `as.exe` on the raw output against `as.exe` on the `delay_slots.py` output | 412 of 416 (the four the rule moves: `sceMpegInit`, `func_00235780`, `func_00239F28`, `func_0024C670`) |
+| `delay_slots.py` + `as.exe` against the swapping `ee-991111-01` build | 413 of 416 |
+
+The swapping build puts a store into the slot of `sceMpegInit`, `func_00235780` and `func_0024C670` as the rule does, but it also fills the slot
+of a `jal` with the instruction before it in `__floatdisf` (0x23C078) and `func_00249EE0`, where retail keeps `jal; nop` (both match with the plain
+assembler), and in `func_00239F28` (matched; its relocations differ). So that build is not retail's assembler for this range and cannot replace
+`delay_slots.py`; `noswap` is a source build of the assembler we already use. Nothing in the build changed.
 
 Extension (Theo, 2026-12-12): the same move applies to a volatile store that directly precedes a reorder-mode conditional branch (`beq`, `bne`,
 `beqz`, `bnez`, `bgez`, `bgtz`, `blez`, `bltz`; not the branch-likely forms, whose slot runs only when taken). A store writes no register, so the
