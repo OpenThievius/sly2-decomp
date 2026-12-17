@@ -45,3 +45,28 @@ never the default. A native Linux host would not pay that. The reconstruction do
 and pointers: `x-sn` passes `-msse2`).
 
 A lever found by reading or running the reconstruction counts only after it scores 0 on retail's compiler (`try.py`), like any other.
+
+## Consolidated repositories (2026-12-17)
+
+Joseph-DiGiovanni published two consolidated repositories (GPL-2.0, forks of gnutools/gcc and gnutools/binutils-gdb) that supersede the three pins above. They are
+read and built locally under `work/ref/digiovanni/` and `work/ref/out-new/`, never committed, and `scripts/build/build_recon_compilers.sh` still builds the old pins.
+
+| Name | Source | Commit | Built |
+| :--- | :--- | :--- | :--- |
+| `sn136` | [ee-gcc](https://github.com/Joseph-DiGiovanni/ee-gcc), branch `sn-2.95.3-1.36` | `0804bfc8` | `cc1`, `cc1plus`, `cpp` (the recipe of `build_sn136`, `contrib/gcc_update --touch`) |
+| `ps2eeas`, `ps2eeas5` | [ee-binutils](https://github.com/Joseph-DiGiovanni/ee-binutils), branch `ps2eeas`, `--enable-win32-compat`, `--with-short-loop=6` and `5` | `a8c01a9d` | `gas/as-new` |
+| `as01`, `as01noswap` | same repository, branches `ee-991111-01` and `ee-991111-01-noswap` | `76a39882`, `c388643b` | `gas/as-new` |
+
+Not built: `ee-gcc` branches `ee-991111b` (`cdb4f8db`), `ee-991111-01` (`31ec83a4`) and `sn-2.95.3-1.14` (`2ad1cc22`, new here), and the `ee-991111b` assembler.
+
+| Compared | Input | Identical |
+| :--- | :--- | :--- |
+| new `sn136` `cc1plus` against retail `cc1plus.exe` | 400 sampled `src/` units (seed 7) | 399 of 400 with the float comments (`e+38` against `e+038`) and the random temporary name in `_GLOBAL_$I$` symbols masked; the one left is such a name that the mask missed (`SaveSprBuf_file.cpp`), which the old reconstruction shows too |
+| the same, 80 units | also the old reconstruction | old 79 of 80, new 77 of 80 (two units differ in the float comment `e+38` against retail's `e+038`: without `--enable-win32-compat` the host's number formatting shows; assembly otherwise identical) |
+| `ps2eeas` source builds against the pinned binaries | 4,385 non-SDK `src/` units, 141 of them with a loop the padding changes | 4,385 of 4,385 at `N=6` and at `N=5` (docs/build/assembler.md "A source build of `ps2eeas`") |
+| Sony `as01noswap` against `as.exe` | 416 `src/sdk` units | 416 of 416 |
+| Sony `as01` against `delay_slots.py` + `as.exe` | the same | 413 of 416: it also fills delay slots retail leaves empty (docs/build/assembler.md "Delay slots of the SDK range") |
+
+The new `sn136` tree differs from the old pin in about 294 source files under `gcc/` (`config/mips/mips.c` by 2,152 lines) yet behaves the same on these samples; the
+old validation covered 1,016 units, this one 400. The `ps2eeas` branch is a reconstruction of closed SN code; AGENTS.md's 2026-12-11 ruling names the compilers, and
+Theo asked on 2026-12-17 for this one to be read and built locally; a row in docs/contributing/exceptions.md is still open. Retail's tools stay the judge.
