@@ -5576,7 +5576,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x218790	CombineColorTransforms	284	matched	font-break/CombineColorTransforms.cpp	0				identical	game
 0x2188B0	RefreshSpriteInstance	2120	matched	font-break/RefreshSpriteInstance.cpp	0				same	game
 0x2190F8	func_002190F8	152	matched	font-break/fun_002190f8.cpp	0				same	game
-0x219190	ApplySpriteKeySounds	440	wall	font-break/ApplySpriteKeySounds.cpp	23			soft/tie		game
+0x219190	ApplySpriteKeySounds	440	wall	font-break/ApplySpriteKeySounds.cpp	42			soft/tie		game
 0x219348	ClearSpriteKeySlots	184	matched	font-break/ClearSpriteKeySlots.cpp	0				same	game
 0x219400	PlaceSpriteKeyCharacters	3040	wall	font-break/PlaceSpriteKeyCharacters.cpp	234			soft/tie		game
 0x219FE0	AdvanceSpriteInstance	2484	matched	font-break/AdvanceSpriteInstance.cpp	0				same	game
@@ -5595,7 +5595,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x21C800	InitArcTrailStatics_thunk	32	matched	break/InitFragile_file.cpp	0				same	game
 0x21C820	func_0021C820	56	matched	break-text/break_text_21c820.cpp	0				identical	game
 0x21C858	func_0021C858	48	matched	break-text/break_text_21c820.cpp	0				identical	game
-0x21C888	func_0021C888	656	wall	break-text/fun_0021c888.cpp	39			soft/tie		game
+0x21C888	func_0021C888	656	wall	break-text/fun_0021c888.cpp	46			soft/tie		game
 0x21CB18	UpdateXfSegNode	1544	blocker			vu				game
 0x21D120	func_0021D120	308	matched	break-text/break_text_21c820.cpp	0				same	game
 0x21D258	func_0021D258	32	matched	break-text/break_text_21c820.cpp	0				same	game

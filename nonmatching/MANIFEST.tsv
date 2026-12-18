@@ -357,13 +357,13 @@ address	name	size	file	score
 0X217058	EmitGlyphDma	576	font-break/EmitGlyphDma.cpp	27
 0X2174C8	DrawMovieShapeCharacter	792	font-break/DrawMovieShapeCharacter.cpp	32
 0X2177E0	DrawMovieBitmapCharacter	952	font-break/DrawMovieBitmapCharacter.cpp	38
-0X219190	ApplySpriteKeySounds	440	font-break/ApplySpriteKeySounds.cpp	23
+0X219190	ApplySpriteKeySounds	440	font-break/ApplySpriteKeySounds.cpp	42
 0X219400	PlaceSpriteKeyCharacters	3040	font-break/PlaceSpriteKeyCharacters.cpp	234
 0X21BC08	func_0021BC08	272	break-text/fun_0021bc08.cpp	17
 0X21BD18	func_0021BD18	960	break-text/fun_0021bd18.cpp	83
 0X21C1C8	func_0021C1C8	376	break-text/fun_0021c1c8.cpp	6
 0X21C340	func_0021C340	696	break-text/fun_0021c340.c	211
-0X21C888	func_0021C888	656	break-text/fun_0021c888.cpp	39
+0X21C888	func_0021C888	656	break-text/fun_0021c888.cpp	46
 0X21F418	CarryThrow_Update	1792	new_21f188/CarryThrow_Update.c	522
 0X21FB70	CarryThrow_UpdateArc	2072	new_21f188/CarryThrow_UpdateArc.c	451
 0X220388	func_00220388	272	new_21f188/fun_00220388.cpp	36
