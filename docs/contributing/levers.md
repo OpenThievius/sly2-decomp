@@ -530,4 +530,8 @@ Measured against a control on the same source; each line names the function, the
   and hands out `$v0` then `$a1` in rotation: the diff there stays at 2 (4 with two globals flipped). A mechanical flip of all 14
   variable-against-global comparisons in 9 near-miss drafts: 0 better, 9 same, 3 worse, 2 did not score. Comparisons with an expression or a
   call on one side were not flipped.
+- **Measured negative: the vf sweep on the remaining near misses.** 181 unmatched non-blocker addresses with a best source at 1 to 30 words,
+  each at the default, vf2, vf4, vf6 and vf8, with `-fmove-all-movables` on and off (1,810 compiles): no new zero. Three improve and stay
+  off 0: 0x228E50 11 to 9 (vf2), 0x16EA80 16 to 14 (vf2), 0x21C888 21 to 20 (vf4). The flag helps where retail's loop threshold differs, which
+  was two functions in this set of 300; do not sweep it again without a new reason.
 
