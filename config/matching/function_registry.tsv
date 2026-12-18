@@ -1447,7 +1447,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x12F0F0	StaticInitSlotheaps_12f0f0	308	matched	proxy-aseg/proxy_aseg_12f0f0.c	0				same	game
 0x12F228	StaticInitSlotheaps_12f0f0_thunk	32	matched	proxy-aseg/proxy_aseg_12f0f0.c	0				identical	game
 0x12F248	InitAseg__FP4ASEG	96	matched	aseg/InitAseg__FP4ASEG.cpp	0				same	game
-0x12F2A8	CAseg_LoadFromBrx	744	wall	aseg/CAseg_LoadFromBrx.cpp	6			soft/tie		game
+0x12F2A8	CAseg_LoadFromBrx	740	matched	aseg/CAseg_LoadFromBrx.cpp	0				same	game
 0x12F590	LoadAsegEventsFromBrx	812	matched	aseg/LoadAsegEventsFromBrx.cpp	0				same	game
 0x12F8C0	PostAsegLoadCallback	48	matched	aseg/PostAsegLoadCallback.cpp	0				identical	game
 0x12F8F0	PostAsegLoad	72	matched	aseg/PostAsegLoad.cpp	0				gap	game

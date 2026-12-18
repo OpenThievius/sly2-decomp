@@ -1361,6 +1361,7 @@ address	name	size	file	whole_file	symbol	layer
 0X12F0F0	StaticInitSlotheaps_12f0f0	308	proxy-aseg/proxy_aseg_12f0f0.c	proxy-aseg/proxy_aseg_12f0f0.c	StaticInitSlotheaps_12f0f0	game
 0X12F228	StaticInitSlotheaps_12f0f0_thunk	32	proxy-aseg/proxy_aseg_12f0f0.c	proxy-aseg/proxy_aseg_12f0f0.c	StaticInitSlotheaps_12f0f0_thunk	game
 0X12F248	InitAseg__FP4ASEG	96	aseg/InitAseg__FP4ASEG.cpp			game
+0X12F2A8	CAseg_LoadFromBrx	740	aseg/CAseg_LoadFromBrx.cpp			game
 0X12F590	LoadAsegEventsFromBrx	812	aseg/LoadAsegEventsFromBrx.cpp			game
 0X12F8C0	PostAsegLoadCallback	48	aseg/PostAsegLoadCallback.cpp			game
 0X12F8F0	PostAsegLoad	72	aseg/PostAsegLoad.cpp			game

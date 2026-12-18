@@ -35,7 +35,6 @@ address	name	size	file	score
 0X12D220	GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR	696	lookat/GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR.cpp	81
 0X12D508	GetActbankRotationGoal	848	new_12d508/GetActbankRotationGoal.c	190
 0X12E120	func_0012E120	208	alo-missile/fun_0012e120.cpp	4
-0X12F2A8	CAseg_LoadFromBrx	744	aseg/CAseg_LoadFromBrx.cpp	6
 0X1300B8	PredictAsegEffect	976	aseg/PredictAsegEffect.cpp	19
 0X1337D0	FreeSwPoxa	616	sensor-bbmark/FreeSwPoxa.cpp	9
 0X134DA8	UpdateBentley	1184	bbmark-blend/UpdateBentley.c	236
