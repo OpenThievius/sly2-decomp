@@ -8,6 +8,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vu0class.h"
+#include "rows3.h"
 
 struct SURF;
 /* an edge between two faces: its two end positions and the two faces it joins */
@@ -78,6 +79,17 @@ static inline int FOutsideRadius(QW pos, float sRadius)
     return sRadius * sRadius < LaneXMoved(SquaredLength(pos));
 }
 
+/* the wheel's matrix: rotation rows from *prot, translation pos */
+static inline void LoadMatrixFromPosRot(MATRIX4 *pmat, QW pos, ROWS3 *prot)
+{
+    __as__6VECTORG9VU_VECTOR(&pmat->row[3], pos);
+    *(ROWS3 *)pmat = *prot;
+    pmat->mat[3][3] = 1.0f;
+    ((s32 *)&pmat->row[2])[3] = 0;
+    ((s32 *)&pmat->row[1])[3] = 0;
+    ((s32 *)&pmat->row[0])[3] = 0;
+}
+
 static inline void *PvAllocStack(int cb)
 {
     ALLOCREQ req;
@@ -90,18 +102,13 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
 {
     int ccross = 0;
     SURF *psurf;
-    MATRIX4 *pmatWorld = pvehicle->PmatWorld();
     MATRIX4 matWheel;
-    __as__6VECTORG9VU_VECTOR(&matWheel.row[3], ConvertAloPos(pvehicle, 0, pwheel->pos));
-    matWheel.row[0] = pmatWorld->row[0];
-    matWheel.row[1] = pmatWorld->row[1];
-    matWheel.row[2] = pmatWorld->row[2];
-    matWheel.mat[3][3] = 1.0f;
-    ((s32 *)&matWheel.row[2])[3] = 0;
-    ((s32 *)&matWheel.row[1])[3] = 0;
-    ((s32 *)&matWheel.row[0])[3] = 0;
+    MATRIX4 *pmatWheel;
+    MATRIX4 *pmatWorld = pvehicle->PmatWorld();
+    pmatWheel = &matWheel;
+    LoadMatrixFromPosRot(pmatWheel, ConvertAloPos(pvehicle, 0, pwheel->pos), (ROWS3 *)pmatWorld);
     MATRIX4 matInverse;
-    matInverse = InvertMatrix4Affine(&matWheel);
+    matInverse = InvertMatrix4Affine(pmatWheel);
     float *atravel = (float *)&pwheel->field_0x24;
     float sTravel = atravel[1] - atravel[0];
     float sRadius = pwheel->radius;

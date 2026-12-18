@@ -1,45 +1,42 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "jt.h"
-#include "so.h"
+#include "sly2.h"
 #include "alloc.h"
-#include "lsg.h"
-#include "ps2inline.h"
 #include "vu0inline.h"
-struct SO;
-struct GEOM;
-extern "C" {
+struct JT { char pad[0x1098]; float zTop; float zBottom; };
+struct ALO { char pad[0xE0]; int cpart; };
 extern QW g_2a2dd0;
+extern "C" {
 QW PosLoWorld(void *);
-void *CStackFrame_Construct(void *);
+void CStackFrame_Construct(void *);
 void CStackFrame_Destructor(void *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
-int CpartCollectAlo(SO *, int (*)(void *, GEOM *), void *, GEOM **);
-int ClsgClipEdgeToObjects(QW, QW, int, GEOM **, int, LSG *);
-int func_00229D60(void *, GEOM *);
+int CpartCollectAlo(ALO *, int (*)(void *, void *), void *, void *);
+int ClsgClipEdgeToObjects(QW, QW, int, void *, int, void *);
+int func_00229D60(void *, void *);
 }
-extern "C" int FFindWaterSurface(JT *jt, SO *water, QW *surface)
+int FFindWaterSurface(JT *pjt, ALO *pwater, QW *pposSurface)
 {
-    union Point { QW q; float f[4]; } origin, low, high;
-    origin.q = g_2a2dd0;
-    QW position = PosLoWorld(jt);
-    low.q = VectorSub(position, origin.q);
-    high.q = low.q;
-    low.f[2] += jt->field_0x1098;
-    high.f[2] += jt->field_0x109C;
-    LSG contacts[16];
-    ALLOCREQ request;
-    int frame;
-    CStackFrame_Construct(&frame);
-    request.cb = water->cgeom * sizeof(GEOM *);
-    request.cbAlign = 16;
-    GEOM **parts = (GEOM **)PvAllocStackImpl__Fi(&request);
-    int count = CpartCollectAlo(water, func_00229D60, 0, parts);
-    int found = ClsgClipEdgeToObjects(high.q, low.q, count, parts, 16, contacts);
-    if (found) {
-        *surface = VectorAdd(contacts[0].apos[0], origin.q);
-        CStackFrame_Destructor(&frame, 2);
-        return 1;
+    struct { QW zero; float posTo[4]; float posFrom[4]; QW alsg[0x60]; char frame[0x10]; ALLOCREQ req; } l;
+    l.zero = g_2a2dd0;
+    QW pos = PosLoWorld(pjt);
+    char *pframe = l.frame;
+    float zTop = pjt->zTop;
+    QW difference = VectorSub(pos, l.zero);
+    *(QW *)l.posTo = difference;
+    *(QW *)l.posFrom = difference;
+    l.posFrom[2] += pjt->zBottom;
+    l.posTo[2] += zTop;
+    CStackFrame_Construct(pframe);
+    ALLOCREQ *preq = &l.req;
+    preq->cb = pwater->cpart << 2;
+    preq->cbAlign = 0x10;
+    void *apart = PvAllocStackImpl__Fi(preq);
+    int cpart = CpartCollectAlo(pwater, func_00229D60, 0, apart);
+    if (!ClsgClipEdgeToObjects(*(QW *)l.posFrom, *(QW *)l.posTo, cpart, apart, 0x10, l.alsg)) {
+        CStackFrame_Destructor(pframe, 2);
+        return 0;
     }
-    CStackFrame_Destructor(&frame, 2);
-    return 0;
+    *pposSurface = VectorAdd(l.alsg[0], l.zero);
+    CStackFrame_Destructor(pframe, 2);
+    return 1;
 }

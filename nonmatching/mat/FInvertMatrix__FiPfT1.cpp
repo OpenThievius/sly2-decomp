@@ -1,13 +1,12 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
-#include "alloc.h"
+struct ALLOCREQ_11C500 { int size; int align; };
 extern "C" {
 int CStackFrame_Construct(void *);
 void CStackFrame_Destructor(void *, int);
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *PvAllocStackImpl__Fi(ALLOCREQ_11C500 *);
 int FInvertMatrix__FiPfT1(int stride, int count, float *source, float *inverse) {
     char frame[16];
-    ALLOCREQ request;
+    ALLOCREQ_11C500 request;
     float *work;
     float *cell;
     int result = 0;
@@ -20,9 +19,9 @@ int FInvertMatrix__FiPfT1(int stride, int count, float *source, float *inverse) 
     float factor;
     float held;
     CStackFrame_Construct(frame);
-    ALLOCREQ *pointer = &request;
-    request.cb = count * stride * 4;
-    pointer->cbAlign = 0x10;
+    ALLOCREQ_11C500 *pointer = &request;
+    request.size = count * stride * 4;
+    pointer->align = 0x10;
     work = (float *)PvAllocStackImpl__Fi(pointer);
     CopyAb__FPvT0Ui(work, source, count * stride * 4);
     for (step = 0; step < count; step++) {
@@ -51,8 +50,8 @@ int FInvertMatrix__FiPfT1(int stride, int count, float *source, float *inverse) 
         if (pivot != step) {
             for (row = 0; row < count; row++) {
                 held = work[row * stride + step];
-                work[row * stride + step] = work[row * stride + pivot];
                 work[row * stride + pivot] = held;
+                work[row * stride + step] = work[row * stride + pivot];
                 held = inverse[row * stride + step];
                 inverse[row * stride + step] = inverse[row * stride + pivot];
                 inverse[row * stride + pivot] = held;

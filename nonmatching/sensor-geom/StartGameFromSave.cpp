@@ -1,47 +1,57 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+#include "sly2.h"
 #include "sw.h"
-#include "cref.h"
-extern "C" {
+struct CRef { int tagk; union { int n; float g; }; };
+struct Job { char pad[0x10]; int v10; int v14; int v18; };
 extern SW B_003DD490;
-extern char B_003DA530[], RO_002A3828[];
-extern sptr g_2deb4c;
-CRef RefGetGameSaveValue(SAVEPATH *, void *);
+extern Job B_002DEB30;
+extern char B_003DA530[];
+extern char RO_002A3828[];
+extern int g_2deb4c;
+extern "C" {
+void RefGetGameSaveValue(CRef *, void *, void *);
+void CRef_Destruct(CRef *);
 int CGc_FFindScreen(void *);
 void StoreAudioModeInSave(void);
 void func_001DD888(void *);
 void *PdescFromEpisode(int);
-void RequestTransition(SW *, void *, int, int, int, int);
+void RequestTransition(void *, void *, int, int, int, int);
 }
-extern struct CAMERAFOLLOW { u8 unknown_0x0[0x10]; s32 oidJob; s32 oidTask; s32 oidRestart; } B_002DEB30;
-extern "C" void StartGameFromSave(void *save)
+extern "C" void StartGameFromSave(void *pvSave)
 {
-    SW *sw = &B_003DD490;
-    float dt = RefGetGameSaveValue(sw->psavepathDt, save).m_tag.m_g;
+    CRef ref;
+    RefGetGameSaveValue(&ref, (void *)B_003DD490.psavepathDt, pvSave);
+    float dtSave = ref.g;
+    CRef_Destruct(&ref);
     if (CGc_FFindScreen(B_003DA530) != 0) {
-        if (dt == 0.0f) {
+        if (dtSave == 0.0f) {
             StoreAudioModeInSave();
             func_001DD888(B_003DA530);
             return;
         }
-    } else if (dt == 0.0f) {
-        g_2deb4c = (sptr)save;
-        B_002DEB30.oidJob = -1;
-        B_002DEB30.oidTask = -1;
-        B_002DEB30.oidRestart = 0x62F;
-        RequestTransition(sw, PdescFromEpisode(0), 0x189, -1, 0x48, -1);
+    } else if (dtSave == 0.0f) {
+        g_2deb4c = (int)pvSave;
+        B_002DEB30.v10 = -1;
+        B_002DEB30.v14 = -1;
+        B_002DEB30.v18 = 0x62F;
+        RequestTransition(&B_003DD490, PdescFromEpisode(0), 0x189, -1, 0x48, -1);
         return;
     }
-    B_002DEB30.oidRestart = -1;
-    g_2deb4c = (sptr)save;
-    B_002DEB30.oidJob = -1;
-    B_002DEB30.oidTask = -1;
-    int episode = RefGetGameSaveValue(sw->psavepathEpisodeCurrent, save).m_tag.m_n;
-    int percent = 0;
-    void *desc = PdescFromEpisode(episode);
-    SAVEPATH *path = sw->apsavepathEpisodePercent[episode];
-    if (path != 0)
-        percent = RefGetGameSaveValue(path, save).m_tag.m_n;
-    if (percent >= 100 || desc == 0)
-        desc = RO_002A3828;
-    RequestTransition(sw, desc, 0x189, -1, 0x40, -1);
+    B_002DEB30.v18 = -1;
+    g_2deb4c = (int)pvSave;
+    B_002DEB30.v14 = -1;
+    B_002DEB30.v10 = -1;
+    RefGetGameSaveValue(&ref, (void *)B_003DD490.psavepathEpisodeCurrent, pvSave);
+    int iEpisode = ref.n;
+    CRef_Destruct(&ref);
+    void *pdesc = PdescFromEpisode(iEpisode);
+    void *ppathPercent = (void *)B_003DD490.apsavepathEpisodePercent[iEpisode];
+    iEpisode = 0;
+    if (ppathPercent != 0) {
+        RefGetGameSaveValue(&ref, ppathPercent, pvSave);
+        iEpisode = ref.n;
+        CRef_Destruct(&ref);
+    }
+    if (iEpisode >= 100 || pdesc == 0)
+        pdesc = RO_002A3828;
+    RequestTransition(&B_003DD490, pdesc, 0x189, -1, 0x40, -1);
 }
