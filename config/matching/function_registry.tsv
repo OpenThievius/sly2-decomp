@@ -2789,7 +2789,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x17BED0	func_0017BED0	56	matched	hide-puffer/fun_0017bed0.cpp	0				same	game
 0x17BF08	func_0017BF08	172	matched	hide-puffer/fun_0017bf08.cpp	0				same	game
 0x17BFB8	func_0017BFB8	60	matched	hide-puffer/fun_0017bfb8.c	0				same	game
-0x17BFF8	func_0017BFF8	1008	draft	hide-puffer/fun_0017bff8.c	216		vu			game
+0x17BFF8	func_0017BFF8	1008	matched	hide-puffer/fun_0017bff8.cpp	0		vu		same	game
 0x17C3E8	func_0017C3E8	360	matched	hide-puffer/fun_0017c3e8.cpp	0		vu		same	game
 0x17C550	func_0017C550	228	matched	hide-puffer/fun_0017c550.cpp	0				same	game
 0x17C638	func_0017C638	56	matched	hide-puffer/fun_0017c638.c	0				same	game
@@ -5155,7 +5155,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x204C60	func_00204C60	72	matched	new_204250/fun_00204c60.c	0				same	game
 0x204CA8	FixStepAngularVelocity__FP4STEP	156	matched	step/FixStepAngularVelocity__FP4STEP.cpp	0				same	game
 0x204D48	SetStepSpinRatio__FP4STEPf	92	matched	step/SetStepSpinRatio__FP4STEPf.cpp	0				same	game
-0x204DA8	SetStepGravityRatio__FP4STEPf	144	wall	step_204ca8/SetStepGravityRatio__FP4STEPf.c	26		vu	soft/tie		game
+0x204DA8	SetStepGravityRatio__FP4STEPf	140	matched	step/SetStepGravityRatio__FP4STEPf.cpp	0		vu		same	game
 0x204E38	func_00204E38	160	matched	step-rwm/fun_00204e38.cpp	0				same	game
 0x204ED8	func_00204ED8	160	matched	step-rwm/fun_00204ed8.cpp	0				same	game
 0x204F78	func_00204F78	144	matched	step-rwm/fun_00204f78.cpp	0				same	game

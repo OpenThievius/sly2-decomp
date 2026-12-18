@@ -137,7 +137,6 @@ address	name	size	file	score
 0X17AC90	GoalAnimLeap_Update	672	hide-puffer/GoalAnimLeap_Update.cpp	9
 0X17B1A8	GoalAnimLeap_SetState	976	hide-puffer/GoalAnimLeap_SetState.cpp	136
 0X17B9C0	func_0017B9C0	952	hide-puffer/fun_0017b9c0.c	257
-0X17BFF8	func_0017BFF8	1008	hide-puffer/fun_0017bff8.c	216
 0X17C6D0	func_0017C6D0	600	hide-puffer/fun_0017c6d0.cpp	92
 0X17CB80	PresetPuffcAccel__FP5PUFFCf	384	puffer_17cb80/PresetPuffcAccel__FP5PUFFCf.cpp	46
 0X17CF10	func_0017CF10	328	new_17cd00/fun_0017cf10.c	49
@@ -349,7 +348,6 @@ address	name	size	file	score
 0X2044B0	AdjustStepXpVelocity	432	new_204250/AdjustStepXpVelocity.c	105
 0X2048C8	bevy_physics_motor_2048c8	512	new_204250/bevy_physics_motor_2048c8.cpp	18
 0X204AC8	AddStepCustomXps	408	new_204250/AddStepCustomXps.c	79
-0X204DA8	SetStepGravityRatio__FP4STEPf	144	step_204ca8/SetStepGravityRatio__FP4STEPf.c	26
 0X205008	func_00205008	728	step-rwm/fun_00205008.c	184
 0X2052E0	func_002052E0	344	step-rwm/fun_002052e0.cpp	33
 0X205670	func_00205670	376	step-rwm/fun_00205670.cpp	59
