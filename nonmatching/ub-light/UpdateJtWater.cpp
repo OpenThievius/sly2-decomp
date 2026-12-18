@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "ps2inline.h"
+#include "clock.h"
 struct XFH;
 union QF { QW q; float f[4]; };
 struct VT { char pad[0x100]; short deltaXf; short indexXf; XFH *(*fnXf)(void *, MATRIX4 *); short deltaVel; short indexVel; QW (*fnVel)(void *); };
@@ -18,8 +19,6 @@ struct LOOPVARS { QF posLo; MATRIX4 predicted; char gap[0x10]; MATRIX4 world; MR
 union SCOPE { WKR wkr; LOOPVARS loop; };
 struct FRAME { QF surface; SCOPE scope; };
 extern "C" {
-struct GTIME { float t; float dt; };
-extern GTIME g_2dded0;
 QW PosLoWorld(void *);
 void *PaloAbsorbWkr(WKR *);
 int FFindWaterSurface(JT *, WATER *, QW *);
@@ -34,7 +33,7 @@ void __ml__FRC7MATRIX4T0(MATRIX4 *, const MATRIX4 *, const MATRIX4 *);
 #define product frame.scope.loop.product
 void UpdateJtWater(JT *jt)
 {
-    int inside = 0;
+    int inside;
     FRAME frame;
     if (jt->water != 0) {
         surface.q = PosLoWorld(jt);
@@ -43,6 +42,8 @@ void UpdateJtWater(JT *jt)
             surface.f[2] = surface.f[2] - 10.0f;
         WATER *water = jt->water;
         inside = water->vt->fnInside((char *)water + water->vt->delta, surface.q);
+    } else {
+        inside = 0;
     }
     if (inside == 0)
         return;
@@ -70,6 +71,7 @@ void UpdateJtWater(JT *jt)
     if (jt->count > 0) {
         float interval = 0.05f;
         int rippleKind = 4;
+        float *predictedPosition = predicted.mat[3];
         for (int index = 0; index < jt->count; index++) {
             LINK *slot = &jt->links[index];
             if (g_2dded0.t - slot->tLast < interval)
@@ -83,10 +85,10 @@ void UpdateJtWater(JT *jt)
             float zNow = posLo.f[2];
             int crossed = 0;
             if (surface.f[2] <= zNow) {
-                if (predicted.mat[3][2] <= surface.f[2])
+                if (predictedPosition[2] <= surface.f[2])
                     crossed = 1;
             } else {
-                if (surface.f[2] <= predicted.mat[3][2])
+                if (surface.f[2] <= predictedPosition[2])
                     crossed = 1;
             }
             if (crossed != 0) {

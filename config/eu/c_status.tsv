@@ -1638,6 +1638,7 @@ us_address	name	other_address	pair	score	addresses
 0x140ED8	FInvulnerableJt	0X140EF0	same	0	ok
 0x140F50	func_00140F50	0X140F68	same	0	ok
 0x140F70	func_00140F70	0X140F88	same	0	ok
+0x140F90	HandleJtMessage	0X140FA8	same	0	ok
 0x141588	func_00141588	0X1415A0	same	0	ok
 0x141640	GetJtCpdefi	0X141658	same	0	ok
 0x141928	func_00141928	0X141940	same	0	ok
@@ -2863,6 +2864,7 @@ us_address	name	other_address	pair	score	addresses
 0x193DE8	func_00193DE8	0X193D70	same	0	ok
 0x1940B0	SetJtHfdk__FP2JT4HFDK	0X194038	same	0	ok
 0x194118	ResetJtDynamicTunnel__FP2JT	0X1940A0	same	0	ok
+0x194170	PresetJtAccelHide__FP2JT	0X1940F8	same	0	ok
 0x1942F0	func_001942F0	0X194278	same	0	ok
 0x1944C8	PasegAttachBase	0X194450	identical	0	ok
 0x194558	FAttachAllowsGadget	0X1944E0	same	0	ok
@@ -3341,6 +3343,7 @@ us_address	name	other_address	pair	score	addresses
 0x1B5820	UpdateMurrayMash	0X1B5A88	same	0	ok
 0x1B5990	func_001B5990	0X1B5BF8	same	0	ok
 0x1B5D30	func_001B5D30	0X1B5F98	same	0	ok
+0x1B6078	SetMurrayState	0X1B62E0	same	0	ok
 0x1B6728	GetMurrayCpdefi	0X1B6990	same	0	ok
 0x1B67F8	PresetMurrayAccel	0X1B6A60	same	0	ok
 0x1B68B8	HandleMurrayMessage	0X1B6B20	same	0	ok
@@ -3698,6 +3701,7 @@ us_address	name	other_address	pair	score	addresses
 0x1CC9A8	func_001CC9A8	0X1CCC18	same	0	ok
 0x1CCA20	Carry_UpdateReach_thunk	0X1CCC90	same	0	ok
 0x1CCA40	func_001CCA40	0X1CCCB0	same	0	ok
+0x1CCC88	func_001CCC88	0X1CCEF8	same	0	ok
 0x1CD098	Carry_Attach	0X1CD308	same	0	ok
 0x1CD2C0	Carry_Detach	0X1CD530	identical	0	ok
 0x1CD308	func_001CD308	0X1CD578	same	0	ok
@@ -4105,6 +4109,7 @@ us_address	name	other_address	pair	score	addresses
 0x1E5D80	InitCrv	0X1E6540	same	0	ok
 0x1E5DB8	CloneCrv	0X1E6578	same	0	ok
 0x1E5DF8	LoadCrvFromBrx	0X1E65B8	same	0	ok
+0x1E5FC8	FillCrvcCache	0X1E6788	identical	0	ok
 0x1E6330	InvalidateCrvCache	0X1E6AF0	gap	0	ok
 0x1E6340	func_001E6340	0X1E6B00	same	0	ok
 0x1E63C0	SFromCrvU	0X1E6B80	same	0	ok
@@ -4376,6 +4381,7 @@ us_address	name	other_address	pair	score	addresses
 0x1F5988	func_001F5988	0X1F6148	gap	0	ok
 0x1F5990	func_001F5990	0X1F6150	gap	0	ok
 0x1F5998	func_001F5998	0X1F6158	gap	0	ok
+0x1F5C30	AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f	0X1F63F0	same	0	ok
 0x1F5FF8	func_001F5FF8	0X1F67B8	identical	0	ok
 0x1F6030	PpartFindAlo	0X1F67F0	identical	0	ok
 0x1F66F0	CloneAloHierarchy	0X1F6EB0	same	0	ok
@@ -4394,6 +4400,7 @@ us_address	name	other_address	pair	score	addresses
 0x1F6BC8	func_001F6BC8	0X1F7388	identical	0	ok
 0x1F6EF8	IntegrateCloth	0X1F76B8	identical	0	ok
 0x1F70C0	CloneCloth	0X1F7880	same	0	ok
+0x1F72F8	FPointInAloParts	0X1F7AB8	identical	0	ok
 0x1F7410	func_001F7410	0X1F7BD0	same	0	ok
 0x1F7530	PaloFindWkrAbsorber	0X1F7CF0	same	0	ok
 0x1F7588	FAbsorbSoWkr	0X1F7D48	gap	0	ok

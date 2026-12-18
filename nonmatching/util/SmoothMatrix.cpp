@@ -20,14 +20,12 @@ union DELTAMATRIX
 
 extern "C" void SmoothMatrix(float dt, MATRIX3Q *from, MATRIX3Q *to, SMP *psmp, MATRIX3Q *out, QW *pvelocity)
 {
-    float velocity[3];
+    struct { QW axis; DELTAMATRIX delta; } f;
     float rad;
-    DELTAMATRIX delta;
-    MATRIX3Q rotated;
-    QW axis;
-    MatMulMatTransMat(&delta.mat, from, to);
-    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&delta.mat, &rad, &axis);
-    float smoothed = GSmooth__FfffP3SMPPf(0.0f, rad, dt, psmp, velocity);
+    float velocity;
+    MatMulMatTransMat(&f.delta.mat, from, to);
+    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&f.delta.mat, &rad, &f.axis);
+    float smoothed = GSmooth__FfffP3SMPPf(0.0f, rad, dt, psmp, &velocity);
     if (out != 0)
     {
         if (smoothed == rad)
@@ -36,19 +34,20 @@ extern "C" void SmoothMatrix(float dt, MATRIX3Q *from, MATRIX3Q *to, SMP *psmp, 
         }
         else
         {
-            MATRIX3Q step = LoadRotateMatrixRad(axis, smoothed);
+            MATRIX3Q step = LoadRotateMatrixRad(f.axis, smoothed);
+            MATRIX3Q rotated;
             QW step0 = step.row[0];
             QW step1 = step.row[1];
             QW step2 = step.row[2];
             rotated.row[1] = TransformVector(from->row[1], step0, step1, step2);
             rotated.row[2] = TransformVector(from->row[2], step0, step1, step2);
             rotated.row[0] = TransformVector(from->row[0], step0, step1, step2);
-            delta.quad = *out = rotated;
+            f.delta.quad = *out = rotated;
         }
     }
     if (pvelocity != 0)
     {
-        VectorHolder scale = VectorHolderFromWord(*(u32 *)&velocity[0]);
-        *pvelocity = VectorScaleX(axis, scale.m_q);
+        VectorHolder scale = VectorHolderFromWord(*(u32 *)&velocity);
+        *pvelocity = VectorScaleX(f.axis, scale.m_q);
     }
 }

@@ -66,22 +66,21 @@ extern "C" int ChNext__9CRichText(CRichText *self)
                 CFont *pfont = PfontFromCh(self->cur[1]);
                 if (pfont != 0) {
                     self->font = *pfont;
-                    self->base = &self->font;
                     self->cur += 2;
-                    CFont *pbase = self->base;
+                    CFont *pbase = &self->font;
                     float ratio = ((float)self->baseFont->height * self->baseFont->sy) / ((float)pbase->height * pbase->sy);
                     self->font.sx *= ratio;
                     self->font.sy *= ratio;
+                    self->base = pbase;
                     Word saved = self->rgbaSaved;
                     saved.b[3] = self->rgbaCur.b[3];
                     self->rgbaCur = saved;
-                    self->flag = 1;
                 } else {
                     self->base = self->baseFont;
                     self->rgbaCur = self->rgbaBase;
                     done = 1;
-                    self->flag = 1;
                 }
+                self->flag = 1;
             }
             break;
         case '^':

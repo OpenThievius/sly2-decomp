@@ -216,6 +216,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
     VU_VEC vecT;
     SMP smp;
     VU_SMP vecFacing;
+    VECTOR extra0, extra1, extra2, extra3, extra4, extra5;
     float panFwd, tiltFwd, radFwd;
     float panRev, tiltRev, radRev;
     float panEye, tiltEye, radEye;

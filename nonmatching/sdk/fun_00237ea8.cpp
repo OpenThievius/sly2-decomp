@@ -58,13 +58,13 @@ int func_00237EA8(const unsigned char *path, int flags, ...)
         request->path[0x3FF] = 0;
     }
     index = ((int)slot - (int)B_0044BB80) >> 4;
+    request->sema = semaphore;
     request->index = index;
     param.initCount = 1;
     param.maxCount = 0;
     param.name = "SceStdioOpenSema";
     request->flags = flags & 0x7FFFFFFF;
     semaphore = CreateSema(&param);
-    request->sema = semaphore;
     request->result = &result;
     request->mode = mode;
     request->field8 = 4;

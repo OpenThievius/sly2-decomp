@@ -29,7 +29,7 @@ int sceClose(void)
     state = &B_0044A680;
     record = func_002376D0();
     func_00237B50(1);
-    if (D_002C4A7C == 0 || record == 0 || *(int *)(record + 4) == 0) {
+    if (*(int *)0x2C4A7C == 0 || record == 0 || *(int *)(record + 4) == 0) {
         func_00237B80();
         return -9;
     }
@@ -57,8 +57,6 @@ int sceClose(void)
     }
     WaitSema(semaphore);
     DeleteSema(semaphore);
-    int status = result;
-    if (status >= 0) return 0;
-    return status;
+    return result >= 0 ? 0 : result;
 }
 }

@@ -1638,6 +1638,7 @@ address	name	size	file	whole_file	symbol	layer
 0X140ED8	FInvulnerableJt	120	new_13f888/FInvulnerableJt.cpp			engine
 0X140F50	func_00140F50	28	new_13f888/fun_00140f50.c			engine
 0X140F70	func_00140F70	28	new_13f888/fun_00140f70.c			engine
+0X140F90	HandleJtMessage	1528	new_13f888/HandleJtMessage.cpp			engine
 0X141588	func_00141588	184	new_13f888/fun_00141588.cpp			engine
 0X141640	GetJtCpdefi	744	new_13f888/GetJtCpdefi.cpp			engine
 0X141928	func_00141928	60	new_13f888/fun_00141928.c			engine
@@ -2863,6 +2864,7 @@ address	name	size	file	whole_file	symbol	layer
 0X193DE8	func_00193DE8	708	stephide/fun_00193de8.cpp			game
 0X1940B0	SetJtHfdk__FP2JT4HFDK	104	stephide/SetJtHfdk__FP2JT4HFDK.cpp			game
 0X194118	ResetJtDynamicTunnel__FP2JT	84	stephide/ResetJtDynamicTunnel__FP2JT.cpp			game
+0X194170	PresetJtAccelHide__FP2JT	380	stephide/PresetJtAccelHide__FP2JT.cpp			game
 0X1942F0	func_001942F0	472	new_1942f0/fun_001942f0.cpp			game
 0X1944C8	PasegAttachBase	140	new_1942f0/PasegAttachBase.cpp			game
 0X194558	FAttachAllowsGadget	228	new_1942f0/FAttachAllowsGadget.cpp			game
@@ -3341,6 +3343,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1B5820	UpdateMurrayMash	364	mpeg-memcard/UpdateMurrayMash.cpp			game
 0X1B5990	func_001B5990	928	mpeg-memcard/fun_001b5990.cpp			game
 0X1B5D30	func_001B5D30	360	mpeg-memcard/fun_001b5d30.cpp			game
+0X1B6078	SetMurrayState	1712	mpeg-memcard/SetMurrayState.cpp			game
 0X1B6728	GetMurrayCpdefi	204	mpeg-memcard/GetMurrayCpdefi.cpp			game
 0X1B67F8	PresetMurrayAccel	188	mpeg-memcard/PresetMurrayAccel.cpp			game
 0X1B68B8	HandleMurrayMessage	752	mpeg-memcard/HandleMurrayMessage.cpp			game
@@ -3698,6 +3701,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1CC9A8	func_001CC9A8	116	new_1c90d0/fun_001cc9a8.c			engine
 0X1CCA20	Carry_UpdateReach_thunk	28	new_1c90d0/Carry_UpdateReach_thunk.cpp			engine
 0X1CCA40	func_001CCA40	128	new_1c90d0/fun_001cca40.cpp			engine
+0X1CCC88	func_001CCC88	1040	new_1c90d0/fun_001ccc88.cpp			engine
 0X1CD098	Carry_Attach	548	new_1c90d0/Carry_Attach_file.cpp	new_1c90d0/Carry_Attach_file.cpp	Carry_Attach	engine
 0X1CD2C0	Carry_Detach	72	new_1c90d0/Carry_Attach_file.cpp	new_1c90d0/Carry_Attach_file.cpp	Carry_Detach	engine
 0X1CD308	func_001CD308	400	new_1c90d0/Carry_Attach_file.cpp	new_1c90d0/Carry_Attach_file.cpp	func_001CD308	engine
@@ -4105,6 +4109,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1E5D80	InitCrv	52	splice-ref-crv/InitCrv.cpp			engine
 0X1E5DB8	CloneCrv	60	splice-ref-crv/CloneCrv.cpp			engine
 0X1E5DF8	LoadCrvFromBrx	460	splice-ref-crv/LoadCrvFromBrx.cpp			engine
+0X1E5FC8	FillCrvcCache	440	splice-ref-crv/FillCrvcCache.cpp			engine
 0X1E6330	InvalidateCrvCache	16	splice-ref-crv/InvalidateCrvCache.c			engine
 0X1E6340	func_001E6340	124	splice-ref-crv/fun_001e6340.cpp			engine
 0X1E63C0	SFromCrvU	260	splice-ref-crv/SFromCrvU.cpp			engine
@@ -4376,6 +4381,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1F5988	func_001F5988	8	so/fun_001f5988.c			game
 0X1F5990	func_001F5990	8	so/fun_001f5990.c			game
 0X1F5998	func_001F5998	8	so/fun_001f5998.c			game
+0X1F5C30	AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f	476	so/AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f.cpp			game
 0X1F5FF8	func_001F5FF8	56	so/fun_001f5ff8.cpp			game
 0X1F6030	PpartFindAlo	56	so/PpartFindAlo.cpp			game
 0X1F66F0	CloneAloHierarchy	148	so/CloneAloHierarchy.cpp			game
@@ -4394,6 +4400,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1F6BC8	func_001F6BC8	64	so/fun_001f6bc8.cpp			game
 0X1F6EF8	IntegrateCloth	456	so-sm/IntegrateCloth.cpp			game
 0X1F70C0	CloneCloth	568	so-sm/CloneCloth.cpp			game
+0X1F72F8	FPointInAloParts	280	so-sm/FPointInAloParts.cpp			game
 0X1F7410	func_001F7410	288	so-sm/fun_001f7410.cpp			game
 0X1F7530	PaloFindWkrAbsorber	84	so-sm/PaloFindWkrAbsorber.cpp			game
 0X1F7588	FAbsorbSoWkr	12	so-sm/FAbsorbSoWkr.cpp			game

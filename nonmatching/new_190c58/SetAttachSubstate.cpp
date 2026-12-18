@@ -3,6 +3,7 @@
 #include "jt.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "clock.h"
 
 struct CM;
 struct JTX {
@@ -153,16 +154,26 @@ void ApplyAsegToHandle(void *paseg, JTX *pjt, int grfapl, void *phandle, float t
 void func_001F1448(void *paseg, JTX *pjt, int a, int grfapl, void *phandle);
 void SetJtLookats(JTX *pjt, int grf);
 void SetJtJtcs(JTX *pjt, int jtcs);
-extern float g_2dded0;
 extern JTX *g_2e1e40;
-extern const QW g_2a2da0;
-extern const QW g_2a2dc0;
-extern const QW g_2a2dd0;
+extern QW g_2a2da0;
+extern QW g_2a2dc0;
+extern QW g_2a2dd0;
 extern float D_FLT_002BF63C;
 extern float D_FLT_002BF640;
 extern const QW D_002BF650;
 extern CM B_002DDF40;
 extern PLAYERX *g_2f7900;
+}
+
+/* a normalized direction, or `fallback` when the vector is shorter than 0.0001 */
+static inline void NormalizeOrFallback(QW *presult, QW *pvector, QW fallback)
+{
+    QW vector = *pvector;
+    QW length = SqrtX(SquaredLength(vector));
+    if (LaneX(length) < 0.0001f)
+        *presult = fallback;
+    else
+        *presult = ScaleByReciprocalX(vector, length);
 }
 
 static inline JT *Pjt(JTX *pjt)
@@ -205,9 +216,10 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         case 4: {
             LO *plo = pattach->plo;
             plo->HandleSpliceEvent(5, 0, 0, 0, 0);
-            func_00204F78(pattach->pjt, plo, 1);
             SubscribeLoObject(plo, pattach->pjt);
-            pattach->pjt->posAttach = PosLoWorld(plo);
+            func_00204F78(pattach->pjt, plo, 1);
+            JTX *pjt = pattach->pjt;
+            pjt->posAttach = PosLoWorld(plo);
             break;
         }
         case 3: {
@@ -220,13 +232,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
             VECTOR posCrv;
             EvaluateCrvFromU(plo, pattach->u, &pattach->pjt->posAttach, &posCrv);
             dpos.z = 0.0f;
-            QW root = SqrtX(SquaredLength(*(QW *)&dpos));
-            QW dirNorm;
-            if (LaneX(root) < 0.0001f)
-                dirNorm = g_2a2da0;
-            else
-                dirNorm = ScaleByReciprocalX(*(QW *)&dpos, root);
-            *(QW *)&dpos = dirNorm;
+            NormalizeOrFallback((QW *)&dpos, (QW *)&dpos, g_2a2da0);
             QW dir = *(QW *)&dpos;
             MATRIX4 *pmat = PmatLoWorld(pattach->pjt);
             pattach->fForward = LaneX(DotProduct(dir, pmat->row[0])) < D_FLT_002BF63C;
@@ -249,7 +255,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
             break;
         }
         pattach->field_0x2C = -1;
-        pattach->pjt->tAttach = g_2dded0;
+        pattach->pjt->tAttach = g_2dded0.t;
         break;
     }
     case 7:
@@ -259,9 +265,8 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
             LO *plo = pattach->plo;
             if (*(LO **)((char *)plo + 0x15C) != 0) {
                 QW pos = PosLoWorld(*(LO **)((char *)plo + 0x15C));
+                Pjt(pattach->pjt)->TranslateToPos(VectorSub(pos, pattach->pjt->posPivot));
                 JTX *pjt = pattach->pjt;
-                Pjt(pjt)->TranslateToPos(VectorSub(pos, pjt->posPivot));
-                pjt = pattach->pjt;
                 VU_SCALE scale;
                 scale.q = VectorFromWord(*(u32 *)&pjt->sOffset);
                 pjt->posOffset = ScaleAddX(pos, g_2a2dc0, scale.q);
@@ -346,13 +351,12 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
                 func_00140C88(pattach->pjt, 0);
         }
         pattach->pjt->field_0x1038 = -1;
-        pattach->u = 0.0f;
+        pattach->s = pattach->u = 0.0f;
         pattach->field_0x4FC = -1;
         pattach->kind = -1;
         pattach->substate = -1;
         pattach->plo = 0;
         pattach->pplo = 0;
-        pattach->s = 0.0f;
         pattach->field_0x34 = 0;
         break;
     }
@@ -386,8 +390,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         case 3:
             if (*(int *)((char *)pattach->plo + 0x1BC) != 0 && pattach->asegSwing != 0) {
                 paseg = pattach->asegSwing;
-                pattach->field_0x318 = 0.0f;
-                pattach->field_0x31C = 0.0f;
+                pattach->field_0x31C = pattach->field_0x318 = 0.0f;
             } else {
                 paseg = pattach->asegPole;
             }
@@ -429,7 +432,8 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         pattach->pjt->vecTarget = g_2a2dd0;
         break;
     case 1:
-        if (pattach->kind == 0) {
+        switch (pattach->kind) {
+        case 0:
             paseg = pattach->asegHang;
             if (pattach->pjt->ptunnel == 0) {
                 if (FIsBasicDerivedFrom(pattach->plo, 0xC) != 0) {
@@ -471,13 +475,12 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
                     }
                 }
             }
-            grfapl = 9;
-        } else if (pattach->kind == 0xD) {
+                break;
+        case 0xD:
             paseg = pattach->asegHang;
-            grfapl = 9;
-        } else {
-            grfapl = 9;
+            break;
         }
+        grfapl = 9;
         break;
     case 4:
         switch (pattach->kind) {
@@ -496,12 +499,12 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         }
         grfapl = 9;
         break;
-    case 3:
-        paseg = pattach->asegLedge;
-        pattach->pjt->vecTarget = g_2a2dd0;
-        break;
     case 2:
         paseg = pattach->asegLedgeUp;
+        pattach->pjt->vecTarget = g_2a2dd0;
+        break;
+    case 3:
+        paseg = pattach->asegLedge;
         pattach->pjt->vecTarget = g_2a2dd0;
         break;
     case 7: {
@@ -539,7 +542,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         break;
     }
     pattach->substate = substate;
-    pattach->tSubstate = g_2dded0;
+    pattach->tSubstate = g_2dded0.t;
     if (substate != -1) {
         RetractAsegaHandle(&pattach->pjt->hAsega);
         RetractSmaRef(&pattach->pjt->hSma);
