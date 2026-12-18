@@ -170,9 +170,13 @@ struct CHASER : SOHIT {
     /* 0x1C4 */ f32 tState;  /* Chaser_SetState: the clock at the change */
     u8 unknown_0x1C8[0x10];
     /* 0x1D8 */ struct CRV *pcrv; /* Chaser_PostLoad: PcrvNew(0x2C9, 0x10) */
-    u8 unknown_0x1DC[0x34];
-    /* 0x210 */ s32 field_0x210[3]; /* Chaser_SetState clears these three words for states 0 to 2 and 4 (a vector, probably) */
-    u8 unknown_0x21C[4];
+    u8 unknown_0x1DC[0x28];
+    /* 0x204 */ f32 radYaw;  /* Chaser_AccelToward: the yaw LoadRotateMatrixRad turns into the heading it eases the rotation toward */
+    u8 unknown_0x208[8];
+    union {
+        /* 0x210 */ s32 field_0x210[3]; /* Chaser_SetState clears these three words for states 0 to 2 and 4 (a vector, probably) */
+        /* 0x210 */ QW vecVelocity;     /* Chaser_AccelToward: in state 3 the goal AddSoAcceleration scales toward (the same bytes as a vector) */
+    };
     /* 0x220 */ ANIMENTRY aentry[5];  /* Chaser_SetState plays the entry of the new state; Chaser_SetStateAnim */
     /* 0x270 */ CHASERRANGE arange[5];
     /* 0x338 */ f32 field_0x338;    /* Chaser_Init sets 250.0 */
@@ -185,9 +189,13 @@ struct CHASER : SOHIT {
     u8 unknown_0x368[0x8];
     /* 0x370 */ f32 field_0x370;    /* Chaser_Init sets -FLT_MAX */
     /* 0x374 */ f32 field_0x374;    /* Chaser_Init sets FLT_MAX */
-    u8 unknown_0x378[0xC];
+    /* 0x378 */ u8 smp[0xC]; /* the smoother state Chaser_AccelToward hands AccelSoTowardMatSmooth */
     /* 0x384 */ f32 speedGain;     /* reader: Chaser_SetSpeedGain (func_001813F0), a method of the class, so certain */
 };
+SLY2_OFFSET_CHECK(CHASER, radYaw, 0x204);
+SLY2_OFFSET_CHECK(CHASER, vecVelocity, 0x210);
+SLY2_OFFSET_CHECK(CHASER, smp, 0x378);
+SLY2_OFFSET_CHECK(CHASER, speedGain, 0x384);
 
 /* a Swarm rider (0x70 bytes: Swarm_PostLoad allocates them; the swarm keeps them in its groups' lists and its dead list, linked through the DLE at 0x60) */
 struct SWARMRIDER {

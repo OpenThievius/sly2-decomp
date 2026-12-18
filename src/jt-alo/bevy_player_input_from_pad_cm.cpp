@@ -3,6 +3,7 @@
 #include "sly.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "asega.h"
 
 union VU_SCALE { QW q; VECTOR v; };
 
@@ -16,7 +17,6 @@ struct JOY {
 struct CURVEVT { char pad[0x18]; short delta; short index; void (*fn)(void *, float, float, VECTOR *, VECTOR *); };
 struct CURVE { CURVEVT *vt; };
 struct CHN { char p0[4]; CURVE *curve; };
-struct ASEGA { char p0[0x14]; void *seg; char p1[0x1C - 0x18]; float t; char p2[0x40 - 0x20]; float rate; };
 
 extern "C" {
 extern char D_3DD490[];
@@ -46,7 +46,7 @@ int FGadgetAcquired(int);
 void func_0018E1E0(SLY *);
 CHN *PchnFindAseg(void *, void *, int, int);
 QW func_00204E38(float, SLY *, ASEGA *);
-void SetAsegaSpeed(void *, float);
+void SetAsegaSpeed(ASEGA *, float);
 void DrainJtPower(SLY *, float);
 void SetJtState(SLY *, int, int);
 void ReblendAsegbl(void *);
@@ -81,11 +81,11 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
         psly->velGoal = g_2a2dd0;
         if (pasega) {
-            CHN *pchn = PchnFindAseg(pasega->seg, psly, 1, 1);
+            CHN *pchn = PchnFindAseg(pasega->paseg, psly, 1, 1);
             if (pchn) {
                 VU_SCALE vel;
                 CURVE *pcurve = pchn->curve;
-                pcurve->vt->fn((char *)pcurve + pcurve->vt->delta, pasega->t, pasega->rate, 0, &vel.v);
+                pcurve->vt->fn((char *)pcurve + pcurve->vt->delta, pasega->tLocal, pasega->svtLocal, 0, &vel.v);
                 VectorHolder scale = VectorHolderFromFloat(-1.0f);
                 psly->velGoal = VectorScaleX(vel.q, scale.m_q);
             }
@@ -141,7 +141,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
                 VU_SCALE vel;
                 CURVE *pcurve = pchn->curve;
                 ASEGA *pasega = (ASEGA *)psly->field_0x1030;
-                pcurve->vt->fn((char *)pcurve + pcurve->vt->delta, pasega->t, pasega->rate, 0, &vel.v);
+                pcurve->vt->fn((char *)pcurve + pcurve->vt->delta, pasega->tLocal, pasega->svtLocal, 0, &vel.v);
                 VectorHolder scale = VectorHolderFromFloat(-1.0f);
                 psly->velGoal = VectorScaleX(vel.q, scale.m_q);
             }
@@ -149,23 +149,23 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         break;
     case 19: {
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
-        QW vel = func_00204E38(pasega->t, psly, pasega);
+        QW vel = func_00204E38(pasega->tLocal, psly, pasega);
         VectorHolder scale = VectorHolderFromFloat(-1.0f);
         psly->velGoal = VectorScaleX(vel, scale.m_q);
         break;
     }
     case 20: {
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
-        QW vel = func_00204E38(pasega->t, psly, pasega);
+        QW vel = func_00204E38(pasega->tLocal, psly, pasega);
         VectorHolder scale = VectorHolderFromFloat(-1.0f);
         psly->velGoal = VectorScaleX(vel, scale.m_q);
-        SetAsegaSpeed(psly->field_0x1030, psly->pjoy->uStick);
+        SetAsegaSpeed((ASEGA *)psly->field_0x1030, psly->pjoy->uStick);
         SetStepRadTarget(psly, psly->pjoy->radStick);
         break;
     }
     case 17: {
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
-        QW vel = func_00204E38(pasega->t, psly, pasega);
+        QW vel = func_00204E38(pasega->tLocal, psly, pasega);
         VectorHolder scale = VectorHolderFromFloat(-1.0f);
         psly->velGoal = VectorScaleX(vel, scale.m_q);
         if (psly->pjoy->uStick > 0.0f)

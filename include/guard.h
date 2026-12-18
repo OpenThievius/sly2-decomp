@@ -37,9 +37,14 @@ struct ANIMREF {
 struct JUMPANIM {
     /* 0x0 */ s32 field_0x0;  /* func_0020BD78 sets -1, func_00207D98 then stores its id */
     /* 0x4 */ void *pobject;  /* BindAnimref */
-    u8 unknown_0x8[0x14];
+    u8 unknown_0x8[4];
+    /* 0xC */ f32 tSeek2;     /* SetJumperState (state 2) seeks the animation to it */
+    /* 0x10 */ f32 tSeek3;    /* SetJumperState (state 3) */
+    /* 0x14 */ f32 dtFlight;  /* SetJumperState (state 1): the flight time of an unguided jump, over the animation's speed */
+    /* 0x18 */ f32 dtMin;     /* SetJumperState (state 1): the shortest flight time, over the speed; tLandStart is tLand minus it */
     /* 0x1C */ f32 distance;  /* GoalHit_Activate: the length of the jump it aims (only for kind 2, so the block is certain) */
-    u8 unknown_0x20[0x20];
+    /* 0x20 */ QW vGravity;   /* SetJumperState (state 1): the gravity the launch solves with, scaled by the animation's speed squared */
+    u8 unknown_0x30[0x10];
 };
 
 /* a jump in progress, the instance of a kind-2 ANIMREF: a BASIC (InitJumper sets its vtable at 0xC; HandleJumperMessage passes it to
@@ -53,21 +58,28 @@ struct JUMPER {
 #endif
     /* 0x10 */ s32 state;           /* UpdateJumper switches on it; SetJumperTarget; func_00174EA0; FJumperDone tests 4 */
     /* 0x14 */ f32 tState;          /* UpdateJumper */
-    u8 unknown_0x18[0x18];
+    u8 unknown_0x18[8];
+    /* 0x20 */ QW vGravity;        /* SetJumperState keeps the actor's gravity here in state 0 and gives it back in state 4 */
     /* 0x30 */ struct JUMPANIM *pjumpanim; /* StartJumpAnim stores its first argument, the animation block it tested (certain: it also calls InitJumper and SetJumperState on this object) */
     /* 0x34 */ struct STEP *pso;    /* UpdateJumper: the jumping actor; StartJumpAnim stores it; SetJumperTarget and EndJumperFlight read its XF */
-    /* 0x38 */ void *pasega;        /* UpdateJumper */
-    /* 0x3C */ s32 field_0x3C;      /* StartJumpAnim stores its third argument */
+    /* 0x38 */ struct ASEGA *pasega; /* UpdateJumper; SetJumperState applies the animation to it and reads its rate */
+    /* 0x3C */ s32 grfapl;          /* StartJumpAnim stores its third argument; SetJumperState hands it to ApplyAsegToHandle */
     /* 0x40 */ QW posTarget;        /* SetJumperTarget stores its position argument while the state is 0 */
     /* 0x50 */ f32 tLand;           /* UpdateJumper */
     /* 0x54 */ f32 tLandStart;      /* UpdateJumper */
     /* 0x58 */ struct LO *ploTarget; /* GoalJump_Activate copies its goal's target */
     /* 0x5C */ s32 fFacing;         /* GoalJump_Activate copies its goal's fFacing */
     /* 0x60 */ s32 fTrackTarget;    /* SetJumperTarget follows the target in flight while it is set, UpdateJumper tests it, func_001751F0 sets it; EndJumperFlight clears it */
-    /* 0x64 */ s32 field_0x64;      /* func_001751F0 sets it */
+    /* 0x64 */ s32 fFar;           /* SetJumperState (state 1) picks the wider guided-launch limits while it is set */
     /* 0x68 */ struct LOOKATGOAL *plookat; /* SetJumperTarget moves its position; EndJumperFlight frees it (func_0012E460 takes its address) */
     u8 unknown_0x6C[0x4];
 };
+#ifdef __cplusplus
+SLY2_OFFSET_CHECK(JUMPER, vGravity, 0x20);
+SLY2_OFFSET_CHECK(JUMPER, grfapl, 0x3C);
+SLY2_OFFSET_CHECK(JUMPER, fFar, 0x64);
+SLY2_OFFSET_CHECK(JUMPANIM, vGravity, 0x20);
+#endif
 
 /* one entry of a guard's animation table (0x20 bytes): an ANIMREF and the sgs group it plays for */
 struct GUARDANIM {
