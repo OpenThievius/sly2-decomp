@@ -510,3 +510,24 @@ Measured against a control on the same source; each line names the function, the
   `config/matching/symbol_addrs.txt`: 0x1ED2D8 3 to 0, 0x1D19A8 22 to 10, 0x206900 26 to 24.
 - **Mechanism, no wording yet** (0x206900): loop.c also hoists the life-1 constants, the threshold measured on this function is about 92,
   and retail's loop would need about 27 more insns. Twenty-four empty statements score 5 and are banned.
+
+## The vf value of the VU0 flag, and index loops (wave M, 2026-12-18)
+
+- **`-mvu0-use-vf0-N` needs the `vf` prefix** (config/mips/mips.c in the recon source reads the number only after it): our default
+  `-mvu0-use-vf0-15` is read as 31. The 2026-11-19 note above that "NN makes no difference" measured the unprefixed form. A per-function row
+  `-mvu0-use-vf0-vfN` in `config/us/function_flags.tsv` changes the loop threshold, so loop.c hoists a different set of constants in a
+  different pass. Landed: `func_00173D18` (vf2, 2 to 0) and `UpdateGuardSensor` (vf7, with the index loop below). Sweep of 292 unmatched
+  drafts at vf2, vf4, vf6, vf8, vf12 against their default scores: 8 move (0x138970 39 to 26, 0x21BD18 83 to 44, 0x16EA80 18 to 16 and
+  smaller ones), the rest do not change. The window is narrow (0x206900: vf6 to vf8 only) and vf1 does not compile.
+- **Index loop with strength reduction on:** `for (i = 0; i < n; i++) { p = &a[i]; ... }` makes strength reduction create the pointer init
+  after the hoisted constants; a do-while over a running pointer puts it before. `-fno-strength-reduce` rows break this form.
+- **A flag set that is not -fmove-all-movables:** `GoalGoto_Update` (0x17D6C8) reaches 0 with the vu0 flag on and movables off (2, 2, 50, 0
+  for movables/vu0 = on/off, on/on, off/off, off/on): the all-movables flag hoists every constant in pass 1 in body order, retail hoists the
+  life-1 constant in the second loop pass. The other 37 movable hint rows do not move to 0 with this combination.
+- **Measured negative: the memory operand first in a global comparison** (`ctx->x >= g_2c40a8` for `g_2c40a8 <= x`). loop.c counts a hoist candidate's
+  life from the notes between its set and its use, so this form raises the HIGH's life from 1 to 2 and hoists it (`CMovieText_DrawGlyphs`
+  0x216750, read in the recon compiler's loop.c and reload.c), but the hoisted value gets no register, reload recomputes it at the use
+  and hands out `$v0` then `$a1` in rotation: the diff there stays at 2 (4 with two globals flipped). A mechanical flip of all 14
+  variable-against-global comparisons in 9 near-miss drafts: 0 better, 9 same, 3 worse, 2 did not score. Comparisons with an expression or a
+  call on one side were not flipped.
+
