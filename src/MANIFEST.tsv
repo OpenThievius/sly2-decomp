@@ -2599,6 +2599,7 @@ address	name	size	file	whole_file	symbol	layer
 0X17D3B0	GoalGoto_Activate	84	new_17cd00/GoalGoto_Activate.c			engine
 0X17D408	GoalGoto_Deactivate	72	new_17cd00/GoalGoto_Deactivate.c			engine
 0X17D450	GoalGoto_SetState	436	new_17cd00/GoalGoto_SetState.cpp			engine
+0X17D6C8	GoalGoto_Update	476	new_17cd00/GoalGoto_Update.cpp			engine
 0X17D8A8	func_0017D8A8	380	new_17cd00/fun_0017d8a8.cpp			engine
 0X17DCB8	GoalGoto_FArrived	64	new_17cd00/GoalGoto_FArrived.c			engine
 0X17DCF8	GoalGoto_FBlocked	60	new_17cd00/GoalGoto_FBlocked.cpp			engine

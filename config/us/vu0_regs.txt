@@ -171,3 +171,4 @@
 0x118668
 0x1C9940  # MakeCloneId_file: 0x1C9B08 needs the flag with the shared types, and the file does not reproduce with -fmove-all-movables
 0x1C9B08  # func_001C9B08 inside MakeCloneId_file (0x1C9940): the function address and the file start are both looked up
+0x17D6C8  # GoalGoto_Update: 0 only with the flag and without -fmove-all-movables (a larger loop threshold, so the second loop pass hoists D_FLT_002BE758 last; wave M 2026-12-18)

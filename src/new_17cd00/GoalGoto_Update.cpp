@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "stepguard.h"
 struct PZGRAPH { char pad[0x28]; int stamp; };

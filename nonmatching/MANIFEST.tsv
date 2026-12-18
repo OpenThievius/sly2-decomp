@@ -137,7 +137,6 @@ address	name	size	file	score
 0X17CB80	PresetPuffcAccel__FP5PUFFCf	384	puffer_17cb80/PresetPuffcAccel__FP5PUFFCf.cpp	46
 0X17CF10	func_0017CF10	328	new_17cd00/fun_0017cf10.cpp	4
 0X17D608	func_0017D608	192	new_17cd00/fun_0017d608.cpp	6
-0X17D6C8	GoalGoto_Update	480	new_17cd00/GoalGoto_Update.cpp	2
 0X17DA28	GoalGoto_Replan	656	new_17cd00/GoalGoto_Replan.cpp	75
 0X17DE50	func_0017DE50	656	new_17dd70/fun_0017de50.cpp	5
 0X17E0E0	func_0017E0E0	408	new_17dd70/fun_0017e0e0.c	93

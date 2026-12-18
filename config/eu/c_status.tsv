@@ -2599,6 +2599,7 @@ us_address	name	other_address	pair	score	addresses
 0x17D3B0	GoalGoto_Activate	0X17D338	same	0	ok
 0x17D408	GoalGoto_Deactivate	0X17D390	same	0	ok
 0x17D450	GoalGoto_SetState	0X17D3D8	same	0	ok
+0x17D6C8	GoalGoto_Update	0X17D650	same	0	ok
 0x17D8A8	func_0017D8A8	0X17D830	same	0	ok
 0x17DCB8	GoalGoto_FArrived	0X17DC40	same	0	ok
 0x17DCF8	GoalGoto_FBlocked	0X17DC80	same	0	ok
