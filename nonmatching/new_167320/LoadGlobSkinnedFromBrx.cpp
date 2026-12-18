@@ -47,7 +47,8 @@ void func_001699E8(void *, GLOB *, GLOBI *, int, int, int, int, int, CBinaryInpu
 extern CM B_002DDF40;
 extern char B_002DEB60[];
 extern unsigned g_2deb50;
-extern int D_002BE540[2][6];
+extern int D_002BE540[];
+extern int D_002BE558[];
 extern char VU1_START_0[];
 extern char D_00000738[];
 extern char D_000007F0[];
@@ -109,12 +110,13 @@ extern "C" void LoadGlobSkinnedFromBrx(void *pv, GLOB *pglob, GLOBI *pglobi, flo
             CStackFrame_Construct(&l.frame1);
             UnpackHelper__4VIFS3UPKiiPiPPUi(l.vifs, 0xD, 3, 0xA, 0, &l.pdesc);
             memset(l.pdesc, 0, 0x18);
+            DESC *pdesc = l.pdesc;
             switch (index) {
             case 0:
-                l.pdesc->w[0] |= 1;
+                pdesc->w[0] |= 1;
                 break;
             case 1:
-                l.pdesc->w[0] |= 2;
+                pdesc->w[0] |= 2;
                 break;
             }
             int cursor = base;
@@ -133,9 +135,9 @@ extern "C" void LoadGlobSkinnedFromBrx(void *pv, GLOB *pglob, GLOBI *pglobi, flo
                     l.pdesc->aweight[slot] = l.pdesc->aweight[0];
                 if (nweights < 4) {
                     AddVifStrow__4VIFSP2QW(l.vifs, B_002DEB60);
-                    AddVifStmask__4VIFSUi(l.vifs, D_002BE540[0][nweights]);
+                    AddVifStmask__4VIFSUi(l.vifs, D_002BE540[nweights]);
                 }
-                VIFS_AddVifUnpackFromStream(l.vifs, D_002BE540[1][nweights], cvtx, pbis, cursor);
+                VIFS_AddVifUnpackFromStream(l.vifs, D_002BE558[nweights], cvtx, pbis, cursor);
                 l.pdesc->w[2] = cursor;
                 cursor += cvtx;
                 if (nweights < 4)

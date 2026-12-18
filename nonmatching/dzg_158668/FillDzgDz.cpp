@@ -26,22 +26,31 @@ extern "C" void FillDzgDz(char *pdzs, int arg1, char *arg2, char *pgroup)
     request.cbAlign = 0x10;
     QW *pdifference = (QW *)PvAllocStackImpl__Fi(&request);
     *(QW **)(pgroup + 0x54) = pdifference;
-    for (int index = 0; index < *(int *)(pdzs + 0x50); index++, pdifference++) {
+    for (int index = 0; index < *(int *)(pdzs + 0x50); index++) {
         char *pentry = *(char **)(*(char **)(pdzs + 0x54) + index * 4);
+        QW *pnext = pdifference + 1;
         QW *pout = pair;
         for (slot = 1; slot >= 0; pout++, slot--, pentry += 0x40) {
             char *pnode = *(char **)(pentry + 8);
-            char *pcontext;
-            if (pnode != 0 && (pnode == *(char **)(pnodes + 8) ? (pcontext = pgroup, 1) : (pnode == *(char **)(pnodes + 0x48) ? (pcontext = pgroup + 0x20, 1) : 0))) {
+            if (pnode == 0) {
+                ((int *)pout)[2] = 0;
+                ((int *)pout)[1] = 0;
+                ((int *)pout)[0] = 0;
+            } else if (pnode == *(char **)(pnodes + 8)) {
                 char *pvtable = *(char **)(pnode + 0xC);
-                ((Evaluate)*(void **)(pvtable + 0x22C))(pnode + *(short *)(pvtable + 0x228), pcontext, *(QW *)(pentry + 0x10), pout);
+                ((Evaluate)*(void **)(pvtable + 0x22C))(pnode + *(short *)(pvtable + 0x228), pgroup, *(QW *)(pentry + 0x10), pout);
+            } else if (pnode == *(char **)(pnodes + 0x48)) {
+                char *pvtable = *(char **)(pnode + 0xC);
+                ((Evaluate)*(void **)(pvtable + 0x22C))(pnode + *(short *)(pvtable + 0x228), pgroup + 0x20, *(QW *)(pentry + 0x10), pout);
             } else {
                 ((int *)pout)[2] = 0;
                 ((int *)pout)[1] = 0;
                 ((int *)pout)[0] = 0;
             }
         }
-        *pdifference = VectorSub(pair[0], pair[1]);
+        QW *pstore = pdifference;
+        pdifference = pnext;
+        *pstore = VectorSub(pair[0], pair[1]);
     }
     request.cb = *(int *)(pdzs + 4) * 4;
     request.cbAlign = 0x10;

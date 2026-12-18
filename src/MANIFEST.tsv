@@ -1911,6 +1911,7 @@ address	name	size	file	whole_file	symbol	layer
 0X14E968	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	160	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	game
 0X14EA08	FFindCmClearInterval	360	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	FFindCmClearInterval	game
 0X14F030	func_0014F030	12	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	func_0014F030	game
+0X14F040	SvSquishCmEyeConstraint	204	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	SvSquishCmEyeConstraint	game
 0X14F308	ConvertCmWorldToScreen	180	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	ConvertCmWorldToScreen	game
 0X14F3C8	func_0014F3C8	96	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	func_0014F3C8	game
 0X14F428	SetCmMat	80	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	SetCmMat	game
@@ -2441,6 +2442,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1725E0	SetSearchGoal	120	new_1715f0/SetSearchGoal.cpp			game
 0X172658	func_00172658	260	new_1715f0/fun_00172658.cpp			game
 0X172760	func_00172760	52	new_1715f0/fun_00172760.cpp			game
+0X172798	FAddSearchCand	236	new_1715f0/FAddSearchCand.cpp			game
 0X172888	func_00172888	36	unsorted/fun_00172888.cpp			game
 0X172F10	func_00172F10	236	new_1715f0/new_1715f0_172f10.cpp	new_1715f0/new_1715f0_172f10.cpp	func_00172F10	game
 0X173000	StaticInitGuardPools_173000	308	new_1715f0/new_1715f0_172f10.cpp	new_1715f0/new_1715f0_172f10.cpp	StaticInitGuardPools_173000	game
@@ -2553,6 +2555,7 @@ address	name	size	file	whole_file	symbol	layer
 0X17A9D0	GoalGrab_Init	52	hide-puffer/GoalGrab_Init.cpp			game
 0X17AA08	GoalGrab_Activate	112	hide-puffer/GoalGrab_Activate.cpp			game
 0X17ABC8	func_0017ABC8	200	hide-puffer/fun_0017abc8.cpp			game
+0X17AC90	GoalAnimLeap_Update	668	hide-puffer/GoalAnimLeap_Update.cpp			game
 0X17AF30	GoalAnimLeap_FHandleMessage	580	hide-puffer/GoalAnimLeap_FHandleMessage.cpp			game
 0X17B178	GoalAnimLeap_Deactivate	48	hide-puffer/GoalAnimLeap_Deactivate.cpp			game
 0X17B578	func_0017B578	24	hide-puffer/fun_0017b578.cpp			game
@@ -3069,6 +3072,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1A5ED8	func_001A5ED8	8	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A5ED8	game
 0X1A5EE0	func_001A5EE0	8	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A5EE0	game
 0X1A5EE8	func_001A5EE8	208	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A5EE8	game
+0X1A5FB8	func_001A5FB8	344	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A5FB8	game
 0X1A6110	func_001A6110	8	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A6110	game
 0X1A6118	func_001A6118	8	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A6118	game
 0X1A6120	func_001A6120	16	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A6120	game
@@ -3549,6 +3553,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1C34B8	ClonePipe	72	pipe-steppipe/ClonePipe.cpp			game
 0X1C3958	func_001C3958	172	new_1c3958/fun_001c3958.cpp			game
 0X1C3A08	func_001C3A08	128	new_1c3958/fun_001c3a08.cpp			game
+0X1C3A88	func_001C3A88	296	new_1c3958/new_1c3958_1c3a88.cpp	new_1c3958/new_1c3958_1c3a88.cpp	func_001C3A88	game
 0X1C3BB0	func_001C3BB0	88	new_1c3958/new_1c3958_1c3a88.cpp	new_1c3958/new_1c3958_1c3a88.cpp	func_001C3BB0	game
 0X1C3C08	func_001C3C08	12	new_1c3958/new_1c3958_1c3a88.cpp	new_1c3958/new_1c3958_1c3a88.cpp	func_001C3C08	game
 0X1C3C18	po__static_initialization_and_destruction_0	308	new_1c3958/new_1c3958_1c3a88.cpp	new_1c3958/new_1c3958_1c3a88.cpp	po__static_initialization_and_destruction_0	game
@@ -3828,6 +3833,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1D57B8	PushRenderNode	40	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	PushRenderNode	engine
 0X1D57E0	PopRenderNode	40	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	PopRenderNode	engine
 0X1D6310	RemoveAloFromRenderTree	100	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	RemoveAloFromRenderTree	engine
+0X1D6378	AddAloToRenderTree	264	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	AddAloToRenderTree	engine
 0X1D6480	AllocRenderTreeNode	132	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	AllocRenderTreeNode	engine
 0X1D6508	AddSphereToRenderTree	488	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	AddSphereToRenderTree	engine
 0X1D66F0	StaticInitSlotheaps_1d66f0	308	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	StaticInitSlotheaps_1d66f0	engine
@@ -5486,6 +5492,7 @@ address	name	size	file	whole_file	symbol	layer
 0X239E68	func_00239E68	132	sdk/fun_00239e68.cpp			platform
 0X239EF0	func_00239EF0	56	sdk/fun_00239ef0.cpp			platform
 0X239F28	func_00239F28	676	sdk/fun_00239f28.cpp			platform
+0X23A228	func_0023A228	112	sdk/fun_0023a228.c			platform
 0X23A298	func_0023A298	72	sdk/fun_0023a298.cpp			platform
 0X23A2F0	func_0023A2F0	172	sdk/fun_0023a2f0.c			platform
 0X23A3A0	func_0023A3A0	76	sdk/fun_0023a3a0.cpp			platform

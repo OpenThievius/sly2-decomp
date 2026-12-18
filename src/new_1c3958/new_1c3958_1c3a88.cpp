@@ -5,11 +5,43 @@
 #include "types.h"
 #include "crv.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
+#include "sly2.h"
+#include "ps2inline.h"
+#include "vu0inline.h"
+#include "matrix3q.h"
 
-INCLUDE_ASM(0X1C3A88);
+extern "C" float g_2c0d10;
 
+extern "C" float g_2c0d08;
 
+extern "C" float g_2c0d0c;
+
+extern "C" float SRandNearCrv(CRV *pcrv, float s, float ds);
+
+extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(CRV *pcrv, int, float s, MATRIX3Q *pmat);
+
+extern "C" void GetPathPosFromS(CRV *pcrv, float s, void *ppos, int);
+
+extern "C" float GRandInRange(float gMin, float gMax);
+
+extern "C" QW SetVectorCylind__FP6VECTORfff(float, float, float);
+
+extern "C" void func_001C3A88(CRV *pcrv, QW *ppos, QW *pdir, float s)
+{
+    struct PATHFRAME { QW posPath; MATRIX3Q mat; } frame;
+    float sNear = SRandNearCrv(pcrv, s, g_2c0d10);
+    GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(pcrv, 1, sNear, &frame.mat);
+    GetPathPosFromS(pcrv, sNear, &frame.posPath, 0);
+    float gRandom = GRandInRange(-1.0f, 1.0f);
+    float gWeight = __builtin_fabsf(gRandom);
+    QW local = SetVectorCylind__FP6VECTORfff(gRandom * gWeight * g_2c0d08, -1.0f, 0.0f);
+    QW rotated = TransformVector(local, frame.mat.row[0], frame.mat.row[1], frame.mat.row[2]);
+    QW pos = frame.posPath;
+    float gDist = gWeight * GRandInRange(0.0f, g_2c0d0c);
+    VectorHolder scale = VectorHolderFromFloat(gDist);
+    *ppos = ScaleAddX(pos, rotated, scale.m_q);
+    *pdir = rotated;
+}
 
 struct CurveRange {
     f32 minimum;

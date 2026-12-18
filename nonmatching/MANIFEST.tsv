@@ -36,7 +36,7 @@ address	name	size	file	score
 0X12D508	GetActbankRotationGoal	848	new_12d508/GetActbankRotationGoal.c	190
 0X12E120	func_0012E120	208	alo-missile/fun_0012e120.cpp	4
 0X1300B8	PredictAsegEffect	976	aseg/PredictAsegEffect.cpp	19
-0X1337D0	FreeSwPoxa	616	sensor-bbmark/FreeSwPoxa.cpp	9
+0X1337D0	FreeSwPoxa	616	sensor-bbmark/FreeSwPoxa.cpp	0
 0X134DA8	UpdateBentley	1184	bbmark-blend/UpdateBentley.c	236
 0X136870	FBentleyCanUseGadget	440	bbmark-blend/FBentleyCanUseGadget.cpp	21
 0X137248	PresetJtOrbitAccel	664	bbmark-blend/PresetJtOrbitAccel.c	190
@@ -68,11 +68,10 @@ address	name	size	file	score
 0X14DA08	BuildFrustrum	360	cm_14d478/BuildFrustrum.cpp	17
 0X14DC58	UpdateCmMat4	936	cm_14d478/UpdateCmMat4.cpp	93
 0X14E1A8	SetCmLookAt	200	font-cm/SetCmLookAt.cpp	6
-0X14E328	SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv	416	cm_14e270/SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv.cpp	9
+0X14E328	SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv	416	cm_14e270/SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv.cpp	0
 0X14E6D0	SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR	152	cm_14e270/SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR.c	38
 0X14EB70	FindCmClosestClearPos	560	cm_14e270/FindCmClosestClearPos.c	131
 0X14EDA0	SquishCmEye	656	cm_14e270/SquishCmEye.c	154
-0X14F040	SvSquishCmEyeConstraint	208	cm_14e270/SvSquishCmEyeConstraint.cpp	6
 0X14F110	ClipCmEye	344	cm_14e270/ClipCmEye.cpp	37
 0X14F268	ConvertCmScreenToWorld	160	cm_14e270/ConvertCmScreenToWorld.c	39
 0X14F478	bevy_camera_cm_14f478	104	cm_14e270/bevy_camera_cm_14f478.c	22
@@ -92,7 +91,7 @@ address	name	size	file	score
 0X155FB0	PosAimAtPlayer	992	crv-lo/PosAimAtPlayer.c	214
 0X156918	FHitFxCoversPos	160	lo_156918/FHitFxCoversPos.c	33
 0X156FE8	FHitFxSensorReaches	192	new_1569b8/FHitFxSensorReaches.c	39
-0X158728	FillDzgDz	560	dzg_158668/FillDzgDz.cpp	18
+0X158728	FillDzgDz	560	dzg_158668/FillDzgDz.cpp	0
 0X158B20	SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf	768	dzg_158668/SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf.cpp	89
 0X158E20	ApplyDzg	416	dzg-emitter/ApplyDzg.c	100
 0X159240	LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream	664	emitter_1591b0/LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream.c	170
@@ -115,11 +114,10 @@ address	name	size	file	score
 0X169198	func_00169198	2032	new_167320/fun_00169198.cpp	366
 0X16A000	LoadGlobFromBrx	10464	new_167320/LoadGlobFromBrx.cpp	665
 0X16CF78	LoadGlobIndexedFromBrx	1824	new_167320/LoadGlobIndexedFromBrx.cpp	105
-0X16E438	LoadGlobSkinnedFromBrx	1512	new_167320/LoadGlobSkinnedFromBrx.cpp	2
+0X16E438	LoadGlobSkinnedFromBrx	1512	new_167320/LoadGlobSkinnedFromBrx.cpp	0
 0X16EA80	CloneGlobset	1152	new_167320/CloneGlobset.cpp	18
 0X170548	AllocZpr	264	new_170448/AllocZpr.cpp	20
 0X170E90	FindClosestScriptCmd	616	jsg-jt/FindClosestScriptCmd.cpp	2
-0X172798	FAddSearchCand	240	new_1715f0/FAddSearchCand.cpp	2
 0X173588	FInScreenBox	136	new_1715f0/FInScreenBox.c	32
 0X173610	FFindSurfaceAlongUp	344	new_1715f0/FFindSurfaceAlongUp.cpp	15
 0X173768	func_00173768	448	new_1715f0/fun_00173768.c	117
@@ -129,7 +127,6 @@ address	name	size	file	score
 0X179898	GoalKnockDown_Activate	392	hide-puffer/GoalKnockDown_Activate.cpp	10
 0X17A468	func_0017A468	72	hide-puffer/fun_0017a468.c	16
 0X17AA78	func_0017AA78	336	hide-puffer/fun_0017aa78.c	80
-0X17AC90	GoalAnimLeap_Update	672	hide-puffer/GoalAnimLeap_Update.cpp	5
 0X17B1A8	GoalAnimLeap_SetState	976	hide-puffer/GoalAnimLeap_SetState.cpp	45
 0X17B9C0	func_0017B9C0	952	hide-puffer/fun_0017b9c0.c	256
 0X17C6D0	func_0017C6D0	600	hide-puffer/fun_0017c6d0.cpp	92
@@ -200,7 +197,6 @@ address	name	size	file	score
 0X1A3F78	FindSwLights	736	light-stepguard/FindSwLights.cpp	74
 0X1A4258	func_001A4258	544	light-stepguard/fun_001a4258.cpp	113
 0X1A4478	func_001A4478	1632	light-stepguard/fun_001a4478.c	399
-0X1A5FB8	func_001A5FB8	344	stepguard-jt/fun_001a5fb8.cpp	0
 0X1A6340	GetLoEulerDegrees	112	new_1a6290/GetLoEulerDegrees.c	22
 0X1A64E8	SetSoProperties	480	new_1a6290/SetSoProperties.cpp	50
 0X1A7050	ConvertLoMat	352	stepguard-sw/ConvertLoMat.cpp	25
@@ -241,7 +237,6 @@ address	name	size	file	score
 0X1C26E0	FPzlinkUsable	232	new_1c0920/FPzlinkUsable.cpp	18
 0X1C2EF0	SpewPrizes	840	new_1c0920/SpewPrizes.c	284
 0X1C3500	GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3	1112	steppipe_1c3500/GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3.c	233
-0X1C3A88	func_001C3A88	296	new_1c3958/fun_001c3a88.cpp	52
 0X1C4768	bevy_player_p14_1c4768	216	new_1c3df8/bevy_player_p14_1c4768.c	53
 0X1C5148	ProjectDprizeTransform	1064	new_1c3df8/ProjectDprizeTransform.c	246
 0X1C5B20	func_001C5B20	504	new_1c3df8/fun_001c5b20.c	119
@@ -273,7 +268,6 @@ address	name	size	file	score
 0X1D2490	func_001D2490	384	rip-rumble/fun_001d2490.c	86
 0X1D3450	func_001D3450	2552	rip-rumble/fun_001d3450.cpp	284
 0X1D5808	RenderGlobsetTree	2824	new_1d54b8/RenderGlobsetTree.cpp	331
-0X1D6378	AddAloToRenderTree	264	new_1d54b8/AddAloToRenderTree.cpp	2
 0X1D6848	FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO	424	vec_1d6848/FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO.cpp	13
 0X1D69F0	VelBallistic	160	vec-coin/VelBallistic.c	38
 0X1D6B00	LaunchSoAtTarget	1504	vec-coin/LaunchSoAtTarget.c	322
@@ -285,7 +279,7 @@ address	name	size	file	score
 0X1DF0A0	AddLaserCustomXps	448	game-stepguard/AddLaserCustomXps.c	103
 0X1DF908	AddLaserBeam	120	game-stepguard/AddLaserBeam.cpp	15
 0X1E5280	DetachSeqnodeObject	240	splice-ref-crv/DetachSeqnodeObject.cpp	18
-0X1E57A0	StartSeqnodeCameraMove	760	splice-ref-crv/StartSeqnodeCameraMove.cpp	2
+0X1E57A0	StartSeqnodeCameraMove	760	splice-ref-crv/StartSeqnodeCameraMove.cpp	0
 0X1E6180	MeasureCrv	432	splice-ref-crv/MeasureCrv.c	78
 0X1E67B8	EvaluateCrvFromU	488	splice-ref-crv/EvaluateCrvFromU.cpp	51
 0X1E69A0	GMeasureCrvU	144	splice-ref-crv/GMeasureCrvU.cpp	2
@@ -409,7 +403,6 @@ address	name	size	file	score
 0X239160	func_00239160	56	sdk/fun_00239160.cpp	13
 0X239CD8	func_00239CD8	400	sdk/fun_00239cd8.c	76
 0X23A1D0	func_0023A1D0	80	sdk/fun_0023a1d0.cpp	17
-0X23A228	func_0023A228	112	sdk/fun_0023a228.cpp	5
 0X23A3F0	func_0023A3F0	48	sdk/fun_0023a3f0.cpp	11
 0X23A420	func_0023A420	248	sdk/fun_0023a420.cpp	5
 0X23A598	func_0023A598	112	sdk/fun_0023a598.c	8

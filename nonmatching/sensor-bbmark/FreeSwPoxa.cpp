@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 struct VT_1337D0 {
     char pad0[0x1B0];
     short delta1B0;
@@ -40,6 +41,7 @@ void FreeSwPoxa(SW_1337D0 *sw, POXA_1337D0 *poxa) {
     ENTRY_1337D0 *first;
     ENTRY_1337D0 *entry;
     ENTRY_1337D0 *base;
+    ENTRY_1337D0 *last;
     int table;
     void *slotheap;
     node = poxa->head;
@@ -76,19 +78,19 @@ void FreeSwPoxa(SW_1337D0 *sw, POXA_1337D0 *poxa) {
     slotheap = sw->slotheapA;
     for (table = 0; table < 3; table++) {
         base = sw->tables[table];
-        entry = base;
-        for (;;) {
-            while (entry->owner != poxa) {
-                entry++;
+        for (entry = base; ; entry++) {
+            if (entry->owner != poxa) {
+                continue;
             }
-            if (entry->flag != 0) {
-                break;
+            if (entry->flag == 0) {
+                first = entry;
+                continue;
             }
-            first = entry;
-            entry++;
+            last = entry;
+            break;
         }
-        memmove(first, first + 1, (entry - first) * sizeof(ENTRY_1337D0) - sizeof(ENTRY_1337D0));
-        memmove(entry - 1, entry + 1, (sw->count - (entry - base)) * sizeof(ENTRY_1337D0) - sizeof(ENTRY_1337D0));
+        memmove(first, first + 1, (last - first) * sizeof(ENTRY_1337D0) - sizeof(ENTRY_1337D0));
+        memmove(last - 1, last + 1, (sw->count - (last - base)) * sizeof(ENTRY_1337D0) - sizeof(ENTRY_1337D0));
     }
     sw->count -= 2;
     FreeSlotheapPv(slotheap, poxa);

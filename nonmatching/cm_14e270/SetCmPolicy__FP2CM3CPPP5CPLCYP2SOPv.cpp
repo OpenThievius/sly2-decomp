@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 struct VT20 { char pad[0x20]; short delta; short index; void (*fn)(void *, void *); };
 struct VT18 { char pad[0x18]; short delta; short index; void (*fn)(void *, void *, void *); };
@@ -24,7 +25,9 @@ void SetCmPolicy(CM *pcm, CPP cpp, CPLCY *pcplcy, SO *psoFocus, void *pv)
     for (icpr = 0; icpr < pcm->ccpr; icpr++)
         if (pcm->acpr[icpr].cpp < cpp)
             break;
-    memmove(&pcm->acpr[icpr + 1], &pcm->acpr[icpr], (pcm->ccpr - icpr) * sizeof(CPR));
+    CPR *dst = (CPR *)(icpr * sizeof(CPR) + (unsigned int)pcm);
+    dst += 0x32;
+    memmove(dst, (CPR *)(icpr * sizeof(CPR) + (unsigned int)pcm) + 0x31, (pcm->ccpr - icpr) * sizeof(CPR));
     pcm->acpr[icpr].cpp = cpp;
     pcm->acpr[icpr].pcplcy = pcplcy;
     pcm->acpr[icpr].pso = psoFocus;

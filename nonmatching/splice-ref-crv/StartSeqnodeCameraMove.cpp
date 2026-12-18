@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "ps2inline.h"
 #include "cm.h"
@@ -30,6 +31,7 @@ static inline int Near3(QW p, QW q)
 }
 extern "C" void StartSeqnodeCameraMove(SEQCAM_1E57A0 *seq, CAMSRC_1E57A0 *from, CAMSRC_1E57A0 *to, float time)
 {
+    CM *pcm = &B_002DDF40;
     if (from->duration == 0.0f) {
         seq->endTime = 3.4028235e38f;
     } else {
@@ -64,7 +66,7 @@ extern "C" void StartSeqnodeCameraMove(SEQCAM_1E57A0 *seq, CAMSRC_1E57A0 *from, 
             pose->rotation = DecomposeRotateMatrixEuler(&g_2ddfa0);
         }
         if (pose->speed == 0.0f) {
-            pose->speed = B_002DDF40.radFov;
+            pose->speed = pcm->radFov;
         }
     }
     if (seq->duration == 0.0f) {

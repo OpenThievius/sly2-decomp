@@ -1911,6 +1911,7 @@ us_address	name	other_address	pair	score	addresses
 0x14E968	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	0X14E990	same	0	ok
 0x14EA08	FFindCmClearInterval	0X14EA30	same	0	ok
 0x14F030	func_0014F030	0X14F058	gap	0	ok
+0x14F040	SvSquishCmEyeConstraint	0X14F068	same	0	ok
 0x14F308	ConvertCmWorldToScreen	0X14F330	identical	0	ok
 0x14F3C8	func_0014F3C8	0X14F3F0	same	0	ok
 0x14F428	SetCmMat	0X14F450	same	0	ok
@@ -2441,6 +2442,7 @@ us_address	name	other_address	pair	score	addresses
 0x1725E0	SetSearchGoal	0X172568	identical	0	ok
 0x172658	func_00172658	0X1725E0	same	0	ok
 0x172760	func_00172760	0X1726E8	identical	0	ok
+0x172798	FAddSearchCand	0X172720	same	0	ok
 0x172888	func_00172888	0X172810	identical	0	ok
 0x172F10	func_00172F10	0X172E98	same	0	ok
 0x173000	StaticInitGuardPools_173000	0X172F88	same	0	ok
@@ -2553,6 +2555,7 @@ us_address	name	other_address	pair	score	addresses
 0x17A9D0	GoalGrab_Init	0X17A958	same	0	ok
 0x17AA08	GoalGrab_Activate	0X17A990	same	0	ok
 0x17ABC8	func_0017ABC8	0X17AB50	same	0	ok
+0x17AC90	GoalAnimLeap_Update	0X17AC18	same	0	ok
 0x17AF30	GoalAnimLeap_FHandleMessage	0X17AEB8	same	0	ok
 0x17B178	GoalAnimLeap_Deactivate	0X17B100	same	0	ok
 0x17B578	func_0017B578	0X17B500	identical	0	ok
@@ -3069,6 +3072,7 @@ us_address	name	other_address	pair	score	addresses
 0x1A5ED8	func_001A5ED8	0X1A5EB8	gap	0	ok
 0x1A5EE0	func_001A5EE0	0X1A5EC0	gap	0	ok
 0x1A5EE8	func_001A5EE8	0X1A5EC8	identical	0	ok
+0x1A5FB8	func_001A5FB8	0X1A5F98	same	0	ok
 0x1A6110	func_001A6110	0X1A60F0	gap	0	ok
 0x1A6118	func_001A6118	0X1A60F8	gap	0	ok
 0x1A6120	func_001A6120	0X1A6100	gap	0	ok
@@ -3549,6 +3553,7 @@ us_address	name	other_address	pair	score	addresses
 0x1C34B8	ClonePipe	0X1C3720	same	0	ok
 0x1C3958	func_001C3958	0X1C3BC0	same	0	ok
 0x1C3A08	func_001C3A08	0X1C3C70	same	0	ok
+0x1C3A88	func_001C3A88	0X1C3CF0	same	0	ok
 0x1C3BB0	func_001C3BB0	0X1C3E18	same	0	ok
 0x1C3C08	func_001C3C08	0X1C3E70	gap	0	ok
 0x1C3C18	po__static_initialization_and_destruction_0	0X1C3E80	same	0	ok
@@ -3828,6 +3833,7 @@ us_address	name	other_address	pair	score	addresses
 0x1D57B8	PushRenderNode	0X1D5A30	identical	0	ok
 0x1D57E0	PopRenderNode	0X1D5A58	identical	0	ok
 0x1D6310	RemoveAloFromRenderTree	0X1D6588	identical	0	ok
+0x1D6378	AddAloToRenderTree	0X1D65F0	same	0	ok
 0x1D6480	AllocRenderTreeNode	0X1D66F8	same	0	ok
 0x1D6508	AddSphereToRenderTree	0X1D6780	same	0	ok
 0x1D66F0	StaticInitSlotheaps_1d66f0	0X1D6968	same	0	ok
@@ -5486,6 +5492,7 @@ us_address	name	other_address	pair	score	addresses
 0x239E68	func_00239E68	0X23AFB0	same	0	ok
 0x239EF0	func_00239EF0	0X23B038	same	0	ok
 0x239F28	func_00239F28	0X23B070	same	0	ok
+0x23A228	func_0023A228	0X23B370	same	0	ok
 0x23A298	func_0023A298	0X23B3E0	same	0	ok
 0x23A2F0	func_0023A2F0	0X23B438	same	0	ok
 0x23A3A0	func_0023A3A0	0X23B4E8	same	0	ok
