@@ -27,14 +27,14 @@ extern "C" void LoadVolumeFromBrx(VOLUME *pvolume, CBinaryInputStream *pbis)
     LoadXfmFromBrx(pvolume, pbis);
     CBinaryInputStream_ReadGeom(pbis, &pvolume->geom);
     CBinaryInputStream_ReadBspc(pbis, &pvolume->geom, pvolume->bspc);
-    if (pvolume->geom.cvert <= 0) {
+    if (pvolume->geom.cvert > 0) {
+        QW minimum = VecMinOfVerts(pvolume->geom.cvert, pvolume->geom.averts);
+        QW maximum = VecMaxOfVerts(pvolume->geom.cvert, pvolume->geom.averts);
+        VectorHolder half = VectorHolderFromFloat(0.5f);
+        QW center = BlendX(half.m_q, minimum, half.m_q, maximum);
+        pvolume->center = center;
+        pvolume->radiusSquared = VectorWordX(SquaredLength(VectorSub(center, minimum)));
+    } else {
         *(f32 *)&pvolume->radiusSquared = -3.4028235e38f;
-        return;
     }
-    QW minimum = VecMinOfVerts(pvolume->geom.cvert, pvolume->geom.averts);
-    QW maximum = VecMaxOfVerts(pvolume->geom.cvert, pvolume->geom.averts);
-    VectorHolder half = VectorHolderFromFloat(0.5f);
-    QW center = BlendX(half.m_q, minimum, half.m_q, maximum);
-    pvolume->center = center;
-    pvolume->radiusSquared = VectorWordX(SquaredLength(VectorSub(center, minimum)));
 }

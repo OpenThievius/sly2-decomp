@@ -41,10 +41,10 @@ extern "C" void AddLightToSw(SWL *sw, LIGHT *light)
         }
     }
     if (sw->dirty != 0 || light->skip != 0) return;
-    if (light->e0 != 0 && light->f160 == 0 && sw->root != 0) {
-        AddLightToBspRegions(sw, sw->root, PosLoWorld(), light->index, light->radius);
+    if (light->e0 == 0 || light->f160 != 0 || sw->root == 0) {
+        int ilight = light->index;
+        sw->global[ilight / 32] |= 1 << ilight;
         return;
     }
-    int ilight = light->index;
-    sw->global[ilight / 32] |= 1 << ilight;
+        AddLightToBspRegions(sw, sw->root, PosLoWorld(), light->index, light->radius);
 }

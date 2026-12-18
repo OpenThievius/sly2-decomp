@@ -22,7 +22,7 @@ struct JMPR {
     ASEG *pjmpt;
     SO *pso;
     ASEGA *pasega;
-    void *pv3C;
+    int grfapl;
     QW posTarget;
     float tLand;
     float tPeak;
@@ -35,6 +35,7 @@ struct JMPR {
 extern float g_2dded0[];
 extern char D_3DD490[];
 extern "C" {
+void ApplyAsegToHandle(void *paseg, SO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 int FIsBasicDerivedFrom(void *, int);
 void SubscribeLoObject(void *, void *);
 void ClearGuardPathMode(void *);
@@ -44,7 +45,6 @@ void EndJumperFlight(JMPR *);
 void RecalcSwOxfFilterForObject(char *, SO *);
 int func_0012DE58(SO *, ALOP *, int, QW, QW, float);
 }
-void ApplyAsegToHandle(void *, SO *, void *, ASEGA **, float, float);
 QW GetSoDvGravity(SO *);
 void SetSoDvGravity(SO *, QW);
 float DtSolveJumpLaunch(QW, QW, float, float, float, float);
@@ -63,16 +63,16 @@ void SetJumperState(JMPR *pjmpr, int js)
     pjmpr->tState = g_2dded0[0];
     switch (js) {
     case 0:
-        ApplyAsegToHandle(pjmpr->pjmpt->paseg, pjmpr->pso, pjmpr->pv3C, &pjmpr->pasega, 0.0f, 1.0f);
+        ApplyAsegToHandle(pjmpr->pjmpt->paseg, pjmpr->pso, 0.0f, 1.0f, pjmpr->grfapl, &pjmpr->pasega);
         SubscribeLoObject(pjmpr->pasega, pjmpr);
         pjmpr->vGravity = GetSoDvGravity(pjmpr->pso);
         break;
     case 1: {
-        VU_QUAD scale;
-        VU_QUAD dpos;
-        VU_QUAD vGrav;
-        VU_QUAD velocity;
-        VU_QUAD vLand;
+        VectorHolder scale;
+        VectorHolder dpos;
+        VectorHolder vGrav;
+        VectorHolder velocity;
+        VectorHolder vLand;
         if (FIsBasicDerivedFrom(pjmpr->pso, 0x38)) {
             SO *pso = pjmpr->pso;
             ClearGuardPathMode(pso);
@@ -80,40 +80,57 @@ void SetJumperState(JMPR *pjmpr, int js)
         }
         float speed = pjmpr->pasega->speed;
         QW position = pjmpr->pso->paloParent->pos;
-        scale.q = VectorFromFloat(speed * speed);
-        vGrav.q = VectorScaleX(pjmpr->pjmpt->vGravity, scale.q);
-        dpos.q = VectorSub(pjmpr->posTarget, position);
+        scale = VectorHolderFromFloat(speed * speed);
+        QW gravity = pjmpr->pjmpt->vGravity;
+        dpos.m_q = VectorSub(pjmpr->posTarget, position);
+        vGrav.m_q = VectorScaleX(gravity, scale.m_q);
         float dt;
         if (pjmpr->fGuided != 0) {
-            if (pjmpr->pvTarget != 0 && (FIsBasicDerivedFrom(pjmpr->pvTarget, 0x13) || FIsBasicDerivedFrom(pjmpr->pvTarget, 0xB)))
-                dt = DtSolveJumpLaunch(dpos.q, vGrav.q, 1250.0f, 0.0f, 1.1f, 50.0f);
-            else if (pjmpr->fFar != 0)
-                dt = DtSolveJumpLaunch(dpos.q, vGrav.q, 1500.0f, -1500.0f, 1.33f, -1.33f);
-            else
-                dt = DtSolveJumpLaunch(dpos.q, vGrav.q, 1250.0f, -1250.0f, 1.1f, -1.1f);
+            float speedMax;
+            float speedMin;
+            float ratioMax;
+            float ratioMin;
+            if (pjmpr->pvTarget != 0 && (FIsBasicDerivedFrom(pjmpr->pvTarget, 0x13) || FIsBasicDerivedFrom(pjmpr->pvTarget, 0xB))) {
+                speedMax = 1250.0f;
+                ratioMax = 1.1f;
+                speedMin = 0.0f;
+                ratioMin = 50.0f;
+            } else if (pjmpr->fFar != 0) {
+                speedMax = 1500.0f;
+                ratioMax = 1.33f;
+                speedMin = -1500.0f;
+                ratioMin = -1.33f;
+            } else {
+                speedMax = 1250.0f;
+                ratioMax = 1.1f;
+                speedMin = -1250.0f;
+                ratioMin = -1.1f;
+            }
+            dt = DtSolveJumpLaunch(dpos.m_q, vGrav.m_q, speedMax, speedMin, ratioMax, ratioMin);
         } else {
             dt = pjmpr->pjmpt->dtFlight / speed;
         }
         float dtMin = pjmpr->pjmpt->dtMin / speed;
-        dt = dtMin > dt ? dtMin : dt;
+        dt = dt > dtMin ? dt : dtMin;
         SO *pso = pjmpr->pso;
-        QW scaleA = VectorFromFloat(1.0f / dt);
-        QW scaleB = VectorFromFloat(dt * -0.5f);
-        velocity.q = BlendX(scaleA, dpos.q, scaleB, vGrav.q);
-        pso->vptr->SetVelocity((char *)pso + pso->vptr->delta, velocity.q);
+        VTSO *vtable = pso->vptr;
+        char *self = (char *)pso + vtable->delta;
+        void (*setVelocity)(void *, QW) = vtable->SetVelocity;
+        velocity.m_q = BlendX(VectorHolderFromFloat(1.0f / dt).m_q, dpos.m_q, VectorHolderFromFloat(dt * -0.5f).m_q, vGrav.m_q);
+        setVelocity(self, velocity.m_q);
         float tLand = g_2dded0[0] + dt;
         pjmpr->tLand = tLand;
         pjmpr->tPeak = tLand - pjmpr->pjmpt->dtMin / speed;
         if (pjmpr->fGuided != 0) {
-            scale.q = VectorFromFloat(dt);
-            vLand.q = ScaleAddX(velocity.q, vGrav.q, scale.q);
+            scale = VectorHolderFromFloat(dt);
+            vLand.m_q = ScaleAddX(velocity.m_q, vGrav.m_q, scale.m_q);
             QW pos = ConvertXfPos(0, pjmpr->pso->paloParent->pxf, pjmpr->posTarget);
-            QW vel = ConvertXfVec(0, pjmpr->pso->paloParent->pxf, vLand.q);
+            QW vel = ConvertXfVec(0, pjmpr->pso->paloParent->pxf, vLand.m_q);
             pjmpr->iPredict = func_0012DE58(pjmpr->pso, pjmpr->pso->paloParent, 5, pos, vel, pjmpr->tLand);
             pjmpr->pso->grf |= 0x4000000;
             RecalcSwOxfFilterForObject(D_3DD490, pjmpr->pso);
         }
-        SetSoDvGravity(pjmpr->pso, vGrav.q);
+        SetSoDvGravity(pjmpr->pso, vGrav.m_q);
         break;
     }
     case 2:

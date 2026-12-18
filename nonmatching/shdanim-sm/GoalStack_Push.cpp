@@ -1,25 +1,27 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
-#include "goal.h"
-#include "goalstack.h"
 #include "sly2.h"
-struct OBJ;
+struct GOAL;
+struct VT { char pad[0x38]; short delta; short index; void (*fn)(void *); };
+struct GOAL { char pad[0xC]; VT *vt; GOAL *pstep; GOAL *pparent; GOAL *pchild; };
+struct GOALSTACK { int pstepOwner; int cgoal; GOAL *apgoal[1]; };
 extern "C" int CbGoalMax();
-extern "C" void *PgoalConstruct(int, OBJ *, void *);
-extern "C" GOAL *GoalStack_Push(GOALSTACK *stack, int cid)
+extern "C" GOAL *PgoalConstruct(int, GOAL *);
+
+GOAL *GoalStack_Push(GOALSTACK *pgoalstack, int cid)
 {
-    GOAL *parent;
-    if (stack->count == 0)
-        parent = 0;
+    GOAL *pparent;
+    if (pgoalstack->cgoal == 0)
+        pparent = 0;
     else
-        parent = stack->apgoal[stack->count - 1];
-    GOAL *buffer = stack->apgoal[stack->count];
-    stack->count++;
-    memset(buffer, 0, CbGoalMax());
-    GOAL *goal = (GOAL *)PgoalConstruct(cid, (OBJ *)buffer, buffer);
-    goal->plink = parent;
-    goal->pstep = stack->pstep;
-    if (parent)
-        parent->pgoalChild = goal;
-    goal->Init();
-    return goal;
+        pparent = pgoalstack->apgoal[pgoalstack->cgoal - 1];
+    pgoalstack->cgoal++;
+    GOAL *pbuffer = pgoalstack->apgoal[pgoalstack->cgoal];
+    memset(pbuffer, 0, CbGoalMax());
+    GOAL *pgoal = PgoalConstruct(cid, pbuffer);
+    pgoal->pparent = pparent;
+    pgoal->pstep = (GOAL *)pgoalstack->pstepOwner;
+    if (pparent)
+        pparent->pchild = pgoal;
+    VT *vt = pgoal->vt;
+    vt->fn((char *)pgoal + vt->delta);
+    return pgoal;
 }

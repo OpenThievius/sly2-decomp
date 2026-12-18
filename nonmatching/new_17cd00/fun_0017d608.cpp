@@ -2,8 +2,8 @@
 #include "sly2.h"
 #include "vu0inline.h"
 struct LSG { QW pos; QW hit; char rest[0x40]; };
-extern "C" u32 g_2be750;
-extern "C" u32 g_2be754;
+extern "C" float g_2be750;
+extern "C" float g_2be754;
 extern "C" QW g_2a2dc0;
 extern "C" void *CStackFrame_Construct(void *);
 extern "C" void CStackFrame_Destructor(void *, int);
@@ -15,13 +15,13 @@ extern "C" int func_0017D608(QW *ppos)
 {
     char frame[0x10];
     CStackFrame_Construct(frame);
+    struct { int cpso; GEOM **apso; } hit;
+    LSG lsg;
     VectorHolder scaleFrom;
     VectorHolder scaleTo;
-    LSG lsg;
-    struct { int cpso; GEOM **apso; } hit;
     func_001B44D8(&hit.cpso, &hit.apso);
-    scaleFrom = VectorHolderFromWord(g_2be750);
-    scaleTo = VectorHolderFromWord(g_2be754);
+    scaleFrom = VectorHolderFromMemory(g_2be750); // retail: lw rX,off(rY); qmtc2.ni rX
+    scaleTo = VectorHolderFromMemory(g_2be754); // retail: lw rX,off(rY); qmtc2.ni rX
     QW pos = *ppos;
     QW posTo = ScaleAddX(pos, g_2a2dc0, scaleTo.m_q);
     QW posFrom = ScaleAddX(pos, g_2a2dc0, scaleFrom.m_q);

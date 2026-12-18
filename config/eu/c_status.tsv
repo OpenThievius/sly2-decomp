@@ -2027,6 +2027,7 @@ us_address	name	other_address	pair	score	addresses
 0x154A40	GlobalCtorSensorSight	0X154A68	same	0	ok
 0x154A60	OnDifficultyGameLoad__FP10DIFFICULTY	0X154A88	same	0	ok
 0x154A80	func_00154A80	0X154AA8	gap	0	ok
+0x154A90	OnDifficultyEvent	0X154AB8	same	0	ok
 0x154C90	GetSuck	0X154CB8	same	0	ok
 0x154D88	AddSuck	0X154DB0	same	0	ok
 0x154DC8	ChangeSuck__FfP10DIFFICULTY	0X154DF0	same	0	ok
@@ -2823,6 +2824,7 @@ us_address	name	other_address	pair	score	addresses
 0x18A428	func_0018A428	0X18A3B0	same	0	ok
 0x18B2C0	UpdateJtBinocInput	0X18B248	same	0	ok
 0x18B348	func_0018B348	0X18B2D0	identical	0	ok
+0x18B7E8	bevy_player_input_from_pad_cm	0X18B770	same	0	ok
 0x18C060	BindJtStepAseg	0X18BFE8	same	0	ok
 0x18C120	SetJtLookats	0X18C0A8	identical	0	ok
 0x18D500	func_0018D500	0X18D488	same	0	ok
@@ -3341,6 +3343,7 @@ us_address	name	other_address	pair	score	addresses
 0x1B49E0	PostMurrayLoad	0X1B4C48	same	0	ok
 0x1B4AA0	UpdateMurrayActive	0X1B4D08	same	0	ok
 0x1B5038	UpdateMurrayBinoc	0X1B52A0	same	0	ok
+0x1B50B0	UpdateMurray	0X1B5318	same	0	ok
 0x1B5380	UpdateMurrayCarry	0X1B55E8	same	0	ok
 0x1B5658	SetMurrayCarryState	0X1B58C0	same	0	ok
 0x1B5820	UpdateMurrayMash	0X1B5A88	same	0	ok
@@ -3351,6 +3354,7 @@ us_address	name	other_address	pair	score	addresses
 0x1B67F8	PresetMurrayAccel	0X1B6A60	same	0	ok
 0x1B68B8	HandleMurrayMessage	0X1B6B20	same	0	ok
 0x1B6BA8	func_001B6BA8	0X1B6E10	same	0	ok
+0x1B6DA8	func_001B6DA8	0X1B7010	same	0	ok
 0x1B7000	StartMurrayLift	0X1B7268	same	0	ok
 0x1B7050	StartMurrayLiftGuard	0X1B72B8	same	0	ok
 0x1B7970	ThrowMurrayObject	0X1B7BD8	same	0	ok
@@ -3538,6 +3542,7 @@ us_address	name	other_address	pair	score	addresses
 0x1C3458	PostCrvLoad	0X1C36C0	same	0	ok
 0x1C34B8	ClonePipe	0X1C3720	same	0	ok
 0x1C3958	func_001C3958	0X1C3BC0	same	0	ok
+0x1C3A08	func_001C3A08	0X1C3C70	same	0	ok
 0x1C3BB0	func_001C3BB0	0X1C3E18	same	0	ok
 0x1C3C08	func_001C3C08	0X1C3E70	gap	0	ok
 0x1C3C18	po__static_initialization_and_destruction_0	0X1C3E80	same	0	ok
@@ -4186,6 +4191,7 @@ us_address	name	other_address	pair	score	addresses
 0x1ECE58	PqwVifsBitmapUpload__Fi	0X1ED618	same	0	ok
 0x1ED1A8	FilterColorRgba5551_1ed1a8	0X1ED968	same	0	ok
 0x1ED278	FilterColorRgba8_1ed278	0X1EDA38	same	0	ok
+0x1ED2D8	GreyColor_1ed2d8	0X1EDA98	same	0	ok
 0x1ED3A8	InitIdHashTables_1ed3a8	0X1EDB68	same	0	ok
 0x1ED448	ShutdownIdHashTables_1ed448	0X1EDC08	same	0	ok
 0x1ED4E0	PidFindInIdTableA_1ed4e0	0X1EDCA0	same	0	ok
@@ -4833,6 +4839,7 @@ us_address	name	other_address	pair	score	addresses
 0x20B840	func_0020B840	0X20C000	identical	0	ok
 0x20BAD8	CalculateBlrunV	0X20C298	same	0	ok
 0x20BB48	func_0020BB48	0X20C308	gap	0	ok
+0x20BB58	SetRunBlendU	0X20C318	same	0	ok
 0x20BC08	UpdateRunBlendFootsteps	0X20C3C8	same	0	ok
 0x20BD68	ResetRunBlendFootsteps	0X20C528	gap	0	ok
 0x20BD78	func_0020BD78	0X20C538	gap	0	ok
@@ -4844,6 +4851,7 @@ us_address	name	other_address	pair	score	addresses
 0x20C0D8	FJumperDone	0X20C898	gap	0	ok
 0x20C0E8	UpdateJumper	0X20C8A8	same	0	ok
 0x20C290	HandleJumperMessage	0X20CA50	same	0	ok
+0x20C2F8	SetJumperState	0X20CAB8	same	0	ok
 0x20C6F8	SetJumperTarget	0X20CEB8	same	0	ok
 0x20C760	EndJumperFlight	0X20CF20	same	0	ok
 0x20C7D8	func_0020C7D8	0X20CF98	gap	0	ok
@@ -5181,6 +5189,7 @@ us_address	name	other_address	pair	score	addresses
 0x2263F8	StaticInitSlotheaps_2263f8	0X226C18	same	0	ok
 0x226530	func_00226530	0X226D50	same	0	ok
 0x226550	UpdateSw	0X226D70	same	0	ok
+0x2267C0	UpdateSwPaused	0X226FE0	same	0	ok
 0x226960	StaticInitSlotheaps_226960	0X227180	same	0	ok
 0x226A98	func_00226A98	0X2272B8	same	0	ok
 0x226AB8	StaticInitSlotheaps_226ab8	0X2272D8	same	0	ok

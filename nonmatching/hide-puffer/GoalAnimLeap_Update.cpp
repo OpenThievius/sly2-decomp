@@ -24,7 +24,7 @@ static inline QW VelocityOf(PLAYER *player)
     return vt->fn10C((char *)player + vt->delta108);
 }
 union LQ { QW q; float g[4]; };
-struct LEAP { QW matrix[4]; LQ pos; LQ vel; LQ target; LQ result; LQ scale; };
+struct LEAP { QW matrix[4]; LQ pos; LQ vel; LQ target; LQ result; };
 extern "C" {
 void GoalAnimLeap_SetState(GOAL_17AC90 *, int);
 void GoalAnim_Update();
@@ -80,8 +80,8 @@ void GoalAnimLeap_Update(GOAL_17AC90 *self) {
             leap.target.g[2] += D_FLT_002BE6C8;
             QW target = leap.target.q;
             QW toTarget = VectorSub(target, PosLoWorld(((PLAYER *)self->pstep)));
-            leap.scale.q = VectorFromWord(*(u32 *)&clock[1]);
-            leap.result.q = ScaleByReciprocalX(toTarget, leap.scale.q);
+            VectorHolder scale = VectorHolderFromMemory(clock[1]); // retail: lw $s0,4($s0); qmtc2.ni $s0
+            leap.result.q = ScaleByReciprocalX(toTarget, scale.m_q);
             if (self->state == 4) {
                 if (leap.pos.g[2] < leap.target.g[2] || D_FLT_002BE6CC < clock[0] - self->since) {
                     GoalAnimLeap_SetState(self, 5);

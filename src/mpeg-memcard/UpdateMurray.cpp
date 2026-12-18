@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "murray.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
@@ -91,9 +92,8 @@ extern "C" void UpdateMurray(MURRAY *self)
     case 18: {
         char *ptarget = (char *)self->field_0x1030;
         QW velocity = func_00204E38(self, ptarget, *(float *)(ptarget + 0x1C));
-        VU_SCALE scale;
-        scale.q = VectorFromFloat(-1.0f);
-        self->velGoal = VectorScaleX(velocity, scale.q);
+        VectorHolder scale = VectorHolderFromFloat(-1.0f);
+        self->velGoal = VectorScaleX(velocity, scale.m_q);
         SetAsegaSpeed(self->field_0x1030, ((PJOYVIEW *)self->pjoy)->speed);
         SetStepRadTarget(self, ((PJOYVIEW *)self->pjoy)->radTarget);
         break;

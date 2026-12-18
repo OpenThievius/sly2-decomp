@@ -11,7 +11,7 @@ extern "C" float GMeasureCrvU(CRVMC *pcrvmc, float u)
     EvaluateCrvFromU(pcrvmc->pcrv, u, &posCurve, 0);
     CONSTR *pconstr = pcrvmc->pconstr;
     if (pconstr != 0) {
-        QW delta = ApplyConstr(pconstr, GeneralFromVector(VectorSub(posCurve, pcrvmc->pos)));
+        QW delta = ApplyConstr(pconstr, VectorSub(posCurve, pcrvmc->pos));
         return LaneX(SquaredLength(VectorFromQuad(delta)));
     }
     return LaneX(SquaredLength(VectorSub(pcrvmc->pos, posCurve)));

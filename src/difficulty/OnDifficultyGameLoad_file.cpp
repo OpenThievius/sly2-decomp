@@ -17,7 +17,8 @@ extern SW B_003DD490;
 /* the parameters a DIFFICULTY points at: OnDifficultyBreak reads its ranges, ChangeSuck passes its first 8 bytes (an LM) to GLimitLm */
 struct DIFFPARAMS {
     LM lm;
-    u8 unknown_0x8[8];
+    float gSuckKill;
+    float gSuckTick;
     s32 cBreakMin;
     s32 cBreakMax;
     s32 cBreakMinLow;
@@ -50,12 +51,21 @@ void func_00154A80(DIFFICULTY *difficulty)
     difficulty->path2 = 0;
 }
 
-INCLUDE_ASM(0X154A90);
-
 #include "cref.h"
+#include "memcard.h"
 
-/* the object whose word at 0xA8 points at the "suck" value: B_003E0F9C, and SW::pjobCurrent in ChangeSuck */
-struct SUCKER { u8 unknown_0x0[0xA8]; float *psuck; };
+/* the object whose word at 0xA8 points at the "suck" value: B_003E0F9C, and SW::pjobCurrent in ChangeSuck; OnDifficultyEvent's sender
+   (a sucker job) reads its state, substate and current-job words */
+struct SUCKER {
+    u8 unknown_0x0[0x54];
+    s32 state;
+    u8 unknown_0x58[0x10];
+    s32 substate;
+    u8 unknown_0x6C[0x10];
+    void *pcurrent;
+    u8 unknown_0x80[0x28];
+    float *psuck;
+};
 
 #ifdef __mips__
 extern SUCKER *B_003E0F9C;
@@ -63,6 +73,64 @@ extern SUCKER *B_003E0F9C;
 #define B_003E0F9C (*(SUCKER * *)&B_003DD490.pjobCurrent)
 #endif
 
+struct SAVEPATH;
+extern "C" {
+SAVEPATH *PsavepathNew(const char *first, ...);
+CRef RefGetSaveValue(SWSAVEVARS *, SAVEPATH *, SAVEDATA *);
+extern const char D_002A5060[];
+extern const char D_002A5070[];
+extern const char D_002A5080[];
+extern const char D_002A5090[];
+extern unsigned int D_002BDC00[];
+void AddSuck(DIFFICULTY *, f32);
+}
+
+#ifdef __mips__
+extern "C" SWSAVEVARS B_003E0EA8;
+#else
+#define B_003E0EA8 (B_003DD490.savevars)
+#endif
+static inline CRef GetGameSaveValueAt(SAVEPATH *ppath, SAVEDATA *pbBase)
+{
+    return RefGetSaveValue(&B_003E0EA8, ppath, pbBase);
+}
+
+static inline void StoreSaveValue(SAVEPATH *path, const CRef &value)
+{
+    RefSetGameSaveValue(path, value, &B_003D4A60);
+}
+
+extern "C" void OnDifficultyEvent(DIFFICULTY *difficulty, int event, SUCKER *sender)
+{
+    switch (event) {
+    case 3:
+        difficulty->pparams = (DIFFPARAMS *)D_002BDC00;
+        difficulty->path0 = PsavepathNew(D_002A5060, D_002A5070, 0);
+        difficulty->path1 = PsavepathNew(D_002A5060, D_002A5080, 0);
+        difficulty->path2 = PsavepathNew(D_002A5060, D_002A5090, 0);
+        break;
+    case 34: {
+        {
+            CRef first = GetGameSaveValueAt((SAVEPATH *)difficulty->path1, &B_003D4A60);
+            StoreSaveValue((SAVEPATH *)difficulty->path0, first);
+        }
+        {
+            CRef second = GetGameSaveValueAt((SAVEPATH *)difficulty->path2, &B_003D4A60);
+            StoreSaveValue((SAVEPATH *)difficulty->path1, second);
+        }
+        B_003D4A60.SetFloat((SAVEPATH *)difficulty->path2, *sender->psuck);
+        break;
+    }
+    case 37:
+        if (B_003E0F9C == sender->pcurrent && sender->state == 2 && sender->substate == 1)
+            AddSuck(difficulty, difficulty->pparams->gSuckTick);
+        break;
+    case 16:
+    case 29:
+        AddSuck(difficulty, difficulty->pparams->gSuckKill);
+        break;
+    }
+}
 
 extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 
@@ -92,12 +160,12 @@ extern "C" float GetSuck(DIFFICULTY *pdiff)
 }
 
 extern "C" {
-s32 ChangeSuck__FfP10DIFFICULTY_154D88(s32, f32);      /* extern */
+s32 ChangeSuck__FfP10DIFFICULTY_154D88(DIFFICULTY *, f32);      /* extern */
 
 f32 GetSuck_154D88();                                      /* extern */
 
-void AddSuck(s32 arg0, f32 fparg0) {
-    ChangeSuck__FfP10DIFFICULTY_154D88(arg0, GetSuck_154D88() + fparg0);
+void AddSuck(DIFFICULTY *difficulty, f32 fparg0) {
+    ChangeSuck__FfP10DIFFICULTY_154D88(difficulty, GetSuck_154D88() + fparg0);
 }
 }
 

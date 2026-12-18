@@ -32,19 +32,12 @@ void RetractAsega(void *);
 void SeekAsega(void *, int, float, float);
 }
 extern char B_003DD490;
-extern int D_002C09A8;
+extern float D_002C09A8;
 extern QW g_2a2dc0;
 extern float g_2dded0[];
 
-static inline void SetScalar(VU_SCALE *pscale, u32 word)
-{
-    pscale->q = VectorFromWord(word);
-}
-
 extern "C" void func_001B6DA8(OBJ *self, int state)
 {
-    VU_SCALE scale;
-    ABS_1B6DA8 absorb;
     if (self->state == state)
         return;
     if (self->state == -1) {
@@ -68,14 +61,15 @@ extern "C" void func_001B6DA8(OBJ *self, int state)
         QW axis = g_2a2dc0;
         QW dot = DotProduct(velocity, axis);
         QW rest = VectorSub(velocity, VectorScaleX(axis, dot));
-        pvt = self->pvt;
-        scale.q = VectorFromWord(D_002C09A8);
-        QW target = ScaleAddX(rest, axis, scale.q);
-        pvt->f11C((char *)self + pvt->d118, target);
+        VT *pvtSet = self->pvt;
+        VectorHolder scaleHolder = VectorHolderFromMemory(D_002C09A8); // retail: lw rX,off(rY); qmtc2.ni rX
+        QW target = ScaleAddX(rest, axis, scaleHolder.m_q);
+        pvtSet->f11C((char *)self + pvtSet->d118, target);
         self->t131C = g_2dded0[0];
         break;
     }
     case 2: {
+        ABS_1B6DA8 absorb;
         int *pclear = &self->a190;
         pclear[2] = 0;
         pclear[1] = 0;

@@ -484,3 +484,26 @@ More fixes from 2026-11-20 (waves Z23 to Z27: 8 SDK-range functions and 1 game f
 - **Hints for the walls** (untested levers, by class): docs/contributing/wall-hints.md.
 - **Walls found with the dump tools** (`sched1.py`, `globalalloc.py`): a load into an asm helper costs 1 in GCC 2.95's scheduler, so a short chain
   loses to a reload chain by 2 (`CloneStepHullGeom`, 7); allocation priority ties and last-block store priorities (`FreeSwPoxa`, `func_0023AAF0`).
+
+## Levers from waves J1 and J2 (2026-12-18)
+
+Measured against a control on the same source; each line names the function, the control and the result.
+
+- **`VectorHolderFromMemory` for a `lw` then `qmtc2.ni` site** (0x20BB58, 0x1C3A08, 0x1B6DA8). `VectorHolderFromWord` scored 2, 2 and 3 on the
+  same sources; the memory helper scored 0. The holder's stack slot follows its scope, so a shifted frame is fixed by declaring the other
+  locals in the block that uses them (0x1B6DA8: 50 at function scope, 3 with `absorb` in `case 2`). The status rows that said no helper
+  could share the address register were wrong. Each use carries `// retail: lw rX,off(rY); qmtc2.ni rX`.
+- **`VectorHolderFromFloat(-1.0f).m_q` instead of a `VU_SCALE` union** (0x1B50B0, 0x18B7E8, 0x20BB58). The union's stack store aliases
+  later loads in sched2. Control on 0x1B50B0: draft 12, plain `QW` 14, inline 14, holder 0.
+- **A static inline store wrapper around `RefSetGameSaveValue`** (0x154A90): 41 without, 0 with. One function so far; a second
+  CRef-temporary function that reaches 0 would make it a class lever.
+- **Member stores through a `VECTOR *` in order** (0x1ED2D8): 27 plain, 7 as an indexed array, 0 through the pointer.
+- **Wordings that moved one function each:** explicit `again = ...` in each branch (0x251CE8, 46 to 19); the global-mask path first and
+  the call last (0x1A3D00, 56 to 37); a nested `if` that reads `sp[0]` early plus in-place parameter reuse (0x1BCCE0, 60 to 31); one call
+  with the constants chosen per branch (0x20C2F8); a `PvStep` loop start with a named `proot` (0x2267C0).
+- **Measured negative:** a `<?` min where retail has no float min or max (2 to 5, 15 to 43); about 25 loop-form, declaration-order and
+  temp-local rewordings changed nothing.
+- **Scorer inputs, not levers:** an unaddressed `D_FLT_*` extern counts as a differing word in every scoring. Thirteen addresses added to
+  `config/matching/symbol_addrs.txt`: 0x1ED2D8 3 to 0, 0x1D19A8 22 to 10, 0x206900 26 to 24.
+- **Mechanism, no wording yet** (0x206900): loop.c also hoists the life-1 constants, the threshold measured on this function is about 92,
+  and retail's loop would need about 27 more insns. Twenty-four empty statements score 5 and are banned.
