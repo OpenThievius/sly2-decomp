@@ -282,7 +282,7 @@ the helper beside a separate scale local adds a second 16-byte holder slot, fram
 differences are other ties: `0x20B868` 5 to 2 (a delay-slot scheduling tie), `0x190C58` 12 to 10, `0x224380` 2 to 5 (the site is fixed, three
 scheduling words appear), `0x20CB28` 19 to 20, `0x138970` 39 (both sites now retail's), `0x138660` 50 (`lw $s2,0($s2)` where retail has `$s3`,
 a separate allocation tie). `0x1A7E60` already matches the site in plain code, so the helper does not apply there; `0x14E6D0` and `0x20C7E0`
-are raw-asm drafts; `0x185E40` and `0x1A0720` are permanent blockers. Use it only where retail loads through the dying address register. No bare-`QW` twin yet: add `VectorFromMemory` when a source needs it.
+are raw-asm drafts; `0x185E40` and `0x1A0720` are permanent blockers. Use it only where retail has `lw rX,off(rY); qmtc2.ni rX`, the base register live or dying (widened 2026-12-18: `SetStepGravityRatio` 0x204DA8 loads `lw $v1,0x260($s0)` with `$s0` live, plain word holder 11, float holder 12, this helper 0). No bare-`QW` twin yet: add `VectorFromMemory` when a source needs it.
 
 ## Scheduling helpers: a pilot, closed at two sources (2026-11-30)
 
