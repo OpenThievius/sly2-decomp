@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-#include "emitter.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 static inline float GClamp(float g, float lo, float hi)
@@ -11,17 +10,17 @@ static inline float GClamp(float g, float lo, float hi)
         return hi;
     return g;
 }
-
-
+struct Emitrip { QW q[4]; };
+struct Emitv { QW q[7]; };
 union Work { int i[16]; float f[16]; QW q[4]; };
-
+struct EmitvU { float f[4]; QW q1; QW q2; float g[16]; };
 struct Frame {
-    EMITRIP ripArg;
+    Emitrip ripArg;
     Work w;
-    EMITV emitvArg;
-    EMITV ev;
+    Emitv emitvArg;
+    EmitvU ev;
 };
-
+struct SO { char pad[0xC]; char *vtable; };
 struct RipVT { char pad[8]; short delta; short unused; void (*fn)(void *, QW, float, int); };
 struct Rip { char pad[0xEC]; RipVT *vt; };
 struct Puffer { char pad[0x170]; float tRipple; int amb; };
@@ -45,7 +44,9 @@ void EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO(QW, QW, int, void *
 void WakeSoWater__FP2SOP5WATERfP6VECTORT3ff(SO *pso, Water *pwater, float dt, QW vCurrent, QW posSurface, float dtWakeMin, float gScale)
 {
     Frame f;
-    QW vSo = pso->GetVelocityVec();
+    short deltaV = *(short *)(pso->vtable + 0x108);
+    QW (*fnV)(void *) = *(QW (**)(void *))(pso->vtable + 0x10C);
+    QW vSo = fnV((char *)pso + deltaV);
     float vRelative = LaneX(SqrtX(SquaredLength(VectorSub(vCurrent, vSo))));
     float gWakeInterval = GRandInRange(0.0f, 3.0f);
     int fLate = gWakeInterval < dt;
@@ -97,20 +98,20 @@ void WakeSoWater__FP2SOP5WATERfP6VECTORT3ff(SO *pso, Water *pwater, float dt, QW
         f.w.f[6] = 8.0f;
         f.w.f[7] = 12.0f;
         f.w.f[8] = 1.0f;
-        f.ripArg = *(EMITRIP *)&f.w;
+        f.ripArg = *(Emitrip *)&f.w;
         memset(&f.ev, 0, 0x70);
-        ((float *)&f.ev)[0] = vRelative * 0.5f;
-        ((float *)&f.ev)[1] = vRelative * 0.75f;
-        f.ev.fields.speed = 1.0f;
-        f.ev.fields.direction = *(QW *)(*(char **)((char *)pso + 0xE8) + 0x80);
-        f.ev.q[2] = g_2a2dc0;
-        ((float *)&f.ev)[16] = 0.3926991f;
-        ((float *)&f.ev)[17] = 1.0471976f;
-        f.ev.fields.rate[0] = 1.0f;
-        f.ev.fields.duration = 5.0f;
-        f.ev.fields.spread = 1.0f;
-        f.ev.fields.rate[2] = -1.0f;
-        f.emitvArg = f.ev;
+        f.ev.f[0] = vRelative * 0.5f;
+        f.ev.f[1] = vRelative * 0.75f;
+        f.ev.f[3] = 1.0f;
+        f.ev.q1 = *(QW *)(*(char **)((char *)pso + 0xE8) + 0x80);
+        f.ev.q2 = g_2a2dc0;
+        f.ev.g[4] = 0.3926991f;
+        f.ev.g[5] = 1.0471976f;
+        f.ev.g[12] = 1.0f;
+        f.ev.g[3] = 5.0f;
+        f.ev.g[2] = 1.0f;
+        f.ev.g[14] = -1.0f;
+        f.emitvArg = *(Emitv *)&f.ev;
         memset(&f.w, 0, 0x14);
         f.w.q[2] = posSurface;
         f.w.f[10] = f.w.f[10] + 30.0f;

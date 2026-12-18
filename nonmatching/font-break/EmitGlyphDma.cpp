@@ -1,13 +1,12 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
-#include "vifs.h"
+struct VIFS { char pad[0xC]; char *p; };
 extern "C" {
 extern VIFS g_2dea28;
-static inline void Skip(VIFS *pv, int n) { pv->pbCur = pv->pbCur + n; }
-static inline void Pad(VIFS *pv) { while ((int)pv->pbCur & 0xF) { *(int *)pv->pbCur = 0; pv->pbCur = pv->pbCur + 4; } }
+static inline void Skip(VIFS *pv, int n) { pv->p = pv->p + n; }
+static inline void Pad(VIFS *pv) { while ((int)pv->p & 0xF) { *(int *)pv->p = 0; pv->p = pv->p + 4; } }
 static inline void Tail(VIFS *pv, char *tail)
 {
-    *(int *)pv->pbCur = 0x6C03C004;
-    int *to = (int *)(pv->pbCur += 4);
+    *(int *)pv->p = 0x6C03C004;
+    int *to = (int *)(pv->p += 4);
     int *from = (int *)tail;
     int n = 8;
     do {
@@ -17,14 +16,14 @@ static inline void Tail(VIFS *pv, char *tail)
         to[0] = w0; to[1] = w1; to[2] = w2; to[3] = w3;
         to += 4;
     } while (n >= 0);
-    pv->pbCur = pv->pbCur + 0x30;
+    pv->p = pv->p + 0x30;
 }
 static inline void Full(VIFS *pv, char *src, int *flagp)
 {
-    *(int *)(pv->pbCur) = 0x6C04C000;
+    *(short *)(pv->p) = 0x6C04C000;
     int *from = (int *)src;
+    int *to = (int *)(pv->p += 4);
     *flagp &= 2;
-    int *to = (int *)(pv->pbCur += 4);
     int n = 0xC;
     do {
         n -= 4;
@@ -33,14 +32,14 @@ static inline void Full(VIFS *pv, char *src, int *flagp)
         to[0] = w0; to[1] = w1; to[2] = w2; to[3] = w3;
         to += 4;
     } while (n >= 0);
-    pv->pbCur = pv->pbCur + 0x40;
+    pv->p = pv->p + 0x40;
 }
 static inline void Half(VIFS *pv, char *src, int *flagp)
 {
-    *(int *)(pv->pbCur) = 0x6C01C002;
+    *(int *)(pv->p) = 0x6C01C002;
     int *from = (int *)(src + 0x20);
+    int *to = (int *)(pv->p += 4);
     *flagp &= 2;
-    int *to = (int *)(pv->pbCur += 4);
     int n = 0;
     do {
         n -= 4;
@@ -49,13 +48,13 @@ static inline void Half(VIFS *pv, char *src, int *flagp)
         to[0] = w0; to[1] = w1; to[2] = w2; to[3] = w3;
         to += 4;
     } while (n >= 0);
-    pv->pbCur = pv->pbCur + 0x10;
+    pv->p = pv->p + 0x10;
 }
 void EmitGlyphDma(char *self, char *src, char *tail, int flags)
 {
-    u8 *tag = g_2dea28.pbCur;
+    char *tag = g_2dea28.p;
     *(long *)tag = 0x10000000;
-    g_2dea28.pbCur = g_2dea28.pbCur + 0x10;
+    g_2dea28.p = g_2dea28.p + 0x10;
     if (flags & 1) {
         Full(&g_2dea28, src, &flags);
     } else {
@@ -70,9 +69,9 @@ void EmitGlyphDma(char *self, char *src, char *tail, int flags)
         Tail(&g_2dea28, tail);
     }
     Pad(&g_2dea28);
-    *(int *)tag |= (int)((g_2dea28.pbCur - tag) >> 4) - 1;
+    *(int *)tag |= (int)((g_2dea28.p - tag) >> 4) - 1;
     Pad(&g_2dea28);
-    *(long *)g_2dea28.pbCur = ((long)*(int *)(self + 0x1C) << 32) | 0x50000000;
+    *(long *)g_2dea28.p = ((long)*(int *)(self + 0x1C) << 32) | 0x50000000;
     Skip(&g_2dea28, 0x10);
 }
 }

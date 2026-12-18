@@ -79,22 +79,25 @@ void func_001EC740(int, int, int, void *, void *);
 OBJ *func_001ED850(OBJ *);
 }
 
-extern "C" void CloneGlobset(GS *self, VOBJ *parent, int arg)
+static inline void *PvAllocSwCopy(int cb, void *pv)
 {
     ALLOCREQ req;
-    self->pparent = parent;
-    req.cb = self->cdst * 0x28;
+    req.cb = cb;
     req.cbAlign = 0x10;
-    self->pdst = (DST *)PvAllocSwCopyImpl__FiPv(&req, self->pdst);
+    return PvAllocSwCopyImpl__FiPv(&req, pv);
+}
+
+extern "C" void CloneGlobset(GS *self, VOBJ *parent, int arg)
+{
+    self->pparent = parent;
+    self->pdst = (DST *)PvAllocSwCopy(self->cdst * 0x28, self->pdst);
     self->f58 = 0;
     int cobj = self->cobj;
     int index = 0;
     if (cobj > 0) {
         do {
             if (((OBJ *)self->pobj[index])->flags & 4) {
-                req.cb = cobj * 4;
-                req.cbAlign = 0x10;
-                self->pobj = (void **)PvAllocSwCopyImpl__FiPv(&req, self->pobj);
+                self->pobj = (void **)PvAllocSwCopy(cobj * 4, self->pobj);
                 break;
             }
             index++;
@@ -103,11 +106,9 @@ extern "C" void CloneGlobset(GS *self, VOBJ *parent, int arg)
     }
     for (int index = 0; index < self->cdst; index++) {
         DST *pdst = &self->pdst[index];
-        SRC *psrc = (SRC *)((unsigned int *)self->psrc + index * 0x14);
+        SRC *psrc = &self->psrc[index];
         parent->emit(arg, &pdst->f4);
-        req.cb = psrc->count * 0x50;
-        pdst->p18 = PvAllocSwCopyImpl__FiPv(&req, pdst->p18);
-        req.cbAlign = 0x10;
+        pdst->p18 = PvAllocSwCopy(psrc->count * 0x50, pdst->p18);
         for (int ient = 0; ient < psrc->count; ient++)
             parent->emit(arg, (char *)pdst->p18 + ient * 0x50 + 0xC);
         OBJ *pobj = pdst->pobj;
@@ -129,9 +130,7 @@ extern "C" void CloneGlobset(GS *self, VOBJ *parent, int arg)
             if (psrc->flags & 1) {
                 cdma = psrc->f10;
                 pold = pdst->p10;
-                req.cb = cdma * 0x10;
-                req.cbAlign = 0x10;
-                pdst->p10 = PvAllocSwCopyImpl__FiPv(&req, pold);
+                pdst->p10 = PvAllocSwCopy(cdma * 0x10, pold);
                 pnew = pdst->p10;
             } else {
                 if (pdst->pobj != 0) {
@@ -139,9 +138,7 @@ extern "C" void CloneGlobset(GS *self, VOBJ *parent, int arg)
                     cdma = pdst->pobj->count44;
                     pold = pnew;
                     if (fresh != 0) {
-                        req.cb = cdma * 0x10;
-                        req.cbAlign = 0x10;
-                        pdst->pobj->ptr48 = (void **)PvAllocSwCopyImpl__FiPv(&req, pold);
+                        pdst->pobj->ptr48 = (void **)PvAllocSwCopy(cdma * 0x10, pold);
                         pnew = pdst->pobj->ptr48;
                     }
                 }
@@ -160,7 +157,7 @@ extern "C" void CloneGlobset(GS *self, VOBJ *parent, int arg)
                         pentry->f4 = (int)pdst->pobj + 0x24;
                         pentry->pobj = pdst->pobj;
                     }
-                    ClearSle(&B_003DA798[ientry].sle);
+                    ClearSle(&pentry->sle);
                     PrependSlEntry((char *)pentry->pobj + 0x34, pentry);
                 }
                 func_001EC740(pdst->bits.start, pdst->bits.end, dmaBytes, pold, pnew);

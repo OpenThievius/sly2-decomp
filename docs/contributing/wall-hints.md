@@ -47,7 +47,7 @@ Levers that took a near miss to 0 or closer in waves Z23 to Z29 (details in leve
   weight-0 moves take cycle 1); `EvaluateAcsb` 0x138660 is several gaps, not a `$s2`/`$s3` tie (best 50): among them retail loads a word through
   its own address register before `qmtc2` (`lw $s3,0($s3); qmtc2.ni $s3`), a pattern at 14 sites in 13 retail functions, none matched; our
   `VectorFromWord` path cannot give it (the asm input is a block-local pseudo). Unlock for that class: a helper shape plus a ruling, measured on two of them.
-- **A float loaded into its own dying address register before `qmtc2`** (2026-12-10, ruled; two functions to 0: `func_0019EA00` 3 to 0,
+- **A float loaded before `qmtc2.ni` (`lw rX,off(rY); qmtc2.ni rX`, base live or dying)** (2026-12-10, ruled; widened 2026-12-18 with `SetStepGravityRatio`; two functions to 0: `func_0019EA00` 3 to 0,
   `func_00209618` 2 to 0). Retail's `lw rX,off(rX); qmtc2.ni rX` is a reload load: `VectorHolderFromMemory(obj->field)` (include/vu0inline.h,
   a by-reference input with the constraint `"rV"`) reproduces it where `VectorHolderFromWord(*(u32 *)&x)` takes a fresh `$v0`; the plain
   `VectorFromWord` form is not enough at a `$v0` site either (at 0x224380 it gives `lw $v1`). Fold an existing scale local into the

@@ -11,7 +11,7 @@ void func_001751F0(struct GOALTRACK *goal) {
     panimref = goal->panimref;
     if (panimref->kind == 2) {
         ((struct JUMPER *)panimref->pinst)->fTrackTarget = 1;
-        ((struct JUMPER *)goal->panimref->pinst)->field_0x64 = 1;
+        ((struct JUMPER *)goal->panimref->pinst)->fFar = 1;
         goal->fTrackTarget = 1;
     }
 }

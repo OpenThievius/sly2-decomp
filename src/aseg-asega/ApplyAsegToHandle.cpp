@@ -5,7 +5,7 @@
 extern "C" void RetractAsegaHandle(ASEGA **);
 extern "C" void ApplyAseg(ASEG *, ALO *, float, float, int, ASEGA **);
 
-extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, int grfapl, ASEGA **ppasega, float tLocal, float svtLocal)
+extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega)
 {
     RetractAsegaHandle(ppasega);
     if (paseg != 0) {

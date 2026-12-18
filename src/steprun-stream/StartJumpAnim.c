@@ -12,7 +12,7 @@ void StartJumpAnim(struct JUMPANIM *pjumpanim, struct STEP *pso, s32 field_0x3C,
         InitJumper(pjumper);
         pjumper->pjumpanim = pjumpanim;
         pjumper->pso = pso;
-        pjumper->field_0x3C = field_0x3C;
+        pjumper->grfapl = field_0x3C;
         SetJumperState(pjumper, 0);
     }
 }

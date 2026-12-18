@@ -23,8 +23,7 @@ extern "C" PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault)
     {
         QW plane = *entry->ppos;
         s32 side = LaneX(PlaneDistance(plane, pos)) > 0.0f ? 1 : 0;
-        u16 *links = (u16 *)((char *)entry + 4);
-        u16 next = links[side];
+        u16 next = side ? (u16)entry->iB : (u16)entry->iA;
         if (next & 0x8000)
         {
             return zones[next & 0x7FFF];

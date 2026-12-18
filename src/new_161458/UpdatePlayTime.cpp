@@ -15,28 +15,24 @@ unsigned IEpisodeCurrent(void);
 void AddSuck(void *, float);
 }
 /* Adds the frame's time to a play time kept in the save data (a CRef float at path) */
-static inline void AddSaveTime(SAVEPATH *path, float dt)
-{
-    float time = RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_g;
-    CRef value;
-    value.m_tagk = TAGK_F32;
-    CRef copy(value);
-    value.m_tag.m_g = dt + time;
-    RefSetGameSaveValue(path, copy, &B_003D4A60);
-}
 extern "C" void UpdatePlayTime(void)
 {
-    SW *psw = &B_003DD490;
-    if (psw->psavepathDt == 0)
+    if (B_003DD490.psavepathDt == 0)
         return;
-    AddSaveTime(psw->psavepathDt, g_2dded0.dt);
+    {
+        float time = RefGetGameSaveValue(B_003DD490.psavepathDt, &B_003D4A60).m_tag.m_g;
+        B_003D4A60.SetFloat(B_003DD490.psavepathDt, time + g_2dded0.dt);
+    }
     unsigned episode = IEpisodeCurrent();
     if (episode < 9) {
-        SAVEPATH *path = psw->apsavepathEpisodeDt[episode];
+        SAVEPATH *path = B_003DD490.apsavepathEpisodeDt[episode];
         if (path != 0)
-            AddSaveTime(path, g_2dded0.dt);
+        {
+            float time = RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_g;
+            B_003D4A60.SetFloat(path, time + g_2dded0.dt);
+        }
     }
-    JOB *pjob = psw->pjobCurrent;
+    JOB *pjob = B_003DD490.pjobCurrent;
     if (pjob != 0 && (float)B_FLT_002E0C20 < 10.0f) {
         float tJob = pjob->tJob + g_2dded0.dt;
         float tRamp = pjob->tRampStart;

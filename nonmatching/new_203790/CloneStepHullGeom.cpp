@@ -74,7 +74,8 @@ extern "C" void CloneStepHullGeom(HULLSTEP *pstep, HULLGEOM *pgeomSource)
     pstep->pgeom->cvec = cvec + 2;
     pstep->pgeom->avec[cvec] = pstep->qPos;
     QW *pdestination = pstep->pgeom->avec + cvec + 1;
-    *pdestination = AddScaled(pstep->qPos, g_2a2dc0, *(u32 *)&pstep->gValue);
+    VectorHolder scale = VectorHolderFromMemory(pstep->gValue); // retail: lw rX,off(rY); qmtc2.ni rX
+    *pdestination = ScaleAddX(pstep->qPos, g_2a2dc0, scale.m_q);
     if (fExtra)
         pstep->pgeom->avec[cvec + 2] = g_2a2dd0;
     TransformGeom(pstep->pgeom->pxf + 1, &pstep->pgeom->field78, &pstep->pgeom->field90);

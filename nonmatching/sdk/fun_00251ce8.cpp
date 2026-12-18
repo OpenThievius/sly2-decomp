@@ -45,28 +45,29 @@ int func_00251CE8(MPEGDEC *decoder) {
         func_00252358(decoder);
         IssueCommand(decoder, 0x30000000);
         code = (unsigned int)ReadVlcResult(decoder);
-        again = 1;
-        if (code != 0x22) {
-            if (code < 0x23U) {
-                if (code != 0) {
-                    increment += code;
-                    again = 0;
-                } else {
-                    int skipped = func_00252230(decoder, 0xB);
-                    if (decoder->field_0x858 != 0 && skipped == 0xF) {
-                        func_00252390(decoder, 0xB);
-                    } else {
-                        func_0024FA90(decoder, RO_002AC640, code);
-                        decoder->field_0x12C = 1;
-                        return 1;
-                    }
-                }
-            } else if (code != 0x23) {
+        if (code == 0x22) {
+            again = 1;
+        } else if (code < 0x23U) {
+            if (code != 0) {
                 increment += code;
                 again = 0;
             } else {
-                increment += 0x21;
+                int skipped = func_00252230(decoder, 0xB);
+                if (decoder->field_0x858 != 0 && skipped == 0xF) {
+                    func_00252390(decoder, 0xB);
+                    again = 1;
+                } else {
+                    func_0024FA90(decoder, RO_002AC640, code);
+                    decoder->field_0x12C = 1;
+                    return 1;
+                }
             }
+        } else if (code != 0x23) {
+            increment += code;
+            again = 0;
+        } else {
+            increment += 0x21;
+            again = 1;
         }
     } while (again);
     return increment;

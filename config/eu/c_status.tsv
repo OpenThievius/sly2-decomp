@@ -1532,7 +1532,7 @@ us_address	name	other_address	pair	score	addresses
 0x138FF8	PblipNew__FP5BLIPG	0X138FF8	identical	0	ok
 0x139098	RemoveBlip__FP4BLIP	0X139098	same	0	ok
 0x1390D8	PblipgNew	0X1390D8	same	0	ok
-0x1391C8	InitBlipg	0X1391C8	same	1	ok
+0x1391C8	InitBlipg	0X1391C8	same	0	ok
 0x139250	OnBlipgRemove__FP5BLIPG	0X139250	same	0	ok
 0x139318	DeleteBlipg	0X139318	same	0	ok
 0x139370	PropagateBlipgShader__FP5BLIPG	0X139370	same	0	ok
@@ -2027,6 +2027,7 @@ us_address	name	other_address	pair	score	addresses
 0x154A40	GlobalCtorSensorSight	0X154A68	same	0	ok
 0x154A60	OnDifficultyGameLoad__FP10DIFFICULTY	0X154A88	same	0	ok
 0x154A80	func_00154A80	0X154AA8	gap	0	ok
+0x154A90	OnDifficultyEvent	0X154AB8	same	0	ok
 0x154C90	GetSuck	0X154CB8	same	0	ok
 0x154D88	AddSuck	0X154DB0	same	0	ok
 0x154DC8	ChangeSuck__FfP10DIFFICULTY	0X154DF0	same	0	ok
@@ -2211,6 +2212,7 @@ us_address	name	other_address	pair	score	addresses
 0x1613A8	func_001613A8	0X1613D0	gap	1	ok
 0x1613F8	JobMgr_Construct	0X161420	same	0	ok
 0x161458	ClearDifficultySuckPaths_thunk	0X161480	same	0	ok
+0x161478	UpdatePlayTime	0X1614A0	same	0	ok
 0x161660	NPercentComplete	0X161688	same	0	ok
 0x161798	GetGameCoins	0X1617C0	same	0	ok
 0x1617E0	SetGameCoins		none		
@@ -2566,6 +2568,7 @@ us_address	name	other_address	pair	score	addresses
 0x17BED0	func_0017BED0	0X17BE58	same	0	ok
 0x17BF08	func_0017BF08	0X17BE90	same	0	ok
 0x17BFB8	func_0017BFB8	0X17BF40	same	0	ok
+0x17BFF8	func_0017BFF8	0X17BF80	same	0	ok
 0x17C3E8	func_0017C3E8	0X17C370	same	0	ok
 0x17C550	func_0017C550	0X17C4D8	same	0	ok
 0x17C638	func_0017C638	0X17C5C0	same	0	ok
@@ -2660,6 +2663,7 @@ us_address	name	other_address	pair	score	addresses
 0x180598	Chaser_ResetToNone	0X180520	same	0	ok
 0x1805C8	Chaser_PostLoad	0X180550	same	0	ok
 0x180638	Chaser_OnAdd	0X1805C0	same	0	ok
+0x180EE8	Chaser_AccelToward	0X180E70	same	0	ok
 0x180FF0	Chaser_AdjustNewXp	0X180F78	same	0	ok
 0x181060	Chaser_HandleMessage	0X180FE8	same	0	ok
 0x1811B8	Chaser_FTakeHit	0X181140	same	0	ok
@@ -2822,6 +2826,7 @@ us_address	name	other_address	pair	score	addresses
 0x18A428	func_0018A428	0X18A3B0	same	0	ok
 0x18B2C0	UpdateJtBinocInput	0X18B248	same	0	ok
 0x18B348	func_0018B348	0X18B2D0	identical	0	ok
+0x18B7E8	bevy_player_input_from_pad_cm	0X18B770	same	0	ok
 0x18C060	BindJtStepAseg	0X18BFE8	same	0	ok
 0x18C120	SetJtLookats	0X18C0A8	identical	0	ok
 0x18D500	func_0018D500	0X18D488	same	0	ok
@@ -3340,6 +3345,7 @@ us_address	name	other_address	pair	score	addresses
 0x1B49E0	PostMurrayLoad	0X1B4C48	same	0	ok
 0x1B4AA0	UpdateMurrayActive	0X1B4D08	same	0	ok
 0x1B5038	UpdateMurrayBinoc	0X1B52A0	same	0	ok
+0x1B50B0	UpdateMurray	0X1B5318	same	0	ok
 0x1B5380	UpdateMurrayCarry	0X1B55E8	same	0	ok
 0x1B5658	SetMurrayCarryState	0X1B58C0	same	0	ok
 0x1B5820	UpdateMurrayMash	0X1B5A88	same	0	ok
@@ -3350,6 +3356,7 @@ us_address	name	other_address	pair	score	addresses
 0x1B67F8	PresetMurrayAccel	0X1B6A60	same	0	ok
 0x1B68B8	HandleMurrayMessage	0X1B6B20	same	0	ok
 0x1B6BA8	func_001B6BA8	0X1B6E10	same	0	ok
+0x1B6DA8	func_001B6DA8	0X1B7010	same	0	ok
 0x1B7000	StartMurrayLift	0X1B7268	same	0	ok
 0x1B7050	StartMurrayLiftGuard	0X1B72B8	same	0	ok
 0x1B7970	ThrowMurrayObject	0X1B7BD8	same	0	ok
@@ -3537,6 +3544,7 @@ us_address	name	other_address	pair	score	addresses
 0x1C3458	PostCrvLoad	0X1C36C0	same	0	ok
 0x1C34B8	ClonePipe	0X1C3720	same	0	ok
 0x1C3958	func_001C3958	0X1C3BC0	same	0	ok
+0x1C3A08	func_001C3A08	0X1C3C70	same	0	ok
 0x1C3BB0	func_001C3BB0	0X1C3E18	same	0	ok
 0x1C3C08	func_001C3C08	0X1C3E70	gap	0	ok
 0x1C3C18	po__static_initialization_and_destruction_0	0X1C3E80	same	0	ok
@@ -3733,7 +3741,7 @@ us_address	name	other_address	pair	score	addresses
 0x1CEA88	TouchRip__FP3RIPi	0X1CECF8	same	0	ok
 0x1CEAA8	ForceRipFade__FP3RIPf	0X1CED18	same	0	ok
 0x1CF268	UpdateRip__FP3RIPf	0X1CF4D8	same	0	ok
-0x1CF338	FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3	0X1CF5A8	same		
+0x1CF338	FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3	0X1CF5A8	same	0	ok
 0x1CF518	RenderRip	0X1CF788	same	0	ok
 0x1CF570	OnRipRemoveNop	0X1CF7E0	gap	0	ok
 0x1CF578	SubscribeRipObject	0X1CF7E8	same	0	ok
@@ -4185,6 +4193,7 @@ us_address	name	other_address	pair	score	addresses
 0x1ECE58	PqwVifsBitmapUpload__Fi	0X1ED618	same	0	ok
 0x1ED1A8	FilterColorRgba5551_1ed1a8	0X1ED968	same	0	ok
 0x1ED278	FilterColorRgba8_1ed278	0X1EDA38	same	0	ok
+0x1ED2D8	GreyColor_1ed2d8	0X1EDA98	same	0	ok
 0x1ED3A8	InitIdHashTables_1ed3a8	0X1EDB68	same	0	ok
 0x1ED448	ShutdownIdHashTables_1ed448	0X1EDC08	same	0	ok
 0x1ED4E0	PidFindInIdTableA_1ed4e0	0X1EDCA0	same	0	ok
@@ -4662,6 +4671,7 @@ us_address	name	other_address	pair	score	addresses
 0x204C60	func_00204C60	0X205420	same	0	ok
 0x204CA8	FixStepAngularVelocity__FP4STEP	0X205468	same	0	ok
 0x204D48	SetStepSpinRatio__FP4STEPf	0X205508	same	0	ok
+0x204DA8	SetStepGravityRatio__FP4STEPf	0X205568	same	0	ok
 0x204E38	func_00204E38	0X2055F8	same	0	ok
 0x204ED8	func_00204ED8	0X205698	same	0	ok
 0x204F78	func_00204F78	0X205738	same	0	ok
@@ -4831,6 +4841,7 @@ us_address	name	other_address	pair	score	addresses
 0x20B840	func_0020B840	0X20C000	identical	0	ok
 0x20BAD8	CalculateBlrunV	0X20C298	same	0	ok
 0x20BB48	func_0020BB48	0X20C308	gap	0	ok
+0x20BB58	SetRunBlendU	0X20C318	same	0	ok
 0x20BC08	UpdateRunBlendFootsteps	0X20C3C8	same	0	ok
 0x20BD68	ResetRunBlendFootsteps	0X20C528	gap	0	ok
 0x20BD78	func_0020BD78	0X20C538	gap	0	ok
@@ -4842,6 +4853,7 @@ us_address	name	other_address	pair	score	addresses
 0x20C0D8	FJumperDone	0X20C898	gap	0	ok
 0x20C0E8	UpdateJumper	0X20C8A8	same	0	ok
 0x20C290	HandleJumperMessage	0X20CA50	same	0	ok
+0x20C2F8	SetJumperState	0X20CAB8	same	0	ok
 0x20C6F8	SetJumperTarget	0X20CEB8	same	0	ok
 0x20C760	EndJumperFlight	0X20CF20	same	0	ok
 0x20C7D8	func_0020C7D8	0X20CF98	gap	0	ok
@@ -4971,10 +4983,10 @@ us_address	name	other_address	pair	score	addresses
 0x212158	Blot_Construct	0X212928	same	0	ok
 0x2121C8	func_002121C8	0X212998	identical	0	ok
 0x2121E8	FBlotLabelPlaying	0X2129B8	same	0	ok
-0x212298	LoadBlotFromBrx	0X212A68	same		
+0x212298	LoadBlotFromBrx	0X212A68	same	0	ok
 0x2123C8	PostBlotLoad	0X212B98	same	2	ok
-0x2124F0	PrepareBlotMovie	0X212CC0	same		
-0x212780	ReleaseBlotMovie	0X212F50	identical		
+0x2124F0	PrepareBlotMovie	0X212CC0	same	0	ok
+0x212780	ReleaseBlotMovie	0X212F50	identical	0	ok
 0x2127C8	func_002127C8	0X212F98	same	0	ok
 0x212828	SetBlotLabelListFromRef	0X212FF8	same	0	ok
 0x212880	SetBlotLabelList	0X213050	identical	0	ok
@@ -5005,7 +5017,7 @@ us_address	name	other_address	pair	score	addresses
 0x2142B0	FSpriteHasLabel	0X214A80	identical	0	ok
 0x214300	SetBlotModal	0X214AD0	same	0	ok
 0x214398	LoadMovieDictionary	0X214B68	same	0	ok
-0x214460	LoadMovieSprites	0X214C30	same		
+0x214460	LoadMovieSprites	0X214C30	same	0	ok
 0x2149D8	LoadMovieCharacter	0X2151A8	gap	0	ok
 0x2155C0	func_002155C0	0X215D90	same	0	ok
 0x2156B8	InitDepthSlot	0X215E88	same	0	ok
@@ -5179,6 +5191,7 @@ us_address	name	other_address	pair	score	addresses
 0x2263F8	StaticInitSlotheaps_2263f8	0X226C18	same	0	ok
 0x226530	func_00226530	0X226D50	same	0	ok
 0x226550	UpdateSw	0X226D70	same	0	ok
+0x2267C0	UpdateSwPaused	0X226FE0	same	0	ok
 0x226960	StaticInitSlotheaps_226960	0X227180	same	0	ok
 0x226A98	func_00226A98	0X2272B8	same	0	ok
 0x226AB8	StaticInitSlotheaps_226ab8	0X2272D8	same	0	ok

@@ -1,7 +1,6 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "ps2inline.h"
-#include "crv.h"
+struct CRV { char pad0[0xE4]; int closed; };
 extern "C" {
 float SMaxCrv(CRV *);
 float SWrapCrv(float, CRV *);
@@ -20,7 +19,7 @@ float SRandNearCrv(CRV *pcrv, float s, float ds)
         float sCenter;
         if (s < ds) {
             sCenter = ds;
-        } else if (sMax - ds < s) {
+        } else if (sMax - s > ds) {
             sCenter = sMax - ds;
         } else {
             sCenter = s;
@@ -45,7 +44,7 @@ float SRandNearCrv(CRV *pcrv, float s, float ds)
             gRand = -Sqrt(-gRand);
     }
     float unit = gRand * 0.5f + 0.5f;
-    float result = unit * bounds[1] + (1.0f - unit) * bounds[0];
+    float result = (1.0f - unit) * bounds[0] + unit * bounds[1];
     if (pcrv->closed != 0)
         return SWrapCrv(result, pcrv);
     return result;

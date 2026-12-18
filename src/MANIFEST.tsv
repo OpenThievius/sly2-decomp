@@ -2027,6 +2027,7 @@ address	name	size	file	whole_file	symbol	layer
 0X154A40	GlobalCtorSensorSight	32	new_154180/StaticInitSensorSight_file.c	new_154180/StaticInitSensorSight_file.c	GlobalCtorSensorSight	game
 0X154A60	OnDifficultyGameLoad__FP10DIFFICULTY	32	difficulty/OnDifficultyGameLoad_file.cpp	difficulty/OnDifficultyGameLoad_file.cpp	OnDifficultyGameLoad	game
 0X154A80	func_00154A80	16	difficulty/OnDifficultyGameLoad_file.cpp	difficulty/OnDifficultyGameLoad_file.cpp	func_00154A80	game
+0X154A90	OnDifficultyEvent	508	difficulty/OnDifficultyGameLoad_file.cpp	difficulty/OnDifficultyGameLoad_file.cpp	OnDifficultyEvent	game
 0X154C90	GetSuck	248	difficulty/OnDifficultyGameLoad_file.cpp	difficulty/OnDifficultyGameLoad_file.cpp	GetSuck	game
 0X154D88	AddSuck	60	difficulty/OnDifficultyGameLoad_file.cpp	difficulty/OnDifficultyGameLoad_file.cpp	AddSuck	game
 0X154DC8	ChangeSuck__FfP10DIFFICULTY	68	difficulty/OnDifficultyGameLoad_file.cpp	difficulty/OnDifficultyGameLoad_file.cpp	ChangeSuck__FfP10DIFFICULTY	game
@@ -2211,6 +2212,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1613A8	func_001613A8	76	frm-splice-frame/fun_001613a8.c			engine
 0X1613F8	JobMgr_Construct	96	splice-frame/JobMgr_Construct.cpp			engine
 0X161458	ClearDifficultySuckPaths_thunk	32	new_161458/ClearDifficultySuckPaths_thunk.c			engine
+0X161478	UpdatePlayTime	484	new_161458/UpdatePlayTime.cpp			engine
 0X161660	NPercentComplete	312	new_161458/NPercentComplete.cpp			engine
 0X161798	GetGameCoins	68	new_161458/GetGameCoins.cpp			engine
 0X1617E0	SetGameCoins	136	new_161458/SetGameCoins.cpp			engine
@@ -2566,6 +2568,7 @@ address	name	size	file	whole_file	symbol	layer
 0X17BED0	func_0017BED0	56	hide-puffer/fun_0017bed0.cpp			game
 0X17BF08	func_0017BF08	172	hide-puffer/fun_0017bf08.cpp			game
 0X17BFB8	func_0017BFB8	60	hide-puffer/fun_0017bfb8.c			game
+0X17BFF8	func_0017BFF8	1008	hide-puffer/fun_0017bff8.cpp			game
 0X17C3E8	func_0017C3E8	360	hide-puffer/fun_0017c3e8.cpp			game
 0X17C550	func_0017C550	228	hide-puffer/fun_0017c550.cpp			game
 0X17C638	func_0017C638	56	hide-puffer/fun_0017c638.c			game
@@ -2660,6 +2663,7 @@ address	name	size	file	whole_file	symbol	layer
 0X180598	Chaser_ResetToNone	48	new_1803e0/Chaser_ResetToNone.c			game
 0X1805C8	Chaser_PostLoad	108	new_1803e0/Chaser_PostLoad.cpp			game
 0X180638	Chaser_OnAdd	48	new_1803e0/Chaser_OnAdd.c			game
+0X180EE8	Chaser_AccelToward	264	new_1803e0/Chaser_AccelToward.cpp			game
 0X180FF0	Chaser_AdjustNewXp	112	pzo/Chaser_AdjustNewXp.cpp			game
 0X181060	Chaser_HandleMessage	344	pzo-hide/Chaser_HandleMessage.cpp			game
 0X1811B8	Chaser_FTakeHit	124	pzo-hide/Chaser_FTakeHit.cpp			game
@@ -2822,6 +2826,7 @@ address	name	size	file	whole_file	symbol	layer
 0X18A428	func_0018A428	192	jt-alo/fun_0018a428.cpp			game
 0X18B2C0	UpdateJtBinocInput	132	jt-alo/UpdateJtBinocInput.cpp			game
 0X18B348	func_0018B348	280	jt-alo/fun_0018b348.cpp			game
+0X18B7E8	bevy_player_input_from_pad_cm	1268	jt-alo/bevy_player_input_from_pad_cm.cpp			game
 0X18C060	BindJtStepAseg	188	jt-alo/BindJtStepAseg.cpp			game
 0X18C120	SetJtLookats	304	jt-alo/SetJtLookats.c			game
 0X18D500	func_0018D500	68	jt-alo/fun_0018d500.cpp			game
@@ -3340,6 +3345,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1B49E0	PostMurrayLoad	188	mpeg-memcard/PostMurrayLoad.cpp			game
 0X1B4AA0	UpdateMurrayActive	1432	mpeg-memcard/UpdateMurrayActive.cpp			game
 0X1B5038	UpdateMurrayBinoc	120	mpeg-memcard/UpdateMurrayBinoc.cpp			game
+0X1B50B0	UpdateMurray	716	mpeg-memcard/UpdateMurray.cpp			game
 0X1B5380	UpdateMurrayCarry	728	mpeg-memcard/UpdateMurrayCarry.cpp			game
 0X1B5658	SetMurrayCarryState	452	mpeg-memcard/SetMurrayCarryState.cpp			game
 0X1B5820	UpdateMurrayMash	364	mpeg-memcard/UpdateMurrayMash.cpp			game
@@ -3350,6 +3356,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1B67F8	PresetMurrayAccel	188	mpeg-memcard/PresetMurrayAccel.cpp			game
 0X1B68B8	HandleMurrayMessage	752	mpeg-memcard/HandleMurrayMessage.cpp			game
 0X1B6BA8	func_001B6BA8	276	mpeg-memcard/fun_001b6ba8.cpp			game
+0X1B6DA8	func_001B6DA8	596	mpeg-memcard/fun_001b6da8.cpp			game
 0X1B7000	StartMurrayLift	76	mpeg-memcard/StartMurrayLift.cpp			game
 0X1B7050	StartMurrayLiftGuard	76	mpeg-memcard/StartMurrayLiftGuard.cpp			game
 0X1B7970	ThrowMurrayObject	260	mpeg-memcard/ThrowMurrayObject.cpp			game
@@ -3537,6 +3544,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1C3458	PostCrvLoad	96	pipe-steppipe/PostCrvLoad.cpp			game
 0X1C34B8	ClonePipe	72	pipe-steppipe/ClonePipe.cpp			game
 0X1C3958	func_001C3958	172	new_1c3958/fun_001c3958.cpp			game
+0X1C3A08	func_001C3A08	128	new_1c3958/fun_001c3a08.cpp			game
 0X1C3BB0	func_001C3BB0	88	new_1c3958/new_1c3958_1c3a88.cpp	new_1c3958/new_1c3958_1c3a88.cpp	func_001C3BB0	game
 0X1C3C08	func_001C3C08	12	new_1c3958/new_1c3958_1c3a88.cpp	new_1c3958/new_1c3958_1c3a88.cpp	func_001C3C08	game
 0X1C3C18	po__static_initialization_and_destruction_0	308	new_1c3958/new_1c3958_1c3a88.cpp	new_1c3958/new_1c3958_1c3a88.cpp	po__static_initialization_and_destruction_0	game
@@ -4185,6 +4193,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1ECE58	PqwVifsBitmapUpload__Fi	840	gs/PqwVifsBitmapUpload__Fi.cpp			platform
 0X1ED1A8	FilterColorRgba5551_1ed1a8	208	new_1ed1a8/FilterColorRgba5551_1ed1a8.cpp			engine
 0X1ED278	FilterColorRgba8_1ed278	96	new_1ed1a8/FilterColorRgba8_1ed278.cpp			engine
+0X1ED2D8	GreyColor_1ed2d8	208	new_1ed1a8/GreyColor_1ed2d8.cpp			engine
 0X1ED3A8	InitIdHashTables_1ed3a8	156	new_1ed1a8/new_1ed1a8_1ed3a8.c	new_1ed1a8/new_1ed1a8_1ed3a8.c	InitIdHashTables_1ed3a8	engine
 0X1ED448	ShutdownIdHashTables_1ed448	36	new_1ed1a8/new_1ed1a8_1ed3a8.c	new_1ed1a8/new_1ed1a8_1ed3a8.c	ShutdownIdHashTables_1ed448	engine
 0X1ED4E0	PidFindInIdTableA_1ed4e0	124	new_1ed1a8/new_1ed1a8_1ed3a8.c	new_1ed1a8/new_1ed1a8_1ed3a8.c	PidFindInIdTableA_1ed4e0	engine
@@ -4662,6 +4671,7 @@ address	name	size	file	whole_file	symbol	layer
 0X204C60	func_00204C60	72	new_204250/fun_00204c60.c			game
 0X204CA8	FixStepAngularVelocity__FP4STEP	156	step/FixStepAngularVelocity__FP4STEP.cpp			game
 0X204D48	SetStepSpinRatio__FP4STEPf	92	step/SetStepSpinRatio__FP4STEPf.cpp			game
+0X204DA8	SetStepGravityRatio__FP4STEPf	140	step/SetStepGravityRatio__FP4STEPf.cpp			game
 0X204E38	func_00204E38	160	step-rwm/fun_00204e38.cpp			game
 0X204ED8	func_00204ED8	160	step-rwm/fun_00204ed8.cpp			game
 0X204F78	func_00204F78	144	step-rwm/fun_00204f78.cpp			game
@@ -4831,6 +4841,7 @@ address	name	size	file	whole_file	symbol	layer
 0X20B840	func_0020B840	40	rwm-steprun/fun_0020b840.cpp			game
 0X20BAD8	CalculateBlrunV	108	steprun-stream/CalculateBlrunV.cpp			game
 0X20BB48	func_0020BB48	12	steprun-stream/fun_0020bb48.c			game
+0X20BB58	SetRunBlendU	172	steprun-stream/SetRunBlendU.cpp			game
 0X20BC08	UpdateRunBlendFootsteps	348	steprun-stream/UpdateRunBlendFootsteps.cpp			game
 0X20BD68	ResetRunBlendFootsteps	12	steprun-stream/ResetRunBlendFootsteps.cpp			game
 0X20BD78	func_0020BD78	12	steprun-stream/fun_0020bd78.c			game
@@ -4842,6 +4853,7 @@ address	name	size	file	whole_file	symbol	layer
 0X20C0D8	FJumperDone	16	steprun-stream/FJumperDone.c			game
 0X20C0E8	UpdateJumper	420	steprun-stream/UpdateJumper.cpp			game
 0X20C290	HandleJumperMessage	104	steprun-stream/HandleJumperMessage.cpp			game
+0X20C2F8	SetJumperState	1020	steprun-stream/SetJumperState.cpp			game
 0X20C6F8	SetJumperTarget	104	steprun-stream/SetJumperTarget.cpp			game
 0X20C760	EndJumperFlight	120	steprun-stream/EndJumperFlight.cpp			game
 0X20C7D8	func_0020C7D8	8	steprun-stream/fun_0020c7d8.c			game
@@ -5179,6 +5191,7 @@ address	name	size	file	whole_file	symbol	layer
 0X2263F8	StaticInitSlotheaps_2263f8	308	new_225aa8/UpdateTankFire_file.cpp	new_225aa8/UpdateTankFire_file.cpp	StaticInitSlotheaps_2263f8	game
 0X226530	func_00226530	32	new_225aa8/UpdateTankFire_file.cpp	new_225aa8/UpdateTankFire_file.cpp	func_00226530	game
 0X226550	UpdateSw	624	new_225aa8/new_225aa8_226550.cpp	new_225aa8/new_225aa8_226550.cpp	UpdateSw	game
+0X2267C0	UpdateSwPaused	416	new_225aa8/new_225aa8_226550.cpp	new_225aa8/new_225aa8_226550.cpp	UpdateSwPaused	game
 0X226960	StaticInitSlotheaps_226960	308	new_225aa8/new_225aa8_226550.cpp	new_225aa8/new_225aa8_226550.cpp	StaticInitSlotheaps_226960	game
 0X226A98	func_00226A98	32	new_225aa8/new_225aa8_226550.cpp	new_225aa8/new_225aa8_226550.cpp	func_00226A98	game
 0X226AB8	StaticInitSlotheaps_226ab8	308	new_225aa8/new_225aa8_226ab8.c	new_225aa8/new_225aa8_226ab8.c	StaticInitSlotheaps_226ab8	game

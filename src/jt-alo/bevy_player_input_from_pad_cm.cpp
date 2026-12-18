@@ -3,6 +3,7 @@
 #include "sly.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "asega.h"
 
 union VU_SCALE { QW q; VECTOR v; };
 
@@ -16,7 +17,6 @@ struct JOY {
 struct CURVEVT { char pad[0x18]; short delta; short index; void (*fn)(void *, float, float, VECTOR *, VECTOR *); };
 struct CURVE { CURVEVT *vt; };
 struct CHN { char p0[4]; CURVE *curve; };
-struct ASEGA { char p0[0x14]; void *seg; char p1[0x1C - 0x18]; float t; char p2[0x40 - 0x20]; float rate; };
 
 extern "C" {
 extern char D_3DD490[];
@@ -46,7 +46,7 @@ int FGadgetAcquired(int);
 void func_0018E1E0(SLY *);
 CHN *PchnFindAseg(void *, void *, int, int);
 QW func_00204E38(float, SLY *, ASEGA *);
-void SetAsegaSpeed(SLY *, float);
+void SetAsegaSpeed(ASEGA *, float);
 void DrainJtPower(SLY *, float);
 void SetJtState(SLY *, int, int);
 void ReblendAsegbl(void *);
@@ -56,8 +56,12 @@ int FAsegaGone(int);
 void ReleaseAsegaHandle(void *);
 }
 float RadNormalize(float);
-/* the larger of two floats (g++'s >? operator) */
+// steer-ok: GMax keeps the constant as the first operand of the max, so its result shares the constant's register (matching.md "Register allocation"); same form as HitFx_GIntensity's GMin
+#ifdef __mips__
 static inline float GMax(float a, float b) { return a >? b; }
+#else
+static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GCC 2.95 has no >? on clang */
+#endif
 float GLimitAbs(float, float);
 
 
@@ -77,14 +81,13 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
         psly->velGoal = g_2a2dd0;
         if (pasega) {
-            CHN *pchn = PchnFindAseg(pasega->seg, psly, 1, 1);
+            CHN *pchn = PchnFindAseg(pasega->paseg, psly, 1, 1);
             if (pchn) {
                 VU_SCALE vel;
                 CURVE *pcurve = pchn->curve;
-                pcurve->vt->fn((char *)pcurve + pcurve->vt->delta, pasega->t, pasega->rate, 0, &vel.v);
-                VU_SCALE scale;
-                scale.q = VectorFromFloat(-1.0f);
-                psly->velGoal = VectorScaleX(vel.q, scale.q);
+                pcurve->vt->fn((char *)pcurve + pcurve->vt->delta, pasega->tLocal, pasega->svtLocal, 0, &vel.v);
+                VectorHolder scale = VectorHolderFromFloat(-1.0f);
+                psly->velGoal = VectorScaleX(vel.q, scale.m_q);
             }
         }
         break;
@@ -138,37 +141,33 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
                 VU_SCALE vel;
                 CURVE *pcurve = pchn->curve;
                 ASEGA *pasega = (ASEGA *)psly->field_0x1030;
-                pcurve->vt->fn((char *)pcurve + pcurve->vt->delta, pasega->t, pasega->rate, 0, &vel.v);
-                VU_SCALE scale;
-                scale.q = VectorFromFloat(-1.0f);
-                psly->velGoal = VectorScaleX(vel.q, scale.q);
+                pcurve->vt->fn((char *)pcurve + pcurve->vt->delta, pasega->tLocal, pasega->svtLocal, 0, &vel.v);
+                VectorHolder scale = VectorHolderFromFloat(-1.0f);
+                psly->velGoal = VectorScaleX(vel.q, scale.m_q);
             }
         }
         break;
     case 19: {
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
-        QW vel = func_00204E38(pasega->t, psly, pasega);
-        VU_SCALE scale;
-        scale.q = VectorFromFloat(-1.0f);
-        psly->velGoal = VectorScaleX(vel, scale.q);
+        QW vel = func_00204E38(pasega->tLocal, psly, pasega);
+        VectorHolder scale = VectorHolderFromFloat(-1.0f);
+        psly->velGoal = VectorScaleX(vel, scale.m_q);
         break;
     }
     case 20: {
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
-        QW vel = func_00204E38(pasega->t, psly, pasega);
-        VU_SCALE scale;
-        scale.q = VectorFromFloat(-1.0f);
-        psly->velGoal = VectorScaleX(vel, scale.q);
-        SetAsegaSpeed(psly, psly->pjoy->uStick);
+        QW vel = func_00204E38(pasega->tLocal, psly, pasega);
+        VectorHolder scale = VectorHolderFromFloat(-1.0f);
+        psly->velGoal = VectorScaleX(vel, scale.m_q);
+        SetAsegaSpeed((ASEGA *)psly->field_0x1030, psly->pjoy->uStick);
         SetStepRadTarget(psly, psly->pjoy->radStick);
         break;
     }
     case 17: {
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
-        QW vel = func_00204E38(pasega->t, psly, pasega);
-        VU_SCALE scale;
-        scale.q = VectorFromFloat(-1.0f);
-        psly->velGoal = VectorScaleX(vel, scale.q);
+        QW vel = func_00204E38(pasega->tLocal, psly, pasega);
+        VectorHolder scale = VectorHolderFromFloat(-1.0f);
+        psly->velGoal = VectorScaleX(vel, scale.m_q);
         if (psly->pjoy->uStick > 0.0f)
             SetStepRadTarget(psly, psly->pjoy->radStick);
         break;
