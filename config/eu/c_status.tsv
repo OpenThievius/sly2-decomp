@@ -1532,7 +1532,7 @@ us_address	name	other_address	pair	score	addresses
 0x138FF8	PblipNew__FP5BLIPG	0X138FF8	identical	0	ok
 0x139098	RemoveBlip__FP4BLIP	0X139098	same	0	ok
 0x1390D8	PblipgNew	0X1390D8	same	0	ok
-0x1391C8	InitBlipg	0X1391C8	same	0	ok
+0x1391C8	InitBlipg	0X1391C8	same	1	ok
 0x139250	OnBlipgRemove__FP5BLIPG	0X139250	same	0	ok
 0x139318	DeleteBlipg	0X139318	same	0	ok
 0x139370	PropagateBlipgShader__FP5BLIPG	0X139370	same	0	ok
@@ -2524,6 +2524,7 @@ us_address	name	other_address	pair	score	addresses
 0x179868	func_00179868	0X1797F0	same	0	ok
 0x179A20	func_00179A20	0X1799A8	same	0	ok
 0x179A58	GoalIdle_Init	0X1799E0	same	0	ok
+0x179AA0	GoalIdle_Activate	0X179A28	same	0	ok
 0x179B60	GoalIdle_Deactivate	0X179AE8	same	0	ok
 0x179BA0	GoalIdle_Update	0X179B28	same	0	ok
 0x179D30	GoalIdle_SetState	0X179CB8	same	0	ok
@@ -2682,6 +2683,7 @@ us_address	name	other_address	pair	score	addresses
 0x181840	Swarm_PostLoad	0X1817C8	same	0	ok
 0x1819E0	Swarm_Reset	0X181968	same	0	ok
 0x181A90	SwarmGroup_PlaceRiders	0X181A18	same	0	ok
+0x181B60	SwarmGroup_LayoutBands	0X181AE8	same	0	ok
 0x181CB0	SwarmGroup_UpdateTargets	0X181C38	same	0	ok
 0x181E10	Swarm_UpdateRiderState	0X181D98	same	0	ok
 0x181EB0	Swarm_SetRiderState	0X181E38	same	0	ok
@@ -3731,7 +3733,7 @@ us_address	name	other_address	pair	score	addresses
 0x1CEA88	TouchRip__FP3RIPi	0X1CECF8	same	0	ok
 0x1CEAA8	ForceRipFade__FP3RIPf	0X1CED18	same	0	ok
 0x1CF268	UpdateRip__FP3RIPf	0X1CF4D8	same	0	ok
-0x1CF338	FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3	0X1CF5A8	same	0	ok
+0x1CF338	FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3	0X1CF5A8	same		
 0x1CF518	RenderRip	0X1CF788	same	0	ok
 0x1CF570	OnRipRemoveNop	0X1CF7E0	gap	0	ok
 0x1CF578	SubscribeRipObject	0X1CF7E8	same	0	ok
@@ -4472,6 +4474,7 @@ us_address	name	other_address	pair	score	addresses
 0x1F90D0	func_001F90D0	0X1F9890	identical	0	ok
 0x1F9240	func_001F9240	0X1F9A00	same	0	ok
 0x1F9B20	AddSoGravityAcceleration	0X1FA2E0	same	0	ok
+0x1FAA00	DvFromImpulse	0X1FB1C0	same	0	ok
 0x1FAA48	DwFromImpulseAtPos	0X1FB208	same	0	ok
 0x1FAA98	DwFromTorque	0X1FB258	same	0	ok
 0x1FAB78	AddSoImpulseAtPos	0X1FB338	same	0	ok
@@ -4814,6 +4817,7 @@ us_address	name	other_address	pair	score	addresses
 0x20AFF0	func_0020AFF0	0X20B7B0	same	0	ok
 0x20B060	func_0020B060	0X20B820	same	0	ok
 0x20B090	GrfGuardCustomXps	0X20B850	same	0	ok
+0x20B140	func_0020B140	0X20B900	same	0	ok
 0x20B210	ClearGuardPathMode	0X20B9D0	same	0	ok
 0x20B2A8	SetGuardPathTarget	0X20BA68	same	0	ok
 0x20B3D0	NGuardAlertLevel	0X20BB90	same	0	ok
@@ -4967,10 +4971,10 @@ us_address	name	other_address	pair	score	addresses
 0x212158	Blot_Construct	0X212928	same	0	ok
 0x2121C8	func_002121C8	0X212998	identical	0	ok
 0x2121E8	FBlotLabelPlaying	0X2129B8	same	0	ok
-0x212298	LoadBlotFromBrx	0X212A68	same	0	ok
+0x212298	LoadBlotFromBrx	0X212A68	same		
 0x2123C8	PostBlotLoad	0X212B98	same	2	ok
-0x2124F0	PrepareBlotMovie	0X212CC0	same	0	ok
-0x212780	ReleaseBlotMovie	0X212F50	identical	0	ok
+0x2124F0	PrepareBlotMovie	0X212CC0	same		
+0x212780	ReleaseBlotMovie	0X212F50	identical		
 0x2127C8	func_002127C8	0X212F98	same	0	ok
 0x212828	SetBlotLabelListFromRef	0X212FF8	same	0	ok
 0x212880	SetBlotLabelList	0X213050	identical	0	ok
@@ -5001,7 +5005,7 @@ us_address	name	other_address	pair	score	addresses
 0x2142B0	FSpriteHasLabel	0X214A80	identical	0	ok
 0x214300	SetBlotModal	0X214AD0	same	0	ok
 0x214398	LoadMovieDictionary	0X214B68	same	0	ok
-0x214460	LoadMovieSprites	0X214C30	same	0	ok
+0x214460	LoadMovieSprites	0X214C30	same		
 0x2149D8	LoadMovieCharacter	0X2151A8	gap	0	ok
 0x2155C0	func_002155C0	0X215D90	same	0	ok
 0x2156B8	InitDepthSlot	0X215E88	same	0	ok

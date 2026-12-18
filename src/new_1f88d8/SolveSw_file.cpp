@@ -227,7 +227,12 @@ INCLUDE_ASM(0X1FA810);
 
 INCLUDE_ASM(0X1FA970);
 
-INCLUDE_ASM(0X1FAA00);
+QW DvFromImpulse(SO *so, QW impulse)
+{
+    VectorHolder scale = VectorHolderFromMemory(so->pphys->field_0xD0);
+    QW dv = ScaleByReciprocalX(impulse, scale.m_q);
+    return ApplyConstrLocal(&so->pphys->cnstrForce, so->pxfLinear, dv);
+}
 
 extern "C" QW PosLoWorld(SO *);
 

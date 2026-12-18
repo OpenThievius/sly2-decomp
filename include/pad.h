@@ -25,7 +25,7 @@ typedef struct PADFRAME {
 
 /* The actuator command block scePadSetActDirect fills in. */
 typedef struct PADACT {
-    u8 unknown_0x0[0x4];
+    s32 counter;      /* 0x00, func_00242F70 advances the transfer sequence */
     s32 pending;      /* 0x04, set to 1 */
     s32 length;       /* 0x08, set to 6 */
     u8 data[8];       /* 0x0C */
@@ -34,7 +34,8 @@ typedef struct PADACT {
 typedef struct PADSLOT {
     PADFRAME *frames; /* 0x00, the two halves */
     PADACT *act;      /* 0x04 */
-    u8 unknown_0x8[0x8];
+    void *dmaDestination; /* 0x08, func_00242F70 selects one of two 0x20-byte destinations */
+    s32 dmaId;           /* 0x0C, func_00242F70 checks and updates the pending transfer */
     s32 opened;       /* 0x10, every reader returns early when 0 */
     u8 unknown_0x14[0x8];
 } PADSLOT;

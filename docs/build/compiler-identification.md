@@ -439,3 +439,9 @@ are the `gp` blocker kind since 2026-11-12: docs/build/vu0-mmi.md.
   `fabs` and scalbn called by address (`func_00249C28`, `func_00249EE0`) so they are not expanded inline. `__ieee754_pow` fails under SN:
   `-ffast-math` folds `y - y`.
 - `0x2325E0` was listed in sony_gcc29.txt by mistake: retail saves with `sq`, and SN's compiler matches it (removed from the list).
+
+The same correction applies to `snd_SendCurrentBatch__Fv` at
+`0x232BF8`. Its retail prologue saves quadwords. With the full 328-byte
+function and the typed source, SN scores 0. The former Sony selection
+scored 28. As a control, the matched `0x2325E0` source scores 0 with SN
+and 56 with Sony. Remove `0x232BF8` from the Sony list.

@@ -1,141 +1,119 @@
-#include "sly2.h"
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "goals.h"
+#include "guard.h"
+#include "stepguard.h"
+#include "jt.h"
+#include "xf.h"
+#include "phys.h"
+#include "act.h"
+#include "clock.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-struct SO;
-struct VT { char pad[0x300]; short delta; short idx; void (*fn)(void *, void *, float); };
-struct VT2 { char pad[0x118]; short delta; short idx; void (*fn)(void *, QW); };
-struct OBJ { char pad[0xC]; VT *vt; };
-struct OBJ2 { char pad[0xC]; VT2 *vt; };
+
+struct LEAD {
+    s32 kind;
+    f32 radiusA, radiusB;
+    u8 unknown_0xC[4];
+    QW posPredicted, velocityHorizontal;
+};
 extern "C" {
+void SetSoMass__FP2SOf(SO *, float);
+void SetXfKind(SO *, XF *, int);
 void func_0012E460(void *);
-void SetXfKind(void *, void *, int);
-void RecalcSwOxfFilterForObject(void *, int);
-void DiscardSoXps(void *);
-void GoalAnim_SetState(void *, int);
-void func_0017AA78(void *, void *, QW *, QW *);
-void *func_0012DE58(void *, void *, int, QW, float, QW);
+void GoalAnim_SetState(GOALANIM *, int);
+void RecalcSwOxfFilterForObject(void *, SO *);
+void DiscardSoXps(SO *);
+void SeekAsega(void *, int, float, float);
+float *PeaFindAsegLabel(void *, int);
+void func_0017AA78(GOALGRAB *, LEAD *, QW *, QW *);
+QW PosLoWorld(LO *);
+QW ConvertXfPos(XF *, XF *, QW);
+QW ConvertXfVec(XF *, XF *, QW);
+ACTVAL *func_0012DE58(float, int, int, int, QW, QW);
 void *PpoSwFocusBase(void *);
 void TriggerJoyRumbleRumk__FP3JOY4RUMKf(void *, int, float);
-float *PeaFindAsegLabel(void *, int);
-void SeekAsega(void *, int, float, float);
-QW PosLoWorld(char *);
-QW ConvertXfPos(void *, void *, QW);
-QW ConvertXfVec(void *);
-}
-void SetSoMass(SO *, float);
-extern char B_003DD490[];
-extern char B_002DFC00[];
-extern float g_2be6fc;
-extern float g_2be700;
-extern float D_002BE704;
+extern char B_003DD490[], B_002DFC00[];
+extern float g_2be6fc, g_2be700, D_002BE704;
 extern int D_002BE708;
-extern float g_2dded0;
 extern QW g_2a2dc0;
-struct LOC {
-    int fFound;      // 0x00
-    char pad[0x2C];
-    QW posAim;       // 0x30
-    QW vecAim;       // 0x40
-    QW s50;          // 0x50
-    QW s60;          // 0x60
-    QW s70;          // 0x70
-};
-void GoalAnimLeap_SetState(char *goal, int state)
+
+void GoalAnimLeap_SetState(GOALGRAB *goal, int state)
 {
-    LOC l;
-    int previous = *(int *)(goal + 0x50);
+    int previous = goal->phase;
     if (state == previous)
         return;
+    SO *guard = (SO *)goal->pstep;
     switch (previous) {
-    case -1: {
-        char *guard = *(char **)(goal + 0x10);
-        SetSoMass((SO *)guard, g_2be6fc * *(float *)(*(char **)(guard + 0xE8) + 0xD0));
+    case -1:
+        SetSoMass__FP2SOf(guard, g_2be6fc * guard->pphys->field_0xD0);
         break;
-    }
     case 3:
         if (state != -1)
-            SeekAsega(*(void **)(*(char **)(goal + 0x40) + 8), 0, 0.0f, 1.0f);
+            SeekAsega(goal->panimref->pinst, 0, 0.0f, 1.0f);
         break;
     }
-    if ((unsigned)*(int *)(goal + 0x50) < 2) {
-        if ((unsigned)state >= 2) {
-            func_0012E460(goal + 0x64);
-            char *guard = *(char **)(goal + 0x10);
-            SetXfKind(guard, *(void **)(guard + 0x58), 2);
-            guard = *(char **)(goal + 0x10);
-            SetXfKind(guard, *(void **)(guard + 0x5C), 2);
-        }
+    if ((unsigned)goal->phase < 2 && (unsigned)state >= 2) {
+        func_0012E460(&goal->pact);
+        guard = (SO *)goal->pstep;
+        SetXfKind(guard, guard->pxfLinear, 2);
+        guard = (SO *)goal->pstep;
+        SetXfKind(guard, guard->pxfAngular, 2);
     }
-    int now = *(int *)(goal + 0x50);
-    int drivenBefore = 0;
-    if ((unsigned)(now - 4) < 2 || now == 0)
-        drivenBefore = 1;
-    int drivenAfter = 0;
-    if ((unsigned)(state - 4) < 2 || state == 0)
-        drivenAfter = 1;
-    *(int *)(goal + 0x50) = state;
-    if (drivenBefore != drivenAfter) {
-        void *pobj = *(void **)(goal + 0x10);
-        RecalcSwOxfFilterForObject(B_003DD490, state);
-        DiscardSoXps(*(void **)(goal + 0x10));
-        *(int *)(goal + 0x50) = state;
+    previous = goal->phase;
+    int wasDriven = previous == 0 || (unsigned)(previous - 4) < 2;
+    int isDriven = state == 0 || (unsigned)(state - 4) < 2;
+    goal->phase = state;
+    if (wasDriven != isDriven) {
+        guard = (SO *)goal->pstep;
+        RecalcSwOxfFilterForObject(B_003DD490, guard);
+        DiscardSoXps((SO *)goal->pstep);
+        goal->phase = state;
     }
-    *(float *)(goal + 0x54) = g_2dded0;
+    goal->tPhase = g_2dded0.t;
     switch (state) {
-    case -1: {
-        char *guard = *(char **)(goal + 0x10);
-        float mass = *(float *)(*(char **)(guard + 0xE8) + 0xD0) / g_2be6fc;
-        SetSoMass((SO *)guard, mass);
+    case -1:
+        guard = (SO *)goal->pstep;
+        SetSoMass__FP2SOf(guard, guard->pphys->field_0xD0 / g_2be6fc);
         GoalAnim_SetState(goal, 1);
         return;
-    }
     case 0: {
-        OBJ *target = *(OBJ **)(goal + 0x5C);
-        target->vt->fn((char *)target + target->vt->delta, &l, g_2be700);
-        func_0017AA78(goal, &l, &l.posAim, &l.vecAim);
+        LEAD lead;
+        QW posAim, vecAim;
+        ((JT *)goal->psoHeld)->PredictLead(&lead, g_2be700);
+        func_0017AA78(goal, &lead, &posAim, &vecAim);
         float inv = D_002BE704 / g_2be700;
-        l.s70 = l.posAim;
-        l.s50 = QuadFromFloat(inv);
-        l.s60 = l.s50;
-        QW pos = PosLoWorld(goal);
-        OBJ2 *guard2 = *(OBJ2 **)(goal + 0x10);
-        QW offset = VectorSub(l.s70, pos);
-        QW aimed = VectorAdd(VectorScaleX(offset, l.s60), VectorScaleX(g_2a2dc0, VectorFromFloat(D_002BE704)));
-        guard2->vt->fn((long *)guard2 + guard2->vt->delta, aimed);
-        if (*(void **)(goal + 0x64) == 0) {
-            float tEnd = g_2dded0 + g_2be700;
-            QW posLocal = ConvertXfPos(0, *(void **)((*(char **)(*(char **)(goal + 0x10) + 0x58)) + 0xA0), l.posAim);
-            QW vecLocal = ConvertXfVec(0);
-            *(void **)(goal + 0x64) = func_0012DE58(*(void **)(goal + 0x10), (*(char **)(*(char **)(goal + 0x10) + 0x58)), 0, vecLocal, tEnd, posLocal);
+        QW pos = PosLoWorld(goal->pstep);
+        QW aimed = VectorAdd(VectorScaleX(VectorSub(posAim, pos), VectorFromFloat(inv)),
+                             VectorScaleX(g_2a2dc0, VectorFromWord(D_002BE708)));
+        guard = (SO *)goal->pstep;
+        guard->Slot35(aimed);
+        if (goal->pact == 0) {
+            float end = g_2dded0.t + g_2be700;
+            XF *xf = ((SO *)goal->pstep)->pxfLinear;
+            QW posLocal = ConvertXfPos(0, xf->pxfParent, posAim);
+            QW vecLocal = ConvertXfVec(0, xf->pxfParent, vecAim);
+            goal->pact = func_0012DE58(end, (int)goal->pstep, (int)xf, 0, posLocal, vecLocal);
         }
-        int held = 0;
-        if (l.fFound)
-            held = *(void **)(*(char **)(goal + 0x5C) + 0x10DC) == *(void **)(goal + 0x10);
-        *(int *)(goal + 0x60) = held;
-        if (*(int *)(*(char **)(goal + 0x10) + 0x334)) {
-            void *focus = PpoSwFocusBase(B_003DD490);
-            if (focus) {
-                if (*(void **)(goal + 0x5C) == focus)
-                    TriggerJoyRumbleRumk__FP3JOY4RUMKf(B_002DFC00, 3, 0.15f);
-            }
-        }
+        goal->field_0x60 = lead.kind != 0 && goal->psoHeld->psoParent == goal->pstep;
+        if (((STEPGUARD *)goal->pstep)->field_0x334 && PpoSwFocusBase(B_003DD490) == goal->psoHeld)
+            TriggerJoyRumbleRumk__FP3JOY4RUMKf(B_002DFC00, 3, 0.15f);
         return;
-
     }
     case 3: {
-        float *label = PeaFindAsegLabel(*(void **)(*(char **)(goal + 0x40) + 4), 0x3C);
+        float *label = PeaFindAsegLabel(goal->panimref->pdata, 0x3C);
         if (label)
-            SeekAsega(*(void **)(*(char **)(goal + 0x40) + 8), 0, *label, 1.0f);
+            SeekAsega(goal->panimref->pinst, 0, *label, 1.0f);
         return;
     }
     case 4:
     case 5: {
-        if (*(int *)(goal + 0x50) != 4)
+        if (goal->phase != 4)
             return;
-        float *label = PeaFindAsegLabel(*(void **)(*(char **)(goal + 0x40) + 4), 0x173);
+        float *label = PeaFindAsegLabel(goal->panimref->pdata, 0x173);
         if (label)
-            SeekAsega(*(void **)(*(char **)(goal + 0x40) + 8), 0, *label, 1.0f);
+            SeekAsega(goal->panimref->pinst, 0, *label, 1.0f);
         return;
     }
     }
+}
 }

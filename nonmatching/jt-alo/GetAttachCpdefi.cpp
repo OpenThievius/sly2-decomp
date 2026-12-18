@@ -1,3 +1,4 @@
+#include "cm.h"
 #include "sly2.h"
 #include "vu0inline.h"
 struct SO { char pad[0x1024]; void *pvCam; };
@@ -21,7 +22,6 @@ struct ATTACH {
     char pad54[0x68 - 0x54];
     CAMHOLD *pcam;
 };
-struct CPDEFI { int grf; char pad[0x30 - 4]; float radYaw; int unk34; char pad38[4]; int fCut; };
 union VU_SCALE { QW q; VECTOR v; };
 struct MATRIX { QW row0; QW row1; };
 extern float g_2dded4;
@@ -46,13 +46,12 @@ static inline float GClamp01(float g)
 
 void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
 {
-    VU_SCALE tmp0;
     if (pattach->state != 0)
         return;
-    pcpdefi->radYaw = RadYawSo(pattach->pso);
+    pcpdefi->radHome = RadYawSo(pattach->pso);
     if (pattach->pso->pvCam != pattach->pcam)
         return;
-    pcpdefi->unk34 = 0;
+    pcpdefi->sAdjust = 0;
     int dir = pattach->dir;
     switch (dir) {
     case 1:
@@ -82,16 +81,14 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
             } else {
                 if (pattach->dir == 1) {
                     QW posBase = PosLoWorld(pattach->pso);
-                    VU_SCALE scale;
-                    tmp0.q = scale.q = VectorFromFloat((pattach->speed * 125.0f) * pattach->speed);
+                    VectorHolder scale = VectorHolderFromFloat((pattach->speed * 125.0f) * pattach->speed);
                     MATRIX *pmat = PmatLoWorld(pattach->pso);
-                    *(QW *)&pattach->posTarget = VectorAdd(posBase, VectorScaleX(pmat->row1, scale.q));
+                    *(QW *)&pattach->posTarget = VectorAdd(posBase, VectorScaleX(pmat->row1, scale.m_q));
                 } else {
                     QW posBase = PosLoWorld(pattach->pso);
-                    VU_SCALE scale;
-                    tmp0.q = scale.q = VectorFromFloat((pattach->speed * 125.0f) * pattach->speed);
+                    VectorHolder scale = VectorHolderFromFloat((pattach->speed * 125.0f) * pattach->speed);
                     MATRIX *pmat = PmatLoWorld(pattach->pso);
-                    *(QW *)&pattach->posTarget = VectorSub(posBase, VectorScaleX(pmat->row1, scale.q));
+                    *(QW *)&pattach->posTarget = VectorSub(posBase, VectorScaleX(pmat->row1, scale.m_q));
                 }
                 pattach->posTarget.z += 50.0f;
             }
@@ -114,7 +111,7 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
         if (s < sRamp + sEdge) {
             float t = GClamp01((sRamp + sEdge - s) / sRamp);
             gTarget = -t * t * 150.0f;
-        } else if (sMax - s > sRamp) {
+        } else if (s > sMax - sRamp) {
             float t = GClamp01((s - (sMax - sRamp)) / sRamp);
             gTarget = t * t * 150.0f;
         } else {
@@ -125,14 +122,14 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
     switch (pattach->state) {
     case 0:
     case 13:
-        pcpdefi->fCut = 1;
+        pcpdefi->cfk = 1;
         break;
     case 1:
     case 3:
     case 4:
         break;
     default:
-        pcpdefi->grf |= 1;
+        pcpdefi->grfcpd |= 1;
         break;
     }
 }

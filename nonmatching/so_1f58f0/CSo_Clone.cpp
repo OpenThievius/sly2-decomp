@@ -2,24 +2,10 @@
 // CSo_Clone: copy a solid object from its template, then give the copy its own allocations and relocate the pointers into it.
 #include "types.h"
 #include "alloc.h"
+#include "act.h"
 
-struct ACT_1F6068 {
-    u8 unknown_0x0[0x10];
-    /* 0x10 */ ACT_1F6068 *pactNext;
-};
-
-/* one 0x100-byte entry of the array at SO+0x54 */
-struct ENTRY_1F6068 {
-    u8 unknown_0x0[0x90];
-    /* 0x90 */ ACT_1F6068 *pactFirst;
-    u8 unknown_0x94[0x4];
-    /* 0x98 */ s16 kind;
-    u8 unknown_0x9A[0x6];
-    /* 0xA0 */ void *pvA0;
-    u8 unknown_0xA4[0x4];
-    /* 0xA8 */ void *pvA8;
-    u8 unknown_0xAC[0x54];
-};
+typedef ACT ACT_1F6068;
+typedef XF ENTRY_1F6068;
 
 struct CHAIN_1F6068 {
     void *pv0;
@@ -165,33 +151,33 @@ extern "C" void CSo_Clone(SO_1F6068 *pso, SO_1F6068 *psoBase)
     pso->aentry = (ENTRY_1F6068 *)PvAllocSwCopy(&req, pso->centry << 8, pso->aentry);
     for (; ientry < pso->centry; ientry++) {
         ENTRY_1F6068 *pentry = &pso->aentry[ientry];
-        Relocate(pso, psoBase, &pentry->pvA0);
+        Relocate(pso, psoBase, &pentry->pxfParent);
         switch (pentry->kind) {
         case 4:
-            Relocate(pso, psoBase, &pentry->pvA8);
+            Relocate(pso, psoBase, &pentry->pxfSource);
             break;
         case 0xD: {
-            void *pvSource = pentry->pvA8;
+            void *pvSource = pentry->pxfSource;
             CHAIN_1F6068 *pchain = (CHAIN_1F6068 *)PvAllocSwCopy(&req, 0xE0, pvSource);
             Relocate(pso, psoBase, &pchain->pv0);
             Relocate(pso, psoBase, &pchain->pv4);
             Relocate(pso, psoBase, &pchain->pv8);
             Relocate(pso, psoBase, &pchain->pvC);
-            ((ENTRY_1F6068 *)pchain->pv4)->pvA8 = pchain;
-            ((ENTRY_1F6068 *)pchain->pv8)->pvA8 = pchain;
+            ((ENTRY_1F6068 *)pchain->pv4)->pxfSource = (XF *)pchain;
+            ((ENTRY_1F6068 *)pchain->pv8)->pxfSource = (XF *)pchain;
             break;
         }
         case 0xF: {
-            void *pvSource = pentry->pvA8;
+            void *pvSource = pentry->pxfSource;
             CHAIN_1F6068 *pchain = (CHAIN_1F6068 *)PvAllocSwCopy(&req, 0x10, pvSource);
-            pentry->pvA8 = pchain;
+            pentry->pxfSource = (XF *)pchain;
             if (pchain->pv0 != &D_002C44F0)
                 Relocate(pso, psoBase, &pchain->pv0);
             Relocate(pso, psoBase, &pchain->pv4);
             break;
         }
         case 0x10: {
-            LINK_1F6068 *plink = (LINK_1F6068 *)pentry->pvA8;
+            LINK_1F6068 *plink = (LINK_1F6068 *)pentry->pxfSource;
             SET_1F6068 *pset = plink->pset;
             if (plink == pset->alink) {
                 pset = (SET_1F6068 *)PvAllocSwCopy(&req, 0x50, pset);
@@ -200,7 +186,7 @@ extern "C" void CSo_Clone(SO_1F6068 *pso, SO_1F6068 *psoBase)
                     LINK_1F6068 *plinkNew = &pset->alink[ilink];
                     plinkNew->pset = pset;
                     Relocate(pso, psoBase, &plinkNew->pentry);
-                    plinkNew->pentry->pvA8 = plinkNew;
+                    plinkNew->pentry->pxfSource = (XF *)plinkNew;
                 }
             }
             break;

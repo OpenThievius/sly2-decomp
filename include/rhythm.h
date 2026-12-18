@@ -5,6 +5,7 @@
 #define SLY2_RHYTHM_H
 #include "lo.h"
 #include "sly2.h"
+#include "lm.h"
 
 struct DANCER;
 struct SMA;
@@ -52,7 +53,10 @@ struct RHYTHM : LO {
     /* 0x1C0 */ s32 cnote;               /* SetRhythmState clears it; UpdateRhythm, QueueRhythmCue */
     /* 0x1C4 */ RHYTHMNOTE anote[3];     /* UpdateRhythm, QueueRhythmCue (3 cues), JudgeRhythmPress */
     /* 0x230 */ s32 btnCue;              /* UpdateRhythm sets it from the cue's btn; JudgeRhythmPress reads it */
-    u8 unknown_0x234[0x50];
+    /* 0x234 */ LM lmScore;              /* AddRhythmScore limits each score to this range */
+    /* 0x23C */ s32 cscore;              /* AddRhythmScore appends here until the history is full */
+    /* 0x240 */ f32 ascore[16];           /* AddRhythmScore shifts the oldest entry out, GMeanRhythmScore reads the history */
+    /* 0x280 */ s32 cscoreMean;           /* GMeanRhythmScore averages this many recent scores */
     /* 0x284 */ f32 mean;                /* AddRhythmScore, ResetRhythmScore (clears), UpdateRhythm (smoothing target) */
     /* 0x288 */ f32 smooth;              /* ResetRhythmScore, UpdateRhythmCrowd, UpdateRhythm (smoothed value) */
     /* 0x28C */ f32 smoothState[1];      /* UpdateRhythm passes its address to GSmooth, which keeps its state here */

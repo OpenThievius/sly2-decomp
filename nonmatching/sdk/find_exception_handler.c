@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 typedef struct ExceptionEntry {
     unsigned int first;
     unsigned int second;
@@ -22,10 +23,11 @@ int find_exception_handler(unsigned int argument, ExceptionTable *table, Excepti
     ExceptionEntry *entry;
     int index;
 
+    result = 0;
     *pFound = 1;
     if (table == 0)
         return result;
-    result = index = 0;
+    index = 0;
     base = table->entries;
     if (isEntry != 0) {
         ExceptionEntry *cursor = (ExceptionEntry *)argument;
@@ -46,9 +48,7 @@ int find_exception_handler(unsigned int argument, ExceptionTable *table, Excepti
                 result = entry->value;
             continue;
         }
-        if (handler->call == 0)
-            continue;
-        if (handler->call(handler, entry->handlerArg, table) == 0)
+        if (handler->call == 0 || handler->call(handler, entry->handlerArg, table) == 0)
             continue;
         if (result == 0)
             result = entry->value;

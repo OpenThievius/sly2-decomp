@@ -105,10 +105,21 @@ struct RIPG {
     u8 unknown_0x0[0x150]; /* an SO in C++ */
 #endif
     /* 0x150 */ s32 kind;       /* readers: UpdateRip (through RIP::pripg), func_001CE6C0 (tests it against 1) */
-    u8 unknown_0x154[0x4];
+    /* 0x154 */ f32 boundsMargin; /* ProjectRipgTransform expands the particle bounds by this amount */
     /* 0x158 */ f32 field_0x158; /* SetRipgEmitb copies it from the emitter's 0xD4 */
     /* 0x15C */ struct DL rips;  /* UpdateRipg, RenderRipgSelf iterate it */
-    u8 unknown_0x168[0x48];
+    u8 unknown_0x168[0x8];
+    /* 0x170 */ QW boundsMin;
+    /* 0x180 */ QW boundsMax;
+    /* 0x190 */ QW boundsCenter;
+    /* 0x1A0 */ u32 boundsRadius;
+    u8 unknown_0x1A4[0xC];
 };
+
+#if defined(__cplusplus) && defined(__mips__)
+SLY2_OFFSET_CHECK(RIPG, boundsMin, 0x170);
+SLY2_OFFSET_CHECK(RIPG, boundsCenter, 0x190);
+SLY2_OFFSET_CHECK(RIPG, boundsRadius, 0x1A0);
+#endif
 
 #endif

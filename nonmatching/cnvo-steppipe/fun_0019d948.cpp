@@ -1,42 +1,50 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "sw.h"
-struct JOB { char pad[0x6C]; int id; };
-struct BLOT { char pad[0xCC]; int aid[2]; };
-struct HUD { int a; int b; BLOT *pblot; };
-struct TASK { char pad[0x5C]; int id; char pad2[0x1C]; JOB *pjob; };
-extern SW B_003DD490;
-extern "C" {
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
-void OrderTasks(int *, TASK ***);
-int FTaskComplete(TASK *);
-void qsort(void *, int, int, int (*)(const void *, const void *));
-int func_00165C28(const void *, const void *);
-}
-void func_0019D948(HUD *phud)
+#include "job.h"
+#include "blot.h"
+
+struct HudView {
+    u32 field_0x0, field_0x4;
+    BLOT *pblot;
+};
+struct TaskFrame {
+    int frame, count;
+    TASK **tasks;
+};
+extern "C" SW B_003DD490;
+extern "C" void CStackFrame_Construct(void *);
+extern "C" void CStackFrame_Destructor(void *, int);
+extern "C" void OrderTasks(int *, TASK ***);
+extern "C" int FTaskComplete(TASK *);
+extern "C" void qsort(void *, unsigned, unsigned, int (*)(const void *, const void *));
+extern "C" int func_00165C28(TASK **, TASK **);
+
+extern "C" void func_0019D948(HudView *hud)
 {
-    struct { int frame; int ctask; TASK **aptask; } s;
-    BLOT *pblot = phud->pblot;
-    if (pblot) {
-        pblot->aid[0] = pblot->aid[1] = -1;
-        SW *psw = &B_003DD490; JOB *pjob = psw->pjobCurrent;
-        if (pjob) {
-            int idJob = pjob->id;
-            if (idJob != -1) {
-                phud->pblot->aid[0] = idJob;
-                int kind = 1;
-                CStackFrame_Construct(&s);
-                OrderTasks(&s.ctask, &s.aptask);
-                qsort(s.aptask, s.ctask, 4, func_00165C28);
-                for (int i = 0; i < s.ctask; i++) {
-                    TASK *ptask = s.aptask[i];
-                    if (psw->pjobCurrent == ptask->pjob && ptask->id != -1 && !FTaskComplete(ptask)) {
-                        phud->pblot->aid[kind] = ptask->id;
+    BLOT *blot = hud->pblot;
+    if (blot) {
+        blot->alabel[0] = blot->alabel[1] = -1;
+        JOB *job = B_003DD490.pjobCurrent;
+        if (job) {
+            int id = job->field_0x6C;
+            if (id != -1) {
+                hud->pblot->alabel[0] = id;
+                int label = 1;
+                int frame;
+                int count;
+                TASK **tasks;
+                CStackFrame_Construct(&frame);
+                OrderTasks(&count, &tasks);
+                qsort(tasks, count, sizeof(TASK *), (int (*)(const void *, const void *))func_00165C28);
+                for (int i = 0; i < count; ++i) {
+                    TASK *task = tasks[i];
+                    if (B_003DD490.pjobCurrent == task->job && task->labelId != -1 && !FTaskComplete(task)) {
+                        hud->pblot->alabel[label] = task->labelId;
                         break;
                     }
                 }
-                CStackFrame_Destructor(&s, 2);
+                CStackFrame_Destructor(&frame, 2);
             }
         }
     }

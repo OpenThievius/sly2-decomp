@@ -1,32 +1,27 @@
-struct CRefA { int tag; union { float g; int n; }; int p2; int p3; };
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "cref.h"
+#include "gsenv.h"
 #include "sw.h"
 extern "C" {
-void CRef_Destruct(CRefA *);
-void RefGetGameSaveValue(CRefA *, SAVEPATH *, void *);
+CRef RefGetGameSaveValue(SAVEPATH *, void *);
 void SetSndPlaybackMode(void *, int);
 void SetSndbankVolumeFactor(void *, int, int, float);
 void func_001A2BD0(int);
 int func_001A2C98(void);
-int func_0023E1C8(float);
+unsigned int func_0023E1C8(float);
 extern SW B_003DD490;
 extern char B_003DD040[];
 extern int B_003DD050;
-extern long B_002DEB80[];
+extern DBUFF B_002DEB80;
 static inline int GetSaveInt(SAVEPATH *path, void *save)
 {
-    CRefA ref;
-    RefGetGameSaveValue(&ref, path, save);
-    int n = ref.n;
-    CRef_Destruct(&ref);
-    return n;
+    CRef ref = RefGetGameSaveValue(path, save);
+    return ref.m_tag.m_n;
 }
 static inline float GetSaveFloat(SAVEPATH *path, void *save)
 {
-    CRefA ref;
-    RefGetGameSaveValue(&ref, path, save);
-    float g = ref.g;
-    CRef_Destruct(&ref);
-    return g;
+    CRef ref = RefGetGameSaveValue(path, save);
+    return ref.m_tag.m_g;
 }
 void ApplyOptionsFromSave(void *save)
 {
@@ -46,17 +41,17 @@ void ApplyOptionsFromSave(void *save)
         B_003DD050 = GetSaveInt(B_003DD490.psavepathUseHeadset, save);
     if (B_003DD490.psavepathDxScreenCenter != 0) {
         float g = GetSaveFloat(B_003DD490.psavepathDxScreenCenter, save);
-        long *regs = B_002DEB80;
-        int field = func_0023E1C8(g + 636.0f) & 0xFFF;
-        regs[8] = (regs[8] & ~0xFFFL) | field;
-        regs[3] = (regs[3] & ~0xFFFL) | field;
+        DBUFF *regs = &B_002DEB80;
+        u64 field = func_0023E1C8(g + 636.0f) & 0xFFF;
+        regs->disp[1].displayValue = (regs->disp[1].displayValue & ~(u64)0xFFF) | field;
+        regs->disp[0].displayValue = (regs->disp[0].displayValue & ~(u64)0xFFF) | field;
     }
     if (B_003DD490.psavepathDyScreenCenter != 0) {
         float g = GetSaveFloat(B_003DD490.psavepathDyScreenCenter, save);
-        long *regs = B_002DEB80;
-        long field = func_0023E1C8(g + 50.0f) & 0x7FE;
-        regs[8] = (regs[8] & ~0x7FF000) | (field << 12);
-        regs[3] = (regs[3] & ~0x7FF000) | (field << 12);
+        DBUFF *regs = &B_002DEB80;
+        u64 field = func_0023E1C8(g + 50.0f) & 0x7FE;
+        regs->disp[1].displayValue = (regs->disp[1].displayValue & ~(u64)0x7FF000) | (field << 12);
+        regs->disp[0].displayValue = (regs->disp[0].displayValue & ~(u64)0x7FF000) | (field << 12);
     }
 }
 }

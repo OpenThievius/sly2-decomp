@@ -2524,6 +2524,7 @@ address	name	size	file	whole_file	symbol	layer
 0X179868	func_00179868	44	hide-puffer/fun_00179868.cpp			game
 0X179A20	func_00179A20	52	hide-puffer/fun_00179a20.c			game
 0X179A58	GoalIdle_Init	72	hide-puffer/GoalIdle_Init.c			game
+0X179AA0	GoalIdle_Activate	188	hide-puffer/GoalIdle_Activate.cpp			game
 0X179B60	GoalIdle_Deactivate	60	hide-puffer/GoalIdle_Deactivate.cpp			game
 0X179BA0	GoalIdle_Update	396	hide-puffer/GoalIdle_Update.cpp			game
 0X179D30	GoalIdle_SetState	332	hide-puffer/GoalIdle_SetState.cpp			game
@@ -2682,6 +2683,7 @@ address	name	size	file	whole_file	symbol	layer
 0X181840	Swarm_PostLoad	412	pzo-hide/Swarm_PostLoad.cpp			game
 0X1819E0	Swarm_Reset	176	pzo-hide/Swarm_Reset.cpp			game
 0X181A90	SwarmGroup_PlaceRiders	208	pzo-hide/SwarmGroup_PlaceRiders.cpp			game
+0X181B60	SwarmGroup_LayoutBands	332	pzo-hide/SwarmGroup_LayoutBands.cpp			game
 0X181CB0	SwarmGroup_UpdateTargets	352	pzo-hide/SwarmGroup_UpdateTargets.cpp			game
 0X181E10	Swarm_UpdateRiderState	160	pzo-hide/Swarm_UpdateRiderState.cpp			game
 0X181EB0	Swarm_SetRiderState	164	pzo-hide/Swarm_SetRiderState.cpp			game
@@ -4472,6 +4474,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1F90D0	func_001F90D0	364	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	func_001F90D0	game
 0X1F9240	func_001F9240	460	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	func_001F9240	game
 0X1F9B20	AddSoGravityAcceleration	296	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	AddSoGravityAcceleration	game
+0X1FAA00	DvFromImpulse	72	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	DvFromImpulse	game
 0X1FAA48	DwFromImpulseAtPos	80	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	DwFromImpulseAtPos	game
 0X1FAA98	DwFromTorque	176	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	DwFromTorque	game
 0X1FAB78	AddSoImpulseAtPos	184	new_1f88d8/SolveSw_file.cpp	new_1f88d8/SolveSw_file.cpp	AddSoImpulseAtPos	game
@@ -4814,6 +4817,7 @@ address	name	size	file	whole_file	symbol	layer
 0X20AFF0	func_0020AFF0	108	rwm-steprun/fun_0020aff0.cpp			game
 0X20B060	func_0020B060	48	rwm-steprun/fun_0020b060.c			game
 0X20B090	GrfGuardCustomXps	172	rwm-steprun/GrfGuardCustomXps.cpp			game
+0X20B140	func_0020B140	208	rwm-steprun/fun_0020b140.cpp			game
 0X20B210	ClearGuardPathMode	148	rwm-steprun/ClearGuardPathMode_file.cpp	rwm-steprun/ClearGuardPathMode_file.cpp	ClearGuardPathMode	game
 0X20B2A8	SetGuardPathTarget	296	rwm-steprun/ClearGuardPathMode_file.cpp	rwm-steprun/ClearGuardPathMode_file.cpp	SetGuardPathTarget	game
 0X20B3D0	NGuardAlertLevel	104	rwm-steprun/ClearGuardPathMode_file.cpp	rwm-steprun/ClearGuardPathMode_file.cpp	NGuardAlertLevel	game
