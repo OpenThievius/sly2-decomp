@@ -3,7 +3,6 @@ address	name	size	file	score
 0X116EA8	func_00116EA8	48	memory-bez/fun_00116ea8.cpp	11
 0X117120	EvaluateBezierPos__FfffP6VECTORN63	488	bez/EvaluateBezierPos__FfffP6VECTORN63.c	120
 0X118668	ClsgClipEdgeToBsp	1056	sce-libs-bsp/ClsgClipEdgeToBsp.c	281
-0X118D08	bevy_physics_point_118d08	680	new_118d08/bevy_physics_point_118d08.cpp	0
 0X11B340	InvertMatrix3	144	new_11b340/InvertMatrix3.c	35
 0X11B480	LoadRotateMatrixSinCos	128	mat/LoadRotateMatrixSinCos.c	30
 0X11B500	LoadRotateMatrixRad	112	mat/LoadRotateMatrixRad.cpp	2

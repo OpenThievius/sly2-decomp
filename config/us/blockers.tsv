@@ -12,6 +12,7 @@ address	name	size	kind
 0X118218	func_00118218	8	remnant
 0X118378	func_00118378	8	remnant
 0X118478	func_00118478	8	remnant
+0X118FA8	func_00118FA8	8	remnant
 0X119390	InitPlaneFromNormalPos	48	vu
 0X1193D0	func_001193D0	8	remnant
 0X119C30	func_00119C30	24	remnant

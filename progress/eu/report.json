@@ -1,17 +1,17 @@
 {
  "measures": {
-  "fuzzy_match_percent": 77.962435,
+  "fuzzy_match_percent": 78.016283,
   "total_code": "1247960",
-  "matched_code": "972940",
-  "matched_code_percent": 77.962435,
+  "matched_code": "973612",
+  "matched_code_percent": 78.016283,
   "total_data": "530628",
   "total_functions": 6306,
-  "matched_functions": 5845,
-  "matched_functions_percent": 92.689502,
-  "complete_code": "236908",
-  "complete_code_percent": 18.983621,
+  "matched_functions": 5846,
+  "matched_functions_percent": 92.70536,
+  "complete_code": "237580",
+  "complete_code_percent": 19.037469,
   "total_units": 432,
-  "complete_units": 284
+  "complete_units": 285
  },
  "units": [
   {
@@ -25135,7 +25135,7 @@
     {
      "name": ".text",
      "size": "672",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {}
     }
    ],
@@ -25143,13 +25143,13 @@
     {
      "name": "bevy_physics_point_118d08",
      "size": "672",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "0"
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "progress_categories": [
      "game",
      "new",
@@ -25157,19 +25157,19 @@
     ]
    },
    "measures": {
-    "fuzzy_match_percent": 0.0,
+    "fuzzy_match_percent": 100.0,
     "total_code": "672",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "672",
+    "matched_code_percent": 100.0,
     "matched_data_percent": 100.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "672",
+    "complete_code_percent": 100.0,
     "complete_data_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -60787,19 +60787,19 @@
    "id": "game",
    "name": "Game code",
    "measures": {
-    "fuzzy_match_percent": 77.800832,
+    "fuzzy_match_percent": 77.861773,
     "total_code": "1102708",
-    "matched_code": "857916",
-    "matched_code_percent": 77.800832,
+    "matched_code": "858588",
+    "matched_code_percent": 77.861773,
     "matched_data_percent": 100.0,
     "total_functions": 5776,
-    "matched_functions": 5403,
-    "matched_functions_percent": 93.542244,
-    "complete_code": "236908",
-    "complete_code_percent": 21.484201,
+    "matched_functions": 5404,
+    "matched_functions_percent": 93.559557,
+    "complete_code": "237580",
+    "complete_code_percent": 21.545142,
     "complete_data_percent": 100.0,
     "total_units": 429,
-    "complete_units": 284
+    "complete_units": 285
    }
   },
   {
@@ -60844,38 +60844,38 @@
    "id": "new",
    "name": "Sly 2-only code",
    "measures": {
-    "fuzzy_match_percent": 78.27037,
+    "fuzzy_match_percent": 78.444348,
     "total_code": "386256",
-    "matched_code": "302324",
-    "matched_code_percent": 78.27037,
+    "matched_code": "302996",
+    "matched_code_percent": 78.444348,
     "matched_data_percent": 100.0,
     "total_functions": 2141,
-    "matched_functions": 2032,
-    "matched_functions_percent": 94.908921,
-    "complete_code": "60408",
-    "complete_code_percent": 15.639369,
+    "matched_functions": 2033,
+    "matched_functions_percent": 94.955628,
+    "complete_code": "61080",
+    "complete_code_percent": 15.813347,
     "complete_data_percent": 100.0,
     "total_units": 88,
-    "complete_units": 46
+    "complete_units": 47
    }
   },
   {
    "id": "core",
    "name": "Core and memory",
    "measures": {
-    "fuzzy_match_percent": 81.919369,
+    "fuzzy_match_percent": 82.655565,
     "total_code": "91280",
-    "matched_code": "74776",
-    "matched_code_percent": 81.919369,
+    "matched_code": "75448",
+    "matched_code_percent": 82.655565,
     "matched_data_percent": 100.0,
     "total_functions": 500,
-    "matched_functions": 466,
-    "matched_functions_percent": 93.2,
-    "complete_code": "29272",
-    "complete_code_percent": 32.068361,
+    "matched_functions": 467,
+    "matched_functions_percent": 93.4,
+    "complete_code": "29944",
+    "complete_code_percent": 32.804557,
     "complete_data_percent": 100.0,
     "total_units": 63,
-    "complete_units": 42
+    "complete_units": 43
    }
   },
   {

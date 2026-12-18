@@ -6,7 +6,8 @@ start	end	file
 0x116CA0	0x117030	memory-bez/ary.cpp
 0x117030	0x1177A8	memory-bez/EvaluateBezierFloat_file.cpp
 0x1177F0	0x118668	geom/InitGeom_file.cpp
-0x118668	0x1195E0	bsp/CloneBspc_file.cpp
+0x118668	0x118FA8	bsp/CloneBspc_file.cpp
+0x118FB0	0x1195E0	bsp/PcgtPointInCbspQuick_file.cpp
 0x1195E0	0x119BC0	crout/CroutSolve_file.cpp
 0x119BC0	0x119DA0	crout-dl/crout_dl_119bc0.cpp
 0x119DA0	0x119EF8	crout-dl/crout_dl_119da0.c
