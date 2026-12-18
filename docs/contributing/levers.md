@@ -495,8 +495,11 @@ Measured against a control on the same source; each line names the function, the
   could share the address register were wrong. Each use carries `// retail: lw rX,off(rY); qmtc2.ni rX`.
 - **`VectorHolderFromFloat(-1.0f).m_q` instead of a `VU_SCALE` union** (0x1B50B0, 0x18B7E8, 0x20BB58). The union's stack store aliases
   later loads in sched2. Control on 0x1B50B0: draft 12, plain `QW` 14, inline 14, holder 0.
-- **A static inline store wrapper around `RefSetGameSaveValue`** (0x154A90): 41 without, 0 with. One function so far; a second
-  CRef-temporary function that reaches 0 would make it a class lever.
+- **A static inline store wrapper around `RefSetGameSaveValue`** (0x154A90): 41 without, 0 with. One function only: it made 0x161478
+  worse (108, 144) and left 0x1242B8 at 57, so it is not a class lever.
+- **`SAVEDATA::SetFloat` with the value read into a local first** (0x161478, wave K): 80, 71 with the member, 63 with the float read first, 33 with
+  both blocks inline, 0 with the job pointer read from the global. Also 0x180EE8 reached 0 with `VectorHolderFromMemory` (word helper 6) once
+  `copy` and `mat` were declared in the block that frees their slot.
 - **Member stores through a `VECTOR *` in order** (0x1ED2D8): 27 plain, 7 as an indexed array, 0 through the pointer.
 - **Wordings that moved one function each:** explicit `again = ...` in each branch (0x251CE8, 46 to 19); the global-mask path first and
   the call last (0x1A3D00, 56 to 37); a nested `if` that reads `sp[0]` early plus in-place parameter reuse (0x1BCCE0, 60 to 31); one call

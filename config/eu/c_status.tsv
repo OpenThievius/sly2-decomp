@@ -2212,6 +2212,7 @@ us_address	name	other_address	pair	score	addresses
 0x1613A8	func_001613A8	0X1613D0	gap	1	ok
 0x1613F8	JobMgr_Construct	0X161420	same	0	ok
 0x161458	ClearDifficultySuckPaths_thunk	0X161480	same	0	ok
+0x161478	UpdatePlayTime	0X1614A0	same	0	ok
 0x161660	NPercentComplete	0X161688	same	0	ok
 0x161798	GetGameCoins	0X1617C0	same	0	ok
 0x1617E0	SetGameCoins		none		
@@ -2662,6 +2663,7 @@ us_address	name	other_address	pair	score	addresses
 0x180598	Chaser_ResetToNone	0X180520	same	0	ok
 0x1805C8	Chaser_PostLoad	0X180550	same	0	ok
 0x180638	Chaser_OnAdd	0X1805C0	same	0	ok
+0x180EE8	Chaser_AccelToward	0X180E70	same	0	ok
 0x180FF0	Chaser_AdjustNewXp	0X180F78	same	0	ok
 0x181060	Chaser_HandleMessage	0X180FE8	same	0	ok
 0x1811B8	Chaser_FTakeHit	0X181140	same	0	ok

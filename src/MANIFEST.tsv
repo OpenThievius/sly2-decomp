@@ -2212,6 +2212,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1613A8	func_001613A8	76	frm-splice-frame/fun_001613a8.c			engine
 0X1613F8	JobMgr_Construct	96	splice-frame/JobMgr_Construct.cpp			engine
 0X161458	ClearDifficultySuckPaths_thunk	32	new_161458/ClearDifficultySuckPaths_thunk.c			engine
+0X161478	UpdatePlayTime	484	new_161458/UpdatePlayTime.cpp			engine
 0X161660	NPercentComplete	312	new_161458/NPercentComplete.cpp			engine
 0X161798	GetGameCoins	68	new_161458/GetGameCoins.cpp			engine
 0X1617E0	SetGameCoins	136	new_161458/SetGameCoins.cpp			engine
@@ -2662,6 +2663,7 @@ address	name	size	file	whole_file	symbol	layer
 0X180598	Chaser_ResetToNone	48	new_1803e0/Chaser_ResetToNone.c			game
 0X1805C8	Chaser_PostLoad	108	new_1803e0/Chaser_PostLoad.cpp			game
 0X180638	Chaser_OnAdd	48	new_1803e0/Chaser_OnAdd.c			game
+0X180EE8	Chaser_AccelToward	264	new_1803e0/Chaser_AccelToward.cpp			game
 0X180FF0	Chaser_AdjustNewXp	112	pzo/Chaser_AdjustNewXp.cpp			game
 0X181060	Chaser_HandleMessage	344	pzo-hide/Chaser_HandleMessage.cpp			game
 0X1811B8	Chaser_FTakeHit	124	pzo-hide/Chaser_FTakeHit.cpp			game

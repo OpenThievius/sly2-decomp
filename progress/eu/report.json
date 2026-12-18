@@ -1,17 +1,17 @@
 {
  "measures": {
-  "fuzzy_match_percent": 77.902497,
+  "fuzzy_match_percent": 77.962435,
   "total_code": "1247960",
-  "matched_code": "972192",
-  "matched_code_percent": 77.902497,
+  "matched_code": "972940",
+  "matched_code_percent": 77.962435,
   "total_data": "530628",
   "total_functions": 6306,
-  "matched_functions": 5843,
-  "matched_functions_percent": 92.657786,
-  "complete_code": "236012",
-  "complete_code_percent": 18.911824,
+  "matched_functions": 5845,
+  "matched_functions_percent": 92.689502,
+  "complete_code": "236908",
+  "complete_code_percent": 18.983621,
   "total_units": 432,
-  "complete_units": 283
+  "complete_units": 284
  },
  "units": [
   {
@@ -28585,7 +28585,7 @@
     {
      "name": ".text",
      "size": "8420",
-     "fuzzy_match_percent": 74.536817,
+     "fuzzy_match_percent": 80.285036,
      "metadata": {}
     }
    ],
@@ -28600,7 +28600,7 @@
     {
      "name": "UpdatePlayTime",
      "size": "484",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "32"
     },
@@ -28950,14 +28950,14 @@
     ]
    },
    "measures": {
-    "fuzzy_match_percent": 74.536817,
+    "fuzzy_match_percent": 80.285036,
     "total_code": "8420",
-    "matched_code": "6276",
-    "matched_code_percent": 74.536817,
+    "matched_code": "6760",
+    "matched_code_percent": 80.285036,
     "matched_data_percent": 100.0,
     "total_functions": 50,
-    "matched_functions": 46,
-    "matched_functions_percent": 92.0,
+    "matched_functions": 47,
+    "matched_functions_percent": 94.0,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data_percent": 100.0,
@@ -30834,7 +30834,7 @@
     {
      "name": ".text",
      "size": "896",
-     "fuzzy_match_percent": 70.535714,
+     "fuzzy_match_percent": 100.0,
      "metadata": {}
     }
    ],
@@ -30884,13 +30884,13 @@
     {
      "name": "Chaser_AccelToward",
      "size": "264",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2824"
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "progress_categories": [
      "game",
      "new",
@@ -30898,19 +30898,19 @@
     ]
    },
    "measures": {
-    "fuzzy_match_percent": 70.535714,
+    "fuzzy_match_percent": 100.0,
     "total_code": "896",
-    "matched_code": "632",
-    "matched_code_percent": 70.535714,
+    "matched_code": "896",
+    "matched_code_percent": 100.0,
     "matched_data_percent": 100.0,
     "total_functions": 7,
-    "matched_functions": 6,
-    "matched_functions_percent": 85.714286,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 7,
+    "matched_functions_percent": 100.0,
+    "complete_code": "896",
+    "complete_code_percent": 100.0,
     "complete_data_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -60787,19 +60787,19 @@
    "id": "game",
    "name": "Game code",
    "measures": {
-    "fuzzy_match_percent": 77.732999,
+    "fuzzy_match_percent": 77.800832,
     "total_code": "1102708",
-    "matched_code": "857168",
-    "matched_code_percent": 77.732999,
+    "matched_code": "857916",
+    "matched_code_percent": 77.800832,
     "matched_data_percent": 100.0,
     "total_functions": 5776,
-    "matched_functions": 5401,
-    "matched_functions_percent": 93.507618,
-    "complete_code": "236012",
-    "complete_code_percent": 21.402946,
+    "matched_functions": 5403,
+    "matched_functions_percent": 93.542244,
+    "complete_code": "236908",
+    "complete_code_percent": 21.484201,
     "complete_data_percent": 100.0,
     "total_units": 429,
-    "complete_units": 283
+    "complete_units": 284
    }
   },
   {
@@ -60844,19 +60844,19 @@
    "id": "new",
    "name": "Sly 2-only code",
    "measures": {
-    "fuzzy_match_percent": 78.076716,
+    "fuzzy_match_percent": 78.27037,
     "total_code": "386256",
-    "matched_code": "301576",
-    "matched_code_percent": 78.076716,
+    "matched_code": "302324",
+    "matched_code_percent": 78.27037,
     "matched_data_percent": 100.0,
     "total_functions": 2141,
-    "matched_functions": 2030,
-    "matched_functions_percent": 94.815507,
-    "complete_code": "59512",
-    "complete_code_percent": 15.407398,
+    "matched_functions": 2032,
+    "matched_functions_percent": 94.908921,
+    "complete_code": "60408",
+    "complete_code_percent": 15.639369,
     "complete_data_percent": 100.0,
     "total_units": 88,
-    "complete_units": 45
+    "complete_units": 46
    }
   },
   {
@@ -60920,14 +60920,14 @@
    "id": "script",
    "name": "Script",
    "measures": {
-    "fuzzy_match_percent": 84.731552,
+    "fuzzy_match_percent": 84.943785,
     "total_code": "228052",
-    "matched_code": "193232",
-    "matched_code_percent": 84.731552,
+    "matched_code": "193716",
+    "matched_code_percent": 84.943785,
     "matched_data_percent": 100.0,
     "total_functions": 1453,
-    "matched_functions": 1421,
-    "matched_functions_percent": 97.79766,
+    "matched_functions": 1422,
+    "matched_functions_percent": 97.866483,
     "complete_code": "50096",
     "complete_code_percent": 21.96692,
     "complete_data_percent": 100.0,
@@ -60977,19 +60977,19 @@
    "id": "ui",
    "name": "UI, menus and saves",
    "measures": {
-    "fuzzy_match_percent": 74.130043,
+    "fuzzy_match_percent": 74.342699,
     "total_code": "124144",
-    "matched_code": "92028",
-    "matched_code_percent": 74.130043,
+    "matched_code": "92292",
+    "matched_code_percent": 74.342699,
     "matched_data_percent": 100.0,
     "total_functions": 499,
-    "matched_functions": 434,
-    "matched_functions_percent": 86.973948,
-    "complete_code": "18504",
-    "complete_code_percent": 14.905271,
+    "matched_functions": 435,
+    "matched_functions_percent": 87.174349,
+    "complete_code": "19400",
+    "complete_code_percent": 15.627014,
     "complete_data_percent": 100.0,
     "total_units": 42,
-    "complete_units": 28
+    "complete_units": 29
    }
   },
   {
