@@ -422,7 +422,6 @@ address	symbol	base	class	arguments	unique
 0X203638	OnStepguardAdd__FP9STEPGUARD	OnStepguardAdd		P9STEPGUARD	1
 0X204CA8	FixStepAngularVelocity__FP4STEP	FixStepAngularVelocity		P4STEP	1
 0X204D48	SetStepSpinRatio__FP4STEPf	SetStepSpinRatio		P4STEPf	1
-0X204DA8	SetStepGravityRatio__FP4STEPf	SetStepGravityRatio		P4STEPf	1
 0X20D660	CbWrite__5OSTRMPvi	CbWrite	OSTRM	Pvi	1
 0X20D798	Flush__5OSTRM	Flush	OSTRM		1
 0X20F0C0	IncrementSwHandsOff__FP2SW	IncrementSwHandsOff		P2SW	1

@@ -4662,7 +4662,6 @@ address	name	size	file	whole_file	symbol	layer
 0X204C60	func_00204C60	72	new_204250/fun_00204c60.c			game
 0X204CA8	FixStepAngularVelocity__FP4STEP	156	step/FixStepAngularVelocity__FP4STEP.cpp			game
 0X204D48	SetStepSpinRatio__FP4STEPf	92	step/SetStepSpinRatio__FP4STEPf.cpp			game
-0X204DA8	SetStepGravityRatio__FP4STEPf	140	step/SetStepGravityRatio__FP4STEPf.cpp			game
 0X204E38	func_00204E38	160	step-rwm/fun_00204e38.cpp			game
 0X204ED8	func_00204ED8	160	step-rwm/fun_00204ed8.cpp			game
 0X204F78	func_00204F78	144	step-rwm/fun_00204f78.cpp			game

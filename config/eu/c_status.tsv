@@ -4662,7 +4662,6 @@ us_address	name	other_address	pair	score	addresses
 0x204C60	func_00204C60	0X205420	same	0	ok
 0x204CA8	FixStepAngularVelocity__FP4STEP	0X205468	same	0	ok
 0x204D48	SetStepSpinRatio__FP4STEPf	0X205508	same	0	ok
-0x204DA8	SetStepGravityRatio__FP4STEPf	0X205568	same	0	ok
 0x204E38	func_00204E38	0X2055F8	same	0	ok
 0x204ED8	func_00204ED8	0X205698	same	0	ok
 0x204F78	func_00204F78	0X205738	same	0	ok
