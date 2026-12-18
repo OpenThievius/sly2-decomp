@@ -1549,7 +1549,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x133598	StaticInitBasic	308	matched	lo/OnLoAdd_file.cpp	0				same	game
 0x1336D0	GlobalCtorBasic	32	matched	lo/OnLoAdd_file.cpp	0				identical	game
 0x1336F0	PoxaAllocSw	224	matched	sensor-bbmark/PoxaAllocSw_file.cpp	0				identical	game
-0x1337D0	FreeSwPoxa	616	wall	sensor-bbmark/FreeSwPoxa.cpp	0			soft/tie		game
+0x1337D0	FreeSwPoxa	612	matched	sensor-bbmark/PoxaAllocSw_file.cpp	0				same	game
 0x133A38	UpdateSwPox	556	matched	sensor-bbmark/PoxaAllocSw_file.cpp	0				same	game
 0x133C68	AllocSwOx	76	matched	sensor-bbmark/PoxaAllocSw_file.cpp	0				identical	game
 0x133CB8	PoxExtractFromPoxa	80	matched	sensor-bbmark/PoxaAllocSw_file.cpp	0				identical	game
@@ -2036,7 +2036,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x14E1A8	SetCmLookAt	200	draft	font-cm/SetCmLookAt.cpp	6		vu			game
 0x14E270	BuildCmFgfn__FP2CMfP4FGFN	176	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
 0x14E320	func_0014E320	8	blocker			remnant				game
-0x14E328	SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv	416	wall	cm_14e270/SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv.cpp	0			soft/tie		game
+0x14E328	SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv	416	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
 0x14E4C8	RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv	464	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
 0x14E698	CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR	52	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				identical	game
 0x14E6D0	SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR	152	wall	cm_14e270/SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR.c	38		vu	soft/tie		game
@@ -2265,7 +2265,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1585B8	func_001585B8	32	matched	dmas-dzg/dmas_dzg_157fa0.cpp	0				same	platform
 0x1585D8	InitDzg	144	matched	dmas-dzg/InitDzg_file.cpp	0				same	platform
 0x158668	AppendDzgDz__FP3DZGP2DZ	188	matched	dmas-dzg/InitDzg_file.cpp	0		vu		identical	game
-0x158728	FillDzgDz	560	wall	dzg_158668/FillDzgDz.cpp	0		vu	soft/toolchain		game
+0x158728	FillDzgDz	556	matched	dmas-dzg/InitDzg_file.cpp	0		vu		same	game
 0x158958	func_00158958	44	matched	dmas-dzg/InitDzg_file.cpp	0				identical	game
 0x158988	SolveDzg__FP3DZGiiPP2XPPiPPP2SO	408	matched	dmas-dzg/InitDzg_file.cpp	0				same	game
 0x158B20	SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf	768	wall	dzg_158668/SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf.cpp	89		vu	soft/tie		game
@@ -3134,7 +3134,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x190520	UpdateJtActiveHang__FP2JTP3JOY	1728	blocker	stephang/UpdateJtActiveHang__FP2JTP3JOY.c	398	vu				game
 0x190BE0	GetJtHangHeading__FP2JTPf	120	matched	stephang/GetJtHangHeading_file.cpp	0				same	game
 0x190C58	PosJtHangGrip	184	matched	stephang/GetJtHangHeading_file.cpp	0		vu		same	game
-0x190D10	func_00190D10	264	draft	new_190c58/fun_00190d10.cpp	0		vu			game
+0x190D10	func_00190D10	260	matched	stephang/GetJtHangHeading_file.cpp	0		vu		same	game
 0x190E18	UpdateJtHangPose	288	draft	new_190c58/UpdateJtHangPose.cpp	25		vu			game
 0x190F38	StaticInitSlotheaps_190f38	308	matched	stephang/GetJtHangHeading_file.cpp	0				same	game
 0x191070	StaticInitSlotheaps_190f38_thunk	32	matched	stephang/GetJtHangHeading_file.cpp	0				same	game
@@ -4532,7 +4532,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1E5570	func_001E5570	180	matched	stepguard-jsg/AddJsgContext_file.cpp	0				same	engine
 0x1E5628	StopSeqnode	336	matched	stepguard-jsg/AddJsgContext_file.cpp	0				same	engine
 0x1E5778	FSeqnodeStopped	40	matched	stepguard-jsg/AddJsgContext_file.cpp	0				identical	engine
-0x1E57A0	StartSeqnodeCameraMove	760	wall	splice-ref-crv/StartSeqnodeCameraMove.cpp	0		mmi	soft/tie		engine
+0x1E57A0	StartSeqnodeCameraMove	756	matched	stepguard-jsg/AddJsgContext_file.cpp	0		mmi		same	engine
 0x1E5A98	StopSeqnodeCameraMove	68	matched	stepguard-jsg/AddJsgContext_file.cpp	0				same	engine
 0x1E5AE0	PseqnodeNew	328	matched	stepguard-jsg/AddJsgContext_file.cpp	0				same	engine
 0x1E5C28	StaticInitSlotheaps_1e5c28	308	matched	stepguard-jsg/AddJsgContext_file.cpp	0				same	engine

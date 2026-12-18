@@ -1461,6 +1461,7 @@ address	name	size	file	whole_file	symbol	layer
 0X133598	StaticInitBasic	308	lo/OnLoAdd_file.cpp	lo/OnLoAdd_file.cpp	StaticInitBasic	game
 0X1336D0	GlobalCtorBasic	32	lo/OnLoAdd_file.cpp	lo/OnLoAdd_file.cpp	GlobalCtorBasic	game
 0X1336F0	PoxaAllocSw	224	sensor-bbmark/PoxaAllocSw_file.cpp	sensor-bbmark/PoxaAllocSw_file.cpp	PoxaAllocSw	game
+0X1337D0	FreeSwPoxa	612	sensor-bbmark/PoxaAllocSw_file.cpp	sensor-bbmark/PoxaAllocSw_file.cpp	FreeSwPoxa	game
 0X133A38	UpdateSwPox	556	sensor-bbmark/PoxaAllocSw_file.cpp	sensor-bbmark/PoxaAllocSw_file.cpp	UpdateSwPox	game
 0X133C68	AllocSwOx	76	sensor-bbmark/PoxaAllocSw_file.cpp	sensor-bbmark/PoxaAllocSw_file.cpp	AllocSwOx	game
 0X133CB8	PoxExtractFromPoxa	80	sensor-bbmark/PoxaAllocSw_file.cpp	sensor-bbmark/PoxaAllocSw_file.cpp	PoxExtractFromPoxa	game
@@ -1904,6 +1905,7 @@ address	name	size	file	whole_file	symbol	layer
 0X14E148	bevy_camera_cm_14e148	32	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	bevy_camera_cm_14e148	game
 0X14E168	SetCmPosMat	60	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	SetCmPosMat	game
 0X14E270	BuildCmFgfn__FP2CMfP4FGFN	176	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	BuildCmFgfn	game
+0X14E328	SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv	416	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	SetCmPolicy	game
 0X14E4C8	RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv	464	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	RevokeCmPolicy	game
 0X14E698	CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR	52	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR	game
 0X14E768	AdjustCmCpdefi__FP2CMP2SOfP6CPDEFI	440	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	AdjustCmCpdefi__FP2CMP2SOfP6CPDEFI	game
@@ -2105,6 +2107,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1585B8	func_001585B8	32	dmas-dzg/dmas_dzg_157fa0.cpp	dmas-dzg/dmas_dzg_157fa0.cpp	func_001585B8	platform
 0X1585D8	InitDzg	144	dmas-dzg/InitDzg_file.cpp	dmas-dzg/InitDzg_file.cpp	InitDzg	platform
 0X158668	AppendDzgDz__FP3DZGP2DZ	188	dmas-dzg/InitDzg_file.cpp	dmas-dzg/InitDzg_file.cpp	AppendDzgDz__FP3DZGP2DZ	game
+0X158728	FillDzgDz	556	dmas-dzg/InitDzg_file.cpp	dmas-dzg/InitDzg_file.cpp	FillDzgDz	game
 0X158958	func_00158958	44	dmas-dzg/InitDzg_file.cpp	dmas-dzg/InitDzg_file.cpp	func_00158958	game
 0X158988	SolveDzg__FP3DZGiiPP2XPPiPPP2SO	408	dmas-dzg/InitDzg_file.cpp	dmas-dzg/InitDzg_file.cpp	SolveDzg__FP3DZGiiPP2XPPiPPP2SO	game
 0X158FC0	dzg__static_initialization_and_destruction_0	308	dmas-dzg/InitDzg_file.cpp	dmas-dzg/InitDzg_file.cpp	dzg__static_initialization_and_destruction_0	game
@@ -2867,6 +2870,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1904E0	AddJtHangBodyReaction	64	stephang/AddJtHangBodyReaction.cpp			game
 0X190BE0	GetJtHangHeading__FP2JTPf	120	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	GetJtHangHeading__FP2JTPf	game
 0X190C58	PosJtHangGrip	184	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	PosJtHangGrip	game
+0X190D10	func_00190D10	260	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	func_00190D10	game
 0X190F38	StaticInitSlotheaps_190f38	308	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	StaticInitSlotheaps_190f38	game
 0X191070	StaticInitSlotheaps_190f38_thunk	32	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	StaticInitSlotheaps_190f38_thunk	game
 0X191090	InitAttach	100	new_190c58/InitAttach.cpp			game
@@ -4122,6 +4126,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1E5570	func_001E5570	180	stepguard-jsg/AddJsgContext_file.cpp	stepguard-jsg/AddJsgContext_file.cpp	func_001E5570	engine
 0X1E5628	StopSeqnode	336	stepguard-jsg/AddJsgContext_file.cpp	stepguard-jsg/AddJsgContext_file.cpp	StopSeqnode	engine
 0X1E5778	FSeqnodeStopped	40	stepguard-jsg/AddJsgContext_file.cpp	stepguard-jsg/AddJsgContext_file.cpp	FSeqnodeStopped	engine
+0X1E57A0	StartSeqnodeCameraMove	756	stepguard-jsg/AddJsgContext_file.cpp	stepguard-jsg/AddJsgContext_file.cpp	StartSeqnodeCameraMove	engine
 0X1E5A98	StopSeqnodeCameraMove	68	stepguard-jsg/AddJsgContext_file.cpp	stepguard-jsg/AddJsgContext_file.cpp	StopSeqnodeCameraMove	engine
 0X1E5AE0	PseqnodeNew	328	stepguard-jsg/AddJsgContext_file.cpp	stepguard-jsg/AddJsgContext_file.cpp	PseqnodeNew	engine
 0X1E5C28	StaticInitSlotheaps_1e5c28	308	stepguard-jsg/AddJsgContext_file.cpp	stepguard-jsg/AddJsgContext_file.cpp	StaticInitSlotheaps_1e5c28	engine

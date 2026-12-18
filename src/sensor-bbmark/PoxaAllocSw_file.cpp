@@ -9,7 +9,6 @@
 #include "swheaps.h"
 #include "types.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 
 struct OBR { int obrf; OXA *poxa; void *ps; };
 
@@ -43,7 +42,77 @@ void *PoxaAllocSw(SW *psw, SO *pso)
     return poxa;
 }
 
-INCLUDE_ASM(0X1337D0);
+extern "C" void FreeSlotheapPv(void *, void *);
+
+extern "C" void FreeSwMqList__FP2SWP2MQ(SW *, void *);
+
+extern "C" OX *PoxExtractFromPoxa(SW *, OXA *, OXA *);
+
+extern "C" void func_001F5078(SO *);
+
+extern "C" void RemoveDlEntry(void *, void *);
+
+extern "C" void *memmove(void *, const void *, unsigned int);
+
+extern "C" void FreeSwPoxa(SW *sw, OXA *poxa) {
+    OX *node;
+    OX *current;
+    OX *extracted;
+    OBR *first;
+    OBR *entry;
+    OBR *base;
+    OBR *last;
+    int axis;
+    void *slotheap;
+    node = poxa->first;
+    if (node != 0) {
+        do {
+            poxa->owner->Slot54(node->pso);
+            node->pso->Slot54(poxa->owner);
+            extracted = PoxExtractFromPoxa(sw, node->pso->poxa, poxa);
+            if (node->pxp != 0) {
+                if (node->pso->FIsLocked() == 0) {
+                    func_001F5078(node->pso);
+                }
+                FreeSwMqList__FP2SWP2MQ(sw, node->pxp);
+            }
+            current = node->next;
+            FreeSlotheapPv(&sw->slotheapOx, node);
+            FreeSlotheapPv(&sw->slotheapOx, extracted);
+            node = current;
+        } while (node != 0);
+    }
+    FreeSwMqList__FP2SWP2MQ(sw, poxa->pcontact);
+    RemoveDlEntry(&sw->dlOxa, poxa);
+    if (FFindDlEntry(&sw->dlOxaWorld, (sptr)poxa) != 0) {
+        RemoveDlEntry(&sw->dlOxaWorld, poxa);
+    }
+    if ((poxa->grf & 1) == 1) {
+        RemoveDlEntry(&sw->dlOxaRecalc, poxa);
+    }
+    if (poxa->grf & 2) {
+        RemoveDlEntry(&sw->dlOxaDirty, poxa);
+    }
+    slotheap = &sw->slotheapOxa;
+    for (axis = 0; axis < 3; axis++) {
+        base = sw->aobr[axis];
+        for (entry = base; ; entry++) {
+            if (entry->poxa != poxa) {
+                continue;
+            }
+            if (entry->obrf == 0) {
+                first = entry;
+                continue;
+            }
+            last = entry;
+            break;
+        }
+        memmove(first, first + 1, (last - first) * sizeof(OBR) - sizeof(OBR));
+        memmove(last - 1, last + 1, (sw->cobr - (last - base)) * sizeof(OBR) - sizeof(OBR));
+    }
+    sw->cobr -= 2;
+    FreeSlotheapPv(slotheap, poxa);
+}
 
 extern "C" {
 OX *AllocSwOx_133A38(SW *, OXA *, OXA *);

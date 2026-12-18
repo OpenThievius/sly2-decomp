@@ -36,7 +36,6 @@ address	name	size	file	score
 0X12D508	GetActbankRotationGoal	848	new_12d508/GetActbankRotationGoal.c	190
 0X12E120	func_0012E120	208	alo-missile/fun_0012e120.cpp	4
 0X1300B8	PredictAsegEffect	976	aseg/PredictAsegEffect.cpp	19
-0X1337D0	FreeSwPoxa	616	sensor-bbmark/FreeSwPoxa.cpp	0
 0X134DA8	UpdateBentley	1184	bbmark-blend/UpdateBentley.c	236
 0X136870	FBentleyCanUseGadget	440	bbmark-blend/FBentleyCanUseGadget.cpp	21
 0X137248	PresetJtOrbitAccel	664	bbmark-blend/PresetJtOrbitAccel.c	190
@@ -68,7 +67,6 @@ address	name	size	file	score
 0X14DA08	BuildFrustrum	360	cm_14d478/BuildFrustrum.cpp	17
 0X14DC58	UpdateCmMat4	936	cm_14d478/UpdateCmMat4.cpp	93
 0X14E1A8	SetCmLookAt	200	font-cm/SetCmLookAt.cpp	6
-0X14E328	SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv	416	cm_14e270/SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv.cpp	0
 0X14E6D0	SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR	152	cm_14e270/SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR.c	38
 0X14EB70	FindCmClosestClearPos	560	cm_14e270/FindCmClosestClearPos.c	131
 0X14EDA0	SquishCmEye	656	cm_14e270/SquishCmEye.c	154
@@ -91,7 +89,6 @@ address	name	size	file	score
 0X155FB0	PosAimAtPlayer	992	crv-lo/PosAimAtPlayer.c	214
 0X156918	FHitFxCoversPos	160	lo_156918/FHitFxCoversPos.c	33
 0X156FE8	FHitFxSensorReaches	192	new_1569b8/FHitFxSensorReaches.c	39
-0X158728	FillDzgDz	560	dzg_158668/FillDzgDz.cpp	0
 0X158B20	SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf	768	dzg_158668/SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf.cpp	89
 0X158E20	ApplyDzg	416	dzg-emitter/ApplyDzg.c	100
 0X159240	LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream	664	emitter_1591b0/LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream.c	170
@@ -169,7 +166,6 @@ address	name	size	file	score
 0X18F2B0	ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2	688	stepcane/ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2.cpp	40
 0X1903B8	PresetJtAccelHang__FP2JT	296	stephang/PresetJtAccelHang__FP2JT.c	73
 0X190520	UpdateJtActiveHang__FP2JTP3JOY	1728	stephang/UpdateJtActiveHang__FP2JTP3JOY.c	398
-0X190D10	func_00190D10	264	new_190c58/fun_00190d10.cpp	0
 0X190E18	UpdateJtHangPose	288	new_190c58/UpdateJtHangPose.cpp	25
 0X1911A8	UpdateAttachInput	2152	new_190c58/UpdateAttachInput.c	575
 0X192BD8	SetAttachSubstate	3304	new_190c58/SetAttachSubstate.cpp	81
@@ -279,7 +275,6 @@ address	name	size	file	score
 0X1DF0A0	AddLaserCustomXps	448	game-stepguard/AddLaserCustomXps.c	103
 0X1DF908	AddLaserBeam	120	game-stepguard/AddLaserBeam.cpp	15
 0X1E5280	DetachSeqnodeObject	240	splice-ref-crv/DetachSeqnodeObject.cpp	18
-0X1E57A0	StartSeqnodeCameraMove	760	splice-ref-crv/StartSeqnodeCameraMove.cpp	0
 0X1E6180	MeasureCrv	432	splice-ref-crv/MeasureCrv.c	78
 0X1E67B8	EvaluateCrvFromU	488	splice-ref-crv/EvaluateCrvFromU.cpp	51
 0X1E69A0	GMeasureCrvU	144	splice-ref-crv/GMeasureCrvU.cpp	2

@@ -15,6 +15,7 @@
 #include "sw.h"
 #include "ps2inline.h"
 #include "vu0class.h"
+#include "cplcy.h"
 
 extern "C" {
 void func_0014D470(void) {
@@ -329,7 +330,32 @@ void BuildCmFgfn(CM *pcm, float scale, FGFN *pfgfn)
 
 INCLUDE_ASM(0X14E320);
 
-INCLUDE_ASM(0X14E328);
+extern "C" void *memmove(void *, const void *, unsigned int);
+
+void SetCmPolicy(CM *pcm, CPP cpp, CPLCY *pcplcy, SO *psoFocus, void *pv)
+{
+    if ((unsigned)pcm->ccpr > 7)
+        return;
+    int icpr;
+    for (icpr = 0; icpr < pcm->ccpr; icpr++)
+        if (pcm->acpr[icpr].cpp < cpp)
+            break;
+    CPR *dst = (CPR *)(icpr * sizeof(CPR) + (unsigned int)pcm);
+    dst += 0x32;
+    memmove(dst, (CPR *)(icpr * sizeof(CPR) + (unsigned int)pcm) + 0x31, (pcm->ccpr - icpr) * sizeof(CPR));
+    pcm->acpr[icpr].cpp = cpp;
+    pcm->acpr[icpr].pcplcy = pcplcy;
+    pcm->acpr[icpr].psoFocus = psoFocus;
+    pcm->acpr[icpr].pv = pv;
+    pcm->ccpr = pcm->ccpr + 1;
+    pcplcy->Set(pv);
+    if (icpr == 0) {
+        if (pcm->ccpr > 1)
+            pcm->acpr[1].pcplcy->Deactivate(pcm->acpr[1].psoFocus, pcm->acpr[1].pv);
+        pcm->tActivateCplcy = g_2dded0.t;
+        pcplcy->Activate(psoFocus, pv);
+    }
+}
 
 void RevokeCmPolicy(CM *pcm, int grf, CPP cpp, CPLCY *pcplcy, SO *pso, void *pv)
 {

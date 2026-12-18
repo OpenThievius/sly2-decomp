@@ -1461,6 +1461,7 @@ us_address	name	other_address	pair	score	addresses
 0x133598	StaticInitBasic	0X133598	same	0	ok
 0x1336D0	GlobalCtorBasic	0X1336D0	identical	0	ok
 0x1336F0	PoxaAllocSw	0X1336F0	identical	0	ok
+0x1337D0	FreeSwPoxa	0X1337D0	same	0	ok
 0x133A38	UpdateSwPox	0X133A38	same	0	ok
 0x133C68	AllocSwOx	0X133C68	identical	0	ok
 0x133CB8	PoxExtractFromPoxa	0X133CB8	identical	0	ok
@@ -1713,8 +1714,8 @@ us_address	name	other_address	pair	score	addresses
 0x144418	JT_FLethalHit	0X144458	identical	0	ok
 0x144480	JT_OnPoActive	0X1444C0	same	0	ok
 0x1444E0	StaticInitSlotheaps_1444e0	0X144520	same	0	ok
-0x144618	GlobalCtorSlotheaps_144618	0X144658	same	0	ok
 0x1448F0	func_001448F0	0X144930	same	0	ok
+0x144618	GlobalCtorSlotheaps_144618	0X144658	same	0	ok
 0x144638	func_00144638	0X144678	gap	0	ok
 0x144640	func_00144640	0X144680	same	0	ok
 0x1449C8	func_001449C8	0X144A08	gap	0	ok
@@ -1904,6 +1905,7 @@ us_address	name	other_address	pair	score	addresses
 0x14E148	bevy_camera_cm_14e148	0X14E170	identical	0	ok
 0x14E168	SetCmPosMat	0X14E190	same	0	ok
 0x14E270	BuildCmFgfn__FP2CMfP4FGFN	0X14E298	same	0	ok
+0x14E328	SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv	0X14E350	same	0	ok
 0x14E4C8	RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv	0X14E4F0	same	0	ok
 0x14E698	CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR	0X14E6C0	identical	0	ok
 0x14E768	AdjustCmCpdefi__FP2CMP2SOfP6CPDEFI	0X14E790	same	0	ok
@@ -2105,6 +2107,7 @@ us_address	name	other_address	pair	score	addresses
 0x1585B8	func_001585B8	0X1585E0	same	0	ok
 0x1585D8	InitDzg	0X158600	same	0	ok
 0x158668	AppendDzgDz__FP3DZGP2DZ	0X158690	identical	0	ok
+0x158728	FillDzgDz	0X158750	same	0	ok
 0x158958	func_00158958	0X158980	identical	0	ok
 0x158988	SolveDzg__FP3DZGiiPP2XPPiPPP2SO	0X1589B0	same	0	ok
 0x158FC0	dzg__static_initialization_and_destruction_0	0X158FE8	same	0	ok
@@ -2867,6 +2870,7 @@ us_address	name	other_address	pair	score	addresses
 0x1904E0	AddJtHangBodyReaction	0X190468	same	0	ok
 0x190BE0	GetJtHangHeading__FP2JTPf	0X190B68	same	0	ok
 0x190C58	PosJtHangGrip	0X190BE0	same	0	ok
+0x190D10	func_00190D10	0X190C98	same	0	ok
 0x190F38	StaticInitSlotheaps_190f38	0X190EC0	same	0	ok
 0x191070	StaticInitSlotheaps_190f38_thunk	0X190FF8	same	0	ok
 0x191090	InitAttach	0X191018	same	0	ok
@@ -4122,6 +4126,7 @@ us_address	name	other_address	pair	score	addresses
 0x1E5570	func_001E5570	0X1E5D30	same	0	ok
 0x1E5628	StopSeqnode	0X1E5DE8	same	0	ok
 0x1E5778	FSeqnodeStopped	0X1E5F38	identical	0	ok
+0x1E57A0	StartSeqnodeCameraMove	0X1E5F60	same	0	ok
 0x1E5A98	StopSeqnodeCameraMove	0X1E6258	same	0	ok
 0x1E5AE0	PseqnodeNew	0X1E62A0	same	0	ok
 0x1E5C28	StaticInitSlotheaps_1e5c28	0X1E63E8	same	0	ok

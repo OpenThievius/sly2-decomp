@@ -62,7 +62,6 @@ extern "C" void AddJsgContext(JSG *jsg, int n0)
     record->arg[0].n = n0;
 }
 
-
 extern "C" void AddSeqRecordEndThread(JSG *jsg)
 {
     PjsgeAllocJsg(jsg, 1, 1);
@@ -77,7 +76,6 @@ extern "C" void AddSeqRecordDestroyThread(JSG *jsg, int n0)
 #include "cref.h"
 
 extern "C" CRef func_002013D8(CRef *, int, int, unsigned *, int *);
-
 
 extern "C" void *CopyAb__FPvT0Ui_1E0310(void *, void *, unsigned);
 
@@ -94,14 +92,12 @@ extern "C" void AddSeqRecordSync(JSG *pjsg, CRef *prefOids)
     CopyAb__FPvT0Ui_1E0310(&pjsge->arg[1], aoid, n << 2);
 }
 
-
 extern "C" void AddSeqRecordWait(JSG *jsg, int n0, int n1)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 4, 0);
     record->arg[0].n = n0;
     record->arg[1].n = n1;
 }
-
 
 extern "C" void AddSeqRecordSignalSequence(JSG *jsg, s32 n0, s32 n1)
 {
@@ -116,13 +112,11 @@ extern "C" void AddSeqRecordUntriggerSequence(JSG *jsg, int n0)
     record->arg[0].n = n0;
 }
 
-
 extern "C" void AddSeqRecordSetPlayer(JSG *jsg, int n0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 7, 1);
     record->arg[0].n = n0;
 }
-
 
 extern "C" void AddSeqRecordSetActor(JSG *jsg, int n0)
 {
@@ -130,13 +124,11 @@ extern "C" void AddSeqRecordSetActor(JSG *jsg, int n0)
     record->arg[0].n = n0;
 }
 
-
 extern "C" void AddSeqRecordCallSplice(JSG *jsg, int n0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 9, 1);
     record->arg[0].n = n0;
 }
-
 
 extern "C" void AddSeqRecordCallAnimation(JSG *jsg, s32 n0, s32 n1, s32 fAsync, s32 n2)
 {
@@ -146,7 +138,6 @@ extern "C" void AddSeqRecordCallAnimation(JSG *jsg, s32 n0, s32 n1, s32 fAsync, 
     record->arg[2].n = n2;
 }
 
-
 extern "C" void AddSeqRecordCallSequence(JSG *jsg, int n0, int n1, int fAsync)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0xB, fAsync);
@@ -154,13 +145,11 @@ extern "C" void AddSeqRecordCallSequence(JSG *jsg, int n0, int n1, int fAsync)
     record->arg[1].n = n1;
 }
 
-
 extern "C" void AddSeqRecordSetContext(JSG *jsg, int n0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 12, 1);
     record->arg[0].n = n0;
 }
-
 
 extern "C" void AddSeqRecordSetSmGoal(JSG *jsg, int n0, int n1, int n2, int fAsync, int n3)
 {
@@ -174,7 +163,6 @@ extern "C" void AddSeqRecordSetSmGoal(JSG *jsg, int n0, int n1, int n2, int fAsy
     }
 }
 
-
 extern "C" void AddSeqRecordShowSwf(JSG *jsg, s32 n0, s32 n1, s32 fAsync)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0xE, fAsync);
@@ -182,20 +170,17 @@ extern "C" void AddSeqRecordShowSwf(JSG *jsg, s32 n0, s32 n1, s32 fAsync)
     record->arg[1].n = n1;
 }
 
-
 extern "C" void AddSeqRecordHideSwf(JSG *jsg, int n0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 15, 1);
     record->arg[0].n = n0;
 }
 
-
 extern "C" void AddSeqRecordSetClockSpeed(JSG *jsg, float g0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 16, 1);
     record->arg[0].f = g0;
 }
-
 
 extern "C" void AddSeqRecordAddTaskRequest(JSG *jsg, int n0, int n1)
 {
@@ -204,7 +189,6 @@ extern "C" void AddSeqRecordAddTaskRequest(JSG *jsg, int n0, int n1)
     record->arg[1].n = n1;
 }
 
-
 extern "C" void AddSeqRecordHandsOff(JSG *jsg, int n0, int n1)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x12, 1);
@@ -212,13 +196,11 @@ extern "C" void AddSeqRecordHandsOff(JSG *jsg, int n0, int n1)
     record->arg[1].n = n1;
 }
 
-
 extern "C" void AddSeqRecordLabel(JSG *jsg, int n0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 19, 1);
     record->arg[0].n = n0;
 }
-
 
 extern "C" void AddSeqRecordSeek(JSG *jsg, int n0)
 {
@@ -226,14 +208,12 @@ extern "C" void AddSeqRecordSeek(JSG *jsg, int n0)
     record->arg[0].n = n0;
 }
 
-
 extern "C" void func_001E0790(JSG *jsg, int n0, int n1)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x15, 1);
     record->arg[0].n = n0;
     record->arg[1].n = n1;
 }
-
 
 extern "C" void AddSeqRecordCut(JSG *jsg, s32 n0, s32 n1, s32 n2)
 {
@@ -243,12 +223,10 @@ extern "C" void AddSeqRecordCut(JSG *jsg, s32 n0, s32 n1, s32 n2)
     record->arg[2].n = n2;
 }
 
-
 extern "C" void AddSeqRecordCutCamera(JSG *jsg)
 {
     PjsgeAllocJsg(jsg, 23, 1);
 }
-
 
 extern "C" void AddSeqRecordSetTunnel(JSG *jsg, int n0, int n1)
 {
@@ -257,14 +235,12 @@ extern "C" void AddSeqRecordSetTunnel(JSG *jsg, int n0, int n1)
     record->arg[1].n = n1;
 }
 
-
 extern "C" void AddSeqRecordSetFocus(JSG *jsg, int n0, int n1)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x19, 1);
     record->arg[0].n = n0;
     record->arg[1].n = n1;
 }
-
 
 extern "C" void AddSeqRecordClimb(JSG *jsg, int n0, int fAsync, int n2, float g1)
 {
@@ -274,13 +250,11 @@ extern "C" void AddSeqRecordClimb(JSG *jsg, int n0, int fAsync, int n2, float g1
     record->arg[2].n = n2;
 }
 
-
 extern "C" void AddSeqRecordUnhide(JSG *jsg, int n0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 27, 0);
     record->arg[0].n = n0;
 }
-
 
 extern "C" void AddSeqRecordDamage(JSG *jsg, int n0, int n1, int fAsync, int n2)
 {
@@ -290,14 +264,12 @@ extern "C" void AddSeqRecordDamage(JSG *jsg, int n0, int n1, int fAsync, int n2)
     record->arg[2].n = n2;
 }
 
-
 extern "C" void AddSeqRecordReach(JSG *jsg, s32 n0, s32 n1)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x1D, 0);
     record->arg[0].n = n0;
     record->arg[1].n = n1;
 }
-
 
 extern "C" void AddSeqRecordToss(JSG *jsg, int n0, int n1, int n2)
 {
@@ -307,14 +279,12 @@ extern "C" void AddSeqRecordToss(JSG *jsg, int n0, int n1, int n2)
     record->arg[2].n = n2;
 }
 
-
 extern "C" void func_001E0A20(JSG *jsg, int n0, int n1)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x1F, 0);
     record->arg[0].n = n0;
     record->arg[1].n = n1;
 }
-
 
 extern "C" void func_001E0A60(JSG *jsg, s32 n0, s32 n1)
 {
@@ -323,14 +293,12 @@ extern "C" void func_001E0A60(JSG *jsg, s32 n0, s32 n1)
     record->arg[1].n = n1;
 }
 
-
 extern "C" void SetMethod__4CRefP7CMethod(JSG *jsg, int n0, int n1)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x21, 0);
     record->arg[0].n = n0;
     record->arg[1].n = n1;
 }
-
 
 extern "C" void AddSeqRecordCatch(JSG *jsg, s32 n0, s32 n1, s32 n2, s32 n3)
 {
@@ -341,7 +309,6 @@ extern "C" void AddSeqRecordCatch(JSG *jsg, s32 n0, s32 n1, s32 n2, s32 n3)
     record->arg[3].n = n3;
 }
 
-
 extern "C" void AddSeqRecordPause(JSG *jsg, s32 n1, s32 n2, f32 g0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x23, 0);
@@ -349,7 +316,6 @@ extern "C" void AddSeqRecordPause(JSG *jsg, s32 n1, s32 n2, f32 g0)
     record->arg[1].n = n1;
     record->arg[2].n = n2;
 }
-
 
 extern "C" void func_001E0B90(JSG *jsg, int n0, int fAsync, int n3, int n4, float g1, float g2)
 {
@@ -362,7 +328,6 @@ extern "C" void func_001E0B90(JSG *jsg, int n0, int fAsync, int n3, int n4, floa
     record->arg[5].n = 1;
 }
 
-
 extern "C" void func_001E0C08(JSG *jsg, int n0, int fAsync, int n3, int n4, float g1, float g2)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x24, fAsync);
@@ -374,18 +339,15 @@ extern "C" void func_001E0C08(JSG *jsg, int n0, int fAsync, int n3, int n4, floa
     record->arg[5].n = 0;
 }
 
-
 extern "C" void func_001E0C78(JSG *jsg)
 {
     PjsgeAllocJsg(jsg, 37, 1);
 }
 
-
 extern "C" void func_001E0C98(JSG *jsg)
 {
     PjsgeAllocJsg(jsg, 38, 1);
 }
-
 
 extern "C" void func_001E0CB8(JSG *jsg, int n0, int n1, int n2, int n4, int n5, float g3)
 {
@@ -398,7 +360,6 @@ extern "C" void func_001E0CB8(JSG *jsg, int n0, int n1, int n2, int n4, int n5, 
     record->arg[5].n = n5;
 }
 
-
 extern "C" void func_001E0D38(JSG *jsg, int n0, float g1, int n2, float g3, int n4, int n5)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x28, 0);
@@ -410,7 +371,6 @@ extern "C" void func_001E0D38(JSG *jsg, int n0, float g1, int n2, float g3, int 
     record->arg[5].n = n5;
 }
 
-
 extern "C" void AddSeqRecordCrawl(JSG *jsg, int n0, int fAsync, int n3, float g1, float g2)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x29, fAsync);
@@ -419,7 +379,6 @@ extern "C" void AddSeqRecordCrawl(JSG *jsg, int n0, int fAsync, int n3, float g1
     record->arg[2].f = g2;
     record->arg[3].n = n3;
 }
-
 
 extern "C" void AddSeqRecordJump(JSG *jsg, s32 n0, s32 n1, s32 n2, s32 fAsync, s32 n3)
 {
@@ -430,7 +389,6 @@ extern "C" void AddSeqRecordJump(JSG *jsg, s32 n0, s32 n1, s32 n2, s32 fAsync, s
     record->arg[3].n = n3;
 }
 
-
 extern "C" void func_001E0E78(JSG *jsg, int n0, int fAsync, int n3, float g1, float g2)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x2B, fAsync);
@@ -440,14 +398,12 @@ extern "C" void func_001E0E78(JSG *jsg, int n0, int fAsync, int n3, float g1, fl
     record->arg[3].n = n3;
 }
 
-
 void AddJsgKind2C(JSG *jsg, int n0, int fAsync, float g1)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x2C, fAsync);
     record->arg[0].n = n0;
     record->arg[1].f = g1;
 }
-
 
 void AddSeqRecordRemoveObject(JSG *jsg, int n0, int fAsync, float g1)
 {
@@ -456,14 +412,12 @@ void AddSeqRecordRemoveObject(JSG *jsg, int n0, int fAsync, float g1)
     record->arg[1].f = g1;
 }
 
-
 extern "C" void AddSeqRecordAddGeom(JSG *jsg, s32 n0, s32 n1)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x2E, 1);
     record->arg[0].n = n0;
     record->arg[1].n = n1;
 }
-
 
 extern "C" void AddSeqRecordRemoveGeom(JSG *jsg, int n0, int n1)
 {
@@ -472,14 +426,12 @@ extern "C" void AddSeqRecordRemoveGeom(JSG *jsg, int n0, int n1)
     record->arg[1].n = n1;
 }
 
-
 extern "C" void AddSeqRecordAddPhys(JSG *jsg, int n0, int n1)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x30, 1);
     record->arg[0].n = n0;
     record->arg[1].n = n1;
 }
-
 
 extern "C" void AddSeqRecordRemovePhys(JSG *jsg, int n0, int n1)
 {
@@ -488,13 +440,11 @@ extern "C" void AddSeqRecordRemovePhys(JSG *jsg, int n0, int n1)
     record->arg[1].n = n1;
 }
 
-
 extern "C" void AddSeqRecordJolt(JSG *jsg, int n0, int fAsync)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 50, fAsync);
     record->arg[0].n = n0;
 }
-
 
 extern "C" void func_001E1088(JSG *jsg, s32 n1, f32 g0, int fAsync)
 {
@@ -502,7 +452,6 @@ extern "C" void func_001E1088(JSG *jsg, s32 n1, f32 g0, int fAsync)
     record->arg[0].f = g0;
     record->arg[1].n = n1;
 }
-
 
 extern "C" void AddSeqRecordExplode(JSG *jsg, s32 n0, s32 n1, s32 n2, f32 g3)
 {
@@ -513,7 +462,6 @@ extern "C" void AddSeqRecordExplode(JSG *jsg, s32 n0, s32 n1, s32 n2, f32 g3)
     record->arg[3].f = g3;
 }
 
-
 extern "C" void AddSeqRecordSetEyes(JSG *jsg, int n0, int n1, float g2)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x35, 1);
@@ -521,7 +469,6 @@ extern "C" void AddSeqRecordSetEyes(JSG *jsg, int n0, int n1, float g2)
     record->arg[1].n = n1;
     record->arg[2].f = g2;
 }
-
 
 extern "C" void AddSeqRecordSoundEffect(JSG *jsg, int n0, int n1, int n2, int n3, float g4, float g5, float g6)
 {
@@ -534,7 +481,6 @@ extern "C" void AddSeqRecordSoundEffect(JSG *jsg, int n0, int n1, int n2, int n3
     record->arg[5].f = g5;
     record->arg[6].f = g6;
 }
-
 
 extern "C" void AddSeqRecordStopSoundEffect(JSG *jsg, int n0)
 {
@@ -566,13 +512,11 @@ void AddSeqRecordEndConfrontCamera(JSG *pjsg, QW position, QW degrees, int field
     pjsge->posrot.rad[2] = LaneZInGeneralRegister(degrees) * 0.017453294f;
 }
 
-
 extern "C" void AddSeqRecordRevokeConfrontCamera(JSG *jsg, int n0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 58, 1);
     record->arg[0].n = n0;
 }
-
 
 extern "C" void AddSeqRecordShowBinoc(JSG *jsg, s32 n0, s32 n1, s32 n2, s32 fAsync)
 {
@@ -582,19 +526,16 @@ extern "C" void AddSeqRecordShowBinoc(JSG *jsg, s32 n0, s32 n1, s32 n2, s32 fAsy
     record->arg[2].n = n2;
 }
 
-
 extern "C" void AddSeqRecordHideBinoc(JSG *jsg, int fAsync)
 {
     PjsgeAllocJsg(jsg, 60, fAsync);
 }
-
 
 extern "C" void AddSeqRecordBinocAnchor(JSG *jsg, int n0, int fAsync)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 61, fAsync);
     record->arg[0].n = n0;
 }
-
 
 extern "C" void AddSeqRecordBinocFocus(JSG *jsg, int n0, int fAsync)
 {
@@ -615,19 +556,16 @@ extern "C" void AddSeqRecordBinocPos(JSG *jsg, QW pos, QW rot, float extra)
     item->posrot.rad[2] = z;
 }
 
-
 extern "C" void AddSeqRecordBinocZoom(JSG *jsg, int fAsync, float g0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 64, fAsync);
     record->arg[0].f = g0;
 }
 
-
 extern "C" void AddSeqRecordBinocCut(JSG *jsg)
 {
     PjsgeAllocJsg(jsg, 65, 1);
 }
-
 
 extern "C" void AddSeqRecordWaitForButton(JSG *jsg, int n0, int n1)
 {
@@ -639,7 +577,6 @@ extern "C" void AddSeqRecordWaitForButton(JSG *jsg, int n0, int n1)
     record->arg[0].n = n0;
 }
 
-
 extern "C" void func_001E15B0(JSG *jsg, int n0, int n1)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x43, 0);
@@ -647,12 +584,10 @@ extern "C" void func_001E15B0(JSG *jsg, int n0, int n1)
     record->arg[1].n = n1;
 }
 
-
 extern "C" void func_001E15F0(JSG *jsg)
 {
     PjsgeAllocJsg(jsg, 68, 0);
 }
-
 
 extern "C" void AddSeqRecordVoice(JSG *jsg, int n0, int n1, int fAsync)
 {
@@ -661,12 +596,10 @@ extern "C" void AddSeqRecordVoice(JSG *jsg, int n0, int n1, int fAsync)
     record->arg[1].n = n1;
 }
 
-
 extern "C" void func_001E1650(JSG *jsg)
 {
     PjsgeAllocJsg(jsg, 70, 1);
 }
-
 
 extern "C" void AddSeqRecordGesture(JSG *jsg, s32 n0, s32 n1, s32 n2)
 {
@@ -676,7 +609,6 @@ extern "C" void AddSeqRecordGesture(JSG *jsg, s32 n0, s32 n1, s32 n2)
     record->arg[2].n = n2;
 }
 
-
 void AddSeqRecordEndGesture(JSG *jsg, s32 n0, s32 n1, s32 n2)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x48, 1);
@@ -685,13 +617,11 @@ void AddSeqRecordEndGesture(JSG *jsg, s32 n0, s32 n1, s32 n2)
     record->arg[2].n = n2;
 }
 
-
 extern "C" void AddSeqRecordSetDanceState(JSG *jsg, int n0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 73, 1);
     record->arg[0].n = n0;
 }
-
 
 extern "C" void AddSeqRecordDanceMove(JSG *jsg, s32 n1, s32 n2, s32 n3, f32 g0)
 {
@@ -702,7 +632,6 @@ extern "C" void AddSeqRecordDanceMove(JSG *jsg, s32 n1, s32 n2, s32 n3, f32 g0)
     record->arg[3].n = n3;
 }
 
-
 extern "C" void AddSeqRecordDanceInterlude(JSG *jsg, int n0, int n1)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x4B, 1);
@@ -710,13 +639,11 @@ extern "C" void AddSeqRecordDanceInterlude(JSG *jsg, int n0, int n1)
     record->arg[1].n = n1;
 }
 
-
 extern "C" void AddSeqRecordApplyMusic(JSG *jsg, int n0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 76, 1);
     record->arg[0].n = n0;
 }
-
 
 extern "C" void AddSeqRecordRetractMusic(JSG *jsg, int n0)
 {
@@ -724,13 +651,11 @@ extern "C" void AddSeqRecordRetractMusic(JSG *jsg, int n0)
     record->arg[0].n = n0;
 }
 
-
 extern "C" void AddSeqRecordWaitForMusic(JSG *jsg, float g0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 78, 0);
     record->arg[0].f = g0;
 }
-
 
 extern "C" void AddSeqRecordLift(JSG *jsg, s32 n1, s32 n3, s32 n2, s32 n4, s32 n0, s32 fAsync)
 {
@@ -742,13 +667,11 @@ extern "C" void AddSeqRecordLift(JSG *jsg, s32 n1, s32 n3, s32 n2, s32 n4, s32 n
     record->arg[0].n = n0;
 }
 
-
 extern "C" void AddSeqRecordTakeOutBomb(JSG *jsg, int n0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 80, 0);
     record->arg[0].n = n0;
 }
-
 
 extern "C" void AddSeqRecordDropBomb(JSG *jsg, int n0)
 {
@@ -756,13 +679,11 @@ extern "C" void AddSeqRecordDropBomb(JSG *jsg, int n0)
     record->arg[0].n = n0;
 }
 
-
 extern "C" void AddSeqRecordWaitForVoice(JSG *jsg, float g0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 82, 0);
     record->arg[0].f = g0;
 }
-
 
 void AddJsgKind2C_1E1970(JSG *jsg, int n0, int fAsync, float g1)
 {
@@ -771,13 +692,11 @@ void AddJsgKind2C_1E1970(JSG *jsg, int n0, int fAsync, float g1)
     record->arg[1].f = g1;
 }
 
-
 extern "C" void AddSeqRecordHideBrief(JSG *jsg, int n0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 84, 1);
     record->arg[0].n = n0;
 }
-
 
 extern "C" void AddSeqRecordPlayGuardScript(JSG *jsg, int n0, int n1, int fAsync)
 {
@@ -786,7 +705,6 @@ extern "C" void AddSeqRecordPlayGuardScript(JSG *jsg, int n0, int n1, int fAsync
     record->arg[1].n = n1;
 }
 
-
 extern "C" void AddSeqRecordRetractGuardScript(JSG *jsg, s32 n0, s32 n1)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x56, 1);
@@ -794,13 +712,11 @@ extern "C" void AddSeqRecordRetractGuardScript(JSG *jsg, s32 n0, s32 n1)
     record->arg[1].n = n1;
 }
 
-
 extern "C" void func_001E1A60(JSG *jsg, int n0)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 87, 1);
     record->arg[0].n = n0;
 }
-
 
 extern "C" void func_001E1A90(JSG *jsg, s32 n0, s32 n1, s32 fAsync)
 {
@@ -809,14 +725,12 @@ extern "C" void func_001E1A90(JSG *jsg, s32 n0, s32 n1, s32 fAsync)
     record->arg[1].n = n1;
 }
 
-
 extern "C" void func_001E1AD0(JSG *jsg, int n0, int n1, int fAsync)
 {
     JSGE *record = PjsgeAllocJsg(jsg, 0x59, fAsync);
     record->arg[0].n = n0;
     record->arg[1].n = n1;
 }
-
 
 extern "C" void func_001E1B10(JSG *jsg, s32 n0, s32 n1, s32 fAsync)
 {
@@ -825,7 +739,6 @@ extern "C" void func_001E1B10(JSG *jsg, s32 n0, s32 n1, s32 fAsync)
     record->arg[1].n = n1;
     record->arg[2].n = 0;
 }
-
 
 struct LO;
 struct TN;
@@ -933,7 +846,6 @@ extern "C" void HandleSeqnodeMessage(SEQNODE *node, s32 message, SeqnodeMessage 
     }
 }
 
-
 extern "C" void StartNextSeqnodeRecord(SEQNODE *);
 
 extern "C" int FSeqnodeStopped_1E1C40(SEQNODE *);
@@ -1021,7 +933,6 @@ extern "C" LO *PloFindSeqnodeObject(SEQNODE *node, int id) {
 /* one beat SetRhythmBeats takes (0x30 bytes): the time and the word of a kind 0x4A record (AddSeqRecordDanceMove) */
 struct BEAT { float t; int n; u8 unknown_0x8[0x28]; };
 
-
 struct MAT3 { QW a, b, c; };
 
 /* class 126 of retail's class table (0x110 bytes, derived from LO): the object the ShowSwf and HideSwf records (kinds 0xE, 0xF;
@@ -1037,7 +948,6 @@ extern "C" char B_003DD490[], B_002DE460[], B_002DEB30[], B_002DFC00[], B_003DA0
 extern void *B_002DE570;
 
 extern "C" int B_004435F8;
-
 
 extern QW g_2a2dc0, g_2a2dd0;
 
@@ -2227,8 +2137,6 @@ extern "C" float RO_002C3628;
 
 extern "C" float RO_002C362C;
 
-
-
 /* the time the node has run: the clock its owner's flags pick (0x100: the real-time one), less its start */
 static inline float TSeqnode(SEQNODEDONE *pseqnode) {
     LO *psw = pseqnode->psw;
@@ -3064,7 +2972,6 @@ extern "C" void func_001E4F20(SEQNODE *pseqnode, LO *plo)
     }
 }
 
-
 extern "C" QW PosLoWorld(LO *);
 
 extern "C" void GetSeqnodeObjectPosRad(SEQNODE *, LO *, VECTOR *, float *);
@@ -3264,7 +3171,6 @@ struct SeqnodeScope {
     ~SeqnodeScope() { node->Slot2(); } /* slot 2: Seqnode_Release */
 };
 
-
 extern "C" int FSeqnodeStopped_1E5628(SEQNODE_1E5628 *);
 
 extern "C" void RemoveDlEntry(void *, SEQNODE_1E5628 *);
@@ -3335,7 +3241,79 @@ s32 FSeqnodeStopped(SEQNODE *node) {
 }
 }
 
-INCLUDE_ASM(0X1E57A0);
+struct CAMPOSE_1E57A0 { QW position; QW rotation; float speed; };
+
+extern "C" int FActiveCplcy(void *);
+
+extern "C" QW DecomposeRotateMatrixEuler(void *);
+
+void RevokeCmPolicy(CM *, int, CPP, CPLCY *, SO *, void *);
+
+void SetCmPolicy(CM *, CPP, CPLCY *, SO *, void *);
+
+extern MATRIX4 g_2ddfa0;
+
+static inline int Near(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
+
+static inline int Near3(QW p, QW q)
+{
+    int ok = 0;
+    if (Near(LaneX(p), LaneX(q)) && Near(LaneYInGeneralRegister(p), LaneYInGeneralRegister(q))) {
+        if (Near(LaneZInGeneralRegister(p), LaneZInGeneralRegister(q))) {
+            ok = 1;
+        }
+    }
+    return ok;
+}
+
+extern "C" void StartSeqnodeCameraMove(SEQNODE *seq, JSGE *from, JSGE *to, float time)
+{
+    CM *pcm = &B_002DDF40;
+    if (from->arg[12].f == 0.0f) {
+        seq->tCam = 3.4028235e38f;
+    } else {
+        to->fAsync = 0;
+        seq->tCam = g_2dded0.t + time;
+    }
+    seq->apvCamPose[0] = &from->posrot.pos;
+    seq->apvCamPose[1] = &to->posrot.pos;
+    seq->dtCamMove = time;
+    seq->field_0x90 = 1;
+    seq->field_0x94 = from->arg[13].n;
+    float *fromRot = from->posrot.rad;
+    float *toRot = to->posrot.rad;
+    int count = 2;
+    seq->fCamMove = 1;
+    seq->pseqnodeCam = seq;
+    do {
+        count--;
+        float delta = RadNormalize__Ff(*toRot - *fromRot);
+        float base = *fromRot++;
+        *toRot++ = base + delta;
+    } while (count >= 0);
+    CAMPOSE_1E57A0 **cursor = (CAMPOSE_1E57A0 **)seq->apvCamPose;
+    for (unsigned int index = 0; index < 2; index++, cursor++) {
+        CAMPOSE_1E57A0 *pose = *cursor;
+        QW position = pose->position;
+        if (Near3(g_2a2dd0, position)) {
+            pose->position = g_2ddfa0.row[3];
+        }
+        QW rotation = pose->rotation;
+        if (Near3(g_2a2dd0, rotation)) {
+            pose->rotation = DecomposeRotateMatrixEuler(&g_2ddfa0);
+        }
+        if (pose->speed == 0.0f) {
+            pose->speed = pcm->radFov;
+        }
+    }
+    if (seq->dtCamMove == 0.0f) {
+        seq->dtCamMove = 3.4028235e38f;
+    }
+    if (FActiveCplcy(&B_002DDF40.cppolicy)) {
+        RevokeCmPolicy(&B_002DDF40, 2, CPP_CAMOBJ, &B_002DDF40.cppolicy, 0, B_002DDF40.cppolicy.holder);
+    }
+    SetCmPolicy(&B_002DDF40, CPP_CAMOBJ, &B_002DDF40.cppolicy, 0, seq->apvCamPose);
+}
 
 extern "C" void RevokeCmPolicy(CM *, int, int, void *, void *, void *);
 
@@ -3407,7 +3385,6 @@ struct SEQNODE_1E5AE0 {
     /* 0xE4 */ DLE dleJsg;        /* SEQNODE::dleJsg: PrependDlEntry links it */
     /* 0xEC */ int pamb;
 };
-
 
 extern char B_003E1560_1E5AE0;
 
