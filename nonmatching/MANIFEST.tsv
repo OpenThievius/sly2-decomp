@@ -3,7 +3,6 @@ address	name	size	file	score
 0X116EA8	func_00116EA8	48	memory-bez/fun_00116ea8.cpp	11
 0X117120	EvaluateBezierPos__FfffP6VECTORN63	488	bez/EvaluateBezierPos__FfffP6VECTORN63.c	120
 0X118668	ClsgClipEdgeToBsp	1056	sce-libs-bsp/ClsgClipEdgeToBsp.c	281
-0X118D08	bevy_physics_point_118d08	680	new_118d08/bevy_physics_point_118d08.cpp	0
 0X11B340	InvertMatrix3	144	new_11b340/InvertMatrix3.c	35
 0X11B480	LoadRotateMatrixSinCos	128	mat/LoadRotateMatrixSinCos.c	30
 0X11B500	LoadRotateMatrixRad	112	mat/LoadRotateMatrixRad.cpp	2
@@ -36,7 +35,6 @@ address	name	size	file	score
 0X12D220	GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR	696	lookat/GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR.cpp	81
 0X12D508	GetActbankRotationGoal	848	new_12d508/GetActbankRotationGoal.c	190
 0X12E120	func_0012E120	208	alo-missile/fun_0012e120.cpp	4
-0X12F2A8	CAseg_LoadFromBrx	744	aseg/CAseg_LoadFromBrx.cpp	6
 0X1300B8	PredictAsegEffect	976	aseg/PredictAsegEffect.cpp	19
 0X1337D0	FreeSwPoxa	616	sensor-bbmark/FreeSwPoxa.cpp	9
 0X134DA8	UpdateBentley	1184	bbmark-blend/UpdateBentley.c	236
@@ -125,7 +123,6 @@ address	name	size	file	score
 0X173588	FInScreenBox	136	new_1715f0/FInScreenBox.c	32
 0X173610	FFindSurfaceAlongUp	344	new_1715f0/FFindSurfaceAlongUp.cpp	15
 0X173768	func_00173768	448	new_1715f0/fun_00173768.c	117
-0X173D18	func_00173D18	352	new_1715f0/fun_00173d18.cpp	2
 0X176BE8	GoalBrain_FHandleMessage	2608	new_1715f0/GoalBrain_FHandleMessage.cpp	31
 0X177F78	GoalFollowCrv_Steer	2688	new_1715f0/GoalFollowCrv_Steer.c	639
 0X178EE0	GoalFollowCrvAnim_Update	744	hide-puffer/GoalFollowCrvAnim_Update.c	191
@@ -139,7 +136,6 @@ address	name	size	file	score
 0X17CB80	PresetPuffcAccel__FP5PUFFCf	384	puffer_17cb80/PresetPuffcAccel__FP5PUFFCf.cpp	46
 0X17CF10	func_0017CF10	328	new_17cd00/fun_0017cf10.cpp	4
 0X17D608	func_0017D608	192	new_17cd00/fun_0017d608.cpp	6
-0X17D6C8	GoalGoto_Update	480	new_17cd00/GoalGoto_Update.cpp	2
 0X17DA28	GoalGoto_Replan	656	new_17cd00/GoalGoto_Replan.cpp	75
 0X17DE50	func_0017DE50	656	new_17dd70/fun_0017de50.cpp	5
 0X17E0E0	func_0017E0E0	408	new_17dd70/fun_0017e0e0.c	93
@@ -346,7 +342,6 @@ address	name	size	file	score
 0X2057E8	func_002057E8	296	step-rwm/fun_002057e8.cpp	51
 0X205910	func_00205910	1016	step-rwm/fun_00205910.c	287
 0X205EB8	InitGuard	584	step-rwm/InitGuard.cpp	56
-0X206900	UpdateGuardSensor	1096	step-rwm/UpdateGuardSensor.cpp	24
 0X207690	RenderStepguardSelf	784	step-rwm/RenderStepguardSelf.cpp	110
 0X20B868	PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL	624	steprun/PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL.cpp	5
 0X20BD88	LoadJumpAnim	504	steprun-stream/LoadJumpAnim.cpp	4

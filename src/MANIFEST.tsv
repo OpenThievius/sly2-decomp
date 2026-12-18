@@ -884,14 +884,15 @@ address	name	size	file	whole_file	symbol	layer
 0X118510	CreateSharedSlotheaps_118510	308	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CreateSharedSlotheaps_118510	platform
 0X118648	func_00118648	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118648	platform
 0X118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	636	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PruneBsp__FP3BSPP6VECTORfPP3BSP	engine
-0X118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	220	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	engine
-0X119090	PcgtPointInCbsp	340	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PcgtPointInCbsp	engine
-0X1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	284	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	CloneBspc	engine
-0X119308	BuildPlane	132	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	BuildPlane	engine
-0X1193C0	SetPlane	12	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	SetPlane	engine
-0X1193D8	TransformPlane	176	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	TransformPlane	engine
-0X119488	bsp__static_initialization_and_destruction_0	308	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	bsp__static_initialization_and_destruction_0	engine
-0X1195C0	func_001195C0	32	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	func_001195C0	engine
+0X118D08	bevy_physics_point_118d08	672	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	bevy_physics_point_118d08	engine
+0X118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	220	bsp/PcgtPointInCbspQuick_file.cpp	bsp/PcgtPointInCbspQuick_file.cpp	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	engine
+0X119090	PcgtPointInCbsp	340	bsp/PcgtPointInCbspQuick_file.cpp	bsp/PcgtPointInCbspQuick_file.cpp	PcgtPointInCbsp	engine
+0X1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	284	bsp/PcgtPointInCbspQuick_file.cpp	bsp/PcgtPointInCbspQuick_file.cpp	CloneBspc	engine
+0X119308	BuildPlane	132	bsp/PcgtPointInCbspQuick_file.cpp	bsp/PcgtPointInCbspQuick_file.cpp	BuildPlane	engine
+0X1193C0	SetPlane	12	bsp/PcgtPointInCbspQuick_file.cpp	bsp/PcgtPointInCbspQuick_file.cpp	SetPlane	engine
+0X1193D8	TransformPlane	176	bsp/PcgtPointInCbspQuick_file.cpp	bsp/PcgtPointInCbspQuick_file.cpp	TransformPlane	engine
+0X119488	bsp__static_initialization_and_destruction_0	308	bsp/PcgtPointInCbspQuick_file.cpp	bsp/PcgtPointInCbspQuick_file.cpp	bsp__static_initialization_and_destruction_0	engine
+0X1195C0	func_001195C0	32	bsp/PcgtPointInCbspQuick_file.cpp	bsp/PcgtPointInCbspQuick_file.cpp	func_001195C0	engine
 0X1195E0	CroutDecomp__FiPfT1	792	crout/CroutSolve_file.cpp	crout/CroutSolve_file.cpp	CroutDecomp	engine
 0X1198F8	CroutSolve__FiPfN21	364	crout/CroutSolve_file.cpp	crout/CroutSolve_file.cpp	CroutSolve__FiPfN21	engine
 0X119A68	StaticInitSlotheaps_119a68	308	crout/CroutSolve_file.cpp	crout/CroutSolve_file.cpp	StaticInitSlotheaps_119a68	engine
@@ -1360,6 +1361,7 @@ address	name	size	file	whole_file	symbol	layer
 0X12F0F0	StaticInitSlotheaps_12f0f0	308	proxy-aseg/proxy_aseg_12f0f0.c	proxy-aseg/proxy_aseg_12f0f0.c	StaticInitSlotheaps_12f0f0	game
 0X12F228	StaticInitSlotheaps_12f0f0_thunk	32	proxy-aseg/proxy_aseg_12f0f0.c	proxy-aseg/proxy_aseg_12f0f0.c	StaticInitSlotheaps_12f0f0_thunk	game
 0X12F248	InitAseg__FP4ASEG	96	aseg/InitAseg__FP4ASEG.cpp			game
+0X12F2A8	CAseg_LoadFromBrx	740	aseg/CAseg_LoadFromBrx.cpp			game
 0X12F590	LoadAsegEventsFromBrx	812	aseg/LoadAsegEventsFromBrx.cpp			game
 0X12F8C0	PostAsegLoadCallback	48	aseg/PostAsegLoadCallback.cpp			game
 0X12F8F0	PostAsegLoad	72	aseg/PostAsegLoad.cpp			game
@@ -2454,6 +2456,7 @@ address	name	size	file	whole_file	symbol	layer
 0X173928	func_00173928	240	new_1715f0/fun_00173928.cpp			game
 0X173A18	PosSpawnerFocus	80	new_1715f0/PosSpawnerFocus.cpp			game
 0X173A68	func_00173A68	688	new_1715f0/fun_00173a68.cpp			game
+0X173D18	func_00173D18	352	new_1715f0/fun_00173d18.cpp			game
 0X173E78	func_00173E78	160	new_1715f0/fun_00173e78.cpp			game
 0X174490	func_00174490	552	new_1715f0/new_1715f0_174490.cpp	new_1715f0/new_1715f0_174490.cpp	func_00174490	game
 0X1746B8	func_001746B8	132	new_1715f0/new_1715f0_174490.cpp	new_1715f0/new_1715f0_174490.cpp	func_001746B8	game
@@ -2597,6 +2600,7 @@ address	name	size	file	whole_file	symbol	layer
 0X17D3B0	GoalGoto_Activate	84	new_17cd00/GoalGoto_Activate.c			engine
 0X17D408	GoalGoto_Deactivate	72	new_17cd00/GoalGoto_Deactivate.c			engine
 0X17D450	GoalGoto_SetState	436	new_17cd00/GoalGoto_SetState.cpp			engine
+0X17D6C8	GoalGoto_Update	476	new_17cd00/GoalGoto_Update.cpp			engine
 0X17D8A8	func_0017D8A8	380	new_17cd00/fun_0017d8a8.cpp			engine
 0X17DCB8	GoalGoto_FArrived	64	new_17cd00/GoalGoto_FArrived.c			engine
 0X17DCF8	GoalGoto_FBlocked	60	new_17cd00/GoalGoto_FBlocked.cpp			engine
@@ -4698,6 +4702,7 @@ address	name	size	file	whole_file	symbol	layer
 0X206748	OnGuardRemove	216	step-rwm/OnGuardRemove.cpp			game
 0X206820	func_00206820	180	step-rwm/fun_00206820.cpp			game
 0X2068D8	func_002068D8	36	unsorted/fun_002068d8.c			game
+0X206900	UpdateGuardSensor	1092	step-rwm/UpdateGuardSensor.cpp			game
 0X206D48	FIsGuardSpecialClass	104	step-rwm/FIsGuardSpecialClass.cpp			game
 0X206DB0	func_00206DB0	156	step-rwm/fun_00206db0.cpp			game
 0X206E50	func_00206E50	92	step-rwm/fun_00206e50.cpp			game
