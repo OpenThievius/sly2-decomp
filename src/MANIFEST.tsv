@@ -2456,6 +2456,7 @@ address	name	size	file	whole_file	symbol	layer
 0X173928	func_00173928	240	new_1715f0/fun_00173928.cpp			game
 0X173A18	PosSpawnerFocus	80	new_1715f0/PosSpawnerFocus.cpp			game
 0X173A68	func_00173A68	688	new_1715f0/fun_00173a68.cpp			game
+0X173D18	func_00173D18	352	new_1715f0/fun_00173d18.cpp			game
 0X173E78	func_00173E78	160	new_1715f0/fun_00173e78.cpp			game
 0X174490	func_00174490	552	new_1715f0/new_1715f0_174490.cpp	new_1715f0/new_1715f0_174490.cpp	func_00174490	game
 0X1746B8	func_001746B8	132	new_1715f0/new_1715f0_174490.cpp	new_1715f0/new_1715f0_174490.cpp	func_001746B8	game

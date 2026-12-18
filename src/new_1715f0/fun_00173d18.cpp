@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "sly2.h"

@@ -2456,6 +2456,7 @@ us_address	name	other_address	pair	score	addresses
 0x173928	func_00173928	0X1738B0	same	0	ok
 0x173A18	PosSpawnerFocus	0X1739A0	same	0	ok
 0x173A68	func_00173A68	0X1739F0	same	0	ok
+0x173D18	func_00173D18	0X173CA0	same	0	ok
 0x173E78	func_00173E78	0X173E00	same	0	ok
 0x174490	func_00174490	0X174418	same	0	ok
 0x1746B8	func_001746B8	0X174640	same	0	ok

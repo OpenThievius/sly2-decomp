@@ -123,7 +123,6 @@ address	name	size	file	score
 0X173588	FInScreenBox	136	new_1715f0/FInScreenBox.c	32
 0X173610	FFindSurfaceAlongUp	344	new_1715f0/FFindSurfaceAlongUp.cpp	15
 0X173768	func_00173768	448	new_1715f0/fun_00173768.c	117
-0X173D18	func_00173D18	352	new_1715f0/fun_00173d18.cpp	2
 0X176BE8	GoalBrain_FHandleMessage	2608	new_1715f0/GoalBrain_FHandleMessage.cpp	31
 0X177F78	GoalFollowCrv_Steer	2688	new_1715f0/GoalFollowCrv_Steer.c	639
 0X178EE0	GoalFollowCrvAnim_Update	744	hide-puffer/GoalFollowCrvAnim_Update.c	191

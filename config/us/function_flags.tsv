@@ -2,3 +2,4 @@ address	flags	note
 0x1DDB08	-fno-expensive-optimizations	9 to 8
 0x13AC18	-fno-gcse	9 to 8
 0x206900	-fno-strength-reduce	90 to ?
+0x173D18	-mvu0-use-vf0-vf2	2 to 0: the flag reads its number only after a vf prefix, so -mvu0-use-vf0-15 means 31; vf2 lowers the loop threshold so the second loop pass hoists %hi(g_2dded0) after s2=0 (source:recon-compiler gcc/loop.c, config/mips/mips.c; wave M 2026-12-18)
