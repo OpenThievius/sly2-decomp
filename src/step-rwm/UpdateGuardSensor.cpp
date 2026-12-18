@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
@@ -83,21 +84,17 @@ extern "C" void UpdateGuardSensor(SENSORGUARD *guard)
         qsort(acand, count, sizeof(SENSEDCAND), func_002068D8);
         guard->psensor->count -= guard->csensed;
         guard->csensed = 0;
-        if (count > 0) {
-            SENSEDCAND *cand = acand;
-            do {
-                if (AddGuardSensedObject(guard, cand->other, cand->group) != 0) {
-                    int sensed = cand->sensed;
-                    guard->csensed++;
-                    if (sensed != -1) {
-                        SENSORENTRY *last = &guard->psensor->entries[guard->psensor->count - 1];
-                        last->sensed = sensed;
-                        last->time = cand->time;
-                    }
+        for (int icand = 0; icand < count; icand++) {
+            SENSEDCAND *cand = &acand[icand];
+            if (AddGuardSensedObject(guard, cand->other, cand->group) != 0) {
+                int sensed = cand->sensed;
+                guard->csensed++;
+                if (sensed != -1) {
+                    SENSORENTRY *last = &guard->psensor->entries[guard->psensor->count - 1];
+                    last->sensed = sensed;
+                    last->time = cand->time;
                 }
-                count--;
-                cand++;
-            } while (count != 0);
+            }
         }
     }
     func_00153DE0(guard->psensor);

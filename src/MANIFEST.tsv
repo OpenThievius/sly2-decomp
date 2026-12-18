@@ -4702,6 +4702,7 @@ address	name	size	file	whole_file	symbol	layer
 0X206748	OnGuardRemove	216	step-rwm/OnGuardRemove.cpp			game
 0X206820	func_00206820	180	step-rwm/fun_00206820.cpp			game
 0X2068D8	func_002068D8	36	unsorted/fun_002068d8.c			game
+0X206900	UpdateGuardSensor	1092	step-rwm/UpdateGuardSensor.cpp			game
 0X206D48	FIsGuardSpecialClass	104	step-rwm/FIsGuardSpecialClass.cpp			game
 0X206DB0	func_00206DB0	156	step-rwm/fun_00206db0.cpp			game
 0X206E50	func_00206E50	92	step-rwm/fun_00206e50.cpp			game

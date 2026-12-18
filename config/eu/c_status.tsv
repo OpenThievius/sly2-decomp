@@ -4702,6 +4702,7 @@ us_address	name	other_address	pair	score	addresses
 0x206748	OnGuardRemove	0X206F08	same	0	ok
 0x206820	func_00206820	0X206FE0	identical	0	ok
 0x2068D8	func_002068D8	0X207098	identical	0	ok
+0x206900	UpdateGuardSensor	0X2070C0	same	0	ok
 0x206D48	FIsGuardSpecialClass	0X207508	same	0	ok
 0x206DB0	func_00206DB0	0X207570	same	0	ok
 0x206E50	func_00206E50	0X207610	same	0	ok
