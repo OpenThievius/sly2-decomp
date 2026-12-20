@@ -3469,6 +3469,7 @@ us_address	name	other_address	pair	score	addresses
 0x1BC9F0	FObstacleContainsPos	0X1BCC58	same	0	ok
 0x1BCAC0	func_001BCAC0	0X1BCD28	same	0	ok
 0x1BCF18	FFindCrvSInPathzone	0X1BD180	same	0	ok
+0x1BD040	Obstacle_AddToPathzone	0X1BD2A8	same	0	ok
 0x1BD1E0	Obstacle_RemoveFromPathzone	0X1BD448	same	0	ok
 0x1BD218	ObstacleGroup_Dissolve	0X1BD480	same	0	ok
 0x1BD310	PobstacleFindEdgeBlocker	0X1BD578	same	0	ok
@@ -5604,6 +5605,7 @@ us_address	name	other_address	pair	score	addresses
 0x2417A0	func_002417A0	0X242160	same	0	ok
 0x2417F0	func_002417F0	0X2421B0	same	0	ok
 0x241830	func_00241830	0X2421F0	same	0	ok
+0x2418D0	func_002418D0	0X242290	same	0	ok
 0x241A30	func_00241A30	0X2423F0	same	0	ok
 0x241B18	func_00241B18	0X2424D8	same	0	ok
 0x241BB8	func_00241BB8	0X242578	same	0	ok

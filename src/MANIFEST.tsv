@@ -3469,6 +3469,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1BC9F0	FObstacleContainsPos	204	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	FObstacleContainsPos	game
 0X1BCAC0	func_001BCAC0	540	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	func_001BCAC0	game
 0X1BCF18	FFindCrvSInPathzone	292	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	FFindCrvSInPathzone	game
+0X1BD040	Obstacle_AddToPathzone	412	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	Obstacle_AddToPathzone	game
 0X1BD1E0	Obstacle_RemoveFromPathzone	56	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	Obstacle_RemoveFromPathzone	game
 0X1BD218	ObstacleGroup_Dissolve	244	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	ObstacleGroup_Dissolve	game
 0X1BD310	PobstacleFindEdgeBlocker	240	mpeg-memcard/Obstacle_Init_file.cpp	mpeg-memcard/Obstacle_Init_file.cpp	PobstacleFindEdgeBlocker	game
@@ -5604,6 +5605,7 @@ address	name	size	file	whole_file	symbol	layer
 0X2417A0	func_002417A0	72	sdk/fun_002417a0.cpp			platform
 0X2417F0	func_002417F0	56	sdk/fun_002417f0.cpp			platform
 0X241830	func_00241830	152	sdk/fun_00241830.c			platform
+0X2418D0	func_002418D0	160	unsorted/fun_002418d0.cpp			platform
 0X241A30	func_00241A30	228	sdk/fun_00241a30.c			platform
 0X241B18	func_00241B18	160	sdk/fun_00241b18.c			platform
 0X241BB8	func_00241BB8	84	sdk/fun_00241bb8.c			platform
