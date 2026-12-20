@@ -535,3 +535,19 @@ Measured against a control on the same source; each line names the function, the
   off 0: 0x228E50 11 to 9 (vf2), 0x16EA80 16 to 14 (vf2), 0x21C888 21 to 20 (vf4). The flag helps where retail's loop threshold differs, which
   was two functions in this set of 300; do not sweep it again without a new reason.
 
+## Callee return types and a wider option sweep (2026-12-18 to 20)
+
+- **A callee's true return type** (a lever, not a negative). A callee declared `void` whose retail body returns a value changes the allocation
+  around the call. `iSignalSema` is a syscall wrapper (`addiu v1,-0x43; syscall; jr ra`): declared `int`, 0x2418D0 goes 3 to 0 after a worker had
+  stopped at 3 with every CD state word volatile (all 128 volatile combinations stay at 3). `CStackFrame_Construct` ends `move v0,s0`, it returns
+  `this`: declared `void *` as matched sources already do, 0x1BD040 goes 7 to 0. Flipping every `void` callee declaration in 172 near-miss drafts
+  (607 variants): 7 improve, 489 unchanged, 101 worse, 1 reaches 0. `mutate.py flip_callee_return` now also covers plain declarations and
+  `void *`. Check each hit in the callee's code; the rewrite cannot tell whether it returns a value.
+- **Measured negative: 26 more compiler options.** `-fforce-addr`, `-fforce-mem`, `-fno-defer-pop`, `-fcaller-saves`, `-fno-function-cse`,
+  `-fthread-jumps`, `-fno-thread-jumps`, `-fno-regmove`, `-fno-expensive-optimizations`, `-fno-cse-skip-blocks`, `-fno-branch-count-reg`,
+  `-freduce-all-givs`, `-fschedule-insns`, `-fno-strict-aliasing`, `-fstrict-aliasing`, `-fno-optimize-register-move`, `-fno-sched-interblock`,
+  `-fno-sched-spec`, `-fsched-spec-load`, `-finline-functions`, `-fno-keep-static-consts`, `-fno-argument-alias`, `-fno-common`,
+  `-fno-guess-branch-probability`, `-fno-loop-optimize`, `-fno-peephole2`, each on the best source of 179 near misses (1 to 30 words), and every
+  pair of the ones that ever change a score on those at 9 words or less (3,024 compiles): no new zero. Singles improve 0x1EEE00 9 to 3
+  (`-fstrict-aliasing`), 0x228E50 7 to 2 and 0x16EA80 16 to 14 (`-fforce-addr`); the permuter run under the same option does not move them.
+
