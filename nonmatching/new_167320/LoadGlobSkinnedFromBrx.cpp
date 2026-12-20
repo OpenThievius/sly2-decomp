@@ -1,103 +1,101 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
-#include "bis.h"
-struct CM;
-struct FGFN;
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "bislayout.h"
 #include "alloc.h"
-struct GLOB { char pad0[1]; signed char cweight; char pad2[0xA]; int base; };
-struct ENTRY { int n0; int n4; int n8; char pad[0x50 - 0xC]; };
-struct GLOBI { char pad0[0x18]; ENTRY *aentry; };
-struct DESC { unsigned short w[8]; unsigned short aweight[4]; };
-struct L {
-    char vifs[0x30];
-    int frame0;
-    char pad44[0xC];
-    ALLOCREQ req;
-    char pad58[8];
-    struct { int w0; unsigned pqwStart; int w8; unsigned pqwCur; char pad10[0x20]; } gifs;
-    int frame1;
-    struct FGFN *pfgfn;
-    struct DESC *pdesc;
-    int dmaOut;
+#include "vifs.h"
+#include "gifs.h"
+#include "glob.h"
+#include "cm.h"
+
+/* the per-pass unpack descriptor LoadGlobSkinnedFromBrx fills (0x18 bytes, cleared first) */
+/* the stack frame mark of the stack allocator: an out-of-line constructor (0x1AE478) and destructor (0x1AE4A0) */
+class CStackFrame {
+public:
+    CStackFrame();
+    ~CStackFrame();
 };
+
+struct DESC { unsigned short w[8]; unsigned short aweight[4]; };
+
 extern "C" {
-void __4VIFS(void *);
-void __4GIFS(void *);
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
-void AllocStack__4DMASi(void *, int);
-void AddDmaCnt__4DMAS(void *);
-void Reset__4DMAS(void *);
+void AllocStack__4DMASi(DMAS *, int);
+void AddDmaCnt__4DMAS(DMAS *);
+void Reset__4DMAS(DMAS *);
 void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
-void UnpackHelper__4VIFS3UPKiiPiPPUi(void *, int, int, int, int, void *);
+void UnpackHelper__4VIFS3UPKiiPiPPUi(VIFS *, int, int, int, int *, void *);
 void BuildCmFgfn__FP2CMfP4FGFN(CM *, float, FGFN *);
-void AddPrimPack__4GIFSiiUl(void *, int, int, unsigned long);
-void PackAD__4GIFSll(void *, long, long);
-void PackRGBA__4GIFSUi(void *, unsigned);
-void PackXYZF__4GIFSiiii(void *, int, int, int, int);
-void EndPrim__4GIFSi(void *, int);
-void AddVifUnpack__4VIFS3UPKiPvi(void *, int, int, void *, int);
-void VIFS_AddVifUnpackFromStream(void *, int, int, CBinaryInputStream *, int);
-void AddVifStrow__4VIFSP2QW(void *, void *);
-void AddVifStmask__4VIFSUi(void *, int);
-void AddVifMscal__4VIFSPv(void *, void *);
-void EndDmaCnt__4DMAS(void *);
-void AddDmaRet__4DMAS(void *);
-void DMAS_DetachCopyPermanent(void *, void *, void *, void *);
-void func_001699E8(void *, GLOB *, GLOBI *, int, int, int, int, int, CBinaryInputStream *);
-extern CM B_002DDF40;
+void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
+void PackAD__4GIFSll(GIFS *, s64, s64);
+void PackRGBA__4GIFSUi(GIFS *, unsigned);
+void PackXYZF__4GIFSiiii(GIFS *, int, int, int, int);
+void EndPrim__4GIFSi(GIFS *, int);
+void AddVifUnpack__4VIFS3UPKiPvi(VIFS *, int, int, void *, int);
+void VIFS_AddVifUnpackFromStream(VIFS *, int, int, CBinaryInputStream *, int);
+void AddVifStrow__4VIFSP2QW(VIFS *, void *);
+void AddVifStmask__4VIFSUi(VIFS *, int);
+void AddVifMscal__4VIFSPv(VIFS *, void *);
+void EndDmaCnt__4DMAS(DMAS *);
+void AddDmaRet__4DMAS(DMAS *);
+void DMAS_DetachCopyPermanent(DMAS *, void *, void *, void *);
+void func_001699E8(void *, GLOBREC *, GLOBINFO *, int, int, int, int, int, CBinaryInputStream *);
 extern char B_002DEB60[];
-extern unsigned g_2deb50;
-extern int D_002BE540[2][6];
+extern int D_002BE540[];
+extern int D_002BE558[];
 extern char VU1_START_0[];
 extern char D_00000738[];
 extern char D_000007F0[];
 }
+extern s32 g_2deb50;
+
 static inline void *PvAllocSwClear(ALLOCREQ *preq, int cb)
 {
     preq->cb = cb;
     preq->cbAlign = 0x10;
     return PvAllocSwClearImpl__Fi(preq);
 }
-extern "C" void LoadGlobSkinnedFromBrx(void *pv, GLOB *pglob, GLOBI *pglobi, float *pr, int arg4, int arg5, CBinaryInputStream *pbis)
+
+extern "C" void LoadGlobSkinnedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglobi, float *pr, int arg4, int arg5, CBinaryInputStream *pbis)
 {
-    L l;
+    VIFS vifs;
+    CStackFrame frame;
+    ALLOCREQ req;
+    FGFN *pfgfn;
+    DESC *pdescOut;
+    int dmaOut;
     int count = 0;
-    __4VIFS(l.vifs);
-    CStackFrame_Construct(&l.frame0);
-    AllocStack__4DMASi(l.vifs, 0x2000);
-    AddDmaCnt__4DMAS(l.vifs);
-    UnpackHelper__4VIFS3UPKiiPiPPUi(l.vifs, 0xC, 1, 9, 0, &l.pfgfn);
-    BuildCmFgfn__FP2CMfP4FGFN(&B_002DDF40, *pr, l.pfgfn);
+    AllocStack__4DMASi(&vifs, 0x2000);
+    AddDmaCnt__4DMAS(&vifs);
+    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xC, 1, 9, 0, &pfgfn);
+    BuildCmFgfn__FP2CMfP4FGFN(&B_002DDF40, *pr, pfgfn);
     pglob->cweight = pbis->U8Read();
-    pglobi->aentry = (ENTRY *)PvAllocSwClear(&l.req, pglob->cweight * sizeof(ENTRY));
+    pglobi->aweight = (GLOBWEIGHT *)PvAllocSwClear(&req, pglob->cweight * sizeof(GLOBWEIGHT));
     for (; count < pglob->cweight; count++) {
-        ENTRY *pentry = &pglobi->aentry[count];
-        pentry->n0 = pbis->S32Read();
-        pentry->n8 = pbis->S16Read();
+        GLOBWEIGHT *pweight = &pglobi->aweight[count];
+        pweight->field_0x0 = pbis->S32Read();
+        pweight->field_0x8 = pbis->S16Read();
     }
     int base = 0x22;
-    __4GIFS(&l.gifs);
-    AllocStack__4DMASi(&l.gifs, 8);
-    AddPrimPack__4GIFSiiUl(&l.gifs, 0, 2, 0x1E);
-    PackAD__4GIFSll(&l.gifs, 0x42, 0x44);
-    PackRGBA__4GIFSUi(&l.gifs, g_2deb50);
-    EndPrim__4GIFSi(&l.gifs, 1);
-    AddVifUnpack__4VIFS3UPKiPvi(l.vifs, 0xC, (l.gifs.pqwCur - l.gifs.pqwStart) >> 4, (void *)l.gifs.pqwStart, 0xD);
-    Reset__4DMAS(&l.gifs);
-    AddPrimPack__4GIFSiiUl(&l.gifs, 0xC1, 3, 0x44E);
-    PackAD__4GIFSll(&l.gifs, 0x47, 0x73001);
-    PackXYZF__4GIFSiiii(&l.gifs, 0, 0, 0, 0);
-    PackXYZF__4GIFSiiii(&l.gifs, 0, 0, 0, 0);
-    EndPrim__4GIFSi(&l.gifs, 0);
-    AddPrimPack__4GIFSiiUl(&l.gifs, 1, 3, 0x44E);
-    PackAD__4GIFSll(&l.gifs, 0x47, 0x72001);
-    PackXYZF__4GIFSiiii(&l.gifs, 0, 0, 0, 0);
-    PackXYZF__4GIFSiiii(&l.gifs, 0, 0, 0, 0);
-    EndPrim__4GIFSi(&l.gifs, 1);
-    AddVifUnpack__4VIFS3UPKiPvi(l.vifs, 0xC, 2, (void *)l.gifs.pqwStart, 0x12);
-    AddVifUnpack__4VIFS3UPKiPvi(l.vifs, 0xC, 2, (void *)(l.gifs.pqwStart + 0x40), 0x16);
-    AddVifUnpack__4VIFS3UPKiPvi(l.vifs, 0xC, 2, (void *)l.gifs.pqwStart, 0x1A);
-    AddVifUnpack__4VIFS3UPKiPvi(l.vifs, 0xC, 2, (void *)(l.gifs.pqwStart + 0x40), 0x1E);
+    GIFS gifs;
+    AllocStack__4DMASi(&gifs, 8);
+    AddPrimPack__4GIFSiiUl(&gifs, 0, 2, 0x1E);
+    PackAD__4GIFSll(&gifs, 0x42, 0x44);
+    PackRGBA__4GIFSUi(&gifs, g_2deb50);
+    EndPrim__4GIFSi(&gifs, 1);
+    AddVifUnpack__4VIFS3UPKiPvi(&vifs, 0xC, ((u32)gifs.pbCur - (u32)gifs.pbBase) >> 4, gifs.pbBase, 0xD);
+    Reset__4DMAS(&gifs);
+    AddPrimPack__4GIFSiiUl(&gifs, 0xC1, 3, 0x44E);
+    PackAD__4GIFSll(&gifs, 0x47, 0x73001);
+    PackXYZF__4GIFSiiii(&gifs, 0, 0, 0, 0);
+    PackXYZF__4GIFSiiii(&gifs, 0, 0, 0, 0);
+    EndPrim__4GIFSi(&gifs, 0);
+    AddPrimPack__4GIFSiiUl(&gifs, 1, 3, 0x44E);
+    PackAD__4GIFSll(&gifs, 0x47, 0x72001);
+    PackXYZF__4GIFSiiii(&gifs, 0, 0, 0, 0);
+    PackXYZF__4GIFSiiii(&gifs, 0, 0, 0, 0);
+    EndPrim__4GIFSi(&gifs, 1);
+    AddVifUnpack__4VIFS3UPKiPvi(&vifs, 0xC, 2, gifs.pbBase, 0x12);
+    AddVifUnpack__4VIFS3UPKiPvi(&vifs, 0xC, 2, gifs.pbBase + 0x40, 0x16);
+    AddVifUnpack__4VIFS3UPKiPvi(&vifs, 0xC, 2, gifs.pbBase, 0x1A);
+    AddVifUnpack__4VIFS3UPKiPvi(&vifs, 0xC, 2, gifs.pbBase + 0x40, 0x1E);
     if (pglob->cweight != 0) {
         pglob->base = base;
         base = pglob->cweight * 4 + 0x22;
@@ -106,56 +104,55 @@ extern "C" void LoadGlobSkinnedFromBrx(void *pv, GLOB *pglob, GLOBI *pglobi, flo
     int cpass = pbis->S16Read();
     if (cpass > 0) {
         do {
-            CStackFrame_Construct(&l.frame1);
-            UnpackHelper__4VIFS3UPKiiPiPPUi(l.vifs, 0xD, 3, 0xA, 0, &l.pdesc);
-            memset(l.pdesc, 0, 0x18);
+            CStackFrame framePass;
+            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xD, 3, 0xA, 0, &pdescOut);
+            memset(pdescOut, 0, 0x18);
+            DESC *pdesc = pdescOut;
             switch (index) {
             case 0:
-                l.pdesc->w[0] |= 1;
+                pdesc->w[0] |= 1;
                 break;
             case 1:
-                l.pdesc->w[0] |= 2;
+                pdesc->w[0] |= 2;
                 break;
             }
             int cursor = base;
-            l.pdesc->w[1] = cursor;
+            pdescOut->w[1] = cursor;
             int cvtx = pbis->U8Read();
-            VIFS_AddVifUnpackFromStream(l.vifs, 8, cvtx, pbis, cursor);
-            l.pdesc->w[4] = cursor;
+            VIFS_AddVifUnpackFromStream(&vifs, 8, cvtx, pbis, cursor);
+            pdescOut->w[4] = cursor;
             cursor += cvtx;
-            l.pdesc->w[5] = cursor;
+            pdescOut->w[5] = cursor;
             if (pglob->cweight != 0) {
                 int slot;
                 int nweights = pbis->U8Read();
                 for (slot = 0; slot < nweights; slot++)
-                    l.pdesc->aweight[slot] = pglob->base + pbis->U8Read() * 4;
+                    pdescOut->aweight[slot] = pglob->base + pbis->U8Read() * 4;
                 for (; slot < 4; slot++)
-                    l.pdesc->aweight[slot] = l.pdesc->aweight[0];
+                    pdescOut->aweight[slot] = pdescOut->aweight[0];
                 if (nweights < 4) {
-                    AddVifStrow__4VIFSP2QW(l.vifs, B_002DEB60);
-                    AddVifStmask__4VIFSUi(l.vifs, D_002BE540[0][nweights]);
+                    AddVifStrow__4VIFSP2QW(&vifs, B_002DEB60);
+                    AddVifStmask__4VIFSUi(&vifs, D_002BE540[nweights]);
                 }
-                VIFS_AddVifUnpackFromStream(l.vifs, D_002BE540[1][nweights], cvtx, pbis, cursor);
-                l.pdesc->w[2] = cursor;
+                VIFS_AddVifUnpackFromStream(&vifs, D_002BE558[nweights], cvtx, pbis, cursor);
+                pdescOut->w[2] = cursor;
                 cursor += cvtx;
                 if (nweights < 4)
-                    AddVifStmask__4VIFSUi(l.vifs, 0);
+                    AddVifStmask__4VIFSUi(&vifs, 0);
             }
             int cnormal = pbis->U8Read();
-            VIFS_AddVifUnpackFromStream(l.vifs, 0xE, cnormal, pbis, cursor);
-            l.pdesc->w[6] = cursor;
+            VIFS_AddVifUnpackFromStream(&vifs, 0xE, cnormal, pbis, cursor);
+            pdescOut->w[6] = cursor;
             cursor += cnormal;
-            l.pdesc->w[7] = cursor;
-            AddVifMscal__4VIFSPv(l.vifs, VU1_START_0);
-            AddVifMscal__4VIFSPv(l.vifs, D_00000738);
-            AddVifMscal__4VIFSPv(l.vifs, D_000007F0);
-            CStackFrame_Destructor(&l.frame1, 2);
+            pdescOut->w[7] = cursor;
+            AddVifMscal__4VIFSPv(&vifs, VU1_START_0);
+            AddVifMscal__4VIFSPv(&vifs, D_00000738);
+            AddVifMscal__4VIFSPv(&vifs, D_000007F0);
             index++;
         } while (index < cpass);
     }
-    EndDmaCnt__4DMAS(l.vifs);
-    AddDmaRet__4DMAS(l.vifs);
-    DMAS_DetachCopyPermanent(l.vifs, (char *)pglob + 0x10, &l.dmaOut, (char *)pglobi + 0x10);
+    EndDmaCnt__4DMAS(&vifs);
+    AddDmaRet__4DMAS(&vifs);
+    DMAS_DetachCopyPermanent(&vifs, &pglob->dma, &dmaOut, &pglobi->dma);
     func_001699E8(pv, pglob, pglobi, arg4, arg5, 0, 0, 0, pbis);
-    CStackFrame_Destructor(&l.frame0, 2);
 }

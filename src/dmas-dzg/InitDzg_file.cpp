@@ -11,6 +11,7 @@
 #include "dzg.h"
 #include "xp.h"
 #include "vu0inline.h"
+#include "ps2inline.h"
 
 extern "C" DZG *func_0011A550(DZG *, int);
 
@@ -59,7 +60,69 @@ extern "C" void AppendDzgDz__FP3DZGP2DZ(DZG *pdzg, DZ *pdz, XPARG *pxparg)
     pdzg->cdz++;
 }
 
-INCLUDE_ASM(0X158728);
+extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+
+typedef void (*Visit)(char *, char *, char *, int, int);
+
+typedef void (*Evaluate)(char *, char *, QW, QW *);
+
+extern "C" void FillDzgDz(DZG *pdzg, s32 arg1, DZ *pdz, sptr group)
+{
+    char *pgroup = (char *)group;
+    ALLOCREQ request;
+    QW pair[2];
+    char *pnodes = *(char **)(pgroup + 0x50);
+    char *ppnode = pnodes + 8;
+    int slot;
+    for (slot = 0; slot < 2; slot++, ppnode += 0x40) {
+        char *pnode = *(char **)ppnode;
+        if (pnode != 0) {
+            char *pvtable = *(char **)(pnode + 0xC);
+            ((Visit)*(void **)(pvtable + 0x224))(pnode + *(short *)(pvtable + 0x220), (char *)pdz, pgroup, arg1, slot);
+        }
+    }
+    request.cb = pdzg->cxp * 0x10;
+    request.cbAlign = 0x10;
+    QW *pdifference = (QW *)PvAllocStackImpl__Fi(&request);
+    *(QW **)(pgroup + 0x54) = pdifference;
+    for (int index = 0; index < pdzg->cxp; index++) {
+        char *pentry = *(char **)((char *)pdzg->axp + index * 4);
+        QW *pnext = pdifference + 1;
+        QW *pout = pair;
+        for (slot = 1; slot >= 0; pout++, slot--, pentry += 0x40) {
+            char *pnode = *(char **)(pentry + 8);
+            if (pnode == 0) {
+                ((int *)pout)[2] = 0;
+                ((int *)pout)[1] = 0;
+                ((int *)pout)[0] = 0;
+            } else if (pnode == *(char **)(pnodes + 8)) {
+                char *pvtable = *(char **)(pnode + 0xC);
+                ((Evaluate)*(void **)(pvtable + 0x22C))(pnode + *(short *)(pvtable + 0x228), pgroup, *(QW *)(pentry + 0x10), pout);
+            } else if (pnode == *(char **)(pnodes + 0x48)) {
+                char *pvtable = *(char **)(pnode + 0xC);
+                ((Evaluate)*(void **)(pvtable + 0x22C))(pnode + *(short *)(pvtable + 0x228), pgroup + 0x20, *(QW *)(pentry + 0x10), pout);
+            } else {
+                ((int *)pout)[2] = 0;
+                ((int *)pout)[1] = 0;
+                ((int *)pout)[0] = 0;
+            }
+        }
+        QW *pstore = pdifference; // steered: the store-address copy gives retail's s7/s8 order; honest best 7
+        pdifference = pnext;
+        *pstore = VectorSub(pair[0], pair[1]);
+    }
+    request.cb = pdzg->cdz * 4;
+    request.cbAlign = 0x10;
+    float *pdistance = (float *)PvAllocStackImpl__Fi(&request);
+    pdz->row = pdistance;
+    for (int index = 0; index < pdzg->cdz; index++) {
+        char *precord = (char *)pdzg->axpd + index * 0x60;
+        char *pnode = *(char **)(precord + 0x50);
+        QW direction = *(QW *)(precord + 0x40);
+        QW difference = ((QW *)*(char **)(pgroup + 0x54))[*(int *)(pnode + 0xA8)];
+        *(u32 *)pdistance++ = VectorWordX(DotProduct(direction, difference));
+    }
+}
 
 extern "C" {
 sptr func_00158958(DZG *pdzg, sptr address) {

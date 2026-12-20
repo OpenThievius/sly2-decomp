@@ -9,6 +9,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "xf.h"
+#include "sw.h"
 
 extern "C" float atan2f(float, float);
 
@@ -46,7 +47,40 @@ QW PosJtHangGrip(JT *pjt)
     return ScaleAddX(position, direction, radiusVector);
 }
 
-INCLUDE_ASM(0X190D10);
+extern "C" QW ConvertXfVec(int, XF *, QW);
+
+extern "C" void SolveIkLimb(SLY *, void *);
+
+extern "C" void __as__6VECTORG9VU_VECTOR(void *, QW);
+
+QW PosJtHangGrip(JT *);
+
+MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
+
+extern SW B_003DD490;
+
+extern "C" void func_00190D10(SLY *self)
+{
+    QW grip = PosJtHangGrip(self);
+    QW sum = VectorAdd(grip, self->posHangOffset);
+    void *part = self->apartHide[1];
+    QW world = PosLoWorld(part);
+    XF *pinA = self->field_0x19C4;
+    QW diff = VectorSub(sum, world);
+    QW off = ConvertXfVec(0, pinA->pxfParent, diff);
+    XF *pin = self->field_0x19C4;
+    QW newpos = VectorAdd(pin->mat.row[3], off);
+    __as__6VECTORG9VU_VECTOR(&pin->mat.row[3], newpos);
+    ((float *)&pin->mat)[15] = 1.0f;
+    int gen = B_003DD490.generation + 1;
+    B_003DD490.generation = gen;
+    self->field_0x19C4->generation = gen;
+    XF *pinB = self->field_0x19C4;
+    MATRIX4 result = pinB->pxfParent->matWorld * pinB->mat;
+    pinB->matWorld = result;
+    SolveIkLimb(self, self->field_0x19CC->pxfSource);
+    self->UpdateXfWorldHierarchy();
+}
 
 INCLUDE_ASM(0X190E18);
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
@@ -44,11 +45,12 @@ void GoalAnimLeap_Update(GOAL_17AC90 *self) {
     int old;
     do {
         old = self->state;
+        s64 state = old;
         switch (old) {
         case 0:
         case 1: {
             PLAYER *player = ((PLAYER *)self->pstep);
-            if (old != 1 || player->f208 == 0) {
+            if (state != 1 || player->f208 == 0) {
                 OBJ1C *obj = player->holder58->obj;
                 if (obj != self->anchor || obj->value < g_2dded0) {
                     GoalAnimLeap_SetState(self, 2);
@@ -80,8 +82,7 @@ void GoalAnimLeap_Update(GOAL_17AC90 *self) {
             leap.target.g[2] += D_FLT_002BE6C8;
             QW target = leap.target.q;
             QW toTarget = VectorSub(target, PosLoWorld(((PLAYER *)self->pstep)));
-            VectorHolder scale = VectorHolderFromMemory(clock[1]); // retail: lw $s0,4($s0); qmtc2.ni $s0
-            leap.result.q = ScaleByReciprocalX(toTarget, scale.m_q);
+            leap.result.q = ScaleByReciprocalX(toTarget, VectorHolderFromMemory(clock[1]).m_q);
             if (self->state == 4) {
                 if (leap.pos.g[2] < leap.target.g[2] || D_FLT_002BE6CC < clock[0] - self->since) {
                     GoalAnimLeap_SetState(self, 5);

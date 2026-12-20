@@ -57,7 +57,7 @@ struct CPLCY {
     virtual void Destruct() CPHOST_CPLCY_DESTRUCT                      /* 1: CPLCY_Destruct */
     virtual void Activate(SO *pso, void *pv) CPHOST_CPLCY_ACTIVATE     /* 2: ActivateCplcy; RevokeCmPolicy passes the new first record's object and data */
     virtual void Deactivate(SO *pso, void *pv) CPHOST_CPLCY_DEACTIVATE   /* 3: DeactivateCplcy; RevokeCmPolicy passes the old first record's */
-    virtual void Set() CPHOST_CPLCY_SET                           /* 4: SetCplcy */
+    virtual void Set(void *pv) CPHOST_CPLCY_SET                   /* 4: SetCplcy; SetCmPolicy passes the new record's data */
     virtual void Revoke(void *pv) CPHOST_CPLCY_REVOKE                /* 5: RevokeCplcy; RevokeCmPolicy passes each revoked record's data */
     virtual void Update(CPDEFI *pcpdefi, JOY *pjoy) CPHOST_CPLCY_UPDATE /* 6: UpdateCplcy; UpdateCmLast passes the focus's CPDEFI (or 0) and a
                                                      controller: B_002DFC00 or B_002E0D00 by g_2dfbc0 (both JOYs, joy.h) */

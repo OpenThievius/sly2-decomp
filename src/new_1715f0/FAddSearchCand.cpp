@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "vu0inline.h"
 
@@ -23,11 +24,12 @@ extern const char RO_002A53C8[];
 int FAddSearchCand(Owner_172798 *self)
 {
     float parts[3];
-    QW source = self->source;
     QW target = self->target;
+    QW source = self->source;
     QW delta = VectorSub(target, source);
     DecomposeSphere(delta, &parts[0], &parts[1], &parts[2]);
-    if (FCheckLm__FP2LMf(RO_002A53C0, parts[2]) == 0)
+    float third = parts[2];
+    if (FCheckLm__FP2LMf(RO_002A53C0, third) == 0)
         return 0;
     if (FCheckLm__FP2LMf(RO_002A53C8, parts[1]) == 0)
         return 0;
