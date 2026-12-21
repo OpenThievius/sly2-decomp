@@ -551,3 +551,20 @@ Measured against a control on the same source; each line names the function, the
   pair of the ones that ever change a score on those at 9 words or less (3,024 compiles): no new zero. Singles improve 0x1EEE00 9 to 3
   (`-fstrict-aliasing`), 0x228E50 7 to 2 and 0x16EA80 16 to 14 (`-fforce-addr`); the permuter run under the same option does not move them.
 
+## Wave Q levers (2026-12-21): seven near misses landed
+
+Fifteen Opus workers, one near miss each, about 40 compiles each. Seven landed (0x190E18, 0x18E1E0, 0x1903B8, 0x20C7E0, 0x1A7050, 0x14DA08,
+0x122F00). Six of the starting drafts that "scored 2 to 12" were hand-written inline asm: their scores did not count, and the real starting
+points were the honest drafts under `nonmatching/` (scores 16 to 48).
+
+- **Product rows stored as computed** (`vu0-product-rows-stored-as-computed`): four functions, 19 or 25 to 0.
+- **`DotProduct(v, v)` for `SquaredLength(v)`** (`vu0-dotproduct-for-squaredlength`): two functions.
+- **A global's address before a branch**: pass the global to an inline helper by pointer (0x18E1E0).
+- **A product copied twice**: retail stores a row to two stack matrices before the next row's load; write two per-row assignments, not a
+  by-value return (0x122F00, 0x1903B8).
+- **Unread aggregate beside a scalar `QW`**: retail spills the same vector in a register and in a typed array; keep both (0x1903B8).
+- **Held, each needs a ruling:** 0x22C8C0 (0 with a `sw` of lane 0 helper), 0x11E4B0 (0 with a float-typed `qmfc2` helper `LaneXInGeneralRegister`),
+  0x1D6848 (0 with reference parameters: `const QW &` overloads of `VectorSub` and `DotProduct` would be the honest form). 0x1F42E0 ends at 2,
+  0x1F46D8 at 6 (reload slot order), 0x13AC18 at 12, 0x17AA78 at 33, 0x186930 at 29 (a VU0 allocation tie; its `ConvertXfVec` takes
+  `pxfLower->pxfParent`, not `pxfUpper`).
+
