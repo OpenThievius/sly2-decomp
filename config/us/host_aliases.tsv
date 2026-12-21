@@ -340,6 +340,7 @@ address	symbol	base	class	arguments	unique
 0X1CE9C0	AddRipRef__FP3RIP	AddRipRef		P3RIP	1
 0X1CEA88	TouchRip__FP3RIPi	TouchRip		P3RIPi	1
 0X1CEAA8	ForceRipFade__FP3RIPf	ForceRipFade		P3RIPf	1
+0X1CF0A0	ProjectRipTransform__FP3RIPf	ProjectRipTransform		P3RIPf	1
 0X1CF268	UpdateRip__FP3RIPf	UpdateRip		P3RIPf	1
 0X1CF338	FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3	FRenderRipPosMat		P3RIPP2CMP6VECTORP7MATRIX3	1
 0X1CF618	RenderFlying__FP6FLYINGP2CM	RenderFlying		P6FLYINGP2CM	1

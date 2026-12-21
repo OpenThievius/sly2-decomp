@@ -13,6 +13,9 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "alloc.h"
+#include "lsg.h"
+#include "alo.h"
 
 struct Obj {
     u8 unknown_0x0[0xC];
@@ -140,7 +143,48 @@ extern "C" void *bevy_player_p7_damage_1a23f8(JTZAP *pzap, int *out)
 
 INCLUDE_ASM(0X1A2460);
 
-INCLUDE_ASM(0X1A2788);
+extern QW g_2a2dd0;
+
+extern "C" QW PosLoWorld(void *);
+
+extern "C" void *CStackFrame_Construct(void *);
+
+extern "C" void CStackFrame_Destructor(void *, int);
+
+extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+
+extern "C" int CpartCollectAlo(ALO *, int (*)(void *, void *), void *, void *);
+
+extern "C" int ClsgClipEdgeToObjects(QW, QW, int, void *, int, LSG *);
+
+extern "C" int func_00229D60(void *, void *);
+
+int FFindWaterSurface(JT *pjt, ALO *pwater, QW *pposSurface)
+{
+    struct { QW zero; float posTo[4]; float posFrom[4]; LSG alsg[0x10]; char frame[0x10]; ALLOCREQ req; } l;
+    l.zero = g_2a2dd0;
+    QW pos = PosLoWorld(pjt);
+    float dzFrom = pjt->field_0x109C;
+    char *pframe = l.frame;
+    QW difference = VectorSub(pos, l.zero);
+    *(QW *)l.posFrom = difference;
+    *(QW *)l.posTo = difference;
+    l.posTo[2] += pjt->field_0x1098;
+    l.posFrom[2] += dzFrom;
+    CStackFrame_Construct(pframe);
+    ALLOCREQ *preq = &l.req;
+    preq->cb = pwater->cgeom << 2;
+    preq->cbAlign = 0x10;
+    void *apart = PvAllocStackImpl__Fi(preq);
+    int cpart = CpartCollectAlo(pwater, func_00229D60, 0, apart);
+    if (!ClsgClipEdgeToObjects(*(QW *)l.posFrom, *(QW *)l.posTo, cpart, apart, 0x10, l.alsg)) {
+        CStackFrame_Destructor(pframe, 2);
+        return 0;
+    }
+    *pposSurface = VectorAdd(l.alsg[0].apos[0], l.zero);
+    CStackFrame_Destructor(pframe, 2);
+    return 1;
+}
 
 union QF { QW q; float f[4]; };
 

@@ -18,8 +18,8 @@ extern "C" POSTPAIR *func_00155868(GOALPOSTRUN *goal)
             QW b = PosLoWorld(post->ploB);
             QW offsetA = VectorSub(a, target);
             QW offsetB = VectorSub(b, target);
-            QW lengthA = SquaredLength(offsetA);
-            QW lengthB = SquaredLength(offsetB);
+            QW lengthA = DotProduct(offsetA, offsetA);
+            QW lengthB = DotProduct(offsetB, offsetB);
             QW rootA = SqrtX(lengthA);
             QW rootB = SqrtX(lengthB);
             float da = LaneX(rootA);

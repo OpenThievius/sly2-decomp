@@ -88,17 +88,16 @@ INCLUDE_ASM(0X11B828);
 
 INCLUDE_ASM(0X11B830);
 
-extern "C" void BuildRotateVectorsMatrix(MATRIX3Q *, QW, QW);
+extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 
 /* Builds the rotation that keeps the forward axis (row 2 of mat) and puts the world up (g_2a2dc0) on it; writes it to out (a scratch
    copy when out is null). With outRelative, also writes the rows of mat carried through that rotation. */
 void TiltMatUpright(MATRIX3 *mat, MATRIX3 *out, MATRIX3 *outRelative)
 {
     MATRIX3Q discarded;
-    MATRIX3Q upright;
     MATRIX3Q *destination = out ? (MATRIX3Q *)out : &discarded;
     MATRIX3Q *source = (MATRIX3Q *)mat;
-    BuildRotateVectorsMatrix(&upright, source->row[2], g_2a2dc0);
+    MATRIX3Q upright = BuildRotateVectorsMatrix(source->row[2], g_2a2dc0);
     QW rightAxis = upright.row[0];
     destination->row[0] = rightAxis;
     QW upAxis = upright.row[1];
@@ -122,7 +121,45 @@ void TiltMatUpright(MATRIX3 *mat, MATRIX3 *out, MATRIX3 *outRelative)
 
 INCLUDE_ASM(0X11BA00);
 
-INCLUDE_ASM(0X11BA08);
+// Draft: builds the rotation taking vec1 onto vec2 (axis = normalised vec1 x vec2, or a perpendicular of vec1
+// when they are parallel; cos = clamp(vec1.vec2 / (|vec1||vec2|), +-1), sin = sqrt(1 - cos^2)); identity when
+// either vector is shorter than 0.0001. Returns pmat.
+extern "C" QW GetPerpendicularVector(QW);
+
+extern "C" void LoadRotateMatrixSinCos(MATRIX3 *, QW, QW, QW);
+
+extern "C" float GLimitAbs__Fff(float, float);
+
+union VU_SCALE { QW q; VECTOR v; };
+
+extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW vec1, QW vec2) return __ret
+{
+    VU_SCALE scale;
+    MATRIX3 mat;
+    QW len1 = SqrtX(SquaredLength(vec1));
+    QW len2 = SqrtX(SquaredLength(vec2));
+    if (LaneXMoved(len1) < 0.0001f || LaneXInGeneralRegister(len2) < 0.0001f) {
+        memset((&__ret), 0, sizeof(MATRIX3Q));
+        ((MATRIX3 *)&__ret)->mat[2][2] = 1.0f;
+        ((MATRIX3 *)&__ret)->mat[1][1] = 1.0f;
+        ((MATRIX3 *)&__ret)->mat[0][0] = 1.0f;
+        return;
+    }
+    QW axis = CrossProduct(vec1, vec2);
+    QW lenAxis = SqrtX(SquaredLength(axis));
+    if (LaneXMoved(lenAxis) > 1e-8f)
+        axis = ScaleByReciprocalX(axis, lenAxis);
+    else
+        axis = GetPerpendicularVector(vec1);
+    scale.q = QuadFromFloat(LaneXMoved(DotProduct(vec1, vec2)) / (LaneXMoved(len1) * LaneXMoved(len2)));
+    scale.q = QuadFromFloat(GLimitAbs__Fff(LaneX(scale.q), 1.0f));
+    QW cosine = scale.q;
+    float gCos = LaneX(cosine);
+    scale.q = QuadFromFloat(Sqrt(1.0f - gCos * gCos));
+    LoadRotateMatrixSinCos(&mat, scale.q, cosine, axis);
+    memcpy((&__ret), &mat, sizeof(MATRIX3));
+    return;
+}
 
 INCLUDE_ASM(0X11BC00);
 

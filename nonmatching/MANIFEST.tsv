@@ -7,7 +7,6 @@ address	name	size	file	score
 0X11B480	LoadRotateMatrixSinCos	128	mat/LoadRotateMatrixSinCos.c	30
 0X11B500	LoadRotateMatrixRad	112	mat/LoadRotateMatrixRad.cpp	2
 0X11B830	BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3	264	mat/BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3.c	63
-0X11BA08	BuildRotateVectorsMatrix	504	mat/BuildRotateVectorsMatrix.cpp	22
 0X11C128	__ml__FRC7MATRIX4G8VU_FLOAT	64	mat/__ml__FRC7MATRIX4G8VU_FLOAT.c	14
 0X11C168	__ml__FRC7MATRIX4T0	64	mat/__ml__FRC7MATRIX4T0.c	15
 0X11C318	InvertMatrix4Affine	184	mat/InvertMatrix4Affine.c	45
@@ -82,7 +81,6 @@ address	name	size	file	score
 0X153760	GMeanRhythmScore	160	rip-game/GMeanRhythmScore.cpp	16
 0X1545F0	FSensorSightBlocked	384	new_154180/FSensorSightBlocked.cpp	32
 0X154770	func_00154770	408	new_154180/fun_00154770.cpp	64
-0X155868	func_00155868	328	crv-lo/fun_00155868.cpp	21
 0X155FB0	PosAimAtPlayer	992	crv-lo/PosAimAtPlayer.c	214
 0X156918	FHitFxCoversPos	160	lo_156918/FHitFxCoversPos.c	33
 0X156FE8	FHitFxSensorReaches	192	new_1569b8/FHitFxSensorReaches.c	39
@@ -152,7 +150,6 @@ address	name	size	file	score
 0X189618	UpdateJtBalance	1576	joy-jt/UpdateJtBalance.c	322
 0X189C40	RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG	648	jt_189c40/RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG.c	158
 0X189EC8	FMatchJtXmg	512	jt_189c40/FMatchJtXmg.c	107
-0X18A4E8	GetAttachCpdefi	992	jt-alo/GetAttachCpdefi.cpp	50
 0X18A8C8	UpdateJtStateTransitions	2552	jt-alo/UpdateJtStateTransitions.c	445
 0X18BCE0	bevy_player_p5_states_18bce0	896	jt-alo/bevy_player_p5_states_18bce0.cpp	7
 0X18C250	SetJtState	4784	jt-alo/SetJtState.cpp	87
@@ -182,7 +179,6 @@ address	name	size	file	score
 0X1A19A0	ZapTakeDamage	1480	new_1a1148/ZapTakeDamage.c	368
 0X1A2230	ZapFInvulnerable	296	ub-light/ZapFInvulnerable.cpp	6
 0X1A2460	UpdateJtWater	808	ub-light/UpdateJtWater.cpp	27
-0X1A2788	FFindWaterSurface	296	ub-light/FFindWaterSurface.cpp	8
 0X1A3D00	AddLightToSw	392	light-stepguard/AddLightToSw.cpp	37
 0X1A3F78	FindSwLights	736	light-stepguard/FindSwLights.cpp	74
 0X1A4258	func_001A4258	544	light-stepguard/fun_001a4258.cpp	113
@@ -203,7 +199,6 @@ address	name	size	file	score
 0X1ADC40	func_001ADC40	432	memcard-memory/fun_001adc40.cpp	42
 0X1AFFC0	CycleOptionItem	184	smartguard-ac/CycleOptionItem.cpp	15
 0X1B1160	SteerSlotSoAlongCrv	456	ac-rog/SteerSlotSoAlongCrv.c	107
-0X1B20B8	PresetGroundmissAccel	312	new_1b20b8/PresetGroundmissAccel.c	74
 0X1B2228	FireSplmiss__FP7SPLMISSP3ALOP6VECTOR	368	missile_1b2228/FireSplmiss__FP7SPLMISSP3ALOP6VECTOR.cpp	30
 0X1B6CC0	func_001B6CC0	232	mpeg-memcard/fun_001b6cc0.cpp	2
 0X1B70A0	FMurrayTryGrabGuard	528	mpeg-memcard/FMurrayTryGrabGuard.c	83
@@ -244,7 +239,6 @@ address	name	size	file	score
 0X1CEFC8	FIsZeroV__FP6VECTOR	72	alo_1cefc8/FIsZeroV__FP6VECTOR.c	15
 0X1CF010	FIsZeroW__FP6VECTOR	72	alo_1cefc8/FIsZeroW__FP6VECTOR.c	16
 0X1CF058	FIsZeroDv__FP6VECTOR	72	alo_1cefc8/FIsZeroDv__FP6VECTOR.c	15
-0X1CF0A0	ProjectRipTransform__FP3RIPf	456	rip_1cf0a0/ProjectRipTransform__FP3RIPf.cpp	74
 0X1CF6B0	CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK	696	rip_1cf0a0/CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK.cpp	38
 0X1CFC88	RenderOrbit__FP5ORBITP2CM	80	rip_1cf0a0/RenderOrbit__FP5ORBITP2CM.c	19
 0X1CFE88	ProjectMatchTransform__FP5MATCHf	432	rip_1cf0a0/ProjectMatchTransform__FP5MATCHf.cpp	91
@@ -317,9 +311,7 @@ address	name	size	file	score
 0X2048C8	bevy_physics_motor_2048c8	512	new_204250/bevy_physics_motor_2048c8.cpp	18
 0X204AC8	AddStepCustomXps	408	new_204250/AddStepCustomXps.c	79
 0X205008	func_00205008	728	step-rwm/fun_00205008.c	184
-0X2052E0	func_002052E0	344	step-rwm/fun_002052e0.cpp	33
 0X205670	func_00205670	376	step-rwm/fun_00205670.cpp	59
-0X2057E8	func_002057E8	296	step-rwm/fun_002057e8.cpp	51
 0X205910	func_00205910	1016	step-rwm/fun_00205910.c	287
 0X205EB8	InitGuard	584	step-rwm/InitGuard.cpp	56
 0X207690	RenderStepguardSelf	784	step-rwm/RenderStepguardSelf.cpp	110

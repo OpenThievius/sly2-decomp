@@ -12,6 +12,9 @@
 #include "so.h"
 #include "asega.h"
 #include "bomb.h"
+#include "phys.h"
+#include "clock.h"
+#include "ps2inline.h"
 
 /* The bomb family (classes our names): BOMB is bomb.h's; MISSILE, ROV and TARMISS follow the chain InitMissile -> InitBomb, InitRov
    and InitTarmiss -> InitMissile. */
@@ -134,7 +137,39 @@ void InitRov__FP3ROV(ROV *rov)
     rov->fActbank = 0;
 }
 
-INCLUDE_ASM(0X1B20B8);
+struct SMP {
+    f32 svFast;
+    f32 svSlow;
+    f32 dtFast;
+};
+
+/* the ground-hugging missile: PresetGroundmissAccel steers its speed toward svTrack */
+struct GROUNDMISS : MISSILE {
+    /* 0x270 */ f32 svTrack;     /* PresetGroundmissAccel: the speed GSmooth moves the velocity's length toward */
+    /* 0x274 */ f32 sdvTrackMax; /* PresetGroundmissAccel: the smoothing block's first value */
+};
+
+extern "C" float GSmooth__FfffP3SMPPf(float g, float gGoal, float dt, SMP *psmp, float *psv);
+
+extern "C" QW ApplyConstrLocal(void *, void *, QW);
+
+extern "C" void AddSoAcceleration(SO *, QW);
+
+extern "C" void PresetGroundmissAccel(GROUNDMISS *pgm)
+{
+    if (pgm->field_0x1E8 == 0) {
+        QW vel = pgm->GetVelocityVec();
+        float sv = LaneXInGeneralRegister(SqrtX(SquaredLength(vel)));
+        VectorHolder svHolder = VectorHolderFromFloat(sv);
+        QW dir = ScaleByReciprocalX(vel, svHolder.m_q);
+        SMP smp = {pgm->sdvTrackMax, 0.0f, 1.0f};
+        float svNew = GSmooth__FfffP3SMPPf(sv, pgm->svTrack, g_2dded0.dt, &smp, 0);
+        VectorHolder svNewHolder = VectorHolderFromFloat(svNew);
+        VectorHolder dtHolder = VectorHolderFromMemory(g_2dded0.dt);
+        QW dv = ScaleByReciprocalX(VectorSub(VectorScaleX(dir, svNewHolder.m_q), vel), dtHolder.m_q);
+        AddSoAcceleration(pgm, ApplyConstrLocal(&pgm->pphys->cnstrForce, pgm->pxfLinear, dv));
+    }
+}
 
 s32 InitMissile();                                  /* extern */
 

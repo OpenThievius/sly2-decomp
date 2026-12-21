@@ -1,13 +1,16 @@
-#include "cm.h"
+#include "clock.h"
 #include "sly2.h"
 #include "vu0inline.h"
-struct SO { char pad[0x1024]; void *pvCam; };
-struct CRV { char pad[0xE4]; int fClosed; char pad2[0x1BC - 0xE8]; int grfCrv; };
+#include "jt.h"
+#include "crv.h"
+#include "cm.h"
+#include "matrix3q.h"
+#include "pzo_hide.h"
+#include "slotso.h"
 struct SMOOTHED { char pad[0x10]; float g; };
 struct CAMHOLD { char pad[0x114]; SMOOTHED *psm; };
-struct SMP;
 struct ATTACH {
-    SO *pso;
+    JT *pso;
     int unk4;
     int state;
     char pad0C[0x14 - 0x0C];
@@ -23,24 +26,22 @@ struct ATTACH {
     CAMHOLD *pcam;
 };
 union VU_SCALE { QW q; VECTOR v; };
-struct MATRIX { QW row0; QW row1; };
-extern float g_2dded4;
 extern SMP D_002BF348;
-extern "C" float RadYawSo(SO *);
+extern "C" float RadYawSo(JT *);
 extern "C" int FIsBasicDerivedFrom(void *, int);
 extern "C" float SMaxCrv(CRV *);
 extern "C" float SMinCrv(CRV *);
 extern "C" void GetPathPosFromS(CRV *, float, QW *, int);
-extern "C" QW PosLoWorld(SO *);
-extern "C" MATRIX *PmatLoWorld(SO *);
+extern "C" QW PosLoWorld(JT *);
+extern "C" MATRIX3Q *PmatLoWorld(JT *);
 float GSmooth(float, float, float, SMP *, float *);
 
-static inline float GClamp01(float g)
+static inline float GClamp(float g, float gMin, float gMax)
 {
-    if (g < 0.0f)
-        return 0.0f;
-    if (1.0f < g)
-        return 1.0f;
+    if (g < gMin)
+        return gMin;
+    if (gMax < g)
+        return gMax;
     return g;
 }
 
@@ -49,7 +50,7 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
     if (pattach->state != 0)
         return;
     pcpdefi->radHome = RadYawSo(pattach->pso);
-    if (pattach->pso->pvCam != pattach->pcam)
+    if (*(void **)((char *)pattach->pso + 0x1024) != pattach->pcam)
         return;
     pcpdefi->sAdjust = 0;
     int dir = pattach->dir;
@@ -61,17 +62,17 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
                 float s;
                 if (pattach->dir == 1) {
                     s = pattach->s + (pattach->speed * 125.0f) * pattach->speed;
-                    if (!pcrv->fClosed) {
+                    if (!pcrv->closed) {
                         float sMax = SMaxCrv(pcrv);
-                        if (pcrv->grfCrv & 2)
+                        if (((ATTACHCRV *)pcrv)->field_0x1BC & 2)
                             sMax += 100.0f;
                         s = s < sMax ? s : sMax;
                     }
                 } else {
                     s = pattach->s - (pattach->speed * 125.0f) * pattach->speed;
-                    if (!pcrv->fClosed) {
+                    if (!pcrv->closed) {
                         float sMin = SMinCrv(pcrv);
-                        if (pcrv->grfCrv & 1)
+                        if (((ATTACHCRV *)pcrv)->field_0x1BC & 1)
                             sMin -= 100.0f;
                         s = s > sMin ? s : sMin;
                     }
@@ -81,14 +82,16 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
             } else {
                 if (pattach->dir == 1) {
                     QW posBase = PosLoWorld(pattach->pso);
-                    VectorHolder scale = VectorHolderFromFloat((pattach->speed * 125.0f) * pattach->speed);
-                    MATRIX *pmat = PmatLoWorld(pattach->pso);
-                    *(QW *)&pattach->posTarget = VectorAdd(posBase, VectorScaleX(pmat->row1, scale.m_q));
+                    VU_SCALE scale;
+                    QW qscale = scale.q = VectorFromFloat((pattach->speed * 125.0f) * pattach->speed);
+                    MATRIX3Q *pmat = PmatLoWorld(pattach->pso);
+                    *(QW *)&pattach->posTarget = VectorAdd(posBase, VectorScaleX(pmat->row[1], qscale));
                 } else {
                     QW posBase = PosLoWorld(pattach->pso);
-                    VectorHolder scale = VectorHolderFromFloat((pattach->speed * 125.0f) * pattach->speed);
-                    MATRIX *pmat = PmatLoWorld(pattach->pso);
-                    *(QW *)&pattach->posTarget = VectorSub(posBase, VectorScaleX(pmat->row1, scale.m_q));
+                    VU_SCALE scale;
+                    QW qscale = scale.q = VectorFromFloat((pattach->speed * 125.0f) * pattach->speed);
+                    MATRIX3Q *pmat = PmatLoWorld(pattach->pso);
+                    *(QW *)&pattach->posTarget = VectorSub(posBase, VectorScaleX(pmat->row[1], qscale));
                 }
                 pattach->posTarget.z += 50.0f;
             }
@@ -98,26 +101,30 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
         *(QW *)&pattach->posTarget = PosLoWorld(pattach->pso);
         pattach->posTarget.z += 50.0f;
         break;
+    case 3:
     default:
         break;
     }
-    if (FIsBasicDerivedFrom(pattach->pcrv, 0xC) && !pattach->pcrv->fClosed) {
+    if (FIsBasicDerivedFrom(pattach->pcrv, 0xC) && !pattach->pcrv->closed) {
         float sEdge = 30.0f;
         float sMax = SMaxCrv(pattach->pcrv) - sEdge;
-        float sRamp = (sMax - sEdge) * 0.5f;
-        sRamp = sRamp < 300.0f ? sRamp : 300.0f;
+        float sHalf = (sMax - sEdge) * 0.5f;
+        float sRamp = sHalf < 300.0f ? sHalf : 300.0f;
+        float sLo = sRamp + sEdge;
+        float sHi = sMax - sRamp;
         float s = pattach->s;
         float gTarget;
-        if (s < sRamp + sEdge) {
-            float t = GClamp01((sRamp + sEdge - s) / sRamp);
+        float t;
+        if (s < sLo) {
+            t = GClamp((sLo - s) / sRamp, 0.0f, 1.0f);
             gTarget = -t * t * 150.0f;
-        } else if (s > sMax - sRamp) {
-            float t = GClamp01((s - (sMax - sRamp)) / sRamp);
+        } else if (sHi < s) {
+            t = GClamp((s - sHi) / sRamp, 0.0f, 1.0f);
             gTarget = t * t * 150.0f;
         } else {
             gTarget = 0.0f;
         }
-        pattach->pcam->psm->g = GSmooth(pattach->pcam->psm->g, gTarget, g_2dded4, &D_002BF348, 0);
+        pattach->pcam->psm->g = GSmooth(pattach->pcam->psm->g, gTarget, g_2dded0.dt, &D_002BF348, 0);
     }
     switch (pattach->state) {
     case 0:
