@@ -21,8 +21,8 @@ extern "C" void LoadDirAnimSet(DIRANIMS *set, SO *scope)
 {
     if (set->loaded)
         return;
-    DIRANIMENTRY *entry = set->entries;
-    do {
+    for (u32 index = 0; index < 4; index++) {
+        DIRANIMENTRY *entry = &set->entries[index];
         ASEG *paseg = (ASEG *)PloFindSwObject_thunk(&B_003DD490, 4, (int)entry->paseg, scope);
         entry->paseg = paseg;
         if (paseg) {
@@ -34,8 +34,8 @@ extern "C" void LoadDirAnimSet(DIRANIMS *set, SO *scope)
             duration = VectorHolderFromMemory(paseg->tLength);
             QW direction = ScaleByReciprocalX(VectorSub(*(QW *)&end, *(QW *)&start), duration.m_q);
             entry->direction = direction;
-            *(u32 *)&entry->speed = VectorWordX(SqrtX(SquaredLength(direction)));
+            *(u32 *)&entry->speed = VectorWordX(SqrtX(DotProduct(direction, direction)));
         }
-    } while (++entry < set->entries + 4);
+    }
     set->loaded = 1;
 }

@@ -29,7 +29,6 @@ address	name	size	file	score
 0X122730	func_00122730	64	splice-bif_120f80/fun_00122730.c	14
 0X1227D0	func_001227D0	64	splice-bif_120f80/fun_001227d0.c	16
 0X122CE0	RefOpVectorRadianNormal	256	splice-bif_120f80/RefOpVectorRadianNormal.cpp	1
-0X122F00	RefOpMatrixInterpolateRotate	312	splice-bif_120f80/RefOpMatrixInterpolateRotate.cpp	42
 0X1242B8	func_001242B8	560	splice-bif-splice-eval/fun_001242b8.cpp	64
 0X125168	RefOpNearClipCenter	128	splice-bif-splice-eval/RefOpNearClipCenter.c	28
 0X12D220	GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR	696	lookat/GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR.cpp	81
@@ -64,7 +63,6 @@ address	name	size	file	score
 0X14A4D0	func_0014A4D0	1376	button-cd/fun_0014a4d0.c	383
 0X14C748	ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG	688	clip/ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG.cpp	120
 0X14CFE0	StaticInitClock	136	new_14cdb0/StaticInitClock.c	30
-0X14DA08	BuildFrustrum	360	cm_14d478/BuildFrustrum.cpp	17
 0X14DC58	UpdateCmMat4	936	cm_14d478/UpdateCmMat4.cpp	93
 0X14E1A8	SetCmLookAt	200	font-cm/SetCmLookAt.cpp	6
 0X14E6D0	SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR	152	cm_14e270/SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR.c	38
@@ -161,12 +159,9 @@ address	name	size	file	score
 0X18C250	SetJtState	4784	jt-alo/SetJtState.cpp	87
 0X18D760	FJtAllowsGadget	744	jt-alo/FJtAllowsGadget.cpp	67
 0X18DF60	UpdateJtRide	640	jt-alo/UpdateJtRide.c	155
-0X18E1E0	func_0018E1E0	336	jt-alo/fun_0018e1e0.cpp	44
 0X18E540	SetJtJtcs	2096	jt-alo/SetJtJtcs.cpp	156
 0X18F2B0	ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2	688	stepcane/ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2.cpp	40
-0X1903B8	PresetJtAccelHang__FP2JT	296	stephang/PresetJtAccelHang__FP2JT.c	73
 0X190520	UpdateJtActiveHang__FP2JTP3JOY	1728	stephang/UpdateJtActiveHang__FP2JTP3JOY.c	398
-0X190E18	UpdateJtHangPose	288	new_190c58/UpdateJtHangPose.cpp	25
 0X1911A8	UpdateAttachInput	2152	new_190c58/UpdateAttachInput.c	575
 0X192BD8	SetAttachSubstate	3304	new_190c58/SetAttachSubstate.cpp	81
 0X193A68	GetAttachRopeSlide	560	new_190c58/GetAttachRopeSlide.c	137
@@ -188,14 +183,13 @@ address	name	size	file	score
 0X1A19A0	ZapTakeDamage	1480	new_1a1148/ZapTakeDamage.c	368
 0X1A2230	ZapFInvulnerable	296	ub-light/ZapFInvulnerable.cpp	6
 0X1A2460	UpdateJtWater	808	ub-light/UpdateJtWater.cpp	27
-0X1A2788	FFindWaterSurface	296	ub-light/FFindWaterSurface.cpp	17
+0X1A2788	FFindWaterSurface	296	ub-light/FFindWaterSurface.cpp	8
 0X1A3D00	AddLightToSw	392	light-stepguard/AddLightToSw.cpp	37
 0X1A3F78	FindSwLights	736	light-stepguard/FindSwLights.cpp	74
 0X1A4258	func_001A4258	544	light-stepguard/fun_001a4258.cpp	113
 0X1A4478	func_001A4478	1632	light-stepguard/fun_001a4478.c	399
 0X1A6340	GetLoEulerDegrees	112	new_1a6290/GetLoEulerDegrees.c	22
 0X1A64E8	SetSoProperties	480	new_1a6290/SetSoProperties.cpp	50
-0X1A7050	ConvertLoMat	352	stepguard-sw/ConvertLoMat.cpp	25
 0X1A7630	func_001A7630	608	stepguard-sw/fun_001a7630.cpp	15
 0X1A7E60	RecalcSwXpPos	352	sw-mark/RecalcSwXpPos.cpp	20
 0X1A81F8	ClsgClipSoBspEdges	536	sw-mark/ClsgClipSoBspEdges.cpp	16
@@ -333,7 +327,6 @@ address	name	size	file	score
 0X207690	RenderStepguardSelf	784	step-rwm/RenderStepguardSelf.cpp	110
 0X20B868	PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL	624	steprun/PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL.cpp	5
 0X20BD88	LoadJumpAnim	504	steprun-stream/LoadJumpAnim.cpp	4
-0X20C7E0	LoadDirAnimSet	360	steprun-stream/LoadDirAnimSet.cpp	15
 0X20E890	ExecuteSwLoadRequest	1840	new_20e040/ExecuteSwLoadRequest.cpp	12
 0X215F40	CMovieText_ClineWrap	408	font-break/CMovieText_ClineWrap.cpp	5
 0X216750	CMovieText_DrawGlyphs	1008	font-break/CMovieText_DrawGlyphs.cpp	2

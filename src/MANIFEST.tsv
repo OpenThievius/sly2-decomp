@@ -1071,6 +1071,7 @@ address	name	size	file	whole_file	symbol	layer
 0X122DE0	RefOpMatrixTranspose	92	splice-bif/RefOpMatrixTranspose.cpp			engine
 0X122E40	RefOpMatrixInvert	92	splice-bif/RefOpMatrixInvert.cpp			engine
 0X122EA0	RefOpMatrixCalculateDmat	96	splice-bif/RefOpMatrixCalculateDmat.cpp			engine
+0X122F00	RefOpMatrixInterpolateRotate	312	splice-bif/RefOpMatrixInterpolateRotate.cpp			engine
 0X123038	RefOpMatrixDecomposeToTranslate	72	splice-bif/RefOpMatrixDecomposeToTranslate.cpp			engine
 0X123080	RefOpMatrixDecomposeToRotate	68	splice-bif/RefOpMatrixDecomposeToRotate.cpp			engine
 0X1230C8	RefOpMatrixDecomposeToEuler	76	splice-bif/RefOpMatrixDecomposeToEuler.cpp			engine
@@ -1899,6 +1900,7 @@ address	name	size	file	whole_file	symbol	layer
 0X14D8C0	SetResetFlag__FP2CM	24	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	SetResetFlag	game
 0X14D8D8	bevy_camera_cm_14d8d8	32	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	bevy_camera_cm_14d8d8	game
 0X14D8F8	CombineEyeLookAtProj	272	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	CombineEyeLookAtProj	game
+0X14DA08	BuildFrustrum	356	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	BuildFrustrum	game
 0X14DB70	RecalcCmFrustrum__FP2CM	228	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	RecalcCmFrustrum	game
 0X14E000	func_0014E000	120	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	func_0014E000	game
 0X14E078	func_0014E078	208	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	func_0014E078	game
@@ -2853,6 +2855,7 @@ address	name	size	file	whole_file	symbol	layer
 0X18DEE0	NSlyActionCategory	108	jt-alo/NSlyActionCategory.cpp			game
 0X18DF50	bevy_player_p13_18df50	8	jt-alo/bevy_player_p13_18df50.c			game
 0X18DF58	SetJtRideOffset	8	jt-alo/SetJtRideOffset.c			game
+0X18E1E0	func_0018E1E0	336	jt-alo/fun_0018e1e0.cpp			game
 0X18E330	UpdateAllGuardLightStates	108	jt-alo/UpdateAllGuardLightStates_file.cpp	jt-alo/UpdateAllGuardLightStates_file.cpp	UpdateAllGuardLightStates	game
 0X18E3A0	func_0018E3A0	68	jt-alo/UpdateAllGuardLightStates_file.cpp	jt-alo/UpdateAllGuardLightStates_file.cpp	func_0018E3A0	game
 0X18E3E8	func_0018E3E8	308	jt-alo/UpdateAllGuardLightStates_file.cpp	jt-alo/UpdateAllGuardLightStates_file.cpp	func_0018E3E8	game
@@ -2867,10 +2870,12 @@ address	name	size	file	whole_file	symbol	layer
 0X18F7B0	StaticInitSlotheaps_18f7b0	308	stepcane/ChooseJtSmashTarget_file.cpp	stepcane/ChooseJtSmashTarget_file.cpp	StaticInitSlotheaps_18f7b0	game
 0X18F8E8	func_0018F8E8	32	stepcane/ChooseJtSmashTarget_file.cpp	stepcane/ChooseJtSmashTarget_file.cpp	func_0018F8E8	game
 0X18F908	PostJtLoadSwing	76	stepcane-stephang/PostJtLoadSwing.cpp			game
+0X1903B8	PresetJtAccelHang__FP2JT	296	stephang/PresetJtAccelHang__FP2JT.cpp			game
 0X1904E0	AddJtHangBodyReaction	64	stephang/AddJtHangBodyReaction.cpp			game
 0X190BE0	GetJtHangHeading__FP2JTPf	120	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	GetJtHangHeading__FP2JTPf	game
 0X190C58	PosJtHangGrip	184	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	PosJtHangGrip	game
 0X190D10	func_00190D10	260	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	func_00190D10	game
+0X190E18	UpdateJtHangPose	288	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	UpdateJtHangPose	game
 0X190F38	StaticInitSlotheaps_190f38	308	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	StaticInitSlotheaps_190f38	game
 0X191070	StaticInitSlotheaps_190f38_thunk	32	stephang/GetJtHangHeading_file.cpp	stephang/GetJtHangHeading_file.cpp	StaticInitSlotheaps_190f38_thunk	game
 0X191090	InitAttach	100	new_190c58/InitAttach.cpp			game
@@ -3117,6 +3122,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1A6EF8	func_001A6EF8	8	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A6EF8	game
 0X1A6F00	ConvertAloPos	188	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	ConvertAloPos	game
 0X1A6FC0	bevy_camera_follow_track_heading_weight	144	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	bevy_camera_follow_track_heading_weight	game
+0X1A7050	ConvertLoMat	348	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	ConvertLoMat	game
 0X1A71B0	ConvertAloMat	288	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	ConvertAloMat	game
 0X1A72D0	ConvertMatPos	120	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	ConvertMatPos	game
 0X1A7348	ConvertAloVec	104	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	ConvertAloVec	game
@@ -4874,6 +4880,7 @@ address	name	size	file	whole_file	symbol	layer
 0X20C6F8	SetJumperTarget	104	steprun-stream/SetJumperTarget.cpp			game
 0X20C760	EndJumperFlight	120	steprun-stream/EndJumperFlight.cpp			game
 0X20C7D8	func_0020C7D8	8	steprun-stream/fun_0020c7d8.c			game
+0X20C7E0	LoadDirAnimSet	356	steprun-stream/LoadDirAnimSet.cpp			game
 0X20C948	StartDirAnim	184	steprun-stream/StartDirAnim.cpp			game
 0X20CA00	func_0020CA00	32	steprun-stream/fun_0020ca00.cpp			game
 0X20CA20	func_0020CA20	36	steprun-stream/fun_0020ca20.cpp			game

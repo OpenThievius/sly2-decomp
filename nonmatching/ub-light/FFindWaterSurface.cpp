@@ -7,7 +7,7 @@ struct ALO { char pad[0xE0]; int cpart; };
 extern QW g_2a2dd0;
 extern "C" {
 QW PosLoWorld(void *);
-void CStackFrame_Construct(void *);
+s32 CStackFrame_Construct(void *);
 void CStackFrame_Destructor(void *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 int CpartCollectAlo(ALO *, int (*)(void *, void *), void *, void *);
@@ -19,8 +19,8 @@ int FFindWaterSurface(JT *pjt, ALO *pwater, QW *pposSurface)
     struct { QW zero; float posTo[4]; float posFrom[4]; QW alsg[0x60]; char frame[0x10]; ALLOCREQ req; } l;
     l.zero = g_2a2dd0;
     QW pos = PosLoWorld(pjt);
-    char *pframe = l.frame;
     float zTop = pjt->zTop;
+    char *pframe = l.frame;
     QW difference = VectorSub(pos, l.zero);
     *(QW *)l.posTo = difference;
     *(QW *)l.posFrom = difference;

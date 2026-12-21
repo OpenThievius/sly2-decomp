@@ -1148,7 +1148,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x122DE0	RefOpMatrixTranspose	92	matched	splice-bif/RefOpMatrixTranspose.cpp	0				identical	engine
 0x122E40	RefOpMatrixInvert	92	matched	splice-bif/RefOpMatrixInvert.cpp	0				identical	engine
 0x122EA0	RefOpMatrixCalculateDmat	96	matched	splice-bif/RefOpMatrixCalculateDmat.cpp	0				identical	engine
-0x122F00	RefOpMatrixInterpolateRotate	312	draft	splice-bif_120f80/RefOpMatrixInterpolateRotate.cpp	42		vu			engine
+0x122F00	RefOpMatrixInterpolateRotate	312	matched	splice-bif/RefOpMatrixInterpolateRotate.cpp	0		vu		same	engine
 0x123038	RefOpMatrixDecomposeToTranslate	72	matched	splice-bif/RefOpMatrixDecomposeToTranslate.cpp	0				identical	engine
 0x123080	RefOpMatrixDecomposeToRotate	68	matched	splice-bif/RefOpMatrixDecomposeToRotate.cpp	0				identical	engine
 0x1230C8	RefOpMatrixDecomposeToEuler	76	matched	splice-bif/RefOpMatrixDecomposeToEuler.cpp	0				identical	engine
@@ -2026,7 +2026,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x14D8C0	SetResetFlag__FP2CM	24	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				identical	game
 0x14D8D8	bevy_camera_cm_14d8d8	32	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				identical	game
 0x14D8F8	CombineEyeLookAtProj	272	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
-0x14DA08	BuildFrustrum	360	draft	cm_14d478/BuildFrustrum.cpp	17		vu			game
+0x14DA08	BuildFrustrum	356	matched	new_14d1d0/new_14d1d0_14d470.cpp	0		vu		identical	game
 0x14DB70	RecalcCmFrustrum__FP2CM	228	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
 0x14DC58	UpdateCmMat4	936	wall	cm_14d478/UpdateCmMat4.cpp	93		vu	soft/tie		game
 0x14E000	func_0014E000	120	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				identical	game
@@ -3109,7 +3109,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x18DF50	bevy_player_p13_18df50	8	matched	jt-alo/bevy_player_p13_18df50.c	0				gap	game
 0x18DF58	SetJtRideOffset	8	matched	jt-alo/SetJtRideOffset.c	0				gap	game
 0x18DF60	UpdateJtRide	640	blocker	jt-alo/UpdateJtRide.c	155	vu				game
-0x18E1E0	func_0018E1E0	336	draft	jt-alo/fun_0018e1e0.cpp	44		vu			game
+0x18E1E0	func_0018E1E0	336	matched	jt-alo/fun_0018e1e0.cpp	0		vu		same	game
 0x18E330	UpdateAllGuardLightStates	108	matched	jt-alo/UpdateAllGuardLightStates_file.cpp	0				same	game
 0x18E3A0	func_0018E3A0	68	matched	jt-alo/UpdateAllGuardLightStates_file.cpp	0				gap	game
 0x18E3E8	func_0018E3E8	308	matched	jt-alo/UpdateAllGuardLightStates_file.cpp	0				same	game
@@ -3129,13 +3129,13 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x18F908	PostJtLoadSwing	76	matched	stepcane-stephang/PostJtLoadSwing.cpp	0				identical	game
 0x18F958	AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX	776	blocker			vu				game
 0x18FC60	CalculateJtHangAccel__FP2JT	1880	blocker			vu				game
-0x1903B8	PresetJtAccelHang__FP2JT	296	draft	stephang/PresetJtAccelHang__FP2JT.c	73		vu			game
+0x1903B8	PresetJtAccelHang__FP2JT	296	matched	stephang/PresetJtAccelHang__FP2JT.cpp	0		vu		same	game
 0x1904E0	AddJtHangBodyReaction	64	matched	stephang/AddJtHangBodyReaction.cpp	0				same	game
 0x190520	UpdateJtActiveHang__FP2JTP3JOY	1728	blocker	stephang/UpdateJtActiveHang__FP2JTP3JOY.c	398	vu				game
 0x190BE0	GetJtHangHeading__FP2JTPf	120	matched	stephang/GetJtHangHeading_file.cpp	0				same	game
 0x190C58	PosJtHangGrip	184	matched	stephang/GetJtHangHeading_file.cpp	0		vu		same	game
 0x190D10	func_00190D10	260	matched	stephang/GetJtHangHeading_file.cpp	0		vu		same	game
-0x190E18	UpdateJtHangPose	288	draft	new_190c58/UpdateJtHangPose.cpp	25		vu			game
+0x190E18	UpdateJtHangPose	288	matched	stephang/GetJtHangHeading_file.cpp	0		vu		same	game
 0x190F38	StaticInitSlotheaps_190f38	308	matched	stephang/GetJtHangHeading_file.cpp	0				same	game
 0x191070	StaticInitSlotheaps_190f38_thunk	32	matched	stephang/GetJtHangHeading_file.cpp	0				same	game
 0x191090	InitAttach	100	matched	new_190c58/InitAttach.cpp	0				same	game
@@ -3288,7 +3288,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1A23C0	bevy_player_p7_damage_1a23c0	56	matched	ub-light/ub_light_1a2358.cpp	0				identical	game
 0x1A23F8	bevy_player_p7_damage_1a23f8	100	matched	ub-light/ub_light_1a2358.cpp	0				same	game
 0x1A2460	UpdateJtWater	808	wall	ub-light/UpdateJtWater.cpp	27		mmi	soft/tie		game
-0x1A2788	FFindWaterSurface	296	draft	ub-light/FFindWaterSurface.cpp	17		vu			game
+0x1A2788	FFindWaterSurface	296	draft	ub-light/FFindWaterSurface.cpp	8		vu			game
 0x1A28B0	func_001A28B0	456	matched	ub-light/ub_light_1a2358.cpp	0		vu		same	game
 0x1A2A78	func_001A2A78	308	matched	ub-light/ub_light_1a2358.cpp	0				same	game
 0x1A2BB0	func_001A2BB0	32	matched	ub-light/ub_light_1a2358.cpp	0				same	game
@@ -3421,7 +3421,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1A6EF8	func_001A6EF8	8	matched	light-stepguard/light_stepguard_1a53e0.cpp	0				gap	game
 0x1A6F00	ConvertAloPos	188	matched	light-stepguard/light_stepguard_1a53e0.cpp	0		vu		identical	game
 0x1A6FC0	bevy_camera_follow_track_heading_weight	144	matched	light-stepguard/light_stepguard_1a53e0.cpp	0		vu		same	game
-0x1A7050	ConvertLoMat	352	draft	stepguard-sw/ConvertLoMat.cpp	25		vu			game
+0x1A7050	ConvertLoMat	348	matched	light-stepguard/light_stepguard_1a53e0.cpp	0		vu		same	game
 0x1A71B0	ConvertAloMat	288	matched	light-stepguard/light_stepguard_1a53e0.cpp	0				identical	game
 0x1A72D0	ConvertMatPos	120	matched	light-stepguard/light_stepguard_1a53e0.cpp	0		vu		identical	game
 0x1A7348	ConvertAloVec	104	matched	light-stepguard/light_stepguard_1a53e0.cpp	0		vu		identical	game
@@ -5353,7 +5353,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x20C6F8	SetJumperTarget	104	matched	steprun-stream/SetJumperTarget.cpp	0				same	game
 0x20C760	EndJumperFlight	120	matched	steprun-stream/EndJumperFlight.cpp	0				same	game
 0x20C7D8	func_0020C7D8	8	matched	steprun-stream/fun_0020c7d8.c	0				gap	game
-0x20C7E0	LoadDirAnimSet	360	draft	steprun-stream/LoadDirAnimSet.cpp	15		vu			game
+0x20C7E0	LoadDirAnimSet	356	matched	steprun-stream/LoadDirAnimSet.cpp	0		vu		same	game
 0x20C948	StartDirAnim	184	matched	steprun-stream/StartDirAnim.cpp	0				same	game
 0x20CA00	func_0020CA00	32	matched	steprun-stream/fun_0020ca00.cpp	0				same	game
 0x20CA20	func_0020CA20	36	matched	steprun-stream/fun_0020ca20.cpp	0				same	game

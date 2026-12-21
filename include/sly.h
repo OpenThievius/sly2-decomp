@@ -73,7 +73,9 @@ struct SLY : JT {
                                       StartNextSeqnodeRecord (AddJsgContext_file) sets it from a record argument after the class 0x35 test (two readers) */
     u8 unknown_0x18F4[0xC];
     /* 0x1900 */ struct HANGBODY *phangbody; /* AddJtHangBodyReaction (slot 105) */
-    u8 unknown_0x1904[0x2C];
+    u8 unknown_0x1904[0xC];
+    /* 0x1910 */ QW field_0x1910; /* PresetJtAccelHang passes it to AddSoAcceleration while the hang state runs */
+    u8 unknown_0x1920[0x10];
     /* 0x1930 */ QW accelHang;               /* AddJtHangBodyReaction: AddSoAcceleration's vector */
     /* 0x1940 */ QW accelAngularHang;        /* AddJtHangBodyReaction: AddSoAngularAcceleration's vector */
     u8 unknown_0x1950[0x10];
