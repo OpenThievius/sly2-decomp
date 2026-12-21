@@ -22,6 +22,14 @@ static inline QW VectorSub(QW first, QW second)
     return difference;
 }
 
+/* VectorSub of two operands read through references: the same vsub.xyzw. A reference takes the operand's address, so a vector parameter
+   gets its stack slot when it is declared and not at reload, in pseudo order (FCalculateMuzzleVelocity: retail has target at 0x30, origin
+   at 0x40; by value reload gave the reverse). Not for general use: a by-value operand is the default. Ruled 2026-12-21 */
+static inline QW VectorSubByReference(const QW &first, const QW &second)
+{
+    return VectorSub(first, second);
+}
+
 /* x*x + y*y + z*z in lane x. One helper, not four: vadday.x and vmaddz.x go through VU0's accumulator (ACC), which C cannot name, and
    vaddw.x builds the 1.0 the last step multiplies by (vf0 is 0,0,0,1). Retail: vmul.xyz r,v,v; vaddw.x one,vf0,vf0w; vadday.x ACC,r,ry;
    vmaddz.x r,one,rz. `v` is an input only: r is v's register when v dies there (BuildJtTargetList, CloneCloth), another one when v is
@@ -240,6 +248,12 @@ static inline QW DotProduct(QW first, QW second)
     return products;
 }
 
+/* DotProduct of two operands read through references: the same instructions, the operands' stack slots as for VectorSubByReference */
+static inline QW DotProductByReference(const QW &first, const QW &second)
+{
+    return DotProduct(first, second);
+}
+
 /* the cross product of two vectors in xyz: vopmula.xyz fills ACC, vopmsub.xyz reads it, so the pair stays in one asm (Obstacle_SetConvexHull,
    func_001F6C08). The second operand is read by both instructions */
 static inline QW CrossProduct(QW first, QW second)
@@ -315,6 +329,16 @@ static inline VectorHolder VectorHolderLoadWord(const u32 *word)
     VectorHolder holder;
     asm("lw %0, %1" : "=*r"(holder.m_q) : "m"(*word));
     return holder;
+}
+
+/* lane 0 (x) as a float held in a general register: qmfc2.ni only, the mtc1 left to GCC, the qmfc2 twin of LaneZInGeneralRegister and
+   LaneYInGeneralRegister (include/ps2inline.h). The float then lives in a general register through a compare and into a following
+   VectorHolderFromFloat without an mfc1 in between (RadBetweenVectors). Ruled 2026-12-21 */
+static inline float LaneXInGeneralRegister(QW v)
+{
+    float x;
+    asm("qmfc2.ni %0, %1" : "=r"(x) : "j"(v));
+    return x;
 }
 
 /* qmfc2.ni of a full quadword into a general register, for an sq or a por (retail: qmfc2.ni then sq); VectorWordX is the 32-bit form
@@ -415,6 +439,11 @@ static inline QW VectorSub(QW first, QW second)
     for (index = 0; index < 4; index++)
         a.lane[index] = a.lane[index] - b.lane[index];
     return HostQuadFromVector(a);
+}
+
+static inline QW VectorSubByReference(const QW &first, const QW &second)
+{
+    return VectorSub(first, second);
 }
 
 /* x*x + y*y + z*z in lane x, summed (x*x + y*y) + z*z as ACC does; lanes y and z hold y*y and z*z, w is v's */
@@ -625,6 +654,11 @@ static inline QW DotProduct(QW first, QW second)
     return HostQuadFromVector(a);
 }
 
+static inline QW DotProductByReference(const QW &first, const QW &second)
+{
+    return DotProduct(first, second);
+}
+
 /* first x second in xyz (vopmula then vopmsub: each lane a product minus a product, both rounded); w is first's */
 static inline QW CrossProduct(QW first, QW second)
 {
@@ -684,6 +718,15 @@ static inline u32 VectorWordX(QW v)
 
 /* lane x as a float */
 static inline float LaneXMoved(QW v)
+{
+    float value;
+    u32 bits = (u32)(u128)v;
+    __builtin_memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+/* lane 0 (x) as a float: on the PS2 held in a general register by qmfc2.ni */
+static inline float LaneXInGeneralRegister(QW v)
 {
     float value;
     u32 bits = (u32)(u128)v;

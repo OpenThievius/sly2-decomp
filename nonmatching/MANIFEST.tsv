@@ -16,7 +16,6 @@ address	name	size	file	score
 0X11CAB0	GMaxAxisScale	160	util-alo/GMaxAxisScale.c	38
 0X11E290	SProjectVector__FP6VECTORT0	72	vec/SProjectVector__FP6VECTORT0.c	14
 0X11E390	GetPerpendicularVector	288	vec/GetPerpendicularVector.c	69
-0X11E4B0	RadBetweenVectors__FP6VECTORN20	384	vec/RadBetweenVectors__FP6VECTORN20.cpp	2
 0X11EBB0	FIntersectRayTriangle	392	new_11ea60/FIntersectRayTriangle.cpp	24
 0X11EE08	ClosestPointOnSegment	248	new_11ea60/ClosestPointOnSegment.cpp	2
 0X11F088	PosSmooth	272	util_11f088/PosSmooth.cpp	29
@@ -257,7 +256,6 @@ address	name	size	file	score
 0X1D2490	func_001D2490	384	rip-rumble/fun_001d2490.c	86
 0X1D3450	func_001D3450	2552	rip-rumble/fun_001d3450.cpp	284
 0X1D5808	RenderGlobsetTree	2824	new_1d54b8/RenderGlobsetTree.cpp	331
-0X1D6848	FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO	424	vec_1d6848/FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO.cpp	13
 0X1D69F0	VelBallistic	160	vec-coin/VelBallistic.c	38
 0X1D6B00	LaunchSoAtTarget	1504	vec-coin/LaunchSoAtTarget.c	322
 0X1D8FF8	ApplyOptionsFromSave	648	splice-pair-jump/ApplyOptionsFromSave.cpp	19

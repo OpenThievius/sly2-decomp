@@ -993,6 +993,7 @@ us_address	name	other_address	pair	score	addresses
 0x11E178	func_0011E178	0X11E178	identical	0	ok
 0x11E1A0	SetVectorCylind__FP6VECTORfff	0X11E1A0	identical	0	ok
 0x11E208	SetVectorSphere__FP6VECTORfff	0X11E208	identical	0	ok
+0x11E4B0	RadBetweenVectors__FP6VECTORN20	0X11E4B0	same	0	ok
 0x11E958	CalculateVectorPanTilt__FP6VECTORPfT1	0X11E958	same	0	ok
 0x11E9F8	LimitVectorLength__FP6VECTORfT0	0X11E9F8	identical	0	ok
 0x11F2E8	bif__static_initialization_and_destruction_0	0X11F2E8	same	0	ok
@@ -1713,8 +1714,8 @@ us_address	name	other_address	pair	score	addresses
 0x1443F8	func_001443F8	0X144438	gap	0	ok
 0x144408	func_00144408	0X144448	gap	0	ok
 0x144418	JT_FLethalHit	0X144458	identical	0	ok
-0x144480	JT_OnPoActive	0X1444C0	same	0	ok
 0x1448F0	func_001448F0	0X144930	same	0	ok
+0x144480	JT_OnPoActive	0X1444C0	same	0	ok
 0x1444E0	StaticInitSlotheaps_1444e0	0X144520	same	0	ok
 0x144618	GlobalCtorSlotheaps_144618	0X144658	same	0	ok
 0x144638	func_00144638	0X144678	gap	0	ok
@@ -3849,6 +3850,7 @@ us_address	name	other_address	pair	score	addresses
 0x1D6508	AddSphereToRenderTree	0X1D6780	same	0	ok
 0x1D66F0	StaticInitSlotheaps_1d66f0	0X1D6968	same	0	ok
 0x1D6828	func_001D6828	0X1D6AA0	same	0	ok
+0x1D6848	FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO	0X1D6AC0	same	0	ok
 0x1D6A90	InitLaunch	0X1D6D08	same	0	ok
 0x1D70E0	StaticInitSlotheaps_1d70e0	0X1D7358	same	0	ok
 0x1D7218	func_001D7218	0X1D7490	same	0	ok

@@ -993,6 +993,7 @@ address	name	size	file	whole_file	symbol	layer
 0X11E178	func_0011E178	32	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	func_0011E178	engine
 0X11E1A0	SetVectorCylind__FP6VECTORfff	100	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	SetVectorCylind__FP6VECTORfff	engine
 0X11E208	SetVectorSphere__FP6VECTORfff	136	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	SetVectorSphere__FP6VECTORfff	engine
+0X11E4B0	RadBetweenVectors__FP6VECTORN20	380	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	RadBetweenVectors__FP6VECTORN20	engine
 0X11E958	CalculateVectorPanTilt__FP6VECTORPfT1	156	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	CalculateVectorPanTilt__FP6VECTORPfT1	engine
 0X11E9F8	LimitVectorLength__FP6VECTORfT0	104	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	LimitVectorLength__FP6VECTORfT0	engine
 0X11F2E8	bif__static_initialization_and_destruction_0	308	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	bif__static_initialization_and_destruction_0	engine
@@ -3849,6 +3850,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1D6508	AddSphereToRenderTree	488	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	AddSphereToRenderTree	engine
 0X1D66F0	StaticInitSlotheaps_1d66f0	308	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	StaticInitSlotheaps_1d66f0	engine
 0X1D6828	func_001D6828	32	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	func_001D6828	engine
+0X1D6848	FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO	420	vec-coin/InitLaunch_file.cpp	vec-coin/InitLaunch_file.cpp	FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO	engine
 0X1D6A90	InitLaunch	112	vec-coin/InitLaunch_file.cpp	vec-coin/InitLaunch_file.cpp	InitLaunch	engine
 0X1D70E0	StaticInitSlotheaps_1d70e0	308	vec-coin/InitLaunch_file.cpp	vec-coin/InitLaunch_file.cpp	StaticInitSlotheaps_1d70e0	engine
 0X1D7218	func_001D7218	32	vec-coin/InitLaunch_file.cpp	vec-coin/InitLaunch_file.cpp	func_001D7218	engine

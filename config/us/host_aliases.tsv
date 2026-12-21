@@ -55,6 +55,7 @@ address	symbol	base	class	arguments	unique
 0X11DFA0	ConvertUserHsvToUserRgb__FP6VECTORT0	ConvertUserHsvToUserRgb		P6VECTORT0	1
 0X11E1A0	SetVectorCylind__FP6VECTORfff	SetVectorCylind		P6VECTORfff	1
 0X11E208	SetVectorSphere__FP6VECTORfff	SetVectorSphere		P6VECTORfff	1
+0X11E4B0	RadBetweenVectors__FP6VECTORN20	RadBetweenVectors		P6VECTORN20	1
 0X11E958	CalculateVectorPanTilt__FP6VECTORPfT1	CalculateVectorPanTilt		P6VECTORPfT1	1
 0X11E9F8	LimitVectorLength__FP6VECTORfT0	LimitVectorLength		P6VECTORfT0	1
 0X1204E8	RefOpG__FiP4CRefP6CFrame	RefOpG		iP4CRefP6CFrame	1
@@ -368,6 +369,7 @@ address	symbol	base	class	arguments	unique
 0X1D53C0	SetRumbleRums__FP6RUMBLE4RUMS	SetRumbleRums		P6RUMBLE4RUMS	1
 0X1D5468	StopRumbleActuators__FP6RUMBLE	StopRumbleActuators		P6RUMBLE	1
 0X1D5498	RumbleUnknown1__Fv	RumbleUnknown1		v	1
+0X1D6848	FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO	FCalculateMuzzleVelocity		P6VECTORT0fT0P2SO	1
 0X1D93D8	StartupJmt__Fv	StartupJmt		v	1
 0X1D9520	ShutdownSplice__Fv	ShutdownSplice		v	1
 0X1D9820	UpdateRecyclable__3CGc	UpdateRecyclable	CGc		1

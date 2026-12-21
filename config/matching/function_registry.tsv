@@ -1046,7 +1046,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x11E290	SProjectVector__FP6VECTORT0	72	blocker	vec/SProjectVector__FP6VECTORT0.c	14	vu				engine
 0x11E2D8	GetNormalVectors__FP6VECTORN30	184	blocker			vu				engine
 0x11E390	GetPerpendicularVector	288	blocker	vec/GetPerpendicularVector.c	69	vu				engine
-0x11E4B0	RadBetweenVectors__FP6VECTORN20	384	draft	vec/RadBetweenVectors__FP6VECTORN20.cpp	2		vu			engine
+0x11E4B0	RadBetweenVectors__FP6VECTORN20	380	matched	util-splice-bif/bif_file.cpp	0		vu		same	engine
 0x11E630	FindClosestPointBetweenLines__FP6VECTORN30PfT4T0	408	blocker			vu				engine
 0x11E7C8	FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0	400	blocker			vu				engine
 0x11E958	CalculateVectorPanTilt__FP6VECTORPfT1	156	matched	util-splice-bif/bif_file.cpp	0		mmi		same	engine
@@ -4236,7 +4236,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1D6508	AddSphereToRenderTree	488	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0		vu		same	engine
 0x1D66F0	StaticInitSlotheaps_1d66f0	308	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				same	engine
 0x1D6828	func_001D6828	32	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				same	engine
-0x1D6848	FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO	424	draft	vec_1d6848/FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO.cpp	13		vu			engine
+0x1D6848	FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO	420	matched	vec-coin/InitLaunch_file.cpp	0		vu		same	engine
 0x1D69F0	VelBallistic	160	blocker	vec-coin/VelBallistic.c	38	vu				engine
 0x1D6A90	InitLaunch	112	matched	vec-coin/InitLaunch_file.cpp	0				same	engine
 0x1D6B00	LaunchSoAtTarget	1504	blocker	vec-coin/LaunchSoAtTarget.c	322	vu				engine

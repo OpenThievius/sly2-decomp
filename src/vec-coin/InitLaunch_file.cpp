@@ -6,8 +6,58 @@
 #include "include_asm.h"
 #include "types.h"
 #include "lo.h"
+#include "vu0inline.h"
+#include "ps2inline.h"
+#include "sly2.h"
 
-INCLUDE_ASM(0X1D6848);
+struct SO;
+
+extern "C" float sinf(float);
+
+extern "C" float cosf(float);
+
+extern "C" float tanf(float);
+
+extern "C" float atan2f(float, float);
+
+extern "C" QW g_2a2dc0;
+
+extern "C" QW g_2a2dd0;
+
+union VECTORQ {
+    QW q;
+    VECTOR v;
+};
+
+extern "C" QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW origin, QW target, float blend, QW velocityBasis, SO *pso)
+{
+    float sinBlend = sinf(blend);
+    VECTORQ flat;
+    flat.q = VectorSubByReference(target, origin);
+    float height = flat.v.z;
+    flat.v.z = 0.0f;
+    float distance = LaneX(SqrtX(SquaredLength(flat.q)));
+    float pitch = atan2f(height, distance);
+    if (pitch < 0.0f)
+        pitch = 0.0f;
+    float speedBasis = LaneX(DotProductByReference(velocityBasis, g_2a2dc0));
+    float angle = pitch + (1.5707964f - pitch) * sinBlend;
+    float denominator = 2.0f * (height - distance * tanf(angle));
+    float speed = speedBasis / denominator;
+    if (speed <= 0.0f)
+        return g_2a2dd0;
+    {
+        float root = Sqrt(speed);
+        speed = distance * root / cosf(angle);
+        VECTORQ direction;
+        direction.q = flat.q;
+        direction.v.z = distance * tanf(angle);
+        QW unit = ScaleByReciprocalX(direction.q, SqrtX(DotProduct(direction.q, direction.q)));
+        direction.q = VectorScaleX(unit, VectorHolderFromFloat(speed).m_q);
+        return direction.q;
+    }
+    return g_2a2dd0;
+}
 
 INCLUDE_ASM(0X1D69F0);
 
