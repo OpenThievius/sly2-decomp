@@ -568,3 +568,19 @@ points were the honest drafts under `nonmatching/` (scores 16 to 48).
   0x1F46D8 at 6 (reload slot order), 0x13AC18 at 12, 0x17AA78 at 33, 0x186930 at 29 (a VU0 allocation tie; its `ConvertXfVec` takes
   `pxfLower->pxfParent`, not `pxfUpper`).
 
+## Wave R levers (2026-12-21): eight near misses landed
+
+Fifteen Opus workers; eight landed (0x155868, 0x2052E0, 0x2057E8, 0x1B20B8, 0x1A2788, 0x11BA08, 0x18A4E8, 0x1CF0A0). Again most starting drafts were inline
+asm (check `check_source.py` on the start draft first). The new levers are in `config/matching/levers.tsv`; the short list:
+
+- **`DotProduct(v, v)` for `SquaredLength(v)`**: now four hits (0x20C7E0, 0x14DA08, 0x155868, 0x221408). A sweep of the near-miss drafts that use SquaredLength found one more
+  zero (0x221408, a permanent VU blocker row: not landed) and no regression; most of the pool is old asm drafts the sweep skips.
+- **Holder temporary inside the call expression**, **one clamp variable for an if/else-if pair**, **a different lane helper per read of one QW**, **a product written through an
+  out pointer** (sched1 keeps source order), **`case 0: break;` written out** in a switch, **store order by last use of the constant register** in a switch.
+- **A second pseudo merged away by gcse** (0x11F088, 29): retail stores a VU result and loads it back with a frame 16 bytes larger; `.cse` and `.gcse` dumps (`-ds -dG`)
+  show the copy propagation, `dump_tool alloc` does not. `-fno-gcse` is only a diagnostic (28). No natural wording found.
+- **sched1, not the allocator, can cause a vf swap** (0x202378): replay with `sched1.py --prio <store uid>=N --order` before trying more wordings.
+- **A named return value** (`return __ret`) matters: 0x11BA08 scores 0 returning `MATRIX3Q` by value and 3 through an out pointer; the whole file's declaration and its one caller
+  moved to the by-value form.
+- **Not landed**: 0x1F46D8 (6), 0x1E8008 (7), 0x195A00 (2 honest, 0 steered), 0x1CBBA8 (6), 0x187768 (15), 0x17B1A8 (25), 0x11F088 (29), 0x202378 (60).
+
