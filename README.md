@@ -4,8 +4,6 @@
 
 [![OpenThievius](https://img.shields.io/badge/Project-OpenThievius-2a6db5?logo=github&logoColor=white)](https://github.com/OpenThievius/OpenThievius)
 [![Progress report](https://github.com/OpenThievius/sly2-decomp/actions/workflows/progress.yml/badge.svg)](https://github.com/OpenThievius/sly2-decomp/actions/workflows/progress.yml)
-[![Code](https://bytematch.dev/Blightwidow/sly2-decomp.svg?mode=shield&label=Code&measure=matched_code_percent)](https://bytematch.dev/Blightwidow/sly2-decomp)
-[![Functions](https://bytematch.dev/Blightwidow/sly2-decomp.svg?mode=shield&label=Functions&measure=matched_functions)](https://bytematch.dev/Blightwidow/sly2-decomp)
 [![Build guide](https://img.shields.io/badge/Build-Guide-c3cbd8?logo=gnubash&logoColor=c3cbd8&labelColor=0d1117)](docs/build/building.md)
 [![Contributing guide](https://img.shields.io/badge/Contributing-Guide-c3cbd8?logo=github&logoColor=c3cbd8&labelColor=0d1117)](CONTRIBUTING.md)
 
