@@ -71,7 +71,9 @@ struct SLY : JT {
     /* 0x18EC */ s32 field_0x18EC;
     /* 0x18F0 */ s32 field_0x18F0; /* UpdateJmpBodyState (state 21, after testing class 0x35) saves it around SetJmpState and restores it;
                                       StartNextSeqnodeRecord (AddJsgContext_file) sets it from a record argument after the class 0x35 test (two readers) */
-    u8 unknown_0x18F4[0xC];
+    /* 0x18F4 */ f32 tHangStick;   /* UpdateJtActiveHang: when the stick last pointed along or against the heading; SetJtState sets the clock */
+    /* 0x18F8 */ s32 jthsStick;    /* UpdateJtActiveHang: the hang state the held stick already caused (0 or 2), or -1; SetJtState sets -1 */
+    /* 0x18FC */ s32 fHangReverse; /* UpdateJtActiveHang: the player hangs facing the other way */
     /* 0x1900 */ struct HANGBODY *phangbody; /* AddJtHangBodyReaction (slot 105) */
     u8 unknown_0x1904[0xC];
     /* 0x1910 */ QW field_0x1910; /* PresetJtAccelHang passes it to AddSoAcceleration while the hang state runs */
@@ -83,7 +85,8 @@ struct SLY : JT {
     /* 0x1970 */ f32 awSwing[9]; /* PostSlyLoad passes it to PostJtLoadSwing, which blends 3 segments on it (EnsureAsegBlendDynamic; 3 weights
                                     a segment, as in BL and at 0x1F60 and 0x2014) */
     /* 0x1994 */ struct ASEGBL *pasegblSwing; /* PostJtLoadSwing stores the blended segment here (PostSlyLoad passes its address) */
-    u8 unknown_0x1998[0x8];
+    /* 0x1998 */ f32 uSwingForward; /* UpdateJtActiveHang: smoothed share of the forward swing in the blend */
+    /* 0x199C */ f32 uSwing;        /* UpdateJtActiveHang: smoothed share of either swing in the blend */
     /* 0x19A0 */ struct PART *apartHide[3]; /* SetSlyHide (87) */
     /* 0x19AC */ f32 rBounds; /* UpdateJtBounds */
     /* 0x19B0 */ f32 tJtcsNext; /* SetJtJtcs */
@@ -148,7 +151,9 @@ struct SLY : JT {
                                         field_0x1BC0 with blendB); UpdateJtSurfaceWalk reads a word at its 0x78 */
     u8 unknown_0x1F14[0x4];
     /* 0x1F18 */ struct LO *field_0x1F18; /* InsertTargetCandidate excludes this player target */
-    u8 unknown_0x1F1C[0x44];
+    /* 0x1F1C */ s32 ifaceSurface; /* the face of the surface he walks on: SetJtState, UpdateJtSurfaceWalk */
+    u8 unknown_0x1F20[0x10];
+    /* 0x1F30 */ VECTOR aposSurfaceCheck[3]; /* UpdateJtSurfaceWalk: three points in his own frame put onto the surface */
     /* 0x1F60 */ f32 field_0x1F60[12]; /* PostSlyLoad: EnsureAsegBlendDynamic's blend for 4 segments (3 weights a segment) */
     /* 0x1F90 */ struct ASEGBL *field_0x1F90; /* PostSlyLoad: EnsureAsegBlendDynamic's blended segment for the blend at 0x1F60;
                                                  UpdateJtRide reblends it (ReblendAsegbl) */

@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "dprize.h"
-
-/* the ZPD SO::FAbsorbWkr (slot 75) takes: only its flags are read here */
-struct ZPD {
-    u8 unknown_0x0[0x44];
-    /* 0x44 */ u32 grf;
-};
+#include "jtzappart.h"
 
 extern "C" int FAbsorbDprizeWkr(DPRIZE *pdprize, ZPD *pzpd)
 {

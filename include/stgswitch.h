@@ -5,6 +5,7 @@
 #ifndef SLY2_STGSWITCH_H
 #define SLY2_STGSWITCH_H
 #include "lo.h"
+#include "dl.h"
 
 /* One action of a stage (8 bytes): StepStgSwitch runs it forward or backward by kind (0 and 1 Add and Remove an object found by arg,
    2 to 5 call the stage helpers), LoadStgSwitchFromBrx copies the kind 0xC ones' payload. */
@@ -43,5 +44,6 @@ struct STGSWITCH : LO {
     u8 unknown_0x168[0x4];
     /* 0x16C */ LO *ploHit;     /* SetStgSwitchHitter, RunStgSwitch */
     /* 0x170 */ s32 kind;       /* SetStgSwitchHitter, RunStgSwitch */
+    /* 0x174 */ struct DLE dle; /* func_0014A4D0 */
 };
 #endif

@@ -293,7 +293,84 @@ extern "C" void SleepSo(SO *pso)
     func_001F4D50(pso);
 }
 
-INCLUDE_ASM(0X1F9E70);
+extern SW B_003DD490;
+
+extern "C" QW g_2a2dd0;
+
+extern "C" void WakeXf(SO *, XF *);
+
+extern "C" QW ConvertXfVec(XF *, XF *, QW);
+
+extern "C" void func_001F4BF8(SO *);
+
+static inline int FSameVelocityChange(QW first, QW second)
+{
+    int same = 0;
+    if (FFloatsNear__Ffff(LaneXMoved(first), LaneXMoved(second), 0.0001f)
+        && FFloatsNear__Ffff(LaneYInGeneralRegister(first), LaneYInGeneralRegister(second), 0.0001f))
+        same = FFloatsNear__Ffff(LaneZInGeneralRegister(first), LaneZInGeneralRegister(second), 0.0001f) != 0;
+    return same;
+}
+
+/* turns the changes waiting on the object into velocity, clears them, and moves its transforms by half a frame of the velocity they add */
+extern "C" void bevy_physics_driver_1f9e70(SO *pso)
+{
+    if (pso->pphys == 0)
+        return;
+    int changed = 0;
+    XF *pxfLinear = pso->pxfLinear;
+    XF *pxfAngular = pso->pxfAngular;
+    QW dv;
+    QW dw;
+    if (!FSameVelocityChange(g_2a2dd0, pso->dposPending)) {
+        VECTOR *pdv = (VECTOR *)&pso->dposPending;
+        changed = 1;
+        WakeXf(pso, pxfLinear);
+        dv = ConvertXfVec(0, pxfLinear->pxfParent, pso->dposPending);
+        pdv->z = 0.0f;
+        pdv->y = 0.0f;
+        pdv->x = 0.0f;
+        pxfLinear->vel = VectorAdd(pxfLinear->vel, dv);
+    } else {
+        dv = VectorZero();
+    }
+    if (!FSameVelocityChange(g_2a2dd0, pso->drotPending)) {
+        VECTOR *pdw = (VECTOR *)&pso->drotPending;
+        changed = 1;
+        WakeXf(pso, pxfAngular);
+        dw = ConvertXfVec(0, pxfAngular->pxfParent, pso->drotPending);
+        pdw->z = 0.0f;
+        pdw->y = 0.0f;
+        pdw->x = 0.0f;
+        pxfAngular->vel = VectorAdd(pxfAngular->vel, dw);
+    } else {
+        dw = VectorZero();
+    }
+    if (changed != 0) {
+        func_001F4BF8(pso);
+        if (!FSameVelocityChange(g_2a2dd0, dv)) {
+            __as__6VECTORG9VU_VECTOR(&pxfLinear->mat.row[3], ScaleAddX(pxfLinear->mat.row[3], dv, VectorHolderFromFloat(g_2dded0.dt * 0.5f).m_q));
+            pxfLinear->mat.mat[3][3] = 1.0f;
+            pxfLinear->generation = ++B_003DD490.generation;
+        }
+        if (!FSameVelocityChange(g_2a2dd0, dw)) {
+            MATRIX3Q combined;
+            MATRIX3Q product;
+            MATRIX3Q rotation = LoadRotateMatrix(VectorScaleX(dw, VectorHolderFromFloat(g_2dded0.dt * 0.5f).m_q));
+            RotateMatrix3(&product, rotation, *(const MATRIX3Q *)&pxfAngular->mat);
+            combined = product;
+            NormalizeRotateMatrix3__FP7MATRIX3(&combined);
+            pxfAngular->mat.row[0] = combined.row[0];
+            pxfAngular->mat.row[1] = combined.row[1];
+            pxfAngular->mat.row[2] = combined.row[2];
+            pxfAngular->mat.mat[2][3] = 0.0f;
+            pxfAngular->mat.mat[1][3] = 0.0f;
+            pxfAngular->mat.mat[0][3] = 0.0f;
+            pxfAngular->generation = ++B_003DD490.generation;
+        }
+        pso->UpdateXfWorldHierarchy();
+    }
+}
 
 extern "C" void WakeXf(SO *, XF *);
 
@@ -419,13 +496,46 @@ extern "C" void func_001FA528(SO *pso)
     }
 }
 
-INCLUDE_ASM(0X1FA810);
-
 /* a constraint on a vector: ct 1 removes the part along `normal`, 2 keeps only that part, 3 removes all of it */
 struct CONSTR {
     /* 0x00 */ QW normal;
     /* 0x10 */ int ct;
 };
+
+/* ApplyConstr with the normal given in the frame of the transform's parent */
+extern "C" QW ApplyConstrLocal(CONSTR *pconstr, XF *pxf, QW v)
+{
+    switch (pconstr->ct) {
+    case 3:
+        v = VectorZero();
+        break;
+    case 2: {
+        XF *pxfParent = pxf->pxfParent;
+        if (pxfParent != 0) {
+            const MATRIX3Q *pmat = (const MATRIX3Q *)&pxfParent->matWorld;
+            QW world = TransformVector(pconstr->normal, pmat->row[0], pmat->row[1], pmat->row[2]);
+            QW normal = ScaleByReciprocalX(world, SqrtX(DotProduct(world, world)));
+            v = VectorScaleX(normal, DotProduct(v, normal));
+        } else {
+            v = VectorScaleX(pconstr->normal, DotProduct(v, pconstr->normal));
+        }
+        break;
+    }
+    case 1: {
+        XF *pxfParent = pxf->pxfParent;
+        if (pxfParent != 0) {
+            const MATRIX3Q *pmat = (const MATRIX3Q *)&pxfParent->matWorld;
+            QW world = TransformVector(pconstr->normal, pmat->row[0], pmat->row[1], pmat->row[2]);
+            QW normal = ScaleByReciprocalX(world, SqrtX(DotProduct(world, world)));
+            v = VectorSub(v, VectorScaleX(normal, DotProduct(v, normal)));
+        } else {
+            v = VectorSub(v, VectorScaleX(pconstr->normal, DotProduct(v, pconstr->normal)));
+        }
+        break;
+    }
+    }
+    return v;
+}
 
 extern "C" QW ApplyConstr(CONSTR *pconstr, QW v)
 {

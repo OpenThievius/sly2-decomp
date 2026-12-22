@@ -89,6 +89,15 @@ static inline QW InterleaveLowWords(float high, float low)
     return packed;
 }
 
+/* Lane x of a quadword into all four words: two pextlw in one block, as retail's float splat of a value already in a quadword
+   (func_00225300). Ruled 2026-12-22 */
+static inline QW SplatLowWord(QW word)
+{
+    QW pair, splat;
+    asm("pextlw %0, %2, %2\n\tpextlw %1, %0, %0" : "=r"(pair), "=r"(splat) : "r"(word));
+    return splat;
+}
+
 /* pcpyld: `high`'s low doubleword above `low`'s low doubleword */
 static inline QW JoinLowDoublewords(float high, QW low)
 {
@@ -389,6 +398,13 @@ static inline QW InterleaveLowWords(float high, float low)
     u32 highBits = HostBitsFromFloat(high);
     u32 lowBits = HostBitsFromFloat(low);
     return HostQuadFromWords(lowBits, highBits, HostSignWord(lowBits), HostSignWord(highBits));
+}
+
+/* SplatLowWord: word 0 in all four words */
+static inline QW SplatLowWord(QW word)
+{
+    u32 low = HostWordOfQuad(word, 0);
+    return HostQuadFromWords(low, low, low, low);
 }
 
 /* pcpyld: low's low doubleword, then high's (the float and its sign-extension word) */

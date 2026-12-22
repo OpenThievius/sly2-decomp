@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "sly2.h"
+#include "step.h"
+#include "jt.h"
+#include "jtzap.h"
+#include "loot.h"
+#include "stepguard.h"
+#include "sw.h"
+#include "clock.h"
+#include "ps2inline.h"
+#include "pmfarg.h"
+
+struct DIFFICULTY;
+struct AMB;
+/* a pointer to member function read as the eight bytes that travel in one register */
+struct PMF8 { s64 value; } __attribute__((packed));
+
+extern "C" {
+int func_001A2358(JTZAP *pzap, ZPD *pzpd);
+int SFromCrvlU__FP4CRVLf(DIFFICULTY *pdiff, int u);
+void ApplyAsegToHandle(void *paseg, void *palo, int grf, void *ppasega, float t, float svt);
+int FIsBasicDerivedFrom(void *pbasic, int cid);
+void DropJtLoot(JT *pjt);
+void bevy_camera_follow_activity(void *pmgr, int event, void *parg);
+void SetJtZapState(JTZAP *pzap, int state);
+void ZapKnockback(JTZAP *pzap);
+int CidGetBasic(void *pbasic);
+AMB *NewEmitter(int sfx);
+void SetEmitterUnpositioned(AMB *pamb, LO *plo);
+QW PosLoWorld(void *plo);
+void *PhitfxSpawn(void *pdef, QW pos, void *plo);
+extern DIFFICULTY B_002DE578;
+extern char B_002DEB30[];
+extern SW B_003DD490;
+extern QW D_002BFB10;
+extern QW g_2a2dd0;
+extern const PMF8 D_002A6768;
+extern const PMF8 D_002A6770;
+extern const PMF8 D_002A6778;
+extern const PMF8 D_002A6780;
+extern const PMF8 D_002A6788;
+void SetZapContinuation(JTZAP *pzap, PMFARG continuation);
+}
+
+static inline void ClearVector(VECTOR *pvec)
+{
+    pvec->x = pvec->y = pvec->z = 0.0f;
+}
+
+extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
+{
+    ZPD zpd;
+    int dhealth;
+    if (func_001A2358(pzap, pzpd)) {
+        if ((u32)(pzap->state - 8) < 5)
+            return 0;
+        dhealth = -0x8000;
+    } else {
+        if (pzap->pjt->FInvulnerable(pzpd->grftak))
+            return 0;
+        if (pzap->pjt->attachKind == 1)
+            return ((SO *)pzap->pjt->field_0x4D4)->FAbsorbWkr(pzpd);
+        if (pzap->pjt->fNoDamage)
+            dhealth = 0;
+        else if (pzap->flash == 1)
+            dhealth = 0;
+        else
+            dhealth = SFromCrvlU__FP4CRVLf(&B_002DE578, pzpd->dhealth);
+        if (pzpd->grftak == 0x100000) {
+            if (*pzap->phealth + dhealth > 0) {
+                if (pzap->flash != 1) {
+                    pzap->flash = 0;
+                    pzap->tPulseStart = pzap->tFlash = g_2dded0.t;
+                }
+                *pzap->phealth += dhealth;
+                if (pzap->pasegHit)
+                    ApplyAsegToHandle(pzap->pasegHit, pzap->pjt, 1, &pzap->pasegaHandle, 0.0f, 1.0f);
+                PhitfxSpawn(B_003DD490.phitfxdef2C8, PosLoWorld(pzap->pjt), pzap->pjt);
+                return 1;
+            }
+            zpd = *pzpd;
+            pzpd = &zpd;
+            pzpd->grftak = 0x200;
+            ClearVector(&pzpd->vecKnock);
+        }
+        if (pzpd->ptarget && FIsBasicDerivedFrom(pzpd->ptarget, 0x38)) {
+            int mode = ((STEPGUARD *)pzpd->ptarget)->mode;
+            if (mode == 8 || mode == 0xD)
+                dhealth /= 2;
+        }
+    }
+    pzap->pjt->SetMode(3);
+    if (pzap->pjt->plootHeld && (pzap->pjt->plootHeld->plootdefSel->fDropOnHit || *pzap->phealth + dhealth <= 0))
+        DropJtLoot(pzap->pjt);
+    bevy_camera_follow_activity(B_002DEB30, 0xF, pzpd->ptarget);
+    pzap->zpd = *pzpd;
+    pzap->zpd.dhealth = dhealth;
+    SetZapContinuation(pzap, PMF_ARG(D_002A6768, D_002A6768.value));
+    {
+        int health = *pzap->phealth + pzap->zpd.dhealth;
+        *pzap->phealth = health < 0 ? 0 : health;
+    }
+    if (*pzap->phealth > 0) {
+        pzap->flash = 1;
+        pzap->tPulseStart = g_2dded0.t;
+    }
+    switch (pzpd->grftak) {
+    case 0x100:
+    case 0x200:
+        ZapKnockback(pzap);
+        if (LaneZInGeneralRegister(pzap->pjt->GetVelocityVec()) > 400.0f) {
+            int sfx = -1;
+            switch (CidGetBasic(pzap->pjt)) {
+            case 0x35:
+                sfx = 0x69;
+                break;
+            case 0x37:
+                sfx = 0x83;
+                break;
+            case 0x36:
+                sfx = 0x84;
+                break;
+            }
+            JT *pjt = pzap->pjt;
+            SetEmitterUnpositioned(NewEmitter(sfx), pjt);
+        }
+        SetZapContinuation(pzap, PMF_ARG(D_002A6770, D_002A6770.value));
+        break;
+    case 0x8000:
+        SetJtZapState(pzap, 7);
+        SetZapContinuation(pzap, PMF_ARG(D_002A6778, D_002A6778.value));
+        break;
+    case 0x800:
+    case 0x1000:
+        pzap->pjt->Slot35(g_2a2dd0);
+        pzap->pjt->Slot36(g_2a2dd0);
+        SetJtZapState(pzap, pzpd->grftak == 0x800 ? 1 : 2);
+        SetZapContinuation(pzap, PMF_ARG(D_002A6780, D_002A6780.value));
+        break;
+    case 0x2000:
+        if (*pzap->phealth > 0) {
+            SetJtZapState(pzap, 3);
+            SetZapContinuation(pzap, PMF_ARG(D_002A6788, D_002A6788.value));
+        } else {
+            SetJtZapState(pzap, 0xA);
+        }
+        break;
+    case 0x400:
+        pzap->pjt->Slot35(D_002BFB10);
+        if (*pzap->phealth > 0)
+            SetJtZapState(pzap, 4);
+        else
+            SetJtZapState(pzap, 0xC);
+        break;
+    case 0x4000:
+        if (*pzap->phealth > 0) {
+            SetJtZapState(pzap, 5);
+            SetZapContinuation(pzap, PMF_ARG(D_002A6788, D_002A6788.value));
+        } else {
+            SetJtZapState(pzap, 0xB);
+        }
+        break;
+    case 0x40:
+        ZapKnockback(pzap);
+        SetZapContinuation(pzap, PMF_ARG(D_002A6770, D_002A6770.value));
+        break;
+    }
+    PhitfxSpawn(B_003DD490.phitfxdef2C8, PosLoWorld(pzap->pjt), pzap->pjt);
+    return 1;
+}

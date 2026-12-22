@@ -7,6 +7,7 @@
 #define SLY2_JTZAPPART_H
 #include "types.h"
 #include "bytes8.h"
+#include "sly2.h"
 #ifdef __mips__
 #include "jt.h"
 #include "so.h"
@@ -25,6 +26,19 @@ struct ZAPPOINT {
     /* 0x8 */ struct XF *pxf;
 };
 
+/* The record of one hit, which SO::FAbsorbWkr (slot 75), STEP::FLethalHit (slot 86) and ZapTakeDamage take */
+struct ZPD {
+    /* 0x00 */ SO *ptarget;      /* ZapTakeDamage: what dealt the hit (a guard in mode 8 or 0xD halves it) */
+    u8 unknown_0x4[0x8];
+    /* 0x0C */ s32 grftak;       /* the kind of hit: JT_FLethalHit, ZapTakeDamage */
+    /* 0x10 */ s32 dhealth;      /* the change of health: JT_FLethalHit; ZapTakeDamage stores the curve's value */
+    u8 unknown_0x14[0x1C];
+    /* 0x30 */ VECTOR vecKnock;  /* the knockback velocity: ZapKnockback */
+    u8 unknown_0x40[0x4];
+    /* 0x44 */ u32 grf;          /* FAbsorbDprizeWkr */
+    u8 unknown_0x48[0x18];
+};
+
 struct JTZAP {
     /* 0x00 */ JT *pjt;          /* func_001A1FA8, func_001A2080: SetJmpState gets pjt->PvJmp(); WarpZapToSafePoint passes it on */
     /* 0x04 */ s32 state;        /* AdjustJtZapNewXp (switch), func_001A2160 (switch), func_001A23C0 (-1 test) */
@@ -39,12 +53,17 @@ struct JTZAP {
     const PMF *pcontinuation;     /* on a host a PMF is 16 bytes: the slot holds the address of the constant instead (they are all static data) */
 #endif
     u8 unknown_0x24[0xC];
-    /* 0x30 */ SO *ptarget;      /* func_001A1FA8, func_001A2080: tests its grfso bit 33 */
-    u8 unknown_0x34[0x8];
-    /* 0x3C */ s32 grftak;       /* ZapKnockback switches on it: the kind of hit */
-    u8 unknown_0x40[0x20];
-    /* 0x60 */ QW vecKnock;      /* ZapKnockback: the knockback velocity */
-    u8 unknown_0x70[0x20];
+    union {
+        /* 0x30 */ struct ZPD zpd;   /* ZapTakeDamage copies the hit's record here whole */
+        struct {
+            /* 0x30 */ SO *ptarget;      /* func_001A1FA8, func_001A2080: tests its grfso bit 33 */
+            u8 unknown_0x34[0x8];
+            /* 0x3C */ s32 grftak;       /* ZapKnockback switches on it: the kind of hit */
+            u8 unknown_0x40[0x20];
+            /* 0x60 */ QW vecKnock;      /* ZapKnockback: the knockback velocity */
+            u8 unknown_0x70[0x20];
+        };
+    };
     /* 0x90 */ s32 flash;        /* func_001A23C0 compares it with 1; UpdateZapPost tests it against -1 (no flash) */
     /* 0x94 */ f32 tPulseStart;  /* UpdateZapPost: the pulse's phase starts here */
     /* 0x98 */ f32 tFlash;       /* UpdateZapPost: start of the fade-out; SetJtZapState sets it on entering state -1, 3.4e38 on leaving */

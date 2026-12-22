@@ -9,6 +9,7 @@
 #include "types.h"
 #include "sly2.h"
 #include "lm.h"
+#include "clq.h"
 
 struct LO;
 struct EMITMESH;
@@ -46,8 +47,11 @@ struct EMITPARAMS {
         /* 0x1C */ s32 *table;  /* EMITB 0xDC, the blip kind: LoadEmitblipColors and LoadEmitblipColorsFromBrx allocate it (a count word, then the colours) */
         f32 gMax;                /* EMITB 0xDC, the rip kind: EmitRips, FireExplsExplso (gDC) */
     };
+    union {
+        struct CLQ clqSize;     /* EMITB 0xE0, the blip kind: SetBlipgEmitb prescales it */
     /* 0x20 */ struct VECTOR vecScale; /* EMITB 0xE0: FireExplsExplso scales it for a blip-kind block (EmitRips reads the rip kind's words at 0x24
                                           and 0x28 through its own view: one reader) */
+    };
     union {
         /* EMITB 0xF0: PostFlyingEmit and PostRemitEmit read its first word. */
         s32 payload;
@@ -82,7 +86,7 @@ struct EMITV {
         struct LM skip; /* ChooseEmitvVelocityAge samples this range. */
         struct LM birth; /* ChooseEmitvVelocityAge samples this range. */
         u8 unknown_0x58[8];
-        f32 rate[3];
+        struct CLQ clqRate; /* SetBlipgEmitb prescales it. */
         u8 unknown_0x6C[4];
     } fields;
     };
@@ -174,7 +178,7 @@ struct EMITTER : XFM {
     /* 0x114 */ s32 fPauseIndefinite;   /* UpdateEmitter, CEmitter_PostLoad */
     /* 0x118 */ s32 oidTarget;          /* the object id of the second emitter (-1 none): CEmitter_PostLoad, UpdateEmitter, InitEmitter */
     /* 0x11C */ struct DL dlSrc;        /* the source list, ibDle 0x128: InitEmitter (InitDl), UpdateEmitter, CEmitter_PostLoad (AppendDlEntry) */
-    u8 unknown_0x128[0x8];
+    /* 0x128 */ struct DLE dleSrc;      /* the entry in another emitter's dlSrc: CEmitter_PostLoad (AppendDlEntry), DrawBlipg walks it */
     /* 0x130 */ f32 rate;               /* OnEmitterValuesChanged, UpdateEmitter, CEmitter_PostLoad */
     /* 0x134 */ f32 dtReset;            /* UpdateEmitter, CEmitter_PostLoad (sets 1.0) */
     /* 0x138 */ f32 tReset;             /* UpdateEmitter, CEmitter_PostLoad */

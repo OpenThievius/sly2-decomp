@@ -20,15 +20,17 @@ static inline QW PlaneDistance(QW plane, QW point)
 }
 /* each row of `first` through the three rows of `second`, lanes xyz: first times second. Each asm writes an element of the returned struct, not a
    local, so GCC gives each output an intermediate with a stack home (three dead sqc2 at 0x90, 0xA0 and 0xB0 in func_001801B8); one helper because
-   the three homes are live together. Ruled 2026-12-22 */
+   the three homes are live together. The rows of `second` are read into locals first: retail loads them once, before the row
+   stores (func_0022FD38). Ruled 2026-12-22 */
 static inline MATRIX3Q TransformRows3(const MATRIX3Q &first, const MATRIX3Q &second) return product
 {
+    QW row0 = second.row[0], row1 = second.row[1], row2 = second.row[2];
     asm("vmulax.xyz $ACC, %1, %4x\n\tvmadday.xyz $ACC, %2, %4y\n\tvmaddz.xyz %0, %3, %4z"
-        : "=j"(product.row[0]) : "j"(second.row[0]), "j"(second.row[1]), "j"(second.row[2]), "j"(first.row[0]));
+        : "=j"(product.row[0]) : "j"(row0), "j"(row1), "j"(row2), "j"(first.row[0]));
     asm("vmulax.xyz $ACC, %1, %4x\n\tvmadday.xyz $ACC, %2, %4y\n\tvmaddz.xyz %0, %3, %4z"
-        : "=j"(product.row[1]) : "j"(second.row[0]), "j"(second.row[1]), "j"(second.row[2]), "j"(first.row[1]));
+        : "=j"(product.row[1]) : "j"(row0), "j"(row1), "j"(row2), "j"(first.row[1]));
     asm("vmulax.xyz $ACC, %1, %4x\n\tvmadday.xyz $ACC, %2, %4y\n\tvmaddz.xyz %0, %3, %4z"
-        : "=j"(product.row[2]) : "j"(second.row[0]), "j"(second.row[1]), "j"(second.row[2]), "j"(first.row[2]));
+        : "=j"(product.row[2]) : "j"(row0), "j"(row1), "j"(row2), "j"(first.row[2]));
 }
 #else /* !__mips__ */
 /* Host form (include/vu0inline.h has the host's conventions): plane.xyz . point.xyz - plane.w in lane x, summed (x + y) + z then minus w as ACC

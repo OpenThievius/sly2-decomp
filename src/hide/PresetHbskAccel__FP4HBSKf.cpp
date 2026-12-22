@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "hbsk.h"
-#include "crefboxes.h"
+#include "clq.h"
 #include "sly2.h"
 #include "rows3.h"
 

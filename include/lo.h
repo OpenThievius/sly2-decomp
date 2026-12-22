@@ -106,7 +106,7 @@ struct LO : BASIC {
     virtual void Slot36(QW vec) SLY2_HOST_TRAP        /* 36: MatchSoOtherObject passes slot 34's result */
     virtual void Slot37(void *pmat) SLY2_HOST_TRAP    /* 37: func_001A6450, func_001F4010 (SO); InstantiateClone passes the clone's matrix */
     virtual void SetPosMatFromLo(struct LO *plo) SLY2_HOST_TRAP     /* 38: SetLoPosMatFromLo */
-    virtual void SetPosMatFromXf() SLY2_HOST_TRAP     /* 39: SetLoPosMatFromXf */
+    virtual void SetPosMatFromXf(struct XF *pxf) SLY2_HOST_TRAP /* 39: SetLoPosMatFromXf; SpewPrizes passes the transform the prize appears at */
     virtual void CloneVirtual(struct LO *ploSource) SLY2_HOST_TRAP /* 40: CloneLoVirtual; PloCloneLo passes the object it clones (signature from that caller) */
     virtual void Slot41(struct SO *psoSource) SLY2_HOST_TRAP /* 41: CloneAloHierarchy passes the source object (an SO) */
     virtual void Slot42(float value) SLY2_HOST_TRAP   /* 42: func_001F3118 (SO) stores it in field_0x38 and passes it to each child's slot 42 */

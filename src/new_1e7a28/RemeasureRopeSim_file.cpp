@@ -9,6 +9,7 @@
 #include "m2c_macros.h"
 #include "include_asm.h"
 #include "so.h"
+#include "xf.h"
 #include "glob.h"
 #include "matrix3q.h"
 #include "ps2inline.h"
@@ -48,6 +49,8 @@ extern "C" void GetPathPosFromS(CRV *, float, VECTOR *, int);
 extern "C" PATHZONE *PpathzoneFindPos(QW, int);
 extern "C" int FPosInPathzone(PATHZONE *, QW, int);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
+extern "C" int func_001BD560(OBSTACLE *pobstacle, CRV *pcrv, float s, int fForward, VECTOR *pposHit, float *psHit);
+extern "C" int ClsgMergeAlsg(int, LSG *, int, LSG *, int, LSG *, int);
 
 extern "C" {
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
@@ -59,8 +62,6 @@ void RemeasureRopeSim(struct ROPESIM *sim) {
     CopyAb__FPvT0Ui(sim->as, pcrv->as, pcrv->ccv * 4);
 }
 }
-
-INCLUDE_ASM(0X1E9858);
 
 /* one piece of a rope's mesh (0x20 bytes): the vertices it draws and, for each, its offset from the curve (xyz) with the curve parameter it
    hangs at (w). InitFragile_file.cpp's FRAGMENTGEOM is the same record, whose last pointer that class uses for its frames */
@@ -79,15 +80,82 @@ struct CRVSO_1E9AC0 : SO {
     /* 0x150 */ CRV *pcrv;
 };
 
+extern XF D_002C44F0; /* the identity transform */
+
+extern "C" void PostSoLoad(SO *);
+
+extern "C" MATRIX3Q *PmatLoWorld(LO *);
+
+extern "C" void func_0016EF00(GLOBSET *, int);
+
+extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
+
+extern "C" void FindCrvClosestPointAll(CRV *, QW, struct CONSTR *, QW *, QW *, float *, float *);
+
+extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
+
+// Allocates cb bytes on the software heap, 16-byte aligned.
+static inline void *PvAllocSw(int cb)
+{
+    ALLOCREQ request;
+    request.cb = cb;
+    request.cbAlign = 0x10;
+    return PvAllocSwImpl__Fi(&request);
+}
+
+/* the transpose of mat, lane w zero, into out */
+static inline void TransposeMatrix3(MATRIX3Q *out, const MATRIX3Q &mat)
+{
+    QW lowXy, highXy, lowZ, highZ;
+    InterleaveRows3(mat.row[0], mat.row[1], mat.row[2], &lowXy, &highXy, &lowZ, &highZ);
+    JoinColumns3(lowXy, highXy, lowZ, highZ, &out->row[0], &out->row[1], &out->row[2]);
+}
+
+/* takes every vertex out of its glob and hangs it on the curve: its offset from the closest point, in the frame whose y axis is the curve's
+   tangent, and the curve parameter of that point */
+extern "C" void func_001E9858(CRVSO_1E9AC0 *pso)
+{
+    PostSoLoad(pso);
+    if (pso->pcrv == 0 || pso->pfragmentFirst == 0)
+        return;
+    QW up = PmatLoWorld(pso)->row[2];
+    for (FRAGMENTNODE *pnode = pso->pfragmentFirst; pnode != 0; pnode = pnode->next) {
+        int iglob = pnode->pglob - pso->globset.aglob;
+        GLOBENTRY *pglobi = &pso->globset.aglobi[iglob];
+        XF *pxf = pglobi->pxf;
+        pglobi->pxf = &D_002C44F0;
+        func_0016EF00(&pso->globset, iglob);
+        for (int igeom = 0; igeom < pnode->cgeom; igeom++) {
+            FRAGMENTGEOM *pgeom = &pnode->ageom[igeom];
+            QW avertex[128];
+            CopyAb__FPvT0Ui(avertex, pgeom->avertex, pgeom->cvertex * sizeof(QW));
+            VECTOR *poffset = (VECTOR *)PvAllocSw(pgeom->cvertex * sizeof(VECTOR));
+            pgeom->aoffset = poffset;
+            for (int ivertex = 0; ivertex < pgeom->cvertex; ivertex++) {
+                VECTOR posClosest;
+                VECTOR tangent;
+                float u;
+                MATRIX3Q mat;
+                const MATRIX4 &matWorld = pxf->matWorld;
+                QW pos = TransformPoint(avertex[ivertex], matWorld.row[0], matWorld.row[1], matWorld.row[2], matWorld.row[3]);
+                FindCrvClosestPointAll(pso->pcrv, pos, 0, (QW *)&posClosest, (QW *)&tangent, &u, 0);
+                mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(*(QW *)&tangent, up);
+                MATRIX3Q transposed;
+                TransposeMatrix3(&transposed, mat);
+                MATRIX3Q inverse = transposed;
+                *(QW *)poffset = TransformVector(VectorSub(pos, *(QW *)&posClosest), inverse.row[0], inverse.row[1], inverse.row[2]);
+                poffset->w = u;
+                poffset++;
+            }
+        }
+    }
+}
+
 extern "C" void func_001F3C70(SO *);
 
 extern "C" float UMaxCrv(CRV *);
 
-extern "C" MATRIX3Q *PmatLoWorld(LO *);
-
 extern "C" void EvaluateCrvFromU(CRV *, float, VECTOR *, VECTOR *);
-
-extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 
 /* places every vertex at its offset from the curve, in the frame whose y axis is the curve's tangent */
 extern "C" void func_001E9AC0(CRVSO_1E9AC0 *pso)
@@ -232,7 +300,94 @@ extern "C" void *PobstacleFindAtPos(QW pos)
     return 0;
 }
 
-INCLUDE_ASM(0X1EA000);
+extern "C" void UpdateCrvExcludedRanges(CRVEX *pex)
+{
+    VU_VECTOR pos;
+    LSG alsgFixed[16];
+    LSG alsg[16];
+    float sLo;
+    float sHi;
+    int ipathzone;
+
+    for (ipathzone = 0; ipathzone < pex->cpathzone; ipathzone++) {
+        if (pex->stamp < pex->appathzone[ipathzone]->stamp)
+            break;
+    }
+    if (ipathzone >= pex->cpathzone)
+        return;
+
+    RANGE *arange = pex->arange;
+    int crange = 0;
+    float sMin = SMinCrv(pex->pcrv);
+    float sMax = SMaxCrv(pex->pcrv);
+    RANGE *arangeFixed = pex->arangeFixed;
+    int crangeFixed = pex->crangeFixed;
+
+    for (float s = sMin; s < sMax; s += g_2c367c) {
+        GetPathPosFromS(pex->pcrv, s, &pos.v, 0);
+        OBSTACLE *pobstacle = (OBSTACLE *)PobstacleFindAtPos(pos.q);
+        if (pobstacle) {
+            int fClosed = pex->pcrv->closed;
+            pex->pcrv->closed = 0;
+            if (func_001BD560(pobstacle, pex->pcrv, s, 0, 0, &sLo) == 3)
+                sLo = sMin;
+            if (func_001BD560(pobstacle, pex->pcrv, s, 1, 0, &sHi) == 3)
+                sHi = sMax;
+            pex->pcrv->closed = fClosed;
+
+            RANGE *prange = arange + crange;
+            int fNew = 1;
+            while (arange < prange) {
+                RANGE *prangePrev = prange - 1;
+                if (prangePrev->hi < sLo)
+                    break;
+                prange = prangePrev;
+                if (prangePrev->lo < sLo) {
+                    fNew = 0;
+                    break;
+                }
+            }
+            int irange = prange - arange;
+            crange = irange + 1;
+            // retail keeps arange and prangeFirst in separate slots (0xC20 and 0xC1C); the test written in the if swaps them (8 words)
+            int fFull = (unsigned int)crange > 16;
+            if (fFull)
+                crange = irange;
+            if (fNew)
+                prange->lo = sLo;
+            prange->hi = sHi;
+            s = sHi;
+        }
+    }
+
+    for (int irange = 0; irange < crangeFixed; irange++) {
+        LSG *plsg = &alsgFixed[irange];
+        memset(plsg, 0, sizeof(LSG));
+        plsg->as[0] = arangeFixed[irange].lo;
+        plsg->as[1] = arangeFixed[irange].hi;
+    }
+    for (int irange = 0; irange < crange; irange++) {
+        LSG *plsg = &alsg[irange];
+        memset(plsg, 0, sizeof(LSG));
+        plsg->as[0] = arange[irange].lo;
+        plsg->as[1] = arange[irange].hi;
+    }
+
+    int crangeMerged = ClsgMergeAlsg(crange, alsg, crangeFixed, alsgFixed, 16, alsg, 0);
+    RANGE *prangeFirst = pex->arange;
+    for (int irange = 0; irange < crangeMerged; irange++) {
+        LSG *plsg = &alsg[irange];
+        arange[irange].lo = plsg->as[0];
+        arange[irange].hi = plsg->as[1];
+    }
+
+    if (crangeMerged >= 2 && pex->pcrv->closed && prangeFirst->lo == sMin && prangeFirst[crangeMerged - 1].hi == sMax) {
+        prangeFirst->lo = prangeFirst[crangeMerged - 1].lo - sMax;
+        prangeFirst[crangeMerged - 1].hi = prangeFirst->hi + sMax;
+    }
+    pex->crange = crangeMerged;
+    pex->stamp = ++B_003DD490.stamp;
+}
 
 extern "C" RANGE *PgFindCrvExcludedRange(CRVEX *crv, float s)
 {

@@ -14,7 +14,7 @@
 struct LOOTDEF {
     /* 0x0 */ s32 id;             /* SelectLootDef compares it, func_0013C3B8 sets it */
     /* 0x4 */ s32 field_0x4;       /* func_0013C3B8 sets it (its third argument): one reader, a record of LOOT's own table */
-    u8 unknown_0x8[0x4];
+    /* 0x8 */ s32 fDropOnHit;    /* ZapTakeDamage drops the held loot on any hit while it is set (one reader) */
     /* 0xC */ s32 timed;           /* UpdatePickLoot (its own view): one reader */
     u8 unknown_0x10[0x4];
     /* 0x14 */ s32 field_0x14;     /* func_0013C3B8 sets it (its last argument): one reader */

@@ -10,6 +10,8 @@
 #include "dl.h"
 #include "clock.h"
 #include "bytes8.h"
+#include "clq.h"
+#include "lm.h"
 #include "rsmg.h"
 #ifdef __cplusplus
 #include "sohit.h"
@@ -159,18 +161,24 @@ struct CRV;
 struct CHASERRANGE {
     s32 fDistance;          /* 0x0: Chaser_SetStateDistanceRanges sets it to 1 */
     s32 fAngle;             /* 0x4: Chaser_SetStateAngleRanges sets it to 1 */
-    BYTES8 distanceMin;     /* 0x8 */
-    BYTES8 distanceMax;     /* 0x10 */
-    BYTES8 angleMin;        /* 0x18 */
-    BYTES8 angleMax;        /* 0x20 */
+    union { BYTES8 distanceMin; LM lmDistanceEnter; }; /* 0x8: Chaser_Update hands each pair to FCheckLm: a range the state is entered in */
+    union { BYTES8 distanceMax; LM lmDistanceStay; };  /* 0x10: and one it is kept in */
+    union { BYTES8 angleMin; LM lmAngleEnter; };       /* 0x18 */
+    union { BYTES8 angleMax; LM lmAngleStay; };        /* 0x20 */
 };
 
 struct CHASER : SOHIT {
     /* 0x1C0 */ s32 state;   /* Chaser_SetState (-1 before the first); Chaser_FTakeHit */
     /* 0x1C4 */ f32 tState;  /* Chaser_SetState: the clock at the change */
-    u8 unknown_0x1C8[0x10];
+    /* 0x1C8 */ s32 field_0x1C8; /* Chaser_Update: nonzero keeps radYaw as it is in states 1 and 2 */
+    /* 0x1CC */ s32 field_0x1CC; /* Chaser_Update: nonzero stops the choice of a state from the ranges */
+    /* 0x1D0 */ struct PATHZONE *ppathzone; /* Chaser_Update: FFindPathzoneCrv's pathzone */
+    /* 0x1D4 */ struct SO *psoTarget; /* Chaser_Update: the object chased */
     /* 0x1D8 */ struct CRV *pcrv; /* Chaser_PostLoad: PcrvNew(0x2C9, 0x10) */
-    u8 unknown_0x1DC[0x28];
+    /* 0x1DC */ f32 sCrv;    /* Chaser_Update: the place along pcrv */
+    /* 0x1E0 */ QW posPath;  /* Chaser_Update: where the chaser was when pcrv was found */
+    /* 0x1F0 */ QW posPathTarget; /* the same: where the target was */
+    /* 0x200 */ f32 tPath;   /* the same: the clock */
     /* 0x204 */ f32 radYaw;  /* Chaser_AccelToward: the yaw LoadRotateMatrixRad turns into the heading it eases the rotation toward */
     u8 unknown_0x208[8];
     union {
@@ -181,14 +189,13 @@ struct CHASER : SOHIT {
     /* 0x270 */ CHASERRANGE arange[5];
     /* 0x338 */ f32 field_0x338;    /* Chaser_Init sets 250.0 */
     u8 unknown_0x33C[0x4];
-    /* 0x340 */ f32 field_0x340;    /* Chaser_Init sets 1.0 */
-    u8 unknown_0x344[0xC];
-    /* 0x350 */ f32 field_0x350;    /* Chaser_Init sets 1.0 */
-    u8 unknown_0x354[0x10];
-    /* 0x364 */ f32 field_0x364;    /* Chaser_Init sets 1.0 */
-    u8 unknown_0x368[0x8];
-    /* 0x370 */ f32 field_0x370;    /* Chaser_Init sets -FLT_MAX */
-    /* 0x374 */ f32 field_0x374;    /* Chaser_Init sets FLT_MAX */
+    /* 0x340 */ CLQ clqRemaining;   /* Chaser_Init sets g0 to 1.0; Chaser_Update: the speed factor from the length of path left */
+    u8 unknown_0x34C[0x4];
+    /* 0x350 */ CLQ clqTurn;        /* Chaser_Init sets g0 to 1.0; Chaser_Update: the speed factor from the angle to the path */
+    u8 unknown_0x35C[0x4];
+    /* 0x360 */ CLQ clqYaw;         /* Chaser_Init sets g1 to 1.0; Chaser_Update: radYaw from the angle to the target */
+    u8 unknown_0x36C[0x4];
+    /* 0x370 */ LM lmYaw;           /* Chaser_Init sets -FLT_MAX and FLT_MAX: the limits of radYaw */
     /* 0x378 */ u8 smp[0xC]; /* the smoother state Chaser_AccelToward hands AccelSoTowardMatSmooth */
     /* 0x384 */ f32 speedGain;     /* reader: Chaser_SetSpeedGain (func_001813F0), a method of the class, so certain */
 };

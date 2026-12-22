@@ -13,6 +13,10 @@
 #include "xf.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "goals.h"
+#include "matrix3q.h"
+#include "sw.h"
+#include "vu0class.h"
 
 extern "C" void CloneAct(void *);
 
@@ -33,17 +37,31 @@ void func_00186640(ACT1 *pact) {
 
 struct Bis;
 
+/* the curve that turns a limb about the line to its target (its vtable is at offset 0, as ASEGANIM's): SolveIkLimb samples it */
+struct LIMBCURVE {
+    virtual void Slot1();
+    virtual void GetValue(float t, float svt, float *pg, float *pdg);
+};
+
+/* a two-bone limb solved for a target */
 struct IKLIMB {
-    XF *xf0;
-    XF *pxfUpper;
-    XF *pxfLower;
-    XF *pxfEnd;
-    u8 unknown_0x10[0x90];
-    QW posTarget;
-    QW posEffector;
+    /* 0x00 */ XF *xf0;     /* the transform posTarget is given in */
+    /* 0x04 */ XF *pxfUpper;
+    /* 0x08 */ XF *pxfLower;
+    /* 0x0C */ XF *pxfEnd;        /* the transform posEffector is given in: the walk up to pxfUpper's parent starts here */
+    /* 0x10 */ MATRIX4 matUpper;  /* the upper bone's rest transform */
+    /* 0x50 */ MATRIX3Q matLower; /* the lower bone's rest rotation */
+    /* 0x80 */ QW posLower;       /* the lower bone's rest position */
+    /* 0x90 */ QW axisBend;       /* the joint's axis */
+    /* 0xA0 */ QW posTarget;
+    /* 0xB0 */ QW posEffector;    /* the tip of the limb */
     /* 0xC0 */ f32 sUpper;
     /* 0xC4 */ f32 sLower;
-    u8 unknown_0xC8[0x18];
+    /* 0xC8 */ f32 radBendRest;   /* the joint's angle at rest */
+    /* 0xCC */ f32 radTwist;      /* about the line to the target */
+    /* 0xD0 */ LIMBCURVE *pcurveTwist; /* sets radTwist when there is one */
+    /* 0xD4 */ f32 *ptTwist;      /* the time it is sampled at */
+    u8 unknown_0xD8[0x8];
 };
 
 extern "C" {
@@ -95,6 +113,7 @@ struct ACTIK {
     /* 0x1C */ IKLIMB *plimb;
 };
 
+// steer-ok: retail computes the matrix's address once for its four rows; TransformPoint on the rows directly scores 40 in SolveIkLimb
 static inline QW ConvertLocalPos(const MATRIX4 &mat, QW pos)
 {
     return TransformPoint(pos, mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
@@ -129,7 +148,77 @@ extern "C" void RefreshAloIkLimbLengths(SO *pso)
 
 INCLUDE_ASM(0X186930);
 
-INCLUDE_ASM(0X186A50);
+extern SW B_003DD490;
+extern "C" {
+float acosf(float);
+QW ConvertXfVec(XF *, XF *, QW);
+MATRIX3Q LoadRotateMatrixRad(QW, float);
+float RadBetweenVectors__FP6VECTORN20(QW, QW, QW *);
+void *__as__6VECTORG9VU_VECTOR(void *, QW);
+}
+
+static inline float GLimit(float g, float gMin, float gMax)
+{
+    if (g < gMin)
+        return gMin;
+    if (gMax < g)
+        return gMax;
+    return g;
+}
+
+static inline QW Normalize(QW v)
+{
+    return ScaleByReciprocalX(v, SqrtX(DotProduct(v, v)));
+}
+
+static inline void SetXfMat(XF *pxf, const MATRIX3Q &mat)
+{
+    *(MATRIX3Q *)&pxf->mat = mat;
+    pxf->mat.mat[2][3] = 0.0f;
+    pxf->mat.mat[1][3] = 0.0f;
+    pxf->mat.mat[0][3] = 0.0f;
+}
+
+static inline void SetXfPosMat(XF *pxf, QW pos, const MATRIX3Q &mat)
+{
+    __as__6VECTORG9VU_VECTOR(&pxf->mat.row[3], pos);
+    SetXfMat(pxf, mat);
+    pxf->mat.mat[3][3] = 1.0f;
+}
+
+/* Bends the limb's joint so that its tip is as far from its root as the target is (law of cosines), then swings the upper bone onto the target
+   and twists it about that line */
+extern "C" void SolveIkLimb(void *, IKLIMB *plimb)
+{
+    plimb->pxfUpper->mat = plimb->matUpper;
+    QW posUpper = ConvertLocalPos(plimb->pxfUpper->pxfParent->matWorld, plimb->matUpper.row[3]);
+    QW dirTarget = VectorSub(ConvertLocalPos(plimb->xf0->matWorld, plimb->posTarget), posUpper);
+    float lengthUpper = plimb->sUpper;
+    float lengthLower = plimb->sLower;
+    float distance = LaneX(SqrtX(DotProduct(dirTarget, dirTarget)));
+    float cosine = (distance * distance - lengthUpper * lengthUpper - lengthLower * lengthLower) / (2.0f * lengthUpper * lengthLower);
+    float radBend = acosf(GLimit(cosine, -1.0f, 1.0f)) - plimb->radBendRest;
+    MATRIX3Q matBend = LoadRotateMatrixRad(plimb->axisBend, radBend);
+    SetXfPosMat(plimb->pxfLower, plimb->posLower, TransformRows3(plimb->matLower, matBend));
+
+    QW posEnd = plimb->posEffector;
+    for (XF *pxf = plimb->pxfEnd; pxf != plimb->pxfUpper->pxfParent; pxf = pxf->pxfParent)
+        posEnd = ConvertLocalPos(pxf->mat, posEnd);
+    posEnd = ConvertLocalPos(plimb->pxfUpper->pxfParent->matWorld, posEnd);
+
+    VECTORQW axisSwing;
+    float radSwing = RadBetweenVectors__FP6VECTORN20(VectorSub(posEnd, posUpper), dirTarget, &axisSwing.q);
+    axisSwing.q = ConvertXfVec(0, plimb->pxfUpper->pxfParent, axisSwing.q);
+    MATRIX3Q matSwing;
+    matSwing = LoadRotateMatrixRad(Normalize(axisSwing.q), radSwing);
+    if (plimb->pcurveTwist)
+        plimb->pcurveTwist->GetValue(*plimb->ptTwist, 0.0f, &plimb->radTwist, 0);
+    MATRIX3Q matTwist;
+    matTwist = LoadRotateMatrixRad(Normalize(ConvertXfVec(0, plimb->pxfUpper->pxfParent, dirTarget)), plimb->radTwist);
+    SetXfMat(plimb->pxfUpper, TransformRows3(*(MATRIX3Q *)&plimb->matUpper, TransformRows3(matSwing, matTwist)));
+    int generation = ++B_003DD490.generation;
+    plimb->pxfLower->generation = plimb->pxfUpper->generation = generation;
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */

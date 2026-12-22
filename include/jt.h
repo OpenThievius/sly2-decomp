@@ -53,7 +53,7 @@ struct JT : STEP {
     virtual void Slot91();
     virtual int Slot92(); /* 92: UpdateJtStand tests the result */
     virtual void Slot93();              /* 93: func_00140EB0; ZapContinue calls it without arguments */
-    virtual void Slot94();
+    virtual int Slot94(); /* 94: func_00135FF0 (Bentley) returns 0 or 1; SetBinocState tests it */
     virtual void SetFocus(int prioNear, struct STEPGUARD *pguardNear, int prioBest, struct STEPGUARD *pguardBest); /* 95: SetJtFocus; UpdateJtFocus */
     virtual void PredictLead(struct LEAD *plead, float dt); /* 96: PredictLoLead; GoalAnimLeap_SetState passes a 0x30-byte LEAD; the lead comes first (PredictSlyLead(self, plead, dt), func_0017ABC8) */
     virtual void Slot97(float *ppos);   /* 97: func_00141588; GetJtCpdefi passes a four-float output */
@@ -207,12 +207,7 @@ struct JT : STEP {
             ZAPPOINT *apointZap;             /* JTZAP::apoint: PostJtLoadZap */
             const PMF *pcontinuationZap;     /* JTZAP::pcontinuation (retail 0xE0C, 8 unaligned bytes) */
             u8 unknown_0xE14[0xC];           /* JTZAP::unknown_0x24 */
-            struct SO *ptargetZap;           /* JTZAP::ptarget */
-            u8 unknown_0xE24[0x8];           /* JTZAP::unknown_0x34 */
-            s32 grftakZap;                   /* JTZAP::grftak */
-            u8 unknown_0xE30[0x20];          /* JTZAP::unknown_0x40 */
-            QW vecKnockZap;                  /* JTZAP::vecKnock */
-            u8 unknown_0xE60[0x20];          /* JTZAP::unknown_0x70 */
+            struct ZPD zpdZap;               /* JTZAP::zpd (retail 0xE20: ptargetZap is its first word) */
             s32 flashZap;                    /* JTZAP::flash */
             f32 tZapPulseStart;              /* JTZAP::tPulseStart */
             f32 tZapFlash;                   /* JTZAP::tFlash */
@@ -504,7 +499,8 @@ SLY2_JT_ZAP_CHECK(pnHealth, phealth);
 SLY2_JT_ZAP_CHECK(cpointZap, cpoint);
 SLY2_JT_ZAP_CHECK(apointZap, apoint);
 SLY2_JT_ZAP_CHECK(pcontinuationZap, pcontinuation);
-SLY2_JT_ZAP_CHECK(ptargetZap, ptarget);
+SLY2_JT_ZAP_CHECK(zpdZap, zpd);
+SLY2_JT_ZAP_CHECK(zpdZap, ptarget);
 SLY2_JT_ZAP_CHECK(flashZap, flash);
 SLY2_JT_ZAP_CHECK(tZapPulseStart, tPulseStart);
 SLY2_JT_ZAP_CHECK(tZapFlash, tFlash);

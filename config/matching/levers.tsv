@@ -65,3 +65,9 @@ argument-computed-in-own-statement	2026-12-22	an address computed late in retail
 copied-exit-test-unrotates-loop	2026-12-22	a first loop retail keeps unrotated that do while(1) matches only with wrong saved registers	write if(match){...continue;} break; with the exit test copied, then plain loops	1CA118 to 0	yes
 accessor-read-blocks-select-conversion	2026-12-22	jump.c turns x = a; if (c) x = b into a zero set before the branch	read the value through a typed accessor or scoped local	11F440 and 11F6D0 to 0 (direct read scores 7 on 11F6D0)	yes
 inline-allocator-stops-gcse-hoist	2026-12-22	gcse hoists the address of an allocation request block	put the request in a static inline allocator taking cb and the source	1E9C88 to 0	yes
+rewrite-with-true-types	2026-12-22	a draft hundreds of words off	do not tweak it: rewrite from the disassembly with shared types, true callee prototypes and the shape of matched siblings	wave O: 32 of 41 such drafts to 0	yes
+fold-literal-compare-behind-inline	2026-12-22	retail compares with slt and movn against a constant held in a register	a static inline taking both values keeps fold from rewriting the literal comparison	1911A8 9 to 0; recon rtl dump shows const 5462 in the plain form	yes
+index-used-after-loop	2026-12-22	retail strength-reduces a shift in a search loop ours recomputes	use the index again after the loop	1A64E8 to 0, wave N	yes
+one-statement-per-branch-sum	2026-12-22	result register and vf numbers differ after a shared add	write sv += min or max inside each branch	2044B0 to 0	yes
+destructor-at-each-exit	2026-12-22	loop.c places the loop exit block elsewhere	write the cleanup at each exit, not at one shared label	1911A8, part of 72 to 9	yes
+duplicate-tail-for-gcse-order	2026-12-22	two hoisted addresses swap registers	write the call and return tail out in the early branch too: cross-jumping merges them and the insertion order flips	1A19A0 5 to 0	no

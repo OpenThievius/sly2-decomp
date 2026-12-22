@@ -17,7 +17,9 @@ struct BYTES12 {
 
 struct LIGHT : LO {
     /* 0x50 */ XF *pxf;                  /* func_001A3460 (LIGHT's slot 17, after LO's): reads its generation (XF 0xA4) */
-    u8 unknown_0x54[0x8C];
+    u8 unknown_0x54[0x4C];
+    /* 0xA0 */ QW field_0xA0;            /* func_001A4478: the direction a directional light (mode 0) shines in */
+    u8 unknown_0xB0[0x30];
     /* 0xE0 */ s32 mode;                 /* RebuildLight (switch), SetLightKind, func_001A3B38 */
     /* 0xE4 */ s32 generation;           /* func_001A3460 raises it to the XF's generation and rebuilds */
     u8 unknown_0xE8[0x8];
