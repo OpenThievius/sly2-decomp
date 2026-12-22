@@ -1,7 +1,7 @@
 # Blockers that are compiled C: what sly1-decomp found and what it means here
 
 Written 2026-11-08; pilot 2026-11-11 (below). Status: **adopted 2026-11-11** (maintainer): the inline kind at the 5% cutoff (10% since 2026-11-12, see "Cutoff raised to 10%"), counted as
-to-do; shared one-instruction helpers in `include/ps2inline.h` and `include/vu0inline.h`; no `"memory"` clobber; `volatile` only on the
+to-do; shared one-instruction helpers (widened 2026-12-22, last section) in `include/ps2inline.h` and `include/vu0inline.h`; no `"memory"` clobber; `volatile` only on the
 barriers (`sync`, `ei`). The rest of this page records the issue, how the two projects differ, and the pilot.
 
 ## The issue
@@ -291,4 +291,20 @@ Not an instruction the compiler cannot emit: two helpers that emit nothing and c
 sources on 2026-11-30 and reviewed; last resort only, each use tagged `// fence-ok: <what it fixes>`, reported separately in the README. The measurement is in
 [../toolchain/fence-search.md](../toolchain/fence-search.md) (R&C3's placement search: 2 of 14 small tie walls to 0). The review is in the same file ("Review"). The two
 sources stay; a third needs a new ruling, and a later plain wording of either replaces its helper.
+
+## No cutoff: sly1-decomp's rule (2026-12-22)
+
+Maintainer's ruling: follow sly1-decomp, which classifies by shape, not by share
+(`source:sly1-decomp matching/docs/ASM_CLASSIFICATION.md`, "inline").
+
+- A function with the compiler's frame is compiled C whatever its share of VU0, MMI or system instructions.
+- A frameless VU0 leaf is compiled C too: sly1-decomp matched all of its game-code ones over shared helpers.
+- Frameless system-only functions stay as ruled 2026-11-30 (at most 10%); frameless MMI functions, hand-written code
+  and remnants stay blockers.
+- A helper is one instruction, or one short sequence that recurs across retail's functions, written once in a shared
+  header. It never reproduces the code of one function, and a function body still holds no asm.
+- A microprogram interface helper may name one fixed VU register, one instruction per helper. sly1-decomp's
+  exceptions for single functions are not adopted.
+
+195 functions (148,032 bytes) moved from `blockers.tsv` to `inline_functions.tsv`: 187 `vu`, 4 `mmi`, 4 `system`.
 

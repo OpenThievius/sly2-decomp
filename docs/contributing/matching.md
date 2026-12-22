@@ -40,10 +40,10 @@ Patterns the source cannot reach (record them in the file and move on):
 - Hand-written assembly: trapping `add`/`addi`, `$at` used as a general register, MMI and VU0 sequences in delay slots.
   `config/us/handwritten_asm.txt` lists the functions spimdisasm marks as hand-written; regenerate it with
   `python3 scripts/matching/handwritten.py`. A lead dealing out work leaves them out of the pool.
-- **VU0, MMI, lane moves and COP0 outside the inline kind.** A function over the 10% share (`config/us/blockers.tsv`) is a permanent
-  blocker and stays original assembly. A framed function at 10% or less is compiled C that uses the shared helpers of
-  `include/vu0inline.h` and `include/ps2inline.h` (docs/build/inline-asm-helpers.md); run `try.py` with `TRY_VU0=1`. No asm of
-  your own: a vector operation no helper gives is `SKIP need-helper <instructions, semantics>`. Stop after about ten compiles.
+- **VU0, MMI, lane moves and COP0 outside the inline kind.** Remnants, hand-written code and frameless system or MMI functions
+  (`config/us/blockers.tsv`) are permanent blockers and stay original assembly. A framed function with such instructions, whatever their
+  share, and a frameless VU0 leaf are compiled C that uses the shared helpers (ruled 2026-12-22:
+  [../build/inline-asm-helpers.md](../build/inline-asm-helpers.md)).
 - A chunk of the split that is a fragment of a larger function (`addiu $sp,$sp,N ; nop` remnants, a single instruction) is a splitting
   question, not a C question.
 - A register-allocation difference that three different wordings leave unchanged.

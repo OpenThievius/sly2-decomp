@@ -21,11 +21,11 @@ Such a function stays assembly: it is built from the original assembly, never co
 (list_functions.py, claim.py). Read from the split (`make elf` first); names, addresses and sizes only. With --check it exits 1 when
 the committed table is stale. See docs/build/vu0-mmi.md.
 
-Not a blocker, though it holds such an instruction: a function with the compiler's frame (`addiu $sp,$sp,-N` in its first six
-instructions and `+N` in its last eight) whose VU0, MMI and system instructions are at most INLINE_SHARE of its instructions, and that
-is not hand-written; a function with system instructions only needs no frame (a leaf has none, ruled 2026-11-30; frameless VU0 and MMI
-functions stay blockers until a survey rules). It is compiled C that needs a shared inline-assembly helper (include/ps2inline.h) for those instructions, so it is
-work to do like any unmatched function (so is a framed one that constructs VU_VECTOR temporaries, whatever its share: 2026-11-29); config/us/inline_functions.tsv lists them (docs/build/inline-asm-helpers.md, ruled 2026-11-11)."""
+Not a blocker, though it holds such an instruction, when it is not hand-written (ruled 2026-12-22, as sly1-decomp does): a function with
+the compiler's frame (`addiu $sp,$sp,-N` in its first six instructions and `+N` in its last eight), whatever its share of those
+instructions; a frameless VU0 leaf; a frameless function with system instructions only, at most INLINE_SHARE of them. It is compiled C
+that needs shared inline-assembly helpers (include/vu0inline.h, ps2inline.h), so it is work to do like any unmatched function;
+config/us/inline_functions.tsv lists them (docs/build/inline-asm-helpers.md)."""
 import os
 import re
 import struct
@@ -34,7 +34,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 TABLE = os.path.join(ROOT, 'config', 'us', 'blockers.tsv')
 INLINE_TABLE = os.path.join(ROOT, 'config', 'us', 'inline_functions.tsv')
-INLINE_SHARE = 0.10  # 0.05 (sly1-decomp's top cutoff, its commit 623ebf38) from 2026-11-11; 0.10 from 2026-11-12 after the 5-10% pilot (docs/build/inline-asm-helpers.md)
+INLINE_SHARE = 0.10  # frameless system-only functions; framed ones have had no cutoff since 2026-12-22 (docs/build/inline-asm-helpers.md)
 HANDWRITTEN = os.path.join(ROOT, 'config', 'us', 'handwritten_asm.txt')
 ELF = os.path.join(ROOT, 'work', 'elf', 'SCUS_973.16')
 INSTRUCTION = re.compile(r'^\s*/\*[^*]*\*/\s+(\w[\w.]*)')
@@ -139,79 +139,17 @@ def framed(lines):
     return any(FRAME_OPEN.search(line) for line in code[:6]) and any(FRAME_CLOSE.search(line) for line in code[-8:])
 
 
-VU_CLASS_CONSTRUCTOR = re.compile(r'\bjal\s+(?:func_002564B8|__9VU_VECTOR)\b')
-
-
-def uses_vu_class(lines):
-    """True when the function constructs Sony's VU_VECTOR temporaries (a `jal` to the constructor at 0x2564B8): C++ that used the vector class
-    library, whose inline operators are VU0 instructions in compiled code (ruled 2026-11-29, docs/build/inline-asm-helpers.md)."""
-    return any(VU_CLASS_CONSTRUCTOR.search(line) for line in lines)
-
-
-HELPER_HEADERS_FOR_COVERAGE = ('vu0inline.h', 'vu0class.h', 'ps2inline.h')
-HELPER_COVERED_MAX_INSTRUCTIONS = 200  # about 800 bytes: 100 from the pilot of 2026-11-29 (15 of 18 reached 0), 200 after waves c14 and c15 (13 of 15 and 12 of 25); 300 adds only 5 functions more
-# the instructions GCC emits itself around a `"j"` operand (the moves between a general or FP register and a VU0 register, and the VU0 loads and stores)
-COMPILER_MOVES = {'lqc2', 'sqc2', 'qmtc2.ni', 'qmfc2.ni', 'qmtc2', 'qmfc2', 'ctc2', 'cfc2', 'por', 'lq', 'sq', 'mtc1', 'mfc1'}
-_HELPER_SEQUENCES = None
-
-
-def helper_sequences():
-    """The mnemonic sequences of the shared helpers' asm blocks (include/vu0inline.h, vu0class.h, ps2inline.h), longest first."""
-    global _HELPER_SEQUENCES
-    if _HELPER_SEQUENCES is None:
-        found = set()
-        for name in HELPER_HEADERS_FOR_COVERAGE:
-            with open(os.path.join(ROOT, 'include', name), encoding='utf-8') as handle:
-                text = handle.read()
-            for match in re.finditer(r'asm(?:\s+volatile)?\("((?:[^"\\]|\\.)*)"', text):
-                block = match.group(1).replace('\\n', '\n').replace('\\t', ' ')
-                sequence = tuple(line.split()[0] for line in block.split('\n') if line.strip())
-                if sequence:
-                    found.add(sequence)
-        _HELPER_SEQUENCES = sorted(found, key=lambda sequence: -len(sequence))
-    return _HELPER_SEQUENCES
-
-
-_HELPER_ARITHMETIC = None
-
-
-def helper_arithmetic():
-    """The helper sequences as helper_covered sees a function: only their VU0 arithmetic (a vwaitq is not counted, as in the function's own stream)."""
-    global _HELPER_ARITHMETIC
-    if _HELPER_ARITHMETIC is None:
-        reduced = {tuple(m for m in sequence if VU.match(m) and m not in COMPILER_MOVES) for sequence in helper_sequences()}
-        _HELPER_ARITHMETIC = sorted((sequence for sequence in reduced if sequence), key=lambda sequence: -len(sequence))
-    return _HELPER_ARITHMETIC
-
-
-def helper_covered(mnemonics):
-    """True when every VU0 arithmetic instruction of the function lies inside a sequence one shared helper emits (the loads, stores and moves
-    around them are the compiler's). Mnemonics carry their field masks (`vmul.xyz`), so `vmul.xyz` is not covered by a helper that only emits
-    `vmul.xyzw`; operands are not compared (the pilot of 2026-11-29: 15 of 18 covered functions reached 0)."""
-    arithmetic = [mnemonic for mnemonic in mnemonics if VU.match(mnemonic) and mnemonic not in COMPILER_MOVES]
-    index = 0
-    while index < len(arithmetic):
-        for sequence in helper_arithmetic():
-            if tuple(arithmetic[index:index + len(sequence)]) == sequence:
-                index += len(sequence)
-                break
-        else:
-            return False
-    return True
-
-
 def is_inline(lines, mnemonics):
-    """True for compiled C that only needs shared helpers: at most INLINE_SHARE special instructions (framed, or system only), or a framed one that builds VU_VECTOR
-    temporaries, or (ruled 2026-11-29) a small VU0 function whose arithmetic every shared helper already emits (helper_covered)."""
-    only_system = kind_of(mnemonics) == 'system'
-    if special_share(mnemonics) <= INLINE_SHARE and (only_system or framed(lines)):  # frameless too for system (ruled 2026-11-30)
+    """True for compiled C that needs shared helpers (ruled 2026-12-22, sly1-decomp's rule): a function with the compiler's frame, whatever its
+    share of VU0, MMI or system instructions; a frameless VU0 leaf (sly1-decomp matched all of its game-code ones as C); or a frameless
+    function with system instructions only, at most INLINE_SHARE of them (ruled 2026-11-30). Frameless MMI functions stay blockers."""
+    if framed(lines):
         return True
-    if not framed(lines):
-        return False
-    if uses_vu_class(lines):
-        return True
-    only_vu = not any(MMI.match(mnemonic) or SYSTEM.match(mnemonic) for mnemonic in mnemonics)
-    return only_vu and kind_of(mnemonics) == 'vu' and len(mnemonics) <= HELPER_COVERED_MAX_INSTRUCTIONS and helper_covered(mnemonics)
+    has_mmi = any(MMI.match(mnemonic) for mnemonic in mnemonics)
+    has_system = any(SYSTEM.match(mnemonic) for mnemonic in mnemonics)
+    if kind_of(mnemonics) == 'vu':
+        return not has_mmi and not has_system
+    return kind_of(mnemonics) == 'system' and special_share(mnemonics) <= INLINE_SHARE
 
 
 def handwritten():
