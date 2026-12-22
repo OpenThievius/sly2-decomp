@@ -8,6 +8,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "matrix3q.h"
+#include "alloc.h"
 
 INCLUDE_ASM(0X11B300);
 
@@ -364,7 +365,94 @@ void BuildSimpleProjectionMatrix(float xScale, float yScale, float xCenter, floa
 
 INCLUDE_ASM(0X11C4F8);
 
-INCLUDE_ASM(0X11C500);
+extern "C" int CStackFrame_Construct(void *);
+
+extern "C" void CStackFrame_Destructor(void *, int);
+
+extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned);
+
+extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+
+/* inverts the count by count matrix source (rows of stride floats) into inverse by column operations with partial pivoting; 0 when it is
+   singular. The pivot search indexes the row it runs along */
+extern "C" int FInvertMatrix__FiPfT1(int stride, int count, float *source, float *inverse) {
+    char frame[16];
+    ALLOCREQ request;
+    float *work;
+    int result = 0;
+    int pivot;
+    int step;
+    int column;
+    int other;
+    float largest;
+    float value;
+    CStackFrame_Construct(frame);
+    ALLOCREQ *pointer = &request;
+    request.cb = count * stride * 4;
+    pointer->cbAlign = 0x10;
+    work = (float *)PvAllocStackImpl__Fi(pointer);
+    CopyAb__FPvT0Ui(work, source, count * stride * 4);
+    for (step = 0; step < count; step++) {
+        for (column = 0; column < count; column++) {
+            float *cell = &inverse[step * stride + column];
+            if (step == column) {
+                *cell = 1.0f;
+            } else {
+                *cell = 0.0f;
+            }
+        }
+    }
+    for (step = 0; step < count; step++) {
+        pivot = step;
+        largest = __builtin_fabsf(work[step * stride + step]);
+        for (other = step + 1; other < count; other++) {
+            value = __builtin_fabsf((&work[step * stride])[other]);
+            if (largest < value) {
+                largest = value;
+                pivot = other;
+            }
+        }
+        if (largest < 0.0001f) {
+            goto done;
+        }
+        if (pivot != step) {
+            for (other = 0; other < count; other++) {
+                float held = work[other * stride + step];
+                work[other * stride + step] = work[other * stride + pivot];
+                work[other * stride + pivot] = held;
+                float heldInverse = inverse[other * stride + step];
+                inverse[other * stride + step] = inverse[other * stride + pivot];
+                inverse[other * stride + pivot] = heldInverse;
+            }
+        }
+        for (column = step + 1; column < count; column++) {
+            value = work[step * stride + column] / work[step * stride + step];
+            for (other = 0; other < count; other++) {
+                work[other * stride + column] -= value * work[other * stride + step];
+                inverse[other * stride + column] -= value * inverse[other * stride + step];
+            }
+        }
+    }
+    for (step = count - 1; step >= 0; step--) {
+        for (column = 0; column < step; column++) {
+            value = work[step * stride + column] / work[step * stride + step];
+            for (other = 0; other < count; other++) {
+                work[other * stride + column] -= value * work[other * stride + step];
+                inverse[other * stride + column] -= value * inverse[other * stride + step];
+            }
+        }
+    }
+    for (step = 0; step < count; step++) {
+        value = work[step * stride + step];
+        for (column = 0; column < count; column++) {
+            inverse[column * stride + step] /= value;
+        }
+    }
+    result = 1;
+done:
+    CStackFrame_Destructor(frame, 2);
+    return result;
+}
 
 extern "C" {
 void bevy_splice_bif_transpose(int stride, int count, float *source, float *dest) {

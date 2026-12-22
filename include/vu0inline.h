@@ -150,6 +150,15 @@ static inline QW ScaleAddX(QW a, QW b, QW s)
     return sum;
 }
 
+/* ScaleAddX with the scale before b in the operand list (the same two instructions). reload serves operands in list order, so the order decides which of
+   the two takes which register; a user takes the form whose registers match (SetJtState, func_001457A8, AccelSoTowardPosSpring) */
+static inline QW ScaleAddXScaleFirst(QW a, QW b, QW s)
+{
+    QW sum;
+    asm("vadda.xyzw $ACC, %1, $vf0\n\tvmaddx.xyzw %0, %3, %2x" : "=j"(sum) : "j"(a), "j"(s), "j"(b));
+    return sum;
+}
+
 /* a + b * sb.x + c * sc.x in every lane: vadda.xyzw puts vf0 + a in ACC, vmaddax.xyzw adds b * sb.x, vmaddx.xyzw adds c * sc.x (w gains 1 from
    vf0). PxpFindJtBestEdge, UpdateVehicle: both give retail's three instructions and vf numbers; sb and sc go through one VU_SCALE slot, sb first */
 static inline QW ScaleAddTwoX(QW a, QW b, QW sb, QW c, QW sc)
@@ -563,6 +572,11 @@ static inline QW ScaleAddX(QW a, QW b, QW s)
         sum.lane[index] = sum.lane[index] + product;
     }
     return HostQuadFromVector(sum);
+}
+
+static inline QW ScaleAddXScaleFirst(QW a, QW b, QW s)
+{
+    return ScaleAddX(a, b, s);
 }
 
 /* a + vf0 + b * sb.x + c * sc.x in every lane (lane w gains 1 from vf0) */

@@ -15,6 +15,7 @@
 #include "phys.h"
 #include "clock.h"
 #include "ps2inline.h"
+#include "lsg.h"
 
 /* The bomb family (classes our names): BOMB is bomb.h's; MISSILE, ROV and TARMISS follow the chain InitMissile -> InitBomb, InitRov
    and InitTarmiss -> InitMissile. */
@@ -178,7 +179,54 @@ void InitTarmiss(TARMISS *tarmiss) {
     tarmiss->field_0x274 = 1500.0f;
 }
 
-INCLUDE_ASM(0X1B2228);
+/* the missile that splashes: it goes off a set time after launch, or where its path leaves the blast sphere */
+struct SPLMISS : MISSILE {
+    /* 0x270 */ f32 dtSplash;    /* FireSplmiss: time to the splash when positive */
+    /* 0x274 */ f32 sSplash;     /* FireSplmiss: the clip sphere's radius; three quarters of it caps the predicted step */
+    /* 0x278 */ f32 tSplash;     /* FireSplmiss: the clock time of the splash */
+};
+
+extern "C" QW g_2a2dd0;
+
+extern "C" VECTOR PosPredictMissileTarget(BOMB *, float);
+
+extern "C" QW LimitVectorLength__FP6VECTORfT0(QW, float);
+
+extern "C" QW PosLoWorld(void *);
+
+extern "C" int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, float, QW, QW, int, LSG *);
+
+static inline float GMax(float a, float b) { return a >? b; }
+
+void FireSplmiss__FP7SPLMISSP3ALOP6VECTOR(SPLMISS *psplmiss, LO *ploTarget, VECTOR *ppos)
+{
+    VECTOR posTarget = *ppos;
+    FireMissile(psplmiss, ploTarget, &posTarget);
+    if (psplmiss->dtSplash > 0.0f) {
+        psplmiss->tSplash = g_2dded0.t + psplmiss->dtSplash;
+    } else {
+        VECTOR posPredict;
+        posPredict = PosPredictMissileTarget(psplmiss, 0.5f);
+        VECTOR posStart;
+        {
+            VectorHolder scaleBack = VectorHolderFromFloat(-0.5f);
+            *(QW *)&posStart = VectorScaleX(psplmiss->GetVelocityVec(), scaleBack.m_q);
+        }
+        VECTOR posEnd;
+        QW step = LimitVectorLength__FP6VECTORfT0(*(QW *)&posStart, psplmiss->sSplash * 0.75f);
+        *(QW *)&posStart = step;
+        {
+            VectorHolder scale = VectorHolderMoveFloat(1.5f);
+            QW pos = *(QW *)&posPredict;
+            *(QW *)&posEnd = ScaleAddX(step, VectorSub(pos, PosLoWorld(psplmiss)), scale.m_q);
+        }
+        LSG lsg;
+        ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(g_2a2dd0, psplmiss->sSplash, *(QW *)&posStart, *(QW *)&posEnd, 1, &lsg);
+        float uExit = lsg.as[1];
+        uExit = GMax(0.25f, uExit);
+        psplmiss->tSplash = g_2dded0.t + 1.0f / uExit;
+    }
+}
 
 extern "C" void PredictXfTransform(void *pa0, void *pa1, float t, float *pm0, float *pm1);
 

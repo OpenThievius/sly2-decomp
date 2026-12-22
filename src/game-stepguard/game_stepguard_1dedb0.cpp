@@ -11,6 +11,9 @@
 #include "asega.h"
 #include "chn.h"
 #include "wkr.h"
+#include "vu0inline.h"
+#include "ps2inline.h"
+#include "types.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" SW B_003DD490;
@@ -87,7 +90,46 @@ void NotifyLaserXpEnded(LASER *plaser, void *psoOther)
     QueueSwCallbackOnce(&B_003DD490, plaser, PMF_ARG(RO_002A7AC0, RO_002A7AC0.v), 0);
 }
 
-INCLUDE_ASM(0X1DEF98);
+struct CRV;
+
+struct XF;
+
+extern "C" void GetPathPosFromS(CRV *ppath, float sAlong, QW *pos, int unused);
+
+extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
+
+/* A beam segment's end point as this function reads it, over the SEG of include/laser.h */
+struct LASER_END {
+    u8 unknown_0x0[4];
+    /* 0x04 */ int nState;      /* 0: a fixed point in the laser's space, 1: a point on a path */
+    u8 unknown_0x8[8];
+    /* 0x10 */ union {
+        QW pos;
+        struct {
+            CRV *ppath;
+            /* 0x14 */ float sAlong;
+        };
+    };
+    u8 unknown_0x20[0x80];
+};
+
+extern "C" void GetLaserBeamPoints(LASER *plaser, BEAM *pbeam, QW *apos, float *psLength)
+{
+    for (unsigned iend = 0; iend < 2; iend++) {
+        LASER_END *pend = (LASER_END *)&pbeam->aseg[iend];
+        switch (pend->nState) {
+        case 0:
+            apos[iend] = ConvertXfPos(plaser->pxfRoot, 0, pend->pos);
+            break;
+        case 1:
+            GetPathPosFromS(pend->ppath, pend->sAlong, &apos[iend], 0);
+            break;
+        }
+    }
+    if (psLength != 0) {
+        StoreLaneXWord(psLength, SqrtX(SquaredLength(VectorSub(apos[0], apos[1]))));
+    }
+}
 
 INCLUDE_ASM(0X1DF0A0);
 

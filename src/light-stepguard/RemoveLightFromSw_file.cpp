@@ -10,6 +10,7 @@
 #include "ps2inline.h"
 #include "vu0class.h"
 #include "dmas.h"
+#include "vu0inline.h"
 
 struct BspNode1A3B80 { QW plane; BspNode1A3B80 *pfront; BspNode1A3B80 *pback; int regionFront; int regionBack; };
 
@@ -68,7 +69,80 @@ extern "C" void func_001A3EE8(SW *sw)
     }
 }
 
-INCLUDE_ASM(0X1A3F78);
+struct BSPNODE { QW plane; BSPNODE *pnodeFront; BSPNODE *pnodeBack; int iregionFront; int iregionBack; };
+
+struct LightGlow { QW pos; float base; float scale; };
+
+struct LightWithGlow { char pad0[0x100]; LightGlow glow; };
+
+union LightSet { QW aqw[2]; u32 agrf[8]; }; /* one bit per light of SW::aplight */
+
+struct LightDistance { float distance; LightWithGlow *plight; };
+
+extern "C" void *memset(void *, int, unsigned);
+
+/* The clight strongest lights at pos, strongest first: the world's global lights plus those of the BSP region that holds pos. */
+extern "C" void FindSwLights(SW *psw, QW pos, int clight, LightDistance *aldist)
+{
+    LightSet lightset;
+    u32 iword;
+    float distance;
+    memset(aldist, 0, clight * sizeof(LightDistance));
+    lightset = *(LightSet *)psw->setLightsGlobal;
+    if (psw->abspnode) {
+        BSPNODE *pnode = psw->abspnode;
+        LightSet *pregion;
+        do {
+            distance = LaneXMoved(PlaneDistance(pnode->plane, pos));
+            if (distance < 0.0f) {
+                BSPNODE *pnodeNext = pnode->pnodeFront;
+                if (!pnodeNext) {
+                    pregion = &((LightSet *)psw->aregion)[pnode->iregionFront];
+                    break;
+                }
+                pnode = pnodeNext;
+            } else {
+                BSPNODE *pnodeNext = pnode->pnodeBack;
+                if (!pnodeNext) {
+                    pregion = &((LightSet *)psw->aregion)[pnode->iregionBack];
+                    break;
+                }
+                pnode = pnodeNext;
+            }
+        } while (pnode);
+        for (iword = 0; iword < 8; iword++)
+            lightset.agrf[iword] |= pregion->agrf[iword];
+    }
+    for (iword = 0; iword < 8; iword++) {
+        u32 grf = lightset.agrf[iword];
+        while (grf) {
+            u32 grfRest = grf & (grf - 1);
+            u32 grfLow = grf & ~grfRest;
+            int ilightEven = iword << 5;
+            int ilightOdd = ilightEven + 1;
+            int ilight = (grfLow & 0xAAAAAAAA) ? ilightOdd : ilightEven;
+            if (grfLow & 0xCCCCCCCC) ilight += 2;
+            if (grfLow & 0xF0F0F0F0) ilight += 4;
+            if (grfLow & 0xFF00FF00) ilight += 8;
+            if (grfLow & 0xFFFF0000) ilight += 16;
+            LightWithGlow *plight = (LightWithGlow *)psw->aplight[ilight];
+            LightGlow *pglow = &plight->glow;
+            float root = LaneX(SqrtX(SquaredLength(VectorSubByReference(pos, pglow->pos))));
+            distance = pglow->base + pglow->scale * root;
+            int slot = clight;
+            while (slot > 0) {
+                if (distance < aldist[slot - 1].distance) break;
+                if (slot < clight) aldist[slot] = aldist[slot - 1];
+                slot--;
+            }
+            if (slot < clight) {
+                aldist[slot].distance = distance;
+                aldist[slot].plight = plight;
+            }
+            grf = grfRest;
+        }
+    }
+}
 
 INCLUDE_ASM(0X1A4258);
 

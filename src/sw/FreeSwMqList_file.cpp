@@ -13,6 +13,8 @@
 #include "ps2inline.h"
 #include "vu0class.h"
 #include "geom.h"
+#include "alloc.h"
+#include "lsg.h"
 
 extern "C" void FreeSlotheapPv(SLOTHEAP *, void *);
 
@@ -59,8 +61,6 @@ void RecalcSwXpMovement(SW *psw, int cpxp, XP **apxp) {
     }
 }
 
-struct LSG { u8 unknown_0x0[0x54]; void *pedge; u8 unknown_0x58[0x8]; };
-
 struct EDGE { u16 ipos0; u16 ipos1; s32 unknown_0x4[3]; };
 
 struct SOGEOM { u8 unknown_0x0[0x94]; QW *apos; s32 unknown_0x98; s32 unknown_0x9C; s32 cedge; EDGE *aedge; };
@@ -98,7 +98,99 @@ INCLUDE_ASM(0X1A87F0);
 
 INCLUDE_ASM(0X1A8B50);
 
-INCLUDE_ASM(0X1A9108);
+struct PLN {
+    QW plane;
+    s32 reserved[2];
+    s32 grf;
+};
+
+struct BSP {
+    BSP *pbspNeg;
+    BSP *pbspPos;
+    PLN *ppln;
+};
+
+/* a surface hit: the point, the plane through it and its flags */
+struct SBI_1A9108 {
+    /* 0x00 */ QW pos;
+    /* 0x10 */ QW plane;
+    /* 0x20 */ s32 grf;
+};
+
+struct GEOM;
+
+extern "C" void CStackFrame_Construct(void *);
+
+extern "C" void CStackFrame_Destructor(void *, int);
+
+extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+
+extern "C" int PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *, BSP *, QW, float, int *, BSP **);
+
+extern "C" void InitPlaneFromNormalPos(QW *, QW, QW);
+
+static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
+{
+    preq->cbAlign = 0x10;
+    return preq;
+}
+
+static inline void *PvAllocStack(int cb)
+{
+    ALLOCREQ req;
+    req.cb = cb;
+    return PvAllocStackImpl__Fi(Aligned(&req));
+}
+
+static inline float GMax(float a, float b) { return a >? b; }
+
+/* the surface of a BSP nearest to a point inside it: tries the planes within a radius that doubles until one is hit */
+extern "C" void bevy_physics_sphere_1a9108(BSP *pbsp, BSP *pbspMax, float radiusMin, GEOM *pgeom, QW pos, SBI_1A9108 *psbi)
+{
+    char frame[16];
+    float radius = GMax(radiusMin, 100.0f);
+    int cbspMax = 0x1555;
+    CStackFrame_Construct(frame);
+    BSP *abspFree = (BSP *)PvAllocStack(cbspMax * sizeof(BSP));
+    while (radius < 52000.0f) {
+        BSP *pbspNext = abspFree;
+        int cbsp = cbspMax;
+        switch (PruneBsp__FP3BSPP6VECTORfPP3BSP(pbsp, pbspMax, pos, radius, &cbsp, &pbspNext)) {
+        case 0:
+        case 1:
+            break;
+        case 2: {
+            float uMax = 0.0f;
+            cbsp = pbspNext - abspFree;
+            for (int ibsp = 0; ibsp < cbsp; ibsp++) {
+                PLN *ppln = abspFree[ibsp].ppln;
+                if (ppln->grf & 0x1000)
+                    continue;
+                ppln->grf |= 0x1000;
+                LSG alsg[16];
+                const QW &normal = ppln->plane;
+                QW posEnd = ScaleAddX(pos, normal, VectorHolderFromFloat(radius + 1.0f).m_q);
+                if (ClsgClipEdgeToBsp(pbspNext - 1, 0x7FFFFFFF, posEnd, pos, 16, alsg) > 0 && uMax < alsg[0].as[0]) {
+                    uMax = alsg[0].as[0];
+                    QW dpos = VectorSub(posEnd, pos);
+                    psbi->pos = alsg[0].apos[0];
+                    InitPlaneFromNormalPos(&psbi->plane, ScaleByReciprocalX(dpos, SqrtX(DotProduct(dpos, dpos))), psbi->pos);
+                    psbi->grf = 0xC;
+                }
+            }
+            for (int ibsp = 0; ibsp < cbsp; ibsp++)
+                abspFree[ibsp].ppln->grf &= ~0x1000;
+            if (uMax > 0.0f) {
+                CStackFrame_Destructor(frame, 2);
+                return;
+            }
+            break;
+        }
+        }
+        radius *= 2.0f;
+    }
+    CStackFrame_Destructor(frame, 2);
+}
 
 INCLUDE_ASM(0X1A93C8);
 

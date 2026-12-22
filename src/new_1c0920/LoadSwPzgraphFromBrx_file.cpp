@@ -10,8 +10,48 @@
 #include "include_asm.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "vu0class.h"
 
-INCLUDE_ASM(0X1C0D70);
+/* PZENTRY with its two child words as the array this walk indexes: the front (0) or back (1) child of the plane; the top bit marks a leaf,
+   the rest of the word is then a pathzone's index */
+struct PZNODE
+{
+    /* 0x0 */ QW *ppos;
+    /* 0x4 */ u16 aichild[2];
+};
+
+SLY2_SIZE_CHECK(PZNODE, 0x8);
+
+extern "C" char B_003DD490[];
+
+extern "C" PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault)
+{
+    PZGRAPH *graph = ((SW *)B_003DD490)->ppzgraph;
+    if (graph == 0)
+    {
+        return 0;
+    }
+    PZNODE *entry = (PZNODE *)graph->aent;
+    PZNODE *firstEntry = entry;
+    PZNODE *endEntry = entry + graph->cent;
+    PATHZONE **zones = graph->appathzone;
+    while (entry != endEntry)
+    {
+        QW plane = *entry->ppos;
+        s32 side = LaneX(PlaneDistance(plane, pos)) > 0.0f ? 1 : 0;
+        u32 next = entry->aichild[side];
+        if (next & 0x8000)
+        {
+            return zones[next & 0x7FFF];
+        }
+        entry = firstEntry + next;
+    }
+    if (fAllowDefault != 0 || graph->cpathzone == 0)
+    {
+        return (PATHZONE *)((SW *)B_003DD490)->ploPathzoneDefault;
+    }
+    return 0;
+}
 
 struct ALLOCREQ_1C0EC0 { int size; int align; };
 

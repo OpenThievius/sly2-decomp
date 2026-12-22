@@ -33,6 +33,7 @@ address	symbol	base	class	arguments	unique
 0X11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	DecomposeRotateMatrixRad		P7MATRIX3PfP6VECTOR	1
 0X11C2F0	FInvertMatrix4__FP7MATRIX4T0	FInvertMatrix4		P7MATRIX4T0	1
 0X11C448	BuildSimpleProjectionMatrix__FffffffP7MATRIX4	BuildSimpleProjectionMatrix		ffffffP7MATRIX4	1
+0X11C500	FInvertMatrix__FiPfT1	FInvertMatrix		iPfT1	1
 0X11CF60	RadNormalize__Ff	RadNormalize		f	1
 0X11CFE0	GLimitAbs__Fff	GLimitAbs		ff	1
 0X11D018	GSmooth__FfffP3SMPPf	GSmooth		fffP3SMPPf	1
@@ -148,6 +149,7 @@ address	symbol	base	class	arguments	unique
 0X14BD30	FCdCompleted__Fi	FCdCompleted		i	1
 0X14BF18	UnmarkAll__10CSplotheap	UnmarkAll	CSplotheap		1
 0X14BF48	_MatchCodes__FP3JOYUs	_MatchCodes		P3JOYUs	1
+0X14C748	ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG	ClsgClipEdgeToSphere		P6VECTORfT0T0iP3LSG	1
 0X14CC58	PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG	PsoHitTestLineObjects		iP6VECTORT1iPP2SOP3LSG	1
 0X14D0B8	MarkClockTick__FP5CLOCK	MarkClockTick		P5CLOCK	1
 0X14D8C0	SetResetFlag__FP2CM	SetResetFlag		P2CM	1
@@ -307,6 +309,7 @@ address	symbol	base	class	arguments	unique
 0X1AE528	CopyAqw__FPvT0i	CopyAqw		PvT0i	1
 0X1AE5A0	CopyAb__FPvT0Ui	CopyAb		PvT0Ui	1
 0X1B2070	InitRov__FP3ROV	InitRov		P3ROV	1
+0X1B2228	FireSplmiss__FP7SPLMISSP3ALOP6VECTOR	FireSplmiss		P7SPLMISSP3ALOP6VECTOR	1
 0X1B2A80	Reset__15CQueueOutputIop	Reset	CQueueOutputIop		1
 0X1B2FD0	FAsyncDrain__15CQueueOutputIop	FAsyncDrain	CQueueOutputIop		1
 0X1B2FD8	CbWrite__15CQueueOutputIpuiPv	CbWrite	CQueueOutputIpu	iPv	1
@@ -344,6 +347,7 @@ address	symbol	base	class	arguments	unique
 0X1CF268	UpdateRip__FP3RIPf	UpdateRip		P3RIPf	1
 0X1CF338	FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3	FRenderRipPosMat		P3RIPP2CMP6VECTORP7MATRIX3	1
 0X1CF618	RenderFlying__FP6FLYINGP2CM	RenderFlying		P6FLYINGP2CM	1
+0X1CF6B0	CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK	CreateStuck		P3RIPP3ALOP2SOP6VECTORT3PP5STUCK	1
 0X1CF968	FBounceFlying__FP6FLYINGP2SOP6VECTORT2	FBounceFlying		P6FLYINGP2SOP6VECTORT2	1
 0X1CFA20	UpdateStuck__FP5STUCKf	UpdateStuck		P5STUCKf	1
 0X1CFA40	RenderStuck__FP5STUCKP2CM	RenderStuck		P5STUCKP2CM	1
@@ -413,6 +417,7 @@ address	symbol	base	class	arguments	unique
 0X1F0660	SetSmaGoal__FP3SMA3OID	SetSmaGoal		P3SMA3OID	1
 0X1F35C8	SetSoMass__FP2SOf	SetSoMass		P2SOf	1
 0X1F58F0	GetSoCpdefi__FP2SOfP6CPDEFI	GetSoCpdefi		P2SOfP6CPDEFI	1
+0X1F59A0	AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP	AccelSoTowardMatSmooth		P2SOfP7MATRIX3P3SMP	1
 0X1F5C30	AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f	AccelSoTowardMatSpring		P2SOP7MATRIX3P3CLQP6VECTORT2f	1
 0X1FAF70	NewSfx__FPP3SFX	NewSfx		PP3SFX	1
 0X1FBE80	StopSound__FP3AMBi	StopSound		P3AMBi	1
@@ -474,6 +479,7 @@ address	symbol	base	class	arguments	unique
 0X227148	AddVifDirectRefs__4VIFSiP2QWi	AddVifDirectRefs	VIFS	iP2QWi	1
 0X2271C8	AddVifGifs__4VIFSP4GIFS	AddVifGifs	VIFS	P4GIFS	1
 0X228958	AddBrkTouchObject__FP3BRK3OID	AddBrkTouchObject		P3BRK3OID	1
+0X228C18	LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4	LoadScaleMatrixVector		P6VECTORP7MATRIX3T0P7MATRIX4	1
 0X228D20	UpdateSwXaList__FP2SWPP2XA	UpdateSwXaList		P2SWPP2XA	1
 0X2296C0	FreeSwXaList__FP2SWP2XA	FreeSwXaList		P2SWP2XA	1
 0X229710	AddSoXa__FP2SOP2XA	AddSoXa		P2SOP2XA	1
