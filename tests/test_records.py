@@ -78,6 +78,12 @@ class RecordScanTests(unittest.TestCase):
         source = 'void f(void) {\n    asm volatile("vcallms 0x1c0" : : "j"(a));\n}\n'
         self.assertEqual([what for _, what, _ in record.scan(source)], ['inline asm'])
 
+    def test_each_listed_microprogram_allows_its_own_call(self):
+        for address, entry in (('1684D0', '60'), ('22FAA0', '60'), ('1664A0', '150')):
+            source = ('void f(void) {\n    asm volatile("vcallms 0x%s" : : "j"(a));  // vcallms-abi-ok: 0x%s call\n'
+                      '    asm volatile("cfc2.i %%0, $vi0" : "=r"(b));  // vcallms-abi-ok: 0x%s result\n}\n') % (entry, address, address)
+            self.assertEqual(record.scan(source), [], address)
+
     def test_another_asm_statement_on_a_marked_line_is_flagged(self):
         source = 'void f(void) {\n    asm volatile("vcallms 0x60" : : "j"(a));  // vcallms-abi-ok: 0x1D5808 not this call\n}\n'
         self.assertEqual([what for _, what, _ in record.scan(source)], ['inline asm'])

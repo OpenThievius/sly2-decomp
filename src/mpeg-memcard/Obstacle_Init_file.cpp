@@ -15,6 +15,7 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "vu0class.h"
+#include "xfm.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -420,7 +421,30 @@ OBSTACLE *PobstacleFindEdgeBlocker(LO *pathzone, SAPQUERY *query, QW posA, QW po
     return best;
 }
 
-INCLUDE_ASM(0X1BD400);
+extern "C" void InitPlaneFromNormalPos(QW *, QW, QW);
+
+extern "C" QW g_2a2dc0;
+
+// Rebuilds the side planes of an obstacle's outline when the transform it hangs from has moved since the last build.
+extern "C" void Obstacle_UpdatePlanes(OBSTACLE *obstacle)
+{
+    XF *pxf = ((XFM *)obstacle)->pxf;
+    s32 generation = 0;
+    if (pxf != 0)
+        generation = pxf->generation;
+    if (obstacle->field_0x1E8 != generation) {
+        MATRIX4 mat = *obstacle->PmatWorld();
+        QW pos = TransformPoint(obstacle->apos[0], mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
+        for (s32 ipos = 1; ipos < obstacle->ccv; ipos++) {
+            QW posPrev = pos;
+            pos = TransformPoint(obstacle->apos[ipos], mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
+            QW normal = CrossProduct(VectorSub(pos, posPrev), g_2a2dc0);
+            normal = ScaleByReciprocalX(normal, SqrtX(SquaredLength(normal)));
+            InitPlaneFromNormalPos(&((QW *)obstacle->pplanes)[ipos - 1], normal, posPrev);
+        }
+        obstacle->field_0x1E8 = generation;
+    }
+}
 
 struct LSG_1BD560 { VECTOR pos; u8 unknown_0x10[0x50]; };
 
@@ -625,7 +649,64 @@ int func_001BDBC8(float *pleft, float *pright) {
     return result;
 }
 
-INCLUDE_ASM(0X1BDBF0);
+extern "C" int func_001BDBC8(const void *, const void *);
+
+extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned);
+
+extern "C" void qsort(void *, int, int, int (*)(const void *, const void *));
+
+extern "C" void Obstacle_SetConvexHull(OBSTACLE *obstacle, int cpos, QW *apos)
+{
+    int chull = 2;
+    qsort(apos, cpos, 0x10, func_001BDBC8);
+    char frame[16];
+    CStackFrame_Construct(frame);
+    ALLOCREQ req;
+    ALLOCREQ *preq = &req;
+    req.cb = 0x800;
+    preq->cbAlign = 0x10;
+    QW *ahull = (QW *)PvAllocStackImpl__Fi(preq);
+    CopyAb__FPvT0Ui(ahull, apos, 0x20);
+    for (int ipos = 2; ipos < cpos; ipos++) {
+        ahull[chull] = apos[ipos];
+        chull++;
+        while (chull >= 3) {
+            QW *phull = &ahull[chull - 2];
+            QW mid = phull[0];
+            QW edge = VectorSub(mid, phull[-1]);
+            QW next = VectorSub(phull[1], mid);
+            if (LaneZInGeneralRegister(CrossProduct(edge, next)) < 0.0f) {
+                phull[0] = phull[1];
+                chull--;
+            } else
+                break;
+        }
+    }
+    int chullLower = chull;
+    ahull[chull] = apos[cpos - 2];
+    chull++;
+    for (int ipos = cpos - 3; ipos >= 0; ipos--) {
+        ahull[chull] = apos[ipos];
+        chull++;
+        while (chull > chullLower) {
+            QW *phull = &ahull[chull - 2];
+            QW mid = phull[0];
+            QW edge = VectorSub(mid, phull[-1]);
+            QW next = VectorSub(phull[1], mid);
+            if (LaneZInGeneralRegister(CrossProduct(edge, next)) < 0.0f) {
+                phull[0] = phull[1];
+                chull--;
+            } else
+                break;
+        }
+    }
+    int cclamped = 0x20;
+    if (chull < 0x20)
+        cclamped = chull;
+    obstacle->ccv = cclamped;
+    CopyAb__FPvT0Ui(obstacle->apos, ahull, cclamped * 0x10);
+    CStackFrame_Destructor(frame, 2);
+}
 
 extern "C" void AppendDlEntry_1BDE18(DL *, OBSTACLE *);
 

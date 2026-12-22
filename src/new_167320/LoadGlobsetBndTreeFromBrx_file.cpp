@@ -15,6 +15,8 @@
 #include "include_asm.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vifs.h"
+#include "glob.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" SW B_003DD490;
@@ -230,7 +232,84 @@ void func_001681B0(void *arg0) {
 
 INCLUDE_ASM(0X1681F8);
 
-INCLUDE_ASM(0X1684D0);
+/* zero words (VIF nops) until the cursor is cbAlign bytes into a quadword: the data after the next command word is then aligned */
+static inline void AlignVifs(VIFS *pvifs, u32 cbAlign)
+{
+    u32 *pwCur = pvifs->pwCur;
+    while (((u32)pwCur & 0xF) != cbAlign) {
+        *pwCur = 0;
+        pvifs->pwCur++;
+        pwCur = pvifs->pwCur;
+    }
+}
+
+extern "C" VIFS g_2dea28;
+
+extern "C" void UploadGlobPoseMatrices(void *pglobset, GLOBREC *pglob, GLOBINFO *pglobi)
+{
+    AlignVifs(&g_2dea28, 0xC);
+    u32 command = pglob->cweight << 18; /* four quadwords for each bone */
+    command |= 0x6000C000;
+    command |= 0x0C000000; /* V4-32 */
+    command |= pglob->base;
+    *g_2dea28.pwCur = command;
+    g_2dea28.pwCur++;
+    QW *pqwOut = (QW *)g_2dea28.pwCur;
+    GLOBWEIGHT *ppose = pglobi->aweight;
+    GLOBWEIGHT *pposeLast = ppose + pglob->cweight - 1;
+    XF *pxf = ppose->pxf;
+    register QW worldX asm("vf1");   // vcallms-abi-ok: 0x1684D0 microprogram 0x60 input, the bone's world matrix
+    register QW worldY asm("vf2");   // vcallms-abi-ok: 0x1684D0 microprogram 0x60 input
+    register QW worldZ asm("vf3");   // vcallms-abi-ok: 0x1684D0 microprogram 0x60 input
+    register QW worldPos asm("vf4"); // vcallms-abi-ok: 0x1684D0 microprogram 0x60 input
+    register QW matX asm("vf5");     // vcallms-abi-ok: 0x1684D0 microprogram 0x60 input (bind matrix) and result (the product)
+    register QW matY asm("vf6");     // vcallms-abi-ok: 0x1684D0 microprogram 0x60 input and result
+    register QW matZ asm("vf7");     // vcallms-abi-ok: 0x1684D0 microprogram 0x60 input and result
+    register QW matPos asm("vf8");   // vcallms-abi-ok: 0x1684D0 microprogram 0x60 input and result
+    QW nextWorldX, nextWorldY, nextWorldZ, nextWorldPos;
+    QW nextX, nextY, nextZ, nextPos;
+
+    matX = ppose->bind[0];
+    matY = ppose->bind[1];
+    matZ = ppose->bind[2];
+    matPos = ppose->bind[3];
+    worldX = pxf->matWorld.row[0];
+    worldY = pxf->matWorld.row[1];
+    worldZ = pxf->matWorld.row[2];
+    worldPos = pxf->matWorld.row[3];
+    for (;;) {
+        asm volatile("vcallms 0x60" : : "j"(worldX), "j"(worldY), "j"(worldZ), "j"(worldPos), "j"(matX), "j"(matY), "j"(matZ), "j"(matPos)); // vcallms-abi-ok: 0x1684D0 microprogram 0x60 call
+        if (ppose < pposeLast) {
+            XF *pxfNext = ppose[1].pxf;
+            nextWorldX = pxfNext->matWorld.row[0];
+            nextWorldY = pxfNext->matWorld.row[1];
+            nextWorldZ = pxfNext->matWorld.row[2];
+            nextWorldPos = pxfNext->matWorld.row[3];
+            nextX = ppose[1].bind[0];
+            nextY = ppose[1].bind[1];
+            nextZ = ppose[1].bind[2];
+            nextPos = ppose[1].bind[3];
+        }
+        int status;
+        asm volatile("cfc2.i %0, $vi0" : "=r"(status), "=j"(matX), "=j"(matY), "=j"(matZ), "=j"(matPos)); // vcallms-abi-ok: 0x1684D0 microprogram 0x60 result read
+        *pqwOut++ = matX;
+        *pqwOut++ = matY;
+        *pqwOut++ = matZ;
+        *pqwOut++ = matPos;
+        if (ppose == pposeLast)
+            break;
+        ppose++;
+        worldX = nextWorldX;
+        worldY = nextWorldY;
+        worldZ = nextWorldZ;
+        worldPos = nextWorldPos;
+        matX = nextX;
+        matY = nextY;
+        matZ = nextZ;
+        matPos = nextPos;
+    }
+    g_2dea28.pwCur = (u32 *)pqwOut;
+}
 
 INCLUDE_ASM(0X168638);
 

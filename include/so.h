@@ -56,7 +56,8 @@ struct SO : LO {
                                        CSo_LoadFromBrx and func_001CD9E0 pass its address, its members' readers are listed there */
     /* 0xD0 */ u64 field_0xD0;        /* readers: func_001F2768 (sets bit 34 from a flag), func_001F2758 (reads it); past the known part of
                                        GLOBSET, which may reach this far (globset.h) */
-    u8 unknown_0xD8[0x8];
+    u8 unknown_0xD8[0x4];
+    /* 0xDC */ struct FRAGMENTNODE *pfragmentFirst; /* func_0021BD18 walks the list */
     /* 0xE0 */ s32 cgeom;              /* ProjectSoTransform, RemoveSoGeomFromOxa (elements of 0xB0 bytes) */
     /* 0xE4 */ struct GEOM *ageom;     /* the same functions, PpartFindAlo, func_001F7A68 (as PART) */
     /* 0xE8 */ struct PHYS *pphys;     /* include/phys.h; FIsSoLocked, ProjectSoTransform, TranslateSoToPos, UpdateSo and others */

@@ -584,3 +584,19 @@ asm (check `check_source.py` on the start draft first). The new levers are in `c
   moved to the by-value form.
 - **Not landed**: 0x1F46D8 (6), 0x1E8008 (7), 0x195A00 (2 honest, 0 steered), 0x1CBBA8 (6), 0x187768 (15), 0x17B1A8 (25), 0x11F088 (29), 0x202378 (60).
 
+## Spelling of a global's name: measured, no gain (2026-12-22)
+
+gcse hashes a `SYMBOL_REF` by the characters of its name (`gcse.c` `hash_expr_1`,
+`source:recon-compiler gcse.c`), and the bucket order numbers the pseudos it makes, so renaming a global can
+swap two registers. sly1-decomp met this in its build with readable names (`source:sly1-decomp` commit
+`f41a079b`). Measured here by renaming one `g_`, `D_` or `B_` symbol at a time, link check off, 12
+suffixes each:
+
+| Set | Functions | Bytes changed by a rename | Score improved |
+| :--- | ---: | ---: | ---: |
+| matched control (sample) | 80 | 0 | - |
+| unmatched with two or more such symbols | 163 | 1 | 0 |
+
+The one sensitive function, `UpdateVehicle` (0x1D19A8), got 1,800 random spellings over its symbols: each
+scored 10 (as now) or 26. Do not try renames on a tie wall.
+

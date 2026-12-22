@@ -8,7 +8,8 @@
 #include "goal.h"
 #include "clock.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
+#include "vu0inline.h"
+#include "ps2inline.h"
 
 /* The goal that holds Murray in a state (a GOAL of the Murray actor: state at 0x30, the clock at 0x34). */
 struct GOALMURRAYHOLD : GOAL {
@@ -62,7 +63,61 @@ void func_00146EE0(GOALMURRAYHOLD *self)
     SetMurrayState(((MURRAY *)self->pstep), 0);
 }
 
-INCLUDE_ASM(0X146F18);
+extern "C" void func_001EEF98(GOAL *);
+
+extern "C" QW PosLoWorld(void *);
+
+extern "C" void SetStepRadTargetDir(void *, QW);
+
+extern "C" void SetStepRadTarget(void *, float);
+
+extern "C" float atan2f(float, float);
+
+extern "C" float RadNormalize__Ff(float);
+
+extern "C" float RadYawSo(void *);
+
+extern "C" float GLimitAbs__Fff(float, float);
+
+extern "C" LO *g_2e1e40; /* the player */
+
+extern "C" const float D_FLT_002BD374;
+
+extern "C" const float D_FLT_002BD378;
+
+/* Murray's goal while he fights beside the player */
+struct GOALMURRAYAI : GOAL {
+    /* 0x30 */ f32 radStart; /* his heading when state 0 last ran: state 1 turns him only while the player is near it */
+};
+
+extern "C" void GoalMurrayAi_Update(GOALMURRAYAI *pgoal)
+{
+    func_001EEF98(pgoal);
+    switch (((MURRAY *)pgoal->pstep)->field_0x1840) {
+    case 0:
+        if (g_2e1e40) {
+            QW posPlayer = PosLoWorld(g_2e1e40);
+            QW delta = VectorSub(posPlayer, PosLoWorld(pgoal->pstep));
+            SetStepRadTargetDir(pgoal->pstep, delta);
+        }
+        pgoal->radStart = pgoal->pstep->radHeading;
+        break;
+    case 1:
+        if (g_2e1e40) {
+            QW posPlayer = PosLoWorld(g_2e1e40);
+            QW delta = VectorSub(posPlayer, PosLoWorld(pgoal->pstep));
+            float radPlayer = atan2f(LaneYInGeneralRegister(delta), LaneX(delta));
+            if (__builtin_fabsf(RadNormalize__Ff(radPlayer - pgoal->radStart)) < D_FLT_002BD374) {
+                float radYaw = RadYawSo(pgoal->pstep);
+                float radOff = RadNormalize__Ff(radPlayer - radYaw);
+                float dt = g_2dded0.dt;
+                float radTurn = GLimitAbs__Fff(radOff, D_FLT_002BD378 * dt);
+                SetStepRadTarget(pgoal->pstep, radYaw + radTurn);
+            }
+        }
+        break;
+    }
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */

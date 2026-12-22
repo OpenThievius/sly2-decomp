@@ -6,6 +6,7 @@
 #define SLY2_VEHICLE_H
 #include "types.h"
 #include "bytes8.h"
+#include "sly2.h"
 #ifdef __cplusplus
 #include "po.h"
 #endif
@@ -18,13 +19,18 @@ struct VEHICLEGUN;
 /* one of the vehicle's wheels, 0x60 bytes (AddVehicleWheel fills the next one from a script's arguments) */
 struct VEHICLEWHEEL {
     /* 0x00 */ s32 oid;          /* AddVehicleWheel (the script's object id) */
-    u8 unknown_0x4[0x4];
+    /* 0x04 */ struct XF *pxf;    /* func_001D41F8: the frame the wheel is drawn with */
     /* 0x08 */ void *pxps;       /* the head of the wheel's contact list: AddVehicleCustomXps and NotifyVehicleXpEnded pass its address
                                   (func_001F4DA8 walks and unlinks it) */
-    u8 unknown_0xC[0x14];
+    u8 unknown_0xC[0x8];
+    /* 0x14 */ f32 radSteer;     /* func_001D41F8 */
+    /* 0x18 */ f32 dradSpin;     /* func_001D41F8 */
+    /* 0x1C */ f32 radSpin;      /* func_001D41F8 */
     /* 0x20 */ f32 radius;       /* AddVehicleWheel (the script's radius), UpdateVehicleBounds (extends the bounds by it) */
     /* 0x24 */ struct BYTES8 field_0x24; /* AddVehicleWheel copies the script's eight bytes */
-    u8 unknown_0x2C[0x24];
+    u8 unknown_0x2C[0x4];
+    /* 0x30 */ struct VECTOR posRest; /* func_001D41F8: the wheel's position with no suspension travel */
+    u8 unknown_0x40[0x10];
     /* 0x50 */ QW pos;           /* UpdateVehicleBounds (converted with ConvertAloPos, extends the bounds) */
 };
 

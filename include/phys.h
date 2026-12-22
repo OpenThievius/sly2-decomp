@@ -10,7 +10,7 @@
 struct LINK; /* each reader defines the part of the link it reads */
 
 struct PHYS {
-    u8 unknown_0x00[0x30];
+    /* 0x00 */ MATRIX3Q momint; /* AdjustSoMomint scales it and inverts it into matTorqueScale: the moment of inertia */
     /* 0x30 */ MATRIX3Q matTorqueScale; /* DwFromTorque (0x1FAA98): the torque taken into the body frame is multiplied by it, then returned to the
                                            world frame (an inertia-like matrix; the name is our hypothesis from that one reader) */
     /* 0x60 */ QW linear;     /* ProjectSoTransform: the linear velocity copied from the SO's linear XF */
@@ -27,7 +27,7 @@ struct PHYS {
     u8 unknown_0xC4[0xC];
     /* 0xD0 */ f32 field_0xD0;  /* reader: CSo_LoadFromBrx (read from the brx stream into the freshly allocated block) */
     /* 0xD4 */ f32 field_0xD4; /* UpdateWater tests this before processing a submerged object */
-    u8 unknown_0xD8[0x4];
+    /* 0xD8 */ f32 field_0xD8; /* AddSoWaterAcceleration: the object's and the water's are multiplied into the viscosity; func_00228BB0 sets 1.0 */
     /* 0xDC */ struct LINK *plink; /* the region link: UpdateSo, TranslateSoToPos, func_001F37C8, the Add/Remove hierarchy pair */
 };
 

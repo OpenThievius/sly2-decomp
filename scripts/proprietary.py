@@ -9,14 +9,14 @@ It rejects:
 - includes of Sony SDK headers and Sony SDK copyright or confidentiality banners;
 - splat disassembly (its `/* address word */` comments), wherever it is pasted;
 - runs of hex byte literals long enough to be a dump of retail data;
-- files over 512 KiB, except the generated progress reports (up to 2.5 MB)."""
+- files over 512 KiB, except the generated progress reports and registries, src/MANIFEST.tsv among them (up to 2.5 MB)."""
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 MAX_BYTES = 512 * 1024
-LARGE_OK = re.compile(r'^(progress/[a-z0-9_]+/report\.json|config/matching/function_registry\.tsv)$')
+LARGE_OK = re.compile(r'^(progress/[a-z0-9_]+/report\.json|config/matching/function_registry\.tsv|src/MANIFEST\.tsv)$')
 LARGE_MAX = 2_500_000
 BINARY_SUFFIXES = {
     '.iso', '.img', '.bin', '.cue', '.ccd', '.sub', '.mdf', '.mds', '.nrg', '.chd', '.cso',

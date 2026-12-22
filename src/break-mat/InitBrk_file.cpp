@@ -11,6 +11,13 @@
 #include "include_asm.h"
 #include "xf.h"
 #include "rows3.h"
+#include "po.h"
+#include "oxa.h"
+#include "phys.h"
+#include "clq.h"
+#include "ps2inline.h"
+#include "vu0inline.h"
+#include "clock.h"
 
 extern "C" s32 InitSo();
 
@@ -308,7 +315,142 @@ void func_002297F0(void) {
 }
 }
 
-INCLUDE_ASM(0X2297F8);
+struct AMB;
+
+extern "C" float UGetWaterSubmerged(WATER_228C18 *pwater, SO *pso, VECTOR *pposSurface, VECTOR *pnormal);
+
+extern "C" int FFloatsNear__Ffff(float, float, float);
+
+extern "C" QW ApplyConstrLocal(void *, void *, QW);
+
+extern "C" void AddSoAcceleration(SO *, QW);
+
+extern "C" void AddSoAngularAcceleration(SO *, QW);
+
+extern "C" int FXfKindDynamic(int);
+
+extern "C" void AccelSoTowardPosSpring(SO *, QW, CLQ *, QW, CLQ *);
+
+extern "C" void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *, const ROWS3 *, CLQ *, QW, CLQ *);
+
+extern "C" float SProjectVector__FP6VECTORT0(QW, QW, VECTOR *, VECTOR *);
+
+extern "C" QW PosLoWorld(LO *);
+
+extern "C" ROWS3 *PmatLoWorld(LO *);
+
+extern "C" void TiltMatUpright__FP7MATRIX3N20(ROWS3 *, ROWS3 *, ROWS3 *);
+
+extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(ROWS3 *, float *, VECTOR *);
+
+extern "C" void WakeSoWater__FP2SOP5WATERfP6VECTORT3ff(SO *, WATER_228C18 *, float, QW, QW, float, float);
+
+extern "C" int FIsBasicDerivedFrom(SO *, int);
+
+extern "C" void StopAmb(AMB *, float);
+
+extern "C" void VirtualRefPtr_Assign(AMB **, AMB *);
+
+extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(WATER_228C18 *pwater, QW pos, QW *pv, QW *pw);
+
+extern "C" QW g_2a2dd0;
+
+extern "C" CLQ D_002C4470;
+
+extern "C" CLQ D_002C4480;
+
+
+static inline int Near(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
+
+static inline int Near3(QW p, QW q)
+{
+    return Near(LaneX(p), LaneX(q)) && Near(LaneX(RotateWords3(p)), LaneX(RotateWords3(q))) &&
+           Near(FloatFromWord(LaneWordZ(p)), FloatFromWord(LaneWordZ(q)));
+}
+
+/* adds an acceleration times a scalar, through the object's force constraint */
+static inline void AddSoConstrainedAcceleration(SO *pso, const QW &dv, QW scale)
+{
+    AddSoAcceleration(pso, ApplyConstrLocal(&pso->pphys->cnstrForce, pso->pxfRoot, VectorScaleX(dv, scale)));
+}
+
+#define QUAD(vector) (*(QW *)&(vector))
+
+void AddSoWaterAcceleration(SO *pso, WATER_228C18 *pwater)
+{
+    VECTOR posSurface;
+    VECTOR normal;
+    float uSubmerged = UGetWaterSubmerged(pwater, pso, &posSurface, &normal);
+    if (uSubmerged < 0.0001f)
+        return;
+    float gBuoyancy;
+    if (Near3(g_2a2dd0, pso->pphys->dvGravity))
+        gBuoyancy = 0.0f;
+    else
+        gBuoyancy = pso->pphys->field_0xD4 * pwater->pphys->field_0xD4;
+    float gViscosity = pso->pphys->field_0xD8 * pwater->pphys->field_0xD8;
+    if (gBuoyancy != 0.0f) {
+        VectorHolder scale = VectorHolderFromFloat(-gBuoyancy * uSubmerged);
+        AddSoConstrainedAcceleration(pso, pso->pphys->dvGravity, scale.m_q);
+    }
+    VECTOR velWater;
+    if (gViscosity != 0.0f) {
+        VECTOR angWater;
+        LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(pwater, PosLoWorld(pso), (QW *)&velWater, (QW *)&angWater);
+        QW vel = pso->GetVelocityVec();
+        VECTOR dvNormal;
+        VECTOR dvTangent;
+        float uNormalScale;
+        float sdvNormal = SProjectVector__FP6VECTORT0(VectorSub(QUAD(velWater), vel), QUAD(normal), &dvNormal, &dvTangent);
+        if (uSubmerged == 1.0f || 0.0f < sdvNormal)
+            uNormalScale = 1.0f;
+        else
+            uNormalScale = uSubmerged * 0.5f + 0.5f;
+        CLQ clq;
+        if (FXfKindDynamic(pso->pxfLinear->kind)) {
+            for (int index = 0; index < 3; index++)
+                (&clq.g0)[index] = (&D_002C4470.g0)[index] * uNormalScale * gViscosity;
+            AccelSoTowardPosSpring(pso, g_2a2dd0, 0, VectorAdd(vel, QUAD(dvNormal)), &clq);
+            for (int index = 0; index < 3; index++)
+                (&clq.g0)[index] = (&D_002C4470.g0)[index] * uSubmerged * gViscosity;
+            AccelSoTowardPosSpring(pso, g_2a2dd0, 0, VectorAdd(vel, QUAD(dvTangent)), &clq);
+        }
+        if (FXfKindDynamic(pso->pxfAngular->kind)) {
+            QW ang = pso->Slot34();
+            VECTOR dwNormal;
+            VECTOR dwTangent;
+            SProjectVector__FP6VECTORT0(VectorScaleX(ang, VectorHolderFromFloat(-1.0f).m_q), QUAD(normal), &dwNormal, &dwTangent);
+            for (int index = 0; index < 3; index++)
+                (&clq.g0)[index] = (&D_002C4480.g0)[index] * uSubmerged * gViscosity;
+            AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(pso, &RO_002A2D00, 0, VectorAdd(ang, QUAD(dwNormal)), &clq);
+            for (int index = 0; index < 3; index++)
+                (&clq.g0)[index] = (&D_002C4480.g0)[index] * gViscosity;
+            AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(pso, &RO_002A2D00, 0, VectorAdd(ang, QUAD(dwTangent)), &clq);
+        }
+    } else {
+        velWater.x = velWater.y = velWater.z = 0.0f;
+    }
+    if (gBuoyancy != 0.0f) {
+        ROWS3 matTilt;
+        float radTilt;
+        VECTOR normalTilt;
+        TiltMatUpright__FP7MATRIX3N20(PmatLoWorld(pso), &matTilt, 0);
+        DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matTilt, &radTilt, &normalTilt);
+        float gTorque = gBuoyancy * 3.0f;
+        AddSoAngularAcceleration(pso, VectorScaleX(QUAD(normalTilt), VectorHolderFromFloat(radTilt * gTorque * uSubmerged).m_q));
+    }
+    if (0.0f < uSubmerged && uSubmerged < 1.0f && 0.9f < normal.z) {
+        OXA *poxa = pso->poxa;
+        WakeSoWater__FP2SOP5WATERfP6VECTORT3ff(pso, pwater, g_2dded0.dt, QUAD(velWater), QUAD(posSurface), 0.1f,
+                                               ((poxa->aMax[0] - poxa->aMin[0]) + (poxa->aMax[1] - poxa->aMin[1])) * 0.25f);
+    } else if (FIsBasicDerivedFrom(pso, 0x32)) {
+        AMB **ppamb = &((PO *)pso)->pamb; /* retail tests the pointer before the sound (beql) */
+        if (ppamb && *ppamb) {
+            StopAmb(*ppamb, 0.0f);
+            VirtualRefPtr_Assign(ppamb, 0);
+        }
+    }
+}
 
 struct WATERBITS { u64 low : 50; u64 flag : 1; u64 high : 13; };
 

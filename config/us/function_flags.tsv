@@ -4,3 +4,6 @@ address	flags	note
 0x206900	-mvu0-use-vf0-vf7	24 to 2 with the draft, 0 with the index for-loop: the option reads its number only after a vf prefix (default means 31); vf6 to vf8 give retail's hoist order and strength reduction stays on (the old -fno-strength-reduce row was a workaround for the wrong vf value; wave M 2026-12-18)
 0x173D18	-mvu0-use-vf0-vf2	2 to 0: the flag reads its number only after a vf prefix, so -mvu0-use-vf0-15 means 31; vf2 lowers the loop threshold so the second loop pass hoists %hi(g_2dded0) after s2=0 (source:recon-compiler gcc/loop.c, config/mips/mips.c; wave M 2026-12-18)
 0x195368	-mvu0-use-vf0-vf7	97 to 0: EmitTargetSparkles, wave H2 2026-12-22
+0x1856C0	-mvu0-use-vf0-vf7	UpdateJtBalance family, waves I-J 2026-12-22
+0x18F2B0	-mvu0-use-vf0-vf15	waves I-J 2026-12-22
+0x1E6F60	-mvu0-use-vf0-vf15	waves I-J 2026-12-22

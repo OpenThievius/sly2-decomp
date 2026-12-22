@@ -38,7 +38,12 @@ struct CARRYTHROW {
     /* 0xD0 */ union CARRYVECTOR vecLaunch; /* CarryThrow_Init sets (42, -73, -50) */
     union CARRYVECTOR cameraAnchor; /* func_00220388 uses this position for the camera goal */
     /* 0xF0 */ QW velocity;         /* CarryThrow_Launch passes it to slot 35 of the carried object */
-    u8 unknown_0x100[0x2C];
+    /* 0x100: the timed move of the aim point (cameraAnchor): CarryThrow_Update */
+    /* 0x100 */ QW posAimStart;
+    /* 0x110 */ QW posAimEnd;
+    /* 0x120 */ f32 tAimStart;
+    /* 0x124 */ f32 dtAim;
+    /* 0x128 */ s32 fAimMoving;
     /* 0x12C */ struct LO *ploDisplay; /* CarryThrow_Launch removes it (slot 9) when set */
 };
 

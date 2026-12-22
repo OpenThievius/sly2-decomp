@@ -9,6 +9,9 @@
 #include "sly2.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#include "xf.h"
+#include "matrix3q.h"
+#include "vu0inline.h"
 
 struct WARP {
     s32 kind;
@@ -95,7 +98,6 @@ float UNoise(int n)
     return (float)n * 4.656613e-10f;
 }
 
-
 float UNoise_22BE60(int);
 
 float UNoise_22BE60(float gFreq, float gPhase, float uRandom)
@@ -146,7 +148,144 @@ float GFromOnz(ONZ *ponz)
     return ponz->gMin + u * (ponz->gMax - ponz->gMin);
 }
 
-INCLUDE_ASM(0X22C028);
+struct WARPCIRCLE {
+    s32 kind;
+    s32 id;
+    u8 unknown_0x8[8];
+    QW pos;
+    /* 0x20 */ QW dposCos;         /* UpdateWrMatrixes: the circle's offset, cosine and sine axes */
+    /* 0x30 */ QW duvCos;          /* and the same for its texture coordinates */
+    /* 0x40 */ QW dposSin;
+    /* 0x50 */ QW duvSin;
+    s32 state;
+    f32 frequency;              /* 0x64: SetWrWavelength stores 1/wavelength here, GetWrWavelength reads it (through PwreGetWrCircle) */
+    /* 0x68 */ f32 frq;            /* UpdateWrMatrixes: turns per second and the phase in turns */
+    /* 0x6C */ f32 phase;
+    u8 unknown_0x70[0x60];
+};
+
+/* WR, the water-ripple object (an LO of 0x990 bytes): up to eight warps, circle or bend, in one 0xD0-byte array. */
+struct WR_22C028 : LO {
+    /* 0x50 */ f32 field_0x50;     /* func_0022B720 sets -1.0 */
+    /* 0x54 */ s32 cwre;           /* PwreGetWrCur tests it; AddWrCircleWarp, AddWrBendWarp count the warps in it */
+    /* 0x58 */ s32 idNext;         /* AddWrCircleWarp hands out ids from it; AddWrBendWarp counts it up the same way */
+    /* 0x5C */ s32 idPending;      /* func_0022B720 sets -1; AddWrCircleWarp */
+    union {
+        WARPCIRCLE awarp[8];             /* AddWrCircleWarp */
+        BENDWARP abendwarp[8];     /* AddWrBendWarp */
+    };
+    /* 0x6E0 */ s32 iwreCur;       /* func_0022B720 sets -1; AddWrCircleWarp, AddWrBendWarp step it; PwreGetWrCur indexes with it */
+    u8 unknown_0x6E4[0xC];
+    /* 0x6F0 */ MATRIX4 amatDpos[4]; /* UpdateWrMatrixes: the warps' position and texture rows */
+    /* 0x7F0 */ MATRIX4 amatDuv[4];
+    /* 0x8F0 */ u8 list[0xC];      /* func_0022B720 starts it with InitSl; func_0022B7A0 appends */
+    /* 0x8FC */ s32 fValuesChanged; /* PwreGetWrCur sets it on a write access */
+    u8 unknown_0x900[0x90];
+};
+
+/* a rotation read back by its floats */
+union MATRIX4ROWS { MATRIX3Q rows; f32 mat[3][4]; };
+
+extern "C" void UpdateLo(LO *);
+
+extern "C" float RadNormalize__Ff(float);
+
+extern "C" void CalculateSinCos__FfPfT1(float rad, float *pgSin, float *pgCos);
+
+extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
+
+void UpdateWrStateVectors(WR_22C028 *);
+
+float GFromOnz(ONZ *);
+
+static inline QW VectorNormalize(QW v)
+{
+    return ScaleByReciprocalX(v, SqrtX(SquaredLength(v)));
+}
+
+/* a * gA + b * gB in every lane */
+static inline QW BlendAxes(const QW &a, float gA, const QW &b, float gB)
+{
+    VectorHolder scaleA = VectorHolderFromValue(gA);
+    QW axisA = a;
+    VectorHolder scaleB = VectorHolderFromValue(gB);
+    return BlendX(scaleA.m_q, axisA, scaleB.m_q, b);
+}
+
+static inline void SetMatrixRowXyz(MATRIX4 *pmat, int irow, const VECTOR &vec)
+{
+    float *pg = pmat->mat[irow];
+    pg[0] = vec.x;
+    pg[1] = vec.y;
+    pg[2] = vec.z;
+}
+
+static inline void SetMatrixRowXy(MATRIX4 *pmat, int irow, const VECTOR &vec)
+{
+    float *pg = pmat->mat[irow];
+    pg[0] = vec.x;
+    pg[1] = vec.y;
+}
+
+/* the circle warp's two rows: its axes turned by the angle, and by a quarter turn more */
+static inline void SetCircleRows(WARPCIRCLE *pwarp, MATRIX4 *pmatDpos, MATRIX4 *pmatDuv, float gCos, float gSin)
+{
+    VECTOR dpos;
+    VECTOR duv;
+    int irow = pwarp->state;
+    *(QW *)&dpos = BlendAxes(pwarp->dposCos, gCos, pwarp->dposSin, gSin);
+    SetMatrixRowXyz(pmatDpos, irow, dpos);
+    *(QW *)&dpos = BlendAxes(pwarp->dposCos, -gSin, pwarp->dposSin, gCos);
+    SetMatrixRowXyz(pmatDpos, irow + 1, dpos);
+    *(QW *)&duv = BlendAxes(pwarp->duvCos, gCos, pwarp->duvSin, gSin);
+    SetMatrixRowXy(pmatDuv, irow, duv);
+    *(QW *)&duv = BlendAxes(pwarp->duvCos, -gSin, pwarp->duvSin, gCos);
+    SetMatrixRowXy(pmatDuv, irow + 1, duv);
+}
+
+void UpdateWrMatrixes(WR_22C028 *pwr)
+{
+    UpdateLo(pwr);
+    if (g_2dded0.t == pwr->field_0x50)
+        return;
+    if (pwr->fValuesChanged)
+        UpdateWrStateVectors(pwr);
+    for (int iwarp = 0; iwarp < pwr->cwre; iwarp++) {
+        WARPCIRCLE *pwarp = &pwr->awarp[iwarp];
+        MATRIX4 *pmatDpos = &pwr->amatDpos[pwarp->id];
+        MATRIX4 *pmatDuv = &pwr->amatDuv[pwarp->id];
+        switch (pwarp->kind) {
+        case 0: {
+            float gSin, gCos;
+            CalculateSinCos__FfPfT1(RadNormalize__Ff((g_2dded0.t * pwarp->frq + pwarp->phase) * 6.2831855f), &gSin, &gCos);
+            SetCircleRows(pwarp, pmatDpos, pmatDuv, gCos, gSin);
+            break;
+        }
+        case 1: {
+            BENDWARP *pbend = (BENDWARP *)pwarp;
+            MATRIX4ROWS mat;
+            MATRIX3Q matSwivel;
+            VECTOR axis;
+            float radBend = GFromOnz(&pbend->onzA);
+            float radSwivel = GFromOnz(&pbend->onzB);
+            matSwivel = LoadRotateMatrixRad(VectorNormalize(pbend->rowB), radSwivel);
+            *(QW *)&axis = TransformVector(VectorNormalize(pbend->rowA), matSwivel.row[0], matSwivel.row[1], matSwivel.row[2]);
+            mat.rows = LoadRotateMatrixRad(VectorNormalize(*(QW *)&axis), radBend);
+            pmatDpos->mat[0][0] = mat.mat[0][0] - 1.0f;
+            pmatDpos->mat[0][1] = mat.mat[0][1];
+            pmatDpos->mat[0][2] = mat.mat[0][2];
+            pmatDpos->mat[1][0] = mat.mat[1][0];
+            pmatDpos->mat[1][1] = mat.mat[1][1] - 1.0f;
+            pmatDpos->mat[1][2] = mat.mat[1][2];
+            pmatDpos->mat[2][0] = mat.mat[2][0];
+            pmatDpos->mat[2][1] = mat.mat[2][1];
+            pmatDpos->mat[2][2] = mat.mat[2][2] - 1.0f;
+            break;
+        }
+        }
+    }
+    pwr->field_0x50 = g_2dded0.t;
+}
 
 extern "C" QW g_2a2da0;
 

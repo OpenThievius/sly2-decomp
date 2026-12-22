@@ -28,6 +28,7 @@ struct ACTVAL;
 struct TN;
 struct ASEG;
 struct ASEGA;
+struct ASEGBL;
 struct BLOT;
 struct BINOC;
 
@@ -99,7 +100,9 @@ struct JT : STEP {
     /* 0x300 */ s32 field_0x300; /* JMP::field_0x40: the jump's update tests 3; func_00141968 sets 3 */
     u8 unknown_0x304[0x2C];
     /* 0x330 */ s32 field_0x330; /* func_00145DB0: a leader with this set cannot be followed */
-    u8 unknown_0x334[0x48];
+    u8 unknown_0x334[0x2C];
+    /* 0x360 */ QW velocityJump; /* in the JMP (JMP + 0xA0): UpdateJtStateTransitions stores the launch velocity without its up part */
+    u8 unknown_0x370[0xC];
     /* 0x37C */ struct LO *field_0x37C; /* InsertTargetCandidate excludes this object from the target list */
     u8 unknown_0x380[0x8];
     /* 0x388 */ struct EDGESO *psoJmpEdge; /* JMP::psoEdge */
@@ -134,16 +137,22 @@ struct JT : STEP {
     u8 unknown_0x4D0[0x4];
     /* 0x4D4 */ struct ATTACHEDOBJ *field_0x4D4; /* in the attachment: AdjustSlyNewXp (Sly slot 55) tests its word at 0x1BC; the object's class is not recovered */
     /* 0x4D8 */ void *imemberAttach; /* StartAttach: target-list member or jump-attach record; InsertTargetCandidate reads its group */
-    u8 unknown_0x4DC[0x4];
+    /* 0x4DC */ f32 uAttach; /* UpdateJtBalance: EvaluateCrvFromU on the rail; SetAttachSubstate: FindCrvClosestPointAll sets it */
     /* 0x4E0 */ f32 valueAttach; /* ATTACH::value: func_001942F0 passes it to AddSafePointOnMember; MatchJtXmgRail reads it as the arc length on the rail (two readers) */
-    u8 unknown_0x4E4[0x10];
+    /* 0x4E4 */ s32 fAttachReverse; /* UpdateJtBalance negates the lean while it is set; SetAttachSubstate sets it from the heading along the rail */
+    u8 unknown_0x4E8[0xC];
     /* 0x4F4 */ s32 attachMode; /* in the attachment InitJt starts at 0x4C0: AdjustCmCpdefi switches on it after testing the object is class 0x34 (JT) */
     u8 unknown_0x4F8[0x1C];
     /* 0x514 */ void *apasegAttach[5]; /* ATTACH::apaseg: PasegAttachBase picks the kind's animation; BindJtStepAseg (Sly slot 90) takes [3] in states 21 and 22 */
     /* 0x528 */ struct TN *ptnAttach; /* ATTACH::ptn: LoadAttach creates it; ResetJtDynamicTunnel */
     u8 unknown_0x52C[0x104];
     /* 0x630 */ QW vecBlendAttachA; /* ATTACH::vecBlendA: LoadAttach */
-    u8 unknown_0x640[0x2B0];
+    u8 unknown_0x640[0x170];
+    /* 0x7B0 */ f32 awAttachLean[9]; /* UpdateJtBalance: the rail lean's blend, three segments of three weights (LoadAttach: ATTACH::asegblA) */
+    /* 0x7D4 */ struct ASEGBL *pasegblAttachLean; /* UpdateJtBalance reblends it (LoadAttach: ATTACH::asegblB) */
+    /* 0x7D8 */ f32 uAttachLean;  /* UpdateJtBalance (GSmoothA); SetAttachSubstate clears both */
+    /* 0x7DC */ f32 duAttachLean;
+    u8 unknown_0x7E0[0x110];
     /* 0x8F0 */ QW vecBlendAttachB; /* ATTACH::vecBlendB: LoadAttach */
     /* The carry part at 0x900 (carrypart.h CARRYPART, PvAttachCarry, in the attachment; its own functions read or set these: certain) */
     /* 0x900 */ struct JT *pjtCarry; /* CARRYPART::pjt: Carry_Attach */
@@ -199,7 +208,11 @@ struct JT : STEP {
             const PMF *pcontinuationZap;     /* JTZAP::pcontinuation (retail 0xE0C, 8 unaligned bytes) */
             u8 unknown_0xE14[0xC];           /* JTZAP::unknown_0x24 */
             struct SO *ptargetZap;           /* JTZAP::ptarget */
-            u8 unknown_0xE24[0x5C];          /* JTZAP::unknown_0x34 */
+            u8 unknown_0xE24[0x8];           /* JTZAP::unknown_0x34 */
+            s32 grftakZap;                   /* JTZAP::grftak */
+            u8 unknown_0xE30[0x20];          /* JTZAP::unknown_0x40 */
+            QW vecKnockZap;                  /* JTZAP::vecKnock */
+            u8 unknown_0xE60[0x20];          /* JTZAP::unknown_0x70 */
             s32 flashZap;                    /* JTZAP::flash */
             f32 tZapPulseStart;              /* JTZAP::tPulseStart */
             f32 tZapFlash;                   /* JTZAP::tFlash */
@@ -255,7 +268,7 @@ struct JT : STEP {
     /* 0x1010 */ QW posOffset; /* SetJtPipeState (new_19e110_19e950, the pipe part's function) stores the pipe position minus the foot's;
                                   UpdateJmpBodyState (state 17) eases it toward zero with PosSmooth (two readers; name: new_19e110_19e950's JTPOSOFFSET) */
     /* 0x1020 */ f32 field_0x1020; /* InitJt sets 100 */
-    u8 unknown_0x1024[0x4];
+    /* 0x1024 */ struct TN *ptn; /* SetAttachSubstate: the tunnel func_00140C88 put the player in */
     /* 0x1028 */ struct SM *psm; /* SetJtJtcs: IsmsFindSmOptional */
     u8 unknown_0x102C[0x4];
     /* 0x1030 */ void *field_0x1030; /* JT_StartPose (which calls slot 88, so holds a JT); PresetJtAccelPipe reads a clock pointer at +0x14 and a float at +0x1C through its local JTWORLD, so the pointee's type is not settled */
@@ -285,7 +298,8 @@ struct JT : STEP {
     /* 0x10B0 */ f32 field_0x10B0; /* InitMurray and InitBentley set 1 */
     /* 0x10B4 */ f32 field_0x10B4; /* InitMurray and InitBentley set 4500 */
     /* 0x10B8 */ void *field_0x10B8; /* PostBentleyLoad (Bentley slot 15) */
-    u8 unknown_0x10BC[0x8];
+    u8 unknown_0x10BC[0x4];
+    /* 0x10C0 */ void *pcplcy; /* SetAttachSubstate passes it to SetCmPolicy with the close camera policy */
     /* 0x10C4 */ void *hitfxParms; /* readers: func_001409E8 (hit-effect spawn probe), func_00140750 (passes it to PhitfxSpawn_156548); two agree */
     /* 0x10C8 */ s32 field_0x10C8; /* InitJt sets -1; UpdateSndMix */
     /* 0x10CC */ f32 field_0x10CC; /* func_00140750 (calls slot 98 on the object): eased toward 0 or 1 by the hit-effect probe func_001409E8 */

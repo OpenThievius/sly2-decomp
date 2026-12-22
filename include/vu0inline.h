@@ -208,6 +208,23 @@ static inline VectorHolder VectorHolderFromMemory(const float &value)
     return holder;
 }
 
+/* VectorHolderFromMemory with the float passed by value: "V" still keeps a float that lives in memory there until reload, without the
+   reference that forces one into memory (ruled 2026-12-22; UpdateWrMatrixes, AddGadgetBurstWkr) */
+static inline VectorHolder VectorHolderFromValue(float value)
+{
+    VectorHolder holder;
+    asm("qmtc2.ni %1, %0" : "=j"(holder.m_q) : "rV"(value));
+    return holder;
+}
+
+/* VectorHolderFromMemory without the holder: the quadword has no stack slot (ruled 2026-12-22; UpdateVehicleAi, CalculateJtHangAccel) */
+static inline QW VectorFromMemory(const float &value)
+{
+    QW quad;
+    asm("qmtc2.ni %1, %0" : "=j"(quad) : "rV"(value));
+    return quad;
+}
+
 /* qmtc2.ni from a 32-bit word: retail loads a float with lw straight into a general register and moves it to lane x
    (VectorFromWord(*(u32 *)&value)), where VectorFromFloat gives lwc1 and mfc1 (StartNextSeqnodeRecord, GoalAnimLeap_SetState) */
 static inline QW VectorFromWord(u32 word)
@@ -249,11 +266,21 @@ static inline QW RowDots(QW row0, QW row1, QW row2, QW v)
 }
 
 /* x*x' + y*y' + z*z' of two vectors in lane x: SquaredLength with two operands, the same four instructions through ACC (AddStepCustomXps,
-   FillDzgDz, UpdateBombCustomXps, func_001B6DA8, func_0021BD18, func_001467A0). Read the result with LaneX, or VectorWordX for a store */
+   FillDzgDz, UpdateBombCustomXps, func_001B6DA8, func_0021BD18, func_001467A0). Read the result with LaneX, or VectorWordX for a store. */
 static inline QW DotProduct(QW first, QW second)
 {
     QW products, one;
     asm("vmul.xyz %0, %2, %3\n\tvaddw.x %1, $vf0, $vf0w\n\tvadday.x $ACC, %0, %0y\n\tvmaddz.x %0, %1, %0z" : "=j"(products), "=&j"(one) : "j"(first), "j"(second));
+    return products;
+}
+
+/* DotProduct with no early clobber on the vector of ones, which may then share a register with an operand: only the first instruction reads them,
+   and retail overlaps them (FindCrvClosestPointAll). A second helper because DotProduct's own users need the early clobber (func_001F9240);
+   ruled 2026-12-22 */
+static inline QW DotProductSharingOnes(QW first, QW second)
+{
+    QW products, one;
+    asm("vmul.xyz %0, %2, %3\n\tvaddw.x %1, $vf0, $vf0w\n\tvadday.x $ACC, %0, %0y\n\tvmaddz.x %0, %1, %0z" : "=j"(products), "=j"(one) : "j"(first), "j"(second));
     return products;
 }
 
@@ -867,7 +894,17 @@ static inline VectorHolder VectorHolderFromMemory(const float &value)
 {
     return VectorHolderFromFloat(value);
 }
+
+static inline QW VectorFromMemory(const float &value)
+{
+    return VectorFromFloat(value);
+}
 #endif
+
+static inline VectorHolder VectorHolderFromValue(float value)
+{
+    return VectorHolderFromFloat(value);
+}
 
 /* a quadword moved between register files: unchanged */
 static inline QW GeneralFromVector(QW vector)
@@ -881,6 +918,11 @@ static inline VectorHolder VectorHolderMoveFloat(float value)
     VectorHolder holder;
     holder.m_q = VectorFromFloat(value);
     return holder;
+}
+
+static inline QW DotProductSharingOnes(QW first, QW second)
+{
+    return DotProduct(first, second);
 }
 
 /* the dot product of x, y and z as a 32-bit word */

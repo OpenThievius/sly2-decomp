@@ -21,7 +21,23 @@ void FInvertMatrix3__FP7MATRIX3T0(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM(0X11B340);
 
-INCLUDE_ASM(0X11B3D0);
+static inline QW NormalizeVector(QW vector)
+{
+    return ScaleByReciprocalX(vector, SqrtX(DotProduct(vector, vector)));
+}
+
+/* makes the rows of a rotation orthonormal again: row 0 is normalized, row 2 is the unit row 0 x row 1, row 1 is the unit row 2 x row 0
+   (no guard against a zero length: VU0's divide gives its largest float) */
+extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *pmat)
+{
+    QW rowX = NormalizeVector(pmat->row[0]);
+    QW rowZ = CrossProduct(rowX, pmat->row[1]);
+    pmat->row[0] = rowX;
+    rowZ = NormalizeVector(rowZ);
+    QW rowY = CrossProduct(rowZ, rowX);
+    pmat->row[2] = rowZ;
+    pmat->row[1] = NormalizeVector(rowY);
+}
 
 INCLUDE_ASM(0X11B470);
 

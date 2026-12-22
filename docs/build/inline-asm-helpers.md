@@ -331,3 +331,14 @@ Not added:
 
 `BlendThreeX` (`vmulax/vmaddax/vmaddx.xyzw`, 9 retail functions) and `BlendFourX` (one more `vmaddax`, 3 functions) were
 added after wave IB2.
+
+## Helpers of 2026-12-22 (ruled by Theo)
+
+- `VectorHolderFromValue(float)` and `VectorFromMemory(const float &)`: the `qmtc2.ni` of `VectorHolderFromMemory`
+  with `"rV"`, with the float by value, and without the holder. Measured: `UpdateWrMatrixes` 12 to 0,
+  `AddGadgetBurstWkr` 8 to 0, `UpdateVehicleAi` 10 to 0, `CposFindPath` 6 to 0.
+- `InterleaveRows3` and `JoinColumns3` (`include/ps2inline.h`): the two MMI blocks of a 3x3 transpose.
+- `DotProductSharingOnes`: `DotProduct` with no early clobber on its vector of ones, `FindCrvClosestPointAll` 2 to
+  0. `DotProduct` keeps the clobber: `func_001F9240` scores 4 without it.
+- `vcallms` and `cfc2.i` with register variables: `0x1664A0`, `0x1684D0` and `0x22FAA0` were added to
+  `RenderGlobsetTree` (exceptions.md). This replaces the "ruled for `RenderGlobsetTree` only" line above.

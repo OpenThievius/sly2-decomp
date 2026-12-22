@@ -19,7 +19,8 @@ struct GLOBWEIGHT {
     /* 0x00 */ s32 field_0x0; /* indexed loader reads a word from the stream */
     /* 0x04 */ s32 field_0x4;
     /* 0x08 */ s32 field_0x8; /* indexed loader reads a signed halfword */
-    u8 unknown_0xC[0x44];
+    /* 0x0C */ struct XF *pxf; /* UploadGlobPoseMatrices: the transform the bone follows */
+    /* 0x10 */ QW bind[4];     /* the same: the bind matrix */
 };
 
 struct GLOBINFO {

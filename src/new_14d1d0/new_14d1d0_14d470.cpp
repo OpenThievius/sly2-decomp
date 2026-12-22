@@ -792,7 +792,24 @@ extern "C" void bevy_camera_cm_14f768(CM *cm, int eye, const MATRIX4 *proj, MATR
 
 INCLUDE_ASM(0X14F850);
 
-INCLUDE_ASM(0X14F898);
+/* Whether an object at `offset` from the camera is inside its draw distance (radius scaled by the camera's ratio), and in *pt how far it has
+   faded: 1.0 up to 400 ratios inside the edge, then down to 0.0 at the edge. */
+extern "C" int FInsideCmMrd(CM *pcm, QW offset, float *pt, float radius)
+{
+    float ratio = pcm->rMrd;
+    float distanceSquared = LaneXInGeneralRegister(DotProduct(offset, offset));
+    radius *= ratio;
+    float outerSquared = radius * radius;
+    if (outerSquared < distanceSquared)
+        return 0;
+    float inner = radius - ratio * 400.0f;
+    float innerSquared = inner * inner;
+    if (innerSquared < distanceSquared)
+        *pt = (outerSquared - distanceSquared) / (outerSquared - innerSquared);
+    else
+        *pt = 1.0f;
+    return 1;
+}
 
 extern "C" {
 struct SLOTHEAP;

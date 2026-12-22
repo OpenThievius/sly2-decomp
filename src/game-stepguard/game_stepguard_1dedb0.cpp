@@ -14,6 +14,9 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "types.h"
+#include "sly2.h"
+#include "matrix3q.h"
+#include "cm.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" SW B_003DD490;
@@ -229,7 +232,94 @@ void AdvanceLaserBeams(LASER *plaser)
     }
 }
 
-INCLUDE_ASM(0X1DF5B0);
+/* the two objects a beam is drawn with: RenderLaserSelf is their one reader, so a local view of LASER (laser.h) */
+struct LASERBEAMLOS {
+    u8 unknown_0x0[0x190];
+    /* 0x190 */ LO *ploBeam;
+    /* 0x194 */ LO *ploBeamCore;
+};
+
+extern "C" QW g_2a2dc0;
+
+extern "C" void func_001F3C70(LASER *);
+
+extern "C" int FInsideCmFrustrum(CM *, QW, QW);
+
+extern "C" void func_001A5FB8(void *, QW, QW, float, float);
+
+extern "C" void func_001A5EE8(void *, MATRIX4 *, float, float);
+
+extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
+
+extern "C" MATRIX4 LoadMatrixFromPosRotScale(QW, MATRIX3Q *, float *);
+
+extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
+
+extern "C" void RenderLaserSelf(LASER *laser)
+{
+    func_001F3C70(laser);
+    OXA *poxa = laser->poxa;
+    if (poxa == 0)
+        return;
+    if (!FInsideCmFrustrum(&B_002DDF40, VectorSub(poxa->posCenter, B_002DDF40.mat.row[3]), VectorHolderLoadWord((u32 *)&poxa->sRadius).m_q))
+        return;
+    LASERBEAMLOS *plos = (LASERBEAMLOS *)laser;
+    for (int ibeam = 0; ibeam < laser->cbeam; ibeam++) {
+        VECTOR apos[2];
+        MATRIX3Q basis;
+        QW direction;
+        float sLength;
+        BEAM *beam = &laser->abeam[ibeam];
+        GetLaserBeamPoints(laser, beam, (QW *)apos, &sLength);
+        if (beam->sClipped < sLength) {
+            float u = beam->sClipped / sLength;
+            QW scaleStart = VectorHolderFromFloat(1.0f - u).m_q;
+            QW scaleEnd = VectorHolderFromFloat(u).m_q;
+            *(QW *)&apos[1] = VectorAdd(VectorScaleX(*(QW *)&apos[0], scaleStart), VectorScaleX(*(QW *)&apos[1], scaleEnd));
+        }
+        if (plos->ploBeam != 0)
+            func_001A5FB8(plos->ploBeam, *(QW *)&apos[0], *(QW *)&apos[1], 1.0f, 1.0f);
+        if (plos->ploBeamCore != 0 || laser->afx[0].plo != 0 || laser->afx[1].plo != 0) {
+            direction = VectorSub(*(QW *)&apos[1], *(QW *)&apos[0]);
+            basis = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(direction, g_2a2dc0);
+        }
+        if (plos->ploBeamCore != 0) {
+            float length = LaneX(SqrtX(DotProduct(direction, direction)));
+            if (0.01f < length) {
+                float scale[3];
+                MATRIX4 core;
+                scale[0] = length * 0.01f;
+                scale[1] = 1.0f;
+                scale[2] = 1.0f;
+                core = LoadMatrixFromPosRotScale(*(QW *)&apos[0], &basis, scale);
+                func_001A5EE8(plos->ploBeamCore, &core, 1.0f, 1.0f);
+            }
+        }
+        for (unsigned int iend = 0; iend < 2; iend++) {
+            LASERFX *pfx = &laser->afx[iend];
+            if (pfx->plo == 0)
+                continue;
+            MATRIX4 world;
+            if (pfx->pchn != 0) {
+                float scale[3];
+                ASEGA *pasega = (ASEGA *)pfx->pasega;
+                ((ASEGANIM *)pfx->pchn)->GetValues(pasega->tLocal, pasega->svtLocal, scale, 0);
+                world = LoadMatrixFromPosRotScale(*(QW *)&apos[iend], &basis, scale);
+            } else {
+                MATRIX4 *pmat = &world;
+                __as__6VECTORG9VU_VECTOR(&pmat->row[3], *(QW *)&apos[iend]);
+                pmat->row[0] = basis.row[0];
+                pmat->row[1] = basis.row[1];
+                pmat->row[2] = basis.row[2];
+                world.mat[2][3] = 0.0f;
+                world.mat[1][3] = 0.0f;
+                world.mat[0][3] = 0.0f;
+                pmat->mat[3][3] = 1.0f;
+            }
+            func_001A5EE8(pfx->plo, &world, 1.0f, 1.0f);
+        }
+    }
+}
 
 INCLUDE_ASM(0X1DF908);
 

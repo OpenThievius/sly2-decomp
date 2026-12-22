@@ -6,7 +6,6 @@
 #include "m2c_macros.h"
 #include "sly2.h"
 #include "lo.h"
-#include "include_asm.h"
 #include "vu0inline.h"
 
 #include "so.h"
@@ -248,7 +247,58 @@ extern "C" VECTOR PosPredictMissileTarget(BOMB *pbomb, float dt)
     return result;
 }
 
-INCLUDE_ASM(0X1B2468);
+/* the target missile: when it arrives and the velocity it should arrive with (InitTarmiss: a MISSILE, BOMB to 0x260) */
+struct TARMISS_1B2468 : BOMB {
+    u8 unknown_0x260[0x18];
+    /* 0x278 */ f32 tArrive;
+    u8 unknown_0x27C[0x4];
+    /* 0x280 */ QW velArrive;
+};
+
+extern "C" int FFloatsNear__Ffff(float, float, float);
+
+extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
+
+static inline float GMin(float a, float b) { return a <? b; }
+
+static inline int Near(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
+
+static inline int Near3(QW p, QW q)
+{
+    int result = 0;
+    if (Near(LaneX(p), LaneX(q))) {
+        if (Near(LaneYInGeneralRegister(p), LaneYInGeneralRegister(q)))
+            result = Near(LaneZInGeneralRegister(p), LaneZInGeneralRegister(q)) != 0;
+    }
+    return result;
+}
+
+void PresetTarmissAccel(TARMISS_1B2468 *ptarmiss)
+{
+    if (ptarmiss->field_0x1E8 != 0)
+        return;
+    float dtArrive = GMax(0.0f, ptarmiss->tArrive - g_2dded0.t) + g_2dded0.dt;
+    QW posArrive;
+    {
+        VECTOR posPredicted = PosPredictMissileTarget(ptarmiss, GMin(0.5f, dtArrive));
+        posArrive = *(QW *)&posPredicted;
+    }
+    VECTOR velArrive;
+    if (Near3(g_2a2dd0, ptarmiss->velArrive)) {
+        VectorHolder scalePos = VectorHolderMoveFloat(1.5f / dtArrive);
+        QW delta = VectorSub(posArrive, PosLoWorld(ptarmiss));
+        VectorHolder scaleVel = VectorHolderMoveFloat(-0.5f);
+        *(QW *)&velArrive = BlendX(scalePos.m_q, delta, scaleVel.m_q, ptarmiss->GetVelocityVec());
+    } else {
+        *(QW *)&velArrive = ptarmiss->velArrive;
+    }
+    VECTOR velNew;
+    float dt = g_2dded0.dt;
+    QW pos = PosLoWorld(ptarmiss);
+    EvaluateBezierPos__FfffP6VECTORN63(dtArrive, dt, 1.0f, pos, ptarmiss->GetVelocityVec(), posArrive, *(QW *)&velArrive, 0, (QW *)&velNew, 0);
+    QW velNext = *(QW *)&velNew;
+    AddSoAcceleration(ptarmiss, ScaleByReciprocalX(VectorSub(velNext, ptarmiss->GetVelocityVec()), VectorHolderFromMemory(g_2dded0.dt).m_q)); // retail: lw $s1,4($s1); qmtc2.ni $s1,$vf1
+}
 
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
 

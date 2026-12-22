@@ -141,7 +141,13 @@ void BuildPlane(PLANE_119308 *pplane, QW pos0, QW pos1, QW pos2)
     pplane->w = DotProductWord(normal.q, pos0);
 }
 
-INCLUDE_ASM(0X119390);
+/* plane = the plane through `pos` with the given normal: xyz is the normal, w is normal . pos */
+extern "C" void InitPlaneFromNormalPos(QW *plane, QW normal, QW pos)
+{
+    QW distance = DotProduct(normal, pos);
+    *plane = normal;
+    StoreLaneXWord(&((VECTOR *)plane)->w, GeneralFromVector(distance));
+}
 
 extern "C" {
 typedef union PLANE {

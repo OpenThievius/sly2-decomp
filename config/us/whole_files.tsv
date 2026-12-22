@@ -68,7 +68,7 @@ start	end	file
 0x14CFE0	0x14D3D8	new_14cdb0/InitClock_file.cpp
 0x14D470	0x14FAC8	new_14d1d0/new_14d1d0_14d470.cpp
 0x14FAC8	0x14FCA8	cm-tn/cm_tn_14fac8.cpp
-0x151BF0	0x1520C8	rip-game/ActivateCplookat_file.c
+0x151BF0	0x1520C8	rip-game/ActivateCplookat_file.cpp
 0x1539A8	0x153B08	rip-game/rip_game_1539a8.c
 0x153B08	0x153D58	rip-game/rip_game_153b08.cpp
 0x154770	0x154A60	new_154180/StaticInitSensorSight_file.cpp

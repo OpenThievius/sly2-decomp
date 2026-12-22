@@ -21,4 +21,13 @@ struct VU_VECTOR
     VU_VECTOR(const VECTOR &vector);
 };
 
+/* A quadword value with inline constructors, ours: retail stores each by-value argument to its own stack slot (sq to sp+0) before it loads
+   it (func_0018B460, UpdateJtRide), which a class with a declared copy constructor does and a plain quadword does not. */
+struct VU_VALUE
+{
+    QW m_q;
+    VU_VALUE(QW q) { m_q = q; }
+    VU_VALUE(const VU_VALUE &value) { m_q = value.m_q; }
+};
+
 #endif

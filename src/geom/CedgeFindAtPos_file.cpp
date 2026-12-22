@@ -8,6 +8,7 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "matrix3q.h"
 
 struct GEOMSURF { QW normal; u8 unknown_0x10[0xC]; s32 iposVertex; };
 
@@ -52,7 +53,75 @@ extern "C" void CloneGeom(GEOMMESH *source, MATRIX4 *pmat, GEOMMESH *clone)
 
 INCLUDE_ASM(0X166428);
 
-INCLUDE_ASM(0X1664A0);
+struct GEOMMESH_1664A0 { s32 cposVertex; QW *aposVertex; s32 csurf; GEOMSURF *asurf; };
+
+/* the transpose of mat, lane w zero, into out */
+static inline void TransposeMatrix3(MATRIX3Q *out, const MATRIX3Q &mat)
+{
+    MATRIX3Q result;
+    QW rowX = mat.row[0];
+    QW rowY = mat.row[1];
+    QW rowZ = mat.row[2];
+    QW lowXy, highXy, lowZ, highZ;
+    InterleaveRows3(rowX, rowY, rowZ, &lowXy, &highXy, &lowZ, &highZ);
+    QW columnX, columnY, columnZ;
+    JoinColumns3(lowXy, highXy, lowZ, highZ, &columnX, &columnY, &columnZ);
+    result.row[0] = columnX;
+    out->row[0] = result.row[0];
+    result.row[1] = columnY;
+    out->row[1] = result.row[1];
+    result.row[2] = columnZ;
+    out->row[2] = result.row[2];
+}
+
+extern "C" void TransformPoints(const MATRIX4 *pmat, int cpos, QW *aposSrc, QW *aposDst);
+
+extern "C" void TransformGeom(const MATRIX4 *pmat, GEOMMESH_1664A0 *psrc, GEOMMESH_1664A0 *pdst)
+{
+    if (psrc->aposVertex == pdst->aposVertex)
+        return;
+    TransformPoints(pmat, psrc->cposVertex, psrc->aposVertex, pdst->aposVertex);
+    MATRIX3Q normal;
+    MATRIX3Q transposed;
+    MATRIX3Q inverse;
+    InvertMatrix3(&inverse, (const MATRIX3Q *)pmat);
+    TransposeMatrix3(&transposed, inverse);
+    normal = transposed;
+    if (psrc->csurf > 0) {
+        register QW normalX asm("vf1"); // vcallms-abi-ok: 0x1664A0 microprogram 0x150 input, the inverse transpose
+        register QW normalY asm("vf2"); // vcallms-abi-ok: 0x1664A0 microprogram 0x150 input
+        register QW normalZ asm("vf3"); // vcallms-abi-ok: 0x1664A0 microprogram 0x150 input
+        register QW pos asm("vf4");     // vcallms-abi-ok: 0x1664A0 microprogram 0x150 input, a transformed vertex of the surface
+        register QW plane asm("vf5");   // vcallms-abi-ok: 0x1664A0 microprogram 0x150 input and result, the surface's plane
+        QW nextPos, nextPlane;
+        GEOMSURF *psurf = psrc->asurf;
+        GEOMSURF *psurfDst = pdst->asurf;
+        GEOMSURF *psurfLast = psurfDst + psrc->csurf - 1;
+
+        normalX = normal.row[0];
+        normalY = normal.row[1];
+        normalZ = normal.row[2];
+        plane = psurf->normal;
+        pos = pdst->aposVertex[psurf->iposVertex];
+        psurf++;
+        for (;;) {
+            asm volatile("vcallms 0x150" : : "j"(normalX), "j"(normalY), "j"(normalZ), "j"(pos), "j"(plane)); // vcallms-abi-ok: 0x1664A0 microprogram 0x150 call
+            if (psurfDst < psurfLast) {
+                nextPlane = psurf->normal;
+                nextPos = pdst->aposVertex[psurf->iposVertex];
+                psurf++;
+            }
+            int status;
+            asm volatile("cfc2.i %0, $vi0" : "=r"(status), "=j"(plane)); // vcallms-abi-ok: 0x1664A0 microprogram 0x150 result read
+            psurfDst->normal = plane;
+            if (psurfDst == psurfLast)
+                break;
+            psurfDst++;
+            pos = nextPos;
+            plane = nextPlane;
+        }
+    }
+}
 
 #define NULL 0
 

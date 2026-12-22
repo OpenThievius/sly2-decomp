@@ -33,7 +33,22 @@ extern "C" QW SetVectorSphere__FP6VECTORfff(void *pvec, float radPan, float radT
 
 INCLUDE_ASM(0X11E290);
 
-INCLUDE_ASM(0X11E2D8);
+static inline QW NormalizeVector(QW vector)
+{
+    return ScaleByReciprocalX(vector, SqrtX(DotProduct(vector, vector)));
+}
+
+/* two unit vectors at right angles to `normal` and to each other: anormal[0] is ref x normal (refAlt x normal when ref is almost parallel
+   to the normal), anormal[1] is normal x anormal[0] */
+extern "C" void GetNormalVectors__FP6VECTORN30(QW normal, QW ref, QW refAlt, QW *anormal)
+{
+    QW side = CrossProduct(ref, normal);
+    if (LaneXMoved(DotProduct(side, side)) < 0.0001f)
+        side = CrossProduct(refAlt, normal);
+    QW up = CrossProduct(normal, side);
+    anormal[0] = NormalizeVector(side);
+    anormal[1] = NormalizeVector(up);
+}
 
 INCLUDE_ASM(0X11E390);
 
@@ -66,7 +81,42 @@ extern "C" float RadBetweenVectors__FP6VECTORN20(QW a, QW b, QW *normal)
 
 INCLUDE_ASM(0X11E630);
 
-INCLUDE_ASM(0X11E7C8);
+extern "C" QW g_2a2da0;
+
+extern "C" void FindClosestPointBetweenLines__FP6VECTORN30PfT4T0(QW posA0, QW posA1, QW posB0, QW posB1, float *au, float *pdistance, QW *pnormal);
+
+static inline float GLimit(float value, float minimum, float maximum)
+{
+    if (value < minimum)
+        return minimum;
+    if (maximum < value)
+        return maximum;
+    return value;
+}
+
+/* *pvector becomes a unit vector, or the fallback when it is shorter than 0.0001; returns its length in lane x */
+static inline QW NormalizeVector_11E7C8(QW *pvector, const QW *pfallback)
+{
+    QW length = SqrtX(DotProduct(*pvector, *pvector));
+    if (LaneXMoved(length) < 0.0001f)
+        *pvector = *pfallback;
+    else
+        *pvector = ScaleByReciprocalX(*pvector, length);
+    return length;
+}
+
+/* FindClosestPointBetweenLines for two segments: the parameters au[0] and au[1] are clamped to 0..1, *pnormal is the unit vector from the
+   point on the first segment to the point on the second (g_2a2da0 when they meet) and *pdistance the distance between them */
+extern "C" void FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0(QW posA0, QW posA1, QW posB0, QW posB1, float *au, float *pdistance, QW *pnormal)
+{
+    FindClosestPointBetweenLines__FP6VECTORN30PfT4T0(posA0, posA1, posB0, posB1, au, pdistance, pnormal);
+    au[0] = GLimit(au[0], 0.0f, 1.0f);
+    au[1] = GLimit(au[1], 0.0f, 1.0f);
+    *pnormal = BlendFourX(VectorHolderFromFloat(au[0] - 1.0f).m_q, posA0, VectorHolderFromFloat(-au[0]).m_q, posA1,
+                          VectorHolderFromFloat(1.0f - au[1]).m_q, posB0, VectorHolderFromFloat(au[1]).m_q, posB1);
+    QW length = NormalizeVector_11E7C8(pnormal, &g_2a2da0);
+    *(u32 *)pdistance = VectorWordX(length);
+}
 
 extern "C" float atan2f(float, float);
 
@@ -107,17 +157,63 @@ INCLUDE_ASM(0X11EE08);
 
 INCLUDE_ASM(0X11EF00);
 
-INCLUDE_ASM(0X11EF08);
+/* Splits a vector into cylindrical coordinates: the angle in the xy plane, the length in that plane and the height. Each output is optional. */
+extern "C" void DecomposeCylind(QW vec, float *pradTheta, float *pdRadius, float *pdz)
+{
+    if (pradTheta) {
+        *pradTheta = RadNormalize__Ff(atan2f(LaneYInGeneralRegister(vec), LaneX(vec)));
+    }
+    if (pdRadius) {
+        *(u32 *)pdRadius = VectorWordX(SqrtX(SquaredLengthXy(vec)));
+    }
+    if (pdz) {
+        *pdz = LaneZ(vec);
+    }
+}
 
-INCLUDE_ASM(0X11EFB0);
+/* Splits a vector into spherical coordinates: the angle in the xy plane, the elevation above it and the length. Each output is optional. */
+extern "C" void DecomposeSphere(QW vec, float *pradTheta, float *pradPhi, float *pdDistance)
+{
+    if (pradTheta) {
+        *pradTheta = RadNormalize__Ff(atan2f(LaneYInGeneralRegister(vec), LaneXMoved(vec)));
+    }
+    if (pradPhi) {
+        *pradPhi = RadNormalize__Ff(atan2f(LaneZInGeneralRegister(vec), LaneXMoved(SqrtX(SquaredLengthXy(vec)))));
+    }
+    if (pdDistance) {
+        StoreLaneXWord(pdDistance, SqrtX(SquaredLength(vec)));
+    }
+}
 
 INCLUDE_ASM(0X11F088);
 
-INCLUDE_ASM(0X11F198);
+/* The cosine of the angle between two vectors in lane x, 0 when either is shorter than 0.0001. */
+extern "C" QW GCosAngle(QW vecA, QW vecB)
+{
+    float lengthA = LaneX(SqrtX(SquaredLength(vecA)));
+    if (lengthA < 0.0001f)
+        return VectorHolderMoveFloat(0.0f).m_q;
+    float lengthB = LaneX(SqrtX(SquaredLength(vecB)));
+    if (lengthB < 0.0001f)
+        return VectorHolderMoveFloat(0.0f).m_q;
+    return VectorHolderMoveFloat(LaneXMoved(DotProduct(vecA, vecB)) / (lengthA * lengthB)).m_q;
+}
 
 INCLUDE_ASM(0X11F278);
 
-INCLUDE_ASM(0X11F288);
+extern QW RO_002A2DF0;
+
+extern "C" QW VecMinOfVerts(int count, QW *verts) {
+    QW minimum = RO_002A2DF0;
+    if (count > 0) {
+        do {
+            minimum = VectorMiniXyz(*verts, minimum);
+            count -= 1;
+            verts++;
+        } while (count != 0);
+    }
+    return minimum;
+}
 
 extern QW RO_002A2E00;
 
