@@ -1,7 +1,7 @@
 # Blockers that are compiled C: what sly1-decomp found and what it means here
 
 Written 2026-11-08; pilot 2026-11-11 (below). Status: **adopted 2026-11-11** (maintainer): the inline kind at the 5% cutoff (10% since 2026-11-12, see "Cutoff raised to 10%"), counted as
-to-do; shared one-instruction helpers in `include/ps2inline.h` and `include/vu0inline.h`; no `"memory"` clobber; `volatile` only on the
+to-do; shared one-instruction helpers (widened 2026-12-22, last section) in `include/ps2inline.h` and `include/vu0inline.h`; no `"memory"` clobber; `volatile` only on the
 barriers (`sync`, `ei`). The rest of this page records the issue, how the two projects differ, and the pilot.
 
 ## The issue
@@ -292,3 +292,42 @@ sources on 2026-11-30 and reviewed; last resort only, each use tagged `// fence-
 [../toolchain/fence-search.md](../toolchain/fence-search.md) (R&C3's placement search: 2 of 14 small tie walls to 0). The review is in the same file ("Review"). The two
 sources stay; a third needs a new ruling, and a later plain wording of either replaces its helper.
 
+## No cutoff: sly1-decomp's rule (2026-12-22)
+
+Maintainer's ruling: follow sly1-decomp, which classifies by shape, not by share
+(`source:sly1-decomp matching/docs/ASM_CLASSIFICATION.md`, "inline").
+
+- A function with the compiler's frame is compiled C whatever its share of VU0, MMI or system instructions.
+- A frameless VU0 leaf is compiled C too: sly1-decomp matched all of its game-code ones over shared helpers.
+- Frameless system-only functions stay as ruled 2026-11-30 (at most 10%); frameless MMI functions, hand-written code
+  and remnants stay blockers.
+- A helper is one instruction, or one short sequence that recurs across retail's functions, written once in a shared
+  header. It never reproduces the code of one function, and a function body still holds no asm.
+- A microprogram interface helper may name one fixed VU register, one instruction per helper. sly1-decomp's
+  exceptions for single functions are not adopted.
+
+195 functions (148,032 bytes) moved from `blockers.tsv` to `inline_functions.tsv`: 187 `vu`, 4 `mmi`, 4 `system`.
+
+
+### Helpers added after wave IB1 (2026-12-22)
+
+Each is one instruction, or one chain through ACC, found in two or more retail functions: `VectorCopy` (`vmove.xyzw`),
+`InsertLaneXIntoY`, `InsertLaneXIntoZ`, `InsertLaneYIntoX`, `InsertLaneYIntoZ`, `InsertLaneZIntoX`, `InsertLaneZIntoY`,
+`VectorClearW`, `SumXyzInW` (`include/vu0inline.h`) and `JoinHighDoublewords` (`pcpyud`, `include/ps2inline.h`).
+`VectorCopy` is tried on a function (`ClosestPointOnLine`, 0x11ED40: 28 to 2 words); the others are checked only for
+the instruction they emit.
+
+Not added:
+
+- Chains found in one function only (`vmulax/vmadday/vmaddaz/vmaddw.xyzw`, `vmsubax`, the 3x3 product of 0x11BC00,
+  `vmulx/vmuly/vmulz.xyz`): a helper would be that function's assembly. The two-scalar `vmulax/vmaddx` chain is
+  `BlendX`.
+- `vcallms` and `cfc2.i`: these microprograms read `$vf1`-`$vf8`, which the compiler allocates, so an interface needs
+  register variables (ruled for `RenderGlobsetTree` only).
+- `cfc2.ni` of the VU status register (`$vi29`, 0x2403D8 and 0x240338): a polled read needs `volatile`, which needs a
+  ruling.
+- The `vdiv` / `vmulq.xyz` chain of the matrix inverses (0x11B340, 0x11C318): retail schedules lane inserts inside it,
+  so it cannot be one helper.
+
+`BlendThreeX` (`vmulax/vmaddax/vmaddx.xyzw`, 9 retail functions) and `BlendFourX` (one more `vmaddax`, 3 functions) were
+added after wave IB2.

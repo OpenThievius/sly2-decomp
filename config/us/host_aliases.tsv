@@ -2,6 +2,7 @@ address	symbol	base	class	arguments	unique
 0X114590	FCanPuffcAttack__FP5PUFFC	FCanPuffcAttack		P5PUFFC	1
 0X116918	PvAllocSlotheapClearImpl__FP8SLOTHEAP	PvAllocSlotheapClearImpl		P8SLOTHEAP	1
 0X116AB8	PvAllocGlobalImpl__Fi	PvAllocGlobalImpl		i	1
+0X117120	EvaluateBezierPos__FfffP6VECTORN63	EvaluateBezierPos		fffP6VECTORN63	1
 0X1177F0	InitGeom__FP4GEOM	InitGeom		P4GEOM	1
 0X117988	Align__18CBinaryInputStreami	Align	CBinaryInputStream	i	1
 0X1179F0	Decompress__18CBinaryInputStream	Decompress	CBinaryInputStream		1
@@ -31,6 +32,7 @@ address	symbol	base	class	arguments	unique
 0X11B938	TiltMatUpright__FP7MATRIX3N20	TiltMatUpright		P7MATRIX3N20	1
 0X11BC88	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1	DecomposeRotateMatrixPanTilt		P7MATRIX3PfT1	1
 0X11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	DecomposeRotateMatrixRad		P7MATRIX3PfP6VECTOR	1
+0X11C128	__ml__FRC7MATRIX4G8VU_FLOAT	__ml		RC7MATRIX4G8VU_FLOAT	0
 0X11C2F0	FInvertMatrix4__FP7MATRIX4T0	FInvertMatrix4		P7MATRIX4T0	1
 0X11C448	BuildSimpleProjectionMatrix__FffffffP7MATRIX4	BuildSimpleProjectionMatrix		ffffffP7MATRIX4	1
 0X11C500	FInvertMatrix__FiPfT1	FInvertMatrix		iPfT1	1
@@ -343,6 +345,9 @@ address	symbol	base	class	arguments	unique
 0X1CE9C0	AddRipRef__FP3RIP	AddRipRef		P3RIP	1
 0X1CEA88	TouchRip__FP3RIPi	TouchRip		P3RIPi	1
 0X1CEAA8	ForceRipFade__FP3RIPf	ForceRipFade		P3RIPf	1
+0X1CEFC8	FIsZeroV__FP6VECTOR	FIsZeroV		P6VECTOR	1
+0X1CF010	FIsZeroW__FP6VECTOR	FIsZeroW		P6VECTOR	1
+0X1CF058	FIsZeroDv__FP6VECTOR	FIsZeroDv		P6VECTOR	1
 0X1CF0A0	ProjectRipTransform__FP3RIPf	ProjectRipTransform		P3RIPf	1
 0X1CF268	UpdateRip__FP3RIPf	UpdateRip		P3RIPf	1
 0X1CF338	FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3	FRenderRipPosMat		P3RIPP2CMP6VECTORP7MATRIX3	1
@@ -354,6 +359,7 @@ address	symbol	base	class	arguments	unique
 0X1CFAB8	PostShrapnelEmit__FP8SHRAPNELP5EMITB	PostShrapnelEmit		P8SHRAPNELP5EMITB	1
 0X1CFCD8	InitMatch__FP5MATCHP6VECTORfP2SO	InitMatch		P5MATCHP6VECTORfP2SO	1
 0X1CFD30	LaunchMatch__FP5MATCH	LaunchMatch		P5MATCH	1
+0X1CFE88	ProjectMatchTransform__FP5MATCHf	ProjectMatchTransform		P5MATCHf	1
 0X1D0038	UpdateMatch__FP5MATCHf	UpdateMatch		P5MATCHf	1
 0X1D00D0	RenderMatch__FP5MATCHP2CM	RenderMatch		P5MATCHP2CM	1
 0X1D0108	InitGlint__FP5GLINTP6VECTORfP2SO	InitGlint		P5GLINTP6VECTORfP2SO	1
@@ -502,5 +508,7 @@ address	symbol	base	class	arguments	unique
 0X232BF8	snd_SendCurrentBatch__Fv	snd_SendCurrentBatch		v	1
 0X23B7D8	__main__Fv	__main		v	1
 0X256D18	__as__6VECTORG9VU_VECTOR	__as	VECTOR	G9VU_VECTOR	1
+0X256D28	__ml__FG8VU_FLOATG9VU_VECTOR	__ml		G8VU_FLOATG9VU_VECTOR	0
 0X258248	Clear__13CFileLocation	Clear	CFileLocation		1
+0X258480	VecCombo__FG8VU_FLOATG9VU_VECTORT0T1	VecCombo		G8VU_FLOATG9VU_VECTORT0T1	1
 0X258620	CloneEmitter__FP7EMITTERT0	CloneEmitter		P7EMITTERT0	1

@@ -128,7 +128,19 @@ extern "C" QW func_00167DA0(MATRIX4 *pmatrix, QW position, float *pradius)
 
 INCLUDE_ASM(0X167E58);
 
-INCLUDE_ASM(0X167F78);
+void func_00167E58(char *data);
+
+void iFlushCache(int which);
+
+s32 Vif1InterruptHandler(void)
+{
+    func_00167E58((char *)0x1100C320);
+    iFlushCache(0);
+    *(volatile u32 *)0x10003C10 = 8;
+    MemoryBarrier();
+    EnableInterrupts();
+    return -1;
+}
 
 extern "C" SW B_003DD490;
 
@@ -918,7 +930,6 @@ extern "C" s64 B_003E1330;
 extern "C" char *g_2dea4c;
 
 extern "C" int g_2deb70[2];
-
 
 extern "C" void func_0016DD58(void *arg0, int unused, int arg2) {
     GIFS gifs;

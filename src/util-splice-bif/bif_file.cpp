@@ -119,7 +119,19 @@ INCLUDE_ASM(0X11F278);
 
 INCLUDE_ASM(0X11F288);
 
-INCLUDE_ASM(0X11F2B8);
+extern QW RO_002A2E00;
+
+extern "C" QW VecMaxOfVerts(int count, QW *verts) {
+    QW maximum = RO_002A2E00;
+    if (count > 0) {
+        do {
+            maximum = VectorMaxXyz(*verts, maximum);
+            count -= 1;
+            verts++;
+        } while (count != 0);
+    }
+    return maximum;
+}
 
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
 
