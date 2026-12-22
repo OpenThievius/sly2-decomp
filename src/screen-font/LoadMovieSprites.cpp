@@ -4,7 +4,6 @@ struct SLOTHEAP;
 struct Bis;
 struct B4 { char b[4]; };
 struct M3 { QW r[3]; };
-struct SPRITEACTION { unsigned kind; int arg; };
 extern "C" {
 unsigned short U16Read__18CBinaryInputStream(Bis *);
 unsigned char U8Read__18CBinaryInputStream(Bis *);
@@ -99,7 +98,7 @@ void LoadMovieSprites(BLOT *pblot, Bis *pbis, BLOT *pmovie)
                 pkey->aactionRec = (SPRITEACTION *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pkey->cactionRec << 3, 0x12);
                 for (int iaction = 0; iaction < pkey->cactionRec; iaction++) {
                     pkey->aactionRec[iaction].kind = U8Read__18CBinaryInputStream(pbis);
-                    if (pkey->aactionRec[iaction].kind < 2)
+                    if ((u32)pkey->aactionRec[iaction].kind < 2)
                         pkey->aactionRec[iaction].arg = S32Read__18CBinaryInputStream(pbis);
                     else
                         pkey->aactionRec[iaction].arg = S32Read__18CBinaryInputStream(pbis);

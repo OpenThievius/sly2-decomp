@@ -8,6 +8,11 @@
 #include "sly2.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#include "so.h"
+#include "glob.h"
+#include "matrix3q.h"
+#include "ps2inline.h"
+#include "vu0inline.h"
 
 extern "C" {
 void *CopyAb__FPvT0Ui(void *, void *, unsigned);
@@ -22,7 +27,61 @@ void RemeasureRopeSim(struct ROPESIM *sim) {
 
 INCLUDE_ASM(0X1E9858);
 
-INCLUDE_ASM(0X1E9AC0);
+/* one piece of a rope's mesh (0x20 bytes): the vertices it draws and, for each, its offset from the curve (xyz) with the curve parameter it
+   hangs at (w). InitFragile_file.cpp's FRAGMENTGEOM is the same record, whose last pointer that class uses for its frames */
+struct FRAGMENTGEOM {
+    /* 0x00 */ int cvertex;
+    u8 unknown_0x4[8];
+    /* 0x0C */ VECTOR *avertex;
+    u8 unknown_0x10[0xC];
+    /* 0x1C */ VECTOR *aoffset;
+};
+
+struct FRAGMENTNODE { GLOBREC *pglob; int cgeom; FRAGMENTGEOM *ageom; FRAGMENTNODE *next; };
+
+/* an object drawn along a curve: only what this function reads */
+struct CRVSO_1E9AC0 : SO {
+    /* 0x150 */ CRV *pcrv;
+};
+
+extern "C" void func_001F3C70(SO *);
+
+extern "C" float UMaxCrv(CRV *);
+
+extern "C" MATRIX3Q *PmatLoWorld(LO *);
+
+extern "C" void EvaluateCrvFromU(CRV *, float, VECTOR *, VECTOR *);
+
+extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
+
+/* places every vertex at its offset from the curve, in the frame whose y axis is the curve's tangent */
+extern "C" void func_001E9AC0(CRVSO_1E9AC0 *pso)
+{
+    func_001F3C70(pso);
+    float uMax = UMaxCrv(pso->pcrv);
+    QW up = PmatLoWorld(pso)->row[2];
+    for (FRAGMENTNODE *pnode = pso->pfragmentFirst; pnode != 0; pnode = pnode->next) {
+        for (int igeom = 0; igeom < pnode->cgeom; igeom++) {
+            FRAGMENTGEOM *pgeom = &pnode->ageom[igeom];
+            VECTOR *poffset = pgeom->aoffset;
+            VECTOR *pvertex = pgeom->avertex;
+            for (int ivertex = 0; ivertex < pgeom->cvertex; ivertex++) {
+                VECTOR pos;
+                VECTOR tangent;
+                MATRIX3Q mat;
+                EvaluateCrvFromU(pso->pcrv, uMax <? poffset->w, &pos, &tangent);
+                mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(*(QW *)&tangent, up);
+                QW vertex = VectorAdd(TransformVector(*(QW *)poffset, mat.row[0], mat.row[1], mat.row[2]), *(QW *)&pos);
+                StoreLaneXWord(&pvertex->x, vertex);
+                pvertex->y = LaneYInGeneralRegister(vertex);
+                pvertex->z = LaneZInGeneralRegister(vertex);
+                poffset++;
+                pvertex++;
+            }
+        }
+    }
+    func_001F3C70(pso);
+}
 
 #define NULL 0
 

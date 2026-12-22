@@ -200,7 +200,7 @@ SLY2_OFFSET_CHECK(CHASER, speedGain, 0x384);
 /* a Swarm rider (0x70 bytes: Swarm_PostLoad allocates them; the swarm keeps them in its groups' lists and its dead list, linked through the DLE at 0x60) */
 struct SWARMRIDER {
     /* 0x00 */ QW pos;                   /* Swarm_AbsorbTouch: the rider nearest the touching object, its position goes to the weapon record and the explosion */
-    u8 unknown_0x10[0x10];
+    /* 0x10 */ QW tangent;               /* Swarm_Update: GetPathPosFromS fills it beside pos; Swarm_Render builds the rider's frame on it */
     /* 0x20 */ struct SWARMGROUP *group; /* Swarm_Reset, Swarm_SetRiderState; Swarm_PostLoad sets it on each rider it allocates */
     /* 0x24 */ s32 state;                /* Swarm_SetRiderState (2 = dead); Swarm_PostLoad sets -1, SwarmGroup_PlaceRiders sets -1 before its state call */
     /* 0x28 */ f32 tState;               /* the clock at the change */
@@ -213,7 +213,10 @@ struct SWARMRIDER {
     /* 0x44 */ f32 sGoal;                /* SwarmGroup_UpdateTargets: the clamped slot */
     /* 0x48 */ f32 priority;             /* SwarmGroup_UpdateTargets: minus the distance of the slot's midpoint from the group target */
     /* 0x4C */ s32 hp;                   /* SwarmGroup_PlaceRiders copies the group's hpRider */
-    u8 unknown_0x50[0x10];
+    /* 0x50 */ f32 offset;               /* Swarm_Update integrates it (a damped spring); Swarm_Render moves the rider sideways by it */
+    /* 0x54 */ f32 roll;                 /* Swarm_Update reads it in the second spring; Swarm_Render rotates the rider by it */
+    /* 0x58 */ f32 offsetVelocity;       /* Swarm_Update */
+    /* 0x5C */ f32 rollVelocity;         /* Swarm_Update */
     /* 0x60 */ DLE dle;                  /* Swarm_Reset: the dead list's entry (InitDl's ibDle 0x60); SwarmGroup_PlaceRiders and _UpdateTargets walk it as the next rider */
     u8 unknown_0x68[0x8];
 };
@@ -235,7 +238,8 @@ struct SWARMGROUP {
 
 /* SWARM, a SOHIT: up to four groups, a dead list */
 struct SWARM : SOHIT {
-    u8 unknown_0x1C0[0x8];
+    /* 0x1C0 */ s32 active;            /* Swarm_Update does nothing while it is 0 */
+    /* 0x1C4 */ LO *ploRender;         /* Swarm_Render draws it once per rider */
     /* 0x1C8 */ s32 cgroup;            /* Swarm_Reset */
     /* 0x1CC */ SWARMGROUP agroup[4];  /* Swarm_Reset (indexes it), Swarm_AbsorbTouch's Swarm_182AB8 agrees on 4 */
     /* 0x28C */ DL dlDead;             /* Swarm_Init: InitDl(&dlDead, 0x60); Swarm_Reset empties it; Swarm_SetRiderState appends */

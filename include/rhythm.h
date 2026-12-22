@@ -13,7 +13,8 @@ struct SMA;
 /* a beat of the minigame's track (SetRhythmBeats copies its list in: 0x30 bytes each, the time first, the screen position at 0x10 and a hit flag at 0x20) */
 struct RHYTHMBEAT {
     /* 0x0 */ f32 time;                /* SetRhythmBeats (first and last beat give the span), JudgeRhythmPress (the cell whose time is near a cue's) */
-    u8 unknown_0x4[0xC];
+    /* 0x4 */ s32 grfbtn;               /* DrawRhythmHud: the button of the beat, one of its four icons */
+    u8 unknown_0x8[0x8];
     /* 0x10 */ VECTOR pos;             /* SetRhythmBeats lays the beats out along x */
     /* 0x20 */ s32 hit;                /* SetRhythmBeats clears it; JudgeRhythmPress sets it for the cell a hit cue matches */
     u8 unknown_0x24[0xC];
@@ -49,7 +50,11 @@ struct RHYTHM : LO {
     /* 0x60 */ s32 cbeat;                /* SetRhythmBeats stores the count, JudgeRhythmPress loops over it */
     u8 unknown_0x64[0xC];
     /* 0x70 */ RHYTHMBEAT abeat[6];      /* SetRhythmBeats copies its list here (6 beats up to the cursor words at 0x190); JudgeRhythmPress */
-    u8 unknown_0x190[0x30];
+    /* 0x190 */ s32 cursorState;         /* DrawRhythmHud: 1 while the cursor flies to its beat; SetRhythmBeats sets it */
+    /* 0x194 */ s32 cursorBeat;          /* DrawRhythmHud: the beat the cursor waits for or flies to */
+    u8 unknown_0x198[0x8];
+    /* 0x1A0 */ VECTOR posCursor;        /* DrawRhythmHud moves it along a curve to the beat's position */
+    /* 0x1B0 */ VECTOR velCursor;        /* its velocity: DrawRhythmHud */
     /* 0x1C0 */ s32 cnote;               /* SetRhythmState clears it; UpdateRhythm, QueueRhythmCue */
     /* 0x1C4 */ RHYTHMNOTE anote[3];     /* UpdateRhythm, QueueRhythmCue (3 cues), JudgeRhythmPress */
     /* 0x230 */ s32 btnCue;              /* UpdateRhythm sets it from the cue's btn; JudgeRhythmPress reads it */

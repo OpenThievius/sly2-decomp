@@ -262,11 +262,13 @@ address	symbol	base	class	arguments	unique
 0X1703F8	InitZpr__FP3ZPR3ZPKP2LO	InitZpr		P3ZPR3ZPKP2LO	1
 0X170650	BuildImageGifs__FiiiiiiP4GIFS	BuildImageGifs		iiiiiiP4GIFS	1
 0X170730	UploadBitmaps__FiP3GSB	UploadBitmaps		iP3GSB	1
+0X17CB80	PresetPuffcAccel__FP5PUFFCf	PresetPuffcAccel		P5PUFFCf	1
 0X1800A0	UseStepguardDeathAnimation__FP9STEPGUARDi3OID	UseStepguardDeathAnimation		P9STEPGUARDi3OID	1
 0X1803A8	UntriggerDialog__FP6DIALOG	UntriggerDialog		P6DIALOG	1
 0X183900	InitHbsk__FP4HBSK	InitHbsk		P4HBSK	1
 0X183A08	CloneHbsk__FP4HBSKT0	CloneHbsk		P4HBSKT0	1
 0X183B00	PresetHbskAccel__FP4HBSKf	PresetHbskAccel		P4HBSKf	1
+0X1849A0	PumpCd__18CBinaryInputStream	PumpCd	CBinaryInputStream		1
 0X184D98	FOpenSector__18CBinaryInputStreamUiUi	FOpenSector	CBinaryInputStream	UiUi	1
 0X184F50	InitHnd__FP3HND	InitHnd		P3HND	1
 0X185BF8	InitSpire__FP5SPIRE	InitSpire		P5SPIRE	1
@@ -302,6 +304,7 @@ address	symbol	base	class	arguments	unique
 0X1A37D0	FitRecipFunction__FffffPfT4	FitRecipFunction		ffffPfT4	1
 0X1A38A8	ConvertAngleStrength__FffffPfT4	ConvertAngleStrength		ffffPfT4	1
 0X1A7E10	FreeSwMqList__FP2SWP2MQ	FreeSwMqList		P2SWP2MQ	1
+0X1A86B8	CplsgFindEdgePath__FP4SURFiiP3LSGPP3LSG	CplsgFindEdgePath		P4SURFiiP3LSGPP3LSG	1
 0X1AAED8	InitMemcard__FP7MEMCARD	InitMemcard		P7MEMCARD	1
 0X1AAF90	CreateMemcardThread__FP7MEMCARDii	CreateMemcardThread		P7MEMCARDii	1
 0X1AB040	SetMemcardThreadHighPrio__FP7MEMCARD	SetMemcardThreadHighPrio		P7MEMCARD	1
@@ -452,6 +455,7 @@ address	symbol	base	class	arguments	unique
 0X201620	LoadSprBuf__Fie	LoadSprBuf		ie	1
 0X2017A0	SaveSprBuf__FPve	SaveSprBuf		Pve	1
 0X203638	OnStepguardAdd__FP9STEPGUARD	OnStepguardAdd		P9STEPGUARD	1
+0X203E08	UpdateStepPhys__FP4STEP	UpdateStepPhys		P4STEP	1
 0X204CA8	FixStepAngularVelocity__FP4STEP	FixStepAngularVelocity		P4STEP	1
 0X204D48	SetStepSpinRatio__FP4STEPf	SetStepSpinRatio		P4STEPf	1
 0X204DA8	SetStepGravityRatio__FP4STEPf	SetStepGravityRatio		P4STEPf	1

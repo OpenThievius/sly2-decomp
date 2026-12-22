@@ -16,9 +16,12 @@ struct SPRITE;
 
 /* the instance's ambient sound is held through a reference pointer (StopSpriteInstance clears it with VirtualRefPtr_Assign); reading it
    goes through the conversion operator */
+extern "C" void VirtualRefPtr_Assign(AMB **, AMB *);
+
 struct AMBREF {
     AMB *pamb;
     operator AMB *() const { return pamb; }
+    void operator=(AMB *pambNew) { VirtualRefPtr_Assign(&pamb, pambNew); }
 };
 
 /* a 2D affine transform (a, b, c, d: the 2x2 part; e, f: the translation), padded to a quadword */
@@ -46,6 +49,12 @@ typedef char check_SPRITEPLACE_xf[((unsigned int)&((SPRITEPLACE *)0)->xf == 0x10
 typedef char check_SPRITEPAIR_size[(sizeof(SPRITEPAIR) == 8) ? 1 : -1];
 #endif
 
+/* one sound action of a key (SPRITEKEY::aactionRec): LoadMovieSprites reads the pair, ApplySpriteKeySounds carries it out */
+struct SPRITEACTION {
+    /* 0x0 */ s32 kind;             /* 0 starts the instance's ambient, 1 stops it, 2 starts the stream, 3 stops it */
+    /* 0x4 */ s32 arg;              /* what a start plays; LoadMovieSprites reads it for kinds 0, 1 and above */
+};
+
 /* one key of a label: its actions (func_002190F8 pauses the instance on action 7) */
 struct SPRITEKEY {
     /* 0x00 */ f32 t;               /* the key's time: AdvanceSpriteInstance, LoadMovieSprites (UpdateSpriteInstance reads it through its own view) */
@@ -59,7 +68,7 @@ struct SPRITEKEY {
     /* 0x14 */ u16 *aclear;         /* the indices of the slots it clears: ClearSpriteKeySlots, LoadMovieSprites (cclear halfwords) */
     /* 0x18 */ u8 cactionRec;       /* LoadMovieSprites: the number of 8-byte {kind, argument} records at aactionRec */
     u8 unknown_0x19[3];
-    /* 0x1C */ struct SPRITEACTION *aactionRec;
+    /* 0x1C */ SPRITEACTION *aactionRec;
 };
 
 /* a 64-bit clock value (g_2ddf18); kept in a struct because StopSpriteInstance copies it as a struct */

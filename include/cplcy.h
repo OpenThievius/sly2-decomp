@@ -152,8 +152,10 @@ struct CPCLOSE CPLCY_BASE {
     CPHOST_SLOTS_CPCLOSE
     /* 0x10 */ s32 xf;    /* bevy_camera_looks_activate (the class's own activate, slot 2) stores its third argument, the transform it aims */
     /* 0x14 */ s32 lookat; /* func_0012E460 frees it; bevy_camera_looks_activate stores it */
-    /* 0x18 */ f32 tJiggle; /* bevy_camera_looks_activate sets it to -1 */
-    u8 unknown_0x1C[0x24];
+    /* 0x18 */ f32 tJiggle; /* bevy_camera_looks_activate sets it to -1; bevy_camera_looks_update: when the next posJiggle is drawn */
+    u8 unknown_0x1C[0x4];
+    /* 0x20 */ QW posJiggle; /* bevy_camera_looks_update: the random target the look-at springs toward (x is 0) */
+    /* 0x30 */ QW velLook;   /* bevy_camera_looks_update: the velocity of the look-at's target */
 };
 
 struct CPVTABLE {

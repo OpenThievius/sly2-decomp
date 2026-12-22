@@ -93,18 +93,6 @@ INCLUDE_ASM(0X1A81F8);
 
 INCLUDE_ASM(0X1A8410);
 
-INCLUDE_ASM(0X1A86B8);
-
-
-/* a vector in memory: its default constructor (0x2564C0) is out of line and only returns this, the rest is inline */
-struct VEC
-{
-    QW m_q;
-    VEC() __asm__("func_002564C0");
-    VEC(QW q) { m_q = q; }
-    operator QW() const { return m_q; }
-};
-
 /* a face of a shape's geometry: its plane, and the mark that says the search below has seen it */
 struct EMBEDFACE
 {
@@ -124,6 +112,67 @@ struct EMBEDLSG
     /* 0x54 */ u16 *aipos;
     /* 0x58 */ s32 ipos;
     /* 0x5C */ EMBEDLSG *plsgNext;
+};
+
+/* the edge EMBEDLSG::aipos starts: its two vertices, then the two faces it joins */
+struct FACEEDGE { u16 aipos[2]; u16 iface0; u16 iface1; };
+
+/* a face the search has reached: the entry it came from and the clipped edge it crossed */
+struct FEP { FEP *pfepSource; EMBEDLSG *plsg; s32 iface; };
+
+/* The shortest path of clipped edges from face iface to face ifaceTarget, target end first, into aplsg: its length, or 0 */
+extern "C" int CplsgFindEdgePath__FP4SURFiiP3LSGPP3LSG(EMBEDFACE *aface, int iface, int ifaceTarget, EMBEDLSG *plsgFirst, EMBEDLSG **aplsg)
+{
+    FEP afep[64];
+    int ifep = 0;
+    int cfep = 1;
+    int cplsg;
+
+    afep[0].pfepSource = 0;
+    afep[0].iface = iface;
+    afep[0].plsg = 0;
+    for (; ifep < cfep; ifep++) {
+        FEP *pfep = &afep[ifep];
+        for (EMBEDLSG *plsg = plsgFirst; plsg != 0; plsg = plsg->plsgNext) {
+            FACEEDGE *pedge = (FACEEDGE *)plsg->aipos;
+            int ifaceNext;
+            if (pedge->iface0 == pfep->iface)
+                ifaceNext = pedge->iface1;
+            else if (pedge->iface1 == pfep->iface)
+                ifaceNext = pedge->iface0;
+            else
+                continue;
+            if (ifaceNext == ifaceTarget) {
+                aplsg[0] = plsg;
+                cplsg = 1;
+                for (; pfep->plsg != 0; pfep = pfep->pfepSource)
+                    aplsg[cplsg++] = pfep->plsg;
+                goto done;
+            }
+            EMBEDFACE *pface = &aface[ifaceNext];
+            if ((pface->grf & 4) == 0) {
+                pface->grf |= 4;
+                FEP *pfepNew = &afep[cfep++];
+                pfepNew->iface = ifaceNext;
+                pfepNew->pfepSource = pfep;
+                pfepNew->plsg = plsg;
+            }
+        }
+    }
+    cplsg = 0;
+done:
+    for (ifep = 0; ifep < cfep; ifep++)
+        aface[afep[ifep].iface].grf &= ~4;
+    return cplsg;
+}
+
+/* a vector in memory: its default constructor (0x2564C0) is out of line and only returns this, the rest is inline */
+struct VEC
+{
+    QW m_q;
+    VEC() __asm__("func_002564C0");
+    VEC(QW q) { m_q = q; }
+    operator QW() const { return m_q; }
 };
 
 /* GEOM's block at 0x90: the count, then the points */
@@ -194,7 +243,6 @@ extern "C" void MarkSoEmbeddedContacts(SW *psw, GEOM *pgeomA, GEOM *pgeomB, int 
         }
     }
 }
-
 
 INCLUDE_ASM(0X1A8B50);
 

@@ -12,3 +12,5 @@ address	flags	note
 0x21BB88	-mvu0-use-vf0-vf11	whole file break/InitFragile_file.cpp: its one flag set (proved with 0X21BD18)
 0x228E50	-mvu0-use-vf0-vf7	2 to 0: UpdateWater, wave K20 2026-12-22
 0x228B48	-mvu0-use-vf0-vf7	whole file break-mat/InitBrk_file.cpp: its one flag set (proved with 0X228E50)
+0x1821C0	-mvu0-use-vf0-vf7	6 words off without it: loop hoist threshold (wave M 2026-12-22)
+0x118668	-mvu0-use-vf0-vf7	0 only with it: loop hoist threshold (wave M 2026-12-22)

@@ -50,7 +50,36 @@ extern "C" void GetNormalVectors__FP6VECTORN30(QW normal, QW ref, QW refAlt, QW 
     anormal[1] = NormalizeVector(up);
 }
 
-INCLUDE_ASM(0X11E390);
+/* (x, y, z) as a quadword, also written to `vector` */
+static inline QW SetVector(VECTOR *vector, float x, float y, float z)
+{
+    QW packed = VectorFromFloats3(x, y, z);
+    *(QW *)vector = packed;
+    return packed;
+}
+
+/* a unit vector perpendicular to `vec`: the cross product of `vec` with the vector that swaps its two larger components (one negated) and
+   leaves the smallest out, normalized */
+extern "C" QW GetPerpendicularVector(QW vec)
+{
+    VECTOR swapped;
+    QW other;
+    float absoluteX = __builtin_fabsf(LaneX(vec));
+    float absoluteY = __builtin_fabsf(LaneYInGeneralRegister(vec));
+    float absoluteZ = __builtin_fabsf(LaneZInGeneralRegister(vec));
+    if (absoluteX <= absoluteY) {
+        if (absoluteX <= absoluteZ)
+            other = SetVector(&swapped, 0.0f, LaneZInGeneralRegister(vec), -LaneYInGeneralRegister(vec));
+        else
+            other = SetVector(&swapped, LaneYInGeneralRegister(vec), -LaneX(vec), 0.0f);
+    } else if (absoluteY <= absoluteZ) {
+        other = SetVector(&swapped, LaneZInGeneralRegister(vec), 0.0f, -LaneX(vec));
+    } else {
+        other = SetVector(&swapped, LaneYInGeneralRegister(vec), -LaneX(vec), 0.0f);
+    }
+    QW cross = CrossProduct(vec, other);
+    return ScaleByReciprocalX(cross, SqrtX(DotProduct(cross, cross)));
+}
 
 extern "C" QW GetPerpendicularVector(QW);
 

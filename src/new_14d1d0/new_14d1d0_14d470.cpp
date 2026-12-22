@@ -17,6 +17,8 @@
 #include "vu0class.h"
 #include "cplcy.h"
 #include "matrix3q.h"
+#include "alloc.h"
+#include "geom.h"
 
 extern "C" {
 void func_0014D470(void) {
@@ -558,7 +560,88 @@ extern "C" QW FindCmClosestClearPos(int cpso, SOBSP **apso, QW pos, float sRadiu
     return posBest;
 }
 
-INCLUDE_ASM(0X14EDA0);
+/* one contact of a sphere with a shape's BSP tree */
+struct SBI { QW pos; QW normal; int xpk; int cookie; };
+
+/* a node of a shape's BSP tree (GEOM::bsp) */
+struct BSP { BSP *pbspNeg; BSP *pbspPos; void *psurf; };
+
+typedef float (*PFNSQUISH)(void *, QW, QW, SBI *);
+
+extern "C" void *CStackFrame_Construct(void *);
+
+extern "C" void CStackFrame_Destructor(void *, int);
+
+extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+
+extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, BSP *, int, void *, int, SBI *);
+
+extern "C" QW LimitVectorLength__FP6VECTORfT0(QW, float);
+
+extern "C" void SolveInequalities(int, const float *, const float *, float *, float);
+
+extern float D_FLT_002BD8D4;
+
+struct CStackFrame {
+    char unknown_0x0[0x10];
+    CStackFrame() { CStackFrame_Construct(this); }
+    ~CStackFrame() { CStackFrame_Destructor(this, 2); }
+};
+
+static inline void *PvAllocStack(int cb)
+{
+    ALLOCREQ req;
+    req.cb = cb;
+    req.cbAlign = 0x10;
+    return PvAllocStackImpl__Fi(&req);
+}
+
+/* sum + step * scale */
+static inline QW AddScaled(QW sum, const QW &step, float scale)
+{
+    QW quadScale = VectorHolderFromFloat(scale).m_q;
+    return ScaleAddX(sum, step, quadScale);
+}
+
+/* the move `vec` of the camera eye at `pos`, corrected so that its sphere stays out of the shapes it touches: one inequality per contact, whose
+   right-hand side pfnsquish gives, and the correction along the contact normals is at most sLimit long */
+extern "C" QW SquishCmEye(void *pvContext, int cpgeom, GEOM **apgeom, PFNSQUISH pfnsquish, QW pos, QW vec, float radius, float sLimit)
+{
+    SBI asbi[0x40];
+    QW vecSquished = vec;
+    int csbi = 0;
+    for (int ipgeom = 0; ipgeom < cpgeom; ipgeom++) {
+        GEOM *pgeom = apgeom[ipgeom];
+        csbi += CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(pos, radius, pgeom, &pgeom->bsp.absp[pgeom->bsp.cbspBound], 0, 0, 0x40 - csbi, &asbi[csbi]);
+    }
+    if (csbi == 0)
+        return vecSquished;
+    {
+        CStackFrame frame;
+        QW zero = VectorZero();
+        float *aag = (float *)PvAllocStack(csbi * csbi * 4);
+        float *ag = (float *)PvAllocStack(csbi * 4);
+        float *agSoln = (float *)PvAllocStack(csbi * 4);
+        float *pg = aag;
+        int isbi;
+        for (isbi = 0; isbi < csbi; isbi++) {
+            for (int isbiOther = 0; isbiOther < csbi; isbiOther++) {
+                StoreLaneXWord(pg, DotProductByReference(asbi[isbi].normal, asbi[isbiOther].normal));
+                pg++;
+            }
+        }
+        pg = ag;
+        for (isbi = 0; isbi < csbi; isbi++)
+            *pg++ = pfnsquish(pvContext, pos, vec, &asbi[isbi]);
+        SolveInequalities(csbi, aag, ag, agSoln, D_FLT_002BD8D4 * sLimit);
+        pg = agSoln;
+        QW sum = zero;
+        for (isbi = 0; isbi < csbi; isbi++)
+            sum = AddScaled(sum, asbi[isbi].normal, *pg++);
+        vecSquished = VectorAdd(vec, LimitVectorLength__FP6VECTORfT0(sum, sLimit));
+    }
+    return vecSquished;
+}
 
 // 0x14F030 FFilterCamera_14f030
 /* The object func_0014F030 filters on: a BSP holder, with a node count at 0x70 and the node array at 0x74 (read by func_0014F030,
@@ -592,7 +675,57 @@ extern "C" float SvSquishCmEyeConstraint(void *self, void *unused, QW point, QW 
     return LaneXMoved(DotProduct(eye, plane[1])) - smoothed;
 }
 
-INCLUDE_ASM(0X14F110);
+struct BSPHOLDER;
+
+extern "C" QW D_002BD8F0;
+
+extern "C" QW D_002BD900;
+
+extern "C" float D_FLT_002BD8D8;
+
+extern "C" float D_FLT_002BD8DC;
+
+extern "C" void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, SO ***);
+
+extern "C" int func_0014F030_14F110(void *, BSPHOLDER *);
+
+extern "C" float SvSquishCmEyeConstraint_14F110(void *, void *, QW, QW *);
+
+extern "C" QW SquishCmEye_14F110(CM *, int, SO **, float (*)(void *, void *, QW, QW *), float, float, QW, QW);
+
+/* the stack frame mark of the stack allocator: an out-of-line constructor (0x1AE478) and destructor (0x1AE4A0) */
+class CStackFrame_14F110 {
+public:
+    CStackFrame_14F110();
+    ~CStackFrame_14F110();
+};
+
+/* the velocity that covers `move` in one camera step */
+static inline QW VelocityFromMove(QW move, const CLOCK &clock)
+{
+    return ScaleByReciprocalX(move, VectorHolderFromMemory(clock.field_0x10).m_q); // retail: lw rX,off(rY); qmtc2.ni rX
+}
+
+/* where `velocity` takes `pos` in one camera step */
+static inline QW StepPosition(QW pos, QW velocity, const CLOCK &clock)
+{
+    return ScaleAddX(pos, velocity, VectorHolderFromMemory(clock.field_0x10).m_q); // retail: lw rX,off(rY); qmtc2.ni rX
+}
+
+/* The camera eye for this frame: the move from pos to posNext as a velocity, squished by the objects around pos, then stepped from pos. */
+extern "C" QW ClipCmEye(CM *pcm, QW pos, QW posNext)
+{
+    QW velocity = VelocityFromMove(VectorSub(posNext, pos), g_2dded0);
+    QW posMin = VectorAdd(pos, D_002BD8F0);
+    QW posMax = VectorAdd(pos, D_002BD900);
+    CStackFrame_14F110 frame;
+    int cpso;
+    SO **apso;
+    bevy_camera_follow_push_out(&B_003DD490, posMin, posMax, (void *)func_0014F030_14F110, 0, &cpso, &apso);
+    float speed = LaneX(SqrtX(DotProduct(velocity, velocity)));
+    velocity = SquishCmEye_14F110(pcm, cpso, apso, SvSquishCmEyeConstraint_14F110, D_FLT_002BD8D8, speed + D_FLT_002BD8DC, pos, velocity);
+    return StepPosition(pos, velocity, g_2dded0);
+}
 
 INCLUDE_ASM(0X14F268);
 

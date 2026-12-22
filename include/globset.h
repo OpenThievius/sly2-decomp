@@ -10,6 +10,7 @@
 #include "types.h"
 
 struct ALO;
+struct MATRIX4;
 struct GLOBREC;
 struct SAA;
 struct XF;
@@ -30,9 +31,12 @@ typedef struct SUBGLOB {
 typedef struct GLOBENTRY {
     /* 0x0 */ s32 oid;             /* LoadGlobsetFromBrx (S32Read), func_001F5FF8, func_001F6978 compare it */
     /* 0x4 */ struct XF *pxf;      /* LoadGlobsetFromBrx: what the owner's slot 51 (PxfFromRef) returns for the glob's shape id */
-    u8 unknown_0x8[0x4];
-    /* 0xC */ s32 grf;             /* flag 0x800: LoadGlobsetFromBrx (from the stream), func_001F6978, func_001F69F8, func_001F6A68 */
-    u8 unknown_0x10[0x14];
+    /* 0x8 */ struct MATRIX4 *pmat; /* func_001681F8 multiplies it with the transform's world matrix when it is not null */
+    /* 0xC */ s32 grf;             /* flag 0x800: LoadGlobsetFromBrx (from the stream), func_001F6978, func_001F69F8, func_001F6A68; flag 0x1000:
+                                      func_001681F8 takes the matrix from the glob's DMA chain */
+    /* 0x10 */ void *pvDma;        /* the glob's DMA chain: CloneGlobset, func_001681F8 */
+    /* 0x14 */ s32 field_0x14;     /* CloneGlobset; func_001681F8 sends it as the first word of the glob's packet */
+    u8 unknown_0x18[0xC];
     /* 0x24 */ struct GEOM *pgeom; /* func_001F6978, func_001F69F8, func_001F6A68 */
 } GLOBENTRY;
 

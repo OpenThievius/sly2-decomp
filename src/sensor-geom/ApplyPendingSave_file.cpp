@@ -5,13 +5,83 @@
 #include "sly2.h"
 #include "gamesave.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
+#include "cref.h"
+#include "sw.h"
 
-INCLUDE_ASM(0X165E38);
+// The camera-follow object; the three ids at 0x10 are the ones SetSwCurrentJob, SetSwCurrentTask and SetSwRestartTask store.
+struct CAMERAFOLLOW {
+    u8 unknown_0x0[0x10];
+    /* 0x10 */ s32 oidJob;
+    /* 0x14 */ s32 oidTask;
+    /* 0x18 */ s32 oidRestart;
+};
 
+struct EPISODEDESC;
+
+extern SW B_003DD490;
+
+extern CAMERAFOLLOW B_002DEB30;
+
+extern char B_003DA530;
+
+extern char RO_002A3828;
 
 extern SAVEDATA *g_2deb4c;
 
+extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
+
+extern "C" int CGc_FFindScreen(void *);
+
+extern "C" void StoreAudioModeInSave();
+
+extern "C" void func_001DD888(void *);
+
+extern "C" EPISODEDESC *PdescFromEpisode(s32);
+
+extern "C" void RequestTransition(SW *, void *, int, int, int, int);
+
+static inline float GetSaveFloat(SAVEPATH *path, SAVEDATA *psave)
+{
+    return RefGetGameSaveValue(path, psave).m_tag.m_g;
+}
+
+static inline int GetSaveInt(SAVEPATH *path, SAVEDATA *psave)
+{
+    return RefGetGameSaveValue(path, psave).m_tag.m_n;
+}
+
+extern "C" void StartGameFromSave(SAVEDATA *psave)
+{
+    float dt = GetSaveFloat(B_003DD490.psavepathDt, psave);
+    if (CGc_FFindScreen(&B_003DA530) && dt == 0.0f) {
+        StoreAudioModeInSave();
+        func_001DD888(&B_003DA530);
+        return;
+    }
+    if (dt == 0.0f) {
+        g_2deb4c = psave;
+        B_002DEB30.oidJob = -1;
+        B_002DEB30.oidTask = -1;
+        B_002DEB30.oidRestart = 0x62F;
+        RequestTransition(&B_003DD490, PdescFromEpisode(0), 0x189, -1, 0x48, -1);
+        return;
+    }
+    B_002DEB30.oidJob = -1;
+    B_002DEB30.oidTask = -1;
+    B_002DEB30.oidRestart = -1;
+    g_2deb4c = psave;
+    int episode = GetSaveInt(B_003DD490.psavepathEpisodeCurrent, psave);
+    void *pdesc = PdescFromEpisode(episode);
+    SAVEPATH *ppath = B_003DD490.apsavepathEpisodePercent[episode];
+    int percent = 0;
+    if (ppath != 0)
+        percent = GetSaveInt(ppath, psave);
+    if (percent >= 100 || pdesc == 0)
+        pdesc = &RO_002A3828;
+    RequestTransition(&B_003DD490, pdesc, 0x189, -1, 0x40, -1);
+}
+
+extern SAVEDATA *g_2deb4c;
 
 extern "C" void StoreAudioModeInSave();
 

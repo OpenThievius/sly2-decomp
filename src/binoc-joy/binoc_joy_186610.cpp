@@ -9,6 +9,10 @@
 #include "act.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#include "so.h"
+#include "xf.h"
+#include "ps2inline.h"
+#include "vu0inline.h"
 
 extern "C" void CloneAct(void *);
 
@@ -37,7 +41,9 @@ struct IKLIMB {
     u8 unknown_0x10[0x90];
     QW posTarget;
     QW posEffector;
-    u8 unknown_0xC0[0x20];
+    /* 0xC0 */ f32 sUpper;
+    /* 0xC4 */ f32 sLower;
+    u8 unknown_0xC8[0x18];
 };
 
 extern "C" {
@@ -83,7 +89,43 @@ extern "C" void LoadAloIkLimbs(ALO *palo, Bis *pbis)
     } while (remaining != 0);
 }
 
-INCLUDE_ASM(0X186820);
+/* the act of a limb's transform (kind 7) */
+struct ACTIK {
+    ACT act;
+    /* 0x1C */ IKLIMB *plimb;
+};
+
+static inline QW ConvertLocalPos(const MATRIX4 &mat, QW pos)
+{
+    return TransformPoint(pos, mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
+}
+
+/* the distance between two points, in lane x */
+static inline QW DistanceX(QW first, QW second)
+{
+    QW offset = VectorSub(first, second);
+    return SqrtX(DotProduct(offset, offset));
+}
+
+/* the lengths of the two bones of every limb of the object, from where its transforms are now */
+extern "C" void RefreshAloIkLimbLengths(SO *pso)
+{
+    if (pso->grfso & 0x1000000000UL) {
+        for (int ixf = 0; ixf < pso->cxf; ixf++) {
+            XF *pxf = pso->axf + ixf;
+            for (ACT *pact = pxf->pactFirst; pact; pact = pact->pactNext) {
+                if (pact->kind == 7) {
+                    IKLIMB *plimb = ((ACTIK *)pact)->plimb;
+                    QW posEnd = ConvertLocalPos(plimb->pxfEnd->matWorld, plimb->posEffector);
+                    QW posLower = plimb->pxfLower->matWorld.row[3];
+                    QW posUpper = plimb->pxfUpper->matWorld.row[3];
+                    StoreLaneXWord(&plimb->sLower, DistanceX(posEnd, posLower));
+                    StoreLaneXWord(&plimb->sUpper, DistanceX(posLower, posUpper));
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM(0X186930);
 

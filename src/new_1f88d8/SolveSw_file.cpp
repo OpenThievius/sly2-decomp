@@ -15,6 +15,8 @@
 #include "matrix3q.h"
 #include "step.h"
 #include "include_asm.h"
+#include "geom.h"
+#include "clock.h"
 
 extern "C" void RecalcSwXpAll(SW *);
 
@@ -215,7 +217,81 @@ void AddSoGravityAcceleration(SO *pso)
     if (pso->pxaFirst != 0) UpdateSoDriven(pso);
 }
 
-INCLUDE_ASM(0X1F9C48);
+ extern "C" MATRIX3Q LoadRotateMatrix(QW);
+
+union VU_SCALE { QW q; VECTOR v; };
+
+/* the rows of mat each rotated by the three rows of rotation, into out */
+static inline void RotateMatrix3(MATRIX3Q *out, const MATRIX3Q &rotation, const MATRIX3Q &mat)
+{
+    MATRIX3Q result;
+    out->row[0] = TransformVectorRowsFirst(mat.row[0], rotation.row[0], rotation.row[1], rotation.row[2]);
+    result.row[0] = out->row[0];
+    out->row[1] = TransformVectorRowsFirst(mat.row[1], rotation.row[0], rotation.row[1], rotation.row[2]);
+    result.row[1] = out->row[1];
+    result.row[2] = TransformVectorRowsFirst(mat.row[2], rotation.row[0], rotation.row[1], rotation.row[2]);
+    out->row[2] = result.row[2];
+}
+
+extern "C" SW B_003DD490;
+
+extern "C" void SleepXf(SO *, XF *);
+
+extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
+
+extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *);
+
+extern "C" void func_001F3900(SO *);
+
+extern "C" void func_001F38A8(GEOM *);
+
+extern "C" void func_001F4D50(SO *);
+
+extern "C" void SleepSo(SO *pso)
+{
+    VU_SCALE scale;
+    MATRIX3Q mat;
+    XF *pxfLinear = pso->pxfLinear;
+    XF *pxfAngular = pso->pxfAngular;
+    VECTOR *pvelLinear = (VECTOR *)&pxfLinear->vel;
+    VECTOR *pvelAngular = (VECTOR *)&pxfAngular->vel;
+    SleepXf(pso, pxfLinear);
+    SleepXf(pso, pxfAngular);
+    QW pos = pxfLinear->mat.row[3];
+    scale.q = VectorFromFloat(g_2dded0.dt * -0.5f);
+    QW posNew = ScaleAddX(pos, pxfLinear->vel, scale.q);
+    __as__6VECTORG9VU_VECTOR(&pxfLinear->mat.row[3], posNew);
+    pxfLinear->mat.mat[3][3] = 1.0f;
+    pxfLinear->generation = ++B_003DD490.generation;
+    pvelLinear->z = 0.0f;
+    pvelLinear->y = 0.0f;
+    pvelLinear->x = 0.0f;
+    scale.q = VectorFromFloat(g_2dded0.dt * -0.5f);
+    MATRIX3Q product;
+    MATRIX3Q rotation = LoadRotateMatrix(VectorScaleX(pxfAngular->vel, scale.q));
+    RotateMatrix3(&product, rotation, *(const MATRIX3Q *)&pxfAngular->mat);
+    mat = product;
+    NormalizeRotateMatrix3__FP7MATRIX3(&mat);
+    pxfAngular->mat.row[0] = mat.row[0];
+    pxfAngular->mat.row[1] = mat.row[1];
+    pxfAngular->mat.row[2] = mat.row[2];
+    pxfAngular->mat.mat[2][3] = 0.0f;
+    pxfAngular->mat.mat[1][3] = 0.0f;
+    pxfAngular->mat.mat[0][3] = 0.0f;
+    pxfAngular->generation = ++B_003DD490.generation;
+    pvelAngular->z = 0.0f;
+    pvelAngular->y = 0.0f;
+    pvelAngular->x = 0.0f;
+    pso->UpdateXfWorldHierarchy();
+    func_001F3900(pso);
+    if (pso->poxa != 0) {
+        for (GEOM *pgeom = (GEOM *)pso->poxa->dlGeom.head; pgeom != 0; pgeom = pgeom->pgeomNext) {
+            if (!(pgeom->grf & (1UL << 50)))
+                func_001F38A8(pgeom);
+        }
+    }
+    func_001F4D50(pso);
+}
 
 INCLUDE_ASM(0X1F9E70);
 

@@ -31,6 +31,7 @@ extern SW B_003DD490;
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "matrix3q.h"
+#include "alloc.h"
 union VU_SCALE { QW q; VECTOR v; };
 #define F(base, type, offset) (*(type *)((char *)(base) + (offset)))
 struct JMP_ASEGS {
@@ -397,7 +398,96 @@ float DtSolveJumpLaunch(QW velocity, QW gravity, float lowX, float highX, float 
     return best;
 }
 
-INCLUDE_ASM(0X196AA8);
+extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+
+extern "C" void SetJmpBodyState(char *, int, void *);
+
+extern "C" void SolveInequalities(int, const float *, const float *, float *, float);
+
+extern float g_2a63b0;
+
+struct CStackFrame {
+    char data[0x10];
+    CStackFrame();
+    ~CStackFrame();
+};
+
+static inline float *PvAllocStack(ALLOCREQ *preq, int cb)
+{
+    preq->cb = cb;
+    preq->cbAlign = 0x10;
+    return (float *)PvAllocStackImpl__Fi(preq);
+}
+
+extern "C" void LimitJmpAccelByContacts(JMP *pjmp, QW *paccel)
+{
+    QW anormal[0x40];
+    int cnormal = 0;
+    OX *pox = pjmp->pjt->poxa->first;
+    for (;;) {
+        XP *pxp;
+        if (pox)
+            pxp = pox->pxp;
+        else
+            pxp = pjmp->pjt->poxa->own;
+        for (; pxp; pxp = pxp->pxpNext) {
+            if ((u32)cnormal >= 0x40)
+                goto done;
+            QW normal = pxp->normal;
+            if (pjmp->pjt != pxp->axpd[0].psoRoot) {
+                VU_SCALE scale;
+                scale.q = VectorFromFloat(-1.0f);
+                normal = VectorScaleX(normal, scale.q);
+            }
+            if (LaneZInGeneralRegister(normal) > 0.7f)
+                continue;
+            normal = VectorSub(normal, VectorScaleX(g_2a2dc0, DotProduct(normal, g_2a2dc0)));
+            cnormal++;
+            anormal[cnormal - 1] = normal;
+        }
+        if (!pox)
+            break;
+        pox = pox->next;
+    }
+done:
+    if (cnormal != 0) {
+        union { ALLOCREQ req; QW scale; } slot; // retail's frame: the request and, after the solve, the scale share the quadword at 0x400($sp)
+        CStackFrame frame;
+        float *aag = PvAllocStack(&slot.req, cnormal * cnormal * 4);
+        float *ag = PvAllocStack(&slot.req, cnormal * 4);
+        float *agSoln = PvAllocStack(&slot.req, cnormal * 4);
+        float *pg = aag;
+        int i;
+        for (i = 0; i < cnormal; i++)
+            for (int column = 0; column < cnormal; column++) {
+                StoreLaneXWord(pg, DotProduct(*(anormal + i), *(anormal + column)));
+                pg++;
+            }
+        QW accel = *paccel;
+        QW accelOrig = accel;
+        pg = ag;
+        for (i = 0; i < cnormal; i++) {
+            StoreLaneXWord(pg, DotProduct(accel, anormal[i]));
+            pg++;
+        }
+        SolveInequalities(cnormal, aag, ag, agSoln, g_2a63b0);
+        for (i = 0; i < cnormal; i++) {
+            slot.scale = VectorFromMemory(agSoln[i]); // retail: lw rX,off(rY); qmtc2.ni rX
+            accel = ScaleAddX(accel, anormal[i], slot.scale);
+        }
+        if (LaneX(SquaredLength(VectorSubByReference(accelOrig, accel))) > 1.0f) {
+            switch (pjmp->state) {
+            case 0:
+                SetJmpBodyState((char *)pjmp, 1, 0);
+                break;
+            case 2:
+                SetJmpBodyState((char *)pjmp, 3, 0);
+                break;
+            }
+        }
+        *paccel = accel;
+    }
+}
 
 INCLUDE_ASM(0X196DF8);
 

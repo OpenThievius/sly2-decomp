@@ -339,7 +339,136 @@ void func_001681B0(void *arg0) {
 }
 }
 
-INCLUDE_ASM(0X1681F8);
+struct POS3_1681F8 { float x, y, z; };
+
+/* a position and the radius after it, as SUBGLOB starts, copied as one struct */
+struct BOUND_1681F8 { POS3_1681F8 pos; float radius; };
+
+/* What the unpack at 0x301 sends for one glob: six quadwords */
+struct GLOBPACKET_1681F8 {
+    s32 field_0x0;
+    s32 unknown_0x4[3];
+    BOUND_1681F8 bound;
+    MATRIX4 mat;
+};
+
+struct RENDERRECORD_1681F8 { s32 type; s32 unk4; u32 *pchain0; s32 chain1; };
+
+extern "C" void CopyAb__FPvT0Ui(void *, const void *, unsigned);
+
+extern "C" float GMaxAxisScale(MATRIX4 *);
+
+extern "C" RENDERRECORD_1681F8 *OnGameLoad__FP4GAME(void);
+
+extern "C" VIFS g_2dea28;
+
+/* Copies cw words, the remainder first and then four at a time: CopyAqw's form (0x1AE528) on words */
+static inline void CopyAw(u32 *pwDst, const u32 *pwSrc, int cw)
+{
+    int cwRemainder = cw & 3;
+    int cwBulk = cw - cwRemainder;
+    int iw;
+    if (cwRemainder != 0) {
+        iw = cwRemainder;
+        do {
+            *pwDst++ = *pwSrc++;
+            iw--;
+        } while (iw != 0);
+    }
+    for (iw = 0; iw < cwBulk; iw += 4) {
+        u32 w0 = pwSrc[0];
+        u32 w1 = pwSrc[1];
+        u32 w2 = pwSrc[2];
+        u32 w3 = pwSrc[3];
+        pwSrc += 4;
+        pwDst[0] = w0;
+        pwDst[1] = w1;
+        pwDst[2] = w2;
+        pwDst[3] = w3;
+        pwDst += 4;
+    }
+}
+
+static inline u32 *BeginTag(VIFS *pvifs)
+{
+    u32 *ptag = pvifs->pwCur;
+    *(s64 *)ptag = 0x10000000;
+    pvifs->pwCur += 4;
+    return ptag;
+}
+
+static inline void AddPacket(VIFS *pvifs, const GLOBPACKET_1681F8 *ppacket)
+{
+    pvifs->pwCur += 1;
+    CopyAw(pvifs->pwCur, (const u32 *)ppacket, sizeof(GLOBPACKET_1681F8) / 4);
+    pvifs->pwCur += sizeof(GLOBPACKET_1681F8) / 4;
+}
+
+static inline void PadEnd(VIFS *pvifs)
+{
+    while (((sptr)pvifs->pwCur & 0xF) != 0) {
+        *pvifs->pwCur = 0;
+        pvifs->pwCur += 1;
+    }
+}
+
+static inline void EndTag(VIFS *pvifs, u32 *ptag)
+{
+    *ptag |= (((sptr)pvifs->pwCur - (sptr)ptag) >> 4) - 1;
+    *(s64 *)pvifs->pwCur = 0x60000000;
+    pvifs->pwCur += 4;
+}
+
+static inline void LoadGlobMatrix(GLOBENTRY *pglobi, MATRIX4 *pmat)
+{
+    MATRIX4 *pmatLocal = pglobi->pmat;
+    memcpy(pmat, &pglobi->pxf->matWorld, sizeof(MATRIX4));
+    if (pmatLocal != 0) {
+        MATRIX4 matProduct = *pmat * *pmatLocal;
+        memcpy(pmat, &matProduct, sizeof(MATRIX4));
+    }
+}
+
+extern "C" void func_001681F8(GLOBSET *pglobset)
+{
+    GLOBPACKET_1681F8 packet;
+    for (int iglob = 0; iglob < pglobset->cglob; iglob++) {
+        GLOBREC *pglob = &pglobset->aglob[iglob];
+        GLOBENTRY *pglobi = &pglobset->aglobi[iglob];
+        if (pglob->field_0x8 != 0) {
+            packet.field_0x0 = pglobi->field_0x14;
+            if (pglobi->grf & 0x1000) {
+                CopyAb__FPvT0Ui(&packet.mat, (char *)pglobi->pvDma + 0x14, sizeof(MATRIX4));
+            } else {
+                MATRIX4 mat;
+                LoadGlobMatrix(pglobi, &mat);
+                packet.mat = mat;
+            }
+            /* only here: the shape pointer leads to a bound in world space (a position, then a radius), not to the start of a GEOM */
+            if (pglobi->pgeom != 0) {
+                packet.bound.pos = ((BOUND_1681F8 *)pglobi->pgeom)->pos;
+                packet.bound.radius = ((BOUND_1681F8 *)pglobi->pgeom)->radius;
+            } else {
+                SUBGLOB *psubglob = &pglobset->asubglob[iglob];
+                VECTOR pos;
+                CopyAb__FPvT0Ui(&pos, psubglob->pos, sizeof(psubglob->pos));
+                *(QW *)&packet.bound = TransformPoint(*(QW *)&pos, packet.mat.row[0], packet.mat.row[1], packet.mat.row[2], packet.mat.row[3]);
+                packet.bound.radius = GMaxAxisScale(&packet.mat) * psubglob->radius;
+            }
+            u32 *ptag = BeginTag(&g_2dea28);
+            *g_2dea28.pwCur = 0x6C06C301;
+            AddPacket(&g_2dea28, &packet);
+            PadEnd(&g_2dea28);
+            EndTag(&g_2dea28, ptag);
+            RENDERRECORD_1681F8 *precord = OnGameLoad__FP4GAME();
+            precord->pchain0 = ptag;
+            precord->type = 0;
+            precord->unk4 = 0;
+            precord->chain1 = pglob->field_0x8;
+        }
+    }
+    pglobset->field_0x4C = B_003DD490.frame;
+}
 
 /* zero words (VIF nops) until the cursor is cbAlign bytes into a quadword: the data after the next command word is then aligned */
 static inline void AlignVifs(VIFS *pvifs, u32 cbAlign)
@@ -1509,8 +1638,6 @@ extern "C" int B_003DA790;
 extern "C" SLENT B_003DA798[];
 
 extern "C" void ClearSle(void *);
-
-extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned);
 
 extern "C" void CopyGlobDmaChain(GLOBREC *, GLOBCLONE *, int, void *, int, void *, void *);
 

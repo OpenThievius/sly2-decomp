@@ -7,13 +7,11 @@
 #include "alloc.h"
 #include "types.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 #include "ps2inline.h"
 #include "vu0class.h"
 #include "bspzone.h"
 #include "vu0inline.h"
-
-INCLUDE_ASM(0X118668);
+#include "lsg.h"
 
 struct PLN
 {
@@ -28,6 +26,122 @@ struct BSP
     BSP *pbspPos;
     PLN *ppln;
 };
+
+/* one span of the edge still to walk: the node to visit, the node whose plane it entered through (0 outside), its start parameter and plane */
+struct BSPSPAN
+{
+    BSP *pbsp;
+    BSP *pbspEnter;
+    float s;
+    PLN *ppln;
+    QW pln;
+};
+
+static inline QW PosOnEdge(QW pos0, QW pos1, float s)
+{
+    VectorHolder scale0 = VectorHolderFromFloat(1.0f - s);
+    VectorHolder scale1 = VectorHolderFromFloat(s);
+    return BlendX(scale0.m_q, pos0, scale1.m_q, pos1);
+}
+
+extern "C" int ClsgClipEdgeToBsp(BSP *pbsp, BSP *pbspMax, QW pos0, QW pos1, int clsgMax, LSG *alsg)
+{
+    BSPSPAN span;
+    BSPSPAN aspan[32];
+    BSPSPAN *pspan = aspan;
+    LSG *plsg = 0;
+    LSG *plsgCursor = alsg;
+    memset(&span, 0, sizeof(span));
+    memset(pspan, 0, sizeof(*pspan));
+    span.pbsp = pbsp < pbspMax ? pbsp : 0;
+    pspan->s = 1.0f;
+    for (;;)
+    {
+        if (!span.pbsp)
+        {
+            do
+            {
+                if (span.pbspEnter)
+                {
+                    if (plsg && span.s == plsg->as[1])
+                    {
+                        plsg->apos[1] = PosOnEdge(pos0, pos1, pspan->s);
+                        plsg->anormal[1] = pspan->pln;
+                        plsg->as[1] = pspan->s;
+                        plsg->aiface[1] = (s32)pspan->ppln;
+                    }
+                    else
+                    {
+                        if (plsgCursor - alsg >= clsgMax)
+                            return clsgMax;
+                        plsg = plsgCursor++;
+                        memset(plsg, 0, sizeof(*plsg));
+                        float sStart = span.s;
+                        float sEnd = pspan->s;
+                        plsg->apos[0] = PosOnEdge(pos0, pos1, sStart);
+                        plsg->apos[1] = PosOnEdge(pos0, pos1, sEnd);
+                        plsg->anormal[0] = span.pln;
+                        plsg->anormal[1] = pspan->pln;
+                        plsg->as[0] = sStart;
+                        plsg->as[1] = sEnd;
+                        plsg->aiface[0] = (s32)span.ppln;
+                        plsg->aiface[1] = (s32)pspan->ppln;
+                    }
+                }
+                if (pspan <= aspan)
+                    return plsgCursor - alsg;
+                span = *pspan--;
+            } while (!span.pbsp);
+        }
+        QW pln = span.pbsp->ppln->plane;
+        float d0 = LaneXMoved(PlaneDistance(pln, pos0));
+        float d1 = LaneXMoved(PlaneDistance(pln, pos1));
+        if (d0 <= 0.0f && d1 <= 0.0f)
+        {
+            span.pbspEnter = span.pbsp;
+            span.pbsp = span.pbsp->pbspNeg < pbspMax ? span.pbsp->pbspNeg : 0;
+        }
+        else if (d0 > 0.0f && d1 > 0.0f)
+        {
+            span.pbspEnter = 0;
+            span.pbsp = span.pbsp->pbspPos < pbspMax ? span.pbsp->pbspPos : 0;
+        }
+        else
+        {
+            float sEnd = pspan->s;
+            float u = d0 / (d0 - d1);
+            float dStart = d1 * span.s + (1.0f - span.s) * d0;
+            float dEnd = d1 * sEnd + (1.0f - sEnd) * d0;
+            if (span.s < u && u < sEnd)
+            {
+                pspan++;
+                pspan->s = u;
+                pspan->pln = pln;
+                pspan->ppln = span.pbsp->ppln;
+                if (dStart <= 0.0f)
+                {
+                    pspan->pbspEnter = 0;
+                    pspan->pbsp = span.pbsp->pbspPos < pbspMax ? span.pbsp->pbspPos : 0;
+                }
+                else
+                {
+                    pspan->pbspEnter = span.pbsp;
+                    pspan->pbsp = span.pbsp->pbspNeg < pbspMax ? span.pbsp->pbspNeg : 0;
+                }
+            }
+            if (dStart < 0.0f || (dStart == 0.0f && dEnd <= 0.0f))
+            {
+                span.pbspEnter = span.pbsp;
+                span.pbsp = span.pbsp->pbspNeg < pbspMax ? span.pbsp->pbspNeg : 0;
+            }
+            else
+            {
+                span.pbspEnter = 0;
+                span.pbsp = span.pbsp->pbspPos < pbspMax ? span.pbsp->pbspPos : 0;
+            }
+        }
+    }
+}
 
 extern "C" BSP D_002BBB10;
 

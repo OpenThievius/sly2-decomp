@@ -323,9 +323,11 @@ GOAL_CLASS(GOALGRAB, GOALANIM, GOALGRAB_FIELDS)
 #define GOALB2_FIELDS \
     /* 0x30 */ s32 state;           /* func_0017B808 writes -1; func_0017B8B0 */ \
     /* 0x34 */ f32 tState;          /* func_0017B8B0 */ \
-    u8 unknown_0x38[0x8]; \
-    /* 0x40 */ struct LO *ppick;    /* func_0017B8B0 hands it to GoalNotice's ptarget */ \
-    u8 unknown_0x44[0xC];
+    /* 0x38 */ struct LO *ploCandidate; /* func_0017B9C0 (the picker): the guard's best candidate, favoured the next time */ \
+    /* 0x3C */ struct LO *ploBlocker; /* func_0017B9C0: the blocker nearest the guard, near the line to the candidate */ \
+    /* 0x40 */ struct LO *ppick;    /* func_0017B9C0 (the blocker, else the candidate); func_0017B8B0 hands it to GoalNotice's ptarget */ \
+    /* 0x44 */ f32 tPickNext;       /* func_0017B9C0: the clock time of the next pick */ \
+    u8 unknown_0x48[0x8];
 GOAL_CLASS(GOALB2, GOAL, GOALB2_FIELDS)
 
 /* 0xB3 (179), 0x40 bytes, no recovered name: Init func_0017BED0, Activate func_0017BF08, Deactivate func_0017BFB8, Update
@@ -354,7 +356,7 @@ GOAL_CLASS(GOALGOTOTARGET, GOAL, GOALGOTOTARGET_FIELDS)
     /* 0x30 */ s32 state;           /* func_0017CAC8 writes -1; func_0017CD00 */ \
     /* 0x34 */ f32 tState;          /* func_0017CD00 */ \
     /* 0x38 */ f32 field_0x38;      /* func_0017CAC8 writes 1.0 */ \
-    /* 0x3C */ s32 field_0x3C;      /* func_0017CD00 */
+    /* 0x3C */ f32 sTarget;         /* func_0017CDB8 sets the end of the guard's curve it heads for; func_0017CE30 measures the distance to it */
 GOAL_CLASS(GOALB8, GOAL, GOALB8_FIELDS)
 
 /* 0xBA (186) GoalGoto, 0xD0 bytes: Init func_0017D360, Activate func_0017D3B0, Deactivate func_0017D408, Update func_0017D6C8,

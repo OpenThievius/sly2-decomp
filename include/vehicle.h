@@ -12,6 +12,7 @@
 #endif
 
 struct LO;
+struct CRV;
 struct SMA;
 struct BLOT;
 struct VEHICLEGUN;
@@ -58,7 +59,13 @@ struct VEHICLE {
     /* 0x4F8 */ s32 cgun;        /* AddVehicleGun, CloneVehicle, func_001D2240, func_001D3FA8, func_001D2150 (five agree) */
     /* 0x4FC */ struct VEHICLEGUN *apgun[8]; /* the same: the guns, at most 8 */
     /* 0x51C */ f32 speedMax;    /* InitVehicle sets it; func_001D2150 drives speedGoal to it while the button is held */
-    u8 unknown_0x520[0x3C];   /* func_001D2150 reads and writes words at 0x540 to 0x550 (one reader: its own view) */
+    u8 unknown_0x520[0x20];
+    /* 0x540 */ f32 heading;     /* func_001D2150, UpdateVehicleAi */
+    /* 0x544 */ f32 headingGoal; /* func_001D2150 (from the stick), UpdateVehicleAi, func_001D2490 (toward a point of the path) */
+    u8 unknown_0x548[0x4];
+    /* 0x54C */ f32 aim;         /* func_001D2150, UpdateVehicleAi */
+    /* 0x550 */ f32 speedGoal;   /* func_001D2150, UpdateVehicleAi, func_001D2490 */
+    u8 unknown_0x554[0x8];
     /* 0x55C */ s32 hpMax;       /* func_001D14C0 copies it to hp; UpdateVehicleHpBlot divides by it */
     /* 0x560 */ s32 hp;          /* func_001D14C0 */
     u8 unknown_0x564[0x4];
@@ -66,7 +73,10 @@ struct VEHICLE {
     u8 unknown_0x56C[0x4];
     /* 0x570 */ struct SMA *psma; /* func_001D14C0 (snapped to its goal), SetVehicleState */
     /* 0x574 */ struct VEHICLEAMMO aammo[4]; /* func_001D4CE0, func_001D4D00, func_001D4D18, func_001D22D0 (index 4 and up unread) */
-    u8 unknown_0x5A4[0x14];
+    u8 unknown_0x5A4[0x8];
+    /* 0x5AC */ struct CRV *pcrv; /* the path it drives along: UpdateVehicleAi, func_001D2490 */
+    /* 0x5B0 */ f32 sPath;       /* how far along it is: the same two */
+    u8 unknown_0x5B4[0x4];
     /* 0x5B8 */ struct LO *ploChase; /* func_001D22D0 (the target it prefers) */
 };
 
