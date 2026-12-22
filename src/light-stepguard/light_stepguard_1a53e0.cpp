@@ -1006,7 +1006,48 @@ extern "C" QW bevy_camera_follow_track_heading_weight(void *from, void *to, QW v
     return vector;
 }
 
-INCLUDE_ASM(0X1A7050);
+extern "C" MATRIX3Q *PmatLoWorld_1A7050(s32 index);
+
+/* rows of mat each rotated by the three rows of rotation */
+static inline void RotateMatrix3(MATRIX3Q *out, const MATRIX3Q &rotation, const MATRIX3Q &mat)
+{
+    QW rotation0 = rotation.row[0];
+    QW rotation1 = rotation.row[1];
+    QW rotation2 = rotation.row[2];
+    QW row0 = mat.row[0];
+    QW row1 = mat.row[1];
+    QW row2 = mat.row[2];
+    MATRIX3Q result;
+    result.row[0] = TransformVectorRowsFirst(row0, rotation0, rotation1, rotation2);
+    out->row[0] = result.row[0];
+    result.row[1] = TransformVectorRowsFirst(row1, rotation0, rotation1, rotation2);
+    out->row[1] = result.row[1];
+    result.row[2] = TransformVectorRowsFirst(row2, rotation0, rotation1, rotation2);
+    out->row[2] = result.row[2];
+}
+
+extern "C" MATRIX3Q *ConvertLoMat(MATRIX3Q *out, s32 fromIndex, s32 toIndex, MATRIX3Q *source)
+{
+    MATRIX3Q mat;
+    MATRIX3Q rotated;
+
+    if (fromIndex != 0) {
+        RotateMatrix3(&rotated, *PmatLoWorld_1A7050(fromIndex), *source);
+        mat = rotated;
+    } else {
+        mat = *source;
+    }
+
+    if (toIndex != 0) {
+        MATRIX3Q inverse;
+        InvertMatrix3(&inverse, PmatLoWorld_1A7050(toIndex));
+        RotateMatrix3(&rotated, inverse, mat);
+        mat = rotated;
+    }
+
+    *out = mat;
+    return out;
+}
 
 extern "C" MATRIX4 InvertMatrix4Affine_1A71B0(MATRIX4 *);
 

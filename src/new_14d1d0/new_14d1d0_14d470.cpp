@@ -16,6 +16,7 @@
 #include "ps2inline.h"
 #include "vu0class.h"
 #include "cplcy.h"
+#include "matrix3q.h"
 
 extern "C" {
 void func_0014D470(void) {
@@ -220,7 +221,26 @@ extern "C" void CombineEyeLookAtProj(const MATRIX4 *eye, const MATRIX4 *proj, MA
     *out = c14D8F8__ml__FRC7MATRIX4T0(*proj, InvertMatrix4Affine(&basis));
 }
 
-INCLUDE_ASM(0X14DA08);
+static inline QW UnitDirection(QW direction)
+{
+    return ScaleByReciprocalX(direction, SqrtX(DotProduct(direction, direction)));
+}
+
+extern "C" void BuildFrustrum(float x, float y, const MATRIX3Q *basis, VECTOR *planes)
+{
+    VectorHolder sx = VectorHolderFromFloat(x);
+    QW right = UnitDirection(ScaleAddX(basis->row[0], basis->row[1], sx.m_q));
+    *(QW *)&planes[0] = CrossProduct(basis->row[2], right);
+    VectorHolder nx = VectorHolderFromFloat(-x);
+    QW left = UnitDirection(ScaleAddX(basis->row[0], basis->row[1], nx.m_q));
+    *(QW *)&planes[1] = CrossProduct(left, basis->row[2]);
+    VectorHolder sy = VectorHolderFromFloat(y);
+    QW top = UnitDirection(ScaleAddX(basis->row[0], basis->row[2], sy.m_q));
+    *(QW *)&planes[2] = CrossProduct(top, basis->row[1]);
+    VectorHolder ny = VectorHolderFromFloat(-y);
+    QW bottom = UnitDirection(ScaleAddX(basis->row[0], basis->row[2], ny.m_q));
+    *(QW *)&planes[3] = CrossProduct(basis->row[1], bottom);
+}
 
 // GMax: the same g++ `>?` helper as src/util/FFloatsNear__Ffff.cpp and src/font-break/CMovieText_DxMaxLine.cpp.
 #ifdef __mips__

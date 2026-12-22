@@ -535,3 +535,52 @@ Measured against a control on the same source; each line names the function, the
   off 0: 0x228E50 11 to 9 (vf2), 0x16EA80 16 to 14 (vf2), 0x21C888 21 to 20 (vf4). The flag helps where retail's loop threshold differs, which
   was two functions in this set of 300; do not sweep it again without a new reason.
 
+## Callee return types and a wider option sweep (2026-12-18 to 20)
+
+- **A callee's true return type** (a lever, not a negative). A callee declared `void` whose retail body returns a value changes the allocation
+  around the call. `iSignalSema` is a syscall wrapper (`addiu v1,-0x43; syscall; jr ra`): declared `int`, 0x2418D0 goes 3 to 0 after a worker had
+  stopped at 3 with every CD state word volatile (all 128 volatile combinations stay at 3). `CStackFrame_Construct` ends `move v0,s0`, it returns
+  `this`: declared `void *` as matched sources already do, 0x1BD040 goes 7 to 0. Flipping every `void` callee declaration in 172 near-miss drafts
+  (607 variants): 7 improve, 489 unchanged, 101 worse, 1 reaches 0. `mutate.py flip_callee_return` now also covers plain declarations and
+  `void *`. Check each hit in the callee's code; the rewrite cannot tell whether it returns a value.
+- **Measured negative: 26 more compiler options.** `-fforce-addr`, `-fforce-mem`, `-fno-defer-pop`, `-fcaller-saves`, `-fno-function-cse`,
+  `-fthread-jumps`, `-fno-thread-jumps`, `-fno-regmove`, `-fno-expensive-optimizations`, `-fno-cse-skip-blocks`, `-fno-branch-count-reg`,
+  `-freduce-all-givs`, `-fschedule-insns`, `-fno-strict-aliasing`, `-fstrict-aliasing`, `-fno-optimize-register-move`, `-fno-sched-interblock`,
+  `-fno-sched-spec`, `-fsched-spec-load`, `-finline-functions`, `-fno-keep-static-consts`, `-fno-argument-alias`, `-fno-common`,
+  `-fno-guess-branch-probability`, `-fno-loop-optimize`, `-fno-peephole2`, each on the best source of 179 near misses (1 to 30 words), and every
+  pair of the ones that ever change a score on those at 9 words or less (3,024 compiles): no new zero. Singles improve 0x1EEE00 9 to 3
+  (`-fstrict-aliasing`), 0x228E50 7 to 2 and 0x16EA80 16 to 14 (`-fforce-addr`); the permuter run under the same option does not move them.
+
+## Wave Q levers (2026-12-21): seven near misses landed
+
+Fifteen Opus workers, one near miss each, about 40 compiles each. Seven landed (0x190E18, 0x18E1E0, 0x1903B8, 0x20C7E0, 0x1A7050, 0x14DA08,
+0x122F00). Six of the starting drafts that "scored 2 to 12" were hand-written inline asm: their scores did not count, and the real starting
+points were the honest drafts under `nonmatching/` (scores 16 to 48).
+
+- **Product rows stored as computed** (`vu0-product-rows-stored-as-computed`): four functions, 19 or 25 to 0.
+- **`DotProduct(v, v)` for `SquaredLength(v)`** (`vu0-dotproduct-for-squaredlength`): two functions.
+- **A global's address before a branch**: pass the global to an inline helper by pointer (0x18E1E0).
+- **A product copied twice**: retail stores a row to two stack matrices before the next row's load; write two per-row assignments, not a
+  by-value return (0x122F00, 0x1903B8).
+- **Unread aggregate beside a scalar `QW`**: retail spills the same vector in a register and in a typed array; keep both (0x1903B8).
+- **Held, each needs a ruling:** 0x22C8C0 (0 with a `sw` of lane 0 helper), 0x11E4B0 (0 with a float-typed `qmfc2` helper `LaneXInGeneralRegister`),
+  0x1D6848 (0 with reference parameters: `const QW &` overloads of `VectorSub` and `DotProduct` would be the honest form). 0x1F42E0 ends at 2,
+  0x1F46D8 at 6 (reload slot order), 0x13AC18 at 12, 0x17AA78 at 33, 0x186930 at 29 (a VU0 allocation tie; its `ConvertXfVec` takes
+  `pxfLower->pxfParent`, not `pxfUpper`).
+
+## Wave R levers (2026-12-21): eight near misses landed
+
+Fifteen Opus workers; eight landed (0x155868, 0x2052E0, 0x2057E8, 0x1B20B8, 0x1A2788, 0x11BA08, 0x18A4E8, 0x1CF0A0). Again most starting drafts were inline
+asm (check `check_source.py` on the start draft first). The new levers are in `config/matching/levers.tsv`; the short list:
+
+- **`DotProduct(v, v)` for `SquaredLength(v)`**: now four hits (0x20C7E0, 0x14DA08, 0x155868, 0x221408). A sweep of the near-miss drafts that use SquaredLength found one more
+  zero (0x221408, a permanent VU blocker row: not landed) and no regression; most of the pool is old asm drafts the sweep skips.
+- **Holder temporary inside the call expression**, **one clamp variable for an if/else-if pair**, **a different lane helper per read of one QW**, **a product written through an
+  out pointer** (sched1 keeps source order), **`case 0: break;` written out** in a switch, **store order by last use of the constant register** in a switch.
+- **A second pseudo merged away by gcse** (0x11F088, 29): retail stores a VU result and loads it back with a frame 16 bytes larger; `.cse` and `.gcse` dumps (`-ds -dG`)
+  show the copy propagation, `dump_tool alloc` does not. `-fno-gcse` is only a diagnostic (28). No natural wording found.
+- **sched1, not the allocator, can cause a vf swap** (0x202378): replay with `sched1.py --prio <store uid>=N --order` before trying more wordings.
+- **A named return value** (`return __ret`) matters: 0x11BA08 scores 0 returning `MATRIX3Q` by value and 3 through an out pointer; the whole file's declaration and its one caller
+  moved to the by-value form.
+- **Not landed**: 0x1F46D8 (6), 0x1E8008 (7), 0x195A00 (2 honest, 0 steered), 0x1CBBA8 (6), 0x187768 (15), 0x17B1A8 (25), 0x11F088 (29), 0x202378 (60).
+

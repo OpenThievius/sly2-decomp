@@ -55,6 +55,7 @@ address	symbol	base	class	arguments	unique
 0X11DFA0	ConvertUserHsvToUserRgb__FP6VECTORT0	ConvertUserHsvToUserRgb		P6VECTORT0	1
 0X11E1A0	SetVectorCylind__FP6VECTORfff	SetVectorCylind		P6VECTORfff	1
 0X11E208	SetVectorSphere__FP6VECTORfff	SetVectorSphere		P6VECTORfff	1
+0X11E4B0	RadBetweenVectors__FP6VECTORN20	RadBetweenVectors		P6VECTORN20	1
 0X11E958	CalculateVectorPanTilt__FP6VECTORPfT1	CalculateVectorPanTilt		P6VECTORPfT1	1
 0X11E9F8	LimitVectorLength__FP6VECTORfT0	LimitVectorLength		P6VECTORfT0	1
 0X1204E8	RefOpG__FiP4CRefP6CFrame	RefOpG		iP4CRefP6CFrame	1
@@ -272,6 +273,7 @@ address	symbol	base	class	arguments	unique
 0X18F560	ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL	ChooseJtSweepTarget		P2JTP2BLP6ASEGBL	1
 0X18F688	ChooseJtRushTarget__FP2JT	ChooseJtRushTarget		P2JT	1
 0X18F740	ChooseJtSmashTarget__FP2JT	ChooseJtSmashTarget		P2JT	1
+0X1903B8	PresetJtAccelHang__FP2JT	PresetJtAccelHang		P2JT	1
 0X190BE0	GetJtHangHeading__FP2JTPf	GetJtHangHeading		P2JTPf	1
 0X193C98	MatchJtXmgRail__FP2JTP3XMGP6ACTADJ	MatchJtXmgRail		P2JTP3XMGP6ACTADJ	1
 0X1940B0	SetJtHfdk__FP2JT4HFDK	SetJtHfdk		P2JT4HFDK	1
@@ -338,6 +340,7 @@ address	symbol	base	class	arguments	unique
 0X1CE9C0	AddRipRef__FP3RIP	AddRipRef		P3RIP	1
 0X1CEA88	TouchRip__FP3RIPi	TouchRip		P3RIPi	1
 0X1CEAA8	ForceRipFade__FP3RIPf	ForceRipFade		P3RIPf	1
+0X1CF0A0	ProjectRipTransform__FP3RIPf	ProjectRipTransform		P3RIPf	1
 0X1CF268	UpdateRip__FP3RIPf	UpdateRip		P3RIPf	1
 0X1CF338	FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3	FRenderRipPosMat		P3RIPP2CMP6VECTORP7MATRIX3	1
 0X1CF618	RenderFlying__FP6FLYINGP2CM	RenderFlying		P6FLYINGP2CM	1
@@ -367,6 +370,7 @@ address	symbol	base	class	arguments	unique
 0X1D53C0	SetRumbleRums__FP6RUMBLE4RUMS	SetRumbleRums		P6RUMBLE4RUMS	1
 0X1D5468	StopRumbleActuators__FP6RUMBLE	StopRumbleActuators		P6RUMBLE	1
 0X1D5498	RumbleUnknown1__Fv	RumbleUnknown1		v	1
+0X1D6848	FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO	FCalculateMuzzleVelocity		P6VECTORT0fT0P2SO	1
 0X1D93D8	StartupJmt__Fv	StartupJmt		v	1
 0X1D9520	ShutdownSplice__Fv	ShutdownSplice		v	1
 0X1D9820	UpdateRecyclable__3CGc	UpdateRecyclable	CGc		1

@@ -4,6 +4,7 @@
 import os
 import shutil
 import tempfile
+import random
 import unittest
 
 import support  # noqa: F401  (puts scripts/ on sys.path)
@@ -324,6 +325,18 @@ class MutationTests(unittest.TestCase):
 
     def test_callee_returning_nothing_can_return_int(self):
         self.assertTrue(any('extern "C" int func_00100010(int);' in text for text in self.results(mutate.flip_callee_return)))
+
+    def test_a_declaration_without_extern_c_can_return_a_pointer(self):
+        source = ['void *CStackFrame_Construct(void *);', 'void Run() {', '    CStackFrame_Construct(frame);', '}']
+        rng = random.Random(3)
+        found = {mutate.flip_callee_return(source, 0, rng)[0] for _ in range(40)}
+        self.assertEqual(found, {'void CStackFrame_Construct(void *);'})
+
+    def test_a_void_declaration_without_extern_c_can_return_int_or_a_pointer(self):
+        source = ['void Construct(void *);', 'void Run() {', '    Construct(frame);', '}']
+        rng = random.Random(3)
+        found = {mutate.flip_callee_return(source, 0, rng)[0] for _ in range(60)}
+        self.assertEqual(found, {'int Construct(void *);', 'void *Construct(void *);'})
 
     def test_callee_used_in_an_expression_stays_int(self):
         self.assertFalse(any('extern "C" void func_00100020' in text for text in self.results(mutate.flip_callee_return)))

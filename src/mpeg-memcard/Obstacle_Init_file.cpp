@@ -283,7 +283,65 @@ int FFindCrvSInPathzone(float s, CRV *pcrv, PATHZONE *ppathzone, float *psFound,
     return 0;
 }
 
-INCLUDE_ASM(0X1BD040);
+extern "C" void *CStackFrame_Construct(void *);
+
+extern "C" void CStackFrame_Destructor(void *, int);
+
+extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+
+extern "C" QW PosLoWorld(OBSTACLE *);
+
+extern "C" PATHZONE *PpathzoneFindPos(QW, int);
+
+extern "C" void AddPathzoneObstacle(PATHZONE *, OBSTACLE *);
+
+extern "C" const float RO_002A76D0;
+
+extern "C" const float RO_002A76D4;
+
+void Obstacle_AddToPathzone(OBSTACLE *pobstacle)
+{
+    struct Locals {
+        char frame[0x10];
+        ALLOCREQ req;
+        QW mat[4];
+    } locals;
+    CStackFrame_Construct(locals.frame);
+    ALLOCREQ *preq = &locals.req;
+    preq->cb = pobstacle->ccv * 0x10 - 1;
+    preq->cbAlign = 0x10;
+    QW *aposWorld = (QW *)PvAllocStackImpl__Fi(preq);
+    const MATRIX4 *pmatWorld = pobstacle->PmatWorld();
+    const QW *rows = (const QW *)pmatWorld;
+    QW row0 = rows[0];
+    locals.mat[0] = row0;
+    QW row1 = rows[1];
+    locals.mat[1] = row1;
+    QW row2 = rows[2];
+    locals.mat[2] = row2;
+    QW row3 = rows[3];
+    locals.mat[3] = row3;
+    QW first = TransformPoint(pobstacle->apos[0], row0, row1, row2, row3);
+    pobstacle->posMin = first;
+    pobstacle->posMax = first;
+    aposWorld[0] = first;
+    aposWorld[pobstacle->ccv - 1] = pobstacle->posMin;
+    for (int ipos = 1; ipos < pobstacle->ccv - 1; ipos++) {
+        QW world = TransformPoint(pobstacle->apos[ipos], locals.mat[0], locals.mat[1], locals.mat[2], locals.mat[3]);
+        pobstacle->posMin = VectorMiniXyz(pobstacle->posMin, world);
+        pobstacle->posMax = VectorMaxXyz(pobstacle->posMax, world);
+        aposWorld[ipos] = world;
+    }
+    ((float *)&pobstacle->posMin)[2] = RO_002A76D0;
+    ((float *)&pobstacle->posMax)[2] = RO_002A76D4;
+    PATHZONE *ppathzone = PpathzoneFindPos(PosLoWorld(pobstacle), 0);
+    if (ppathzone == 0) {
+        CStackFrame_Destructor(locals.frame, 2);
+        return;
+    }
+    AddPathzoneObstacle(ppathzone, pobstacle);
+    CStackFrame_Destructor(locals.frame, 2);
+}
 
 extern "C" {
 void RemovePathzoneObstacle(PATHZONE *, OBSTACLE *);

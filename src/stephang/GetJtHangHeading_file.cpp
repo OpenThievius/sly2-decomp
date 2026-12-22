@@ -4,12 +4,13 @@
 #include "splicesizes.h"
 #include "sly2.h"
 #include "sly.h"
-#include "include_asm.h"
 #include "types.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "xf.h"
 #include "sw.h"
+#include "matrix3q.h"
+#include "clock.h"
 
 extern "C" float atan2f(float, float);
 
@@ -82,7 +83,51 @@ extern "C" void func_00190D10(SLY *self)
     self->UpdateXfWorldHierarchy();
 }
 
-INCLUDE_ASM(0X190E18);
+extern "C" QW g_2a2da0;
+
+extern "C" QW g_2a2dd0;
+
+extern "C" float D_002BF594;
+
+extern "C" float D_002BF598[];
+
+extern "C" void BuildRotateVectorsMatrix(MATRIX3Q *, QW, QW);
+
+extern "C" void LoadRotateMatrixRad(MATRIX3Q *, QW, float);
+
+extern "C" QW DecomposeRotateMatrixEuler(MATRIX3Q *);
+
+extern "C" void func_0012D108(void *, QW);
+
+extern "C" QW PosSmooth(QW, QW, void *, int, float);
+
+static inline void MultiplyRotation(MATRIX3Q *out, const MATRIX3Q &rotation, const MATRIX3Q &basis)
+{
+    MATRIX3Q result;
+    result.row[0] = TransformVectorRowsFirst(rotation.row[0], basis.row[0], basis.row[1], basis.row[2]);
+    out->row[0] = result.row[0];
+    result.row[1] = TransformVectorRowsFirst(rotation.row[1], basis.row[0], basis.row[1], basis.row[2]);
+    out->row[1] = result.row[1];
+    result.row[2] = TransformVectorRowsFirst(rotation.row[2], basis.row[0], basis.row[1], basis.row[2]);
+    out->row[2] = result.row[2];
+}
+
+extern "C" void UpdateJtHangPose(SLY *sly)
+{
+    QW pos = PosLoWorld(sly->ploJtcs);
+    QW offset = VectorSub(pos, sly->field_0x19CC->matWorld.row[3]);
+    QW direction = ConvertXfVec(0, sly->pxfCane->pxfParent, offset);
+    MATRIX3Q pose;
+    MATRIX3Q product;
+    MATRIX3Q basis;
+    MATRIX3Q rotation;
+    BuildRotateVectorsMatrix(&basis, g_2a2da0, direction);
+    LoadRotateMatrixRad(&rotation, g_2a2da0, D_002BF594);
+    MultiplyRotation(&product, rotation, basis);
+    pose = product;
+    func_0012D108(sly->field_0x1A00, DecomposeRotateMatrixEuler(&pose));
+    sly->posHangOffset = PosSmooth(sly->posHangOffset, g_2a2dd0, D_002BF598, 0, g_2dded0.dt);
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);

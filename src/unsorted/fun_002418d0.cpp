@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 extern volatile int D_002C67A0;  // volatile-ok: CD busy flag, written by the interrupt callback
 extern volatile int D_002C67A4;  // volatile-ok: last CD interrupt cause, read by the polling thread
@@ -6,7 +7,7 @@ extern volatile int D_002C6768;  // volatile-ok: CD state shared with the interr
 extern volatile int D_002C6754;  // volatile-ok: CD state shared with the interrupt
 extern volatile int D_002C6760;  // volatile-ok: CD state shared with the interrupt
 extern volatile int D_004502C0;  // volatile-ok: CD state shared with the interrupt
-extern "C" void iSignalSema(int);
+extern "C" s32 iSignalSema(int);
 void func_002418D0(int *cause)
 {
     D_002C67A0 = *cause;

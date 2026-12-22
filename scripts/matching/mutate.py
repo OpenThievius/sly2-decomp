@@ -199,25 +199,26 @@ def toggle_cast(lines, index, rng):
     return lines[:index] + [lines[index][:match.start()] + f'({replacement} *)' + lines[index][match.end():]] + lines[index + 1:]
 
 
-EXTERN = re.compile(r'^(extern "C" )(void|int)(\s+)([A-Za-z_][A-Za-z_0-9]*)(\s*\(.*\);\s*)$')
+EXTERN = re.compile(r'^((?:extern "C" )?)(void \*|void |int )\s*([A-Za-z_][A-Za-z_0-9]*)(\s*\(.*\);\s*)$')
 
 
 def flip_callee_return(lines, index, rng):
-    """A callee declared `void` becomes `int` or back: a discarded result still steers register allocation and scheduling around the call
-    (a `lui $3` right after a call whose result is ignored means the callee returns a value). `int` to `void` only when every call of the
-    function is a statement of its own."""
+    """A callee declared `void` becomes `int` or `void *` (a constructor wrapper returns `this`) or back: a discarded result still steers register
+    allocation and scheduling around the call (a `lui $3` right after a call whose result is ignored means the callee returns a value). A value
+    type back to `void` only when every call of the function is a statement of its own. The declaration may or may not be `extern "C"`. A hit has
+    to be checked against the callee's own code (does it end with a result in $v0?): the rewrite does not know."""
     declarations = [position for position, line in enumerate(lines) if EXTERN.match(line)]
     if not declarations:
         return None
     position = rng.choice(declarations)
     match = EXTERN.match(lines[position])
-    name, kind = match.group(4), match.group(2)
+    name, kind = match.group(3), match.group(2).strip()
     statements = sum(1 for line in lines if re.match(rf'^\s+{re.escape(name)}\(.*\);\s*$', line))
     uses = sum(len(re.findall(rf'\b{re.escape(name)}\(', line)) for index_, line in enumerate(lines) if index_ != position)
-    if kind == 'int' and statements != uses:
+    if kind != 'void' and statements != uses:
         return None
-    flipped = 'int' if kind == 'void' else 'void'
-    return lines[:position] + [f'{match.group(1)}{flipped}{match.group(3)}{name}{match.group(5)}'] + lines[position + 1:]
+    flipped = rng.choice(['int ', 'void *']) if kind == 'void' else 'void '
+    return lines[:position] + [f'{match.group(1)}{flipped}{name}{match.group(4)}'] + lines[position + 1:]
 
 
 def while_to_goto(lines, index, rng):

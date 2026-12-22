@@ -10,15 +10,11 @@ extern "C" void func_002052E0(STEP *self, LO *other)
     if (other != 0) {
         if (FIsBasicDerivedFrom(other, 3)) {
             MATRIX4 matrix = *other->PmatWorld();
-            QW local = self->posLocal;
-            VectorHolder scale = VectorHolderFromFloat(-1.0f);
-            QW negative = VectorScaleX(local, scale.m_q);
-            QW position = TransformPoint(negative, matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
-            self->TranslateToPos(position);
+            self->TranslateToPos(TransformPoint(VectorScaleX(self->posLocal, VectorHolderFromFloat(-1.0f).m_q), matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]));
             self->Slot30(&matrix);
             if (FIsBasicDerivedFrom(self, 0x34)) {
                 JT *jt = (JT *)self;
-                jt->look = ScaleAddX(matrix.row[3], g_2a2dc0, VectorFromWord(*(u32 *)&jt->field_0x1048));
+                jt->look = ScaleAddX(matrix.row[3], g_2a2dc0, VectorHolderFromWord(*(u32 *)&jt->field_0x1048).m_q);
             }
             self->Slot35(g_2a2dd0);
             self->Slot36(g_2a2dd0);

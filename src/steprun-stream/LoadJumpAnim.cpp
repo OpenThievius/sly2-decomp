@@ -35,7 +35,7 @@ void LoadJumpAnim(char *arg0, int arg1) {
                         float finish = *(float *)(arg0 + 0x10);
                         QW lengthLane = SqrtX(SquaredLengthXy(VectorSub(*(QW *)sp, *(QW *)(sp + 0x10))));
                         float half = (finish - start) * 0.5f;
-                        *(u32 *)(arg0 + 0x1C) = VectorWordX(lengthLane);
+                        StoreLaneXWord(arg0 + 0x1C, lengthLane);
                         OBJ_20BD88 *obj3 = *(OBJ_20BD88 **)(aseg + 4);
                         obj3->vt->fn((char *)obj3 + obj3->vt->delta, sp + 0x20, 0, start + half, 1.0f);
                         char *tail = arg0 + 0x20;

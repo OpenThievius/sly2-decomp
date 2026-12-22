@@ -943,6 +943,7 @@ us_address	name	other_address	pair	score	addresses
 0x11B720	LoadRotateMatrixPanTilt	0X11B720	same	0	ok
 0x11B7E0	LoadLookAtMatrix	0X11B7E0	same	0	ok
 0x11B938	TiltMatUpright__FP7MATRIX3N20	0X11B938	same	0	ok
+0x11BA08	BuildRotateVectorsMatrix	0X11BA08	same	0	ok
 0x11BC88	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1	0X11BC88	same	0	ok
 0x11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	0X11BCF8	same	0	ok
 0x11BFB8	DecomposeRotateMatrix	0X11BFB8	identical	0	ok
@@ -993,6 +994,7 @@ us_address	name	other_address	pair	score	addresses
 0x11E178	func_0011E178	0X11E178	identical	0	ok
 0x11E1A0	SetVectorCylind__FP6VECTORfff	0X11E1A0	identical	0	ok
 0x11E208	SetVectorSphere__FP6VECTORfff	0X11E208	identical	0	ok
+0x11E4B0	RadBetweenVectors__FP6VECTORN20	0X11E4B0	same	0	ok
 0x11E958	CalculateVectorPanTilt__FP6VECTORPfT1	0X11E958	same	0	ok
 0x11E9F8	LimitVectorLength__FP6VECTORfT0	0X11E9F8	identical	0	ok
 0x11F2E8	bif__static_initialization_and_destruction_0	0X11F2E8	same	0	ok
@@ -1071,6 +1073,7 @@ us_address	name	other_address	pair	score	addresses
 0x122DE0	RefOpMatrixTranspose	0X122DE0	identical	0	ok
 0x122E40	RefOpMatrixInvert	0X122E40	identical	0	ok
 0x122EA0	RefOpMatrixCalculateDmat	0X122EA0	identical	0	ok
+0x122F00	RefOpMatrixInterpolateRotate	0X122F00	same	0	ok
 0x123038	RefOpMatrixDecomposeToTranslate	0X123038	identical	0	ok
 0x123080	RefOpMatrixDecomposeToRotate	0X123080	identical	0	ok
 0x1230C8	RefOpMatrixDecomposeToEuler	0X1230C8	identical	0	ok
@@ -1711,10 +1714,10 @@ us_address	name	other_address	pair	score	addresses
 0x1443E8	func_001443E8	0X144428	gap	0	ok
 0x1443F8	func_001443F8	0X144438	gap	0	ok
 0x144408	func_00144408	0X144448	gap	0	ok
+0x1448F0	func_001448F0	0X144930	same	0	ok
 0x144418	JT_FLethalHit	0X144458	identical	0	ok
 0x144480	JT_OnPoActive	0X1444C0	same	0	ok
 0x1444E0	StaticInitSlotheaps_1444e0	0X144520	same	0	ok
-0x1448F0	func_001448F0	0X144930	same	0	ok
 0x144618	GlobalCtorSlotheaps_144618	0X144658	same	0	ok
 0x144638	func_00144638	0X144678	gap	0	ok
 0x144640	func_00144640	0X144680	same	0	ok
@@ -1899,6 +1902,7 @@ us_address	name	other_address	pair	score	addresses
 0x14D8C0	SetResetFlag__FP2CM	0X14D8E8	identical	0	ok
 0x14D8D8	bevy_camera_cm_14d8d8	0X14D900	identical	0	ok
 0x14D8F8	CombineEyeLookAtProj	0X14D920	same	0	ok
+0x14DA08	BuildFrustrum	0X14DA30	identical	0	ok
 0x14DB70	RecalcCmFrustrum__FP2CM	0X14DB98	same	1	ok
 0x14E000	func_0014E000	0X14E028	identical	0	ok
 0x14E078	func_0014E078	0X14E0A0	same	0	ok
@@ -2047,6 +2051,7 @@ us_address	name	other_address	pair	score	addresses
 0x155598	func_00155598	0X1555C0	same	0	ok
 0x1555E0	func_001555E0	0X155608	same	0	ok
 0x155788	func_00155788	0X1557B0	same	0	ok
+0x155868	func_00155868	0X155890	same	0	ok
 0x1559B0	func_001559B0	0X1559D8	same	0	ok
 0x1559F8	func_001559F8	0X155A20	same	0	ok
 0x155A38	func_00155A38	0X155A60	same	0	ok
@@ -2834,6 +2839,7 @@ us_address	name	other_address	pair	score	addresses
 0x18A2E0	UpdateJtBounds	0X18A268	same	0	ok
 0x18A350	func_0018A350	0X18A2D8	same	0	ok
 0x18A428	func_0018A428	0X18A3B0	same	0	ok
+0x18A4E8	GetAttachCpdefi	0X18A470	same	0	ok
 0x18B2C0	UpdateJtBinocInput	0X18B248	same	0	ok
 0x18B348	func_0018B348	0X18B2D0	identical	0	ok
 0x18B7E8	bevy_player_input_from_pad_cm	0X18B770	same	0	ok
@@ -2853,6 +2859,7 @@ us_address	name	other_address	pair	score	addresses
 0x18DEE0	NSlyActionCategory	0X18DE68	same	0	ok
 0x18DF50	bevy_player_p13_18df50	0X18DED8	gap	0	ok
 0x18DF58	SetJtRideOffset	0X18DEE0	gap	0	ok
+0x18E1E0	func_0018E1E0	0X18E168	same	0	ok
 0x18E330	UpdateAllGuardLightStates	0X18E2B8	same	0	ok
 0x18E3A0	func_0018E3A0	0X18E328	gap	0	ok
 0x18E3E8	func_0018E3E8	0X18E370	same	0	ok
@@ -2867,10 +2874,12 @@ us_address	name	other_address	pair	score	addresses
 0x18F7B0	StaticInitSlotheaps_18f7b0	0X18F738	same	0	ok
 0x18F8E8	func_0018F8E8	0X18F870	same	0	ok
 0x18F908	PostJtLoadSwing	0X18F890	identical	0	ok
+0x1903B8	PresetJtAccelHang__FP2JT	0X190340	same	0	ok
 0x1904E0	AddJtHangBodyReaction	0X190468	same	0	ok
 0x190BE0	GetJtHangHeading__FP2JTPf	0X190B68	same	0	ok
 0x190C58	PosJtHangGrip	0X190BE0	same	0	ok
 0x190D10	func_00190D10	0X190C98	same	0	ok
+0x190E18	UpdateJtHangPose	0X190DA0	same	0	ok
 0x190F38	StaticInitSlotheaps_190f38	0X190EC0	same	0	ok
 0x191070	StaticInitSlotheaps_190f38_thunk	0X190FF8	same	0	ok
 0x191090	InitAttach	0X191018	same	0	ok
@@ -2897,6 +2906,7 @@ us_address	name	other_address	pair	score	addresses
 0x195930	GlobalInitSlotheaps	0X1958B8	same	0	ok
 0x195950	InitJmp	0X1958D8	same	0	ok
 0x1959C0	func_001959C0	0X195948	identical	0	ok
+0x195A00	SetJmpState	0X195988	same	0	ok
 0x195FB8	SetJmpBodyState	0X195F40	same	0	ok
 0x196928	DtSolveJumpLaunch	0X1968B0	identical	0	ok
 0x197370	StartJmpDirectionAseg	0X1972F8	same	0	ok
@@ -2997,6 +3007,7 @@ us_address	name	other_address	pair	score	addresses
 0x1A2388	JT_Die	0X1A2310	same	0	ok
 0x1A23C0	bevy_player_p7_damage_1a23c0	0X1A2348	identical	0	ok
 0x1A23F8	bevy_player_p7_damage_1a23f8	0X1A2380	same	0	ok
+0x1A2788	FFindWaterSurface	0X1A2710	same	0	ok
 0x1A28B0	func_001A28B0	0X1A2838	same	0	ok
 0x1A2A78	func_001A2A78	0X1A2A00	same	0	ok
 0x1A2BB0	func_001A2BB0	0X1A2B38	same	0	ok
@@ -3117,6 +3128,7 @@ us_address	name	other_address	pair	score	addresses
 0x1A6EF8	func_001A6EF8	0X1A6ED8	gap	0	ok
 0x1A6F00	ConvertAloPos	0X1A6EE0	identical	0	ok
 0x1A6FC0	bevy_camera_follow_track_heading_weight	0X1A6FA0	same	0	ok
+0x1A7050	ConvertLoMat	0X1A7030	same	0	ok
 0x1A71B0	ConvertAloMat	0X1A7190	identical	0	ok
 0x1A72D0	ConvertMatPos	0X1A72B0	identical	0	ok
 0x1A7348	ConvertAloVec	0X1A7328	identical	0	ok
@@ -3309,6 +3321,7 @@ us_address	name	other_address	pair	score	addresses
 0x1B2020	AddTrigBombOid	0X1B21E0	identical	0	ok
 0x1B2048	AddTrigBombCid	0X1B2208	identical	0	ok
 0x1B2070	InitRov__FP3ROV	0X1B2230	same	0	ok
+0x1B20B8	PresetGroundmissAccel	0X1B2278	same	0	ok
 0x1B21F0	InitTarmiss	0X1B23B0	same	0	ok
 0x1B2398	PosPredictMissileTarget	0X1B2558	same	0	ok
 0x1B26C8	StaticInitSlotheaps_1b26c8	0X1B2888	same	0	ok
@@ -3469,6 +3482,7 @@ us_address	name	other_address	pair	score	addresses
 0x1BC9F0	FObstacleContainsPos	0X1BCC58	same	0	ok
 0x1BCAC0	func_001BCAC0	0X1BCD28	same	0	ok
 0x1BCF18	FFindCrvSInPathzone	0X1BD180	same	0	ok
+0x1BD040	Obstacle_AddToPathzone	0X1BD2A8	same	0	ok
 0x1BD1E0	Obstacle_RemoveFromPathzone	0X1BD448	same	0	ok
 0x1BD218	ObstacleGroup_Dissolve	0X1BD480	same	0	ok
 0x1BD310	PobstacleFindEdgeBlocker	0X1BD578	same	0	ok
@@ -3753,6 +3767,7 @@ us_address	name	other_address	pair	score	addresses
 0x1CE9D0	ReleaseRip	0X1CEC40	same	0	ok
 0x1CEA88	TouchRip__FP3RIPi	0X1CECF8	same	0	ok
 0x1CEAA8	ForceRipFade__FP3RIPf	0X1CED18	same	0	ok
+0x1CF0A0	ProjectRipTransform__FP3RIPf	0X1CF310	same	0	ok
 0x1CF268	UpdateRip__FP3RIPf	0X1CF4D8	same	0	ok
 0x1CF338	FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3	0X1CF5A8	same	0	ok
 0x1CF518	RenderRip	0X1CF788	same	0	ok
@@ -3842,6 +3857,7 @@ us_address	name	other_address	pair	score	addresses
 0x1D6508	AddSphereToRenderTree	0X1D6780	same	0	ok
 0x1D66F0	StaticInitSlotheaps_1d66f0	0X1D6968	same	0	ok
 0x1D6828	func_001D6828	0X1D6AA0	same	0	ok
+0x1D6848	FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO	0X1D6AC0	same	0	ok
 0x1D6A90	InitLaunch	0X1D6D08	same	0	ok
 0x1D70E0	StaticInitSlotheaps_1d70e0	0X1D7358	same	0	ok
 0x1D7218	func_001D7218	0X1D7490	same	0	ok
@@ -4690,10 +4706,12 @@ us_address	name	other_address	pair	score	addresses
 0x204E38	func_00204E38	0X2055F8	same	0	ok
 0x204ED8	func_00204ED8	0X205698	same	0	ok
 0x204F78	func_00204F78	0X205738	same	0	ok
+0x2052E0	func_002052E0	0X205AA0	same	0	ok
 0x205438	func_00205438	0X205BF8	same	0	ok
 0x205458	func_00205458	0X205C18	same	0	ok
 0x205478	RetainAloSmKinds	0X205C38	same	0	ok
 0x205588	ReleaseAloSmKinds	0X205D48	same	0	ok
+0x2057E8	func_002057E8	0X205FA8	same	0	ok
 0x205D08	func_00205D08	0X2064C8	gap	0	ok
 0x205D10	func_00205D10	0X2064D0	gap	0	ok
 0x205D18	guard__static_initialization_and_destruction_0	0X2064D8	same	0	ok
@@ -4861,6 +4879,7 @@ us_address	name	other_address	pair	score	addresses
 0x20BC08	UpdateRunBlendFootsteps	0X20C3C8	same	0	ok
 0x20BD68	ResetRunBlendFootsteps	0X20C528	gap	0	ok
 0x20BD78	func_0020BD78	0X20C538	gap	0	ok
+0x20BD88	LoadJumpAnim	0X20C548	same	0	ok
 0x20BF80	StartJumpAnim	0X20C740	same	0	ok
 0x20C010	func_0020C010	0X20C7D0	same	0	ok
 0x20C030	func_0020C030	0X20C7F0	same	0	ok
@@ -4873,6 +4892,7 @@ us_address	name	other_address	pair	score	addresses
 0x20C6F8	SetJumperTarget	0X20CEB8	same	0	ok
 0x20C760	EndJumperFlight	0X20CF20	same	0	ok
 0x20C7D8	func_0020C7D8	0X20CF98	gap	0	ok
+0x20C7E0	LoadDirAnimSet	0X20CFA0	same	0	ok
 0x20C948	StartDirAnim	0X20D108	same	0	ok
 0x20CA00	func_0020CA00	0X20D1C0	same	0	ok
 0x20CA20	func_0020CA20	0X20D1E0	same	0	ok
@@ -5159,6 +5179,7 @@ us_address	name	other_address	pair	score	addresses
 0x221298	UpdateTnCallback	0X221AB8	same	0	ok
 0x221388	UpdateTn__FP2TNf	0X221BA8	gap	0	ok
 0x2213D8	OnTnRemove	0X221BF8	same	0	ok
+0x221408	CalculateTnCrv	0X221C28	same	0	ok
 0x221818	func_00221818	0X222038	same	0	ok
 0x221940	func_00221940	0X222160	gap	0	ok
 0x221948	func_00221948	0X222168	gap	0	ok
@@ -5245,6 +5266,7 @@ us_address	name	other_address	pair	score	addresses
 0x227940	func_00227940	0X228160	same	0	ok
 0x227A60	StaticInitSlotheaps_227a60	0X228280	same	0	ok
 0x227B98	func_00227B98	0X2283B8	same	0	ok
+0x227BB8	LoadVolumeFromBrx	0X2283D8	same	0	ok
 0x227C90	func_00227C90	0X2284B0	same	0	ok
 0x227D20	func_00227D20	0X228540	same	0	ok
 0x227E20	func_00227E20	0X228640	same	0	ok
@@ -5324,6 +5346,7 @@ us_address	name	other_address	pair	score	addresses
 0x22C7F8	func_0022C7F8	0X22D018	same	0	ok
 0x22C818	func_0022C818	0X22D038	identical	0	ok
 0x22C840	InvalidateXfSegment	0X22D060	same	0	ok
+0x22C8C0	BuildXfLocalMatrix	0X22D0E0	same	0	ok
 0x22CA18	GetXfDofValue	0X22D238	same	0	ok
 0x22CB90	BuildXfAngularRateMatrix	0X22D3B0	same	0	ok
 0x22D148	func_0022D148	0X22D968	same	0	ok
@@ -5604,6 +5627,7 @@ us_address	name	other_address	pair	score	addresses
 0x2417A0	func_002417A0	0X242160	same	0	ok
 0x2417F0	func_002417F0	0X2421B0	same	0	ok
 0x241830	func_00241830	0X2421F0	same	0	ok
+0x2418D0	func_002418D0	0X242290	same	0	ok
 0x241A30	func_00241A30	0X2423F0	same	0	ok
 0x241B18	func_00241B18	0X2424D8	same	0	ok
 0x241BB8	func_00241BB8	0X242578	same	0	ok
