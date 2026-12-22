@@ -60,7 +60,7 @@ struct SLY : JT {
                                        message's sender, AddSafePointOnMember reads its member at 0x100, UpdateJmpBodyState stores the jump's
                                        JMPASEGA (jmp.h: an LO) here; SetJtJtcs (not landed) reads a word at its 0x130 */
     /* 0x18C8 */ s32 jts; /* the state: NSlyActionCategory (85), FAllowBinocSly (94), BindJtStepAseg (90), JT_FInvulnerable (76), func_0018A428 (50) */
-    u8 unknown_0x18CC[0x4];
+    /* 0x18CC */ f32 tJts; /* UpdateJtStateTransitions: when the state was entered */
     /* 0x18D0 */ s32 field_0x18D0; /* bevy_player_input_from_pad_cm */
     /* 0x18D4 */ f32 field_0x18D4; /* AdjustSlyNewXp (slot 55) compares the clock with it in state 5 */
     /* 0x18D8 */ s32 jtcs; /* SetJtJtcs */
@@ -110,7 +110,8 @@ struct SLY : JT {
     /* 0x1A04 */ SWEEP asweep[4]; /* SetJtJtcs (states 4 to 7) */
     /* 0x1A74 */ struct ASEG *pasegJtcs8;
     /* 0x1A78 */ struct ASEG *pasegJtcs9;
-    u8 unknown_0x1A7C[0xC];
+    u8 unknown_0x1A7C[0x8];
+    /* 0x1A84 */ struct ASEG *pasegThrow; /* PresetSlyAccel (slot 70) and UpdateJtStateTransitions, state 14: TFindAsegLabel looks for label 0x16D in it */
     /* 0x1A88 */ void *field_0x1A88; /* SetJtJtcs: func_001F2AD0 */
     u8 unknown_0x1A8C[0x18];
     /* 0x1AA4 */ f32 field_0x1AA4; /* func_0018A428 (50) */
@@ -122,7 +123,16 @@ struct SLY : JT {
     /* 0x1BCC */ sptr field_0x1BCC; /* HandleSlyMessage (Sly slot 5): the object func_001F1E20 found, stored before func_001424E0 starts the attachment */
     u8 unknown_0x1BD0[0x4];
     /* 0x1BD4 */ s32 field_0x1BD4; /* HandleSlyMessage: tested with field_0x10DC before the search */
-    u8 unknown_0x1BD8[0x108];
+    /* 0x1BD8 */ f32 tLookLabel; /* func_0018B460: the local time of the look animation's label */
+    /* 0x1BDC */ f32 tLook;      /* func_0018B460: the last time the look was in reach; the offsets fade from it */
+    u8 unknown_0x1BE0[0x10];
+    /* 0x1BF0 */ QW posLookReach; /* func_0018B460 */
+    /* 0x1C00 */ QW posLookCane;  /* func_0018B460 */
+    /* 0x1C10 */ QW eulLookCane;  /* func_0018B460 */
+    /* 0x1C20 */ QW posLookLocal; /* func_0018B460 */
+    /* 0x1C30 */ u8 runC[0x4];    /* PvPart1C30: SetAttachSubstate passes it to ResetRunBlendFootsteps */
+    /* 0x1C34 */ struct ASEG *pasegRunC; /* SetAttachSubstate (attach kind 2, substate 4) */
+    u8 unknown_0x1C38[0xA8];
     /* 0x1CE0 */ struct ASEG *apasegJtcs[15]; /* SetJtJtcs (states 12 to 21 from 0, 22 and 23 at 13 and 14) */
     /* 0x1D1C */ void *field_0x1D1C; /* bevy_player_input_from_pad_cm */
     /* 0x1D20 */ struct ALO *field_0x1D20; /* PostSlyLoad: PsmaApplySm's root object */
@@ -142,7 +152,9 @@ struct SLY : JT {
     /* 0x1F60 */ f32 field_0x1F60[12]; /* PostSlyLoad: EnsureAsegBlendDynamic's blend for 4 segments (3 weights a segment) */
     /* 0x1F90 */ struct ASEGBL *field_0x1F90; /* PostSlyLoad: EnsureAsegBlendDynamic's blended segment for the blend at 0x1F60;
                                                  UpdateJtRide reblends it (ReblendAsegbl) */
-    u8 unknown_0x1F94[0xC];
+    /* 0x1F94 */ f32 uRide;   /* UpdateJtRide: the stick's side in the ride's space, -1 to 1; UpdateJtStateTransitions aims the launch by it */
+    /* 0x1F98 */ f32 uLaunch; /* UpdateJtRide: how far the stick is pushed; UpdateJtStateTransitions scales the launch velocity by it */
+    u8 unknown_0x1F9C[0x4];
     /* 0x1FA0 */ QW rideOffset; /* SetJtRideOffset (slyview.h) */
     union {
         /* 0x1FB0 */ GADGETSLOT aslotSly[4]; /* the four gadget slots (0xC bytes each, JT::aslot's layout): func_0018D6F8 maps gadgets 0x1A, 0x25, 0x26 and 0x29 to them; HandleSlyMessage (Sly slot 5) reads each slot's plo and passes the slot to func_0018D698 */
@@ -195,6 +207,12 @@ SLY2_OFFSET_CHECK(SLY, pemitter, 0x2044);
 SLY2_OFFSET_CHECK(SLY, field_0x14D0, 0x14D0);
 SLY2_OFFSET_CHECK(SLY, field_0x18D0, 0x18D0);
 SLY2_OFFSET_CHECK(SLY, field_0x1BC0, 0x1BC0);
+SLY2_OFFSET_CHECK(SLY, tJts, 0x18CC);
+SLY2_OFFSET_CHECK(SLY, pasegThrow, 0x1A84);
+SLY2_OFFSET_CHECK(SLY, tLookLabel, 0x1BD8);
+SLY2_OFFSET_CHECK(SLY, posLookReach, 0x1BF0);
+SLY2_OFFSET_CHECK(SLY, pasegRunC, 0x1C34);
+SLY2_OFFSET_CHECK(SLY, uRide, 0x1F94);
 SLY2_OFFSET_CHECK(SLY, field_0x1D1C, 0x1D1C);
 SLY2_OFFSET_CHECK(SLY, field_0x1D2C, 0x1D2C);
 SLY2_OFFSET_CHECK(SLY, field_0x2014, 0x2014);

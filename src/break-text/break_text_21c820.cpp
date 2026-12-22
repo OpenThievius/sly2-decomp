@@ -8,6 +8,13 @@
 #include "act.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#include "clock.h"
+#include "grfentry.h"
+#include "matrix3q.h"
+#include "so.h"
+#include "sw.h"
+#include "vu0inline.h"
+#include "ps2inline.h"
 
 /* ACTVAL (kind 8, act.h): CloneAct copies the header, then the goal time comes from the XF's tArrive, and ActivateAct's follower
    hands the goal time back to it */
@@ -30,7 +37,173 @@ void func_0021C858(ACTVAL *act) {
 
 INCLUDE_ASM(0X21C888);
 
-INCLUDE_ASM(0X21CB18);
+struct SEGCHAIN;
+
+/* one segment of a chain of transforms (0x70 bytes) */
+struct SEGNODE {
+    /* 0x00 */ MATRIX3Q mat;        /* the rest rotation in the parent's frame */
+    /* 0x30 */ QW posLocal;         /* the segment's tip in its own frame */
+    /* 0x40 */ QW pos;              /* the simulated tip in the world */
+    /* 0x50 */ QW vel;
+    /* 0x60 */ SEGCHAIN *pchain;
+    /* 0x64 */ XF *pxf;
+};
+
+struct SEGCHAIN {
+    /* 0x00 */ s32 cnode;
+    /* 0x04 */ SEGNODE *anode;
+    /* 0x08 */ s32 cstep;           /* substeps per frame */
+    /* 0x0C */ f32 spring;
+    /* 0x10 */ f32 damping;
+    /* 0x14 */ f32 dampingRelative; /* against the previous node */
+    /* 0x18 */ f32 radLimit;        /* the largest bend between two segments */
+    /* 0x1C */ f32 tUpdate;
+    /* 0x20 */ QW accel;
+    u8 unknown_0x30[0x10];
+    /* 0x40 */ QW posRoot;          /* the root's last position */
+};
+
+static inline float GMax(float a, float b) { return a >? b; }
+
+union VU_VECTOR { QW q; VECTOR v; };
+
+/* a vector scaled to length 1, or the fallback when it is too short */
+static inline QW NormalizeOrFallback(QW vector, QW fallback)
+{
+    QW length = SqrtX(SquaredLength(vector));
+    if (LaneXMoved(length) < 0.0001f)
+        return fallback;
+    return ScaleByReciprocalX(vector, length);
+}
+
+extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
+
+extern "C" QW VelocityXfAtPos(XF *pxf, void *, QW pos);
+
+extern "C" float RadBetweenVectors__FP6VECTORN20(QW first, QW second, QW *pnormal);
+
+extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
+
+extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW from, QW to);
+
+extern "C" QW g_2a2da0;
+
+extern "C" SW B_003DD490;
+
+extern "C" void UpdateXfSegNode(SO *pso, SEGNODE *pnode)
+{
+    VU_VECTOR velRoot;
+    XF *pxf = pnode->pxf;
+    SEGCHAIN *pchain = pnode->pchain;
+    XF *pxfParent = pxf->pxfParent;
+    if (g_2dded0.t != pchain->tUpdate) {
+        int inode;
+        SEGNODE *pnodeCur;
+        QW posRoot;
+        QW dirRoot;
+        if (pnode == pchain->anode) {
+            QW pos = pxf->matWorld.row[3];
+            u32 grf = pso->pgrfentry->grf;
+            posRoot = pos;
+            if (grf & 0x10)
+                velRoot.q = VelocityXfAtPos(pxfParent, 0, pos);
+            else
+                velRoot.q = ScaleByReciprocalX(VectorSub(posRoot, pchain->posRoot), VectorHolderFromMemory(g_2dded0.dt).m_q); // retail: lw $a1,4($a1); qmtc2.ni $a1
+            pchain->posRoot = pos;
+            MATRIX3Q mat;
+            MATRIX3Q product;
+            const MATRIX3Q *pmatParent = (const MATRIX3Q *)&pxfParent->matWorld;
+            QW parent0 = pmatParent->row[0];
+            QW parent1 = pmatParent->row[1];
+            QW parent2 = pmatParent->row[2];
+            product.row[0] = TransformVectorRowsFirst(pnode->mat.row[0], parent0, parent1, parent2);
+            mat.row[0] = product.row[0];
+            product.row[1] = TransformVectorRowsFirst(pnode->mat.row[1], parent0, parent1, parent2);
+            mat.row[1] = product.row[1];
+            product.row[2] = TransformVectorRowsFirst(pnode->mat.row[2], parent0, parent1, parent2);
+            mat.row[2] = product.row[2];
+            dirRoot = TransformVectorRowsFirst(pnode->posLocal, mat.row[0], mat.row[1], mat.row[2]);
+        } else {
+            for (inode = 0; inode < pnode - pchain->anode; inode++) {
+                pnodeCur = &pchain->anode[inode];
+                pnodeCur->pos = ConvertXfPos(pnodeCur->pxf, 0, pnodeCur->posLocal);
+                pnodeCur->vel = VelocityXfAtPos(pnodeCur->pxf, 0, pnodeCur->pos);
+            }
+            const QW &posPrevious = pnode[-1].pos;
+            posRoot = posPrevious;
+            velRoot.q = pnode[-1].vel;
+            if (inode >= 2) {
+                const QW &posBefore = pnode[-2].pos;
+                dirRoot = VectorSub(posRoot, posBefore);
+            } else {
+                dirRoot = VectorSub(posRoot, pxfParent->matWorld.row[3]);
+            }
+        }
+        float dt = g_2dded0.dt / pchain->cstep;
+        for (int istep = 0; istep < pchain->cstep; istep++) {
+            QW posPrev = ScaleAddX(posRoot, velRoot.q, VectorHolderFromFloat((istep - pchain->cstep + 1) * dt).m_q);
+            QW velPrev = velRoot.q;
+            QW dirPrev = dirRoot;
+            for (inode = pnode - pchain->anode; inode < pchain->cnode; inode++) {
+                VU_VECTOR normal;
+                MATRIX3Q mat;
+                pnodeCur = &pchain->anode[inode];
+                QW pos = pnodeCur->pos;
+                QW vel = pnodeCur->vel;
+                QW dir = VectorSub(pos, posPrev);
+                QW dvel = VectorSub(vel, velPrev);
+                float rad = RadBetweenVectors__FP6VECTORN20(dir, dirPrev, &normal.q);
+                if (pchain->radLimit < rad) {
+                    mat = LoadRotateMatrixRad(normal.q, rad - pchain->radLimit);
+                    dir = TransformVector(dir, mat.row[0], mat.row[1], mat.row[2]);
+                    pos = VectorAdd(posPrev, dir);
+                }
+                {
+                    QW torque = CrossProduct(normal.q, dir);
+                    const QW &accel = pchain->accel;
+                    QW scaleVel = VectorHolderFromFloat(GMax(-1.0f, -pchain->damping * dt) + 1.0f).m_q;
+                    QW scaleRelative = VectorHolderFromFloat(GMax(-1.0f, -pchain->dampingRelative * dt)).m_q;
+                    QW scaleSpring = VectorHolderFromFloat(pchain->spring * rad * dt).m_q;
+                    QW scaleDt = VectorHolderFromFloat(dt).m_q;
+                    vel = BlendFourX(scaleVel, vel, scaleRelative, dvel, scaleSpring, torque, scaleDt, accel);
+                    pos = ScaleAddX(pos, vel, scaleDt);
+                }
+                QW direction = NormalizeOrFallback(VectorSub(pos, posPrev), g_2a2da0);
+                normal.q = direction;
+                QW along = VectorScaleX(direction, DotProduct(vel, direction));
+                QW alongPrev = VectorScaleX(direction, DotProduct(velPrev, direction));
+                vel = VectorAdd(alongPrev, VectorSub(vel, along));
+                pnodeCur->vel = vel;
+                pos = ScaleAddX(posPrev, direction, SqrtX(SquaredLength(pnodeCur->posLocal)));
+                pnodeCur->pos = pos;
+                velPrev = vel;
+                posPrev = pos;
+                dirPrev = dir;
+            }
+        }
+        pchain->tUpdate = g_2dded0.t;
+    }
+    {
+        MATRIX3Q rotation;
+        QW dirTo = VectorSub(ConvertXfPos(0, pxfParent, pnode->pos), pxf->mat.row[3]);
+        MATRIX3Q mat = BuildRotateVectorsMatrix(TransformVector(pnode->posLocal, pnode->mat.row[0], pnode->mat.row[1], pnode->mat.row[2]), dirTo);
+        MATRIX3Q product;
+        rotation = mat;
+        product.row[0] = TransformVector(pnode->mat.row[0], rotation.row[0], rotation.row[1], rotation.row[2]);
+        mat.row[0] = product.row[0];
+        product.row[1] = TransformVector(pnode->mat.row[1], rotation.row[0], rotation.row[1], rotation.row[2]);
+        mat.row[1] = product.row[1];
+        product.row[2] = TransformVector(pnode->mat.row[2], rotation.row[0], rotation.row[1], rotation.row[2]);
+        mat.row[2] = product.row[2];
+        pxf->mat.row[0] = mat.row[0];
+        pxf->mat.row[1] = mat.row[1];
+        pxf->mat.row[2] = mat.row[2];
+        pxf->mat.mat[1][3] = 0.0f;
+        pxf->mat.mat[2][3] = 0.0f;
+        pxf->mat.mat[0][3] = 0.0f;
+        pxf->generation = ++B_003DD490.generation;
+    }
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */

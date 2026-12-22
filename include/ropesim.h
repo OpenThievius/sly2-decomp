@@ -15,5 +15,8 @@ struct ROPESIM {
     /* 0x54 */ QW *apos;          /* ConstructRopeSim allocates it (ccv quadwords) */
     /* 0x58 */ QW *avel;          /* ConstructRopeSim allocates it */
     /* 0x5C */ f32 *as;           /* ConstructRopeSim (the cumulative lengths); func_001E79A0; RemeasureRopeSim copies the curve's into it */
+    u8 unknown_0x60[0x24];
+    /* 0x84 */ s32 capacity;      /* SetRopeSimLength: the most control points the arrays hold */
+    /* 0x88 */ f32 dsNode;        /* SetRopeSimLength: the length between two control points */
 };
 #endif

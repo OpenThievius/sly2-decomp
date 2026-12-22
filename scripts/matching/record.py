@@ -46,8 +46,15 @@ VOLATILE_OK = re.compile(r'volatile-ok:\s*\S')
 # `// vcallms-abi-ok: 0x1D5808 <reason>` on the line of a register variable: the one named exception to "no register pins" (Theo, 2026-11-15,
 # after sly1-decomp's func_0013A498 ruling of 2026-11-12): RenderGlobsetTree's culling microprogram (vcallms 0x1C0) reads fixed $vf10 to $vf17.
 # The address is part of the pattern, so no other function can use the marker (docs/contributing/exceptions.md).
-VCALLMS_ABI_OK = re.compile(r'vcallms-abi-ok:\s*0x1D5808\b', re.IGNORECASE)
-# The two statements of that microprogram's call: `asm volatile("vcallms 0x1c0" : : "j"(...))` and `asm volatile("cfc2.i $0, $vi0" : "=j"(...))`.
+VCALLMS_ABI = {  # address of the one function each marker may sit in: the microprogram it calls
+    '1D5808': '1[cC]0',
+    '1684D0': '60',
+    '22FAA0': '60',
+    '1664A0': '150',
+}
+VCALLMS_ABI_OK = re.compile(r'vcallms-abi-ok:\s*0x(' + '|'.join(VCALLMS_ABI) + r')\b', re.IGNORECASE)
+# Three more culling microprogram callers were added on 2026-12-22 (0x1684D0, 0x22FAA0: vcallms 0x60; 0x1664A0: vcallms 0x150), each
+# tied to its own address. The two statements of a microprogram's call: `asm volatile("vcallms 0x1c0" : : "j"(...))` and `asm volatile("cfc2.i $0, $vi0" : "=j"(...))`.
 # A statement on a line carrying the marker, whose first string is exactly one of these, is not flagged as inline asm; any other asm, on that line or
 # elsewhere, is (Theo, 2026-12-01: the 2026-11-15 exception names the vcallms as the consumer of the pinned registers, so the call itself is covered).
 # `// steered: <what it fixes>; honest best <N>` on the line of a steering construct (Theo, 2026-12-15, after rac3-decomp's FAKEMATCH tier): a
@@ -56,7 +63,7 @@ VCALLMS_ABI_OK = re.compile(r'vcallms-abi-ok:\s*0x1D5808\b', re.IGNORECASE)
 # be cleaned up later. The marker never covers `volatile` on data or an asm statement that has an instruction.
 STEER_OK = re.compile(r"steered:\s*\S")
 EMPTY_ASM = re.compile(r'(?:__)?asm(?:__)?\s+(?:__)?volatile(?:__)?\s*\(\s*""\s*(?::[^)]*)?\)')
-VCALLMS_STATEMENT = re.compile(r'\s*(?:vcallms\s+0x1[cC]0|cfc2\.i\s+\$0\s*,\s*\$vi0)\s*')
+VCALLMS_STATEMENTS = {address: re.compile(r'\s*(?:vcallms\s+0x' + entry + r'|cfc2\.i\s+(?:\$0|%0)\s*,\s*\$vi0)\s*') for address, entry in VCALLMS_ABI.items()}
 BANNED = [
     ('volatile', re.compile(r'(?<!asm )(?<!asm\t)(?<!__asm__ )(?<!__asm__\t)\bvolatile\b')),  # not the `asm volatile` of a statement: the inline asm check covers those
     ('register pin', re.compile(r'\bregister\b[^;]*\basm\b|\basm\s*\(\s*"\$')),
@@ -91,9 +98,10 @@ def scan(text):
             number = code.count('\n', 0, match.end()) + 1
             if STEER_OK.search(lines[number - 1].partition('//')[2]) and EMPTY_ASM.match(code[match.start():].lstrip(';{} \t\n')):
                 continue
-            if VCALLMS_ABI_OK.search(lines[number - 1].partition('//')[2]):
+            marker = VCALLMS_ABI_OK.search(lines[number - 1].partition('//')[2])
+            if marker:
                 first_string = re.search(r'"((?:[^"\\]|\\.)*)"', code[match.end():])
-                if first_string and VCALLMS_STATEMENT.fullmatch(first_string.group(1)):
+                if first_string and VCALLMS_STATEMENTS[marker.group(1).upper()].fullmatch(first_string.group(1)):
                     continue
             found.append((number, 'inline asm', lines[number - 1].strip()[:100]))
     return found

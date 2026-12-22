@@ -47,7 +47,7 @@ struct FGFN {
 /* A smoothing block for GSmoothA (the type its mangled name takes, GSmoothA__FffffP4SMPAPf); only InitCm writes it, 0x10 bytes */
 struct SMPA {
     /* 0x0 */ f32 field_0x0;       /* InitCm: 0.5 */
-    /* 0x4 */ s32 field_0x4;       /* InitCm: 0 */
+    /* 0x4 */ f32 field_0x4;       /* InitCm: 0; UpdateTankFov scales it */
     /* 0x8 */ f32 field_0x8;       /* InitCm: 0.1 */
     /* 0xC */ f32 field_0xC;       /* InitCm: 10.0 */
 };

@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "sly2.h"
+#include "ps2inline.h"
+#include "vu0inline.h"
+#include "lookat.h"
+#include "xf.h"
+
+extern "C" {
+int FFloatsNear__Ffff(float, float, float);
+void WakeXf(ALO *, XF *);
+}
+extern QW g_2a2dd0;
+
+static inline int Near(float first, float second) { return FFloatsNear__Ffff(first, second, 0.0001f); }
+
+/* x, y and z of two vectors within 0.0001 of each other */
+static inline int VectorsNear(QW first, QW second)
+{
+    return Near(LaneX(first), LaneX(second)) && Near(LaneYInGeneralRegister(first), LaneYInGeneralRegister(second)) &&
+           Near(LaneZInGeneralRegister(first), LaneZInGeneralRegister(second));
+}
+
+/* sets the target position of a look-at; when it is the first act on its transform and the target moved, the transform's goal follows and wakes */
+extern "C" void func_0012D108(LOOKATGOAL *self, QW pos)
+{
+    QW difference = VectorSub(pos, self->posTarget);
+    self->posTarget = pos;
+    if ((void *)self->pxf->pactFirst != self)
+        return;
+    if (!VectorsNear(g_2a2dd0, difference)) {
+        self->pxf->posGoal = pos;
+        WakeXf(self->palo, self->pxf);
+    }
+}

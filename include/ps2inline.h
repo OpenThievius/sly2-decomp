@@ -105,6 +105,32 @@ static inline QW JoinHighDoublewords(QW first, QW second)
     return joined;
 }
 
+/* The two MMI blocks of a 3x3 transpose (TransformGeom; the same sequences are in func_001E9858; ruled 2026-12-22). First pextlw/pextuw of
+   rows x, y and of row z with zero */
+static inline void InterleaveRows3(QW rowX, QW rowY, QW rowZ, QW *lowXy, QW *highXy, QW *lowZ, QW *highZ)
+{
+    QW interleavedLowXy, interleavedHighXy, interleavedLowZ, interleavedHighZ;
+    asm("pextlw %0, %5, %4\n\tpextuw %1, %5, %4\n\tpextlw %2, $0, %6\n\tpextuw %3, $0, %6"
+        : "=&r"(interleavedLowXy), "=&r"(interleavedHighXy), "=&r"(interleavedLowZ), "=&r"(interleavedHighZ)
+        : "r"(rowX), "r"(rowY), "r"(rowZ));
+    *lowXy = interleavedLowXy;
+    *highXy = interleavedHighXy;
+    *lowZ = interleavedLowZ;
+    *highZ = interleavedHighZ;
+}
+
+/* then pcpyld/pcpyud/pcpyld: the three columns */
+static inline void JoinColumns3(QW lowXy, QW highXy, QW lowZ, QW highZ, QW *columnX, QW *columnY, QW *columnZ)
+{
+    QW joinedX, joinedY, joinedZ;
+    asm("pcpyld %0, %5, %3\n\tpcpyud %1, %3, %5\n\tpcpyld %2, %6, %4"
+        : "=&r"(joinedX), "=&r"(joinedY), "=&r"(joinedZ)
+        : "r"(lowXy), "r"(highXy), "r"(lowZ), "r"(highZ));
+    *columnX = joinedX;
+    *columnY = joinedY;
+    *columnZ = joinedZ;
+}
+
 /* Lanes x, y, z of a quadword from three floats: mfc1 x3, pextlw, pcpyld in one block. Retail always writes the pextlw and pcpyld result into the
    register of the low operand and keeps the five instructions adjacent (about 40 functions); split across two helpers the scheduler puts an
    epilogue load between them. Ruling (Theo, 2026-11-15): one helper, like SquaredLengthXy (docs/build/inline-asm-helpers.md) */
@@ -370,6 +396,21 @@ static inline QW JoinLowDoublewords(float high, QW low)
 {
     u32 highBits = HostBitsFromFloat(high);
     return HostQuadFromWords(HostWordOfQuad(low, 0), HostWordOfQuad(low, 1), highBits, HostSignWord(highBits));
+}
+
+static inline void InterleaveRows3(QW rowX, QW rowY, QW rowZ, QW *lowXy, QW *highXy, QW *lowZ, QW *highZ)
+{
+    *lowXy = HostQuadFromWords(HostWordOfQuad(rowX, 0), HostWordOfQuad(rowY, 0), HostWordOfQuad(rowX, 1), HostWordOfQuad(rowY, 1));
+    *highXy = HostQuadFromWords(HostWordOfQuad(rowX, 2), HostWordOfQuad(rowY, 2), HostWordOfQuad(rowX, 3), HostWordOfQuad(rowY, 3));
+    *lowZ = HostQuadFromWords(HostWordOfQuad(rowZ, 0), 0, HostWordOfQuad(rowZ, 1), 0);
+    *highZ = HostQuadFromWords(HostWordOfQuad(rowZ, 2), 0, HostWordOfQuad(rowZ, 3), 0);
+}
+
+static inline void JoinColumns3(QW lowXy, QW highXy, QW lowZ, QW highZ, QW *columnX, QW *columnY, QW *columnZ)
+{
+    *columnX = HostQuadFromWords(HostWordOfQuad(lowXy, 0), HostWordOfQuad(lowXy, 1), HostWordOfQuad(lowZ, 0), HostWordOfQuad(lowZ, 1));
+    *columnY = HostQuadFromWords(HostWordOfQuad(lowXy, 2), HostWordOfQuad(lowXy, 3), HostWordOfQuad(lowZ, 2), HostWordOfQuad(lowZ, 3));
+    *columnZ = HostQuadFromWords(HostWordOfQuad(highXy, 0), HostWordOfQuad(highXy, 1), HostWordOfQuad(highZ, 0), HostWordOfQuad(highZ, 1));
 }
 
 /* lanes x, y, z from three floats; word 3 is z's sign-extension word, as retail's mfc1 and pcpyld leave it (0 for z >= 0, all ones

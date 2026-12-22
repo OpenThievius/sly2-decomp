@@ -28,6 +28,7 @@ address	symbol	base	class	arguments	unique
 0X11A6B8	ClearDzgSolution__FP3DZG	ClearDzgSolution		P3DZG	1
 0X11A770	EnforceDzgDz__FP3DZGP2DZ	EnforceDzgDz		P3DZGP2DZ	1
 0X11B318	FInvertMatrix3__FP7MATRIX3T0	FInvertMatrix3		P7MATRIX3T0	1
+0X11B3D0	NormalizeRotateMatrix3__FP7MATRIX3	NormalizeRotateMatrix3		P7MATRIX3	1
 0X11B628	LoadRotateMatrixEuler__FP6VECTORP7MATRIX3	LoadRotateMatrixEuler		P6VECTORP7MATRIX3	1
 0X11B938	TiltMatUpright__FP7MATRIX3N20	TiltMatUpright		P7MATRIX3N20	1
 0X11BC88	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1	DecomposeRotateMatrixPanTilt		P7MATRIX3PfT1	1
@@ -58,7 +59,9 @@ address	symbol	base	class	arguments	unique
 0X11DFA0	ConvertUserHsvToUserRgb__FP6VECTORT0	ConvertUserHsvToUserRgb		P6VECTORT0	1
 0X11E1A0	SetVectorCylind__FP6VECTORfff	SetVectorCylind		P6VECTORfff	1
 0X11E208	SetVectorSphere__FP6VECTORfff	SetVectorSphere		P6VECTORfff	1
+0X11E2D8	GetNormalVectors__FP6VECTORN30	GetNormalVectors		P6VECTORN30	1
 0X11E4B0	RadBetweenVectors__FP6VECTORN20	RadBetweenVectors		P6VECTORN20	1
+0X11E7C8	FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0	FindClosestPointBetweenLineSegments		P6VECTORN40PfT0	1
 0X11E958	CalculateVectorPanTilt__FP6VECTORPfT1	CalculateVectorPanTilt		P6VECTORPfT1	1
 0X11E9F8	LimitVectorLength__FP6VECTORfT0	LimitVectorLength		P6VECTORfT0	1
 0X1204E8	RefOpG__FiP4CRefP6CFrame	RefOpG		iP4CRefP6CFrame	1
@@ -274,6 +277,7 @@ address	symbol	base	class	arguments	unique
 0X187E28	TriggerJoyRumbleRumk__FP3JOY4RUMKf	TriggerJoyRumbleRumk		P3JOY4RUMKf	1
 0X18A0C8	UpdateJtStand__FP2JT	UpdateJtStand		P2JT	1
 0X18ED70	EnsureAloSfx__FP3ALO	EnsureAloSfx		P3ALO	1
+0X18F2B0	ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2	ChooseJtAttackTarget		P2JTiP6VECTORffPP6TARGETT2	1
 0X18F560	ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL	ChooseJtSweepTarget		P2JTP2BLP6ASEGBL	1
 0X18F688	ChooseJtRushTarget__FP2JT	ChooseJtRushTarget		P2JT	1
 0X18F740	ChooseJtSmashTarget__FP2JT	ChooseJtSmashTarget		P2JT	1
@@ -331,6 +335,7 @@ address	symbol	base	class	arguments	unique
 0X1BF970	IcgvFromPcgv__FP2CGP3CGV	IcgvFromPcgv		P2CGP3CGV	1
 0X1BF980	FindPathAStar__FP2CGP3CGVT1iPiPP3CGV	FindPathAStar		P2CGP3CGVT1iPiPP3CGV	1
 0X1BFC18	SimplifyApcgvNeighbor__FP4CBSPPiPP3CGV	SimplifyApcgvNeighbor		P4CBSPPiPP3CGV	1
+0X1BFF28	CposFindPath__FP2CGP6VECTORT1iT1	CposFindPath		P2CGP6VECTORT1iT1	1
 0X1C3390	InitPipe__FP4PIPE	InitPipe		P4PIPE	1
 0X1C7648	InitCoin__FP4COIN	InitCoin		P4COIN	1
 0X1C8D20	Begin__5CProg	Begin	CProg		1
@@ -363,6 +368,7 @@ address	symbol	base	class	arguments	unique
 0X1D0038	UpdateMatch__FP5MATCHf	UpdateMatch		P5MATCHf	1
 0X1D00D0	RenderMatch__FP5MATCHP2CM	RenderMatch		P5MATCHP2CM	1
 0X1D0108	InitGlint__FP5GLINTP6VECTORfP2SO	InitGlint		P5GLINTP6VECTORfP2SO	1
+0X1D0190	RenderGlint__FP5GLINTP2CM	RenderGlint		P5GLINTP2CM	1
 0X1D04E8	InitSmack__FP5SMACKP6VECTORfP2SO	InitSmack		P5SMACKP6VECTORfP2SO	1
 0X1D05A0	ProjectSmackTransform__FP5SMACKf	ProjectSmackTransform		P5SMACKf	1
 0X1D08D8	PostLeafEmit__FP4LEAFP5EMITB	PostLeafEmit		P4LEAFP5EMITB	1
@@ -422,6 +428,7 @@ address	symbol	base	class	arguments	unique
 0X1F0438	IsmsFindSmRequired__FP2SM3OID	IsmsFindSmRequired		P2SM3OID	1
 0X1F0660	SetSmaGoal__FP3SMA3OID	SetSmaGoal		P3SMA3OID	1
 0X1F35C8	SetSoMass__FP2SOf	SetSoMass		P2SOf	1
+0X1F35F8	AdjustSoMomint__FP2SOf	AdjustSoMomint		P2SOf	1
 0X1F58F0	GetSoCpdefi__FP2SOfP6CPDEFI	GetSoCpdefi		P2SOfP6CPDEFI	1
 0X1F59A0	AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP	AccelSoTowardMatSmooth		P2SOfP7MATRIX3P3SMP	1
 0X1F5C30	AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f	AccelSoTowardMatSpring		P2SOP7MATRIX3P3CLQP6VECTORT2f	1
@@ -469,6 +476,7 @@ address	symbol	base	class	arguments	unique
 0X220ED0	InitTn__FP2TN	InitTn		P2TN	1
 0X221178	SetTnTns__FP2TN3TNS	SetTnTns		P2TN3TNS	1
 0X221388	UpdateTn__FP2TNf	UpdateTn		P2TNf	1
+0X2215C0	CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1	CalculateTnPos		P2TNP6VECTORffP3CLQP2LM4FTNDT1	1
 0X2252E0	InitDysh__FP4DYSH	InitDysh		P4DYSH	1
 0X226C58	Align__4VIFSi	Align	VIFS	i	1
 0X226CA8	AddVifBaseOffset__4VIFSii	AddVifBaseOffset	VIFS	ii	1
@@ -494,6 +502,7 @@ address	symbol	base	class	arguments	unique
 0X22BE60	UNoise__Ffff	UNoise		fff	0
 0X22BF40	UBias__Fff	UBias		ff	1
 0X22BF70	GFromOnz__FP3ONZ	GFromOnz		P3ONZ	1
+0X22C028	UpdateWrMatrixes__FP2WR	UpdateWrMatrixes		P2WR	1
 0X22C3B0	AddWrCircleWarp__FP2WR	AddWrCircleWarp		P2WR	1
 0X22C430	AddWrBendWarp__FP2WR	AddWrBendWarp		P2WR	1
 0X22C4A0	PwreGetWrCur__FP2WR4ENSK4WREK	PwreGetWrCur		P2WR4ENSK4WREK	1

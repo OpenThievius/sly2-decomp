@@ -58,12 +58,12 @@ a port is **additive** (headers, typedefs, asserts, metadata, notes) and never c
   | :--- | :--- | :--- |
   | Instructions GCC cannot emit (MMI, VU0 macro, lane moves, `sync`, `mfc0`, `$gp`), one instruction, or one short sequence that recurs across retail's functions, per shared helper | `include/ps2inline.h`, `vu0inline.h`, `vu0class.h` ([inline-asm-helpers.md](docs/build/inline-asm-helpers.md)) | none |
   | The one `Sqrt` helper (`sqrt.s`, `=&f`) | `include/ps2inline.h` | none |
-  | `VectorHolderFromMemory`, input constraint `"rV"` | `include/vu0inline.h` | none |
+  | `VectorHolderFromMemory`, `VectorHolderFromValue`, `VectorFromMemory`, input constraint `"rV"` | `include/vu0inline.h` | none |
   | Scheduling helpers `SchedulingBarrier`, `REGISTER_FENCE(_FLOAT)`: last resort, pilot closed at two sources | `include/ps2inline.h` ([fence-search.md](docs/toolchain/fence-search.md)) | `// fence-ok: <what it fixes>` |
   | Steered match: register pin, empty `asm volatile("")`, bare `do { } while (0)`, dead scalar store, unset local (a dead store into a vector or struct local is ordinary code: exceptions.md); only after the honest source reached the bound | any source | `// steered: <what it fixes>; honest best <N>` (listed in `config/matching/steered.tsv`, `make steered-check`) |
   | `volatile` on a register block or on data hardware, an interrupt handler or another thread writes (fixed addresses from `0x10000000` need no marker) | any source | `// volatile-ok: <reason>` |
   | Microprogram interface: one instruction naming one fixed VU register (a load, a store, a control register, `vcallms`, the `vnop` before it) | `include/vu0inline.h` helpers named for the register | none |
-  | Fixed `$vf10`-`$vf17` register variables and the `vcallms`/`cfc2.i` statements of `RenderGlobsetTree` | `0x1D5808` only | `// vcallms-abi-ok: 0x1D5808 <reason>` |
+  | Fixed `$vf` register variables and the `vcallms`/`cfc2.i` statements of a microprogram's caller | `0x1D5808`, `0x1664A0`, `0x1684D0`, `0x22FAA0` only | `// vcallms-abi-ok: <that address> <reason>` |
   | The save-data member helper, which never reads `this` | `SAVEDATA` in `include/memcard.h` only | `// this-ok: <what it fixes>` |
   | Game data defined in C, typed, reproducing retail's bytes | any source | `// data-ok: typed from <reader>` past 64 words |
 
