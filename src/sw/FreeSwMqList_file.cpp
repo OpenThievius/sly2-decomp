@@ -95,7 +95,106 @@ INCLUDE_ASM(0X1A8410);
 
 INCLUDE_ASM(0X1A86B8);
 
-INCLUDE_ASM(0X1A87F0);
+
+/* a vector in memory: its default constructor (0x2564C0) is out of line and only returns this, the rest is inline */
+struct VEC
+{
+    QW m_q;
+    VEC() __asm__("func_002564C0");
+    VEC(QW q) { m_q = q; }
+    operator QW() const { return m_q; }
+};
+
+/* a face of a shape's geometry: its plane, and the mark that says the search below has seen it */
+struct EMBEDFACE
+{
+    /* 0x00 */ QW plane;
+    u8 unknown_0x10[0x8];
+    /* 0x18 */ s32 grf;
+    u8 unknown_0x1C[0x4];
+};
+
+/* a clipped edge as this function reads it: include/lsg.h has the same 0x60-byte record, whose words from 0x50 its other readers take as
+   ints. ipos picks the end that is embedded; the edge's other end is the vertex at 1 - ipos */
+struct EMBEDLSG
+{
+    /* 0x00 */ QW apos[2];
+    u8 unknown_0x20[0x30];
+    /* 0x50 */ EMBEDFACE *pface;
+    /* 0x54 */ u16 *aipos;
+    /* 0x58 */ s32 ipos;
+    /* 0x5C */ EMBEDLSG *plsgNext;
+};
+
+/* GEOM's block at 0x90: the count, then the points */
+struct EMBEDPOINTS
+{
+    s32 cpos;
+    QW *apos;
+};
+
+extern "C" void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, float, int, sptr, sptr, XP **);
+
+/* For each vertex of A inside B: find the face, of those its clipped edges end on, that every edge's other end is farthest in front of,
+   and add a contact at the vertex (kind 1), then one (kind 2) at each edge's crossing that lies deeper than the vertex */
+extern "C" void MarkSoEmbeddedContacts(SW *psw, GEOM *pgeomA, GEOM *pgeomB, int cipos, int *aipos, EMBEDLSG **aplsg, XP **ppxpFirst)
+{
+    float sOther;
+    EMBEDLSG *plsg;
+    EMBEDLSG *plsgOther;
+
+    for (int i = 0; i < cipos; i++) {
+        EMBEDPOINTS *ppoints = (EMBEDPOINTS *)pgeomA->field_0x90;
+        QW *apos = ppoints->apos;
+        int ipos = aipos[i];
+        EMBEDLSG *plsgFirst = aplsg[i];
+        float sMinBest = -3.4028235e38f;
+        float sBest;
+        EMBEDFACE *pfaceBest = 0;
+        QW planeBest;
+        VEC pos = apos[ipos];
+
+        for (plsg = plsgFirst; plsg != 0; plsg = plsg->plsgNext) {
+            EMBEDFACE *pface = plsg->pface;
+            VEC plane = pface->plane;
+            if (!(pface->grf & 8)) {
+                pface->grf |= 8;
+                float s = LaneXMoved(PlaneDistance(plane, pos));
+                float sMin = s;
+                for (plsgOther = plsgFirst; plsgOther != 0; plsgOther = plsgOther->plsgNext) {
+                    u16 *pipos = plsgOther->aipos + (1 - plsgOther->ipos);
+                    VEC posOther = apos[*pipos];
+                    sOther = LaneXMoved(PlaneDistance(plane, posOther));
+                    if (sOther < sMin)
+                        sMin = sOther;
+                }
+                if (sMinBest < sMin) {
+                    planeBest = plane;
+                    pfaceBest = pface;
+                    sMinBest = sMin;
+                    sBest = s;
+                }
+            }
+        }
+        for (plsg = plsgFirst; plsg != 0; plsg = plsg->plsgNext)
+            plsg->pface->grf &= ~8;
+
+        VEC normal;
+        normal = planeBest;
+        PxpAdd(psw, pgeomA, pgeomB, pos, normal, sBest, 1, (sptr)&((EMBEDPOINTS *)pgeomA->field_0x90)->apos[ipos], (sptr)pfaceBest, ppxpFirst);
+
+        for (plsgOther = plsgFirst; plsgOther != 0; plsgOther = plsgOther->plsgNext) {
+            sOther = LaneXMoved(PlaneDistance(planeBest, plsgOther->apos[1]));
+            if (sOther < sBest) {
+                VEC posCross = plsgOther->apos[1];
+                VEC normalCross;
+                normalCross = planeBest;
+                PxpAdd(psw, pgeomA, pgeomB, posCross, normalCross, sOther, 2, (sptr)plsgOther->aipos, (sptr)pfaceBest, ppxpFirst);
+            }
+        }
+    }
+}
+
 
 INCLUDE_ASM(0X1A8B50);
 
@@ -199,7 +298,7 @@ struct SBI { QW pos; QW normal; int xpk; int cookie; };
 
 extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, int, int, void *, int, SBI *);
 
-extern "C" void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, int, int, int, float, XP **);
+extern "C" void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, float, int, int, int, XP **);
 
 extern "C" void MarkSoContactsSphereBsp(SW *psw, GEOM *pgeomSphere, GEOM *pgeomBsp, int cbspPruned, void *abspPruned, XP **ppxpFirst)
 {
@@ -211,7 +310,7 @@ extern "C" void MarkSoContactsSphereBsp(SW *psw, GEOM *pgeomSphere, GEOM *pgeomB
         QW pos = psbi->pos;
         QW normal = psbi->normal;
         float distance = LaneXMoved(PlaneDistance(normal, pos));
-        PxpAdd(psw, pgeomSphere, pgeomBsp, pos, normal, psbi->xpk, 0, psbi->cookie, distance, ppxpFirst);
+        PxpAdd(psw, pgeomSphere, pgeomBsp, pos, normal, distance, psbi->xpk, 0, psbi->cookie, ppxpFirst);
     }
 }
 
@@ -241,7 +340,7 @@ extern "C" void MarkSoContactsSphereSphere(SW *psw, GEOM *pgeomA, GEOM *pgeomB, 
         normal = ScaleByReciprocalX(offset, VectorHolderFromFloat(distance).m_q);
     }
     QW pos = ScaleAddX(posA, normal, VectorHolderFromFloat(-pgeomA->radius).m_q);
-    PxpAdd(psw, pgeomA, pgeomB, pos, normal, 7, 0, 0, distance - radiusSum, ppxpFirst);
+    PxpAdd(psw, pgeomA, pgeomB, pos, normal, distance - radiusSum, 7, 0, 0, ppxpFirst);
 }
 
 struct XP;
@@ -304,7 +403,7 @@ extern "C" void MarkSoContactsSweptPoints(SW *psw, GEOM *pgeomA, GEOM *pgeomB, X
         if (!(grfB & (1ULL << 49)))
             cookie = iface;
         int xpk = (grfB & (1ULL << 49)) ? 9 : 8;
-        PxpAdd(psw, pgeomA, pgeomB, pos, normal, xpk, cookie, 0, depth, ppxpFirst);
+        PxpAdd(psw, pgeomA, pgeomB, pos, normal, depth, xpk, cookie, 0, ppxpFirst);
     }
 }
 

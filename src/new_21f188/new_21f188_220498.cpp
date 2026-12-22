@@ -8,6 +8,10 @@
 #include "bentley.h"
 #include "sw.h"
 #include "include_asm.h"
+#include "sly2.h"
+#include "clock.h"
+#include "ps2inline.h"
+#include "vu0inline.h"
 
 extern "C" {
 int IMax(int, int);
@@ -32,7 +36,39 @@ int func_00220498(CARRYTHROW *pcarry, JT *pjtTarget, int value) {
 }
 }
 
-INCLUDE_ASM(0X220508);
+/* a move from one position to a target at a set speed (names ours, from this function alone) */
+struct MOVER_220508 {
+    u8 unknown_0x0[0x4];
+    /* 0x004 */ s32 state;
+    u8 unknown_0x8[0x20];
+    /* 0x028 */ f32 speed;
+    u8 unknown_0x2C[0xB4];
+    /* 0x0E0 */ QW posTarget;
+    u8 unknown_0xF0[0x10];
+    /* 0x100 */ QW posFrom;
+    /* 0x110 */ QW posTo;
+    /* 0x120 */ f32 tStart;
+    /* 0x124 */ f32 dtMove;
+    /* 0x128 */ s32 fMoving;
+};
+
+extern "C" QW PosLoWorld(void *);
+
+extern "C" void func_00220508(MOVER_220508 *pmover, void *plo)
+{
+    if (pmover->state < 7) {
+        if (pmover->state >= 4) {
+            QW pos = PosLoWorld(plo);
+            QW delta = VectorSub(pmover->posTarget, pos);
+            pmover->posTo = pos;
+            pmover->posFrom = pmover->posTarget;
+            float length = LaneX(SqrtX(DotProduct(delta, delta)));
+            pmover->tStart = g_2dded0.t;
+            pmover->fMoving = 1;
+            pmover->dtMove = length / pmover->speed;
+        }
+    }
+}
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
 

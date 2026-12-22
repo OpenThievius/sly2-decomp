@@ -16,7 +16,7 @@ struct CLONEOPTION {
     /* 0x08 */ struct CFrame *pframe; /* func_001C9B08 (PframeFromSpliceBlock), func_001CA7B8 (PframeClone) */
     /* 0x0C */ s32 cb;              /* func_001C9B08: bytes of pv */
     /* 0x10 */ void *pv;            /* func_001C9B08: the option's bytes, allocated and read from the stream */
-    u8 unknown_0x14[0x4];
+    /* 0x14 */ struct LO *plo;      /* ReleaseLease: the object the option was applied to (PleaseAcquire stores it) */
 };
 
 struct CLONEPOOL : XFM {

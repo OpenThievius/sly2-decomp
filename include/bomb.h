@@ -29,7 +29,7 @@ struct BOMB : SO {
     /* 0x164 */ s32 field_0x164;   /* DetonateBomb: tested against 0 before the victims are collected */
     /* 0x168 */ struct BOMB *pbombOther; /* DetonateBomb sends it message 9 through its slot 51 */
     /* 0x16C */ f32 field_0x16C;   /* DetonateBomb: sent in that message */
-    u8 unknown_0x170[0x4];
+    /* 0x170 */ s32 field_0x170;   /* PrepareBombDetonation: 0 to 3, how matDetonate is made */
     /* 0x174 */ s32 field_0x174;   /* Bomb_OnPoolClaim, DetonateBomb clear it */
     u8 unknown_0x178[0x8];
     /* 0x180 */ QW pos180;         /* DetonateBomb: the blast centre (SO slot 29 receives it, victims are measured from it) */

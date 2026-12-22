@@ -17,7 +17,7 @@ extern "C" void PredictXfLocal(XF *xf, MATRIX4 *local, MATRIX4 *rate, float dt)
 {
     QW pos, vel;
     if (xf->pactFirst) {
-        GetActPositionGoalVirtual(xf->pactFirst, &pos, &vel);
+        GetActPositionGoalVirtual(xf->pactFirst, dt, &pos, &vel);
         BuildXfLocalMatrix(local, xf, pos);
         if (xf->dof >= 6 && xf->dof < 8) {
             MATRIX4 delta = BuildXfAngularRateMatrix(xf, local, pos, vel);

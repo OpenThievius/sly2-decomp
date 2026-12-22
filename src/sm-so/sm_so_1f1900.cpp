@@ -6,11 +6,9 @@
 #include "stepguard.h"
 #include "prizespewer.h"
 #include "job.h"
-#include "include_asm.h"
 
 /* the object the guard's prig points at is a PrizeSpewer (prizespewer.h): SetPrizeSpewerObject sets its 0x158 (ploPrize), func_001F17F8 reads its 0x16C (psma) */
 struct RIGOBJ : PrizeSpewer {};
-
 
 extern "C" u64 GrfsgsFromSgs(int);
 
@@ -48,10 +46,110 @@ void func_001F1900(STEPGUARD *pguard)
     func_001F17F8(pguard, state);
 }
 
-INCLUDE_ASM(0X1F1A40);
-
 /* an LO that holds a TASK (job.h) at 0x230: its state word (TASK::state, FTaskComplete) is what the guard act tests; one reader of the 0x230 pointer */
 struct LOJOB { u8 unknown_0x0[0x230]; TASK *pjob; };
+
+/* one weighted choice, and an episode's record: how many acts to share out (a range), the chance of a special act, its six choices
+   (src/data/sm-so_2c3748.cpp, sm-so_2c3968.cpp) */
+struct WEIGHTEDENTRY { s32 weight; s32 value; };
+
+struct WEIGHTEDRECORD { s32 countMin; s32 countMax; f32 chance; WEIGHTEDENTRY entries[6]; };
+
+extern WEIGHTEDRECORD D_002C3748[9];
+
+extern WEIGHTEDRECORD D_002C3968[9];
+
+extern "C" LOJOB *PloFindSwObject_thunk(void *, int, int, RIGOBJ *);
+
+extern "C" int FIsBasicDerivedFrom(void *, int);
+
+extern "C" void ClearPrizeSpewer(PrizeSpewer *);
+
+extern "C" int IEpisodeCurrent();
+
+extern "C" int FTaskComplete(TASK *);
+
+extern "C" float GRandInRange(float, float);
+
+extern "C" int NRandInRange(int, int);
+
+/* Fills the guard's queued acts for the current episode: the act that was under way or a weighted pick, after a number of pieces to share out. */
+extern "C" void func_001F1A40(STEPGUARD *pguard)
+{
+    GUARDACT guardactLast;
+    ClearPrizeSpewer(pguard->prig);
+    if (pguard->fEnabled == 0) {
+        int iepisode = IEpisodeCurrent();
+        if (iepisode == -1)
+            iepisode = 1;
+        WEIGHTEDRECORD *precord;
+        if (FIsBasicDerivedFrom(pguard, 0x3A) != 0) {
+            precord = D_002C3968 + iepisode;
+        } else {
+            precord = D_002C3748 + iepisode;
+        }
+        memset(&guardactLast, 0, sizeof(guardactLast));
+        if (pguard->cguardact > 0) {
+            LOJOB *plo = PloFindSwObject_thunk(&B_003DD490, 4, pguard->aguardact[0].oid, pguard->prig);
+            if (plo != 0 && FIsBasicDerivedFrom(plo, 0x5C) != 0) {
+                TASK *pjob = plo->pjob;
+                if (pjob != 0 && FTaskComplete(pjob) != 0) {
+                    pguard->cguardact = 0;
+                }
+            }
+            if (pguard->cguardact > 0) {
+                guardactLast = pguard->aguardact[0];
+                pguard->cguardact = 0;
+                goto distribute;
+            }
+        }
+        if (precord->chance < GRandInRange(0.0f, 1.0f)) {
+            guardactLast.nArg = -1;
+            guardactLast.oid = -1;
+        } else {
+            int total = 0;
+            unsigned index;
+            for (index = 0; index < 6U; index++)
+                total += precord->entries[index].weight;
+            int roll = NRandInRange(0, total - 1);
+            for (index = 0; index < 6U; index++) {
+                WEIGHTEDENTRY *ppick = &precord->entries[index];
+                if (roll < ppick->weight) {
+                    guardactLast.nArg = ppick->value;
+                    break;
+                }
+                roll -= ppick->weight;
+            }
+            guardactLast.unkC = 1;
+            guardactLast.oid = 0x2B5;
+        }
+        pguard->cguardact = 0;
+    distribute:
+        int cLeft = NRandInRange(precord->countMin, precord->countMax);
+        int cpiece = NRandInRange(2, 3);
+        int ipiece = 0;
+        if (cpiece > 0) {
+            do {
+                int iguardact = pguard->cguardact;
+                pguard->cguardact = iguardact + 1;
+                GUARDACT *pguardact = &pguard->aguardact[iguardact];
+                pguardact->oid = 0x2B3;
+                pguardact->unk4 = 0;
+                int amount = ((cLeft / (cpiece - ipiece)) > 0) ? (cLeft / (cpiece - ipiece)) : 1;
+                cLeft -= amount;
+                pguardact->unkC = amount;
+                if (cLeft == 0)
+                    break;
+                ipiece += 1;
+            } while (ipiece < cpiece);
+        }
+        if (guardactLast.unkC > 0) {
+            int iguardact = pguard->cguardact;
+            pguard->aguardact[iguardact] = guardactLast;
+            pguard->cguardact = iguardact + 1;
+        }
+    }
+}
 
 extern "C" LOJOB *PloFindSwObject_thunk(void *, int, int, RIGOBJ *);
 
@@ -114,7 +212,6 @@ int func_001F1E20(STEPGUARD *s)
     func_001F1CF8_1F1E20(s);
     return result;
 }
-
 
 extern "C" {
 void func_00200F58(s32, s32, s32, s32 *);

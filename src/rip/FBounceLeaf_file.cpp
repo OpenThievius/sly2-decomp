@@ -10,8 +10,8 @@
 #include "sw.h"
 #include "xf.h"
 #include "expl.h"
-#include "include_asm.h"
 #include "vu0inline.h"
+#include "ps2inline.h"
 
 struct ALO;
 
@@ -113,7 +113,57 @@ void InitBublet__FP6BUBLETP6VECTORfP2SO(RIP *bublet, QW pos, float radius, SO *p
     bublet->field_0xC4 = -8.0f;
 }
 
-INCLUDE_ASM(0X1D0EB8);
+union BUBLET_VECTOR {
+    QW q;
+    float f[4];
+};
+
+extern "C" void ProjectRipTransform__FP3RIPf(RIP *bublet, float dt);
+
+extern "C" float GRandInRange(float low, float high);
+
+extern "C" int FFloatsNear__Ffff(float first, float second, float epsilon);
+
+extern "C" void GetNormalVectors__FP6VECTORN30(QW axis, QW up, QW forward, BUBLET_VECTOR *basis);
+
+extern "C" void CalculateSinCos__FfPfT1(float angle, float *psin, float *pcos);
+
+extern QW g_2a2da0;
+
+extern QW g_2a2dc0;
+
+extern QW g_2a2dd0;
+
+static inline int FVectorsNear(QW first, QW second, float epsilon)
+{
+    int fNear = 0;
+    if (FFloatsNear__Ffff(LaneX(first), LaneX(second), epsilon)
+        && FFloatsNear__Ffff(LaneYInGeneralRegister(first), LaneYInGeneralRegister(second), epsilon))
+        fNear = FFloatsNear__Ffff(LaneZInGeneralRegister(first), LaneZInGeneralRegister(second), epsilon) != 0;
+    return fNear;
+}
+
+extern "C" void ProjectBubletTransform__FP6BUBLETf(RIP *bublet, float dt)
+{
+    int fScatter = 0;
+    ProjectRipTransform__FP3RIPf(bublet, dt);
+    float random = GRandInRange(0.0f, 1.0f);
+    if (!FVectorsNear(g_2a2dd0, bublet->field_0x90, 0.0001f) && random < 0.3f)
+        fScatter = 1;
+    if (fScatter) {
+        BUBLET_VECTOR axis;
+        BUBLET_VECTOR basis[2];
+        BUBLET_VECTOR offset;
+        QW length = SqrtX(DotProduct(bublet->field_0x90, bublet->field_0x90));
+        axis.q = ScaleByReciprocalX(bublet->field_0x90, length);
+        GetNormalVectors__FP6VECTORN30(axis.q, g_2a2da0, g_2a2dc0, basis);
+        float radius = GRandInRange(100.0f, (1.0f - random * 3.3333333f) * 300.0f + 100.0f);
+        float sine, cosine;
+        CalculateSinCos__FfPfT1(GRandInRange(0.0f, 6.2831855f), &sine, &cosine);
+        offset.q = BlendX(VectorHolderFromFloat(sine * radius).m_q, basis[0].q, VectorHolderFromFloat(cosine * radius).m_q, basis[1].q);
+        bublet->pos = ScaleAddX(bublet->pos, offset.q, VectorHolderFromMemory(g_2dded0.dt).m_q); // retail: lw rX,off(rX); qmtc2.ni rX
+    }
+}
 
 void TouchRip__FP3RIPi_1D10E8(RIP *rip, int touching);
 
@@ -142,7 +192,6 @@ extern "C" void PostRemitEmit__FP5REMITP5EMITB(REMIT *remit, EMITB *emitb) {
 }
 
 extern "C" void UpdateRip__FP3RIPf(RIP *, float);
-
 
 void UpdateRemit__FP5REMITf(REMIT *remit, float dt)
 {

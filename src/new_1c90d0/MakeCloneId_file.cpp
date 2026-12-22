@@ -556,7 +556,104 @@ done:
     return grade;
 }
 
-INCLUDE_ASM(0X1CAA60);
+extern "C" void CFramePtr_Assign(void *pbasic, CFrame *pframe);
+
+extern "C" void CFrame_RemoveParent(CFrame *pframe, CFrame *pframeParent);
+
+extern "C" int FIsBasicDerivedFrom(void *pbasic, int cid);
+
+extern "C" int IcloneFromLease(CLONEPOOL *ppool, CLONELEASE *please);
+
+extern "C" void InvertMatrix4Affine(MATRIX4 *pmatInverse, void *pmat);
+
+extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);
+
+extern "C" QW g_2a2dd0;
+
+static inline void SetIdentity(float *mat)
+{
+    memset(mat, 0, 0x40);
+    mat[15] = 1.0f;
+    mat[10] = 1.0f;
+    mat[5] = 1.0f;
+    mat[0] = 1.0f;
+}
+
+// The word an option was applied to is cleared in both arms (one store after the join
+// gives the same code with the pool and the option's offset in each other's register).
+extern "C" void ReleaseLease(CLONEPOOL *ppool, CLONELEASE *please)
+{
+    MATRIX4 mat;
+    MATRIX4 matInverse;
+    LO *ploPool;
+    int iplo;
+    CLONELEASE *pleaseWalk = ppool->head;
+    if (pleaseWalk != 0) {
+        CLONELEASE **pplease = &pleaseWalk->next;
+        if (pleaseWalk == please) {
+            ppool->head = please->next;
+            please->next = 0;
+        } else {
+            for (;;) {
+                pleaseWalk = pleaseWalk->next;
+                if (pleaseWalk == 0)
+                    break;
+                if (pleaseWalk == please) {
+                    *pplease = please->next;
+                    please->next = 0;
+                    break;
+                }
+                pplease = &pleaseWalk->next;
+            }
+        }
+    }
+    please->ppool = 0;
+    ploPool = ppool;
+    InvertMatrix4Affine(&matInverse, please->mat);
+    mat = matInverse;
+    SetIdentity(please->mat);
+    int iclone = IcloneFromLease(ppool, please);
+    for (iplo = 0; iplo < ppool->set->cpalo; iplo++) {
+        LO *plo = ppool->set->apalo[iclone * ppool->set->cpalo + iplo];
+        for (int ioption = 0; ioption < ppool->coption; ioption++) {
+            CLONEOPTION *poption = &ppool->aoption[ioption];
+            if (poption->kind != 5) {
+                CFrame *pframe = poption->pframe;
+                if (pframe != 0 && ppool->fixed == 0) {
+                    LO *ploFound = poption->plo;
+                    if (pframe->cpframeParent != 0) {
+                        CFramePtr_Assign(ploFound, pframe->apframeParent[0]);
+                        CFrame_RemoveParent(pframe, ploFound->pframe);
+                    } else
+                        CFramePtr_Assign(ploFound, 0);
+                    poption->plo = 0;
+                } else
+                    poption->plo = 0;
+            }
+        }
+        plo->Slot27(ppool);
+        LO **args[1];
+        args[0] = &plo;
+        ppool->HandleSpliceEvent(0xF, 0, 1, (sptr)args, 0);
+        args[0] = &ploPool;
+        plo->HandleSpliceEvent(0xF, 0, 1, (sptr)args, 0);
+        plo->Remove();
+        plo->Slot37(&mat);
+        func_001A58D0(plo, 0, 0);
+        if (FIsBasicDerivedFrom(plo, 0x30)) {
+            CLONEMAT *pclonemat = &ppool->set->amat[iplo];
+            SO *pso = (SO *)plo;
+            if (pso->pxfLinear != 0) {
+                pso->TranslateToPos(*(QW *)&pclonemat->pos);
+                pso->Slot35(g_2a2dd0);
+            }
+            if (pso->pxfAngular != 0) {
+                pso->Slot30(pclonemat->row);
+                pso->Slot36(g_2a2dd0);
+            }
+        }
+    }
+}
 
 extern "C" int NGradeLease_1CADE0(CLONEPOOL *, CLONELEASE *);
 

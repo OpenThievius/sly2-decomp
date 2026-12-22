@@ -5,11 +5,14 @@
 #include "so.h"
 #include "sly2.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 
 #include "alloc.h"
 #include "ploarray.h"
-
+#include "bis.h"
+#include "job.h"
+#include "lo.h"
+#include "sw.h"
+#include "swfind.h"
 
 extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
 
@@ -90,7 +93,99 @@ extern "C" int func_0013FAD0(int count, short *ids)
     return 1;
 }
 
-INCLUDE_ASM(0X13FB40);
+/* The sink for the objects of a clone (vtable 0x2CBE38, slot 1 0x13FA30): a flag and the clone id. */
+class CCloneSink : public CPloSink {
+public:
+    int grf;
+    int cloneid;
+    CCloneSink() { grf = -1; cloneid = -1; }
+    virtual void Append(int cplo, LO **aplo);
+};
+
+extern "C" int FIsCidDerivedFrom(int cid, int cidBase);
+
+extern "C" int MakeCloneId(int iwl, int n);
+
+extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *pscope, int c, int *acloneid);
+
+extern "C" LO *PloNew(int cid, LO *ploParent, int oid, int isplice);
+
+extern "C" int func_0013FAD0(int c, short *aid);
+
+extern "C" void func_001C9B08(SW *psw, LO *ploParent, int cid, int oid, int isplice, CBinaryInputStream *pbis, CPloSink *psink);
+
+extern "C" SW B_003DD490;
+
+extern "C" void LoadSwObjectsFromBrx(LO *ploParent, CBinaryInputStream *pbis, CPloSink *psinkParent)
+{
+    CCloneSink sinkClone;
+    short aid[0x80];
+    int c = pbis->S16Read();
+    for (int i = 0; i < c; i++) {
+        int kind = pbis->S8Read();
+        switch (kind) {
+        case -2:
+        case -1:
+        case 0:
+            break;
+        default:
+            CBinaryInputStream_Read_thunk(pbis, kind * 2, aid);
+            break;
+        }
+        CPloSink *psink = psinkParent;
+        int cid = pbis->S16Read();
+        int oid = pbis->S32Read();
+        int isplice = pbis->S16Read();
+        int cb = pbis->S32Read();
+        switch (kind) {
+        case 0:
+            break;
+        case -2:
+        case -1: {
+            int cloneid = MakeCloneId(B_003DD490.field_0x3F10, -1);
+            SCOPE *pscope = PcnodeFindOrAddClonePath(B_003DD490.pscopeDefault, 1, &cloneid);
+            if (kind == -2) {
+                if (PloFindSwObject_thunk(&B_003DD490, 0x405, oid, 0))
+                    goto skip;
+                sinkClone.grf = 1;
+            } else {
+                if (PloFindSwObject(&B_003DD490, 0x805, oid, 0, pscope))
+                    goto skip;
+                sinkClone.grf = 0;
+            }
+            sinkClone.cloneid = cloneid;
+            psink = &sinkClone;
+            break;
+        }
+        default:
+            if (func_0013FAD0(kind, aid))
+                break;
+            if (cid == 0x84 || cid == 0x85) {
+                LO *plo = PloNew(cid, ploParent, oid, -1);
+                if (cid == 0x84)
+                    ((JOB *)plo)->disabled = 1;
+                else
+                    ((TASK *)plo)->field_0x50 = 1;
+                plo->LoadFromBrx(pbis);
+                if (psinkParent)
+                    psinkParent->Append(1, &plo);
+                continue;
+            }
+            goto skip;
+        }
+        if (FIsCidDerivedFrom(cid, 6)) {
+            func_001C9B08(&B_003DD490, ploParent, cid, oid, isplice, pbis, psink);
+        } else {
+            LO *plo = PloNew(cid, ploParent, oid, isplice);
+            plo->LoadFromBrx(pbis);
+            if (psink)
+                psink->Append(1, &plo);
+        }
+        continue;
+    skip:
+        CBinaryInputStream_Skip(pbis, cb);
+    }
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */

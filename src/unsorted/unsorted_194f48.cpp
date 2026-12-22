@@ -4,10 +4,11 @@
 #include "splicesizes.h"
 #include "sly2.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 #include "sw.h"
 #include "jt.h"
 #include "swfind.h"
+#include "emitter.h"
+#include "vu0inline.h"
 
 int func_00194F48(TGT *left, TGT *right)
 {
@@ -143,7 +144,73 @@ wrap:
     qsort(list, psw->ctgt, sizeof(TGT), (int (*)(const void *, const void *))func_00194F48);
 }
 
-INCLUDE_ASM(0X195368);
+union VU_SCALE { QW q; VECTOR v; };
+
+float GRandInRange(float, float);
+
+void OnEmitterValuesChanged(EMITTER *);
+
+void EmitBlips(EMITB *, EMITG *, int, VECTOR *, VECTOR *, float *, float *, VECTOR *, VECTOR *);
+
+static inline float GRandInLm(LM *plm) { return GRandInRange(plm->gMin, plm->gMax); }
+
+/* draws blips on every ranked target: each frame a number of them from the emitter's rate, at most ten, on a random point of the target
+   and moving along its normal */
+void EmitTargetSparkles(SW *psw, JT *pjt, int ctgt, TGT *atgt)
+{
+    EMITTER *pemitter = pjt->pemitterTarget;
+    if (pemitter == 0)
+        return;
+    if (pemitter->ensured)
+        OnEmitterValuesChanged(pemitter);
+    EMITV *pemitv = &pemitter->pemitb->emitv;
+    VECTOR apos[10];
+    VECTOR av[10];
+    float atCreated[10];
+    float atDestroy[10];
+    int cblip = 0;
+    for (int itgt = 0; itgt < ctgt; itgt++) {
+        TGT *ptgt = &atgt[itgt];
+        if (ptgt->iRank == -1)
+            continue;
+        float uBlips = pemitter->lmRate.gMax * g_2dded0[1];
+        float uRand = GRandInRange(0.0f, 1.0f);
+        int cblipNew = (int)uBlips;
+        if (uRand < uBlips - cblipNew)
+            cblipNew++;
+        while (--cblipNew >= 0) {
+            VECTOR pos;
+            VECTOR normal;
+            VECTOR v;
+            VU_SCALE scale;
+            ptgt->ptgtdef->GetPoint(ptgt->s, &pos, &normal);
+            scale.q = VectorFromFloat(GRandInLm((LM *)pemitv));
+            *(QW *)&v = VectorScaleX(*(QW *)&normal, scale.q);
+            float tNow = g_2dded0[0];
+            float tCreated = tNow - GRandInLm(&pemitv->fields.birth);
+            atCreated[cblip] = tCreated;
+            atDestroy[cblip] = tCreated + pemitv->fields.duration;
+            if (pemitv->fields.skip.gMin != pemitv->fields.skip.gMax) {
+                QW posStart = *(QW *)&pos;
+                scale.q = VectorFromFloat(GRandInLm(&pemitv->fields.skip));
+                *(QW *)&pos = ScaleAddX(posStart, *(QW *)&v, scale.q);
+            }
+            apos[cblip] = pos;
+            av[cblip] = v;
+            cblip++;
+            if ((unsigned)cblip >= 10)
+                goto LEmit;
+        }
+    }
+LEmit:
+    if (cblip > 0) {
+        EMITG emitg;
+        memset(&emitg, 0, sizeof(emitg));
+        emitg.plo = pemitter;
+        emitg.ppblipg = &pemitter->pblipg;
+        EmitBlips(pemitter->pemitb, &emitg, cblip, apos, av, atCreated, atDestroy, 0, 0);
+    }
+}
 
 extern "C" LO *PloSpawnTargetIndicator_195608(SW *, void *, TGT *);
 

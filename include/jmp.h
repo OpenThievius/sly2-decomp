@@ -12,13 +12,11 @@
    (SetJmpBodyState takes it; retail also stores it in JT words other code reads as an ASEGA *). Its class is not settled. */
 struct JMPASEGA { u8 unknown_0x0[0x28]; u64 grfo; u8 unknown_0x30[0x10C - 0x30]; s32 field_0x10C; u8 unknown_0x110[0x124 - 0x110]; s32 field_0x124; u8 unknown_0x128[0x17C - 0x128]; s32 kind; };
 
-struct EDGEHOST { u8 unknown_0x0[0xEC]; void *poxa; };
+struct GEOM;
 
-struct EDGESO { void *pxf; EDGEHOST *phost; };
+struct EDGEEND { struct GEOM *pgeom; u8 unknown_0x4[0xC]; QW pos; u8 unknown_0x20[0x20]; };
 
-struct EDGEEND { EDGESO *pso; u8 unknown_0x4[0xC]; QW pos; u8 unknown_0x20[0x20]; };
-
-struct EDGE { EDGEEND aend[2]; u8 unknown_0x80[0x9C - 0x80]; s32 field_0x9C; s32 field_0xA0; s32 field_0xA4; };
+struct EDGE { EDGEEND aend[2]; u8 unknown_0x80[0x9C - 0x80]; s32 field_0x9C; void *field_0xA0; void *field_0xA4; };
 
 
 struct LANDING { LO *plo; s32 field_0x4; s32 field_0x8; };
@@ -45,13 +43,13 @@ struct JMP {
     u8 unknown_0x34[0xC];
     /* 0x40 */ s32 field_0x40;
     u8 unknown_0x44[0xC8 - 0x44];
-    /* 0xC8 */ EDGESO *psoEdge;
+    /* 0xC8 */ struct GEOM *pgeomEdge; /* the shape whose edge the jump holds: UpdateJmpActive hands it to FCheckJtEdgeGrab */
     u8 unknown_0xCC[4];
     /* 0xD0 */ QW posEdge;
     /* 0xE0 */ QW dirEdge;
     /* 0xF0 */ QW vecF0;      /* InitJmp copies the constants at 0x2BF740 here */
-    /* 0x100 */ s32 field_0x100;
-    /* 0x104 */ s32 field_0x104;
+    /* 0x100 */ s32 field_0x100; /* what field_0x104 points at: 1 a vertex, 2 a face, 3 an edge (FCheckJtEdgeGrab) */
+    /* 0x104 */ void *field_0x104; /* that vertex, face or edge of pgeomEdge */
     /* 0x108 */ f32 field_0x108; /* InitJmp sets -60.0 */
     /* 0x10C */ f32 field_0x10C; /* -50.0 */
     /* 0x110 */ f32 field_0x110; /* 75.0 */

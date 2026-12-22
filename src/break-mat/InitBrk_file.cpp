@@ -8,7 +8,6 @@
 #include "sw.h"
 #include "so.h"
 #include "brk.h"
-#include "include_asm.h"
 #include "xf.h"
 #include "rows3.h"
 #include "po.h"
@@ -18,6 +17,10 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "clock.h"
+#include "alloc.h"
+#include "geom.h"
+#include "lsg.h"
+#include "amb.h"
 
 extern "C" s32 InitSo();
 
@@ -169,7 +172,180 @@ void UpdateSwXaList(SW *sw, XA **first)
     FreeSwXaList(&B_003DD490, freeList);
 }
 
-INCLUDE_ASM(0X228E50);
+/* the object the water tells about each splash (WATER_228E50::plsnr), slot 51 */
+struct WATERLISTENER : LO {
+    virtual void Slot49();
+    virtual void Slot50();
+    virtual void Splash(void *pmsg);
+};
+
+struct WATER_228E50 : SO {
+    /* 0x150 */ XA *pxaFirst;
+    u8 unknown_0x154[0x170 - 0x154];
+    /* 0x170 */ WATERLISTENER *plsnr; /* null when nothing listens to splashes */
+};
+
+/* class 0x33 (FIsBasicDerivedFrom): floats at a height of its own */
+struct SO51 : SO {
+    u8 unknown_0x150[0x208 - 0x150];
+    /* 0x208 */ s32 fFloor;      /* the height is held above zFloor */
+    u8 unknown_0x20C[0x238 - 0x20C];
+    /* 0x238 */ f32 zFloor;
+    u8 unknown_0x23C[0x248 - 0x23C];
+    /* 0x248 */ f32 zWater;      /* added to the object's own height */
+};
+
+struct SPLASH { int msgid; int unk4; f32 u; int unkC; QW dir; QW pos; QW unk30; };
+
+struct XAMSG { WATER_228E50 *pwater; SO *pso; };
+
+union VU_VECTOR { QW q; VECTOR v; };
+
+extern "C" void UpdateSo(SO *);
+
+extern "C" void *CStackFrame_Construct(void *);
+
+extern "C" void CStackFrame_Destructor(void *, int);
+
+extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+
+extern "C" int CpartCollectAlo(SO *, int (*)(void *, void *), void *, void *);
+
+extern "C" int func_00229D60(void *, void *);
+
+extern "C" int GetSoNoXpsAll(SO *);
+
+extern "C" int FXfKindDynamic(int);
+
+extern "C" float UGetWaterSubmerged(WATER_228C18 *pwater, SO *pso, VECTOR *pposSurface, VECTOR *pnormal);
+
+extern "C" int FIsBasicDerivedFrom(SO *, int);
+
+extern "C" int ClsgClipEdgeToObjects(QW, QW, int, void *, int, LSG *);
+
+extern "C" AMB *NewEmitter(int);
+
+extern "C" void SetEmitterUnpositioned(AMB *, LO *);
+
+extern "C" void SetAmbRange(AMB *, float, float);
+
+extern "C" void SetAmbVolume(AMB *, float);
+
+extern "C" void UpdateSwXaList__FP2SWPP2XA(WATER_228E50 *, XA **);
+
+extern "C" SW B_003DD490;
+
+extern "C" QW g_2a2dc0;
+
+extern "C" QW g_2a2dd0;
+
+extern "C" XA *PxaAllocSw(SW *);
+
+struct CStackFrame {
+    char unknown_0x0[0x10];
+    CStackFrame() { CStackFrame_Construct(this); }
+    ~CStackFrame() { CStackFrame_Destructor(this, 2); }
+};
+
+static inline void *PvAllocStack(int cb)
+{
+    ALLOCREQ req;
+    req.cb = cb;
+    req.cbAlign = 0x10;
+    return PvAllocStackImpl__Fi(&req);
+}
+
+static inline float GMin(float a, float b)
+{
+    return a > b ? b : a;
+}
+
+extern "C" void UpdateWater(WATER_228E50 *pwater, float dt)
+{
+    UpdateSo(pwater);
+    if (pwater->cgeom == 0)
+        return;
+    XA *pxa;
+    for (pxa = pwater->pxaFirst; pxa != 0; pxa = pxa->next)
+        pxa->so->grfso |= 0x80000000UL;
+    CStackFrame frame;
+    void **apart = (void **)PvAllocStack(pwater->cgeom << 2);
+    int cpart = CpartCollectAlo(pwater, func_00229D60, 0, apart);
+    for (OX *pox = pwater->poxa->first; pox != 0; pox = pox->next) {
+        SO *pso = pox->pso;
+        if (pso->pphys == 0)
+            continue;
+        if (pso->pphys->field_0xD4 < 0.0001f)
+            continue;
+        if (GetSoNoXpsAll(pso) != 0)
+            continue;
+        if (FXfKindDynamic(pso->pxfLinear->kind) == 0)
+            continue;
+        if (UGetWaterSubmerged((WATER_228C18 *)pwater, pso, 0, 0) == 0.0f)
+            continue;
+        u64 grfso = pso->grfso | 0x100000000UL;
+        pso->grfso = grfso;
+        if (grfso & 0x80000000UL)
+            continue;
+        pxa = PxaAllocSw(&B_003DD490);
+        pxa->pwater = (WATER *)pwater;
+        pxa->so = pso;
+        pxa->next = pwater->pxaFirst;
+        pwater->pxaFirst = pxa;
+        if (pwater->plsnr == 0)
+            continue;
+        VU_VECTOR vel;
+        vel.q = pso->GetVelocityVec();
+        if (vel.v.z < -100.0f) {
+            for (int igeom = 0; igeom < pso->cgeom; igeom++) {
+                GEOM *pgeom = &pso->ageom[igeom];
+                if (pgeom->grf & 0x5000000000000UL)
+                    continue;
+                VU_VECTOR posA;
+                VU_VECTOR posB;
+                LSG alsg[16];
+                VU_VECTOR offset;
+                offset.q = g_2a2dd0;
+                posA.q = VectorSub(pgeom->matWorld.row[3], offset.q);
+                posB.q = VectorSub(pgeom->pxf->matWorld.row[3], offset.q);
+                float dz;
+                if (FIsBasicDerivedFrom(pso, 0x33) != 0)
+                    dz = ((SO51 *)pso)->zWater;
+                else
+                    dz = pso->poxa->aMin[2] - pgeom->pxf->matWorld.mat[3][2];
+                posA.v.z += dz;
+                posB.v.z += dz;
+                if (ClsgClipEdgeToObjects(posA.q, posB.q, cpart, apart, 0x10, alsg) <= 0)
+                    continue;
+                float vol = GMin(-vel.v.z, 600.0f) * 0.0016666667f;
+                OXA *poxa = pso->poxa;
+                float size = ((poxa->aMax[0] - poxa->aMin[0]) + (poxa->aMax[1] - poxa->aMin[1])) * 0.5f;
+                AMB *pamb = NewEmitter(0x13);
+                SetEmitterUnpositioned(pamb, pso);
+                SetAmbRange(pamb, 100.0f, 1000.0f);
+                SetAmbVolume(pamb, vol);
+                SPLASH splash;
+                memset(&splash, 0, sizeof(splash));
+                splash.msgid = 0xE;
+                splash.pos = VectorAdd(alsg[0].apos[0], offset.q);
+                splash.u = size * vol;
+                splash.dir = g_2a2dc0;
+                pwater->plsnr->Splash(&splash);
+            }
+        }
+    }
+    for (pxa = pwater->pxaFirst; pxa != 0; pxa = pxa->next) {
+        SO *pso = pxa->so;
+        u64 grfso = pso->grfso;
+        if (((int)(grfso >> 31) & 1) == ((int)(grfso >> 32) & 1))
+            continue;
+        XAMSG msg;
+        msg.pwater = pwater;
+        msg.pso = pso;
+        pso->PostMessage((pso->grfso & 0x80000000UL) ? 5 : 4, &msg);
+    }
+    UpdateSwXaList__FP2SWPP2XA(pwater, &pwater->pxaFirst);
+}
 
 void AddWaterExternalAccelerations(void *water, XA *xa, float dt)
 {
@@ -231,7 +407,59 @@ extern "C" void HandleWaterMessage(WATER *pwater, int msgid, void *pvMessage)
     HandleLoMessage(pwater, msgid, pvMessage);
 }
 
-INCLUDE_ASM(0X229468);
+extern "C" QW PosLoWorld(LO *);
+
+extern "C" int FFloatsNear__Ffff(float, float, float);
+
+static inline int Near_229468(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
+
+extern "C" float UGetWaterSubmerged(WATER_228C18 *pwater, SO *pso, VECTOR *pposSurface, VECTOR *pnormal)
+{
+    VU_VECTOR apos[2];
+    char frame[0x10];
+
+    apos[0].q = apos[1].q = PosLoWorld(pso);
+    if (FIsBasicDerivedFrom(pso, 0x33)) {
+        float z = apos[0].v.z + ((SO51 *)pso)->zWater;
+        apos[0].v.z = z;
+        if (((SO51 *)pso)->fFloor != 0) {
+            float floor = ((SO51 *)pso)->zFloor;
+            apos[0].v.z = z > floor ? z : floor;
+        }
+    } else {
+        apos[0].v.z = pso->poxa->aMin[2];
+    }
+    apos[1].v.z = pso->poxa->aMax[2];
+    CStackFrame_Construct(frame);
+    void *apart = PvAllocStack(pwater->cgeom << 2);
+    LSG alsg[0x10];
+    int cpart = CpartCollectAlo(pwater, func_00229D60, 0, apart);
+    if (!ClsgClipEdgeToObjects(apos[0].q, apos[1].q, cpart, apart, 0x10, alsg)) {
+        if (pnormal)
+            *(QW *)pnormal = g_2a2dc0;
+        CStackFrame_Destructor(frame, 2);
+        return 0.0f;
+    }
+    if (pposSurface)
+        *(QW *)pposSurface = alsg[0].apos[1];
+    if (pnormal) {
+        QW normal = alsg[0].anormal[1];
+        *(QW *)pnormal = normal;
+        QW zero = g_2a2dd0;
+        int fZero = 0;
+        if (Near_229468(LaneX(zero), LaneX(normal))) {
+            if (Near_229468(LaneYInGeneralRegister(zero), LaneYInGeneralRegister(normal))) {
+                fZero = Near_229468(LaneZInGeneralRegister(zero), LaneZInGeneralRegister(normal)) != 0;
+            }
+        }
+        if (fZero)
+            *(QW *)pnormal = g_2a2dc0;
+    }
+    float tEntry = alsg[0].as[0];
+    float result = alsg[0].as[1] - tEntry;
+    CStackFrame_Destructor(frame, 2);
+    return result;
+}
 
 extern "C" {
 s32 UpdateSoBounds();                           /* extern */
@@ -244,8 +472,8 @@ void UpdateSoBounds_thunk(void) {
 extern "C" {
 s32 PvAllocSlotheapImpl(SLOTHEAP *);            /* extern */
 
-void PxaAllocSw(SW *psw) {
-    PvAllocSlotheapImpl(&psw->slotheapXa);
+XA *PxaAllocSw(SW *psw) {
+    return (XA *)PvAllocSlotheapImpl(&psw->slotheapXa);
 }
 }
 
@@ -358,7 +586,6 @@ extern "C" QW g_2a2dd0;
 extern "C" CLQ D_002C4470;
 
 extern "C" CLQ D_002C4480;
-
 
 static inline int Near(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
 

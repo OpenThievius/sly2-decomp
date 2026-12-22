@@ -10,12 +10,10 @@
 0x136118  # 73 > 49
 0x138BA0  # 88 > 59
 0x139DC0  # 188 > 186
-0x13FB40  # 30 > 26
 0x143410  # 78 > 63
 0x145DB0  # 139 > 137
 0x1462A8  # 139 > 137
 0x152C58  # 76 > 46
-0x16E438  # 4 > 2
 0x180668  # 394 > 392
 0x1938C0  # 61 > 40
 0x1A93C8  # 459 > 445
@@ -39,5 +37,4 @@
 0x121938  # frame 0xC0 > 0
 0x1BC050  # whole file mpeg-memcard/Obstacle_Init_file.cpp: its one flag set (proved with 0X1BDA00)
 0x1B8988  # 34 > 0 (loop-exit constant kept in a register)
-0x137A30  # whole file blend/FillBlAmrsg_file.cpp: its one flag set (proved with 0X138BA0)
 0x1E0290  # whole file stepguard-jsg/AddJsgContext_file.cpp: its one flag set (proved with 0X1E57A0)

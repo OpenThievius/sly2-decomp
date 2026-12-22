@@ -63,7 +63,8 @@ struct SO : LO {
     /* 0xE8 */ struct PHYS *pphys;     /* include/phys.h; FIsSoLocked, ProjectSoTransform, TranslateSoToPos, UpdateSo and others */
     /* 0xEC */ struct OXA *poxa;       /* GetSoNoXpsAll, FFilterSensorSight, RecalcSoLocked and others; func_001F7410 and
                                        func_001F7950 read the same object (+0x6C) as PHYS */
-    u8 unknown_0xF0[0x20];
+    /* 0xF0 */ QW dposPending;     /* func_001FA528 (slot 67 of the classes that have it): added to pxfLinear's position, then cleared */
+    /* 0x100 */ QW drotPending;    /* the same: a rotation vector (axis times radians), applied to pxfAngular's matrix, then cleared */
     /* 0x110 */ u8 ainteract[0x1A];    /* GrficFromAlo (reads one byte per take bit), SetAloInteract (writes it): two readers agree */
     u8 unknown_0x12A[0x2];
     /* 0x12C */ f32 uFade;             /* UpdateSo, InitFragile */

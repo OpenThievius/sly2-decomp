@@ -6,6 +6,7 @@
 #ifndef SLY2_HITFX_H
 #define SLY2_HITFX_H
 #include "types.h"
+#include "lm.h"
 #ifdef __cplusplus
 #include "lo.h"
 #endif
@@ -20,7 +21,8 @@ struct HITFXDEF {
 #endif
     /* 0x50 */ s32 fSense;      /* InitSwHitFxParms sets 0 or 1; func_001CBEE0 (the guard class's slot-89 override) widens the range only while it is 0 */
     /* 0x54 */ f32 strength;    /* InitSwHitFxParms sets it for four definitions; func_001CBEE0 doubles it with the range and restores it */
-    u8 unknown_0x58[0x8];
+    /* 0x58 */ struct LM lmHeight; /* FHitFxSensorReaches: how far below or above a sensor (HITFXSENSOR) the effect may play, with strength as
+                                   its reach in the xy plane */
     /* 0x60 */ f32 duration;    /* HitFx_CheckExpiry (below 0: never expires), HitFx_GIntensity; InitSwHitFxParms sets it */
 };
 

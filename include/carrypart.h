@@ -6,16 +6,34 @@
 #ifndef SLY2_CARRYPART_H
 #define SLY2_CARRYPART_H
 #include "types.h"
+#include "sly2.h"
 
 struct LO;
 struct SO;
 struct JT;
+struct ASEG;
+struct CRV;
+struct XF;
+
+/* one of the two animations the part blends: its weight, the animation and the curves the hand follows at its start and end (func_001CC5E8) */
+struct CARRYBLEND {
+    /* 0x0 */ f32 g;
+    /* 0x4 */ struct ASEG *paseg;
+    u8 unknown_0x8[0x4];
+    /* 0xC */ struct CRV *pcrvStart;
+    /* 0x10 */ struct CRV *pcrvEnd;
+};
 
 struct CARRYPART {
     /* 0x0 */ struct JT *pjt;   /* Carry_Attach (the carry part's method): the player it hangs on */
-    u8 unknown_0x4[0x30];
+    /* 0x4 */ void *ppasega;          /* func_001CC5E8 stores its third argument */
+    /* 0x8 */ struct CARRYBLEND ablend[2]; /* func_001CC5E8 */
+    /* 0x30 */ void *pasegbl;         /* func_001CC5E8 passes its address to EnsureAsegBlendDynamic */
     /* 0x34 */ struct LO *source; /* Carry_Attach: the object whose slot 32 gives the transform the carried object is parented to */
-    u8 unknown_0x38[0x4C];
+    /* 0x38 */ struct XF *pxfSource;  /* func_001CC5E8: the first transform above source's with six degrees of freedom */
+    u8 unknown_0x3C[0x4];
+    /* 0x40 */ struct MATRIX4 matBase; /* func_001CC5E8: source's transform in pxfSource */
+    u8 unknown_0x80[0x4];
     /* 0x84 */ struct LO *plo;  /* func_001CC9A8: func_001A5BF0 resolves it to its owning SO */
     u8 unknown_0x88[0x8];
     /* 0x90 */ s32 field_0x90;  /* Carry_Init sets -1 */

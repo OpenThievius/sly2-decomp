@@ -219,13 +219,153 @@ INCLUDE_ASM(0X1F9C48);
 
 INCLUDE_ASM(0X1F9E70);
 
-INCLUDE_ASM(0X1FA328);
+extern "C" void WakeXf(SO *, XF *);
 
-INCLUDE_ASM(0X1FA528);
+extern "C" QW ConvertXfVec(XF *, XF *, QW);
+
+extern "C" void func_001F4BF8(SO *);
+
+static inline int Near(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
+
+static inline int Near3(QW p, QW q)
+{
+    return Near(LaneX(p), LaneX(q)) && Near(LaneYInGeneralRegister(p), LaneYInGeneralRegister(q)) &&
+           Near(LaneZInGeneralRegister(p), LaneZInGeneralRegister(q));
+}
+
+extern "C" void func_001FA328(SO *pso)
+{
+    if (pso->pphys != 0) {
+        if (!Near3(g_2a2dd0, pso->dposPending)) {
+            XF *pxf = pso->pxfLinear;
+            VECTOR *pdv = (VECTOR *)&pso->dposPending;
+            WakeXf(pso, pxf);
+            QW dv = VectorFromQuad(ConvertXfVec(0, pxf->pxfParent, *(QW *)pdv));
+            pdv->z = 0;
+            pdv->y = 0;
+            pdv->x = 0;
+            pxf->vel = VectorAdd(pxf->vel, dv);
+            func_001F4BF8(pso);
+        }
+        if (!Near3(g_2a2dd0, pso->drotPending)) {
+            XF *pxf = pso->pxfAngular;
+            VECTOR *pdv = (VECTOR *)&pso->drotPending;
+            WakeXf(pso, pxf);
+            QW dv = VectorFromQuad(ConvertXfVec(0, pxf->pxfParent, *(QW *)pdv));
+            pdv->z = 0;
+            pdv->y = 0;
+            pdv->x = 0;
+            pxf->vel = VectorAdd(pxf->vel, dv);
+            func_001F4BF8(pso);
+        }
+    }
+}
+
+extern SW B_003DD490;
+
+extern "C" MATRIX3Q LoadRotateMatrix(QW);
+
+extern "C" void WakeXf(SO *, XF *);
+
+extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
+
+extern "C" void func_001F4BF8(SO *);
+
+static inline int FSameXyz(QW first, QW second)
+{
+    int same = 0;
+    if (FFloatsNear__Ffff(LaneX(first), LaneX(second), 0.0001f)
+        && FFloatsNear__Ffff(LaneYInGeneralRegister(first), LaneYInGeneralRegister(second), 0.0001f))
+        same = FFloatsNear__Ffff(LaneZInGeneralRegister(first), LaneZInGeneralRegister(second), 0.0001f) != 0;
+    return same;
+}
+
+static inline void StampXf(SW *psw, XF *pxf)
+{
+    pxf->generation = ++psw->generation;
+}
+
+/* applies the displacement and the rotation waiting on the object to its transforms, then clears them */
+extern "C" void func_001FA528(SO *pso)
+{
+    int changed = 0;
+    if (pso->pphys == 0)
+        return;
+    if (!FSameXyz(g_2a2dd0, pso->dposPending)) {
+        XF *pxf = pso->pxfLinear;
+        VECTOR *pdpos = (VECTOR *)&pso->dposPending;
+        changed = 1;
+        WakeXf(pso, pxf);
+        QW moved = ConvertXfVec(0, pxf->pxfParent, pso->dposPending);
+        pdpos->z = 0.0f;
+        pdpos->y = 0.0f;
+        pdpos->x = 0.0f;
+        __as__6VECTORG9VU_VECTOR(&pxf->mat.row[3], VectorAdd(pxf->mat.row[3], moved));
+        pxf->mat.mat[3][3] = 1.0f;
+        StampXf(&B_003DD490, pxf);
+    }
+    if (!FSameXyz(g_2a2dd0, pso->drotPending)) {
+        XF *pxf = pso->pxfAngular;
+        VECTOR *pdrot = (VECTOR *)&pso->drotPending;
+        changed = 1;
+        WakeXf(pso, pxf);
+        QW moved = ConvertXfVec(0, pxf->pxfParent, pso->drotPending);
+        pdrot->z = 0.0f;
+        pdrot->y = 0.0f;
+        pdrot->x = 0.0f;
+        MATRIX3Q *pmat = (MATRIX3Q *)&pxf->mat;
+        /* retail keeps each turned row in three matrices (the product, the copy returned and the one assigned): only `combined` is read */
+        MATRIX3Q combined;
+        MATRIX3Q product;
+        MATRIX3Q rotation = LoadRotateMatrix(moved);
+        MATRIX3Q result;
+        QW row0 = TransformVectorRowsFirst(pmat->row[0], rotation.row[0], rotation.row[1], rotation.row[2]);
+        product.row[0] = row0;
+        result.row[0] = row0;
+        QW row1 = TransformVectorRowsFirst(pmat->row[1], rotation.row[0], rotation.row[1], rotation.row[2]);
+        product.row[1] = row1;
+        result.row[1] = row1;
+        QW row2 = TransformVectorRowsFirst(pmat->row[2], rotation.row[0], rotation.row[1], rotation.row[2]);
+        combined.row[1] = row1;
+        combined.row[2] = row2;
+        product.row[2] = row2;
+        result.row[2] = row2;
+        combined.row[0] = row0;
+        *pmat = combined;
+        pxf->mat.mat[1][3] = 0.0f;
+        pxf->mat.mat[2][3] = 0.0f;
+        pxf->mat.mat[0][3] = 0.0f;
+        StampXf(&B_003DD490, pxf);
+    }
+    if (changed != 0) {
+        pso->UpdateXfWorldHierarchy();
+        func_001F4BF8(pso);
+    }
+}
 
 INCLUDE_ASM(0X1FA810);
 
-INCLUDE_ASM(0X1FA970);
+/* a constraint on a vector: ct 1 removes the part along `normal`, 2 keeps only that part, 3 removes all of it */
+struct CONSTR {
+    /* 0x00 */ QW normal;
+    /* 0x10 */ int ct;
+};
+
+extern "C" QW ApplyConstr(CONSTR *pconstr, QW v)
+{
+    switch (pconstr->ct) {
+    case 3:
+        v = VectorZero();
+        break;
+    case 2:
+        v = VectorScaleX(pconstr->normal, DotProduct(v, pconstr->normal));
+        break;
+    case 1:
+        v = VectorSub(v, VectorScaleX(pconstr->normal, DotProduct(v, pconstr->normal)));
+        break;
+    }
+    return v;
+}
 
 QW DvFromImpulse(SO *so, QW impulse)
 {
@@ -257,9 +397,13 @@ QW DwFromTorque(SO *pso, QW torque)
     return ApplyConstrLocal(&pso->pphys->cnstrTorque, pso->pxfAngular, world);
 }
 
-INCLUDE_ASM(0X1FAB48);
-
-extern "C" QW ConvertXfVec(int, XF *, QW);
+/* the velocity of the point `pos` of a body that moves at avel[0] and turns at avel[1] about its angular transform's position */
+extern "C" QW VecVelocityAtPos(SO *pso, QW *avel, QW pos)
+{
+    QW offset = VectorSub(pos, pso->pxfAngular->matWorld.row[3]);
+    QW turning = CrossProduct(avel[1], offset);
+    return VectorAdd(avel[0], turning);
+}
 
 QW DvFromImpulse(SO *, QW);
 
@@ -314,25 +458,16 @@ void AdjustSoXpVelocity(SO *pso, int, XPARG *pxp, int, int ixpd)
     }
 }
 
-union VECQW {
-    s128 quadword;
-    struct {
-        s32 x;
-        s32 y;
-        s32 z;
-    };
-};
-
-extern "C" s128 VecVelocityAtPos(SO *, s32, s32);
-
-extern "C" void func_001FADD0(SO *so, s32 posA, s32 posB, VECQW *result) {
-    if (so->pphys == 0) {
-        result->z = 0;
-        result->y = 0;
-        result->x = 0;
+/* slot 69 of the classes that take it: the velocity at `pos` of an object that has physics, else zero */
+extern "C" void func_001FADD0(SO *pso, QW *avel, QW pos, VECTOR *pvelocity)
+{
+    if (pso->pphys == 0) {
+        pvelocity->z = 0.0f;
+        pvelocity->y = 0.0f;
+        pvelocity->x = 0.0f;
         return;
     }
-    result->quadword = VecVelocityAtPos(so, posA, posB);
+    *(QW *)pvelocity = VecVelocityAtPos(pso, avel, pos);
 }
 
 extern "C" {

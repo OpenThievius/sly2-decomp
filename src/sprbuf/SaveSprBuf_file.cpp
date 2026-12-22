@@ -7,12 +7,9 @@
 #include "splicesizes.h"
 #include "sly2.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 #include "dmachannel.h"
 #include "ee.h"
 #include "dmachans.h"
-
-INCLUDE_ASM(0X201620);
 
 struct SPRBUFENTRY { int cb; unsigned pvSpr; };
 
@@ -22,6 +19,57 @@ extern "C" SPRBUF B_003DD2C0[2];
 
 extern "C" int g_2c3c5c;
 
+extern "C" void func_002417F0(DMACHANNEL *, int, int);
+
+extern "C" void func_00241728(DMACHANNEL *, void *);
+
+/* Loads the other scratchpad buffer from (byte count, source) pairs that end at a zero count: one ref tag per chunk with a source,
+   each chunk 0x10 bytes past the last one's end (SaveSprBuf puts its tag there). */
+extern "C" void LoadSprBuf__Fie(int cb, ...)
+{
+    SPRBUF *psprbuf = &B_003DD2C0[1 - g_2c3c5c];
+    int centry = 0;
+    unsigned pvSpr = psprbuf->pvSpr;
+    if (psprbuf->sprbs == 3)
+        func_002417F0(g_2de59c, 0, 0);
+    psprbuf->sprbs = 1;
+    char *argp = (char *)__builtin_next_arg(cb) - 48;
+    unsigned pvSource = *(unsigned *)(argp - 8);
+    while (cb != 0) {
+        cb = (cb + 0xF) & ~0xF;
+        argp += 8;
+        int cbNext = *(int *)(argp - 8);
+        pvSpr = pvSpr + 0x10;
+        psprbuf->aentry[centry].pvSpr = pvSpr;
+        psprbuf->aentry[centry].cb = cb;
+        pvSpr = pvSpr + cb;
+        argp += 8;
+        unsigned pvSourceNext = *(unsigned *)(argp - 8);
+        if (pvSource != 0) {
+            u64 *ptag = (u64 *)(centry * 16 + psprbuf->pdmatag);
+            u64 cqw = cb >> 4;
+            u64 tag = (u64)DMA_ADDRESS(pvSource) << 32;
+            if (pvSourceNext != 0) {
+                tag |= 0x30000000UL;
+                *ptag = cqw | tag;
+            } else {
+                *ptag = cqw | tag;
+            }
+        }
+        centry = centry + 1;
+        pvSource = pvSourceNext;
+        cb = cbNext;
+    }
+    psprbuf->centry = centry;
+    DMACHANNEL *channel = g_2de5a0;
+    channel->control = channel->control | 0x40;
+    channel->scratchAddress = EE_PHYSICAL(psprbuf->pvSpr) | 0x80000000;
+    func_00241728(channel, (void *)EE_PHYSICAL(psprbuf->pdmatag));
+}
+
+extern "C" SPRBUF B_003DD2C0[2];
+
+extern "C" int g_2c3c5c;
 
 extern "C" void func_002417F0(DMACHANNEL *, int, int);
 
@@ -76,7 +124,6 @@ struct Slot_201998 { u8 unknown_0x0[0x4C]; int mode; };
 extern "C" void func_002417F0_201998(DMACHANNEL *, int, int);
 
 extern "C" Slot_201998 B_003DD2C0_201998[];
-
 
 extern "C" void func_00201998(void)
 {

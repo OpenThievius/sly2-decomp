@@ -25,6 +25,8 @@ struct SAA : BASIC {
     /* 0x30 */ SAA *owner;         /* func_001ED7A8 sets it; InitSaa appends the node to the list only when it has none; UpdateSaas and PsaaFromOid test it */
     /* 0x34 */ SL sl;              /* InitSaa: InitSl(.., 0x10), the node's pending unpacks */
     /* 0x40 */ SAA *next;          /* the link in B_003E159C's list (FlushSaaUnpacks, UpdateSaas, PsaaFromOid) */
-    u8 unknown_0x44[0xC];
+    /* 0x44 */ s32 cqwDma;         /* CloneGlobset: the quadwords of the DMA chain at pvDma */
+    /* 0x48 */ void *pvDma;        /* CloneGlobset clones it with the node */
+    u8 unknown_0x4C[0x4];
 };
 #endif

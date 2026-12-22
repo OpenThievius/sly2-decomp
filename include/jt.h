@@ -23,7 +23,7 @@ struct GADGETSTATE;
 struct SEQNODE;
 struct GADGETOBJ;
 struct JMPASEGA;
-struct EDGESO;
+struct GEOM;
 struct ACTVAL;
 struct TN;
 struct ASEG;
@@ -105,7 +105,7 @@ struct JT : STEP {
     u8 unknown_0x370[0xC];
     /* 0x37C */ struct LO *field_0x37C; /* InsertTargetCandidate excludes this object from the target list */
     u8 unknown_0x380[0x8];
-    /* 0x388 */ struct EDGESO *psoJmpEdge; /* JMP::psoEdge */
+    /* 0x388 */ struct GEOM *pgeomJmpEdge; /* JMP::pgeomEdge */
     u8 unknown_0x38C[0x4];
     /* 0x390 */ QW posJmpEdge; /* JMP::posEdge */
     /* 0x3A0 */ QW dirJmpEdge; /* JMP::dirEdge */
@@ -361,7 +361,7 @@ struct JT : STEP {
     u8 unknown_0x12E0[0x10];
     /* 0x12F0 */ s32 fGadgetsAllowed; /* InitJt sets 1; FAttachAllowsGadget, FJmpAllowsGadget test it */
     /* 0x12F4 */ s32 field_0x12F4; /* JT_RetainSmKinds (slot 83) counts up, JT_ReleaseSmKinds (84) down */
-    u8 unknown_0x12F8[0x4];
+    /* 0x12F8 */ struct EMITTER *pemitterTarget; /* EmitTargetSparkles: the emitter whose blips it draws on the targets in reach */
     /* 0x12FC */ s32 *pnPower; /* SetJtPower, which reads nPowerMax next to it */
     /* 0x1300 */ s32 nPowerMax; /* InitJt sets 100; SetJtPower */
     /* 0x1304 */ f32 field_0x1304; /* InitJt sets -60; SpendJtGadgetPower */
@@ -459,7 +459,7 @@ SLY2_OFFSET_CHECK(JT, pjtJmp, 0x2C0);
 SLY2_OFFSET_CHECK(JT, pasegaJmp, 0x2CC);
 SLY2_OFFSET_CHECK(JT, field_0x2E8, 0x2E8);
 SLY2_OFFSET_CHECK(JT, field_0x300, 0x300);
-SLY2_OFFSET_CHECK(JT, psoJmpEdge, 0x388);
+SLY2_OFFSET_CHECK(JT, pgeomJmpEdge, 0x388);
 SLY2_OFFSET_CHECK(JT, apasegJmpA, 0x3E0);
 SLY2_OFFSET_CHECK(JT, field_0x424, 0x424);
 SLY2_OFFSET_CHECK(JT, pactvalJmp, 0x4B0);

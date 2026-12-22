@@ -7,32 +7,45 @@
 #include "so.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#include "alloc.h"
+#include "glob.h"
+#include "ps2inline.h"
+#include "rgba.h"
+#include "vu0inline.h"
 
-struct Tail { float scale; int first; int second; };
-
+/* what one frame of a fragment's vertices writes: position, the vertex's place along the axis, two colours */
+struct FRAGMENTVERTEX { VECTOR pos; float uAxis; RGBA rgbaA; RGBA rgbaB; u8 unknown_0x1C[4]; };
+/* a vertex's texture coordinates, 6 bytes: func_0021C340 writes the first, the frame's angle in 4096ths */
+struct FRAGMENTUV { u16 angle __attribute__((packed)); u8 unknown_0x2[4]; } __attribute__((packed));
+/* one kept frame of the object, 0x50 bytes */
+struct FRAGMENTFRAME { f32 t; f32 alpha; f32 angle; u8 unknown_0xC[4]; MATRIX4 mat; };
+struct FRAGMENTGEOM { int cvertex; u8 unknown_0x4[8]; VECTOR *avertex; FRAGMENTUV *auv; RGBA *argbaB; RGBA *argbaA; FRAGMENTVERTEX *aout; };
+struct FRAGMENTNODE { GLOBREC *pglob; int cgeom; FRAGMENTGEOM *ageom; FRAGMENTNODE *next; };
 /* a fragile object: an SO that breaks apart (the arc-trail module's class, FRAGILE in retail's mangled InitFragile__FP7FRAGILE); the fields
-   are those its functions in this file read: InitFragile sets tail and field184, func_0021BBD0 tests hier, func_0021C0D8 reads cIdle and cRec */
+   are those its functions in this file read */
 struct FRAGILE : SO {
-    u8 unknown_0x150[0x8];
-    /* 0x158 */ s32 cIdle;
-    /* 0x15C */ void *hier;      /* func_0021BBD0 (reader: it passes the object to func_0021BC08 when it is set) */
-    u8 unknown_0x160[0x4];
-    /* 0x164 */ s32 cRec;
-    u8 unknown_0x168[0x8];
-    /* 0x170 */ struct Tail tail;  /* InitFragile (reader: one function) */
-    u8 unknown_0x17C[8];
-    /* 0x184 */ float field184;    /* InitFragile */
+    /* 0x150 */ f32 dtBreak;      /* func_0021BD18: how long the break lasts, or the time cframe frames take at 60 a second */
+    /* 0x154 */ s32 fKeep;        /* func_0021BD18: 0 sets bit 1 of the object's entry in the world's table */
+    /* 0x158 */ s32 cframe;       /* func_0021BD18, func_0021C0D8: the number of frames in aframe */
+    /* 0x15C */ FRAGMENTFRAME *aframe;     /* func_0021BD18 allocates it (0x50 bytes a frame); func_0021BBD0 (it passes the object to func_0021BC08 when it is set) */
+    /* 0x160 */ s32 iframeHead;   /* func_0021C340: the newest frame of the ring */
+    /* 0x164 */ s32 iframe;       /* func_0021C0D8: the object goes once it reaches cframe */
+    /* 0x168 */ f32 scale;        /* func_0021BD18: how far the vertices are stretched along axis */
+    u8 unknown_0x16C[0x4];
+    /* 0x170 */ VECTOR axis;      /* InitFragile (x), func_0021BD18 */
+    /* 0x180 */ s32 fAngle;       /* func_0021C340: write the angle into the texture coordinates */
+    /* 0x184 */ f32 field184;     /* InitFragile */
 };
 
 extern "C" void InitSo();
 
 void InitFragile(FRAGILE *fragile) {
-    struct Tail *tail;
+    VECTOR *paxis;
     InitSo();
-    tail = &fragile->tail;
-    fragile->tail.scale = 1.0f;
-    tail->first = 0;
-    tail->second = 0;
+    paxis = &fragile->axis;
+    fragile->axis.x = 1.0f;
+    paxis->y = 0.0f;
+    paxis->z = 0.0f;
     fragile->field184 = 100.0f;
 }
 
@@ -43,15 +56,89 @@ extern "C" void func_0021BC08(FRAGILE *);
 void func_0021BBD0(FRAGILE *so)
 {
     AddSoLoHierarchy(so);
-    if (so->hier) func_0021BC08(so);
+    if (so->aframe) func_0021BC08(so);
 }
 
 INCLUDE_ASM(0X21BC08);
 
-INCLUDE_ASM(0X21BD18);
+extern "C" XF D_002C44F0;
+
+extern "C" void PostSoLoad(SO *);
+
+extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+
+extern "C" void CopyAb__FPvT0Ui(void *, const void *, unsigned int);
+
+extern "C" void func_0016EF00(GLOBSET *, int);
+
+/* clear memory from the world's allocator, on a quadword boundary */
+static inline void *PvAllocSwClear(int cb)
+{
+    ALLOCREQ request;
+    request.cb = cb;
+    request.cbAlign = 0x10;
+    return PvAllocSwClearImpl__Fi(&request);
+}
+
+extern "C" void func_0021BD18(FRAGILE *self)
+{
+    PostSoLoad(self);
+    if (self->cframe == 0) {
+        if (self->dtBreak == 0.0f)
+            self->dtBreak = 0.5f;
+    }
+    if (self->dtBreak != 0.0f)
+        self->cframe = (int)(self->dtBreak * 60.0f + 0.5f) + 2;
+    else
+        self->dtBreak = (float)(self->cframe - 2) * 0.016666668f;
+    self->aframe = (FRAGMENTFRAME *)PvAllocSwClear(self->cframe * sizeof(FRAGMENTFRAME));
+    float low = 3.4028235e38f;
+    float high = -3.4028235e38f;
+    for (FRAGMENTNODE *node = self->pfragmentFirst; node != 0; node = node->next) {
+        for (int igeom = 0; igeom < node->cgeom; igeom++) {
+            VECTOR avertex[128];
+            FRAGMENTGEOM *geom = &node->ageom[igeom];
+            CopyAb__FPvT0Ui(avertex, geom->avertex, geom->cvertex * sizeof(VECTOR));
+            for (int ivertex = 0; ivertex < geom->cvertex; ivertex++) {
+                float dist = LaneXInGeneralRegister(DotProduct(*(QW *)&avertex[ivertex], *(QW *)&self->axis));
+                if (high < dist) high = dist;
+                if (dist < low) low = dist;
+            }
+        }
+    }
+    for (FRAGMENTNODE *node = self->pfragmentFirst; node != 0; node = node->next) {
+        int iglob = node->pglob - self->globset.aglob;
+        GLOBENTRY *pglobi = &self->globset.aglobi[iglob];
+        pglobi->pxf = &D_002C44F0;
+        func_0016EF00(&self->globset, iglob);
+        for (int igeom = 0; igeom < node->cgeom; igeom++) {
+            VECTOR avertex[128];
+            FRAGMENTGEOM *geom = &node->ageom[igeom];
+            CopyAb__FPvT0Ui(avertex, geom->avertex, geom->cvertex * sizeof(VECTOR));
+            FRAGMENTVERTEX *out = (FRAGMENTVERTEX *)PvAllocSwClear(geom->cvertex * sizeof(FRAGMENTVERTEX));
+            geom->aout = out;
+            for (int ivertex = 0; ivertex < geom->cvertex; ivertex++, out++) {
+                QW pos = *(QW *)&avertex[ivertex];
+                float dist = LaneXInGeneralRegister(DotProduct(pos, *(QW *)&self->axis));
+                *(QW *)&out->pos = ScaleAddX(pos, *(QW *)&self->axis, VectorHolderFromFloat((self->scale - 1.0f) * dist).m_q);
+                out->uAxis = (dist - low) / (high - low);
+                if (geom->argbaA) out->rgbaA = geom->argbaA[ivertex];
+                if (geom->argbaB) out->rgbaB = geom->argbaB[ivertex];
+            }
+        }
+    }
+    func_0021BC08(self);
+    if (self->fKeep == 0) {
+        u32 *pgrf = (u32 *)self->pgrfentry;
+        if (!((uptr)pgrf & 1)) {
+            *pgrf |= 2;
+        } else {
+            self->pgrfentry = (GRFENTRY *)((uptr)pgrf | 2);
+        }
+    }
+}
 
 extern "C" void UpdateLo(SO *);
-
 
 void func_0021C0D8(FRAGILE *pfragile)
 {
@@ -70,14 +157,117 @@ void func_0021C0D8(FRAGILE *pfragile)
             }
         }
     }
-    if (pfragile->uFade <= 0.0f && pfragile->duFade <= 0.0f && pfragile->cRec >= pfragile->cIdle) {
+    if (pfragile->uFade <= 0.0f && pfragile->duFade <= 0.0f && pfragile->iframe >= pfragile->cframe) {
         pfragile->Remove();
     }
 }
 
-INCLUDE_ASM(0X21C1C8);
+struct Entry21C1C8 { float time; float uFade; float distance; char unknown_0xC[4]; MATRIX4 matrix; };
 
-INCLUDE_ASM(0X21C340);
+/* the arc trail: an SO that keeps a ring of its past world matrices */
+struct Trail21C1C8 : SO {
+    /* 0x150 */ char unknown_0x150[0x4];
+    /* 0x154 */ int fPaused;
+    /* 0x158 */ int count;
+    /* 0x15C */ Entry21C1C8 *entries;
+    /* 0x160 */ int head;
+    /* 0x164 */ int stillFrames;
+    /* 0x168 */ char unknown_0x168[0x18];
+    /* 0x180 */ LO *target;
+    /* 0x184 */ float length;
+    /* 0x188 */ float travelled;
+    /* 0x18C */ char unknown_0x18C[4];
+    /* 0x190 */ QW lastPos;
+};
+
+extern "C" CLOCK g_2dded0;
+
+extern "C" void ProjectSoTransform(Trail21C1C8 *);
+
+extern "C" QW PosLoWorld(LO *);
+
+extern "C" void func_0021C5F8(Trail21C1C8 *, QW);
+
+extern "C" void func_0021C1C8(Trail21C1C8 *trail)
+{
+    ProjectSoTransform(trail);
+    if (trail->fPaused != 0) return;
+    int slot = trail->head;
+    trail->head = (slot + 1) % trail->count;
+    Entry21C1C8 *entry = &trail->entries[slot];
+    entry->time = g_2dded0.t;
+    entry->uFade = trail->uFade;
+    MATRIX4 *source = trail->PmatWorld();
+    entry->matrix = *source;
+    if (trail->uFade <= 0.0f) trail->stillFrames = trail->stillFrames + 1;
+    else trail->stillFrames = 0;
+    if (trail->target != 0) {
+        if (trail->uFade == 0.0f) trail->travelled = -4.0f;
+        QW pos = PosLoWorld(trail->target);
+        float length = trail->length;
+        QW offset = VectorSub(trail->lastPos, pos);
+        float travelled = trail->travelled;
+        QW distance = SqrtX(DotProduct(offset, offset));
+        trail->lastPos = pos;
+        float total = travelled + LaneX(distance) / length;
+        trail->travelled = total;
+        entry->distance = total;
+    }
+    func_0021C5F8(trail, PosLoWorld(trail));
+}
+
+extern "C" void func_001F3C70(SO *);
+
+extern "C" void func_0021C340(FRAGILE *ptrail)
+{
+    for (FRAGMENTNODE *pnode = ptrail->pfragmentFirst; pnode; pnode = pnode->next) {
+        for (int igeom = 0; igeom < pnode->cgeom; igeom++) {
+            FRAGMENTGEOM *pgeom = &pnode->ageom[igeom];
+            FRAGMENTVERTEX *pvertex = pgeom->aout;
+            VECTOR *ppos = pgeom->avertex;
+            RGBA *pcolor = pgeom->argbaB;
+            FRAGMENTUV *puv = pgeom->auv;
+            for (int ivertex = 0; ivertex < pgeom->cvertex; ivertex++) {
+                float g = pvertex->uAxis * (float)(ptrail->cframe - 2);
+                int iwhole = (int)g;
+                QW point = *(QW *)&pvertex->pos;
+                int iolder = (ptrail->iframeHead + ptrail->cframe - iwhole - 1) % ptrail->cframe;
+                float u = g - (float)iwhole;
+                FRAGMENTFRAME *pframe0 = &ptrail->aframe[iolder];
+                FRAGMENTFRAME *pframe1 = &ptrail->aframe[(iolder + ptrail->cframe - 1) % ptrail->cframe];
+                MATRIX4 *pmat0 = &pframe0->mat;
+                VectorHolder scaleOld = VectorHolderFromFloat(1.0f - u);
+                QW pos0 = TransformPoint(point, pmat0->row[0], pmat0->row[1], pmat0->row[2], pmat0->row[3]);
+                VectorHolder scaleNew = VectorHolderFromFloat(u);
+                MATRIX4 *pmat1 = &pframe1->mat;
+                QW pos1 = TransformPoint(point, pmat1->row[0], pmat1->row[1], pmat1->row[2], pmat1->row[3]);
+                QW pos = BlendX(scaleOld.m_q, pos0, scaleNew.m_q, pos1);
+                StoreLaneXWord(&ppos->x, pos);
+                ppos->y = LaneYInGeneralRegister(pos);
+                ppos->z = LaneZInGeneralRegister(pos);
+                ppos++;
+                if (pcolor) {
+                    float uFade = 1.0f - (g_2dded0.t - pframe0->t) / ptrail->dtBreak;
+                    if (uFade < 0.0f)
+                        uFade = 0.0f;
+                    else if (uFade > 1.0f)
+                        uFade = 1.0f;
+                    pcolor->a = (u8)(int)(pframe0->alpha * uFade * (float)pvertex->rgbaB.a);
+                    pcolor++;
+                }
+                if (puv && ptrail->fAngle) {
+                    puv->angle = (int)(((1.0f - u) * pframe0->angle + u * pframe1->angle) * 4096.0f);
+                    puv++;
+                }
+                pvertex++;
+            }
+        }
+    }
+    float uFadeSaved = ptrail->uFade;
+    ptrail->uFade = 1.0f;
+    func_001F3C70(ptrail);
+    ptrail->uFade = uFadeSaved;
+}
 
 struct GLOB { u8 unknown_0x0[0x14]; };
 

@@ -121,6 +121,7 @@ address	symbol	base	class	arguments	unique
 0X137FB8	FillBlAmrsg__FiiPviiP3OID	FillBlAmrsg		iiPviiP3OID	1
 0X1380F0	CalculateBlendAmrsg__FiiPviiP4MRSGPf	CalculateBlendAmrsg		iiPviiP4MRSGPf	1
 0X138370	ImrsgLookUp__FffiP4MRSGPf	ImrsgLookUp		ffiP4MRSGPf	1
+0X138660	EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3	EvaluateAcsb		P4ACSBP3ALOfiP7MATRIX3	1
 0X138F08	BuildBlipAqwGifs__FiPP2QW	BuildBlipAqwGifs		iPP2QW	1
 0X138FC0	StartupBlips__Fv	StartupBlips		v	1
 0X138FF8	PblipNew__FP5BLIPG	PblipNew		P5BLIPG	1
@@ -199,8 +200,11 @@ address	symbol	base	class	arguments	unique
 0X15AF08	ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4	ChooseEmitVelocity		P6EMITVXffP2LMP6VECTORiT4	1
 0X15B0C8	ChooseEmitvVelocityAge__FP5EMITVP6EMITVXP5EMITOiP6VECTORN24PfT7	ChooseEmitvVelocityAge		P5EMITVP6EMITVXP5EMITOiP6VECTORN24PfT7	1
 0X15B1B0	EmitRips__FP5EMITBP5EMITGiP6VECTORT3PfT5	EmitRips		P5EMITBP5EMITGiP6VECTORT3PfT5	1
+0X15B7E8	OriginateParticles__FiP5EMITBP7EMITGEN	OriginateParticles		iP5EMITBP7EMITGEN	1
+0X15B9F0	OriginateSplineSinkParticles__FiP5EMITBR7EMITGENT2	OriginateSplineSinkParticles		iP5EMITBR7EMITGENT2	1
 0X15BD20	EmitParticles__FiP5EMITBP5EMITG	EmitParticles		iP5EMITBP5EMITG	1
 0X15BE28	EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO	EmitRipsSphere		P6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO	1
+0X15BF40	SetEmitdvEmitb__FP6EMITDVP5EMITB	SetEmitdvEmitb		P6EMITDVP5EMITB	1
 0X15C198	ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff	ExplodeExplParams		P4EXPLUiP3ALOP6VECTORT3ff	1
 0X15C690	FireExplsExplso__FP5EXPLSP6EXPLSO	FireExplsExplso		P5EXPLSP6EXPLSO	1
 0X15F000	CleanupDraw__5CFontP8CTextBoxP4GIFS	CleanupDraw	CFont	P8CTextBoxP4GIFS	1
@@ -288,6 +292,7 @@ address	symbol	base	class	arguments	unique
 0X194118	ResetJtDynamicTunnel__FP2JT	ResetJtDynamicTunnel		P2JT	1
 0X194170	PresetJtAccelHide__FP2JT	PresetJtAccelHide		P2JT	1
 0X199408	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	FCheckJtSingleEdge		P2JTP2SOP4EDGEP6VECTOR	1
+0X1999D0	FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2	FCheckJtEdgeGrab		P2JTP2SOP6VECTOR3XPKPvT2	1
 0X19AA58	GMeasureJumpRail__FP3MJRf	GMeasureJumpRail		P3MJRf	1
 0X19C9B8	InitCnvo__FP4CNVO	InitCnvo		P4CNVO	1
 0X19DF70	PresetJtAccelPipe__FP2JT	PresetJtAccelPipe		P2JT	1
@@ -336,6 +341,7 @@ address	symbol	base	class	arguments	unique
 0X1BF980	FindPathAStar__FP2CGP3CGVT1iPiPP3CGV	FindPathAStar		P2CGP3CGVT1iPiPP3CGV	1
 0X1BFC18	SimplifyApcgvNeighbor__FP4CBSPPiPP3CGV	SimplifyApcgvNeighbor		P4CBSPPiPP3CGV	1
 0X1BFF28	CposFindPath__FP2CGP6VECTORT1iT1	CposFindPath		P2CGP6VECTORT1iT1	1
+0X1C0880	HookupCg__FP2CG	HookupCg		P2CG	1
 0X1C3390	InitPipe__FP4PIPE	InitPipe		P4PIPE	1
 0X1C7648	InitCoin__FP4COIN	InitCoin		P4COIN	1
 0X1C8D20	Begin__5CProg	Begin	CProg		1
@@ -362,6 +368,7 @@ address	symbol	base	class	arguments	unique
 0X1CFA20	UpdateStuck__FP5STUCKf	UpdateStuck		P5STUCKf	1
 0X1CFA40	RenderStuck__FP5STUCKP2CM	RenderStuck		P5STUCKP2CM	1
 0X1CFAB8	PostShrapnelEmit__FP8SHRAPNELP5EMITB	PostShrapnelEmit		P8SHRAPNELP5EMITB	1
+0X1CFC88	RenderOrbit__FP5ORBITP2CM	RenderOrbit		P5ORBITP2CM	1
 0X1CFCD8	InitMatch__FP5MATCHP6VECTORfP2SO	InitMatch		P5MATCHP6VECTORfP2SO	1
 0X1CFD30	LaunchMatch__FP5MATCH	LaunchMatch		P5MATCH	1
 0X1CFE88	ProjectMatchTransform__FP5MATCHf	ProjectMatchTransform		P5MATCHf	1
@@ -376,6 +383,7 @@ address	symbol	base	class	arguments	unique
 0X1D0CA8	InitDroplet__FP7DROPLETP6VECTORfP2SO	InitDroplet		P7DROPLETP6VECTORfP2SO	1
 0X1D0D28	TouchDroplet__FP7DROPLETi	TouchDroplet		P7DROPLETi	1
 0X1D0E48	InitBublet__FP6BUBLETP6VECTORfP2SO	InitBublet		P6BUBLETP6VECTORfP2SO	1
+0X1D0EB8	ProjectBubletTransform__FP6BUBLETf	ProjectBubletTransform		P6BUBLETf	1
 0X1D10E8	TouchBublet__FP6BUBLETi	TouchBublet		P6BUBLETi	1
 0X1D1108	PostRemitEmit__FP5REMITP5EMITB	PostRemitEmit		P5REMITP5EMITB	1
 0X1D1160	UpdateRemit__FP5REMITf	UpdateRemit		P5REMITf	1
@@ -441,11 +449,13 @@ address	symbol	base	class	arguments	unique
 0X200D10	RefEnsureOption__FP5BASICiP4CRef	RefEnsureOption		P5BASICiP4CRef	1
 0X201110	RefSetPvsFromSplice__FiP4CRefP4OTYPPPv	RefSetPvsFromSplice		iP4CRefP4OTYPPPv	1
 0X201360	RefSetArgsFromSplice__FiP4CRefP4OTYPe	RefSetArgsFromSplice		iP4CRefP4OTYPe	1
+0X201620	LoadSprBuf__Fie	LoadSprBuf		ie	1
 0X2017A0	SaveSprBuf__FPve	SaveSprBuf		Pve	1
 0X203638	OnStepguardAdd__FP9STEPGUARD	OnStepguardAdd		P9STEPGUARD	1
 0X204CA8	FixStepAngularVelocity__FP4STEP	FixStepAngularVelocity		P4STEP	1
 0X204D48	SetStepSpinRatio__FP4STEPf	SetStepSpinRatio		P4STEPf	1
 0X204DA8	SetStepGravityRatio__FP4STEPf	SetStepGravityRatio		P4STEPf	1
+0X20B868	PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL	PostStepLoadRun		P4STEPP5BLRUNPP6ASEGBL	1
 0X20D660	CbWrite__5OSTRMPvi	CbWrite	OSTRM	Pvi	1
 0X20D798	Flush__5OSTRM	Flush	OSTRM		1
 0X20F0C0	IncrementSwHandsOff__FP2SW	IncrementSwHandsOff		P2SW	1
@@ -511,6 +521,7 @@ address	symbol	base	class	arguments	unique
 0X22C518	SetWrWavelength__FP2WRf	SetWrWavelength		P2WRf	1
 0X22C570	GetWrWavelength__FP2WRPf	GetWrWavelength		P2WRPf	1
 0X22C5B8	AddOnzOnze__FP3ONZffff	AddOnzOnze		P3ONZffff	1
+0X22CAD0	ConvertDeulToW__FP6VECTORN20	ConvertDeulToW		P6VECTORN20	1
 0X231E90	snd_GotReturns__Fv	snd_GotReturns		v	1
 0X232838	snd_SendIOPCommandNoWait__FiiPcPFiUl_vUl	snd_SendIOPCommandNoWait		iiPcPFiUl_vUl	1
 0X232BB8	snd_PostMessage__Fv	snd_PostMessage		v	1

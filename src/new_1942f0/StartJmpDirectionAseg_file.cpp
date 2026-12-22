@@ -18,6 +18,8 @@
 #include "murray.h"
 #include "sly.h"
 #include "jmp.h"
+#include "geom.h"
+#include "bspzone.h"
 #include "xf.h"
 #include "lsg.h"
 #ifndef __mips__
@@ -524,7 +526,7 @@ extern "C" void WarpJtToSafePoint(JT *, int);
 
 extern "C" QW PosSmooth(QW, QW, void *, int, float);
 
-extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *, EDGESO *, QW, int, int, QW *);
+extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *, GEOM *, QW, int, void *, QW *);
 
 extern "C" void SetStepRadTargetDir(JT *, QW);
 
@@ -670,9 +672,9 @@ extern "C" void UpdateJmpBodyState(JMP *pjmp)
                 EDGE *pedge = PxpFindJtBestEdge__FP2JTPiP6VECTOR(pjmp, &iEdge, &posEdge.v);
                 if (pedge) {
                     EDGEEND *pend = &pedge->aend[1 - iEdge];
-                    EDGESO *pso = pend->pso;
-                    pjmp->psoEdge = pso;
-                    pjmp->posEdge = ConvertXfPos(0, pso->pxf, pend->pos);
+                    GEOM *pgeom = pend->pgeom;
+                    pjmp->pgeomEdge = pgeom;
+                    pjmp->posEdge = ConvertXfPos(0, pgeom->pxf, pend->pos);
                     pjmp->field_0x100 = pedge->field_0x9C;
                     pjmp->field_0x104 = iEdge == 0 ? pedge->field_0xA4 : pedge->field_0xA0;
                     pjmp->dirEdge = posEdge.q;
@@ -685,14 +687,14 @@ extern "C" void UpdateJmpBodyState(JMP *pjmp)
         case 17:
             if (g_2dded0.t - pjmp->tState > 0.25f && FButtonPressedWithin(pjoy, 0x40, 0.25f)) {
                 SetJmpState(pjmp, 3, 0, 0);
-            } else if (!pjmp->psoEdge->phost->poxa) {
+            } else if (!pjmp->pgeomEdge->pso->poxa) {
                 SetJmpBodyState((char *)pjmp, 4, 0);
             } else {
                 JT *pjtSmooth = pjmp->pjt;
                 pjtSmooth->posOffset = PosSmooth(pjtSmooth->posOffset, g_2a2dd0, D_002BF820, 0, g_2dded0.dt);
-                posEdge.q = ConvertXfPos(pjmp->psoEdge->pxf, 0, pjmp->posEdge);
+                posEdge.q = ConvertXfPos(pjmp->pgeomEdge->pxf, 0, pjmp->posEdge);
                 if (g_2dded0.t - pjmp->tState > 0.03f &&
-                    !FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(pjmp, pjmp->psoEdge, posEdge.q, pjmp->field_0x100,
+                    !FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(pjmp, pjmp->pgeomEdge, posEdge.q, pjmp->field_0x100,
                                                                  pjmp->field_0x104, &pjmp->dirEdge)) {
                     SetJmpBodyState((char *)pjmp, 4, 0);
                 } else {
@@ -786,13 +788,13 @@ extern "C" void func_001991A0(JMP *pjmp)
     LEDGEHANG l;
     if (pjmp->state != 0x11) return;
     l.posJt = PosLoWorld(pjmp->pjt);
-    l.posLedge = ConvertXfPos(pjmp->psoEdge->pxf, 0, pjmp->posEdge);
+    l.posLedge = ConvertXfPos(pjmp->pgeomEdge->pxf, 0, pjmp->posEdge);
     VU_SCALE scale;
     scale.q = VectorFromFloat(-1.0f);
     l.normalIn = VectorScaleX(pjmp->dirEdge, scale.q);
     GetNormalVectors__FP6VECTORN30(l.normalIn, g_2a2dc0, g_2a2db0, &l.side0);
     l.posLedge = VectorSub(l.posLedge, TransformVector(pjmp->vecF0, l.normalIn, l.side0, l.side1));
-    pjmp->pjt->Slot82(7, pjmp->psoEdge->phost, l.posLedge, g_2a2db0, l.posJt);
+    pjmp->pjt->Slot82(7, pjmp->pgeomEdge->pso, l.posLedge, g_2a2db0, l.posJt);
 }
 
 struct MQROOT { u8 unknown_0x0[4]; SO *pinfo; };
@@ -837,21 +839,22 @@ void func_00199298(MQOWNER *powner)
 
 struct JT;
 
-struct EDGERECORD { unsigned short v0; unsigned short v1; unsigned short f0; unsigned short f1; };
+/* an edge of a collision shape: its two vertices, its two faces and the next edge of each face's list */
+struct EDGERECORD { unsigned short v0; unsigned short v1; unsigned short f0; unsigned short f1; EDGERECORD *pedgeNext0; EDGERECORD *pedgeNext1; };
 
+/* the shape's block at GEOM::field_0x90: its vertices and its faces */
 struct SUBGEOMVIEW { int pad0; char *verts; int pad8; char *faces; };
 
-struct SOGEOMVIEW { char pad[0x90]; SUBGEOMVIEW sub; };
-
-struct FACERECORD { float nx; float ny; float nz; float pad; float pad2[4]; };
+/* a face: its normal, then the edges that have it as their first (f0) and as their second face (f1) */
+struct FACERECORD { float nx; float ny; float nz; float pad; EDGERECORD *pedgeFirst0; EDGERECORD *pedgeFirst1; s32 pad2[2]; };
 
 union VU_DIR { QW q; VECTOR v; };
 
 extern QW g_2a2da0;
 
-extern "C" int FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(JT *pjt, SOGEOMVIEW *pso, EDGERECORD *pedge, QW *pnormal)
+extern "C" int FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(JMP *pjmp, GEOM *pgeom, EDGERECORD *pedge, QW *pnormal)
 {
-    SUBGEOMVIEW *psub = &pso->sub;
+    SUBGEOMVIEW *psub = (SUBGEOMVIEW *)pgeom->field_0x90;
     FACERECORD *pfaceA = (FACERECORD *)(psub->faces + (pedge->f0 << 5));
     FACERECORD *pfaceB = (FACERECORD *)(psub->faces + (pedge->f1 << 5));
     FACERECORD *pwall;
@@ -944,7 +947,88 @@ extern "C" void BuildJmpEdgeProbes(JMPBOX *pbox, MATRIX4 *pmat, int cpos, VECTOR
 
 INCLUDE_ASM(0X1997D8);
 
-INCLUDE_ASM(0X1999D0);
+extern "C" int FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(JMP *pjmp, GEOM *pgeom, EDGERECORD *pedge, QW *pnormal);
+
+extern "C" int CedgeFindAtPos(SUBGEOMVIEW *, void *, int, int, EDGERECORD **);
+
+extern "C" int FCheckJtEdgeNormal__FP2JTP6VECTORT1(JMP *, QW, QW);
+
+extern "C" int ClsgClipEdgeToBsp(CBSP *, int, QW, QW, int, LSG *);
+
+/* whether the jump can hold the shape at pos, by its vertex (kind 1), face (2) or edge (3) pv: the direction of the wall there, over a vertex or a
+   face the sum of its edges' ones, goes to pnormal and has to pass FCheckJtEdgeNormal. A face's edge counts only where it meets the player's hull */
+extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *pjmp, GEOM *pgeom, QW pos, int kind, void *pv, QW *pnormal)
+{
+    switch (kind) {
+    case 1: {
+        EDGERECORD *apedge[0x40];
+        VECTOR normalEdge;
+        QW vecSum = g_2a2dd0;
+        int fFound = 0;
+        SUBGEOMVIEW *psub = (SUBGEOMVIEW *)pgeom->field_0x90;
+        int cedge = CedgeFindAtPos(psub, pgeom->field_0x68, (QW *)pv - (QW *)psub->verts, 0x40, apedge);
+        for (int iedge = 0; iedge < cedge; iedge++) {
+            if (FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(pjmp, pgeom, apedge[iedge], (QW *)&normalEdge)) {
+                fFound = 1;
+                vecSum = VectorAdd(vecSum, *(QW *)&normalEdge);
+            }
+        }
+        if (!fFound)
+            return 0;
+        QW length = SqrtX(DotProduct(vecSum, vecSum));
+        QW fallback = g_2a2da0;
+        if (LaneX(length) < 0.0001f)
+            length = fallback;
+        else
+            length = ScaleByReciprocalX(vecSum, length);
+        *pnormal = length;
+        break;
+    }
+    case 3:
+        if (!FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(pjmp, pgeom, (EDGERECORD *)pv, pnormal))
+            return 0;
+        break;
+    case 2: {
+        VECTOR normalClip;
+        LSG alsg[2];
+        FACERECORD *pface = (FACERECORD *)pv;
+        if (pface->nz < 0.7f)
+            return 0;
+        QW sum = g_2a2dd0;
+        int fFound = 0;
+        EDGERECORD *pedge;
+        for (pedge = pface->pedgeFirst0; pedge; pedge = pedge->pedgeNext0) {
+            if (FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(pjmp, pgeom, pedge, (QW *)&normalClip)) {
+                QW *apos = (QW *)((SUBGEOMVIEW *)pgeom->field_0x90)->verts;
+                if (ClsgClipEdgeToBsp(((BSPC *)pjmp->pjt->pgeomHull->field_0x68)->pcbsp, 0x7FFFFFFF, apos[pedge->v0], apos[pedge->v1], 2, alsg) > 0) {
+                    fFound = 1;
+                    sum = VectorAdd(sum, *(QW *)&normalClip);
+                }
+            }
+        }
+        for (pedge = pface->pedgeFirst1; pedge; pedge = pedge->pedgeNext1) {
+            if (FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(pjmp, pgeom, pedge, (QW *)&normalClip)) {
+                QW *apos = (QW *)((SUBGEOMVIEW *)pgeom->field_0x90)->verts;
+                if (ClsgClipEdgeToBsp(((BSPC *)pjmp->pjt->pgeomHull->field_0x68)->pcbsp, 0x7FFFFFFF, apos[pedge->v0], apos[pedge->v1], 2, alsg) > 0) {
+                    fFound = 1;
+                    sum = VectorAdd(sum, *(QW *)&normalClip);
+                }
+            }
+        }
+        if (!fFound)
+            return 0;
+        QW length = SqrtX(DotProduct(sum, sum));
+        QW fallback = g_2a2da0;
+        if (LaneX(length) < 0.0001f)
+            length = fallback;
+        else
+            length = ScaleByReciprocalX(sum, length);
+        *pnormal = length;
+        break;
+    }
+    }
+    return FCheckJtEdgeNormal__FP2JTP6VECTORT1(pjmp, pos, *pnormal);
+}
 
 INCLUDE_ASM(0X199D48);
 

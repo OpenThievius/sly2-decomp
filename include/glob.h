@@ -7,10 +7,10 @@
 struct GLOBREC {
     /* 0x00 */ char c0;
     /* 0x01 */ s8 cweight;
-    u8 unknown_0x2;
+    /* 0x02 */ s8 grf;         /* CloneGlobset: bit 0 set when the glob owns its DMA chain */
     /* 0x03 */ char type;
     /* 0x04 */ f32 f4;
-    u8 unknown_0x8[4];
+    /* 0x08 */ s32 field_0x8;  /* CloneGlobset: not 0 when the clone needs a DMA chain of its own */
     /* 0x0C */ s32 base;
     /* 0x10 */ u32 dma;
 };

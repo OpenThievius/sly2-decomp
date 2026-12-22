@@ -45,7 +45,21 @@ INCLUDE_ASM(0X11B480);
 
 INCLUDE_ASM(0X11B500);
 
-INCLUDE_ASM(0X11B570);
+extern "C" const MATRIX3 RO_002A2D00;
+
+extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
+
+extern "C" MATRIX3 *LoadRotateMatrix(MATRIX3 *pmat, QW vec)
+{
+    float rad = LaneX(SqrtX(SquaredLength(vec)));
+    if (rad < 0.0001f) {
+        memcpy(pmat, &RO_002A2D00, sizeof(MATRIX3));
+    } else {
+        MATRIX3Q matRotate = LoadRotateMatrixRad(ScaleByReciprocalX(vec, VectorHolderFromFloat(rad).m_q), rad);
+        memcpy(pmat, &matRotate, sizeof(MATRIX3));
+    }
+    return pmat;
+}
 
 void CalculateSinCos__FfPfT1(float rad, float *pgSin, float *pgCos);
 

@@ -11,7 +11,7 @@
 
 extern "C" {
 void func_001F4FB0(STEP *, XP *, int);
-void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, int, int, int, float, XP **);
+void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, float, int, int, int, XP **);
 extern float D_002C3C60[];
 extern float D_002C3C90;
 extern QW g_2a2da0;
@@ -61,7 +61,7 @@ extern "C" void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside)
             *(QW *)&delta = VectorSubByReference(pxp->axpd[iside].pos, pxp->axpd[1 - iside].pos);
             float distance = LaneXInGeneralRegister(DotProduct(*(QW *)&delta, *(QW *)&direction));
             *(QW *)&point = PointAlong(pxp->axpd[1 - iside].pos, *(QW *)&direction, distance);
-            PxpAdd(&B_003DD490, pstep->pgeomHull, pxp->axpd[1 - iside].pgeom, *(QW *)&point, *(QW *)&direction, 0xA, 0, 0, distance, &pxp->pxpNext);
+            PxpAdd(&B_003DD490, pstep->pgeomHull, pxp->axpd[1 - iside].pgeom, *(QW *)&point, *(QW *)&direction, distance, 0xA, 0, 0, &pxp->pxpNext);
         }
     }
 }

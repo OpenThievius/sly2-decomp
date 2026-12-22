@@ -354,6 +354,8 @@ def compare_object(object_path, start, end):
                 section = elf.get_section(symbol['st_shndx']).name
                 if section == '.rodata':
                     uses_rodata = True
+                elif section == '.bss':  # an object the file defines: the relocated fields are masked here, link_image.py link_whole_data and
+                    pass                 # `make elf` prove the addresses (InitEmitb_file.cpp)
                 elif section != '.text':
                     return f'relocation into its own {section}'
             masks[relocation['r_offset'] // 4] = compare.MASK_BY_RELOCATION_TYPE.get(relocation['r_info_type'], 0xFFFFFFFF)
@@ -368,10 +370,11 @@ def compare_object(object_path, start, end):
         return rodata_cause(elf, data, start) if uses_rodata else None
 
 
-def compiler(name, vu0=False, movables=False):
+def compiler(name, vu0=False, movables=False, flags=()):
     """A compile_source(text, language) -> (ok, message) for resolve(), compiling in the scratch directory under `name`; `vu0` adds the
     VU0 register flag, the flag set of a whole file whose start is listed in config/us/vu0_regs.txt, and `movables` adds -fmove-all-movables,
-    the flag set of a whole file whose start is listed in config/us/move_movables.txt (configure.py builds both so)."""
+    the flag set of a whole file whose start is listed in config/us/move_movables.txt, and `flags` are the options of its start's row in
+    config/us/function_flags.tsv (configure.py builds all three so)."""
     import compile_unit
     os.makedirs(SCRATCH, exist_ok=True)
 
@@ -379,7 +382,7 @@ def compiler(name, vu0=False, movables=False):
         source = os.path.join(SCRATCH, name + ('.c' if language == 'c' else '.cpp'))
         with open(source, 'w') as handle:
             handle.write(text)
-        return compile_unit.compile_object(language, source, os.path.join(SCRATCH, name + '.o'), vu0=vu0, movables=movables)
+        return compile_unit.compile_object(language, source, os.path.join(SCRATCH, name + '.o'), vu0=vu0, movables=movables, flags=flags)
     return compile_source
 
 
@@ -388,7 +391,7 @@ def make_and_prove(start, end, relative, functions, matched):
     compile as C++ is tried as C."""
     import compile_unit
     name = relative.replace('/', '__')
-    compile_source = compiler(name, compile_unit.vu0_for(start), compile_unit.movables_for(start))
+    compile_source = compiler(name, compile_unit.vu0_for(start), compile_unit.movables_for(start), compile_unit.flags_for(start))
     first_language, _, _ = build_whole_file(start, end, functions, matched)
     # the ways tried, in order: C++ with the C sources under extern "C" (their per-function linkage), C++ without it, then C
     attempts = [(first_language, True, False)] + ([('c++', False, False), ('c', True, False)] if first_language == 'c++' else []) + \
@@ -624,6 +627,10 @@ def land(address, source_path, wholes=None, compile_source=None, prove=None, wri
     # when the whole range proves with it (the file's start is then listed there, as configure.py builds a whole file with its start's flags)
     movables_list = listed_addresses('move_movables.txt')
     movables = address in movables_list or start in movables_list
+    # config/us/function_flags.tsv the same way: the function's options become its whole file's when the whole range proves with them
+    import compile_unit
+    start_flags = compile_unit.function_flags().get(start, [])
+    flags = start_flags or compile_unit.function_flags().get(address, [])
     path = os.path.join(ROOT, 'src', file)
     whole_text = open(path).read()
     if not include_asm_marker(address).search(whole_text):
@@ -636,7 +643,7 @@ def land(address, source_path, wholes=None, compile_source=None, prove=None, wri
     if promote:
         language = 'c++'
     name = f'land_{address:X}'
-    compile_source = compile_source or compiler(name, vu0, movables)
+    compile_source = compile_source or compiler(name, vu0, movables, flags)
     prove = prove or (lambda: compare_object(os.path.join(SCRATCH, name + '.o'), start, end))
     attempts = [(True, False)] + ([(False, False)] if language == 'c++' and source_is_c else []) + [(True, True)]
     cause = None
@@ -673,6 +680,10 @@ def land(address, source_path, wholes=None, compile_source=None, prove=None, wri
                 with open(os.path.join(ROOT, 'config', 'us', 'move_movables.txt'), 'a') as handle:
                     handle.write(f'0x{start:X}  # whole file {file}: its one flag set (proved with {address:#X})\n')
                 notes = notes + [f'the whole file now takes -fmove-all-movables ({start:#X} listed in config/us/move_movables.txt)']
+            if flags and not start_flags:
+                with open(os.path.join(ROOT, 'config', 'us', 'function_flags.tsv'), 'a') as handle:
+                    handle.write(f'0x{start:X}\t{" ".join(flags)}\twhole file {file}: its one flag set (proved with {address:#X})\n')
+                notes = notes + [f'the whole file now takes {" ".join(flags)} ({start:#X} listed in config/us/function_flags.tsv)']
         notes = notes + dropped + ([] if write or not promote else [f'the whole file would become C++ ({file[:-2]}.cpp)'])
         return True, f'src/{file}: {address:#X} {"would land" if not write else "landed"}, {start:#X}-{end:#X} proved' + \
             (f' ({"; ".join(notes)})' if notes else ''), text
