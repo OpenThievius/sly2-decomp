@@ -459,6 +459,24 @@ static inline QW SumXyzInW(QW v)
     return result;
 }
 
+/* a * sa.x + b * sb.x + c * sc.x in every lane, no vf0 base: vmulax, vmaddax, vmaddx through ACC (9 retail functions, 0x117308 and
+   0x185310 among them). BlendX is the two-term form, ScaleAddTwoX the form that adds onto vf0 */
+static inline QW BlendThreeX(QW sa, QW a, QW sb, QW b, QW sc, QW c)
+{
+    QW sum;
+    asm("vmulax.xyzw $ACC, %2, %1x\n\tvmaddax.xyzw $ACC, %4, %3x\n\tvmaddx.xyzw %0, %6, %5x" : "=j"(sum) : "j"(sa), "j"(a), "j"(sb), "j"(b), "j"(sc), "j"(c));
+    return sum;
+}
+
+/* the four-term blend of the same shape (3 retail functions: 0x117120, 0x11E7C8, 0x21CB18) */
+static inline QW BlendFourX(QW sa, QW a, QW sb, QW b, QW sc, QW c, QW sd, QW d)
+{
+    QW sum;
+    asm("vmulax.xyzw $ACC, %2, %1x\n\tvmaddax.xyzw $ACC, %4, %3x\n\tvmaddax.xyzw $ACC, %6, %5x\n\tvmaddx.xyzw %0, %8, %7x"
+        : "=j"(sum) : "j"(sa), "j"(a), "j"(sb), "j"(b), "j"(sc), "j"(c), "j"(sd), "j"(d));
+    return sum;
+}
+
 #else /* !__mips__ */
 /* Host forms (a port's build: 64-bit, no __mips__). Plain C with the same names and results, never compiled into the PS2 image. A QW holds
    four floats, lane x in bits 0-31 up to lane w in bits 96-127, as in a VU0 register; the host reads them with shifts, whatever its byte order.
@@ -930,6 +948,26 @@ static inline QW SumXyzInW(QW v)
     HostVector4 result = HostVectorFromQuad(v);
     result.lane[3] = result.lane[0] + result.lane[1] + result.lane[2];
     return HostQuadFromVector(result);
+}
+
+static inline QW BlendThreeX(QW sa, QW a, QW sb, QW b, QW sc, QW c)
+{
+    HostVector4 sum = HostVectorFromQuad(BlendX(sa, a, sb, b)), third = HostVectorFromQuad(c);
+    float scale = HostVectorFromQuad(sc).lane[0];
+    int index;
+    for (index = 0; index < 4; index++)
+        sum.lane[index] += third.lane[index] * scale;
+    return HostQuadFromVector(sum);
+}
+
+static inline QW BlendFourX(QW sa, QW a, QW sb, QW b, QW sc, QW c, QW sd, QW d)
+{
+    HostVector4 sum = HostVectorFromQuad(BlendThreeX(sa, a, sb, b, sc, c)), fourth = HostVectorFromQuad(d);
+    float scale = HostVectorFromQuad(sd).lane[0];
+    int index;
+    for (index = 0; index < 4; index++)
+        sum.lane[index] += fourth.lane[index] * scale;
+    return HostQuadFromVector(sum);
 }
 
 #endif /* __mips__ */

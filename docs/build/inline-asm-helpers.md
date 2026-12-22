@@ -328,3 +328,6 @@ Not added:
   ruling.
 - The `vdiv` / `vmulq.xyz` chain of the matrix inverses (0x11B340, 0x11C318): retail schedules lane inserts inside it,
   so it cannot be one helper.
+
+`BlendThreeX` (`vmulax/vmaddax/vmaddx.xyzw`, 9 retail functions) and `BlendFourX` (one more `vmaddax`, 3 functions) were
+added after wave IB2.
