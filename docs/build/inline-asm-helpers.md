@@ -308,3 +308,23 @@ Maintainer's ruling: follow sly1-decomp, which classifies by shape, not by share
 
 195 functions (148,032 bytes) moved from `blockers.tsv` to `inline_functions.tsv`: 187 `vu`, 4 `mmi`, 4 `system`.
 
+
+### Helpers added after wave IB1 (2026-12-22)
+
+Each is one instruction, or one chain through ACC, found in two or more retail functions: `VectorCopy` (`vmove.xyzw`),
+`InsertLaneXIntoY`, `InsertLaneXIntoZ`, `InsertLaneYIntoX`, `InsertLaneYIntoZ`, `InsertLaneZIntoX`, `InsertLaneZIntoY`,
+`VectorClearW`, `SumXyzInW` (`include/vu0inline.h`) and `JoinHighDoublewords` (`pcpyud`, `include/ps2inline.h`).
+`VectorCopy` is tried on a function (`ClosestPointOnLine`, 0x11ED40: 28 to 2 words); the others are checked only for
+the instruction they emit.
+
+Not added:
+
+- Chains found in one function only (`vmulax/vmadday/vmaddaz/vmaddw.xyzw`, `vmsubax`, the 3x3 product of 0x11BC00,
+  `vmulx/vmuly/vmulz.xyz`): a helper would be that function's assembly. The two-scalar `vmulax/vmaddx` chain is
+  `BlendX`.
+- `vcallms` and `cfc2.i`: these microprograms read `$vf1`-`$vf8`, which the compiler allocates, so an interface needs
+  register variables (ruled for `RenderGlobsetTree` only).
+- `cfc2.ni` of the VU status register (`$vi29`, 0x2403D8 and 0x240338): a polled read needs `volatile`, which needs a
+  ruling.
+- The `vdiv` / `vmulq.xyz` chain of the matrix inverses (0x11B340, 0x11C318): retail schedules lane inserts inside it,
+  so it cannot be one helper.

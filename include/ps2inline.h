@@ -97,6 +97,14 @@ static inline QW JoinLowDoublewords(float high, QW low)
     return joined;
 }
 
+/* pcpyud: the upper doublewords of two quadwords, `first` in the low half (6 retail functions, 0x1664A0 and 0x1E9858 among them) */
+static inline QW JoinHighDoublewords(QW first, QW second)
+{
+    QW joined;
+    asm("pcpyud %0, %1, %2" : "=r"(joined) : "r"(first), "r"(second));
+    return joined;
+}
+
 /* Lanes x, y, z of a quadword from three floats: mfc1 x3, pextlw, pcpyld in one block. Retail always writes the pextlw and pcpyld result into the
    register of the low operand and keeps the five instructions adjacent (about 40 functions); split across two helpers the scheduler puts an
    epilogue load between them. Ruling (Theo, 2026-11-15): one helper, like SquaredLengthXy (docs/build/inline-asm-helpers.md) */
@@ -366,6 +374,11 @@ static inline QW JoinLowDoublewords(float high, QW low)
 
 /* lanes x, y, z from three floats; word 3 is z's sign-extension word, as retail's mfc1 and pcpyld leave it (0 for z >= 0, all ones
    otherwise: a NaN pattern, so the lane is not a number to read) */
+static inline QW JoinHighDoublewords(QW first, QW second)
+{
+    return HostQuadFromWords(HostWordOfQuad(first, 2), HostWordOfQuad(first, 3), HostWordOfQuad(second, 2), HostWordOfQuad(second, 3));
+}
+
 static inline QW VectorFromFloats3(float x, float y, float z)
 {
     u32 zBits = HostBitsFromFloat(z);
