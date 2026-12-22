@@ -5859,7 +5859,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x22C7F8	func_0022C7F8	32	matched	so-wr/so_wr_22b720.cpp	0				same	game
 0x22C818	func_0022C818	36	matched	wr-vec/fun_0022c818.cpp	0				identical	game
 0x22C840	InvalidateXfSegment	124	matched	wr-vec/InvalidateXfSegment.cpp	0				same	game
-0x22C8C0	BuildXfLocalMatrix	344	draft	wr-vec/BuildXfLocalMatrix.cpp	35		mmi			game
+0x22C8C0	BuildXfLocalMatrix	340	matched	wr-vec/BuildXfLocalMatrix.cpp	0		mmi		same	game
 0x22CA18	GetXfDofValue	180	matched	wr-vec/GetXfDofValue.cpp	0		mmi		same	game
 0x22CAD0	ConvertDeulToW__FP6VECTORN20	192	blocker	vec_22cad0/ConvertDeulToW__FP6VECTORN20.c	45	mmi				engine
 0x22CB90	BuildXfAngularRateMatrix	108	matched	vec-alo/BuildXfAngularRateMatrix.cpp	0				same	engine

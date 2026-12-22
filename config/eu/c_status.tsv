@@ -5344,6 +5344,7 @@ us_address	name	other_address	pair	score	addresses
 0x22C7F8	func_0022C7F8	0X22D018	same	0	ok
 0x22C818	func_0022C818	0X22D038	identical	0	ok
 0x22C840	InvalidateXfSegment	0X22D060	same	0	ok
+0x22C8C0	BuildXfLocalMatrix	0X22D0E0	same	0	ok
 0x22CA18	GetXfDofValue	0X22D238	same	0	ok
 0x22CB90	BuildXfAngularRateMatrix	0X22D3B0	same	0	ok
 0x22D148	func_0022D148	0X22D968	same	0	ok

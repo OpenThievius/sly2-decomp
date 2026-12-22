@@ -5344,6 +5344,7 @@ address	name	size	file	whole_file	symbol	layer
 0X22C7F8	func_0022C7F8	32	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	func_0022C7F8	game
 0X22C818	func_0022C818	36	wr-vec/fun_0022c818.cpp			game
 0X22C840	InvalidateXfSegment	124	wr-vec/InvalidateXfSegment.cpp			game
+0X22C8C0	BuildXfLocalMatrix	340	wr-vec/BuildXfLocalMatrix.cpp			game
 0X22CA18	GetXfDofValue	180	wr-vec/GetXfDofValue.cpp			game
 0X22CB90	BuildXfAngularRateMatrix	108	vec-alo/BuildXfAngularRateMatrix.cpp			engine
 0X22D148	func_0022D148	508	vec-alo/fun_0022d148.cpp			engine

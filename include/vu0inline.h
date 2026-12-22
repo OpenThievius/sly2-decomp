@@ -341,6 +341,13 @@ static inline float LaneXInGeneralRegister(QW v)
     return x;
 }
 
+/* sw of lane 0 (x) of a VU register straight to memory: a 32-bit store of the vector's low word, with no qmfc2.ni of a separate
+   register first (BuildXfLocalMatrix writes one word of a row and keeps the rest). Ruled 2026-12-22 */
+static inline void StoreLaneXWord(void *address, QW v)
+{
+    asm("sw %1, %0" : "=m"(*(u32 *)address) : "r"(v));
+}
+
 /* qmfc2.ni of a full quadword into a general register, for an sq or a por (retail: qmfc2.ni then sq); VectorWordX is the 32-bit form
    (UpdateCmMat4) */
 static inline QW GeneralFromVector(QW vector)
@@ -732,6 +739,12 @@ static inline float LaneXInGeneralRegister(QW v)
     u32 bits = (u32)(u128)v;
     __builtin_memcpy(&value, &bits, sizeof(value));
     return value;
+}
+
+/* lane 0 (x) stored as a 32-bit word */
+static inline void StoreLaneXWord(void *address, QW v)
+{
+    *(u32 *)address = (u32)(u128)v;
 }
 
 /* a quadword moved between register files: unchanged */
