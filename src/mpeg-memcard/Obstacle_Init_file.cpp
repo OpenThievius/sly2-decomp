@@ -114,7 +114,58 @@ INCLUDE_ASM(0X1BC208);
 
 INCLUDE_ASM(0X1BC278);
 
-INCLUDE_ASM(0X1BC2F8);
+extern "C" int CmpPosXy(QW, QW);
+
+extern "C" int OrientXy(QW, QW, QW);
+
+extern "C" int Obstacle_IposWrap(OBSTACLE *, int);
+
+extern "C" int func_001BC2F8(OBSTACLE *obstacle)
+{
+    if (obstacle->ccv < 2) {
+        return 2;
+    }
+    int crossings = 0;
+    int index = 0;
+    int turn = 0;
+    MATRIX4 mat = *obstacle->PmatWorld();
+    const QW *apos = obstacle->apos;
+    int prevCmp = CmpPosXy(TransformPoint(apos[0], mat.row[0], mat.row[1], mat.row[2], mat.row[3]),
+                           TransformPoint(apos[1], mat.row[0], mat.row[1], mat.row[2], mat.row[3]));
+    for (; index < obstacle->ccv - 1; index++) {
+        int first = Obstacle_IposWrap(obstacle, index);
+        int second = Obstacle_IposWrap(obstacle, first + 1);
+        int third = Obstacle_IposWrap(obstacle, second + 1);
+        apos = obstacle->apos;
+        QW pos2 = TransformPoint(apos[third], mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
+        QW pos1 = TransformPoint(apos[second], mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
+        QW pos0 = TransformPoint(apos[first], mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
+        int cmp = CmpPosXy(pos1, pos2);
+        if (cmp != 0) {
+            if (cmp == -prevCmp) {
+                crossings++;
+            }
+        }
+        prevCmp = cmp;
+        int orient = OrientXy(pos0, pos1, pos2);
+        if (orient != 0) {
+            if (orient == -turn) {
+                return 0;
+            }
+            turn = orient;
+        }
+    }
+    if (crossings >= 3)
+        return turn == 0;
+    switch (turn) {
+    case -1:
+        return 4;
+    case 1:
+        return 3;
+    default:
+        return 2;
+    }
+}
 
 extern "C" int Obstacle_IposWrap(OBSTACLE *p, int ipos)
 {

@@ -14,7 +14,7 @@ struct MacroblockScratch_250E98 {
     char first[0x10];
     char second[0x10];
 };
-void func_0024B6E8(int);
+int func_0024B6E8(MPEGHANDLE *); /* returns 1, which nobody here reads */
 void func_0024F8D0(void);
 void func_0024F970(MPEGDEC *, int);
 void func_0024FA38(MPEGDEC *, const char *);
@@ -54,7 +54,7 @@ int func_00250E98(MPEGDEC *decoder, int limit)
         if (EE_REGISTER(volatile int, 0x1000B020) != 0 && (EE_REGISTER(volatile int, 0x10002010) & 0x4000) == 0) {
             for (;;) {
                 if (EE_REGISTER(volatile int, 0x1000B420) == 0 && (EE_REGISTER(volatile int, 0x1000B400) & 0x100) == 0) {
-                    func_0024B6E8(decoder->field_0x868);
+                    func_0024B6E8(decoder->handle);
                 }
                 if (decoder->field_0x878 != 0) {
                     func_0024F8D0();

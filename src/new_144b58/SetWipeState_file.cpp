@@ -7,7 +7,6 @@
 #include "clock.h"
 #include "sly2.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 #include "gsenv.h"
 
 struct RootRecord { LO *plo; };
@@ -72,6 +71,9 @@ extern "C" void SetWipeState(WIPE *wipe, int wipes)
 }
 
 #include "gifs.h"
+#include "vu0inline.h"
+#include "frm.h"
+#include "xf.h"
 
 extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 
@@ -95,7 +97,8 @@ extern "C" char B_002DFB00, B_002DFB20;
 
 extern "C" DBUFF B_002DEB80;
 
-extern "C" void DrawWipeSetup(void)
+/* pwipe is not read: UpdateWipe passes it (retail sets $a0 before the call) */
+extern "C" void DrawWipeSetup(WIPE *pwipe)
 {
     GIFS *pgifs = &B_002DEA00;
     DRAWENV *penv = (&B_002DEB80.env0 + 1);
@@ -136,7 +139,109 @@ int FUpdateSwDuringWipe(WIPE *pwipe)
     return 1;
 }
 
-INCLUDE_ASM(0X1477D8);
+/* A texture coordinate pair. */
+struct WIPEUV { float u, v; };
+
+union WIPEPOINT { QW q; VECTOR v; };
+
+extern "C" void DrawWipeSetup(WIPE *);
+
+extern "C" void SetWipeState(WIPE *, int);
+
+extern "C" void PackSTQ__4GIFSfff(GIFS *, float, float, float);
+
+extern "C" MATRIX4 ConvertXfMatrix4(XF *, XF *, MATRIX4 *);
+
+extern "C" QW __ml__FRC7MATRIX4G10VU_VECTOR4(const MATRIX4 *, QW);
+
+extern "C" void Force__FPv(void *);
+
+extern "C" FRM *g_2dea4c;
+
+extern "C" QW *g_2dea34;
+
+extern "C" QW B_002DF4B0[];
+
+extern "C" DRAWENV g_2decd0;
+
+extern "C" WIPEUV D_002BD398[2];
+
+extern "C" QW D_002BD3B0[4];
+
+extern "C" WIPEUV D_002BD3F0[4];
+
+extern "C" MATRIX4 D_002BD410;
+
+void UpdateWipe(WIPE *pwipe)
+{
+    int wipes = pwipe->wipes;
+    if (wipes != 1) {
+        if (wipes <= 0)
+            return;
+        if (wipes >= 4)
+            return;
+    } else {
+        DrawWipeSetup(pwipe);
+        SetWipeState(pwipe, 2);
+    }
+
+    FRM *pfrm = g_2dea4c;
+    pfrm->grf = (s32)pfrm->grf & ~1;
+    if (pfrm->pqwVifSend == 0)
+        pfrm->pqwVifSend = g_2dea34;
+
+    DRAWENV *penv = &g_2decd0; // retail keeps the address in $s2 across the six packet calls
+    EndDmaCnt__4DMAS(&B_002DEA00);
+    AddDmaRefs__4DMASiP2QW(&B_002DEA00, 0x25, B_002DF4B0);
+    AddDmaCnt__4DMAS(&B_002DEA00);
+    AddPrimPack__4GIFSiiUl(&B_002DEA00, 0, 1, 0xE);
+    PackAD__4GIFSll(&B_002DEA00, 0x47, 0x31001);
+    PackAD__4GIFSll(&B_002DEA00, 6, (penv->zbuf & 0x1FF) << 5 | (penv->frame.ul >> 16 & 0x3F) << 14 | 0x6A8000000UL);
+    PackAD__4GIFSll(&B_002DEA00, 0x14, 0x61);
+    PackAD__4GIFSll(&B_002DEA00, 0x3F, 0);
+    PackAD__4GIFSll(&B_002DEA00, 8, 0x3800080000AL);
+
+    MATRIX4 amat[2];
+    u32 imat;
+    for (imat = 0; imat < 2; imat++)
+        amat[imat] = ConvertXfMatrix4(0, pwipe->pxfRoot, &pwipe->apxfCamera[imat]->matWorld);
+
+    for (int iquad = 0; iquad < 3; iquad++) {
+        switch (iquad) {
+        case 0:
+            if (!pwipe->field_0x164 || !pwipe->field_0x16C)
+                continue;
+            break;
+        case 1:
+            if (!pwipe->field_0x168)
+                continue;
+            break;
+        case 2:
+            if (!pwipe->field_0x164 || pwipe->field_0x16C)
+                continue;
+            break;
+        }
+        imat = iquad & 1;
+        AddPrimPack__4GIFSiiUl(&B_002DEA00, 0x14, 3, 0x512);
+        for (u32 icorner = 0; icorner < 4; icorner++) {
+            QW *pposCorner = &D_002BD3B0[icorner];
+            WIPEPOINT clip;
+            clip.q = __ml__FRC7MATRIX4G10VU_VECTOR4(&D_002BD410, __ml__FRC7MATRIX4G10VU_VECTOR4(&amat[imat], *pposCorner));
+            Force__FPv(&clip);
+            float gInverseW = 1.0f / clip.v.w;
+            clip.q = VectorScaleX(clip.q, VectorHolderFromFloat(gInverseW).m_q);
+            Force__FPv(&gInverseW);
+            Force__FPv(&clip);
+            clip.v.x = (clip.v.x + 0.5f) * 512.0f + 0.5f;
+            clip.v.y = (clip.v.y + 0.5f) * 224.0f + 0.5f;
+            Force__FPv(&clip);
+            PackSTQ__4GIFSfff(&B_002DEA00, gInverseW * (D_002BD3F0[icorner].u + D_002BD398[imat].u),
+                gInverseW * (D_002BD3F0[icorner].v + D_002BD398[imat].v), gInverseW);
+            PackRGBA__4GIFSUi(&B_002DEA00, 0x80808080);
+            PackXYZ__4GIFSiii(&B_002DEA00, ((int)clip.v.x + 0x700) << 4, ((int)clip.v.y + 0x790) << 4, 0);
+        }
+    }
+}
 
 struct OBJ { u8 unknown_0x0[0x40]; unsigned tag; };
 

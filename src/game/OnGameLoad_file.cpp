@@ -82,7 +82,7 @@ struct SCREENTEXTBOX : CTextBox {
     void SetColor(RGBA rgbaNew) { *(RGBA *)rgba = rgbaNew; }
 };
 
-extern "C" void bevy_camera_cm_screen_px_ps2(QW posWorld, char *pchz, int unused, float scale, RGBA *prgba)
+extern "C" void bevy_camera_cm_screen_px_ps2(QW posWorld, float scale, char *pchz, RGBA *prgbaBack, RGBA *prgba)
 {
     QW posScreen = ConvertCmWorldToScreen(&B_002DDF40, posWorld);
     float depth = LaneZInGeneralRegister(posScreen);

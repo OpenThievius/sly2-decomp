@@ -5,7 +5,7 @@ typedef struct Request_2544C8 {
     s64 low;
     s64 high;
 } Request_2544C8;
-int func_0024B670(s32, Request_2544C8 *);
+int func_0024B670(MPEGHANDLE *, Request_2544C8 *);
 u32 func_00252148(MPEGDEC *, int);
 s32 func_00252230(MPEGDEC *, int);
 void func_002539D0(MPEGDEC *);
@@ -37,7 +37,7 @@ s32 func_002544C8(MPEGDEC *decoder) {
             request.kind = 5;
             request.low = -1;
             request.high = -1;
-            func_0024B670(decoder->field_0x868, &request);
+            func_0024B670(decoder->handle, &request);
             decoder->timestampLow = request.low;
             decoder->timestampHigh = request.high;
             return decoder->pictureCodingType;

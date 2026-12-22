@@ -193,9 +193,6 @@ extern "C" {
 void *PvAllocSwClearImpl__Fi(s32 *info);
 /* the curve as the excluded-ranges code reads it: the pointer at 0x180 (CRV's declared bytes end there; func_0017ECF0 reads it the same way,
    but PIPE, CRV13 and the other subclasses start their own fields at 0x180, so it is not moved into crv.h) */
-struct CRVRANGES : CRV {
-    /* 0x180 */ CRVEX *ranges; /* EnsureCrvExcludedRanges allocates it, BuildCrvExcludedRanges fills it */
-};
 void BuildCrvExcludedRanges(CRVEX *pranges, CRV *pcrv);
 
 void EnsureCrvExcludedRanges(CRVRANGES *arg0) {

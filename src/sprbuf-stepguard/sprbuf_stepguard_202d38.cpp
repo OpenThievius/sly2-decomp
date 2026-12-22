@@ -5,11 +5,252 @@
 #include "types.h"
 #include "lo.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 #include "recon.h"
 #include "jt.h"
+#include "sly2.h"
+#include "cm.h"
+#include "clock.h"
+#include "joy.h"
+#include "sly.h"
+#include "ps2inline.h"
+#include "vu0inline.h"
 
-INCLUDE_ASM(0X202D38);
+// bevy_ui_binoc_recon_202d38: per-frame update of the binocucom recon mode.
+// Behaviour: projects the current target (and a point above it, offset by the camera's row 1 * the target's radius)
+// to screen space (x * 320 + 320, y * -246.4 + 246.4); fCenter = clamp(1 - (|screen - center|.xy - 128) / 128, 0, 1)
+// at +0x90, fSize = |top - screen|.xy / 120 at +0x94 (folded to 2 - fSize and flag +0x98 cleared when > 1),
+// then runs the recon state machine (state at +0, -1..10) through bevy_ui_binoc_recon_202768.
+struct BINOC {
+    u8 unknown_0x0[0x20];
+    /* 0x20 */ s32 mode;
+};
+
+/* pblotA's own fields: the text it shows for each reason a picture is refused */
+struct RECONBLOT : BLOT {
+    /* 0x110 */ s32 asid[5];
+};
+
+extern CM B_002DDF40;
+
+extern SLY *g_2e1e40;
+
+extern "C" void StopBinoc(BINOC *);
+
+extern "C" void PickReconTarget(BINOCRECON *);
+
+extern "C" int FReconTargetDone(RECON *);
+
+extern "C" int FActiveCplcy(void *);
+
+extern "C" int FButtonPressedWithin(JOY *, int, float);
+
+extern "C" void func_00213928(BLOT *, int);
+
+extern "C" void func_00213B00(BLOT *, int);
+
+extern "C" int FBlotLabelPlaying(BLOT *, int);
+
+extern "C" void SeekBlotLabel(BLOT *, int, float);
+
+extern "C" QW PosLoWorld(LO *);
+
+extern "C" QW ConvertCmWorldToScreen(CM *, QW);
+
+extern "C" void bevy_ui_binoc_recon_202768(BINOCRECON *, int);
+
+extern "C" int bevy_ui_binoc_recon_2022d8(BINOCRECON *);
+
+extern "C" void UpdateReconLinkFades(BINOCRECON *);
+
+/* the up axis of a rotation */
+// steer-ok: retail keeps the matrix's address in a register and makes the camera's from it, which the helper's reference gives; mat.row[1] in place scores 33
+static inline QW MatrixUp(const MATRIX4 &mat) { return mat.row[1]; }
+
+// steer-ok: GMax keeps the constant 0 as the first operand of the max, as retail's max.s $f0, $f9, $f0 (matching.md "Register allocation")
+static inline float GMin(float a, float b) { return a <? b; }
+
+static inline float GMax(float a, float b) { return a >? b; }
+
+void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinoc)
+{
+    if (pbinoc->pblotA == 0 || pbinoc->pblotB == 0)
+        return;
+    if (pbinoc->fStop != 0) {
+        pbinoc->fStop = 0;
+        StopBinoc((BINOC *)pbinoc->pplo);
+    }
+    if (pbinoc->tLabel + 5.0f < g_2dded0.t)
+        func_00213928(pbinoc->pblotA, 0x35B);
+    if (pbinoc->state < 8) {
+        if (pbinoc->state >= 2) {
+            PickReconTarget(pbinoc);
+            UpdateReconLinkFades(pbinoc);
+            if (bevy_ui_binoc_recon_2022d8(pbinoc) == 0)
+                bevy_ui_binoc_recon_202768(pbinoc, 1);
+        }
+    }
+    if (pbinoc->precon != 0) {
+        QW pos = PosLoWorld(pbinoc->precon);
+        QW posTop = VectorAdd(pos, VectorScaleX(MatrixUp(B_002DDF40.mat), VectorHolderFromMemory(pbinoc->precon->radiusDefault).m_q));
+        QW scr = ConvertCmWorldToScreen(&B_002DDF40, pos);
+        QW scrTop = ConvertCmWorldToScreen(&B_002DDF40, posTop);
+        VectorHolder screen = VectorHolderFromFloats3(LaneX(scr) * 320.0f + 320.0f, LaneYInGeneralRegister(scr) * -246.40001f + 246.40001f, LaneZInGeneralRegister(scr));
+        float dCenter = LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(screen.m_q, pbinoc->posCenter))));
+        VectorHolder screenTop = VectorHolderFromFloats3(LaneX(scrTop) * 320.0f + 320.0f, LaneYInGeneralRegister(scrTop) * -246.40001f + 246.40001f, LaneZInGeneralRegister(scrTop));
+        float uFar = (dCenter - 128.0f) * 0.0078125f;
+        float uSize = LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(screen.m_q, screenTop.m_q)))) * 0.008333334f;
+        pbinoc->uCenter = GMax(0.0f, GMin(1.0f, 1.0f - uFar));
+        pbinoc->uSize = uSize;
+        pbinoc->fSmall = 1;
+        if (1.0f < uSize) {
+            pbinoc->fSmall = 0;
+            pbinoc->uSize = 2.0f - uSize;
+        }
+        pbinoc->uSize = GMax(pbinoc->uSize, 0.0f);
+    }
+    switch (pbinoc->state) {
+    case 2:
+        if (pbinoc->precon != 0 && pbinoc->precon->vis != 2)
+            bevy_ui_binoc_recon_202768(pbinoc, 4);
+        break;
+    case 4:
+        if (pbinoc->precon == 0)
+            bevy_ui_binoc_recon_202768(pbinoc, 2);
+        else if (pbinoc->precon->vis == 3)
+            bevy_ui_binoc_recon_202768(pbinoc, 3);
+        else if (1.0f <= pbinoc->uCenter) {
+            if (pbinoc->fSmall)
+                bevy_ui_binoc_recon_202768(pbinoc, 5);
+            else
+                bevy_ui_binoc_recon_202768(pbinoc, 6);
+        }
+        break;
+    case 3:
+        if (pbinoc->precon == 0)
+            bevy_ui_binoc_recon_202768(pbinoc, 2);
+        else if (pbinoc->precon->vis != 3)
+            bevy_ui_binoc_recon_202768(pbinoc, 4);
+        break;
+    case 5:
+        if (pbinoc->precon == 0)
+            bevy_ui_binoc_recon_202768(pbinoc, 2);
+        else if (pbinoc->uCenter < 1.0f)
+            bevy_ui_binoc_recon_202768(pbinoc, 4);
+        else if (1.0f - pbinoc->precon->radiusScale <= pbinoc->uSize)
+            bevy_ui_binoc_recon_202768(pbinoc, 7);
+        else
+            SeekBlotLabel(pbinoc->pblotB, 0x35A, pbinoc->uSize);
+        break;
+    case 6:
+        if (pbinoc->precon == 0)
+            bevy_ui_binoc_recon_202768(pbinoc, 2);
+        else if (pbinoc->uCenter < 1.0f)
+            bevy_ui_binoc_recon_202768(pbinoc, 4);
+        else if (1.0f - pbinoc->precon->radiusScale <= pbinoc->uSize)
+            bevy_ui_binoc_recon_202768(pbinoc, 7);
+        else
+            SeekBlotLabel(pbinoc->pblotB, 0x35A, pbinoc->uSize);
+        break;
+    case 7:
+        if (pbinoc->precon != 0) {
+            if (pbinoc->uCenter < 1.0f || pbinoc->uSize < 1.0f - pbinoc->precon->radiusScale) {
+                if (pbinoc->fSmall)
+                    bevy_ui_binoc_recon_202768(pbinoc, 5);
+                else
+                    bevy_ui_binoc_recon_202768(pbinoc, 6);
+            }
+        } else {
+            bevy_ui_binoc_recon_202768(pbinoc, 2);
+        }
+        break;
+    case 8: {
+        if (FBlotLabelPlaying(pbinoc->pblotA, 0x358))
+            break;
+        int fSet = 0;
+        if (pbinoc->precon != 0 && pbinoc->precon->vis == 1 && 1.0f <= pbinoc->uCenter && 1.0f - pbinoc->precon->radiusScale <= pbinoc->uSize) {
+            if (pbinoc->precon->fAlt == 0) {
+                bevy_ui_binoc_recon_202768(pbinoc, 9);
+            } else {
+                pbinoc->sidB = pbinoc->precon->field_0x110;
+                bevy_ui_binoc_recon_202768(pbinoc, 7);
+                fSet = 1;
+            }
+        } else {
+            if (pbinoc->precon != 0 && pbinoc->precon->vis != 1) {
+                pbinoc->sidB = ((RECONBLOT *)pbinoc->pblotA)->asid[0];
+                bevy_ui_binoc_recon_202768(pbinoc, 3);
+            } else if (1.0f <= pbinoc->uCenter && pbinoc->fSmall != 0) {
+                pbinoc->sidB = ((RECONBLOT *)pbinoc->pblotA)->asid[1];
+                bevy_ui_binoc_recon_202768(pbinoc, 5);
+            } else if (1.0f <= pbinoc->uCenter && pbinoc->fSmall == 0) {
+                pbinoc->sidB = ((RECONBLOT *)pbinoc->pblotA)->asid[2];
+                bevy_ui_binoc_recon_202768(pbinoc, 6);
+            } else if (pbinoc->precon != 0) {
+                pbinoc->sidB = ((RECONBLOT *)pbinoc->pblotA)->asid[3];
+                bevy_ui_binoc_recon_202768(pbinoc, 4);
+            } else {
+                pbinoc->sidB = ((RECONBLOT *)pbinoc->pblotA)->asid[4];
+                bevy_ui_binoc_recon_202768(pbinoc, 2);
+            }
+            fSet = 1;
+        }
+        if (fSet) {
+            func_00213B00(pbinoc->pblotA, 0x35B);
+            pbinoc->tLabel = g_2dded0.t;
+        }
+        break;
+    }
+    case 9: {
+        if (FBlotLabelPlaying(pbinoc->pblotA, 0x35C))
+            break;
+        bevy_ui_binoc_recon_202768(pbinoc, 2);
+        int fAll = 1;
+        for (int i = 0; i < pbinoc->ctarget; i++) {
+            RECON *precon = pbinoc->aptarget[i];
+            int fDone = FReconTargetDone(precon);
+            int fIdle = precon->ptask == 0 || precon->ptask->state == 1;
+            if (!fDone && fIdle) {
+                fAll = 0;
+                break;
+            }
+        }
+        if (fAll)
+            pbinoc->fStop = 1;
+        break;
+    }
+    case 10:
+        if (!FBlotLabelPlaying(pbinoc->pblotA, 0x314))
+            bevy_ui_binoc_recon_202768(pbinoc, -1);
+        break;
+    case 0:
+        if (FBlotLabelPlaying(pbinoc->pblotA, 0x314))
+            bevy_ui_binoc_recon_202768(pbinoc, 1);
+        break;
+    case 1:
+        UpdateReconLinkFades(pbinoc);
+        if (bevy_ui_binoc_recon_2022d8(pbinoc))
+            bevy_ui_binoc_recon_202768(pbinoc, 2);
+        break;
+    case -1:
+        break;
+    }
+    if (((BINOC *)pbinoc->pplo)->mode == 1)
+        return;
+    switch (pbinoc->state) {
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        if (!FActiveCplcy(&B_002DDF40.cpman) && FButtonPressedWithin(g_2e1e40->pjoy, 0xA, 0.0f))
+            bevy_ui_binoc_recon_202768(pbinoc, 8);
+        break;
+    case 7:
+        if (!FActiveCplcy(&B_002DDF40.cpman) && FButtonPressedWithin(g_2e1e40->pjoy, 0xFA, 0.0f))
+            bevy_ui_binoc_recon_202768(pbinoc, 8);
+        break;
+    }
+}
 
 extern "C" {
 void InitXfm();

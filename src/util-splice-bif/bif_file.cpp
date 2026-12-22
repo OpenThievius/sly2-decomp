@@ -108,7 +108,36 @@ extern "C" float RadBetweenVectors__FP6VECTORN20(QW a, QW b, QW *normal)
     return acosf(LaneXMoved(DotProduct(a, b)) / (lengthA * lengthB));
 }
 
-INCLUDE_ASM(0X11E630);
+extern "C" QW g_2a2dc0;
+
+/* The closest points of the lines posA0-posA1 and posB0-posB1: au[0] and au[1] are their parameters along the two lines (0 when the lines are
+   almost parallel), *pnormal the unit vector from the first line to the second and *pdistance the distance along it */
+extern "C" void FindClosestPointBetweenLines__FP6VECTORN30PfT4T0(QW posA0, QW posA1, QW posB0, QW posB1, float *au, float *pdistance, QW *pnormal)
+{
+    QW directionA = VectorSub(posA1, posA0);
+    QW directionB = VectorSub(posB1, posB0);
+    QW between = VectorSub(posB0, posA0);
+    QW normal = CrossProduct(directionA, directionB);
+    float lengthSquared = LaneXMoved(DotProduct(normal, normal));
+    if (lengthSquared < 0.0001f) {
+        normal = between;
+        au[0] = au[1] = 0.0f;
+    } else {
+        au[0] = LaneXMoved(DotProduct(CrossProduct(between, directionB), normal)) / lengthSquared;
+        au[1] = LaneXMoved(DotProduct(CrossProduct(between, directionA), normal)) / lengthSquared;
+        if (LaneXMoved(DotProduct(between, normal)) < 0.0f)
+            normal = VectorScaleX(normal, VectorHolderFromFloat(-1.0f).m_q);
+    }
+    QW fallback = g_2a2dc0;
+    QW length = SqrtX(DotProduct(normal, normal));
+    if (LaneXMoved(length) < 0.0001f)
+        length = fallback;
+    else
+        length = ScaleByReciprocalX(normal, length);
+    normal = length;
+    StoreLaneXWordMoved(pdistance, DotProduct(normal, between));
+    *pnormal = normal;
+}
 
 extern "C" QW g_2a2da0;
 
@@ -172,7 +201,31 @@ extern "C" QW LimitVectorLength__FP6VECTORfT0(QW vector, float limit)
     return vector;
 }
 
-INCLUDE_ASM(0X11EA60);
+/* Finds where the lines A0-A1 and B0-B1 pass closest to each other: params gets the fraction along each line, normalOut the unit common normal
+   pointing away from B0. Returns 0 when the lines are parallel. Both outputs are optional. */
+extern "C" int func_0011EA60(QW posA0, QW posA1, QW posB0, QW posB1, float *params, QW *normalOut)
+{
+    QW offset = VectorSub(posB0, posA0);
+    QW directionA = VectorSub(posA1, posA0);
+    QW directionB = VectorSub(posB1, posB0);
+    QW cross = CrossProduct(directionA, directionB);
+    QW toB = VectorCopy(offset);
+    QW normal = VectorCopy(cross);
+    QW crossB = CrossProduct(toB, directionB);
+    float normalSquared = LaneXMoved(SquaredLength(normal));
+    QW crossA = CrossProduct(toB, directionA);
+    if (normalSquared < 1e-6f)
+        return 0;
+    // steer-ok: each output guarded on its own; both under one guard scores 35 (register allocation), retail tests params once
+    if (params)
+        params[0] = LaneXMoved(DotProduct(crossB, normal)) / normalSquared;
+    if (params)
+        params[1] = LaneXMoved(DotProduct(crossA, normal)) / normalSquared;
+    float sign = LaneXMoved(DotProduct(offset, normal)) < 0.0f ? -1.0f : 1.0f;
+    if (normalOut)
+        *normalOut = VectorScaleX(cross, VectorHolderFromFloat(sign / Sqrt(normalSquared)).m_q);
+    return 1;
+}
 
 INCLUDE_ASM(0X11EBA0);
 

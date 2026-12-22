@@ -1,10 +1,6 @@
 #include "sly2.h"
 #include "goal.h"
 #include "crv.h"
-/* the curve as Advance reads it: its excluded ranges sit past CRV's declared bytes */
-struct CRVRANGES : CRV {
-    /* 0x180 */ void *ranges; /* reader: func_0017ECF0 (GoalFollowCurve's Advance) */
-};
 /* GoalFollowCurve (goals.h GOALFOLLOWCURVE) with the curve held as a pointer: the shared field is an s32 (guess) */
 struct GOAL_17ECF0 : GOAL {
     CRVRANGES *crv;

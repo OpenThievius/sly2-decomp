@@ -10,6 +10,8 @@
 #include "so.h"
 #include "xf.h"
 #include "rows3.h"
+#include "dl.h"
+#include "lm.h"
 
 
 struct XFM : LO {
@@ -26,7 +28,18 @@ struct XFM : LO {
     /* 0xA0 */ MATRIX4 matWorld;      /* UpdateXfmMatWorld, GetXfmMatWorld */
 };
 
+/* An XFM the player's look rig may aim at, kept in the world's list SW::field_0x3FE4 (its class's init is func_0021D3D8, its add and remove
+   func_0021D460 and func_0021D428). Readers: those and UpdateJtLookRig. */
+struct LOOKSPOT : XFM {
+    /* 0xE0 */ DLE dle;          /* func_0021D498 keeps it across CloneXfm */
+    /* 0xE8 */ f32 scoreMax;     /* func_0021D3D8 sets 2000; UpdateJtLookRig skips the spot when its score is higher */
+    /* 0xEC */ LM lmHeight;      /* func_0021D3D8 sets -800 and 800; UpdateJtLookRig checks the height difference against it */
+    /* 0xF4 */ s32 kind;         /* func_0021D3D8 sets 1; UpdateJtLookRig: the higher kind wins */
+};
+
 #if defined(__mips__)
+SLY2_OFFSET_CHECK(LOOKSPOT, dle, 0xE0);
+SLY2_OFFSET_CHECK(LOOKSPOT, kind, 0xF4);
 SLY2_OFFSET_CHECK(XFM, pxf, 0x50);
 SLY2_OFFSET_CHECK(XFM, matLocal, 0x60);
 SLY2_OFFSET_CHECK(XFM, matWorld, 0xA0);

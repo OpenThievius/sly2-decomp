@@ -2,8 +2,8 @@
 #include "sly2.h"
 #include "jtzap.h"
 #include "clock.h"
+#include "lm.h"
 struct SMP;
-struct LM { float lo; float hi; };
 // SO's word at 0xD0 as retail's zap code reads it: a float alpha (so.h has it as the low half of a 64-bit flag word)
 struct JTALPHA { u8 unknown_0x0[0xD0]; float alpha; };
 extern "C" {
@@ -23,8 +23,8 @@ float RadSmooth(float, float, float, SMP *, float *);
 // Same clamp as RenderLoot: retail loads lo and hi before the two compares.
 static inline float GLimitLm(LM *plm, float g)
 {
-    float lo = plm->lo;
-    float hi = plm->hi;
+    float lo = plm->gMin;
+    float hi = plm->gMax;
     if (g < lo)
         return lo;
     if (hi < g)

@@ -21,27 +21,31 @@ struct RECON : XFM {
     /* 0x100 */ LO *plink;        /* ShowReconLinks, HideReconLinks, UpdateReconLinkFades, FReconTargetPickable (the linked object) */
     /* 0x104 */ f32 range;        /* LoadReconFromBrx sets 5000.0; UpdateReconLinkFades compares the distance with it */
     /* 0x108 */ s32 vis;          /* ClearReconVisibility clears it */
-    u8 unknown_0x10C[0x4];
+    /* 0x10C */ s32 fAlt;         /* bevy_ui_binoc_recon_202d38: the target only shows field_0x110's text */
     /* 0x110 */ s32 field_0x110;  /* InitRecon sets -1 */
     u8 unknown_0x114[0xC];
 };
 
 struct BINOCRECON {
     /* 0x0 */ s32 state;
-    u8 unknown_0x4[0x1C];
+    u8 unknown_0x4[0xC];
+    /* 0x10 */ QW posCenter;      /* bevy_ui_binoc_recon_202d38: the middle of the view on the screen */
     /* 0x20 */ QW posEye;         /* bevy_ui_binoc_recon_201f90: the point it tests against each recon volume (func_00227C90) */
     /* 0x30 */ s32 ctarget;       /* the targets found: fun_00201dc8 stores CploFindSwObjectsByClass's count; ClearReconVisibility, ShowReconLinks, UpdateReconLinkFades, bevy_ui_binoc_recon_202030 walk them */
     /* 0x34 */ RECON *aptarget[16];
     /* 0x74 */ s32 clist;         /* the targets listed on the screen: bevy_ui_binoc_recon_202030 */
     /* 0x78 */ RECON *aptargetList[5];
     /* 0x8C */ RECON *precon;     /* the target being looked at (bevy_ui_binoc_recon_202768) */
-    u8 unknown_0x90[0x10];
+    /* 0x90 */ f32 uCenter;       /* bevy_ui_binoc_recon_202d38: 1 when the target is at the middle of the view, down to 0 */
+    /* 0x94 */ f32 uSize;         /* bevy_ui_binoc_recon_202d38: how well the target fills the view, 0 to 1 */
+    /* 0x98 */ s32 fSmall;        /* bevy_ui_binoc_recon_202d38: the target is smaller than the view asks for (else larger) */
+    /* 0x9C */ f32 tLabel;        /* bevy_ui_binoc_recon_202d38: when label 0x35B was started; it stops after 5 s */
     /* 0xA0 */ s32 grfSaved;      /* bevy_ui_binoc_recon_202768 */
     /* 0xA4 */ void *pobjWipe;    /* fun_00201dc8 stores the object PloFindSwObject_thunk finds for 0x602 (bevy_ui_binoc_recon_202768 reads it as the wipe argument) */
     /* 0xA8 */ LO **pplo;         /* the focus object: fun_00201dc8 asks it whether it is class 0x35 */
     /* 0xAC */ BLOT *pblotA;      /* fun_00201dc8, bevy_ui_binoc_recon_202768 */
     /* 0xB0 */ BLOT *pblotB;
-    u8 unknown_0xB4[0x4];
+    /* 0xB4 */ s32 fStop;         /* bevy_ui_binoc_recon_202d38 sets it when every target is done, then stops the binoculars */
     /* 0xB8 */ s32 fInVolume;     /* bevy_ui_binoc_recon_201f90 clears it and sets it when posEye is inside a volume; bevy_ui_binoc_recon_2022d8 returns 1 while it is set */
     /* 0xBC */ s32 sidA;          /* func_00202730 looks the string up by it (PchzStringFromId) */
     /* 0xC0 */ s32 sidB;          /* func_002026F8 the same */

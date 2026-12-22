@@ -173,8 +173,14 @@ struct CPOBJECT {
     /* 0xC */ struct CPVTABLE *vtable;
 };
 
+struct CPSTATE; /* one end of the blend; each reader defines the part it reads */
+
 struct CPHOLDER {
-    u8 unknown_0x0[0x14];
+    /* 0x0 */ struct CPSTATE *pfrom; /* bevy_camera_policy_update (0x151700): the two ends of the blend, */
+    /* 0x4 */ struct CPSTATE *pto;
+    /* 0x8 */ f32 duration;          /* its length in seconds */
+    u8 unknown_0xC[0x4];
+    /* 0x10 */ s32 icurve;           /* and its easing curve, a row of D_002BDA70 */
     /* 0x14 */ struct CPOBJECT *object;
 };
 

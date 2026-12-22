@@ -1,91 +1,91 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "blip.h"
+#include "clock.h"
 #include "dl.h"
-#include "vu0inline.h"
+#include "dmachans.h"
 #include "ps2inline.h"
-struct VU4 { float x, y, z, w; } __attribute__((aligned(16)));
-struct Clock { float time; float dt; };
-struct VT_139AB8 { char pad[0x48]; short delta; short index; void (*fn)(void *); };
-struct BLIPG {
-    char pad0[0xC]; VT_139AB8 *vtable;
-    char pad1[0xF0 - 0x10]; QW center;
-    char pad2[0x120 - 0x100]; float radiusBase;
-    char pad3[0x170 - 0x124]; char emitdv[0x43C - 0x170];
-    int blipok; char pad4[0x444 - 0x440]; int cblipe; DL blips;
-};
-struct BLIP { char pad[0x1080]; int iblipfLatest; int cblipe; };
-extern Clock g_2dded0;
-extern int g_2c3c5c;
-struct SPRBUF { void *first; int pad0; void *second; int pad1; void *third; char pad2[0x3C]; };
-extern "C" SPRBUF B_003DD2CC[];
-extern "C" MATRIX4 CalculateEmitdvMatrix(void *emitdv);
-extern "C" void FlushCache(int);
-extern "C" void LoadSprBuf__Fie(int, ...);
-extern "C" void SaveSprBuf__FPve(void *, ...);
-extern "C" void func_00201998(void);
-extern "C" int func_002417F0(int, int, int);
-extern int g_2de59c;
-extern "C" void RemoveBlip__FP4BLIP(void *);
-extern "C" int CblipeProjectBlipTransformAccel__FP7MATRIX4G8VU_FLOATP5BLIPPP5BLIPVP5BLIPXi6BLIPOKP6VECTORT7(MATRIX4 *, QW, void *, void *, void *, int, int, VU4 *, VU4 *);
-extern float g_2a4af4;
-extern float g_2a4af8;
+#include "vu0inline.h"
 
-extern "C" void *ProjectBlipgTransformAccel__FP5BLIPGf(BLIPG *pblipg, float dt)
+struct SPRBUFENTRY { int cb; unsigned pvSpr; };
+struct SPRBUF { unsigned pdmatag; unsigned pvSpr; SPRBUFENTRY aentry[8]; int centry; int sprbs; };
+extern "C" {
+extern SPRBUF B_003DD2C0[2];
+extern int g_2c3c5c;
+MATRIX4 CalculateEmitdvMatrix(EMITDV *pemitdv);
+void FlushCache(int);
+void LoadSprBuf__Fie(int cb, ...);
+void SaveSprBuf__FPve(void *pvDest, ...);
+void func_00201998(void);
+int func_002417F0(DMACHANNEL *, int, int); /* returns whether the channel is busy, which nobody here reads; two arguments used (src/sdk/fun_002417f0.cpp) */
+/* retail's VU_FLOAT, one quadword passed by value: a VectorHolder has the same layout. The three pointers are the blip's arrays in the scratchpad */
+int CblipeProjectBlipTransformAccel__FP7MATRIX4G8VU_FLOATP5BLIPPP5BLIPVP5BLIPXi6BLIPOKP6VECTORT7(
+    MATRIX4 *pmatDv, VectorHolder dt, unsigned ppos, unsigned pvel, unsigned prow, int cblipe, int blipok, VECTOR *pposMin, VECTOR *pposMax);
+}
+void RemoveBlip(BLIP *pblip);
+
+/* the scratchpad address of an array of the buffer that is being worked on */
+static inline unsigned PvSprActive(int ientry)
 {
-    VU4 posMin;
-    VU4 posMax;
-    *(QW *)&posMin = 0;
-    *(QW *)&posMax = 0;
-    posMin.x = posMin.y = posMin.z = g_2a4af4;
-    posMax.x = posMax.y = posMax.z = g_2a4af8;
+    return B_003DD2C0[g_2c3c5c].aentry[ientry].pvSpr;
+}
+
+/* the last frame's length of a clock */
+// steer-ok: retail computes the address of g_2dded0.dt at the use, as CalculateEmitdvMatrix does
+static inline const f32 &StepSeconds(const CLOCK *pclock)
+{
+    return pclock->dt;
+}
+
+/* starts the transfer of a blip's three arrays into the other scratchpad buffer */
+static inline void LoadBlipBuffer(BLIP *pblip, BLIPBUF *pbuf)
+{
+    int cb = pblip->cblipe * sizeof(VECTOR);
+    LoadSprBuf__Fie(cb, pbuf->pos, cb, pbuf->vel, cb, pbuf->row, 0, 0);
+}
+
+extern "C" void ProjectBlipgTransformAccel__FP5BLIPGf(BLIPG *pblipg, float dt)
+{
+    VECTOR posMin = {3.402823466e+38f, 3.402823466e+38f, 3.402823466e+38f};
+    VECTOR posMax = {-3.402823466e+38f, -3.402823466e+38f, -3.402823466e+38f};
     MATRIX4 matDv;
-    matDv = CalculateEmitdvMatrix(pblipg->emitdv);
-    DLI iterator;
-    PushDli(&iterator, &pblipg->blips);
-    char *pblip = (char *)PvFirst(&iterator);
-    int first = ((BLIP *)pblip)->iblipfLatest;
-    char *pblipf = pblip + first * 0x840;
-    FlushCache(0);
+    matDv = CalculateEmitdvMatrix(&pblipg->emitdv);
     {
-        int cb = ((BLIP *)pblip)->cblipe << 4;
-        LoadSprBuf__Fie(cb, pblipf, cb, pblipf + 0x2B0, cb, pblipf + 0x560, 0, 0);
-    }
-    while (pblip != 0) {
-        func_00201998();
-        char *pblipNext = (char *)PvStep(&iterator);
-        if (pblipNext != 0) {
-            int latest = ((BLIP *)pblipNext)->iblipfLatest;
-            char *pblipf = pblipNext + latest * 0x840;
-            int cb = ((BLIP *)pblipNext)->cblipe << 4;
-            LoadSprBuf__Fie(cb, pblipf, cb, pblipf + 0x2B0, cb, pblipf + 0x560, 0, 0);
+        DLI dli;
+        PushDli(&dli, &pblipg->dlBlips);
+        BLIP *pblip = (BLIP *)PvStep(&dli);
+        BLIPBUF *pbuf = &pblip->buffers[pblip->iblipfLatest];
+        FlushCache(0);
+        LoadBlipBuffer(pblip, pbuf);
+        while (pblip != 0) {
+            func_00201998();
+            BLIP *pblipNext = (BLIP *)PvStep(&dli);
+            if (pblipNext != 0)
+                LoadBlipBuffer(pblipNext, &pblipNext->buffers[pblipNext->iblipfLatest]);
+            int cblipeDead = CblipeProjectBlipTransformAccel__FP7MATRIX4G8VU_FLOATP5BLIPPP5BLIPVP5BLIPXi6BLIPOKP6VECTORT7(
+                &matDv, VectorHolderLoadWord((const u32 *)&StepSeconds(&g_2dded0)), PvSprActive(0),
+                PvSprActive(1), PvSprActive(2), pblip->cblipe, pblipg->blipok, &posMin, &posMax);
+            int iblipfNext = (pblip->iblipfLatest + 1) & 1;
+            BLIPBUF *pbufNext = &pblip->buffers[iblipfNext];
+            SaveSprBuf__FPve(pbufNext->pos, pbufNext->vel, pbufNext->row, 0);
+            pblip->cblipe -= cblipeDead;
+            pblipg->cblipe -= cblipeDead;
+            if (pblip->cblipe <= 0)
+                RemoveBlip(pblip);
+            else
+                pblip->iblipfLatest = iblipfNext;
+            pblip = pblipNext;
         }
-        QW vecDt = (QW) * (int *)&g_2dded0.dt;
-        int dead = CblipeProjectBlipTransformAccel__FP7MATRIX4G8VU_FLOATP5BLIPPP5BLIPVP5BLIPXi6BLIPOKP6VECTORT7(
-            &matDv, vecDt, B_003DD2CC[g_2c3c5c].first, B_003DD2CC[g_2c3c5c].second, B_003DD2CC[g_2c3c5c].third,
-            ((BLIP *)pblip)->cblipe, pblipg->blipok, &posMin, &posMax);
-        int next = (((BLIP *)pblip)->iblipfLatest + 1) & 1;
-        char *pblipfOut = pblip + next * 0x840;
-        SaveSprBuf__FPve(pblipfOut, pblipfOut + 0x2B0, pblipfOut + 0x560, 0);
-        ((BLIP *)pblip)->cblipe -= dead;
-        pblipg->cblipe -= dead;
-        if (((BLIP *)pblip)->cblipe < 1)
-            RemoveBlip__FP4BLIP(pblip);
-        else
-            ((BLIP *)pblip)->iblipfLatest = next;
-        pblip = pblipNext;
+        func_002417F0(g_2de59c, 0, 0);
+        if (pblipg->cblipe <= 0) {
+            pblipg->Remove();
+        } else {
+            QW posMaxFinal = *(QW *)&posMax;
+            VectorHolder half = VectorHolderFromFloat(0.5f);
+            QW posCenter = BlendX(half.m_q, *(QW *)&posMin, half.m_q, posMaxFinal);
+            pblipg->center = posCenter;
+            pblipg->radius = LaneX(SqrtX(SquaredLength(VectorSub(posCenter, posMaxFinal)))) + pblipg->radiusBase;
+        }
+        PopDli(&dli);
     }
-    func_002417F0(g_2de59c, 0, 0);
-    if (pblipg->cblipe < 1) {
-        VT_139AB8 *vt = pblipg->vtable;
-        vt->fn((char *)pblipg + vt->delta);
-    } else {
-        QW half = VectorFromFloat(0.5f);
-        QW maxima = *(QW *)&posMax;
-        QW center = BlendX(half, *(QW *)&posMin, half, maxima);
-        float radius = LaneX(SqrtX(SquaredLength(VectorSub(center, maxima))));
-        float base = pblipg->radiusBase;
-        pblipg->center = center;
-        *(float *)((char *)pblipg + 0x100) = radius + base;
-    }
-    PopDli(&iterator);
-    return g_2dd2fc;
 }

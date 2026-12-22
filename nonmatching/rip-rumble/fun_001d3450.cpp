@@ -64,8 +64,8 @@ void InitPlaneFromNormalPos(VECTOR *pplane, QW normal, QW pos);
 void *memset(void *, int, unsigned int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *pbsp, BSP *pbspMax, QW pos, float radius, s32 *pcbspLeft, BSP **ppbspNext);
-int ClsgClipEdgeToBsp(VEHICLE *, BSP *pbspMax, QW pos0, QW pos1, int clsgMax, LSG *alsg);
-QW TransformPlane(VEHICLE *, QW plane);
+int ClsgClipEdgeToBsp(BSP *, BSP *pbspMax, QW pos0, QW pos1, int clsgMax, LSG *alsg);
+QW TransformPlane(MATRIX4 *, QW plane);
 void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, int, int, int, float, void **);
 QW *func_002564C0(QW *);
 extern SW B_003DD490;
@@ -90,6 +90,32 @@ static inline void LoadMatrixFromPosRot(MATRIX4 *pmat, QW pos, ROWS3 *prot)
     ((s32 *)&pmat->row[0])[3] = 0;
 }
 
+/* a vector read through its address */
+static inline QW LoadVector(const QW *pvector)
+{
+    return *pvector;
+}
+
+/* a float as a scale: the union keeps its home on the stack */
+static inline QW ScaleFromFloat(float value)
+{
+    VU_QUAD scale;
+    scale.q = QuadFromFloat(value);
+    return scale.q;
+}
+
+/* a position through a matrix */
+static inline QW TransformPosition(MATRIX4 *pmat, QW pos)
+{
+    return TransformPoint(pos, pmat->row[0], pmat->row[1], pmat->row[2], pmat->row[3]);
+}
+
+/* PROBE only: a memset whose value is a parameter, so the builtin does not expand it */
+static inline void FillMemory(void *pv, int value, int cb)
+{
+    memset(pv, value, cb);
+}
+
 static inline void *PvAllocStack(int cb)
 {
     ALLOCREQ req;
@@ -102,6 +128,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
 {
     int ccross = 0;
     SURF *psurf;
+    CROSS *pcross;
     MATRIX4 matWheel;
     MATRIX4 *pmatWheel;
     MATRIX4 *pmatWorld = pvehicle->PmatWorld();
@@ -120,7 +147,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
     }
 
     CROSS across[64];
-    memset(across, 0, sizeof(across));
+    FillMemory(across, 0, sizeof(across));
     CStackFrame frame;
     LSG alsg[16];
     s32 cbspLeft;
@@ -171,9 +198,10 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
             } else if (FOutsideRadius(posLocal.q, sRadius)) {
                 continue;
             }
+            pcross = &across[ccross];
+            ccross++;
             QW planeCopy;
             func_002564C0(&planeCopy);
-            CROSS *pcross = &across[ccross++];
             QW planeEdge = planeWheel;
             float gSide = LaneXMoved(DotProduct(planeEdge, VectorSub(pos0, pos1)));
             planeCopy = planeEdge;
@@ -193,31 +221,28 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
         psurf->grf &= ~0xC00;
     }
 
-    VU_QUAD scale;
-    scale.q = QuadFromFloat(sTravel);
-    QW posPrev = TransformPoint(BlendX(QuadFromFloat(sRadius), D_002C2150[0], scale.q, g_2a2dc0), matWheel.row[0], matWheel.row[1], matWheel.row[2], matWheel.row[3]);
+    QW posPrev = TransformPosition(&matWheel, BlendX(ScaleFromFloat(sRadius), D_002C2150[0], ScaleFromFloat(sTravel), g_2a2dc0));
     for (unsigned int iprobe = 0; iprobe < 6; iprobe++) {
         QW posProbe;
         if (iprobe < 5) {
-            scale.q = QuadFromFloat(sRadius);
-            posProbe = VectorScaleX(D_002C2150[iprobe], scale.q);
+            posProbe = VectorScaleX(LoadVector(&D_002C2150[iprobe]), ScaleFromFloat(sRadius));
         } else {
-            scale.q = QuadFromFloat(sTravel);
-            posProbe = BlendX(QuadFromFloat(sRadius), D_002C2150[4], scale.q, g_2a2dc0);
+            posProbe = BlendX(ScaleFromFloat(sRadius), LoadVector(&D_002C2150[4]), ScaleFromFloat(sTravel), LoadVector(&g_2a2dc0));
         }
-        QW posNext = TransformPoint(posProbe, matWheel.row[0], matWheel.row[1], matWheel.row[2], matWheel.row[3]);
-        int clsg = ClsgClipEdgeToBsp(pvehicle, (BSP *)0x7FFFFFFF, posPrev, posNext, 16, alsg);
-        LSG *plsg = alsg;
-        for (int ilsg = 0; ilsg < clsg; ilsg++, plsg++) {
-            if (plsg->aiface[0] != 0) {
-                CROSS *pcross = &across[ccross++];
-                pcross->apsurf[1] = (SURF *)plsg->aiface[0];
-                pcross->pos.q = TransformPoint(plsg->apos[0], matInverse.row[0], matInverse.row[1], matInverse.row[2], matInverse.row[3]);
+        QW posNext = TransformPosition(&matWheel, posProbe);
+        int clsg = ClsgClipEdgeToBsp(pbspNext, (BSP *)0x7FFFFFFF, posPrev, posNext, 16, alsg);
+        for (int ilsg = 0; ilsg < clsg; ilsg++) {
+            if (alsg[ilsg].aiface[0] != 0) {
+                pcross = &across[ccross];
+                ccross++;
+                pcross->apsurf[1] = (SURF *)alsg[ilsg].aiface[0];
+                pcross->pos.q = TransformPoint(alsg[ilsg].apos[0], matInverse.row[0], matInverse.row[1], matInverse.row[2], matInverse.row[3]);
             }
-            if (plsg->aiface[1] != 0) {
-                CROSS *pcross = &across[ccross++];
-                pcross->apsurf[0] = (SURF *)plsg->aiface[1];
-                pcross->pos.q = TransformPoint(plsg->apos[1], matInverse.row[0], matInverse.row[1], matInverse.row[2], matInverse.row[3]);
+            if (alsg[ilsg].aiface[1] != 0) {
+                pcross = &across[ccross];
+                ccross++;
+                pcross->apsurf[0] = (SURF *)alsg[ilsg].aiface[1];
+                pcross->pos.q = TransformPoint(alsg[ilsg].apos[1], matInverse.row[0], matInverse.row[1], matInverse.row[2], matInverse.row[3]);
             }
         }
         posPrev = posNext;
@@ -227,26 +252,24 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
     QW posBest;
     for (int ipass = 0; ipass < 2; ipass++) {
         for (int icross = 0; icross < ccross; icross++) {
-            CROSS *pcross = &across[icross];
+            pcross = &across[icross];
             float xLow;
             float xHigh;
             switch (ipass) {
             case 0: {
-                SURF *psurfIn = pcross->apsurf[1];
-                if (psurfIn == 0)
+                if (pcross->apsurf[1] == 0)
                     continue;
                 xLow = -3.40282347e+38f;
                 if (pcross->apsurf[0] != 0)
                     xLow = pcross->pos.v.x;
                 xHigh = 3.40282347e+38f;
                 CROSS *pcrossEnd = 0;
-                CROSS *pcrossOther = across;
-                for (int icrossOther = 0; icrossOther < ccross; icrossOther++, pcrossOther++) {
-                    if (pcrossOther->apsurf[0] == psurfIn) {
-                        float x = pcrossOther->pos.v.x;
+                for (int icrossOther = 0; icrossOther < ccross; icrossOther++) {
+                    if (across[icrossOther].apsurf[0] == pcross->apsurf[1]) {
+                        float x = across[icrossOther].pos.v.x;
                         if (xLow < x && x < xHigh) {
                             xHigh = x;
-                            pcrossEnd = pcrossOther;
+                            pcrossEnd = &across[icrossOther];
                         }
                     }
                 }
@@ -267,7 +290,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
                 break;
             }
             VU_QUAD planeLocal;
-            planeLocal.q = TransformPlane(pvehicle, pcross->apsurf[1 - ipass]->plane);
+            planeLocal.q = TransformPlane(&matInverse, pcross->apsurf[1 - ipass]->plane);
             if (planeLocal.v.z < 0.0f)
                 continue;
             float gSlope = -planeLocal.v.x / planeLocal.v.z;
@@ -295,7 +318,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
     }
 
     if (0.0f < gLiftBest) {
-        QW posContact = TransformPoint(posBest, matWheel.row[0], matWheel.row[1], matWheel.row[2], matWheel.row[3]);
+        QW posContact = TransformPosition(&matWheel, posBest);
         QW normal;
         func_002564C0(&normal);
         normal = planeWheel;

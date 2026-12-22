@@ -12,6 +12,7 @@
 #ifndef SLY2_JT_H
 #define SLY2_JT_H
 #include "step.h"
+#include "lm.h"
 #ifndef __mips__
 #include "jtzappart.h" /* JTZAP: on a host the zap part is a member of JT (zap, below) */
 #endif
@@ -31,6 +32,7 @@ struct ASEGA;
 struct ASEGBL;
 struct BLOT;
 struct BINOC;
+struct LOOKAT;
 
 /* One of the player's three gadget slots: LoadJtGadgetSlots fills gadget from the level data, three 0xC-byte entries. */
 struct GADGETSLOT {
@@ -309,18 +311,26 @@ struct JT : STEP {
     /* 0x10E8 */ struct STEPGUARD *pguardBest; /* SetJtFocus (JT slot 95) stores pguardBest in it */
     /* 0x10EC */ s32 focusMode; /* InitJt sets -1; UpdateBinocHud, UpdateSndMix */
     /* 0x10F0 */ s32 field_0x10F0; /* InitJt sets 1 */
-    u8 unknown_0x10F4[0x4];
+    /* 0x10F4 */ struct LOOKAT *plookat; /* the look-at act InitJtLookRig makes; UpdateJtLookRig adds and removes it */
     /* 0x10F8 */ struct LO *ploLook; /* SetJtLookTarget sets it; func_001430C8 reads its world position (two readers) */
     /* 0x10FC */ s32 kindLook; /* SetJtLookTarget sets it; func_001430C8 switches on it */
     /* 0x1100 */ s32 fLookHold; /* SetJtLookTargetHeld sets 1, ReleaseJtLookHold (jtview.h) clears it (two readers; name: jtview.h) */
-    u8 unknown_0x1104[0x34];
+    /* 0x1104 */ s32 fLookFixed; /* UpdateJtLookRig: aim at the three angles below, not at ploLook */
+    u8 unknown_0x1108[0x8];
+    /* 0x1110 */ f32 radPanFixed; /* UpdateJtLookRig, as the next two */
+    /* 0x1114 */ f32 radTiltFixed;
+    /* 0x1118 */ f32 radRollFixed;
+    u8 unknown_0x111C[0x4];
+    /* 0x1120 */ LM lmPan;       /* SetJtLookLimits sets the three ranges; UpdateJtLookRig limits the angles to them */
+    /* 0x1128 */ LM lmTilt;
+    /* 0x1130 */ LM lmRoll;      /* the roll at the ends of the pan range */
     /* 0x1138 */ f32 field_0x1138; /* InitJt sets 1.5 */
     /* 0x113C */ f32 field_0x113C; /* InitJt sets 2.5 */
     /* 0x1140 */ f32 field_0x1140; /* InitJt sets 3 */
     /* 0x1144 */ f32 field_0x1144; /* InitJt sets 5 */
     /* 0x1148 */ s32 fGlance; /* func_00142868 sets it; ScheduleJtGlance picks the delay range by it; SetJtLookTarget sets it */
     /* 0x114C */ f32 tGlance; /* func_00142868 sets FLT_MAX; ScheduleJtGlance sets the next time; SetJtLookTarget tests for FLT_MAX */
-    u8 unknown_0x1150[0x30];
+    /* 0x1150 */ MATRIX3Q matLookRest; /* InitJtLookRig: the look transform's rotation in the root's frame; UpdateJtLookRig */
     /* 0x1180 */ GADGETSLOT aslot[3]; /* LoadJtGadgetSlots (called by PostJtLoad, slot 15; calls slot 103) */
     u8 unknown_0x11A4[0x4];
     /* 0x11A8 */ struct LOOT *plootHeld; /* GiveJtLoot, DropJtLoot, DeliverJtLoot, Crfodb_OnGrab; level_loaded (class 52 objects) */
@@ -430,6 +440,11 @@ SLY2_OFFSET_CHECK(JT, fFocusBusy, 0x10E0);
 SLY2_OFFSET_CHECK(JT, focusKind, 0x10E4);
 SLY2_OFFSET_CHECK(JT, focusMode, 0x10EC);
 SLY2_OFFSET_CHECK(JT, field_0x10F0, 0x10F0);
+SLY2_OFFSET_CHECK(JT, plookat, 0x10F4);
+SLY2_OFFSET_CHECK(JT, fLookFixed, 0x1104);
+SLY2_OFFSET_CHECK(JT, radPanFixed, 0x1110);
+SLY2_OFFSET_CHECK(JT, lmPan, 0x1120);
+SLY2_OFFSET_CHECK(JT, matLookRest, 0x1150);
 SLY2_OFFSET_CHECK(JT, field_0x1138, 0x1138);
 SLY2_OFFSET_CHECK(JT, field_0x113C, 0x113C);
 SLY2_OFFSET_CHECK(JT, field_0x1140, 0x1140);

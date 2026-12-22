@@ -7,6 +7,8 @@
 #include "types.h"
 #include "bytes8.h"
 #include "sly2.h"
+#include "clq.h"
+#include "lm.h"
 #ifdef __cplusplus
 #include "po.h"
 #endif
@@ -28,7 +30,14 @@ struct VEHICLEWHEEL {
     /* 0x18 */ f32 dradSpin;     /* func_001D41F8 */
     /* 0x1C */ f32 radSpin;      /* func_001D41F8 */
     /* 0x20 */ f32 radius;       /* AddVehicleWheel (the script's radius), UpdateVehicleBounds (extends the bounds by it) */
+#ifdef __cplusplus
+    union {
+        /* 0x24 */ struct BYTES8 field_0x24; /* AddVehicleWheel copies the script's eight bytes */
+        /* 0x24 */ struct LM lmTravel;  /* the same: AddVehicleGravityAcceleration (0x1D2E18), the suspension's travel */
+    };
+#else
     /* 0x24 */ struct BYTES8 field_0x24; /* AddVehicleWheel copies the script's eight bytes */
+#endif
     u8 unknown_0x2C[0x4];
     /* 0x30 */ struct VECTOR posRest; /* func_001D41F8: the wheel's position with no suspension travel */
     u8 unknown_0x40[0x10];
@@ -55,17 +64,23 @@ struct VEHICLE {
     /* 0x190 */ s32 cwheel;      /* AddVehicleWheel (at most 8), NotifyVehicleXpEnded, AddVehicleCustomXps, UpdateVehicleBounds */
     u8 unknown_0x194[0xC];
     /* 0x1A0 */ struct VEHICLEWHEEL awheel[8]; /* the same functions */
-    u8 unknown_0x4A0[0x58];
+    /* 0x4A0 */ f32 sWheelbase;  /* AddVehicleGravityAcceleration (0x1D2E18): the arm of the yaw limit */
+    u8 unknown_0x4A4[0x54];
     /* 0x4F8 */ s32 cgun;        /* AddVehicleGun, CloneVehicle, func_001D2240, func_001D3FA8, func_001D2150 (five agree) */
     /* 0x4FC */ struct VEHICLEGUN *apgun[8]; /* the same: the guns, at most 8 */
     /* 0x51C */ f32 speedMax;    /* InitVehicle sets it; func_001D2150 drives speedGoal to it while the button is held */
-    u8 unknown_0x520[0x20];
+    /* 0x520 */ struct CLQ clqAccel;    /* AddVehicleGravityAcceleration (0x1D2E18): the engine's acceleration by the fraction of speedMax */
+    u8 unknown_0x52C[0x4];
+    /* 0x530 */ struct LM lmAccel;      /* the same: the limits of that acceleration */
+    /* 0x538 */ f32 accelBrake;  /* the same: the acceleration against the direction of travel */
+    /* 0x53C */ f32 gripLateral; /* the same: scales the wheels' summed impulse into the grip */
     /* 0x540 */ f32 heading;     /* func_001D2150, UpdateVehicleAi */
     /* 0x544 */ f32 headingGoal; /* func_001D2150 (from the stick), UpdateVehicleAi, func_001D2490 (toward a point of the path) */
     u8 unknown_0x548[0x4];
     /* 0x54C */ f32 aim;         /* func_001D2150, UpdateVehicleAi */
     /* 0x550 */ f32 speedGoal;   /* func_001D2150, UpdateVehicleAi, func_001D2490 */
-    u8 unknown_0x554[0x8];
+    /* 0x554 */ f32 dradYawGoal; /* AddVehicleGravityAcceleration (0x1D2E18): the yaw rate it steers to */
+    /* 0x558 */ f32 uSpeedGoal;  /* the same: the fraction of speedGoal it drives to */
     /* 0x55C */ s32 hpMax;       /* func_001D14C0 copies it to hp; UpdateVehicleHpBlot divides by it */
     /* 0x560 */ s32 hp;          /* func_001D14C0 */
     u8 unknown_0x564[0x4];
@@ -78,6 +93,8 @@ struct VEHICLE {
     /* 0x5B0 */ f32 sPath;       /* how far along it is: the same two */
     u8 unknown_0x5B4[0x4];
     /* 0x5B8 */ struct LO *ploChase; /* func_001D22D0 (the target it prefers) */
+    u8 unknown_0x5BC[0x4];
+    /* 0x5C0 */ f32 tUprightLast; /* AddVehicleGravityAcceleration (0x1D2E18): it rights the vehicle when this is more than 3 s ago */
 };
 
 #endif

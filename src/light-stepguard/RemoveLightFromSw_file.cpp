@@ -180,8 +180,6 @@ INCLUDE_ASM(0X1A4258);
 
 INCLUDE_ASM(0X1A4478);
 
-struct LIGHTLIST { u8 unknown_0x0[0x14]; int cwordBlocks; u32 *pstart; };
-
 extern DMAS g_2dea28;
 
 extern int D_002BFC60[12];
@@ -227,7 +225,7 @@ void func_001A4AD8(void *unused, int clight, LIGHT **pplight, LIGHTLIST *plist)
     }
     for (; ilight < 4; ilight++)
         AppendBlock(&g_2dea28, ilight * 3 + 0x15, D_002BFC60);
-    plist->cwordBlocks = (int)((char *)g_2dea28.pwCur - (char *)plist->pstart) >> 4;
+    plist->cqwBlocks = (int)((char *)g_2dea28.pwCur - (char *)plist->pstart) >> 4;
 }
 
 extern "C" {

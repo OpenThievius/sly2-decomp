@@ -167,11 +167,7 @@ typedef struct MPEGDEC {
     int gopBase;                                  /* 0x85C, picture index of the first picture of the group; func_00253C80, func_00253D20 */
     int maxPictureIndex;                          /* 0x860, highest pictureIndex so far */
     int newGop;                                   /* 0x864, set by a group header, cleared by the first picture after it */
-#ifdef __cplusplus
-    union { int field_0x868; MPEGTIMING *timing; }; /* 0x868 */
-#else
-    int field_0x868;                              /* 0x868 */
-#endif
+    struct MPEGHANDLE *handle;                    /* 0x868, the handle whose `state` is this decoder; what func_0024B670 takes */
     u8 unknown_0x86C[0x878 - 0x86C];
     int field_0x878;                              /* "aborted" in one reader */
     int sameFrame;                                /* 0x87C */
