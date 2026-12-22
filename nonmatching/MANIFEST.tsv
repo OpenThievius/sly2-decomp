@@ -112,12 +112,10 @@ address	name	size	file	score
 0X221DD8	UpdateCptn__FP4CPTNP6CPDEFIP3JOYf	6416	tn_220dd8/UpdateCptn__FP4CPTNP6CPDEFIP3JOYf.cpp	224
 0X2236E8	UpdateCptnSquishCut	808	tn_220dd8/UpdateCptnSquishCut.c	205
 0X224698	PresetGadgetObjAccel	392	new_2241d8/PresetGadgetObjAccel.c	77
-0X225300	UpdateDysh	712	new_225300/UpdateDysh.cpp	7
 0X22A220	func_0022A220	1768	so-wr/fun_0022a220.cpp	26
 0X22A908	func_0022A908	1504	so-wr/fun_0022a908.c	434
 0X22CDC0	GetXfLocalRateMatrix	904	vec-alo/GetXfLocalRateMatrix.cpp	27
 0X22D348	VelocityXfAtPos	808	vec-alo/VelocityXfAtPos.c	130
-0X22FD38	ConvertXfMat	520	alo-lo/ConvertXfMat.cpp	13
 0X22FF40	ConvertXfMatrix4	216	alo-lo/ConvertXfMatrix4.cpp	9
 0X232380	func_00232380	40	sdk/fun_00232380.cpp	9
 0X2324C8	func_002324C8	56	sdk/fun_002324c8.cpp	13

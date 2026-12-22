@@ -5712,7 +5712,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x224E70	DetonateGadgetObj	88	matched	new_2241d8/DetonateGadgetObj.cpp	0				same	game
 0x224EC8	SetGadgetObjState	1048	matched	new_2241d8/SetGadgetObjState.cpp	0		vu		same	game
 0x2252E0	InitDysh__FP4DYSH	28	matched	dysh/InitDysh__FP4DYSH.c	0				same	game
-0x225300	UpdateDysh	712	wall	new_225300/UpdateDysh.cpp	7		vu	soft/toolchain		game
+0x225300	UpdateDysh	708	matched	new_225300/UpdateDysh.cpp	0		vu		same	game
 0x2255C8	func_002255C8	148	matched	new_225300/fun_002255c8.cpp	0		vu		same	game
 0x225660	SetDyshState	544	matched	new_225300/new_225300_225660.cpp	0		vu		same	game
 0x225880	StaticInitSlotheaps_225880	308	matched	new_225300/new_225300_225660.cpp	0				same	game
@@ -5883,7 +5883,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x22FBE0	UpdateAloXfWorldHierarchy	100	matched	alo-lo/UpdateAloXfWorldHierarchy.cpp	0				same	game
 0x22FC48	ConvertXfPos	124	matched	alo-lo/ConvertXfPos.cpp	0		vu		identical	game
 0x22FCC8	ConvertXfVec	108	matched	alo-lo/ConvertXfVec.cpp	0		vu		identical	game
-0x22FD38	ConvertXfMat	520	wall	alo-lo/ConvertXfMat.cpp	13		vu	soft/toolchain		game
+0x22FD38	ConvertXfMat	516	matched	alo-lo/ConvertXfMat.cpp	0		vu		same	game
 0x22FF40	ConvertXfMatrix4	216	draft	alo-lo/ConvertXfMatrix4.cpp	9					game
 0x230018	InsertXfAct	232	matched	alo-lo/InsertXfAct.cpp	0				same	game
 0x230100	RemoveXfAct	204	matched	alo-lo/RemoveXfAct.cpp	0				same	game

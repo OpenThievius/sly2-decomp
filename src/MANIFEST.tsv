@@ -5483,6 +5483,7 @@ address	name	size	file	whole_file	symbol	layer
 0X224E70	DetonateGadgetObj	88	new_2241d8/DetonateGadgetObj.cpp			game
 0X224EC8	SetGadgetObjState	1048	new_2241d8/SetGadgetObjState.cpp			game
 0X2252E0	InitDysh__FP4DYSH	28	dysh/InitDysh__FP4DYSH.c			game
+0X225300	UpdateDysh	708	new_225300/UpdateDysh.cpp			game
 0X2255C8	func_002255C8	148	new_225300/fun_002255c8.cpp			game
 0X225660	SetDyshState	544	new_225300/new_225300_225660.cpp	new_225300/new_225300_225660.cpp	SetDyshState	game
 0X225880	StaticInitSlotheaps_225880	308	new_225300/new_225300_225660.cpp	new_225300/new_225300_225660.cpp	StaticInitSlotheaps_225880	game
@@ -5643,6 +5644,7 @@ address	name	size	file	whole_file	symbol	layer
 0X22FBE0	UpdateAloXfWorldHierarchy	100	alo-lo/UpdateAloXfWorldHierarchy.cpp			game
 0X22FC48	ConvertXfPos	124	alo-lo/ConvertXfPos.cpp			game
 0X22FCC8	ConvertXfVec	108	alo-lo/ConvertXfVec.cpp			game
+0X22FD38	ConvertXfMat	516	alo-lo/ConvertXfMat.cpp			game
 0X230018	InsertXfAct	232	alo-lo/InsertXfAct.cpp			game
 0X230100	RemoveXfAct	204	alo-lo/RemoveXfAct.cpp			game
 0X2301D0	ResortXfActList	320	alo-lo/ResortXfActList.cpp			game

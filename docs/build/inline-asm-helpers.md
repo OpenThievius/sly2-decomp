@@ -354,4 +354,5 @@ Each has a host form beside it and no register pin, `volatile` or `"memory"` clo
   through `VectorFromQuad` it scores 10.
 - `VectorHolderFromFloats3(x, y, z)` (`include/vu0inline.h`): the block of `VectorFromFloats3` writing a holder (`func_001F4A80`).
 - `TransformRows3(const MATRIX3Q &, const MATRIX3Q &)` (`include/vu0class.h`, C++): three `vmulax`/`vmadday`/`vmaddz` rows of a
-  returned matrix (`func_001801B8`).
+  returned matrix (`func_001801B8`). The rows of `second` are read into locals first (`func_0022FD38`).
+- `SplatLowWord(QW)` (`include/ps2inline.h`): two `pextlw`, word 0 into all four words (`func_00225300`).

@@ -190,7 +190,7 @@ extern "C" int NRandInRange(int, int);
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
 
-extern "C" int CpdprizeAttractSwDprizes(void *, int, QW, void *, int);
+extern "C" void CpdprizeAttractSwDprizes(void *, int, QW, void *, int);
 
 static inline int NSuckLerp(DIFFICULTY *pdiff, int irange, int i)
 {

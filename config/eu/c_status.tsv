@@ -5483,6 +5483,7 @@ us_address	name	other_address	pair	score	addresses
 0x224E70	DetonateGadgetObj	0X225690	same	0	ok
 0x224EC8	SetGadgetObjState	0X2256E8	same	0	ok
 0x2252E0	InitDysh__FP4DYSH	0X225B00	same	0	ok
+0x225300	UpdateDysh	0X225B20	same	0	ok
 0x2255C8	func_002255C8	0X225DE8	same	0	ok
 0x225660	SetDyshState	0X225E80	same	0	ok
 0x225880	StaticInitSlotheaps_225880	0X2260A0	same	0	ok
@@ -5643,6 +5644,7 @@ us_address	name	other_address	pair	score	addresses
 0x22FBE0	UpdateAloXfWorldHierarchy	0X230400	same	0	ok
 0x22FC48	ConvertXfPos	0X230468	identical	0	ok
 0x22FCC8	ConvertXfVec	0X2304E8	identical	0	ok
+0x22FD38	ConvertXfMat	0X230558	same	0	ok
 0x230018	InsertXfAct	0X230838	same	0	ok
 0x230100	RemoveXfAct	0X230920	same	0	ok
 0x2301D0	ResortXfActList	0X2309F0	same	0	ok

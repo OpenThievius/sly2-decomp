@@ -14,7 +14,8 @@
 
 extern "C" {
 extern SW B_003DD490;
-extern char B_002DEB30[];
+struct CAMERAFOLLOW;
+extern CAMERAFOLLOW B_002DEB30;
 extern LM g_2bbb60;
 void UpdateGadgetObj(GADGETOBJ *);
 GOALB0 *func_00205458(STEPGUARD *, int);
@@ -25,7 +26,7 @@ QW PosLoWorld(LO *);
 void func_00209840(GUARDHEADING *, MATRIX3Q *);
 void func_0012D108(void *, QW);
 void CpdprizeAttractSwDprizes(SW *, int, QW, void *, int);
-void bevy_camera_follow_activity(void *, int, void *);
+void bevy_camera_follow_activity(CAMERAFOLLOW *, int, LO *);
 }
 extern float D_FLT_002C43B0;
 extern CLQ D_FLT_002C43C0;
@@ -70,12 +71,12 @@ extern "C" void UpdateDysh(DYSH *pdysh)
                     }
                     if (pdysh->pguard->field_0xFC4 != 0) {
                         float scale = GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002C43C0, (g_2dded0.t - pdysh->field_0x154) / D_FLT_002C43B0));
-                        func_0012D108(pdysh->pguard->field_0xFC4, InterleaveLowWords(scale, scale));
+                        func_0012D108(pdysh->pguard->field_0xFC4, SplatLowWord(QuadFromFloat(scale)));
                     }
                     if (D_FLT_002C43B0 < g_2dded0.t - pdysh->field_0x154) {
                         CpdprizeAttractSwDprizes(&B_003DD490, 0x5D, PosLoWorld(pdysh->ploPos), pdysh, 1);
                         pdysh->pguard->Remove();
-                        bevy_camera_follow_activity(B_002DEB30, 0x18, pdysh->pguard);
+                        bevy_camera_follow_activity(&B_002DEB30, 0x18, pdysh->pguard);
                         pdysh->SetState(3);
                     }
                 }
