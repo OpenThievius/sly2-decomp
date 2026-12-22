@@ -20,7 +20,9 @@ INCLUDE_ASM(address) at file scope: the marker it leaves in the compiler's assem
 (build/splat/asm) before ps2eeas runs, so the file assembles as one object in retail's order.
 
 EE_AS_EXE and EE_AS_ARGS in the environment replace the assembler and its arguments for one run: scripts/matching/assembler_probe.py sets
-them to measure a candidate, and a build never does (docs/build/assembler.md, "Before changing the assembler").
+them to measure a candidate, and a build never does (docs/build/assembler.md, "Before changing the assembler"). When tools/ps2eeas/ps2eeas
+exists (setup.sh builds it from a pinned open-source reimplementation) it assembles instead of Ps2EeAs-loop5.exe, without wibo, with identical
+objects (docs/build/assembler.md, "The native build"); EE_AS_WIBO=1 in the environment keeps the Windows assembler.
 `compile_unit.py --make-assembler` makes the patched copy and exits (setup.sh runs it)."""
 import argparse
 import functools
@@ -48,7 +50,24 @@ WIBO = os.path.join(ROOT, 'tools', 'wibo')
 EE_AS_PINNED = os.path.join(ROOT, 'tools', 'ps2eeas', 'Ps2EeAs.exe')  # SN's binary exactly as downloaded (setup.sh checks its sha256)
 EE_AS_BUILD = os.path.join(ROOT, 'tools', 'ps2eeas', 'Ps2EeAs-loop5.exe')  # the same binary with its short-loop padding one nop shorter
 SHORT_LOOP_OFFSET = 0x4DEB  # in Ps2EeAs.exe 1.9.25.758: the 6 of "pad a backward-branch loop up to six instructions"
-EE_AS = os.environ.get('EE_AS_EXE') or EE_AS_BUILD  # EE_AS_EXE: only for scripts/matching/assembler_probe.py
+EE_AS_NATIVE = os.path.join(ROOT, 'tools', 'ps2eeas', 'ps2eeas')  # a native build of an open-source ps2eeas (setup.sh); objects identical to Ps2EeAs-loop5.exe (docs/build/assembler.md "The native build")
+
+
+def chosen_assembler():
+    """EE_AS_EXE (scripts/matching/assembler_probe.py) if set, else the native build when it is installed (EE_AS_WIBO=1 says no), else Ps2EeAs-loop5.exe."""
+    if os.environ.get('EE_AS_EXE'):
+        return os.environ['EE_AS_EXE']
+    if os.access(EE_AS_NATIVE, os.X_OK) and not os.environ.get('EE_AS_WIBO'):
+        return EE_AS_NATIVE
+    return EE_AS_BUILD
+
+
+EE_AS = chosen_assembler()
+
+
+def assembler_command():
+    """The command that runs the assembler: a Windows program (.exe) goes through wibo, a native one runs as it is."""
+    return [WIBO, EE_AS] if EE_AS.endswith('.exe') else [EE_AS]
 OBJCOPY = os.path.join(ROOT, 'tools', 'binutils-mips-ps2-decompals', 'mips-ps2-decompals-objcopy')
 FLAGS = os.environ['COMPILE_FLAGS'].split() if os.environ.get('COMPILE_FLAGS') else ['-O2', '-G0', '-ffast-math', '-fno-exceptions']  # the variable is for flag sweeps
 
@@ -413,9 +432,9 @@ def compile_object(language, source, output, assembler=None, include=None, local
         return False, f'INCLUDE_ASM({int(error.args[0]):#X}): no function starts there in build/splat/asm (run make elf first)'
     open(assembly, 'w').write(hoist_externs(text))
     assembler_flags = os.environ['EE_AS_ARGS'].split() if os.environ.get('EE_AS_ARGS') else [flag for flag in FLAGS if flag.startswith('-G')]
-    for attempt in range(3):  # under a parallel build the assembler (under wibo) now and then never returns; a rerun takes a fraction of a second
+    for attempt in range(3):  # under a parallel build the assembler (the Windows one, under wibo) now and then never returns; a rerun takes a fraction of a second
         try:
-            result = subprocess.run([WIBO, EE_AS, *assembler_flags, '-o', temporary, assembly], capture_output=True, text=True, timeout=20)
+            result = subprocess.run([*assembler_command(), *assembler_flags, '-o', temporary, assembly], capture_output=True, text=True, timeout=20)
             break
         except subprocess.TimeoutExpired:
             if attempt == 2:

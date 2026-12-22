@@ -7,6 +7,7 @@ import re
 import struct
 import tempfile
 import unittest
+import unittest.mock
 
 import support  # puts scripts/ on sys.path
 import asm_units  # noqa: E402
@@ -887,6 +888,25 @@ class ObjectFilesTests(unittest.TestCase):
 
     def test_an_address_name_is_recognised(self):
         self.assertTrue(object_files.ADDRESS_NAME.match('B_002DD548'))
+
+
+class AssemblerChoiceTests(unittest.TestCase):
+    def test_a_windows_assembler_runs_under_wibo(self):
+        with unittest.mock.patch.object(compile_unit, 'EE_AS', '/tools/ps2eeas/Ps2EeAs-loop5.exe'):
+            self.assertEqual(compile_unit.assembler_command(), [compile_unit.WIBO, '/tools/ps2eeas/Ps2EeAs-loop5.exe'])
+
+    def test_a_native_assembler_runs_as_it_is(self):
+        with unittest.mock.patch.object(compile_unit, 'EE_AS', '/tools/ps2eeas/ps2eeas'):
+            self.assertEqual(compile_unit.assembler_command(), ['/tools/ps2eeas/ps2eeas'])
+
+    def test_the_environment_names_the_assembler_first(self):
+        with unittest.mock.patch.dict(os.environ, {'EE_AS_EXE': '/somewhere/candidate'}):
+            self.assertEqual(compile_unit.chosen_assembler(), '/somewhere/candidate')
+
+    def test_wibo_in_the_environment_keeps_the_windows_assembler(self):
+        with unittest.mock.patch.dict(os.environ, {'EE_AS_WIBO': '1'}), unittest.mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop('EE_AS_EXE', None)
+            self.assertEqual(compile_unit.chosen_assembler(), compile_unit.EE_AS_BUILD)
 
 
 if __name__ == '__main__':

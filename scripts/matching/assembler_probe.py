@@ -51,7 +51,7 @@ def score(address, environment):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--assembler', required=True, help='the candidate executable (run through wibo like the build)')
+    parser.add_argument('--assembler', required=True, help='the candidate executable (a .exe runs through wibo like the build, any other file runs as it is)')
     parser.add_argument('--args', default='-G0', help='its arguments before -o (default -G0)')
     parser.add_argument('--sample', type=int, default=120)
     parser.add_argument('--seed', type=int, default=7)

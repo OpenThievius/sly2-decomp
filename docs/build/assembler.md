@@ -222,6 +222,34 @@ branch reads the same values and the store runs on both paths as before. Evidenc
 control: every matched `sony29` function re-scored with the rule on (see the commit body) and the 46 matched sources that hold `volatile`
 compile to the same assembly with and without it. `tests/test_build.py` `DelaySlotTests` covers the branch and the branch-likely case.
 
+## The native build
+
+`tools/ps2eeas/ps2eeas` is a native build of [ps2eeas](https://github.com/Joseph-DiGiovanni/ps2eeas) (MIT, C99, no dependencies), an independent
+reimplementation of SN's `Ps2EeAs.exe` whose README describes the 1.9.25.758 build with short loops padded to five instructions, which is
+`Ps2EeAs-loop5.exe`. `setup.sh` builds it from a pinned commit (`95ac95d`) and `scripts/build/compile_unit.py` uses it whenever it is present:
+a program whose name does not end in `.exe` runs as it is, without wibo. `EE_AS_WIBO=1` keeps the Windows assembler for one run; deleting the
+file does the same for good. The decision above (one assembler for game code, retail's) stands: this is the same assembler's behaviour, measured.
+
+**Measured 2026-12-20**, the same `.s` from the compiler through both assemblers, comparing every section (`.mdebug` included), the symbols
+without the file symbol, and the relocations:
+
+| Corpus | Objects compared | Different |
+| :--- | ---: | ---: |
+| 800 random lab drafts (`data/matching/src/fn`) | 799 (1 did not compile) | 0 |
+| every unit and whole file of `src/` (INCLUDE_ASM expanded: retail's hand-written MMI and VU0 text goes through it) | 2,997 (3 did not compile) | 0 |
+
+`assembler_probe.py` cannot measure it (the probe runs wibo first, now only for a `.exe`); the comparison above wraps `compile_unit.compile_object`
+and runs both assemblers on each `.s`. After the switch `make elf` rebuilt all 4,834 units with the native assembler and printed `PASS: reconstructed image matches retail`; against the objects the
+Windows assembler made, 4,503 are byte for byte the same and the other 331 differ only in a name the compiler picks at random (the `ccXXXtaaa.i`
+file name in `.mdebug`, the `_GLOBAL_$I$...` suffix), not in code, data or relocations.
+
+**Speed**, 400 compiler `.s` files assembled one after the other: 13.1 s under wibo (33 ms each), 2.0 s native (5 ms each). The assembler is 15% of
+a compile (34 of 218 ms in 60 full `compile_object` runs), so a compile is about 13% faster; the wibo hangs that `compile_unit.py` retries cannot
+happen to it.
+
+**What it does not change.** The classifier (`scripts/matching/classify_diffs.py`) finds no unmatched function whose difference is a missing or
+extra `nop`, the class that points at the assembler: the 308 unmatched functions with a source all differ on the compiler's side.
+
 ## Before changing the assembler
 
 The assembler changed three times in one day on opinion and was measured only afterwards. Measure first:

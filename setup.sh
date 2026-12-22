@@ -106,6 +106,28 @@ install_assembler() {
   echo "ok: tools/ps2eeas/Ps2EeAs.exe, tools/ps2eeas/Ps2EeAs-loop5.exe"
 }
 
+install_native_assembler() {
+  # Optional: a native build of ps2eeas, an MIT-licensed C99 reimplementation of the same assembler (pinned commit, built here from source, never
+  # committed). scripts/build/compile_unit.py uses it when present; it gives objects identical to Ps2EeAs-loop5.exe (docs/build/assembler.md,
+  # "The native build"), runs without wibo and is about six times faster. Without git or a C compiler the Windows assembler stays in use.
+  local pin=95ac95d27cb78a3028a69aba7a57d8edc4bf3fe4 scratch
+  [[ -x tools/ps2eeas/ps2eeas ]] && return
+  if ! command -v git >/dev/null || ! command -v cc >/dev/null; then
+    echo "note: no git or C compiler: the native assembler is not built, the Windows one is used"
+    return 0
+  fi
+  scratch=$(mktemp -d)
+  if git clone -q https://github.com/Joseph-DiGiovanni/ps2eeas.git "$scratch/ps2eeas" && git -C "$scratch/ps2eeas" checkout -q "$pin" \
+     && make -s -C "$scratch/ps2eeas" >/dev/null; then
+    mkdir -p tools/ps2eeas
+    cp "$scratch/ps2eeas/ps2eeas" tools/ps2eeas/ps2eeas
+    echo "ok: tools/ps2eeas/ps2eeas"
+  else
+    echo "note: the native assembler did not build: the Windows one is used"
+  fi
+  rm -rf "$scratch"
+}
+
 install_objdiff() {
   local asset sha256
   case "$(uname -s)-$(uname -m)" in
@@ -132,6 +154,7 @@ install_binutils
 install_compiler
 install_libm_compiler
 install_assembler
+install_native_assembler
 install_objdiff
 
 missing=0
