@@ -13,9 +13,44 @@
 #include "matrix3q.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "alloc.h"
+#include "lsg.h"
+#include "pathzone.h"
+#include "sw.h"
+
+union VU_VECTOR { QW q; VECTOR v; };
+
+struct RANGE { float lo; float hi; };
+
+/* the excluded ranges of a curve (0x9C bytes: EnsureCrvExcludedRanges allocates it): BuildCrvExcludedRanges finds the fixed ones and the
+   pathzones the curve crosses, UpdateCrvExcludedRanges adds the ones the obstacles in those pathzones cover, PgFindCrvExcludedRange
+   searches them */
+struct CRVEX {
+    /* 0x00 */ CRV *pcrv;
+    /* 0x04 */ s32 crangeFixed;
+    /* 0x08 */ RANGE *arangeFixed;
+    /* 0x0C */ s32 crange;
+    /* 0x10 */ RANGE arange[16];
+    /* 0x90 */ s32 cpathzone;
+    /* 0x94 */ PATHZONE **appathzone;
+    /* 0x98 */ s32 stamp;
+};
+#if defined(__mips__)
+SLY2_SIZE_CHECK(CRVEX, 0x9C);
+#endif
+
+extern SW B_003DD490;
+extern float g_2c367c;
+
+extern "C" float SMinCrv(CRV *);
+extern "C" float SMaxCrv(CRV *);
+extern "C" void GetPathPosFromS(CRV *, float, VECTOR *, int);
+extern "C" PATHZONE *PpathzoneFindPos(QW, int);
+extern "C" int FPosInPathzone(PATHZONE *, QW, int);
+extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 
 extern "C" {
-void *CopyAb__FPvT0Ui(void *, void *, unsigned);
+void CopyAb__FPvT0Ui(void *, void *, unsigned);
 
 void RemeasureRopeSim(struct ROPESIM *sim) {
     struct CRV *pcrv;
@@ -91,19 +126,19 @@ void *PvAllocSwClearImpl__Fi(s32 *info);
 /* the curve as the excluded-ranges code reads it: the pointer at 0x180 (CRV's declared bytes end there; func_0017ECF0 reads it the same way,
    but PIPE, CRV13 and the other subclasses start their own fields at 0x180, so it is not moved into crv.h) */
 struct CRVRANGES : CRV {
-    /* 0x180 */ void *ranges; /* EnsureCrvExcludedRanges allocates it (a CRVEX block), BuildCrvExcludedRanges fills it */
+    /* 0x180 */ CRVEX *ranges; /* EnsureCrvExcludedRanges allocates it, BuildCrvExcludedRanges fills it */
 };
-s32 BuildCrvExcludedRanges(void *ranges, CRVRANGES *owner);
+void BuildCrvExcludedRanges(CRVEX *pranges, CRV *pcrv);
 
 void EnsureCrvExcludedRanges(CRVRANGES *arg0) {
     /* Two-word argument block; the frame keeps the full 16 bytes. */
     s32 info[4];
-    void *allocated;
+    CRVEX *allocated;
 
     if (arg0->ranges == 0) {
         info[0] = 0x9C;
         info[1] = 0x10;
-        allocated = PvAllocSwClearImpl__Fi(info);
+        allocated = (CRVEX *)PvAllocSwClearImpl__Fi(info);
         arg0->ranges = allocated;
         BuildCrvExcludedRanges(allocated, arg0);
     }
@@ -111,9 +146,74 @@ void EnsureCrvExcludedRanges(CRVRANGES *arg0) {
 
 }
 
-INCLUDE_ASM(0X1E9C88);
+// Copies cb bytes to the software heap, 16-byte aligned.
+static inline void *PvAllocSwCopy(int cb, void *pv)
+{
+    ALLOCREQ request;
+    request.cb = cb;
+    request.cbAlign = 0x10;
+    return PvAllocSwCopyImpl__FiPv(&request, pv);
+}
 
-extern "C" void *PpathzoneFindPos(QW, int);
+extern "C" void BuildCrvExcludedRanges(CRVEX *pranges, CRV *pcrv)
+{
+    RANGE arange[0x40];
+    PATHZONE *apathzone[0x40];
+    VU_VECTOR posStart;
+    int cpathzone = 0;
+    RANGE *prange = 0;
+    int crange = 0;
+    pranges->pcrv = pcrv;
+    float sMin = SMinCrv(pcrv);
+    float sPrev = sMin;
+    float s = sMin;
+    float sMax = SMaxCrv(pranges->pcrv);
+    GetPathPosFromS(pranges->pcrv, sMin, &posStart.v, 0);
+    PATHZONE *ppathzonePrev = PpathzoneFindPos(posStart.q, 0);
+    for (; s < sMax; s += g_2c367c) {
+        VU_VECTOR pos;
+        GetPathPosFromS(pranges->pcrv, s, &pos.v, 0);
+        PATHZONE *ppathzone = PpathzoneFindPos(pos.q, 0);
+        if (ppathzone != 0) {
+            int ipathzone;
+            for (ipathzone = 0; ipathzone < cpathzone; ipathzone++)
+                if (apathzone[ipathzone] == ppathzone)
+                    break;
+            if (ipathzone >= cpathzone && (unsigned int)cpathzone < 0x40) {
+                apathzone[cpathzone] = ppathzone;
+                cpathzone++;
+            }
+        }
+        int fOutside = 0;
+        if (ppathzone == 0 || ppathzonePrev != ppathzone || FPosInPathzone(ppathzonePrev, pos.q, 0) == 0)
+            fOutside = 1;
+        if (fOutside) {
+            if (prange == 0 && crange < 0x40) {
+                prange = &arange[crange];
+                crange++;
+                prange->lo = sPrev;
+            }
+        } else if (prange != 0) {
+            prange->hi = s;
+            prange = 0;
+        }
+        sPrev = s;
+        ppathzonePrev = ppathzone;
+    }
+    if (prange != 0)
+        prange->hi = sMax;
+    if (crange > 1 && pranges->pcrv->closed != 0 && arange[0].lo == sMin && arange[crange - 1].hi == sMax) {
+        arange[0].lo = arange[crange - 1].lo - sMax;
+        arange[crange - 1].hi = arange[0].hi + sMax;
+    }
+    pranges->crangeFixed = crange;
+    pranges->arangeFixed = (RANGE *)PvAllocSwCopy(crange * sizeof(RANGE), arange);
+    pranges->crange = crange;
+    CopyAb__FPvT0Ui(pranges->arange, arange, crange * sizeof(RANGE));
+    pranges->cpathzone = cpathzone;
+    pranges->appathzone = (PATHZONE **)PvAllocSwCopy(cpathzone * sizeof(PATHZONE *), apathzone);
+    pranges->stamp = -1;
+}
 
 extern "C" int CobstacleFindPathzoneBox(void *, int, QW, QW, int, void **);
 
@@ -122,7 +222,7 @@ extern "C" int FObstacleContainsPos(void *, QW);
 extern "C" void *PobstacleFindAtPos(QW pos)
 {
     void *apobstacle[0x40];
-    void *zone = PpathzoneFindPos(pos, 0);
+    PATHZONE *zone = PpathzoneFindPos(pos, 0);
     if (zone == 0) return 0;
     int count = CobstacleFindPathzoneBox(zone, 0, pos, pos, 0x40, apobstacle);
     for (int index = 0; index < count; index++) {
@@ -133,10 +233,6 @@ extern "C" void *PobstacleFindAtPos(QW pos)
 }
 
 INCLUDE_ASM(0X1EA000);
-
-struct RANGE { float lo; float hi; };
-
-struct CRVEX { u8 unknown_0x0[0xC]; int crange; RANGE arange[1]; };
 
 extern "C" RANGE *PgFindCrvExcludedRange(CRVEX *crv, float s)
 {

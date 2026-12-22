@@ -8,7 +8,7 @@
 #include "geom.h"
 #include "sw.h"
 union VU_SCALE { QW q; VECTOR v; };
-struct PLANE { QW plane; };
+union PLANE { QW plane; struct { float x, y, z, w; } parts; };
 struct PLN { QW plane; struct EDGE *pedge; s32 reserved; s32 grf; s32 pad; };
 struct EDGE { u16 ipos0; u16 ipos1; u16 iplnSelf; u16 iplnOther; EDGE *pedgeNext; };
 struct BSP { BSP *pbspNeg; BSP *pbspPos; PLN *ppln; };
@@ -22,59 +22,85 @@ struct MARKER {
     s32 fValid;
     float dz;
 };
+struct VU_QUAD {
+    QW m_q;
+    VU_QUAD() __asm__("func_002564C0");
+};
+class CStackFrame {
+public:
+    void *m_pvStack;
+    CStackFrame();
+    ~CStackFrame();
+};
 extern "C" {
 QW PosLoWorld(void *);
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, GEOM ***);
 s32 bevy_physics_point_118d08(BSP *, BSP *, s32, QW *, s32 *, PLN ***);
-void func_002564C0(void *);
 int func_0014F030(void *, void *);
 extern SW B_003DD490;
 extern QW g_2a2dc0;
-extern u32 D_002C4490;
+extern float D_002C4490;
 }
 void BuildPlane(PLANE *, QW, QW, QW);
 void InitPlaneFromNormalPos(PLANE *, QW, QW);
+
+/* The corners of the vertical sight quad: the point and the camera, and the same two raised by the scale of D_002C4490 */
+static inline void SetSightQuad(QW *apos, const QW &posCam, const QW &pos)
+{
+    VectorHolder scale = VectorHolderFromWord(*(u32 *)&D_002C4490);
+    apos[0] = pos;
+    apos[1] = ScaleAddX(pos, g_2a2dc0, scale.m_q);
+    apos[2] = ScaleAddX(posCam, g_2a2dc0, scale.m_q);
+    apos[3] = posCam;
+}
+
+/* The point at the fraction t from posA to posB */
+static inline QW PosBlend(const QW &posA, const QW &posB, float t)
+{
+    VU_SCALE scale;
+    scale.q = VectorFromFloat(1.0f - t);
+    QW scaleA = scale.q;
+    scale.q = VectorFromFloat(t);
+    return BlendX(scaleA, posA, scale.q, posB);
+}
+
+/* The world position of the object the marker is on, or of the marker itself */
+static inline QW PosMarker(MARKER *pmarker)
+{
+    if (pmarker->palo)
+        return PosLoWorld(pmarker->palo);
+    return PosLoWorld(pmarker);
+}
 
 extern "C" void func_0022A220(MARKER *pmarker)
 {
     if (pmarker->cActivate == B_002DDF40.cplook.cActivate)
         return;
     pmarker->cActivate = B_002DDF40.cplook.cActivate;
-    void *palo = pmarker->palo;
     QW posCam = B_002DDF40.mat.row[3];
-    if (!palo)
-        palo = pmarker;
-    QW pos = PosLoWorld(palo);
+    QW pos;
+    pos = PosMarker(pmarker);
     pmarker->fValid = 0;
     pmarker->dz = 0.0f;
     QW apos[4];
     PLANE aplane[4];
+    SetSightQuad(apos, posCam, pos);
     QW plane;
     {
-        VU_SCALE scale;
-        scale.q = VectorFromWord(D_002C4490);
-        apos[0] = pos;
-        apos[1] = ScaleAddX(pos, g_2a2dc0, scale.q);
-        apos[2] = ScaleAddX(posCam, g_2a2dc0, scale.q);
-        apos[3] = posCam;
-    }
     PLANE planeSight;
     BuildPlane(&planeSight, posCam, pos, apos[1]);
     plane = planeSight.plane;
-    char frame[0x10];
     for (int i = 0; i < 4; i++) {
-        QW edge = VectorSub(apos[(i + 1) % 4], apos[i]);
-        VU_SCALE planeCopy;
-        func_002564C0(&planeCopy);
-        planeCopy.q = plane;
-        QW normal = CrossProduct(edge, planeCopy.q);
+        QW edge = VectorSub(*(apos + (i + 1) % 4), *(apos + i));
+        VU_QUAD planeCopy;
+        planeCopy.m_q = plane;
+        QW normal = CrossProduct(edge, planeCopy.m_q);
         normal = ScaleByReciprocalX(normal, SqrtX(SquaredLength(normal)));
-        InitPlaneFromNormalPos(&aplane[i], normal, apos[i]);
+        InitPlaneFromNormalPos(&aplane[i], normal, *(apos + i));
     }
-    CStackFrame_Construct(frame);
+    }
+    CStackFrame frame;
     PLN **apln;
     {
         ALLOCREQ req;
@@ -85,10 +111,8 @@ extern "C" void func_0022A220(MARKER *pmarker)
     int cgeom;
     GEOM **ageom;
     {
-        VU_SCALE scale;
-        scale.q = VectorFromWord(D_002C4490);
         bevy_camera_follow_push_out(&B_003DD490, VectorMiniXyz(posCam, pos),
-                                    ScaleAddX(VectorMaxXyz(posCam, pos), g_2a2dc0, scale.q), (void *)func_0014F030, 0, &cgeom,
+                                    ScaleAddX(VectorMaxXyz(posCam, pos), g_2a2dc0, VectorHolderFromMemory(D_002C4490).m_q), (void *)func_0014F030, 0, &cgeom,
                                     &ageom);
     }
     QW delta = VectorSub(pos, posCam);
@@ -104,15 +128,16 @@ extern "C" void func_0022A220(MARKER *pmarker)
         case 1:
             continue;
         case 0:
-            CStackFrame_Destructor(frame, 2);
             return;
         case 2:
             break;
         }
         int cpln = pplnEnd - apln;
-        for (int ipln = 0; ipln < cpln; ipln++) {
+        int ipln;
+        for (ipln = 0; ipln < cpln; ipln++) {
             for (EDGE *pedge = apln[ipln]->pedge; pedge; pedge = pedge->pedgeNext) {
-                if (!(((POLY *)pgeom->field_0x90)->apln[pedge->iplnOther].grf & 0x4000))
+                PLN *pplnOther = ((POLY *)pgeom->field_0x90)->apln + pedge->iplnOther;
+                if (!(pplnOther->grf & 0x4000))
                     continue;
                 QW posA = ((POLY *)pgeom->field_0x90)->apos[pedge->ipos0];
                 QW posB = ((POLY *)pgeom->field_0x90)->apos[pedge->ipos1];
@@ -123,11 +148,7 @@ extern "C" void func_0022A220(MARKER *pmarker)
                 if (distanceA < 0.0f && distanceB < 0.0f)
                     continue;
                 float t = distanceA / (distanceA - distanceB);
-                VU_SCALE scale;
-                scale.q = VectorFromFloat(1.0f - t);
-                QW scaleA = scale.q;
-                scale.q = VectorFromFloat(t);
-                QW posHit = BlendX(scaleA, posA, scale.q, posB);
+                QW posHit = PosBlend(posA, posB, t);
                 int fInside = 0;
                 if (LaneXMoved(PlaneDistance(aplane[0].plane, posHit)) < 0.0f &&
                     LaneXMoved(PlaneDistance(aplane[1].plane, posHit)) < 0.0f &&
@@ -135,18 +156,17 @@ extern "C" void func_0022A220(MARKER *pmarker)
                     LaneXMoved(PlaneDistance(aplane[3].plane, posHit)) < 0.0f)
                     fInside = 1;
                 if (fInside) {
-                    QW deltaHit = VectorSub(posHit, posCam);
-                    float lengthHit = LaneXMoved(SqrtX(SquaredLengthXy(deltaHit)));
-                    float slope = LaneZInGeneralRegister(deltaHit) / lengthHit;
+                    delta = VectorSub(posHit, posCam);
+                    float lengthHit = LaneXMoved(SqrtX(SquaredLengthXy(delta)));
+                    float slope = LaneZInGeneralRegister(delta) / lengthHit;
                     if (slopeMax < slope)
                         slopeMax = slope;
                 }
             }
         }
-        for (int ipln = 0; ipln < cpln; ipln++)
+        for (ipln = 0; ipln < cpln; ipln++)
             apln[ipln]->grf &= ~0x4000;
     }
     pmarker->fValid = 1;
     pmarker->dz = (slopeMax - slopeBase) * LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(posCam, pos))));
-    CStackFrame_Destructor(frame, 2);
 }

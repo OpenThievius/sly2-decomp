@@ -1015,6 +1015,8 @@ us_address	name	other_address	pair	score	addresses
 0x11F2B8	VecMaxOfVerts	0X11F2B8	same	0	ok
 0x11F2E8	bif__static_initialization_and_destruction_0	0X11F2E8	same	0	ok
 0x11F420	bif__GLOBAL__I_slotheaps	0X11F420	identical	0	ok
+0x11F440	RefOpAdd	0X11F440	identical	0	ok
+0x11F6D0	RefOpSub	0X11F6D0	identical	0	ok
 0x11F960	RefOpMult	0X11F960	same	0	ok
 0x11FEC8	RefOpDiv	0X11FEC8	same	0	ok
 0x1202D0	RefOpPrint	0X1202D0	identical	0	ok
@@ -2201,6 +2203,7 @@ us_address	name	other_address	pair	score	addresses
 0x15AF08	ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4	0X15AF30	same	0	ok
 0x15B0C8	ChooseEmitvVelocityAge__FP5EMITVP6EMITVXP5EMITOiP6VECTORN24PfT7	0X15B0F0	same	0	ok
 0x15B1B0	EmitRips__FP5EMITBP5EMITGiP6VECTORT3PfT5	0X15B1D8	same	0	ok
+0x15B428	EmitBlips__FP5EMITBP5EMITGiP6VECTORT3PfT5T3T3	0X15B450	same	0	ok
 0x15B7E8	OriginateParticles__FiP5EMITBP7EMITGEN	0X15B810	same	0	ok
 0x15B9F0	OriginateSplineSinkParticles__FiP5EMITBR7EMITGENT2	0X15BA18	same	0	ok
 0x15BD20	EmitParticles__FiP5EMITBP5EMITG	0X15BD48	same	0	ok
@@ -2499,6 +2502,7 @@ us_address	name	other_address	pair	score	addresses
 0x170DD0	func_00170DD0	0X170D58	same	0	ok
 0x170E00	PcmdAllocScript	0X170D88	same	0	ok
 0x170E68	RunGuardScriptIfActor	0X170DF0	same	0	ok
+0x170E90	FindClosestScriptCmd	0X170E18	same	0	ok
 0x1710F8	GetScriptPose	0X171080	same	0	ok
 0x1711F0	PcmdFindScriptLabel	0X171178	identical	0	ok
 0x171228	InitGuardScriptBeh	0X1711B0	same	0	ok
@@ -2939,6 +2943,7 @@ us_address	name	other_address	pair	score	addresses
 0x1894F8	FAllowBinocSly	0X189480	same	0	ok
 0x189530	SetSlyHide	0X1894B8	same	0	ok
 0x189618	UpdateJtBalance	0X1895A0	same	0	ok
+0x189C40	RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG	0X189BC8	same	0	ok
 0x18A0C8	UpdateJtStand__FP2JT	0X18A050	same	0	ok
 0x18A238	func_0018A238	0X18A1C0	same	0	ok
 0x18A278	ProjectJtTransform	0X18A200	same	0	ok
@@ -3232,8 +3237,10 @@ us_address	name	other_address	pair	score	addresses
 0x1A62D8	LO_PmatWorld	0X1A62B8	gap	0	ok
 0x1A62E8	PosLoWorld	0X1A62C8	identical	0	ok
 0x1A6318	PmatLoWorld	0X1A62F8	identical	0	ok
+0x1A6340	GetLoEulerDegrees	0X1A6320	same	0	ok
 0x1A63B0	func_001A63B0	0X1A6390	identical	0	ok
 0x1A6450	bevy_world_loads_b5_apply_xform	0X1A6430	identical	0	ok
+0x1A64E8	SetSoProperties	0X1A64C8	same	0	ok
 0x1A66C8	SetLoGrfField	0X1A66A8	identical	0	ok
 0x1A66F8	ClearLoGrfField	0X1A66D8	identical	0	ok
 0x1A6730	CLo_Clone	0X1A6710	same	0	ok
@@ -3843,6 +3850,7 @@ us_address	name	other_address	pair	score	addresses
 0x1C9968	OidFromCloneId	0X1C9BD8	same	0	ok
 0x1C99D8	PcnodeFindOrAddClonePath	0X1C9C48	same	0	ok
 0x1C9B08	func_001C9B08	0X1C9D78	same	0	ok
+0x1CA118	LO_SetCloneId	0X1CA388	same	0	ok
 0x1CA308	ALO_SetCloneId	0X1CA578	same	0	ok
 0x1CA370	InstantiateClone	0X1CA5E0	same	0	ok
 0x1CA500	InitCloneSets	0X1CA770	same	0	ok
@@ -4371,6 +4379,7 @@ us_address	name	other_address	pair	score	addresses
 0x1E9828	RemeasureRopeSim	0X1E9FE8	same	0	ok
 0x1E9AC0	func_001E9AC0	0X1EA280	same	0	ok
 0x1E9C30	EnsureCrvExcludedRanges	0X1EA3F0	same	0	ok
+0x1E9C88	BuildCrvExcludedRanges	0X1EA448	same	0	ok
 0x1E9F50	PobstacleFindAtPos	0X1EA710	same	0	ok
 0x1EA3B0	PgFindCrvExcludedRange	0X1EAB70	identical	0	ok
 0x1EA410	CreateSharedSlotheaps_1ea410	0X1EABD0	same	0	ok
@@ -5612,6 +5621,7 @@ us_address	name	other_address	pair	score	addresses
 0x2303A0	SetXfKind	0X230BC0	same	0	ok
 0x230598	WakeXf	0X230DB8	same	0	ok
 0x230630	SleepXf	0X230E50	same	0	ok
+0x230710	PredictXfLocal	0X230F30	same	0	ok
 0x2309E8	PredictXfTransform	0X231208	same	0	ok
 0x230A98	PredictXfTransformAdjust	0X2312B8	same	0	ok
 0x230CD0	func_00230CD0	0X2314F0	same	0	ok

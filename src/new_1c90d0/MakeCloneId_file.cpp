@@ -319,9 +319,51 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
 }
 }
 
-INCLUDE_ASM(0X1CA118);
+/* the world's scratch stack, held for the length of a scope */
+class CStackFrame {
+public:
+    CStackFrame();
+    ~CStackFrame();
+};
 
-extern "C" void LO_SetCloneId(void *, int, int);
+extern "C" int IsetFromCloneId(int cloneid);
+
+extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *pcnodeParent, int count, int *acloneid);
+
+extern "C" void LO_SetCloneId(LO *plo, int cloneid, int grf)
+{
+    int acloneid[16];
+    int icloneid = 16;
+    SCOPE *pcnode = plo->pscope;
+    while (pcnode != 0 && pcnode->field_0x0 != -1) {
+        acloneid[--icloneid] = pcnode->field_0x0;
+        pcnode = pcnode->pscopeParent;
+    }
+    acloneid[--icloneid] = cloneid;
+    SCOPE *pcnodeNew = PcnodeFindOrAddClonePath(((SW *)B_003DD490)->pscopeDefault, 16 - icloneid, &acloneid[icloneid]);
+    for (pcnode = plo->pscope; pcnode->field_0x0 != -1; pcnode = pcnode->pscopeParent) {
+        if (pcnode->plo == plo) {
+            pcnode->plo = 0;
+            continue;
+        }
+        break;
+    }
+    for (pcnode = pcnodeNew; pcnode->field_0x0 != -1; pcnode = pcnode->pscopeParent) {
+        CLONESET *pcloneset = &((SW *)B_003DD490)->acloneset[IsetFromCloneId(pcnode->field_0x0)];
+        if (pcloneset->cpalo == 1 && pcnode->plo == 0)
+            pcnode->plo = plo;
+        else
+            break;
+    }
+    plo->pscope = pcnodeNew;
+    if (grf != 0) {
+        CStackFrame stackframe;
+        LO **apalo;
+        int cplo = plo->CReturnZero(&apalo);
+        for (int iplo = 0; iplo < cplo; iplo++)
+            apalo[iplo]->SetCloneId(cloneid, 1);
+    }
+}
 
 extern "C" void ALO_SetCloneId(SO *pso, int cloneid, int grf)
 {

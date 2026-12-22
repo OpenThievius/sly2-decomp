@@ -1067,8 +1067,8 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x11F2B8	VecMaxOfVerts	48	matched	util-splice-bif/bif_file.cpp	0		vu		same	engine
 0x11F2E8	bif__static_initialization_and_destruction_0	308	matched	util-splice-bif/bif_file.cpp	0				same	engine
 0x11F420	bif__GLOBAL__I_slotheaps	32	matched	util-splice-bif/bif_file.cpp	0				identical	engine
-0x11F440	RefOpAdd	656	wall	util-splice-bif/RefOpAdd.cpp	7		vu	soft/tie		engine
-0x11F6D0	RefOpSub	656	wall	util-splice-bif/RefOpSub.cpp	7		vu	soft/tie		engine
+0x11F440	RefOpAdd	652	matched	util-splice-bif/RefOpAdd.cpp	0		vu		identical	engine
+0x11F6D0	RefOpSub	652	matched	util-splice-bif/RefOpSub.cpp	0		vu		identical	engine
 0x11F960	RefOpMult	1380	matched	util-splice-bif/RefOpMult.cpp	0		vu		same	engine
 0x11FEC8	RefOpDiv	1032	matched	util-splice-bif/RefOpDiv.cpp	0		vu		same	engine
 0x1202D0	RefOpPrint	44	matched	util-splice-bif/RefOpPrint.cpp	0				identical	engine
@@ -2296,7 +2296,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x15AF08	ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4	444	matched	dzg-emitter/InitEmitb_file.cpp	0		vu		same	engine
 0x15B0C8	ChooseEmitvVelocityAge__FP5EMITVP6EMITVXP5EMITOiP6VECTORN24PfT7	228	matched	dzg-emitter/InitEmitb_file.cpp	0		vu		same	engine
 0x15B1B0	EmitRips__FP5EMITBP5EMITGiP6VECTORT3PfT5	632	matched	dzg-emitter/InitEmitb_file.cpp	0				same	engine
-0x15B428	EmitBlips__FP5EMITBP5EMITGiP6VECTORT3PfT5T3T3	960	wall	emitter_1591b0/EmitBlips__FP5EMITBP5EMITGiP6VECTORT3PfT5T3T3.cpp	126		vu	soft/tie		engine
+0x15B428	EmitBlips__FP5EMITBP5EMITGiP6VECTORT3PfT5T3T3	960	matched	dzg-emitter/InitEmitb_file.cpp	0		vu		same	engine
 0x15B7E8	OriginateParticles__FiP5EMITBP7EMITGEN	520	matched	dzg-emitter/InitEmitb_file.cpp	0		vu		same	engine
 0x15B9F0	OriginateSplineSinkParticles__FiP5EMITBR7EMITGENT2	816	matched	dzg-emitter/InitEmitb_file.cpp	0		vu		same	engine
 0x15BD20	EmitParticles__FiP5EMITBP5EMITG	264	matched	dzg-emitter/InitEmitb_file.cpp	0				same	engine
@@ -2539,10 +2539,10 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1699E8	func_001699E8	220	matched	new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	0				same	engine
 0x169AC8	func_00169AC8	1004	matched	new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	0				same	engine
 0x169EB8	CopyGlobDmaChain	324	matched	new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	0				same	engine
-0x16A000	LoadGlobFromBrx	10464	draft	new_167320/LoadGlobFromBrx.cpp	665					engine
+0x16A000	LoadGlobFromBrx	10464	wall	new_167320/LoadGlobFromBrx.cpp	665			soft/tie		engine
 0x16C8E0	func_0016C8E0	448	matched	new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	0				same	engine
 0x16CAA0	LoadGlobStreamedFromBrx	1240	matched	new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	0				same	engine
-0x16CF78	LoadGlobIndexedFromBrx	1824	wall	new_167320/LoadGlobIndexedFromBrx.cpp	105			soft/tie		engine
+0x16CF78	LoadGlobIndexedFromBrx	1824	wall	new_167320/LoadGlobIndexedFromBrx.cpp	46			soft/tie		engine
 0x16D698	func_0016D698	48	matched	new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	0				identical	engine
 0x16D6C8	func_0016D6C8	896	matched	new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	0				gap	engine
 0x16DA48	func_0016DA48	784	matched	new_167320/LoadGlobsetBndTreeFromBrx_file.cpp	0				same	engine
@@ -2613,7 +2613,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x170DD0	func_00170DD0	48	matched	jsg-jt/fun_00170dd0.cpp	0				same	engine
 0x170E00	PcmdAllocScript	104	matched	jsg-jt/PcmdAllocScript.cpp	0				same	engine
 0x170E68	RunGuardScriptIfActor	40	matched	jsg-jt/RunGuardScriptIfActor.c	0				same	engine
-0x170E90	FindClosestScriptCmd	616	wall	jsg-jt/FindClosestScriptCmd.cpp	2		vu	soft/tie		engine
+0x170E90	FindClosestScriptCmd	616	matched	jsg-jt/FindClosestScriptCmd.cpp	0		vu		same	engine
 0x1710F8	GetScriptPose	244	matched	jsg-jt/GetScriptPose.cpp	0				same	engine
 0x1711F0	PcmdFindScriptLabel	56	matched	jsg-jt/PcmdFindScriptLabel.cpp	0				identical	engine
 0x171228	InitGuardScriptBeh	48	matched	jsg-jt/InitGuardScriptBeh.c	0				same	engine
@@ -3075,7 +3075,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1894F8	FAllowBinocSly	56	matched	joy-jt/FAllowBinocSly.cpp	0				same	platform
 0x189530	SetSlyHide	228	matched	joy-jt/SetSlyHide.cpp	0				same	platform
 0x189618	UpdateJtBalance	1576	matched	joy-jt/UpdateJtBalance.cpp	0		vu		same	platform
-0x189C40	RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG	648	wall	jt_189c40/RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG.c	158		vu	soft/tie		game
+0x189C40	RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG	644	matched	jt/RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG.cpp	0		vu		same	game
 0x189EC8	FMatchJtXmg	512	wall	jt_189c40/FMatchJtXmg.c	107		vu	soft/tie		game
 0x18A0C8	UpdateJtStand__FP2JT	368	matched	jt/UpdateJtStand__FP2JT.cpp	0				same	game
 0x18A238	func_0018A238	64	matched	jt-alo/fun_0018a238.c	0				same	game
@@ -3394,10 +3394,10 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1A62D8	LO_PmatWorld	12	matched	light-stepguard/light_stepguard_1a53e0.cpp	0				gap	game
 0x1A62E8	PosLoWorld	44	matched	light-stepguard/light_stepguard_1a53e0.cpp	0				identical	game
 0x1A6318	PmatLoWorld	40	matched	light-stepguard/light_stepguard_1a53e0.cpp	0				identical	game
-0x1A6340	GetLoEulerDegrees	112	draft	new_1a6290/GetLoEulerDegrees.c	22		mmi			game
+0x1A6340	GetLoEulerDegrees	108	matched	light-stepguard/light_stepguard_1a53e0.cpp	0		mmi		same	game
 0x1A63B0	func_001A63B0	160	matched	light-stepguard/light_stepguard_1a53e0.cpp	0		mmi		identical	game
 0x1A6450	bevy_world_loads_b5_apply_xform	148	matched	light-stepguard/light_stepguard_1a53e0.cpp	0				identical	game
-0x1A64E8	SetSoProperties	480	wall	new_1a6290/SetSoProperties.cpp	50			soft/tie		game
+0x1A64E8	SetSoProperties	480	matched	light-stepguard/light_stepguard_1a53e0.cpp	0				same	game
 0x1A66C8	SetLoGrfField	44	matched	light-stepguard/light_stepguard_1a53e0.cpp	0				identical	game
 0x1A66F8	ClearLoGrfField	52	matched	light-stepguard/light_stepguard_1a53e0.cpp	0				identical	game
 0x1A6730	CLo_Clone	924	matched	light-stepguard/light_stepguard_1a53e0.cpp	0				same	game
@@ -3702,7 +3702,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1B7000	StartMurrayLift	76	matched	mpeg-memcard/StartMurrayLift.cpp	0				same	game
 0x1B7050	StartMurrayLiftGuard	76	matched	mpeg-memcard/StartMurrayLiftGuard.cpp	0				same	game
 0x1B70A0	FMurrayTryGrabGuard	524	matched	mpeg-memcard/FMurrayTryGrabGuard.cpp	0		vu		same	game
-0x1B72B0	func_001B72B0	1104	wall	mpeg-memcard/fun_001b72b0.cpp	149			soft/tie		game
+0x1B72B0	func_001B72B0	1104	wall	mpeg-memcard/fun_001b72b0.cpp	16			soft/tie		game
 0x1B7700	CalcMurrayThrow	620	matched	mpeg-memcard/CalcMurrayThrow.cpp	0		vu		same	game
 0x1B7970	ThrowMurrayObject	260	matched	mpeg-memcard/ThrowMurrayObject.cpp	0		vu		same	game
 0x1B7A78	StartMurrayThrow	108	matched	mpeg-memcard/StartMurrayThrow.cpp	0		vu		same	game
@@ -3849,7 +3849,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1BF970	IcgvFromPcgv__FP2CGP3CGV	16	matched	path/IcgvFromPcgv__FP2CGP3CGV.c	0				gap	engine
 0x1BF980	FindPathAStar__FP2CGP3CGVT1iPiPP3CGV	660	matched	path/FindPathAStar__FP2CGP3CGVT1iPiPP3CGV.cpp	0		vu		same	engine
 0x1BFC18	SimplifyApcgvNeighbor__FP4CBSPPiPP3CGV	404	matched	path/SimplifyApcgvNeighbor__FP4CBSPPiPP3CGV.cpp	0				same	engine
-0x1BFDB0	PosClosestOnCgt	376	draft	path_1bf970/PosClosestOnCgt.c	92		vu			engine
+0x1BFDB0	PosClosestOnCgt	376	wall	path_1bf970/PosClosestOnCgt.cpp	3		vu	soft/tie		engine
 0x1BFF28	CposFindPath__FP2CGP6VECTORT1iT1	932	matched	path/CposFindPath__FP2CGP6VECTORT1iT1.cpp	0		vu		same	engine
 0x1C02D0	FFindPathzoneCrv	80	matched	path/FFindPathzoneCrv.cpp	0				same	engine
 0x1C0320	FFindClosestPointInCg	88	matched	path/FFindClosestPointInCg.cpp	0				same	engine
@@ -4035,7 +4035,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1C9968	OidFromCloneId	108	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
 0x1C99D8	PcnodeFindOrAddClonePath	300	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
 0x1C9B08	func_001C9B08	1548	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
-0x1CA118	LO_SetCloneId	496	wall	new_1c90d0/LO_SetCloneId.cpp	19			soft/tie		engine
+0x1CA118	LO_SetCloneId	492	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
 0x1CA308	ALO_SetCloneId	104	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
 0x1CA370	InstantiateClone	396	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
 0x1CA500	InitCloneSets	648	matched	new_1c90d0/MakeCloneId_file.cpp	0				same	engine
@@ -4113,7 +4113,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1CDF88	ProjectRipgTransform	488	wall	rip_1cde70/ProjectRipgTransform.cpp	3		vu	soft/tie		engine
 0x1CE170	func_001CE170	88	matched	rip/fun_001ce170.cpp	0				same	engine
 0x1CE1C8	UpdateRipg	288	matched	rip/UpdateRipg.cpp	0				same	engine
-0x1CE2E8	BounceRipgRips__FP4RIPG	800	wall	rip_1cde70/BounceRipgRips__FP4RIPG.cpp	106			soft/tie		engine
+0x1CE2E8	BounceRipgRips__FP4RIPG	800	wall	rip_1cde70/BounceRipgRips__FP4RIPG.cpp	5			soft/tie		engine
 0x1CE608	RenderRipgSelf__FP4RIPGP2CMP2RO	180	matched	rip/RenderRipgSelf__FP4RIPGP2CMP2RO.cpp	0				same	engine
 0x1CE6C0	func_001CE6C0	16	matched	rip/fun_001ce6c0.c	0				gap	engine
 0x1CE6D0	ConstructRipOfType	440	matched	rip/ConstructRipOfType.cpp	0				same	engine
@@ -4159,7 +4159,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1D0630	RenderSmack	460	matched	rip/RenderSmack.cpp	0		vu		same	engine
 0x1D0800	UpdateSmack	216	matched	rip/UpdateSmack.cpp	0				same	engine
 0x1D08D8	PostLeafEmit__FP4LEAFP5EMITB	200	matched	rip/PostLeafEmit__FP4LEAFP5EMITB.cpp	0				same	engine
-0x1D09A0	ProjectLeafTransform__FP4LEAFf	600	wall	rip_1cf0a0/ProjectLeafTransform__FP4LEAFf.cpp	121		vu	soft/tie		engine
+0x1D09A0	ProjectLeafTransform__FP4LEAFf	600	wall	rip_1cf0a0/ProjectLeafTransform__FP4LEAFf.cpp	4		vu	soft/tie		engine
 0x1D0BF8	FBounceLeaf__FP4LEAFP2SOP6VECTORT2	176	matched	rip/FBounceLeaf_file.cpp	0				same	engine
 0x1D0CA8	InitDroplet__FP7DROPLETP6VECTORfP2SO	64	matched	rip/FBounceLeaf_file.cpp	0				same	engine
 0x1D0CE8	PostDropletEmit	60	matched	rip/FBounceLeaf_file.cpp	0				same	engine
@@ -4589,9 +4589,9 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1E9858	func_001E9858	616	draft	new_1e7a28/fun_001e9858.c	134		vu			engine
 0x1E9AC0	func_001E9AC0	368	matched	new_1e7a28/RemeasureRopeSim_file.cpp	0		vu		same	engine
 0x1E9C30	EnsureCrvExcludedRanges	84	matched	new_1e7a28/RemeasureRopeSim_file.cpp	0				same	engine
-0x1E9C88	BuildCrvExcludedRanges	712	wall	new_1e7a28/BuildCrvExcludedRanges.cpp	39			soft/tie		engine
+0x1E9C88	BuildCrvExcludedRanges	712	matched	new_1e7a28/RemeasureRopeSim_file.cpp	0				same	engine
 0x1E9F50	PobstacleFindAtPos	176	matched	new_1e7a28/RemeasureRopeSim_file.cpp	0				same	engine
-0x1EA000	UpdateCrvExcludedRanges	944	wall	new_1e7a28/UpdateCrvExcludedRanges.cpp	147			soft/tie		engine
+0x1EA000	UpdateCrvExcludedRanges	944	wall	new_1e7a28/UpdateCrvExcludedRanges.cpp	8			soft/tie		engine
 0x1EA3B0	PgFindCrvExcludedRange	92	matched	new_1e7a28/RemeasureRopeSim_file.cpp	0				identical	engine
 0x1EA410	CreateSharedSlotheaps_1ea410	308	matched	new_1e7a28/RemeasureRopeSim_file.cpp	0				same	engine
 0x1EA548	CreateSharedSlotheaps_1ea410_thunk	32	matched	new_1e7a28/RemeasureRopeSim_file.cpp	0				same	engine
@@ -4836,7 +4836,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1F4FC8	FIgnoreSoIntersection	116	matched	so-po/FIgnoreSoIntersection.cpp	0				identical	game
 0x1F5040	FIsSoLocked	52	matched	po/FIsSoLocked.cpp	0				identical	game
 0x1F5078	func_001F5078	104	matched	po-so/fun_001f5078.cpp	0				same	game
-0x1F50E0	UpdateSoBounds	928	draft	po-so/UpdateSoBounds.c	224		vu			game
+0x1F50E0	UpdateSoBounds	928	wall	po-so/UpdateSoBounds.cpp	8		vu	soft/tie		game
 0x1F5480	ExtendSoBounds	144	blocker			vu				game
 0x1F5510	ConstrFromCnstr	184	matched	po-so/ConstrFromCnstr.cpp	0		vu		same	game
 0x1F55C8	RecalcSoLocked	304	matched	po-so/RecalcSoLocked.cpp	0				same	game
@@ -5823,7 +5823,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x229EF0	func_00229EF0	148	matched	so-wr/fun_00229ef0.cpp	0				same	game
 0x229F88	func_00229F88	216	matched	so-wr/fun_00229f88.cpp	0				same	game
 0x22A060	func_0022A060	448	matched	so-wr/fun_0022a060.cpp	0		vu		same	game
-0x22A220	func_0022A220	1768	wall	so-wr/fun_0022a220.cpp	114		vu	soft/tie		game
+0x22A220	func_0022A220	1768	wall	so-wr/fun_0022a220.cpp	26		vu	soft/tie		game
 0x22A908	func_0022A908	1504	wall	so-wr/fun_0022a908.c	434		vu	soft/tie		game
 0x22AEE8	func_0022AEE8	308	matched	so-wr/so_wr_22a908.c	0				same	game
 0x22B020	func_0022B020	32	matched	so-wr/so_wr_22a908.c	0				same	game
@@ -5894,7 +5894,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2303A0	SetXfKind	500	matched	alo-lo/SetXfKind.cpp	0				same	game
 0x230598	WakeXf	148	matched	alo-lo/WakeXf.cpp	0				same	game
 0x230630	SleepXf	224	matched	alo-lo/SleepXf.cpp	0				same	game
-0x230710	PredictXfLocal	728	wall	alo-lo/PredictXfLocal.cpp	233		vu	soft/tie		game
+0x230710	PredictXfLocal	728	matched	alo-lo/PredictXfTransform_file.cpp	0		vu		same	game
 0x2309E8	PredictXfTransform	172	matched	alo-lo/PredictXfTransform_file.cpp	0				same	game
 0x230A98	PredictXfTransformAdjust	564	matched	alo-lo/PredictXfTransform_file.cpp	0		vu		same	game
 0x230CD0	func_00230CD0	32	matched	alo-lo/PredictXfTransform_file.cpp	0				same	game

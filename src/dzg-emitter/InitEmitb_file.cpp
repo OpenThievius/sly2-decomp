@@ -27,6 +27,7 @@
 #include "emitmesh.h"
 #include "crv.h"
 #include "lm.h"
+#include "sw.h"
 
 struct BLK { QW q[4]; };
 
@@ -948,7 +949,77 @@ void EmitRips(EMITB *pemitb, EMITG *pemitg, int crip, VECTOR *apos, VECTOR *av, 
         pripg->Remove();
 }
 
-INCLUDE_ASM(0X15B428);
+extern "C" BLIPG *PblipgNew(SW *psw);
+
+extern "C" BLIP *PblipNew__FP5BLIPG(SW *psw, BLIPG *pblipg);
+
+extern "C" void SetBlipgEmitb__FP5BLIPGP5EMITB(BLIPG *pblipg, EMITB *pemitb);
+
+extern "C" int NRandInRange(int low, int high);
+
+extern "C" float GRandInRange(float low, float high);
+
+/* Adds cparticle particles to the group of *pemitg (created when it has none), filling its buffers one after the other. */
+void EmitBlips(EMITB *pemitb, EMITG *pemitg, int cparticle, VECTOR *apos, VECTOR *avel, float *atBirth, float *atDeath,
+               VECTOR *avelSprite, VECTOR *aposSprite)
+{
+    BLIPG *pblipg = 0;
+    if (pemitg != 0 && pemitg->ppblipg != 0)
+        pblipg = *pemitg->ppblipg;
+    if (pblipg == 0) {
+        pblipg = PblipgNew((SW *)&B_003DD490);
+        if (pblipg == 0)
+            return;
+        if (pemitg != 0 && pemitg->ppblipg != 0)
+            *pemitg->ppblipg = pblipg;
+        SetBlipgEmitb__FP5BLIPGP5EMITB(pblipg, pemitb);
+        if (pemitg != 0 && pemitg->plo != 0)
+            pblipg->SubscribeObject(pemitg->plo);
+        if (pblipg == 0)
+            return;
+    }
+    BLIP *pblip = (BLIP *)pblipg->dlBlips.head;
+    int iparticle = 0;
+    while (iparticle < cparticle && (pblip != 0 || (pblip = PblipNew__FP5BLIPG((SW *)&B_003DD490, pblipg)) != 0)) {
+        BLIPBUF *pbufOther = &pblip->buffers[1];
+        for (u32 iblipe = pblip->cblipe; iblipe < 0x2B && iparticle < cparticle; iparticle++, iblipe++) {
+            VECTOR *ppos = &pblip->buffers[0].pos[iblipe];
+            VECTOR *pvel = &pblip->buffers[0].vel[iblipe];
+            BLIPROW *prow = &pblip->buffers[0].row[iblipe];
+            *ppos = apos[iparticle];
+            ppos->w = atBirth[iparticle];
+            *pvel = avel[iparticle];
+            pvel->w = atDeath[iparticle];
+            memset(prow, 0, sizeof(BLIPROW));
+            prow->frame = NRandInRange(0, pblipg->hasColor - 1);
+            if (pblipg->fEven != 0)
+                prow->frame &= 0xFFFFFFFE;
+            if (pemitb->params.oidA != 0)
+                prow->row = NRandInRange(0, pblipg->cqwTexture - 1);
+            if (pblipg->blipok == 2) {
+                LM *plmAngle = (LM *)&pemitb->params.blipAngle;
+                prow->angle = GRandInRange(plmAngle->gMin, plmAngle->gMax);
+                if (pemitb->params.payload == 0) {
+                    if (LaneXMoved(DotProduct(B_002DDF40.mat.row[1], *(QW *)pvel)) > 0.0f)
+                        prow->angle = -prow->angle;
+                }
+                if (pemitb->params.field_0x34Word != 0)
+                    prow->spin = GRandInRange(-3.1415927f, 3.1415927f);
+            }
+            if (pblipg->mode == 2) {
+                BLIPSPR *psprite = &((BLIPSPR *)pblip->psp)[iblipe];
+                psprite->vel = avelSprite[iparticle];
+                psprite->pos = aposSprite[iparticle];
+            }
+            pbufOther->pos[iblipe] = *ppos;
+            pbufOther->vel[iblipe] = *pvel;
+            pbufOther->row[iblipe] = *prow;
+            pblip->cblipe++;
+            pblipg->cblipe++;
+        }
+        pblip = (BLIP *)pblip->dle.next;
+    }
+}
 
 struct EMITGEN { VECTOR *apos; VECTOR *av; float *atc; float *atd; int fconv; };
 

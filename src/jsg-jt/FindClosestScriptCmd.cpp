@@ -2,6 +2,8 @@
 #include "sly2.h"
 #include "script.h"
 #include "sw.h"
+#include "swfind.h"
+#include "crv.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 
@@ -13,20 +15,21 @@ struct ScriptCommand : PCMD {
 
 struct ClosestCommand {
     PCMD *command;
-    void *object;
+    LO *object;
     float arc;
 };
+
+struct CONSTR;
 
 extern SW B_003DD490;
 extern const float D_002A52B0[4];
 extern "C" {
-void *PloFindSwObject_thunk(SW *, int, int, void *);
 void GetScriptPose(void *, QW, LO *, QW *, float *);
-void FindCrvClosestPointAll(void *, QW, void *, QW *, void *, void *, float *);
-void FindCrvClosestPointFromS(void *, QW, float, void *, QW *, void *, float *, float *);
+void FindCrvClosestPointAll(CRV *, QW, CONSTR *, QW *, QW *, float *, float *);
+void FindCrvClosestPointFromS(CRV *, QW, float, CONSTR *, QW *, QW *, float *, float *);
 
 void FindClosestScriptCmd(SCRIPT *script, QW from, ClosestCommand *result) {
-    void *object = script;
+    LO *object = (LO *)script;
     int skipped = 0;
     ScriptCommand *command = (ScriptCommand *)script->slPcmd.pvFirst;
     float distance = D_002A52B0[0];
@@ -45,7 +48,7 @@ void FindClosestScriptCmd(SCRIPT *script, QW from, ClosestCommand *result) {
         case 7:
             if (!skipped) {
                 if (command->oid != -1) {
-                    LO *target = (LO *)PloFindSwObject_thunk(&B_003DD490, 4, command->oid, object);
+                    LO *target = PloFindSwObject_thunk(&B_003DD490, 4, command->oid, object);
                     GetScriptPose(script, from, target, &position, 0);
                 } else if (command->position) {
                     position = *command->position;
@@ -60,7 +63,7 @@ void FindClosestScriptCmd(SCRIPT *script, QW from, ClosestCommand *result) {
             break;
         case 6:
             if (!skipped) {
-                void *curve = PloFindSwObject_thunk(&B_003DD490, 4, command->oid, object);
+                CRV *curve = (CRV *)PloFindSwObject_thunk(&B_003DD490, 4, command->oid, object);
                 if (result && result->command == command)
                     FindCrvClosestPointFromS(curve, from, result->arc, 0, &position, 0, 0, &arc);
                 else
@@ -74,9 +77,12 @@ void FindClosestScriptCmd(SCRIPT *script, QW from, ClosestCommand *result) {
                 }
             }
             break;
-        case 0:
-            object = PloFindSwObject_thunk(&B_003DD490, object == 0 ? 5 : 4, command->oid, object);
+        case 0: {
+            // retail picks the search kind before it loads the world's address
+            int grffso = object != 0 ? 4 : 5;
+            object = PloFindSwObject_thunk(&B_003DD490, grffso, command->oid, object);
             break;
+        }
         }
         command = command->next;
     }

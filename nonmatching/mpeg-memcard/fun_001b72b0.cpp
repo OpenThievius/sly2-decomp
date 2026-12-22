@@ -1,102 +1,103 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-struct M4 { QW row[4]; };
-struct XF { M4 local; char pad[0xA0 - 0x40]; XF *parent; };
-struct Bone { char pad[0x58]; XF *xfA; XF *xfB; };
-struct Chain { char pad0[0x50]; XF *start; char pad1[0x60 - 0x54]; M4 mat; };
-struct Joint { char pad[0x180]; Bone *bone; int pad2; Chain *chain; };
-struct Obj { char pad[0x13F0]; Joint *pjt; };
-extern M4 RO_002A2D30;
+#include "lo.h"
+#include "so.h"
+#include "xf.h"
+#include "xfm.h"
+#include "murray.h"
+#include "carry.h"
+#include "matrix3q.h"
+
+/* local view of the carry object past what carry.h declares (g++ 2.95 starts a derived class's fields at 0x188, after CARRY's 0x184):
+   the grip Murray holds it by, a transform and an offset in it */
+struct CARRYGRIP : CARRY { XFM *pxfm; };
+
 extern "C" {
-void ConvertXfMat(void *, XF *, XF *, M4 *);
-void ConvertXfMatrix4(M4 *, XF *, XF *, M4 *);
-QW ConvertXfPos(XF *, XF *, QW);
-QW DecomposeRotateMatrixEuler(void *);
-void InvertMatrix4Affine(M4 *, M4 *);
-void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(void *, QW);
-void *__as__6VECTORG9VU_VECTOR(void *, QW);
-void __ml__FRC7MATRIX4T0(M4 *, const M4 *, const M4 *);
+MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX4 *pmat);
+MATRIX4 ConvertXfMatrix4(XF *pxfFrom, XF *pxfTo, const MATRIX4 *pmat);
+QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
+QW DecomposeRotateMatrixEuler(const MATRIX3Q &mat);
+MATRIX4 InvertMatrix4Affine(const MATRIX4 &mat);
+MATRIX3Q LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(QW eul);
+VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *pvec, QW value);
+extern const MATRIX4 RO_002A2D30;
 }
-static inline void MulStep(M4 *acc, M4 *tmp, M4 *step)
+MATRIX4 operator*(const MATRIX4 &matLeft, const MATRIX4 &matRight);
+
+static inline void BuildMatrix4(MATRIX4 *pmat, const MATRIX3Q *pmatRot, QW pos)
 {
-    __ml__FRC7MATRIX4T0(tmp, acc, step);
-    *acc = *tmp;
+    __as__6VECTORG9VU_VECTOR((VECTOR *)&pmat->row[3], pos);
+    pmat->row[0] = pmatRot->row[0];
+    pmat->row[1] = pmatRot->row[1];
+    pmat->row[2] = pmatRot->row[2];
+    pmat->mat[2][3] = 0.0f;
+    pmat->mat[1][3] = 0.0f;
+    pmat->mat[0][3] = 0.0f;
+    pmat->mat[3][3] = 1.0f;
 }
-extern "C" void func_001B72B0(Obj *obj, XF *xfEnd, M4 *mat, QW *outEuler, QW *outPos)
+
+// The angles and position to give the carried object so that its grip sits at *pmat in pxfRef: through the chain of transforms
+// from the grip up to pxfRef when there is a grip, else straight into the object's own parents.
+extern "C" void func_001B72B0(MURRAY *const pmurray, XF *pxfRef, const MATRIX4 *pmat, QW *peul, QW *ppos)
 {
-    struct LOCALS {
-        union { XF *xfs[12]; QW tmp[3]; };
-        QW rot[3];
-        M4 inv, mA, mE, mW, mR, mI, mT, mQ, mZ;
-    } l;
-    if (obj->pjt->chain == 0) {
-        ConvertXfMat(l.rot, xfEnd, obj->pjt->bone->xfB->parent, mat);
-        l.tmp[0] = l.rot[0];
-        l.tmp[1] = l.rot[1];
-        l.tmp[2] = l.rot[2];
-        *outEuler = DecomposeRotateMatrixEuler(l.tmp);
-        *outPos = ConvertXfPos(xfEnd, obj->pjt->bone->xfA->parent, mat->row[3]);
-        return;
+    if (!((CARRYGRIP *)pmurray->ploCarried)->pxfm) {
+        MATRIX3Q mat;
+        mat = ConvertXfMat(pxfRef, ((CARRYGRIP *)pmurray->ploCarried)->pso->pxfAngular->pxfParent, pmat);
+        *peul = DecomposeRotateMatrixEuler(mat);
+        *ppos = ConvertXfPos(pxfRef, ((CARRYGRIP *)pmurray->ploCarried)->pso->pxfLinear->pxfParent, pmat->row[3]);
+    } else {
+        SO *pso = ((CARRYGRIP *)pmurray->ploCarried)->pso;
+        XF *apxf[16];
+        VECTOR eul;
+        VECTOR pos;
+        MATRIX4 matInv = InvertMatrix4Affine(*pmat);
+        int cpxf = 0;
+        int ipxfLinear = -1;
+        int ipxfAngular = -1;
+        for (XF *pxf = ((CARRYGRIP *)pmurray->ploCarried)->pxfm->pxf; pxf != pxfRef; pxf = pxf->pxfParent) {
+            apxf[cpxf] = pxf;
+            if (pxf == pso->pxfLinear)
+                ipxfLinear = cpxf;
+            if (pxf == pso->pxfAngular)
+                ipxfAngular = cpxf;
+            cpxf++;
+        }
+        MATRIX4 matGrip = ConvertXfMatrix4(((CARRYGRIP *)pmurray->ploCarried)->pxfm->pxf, pso->pxfAngular, &RO_002A2D30);
+        MATRIX4 matParent = ConvertXfMatrix4(pso->pxfAngular->pxfParent, pxfRef, &RO_002A2D30);
+        matGrip = matGrip * ((CARRYGRIP *)pmurray->ploCarried)->pxfm->matLocal;
+        *(QW *)&eul = DecomposeRotateMatrixEuler((const MATRIX3Q &)InvertMatrix4Affine(matGrip * matInv * matParent));
+        MATRIX4 matStep;
+        {
+            MATRIX3Q matRot = LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(*(QW *)&eul);
+            MATRIX4 *pmatStep = &matStep;
+            __as__6VECTORG9VU_VECTOR((VECTOR *)&pmatStep->row[3], apxf[ipxfAngular]->mat.row[3]);
+            pmatStep->row[0] = matRot.row[0];
+            pmatStep->row[1] = matRot.row[1];
+            pmatStep->row[2] = matRot.row[2];
+            matStep.mat[2][3] = 0.0f;
+            matStep.mat[1][3] = 0.0f;
+            matStep.mat[0][3] = 0.0f;
+            pmatStep->mat[3][3] = 1.0f;
+        }
+        MATRIX4 matAbove = RO_002A2D30;
+        MATRIX4 matBelow = RO_002A2D30;
+        for (int ipxf = cpxf - 1; ipxf > ipxfLinear; ipxf--) {
+            if (ipxf == ipxfAngular)
+                matAbove = matAbove * matStep;
+            else
+                matAbove = matAbove * apxf[ipxf]->mat;
+        }
+        for (int ipxf = ipxfLinear - 1; ipxf >= 0; ipxf--) {
+            if (ipxf == ipxfAngular)
+                matBelow = matBelow * matStep;
+            else
+                matBelow = matBelow * apxf[ipxf]->mat;
+        }
+        matBelow = matBelow * ((CARRYGRIP *)pmurray->ploCarried)->pxfm->matLocal;
+        *(QW *)&pos = InvertMatrix4Affine(matBelow * matInv * matAbove).row[3];
+        if (peul)
+            *peul = *(QW *)&eul;
+        if (ppos)
+            *ppos = *(QW *)&pos;
     }
-    Bone *bone = obj->pjt->bone;
-    InvertMatrix4Affine(&l.inv, mat);
-    int count = 0;
-    int idxA = -1;
-    int idxB = -1;
-    M4 *pcE = &l.mE;
-    M4 *pmA = &l.mA;
-    QW *pbPos = &l.mW.row[3];
-    M4 *pdQ = &l.mQ;
-    M4 *paZ = &l.mZ;
-    M4 *pmW = &l.mW;
-    M4 *pmR = &l.mR;
-    M4 *pmI = &l.mI;
-    M4 *pmT = &l.mT;
-    XF *cur = obj->pjt->chain->start;
-    if (cur != xfEnd) {
-        do {
-            l.xfs[count] = cur;
-            idxA = cur == bone->xfA ? count : idxA;
-            idxB = cur == bone->xfB ? count : idxB;
-            cur = cur->parent;
-            count++;
-        } while (cur != xfEnd);
-    }
-    count--;
-    int idxAm1 = idxA - 1;
-    ConvertXfMatrix4(pmA, obj->pjt->chain->start, bone->xfB, &RO_002A2D30);
-    ConvertXfMatrix4(pcE, bone->xfB->parent, xfEnd, &RO_002A2D30);
-    __ml__FRC7MATRIX4T0(pmW, pmA, &obj->pjt->chain->mat);
-    l.mA = l.mW;
-    __ml__FRC7MATRIX4T0(pmI, pmA, &l.inv);
-    __ml__FRC7MATRIX4T0(pmR, pmI, pcE);
-    InvertMatrix4Affine(pmW, pmR);
-    QW euler = DecomposeRotateMatrixEuler(pmW);
-    l.rot[1] = euler;
-    LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(pmR, euler);
-    __as__6VECTORG9VU_VECTOR(pbPos, l.xfs[idxB]->local.row[3]);
-    l.mW.row[0] = l.mR.row[0];
-    l.mW.row[1] = l.mR.row[1];
-    l.mW.row[2] = l.mR.row[2];
-    ((float *)&l.mW)[7] = 0;
-    ((float *)&l.mW)[3] = 0;
-    ((float *)&l.mW)[11] = 0;
-    ((float *)&l.mW)[15] = 1.0f;
-    l.mR = l.mI = RO_002A2D30;
-    for (; idxA < count; count--) {
-        M4 *step = count != idxB ? &l.xfs[count]->local : pmW;
-        MulStep(pmR, pmT, step);
-    }
-    for (int index = idxAm1; index >= 0; index--) {
-        M4 *step = index != idxB ? &l.xfs[index]->local : pmW;
-        MulStep(pmI, pmT, step);
-    }
-    MulStep(pmI, pmT, &obj->pjt->chain->mat);
-    __ml__FRC7MATRIX4T0(paZ, pmI, &l.inv);
-    __ml__FRC7MATRIX4T0(pdQ, paZ, pmR);
-    InvertMatrix4Affine(pmT, pdQ);
-    l.rot[2] = l.mT.row[3];
-    if (outEuler)
-        *outEuler = l.rot[1];
-    if (outPos)
-        *outPos = l.rot[2];
 }

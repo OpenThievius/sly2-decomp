@@ -1,34 +1,41 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "bis.h"
 #include "alloc.h"
-struct GLOB { char pad0[1]; signed char cweight; char pad2[0xA]; int base; int dma; };
-struct ENTRY { int n0; int n4; int n8; char pad[0x50 - 0xC]; };
-struct GLOBI { char pad0[0x10]; int dma; char pad14[4]; ENTRY *aentry; };
-struct GLOBD { char pad0[8]; int grf; };
-struct SHD { char pad0[0x1C]; int cpass; };
+#include "glob.h"
+#include "shd.h"
+#include "vifs.h"
+
+/* the stack frame mark of the stack allocator: an out-of-line constructor (0x1AE478) and destructor (0x1AE4A0) */
+class CStackFrame {
+public:
+    CStackFrame();
+    ~CStackFrame();
+};
+
+struct A18;
+
+/* the per-pass unpack descriptor (0x20 bytes, cleared first) */
 struct UNP { unsigned short w[10]; unsigned short ashd[2]; unsigned short aweight[4]; };
+
 extern "C" {
-void __4VIFS(void *);
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
-void AllocStack__4DMASi(void *, int);
-void AddDmaCnt__4DMAS(void *);
+void AllocStack__4DMASi(DMAS *, int);
+void AddDmaCnt__4DMAS(DMAS *);
 void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
-void UnpackHelper__4VIFS3UPKiiPiPPUi(void *, int, int, int, int, void *);
-void AddVifStcycl__4VIFSii(void *, int, int);
-void AddVifStrow__4VIFSP2QW(void *);
-void AddVifStmask__4VIFSUi(void *, int);
-void AddVifMscal__4VIFSPv(void *, void *);
-void EndDmaCnt__4DMAS(void *);
-void AddDmaRet__4DMAS(void *);
+void UnpackHelper__4VIFS3UPKiiPiPPUi(VIFS *, int, int, int, int *, void *);
+void AddVifStcycl__4VIFSii(VIFS *, int, int);
+void AddVifStrow__4VIFSP2QW(VIFS *, void *);
+void AddVifStmask__4VIFSUi(VIFS *, int);
+void AddVifMscal__4VIFSPv(VIFS *, void *);
+void EndDmaCnt__4DMAS(DMAS *);
+void AddDmaRet__4DMAS(DMAS *);
 void DMAS_DetachCopyPermanent(void *, void *, void *, void *);
 SHD *PshdFromIndex(int);
-int func_001EC688(SHD *, int, GLOBI *, void *);
+int func_001EC688(void *, int, int, void *);
 float func_002599D8(VECTOR *);
 float func_002599E0(VECTOR *);
 float func_002599E8(VECTOR *);
-void func_001699E8(void *, GLOB *, GLOBI *, int, int, int, CBinaryInputStream *, int, CBinaryInputStream *);
+void func_001699E8(void *, GLOBREC *, GLOBINFO *, A18 *, int, int, int, int, CBinaryInputStream *);
 extern char B_002DEB60[];
 extern int D_002BE540[];
 extern int D_002BE558[];
@@ -37,43 +44,51 @@ extern char D_00001910[];
 extern char D_00001A68[];
 }
 void CopyAb(void *, void *, unsigned int);
-static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
-{
-    preq->cbAlign = 0x10;
-    return preq;
-}
+
 static inline void *PvAllocSwClear(int cb)
 {
     ALLOCREQ req;
     req.cb = cb;
-    return PvAllocSwClearImpl__Fi(Aligned(&req));
+    req.cbAlign = 0x10;
+    return PvAllocSwClearImpl__Fi(&req);
 }
+
 static inline void *PvAllocStack(int cb)
 {
     ALLOCREQ req;
     req.cb = cb;
-    return PvAllocStackImpl__Fi(Aligned(&req));
+    req.cbAlign = 0x10;
+    return PvAllocStackImpl__Fi(&req);
 }
-extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOB *pglob, GLOBI *pglobi, GLOBD *pglobd, int arg4, int arg5, CBinaryInputStream *pbis)
+
+/* writes a stream position into an unpacked vertex, whose fourth word the caller sets */
+static inline void SetVertexPos(VECTOR *pvtx, VECTOR pos)
 {
-    char vifs[0x30];
-    char frame0[0x10];
-    int frame1;
+    float x = func_002599D8(&pos);
+    float y = func_002599E0(&pos);
+    float z = func_002599E8(&pos);
+    pvtx->x = x;
+    pvtx->y = y;
+    pvtx->z = z;
+}
+
+extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglobi, GLOBLOADINFO *pload, A18 *arg4, int arg5, CBinaryInputStream *pbis)
+{
+    VIFS vifs;
+    CStackFrame frame;
     UNP *punpack;
     unsigned char *pweights;
     VECTOR *pvtx;
     int dmaOut;
     int count = 0;
-    __4VIFS(vifs);
-    CStackFrame_Construct(frame0);
-    AllocStack__4DMASi(vifs, 0x2000);
-    AddDmaCnt__4DMAS(vifs);
+    AllocStack__4DMASi(&vifs, 0x2000);
+    AddDmaCnt__4DMAS(&vifs);
     pglob->cweight = pbis->U8Read();
-    pglobi->aentry = (ENTRY *)PvAllocSwClear(pglob->cweight * sizeof(ENTRY));
+    pglobi->aweight = (GLOBWEIGHT *)PvAllocSwClear(pglob->cweight * sizeof(GLOBWEIGHT));
     for (; count < pglob->cweight; count++) {
-        ENTRY *pentry = &pglobi->aentry[count];
-        pentry->n0 = pbis->S32Read();
-        pentry->n8 = pbis->S16Read();
+        GLOBWEIGHT *pweight = &pglobi->aweight[count];
+        pweight->field_0x0 = pbis->S32Read();
+        pweight->field_0x8 = pbis->S16Read();
     }
     int base = 0x1B;
     if (pglob->cweight != 0) {
@@ -84,15 +99,15 @@ extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOB *pglob, GLOBI *pglobi, GLO
     int cpass = pbis->S16Read();
     if (cpass > 0) {
         do {
-            CStackFrame_Construct(&frame1);
-            UnpackHelper__4VIFS3UPKiiPiPPUi(vifs, 0xD, 4, 0xA, 0, &punpack);
+            CStackFrame framePass;
+            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xD, 4, 0xA, 0, &punpack);
             memset(punpack, 0, 0x20);
             switch (index) {
             case 0:
                 punpack->w[0] = 1;
                 if (cpass == 1)
                     punpack->w[0] |= 8;
-                if (pglobd->grf == 2)
+                if (pload->field_0x8 == 2)
                     punpack->w[0] |= 0x400;
                 break;
             case 1:
@@ -104,7 +119,9 @@ extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOB *pglob, GLOBI *pglobi, GLO
             int cvtx = pbis->U8Read();
             int cpos = pbis->U8Read();
             VECTOR *apos = (VECTOR *)PvAllocStack(cpos * sizeof(VECTOR));
-            for (int ipos = 0; ipos < cpos; ipos++)
+            int ipos;
+            int ivtx;
+            for (ipos = 0; ipos < cpos; ipos++)
                 pbis->ReadVector(&apos[ipos]);
             unsigned char *aweight;
             int cweight = pglob->cweight < 4 ? pglob->cweight : 4;
@@ -121,62 +138,59 @@ extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOB *pglob, GLOBI *pglobi, GLO
             int cbBits = (cvtx + 31) / 32 * 4;
             unsigned int *abits = (unsigned int *)PvAllocStack(cbBits);
             CBinaryInputStream_Read_thunk(pbis, cbBits, abits);
+            unsigned int *pbits = abits;
+            unsigned int mask = 1;
             int cursor = base;
-            for (int ishd = 0; ishd < pshd->cpass; ishd++) {
+            for (int ishd = 0; ishd < pshd->cpart; ishd++) {
                 punpack->ashd[ishd] = cursor;
-                cursor += func_001EC688(pshd, ishd, pglobi, vifs);
+                cursor += func_001EC688(pshd, ishd, cursor, &vifs);
             }
             cursor++;
             punpack->w[8] = cursor;
             cursor += cvtx * 2;
             punpack->w[9] = cursor;
             punpack->w[2] = cvtx;
-            AddVifStcycl__4VIFSii(vifs, 1, 2);
+            AddVifStcycl__4VIFSii(&vifs, 1, 2);
             if (pglob->cweight != 0) {
                 int fShort = cweight < 4;
                 if (fShort) {
-                    AddVifStrow__4VIFSP2QW(vifs);
-                    AddVifStmask__4VIFSUi(vifs, D_002BE540[cweight]);
+                    AddVifStrow__4VIFSP2QW(&vifs, B_002DEB60);
+                    AddVifStmask__4VIFSUi(&vifs, D_002BE540[cweight]);
                 }
-                UnpackHelper__4VIFS3UPKiiPiPPUi(vifs, D_002BE558[cweight], cvtx, punpack->w[8], 0, &pweights);
+                UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, D_002BE558[cweight], cvtx, punpack->w[8], 0, &pweights);
                 if (fShort)
-                    AddVifStmask__4VIFSUi(vifs, 0);
+                    AddVifStmask__4VIFSUi(&vifs, 0);
             }
-            UnpackHelper__4VIFS3UPKiiPiPPUi(vifs, 0xC, cvtx, punpack->w[8] + 1, 0, &pvtx);
-            AddVifStcycl__4VIFSii(vifs, 1, 1);
-            unsigned int mask = 1;
-            for (int ivtx = 0; ivtx < cvtx; ivtx++) {
-                VECTOR *pdst = &pvtx[ivtx];
-                VECTOR pos = apos[aipos[ivtx]];
-                float x = func_002599D8(&pos);
-                float y = func_002599E0(&pos);
-                pdst->z = func_002599E8(&pos);
-                pdst->x = x;
-                pdst->y = y;
-                if (*abits & mask)
+            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xC, cvtx, punpack->w[8] + 1, 0, &pvtx);
+            AddVifStcycl__4VIFSii(&vifs, 1, 1);
+            for (ivtx = 0; ivtx < cvtx; ivtx++) {
+                ipos = aipos[ivtx];
+                SetVertexPos(&pvtx[ivtx], apos[ipos]);
+                if (*pbits & mask)
                     pvtx[ivtx].w = 8421376.0f;
                 else
                     pvtx[ivtx].w = 8417280.0f;
                 mask <<= 1;
                 if (mask == 0) {
-                    abits++;
+                    pbits++;
                     mask = 1;
                 }
             }
             if (pglob->cweight != 0) {
-                for (int ivtx = 0; ivtx < cvtx; ivtx++)
-                    CopyAb(pweights + ivtx * cweight, aweight + aipos[ivtx] * cweight, cweight);
+                for (ivtx = 0; ivtx < cvtx; ivtx++)
+                {
+                    ipos = aipos[ivtx];
+                    CopyAb(pweights + ivtx * cweight, aweight + ipos * cweight, cweight);
+                }
             }
-            AddVifMscal__4VIFSPv(vifs, VU1_START_0);
-            index = (index + 1);
-            AddVifMscal__4VIFSPv(vifs, D_00001910);
-            AddVifMscal__4VIFSPv(vifs, D_00001A68);
-            CStackFrame_Destructor(&frame1, 2);
+            AddVifMscal__4VIFSPv(&vifs, VU1_START_0);
+            AddVifMscal__4VIFSPv(&vifs, D_00001910);
+            AddVifMscal__4VIFSPv(&vifs, D_00001A68);
+            index++;
         } while (index < cpass);
     }
-    EndDmaCnt__4DMAS(vifs);
-    AddDmaRet__4DMAS(vifs);
-    DMAS_DetachCopyPermanent(vifs, &pglob->dma, &dmaOut, &pglobi->dma);
-    func_001699E8(pv, pglob, pglobi, arg4, arg5, 0, pbis, 0, pbis);
-    CStackFrame_Destructor(frame0, 2);
+    EndDmaCnt__4DMAS(&vifs);
+    AddDmaRet__4DMAS(&vifs);
+    DMAS_DetachCopyPermanent(&vifs, &pglob->dma, &dmaOut, &pglobi->dma);
+    func_001699E8(pv, pglob, pglobi, arg4, arg5, 0, 0, 0, pbis);
 }

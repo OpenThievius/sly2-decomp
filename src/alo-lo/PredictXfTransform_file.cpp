@@ -11,10 +11,73 @@
 #include "sly2.h"
 #include "types.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 #include "vu0inline.h"
+#include "matrix3q.h"
+#include "vu0class.h"
 
-INCLUDE_ASM(0X230710);
+extern "C" int FXfKindHasVelocity(int kind);
+
+extern "C" QW GetXfDofValue(XF *, XF *);
+
+extern "C" MATRIX4 BuildXfLocalMatrix(XF *, QW);
+
+extern "C" MATRIX4 BuildXfAngularRateMatrix(XF *, MATRIX4 *, QW, QW);
+
+extern "C" MATRIX4 BuildXfLinearRateMatrix(XF *, QW);
+
+extern "C" MATRIX4 BuildXfSpinRateMatrix(XF *, const MATRIX4 &, QW);
+
+extern "C" MATRIX3Q LoadRotateMatrix(QW);
+
+extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
+
+/* a goal value on the stack, passed by address and read as one quadword */
+union GOALVECTOR { QW q; VECTOR v; };
+
+extern "C" void PredictXfLocal(XF *pxf, MATRIX4 *pmat, MATRIX4 *pmatRate, float dt)
+{
+    if (pxf->pactFirst != 0) {
+        GOALVECTOR pos;
+        GOALVECTOR vel;
+        GetActPositionGoalVirtual(pxf->pactFirst, dt, &pos.q, &vel.q);
+        *pmat = BuildXfLocalMatrix(pxf, pos.q);
+        switch (pxf->dof) {
+        case 6:
+        case 7:
+            *pmatRate = BuildXfAngularRateMatrix(pxf, pmat, pos.q, vel.q);
+            break;
+        default:
+            *pmatRate = BuildXfLinearRateMatrix(pxf, vel.q);
+            break;
+        }
+    } else if (FXfKindHasVelocity(pxf->kind)) {
+        switch (pxf->dof) {
+        case 6:
+        case 7: {
+            MATRIX3Q turned;
+            turned = TransformRows3(*(MATRIX3Q *)&pxf->mat, LoadRotateMatrix(VectorScaleX(pxf->vel, VectorHolderFromFloat(dt).m_q)));
+            __as__6VECTORG9VU_VECTOR((VECTOR *)&pmat->row[3], pxf->mat.row[3]);
+            *(MATRIX3Q *)pmat = turned;
+            pmat->mat[3][3] = 1.0f;
+            pmat->mat[2][3] = 0.0f;
+            pmat->mat[1][3] = 0.0f;
+            pmat->mat[0][3] = 0.0f;
+            *pmatRate = BuildXfSpinRateMatrix(pxf, *pmat, pxf->vel);
+            break;
+        }
+        default: {
+            GOALVECTOR pos;
+            pos.q = ScaleAddX(GetXfDofValue(pxf, pxf), pxf->vel, VectorHolderFromFloat(dt).m_q);
+            *pmat = BuildXfLocalMatrix(pxf, pos.q);
+            *pmatRate = BuildXfLinearRateMatrix(pxf, pxf->vel);
+            break;
+        }
+        }
+    } else {
+        *pmat = pxf->mat;
+        memset(pmatRate, 0, sizeof(MATRIX4));
+    }
+}
 
 extern "C" void PredictXfTransformAdjust(void *, void *, float, float *, float *);
 
@@ -32,8 +95,6 @@ extern "C" void PredictXfTransform(void *pa0, void *pa1, float t, float *pm0, fl
     }
     PredictXfTransformAdjust(pa0, pa1, t, pm0, pm1);
 }
-
-extern "C" void PredictXfLocal(XF *, MATRIX4 *, MATRIX4 *, float);
 
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 
@@ -88,8 +149,6 @@ extern "C" void func_00230CD0(void *a, void *b, void *c, void *d)
     PredictXfTransformAdjust_230CD0(a, b, 0.0f, c, d);
 }
 
-extern "C" void BuildXfLocalMatrix(MATRIX4 *, XF *, QW);
-
 extern "C" QW DecomposeRotateMatrixEuler(QW *);
 
 extern "C" void EvaluateBezierPos__FfffP6VECTORN63_230CF0(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
@@ -97,8 +156,6 @@ extern "C" void EvaluateBezierPos__FfffP6VECTORN63_230CF0(float, float, float, Q
 extern "C" int FActDrivesXf(ACTASEG *);
 
 extern "C" int FAsegaGone(ASEGA *);
-
-extern "C" QW GetXfDofValue(XF *, XF *);
 
 extern "C" void RefreshXfActSegment(ALO *, XF *);
 
@@ -119,7 +176,7 @@ static inline int Bump(SW *psw) { int next = psw->generation + 1; psw->generatio
 // passes a0 (adjusted object), a1, a2 = 0, f12 and f13 only: retail's $a3 merely holds the object pseudo (a free
 // argument register), so the method takes (int, int, float, float) and no fourth integer argument.
 extern "C" void SnapAsega(ASEGA *self, int snap) {
-    struct L { ALO *acts[16]; QW bezier; MATRIX4 matrix; } l;
+    struct L { ALO *acts[16]; QW bezier; } l;
     int count;
     int index;
     if (FAsegaGone(self) == 0) {
@@ -171,8 +228,7 @@ extern "C" void SnapAsega(ASEGA *self, int snap) {
                         value = g_2a2dd0;
                         break;
                     }
-                    BuildXfLocalMatrix(&l.matrix, pxf, value);
-                    pxf->mat = l.matrix;
+                    pxf->mat = BuildXfLocalMatrix(pxf, value);
                     pxf->vel = g_2a2dd0;
                     pxf->generation = Bump(&B_003DD490);
                     break;

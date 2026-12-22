@@ -27,14 +27,23 @@ static inline void SubtractMatrix(MATRIX4 *dst, MATRIX4 *src)
     dst->mat[3][3] -= src->mat[3][3];
 }
 
+/* the list a reference holds */
+// steer-ok: retail clears the list pointer in the branch's delay slot; the member read written in place scores 7
+static inline CPair *PpairFromRef(const CRef &ref)
+{
+    return ref.m_tag.m_ppair;
+}
+
 extern "C" CRef RefOpSub(int carg, CRef *aref, CFrame *pframe)
 {
     CRef ref;
     ref.m_tagk = TAGK_Nil;
     TAGK tagk = aref->m_tagk;
-    CPair *pair = 0;
+    CPair *pair;
     if (aref[1].m_tagk != 0)
-        pair = aref[1].m_tag.m_ppair;
+        pair = PpairFromRef(aref[1]);
+    else
+        pair = 0;
     switch (tagk) {
     case TAGK_S32:
     case TAGK_F32: {

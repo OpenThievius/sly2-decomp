@@ -60,3 +60,8 @@ pointer-walk-reuses-search-pointer	2026-12-22	a search loop followed by a walk: 
 index-loop-over-pointer-loop	2026-12-22	a global-alloc tie in a draft with hand-written pointer loops	write an indexed loop and let loop.c create the pointers	203E08 0, 205EB8 and 1BDE80 alike	yes
 dot-over-squared-length	2026-12-22	SquaredLength(v) allocates a different register from retail	write DotProduct(v, v); the instructions are the same, the extra read raises the priority	1FB778, 186820 (17 to 0)	yes
 sort-constant-stores-by-last-use	2026-12-22	an init function with many constant stores in a different order	sched1 emits a last use of a register first: split retail's stores into last-use and reused streams and merge by field offset	205EB8 56 to 17	yes
+no-false-const-on-data-float	2026-12-22	a float global declared const that retail reloads or orders after stores	declare it without const; sched2 then keeps the dependencies	189C40 to 0	yes
+argument-computed-in-own-statement	2026-12-22	an address computed late in retail after the call argument setup	compute the argument in its own statement before the call	170E90 to 0	yes
+copied-exit-test-unrotates-loop	2026-12-22	a first loop retail keeps unrotated that do while(1) matches only with wrong saved registers	write if(match){...continue;} break; with the exit test copied, then plain loops	1CA118 to 0	yes
+accessor-read-blocks-select-conversion	2026-12-22	jump.c turns x = a; if (c) x = b into a zero set before the branch	read the value through a typed accessor or scoped local	11F440 and 11F6D0 to 0 (direct read scores 7 on 11F6D0)	yes
+inline-allocator-stops-gcse-hoist	2026-12-22	gcse hoists the address of an allocation request block	put the request in a static inline allocator taking cb and the source	1E9C88 to 0	yes

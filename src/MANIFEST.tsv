@@ -1015,6 +1015,8 @@ address	name	size	file	whole_file	symbol	layer
 0X11F2B8	VecMaxOfVerts	48	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	VecMaxOfVerts	engine
 0X11F2E8	bif__static_initialization_and_destruction_0	308	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	bif__static_initialization_and_destruction_0	engine
 0X11F420	bif__GLOBAL__I_slotheaps	32	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	bif__GLOBAL__I_slotheaps	engine
+0X11F440	RefOpAdd	652	util-splice-bif/RefOpAdd.cpp			engine
+0X11F6D0	RefOpSub	652	util-splice-bif/RefOpSub.cpp			engine
 0X11F960	RefOpMult	1380	util-splice-bif/RefOpMult.cpp			engine
 0X11FEC8	RefOpDiv	1032	util-splice-bif/RefOpDiv.cpp			engine
 0X1202D0	RefOpPrint	44	util-splice-bif/RefOpPrint.cpp			engine
@@ -2201,6 +2203,7 @@ address	name	size	file	whole_file	symbol	layer
 0X15AF08	ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4	444	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4	engine
 0X15B0C8	ChooseEmitvVelocityAge__FP5EMITVP6EMITVXP5EMITOiP6VECTORN24PfT7	228	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ChooseEmitvVelocityAge	engine
 0X15B1B0	EmitRips__FP5EMITBP5EMITGiP6VECTORT3PfT5	632	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	EmitRips	engine
+0X15B428	EmitBlips__FP5EMITBP5EMITGiP6VECTORT3PfT5T3T3	960	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	EmitBlips	engine
 0X15B7E8	OriginateParticles__FiP5EMITBP7EMITGEN	520	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	OriginateParticles	engine
 0X15B9F0	OriginateSplineSinkParticles__FiP5EMITBR7EMITGENT2	816	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	OriginateSplineSinkParticles	engine
 0X15BD20	EmitParticles__FiP5EMITBP5EMITG	264	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	EmitParticles	engine
@@ -2499,6 +2502,7 @@ address	name	size	file	whole_file	symbol	layer
 0X170DD0	func_00170DD0	48	jsg-jt/fun_00170dd0.cpp			engine
 0X170E00	PcmdAllocScript	104	jsg-jt/PcmdAllocScript.cpp			engine
 0X170E68	RunGuardScriptIfActor	40	jsg-jt/RunGuardScriptIfActor.c			engine
+0X170E90	FindClosestScriptCmd	616	jsg-jt/FindClosestScriptCmd.cpp			engine
 0X1710F8	GetScriptPose	244	jsg-jt/GetScriptPose.cpp			engine
 0X1711F0	PcmdFindScriptLabel	56	jsg-jt/PcmdFindScriptLabel.cpp			engine
 0X171228	InitGuardScriptBeh	48	jsg-jt/InitGuardScriptBeh.c			engine
@@ -2939,6 +2943,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1894F8	FAllowBinocSly	56	joy-jt/FAllowBinocSly.cpp			platform
 0X189530	SetSlyHide	228	joy-jt/SetSlyHide.cpp			platform
 0X189618	UpdateJtBalance	1576	joy-jt/UpdateJtBalance.cpp			platform
+0X189C40	RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG	644	jt/RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG.cpp			game
 0X18A0C8	UpdateJtStand__FP2JT	368	jt/UpdateJtStand__FP2JT.cpp			game
 0X18A238	func_0018A238	64	jt-alo/fun_0018a238.c			game
 0X18A278	ProjectJtTransform	100	jt-alo/ProjectJtTransform.cpp			game
@@ -3232,8 +3237,10 @@ address	name	size	file	whole_file	symbol	layer
 0X1A62D8	LO_PmatWorld	12	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	LO_PmatWorld	game
 0X1A62E8	PosLoWorld	44	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	PosLoWorld	game
 0X1A6318	PmatLoWorld	40	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	PmatLoWorld	game
+0X1A6340	GetLoEulerDegrees	108	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	GetLoEulerDegrees	game
 0X1A63B0	func_001A63B0	160	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	func_001A63B0	game
 0X1A6450	bevy_world_loads_b5_apply_xform	148	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	bevy_world_loads_b5_apply_xform	game
+0X1A64E8	SetSoProperties	480	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	SetSoProperties	game
 0X1A66C8	SetLoGrfField	44	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	SetLoGrfField	game
 0X1A66F8	ClearLoGrfField	52	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	ClearLoGrfField	game
 0X1A6730	CLo_Clone	924	light-stepguard/light_stepguard_1a53e0.cpp	light-stepguard/light_stepguard_1a53e0.cpp	CLo_Clone	game
@@ -3843,6 +3850,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1C9968	OidFromCloneId	108	new_1c90d0/MakeCloneId_file.cpp	new_1c90d0/MakeCloneId_file.cpp	OidFromCloneId	engine
 0X1C99D8	PcnodeFindOrAddClonePath	300	new_1c90d0/MakeCloneId_file.cpp	new_1c90d0/MakeCloneId_file.cpp	PcnodeFindOrAddClonePath	engine
 0X1C9B08	func_001C9B08	1548	new_1c90d0/MakeCloneId_file.cpp	new_1c90d0/MakeCloneId_file.cpp	PvAllocSw_1C9B08	engine
+0X1CA118	LO_SetCloneId	492	new_1c90d0/MakeCloneId_file.cpp	new_1c90d0/MakeCloneId_file.cpp	LO_SetCloneId	engine
 0X1CA308	ALO_SetCloneId	104	new_1c90d0/MakeCloneId_file.cpp	new_1c90d0/MakeCloneId_file.cpp	ALO_SetCloneId	engine
 0X1CA370	InstantiateClone	396	new_1c90d0/MakeCloneId_file.cpp	new_1c90d0/MakeCloneId_file.cpp	InstantiateClone	engine
 0X1CA500	InitCloneSets	648	new_1c90d0/MakeCloneId_file.cpp	new_1c90d0/MakeCloneId_file.cpp	InitCloneSets	engine
@@ -4371,6 +4379,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1E9828	RemeasureRopeSim	44	new_1e7a28/RemeasureRopeSim_file.cpp	new_1e7a28/RemeasureRopeSim_file.cpp	RemeasureRopeSim	engine
 0X1E9AC0	func_001E9AC0	368	new_1e7a28/RemeasureRopeSim_file.cpp	new_1e7a28/RemeasureRopeSim_file.cpp	func_001E9AC0	engine
 0X1E9C30	EnsureCrvExcludedRanges	84	new_1e7a28/RemeasureRopeSim_file.cpp	new_1e7a28/RemeasureRopeSim_file.cpp	EnsureCrvExcludedRanges	engine
+0X1E9C88	BuildCrvExcludedRanges	712	new_1e7a28/RemeasureRopeSim_file.cpp	new_1e7a28/RemeasureRopeSim_file.cpp	BuildCrvExcludedRanges	engine
 0X1E9F50	PobstacleFindAtPos	176	new_1e7a28/RemeasureRopeSim_file.cpp	new_1e7a28/RemeasureRopeSim_file.cpp	PobstacleFindAtPos	engine
 0X1EA3B0	PgFindCrvExcludedRange	92	new_1e7a28/RemeasureRopeSim_file.cpp	new_1e7a28/RemeasureRopeSim_file.cpp	PgFindCrvExcludedRange	engine
 0X1EA410	CreateSharedSlotheaps_1ea410	308	new_1e7a28/RemeasureRopeSim_file.cpp	new_1e7a28/RemeasureRopeSim_file.cpp	CreateSharedSlotheaps_1ea410	engine
@@ -5612,6 +5621,7 @@ address	name	size	file	whole_file	symbol	layer
 0X2303A0	SetXfKind	500	alo-lo/SetXfKind.cpp			game
 0X230598	WakeXf	148	alo-lo/WakeXf.cpp			game
 0X230630	SleepXf	224	alo-lo/SleepXf.cpp			game
+0X230710	PredictXfLocal	728	alo-lo/PredictXfTransform_file.cpp	alo-lo/PredictXfTransform_file.cpp	PredictXfLocal	game
 0X2309E8	PredictXfTransform	172	alo-lo/PredictXfTransform_file.cpp	alo-lo/PredictXfTransform_file.cpp	PredictXfTransform	game
 0X230A98	PredictXfTransformAdjust	564	alo-lo/PredictXfTransform_file.cpp	alo-lo/PredictXfTransform_file.cpp	PredictXfTransformAdjust	game
 0X230CD0	func_00230CD0	32	alo-lo/PredictXfTransform_file.cpp	alo-lo/PredictXfTransform_file.cpp	func_00230CD0	game
