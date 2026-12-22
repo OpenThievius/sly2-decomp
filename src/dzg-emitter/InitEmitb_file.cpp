@@ -1159,7 +1159,47 @@ extern "C" void SetEmitdvEmitb__FP6EMITDVP5EMITB(EMITDV *pemitdv, EMITB *pemitb)
     pemitdv->damp = pemitb->emitv.fields.field_0x08;
 }
 
-INCLUDE_ASM(0X15BFD8);
+extern const MATRIX4 RO_002A2D30; /* the identity matrix */
+
+MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
+
+extern "C" MATRIX4 c15BFD8__ml__FRC7MATRIX4T0(const MATRIX4 &, const MATRIX4 &);
+
+/* the scale is retail's VU_FLOAT, one quadword passed by value: a VectorHolder has the same layout */
+extern "C" MATRIX4 c15BFD8__ml__FRC7MATRIX4G8VU_FLOAT(const MATRIX4 &matrix, VectorHolder scale);
+
+/* the last frame's length of a clock */
+// steer-ok: retail computes the address of g_2dded0.dt again at each use; reading the field directly scores 28
+static inline const f32 &StepSeconds(const CLOCK *pclock)
+{
+    return pclock->dt;
+}
+
+/* The transform a particle's velocity goes through in one frame: its curl about the axis plus damping and acceleration over the step. */
+extern "C" MATRIX4 CalculateEmitdvMatrix(EMITDV *pemitdv) return result
+{
+    MATRIX4 damp = RO_002A2D30;
+    float swCurl = pemitdv->swCurl;
+    float damping = pemitdv->damp;
+    damp.mat[0][0] = damping;
+    damp.mat[1][1] = damping;
+    damp.mat[2][2] = damping;
+    damp.mat[3][0] = pemitdv->acc[0];
+    damp.mat[3][1] = pemitdv->acc[1];
+    damp.mat[3][2] = pemitdv->acc[2];
+    MATRIX4 rotate = RO_002A2D30;
+    MATRIX4 *protate = &rotate;
+    if (swCurl != 0.0f) {
+        MATRIX3Q curl = LoadRotateMatrixRad(pemitdv->axis, swCurl * StepSeconds(&g_2dded0));
+        protate->row[0] = curl.row[0];
+        protate->row[1] = curl.row[1];
+        protate->row[2] = curl.row[2];
+    }
+    MATRIX4 scaled;
+    scaled = c15BFD8__ml__FRC7MATRIX4G8VU_FLOAT(c15BFD8__ml__FRC7MATRIX4T0(rotate, damp), VectorHolderLoadWord((const u32 *)&StepSeconds(&g_2dded0)));
+    for (int i = 0; i < 4; i++)
+        result.row[i] = VectorAdd(protate->row[i], scaled.row[i]);
+}
 
 void ExplodeExpl(EXPL *pexpl)
 {

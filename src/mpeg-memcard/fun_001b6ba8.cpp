@@ -5,7 +5,7 @@
 #include "murray.h"
 #include "joy.h"
 extern "C" int FAsegaGone(ASEGA *);
-extern "C" int FJtStuck(MURRAY *, void *, float);
+extern "C" int FJtStuck(MURRAY *, float *, float);
 extern "C" void SetMurrayState(MURRAY *, int);
 extern "C" QW SetVectorCylind__FP6VECTORfff(float, float, float);
 extern "C" void WarpJtToSafePoint(MURRAY *, int);
@@ -22,7 +22,7 @@ extern "C" void func_001B6BA8(MURRAY *pmurray)
         } else if (pmurray->field_0x13D8 == 1) {
             if (pmurray->field_0x13E4 != 0) {
                 func_001B6DA8(pmurray, 2);
-            } else if (FJtStuck(pmurray, pmurray->field_0x131C, pmurray->field_0x13DC)) {
+            } else if (FJtStuck(pmurray, &pmurray->field_0x131C, pmurray->field_0x13DC)) {
                 WarpJtToSafePoint(pmurray, 0);
             }
         }

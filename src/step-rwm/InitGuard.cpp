@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "sw.h"
+#include "stepguard.h"
+extern "C" const float RO_FLT_002A8600;
+extern "C" const float RO_FLT_002A8604;
+extern "C" int D_002C3CF0;
+extern "C" void InitStep(STEP *);
+extern "C" void func_00205E70(void);
+extern "C" LO *PloNew(int, int, int, int);
+extern "C" void func_001A6CA8(SENSOR *, int);
+extern "C" void ResetGuardAnimrefArrays(STEPGUARD *);
+extern "C" void func_00209768(GUARDHEADING *, STEP *);
+
+extern "C" void InitGuard(STEPGUARD *pguard)
+{
+    InitStep(pguard);
+    func_00205E70();
+    pguard->psensor = (SENSOR *)PloNew(0x10, 0, 0x288, -1);
+    func_001A6CA8(pguard->psensor, 2);
+    SENSOR *psensor = pguard->psensor;
+    s32 grf = psensor->grfSw;
+    if ((grf ^ 1) & 1)
+        psensor->pgrfentry->grf = (s32)psensor->pgrfentry->grf & ~2;
+    else
+        psensor->grfSw = grf & ~2;
+    pguard->lmDistance.gMin = 300.0f;
+    pguard->lmDistance.gMax = 1200.0f;
+    /* retail loads both angles once and negates them (neg.s): each is a variable used with both signs */
+    float radYaw = 0.78539824f;
+    float radPitch = 1.308997f;
+    pguard->lmYaw.gMin = -radYaw;
+    pguard->lmYaw.gMax = radYaw;
+    pguard->lmPitch.gMin = -radPitch;
+    pguard->lmPitch.gMax = radPitch;
+    pguard->gNear = 800.0f;
+    pguard->gFar = 1200.0f;
+    pguard->lmHorizontalDistance.gMin = 300.0f;
+    pguard->lmHorizontalDistance.gMax = 450.0f;
+    pguard->lm.gMin = 300.0f;
+    pguard->lm.gMax = 600.0f;
+    pguard->field_0x2CC.gMin = RO_FLT_002A8600;
+    pguard->field_0x2CC.gMax = RO_FLT_002A8600;
+    pguard->field_0x364 = 1;
+    pguard->field_0x370.gMin = -100.0f;
+    pguard->field_0x370.gMax = 350.0f;
+    pguard->field_0x378 = 1000.0f;
+    pguard->field_0x37C = 1;
+    pguard->field_0x380.gMin = -800.0f;
+    pguard->field_0x380.gMax = 800.0f;
+    pguard->field_0x388 = 3000.0f;
+    pguard->sensing = 1;
+    pguard->field_0xE7C = 16.0f;
+    pguard->field_0xE80 = 20.0f;
+    pguard->field_0xE84 = 50;
+    pguard->fActive = 1;
+    pguard->field_0xE68 = -1;
+    pguard->field_0xE6C = 5.5f;
+    pguard->field_0xE70 = 6.5f;
+    pguard->field_0xE78 = 0;
+    pguard->grftakCommandA = 0x29FF7E;
+    pguard->grftakCommand9 = 0x20F800;
+    pguard->grftakCommandB = 0xF800;
+    pguard->field_0x360 = -10.0f;
+    pguard->field_0x4A0 = 1;
+    pguard->field_0x260 = 1.5f;
+    pguard->grfso = (pguard->grfso & ~0xF0000UL) | 0x20000;
+    pguard->cprize = -1;
+    pguard->modePath = -1;
+    pguard->state = -1;
+    pguard->dPrize = -200;
+    pguard->mode = -1;
+    pguard->animSaved[1] = RO_FLT_002A8604;
+    pguard->field_0x1000 = D_002C3CF0;
+    ResetGuardAnimrefArrays(pguard);
+    func_00209768(&pguard->heading, pguard);
+}

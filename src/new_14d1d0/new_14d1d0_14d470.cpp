@@ -417,7 +417,26 @@ extern "C" VECTOR *CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR(VECTOR *result, CPDEF
     return SetVectorCylind__FP6VECTORfff_14E698(result, pcpdefi->radHome + 3.1415927f, pcpdefi->sAdjust, 0.0f);
 }
 
-INCLUDE_ASM(0X14E6D0);
+/* the last frame's length in lane x of a holder */
+// steer-ok: retail keeps the address of g_2dded0 in a register and loads dt through it; reading the field directly scores 24
+static inline VectorHolder FrameTimeHolder(const CLOCK *pclock)
+{
+    return VectorHolderFromMemory(pclock->dt); // retail: lw rX,off(rY); qmtc2.ni rX
+}
+
+extern "C" void SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(CM *pcm, QW *ppos, VECTOR *pvel, QW target, float spring, float damping)
+{
+    if (pcm->fCut != 0) {
+        *ppos = target;
+        pvel->z = 0.0f;
+        pvel->y = 0.0f;
+        pvel->x = 0.0f;
+        return;
+    }
+    QW accel = BlendX(VectorHolderFromFloat(spring).m_q, VectorSub(target, *ppos), VectorHolderFromFloat(damping).m_q, *(QW *)pvel);
+    *(QW *)pvel = ScaleAddX(*(QW *)pvel, accel, FrameTimeHolder(&g_2dded0).m_q);
+    *ppos = ScaleAddX(*ppos, *(QW *)pvel, FrameTimeHolder(&g_2dded0).m_q);
+}
 
 extern "C" QW CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR_14E768(CM *, CPDEFI *);
 
@@ -923,7 +942,11 @@ extern "C" void bevy_camera_cm_14f768(CM *cm, int eye, const MATRIX4 *proj, MATR
     CombineEyeLookAtProj(view, proj != 0 ? proj : &cm->matProj, out);
 }
 
-INCLUDE_ASM(0X14F850);
+/* whether the sphere is inside all four planes of the camera's frustum: every lane negative and none zero */
+extern "C" int FInsideCmFrustrum(CM *pcm, QW pos, QW radius)
+{
+    return SphereMacFlags(*(QW *)&pcm->anormalFrustrumTranspose[0], *(QW *)&pcm->anormalFrustrumTranspose[1], *(QW *)&pcm->anormalFrustrumTranspose[2], VectorOnes(), pos, radius) == 0xF0;
+}
 
 /* Whether an object at `offset` from the camera is inside its draw distance (radius scaled by the camera's ratio), and in *pt how far it has
    faded: 1.0 up to 400 ratios inside the edge, then down to 0.0 at the edge. */

@@ -2039,7 +2039,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x14E328	SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv	416	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
 0x14E4C8	RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv	464	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
 0x14E698	CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR	52	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				identical	game
-0x14E6D0	SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR	152	wall	cm_14e270/SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR.c	38		vu	soft/tie		game
+0x14E6D0	SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR	148	matched	new_14d1d0/new_14d1d0_14d470.cpp	0		vu		same	game
 0x14E768	AdjustCmCpdefi__FP2CMP2SOfP6CPDEFI	440	matched	new_14d1d0/new_14d1d0_14d470.cpp	0		vu		same	game
 0x14E920	ResetCmAdjust__FP2CMP2SOP6CPDEFI	72	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
 0x14E968	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	160	matched	new_14d1d0/new_14d1d0_14d470.cpp	0		vu		same	game
@@ -2068,7 +2068,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x14F730	SetCmMrdRatio	28	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
 0x14F750	JoltCm	20	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				gap	game
 0x14F768	bevy_camera_cm_14f768	228	matched	new_14d1d0/new_14d1d0_14d470.cpp	0		vu		same	game
-0x14F850	FInsideCmFrustrum	72	wall	cm_14e270/FInsideCmFrustrum.c	17		vu	helper/helper		game
+0x14F850	FInsideCmFrustrum	72	matched	new_14d1d0/new_14d1d0_14d470.cpp	0		vu		identical	game
 0x14F898	FInsideCmMrd	148	matched	new_14d1d0/new_14d1d0_14d470.cpp	0		vu		identical	game
 0x14F930	cm__static_initialization_and_destruction_0	344	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
 0x14FA88	func_0014FA88	32	matched	new_14d1d0/new_14d1d0_14d470.cpp	0				same	game
@@ -2303,7 +2303,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x15BE28	EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO	272	matched	dzg-emitter/InitEmitb_file.cpp	0				same	engine
 0x15BF38	func_0015BF38	8	blocker			remnant				engine
 0x15BF40	SetEmitdvEmitb__FP6EMITDVP5EMITB	148	matched	dzg-emitter/InitEmitb_file.cpp	0		vu		same	engine
-0x15BFD8	CalculateEmitdvMatrix	376	wall	emitter_1591b0/CalculateEmitdvMatrix.cpp	6		vu	soft/tie		engine
+0x15BFD8	CalculateEmitdvMatrix	376	matched	dzg-emitter/InitEmitb_file.cpp	0		vu		same	engine
 0x15C150	ExplodeExpl	72	matched	dzg-emitter/InitEmitb_file.cpp	0				same	engine
 0x15C198	ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff	68	matched	dzg-emitter/InitEmitb_file.cpp	0				identical	engine
 0x15C1E0	ExplodeExplExplso	8	matched	dzg-emitter/InitEmitb_file.cpp	0				gap	engine
@@ -2887,7 +2887,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1800D8	Mount_SetStateAnim	36	matched	new_1800d8/Mount_SetStateAnim.cpp	0				identical	game
 0x180100	Mount_UpdateHealthBlot	136	matched	new_1800d8/Mount_UpdateHealthBlot.cpp	0				same	game
 0x180188	func_00180188	44	matched	new_1800d8/fun_00180188.cpp	0				same	game
-0x1801B8	func_001801B8	496	wall	new_1800d8/fun_001801b8.c	88		vu	helper/helper		game
+0x1801B8	func_001801B8	496	matched	new_1800d8/fun_001801b8.cpp	0		vu		same	game
 0x1803A8	UntriggerDialog__FP6DIALOG	56	matched	dialog/UntriggerDialog__FP6DIALOG.cpp	0				same	game
 0x1803E0	func_001803E0	148	matched	new_1803e0/fun_001803e0.cpp	0				same	game
 0x180478	func_00180478	132	matched	new_1803e0/fun_00180478.cpp	0				same	game
@@ -3181,10 +3181,10 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x199298	func_00199298	364	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0				same	game
 0x199408	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	460	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0		vu		same	game
 0x1995D8	BuildJmpEdgeProbes	512	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0		vu		same	game
-0x1997D8	FCheckJtEdgeNormal__FP2JTP6VECTORT1	504	wall	jump/FCheckJtEdgeNormal__FP2JTP6VECTORT1.cpp	39			soft/tie		game
+0x1997D8	FCheckJtEdgeNormal__FP2JTP6VECTORT1	504	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0				same	game
 0x1999D0	FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2	884	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0		vu		same	game
 0x199D48	PxpFindJtBestEdge__FP2JTPiP6VECTOR	848	wall	jump/PxpFindJtBestEdge__FP2JTPiP6VECTOR.cpp	43		vu	helper/helper		game
-0x19A098	FJtStuck	872	wall	jump/FJtStuck.c	205		vu	helper/helper		game
+0x19A098	FJtStuck	872	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0		vu		same	game
 0x19A400	FTimeJtJumpToTarget	160	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0		mmi		identical	game
 0x19A4A0	MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1	688	wall	stephide_19a4a0/MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1.c	162		vu	soft/tie		game
 0x19A750	GetJmpLaunchVelocity	776	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0		mmi		same	game
@@ -4819,7 +4819,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1F4898	func_001F4898	152	matched	so-po/fun_001f4898.cpp	0				same	game
 0x1F4930	func_001F4930	152	matched	so-po/fun_001f4930.cpp	0				same	game
 0x1F49C8	MatchSoOtherObject	180	matched	so-po/MatchSoOtherObject.cpp	0				same	game
-0x1F4A80	func_001F4A80	216	wall	so-po/fun_001f4a80.c	50		vu	helper/helper		game
+0x1F4A80	func_001F4A80	216	matched	so-po/fun_001f4a80.cpp	0		vu		same	game
 0x1F4B58	func_001F4B58	76	matched	so-po/fun_001f4b58.cpp	0				same	game
 0x1F4BA8	func_001F4BA8	76	matched	so-po/fun_001f4ba8.cpp	0				same	game
 0x1F4BF8	func_001F4BF8	92	matched	so-po/fun_001f4bf8.cpp	0				same	game
@@ -5174,7 +5174,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x205D18	guard__static_initialization_and_destruction_0	308	matched	step-rwm/step_rwm_205910.c	0				same	game
 0x205E50	func_00205E50	32	matched	step-rwm/step_rwm_205910.c	0				same	game
 0x205E70	func_00205E70	68	matched	step-rwm/fun_00205e70.c	0				same	game
-0x205EB8	InitGuard	584	wall	step-rwm/InitGuard.cpp	56			soft/tie		game
+0x205EB8	InitGuard	580	matched	step-rwm/InitGuard.cpp	0				same	game
 0x206100	CloneGuard	108	matched	step-rwm/CloneGuard.cpp	0				same	game
 0x206170	func_00206170	104	matched	step-rwm/fun_00206170.cpp	0				identical	game
 0x2061D8	PostGuardLoad	416	matched	step-rwm/PostGuardLoad.cpp	0				gap	game

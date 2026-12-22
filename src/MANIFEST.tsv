@@ -1955,6 +1955,7 @@ address	name	size	file	whole_file	symbol	layer
 0X14E328	SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv	416	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	SetCmPolicy	game
 0X14E4C8	RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv	464	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	RevokeCmPolicy	game
 0X14E698	CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR	52	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR	game
+0X14E6D0	SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR	148	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR	game
 0X14E768	AdjustCmCpdefi__FP2CMP2SOfP6CPDEFI	440	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	AdjustCmCpdefi__FP2CMP2SOfP6CPDEFI	game
 0X14E920	ResetCmAdjust__FP2CMP2SOP6CPDEFI	72	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	ResetCmAdjust__FP2CMP2SOP6CPDEFI	game
 0X14E968	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	160	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	game
@@ -1980,6 +1981,7 @@ address	name	size	file	whole_file	symbol	layer
 0X14F730	SetCmMrdRatio	28	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	SetCmMrdRatio	game
 0X14F750	JoltCm	20	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	JoltCm	game
 0X14F768	bevy_camera_cm_14f768	228	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	bevy_camera_cm_14f768	game
+0X14F850	FInsideCmFrustrum	72	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	FInsideCmFrustrum	game
 0X14F898	FInsideCmMrd	148	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	FInsideCmMrd	game
 0X14F930	cm__static_initialization_and_destruction_0	344	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	cm__static_initialization_and_destruction_0	game
 0X14FA88	func_0014FA88	32	new_14d1d0/new_14d1d0_14d470.cpp	new_14d1d0/new_14d1d0_14d470.cpp	func_0014FA88	game
@@ -2204,6 +2206,7 @@ address	name	size	file	whole_file	symbol	layer
 0X15BD20	EmitParticles__FiP5EMITBP5EMITG	264	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	EmitParticles	engine
 0X15BE28	EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO	272	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO	engine
 0X15BF40	SetEmitdvEmitb__FP6EMITDVP5EMITB	148	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	SetEmitdvEmitb__FP6EMITDVP5EMITB	engine
+0X15BFD8	CalculateEmitdvMatrix	376	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	CalculateEmitdvMatrix	engine
 0X15C150	ExplodeExpl	72	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ExplodeExpl	engine
 0X15C198	ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff	68	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff	engine
 0X15C1E0	ExplodeExplExplso	8	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ExplodeExplExplso	engine
@@ -2760,6 +2763,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1800D8	Mount_SetStateAnim	36	new_1800d8/Mount_SetStateAnim.cpp			game
 0X180100	Mount_UpdateHealthBlot	136	new_1800d8/Mount_UpdateHealthBlot.cpp			game
 0X180188	func_00180188	44	new_1800d8/fun_00180188.cpp			game
+0X1801B8	func_001801B8	496	new_1800d8/fun_001801b8.cpp			game
 0X1803A8	UntriggerDialog__FP6DIALOG	56	dialog/UntriggerDialog__FP6DIALOG.cpp			game
 0X1803E0	func_001803E0	148	new_1803e0/fun_001803e0.cpp			game
 0X180478	func_00180478	132	new_1803e0/fun_00180478.cpp			game
@@ -3031,7 +3035,9 @@ address	name	size	file	whole_file	symbol	layer
 0X199298	func_00199298	364	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	func_00199298	game
 0X199408	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	460	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	game
 0X1995D8	BuildJmpEdgeProbes	512	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	BuildJmpEdgeProbes	game
+0X1997D8	FCheckJtEdgeNormal__FP2JTP6VECTORT1	504	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	FCheckJtEdgeNormal__FP2JTP6VECTORT1	game
 0X1999D0	FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2	884	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2	game
+0X19A098	FJtStuck	872	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	FJtStuck	game
 0X19A400	FTimeJtJumpToTarget	160	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	FTimeJtJumpToTarget	game
 0X19A750	GetJmpLaunchVelocity	776	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	GetJmpLaunchVelocity	game
 0X19AA58	GMeasureJumpRail__FP3MJRf	96	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	GMeasureJumpRail__FP3MJRf	game
@@ -4584,6 +4590,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1F4898	func_001F4898	152	so-po/fun_001f4898.cpp			game
 0X1F4930	func_001F4930	152	so-po/fun_001f4930.cpp			game
 0X1F49C8	MatchSoOtherObject	180	so-po/MatchSoOtherObject.cpp			game
+0X1F4A80	func_001F4A80	216	so-po/fun_001f4a80.cpp			game
 0X1F4B58	func_001F4B58	76	so-po/fun_001f4b58.cpp			game
 0X1F4BA8	func_001F4BA8	76	so-po/fun_001f4ba8.cpp			game
 0X1F4BF8	func_001F4BF8	92	so-po/fun_001f4bf8.cpp			game
@@ -4922,6 +4929,7 @@ address	name	size	file	whole_file	symbol	layer
 0X205D18	guard__static_initialization_and_destruction_0	308	step-rwm/step_rwm_205910.c	step-rwm/step_rwm_205910.c	guard__static_initialization_and_destruction_0	game
 0X205E50	func_00205E50	32	step-rwm/step_rwm_205910.c	step-rwm/step_rwm_205910.c	func_00205E50	game
 0X205E70	func_00205E70	68	step-rwm/fun_00205e70.c			game
+0X205EB8	InitGuard	580	step-rwm/InitGuard.cpp			game
 0X206100	CloneGuard	108	step-rwm/CloneGuard.cpp			game
 0X206170	func_00206170	104	step-rwm/fun_00206170.cpp			game
 0X2061D8	PostGuardLoad	416	step-rwm/PostGuardLoad.cpp			game

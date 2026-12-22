@@ -55,11 +55,11 @@ int func_00208E70(STEPGUARD *pguard, JT *pjt, float *pscore)
                 return 3;
         }
     }
-    LM *plm = (LM *)(FIsGuardInSgs(pguard, 0x17) ? pguard->field_0x368 : pguard->field_0x370);
+    LM *plm = FIsGuardInSgs(pguard, 0x17) ? &pguard->field_0x368 : &pguard->field_0x370;
     if (sg[0] <= pguard->field_0x378 * D_FLT_002C3D94 && FCheckLm(plm, sg[1]) && pguard->field_0x364 != 0)
         return 2;
     if (sg[0] <= pguard->field_0x388) {
-        if (!FCheckLm((LM *)pguard->field_0x380, sg[1]))
+        if (!FCheckLm(&pguard->field_0x380, sg[1]))
             return 0;
         if (pguard->field_0x37C != 0)
             return 1;

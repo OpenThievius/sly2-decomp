@@ -610,7 +610,7 @@ extern "C" EDGE *PxpFindJtBestEdge__FP2JTPiP6VECTOR(JMP *, int *, VECTOR *);
 
 extern "C" QW ConvertXfPos(void *, void *, QW);
 
-extern "C" int FJtStuck(JT *, void *, float);
+extern "C" int FJtStuck(JT *, float *, float);
 
 extern "C" void WarpJtToSafePoint(JT *, int);
 
@@ -1035,7 +1035,54 @@ extern "C" void BuildJmpEdgeProbes(JMPBOX *pbox, MATRIX4 *pmat, int cpos, VECTOR
     }
 }
 
-INCLUDE_ASM(0X1997D8);
+struct JMPBOX;
+
+extern "C" void BuildJmpEdgeProbes(JMPBOX *pbox, MATRIX4 *pmat, int cpos, VECTOR *apos);
+
+extern "C" int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
+
+extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
+
+// steer-ok: retail computes the second probe address afresh at the call; calling ClsgClipEdgeToObject directly scores 70
+static inline int ClsgClipProbe(GEOM *pgeom, VECTOR *pposStart, VECTOR *pposEnd, LSG *plsg)
+{
+    return ClsgClipEdgeToObject(pgeom, *(QW *)pposStart, *(QW *)pposEnd, 1, plsg);
+}
+
+extern "C" int FCheckJtEdgeNormal__FP2JTP6VECTORT1(JMP *pjmp, QW pos, QW normal)
+{
+    MATRIX3Q axes;
+    MATRIX4 mat;
+    VECTOR apos[22];
+    LSG lsg;
+    VECTOR normalHit; /* never read: the frame holds one more vector after lsg */
+    int chit = 0;
+
+    axes.row[0] = normal;
+    GetNormalVectors__FP6VECTORN30(normal, g_2a2dc0, g_2a2db0, &axes.row[1]);
+    __as__6VECTORG9VU_VECTOR((VECTOR *)&mat.row[3], pos);
+    MATRIX4 *pmat = &mat;
+    *(MATRIX3Q *)pmat = axes;
+    mat.mat[2][3] = 0.0f;
+    mat.mat[1][3] = 0.0f;
+    mat.mat[0][3] = 0.0f;
+    pmat->mat[3][3] = 1.0f;
+    BuildJmpEdgeProbes((JMPBOX *)pjmp, pmat, 22, apos);
+    for (OX *pox = pjmp->pjt->poxa->first; pox; pox = pox->next) {
+        if (pox->pso->poxa->grf & 4) continue;
+        for (int i = 0; i < sizeof(apos) / sizeof(apos[0]); i += 2) {
+            for (GEOM *pgeom = (GEOM *)pox->pso->poxa->dlGeom.head; pgeom; pgeom = pgeom->pgeomNext) {
+                if (pgeom->grf & (1UL << 48)) continue;
+                if (ClsgClipProbe(pgeom, &apos[i], &apos[i + 1], &lsg) > 0) {
+                    if (i < 4) return 0;
+                    if (lsg.as[0] == 0.0f) return 0;
+                    if (((VECTOR *)&lsg.anormal[0])->z > 0.7f) chit++;
+                }
+            }
+        }
+    }
+    return chit >= 2;
+}
 
 extern "C" int FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(JMP *pjmp, GEOM *pgeom, EDGERECORD *pedge, QW *pnormal);
 
@@ -1122,7 +1169,97 @@ extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *pjmp, GEOM *pgeo
 
 INCLUDE_ASM(0X199D48);
 
-INCLUDE_ASM(0X19A098);
+extern "C" void CStackFrame_Construct(void *);
+
+extern "C" void CStackFrame_Destructor(void *, int);
+
+extern "C" QW g_2a2dc0;
+
+void SolveInequalities(int c, const float *aag, const float *ag, float *agSoln, float sfMax);
+
+static inline void *PvAllocStack_19A098(int cb)
+{
+    ALLOCREQ request;
+    request.cb = cb;
+    request.cbAlign = 0x10;
+    return PvAllocStackImpl__Fi(&request);
+}
+
+static inline QW ContactNormal(XP *pxp, SO *pso)
+{
+    QW normal = pxp->normal;
+    if (pxp->axpd[0].psoRoot != pso)
+        normal = VectorScaleX(normal, VectorHolderFromFloat(-1.0f).m_q);
+    return normal;
+}
+
+extern "C" int FJtStuck(JT *pjt, float *ptStuck, float tState)
+{
+    if (g_2dded0.t - tState < 1.0f)
+        return 0;
+    if (ptStuck) {
+        if (g_2dded0.t - *ptStuck < 1.0f)
+            return 0;
+        *ptStuck = g_2dded0.t;
+    }
+    if (pjt->psoSurface)
+        return 0;
+
+    OX *pox;
+    XP *pxp;
+    int c = 0;
+    for (pox = pjt->poxa->first; pox; pox = pox->next)
+        for (pxp = pox->pxp; pxp; pxp = pxp->pxpNext)
+            c++;
+    if (c == 0)
+        return 0;
+
+    char frame[0x10];
+    CStackFrame_Construct(frame);
+    QW vGravity = VectorScaleX(g_2a2dc0, VectorHolderFromFloat(-1.0f).m_q);
+    float *aag = (float *)PvAllocStack_19A098(c * c * 4);
+    float *ag = (float *)PvAllocStack_19A098(c * 4);
+    float *agSoln = (float *)PvAllocStack_19A098(c * 4);
+
+    float *pg = aag;
+    for (pox = pjt->poxa->first; pox; pox = pox->next) {
+        for (pxp = pox->pxp; pxp; pxp = pxp->pxpNext) {
+            QW normal = ContactNormal(pxp, pjt);
+            for (OX *poxOther = pjt->poxa->first; poxOther; poxOther = poxOther->next)
+                if (XP *pxpOther = poxOther->pxp) {
+                    QW vRow = normal;
+                    do {
+                        StoreLaneXWordMoved(pg, DotProductSharingOnes(vRow, ContactNormal(pxpOther, pjt)));
+                        pg++;
+                    } while ((pxpOther = pxpOther->pxpNext) != 0);
+                }
+        }
+    }
+    pg = ag;
+    for (pox = pjt->poxa->first; pox; pox = pox->next) {
+        if ((pxp = pox->pxp) != 0) {
+            QW vAxis = vGravity;
+            do {
+                StoreLaneXWordMoved(pg, DotProductSharingOnes(ContactNormal(pxp, pjt), vAxis));
+                pg++;
+            } while ((pxp = pxp->pxpNext) != 0);
+        }
+    }
+
+    SolveInequalities(c, aag, ag, agSoln, 3.402823466e+38f);
+
+    pg = agSoln;
+    QW vPush = vGravity;
+    for (pox = pjt->poxa->first; pox; pox = pox->next)
+        for (pxp = pox->pxp; pxp; pxp = pxp->pxpNext) {
+            QW normal = ContactNormal(pxp, pjt);
+            vPush = ScaleAddX(vPush, normal, VectorHolderFromFloat(*pg++).m_q);
+        }
+
+    int fStuck = LaneZInGeneralRegister(vPush) > -0.1f;
+    CStackFrame_Destructor(frame, 2);
+    return fStuck;
+}
 
 extern "C" int CSolveQuadratic(float, float, float, float *);
 

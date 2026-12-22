@@ -342,3 +342,16 @@ added after wave IB2.
   0. `DotProduct` keeps the clobber: `func_001F9240` scores 4 without it.
 - `vcallms` and `cfc2.i` with register variables: `0x1664A0`, `0x1684D0` and `0x22FAA0` were added to
   `RenderGlobsetTree` (exceptions.md). This replaces the "ruled for `RenderGlobsetTree` only" line above.
+
+### Helpers added after waves K and M (ruled by Theo, 2026-12-22)
+
+Each has a host form beside it and no register pin, `volatile` or `"memory"` clobber.
+
+- `StoreLaneXWordMoved(void *, QW)` (`include/vu0inline.h`): `StoreLaneXWord` with `"*r"` on the vector, as `LaneXMoved` is to
+  `LaneX` (`FJtStuck` 0x19A098).
+- `VectorOnes()` and `SphereMacFlags(...)` (`include/vu0inline.h`): `vmaxw.xyzw` of `$vf0` w, and four planes against one sphere
+  through ACC, ending in the `cfc2.ni` read of the MAC flags (`FInsideCmFrustrum` 0x14F850). Pass the point and radius directly:
+  through `VectorFromQuad` it scores 10.
+- `VectorHolderFromFloats3(x, y, z)` (`include/vu0inline.h`): the block of `VectorFromFloats3` writing a holder (`func_001F4A80`).
+- `TransformRows3(const MATRIX3Q &, const MATRIX3Q &)` (`include/vu0class.h`, C++): three `vmulax`/`vmadday`/`vmaddz` rows of a
+  returned matrix (`func_001801B8`).

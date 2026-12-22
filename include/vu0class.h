@@ -3,6 +3,7 @@
    VU_VECTOR or VU_FLOAT (a union or a struct), which a shared class would redefine. A source that includes this header uses vu.h's classes. */
 #ifndef SLY2_VU0CLASS_H
 #define SLY2_VU0CLASS_H
+#include "matrix3q.h"
 #include "vu.h"
 #include "vu0inline.h"
 #ifdef __mips__ /* the PS2 build; a host (no __mips__) gets the plain C form after the #else */
@@ -16,6 +17,18 @@ static inline QW PlaneDistance(QW plane, QW point)
     VU_VECTOR products, one;
     asm("vmul.xyz %0, %2, %3\n\tvaddw.x %1, $vf0, $vf0w\n\tvadday.x $ACC, %0, %0y\n\tvmaddaz.x $ACC, %1, %0z\n\tvmsubw.x %0, %1, %2w" : "=j"(products), "=&j"(one) : "j"(plane), "j"(point));
     return products.m_q;
+}
+/* each row of `first` through the three rows of `second`, lanes xyz: first times second. Each asm writes an element of the returned struct, not a
+   local, so GCC gives each output an intermediate with a stack home (three dead sqc2 at 0x90, 0xA0 and 0xB0 in func_001801B8); one helper because
+   the three homes are live together. Ruled 2026-12-22 */
+static inline MATRIX3Q TransformRows3(const MATRIX3Q &first, const MATRIX3Q &second) return product
+{
+    asm("vmulax.xyz $ACC, %1, %4x\n\tvmadday.xyz $ACC, %2, %4y\n\tvmaddz.xyz %0, %3, %4z"
+        : "=j"(product.row[0]) : "j"(second.row[0]), "j"(second.row[1]), "j"(second.row[2]), "j"(first.row[0]));
+    asm("vmulax.xyz $ACC, %1, %4x\n\tvmadday.xyz $ACC, %2, %4y\n\tvmaddz.xyz %0, %3, %4z"
+        : "=j"(product.row[1]) : "j"(second.row[0]), "j"(second.row[1]), "j"(second.row[2]), "j"(first.row[1]));
+    asm("vmulax.xyz $ACC, %1, %4x\n\tvmadday.xyz $ACC, %2, %4y\n\tvmaddz.xyz %0, %3, %4z"
+        : "=j"(product.row[2]) : "j"(second.row[0]), "j"(second.row[1]), "j"(second.row[2]), "j"(first.row[2]));
 }
 #else /* !__mips__ */
 /* Host form (include/vu0inline.h has the host's conventions): plane.xyz . point.xyz - plane.w in lane x, summed (x + y) + z then minus w as ACC
@@ -31,6 +44,24 @@ static inline QW PlaneDistance(QW plane, QW point)
     normal.lane[1] = productY;
     normal.lane[2] = productZ;
     return HostQuadFromVector(normal);
+}
+/* TransformRows3 above; lane w, which vmaddz.xyz leaves alone, is 0 here */
+static inline MATRIX3Q TransformRows3(const MATRIX3Q &first, const MATRIX3Q &second)
+{
+    MATRIX3Q product;
+    HostVector4 rows[3];
+    int i, k;
+    for (k = 0; k < 3; k++)
+        rows[k] = HostVectorFromQuad(second.row[k]);
+    for (i = 0; i < 3; i++) {
+        HostVector4 weights = HostVectorFromQuad(first.row[i]);
+        HostVector4 sum;
+        for (k = 0; k < 3; k++)
+            sum.lane[k] = rows[0].lane[k] * weights.lane[0] + rows[1].lane[k] * weights.lane[1] + rows[2].lane[k] * weights.lane[2];
+        sum.lane[3] = 0.0f;
+        product.row[i] = HostQuadFromVector(sum);
+    }
+    return product;
 }
 #endif /* __mips__ */
 

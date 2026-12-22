@@ -1955,6 +1955,7 @@ us_address	name	other_address	pair	score	addresses
 0x14E328	SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv	0X14E350	same	0	ok
 0x14E4C8	RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv	0X14E4F0	same	0	ok
 0x14E698	CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR	0X14E6C0	identical	0	ok
+0x14E6D0	SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR	0X14E6F8	same	0	ok
 0x14E768	AdjustCmCpdefi__FP2CMP2SOfP6CPDEFI	0X14E790	same	0	ok
 0x14E920	ResetCmAdjust__FP2CMP2SOP6CPDEFI	0X14E948	same	0	ok
 0x14E968	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	0X14E990	same	0	ok
@@ -1980,6 +1981,7 @@ us_address	name	other_address	pair	score	addresses
 0x14F730	SetCmMrdRatio	0X14F758	same	0	ok
 0x14F750	JoltCm	0X14F778	gap	0	ok
 0x14F768	bevy_camera_cm_14f768	0X14F790	same	0	ok
+0x14F850	FInsideCmFrustrum	0X14F878	identical	0	ok
 0x14F898	FInsideCmMrd	0X14F8C0	identical	0	ok
 0x14F930	cm__static_initialization_and_destruction_0	0X14F958	same	0	ok
 0x14FA88	func_0014FA88	0X14FAB0	same	0	ok
@@ -2204,6 +2206,7 @@ us_address	name	other_address	pair	score	addresses
 0x15BD20	EmitParticles__FiP5EMITBP5EMITG	0X15BD48	same	0	ok
 0x15BE28	EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO	0X15BE50	same	0	ok
 0x15BF40	SetEmitdvEmitb__FP6EMITDVP5EMITB	0X15BF68	same	0	ok
+0x15BFD8	CalculateEmitdvMatrix	0X15C000	same	0	ok
 0x15C150	ExplodeExpl	0X15C178	same	0	ok
 0x15C198	ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff	0X15C1C0	identical	0	ok
 0x15C1E0	ExplodeExplExplso	0X15C208	gap	0	ok
@@ -2760,6 +2763,7 @@ us_address	name	other_address	pair	score	addresses
 0x1800D8	Mount_SetStateAnim	0X180060	identical	0	ok
 0x180100	Mount_UpdateHealthBlot	0X180088	same	0	ok
 0x180188	func_00180188	0X180110	same	0	ok
+0x1801B8	func_001801B8	0X180140	same	0	ok
 0x1803A8	UntriggerDialog__FP6DIALOG	0X180330	same	0	ok
 0x1803E0	func_001803E0	0X180368	same	0	ok
 0x180478	func_00180478	0X180400	same	0	ok
@@ -3031,7 +3035,9 @@ us_address	name	other_address	pair	score	addresses
 0x199298	func_00199298	0X199220	same	0	ok
 0x199408	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	0X199390	same	0	ok
 0x1995D8	BuildJmpEdgeProbes	0X199560	same	0	ok
+0x1997D8	FCheckJtEdgeNormal__FP2JTP6VECTORT1	0X199760	same	0	ok
 0x1999D0	FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2	0X199958	same	0	ok
+0x19A098	FJtStuck	0X19A020	same	0	ok
 0x19A400	FTimeJtJumpToTarget	0X19A388	identical	0	ok
 0x19A750	GetJmpLaunchVelocity	0X19A6D8	same	0	ok
 0x19AA58	GMeasureJumpRail__FP3MJRf	0X19A9E0	same	0	ok
@@ -4584,6 +4590,7 @@ us_address	name	other_address	pair	score	addresses
 0x1F4898	func_001F4898	0X1F5058	same	0	ok
 0x1F4930	func_001F4930	0X1F50F0	same	0	ok
 0x1F49C8	MatchSoOtherObject	0X1F5188	same	0	ok
+0x1F4A80	func_001F4A80	0X1F5240	same	0	ok
 0x1F4B58	func_001F4B58	0X1F5318	same	0	ok
 0x1F4BA8	func_001F4BA8	0X1F5368	same	0	ok
 0x1F4BF8	func_001F4BF8	0X1F53B8	same	0	ok
@@ -4922,6 +4929,7 @@ us_address	name	other_address	pair	score	addresses
 0x205D18	guard__static_initialization_and_destruction_0	0X2064D8	same	0	ok
 0x205E50	func_00205E50	0X206610	same	0	ok
 0x205E70	func_00205E70	0X206630	same	0	ok
+0x205EB8	InitGuard	0X206678	same	0	ok
 0x206100	CloneGuard	0X2068C0	same	0	ok
 0x206170	func_00206170	0X206930	identical	0	ok
 0x2061D8	PostGuardLoad	0X206998	gap	0	ok

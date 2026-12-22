@@ -48,7 +48,7 @@ extern "C" void func_0017C3E8(GOAL_17C3E8 *goal)
         float offset = RadNormalize__Ff(angles[0] - pan);
         if (alert->radCone < __builtin_fabsf(offset))
             goto replan;
-        if (FCheckLm__FP2LMf(((STEPGUARD *)goal->pstep)->lm, angles[1]))
+        if (FCheckLm__FP2LMf(&((STEPGUARD *)goal->pstep)->lm, angles[1]))
             return;
     }
 replan:

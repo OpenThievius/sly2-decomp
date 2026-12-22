@@ -80,7 +80,7 @@ extern "C" void SetJmpState(JMPSTATE *pjmp, int kind, int param, void *pvBody)
     QW push; // steered: unset local, case 17 reads retail's register left from the launch velocity; honest best 2
     pjmp->pjt->Slot35(vel);
     float tNow = g_2dded0.t; // steered: loads the time before pjmp->pjt (RHS-first); honest best 2
-    *(float *)pjmp->pjt->field_0x131C = tNow;
+    pjmp->pjt->field_0x131C = tNow;
     if (kind != 6)
         pjmp->field_0x18 = g_2dded0.t;
 

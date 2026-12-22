@@ -38,7 +38,7 @@ extern "C" QW func_0017BFF8(GOAL *pgoal, PATHZONE *ppathzone, QW posTarget, floa
 
     STEPGUARD *pguard = (STEPGUARD *)pgoal->pstep;
     lmTurn = pguard->lmHorizontalDistance;
-    lmTilt = *(LM *)pguard->lm;
+    lmTilt = pguard->lm;
     if (pguard->mode == 8 || pguard->mode == 0xD) {
         ACT_17BFF8 *pact = (ACT_17BFF8 *)pguard->field_0xFC4;
         if (pact != 0) {
