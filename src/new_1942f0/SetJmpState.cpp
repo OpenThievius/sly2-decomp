@@ -77,9 +77,10 @@ extern "C" void SetJmpState(JMPSTATE *pjmp, int kind, int param, void *pvBody)
         SetStepGravityRatio__FP4STEPf(pjt, D_FLT_002BF750);
     }
     QW vel = GetJmpLaunchVelocity(pjmp, kind);
-    QW push;
+    QW push; // steered: unset local, case 17 reads retail's register left from the launch velocity; honest best 2
     pjmp->pjt->Slot35(vel);
-    *(float *)pjmp->pjt->field_0x131C = g_2dded0.t;
+    float tNow = g_2dded0.t; // steered: loads the time before pjmp->pjt (RHS-first); honest best 2
+    *(float *)pjmp->pjt->field_0x131C = tNow;
     if (kind != 6)
         pjmp->field_0x18 = g_2dded0.t;
 
@@ -133,8 +134,9 @@ extern "C" void SetJmpState(JMPSTATE *pjmp, int kind, int param, void *pvBody)
     case 7:
         SetJmpBodyState(pjmp, 7, pvBody);
         pjmp->field_0x28 = 1;
-        pjmp->field_0x34 = pjmp->field_0x38 = 1.0f;
         pjmp->field_0x24 = 0;
+        pjmp->field_0x38 = 1.0f;
+        pjmp->field_0x34 = 1.0f;
         break;
     case 8:
         SetJmpBodyState(pjmp, 5, pvBody);
@@ -189,22 +191,22 @@ extern "C" void SetJmpState(JMPSTATE *pjmp, int kind, int param, void *pvBody)
         pjmp->field_0x40 = 3;
         pjmp->field_0x28 = 1;
         pjmp->field_0x24 = 0;
-        pjmp->field_0x38 = 1.0f;
         pjmp->field_0x34 = 1.0f;
+        pjmp->field_0x38 = 1.0f;
         break;
     case 16:
         SetJmpBodyState(pjmp, 4, pvBody);
         pjmp->field_0x24 = 0;
+        pjmp->field_0x28 = 0;
         pjmp->field_0x34 = 1.0f;
         pjmp->field_0x38 = 1.0f;
-        pjmp->field_0x28 = 0;
         break;
     case 15:
         SetJmpBodyState(pjmp, 0, pvBody);
-        pjmp->field_0x28 = 0;
         pjmp->field_0x24 = 0;
-        pjmp->field_0x38 = 1.0f;
+        pjmp->field_0x28 = 0;
         pjmp->field_0x34 = 1.0f;
+        pjmp->field_0x38 = 1.0f;
         break;
     case 17:
         if (pjmp->state == -1) {

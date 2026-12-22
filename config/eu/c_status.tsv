@@ -2906,6 +2906,7 @@ us_address	name	other_address	pair	score	addresses
 0x195930	GlobalInitSlotheaps	0X1958B8	same	0	ok
 0x195950	InitJmp	0X1958D8	same	0	ok
 0x1959C0	func_001959C0	0X195948	identical	0	ok
+0x195A00	SetJmpState	0X195988	same	0	ok
 0x195FB8	SetJmpBodyState	0X195F40	same	0	ok
 0x196928	DtSolveJumpLaunch	0X1968B0	identical	0	ok
 0x197370	StartJmpDirectionAseg	0X1972F8	same	0	ok
@@ -5177,6 +5178,7 @@ us_address	name	other_address	pair	score	addresses
 0x221298	UpdateTnCallback	0X221AB8	same	0	ok
 0x221388	UpdateTn__FP2TNf	0X221BA8	gap	0	ok
 0x2213D8	OnTnRemove	0X221BF8	same	0	ok
+0x221408	CalculateTnCrv	0X221C28	same	0	ok
 0x221818	func_00221818	0X222038	same	0	ok
 0x221940	func_00221940	0X222160	gap	0	ok
 0x221948	func_00221948	0X222168	gap	0	ok

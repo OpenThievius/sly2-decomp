@@ -268,7 +268,6 @@ address	name	size	kind
 0X21F418	CarryThrow_Update	1792	vu
 0X21FB70	CarryThrow_UpdateArc	2072	vu
 0X2206C8	CarryThrow_SetState	1312	vu
-0X221408	CalculateTnCrv	440	vu
 0X2236E8	UpdateCptnSquishCut	808	vu
 0X223A70	FindCptnClearEyePosition	936	vu
 0X224820	AddGadgetBurstWkr	984	vu
