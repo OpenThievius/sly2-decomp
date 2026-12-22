@@ -52,7 +52,7 @@ struct STEPGUARD : STEP {
     /* 0x318 */ f32 gFar; /* GoalNotice_Update: the distance over which it starts following (state 0) */
     /* 0x31C */ LM lmHorizontalDistance; /* InitGuard (0x205EB8, the init subclass inits call first) stores 300 and 450 (swc1); func_0017BFF8 copies it (and lm) and clamps the target's
                                            horizontal distance by it (GLimitLm before SetVectorCylind): two readers */
-    /* 0x324 */ u8 lm[0x8]; /* func_0017C3E8 passes its address to FCheckLm (an embedded LM; size to fDown, a guess); one reader */
+    /* 0x324 */ LM lm; /* func_0017C3E8 passes its address to FCheckLm (an embedded LM; size to fDown, a guess); one reader */
     /* 0x32C */ s32 fDown; /* func_0017A8C8 */
     /* 0x330 */ s32 field_0x330; /* OnGuardRemove (27) */
     /* 0x334 */ s32 field_0x334; /* GoalHit_Activate (a guard goal: it also reads field_0x35C, heading and radHeading of this object) */
@@ -72,11 +72,11 @@ struct STEPGUARD : STEP {
                                         the guard (was field_0x35C) */
     /* 0x360 */ f32 field_0x360; /* OnGuardRemove (27) */
     /* 0x364 */ s32 field_0x364; /* func_00208E70 (the sensing score function, certain guard code): gates holding and alert level 2 */
-    /* 0x368 */ u8 field_0x368[0x8]; /* func_00208E70 passes its address to FCheckLm while the guard is in sgs 0x17 (an embedded LM) */
-    /* 0x370 */ u8 field_0x370[0x8]; /* the same, otherwise */
+    /* 0x368 */ LM field_0x368; /* func_00208E70 passes its address to FCheckLm while the guard is in sgs 0x17 (an embedded LM) */
+    /* 0x370 */ LM field_0x370; /* the same, otherwise */
     /* 0x378 */ f32 field_0x378; /* func_00208E70: alert level 2 range */
     /* 0x37C */ s32 field_0x37C; /* func_00208E70: gates alert level 1 */
-    /* 0x380 */ u8 field_0x380[0x8]; /* func_00208E70 passes its address to FCheckLm for level 1 */
+    /* 0x380 */ LM field_0x380; /* func_00208E70 passes its address to FCheckLm for level 1 */
     /* 0x388 */ f32 field_0x388; /* func_00208E70: alert level 1 range */
     /* 0x38C */ struct BASIC *pbasicAlert; /* func_00208540 (the object its alert is made for), func_00208E70, GoalBrain_Update */
     /* 0x390 */ struct LO *field_0x390; /* the object the guard keeps picking while it is active (grfo bit 60): func_002082D0 and
@@ -157,9 +157,9 @@ struct STEPGUARD : STEP {
     /* 0xF3C */ s32 fFlag; /* func_001752F0; func_001751F0 sets it, func_001752C0 clears it */
     /* 0xF40 */ s32 fActive; /* GoalNotice_Update: tested before func_0020B140 runs; one reader */
     /* 0xF44 */ f32 tMin; /* GoalNotice_Update: the clock must have reached it; one reader */
-    /* 0xF48 */ u8 lmDistance[0x8]; /* func_00175D00 passes its address to FCheckLm (an embedded LM, 8 bytes): the sight distance range; one reader */
-    /* 0xF50 */ u8 lmYaw[0x8]; /* func_00175D00 (FCheckLm): the yaw range */
-    /* 0xF58 */ u8 lmPitch[0x8]; /* func_00175D00 (FCheckLm): the pitch range */
+    /* 0xF48 */ LM lmDistance; /* func_00175D00 passes its address to FCheckLm (an embedded LM, 8 bytes): the sight distance range; one reader */
+    /* 0xF50 */ LM lmYaw; /* func_00175D00 (FCheckLm): the yaw range */
+    /* 0xF58 */ LM lmPitch; /* func_00175D00 (FCheckLm): the pitch range */
     /* 0xF60 */ s32 field_0xF60; /* func_0017B750 */
     /* 0xF64 */ struct SENSOR *psensor; /* OnGuardAdd (26), func_00208BE0 (89), CloneGuard (41) */
     /* 0xF68 */ struct LO *ptargetGoto; /* SetGuardGotoTarget; GoalBrain_SetCommand (command 16) hands it to the goto-target goal, which reads its position */

@@ -22,10 +22,19 @@ struct CGV {
     u8 unknown_0x18[0x8];
 };
 
-struct CGF;
+/* a face: a triangle of three vertices (SetupDefaultPathzone builds two, CposFindPath reads the one PcgtPointInCgSafe finds) */
+struct CGF {
+    struct CGV *apcgv[3];
+};
 
+/* a node of the graph's BSP: a line in the xy plane and the child on each side of it. A child with bit 15 set is a leaf, a face index in
+   its low 14 bits; bit 14 marks a leaf inside the graph. SetupDefaultPathzone fills one, PcgtPointInCgSafe walks them */
 struct CGE {
-    u8 unknown_0x0[0x10];
+    /* 0x0 */ f32 xNormal;
+    /* 0x4 */ f32 yNormal;
+    /* 0x8 */ f32 gDist;
+    /* 0xC */ u16 icgeBack;
+    /* 0xE */ u16 icgeFront;
 };
 
 struct CG {

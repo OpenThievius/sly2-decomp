@@ -68,14 +68,14 @@ extern "C" int func_00175D00(GOALNOTICE *pcheck)
     QW delta = VectorSub(posTarget, posActor);
     float yawSo = RadYawSo(((STEPGUARD *)pcheck->pstep));
     DecomposeSphere(delta, &yaw, &pitch, &dist);
-    if (!FCheckLm((LM *)((STEPGUARD *)pcheck->pstep)->lmDistance, dist))
+    if (!FCheckLm(&((STEPGUARD *)pcheck->pstep)->lmDistance, dist))
         return 0;
     float yawDiff = RadNormalize(yaw - yawSo);
-    if (!FCheckLm((LM *)((STEPGUARD *)pcheck->pstep)->lmYaw, yawDiff))
+    if (!FCheckLm(&((STEPGUARD *)pcheck->pstep)->lmYaw, yawDiff))
         return 0;
     CalculateVectorPanTilt__FP6VECTORPfT1(*PmatLoWorld(((STEPGUARD *)pcheck->pstep)), 0, &pan);
     float pitchDiff = RadNormalize(pitch - pan);
-    if (!FCheckLm((LM *)((STEPGUARD *)pcheck->pstep)->lmPitch, pitchDiff))
+    if (!FCheckLm(&((STEPGUARD *)pcheck->pstep)->lmPitch, pitchDiff))
         return 0;
     if (!fForce) {
         if (pcheck->state == 0) {

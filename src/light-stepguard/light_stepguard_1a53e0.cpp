@@ -20,6 +20,9 @@
 #include "vu0inline.h"
 #include "matrix3q.h"
 #include "cm.h"
+#include "geom.h"
+#include "swfind.h"
+#include "soproperty.h"
 
 #ifdef __mips__
 extern "C" char B_003DD4BC;
@@ -594,7 +597,16 @@ void PmatLoWorld(LO *plo) {
 }
 }
 
-INCLUDE_ASM(0X1A6340);
+extern "C" MATRIX3Q *PmatLoWorld_1A6340(LO *);
+
+extern "C" QW DecomposeRotateMatrixEuler(QW *);
+
+/* the object's world rotation as Euler angles in degrees */
+extern "C" QW GetLoEulerDegrees(LO *plo)
+{
+    QW euler = DecomposeRotateMatrixEuler(PmatLoWorld_1A6340(plo)->row);
+    return VectorHolderFromFloats3(LaneX(euler) * 57.295776f, LaneYInGeneralRegister(euler) * 57.295776f, LaneZInGeneralRegister(euler) * 57.295776f).m_q;
+}
 
 struct M3 { QW row[3]; };
 
@@ -623,7 +635,71 @@ extern "C" void bevy_world_loads_b5_apply_xform(LO *plo, void *pmat)
     }
 }
 
-INCLUDE_ASM(0X1A64E8);
+extern "C" GEOM *PpartFindAlo(SO *pso, int alo);
+
+extern "C" void func_001F2AD0(SO *pso, GEOM *pgeom);
+
+extern "C" GLOBENTRY *func_001F5FF8(SO *pso, int oid);
+
+extern "C" void func_001F69F8(SO *pso, s32 oid);
+
+extern "C" char B_003DD490;
+
+void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty)
+{
+    for (int iproperty = 0; iproperty < cproperty;) {
+        const SOPROPERTY *pproperty = &aproperty[iproperty];
+        if (pproperty->flags & 0x10) {
+            iproperty++;
+            int ixf = pso->cxf;
+            while (--ixf >= 0) {
+                if (pso->axf[ixf].id == pproperty->key)
+                    break;
+            }
+            if (ixf >= 0)
+                *(XF **)((char *)pso + pproperty->offset) = &pso->axf[ixf];
+        } else if (pproperty->flags & 0x20) {
+            GEOM *pgeom = PpartFindAlo(pso, pproperty->key);
+            if (pgeom == 0) {
+                iproperty++;
+            } else {
+                iproperty++;
+                *(GEOM **)((char *)pso + pproperty->offset) = pgeom;
+                if (pproperty->flags & 0x200)
+                    func_001F2AD0(pso, pgeom);
+            }
+        } else if (pproperty->flags & 0x40) {
+            GLOBENTRY *pglob = func_001F5FF8(pso, pproperty->key);
+            if (pglob == 0) {
+                iproperty++;
+            } else {
+                iproperty++;
+                *(GLOBENTRY **)((char *)pso + pproperty->offset) = pglob;
+                if (pproperty->flags & 0x200)
+                    func_001F69F8(pso, pproperty->key);
+            }
+        } else {
+            int grffso;
+            if (pproperty->flags & 2)
+                grffso = 4;
+            else if (pproperty->flags & 1)
+                grffso = 5;
+            else
+                grffso = 1;
+            if (pproperty->flags & 0x400)
+                grffso |= 0x400;
+            LO *plo = PloFindSwObject_thunk((SW *)&B_003DD490, grffso, pproperty->key, pso);
+            if (plo == 0) {
+                iproperty++;
+            } else {
+                if (pproperty->flags & 0x200)
+                    plo->Remove();
+                iproperty++;
+                *(LO **)((char *)pso + pproperty->offset) = plo;
+            }
+        }
+    }
+}
 
 void SetLoGrfField(LO *plo, unsigned bits)
 {

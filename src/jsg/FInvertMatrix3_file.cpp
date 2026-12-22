@@ -505,7 +505,18 @@ INCLUDE_ASM(0X11C948);
 
 INCLUDE_ASM(0X11C950);
 
-INCLUDE_ASM(0X11CAB0);
+/* the largest scale among the three axes of a matrix: the length of its longest row */
+extern "C" float GMaxAxisScale(const MATRIX3Q *pmat)
+{
+    float squareX = LaneXMoved(SquaredLength(pmat->row[0]));
+    float squareY = LaneXMoved(SquaredLength(pmat->row[1]));
+    float squareMax = LaneXMoved(SquaredLength(pmat->row[2]));
+    if (squareY < squareX && squareMax < squareX)
+        squareMax = squareX;
+    else if (squareMax < squareY)
+        squareMax = squareY;
+    return Sqrt(squareMax);
+}
 
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
 

@@ -370,7 +370,7 @@ struct JT : STEP {
     /* 0x1310 */ s32 field_0x1310; /* bevy_player_input_from_pad_cm */
     /* 0x1314 */ s32 field_0x1314; /* bevy_player_input_from_pad_cm */
     /* 0x1318 */ s32 sidDefault; /* InitJt sets -1; func_00211420 */
-    u8 field_0x131C[0x4]; /* func_001B6BA8 passes its address */
+    f32 field_0x131C;    /* when FJtStuck last found the object stuck; SetJmpState and func_001B6BA8 */
 };
 
 #if defined(__mips__)

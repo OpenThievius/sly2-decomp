@@ -27,6 +27,7 @@
 #include "emitmesh.h"
 #include "crv.h"
 #include "lm.h"
+#include "sw.h"
 
 struct BLK { QW q[4]; };
 
@@ -948,7 +949,77 @@ void EmitRips(EMITB *pemitb, EMITG *pemitg, int crip, VECTOR *apos, VECTOR *av, 
         pripg->Remove();
 }
 
-INCLUDE_ASM(0X15B428);
+extern "C" BLIPG *PblipgNew(SW *psw);
+
+extern "C" BLIP *PblipNew__FP5BLIPG(SW *psw, BLIPG *pblipg);
+
+extern "C" void SetBlipgEmitb__FP5BLIPGP5EMITB(BLIPG *pblipg, EMITB *pemitb);
+
+extern "C" int NRandInRange(int low, int high);
+
+extern "C" float GRandInRange(float low, float high);
+
+/* Adds cparticle particles to the group of *pemitg (created when it has none), filling its buffers one after the other. */
+void EmitBlips(EMITB *pemitb, EMITG *pemitg, int cparticle, VECTOR *apos, VECTOR *avel, float *atBirth, float *atDeath,
+               VECTOR *avelSprite, VECTOR *aposSprite)
+{
+    BLIPG *pblipg = 0;
+    if (pemitg != 0 && pemitg->ppblipg != 0)
+        pblipg = *pemitg->ppblipg;
+    if (pblipg == 0) {
+        pblipg = PblipgNew((SW *)&B_003DD490);
+        if (pblipg == 0)
+            return;
+        if (pemitg != 0 && pemitg->ppblipg != 0)
+            *pemitg->ppblipg = pblipg;
+        SetBlipgEmitb__FP5BLIPGP5EMITB(pblipg, pemitb);
+        if (pemitg != 0 && pemitg->plo != 0)
+            pblipg->SubscribeObject(pemitg->plo);
+        if (pblipg == 0)
+            return;
+    }
+    BLIP *pblip = (BLIP *)pblipg->dlBlips.head;
+    int iparticle = 0;
+    while (iparticle < cparticle && (pblip != 0 || (pblip = PblipNew__FP5BLIPG((SW *)&B_003DD490, pblipg)) != 0)) {
+        BLIPBUF *pbufOther = &pblip->buffers[1];
+        for (u32 iblipe = pblip->cblipe; iblipe < 0x2B && iparticle < cparticle; iparticle++, iblipe++) {
+            VECTOR *ppos = &pblip->buffers[0].pos[iblipe];
+            VECTOR *pvel = &pblip->buffers[0].vel[iblipe];
+            BLIPROW *prow = &pblip->buffers[0].row[iblipe];
+            *ppos = apos[iparticle];
+            ppos->w = atBirth[iparticle];
+            *pvel = avel[iparticle];
+            pvel->w = atDeath[iparticle];
+            memset(prow, 0, sizeof(BLIPROW));
+            prow->frame = NRandInRange(0, pblipg->hasColor - 1);
+            if (pblipg->fEven != 0)
+                prow->frame &= 0xFFFFFFFE;
+            if (pemitb->params.oidA != 0)
+                prow->row = NRandInRange(0, pblipg->cqwTexture - 1);
+            if (pblipg->blipok == 2) {
+                LM *plmAngle = (LM *)&pemitb->params.blipAngle;
+                prow->angle = GRandInRange(plmAngle->gMin, plmAngle->gMax);
+                if (pemitb->params.payload == 0) {
+                    if (LaneXMoved(DotProduct(B_002DDF40.mat.row[1], *(QW *)pvel)) > 0.0f)
+                        prow->angle = -prow->angle;
+                }
+                if (pemitb->params.field_0x34Word != 0)
+                    prow->spin = GRandInRange(-3.1415927f, 3.1415927f);
+            }
+            if (pblipg->mode == 2) {
+                BLIPSPR *psprite = &((BLIPSPR *)pblip->psp)[iblipe];
+                psprite->vel = avelSprite[iparticle];
+                psprite->pos = aposSprite[iparticle];
+            }
+            pbufOther->pos[iblipe] = *ppos;
+            pbufOther->vel[iblipe] = *pvel;
+            pbufOther->row[iblipe] = *prow;
+            pblip->cblipe++;
+            pblipg->cblipe++;
+        }
+        pblip = (BLIP *)pblip->dle.next;
+    }
+}
 
 struct EMITGEN { VECTOR *apos; VECTOR *av; float *atc; float *atd; int fconv; };
 
@@ -1159,7 +1230,47 @@ extern "C" void SetEmitdvEmitb__FP6EMITDVP5EMITB(EMITDV *pemitdv, EMITB *pemitb)
     pemitdv->damp = pemitb->emitv.fields.field_0x08;
 }
 
-INCLUDE_ASM(0X15BFD8);
+extern const MATRIX4 RO_002A2D30; /* the identity matrix */
+
+MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
+
+extern "C" MATRIX4 c15BFD8__ml__FRC7MATRIX4T0(const MATRIX4 &, const MATRIX4 &);
+
+/* the scale is retail's VU_FLOAT, one quadword passed by value: a VectorHolder has the same layout */
+extern "C" MATRIX4 c15BFD8__ml__FRC7MATRIX4G8VU_FLOAT(const MATRIX4 &matrix, VectorHolder scale);
+
+/* the last frame's length of a clock */
+// steer-ok: retail computes the address of g_2dded0.dt again at each use; reading the field directly scores 28
+static inline const f32 &StepSeconds(const CLOCK *pclock)
+{
+    return pclock->dt;
+}
+
+/* The transform a particle's velocity goes through in one frame: its curl about the axis plus damping and acceleration over the step. */
+extern "C" MATRIX4 CalculateEmitdvMatrix(EMITDV *pemitdv) return result
+{
+    MATRIX4 damp = RO_002A2D30;
+    float swCurl = pemitdv->swCurl;
+    float damping = pemitdv->damp;
+    damp.mat[0][0] = damping;
+    damp.mat[1][1] = damping;
+    damp.mat[2][2] = damping;
+    damp.mat[3][0] = pemitdv->acc[0];
+    damp.mat[3][1] = pemitdv->acc[1];
+    damp.mat[3][2] = pemitdv->acc[2];
+    MATRIX4 rotate = RO_002A2D30;
+    MATRIX4 *protate = &rotate;
+    if (swCurl != 0.0f) {
+        MATRIX3Q curl = LoadRotateMatrixRad(pemitdv->axis, swCurl * StepSeconds(&g_2dded0));
+        protate->row[0] = curl.row[0];
+        protate->row[1] = curl.row[1];
+        protate->row[2] = curl.row[2];
+    }
+    MATRIX4 scaled;
+    scaled = c15BFD8__ml__FRC7MATRIX4G8VU_FLOAT(c15BFD8__ml__FRC7MATRIX4T0(rotate, damp), VectorHolderLoadWord((const u32 *)&StepSeconds(&g_2dded0)));
+    for (int i = 0; i < 4; i++)
+        result.row[i] = VectorAdd(protate->row[i], scaled.row[i]);
+}
 
 void ExplodeExpl(EXPL *pexpl)
 {

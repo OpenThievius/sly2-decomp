@@ -4,3 +4,4 @@ src/dmas-dzg/InitDzg_file.cpp	?	the store-address copy gives retail's s7/s8 orde
 src/new_1942f0/SetJmpState.cpp	?	loads the time before pjmp->pjt (RHS-first); honest best 2
 src/new_1942f0/SetJmpState.cpp	?	unset local, case 17 reads retail's register left from the launch velocity; honest best 2
 src/sdk/sceIoctl.cpp	sceIoctl	retail keeps the test of an always-true local before WaitSema; honest best 33
+src/tn-rip/bevy_camera_looks_update.cpp	GRandInLm	the dead accel copy keeps cse2 from swapping pos and velocity; honest best 2

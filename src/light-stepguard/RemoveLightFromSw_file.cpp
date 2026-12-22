@@ -12,32 +12,68 @@
 #include "dmas.h"
 #include "vu0inline.h"
 
-struct BspNode1A3B80 { QW plane; BspNode1A3B80 *pfront; BspNode1A3B80 *pback; int regionFront; int regionBack; };
+struct BSPNODE { QW plane; BSPNODE *pnodeFront; BSPNODE *pnodeBack; int iregionFront; int iregionBack; };
 
-struct Bsp1A3B80 { char pad[0x4564]; char *pregions; };
+union LightSet { QW aqw[2]; u32 agrf[8]; }; /* one bit per light of SW::aplight */
 
-extern "C" void AddLightToBspRegions(Bsp1A3B80 *pbsp, BspNode1A3B80 *pnode, QW pos, float radius, int ilight)
+extern "C" void AddLightToBspRegions(SW *psw, BSPNODE *pnode, QW pos, float radius, int ilight)
 {
     float dist = LaneXMoved(PlaneDistance(pnode->plane, pos));
     if (dist < radius) {
-        if (pnode->pfront != 0) {
-            AddLightToBspRegions(pbsp, pnode->pfront, pos, radius, ilight);
+        if (pnode->pnodeFront != 0) {
+            AddLightToBspRegions(psw, pnode->pnodeFront, pos, radius, ilight);
         } else {
-            unsigned *pword = (unsigned *)((pnode->regionFront << 5) + (uptr)pbsp->pregions + (ilight / 32) * 4);
+            unsigned *pword = (unsigned *)((pnode->iregionFront << 5) + (uptr)psw->aregion + (ilight / 32) * 4);
             *pword |= 1 << ilight;
         }
     }
     if (-radius < dist) {
-        if (pnode->pback != 0) {
-            AddLightToBspRegions(pbsp, pnode->pback, pos, radius, ilight);
+        if (pnode->pnodeBack != 0) {
+            AddLightToBspRegions(psw, pnode->pnodeBack, pos, radius, ilight);
             return;
         }
-        unsigned *pword = (unsigned *)((pnode->regionBack << 5) + (uptr)pbsp->pregions + (ilight / 32) * 4);
+        unsigned *pword = (unsigned *)((pnode->iregionBack << 5) + (uptr)psw->aregion + (ilight / 32) * 4);
         *pword |= 1 << ilight;
     }
 }
 
-INCLUDE_ASM(0X1A3D00);
+
+extern "C" {
+QW PosLoWorld(LO *);
+}
+static inline int IbitLowest(u32 grf, int ibitBase)
+{
+    int ibit = ibitBase;
+    if (grf & 0xAAAAAAAA) ibit += 1;
+    if (grf & 0xCCCCCCCC) ibit += 2;
+    if (grf & 0xF0F0F0F0) ibit += 4;
+    if (grf & 0xFF00FF00) ibit += 8;
+    return (grf & 0xFFFF0000) ? ibit + 16 : ibit;
+}
+extern "C" void AddLightToSw(SW *sw, LIGHT *light)
+{
+    if (light->index < 0) {
+        int ilight;
+        for (u32 iword = 0; ; iword++) {
+            if (iword >= 8) return;
+            u32 grf = sw->grfLightSlotFree[iword];
+            if (grf == 0) continue;
+            grf &= ~(grf & (grf - 1));
+            sw->grfLightSlotFree[iword] &= ~grf;
+            ilight = IbitLowest(grf, iword * 32);
+            break;
+        }
+        sw->aplight[ilight] = light;
+        light->index = ilight;
+    }
+    if (sw->fLightsDirty != 0 || light->fExcludeDynamicObjects != 0) return;
+    if (light->mode == 0 || light->fDynamic != 0 || sw->abspnode == 0) {
+        int ilight = light->index;
+        ((LightSet *)sw->setLightsGlobal)->agrf[ilight / 32] |= 1 << ilight;
+    } else {
+        AddLightToBspRegions(sw, sw->abspnode, PosLoWorld(light), light->rangeB, light->index);
+    }
+}
 
 extern "C" {
 void RemoveLightFromSw(SW *sw, LIGHT *light) {
@@ -69,13 +105,9 @@ extern "C" void func_001A3EE8(SW *sw)
     }
 }
 
-struct BSPNODE { QW plane; BSPNODE *pnodeFront; BSPNODE *pnodeBack; int iregionFront; int iregionBack; };
-
 struct LightGlow { QW pos; float base; float scale; };
 
 struct LightWithGlow { char pad0[0x100]; LightGlow glow; };
-
-union LightSet { QW aqw[2]; u32 agrf[8]; }; /* one bit per light of SW::aplight */
 
 struct LightDistance { float distance; LightWithGlow *plight; };
 

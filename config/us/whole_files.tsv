@@ -58,7 +58,7 @@ start	end	file
 0x144638	0x144B28	new_13f888/new_13f888_144638.cpp
 0x146E18	0x1471C0	new_144b58/new_144b58_146e18.cpp
 0x147410	0x147E20	new_144b58/SetWipeState_file.cpp
-0x148300	0x148620	new_147f40/StaticInitSwSlotheaps_3_file.c
+0x148300	0x148620	new_147f40/StaticInitSwSlotheaps_3_file.cpp
 0x148F20	0x149A50	alarm-button/FAbsorbButtonWkr_file.cpp
 0x14B1A0	0x14B660	button-cd/button_cd_14b1a0.cpp
 0x14B660	0x14B7F8	unsorted/unsorted_14b660.cpp

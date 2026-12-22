@@ -6,7 +6,6 @@
 #include "sly2.h"
 #include "gamesave.h"
 #include "types.h"
-#include "include_asm.h"
 #include "cref.h"
 #include "memcardmenu.h"
 #include "memcard.h"
@@ -562,7 +561,54 @@ void func_001ADBB8(char *dest)
     strcat(dest, &RO_002A6EB8_1ADBB8);
 }
 
-INCLUDE_ASM(0X1ADC40);
+SAVEPATH *PsavepathNewStack(const char *first, ...);
+
+/* the stack allocator's mark: its constructor (0x1AE478) and its destructor (0x1AE4A0) are out of line */
+class CStackFrame {
+public:
+    CStackFrame();
+    ~CStackFrame();
+};
+
+/* a number save variable of a slot */
+static inline float GSaveValue(SAVEPATH *ppath, SLOT *pslot)
+{
+    return RefGetGameSaveValue(ppath, pslot).m_tag.m_g;
+}
+
+/* a whole-number save variable of a slot */
+static inline int NSaveValue(SAVEPATH *ppath, SLOT *pslot)
+{
+    return RefGetGameSaveValue(ppath, pslot).m_tag.m_n;
+}
+
+/* The label of save slot islot: the episode it reached and its percentage, or for an empty slot the text of the menu page */
+extern "C" void func_001ADC40(char *pchz, int islot)
+{
+    SLOT *pslot = &B_002E65E0.aslot[islot];
+    float dt = GSaveValue(B_003DD490.psavepathDt, pslot);
+    if (dt != 0.0f) {
+        CStackFrame frame;
+        SAVEPATH *ppath = PsavepathNewStack("episodeBest", 0);
+        int nEpisode;
+        if (ppath)
+            nEpisode = NSaveValue(ppath, pslot);
+        else
+            nEpisode = NSaveValue(B_003DD490.psavepathEpisodeCurrent, pslot);
+        sprintf(pchz, RO_002A6EC8, PchzStringFromId(&B_003DD490, SidEpisodeName(nEpisode)),
+                NPercentCompleteSaveData((char *)&B_003DD490.savevars, &pslot->data));
+    } else {
+        switch (func_001B0078(&B_003D9ED0)) {
+        case 0x1E:
+        case 0x1F:
+            strcpy(pchz, PchzStringFromId(&B_003DD490, 0x44));
+            break;
+        case 0x19:
+            strcpy(pchz, PchzStringFromId(&B_003DD490, 0x45));
+            break;
+        }
+    }
+}
 
 #ifdef __mips__
 extern "C" s32 Menu_Construct();

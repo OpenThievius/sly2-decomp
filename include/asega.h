@@ -19,7 +19,15 @@ struct ACTASEG;
    channel and bit 31 sends its curve to the act's second slot (PchnFindAseg tests them; BindAsegChn takes the id and index apart the same way);
    `panim` is the curve ApplyAseg hands the act. */
 struct ASEGCHN {
-    /* 0x0 */ u32 grf;
+    union {
+        /* 0x0 */ u32 grf;
+        struct {                /* the same word by field: EnsureAsegBlendDynamic copies the id and the index one at a time */
+            s32 oid : 20;
+            s32 ixf : 10;
+            u32 fStrip : 1;
+            u32 fAlt : 1;
+        };
+    };
     /* 0x4 */ ASEGANIM *panim;
 };
 
@@ -27,7 +35,7 @@ struct ASEGCHN {
 struct ASEGANIM {
     virtual void Slot1();
     virtual void Slot2();
-    virtual void GetValues(float t, float scale, float *pagOut, int zero); /* GSpeedSlotSoAseg: samples at the start and the end */
+    virtual void GetValues(float t, float scale, float *pagValue, float *pagRate); /* the value at t and, unless pagRate is null, its rate: GSpeedSlotSoAseg samples at the start and the end, PredictAsegEffect takes both */
 };
 
 /* The object a part drives (its vtable is at offset 0): SnapAsega calls its second virtual on every part link each tick. */

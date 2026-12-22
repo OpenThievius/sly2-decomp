@@ -188,6 +188,35 @@ static inline VectorHolder VectorHolderFromFloat(float value)
     return holder;
 }
 
+/* VectorFromFloats3 (ps2inline.h) into a holder, as VectorHolderFromFloat is to VectorFromFloat: retail keeps a stack home for the packed vector
+   (the dead sq at 0x40($sp) of func_001F4A80). Ruled 2026-12-22 */
+static inline VectorHolder VectorHolderFromFloats3(float x, float y, float z)
+{
+    VectorHolder holder;
+    u32 word;
+    asm("mfc1 %0, %2\n\tmfc1 %1, %3\n\tpextlw %0, %1, %0\n\tmfc1 %1, %4\n\tpcpyld %0, %1, %0" : "=&r"(holder.m_q), "=&r"(word) : "f"(x), "f"(y), "f"(z));
+    return holder;
+}
+
+/* 1 in all four lanes: vmaxw of vf0 w */
+static inline QW VectorOnes(void)
+{
+    QW ones;
+    asm("vmaxw.xyzw %0, $vf0, $vf0w" : "=j"(ones));
+    return ones;
+}
+
+/* four planes against one sphere: first * point.x + second * point.y + third * point.z - ones * radius.x in each lane, and the MAC flags of
+   that result (vi17: sign bits 0xF0, zero bits 0x0F). One helper, as the ACC chain and the flags are both hidden state. Ruled 2026-12-22 */
+static inline int SphereMacFlags(QW first, QW second, QW third, QW ones, QW point, QW radius)
+{
+    int flags;
+    asm("vmulax.xyzw $ACC, %1, %5x\n\tvmadday.xyzw $ACC, %2, %5y\n\tvmaddaz.xyzw $ACC, %3, %5z\n\tvmsubax.xyzw $ACC, %4, %6x\n\t"
+        "vnop\n\tvnop\n\tvnop\n\tvnop\n\tcfc2.ni %0, $vi17"
+        : "=r"(flags) : "j"(first), "j"(second), "j"(third), "j"(ones), "j"(point), "j"(radius));
+    return flags;
+}
+
 /* VectorFromWord with the quadword as a struct member (see VectorHolderFromFloat): retail loads the float with lw straight into a general register and
    moves it with qmtc2.ni into a holder that has a stack home (DecomposeRotateMatrix, LoadMatrixFromPosRotScale) */
 static inline VectorHolder VectorHolderFromWord(u32 word)
@@ -382,6 +411,13 @@ static inline float LaneXInGeneralRegister(QW v)
 static inline void StoreLaneXWord(void *address, QW v)
 {
     asm("sw %1, %0" : "=m"(*(u32 *)address) : "r"(v));
+}
+
+/* StoreLaneXWord with "*r" on the vector (LaneXMoved's input): the letter is hidden from regclass, so the value keeps its VU class and reload
+   brings it to the general register at the store (FJtStuck). Ruled 2026-12-22 */
+static inline void StoreLaneXWordMoved(void *address, QW v)
+{
+    asm("sw %1, %0" : "=m"(*(u32 *)address) : "*r"(v));
 }
 
 /* qmfc2.ni of a full quadword into a general register, for an sq or a por (retail: qmfc2.ni then sq); VectorWordX is the 32-bit form
@@ -732,6 +768,48 @@ static inline VectorHolder VectorHolderFromWord(u32 word)
     return holder;
 }
 
+/* (x, y, z) in lanes x to z, lane w the sign of z's word, as the PS2's mfc1 and pcpyld leave it */
+static inline VectorHolder VectorHolderFromFloats3(float x, float y, float z)
+{
+    HostVector4 lanes;
+    VectorHolder holder;
+    u32 signOfZ;
+    lanes.lane[0] = x;
+    lanes.lane[1] = y;
+    lanes.lane[2] = z;
+    __builtin_memcpy(&signOfZ, &z, sizeof(signOfZ));
+    signOfZ = (signOfZ & 0x80000000u) ? 0xFFFFFFFFu : 0u;
+    __builtin_memcpy(&lanes.lane[3], &signOfZ, sizeof(signOfZ));
+    holder.m_q = HostQuadFromVector(lanes);
+    return holder;
+}
+
+static inline QW VectorOnes(void)
+{
+    HostVector4 ones;
+    int i;
+    for (i = 0; i < 4; i++)
+        ones.lane[i] = 1.0f;
+    return HostQuadFromVector(ones);
+}
+
+/* the MAC flags of the PS2: lane x in the top bit of each nibble, sign bits 0xF0, zero bits 0x0F */
+static inline int SphereMacFlags(QW first, QW second, QW third, QW ones, QW point, QW radius)
+{
+    HostVector4 a = HostVectorFromQuad(first), b = HostVectorFromQuad(second), c = HostVectorFromQuad(third);
+    HostVector4 w = HostVectorFromQuad(ones), p = HostVectorFromQuad(point), r = HostVectorFromQuad(radius);
+    int flags = 0;
+    int i;
+    for (i = 0; i < 4; i++) {
+        float value = a.lane[i] * p.lane[0] + b.lane[i] * p.lane[1] + c.lane[i] * p.lane[2] - w.lane[i] * r.lane[0];
+        if (value < 0.0f)
+            flags |= 0x80 >> i;
+        if (value == 0.0f)
+            flags |= 0x8 >> i;
+    }
+    return flags;
+}
+
 /* a 32-bit word in lane x */
 static inline QW VectorFromWord(u32 word)
 {
@@ -872,6 +950,11 @@ static inline float LaneXInGeneralRegister(QW v)
 static inline void StoreLaneXWord(void *address, QW v)
 {
     *(u32 *)address = (u32)(u128)v;
+}
+
+static inline void StoreLaneXWordMoved(void *address, QW v)
+{
+    StoreLaneXWord(address, v);
 }
 
 /* a quadword moved between register files: unchanged */

@@ -4,7 +4,6 @@
 #include "splicesizes.h"
 #include "sly2.h"
 #include "types.h"
-#include "include_asm.h"
 #include "bislayout.h"
 #ifndef __mips__
 #include <new> /* host: placement new */
@@ -56,7 +55,91 @@ void CBinaryFileStream_Destructor(CBinaryFileStream *stream, s32 flags) {
     }
 }
 
-INCLUDE_ASM(0X1849A0);
+extern "C" int sceCdSync(int);
+
+extern "C" int sceCdGetError();
+
+extern "C" int sceCdGetReadPos();
+
+extern "C" void ReadCdDirect__FUiUiPv(unsigned lsn, unsigned csec, void *pvBuffer, int fStream);
+
+static inline int NMin(int first, int second)
+{
+    return first < second ? first : second;
+}
+
+/* cb rounded up to a multiple of cbAlign, a power of two */
+static inline int CbRoundUp(int cb, int cbAlign)
+{
+    return (cb + cbAlign - 1) & ~(cbAlign - 1);
+}
+
+/* the CD sectors that hold cb bytes */
+static inline int CsecFromCb(int cb)
+{
+    return CbRoundUp(cb, 0x800) / 0x800;
+}
+
+/* the ring buffer of field_0x54 slots at pbBuffer: field_0x58 filled, field_0x5C the one being read, field_0x60 the one being filled;
+   field_0x44 bytes are asked of the drive, field_0x40 have arrived, field_0x4C is where a failed read was restarted */
+void PumpCd__18CBinaryInputStream(CBinaryFileStream *stream)
+{
+    stream->pbRaw += stream->cbRaw;
+    stream->cbRaw = 0;
+
+    int cbSlot = stream->cbBuffer / stream->field_0x54;
+    if (cbSlot > 0x8000)
+        cbSlot &= -0x8000;
+    else
+        cbSlot &= -0x800;
+
+    if (stream->field_0x58 > 0) {
+        int islot = stream->field_0x5C + 1;
+        if (stream->pbRaw == (u8 *)(stream->pbBuffer + islot * cbSlot)) {
+            stream->field_0x5C = islot % stream->field_0x54;
+            stream->field_0x58--;
+            stream->pbRaw = (u8 *)(stream->pbBuffer + stream->field_0x5C * cbSlot);
+        }
+    }
+
+    do {
+        if (stream->field_0x44 > 0) {
+            int cbRead = NMin(sceCdGetReadPos() + stream->field_0x4C, stream->field_0x44);
+            if (stream->field_0x40 < cbRead) {
+                stream->field_0x40 = cbRead;
+            } else if (sceCdSync(1) == 0) {
+                if (sceCdGetError() == 0) {
+                    stream->field_0x40 = stream->field_0x44;
+                    stream->field_0x50 += stream->field_0x44 / 0x800;
+                    stream->field_0x48 -= stream->field_0x44;
+                    stream->field_0x44 = 0;
+                    stream->field_0x4C = 0;
+                } else {
+                    stream->field_0x4C = stream->field_0x40;
+                    void *pvDest = (void *)(stream->pbBuffer + stream->field_0x60 * cbSlot + stream->field_0x4C);
+                    int csec = CsecFromCb(stream->field_0x44 - stream->field_0x4C);
+                    ReadCdDirect__FUiUiPv(stream->field_0x50 + stream->field_0x4C / 0x800, csec, pvDest, 0);
+                }
+            }
+        }
+
+        if (stream->field_0x58 < stream->field_0x54 && stream->field_0x44 == 0 && stream->field_0x48 > 0) {
+            stream->field_0x40 = 0;
+            stream->field_0x44 = NMin(stream->field_0x48, cbSlot);
+            stream->field_0x60 = (stream->field_0x60 + 1) % stream->field_0x54;
+            stream->field_0x58++;
+            ReadCdDirect__FUiUiPv(stream->field_0x50, CsecFromCb(stream->field_0x44),
+                                  (void *)(stream->pbBuffer + stream->field_0x60 * cbSlot), 0);
+        }
+
+        if (stream->field_0x58 == 0) {
+            stream->cbRaw = 0;
+        } else {
+            int cbFilled = stream->field_0x58 == 1 ? stream->field_0x40 : cbSlot;
+            stream->cbRaw = NMin(cbFilled - (stream->pbRaw - (u8 *)(stream->pbBuffer + stream->field_0x5C * cbSlot)), 0x1000);
+        }
+    } while (stream->cbRaw == 0 && stream->field_0x48 > 0);
+}
 
 s32 sceRead(s32, sptr, s32);                         /* extern */
 
