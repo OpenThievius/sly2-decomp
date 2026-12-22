@@ -13,6 +13,11 @@ interoperability and preservation research, as other matching decompilation proj
 tooling, not the game's own logic. The `.c` files started as output of [m2c](https://github.com/matt-kempster/m2c)
 (GPL-3.0). No game data is included, and building or checking these files needs your own copy of the game.
 
+**The maths library.** `__ieee754_sqrt`, `__ieee754_log10` and `__ieee754_pow` compute the well-known algorithms of
+fdlibm, so their structure follows it. No fdlibm file is vendored or copied. fdlibm's notice: "Copyright (C) 1993 by Sun
+Microsystems, Inc. All rights reserved. Developed at SunPro, a Sun Microsystems, Inc. business. Permission to use, copy,
+modify, and distribute this software is freely granted, provided that this notice is preserved."
+
 ## Material included in this repository
 
 **Names and notes from open licences.** AGENTS.md allows names, symbol maps, types, field offsets and notes from another project when

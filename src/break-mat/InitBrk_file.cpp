@@ -9,6 +9,8 @@
 #include "so.h"
 #include "brk.h"
 #include "include_asm.h"
+#include "xf.h"
+#include "rows3.h"
 
 extern "C" s32 InitSo();
 
@@ -55,7 +57,60 @@ void PostBrkLoad(void) {
 }
 }
 
-INCLUDE_ASM(0X228C18);
+struct WATER_228C18 : SO {
+    u8 unknown_0x150[0x10];
+    /* 0x160 */ VECTOR vecCurrent;
+};
+
+extern "C" const ROWS3 RO_002A2D00;
+
+extern "C" QW ConvertAloPos(SO *, SO *, QW);
+
+extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
+
+extern "C" void func_00230CD0(XF *, int, MATRIX4 *, void *);
+
+extern "C" QW DecomposeRotateMatrix(void *);
+
+static inline void ClearMatrix4(MATRIX4 *pmat)
+{
+    memset(pmat, 0, sizeof(*pmat));
+}
+
+static inline void SetMatrix4Pos(MATRIX4 *pmat, const VECTOR *ppos)
+{
+    __as__6VECTORG9VU_VECTOR((VECTOR *)&pmat->row[3], *(const QW *)ppos);
+}
+
+static inline void BuildMatrix4(MATRIX4 *pmat, const ROWS3 *pmatRot, const VECTOR *ppos)
+{
+    ROWS3 *prows = (ROWS3 *)pmat;
+    SetMatrix4Pos(pmat, ppos);
+    *prows = *pmatRot;
+    pmat->mat[2][3] = 0.0f;
+    pmat->mat[1][3] = 0.0f;
+    pmat->mat[0][3] = 0.0f;
+    pmat->mat[3][3] = 1.0f;
+}
+
+extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(WATER_228C18 *pwater, QW pos, QW *pv, QW *pw)
+{
+    VECTOR posLocal;
+    MATRIX4 mat;
+    *(QW *)&posLocal = ConvertAloPos(0, pwater, pos);
+    posLocal.z = 0.0f;
+    BuildMatrix4(&mat, &RO_002A2D00, &posLocal);
+    MATRIX4 dmat;
+    ClearMatrix4(&dmat);
+    dmat.mat[3][0] = pwater->vecCurrent.x;
+    dmat.mat[3][1] = pwater->vecCurrent.y;
+    dmat.mat[3][2] = pwater->vecCurrent.z;
+    func_00230CD0(pwater->pxfRoot, 0, &mat, &dmat);
+    if (pv != 0)
+        *pv = dmat.row[3];
+    if (pw != 0)
+        *pw = DecomposeRotateMatrix(&dmat);
+}
 
 /* a water's acceleration record on an object (0x10 bytes from SW::slotheapXa): the water that drives the object, the object, and the next
    record on that object (SO::pxaFirst) and on the water (WATER::pxaFirst) */

@@ -1,114 +1,126 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "xf.h"
+#include "asega.h"
+#include "act.h"
 #include "vu0inline.h"
-struct VT { char pad[0x10]; short delta; short unused; void (*fn)(void *, void *); };
-struct VT1 { char pad[0x10]; short delta; short unused; void (*fn)(void *); };
-struct SOBJ1 { VT1 *vt; };
-struct SOBJ { VT *vt; };
-struct CDEF { char pad0[0x74]; float total; char pad1[0x48]; int stride; int count; char *base; char pad2[8]; int index; };
-struct MIDX { int off; int param; char *table; };
-struct ACSB { char pad0[4]; CDEF *pdef; MIDX *pm; SOBJ **apobj; QW vec; };
-struct ELT { float weight; CDEF *pdef; };
-struct OUT {
-    char pad0[0x80]; int i80; float f84; float *p88; float *p8C; char pad1[0xA]; short s9A; char pad2[0x24];
-    QW q0; union { QW qD0; struct { int d0, d4, d8; }; }; QW qE0; int f0, f4, f8;
+
+/* a blend aseg: an ASEG that mixes the weighted asegs of its entries (cbBl bytes each, from abl) */
+struct ASEGBL : ASEG {
+    u8 unknown_0xB8[0x8];
+    /* 0xC0 */ s32 cbBl;         /* reader: CalculateBlendAmrsg, ReblendAsegbl, func_00138BA0 (the entry stride) */
+    /* 0xC4 */ s32 cbl;          /* the entry count */
+    /* 0xC8 */ char *abl;        /* the entries */
+    /* 0xCC */ s32 cmrsgc;       /* ReblendAsegbl */
+    /* 0xD0 */ struct MRSGC *pamrsgc; /* ReblendAsegbl */
+    /* 0xD4 */ s32 dominant;     /* SetAsegblIpasegDominant */
+    /* 0xD8 */ ASEG *pasegEvents; /* ReblendAsegbl */
 };
-struct FRAME {
-    QW pos; float v10, v14, v18; int pad1C;
-    char blk[0x100];
+
+/* one entry of a blend aseg: its weight and the aseg it plays */
+struct BLENDENTRY { float w; ASEG *paseg; };
+
+/* a blend's record of one section: where it starts and its length, in the aseg's own time */
+struct MRSG { float gStart; float gLength; };
+
+/* where an entry keeps its keyframes, how many there are, and the blended ones */
+struct MRSGTABLE_138660 { int offset; int count; MRSG *entries; };
+struct ACS {
+    virtual void Slot1();
+    virtual void Evaluate(XF *pxf);
 };
-extern "C" void EvaluateBezierPos__FfffP6VECTORN63(QW, OUT *, QW, QW, float, float, float, void *, void *, f32);
-extern "C" int ImrsgLookUp__FffiP4MRSGPf(float, float, int, void *, float *);
-extern "C" void EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3(ACSB *pacsb, OUT *pout)
+struct ACSB { int unknown_0x0; ASEGBL *pasegbl; MRSGTABLE_138660 *mrsg; ACS **apacs; QW rest; };
+
+extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
+int ImrsgLookUp(float, float, int, MRSG *, float *);
+
+static inline void ZeroVector(VECTOR *pvec)
 {
-    char sp[0x160] __attribute__((aligned(16)));
-    CDEF *pdef = pacsb->pdef;
-    int index = pdef->index;
-    if (index >= 0) {
-        SOBJ *pobj = pacsb->apobj[index];
-        if (pobj != 0) {
-            VT1 *vt = ((SOBJ1 *)pobj)->vt;
-            vt->fn((char *)pobj + vt->delta);
+    pvec->z = 0.0f;
+    pvec->y = 0.0f;
+    pvec->x = 0.0f;
+}
+
+
+union VU_SCALE { QW q; VECTOR v; };
+
+/* *psum += *pvec * weight.x */
+static inline void AddScaled(QW *psum, const VECTOR *pvec, QW weight)
+{
+    VU_SCALE scale;
+    scale.q = weight;
+    *psum = ScaleAddX(*psum, *(const QW *)pvec, scale.q);
+}
+
+extern "C" void EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3(ACSB *pacsb, XF *pxf)
+{
+    float ratio;
+    int imrsg;
+    if (pacsb->pasegbl->dominant >= 0) {
+        ACS *pacs = pacsb->apacs[pacsb->pasegbl->dominant];
+        if (pacs != 0) {
+            pacs->Evaluate(pxf);
         } else {
-            QW vec = pacsb->vec;
-            pout->s9A = 2;
-            int *pa = &pout->d0;
-            *pa = 0;
-            int *pf = &pout->f0;
-            pout->q0 = vec;
-            pout->i80 = 0;
-            pa[1] = 0;
-            pf[2] = 0;
-            pa[2] = 0;
-            pf[1] = 0;
-            pout->p8C = &pout->f84;
-            pout->p88 = (float *)&pout->i80;
-            *pf = 0;
-            pout->f84 = 1.0f;
-            pout->qE0 = vec;
+            QW rest = pacsb->rest;
+            pxf->sub = 2;
+            pxf->field_0xE0 = rest;
+            pxf->posGoal = rest;
+            ZeroVector((VECTOR *)&pxf->velGoal);
+            ZeroVector((VECTOR *)&pxf->accelQ);
+            pxf->tMin = 0.0f;
+            pxf->tMax = 1.0f;
+            pxf->ptMin = &pxf->tMin;
+            pxf->ptMax = &pxf->tMax;
         }
         return;
     }
-    MIDX *pm = pacsb->pm;
-    float rate = *pout->p88;
-    int imrsg = 0;
-    float ratio;
-    if (pm == 0) {
-        ratio = rate / pdef->total;
+    float t = *pxf->ptMin;
+    float tEntry;
+    if (pacsb->mrsg == 0) {
+        ratio = t / pacsb->pasegbl->tLength;
     } else {
-        imrsg = ImrsgLookUp__FffiP4MRSGPf(rate, pdef->total, pm->param, pm->table, (float *)(sp + 0x130));
-        ratio = *(float *)(sp + 0x130) / *(float *)(pacsb->pm->table + imrsg * 8 + 4);
+        imrsg = ImrsgLookUp(t, pacsb->pasegbl->tLength, pacsb->mrsg->count, pacsb->mrsg->entries, &tEntry);
+        ratio = tEntry / pacsb->mrsg->entries[imrsg].gLength;
     }
-    QW zero = VectorZero();
-    *(QW *)(sp + 0x150) = zero;
-    *(QW *)(sp + 0x140) = zero;
-    int cbez = 0;
-    CDEF *pd = pacsb->pdef;
-    if (pd->count > 0) {
-        do {
-            ELT *pelt = (ELT *)(pd->base + cbez * pd->stride);
-            if (pelt->weight != 0.0f) {
-                SOBJ *pobj = pacsb->apobj[cbez];
-                float len;
-                if (pobj == 0) {
-                    *(float *)(sp + 0x18) = 0.0f;
-                    *(float *)(sp + 0x14) = 0.0f;
-                    *(float *)(sp + 0x10) = 0.0f;
-                    *(QW *)sp = pacsb->vec;
+    QW posSum = VectorZero();
+    QW velSum = VectorZero();
+    for (int ibl = 0; ibl < pacsb->pasegbl->cbl; ibl++) {
+        BLENDENTRY *pbl = (BLENDENTRY *)(pacsb->pasegbl->abl + ibl * pacsb->pasegbl->cbBl);
+        if (pbl->w != 0.0f) {
+            ACS *pacs = pacsb->apacs[ibl];
+            VECTOR pos;
+            VECTOR vel;
+            XF xf;
+            float tPlay;
+            if (pacs == 0) {
+                *(QW *)&pos = pacsb->rest;
+                ZeroVector(&vel);
+            } else {
+                float svt;
+                if (pacsb->mrsg == 0) {
+                    float tLength = pbl->paseg->tLength;
+                    tPlay = ratio * tLength;
+                    svt = tLength / pacsb->pasegbl->tLength;
                 } else {
-                    MIDX *pmidx = pacsb->pm;
-                    float pos;
-                    if (pmidx == 0) {
-                        float total = pelt->pdef->total;
-                        len = total / pacsb->pdef->total;
-                        *(float *)(sp + 0x134) = ratio * total;
-                    } else {
-                        int off = imrsg * 8;
-                        char *ent = (char *)pelt + pmidx->off + off;
-                        float total = pelt->pdef->total;
-                        float step = *(float *)(ent + 4);
-                        pos = *(float *)ent + ratio * step;
-                        *(float *)(sp + 0x134) = pos;
-                        if (total < pos)
-                            *(float *)(sp + 0x134) = pos - total;
-                        len = step / *(float *)(pmidx->table + off + 4);
-                    }
-                    memset(sp + 0x20, 0, 0x100);
-                    *(float **)(sp + 0xA8) = (float *)(sp + 0x134);
-                    VT *vt = pobj->vt;
-                    vt->fn((char *)pobj + vt->delta, sp + 0x20);
-                    float base = *(float *)(sp + 0xA0);
-                    EvaluateBezierPos__FfffP6VECTORN63(*(QW *)(sp + 0xE0), pout, *(QW *)(sp + 0x100), *(QW *)(sp + 0x110), *(float *)(sp + 0xA4) - base, *(float *)(sp + 0x134) - base, len, sp, sp + 0x10, 0);
+                    MRSG *pmrsg = (MRSG *)((char *)pbl + pacsb->mrsg->offset) + imrsg;
+                    float tLength = pbl->paseg->tLength;
+                    tPlay = pmrsg->gStart + ratio * pmrsg->gLength;
+                    if (tLength < tPlay)
+                        tPlay -= tLength;
+                    svt = pmrsg->gLength / pacsb->mrsg->entries[imrsg].gLength;
                 }
-                QW weight = VectorFromWord(*(u32 *)pelt);
-                *(QW *)(sp + 0x120) = weight;
-                *(QW *)(sp + 0x140) = ScaleAddX(*(QW *)(sp + 0x140), *(QW *)sp, weight);
-                *(QW *)(sp + 0x150) = ScaleAddX(*(QW *)(sp + 0x150), *(QW *)(sp + 0x10), weight);
+                memset(&xf, 0, sizeof(xf));
+                xf.ptMin = &tPlay;
+                pacs->Evaluate(&xf);
+                EvaluateBezierPos__FfffP6VECTORN63(xf.tMax - xf.tMin, tPlay - xf.tMin, svt, xf.posGoal, xf.velGoal, xf.field_0xE0, xf.accelQ,
+                                                   (QW *)&pos, (QW *)&vel, 0);
             }
-            cbez += 1;
-            pd = pacsb->pdef;
-        } while (cbez < pd->count);
+            QW weight = VectorHolderFromMemory(pbl->w).m_q; // retail: lw rX,off(rY); qmtc2.ni rX
+            AddScaled(&posSum, &pos, weight);
+            AddScaled(&velSum, &vel, weight);
+        }
     }
-    pout->s9A = 4;
-    pout->q0 = *(QW *)(sp + 0x140);
-    pout->qD0 = *(QW *)(sp + 0x150);
+    pxf->sub = 4;
+    pxf->velGoal = velSum;
+    pxf->posGoal = posSum;
 }

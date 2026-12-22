@@ -12,6 +12,7 @@
 #include "xp.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "so.h"
 
 extern "C" DZG *func_0011A550(DZG *, int);
 
@@ -185,7 +186,67 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 arg1)
 
 INCLUDE_ASM(0X158B20);
 
-INCLUDE_ASM(0X158E20);
+/* the two velocities of an SO that the solver changes (inside SO's unknown_0xF0) */
+struct SOVELOCITY {
+    u8 unknown_0x0[0xF0];
+    /* 0xF0 */ QW v;
+    /* 0x100 */ QW w;
+};
+
+extern "C" void *CStackFrame_Construct(void *);
+
+extern "C" void CStackFrame_Destructor(void *, int);
+
+extern "C" QW LimitVectorLength__FP6VECTORfT0(QW, float);
+
+struct CStackFrame {
+    char unknown_0x0[0x10];
+    CStackFrame() { CStackFrame_Construct(this); }
+    ~CStackFrame() { CStackFrame_Destructor(this, 2); }
+};
+
+/* cb bytes of the stack allocator, 16-aligned */
+static inline void *PvAllocStack(s32 cb)
+{
+    ALLOCREQ request;
+    request.cb = cb;
+    request.cbAlign = 0x10;
+    return PvAllocStackImpl__Fi(&request);
+}
+
+/* *pvalue += step * scale */
+static inline void AddScaled(QW *pvalue, const float &scale, const QW &step)
+{
+    QW value = *pvalue;
+    QW quadScale = VectorHolderFromMemory(scale).m_q; // retail: lw rX,off(rY); qmtc2.ni rX
+    *pvalue = ScaleAddX(value, step, quadScale);
+}
+
+/* adds each contact's impulse, scaled by the solution of its inequality, to the velocities of the two objects, then limits them */
+void ApplyDzg(DZG *pdzg, float sdvMax, float sdwMax)
+{
+    CStackFrame frame;
+    SOVELOCITY *pso;
+    PvAllocStack(pdzg->cso * 0x20);
+    for (int idz = 0; idz < pdzg->cdz; idz++) {
+        DZ *pdz = &pdzg->adz[idz];
+        if (pdz->sdv != 0.0f) {
+            XPARG *pxparg = &((XPARG *)pdzg->axpd)[idz];
+            for (int ixpd = 0; ixpd < 2; ixpd++) {
+                pso = (SOVELOCITY *)pxparg->pxp->axpd[ixpd].psoRoot;
+                if (pso != 0) {
+                    AddScaled(&pso->v, pdz->sdv, pxparg->aside[ixpd].dv);
+                    AddScaled(&pso->w, pdz->sdv, pxparg->aside[ixpd].dw);
+                }
+            }
+        }
+    }
+    for (int ipso = 0; ipso < pdzg->cso; ipso++) {
+        pso = ((SOVELOCITY **)pdzg->apso)[ipso];
+        pso->v = LimitVectorLength__FP6VECTORfT0(pso->v, sdvMax);
+        pso->w = LimitVectorLength__FP6VECTORfT0(pso->w, sdwMax);
+    }
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
