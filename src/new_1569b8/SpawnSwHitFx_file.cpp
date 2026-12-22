@@ -5,17 +5,32 @@
 #include "sly2.h"
 #include "types.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 #include "lo.h"
 #include "sw.h"
 #include "hitfx.h"
 #include "dl.h"
+#include "ps2inline.h"
+#include "vu0inline.h"
+#include "lm.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
 
-INCLUDE_ASM(0X156918);
+extern "C" int FCheckLm__FP2LMf(LM *, float);
+
+extern "C" float HitFx_GIntensity(HITFX *);
+
+extern "C" int FHitFxCoversPos(HITFX *phitfx, QW pos)
+{
+    QW offset = VectorSub(pos, phitfx->pos);
+    if (FCheckLm__FP2LMf(&phitfx->pdef->lmHeight, LaneZInGeneralRegister(offset)) == 0)
+        return 0;
+    float distance = LaneXInGeneralRegister(SqrtX(SquaredLengthXy(offset)));
+    /* retail materialises the comparison, then inverts it */
+    int fOutside = HitFx_GIntensity(phitfx) < distance;
+    return !fOutside;
+}
 
 struct Parms_1569B8 { u8 unknown_0x0[0x4020]; HITFXDEF *p20, *p24, *p28, *p2C, *p30, *p34, *p38; };
 
@@ -252,7 +267,30 @@ extern "C" void UpdateHitFxSensor(HITFXSENSOR *sensor)
     }
 }
 
-INCLUDE_ASM(0X156FE8);
+extern "C" QW PosLoWorld(LO *);
+
+extern "C" int FCheckLm__FP2LMf(LM *, float);
+
+/* a sensor the zone bit lets hear effects reaches one when its definition is not a sense-only one and the effect lies inside the
+   definition's height range and horizontal reach */
+extern "C" int FHitFxSensorReaches(HITFXSENSOR *psensor, HITFX *phitfx)
+{
+    if (((psensor->grfo >> 60) & 1) == 0)
+        return 0;
+    HITFXDEF *pdef = phitfx->pdef;
+    if (pdef->fSense == 0) {
+        QW posSensor = PosLoWorld(psensor);
+        QW delta = VectorSub(posSensor, phitfx->pos);
+        if (FCheckLm__FP2LMf(&pdef->lmHeight, LaneZInGeneralRegister(delta)) != 0) {
+            float distance = LaneX(SqrtX(DotProductXy(delta, delta)));
+            int inside = distance < pdef->strength; /* retail keeps the compare as a value and tests it */
+            if (inside)
+                return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
 
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
 

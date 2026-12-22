@@ -195,7 +195,7 @@ extern "C" int FClipEdgeToPathzone(void *ppathzone, QW posFrom, QW posTo, int gr
 // transformed point and the address of posPrev live in reload's spill slots (0x60, 0x64, 0x70, 0x80), not in locals.
 // GetPathPosFromS takes s before the position, as in the matched func_001BD560 and func_001BD718: with s last, as
 // FFindCrvSInPathzone declares it, the argument moves of the first call come out in another order.
-int func_001BCAC0(float sFrom, float sTo, OBSTACLE *obstacle, void *pathzone, int forward)
+int func_001BCAC0(OBSTACLE *obstacle, void *pathzone, float sFrom, float sTo, int forward)
 {
     MATRIX4 mat;
     QW posPrev;
@@ -248,7 +248,59 @@ int func_001BCAC0(float sFrom, float sTo, OBSTACLE *obstacle, void *pathzone, in
     return 2;
 }
 
-INCLUDE_ASM(0X1BCCE0);
+extern "C" float g_2c0ab8;
+
+extern "C" float SMaxCrv(CRV *);
+
+int FFindCrvSInPathzone(CRV *pcrv, PATHZONE *ppathzone, float s, float sRange, float *psFound, int fSafe);
+
+// Finds the obstacle's curve points nearest s and *psExit inside the pathzone (unsafe first, then safe), stores the
+// second in *psExit, and picks the direction around the obstacle: 1 or 2 from which way func_001BCAC0 finds clear, by
+// the arc length (scaled by the mode) when both are equal, 4 when no point or no way is found.
+extern "C" int func_001BCCE0(OBSTACLE *pobstacle, PATHZONE *ppathzone, float *psExit, int mode, float s)
+{
+    float as[2];
+    CRV *pcrv = pobstacle;
+    float sTo;
+    float ds;
+    float scale;
+    int fShort;
+    int cForward;
+    int cBackward;
+    if (!FFindCrvSInPathzone(pcrv, ppathzone, s, SMaxCrv(pcrv) * 0.5f, &as[0], 0) &&
+        !FFindCrvSInPathzone(pcrv, ppathzone, s, SMaxCrv(pcrv) * 0.5f, &as[0], 1))
+        return 4;
+    s = as[0];
+    if (!FFindCrvSInPathzone(pcrv, ppathzone, *psExit, SMaxCrv(pcrv) * 0.5f, &as[1], 0) &&
+        !FFindCrvSInPathzone(pcrv, ppathzone, *psExit, SMaxCrv(pcrv) * 0.5f, &as[1], 1))
+        return 4;
+    sTo = as[1];
+    ds = sTo - s;
+    *psExit = sTo;
+    if (ds < 0.0f)
+        ds += SMaxCrv(pcrv);
+    switch (mode) {
+    case 2:
+        scale = g_2c0ab8 + 1.0f;
+        break;
+    case 1:
+        scale = 1.0f - g_2c0ab8;
+        break;
+    default:
+        scale = 1.0f;
+        break;
+    }
+    fShort = ds < SMaxCrv(pcrv) * scale * 0.5f;
+    cForward = func_001BCAC0(pobstacle, ppathzone, s, sTo, 1);
+    cBackward = func_001BCAC0(pobstacle, ppathzone, s, sTo, 0);
+    if (cForward > cBackward)
+        return 1;
+    if (cBackward > cForward)
+        return 2;
+    if (cForward != 2)
+        return fShort ? 2 : 1;
+    return 4;
+}
 
 struct PATHZONE;
 
@@ -260,7 +312,7 @@ extern "C" void GetPathPosFromS(CRV *, float, void *, int);
 
 extern "C" int FPosInPathzone(PATHZONE *, QW, int);
 
-int FFindCrvSInPathzone(float s, CRV *pcrv, PATHZONE *ppathzone, float *psFound, int fSafe, float sRange)
+int FFindCrvSInPathzone(CRV *pcrv, PATHZONE *ppathzone, float s, float sRange, float *psFound, int fSafe)
 {
     struct { QW posMinus; QW posPlus; } l;
     float ds = 0.0f;
@@ -515,7 +567,7 @@ extern "C" void FindCrvClosestPointAll(void *, QW, void *, int, int, int, float 
 
 extern "C" int func_001BD560_1BD718(void *, void *, float, int, QW *, int);
 
-extern "C" int func_001BCCE0(void *, void *, float *, int, float);
+extern "C" int func_001BCCE0(OBSTACLE *, PATHZONE *, float *, int, float);
 
 struct Locals { QW posTarget; QW posExit; float sPos; float sFar; };
 
@@ -542,7 +594,7 @@ extern "C" int func_001BD718(float sNow, QW pos, void *ppathzone, void *pquery, 
         *psExit = l.sFar;
     else
         psExit = &l.sFar;
-    return func_001BCCE0(pobstacle, ppathzone, psExit, -1, l.sPos);
+    return func_001BCCE0((OBSTACLE *)pobstacle, (PATHZONE *)ppathzone, psExit, -1, l.sPos);
 }
 
 extern "C" int func_001BD8A8(OBSTACLE *self, OBSTACLE *other)
@@ -725,7 +777,86 @@ extern "C" void Obstacle_JoinGroup(OBSTACLE *obstacle, OBSTACLE *group) {
     }
 }
 
-INCLUDE_ASM(0X1BDE80);
+struct CSTACKFRAME_1BDE80 { u8 unknown_0x0[0x10]; };
+
+/* the request PvAllocStackImpl takes, filled by its constructor */
+struct STACKREQ_1BDE80 : ALLOCREQ {
+    STACKREQ_1BDE80(int cbRequest, int cbRequestAlign)
+    {
+        cb = cbRequest;
+        cbAlign = cbRequestAlign;
+    }
+};
+
+struct OBSTACLEGROUP; /* the group obstacle as its allocator declares it */
+
+extern "C" OBSTACLEGROUP *PobstacleGroupAlloc();
+
+extern "C" void Obstacle_SetConvexHull(OBSTACLE *, int, QW *);
+
+extern "C" void Obstacle_JoinGroup(OBSTACLE *, OBSTACLE *);
+
+extern "C" void RemoveDlEntry_1BDE80(DL *, void *);
+
+extern "C" void AppendDlEntry_1BDE80(DL *, void *);
+
+extern "C" QW g_2a2dd0;
+
+extern "C" void MergeObstacles(int cpobstacle, OBSTACLE **apobstacle)
+{
+    int cpos = 0;
+    for (int i = 0; i < cpobstacle; i++)
+        cpos += apobstacle[i]->ccv - 1;
+    CSTACKFRAME_1BDE80 frame;
+    CStackFrame_Construct(&frame);
+    QW *apos;
+    {
+        STACKREQ_1BDE80 request(cpos * sizeof(QW), sizeof(QW));
+        apos = (QW *)PvAllocStackImpl__Fi(&request);
+    }
+    int ipos = 0;
+    for (int j = 0; j < cpobstacle; j++) {
+        OBSTACLE *pobstacle = apobstacle[j];
+        MATRIX4 matrix = *pobstacle->PmatWorld();
+        for (int icv = 0; icv < pobstacle->ccv - 1; icv++)
+        {
+            ipos++;
+            apos[ipos - 1] = TransformPoint(pobstacle->apos[icv], matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
+        }
+    }
+    OBSTACLE *pgroup = (OBSTACLE *)PobstacleGroupAlloc();
+    Obstacle_SetConvexHull(pgroup, cpos, apos);
+    QW sum = g_2a2dd0;
+    for (int k = pgroup->ccv - 2; k >= 0; k--)
+        sum = VectorAdd(sum, pgroup->apos[k]);
+    sum = ScaleByReciprocalX(sum, VectorHolderFromFloat((float)(pgroup->ccv - 1)).m_q);
+    pgroup->TranslateToPos(sum);
+    int m = pgroup->ccv;
+    while (--m >= 0)
+        pgroup->apos[m] = VectorSub(pgroup->apos[m], sum);
+    for (int n = 0; n < cpobstacle; n++) {
+        OBSTACLE *pobstacle = apobstacle[n];
+        if (*(s32 *)pobstacle->unknown_0x1C0) {
+            DLI iterator;
+            PushDli(&iterator, &pobstacle->members);
+            OBSTACLE *pchild;
+            for (pchild = (OBSTACLE *)PvFirst(&iterator); pchild; pchild = (OBSTACLE *)PvStep(&iterator)) {
+                RemoveDlEntry_1BDE80(&pobstacle->members, pchild);
+                pchild->group = 0;
+                Obstacle_JoinGroup(pchild, pgroup);
+            }
+            pobstacle->Remove();
+            AppendDlEntry_1BDE80(&B_003E1A40_1BDA00, pobstacle);
+            PopDli(&iterator);
+        } else {
+            Obstacle_JoinGroup(pobstacle, pgroup);
+        }
+    }
+    pgroup->closed = 1;
+    MeasureCrv(pgroup);
+    pgroup->convk = func_001BC2F8(pgroup);
+    CStackFrame_Destructor(&frame, 2);
+}
 
 extern "C" s32 FIsDlEmpty__FP2DL(s32 *);
 

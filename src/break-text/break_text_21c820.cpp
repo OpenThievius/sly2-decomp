@@ -7,7 +7,6 @@
 #include "xf.h"
 #include "act.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 #include "clock.h"
 #include "grfentry.h"
 #include "matrix3q.h"
@@ -15,6 +14,8 @@
 #include "sw.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "alloc.h"
+#include "bis.h"
 
 /* ACTVAL (kind 8, act.h): CloneAct copies the header, then the goal time comes from the XF's tArrive, and ActivateAct's follower
    hands the goal time back to it */
@@ -34,8 +35,6 @@ void func_0021C858(ACTVAL *act) {
     *(s32 *)&act->act.pxf->tArrive = *(s32 *)&act->tGoal;
 }
 }
-
-INCLUDE_ASM(0X21C888);
 
 struct SEGCHAIN;
 
@@ -62,6 +61,85 @@ struct SEGCHAIN {
     u8 unknown_0x30[0x10];
     /* 0x40 */ QW posRoot;          /* the root's last position */
 };
+
+/* the act of kind 3, which drives a transform from its segment */
+struct ACTSEG {
+    /* 0x00 */ ACT act;
+    /* 0x1C */ SEGNODE *pnode;
+};
+
+extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+
+extern "C" void *PvAllocAct(int);
+
+extern "C" void InsertXfAct(ALO *, XF *, ACT *);
+
+extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
+
+extern "C" QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
+
+extern "C" char D_002DB338[];
+
+static inline void *PvAllocSwClear(int cb)
+{
+    ALLOCREQ req;
+    req.cb = cb;
+    req.cbAlign = 0x10;
+    return PvAllocSwClearImpl__Fi(&req);
+}
+
+extern "C" void func_0021C888(SO *pso, CBinaryInputStream *pbis)
+{
+    SEGNODE *pnode;
+    int inode;
+    int cchain = pbis->S8Read();
+    for (int ichain = 0; ichain < cchain; ichain++) {
+        SEGCHAIN *pchain = (SEGCHAIN *)PvAllocSwClear(sizeof(SEGCHAIN));
+        pchain->cstep = pbis->U8Read();
+        pchain->spring = pbis->F32Read();
+        pchain->damping = pbis->F32Read();
+        pchain->dampingRelative = pbis->F32Read();
+        pchain->radLimit = pbis->F32Read();
+        pbis->ReadVector((VECTOR *)&pchain->accel);
+        pbis->ReadVector((VECTOR *)pchain->unknown_0x30);
+        pchain->cnode = pbis->S8Read();
+        pchain->anode = (SEGNODE *)PvAllocSwClear(pchain->cnode * sizeof(SEGNODE));
+        for (inode = 0; inode < pchain->cnode; inode++) {
+            pnode = &pchain->anode[inode];
+            pnode->pchain = pchain;
+            XF *pxf = (XF *)pso->PxfFromRef(pbis->S16Read());
+            pnode->pxf = pxf;
+            pnode->mat.row[0] = pxf->mat.row[0];
+            pnode->mat.row[1] = pxf->mat.row[1];
+            pnode->mat.row[2] = pxf->mat.row[2];
+            ACTSEG *pact = (ACTSEG *)PvAllocAct(sizeof(ACTSEG));
+            pact->act.vtable = D_002DB338;
+            pact->act.kind = 3;
+            pact->act.palo = (ALO *)pso;
+            pact->act.pxf = pnode->pxf;
+            pact->act.priority = -1;
+            pact->pnode = pnode;
+            pact->act.xfk = 0x10;
+            InsertXfAct((ALO *)pso, pnode->pxf, &pact->act);
+            pnode->pxf->pxfmirror = (XFMIRROR *)pnode;
+        }
+        for (inode = 0; inode < pchain->cnode; inode++) {
+            pnode = &pchain->anode[inode];
+            if (inode < pchain->cnode - 1)
+                pnode->posLocal = ConvertXfPos(0, pnode->pxf, pnode[1].pxf->matWorld.row[3]);
+            else if (inode > 0) {
+                XF *pxfPrevious = pnode[-1].pxf;
+                const QW &posPrevious = pnode[-1].posLocal;
+                pnode->posLocal = ConvertXfVec(pxfPrevious, pnode->pxf, posPrevious);
+            }
+            else
+                pnode->posLocal = *(QW *)pchain->unknown_0x30;
+            pnode->pos = ConvertXfPos(pnode->pxf, 0, pnode->posLocal);
+        }
+    }
+}
+
+struct SEGCHAIN;
 
 static inline float GMax(float a, float b) { return a >? b; }
 

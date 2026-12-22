@@ -40,7 +40,7 @@ struct ACTVTENTRY {
 struct ACTVTGOALENTRY {
     s16 delta;
     s16 index;
-    void (*fn)(void *, QW *ppos, QW *pvel);
+    void (*fn)(void *, float dt, QW *ppos, QW *pvel);
 };
 
 /* the vtable an act points at: slot 1 (entry at 0x08: ActivateActadj calls it), slot 4 (entry at 0x20: SeekAsega and
@@ -71,10 +71,10 @@ static inline void CallActSlot2(struct ACT *pact)
     CallActvtEntry(pact, &((struct ACTVT *)pact->vtable)->slot2);
 }
 /* slot 5: the act's goal position and velocity, written through ppos and pvel (either may be null) */
-static inline void GetActPositionGoalVirtual(struct ACT *pact, QW *ppos, QW *pvel)
+static inline void GetActPositionGoalVirtual(struct ACT *pact, float dt, QW *ppos, QW *pvel)
 {
     const struct ACTVTGOALENTRY *pentry = &((struct ACTVT *)pact->vtable)->slot5;
-    pentry->fn((char *)pact + pentry->delta, ppos, pvel);
+    pentry->fn((char *)pact + pentry->delta, dt, ppos, pvel);
 }
 
 struct ACTASEG {

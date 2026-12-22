@@ -5,7 +5,6 @@
 #include "sly2.h"
 #include "types.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 
 extern void *PvAllocStackImpl__Fi(void *);
 
@@ -65,7 +64,22 @@ extern void ShutdownIdHashTables_1ed448()
     B_003DD00C = B_003DD014 = 0;
 }
 
-INCLUDE_ASM(0X1ED470);
+/* puts an entry in the first free slot of its hash chain */
+extern void AddToIdTableA_1ed470(s32 *entry)
+{
+    s32 index = *entry % 16381;
+    if (B_003DD010[index] == 0) {
+        B_003DD010[index] = entry;
+        return;
+    }
+next:
+    index = (index + 1) % 16381;
+    if (B_003DD010[index] == 0) {
+        B_003DD010[index] = entry;
+        return;
+    }
+    goto next;
+}
 
 #define NULL 0
 
@@ -85,7 +99,19 @@ extern s32 *PidFindInIdTableA_1ed4e0(s32 arg0) {
     }
 }
 
-INCLUDE_ASM(0X1ED560);
+extern void AddToIdTableB_1ed560(s32 *entry)
+{
+    s32 index = *entry % 16381;
+    if (B_003DD018[index] == 0) {
+        B_003DD018[index] = (int)entry;
+        return;
+    }
+next:
+    index = (index + 1) % 16381;
+    if (B_003DD018[index] != 0)
+        goto next;
+    B_003DD018[index] = (int)entry;
+}
 
 extern s32 *PidFindInIdTableA_1ed5d0(s32 arg0) {
     s32 index;

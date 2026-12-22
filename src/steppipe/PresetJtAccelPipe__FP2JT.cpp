@@ -17,7 +17,7 @@ void MatMulMatTransMat(MATRIX3Q *pmatOut, MATRIX3Q *pmatLeft, MATRIX3Q *pmatRigh
 void EvaluateBezierMat(float dt, float t, float gScale, MATRIX3Q *pmatStart, QW wStart, MATRIX3Q *pmatEnd, QW wEnd, MATRIX3Q *pmatOut, QW *pwOut);
 extern QW g_2a2dd0;
 }
-void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, int fReverse, float s, MATRIX3Q *pmat);
+void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, float s, int fReverse, MATRIX3Q *pmat);
 void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *pmat, float *pRad, VECTOR *pAxis);
 
 void PresetJtAccelPipe(JT *pipeJt)
@@ -28,7 +28,7 @@ void PresetJtAccelPipe(JT *pipeJt)
     MATRIX3Q matRot;
     VECTOR axis;
     float rad;
-    GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(ppipe->ppath, ppipe->fReverse == 0, ppipe->s, &matGoal);
+    GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(ppipe->ppath, ppipe->s, ppipe->fReverse == 0, &matGoal);
     if (ppipe->state == 0 || ppipe->state == 4) {
         float tNow = g_2dded0.dt;
         JTWORLD *pworld = (JTWORLD *)ppipe->pjt->field_0x1030;

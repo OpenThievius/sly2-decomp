@@ -29,7 +29,7 @@ float atan2f(float y, float x);
 float RadNormalize__Ff(float rad);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW vecY, QW vecZ);
-void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(JT *pjt, PIPE *ppipe, float u, MATRIX3Q *pmat);
+void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(JT *pjt, float u, PIPE *ppipe, MATRIX3Q *pmat);
 int FFindSurfaceAlongUp(QW *ppos, int, int, float, float);
 void func_0017A468(GOALJUMP *pgoal);
 void func_00174950(GOALJUMP *pgoal);
@@ -80,7 +80,7 @@ void GoalJump_Activate(GOALJUMP *pgoal)
         } else if (FIsBasicDerivedFrom(pgoal->ploTarget, 0xB) != 0) {
             grfsgsAdd |= GrfsgsFromSgs(0x27);
             pgoal->fMatrix = 1;
-            GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3((JT *)pgoal->ploTarget, pgoal->ppipe, u, &pgoal->mat);
+            GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3((JT *)pgoal->ploTarget, u, pgoal->ppipe, &pgoal->mat);
             func_0017A468(pgoal);
         } else if (FIsBasicDerivedFrom(pgoal->ploTarget, 0x13) != 0 && ((LOCLASS13VIEW *)pgoal->ploTarget)->state == 3) {
             grfsgsAdd |= GrfsgsFromSgs(0x28);

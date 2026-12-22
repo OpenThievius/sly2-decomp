@@ -7,8 +7,19 @@
 #define SLY2_CG_H
 #include "types.h"
 
+struct CGV;
+
+/* a neighbour of a vertex and the xy distance to it */
+struct CGVEDGE {
+    struct CGV *pcgvTo;
+    f32 dist;
+};
+
 struct CGV {
-    u8 unknown_0x0[0x20];
+    /* 0x00 */ QW pos;
+    /* 0x10 */ s32 cedge;
+    /* 0x14 */ struct CGVEDGE *aedge;
+    u8 unknown_0x18[0x8];
 };
 
 struct CGF;

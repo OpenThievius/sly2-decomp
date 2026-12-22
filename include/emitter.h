@@ -119,7 +119,9 @@ struct EMITB {
     /* 0x08 */ struct EMITBINFO *pinfo; /* PostFlyingEmit, PostDropletEmit, PostRemitEmit; CEmitter_PostLoad (copies it, 0x14 bytes), UpdateEmitter, ModifyEmitterParticles */
     u8 unknown_0xC[0x4];
     /* 0x10 */ s32 emitok;              /* SetEmitterEmitok; CEmitter_PostLoad (1: a box), FireExplsExplso (emitk, 0..3: the position kind) */
-    u8 unknown_0x14[0x8];
+    /* 0x14 */ s32 emitnk;              /* ChooseEmitoPos: where a particle's normal comes from */
+    /* 0x18 */ s32 emitvk;              /* how the particles take the velocity of the object they follow: 3 not at all, 2 its rotation only, 1 about their
+                                           own position, else about the object's: ConvertEmitoPosVec (EMITO::sub.kind), OriginateSplineSinkParticles (a guess) */
     /* 0x1C */ struct XFR *pxfr;        /* FireExplsExplso (EXPLSO::pxfr goes here; the position is rotated by it) */
     /* 0x20 */ s32 oidReference;        /* PostSuvLoad (SUV slot 15), BindEmitter: the object the emitter follows (the first entry of pinfo's pointers); CEmitter_PostLoad */
     u8 unknown_0x24[0xC];

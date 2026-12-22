@@ -7,7 +7,6 @@
 #include "xa.h"
 struct STEPGUARD;
 struct DYSH : GADGETOBJ {
-    u8 unknown_0x1A8[8];
     /* 0x1B0 */ LO *ploPos;
     /* 0x1B4 */ STEPGUARD *pguard;
     /* 0x1B8 */ XA xa;

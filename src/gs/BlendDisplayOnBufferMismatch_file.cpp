@@ -119,8 +119,6 @@ void SyncVBlank(void)
 
 extern CRITSECT B_002DFB40;
 
-
-
 extern int B_002DEDB4;
 
 extern "C" void FlushCache(int);
@@ -230,7 +228,6 @@ s32 ResetGs(void)
     return -1;
 }
 
-
 extern "C" int sceGsGetIMR(void);
 
 extern "C" void sceGsPutIMR(int);
@@ -256,7 +253,6 @@ extern "C" void AddDmaCnt__4DMAS(DMAS *);
 extern "C" void EndDmaCnt__4DMAS(DMAS *);
 extern "C" void AddDmaRet__4DMAS(DMAS *);
 extern "C" void AddDmaEnd__4DMAS(DMAS *);
-
 
 extern "C" void AllocStatic__4DMASiP2QW(DMAS *, int, QW *);
 
@@ -343,7 +339,6 @@ struct GSTEX0 {
 };
 
 struct VIFBUF { int frame[2]; int tex0[2]; int frame16[2]; int tex016[2]; };
-
 
 extern "C" void AddVifDirectRefs__4VIFSiP2QWi(VIFS *, int, QW *, int);
 
@@ -457,7 +452,6 @@ extern QW B_002DF700[];
 
 extern QW B_002DF720[];
 
-
 extern "C" void sceGsSetDefDBuff(void *, int, int, int, int, int, int);
 
 extern "C" void BuildClearGifs__FP2QWG4RGBAi(QW *, RGBA *, int);
@@ -512,7 +506,6 @@ void StartupGs(void)
     GS_Interrupt__Fi();
     EE_REGISTER(volatile int, 0x10003010) = 0;
 }
-
 
 extern "C" void func_002417F0(DMACHANNEL *, int, int);
 
@@ -613,7 +606,40 @@ extern "C" void FlushZprPage(ZPR *zpr)
     }
 }
 
-INCLUDE_ASM(0X170548);
+extern "C" void FlushZprPage(ZPR *zpr);
+
+/* Takes count blocks: the first chunk of the smallest free size class that fits, whose rest moves to the class of what is left;
+   with none, the cursor advances, after flushing the page the blocks would not fit in. */
+extern "C" int AllocZpr(ZPR *zpr, int count)
+{
+    int alloc;
+    for (unsigned iclass = ICeilLog2(count - 1) + 1;; iclass++) {
+        if (iclass >= 8) {
+            if (((zpr->cur + count) & -0x80) != (zpr->cur & -0x80))
+                FlushZprPage(zpr);
+            alloc = zpr->cur;
+            zpr->cur = alloc + count;
+            break;
+        }
+        CHUNK *chunk = zpr->free[iclass];
+        if (chunk != 0) {
+            alloc = chunk->start;
+            chunk->start = alloc + count;
+            if (chunk->start == chunk->end) {
+                zpr->free[iclass] = chunk->next;
+            } else {
+                unsigned iclassRest = ICeilLog2(chunk->end - chunk->start);
+                if (iclassRest != iclass) {
+                    zpr->free[iclass] = chunk->next;
+                    chunk->next = zpr->free[iclassRest];
+                    zpr->free[iclassRest] = chunk;
+                }
+            }
+            break;
+        }
+    }
+    return alloc;
+}
 
 extern "C" void AddImage__4GIFSi(GIFS *, int);
 

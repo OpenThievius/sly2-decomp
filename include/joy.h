@@ -26,7 +26,9 @@ struct JOY {
     /* 0x28 */ f32 field_0x28;  /* ResetVjoy clears it */
     /* 0x2C */ f32 field_0x2C;  /* ResetVjoy clears it; UpdateVjoyPressTimes (VJOY's own) tests it above 0 to pick tStickRight's slot */
     /* 0x30 */ u32 grfbtn;    /* the buttons held: UpdateMurrayActive, UpdateMurrayCarry, FVjoyButtonHeld */
-    u8 unknown_0x34[0x44];
+    u8 unknown_0x34[0xC];
+    /* 0x40 */ f32 mat[3][4];  /* bevy_player_p14_1c4768: the three rows it turns a vector by (quadwords; not VECTORs, which would align JOY to 16) */
+    u8 unknown_0x70[0x8];
     /* 0x78 */ s32 field_0x78; /* SetVjoyMode sets 0xFFFF when the mode becomes 1 */
     /* 0x7C */ s32 field_0x7C; /* VJOY_constructor stores its second argument */
     /* 0x80 */ s32 vjoym;      /* the mode: SetVjoyMode (sets), VJOY_constructor (-1), GetPoVjoyMode; UpdateJt tests 1 on the player's */

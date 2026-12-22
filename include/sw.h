@@ -94,6 +94,7 @@ struct TGTDEF {
     virtual void GetParam(struct JT *pjt, float *pu); /* 2: InsertTargetCandidate gets this target's parameter */
     virtual void GetIndicatorPos(struct JT *pjt, QW *ppos, int grf, float s); /* 3 */
     virtual void AdjustDistance(float *pdistance); /* 4: AttachPt's target interface adjusts InsertTargetCandidate's distance */
+    virtual void GetPoint(float s, struct VECTOR *ppos, struct VECTOR *pnormal); /* 5: EmitTargetSparkles, a point of the target at parameter s and the normal there */
 };
 
 /* A candidate of the player's target list, 0x30 bytes: the world keeps four (atgt, from 0x4680) and UpdateSwTargetList merges

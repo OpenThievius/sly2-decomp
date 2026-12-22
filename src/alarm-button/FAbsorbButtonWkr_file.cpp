@@ -12,14 +12,14 @@
 #include "alloc.h"
 #include "sly2.h"
 #include "types.h"
-#include "include_asm.h"
+#include "lo.h"
+#include "swfind.h"
 
 extern "C" int FAbsorbSoWkr(BUTTON *, WKR *);
 
 extern "C" int FCheckButtonObject_148F20(BUTTON *, LO *);
 
 extern "C" void SetButtonButtons_148F20(BUTTON *, int);
-
 
 int FAbsorbButtonWkr(BUTTON *pbutton, WKR *pwkr)
 {
@@ -256,7 +256,93 @@ s32 func_00149420(s32 *arg0, s32 *arg1) {
 }
 }
 
-INCLUDE_ASM(0X149440);
+struct CStackFrame { char pad[0x10]; };
+
+extern "C" SW B_003DD490;
+
+extern "C" CLOCK g_2dded0;
+
+extern "C" void UpdateLo(LO *plo);
+
+extern "C" void SetVolbtnButtons(VOLBTN *pvolbtn, int buttons);
+
+extern "C" void *CStackFrame_Construct(CStackFrame *pframe);
+
+extern "C" void CStackFrame_Destructor(CStackFrame *pframe, int grf);
+
+extern "C" int FIsLoInWorld(LO *plo);
+
+extern "C" QW PosLoWorld(LO *plo);
+
+extern "C" int func_00227C90(VOLBTN *pvolbtn, QW pos);
+
+extern "C" s32 func_00149420(s32 *arg0, s32 *arg1);
+
+extern "C" void qsort(void *pv, int c, int cb, s32 (*pfn)(s32 *, s32 *));
+
+void CopyAb(void *pvDst, void *pvSrc, unsigned int cb);
+
+extern "C" void UpdateVolbtn(VOLBTN *pvolbtn)
+{
+    UpdateLo(pvolbtn);
+    int buttons = pvolbtn->btn.buttons;
+    if (buttons == 2) {
+        if (pvolbtn->btn.dtRepush >= 0.0f && pvolbtn->btn.dtRepush < g_2dded0.t - pvolbtn->btn.tButtons)
+            SetVolbtnButtons(pvolbtn, 1);
+    } else if (buttons < 3) {
+        if (buttons < 0)
+            return;
+        LO *aplo[64];
+        LO *aploIn[64];
+        CStackFrame frame;
+        int icid = 0;
+        int fIn = 0;
+        CStackFrame_Construct(&frame);
+        CopyAb(aplo, pvolbtn->aploPush, (int)pvolbtn->cploPush * 4);
+        int clo = (int)pvolbtn->cploPush;
+        for (; icid < (int)pvolbtn->ccidPush; icid++)
+            clo += CploFindSwObjectsByClass(&B_003DD490, 0x505, pvolbtn->acidPush[icid], 0, 0x40 - clo, &aplo[clo]);
+        if ((int)pvolbtn->cploPush == 0 && (int)pvolbtn->ccidPush == 0) {
+            CopyAb(&aplo[clo], B_003DD490.aplo, B_003DD490.clo * 4);
+            clo += B_003DD490.clo;
+        }
+        pvolbtn->btn.pjsgSubject = 0;
+        int cploIn = 0;
+        for (int ilo = 0; ilo < clo; ilo++) {
+            LO *plo = aplo[ilo];
+            if (plo != 0 && FIsLoInWorld(plo) && func_00227C90(pvolbtn, PosLoWorld(plo))) {
+                fIn = 1;
+                if (pvolbtn->btn.pjsgSubject == 0)
+                    pvolbtn->btn.pjsgSubject = plo;
+                if (pvolbtn->field_0x2C8 == 0)
+                    goto LDone;
+                aploIn[cploIn++] = plo;
+            }
+        }
+        if (pvolbtn->field_0x2C8 != 0) {
+            int fChanged = 0;
+            qsort(aplo, clo, 4, func_00149420);
+            if (pvolbtn->field_0x2C0 == cploIn) {
+                for (int iplo = 0; iplo < cploIn; iplo++) {
+                    if (aploIn[iplo] != ((LO **)pvolbtn->field_0x2C4)[iplo]) {
+                        fChanged = 1;
+                        break;
+                    }
+                }
+            } else {
+                fChanged = 1;
+            }
+            if (fChanged) {
+                pvolbtn->field_0x2C0 = cploIn;
+                CopyAb(pvolbtn->field_0x2C4, aploIn, cploIn * 4);
+                pvolbtn->HandleSpliceEvent(9, 0, 0, 0, 0);
+            }
+        }
+    LDone:
+        SetVolbtnButtons(pvolbtn, fIn);
+        CStackFrame_Destructor(&frame, 2);
+    }
+}
 
 extern "C" {
 void SetVolbtnButtons(VOLBTN *pvolbtn, int buttons) {

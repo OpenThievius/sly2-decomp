@@ -6,8 +6,11 @@
 #include "sw.h"
 #include "so.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 #include "rgba.h"
+#include "ps2inline.h"
+#include "lm.h"
+#include "cm.h"
+#include "ctextbox.h"
 
 struct GIFS {
     void AddPrimPack(int cqw, int nloop, u64 tag);
@@ -15,7 +18,6 @@ struct GIFS {
     void PackRGBA(unsigned int rgba);
     void PackXYZF(int x, int y, int z, int f);
 };
-
 
 extern "C" void FillScreenRect__FP4RGBAP4GIFSffff(RGBA *prgba, GIFS *pgifs, float x0, float y0, float x1, float y1)
 {
@@ -30,7 +32,79 @@ extern "C" void FillScreenRect__FP4RGBAP4GIFSffff(RGBA *prgba, GIFS *pgifs, floa
     pgifs->PackXYZF((int)((x1 * 0.8f + 1792.0f) * 16.0f), (int)((y1 * 0.45454547f + 1936.0f) * 16.0f), 0, 0);
 }
 
-INCLUDE_ASM(0X1CD780);
+/* a text to draw (font/, screen-font/): func_00215AC0 fills all of it, 0xA0 bytes */
+struct SCREENTEXT { u8 unknown_0x0[0xA0]; };
+
+extern "C" QW ConvertCmWorldToScreen(CM *, QW);
+
+extern "C" float GLimitLm__FP2LMf(LM *, float);
+
+extern "C" SCREENTEXT *func_00215AC0(SCREENTEXT *, char *, float);
+
+extern "C" void CTextBox_SetPos(CTextBox *, float, float);
+
+extern "C" void CTextBox_SetSize(CTextBox *, float, float);
+
+extern "C" void CTextBox_SetTextColor(CTextBox *, RGBA *);
+
+extern "C" void CTextBox_SetHorizontalJust(CTextBox *, int);
+
+extern "C" void CTextBox_SetVerticalJust(CTextBox *, int);
+
+extern "C" void CMovieText_GetExtents(SCREENTEXT *, float *, float *);
+
+extern "C" void CMovieText_Draw(SCREENTEXT *, CTextBox *, int);
+
+extern "C" LM D_002C1F28;
+
+extern "C" float D_002C1F20;
+
+extern "C" int D_002C1F30;
+
+extern "C" int D_002C1F34;
+
+/* a colour made from its word, as the text box constructor takes it */
+struct RGBAWORD : RGBA {
+    RGBAWORD(unsigned int rgba) { *(unsigned int *)this = rgba; }
+};
+
+/* the text box with its constructor (the same one is inlined in GadgetMenu_DrawSlotLabels and DrawMpegFrame) */
+struct SCREENTEXTBOX : CTextBox {
+    SCREENTEXTBOX(float xNew, float yNew, float dxNew, float dyNew, unsigned int rgbaText)
+    {
+        CTextBox_SetPos(this, xNew, yNew);
+        CTextBox_SetSize(this, dxNew, dyNew);
+        RGBAWORD rgbaColor(rgbaText);
+        CTextBox_SetTextColor(this, &rgbaColor);
+        CTextBox_SetHorizontalJust(this, 0);
+        CTextBox_SetVerticalJust(this, 0);
+    }
+    void SetColor(RGBA rgbaNew) { *(RGBA *)rgba = rgbaNew; }
+};
+
+extern "C" void bevy_camera_cm_screen_px_ps2(QW posWorld, char *pchz, int unused, float scale, RGBA *prgba)
+{
+    QW posScreen = ConvertCmWorldToScreen(&B_002DDF40, posWorld);
+    float depth = LaneZInGeneralRegister(posScreen);
+    if (depth < B_002DDF40.sNearClip)
+        return;
+    SCREENTEXT text;
+    func_00215AC0(&text, pchz, GLimitLm__FP2LMf(&D_002C1F28, scale * (D_002C1F20 / (B_002DDF40.xScreenRange * depth))));
+    SCREENTEXTBOX textBox(0.0f, 0.0f, 640.0f, 492.80002f, 0xFF808080);
+    float dxText;
+    float dyText;
+    CMovieText_GetExtents(&text, &dxText, &dyText);
+    float xScreen = (LaneX(posScreen) * 0.5f + 0.5f) * 640.0f;
+    float yScreen = (0.5f - LaneYInGeneralRegister(posScreen) * 0.5f) * 492.80002f;
+    textBox.x = xScreen - dxText * 0.5f - (float)D_002C1F30;
+    textBox.y = yScreen - dyText - (float)(D_002C1F34 * 2);
+    textBox.dx = dxText + (float)(D_002C1F30 * 2);
+    textBox.dy = dyText + (float)(D_002C1F34 * 2);
+    textBox.x += (float)D_002C1F30;
+    textBox.y += (float)D_002C1F34;
+    textBox.SetColor(*prgba);
+    CMovieText_Draw(&text, &textBox, 6);
+}
 
 struct Slot_1CD998 { u8 unknown_0x0[8]; char data[8]; };
 

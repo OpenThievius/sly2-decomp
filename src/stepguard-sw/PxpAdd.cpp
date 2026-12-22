@@ -14,7 +14,7 @@ QW ConvertXfPos(int, XF *, QW);
 void RecalcSwXpMovement(SW *, int, XP **);
 extern float D_FLT_002BFD30;
 extern float D_FLT_002BFD34;
-void PxpAdd(SW *psw, GEOM *pgeomA, GEOM *pgeomB, QW pos, QW vel, int arg5, int arg6, int arg7, float gScale, XP **ppxpHead)
+void PxpAdd(SW *psw, GEOM *pgeomA, GEOM *pgeomB, QW pos, QW vel, float gScale, int arg5, int arg6, int arg7, XP **ppxpHead)
 {
     VU_SCALE scale;
     XP *pxp;

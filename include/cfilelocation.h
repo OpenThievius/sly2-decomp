@@ -15,10 +15,12 @@ struct CFileLocation {
     int Set(const MOVIE *movie)
     {
         if (movie == 0) return 0;
+        s32 slotMovie = movie->field_0x4 ^ movie->field_0x3C;
+        s32 hashMovie = (movie->field_0x0 ^ movie->field_0x34) + 0xCA0;
         kind = 2;
-        slot = movie->field_0x4 ^ movie->field_0x3C;
-        hash = (movie->field_0x0 ^ movie->field_0x34) + 0xCA0;
-        return slot != 0;
+        hash = hashMovie;
+        slot = slotMovie;
+        return slotMovie != 0;
     }
 };
 #endif

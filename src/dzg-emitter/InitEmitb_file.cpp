@@ -23,6 +23,10 @@
 #include "include_asm.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "matrix3q.h"
+#include "emitmesh.h"
+#include "crv.h"
+#include "lm.h"
 
 struct BLK { QW q[4]; };
 
@@ -135,7 +139,7 @@ extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 
 extern "C" void func_001A6CA8_159500(EMITTER *, int);
 
-extern "C" void *PmatLoWorld(EMITTER *);
+extern "C" MATRIX3Q *PmatLoWorld(LO *);
 
 extern "C" void AppendDlEntry(void *, EMITTER *);
 
@@ -592,12 +596,164 @@ void func_0015A2B0(EMITTER *emitter, s32 value) {
 
 INCLUDE_ASM(0X15A2C0);
 
-INCLUDE_ASM(0X15A808);
+/* the part of an EMITB from 0x10 that says where its particles start: the position kind and its data, the normal kind and its vector */
+struct EMITSTART {
+    /* 0x00 */ s32 emitok;
+    /* 0x04 */ s32 emitnk;
+    u8 unknown_0x8[0xC];
+    /* 0x14 */ LM lmOffset;         /* how far along its normal a particle starts */
+    u8 unknown_0x1C[0x4];
+    union {
+        /* 0x20 */ QW pos;          /* emitok 0 */
+        EMITBBOX *pbox;             /* emitok 1 */
+        EMITMESH *pemitmesh;        /* emitok 3 */
+    };
+    /* 0x30 */ QW vec;              /* the normal, or the centre it points away from */
+};
 
-struct M4 { QW row[4]; };
+extern "C" QW g_2a2da0;
+
+extern "C" void GetPathPosFromS(CRV *, QW *, QW *, float);
+
+/* *presult = the unit vector of `vector`, or the fallback when it is shorter than 0.0001 */
+static inline void NormalizeOrFallback(QW *presult, QW vector, QW fallback)
+{
+    QW length = SqrtX(SquaredLength(vector));
+    if (LaneXMoved(length) < 0.0001f)
+        *presult = fallback;
+    else
+        *presult = ScaleByReciprocalX(vector, length);
+}
+
+static inline QW ScaleVector(QW vector, float scale)
+{
+    VectorHolder holder = VectorHolderFromFloat(scale);
+    return VectorScaleX(vector, holder.m_q);
+}
+
+/* the point with weights uA, uB and uC in a triangle */
+static inline QW BlendTriangle(float uA, QW a, float uB, QW b, float uC, QW c)
+{
+    return BlendThreeX(VectorHolderFromFloat(uA).m_q, a, VectorHolderFromFloat(uB).m_q, b, VectorHolderFromFloat(uC).m_q, c);
+}
+
+static inline float GRandInLm(LM *plm) { return GRandInRange(plm->gMin, plm->gMax); }
+
+static inline QW RotateVector(QW vector, const MATRIX3Q *protation)
+{
+    return TransformVector(vector, protation->row[0], protation->row[1], protation->row[2]);
+}
+
+/* a vector of the camera's space in the world */
+static inline QW RotateVectorByCamera(QW vector, const CM *pcm)
+{
+    return RotateVector(vector, (const MATRIX3Q *)&pcm->mat);
+}
+
+/* Chooses where particle iParticle of cParticle starts, and the direction it faces: a point of the emitter's kind (fixed, in a box, along a
+   path, on a mesh) moved along the unit normal by a random distance */
+extern "C" void ChooseEmitoPos(EMITB *pemitb, int iParticle, int cParticle, VECTOR *pposRet, VECTOR *pnormalRet)
+{
+    EMITSTART *pemito = (EMITSTART *)&pemitb->emitok;
+    switch (pemito->emitok) {
+    case 0:
+        *(QW *)pposRet = pemito->pos;
+        break;
+    case 1: {
+        EMITBBOX *pbox = pemito->pbox;
+        pposRet->x = GRandInRange(pbox->minX, pbox->maxX);
+        pposRet->y = GRandInRange(pbox->minY, pbox->maxY);
+        pposRet->z = GRandInRange(pbox->minZ, pbox->maxZ);
+        break;
+    }
+    case 2: {
+        CRV *pcrv = (CRV *)pemitb->pinfo->pobj;
+        if (pcrv == 0) {
+            pposRet->z = 0.0f;
+            pposRet->y = 0.0f;
+            pposRet->x = 0.0f;
+            return;
+        }
+        float ds = pcrv->as[pcrv->ccv - 1] / cParticle;
+        float sMin = iParticle * ds;
+        float s = GRandInRange(sMin, sMin + ds);
+        switch (pemito->emitnk) {
+        default:
+            GetPathPosFromS(pcrv, (QW *)pposRet, 0, s);
+            break;
+        case 2:
+            GetPathPosFromS(pcrv, (QW *)pposRet, (QW *)pnormalRet, s);
+            goto normalize;
+        case 3: {
+            VU_SCALE tangent;
+            GetPathPosFromS(pcrv, (QW *)pposRet, &tangent.q, s);
+            *(QW *)pnormalRet = CrossProduct(tangent.q, pemitb->vec);
+            goto normalize;
+        }
+        }
+        break;
+    }
+    case 3: {
+        EMITMESH *pemitmesh = pemito->pemitmesh;
+        EMITFACE *pface; /* unset for a mesh with no faces, as in retail */
+        float areaLeft = GRandInRange(0.0f, 1.0f) * pemitmesh->area;
+        for (int iface = 0; iface < pemitmesh->faceCount; iface++) {
+            pface = &pemitmesh->faces[iface];
+            areaLeft -= pface->area;
+            if (areaLeft <= 0.0f)
+                break;
+        }
+        VU_SCALE posA, posB, posC;
+        posA.q = pemitmesh->vertices[pface->vertex[0]];
+        posB.q = pemitmesh->vertices[pface->vertex[1]];
+        posC.q = pemitmesh->vertices[pface->vertex[2]];
+        float uA = GRandInRange(0.0f, 1.0f);
+        float uRest = 1.0f - uA;
+        float uB = GRandInRange(0.0f, uRest);
+        float uC = uRest - uB;
+        *(QW *)pposRet = BlendTriangle(uA, posA.q, uB, posB.q, uC, posC.q);
+        if (pemito->emitnk == 5) {
+            VU_SCALE normalA, normalB, normalC;
+            normalA.q = pemitmesh->normals[pface->vertex[0]];
+            normalB.q = pemitmesh->normals[pface->vertex[1]];
+            normalC.q = pemitmesh->normals[pface->vertex[2]];
+            *(QW *)pnormalRet = BlendTriangle(uA, normalA.q, uB, normalB.q, uC, normalC.q);
+            goto normalize;
+        }
+        break;
+    }
+    }
+    switch (pemito->emitnk) {
+    case 0:
+        *(QW *)pnormalRet = pemito->vec;
+        break;
+    case 1:
+        *(QW *)pnormalRet = VectorSub(*(QW *)pposRet, pemito->vec);
+        break;
+    case 4: {
+        LO *plo = pemitb->pinfo->plo;
+        if (plo != 0) {
+            MATRIX3Q *pmat = PmatLoWorld(plo);
+            *(QW *)pnormalRet = RowDots(pmat->row[0], pmat->row[1], pmat->row[2], RotateVectorByCamera(pemito->vec, &B_002DDF40));
+        } else {
+            *(QW *)pnormalRet = RotateVectorByCamera(pemito->vec, &B_002DDF40);
+        }
+        break;
+    }
+    default:
+        *(QW *)pnormalRet = g_2a2da0;
+        break;
+    }
+normalize:
+    QW normal;
+    NormalizeOrFallback(&normal, *(QW *)pnormalRet, g_2a2da0);
+    *(QW *)pnormalRet = normal;
+    QW pos = *(QW *)pposRet;
+    *(QW *)pposRet = VectorAdd(pos, ScaleVector(normal, GRandInLm(&pemito->lmOffset)));
+}
 
 // The transform an object's slot 32 returns (XF in xf.h): its world matrix at 0x40, its position row 3 of it.
-struct XFN { u8 unknown_0x0[0x40]; M4 world; };
+struct XFN { u8 unknown_0x0[0x40]; MATRIX4 world; };
 
 struct SUB { int a, b, kind; };
 
@@ -605,11 +761,11 @@ struct EMITO { u8 unknown_0x0[8]; LO **pref; u8 unknown_0xC[4]; SUB sub; };
 
 struct EMITO;
 
-extern "C" M4 __ml__FRC7MATRIX4T0(const M4 &, const M4 &);
+MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 
-extern "C" QW ConvertMatPos(M4 *, void *, QW);
+extern "C" QW ConvertMatPos(MATRIX4 *, void *, QW);
 
-extern "C" QW ConvertAloVec(M4 *, void *, QW);
+extern "C" QW ConvertAloVec(MATRIX4 *, void *, QW);
 
 extern "C" QW VelocityXfAtPos(XFN *, void *, QW);
 
@@ -618,9 +774,9 @@ void ConvertEmitoPosVec__FP5EMITOP6VECTORT1(EMITO *pemit, VECTOR *ppos, VECTOR *
     LO *palo = *pemit->pref;
     SUB *psub = &pemit->sub;
     if (palo == 0) return;
-    M4 local;
+    MATRIX4 local;
     XFN *pxf = (XFN *)palo->Slot32(&local);
-    M4 world = __ml__FRC7MATRIX4T0(pxf->world, local);
+    MATRIX4 world = pxf->world * local;
     *(QW *)ppos = ConvertMatPos(&world, 0, *(QW *)ppos);
     if (psub->kind != 3) {
         *(QW *)pvec = ConvertAloVec(&world, 0, *(QW *)pvec);
@@ -631,8 +787,6 @@ void ConvertEmitoPosVec__FP5EMITOP6VECTORT1(EMITO *pemit, VECTOR *ppos, VECTOR *
         }
     }
 }
-
-
 
 struct EMITVX { int perRing; float tiltStep; float panStep; float tiltMin; float panMin; };
 
@@ -655,8 +809,6 @@ void CalculateEmitvx(int cParticlePerRing, LM *plm, int cParticle, EMITVX *pemit
 }
 
 struct EMITVX_15AF08 { int cpos; float gStepX; float gStepY; float gBaseX; float gBaseY; };
-
-
 
 extern "C" float RadNormalize__Ff_15AF08(float);
 
@@ -717,11 +869,9 @@ void ChooseEmitvVelocityAge(EMITV *pemitv, EMITVX *pemitvx, EMITO *pemitb, int i
 
 struct MAT3_15B1B0 { QW r0, r1, r2; };
 
-struct EMITDV_15B1B0 { u8 unknown_0x0[1]; };
-
 struct RIP_15B1B0 {
     u8 unknown_0x0[0x14]; float tc; float td; int unk1C; u8 unknown_0x20[0x24 - 0x20]; float fE4; float fE8; u8 unknown_0x2C[0x30 - 0x2C];
-    QW vec; MAT3_15B1B0 mat; u8 unknown_0x70[0x90 - 0x70]; QW v; EMITDV_15B1B0 emitdv[0x4C];
+    QW vec; MAT3_15B1B0 mat; u8 unknown_0x70[0x90 - 0x70]; QW v; EMITDV emitdv; u8 unknown_0xD0[0xEC - 0xD0];
     // vtable at 0xEC (rip.h's RIP): slot 1 starts the particle, slot 2 hands it the emit block
     virtual void Init(QW pos, float scale, int field);
     virtual void Post(EMITB *pemitb);
@@ -739,7 +889,7 @@ extern "C" void SetRipgEmitb__FP4RIPGP5EMITB(RIPG *, EMITB *);
 
 extern "C" void SubscribeLoObject(RIPG *, LO *);
 
-extern "C" void SetEmitdvEmitb__FP6EMITDVP5EMITB(EMITDV_15B1B0 *, EMITB *);
+extern "C" void SetEmitdvEmitb__FP6EMITDVP5EMITB(EMITDV *, EMITB *);
 
 extern "C" MAT3_15B1B0 *PmatLoWorld_15B1B0(LO *);
 
@@ -788,7 +938,7 @@ void EmitRips(EMITB *pemitb, EMITG *pemitg, int crip, VECTOR *apos, VECTOR *av, 
         prip->tc = atc[irip];
         prip->td = atd[irip] - atc[irip];
         prip->vec = pemitb->emitv.q[6];
-        SetEmitdvEmitb__FP6EMITDVP5EMITB(prip->emitdv, pemitb);
+        SetEmitdvEmitb__FP6EMITDVP5EMITB(&prip->emitdv, pemitb);
         prip->unk1C = ((EMITBINFORIP *)pemitb->pinfo)->field_0x8;
         if (pemitb->pinfo->plo != 0)
             prip->mat = *PmatLoWorld_15B1B0(pemitb->pinfo->plo);
@@ -800,11 +950,140 @@ void EmitRips(EMITB *pemitb, EMITG *pemitg, int crip, VECTOR *apos, VECTOR *av, 
 
 INCLUDE_ASM(0X15B428);
 
-INCLUDE_ASM(0X15B7E8);
-
-INCLUDE_ASM(0X15B9F0);
-
 struct EMITGEN { VECTOR *apos; VECTOR *av; float *atc; float *atd; int fconv; };
+
+/* what EMITB::pxfr points at here: a position and the 3x3 rotation after it, then the velocity and the angular velocity of that frame */
+struct M3 { QW row[3]; };
+
+struct XFRMOVING { QW pos; M3 mat; QW v; QW w; };
+
+/* the words of an EMITV that only OriginateParticles reads: how the directions are spread over rings */
+struct EMITVRINGS {
+    u8 unknown_0x0[0x34];
+    s32 cParticlePerRing;
+    u8 unknown_0x38[8];
+    LM lmTilt;
+};
+
+extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+
+void CalculateEmitvx(int cParticlePerRing, LM *plm, int cParticle, EMITVX *pemitvx);
+
+extern "C" void ChooseEmitoPos(EMITB *pemitb, int iParticle, int cParticle, VECTOR *ppos, VECTOR *pnormal);
+
+void ChooseEmitvVelocityAge(EMITV *pemitv, EMITVX *pemitvx, EMITO *pemito, int iParticle, VECTOR *ppos, VECTOR *pnormal, VECTOR *pv,
+                            float *ptCreated, float *ptDestroy);
+
+void ConvertEmitoPosVec__FP5EMITOP6VECTORT1(EMITO *pemit, VECTOR *ppos, VECTOR *pvec);
+
+static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
+{
+    preq->cbAlign = 0x10;
+    return preq;
+}
+
+static inline void *PvAllocStack(int cb)
+{
+    ALLOCREQ req;
+    req.cb = cb;
+    return PvAllocStackImpl__Fi(Aligned(&req));
+}
+
+/* Allocates the new particles' positions, velocities and times, chooses them, and carries them into the emitter's moving frame. */
+void OriginateParticles(int count, EMITB *pemitb, EMITGEN *pgen)
+{
+    pgen->apos = (VECTOR *)PvAllocStack(count * sizeof(VECTOR));
+    pgen->av = (VECTOR *)PvAllocStack(count * sizeof(VECTOR));
+    pgen->atc = (float *)PvAllocStack(count * sizeof(float));
+    pgen->atd = (float *)PvAllocStack(count * sizeof(float));
+    EMITVRINGS *prings = (EMITVRINGS *)&pemitb->emitv;
+    VECTOR normal;
+    EMITVX emitvx;
+    CalculateEmitvx(prings->cParticlePerRing, &prings->lmTilt, count, &emitvx);
+    for (int index = 0; index < count; index++) {
+        ChooseEmitoPos(pemitb, index, count, pgen->apos + index, &normal);
+        ChooseEmitvVelocityAge(&pemitb->emitv, &emitvx, (EMITO *)&pemitb->emitok, index, pgen->apos + index, &normal, pgen->av + index,
+                               pgen->atc + index, pgen->atd + index);
+        XFRMOVING *pxfr = (XFRMOVING *)pemitb->pxfr;
+        if (pxfr != 0) {
+            M3 *pmat = &pxfr->mat;
+            QW *ppos = (QW *)(index * sizeof(QW) + (uptr)pgen->apos);
+            *ppos = VectorAdd(TransformVector(*ppos, pmat->row[0], pmat->row[1], pmat->row[2]), pxfr->pos);
+            QW *pv = (QW *)(index * sizeof(QW) + (uptr)pgen->av);
+            QW offset = VectorSub(*(QW *)(index * sizeof(QW) + (uptr)pgen->apos), pxfr->pos);
+            QW swing = CrossProduct(pxfr->w, offset);
+            *pv = VectorAdd(VectorAdd(TransformVector(*pv, pmat->row[0], pmat->row[1], pmat->row[2]), pxfr->v), swing);
+        }
+        if (pgen->fconv != 0)
+            ConvertEmitoPosVec__FP5EMITOP6VECTORT1((EMITO *)pemitb, pgen->apos + index, pgen->av + index);
+    }
+}
+
+/* what an emit block's pinfo points at, for a spline sink: its emitter at 0x8 */
+struct SINKINFO {
+    /* 0x0 */ LO *plo;
+    /* 0x4 */ struct EMITOBJ *pobj;
+    /* 0x8 */ EMITTER *pemitter;
+};
+
+extern "C" int FFloatsNear__Ffff(float, float, float);
+
+extern "C" void PredictXfTransform(void *, void *, float, MATRIX4 *, MATRIX4 *);
+
+void OriginateParticles(int, EMITB *, EMITGEN *);
+
+static inline QW TransformPointByMatrix(QW point, const MATRIX4 &matrix)
+{
+    return TransformPoint(point, matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
+}
+
+/* Originates the particles of an emitter that ends on a spline sink: each one's position and velocity are carried by the sink's
+   transform predicted at the particle's own time, then the velocity is reversed */
+void OriginateSplineSinkParticles(int cparticle, EMITB *pemitb, EMITGEN &genTimes, EMITGEN &gen)
+{
+    EMITTER *pemitter = ((SINKINFO *)pemitb->pinfo)->pemitter;
+    LO *ploSaved = pemitter->pemitb->pinfo->plo;
+    if (ploSaved == 0)
+        pemitter->pemitb->pinfo->plo = pemitter->psoParent;
+    gen.fconv = 0;
+    OriginateParticles(cparticle, pemitter->pemitb, &gen);
+    float dtLast = 3.4028235e38f;
+    pemitter->pemitb->pxfr = 0;
+    MATRIX4 matPos;
+    MATRIX4 matVel;
+    MATRIX4 matAcc;
+    MATRIX4 matBase;
+    MATRIX4 matWorld;
+    void *pxf = pemitter->Slot32(&matWorld);
+    matBase = matWorld;
+    for (int i = 0; i < cparticle; i++) {
+        float t = genTimes.atd[i];
+        float dt = t - g_2dded0.t;
+        int emitvk = pemitter->pemitb->emitvk;
+        if (!FFloatsNear__Ffff(dt, dtLast, 0.0001f)) {
+            dtLast = dt;
+            PredictXfTransform(pxf, 0, dt, &matPos, 0);
+            matPos = matPos * matBase;
+            if (emitvk != 3) {
+                PredictXfTransform(pxf, 0, dt, &matVel, &matAcc);
+                matVel = matVel * matWorld;
+                matAcc = matAcc * matWorld;
+            }
+        }
+        *(QW *)&gen.apos[i] = TransformPointByMatrix(*(QW *)&gen.apos[i], matPos);
+        if (emitvk != 3) {
+            const MATRIX3Q *protation = (const MATRIX3Q *)&matVel;
+            *(QW *)&gen.av[i] = TransformVector(*(QW *)&gen.av[i], protation->row[0], protation->row[1], protation->row[2]);
+            if (emitvk != 2) {
+                union { QW q; VECTOR v; } pos;
+                pos.q = emitvk == 1 ? *(QW *)&gen.apos[i] : matVel.row[3];
+                *(QW *)&gen.av[i] = VectorAdd(*(QW *)&gen.av[i], TransformPointByMatrix(pos.q, matAcc));
+            }
+        }
+        *(QW *)&gen.av[i] = ScaleVector(*(QW *)&gen.av[i], -1.0f);
+    }
+    pemitter->pemitb->pinfo->plo = ploSaved;
+}
 
 extern "C" void CStackFrame_Construct(void *);
 
@@ -858,7 +1137,27 @@ extern "C" void EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO(QW pos, 
 
 INCLUDE_ASM(0X15BF38);
 
-INCLUDE_ASM(0X15BF40);
+extern "C" VECTOR g_2a2dc0;
+
+/* *presult = the unit vector of *pvector, or the fallback when it is shorter than 0.0001 */
+static inline void NormalizeOrFallback_15BF40(QW *presult, QW *pvector, QW fallback)
+{
+    QW vector = *pvector;
+    QW length = SqrtX(SquaredLength(vector));
+    if (LaneX(length) < 0.0001f)
+        length = fallback;
+    else
+        length = ScaleByReciprocalX(vector, length);
+    *presult = length;
+}
+
+extern "C" void SetEmitdvEmitb__FP6EMITDVP5EMITB(EMITDV *pemitdv, EMITB *pemitb)
+{
+    *(QW *)pemitdv->acc = pemitb->emitv.q[1];
+    NormalizeOrFallback_15BF40(&pemitdv->axis, &pemitb->emitv.q[2], *(QW *)&g_2a2dc0);
+    pemitdv->swCurl = pemitb->emitv.fields.field_0x30;
+    pemitdv->damp = pemitb->emitv.fields.field_0x08;
+}
 
 INCLUDE_ASM(0X15BFD8);
 
@@ -893,7 +1192,6 @@ struct EXPLG : EXPL {
     /* 0xE0 */ s32 cexpl;   /* LoadExplgFromBrx, CloneExplg: how many of the objects it keeps */
     /* 0xE4 */ LO **apexpl; /* LoadExplgFromBrx, CloneExplg: the objects themselves (EXPLs, cloned with the group) */
 };
-
 
 extern "C" void LoadXfmFromBrx(EXPLG *, void *);
 
@@ -1013,9 +1311,6 @@ extern "C" float GRandInRange(float gLow, float gHigh);
 extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *pvector, VU_VECTOR vuv);
 
 extern "C" QW ConvertAloPos(void *paloFrom, void *paloTo, QW pos);
-
-/* a position and the 3x3 rotation after it: EXPLSO::pxfr, EMITB::pxfr */
-struct M3 { QW row[3]; };
 
 struct XFR { QW pos; M3 mat; };
 
@@ -1160,4 +1455,3 @@ SLOTHEAP_INIT(SLOTHEAP_INIT_F8, B_002DD2E8, B_004520F8, FRAME_SIZE, 0x200)
 SLOTHEAP_INIT(SLOTHEAP_INIT_120, B_002DD2EC, B_00452120, PROC_SIZE, 0x800)
 SLOTHEAP_INIT(SLOTHEAP_INIT_148, B_002DD2F0, B_00452148, SIDEBAG_SIZE, 0xC8)
 SLOTHEAP_INIT(SLOTHEAP_INIT_170, B_002DD2F4, B_00452170, METHOD_SIZE, 0x100)
-

@@ -7,3 +7,8 @@ address	flags	note
 0x1856C0	-mvu0-use-vf0-vf7	UpdateJtBalance family, waves I-J 2026-12-22
 0x18F2B0	-mvu0-use-vf0-vf15	waves I-J 2026-12-22
 0x1E6F60	-mvu0-use-vf0-vf15	waves I-J 2026-12-22
+0x194F48	-mvu0-use-vf0-vf7	whole file unsorted/unsorted_194f48.cpp: its one flag set (proved with 0X195368)
+0x21BD18	-mvu0-use-vf0-vf11	49 to 0: func_0021BD18, wave J15 2026-12-22
+0x21BB88	-mvu0-use-vf0-vf11	whole file break/InitFragile_file.cpp: its one flag set (proved with 0X21BD18)
+0x228E50	-mvu0-use-vf0-vf7	2 to 0: UpdateWater, wave K20 2026-12-22
+0x228B48	-mvu0-use-vf0-vf7	whole file break-mat/InitBrk_file.cpp: its one flag set (proved with 0X228E50)

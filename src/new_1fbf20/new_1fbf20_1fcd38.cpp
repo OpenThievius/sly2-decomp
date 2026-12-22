@@ -952,15 +952,15 @@ void SetSndPlaybackMode(SNDSYSTEM *self, s32 mode) {
 }
 }
 
-extern char g_2bbb60[];
+extern "C" LM g_2bbb60;
 
-extern "C" float GLimitLm__FP2LMf(void *);
+extern "C" float GLimitLm__FP2LMf(LM *, float);
 
 extern "C" void snd_SetMasterVolume(int, int);
 
-extern "C" void SetSndbankMasterVolume(SNDSYSTEM *self)
+extern "C" void SetSndbankMasterVolume(SNDSYSTEM *self, float gVolume)
 {
-    float limited = GLimitLm__FP2LMf(g_2bbb60);
+    float limited = GLimitLm__FP2LMf(&g_2bbb60, gVolume);
     int newVolume = (int)(limited * 1024.0f);
     int oldVolume = (int)(self->field_0x1BC * 1024.0f);
     if (oldVolume != newVolume) {
@@ -969,7 +969,62 @@ extern "C" void SetSndbankMasterVolume(SNDSYSTEM *self)
     }
 }
 
-INCLUDE_ASM(0X1FEA60);
+typedef void (STREAMAMB::*PMFSTREAMAMB)();
+
+extern "C" {
+extern const PMFSTREAMAMB RO_002A8298; /* pauses a stream emitter */
+
+extern const PMFSTREAMAMB RO_002A82A0; /* continues it */
+
+/* Stores one of a bank's eight volume factors, clamped, and sends the bank's volume (their product) to the driver. Factor 2 pauses the
+   bank's stream emitters when it reaches 0 and continues them when it leaves 0. */
+void SetSndbankVolumeFactor(SNDSYSTEM *psnd, int ibank, float gVolume, int ifactor)
+{
+    if ((unsigned)ifactor < 8 && ibank >= 0 && ibank < 4) {
+        gVolume = GLimitLm__FP2LMf(&g_2bbb60, gVolume);
+        if (psnd->grid[ifactor][ibank] != gVolume) {
+            if (ifactor == 2) {
+                PMFSTREAMAMB pmf = 0;
+                if (gVolume == 0.0f) {
+                    pmf = RO_002A8298;
+                } else if (psnd->grid[ifactor][ibank] == 0.0f) {
+                    pmf = RO_002A82A0;
+                }
+                if (pmf) {
+                    switch (ibank) {
+                    case 0:
+                        if (psnd->pambC)
+                            (psnd->pambC->*pmf)();
+                        break;
+                    case 1:
+                        for (int ipamb = 0; ipamb < psnd->field_0x204; ipamb++) {
+                            STREAMAMB **ppamb = &psnd->queue[ipamb];
+                            if (*ppamb) {
+                                STREAMAMB *pamb = psnd->queue[ipamb];
+                                (pamb->*pmf)();
+                            }
+                        }
+                        break;
+                    case 2:
+                        if (psnd->pambStream)
+                            (psnd->pambStream->*pmf)();
+                        break;
+                    }
+                }
+            }
+            psnd->grid[ifactor][ibank] = gVolume;
+            gVolume = 1.0f;
+            for (int ifactorMul = 0; ifactorMul < 8; ifactorMul++)
+                gVolume *= psnd->grid[ifactorMul][ibank];
+            int volume = (int)(gVolume * 1024.0f);
+            if ((int)(psnd->mix[ibank] * 1024.0f) != volume) {
+                psnd->mix[ibank] = gVolume;
+                snd_SetMasterVolume(ibank, volume);
+            }
+        }
+    }
+}
+}
 
 extern "C" void SetSndbankMasterVolume_1FEDF0(void *, float);
 

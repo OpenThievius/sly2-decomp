@@ -99,7 +99,7 @@ struct BENTLEY : JT {
                                                      indexes (two readers) */
     /* 0x1810 */ struct ACT *pactLinear; /* func_00136530 starts it on pxfLinear for field_0x1800 0 and retracts it when that ends */
     /* 0x1814 */ struct ACT *pactAngular; /* the same on pxfAngular */
-    u8 unknown_0x1818[0x4]; /* FBentleyCanUseGadget (99) tests 0x1818 with one doubleword load, over field_0x181C too: not typed */
+    /* 0x1818 */ s32 field_0x1818; /* FBentleyCanUseGadget (99) tests it and field_0x181C, which GCC merges into one doubleword load */
     /* 0x181C */ s32 field_0x181C; /* SetBentleyState (state 0 picks its animation by it), UpdateBentleyAim (two readers agree) */
     /* 0x1820 */ struct ASEG *pasegState0; /* LoadBentleyFromBrx (key 0x137); SetBentleyState applies it in state 0 when field_0x181C
                                               is set (two readers) */

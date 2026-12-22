@@ -11,6 +11,8 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "vu0class.h"
+#include "lo.h"
+#include "stepguard.h"
 
 /* PZENTRY with its two child words as the array this walk indexes: the front (0) or back (1) child of the plane; the top bit marks a leaf,
    the rest of the word is then a pathzone's index */
@@ -637,7 +639,34 @@ extern "C" void PostPzlinkLoad(PZLINK *link) {
 
 INCLUDE_ASM(0X1C21D8);
 
-INCLUDE_ASM(0X1C26E0);
+// Whether a guard may cross a pathzone link: the link has bit 60 of its flags set, the guard's flags hold everything the
+// link's kind asks for (3 for kind 1, else 2), and a guard with a list of pathzones has both ends of the link in it.
+int FPzlinkUsable(PZGRAPH *pgraph, PZLINK *plink, STEPGUARD *pstepguard)
+{
+    if (((plink->grfo >> 60) & 1) == 0)
+        return 0;
+    unsigned grfNeed = plink->field_0x120 == 1 ? 3 : 2;
+    if ((grfNeed & pstepguard->grf) != grfNeed)
+        return 0;
+    int cpathzone = pstepguard->field_0xE94;
+    if (cpathzone > 0) {
+        s32 *apathzone = pstepguard->field_0xE98;
+        int fFoundA = 0;
+        int fFoundB = 0;
+        for (int ipathzone = 0; ipathzone < cpathzone; ipathzone++) {
+            PATHZONE *ppathzone = (PATHZONE *)apathzone[ipathzone];
+            if (plink->ppathzoneA == ppathzone)
+                fFoundA = 1;
+            if (plink->ppathzoneB == ppathzone)
+                fFoundB = 1;
+            if (fFoundA && fFoundB)
+                break;
+        }
+        if (!fFoundA || !fFoundB)
+            return 0;
+    }
+    return 1;
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(void *, s32, s32, s32);

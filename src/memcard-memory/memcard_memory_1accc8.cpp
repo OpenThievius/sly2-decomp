@@ -461,12 +461,10 @@ extern "C" void FormatDialogButtons(char *pchz)
 }
 
 extern "C" {
-s32 func_001B0078(s32 *);                       /* extern */
-
-extern s32 B_003D9ED0_1AD928;
+int func_001B0078(PAUSEMENU *);
 
 void func_001AD928(char *pchz) {
-    strcpy(pchz, PchzStringFromId(&B_003DD490, func_001B0078(&B_003D9ED0_1AD928)));
+    strcpy(pchz, PchzStringFromId(&B_003DD490, func_001B0078(&B_003D9ED0)));
 }
 }
 
@@ -493,7 +491,50 @@ void FormatCompletion(char *pchz)
                 NPercentCompleteSaveData(B_003DD490_1AD980 + 0x3A18, &B_003D4A60));
 }
 
-INCLUDE_ASM(0X1ADA20);
+extern "C" char RO_STR_002A6ED8[];
+
+extern "C" int func_001B0078(PAUSEMENU *);
+
+extern "C" char *strcpy(char *, const char *);
+
+const char *PchzStringFromId(SW *, int);
+
+/* the save variable "dt" of one slot: zero for an empty one */
+static inline float SaveValue_1ADA20(int index)
+{
+    SLOT *slot = &B_002E65E0.aslot[index];
+    return RefGetGameSaveValue(B_003DD490.psavepathDt, slot).m_tag.m_g;
+}
+
+/* The prompt for the slot the menu's top page points at: one text per page kind (0x1E, 0x1F, 0x19), chosen by whether the slot holds a game */
+void func_001ADA20(char *pchz)
+{
+    if (func_001B0108(&B_003D9ED0) == 0)
+        return;
+    PAUSEPAGE *ppage = &B_003D9ED0.apage[B_003D9ED0.depth - 1];
+    float dt = SaveValue_1ADA20(ppage->iitemCur);
+    switch (func_001B0078(&B_003D9ED0)) {
+    case 0x1E:
+        if (dt != 0.0f)
+            strcpy(pchz, PchzStringFromId(&B_003DD490, 0x25));
+        else
+            strcpy(pchz, PchzStringFromId(&B_003DD490, 0x26));
+        break;
+    case 0x1F:
+        if (dt != 0.0f)
+            strcpy(pchz, PchzStringFromId(&B_003DD490, 0x27));
+        else
+            strcpy(pchz, PchzStringFromId(&B_003DD490, 0x26));
+        break;
+    case 0x19:
+        strcpy(pchz, PchzStringFromId(&B_003DD490, 0x29));
+        if (dt != 0.0f) {
+            strcat(pchz, RO_STR_002A6ED8);
+            strcat(pchz, PchzStringFromId(&B_003DD490, 0x25));
+        }
+        break;
+    }
+}
 
 struct SW;
 
