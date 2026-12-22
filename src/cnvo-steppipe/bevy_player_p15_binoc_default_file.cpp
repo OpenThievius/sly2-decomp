@@ -13,8 +13,12 @@
 #include "joy.h"
 #include "swfind.h"
 #include "recon.h"
+#include "clock.h"
+#include "sma.h"
+#include "sw.h"
 
 struct BINOC;
+struct SNDSYSTEM;
 
 /* the binocular view's blots and recon object, inside BINOC from 0x24 */
 struct BINOCHUD {
@@ -30,14 +34,17 @@ struct BINOCHUD {
 struct BINOC {
     /* 0x00 */ JT *pjt;     /* bevy_player_p15_binoc_default stores its argument; UpdateBinoc, SetBinocHudState */
     /* 0x04 */ s32 state;   /* StartBinoc, UpdateBinoc */
-    u8 unknown_0x8[0xC];
+    /* 0x08 */ f32 tState;  /* SetBinocState: the clock's time when state last changed */
+    /* 0x0C */ ASEG *pasegRaise; /* SetBinocState plays it in state 0 */
+    /* 0x10 */ ASEG *pasegLower; /* SetBinocState plays it in state 2 */
     /* 0x14 */ ASEGA *pasega; /* UpdateBinoc waits until it is gone */
-    u8 unknown_0x18[0x8];
+    /* 0x18 */ ASEGA *pasegaHeld; /* SetBinocState: the player's own animation, held at speed 0 while the binoculars are up */
+    u8 unknown_0x1C[0x4];
     /* 0x20 */ s32 mode;    /* StartBinoc, UpdateBinoc (phase), UpdateBinocHud */
     /* 0x24 */ BINOCHUD hud;
     /* 0x3C */ f32 fov;     /* UpdateBinoc sets it from the camera manager; UpdateBinocHud, SetBinocHudState seek a label to it */
-    /* 0x40 */ void *so;    /* StartBinoc */
-    /* 0x44 */ void *blot;  /* StartBinoc */
+    /* 0x40 */ STEP *so;    /* StartBinoc: the object looked at or from; SetBinocState stops it (velGoal, slots 35 and 36) */
+    /* 0x44 */ BLOT *blot;  /* StartBinoc */
 };
 
 extern "C" void InitBinocHud_19CBF8(BINOCHUD *, BINOC *);
@@ -71,8 +78,8 @@ extern "C" void StartBinoc(BINOC *binoc, int mode, void *so, void *blot)
         SetBinocState(binoc, -1);
     }
     binoc->mode = mode;
-    binoc->so = so;
-    binoc->blot = blot;
+    binoc->so = (STEP *)so;
+    binoc->blot = (BLOT *)blot;
     SetBinocState(binoc, 0);
 }
 
@@ -92,7 +99,153 @@ extern "C" void StopBinoc(BINOC *pbinoc)
     SetBinocState_19CCE8(pbinoc, 2);
 }
 
-INCLUDE_ASM(0X19CD38);
+void SetBinocHudBlot(BINOCHUD *, BLOT *);
+void RevokeCmPolicy(CM *, int, CPP, CPLCY *, SO *, void *);
+void SetCmPolicy(CM *, CPP, CPLCY *, SO *, void *);
+void SetResetFlag(CM *);
+extern "C" {
+extern SNDSYSTEM B_003DD040;
+extern SW B_003DD490;
+extern QW g_2a2dd0;
+void ApplyAsegToHandle(ASEG *, JT *, int, ASEGA **, float, float);
+void DecrementSwBinocCount(SW *);
+void DecrementSwHandsOff__FP2SW(SW *);
+void IncrementSwBinocCount(SW *);
+void IncrementSwHandsOff__FP2SW(SW *);
+void SetAsegaSpeed(ASEGA *, float);
+void SetBinocHudState(BINOCHUD *, int);
+void SetSndbankVolumeFactor(SNDSYSTEM *, int, float, int);
+void SetSoCnstrForce(SO *, int);
+void SetStepRadTarget(STEP *, float);
+}
+
+static inline void ClearVectorXyz(VECTOR *pvec)
+{
+    pvec->z = 0.0f;
+    pvec->y = 0.0f;
+    pvec->x = 0.0f;
+}
+
+/* Moves the binoculars to a new state (-1 away, 0 raising, 1 up, 2 lowering): leaves the old one, enters the new one and plays its animation */
+extern "C" void SetBinocState(BINOC *binoc, int state)
+{
+    if (state == binoc->state)
+        return;
+    switch (binoc->state) {
+    case 1:
+        switch (binoc->mode) {
+        case 0:
+            RevokeCmPolicy(&B_002DDF40, 0xF, CPP_ANIMATED, &B_002DDF40.cplook, binoc->pjt, 0);
+            break;
+        case 1:
+            RevokeCmPolicy(&B_002DDF40, 0xF, CPP_MANUAL_OVERRIDE, &B_002DDF40.k30cam, binoc->pjt, 0);
+            {
+                STEP *so = binoc->so;
+                if (so) {
+                    so->ReleaseSmKinds(0x3F, 1);
+                    SetSoCnstrForce(so, 0);
+                }
+            }
+            binoc->pjt->ReleaseSmKinds(0x3F, 0);
+            break;
+        case 2:
+            RevokeCmPolicy(&B_002DDF40, 0xF, CPP_ANIMATED, &B_002DDF40.cplook, binoc->so, 0);
+            break;
+        }
+        SetResetFlag(&B_002DDF40);
+        SetSndbankVolumeFactor(&B_003DD040, 0, 1.0f, 3);
+        SetSndbankVolumeFactor(&B_003DD040, 1, 1.0f, 3);
+        if (binoc->mode != 2)
+            binoc->pjt->Slot87(0);
+        break;
+    case -1:
+        if (binoc->mode == 1) {
+            IncrementSwBinocCount(&B_003DD490);
+            IncrementSwHandsOff__FP2SW(&B_003DD490);
+        }
+        if (binoc->pjt->field_0x1030)
+            binoc->pasegaHeld = (ASEGA *)binoc->pjt->field_0x1030;
+        else if (binoc->pjt->field_0x1034)
+            binoc->pasegaHeld = ((SMA *)binoc->pjt->field_0x1034)->pasega;
+        if (binoc->pasegaHeld) {
+            binoc->pasegaHeld->OnAdd();
+            SetAsegaSpeed(binoc->pasegaHeld, 0.0f);
+        }
+        break;
+    }
+    binoc->state = state;
+    binoc->tState = g_2dded0.t;
+    ASEG *paseg = 0;
+    switch (state) {
+    case 0:
+        paseg = binoc->pasegRaise;
+        break;
+    case 1:
+        switch (binoc->mode) {
+        case 0:
+            SetCmPolicy(&B_002DDF40, CPP_ANIMATED, &B_002DDF40.cplook, binoc->pjt, 0);
+            SetStepRadTarget(binoc->pjt, B_002DDF40.cplook.radPan);
+            SetBinocHudState(&binoc->hud, 0);
+            break;
+        case 1:
+            SetCmPolicy(&B_002DDF40, CPP_MANUAL_OVERRIDE, &B_002DDF40.k30cam, binoc->pjt, 0);
+            SetStepRadTarget(binoc->pjt, B_002DDF40.k30cam.radPan);
+            {
+                STEP *so = binoc->so;
+                if (so) {
+                    so->RetainSmKinds(0x3F, 1);
+                    SetSoCnstrForce(so, 1);
+                    ClearVectorXyz((VECTOR *)&so->velGoal);
+                    so->Slot35(g_2a2dd0);
+                    so->Slot36(g_2a2dd0);
+                }
+            }
+            SetBinocHudBlot(&binoc->hud, binoc->blot);
+            SetBinocHudState(&binoc->hud, 0);
+            binoc->pjt->RetainSmKinds(0x3F, 0);
+            break;
+        case 2:
+            SetCmPolicy(&B_002DDF40, CPP_ANIMATED, &B_002DDF40.cplook, binoc->so, 0);
+            SetBinocHudState(&binoc->hud, 0);
+            break;
+        }
+        ClearVectorXyz((VECTOR *)&binoc->pjt->velGoal);
+        binoc->pjt->Slot35(g_2a2dd0);
+        binoc->pjt->Slot36(g_2a2dd0);
+        SetResetFlag(&B_002DDF40);
+        SetSndbankVolumeFactor(&B_003DD040, 0, 0.6f, 3);
+        SetSndbankVolumeFactor(&B_003DD040, 1, 0.6f, 3);
+        if (binoc->mode != 2)
+            binoc->pjt->Slot87(1);
+        break;
+    case 2:
+        SetBinocHudState(&binoc->hud, 2);
+        paseg = binoc->pasegLower;
+        break;
+    case -1:
+        switch (binoc->mode) {
+        case 0:
+        case 2:
+            SetBinocHudState(&binoc->hud, -1);
+            break;
+        case 1:
+            SetBinocHudState(&binoc->hud, -1);
+            DecrementSwBinocCount(&B_003DD490);
+            DecrementSwHandsOff__FP2SW(&B_003DD490);
+            break;
+        }
+        if (binoc->pasegaHeld) {
+            SetAsegaSpeed(binoc->pasegaHeld, 1.0f);
+            binoc->pasegaHeld->Slot2();
+            binoc->pasegaHeld = 0;
+        }
+        binoc->mode = -1;
+        break;
+    }
+    if (paseg && binoc->pjt->Slot94() == 0)
+        paseg = 0;
+    ApplyAsegToHandle(paseg, binoc->pjt, 1, &binoc->pasega, 0.0f, 1.0f);
+}
 
 /* the camera manager's binocular settings, read by UpdateBinoc only: a local view of B_002DDF40 */
 

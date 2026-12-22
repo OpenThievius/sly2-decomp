@@ -8,10 +8,11 @@
 struct ROGWINDOW {
     /* 0x00 */ s32 width;
     /* 0x04 */ s32 height;
-    u8 unknown_0x8[0x8];
-    /* 0x10 */ s32 originX;
-    /* 0x14 */ s32 originY;
-    u8 unknown_0x18[0x8];
+    /* 0x08 */ u64 tex0;        /* the GS TEX0 value of the window's render target */
+    /* 0x10 */ s32 cqwTarget;   /* the packet that clears the target and draws into it */
+    /* 0x14 */ QW *aqwTarget;
+    /* 0x18 */ s32 cqwTexture;  /* the packet that selects the target as the texture */
+    /* 0x1C */ QW *aqwTexture;
     /* 0x20 */ void *pcamobj;
     u8 unknown_0x24[0x4];
 };

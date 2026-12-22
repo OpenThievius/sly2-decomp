@@ -194,19 +194,19 @@ extern char B_002DEB30[];
 
 extern "C" void bevy_camera_follow_activity(char *, int, STEPGUARD *);
 
-extern "C" int SpewPrizes(struct RIGOBJ *, int);
+extern "C" LO *SpewPrizes(PrizeSpewer *, int);
 
 extern "C" void func_001F17F8_1F1E20(STEPGUARD *, int);
 
 extern "C" void func_001F1CF8_1F1E20(STEPGUARD *);
 
-int func_001F1E20(STEPGUARD *s)
+LO *func_001F1E20(STEPGUARD *s)
 {
     int index = s->iguardactCur;
     if (index >= s->cguardact)
         return 0;
     bevy_camera_follow_activity(B_002DEB30, 0x19, s);
-    int result = SpewPrizes(s->prig, (&s->aguardact[0] + s->iguardactCur)->unkC);
+    LO *result = SpewPrizes(s->prig, (&s->aguardact[0] + s->iguardactCur)->unkC);
     func_001F17F8_1F1E20(s, -1);
     s->iguardactCur = s->iguardactCur + 1;
     func_001F1CF8_1F1E20(s);

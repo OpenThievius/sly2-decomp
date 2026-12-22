@@ -90,7 +90,8 @@ original assembly as finished apart from the exact C:
   `mmi` or `vu0` stay hand-written blockers: syscall stubs are libkernel assembly.
 - Since 2026-11-30 the `gp` kind is **final no more**: a function that uses `$gp` as an ordinary register (Sony's ChangeGP) is inline kind, written
   with the `$gp` helpers of `include/ps2inline.h` (`SwapGlobalPointer`, `ReadGlobalPointer`, `WriteGlobalPointer`). 15 functions moved, 13 of kind
-  `gp` and the two `$gp` functions of kind `system` (`func_0023B028`, `func_00239F28`); `func_00237B90` and `func_00242E48` (more than 10% special) stay.
+  `gp` and the two `$gp` functions of kind `system` (`func_0023B028`, `func_00239F28`); `func_00237B90` and `func_00242E48` (more than 10% special) stayed until the cutoff was
+  dropped on 2026-12-22 (both matched since, with Sony's gcc).
 - 2026-11-30, a classifier fix, not a new rule: the helper-covered test of 2026-11-29 could never match `SqrtX` (`vsqrt; vwaitq; vaddq.x`) or
   `ScaleByReciprocalX` (`vdiv; vwaitq; vmulq.xyzw`). Retail's splat writes `vsqrt` as a `.word` with its mnemonic in a comment, which the stream
   skipped, and the stream drops `vwaitq` while the helper sequences kept it. `mnemonics_of` now reads those `.word` lines (the 3-operand `mult`

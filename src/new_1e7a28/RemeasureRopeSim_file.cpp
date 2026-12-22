@@ -9,6 +9,7 @@
 #include "m2c_macros.h"
 #include "include_asm.h"
 #include "so.h"
+#include "xf.h"
 #include "glob.h"
 #include "matrix3q.h"
 #include "ps2inline.h"
@@ -62,8 +63,6 @@ void RemeasureRopeSim(struct ROPESIM *sim) {
 }
 }
 
-INCLUDE_ASM(0X1E9858);
-
 /* one piece of a rope's mesh (0x20 bytes): the vertices it draws and, for each, its offset from the curve (xyz) with the curve parameter it
    hangs at (w). InitFragile_file.cpp's FRAGMENTGEOM is the same record, whose last pointer that class uses for its frames */
 struct FRAGMENTGEOM {
@@ -81,15 +80,82 @@ struct CRVSO_1E9AC0 : SO {
     /* 0x150 */ CRV *pcrv;
 };
 
+extern XF D_002C44F0; /* the identity transform */
+
+extern "C" void PostSoLoad(SO *);
+
+extern "C" MATRIX3Q *PmatLoWorld(LO *);
+
+extern "C" void func_0016EF00(GLOBSET *, int);
+
+extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
+
+extern "C" void FindCrvClosestPointAll(CRV *, QW, struct CONSTR *, QW *, QW *, float *, float *);
+
+extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
+
+// Allocates cb bytes on the software heap, 16-byte aligned.
+static inline void *PvAllocSw(int cb)
+{
+    ALLOCREQ request;
+    request.cb = cb;
+    request.cbAlign = 0x10;
+    return PvAllocSwImpl__Fi(&request);
+}
+
+/* the transpose of mat, lane w zero, into out */
+static inline void TransposeMatrix3(MATRIX3Q *out, const MATRIX3Q &mat)
+{
+    QW lowXy, highXy, lowZ, highZ;
+    InterleaveRows3(mat.row[0], mat.row[1], mat.row[2], &lowXy, &highXy, &lowZ, &highZ);
+    JoinColumns3(lowXy, highXy, lowZ, highZ, &out->row[0], &out->row[1], &out->row[2]);
+}
+
+/* takes every vertex out of its glob and hangs it on the curve: its offset from the closest point, in the frame whose y axis is the curve's
+   tangent, and the curve parameter of that point */
+extern "C" void func_001E9858(CRVSO_1E9AC0 *pso)
+{
+    PostSoLoad(pso);
+    if (pso->pcrv == 0 || pso->pfragmentFirst == 0)
+        return;
+    QW up = PmatLoWorld(pso)->row[2];
+    for (FRAGMENTNODE *pnode = pso->pfragmentFirst; pnode != 0; pnode = pnode->next) {
+        int iglob = pnode->pglob - pso->globset.aglob;
+        GLOBENTRY *pglobi = &pso->globset.aglobi[iglob];
+        XF *pxf = pglobi->pxf;
+        pglobi->pxf = &D_002C44F0;
+        func_0016EF00(&pso->globset, iglob);
+        for (int igeom = 0; igeom < pnode->cgeom; igeom++) {
+            FRAGMENTGEOM *pgeom = &pnode->ageom[igeom];
+            QW avertex[128];
+            CopyAb__FPvT0Ui(avertex, pgeom->avertex, pgeom->cvertex * sizeof(QW));
+            VECTOR *poffset = (VECTOR *)PvAllocSw(pgeom->cvertex * sizeof(VECTOR));
+            pgeom->aoffset = poffset;
+            for (int ivertex = 0; ivertex < pgeom->cvertex; ivertex++) {
+                VECTOR posClosest;
+                VECTOR tangent;
+                float u;
+                MATRIX3Q mat;
+                const MATRIX4 &matWorld = pxf->matWorld;
+                QW pos = TransformPoint(avertex[ivertex], matWorld.row[0], matWorld.row[1], matWorld.row[2], matWorld.row[3]);
+                FindCrvClosestPointAll(pso->pcrv, pos, 0, (QW *)&posClosest, (QW *)&tangent, &u, 0);
+                mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(*(QW *)&tangent, up);
+                MATRIX3Q transposed;
+                TransposeMatrix3(&transposed, mat);
+                MATRIX3Q inverse = transposed;
+                *(QW *)poffset = TransformVector(VectorSub(pos, *(QW *)&posClosest), inverse.row[0], inverse.row[1], inverse.row[2]);
+                poffset->w = u;
+                poffset++;
+            }
+        }
+    }
+}
+
 extern "C" void func_001F3C70(SO *);
 
 extern "C" float UMaxCrv(CRV *);
 
-extern "C" MATRIX3Q *PmatLoWorld(LO *);
-
 extern "C" void EvaluateCrvFromU(CRV *, float, VECTOR *, VECTOR *);
-
-extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 
 /* places every vertex at its offset from the curve, in the frame whose y axis is the curve's tangent */
 extern "C" void func_001E9AC0(CRVSO_1E9AC0 *pso)

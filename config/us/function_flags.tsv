@@ -14,3 +14,10 @@ address	flags	note
 0x228B48	-mvu0-use-vf0-vf7	whole file break-mat/InitBrk_file.cpp: its one flag set (proved with 0X228E50)
 0x1821C0	-mvu0-use-vf0-vf7	6 words off without it: loop hoist threshold (wave M 2026-12-22)
 0x118668	-mvu0-use-vf0-vf7	0 only with it: loop hoist threshold (wave M 2026-12-22)
+0x13A1E8	-mvu0-use-vf0-vf7	whole file blip-light/blip_light_13a1e8.cpp: its one flag set
+0x17C6D0	-mvu0-use-vf0-vf7	49 to 0: loop hoist threshold (wave O 2026-12-22)
+0x180668	-mvu0-use-vf0-vf7	0 only with it: loop hoist threshold (wave O 2026-12-22)
+0x1C2EF0	-mvu0-use-vf0-vf7	0 only with it: loop hoist threshold (wave O 2026-12-22)
+0x1C2D70	-mvu0-use-vf0-vf7	whole file new_1c0920/RenderPrizeSpewer_file.cpp: its one flag set (proved with 0X1C2EF0)
+0x1C6FD8	-mvu0-use-vf0-vf7	449 to 3: loop hoist threshold, near miss (wave O 2026-12-22)
+0x225300	-mvu0-use-vf0-vf15	146 to 7: near miss (wave O 2026-12-22)

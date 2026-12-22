@@ -4,7 +4,7 @@
 #include "so.h"
 #include "xp.h"
 extern "C" {
-float AdjustStepXpVelocity(void *, XP *, int);
+void AdjustStepXpVelocity(void *, XP *, int);
 QW PosLoWorld(void *);
 }
 extern "C" void AdjustSlyXpVelocity(void *pjt, XP *pxp, int ixpd)

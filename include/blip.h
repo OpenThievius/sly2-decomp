@@ -5,6 +5,7 @@
 #define SLY2_BLIP_H
 #include "sw.h"
 #include "emitter.h"
+#include "clq.h"
 
 struct BLIPG : LO {
     u8 unknown_0x50[0x90];
@@ -13,18 +14,15 @@ struct BLIPG : LO {
     /* 0xF0 */ QW center;       /* ProjectBlipgTransformAccel stores the average of the active bounds here */
     /* 0x100 */ f32 radius;     /* ProjectBlipgTransformAccel stores the computed group radius here */
     u8 unknown_0x104[0xC];
-    /* 0x110 */ f32 clqSize[3]; /* SetBlipgEmitb scales the emit block's size curve here. */
+    /* 0x110 */ CLQ clqSize;    /* SetBlipgEmitb scales the emit block's size curve here. */
     u8 unknown_0x11C[4];
     /* 0x120 */ f32 radiusBase; /* ProjectBlipgTransformAccel adds it to the computed radius */
     u8 unknown_0x124[0xC];
-    /* 0x130 */ f32 clqRate[3]; /* SetBlipgEmitb scales the emit block's rate curve here. */
+    /* 0x130 */ CLQ clqRate;    /* SetBlipgEmitb scales the emit block's rate curve here. */
     u8 unknown_0x13C[4];
-    /* 0x140 */ u32 field_0x140;
-    /* 0x144 */ f32 field_0x144; /* SetBlipgEmitb stores the shader frame rate here. */
-    u8 unknown_0x148[8];
-    /* 0x150 */ s32 field_0x150;
-    /* 0x154 */ f32 field_0x154;
-    /* 0x158 */ s32 field_0x158;
+    /* 0x140 */ CLQ clqFrame;    /* SetBlipgEmitb: the shader frame over a particle's life, frames per second in g1 */
+    u8 unknown_0x14C[4];
+    /* 0x150 */ CLQ clqLife;     /* SetBlipgEmitb: 0, 1 / duration, 0 */
     u8 unknown_0x15C[4];
     /* 0x160 */ s32 mode;       /* PblipNew: a blip of a group in mode 2 gets sprite data */
     u8 unknown_0x164[0xC];

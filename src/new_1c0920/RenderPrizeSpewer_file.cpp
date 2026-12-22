@@ -7,7 +7,13 @@
 #include "prizespewer.h"
 #include "xf.h"
 #include "gadgetobj.h"
-#include "include_asm.h"
+#include "lo.h"
+#include "dprize.h"
+#include "lm.h"
+#include "matrix3q.h"
+#include "ps2inline.h"
+#include "sw.h"
+#include "vu0inline.h"
 
 extern "C" {
 void func_001A5EE8(void *ploPrize, MATRIX4 *pmat, f32 scale, f32 alpha);
@@ -67,7 +73,105 @@ int SetPrizeSpewerObject(PrizeSpewer *pso, void *pobject, int idLoot, int oidSpa
     return 3;
 }
 
-INCLUDE_ASM(0X1C2EF0);
+extern SW B_003DD490;
+
+extern "C" QW g_2a2da0;
+
+extern "C" QW g_2a2dc0;
+
+extern "C" LM D_FLT_002C0CE0;   /* the time a prize flies */
+
+extern "C" float D_FLT_002C0CE8; /* between two prizes' starts */
+
+extern "C" float D_FLT_002C0CEC; /* between two prizes' ends */
+
+extern "C" LM D_FLT_002C0CF0;   /* the angle a prize lands at, from the line to the player */
+
+extern "C" LM D_FLT_002C0CF8;   /* and its distance from the player */
+
+extern "C" QW D_002C0D60;       /* the prizes' gravity */
+
+extern "C" PO *PpoSwFocusBase(SW *);
+
+extern "C" QW PosLoWorld(void *);
+
+extern "C" float GRandInRange(float, float);
+
+extern "C" QW SetVectorCylind__FP6VECTORfff(float rad, float sXY, float sZ);
+
+extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
+
+extern "C" QW VelBallistic(QW position, QW target, QW gravity, float time);
+
+extern "C" void func_001C6BD0(DPRIZE *pdprize, QW pos, QW vel, float dtDelay, float dtLife);
+
+void ClearPrizeSpewer(PrizeSpewer *);
+
+/* a random value in a range */
+// steer-ok: retail reads both ends through the range's address; GRandInRange on the two fields directly scores 95
+static inline float GRandInLm(LM *plm)
+{
+    return GRandInRange(plm->gMin, plm->gMax);
+}
+
+/* the unit vector of `vector`, or the fallback when it is shorter than 0.0001 */
+static inline QW NormalizeOrFallback(QW vector, QW fallback)
+{
+    QW length = SqrtX(SquaredLength(vector));
+    if (LaneX(length) < 0.0001f)
+        return fallback;
+    return ScaleByReciprocalX(vector, length);
+}
+
+/* the part of `vector` across `normal` */
+static inline QW RemoveComponent(QW vector, QW normal)
+{
+    return VectorSub(vector, VectorScaleX(normal, DotProduct(vector, normal)));
+}
+
+/* Throws cprize prizes from the spewer's spot to the ground around the player: the first is the object the spewer holds, the others are leased
+   from its template. Returns the first one thrown */
+extern "C" LO *SpewPrizes(PrizeSpewer *pspewer, int cprize)
+{
+    LO *ploFirst = 0;
+    for (int iprize = 0; iprize < cprize; iprize++) {
+        LO *plo;
+        if (iprize == 0) {
+            plo = (LO *)pspewer->ploPrize;
+        } else {
+            plo = (LO *)PloLeaseCloneObject(pspewer->ploTemplate, 0);
+            if (plo && FIsBasicDerivedFrom(plo, 0x5A))
+                ((DPRIZE *)plo)->SetDprizes(2);
+        }
+        if (!plo)
+            break;
+        if (!ploFirst)
+            ploFirst = plo;
+        QW posStart = pspewer->pxf->matWorld.row[3];
+        QW posPlayer = PosLoWorld(PpoSwFocusBase(&B_003DD490));
+        float rad = GRandInLm(&D_FLT_002C0CF0);
+        QW offset = SetVectorCylind__FP6VECTORfff(rad, GRandInLm(&D_FLT_002C0CF8), -75.0f);
+        MATRIX3Q mat;
+        mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(NormalizeOrFallback(RemoveComponent(VectorSub(posPlayer, posStart), g_2a2dc0), g_2a2da0),
+                                                          g_2a2dc0);
+        QW posEnd = VectorAdd(posPlayer, TransformVector(offset, mat.row[0], mat.row[1], mat.row[2]));
+        QW velocity = VelBallistic(posStart, posEnd, D_002C0D60, GRandInLm(&D_FLT_002C0CE0));
+        if (FIsBasicDerivedFrom(plo, 0x5A)) {
+            float dtLife;
+            if (FIsBasicDerivedFrom(plo, 0x5B) || FIsBasicDerivedFrom(plo, 0x5D))
+                dtLife = iprize * D_FLT_002C0CEC;
+            else
+                dtLife = 3.402823466e+38f;
+            func_001C6BD0((DPRIZE *)plo, pspewer->pxf->matWorld.row[3], velocity, iprize * D_FLT_002C0CE8, dtLife);
+        } else {
+            plo->Add();
+            plo->SetPosMatFromXf(pspewer->pxf);
+            plo->Slot35(velocity);
+        }
+    }
+    ClearPrizeSpewer(pspewer);
+    return ploFirst;
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */

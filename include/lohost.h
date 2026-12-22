@@ -55,7 +55,7 @@ LOHOST_ALIAS(void, func_001A6130, void *, QW);
 LOHOST_ALIAS(void, func_001A6148, void *, QW);
 LOHOST_ALIAS(void, bevy_world_loads_b5_apply_xform, void *, void *);
 LOHOST_ALIAS(void, SetLoPosMatFromLo, void *, void *);
-LOHOST_ALIAS(void, SetLoPosMatFromXf, void *);
+LOHOST_ALIAS(void, SetLoPosMatFromXf, void *, void *);
 LOHOST_ALIAS(void, CloneLoVirtual, void *, void *);
 LOHOST_ALIAS(void, CLo_Clone, void *, void *);
 LOHOST_ALIAS(void, func_001A6C48, void *, float);
@@ -114,7 +114,7 @@ LOHOST_ALIAS(void, func_001A5ED8, void *);
     virtual void Slot36(QW vec) { host_lo_func_001A6148(this, vec); }                                                    \
     virtual void Slot37(void *pmat) { host_lo_bevy_world_loads_b5_apply_xform(this, pmat); }                             \
     virtual void SetPosMatFromLo(LO *plo) { host_lo_SetLoPosMatFromLo(this, plo); }                                      \
-    virtual void SetPosMatFromXf() { host_lo_SetLoPosMatFromXf(this); }                                                  \
+    virtual void SetPosMatFromXf(XF *pxf) { host_lo_SetLoPosMatFromXf(this, pxf); }                                             \
     virtual void CloneVirtual(LO *ploSource) { host_lo_CloneLoVirtual(this, ploSource); }                                \
     virtual void Slot41(SO *psoSource) { host_lo_CLo_Clone(this, psoSource); }                                           \
     virtual void Slot42(float value) { host_lo_func_001A6C48(this, value); }                                             \

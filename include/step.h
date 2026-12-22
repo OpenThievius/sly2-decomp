@@ -72,7 +72,8 @@ struct STEP : PO {
                                               for a guard (OnGuardAdd, UpdateGuard) and for the player (UpdateJt, func_00141928) */
     /* 0x294 */ void *pcrv; /* func_0017C550, GoalGoto_SetState */
     /* 0x298 */ s32 fInvulnerable; /* FIsGuardInvulnerable (a guard) and ZapFInvulnerable (the JT) return true while it is set (two readers) */
-    u8 unknown_0x29C[0x24];
+    /* 0x29C */ s32 fNoDamage; /* ZapTakeDamage: a hit takes no health while it is set (one reader) */
+    u8 unknown_0x2A0[0x20];
     struct GOALSTACK *pgoalstack() { return &goalstack; }
 };
 

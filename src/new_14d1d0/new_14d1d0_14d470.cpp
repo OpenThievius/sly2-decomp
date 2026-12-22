@@ -19,6 +19,8 @@
 #include "matrix3q.h"
 #include "alloc.h"
 #include "geom.h"
+#include "clq.h"
+#include "vu.h"
 
 extern "C" {
 void func_0014D470(void) {
@@ -278,7 +280,125 @@ void RecalcCmFrustrum(CM *pcm)
     UpdateCmMat4(pcm);
 }
 
-INCLUDE_ASM(0X14DC58);
+extern "C" float D_002BD850;
+
+extern "C" float D_002BD854;
+
+extern "C" CLQ D_002BD860;
+
+extern "C" QW D_002BD870;
+
+extern "C" QW D_002BD880;
+
+extern "C" QW D_002BD890;
+
+extern "C" QW D_002BD8A0;
+
+extern "C" QW D_002A2DE0;
+
+extern "C" LM g_2bbb60;
+
+extern "C" float sinf(float);
+
+extern "C" MATRIX3Q LoadRotateMatrix(QW);
+
+extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
+
+extern "C" MATRIX4 __ml__FRC7MATRIX4T0(const MATRIX4 &, const MATRIX4 &);
+
+extern "C" void CombineEyeLookAtProj(const MATRIX4 *eye, const MATRIX4 *proj, MATRIX4 *out);
+
+extern "C" void BuildFrustrum(float x, float y, const MATRIX3Q *basis, VECTOR *planes);
+
+extern "C" void func_0014E078(CM *);
+
+void FInvertMatrix4(MATRIX4 *, MATRIX4 *);
+
+static inline float GEvaluateClq(CLQ *pclq, float g)
+{
+    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
+}
+
+static inline float GLimitLm(LM *plm, float g)
+{
+    float lo = plm->gMin;
+    float hi = plm->gMax;
+    if (g < lo)
+        return lo;
+    if (hi < g)
+        return hi;
+    return g;
+}
+
+static inline void BuildMatrix4(MATRIX4 *pmat, const MATRIX3Q *pmatRot, QW pos)
+{
+    __as__6VECTORG9VU_VECTOR(&pmat->row[3], pos);
+    pmat->row[0] = pmatRot->row[0];
+    pmat->row[1] = pmatRot->row[1];
+    pmat->row[2] = pmatRot->row[2];
+    pmat->mat[2][3] = 0.0f;
+    pmat->mat[1][3] = 0.0f;
+    pmat->mat[0][3] = 0.0f;
+    pmat->mat[3][3] = 1.0f;
+}
+
+void UpdateCmMat4(CM *pcm)
+{
+    float dt = g_2dded0.t - pcm->tJolt;
+    if (D_002BD850 < dt) {
+        CombineEyeLookAtProj(&pcm->mat, &pcm->matProj, &pcm->matClip);
+    } else {
+        float gEnvelope = GLimitLm(&g_2bbb60, GEvaluateClq(&D_002BD860, dt / D_002BD850));
+        QW shake = QuadFromFloat(sinf(dt * D_002BD854) * gEnvelope);
+        MATRIX4 mat;
+        {
+            MATRIX3Q matRot = LoadRotateMatrix(VectorScaleX(D_002BD880, VU_VALUE(shake).m_q));
+            BuildMatrix4(&mat, &matRot, VectorScaleX(D_002BD870, VU_VALUE(shake).m_q));
+        }
+        mat = __ml__FRC7MATRIX4T0(pcm->mat, mat);
+        VECTOR vecScale;
+        VECTOR vecCenter;
+        *(QW *)&vecScale = ScaleAddX(D_002A2DE0, D_002BD890, VU_VALUE(shake).m_q);
+        *(QW *)&vecCenter = VectorScaleX(D_002BD8A0, VU_VALUE(shake).m_q);
+        MATRIX4 matProj;
+        BuildSimpleProjectionMatrix(vecScale.x * 512.0f / (pcm->xScreenRange * 4096.0f), vecScale.y * 224.0f / (pcm->yScreenRange * 4096.0f),
+                                    vecCenter.x, vecCenter.y, pcm->sNearClip, pcm->sFarClip, &matProj);
+        CombineEyeLookAtProj(&mat, &matProj, &pcm->matClip);
+    }
+    FInvertMatrix4(&pcm->matClip, &pcm->matClipToWorld);
+    int i;
+    BuildFrustrum(pcm->xScreenRange, pcm->yScreenRange, (MATRIX3Q *)&pcm->mat, pcm->anormalFrustrum);
+    {
+        /* retail sets the pointers up in this order: planes 3, the rows, 2, 1, 0 */
+        const float *pg3 = &pcm->anormalFrustrum[3].x;
+        VECTOR *protated = pcm->anormalFrustrumTranspose;
+        const float *pg2 = &pcm->anormalFrustrum[2].x;
+        const float *pg1 = &pcm->anormalFrustrum[1].x;
+        const float *pg0 = &pcm->anormalFrustrum[0].x;
+        for (i = 0; i < 3; i++) {
+            protated->x = *pg0++;
+            protated->y = *pg1++;
+            protated->z = *pg2++;
+            protated->w = *pg3++;
+            protated++;
+        }
+    }
+    BuildFrustrum(pcm->xScreenRange * 7.93f, pcm->yScreenRange * 18.1f, (MATRIX3Q *)&pcm->mat, pcm->anormalFrustrumWide);
+    {
+        const float *pg0 = &pcm->anormalFrustrumWide[0].x;
+        const float *pg1 = &pcm->anormalFrustrumWide[1].x;
+        const float *pg2 = &pcm->anormalFrustrumWide[2].x;
+        const float *pg3 = &pcm->anormalFrustrumWide[3].x;
+        for (i = 0; i < 3; i++) {
+            VECTOR *protated = &pcm->anormalFrustrumWideTranspose[i];
+            protated->x = pg0[i];
+            protated->y = pg1[i];
+            protated->z = pg2[i];
+            protated->w = pg3[i];
+        }
+    }
+    func_0014E078(pcm);
+}
 
 extern "C" int func_0014E000(BSPZONE **ppregionFirst, BSPZONE **ppregionSecond)
 {
