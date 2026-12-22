@@ -4591,7 +4591,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1E9C30	EnsureCrvExcludedRanges	84	matched	new_1e7a28/RemeasureRopeSim_file.cpp	0				same	engine
 0x1E9C88	BuildCrvExcludedRanges	712	matched	new_1e7a28/RemeasureRopeSim_file.cpp	0				same	engine
 0x1E9F50	PobstacleFindAtPos	176	matched	new_1e7a28/RemeasureRopeSim_file.cpp	0				same	engine
-0x1EA000	UpdateCrvExcludedRanges	944	wall	new_1e7a28/UpdateCrvExcludedRanges.cpp	8			soft/tie		engine
+0x1EA000	UpdateCrvExcludedRanges	940	matched	new_1e7a28/RemeasureRopeSim_file.cpp	0				same	engine
 0x1EA3B0	PgFindCrvExcludedRange	92	matched	new_1e7a28/RemeasureRopeSim_file.cpp	0				identical	engine
 0x1EA410	CreateSharedSlotheaps_1ea410	308	matched	new_1e7a28/RemeasureRopeSim_file.cpp	0				same	engine
 0x1EA548	CreateSharedSlotheaps_1ea410_thunk	32	matched	new_1e7a28/RemeasureRopeSim_file.cpp	0				same	engine

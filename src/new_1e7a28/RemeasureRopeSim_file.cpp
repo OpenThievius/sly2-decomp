@@ -48,6 +48,8 @@ extern "C" void GetPathPosFromS(CRV *, float, VECTOR *, int);
 extern "C" PATHZONE *PpathzoneFindPos(QW, int);
 extern "C" int FPosInPathzone(PATHZONE *, QW, int);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
+extern "C" int func_001BD560(OBSTACLE *pobstacle, CRV *pcrv, float s, int fForward, VECTOR *pposHit, float *psHit);
+extern "C" int ClsgMergeAlsg(int, LSG *, int, LSG *, int, LSG *, int);
 
 extern "C" {
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
@@ -232,7 +234,94 @@ extern "C" void *PobstacleFindAtPos(QW pos)
     return 0;
 }
 
-INCLUDE_ASM(0X1EA000);
+extern "C" void UpdateCrvExcludedRanges(CRVEX *pex)
+{
+    VU_VECTOR pos;
+    LSG alsgFixed[16];
+    LSG alsg[16];
+    float sLo;
+    float sHi;
+    int ipathzone;
+
+    for (ipathzone = 0; ipathzone < pex->cpathzone; ipathzone++) {
+        if (pex->stamp < pex->appathzone[ipathzone]->stamp)
+            break;
+    }
+    if (ipathzone >= pex->cpathzone)
+        return;
+
+    RANGE *arange = pex->arange;
+    int crange = 0;
+    float sMin = SMinCrv(pex->pcrv);
+    float sMax = SMaxCrv(pex->pcrv);
+    RANGE *arangeFixed = pex->arangeFixed;
+    int crangeFixed = pex->crangeFixed;
+
+    for (float s = sMin; s < sMax; s += g_2c367c) {
+        GetPathPosFromS(pex->pcrv, s, &pos.v, 0);
+        OBSTACLE *pobstacle = (OBSTACLE *)PobstacleFindAtPos(pos.q);
+        if (pobstacle) {
+            int fClosed = pex->pcrv->closed;
+            pex->pcrv->closed = 0;
+            if (func_001BD560(pobstacle, pex->pcrv, s, 0, 0, &sLo) == 3)
+                sLo = sMin;
+            if (func_001BD560(pobstacle, pex->pcrv, s, 1, 0, &sHi) == 3)
+                sHi = sMax;
+            pex->pcrv->closed = fClosed;
+
+            RANGE *prange = arange + crange;
+            int fNew = 1;
+            while (arange < prange) {
+                RANGE *prangePrev = prange - 1;
+                if (prangePrev->hi < sLo)
+                    break;
+                prange = prangePrev;
+                if (prangePrev->lo < sLo) {
+                    fNew = 0;
+                    break;
+                }
+            }
+            int irange = prange - arange;
+            crange = irange + 1;
+            // retail keeps arange and prangeFirst in separate slots (0xC20 and 0xC1C); the test written in the if swaps them (8 words)
+            int fFull = (unsigned int)crange > 16;
+            if (fFull)
+                crange = irange;
+            if (fNew)
+                prange->lo = sLo;
+            prange->hi = sHi;
+            s = sHi;
+        }
+    }
+
+    for (int irange = 0; irange < crangeFixed; irange++) {
+        LSG *plsg = &alsgFixed[irange];
+        memset(plsg, 0, sizeof(LSG));
+        plsg->as[0] = arangeFixed[irange].lo;
+        plsg->as[1] = arangeFixed[irange].hi;
+    }
+    for (int irange = 0; irange < crange; irange++) {
+        LSG *plsg = &alsg[irange];
+        memset(plsg, 0, sizeof(LSG));
+        plsg->as[0] = arange[irange].lo;
+        plsg->as[1] = arange[irange].hi;
+    }
+
+    int crangeMerged = ClsgMergeAlsg(crange, alsg, crangeFixed, alsgFixed, 16, alsg, 0);
+    RANGE *prangeFirst = pex->arange;
+    for (int irange = 0; irange < crangeMerged; irange++) {
+        LSG *plsg = &alsg[irange];
+        arange[irange].lo = plsg->as[0];
+        arange[irange].hi = plsg->as[1];
+    }
+
+    if (crangeMerged >= 2 && pex->pcrv->closed && prangeFirst->lo == sMin && prangeFirst[crangeMerged - 1].hi == sMax) {
+        prangeFirst->lo = prangeFirst[crangeMerged - 1].lo - sMax;
+        prangeFirst[crangeMerged - 1].hi = prangeFirst->hi + sMax;
+    }
+    pex->crange = crangeMerged;
+    pex->stamp = ++B_003DD490.stamp;
+}
 
 extern "C" RANGE *PgFindCrvExcludedRange(CRVEX *crv, float s)
 {

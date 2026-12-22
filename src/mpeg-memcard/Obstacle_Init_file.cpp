@@ -510,11 +510,12 @@ extern "C" float SMaxCrv(CRV *);
 
 extern "C" int ClsgClipEdgeToObstacle_1BD560(OBSTACLE *, QW, QW, int, LSG_1BD560 *);
 
-int func_001BD560(OBSTACLE *pobs, CRV *pcrv, int fForward, VECTOR *pposHit, float *psHit, float s)
+int func_001BD560(OBSTACLE *pobs, CRV *pcrv, float sStart, int fForward, VECTOR *pposHit, float *psHit)
 {
     VECTOR posPrev;
     VECTOR pos;
     LSG_1BD560 alsg[2];
+    float s = sStart;
     GetPathPosFromS_1BD560(pcrv, s, &pos, 0);
     float ds = D_002C0AC0;
     if (!fForward)

@@ -4381,6 +4381,7 @@ us_address	name	other_address	pair	score	addresses
 0x1E9C30	EnsureCrvExcludedRanges	0X1EA3F0	same	0	ok
 0x1E9C88	BuildCrvExcludedRanges	0X1EA448	same	0	ok
 0x1E9F50	PobstacleFindAtPos	0X1EA710	same	0	ok
+0x1EA000	UpdateCrvExcludedRanges	0X1EA7C0	same	0	ok
 0x1EA3B0	PgFindCrvExcludedRange	0X1EAB70	identical	0	ok
 0x1EA410	CreateSharedSlotheaps_1ea410	0X1EABD0	same	0	ok
 0x1EA548	CreateSharedSlotheaps_1ea410_thunk	0X1EAD08	same	0	ok

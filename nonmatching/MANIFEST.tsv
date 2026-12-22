@@ -113,7 +113,6 @@ address	name	size	file	score
 0X1E5280	DetachSeqnodeObject	240	splice-ref-crv/DetachSeqnodeObject.cpp	18
 0X1E8008	SRandNearCrv	440	new_1e7a28/SRandNearCrv.cpp	51
 0X1E9858	func_001E9858	616	new_1e7a28/fun_001e9858.c	134
-0X1EA000	UpdateCrvExcludedRanges	944	new_1e7a28/UpdateCrvExcludedRanges.cpp	8
 0X1EEE00	GoalStack_Push	208	shdanim-sm/GoalStack_Push.cpp	9
 0X1EFAC0	CSm_LoadFromBrx	1544	sm/CSm_LoadFromBrx.cpp	39
 0X1F11A8	DtSmaReachState	424	sm-so/DtSmaReachState.cpp	16
