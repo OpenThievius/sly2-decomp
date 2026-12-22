@@ -28,6 +28,7 @@ extern SW B_003DD490;
 // Retail 0X195FB8 SetJmpBodyState (declarations the function needs before the rest of the file)
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "matrix3q.h"
 union VU_SCALE { QW q; VECTOR v; };
 #define F(base, type, offset) (*(type *)((char *)(base) + (offset)))
 struct JMP_ASEGS {
@@ -454,8 +455,6 @@ XP *PmqFirstOxaContact(OXA *self)
     }
     return 0;
 }
-
-
 
 union VU_VECTOR { QW q; VECTOR v; };
 
@@ -885,7 +884,63 @@ extern "C" int FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(JT *pjt, SOGEOMVIEW *
     return 1;
 }
 
-INCLUDE_ASM(0X1995D8);
+struct JMPBOX {
+    u8 unknown_0x0[0x108];
+    float xLow;      /* 0x108 */
+    float zLow;      /* 0x10C */
+    float zMid;      /* 0x110 */
+    float xHigh;     /* 0x114 */
+    float zHigh;     /* 0x118 */
+    float zTop;      /* 0x11C */
+};
+
+static inline void SetProbe(VECTOR *ppos, float x, float y, float z)
+{
+    ppos->x = x;
+    ppos->y = y;
+    ppos->z = z;
+}
+
+// steer-ok: the pointer argument is evaluated before the value, keeping retail's two copies of ppos
+static inline void SetProbe(VECTOR *ppos, QW position)
+{
+    *(QW *)ppos = position;
+}
+
+extern "C" void LoadRotateMatrixRad(MATRIX3Q *, float, QW);
+
+extern "C" void BuildJmpEdgeProbes(JMPBOX *pbox, MATRIX4 *pmat, int cpos, VECTOR *apos)
+{
+    MATRIX4 mat;
+    MATRIX3Q rot;
+    VECTOR *ppos = apos;
+    VECTOR *pprobe;
+    int i;
+
+    SetProbe(ppos++, pbox->xHigh, 0.0f, pbox->zTop);
+    SetProbe(ppos++, pbox->xHigh, 0.0f, pbox->zHigh);
+    SetProbe(ppos++, pbox->xLow, 0.0f, pbox->zMid);
+    pprobe = ppos++;
+    SetProbe(pprobe, pbox->xHigh, 0.0f, pbox->zTop);
+    float y = pprobe->y;
+    QW first = VectorFromFloats3(pbox->xLow, y, pbox->zMid);
+    mat.row[3] = first;
+    QW second = VectorFromFloats3(pbox->xLow, y, pbox->zLow);
+    mat.row[3] = second;
+    for (i = 8; i >= 0; i--) {
+        LoadRotateMatrixRad(&rot, (i - 4) * 0.2617994f, g_2a2dc0);
+        mat.row[0] = rot.row[0];
+        mat.row[1] = rot.row[1];
+        mat.row[2] = rot.row[2];
+        SetProbe(ppos++, TransformVector(first, rot.row[0], rot.row[1], rot.row[2]));
+        SetProbe(ppos++, TransformVector(second, mat.row[0], mat.row[1], mat.row[2]));
+    }
+    ppos = apos;
+    for (i = cpos - 1; i >= 0; i--) {
+        *(QW *)ppos = TransformPoint(*(QW *)ppos, pmat->row[0], pmat->row[1], pmat->row[2], pmat->row[3]);
+        ppos++;
+    }
+}
 
 INCLUDE_ASM(0X1997D8);
 

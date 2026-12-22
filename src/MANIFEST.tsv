@@ -2480,6 +2480,7 @@ address	name	size	file	whole_file	symbol	layer
 0X173398	func_00173398	48	unsorted/fun_00173398.cpp			game
 0X1733C8	AddSpawnerOffset	48	new_1715f0/AddSpawnerOffset.cpp			game
 0X1733F8	func_001733F8	396	new_1715f0/fun_001733f8.cpp			game
+0X173768	func_00173768	444	new_1715f0/fun_00173768.cpp			game
 0X173928	func_00173928	240	new_1715f0/fun_00173928.cpp			game
 0X173A18	PosSpawnerFocus	80	new_1715f0/PosSpawnerFocus.cpp			game
 0X173A68	func_00173A68	688	new_1715f0/fun_00173a68.cpp			game
@@ -2939,6 +2940,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1991A0	func_001991A0	248	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	func_001991A0	game
 0X199298	func_00199298	364	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	func_00199298	game
 0X199408	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	460	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	game
+0X1995D8	BuildJmpEdgeProbes	512	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	BuildJmpEdgeProbes	game
 0X19A400	FTimeJtJumpToTarget	160	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	FTimeJtJumpToTarget	game
 0X19A750	GetJmpLaunchVelocity	776	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	GetJmpLaunchVelocity	game
 0X19AA58	GMeasureJumpRail__FP3MJRf	96	new_1942f0/StartJmpDirectionAseg_file.cpp	new_1942f0/StartJmpDirectionAseg_file.cpp	GMeasureJumpRail__FP3MJRf	game
@@ -3975,6 +3977,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1DAEA8	FGadgetAcquired	144	game-stepguard/FGadgetAcquired.cpp			game
 0X1DAF38	SetGadgetAcquired	216	game-stepguard/SetGadgetAcquired.cpp			game
 0X1DB010	GadgetMenu_RefreshFlags	180	game-stepguard/GadgetMenu_RefreshFlags.cpp			game
+0X1DB0C8	GadgetMenu_SetDirection	708	game-stepguard/GadgetMenu_SetDirection.cpp			game
 0X1DB390	GadgetMenu_SelectGadget	252	game-stepguard/GadgetMenu_SelectGadget.cpp			game
 0X1DB490	GadgetMenu_Open	144	game-stepguard/GadgetMenu_Open.cpp			game
 0X1DB520	GadgetMenu_SetPage	648	game-stepguard/GadgetMenu_SetPage.cpp			game
@@ -4190,6 +4193,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1E5DB8	CloneCrv	60	splice-ref-crv/CloneCrv.cpp			engine
 0X1E5DF8	LoadCrvFromBrx	460	splice-ref-crv/LoadCrvFromBrx.cpp			engine
 0X1E5FC8	FillCrvcCache	440	splice-ref-crv/FillCrvcCache.cpp			engine
+0X1E6180	MeasureCrv	428	splice-ref-crv/MeasureCrv.cpp			engine
 0X1E6330	InvalidateCrvCache	16	splice-ref-crv/InvalidateCrvCache.c			engine
 0X1E6340	func_001E6340	124	splice-ref-crv/fun_001e6340.cpp			engine
 0X1E63C0	SFromCrvU	260	splice-ref-crv/SFromCrvU.cpp			engine

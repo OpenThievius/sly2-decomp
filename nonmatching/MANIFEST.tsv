@@ -98,7 +98,6 @@ address	name	size	file	score
 0X170E90	FindClosestScriptCmd	616	jsg-jt/FindClosestScriptCmd.cpp	2
 0X173588	FInScreenBox	136	new_1715f0/FInScreenBox.c	32
 0X173610	FFindSurfaceAlongUp	344	new_1715f0/FFindSurfaceAlongUp.cpp	15
-0X173768	func_00173768	448	new_1715f0/fun_00173768.c	117
 0X177F78	GoalFollowCrv_Steer	2688	new_1715f0/GoalFollowCrv_Steer.c	649
 0X178EE0	GoalFollowCrvAnim_Update	744	hide-puffer/GoalFollowCrvAnim_Update.c	191
 0X179898	GoalKnockDown_Activate	392	hide-puffer/GoalKnockDown_Activate.cpp	10
@@ -145,7 +144,6 @@ address	name	size	file	score
 0X194688	InsertTargetCandidate	952	new_1942f0/InsertTargetCandidate.cpp	82
 0X195368	EmitTargetSparkles	672	new_1942f0/EmitTargetSparkles.cpp	0
 0X196AA8	LimitJmpAccelByContacts	848	new_1942f0/LimitJmpAccelByContacts.c	219
-0X1995D8	BuildJmpEdgeProbes	512	jump/BuildJmpEdgeProbes.c	123
 0X1997D8	FCheckJtEdgeNormal__FP2JTP6VECTORT1	504	jump/FCheckJtEdgeNormal__FP2JTP6VECTORT1.cpp	39
 0X199D48	PxpFindJtBestEdge__FP2JTPiP6VECTOR	848	jump/PxpFindJtBestEdge__FP2JTPiP6VECTOR.cpp	43
 0X19A098	FJtStuck	872	jump/FJtStuck.c	205
@@ -220,13 +218,11 @@ address	name	size	file	score
 0X1D69F0	VelBallistic	160	vec-coin/VelBallistic.c	38
 0X1D6B00	LaunchSoAtTarget	1504	vec-coin/LaunchSoAtTarget.c	322
 0X1D8FF8	ApplyOptionsFromSave	648	splice-pair-jump/ApplyOptionsFromSave.cpp	19
-0X1DB0C8	GadgetMenu_SetDirection	712	game-stepguard/GadgetMenu_SetDirection.c	162
 0X1DDB08	StartNewGame	200	game-stepguard/StartNewGame.cpp	8
 0X1DE5D8	BuildLaserBeams	2008	game-stepguard/BuildLaserBeams.cpp	106
 0X1DF0A0	AddLaserCustomXps	448	game-stepguard/AddLaserCustomXps.c	103
 0X1DF908	AddLaserBeam	120	game-stepguard/AddLaserBeam.cpp	15
 0X1E5280	DetachSeqnodeObject	240	splice-ref-crv/DetachSeqnodeObject.cpp	18
-0X1E6180	MeasureCrv	432	splice-ref-crv/MeasureCrv.c	78
 0X1E67B8	EvaluateCrvFromU	488	splice-ref-crv/EvaluateCrvFromU.cpp	51
 0X1E69A0	GMeasureCrvU	144	splice-ref-crv/GMeasureCrvU.cpp	2
 0X1E7BB8	GetCrvBounds	472	new_1e7a28/GetCrvBounds.c	116
