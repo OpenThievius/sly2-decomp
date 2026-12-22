@@ -196,7 +196,7 @@ start	end	file
 0x227BB8	0x227FE8	new_2271f8/new_2271f8_227bb8.cpp
 0x227FE8	0x228B48	new_2271f8/PloFindSpawn_file.cpp
 0x228B48	0x229EF0	break-mat/InitBrk_file.cpp
-0x22A908	0x22B040	so-wr/so_wr_22a908.c
+0x22A908	0x22B040	so-wr/so_wr_22a908.cpp
 0x22B040	0x22B720	so-wr/so_wr_22b040.cpp
 0x22B720	0x22C818	so-wr/so_wr_22b720.cpp
 0x230710	0x231100	alo-lo/PredictXfTransform_file.cpp

@@ -33,7 +33,7 @@ struct RIPSUB {
 };
 
 struct RIP {
-    u8 unknown_0x0[0x4];
+    /* 0x00 */ s32 kind;            /* reader: FBounceRip (8: the rip carries its own bounce words from 0xF0) */
     /* 0x04 */ s32 cref;            /* readers: AddRipRef (++), ReleaseRip (--, frees at 0) */
     /* 0x08 */ struct RIPG *pripg;  /* reader: UpdateRip (its kind) */
     u8 unknown_0xC[0x8];
@@ -65,7 +65,8 @@ struct RIP {
     /* 0xA0 */ QW field_0xA0;       /* readers: InitDroplet (sets it from a constant), InitBublet (that constant scaled by -0.2) */
     u8 unknown_0xB0[0x14];
     /* 0xC4 */ f32 field_0xC4;      /* reader: InitBublet (sets it to -8.0) */
-    u8 unknown_0xC8[0x18];
+    u8 unknown_0xC8[0x8];
+    /* 0xD0 */ QW field_0xD0;       /* FBounceRip: the angular velocity (crossed with the contact arm, updated by the impulses) */
     /* 0xE0 */ struct SO *psoTouch; /* readers: UpdateRip (pphys, grfo, slot 73); InitRip sets it to its SO argument */
     u8 unknown_0xE4[0x4];
     /* 0xE8 */ struct RIPSUB *psub; /* readers: ReleaseRip (frees each), SubscribeRipObject (pushes one) */

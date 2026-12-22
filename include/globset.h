@@ -25,6 +25,17 @@ typedef struct SUBGLOB {
     /* 0x14 */ u32 field_0x14;     /* LoadGlobsetFromBrx (U32Read) */
 } SUBGLOB;
 
+/* the texture matrices a glob takes from a water-ripple object (GLOBENTRY::pviews): func_00169198 sends them after the glob's own */
+typedef struct GLOBVIEWS {
+    u8 unknown_0x0[0xC];
+    /* 0x0C */ void *pwr;          /* the object: its matrices at 0x6F0 and 0x7F0 are the ones UpdateWrMatrixes fills */
+    /* 0x10 */ s32 cmat;
+    /* 0x14 */ s32 fRelative;      /* send the first set, relative to the glob */
+    /* 0x18 */ s32 fPlain;         /* send the second set as it is */
+    u8 unknown_0x1C[0x4];
+    /* 0x20 */ s32 iqw;            /* the VU address of the first */
+} GLOBVIEWS;
+
 /* one glob's state, 0x28 bytes each (GLOBSET::aglobi): func_001F5FF8 looks one up by its oid; func_001F6978, func_001F69F8
    (ShowHideLoGlob) and func_001F6A68 clear or set flag 0x800 of grf and bit 50 of its geom's word 0x10 (GEOM::grf);
    LoadGlobsetFromBrx fills oid, pxf and that flag (its own view names the bits of grf) */
@@ -33,11 +44,13 @@ typedef struct GLOBENTRY {
     /* 0x4 */ struct XF *pxf;      /* LoadGlobsetFromBrx: what the owner's slot 51 (PxfFromRef) returns for the glob's shape id */
     /* 0x8 */ struct MATRIX4 *pmat; /* func_001681F8 multiplies it with the transform's world matrix when it is not null */
     /* 0xC */ s32 grf;             /* flag 0x800: LoadGlobsetFromBrx (from the stream), func_001F6978, func_001F69F8, func_001F6A68; flag 0x1000:
-                                      func_001681F8 takes the matrix from the glob's DMA chain */
+                                      func_001681F8 takes the matrix from the glob's DMA chain; bits 3 to 7: the render pass (func_00169198) */
     /* 0x10 */ void *pvDma;        /* the glob's DMA chain: CloneGlobset, func_001681F8 */
     /* 0x14 */ s32 field_0x14;     /* CloneGlobset; func_001681F8 sends it as the first word of the glob's packet */
-    u8 unknown_0x18[0xC];
-    /* 0x24 */ struct GEOM *pgeom; /* func_001F6978, func_001F69F8, func_001F6A68 */
+    /* 0x18 */ struct GLOBWEIGHT *aweight; /* the bones, GLOBREC::cweight of them: UploadGlobPoseMatrices (as GLOBINFO), func_00169198 */
+    /* 0x1C */ GLOBVIEWS *pviews;  /* func_00169198 */
+    u8 unknown_0x20[0x4];
+    /* 0x24 */ struct GEOM *pgeom; /* func_001F6978, func_001F69F8, func_001F6A68; func_001681F8 and func_00169198 read a world position there */
 } GLOBENTRY;
 
 typedef struct GLOBSET {

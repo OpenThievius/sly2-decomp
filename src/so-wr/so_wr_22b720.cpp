@@ -12,6 +12,8 @@
 #include "xf.h"
 #include "matrix3q.h"
 #include "vu0inline.h"
+#include "clq.h"
+#include "ps2inline.h"
 
 struct WARP {
     s32 kind;
@@ -87,7 +89,220 @@ void func_0022B7A0(WR *wr, SL *entry)
     entry->owner = wr;
 }
 
-INCLUDE_ASM(0X22B7D8);
+/* the part of a glob a bend group works on: its transform and, when it has one, a matrix applied after it */
+struct WRGLOB {
+    u8 unknown_0x0[0x4];
+    /* 0x4 */ XF *pxf;
+    /* 0x8 */ MATRIX4 *pdmat;
+};
+
+union VU_VECTOR { QW q; float v[4]; };
+
+/* a run of vertices of a bend group: their rest positions and, per warp id, the state vector of each */
+struct WRBSG {
+    /* 0x0 */ s32 cpos;
+    /* 0x4 */ QW *apos;
+    /* 0x8 */ VU_VECTOR *aavecState[4];
+    /* 0x18 */ WRBSG *pwrbsgNext;
+};
+
+/* a bend group, an entry of WR::list (0xB0 or more bytes, linked at 0xA0): how strongly the warps bend each vertex */
+struct WRBG {
+    /* 0x00 */ LO *plo;
+    /* 0x04 */ WRGLOB *pglob;
+    u8 unknown_0x8[0x28];
+    /* 0x30 */ s32 wek;           /* -1 full weight, 0 to 3 by distance, 4 to 6 by one axis */
+    /* 0x34 */ f32 gFirst;
+    /* 0x38 */ f32 uFirst;
+    /* 0x3C */ f32 gLast;
+    /* 0x40 */ f32 uLast;
+    /* 0x50 */ MATRIX4 mat;
+    /* 0x90 */ WRBSG *pwrbsgFirst;
+    u8 unknown_0x94[0xC];
+    /* 0xA0 */ WRBG *pwrbgNext;
+};
+
+extern "C" MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
+
+extern "C" void CopyAb__FPvT0Ui(void *, const void *, unsigned int);
+
+extern "C" QW ConvertAloPos(LO *, LO *, QW);
+
+extern "C" float RadNormalize__Ff(float);
+
+extern "C" void CalculateSinCos__FfPfT1(float, float *, float *);
+
+extern "C" QW g_2a2da0;
+
+extern "C" QW g_2a2db0;
+
+extern "C" QW g_2a2dc0;
+
+extern "C" QW g_2a2dd0;
+
+MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
+
+static inline float GMin(float a, float b) { return a < b ? a : b; }
+
+static inline float GMax(float a, float b) { return a > b ? a : b; }
+
+static inline void SetIdentity(MATRIX4 *pmat)
+{
+    memset(pmat, 0, sizeof(MATRIX4));
+    pmat->mat[3][3] = 1.0f;
+    pmat->mat[2][2] = 1.0f;
+    pmat->mat[1][1] = 1.0f;
+    pmat->mat[0][0] = 1.0f;
+}
+
+static inline float GEvaluateClq(CLQ *pclq, float g)
+{
+    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
+}
+
+static inline float GLimitLm(LM *plm, float g)
+{
+    float gMin = plm->gMin;
+    float gMax = plm->gMax;
+    if (g < gMin)
+        return gMin;
+    if (gMax < g)
+        return gMax;
+    return g;
+}
+
+static inline float LengthVector(QW v)
+{
+    return LaneX(SqrtX(SquaredLength(v)));
+}
+
+static inline QW NormalizeVector(QW v)
+{
+    return ScaleByReciprocalX(v, SqrtX(DotProduct(v, v)));
+}
+
+void UpdateWrStateVectors(WR *pwr)
+{
+    for (WRBG *pwrbg = *(WRBG **)pwr->list; pwrbg != 0; pwrbg = pwrbg->pwrbgNext) {
+        MATRIX4 mat;
+        CLQ clq;
+        LM lm;
+        QW posBend;
+        if (pwrbg->wek == -1) {
+            SetIdentity(&mat);
+            posBend = g_2a2dd0;
+        } else {
+            mat = pwrbg->mat;
+            lm.gMin = GMin(pwrbg->uFirst, pwrbg->uLast);
+            lm.gMax = GMax(pwrbg->uFirst, pwrbg->uLast);
+            clq.g1 = (pwrbg->uFirst - pwrbg->uLast) / (pwrbg->gFirst - pwrbg->gLast);
+            clq.g0 = pwrbg->uFirst - clq.g1 * pwrbg->gFirst;
+            clq.g2 = 0.0f;
+            switch (pwrbg->wek) {
+            case 4:
+                posBend = VectorScaleX(g_2a2da0, VectorHolderFromFloat((pwrbg->gFirst + pwrbg->gLast) * 0.5f).m_q);
+                break;
+            case 5:
+                posBend = VectorScaleX(g_2a2db0, VectorHolderFromFloat((pwrbg->gFirst + pwrbg->gLast) * 0.5f).m_q);
+                break;
+            case 6:
+                posBend = VectorScaleX(g_2a2dc0, VectorHolderFromFloat((pwrbg->gFirst + pwrbg->gLast) * 0.5f).m_q);
+                break;
+            default:
+                posBend = g_2a2dd0;
+                break;
+            }
+            MATRIX4 matInverse;
+            matInverse = InvertMatrix4Affine(&mat);
+            posBend = TransformPoint(posBend, matInverse.row[0], matInverse.row[1], matInverse.row[2], matInverse.row[3]);
+            if (pwrbg->pglob->pdmat != 0)
+                mat = pwrbg->mat * *pwrbg->pglob->pdmat;
+        }
+        for (WRBSG *pwrbsg = pwrbg->pwrbsgFirst; pwrbsg != 0; pwrbsg = pwrbsg->pwrbsgNext) {
+            QW apos[256];
+            float au[256];
+            CopyAb__FPvT0Ui(apos, pwrbsg->apos, pwrbsg->cpos * sizeof(QW));
+            QW *pposMax = &apos[pwrbsg->cpos];
+            QW *ppos;
+            float *pu;
+            for (ppos = apos, pu = au; ppos < pposMax; ppos++, pu++) {
+                VU_VECTOR pos;
+                float g;
+                pos.q = TransformPoint(*ppos, mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
+                switch (pwrbg->wek) {
+                case -1:
+                default:
+                    *pu = 1.0f;
+                    continue;
+                case 0:
+                    g = LengthVector(pos.q);
+                    break;
+                case 1:
+                    pos.v[2] = 0.0f;
+                    g = LengthVector(pos.q);
+                    break;
+                case 2:
+                    pos.v[1] = 0.0f;
+                    g = LengthVector(pos.q);
+                    break;
+                case 3:
+                    pos.v[0] = 0.0f;
+                    g = LengthVector(pos.q);
+                    break;
+                case 4:
+                    g = pos.v[0];
+                    break;
+                case 5:
+                    g = pos.v[1];
+                    break;
+                case 6:
+                    g = pos.v[2];
+                    break;
+                }
+                *pu = GLimitLm(&lm, GEvaluateClq(&clq, g));
+            }
+            MATRIX4 matWorld;
+            matWorld = pwrbg->pglob->pxf->matWorld;
+            if (pwrbg->pglob->pdmat != 0)
+                matWorld = matWorld * *pwrbg->pglob->pdmat;
+            QW posBendWorld = ConvertAloPos(pwrbg->plo, 0, posBend);
+            for (int iwre = 0; iwre < pwr->cwre; iwre++) {
+                WARP *pwre = &pwr->awarp[iwre];
+                VU_VECTOR *pvecState = pwrbsg->aavecState[pwre->id];
+                for (ppos = apos, pu = au; ppos < pposMax; ppos++, pvecState++, pu++) {
+                    VU_VECTOR pos;
+                    QW posVertex = TransformPoint(*ppos, matWorld.row[0], matWorld.row[1], matWorld.row[2], matWorld.row[3]);
+                    pos.q = VectorCopy(posVertex);
+                    int istate; // the warp's next free state word; indexing by constants scores 41 (circle) and 61 (bend)
+                    switch (pwre->kind) {
+                    case 0: {
+                        float gSin, gCos;
+                        istate = pwre->state;
+                        float uPos = LaneX(DotProduct(pos.q, NormalizeVector(pwre->pos)));
+                        float radPerUnit = pwre->frequency * 6.2831855f;
+                        float rad = uPos * radPerUnit;
+                        CalculateSinCos__FfPfT1(RadNormalize__Ff(rad), &gSin, &gCos);
+                        pvecState->v[istate++] = gCos * *pu;
+                        pvecState->v[istate++] = gSin * *pu;
+                        break;
+                    }
+                    case 1: {
+                        VU_VECTOR dpos;
+                        dpos.q = VectorSub(posVertex, posBendWorld);
+                        istate = 0;
+                        pvecState->v[istate++] = *pu * dpos.v[0];
+                        pvecState->v[istate++] = *pu * dpos.v[1];
+                        pvecState->v[istate++] = *pu * dpos.v[2];
+                        pvecState->v[istate++] = 1.0f;
+                        break;
+                    }
+                    }
+                }
+            }
+        }
+    }
+    pwr->fValuesChanged = 0;
+}
 
 INCLUDE_ASM(0X22BE00);
 

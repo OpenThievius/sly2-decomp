@@ -38,6 +38,14 @@ struct CRV {
     /* 0x17C */ struct ROPESIM *pattach; /* the rope simulation PattachCrv makes; CloneCrv drops it, func_001E6340 updates it */
 };
 
+#ifdef __cplusplus
+struct CRVEX;
+/* A curve with its excluded ranges: the class ends at 0x190, but the classes derived from CRV here still count from 0x180 */
+struct CRVRANGES : CRV {
+    /* 0x180 */ struct CRVEX *ranges; /* EnsureCrvExcludedRanges allocates it, BuildCrvExcludedRanges fills it; func_0017ECF0, func_00173F18 */
+};
+#endif
+
 #if defined(__mips__)
 typedef char check_CRV_crvk[((unsigned int)&((struct CRV *)0)->crvk == 0xE0) ? 1 : -1];
 typedef char check_CRV_ccv[((unsigned int)&((struct CRV *)0)->ccv == 0xE8) ? 1 : -1];

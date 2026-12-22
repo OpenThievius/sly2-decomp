@@ -71,6 +71,13 @@ static inline QW VectorScaleX(QW v, QW s)
     return scaled;
 }
 
+/* VectorScaleX with the vector taken by address (the VectorSubByReference kind: docs/contributing/exceptions.md), where retail loads
+   the vector at the use */
+static inline QW VectorScaleXByReference(const QW &v, QW s)
+{
+    return VectorScaleX(v, s);
+}
+
 /* vmul.xy: lanes x and y of `first` times those of `second`; lanes z and w of the result are not written. With SumXyInX and SqrtX it
    is the distance in the xy plane (FSeqnodeRecordDone, GoalGoto_Replan, func_00173A68, AdjustSlyNewXp) */
 static inline QW VectorMultiplyXy(QW first, QW second)
@@ -652,6 +659,11 @@ static inline QW VectorScaleX(QW v, QW s)
     for (index = 0; index < 4; index++)
         a.lane[index] = a.lane[index] * scale;
     return HostQuadFromVector(a);
+}
+
+static inline QW VectorScaleXByReference(const QW &v, QW s)
+{
+    return VectorScaleX(v, s);
 }
 
 /* lanes x and y of first times those of second; z and w are first's */

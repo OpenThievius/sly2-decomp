@@ -201,6 +201,9 @@ register ones with a few words left and a priority in their reason are the ones 
 
 What AGENTS.md allows and bans, in one place (the full list with reasons and dates is docs/contributing/exceptions.md):
 
+- **One-off rewrite pass** (maintainer, 2026-12-22): 60 walled and exhausted functions of kind soft or helper may be queued
+  without an unlocking finding, to be rewritten from the disassembly with shared types. It covers this pass only; the walled
+  rule of AGENTS.md is otherwise unchanged, and so is every rule on what counts as a match.
 - **No inline asm in functions**, no register pins, no empty `asm` with clobbers, no dummy operands, no `"memory"` clobber to order blocks.
   The one shared `Sqrt` helper (`sqrt.s`, early-clobber `=&f`) is the only asm.
 - **`volatile`** only on a hardware register at a fixed address (0x10000000 and up), through a pointer to a register block (a DMA channel's),

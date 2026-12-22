@@ -21,6 +21,7 @@
 #include "bislayout.h"
 #include "cm.h"
 #include "saa.h"
+#include "rtalo.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" SW B_003DD490;
@@ -551,7 +552,165 @@ extern "C" void UploadGlobPoseMatrices(void *pglobset, GLOBREC *pglob, GLOBINFO 
 
 INCLUDE_ASM(0X168638);
 
-INCLUDE_ASM(0X169198);
+/* the globset with the word after its known part (SO + 0xD0) */
+struct GLOBSETSHADE : GLOBSET {
+    /* 0x50 */ f32 alpha; /* the third shading value of every glob; UpdateZapPost reads the same word of SO as an alpha */
+};
+
+/* the matrices of a water-ripple object, where UpdateWrMatrixes writes them (WR_22C028 in so_wr_22b720.cpp) */
+struct WRMATRICES {
+    u8 unknown_0x0[0x6F0];
+    /* 0x6F0 */ MATRIX4 amatDpos[4];
+    /* 0x7F0 */ MATRIX4 amatDuv[4];
+};
+
+/* one entry of the frame's draw list (OnGameLoad__FP4GAME hands out the next) */
+struct DRAWREC {
+    /* 0x0 */ s32 ipass;
+    /* 0x4 */ union { f32 sort; u32 wSort; };
+    /* 0x8 */ u32 *ptag;
+    /* 0xC */ u32 dma;
+};
+
+MATRIX4 operator*(const MATRIX4 &matrixLeft, const MATRIX4 &matrixRight);
+
+extern "C" const MATRIX4 RO_002A2D30;
+
+extern "C" int FUpdatableSaa__FP3SAA_169198(SAA *);
+
+extern "C" void func_001A4AD8(void *, int, LIGHT **, LIGHTLIST *);
+
+extern "C" int func_001BEE10(RTALO *, int);
+
+extern "C" void CopyAb__FPvT0Ui_169198(void *, const void *, unsigned);
+
+extern "C" DRAWREC *OnGameLoad__FP4GAME_169198(void);
+
+extern "C" QW PosLoWorld(void *);
+
+static inline void AddTag(VIFS *pvifs, s32 low, s32 high)
+{
+    *pvifs->pllCur = (s64)low | ((s64)high << 32);
+    pvifs->pwCur += 4;
+}
+
+/* the quadwords after a command word */
+static inline void AddQuads(VIFS *pvifs, const void *pv, int cqw)
+{
+    pvifs->pwCur += 1;
+    CopyAw(pvifs->pwCur, (const u32 *)pv, cqw * 4);
+    pvifs->pwCur += cqw * 4;
+}
+
+/* an unpack command and its quadwords */
+static inline void AddUnpack(VIFS *pvifs, u32 command, const void *pv, int cqw)
+{
+    *pvifs->pwCur = command;
+    AddQuads(pvifs, pv, cqw);
+}
+
+extern "C" void func_00169198(GLOBSET *pglobset, RTALO *prtalo)
+{
+    LIGHTLIST lightlist;
+    LIGHTLIST *plightlist;
+    if (prtalo->clight != 0) {
+        memset(&lightlist, 0, sizeof(lightlist));
+        plightlist = &lightlist;
+        func_001A4AD8(&B_003DD490, prtalo->clight, prtalo->aplight, plightlist);
+    } else {
+        plightlist = 0;
+    }
+    for (int ipsaa = 0; ipsaa < pglobset->cpsaa; ipsaa++) {
+        SAA *psaa = pglobset->apsaa[ipsaa];
+        if (FUpdatableSaa__FP3SAA_169198(psaa))
+            psaa->Update();
+    }
+    for (int iglob = 0; iglob < pglobset->cglob; iglob++) {
+        GLOBREC *pglob = &pglobset->aglob[iglob];
+        GLOBENTRY *pglobi = &pglobset->aglobi[iglob];
+        if (pglobi->grf & 0x800)
+            continue;
+        if ((pglobi->grf & 7) == 2)
+            continue;
+        int ipass = func_001BEE10(prtalo, ((u32)pglobi->grf >> 3) & 0x1F);
+        if (ipass == -1)
+            continue;
+        MATRIX4 matGlob;
+        if (pglobi->grf & 0x1000) {
+            CopyAb__FPvT0Ui_169198(&matGlob, (u8 *)pglobi->pvDma + 0x14, sizeof(matGlob));
+        } else {
+            MATRIX4 matLocal;
+            LoadGlobMatrix(pglobi, &matLocal);
+            matGlob = matLocal;
+        }
+        QW dpos;
+        if (pglobi->pgeom) {
+            QW posCenter = *(QW *)pglobi->pgeom; /* a world position, as in func_001681F8 */
+            dpos = VectorSub(posCenter, PosLoWorld(prtalo));
+        } else {
+            VECTOR posLocal;
+            CopyAb__FPvT0Ui_169198(&posLocal, pglobset->asubglob[iglob].pos, 0xC);
+            dpos = TransformPoint(*(QW *)&posLocal, matGlob.row[0], matGlob.row[1], matGlob.row[2], matGlob.row[3]);
+        }
+        u32 *ptagFirst = g_2dea28.pwCur;
+        if (pglobi->grf & 0x100)
+            AddTag(&g_2dea28, plightlist->cqwBlocks | 0x40000000, (s32)plightlist->pstart);
+        u32 *ptagCnt = BeginTag(&g_2dea28);
+        if (pglobi->aweight) {
+            *g_2dea28.pwCur = 0x6C04C000;
+            AddQuads(&g_2dea28, &RO_002A2D30, 4);
+        } else {
+            *g_2dea28.pwCur = 0x6C04C000;
+            AddQuads(&g_2dea28, &matGlob, 4);
+        }
+        {
+            union { f32 g[4]; s32 n[4]; QW q; } shading;
+            shading.g[0] = 1.0f;
+            shading.g[1] = 1.0f;
+            shading.g[2] = ((GLOBSETSHADE *)pglobset)->alpha;
+            shading.n[3] = (pglobi->grf & 0x200) ? pglobset->selected : 0;
+            AddUnpack(&g_2dea28, 0x6C01C008, &shading, 1);
+            if (pglobi->aweight) {
+                for (int ibone = 0; ibone < pglob->cweight; ibone++) {
+                    GLOBWEIGHT *pbone = &pglobi->aweight[ibone];
+                    MATRIX4 matBone;
+                    if (pbone->pxf)
+                        matBone = pbone->pxf->matWorld * *(MATRIX4 *)pbone->bind;
+                    else
+                        matBone = *(MATRIX4 *)pbone->bind;
+                    AddUnpack(&g_2dea28, ((ibone << 2) + pglob->base) | 0x6C04C000, &matBone, 4);
+                }
+            }
+            GLOBVIEWS *pviews = pglobi->pviews;
+            if (pviews) {
+                MATRIX4 matInverse = InvertMatrix4Affine(&matGlob);
+                int iqw = pviews->iqw;
+                for (int imat = 0; imat < pviews->cmat; imat++) {
+                    if (pviews->fRelative) {
+                        MATRIX4 matRelative;
+                        matRelative = matInverse * ((WRMATRICES *)pviews->pwr)->amatDpos[imat];
+                        AddUnpack(&g_2dea28, iqw | 0x6C04C000, &matRelative, 4);
+                        iqw += 4;
+                    }
+                    if (pviews->fPlain) {
+                        AddUnpack(&g_2dea28, iqw | 0x6C04C000, &((WRMATRICES *)pviews->pwr)->amatDuv[imat], 4);
+                        iqw += 4;
+                    }
+                }
+            }
+        }
+        PadEnd(&g_2dea28);
+        EndTag(&g_2dea28, ptagCnt);
+        DRAWREC *prec = OnGameLoad__FP4GAME_169198();
+        prec->ipass = ipass;
+        if (pglobi->grf & 0x400)
+            prec->sort = pglob->f4;
+        else
+            StoreLaneXWordMoved(&prec->wSort, DotProduct(dpos, dpos));
+        prec->ptag = ptagFirst;
+        prec->dma = (u32)pglobi->pvDma;
+    }
+}
 
 extern "C" {
 typedef struct SORTKEY {

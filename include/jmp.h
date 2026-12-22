@@ -33,16 +33,19 @@ struct JMP {
     /* 0x0C */ JMPASEGA *pasega;
     u8 unknown_0x10[4];
     /* 0x14 */ f32 field_0x14;
-    u8 unknown_0x18[4];
+    /* 0x18 */ f32 tLaunch;   /* bevy_player_p18_gadget_glide_force: the clock time the quadratic D_002BF800 is measured from */
     /* 0x1C */ s32 state;     /* InitJmp sets -1 */
     /* 0x20 */ float tState;
     /* 0x24 */ s32 field_0x24;
     /* 0x28 */ s32 field_0x28;
     /* 0x2C */ s32 pending;
     /* 0x30 */ s32 fStarted;
-    u8 unknown_0x34[0xC];
+    /* 0x34 */ f32 gain;      /* bevy_player_p18_gadget_glide_force: the scale of the air force when kind is not 12 */
+    u8 unknown_0x38[0x40 - 0x38];
     /* 0x40 */ s32 field_0x40;
-    u8 unknown_0x44[0xC8 - 0x44];
+    u8 unknown_0x44[0xA0 - 0x44];
+    /* 0xA0 */ QW velWish;    /* bevy_player_p18_gadget_glide_force: turned into the frame the jump moves along */
+    u8 unknown_0xB0[0xC8 - 0xB0];
     /* 0xC8 */ struct GEOM *pgeomEdge; /* the shape whose edge the jump holds: UpdateJmpActive hands it to FCheckJtEdgeGrab */
     u8 unknown_0xCC[4];
     /* 0xD0 */ QW posEdge;
@@ -60,7 +63,10 @@ struct JMP {
     /* 0x134 */ void *apasegB[5]; /* StartJmpDirectionAseg; UpdateJmpBodyState applies entry 0 on its own */
     u8 unknown_0x148[0x164 - 0x148];
     /* 0x164 */ f32 field_0x164; /* InitJmp sets 1.0 */
-    u8 unknown_0x168[0x1D0 - 0x168];
+    u8 unknown_0x168[0x1C0 - 0x168];
+    /* 0x1C0 */ f32 dxGlide;  /* bevy_player_p18_gadget_glide_force, state 20: the local x speed to smooth toward */
+    /* 0x1C4 */ f32 dzGlide;  /* the same for z */
+    u8 unknown_0x1C8[0x1D0 - 0x1C8];
     /* 0x1D0 */ LANDING landing;
     u8 unknown_0x1DC[0x1F0 - 0x1DC];
     /* 0x1F0 */ ACTVAL *pactval;

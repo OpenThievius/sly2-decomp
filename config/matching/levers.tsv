@@ -71,3 +71,5 @@ index-used-after-loop	2026-12-22	retail strength-reduces a shift in a search loo
 one-statement-per-branch-sum	2026-12-22	result register and vf numbers differ after a shared add	write sv += min or max inside each branch	2044B0 to 0	yes
 destructor-at-each-exit	2026-12-22	loop.c places the loop exit block elsewhere	write the cleanup at each exit, not at one shared label	1911A8, part of 72 to 9	yes
 duplicate-tail-for-gcse-order	2026-12-22	two hoisted addresses swap registers	write the call and return tail out in the early branch too: cross-jumping merges them and the insertion order flips	1A19A0 5 to 0	no
+spill-swap-gcse-insn-count	2026-12-22	only two spill slots swapped	the PRE hash table size is (insns before gcse / 2) | 1: count them in the .gcse dump; shared holder helpers add two each without changing code	1D2E18 5 to 0	no
+siblings-inlines-first	2026-12-22	walled function inside a proved whole file	use the inlines of its matched siblings in that file before anything else	169198 156 to 2	no

@@ -32,6 +32,8 @@ extern SW B_003DD490;
 #include "vu0inline.h"
 #include "matrix3q.h"
 #include "alloc.h"
+#include "clq.h"
+#include "vu0class.h"
 union VU_SCALE { QW q; VECTOR v; };
 #define F(base, type, offset) (*(type *)((char *)(base) + (offset)))
 struct JMP_ASEGS {
@@ -489,7 +491,188 @@ done:
     }
 }
 
-INCLUDE_ASM(0X196DF8);
+struct SMP;
+
+extern "C" QW g_2a2da0;
+
+extern "C" QW g_2a2dc0;
+
+extern "C" QW g_2a2dd0;
+
+extern "C" LM g_2bbb60;
+
+extern "C" SMP D_002BF7A8;
+
+extern "C" SMP D_002BF7B8;
+
+extern "C" SMP D_002BF7C8;
+
+extern "C" float D_002BF7D4;
+
+extern "C" CLQ D_002BF7E0;
+
+extern "C" float D_002BF7F0;
+
+extern "C" float D_002BF7F4;
+
+extern "C" float D_002BF7F8;
+
+extern "C" CLQ D_002BF800;
+
+extern "C" float D_002BF810;
+
+extern "C" float D_002BF814;
+
+extern "C" QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
+
+extern "C" MATRIX3Q LoadRotateMatrix(QW);
+
+extern "C" MATRIX3Q LoadLookAtMatrix(QW);
+
+extern "C" MATRIX3Q *PmatLoWorld(void *);
+
+extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
+
+extern "C" QW LimitVectorLength__FP6VECTORfT0(QW, float);
+
+extern "C" void AddSoAcceleration(SO *, QW);
+
+extern "C" void AccelSoTowardPosSpring(SO *, QW, void *, QW, void *);
+
+extern "C" void LimitJmpAccelByContacts(JMP *, QW *);
+
+extern "C" void bevy_player_p18_gadget_glide_force(JMP *);
+
+static inline float Quadratic(CLQ *pclq, float u)
+{
+    return pclq->g0 + u * (pclq->g1 + u * pclq->g2);
+}
+
+static inline float GClampLm(LM *plm, float g)
+{
+    float lo = plm->gMin;
+    float hi = plm->gMax;
+    if (g < lo)
+        return lo;
+    if (hi < g)
+        return hi;
+    return g;
+}
+
+/* a vector times a float, and a vector plus another times a float: the float goes through a quadword on the stack */
+static inline QW VectorScale(QW vec, float g)
+{
+    VU_SCALE scale;
+    scale.q = VectorFromFloat(g);
+    return VectorScaleX(vec, scale.q);
+}
+
+// steer-ok: retail reads the added vector from memory at the use; by value the function scores 26
+static inline QW VectorScaleAdd(QW vec, const QW &vecAdd, float g)
+{
+    VU_SCALE scale;
+    scale.q = VectorFromFloat(g);
+    return ScaleAddX(vec, vecAdd, scale.q);
+}
+
+/* makes *pvec a unit vector, or *pvecDefault when it is too short; returns its length */
+static inline float NormalizeVector(QW *pvec, const QW *pvecDefault)
+{
+    QW vec = VectorFromQuad(*pvec);
+    QW length = SqrtX(DotProduct(vec, vec));
+    if (LaneXMoved(length) < 0.0001f)
+        *pvec = *pvecDefault;
+    else
+        *pvec = ScaleByReciprocalX(vec, length);
+    return LaneXMoved(length);
+}
+
+/* the world rotation of the jump's JT after it turns by `rotation` (an axis times an angle) */
+// steer-ok: two real calls and their product; the rotation held in a local of the function itself scores 10
+static inline MATRIX3Q TurnedHeading(JMP *pjmp, QW rotation)
+{
+    MATRIX3Q matStep = LoadRotateMatrix(rotation);
+    return TransformRows3(*PmatLoWorld(pjmp->pjt), matStep);
+}
+
+void bevy_player_p18_gadget_glide_force(JMP *pjmp)
+{
+    switch (pjmp->state) {
+    case 6: case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 21:
+        break;
+    case 20: {
+        VU_SCALE local;
+        QW velocity = pjmp->pjt->GetVelocityVec();
+        local.q = bevy_camera_follow_track_heading_weight(0, pjmp->pjt, velocity);
+        XF *pxf = pjmp->pjt->pxfAngular;
+        QW omega = VectorScaleAdd(pxf->vel, pxf->accelQ, g_2dded0.dt);
+        QW rotation;
+        {
+            VU_SCALE scale;
+            scale.q = VectorFromFloat(g_2dded0.dt * 0.5f);
+            rotation = VectorScaleX(VectorAdd(pxf->vel, omega), scale.q);
+        }
+        MATRIX3Q matNext = TurnedHeading(pjmp, rotation);
+        local.v.x = GSmooth__FfffP3SMPPf(local.v.x, pjmp->dxGlide, g_2dded0.dt, &D_002BF7A8, 0);
+        local.v.y = GSmooth__FfffP3SMPPf(local.v.y, 0.0f, g_2dded0.dt, &D_002BF7B8, 0);
+        local.v.z = GSmooth__FfffP3SMPPf(local.v.z, pjmp->dzGlide, g_2dded0.dt, &D_002BF7C8, 0);
+        QW goal = TransformVector(local.q, matNext.row[0], matNext.row[1], matNext.row[2]);
+        QW accel = LimitVectorLength__FP6VECTORfT0(ScaleByReciprocalX(VectorSub(goal, velocity), VectorHolderFromMemory(g_2dded0.dt).m_q), D_002BF7D4); // retail: lw $s0,4($s0); qmtc2.ni $s0
+        if (LaneZInGeneralRegister(accel) < 0.0f) {
+            VU_SCALE flat;
+            flat.q = VectorFromFloats3(LaneX(accel), LaneYInGeneralRegister(accel), 0.0f);
+            accel = flat.q;
+        }
+        AddSoAcceleration(pjmp->pjt, accel);
+        break;
+    }
+    case 22: {
+        JT *pjt = pjmp->pjt;
+        QW dv = VectorScale(pjt->velGoal, -1.0f);
+        dv = VectorScaleAdd(dv, pjt->pphys->dvGravity, -1.0f / D_002BF7E0.g1);
+        AccelSoTowardPosSpring(pjt, g_2a2dd0, 0, dv, &D_002BF7E0);
+        break;
+    }
+    default: {
+        VU_SCALE velocity;
+        velocity.q = pjmp->pjt->GetVelocityVec();
+        velocity.v.z = 0.0f;
+        float speed = NormalizeVector(&velocity.q, &g_2a2da0);
+        MATRIX3Q matLook;
+        matLook = LoadLookAtMatrix(velocity.q);
+        VU_SCALE local;
+        local.q = RowDots(matLook.row[0], matLook.row[1], matLook.row[2], pjmp->velWish);
+        float gain = 1.0f / g_2dded0.dt;
+        float gainForward, gainSide;
+        if (pjmp->state == 0 || pjmp->state == 2) {
+            gainForward = gainSide = gain;
+        } else {
+            gainForward = local.v.x < speed ? D_002BF7F4 : D_002BF7F0;
+            gainSide = D_002BF7F8;
+        }
+        VU_SCALE force;
+        force.v.x = gainForward * (local.v.x - speed);
+        force.v.y = gainSide * local.v.y;
+        force.v.z = 0.0f;
+        float scale;
+        if (pjmp->kind == 12)
+            scale = GClampLm(&g_2bbb60, Quadratic(&D_002BF800, g_2dded0.t - pjmp->tLaunch));
+        else
+            scale = pjmp->gain;
+        VU_SCALE accel;
+        force.q = VectorScale(force.q, scale);
+        accel.q = TransformVector(force.q, matLook.row[0], matLook.row[1], matLook.row[2]);
+        LimitJmpAccelByContacts(pjmp, &accel.q);
+        if (pjmp->state != 5) {
+            velocity.q = pjmp->pjt->GetVelocityVec();
+            if (velocity.v.z < D_002BF810)
+                accel.q = VectorScaleAdd(accel.q, g_2a2dc0, D_002BF814 * (velocity.v.z - D_002BF810));
+        }
+        AddSoAcceleration(pjmp->pjt, accel.q);
+        break;
+    }
+    }
+}
 
 /* what JT::field_0x1030 points at, as StartJmpDirectionAseg reads it: the start and end of the animation to apply */
 struct HANDLE { u8 unknown_0x0[0x1C]; float tStart; u8 unknown_0x20[0x40 - 0x20]; float tEnd; };
@@ -547,8 +730,6 @@ XP *PmqFirstOxaContact(OXA *self)
     }
     return 0;
 }
-
-union VU_VECTOR { QW q; VECTOR v; };
 
 /* a field of JT or its subclasses that no header declares (0xF5C: PLAYERJT reads a CRV * there, this file stores a JMPASEGA *; 0x1F18: one
    reader; 0x18C4: SLY::ploJtcs, which this file stores a JMPASEGA * into through a JT with no class test) */
@@ -640,9 +821,9 @@ extern "C" int GetJtPower(JT *);
 
 extern "C" void UpdateJmpBodyState(JMP *pjmp)
 {
-    VU_VECTOR posWorld;
-    VU_VECTOR vel;
-    VU_VECTOR posEdge;
+    VU_SCALE posWorld;
+    VU_SCALE vel;
+    VU_SCALE posEdge;
     VU_SCALE scale;
     int iEdge;
     int fGrab = 0;

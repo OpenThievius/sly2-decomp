@@ -3,7 +3,7 @@
 #include "mpeg.h"
 #include "ee.h"
 extern "C" {
-void func_0024B6E8(int);
+int func_0024B6E8(MPEGHANDLE *); /* returns 1, which nobody here reads */
 void func_0024F8D0(void);
 void func_0024F970(MPEGDEC *, int);
 void func_0024FA38(MPEGDEC *, const char *);
@@ -22,7 +22,7 @@ static inline int SyncDisplay(MPEGDEC *decoder)
     if (EE_REGISTER(volatile int, 0x1000B020) != 0 && (EE_REGISTER(volatile int, 0x10002010) & 0x4000) == 0) {
         for (;;) {
             if (EE_REGISTER(volatile int, 0x1000B420) == 0 && (EE_REGISTER(volatile int, 0x1000B400) & 0x100) == 0) {
-                func_0024B6E8(decoder->field_0x868);
+                func_0024B6E8(decoder->handle);
             }
             if (decoder->field_0x878 != 0) {
                 func_0024F8D0();

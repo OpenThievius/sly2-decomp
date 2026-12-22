@@ -15,6 +15,15 @@ struct BYTES12 {
     s32 second;
 };
 
+/* the packet func_001A4AD8 builds from an object's lights: where it starts and how many quadwords it has. Readers: func_00169198, which
+   clears 0x30 bytes of it first */
+struct LIGHTLIST {
+    u8 unknown_0x0[0x14];
+    /* 0x14 */ s32 cqwBlocks;
+    /* 0x18 */ u32 *pstart;
+    u8 unknown_0x1C[0x14];
+};
+
 struct LIGHT : LO {
     /* 0x50 */ XF *pxf;                  /* func_001A3460 (LIGHT's slot 17, after LO's): reads its generation (XF 0xA4) */
     u8 unknown_0x54[0x4C];

@@ -242,7 +242,7 @@ GOAL_CLASS(GOALIDLE, GOAL, GOALIDLE_FIELDS)
 /* One spot a GoalSearch looks at (0x20 bytes): its position goes to the follow goal's target. */
 struct SEARCHSPOT {
     /* 0x0 */ QW pos;
-    u8 unknown_0x10[0x10];
+    /* 0x10 */ QW posLook;       /* func_001728B0: the candidate the spot was made from */
 };
 
 /* 0xAB (171) GoalSearch, 0xE0 bytes: Init func_00171F58, Activate func_00171FA0, Deactivate func_00171FD0, Update func_00172018,

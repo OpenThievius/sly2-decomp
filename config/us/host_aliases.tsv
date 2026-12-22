@@ -61,6 +61,7 @@ address	symbol	base	class	arguments	unique
 0X11E208	SetVectorSphere__FP6VECTORfff	SetVectorSphere		P6VECTORfff	1
 0X11E2D8	GetNormalVectors__FP6VECTORN30	GetNormalVectors		P6VECTORN30	1
 0X11E4B0	RadBetweenVectors__FP6VECTORN20	RadBetweenVectors		P6VECTORN20	1
+0X11E630	FindClosestPointBetweenLines__FP6VECTORN30PfT4T0	FindClosestPointBetweenLines		P6VECTORN30PfT4T0	1
 0X11E7C8	FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0	FindClosestPointBetweenLineSegments		P6VECTORN40PfT0	1
 0X11E958	CalculateVectorPanTilt__FP6VECTORPfT1	CalculateVectorPanTilt		P6VECTORPfT1	1
 0X11E9F8	LimitVectorLength__FP6VECTORfT0	LimitVectorLength		P6VECTORfT0	1
@@ -368,6 +369,7 @@ address	symbol	base	class	arguments	unique
 0X1CE9C0	AddRipRef__FP3RIP	AddRipRef		P3RIP	1
 0X1CEA88	TouchRip__FP3RIPi	TouchRip		P3RIPi	1
 0X1CEAA8	ForceRipFade__FP3RIPf	ForceRipFade		P3RIPf	1
+0X1CEB08	FBounceRip__FP3RIPP2SOP6VECTORT2	FBounceRip		P3RIPP2SOP6VECTORT2	1
 0X1CEFC8	FIsZeroV__FP6VECTOR	FIsZeroV		P6VECTOR	1
 0X1CF010	FIsZeroW__FP6VECTOR	FIsZeroW		P6VECTOR	1
 0X1CF058	FIsZeroDv__FP6VECTOR	FIsZeroDv		P6VECTOR	1
@@ -521,6 +523,7 @@ address	symbol	base	class	arguments	unique
 0X2296C0	FreeSwXaList__FP2SWP2XA	FreeSwXaList		P2SWP2XA	1
 0X229710	AddSoXa__FP2SOP2XA	AddSoXa		P2SOP2XA	1
 0X229738	RemoveSoXa__FP2SOP2XA	RemoveSoXa		P2SOP2XA	1
+0X22B7D8	UpdateWrStateVectors__FP2WR	UpdateWrStateVectors		P2WR	1
 0X22BE08	UNoise__Fi	UNoise		i	0
 0X22BE60	UNoise__Ffff	UNoise		fff	0
 0X22BF40	UBias__Fff	UBias		ff	1

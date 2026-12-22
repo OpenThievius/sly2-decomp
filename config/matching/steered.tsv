@@ -3,5 +3,6 @@ file	function	reason
 src/dmas-dzg/InitDzg_file.cpp	?	the store-address copy gives retail's s7/s8 order; honest best 7
 src/new_1942f0/SetJmpState.cpp	?	loads the time before pjmp->pjt (RHS-first); honest best 2
 src/new_1942f0/SetJmpState.cpp	?	unset local, case 17 reads retail's register left from the launch velocity; honest best 2
+src/sdk/fun_0024c4b0.c	func_0024C4B0	the do-while(0) macro around the DMA start gives retail's register order; honest best 6
 src/sdk/sceIoctl.cpp	sceIoctl	retail keeps the test of an always-true local before WaitSema; honest best 33
 src/tn-rip/bevy_camera_looks_update.cpp	GRandInLm	the dead accel copy keeps cse2 from swapping pos and velocity; honest best 2

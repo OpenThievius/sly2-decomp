@@ -14,9 +14,10 @@
 #include "phys.h"
 #include "matrix3q.h"
 #include "step.h"
-#include "include_asm.h"
 #include "geom.h"
 #include "clock.h"
+#include "dzg.h"
+#include "vu.h"
 
 extern "C" void RecalcSwXpAll(SW *);
 
@@ -183,7 +184,180 @@ solve:
         SolveSwGroup(psw, grf, cso, apso, cxp, axp);
 }
 
-INCLUDE_ASM(0X1F9410);
+extern "C" void *CStackFrame_Construct(void *);
+
+extern "C" void CStackFrame_Destructor(void *, int);
+
+extern "C" DZG *InitDzg(DZG *pdzg, int cxp, int axp, int cso, int apso);
+
+extern "C" void AppendDzgDz__FP3DZGP2DZ(DZG *pdzg, DZ *pdz, XPARG *pxparg);
+
+extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *pdzg, int grf);
+
+extern "C" void SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf(DZG *pdzg, int grf);
+
+extern "C" void ApplyDzg(DZG *pdzg, float sdvMax, float sdwMax);
+
+extern "C" void ClearDzgSolution__FP3DZG(DZG *pdzg);
+
+extern "C" void RecalcSwXpPos(SW *psw, int cpxp, XP **apxp);
+
+extern "C" void RecalcSwXpMovement(SW *psw, int cpxp, XP **apxp);
+
+extern "C" float GRandInRange(float gMin, float gMax);
+
+extern "C" void SleepSo(SO *pso);
+
+extern "C" SW B_003DD490;
+
+struct CStackFrame {
+    char unknown_0x0[0x10];
+    CStackFrame() { CStackFrame_Construct(this); }
+    ~CStackFrame() { CStackFrame_Destructor(this, 2); }
+};
+
+/* how far a speed carries in a time step */
+// steer-ok: the arguments load dt before the speed, as retail; speed * dt in place scores 4
+static inline float DistanceInStep(float dt, float speed)
+{
+    return speed * dt;
+}
+
+/* first . second over x, y and z, the vectors passed by value */
+static inline float DotVectors(VU_VECTOR first, VU_VECTOR second)
+{
+    return LaneX(DotProduct(first.m_q, second.m_q));
+}
+
+/* the squared angular speed of an object's transform: retail loads the transform's address and the vector twice */
+// steer-ok: the by-value vectors give the second load; SquaredLength of the field scores 15
+static inline float SquaredAngularSpeed(SO *pso)
+{
+    VU_VECTOR angular = (VU_VECTOR &)pso->pxfAngular->vel;
+    return DotVectors(angular, (VU_VECTOR &)pso->pxfAngular->vel);
+}
+
+/* solves the contacts of one group of touching objects: grf 1 resting contacts, 2 impacts, 4 pushes interpenetrating objects apart */
+extern "C" void SolveSwGroup(SW *psw, int grf, int cso, SO **apso, int cxp, XP **axp)
+{
+    CStackFrame frame;
+    DZG dzg;
+    int ixp;
+    int iso;
+    XP *pxp;
+    DZ *pdz;
+    InitDzg(&dzg, cxp, (int)axp, cso, (int)apso);
+    for (ixp = 0; ixp < cxp; ixp++) {
+        pxp = axp[ixp];
+        pdz = &dzg.adz[ixp];
+        XPARG *pxparg = &((XPARG *)dzg.axpd)[ixp];
+        pxparg->pxp = pxp;
+        pxparg->impulse = pxp->normal;
+        switch (pxp->kind) {
+        case 0xB:
+            pdz->dzk = 1;
+            pdz->lo = -3.402823466e+38f;
+            pdz->hi = 3.402823466e+38f;
+            break;
+        case 0xE:
+            if (grf & 1) {
+                pdz->lo = DistanceInStep(g_2dded0.dt, pxp->s);
+                pdz->hi = DistanceInStep(g_2dded0.dt, *(f32 *)&pxp->field_0xA4);
+                pdz->dzk = pxp->s < 0.0f;
+            } else {
+                pdz->lo = 0.0f;
+                pdz->hi = 3.402823466e+38f;
+                pdz->dzk = 0;
+            }
+            break;
+        default:
+            pdz->dzk = 0;
+            pdz->lo = 0.0f;
+            pdz->hi = 3.402823466e+38f;
+            break;
+        }
+        AppendDzgDz__FP3DZGP2DZ(&dzg, pdz, pxparg);
+    }
+    if (grf & 4) {
+        float gMax = 0.0f;
+        for (ixp = 0; ixp < cxp; ixp++) {
+            pxp = axp[ixp];
+            pdz = &dzg.adz[ixp];
+            if (pdz->dzk == 1)
+                pdz->sf = pxp->gScale;
+            else
+                pdz->sf = pxp->gScale + 1.0f;
+            float gAbs = __builtin_fabsf(pxp->gScale);
+            if (gAbs > gMax)
+                gMax = gAbs;
+        }
+        SolveDzg__FP3DZGiiPP2XPPiPPP2SO(&dzg, 4);
+        ApplyDzg(&dzg, 2.0f * gMax, 6.2831855f);
+        for (iso = 0; iso < cso; iso++)
+            ;
+        for (iso = 0; iso < cso; iso++)
+            apso[iso]->Slot67();
+        if (grf == 4)
+            return;
+        ClearDzgSolution__FP3DZG(&dzg);
+    }
+    float sqMax = 0.0f;
+    if (grf & 1) {
+        RecalcSwXpPos(psw, cxp, axp);
+        RecalcSwXpMovement(psw, cxp, axp);
+        for (int ixpResting = 0; ixpResting < cxp; ixpResting++) {
+            pxp = axp[ixpResting];
+            pdz = &dzg.adz[ixpResting];
+            StoreLaneXWord(&pdz->sf, DotProduct(pxp->velRel, pxp->normal));
+            float sq = LaneX(SquaredLength(pxp->velRel));
+            if (sq > sqMax)
+                sqMax = sq;
+        }
+    } else {
+        for (ixp = 0; ixp < cxp; ixp++) {
+            pxp = axp[ixp];
+            pdz = &dzg.adz[ixp];
+            float bounce = pxp->bounce * GRandInRange(0.9f, 1.1f);
+            pdz->sf = LaneX(DotProduct(pxp->velRel, pxp->normal)) * (bounce + 1.0f);
+            float sq = LaneX(SquaredLength(pxp->velRel));
+            if (sq > sqMax)
+                sqMax = sq;
+        }
+    }
+    SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf(&dzg, grf);
+    ApplyDzg(&dzg, 2.0f * Sqrt(sqMax), 50.0f);
+    for (iso = 0; iso < cso; iso++)
+        ;
+    if (grf & 1) {
+        for (iso = 0; iso < cso; iso++)
+            apso[iso]->Slot65();
+        for (iso = 0; iso < cso; iso++) {
+            SO *pso = apso[iso];
+            if (pso->pxfLinear->kind == 2)
+                break;
+            if (pso->pxfAngular->kind == 2)
+                break;
+            PHYS *pphys = pso->pphys;
+            int fMoving = 0;
+            if (LaneX(SquaredLength(pso->pxfLinear->vel)) > 25.0f
+                || SquaredAngularSpeed(pso) > 0.00250000018f
+                || LaneX(SquaredLength(pphys->linear)) > 25.0f
+                || LaneX(SquaredLength(pphys->angular)) > 0.00250000018f)
+                fMoving = 1;
+            if (fMoving)
+                break;
+        }
+        if (iso >= cso) {
+            for (iso = 0; iso < cso; iso++)
+                SleepSo(apso[iso]);
+            RecalcSwXpPos(&B_003DD490, cxp, axp);
+            RecalcSwXpMovement(&B_003DD490, cxp, axp);
+        }
+    } else {
+        for (iso = 0; iso < cso; iso++)
+            apso[iso]->Slot66();
+    }
+}
 
 extern QW g_2a2dd0;
 

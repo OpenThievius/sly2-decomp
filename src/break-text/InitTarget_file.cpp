@@ -83,22 +83,13 @@ extern "C" void CloneTarget(TARGET *target) {
     target->field_0xE0 = saved;
 }
 
-/* a second XFM with the same 0xE0 byte block (kept across the clone) and four fields from 0xE8 that func_0021D3D8 initialises */
-struct XFMBOUNDS : XFM {
-    BYTES8 field_0xE0; /* reader: func_0021D498 saves and restores it around CloneXfm */
-    f32 field_0xE8;
-    f32 field_0xEC;
-    f32 field_0xF0;
-    s32 field_0xF4;
-};
-
 extern "C" {
-void func_0021D3D8(XFMBOUNDS *object) {
+void func_0021D3D8(LOOKSPOT *object) {
     InitXfm();
-    object->field_0xE8 = 2000.0f;
-    object->field_0xEC = -800.0f;
-    object->field_0xF0 = 800.0f;
-    object->field_0xF4 = 1;
+    object->scoreMax = 2000.0f;
+    object->lmHeight.gMin = -800.0f;
+    object->lmHeight.gMax = 800.0f;
+    object->kind = 1;
 }
 }
 
@@ -122,12 +113,12 @@ void func_0021D460(s32 arg0) {
 }
 }
 
-extern "C" void CloneXfm_21D498(XFMBOUNDS *);
+extern "C" void CloneXfm_21D498(LOOKSPOT *);
 
-extern "C" void func_0021D498(XFMBOUNDS *pxfmbounds) {
-    BYTES8 saved = pxfmbounds->field_0xE0;
-    CloneXfm_21D498(pxfmbounds);
-    pxfmbounds->field_0xE0 = saved;
+extern "C" void func_0021D498(LOOKSPOT *plookspot) {
+    DLE saved = plookspot->dle;
+    CloneXfm_21D498(plookspot);
+    plookspot->dle = saved;
 }
 
 extern "C" {
