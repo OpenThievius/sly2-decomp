@@ -4879,6 +4879,7 @@ address	name	size	file	whole_file	symbol	layer
 0X20BC08	UpdateRunBlendFootsteps	348	steprun-stream/UpdateRunBlendFootsteps.cpp			game
 0X20BD68	ResetRunBlendFootsteps	12	steprun-stream/ResetRunBlendFootsteps.cpp			game
 0X20BD78	func_0020BD78	12	steprun-stream/fun_0020bd78.c			game
+0X20BD88	LoadJumpAnim	500	steprun-stream/LoadJumpAnim.cpp			game
 0X20BF80	StartJumpAnim	140	steprun-stream/StartJumpAnim.c			game
 0X20C010	func_0020C010	32	steprun-stream/fun_0020c010.cpp			game
 0X20C030	func_0020C030	36	steprun-stream/fun_0020c030.cpp			game
@@ -5265,6 +5266,7 @@ address	name	size	file	whole_file	symbol	layer
 0X227940	func_00227940	288	new_2271f8/new_2271f8_227940.cpp	new_2271f8/new_2271f8_227940.cpp	func_00227940	engine
 0X227A60	StaticInitSlotheaps_227a60	308	new_2271f8/new_2271f8_227940.cpp	new_2271f8/new_2271f8_227940.cpp	StaticInitSlotheaps_227a60	engine
 0X227B98	func_00227B98	32	new_2271f8/new_2271f8_227940.cpp	new_2271f8/new_2271f8_227940.cpp	func_00227B98	engine
+0X227BB8	LoadVolumeFromBrx	212	new_2271f8/new_2271f8_227bb8.cpp	new_2271f8/new_2271f8_227bb8.cpp	LoadVolumeFromBrx	engine
 0X227C90	func_00227C90	144	new_2271f8/new_2271f8_227bb8.cpp	new_2271f8/new_2271f8_227bb8.cpp	func_00227C90	engine
 0X227D20	func_00227D20	256	new_2271f8/new_2271f8_227bb8.cpp	new_2271f8/new_2271f8_227bb8.cpp	func_00227D20	engine
 0X227E20	func_00227E20	52	new_2271f8/new_2271f8_227bb8.cpp	new_2271f8/new_2271f8_227bb8.cpp	func_00227E20	engine

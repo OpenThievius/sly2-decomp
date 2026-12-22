@@ -4879,6 +4879,7 @@ us_address	name	other_address	pair	score	addresses
 0x20BC08	UpdateRunBlendFootsteps	0X20C3C8	same	0	ok
 0x20BD68	ResetRunBlendFootsteps	0X20C528	gap	0	ok
 0x20BD78	func_0020BD78	0X20C538	gap	0	ok
+0x20BD88	LoadJumpAnim	0X20C548	same	0	ok
 0x20BF80	StartJumpAnim	0X20C740	same	0	ok
 0x20C010	func_0020C010	0X20C7D0	same	0	ok
 0x20C030	func_0020C030	0X20C7F0	same	0	ok
@@ -5265,6 +5266,7 @@ us_address	name	other_address	pair	score	addresses
 0x227940	func_00227940	0X228160	same	0	ok
 0x227A60	StaticInitSlotheaps_227a60	0X228280	same	0	ok
 0x227B98	func_00227B98	0X2283B8	same	0	ok
+0x227BB8	LoadVolumeFromBrx	0X2283D8	same	0	ok
 0x227C90	func_00227C90	0X2284B0	same	0	ok
 0x227D20	func_00227D20	0X228540	same	0	ok
 0x227E20	func_00227E20	0X228640	same	0	ok

@@ -4,7 +4,6 @@
 #include "splicesizes.h"
 #include "sly2.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 #ifndef __mips__
@@ -15,6 +14,7 @@ extern SW B_003DD490;
 struct BSP;
 
 #include "alloc.h"
+#include "xfm.h"
 
 /* A local volume layout (no shared type: BSPZONE is not retyped here): func_00227C90 reads the bounding sphere (centre 0x110, radius 0x120)
    and the BSP tree at 0xEC, func_00227D20 the node count at 0xE4. */
@@ -24,7 +24,47 @@ extern "C" QW ConvertAloPos(void *, VOLUME *, QW);
 
 extern "C" int PcgtPointInCbspQuick__FP4CBSPP6VECTOR(void *, int, QW);
 
-INCLUDE_ASM(0X227BB8);
+struct CBinaryInputStream;
+
+struct VOLUMEGEOM {
+    s32 cvert;
+    void *averts;
+};
+
+struct VOLUME_227BB8 : XFM {
+    u8 bspc[0x10];
+    VOLUMEGEOM geom;
+    u8 unknown_0xF8[0x18];
+    QW center;
+    u32 radiusSquared;
+};
+
+extern "C" void LoadXfmFromBrx(void *, CBinaryInputStream *);
+
+extern "C" void CBinaryInputStream_ReadGeom(CBinaryInputStream *, VOLUMEGEOM *);
+
+extern "C" void CBinaryInputStream_ReadBspc(CBinaryInputStream *, VOLUMEGEOM *, void *);
+
+extern "C" QW VecMinOfVerts(s32, void *);
+
+extern "C" QW VecMaxOfVerts(s32, void *);
+
+extern "C" void LoadVolumeFromBrx(VOLUME_227BB8 *pvolume, CBinaryInputStream *pbis)
+{
+    LoadXfmFromBrx(pvolume, pbis);
+    CBinaryInputStream_ReadGeom(pbis, &pvolume->geom);
+    CBinaryInputStream_ReadBspc(pbis, &pvolume->geom, pvolume->bspc);
+    if (pvolume->geom.cvert > 0) {
+        QW minimum = VecMinOfVerts(pvolume->geom.cvert, pvolume->geom.averts);
+        QW maximum = VecMaxOfVerts(pvolume->geom.cvert, pvolume->geom.averts);
+        VectorHolder half = VectorHolderFromFloat(0.5f);
+        QW center = BlendX(half.m_q, minimum, half.m_q, maximum);
+        pvolume->center = center;
+        StoreLaneXWord(&pvolume->radiusSquared, SquaredLength(VectorSub(center, minimum)));
+    } else {
+        *(f32 *)&pvolume->radiusSquared = -3.4028235e38f;
+    }
+}
 
 extern "C" int func_00227C90(VOLUME *volume, QW pos)
 {

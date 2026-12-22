@@ -315,7 +315,6 @@ address	name	size	file	score
 0X205EB8	InitGuard	584	step-rwm/InitGuard.cpp	56
 0X207690	RenderStepguardSelf	784	step-rwm/RenderStepguardSelf.cpp	110
 0X20B868	PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL	624	steprun/PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL.cpp	5
-0X20BD88	LoadJumpAnim	504	steprun-stream/LoadJumpAnim.cpp	4
 0X20E890	ExecuteSwLoadRequest	1840	new_20e040/ExecuteSwLoadRequest.cpp	12
 0X215F40	CMovieText_ClineWrap	408	font-break/CMovieText_ClineWrap.cpp	5
 0X216750	CMovieText_DrawGlyphs	1008	font-break/CMovieText_DrawGlyphs.cpp	2
@@ -343,7 +342,6 @@ address	name	size	file	score
 0X224EC8	SetGadgetObjState	1048	new_2241d8/SetGadgetObjState.c	212
 0X225300	UpdateDysh	712	new_225300/UpdateDysh.c	146
 0X225660	SetDyshState	544	new_225300/SetDyshState.c	102
-0X227BB8	LoadVolumeFromBrx	216	new_2271f8/LoadVolumeFromBrx.cpp	4
 0X228C18	LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4	264	mat_228c18/LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4.cpp	24
 0X228E50	UpdateWater	1160	water-sw/UpdateWater.c	255
 0X229468	UGetWaterSubmerged	536	water-sw/UGetWaterSubmerged.c	113

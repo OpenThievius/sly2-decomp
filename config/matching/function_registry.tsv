@@ -5340,7 +5340,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x20BC08	UpdateRunBlendFootsteps	348	matched	steprun-stream/UpdateRunBlendFootsteps.cpp	0				same	game
 0x20BD68	ResetRunBlendFootsteps	12	matched	steprun-stream/ResetRunBlendFootsteps.cpp	0				gap	game
 0x20BD78	func_0020BD78	12	matched	steprun-stream/fun_0020bd78.c	0				gap	game
-0x20BD88	LoadJumpAnim	504	wall	steprun-stream/LoadJumpAnim.cpp	4		vu	soft/tie		game
+0x20BD88	LoadJumpAnim	500	matched	steprun-stream/LoadJumpAnim.cpp	0		vu		same	game
 0x20BF80	StartJumpAnim	140	matched	steprun-stream/StartJumpAnim.c	0				same	game
 0x20C010	func_0020C010	32	matched	steprun-stream/fun_0020c010.cpp	0				same	game
 0x20C030	func_0020C030	36	matched	steprun-stream/fun_0020c030.cpp	0				same	game
@@ -5769,7 +5769,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x227940	func_00227940	288	matched	new_2271f8/new_2271f8_227940.cpp	0				same	engine
 0x227A60	StaticInitSlotheaps_227a60	308	matched	new_2271f8/new_2271f8_227940.cpp	0				same	engine
 0x227B98	func_00227B98	32	matched	new_2271f8/new_2271f8_227940.cpp	0				same	engine
-0x227BB8	LoadVolumeFromBrx	216	wall	new_2271f8/LoadVolumeFromBrx.cpp	4		vu	soft/tie		engine
+0x227BB8	LoadVolumeFromBrx	212	matched	new_2271f8/new_2271f8_227bb8.cpp	0		vu		same	engine
 0x227C90	func_00227C90	144	matched	new_2271f8/new_2271f8_227bb8.cpp	0		vu		same	engine
 0x227D20	func_00227D20	256	matched	new_2271f8/new_2271f8_227bb8.cpp	0				same	engine
 0x227E20	func_00227E20	52	matched	new_2271f8/new_2271f8_227bb8.cpp	0				same	engine
