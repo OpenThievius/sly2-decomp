@@ -15,6 +15,7 @@
 #include "geom.h"
 #include "alloc.h"
 #include "lsg.h"
+#include "xf.h"
 
 extern "C" void FreeSlotheapPv(SLOTHEAP *, void *);
 
@@ -243,7 +244,69 @@ extern "C" void MarkSoContactsSphereSphere(SW *psw, GEOM *pgeomA, GEOM *pgeomB, 
     PxpAdd(psw, pgeomA, pgeomB, pos, normal, 7, 0, 0, distance - radiusSum, ppxpFirst);
 }
 
-INCLUDE_ASM(0X1A9D38);
+struct XP;
+
+/* GEOM's two point blocks: the count, then the points */
+struct GEOMPOINTS { s32 cpos; QW *apos; };
+
+extern "C" int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
+
+extern "C" void InvertMatrix4Affine(MATRIX4 *, MATRIX4 *);
+
+/* How far `point` lies along `normal` from the plane through `origin` */
+static inline float GAlong(QW point, QW origin, QW normal)
+{
+    return LaneX(DotProduct(VectorSub(point, origin), normal));
+}
+
+extern "C" void MarkSoContactsSweptPoints(SW *psw, GEOM *pgeomA, GEOM *pgeomB, XP **ppxpFirst)
+{
+    for (int ipos = pgeomA->cfixed; ipos < ((GEOMPOINTS *)pgeomA->field_0x78)->cpos; ipos++) {
+        LSG alsg[2];
+        QW posPrev;
+        QW *arow = (QW *)&pgeomA->matWorld;
+        QW pos = TransformPoint(((GEOMPOINTS *)pgeomA->field_0x78)->apos[ipos], arow[0], arow[1], arow[2], arow[3]);
+        if (pgeomB->generationBound != pgeomB->generationMat) {
+            QW arowInverse[4];
+            InvertMatrix4Affine((MATRIX4 *)arowInverse, &pgeomB->matWorld);
+            XF *pxf = pgeomB->pxf;
+            pos = TransformPoint(pos, arowInverse[0], arowInverse[1], arowInverse[2], arowInverse[3]);
+            QW *arowXf = (QW *)&pxf->matWorld;
+            pos = TransformPoint(pos, arowXf[0], arowXf[1], arowXf[2], arowXf[3]);
+        }
+        posPrev = ((GEOMPOINTS *)pgeomA->field_0x90)->apos[ipos];
+        int chit = ClsgClipEdgeToObject(pgeomB, pos, posPrev, 2, alsg);
+        if (chit == 0)
+            continue;
+        int cskip = alsg[0].as[0] == 0.0f;
+        if (chit <= cskip)
+            continue;
+        QW delta = VectorSub(pos, posPrev);
+        QW normal = ScaleByReciprocalX(delta, SqrtX(SquaredLength(delta)));
+        pos = alsg[0].apos[0];
+        u64 grfA = pgeomA->grf;
+        u64 grfB = pgeomB->grf;
+        int iface = alsg[0].aiface[0];
+        float depth = 0.0f;
+        for (int i = 0; i < ((GEOMPOINTS *)pgeomA->field_0x90)->cpos; i++) {
+            QW origin = VectorCopy(pos);
+            QW axis = VectorCopy(normal);
+            float g = GAlong(((GEOMPOINTS *)pgeomA->field_0x90)->apos[i], origin, axis);
+            if (g < depth)
+                depth = g;
+        }
+        if (grfA & (1ULL << 49)) {
+            float g = GAlong(*(QW *)&pgeomA->pxf->matWorld.mat[3][0], pos, normal) - pgeomA->radius;
+            if (g < depth)
+                depth = g;
+        }
+        int cookie = 0;
+        if (!(grfB & (1ULL << 49)))
+            cookie = iface;
+        int xpk = (grfB & (1ULL << 49)) ? 9 : 8;
+        PxpAdd(psw, pgeomA, pgeomB, pos, normal, xpk, cookie, 0, depth, ppxpFirst);
+    }
+}
 
 extern "C" void PrependMqList(void *unused, XP *pList, XP **ppHead)
 {

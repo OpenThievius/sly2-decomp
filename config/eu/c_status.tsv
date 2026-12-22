@@ -848,6 +848,7 @@ us_address	name	other_address	pair	score	addresses
 0x116ED8	func_00116ED8	0X116ED8	same	0	ok
 0x117010	func_00117010	0X117010	identical	0	ok
 0x117030	EvaluateBezierFloat	0X117030	identical	0	ok
+0x117120	EvaluateBezierPos__FfffP6VECTORN63	0X117120	identical	0	ok
 0x117650	bez__static_initialization_and_destruction_0	0X117650	same	0	ok
 0x117788	func_00117788	0X117788	identical	0	ok
 0x1177A8	CBinaryInputStream_Constructor	0X1177A8	same	0	ok
@@ -948,6 +949,7 @@ us_address	name	other_address	pair	score	addresses
 0x11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	0X11BCF8	same	0	ok
 0x11BFB8	DecomposeRotateMatrix	0X11BFB8	identical	0	ok
 0x11BFF0	DecomposeRotateMatrixEuler	0X11BFF0	same	0	ok
+0x11C128	__ml__FRC7MATRIX4G8VU_FLOAT	0X11C128	identical	0	ok
 0x11C1D8	TransposeMatrix4	0X11C1D8	identical	0	ok
 0x11C210	LoadMatrixFromPosRotScale	0X11C210	identical	0	ok
 0x11C288	func_0011C288	0X11C288	identical	0	ok
@@ -998,6 +1000,7 @@ us_address	name	other_address	pair	score	addresses
 0x11E4B0	RadBetweenVectors__FP6VECTORN20	0X11E4B0	same	0	ok
 0x11E958	CalculateVectorPanTilt__FP6VECTORPfT1	0X11E958	same	0	ok
 0x11E9F8	LimitVectorLength__FP6VECTORfT0	0X11E9F8	identical	0	ok
+0x11F2B8	VecMaxOfVerts	0X11F2B8	same	0	ok
 0x11F2E8	bif__static_initialization_and_destruction_0	0X11F2E8	same	0	ok
 0x11F420	bif__GLOBAL__I_slotheaps	0X11F420	identical	0	ok
 0x11F960	RefOpMult	0X11F960	same	0	ok
@@ -1729,6 +1732,7 @@ us_address	name	other_address	pair	score	addresses
 0x144B28	GoalFollowCrvVjoy_Init	0X144B68	same	0	ok
 0x144B58	GoalFollowCrvVjoy_Activate	0X144B98	same	0	ok
 0x144B90	GoalFollowCrvVjoy_Update	0X144BD0	same	0	ok
+0x144BC8	GoalFollowCrvVjoy_FillVjoy	0X144C08	same	0	ok
 0x144E20	func_00144E20	0X144E60	same	0	ok
 0x144E68	func_00144E68	0X144EA8	same	0	ok
 0x144EE8	GoalGotoPos_FArrived	0X144F28	same	0	ok
@@ -1737,6 +1741,7 @@ us_address	name	other_address	pair	score	addresses
 0x145080	func_00145080	0X1450C0	same	0	ok
 0x1450B0	func_001450B0	0X1450F0	same	0	ok
 0x1450E0	GoalPartnerFollow_PloFindEnemy	0X145120	same	0	ok
+0x1453F0	func_001453F0	0X145430	same	0	ok
 0x1457A8	func_001457A8	0X1457E8	same	0	ok
 0x1459C0	func_001459C0	0X145A00	same	0	ok
 0x145AA8	GoalPartnerFollow_PpathzoneTarget	0X145AE8	same	0	ok
@@ -1920,6 +1925,7 @@ us_address	name	other_address	pair	score	addresses
 0x14E920	ResetCmAdjust__FP2CMP2SOP6CPDEFI	0X14E948	same	0	ok
 0x14E968	GetCmCpdefi__FP2CMP2SOfP6CPDEFI	0X14E990	same	0	ok
 0x14EA08	FFindCmClearInterval	0X14EA30	same	0	ok
+0x14EB70	FindCmClosestClearPos	0X14EB98	same	0	ok
 0x14F030	func_0014F030	0X14F058	gap	0	ok
 0x14F040	SvSquishCmEyeConstraint	0X14F068	same	0	ok
 0x14F308	ConvertCmWorldToScreen	0X14F330	identical	0	ok
@@ -2057,6 +2063,7 @@ us_address	name	other_address	pair	score	addresses
 0x155560	func_00155560	0X155588	same	0	ok
 0x155598	func_00155598	0X1555C0	same	0	ok
 0x1555E0	func_001555E0	0X155608	same	0	ok
+0x155660	func_00155660	0X155688	same	0	ok
 0x155788	func_00155788	0X1557B0	same	0	ok
 0x155868	func_00155868	0X155890	same	0	ok
 0x1559B0	func_001559B0	0X1559D8	same	0	ok
@@ -2356,6 +2363,7 @@ us_address	name	other_address	pair	score	addresses
 0x167320	LoadGlobsetFromBrx	0X1672A8	same	0	ok
 0x167870	LoadGlobsetBndTreeFromBrx	0X1677F8	same	0	ok
 0x167DA0	func_00167DA0	0X167D28	same	0	ok
+0x167F78	Vif1InterruptHandler	0X167F00	same	0	ok
 0x167FC0	UploadRelightLights	0X167F48	same	0	ok
 0x1681B0	func_001681B0	0X168138	same	0	ok
 0x169988	func_00169988	0X169910	identical	0	ok
@@ -2720,6 +2728,7 @@ us_address	name	other_address	pair	score	addresses
 0x182700	Swarm_AdjustNewXp	0X182688	same	0	ok
 0x182778	func_00182778	0X182700	gap	0	ok
 0x182780	Swarm_UpdateBounds	0X182708	same	0	ok
+0x182810	Swarm_PriderNearest	0X182798	same	0	ok
 0x1828A8	Swarm_FTakeHit	0X182830	same	0	ok
 0x1829D8	Swarm_AbsorbTouch	0X182960	same	0	ok
 0x182AB8	Swarm_AddGroup	0X182A40	same	0	ok
@@ -2753,6 +2762,7 @@ us_address	name	other_address	pair	score	addresses
 0x183730	AttachFlat_OnRemove	0X1836B8	same	0	ok
 0x183768	AttachFlat_PostLoad	0X1836F0	same	0	ok
 0x1837D0	AttachFlat_Clone	0X183758	same	0	ok
+0x183818	AttachFlat_GetPosFromParam	0X1837A0	same	0	ok
 0x183900	InitHbsk__FP4HBSK	0X183888	same	0	ok
 0x183970	OnHbskPoolClaim	0X1838F8	same	0	ok
 0x183998	OnHbskAdd	0X183920	same	0	ok
@@ -3000,11 +3010,13 @@ us_address	name	other_address	pair	score	addresses
 0x1A02E0	GlobalCtorSlotheaps_1a02e0	0X1A0268	same	0	ok
 0x1A0300	BuildPlainBlend	0X1A0288	identical	0	ok
 0x1A0450	SolvePlainBlendWeights	0X1A03D8	identical	0	ok
+0x1A0720	SetJtGoalVelocityFromStick	0X1A06A8	same	0	ok
 0x1A09C0	StaticInitSlotheaps_1a09c0	0X1A0948	same	0	ok
 0x1A0AF8	GlobalCtorSlotheaps_1a0af8	0X1A0A80	same	0	ok
 0x1A0B18	InitJtZap	0X1A0AA0	identical	0	ok
 0x1A0B40	SetJtZapState	0X1A0AC8	same	0	ok
 0x1A1098	PostJtLoadZap__FP2JT	0X1A1020	same	0	ok
+0x1A1148	PresetJtAccelZap	0X1A10D0	same	0	ok
 0x1A12F0	UpdateZap	0X1A1278	same	0	ok
 0x1A1358	UpdateZapPost	0X1A12E0	same	0	ok
 0x1A15B0	SetZapContinuation	0X1A1538	identical	0	ok
@@ -3163,6 +3175,7 @@ us_address	name	other_address	pair	score	addresses
 0x1A9108	bevy_physics_sphere_1a9108	0X1A9200	same	0	ok
 0x1A9B28	MarkSoContactsSphereBsp	0X1A9C20	same	0	ok
 0x1A9C40	MarkSoContactsSphereSphere	0X1A9D38	same	0	ok
+0x1A9D38	MarkSoContactsSweptPoints	0X1A9E30	same	0	ok
 0x1A9FE0	PrependMqList	0X1AA0D8	identical	0	ok
 0x1AA020	CloneMqList	0X1AA118	identical	0	ok
 0x1AA0B0	MarkSoCustomContacts	0X1AA1A8	same	0	ok
@@ -3402,6 +3415,7 @@ us_address	name	other_address	pair	score	addresses
 0x1B6DA8	func_001B6DA8	0X1B7010	same	0	ok
 0x1B7000	StartMurrayLift	0X1B7268	same	0	ok
 0x1B7050	StartMurrayLiftGuard	0X1B72B8	same	0	ok
+0x1B70A0	FMurrayTryGrabGuard	0X1B7308	same	0	ok
 0x1B7970	ThrowMurrayObject	0X1B7BD8	same	0	ok
 0x1B7A78	StartMurrayThrow	0X1B7CE0	same	0	ok
 0x1B7AE8	func_001B7AE8	0X1B7D50	same	0	ok
@@ -3695,7 +3709,7 @@ us_address	name	other_address	pair	score	addresses
 0x1C9090	func_001C9090	0X1C9300	gap	0	ok
 0x1C9098	StopLoadingLogo	0X1C9308	same	0	ok
 0x1C90D0	InitLoadingLogoThread	0X1C9340	same	0	ok
-0x1C9190	LoadingLogoThread	0X1C9400	same	0	ok
+0x1C9190	LoadingLogoThread	0X1C9400	same	46	ok
 0x1C93E0	DrawLoadingLogo	0X1C9650	same	3	ok
 0x1C9688	StaticInitLoadingLogo	0X1C98F8	same	0	ok
 0x1C9920	StaticInitLoadingLogo_thunk	0X1C9B90	same	0	ok
@@ -3786,6 +3800,9 @@ us_address	name	other_address	pair	score	addresses
 0x1CE9D0	ReleaseRip	0X1CEC40	same	0	ok
 0x1CEA88	TouchRip__FP3RIPi	0X1CECF8	same	0	ok
 0x1CEAA8	ForceRipFade__FP3RIPf	0X1CED18	same	0	ok
+0x1CEFC8	FIsZeroV__FP6VECTOR	0X1CF238	identical	0	ok
+0x1CF010	FIsZeroW__FP6VECTOR	0X1CF280	identical	0	ok
+0x1CF058	FIsZeroDv__FP6VECTOR	0X1CF2C8	identical	0	ok
 0x1CF0A0	ProjectRipTransform__FP3RIPf	0X1CF310	same	0	ok
 0x1CF268	UpdateRip__FP3RIPf	0X1CF4D8	same	0	ok
 0x1CF338	FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3	0X1CF5A8	same	0	ok
@@ -3803,6 +3820,7 @@ us_address	name	other_address	pair	score	addresses
 0x1CFBE0	FBounceShrapnel	0X1CFE50	same	0	ok
 0x1CFCD8	InitMatch__FP5MATCHP6VECTORfP2SO	0X1CFF48	same	0	ok
 0x1CFD30	LaunchMatch__FP5MATCH	0X1CFFA0	same	0	ok
+0x1CFE88	ProjectMatchTransform__FP5MATCHf	0X1D00F8	same	0	ok
 0x1D0038	UpdateMatch__FP5MATCHf	0X1D02A8	same	0	ok
 0x1D00D0	RenderMatch__FP5MATCHP2CM	0X1D0340	same	0	ok
 0x1D0108	InitGlint__FP5GLINTP6VECTORfP2SO	0X1D0378	same	0	ok
@@ -5477,6 +5495,7 @@ us_address	name	other_address	pair	score	addresses
 0x2352B0	func_002352B0	0X235AF0	same	0	ok
 0x235388	func_00235388	0X235BC8	same	0	ok
 0x235518	func_00235518	0X235D58	same	0	ok
+0x235758	func_00235758	0X235F98	same	0	ok
 0x235780	func_00235780	0X235FC0	identical	0	ok
 0x2357B8	func_002357B8	0X235FF8	same	0	ok
 0x235868	func_00235868	0X2360A8	same	0	ok
@@ -5581,10 +5600,10 @@ us_address	name	other_address	pair	score	addresses
 0x23BEE8	__fixunsdfdi	0X23C8A8	same	0	ok
 0x23BFE0	__floatdidf	0X23C9A0	same	0	ok
 0x23C078	__floatdisf	0X23CA38	same	0	ok
-0x23C158	__moddi3	0X23CB18	same	0	ok
+0x23C158	__moddi3	0X23CB18	same		
 0x23C820	func_0023C820	0X23D1E0	gap	0	ok
-0x23C828	__udivdi3	0X23D1E8	same	0	ok
-0x23CDF8	__umoddi3	0X23D7B8	same	0	ok
+0x23C828	__udivdi3	0X23D1E8	same		
+0x23CDF8	__umoddi3	0X23D7B8	same		
 0x23D338	func_0023D338	0X23DCF8	identical	0	ok
 0x23D468	func_0023D468	0X23DE28	identical	0	ok
 0x23D748	__adddf3	0X23E108	same	0	ok
@@ -5705,7 +5724,7 @@ us_address	name	other_address	pair	score	addresses
 0x244848	sceMcFormat	0X245290	same	0	ok
 0x244918	sceMcDelete	0X245360	same	0	ok
 0x244A58	sceMcGetEntSpace	0X2454A0	same	0	ok
-0x244B68	atanf	0X2455B0	same	0	ok
+0x244B68	atanf	0X2455B0	same		
 0x244E10	cosf	0X245858	same	0	ok
 0x244EF8	fabsf	0X245940	identical	0	ok
 0x244F18	floorf	0X245960	identical	0	ok
@@ -5721,23 +5740,23 @@ us_address	name	other_address	pair	score	addresses
 0x246060	sqrtf	0X246AA8	same	0	ok
 0x246178	__ieee754_log10	0X246BC0	same	0	ok
 0x246300	__ieee754_pow	0X246D48	same	0	ok
-0x247028	__ieee754_sqrt	0X247A70	same	0	ok
-0x247330	__ieee754_acosf	0X247D78	same	0	ok
-0x247760	__ieee754_asinf	0X2481A8	same	0	ok
-0x247B00	__ieee754_atan2f	0X248548	same	0	ok
-0x247DE8	__ieee754_fmodf	0X248830	same	0	ok
-0x248038	__ieee754_powf	0X248A80	same	0	ok
+0x247028	__ieee754_sqrt	0X247A70	same		
+0x247330	__ieee754_acosf	0X247D78	same		
+0x247760	__ieee754_asinf	0X2481A8	same		
+0x247B00	__ieee754_atan2f	0X248548	same		
+0x247DE8	__ieee754_fmodf	0X248830	same		
+0x248038	__ieee754_powf	0X248A80	same		
 0x2488C8	__ieee754_rem_pio2f	0X249310	same	0	ok
-0x248CA8	__ieee754_sqrtf	0X2496F0	identical	0	ok
+0x248CA8	__ieee754_sqrtf	0X2496F0	identical		
 0x248DE0	__kernel_cosf	0X249828	identical	0	ok
 0x248F38	__kernel_rem_pio2f	0X249980	same	0	ok
 0x249888	__kernel_sinf	0X24A2D0	identical	0	ok
-0x249990	__kernel_tanf	0X24A3D8	same	0	ok
+0x249990	__kernel_tanf	0X24A3D8	same		
 0x249C28	fabs	0X24A670	identical	0	ok
 0x249C60	func_00249C60	0X24A6A8	identical	0	ok
 0x249C80	func_00249C80	0X24A6C8	identical	0	ok
 0x249CB8	matherr	0X24A700	same	0	ok
-0x249CE0	rint	0X24A728	same	0	ok
+0x249CE0	rint	0X24A728	same		
 0x249EE0	func_00249EE0	0X24A928	same	0	ok
 0x24A098	func_0024A098	0X24AAE0	identical	0	ok
 0x24A0C0	func_0024A0C0	0X24AB08	identical	0	ok
@@ -5888,6 +5907,7 @@ us_address	name	other_address	pair	score	addresses
 0x256CE8	__8VU_FLOATf	0X257738	identical	0	ok
 0x256D08	__9VU_VECTORRC6VECTOR	0X257758	gap	0	ok
 0x256D18	__as__6VECTORG9VU_VECTOR	0X257768	gap	0	ok
+0x256D28	__ml__FG8VU_FLOATG9VU_VECTOR	0X257778	gap	0	ok
 0x256D40	CPairPtr_Destructor	0X257790	same	0	ok
 0x256DD0	PframeNew	0X257820	same	0	ok
 0x256EE0	CFramePtr_Assign	0X257930	same	0	ok
@@ -5936,6 +5956,7 @@ us_address	name	other_address	pair	score	addresses
 0x258458	CTextBox_SetTextColor	0X258EA8	identical	0	ok
 0x258470	CTextBox_SetHorizontalJust	0X258EC0	gap	0	ok
 0x258478	CTextBox_SetVerticalJust	0X258EC8	gap	0	ok
+0x258480	VecCombo__FG8VU_FLOATG9VU_VECTORT0T1	0X258ED0	identical	0	ok
 0x2584A8	LoadEmitblipColorsFromBrx	0X258EF8	same	0	ok
 0x258598	LoadEmitterFromBrx	0X258FE8	same	0	ok
 0x258620	CloneEmitter__FP7EMITTERT0	0X259070	same	0	ok

@@ -9,6 +9,7 @@
 #include "vu0inline.h"
 #include "matrix3q.h"
 #include "alloc.h"
+#include "vu.h"
 
 INCLUDE_ASM(0X11B300);
 
@@ -276,7 +277,13 @@ extern "C" QW DecomposeRotateMatrixEuler(float *pmat)
     return result;
 }
 
-INCLUDE_ASM(0X11C128);
+extern "C" MATRIX4 __ml__FRC7MATRIX4G8VU_FLOAT(const MATRIX4 &matrix, VU_FLOAT scale) return __ret
+{
+    __ret.row[0] = VectorScaleX(matrix.row[0], scale.m_q);
+    __ret.row[1] = VectorScaleX(matrix.row[1], scale.m_q);
+    __ret.row[2] = VectorScaleX(matrix.row[2], scale.m_q);
+    __ret.row[3] = VectorScaleX(matrix.row[3], scale.m_q);
+}
 
 INCLUDE_ASM(0X11C168);
 

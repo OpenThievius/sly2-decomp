@@ -517,7 +517,46 @@ extern "C" int FFindCmClearInterval(float duMin, int cpso, SOBSP **apso, QW posF
     return 1;
 }
 
-INCLUDE_ASM(0X14EB70);
+struct SOBSP;
+
+extern "C" int FFindCmClearInterval(float duMin, int cpso, SOBSP **apso, QW posFrom, QW posTo, float *puFrom, float *puTo);
+
+extern "C" QW SetVectorSphere__FP6VECTORfff(float radPan, float radTilt, float sRadius);
+
+extern "C" int D_002BD8B0[];
+
+extern "C" QW FindCmClosestClearPos(int cpso, SOBSP **apso, QW pos, float sRadius)
+{
+    float du = 5.0f / sRadius;
+    float uBest = 3.402823466e+38f;
+    QW posBest = pos;
+    int iring;
+
+    for (iring = 0; iring < 9; iring++) {
+        int cpoint = D_002BD8B0[iring];
+        float radTilt = (float)(iring - 4) * 0.3926991f;
+        int ipoint;
+
+        for (ipoint = 0; ipoint < cpoint; ipoint++) {
+            float uFrom;
+            float uTo;
+            QW offset = SetVectorSphere__FP6VECTORfff((float)ipoint * 3.1415927f / (float)cpoint, radTilt, 1.0f);
+            QW posTo = ScaleAddX(pos, offset, VectorHolderFromFloat(sRadius).m_q);
+
+            if (FFindCmClearInterval(2.0f * du, cpso, apso, pos, posTo, &uFrom, &uTo)) {
+                if (uFrom > 0.0f) {
+                    uFrom = uFrom + du;
+                }
+                if (uFrom < uBest) {
+                    uBest = uFrom;
+                    posBest = BlendThreeX(VectorHolderFromFloat(1.0f - uBest).m_q, pos, VectorHolderFromFloat(uBest).m_q, posTo,
+                                          VectorHolderFromFloat(-1.0f).m_q, offset);
+                }
+            }
+        }
+    }
+    return posBest;
+}
 
 INCLUDE_ASM(0X14EDA0);
 
