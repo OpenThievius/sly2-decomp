@@ -117,7 +117,7 @@ int main()
     SLOT(36, "func_001A6148", lo->Slot36(vec));
     SLOT(37, "bevy_world_loads_b5_apply_xform", lo->Slot37(0));
     SLOT(38, "SetLoPosMatFromLo", lo->SetPosMatFromLo(0));
-    SLOT(39, "SetLoPosMatFromXf", lo->SetPosMatFromXf());
+    SLOT(39, "SetLoPosMatFromXf", lo->SetPosMatFromXf(0));
     SLOT(40, "CloneLoVirtual", lo->CloneVirtual(0));
     SLOT(41, "CLo_Clone", lo->Slot41(0));
     SLOT(42, "func_001A6C48", lo->Slot42(1.0f));

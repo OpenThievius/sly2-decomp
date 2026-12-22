@@ -97,6 +97,7 @@ address	symbol	base	class	arguments	unique
 0X12AE18	StartupCatalog__Fv	StartupCatalog		v	1
 0X12CB98	PacpNew__F4ACVK	PacpNew		4ACVK	1
 0X12CC60	ExplodeExploExplso__FP5EXPLOP6EXPLSO	ExplodeExploExplso		P5EXPLOP6EXPLSO	1
+0X12D220	GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR	GetActlaRotationGoal		P5ACTLAfP7MATRIX3P6VECTOR	1
 0X12D4D8	GetActPositionGoal__FP3ACTfP6VECTORT2	GetActPositionGoal		P3ACTfP6VECTORT2	1
 0X12E600	InitAccmiss__FP7ACCMISS	InitAccmiss		P7ACCMISS	1
 0X12EC50	CloneProxy__FP5PROXYT0	CloneProxy		P5PROXYT0	1
@@ -128,6 +129,7 @@ address	symbol	base	class	arguments	unique
 0X139098	RemoveBlip__FP4BLIP	RemoveBlip		P4BLIP	1
 0X139250	OnBlipgRemove__FP5BLIPG	OnBlipgRemove		P5BLIPG	1
 0X139370	PropagateBlipgShader__FP5BLIPG	PropagateBlipgShader		P5BLIPG	1
+0X1394C8	SetBlipgEmitb__FP5BLIPGP5EMITB	SetBlipgEmitb		P5BLIPGP5EMITB	1
 0X139900	SubscribeBlipgObject__FP5BLIPGP2LO	SubscribeBlipgObject		P5BLIPGP2LO	1
 0X13AAE8	HandleBombMessage__FP4BOMB5MSGIDPv	HandleBombMessage		P4BOMB5MSGIDPv	1
 0X13AB58	UpdateBomb__FP4BOMBf	UpdateBomb		P4BOMBf	1
@@ -188,6 +190,7 @@ address	symbol	base	class	arguments	unique
 0X158668	AppendDzgDz__FP3DZGP2DZ	AppendDzgDz		P3DZGP2DZ	1
 0X158988	SolveDzg__FP3DZGiiPP2XPPiPPP2SO	SolveDzg		P3DZGiiPP2XPPiPPP2SO	1
 0X1591B0	InitEmitter__FP7EMITTER	InitEmitter		P7EMITTER	1
+0X159240	LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream	LoadEmitmeshFromBrx		P8EMITMESHP18CBinaryInputStream	1
 0X159A20	ModifyEmitterParticles__FP7EMITTER	ModifyEmitterParticles		P7EMITTER	1
 0X159C80	UpdateEmitter__FP7EMITTERf	UpdateEmitter		P7EMITTERf	1
 0X15A138	PauseEmitter__FP7EMITTERf	PauseEmitter		P7EMITTERf	1
@@ -291,6 +294,7 @@ address	symbol	base	class	arguments	unique
 0X18F688	ChooseJtRushTarget__FP2JT	ChooseJtRushTarget		P2JT	1
 0X18F740	ChooseJtSmashTarget__FP2JT	ChooseJtSmashTarget		P2JT	1
 0X1903B8	PresetJtAccelHang__FP2JT	PresetJtAccelHang		P2JT	1
+0X190520	UpdateJtActiveHang__FP2JTP3JOY	UpdateJtActiveHang		P2JTP3JOY	1
 0X190BE0	GetJtHangHeading__FP2JTPf	GetJtHangHeading		P2JTPf	1
 0X193C98	MatchJtXmgRail__FP2JTP3XMGP6ACTADJ	MatchJtXmgRail		P2JTP3XMGP6ACTADJ	1
 0X1940B0	SetJtHfdk__FP2JT4HFDK	SetJtHfdk		P2JT4HFDK	1
@@ -350,6 +354,7 @@ address	symbol	base	class	arguments	unique
 0X1BFF28	CposFindPath__FP2CGP6VECTORT1iT1	CposFindPath		P2CGP6VECTORT1iT1	1
 0X1C0880	HookupCg__FP2CG	HookupCg		P2CG	1
 0X1C3390	InitPipe__FP4PIPE	InitPipe		P4PIPE	1
+0X1C3500	GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3	GetJtPipeGoalMat		P2JTP4PIPEfP7MATRIX3	1
 0X1C7648	InitCoin__FP4COIN	InitCoin		P4COIN	1
 0X1C8D20	Begin__5CProg	Begin	CProg		1
 0X1C8D40	SetRemain__5CProgi	SetRemain	CProg	i	1
