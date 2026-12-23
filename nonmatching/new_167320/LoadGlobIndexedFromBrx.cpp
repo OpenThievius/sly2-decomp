@@ -61,6 +61,11 @@ static inline void *PvAllocStack(int cb)
     return PvAllocStackImpl__Fi(&req);
 }
 
+static inline int MinInt(int a, int b)
+{
+    return a < b ? a : b;
+}
+
 /* writes a stream position into an unpacked vertex, whose fourth word the caller sets */
 static inline void SetVertexPos(VECTOR *pvtx, VECTOR pos)
 {
@@ -104,7 +109,7 @@ extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglob
             memset(punpack, 0, 0x20);
             switch (index) {
             case 0:
-                punpack->w[0] = 1;
+                punpack->w[0] |= 1;
                 if (cpass == 1)
                     punpack->w[0] |= 8;
                 if (pload->field_0x8 == 2)
@@ -124,7 +129,7 @@ extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglob
             for (ipos = 0; ipos < cpos; ipos++)
                 pbis->ReadVector(&apos[ipos]);
             unsigned char *aweight;
-            int cweight = pglob->cweight < 4 ? pglob->cweight : 4;
+            int cweight = MinInt(pglob->cweight, 4);
             if (pglob->cweight != 0) {
                 for (int slot = 0; slot < 4; slot++)
                     punpack->aweight[slot] = pglob->base + pbis->U8Read() * 4;
@@ -152,13 +157,12 @@ extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglob
             punpack->w[2] = cvtx;
             AddVifStcycl__4VIFSii(&vifs, 1, 2);
             if (pglob->cweight != 0) {
-                int fShort = cweight < 4;
-                if (fShort) {
+                if (cweight < 4) {
                     AddVifStrow__4VIFSP2QW(&vifs, B_002DEB60);
                     AddVifStmask__4VIFSUi(&vifs, D_002BE540[cweight]);
                 }
                 UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, D_002BE558[cweight], cvtx, punpack->w[8], 0, &pweights);
-                if (fShort)
+                if (cweight < 4)
                     AddVifStmask__4VIFSUi(&vifs, 0);
             }
             UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xC, cvtx, punpack->w[8] + 1, 0, &pvtx);

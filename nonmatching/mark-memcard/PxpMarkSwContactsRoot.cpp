@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "types.h"
 #include "alloc.h"
@@ -36,13 +37,6 @@ int PrependMqList(SW *psw, XP *pxpList, XP **ppxpHead);
 XP *CloneMqList(SW *psw, XP *pxp);
 }
 static inline int MinInt(int first, int second) { return (first < second) ? first : second; }
-/* hands PruneBsp the whole buffer: cbspMax nodes free, the next one at its start */
-static inline void BeginPrunedNodes(int cbspMax, BSP *absp, s32 *pcbspLeft, BSP **ppbspNext)
-{
-    *pcbspLeft = cbspMax;
-    *ppbspNext = absp;
-}
-
 extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB)
 {
     s32 cbspLeft;
@@ -59,7 +53,7 @@ extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB)
     }
     int cbspMax = 0;
     for (pgeomB = (GEOM *)poxaB->dlGeom.head; pgeomB != 0; pgeomB = pgeomB->pgeomNext) {
-        int cbsp = pgeomB->bsp.cbsp;
+        int cbsp = pgeomB->bsp.field_0x4;
         cbspMax = cbspMax < cbsp ? cbsp : cbspMax;
     }
     CStackFrame frame;
@@ -81,9 +75,11 @@ extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB)
             abspPruned = 0;
             cbspPruned = 0;
         } else {
-            BeginPrunedNodes(cbspMax, abspBuffer, &cbspLeft, &pbspNext);
-            abspPruned = pbspNext;
-            prune = PruneBsp__FP3BSPP6VECTORfPP3BSP(pgeomB->bsp.absp, (BSP *)0x7FFFFFFF, poxaA->posCenter, poxaA->sRadius, &cbspLeft, &pbspNext);
+s32 *pcbspLeft = &cbspLeft;
+*pcbspLeft = cbspMax;
+pbspNext = abspBuffer;
+abspPruned = pbspNext;
+prune = PruneBsp__FP3BSPP6VECTORfPP3BSP(pgeomB->bsp.absp, (BSP *)0x7FFFFFFF, poxaA->posCenter, poxaA->sRadius, &cbspLeft, &pbspNext);
             if (prune == 1)
                 continue;
             if (prune == 0) {
@@ -172,11 +168,11 @@ extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB)
             }
         }
         if (!(pgeomB->grf & GRF_GEOM_CUSTOM))
-            MarkSoCustomContacts(psw, poxaA, poxaB, pgeomB, pgeomB->bsp.cbsp, pgeomB->bsp.absp, pgeomB->bsp.absp, &pxpFirst);
+            MarkSoCustomContacts(psw, poxaA, poxaB, pgeomB, pgeomB->bsp.field_0x4, pgeomB->bsp.absp, pgeomB->bsp.absp, &pxpFirst);
     }
     for (GEOM *pgeomA = (GEOM *)poxaA->dlGeom.head; pgeomA != 0; pgeomA = pgeomA->pgeomNext) {
         if (!(pgeomA->grf & GRF_GEOM_CUSTOM))
-            MarkSoCustomContacts(psw, poxaB, poxaA, pgeomA, pgeomA->bsp.cbsp, pgeomA->bsp.absp, pgeomA->bsp.absp, &pxpFirst);
+            MarkSoCustomContacts(psw, poxaB, poxaA, pgeomA, pgeomA->bsp.field_0x4, pgeomA->bsp.absp, pgeomA->bsp.absp, &pxpFirst);
     }
     return pxpFirst;
 }

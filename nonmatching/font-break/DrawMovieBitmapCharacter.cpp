@@ -1,122 +1,120 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-struct DMAS { char pad[0xC]; unsigned *pb; };
-struct W40 { int w[16]; };
-struct W30 { int w[12]; };
-struct PKT { int a; float b; unsigned c; int d; };
-struct OBJA4 { char pad[0xC8]; char *pad2; };
-struct OBJ8 { char pad[0xA4]; int shift; };
-struct SRC { char pad[0x18]; int count; void *src; };
-struct DMC {
-    int pad0; int mode; OBJ8 *obj8; char pad0c[8]; SRC *psrc; int i18; int i1C; void *p20;
+#include "ee.h"
+#include "blot.h"
+#include "vifs.h"
+
+/* a bitmap of a movie: its quadword count and the GIF data */
+struct MOVIEBITMAP { u8 unknown_0x0[0x18]; s32 cqw; void *pqw; };
+/* a bitmap character of a movie: DrawMovieCharacter's kinds 6 (pbitmap) and 7 (its own data) */
+struct BITMAPCHARACTER {
+    s32 idChar;
+    s32 kind;
+    BLOT *pblot;
+    u8 unknown_0xC[0x8];
+    MOVIEBITMAP *pbitmap;
+    s32 field_0x18;
+    s32 field_0x1C; /* kind 6: the draw entry's call; kind 7: the quadword count */
+    void *pqw;
 };
-struct IN { float f0, f4, f8, fC, f10, f14; };
-struct OUT { int pad0; int i4; float f8; int iC; float rest[8]; };
-struct B0 { char pad[0xC8]; struct B1 *p; };
-struct B1 { char pad[0x9C]; float f9C; float fA0; };
-struct OBJ8x { char pad[0xC8]; B1 *p; };
-struct LOCAL {
-    float f0, f4, f8, fC, f10, f14, f18, f1C, f20, f24, f28, f2C, f30, f34, f38, f3C;
-};
+/* the 2D affine matrix of a character: the two columns, then the translation */
+struct SHAPEMATRIX { f32 xx; f32 xy; f32 yx; f32 yy; f32 dx; f32 dy; };
+struct SHAPEPARAM { s32 field_0x0; s32 kind; f32 base; s32 limit; u8 unknown_0x10[0x1C]; f32 cutoff; };
+struct DRAWENTRY { s32 kind; f32 order; s32 tag; s32 call; };
+
 extern "C" {
+extern VIFS g_2dea28;
+DRAWENTRY *OnGameLoad__FP4GAME(void);
 void CopyAqw__FPvT0i(void *, void *, int);
-PKT *OnGameLoad__FP4GAME();
-extern DMAS g_2dea28;
-}
-static inline void CopyWords(int *d, int *s, int n)
+
+static inline void Pad(VIFS *pv) { while ((sptr)pv->pbCur & 0xF) { *(int *)pv->pbCur = 0; pv->pbCur = pv->pbCur + 4; } }
+/* pads so that the data after the next code word starts on a quadword */
+static inline void PadCode(VIFS *pv) { while (((sptr)pv->pbCur & 0xF) != 0xC) { *(int *)pv->pbCur = 0; pv->pbCur = pv->pbCur + 4; } }
+/* the word copy of VIFS::AddVifUnpack: the remainder first, then four words a step; returns the words copied */
+static inline int CopyWords(int *to, int *from, int count)
 {
-    for (int i = n - 4; i >= 0; i -= 4) {
-        int w0 = s[0], w1 = s[1], w2 = s[2], w3 = s[3];
-        d[0] = w0; d[1] = w1; d[2] = w2; d[3] = w3;
-        s += 4;
-        d += 4;
+    int rest = count & 3;
+    int blocks = count - rest;
+    int i;
+    if (rest != 0) {
+        i = rest;
+        do {
+            *to++ = *from++;
+        } while (--i != 0);
     }
-}
-static inline void AddDirect(DMAS *d, void *src, int count)
-{
-    *d->pb = count | 0x50000000;
-    d->pb += 1;
-    CopyAqw__FPvT0i(d->pb, src, count);
-    d->pb += count * 4;
-}
-static inline void AddUnpack(DMAS *d, unsigned hdr, int *src, int nwords)
-{
-    *d->pb = hdr;
-    d->pb += 1;
-    CopyWords((int *)d->pb, src, nwords);
-    d->pb += nwords;
-}
-static inline void Align3(DMAS *d)
-{
-    while (((unsigned)d->pb & 0xF) != 0xC) {
-        *d->pb = 0;
-        d->pb += 1;
+    i = 0;
+    if (blocks > 0) {
+        do {
+            int w0 = from[0]; int w1 = from[1]; int w2 = from[2]; int w3 = from[3];
+            i += 4;
+            to[0] = w0; to[1] = w1; to[2] = w2; to[3] = w3;
+            from += 4;
+            to += 4;
+        } while (i < blocks);
     }
+    return rest + i;
 }
-static inline void PadEnd(DMAS *d)
+static inline void AddUnpack(VIFS *pv, int code, int *from, int count)
 {
-    while ((unsigned)d->pb & 0xF) {
-        *d->pb = 0;
-        d->pb += 1;
-    }
+    *(int *)pv->pbCur = code;
+    pv->pbCur += 4;
+    pv->pbCur += CopyWords((int *)pv->pbCur, from, count) * 4;
 }
-extern "C" void DrawMovieBitmapCharacter(DMC *pdmc, IN *pin, OUT *pout)
+static inline void AddTag(VIFS *pv, s64 tag) { *(s64 *)pv->pbCur = tag; pv->pbCur += 0x10; }
+static inline void AddDirect(VIFS *pv, int cqw, void *pqw)
 {
-    void *cond;
-    switch (pdmc->mode) {
+    PadCode(pv);
+    *(int *)pv->pbCur = cqw | 0x50000000;
+    pv->pbCur += 4;
+    CopyAqw__FPvT0i(pv->pbCur, pqw, cqw);
+    pv->pbCur += cqw * 16;
+}
+
+void DrawMovieBitmapCharacter(BITMAPCHARACTER *pcharacter, SHAPEMATRIX *pmatrix, SHAPEPARAM *pparam)
+{
+    switch (pcharacter->kind) {
     case 6:
-        cond = pdmc->psrc;
+        if (pcharacter->pbitmap == 0)
+            return;
         break;
     case 7:
-        cond = (void *)pdmc->i1C;
+        if (pcharacter->field_0x1C == 0)
+            return;
         break;
     default:
         return;
     }
-    if (cond != 0) {
-        LOCAL loc;
-        memset(&loc, 0, 0x40);
-        OBJ8x *po = (OBJ8x *)pdmc->obj8;
-        loc.f0 = pin->f0 * 0.8f;
-        loc.f4 = pin->f4 * 0.45454547f;
-        loc.f10 = pin->f8 * 0.8f;
-        loc.f14 = pin->fC * 0.45454547f;
-        loc.f20 = pin->f10 * 0.8f + po->p->f9C + 786432.0f;
-        loc.f24 = pin->f14 * 0.45454547f + po->p->fA0 + 786432.0f;
-        loc.f28 = 1.0f;
-        loc.f3C = 1.0f;
-        pout->iC = 0x7FFF;
-        pout->i4 = 0;
-        DMAS *dma = &g_2dea28;
-        unsigned *tag = dma->pb;
-        *(unsigned char *)tag = 0x10000000;
-        dma->pb += 4;
-        *dma->pb = 0x6C04C000;
-        CopyWords((int *)dma->pb, (int *)&loc, 16);
-        dma->pb += 1;
-        dma->pb += 0x10;
-        AddUnpack(&g_2dea28, 0x6C03C004, (int *)pout, 12);
-        DMAS *dma2 = &g_2dea28;
-        int count;
-        void *src;
-        if (pdmc->mode == 6) {
-            SRC *ps = pdmc->psrc;
-            count = ps->count;
-            Align3(dma2);
-            src = ps->src;
-        } else {
-            count = pdmc->i1C;
-            src = pdmc->p20;
-            Align3(dma2);
-        }
-        AddDirect(dma2, src, count);
-        PadEnd(&g_2dea28);
-        *tag = *tag | (((int)g_2dea28.pb - (int)tag) >> 4) - 1;
-        *(long *)g_2dea28.pb = 0x60000000;
-        g_2dea28.pb += 4;
-        PKT *p = OnGameLoad__FP4GAME();
-        p->a = 0x15;
-        p->b = pout->f8 + (float)(pdmc->obj8->shift << 18);
-        p->c = (unsigned)tag & 0x0FFFFFFF;
-        p->d = pdmc->mode == 6 ? pdmc->i1C : pdmc->i18;
-    }
+    MATRIX4 mat;
+    memset(&mat, 0, sizeof(mat));
+    mat.mat[0][0] = pmatrix->xx * 0.8f;
+    mat.mat[0][1] = pmatrix->xy * 0.45454547f;
+    mat.mat[1][0] = pmatrix->yx * 0.8f;
+    mat.mat[1][1] = pmatrix->yy * 0.45454547f;
+    mat.mat[2][0] = pmatrix->dx * 0.8f + pcharacter->pblot->pblotSelf->field_0x9C + 786432.0f;
+    mat.mat[2][1] = pmatrix->dy * 0.45454547f + pcharacter->pblot->pblotSelf->field_0xA0 + 786432.0f;
+    mat.mat[2][2] = 1.0f;
+    mat.mat[3][3] = 1.0f;
+    pparam->kind = 0;
+    pparam->limit = 0x7FFF;
+    u8 *tag = g_2dea28.pbCur;
+    AddTag(&g_2dea28, 0x10000000);
+    AddUnpack(&g_2dea28, 0x6C04C000, (int *)&mat, 16);
+    AddUnpack(&g_2dea28, 0x6C03C004, (int *)pparam, 12);
+    if (pcharacter->kind == 6)
+        AddDirect(&g_2dea28, pcharacter->pbitmap->cqw, pcharacter->pbitmap->pqw);
+    else
+        AddDirect(&g_2dea28, pcharacter->field_0x1C, pcharacter->pqw);
+    Pad(&g_2dea28);
+    *(int *)tag |= (int)((g_2dea28.pbCur - tag) >> 4) - 1;
+    *(s64 *)g_2dea28.pbCur = 0x60000000;
+    g_2dea28.pbCur += 0x10;
+    DRAWENTRY *slot = OnGameLoad__FP4GAME();
+    slot->kind = 0x15;
+    slot->order = pparam->base + (float)(pcharacter->pblot->order << 0x12);
+    slot->tag = EE_PHYSICAL((sptr)tag);
+    if (pcharacter->kind == 6)
+        slot->call = pcharacter->field_0x1C;
+    else
+        slot->call = pcharacter->field_0x18;
+}
 }

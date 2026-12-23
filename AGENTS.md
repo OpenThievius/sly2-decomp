@@ -63,6 +63,7 @@ a port is **additive** (headers, typedefs, asserts, metadata, notes) and never c
   | Steered match: register pin, empty `asm volatile("")`, bare `do { } while (0)`, dead scalar store, unset local (a dead store into a vector or struct local is ordinary code: exceptions.md); only after the honest source reached the bound | any source | `// steered: <what it fixes>; honest best <N>` (listed in `config/matching/steered.tsv`, `make steered-check`) |
   | `volatile` on a register block or on data hardware, an interrupt handler or another thread writes (fixed addresses from `0x10000000` need no marker) | any source | `// volatile-ok: <reason>` |
   | Microprogram interface: one instruction naming one fixed VU register (a load, a store, a control register, `vcallms`, the `vnop` before it) | `include/vu0inline.h` helpers named for the register | none |
+  | Fixed `$vf` register variables inside per-entry-point microprogram helpers (one instruction per `asm`) | `include/microprograms.h` only | none |
   | Fixed `$vf` register variables and the `vcallms`/`cfc2.i` statements of a microprogram's caller | `0x1D5808`, `0x1664A0`, `0x1684D0`, `0x22FAA0` only | `// vcallms-abi-ok: <that address> <reason>` |
   | The save-data member helper, which never reads `this` | `SAVEDATA` in `include/memcard.h` only | `// this-ok: <what it fixes>` |
   | Game data defined in C, typed, reproducing retail's bytes | any source | `// data-ok: typed from <reader>` past 64 words |

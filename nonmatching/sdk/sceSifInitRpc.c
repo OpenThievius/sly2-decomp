@@ -12,8 +12,8 @@ typedef struct RpcServerState {
     int field24;
 } RpcServerState;
 
-extern void func_00239450(void);
-extern void func_002394A0(void);
+extern int func_00239450(void);
+extern int func_002394A0(void);
 extern void func_0023AAF0(void);
 extern int func_0023ADA8(unsigned int commandId, void* handler, void* argument);
 extern int func_0023AFA8(unsigned int commandId, void* packet, int size, int extra, int extraSize, int extraAddress);
@@ -43,15 +43,15 @@ void sceSifInitRpc(void) {
     func_002394A0();
     func_0023AAF0();
     func_00239450();
-    B_0044A600.field00 = 1;
-    B_0044A600.field04 = (unsigned int)&B_00448E00 | 0x20000000;
     B_0044A600.field08 = 0x20;
     B_0044A600.field0C = 0;
     B_0044A600.field10 = 0;
-    B_0044A600.field14 = (unsigned int)B_00449600 | 0x20000000;
     B_0044A600.field18 = 0x20;
-    B_0044A600.field1C = (unsigned int)B_00449E00 | 0x20000000;
     B_0044A600.field20 = 0x20;
+    B_0044A600.field00 = 1;
+    B_0044A600.field04 = (unsigned int)&B_00448E00 | 0x20000000;
+    B_0044A600.field14 = (unsigned int)B_00449600 | 0x20000000;
+    B_0044A600.field1C = (unsigned int)B_00449E00 | 0x20000000;
     B_0044A600.field24 = 0;
     func_0023ADA8(0x80000008, func_00236D60, &B_0044A600);
     func_0023ADA8(0x80000009, func_00236FD8, &B_0044A600);

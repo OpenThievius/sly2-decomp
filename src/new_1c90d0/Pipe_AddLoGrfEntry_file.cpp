@@ -4,12 +4,16 @@
 #include "splicesizes.h"
 #include "types.h"
 #include "sly2.h"
-#include "include_asm.h"
 #include "jt.h"
 #include "dl.h"
 #include "pipe.h"
 #include "step.h"
 #include "vu0inline.h"
+#include "crv.h"
+#include "matrix3q.h"
+#include "vectorops.h"
+#include "ps2inline.h"
+#include "goals.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -97,7 +101,51 @@ extern "C" void func_001CBB58(CRV *pcrv, STEP *pstep, QW *pdelta, float s)
         *pdelta = VectorSub(pos, pstep->posLocal);
 }
 
-INCLUDE_ASM(0X1CBBA8);
+extern "C" float SRandNearCrv(CRV *, float, float);
+
+extern "C" float GRandInRange(float, float);
+
+extern "C" QW SetVectorCylind__FP6VECTORfff(float, float, float);
+
+extern "C" float g_2c1ec4, g_2c1ec8, g_2c1ecc;
+
+extern "C" QW g_2a2dc0, g_2a2da0;
+
+/* `v` at unit length, or `fallback` when it is too short to have a direction */
+static inline QW NormalizeOr(QW v, QW fallback)
+{
+    QW length = SqrtX(SquaredLength(v));
+    if (LaneX(length) < 0.0001f)
+        return fallback;
+    return ScaleByReciprocalX(v, length);
+}
+
+extern "C" void func_001CBBA8(CRV *curve, QW *position, QW *normal, float s)
+{
+    struct { QW origin; MATRIX3Q basis; } frame;
+    VECTORQW scale;
+    VectorHolder offset, direction;
+    s = SRandNearCrv(curve, s, g_2c1ec4);
+    GetPathPosFromS(curve, &frame.origin, &frame.basis.row[2], s);
+    QW fallback = g_2a2da0;
+    QW side = CrossProduct(frame.basis.row[2], g_2a2dc0);
+    QW unit = NormalizeOr(side, fallback);
+    frame.basis.row[0] = CrossProduct(unit, frame.basis.row[2]);
+    frame.basis.row[1] = unit;
+    float random = GRandInRange(-1.0f, 1.0f);
+    float magnitude = fabsf(random);
+    QW cylinder = SetVectorCylind__FP6VECTORfff(random * magnitude * g_2c1ec8, 1.0f, 0.0f);
+    direction = HolderOf(TransformVector(cylinder, frame.basis.row[0], frame.basis.row[1], frame.basis.row[2]));
+    offset = direction;
+    if (position != 0) {
+        QW origin = frame.origin;
+        scale.q = VectorFromFloat(magnitude * GRandInRange(0.0f, g_2c1ecc));
+        offset = HolderOf(ScaleAddX(origin, offset.m_q, scale.q));
+        *position = offset.m_q;
+    }
+    if (normal != 0)
+        *normal = direction.m_q;
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */

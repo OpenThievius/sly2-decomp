@@ -1,51 +1,48 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "sly2.h"
+#include "carrythrow.h"
+#include "bentley.h"
+#include "gadgetobj.h"
+#include "clock.h"
+#include "sw.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-union VU_SCALE { QW q; VECTOR v; };
-struct VT {
-    char pad0[0x40];
-    short d40; short i40; void (*f40)(void *);
-    short d48; short i48; void (*f48)(void *);
-    char pad50[0x118 - 0x50];
-    short d118; short i118; void (*f118)(void *, QW);
-    char pad120[0x260 - 0x120];
-    short d260; short i260; void (*f260)(void *, int);
-    char pad268[0x278 - 0x268];
-    short d278; short i278; void (*f278)(void *, int);
-    char pad280[0x2D0 - 0x280];
-    short d2D0; short i2D0; void (*f2D0)(void *);
+/* CARRYTHROW with the fields carrythrow.h leaves unknown (the blends' weights: EnsureAsegBlendDynamic, 3 a segment) */
+struct CARRYTHROWSTATE {
+    /* 0x00 */ JT *pjtOwner;
+    /* 0x04 */ s32 state;
+    /* 0x08 */ f32 tState;          /* the clock when the state was entered */
+    /* 0x0C */ LO *ploSource;       /* the object the carried one is compared with: same root, put away */
+    /* 0x10 */ SO *pso;
+    /* 0x14 */ f32 field_0x14;
+    /* 0x18 */ f32 field_0x18;
+    /* 0x1C */ f32 field_0x1C;
+    /* 0x20 */ f32 field_0x20;
+    /* 0x24 */ f32 field_0x24;
+    /* 0x28 */ f32 field_0x28;
+    u8 unknown_0x2C[0x4];
+    /* 0x30 */ CARRYVECTOR omega;
+    /* 0x40 */ f32 agHold[6];       /* the hold blend's weights */
+    /* 0x58 */ void *pasegblHold;
+    /* 0x5C */ void *pasegTurnRight; /* state 1 */
+    /* 0x60 */ void *pasegTurnLeft; /* state 2 */
+    /* 0x64 */ void *pasegPickUp;   /* state 3 */
+    /* 0x68 */ f32 agAim[12];
+    /* 0x98 */ void *pasegblAim;
+    /* 0x9C */ void *pasegAimTurnRight; /* state 5 */
+    /* 0xA0 */ void *pasegAimTurnLeft; /* state 6 */
+    /* 0xA4 */ f32 agThrow[6];
+    /* 0xBC */ void *pasegblThrow;
+    /* 0xC0 */ CARRYVECTOR vecAim;
+    /* 0xD0 */ CARRYVECTOR vecLaunch;
+    /* 0xE0 */ CARRYVECTOR cameraAnchor;
+    /* 0xF0 */ QW velocity;
+    u8 unknown_0x100[0x28];
+    /* 0x128 */ s32 fActive;        /* the aim point moves by itself */
+    /* 0x12C */ GADGETOBJ *pdisplay;
+    /* 0x130 */ f32 tArc;           /* the time the shown arc ends */
 };
-struct Obj { char pad[0xC]; VT *vt; };
-struct CT {
-    char *pjt;
-    int state;
-    float tState;
-    char *pref;
-    char *pso;
-    char pad14[0x40 - 0x14];
-    float weight0;
-    char pad44[0x4C - 0x44];
-    float weight1;
-    char pad50[0x58 - 0x50];
-    void *asegHold;
-    void *asegTurnRight;
-    void *asegTurnLeft;
-    void *asegPickup;
-    char pad68[0x98 - 0x68];
-    void *asegAim;
-    void *asegAimTurnRight;
-    void *asegAimTurnLeft;
-    char padA4[0xBC - 0xA4];
-    void *asegThrow;
-    QW localAim;
-    char padD0[0xE0 - 0xD0];
-    QW posTarget;
-    char padF0[0x128 - 0xF0];
-    int fGoalActive;
-    char *pdisplay;
-    float tArc;
-};
+SLY2_OFFSET_CHECK(CARRYTHROWSTATE, tArc, 0x130);
+
 extern "C" {
 void Carry_Attach(void *, void *);
 int FIsBasicDerivedFrom(void *, int);
@@ -64,155 +61,156 @@ void CarryThrow_UpdateArc(void *, int);
 void SpendJtGadgetPower(void *, int);
 void RetractSmaRef(void *);
 void ApplyAsegToHandle(void *, void *, int, void *, float, float);
-extern void *g_2dd5bc;
-extern float g_2dded0[];
-extern char B_003DD490[];
+extern BENTLEY *g_2dd5bc;
+extern CLOCK g_2dded0;
+extern SW B_003DD490;
 extern QW g_2a2dd0;
 extern QW g_2a2dc0;
 extern QW g_2a2da0;
 }
-#define VCALL(obj, name, ...) (((Obj *)(obj))->vt->f##name((char *)(obj) + ((Obj *)(obj))->vt->d##name, ##__VA_ARGS__))
-void CarryThrow_SetState(CT *c, int stateNew)
+
+/* the unit vector of `vector`, or the fallback when it is shorter than 0.0001 */
+static inline QW NormalizeOrFallback(QW vector, const QW &gfallback)
 {
-    VU_SCALE scaleLift;
-    VU_SCALE posAim;
-    VU_SCALE scaleDir;
-    if (stateNew == c->state)
+    QW fallback = gfallback;
+    QW length = SqrtX(SquaredLength(vector));
+    if (LaneX(length) < 0.0001f)
+        vector = fallback;
+    else
+        vector = ScaleByReciprocalX(vector, length);
+    return vector;
+}
+
+/* the part of `vector` across `normal` */
+static inline QW RemoveComponent(QW vector, QW normal)
+{
+    return VectorSub(vector, VectorScaleX(normal, DotProduct(vector, normal)));
+}
+
+/* Enters a state of the carry part: leaves the old one, turns the player, then starts the state's animation; -1 lets the object go
+   (Bentley is launched with a velocity of his own) */
+extern "C" void CarryThrow_SetState(CARRYTHROWSTATE *pcarry, int state)
+{
+    if (state == pcarry->state)
         return;
-    switch (c->state) {
+    switch (pcarry->state) {
     case -1: {
-        if (c->pso != g_2dd5bc)
-            Carry_Attach(c->pjt + 0x900, c->pso);
-        if (FIsBasicDerivedFrom(c->pso, 0x64))
-            VCALL(c->pso, 260, 0);
-        int *pjtInts = (int *)c->pjt;
-        int *pvTarget = pjtInts + 0x64;
-        pvTarget[2] = 0;
-        pvTarget[1] = 0;
-        pjtInts[0x64] = 0;
+        if (pcarry->pso != g_2dd5bc)
+            Carry_Attach(pcarry->pjtOwner->PvAttachCarry(), pcarry->pso);
+        if (FIsBasicDerivedFrom(pcarry->pso, 0x64))
+            ((GADGETOBJ *)pcarry->pso)->SetState(0);
+        VECTOR *pvelGoal = (VECTOR *)&pcarry->pjtOwner->velGoal;
+        pvelGoal->z = 0.0f;
+        pvelGoal->y = 0.0f;
+        pvelGoal->x = 0.0f;
         break;
     }
     case 3:
-        if (stateNew != 4)
-            VCALL(g_2dd5bc, 278, 1);
+        if (state != 4)
+            g_2dd5bc->SetPlayable(1);
         break;
     }
-    int statePrev = c->state;
-    c->state = stateNew;
-    c->tState = g_2dded0[0];
-    RecalcSwOxfFilterForObject(B_003DD490, c->pjt);
-    switch (c->state) {
+    int statePrev = pcarry->state;
+    pcarry->state = state;
+    pcarry->tState = g_2dded0.t;
+    RecalcSwOxfFilterForObject(&B_003DD490, pcarry->pjtOwner);
+    switch (pcarry->state) {
     case -1:
-        SetStepRadTarget(RadYawSo(c->pjt), c->pjt);
-        *(int *)(c->pjt + 0x1A4) = 0;
+        SetStepRadTarget(RadYawSo(pcarry->pjtOwner), pcarry->pjtOwner);
+        pcarry->pjtOwner->fLock = 0;
         break;
     case 7:
-        posAim.q = c->posTarget;
         {
-            QW pos = PosLoWorld(c->pjt);
-            QW dir = VectorSub(posAim.q, pos);
-            SetStepRadTargetDir(c->pjt, dir);
+            QW posTarget = pcarry->cameraAnchor.q;
+            SetStepRadTargetDir(pcarry->pjtOwner, VectorSub(posTarget, PosLoWorld(pcarry->pjtOwner)));
         }
-        *(int *)(c->pjt + 0x1A4) = 0;
+        pcarry->pjtOwner->fLock = 0;
         break;
     default:
-        *(QW *)(c->pjt + 0x1E0) = g_2a2dd0;
-        *(int *)(c->pjt + 0x1A4) = 1;
+        pcarry->pjtOwner->velLock = g_2a2dd0;
+        pcarry->pjtOwner->fLock = 1;
         break;
     }
-    void *aseg = 0;
+    void *paseg = 0;
     int grfapl = 1;
-    switch (c->state) {
+    switch (pcarry->state) {
     case -1: {
-        char *pso = c->pso;
-        if (pso == g_2dd5bc && *(int *)(pso + 0x1800) == 0) {
-            QW four = QuadFromFloat(400.0f);
-            scaleLift.q = four;
-            scaleDir.q = four;
-            QW dir = PosLoWorld(pso);
-            QW up;
-            QW axis;
-            dir = VectorSub(dir, PosLoWorld(c->pjt));
-            up = g_2a2dc0;
-            axis = g_2a2da0;
-            dir = VectorSub(dir, VectorScaleX(up, DotProduct(dir, up)));
-            QW length = SqrtX(SquaredLength(dir));
-            if (LaneX(length) < 0.0001f)
-                dir = axis;
-            else
-                dir = ScaleByReciprocalX(dir, length);
-            scaleLift.q = VectorFromFloat(600.0f);
-            QW target = BlendX(scaleDir.q, dir, scaleLift.q, g_2a2dc0);
+        SO *pso = pcarry->pso;
+        if (pso == g_2dd5bc && ((BENTLEY *)pso)->field_0x1800 == 0) {
+            VectorHolder scaleDirection = VectorHolderMoveFloat(400.0f);
+            QW posBentley = PosLoWorld(pso);
+            QW direction = NormalizeOrFallback(RemoveComponent(VectorSub(posBentley, PosLoWorld(pcarry->pjtOwner)), g_2a2dc0), g_2a2da0);
+            QW target = BlendX(scaleDirection.m_q, direction, VectorHolderFromFloat(600.0f).m_q, g_2a2dc0);
             func_00136530(g_2dd5bc, 1);
-            VCALL(g_2dd5bc, 118, target);
+            g_2dd5bc->Slot35(target);
         } else {
-            if (*(char **)(pso + 0x10) == *(char **)(c->pref + 0x10)) {
+            if (pso->psoParent == pcarry->ploSource->psoParent) {
                 if (FIsBasicDerivedFrom(pso, 0x64)) {
-                    VCALL(c->pso, 260, 4);
+                    ((GADGETOBJ *)pcarry->pso)->SetState(4);
                 } else {
-                    func_001A58D0(c->pso, 0, 0xF);
-                    FadeAloOut(0.25f, c->pso);
+                    func_001A58D0(pcarry->pso, 0, 0xF);
+                    FadeAloOut(0.25f, pcarry->pso);
                 }
             }
         }
-        Carry_Detach(c->pjt + 0x900);
-        if (c->pdisplay)
-            VCALL(c->pdisplay, 48);
-        c->pso = 0;
+        Carry_Detach(pcarry->pjtOwner->PvAttachCarry());
+        if (pcarry->pdisplay)
+            pcarry->pdisplay->Remove();
+        pcarry->pso = 0;
         return;
     }
     case 0:
         if (statePrev == 1 || statePrev == 2) {
-            aseg = c->asegHold;
+            paseg = pcarry->pasegblHold;
         } else {
-            c->weight1 = 0.5f;
-            c->weight0 = 0.5f;
-            ReblendAsegbl(c->asegHold);
-            aseg = c->asegHold;
+            pcarry->agHold[3] = 0.5f;
+            pcarry->agHold[0] = 0.5f;
+            ReblendAsegbl(pcarry->pasegblHold);
+            paseg = pcarry->pasegblHold;
         }
         grfapl = 9;
         break;
     case 1:
-        aseg = c->asegTurnRight;
+        paseg = pcarry->pasegTurnRight;
         break;
     case 2:
-        aseg = c->asegTurnLeft;
+        paseg = pcarry->pasegTurnLeft;
         break;
     case 3:
-        aseg = c->asegPickup;
-        VCALL(c->pjt, 278, 1);
+        paseg = pcarry->pasegPickUp;
+        pcarry->pjtOwner->SetPlayable(1);
         break;
     case 4:
-        if (c->pdisplay) {
-            *(int *)(c->pdisplay + 0x154) = 1;
-            *(int *)(c->pdisplay + 0x160) = 0;
-            VCALL(c->pdisplay, 40);
+        if (pcarry->pdisplay) {
+            *(s32 *)&pcarry->pdisplay->field_0x154 = 1;
+            *(s32 *)((char *)pcarry->pdisplay + 0x160) = 0;
+            pcarry->pdisplay->Add();
         }
         if (statePrev == 5 || statePrev == 6) {
-            aseg = c->asegAim;
+            paseg = pcarry->pasegblAim;
         } else {
-            c->tArc = 0.0f;
-            c->posTarget = ConvertAloPos(c->pjt, 0, c->localAim);
-            CarryThrow_UpdateArc(c, 0);
-            aseg = c->asegAim;
+            pcarry->tArc = 0.0f;
+            pcarry->cameraAnchor.q = ConvertAloPos(pcarry->pjtOwner, 0, pcarry->vecAim.q);
+            CarryThrow_UpdateArc(pcarry, 0);
+            paseg = pcarry->pasegblAim;
         }
         grfapl = 9;
-        c->fGoalActive = 0;
+        pcarry->fActive = 0;
         break;
     case 5:
-        aseg = c->asegAimTurnRight;
+        paseg = pcarry->pasegAimTurnRight;
         break;
     case 6:
-        aseg = c->asegAimTurnLeft;
+        paseg = pcarry->pasegAimTurnLeft;
         break;
     case 7:
-        aseg = c->asegThrow;
-        if (FIsBasicDerivedFrom(c->pso, 0x64))
-            SpendJtGadgetPower(c->pjt, *(int *)(c->pso + 0x15C));
+        paseg = pcarry->pasegblThrow;
+        if (FIsBasicDerivedFrom(pcarry->pso, 0x64))
+            SpendJtGadgetPower(pcarry->pjtOwner, ((GADGETOBJ *)pcarry->pso)->gadget);
         break;
     }
-    RetractSmaRef(c->pjt + 0x1034);
-    ApplyAsegToHandle(aseg, c->pjt, grfapl, c->pjt + 0x1030, 0.0f, 1.0f);
-    VCALL(c->pjt, 2D0);
-    RecalcSwOxfFilterForObject(B_003DD490, c->pjt);
+    RetractSmaRef(&pcarry->pjtOwner->field_0x1034);
+    ApplyAsegToHandle(paseg, pcarry->pjtOwner, grfapl, &pcarry->pjtOwner->field_0x1030, 0.0f, 1.0f);
+    pcarry->pjtOwner->Slot90();
+    RecalcSwOxfFilterForObject(&B_003DD490, pcarry->pjtOwner);
 }

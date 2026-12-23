@@ -6006,6 +6006,7 @@ sly2_entry	module	batch	instructions
 0x2417A0	sdk	sdk#8	18
 0x2417F0	sdk	sdk#9	14
 0x241830	sdk	sdk#9	38
+0x241978	sdk	sdk#9	46
 0x241A30	sdk	sdk#9	57
 0x241B18	sdk	sdk#9	40
 0x241BB8	sdk	sdk#9	21
@@ -6046,6 +6047,7 @@ sly2_entry	module	batch	instructions
 0x243BD0	sdk	sdk#9	21
 0x243C40	sdk	sdk#10	25
 0x243CB0	sdk	sdk#10	137
+0x243ED8	sdk	sdk#10	3
 0x243EF0	sdk	sdk#10	74
 0x244018	sdk	sdk#10	13
 0x244050	sdk	sdk#10	47

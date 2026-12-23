@@ -26,7 +26,6 @@ struct SL_14BFF8 { char *first; char *last; int offset; float tFire; };
 
 struct SLI_14BFF8 { SL_14BFF8 *list; char *current; int offset; SLI_14BFF8 *next; };
 
-
 extern "C" SLI_14BFF8 *g_2dd2f8;
 
 extern "C" void RemoveSlEntry(void *, void *);
@@ -118,6 +117,11 @@ extern "C" void OnCodeWarpToEpisode(void) {
 
 INCLUDE_ASM(0X14C1E0);
 
+extern "C" void func_0014C1F0(int *flag)
+{
+    *flag = 1;
+}
+
 extern "C" {
 s32 NPercentCompleteSaveData(s32 *, SAVEDATA *); /* extern */
 
@@ -126,7 +130,6 @@ s32 NewEmitter_14C200(s32);                            /* extern */
 s32 SetEmitterUnpositioned_14C200(s32, s32);       /* extern */
 
 s32 SetGadgetAcquired(s32, s32);        /* extern */
-
 
 #ifdef __mips__
 extern s32 B_003E0EA8;

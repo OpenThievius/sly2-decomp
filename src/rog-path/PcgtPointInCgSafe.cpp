@@ -22,11 +22,11 @@ extern "C" CGF *PcgtPointInCgSafe(CG *pcg, CGE *pcge, QW pos, int grf)
         float dist = LaneX(DotProduct(*(QW *)pnode, posPlane));
         int ichild;
         if (dist < -D_002C0C00) {
-            ichild = pnode->icgeBack;
+            ichild = pnode->aicge[0];
         } else if (D_002C0C00 < dist) {
-            ichild = pnode->icgeFront;
+            ichild = pnode->aicge[1];
         } else {
-            ichild = pnode->icgeFront;
+            ichild = pnode->aicge[1];
             if (ichild & 0x8000) {
                 if (ichild & grfLeaf) {
                     ichild &= 0x3FFF;
@@ -40,7 +40,7 @@ extern "C" CGF *PcgtPointInCgSafe(CG *pcg, CGE *pcge, QW pos, int grf)
                         return pcgt;
                 }
             }
-            ichild = pnode->icgeBack;
+            ichild = pnode->aicge[0];
         }
         if (ichild & 0x8000) {
             if (ichild & grfLeaf) {

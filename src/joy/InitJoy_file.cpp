@@ -8,6 +8,8 @@
 #include "clock.h"
 #include "cm.h"
 #include "ps2inline.h"
+#include "sly2.h"
+#include "clq.h"
 
 extern "C" CLOCK g_2dded0;
 
@@ -225,7 +227,67 @@ extern "C" void SetJoyJoys__FP3JOY4JOYS4JOYK(JOY *pjoy, s32 joys, s32 joyk)
     pjoy->tJoys = g_2dded0.tReal;
 }
 
-INCLUDE_ASM(0X187768);
+/* the four directions a stick's limits are kept for, as x and y */
+extern float D_FLT_002BE950[4][2];
+
+static inline float GLimit(float g, float gMin, float gMax)
+{
+    if (g < gMin)
+        return gMin;
+    if (gMax < g)
+        return gMax;
+    return g;
+}
+
+/* A stick's two bytes as a deflection: its x and y on the unit circle times how far it is pushed (*pu, 0 to 1), measured against the largest
+   deflection seen in each of four directions (almLimits, widened here). The stick counts as centred until a read after
+   the first finds it moved or out of the middle (*pfActive) */
+extern "C" void GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM(JOY *pjoy, u8 bX, u8 bY, float *px, float *py, float *pu, u8 *pbXLast, u8 *pbYLast,
+                                                               s32 *pfActive, LM *almLimits)
+{
+    float x, y;
+    float g; /* the deflection along one direction, then the length of (x, y) */
+    float u; /* the share of the limit that is, then the result */
+
+    if (!*pfActive)
+        *pfActive = pjoy->tRead != 0.0f && (bX != *pbXLast || bY != *pbYLast || bX < 0x60 || bX > 0xA0 || bY < 0x60 || bY > 0xA0);
+    if (*pfActive) {
+        x = (float)bX * 2.0f * 0.0039215689f + -1.0f;
+        y = 1.0f - (float)bY * 2.0f * 0.0039215689f;
+    } else {
+        x = y = 0.0f;
+    }
+
+    float uMax = 0.0f;
+    for (u32 ilm = 0; ilm < 4; ilm++) {
+        g = x * D_FLT_002BE950[ilm][0] + y * D_FLT_002BE950[ilm][1];
+        float gLimit;
+        if (g >= 0.0f) {
+            if (almLimits[ilm].gMax < g)
+                almLimits[ilm].gMax = g;
+            gLimit = almLimits[ilm].gMax;
+        } else {
+            if (g < almLimits[ilm].gMin)
+                almLimits[ilm].gMin = g;
+            gLimit = almLimits[ilm].gMin;
+        }
+        u = g / gLimit;
+        if (uMax < u)
+            uMax = u;
+    }
+
+    u = GLimit((uMax - 0.35f) * 2.0f, 0.0f, 1.0f);
+    *pu = u;
+    g = Sqrt(x * x + y * y);
+    if (g > 0.0001f) {
+        *px = u * x / g;
+        *py = u * y / g;
+    } else {
+        *px = *py = 0.0f;
+    }
+    *pbXLast = bX;
+    *pbYLast = bY;
+}
 
 extern "C" s32 FReadJoy__FP3JOY(JOY *self)
 {
@@ -309,7 +371,6 @@ extern "C" s32 FReadJoy__FP3JOY(JOY *self)
     }
     return res;
 }
-
 
 extern "C" s32 FJoyButtonPressed(JOY *joy, s32 mask) {
     s32 pressed = FJoyButtonPeek(joy, mask);
@@ -498,7 +559,6 @@ extern "C" s32 UpdateJoyNavY(JOY *self)
 done:
     return self->dirNavY;
 }
-
 
 INCLUDE_ASM(0X188328);
 

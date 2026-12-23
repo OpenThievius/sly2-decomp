@@ -34,6 +34,8 @@ extern SW B_003DD490;
 #include "alloc.h"
 #include "clq.h"
 #include "vu0class.h"
+#include "alo.h"
+#include "vectorops.h"
 union VU_SCALE { QW q; VECTOR v; };
 #define F(base, type, offset) (*(type *)((char *)(base) + (offset)))
 struct JMP_ASEGS {
@@ -787,7 +789,7 @@ extern "C" void SetJtState(JT *, int, int);
 
 extern "C" void *g_2dd5bc;
 
-extern "C" EDGE *PxpFindJtBestEdge__FP2JTPiP6VECTOR(JMP *, int *, VECTOR *);
+extern "C" XP *PxpFindJtBestEdge__FP2JTPiP6VECTOR(JMP *, int *, QW *);
 
 extern "C" QW ConvertXfPos(void *, void *, QW);
 
@@ -940,14 +942,14 @@ extern "C" void UpdateJmpBodyState(JMP *pjmp)
                     pjmp->pjt->SetMode(0);
                 }
             } else {
-                EDGE *pedge = PxpFindJtBestEdge__FP2JTPiP6VECTOR(pjmp, &iEdge, &posEdge.v);
-                if (pedge) {
-                    EDGEEND *pend = &pedge->aend[1 - iEdge];
-                    GEOM *pgeom = pend->pgeom;
+                XP *pxp = PxpFindJtBestEdge__FP2JTPiP6VECTOR(pjmp, &iEdge, &posEdge.q);
+                if (pxp) {
+                    XPD *pxpd = &pxp->axpd[1 - iEdge];
+                    GEOM *pgeom = pxpd->pgeom;
                     pjmp->pgeomEdge = pgeom;
-                    pjmp->posEdge = ConvertXfPos(0, pgeom->pxf, pend->pos);
-                    pjmp->field_0x100 = pedge->field_0x9C;
-                    pjmp->field_0x104 = iEdge == 0 ? pedge->field_0xA4 : pedge->field_0xA0;
+                    pjmp->posEdge = ConvertXfPos(0, pgeom->pxf, pxpd->pos);
+                    pjmp->field_0x100 = pxp->kind;
+                    pjmp->field_0x104 = iEdge == 0 ? (void *)pxp->field_0xA4 : (void *)pxp->nUser;
                     pjmp->dirEdge = posEdge.q;
                     SetJmpBodyState((char *)pjmp, 0x11, 0);
                 } else if (FJtStuck(pjmp->pjt, &pjmp->pjt->field_0x131C, pjmp->tState)) {
@@ -1348,7 +1350,103 @@ extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *pjmp, GEOM *pgeo
     return FCheckJtEdgeNormal__FP2JTP6VECTORT1(pjmp, pos, *pnormal);
 }
 
-INCLUDE_ASM(0X199D48);
+extern "C" s32 bevy_player_p4_144068(JT *pjt);
+
+extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *pjmp, GEOM *pgeom, QW pos, int kind, void *pv, QW *pnormal);
+
+extern "C" struct CBSP *PcgtPointInCbspQuick__FP4CBSPP6VECTOR(struct CBSP *pcbsp, struct CBSP *pcbspMax, QW pos);
+
+extern "C" void RecalcSwXpMovement(SW *psw, int cpxp, XP **apxp);
+
+extern "C" SW B_003DD490;
+
+extern "C" float D_002BF8A4;          /* how far off the edge the player hangs */
+
+extern "C" float D_002BF8A8;          /* how far above it the room is checked */
+
+extern "C" float D_002C3C60[];        /* the sign of each side of a contact */
+
+static inline XPD *PxpdOther(XP *pxp, int ixpd)
+{
+    return &pxp->axpd[1 - ixpd];
+}
+
+static inline int SoSphereKind(SO *pso)
+{
+    int grfso = (int)pso->grfso;
+    return (grfso << 12) >> 28;
+}
+
+// The highest contact of the jumping player whose edge he can grab: the contact, its side that is the player's and the edge's normal.
+extern "C" XP *PxpFindJtBestEdge__FP2JTPiP6VECTOR(JMP *pjmp, int *pixpd, QW *pnormal)
+{
+    if (bevy_player_p4_144068(pjmp->pjt))
+        return 0;
+    switch (pjmp->state) {
+    case 1:
+    case 3:
+    case 4:
+    case 5:
+        break;
+    default:
+        return 0;
+    }
+    switch (pjmp->kind) {
+    case 15:
+    case 16:
+        return 0;
+    }
+    XP *pxpBest = 0;
+    float zBest;
+    for (OX *pox = pjmp->pjt->poxa->first; pox; pox = pox->next) {
+        for (XP *pxp = pox->pxp; pxp; pxp = pxp->pxpNext) {
+            int ixpd = pjmp->pjt != pxp->axpd[0].psoRoot;
+            GEOM *pgeom = pxp->axpd[1 - ixpd].pgeom;
+            SO *pso = pgeom->pso;
+            while (pso && SoSphereKind(pso) != 2)
+                pso = pso->psoParent;
+            if (pso)
+                continue;
+            void *pv;
+            switch (pxp->kind) {
+            case 1:
+                if (ixpd == 0)
+                    continue;
+                pv = (void *)pxp->nUser;
+                break;
+            case 3:
+                pv = (void *)(ixpd == 0 ? pxp->field_0xA4 : pxp->nUser);
+                break;
+            case 2:
+                if (ixpd == 1)
+                    continue;
+                pv = (void *)pxp->field_0xA4;
+                break;
+            default:
+                continue;
+            }
+            VECTOR normal;
+            if (!FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(pjmp, pgeom, (&pxp->axpd[1 - ixpd])->pos, pxp->kind, pv, (QW *)&normal))
+                continue;
+            if ((pjmp->pjt->poxa->grf & 2) || (pgeom->pso->poxa->grf & 2))
+                RecalcSwXpMovement(&B_003DD490, 1, &pxp);
+            if (D_002C3C60[ixpd] * ((VECTOR *)&pxp->velRel)->z > 0.0f)
+                continue;
+            union { QW q; VECTOR v; } pos;
+            QW posEdge = (&pxp->axpd[1 - ixpd])->pos;
+            pos.q = ScaleAddTwoX(posEdge, *(QW *)&normal, VectorHolderFromFloat(-D_002BF8A4).m_q, g_2a2dc0, VectorHolderFromValue(D_002BF8A8).m_q);
+            if (PcgtPointInCbspQuick__FP4CBSPP6VECTOR((struct CBSP *)pgeom->bsp.absp, (struct CBSP *)0x7FFFFFFF, pos.q))
+                continue;
+            if (pxpBest && ((VECTOR *)&PxpdOther(pxp, ixpd)->pos)->z < zBest)
+                continue;
+            pxpBest = pxp;
+            zBest = ((VECTOR *)&PxpdOther(pxp, ixpd)->pos)->z;
+            *pixpd = ixpd;
+            *pnormal = *(QW *)&normal;
+        }
+    }
+    return pxpBest;
+}
 
 extern "C" void CStackFrame_Construct(void *);
 
@@ -1464,7 +1562,85 @@ int FTimeJtJumpToTarget(JMP *pjmp, QW pos, QW vJump, QW posTarget, QW vTarget, f
     return 1;
 }
 
-INCLUDE_ASM(0X19A4A0);
+struct JMPMEASURE {
+    JT *pjt; /* 0x0 */
+};
+
+union QWVECTOR {
+    QW q;
+    VECTOR v;
+};
+
+/* the least and the greatest of two: min.s and max.s on the console */
+static inline float GLeast(float a, float b)
+{
+#ifdef __mips__
+    return a <? b;
+#else
+    return a < b ? a : b;
+#endif
+}
+
+static inline float GGreatest(float a, float b)
+{
+#ifdef __mips__
+    return a >? b;
+#else
+    return a > b ? a : b;
+#endif
+}
+
+extern "C" QW VelocityXfAtPos(void *, int, QW);
+
+extern "C" int FTimeJtJumpToTarget(JMPMEASURE *, QW, QW, QW, QW, float *);
+
+extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
+
+extern "C" void MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(JMPMEASURE *pmeasure, QW vStart, ALO *palo, QW posTarget, QW vExtra,
+                                                                       float *pdt, float *pscore, QW *pposEnd, QW *pvEnd)
+{
+    QWVECTOR posEnd, accelStart, accelEnd;
+    VectorHolder lead;
+    float dt;
+
+    QW posStart = PosLoWorld(pmeasure->pjt);
+    VectorHolder velAtTarget = HolderOf(VelocityXfAtPos(palo->Slot32(0), 0, posTarget));
+    QW velTarget = velAtTarget.m_q;
+    QW velEnd = velTarget;
+    if (!FTimeJtJumpToTarget(pmeasure, posStart, vStart, posTarget, velTarget, &dt)) {
+        float dvz = LaneZInGeneralRegister(vStart) - LaneZInGeneralRegister(velTarget);
+        float dz = LaneZInGeneralRegister(posStart) - LaneZInGeneralRegister(posTarget);
+        float gravity = pmeasure->pjt->pphys->gravity[2];
+        float t = GGreatest(-dvz / gravity, 0.0f);
+        float halfTime = t * 0.5f;
+        dz += gravity * halfTime * t + dvz * t;
+        if (pdt != 0)
+            *pdt = t;
+        if (pscore != 0)
+            *pscore = 1010000.0f - dz;
+    } else {
+        float duration = dt;
+        lead = VectorHolderFromFloat(GLeast(0.15f, duration));
+        posEnd.q = ScaleAddX(posTarget, velTarget, lead.m_q);
+        VectorHolder velSum = SumHolder(velTarget, vExtra);
+        velEnd = velSum.m_q;
+        if (pdt != 0)
+            *pdt = duration;
+        if (pscore != 0) {
+            EvaluateBezierPos__FfffP6VECTORN63(dt, 0.0f, 1.0f, posStart, vStart, posEnd.q, velEnd, 0, 0, &accelStart.q);
+            float lengthStart = LaneX(SqrtX(SquaredLengthXy(accelStart.q)));
+            EvaluateBezierPos__FfffP6VECTORN63(dt, dt, 1.0f, posStart, vStart, posEnd.q, velEnd, 0, 0, &accelEnd.q);
+            float lengthEnd = LaneX(SqrtX(SquaredLengthXy(accelEnd.q)));
+            float lengths = lengthStart + lengthEnd;
+            float halfTime = dt * 0.5f;
+            *pscore = GLeast(lengths * halfTime, 1000000.0f);
+        }
+        if (pposEnd != 0)
+            *pposEnd = posEnd.q;
+        if (pvEnd != 0)
+            *pvEnd = velEnd;
+    }
+}
 
 /* LM: clq.h (through act.h) */
 

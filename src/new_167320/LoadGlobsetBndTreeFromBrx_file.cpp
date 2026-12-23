@@ -22,6 +22,8 @@
 #include "cm.h"
 #include "saa.h"
 #include "rtalo.h"
+#include "clock.h"
+#include "microprograms.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" SW B_003DD490;
@@ -550,11 +552,29 @@ extern "C" void UploadGlobPoseMatrices(void *pglobset, GLOBREC *pglob, GLOBINFO 
     g_2dea28.pwCur = (u32 *)pqwOut;
 }
 
-INCLUDE_ASM(0X168638);
-
-/* the globset with the word after its known part (SO + 0xD0) */
+/* the globset with the words after its known part (SO + 0xD0) */
 struct GLOBSETSHADE : GLOBSET {
-    /* 0x50 */ f32 alpha; /* the third shading value of every glob; UpdateZapPost reads the same word of SO as an alpha */
+    /* 0x50 */
+    union {
+        f32 alpha; /* the third shading value of every glob; UpdateZapPost reads the same word of SO as an alpha */
+        struct {
+            u64 unknown_0x50 : 33;
+            u64 fClampBound : 1; /* RenderGlobset pulls the bounding sphere towards the light set's matrix */
+            u64 fBlotPass : 1;   /* RenderGlobset draws in the passes 0x16 to 0x19 while no blot is active */
+        } bits;
+    };
+};
+
+/* the render options an object keeps at 0x134 (so.h SO::field_0x134; 0x30 bytes, as src/so-po/fun_001f3cc8.cpp copies them), with the names of
+   LIGHTLIST (light.h), whose words 0x14 and 0x18 func_00169198 sends the same way */
+struct RO {
+    u8 unknown_0x0[0x14];
+    /* 0x14 */ s32 cqwBlocks;
+    /* 0x18 */ u32 *pstart;
+    u8 unknown_0x1C[0x8];
+    /* 0x24 */ MATRIX4 *pmatBound; /* the bounds are pulled towards its position (func_00167DA0) */
+    /* 0x28 */ s32 cqwExtra;       /* the packet of the globs of kind 2 */
+    /* 0x2C */ u32 *pqwExtra;
 };
 
 /* the matrices of a water-ripple object, where UpdateWrMatrixes writes them (WR_22C028 in so_wr_22b720.cpp) */
@@ -572,21 +592,13 @@ struct DRAWREC {
     /* 0xC */ u32 dma;
 };
 
-MATRIX4 operator*(const MATRIX4 &matrixLeft, const MATRIX4 &matrixRight);
-
 extern "C" const MATRIX4 RO_002A2D30;
 
 extern "C" int FUpdatableSaa__FP3SAA_169198(SAA *);
 
-extern "C" void func_001A4AD8(void *, int, LIGHT **, LIGHTLIST *);
-
-extern "C" int func_001BEE10(RTALO *, int);
-
-extern "C" void CopyAb__FPvT0Ui_169198(void *, const void *, unsigned);
-
 extern "C" DRAWREC *OnGameLoad__FP4GAME_169198(void);
 
-extern "C" QW PosLoWorld(void *);
+extern "C" int FInsideCmMrd(CM *, QW, float *, float);
 
 static inline void AddTag(VIFS *pvifs, s32 low, s32 high)
 {
@@ -608,6 +620,218 @@ static inline void AddUnpack(VIFS *pvifs, u32 command, const void *pv, int cqw)
     *pvifs->pwCur = command;
     AddQuads(pvifs, pv, cqw);
 }
+
+static inline void LoadGlobMatrix(GLOBENTRY *pglobi, const MATRIX4 *pmatDraw, MATRIX4 *pmat)
+{
+    MATRIX4 *pmatLocal = pglobi->pmat;
+    memcpy(pmat, &pglobi->pxf->matWorld, sizeof(MATRIX4));
+    if (pmatLocal != 0) {
+        MATRIX4 matProduct = *pmat * *pmatLocal;
+        memcpy(pmat, &matProduct, sizeof(MATRIX4));
+    }
+    if (pmatDraw != 0) {
+        MATRIX4 matProduct = *pmatDraw * *pmat;
+        memcpy(pmat, &matProduct, sizeof(MATRIX4));
+    }
+}
+
+/* starts the cull of one sphere against the frustum of the given normals */
+// steer-ok: retail makes the address of the normals once for the three loads, which the pointer parameter gives; the rows named directly score 53
+static inline void StartCullSphere(const VECTOR *anormal, const float &scale, const QW &centre, const float &radius, const float &mrd, const QW &posCamera)
+{
+    StartCullOrdered(scale, radius, centre, mrd, *(const QW *)&anormal[0], *(const QW *)&anormal[1], *(const QW *)&anormal[2], posCamera);
+}
+
+/* a word count's worth of an unpack command's words, copied one at a time */
+static inline void AddUnpackWords(VIFS *pvifs, u32 command, const void *pv, int cw)
+{
+    const u32 *pwSrc = (const u32 *)pv;
+    *pvifs->pwCur = command;
+    pvifs->pwCur += 1;
+    u32 *pwDst = pvifs->pwCur;
+    for (int iw = 0; iw < cw; iw++)
+        *pwDst++ = *pwSrc++;
+    pvifs->pwCur += cw;
+}
+
+extern "C" void RenderGlobset(GLOBSETSHADE *pglobset, MATRIX4 *pmatDraw, float uAlpha, float uAlphaOther, RO *pro)
+{
+    GLOBREC *pglob;
+    QW posCamera = B_002DDF40.mat.row[3];
+    MATRIX4 *pmatWorld = &((SO *)pglobset->palo)->pxfRoot->matWorld;
+    QW pos = TransformPoint(*(QW *)pglobset->center, pmatWorld->row[0], pmatWorld->row[1], pmatWorld->row[2], pmatWorld->row[3]);
+    float radius = pglobset->radius;
+    if (pmatDraw != 0) {
+        pos = TransformPoint(pos, pmatDraw->row[0], pmatDraw->row[1], pmatDraw->row[2], pmatDraw->row[3]);
+        radius *= GMaxAxisScale(pmatDraw);
+    }
+    if (pglobset->bits.fClampBound && pro->pmatBound != 0)
+        pos = func_00167DA0(pro->pmatBound, pos, &radius);
+    StartCullSphere(B_002DDF40.anormalFrustrumTranspose, B_002DDF40.rMrd, pos, radius, ((SO *)pglobset->palo)->radius, posCamera);
+    WaitCull();
+    float uVisible = CullVisible();
+    if (uVisible == 0.0f)
+        return;
+    *(f32 *)pglobset->unknown_0x4 = g_2dded0.t;
+    if (pglobset->field_0x4C != B_003DD490.frame)
+        func_001681F8(pglobset);
+    for (int ipsaa = 0; ipsaa < pglobset->cpsaa; ipsaa++) {
+        SAA *psaa = pglobset->apsaa[ipsaa];
+        if (FUpdatableSaa__FP3SAA_169198(psaa))
+            psaa->Update();
+    }
+    int fBlotPass = 0;
+    if (pglobset->bits.fBlotPass)
+        fBlotPass = B_003DD490.cblotActive == 0;
+    for (int iglob = 0; iglob < pglobset->cglob; iglob++) {
+        pglob = &pglobset->aglob[iglob];
+        GLOBENTRY *pglobi = &pglobset->aglobi[iglob];
+        SUBGLOB *psubglob = &pglobset->asubglob[iglob];
+        if (pglobi->grf & 0x800)
+            continue;
+        MATRIX4 matGlob;
+        if (pglobi->grf & 0x1000) {
+            CopyAb__FPvT0Ui(&matGlob, (u8 *)pglobi->pvDma + 0x14, sizeof(matGlob));
+            if (pmatDraw != 0)
+                matGlob = *pmatDraw * matGlob;
+        } else {
+            MATRIX4 matLocal;
+            LoadGlobMatrix(pglobi, pmatDraw, &matLocal);
+            matGlob = matLocal;
+        }
+        QW posGlob;
+        VECTOR posLocal;
+        CopyAb__FPvT0Ui(&posLocal, psubglob->pos, sizeof(psubglob->pos));
+        posGlob = TransformPoint(*(QW *)&posLocal, matGlob.row[0], matGlob.row[1], matGlob.row[2], matGlob.row[3]);
+        float radiusGlob = GMaxAxisScale(&matGlob) * psubglob->radius;
+        if ((pglobi->grf & 7) == 2 && pro->pmatBound != 0)
+            posGlob = func_00167DA0(pro->pmatBound, posGlob, &radiusGlob);
+        float uVisibleGlob;
+        QW dpos;
+        if (pglobi->aweight == 0) {
+            StartCullSphere(B_002DDF40.anormalFrustrumTranspose, B_002DDF40.rMrd, posGlob, radiusGlob, psubglob->field_0x10, posCamera);
+            WaitCull();
+            uVisibleGlob = CullVisible();
+            if (uVisibleGlob == 0.0f)
+                continue;
+            dpos = CullFromCamera();
+        } else {
+            dpos = VectorSub(posGlob, posCamera);
+            if (!FInsideCmMrd(&B_002DDF40, dpos, &uVisibleGlob, psubglob->field_0x10))
+                continue;
+        }
+        u32 *ptagFirst = g_2dea28.pwCur;
+        if (pglobi->grf & 0x100)
+            AddTag(&g_2dea28, pro->cqwBlocks | 0x40000000, (s32)pro->pstart);
+        u32 *ptagCnt;
+        switch (pglobi->grf & 7) {
+        case 2:
+            if (pro->pqwExtra == 0)
+                continue;
+            AddTag(&g_2dea28, pro->cqwExtra | 0x40000000, (s32)pro->pqwExtra);
+            ptagCnt = g_2dea28.pwCur;
+            AddTag(&g_2dea28, 0x10000000, 0);
+            break;
+        case 3: {
+            ptagCnt = g_2dea28.pwCur;
+            AddTag(&g_2dea28, 0x10000000, 0);
+            QW dposCamera = VectorSub(posCamera, posGlob);
+            float radiusNear = radiusGlob + B_002DDF40.sRadiusNearClip;
+            int fInside = LaneX(DotProduct(dposCamera, dposCamera)) < radiusNear * radiusNear;
+            AddUnpackWords(&g_2dea28, 0x6001C012, &fInside, 1);
+            break;
+        }
+        default:
+            ptagCnt = g_2dea28.pwCur;
+            AddTag(&g_2dea28, 0x10000000, 0);
+            break;
+        }
+        if (pglobi->aweight) {
+            const MATRIX4 *pmatView = pmatDraw;
+            if (pmatView == 0)
+                pmatView = &RO_002A2D30;
+            *g_2dea28.pwCur = 0x6C04C000;
+            AddQuads(&g_2dea28, pmatView, 4);
+        } else {
+            *g_2dea28.pwCur = 0x6C04C000;
+            AddQuads(&g_2dea28, &matGlob, 4);
+        }
+        union { f32 g[4]; s32 n[4]; QW q; } shading;
+        if (uVisible < uVisibleGlob) {
+            shading.g[0] = uAlpha * uVisible;
+            shading.g[1] = uAlphaOther * uVisible;
+        } else {
+            shading.g[0] = uAlpha * uVisibleGlob;
+            shading.g[1] = uAlphaOther * uVisibleGlob;
+        }
+        shading.g[2] = pglobset->alpha;
+        shading.n[3] = (pglobi->grf & 0x200) ? pglobset->selected : 0;
+        AddUnpack(&g_2dea28, 0x6C01C008, &shading, 1);
+        if (pglobi->aweight)
+            UploadGlobPoseMatrices(pglobset, pglob, (GLOBINFO *)pglobi);
+        GLOBVIEWS *pviews = pglobi->pviews;
+        if (pviews) {
+            MATRIX4 matInverse = InvertMatrix4Affine(&matGlob);
+            int iqw = pviews->iqw;
+            for (int imat = 0; imat < pviews->cmat; imat++) {
+                if (pviews->fRelative) {
+                    MATRIX4 matRelative;
+                    matRelative = matInverse * ((WRMATRICES *)pviews->pwr)->amatDpos[imat];
+                    AddUnpack(&g_2dea28, iqw | 0x6C04C000, &matRelative, 4);
+                    iqw += 4;
+                }
+                if (pviews->fPlain) {
+                    AddUnpack(&g_2dea28, iqw | 0x6C04C000, &((WRMATRICES *)pviews->pwr)->amatDuv[imat], 4);
+                    iqw += 4;
+                }
+            }
+        }
+        PadEnd(&g_2dea28);
+        EndTag(&g_2dea28, ptagCnt);
+        DRAWREC *prec = OnGameLoad__FP4GAME_169198();
+        int ipass = ((u32)pglobi->grf >> 3) & 0x1F;
+        switch (ipass) {
+        case 3:
+        case 4:
+            if (fBlotPass)
+                prec->ipass = shading.g[0] != 1.0f ? 0x17 : 0x16;
+            else if (shading.g[0] == 1.0f)
+                prec->ipass = ((u32)pglobi->grf >> 3) & 0x1F;
+            else
+                prec->ipass = (pglobi->grf & 0xF8) == 0x18 ? 5 : 6;
+            break;
+        case 5:
+        case 6:
+            prec->ipass = fBlotPass ? 0x17 : ((u32)pglobi->grf >> 3) & 0x1F;
+            break;
+        case 9:
+            prec->ipass = fBlotPass ? 0x18 : ((u32)pglobi->grf >> 3) & 0x1F;
+            break;
+        case 10:
+            prec->ipass = fBlotPass ? 0x19 : ((u32)pglobi->grf >> 3) & 0x1F;
+            break;
+        default:
+            prec->ipass = ((u32)pglobi->grf >> 3) & 0x1F;
+            break;
+        }
+        if (pglobi->grf & 0x400)
+            prec->sort = pglob->f4;
+        else
+            StoreLaneXWordMoved(&prec->wSort, DotProduct(dpos, dpos));
+        prec->ptag = ptagFirst;
+        prec->dma = (u32)pglobi->pvDma;
+    }
+}
+
+MATRIX4 operator*(const MATRIX4 &matrixLeft, const MATRIX4 &matrixRight);
+
+extern "C" void func_001A4AD8(void *, int, LIGHT **, LIGHTLIST *);
+
+extern "C" int func_001BEE10(RTALO *, int);
+
+extern "C" void CopyAb__FPvT0Ui_169198(void *, const void *, unsigned);
+
+extern "C" QW PosLoWorld(void *);
 
 extern "C" void func_00169198(GLOBSET *pglobset, RTALO *prtalo)
 {

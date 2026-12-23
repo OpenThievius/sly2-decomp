@@ -932,7 +932,14 @@ extern "C" void SetCmMat(CM *pcm, MATRIX4 *pmat)
     SetCmPosMat(pcm, &mat);
 }
 
-INCLUDE_ASM(0X14F478);
+extern "C" QW DecomposeRotateMatrixEuler(QW *);
+
+/* the camera's rotation as Euler angles in degrees */
+extern "C" QW bevy_camera_cm_14f478(CM *pcm)
+{
+    QW euler = DecomposeRotateMatrixEuler((QW *)&pcm->mat);
+    return VectorHolderFromFloats3(LaneX(euler) * 57.295776f, LaneYInGeneralRegister(euler) * 57.295776f, LaneZInGeneralRegister(euler) * 57.295776f).m_q;
+}
 
 struct M3 { QW row[3]; };
 

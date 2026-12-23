@@ -13,16 +13,34 @@
 
 struct KEY { float a, b, c, sDuration, t; };
 
+/* How a beam's end moves along its path, as the level file gives it (BuildLaserBeams reads it before it overwrites it with the keys). */
+struct SEGPATH {
+    /* 0x0 */ f32 u;           /* where it starts, 0 to 1 */
+    /* 0x4 */ f32 speed;       /* negative: it runs backward */
+    /* 0x8 */ f32 period;      /* the time of one run; with it the speed is the length over it */
+    /* 0xC */ s32 kind;        /* 8: start over at the end, 0: jump to the other end, 16: speed up, cruise, slow down and come back */
+};
+
 /* One animated segment of a beam (0xA0 bytes). */
 struct SEG {
-    u8 unknown_0x0[4];
+    /* 0x00 */ s32 oid;      /* BuildLaserBeams: the object that carries this end, -1 for the laser itself */
     /* 0x04 */ int nState;   /* AdvanceLaserBeams: 1 while it plays */
-    u8 unknown_0x8[0xC];
-    /* 0x14 */ float s;
-    /* 0x18 */ int ckey;
-    /* 0x1C */ KEY akey[6];
-    /* 0x94 */ int ikey;
-    u8 unknown_0x98[8];
+    u8 unknown_0x8[0x8];
+    union {
+        /* 0x10 */ QW pos;           /* nState 0: a point in the laser's space (BuildLaserBeams, GetLaserBeamPoints) */
+        struct {
+            /* 0x10 */ struct CRV *pcrv; /* nState 1: the path */
+            /* 0x14 */ float s;
+            union {
+                /* 0x18 */ SEGPATH path; /* before BuildLaserBeams */
+                struct {
+                    /* 0x18 */ int ckey;
+                    /* 0x1C */ KEY akey[6];
+                    /* 0x94 */ int ikey;
+                };
+            };
+        };
+    };
 };
 
 struct BEAM {

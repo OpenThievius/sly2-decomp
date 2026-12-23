@@ -403,6 +403,17 @@ static inline VectorHolder VectorHolderLoadWord(const u32 *word)
     return holder;
 }
 
+/* lw into a holder that lives in a general register: VectorHolderLoadWord with a plain "=r", so the holder prefers the general class and the
+   qmtc2.ni to the VU register is the compiler's own move. The operand names the word as a member of a structure, as retail's schedule treats it
+   (a load GCC may move across stores through scalar pointers). Ruled 2026-12-23, RenderGlobset (StartCullOrdered, include/microprograms.h) */
+struct WORDMEMBER { u32 word; };
+static inline VectorHolder LoadWordGeneral(const u32 *word)
+{
+    VectorHolder holder;
+    asm("lw %0, %1" : "=r"(holder.m_q) : "m"(((const struct WORDMEMBER *)word)->word));
+    return holder;
+}
+
 /* lane 0 (x) as a float held in a general register: qmfc2.ni only, the mtc1 left to GCC, the qmfc2 twin of LaneZInGeneralRegister and
    LaneYInGeneralRegister (include/ps2inline.h). The float then lives in a general register through a compare and into a following
    VectorHolderFromFloat without an mfc1 in between (RadBetweenVectors). Ruled 2026-12-21 */
@@ -981,6 +992,11 @@ static inline VectorHolder VectorHolderLoadWord(const u32 *word)
     VectorHolder holder;
     holder.m_q = HostQuadFromLowWord(*word);
     return holder;
+}
+
+static inline VectorHolder LoadWordGeneral(const u32 *word)
+{
+    return VectorHolderLoadWord(word);
 }
 
 #ifdef __cplusplus

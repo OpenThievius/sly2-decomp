@@ -12,6 +12,7 @@
 #include "vu.h"
 #include "slotso.h"
 #include "vu0class.h"
+#include "microprograms.h"
 
 INCLUDE_ASM(0X11B300);
 
@@ -109,18 +110,46 @@ extern "C" MATRIX3 *LoadRotateMatrixPanTilt(MATRIX3 *out, float pan, float tilt)
     return out;
 }
 
-extern "C" void BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(void *out, int passthrough, QW basis);
+extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW forward, QW up);
 
-extern "C" void *LoadLookAtMatrix(void *matrix, int passthrough) {
-    QW scratch[3];
-    BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(scratch, passthrough, g_2a2dc0);
-    memcpy(matrix, scratch, 0x30);
+extern "C" MATRIX3 *LoadLookAtMatrix(MATRIX3 *matrix, QW forward)
+{
+    MATRIX3Q lookAt = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(forward, g_2a2dc0);
+    memcpy(matrix, &lookAt, sizeof(MATRIX3));
     return matrix;
 }
 
 INCLUDE_ASM(0X11B828);
 
-INCLUDE_ASM(0X11B830);
+extern "C" QW GetPerpendicularVector(QW);
+
+extern "C" VECTOR g_2a2da0;
+
+/* `vector` made unit length, or `fallback` when it is shorter than 0.0001 */
+static inline QW NormalizeVectorOr(QW vector, QW fallback)
+{
+    QW length = SqrtX(DotProduct(vector, vector));
+    if (LaneXMoved(length) < 0.0001f)
+        return fallback;
+    return ScaleByReciprocalX(vector, length);
+}
+
+/* the rotation whose row 0 is the unit vector along `forward` (the x axis when it has no length), row 1 the unit vector across `up` and row 0
+   (any perpendicular of row 0 when the two are parallel), row 2 their cross product */
+extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW forward, QW up) return __ret
+{
+    VECTOR side;
+    __ret.row[0] = NormalizeVectorOr(forward, *(QW *)&g_2a2da0);
+    const QW &upward = up;
+    QW cross = CrossProduct(upward, __ret.row[0]);
+    __ret.row[1] = cross;
+    *(QW *)&side = cross;
+    QW length = SqrtX(DotProduct(cross, cross));
+    __ret.row[1] = ScaleByReciprocalX(cross, length);
+    if (LaneXMoved(length) < 0.0001f)
+        __ret.row[1] = GetPerpendicularVector(__ret.row[0]);
+    __ret.row[2] = CrossProduct(__ret.row[0], __ret.row[1]);
+}
 
 extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 
@@ -317,7 +346,14 @@ extern "C" MATRIX4 __ml__FRC7MATRIX4G8VU_FLOAT(const MATRIX4 &matrix, VU_FLOAT s
     __ret.row[3] = VectorScaleX(matrix.row[3], scale.m_q);
 }
 
-INCLUDE_ASM(0X11C168);
+extern "C" MATRIX4 c11C168__ml__FRC7MATRIX4T0(const MATRIX4 &first, const MATRIX4 &second) return __ret;
+
+{
+    LoadProductFirst(first.row[0], first.row[1], first.row[2], first.row[3]);
+    LoadProductSecond(second.row[0], second.row[1], second.row[2], second.row[3]);
+    StartProduct();
+    FinishProduct(&__ret.row[0], &__ret.row[1], &__ret.row[2], &__ret.row[3]);
+}
 
 INCLUDE_ASM(0X11C1A8);
 

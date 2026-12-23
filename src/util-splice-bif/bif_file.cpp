@@ -9,6 +9,7 @@
 #include "sly2.h"
 #include "types.h"
 #include "slotso.h"
+#include "vectorops.h"
 
 INCLUDE_ASM(0X11E198);
 
@@ -32,7 +33,17 @@ extern "C" QW SetVectorSphere__FP6VECTORfff(void *pvec, float radPan, float radT
     return l.vec;
 }
 
-INCLUDE_ASM(0X11E290);
+extern "C" float SProjectVector__FP6VECTORT0(QW vector, QW axis, QW *palong, QW *pacross)
+{
+    QW dot = DotProduct(vector, axis);
+    VectorHolder along;
+    along = ScaleHolder(axis, dot);
+    if (palong != 0)
+        *palong = along.m_q;
+    if (pacross != 0)
+        *pacross = VectorSub(vector, along.m_q);
+    return LaneX(dot);
+}
 
 static inline QW NormalizeVector(QW vector)
 {
@@ -230,13 +241,99 @@ extern "C" int func_0011EA60(QW posA0, QW posA1, QW posB0, QW posB1, float *para
 
 INCLUDE_ASM(0X11EBA0);
 
-INCLUDE_ASM(0X11EBB0);
+extern "C" s32 FIntersectRayTriangle(QW direction, QW origin, QW vertex0, QW vertex1, QW vertex2, float *pt, float *pbary)
+{
+    VECTOR edge1, edge2, pvec, tvec, qvec;
+    *(QW *)&edge1 = VectorSub(vertex1, vertex0);
+    *(QW *)&edge2 = VectorSub(vertex2, vertex0);
+    *(QW *)&pvec = CrossProduct(direction, *(QW *)&edge2);
+    float det = LaneXMoved(DotProduct(*(QW *)&edge1, *(QW *)&pvec));
+    if (-1e-6f < det && det < 1e-6f)
+    {
+        return 0;
+    }
+    float inverseDet = 1.0f / det;
+    *(QW *)&tvec = VectorSub(origin, vertex0);
+    float u = LaneXMoved(DotProduct(*(QW *)&tvec, *(QW *)&pvec)) * inverseDet;
+    if (u < 0.0f || 1.0f < u)
+    {
+        return 0;
+    }
+    *(QW *)&qvec = CrossProduct(*(QW *)&tvec, *(QW *)&edge1);
+    float v = LaneXMoved(DotProduct(direction, *(QW *)&qvec)) * inverseDet;
+    if (v < 0.0f || 1.0f < u + v)
+    {
+        return 0;
+    }
+    float t = LaneXMoved(DotProduct(*(QW *)&edge2, *(QW *)&qvec)) * inverseDet;
+    if (t < 0.0f)
+    {
+        return 0;
+    }
+    if (pt != 0)
+    {
+        *pt = t;
+    }
+    if (pbary != 0)
+    {
+        pbary[0] = u;
+        pbary[1] = v;
+    }
+    return 1;
+}
 
 INCLUDE_ASM(0X11ED38);
 
-INCLUDE_ASM(0X11ED40);
+extern "C" void ClosestPointOnLine(QW pos, QW posA, QW posB, QW *pclosest, float *pu, float *pdist)
+{
+    VectorHolder edge;
+    edge = DifferenceHolder(posB, posA);
+    QW offset = VectorSub(pos, posA);
+    float numerator = LaneXMoved(DotProduct(offset, edge.m_q));
+    float denominator = LaneXMoved(SquaredLength(edge.m_q));
+    float u = numerator / denominator;
+    if (pu != 0)
+        *pu = u;
+    if (pclosest != 0 || pdist != 0) {
+        VectorHolder closest;
+        closest = ScaleAddHolder(posA, edge.m_q, VectorHolderFromFloat(u).m_q);
+        if (pclosest != 0)
+            *pclosest = closest.m_q;
+        if (pdist != 0)
+            StoreLaneXWord(pdist, SqrtX(SquaredLength(VectorSub(pos, closest.m_q))));
+    }
+}
 
-INCLUDE_ASM(0X11EE08);
+static inline float Limit(float g, float gMin, float gMax)
+{
+    if (g < gMin)
+        return gMin;
+    if (gMax < g)
+        return gMax;
+    return g;
+}
+
+extern "C" void ClosestPointOnSegment(QW pos, QW posA, QW posB, QW *pclosest, float *pu, float *pdist)
+{
+    QW edge = VectorSub(posB, posA);
+    QW offset = VectorSub(pos, posA);
+    QW squares = SquaredLength(edge);
+    QW products = DotProduct(offset, edge);
+    float numerator = LaneXMoved(products);
+    float denominator = LaneXMoved(squares);
+    float u = numerator / denominator;
+    u = Limit(u, 0.0f, 1.0f);
+    if (pu != 0)
+        *pu = u;
+    if (pclosest != 0 || pdist != 0) {
+        VectorHolder closest;
+        closest = ScaleAddHolder(posA, edge, VectorHolderFromFloat(u).m_q);
+        if (pclosest != 0)
+            *pclosest = closest.m_q;
+        if (pdist != 0)
+            StoreLaneXWord(pdist, SqrtX(SquaredLength(VectorSub(pos, closest.m_q))));
+    }
+}
 
 INCLUDE_ASM(0X11EF00);
 

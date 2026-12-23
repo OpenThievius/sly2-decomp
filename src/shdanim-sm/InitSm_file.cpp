@@ -11,6 +11,8 @@
 #include "sly2.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#include "bis.h"
+#include "ploarray.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" s32 B_003DD490;
@@ -24,7 +26,187 @@ extern "C" void InitSm(SM *psm)
     psm->grfSw |= 0x40;
 }
 
-INCLUDE_ASM(0X1EFAC0);
+extern "C" void CStackFrame_Construct(void *);
+
+extern "C" void CStackFrame_Destructor(void *, int);
+
+extern "C" void InitDl__FP2DLi_1EFAC0(DL *, int);
+
+extern "C" void *InitPloarray(PLOARRAY *);
+
+extern "C" int IsmsFindSmRequired__FP2SM3OID_1EFAC0(SM *, int);
+
+extern "C" void LoadOptionsFromBrx__FPvP18CBinaryInputStream_1EFAC0(SM *, CBinaryInputStream *);
+
+extern "C" void LoadSwObjectsFromBrx(void *, CBinaryInputStream *, PLOARRAY *);
+
+extern "C" void *PvAllocStackClearImpl__Fi_1EFAC0(ALLOCREQ *);
+
+extern "C" void *PvAllocSwCopyImpl__FiPv_1EFAC0(ALLOCREQ *, void *);
+
+extern "C" void *PvAllocSwImpl__Fi_1EFAC0(ALLOCREQ *);
+
+static inline void *PvAllocSw(ALLOCREQ *preq, int cb, int cbAlign)
+{
+    preq->cb = cb;
+    preq->cbAlign = cbAlign;
+    return PvAllocSwImpl__Fi_1EFAC0(preq);
+}
+
+static inline void *PvAllocStackClear(ALLOCREQ *preq, int cb)
+{
+    preq->cb = cb;
+    preq->cbAlign = 0x10;
+    return PvAllocStackClearImpl__Fi_1EFAC0(preq);
+}
+
+static inline void *PvAllocSwCopy(ALLOCREQ *preq, int cb, void *pv)
+{
+    preq->cb = cb;
+    preq->cbAlign = 0x10;
+    return PvAllocSwCopyImpl__FiPv_1EFAC0(preq, pv);
+}
+
+extern "C" void CSm_LoadFromBrx(SM *psm, CBinaryInputStream *pbis)
+{
+    char frame[0x10];
+    PLOARRAY ploarray;
+    ALLOCREQ request;
+    int agrfMask[0x20];
+    int i;
+    LO *plo;
+
+    InitDl__FP2DLi_1EFAC0(&psm->dlsma, 0x14);
+    CStackFrame_Construct(frame);
+    InitPloarray(&ploarray);
+    LoadSwObjectsFromBrx(psm->psoParent, pbis, &ploarray);
+    for (i = 0; i < ploarray.cplo; i++) {
+        plo = ploarray.aplo[i];
+        plo->Remove();
+    }
+
+    psm->cisms = pbis->U8Read();
+    psm->asms = (SMS *)PvAllocSw(&request, psm->cisms * 8, 0x10);
+    for (i = 0; i < psm->cisms; i++) {
+        SMS *psms = &psm->asms[i];
+        psms->oid = pbis->S32Read();
+        psms->ismsNext = pbis->S32Read();
+    }
+    for (i = 0; i < psm->cisms; i++) {
+        SMS *psms = &psm->asms[i];
+        switch (psms->ismsNext) {
+        case -1:
+            psms->ismsNext = -1;
+            break;
+        case 32:
+            psms->ismsNext = -2;
+            break;
+        default:
+            psms->ismsNext = IsmsFindSmRequired__FP2SM3OID_1EFAC0(psm, psms->ismsNext);
+            break;
+        }
+    }
+
+    int grfAll = 0;
+    psm->csmt = pbis->U8Read();
+    psm->asmt = (SMT *)PvAllocStackClear(&request, psm->csmt * 0x18);
+    int ismt;
+    for (ismt = 0; ismt < psm->csmt; ismt++) {
+        SMT *psmt = &psm->asmt[ismt];
+        psmt->ismsFrom = IsmsFindSmRequired__FP2SM3OID_1EFAC0(psm, pbis->S32Read());
+        psmt->ismsTo = IsmsFindSmRequired__FP2SM3OID_1EFAC0(psm, pbis->S32Read());
+        psmt->grfsmt = pbis->S32Read();
+        psmt->grfsmtMask = pbis->S32Read();
+        psmt->g = pbis->F32Read();
+        int oid = pbis->S32Read();
+        if (oid != -1) {
+            for (i = 0; i < ploarray.cplo; i++) {
+                plo = ploarray.aplo[i];
+                if (plo->oid == oid) {
+                    psmt->paseg = (ASEG *)plo;
+                    break;
+                }
+            }
+            if (psmt->paseg == 0) {
+                ismt--;
+                psm->csmt--;
+                continue;
+            }
+        }
+        grfAll |= psmt->grfsmt & 0xFFFC;
+    }
+    psm->asmt = (SMT *)PvAllocSwCopy(&request, psm->csmt * 0x18, psm->asmt);
+    LoadOptionsFromBrx__FPvP18CBinaryInputStream_1EFAC0(psm, pbis);
+
+    int csmg = 0;
+    for (int grfBit = 4; grfBit < 0x1001; grfBit *= 2) {
+        if (grfBit & grfAll) {
+            for (int ismg = 0; ismg < csmg; ismg++) {
+                if (grfBit & agrfMask[ismg]) {
+                    goto LNextBit;
+                }
+            }
+            {
+                int grfMask = grfAll;
+                for (ismt = 0; ismt < psm->csmt; ismt++) {
+                    if (psm->asmt[ismt].grfsmt & grfBit) {
+                        grfMask &= psm->asmt[ismt].grfsmt;
+                    }
+                }
+                for (ismt = 0; ismt < psm->csmt; ismt++) {
+                    int grf = psm->asmt[ismt].grfsmt;
+                    if ((grf & grfMask) && !(grf & grfBit)) {
+                        grfMask &= ~grf;
+                    }
+                }
+                agrfMask[csmg] = grfMask;
+                csmg += 1;
+            }
+        }
+    LNextBit:;
+    }
+
+    psm->cdist = csmg;
+    psm->adist = (SMDIST *)PvAllocSw(&request, csmg * 8, 0x10);
+    for (int ismg = 0; ismg < psm->cdist; ismg++) {
+        SMDIST *psdist = &psm->adist[ismg];
+        psdist->grfsmt = agrfMask[ismg];
+        psdist->adist = (signed char *)PvAllocSw(&request, psm->cisms * psm->cisms, 0x10);
+        for (int ismsRow = 0; ismsRow < psm->cisms; ismsRow++) {
+            for (int ismsColumn = 0; ismsColumn < psm->cisms; ismsColumn++) {
+                signed char *pc = psdist->adist + (ismsRow * psm->cisms + ismsColumn);
+                if (ismsRow != ismsColumn) {
+                    *pc = -1;
+                } else {
+                    *pc = 0;
+                }
+            }
+        }
+        for (int c = 1;; c++) {
+            int fChanged = 0;
+            for (ismt = 0; ismt < psm->csmt; ismt++) {
+                SMT *psmt = &psm->asmt[ismt];
+                if (psmt->grfsmt & psdist->grfsmt) {
+                    for (i = 0; i < psm->cisms; i++) {
+                        if (psdist->adist[i * psm->cisms + psmt->ismsFrom] == c - 1 &&
+                            psdist->adist[i * psm->cisms + psmt->ismsTo] < 0) {
+                            psdist->adist[i * psm->cisms + psmt->ismsTo] = c;
+                            fChanged = 1;
+                        } else if ((psmt->grfsmt & 1) && psdist->adist[i * psm->cisms + psmt->ismsTo] == c - 1 &&
+                                   psdist->adist[i * psm->cisms + psmt->ismsFrom] < 0) {
+                            psdist->adist[i * psm->cisms + psmt->ismsFrom] = c;
+                            fChanged = 1;
+                        }
+                    }
+                }
+            }
+            if (!fChanged) {
+                break;
+            }
+        }
+    }
+    CStackFrame_Destructor(frame, 2);
+}
 
 #define NULL 0
 

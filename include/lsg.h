@@ -7,14 +7,24 @@
 #ifndef SLY2_LSG_H
 #define SLY2_LSG_H
 #include "types.h"
+#include "vec.h"
 
 struct LSG {
     /* 0x00 */ QW apos[2];     /* the two ends: ClsgMergeAlsg, ScoreSafePoint, MatchJtXmgRail (apos[1]), func_001C0B50 */
     /* 0x20 */ QW anormal[2];  /* ClsgMergeAlsg, ScoreSafePoint */
     /* 0x40 */ f32 as[2];      /* the clip parameter of each end: ClsgMergeAlsg, ScoreSafePoint, PobstacleFindEdgeBlocker (u at entry and exit) */
     /* 0x48 */ s32 unk48;      /* ClsgMergeAlsg, ScoreSafePoint */
-    /* 0x4C */ s32 aiface[2];  /* ClsgMergeAlsg, ScoreSafePoint */
-    /* 0x54 */ void *pedge;    /* ClsgMergeAlsg, ScoreSafePoint, RecalcSw (sw/FreeSwMqList_file) */
-    u8 unknown_0x58[0x8];
+    union {
+        /* 0x4C */ s32 aiface[2];  /* ClsgMergeAlsg, ScoreSafePoint */
+        /* 0x4C */ struct GEOMSURF *apsurf[2]; /* the same words as the faces themselves: MarkSoContactsBspBsp */
+    };
+    union {
+        /* 0x54 */ void *pedge;    /* ClsgMergeAlsg, ScoreSafePoint, RecalcSw (sw/FreeSwMqList_file) */
+        /* 0x54 */ struct GEOMEDGE *pgeomedge; /* the same, the edge that was clipped: MarkSoContactsBspBsp */
+    };
+    /* 0x58 */ s32 iipos;          /* which end of the edge is embedded: MarkSoContactsBspBsp */
+    /* 0x5C */ LSG *plsgNext;      /* the chain CategorizeAlsg builds: MarkSoContactsBspBsp */
+
+    VEC EndNormal(int iend) const { return anormal[iend]; }
 };
 #endif

@@ -21,6 +21,12 @@ struct PZSEARCH
 };
 
 struct LO;
+class CStackFrame {
+public:
+    void *m_pvStack;
+    CStackFrame();
+    ~CStackFrame();
+};
 extern "C" {
 void *CStackFrame_Construct(void *);
 void CStackFrame_Destructor(void *, int);
@@ -45,7 +51,8 @@ static inline int Min(int first, int second)
 
 static inline float Distance(const QW &from, const QW &to)
 {
-    return LaneXInGeneralRegister(SqrtX(SquaredLength(VectorSubByReference(from, to))));
+    QW delta = VectorSub(from, to);
+    return LaneX(SqrtX(DotProduct(delta, delta)));
 }
 
 /* moves a pathzone's search record from the open list to the closed one */
@@ -89,8 +96,7 @@ static inline void *PvAllocStack(int cb)
 
 extern "C" int CpzlinkFindPath(PZGRAPH *graph, void *object, VU_VECTOR posGoal, int fExact, int cplinkMax, PZLINK **applink)
 {
-    char frame[16];
-    CStackFrame_Construct(frame);
+    CStackFrame frame;
     PZSEARCH *asearch = (PZSEARCH *)PvAllocStackClear(graph->cpathzone * sizeof(PZSEARCH));
     int *afUsable = (int *)PvAllocStack(graph->cplink * sizeof(int));
     memset(afUsable, 0xFF, graph->cplink * sizeof(int));
@@ -98,7 +104,6 @@ extern "C" int CpzlinkFindPath(PZGRAPH *graph, void *object, VU_VECTOR posGoal, 
     PATHZONE *ppathzoneStart = PpathzoneFindPos(posStart, 0);
     PATHZONE *ppathzoneGoal = PpathzoneFindPos(posGoal, 0);
     if (ppathzoneStart == 0 || ppathzoneGoal == 0) {
-        CStackFrame_Destructor(frame, 2);
         return 0;
     }
     DL dlOpen;
@@ -174,6 +179,5 @@ extern "C" int CpzlinkFindPath(PZGRAPH *graph, void *object, VU_VECTOR posGoal, 
             }
         }
     }
-    CStackFrame_Destructor(frame, 2);
     return cplink;
 }

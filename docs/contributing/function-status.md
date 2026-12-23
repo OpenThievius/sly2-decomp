@@ -22,6 +22,10 @@ An open function is `exhausted` when its history shows at least 100 runs over 3 
 stored: it measures effort, not proof (`UpdateAsegaIeaCur` matched after 289 runs once a structural change was found), so the way past it is a
 named finding, as for any other wall.
 
+**2026-12-23 (maintainer): every wall was lifted for a re-attempt.** The `soft` and `helper` rows moved to
+`config/matching/function_status_archive.tsv`: their reasons are old hypotheses, not facts (an audit of 12 found most wrong). No tool
+reads that file. A function that fails again gets a new row here.
+
 ## Levers: how a soft wall expires
 
 `config/matching/levers.tsv` lists findings that may unlock soft rows: `id`, `date`, `applies_to` (classes), `finding`, `evidence`, `measured`.

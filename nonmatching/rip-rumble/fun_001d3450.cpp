@@ -100,7 +100,7 @@ static inline QW LoadVector(const QW *pvector)
 static inline QW ScaleFromFloat(float value)
 {
     VU_QUAD scale;
-    scale.q = QuadFromFloat(value);
+    scale.q = VectorFromFloat(value);
     return scale.q;
 }
 
@@ -152,8 +152,8 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
     LSG alsg[16];
     s32 cbspLeft;
     BSP *pbspNext;
-    BSP *abspFirst = (BSP *)PvAllocStack(0x1555 * sizeof(BSP));
-    pbspNext = abspFirst;
+    pbspNext = (BSP *)PvAllocStack(0x1555 * sizeof(BSP));
+    BSP *abspFirst = pbspNext;
     cbspLeft = 0x1555;
     if (PruneBsp__FP3BSPP6VECTORfPP3BSP(pbspRoot, (BSP *)0x7FFFFFFF, matWheel.row[3], Sqrt(sRadius * sRadius + sTravel * sTravel), &cbspLeft, &pbspNext) != 2) {
         return;
@@ -227,22 +227,23 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
         if (iprobe < 5) {
             posProbe = VectorScaleX(LoadVector(&D_002C2150[iprobe]), ScaleFromFloat(sRadius));
         } else {
-            posProbe = BlendX(ScaleFromFloat(sRadius), LoadVector(&D_002C2150[4]), ScaleFromFloat(sTravel), LoadVector(&g_2a2dc0));
+            posProbe = BlendX(ScaleFromFloat(sRadius), D_002C2150[4], ScaleFromFloat(sTravel), g_2a2dc0);
         }
         QW posNext = TransformPosition(&matWheel, posProbe);
         int clsg = ClsgClipEdgeToBsp(pbspNext, (BSP *)0x7FFFFFFF, posPrev, posNext, 16, alsg);
         for (int ilsg = 0; ilsg < clsg; ilsg++) {
-            if (alsg[ilsg].aiface[0] != 0) {
+            LSG *plsg = &alsg[ilsg];
+            if (plsg->aiface[0] != 0) {
                 pcross = &across[ccross];
                 ccross++;
-                pcross->apsurf[1] = (SURF *)alsg[ilsg].aiface[0];
-                pcross->pos.q = TransformPoint(alsg[ilsg].apos[0], matInverse.row[0], matInverse.row[1], matInverse.row[2], matInverse.row[3]);
+                pcross->apsurf[1] = (SURF *)plsg->aiface[0];
+                pcross->pos.q = TransformPoint(plsg->apos[0], matInverse.row[0], matInverse.row[1], matInverse.row[2], matInverse.row[3]);
             }
-            if (alsg[ilsg].aiface[1] != 0) {
+            if (plsg->aiface[1] != 0) {
                 pcross = &across[ccross];
                 ccross++;
-                pcross->apsurf[0] = (SURF *)alsg[ilsg].aiface[1];
-                pcross->pos.q = TransformPoint(alsg[ilsg].apos[1], matInverse.row[0], matInverse.row[1], matInverse.row[2], matInverse.row[3]);
+                pcross->apsurf[0] = (SURF *)plsg->aiface[1];
+                pcross->pos.q = TransformPoint(plsg->apos[1], matInverse.row[0], matInverse.row[1], matInverse.row[2], matInverse.row[3]);
             }
         }
         posPrev = posNext;
@@ -259,8 +260,9 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
             case 0: {
                 if (pcross->apsurf[1] == 0)
                     continue;
-                xLow = -3.40282347e+38f;
-                if (pcross->apsurf[0] != 0)
+                if (pcross->apsurf[0] == 0)
+                    xLow = -3.40282347e+38f;
+                else
                     xLow = pcross->pos.v.x;
                 xHigh = 3.40282347e+38f;
                 CROSS *pcrossEnd = 0;
@@ -312,7 +314,8 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
             if (gLiftBest < gLift) {
                 gLiftBest = gLift;
                 VU_QUAD posTop;
-                posTop.q = posBest = VectorFromFloats3(x, 0.0f, z + gLiftBest);
+                posTop.q = VectorFromFloats3(x, 0.0f, z + gLiftBest);
+                posBest = posTop.q;
             }
         }
     }

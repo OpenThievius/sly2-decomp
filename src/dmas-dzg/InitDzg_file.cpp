@@ -6,13 +6,15 @@
 #include "alloc.h"
 #include "types.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 #include "dl.h"
 #include "dzg.h"
 #include "xp.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "so.h"
+#include "vectorops.h"
+#include "lo.h"
+#include "clock.h"
 
 extern "C" DZG *func_0011A550(DZG *, int);
 
@@ -184,7 +186,99 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 arg1)
     }
 }
 
-INCLUDE_ASM(0X158B20);
+/* the moving part of a kind 0xE contact: its rate and its friction limit */
+struct ROLLER {
+    u8 unknown_0x0[0x88];
+    f32 rate;
+    u8 unknown_0x8C[0x44];
+    f32 load;
+};
+
+struct ROLLEROWNER {
+    u8 unknown_0x0[0xE8];
+    ROLLER *proller;
+};
+
+extern "C" f32 D_002BDDE8;
+
+extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *, int);
+
+extern "C" void AppendDzgDz__FP3DZGP2DZ(DZG *, DZ *, XPARG *);
+
+/* Solves the contacts, then adds a friction inequality against the largest tangential speed left, until none slides. */
+extern "C" void SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf(DZG *pdzg, int flags)
+{
+    VECTORMEM vecBest;
+    for (;;) {
+        SolveDzg__FP3DZGiiPP2XPPiPPP2SO(pdzg, flags);
+        f32 squaredBest = 0.01f;
+        int ixpBest = -1;
+        XP *pxpBest = 0;
+        vecBest.ag[2] = 0.0f;
+        vecBest.ag[1] = 0.0f;
+        vecBest.ag[0] = 0.0f;
+        for (int ixp = 0; ixp < pdzg->cxp; ixp++) {
+            DZ *pdz = &pdzg->adz[ixp];
+            if (pdz->pother)
+                continue;
+            if (pdz->sdv < 0.0001f)
+                continue;
+            XP *pxp = ((XP **)pdzg->axp)[ixp];
+            if (pxp->friction < 0.0001f)
+                continue;
+            VECTORMEM vec;
+            vec = pxp->velRel;
+            for (int idz = 0; idz < pdzg->cdz; idz++) {
+                DZ *pdzOther = &pdzg->adz[idz];
+                if (pdzOther->sdv != 0.0f) {
+                    VectorHolder start = HolderOf(vec);
+                    VectorHolder scale = VectorHolderFromValue(pdzOther->sdv);
+                    vec = ScaleAddX(start.m_q, ((DZCONTACT *)pdzg->axpd)[idz].adirection[ixp], scale.m_q);
+                }
+            }
+            QW along = VectorScaleX(pxp->normal, DotProduct(vec, pxp->normal));
+            QW slide = VectorSub(vec, along);
+            f32 squared = LaneXMoved(SquaredLength(slide));
+            vec = slide;
+            if (squaredBest < squared) {
+                vecBest = QW(vec);
+                squaredBest = squared;
+                ixpBest = ixp;
+                pxpBest = pxp;
+            }
+        }
+        if (!pxpBest)
+            return;
+        DZ *pdzFric = &pdzg->adz[pdzg->cdz];
+        DZCONTACT *pcontact = &((DZCONTACT *)pdzg->axpd)[pdzg->cdz];
+        DZ *pdzNormal = &pdzg->adz[ixpBest];
+        pdzFric->pother = pdzNormal;
+        pdzNormal->pother = pdzFric;
+        pdzFric->sf = -Sqrt(squaredBest);
+        pcontact->pxp = pxpBest;
+        VectorHolder length = VectorHolderFromMemory(pdzFric->sf);
+        pcontact->direction = ScaleByReciprocalX(vecBest, length.m_q);
+        pdzFric->dzk = 1;
+        if (pxpBest->kind == 0xE) {
+            ROLLER *proller = ((ROLLEROWNER *)pxpBest->axpd[0].psoRoot)->proller;
+            f32 limit;
+            if (flags & 1) {
+                limit = -proller->rate * proller->load * g_2dded0.dt;
+                f32 sdv = __builtin_fabsf(pdzFric->pother->sdv);
+                pdzFric->hi = pxpBest->friction * (limit > sdv ? limit : sdv);
+            } else {
+                f32 load = proller->load;
+                limit = load * D_002BDDE8;
+                f32 friction = pxpBest->friction * __builtin_fabsf(pdzFric->pother->sdv);
+                pdzFric->hi = friction < limit ? friction : limit;
+            }
+        } else {
+            pdzFric->hi = __builtin_fabsf(pdzFric->pother->sdv) * pxpBest->friction;
+        }
+        pdzFric->lo = -pdzFric->hi;
+        AppendDzgDz__FP3DZGP2DZ(pdzg, pdzFric, (XPARG *)pcontact);
+    }
+}
 
 /* the two velocities of an SO that the solver changes (inside SO's unknown_0xF0) */
 struct SOVELOCITY {

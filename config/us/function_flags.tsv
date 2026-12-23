@@ -27,3 +27,6 @@ address	flags	note
 0x147410	-mvu0-use-vf0-vf7	whole file new_144b58/SetWipeState_file.cpp: its one flag set (proved with 0X1477D8)
 0x22B7D8	-mvu0-use-vf0-vf7	0 only with it (wave P 2026-12-22)
 0x22B720	-mvu0-use-vf0-vf7	whole file so-wr/so_wr_22b720.cpp: its one flag set (proved with 0X22B7D8)
+0x138970	-mvu0-use-vf0-vf7	0 only with it: loop hoist threshold (wave U3 2026-12-23)
+0x1DE5D8	-mvu0-use-vf0-vf7	0 only with it: loop hoist threshold (wave U3 2026-12-23)
+0x137A30	-mvu0-use-vf0-vf7	whole file blend/FillBlAmrsg_file.cpp: its one flag set (proved with 0X138970)

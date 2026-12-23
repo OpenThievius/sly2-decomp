@@ -15,8 +15,8 @@
 #include "so.h"
 #include "xfm.h"
 #include "phys.h"
-#include "include_asm.h"
 #include "ploarray.h"
+#include "bislayout.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" char B_003DD490[];
@@ -181,7 +181,7 @@ extern "C" void InstantiateClone(SW *, int, void *, XF *, int, MATRIX4 *, PLOARR
 
 extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *, int, int *);
 
-extern "C" void CploFindSwObjects(SW *, int, int, int, SCOPE *, int, LO **);
+extern "C" int CploFindSwObjects(SW *, int, int, int, SCOPE *, int, LO **);
 
 extern "C" void func_0022D670(XF *);
 
@@ -724,7 +724,95 @@ CLONELEASE *PleaseFindBest(CLONEPOOL *pool, int gradeMin)
     return best;
 }
 
-INCLUDE_ASM(0X1CAEC8);
+struct OPTIONRECORD {
+    int otyp;
+    unsigned grfeopid;
+    u8 unknown_0x8[0x20];
+};
+
+extern "C" STREAMVPTR *func_00118480(STREAMVPTR *);
+
+void func_001184B8(STREAMVPTR *, int);
+
+/* the stream over a memory block (CBinaryInputStreamMem), built and destroyed on the stack around one option's bytes: retail's constructor and
+   destructor store the vtable pointer themselves */
+struct OPTIONSTREAM : STREAMVPTR {
+    /* 0x34 */ s32 cbSource;
+    /* 0x38 */ u8 *pbSource;
+    OPTIONSTREAM() { func_00118480(this); }
+    ~OPTIONSTREAM() { func_001184B8(this, 2); }
+};
+
+extern "C" OPTIONRECORD D_002AC880[];
+
+extern "C" int IcloneFromLease(CLONEPOOL *, CLONELEASE *);
+
+extern "C" void func_00118500(STREAMVPTR *, int, void *, int);
+
+extern "C" void LoadOptionFromBrx(void *, OPTIONRECORD *, unsigned, void *);
+
+extern "C" void ReleaseLease(CLONEPOOL *, CLONELEASE *);
+
+extern "C" CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 grade);
+
+CLONELEASE *PleaseFindBest(CLONEPOOL *, int);
+
+CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 grade)
+{
+    LO *ploPool;
+    CLONELEASE *please = PleaseFindBest(ppool, grade);
+    if (please == 0)
+        return 0;
+    if (please->ppool != 0)
+        ReleaseLease(please->ppool, please);
+    please->ppool = ppool;
+    please->next = ppool->head;
+    ppool->head = please;
+    ploPool = ppool;
+    *(MATRIX4 *)please->mat = ppool->matLocal;
+    int iclone = IcloneFromLease(ppool, please);
+    int cloneid = MakeCloneId(ppool->set - ((SW *)B_003DD490)->acloneset, iclone);
+    SCOPE *pscope = PcnodeFindOrAddClonePath(((SW *)B_003DD490)->pscopeDefault, 1, &cloneid);
+    for (int ioption = 0; ioption < ppool->coption; ioption++) {
+        CLONEOPTION *poption = &ppool->aoption[ioption];
+        LO *plo;
+        if (poption->kind == 5)
+            continue;
+        if (poption->kind == 6) {
+            plo = pscope->plo;
+            if (plo == 0)
+                continue;
+        } else if (CploFindSwObjects((SW *)B_003DD490, 0xA05, poption->kind, 0, pscope, 1, &plo) != 1)
+            continue;
+        poption->plo = plo;
+        OPTIONSTREAM stream;
+        func_00118500(&stream, poption->cb, poption->pv, 0);
+        int index;
+        while ((index = S16Read__18CBinaryInputStream(&stream)) >= 0) {
+            OPTIONRECORD *poptionRecord = &D_002AC880[index];
+            LoadOptionFromBrx(plo, poptionRecord, poptionRecord->grfeopid & 0x2031, &stream);
+        }
+        if (poption->pframe != 0 && ppool->fixed == 0) {
+            if (plo->pframe != 0)
+                CFrame_AddParent(poption->pframe, plo->pframe);
+            CFramePtr_Assign(plo, poption->pframe);
+        }
+    }
+    for (int iplo = 0; iplo < ppool->set->cpalo; iplo++) {
+        LO *plo = ppool->set->apalo[iclone * ppool->set->cpalo + iplo];
+        plo->Slot42(ppool->radius);
+        plo->SetParent(ppool->psoParent, ppool->pxf, 0);
+        plo->Slot37(&ppool->matLocal);
+        plo->Add();
+        plo->Slot26(ppool);
+        LO **args[1];
+        args[0] = &plo;
+        ppool->HandleSpliceEvent(0xE, 0, 1, (sptr)args, 0);
+        args[0] = &ploPool;
+        plo->HandleSpliceEvent(0xE, 0, 1, (sptr)args, 0);
+    }
+    return please;
+}
 
 extern "C" int IcloneFromLease_1CB250(CLONEPOOL *, CLONELEASE *);
 

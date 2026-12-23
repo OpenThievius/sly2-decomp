@@ -54,13 +54,29 @@ static inline QW NormalizeVector(QW v)
     return ScaleByReciprocalX(v, SqrtX(SquaredLength(v)));
 }
 
+static inline VectorHolder Sum(QW first, QW second)
+{
+    VectorHolder sum;
+    sum.m_q = VectorAdd(first, second);
+    return sum;
+}
+
+static inline VectorHolder Difference(QW first, QW second)
+{
+    VectorHolder difference;
+    difference.m_q = VectorSub(first, second);
+    return difference;
+}
+
 /* moves the guard's light target: over the focus while it moves, else onto a switch still to be done, else around or behind the focus */
 extern "C" void func_0014A4D0(GOALPATROL *pgoal)
 {
     JT *pfocus = PpoSwFocusBase(&B_003DD490);
-    QW posFocus = PosLoWorld(pfocus);
-    QW posGuard = PosLoWorld(pgoal->pstep);
-    QW dpos = VectorSub(posFocus, posGuard);
+    VectorHolder posFocus;
+    posFocus.m_q = PosLoWorld(pfocus);
+    VectorHolder posGuard;
+    posGuard.m_q = PosLoWorld(pgoal->pstep);
+    QW dpos = VectorSub(posFocus.m_q, posGuard.m_q);
     QW velocity = pfocus->GetVelocityVec();
     QW posAim;
     int fMoving = g_2bd460 < LaneX(SqrtX(SquaredLength(velocity)));
@@ -87,11 +103,12 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
             float sFocus = LaneX(SqrtX(SquaredLengthXy(dpos)));
             do {
                 if (!FStgSwitchDone(pstg)) {
-                    QW posTarget = PosLoWorld(pstg);
+                    VectorHolder posTarget;
+                    posTarget.m_q = PosLoWorld(pstg);
                     float sRadius = g_2bd478;
                     OXA *poxa = ((SO *)pstg)->poxa;
                     if (poxa != 0) {
-                        posTarget = poxa->posCenter;
+                        posTarget.m_q = poxa->posCenter;
                         sRadius = poxa->sRadius;
                     }
                     TARGET *aptarget[8];
@@ -104,22 +121,22 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
                     }
                     if (ctargetOn != 0) {
                         TARGET *ptarget = aptarget[NRandInRange(0, ctargetOn - 1)];
-                        posTarget = PosLoWorld(ptarget);
+                        posTarget.m_q = PosLoWorld(ptarget);
                         sRadius = ptarget->sRadius;
                     }
-                    int fFar = g_2bd478 * g_2bd478 < LaneX(SquaredLength(VectorSub(posTarget, posFocus)));
+                    int fFar = g_2bd478 * g_2bd478 < LaneX(SquaredLength(VectorSub(posTarget.m_q, posFocus.m_q)));
                     if (!fFar) {
                         float radPan = GRandInRange(-3.1415927f, 3.1415927f);
                         float radTilt = GRandInRange(-3.1415927f, 3.1415927f);
-                        posTarget = VectorAdd(posTarget, SetVectorSphere__FP6VECTORfff(radPan, radTilt, GRandInRange(0.0f, sRadius)));
-                        QW dposTarget = VectorSub(posTarget, posGuard);
-                        int fCloser = LaneX(SqrtX(SquaredLengthXy(dposTarget))) < sFocus;
+                        posTarget = Sum(posTarget.m_q, SetVectorSphere__FP6VECTORfff(radPan, radTilt, GRandInRange(0.0f, sRadius)));
+                        VectorHolder dposTarget = Difference(posTarget.m_q, posGuard.m_q);
+                        int fCloser = LaneX(SqrtX(SquaredLengthXy(dposTarget.m_q))) < sFocus;
                         if (fCloser) {
-                            posAim = posTarget;
+                            posAim = posTarget.m_q;
                             goto aim;
                         }
-                        if (__builtin_fabsf(RadBetweenVectors__FP6VECTORN20(dpos, dposTarget, 0)) * 57.295776f > g_2bd47c) {
-                            posAim = posTarget;
+                        if (__builtin_fabsf(RadBetweenVectors__FP6VECTORN20(dpos, dposTarget.m_q, 0)) * 57.295776f > g_2bd47c) {
+                            posAim = posTarget.m_q;
                             goto aim;
                         }
                     }
@@ -131,12 +148,12 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
     {
         int fStill = LaneX(SqrtX(SquaredLengthXy(velocity))) < g_2bd460;
         if (fStill) {
-            QW dposGuard = VectorSub(posGuard, posFocus);
+            QW dposGuard = VectorSub(posGuard.m_q, posFocus.m_q);
             float rad = atan2f(LaneYInGeneralRegister(dposGuard), LaneX(dposGuard));
             QW pos = PosLoWorld(pfocus);
             posAim = VectorAdd(pos, SetVectorCylind__FP6VECTORfff(GRandInRange(rad - 1.5707964f, rad + 1.5707964f), g_2bd470, g_2bd474));
         } else {
-            posAim = ScaleAddX(posFocus, NormalizeVector(velocity), VectorHolderFromFloat(-g_2bd470).m_q);
+            posAim = ScaleAddX(posFocus.m_q, NormalizeVector(velocity), VectorHolderFromFloat(-g_2bd470).m_q);
         }
     }
 aim:

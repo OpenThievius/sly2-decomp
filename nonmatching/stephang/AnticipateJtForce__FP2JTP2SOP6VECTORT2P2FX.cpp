@@ -46,6 +46,18 @@ struct SOVELOCITYVIEW : LO {
     virtual void GetFxVelocity(FX *pfx, QW pos, QW *pvel); /* 69: func_001FADD0 */
 };
 
+static inline VectorHolder HolderFromVector(QW vector)
+{
+    VectorHolder holder;
+    holder.m_q = vector;
+    return holder;
+}
+
+static inline float SignObject(int j)
+{
+    return j == 1 ? -1.0f : 1.0f;
+}
+
 extern "C" {
 extern MATRIX3Q RO_002A2D00;
 QW PosLoWorld(LO *plo);
@@ -76,41 +88,58 @@ extern "C" void AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX(JT *pjt, SO *psoOther
     *(QW *)&apos[1] = *(QW *)ppos;
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 2; j++) {
+            FX *pfx = &aafx[j][i];
             SO *pso = apso[j];
-            *(QW *)&impulse = RO_002A2D00.row[i];
-            if (j == 1)
-                *(QW *)&impulse = VectorScaleX(*(QW *)&impulse, VectorHolderFromFloat(-1.0f).m_q);
+            *(QW *)&impulse = HolderFromVector(RO_002A2D00.row[i]).m_q;
+            if (j == 1) {
+                VectorHolder scale;
+                scale = VectorHolderFromFloat(SignObject(j));
+                *(QW *)&impulse = VectorScaleX(*(QW *)&impulse, scale.m_q);
+            }
             aafx[j][i].dv = DvFromImpulse(pso, *(QW *)&impulse);
             aafx[j][i].dw = DwFromImpulseAtPos(pso, *(QW *)&apos[j], *(QW *)&impulse);
-            ((SOVELOCITYVIEW *)pjt)->GetFxVelocity(&aafx[j][i], *(QW *)ppos, (QW *)&avel[j]);
+            ((SOVELOCITYVIEW *)pjt)->GetFxVelocity(pfx, *(QW *)ppos, (QW *)&avel[j]);
         }
         adv[i] = VectorSub(*(QW *)&avel[0], *(QW *)&avel[1]);
     }
     for (i = 0; i < 3; i++) {
+        float *prow = amat[i];
         for (int k = 0; k < 3; k++)
-            amat[i][k] = LaneXInGeneralRegister(DotProduct(RO_002A2D00.row[k], adv[i]));
+            StoreLaneXWordMoved(prow + k, DotProductByReference(RO_002A2D00.row[k], *(QW *)&adv[i]));
         ab[i] = pdv->ag[i];
     }
     CroutDecomp__FiPfT1(3, &amat[0][0], &afactor[0][0]);
     CroutSolve__FiPfN21(3, &afactor[0][0], ab, ax);
     for (j = 0; j < 2; j++) {
         {
-            QW scale0 = VectorHolderFromMemory(ax[0]).m_q; // retail: lw rX,off(rY); qmtc2.ni rX
-            QW dv0 = aafx[j][0].dv;
-            QW scale1 = VectorHolderFromMemory(ax[1]).m_q; // retail: lw rX,off(rY); qmtc2.ni rX
-            QW dv1 = aafx[j][1].dv;
-            QW scale2 = VectorHolderFromMemory(ax[2]).m_q; // retail: lw rX,off(rY); qmtc2.ni rX
-            QW dv2 = aafx[j][2].dv;
-            afx[j].dv = BlendThreeX(scale0, dv0, scale1, dv1, scale2, dv2);
+            VectorHolder scale0;
+            scale0 = VectorHolderFromMemory(ax[0]); // retail: lw rX,off(rY); qmtc2.ni rX
+            VectorHolder dv0;
+            dv0 = HolderFromVector(aafx[j][0].dv);
+            VectorHolder scale1;
+            scale1 = VectorHolderFromMemory(ax[1]); // retail: lw rX,off(rY); qmtc2.ni rX
+            VectorHolder dv1;
+            dv1 = HolderFromVector(aafx[j][1].dv);
+            VectorHolder scale2;
+            scale2 = VectorHolderFromMemory(ax[2]); // retail: lw rX,off(rY); qmtc2.ni rX
+            VectorHolder dv2;
+            dv2 = HolderFromVector(aafx[j][2].dv);
+            afx[j].dv = BlendThreeX(scale0.m_q, dv0.m_q, scale1.m_q, dv1.m_q, scale2.m_q, dv2.m_q);
         }
         {
-            QW scale0 = VectorHolderFromMemory(ax[0]).m_q; // retail: lw rX,off(rY); qmtc2.ni rX
-            QW dw0 = aafx[j][0].dw;
-            QW scale1 = VectorHolderFromMemory(ax[1]).m_q; // retail: lw rX,off(rY); qmtc2.ni rX
-            QW dw1 = aafx[j][1].dw;
-            QW scale2 = VectorHolderFromMemory(ax[2]).m_q; // retail: lw rX,off(rY); qmtc2.ni rX
-            QW dw2 = aafx[j][2].dw;
-            afx[j].dw = BlendThreeX(scale0, dw0, scale1, dw1, scale2, dw2);
+            VectorHolder scale0;
+            scale0 = VectorHolderFromMemory(ax[0]); // retail: lw rX,off(rY); qmtc2.ni rX
+            VectorHolder dw0;
+            dw0 = HolderFromVector(aafx[j][0].dw);
+            VectorHolder scale1;
+            scale1 = VectorHolderFromMemory(ax[1]); // retail: lw rX,off(rY); qmtc2.ni rX
+            VectorHolder dw1;
+            dw1 = HolderFromVector(aafx[j][1].dw);
+            VectorHolder scale2;
+            scale2 = VectorHolderFromMemory(ax[2]); // retail: lw rX,off(rY); qmtc2.ni rX
+            VectorHolder dw2;
+            dw2 = HolderFromVector(aafx[j][2].dw);
+            afx[j].dw = BlendThreeX(scale0.m_q, dw0.m_q, scale1.m_q, dw1.m_q, scale2.m_q, dw2.m_q);
         }
     }
 }

@@ -80,15 +80,59 @@ INCLUDE_ASM(0X15F9D0);
 
 INCLUDE_ASM(0X15FD58);
 
-INCLUDE_ASM(0X15FD68);
+extern unsigned char RO_002AA6A1[];
+
+extern "C" void Reset__9CRichText(CRichText *);
+
+extern "C" int ChNext__9CRichText(CRichText *);
+
+extern "C" float DxFromCh__8CFontBrxc(void *, int);
+
+extern "C" int ClineWrap__9CRichTextf(CRichText *prich, float dxWrap)
+{
+    int cline = 1;
+    s64 newline = '\n'; // steered: 64-bit width keeps the stored newline in a register apart from the compared one; honest best 4
+    float dx = 0.0f;
+    int ch;
+    Reset__9CRichText(prich);
+    while ((ch = ChNext__9CRichText(prich)) != 0) {
+        if (ch == '\n') {
+            cline++;
+            dx = 0.0f;
+        } else {
+            dx += DxFromCh__8CFontBrxc(prich->pfont, ch);
+        }
+        if (dxWrap != 0.0f && dx > dxWrap) {
+            unsigned char *pch = (unsigned char *)prich->cur - 1;
+            unsigned char *start = (unsigned char *)prich->start;
+            for (; pch >= start && *pch != '\n'; pch--) {
+                if (*pch == ' ' || *pch == '\t') {
+                    if ((RO_002AA6A1[pch[1]] & 0x10) == 0) {
+                        cline++;
+                        prich->cur = (s32)(pch + 1);
+                        dx = 0.0f;
+                        *pch = newline;
+                        break;
+                    }
+                }
+            }
+            if (dx != 0.0f && *(unsigned char *)prich->cur != 0) {
+                *(unsigned char *)prich->cur = newline;
+                cline++;
+                dx = 0.0f;
+            }
+        }
+    }
+    return cline;
+}
 
 extern "C" {
-int ClineWrap__9CRichTextf();
+int ClineWrap__9CRichTextf(CRichText *, float);
 
-float CRichText_DyWrap(CRichText *text) {
+float CRichText_DyWrap(CRichText *text, float dxWrap) {
     CFONT *font = text->pfontBase;
     float lineHeight = (float)font->lineHeight * font->scaleY;
-    return lineHeight * (float)ClineWrap__9CRichTextf();
+    return lineHeight * (float)ClineWrap__9CRichTextf(text, dxWrap);
 }
 }
 
