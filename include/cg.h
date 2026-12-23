@@ -33,8 +33,7 @@ struct CGE {
     /* 0x0 */ f32 xNormal;
     /* 0x4 */ f32 yNormal;
     /* 0x8 */ f32 gDist;
-    /* 0xC */ u16 icgeBack;
-    /* 0xE */ u16 icgeFront;
+    /* 0xC */ u16 aicge[2]; /* the child behind the line, then the one in front: PcgtPointInCgSafe; ClsgClipEdgeToCg indexes the pair */
 };
 
 struct CG {

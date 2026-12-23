@@ -4,6 +4,9 @@
 #ifndef SLY2_GEOM_H
 #define SLY2_GEOM_H
 #include "xf.h"
+#ifdef __cplusplus
+#include "vec.h"
+#endif
 
 struct BSP;
 struct GEOMEDGE;
@@ -14,6 +17,9 @@ struct GEOMSURF {
     /* 0x00 */ QW normal;
     /* 0x10 */ struct GEOMEDGE *apedgeFirst[2];
     u8 unknown_0x18[0x8];
+#ifdef __cplusplus
+    VEC Plane() const { return normal; } /* the plane: the normal, its distance in w (MarkSoContactsBspBsp) */
+#endif
 };
 
 /* an edge of a shape (0x10 bytes): the two vertices it joins, the two faces it separates (EnsureSogeomLvo) and the next edge of each face's list
@@ -98,6 +104,10 @@ struct GEOM {
 #endif
     /* 0xA8 */ s32 generationBound;     /* func_001F38A8: the XF generation the two blocks were computed for */
     /* 0xAC */ s32 generationMat;       /* func_001F3900: the XF generation matWorld was copied at */
+#ifdef __cplusplus
+    VEC WorldPosition(int ipos) const { return shapeWorld.apos[ipos]; } /* a vertex in the world: MarkSoContactsBspBsp */
+    VEC WorldCenter() const { return pxf->matWorld.row[3]; }            /* where the transform it follows puts its origin: the same */
+#endif
 };
 
 #if defined(__mips__)

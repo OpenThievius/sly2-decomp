@@ -11,6 +11,7 @@
 #include "vu0class.h"
 #include "dmas.h"
 #include "vu0inline.h"
+#include "vectorops.h"
 
 struct BSPNODE { QW plane; BSPNODE *pnodeFront; BSPNODE *pnodeBack; int iregionFront; int iregionBack; };
 
@@ -36,7 +37,6 @@ extern "C" void AddLightToBspRegions(SW *psw, BSPNODE *pnode, QW pos, float radi
         *pword |= 1 << ilight;
     }
 }
-
 
 extern "C" {
 QW PosLoWorld(LO *);
@@ -176,7 +176,44 @@ extern "C" void FindSwLights(SW *psw, QW pos, int clight, LightDistance *aldist)
     }
 }
 
-INCLUDE_ASM(0X1A4258);
+struct PATHSPHERE {
+    VectorHolder pos;
+    float radius;
+    u8 unknown_0x14[0xC];
+};
+
+/* Whether a sphere of the given radius around point touches the spheres or the tapered tubes between them. */
+extern "C" int func_001A4258(QW point, int count, const PATHSPHERE *spheres, float radius)
+{
+    int i;
+    float distance;
+    for (i = 0; i < count; ++i) {
+        distance = LaneX(Length(HolderOf(VectorFromQuad(point)) - spheres[i].pos).m_q);
+        if (distance < radius + spheres[i].radius)
+            return 1;
+    }
+    for (i = 1; i < count; ++i) {
+        VectorHolder toPoint = HolderOf(VectorFromQuad(point)) - spheres[i - 1].pos;
+        VectorHolder edge = spheres[i].pos - spheres[i - 1].pos;
+        float length = LaneXInGeneralRegister(Length(edge).m_q);
+        VectorHolder cross = Cross(toPoint, edge);
+        VectorHolder edgeUnit = Over(edge, VectorHolderFromFloat(length));
+        VectorHolder perpendicular = Cross(edgeUnit, cross);
+        VectorHolder perpUnit = Over(perpendicular, Length(perpendicular));
+        float slope = (spheres[i - 1].radius - spheres[i].radius) / length;
+        float side = Sqrt(1.0f - slope * slope);
+        VectorHolder normal = Blend(VectorHolderFromFloat(slope), edgeUnit, VectorHolderFromFloat(side), perpUnit);
+        VectorHolder start = AddScaled(spheres[i - 1].pos, normal, VectorHolderFromFloat(spheres[i - 1].radius));
+        VectorHolder end = AddScaled(spheres[i].pos, normal, VectorHolderFromFloat(spheres[i].radius));
+        VectorHolder delta = HolderOf(VectorFromQuad(point)) - start;
+        VectorHolder segment = end - start;
+        float t = LaneXMoved(Dot(delta, segment).m_q) / LaneXMoved(Dot(segment, segment).m_q);
+        distance = LaneX(Dot(delta, normal).m_q);
+        if (distance < radius && t >= 0.0f && t <= 1.0f)
+            return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM(0X1A4478);
 

@@ -31,7 +31,53 @@ extern "C" void FreeSwMqList__FP2SWP2MQ(SW *psw, XP *pxp) {
     }
 }
 
-INCLUDE_ASM(0X1A7E60);
+extern "C" QW ConvertXfPos(XF *, XF *, QW);
+
+/* the world position of each side of the contacts, and how far the first is from the second along the normal */
+extern "C" void RecalcSwXpPos(SW *psw, int cpxp, XP **apxp)
+{
+    int ipxp;
+    for (ipxp = 0; ipxp < cpxp; ipxp++) {
+        XP *pxp = apxp[ipxp];
+        XPD *pxpd = &pxp->axpd[0];
+        for (int ixpd = 0; ixpd < 2; ixpd++, pxpd++) {
+            XF *pxf = pxpd->pxf;
+            QW pos;
+            u32 bits;
+            if (pxf == 0)
+                continue;
+            if (ixpd == 0) {
+                int kind = pxp->kind;
+                if (kind < 7) {
+                    if (kind < 4)
+                        goto convert;
+                } else {
+                    goto convert;
+                }
+                float sBack = -pxpd->pgeom->radius;
+                pos = pxf->matWorld.row[3];
+                bits = *(u32 *)&sBack;
+            } else {
+                int kind = pxp->kind;
+                if (kind != 7 && kind != 9)
+                    goto convert;
+                pos = pxf->matWorld.row[3];
+                bits = *(u32 *)&pxpd->pgeom->radius;
+            }
+            {
+                const QW &normal = pxp->normal;
+                pos = ScaleAddX(pos, normal, VectorHolderFromWord(bits).m_q);
+                pxpd->pos = pos;
+            }
+            continue;
+        convert:
+            pxpd->pos = ConvertXfPos(pxf, 0, pxpd->posConv);
+        }
+        QW difference = VectorSub(pxp->axpd[0].pos, pxp->axpd[1].pos);
+        QW dot = DotProduct(pxp->normal, difference);
+        StoreLaneXWord(&pxp->gScale, dot);
+    }
+}
 
 extern "C" QW VelocityXfAtPos(void *, int, QW);
 
@@ -142,7 +188,104 @@ extern "C" int ClsgClipSoBspEdges(SW *psw, GEOM *pgeomOther, GEOM *pgeom, int ch
     return clsg;
 }
 
-INCLUDE_ASM(0X1A8410);
+/* an edge of a surface: the indices of its two points */
+struct EDGE_1A8410 {
+    u16 aipos[2];
+};
+
+/* a clipped edge as this function reads it: include/lsg.h's 0x60-byte record with the ends as VECTOR (retail swaps them through a temporary in
+   memory) and the words from 0x54 named; ipos picks the end that is embedded */
+struct CATEGORYLSG {
+    /* 0x00 */ VECTOR apos[2];
+    /* 0x20 */ VECTOR anormal[2];
+    /* 0x40 */ f32 as[2];
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ s32 aiface[2];
+    /* 0x54 */ EDGE_1A8410 *pedge;
+    /* 0x58 */ s32 ipos;
+    /* 0x5C */ CATEGORYLSG *plsgNext;
+};
+
+extern "C" void *memmove(void *, const void *, unsigned int);
+
+template <class T> static inline void Swap(T &a, T &b)
+{
+    T t = a;
+    a = b;
+    b = t;
+}
+
+/* Sorts clipped edges: both ends blocked go to the free list, neither to a list of their own, the rest (turned so that the blocked end is second)
+   to one list per embedded vertex. A vertex with a single edge and no unblocked edge touching it is dropped */
+extern "C" void CategorizeAlsg__FiP3LSGPiT2PP3LSGT4(int clsg, CATEGORYLSG *alsg, int *pcpos, int *apos, CATEGORYLSG **aplsg, CATEGORYLSG **pplsgFree)
+{
+    int ilsg;
+    int ipos;
+    CATEGORYLSG *plsg;
+    CATEGORYLSG *plsgBoth = 0;
+    int cpos = 0;
+    *pplsgFree = 0;
+    for (ilsg = 0; ilsg < clsg; ilsg++) {
+        plsg = &alsg[ilsg];
+        if (plsg->aiface[0] != 0) {
+            if (plsg->aiface[1] != 0) {
+                plsg->plsgNext = *pplsgFree;
+                *pplsgFree = plsg;
+                continue;
+            }
+        } else {
+            if (plsg->aiface[1] == 0) {
+                plsg->plsgNext = plsgBoth;
+                plsgBoth = plsg;
+                continue;
+            }
+            goto LSearch;
+        }
+        Swap(plsg->apos[0], plsg->apos[1]);
+        Swap(plsg->anormal[0], plsg->anormal[1]);
+        Swap(plsg->as[0], plsg->as[1]);
+        Swap(plsg->aiface[0], plsg->aiface[1]);
+        plsg->ipos = 1;
+    LSearch:
+        for (ipos = 0; ipos < cpos; ipos++) {
+            if (plsg->pedge->aipos[plsg->ipos] == apos[ipos])
+                break;
+        }
+        if (ipos >= cpos) {
+            apos[ipos] = plsg->pedge->aipos[plsg->ipos];
+            cpos++;
+        } else {
+            plsg->plsgNext = aplsg[ipos];
+        }
+        aplsg[ipos] = plsg;
+    }
+    for (ipos = 0; ipos < cpos; ipos++) {
+        CATEGORYLSG **pplsg = &aplsg[ipos];
+        if ((*pplsg)->plsgNext == 0) {
+            plsg = plsgBoth;
+            if (plsg) {
+                int iposT = apos[ipos];
+                do {
+                    EDGE_1A8410 *pedge = plsg->pedge;
+                    if (pedge->aipos[0] == iposT || pedge->aipos[1] == iposT)
+                        goto LNext;
+                    plsg = plsg->plsgNext;
+                } while (plsg);
+            }
+            {
+                int cb = (cpos - ipos) * sizeof(int) - sizeof(int);
+                (*pplsg)->plsgNext = *pplsgFree;
+                *pplsgFree = *pplsg;
+                memmove(pplsg, pplsg + 1, cb);
+                memmove(&apos[ipos], &apos[ipos] + 1, cb);
+                ipos--;
+                cpos--;
+            }
+        }
+    LNext:;
+    }
+    *pcpos = cpos;
+}
 
 /* a face of a shape's geometry: its plane, and the mark that says the search below has seen it */
 struct EMBEDFACE
@@ -217,15 +360,6 @@ done:
     return cplsg;
 }
 
-/* a vector in memory: its default constructor (0x2564C0) is out of line and only returns this, the rest is inline */
-struct VEC
-{
-    QW m_q;
-    VEC() __asm__("func_002564C0");
-    VEC(QW q) { m_q = q; }
-    operator QW() const { return m_q; }
-};
-
 /* GEOM's block at 0x90: the count, then the points */
 struct EMBEDPOINTS
 {
@@ -295,12 +429,158 @@ extern "C" void MarkSoEmbeddedContacts(SW *psw, GEOM *pgeomA, GEOM *pgeomB, int 
     }
 }
 
-INCLUDE_ASM(0X1A8B50);
+/* the views of a face, a clipped edge and a surface that the functions called here take (src/sw/FreeSwMqList_file.cpp defines them) */
+struct SOGEOM;
 
+struct SURFHIT;
+
+struct CATEGORYLSG;
+
+struct EMBEDLSG;
+
+struct EMBEDFACE;
+
+union VU_SCALE { QW q; VECTOR v; };
+
+extern QW g_2a2dc0;
+
+extern "C" int ClsgClipSoBspEdges(SW *, GEOM *, GEOM *, int, SURFHIT *, int, LSG *);
+
+extern "C" void MarkSoEmbeddedContacts(SW *, GEOM *, GEOM *, int, int *, EMBEDLSG **, XP **);
+
+extern "C" void CategorizeAlsg__FiP3LSGPiT2PP3LSGT4(int, CATEGORYLSG *, int *, int *, CATEGORYLSG **, CATEGORYLSG **);
+
+extern "C" int CplsgFindEdgePath__FP4SURFiiP3LSGPP3LSG(EMBEDFACE *, int, int, EMBEDLSG *, EMBEDLSG **);
+
+extern "C" int func_0011EA60(QW, QW, QW, QW, float *, QW *);
+
+int ClsgClipSoAllEdges(SW *, SOGEOM *, SOGEOM *, BSP *, int, LSG *);
+
+/* the signed distance of a point to a plane */
+static inline float DistanceToPlane(VEC plane, VEC pos)
+{
+    return LaneXMoved(PlaneDistance(plane, pos));
+}
+
+/* the point at parameter u of the segment from pos0 to pos1 */
+static inline VEC PointOnSegment(VEC pos0, VEC pos1, float u)
+{
+    VectorHolder scale0 = VectorHolderFromFloat(1.0f - u);
+    VectorHolder scale1 = VectorHolderFromFloat(u);
+    return BlendX(scale0.m_q, pos0, scale1.m_q, pos1);
+}
+
+/* the length of a vector */
+static inline float Length(VEC vec)
+{
+    return LaneXMoved(SqrtX(SquaredLength(vec)));
+}
+
+/* the distance between two points */
+static inline float DistanceBetween(VEC pos0, VEC pos1)
+{
+    return Length(VectorSub(pos0, pos1));
+}
+
+extern "C" void MarkSoContactsBspBsp(SW *psw, GEOM *pgeomA, GEOM *pgeomB, int chit, SURFHIT *ahit, BSP *pbsp, XP **ppxp)
+{
+    int aclsg[2];
+    LSG aalsg[2][0x80];
+    int acpos[2];
+    int aapos[2][0x80];
+    LSG *aaplsg[2][0x80];
+    LSG *aplsgFree[2];
+    LSG *aplsgPath[0x20];
+    float au[4];
+    VU_SCALE normal;
+    VU_SCALE posA;
+    VU_SCALE posB;
+    XP *pxpFirst = *ppxp;
+    aclsg[0] = ClsgClipSoAllEdges(psw, (SOGEOM *)pgeomB, (SOGEOM *)pgeomA, pbsp, 0x80, aalsg[0]);
+    aclsg[1] = ClsgClipSoBspEdges(psw, pgeomA, pgeomB, chit, ahit, 0x80, aalsg[1]);
+    if (aclsg[0] == 0 && aclsg[1] == 0)
+        return;
+    for (int i = 0; i < 2; i++)
+        CategorizeAlsg__FiP3LSGPiT2PP3LSGT4(aclsg[i], (CATEGORYLSG *)aalsg[i], &acpos[i], aapos[i], (CATEGORYLSG **)aaplsg[i], (CATEGORYLSG **)&aplsgFree[i]);
+    MarkSoEmbeddedContacts(psw, pgeomA, pgeomB, acpos[0], aapos[0], (EMBEDLSG **)aaplsg[0], ppxp);
+    MarkSoEmbeddedContacts(psw, pgeomB, pgeomA, acpos[1], aapos[1], (EMBEDLSG **)aaplsg[1], ppxp);
+    for (LSG *plsg = aplsgFree[0]; plsg; plsg = plsg->plsgNext) {
+        if (!plsg->apsurf[0] || !plsg->apsurf[1])
+            continue;
+        GEOMSURF *asurfB = pgeomB->shapeWorld.asurf;
+        int cplsg = CplsgFindEdgePath__FP4SURFiiP3LSGPP3LSG((EMBEDFACE *)asurfB, plsg->apsurf[0] - asurfB, plsg->apsurf[1] - asurfB, (EMBEDLSG *)aplsgFree[1], (EMBEDLSG **)aplsgPath);
+        if (cplsg > 0) {
+            for (int iplsg = 0; iplsg < cplsg; iplsg++) {
+                LSG *plsgOther = aplsgPath[iplsg];
+                VEC posA0 = pgeomA->WorldPosition(plsg->pgeomedge->aipos[0]);
+                VEC posA1 = pgeomA->WorldPosition(plsg->pgeomedge->aipos[1]);
+                VEC posB0 = pgeomB->WorldPosition(plsgOther->pgeomedge->aipos[0]);
+                VEC posB1 = pgeomB->WorldPosition(plsgOther->pgeomedge->aipos[1]);
+                func_0011EA60(posA0, posA1, posB0, posB1, au, &normal.q);
+                posA.q = PointOnSegment(posA0, posA1, au[0]);
+                posB.q = PointOnSegment(posB0, posB1, au[1]);
+                float distance = DistanceBetween(posA.q, posB.q);
+                VEC posContact = posA.q;
+                VEC normalContact = normal.q;
+                PxpAdd(psw, pgeomA, pgeomB, posContact, normalContact, -distance, 3, (sptr)plsg->pedge, (sptr)plsgOther->pedge, ppxp);
+            }
+            continue;
+        }
+        for (int ilsg = 0; ilsg < aclsg[1]; ilsg++) {
+            LSG *plsgT = &aalsg[1][ilsg];
+            GEOMSURF *asurfA = pgeomA->shapeWorld.asurf;
+            if (plsgT->apsurf[0] == &asurfA[plsg->pgeomedge->aisurf[0]] || plsgT->apsurf[0] == &asurfA[plsg->pgeomedge->aisurf[1]] || plsgT->apsurf[1] == &asurfA[plsg->pgeomedge->aisurf[0]] || plsgT->apsurf[1] == &asurfA[plsg->pgeomedge->aisurf[1]])
+                goto next;
+        }
+        {
+        VEC normal0 = plsg->EndNormal(0);
+        VEC center0 = pgeomA->WorldCenter();
+        float distance0 = DistanceToPlane(normal0, center0);
+        VEC normal1 = plsg->EndNormal(1);
+        VEC center1 = pgeomA->WorldCenter();
+        float distance1 = DistanceToPlane(normal1, center1);
+        GEOMSURF *psurf;
+        int iipos;
+        if (distance1 < distance0) {
+            iipos = 1 - plsg->iipos;
+            psurf = plsg->apsurf[0];
+        } else {
+            iipos = plsg->iipos;
+            psurf = plsg->apsurf[1];
+        }
+        u16 *pipos = plsg->pgeomedge->aipos;
+        pipos += iipos;
+        QW *ppos = &pgeomA->shapeWorld.apos[*pipos];
+        XP *pxp;
+        for (pxp = *ppxp; pxp; pxp = pxp->pxpNext) {
+            if (pxp->kind == 1 && pxp->nUser == (sptr)ppos && pxp->field_0xA4 == (sptr)psurf)
+                break;
+        }
+        if (pxp)
+            continue;
+        VEC pos = *ppos;
+        VEC plane = psurf->Plane();
+        float distance = DistanceToPlane(plane, pos);
+        PxpAdd(psw, pgeomA, pgeomB, pos, plane, distance, 1, (sptr)ppos, (sptr)psurf, ppxp);
+        }
+    next:;
+    }
+    if (pxpFirst != *ppxp)
+        return;
+    if (aclsg[0] != 0 && aclsg[1] != 0)
+        return;
+    VEC center = pgeomA->WorldCenter();
+    VEC normalNone = g_2a2dc0;
+    PxpAdd(psw, pgeomA, pgeomB, center, normalNone, 0.0f, 0xD, 0, 0, ppxp);
+}
+
+/* a surface: its plane, its edges and the marks the sphere test keeps in grf while it runs */
 struct PLN {
-    QW plane;
-    s32 reserved[2];
-    s32 grf;
+    /* 0x00 */ QW plane;
+    /* 0x10 */ GEOMEDGE *pedgeFirst;
+    /* 0x14 */ s32 field_0x14;
+    /* 0x18 */ s32 grf;
+    /* 0x1C */ s32 iposVertex;
 };
 
 struct BSP {
@@ -309,14 +589,18 @@ struct BSP {
     PLN *ppln;
 };
 
-/* a surface hit: the point, the plane through it and its flags */
-struct SBI_1A9108 {
+/* a surface hit: the point, the plane through it, what was hit (6 a face, 5 an edge, 4 a vertex) and that feature */
+struct SBI {
     /* 0x00 */ QW pos;
     /* 0x10 */ QW plane;
-    /* 0x20 */ s32 grf;
+    /* 0x20 */ s32 kind;
+    union {
+        /* 0x24 */ PLN *ppln;
+        /* 0x24 */ GEOMEDGE *pedge;
+        /* 0x24 */ QW *ppos;
+        /* 0x24 */ s32 cookie;      /* the same word, as MarkSoContactsSphereBsp hands it on to PxpAdd */
+    };
 };
-
-struct GEOM;
 
 extern "C" void CStackFrame_Construct(void *);
 
@@ -344,7 +628,7 @@ static inline void *PvAllocStack(int cb)
 static inline float GMax(float a, float b) { return a >? b; }
 
 /* the surface of a BSP nearest to a point inside it: tries the planes within a radius that doubles until one is hit */
-extern "C" void bevy_physics_sphere_1a9108(BSP *pbsp, BSP *pbspMax, float radiusMin, GEOM *pgeom, QW pos, SBI_1A9108 *psbi)
+extern "C" void bevy_physics_sphere_1a9108(BSP *pbsp, BSP *pbspMax, float radiusMin, GEOMSHAPE *pshape, QW pos, SBI *psbi)
 {
     char frame[16];
     float radius = GMax(radiusMin, 100.0f);
@@ -374,7 +658,7 @@ extern "C" void bevy_physics_sphere_1a9108(BSP *pbsp, BSP *pbspMax, float radius
                     QW dpos = VectorSub(posEnd, pos);
                     psbi->pos = alsg[0].apos[0];
                     InitPlaneFromNormalPos(&psbi->plane, ScaleByReciprocalX(dpos, SqrtX(DotProduct(dpos, dpos))), psbi->pos);
-                    psbi->grf = 0xC;
+                    psbi->kind = 0xC;
                 }
             }
             for (int ibsp = 0; ibsp < cbsp; ibsp++)
@@ -391,15 +675,252 @@ extern "C" void bevy_physics_sphere_1a9108(BSP *pbsp, BSP *pbspMax, float radius
     CStackFrame_Destructor(frame, 2);
 }
 
-INCLUDE_ASM(0X1A93C8);
+/* a vertex within the sphere: kept until the edges are done */
+struct VERTEXHIT {
+    /* 0x00 */ s32 ipos;
+    /* 0x10 */ QW pos;
+    /* 0x20 */ QW plane;
+};
 
-struct SBI { QW pos; QW normal; int xpk; int cookie; };
+union VU_LANES { QW q; VECTOR v; };
 
-extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, int, int, void *, int, SBI *);
+extern "C" BSP *PcgtPointInCbsp(BSP *, BSP *, QW);
+
+extern "C" void bevy_physics_sphere_1a9108(BSP *, BSP *, float, GEOMSHAPE *, QW, SBI *);
+
+extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, int, int, BSP *, int, SBI *);
+
+#ifdef __mips__
+
+static inline int IMin(int a, int b) { return a <? b; }
+
+#else
+
+static inline int IMin(int a, int b) { return a < b ? a : b; } /* host: GCC 2.95 has no <? on clang */
+
+#endif
+
+/* a vector plus another times a float: the float goes through a quadword on the stack */
+static inline QW VectorScaleAdd(QW vec, const QW &vecAdd, float g)
+{
+    VectorHolder scale = VectorHolderFromFloat(g);
+    return ScaleAddXScaleFirst(vec, vecAdd, scale.m_q);
+}
+
+static inline VectorHolder VectorScaleAddHolder(QW vec, const QW &vecAdd, float g)
+{
+    VectorHolder sum;
+    sum.m_q = VectorScaleAdd(vec, vecAdd, g);
+    return sum;
+}
+
+static inline void SetVertexHit(VERTEXHIT *pvh, int ipos, const QW &pos, const QW &plane)
+{
+    pvh->ipos = ipos;
+    pvh->pos = pos;
+    pvh->plane = plane;
+}
+
+/* the point at the parameter u of the edge that starts at pos */
+static inline QW VectorAlong(QW pos, QW dpos, float u)
+{
+    VectorHolder scale = VectorHolderFromFloat(u);
+    return ScaleAddX(pos, dpos, scale.m_q);
+}
+
+/* where a sphere touches a BSP: its faces first, then the edges between two of its surfaces, then the vertices no edge hit covers */
+int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCenter, float radius, GEOM *pgeom, int cbspMax, int cbspPruned, BSP *abspPruned, int csbiMax, SBI *asbi)
+{
+    VERTEXHIT avh[0x100];
+    char frame[16];
+    int cvh = 0;
+    int csbi = 0;
+    int csbiFaces;
+    int ibsp;
+    BSP *pbsp;
+    PLN *ppln;
+    SBI *psbi;
+
+    CStackFrame_Construct(frame);
+    if (csbiMax <= 0)
+        goto done;
+    BSP *pbspNext;
+    if (!abspPruned) {
+        int cbsp = IMin(0x1555, pgeom->bsp.field_0x4);
+        abspPruned = (BSP *)PvAllocStack(cbsp * sizeof(BSP));
+        pbspNext = abspPruned;
+        switch (PruneBsp__FP3BSPP6VECTORfPP3BSP(pgeom->bsp.absp, (BSP *)cbspMax, posCenter, radius, &cbsp, &pbspNext)) {
+        case 0:
+            goto inside;
+        case 1:
+            goto done;
+        }
+        cbspPruned = pbspNext - abspPruned;
+    }
+    pbspNext = &abspPruned[cbspPruned - 1];
+    ibsp = cbspPruned;
+    while (--ibsp >= 0)
+        abspPruned[ibsp].ppln->grf |= 0x10;
+
+    ibsp = cbspPruned;
+    while (--ibsp >= 0) {
+        pbsp = &abspPruned[ibsp];
+        ppln = pbsp->ppln;
+        if (!(ppln->grf & 0x10))
+            continue;
+        if (ppln->grf & 0x40)
+            continue;
+        ppln->grf |= 0x40;
+        VU_LANES posOut;
+        VU_LANES posIn;
+        LSG alsg[16];
+        VectorHolder scaleOut = VectorHolderFromFloat(radius);
+        posOut.q = ScaleAddXScaleFirst(posCenter, pbsp->ppln->plane, scaleOut.m_q);
+        VectorHolder scaleIn = VectorHolderFromFloat(-radius);
+        posIn.q = ScaleAddXScaleFirst(posCenter, pbsp->ppln->plane, scaleIn.m_q);
+        int clsg = ClsgClipEdgeToBsp(pbspNext, 0x7FFFFFFF, posOut.q, posIn.q, 16, alsg);
+        int ilsg;
+        for (ilsg = 0; ilsg < clsg; ilsg++) {
+            LSG *plsg = &alsg[ilsg];
+            if ((PLN *)(plsg->as[0] + plsg->as[1] > 1.0f ? plsg->aiface[0] : plsg->aiface[1]) == ppln)
+                break;
+        }
+        if (ilsg >= clsg)
+            continue;
+        if (csbi < csbiMax) {
+            psbi = &asbi[csbi++];
+            QW plane = ppln->plane;
+            psbi->kind = 6;
+            psbi->plane = plane;
+            psbi->ppln = ppln;
+            psbi->pos = VectorScaleAdd(posCenter, plane, -radius);
+            if (csbi >= csbiMax)
+                goto clear;
+        }
+        ppln->grf |= 0x80;
+    }
+
+    csbiFaces = csbi;
+    ibsp = cbspPruned;
+    while (--ibsp >= 0) {
+        QW *apos = pgeom->shapeWorld.apos;
+        PLN *asurf = (PLN *)pgeom->shapeWorld.asurf;
+        pbsp = &abspPruned[ibsp];
+        ppln = pbsp->ppln;
+        if (!(ppln->grf & 0x10))
+            continue;
+        if (ppln->grf & 0xA0)
+            continue;
+        ppln->grf |= 0x20;
+        for (GEOMEDGE *pedge = ppln->pedgeFirst; pedge; pedge = pedge->apedgeNext[0]) {
+            PLN *pplnOther = &asurf[pedge->aisurf[1]];
+            if (!(pplnOther->grf & 0x10))
+                continue;
+            if (pplnOther->grf & 0x80)
+                continue;
+            int ipos;
+            VU_LANES dposEdge;
+            VU_LANES dpos;
+            VU_LANES normal;
+            VU_LANES posEdge;
+            VU_LANES plane;
+            const QW *ppos = &apos[pedge->aipos[0]];
+            const QW *pposEnd = &apos[pedge->aipos[1]];
+            dposEdge.q = VectorSub(*pposEnd, *ppos);
+            float squared = LaneXMoved(SquaredLength(dposEdge.q));
+            dpos.q = VectorSubByReference(posCenter, *ppos);
+            float u = LaneXMoved(DotProduct(dpos.q, dposEdge.q)) / squared;
+            if (u < 0.0001f) {
+                ipos = pedge->aipos[0];
+            } else if (u > 0.9999f) {
+                ppos = pposEnd;
+                ipos = pedge->aipos[1];
+                dpos.q = VectorSubByReference(posCenter, *ppos);
+            } else {
+                ipos = -1;
+                posEdge.q = VectorAlong(*ppos, dposEdge.q, u);
+                ppos = &posEdge.q;
+                dpos.q = VectorSubByReference(posCenter, posEdge.q);
+            }
+            u = LaneXMoved(SquaredLength(dpos.q));
+            if (u > radius * radius)
+                continue;
+            if (ipos >= 0) {
+                int ivh;
+                for (ivh = cvh - 1; ivh >= 0; ivh--) {
+                    if (avh[ivh].ipos == ipos)
+                        goto next;
+                }
+            }
+            normal.q = ScaleByReciprocalX(dpos.q, SqrtX(SquaredLength(dpos.q)));
+            InitPlaneFromNormalPos(&plane.q, normal.q, *ppos);
+            {
+                VectorHolder posHit = VectorScaleAddHolder(posCenter, normal.q, -radius);
+                QW pos = posHit.m_q;
+                if (ipos >= 0) {
+                    if ((u32)cvh < 0x100) {
+                        VERTEXHIT *pvh = &avh[cvh++];
+                        SetVertexHit(pvh, ipos, pos, plane.q);
+                    }
+                } else if (csbi < csbiMax) {
+                    psbi = &asbi[csbi++];
+                    psbi->pos = pos;
+                    psbi->plane = plane.q;
+                    psbi->kind = 5;
+                    psbi->pedge = pedge;
+                    if (csbi >= csbiMax)
+                        goto clear;
+                }
+            }
+        next:;
+        }
+    }
+
+    {
+        int csbiEdges = csbi;
+        for (int ivh = cvh - 1; ivh >= 0; ivh--) {
+            VERTEXHIT *pvh = &avh[ivh];
+            int ipos = pvh->ipos;
+            for (int isbi = csbiFaces; isbi < csbiEdges; isbi++) {
+                psbi = &asbi[isbi];
+                GEOMEDGE *pedge = psbi->pedge;
+                if (pedge->aipos[0] == ipos || pedge->aipos[1] == ipos)
+                    goto covered;
+            }
+            if (csbi < csbiMax) {
+                psbi = &asbi[csbi++];
+                psbi->pos = pvh->pos;
+                psbi->plane = pvh->plane;
+                psbi->kind = 4;
+                psbi->ppos = &pgeom->shapeWorld.apos[ipos];
+                if (csbi >= csbiMax)
+                    break;
+            }
+        covered:;
+        }
+    }
+
+clear:
+    ibsp = cbspPruned;
+    while (--ibsp >= 0) {
+        ppln = abspPruned[ibsp].ppln;
+        ppln->grf &= ~0xF0;
+    }
+inside:
+    if (csbi == 0 && PcgtPointInCbsp(pgeom->bsp.absp, (BSP *)cbspMax, posCenter)) {
+        bevy_physics_sphere_1a9108(pgeom->bsp.absp, (BSP *)cbspMax, radius, &pgeom->shapeWorld, posCenter, asbi);
+        csbi = 1;
+    }
+done:
+    CStackFrame_Destructor(frame, 2);
+    return csbi;
+}
+
+extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, int, int, BSP *, int, SBI *);
 
 extern "C" void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, float, int, int, int, XP **);
 
-extern "C" void MarkSoContactsSphereBsp(SW *psw, GEOM *pgeomSphere, GEOM *pgeomBsp, int cbspPruned, void *abspPruned, XP **ppxpFirst)
+extern "C" void MarkSoContactsSphereBsp(SW *psw, GEOM *pgeomSphere, GEOM *pgeomBsp, int cbspPruned, BSP *abspPruned, XP **ppxpFirst)
 {
     SBI asbi[0x40];
     int csbi = CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(pgeomSphere->pxf->matWorld.row[3], pgeomSphere->radius, pgeomBsp, 0x7FFFFFFF, cbspPruned, abspPruned, 0x40, asbi);
@@ -407,9 +928,9 @@ extern "C" void MarkSoContactsSphereBsp(SW *psw, GEOM *pgeomSphere, GEOM *pgeomB
     {
         SBI *psbi = &asbi[isbi];
         QW pos = psbi->pos;
-        QW normal = psbi->normal;
+        QW normal = psbi->plane;
         float distance = LaneXMoved(PlaneDistance(normal, pos));
-        PxpAdd(psw, pgeomSphere, pgeomBsp, pos, normal, distance, psbi->xpk, 0, psbi->cookie, ppxpFirst);
+        PxpAdd(psw, pgeomSphere, pgeomBsp, pos, normal, distance, psbi->kind, 0, psbi->cookie, ppxpFirst);
     }
 }
 

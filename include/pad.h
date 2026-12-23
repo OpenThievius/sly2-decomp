@@ -15,7 +15,9 @@ typedef struct PADFRAME {
     s32 counter;      /* 0x58, func_00243270 compares the two halves' */
     u8 unknown_0x5C[0x4];
     s32 length;       /* 0x60, the number of bytes scePadRead copies out */
-    u8 unknown_0x64[0xC];
+    u8 unknown_0x64[0x3];
+    u8 field_0x67;    /* scePadPortOpen clears it */
+    u8 unknown_0x68[0x8];
     u8 state;         /* 0x70, func_00243388 returns it (0x63 stands for a closed slot) */
     u8 requestState;  /* 0x71, func_00243458 sets it (2 once a request RPC succeeds); func_00243388 reports 5 while state is 6 and
                          this is 2; scePadGetState returns it */
@@ -31,10 +33,16 @@ typedef struct PADACT {
     u8 data[8];       /* 0x0C */
 } PADACT;
 
+/* The slot of a port's command block at 0x4506C0: the transfer moves 0x20 bytes. */
+typedef struct PADACTBLOCK {
+    PADACT act;
+    u8 unknown_0x14[0xC];
+} PADACTBLOCK;
+
 typedef struct PADSLOT {
     PADFRAME *frames; /* 0x00, the two halves */
     PADACT *act;      /* 0x04 */
-    void *dmaDestination; /* 0x08, func_00242F70 selects one of two 0x20-byte destinations */
+    PADACT *dmaDestination; /* 0x08, func_00242F70 selects one of two 0x20-byte destinations; scePadPortOpen stores the server's answer */
     s32 dmaId;           /* 0x0C, func_00242F70 checks and updates the pending transfer */
     s32 opened;       /* 0x10, every reader returns early when 0 */
     u8 unknown_0x14[0x8];
@@ -65,7 +73,19 @@ typedef struct PADREQUEST {
     s32 result;       /* 0x14 */
 } PADREQUEST;
 
+/* The same buffer as command 1 (open) uses it: the server answers with a result and the address the commands go to. */
+typedef struct PADOPENREQUEST {
+    s32 command;
+    s32 port;
+    s32 slot;
+    s32 result;             /* 0x0C */
+    PADFRAME *frames;       /* 0x10 */
+    PADACT *dmaDestination; /* 0x14 */
+} PADOPENREQUEST;
+
 #if defined(__mips__)
+typedef char check_PADACTBLOCK_size[(sizeof(PADACTBLOCK) == 0x20) ? 1 : -1];
+typedef char check_PADOPENREQUEST_dmaDestination[((uptr)&((PADOPENREQUEST *)0)->dmaDestination == 0x14) ? 1 : -1];
 typedef char check_PADFRAME_size[(sizeof(PADFRAME) == 0x80) ? 1 : -1];
 typedef char check_PADFRAME_state[((uptr)&((PADFRAME *)0)->state == 0x70) ? 1 : -1];
 typedef char check_PADSLOT_size[(sizeof(PADSLOT) == 0x1C) ? 1 : -1];

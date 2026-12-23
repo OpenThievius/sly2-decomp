@@ -9,6 +9,12 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "sly2.h"
+#include "so.h"
+#include "bomb.h"
+#include "xf.h"
+#include "clq.h"
+#include "sw.h"
+#include "vectorops.h"
 
 struct SO;
 
@@ -96,7 +102,202 @@ extern "C" void InitLaunch(Launch *self) {
     self->fA0 = 0;
 }
 
-INCLUDE_ASM(0X1D6B00);
+/* a launcher (InitLaunch sets its defaults): where it aims, how far ahead it leads the target and what it gives the object it launches */
+struct LAUNCH : LO {
+    /* 0x50 */ QW vecTarget;     /* the point aimed at, in the target's frame, or in the world when there is no target */
+    /* 0x60 */ LO *ploTarget;
+    u8 unknown_0x64[0xC];
+    /* 0x70 */ CLQ clqLead;      /* the time to lead the target by, from the distance */
+    u8 unknown_0x7C[0x4];
+    /* 0x80 */ LM lmLead;
+    u8 unknown_0x88[0x8];
+    /* 0x90 */ CLQ clqDistance;  /* the distance to aim for, from the distance to the led target */
+    u8 unknown_0x9C[0x4];
+    /* 0xA0 */ LM lmDistance;
+    /* 0xA8 */ LM lmSpin;        /* a random angular speed */
+    /* 0xB0 */ f32 blend;        /* FCalculateMuzzleVelocity's: how much the shot arcs */
+};
+
+/* class 0x50, the missile: slot 78 is FireMissile */
+struct LAUNCHMISSILE : BOMB {
+    virtual void Slot76();
+    virtual void Slot77();
+    virtual void FireMissile(LO *ploTarget, VECTOR posTarget);
+    /* 0x260 */ f32 speed;
+};
+
+extern SW B_003DD490;
+
+extern "C" XF D_002C44F0;
+
+extern "C" QW g_2a2da0;
+
+extern "C" QW PosLoWorld(void *);
+
+extern "C" void PredictXfTransform(void *, void *, float, float *, float *);
+
+extern "C" int FIsBasicDerivedFrom(void *, int);
+
+extern "C" void InferExpl(BOMB *, BOMB *);
+
+extern "C" void RecalcSwOxfFilterForObject(SW *, SO *);
+
+extern "C" void SetSoCnstrForce(SO *, int);
+
+extern "C" void SetSoCnstrTorque(SO *, int);
+
+extern "C" void func_001A58D0(SO *, int, int);
+
+extern "C" void func_001F4898(void *, QW);
+
+extern "C" void LoadLookAtMatrix(MATRIX3 *, QW);
+
+extern "C" QW GetSoDvGravity(SO *);
+
+extern "C" QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO_1D6B00(QW, QW, float, QW);
+
+extern "C" float GRandInRange(float, float);
+
+MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
+
+static inline void LoadIdentity(MATRIX4 *pmat)
+{
+    memset(pmat, 0, sizeof(MATRIX4));
+    pmat->mat[3][3] = 1.0f;
+    pmat->mat[2][2] = 1.0f;
+    pmat->mat[1][1] = 1.0f;
+    pmat->mat[0][0] = 1.0f;
+}
+
+static inline float GEvaluateClq(CLQ *pclq, float g)
+{
+    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
+}
+
+static inline float GLimitLm(LM *plm, float g)
+{
+    float gMin = plm->gMin;
+    float gMax = plm->gMax;
+    if (g < gMin)
+        return gMin;
+    if (gMax < g)
+        return gMax;
+    return g;
+}
+
+static inline QW TransformMatrix4(const MATRIX4 &mat, QW point)
+{
+    return TransformPoint(point, mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
+}
+
+/* v scaled to unit length, or fallback when it is too short */
+static inline QW NormalizeOr(QW v, QW fallback)
+{
+    QW length = SqrtX(SquaredLength(v));
+    if (LaneX(length) < 0.0001f)
+        return fallback;
+    return ScaleByReciprocalX(v, length);
+}
+
+union VU_SCALE {
+    QW q;
+    VECTOR v;
+};
+
+/* lane x of `scale` along `v`, or along the fallback axis when `v` is too short to have a direction */
+static inline QW ScaledUnit(QW v, QW scale)
+{
+    return VectorScaleX(NormalizeOr(v, g_2a2da0), scale);
+}
+
+/* `pos` moved by lane x of `scale` along `v` */
+static inline QW PosAlongX(QW pos, QW v, QW scale)
+{
+    return ScaleAddX(pos, NormalizeOr(v, g_2a2da0), scale);
+}
+
+/* a vector of length `length` along `v` */
+static inline VectorHolder VectorOfLength(VectorHolder v, const float &length)
+{
+    VU_SCALE scale;
+    scale.q = VectorFromMemory(length);
+    VectorHolder scaled;
+    scaled.m_q = ScaledUnit(v.m_q, scale.q);
+    return scaled;
+}
+
+/* `pos` moved `distance` along `v` */
+static inline VectorHolder PosAlong(VectorHolder pos, VectorHolder v, float distance)
+{
+    VU_SCALE scale;
+    scale.q = VectorFromFloat(distance);
+    VectorHolder moved;
+    moved.m_q = PosAlongX(pos.m_q, v.m_q, scale.q);
+    return moved;
+}
+
+/* a random value of a range */
+static inline float GRandInLm(LM *plm)
+{
+    return GRandInRange(plm->gMin, plm->gMax);
+}
+
+extern "C" void LaunchSoAtTarget(LAUNCH *plaunch, SO *pso)
+{
+    VectorHolder pos = HolderOf(PosLoWorld(pso));
+    VectorHolder posTarget = pos;
+    MATRIX4 matAdjust;
+    XF *pxf;
+    if (plaunch->ploTarget != 0) {
+        pxf = (XF *)plaunch->ploTarget->Slot32(&matAdjust);
+    } else {
+        pxf = &D_002C44F0;
+        LoadIdentity(&matAdjust);
+    }
+    VectorHolder dpos = HolderOf(TransformMatrix4(pxf->matWorld * matAdjust, plaunch->vecTarget)) - pos;
+    float distance = LaneX(SqrtX(SquaredLength(dpos.m_q)));
+    float dtLead = GLimitLm(&plaunch->lmLead, GEvaluateClq(&plaunch->clqLead, distance));
+    if (dtLead != 0.0f) {
+        MATRIX4 matLead;
+        PredictXfTransform(pxf, 0, dtLead, matLead.mat[0], 0);
+        dpos = HolderOf(TransformMatrix4(matLead * matAdjust, plaunch->vecTarget)) - pos;
+    }
+    distance = LaneX(SqrtX(SquaredLength(dpos.m_q)));
+    float distanceAim = GLimitLm(&plaunch->lmDistance, GEvaluateClq(&plaunch->clqDistance, distance));
+    posTarget = PosAlong(posTarget, dpos, distanceAim);
+    if (FIsBasicDerivedFrom(pso, 0x4F)) {
+        InferExpl((BOMB *)pso, (BOMB *)plaunch);
+        RecalcSwOxfFilterForObject(&B_003DD490, pso);
+    }
+    pso->Add();
+    SetSoCnstrForce(pso, 0);
+    SetSoCnstrTorque(pso, 0);
+    func_001A58D0(pso, 0, 3);
+    if (FIsBasicDerivedFrom(pso, 0x52)) {
+        func_001F4898(pso, VectorHolderFromFloats3(((LAUNCHMISSILE *)pso)->speed, 0.0f, 0.0f).m_q);
+    } else if (FIsBasicDerivedFrom(pso, 0x51)) {
+        QW velocity = VectorOfLength(posTarget - pos, ((LAUNCHMISSILE *)pso)->speed).m_q;
+        pso->Slot35(velocity);
+        MATRIX3 matLook;
+        LoadLookAtMatrix(&matLook, velocity);
+        pso->Slot30(&matLook);
+    } else {
+        QW velocity = FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO_1D6B00(pos.m_q, posTarget.m_q, plaunch->blend, GetSoDvGravity(pso));
+        pso->Slot35(velocity);
+    }
+    if (plaunch->lmSpin.gMax > 0.0f) {
+        float spin = GRandInLm(&plaunch->lmSpin);
+        float x = GRandInRange(-1.0f, 1.0f);
+        float y = GRandInRange(-1.0f, 1.0f);
+        float z = GRandInRange(-1.0f, 1.0f);
+        QW axis = VectorFromQuad(VectorHolderFromFloats3(x, y, z).m_q);
+        QW rotation = VectorScaleX(NormalizeOr(axis, g_2a2da0), VectorHolderFromFloat(spin).m_q);
+        pso->Slot36(rotation);
+    }
+    if (FIsBasicDerivedFrom(pso, 0x50)) {
+        ((LAUNCHMISSILE *)pso)->FireMissile(plaunch->ploTarget, *(VECTOR *)&plaunch->vecTarget);
+    }
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */

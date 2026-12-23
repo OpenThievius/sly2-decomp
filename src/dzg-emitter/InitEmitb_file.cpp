@@ -22,6 +22,7 @@
 #include "alloc.h"
 #include "include_asm.h"
 #include "vu0inline.h"
+#include "vu0class.h"
 #include "ps2inline.h"
 #include "matrix3q.h"
 #include "emitmesh.h"
@@ -39,6 +40,10 @@ struct __attribute__((aligned(16))) QUADRATIC_15CAD8 {
     };
     f32 y, z, w;
 };
+// four plain floats: an initializer of VECTOR, whose coordinates share a union with their array, stores them in another order than retail's
+struct __attribute__((aligned(16))) COORDS_15CAD8 {
+    f32 x, y, z, w;
+};
 union VU_VECTOR_15CAD8 {
     VECTOR v;
     QW q;
@@ -53,7 +58,7 @@ struct EXPLA_15CAD8 {
 // 0x2DE5F0: 750 and 750, -1500 below, the z axis, 200, and the two quadratics.
 struct EXPLB_15CAD8 {
     QUADRATIC_15CAD8 q00;
-    VECTOR v10;
+    COORDS_15CAD8 v10;
     VECTOR v20;
     f32 f30;
     s32 c34;
@@ -1430,7 +1435,59 @@ extern "C" void CloneExplg(EXPLG *pexplg, EXPLG *pexplgBase)
     }
 }
 
-INCLUDE_ASM(0X15C3C0);
+/* the transform an emitter starts from (EXPLSO::pxfr): position, rotation, velocity and angular velocity */
+struct XFR {
+    /* 0x00 */ QW pos;
+    /* 0x10 */ MATRIX3Q mat;
+    /* 0x40 */ union { QW v; VECTOR vVector; };
+    /* 0x50 */ union { QW w; VECTOR wVector; };
+};
+
+extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
+
+MATRIX4 operator *(const MATRIX4 &, const MATRIX4 &);
+
+static inline void ClearVector(VECTOR *pvector)
+{
+    pvector->x = pvector->y = pvector->z = 0.0f;
+}
+
+extern "C" void ExplodeExplgExplso(EXPLG *pexplg, EXPLSO *pexplso)
+{
+    EXPLSO local = *pexplso;
+    XFR xfr;
+    MATRIX4 rel;
+    u32 flags = local.grfexpl;
+    local.grfexpl = flags | 0x40;
+    local.pxfr = &xfr;
+    if ((local.grfexpl & 1) == 0) {
+        local.grfexpl = flags | 0x41;
+        local.palo = (ALO *)pexplg;
+    }
+    for (int index = 0; index < pexplg->cexpl; index++) {
+        EXPL *pexpl = (EXPL *)pexplg->apexpl[index];
+        rel = InvertMatrix4Affine(&pexplg->matLocal) * pexpl->matLocal;
+        QW row0 = rel.row[0];
+        QW row3 = rel.row[3];
+        QW *prow = rel.row;
+        if (pexplso->grfexpl & 0x40) {
+            XFR *pxfr = pexplso->pxfr;
+            MATRIX3Q *pmat = &pxfr->mat;
+            xfr.mat = TransformRows3(*(MATRIX3Q *)prow, *pmat);
+            xfr.pos = VectorAdd(pxfr->pos, TransformVectorRowsFirst(row3, pmat->row[0], pmat->row[1], pmat->row[2]));
+            xfr.v = pxfr->v;
+            xfr.w = pxfr->w;
+        } else {
+            xfr.mat.row[0] = row0;
+            xfr.mat.row[1] = prow[1];
+            xfr.mat.row[2] = prow[2];
+            xfr.pos = row3;
+            ClearVector(&xfr.vVector);
+            ClearVector(&xfr.wVector);
+        }
+        pexpl->ExplodeExplso(&local);
+    }
+}
 
 extern "C" s32 UnsubscribeLoObject_15C5C8(void *object, void *owner);
 
@@ -1469,10 +1526,6 @@ s32 PsfxEnsureExpls(PSFX *psfx) {
 
 struct LM_15C690 { float gMin; float gMax; };
 
-struct VU_FLOAT { QW m_q; VU_FLOAT(float g); };
-
-struct VU_VECTOR { QW m_q; VU_VECTOR(const VECTOR &vector); };
-
 VU_VECTOR operator*(VU_FLOAT vuf, VU_VECTOR vuv);
 
 float GLimitLm(LM_15C690 *plm, float g);
@@ -1482,8 +1535,6 @@ extern "C" float GRandInRange(float gLow, float gHigh);
 extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *pvector, VU_VECTOR vuv);
 
 extern "C" QW ConvertAloPos(void *paloFrom, void *paloTo, QW pos);
-
-struct XFR { QW pos; M3 mat; };
 
 struct AMB;
 
@@ -1590,7 +1641,7 @@ void FireExplsExplso(EXPLS *pexpls, EXPLSO *pexplso)
         }
         XFR *pxfr = emitb.pxfr;
         if (pxfr) {
-            M3 *pmat = &pxfr->mat;
+            MATRIX3Q *pmat = &pxfr->mat;
             pos.q = VectorAdd(TransformVector(pos.q, pmat->row[0], pmat->row[1], pmat->row[2]), pxfr->pos);
         }
         pos.q = ConvertAloPos(emito.plo, 0, pos.q);

@@ -26,7 +26,7 @@ struct DZ {
 
 /* A contact's two sides and the directions for each solver inequality. */
 struct DZCONTACT {
-    XPD axpd[2];
+    /* 0x00 */ XPARGSIDE aside[2]; /* the head is the XPARG that AppendDzgDz takes */
     /* 0x40 */ QW direction; /* SolveDzgFric stores the unit friction direction */
     /* 0x50 */ XP *pxp;      /* the contact this entry constrains */
     /* 0x54 */ QW *adirection;

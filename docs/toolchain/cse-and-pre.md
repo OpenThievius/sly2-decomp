@@ -38,6 +38,7 @@ Function ids written `sly1:func_XXXXXXXX` are Sly 1 functions: they show a mecha
 | Constant arrives via an argument register | inline function with one parameter: `sly1:func_0016BEA0` | plain |
 | Constant lives in a saved register | a named local `s32 axisSize = 0x1800;`: `sly1:func_001389D0` | plain |
 | Two PRE addresses tie in a bucket | change T (Vec vs `u128` copy, one more insn): `sly1:func_001841D0`, `_001E4578`, `_001BA5B0`, `_00186BA8`, `_001CC490`, `_001D5678`, `_001D7778` | plain |
+| Spill slots of PRE'd frame addresses in another order | a small inline with real types around a repeated test changes T: `func_001B72B0`, `FSameXf(pxf, pxfRef)` in place of `==`, 10 to 0 (section 6) | `// steer-ok:` |
 | Pointer stepped vs a copy of it | one pointer variable at function scope: `sly1:func_001D5678`, `_00139740` | plain |
 | Reload after a returning `if` | `ASSERT(0)` as last statement: `sly1:func_00183668` | **see section 5** |
 
@@ -86,7 +87,11 @@ Stage 3 probe, 2026-11-15 (SN 2.95.3, RTL dumps): sched1 gives a `(high sym)` in
 
 ## 6. Open questions
 
-- Do the T formula and bucket constants (13258, 13266, 7933) hold on SN 2.95.3 and Sony 2.9 as built for Sly 2? Check `-dG` on one function of each toolchain.
+- Do the T formula and bucket constants (13258, 13266, 7933) hold on Sony 2.9 as built for Sly 2? Check `-dG` on one function. On SN 2.95.3 the
+  `plus` constant does (`func_001B72B0`, 2026-12-23): with `FSameXf` T is 137 and the buckets of `fp+608`, `fp+336`, `fp+224`, `fp+544` and
+  `ipxfLinear - 1` (pseudo 142) come to 30, 32, 57, 103 and 110; with a plain `==` T is 133 and they come to 35, 29, 50, 104 and 99. The PRE pseudos
+  are numbered in that order in both dumps (299, 300, 303, 306, 307; 290, 289, 293, 297, 296), all five are spilled, and their slots `0x2B4` to
+  `0x2C4` follow the numbers: two pairs trade places, the 10 words that differ.
 - Does `-fcse-skip-blocks` plus a used label reproduce step 2 in a function with no compare at all (a save-call wrapper)?
 - Is any of the six %hi functions a loop or retry in the original (a check of the save result)? Read the callee's return use.
 - Do Sly 2's by-value `CRef` copies add insns like Vec copies and so move T?

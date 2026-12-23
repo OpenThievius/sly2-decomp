@@ -30,10 +30,12 @@ address	symbol	base	class	arguments	unique
 0X11B318	FInvertMatrix3__FP7MATRIX3T0	FInvertMatrix3		P7MATRIX3T0	1
 0X11B3D0	NormalizeRotateMatrix3__FP7MATRIX3	NormalizeRotateMatrix3		P7MATRIX3	1
 0X11B628	LoadRotateMatrixEuler__FP6VECTORP7MATRIX3	LoadRotateMatrixEuler		P6VECTORP7MATRIX3	1
+0X11B830	BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3	BuildOrthonormalMatrixY		P6VECTORT0P7MATRIX3	1
 0X11B938	TiltMatUpright__FP7MATRIX3N20	TiltMatUpright		P7MATRIX3N20	1
 0X11BC88	DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1	DecomposeRotateMatrixPanTilt		P7MATRIX3PfT1	1
 0X11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	DecomposeRotateMatrixRad		P7MATRIX3PfP6VECTOR	1
 0X11C128	__ml__FRC7MATRIX4G8VU_FLOAT	__ml		RC7MATRIX4G8VU_FLOAT	0
+0X11C168	__ml__FRC7MATRIX4T0	__ml		RC7MATRIX4T0	0
 0X11C2F0	FInvertMatrix4__FP7MATRIX4T0	FInvertMatrix4		P7MATRIX4T0	1
 0X11C448	BuildSimpleProjectionMatrix__FffffffP7MATRIX4	BuildSimpleProjectionMatrix		ffffffP7MATRIX4	1
 0X11C500	FInvertMatrix__FiPfT1	FInvertMatrix		iPfT1	1
@@ -59,6 +61,7 @@ address	symbol	base	class	arguments	unique
 0X11DFA0	ConvertUserHsvToUserRgb__FP6VECTORT0	ConvertUserHsvToUserRgb		P6VECTORT0	1
 0X11E1A0	SetVectorCylind__FP6VECTORfff	SetVectorCylind		P6VECTORfff	1
 0X11E208	SetVectorSphere__FP6VECTORfff	SetVectorSphere		P6VECTORfff	1
+0X11E290	SProjectVector__FP6VECTORT0	SProjectVector		P6VECTORT0	1
 0X11E2D8	GetNormalVectors__FP6VECTORN30	GetNormalVectors		P6VECTORN30	1
 0X11E4B0	RadBetweenVectors__FP6VECTORN20	RadBetweenVectors		P6VECTORN20	1
 0X11E630	FindClosestPointBetweenLines__FP6VECTORN30PfT4T0	FindClosestPointBetweenLines		P6VECTORN30PfT4T0	1
@@ -132,6 +135,9 @@ address	symbol	base	class	arguments	unique
 0X139370	PropagateBlipgShader__FP5BLIPG	PropagateBlipgShader		P5BLIPG	1
 0X1394C8	SetBlipgEmitb__FP5BLIPGP5EMITB	SetBlipgEmitb		P5BLIPGP5EMITB	1
 0X139900	SubscribeBlipgObject__FP5BLIPGP2LO	SubscribeBlipgObject		P5BLIPGP2LO	1
+0X139950	CblipeProjectBlipTransformAccel__FP7MATRIX4G8VU_FLOATP5BLIPPP5BLIPVP5BLIPXi6BLIPOKP6VECTORT7	CblipeProjectBlipTransformAccel		P7MATRIX4G8VU_FLOATP5BLIPPP5BLIPVP5BLIPXi6BLIPOKP6VECTORT7	1
+0X139AB8	ProjectBlipgTransformAccel__FP5BLIPGf	ProjectBlipgTransformAccel		P5BLIPGf	1
+0X139DC0	ProjectBlipgTransform__FP5BLIPGfi	ProjectBlipgTransform		P5BLIPGfi	1
 0X13AAE8	HandleBombMessage__FP4BOMB5MSGIDPv	HandleBombMessage		P4BOMB5MSGIDPv	1
 0X13AB58	UpdateBomb__FP4BOMBf	UpdateBomb		P4BOMBf	1
 0X13B5C8	PrimeBomb__FP4BOMBf	PrimeBomb		P4BOMBf	1
@@ -190,6 +196,7 @@ address	symbol	base	class	arguments	unique
 0X1576F0	EndDmaCnt__4DMAS	EndDmaCnt	DMAS		1
 0X158668	AppendDzgDz__FP3DZGP2DZ	AppendDzgDz		P3DZGP2DZ	1
 0X158988	SolveDzg__FP3DZGiiPP2XPPiPPP2SO	SolveDzg		P3DZGiiPP2XPPiPPP2SO	1
+0X158B20	SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf	SolveDzgFric		P3DZGiiPP2XPPiPPP2SOf	1
 0X1591B0	InitEmitter__FP7EMITTER	InitEmitter		P7EMITTER	1
 0X159240	LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream	LoadEmitmeshFromBrx		P8EMITMESHP18CBinaryInputStream	1
 0X159A20	ModifyEmitterParticles__FP7EMITTER	ModifyEmitterParticles		P7EMITTER	1
@@ -224,6 +231,7 @@ address	symbol	base	class	arguments	unique
 0X15F8A8	PglyffFromCh__8CFontBrxc	PglyffFromCh	CFontBrx	c	1
 0X15F970	Reset__9CRichText	Reset	CRichText		1
 0X15F9A8	SetBaseColor__9CRichTextP4RGBA	SetBaseColor	CRichText	P4RGBA	1
+0X15FD68	ClineWrap__9CRichTextf	ClineWrap	CRichText	f	1
 0X15FF40	DxMaxLine__9CRichText	DxMaxLine	CRichText		1
 0X15FFD0	Draw__9CRichTextP8CTextBoxT1P4GIFS	Draw	CRichText	P8CTextBoxT1P4GIFS	1
 0X160828	OpenFrame__Fv	OpenFrame		v	1
@@ -285,6 +293,7 @@ address	symbol	base	class	arguments	unique
 0X1870D0	UpdateGrfjoytFromGrfusr__Fv	UpdateGrfjoytFromGrfusr		v	1
 0X1871C0	UpdateJoy__FP3JOY	UpdateJoy		P3JOY	1
 0X1875B8	SetJoyJoys__FP3JOY4JOYS4JOYK	SetJoyJoys		P3JOY4JOYS4JOYK	1
+0X187768	GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM	GetJoyXYDeflection		P3JOYUcUcPfN23PUcT6PiP2LM	1
 0X187998	FReadJoy__FP3JOY	FReadJoy		P3JOY	1
 0X187E28	TriggerJoyRumbleRumk__FP3JOY4RUMKf	TriggerJoyRumbleRumk		P3JOY4RUMKf	1
 0X189C40	RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG	RebuildJtXmg		P2JTP3ALOfT1P6ACTADJP3XMG	1
@@ -294,6 +303,7 @@ address	symbol	base	class	arguments	unique
 0X18F560	ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL	ChooseJtSweepTarget		P2JTP2BLP6ASEGBL	1
 0X18F688	ChooseJtRushTarget__FP2JT	ChooseJtRushTarget		P2JT	1
 0X18F740	ChooseJtSmashTarget__FP2JT	ChooseJtSmashTarget		P2JT	1
+0X18FC60	CalculateJtHangAccel__FP2JT	CalculateJtHangAccel		P2JT	1
 0X1903B8	PresetJtAccelHang__FP2JT	PresetJtAccelHang		P2JT	1
 0X190520	UpdateJtActiveHang__FP2JTP3JOY	UpdateJtActiveHang		P2JTP3JOY	1
 0X190BE0	GetJtHangHeading__FP2JTPf	GetJtHangHeading		P2JTPf	1
@@ -304,6 +314,8 @@ address	symbol	base	class	arguments	unique
 0X199408	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	FCheckJtSingleEdge		P2JTP2SOP4EDGEP6VECTOR	1
 0X1997D8	FCheckJtEdgeNormal__FP2JTP6VECTORT1	FCheckJtEdgeNormal		P2JTP6VECTORT1	1
 0X1999D0	FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2	FCheckJtEdgeGrab		P2JTP2SOP6VECTOR3XPKPvT2	1
+0X199D48	PxpFindJtBestEdge__FP2JTPiP6VECTOR	PxpFindJtBestEdge		P2JTPiP6VECTOR	1
+0X19A4A0	MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1	MeasureJtJumpToTarget		P2JTP6VECTORP3ALOT1T1PfT5T1T1	1
 0X19AA58	GMeasureJumpRail__FP3MJRf	GMeasureJumpRail		P3MJRf	1
 0X19C9B8	InitCnvo__FP4CNVO	InitCnvo		P4CNVO	1
 0X19DF70	PresetJtAccelPipe__FP2JT	PresetJtAccelPipe		P2JT	1
@@ -313,7 +325,9 @@ address	symbol	base	class	arguments	unique
 0X1A37D0	FitRecipFunction__FffffPfT4	FitRecipFunction		ffffPfT4	1
 0X1A38A8	ConvertAngleStrength__FffffPfT4	ConvertAngleStrength		ffffPfT4	1
 0X1A7E10	FreeSwMqList__FP2SWP2MQ	FreeSwMqList		P2SWP2MQ	1
+0X1A8410	CategorizeAlsg__FiP3LSGPiT2PP3LSGT4	CategorizeAlsg		iP3LSGPiT2PP3LSGT4	1
 0X1A86B8	CplsgFindEdgePath__FP4SURFiiP3LSGPP3LSG	CplsgFindEdgePath		P4SURFiiP3LSGPP3LSG	1
+0X1A93C8	CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI	CsbiIntersectSphereBsp		P6VECTORfiP3BSPT3P4GEOMiP3SBI	1
 0X1AAED8	InitMemcard__FP7MEMCARD	InitMemcard		P7MEMCARD	1
 0X1AAF90	CreateMemcardThread__FP7MEMCARDii	CreateMemcardThread		P7MEMCARDii	1
 0X1AB040	SetMemcardThreadHighPrio__FP7MEMCARD	SetMemcardThreadHighPrio		P7MEMCARD	1
@@ -393,6 +407,7 @@ address	symbol	base	class	arguments	unique
 0X1D04E8	InitSmack__FP5SMACKP6VECTORfP2SO	InitSmack		P5SMACKP6VECTORfP2SO	1
 0X1D05A0	ProjectSmackTransform__FP5SMACKf	ProjectSmackTransform		P5SMACKf	1
 0X1D08D8	PostLeafEmit__FP4LEAFP5EMITB	PostLeafEmit		P4LEAFP5EMITB	1
+0X1D09A0	ProjectLeafTransform__FP4LEAFf	ProjectLeafTransform		P4LEAFf	1
 0X1D0BF8	FBounceLeaf__FP4LEAFP2SOP6VECTORT2	FBounceLeaf		P4LEAFP2SOP6VECTORT2	1
 0X1D0CA8	InitDroplet__FP7DROPLETP6VECTORfP2SO	InitDroplet		P7DROPLETP6VECTORfP2SO	1
 0X1D0D28	TouchDroplet__FP7DROPLETi	TouchDroplet		P7DROPLETi	1
@@ -502,6 +517,8 @@ address	symbol	base	class	arguments	unique
 0X221178	SetTnTns__FP2TN3TNS	SetTnTns		P2TN3TNS	1
 0X221388	UpdateTn__FP2TNf	UpdateTn		P2TNf	1
 0X2215C0	CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1	CalculateTnPos		P2TNP6VECTORffP3CLQP2LM4FTNDT1	1
+0X221A18	ActivateCptn__FP4CPTNPv	ActivateCptn		P4CPTNPv	1
+0X221DD8	UpdateCptn__FP4CPTNP6CPDEFIP3JOYf	UpdateCptn		P4CPTNP6CPDEFIP3JOYf	1
 0X2252E0	InitDysh__FP4DYSH	InitDysh		P4DYSH	1
 0X226C58	Align__4VIFSi	Align	VIFS	i	1
 0X226CA8	AddVifBaseOffset__4VIFSii	AddVifBaseOffset	VIFS	ii	1

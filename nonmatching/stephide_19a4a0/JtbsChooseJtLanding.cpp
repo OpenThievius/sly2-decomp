@@ -29,27 +29,28 @@ struct JT_19B110 {
     float gravSurface;
 };
 struct JMP_19B110 { JT_19B110 *pjt; char pad[0xC]; float u; float s; };
-struct VT18_19B110 { char pad[0x18]; short delta; short index; void (*fn)(void *, JT_19B110 *, QW *, int, float); };
-struct SUB_19B110 { char pad[0x20]; VT18_19B110 *vt; };
+/* the target interface (sw.h TGTDEF) as this module calls it */
+struct JT_19B110;
+struct TARGET_19B110 {
+    u8 unknown_0x0[8];
+    f32 dzMax;
+    u8 unknown_0xC[0x10];
+    u32 grf;
+    virtual int FGetWrapRange(float *);
+    virtual void GetParam(JT_19B110 *, float *);
+    virtual void GetIndicatorPos(JT_19B110 *, QW *, int, float);
+};
 
 // spots, handle points, other point targets: list linked at 0x104
-struct SPOT_19B110 {
-    char pad0[0xE0];
-    union {
-        SUB_19B110 sub;
-        struct { char pad[8]; float dzMax; char pad1[0x1C - 0xC]; unsigned grf; VT18_19B110 *vtSub; } f;
-    } u;
+struct BASEE0_19B110 { char pad0[0xE0]; };
+struct BASE190_19B110 { char pad0[0x190]; };
+struct SPOT_19B110 : BASEE0_19B110, TARGET_19B110 {
     SPOT_19B110 *next;
     char pad2[4];
     float scale;
 };
 // rails, pipes, hshapes: curves linked at 0x1B4
-struct CRV_19B110 {
-    char pad0[0x190];
-    union {
-        SUB_19B110 sub;
-        struct { char pad[8]; float dzMax; char pad1[0x1C - 0xC]; unsigned grf; VT18_19B110 *vtSub; } f;
-    } u;
+struct CRV_19B110 : BASE190_19B110, TARGET_19B110 {
     CRV_19B110 *next;
 };
 struct OBJ_19B110 {
@@ -77,38 +78,7 @@ struct MURRAY_19B110 {
 struct MJR_19B110 { void *pattach; void *pjmp; void *pobj; int pad; QW vLaunch; };
 struct MJT_19B110 { JMP_19B110 *pjmp; void *pobj; int pad[2]; QW pos; };
 struct FILTER_19B110 { int c; void **apoxa; };
-struct LOCALS_19B110 {
-    V_19B110 posJt;      // 0x10
-    V_19B110 vJt;        // 0x20
-    V_19B110 posAim;     // 0x30
-    V_19B110 posAimBest; // 0x40
-    V_19B110 vAim;       // 0x50
-    V_19B110 vAimBest;   // 0x60
-    TRI_19B110 triBest;  // 0x70
-    int padTri;
-    V_19B110 vLaunch;    // 0x80
-    V_19B110 posTarget;  // 0x90
-    union {              // 0xA0
-        MJR_19B110 mjr;
-        MJT_19B110 mjt;
-        struct { TRI_19B110 tri; int pad; MJT_19B110 mjs; } spire;
-        struct { void *apoxa[4]; FILTER_19B110 filter; } murray;
-        struct { MJT_19B110 mjp; } pipe;
-        struct { int pad[4]; MJT_19B110 mjt; } pipe2;
-    } u;
-    V_19B110 vTarget;    // 0xD0 (0xC0 in the union for some kinds)
-    float dt;            // 0xE0
-    float g;             // 0xE4
-    float uKnot;         // 0xE8
-    float uRail;         // 0xEC
-    float gSpire;        // 0xF0
-    float sPipe;         // 0xF4
-    float sPipeBest;     // 0xF8
-    float gPipe;         // 0xFC
-    float radHpnt;       // 0x100
-    float sHshape;       // 0x104
-    float sHshapeBest;   // 0x108
-};
+struct MJP_19B110 { JMP_19B110 *pjmp; void *pobj; };
 
 extern "C" {
 extern SPOT_19B110 *B_003E13D8;
@@ -155,6 +125,8 @@ void SetJmpBodyState(JMP_19B110 *, int, void *);
 }
 float MinimizeRange(float (*)(void *, float), void *, float, float, float, float, float *, float *);
 
+static inline float GMin(const float &a, const float &b) { return a <? b; }
+
 static inline QW VAdd_19B110(QW a, QW b)
 {
     return VectorAdd(a, b);
@@ -177,95 +149,110 @@ static inline float Dist_19B110(QW a, QW b)
     return LaneX(SqrtX(SquaredLength(VectorSub(a, b))));
 }
 
+static inline void SetBest(void *plo, int jtbs, const V_19B110 &posAim, const V_19B110 &vAim, float g, void **pplo, int *pjtbs, V_19B110 *ppos, V_19B110 *pv, float *pg)
+{
+    *pjtbs = jtbs; *pplo = plo; *ppos = posAim; *pv = vAim; *pg = GMin(*pg, g);
+}
+
 extern "C" void JtbsChooseJtLanding(JMP_19B110 *pjmp, void *ploForce)
 {
-    LOCALS_19B110 l;
+    V_19B110 posJt;
+    V_19B110 vJt;
+    V_19B110 posAim;
+    V_19B110 posAimBest;
+    V_19B110 vAim;
+    V_19B110 vAimBest;
+    TRI_19B110 triBest;
+    V_19B110 vLaunch;
+    V_19B110 posTarget;
+    float dt;
+    float g;
     float sJump = 0.0f;
     float uJump = sJump;
     void *pobjBest = 0;
     int jtbsBest = -1;
-    l.posJt.q = PosLoWorld(pjmp->pjt);
+    posJt.q = PosLoWorld(pjmp->pjt);
     {
         JT_19B110 *pjt = pjmp->pjt;
-        l.vJt.q = pjt->vt->fn((char *)pjt + pjt->vt->delta);
+        vJt.q = pjt->vt->fn((char *)pjt + pjt->vt->delta);
     }
     unsigned grfTarget = pjmp->pjt->grfTarget;
-    memset(&l.triBest, 0, sizeof(l.triBest));
+    memset(&triBest, 0, sizeof(triBest));
     float gBest = ploForce ? -3.402823466e+38f : 3.402823466e+38f;
-    l.vLaunch.q = GetJmpLaunchVelocity(pjmp, 4);
+    vLaunch.q = GetJmpLaunchVelocity(pjmp, 4);
     float dtBest = 0.0f;
 
     if (FIsBasicDerivedFrom(pjmp->pjt, 0x35)) {
         for (SPOT_19B110 *pobj = B_003E13D8; pobj; pobj = pobj->next) {
-            if (!(pobj->u.f.grf & grfTarget))
+            if (!(pobj->grf & grfTarget))
                 continue;
-            SUB_19B110 *psub = &pobj->u.sub;
-            pobj->u.f.vtSub->fn((char *)psub + pobj->u.f.vtSub->delta, pjmp->pjt, &l.posTarget.q, 0, 0.0f);
-            if (pobj != ploForce && l.posJt.f[2] - l.posTarget.f[2] > pobj->u.f.dzMax)
+            pobj->GetIndicatorPos(pjmp->pjt, &posTarget.q, 0, 0.0f);
+            if (pobj != ploForce && posJt.f[2] - posTarget.f[2] > pobj->dzMax)
                 continue;
-            MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(pjmp, l.vLaunch.q, pobj, l.posTarget.q, g_2a2dd0,
-                                                                 &l.dt, &l.g, &l.posAim.q, &l.vAim.q);
-            l.vAim.f[2] = l.vLaunch.f[2] + l.dt * pjmp->pjt->pphys->grav.f[2];
+            MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(pjmp, vLaunch.q, pobj, posTarget.q, g_2a2dd0,
+                                                                 &dt, &g, &posAim.q, &vAim.q);
+            vAim.f[2] = vLaunch.f[2] + dt * pjmp->pjt->pphys->grav.f[2];
             if (pobj != ploForce) {
-                if (l.g >= D_002BF8E0)
+                if (g >= D_002BF8E0)
                     continue;
-                l.g = GAdjustJtLandingScore(pjmp, pobj, l.g, D_002BF8E4);
-                if (gBest <= l.g)
+                g = GAdjustJtLandingScore(pjmp, pobj, g, D_002BF8E4);
+                if (gBest <= g)
                     continue;
-                if (FFindJtObstruction(pjmp, l.dt, FFilterOxa, pjmp->pjt->poxa, l.posJt.q, l.vLaunch.q, l.posAim.q, l.vAim.q, 0))
+                if (FFindJtObstruction(pjmp, dt, FFilterOxa, pjmp->pjt->poxa, posJt.q, vLaunch.q, posAim.q, vAim.q, 0))
                     continue;
             }
-            l.posAimBest = l.posAim;
-            jtbsBest = 9;
-            l.vAimBest = l.vAim;
-            pobjBest = pobj;
-            gBest = l.g < gBest ? l.g : gBest;
-            dtBest = l.dt;
+            SetBest(pobj, 9, posAim, vAim, g, &pobjBest, &jtbsBest, &posAimBest, &vAimBest, &gBest);
+            dtBest = dt;
         }
 
         for (CRV_19B110 *pobj = B_003E13CC; pobj; pobj = pobj->next) {
-            if (!(pobj->u.f.grf & grfTarget))
+            MJR_19B110 mjr;
+            V_19B110 vRail;
+            float uKnotBest;
+            float uRail;
+            if (!(pobj->grf & grfTarget))
                 continue;
             if (pobj != ploForce) {
-                FindCrvClosestPointAll(pobj, *pjmp->pjt->pposSearch, 0, &l.posTarget.q, 0, 0, 0);
-                if (l.posJt.f[2] - l.posTarget.f[2] > pobj->u.f.dzMax)
+                FindCrvClosestPointAll(pobj, *pjmp->pjt->pposSearch, 0, &posTarget.q, 0, 0, 0);
+                if (posJt.f[2] - posTarget.f[2] > pobj->dzMax)
                     continue;
             }
-            l.u.mjr.pattach = pjmp->pjt->attach;
-            l.u.mjr.pjmp = pjmp->pjt->jmp;
-            l.u.mjr.vLaunch = l.vLaunch.q;
-            l.u.mjr.pobj = pobj;
-            bevy_player_p5_target_1e7410(pobj, (void *)GMeasureJumpRail__FP3MJRf, &l.u.mjr, 0, 0, &l.uKnot, 0);
-            float uKnot = l.uKnot;
+            mjr.pattach = pjmp->pjt->attach;
+            mjr.pjmp = pjmp->pjt->jmp;
+            mjr.vLaunch = vLaunch.q;
+            mjr.pobj = pobj;
+            bevy_player_p5_target_1e7410(pobj, (void *)GMeasureJumpRail__FP3MJRf, &mjr, 0, 0, &uKnotBest, 0);
+            float uKnot = uKnotBest;
             float uFirst = bevy_player_p5_target_1e77e8(pobj);
             float uLow = UFromCrvS(pobj, 50.0f);
             float uHigh = UFromCrvS(pobj, SMaxCrv(pobj) - 50.0f);
-            MinimizeRange(GMeasureJumpRail__FP3MJRf, &l.u.mjr, uKnot, uFirst, uLow, uHigh, &l.uRail, &l.g);
+            MinimizeRange(GMeasureJumpRail__FP3MJRf, &mjr, uKnot, uFirst, uLow, uHigh, &uRail, &g);
             if (pobj != ploForce) {
-                if (D_002BF8E0 <= l.g)
+                if (g >= D_002BF8E0)
                     continue;
-                l.g = GAdjustJtLandingScore(pjmp, pobj, l.g, D_002BF8E8);
-                if (gBest <= l.g)
+                g = GAdjustJtLandingScore(pjmp, pobj, g, D_002BF8E8);
+                if (gBest <= g)
                     continue;
             }
-            GetAttachRopeSlide(l.u.mjr.pattach, pobj, l.uRail, &l.posTarget.q, (QW *)((char *)&l + 0xB0));
-            MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(pjmp, l.vLaunch.q, pobj, l.posTarget.q,
-                                                                 *(QW *)((char *)&l + 0xB0), &l.dt, 0, &l.posAim.q, &l.vAim.q);
-            l.vAim.f[2] = l.vLaunch.f[2] + l.dt * pjmp->pjt->pphys->grav.f[2];
+            GetAttachRopeSlide(mjr.pattach, pobj, uRail, &posTarget.q, &vRail.q);
+            MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(pjmp, vLaunch.q, pobj, posTarget.q,
+                                                                 vRail.q, &dt, 0, &posAim.q, &vAim.q);
+            vAim.f[2] = vLaunch.f[2] + dt * pjmp->pjt->pphys->grav.f[2];
             if (pobj != ploForce &&
-                FFindJtObstruction(pjmp, l.dt, FFilterOxa, pjmp->pjt->poxa, l.posJt.q, l.vLaunch.q, l.posAim.q, l.vAim.q, 0))
+                FFindJtObstruction(pjmp, dt, FFilterOxa, pjmp->pjt->poxa, posJt.q, vLaunch.q, posAim.q, vAim.q, 0))
                 continue;
             pobjBest = pobj;
-            gBest = l.g < gBest ? l.g : gBest;
+            gBest = GMin(gBest, g);
             jtbsBest = 10;
-            l.posAimBest = l.posAim;
-            l.vAimBest = l.vAim;
-            uJump = l.uRail;
-            dtBest = l.dt;
+            posAimBest = posAim;
+            vAimBest = vAim;
+            uJump = uRail;
+            dtBest = dt;
             sJump = SFromCrvU(pobjBest, uJump);
         }
 
         for (OBJ_19B110 *pobj = B_003E13B4; pobj; pobj = pobj->next) {
+            MJT_19B110 mjt;
             if (pobj != ploForce) {
                 if (ploForce)
                     continue;
@@ -277,246 +264,256 @@ extern "C" void JtbsChooseJtLanding(JMP_19B110 *pjmp, void *ploForce)
             if (!(pobj->grf & grfTarget))
                 continue;
             QW vTarget = PosLoWorld(pobj);
-            l.posTarget.q = vTarget;
+            posTarget.q = vTarget;
             if (pobj != ploForce) {
-                if (l.posJt.f[2] - l.posTarget.f[2] > pobj->dzMax)
+                if (posJt.f[2] - posTarget.f[2] > pobj->dzMax)
                     continue;
-                if (DistSq_19B110(vTarget, l.posJt.q) > 1000000.0f)
+                if (DistSq_19B110(vTarget, posJt.q) > 1000000.0f)
                     continue;
             }
-            l.u.mjt.pos = g_2a2dd0;
-            l.u.mjt.pjmp = pjmp;
-            l.u.mjt.pobj = pobj;
-            MinimizeRange(GMeasureJumpTargetTime, &l.u.mjt, 0.5f, 0.25f, 0.25f, 3.0f, &l.dt, &l.g);
-            MeasureJtJumpToTargetAtTime(l.u.mjt.pjmp, l.u.mjt.pobj, l.u.mjt.pos, l.dt, 0, &l.posAim.q, &l.vAim.q);
+            mjt.pos = g_2a2dd0;
+            mjt.pjmp = pjmp;
+            mjt.pobj = pobj;
+            MinimizeRange(GMeasureJumpTargetTime, &mjt, 0.5f, 0.25f, 0.25f, 3.0f, &dt, &g);
+            MeasureJtJumpToTargetAtTime(mjt.pjmp, mjt.pobj, mjt.pos, dt, 0, &posAim.q, &vAim.q);
             if (pobj != ploForce) {
-                if (l.g >= D_002BF8E0)
+                if (g >= D_002BF8E0)
                     continue;
-                l.g = GAdjustJtLandingScore(pjmp, pobj, l.g, D_002BF8EC);
-                if (gBest <= l.g)
+                g = GAdjustJtLandingScore(pjmp, pobj, g, D_002BF8EC);
+                if (gBest <= g)
                     continue;
-                if (FFindJtObstruction(pjmp, l.dt, FFilterOxa, pjmp->pjt->poxa, l.posJt.q, l.vJt.q, l.posAim.q, l.vAim.q, &l.posTarget))
+                if (FFindJtObstruction(pjmp, dt, FFilterOxa, pjmp->pjt->poxa, posJt.q, vJt.q, posAim.q, vAim.q, &posTarget))
                     continue;
             }
             jtbsBest = 14;
             pobjBest = pobj;
-            l.posAimBest.q = VAdd_19B110(l.posAim.q, pjmp->pjt->posOffset);
-            l.vAimBest = l.vAim;
-            gBest = gBest < l.g ? gBest : l.g;
-            dtBest = l.dt;
+            posAimBest.q = VAdd_19B110(posAim.q, pjmp->pjt->posOffset);
+            vAimBest = vAim;
+            gBest = GMin(g, gBest);
+            dtBest = dt;
         }
 
         for (SPIRE_19B110 *pobj = B_003E142C; pobj; pobj = pobj->next) {
-            Spire_FindClosestPoint(pobj, l.posJt.q, 0, 0, &l.posTarget.q, 0);
+            TRI_19B110 tri;
+            MJT_19B110 mjs;
+            float gSpire;
+            Spire_FindClosestPoint(pobj, posJt.q, 0, 0, &posTarget.q, 0);
             if (pobj != ploForce) {
-                if (l.posJt.f[2] - l.posTarget.f[2] > pobj->dzMax)
+                if (posJt.f[2] - posTarget.f[2] > pobj->dzMax)
                     continue;
-                if (Dist_19B110(l.posTarget.q, l.posJt.q) > 1000.0f)
+                if (Dist_19B110(posTarget.q, posJt.q) > 1000.0f)
                     continue;
             }
-            l.u.spire.mjs.pos = l.vLaunch.q;
-            l.u.spire.mjs.pjmp = pjmp;
-            l.u.spire.mjs.pobj = pobj;
-            MinimizeRange(GMeasureJumpSpire, &l.u.spire.mjs, 1.0f, 0.25f, 0.25f, 2.0f, &l.dt, &l.gSpire);
+            mjs.pos = vLaunch.q;
+            mjs.pjmp = pjmp;
+            mjs.pobj = pobj;
+            MinimizeRange(GMeasureJumpSpire, &mjs, 1.0f, 0.25f, 0.25f, 2.0f, &dt, &gSpire);
             if (pobj != ploForce) {
-                if (l.gSpire >= D_002BF8E0)
+                if (gSpire >= D_002BF8E0)
                     continue;
-                l.gSpire = GAdjustJtLandingScore(pjmp, pobj, l.gSpire, D_002BF908);
-                if (gBest <= l.gSpire)
+                gSpire = GAdjustJtLandingScore(pjmp, pobj, gSpire, D_002BF908);
+                if (gBest <= gSpire)
                     continue;
             }
-            PredictSurfaceLanding(pobj, l.posJt.q, l.vLaunch.q, pjmp->pjt->pphys->grav.q, pjmp->pjt->gravSurface, l.dt,
-                                  &l.u.spire.tri, &l.posAim.q, &l.vAim.q);
+            PredictSurfaceLanding(pobj, posJt.q, vLaunch.q, pjmp->pjt->pphys->grav.q, pjmp->pjt->gravSurface, dt,
+                                  &tri, &posAim.q, &vAim.q);
             if (pobj != ploForce &&
-                FFindJtObstruction(pjmp, l.dt, FFilterOxa, pjmp->pjt->poxa, l.posJt.q, l.vJt.q, l.posAim.q, l.vAim.q, 0))
+                FFindJtObstruction(pjmp, dt, FFilterOxa, pjmp->pjt->poxa, posJt.q, vJt.q, posAim.q, vAim.q, 0))
                 continue;
             jtbsBest = 16;
             pobjBest = pobj;
-            l.posAimBest.q = VAdd_19B110(l.posAim.q, pjmp->pjt->posOffset);
-            l.vAimBest = l.vAim;
-            gBest = gBest < l.gSpire ? gBest : l.gSpire;
-            dtBest = l.dt;
-            l.triBest = l.u.spire.tri;
+            posAimBest.q = VAdd_19B110(posAim.q, pjmp->pjt->posOffset);
+            vAimBest = vAim;
+            gBest = GMin(gSpire, gBest);
+            dtBest = dt;
+            triBest = tri;
         }
     }
 
     if (FIsBasicDerivedFrom(pjmp->pjt, 0x37)) {
         MURRAY_19B110 *pmurray = g_2f7900;
         if (pmurray && pmurray->murrays == 15 && !pmurray->fCarryBusy) {
+            void *apoxa[2];
+            FILTER_19B110 filter;
             QW posCarry = PosLoWorld(pmurray->pcarry);
-            l.posTarget.q = posCarry;
-            MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(pjmp, l.vLaunch.q, g_2f7900->pcarry, posCarry, g_2a2dd0,
-                                                                 &l.dt, &l.g, &l.posAim.q, &l.vAim.q);
-            l.vAim.f[2] = l.vLaunch.f[2] + l.dt * pjmp->pjt->pphys->grav.f[2];
+            posTarget.q = posCarry;
+            MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(pjmp, vLaunch.q, g_2f7900->pcarry, posCarry, g_2a2dd0,
+                                                                 &dt, &g, &posAim.q, &vAim.q);
+            vAim.f[2] = vLaunch.f[2] + dt * pjmp->pjt->pphys->grav.f[2];
             if (g_2f7900->pcarry != ploForce) {
-                if (l.g >= D_002BF8E0)
+                if (g >= D_002BF8E0)
                     goto LCarryDone;
-                l.g = GAdjustJtLandingScore(pjmp, g_2f7900, l.g, D_002BF904);
-                if (gBest <= l.g)
+                g = GAdjustJtLandingScore(pjmp, g_2f7900, g, D_002BF904);
+                if (gBest <= g)
                     goto LCarryDone;
-                l.u.murray.apoxa[0] = pjmp->pjt->poxa;
-                l.u.murray.apoxa[1] = g_2f7900->poxa;
-                l.u.murray.filter.c = 2;
-                l.u.murray.filter.apoxa = l.u.murray.apoxa;
-                if (FFindJtObstruction(pjmp, l.dt, func_0019B0A8, &l.u.murray.filter, l.posJt.q, l.vLaunch.q, l.posAim.q, l.vAim.q, 0))
+                apoxa[0] = pjmp->pjt->poxa;
+                apoxa[1] = g_2f7900->poxa;
+                filter.c = 2;
+                filter.apoxa = apoxa;
+                if (FFindJtObstruction(pjmp, dt, func_0019B0A8, &filter, posJt.q, vLaunch.q, posAim.q, vAim.q, 0))
                     goto LCarryDone;
             }
-            l.posAimBest = l.posAim;
+            posAimBest = posAim;
             jtbsBest = 18;
-            l.vAimBest = l.vAim;
+            vAimBest = vAim;
             pobjBest = g_2f7900->pcarry;
-            dtBest = l.dt;
-            gBest = l.g < gBest ? l.g : gBest;
+            dtBest = dt;
+            gBest = GMin(gBest, g);
         }
     }
 LCarryDone:
 
     for (CRV_19B110 *pobj = B_003E13C0; pobj; pobj = pobj->next) {
-        if (!(pobj->u.f.grf & pjmp->pjt->grfTarget))
+        MJP_19B110 mjp;
+        MJT_19B110 mjt;
+        float sPipeNear;
+        float sPipeBest;
+        float gPipe;
+        if (!(pobj->grf & pjmp->pjt->grfTarget))
             continue;
-        FindCrvClosestPointAll(pobj, l.posJt.q, 0, &l.posTarget.q, 0, 0, &l.sPipe);
+        FindCrvClosestPointAll(pobj, posJt.q, 0, &posTarget.q, 0, 0, &sPipeNear);
         if (pobj != ploForce) {
-            if (l.posJt.f[2] - l.posTarget.f[2] > pobj->u.f.dzMax)
+            if (posJt.f[2] - posTarget.f[2] > pobj->dzMax)
                 continue;
-            if (Dist_19B110(l.posTarget.q, l.posJt.q) > 1000.0f)
+            if (Dist_19B110(posTarget.q, posJt.q) > 1000.0f)
                 continue;
         }
-        float sPipe = l.sPipe;
-        l.u.pipe.mjp.pjmp = pjmp;
-        l.u.pipe.mjp.pobj = pobj;
-        MinimizeRange(GMeasureJumpPipe, &l.u.pipe.mjp, sPipe, 100.0f, 50.0f, SMaxCrv(pobj) - 50.0f, &l.sPipeBest, &l.gPipe);
+        float sPipe = sPipeNear;
+        mjp.pjmp = pjmp;
+        mjp.pobj = pobj;
+        MinimizeRange(GMeasureJumpPipe, &mjp, sPipe, 100.0f, 50.0f, SMaxCrv(pobj) - 50.0f, &sPipeBest, &gPipe);
         if (pobj != ploForce) {
-            if (D_002BF8E0 <= l.gPipe)
+            if (D_002BF8E0 <= gPipe)
                 continue;
-            l.gPipe = GAdjustJtLandingScore(pjmp, pobj, l.gPipe, D_002BF8F0);
-            if (gBest <= l.gPipe)
+            gPipe = GAdjustJtLandingScore(pjmp, pobj, gPipe, D_002BF8F0);
+            if (gBest <= gPipe)
                 continue;
         }
-        l.u.pipe2.mjt.pjmp = pjmp;
-        l.u.pipe2.mjt.pobj = pobj;
-        GetPathPosFromS(l.sPipeBest, pobj, &l.posTarget.q, 0);
-        l.u.pipe2.mjt.pos = ConvertAloPos(0, pobj, l.posTarget.q);
-        MinimizeRange(GMeasureJumpTargetTime, &l.u.pipe2.mjt, 0.5f, 0.25f, 0.25f, 3.0f, &l.dt, 0);
-        MeasureJtJumpToTargetAtTime(l.u.pipe2.mjt.pjmp, l.u.pipe2.mjt.pobj, l.u.pipe2.mjt.pos, l.dt, 0, &l.posAim.q, &l.vAim.q);
+        mjt.pjmp = pjmp;
+        mjt.pobj = pobj;
+        GetPathPosFromS(sPipeBest, pobj, &posTarget.q, 0);
+        mjt.pos = ConvertAloPos(0, pobj, posTarget.q);
+        MinimizeRange(GMeasureJumpTargetTime, &mjt, 0.5f, 0.25f, 0.25f, 3.0f, &dt, 0);
+        MeasureJtJumpToTargetAtTime(mjt.pjmp, mjt.pobj, mjt.pos, dt, 0, &posAim.q, &vAim.q);
         if (pobj != ploForce &&
-            FFindJtObstruction(pjmp, l.dt, FFilterOxa, pjmp->pjt->poxa, l.posJt.q, l.vJt.q, l.posAim.q, l.vAim.q, &l.posTarget))
+            FFindJtObstruction(pjmp, dt, FFilterOxa, pjmp->pjt->poxa, posJt.q, vJt.q, posAim.q, vAim.q, &posTarget))
             continue;
         jtbsBest = 15;
         pobjBest = pobj;
-        l.posAimBest.q = VAdd_19B110(l.posAim.q, pjmp->pjt->posOffset);
-        l.vAimBest = l.vAim;
-        gBest = gBest < l.gPipe ? gBest : l.gPipe;
-        dtBest = l.dt;
-        sJump = l.sPipeBest;
+        posAimBest.q = VAdd_19B110(posAim.q, pjmp->pjt->posOffset);
+        vAimBest = vAim;
+        gBest = GMin(gPipe, gBest);
+        dtBest = dt;
+        sJump = sPipeBest;
     }
 
     for (SPOT_19B110 *pobj = B_003E13FC; pobj; pobj = pobj->next) {
-        if (!(pobj->u.f.grf & grfTarget))
+        MJT_19B110 mjt;
+        V_19B110 offset;
+        V_19B110 vTargetHpnt;
+        float radHpnt;
+        if (!(pobj->grf & grfTarget))
             continue;
         QW vTarget = PosLoWorld(pobj);
-        l.posTarget.q = vTarget;
-        if (l.posJt.f[2] - l.posTarget.f[2] > pobj->u.f.dzMax)
+        posTarget.q = vTarget;
+        if (posJt.f[2] - posTarget.f[2] > pobj->dzMax)
             continue;
-        *(QW *)((char *)&l + 0xB0) = VSub_19B110(l.posJt.q, vTarget);
-        l.u.mjt.pos = l.vJt.q;
-        l.u.mjt.pjmp = pjmp;
-        l.u.mjt.pobj = pobj;
-        float rad = atan2f(((float *)((char *)&l + 0xB0))[1], ((float *)((char *)&l + 0xB0))[0]);
-        MinimizeRange(GMeasureJumpHpnt, &l.u.mjt, rad * pobj->scale, D_002BF914, -3.402823466e+38f, 3.402823466e+38f,
-                      &l.radHpnt, &l.g);
-        l.g = l.g * D_002BF90C;
+        offset.q = VSub_19B110(posJt.q, vTarget);
+        mjt.pos = vJt.q;
+        mjt.pjmp = pjmp;
+        mjt.pobj = pobj;
+        MinimizeRange(GMeasureJumpHpnt, &mjt, atan2f(offset.f[1], offset.f[0]) * pobj->scale, D_002BF914, -3.402823466e+38f, 3.402823466e+38f,
+                      &radHpnt, &g);
+        g = g * D_002BF90C;
         if (pobj != ploForce) {
-            if (l.g >= D_002BF8E0)
+            if (g >= D_002BF8E0)
                 continue;
-            l.g = GAdjustJtLandingScore(pjmp, pobj, l.g, D_002BF8F8);
-            if (gBest <= l.g)
+            g = GAdjustJtLandingScore(pjmp, pobj, g, D_002BF8F8);
+            if (gBest <= g)
                 continue;
         }
-        SUB_19B110 *psub = &pobj->u.sub;
-        pobj->u.f.vtSub->fn((char *)psub + pobj->u.f.vtSub->delta, pjmp->pjt, &l.vTarget.q, 0, l.radHpnt);
-        MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(pjmp, l.vJt.q, pobj, l.vTarget.q, g_2a2dd0,
-                                                             &l.dt, 0, &l.posAim.q, &l.vAim.q);
-        l.vAim.f[2] = l.vJt.f[2] + l.dt * pjmp->pjt->pphys->grav.f[2];
+        pobj->GetIndicatorPos(pjmp->pjt, &vTargetHpnt.q, 0, radHpnt);
+        MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(pjmp, vJt.q, pobj, vTargetHpnt.q, g_2a2dd0,
+                                                             &dt, 0, &posAim.q, &vAim.q);
+        vAim.f[2] = vJt.f[2] + dt * pjmp->pjt->pphys->grav.f[2];
         if (pobj != ploForce &&
-            FFindJtObstruction(pjmp, l.dt, FFilterOxa, pjmp->pjt->poxa, l.posJt.q, l.vJt.q, l.posAim.q, l.vAim.q, 0))
+            FFindJtObstruction(pjmp, dt, FFilterOxa, pjmp->pjt->poxa, posJt.q, vJt.q, posAim.q, vAim.q, 0))
             continue;
         jtbsBest = 12;
         pobjBest = pobj;
-        l.posAimBest = l.posAim;
-        l.vAimBest = l.vAim;
-        gBest = gBest < l.g ? gBest : l.g;
-        dtBest = l.dt;
-        sJump = l.radHpnt;
+        posAimBest = posAim;
+        vAimBest = vAim;
+        gBest = GMin(g, gBest);
+        dtBest = dt;
+        sJump = radHpnt;
     }
 
     for (CRV_19B110 *pobj = B_003E13F0; pobj; pobj = pobj->next) {
-        if (!(pobj->u.f.grf & grfTarget))
+        MJT_19B110 mjt;
+        V_19B110 vTargetHshape;
+        float sHshapeNear;
+        float sHshapeBest;
+        if (!(pobj->grf & grfTarget))
             continue;
-        FindCrvClosestPointAll(pobj, l.posJt.q, 0, &l.posTarget.q, 0, 0, &l.sHshape);
-        if (l.posJt.f[2] - l.posTarget.f[2] > pobj->u.f.dzMax)
+        FindCrvClosestPointAll(pobj, posJt.q, 0, &posTarget.q, 0, 0, &sHshapeNear);
+        if (posJt.f[2] - posTarget.f[2] > pobj->dzMax)
             continue;
-        float sHshape = l.sHshape;
-        l.u.mjt.pos = l.vJt.q;
-        l.u.mjt.pjmp = pjmp;
-        l.u.mjt.pobj = pobj;
-        MinimizeRange(GMeasureJumpToHshape, &l.u.mjt, sHshape, D_002BF918, 30.0f, SMaxCrv(pobj) - 30.0f, &l.sHshapeBest, &l.g);
-        l.g = l.g * D_002BF90C;
+        float sHshape = sHshapeNear;
+        mjt.pos = vJt.q;
+        mjt.pjmp = pjmp;
+        mjt.pobj = pobj;
+        MinimizeRange(GMeasureJumpToHshape, &mjt, sHshape, D_002BF918, 30.0f, SMaxCrv(pobj) - 30.0f, &sHshapeBest, &g);
+        g = g * D_002BF90C;
         if (pobj != ploForce) {
-            if (l.g >= D_002BF8E0)
+            if (g >= D_002BF8E0)
                 continue;
-            l.g = GAdjustJtLandingScore(pjmp, pobj, l.g, D_002BF8F4);
-            if (gBest <= l.g)
+            g = GAdjustJtLandingScore(pjmp, pobj, g, D_002BF8F4);
+            if (gBest <= g)
                 continue;
         }
-        SUB_19B110 *psub = &pobj->u.sub;
-        pobj->u.f.vtSub->fn((char *)psub + pobj->u.f.vtSub->delta, pjmp->pjt, (QW *)((char *)&l + 0xB0), 0, l.sHshapeBest);
-        MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(pjmp, l.vJt.q, pobj, *(QW *)((char *)&l + 0xB0), g_2a2dd0,
-                                                             &l.dt, 0, &l.posAim.q, &l.vAim.q);
-        l.vAim.f[2] = l.vJt.f[2] + l.dt * pjmp->pjt->pphys->grav.f[2];
+        pobj->GetIndicatorPos(pjmp->pjt, &vTargetHshape.q, 0, sHshapeBest);
+        MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(pjmp, vJt.q, pobj, vTargetHshape.q, g_2a2dd0,
+                                                             &dt, 0, &posAim.q, &vAim.q);
+        vAim.f[2] = vJt.f[2] + dt * pjmp->pjt->pphys->grav.f[2];
         if (pobj != ploForce &&
-            FFindJtObstruction(pjmp, l.dt, FFilterOxa, pjmp->pjt->poxa, l.posJt.q, l.vJt.q, l.posAim.q, l.vAim.q, 0))
+            FFindJtObstruction(pjmp, dt, FFilterOxa, pjmp->pjt->poxa, posJt.q, vJt.q, posAim.q, vAim.q, 0))
             continue;
         jtbsBest = 11;
         pobjBest = pobj;
-        l.posAimBest = l.posAim;
-        l.vAimBest = l.vAim;
-        gBest = gBest < l.g ? gBest : l.g;
-        dtBest = l.dt;
-        sJump = l.sHshapeBest;
+        posAimBest = posAim;
+        vAimBest = vAim;
+        gBest = GMin(g, gBest);
+        dtBest = dt;
+        sJump = sHshapeBest;
     }
 
     for (SPOT_19B110 *pobj = B_003E1408; pobj; pobj = pobj->next) {
-        if (!(pobj->u.f.grf & grfTarget))
+        if (!(pobj->grf & grfTarget))
             continue;
-        SUB_19B110 *psub = &pobj->u.sub;
-        pobj->u.f.vtSub->fn((char *)psub + pobj->u.f.vtSub->delta, pjmp->pjt, &l.posTarget.q, 0, 0.0f);
-        if (pobj != ploForce && l.posJt.f[2] - l.posTarget.f[2] > pobj->u.f.dzMax)
+        pobj->GetIndicatorPos(pjmp->pjt, &posTarget.q, 0, 0.0f);
+        if (pobj != ploForce && posJt.f[2] - posTarget.f[2] > pobj->dzMax)
             continue;
-        MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(pjmp, l.vJt.q, pobj, l.posTarget.q, g_2a2dd0,
-                                                             &l.dt, &l.g, &l.posAim.q, &l.vAim.q);
-        l.vAim.f[2] = l.vJt.f[2] + l.dt * pjmp->pjt->pphys->grav.f[2];
+        MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(pjmp, vJt.q, pobj, posTarget.q, g_2a2dd0,
+                                                             &dt, &g, &posAim.q, &vAim.q);
+        vAim.f[2] = vJt.f[2] + dt * pjmp->pjt->pphys->grav.f[2];
         if (pobj != ploForce) {
-            if (l.g >= D_002BF8E0)
+            if (g >= D_002BF8E0)
                 continue;
-            l.g = GAdjustJtLandingScore(pjmp, pobj, l.g, D_002BF8FC);
-            if (gBest <= l.g)
+            g = GAdjustJtLandingScore(pjmp, pobj, g, D_002BF8FC);
+            if (gBest <= g)
                 continue;
-            if (FFindJtObstruction(pjmp, l.dt, FFilterOxa, pjmp->pjt->poxa, l.posJt.q, l.vJt.q, l.posAim.q, l.vAim.q, 0))
+            if (FFindJtObstruction(pjmp, dt, FFilterOxa, pjmp->pjt->poxa, posJt.q, vJt.q, posAim.q, vAim.q, 0))
                 continue;
         }
-        gBest = gBest < l.g ? gBest : l.g;
-        jtbsBest = 13;
-        pobjBest = pobj;
-        l.posAimBest = l.posAim;
-        l.vAimBest = l.vAim;
-        dtBest = l.dt;
+        SetBest(pobj, 13, posAim, vAim, g, &pobjBest, &jtbsBest, &posAimBest, &vAimBest, &gBest);
+            dtBest = dt;
     }
 
     if (jtbsBest != -1) {
         JTS_19B110 *pjts = pjmp->pjt->pjts;
         pjts->tLand = g_2dded0 + dtBest;
-        pjts->posAim = VSub_19B110(l.posAimBest.q, pjmp->pjt->posOffset);
-        pjts->vAim = l.vAimBest.q;
+        pjts->posAim = VSub_19B110(posAimBest.q, pjmp->pjt->posOffset);
+        pjts->vAim = vAimBest.q;
         pjmp->u = uJump;
         pjmp->s = sJump;
         SetJmpBodyState(pjmp, jtbsBest, pobjBest);

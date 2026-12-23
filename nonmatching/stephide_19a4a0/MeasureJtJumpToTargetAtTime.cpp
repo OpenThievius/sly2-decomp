@@ -8,16 +8,18 @@
 #include "xf.h"
 
 extern "C" QW PosLoWorld(LO *);
-extern "C" void PredictXfTransform(XF *, XF *, MATRIX4 *, int, float);
+extern "C" void PredictXfTransform(XF *, XF *, float, MATRIX4 *, float *);
 extern "C" MATRIX4 __ml__FRC7MATRIX4T0(const MATRIX4 &, const MATRIX4 &);
 extern QW g_2a2dd0;
 extern float D_002BF910;
 
 /* The position after `dt`, taking the mean of the velocities at both ends */
-static inline QW PredictPosition(QW pos, QW velocity, QW velocityNext, float dt)
+static inline VectorHolder PredictPosition(QW pos, QW velocity, QW velocityNext, float dt)
 {
     VectorHolder halfStep = VectorHolderFromFloat(dt * 0.5f);
-    return ScaleAddTwoX(pos, velocity, halfStep.m_q, velocityNext, halfStep.m_q);
+    VectorHolder posNext;
+    posNext.m_q = ScaleAddTwoX(pos, velocity, halfStep.m_q, velocityNext, halfStep.m_q);
+    return posNext;
 }
 
 static inline QW VelocityAfter(QW velocity, const QW &acceleration, float dt)
@@ -63,12 +65,12 @@ extern "C" void MeasureJtJumpToTargetAtTime(JMP *pjmp, LO *ploTarget, QW posLoca
     QW posJt = PosLoWorld(pjmp->pjt);
     QW velocity = pjmp->pjt->GetVelocityVec();
     velocityNext = VelocityAfter(velocity, pjmp->pjt->pphys->dvGravity, dt);
-    QW posPredicted;
+    VectorHolder posPredicted;
     posPredicted = PredictPosition(posJt, velocity, velocityNext, dt);
 
-    PredictXfTransform((XF *)ploTarget->Slot32(&matLocal), 0, &matPredicted, 0, dt);
+    PredictXfTransform((XF *)ploTarget->Slot32(&matLocal), 0, dt, &matPredicted, 0);
     matPredicted = __ml__FRC7MATRIX4T0(matPredicted, matLocal);
-    dpos.q = VectorSubByReference(TransformPointFrom(posLocal, matPredicted), posPredicted);
+    dpos.q = VectorSubByReference(TransformPointFrom(posLocal, matPredicted), posPredicted.m_q);
 
     float radius = pjmp->pjt->field_0x1020;
     float distanceSquared = LaneXMoved(SquaredLength(dpos.q));
@@ -76,7 +78,7 @@ extern "C" void MeasureJtJumpToTargetAtTime(JMP *pjmp, LO *ploTarget, QW posLoca
         if (pmeasure)
             *pmeasure = Sqrt(distanceSquared) - radius;
         if (ppos)
-            *ppos = posPredicted;
+            *ppos = posPredicted.m_q;
     } else {
         float z = __builtin_fabsf(dpos.f[2]);
         if (radius < z || dt == 0.0f) {
@@ -94,7 +96,7 @@ extern "C" void MeasureJtJumpToTargetAtTime(JMP *pjmp, LO *ploTarget, QW posLoca
             if (pmeasure)
                 *pmeasure = GMin((D_002BF910 + D_002BF910) * miss / dt, 1000000.0f);
             if (ppos)
-                *ppos = PredictPosition(posJt, velocity, velocityNext, dt);
+                *ppos = PredictPosition(posJt, velocity, velocityNext, dt).m_q;
         }
     }
     if (pvTarget)

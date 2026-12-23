@@ -7,6 +7,7 @@
 #include "ps2inline.h"
 #include "vu.h"
 #include "vu0inline.h"
+#include "vu0class.h"
 
 struct SMP;
 struct PLANELIST;
@@ -62,19 +63,16 @@ static inline QW DivideByLengthOr(QW v, QW magnitude, QW fallback)
     return ScaleByReciprocalX(v, magnitude);
 }
 
-/* a float as the scale of a vector product */
-static inline QW ScaleFromFloat(const float &value)
+/* a scale (lane x) times a vector, the scale first */
+static inline QW ScaleTimes(QW scale, QW v)
 {
-    VU_VALUE scale(VectorFromMemory(value)); // retail: lw rX,off(rX); qmtc2.ni rX
-    return scale.m_q;
+    return VectorScaleX(v, scale);
 }
 
 /* a vector of the given length along v, or along fallback when v is too short to have a direction */
-static inline QW VectorOfLength(QW v, QW fallback, const float &length)
+static inline QW VectorOfLength(QW v, QW fallback, float length)
 {
-    QW magnitude = SqrtX(SquaredLength(v));
-    QW scale = ScaleFromFloat(length);
-    return VectorScaleX(DivideByLengthOr(v, magnitude, fallback), scale);
+    return ScaleTimes(VectorHolderFromValue(length).m_q, DivideByLengthOr(v, SqrtX(SquaredLength(v)), fallback));
 }
 
 static inline QW Scale(QW v, VU_VALUE scale)
@@ -89,6 +87,7 @@ static inline void SetVector(VECTOR *pvec, float x, float y, float z)
     pvec->z = z;
 }
 
+extern "C" MATRIX3Q InverseOf(const MATRIX3Q &mat) asm("InvertMatrix3");
 static inline QW Rotate(QW v, const MATRIX3Q &mat)
 {
     return TransformVector(v, mat.row[0], mat.row[1], mat.row[2]);
@@ -145,17 +144,7 @@ extern "C" void UpdateJtSurfaceWalk(SLY *psly)
     if (psly->pjoy->uStick > 0.0f) {
         WALKVECTOR stick;
         SetVector(&stick.v, 0.0f, -psly->pjoy->xLeft, psly->pjoy->yLeft);
-        MATRIX3Q local;
-        MATRIX3Q inverse;
-        MATRIX3Q product;
-        InvertMatrix3(&inverse, &psly->matHeading);
-        local.row[0] = TransformVectorRowsFirst(g_2ddfa0.row[0], inverse.row[0], inverse.row[1], inverse.row[2]);
-        local.row[1] = TransformVectorRowsFirst(g_2ddfa0.row[1], inverse.row[0], inverse.row[1], inverse.row[2]);
-        local.row[2] = TransformVectorRowsFirst(g_2ddfa0.row[2], inverse.row[0], inverse.row[1], inverse.row[2]);
-        product.row[0] = local.row[0];
-        product.row[1] = local.row[1];
-        product.row[2] = local.row[2];
-        stick.q = Rotate(stick.q, product);
+        stick.q = Rotate(stick.q, TransformRows3(g_2ddfa0, InverseOf(psly->matHeading)));
         stick.v.x = 0.0f;
         stick.q = VectorOfLength(stick.q, g_2a2dc0, psly->pjoy->uStick);
         psly->velGoal = BlendX(VectorHolderFromValue(stick.v.y).m_q, ((BLENDENT *)psly->blendC)[1].vel, VectorHolderFromValue(stick.v.z).m_q, ((BLENDENT *)psly->blendC)[2].vel);

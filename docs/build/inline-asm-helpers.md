@@ -353,6 +353,7 @@ Each has a host form beside it and no register pin, `volatile` or `"memory"` clo
   through ACC, ending in the `cfc2.ni` read of the MAC flags (`FInsideCmFrustrum` 0x14F850). Pass the point and radius directly:
   through `VectorFromQuad` it scores 10.
 - `VectorHolderFromFloats3(x, y, z)` (`include/vu0inline.h`): the block of `VectorFromFloats3` writing a holder (`func_001F4A80`).
+  Since 2026-12-23 the second register of `VectorFromFloats3` is a `QW` output, not a `u32` (`func_001C84D8`, `UpdateVehicle`); this one keeps `u32`.
 - `TransformRows3(const MATRIX3Q &, const MATRIX3Q &)` (`include/vu0class.h`, C++): three `vmulax`/`vmadday`/`vmaddz` rows of a
   returned matrix (`func_001801B8`). The rows of `second` are read into locals first (`func_0022FD38`).
 - `SplatLowWord(QW)` (`include/ps2inline.h`): two `pextlw`, word 0 into all four words (`func_00225300`).

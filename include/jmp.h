@@ -14,11 +14,6 @@ struct JMPASEGA { u8 unknown_0x0[0x28]; u64 grfo; u8 unknown_0x30[0x10C - 0x30];
 
 struct GEOM;
 
-struct EDGEEND { struct GEOM *pgeom; u8 unknown_0x4[0xC]; QW pos; u8 unknown_0x20[0x20]; };
-
-struct EDGE { EDGEEND aend[2]; u8 unknown_0x80[0x9C - 0x80]; s32 field_0x9C; void *field_0xA0; void *field_0xA4; };
-
-
 struct LANDING { LO *plo; s32 field_0x4; s32 field_0x8; };
 
 struct SURFACEACT { u8 unknown_0x0[0x148]; unsigned long flags; };

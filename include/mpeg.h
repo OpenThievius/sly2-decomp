@@ -182,6 +182,36 @@ typedef struct MPEGHANDLE {
     MPEGDEC *state;                               /* 0x40 */
 } MPEGHANDLE;
 
+/* What a stream callback is given (func_0024F390). */
+typedef struct MPEGSTREAMDATA {
+    s32 type;                                     /* 0x00, 6 for a packet */
+    u8 *header;                                   /* 0x04 */
+    u8 *data;                                     /* 0x08 */
+    u32 length;                                   /* 0x0C */
+    s64 pts;                                      /* 0x10 */
+    s64 dts;                                      /* 0x18 */
+} MPEGSTREAMDATA;
+
+typedef s32 (*MPEGSTREAMCALLBACK)(MPEGHANDLE *handle, MPEGSTREAMDATA *data, s32 argument);
+
+/* One registered stream: a packet is handed to it when its id under `mask` is `key`. sceMpegAddStrCallback fills an entry,
+   func_0024F390 looks the packets up. */
+typedef struct MPEGSTREAMENTRY {
+    u64 key;                                      /* 0x00 */
+    u64 mask;                                     /* 0x08 */
+    MPEGSTREAMCALLBACK callback;                  /* 0x10 */
+    s32 argument;                                 /* 0x14 */
+    void *globalPointer;                          /* 0x18, the $gp of the code that registered it */
+    u32 unknown_0x1C;
+} MPEGSTREAMENTRY;
+
+/* The program-stream demuxer's view of what MPEGHANDLE::state points to: its table of streams. */
+typedef struct MPEGSTREAMSTATE {
+    u8 unknown_0x0[0x60];
+    MPEGSTREAMENTRY *entries;                     /* 0x60 */
+    s32 count;                                    /* 0x64 */
+} MPEGSTREAMSTATE;
+
 /* The decoder's bump allocator: the area [base, base + size), the next free offset `used` and a mark `start` that func_0024B910
    sets to `used` and func_0024B920 returns `used` to. func_0024B930 hands out aligned blocks from it. */
 typedef struct MPEGWORKAREA {
@@ -193,6 +223,8 @@ typedef struct MPEGWORKAREA {
 
 #if defined(__mips__)
 typedef char check_MPEGBLOCK_size[(sizeof(MPEGBLOCK) == 0x1C) ? 1 : -1];
+typedef char check_MPEGSTREAMENTRY_size[(sizeof(MPEGSTREAMENTRY) == 0x20) ? 1 : -1];
+typedef char check_MPEGSTREAMSTATE_entries[((uptr)&((MPEGSTREAMSTATE *)0)->entries == 0x60) ? 1 : -1];
 typedef char check_MPEGBUFFER_size[(sizeof(MPEGBUFFER) == 0x140) ? 1 : -1];
 typedef char check_MPEGBUFFER_blocks[((uptr)&((MPEGBUFFER *)0)->blocks == 0x48) ? 1 : -1];
 typedef char check_MPEGBUFFER_destination[((uptr)&((MPEGBUFFER *)0)->destination == 0x128) ? 1 : -1];

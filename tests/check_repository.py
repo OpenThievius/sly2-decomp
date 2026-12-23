@@ -22,7 +22,11 @@ sys.path.insert(0, str(ROOT / 'scripts' / 'matching'))
 import proprietary  # noqa: E402
 import check_source  # noqa: E402
 
-INLINE_HEADERS = {'ps2inline.h', 'vu0inline.h', 'vu0class.h', 'asmlabel.h'}  # asmlabel.h: SLY2_ASM_LABEL renames a symbol, it emits no instruction
+INLINE_HEADERS = {'ps2inline.h', 'vu0inline.h', 'vu0class.h', 'asmlabel.h', 'microprograms.h'}  # asmlabel.h: SLY2_ASM_LABEL renames a symbol, it emits no instruction
+# VU0 microprogram interface helpers (ruled 2026-12-23): the one header that may name fixed $vf registers
+MICROPROGRAM_HEADER = 'microprograms.h'
+REGISTER_VARIABLE = re.compile(r'\bregister\b[^;]*\basm\b\s*\(')
+MICROPROGRAM_VOLATILE = re.compile(r'"(vcallms 0x[0-9a-f]+|vnop|cfc2\.i (\$0|%0), \$vi0)"')
 
 FENCE_HELPERS = re.compile(r'\b(?:SchedulingBarrier\s*\(|REGISTER_FENCE(?:_FLOAT)?\s*\()')
 FENCE_OK = re.compile(r'//\s*fence-ok:\s*\S')
@@ -67,12 +71,17 @@ def main():
             if not re.search(r'\basm\b\s*(volatile\s*)?\(', code):
                 continue
             where = f'include/{header.name}:{number}'
+            if REGISTER_VARIABLE.search(code):
+                if header.name != MICROPROGRAM_HEADER:
+                    errors.append(f'{where}: a register variable outside include/{MICROPROGRAM_HEADER}')
+                continue
             if header.name not in INLINE_HEADERS:
                 errors.append(f'{where}: inline asm outside {" and ".join(sorted(INLINE_HEADERS))}')
             if '"memory"' in code and '$28' not in code:  # $gp helpers only (2026-11-30)
                 errors.append(f'{where}: a "memory" clobber outside the $gp helpers (a barrier the ruling does not allow)')
             # the VPU status read, cfc2.ni of $vi29 only (ruled 2026-12-23): hardware changes it
-            if re.search(r'\basm\s+volatile\b', code) and not re.search(r'"\s*(sync|ei|sqrt\.s|mfc0)\b|"cfc2\.ni %0, \$vi29"|\$28|\(\s*""\s*\)', code):
+            if re.search(r'\basm\s+volatile\b', code) and not re.search(r'"\s*(sync|ei|sqrt\.s|mfc0)\b|"cfc2\.ni %0, \$vi29"|\$28|\(\s*""\s*\)', code) \
+                    and not (header.name == MICROPROGRAM_HEADER and MICROPROGRAM_VOLATILE.search(code)):
                 errors.append(f'{where}: volatile asm that is not a barrier, a COP0 or VPU status read or a $gp access (sync, ei, mfc0, $vi29, $28)')
     # scheduling helpers (pilot of 2026-11-30): every use says what it fixes, and only FENCE_PILOT_CAP sources use them
     users = []

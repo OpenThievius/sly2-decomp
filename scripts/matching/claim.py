@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import tables  # noqa: E402
 WAVES = os.path.join(LAB, 'work', 'matching', 'waves')
 RUNS_LOG = os.path.join(LAB, 'work', 'matching', 'runs.log')
-HELD = {0x22C8C0, 0x14DA08, 0x20C7E0, 0x196928, 0x15C690, 0x187768, 0x1C8090, 0x14F478, 0x15B0C8, 0x114AE0}  # rulings pending
+HELD = {0x11B500}  # scores 0 already: lands once its whole file's callers agree on MATRIX3 or MATRIX3Q (the lead's work, no compiles needed)
 
 
 SPLIT = os.path.join(LAB, 'work', 'matching', 'split', 'asm', 'functions', 'SCUS_973')

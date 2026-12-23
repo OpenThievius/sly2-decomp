@@ -6,7 +6,6 @@
 #include "sly2.h"
 #include "so.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 #include "alloc.h"
 #include "glob.h"
 #include "ps2inline.h"
@@ -59,7 +58,27 @@ void func_0021BBD0(FRAGILE *so)
     if (so->aframe) func_0021BC08(so);
 }
 
-INCLUDE_ASM(0X21BC08);
+/* fill the ring of kept frames with the current world matrix, a 60th of a second apart, up to now */
+extern "C" void func_0021BC08(FRAGILE *self)
+{
+    float t = g_2dded0.t;
+    MATRIX4 matWorld = *self->PmatWorld();
+    int cframe = self->cframe;
+    int iframe = self->iframeHead;
+    int i = cframe;
+    t -= (float)i * 0.016666668f;
+    i--;
+    iframe %= cframe; // steered: retail divides by the frame count before the loop (beql a0,zero; break 7) and drops the result; honest best 15
+    for (; i >= 0; i--) {
+        FRAGMENTFRAME *pframe = &self->aframe[self->iframeHead];
+        self->iframeHead = (self->iframeHead + 1) % self->cframe;
+        pframe->t = t;
+        pframe->alpha = 0.0f;
+        t += 0.016666668f;
+        pframe->mat = matWorld;
+    }
+    self->iframe = 0;
+}
 
 extern "C" XF D_002C44F0;
 

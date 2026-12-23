@@ -28,3 +28,4 @@ lead	end	members	evidence
 0x23CDF8	0x23D338	0x23CDF8,0x23D32C	0x23d0cc, 0x23d0fc, 0x23d190 and 0x23d2f0 branch to 0x23d32c (a 3-instruction epilogue, ld; jr; addiu; the chunk before ends in no return)
 0x14C9F8	0x14CC50	0x14C9F8,0x14CC4C	fall-through: the jr $ra at 0x14CC48 has its delay slot (addiu $sp,$sp,0xD0) at 0x14CC4C, which the split cut off; 0x14CC50 is the next remnant
 0x22CDC0	0x22D148	0x22CDC0,0x22D138	0x22d134 falls into 0x22d138, the rest of its epilogue (lq $s2, ld $ra, jr $ra, addiu $sp)
+0x22DE88	0x22FA20	0x22DE88,0x22F9F0	0x22f9ec falls into 0x22f9f0, the rest of its epilogue (lq $s3-$fp, ld $ra, lwc1 $f20-$f22, jr $ra, addiu $sp)
