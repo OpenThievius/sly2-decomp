@@ -89,7 +89,58 @@ int ClsgClipSoAllEdges(SW *psw, SOGEOM *pgeomOther, SOGEOM *pgeom, BSP *pbsp, in
     return clsg;
 }
 
-INCLUDE_ASM(0X1A81F8);
+/* a face with the mark word the clippers set (GEOMSURF's unknown tail) */
+struct GEOMSURFMARK {
+    /* 0x00 */ QW normal;
+    /* 0x10 */ GEOMEDGE *apedgeFirst[2];
+    /* 0x18 */ s32 grf;
+    u8 unknown_0x1C[0x4];
+};
+
+/* a face the caller's search found: 0xC bytes, the face last */
+struct SURFHIT {
+    s32 unknown_0x0[2];
+    /* 0x8 */ GEOMSURFMARK *psurf;
+};
+
+extern "C" int ClsgClipSoBspEdges(SW *psw, GEOM *pgeomOther, GEOM *pgeom, int chit, SURFHIT *ahit, int clsgMax, LSG *alsg)
+{
+    int ilsgNew = 0;
+    int clsg = 0;
+    QW *apos = pgeom->shapeWorld.apos;
+    GEOMSURFMARK *asurf = (GEOMSURFMARK *)pgeom->shapeWorld.asurf;
+    int ihit;
+    GEOMSURFMARK *psurf;
+
+    for (ihit = chit; --ihit >= 0;)
+        ahit[ihit].psurf->grf |= 1;
+
+    for (ihit = chit; --ihit >= 0;) {
+        psurf = ahit[ihit].psurf;
+        s32 grf = psurf->grf;
+        if (grf & 1) {
+            if (!(grf & 2)) {
+                psurf->grf = grf | 2;
+                for (GEOMEDGE *pedge = psurf->apedgeFirst[0]; pedge != 0; pedge = pedge->apedgeNext[0]) {
+                    GEOMSURFMARK *psurfOther = asurf + pedge->aisurf[1];
+                    if (!(psurfOther->grf & 1))
+                        continue;
+                    clsg += ClsgClipEdgeToBsp(pgeomOther->bsp.absp, 0x7FFFFFFF, apos[pedge->aipos[0]], apos[pedge->aipos[1]], clsgMax - clsg, &alsg[clsg]);
+                    while (ilsgNew < clsg) {
+                        alsg[ilsgNew].pedge = pedge;
+                        ilsgNew++;
+                    }
+                }
+            }
+        }
+    }
+
+    for (ihit = chit; --ihit >= 0;) {
+        psurf = ahit[ihit].psurf;
+        psurf->grf &= ~3;
+    }
+    return clsg;
+}
 
 INCLUDE_ASM(0X1A8410);
 

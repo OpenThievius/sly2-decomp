@@ -8,7 +8,6 @@
 #include "alo.h"
 #include "act.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
 #include "so.h"
 #include "xf.h"
 #include "ps2inline.h"
@@ -69,7 +68,7 @@ unsigned U8Read__18CBinaryInputStream(Bis *);
 int S16Read__18CBinaryInputStream(Bis *);
 void ReadVector__18CBinaryInputStreamP6VECTOR(Bis *, void *);
 void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
-void InitIkLimb(void *);
+void InitIkLimb(IKLIMB *);
 void func_0012DD28(ALO *, XF *, int, void *);
 }
 
@@ -146,7 +145,33 @@ extern "C" void RefreshAloIkLimbLengths(SO *pso)
     }
 }
 
-INCLUDE_ASM(0X186930);
+struct LIMBCURVE;
+
+extern "C" float RadBetweenVectors__FP6VECTORN20(QW, QW, QW *);
+
+extern "C" QW ConvertXfVec(XF *, XF *, QW);
+
+static inline QW TransformPointMatrix(QW point, const MATRIX4 &mat)
+{
+    return TransformPoint(point, mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
+}
+
+/* measures the limb at rest: both bones' transforms and lengths, and the angle and axis between them */
+extern "C" void InitIkLimb(IKLIMB *plimb)
+{
+    XF *pxfUpper = plimb->pxfUpper;
+    XF *pxfLower = plimb->pxfLower;
+    plimb->matUpper = pxfUpper->mat;
+    *(MATRIX4 *)&plimb->matLower = pxfLower->mat; /* matLower and posLower are one 4x4 transform */
+    QW posEffector = TransformPointMatrix(plimb->posEffector, plimb->pxfEnd->matWorld);
+    QW posLower = pxfLower->matWorld.row[3];
+    QW dposLower = VectorSub(posEffector, posLower);
+    QW dposUpper = VectorSub(posLower, pxfUpper->matWorld.row[3]);
+    StoreLaneXWordMoved(&plimb->sLower, SqrtX(DotProduct(dposLower, dposLower)));
+    StoreLaneXWordMoved(&plimb->sUpper, SqrtX(DotProduct(dposUpper, dposUpper)));
+    plimb->radBendRest = RadBetweenVectors__FP6VECTORN20(dposUpper, dposLower, &plimb->axisBend);
+    plimb->axisBend = ConvertXfVec(0, plimb->pxfLower->pxfParent, plimb->axisBend);
+}
 
 extern SW B_003DD490;
 extern "C" {

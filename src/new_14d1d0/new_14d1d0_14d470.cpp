@@ -454,7 +454,20 @@ extern "C" void SetCmPosMat(CM *pcm, MATRIX4 *pmat)
     UpdateCmMat4(pcm);
 }
 
-INCLUDE_ASM(0X14E1A8);
+extern "C" void DecomposeSphere(QW, float *, float *, int);
+
+extern "C" MATRIX3Q LoadRotateMatrixPanTilt(float, float);
+
+/* Puts the camera at posEye, turned towards posTarget and then by dradPan and dradTilt */
+extern "C" void SetCmLookAt(CM *pcm, QW posEye, QW posTarget, float dradPan, float dradTilt)
+{
+    float radPan;
+    float radTilt;
+    DecomposeSphere(VectorSub(posTarget, posEye), &radPan, &radTilt, 0);
+    MATRIX3Q matRot = LoadRotateMatrixPanTilt(radPan + dradPan, radTilt + dradTilt);
+    BuildMatrix4(&pcm->mat, &matRot, posEye);
+    UpdateCmMat4(pcm);
+}
 
 void FitRecipFunction(float, float, float, float, float *, float *);
 

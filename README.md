@@ -4,6 +4,8 @@
 
 [![OpenThievius](https://img.shields.io/badge/Project-OpenThievius-2a6db5?logo=github&logoColor=white)](https://github.com/OpenThievius/OpenThievius)
 [![Progress report](https://github.com/OpenThievius/sly2-decomp/actions/workflows/progress.yml/badge.svg)](https://github.com/OpenThievius/sly2-decomp/actions/workflows/progress.yml)
+[![Code](https://bytematch.dev/Blightwidow/sly2-decomp.svg?mode=shield&label=Code&measure=matched_code_percent)](https://bytematch.dev/Blightwidow/sly2-decomp)
+[![Functions](https://bytematch.dev/Blightwidow/sly2-decomp.svg?mode=shield&label=Functions&measure=matched_functions)](https://bytematch.dev/Blightwidow/sly2-decomp)
 [![Build guide](https://img.shields.io/badge/Build-Guide-c3cbd8?logo=gnubash&logoColor=c3cbd8&labelColor=0d1117)](docs/build/building.md)
 [![Contributing guide](https://img.shields.io/badge/Contributing-Guide-c3cbd8?logo=github&logoColor=c3cbd8&labelColor=0d1117)](CONTRIBUTING.md)
 
@@ -18,8 +20,8 @@ A work-in-progress, byte-matching decompilation of *Sly 2: Band of Thieves* (Suc
 <!-- progress:begin (scripts/readme_progress.py) -->
 | Version | Code matched | Functions matched | Data matched | Original assembly and data, outside the count | C with inline assembly to match |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| NTSC-U `SCUS_973.16` | 89.08% (1243048 of 1395416 bytes) | 6308 of 6498 | 98.73% (492410 of 498740 bytes) | 335 functions, 7084 bytes; 512992 bytes of data | 94 functions, 7.56% |
-| PAL `SCES_525.29` | 86.11% (1201652 of 1395416 bytes) | 6207 of 6498 | not measured | 335 functions, 7084 bytes; 512992 bytes of data | 94 functions, 7.56% |
+| NTSC-U `SCUS_973.16` | 89.58% (1249996 of 1395416 bytes) | 6333 of 6498 | 98.75% (492518 of 498740 bytes) | 335 functions, 7084 bytes; 512992 bytes of data | 84 functions, 7.33% |
+| PAL `SCES_525.29` | 86.55% (1207728 of 1395416 bytes) | 6229 of 6498 | not measured | 335 functions, 7084 bytes; 512992 bytes of data | 84 functions, 7.33% |
 
 A function counts when `make elf` links its C and the image still equals retail byte for byte; for PAL, when the same C also reproduces PAL's code. Permanent blockers that are final (a VU0 or COP0 instruction, hand-written assembly, or a remnant that is not a function: `config/us/blockers.tsv`, [docs/build/vu0-mmi.md](docs/build/vu0-mmi.md)) stay original assembly for good, so they are left out of the totals above: they are neither matched nor unmatched, and the column before the last counts them. The same goes for the data no C global can define (`config/us/original_data.tsv`: the IOP modules, the VU microprograms and the machine code the SDK copies into kernel memory): it is left out of the data totals and counted in that column. Functions with MMI instructions stay in the totals as unmatched until the shared helpers rule on them, and so do the SDK functions that use `$gp` as an ordinary register (kind `gp`) until a ruling on them. Compiled C that needs a shared inline-assembly helper for an instruction GCC cannot emit (`config/us/inline_functions.tsv`, [docs/build/inline-asm-helpers.md](docs/build/inline-asm-helpers.md)) is work to do; the last column counts those not matched yet. 2 of the matched sources use a scheduling helper (an empty fence or barrier, a pilot of 2026-11-30, closed at two sources, [docs/toolchain/fence-search.md](docs/toolchain/fence-search.md)); they count as matched, because their bytes are retail's, and are shown here so the figure stays honest. 15 source files store save data through a member helper that never reads `this` (`// this-ok:`, a ruling of 2026-12-10, [docs/contributing/exceptions.md](docs/contributing/exceptions.md)); they count as matched too.
 <!-- progress:end -->

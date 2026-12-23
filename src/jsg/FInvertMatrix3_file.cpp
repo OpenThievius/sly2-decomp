@@ -10,6 +10,8 @@
 #include "matrix3q.h"
 #include "alloc.h"
 #include "vu.h"
+#include "slotso.h"
+#include "vu0class.h"
 
 INCLUDE_ASM(0X11B300);
 
@@ -503,7 +505,36 @@ void bevy_splice_bif_transpose(int stride, int count, float *source, float *dest
 
 INCLUDE_ASM(0X11C948);
 
-INCLUDE_ASM(0X11C950);
+extern "C" void MatMulMatTransMat(MATRIX3 *, const MATRIX3Q *, const MATRIX3Q *);
+
+extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *, float *, VECTOR *);
+
+extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
+
+/* turns `from` toward `to` through GSmooth on the angle between them: the stepped rotation goes to `out`, the angular velocity (axis times
+   smoothed rate) to `pvelocity`; either may be null */
+extern "C" void SmoothMatrix(float dt, MATRIX3Q *from, MATRIX3Q *to, SMP *psmp, MATRIX3Q *out, QW *pvelocity)
+{
+    VECTOR axis;
+    float rad;
+    float velocity;
+    {
+        MATRIX3 delta;
+        MatMulMatTransMat(&delta, from, to);
+        DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&delta, &rad, &axis);
+    }
+    float smoothed = GSmooth__FfffP3SMPPf(0.0f, rad, dt, psmp, &velocity);
+    if (out != 0) {
+        if (smoothed == rad) {
+            *out = *to;
+        } else {
+            *out = TransformRows3(*from, LoadRotateMatrixRad(*(QW *)&axis, smoothed));
+        }
+    }
+    if (pvelocity != 0) {
+        *pvelocity = VectorScaleX(*(QW *)&axis, VectorHolderFromWord(*(u32 *)&velocity).m_q);
+    }
+}
 
 /* the largest scale among the three axes of a matrix: the length of its longest row */
 extern "C" float GMaxAxisScale(const MATRIX3Q *pmat)

@@ -282,6 +282,12 @@ static inline void LoadGlobalPointerClobber(const u32 *source)
     asm volatile("lw $28, %0" : : "m"(*source) : "memory");
 }
 
+/* sw of $gp straight to memory: an alarm slot remembers its owner's $gp (func_0023A420). Ruled 2026-12-23 */
+static inline void StoreGlobalPointerClobber(u32 *destination)
+{
+    asm volatile("sw $28, %0" : "=m"(*destination) : : "memory");
+}
+
 static inline u32 ReadGlobalPointerClobber(void)
 {
     u32 value;
@@ -292,6 +298,14 @@ static inline u32 ReadGlobalPointerClobber(void)
 static inline void WriteGlobalPointerClobber(u32 value)
 {
     asm volatile("move $28, %0" : : "r"(value) : "memory");
+}
+
+/* cfc2.ni of $vi29, the VPU status register, which the VU and VIF1 units change: volatile, so each poll reads it (sceGsSyncPath). Ruled 2026-12-23 */
+static inline u32 ReadVpuStatusRegister(void)
+{
+    u32 value;
+    asm volatile("cfc2.ni %0, $vi29" : "=r"(value));
+    return value;
 }
 
 /* multu: unsigned 32 x 32 to 64 bits, high word and low word out of HI and LO (the "h" and "l" constraints name those registers, so GCC
@@ -533,6 +547,11 @@ static inline void LoadGlobalPointerClobber(const u32 *source)
     (void)source;
 }
 
+static inline void StoreGlobalPointerClobber(u32 *destination)
+{
+    *destination = 0;
+}
+
 static inline u32 ReadGlobalPointerClobber(void)
 {
     return 0;
@@ -541,6 +560,11 @@ static inline u32 ReadGlobalPointerClobber(void)
 static inline void WriteGlobalPointerClobber(u32 value)
 {
     (void)value;
+}
+
+static inline u32 ReadVpuStatusRegister(void)
+{
+    return 0;
 }
 
 /* multu: the 64-bit product of two unsigned words, split in its high and low words */
