@@ -3,13 +3,12 @@
 #include "xf.h"
 #include "so.h"
 #include "clq.h"
+#include "clock.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 
-union VU_SCALE { QW q; VECTOR v; };
 extern "C" QW PosLoWorld(void *);
 extern "C" QW ConvertXfVec(int, XF *, QW);
-extern "C" float g_2dded4;
 
 void AccelSoTowardPosSpring(SO *pso, QW posTarget, CLQ *pclqPos, QW vTarget, CLQ *pclqV)
 {
@@ -19,28 +18,24 @@ void AccelSoTowardPosSpring(SO *pso, QW posTarget, CLQ *pclqPos, QW vTarget, CLQ
         float length = LaneX(SqrtX(SquaredLength(delta)));
         if (0.0001f < length) {
             float scale = pclqPos->g2 * length + pclqPos->g1 + pclqPos->g0 / length;
-            VU_SCALE scaleHolder;
-            scaleHolder.q = QuadFromFloat(scale);
-            VU_SCALE copy = scaleHolder;
             QW before = pxf->accelQ;
+            VectorHolder scaleHolder = VectorHolderMoveFloat(scale);
             QW converted = ConvertXfVec(0, pxf->pxfParent, delta);
-            pxf->accelQ = ScaleAddX(before, converted, scaleHolder.q);
+            pxf->accelQ = ScaleAddXScaleFirst(before, converted, scaleHolder.m_q);
         }
     }
     if (pclqV != 0) {
-        QW delta = VectorSub(vTarget, pso->GetVelocityVec());
+        QW delta = VectorSubByReference(vTarget, pso->GetVelocityVec());
         float length = LaneX(SqrtX(SquaredLength(delta)));
         if (0.0001f < length) {
             float scale = pclqV->g2 * length + pclqV->g1 + pclqV->g0 / length;
-            float cap = 1.0f / g_2dded4;
+            float cap = 1.0f / g_2dded0.dt;
             if (cap < scale)
                 scale = cap;
-            VU_SCALE scaleHolder;
-            VU_SCALE copy = scaleHolder;
-            scaleHolder.q = QuadFromFloat(scale);
             QW before = pxf->accelQ;
+            VectorHolder scaleHolder = VectorHolderMoveFloat(scale);
             QW converted = ConvertXfVec(0, pxf->pxfParent, delta);
-            pxf->accelQ = ScaleAddX(before, converted, scaleHolder.q);
+            pxf->accelQ = ScaleAddXScaleFirst(before, converted, scaleHolder.m_q);
         }
     }
 }

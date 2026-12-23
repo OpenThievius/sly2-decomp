@@ -3059,7 +3059,27 @@ extern "C" void AttachSeqnodeObject(SEQNODE *pseqnode, LO *plo, int n1, int n2)
     }
 }
 
-INCLUDE_ASM(0X1E5280);
+extern "C" void *memmove(void *, const void *, unsigned int);
+
+extern "C" void DetachSeqnodeObject(SEQNODE *pseqnode, LO *plo, int n1, int n2)
+{
+    if (FIsBasicDerivedFrom(plo, 0x33) == 0)
+        return;
+    int iattach;
+    for (iattach = 0; iattach < pseqnode->cattach; iattach++) {
+        if (pseqnode->aploAttach[iattach] == plo)
+            break;
+    }
+    if (iattach < pseqnode->cattach) {
+        int cb = (pseqnode->cattach - iattach) * (int)sizeof(LO *) - (int)sizeof(LO *);
+        /* scaled index first: the (u32) sum only fixes the addu operand order (as in InsertPathzoneEndpoints and SetCmPolicy); 0x2A is aploAttach's word */
+        LO **pplo = (LO **)(iattach * sizeof(LO *) + (u32)pseqnode);
+        pplo += 0x2A;
+        memmove(pplo, (LO **)(iattach * sizeof(LO *) + (u32)pseqnode) + 0x2B, cb);
+        pseqnode->cattach--;
+        ((STEP *)plo)->ReleaseSmKinds(n1, n2);
+    }
+}
 
 extern "C" void RetractAsega(void *);
 

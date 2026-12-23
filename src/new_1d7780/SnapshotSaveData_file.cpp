@@ -10,8 +10,8 @@
 #include "cref.h"
 #include "types.h"
 #include "alloc.h"
-#include "include_asm.h"
 #include "sw.h"
+#include "sndsystem.h"
 extern "C" SW B_003DD490;
 
 // a symbol table's entry: a hash, the name, the symbol id and the next entry of the bucket
@@ -381,7 +381,6 @@ struct SAVEVARS;
 
 struct SAVEPATH;
 
-
 extern "C" int FSaveDataMatchesLayout(SAVEVARS *, SAVEDATA *);
 
 extern "C" void StoreAudioModeInSave(void);
@@ -426,7 +425,72 @@ extern "C" void ResetSaveKeepingOptions(SAVEDATA *pbSave, int fKeepOptions)
     CStackFrame_Destructor(frame, 2);
 }
 
-INCLUDE_ASM(0X1D8FF8);
+/* the display registers of the GS's double buffer (gsenv.h), as PauseMenu_AdjustOption sees them */
+struct DisplayReg64 { u64 lo : 12; u64 mid : 11; u64 rest : 41; };
+
+struct DisplayReg32 { u32 lo : 12; u32 mid : 11; u32 rest : 9; u32 hi; } __attribute__((aligned(8)));
+
+struct DisplayRegs { u8 unknown_0x0[0x18]; DisplayReg32 f18; u8 unknown_0x20[0x20]; DisplayReg64 f40; };
+
+extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
+
+extern "C" void SetSndPlaybackMode(SNDSYSTEM *, s32);
+
+extern "C" void SetSndbankVolumeFactor(SNDSYSTEM *, int, float, int);
+
+extern "C" void func_001A2BD0(int);
+
+extern "C" int func_001A2C98(void);
+
+extern "C" u32 func_0023E1C8(float);
+
+extern "C" SNDSYSTEM B_003DD040;
+
+extern "C" DisplayRegs B_002DEB80;
+
+static inline s32 GetSaveInt(SAVEPATH *ppath, SAVEDATA *psave) { return RefGetGameSaveValue(ppath, psave).m_tag.m_n; }
+
+static inline f32 GetSaveFloat(SAVEPATH *ppath, SAVEDATA *psave) { return RefGetGameSaveValue(ppath, psave).m_tag.m_g; }
+
+extern "C" void ApplyOptionsFromSave(SAVEDATA *psave)
+{
+    if (B_003DD490.psavepathLang != 0) {
+        if (func_001A2C98() >= 2)
+            func_001A2BD0(GetSaveInt(B_003DD490.psavepathLang, psave));
+    }
+    if (B_003DD490.psavepathMixerMode != 0)
+        SetSndPlaybackMode(&B_003DD040, GetSaveInt(B_003DD490.psavepathMixerMode, psave));
+    if (B_003DD490.psavepathMusicVolume != 0)
+        SetSndbankVolumeFactor(&B_003DD040, 1, 1.0f - GetSaveFloat(B_003DD490.psavepathMusicVolume, psave), 1);
+    if (B_003DD490.psavepathEffectsVolume != 0) {
+        SetSndbankVolumeFactor(&B_003DD040, 0, 1.0f - GetSaveFloat(B_003DD490.psavepathEffectsVolume, psave), 1);
+        SetSndbankVolumeFactor(&B_003DD040, 3, 1.0f - GetSaveFloat(B_003DD490.psavepathEffectsVolume, psave), 1);
+    }
+    if (B_003DD490.psavepathUseHeadset != 0)
+        B_003DD040.field_0x10 = GetSaveInt(B_003DD490.psavepathUseHeadset, psave);
+    if (B_003DD490.psavepathDxScreenCenter != 0) {
+        f32 dx = GetSaveFloat(B_003DD490.psavepathDxScreenCenter, psave);
+        DisplayRegs *pregs = &B_002DEB80;
+        s32 dxDisplay = func_0023E1C8(dx + 636.0f);
+        DisplayReg64 reg1 = pregs->f40;
+        DisplayReg32 reg0 = pregs->f18;
+        reg1.lo = dxDisplay;
+        reg0.lo = dxDisplay;
+        pregs->f40 = reg1;
+        pregs->f18 = reg0;
+    }
+    if (B_003DD490.psavepathDyScreenCenter != 0) {
+        f32 dy = GetSaveFloat(B_003DD490.psavepathDyScreenCenter, psave);
+        DisplayRegs *pregs = &B_002DEB80;
+        s32 dyDisplay = func_0023E1C8(dy + 50.0f);
+        DisplayReg64 reg1 = pregs->f40;
+        DisplayReg32 reg0 = pregs->f18;
+        reg1.mid = dyDisplay & ~1;
+        reg0.mid = dyDisplay & 0x7FE;
+        pregs->f40 = reg1;
+        pregs->f18 = reg0;
+    }
+}
 
 struct SLOTHEAP;
 

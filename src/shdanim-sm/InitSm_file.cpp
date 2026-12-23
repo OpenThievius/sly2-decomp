@@ -655,7 +655,73 @@ extern "C" void SkipSma(SMA *psma, float dt)
     }
 }
 
-INCLUDE_ASM(0X1F11A8);
+struct DIFFICULTY;
+
+extern DIFFICULTY B_002DE578;
+
+extern "C" int FSmaRetracted_1F11A8(SMA *);
+
+extern "C" int IsmsFindSmRequired__FP2SM3OID_1F11A8(SM *, int);
+
+extern "C" float GetSuck(DIFFICULTY *);
+
+extern "C" SMT *PsmtChooseSmTowards_1F11A8(SM *, unsigned, int, int, int);
+
+static inline float GEvaluateClq(CLQ *pclq, float g)
+{
+    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
+}
+
+static inline float GLimitLm(LM *plm, float g)
+{
+    float lo = plm->gMin;
+    float hi = plm->gMax;
+    if (g < lo)
+        return lo;
+    if (hi < g)
+        return hi;
+    return g;
+}
+
+/* The time the state machine needs to reach the state oid: what is left of the transition it plays, then each transition on the way */
+extern "C" float DtSmaReachState(SMA *psma, int oid)
+{
+    float dt = 0.0f;
+    if (FSmaRetracted_1F11A8(psma))
+        return dt;
+    int ismsGoal = IsmsFindSmRequired__FP2SM3OID_1F11A8(psma->psm, oid);
+    int isms;
+    if (psma->pasega == 0) {
+        isms = psma->ismsCur;
+    } else {
+        if (!(psma->psmt->grfsmt & 2)) {
+            float svt = psma->pasega->svtLocal;
+            float dtLocal;
+            if (svt < 0.0f)
+                dtLocal = -psma->pasega->tLocal;
+            else if (svt > 0.0f)
+                dtLocal = psma->pasega->paseg->tLength - psma->pasega->tLocal;
+            else
+                return dt;
+            dt = dtLocal / svt;
+        }
+        isms = psma->psmt->ismsFrom == psma->ismsCur ? psma->psmt->ismsTo : psma->psmt->ismsFrom;
+    }
+    while (isms != ismsGoal) {
+        SMT *psmt = PsmtChooseSmTowards_1F11A8(psma->psm, psma->grfsmt, isms, ismsGoal, 1);
+        if (psmt == 0)
+            break;
+        if (psmt->paseg != 0) {
+            float factor = GLimitLm(&psmt->paseg->lmSpeed, GEvaluateClq(&psmt->paseg->clqSpeed, GetSuck(&B_002DE578)));
+            dt += psmt->paseg->tLength / (psmt->paseg->svtMaster * factor);
+        }
+        if (psmt->ismsFrom == isms)
+            isms = psmt->ismsTo;
+        else
+            isms = psmt->ismsFrom;
+    }
+    return dt;
+}
 
 extern "C" {
 void ChooseSmaTransition_1F1350(SMA *, s32);

@@ -8,6 +8,7 @@
 #include "ps2inline.h"
 #include "sly2.h"
 #include "types.h"
+#include "slotso.h"
 
 INCLUDE_ASM(0X11E198);
 
@@ -267,7 +268,33 @@ extern "C" void DecomposeSphere(QW vec, float *pradTheta, float *pradPhi, float 
     }
 }
 
-INCLUDE_ASM(0X11F088);
+extern "C" float GSmooth__FfffP3SMPPf(float g, float gGoal, float dt, SMP *psmp, float *psv);
+
+extern "C" QW g_2a2dd0;
+
+static inline VectorHolder DisplacementBetween(QW posFrom, QW posTo)
+{
+    VectorHolder displacement;
+    displacement.m_q = VectorSub(posTo, posFrom);
+    return displacement;
+}
+
+extern "C" QW PosSmooth(float dt, QW posCur, QW posGoal, SMP *psmp, QW *pvelocity)
+{
+    VectorHolder displacement;
+    displacement = DisplacementBetween(posCur, posGoal);
+    float distance = LaneX(SqrtX(DotProduct(displacement.m_q, displacement.m_q)));
+    if (0.0001f < distance) {
+        float speed;
+        float distanceSmoothed = GSmooth__FfffP3SMPPf(0.0f, distance, dt, psmp, &speed);
+        if (pvelocity)
+            *pvelocity = VectorScaleX(displacement.m_q, VectorHolderFromFloat(speed / distance).m_q);
+        return ScaleAddX(posCur, displacement.m_q, VectorHolderFromFloat(distanceSmoothed / distance).m_q);
+    }
+    if (pvelocity)
+        *pvelocity = g_2a2dd0;
+    return posGoal;
+}
 
 /* The cosine of the angle between two vectors in lane x, 0 when either is shorter than 0.0001. */
 extern "C" QW GCosAngle(QW vecA, QW vecB)

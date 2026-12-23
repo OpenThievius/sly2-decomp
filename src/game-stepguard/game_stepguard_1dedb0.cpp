@@ -321,7 +321,40 @@ extern "C" void RenderLaserSelf(LASER *laser)
     }
 }
 
-INCLUDE_ASM(0X1DF908);
+/* a beam end as its script call gives it, over the SEG of laser.h (BuildLaserBeams turns the path into the segment's keys): it fills the
+   words SEG calls ckey and akey[0] before the keys are built */
+struct PATHPARAMS_1DF908 { float u, speed, period; int mode; };
+
+struct LASEREND_1DF908 {
+    int oid;
+    u8 unknown_0x4[0x14];
+    /* 0x18 */ PATHPARAMS_1DF908 params;
+    u8 unknown_0x28[0x78];
+};
+
+/* Adds a beam to the laser, both ends as the script call (RefCallAddBeam) gives them; past 0x40 beams it does nothing */
+extern "C" void AddLaserBeam(LASER *plaser, int oid0, int mode0, int oid1, int mode1, float u0, float v0, float d0, float u1, float v1, float d1)
+{
+    if (plaser->cbeam < 0x40) {
+        LASEREND_1DF908 *pend;
+        PATHPARAMS_1DF908 *pparams;
+        pend = (LASEREND_1DF908 *)&plaser->abeam[plaser->cbeam].aseg[0];
+        pend->oid = oid0;
+        pparams = &pend->params;
+        pparams->u = u0;
+        pparams->speed = v0;
+        pparams->period = d0;
+        pparams->mode = mode0;
+        pend = (LASEREND_1DF908 *)&plaser->abeam[plaser->cbeam].aseg[1];
+        pend->oid = oid1;
+        pparams = &pend->params;
+        pparams->u = u1;
+        pparams->speed = v1;
+        pparams->period = d1;
+        pparams->mode = mode1;
+        plaser->cbeam++;
+    }
+}
 
 extern "C" {
 void CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);

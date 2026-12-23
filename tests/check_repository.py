@@ -71,8 +71,9 @@ def main():
                 errors.append(f'{where}: inline asm outside {" and ".join(sorted(INLINE_HEADERS))}')
             if '"memory"' in code and '$28' not in code:  # $gp helpers only (2026-11-30)
                 errors.append(f'{where}: a "memory" clobber outside the $gp helpers (a barrier the ruling does not allow)')
-            if re.search(r'\basm\s+volatile\b', code) and not re.search(r'"\s*(sync|ei|sqrt\.s|mfc0)\b|\$28|\(\s*""\s*\)', code):
-                errors.append(f'{where}: volatile asm that is not a barrier, a COP0 read or a $gp access (sync, ei, mfc0, $28)')
+            # the VPU status read, cfc2.ni of $vi29 only (ruled 2026-12-23): hardware changes it
+            if re.search(r'\basm\s+volatile\b', code) and not re.search(r'"\s*(sync|ei|sqrt\.s|mfc0)\b|"cfc2\.ni %0, \$vi29"|\$28|\(\s*""\s*\)', code):
+                errors.append(f'{where}: volatile asm that is not a barrier, a COP0 or VPU status read or a $gp access (sync, ei, mfc0, $vi29, $28)')
     # scheduling helpers (pilot of 2026-11-30): every use says what it fixes, and only FENCE_PILOT_CAP sources use them
     users = []
     for source in sorted((ROOT / 'src').rglob('*')):

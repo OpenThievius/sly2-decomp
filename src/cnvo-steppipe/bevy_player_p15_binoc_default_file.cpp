@@ -7,7 +7,6 @@
 #include "cm.h"
 #include "sly2.h"
 #include "jt.h"
-#include "include_asm.h"
 #include "asega.h"
 #include "blot.h"
 #include "joy.h"
@@ -16,6 +15,7 @@
 #include "clock.h"
 #include "sma.h"
 #include "sw.h"
+#include "job.h"
 
 struct BINOC;
 struct SNDSYSTEM;
@@ -425,7 +425,48 @@ extern "C" void SetBinocHudState(BINOCHUD *phud, int state)
     }
 }
 
-INCLUDE_ASM(0X19D948);
+struct TASKFRAME { int frame; int count; TASK **tasks; };
+
+struct BINOCHUD_19D948 {
+    u8 unknown_0x0[0x8];
+    /* 0x8 */ BLOT *pblot;
+};
+
+extern "C" int CStackFrame_Construct(void *);
+
+extern "C" void CStackFrame_Destructor(void *, int);
+
+extern "C" void OrderTasks(int *, TASK ***);
+
+extern "C" int FTaskComplete(TASK *);
+
+extern "C" void qsort(void *, int, u64, int (*)(const void *, const void *));
+
+extern "C" int func_00165C28(const void *, const void *);
+
+extern "C" void func_0019D948(BINOCHUD_19D948 *phud)
+{
+    if (phud->pblot == 0)
+        return;
+    int clabel = 0;
+    phud->pblot->alabel[0] = phud->pblot->alabel[1] = -1;
+    if (B_003DD490.pjobCurrent == 0 || B_003DD490.pjobCurrent->field_0x6C == -1)
+        return;
+    phud->pblot->alabel[clabel++] = B_003DD490.pjobCurrent->field_0x6C;
+
+    TASKFRAME local;
+    CStackFrame_Construct(&local);
+    OrderTasks(&local.count, &local.tasks);
+    qsort(local.tasks, local.count, 4, func_00165C28);
+    for (int itask = 0; itask < local.count; itask++) {
+        TASK *ptask = local.tasks[itask];
+        if (B_003DD490.pjobCurrent == ptask->job && ptask->labelId != -1 && !FTaskComplete(ptask)) {
+            phud->pblot->alabel[clabel++] = ptask->labelId;
+            break;
+        }
+    }
+    CStackFrame_Destructor(&local, 2);
+}
 
 extern "C" int D_002BF920;
 
