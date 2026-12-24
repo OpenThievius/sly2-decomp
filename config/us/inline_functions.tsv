@@ -204,6 +204,7 @@ address	name	size	kind
 0X172658	func_00172658	264	vu
 0X172798	FAddSearchCand	240	vu
 0X1728B0	func_001728B0	1632	vu
+0X173588	FInScreenBox	136	mmi
 0X173610	FFindSurfaceAlongUp	344	vu
 0X173768	func_00173768	448	vu
 0X173A68	func_00173A68	688	vu
@@ -396,6 +397,8 @@ address	name	size	kind
 0X1BA018	func_001BA018	160	vu
 0X1BA128	func_001BA128	736	vu
 0X1BA608	UpdateZoneScriptBeh	544	vu
+0X1BC208	CmpPosXy	112	mmi
+0X1BC278	OrientXy	128	mmi
 0X1BC2F8	func_001BC2F8	568	vu
 0X1BC688	ClsgClipEdgeToObstacle	872	vu
 0X1BC9F0	FObstacleContainsPos	208	vu
@@ -668,3 +671,5 @@ address	name	size	kind
 0X252608	func_00252608	384	system
 0X256D28	__ml__FG8VU_FLOATG9VU_VECTOR	24	vu
 0X258480	VecCombo__FG8VU_FLOATG9VU_VECTORT0T1	32	vu
+0X259DA8	Vec4_GetY	24	mmi
+0X259DC0	Vec4_GetZ	24	mmi

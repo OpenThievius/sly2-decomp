@@ -152,6 +152,18 @@ static inline QW VectorFromFloats3(float x, float y, float z)
     return packed;
 }
 
+/* Lanes x, y, z, w of a quadword from four floats: VectorFromFloats3 with the fourth lane, in one block for the same reason. The full
+   sequence occurs in one function (LoadOptionFromBrx, 0x13E818). Ruling (Theo, 2026-12-24): one helper (docs/contributing/exceptions.md) */
+static inline QW VectorFromFloats4(float x, float y, float z, float w)
+{
+    QW packed;
+    QW second;
+    u32 word;
+    asm("mfc1 %0, %3\n\tmfc1 %1, %4\n\tpextlw %0, %1, %0\n\tmfc1 %1, %5\n\tmfc1 %2, %6\n\tpextlw %1, %2, %1\n\tpcpyld %0, %1, %0"
+        : "=&r"(packed), "=&r"(second), "=&r"(word) : "f"(x), "f"(y), "f"(z), "f"(w));
+    return packed;
+}
+
 /* pand: the 128-bit AND of two quadwords in general registers (a plain C `&` on QW fails: "unsupported wide integer operation"). Retail ANDs two
    axis bitsets of sixteen bytes each in one instruction (CobstacleFindPathzoneBox); the same instruction appears in three SDK-range functions that
    stay assembly (0x233470, 0x233638, 0x2401D8) */
@@ -455,6 +467,11 @@ static inline QW VectorFromFloats3(float x, float y, float z)
 {
     u32 zBits = HostBitsFromFloat(z);
     return HostQuadFromWords(HostBitsFromFloat(x), HostBitsFromFloat(y), zBits, HostSignWord(zBits));
+}
+
+static inline QW VectorFromFloats4(float x, float y, float z, float w)
+{
+    return HostQuadFromWords(HostBitsFromFloat(x), HostBitsFromFloat(y), HostBitsFromFloat(z), HostBitsFromFloat(w));
 }
 
 /* pand: the 128-bit AND */

@@ -165,6 +165,12 @@ def handwritten():
         return {int(line.split()[0], 16) for line in listing if line.strip() and not line.startswith('#')}
 
 
+# MPEG pixel-output and motion-compensation routines, ruled hand-written (Theo, 2026-12-24): the only functions of retail that count down with
+# a trapping `addi`, 0x252548 holds its constant in mid-code, and helper-only C scored 27 to 55 words off (docs/build/vu0-mmi.md).
+RULED_HANDWRITTEN = frozenset((0x252458, 0x252548, 0x252788, 0x252800, 0x252898, 0x252950, 0x252A20, 0x252AD0, 0x252B88, 0x252C80,
+                               0x252D80, 0x252E20, 0x252ED0, 0x252FB0, 0x253098, 0x253170, 0x253240, 0x253360))
+
+
 def marker_only():
     """Addresses whose only handwritten tag is spimdisasm's `marker` (no $at, syscall, trap, MMI or VU0 evidence): a guess, not proof (ruled 2026-11-30)."""
     if not os.path.exists(HANDWRITTEN):
@@ -205,7 +211,7 @@ def build():
         if not special and unit['address'] not in hand and uses_global_pointer(unit['lines']):  # ChangeGP through the $gp helpers (ruled 2026-11-30)
             inline.append((unit['address'], unit['name'], unit['end'] - unit['address'], 'gp'))
             continue
-        kind = (special or ('handwritten' if unit['address'] in hand else None)
+        kind = 'handwritten' if unit['address'] in RULED_HANDWRITTEN else (special or ('handwritten' if unit['address'] in hand else None)
                 or ('gp' if uses_global_pointer(unit['lines']) else None)
                 or ('remnant' if remnant else None))
         if kind:

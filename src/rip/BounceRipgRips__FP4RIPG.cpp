@@ -54,20 +54,21 @@ extern "C" void BounceRipgRips__FP4RIPG(RIPG *pripg)
                 continue;
             char frame[16];
             CStackFrame_Construct(frame);
-            BSP *pbspLast;
-            pbspLast = 0;
-            if (!(pgeom->grf & (0x8000L << 34))) {
+            BSP *apbsp[1];
+            long grf = pgeom->grf;
+            apbsp[0] = 0;
+            if (!(grf & (0x8000L << 34))) {
                 int cbspGeom = pgeom->bsp.field_0x4;
                 int cbspMax = 0x1555;
                 if (cbspGeom <= 0x1554)
                     cbspMax = cbspGeom;
                 int cbsp = cbspMax;
-                pbspLast = (BSP *)PvAllocStack(cbspMax, sizeof(BSP), 0x10);
-                if (PruneBsp__FP3BSPP6VECTORfPP3BSP(pgeom->bsp.absp, (BSP *)0x7FFFFFFF, pripg->poxa->posCenter, pripg->poxa->sRadius, &cbsp, &pbspLast) != 2) {
+                apbsp[0] = (BSP *)PvAllocStack(cbspMax, sizeof(BSP), 0x10);
+                if (PruneBsp__FP3BSPP6VECTORfPP3BSP(pgeom->bsp.absp, (BSP *)0x7FFFFFFF, pripg->poxa->posCenter, pripg->poxa->sRadius, &cbsp, apbsp) != 2) {
                     CStackFrame_Destructor(frame, 2);
                     continue;
                 }
-                pbspLast--;
+                apbsp[0]--;
             }
             DLI dliRip;
             PushDli(&dliRip, &pripg->rips);
@@ -75,7 +76,7 @@ extern "C" void BounceRipgRips__FP4RIPG(RIPG *pripg)
                 if (g_2dded0.t <= prip->tStart)
                     continue;
                 LSG alsg[4];
-                int clsg = ClsgClipEdgeToObjectPruned(pgeom, pbspLast, prip->posPrev, prip->pos, 4, alsg);
+                int clsg = ClsgClipEdgeToObjectPruned(pgeom, apbsp[0], prip->posPrev, prip->pos, 4, alsg);
                 for (int ilsg = 0; ilsg < clsg; ilsg++) {
                     if (alsg[ilsg].as[0] != 0.0f) {
                         LSG *plsg = &alsg[ilsg];

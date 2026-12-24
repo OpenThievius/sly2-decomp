@@ -27,7 +27,7 @@ function did, matched code would stop at about 70% of the code bytes.
 
 ## Why C cannot reach them
 
-- **No C form.** The compiler has no VU0 arithmetic and no MMI builtins. Retail's code contains the instructions, so the original source
+- **No C form.** The compiler has no VU0 arithmetic (its MMI builtins are not used: see below). Retail's code contains the instructions, so the original source
   had them in some form, most likely inline asm in macros.
 - **Lane moves.** Moving one lane of a 128-bit value to an FP register (`mtc1`/`mfc1` after `lq`) has no C expression either.
 - **Scheduling around the asm.** In retail the moves between general registers and VU registers sit in branch delay slots and between
@@ -71,6 +71,10 @@ original assembly as finished apart from the exact C:
   function, unit and category measures; `pal_report.py` builds from that report, so PAL leaves them out too. The README table shows the
   matched share of what C can express, and how many functions and bytes are left out (`progress/us/blockers.json`). Before that date they
   counted as finished and the README showed an "exact C" share apart (24.4% of the code, 941 functions).
+- Since 2026-12-24 (ruled by Theo) frameless MMI functions may be attempted with the shared helpers; five game-code leaves match. The 18 MPEG
+  pixel-output and motion-compensation routines (0x252458-0x253360) are `handwritten` (`RULED_HANDWRITTEN` in `scripts/classify_blockers.py`):
+  they alone count down with a trapping `addi`, 0x252548 holds its constant in mid-code, and helper-only C scored 27 to 55 words off.
+  Retail's `cc1plus` 1.36 does accept MMI builtins (`__builtin_pand`, `__builtin_pcpyud`...); no matched source uses one and no ruling allows it yet.
 - The `mmi` kind is **not final yet**: some of those functions may become C through the shared helpers (`include/ps2inline.h`), so they stay
   in the totals as unmatched until a survey rules.
 - Since 2026-11-12 a sixth kind, `gp`, also **not final**: an instruction names `$gp`. Retail never addresses data through `$gp`, so every

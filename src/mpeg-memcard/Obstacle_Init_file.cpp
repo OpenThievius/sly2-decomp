@@ -111,9 +111,39 @@ extern "C" void Obstacle_RemoveLoHierarchy(OBSTACLE *obstacle) {
     }
 }
 
-INCLUDE_ASM(0X1BC208);
+/* order of two positions by x, then y: -1, 0 or 1 */
+extern "C" int CmpPosXy(QW first, QW second)
+{
+    float firstX = LaneX(first);
+    float secondX = LaneX(second);
+    if (firstX < secondX)
+        return -1;
+    if (secondX < firstX)
+        return 1;
+    float firstY = LaneYInGeneralRegister(first);
+    float secondY = LaneYInGeneralRegister(second);
+    if (firstY < secondY)
+        return -1;
+    if (secondY < firstY)
+        return 1;
+    return 0;
+}
 
-INCLUDE_ASM(0X1BC278);
+extern "C" const float D_FLT_002C0AB0;
+
+/* turn direction of the path first, second, third in the xy plane: -1, 0 or 1 */
+extern "C" int OrientXy(QW first, QW second, QW third)
+{
+    float secondX = LaneX(second);
+    float secondY = LaneYInGeneralRegister(second);
+    float cross = (LaneX(first) - secondX) * (secondY - LaneYInGeneralRegister(third)) -
+                  (LaneYInGeneralRegister(first) - secondY) * (secondX - LaneX(third));
+    if (cross < -D_FLT_002C0AB0)
+        return -1;
+    if (D_FLT_002C0AB0 < cross)
+        return 1;
+    return 0;
+}
 
 extern "C" int CmpPosXy(QW, QW);
 
