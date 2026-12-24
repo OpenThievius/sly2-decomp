@@ -2963,6 +2963,7 @@ us_address	name	other_address	pair	score	addresses
 0x185CE0	PostSpireLoad	0X185C68	same	0	ok
 0x185D18	PredictSurfaceLanding	0X185CA0	same	0	ok
 0x185E30	func_00185E30	0X185DB8	gap	0	ok
+0x185E40	UpdateJtSurfaceWalk	0X185DC8	same	0	ok
 0x1864B8	StaticInitSlotheaps_1864b8	0X186440	same	0	ok
 0x1865F0	StaticInitSlotheaps_1864b8_thunk	0X186578	same	0	ok
 0x186610	func_00186610	0X186598	identical	0	ok
@@ -3084,6 +3085,7 @@ us_address	name	other_address	pair	score	addresses
 0x1944C8	PasegAttachBase	0X194450	identical	0	ok
 0x194558	FAttachAllowsGadget	0X1944E0	same	0	ok
 0x194640	func_00194640	0X1945C8	identical	0	ok
+0x194688	InsertTargetCandidate	0X194610	same	0	ok
 0x194A40	BuildJtTargetList	0X1949C8	same	1	ok
 0x194F48	func_00194F48	0X194ED0	identical	0	ok
 0x194F70	UpdateSwTargetList	0X194EF8	same	0	ok
@@ -3123,6 +3125,7 @@ us_address	name	other_address	pair	score	addresses
 0x19AE00	FFindJtObstruction	0X19AD88	same	0	ok
 0x19B088	GAdjustJtLandingScore	0X19B010	same	0	ok
 0x19B0A8	func_0019B0A8	0X19B030	identical	0	ok
+0x19B110	JtbsChooseJtLanding	0X19B098	same	0	ok
 0x19C688	bevy_player_p14_jts8_enter	0X19C610	same	0	ok
 0x19C828	bevy_player_19c828	0X19C7B0	same	0	ok
 0x19C870	func_0019C870	0X19C7F8	identical	0	ok
@@ -3870,6 +3873,7 @@ us_address	name	other_address	pair	score	addresses
 0x1C5098	func_001C5098	0X1C5300	identical	0	ok
 0x1C5148	ProjectDprizeTransform	0X1C53B0	same	0	ok
 0x1C5570	FFilterDprizeObjects	0X1C57D8	identical	0	ok
+0x1C55E0	CheckDprizeBounce	0X1C5848	same	0	ok
 0x1C5B20	func_001C5B20	0X1C5D88	same	0	ok
 0x1C5D18	CheckDprizeCollect	0X1C5F80	same	0	ok
 0x1C5DF0	FAbsorbDprizeWkr	0X1C6058	identical	0	ok
@@ -4080,6 +4084,7 @@ us_address	name	other_address	pair	score	addresses
 0x1D1370	InitVehicle	0X1D15E0	same	0	ok
 0x1D1410	CloneVehicle	0X1D1680	same	0	ok
 0x1D14C0	func_001D14C0	0X1D1730	same	0	ok
+0x1D1518	PostVehicleLoad	0X1D1788	same	0	ok
 0x1D1910	func_001D1910	0X1D1B80	same	0	ok
 0x1D1940	OnVehicleActive	0X1D1BB0	same	0	ok
 0x1D19A8	UpdateVehicle	0X1D1C18	same	0	ok
@@ -5005,6 +5010,7 @@ us_address	name	other_address	pair	score	addresses
 0x2022A0	ClearReconVisibility	0X202A60	identical	0	ok
 0x2022D8	bevy_ui_binoc_recon_2022d8	0X202A98	identical	0	ok
 0x202350	func_00202350	0X202B10	identical	0	ok
+0x202378	ProbeReconTargetVisibility	0X202B38	same	0	ok
 0x202540	PickReconTarget	0X202D00	same	0	ok
 0x2026F8	func_002026F8	0X202EB8	same	0	ok
 0x202730	func_00202730	0X202EF0	same	0	ok
@@ -6064,6 +6070,7 @@ us_address	name	other_address	pair	score	addresses
 0x2423D8	sceCdDiskReady	0X242D98	same	0	ok
 0x2425F0	func_002425F0	0X242FB0	same	0	ok
 0x242810	sceCdGetReadPos	0X2431D0	same	0	ok
+0x242840	sceCdRead	0X243200	same	0	ok
 0x242A20	sceCdGetDiskType	0X2433E0	same	0	ok
 0x242AB8	func_00242AB8	0X243478	same	0	ok
 0x242AE0	sceCdGetError	0X2434A0	same	0	ok

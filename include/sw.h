@@ -84,7 +84,9 @@ struct SLOTHEAP {
 /* The target interface a candidate of the player's target list points at: its label id at 0x14 and its vtable at 0x20
    (UpdateSwTargetList). */
 struct TGTDEF {
-    /* 0x00 */ u8 unknown_0x0[0x10];
+    /* 0x00 */ u8 unknown_0x0[0x8];
+    /* 0x08 */ f32 dzMax;    /* JtbsChooseJtLanding skips a target this far or more below the player */
+    u8 unknown_0xC[0x4];
     /* 0x10 */ s32 priority; /* InsertTargetCandidate orders candidates by this word */
     /* 0x14 */ s32 idLabel;
     /* 0x18 */ s32 group; /* InsertTargetCandidate replaces an existing candidate from the same nonzero group */
@@ -96,6 +98,8 @@ struct TGTDEF {
     virtual void AdjustDistance(float *pdistance); /* 4: AttachPt's target interface adjusts InsertTargetCandidate's distance */
     virtual void GetPoint(float s, struct VECTOR *ppos, struct VECTOR *pnormal); /* 5: EmitTargetSparkles, a point of the target at parameter s and the normal there */
 };
+
+extern "C" void *memset(void *, int, unsigned int); /* as sly2.h declares it: func_001EA9F0 has a VECTOR of its own and cannot take that header */
 
 /* A candidate of the player's target list, 0x30 bytes: the world keeps four (atgt, from 0x4680) and UpdateSwTargetList merges
    the player's new ones into them. s and dsdt are the smoothed position along the target and its rate. */
@@ -109,6 +113,8 @@ struct TGT {
     /* 0x18 */ f32 s;
     /* 0x1C */ f32 dsdt;
     /* 0x20 */ QW pos;
+
+    void Clear() { memset(this, 0, sizeof(*this)); } /* InsertTargetCandidate only (exceptions.md, 2026-12-24) */
 };
 
 /* An entry of the world's HUD blot table (0xC bytes, four of them from 0x3BA0): InitSwHudBlots fills the first word. */

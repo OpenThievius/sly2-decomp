@@ -8,6 +8,9 @@
 
 struct TN;
 
+/* a place on a spire: the triangle and the weights of the point in it (PredictSurfaceLanding, GMeasureJumpSpire, JtbsChooseJtLanding) */
+struct SPIREPOINT { f32 u, v; s32 itri; };
+
 struct SPIRE {
     u8 unknown_0x0[0xE0];
     /* 0xE0 */ s32 cvert;       /* LoadSpireFromBrx (the class's own loader): the vertex count */

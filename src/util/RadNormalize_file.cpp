@@ -392,7 +392,7 @@ struct Bracket { Point a, mid1, b, mid2, c; };
 
 typedef float (*Objective)(void *, float);
 
-extern "C" float MinimizeRange__FPFPvf_fPvffffPfT6(Objective function, void *context, float start, float step,
+extern "C" void MinimizeRange__FPFPvf_fPvffffPfT6(Objective function, void *context, float start, float step,
                                                    float low, float high, float *outX, float *outY) {
     Bracket br;
     start = Clamp(start, low, high);
@@ -444,9 +444,7 @@ extern "C" float MinimizeRange__FPFPvf_fPvffffPfT6(Objective function, void *con
         }
     }
     if (outX) *outX = br.b.x;
-    float resultY = br.b.y;
-    if (outY) *outY = resultY;
-    return resultY;
+    if (outY) *outY = br.b.y;
 }
 
 INCLUDE_ASM(0X11DCD0);

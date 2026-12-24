@@ -9,6 +9,12 @@ or conditional branch (`beq`, `bne`, `beqz`, `bnez`, `bgez`, `bgtz`, `blez`, `bl
 `.set noreorder`. A store to a symbol or a constant address keeps the assembler's `lui $at` before the
 jump and the `sw ...($at)` goes into the slot.
 
+A volatile load moves too, in one case only (ruled 2026-12-24): a load `off($reg)`, one instruction, that directly precedes a reorder-mode
+`jal` (0x242840 sceCdRead: `jal SignalSema` with `lw $a0, %lo(D_002C6768)($v0)` in its slot). A load from a bare symbol is an assembler
+macro and stays, as does a load before a return or a branch. And no volatile access, store or load, moves when the instruction before it stood
+under `.set noreorder`: that is what leaves the slot empty after the compiler's own filled jumps (0x2418D0, 0x241C98, 0x241F98, 0x2423D8,
+0x2425F0, 0x242B78). Labels and directives between the two do not lift that.
+
 Applied to the compiler's output of every `sony29` function by scripts/build/compile_unit.py; nothing else uses the text. The rule and its
 measurements are in docs/build/assembler.md ("Delay slots of the SDK range"). Written for this repository from the retail words of the
 functions it moves; the same idea is in OpenThievius/sly1-decomp's tools/volatile_slots.py and OpenRAC's rac1-decomp (THIRD_PARTY_NOTICES.md).
@@ -19,6 +25,7 @@ import re
 import sys
 
 STORE = re.compile(r'^\s*(sb|sh|sw|sd)\s+(\$\w+),\s*(\S.*?)\s*$')
+LOAD = re.compile(r'^\s*(lb|lbu|lh|lhu|lw|lwu|ld)\s+(\$\w+),\s*(\S.*\(\$\w+\))\s*$')  # one instruction: a load from a bare symbol is an assembler macro
 BASED = re.compile(r'^(.*)\((\$\w+)\)$')
 JUMP_AND_LINK = re.compile(r'^\s*jal\s+\S+\s*$')
 RETURN = re.compile(r'^\s*j\s+\$(31|ra)\s*$')
@@ -48,18 +55,29 @@ def store_with_assembler_pair(operation, register, address, jump):
 
 
 def fits_a_slot(operation_line):
-    """Whether the volatile store may be moved: it does not use the return address, which the jump overwrites."""
-    match = STORE.match(operation_line)
+    """Whether the volatile access may be moved: it does not use the return address, which the jump overwrites."""
+    match = STORE.match(operation_line) or LOAD.match(operation_line)
     based = BASED.match(match.group(3))
     return match.group(2) not in RETURN_ADDRESS and not (based and based.group(2) in RETURN_ADDRESS)
 
 
+def takes_into_its_slot(jump, operation_line):
+    """Whether `jump` takes the volatile access before it: a call takes a store or a load, a return or a conditional branch only a store."""
+    if not fits_a_slot(operation_line):
+        return False
+    if JUMP_AND_LINK.match(jump):
+        return True
+    return bool(STORE.match(operation_line) and (RETURN.match(jump) or CONDITIONAL_BRANCH.match(jump)))
+
+
 def fill(assembly):
-    """The assembly with each volatile store that directly precedes a reorder-mode `jal`, return or conditional branch moved into the slot of that jump."""
+    """The assembly with each volatile store that directly precedes a reorder-mode `jal`, return or conditional branch, and each volatile load
+    `off($reg)` that directly precedes a reorder-mode `jal`, moved into the slot of that jump; none moves after a noreorder instruction."""
     out = []
     reorder = True
     volatile = False
-    store = None  # index in `out` of the last volatile store, while only comments follow it
+    access = None  # index in `out` of the last volatile store or load, while only comments follow it
+    after_noreorder = False  # the instruction before the current one stood under `.set noreorder`: the assembler then does not swap
     for line in assembly.split('\n'):
         stripped = line.strip()
         if stripped.replace(' ', '\t') == '.set\tnoreorder':
@@ -70,19 +88,21 @@ def fill(assembly):
             volatile = True
         elif stripped.replace(' ', '\t') == '#.set\tnovolatile':
             volatile = False
-        if reorder and store is not None and (JUMP_AND_LINK.match(line) or RETURN.match(line) or CONDITIONAL_BRANCH.match(line)) and fits_a_slot(out[store]):
-            operation, register, address = STORE.match(out[store]).groups()
+        if reorder and access is not None and takes_into_its_slot(line, out[access]):
+            operation, register, address = (STORE.match(out[access]) or LOAD.match(out[access])).groups()
             based = BASED.match(address)
-            del out[store]
+            del out[access]
             out.append('\t.set\tnoreorder')
             out.extend([line, f'\t{operation}\t{register},{address}'] if based else store_with_assembler_pair(operation, register, address, line))
             out.append('\t.set\treorder')
-            store = None
+            access = None
+            after_noreorder = False
             continue
         if is_instruction(line):
-            store = len(out) if (volatile and reorder and STORE.match(line)) else None
+            access = len(out) if (volatile and reorder and not after_noreorder and (STORE.match(line) or LOAD.match(line))) else None
+            after_noreorder = not reorder
         elif stripped and not stripped.startswith('#'):
-            store = None  # a label or a directive: nothing moves across it
+            access = None  # a label or a directive: nothing moves across it
         out.append(line)
     return '\n'.join(out)
 

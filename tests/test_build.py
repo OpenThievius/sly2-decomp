@@ -850,6 +850,41 @@ class DelaySlotTests(unittest.TestCase):
         filled = delay_slots.fill('x:\n\t#.set\tvolatile\n\tsw\t$3,0x1000b000\n\t#.set\tnovolatile\n\tjal\tf\n')
         self.assertIn('\tlui\t$1,4097\n\tjal\tf\n\tsw\t$3,-20480($1)', filled)
 
+    VOLATILE_LOAD = '\t#.set\tvolatile\n\tlw\t$4,%lo(D_002C6768)($2)\n\t#.set\tnovolatile\n'
+    NOREORDER_NOP = '\t.set\tnoreorder\n\tnop\n\t.set\treorder\n'
+
+    def test_a_volatile_load_before_a_call_moves_into_its_slot(self):
+        filled = delay_slots.fill('x:\n\tsw\t$0,0($3)\n' + self.VOLATILE_LOAD + '\tjal\tSignalSema\n')
+        self.assertIn('\t.set\tnoreorder\n\tjal\tSignalSema\n\tlw\t$4,%lo(D_002C6768)($2)\n\t.set\treorder', filled)
+
+    def test_a_volatile_load_from_a_bare_symbol_stays(self):
+        text = 'x:\n' + self.VOLATILE_LOAD.replace('%lo(D_002C6768)($2)', 'D_002C6768') + '\tjal\tSignalSema\n'
+        self.assertEqual(delay_slots.fill(text), text)
+
+    def test_a_volatile_load_before_a_return_stays(self):
+        text = 'x:\n' + self.VOLATILE_LOAD + '\tj\t$31\n'
+        self.assertEqual(delay_slots.fill(text), text)
+
+    def test_a_volatile_load_before_a_conditional_branch_stays(self):
+        text = 'x:\n' + self.VOLATILE_LOAD + '\tbeqz\t$2,.L1\n'
+        self.assertEqual(delay_slots.fill(text), text)
+
+    def test_a_volatile_load_after_a_noreorder_instruction_stays(self):
+        text = self.NOREORDER_NOP + self.VOLATILE_LOAD + '\tjal\tSignalSema\n'
+        self.assertEqual(delay_slots.fill(text), text)
+
+    def test_a_label_after_a_noreorder_instruction_does_not_free_the_load(self):
+        text = self.NOREORDER_NOP + '$L3:\n' + self.VOLATILE_LOAD + '\tjal\tSignalSema\n'
+        self.assertEqual(delay_slots.fill(text), text)
+
+    def test_a_directive_after_a_noreorder_instruction_does_not_free_the_load(self):
+        text = self.NOREORDER_NOP + '\t.p2align 2\n$L3:\n' + self.VOLATILE_LOAD + '\tjal\tSignalSema\n'
+        self.assertEqual(delay_slots.fill(text), text)
+
+    def test_a_volatile_store_after_a_noreorder_instruction_stays(self):
+        text = self.NOREORDER_NOP + self.VOLATILE_STORE + '\tjal\tInitIpu\n'
+        self.assertEqual(delay_slots.fill(text), text)
+
 
 class PublishedRegressionTests(unittest.TestCase):
     """scripts/matching/export_nonmatching.py published_regressions: a published near miss that got worse or vanished is named."""

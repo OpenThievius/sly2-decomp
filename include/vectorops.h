@@ -18,14 +18,6 @@ static inline VectorHolder HolderOf(QW quad)
     return holder;
 }
 
-/* a quadword as a class with a converting constructor, passed by value: GCC loads the quadword into a general register and moves it to a VU
-   register itself. GoalFollowCrv_Steer and ProjectLeafTransform only (ruled 2026-12-23); VectorFromQuad stays the default elsewhere */
-struct VECTORVALUE {
-    QW m_q;
-    VECTORVALUE(QW quad) { m_q = quad; }
-};
-static inline QW QuadOf(VECTORVALUE value) { return value.m_q; }
-
 /* first + second; the operands are read where they live */
 static inline VectorHolder SumHolder(const QW &first, const QW &second)
 {
@@ -100,6 +92,17 @@ static inline VectorHolder Length(VectorHolder value) { return Root(Dot(value, v
 
 /* the unit vector along `value`, with no guard against a zero length */
 static inline VectorHolder UnitHolder(VectorHolder value) { return Over(value, Length(value)); }
+
+/* scales `vector` to unit length into *presult, or stores `fallback` when it is shorter than 0.0001; returns the length it had */
+static inline float NormalizeHolder(VectorHolder vector, QW *presult, const QW &fallback)
+{
+    VectorHolder length = Length(vector);
+    if (LaneXMoved(length.m_q) < 0.0001f)
+        *presult = fallback;
+    else
+        *presult = Over(vector, length).m_q;
+    return LaneXMoved(length.m_q);
+}
 
 /* the unit vector along `vector`, or `fallback` when it is shorter than 0.0001 */
 static inline QW UnitVectorOr(QW vector, QW fallback)

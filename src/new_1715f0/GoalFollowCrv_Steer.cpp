@@ -128,18 +128,6 @@ static inline VectorHolder NormalizeOr(QW v, VectorHolder fallback)
     return unit;
 }
 
-/* Scales `*pvec` to unit length in place, or sets it to `fallback` when it is too short to have a direction; returns the length it had */
-static inline float NormalizeInPlace(QW *pvec, const QW &fallback)
-{
-    QW v = QuadOf(*pvec);
-    QW magnitude = SqrtX(SquaredLength(v));
-    if (LaneXMoved(magnitude) < 0.0001f)
-        *pvec = fallback;
-    else
-        *pvec = ScaleByReciprocalX(v, magnitude);
-    return LaneXMoved(magnitude);
-}
-
 /* the same with the vector read straight into a VU register, as retail does for the push out of the pathzone's walls */
 static inline float NormalizeOrFallback(QW *pvec, const QW &fallback)
 {
@@ -250,7 +238,7 @@ extern "C" void GoalFollowCrv_Steer(GOALFOLLOWCRVSTEER *self)
             QW deltaAhead = Flatten(VectorSub(self->posGoal, posAhead));
             VECTORQW away;
             ClosestPointOnSegment(g_2a2dd0, deltaFlat, deltaAhead, &away.q, 0, 0);
-            float gap = NormalizeInPlace(&away.q, g_2a2da0.m_q);
+            float gap = NormalizeHolder(HolderOf(away.q), &away.q, g_2a2da0.m_q);
             gap = GMax(0.0f, gap - pentry->field_0x8 - plinkSelf->field_0x8);
             float share = pentry->field_0xC / (pentry->field_0xC + plinkSelf->field_0xC);
             float turn;

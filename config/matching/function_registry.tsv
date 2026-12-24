@@ -3032,7 +3032,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x185CE0	PostSpireLoad	56	matched	binoc/PostSpireLoad.c	0				same	game
 0x185D18	PredictSurfaceLanding	276	matched	binoc-joy/PredictSurfaceLanding.cpp	0		vu		same	game
 0x185E30	func_00185E30	16	matched	binoc-joy/binoc_joy_185e30.cpp	0				gap	game
-0x185E40	UpdateJtSurfaceWalk	1656	wall	binoc-joy/UpdateJtSurfaceWalk.cpp	6		vu	soft/tie		game
+0x185E40	UpdateJtSurfaceWalk	1652	matched	binoc-joy/binoc_joy_185e30.cpp	0		vu		same	game
 0x1864B8	StaticInitSlotheaps_1864b8	308	matched	binoc-joy/binoc_joy_185e30.cpp	0				same	game
 0x1865F0	StaticInitSlotheaps_1864b8_thunk	32	matched	binoc-joy/binoc_joy_185e30.cpp	0				same	game
 0x186610	func_00186610	48	matched	binoc-joy/binoc_joy_186610.cpp	0				identical	game
@@ -3158,7 +3158,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1944C8	PasegAttachBase	140	matched	new_1942f0/PasegAttachBase.cpp	0				identical	game
 0x194558	FAttachAllowsGadget	228	matched	new_1942f0/FAttachAllowsGadget.cpp	0				same	game
 0x194640	func_00194640	68	matched	new_1942f0/fun_00194640.cpp	0				identical	game
-0x194688	InsertTargetCandidate	952	wall	new_1942f0/InsertTargetCandidate.cpp	82		vu	soft/tie		game
+0x194688	InsertTargetCandidate	952	matched	new_1942f0/InsertTargetCandidate.cpp	0		vu		same	game
 0x194A40	BuildJtTargetList	1284	matched	new_1942f0/BuildJtTargetList.cpp	0		vu		same	game
 0x194F48	func_00194F48	36	matched	unsorted/unsorted_194f48.cpp	0				identical	game
 0x194F70	UpdateSwTargetList	1012	matched	unsorted/unsorted_194f48.cpp	0				same	game
@@ -3199,7 +3199,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x19AE00	FFindJtObstruction	644	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0		vu		same	game
 0x19B088	GAdjustJtLandingScore	32	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0				same	game
 0x19B0A8	func_0019B0A8	104	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0				identical	game
-0x19B110	JtbsChooseJtLanding	4592	wall	stephide_19a4a0/JtbsChooseJtLanding.cpp	2		vu	soft/tie		game
+0x19B110	JtbsChooseJtLanding	4588	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0		vu		same	game
 0x19C300	MeasureJtJumpToTargetAtTime	904	wall	stephide_19a4a0/MeasureJtJumpToTargetAtTime.cpp	11		vu	soft/tie		game
 0x19C688	bevy_player_p14_jts8_enter	416	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0				same	game
 0x19C828	bevy_player_19c828	68	matched	new_1942f0/StartJmpDirectionAseg_file.cpp	0				same	game
@@ -3963,7 +3963,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1C5098	func_001C5098	172	matched	new_1c3df8/fun_001c5098.cpp	0				identical	game
 0x1C5148	ProjectDprizeTransform	1060	matched	new_1c3df8/ProjectDprizeTransform.cpp	0		vu		same	game
 0x1C5570	FFilterDprizeObjects	108	matched	new_1c3df8/FFilterDprizeObjects.cpp	0				identical	game
-0x1C55E0	CheckDprizeBounce	1344	wall	new_1c3df8/CheckDprizeBounce.cpp	9		vu	soft/helper		game
+0x1C55E0	CheckDprizeBounce	1344	matched	new_1c3df8/CheckDprizeBounce.cpp	0		vu		same	game
 0x1C5B20	func_001C5B20	500	matched	new_1c3df8/fun_001c5b20.cpp	0		vu		same	game
 0x1C5D18	CheckDprizeCollect	216	matched	new_1c3df8/CheckDprizeCollect.cpp	0				same	game
 0x1C5DF0	FAbsorbDprizeWkr	84	matched	new_1c3df8/FAbsorbDprizeWkr.cpp	0				identical	game
@@ -4176,7 +4176,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1D1370	InitVehicle	156	matched	rip-rumble/InitVehicle.cpp	0				same	engine
 0x1D1410	CloneVehicle	176	matched	rip-rumble/CloneVehicle.cpp	0				same	engine
 0x1D14C0	func_001D14C0	84	matched	rip-rumble/fun_001d14c0.c	0				same	engine
-0x1D1518	PostVehicleLoad	1016	wall	rip-rumble/PostVehicleLoad.cpp	75		vu	soft/helper		engine
+0x1D1518	PostVehicleLoad	1012	matched	rip-rumble/PostVehicleLoad.cpp	0		vu		same	engine
 0x1D1910	func_001D1910	44	matched	rip-rumble/fun_001d1910.c	0				same	engine
 0x1D1940	OnVehicleActive	100	matched	rip-rumble/OnVehicleActive.c	0				same	engine
 0x1D19A8	UpdateVehicle	1960	matched	rip-rumble/UpdateVehicle.cpp	0		vu		same	engine
@@ -5115,7 +5115,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2022A0	ClearReconVisibility	52	matched	sprbuf-stepguard/ClearReconVisibility.cpp	0				identical	engine
 0x2022D8	bevy_ui_binoc_recon_2022d8	116	matched	sprbuf-stepguard/bevy_ui_binoc_recon_2022d8.cpp	0				identical	engine
 0x202350	func_00202350	40	matched	unsorted/fun_00202350.cpp	0				identical	engine
-0x202378	ProbeReconTargetVisibility	456	wall	sprbuf-stepguard/ProbeReconTargetVisibility.cpp	3		vu	soft/tie		engine
+0x202378	ProbeReconTargetVisibility	456	matched	sprbuf-stepguard/ProbeReconTargetVisibility.cpp	0		vu		same	engine
 0x202540	PickReconTarget	436	matched	sprbuf-stepguard/PickReconTarget.cpp	0		vu		same	engine
 0x2026F8	func_002026F8	56	matched	sprbuf-stepguard/fun_002026f8.cpp	0				same	engine
 0x202730	func_00202730	56	matched	sprbuf-stepguard/fun_00202730.cpp	0				same	engine
@@ -6419,7 +6419,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2423D8	sceCdDiskReady	536	matched	sdk/sceCdDiskReady.cpp	0				same	platform
 0x2425F0	func_002425F0	544	matched	sdk/fun_002425f0.cpp	0				same	platform
 0x242810	sceCdGetReadPos	48	matched	sdk/sceCdGetReadPos.c	0				same	platform
-0x242840	sceCdRead	480	wall	sdk/sceCdRead.c	5			soft/toolchain		platform
+0x242840	sceCdRead	480	matched	sdk/sceCdRead.c	0				same	platform
 0x242A20	sceCdGetDiskType	152	matched	sdk/sceCdGetDiskType.c	0				same	platform
 0x242AB8	func_00242AB8	36	matched	sdk/fun_00242ab8.cpp	0				same	platform
 0x242AE0	sceCdGetError	152	matched	sdk/sceCdGetError.c	0				same	platform
