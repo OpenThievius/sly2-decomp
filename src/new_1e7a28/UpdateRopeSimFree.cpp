@@ -68,7 +68,7 @@ static inline VectorHolder Rooted(const QW &value)
 }
 
 
-static inline float Share(float share, const CLOCK &clock) { return share * clock.dt; }
+static inline float Share(float share) { return share * g_2dded0.dt; }
 
 static inline float GMax(float a, float b) { return a >? b; }
 
@@ -84,7 +84,7 @@ static inline VectorHolder Interpolate(const QW &first, const QW &second, float 
     VectorHolder from;
     from.m_q = first;
     VectorHolder scaleSecond = VectorHolderFromFloat(u);
-    return HolderOf(Blended(scaleFirst.m_q, from.m_q, scaleSecond.m_q, second).m_q);
+    return Blended(scaleFirst.m_q, from.m_q, scaleSecond.m_q, second);
 }
 
 static inline void SetInterpolated(QW *presult, const QW &first, QW second, float u)
@@ -101,11 +101,13 @@ static inline VectorHolder AddScaled(const QW &base, const QW &direction, float 
 }
 
 /* a position after dt, its velocity going from velFirst to velSecond */
-static inline VectorHolder Advance(const QW &pos, const QW &velFirst, QW velSecond, float dt)
+static inline VectorHolder Advance(const QW &pos, const QW &velFirst, const QW &velSecond, float dt)
 {
     VectorHolder from = HolderOf(pos);
-    VectorHolder half = VectorHolderFromFloat(dt * 0.5f);
-    return HolderOf(PlusTwoScaled(from.m_q, velFirst, half.m_q, velSecond, half.m_q).m_q);
+    VectorHolder scaleFirst = VectorHolderFromFloat(dt * 0.5f);
+    QW valueFirst = velFirst; /* read before the second scale is built */
+    VectorHolder scaleSecond = VectorHolderFromFloat(dt * 0.5f);
+    return PlusTwoScaled(from.m_q, valueFirst, scaleFirst.m_q, velSecond, scaleSecond.m_q);
 }
 
 /* adds one stage to the frame's result and keeps its acceleration for the next stage */
@@ -209,7 +211,7 @@ void UpdateRopeSimFree(ROPESIM *prope)
     CopyAb__FPvT0Ui(avelNext, prope->avel, ccv * sizeof(QW));
     for (int istage = 0; istage < 4; istage++) {
         float u = D_002C3658[istage];
-        float dt = Share(u, g_2dded0);
+        float dt = Share(u);
         SetInterpolated(&aposStage[0], prope->apos[0], posFirst, u);
         SetInterpolated(&avelStage[0], prope->avel[0], velFirst, u);
         SetInterpolated(&aposStage[ccv - 1], prope->apos[ccv - 1], posLast, u);
@@ -239,10 +241,11 @@ void UpdateRopeSimFree(ROPESIM *prope)
                 velPrev.q = DifferenceAlong(avelStage[icv - 1], avelStage[icv], dirPrev.q).m_q;
                 velNext.q = DifferenceAlong(avelStage[icv + 1], avelStage[icv], dirNext.q).m_q;
                 VectorHolder scaleSpring = VectorHolderFromFloat(prope->stretchSpring * (lengthPrev - restPrev));
-                VectorHolder scaleDamping = VectorHolderFromMemory(prope->stretchDamping);
+                VectorHolder scaleDamping = VectorHolderFromValue(prope->stretchDamping);
                 accel.m_q = PlusTwoScaled(accelFree.m_q, dirPrev.q, scaleSpring.m_q, velPrev.q, scaleDamping.m_q).m_q;
                 VectorHolder scaleSpringNext = VectorHolderFromFloat(prope->stretchSpring * (lengthNext - restNext));
-                accel.m_q = PlusTwoScaled(accel.m_q, dirNext.q, scaleSpringNext.m_q, velNext.q, scaleDamping.m_q).m_q;
+                VectorHolder scaleDampingNext = VectorHolderFromValue(prope->stretchDamping);
+                accel.m_q = PlusTwoScaled(accel.m_q, dirNext.q, scaleSpringNext.m_q, velNext.q, scaleDampingNext.m_q).m_q;
             }
             if (prope->bendSpring != 0.0f || prope->bendDamping != 0.0f) {
                 VU_VECTOR posGoal, velGoal, dir, velAlong;
@@ -269,7 +272,7 @@ void UpdateRopeSimFree(ROPESIM *prope)
                 VectorHolder scaleDamping = VectorHolderFromMemory(prope->shapeDamping);
                 accel.m_q = PlusTwoScaled(accel.m_q, dir.q, scaleSpring.m_q, velAlong.q, scaleDamping.m_q).m_q;
             }
-            float dtStage = Share(D_002C3668[istage], g_2dded0);
+            float dtStage = Share(D_002C3668[istage]);
             AddStage(&aposNext[icv], &avelNext[icv], &aaccel[icv], prope->avel[icv], avelStage[icv], accel.m_q, dtStage);
         }
     }
@@ -316,8 +319,10 @@ void UpdateRopeSimFree(ROPESIM *prope)
     }
     {
         MATRIX4 matInverse = InvertMatrix4Affine((const MATRIX4 *)prope->pcrv->PmatWorld());
-        for (icv = 0; icv < ccv; icv++)
-            prope->pcrv->apos[icv] = TransformByMatrix(prope->apos[icv], &matInverse);
+        for (icv = 0; icv < ccv; icv++) {
+            CRV *pcrv = prope->pcrv;
+            pcrv->apos[icv] = TransformByMatrix(prope->apos[icv], &matInverse);
+        }
     }
     if (prope->mode != 3) {
         prope->pcrv->as[0] = 0.0f;

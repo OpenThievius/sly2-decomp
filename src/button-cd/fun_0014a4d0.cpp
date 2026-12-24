@@ -12,6 +12,7 @@
 #include "clock.h"
 #include "lm.h"
 #include "vu0inline.h"
+#include "vectorops.h"
 #include "ps2inline.h"
 
 /* the target object (class 0x12: InitTarget sets the kinds of attack it takes, src/break-text/InitTarget_file.cpp) */
@@ -40,18 +41,17 @@ QW SetVectorCylind__FP6VECTORfff(float, float, float);
 float RadBetweenVectors__FP6VECTORN20(QW, QW, QW *);
 float atan2f(float, float);
 extern SW B_003DD490;
-extern STGSWITCH *B_003E1450;
+#ifdef __mips__
+extern DL B_003E1450; /* the list at SW+0x3FC0, read on its own by retail */
+#else
+#define B_003E1450 (B_003DD490.field_0x3FC0)
+#endif
 extern float g_2bd460;
 extern LM g_2bd468;
 extern float g_2bd470;
 extern float g_2bd474;
 extern float g_2bd478;
 extern float g_2bd47c;
-}
-
-static inline QW NormalizeVector(QW v)
-{
-    return ScaleByReciprocalX(v, SqrtX(SquaredLength(v)));
 }
 
 static inline VectorHolder Sum(QW first, QW second)
@@ -98,7 +98,7 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
         return;
     }
     {
-        STGSWITCH *pstg = B_003E1450;
+        STGSWITCH *pstg = (STGSWITCH *)B_003E1450.head;
         if (pstg != 0) {
             float sFocus = LaneX(SqrtX(SquaredLengthXy(dpos)));
             do {
@@ -153,7 +153,7 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
             QW pos = PosLoWorld(pfocus);
             posAim = VectorAdd(pos, SetVectorCylind__FP6VECTORfff(GRandInRange(rad - 1.5707964f, rad + 1.5707964f), g_2bd470, g_2bd474));
         } else {
-            posAim = ScaleAddX(posFocus.m_q, NormalizeVector(velocity), VectorHolderFromFloat(-g_2bd470).m_q);
+            posAim = ScaleAddX(posFocus.m_q, UnitHolder(HolderOf(velocity)).m_q, VectorHolderFromFloat(-g_2bd470).m_q);
         }
     }
 aim:

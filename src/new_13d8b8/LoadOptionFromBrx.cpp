@@ -1,9 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "bis.h"
+#include "dcb.h"
 #include "alloc.h"
 #include "lo.h"
 #include "ps2inline.h"
+#include "vu0inline.h"
 
+struct SW;
 /* a 3-row matrix held as quadwords: copied with lq/sq */
 struct MATRIX3Q { QW row[3]; };
 /* CRef as in include/cref.h, but its default constructor sets the tag to TAGK_Nil: retail's array loops store -1 */
@@ -41,9 +45,7 @@ struct EOPID {
     /* 0x20 */ PMFGET pmfGet;
 };
 
-struct OPTSET { int oid; int ib; };
 struct OPTCALL { int oid; PMFINT pmf; };
-struct PDCB { void (*pfn)(BASIC *, void *); void *pv; };
 
 class CStackFrame {
 public:
@@ -60,22 +62,30 @@ void FilterColorRgba8_1ed278(void *prgba);
 void *PvAllocSwClearImpl__Fi(ALLOCREQ *preq);
 void *PvAllocStackClearImpl__Fi(ALLOCREQ *preq);
 void CBinaryInputStream_Read_thunk(CBinaryInputStream *pbis, int cb, void *pv);
-void *func_00210120(void *pslotheap);
-PDCB *func_001A5D58(BASIC *pbasic);
-void DcbSetOptionPlo(BASIC *pbasic, void *pv);
-void DcbCallOptionPlo(BASIC *pbasic, void *pv);
-extern char B_003DD490[];
+OPTSET *func_00210120(SW *psw);
+DCB *func_001A5D58(LO *plo);
+void DcbSetOptionPlo(LO *plo, void *pv);
+void DcbCallOptionPlo(LO *plo, void *pv);
+extern SW B_003DD490;
 }
 
-/* sets the request's alignment through the pointer the allocator is then given (as in LoadTaskFromBrx) */
-static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
+static inline void *PvAllocSwClear(int cb, int cbAlign = 0x10)
 {
-    preq->cbAlign = 0x10;
-    return preq;
+    ALLOCREQ req;
+    req.cb = cb;
+    req.cbAlign = cbAlign;
+    return PvAllocSwClearImpl__Fi(&req);
 }
-
-void LoadOptionFromBrx(BASIC *pbasic, EOPID *peopid, unsigned int grfopt, CBinaryInputStream *pbis)
+static inline void *PvAllocStackClear(int cb, int cbAlign = 0x10)
 {
+    ALLOCREQ req;
+    req.cb = cb;
+    req.cbAlign = cbAlign;
+    return PvAllocStackClearImpl__Fi(&req);
+}
+void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, CBinaryInputStream *pbis)
+{
+    LO *plo = (LO *)pbasic;
     if (grfopt & 0x401) {
         CRef aref[32];
         int cref = peopid->cArg;
@@ -85,12 +95,12 @@ void LoadOptionFromBrx(BASIC *pbasic, EOPID *peopid, unsigned int grfopt, CBinar
                 CRef arefList[16];
                 int aotyp[16];
                 void *apv[16];
-                int otypList = otyp & ~0x8000;
+                otyp &= ~0x8000;
                 int cpv = pbis->U8Read();
                 for (int ipv = 0; ipv < cpv; ipv++) {
-                    arefList[ipv] = LoadRefFromBrx(otypList, pbis);
+                    arefList[ipv] = LoadRefFromBrx(otyp, pbis);
                     apv[ipv] = &arefList[ipv].m_tag;
-                    aotyp[ipv] = otypList;
+                    aotyp[ipv] = otyp;
                 }
                 aref[iref] = RefSetArgListFromPvs(cpv, aotyp, apv);
             } else {
@@ -156,12 +166,9 @@ void LoadOptionFromBrx(BASIC *pbasic, EOPID *peopid, unsigned int grfopt, CBinar
         }
         case 22: {
             ARYS16 *pary = (ARYS16 *)pv;
-            ALLOCREQ req;
             int c = pbis->U16Read();
             pary->c = c;
-            req.cb = c * 2;
-            req.cbAlign = 0x10;
-            pary->pv = PvAllocSwClearImpl__Fi(&req);
+            pary->pv = PvAllocSwClear(c * 2);
             CBinaryInputStream_Read_thunk(pbis, pary->c * 2, pary->pv);
             break;
         }
@@ -184,17 +191,17 @@ void LoadOptionFromBrx(BASIC *pbasic, EOPID *peopid, unsigned int grfopt, CBinar
             case 2:
                 if (grfopt & 0x80) {
                     int oid = pbis->S32Read();
-                    OPTSET *poptset = (OPTSET *)func_00210120(B_003DD490);
+                    OPTSET *poptset = func_00210120(&B_003DD490);
                     poptset->oid = oid;
                     poptset->ib = (char *)pv - (char *)pbasic;
-                    PDCB *pdcb = func_001A5D58(pbasic);
+                    DCB *pdcb = func_001A5D58(plo);
                     pdcb->pv = poptset;
                     pdcb->pfn = DcbSetOptionPlo;
                 } else {
                     OPTSET optset;
                     optset.oid = pbis->S32Read();
                     optset.ib = peopid->ibSet;
-                    DcbSetOptionPlo(pbasic, &optset);
+                    DcbSetOptionPlo(plo, &optset);
                 }
                 break;
             }
@@ -283,11 +290,9 @@ void LoadOptionFromBrx(BASIC *pbasic, EOPID *peopid, unsigned int grfopt, CBinar
             float z = pbis->F32Read();
             float w = pbis->F32Read();
             VECTOR vec;
-            vec.x = x;
-            vec.y = y;
-            vec.z = z;
-            vec.w = w;
-            (pbasicSet->*(PMFVECTOR)pmf)(*(QW *)&vec);
+            QW qw = VectorFromFloats4(x, y, z, w);
+            *(QW *)&vec = qw;
+            (pbasicSet->*(PMFVECTOR)pmf)(qw);
             break;
         }
         case 13: {
@@ -312,11 +317,9 @@ void LoadOptionFromBrx(BASIC *pbasic, EOPID *peopid, unsigned int grfopt, CBinar
         case 22: {
             CStackFrame frame;
             ARYS16 ary;
-            ALLOCREQ req;
             int c = pbis->U16Read();
             ary.c = c;
-            req.cb = c * 2;
-            ary.pv = PvAllocStackClearImpl__Fi(Aligned(&req));
+            ary.pv = PvAllocStackClear(c * 2);
             CBinaryInputStream_Read_thunk(pbis, ary.c * 2, ary.pv);
             (pbasicSet->*(PMFPV)pmf)(&ary);
             break;
@@ -340,17 +343,17 @@ void LoadOptionFromBrx(BASIC *pbasic, EOPID *peopid, unsigned int grfopt, CBinar
             case 2:
                 if (grfopt & 0x100) {
                     int oid = pbis->S32Read();
-                    OPTCALL *poptcall = (OPTCALL *)func_00210120(B_003DD490);
-                    poptcall->pmf = peopid->pmfSetAlt;
+                    OPTCALL *poptcall = (OPTCALL *)func_00210120(&B_003DD490);
                     poptcall->oid = oid;
-                    PDCB *pdcb = func_001A5D58(pbasic);
+                    poptcall->pmf = peopid->pmfSetAlt;
+                    DCB *pdcb = func_001A5D58(plo);
                     pdcb->pfn = DcbCallOptionPlo;
                     pdcb->pv = poptcall;
                 } else {
                     OPTCALL optcall;
                     optcall.oid = pbis->S32Read();
                     optcall.pmf = peopid->pmfSet;
-                    DcbCallOptionPlo(pbasic, &optcall);
+                    DcbCallOptionPlo(plo, &optcall);
                 }
                 break;
             }

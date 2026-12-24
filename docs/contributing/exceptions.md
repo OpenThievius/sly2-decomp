@@ -101,6 +101,9 @@ Still open: 11 matched sources use `volatile` on ordinary data (`record.py` flag
 | **`TGT::Clear`, a `memset` of the whole object as a member** (`include/sw.h`) | Theo, 2026-12-24; reverses the refusal of 2026-12-23 of a `memset` helper, for a member of the type it clears only. A free `ClearAb` stays refused. The evidence is this one function: `0x194688` needs it and no other source does. | 2026-12-24 | `194688` |
 | **An allocation-request pointer local** (`ALLOCREQ *preq = &req; preq->cbAlign = n; PvAllocStackImpl(preq);`) | The idiom of `LoadCoinFromBrx`; the only form that gives retail's store through the returned pointer. | 2026-11-03 | `1B2AA0`, `LoadCoinFromBrx` |
 | **A volatile access to a hardware register** (address from `0x10000000`) | Hardware registers are volatile in the original; `record.py` allows that range. | 2026-10 | `16F868`, `167F78` |
+| **`VectorFromFloats4`** (`include/ps2inline.h`: four floats into a quadword, seven instructions) | Theo, 2026-12-24. The four-lane twin of `VectorFromFloats3`. The full sequence occurs in one function; split into two helpers it scores 10. | 2026-12-24 | `13E818` |
+| **A one-element array for a pointer filled by a stack allocation** (`BSP *apbsp[1];`) | Theo, 2026-12-24. Plausible source; a scalar local scores 5. Ruled for this function only. | 2026-12-24 | `1CE2E8` |
+| **Frameless MMI leaves of game code written with the shared lane helpers** (`LaneYInGeneralRegister`, `LaneZInGeneralRegister`, `LaneX`) | Theo, 2026-12-24. Five score 0 with existing helpers, so frameless MMI is not by itself evidence of hand-written code. | 2026-12-24 | `173588`, `1BC208`, `1BC278`, `259DA8`, `259DC0` |
 
 ## Frames (Theo, 2026-12-11)
 

@@ -600,3 +600,14 @@ suffixes each:
 The one sensitive function, `UpdateVehicle` (0x1D19A8), got 1,800 random spellings over its symbols: each
 scored 10 (as now) or 26. Do not try renames on a tie wall.
 
+
+## Wave R1 (2026-12-24)
+
+Each was measured on one function; treat as a lead until a second one confirms it.
+
+- **Address members typed as pointers, not integers.** Integer stores then stop depending on them and sched2 orders the address loads like retail (0x236A60: 0 with `void *`, 28 with `s32`).
+- **`T *const` on a pointer parameter that is spilled.** Reloads move past stores or are reused (0x13E818: 33 to 0, type and mangled name unchanged).
+- **Write the result to its destination, then update it in place** (`out->q = Blend(...); out->q = VectorScaleX(out->q, s);`): changes which stack stores sink (0x117308: 4 to 0).
+- **A wrong reload register can be caused far away.** Reload rotates one set of spill registers across the function; look for another expression that needs one more reload (0x14A4D0: 6 to 0).
+- **Ties made by instructions that later vanish.** Lives come from flow, and spill-slot order follows the GCSE hash bucket count, both set by the instruction count before GCSE (0x1E8378: 33 to 0).
+- **Inline asm in a loop condition blocks loop rotation** (`duplicate_loop_exit_test`, source:recon-compiler jump.c): write `if (!test) do ... while (!test);` (strncmp, not yet matched).

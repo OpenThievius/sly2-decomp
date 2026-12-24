@@ -207,6 +207,30 @@ def whole_part(function):
     run([BINUTILS + '-objcopy', '--redefine-syms', cut + '.syms', cut, renamed_path])
     return renamed_path
 
+def align_sizes(path, unit):
+    """Gives each matched function of the base object the size its target has, where the two differ only by zero words (`nop` padding the
+    assembler counted on one side only). Without this objdiff scores a function the byte gate proved below 100%. A difference that holds
+    anything but zeros is left alone."""
+    wanted = {function['name']: manifest_size[function['address']] for function in units[unit] if function['address'] in manifest_size}
+    patches = []
+    with open(path, 'rb') as handle:
+        elf = ELFFile(handle)
+        table = elf.get_section_by_name('.symtab')
+        for index, symbol in enumerate(table.iter_symbols()):
+            size = wanted.get(symbol.name)
+            if size is None or symbol['st_info']['type'] != 'STT_FUNC' or not isinstance(symbol['st_shndx'], int) or symbol['st_size'] == size:
+                continue
+            data = elf.get_section(symbol['st_shndx']).data()
+            low, high = sorted((symbol['st_size'], size))
+            extra = data[symbol['st_value'] + low:symbol['st_value'] + high]
+            if len(extra) == high - low and not any(extra):
+                patches.append((table['sh_offset'] + index * table['sh_entsize'] + 8, size))  # Elf32_Sym.st_size
+    with open(path, 'r+b') as handle:
+        for offset, size in patches:
+            handle.seek(offset)
+            handle.write(size.to_bytes(4, 'little'))
+
+
 def build_base(unit):
     destination = os.path.join(BASE, unit + '.o')
     os.makedirs(os.path.dirname(destination), exist_ok=True)
@@ -249,6 +273,7 @@ def build_base(unit):
         renamed.append(renamed_path)
     if renamed:
         run([BINUTILS + '-ld', '-EL', '-r', '--no-warn-mismatch', '-o', destination, *renamed])
+        align_sizes(destination, unit)
     else:
         run(f'printf \'.section .text, "ax"\\n\' | {BINUTILS}-as -EL -march=r5900 -o {destination} -'.split() if False else ['sh', '-c', f'printf \'.section .text, "ax"\\n\' | {BINUTILS}-as -EL -march=r5900 -o {destination} -'])
     stamp(destination, key)

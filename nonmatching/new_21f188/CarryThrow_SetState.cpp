@@ -137,10 +137,7 @@ extern "C" void CarryThrow_SetState(CARRYTHROWSTATE *pcarry, int state)
     case -1: {
         SO *pso = pcarry->pso;
         if (pso == g_2dd5bc && ((BENTLEY *)pso)->field_0x1800 == 0) {
-            VectorHolder scaleDirection = VectorHolderMoveFloat(400.0f);
-            QW posBentley = PosLoWorld(pso);
-            QW direction = NormalizeOrFallback(RemoveComponent(VectorSub(posBentley, PosLoWorld(pcarry->pjtOwner)), g_2a2dc0), g_2a2da0);
-            QW target = BlendX(scaleDirection.m_q, direction, VectorHolderFromFloat(600.0f).m_q, g_2a2dc0);
+            QW target = BlendX(VectorHolderMoveFloat(400.0f).m_q, NormalizeOrFallback(RemoveComponent(VectorSub(PosLoWorld(pso), PosLoWorld(pcarry->pjtOwner)), g_2a2dc0), g_2a2da0), VectorHolderFromFloat(600.0f).m_q, g_2a2dc0);
             func_00136530(g_2dd5bc, 1);
             g_2dd5bc->Slot35(target);
         } else {

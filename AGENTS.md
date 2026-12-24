@@ -71,7 +71,8 @@ a port is **additive** (headers, typedefs, asserts, metadata, notes) and never c
 - **Permanent blockers stay assembly.** Remnants, hand-written code and frameless system or MMI functions (`config/us/blockers.tsv`,
   `make blockers`) are left out of the work queues and never matched with asm. Any other function that holds VU0, MMI or system instructions
   and has the compiler's frame (whatever their share), and any frameless VU0 leaf, is not a blocker but inline kind: compiled C with the
-  shared helpers, counted as to-do (ruled 2026-12-22, sly1-decomp's rule). The classification: [docs/build/vu0-mmi.md](docs/build/vu0-mmi.md).
+  shared helpers, counted as to-do (ruled 2026-12-22, sly1-decomp's rule). A frameless MMI function may be attempted with the shared helpers
+  and counts as inline kind once matched (ruled 2026-12-24). The classification: [docs/build/vu0-mmi.md](docs/build/vu0-mmi.md).
 - **Never attempt a walled function without an unlocking finding.** Before queueing, claiming or compiling, run
   `python3 scripts/matching/status.py show 0xADDR`. A row in `config/matching/function_status.tsv` gets no wave, worker or compile until a
   *finding* meets its `unlock` column: a lever measured against a control, or a toolchain change measured on two functions. Another wording
