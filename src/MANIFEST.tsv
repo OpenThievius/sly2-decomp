@@ -5534,6 +5534,7 @@ address	name	size	file	whole_file	symbol	layer
 0X21F388	CarryThrow_EnsureBlends	140	new_21f188/CarryThrow_EnsureBlends.cpp			engine
 0X21F418	CarryThrow_Update	1788	new_21f188/CarryThrow_Update.cpp			engine
 0X21FB18	func_0021FB18	84	new_21f188/fun_0021fb18.cpp			engine
+0X21FB70	CarryThrow_UpdateArc	2068	new_21f188/CarryThrow_UpdateArc.cpp			engine
 0X220388	func_00220388	272	new_21f188/fun_00220388.cpp			engine
 0X220498	func_00220498	108	new_21f188/new_21f188_220498.cpp	new_21f188/new_21f188_220498.cpp	func_00220498	engine
 0X220508	func_00220508	160	new_21f188/new_21f188_220498.cpp	new_21f188/new_21f188_220498.cpp	func_00220508	engine

@@ -5534,6 +5534,7 @@ us_address	name	other_address	pair	score	addresses
 0x21F388	CarryThrow_EnsureBlends	0X21FBA8	identical	0	ok
 0x21F418	CarryThrow_Update	0X21FC38	same	0	ok
 0x21FB18	func_0021FB18	0X220338	same	0	ok
+0x21FB70	CarryThrow_UpdateArc	0X220390	same	0	ok
 0x220388	func_00220388	0X220BA8	same	0	ok
 0x220498	func_00220498	0X220CB8	same	0	ok
 0x220508	func_00220508	0X220D28	same	0	ok

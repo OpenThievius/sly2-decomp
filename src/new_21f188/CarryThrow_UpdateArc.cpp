@@ -11,6 +11,7 @@
 #include "phys.h"
 #include "sw.h"
 #include "vu0inline.h"
+#include "vectorops.h"
 #include "ps2inline.h"
 
 extern "C" {
@@ -18,8 +19,6 @@ QW ConvertAloPos(void *, void *, QW);
 QW PosLoWorld(void *);
 QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW, QW, float, QW);
 int FGadgetAcquired(int);
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);
 int func_0021FB18(OXA *, GEOM *);
 int PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, LSG *);
@@ -38,10 +37,12 @@ extern float D_002C4104;
 extern QW g_2a2dc0;
 }
 extern SW B_003DD490;
-struct SFRAME {
-    void *pvMark;
-    SFRAME() { CStackFrame_Construct(this); }
-    ~SFRAME() { CStackFrame_Destructor(this, 2); }
+/* the allocator stack's frame: what PvAllocStack takes in its scope is released when it is destroyed */
+class CStackFrame {
+public:
+    CStackFrame();
+    ~CStackFrame();
+    void *m_pvPrev;
 };
 
 /* CARRYTHROW with the word that follows the fields carrythrow.h declares */
@@ -87,7 +88,7 @@ static inline float EvaluateClq(const CLQ *pclq, float g)
 /* the distance between two points */
 static inline float SDistance(QW posA, QW posB)
 {
-    return LaneX(SqrtX(SquaredLength(VectorSub(posA, posB))));
+    return LaneX(Length(DifferenceHolder(posA, posB)).m_q);
 }
 
 /* the position at time t of a throw from pos */
@@ -110,7 +111,7 @@ extern "C" void CarryThrow_UpdateArc(CARRYTHROWARC *pcarry, int fLimitRate)
     QW posApex = PosBallistic(posLaunch, gravity, velocity, GMax(-zVelocity / LaneZInGeneralRegister(gravity), 0.0f));
     float dtArc = FGadgetAcquired(0x24) ? D_002C40E4 * pcarry->field_0x24 : pcarry->field_0x24;
     QW posEnd = PosBallistic(posLaunch, gravity, velocity, dtArc);
-    SFRAME frame;
+    CStackFrame frame;
     int cpso;
     int papso;
     QW posMin = VectorMiniXyz(posApex, posEnd);
