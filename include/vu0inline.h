@@ -549,6 +549,31 @@ static inline QW BlendThreeX(QW sa, QW a, QW sb, QW b, QW sc, QW c)
     return sum;
 }
 
+/* BlendThreeX with the scales in lane y, and in lane z (MatMulMatTransMat 0x11BC00: rows 1 and 2 of a transposed 3x3 product); the vectors
+   come first in the operand list, as in TransformVectorRowsFirst */
+static inline QW BlendThreeY(QW sa, QW a, QW sb, QW b, QW sc, QW c)
+{
+    QW sum;
+    asm("vmulay.xyzw $ACC, %1, %4y\n\tvmadday.xyzw $ACC, %2, %5y\n\tvmaddy.xyzw %0, %3, %6y" : "=j"(sum) : "j"(a), "j"(b), "j"(c), "j"(sa), "j"(sb), "j"(sc));
+    return sum;
+}
+static inline QW BlendThreeZ(QW sa, QW a, QW sb, QW b, QW sc, QW c)
+{
+    QW sum;
+    asm("vmulaz.xyzw $ACC, %1, %4z\n\tvmaddaz.xyzw $ACC, %2, %5z\n\tvmaddz.xyzw %0, %3, %6z" : "=j"(sum) : "j"(a), "j"(b), "j"(c), "j"(sa), "j"(sb), "j"(sc));
+    return sum;
+}
+
+/* v.x * row0 + v.y * row1 + v.z * row2 + v.w * row3 in every lane: a four-lane vector through a 4x4 matrix given as rows, no vf0 (0x11C1A8) */
+static inline QW TransformVector4(QW v, QW row0, QW row1, QW row2, QW row3)
+{
+    QW product;
+    asm("vmulax.xyzw $ACC, %1, %5x\n\tvmadday.xyzw $ACC, %2, %5y\n\tvmaddaz.xyzw $ACC, %3, %5z\n\tvmaddw.xyzw %0, %4, %5w"
+        : "=j"(product)
+        : "j"(row0), "j"(row1), "j"(row2), "j"(row3), "j"(v));
+    return product;
+}
+
 /* the four-term blend of the same shape (3 retail functions: 0x117120, 0x11E7C8, 0x21CB18) */
 static inline QW BlendFourX(QW sa, QW a, QW sb, QW b, QW sc, QW c, QW sd, QW d)
 {
@@ -1121,6 +1146,36 @@ static inline QW BlendFourX(QW sa, QW a, QW sb, QW b, QW sc, QW c, QW sd, QW d)
     for (index = 0; index < 4; index++)
         sum.lane[index] += fourth.lane[index] * scale;
     return HostQuadFromVector(sum);
+}
+
+static inline QW HostBlendThreeLane(int lane, QW sa, QW a, QW sb, QW b, QW sc, QW c)
+{
+    HostVector4 sum, first = HostVectorFromQuad(a), second = HostVectorFromQuad(b), third = HostVectorFromQuad(c);
+    float scaleFirst = HostVectorFromQuad(sa).lane[lane], scaleSecond = HostVectorFromQuad(sb).lane[lane], scaleThird = HostVectorFromQuad(sc).lane[lane];
+    int index;
+    for (index = 0; index < 4; index++)
+        sum.lane[index] = first.lane[index] * scaleFirst + second.lane[index] * scaleSecond + third.lane[index] * scaleThird;
+    return HostQuadFromVector(sum);
+}
+
+static inline QW BlendThreeY(QW sa, QW a, QW sb, QW b, QW sc, QW c)
+{
+    return HostBlendThreeLane(1, sa, a, sb, b, sc, c);
+}
+
+static inline QW BlendThreeZ(QW sa, QW a, QW sb, QW b, QW sc, QW c)
+{
+    return HostBlendThreeLane(2, sa, a, sb, b, sc, c);
+}
+
+static inline QW TransformVector4(QW v, QW row0, QW row1, QW row2, QW row3)
+{
+    HostVector4 product, vector = HostVectorFromQuad(v);
+    HostVector4 first = HostVectorFromQuad(row0), second = HostVectorFromQuad(row1), third = HostVectorFromQuad(row2), fourth = HostVectorFromQuad(row3);
+    int index;
+    for (index = 0; index < 4; index++)
+        product.lane[index] = first.lane[index] * vector.lane[0] + second.lane[index] * vector.lane[1] + third.lane[index] * vector.lane[2] + fourth.lane[index] * vector.lane[3];
+    return HostQuadFromVector(product);
 }
 
 #endif /* __mips__ */

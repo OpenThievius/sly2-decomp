@@ -36,6 +36,7 @@ address	symbol	base	class	arguments	unique
 0X11BCF8	DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR	DecomposeRotateMatrixRad		P7MATRIX3PfP6VECTOR	1
 0X11C128	__ml__FRC7MATRIX4G8VU_FLOAT	__ml		RC7MATRIX4G8VU_FLOAT	0
 0X11C168	__ml__FRC7MATRIX4T0	__ml		RC7MATRIX4T0	0
+0X11C1A8	__ml__FRC7MATRIX4G10VU_VECTOR4	__ml		RC7MATRIX4G10VU_VECTOR4	0
 0X11C2F0	FInvertMatrix4__FP7MATRIX4T0	FInvertMatrix4		P7MATRIX4T0	1
 0X11C448	BuildSimpleProjectionMatrix__FffffffP7MATRIX4	BuildSimpleProjectionMatrix		ffffffP7MATRIX4	1
 0X11C500	FInvertMatrix__FiPfT1	FInvertMatrix		iPfT1	1
@@ -231,6 +232,7 @@ address	symbol	base	class	arguments	unique
 0X15F8A8	PglyffFromCh__8CFontBrxc	PglyffFromCh	CFontBrx	c	1
 0X15F970	Reset__9CRichText	Reset	CRichText		1
 0X15F9A8	SetBaseColor__9CRichTextP4RGBA	SetBaseColor	CRichText	P4RGBA	1
+0X15F9D0	ChNext__9CRichText	ChNext	CRichText		1
 0X15FD68	ClineWrap__9CRichTextf	ClineWrap	CRichText	f	1
 0X15FF40	DxMaxLine__9CRichText	DxMaxLine	CRichText		1
 0X15FFD0	Draw__9CRichTextP8CTextBoxT1P4GIFS	Draw	CRichText	P8CTextBoxT1P4GIFS	1

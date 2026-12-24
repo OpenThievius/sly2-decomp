@@ -1,10 +1,11 @@
+#include "dl.h"
 #include "sw.h"
 #include "saa.h"
 extern SW B_003DD490;
 extern "C" {
 SAA *PsaaFromOid(int oid)
 {
-    char frame[0x10] __attribute__((aligned(16)));
+    CListWalk walk(&B_003DD490.slSaa);
     if (oid == -1)
         return 0;
     SAA *psaa = ((SAA *)B_003DD490.slSaa.pvFirst);

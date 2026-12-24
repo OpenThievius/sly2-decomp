@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "dl.h"
 #include "sly2.h"
 #include "pmfarg.h"
 #include "so.h"
@@ -25,7 +26,7 @@ static inline int FIsInline(unsigned flags)
 
 extern "C" void AddSoLoHierarchy(SO *pso)
 {
-    VECTOR vector;
+    CListWalk walk(&pso->dlChild);
     AddLoHierarchy(pso);
     UpdateAloXfWorld(pso);
     AddSoGeomsToOxa(pso);

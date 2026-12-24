@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "dl.h"
 #include "so.h"
 extern "C" void RemoveSoGeomsFromOxa(SO *);
 extern "C" void AddSoGeomsToOxa(SO *);
@@ -7,7 +8,7 @@ struct VECTOR { float x, y, z, w; } __attribute__((aligned(16)));
 #define FLAG (0x8000UL << 41)
 void UpdateSoRoot(SO *pso, SO *psoStop, SO *psoOther)
 {
-    VECTOR local;
+    CListWalk walk(&pso->dlChild);
     func_001A5B80(pso, psoStop, psoOther);
     LO *plo;
     for (plo = (LO *)pso->dlChild.head; plo; plo = plo->ploNext)

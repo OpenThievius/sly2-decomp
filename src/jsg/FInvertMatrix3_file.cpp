@@ -46,7 +46,16 @@ INCLUDE_ASM(0X11B470);
 
 INCLUDE_ASM(0X11B480);
 
-INCLUDE_ASM(0X11B500);
+extern "C" void CalculateSinCos__FfPfT1(float rad, float *psin, float *pcos);
+
+/* the rotation by rad around axis */
+extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad) return matResult;
+
+{
+    float sine, cosine;
+    CalculateSinCos__FfPfT1(rad, &sine, &cosine);
+    matResult = LoadRotateMatrixSinCos(VectorHolderLoadWord((const u32 *)&sine).m_q, VectorHolderLoadWord((const u32 *)&cosine).m_q, axis);
+}
 
 extern "C" const MATRIX3 RO_002A2D00;
 
@@ -189,8 +198,6 @@ INCLUDE_ASM(0X11BA00);
 // either vector is shorter than 0.0001. Returns pmat.
 extern "C" QW GetPerpendicularVector(QW);
 
-extern "C" void LoadRotateMatrixSinCos(MATRIX3 *, QW, QW, QW);
-
 extern "C" float GLimitAbs__Fff(float, float);
 
 union VU_SCALE { QW q; VECTOR v; };
@@ -198,7 +205,6 @@ union VU_SCALE { QW q; VECTOR v; };
 extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW vec1, QW vec2) return __ret
 {
     VU_SCALE scale;
-    MATRIX3 mat;
     QW len1 = SqrtX(SquaredLength(vec1));
     QW len2 = SqrtX(SquaredLength(vec2));
     if (LaneXMoved(len1) < 0.0001f || LaneXInGeneralRegister(len2) < 0.0001f) {
@@ -219,12 +225,27 @@ extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW vec1, QW vec2) return __ret
     QW cosine = scale.q;
     float gCos = LaneX(cosine);
     scale.q = QuadFromFloat(Sqrt(1.0f - gCos * gCos));
-    LoadRotateMatrixSinCos(&mat, scale.q, cosine, axis);
-    memcpy((&__ret), &mat, sizeof(MATRIX3));
+    __ret = LoadRotateMatrixSinCos(scale.q, cosine, axis);
     return;
 }
 
-INCLUDE_ASM(0X11BC00);
+/* first transposed times second, by rows */
+static inline MATRIX3Q TransposeTimes(const MATRIX3Q &first, const MATRIX3Q &second)
+{
+    QW b0 = second.row[0], b1 = second.row[1], b2 = second.row[2];
+    QW a0 = first.row[0], a1 = first.row[1], a2 = first.row[2];
+    MATRIX3Q product;
+    product.row[0] = BlendThreeX(a0, b0, a1, b1, a2, b2);
+    product.row[1] = BlendThreeY(a0, b0, a1, b1, a2, b2);
+    product.row[2] = BlendThreeZ(a0, b0, a1, b1, a2, b2);
+    return product;
+}
+
+extern "C" MATRIX3 MatMulMatTransMat(const MATRIX3Q &first, const MATRIX3Q &second) return matResult
+{
+    MATRIX3Q product = TransposeTimes(first, second);
+    matResult = *(MATRIX3 *)&product;
+}
 
 extern "C" float atan2f(float, float);
 
@@ -355,7 +376,11 @@ extern "C" MATRIX4 c11C168__ml__FRC7MATRIX4T0(const MATRIX4 &first, const MATRIX
     FinishProduct(&__ret.row[0], &__ret.row[1], &__ret.row[2], &__ret.row[3]);
 }
 
-INCLUDE_ASM(0X11C1A8);
+/* a four-lane vector through a 4x4 matrix */
+extern "C" QW __ml__FRC7MATRIX4G10VU_VECTOR4(const MATRIX4 &matrix, QW v)
+{
+    return TransformVector4(v, matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
+}
 
 s32 bevy_splice_bif_transpose(s32, s32, s32, s32); /* extern */
 
@@ -541,8 +566,6 @@ void bevy_splice_bif_transpose(int stride, int count, float *source, float *dest
 
 INCLUDE_ASM(0X11C948);
 
-extern "C" void MatMulMatTransMat(MATRIX3 *, const MATRIX3Q *, const MATRIX3Q *);
-
 extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *, float *, VECTOR *);
 
 extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
@@ -555,8 +578,7 @@ extern "C" void SmoothMatrix(float dt, MATRIX3Q *from, MATRIX3Q *to, SMP *psmp, 
     float rad;
     float velocity;
     {
-        MATRIX3 delta;
-        MatMulMatTransMat(&delta, from, to);
+        MATRIX3 delta = MatMulMatTransMat(*from, *to);
         DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&delta, &rad, &axis);
     }
     float smoothed = GSmooth__FfffP3SMPPf(0.0f, rad, dt, psmp, &velocity);

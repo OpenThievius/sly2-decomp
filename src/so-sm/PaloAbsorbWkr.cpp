@@ -41,7 +41,7 @@ inline void *operator new(NEWSIZE cb, SLOTHEAP *pslotheap)
 extern "C" {
 SO *PaloAbsorbWkr(WKR *pwkr)
 {
-    VECTOR vecUnused; // frame: retail has an untouched 16-byte slot at sp+0
+    CListWalk walk(&B_003E15C0);
     void *aargs[3];
     void *aargs2[2];
     SO *palo = func_001A5BF0(pwkr->ploTarget);

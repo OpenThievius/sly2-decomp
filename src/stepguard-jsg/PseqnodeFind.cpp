@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "dl.h"
 #include "sly2.h"
 #include "jsg.h"
 
@@ -63,7 +64,7 @@ struct SEQNODE {
 };
 
 SEQNODE *PseqnodeFind(JSG *owner, int key, SEQNODE *skip) {
-    VECTOR local;
+    CListWalk walk(&owner->dlSeqnode);
     SEQNODE *node;
     for (node = (SEQNODE *)owner->dlSeqnode.head; node != 0; node = node->next) {
         if (node != skip && node->keyed->key == key)

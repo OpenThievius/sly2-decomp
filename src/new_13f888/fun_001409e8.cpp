@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "dl.h"
 #include "sly2.h"
 #include "jt.h"
 #include "stepguard.h"
@@ -28,7 +29,7 @@ extern HITFXSENSOR *B_003E1468;
 #endif
 int func_001409E8(JT *jt)
 {
-    struct { float x, y, z, w; } unused;
+    CListWalk walk(&B_003E1444);
     if (bevy_player_p15_binoc_active(jt))
         return 2;
     HITFX *handle = 0;

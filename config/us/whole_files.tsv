@@ -173,7 +173,7 @@ start	end	file
 0x200BA0	0x201620	spliceobj/RefGetOption_file.cpp
 0x201620	0x201D78	sprbuf/SaveSprBuf_file.cpp
 0x202D38	0x203948	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp
-0x205910	0x205E70	step-rwm/step_rwm_205910.c
+0x205910	0x205E70	step-rwm/step_rwm_205910.cpp
 0x20B210	0x20B840	rwm-steprun/ClearGuardPathMode_file.cpp
 0x20CA48	0x20CE28	steprun-stream/steprun_stream_20ca48.cpp
 0x20D108	0x20D5D0	steprun-stream/SetFallCheckState_file.cpp

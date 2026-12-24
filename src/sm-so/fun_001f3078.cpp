@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "dl.h"
 #include "sly2.h"
 #include "lo.h"
 #include "so.h"
 
 void func_001F3078(SO *pso, unsigned mask)
 {
-    struct G { int a; ~G() {} };
-    G g;
+    CListWalk walk(&pso->dlChild);
     unsigned f = pso->grfSw;
     if ((f ^ 1) & 1)
         *(unsigned *)pso->pgrfentry &= ~mask;

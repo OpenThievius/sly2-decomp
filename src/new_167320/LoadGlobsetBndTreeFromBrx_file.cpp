@@ -12,18 +12,21 @@
 #include "alo.h"
 #include "sw.h"
 #include "xf.h"
-#include "include_asm.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vifs.h"
 #include "glob.h"
 #include "gifs.h"
 #include "bislayout.h"
+#include "bis.h"
+#include "shd.h"
 #include "cm.h"
 #include "saa.h"
 #include "rtalo.h"
 #include "clock.h"
 #include "microprograms.h"
+#include "mat.h"
+#include "sl.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" SW B_003DD490;
@@ -973,11 +976,7 @@ extern "C" void func_001699E8(void *arg0, GLOBREC *arg1, GLOBINFO *arg2, A18 *ar
     }
 }
 
-struct BIS_169AC8;
-
 struct REQ_169AC8 { int size; int align; };
-
-struct MATRIX4_169AC8 { QW row[4]; };
 
 struct HDR_169AC8 { int a[5]; };
 
@@ -989,7 +988,7 @@ struct DESC_169AC8 { u8 unknown_0x0[2]; unsigned char fShared; signed char fSkip
 
 struct CTX_169AC8 { SO *pso; };
 
-struct GEOM_169AC8 { int unk0; XF *pxf; MATRIX4_169AC8 *pmat; int grf; char *pb; int cb; u8 unknown_0x18[0x28 - 0x18]; };
+struct GEOM_169AC8 { int unk0; XF *pxf; MATRIX4 *pmat; int grf; char *pb; int cb; u8 unknown_0x18[0x28 - 0x18]; };
 
 struct VTX_169AC8 { unsigned short a; unsigned short b; unsigned char c; char pad; };
 
@@ -999,15 +998,13 @@ struct MAP_169AC8 { int unk0; VTXL_169AC8 *avtxl; int *aivtxl; };
 
 struct STRIP_169AC8 { int cidx; u8 unknown_0x4[8 - 4]; unsigned grf; u8 unknown_0xC[0x14 - 0xC]; int *aidx; u8 unknown_0x18[0x24 - 0x18]; int offA; int offB; u8 unknown_0x2C[4]; int offC; u8 unknown_0x34[0x40 - 0x34]; };
 
-extern "C" int S8Read__18CBinaryInputStream_169AC8(BIS_169AC8 *);
+extern "C" int S8Read__18CBinaryInputStream_169AC8(CBinaryInputStream *);
 
-extern "C" int S16Read__18CBinaryInputStream_169AC8(BIS_169AC8 *);
+extern "C" int S16Read__18CBinaryInputStream_169AC8(CBinaryInputStream *);
 
-extern "C" int S32Read__18CBinaryInputStream_169AC8(BIS_169AC8 *);
+extern "C" int S32Read__18CBinaryInputStream_169AC8(CBinaryInputStream *);
 
-extern "C" unsigned U32Read__18CBinaryInputStream_169AC8(BIS_169AC8 *);
-
-extern "C" void CBinaryInputStream_ReadMatrix4(BIS_169AC8 *, MATRIX4_169AC8 *);
+extern "C" unsigned U32Read__18CBinaryInputStream_169AC8(CBinaryInputStream *);
 
 extern "C" void *PvAllocSwImpl__Fi_169AC8(REQ_169AC8 *);
 
@@ -1017,20 +1014,20 @@ extern "C" void CStackFrame_Construct(void *);
 
 extern "C" void CStackFrame_Destructor(void *, int);
 
-extern "C" MAP_169AC8 *func_0016C8E0(CTX_169AC8 *, BIS_169AC8 *);
+extern "C" MAP_169AC8 *func_0016C8E0(CTX_169AC8 *, CBinaryInputStream *);
 
-extern "C" void c169AC8__ml__FRC7MATRIX4T0(MATRIX4_169AC8 *, MATRIX4_169AC8 *, MATRIX4_169AC8 *);
+extern "C" void c169AC8__ml__FRC7MATRIX4T0(MATRIX4 *, MATRIX4 *, MATRIX4 *);
 
 extern "C" void CopyAb__FPvT0Ui_169AC8(void *, void *, unsigned);
 
 extern "C" void func_00169AC8(CTX_169AC8 *pctx, HDR_169AC8 *phdrSrc, INFO_169AC8 *pinfoSrc, EXTRA_169AC8 *pextraSrc, DESC_169AC8 *pdesc,
-                   GEOM_169AC8 *pgeom, EXTRA_169AC8 *pextra, int cstrip, int *acstrip, STRIP_169AC8 **aastrip, BIS_169AC8 *pbis)
+                   GEOM_169AC8 *pgeom, EXTRA_169AC8 *pextra, int cstrip, int *acstrip, STRIP_169AC8 **aastrip, CBinaryInputStream *pbis)
 {
-    MATRIX4_169AC8 mat;
+    MATRIX4 mat;
     REQ_169AC8 req;
     char frame[0x10];
-    MATRIX4_169AC8 matCopy;
-    MATRIX4_169AC8 matProduct;
+    MATRIX4 matCopy;
+    MATRIX4 matProduct;
     S8Read__18CBinaryInputStream_169AC8(pbis);
     *(HDR_169AC8 *)pdesc = *phdrSrc;
     *(INFO_169AC8 *)pgeom = *pinfoSrc;
@@ -1046,7 +1043,7 @@ extern "C" void func_00169AC8(CTX_169AC8 *pctx, HDR_169AC8 *phdrSrc, INFO_169AC8
         REQ_169AC8 *preq = &req;
         req.size = 0x40;
         preq->align = 0x10;
-        pgeom->pmat = (MATRIX4_169AC8 *)PvAllocSwImpl__Fi_169AC8(preq);
+        pgeom->pmat = (MATRIX4 *)PvAllocSwImpl__Fi_169AC8(preq);
         CBinaryInputStream_ReadMatrix4(pbis, pgeom->pmat);
     }
     pgeom->unk0 = S32Read__18CBinaryInputStream_169AC8(pbis);
@@ -1062,7 +1059,7 @@ extern "C" void func_00169AC8(CTX_169AC8 *pctx, HDR_169AC8 *phdrSrc, INFO_169AC8
         pgeom->cb += pbNew - pbOld;
         pgeom->pb = pbNew;
         if (pgeom->grf & 0x1000) {
-            c169AC8__ml__FRC7MATRIX4T0(&matProduct, (MATRIX4_169AC8 *)&pgeom->pxf->matWorld, &mat);
+            c169AC8__ml__FRC7MATRIX4T0(&matProduct, (MATRIX4 *)&pgeom->pxf->matWorld, &mat);
             matCopy = matProduct;
             CopyAb__FPvT0Ui_169AC8(pgeom->pb + 0x14, &matCopy, 0x40);
         }
@@ -1131,15 +1128,1044 @@ void CopyGlobDmaChain(GLOB *pglob, GLOBI *pglobi, int cqw, char *source, int rel
     }
 }
 
-INCLUDE_ASM(0X16A000);
+struct VEC3 { float x, y, z; };
 
-extern "C" int U16Read__18CBinaryInputStream_16C8E0(BIS_169AC8 *);
-extern "C" int S16Read__18CBinaryInputStream_16C8E0(BIS_169AC8 *);
-extern "C" int U8Read__18CBinaryInputStream_16C8E0(BIS_169AC8 *);
+struct UV { float u, v; };
+
+/* the stack frame mark of the stack allocator: an out-of-line constructor (0x1AE478) and destructor (0x1AE4A0) */
+class CStackFrame {
+public:
+    CStackFrame();
+    ~CStackFrame();
+};
+
+struct UVL_16A000 { s16 u; s16 v; u16 link; } __attribute__((packed));
+
+struct ST_16A000 { s16 s; s16 t; };
+
+struct SUBMESH_16A000 {
+    int cvtx;
+    SHD *pshd;
+    int grf;
+    MAT *pmat;
+    int cvtxUnique;
+    int *aipos;
+    float (*apos)[4];
+    ST_16A000 *ast;
+    UVL_16A000 *auvl;
+    u16 *aiNormal;
+    u16 *aiNormal2;
+    u8 *aweightA;
+    u8 *aweightB;
+    RGBA *argbaLight;
+    RGBA *argbaNormal;
+    u8 *aweight;
+};
+
+struct PAIR_16A000 {
+    int ipos;
+    SUBMESH_16A000 *psmFirst;
+    int ivtxFirst;
+    SUBMESH_16A000 *psm;
+    int ivtx;
+};
+
+struct DESC_16A000 {
+    u16 base;
+    u16 mid;
+    u16 next;
+    u16 extra6;
+    u16 aiLayer[3];
+    u16 extraE;
+    u16 unique;
+    u16 link;
+    u16 mat;
+    u16 extra16;
+    u16 shd18;
+    u16 fog;
+    u16 weight;
+    u16 shd1E;
+};
+
+struct REC_16A000 {
+    u16 field0;
+    u16 field2;
+    char pad4[2];
+    u16 field6;
+    UNPACKFLAGS flags;
+    u16 cqw;
+    u16 fieldC;
+    u16 fieldE;
+    u16 aweight[4];
+    DESC_16A000 adesc[2];
+};
+
+struct FOG_16A000 {
+    float field0;
+    float scale1;
+    float scale2;
+    float fieldC;
+    int field10[2];
+    int ifog;
+    int fFlag;
+    float vec[4];
+};
+
+struct SL_16A000 { int field0; int field4; int field8; };
+
+struct SLE_16A000 { int cvtx; u32 apos; u32 aptr[4]; struct SLE_16A000 *next; };
+
+struct OBJ_16A000 {
+    int field0;
+    void *pglobi;
+    int field8;
+    int fieldC;
+    int count;
+    int field14;
+    int field18;
+    u16 grf;
+    u16 pad1E;
+    int cqw;
+    int pad24[3];
+    int ifog;
+    float afog[4];
+    char pad44[0xC];
+    MATRIX4 mat;
+    SLE_16A000 *sl;
+    int sl94[2];
+    struct OBJ_16A000 *next;
+    char padA0[0x10];
+};
+
+struct GLOBSET_16A000 : GLOBSET {
+    /* 0x50 */ u64 grf;
+    /* 0x58 */ OBJ_16A000 *pobjFirst;
+    /* 0x5C */ struct SAVED_16A000 *psavedFirst;
+};
+
+struct GLOB_16A000 {
+    int type : 8;
+    int count : 8;
+    int grf : 8;
+    float sMax;
+    void *pdma;
+    int iweight;
+    u32 qwDma;
+};
+
+struct GLOBI_16A000 {
+    u16 field0;
+    char pad2[2];
+    char *pbase;
+    char pad8[4];
+    unsigned field_0xC : 8;
+    unsigned fDynamic : 1;
+    unsigned fOid : 1;
+    unsigned unknown_10 : 2;
+    unsigned fMatrixInChain : 1;
+    unsigned cqwBefore : 9;
+    unsigned cqwAfter : 9;
+    unsigned unknown_31 : 1;
+    u32 qwDma;
+    char pad14[4];
+    char *aweights;
+    OBJ_16A000 *pobj;
+    MAT *pmat;
+};
+
+struct CMPARAM_16A000 { float sFog; int cqw; int mode; };
+
+struct WEIGHTENTRY_16A000 { u16 a; u16 b; u8 c; };
+
+struct NORMALSET_16A000 { int field0; WEIGHTENTRY_16A000 *aentry; };
+
+struct NORMALS_16A000 { int field0; NORMALSET_16A000 *aset; int *aiset; };
+
+struct SAVEDSM_16A000 { int cvtx; int grf; u32 ast; u32 apos; u32 auvl; u32 alight; u32 anormal; int field1C; };
+
+struct SAVED_16A000 { GLOB_16A000 *pglob; int csm; SAVEDSM_16A000 *asm_; struct SAVED_16A000 *next; };
+
+extern "C" void func_00117F90(void *, void *);
+
+extern "C" void func_00117FB0(void *, void *);
+
+extern "C" void AllocStack__4DMASi(DMAS *, int);
+
+extern "C" void AddDmaCnt__4DMAS(DMAS *);
+
+extern "C" void EndDmaCnt__4DMAS(DMAS *);
+
+extern "C" void AddDmaRet__4DMAS(DMAS *);
+
+extern "C" void AddDmaRefs__4DMASiP2QW(VIFS *, int, void *);
+
+extern "C" void DMAS_DetachCopyPermanent(void *, void *, void *, void *);
+
+extern "C" int Align__4VIFSi(VIFS *, int);
+
+extern "C" void AddVifUnpack__4VIFS3UPKiPvi(VIFS *, int, int, void *, int);
+
+extern "C" void UnpackHelper__4VIFS3UPKiiPiPPUi(VIFS *, int, int, int, int *, void *);
+
+extern "C" void AddVifStcycl__4VIFSii(VIFS *, int, int);
+
+extern "C" void AddVifStmask__4VIFSUi(VIFS *, int);
+
+extern "C" void AddVifStrow__4VIFSP2QW(VIFS *, void *);
+
+extern "C" void AddVifMscal__4VIFSPv(VIFS *, void *);
+
+extern "C" int FIsBasicDerivedFrom(void *, int);
+
+extern "C" void BuildCmFgfn__FP2CMfP4FGFN(CM *, float, FGFN *);
+
+extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+
+extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
+
+extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
+
+extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+
+extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+
+extern "C" void qsort(void *, unsigned int, unsigned int, int (*)(const void *, const void *));
+
+extern "C" int func_00169988_16A000(const void *, const void *);
+
+extern "C" NORMALS_16A000 *func_0016C8E0_16A000(GLOBSET_16A000 *, void *);
+
+extern "C" void InitSl(void *, int);
+
+extern "C" void AppendSlEntry(void *, void *);
+
+extern "C" SHD *PshdFromIndex(int);
+
+extern "C" SHD *PshdFindShader__F3OID(int);
+
+extern "C" int func_001EC688(void *, int, int, void *);
+
+extern "C" int func_001EC6D0(SHD *, int, int, VIFS *);
+
+extern "C" int func_001ED960(MAT *, int, VIFS *);
+
+extern "C" void FilterColorRgba8_1ed278(RGBA *);
+
+extern "C" void CopyGlobDmaChain_16A000(GLOB_16A000 *, GLOBI_16A000 *, int, u32, u32, u32, u32);
+
+extern "C" void func_001EC740_16A000(int, int, u32, u32, u32);
+
+extern "C" void func_001699E8_16A000(GLOBSET_16A000 *, GLOB_16A000 *, GLOBI_16A000 *, void *, int, int, int *, SUBMESH_16A000 **, void *);
+
+extern "C" int B_003DA790;
+
+extern "C" int B_002DEB54;
+
+extern "C" char B_002DEB60[];
+
+extern "C" int D_002BE540[];
+
+extern "C" int D_002BE558[];
+
+extern "C" int D_002BE580;
+
+extern "C" char VU1_START_0[];
+
+extern "C" char D_00000010[];
+
+extern "C" char D_00002E20[];
+
+extern "C" char D_00002E68[];
+
+extern "C" char D_00002EB0[];
+
+extern "C" char D_00002EE8[];
+
+extern "C" char D_00002EF8[];
+
+extern "C" char D_00002F80[];
+
+extern "C" char D_00002FC8[];
+
+extern "C" char D_00003358[];
+
+extern "C" char D_00003628[];
+
+extern "C" char D_000037A8[];
+
+static inline void RelocateQw(u32 *pqw, u32 cb, u32 from, u32 to)
+{
+    if (pqw != 0 && *pqw >= from && *pqw < from + cb)
+        *pqw += to - from;
+}
+
+static inline u32 QwRelocated(u32 cb, u32 from, u32 to, u32 qw)
+{
+    if (qw != 0 && qw >= from && qw < from + cb)
+        return qw + (to - from);
+    return qw;
+}
+
+static inline void *PvAllocSwClear_16A000(int cb, int cbAlign = 0x10) { ALLOCREQ req; req.cb = cb; req.cbAlign = cbAlign; return PvAllocSwClearImpl__Fi(&req); }
+
+static inline void *PvAllocSw(int cb, int cbAlign = 0x10) { ALLOCREQ req; req.cb = cb; req.cbAlign = cbAlign; return PvAllocSwImpl__Fi(&req); }
+
+static inline void *PvAllocSwCopy_16A000(int cb, void *pv, int cbAlign = 0x10) { ALLOCREQ req; req.cb = cb; req.cbAlign = cbAlign; return PvAllocSwCopyImpl__FiPv(&req, pv); }
+
+static inline void *PvAllocStack(int cb, int cbAlign = 0x10) { ALLOCREQ req; req.cb = cb; req.cbAlign = cbAlign; return PvAllocStackImpl__Fi(&req); }
+
+static inline void *PvAllocStackClear(int cb, int cbAlign = 0x10) { ALLOCREQ req; req.cb = cb; req.cbAlign = cbAlign; return PvAllocStackClearImpl__Fi(&req); }
+
+/* how many weights a vertex holds: at most four */
+static inline int CweightVertex(GLOB_16A000 *pglob)
+{
+    int cweight = pglob->count;
+    if (cweight <= 3)
+        return cweight;
+    return 4;
+}
+
+/* appends one VIF code word */
+static inline void AddVifCode(VIFS *pvifs, u32 code)
+{
+    *pvifs->pwCur = code;
+    pvifs->pwCur++;
+}
+
+static inline int MinInt(int first, int second)
+{
+    if (first < second)
+        return first;
+    return second;
+}
+
+static inline int MaxInt(int first, int second)
+{
+    if (first > second)
+        return first;
+    return second;
+}
+
+static inline int MaxInt3(int first, int second, int third)
+{
+    if (first > second && first > third)
+        return first;
+    return MaxInt(second, third);
+}
+
+extern "C" void LoadGlobFromBrx(GLOBSET_16A000 *const pglobset, GLOB_16A000 *pglob, GLOBI_16A000 *pglobi, CMPARAM_16A000 *pcmparam, void *pextra, int cextra, CBinaryInputStream *pbis)
+{
+    pglob->grf = pbis->U8Read();
+    int isub = pbis->S16Read();
+    if (isub >= 0)
+        pglobi->pmat = (MAT *)pglobset->apsaa[isub];
+    if (pglob->grf & 1)
+        pglobi->fDynamic = 1;
+    if (pglob->grf & 2)
+        pglobi->fOid = 1;
+
+    CStackFrame frame;
+    VIFS vifs;
+    VIFS vifsRefs;
+    AllocStack__4DMASi(&vifs, 0x2000);
+    pglobi->cqwBefore = B_003DA790;
+    u8 *pbRef = vifs.pbCur;
+
+    if (pglob->grf & 1) {
+        AddDmaCnt__4DMAS(&vifs);
+        pglobset->grf |= 0x8000L << 17;
+    } else {
+        AllocStack__4DMASi(&vifsRefs, 0x800);
+        if (FIsBasicDerivedFrom(pglobset->palo, 0x31) && !(pglob->grf & 4) && (u8)(pglob->type - 7) >= 2
+            && pglob->sMax == 3.402823466e+38f && B_003DD490.field_0x3E40 == 0) {
+            pglobi->fMatrixInChain = 1;
+            float avec[4];
+            avec[0] = 1.0f;
+            avec[1] = 1.0f;
+            avec[2] = 0;
+            avec[3] = 0;
+            AddDmaCnt__4DMAS(&vifsRefs);
+            AddVifUnpack__4VIFS3UPKiPvi(&vifsRefs, 0xC, 4, pglobi->pbase + 0x40, 0);
+            AddVifUnpack__4VIFS3UPKiPvi(&vifsRefs, 0xC, 1, avec, 8);
+            EndDmaCnt__4DMAS(&vifsRefs);
+        }
+    }
+
+    FGFN *pfgfn;
+    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xC, 1, 9, 0, &pfgfn);
+    BuildCmFgfn__FP2CMfP4FGFN(&B_002DDF40, pcmparam->sFog, pfgfn);
+
+    pglob->count = pbis->U8Read();
+    pglobi->aweights = (char *)PvAllocSwClear_16A000(pglob->count * 0x50);
+    for (int iweight = 0; iweight < pglob->count; iweight++) {
+        int *pweight = (int *)(pglobi->aweights + iweight * 0x50);
+        pweight[0] = pbis->S32Read();
+        pweight[2] = pbis->S16Read();
+    }
+
+    int cqw = (pglob->grf & 1) ? 0x21 : 0x15;
+    if (pglob->count != 0) {
+        pglob->iweight = cqw;
+        cqw += pglob->count * 4;
+    }
+
+    FOG_16A000 fog;
+    fog.ifog = pbis->S8Read();
+    if (fog.ifog != -1) {
+        func_00117F90(pbis, &fog.field0);
+        func_00117FB0(pbis, fog.field10);
+        pbis->ReadVector((VECTOR *)fog.vec);
+        fog.scale1 *= 0.007874016f;
+        fog.scale2 *= 6.2000123e-05f;
+        fog.fFlag = pglob->grf & 1;
+    }
+
+    NORMALS_16A000 *pnormals = func_0016C8E0_16A000(pglobset, pbis);
+
+    if (pglob->grf & 4) {
+        OBJ_16A000 obj;
+        memset(&obj, 0, 0xB0);
+        obj.field8 = pbis->S32Read();
+        obj.ifog = pbis->S8Read();
+        if (obj.ifog != -1) {
+            obj.afog[0] = pbis->F32Read();
+            obj.afog[1] = pbis->F32Read();
+            obj.afog[2] = pbis->F32Read();
+            obj.afog[3] = pbis->F32Read();
+            CBinaryInputStream_ReadMatrix4(pbis, &obj.mat);
+        }
+        obj.count = pbis->U8Read();
+        obj.field14 = pbis->U8Read();
+        obj.field18 = pbis->U8Read();
+        OBJ_16A000 *pobj = (OBJ_16A000 *)PvAllocSwCopy_16A000(sizeof(obj), &obj);
+        pobj->field0 = *(int *)pglobset;
+        pobj->pglobi = pglobi;
+        pobj->grf = pobj->count;
+        if (pobj->field14 != 0)
+            pobj->grf |= 0x100;
+        if (pobj->field18 != 0)
+            pobj->grf |= 0x200;
+        InitSl(&pobj->sl, 0x18);
+        pobj->cqw = cqw;
+        if (pobj->field14 != 0)
+            cqw += pobj->count * 4;
+        if (pobj->field18 != 0)
+            cqw += pobj->count * 4;
+        pglobi->pobj = pobj;
+        pobj->next = pglobset->pobjFirst;
+        pglobset->pobjFirst = pobj;
+    }
+
+    int csubglob = pbis->S16Read();
+    VIFS vifsBatch;
+    int *apbatch[0x400];
+    int cbatch = 0;
+    if (!(pglob->grf & 1)) {
+        AllocStack__4DMASi(&vifsBatch, 0x2000);
+        AddDmaCnt__4DMAS(&vifsBatch);
+    }
+    int *acsm = (int *)PvAllocStackClear(csubglob * sizeof(int));
+    SUBMESH_16A000 **aasm = (SUBMESH_16A000 **)PvAllocStackClear(csubglob * sizeof(SUBMESH_16A000 *));
+
+    for (int isubglob = 0; isubglob < csubglob; isubglob++) {
+        int csm = pbis->U8Read();
+        SUBMESH_16A000 *asm_ = (SUBMESH_16A000 *)PvAllocStackClear(csm * sizeof(SUBMESH_16A000));
+        acsm[isubglob] = csm;
+        aasm[isubglob] = asm_;
+        REC_16A000 *prec;
+        UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xD, 0xB, 0xA, 0, &prec);
+        memset(prec, 0, 0x58);
+        switch (isubglob) {
+        case 0:
+            prec->flags = (UNPACKFLAGS){ 1 };
+            switch (pcmparam->mode) {
+            case 0:
+                prec->flags.grf |= 0x100;
+                break;
+            case 1:
+                prec->flags.grf |= 0x200;
+                break;
+            case 2:
+                prec->flags.grf |= 0x400;
+                break;
+            }
+            break;
+        case 1:
+            prec->flags = (UNPACKFLAGS){ 4 };
+            break;
+        }
+        prec->field2 = pglobi->field0;
+        if (pglob->grf & 1)
+            prec->flags.grf |= 2;
+        if (pglob->grf & 0x10)
+            prec->flags.grf |= 0x80;
+        if (pglobi->pobj != 0) {
+            prec->fieldC = pglobi->pobj->grf;
+            prec->fieldE = pglobi->pobj->cqw;
+        }
+        if (pglob->count != 0)
+            prec->fieldE = pglob->iweight;
+
+        int cvtx = 0;
+        for (int ism = 0; ism < csm; ism++) {
+                SUBMESH_16A000 *psm = &asm_[ism];
+                int aread[3];
+                CBinaryInputStream_Read_thunk(pbis, sizeof(aread), aread);
+                psm->cvtx = aread[0];
+                psm->pshd = PshdFromIndex(aread[1]);
+                psm->grf = aread[2];
+                if (pglobi->pmat != 0 && pglobi->pmat->FUsable(psm->pshd))
+                    psm->pmat = pglobi->pmat;
+                if (psm->pmat == 0) {
+                    if (psm->pshd->pmat != 0 && psm->pshd->pmat->FUsable(psm->pshd))
+                        psm->pmat = psm->pshd->pmat;
+                }
+                if (psm->pmat != 0) {
+                    if (psm->pmat->grf & 1)
+                        psm->grf |= 0x10;
+                    if (psm->pmat->grf & 2)
+                        psm->grf |= 8;
+                }
+                if (psm->grf & 0x20)
+                    psm->aipos = (int *)PvAllocStackClear(psm->cvtx * sizeof(int));
+                cvtx += psm->cvtx;
+                if (B_002DEB54 != 0)
+                    psm->grf &= ~2;
+                switch (psm->pshd->kind) {
+                case 3:
+                    psm->grf |= 6;
+                    break;
+                case 7:
+                    if (!(psm->pshd->grf & 0x20))
+                        psm->grf |= 4;
+                    break;
+                }
+        }
+
+        CStackFrame frame2;
+        int cpos = pbis->U8Read();
+        VEC3 *apos = (VEC3 *)PvAllocStack(cpos * 0xC);
+        CBinaryInputStream_Read_thunk(pbis, cpos * 0xC, apos);
+        UV *auv = (UV *)PvAllocStack(cpos * 8);
+        CBinaryInputStream_Read_thunk(pbis, cpos * 8, auv);
+        VEC3 *anormal = (VEC3 *)PvAllocStack(cpos * 0xC);
+        CBinaryInputStream_Read_thunk(pbis, cpos * 0xC, anormal);
+        RGBA *argba = (RGBA *)PvAllocStack(cpos * 4);
+        CBinaryInputStream_Read_thunk(pbis, cpos * 4, argba);
+        for (RGBA *prgba = argba; prgba < argba + cpos; prgba++)
+            FilterColorRgba8_1ed278(prgba);
+
+        int cweight = pbis->S8Read();
+        if (pglob->type < 9) {
+            if (pglob->type >= 3)
+                cweight = 1;
+        }
+
+        u8 *aweight;
+        if (pglob->count != 0) {
+            for (int iweight = 0; iweight < 4; iweight++)
+                prec->aweight[iweight] = (u16)pglob->iweight + pbis->U8Read() * 4;
+            aweight = (u8 *)PvAllocStack(CweightVertex(pglob) * cpos);
+            CBinaryInputStream_Read_thunk(pbis, CweightVertex(pglob) * cpos, aweight);
+        } else {
+            aweight = 0;
+        }
+
+        u8 *aipos = (u8 *)PvAllocStack(cvtx);
+        CBinaryInputStream_Read_thunk(pbis, cvtx, aipos);
+        int cbBits = ((cvtx + 31) / 32) * 4;
+        u32 *abits = (u32 *)PvAllocStack(cbBits);
+        CBinaryInputStream_Read_thunk(pbis, cbBits, abits);
+        u32 *pbits = abits;
+        u32 bitMask = 1;
+        int fAll = 0;
+        if ((pglob->grf & 5) || pglob->count != 0 || fog.ifog != -1)
+            fAll = 1;
+        int fNoMat = 0;
+        if (!fAll && asm_[0].pmat == 0 && asm_[1].pmat == 0)
+            fNoMat = 1;
+
+        int qw = cqw;
+        prec->cqw = qw;
+        PAIR_16A000 *apair;
+        if (pglob->count == 0 && !(pglob->grf & 1) && fog.ifog == -1) {
+            apair = 0;
+        } else if (pglob->grf & 8) {
+            u8 *pipos = aipos;
+            apair = (PAIR_16A000 *)PvAllocStack(cvtx * 0x14);
+            PAIR_16A000 *ppair = apair;
+            for (int ism = 0; ism < csm; ism++) {
+                SUBMESH_16A000 *psm = &asm_[ism];
+                psm->cvtxUnique = 0;
+                for (int ivtx = 0; ivtx < psm->cvtx; ivtx++) {
+                    ppair->ipos = *pipos++;
+                    ppair->ivtxFirst = ivtx;
+                    ppair->ivtx = ivtx;
+                    ppair->psm = psm;
+                    ppair->psmFirst = psm;
+                    ppair++;
+                }
+            }
+        } else {
+            PAIR_16A000 **appairFirst = (PAIR_16A000 **)PvAllocStackClear(cpos * sizeof(PAIR_16A000 *));
+            apair = (PAIR_16A000 *)PvAllocStack(cvtx * 0x14);
+            PAIR_16A000 *ppair = apair;
+            for (int ism = 0; ism < csm; ism++)
+                asm_[ism].cvtxUnique = asm_[ism].cvtx;
+            u8 *pipos = aipos + cvtx;
+            SUBMESH_16A000 *psmUnique = &asm_[csm - 1];
+            for (int ism = csm - 1; ism >= 0; ism--) {
+                SUBMESH_16A000 *psm = &asm_[ism];
+                for (int ivtx = psm->cvtx; --ivtx >= 0; ) {
+                    int ipos = *--pipos;
+                    if (appairFirst[ipos] != 0) {
+                        *ppair = *appairFirst[ipos];
+                    } else {
+                        ppair->psmFirst = psmUnique;
+                        ppair->ipos = ipos;
+                        ppair->ivtxFirst = --psmUnique->cvtxUnique;
+                        appairFirst[ipos] = ppair;
+                        if (psmUnique->cvtxUnique == 0)
+                            psmUnique--;
+                    }
+                    ppair->ivtx = ivtx;
+                    ppair->psm = psm;
+                    ppair++;
+                }
+                if (!fAll) {
+                    psmUnique = &asm_[ism - 1];
+                    memset(appairFirst, 0, cpos * sizeof(PAIR_16A000 *));
+                }
+            }
+            qsort(apair, cvtx, 0x14, func_00169988_16A000);
+        }
+
+        if (fog.ifog != -1) {
+            prec->adesc[0].extra16 = prec->adesc[1].extra16 = cqw;
+            qw = cqw + 3;
+            AddVifUnpack__4VIFS3UPKiPvi(&vifs, 0xC, 3, &fog, prec->adesc[0].extra16);
+        }
+
+        int ism;
+        u8 *pipos = aipos;
+        for (ism = 0; ism < csm; ism++) {
+            SUBMESH_16A000 *psm = &asm_[ism];
+            DESC_16A000 *pdesc = &prec->adesc[ism];
+            pdesc->extra6 = psm->cvtx | 0x8000;
+            pdesc->shd18 = psm->pshd->field_0x14;
+            pdesc->shd1E = psm->pshd->cframe;
+            for (int ilayer = 0; ilayer < 3; ilayer++) {
+                for (int ismPrev = 0; ismPrev < ism; ismPrev++) {
+                    SUBMESH_16A000 *psmPrev = &asm_[ismPrev];
+                    DESC_16A000 *pdescPrev = &prec->adesc[ismPrev];
+                    if (psm->pshd == psmPrev->pshd && (psm->grf >> ilayer) & 1 && (psmPrev->grf >> ilayer) & 1) {
+                        pdesc->aiLayer[ilayer] = pdescPrev->aiLayer[ilayer];
+                        break;
+                    }
+                }
+            }
+            for (int ilayer = 0; ilayer < 3; ilayer++) {
+                if (pdesc->aiLayer[ilayer] == 0 && (psm->grf >> ilayer) & 1) {
+                    if (pglob->grf & 2) {
+                        for (int ioid = pglobset->coid; --ioid >= 0; )
+                            qw += func_001EC6D0(PshdFindShader__F3OID(pglobset->aoid[ioid]), ilayer, qw, &vifs);
+                    }
+                    pdesc->aiLayer[ilayer] = qw;
+                    qw += func_001EC688(psm->pshd, ilayer, qw, &vifs);
+                }
+            }
+            if (psm->pmat != 0) {
+                for (int ismPrev = 0; ismPrev < ism; ismPrev++) {
+                    DESC_16A000 *pdescPrev = &prec->adesc[ismPrev];
+                    SUBMESH_16A000 *psmPrev = &asm_[ismPrev];
+                    if (psm->pmat == psmPrev->pmat) {
+                        pdesc->mat = pdescPrev->mat;
+                        break;
+                    }
+                }
+                if (pdesc->mat == 0) {
+                    pdesc->mat = qw;
+                    qw += func_001ED960(psm->pmat, qw, &vifs);
+                }
+            }
+            qw++;
+            pdesc->base = qw;
+            qw += psm->cvtx * 4;
+            pdesc->next = qw;
+            pdesc->mid = pdesc->base + ((psm->cvtx / 2 & ~3) + 2) * 4;
+            if (apair != 0)
+                pdesc->unique = pdesc->base + psm->cvtxUnique * 4;
+            if (pglob->count != 0) {
+                pdesc->weight = qw;
+                qw += psm->cvtx - psm->cvtxUnique;
+                if (pglob->grf & 1)
+                    prec->flags.grf |= 0x20;
+                else
+                    prec->flags.grf |= 0x10;
+            }
+            if (psm->pshd->kind == 3 && prec->field6 == 0) {
+                prec->adesc[0].extraE = prec->adesc[1].extraE = qw;
+                qw += func_001EC688(psm->pshd, 3, qw, &vifs);
+                u16 *pmscal;
+                UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 1, 1, qw, 0, &pmscal);
+                *pmscal = qw + 2;
+                prec->field6 = qw;
+                qw += 0x1A;
+            }
+            if (fog.ifog != -1) {
+                if (pglob->grf & 1) {
+                    pdesc->fog = pdesc->unique + 1;
+                } else {
+                    pdesc->fog = qw;
+                    int cvtxFog = psm->cvtx - psm->cvtxUnique;
+                    qw += cvtxFog;
+                    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0x1E, cvtxFog, pdesc->fog, 0, &psm->argbaNormal);
+                }
+            }
+            if (pglobi->pobj != 0) {
+                pdesc->weight = qw;
+                qw += pglobi->pobj->count * psm->cvtx;
+                prec->flags.grf |= 0x40;
+            }
+            AddVifStcycl__4VIFSii(&vifs, 1, 4);
+            if ((pglob->grf & 1) || pglob->count != 0 || fog.ifog != -1)
+                UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0x19, psm->cvtx, pdesc->base, 0, &psm->auvl);
+            else
+                UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0x15, psm->cvtx, pdesc->base, 0, &psm->ast);
+            if (pglob->grf & 1) {
+                if (psm->cvtxUnique < psm->cvtx) {
+                    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0x1E, psm->cvtx - psm->cvtxUnique, pdesc->unique + 1, 0, &psm->argbaNormal);
+                    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xE, psm->cvtx - psm->cvtxUnique, pdesc->unique + 2, 0, &psm->argbaLight);
+                }
+            } else {
+                Align__4VIFSi(&vifs, 0);
+                AddDmaRefs__4DMASiP2QW(&vifsRefs, (vifs.pbCur - pbRef) >> 4, pbRef);
+                pbRef = vifs.pbCur;
+                AddDmaCnt__4DMAS(&vifsRefs);
+                UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsRefs, 0xF, psm->cvtx, pdesc->base + 1, 0, &psm->aiNormal);
+                if ((psm->grf & 2) && psm->pshd->kind != 3)
+                    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsRefs, 0xF, psm->cvtx, pdesc->base + 2, 0, &psm->aiNormal2);
+                if (cweight != 0 || psm->aiNormal2 != 0) {
+                    AddVifStmask__4VIFSUi(&vifsRefs, 0x3F3F3F3F);
+                    if (cweight != 0)
+                        UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsRefs, 2, psm->cvtx, pdesc->base + 1, 0, &psm->aweightA);
+                    if (psm->aiNormal2 != 0)
+                        UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsRefs, 2, psm->cvtx, pdesc->base + 2, 0, &psm->aweightB);
+                    AddVifStmask__4VIFSUi(&vifsRefs, 0);
+                }
+                EndDmaCnt__4DMAS(&vifsRefs);
+            }
+            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xC, psm->cvtx, pdesc->base + 3, 0, &psm->apos);
+            AddVifStcycl__4VIFSii(&vifs, 1, 1);
+            if (pglob->count != 0 && psm->cvtxUnique < psm->cvtx) {
+                if (pglob->count < 4) {
+                    AddVifStrow__4VIFSP2QW(&vifs, B_002DEB60);
+                    AddVifStmask__4VIFSUi(&vifs, D_002BE540[CweightVertex(pglob)]);
+                }
+                UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, D_002BE558[CweightVertex(pglob)], psm->cvtx - psm->cvtxUnique, pdesc->weight, 0, &psm->aweight);
+                if (pglob->count < 4)
+                    AddVifStmask__4VIFSUi(&vifs, 0);
+            }
+            if (pglobi->pobj != 0) {
+                int qwObj = pdesc->weight;
+                SLE_16A000 *psle = (SLE_16A000 *)PvAllocSwClear_16A000(0x1C);
+                AppendSlEntry(&pglobi->pobj->sl, psle);
+                psle->cvtx = psm->cvtx;
+                psle->apos = (u32)psm->apos;
+                for (int iobj = 0; iobj < pglobi->pobj->count; iobj++) {
+                    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xC, psm->cvtx, qwObj, 0, &psle->aptr[iobj]);
+                    memset((void *)psle->aptr[iobj], 0, psm->cvtx << 4);
+                    qwObj += psm->cvtx;
+                }
+            }
+
+            if (!(pglob->grf & 1)) {
+                int type = psm->pshd->kind;
+                if (type != 1 && type != 7) {
+                    Pixel5551 *aiNormal = (Pixel5551 *)psm->aiNormal;
+                    u8 *pweight = psm->aweightA;
+                    for (int ivtx = 0; ivtx < psm->cvtx; ivtx++) {
+                        Pixel5551 *pclr = aiNormal++;
+                        int ipos = pipos[ivtx];
+                        RGBA rgba = argba[ipos];
+                        RGBA rgbaShd = psm->pshd->rgba8;
+                        u8 alpha = (rgba.a * rgbaShd.a + 0xFF) / 0x1FE;
+                        u8 red = (rgba.r * rgbaShd.r + 0xFF) / 0x100;
+                        u8 green = (rgba.g * rgbaShd.g + 0xFF) / 0x100;
+                        u8 blue = (rgba.b * rgbaShd.b + 0xFF) / 0x100;
+                        *pclr = PackPixel(red, green, blue, alpha);
+                        if (pweight != 0)
+                            *pweight++ = alpha;
+                    }
+                } else {
+                    if (D_002BE580 != 0 || !(psm->grf & 0x20)) {
+                        for (int ivtxBatch = 0; ivtxBatch < psm->cvtx; ivtxBatch += 0x27) {
+                            int cvtxBatch = MinInt(0x27, psm->cvtx - ivtxBatch);
+                            int *pbatch;
+                            VEC3 *pnormalOut;
+                            RGBA *prgbaOut;
+                            VEC3 *pposOut;
+                            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsBatch, 0xC, 3, 0x307, 0, &pbatch);
+                            pbatch[0] = 0x30A;
+                            pbatch[1] = pbatch[0] + cvtxBatch * 3;
+                            pbatch[2] = pbatch[1];
+                            pbatch[3] = pbatch[2] + cvtxBatch;
+                            pbatch[4] = pbatch[3] + cvtxBatch;
+                            pbatch[5] = (int)(psm->aiNormal + ivtxBatch);
+                            pbatch[6] = (int)(psm->aiNormal2 + ivtxBatch);
+                            if (cweight != 0)
+                                pbatch[8] = (int)(psm->aweightA + ivtxBatch);
+                            else
+                                pbatch[8] = 0;
+                            pbatch[9] = (int)(psm->aweightB + ivtxBatch);
+                            ((float *)pbatch)[7] = psm->pshd->field_0x14 * 0.000244140625f;
+                            apbatch[cbatch++] = pbatch;
+                            AddVifStcycl__4VIFSii(&vifsBatch, 1, 3);
+                            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsBatch, 8, cvtxBatch, 0x30A, 0, &pnormalOut);
+                            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsBatch, 0xE, cvtxBatch, 0x30B, 0, &prgbaOut);
+                            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsBatch, 8, cvtxBatch, 0x30C, 0, &pposOut);
+                            AddVifStcycl__4VIFSii(&vifsBatch, 1, 1);
+                            for (int ivtx = 0; ivtx < cvtxBatch; ivtx++) {
+                                int ipos = pipos[ivtxBatch + ivtx];
+                                *pnormalOut++ = anormal[ipos];
+                                *pposOut++ = apos[ipos];
+                                RGBA rgba = argba[ipos];
+                                RGBA rgbaShd = psm->pshd->rgba8;
+                                rgba.r = (rgba.r * rgbaShd.r + 0xFF) / 0x100;
+                                rgba.g = (rgba.g * rgbaShd.g + 0xFF) / 0x100;
+                                rgba.b = (rgba.b * rgbaShd.b + 0xFF) / 0x100;
+                                rgba.a = (rgba.a * rgbaShd.a + 0xFF) / 0x1FE;
+                                *prgbaOut++ = rgba;
+                            }
+                            AddVifMscal__4VIFSPv(&vifsBatch, D_00000010);
+                            AddVifCode(&vifsBatch, 0x90000000);
+                        }
+                    }
+                }
+            }
+
+            for (int ivtx = 0; ivtx < psm->cvtx; ivtx++) {
+                int ipos = pipos[ivtx];
+                if (pglob->count == 0) {
+                    *(VEC3 *)psm->apos[ivtx] = apos[ipos];
+                } else if (ivtx < psm->cvtxUnique) {
+                    psm->apos[ivtx][0] = psm->apos[ivtx][1] = psm->apos[ivtx][2] = -1.0f;
+                }
+                if (*pbits & bitMask)
+                    psm->apos[ivtx][3] = pfgfn->duFogBias + 4096.0f;
+                else
+                    psm->apos[ivtx][3] = pfgfn->duFogBias;
+                bitMask <<= 1;
+                if (bitMask == 0) {
+                    pbits++;
+                    bitMask = 1;
+                }
+                if (psm->auvl != 0) {
+                    psm->auvl[ivtx].u = (int)(auv[ipos].u * 4096.0f + 0.5f);
+                    psm->auvl[ivtx].v = (int)(auv[ipos].v * 4096.0f + 0.5f);
+                } else {
+                    psm->ast[ivtx].s = (int)(auv[ipos].u * 4096.0f + 0.5f);
+                    psm->ast[ivtx].t = (int)(auv[ipos].v * 4096.0f + 0.5f);
+                }
+                if (psm->grf & 0x20) {
+                    psm->aipos[ivtx] = ipos;
+                    NORMALSET_16A000 *pset = &pnormals->aset[pnormals->aiset[isubglob]];
+                    WEIGHTENTRY_16A000 *pentry = &pset->aentry[ipos];
+                    psm->aiNormal[ivtx] = pentry->a;
+                    psm->aiNormal2[ivtx] = pentry->b;
+                    psm->aweightB[ivtx] = pentry->c;
+                    if (psm->aweightA != 0) {
+                        RGBA rgba = argba[ipos];
+                        RGBA rgbaShd = psm->pshd->rgba8;
+                        psm->aweightA[ivtx] = (rgba.a * rgbaShd.a + 0xFF) / 0x1FE;
+                    }
+                }
+            }
+            pipos += psm->cvtx;
+
+            if (!fAll) {
+                if (ism == 0) {
+                    AddVifMscal__4VIFSPv(&vifs, VU1_START_0);
+                    if (pglob->type == 0xB || pglob->type == 0xD) {
+                        AddVifMscal__4VIFSPv(&vifs, D_00003628);
+                    } else {
+                        char *pmscal;
+                        switch (isubglob) {
+                        case 0:
+                            pmscal = fNoMat ? D_00002E20 : D_00002EF8;
+                            break;
+                        case 1:
+                            pmscal = fNoMat ? D_00002E68 : D_00002F80;
+                            break;
+                        default:
+                            pmscal = fNoMat ? D_00002EB0 : D_00002FC8;
+                            break;
+                        }
+                        AddVifMscal__4VIFSPv(&vifs, pmscal);
+                    }
+                } else if (pglob->type == 0xB || pglob->type == 0xD) {
+                    AddVifMscal__4VIFSPv(&vifs, D_000037A8);
+                } else {
+                    AddVifMscal__4VIFSPv(&vifs, fNoMat ? D_00002EE8 : D_00003358);
+                }
+            }
+        }
+
+        if (fAll) {
+            AddVifMscal__4VIFSPv(&vifs, VU1_START_0);
+            if (pglob->type == 0xB || pglob->type == 0xD) {
+                AddVifMscal__4VIFSPv(&vifs, D_00003628);
+                AddVifMscal__4VIFSPv(&vifs, D_000037A8);
+            } else {
+                switch (isubglob) {
+                case 0:
+                    AddVifMscal__4VIFSPv(&vifs, D_00002EF8);
+                    break;
+                case 1:
+                    AddVifMscal__4VIFSPv(&vifs, D_00002F80);
+                    break;
+                default:
+                    AddVifMscal__4VIFSPv(&vifs, D_00002FC8);
+                    break;
+                }
+                AddVifMscal__4VIFSPv(&vifs, D_00003358);
+            }
+        }
+
+        if (apair != 0) {
+            PAIR_16A000 *ppairMax = apair + cvtx;
+            SUBMESH_16A000 *psmPrev = 0;
+            for (PAIR_16A000 *ppair = apair; ppair < ppairMax; ppair++) {
+                SUBMESH_16A000 *psm = ppair->psm;
+                DESC_16A000 *pdesc = &prec->adesc[psm - asm_];
+                if (psmPrev != ppair->psmFirst) {
+                    psmPrev = ppair->psmFirst;
+                    DESC_16A000 *pdescFirst = &prec->adesc[psmPrev - asm_];
+                    pdescFirst->link = pdesc->base + ppair->ivtx * 4;
+                }
+                int link;
+                if (ppair == ppairMax - 1 || ppair[1].psmFirst != psmPrev) {
+                    link = 0;
+                } else {
+                    DESC_16A000 *pdescNext = &prec->adesc[ppair[1].psm - asm_];
+                    link = pdescNext->base + ppair[1].ivtx * 4;
+                    if ((ppair->ivtxFirst ^ ppair[1].ivtxFirst) == 0)
+                        link |= 0x8000;
+                }
+                psm->auvl[ppair->ivtx].link = link;
+            }
+            for (PAIR_16A000 *ppair = apair; ppair < ppairMax; ) {
+                int ipos = ppair->ipos;
+                SUBMESH_16A000 *psm = ppair->psmFirst;
+                int ivtx = ppair->ivtxFirst;
+                RGBA rgba = argba[ipos];
+                int lum = MaxInt3(rgba.r, rgba.g, rgba.b);
+                float s = lum * 0.003921569f;
+                if (psm->argbaNormal != 0) {
+                    s *= 127.0f;
+                    VEC3 *pnormal = &anormal[ipos];
+                    RGBA *pout = &psm->argbaNormal[ivtx - psm->cvtxUnique];
+                    pout->r = (int)(pnormal->x * 127.0f);
+                    pout->g = (int)(pnormal->y * 127.0f);
+                    pout->b = (int)(pnormal->z * 127.0f);
+                    pout->a = (int)s;
+                }
+                if (psm->argbaLight != 0) {
+                    RGBA rgbaShd = psm->pshd->rgba8;
+                    RGBA *pout = &psm->argbaLight[ivtx - psm->cvtxUnique];
+                    pout->r = (rgba.r * rgbaShd.r + 0xFF) / 0x200;
+                    pout->g = (rgba.g * rgbaShd.g + 0xFF) / 0x200;
+                    pout->b = (rgba.b * rgbaShd.b + 0xFF) / 0x200;
+                    pout->a = (rgba.a * rgbaShd.a + 0xFF) / 0x1FE;
+                }
+                if (pglob->count != 0) {
+                    *(VEC3 *)psm->apos[ivtx] = apos[ipos];
+                    CopyAb__FPvT0Ui(psm->aweight + (ivtx - psm->cvtxUnique) * CweightVertex(pglob), aweight + ipos * CweightVertex(pglob), CweightVertex(pglob));
+                }
+                ppair++;
+                while (ppair < ppairMax && ppair->psmFirst == psm && ppair->ivtxFirst == ivtx)
+                    ppair++;
+            }
+        }
+    }
+
+    u32 cqwDetach;
+    u32 qwFrom;
+    u32 qwTo;
+    if (pglob->grf & 1) {
+        EndDmaCnt__4DMAS(&vifs);
+        AddDmaRet__4DMAS(&vifs);
+        DMAS_DetachCopyPermanent(&vifs, &cqwDetach, &qwFrom, &qwTo);
+        pglob->qwDma = cqwDetach;
+        pglobi->qwDma = qwTo;
+    } else {
+        Align__4VIFSi(&vifs, 0);
+        AddDmaRefs__4DMASiP2QW(&vifsRefs, (vifs.pbCur - pbRef) >> 4, pbRef);
+        AddDmaRet__4DMAS(&vifsRefs);
+        DMAS_DetachCopyPermanent(&vifs, &cqwDetach, &qwFrom, &qwTo);
+        if (pglobi->pmat != 0) {
+            pglobi->pmat->cqwDetach = cqwDetach;
+            pglobi->pmat->qwTo = qwTo;
+        }
+        CopyGlobDmaChain_16A000(pglob, pglobi, (u32)(vifsRefs.pbCur - vifsRefs.pbBase) >> 4, (u32)vifsRefs.pbBase, cqwDetach, qwTo, qwFrom);
+        if (cbatch > 0) {
+            EndDmaCnt__4DMAS(&vifsBatch);
+            AddDmaRet__4DMAS(&vifsBatch);
+            pcmparam->cqw = (u32)(vifsBatch.pbCur - vifsBatch.pbBase) >> 4;
+            pglob->pdma = PvAllocSwCopy_16A000(pcmparam->cqw << 4, vifsBatch.pbBase);
+        }
+    }
+    if (pnormals != 0)
+        pglobset->field_0x4C = B_003DD490.frame;
+    pglobi->cqwAfter = B_003DA790;
+    func_001EC740_16A000(pglobi->cqwBefore, pglobi->cqwAfter, cqwDetach << 4, qwFrom, qwTo);
+
+    if (pglobi->pobj != 0) {
+        for (SLE_16A000 *psle = pglobi->pobj->sl; psle != 0; psle = psle->next) {
+            RelocateQw(&psle->apos, cqwDetach << 4, qwFrom, qwTo);
+            for (int iobj = 0; iobj < pglobi->pobj->count; iobj++)
+                RelocateQw(&psle->aptr[iobj], cqwDetach << 4, qwFrom, qwTo);
+        }
+    }
+
+    if (pglob->grf & 8) {
+        int csmTotal = 0;
+        for (int isubglob = 0; isubglob < csubglob; isubglob++)
+            csmTotal += acsm[isubglob];
+        SAVED_16A000 *psaved = (SAVED_16A000 *)PvAllocSwClear_16A000(0x10);
+        psaved->next = pglobset->psavedFirst;
+        pglobset->psavedFirst = psaved;
+        psaved->pglob = pglob;
+        psaved->csm = csmTotal;
+        psaved->asm_ = (SAVEDSM_16A000 *)PvAllocSw(csmTotal << 5);
+        SAVEDSM_16A000 *psavedsm = psaved->asm_;
+        for (int isubglob = 0; isubglob < csubglob; isubglob++) {
+            SUBMESH_16A000 *psm = aasm[isubglob];
+            for (int ism = 0; ism < acsm[isubglob]; ism++) {
+                psavedsm->cvtx = psm->cvtx;
+                psavedsm->grf = psm->grf;
+                psavedsm->apos = QwRelocated(cqwDetach << 4, qwFrom, qwTo, (u32)psm->apos);
+                psavedsm->ast = QwRelocated(cqwDetach << 4, qwFrom, qwTo, (u32)psm->ast);
+                psavedsm->auvl = QwRelocated(cqwDetach << 4, qwFrom, qwTo, (u32)psm->auvl);
+                psavedsm->alight = QwRelocated(cqwDetach << 4, qwFrom, qwTo, (u32)psm->argbaLight);
+                psavedsm->anormal = QwRelocated(cqwDetach << 4, qwFrom, qwTo, (u32)psm->argbaNormal);
+                psavedsm->field1C = 0;
+                psm++;
+                psavedsm++;
+            }
+        }
+    }
+
+    func_001699E8_16A000(pglobset, pglob, pglobi, pextra, cextra, csubglob, acsm, aasm, pbis);
+}
+
+extern "C" int U16Read__18CBinaryInputStream_16C8E0(CBinaryInputStream *);
+extern "C" int S16Read__18CBinaryInputStream_16C8E0(CBinaryInputStream *);
+extern "C" int U8Read__18CBinaryInputStream_16C8E0(CBinaryInputStream *);
 extern "C" void *PvAllocStackClearImpl__Fi_16C8E0(ALLOCREQ *);
 extern "C" void FilterColorRgba5551_1ed1a8(void *);
 
-extern "C" MAP_169AC8 *func_0016C8E0(CTX_169AC8 *, BIS_169AC8 *pbis)
+extern "C" MAP_169AC8 *func_0016C8E0(CTX_169AC8 *, CBinaryInputStream *pbis)
 {
     MAP_169AC8 *table = 0;
     int count = U16Read__18CBinaryInputStream_16C8E0(pbis);
@@ -1177,8 +2203,6 @@ extern "C" MAP_169AC8 *func_0016C8E0(CTX_169AC8 *, BIS_169AC8 *pbis)
     }
     return table;
 }
-
-struct SHD_16CAA0 { u8 unknown_0x0[0x1C]; int cslot; };
 
 struct REC { u8 unknown_0x0[1]; char count; u8 unknown_0x2[0xA]; int base; int detached; /* reader: DMAS_DetachCopyPermanent destination */ };
 
@@ -1230,7 +2254,7 @@ extern "C" void AddDmaRet__4DMAS_16CAA0(void *);
 
 extern "C" void DMAS_DetachCopyPermanent(void *, void *, void *, void *);
 
-extern "C" void *PshdFromIndex(int);
+extern "C" SHD *PshdFromIndex(int);
 
 extern "C" int func_001EC688(void *, int, int, void *);
 
@@ -1304,13 +2328,13 @@ extern "C" void LoadGlobStreamedFromBrx(GLOB_16CAA0 *glob, REC *rec, REC2 *rec2,
             int slot = 0;
             punpack->w[1] = cursor;
             int next = index + 1;
-            SHD_16CAA0 *pshd = (SHD_16CAA0 *)PshdFromIndex(U16Read__18CBinaryInputStream_16CAA0(stream));
-            if (pshd->cslot > 0) {
+            SHD *pshd = PshdFromIndex(U16Read__18CBinaryInputStream_16CAA0(stream));
+            if (pshd->cpart > 0) {
                 do {
                     punpack->ashd[slot] = cursor;
                     cursor += func_001EC688(pshd, slot, cursor, l.vifs);
                     slot++;
-                } while (slot < pshd->cslot);
+                } while (slot < pshd->cpart);
             }
             int nverts = U8Read__18CBinaryInputStream_16CAA0(stream);
             AddVifStcycl__4VIFSii_16CAA0(l.vifs, 1, 2);
@@ -1364,7 +2388,173 @@ extern "C" void LoadGlobStreamedFromBrx(GLOB_16CAA0 *glob, REC *rec, REC2 *rec2,
     CStackFrame_Destructor(&l.frame0, 2);
 }
 
-INCLUDE_ASM(0X16CF78);
+struct A18;
+
+/* the per-pass unpack descriptor (0x20 bytes, cleared first) */
+struct UNP_16CF78 { UNPACKFLAGS flags; unsigned short w0[9]; unsigned short ashd[2]; unsigned short aweight[4]; };
+
+extern "C" float func_002599D8(VECTOR *);
+
+extern "C" float func_002599E0(VECTOR *);
+
+extern "C" float func_002599E8(VECTOR *);
+
+extern "C" void func_001699E8(void *, GLOBREC *, GLOBINFO *, A18 *, int, int, int, int, CBinaryInputStream *);
+
+static inline void *PvAllocSwClear_16CF78(int cb)
+{
+    ALLOCREQ req;
+    req.cb = cb;
+    req.cbAlign = 0x10;
+    return PvAllocSwClearImpl__Fi(&req);
+}
+
+static inline void *PvAllocStack_16CF78(int cb)
+{
+    ALLOCREQ req;
+    req.cb = cb;
+    req.cbAlign = 0x10;
+    return PvAllocStackImpl__Fi(&req);
+}
+
+static inline int MinInt_16CF78(int a, int b)
+{
+    return a < b ? a : b;
+}
+
+/* writes a stream position into an unpacked vertex, whose fourth word the caller sets */
+static inline void SetVertexPos(VECTOR *pvtx, VECTOR pos)
+{
+    float x = func_002599D8(&pos);
+    float y = func_002599E0(&pos);
+    float z = func_002599E8(&pos);
+    pvtx->x = x;
+    pvtx->y = y;
+    pvtx->z = z;
+}
+
+extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglobi, GLOBLOADINFO *pload, A18 *arg4, int arg5, CBinaryInputStream *pbis)
+{
+    VIFS vifs;
+    CStackFrame frame;
+    UNP_16CF78 *punpack;
+    unsigned char *pweights;
+    VECTOR *pvtx;
+    int dmaOut;
+    int count = 0;
+    AllocStack__4DMASi(&vifs, 0x2000);
+    AddDmaCnt__4DMAS(&vifs);
+    pglob->cweight = pbis->U8Read();
+    pglobi->aweight = (GLOBWEIGHT *)PvAllocSwClear_16CF78(pglob->cweight * sizeof(GLOBWEIGHT));
+    for (; count < pglob->cweight; count++) {
+        GLOBWEIGHT *pweight = &pglobi->aweight[count];
+        pweight->field_0x0 = pbis->S32Read();
+        pweight->field_0x8 = pbis->S16Read();
+    }
+    int base = 0x1B;
+    if (pglob->cweight != 0) {
+        pglob->base = 0x1B;
+        base = pglob->cweight * 4 + 0x1B;
+    }
+    int index = 0;
+    int cpass = pbis->S16Read();
+    if (cpass > 0) {
+        do {
+            CStackFrame framePass;
+            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xD, 4, 0xA, 0, &punpack);
+            memset(punpack, 0, 0x20);
+            switch (index) {
+            case 0:
+                punpack->flags = (UNPACKFLAGS){ 1 };
+                if (cpass == 1)
+                    punpack->flags.grf |= 8;
+                if (pload->field_0x8 == 2)
+                    punpack->flags.grf |= 0x400;
+                break;
+            case 1:
+                punpack->flags = (UNPACKFLAGS){ 2 };
+                break;
+            }
+            punpack->w0[0] = base;
+            SHD *pshd = PshdFromIndex(pbis->U16Read());
+            int cvtx = pbis->U8Read();
+            int cpos = pbis->U8Read();
+            VECTOR *apos = (VECTOR *)PvAllocStack_16CF78(cpos * sizeof(VECTOR));
+            int ipos;
+            int ivtx;
+            for (ipos = 0; ipos < cpos; ipos++)
+                pbis->ReadVector(&apos[ipos]);
+            unsigned char *aweight;
+            int cweight = pglob->cweight < 4 ? pglob->cweight : 4;
+            if (pglob->cweight != 0) {
+                for (int slot = 0; slot < 4; slot++)
+                    punpack->aweight[slot] = pglob->base + pbis->U8Read() * 4;
+                aweight = (unsigned char *)PvAllocStack_16CF78(cweight * cpos);
+                CBinaryInputStream_Read_thunk(pbis, cweight * cpos, aweight);
+            } else {
+                aweight = 0;
+            }
+            unsigned char *aipos = (unsigned char *)PvAllocStack_16CF78(cvtx);
+            CBinaryInputStream_Read_thunk(pbis, cvtx, aipos);
+            int cbBits = (cvtx + 31) / 32 * 4;
+            unsigned int *abits = (unsigned int *)PvAllocStack_16CF78(cbBits);
+            CBinaryInputStream_Read_thunk(pbis, cbBits, abits);
+            unsigned int *pbits = abits;
+            unsigned int mask = 1;
+            int cursor = base;
+            for (int ishd = 0; ishd < pshd->cpart; ishd++) {
+                punpack->ashd[ishd] = cursor;
+                cursor += func_001EC688(pshd, ishd, cursor, &vifs);
+            }
+            cursor++;
+            punpack->w0[7] = cursor;
+            cursor += cvtx * 2;
+            punpack->w0[8] = cursor;
+            punpack->w0[1] = cvtx;
+            AddVifStcycl__4VIFSii(&vifs, 1, 2);
+            if (pglob->cweight != 0) {
+                int fShort = cweight < 4;
+                if (fShort) {
+                    AddVifStrow__4VIFSP2QW(&vifs, B_002DEB60);
+                    AddVifStmask__4VIFSUi(&vifs, D_002BE540[cweight]);
+                }
+                UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, D_002BE558[cweight], cvtx, punpack->w0[7], 0, &pweights);
+                if (fShort)
+                    AddVifStmask__4VIFSUi(&vifs, 0);
+            }
+            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xC, cvtx, punpack->w0[7] + 1, 0, &pvtx);
+            AddVifStcycl__4VIFSii(&vifs, 1, 1);
+            for (ivtx = 0; ivtx < cvtx; ivtx++) {
+                ipos = aipos[ivtx];
+                SetVertexPos(&pvtx[ivtx], apos[ipos]);
+                if (*pbits & mask)
+                    pvtx[ivtx].w = 8421376.0f;
+                else
+                    pvtx[ivtx].w = 8417280.0f;
+                mask <<= 1;
+                if (mask == 0) {
+                    pbits++;
+                    mask = 1;
+                }
+            }
+            if (pglob->cweight != 0) {
+                for (ivtx = 0; ivtx < cvtx; ivtx++)
+                {
+                    ipos = aipos[ivtx];
+                    CopyAb__FPvT0Ui(pweights + ivtx * cweight, aweight + ipos * cweight, cweight);
+                }
+            }
+            AddVifMscal__4VIFSPv(&vifs, VU1_START_0);
+            AddVifMscal__4VIFSPv(&vifs, D_00001910);
+            AddVifMscal__4VIFSPv(&vifs, D_00001A68);
+            index++;
+        } while (index < cpass);
+    }
+    EndDmaCnt__4DMAS(&vifs);
+    AddDmaRet__4DMAS(&vifs);
+    DMAS_DetachCopyPermanent(&vifs, &pglob->dma, &dmaOut, &pglobi->dma);
+    func_001699E8(pv, pglob, pglobi, arg4, arg5, 0, 0, 0, pbis);
+}
 
 struct Src { int pad0; int begin; int pad8; int end; };
 
@@ -1821,13 +3011,6 @@ void func_0016E400(s32 arg0) {
     AddDirectPacket_16E400(arg0, 2, &B_002DF720);
 }
 }
-
-/* the stack frame mark of the stack allocator: an out-of-line constructor (0x1AE478) and destructor (0x1AE4A0) */
-class CStackFrame {
-public:
-    CStackFrame();
-    ~CStackFrame();
-};
 
 /* the per-pass unpack descriptor LoadGlobSkinnedFromBrx fills (0x18 bytes, cleared first) */
 struct DESC { unsigned short w[8]; unsigned short aweight[4]; };

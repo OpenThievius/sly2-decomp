@@ -23,7 +23,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 TABLE = os.path.join(ROOT, 'config', 'matching', 'steered.tsv')
 MARKER = re.compile(r'//\s*steered:\s*(\S.*)$')
 HONEST = re.compile(r'honest best \d+')
-FUNCTION = re.compile(r'^[A-Za-z_][\w:<>*&\s,~]*?\b(~?\w+(?:::~?\w+)*)\s*\([^;]*$')
+FUNCTION = re.compile(r'^(?:extern\s+"C"\s+)?[A-Za-z_][\w:<>*&\s,~]*?\b(~?\w+(?:::~?\w+)*)\s*\([^;]*$')
 
 
 def sites():

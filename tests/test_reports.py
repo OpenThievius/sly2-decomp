@@ -226,6 +226,14 @@ class BlockerTests(unittest.TestCase):
         lines = self.lines(['lqc2       $vf1, 0x0($a0)', 'vadd.xyzw  $vf1, $vf1, $vf1', 'jr         $ra', 'sqc2       $vf1, 0x0($a0)'])
         self.assertTrue(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
 
+    def test_a_leftover_with_a_vu0_store_that_nothing_reaches_is_a_remnant(self):
+        lines = self.lines(['sqc2       $vf2, 0x20($a0)', 'nop', 'addiu      $sp, $sp, 0x10', 'nop', 'addiu      $sp, $sp, 0xA0'])
+        self.assertTrue(classify_blockers.is_remnant(0x11B300, classify_blockers.mnemonics_of(lines), set()))
+
+    def test_a_vu0_leaf_that_returns_is_not_a_remnant(self):
+        lines = self.lines(['lqc2       $vf1, 0x0($a0)', 'jr         $ra', 'sqc2       $vf1, 0x0($a0)'])
+        self.assertFalse(classify_blockers.is_remnant(0x11B300, classify_blockers.mnemonics_of(lines), set()))
+
     def test_a_frameless_mmi_function_stays_a_blocker(self):
         lines = self.lines(['pextuw     $v1, $zero, $a0', 'jr         $ra', 'nop'])
         self.assertFalse(classify_blockers.is_inline(lines, classify_blockers.mnemonics_of(lines)))
