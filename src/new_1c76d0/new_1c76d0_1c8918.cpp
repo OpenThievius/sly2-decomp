@@ -67,7 +67,7 @@ extern int B_003DD040;
 
 extern "C" void ShowClueBlot(SW *);
 
-extern "C" void StartStream(int *, int, int);
+extern "C" void *StartStream(int *, int, int);
 
 extern "C" void func_001C8730(KEYPAD *, int);
 

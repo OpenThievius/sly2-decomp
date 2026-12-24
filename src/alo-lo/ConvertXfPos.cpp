@@ -3,7 +3,7 @@
 #include "xf.h"
 #include "matrix3q.h"
 #include "vu0inline.h"
-extern "C" void InvertMatrix4Affine(MATRIX4 *, MATRIX4 *);
+extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 extern "C" QW ConvertXfPos(XF *from, XF *to, QW position)
 {
     if (from) {
@@ -12,8 +12,7 @@ extern "C" QW ConvertXfPos(XF *from, XF *to, QW position)
     }
 
     if (to) {
-        MATRIX4 inverse;
-        InvertMatrix4Affine(&inverse, &to->matWorld);
+        MATRIX4 inverse = InvertMatrix4Affine(&to->matWorld);
         position = TransformPoint(position, inverse.row[0], inverse.row[1], inverse.row[2], inverse.row[3]);
     }
     return position;

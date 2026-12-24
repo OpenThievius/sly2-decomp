@@ -4,7 +4,7 @@ struct CRef;
 extern "C" {
 struct RefCell { s32 tag; s32 value; s32 field_0x8; s32 field_0xC; };
 
-void CRef_ConstructBasic(CRef *, void *);
+CRef *CRef_ConstructBasic(CRef *, void *);
 void *NewEmitter(s32);
 void SetEmitterUnpositioned(void *, s32);
 

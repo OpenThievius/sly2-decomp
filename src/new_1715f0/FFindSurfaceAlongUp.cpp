@@ -3,6 +3,7 @@
 #include "lsg.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "stackframe.h"
 struct SW;
 struct SO;
 struct GEOM;
@@ -10,8 +11,6 @@ extern SW B_003DD490;
 struct CSTACKFRAME { u8 unknown_0x0[0x10]; };
 extern "C" {
 extern QW g_2a2dc0;
-void *CStackFrame_Construct(CSTACKFRAME *);
-void CStackFrame_Destructor(CSTACKFRAME *, int);
 int FFilterHitTestDefault(void *, void *);
 void bevy_camera_follow_push_out(SW *, QW, QW, void *, void *, int *, GEOM ***);
 SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, GEOM **, LSG *);

@@ -5,7 +5,7 @@
 #include "pairhandle.h"
 struct CFrame;
 extern "C" {
-void CRef_CopyConstruct(CRef *, const CRef *);
+CRef *CRef_CopyConstruct(CRef *, const CRef *);
 CPair *PpairNew(void);
 PairHandle *func_00121578(PairHandle *, CRef **, CRef **);
 CRef *bevy_splice_value_list_ref(CRef *, CPair *);

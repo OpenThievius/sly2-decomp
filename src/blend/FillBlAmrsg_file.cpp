@@ -11,6 +11,7 @@
 #include "m2c_macros.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "stackframe.h"
 
 /* one section of a blended aseg: where each entry keeps its (t, dt) pairs, how many, and the pairs' blend */
 struct MRSGC {
@@ -56,8 +57,6 @@ struct CStackFrame {
 };
 
 extern "C" {
-void CStackFrame_Construct(CStackFrame *);
-void CStackFrame_Destructor(CStackFrame *, int);
 LO *PloNew(int, ALO *, int, int);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void *PvAllocSwClearImpl__Fi(ALLOCREQ *);

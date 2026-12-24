@@ -14,7 +14,7 @@ extern JT *g_2f7900;
 }
 
 /* Starts a new game: clears the saved play time, refills the gadgets of the three players and starts from the save data. */
-void StartNewGame()
+void StartNewGame(void *pmenu)
 {
     B_003D4A60.SetFloat(B_003DD490.psavepathDt, 0.0f);
     if (g_2e1e40)

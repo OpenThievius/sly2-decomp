@@ -175,7 +175,7 @@ extern "C" void InitStackImpl__Fv(void);
 
 extern "C" void FreeStackImpl__Fv(void);
 
-extern "C" void InitPloarray(PLOARRAY *);
+extern "C" PLOARRAY *InitPloarray(PLOARRAY *);
 
 extern "C" void InstantiateClone(SW *, int, void *, XF *, int, MATRIX4 *, PLOARRAY *);
 
@@ -606,7 +606,7 @@ extern "C" int FIsBasicDerivedFrom(void *pbasic, int cid);
 
 extern "C" int IcloneFromLease(CLONEPOOL *ppool, CLONELEASE *please);
 
-extern "C" void InvertMatrix4Affine(MATRIX4 *pmatInverse, void *pmat);
+extern "C" MATRIX4 InvertMatrix4Affine(void *pmat);
 
 extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);
 
@@ -626,7 +626,6 @@ static inline void SetIdentity(float *mat)
 extern "C" void ReleaseLease(CLONEPOOL *ppool, CLONELEASE *please)
 {
     MATRIX4 mat;
-    MATRIX4 matInverse;
     LO *ploPool;
     int iplo;
     CLONELEASE *pleaseWalk = ppool->head;
@@ -651,7 +650,7 @@ extern "C" void ReleaseLease(CLONEPOOL *ppool, CLONELEASE *please)
     }
     please->ppool = 0;
     ploPool = ppool;
-    InvertMatrix4Affine(&matInverse, please->mat);
+    MATRIX4 matInverse = InvertMatrix4Affine(please->mat);
     mat = matInverse;
     SetIdentity(please->mat);
     int iclone = IcloneFromLease(ppool, please);
@@ -848,10 +847,12 @@ extern "C" LO *PloLeased(CLONEPOOL *self) {
 extern "C" {
 LO *PloLeaseCloneObject_1CB328(CLONEPOOL *, s32);
 LO *PloLeased_1CB328(CLONEPOOL *);
-void EnsureLeasedObject(CLONEPOOL *ppool) {
-    if (PloLeased_1CB328(ppool) == 0) {
-        PloLeaseCloneObject_1CB328(ppool, 1);
+LO *EnsureLeasedObject(CLONEPOOL *ppool) {
+    LO *plo = PloLeased_1CB328(ppool);
+    if (plo == 0) {
+        plo = PloLeaseCloneObject_1CB328(ppool, 1);
     }
+    return plo;
 }
 }
 
@@ -1014,7 +1015,7 @@ extern "C" int func_001CB770(SW *sw, int value) {
 }
 
 extern "C" {
-void CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+s32 *CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

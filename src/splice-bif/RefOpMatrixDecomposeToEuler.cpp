@@ -4,7 +4,7 @@ struct CFrame;
 struct Rows3;
 extern "C" {
 QW DecomposeRotateMatrixEuler(Rows3 *);
-void CRef_ConstructVectorValue(CRef *, QW);
+CRef *CRef_ConstructVectorValue(CRef *, QW);
 }
 extern "C" CRef RefOpMatrixDecomposeToEuler(int carg, CRef *aref, CFrame *pframe)
 {

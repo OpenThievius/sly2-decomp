@@ -59,7 +59,7 @@ extern "C" void AddBootQueueLevel(BOOTQ *queue, Level_1A5078 *level, s32 arg2, s
 
 INCLUDE_ASM(0X1A50E8);
 
-extern "C" void PentryAddBootQueue_1A50F8(void* p, int type);
+extern "C" s32 *PentryAddBootQueue_1A50F8(void* p, int type);
 
 void AddBootQueueCardCheck(void* pbootq)
 {

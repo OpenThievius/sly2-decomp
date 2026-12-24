@@ -6,7 +6,7 @@ struct SLOTHEAP;
 
 void *PvAllocSlotheapImpl(struct SLOTHEAP *);
 
-void PvAllocAct(void) {
-    PvAllocSlotheapImpl(&B_003DD490.slotheapAct);
+void *PvAllocAct(int cb) {
+    return PvAllocSlotheapImpl(&B_003DD490.slotheapAct);
 }
 }

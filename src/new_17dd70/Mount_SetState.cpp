@@ -7,7 +7,7 @@
 extern "C" {
 extern char B_002DEB30;
 extern QW g_2a2dd0;
-void ConvertXfMatrix4(MATRIX4 *, XF *, XF *, void *);
+MATRIX4 ConvertXfMatrix4(XF *, XF *, void *);
 QW DecomposeRotateMatrixEuler(void *);
 void Mount_UpdateHealthBlot(MOUNT *);
 AMB *NewEmitter(int);
@@ -96,9 +96,8 @@ extern "C" void Mount_SetState(MOUNT *self, int newState)
     }
     case 3: {
         MATRIX4 world;
-        MATRIX4 matrix;
         void *handle = self->ploAttach->Slot32(&world);
-        ConvertXfMatrix4(&matrix, self->axf->pxfParent, self->pxfLinear->pxfParent, &world);
+        MATRIX4 matrix = ConvertXfMatrix4(self->axf->pxfParent, self->pxfLinear->pxfParent, &world);
         world = matrix;
         self->SetParent(self->ploAttach->psoParent, handle, 3);
         self->Slot35(g_2a2dd0);

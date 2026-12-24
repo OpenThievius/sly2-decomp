@@ -13,7 +13,7 @@ extern char B_003DD490;
 
 extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 
-extern "C" void func_0019F0A8(void)
+extern "C" void func_0019F0A8(void *pv)
 {
     JT *found[8];
     int count = CploFindSwObjectsByClass(&B_003DD490, 5, 0x34, 0, 8, found);

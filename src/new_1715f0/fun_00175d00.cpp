@@ -5,11 +5,10 @@
 #include "clq.h"
 #include "goals.h"
 #include "lsg.h"
+#include "stackframe.h"
 struct HITOBJ { u8 unknown_0x0[0x14]; JT **pptarget; };
 struct HIT { u8 unknown_0x0[4]; HITOBJ *pobj; };
 extern "C" {
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void CalculateVectorPanTilt__FP6VECTORPfT1(QW, float *, float *);
 void DecomposeSphere(QW, float *, float *, float *);
 int FIsBasicDerivedFrom(void *, int);

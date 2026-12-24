@@ -5,7 +5,7 @@ int memcmp(const void *, const void *, unsigned int);
 extern "C" {
 void PostLoLoad(EMITTER *);
 void *PloFindSwObject_thunk(void *, int, int, void *);
-void func_002590F0(EMITTER *, int);
+struct EMITB *func_002590F0(EMITTER *, int);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern char B_003DD490[];
 extern char D_002CE4B8[];

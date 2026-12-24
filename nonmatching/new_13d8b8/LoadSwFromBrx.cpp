@@ -61,7 +61,7 @@ void func_0020F5D0(int, CBinaryInputStream *);
 void ReadSpliceBlock(SW *, int, CBinaryInputStream *);
 void LoadShadersFromBrx(ZPR *, ZPR *, CBinaryInputStream *);
 void LoadSwPzgraphFromBrx(SW *, CBinaryInputStream *);
-void InitPloarray(PLOARRAY *);
+PLOARRAY *InitPloarray(PLOARRAY *);
 void LoadSwObjectsFromBrx(void *, CBinaryInputStream *, PLOARRAY *);
 void func_001EC7A0();
 void CopyAb__FPvT0Ui(void *, void *, unsigned int);

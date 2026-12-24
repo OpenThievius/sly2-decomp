@@ -13,7 +13,7 @@ extern void *B_002DD2C8;
 extern void *B_002DD2D0;
 extern void *B_002DD2D8;
 
-void func_00128148(void) {
+void func_00128148(void *pv) {
     B_002DD288 = B_002DD280;
     B_002DD2A8 = B_002DD2A0;
     B_002DD298 = B_002DD290;

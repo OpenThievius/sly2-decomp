@@ -2,7 +2,7 @@
 struct Request { int zero; int value; };
 struct Owner { u8 unknown_0x0[0xC]; int ready; u8 unknown_0x10[0x858]; void *target; };
 extern "C" {
-void func_0024B670(void *, Request *);
+s32 func_0024B670(void *, Request *);
 void func_0024F8C0(int);
 void func_0024FA38(Owner *owner, int value) {
     void *target = owner->target;

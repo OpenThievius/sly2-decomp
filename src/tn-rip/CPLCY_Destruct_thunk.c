@@ -3,6 +3,6 @@
 
 void CPLCY_Destruct(void);
 
-void CPLCY_Destruct_thunk(void) {
+void CPLCY_Destruct_thunk(struct CPLCY *pcplcy) {
     CPLCY_Destruct();
 }

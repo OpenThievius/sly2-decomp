@@ -21,7 +21,7 @@ extern s32 func_0024AE90(MPEGDEC *state, s32 mode);
 extern s32 func_0024B828(MPEGDEC *state);
 extern void func_0024C420(MPEGDEC *state, s32 a, s32 b);
 extern s32 func_002544C8(MPEGDEC *state);
-extern void func_0024C360(MPEGHANDLE *owner);
+extern int func_0024C360(MPEGHANDLE *owner);
 
 /* Decodes one picture (func_002544C8) and hands it on (func_0024B828) when `high` is -1 or above `low`; otherwise calls the callback of kind 1. */
 s32 func_0024B2B8(MPEGHANDLE *owner, s32 low, s32 high)

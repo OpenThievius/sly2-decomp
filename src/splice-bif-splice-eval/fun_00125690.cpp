@@ -1,6 +1,6 @@
 #include "types.h"
 extern "C" {
-void CRef_CopyConstruct(s32, s8 *);
+void *CRef_CopyConstruct(s32, s8 *);
 void CRef_Destruct(s8 *);
 s8 *CRef_SetBasic(s8 *, s32 *);
 extern s32 B_003DA0C0;

@@ -92,6 +92,16 @@ move at priority 6). `0x122CE0` is the other kind: its tie is the dependents cou
 clobbers. A prototype `work/scratch/c9/ideas/S1/sched_ties.py FILE.sched2` lists, per block and cycle, the best ready insn and the ones
 tied with it; it is noisy without the diff's block. Five wordings of the last call of `0x17CF10` left it byte-identical.
 
+## 7b. A later callee's return type moves an earlier instruction (2026-12-24, `0x19B110`)
+
+`JtbsChooseJtLanding` was two words off: a `lui` one slot early, before the `sub.s` that uses `$f0`, the result of `SMaxCrv`. The cause was the *next*
+call: `MinimizeRange` (0x11D9E0) was declared `float` with its result ignored, and it is `void` (its own code scores 0 either way). The dumps
+(`-da -fsched-verbose-6`, sched2, block 92) differ in the dependence table: with `float` the call sets `$f0` and the `lwc1 $f0` after it depends on that
+call alone; with `void` the call only clobbers `$f0`, so the `lwc1` also depends on the earlier `SMaxCrv` call and on the `sub.s`. The `sub.s` then
+has three dependents, not two, which is as many as the `lui`, and it is issued first. So for a tie next to a call, check the return type of the calls
+after it as well as of the one before. Flipping each callee's declaration in the open drafts (`void` to `int` and `float`, value to `void`) took no
+other function to 0. In `config/matching/levers.tsv`: `ignored-return-type-dependents`.
+
 ## 8. Load order decides both the issue order and the VU register (2026-11-29, `0x172798`)
 
 Two `lqc2` loads that feed one `vsub.xyzw` are a full tie in sched1 and sched2 (priority 7 and 8, three dependents each, same unit), so

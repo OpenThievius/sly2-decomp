@@ -45,20 +45,20 @@ METHOD *PmethodNew(void);
 void func_00259CF8(HMETHOD *, METHOD *);
 void func_00256120(METHOD *);
 void FreeSlotheapPv(void *, void *);
-void CRef_SetMethod(REF *, METHOD *);
-void CRef_SetBool(REF *, int);
-void SetF32__4CReff(REF *, float);
-void CRef_SetS32(REF *, int);
-void CRef_SetBasic(REF *, void *);
-void CRef_SetVector(REF *, QW);
-void CRef_SetVectorPtr(REF *, void *);
-void CRef_SetClqPtr(REF *, void *);
-void CRef_SetLmPtr(REF *, void *);
-void CRef_SetSmpPtr(REF *, void *);
+REF *CRef_SetMethod(REF *, METHOD *);
+REF *CRef_SetBool(REF *, int);
+REF *SetF32__4CReff(REF *, float);
+REF *CRef_SetS32(REF *, int);
+REF *CRef_SetBasic(REF *, void *);
+REF *CRef_SetVector(REF *, QW);
+REF *CRef_SetVectorPtr(REF *, void *);
+REF *CRef_SetClqPtr(REF *, void *);
+REF *CRef_SetLmPtr(REF *, void *);
+REF *CRef_SetSmpPtr(REF *, void *);
 void CRef_Destruct(REF *);
-void CRef_CopyConstruct(REF *, REF *);
+REF *CRef_CopyConstruct(REF *, REF *);
 void SetTag__4CRef4TAGK(REF *, int);
-void __as__4CRefRC4CRef(REF *, REF *);
+REF *__as__4CRefRC4CRef(REF *, REF *);
 }
 
 struct HMETHOD {

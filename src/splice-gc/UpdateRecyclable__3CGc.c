@@ -9,7 +9,7 @@ extern struct Menu B_003DA0F0;
 extern struct Menu B_003DA150;
 extern s32 g_2dea28;
 
-void UpdateRecyclable__3CGc(void) {
+void UpdateRecyclable__3CGc(struct CGc *pgc) {
     func_001D9878(&B_003D9E80);
     func_001D9878(&B_003DA0F0);
     func_001D9878(&B_003DA150);

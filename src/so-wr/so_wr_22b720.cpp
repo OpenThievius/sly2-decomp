@@ -554,14 +554,14 @@ extern "C" void* PwreGetWrCur_22C4D8(void* p, int ensk, int wr);
 
 void* PwreGetWrCircle__FP2WR4ENSK(void* p, int ensk)
 {
-    PwreGetWrCur_22C4D8(p, ensk, 0);
+    return PwreGetWrCur_22C4D8(p, ensk, 0);
 }
 
-extern "C" void PwreGetWrCur__FP2WR4ENSK4WREK_22C4F8(void* pwr, int ensk, int wrek);
+extern "C" void *PwreGetWrCur__FP2WR4ENSK4WREK_22C4F8(void* pwr, int ensk, int wrek);
 
-void PwreGetWrBend__FP2WR4ENSK(void* pwr, int ensk)
+void* PwreGetWrBend__FP2WR4ENSK(void* pwr, int ensk)
 {
-    PwreGetWrCur__FP2WR4ENSK4WREK_22C4F8(pwr, ensk, 1);
+    return PwreGetWrCur__FP2WR4ENSK4WREK_22C4F8(pwr, ensk, 1);
 }
 
 extern "C" WARP *PwreGetWrCircle__FP2WR4ENSK_22C518(s8 *, s32);

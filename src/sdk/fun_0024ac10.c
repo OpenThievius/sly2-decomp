@@ -1,8 +1,7 @@
 #include "mpeg.h"
 #include "ee.h"
-extern int func_00239450();
-extern void func_002394A0();
-extern void func_00254BC0();
+#include "interrupts.h"
+extern unsigned int func_00254BC0();
 void func_0024AC10(MPEGDEC *mpeg)
 {
     int flag;

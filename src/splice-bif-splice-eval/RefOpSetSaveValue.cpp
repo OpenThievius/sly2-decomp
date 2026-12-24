@@ -3,11 +3,10 @@
 #include "sly2.h"
 #include "gamesave.h"
 #include "cref.h"
+#include "stackframe.h"
 extern SW B_003DD490;
 struct SAVEPATH { char b[0x10]; };
 struct CFrame;
-extern "C" void CStackFrame_Construct(void *);
-extern "C" void CStackFrame_Destructor(void *, int);
 extern "C" void ConvertListToSavePath(int, SAVEPATH *);
 extern "C" CRef RefSetSaveValue(void *, SAVEPATH *, CRef *, void *);
 struct CStackFrame {

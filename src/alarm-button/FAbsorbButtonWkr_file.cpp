@@ -14,6 +14,7 @@
 #include "types.h"
 #include "lo.h"
 #include "swfind.h"
+#include "stackframe.h"
 
 extern "C" int FAbsorbSoWkr(BUTTON *, WKR *);
 
@@ -266,10 +267,6 @@ extern "C" void UpdateLo(LO *plo);
 
 extern "C" void SetVolbtnButtons(VOLBTN *pvolbtn, int buttons);
 
-extern "C" void *CStackFrame_Construct(CStackFrame *pframe);
-
-extern "C" void CStackFrame_Destructor(CStackFrame *pframe, int grf);
-
 extern "C" int FIsLoInWorld(LO *plo);
 
 extern "C" QW PosLoWorld(LO *plo);
@@ -432,7 +429,7 @@ extern "C" void RemoveVolbtn(VOLBTN *button) {
 extern "C" {
 struct SLOTHEAP;
 
-void CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;

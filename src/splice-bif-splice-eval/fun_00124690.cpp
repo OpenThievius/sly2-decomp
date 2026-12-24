@@ -3,7 +3,7 @@
    returned through memory) as in retail (docs/contributing/exceptions.md "Frames"). */
 struct CRef_124690 { int tag; int value; CRef_124690() {} CRef_124690(const CRef_124690 &); };
 struct BASIC_124690;
-extern "C" void CRef_CopyConstruct(CRef_124690 *, CRef_124690 *);
+extern "C" CRef_124690 *CRef_CopyConstruct(CRef_124690 *, CRef_124690 *);
 extern "C" void CRef_Destruct(CRef_124690 *);
 extern "C" CRef_124690 *CRef_SetBasic(CRef_124690 *, BASIC_124690 *);
 extern BASIC_124690 B_003DD040;

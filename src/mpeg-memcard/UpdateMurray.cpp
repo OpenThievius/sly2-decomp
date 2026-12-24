@@ -13,7 +13,7 @@ int FPoxaPairInteracts(void *, void *, void *);
 void MoveMurrayAttack(void *);
 void RecalcSwOxfFilterForObject(void *, void *);
 void ReleaseAsegaHandle(void *);
-float SetAsegaSpeed(void *, float);
+void SetAsegaSpeed(void *, float);
 void SetRunBlendU(void *, float);
 void SetSmaMask(int, int);
 void SetStepRadTarget(void *, float);

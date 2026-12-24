@@ -6,7 +6,7 @@ void *memcpy(void *, const void *, unsigned int);
 int printf(const char *, ...);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, int, int);
 int sceSifCheckStatRpc(void *);
-void snd_FlushSoundCommands(void);
+int snd_FlushSoundCommands(void);
 int snd_GotReturns__Fv(void);
 void snd_SendCurrentBatch__Fv(int);
 extern char B_00443800[];

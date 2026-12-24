@@ -1,8 +1,7 @@
 #include "ps2inline.h"
 #include "mpeg.h"
 #include "ee.h"
-extern int func_00239450();
-extern void func_002394A0();
+#include "interrupts.h"
 extern char D_451E80[];
 void func_00252608(MPEGDEC *decoder)
 {

@@ -4,11 +4,10 @@
 #include "asega.h"
 #include "xf.h"
 #include "vu0inline.h"
+#include "stackframe.h"
 
 extern "C" {
 void *memset(void *, int, unsigned int);
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 void BindAsegChn(ASEG *, ALO *, ASEGCHN *, SO **, XF **);
 MATRIX4 BuildXfLocalMatrix(XF *, QW);

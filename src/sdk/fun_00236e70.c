@@ -23,7 +23,7 @@ extern Packet *func_00236D20(int, unsigned int);
 extern Packet *func_00236CF0(int);
 extern int func_0023AFE8(unsigned int, void *, int, int, int, int);
 extern int func_0023A7F8(int, void *, void *);
-extern void func_00236E30(void);
+extern int func_00236E30(void);
 void func_00236E70(Request *request, int arg1)
 {
     Packet *packet;

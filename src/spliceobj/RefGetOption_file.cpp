@@ -47,7 +47,7 @@ extern "C" s32 RefSetOption__FP5BASICiP4CRef(s32 arg0, BASIC *arg1, s32 arg2, s3
 }
 
 extern "C" {
-void CSidebag_RefAddBinding(s32, CSidebag *, s32, s32);
+struct CRef *CSidebag_RefAddBinding(s32, CSidebag *, s32, s32);
 
 void func_00132B78(BASIC *);
 

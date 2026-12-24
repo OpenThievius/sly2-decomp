@@ -4,6 +4,7 @@
 #include "step.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "stackframe.h"
 
 union VU_VECTOR { QW q; VECTOR v; };
 struct LSG {
@@ -19,8 +20,6 @@ struct SAFEPOINT { void *pbasic; int field4; int field8; int fieldC; QW pos; };
 struct SAFEPOINTLIST { STEP *pjt; };
 struct ALO;
 extern "C" {
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void IntersectSwBoundingSphere(SW *, QW, int (*)(void *, ALO *), void *, int *, float, ALO ***);
 void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, ALO **, LSG *);
 QW func_0019F3F8(void *, SAFEPOINT *, float);

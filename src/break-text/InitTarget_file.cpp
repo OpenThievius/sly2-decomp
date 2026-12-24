@@ -47,9 +47,9 @@ extern "C" void func_0021D2C8(TARGET *object) {
 }
 
 extern "C" {
-s32 RemoveAloHierarchy();                       /* extern */
+void RemoveAloHierarchy();                       /* extern */
 
-s32 RemoveDlEntry(s32 *, s32);              /* extern */
+void RemoveDlEntry(s32 *, s32);              /* extern */
 
 #ifdef __mips__
 extern s32 B_003E13B4;
@@ -64,9 +64,9 @@ void RemoveTarget(s32 arg0) {
 }
 
 extern "C" {
-s32 AppendDlEntry(s32 *, s32);              /* extern */
+void AppendDlEntry(s32 *, s32);              /* extern */
 
-s32 func_001A6178();                            /* extern */
+void func_001A6178();                            /* extern */
 
 void AddTarget(s32 arg0) {
     func_001A6178();

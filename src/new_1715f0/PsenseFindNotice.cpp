@@ -4,6 +4,7 @@
 #include "vu0inline.h"
 #include "cref.h"
 #include "po.h"
+#include "stackframe.h"
 union VU_VECTOR { QW q; VECTOR v; };
 struct LM { float gMin; float gMax; };
 struct LSG { QW pos; char rest[0x50]; };
@@ -36,15 +37,13 @@ struct GUARD : LO {
     SCALE *pscale;
 };
 extern "C" {
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 int FIsBasicDerivedFrom(void *, int);
 int func_0020A818(void *, void *);
 QW PosLoWorld(void *);
 int IsetFromCloneId(int);
 QW ConvertAloPos(void *, void *, QW);
 float atan2f(float, float);
-void func_00175820(void);
+int func_00175820(void);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);
 void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, LSG *);
 void func_0020AB68(void *, void *, void *, QW);

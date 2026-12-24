@@ -2,8 +2,7 @@
 #include "alloc.h"
 #include "job.h"
 #include "sw.h"
-extern "C" int CStackFrame_Construct(void *);
-extern "C" void CStackFrame_Destructor(void *, int);
+#include "stackframe.h"
 extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
 extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 extern "C" void VisitTaskInOrder(TASK *, int *, TASK **, int, int);

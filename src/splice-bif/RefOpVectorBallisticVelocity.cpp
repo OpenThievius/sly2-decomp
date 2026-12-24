@@ -6,7 +6,7 @@
 #include "timedcall.h"
 struct CFrame;
 extern "C" {
-void CRef_RefCoerceF32(CRef *, CRef *);
+CRef CRef_RefCoerceF32(CRef *);
 QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW, QW, float, QW);
 }
 static inline QW *PvSetTag_122BE0(CRef *pref, TAGK tagk)
@@ -34,8 +34,7 @@ extern "C" CRef RefOpVectorBallisticVelocity(int carg, CRef *aref, CFrame *pfram
     QW posFrom = *(QW *)aref[0].m_tag.m_pvector;
     QW posTo = *(QW *)aref[1].m_tag.m_pvector;
     {
-        CRef refTemp;
-        CRef_RefCoerceF32(&refTemp, &aref[2]);
+        CRef refTemp = CRef_RefCoerceF32(&aref[2]);
         *pvelocity = FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(posFrom, posTo, refTemp.m_tag.m_g, accelValue);
     }
     return refVelocity;

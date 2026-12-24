@@ -14,6 +14,7 @@
 #include "vu0inline.h"
 #include "matrix3q.h"
 #include "vifs.h"
+#include "stackframe.h"
 
 /* the draw item the frame's list keeps for a DMA chain */
 struct DRAWITEM {
@@ -31,8 +32,6 @@ struct BLIPTAG {
 struct STACKMARK { s32 a[2]; };
 
 extern "C" {
-void *CStackFrame_Construct(STACKMARK *);
-void CStackFrame_Destructor(STACKMARK *, int);
 extern VIFS g_2dea28; /* the frame's packet */
 extern const MATRIX3Q RO_002A2D00; /* the identity rotation */
 extern const MATRIX4 RO_002A2D30;  /* the identity matrix */

@@ -41,7 +41,7 @@ struct Destination {
     sptr next;
     struct Queue *queue;
 };
-extern void func_00235478(int handle, struct Destination *destination, struct Queue *queue);
+extern int func_00235478(int handle, struct Destination *destination, struct Queue *queue);
 void func_002371F8(struct Source *source)
 {
     struct Destination *destination = source->destination;

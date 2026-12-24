@@ -18,7 +18,7 @@ QW ConvertXfPos(int, void *, QW);
 float GRandInRange(float, float);
 void GetNormalVectors__FP6VECTORN30(QW, QW, QW, QW *);
 void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3Q *, QW);
-void BuildRotateVectorsMatrix(MATRIX3Q *, QW, QW);
+MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 extern char B_003DD490[];
 extern QW g_2a2da0, g_2a2db0, g_2a2dc0;
 }
@@ -70,10 +70,9 @@ extern "C" STUCK *CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK(RIP *src, ALO *
             if (__builtin_fabsf(LaneXMoved(DotProduct(normal, g_2a2dc0))) < 0.7f) {
                 VU_VECTOR flat;
                 MATRIX3Q copy;
-                MATRIX3Q rot;
                 flat.q = normal;
                 flat.v.z = zero;
-                BuildRotateVectorsMatrix(&rot, flat.q, normal);
+                MATRIX3Q rot = BuildRotateVectorsMatrix(flat.q, normal);
                 copy = rot;
                 stuck->field_0x90 = TransformVector(VectorScaleX(g_2a2dc0, VectorHolderFromFloat(-50.0f).m_q), copy.row[0], copy.row[1], copy.row[2]);
             }

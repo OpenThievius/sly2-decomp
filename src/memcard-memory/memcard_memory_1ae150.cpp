@@ -11,7 +11,7 @@ extern char *g_2f6384;
 
 extern char *g_2f6388;
 
-s32 func_001AE150(void) {
+s32 func_001AE150(int cb) {
     return (s32)(g_2f6388 - g_2f6384);
 }
 }
@@ -124,7 +124,7 @@ extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *request) {
     return result;
 }
 
-extern "C" s32 EnterCritSect__FP8CRITSECT(s32 *);
+extern "C" void EnterCritSect__FP8CRITSECT(s32 *);
 
 extern "C" s32 B_002F6390_1AE3D8;
 
@@ -154,7 +154,7 @@ g_2f6388_1AE428 = B_002F63A0_1AE428[g_2f639c--]; LeaveCritSect__FP8CRITSECT(&B_0
 }
 
 extern "C" {
-s32 InitStackImpl__Fv_1AE478();                        /* extern */
+void InitStackImpl__Fv_1AE478();                        /* extern */
 
 s32 CStackFrame_Construct(s32 arg0) {
     InitStackImpl__Fv_1AE478();
@@ -163,9 +163,9 @@ s32 CStackFrame_Construct(s32 arg0) {
 }
 
 extern "C" {
-s32 FreeStackImpl__Fv_1AE4A0();                        /* extern */
+void FreeStackImpl__Fv_1AE4A0();                        /* extern */
 
-s32 __builtin_delete_1AE4A0(s32);                      /* extern */
+void __builtin_delete_1AE4A0(s32);                      /* extern */
 
 void CStackFrame_Destructor(s32 arg0, s32 arg1) {
     FreeStackImpl__Fv_1AE4A0();
@@ -176,7 +176,7 @@ void CStackFrame_Destructor(s32 arg0, s32 arg1) {
 }
 
 extern "C" {
-s32 malloc(void) {
+s32 malloc(unsigned int cb) {
     return 0;
 }
 }

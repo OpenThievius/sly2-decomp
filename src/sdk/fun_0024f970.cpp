@@ -2,6 +2,7 @@
 #include "types.h"
 #include "ee.h"
 #include "mpeg.h"
+#include "interrupts.h"
 
 /* what func_0024B670 hands to the callback it picks by the first word */
 struct DecoderMessage {
@@ -12,8 +13,6 @@ extern "C" {
 extern const char RO_002AC4E0[]; /* "Error code detected(BDEC)" */
 void func_0024FA38(MPEGDEC *, const char *);
 int func_0024B670(MPEGHANDLE *, DecoderMessage *);
-int func_00239450();
-void func_002394A0();
 void func_0024F970(MPEGDEC *decoder)
 {
     DecoderMessage message;

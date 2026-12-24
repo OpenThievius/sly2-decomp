@@ -1,9 +1,8 @@
 #include "types.h"
 #include "ps2inline.h"
+#include "interrupts.h"
 s32 DeleteSema(s32);
 s32 SignalSema(s32);
-s32 func_00239450();
-void func_002394A0();
 void func_0023AE20(s32);
 extern s32 D_002C6754;
 extern s32 D_002C6760[];

@@ -63,7 +63,7 @@ void func_0011CDB8(SLOTHEAP *pslotheap)
 
 INCLUDE_ASM(0X11CDC8);
 
-s32 FreeSlotheapPv(s32, s32);                   /* extern */
+void FreeSlotheapPv(s32, s32);                   /* extern */
 
 s32 PvAllocSlotheapImpl();                          /* extern */
 

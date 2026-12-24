@@ -7,14 +7,14 @@ struct CFrame;
 extern "C" {
 CPair *PpairNew(void);
 void PairHandle_Assign(CPair **, CPair *);
-void PpairClone(PairHandle *, int, CFrame *, u64);
+PairHandle *PpairClone(PairHandle *, int, CFrame *, u64);
 void CRef_Destruct(CRef *);
 void CPairPtr_Destructor(CPair **, int);
 void UnlinkPairNode(CPair *);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 void SetTag__4CRef4TAGK(CRef *, int);
 void CRef_ConstructPair(CRef *, CPair *);
-void CRef_CopyConstruct(CRef *, CRef *);
+CRef *CRef_CopyConstruct(CRef *, CRef *);
 CRef *bevy_splice_value_list_ref(CRef *, CPair *);
 extern SLOTHEAP B_004520A8;
 }

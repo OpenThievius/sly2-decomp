@@ -1,12 +1,11 @@
 #include "types.h"
+#include "interrupts.h"
 typedef struct Slot { struct Slot *next; volatile int id; int field8; int fieldC; } Slot;  // volatile-ok: id is written by the alarm callback func_0023A668 (interrupt context) and by the callers between interrupt disable and enable
 extern Slot *B_0044E700;
-extern int func_00239450(void);
-extern void func_002394A0(void);
 extern int func_0023A298(void);
-extern void func_0023A3A0(int);
-extern void func_0023A518(int, int, void (*)(void), Slot *);
-extern void func_0023A668(void);
+extern s32 func_0023A3A0(int);
+extern s32 func_0023A518(int, int, void (*)(void), Slot *);
+extern int func_0023A668(void);
 static inline Slot *SlotPop(void) {
     Slot *head = B_0044E700;
     if (head != 0) {

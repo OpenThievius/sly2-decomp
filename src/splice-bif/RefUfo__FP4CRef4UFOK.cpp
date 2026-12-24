@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
-extern "C" void SetF32__4CReff(CRef *, float);
+extern "C" CRef *SetF32__4CReff(CRef *, float);
 enum UFOK { kUfokSqrt };
 extern float (*D_002BBB70[])(float);
 

@@ -10,19 +10,19 @@ void StartupCatalog__Fv(void) {
     g_2dd5b8 = 1;
 }
 
-s32 ResetFrameHeap();                           /* extern */
+void ResetFrameHeap();                           /* extern */
 
-s32 ResetPairHeap();                            /* extern */
+void ResetPairHeap();                            /* extern */
 
-s32 ResetProcHeap();                            /* extern */
+void ResetProcHeap();                            /* extern */
 
-s32 ResetSidebagHeap();                         /* extern */
+void ResetSidebagHeap();                         /* extern */
 
-s32 ResetSlotheap(s32 *);                   /* extern */
+void ResetSlotheap(s32 *);                   /* extern */
 
-s32 ResetVarbHeap();                            /* extern */
+void ResetVarbHeap();                            /* extern */
 
-s32 func_00257FC8();                            /* extern */
+void func_00257FC8();                            /* extern */
 
 extern s32 B_00452188;
 

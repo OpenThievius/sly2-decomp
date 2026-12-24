@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "interrupts.h"
 typedef struct Slot {
     int field00;
     int field04;
@@ -14,8 +15,6 @@ typedef struct SlotPool {
     Slot *slots;
     int count;
 } SlotPool;
-extern int func_00239450();
-extern int func_002394A0();
 Slot *func_00236C28(SlotPool *pool)
 {
     int index;

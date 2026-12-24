@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
+#include "interrupts.h"
 
 #define IPU_CMD ((volatile u32 *)0x10002000)
 #define DMA4_CHCR ((volatile u32 *)0x1000B400)
@@ -30,8 +31,6 @@ typedef struct Decoder {
     int semaphore;
 } Decoder;
 
-extern int func_00239450(void);
-extern void func_002394A0(void);
 extern int func_0024B670(int semaphore, DecoderMessage *message);
 extern void func_0024FA38(Decoder *decoder, const char *message);
 extern u32 func_00252148(Decoder *decoder, int bitCount);

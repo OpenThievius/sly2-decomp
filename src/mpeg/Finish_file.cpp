@@ -6,7 +6,7 @@
 #include "types.h"
 #include "cmpeg.h"
 
-extern "C" void func_0024B590(void *);
+extern "C" s32 func_0024B590(void *);
 
 extern "C" int func_0024B530(void *);
 

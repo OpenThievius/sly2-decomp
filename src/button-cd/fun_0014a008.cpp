@@ -1,7 +1,6 @@
 #include "alloc.h"
+#include "stackframe.h"
 struct PATH { u8 unknown_0x0[0x54]; int cnode; void *anode; };
-extern "C" void *CStackFrame_Construct(void *);
-extern "C" void CStackFrame_Destructor(void *, int);
 extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void LoadLoFromBrx(PATH *, void *);

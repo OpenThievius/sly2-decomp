@@ -1,11 +1,10 @@
 #include "loot.h"
 #include "alloc.h"
-extern "C" void * CStackFrame_Construct(void *);
+#include "stackframe.h"
 extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
 extern "C" void CSo_LoadFromBrx(LOOT *, void *);
 extern "C" void func_0013C440(LOOT *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-extern "C" void CStackFrame_Destructor(void *, int);
 void LoadLootFromBrx(LOOT *loot, void *bis)
 {
     char frame[0x10];

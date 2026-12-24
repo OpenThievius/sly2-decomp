@@ -14,13 +14,12 @@ struct JT {
 extern "C" float TFindAsegLabel__FP4ASEG3OID(void *, int);
 extern "C" void PredictAsegEffect(void *, float, JT *, float, void *, void *, MATRIX4 *, MATRIX4 *);
 extern "C" QW DecomposeRotateMatrixEuler(MATRIX4 *);
-extern "C" void InvertMatrix4Affine(MATRIX4 *, MATRIX4 *);
+extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 extern "C" void func_0018B348(JT *pjt)
 {
     MATRIX4 matA;
     MATRIX4 matB;
     MATRIX4 matC;
-    MATRIX4 matInv;
     if (pjt->aseg == 0)
         return;
     float t = TFindAsegLabel__FP4ASEG3OID(pjt->aseg, 0x167);
@@ -32,6 +31,6 @@ extern "C" void func_0018B348(JT *pjt)
     PredictAsegEffect(pjt->aseg, pjt->tLabel, pjt, 0.0f, pjt->xfC0, pjt->xfRoot, &matC, 0);
     pjt->p3 = *(QW *)&matC.mat[3][0];
     pjt->euler = DecomposeRotateMatrixEuler(&matC);
-    InvertMatrix4Affine(&matInv, &matC);
+    MATRIX4 matInv = InvertMatrix4Affine(&matC);
     pjt->local = TransformPoint(pjt->p1, *(QW *)&matInv.mat[0][0], *(QW *)&matInv.mat[1][0], *(QW *)&matInv.mat[2][0], *(QW *)&matInv.mat[3][0]);
 }

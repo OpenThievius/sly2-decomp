@@ -6,6 +6,6 @@ struct SO;
 void *PoxaAllocSw(struct SW *, struct SO *);
 extern struct SW B_003DD490;
 
-void PoxaAllocSo(struct SO *pso) {
-    PoxaAllocSw(&B_003DD490, pso);
+void *PoxaAllocSo(struct SO *pso) {
+    return PoxaAllocSw(&B_003DD490, pso);
 }

@@ -1,6 +1,6 @@
 extern "C" {
-void func_00259330(int, int);
-void func_002593B8(int, int);
+struct EMITPARAMS *func_00259330(int, int);
+struct EMITPARAMS *func_002593B8(int, int);
 
 void SetSuvSuvgk(int arg0, int arg1) {
     switch (arg1) {

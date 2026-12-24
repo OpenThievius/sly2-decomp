@@ -4,7 +4,7 @@
 
 extern "C" {
 void BuildAllDrawEnvGifs();
-int FlushSaaUnpacks();
+void FlushSaaUnpacks();
 void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(DMACHANNEL *, QW *);
 
 void RenderFrame__FP3FRMi(FRM *frm, int fSendGif) {

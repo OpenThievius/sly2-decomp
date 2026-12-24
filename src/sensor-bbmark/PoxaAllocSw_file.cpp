@@ -9,6 +9,7 @@
 #include "swheaps.h"
 #include "types.h"
 #include "m2c_macros.h"
+#include "stackframe.h"
 
 struct OBR { int obrf; OXA *poxa; void *ps; };
 
@@ -279,10 +280,6 @@ extern "C" void UpdateSwAaox__FP2SW(SW *psw)
 extern "C" void func_00133E30_134040(void *);
 
 extern "C" void UpdateSwAaox__FP2SW_134040(void *);
-
-extern "C" void CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" void FreeSwMqList__FP2SWP2MQ_134040(void *, XP *);
 

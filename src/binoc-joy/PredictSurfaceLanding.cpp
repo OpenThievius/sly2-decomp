@@ -4,9 +4,6 @@
 #include "spire.h"
 #include "vu0inline.h"
 
-/* a place on a spire: the triangle and the weights of the point in it */
-struct SPIREPOINT { f32 u, v; s32 itri; };
-
 extern "C" {
 void Spire_FindClosestPoint(SPIRE *pspire, QW pos, int itriStart, SPIREPOINT *ppoint, QW *pposClosest, QW *pnormal);
 extern float D_002BE918;

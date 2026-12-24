@@ -4,7 +4,7 @@ extern int D_002C6750;
 extern int D_002C6774;
 extern char D_002C7910[];
 extern "C" void func_00236960(const char *);
-extern "C" void func_00235518(int);
+extern "C" s32 func_00235518(int);
 extern "C" int sceSifCheckStatRpc(char *);
 extern "C" int sceCdSync(int mode)
 {

@@ -15,7 +15,7 @@ unsigned IEpisodeCurrent(void);
 void AddSuck(void *, float);
 }
 /* Adds the frame's time to a play time kept in the save data (a CRef float at path) */
-extern "C" void UpdatePlayTime(void)
+extern "C" void UpdatePlayTime(void *pgame)
 {
     if (B_003DD490.psavepathDt == 0)
         return;

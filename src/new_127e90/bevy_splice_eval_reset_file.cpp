@@ -6,6 +6,7 @@
 #include "m2c_macros.h"
 #include "include_asm.h"
 #include "alloc.h"
+#include "stackframe.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -241,8 +242,6 @@ void func_002574F0(void);
 void func_002574F8(void);
 void func_00257500(void);
 void func_00257508(void);
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 void CGc_MarkRef(Gc_1286E0 *, Ref_1286E0 *);
 void bevy_splice_eval_reset_1286E0(Gc_1286E0 *);

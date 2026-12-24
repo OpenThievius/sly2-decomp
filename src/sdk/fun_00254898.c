@@ -1,7 +1,6 @@
 #include "types.h"
 #include "ee.h"
-int func_00239450();
-void func_002394A0();
+#include "interrupts.h"
 void func_00254898(u32 arg0) {
     int enabled = func_00239450();
     EE_REGISTER(volatile u32, 0x1000F590) = EE_REGISTER(volatile u32, 0x1000F520) | 0x10000;

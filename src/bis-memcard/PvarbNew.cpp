@@ -7,7 +7,7 @@ extern "C" {
 void *PvAllocSlotheapImpl(SLOTHEAP *);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 void CGc_Collect(void *);
-void InitVarbNode(void *);
+void *InitVarbNode(void *);
 extern SLOTHEAP B_004520D0;
 extern void *B_004520C0[];
 extern unsigned B_002DD294;

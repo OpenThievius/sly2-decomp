@@ -44,7 +44,7 @@ s32 SetMurrayState(MURRAY *, s32);
 
 s32 func_001B8D30(MURRAY *, s32);
 
-s32 func_001EEF70();
+void func_001EEF70();
 
 void func_00146E98(GOALMURRAYHOLD *self) {
     func_001EEF70();

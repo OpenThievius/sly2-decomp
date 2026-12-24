@@ -1,5 +1,5 @@
 #include "sly2.h"
-extern "C" void func_0013B7A0();
+extern "C" s32 func_0013B7A0();
 extern "C" void qsort(void *, int, int, int (*)(const void *, const void *));
 void SortUniquePso(void *unused, int *pcount, int *apso)
 {

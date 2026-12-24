@@ -1,8 +1,7 @@
 #include "alloc.h"
 #include "jsg.h"
+#include "stackframe.h"
 extern "C" {
-int CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void CopyAb__FPvT0Ui(void *, void *, unsigned);

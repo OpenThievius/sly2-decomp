@@ -7,14 +7,14 @@ extern int B_002E1E54;
 extern int g_2dedbc;
 int CMpeg_CbDemuxed(CMpeg *, int);
 int sceMpegInit();
-void sceMpegCreate(void *, void *, int);
-void sceMpegAddStrCallback(void *, int, int, void *, CMpeg *);
-void sceMpegAddCallback(void *, int, void *, CMpeg *);
-void FMpegAcceptVideo__FP7sceMpegP16sceMpegCbDataStrP5CMpeg();
+s32 sceMpegCreate(void *, void *, int);
+void *sceMpegAddStrCallback(void *, int, int, void *, CMpeg *);
+s32 sceMpegAddCallback(void *, int, void *, CMpeg *);
+s32 FMpegAcceptVideo__FP7sceMpegP16sceMpegCbDataStrP5CMpeg();
 void FMpegAcceptAudio__FP7sceMpegP16sceMpegCbDataStrP5CMpeg();
-void FMpegDecodeVideo__FP7sceMpegP13sceMpegCbDataP5CMpeg();
-void FMpegBackground();
-void func_001B3508();
+int FMpegDecodeVideo__FP7sceMpegP13sceMpegCbDataP5CMpeg();
+int FMpegBackground();
+s32 func_001B3508();
 }
 void CMpeg_Start(CMpeg *mpeg, CBinaryAsyncStream *pbas)
 {

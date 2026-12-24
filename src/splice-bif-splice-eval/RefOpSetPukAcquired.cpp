@@ -2,7 +2,7 @@
 extern "C" {
 
 struct RefCell { s32 tag; s32 value; s32 field_0x8; s32 field_0xC; };
-void CRef_CopyConstruct(s32, void *);
+void *CRef_CopyConstruct(s32, void *);
 void CRef_Destruct(void *);
 void SetGadgetAcquired(s32, s32);
 void SetTag__4CRef4TAGK(void *, s32);

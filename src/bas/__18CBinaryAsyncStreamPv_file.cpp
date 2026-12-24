@@ -88,7 +88,7 @@ extern "C" int FOpenSector__18CBinaryAsyncStreamUiUi(CBinaryAsyncStream *self, u
 
 s32 FSpooling__18CBinaryAsyncStream_132688(CBinaryAsyncStream *);
 
-s32 FinishSpooling__18CBinaryAsyncStream(CBinaryAsyncStream *);
+void FinishSpooling__18CBinaryAsyncStream(CBinaryAsyncStream *);
 
 s32 sceCdSync(s32);
 
@@ -200,7 +200,7 @@ void CBinaryAsyncStream::FinishSpooling()
     cbConsumed = 0;
 }
 
-s32 FinishSpooling__18CBinaryAsyncStream_132930(s32 *); /* extern */
+void FinishSpooling__18CBinaryAsyncStream_132930(s32 *); /* extern */
 
 s32 StartSpooling__18CBinaryAsyncStream_132930(s32 *); /* extern */
 

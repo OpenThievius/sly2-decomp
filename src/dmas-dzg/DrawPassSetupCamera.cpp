@@ -7,13 +7,13 @@ struct V4_157CF0 { V3_157CF0 v; float w; };
 #include "vifs.h"
 extern "C" {
 void AddDmaCall__4DMASP2QW(void *, void *);
-int AddDmaCnt__4DMAS(void *);
+void AddDmaCnt__4DMAS(void *);
 void AddVifBaseOffset__4VIFSii(void *, int, int);
 void AddVifDirect__4VIFSiP2QWi(void *, int, void *, int);
 int AddVifFlush__4VIFS(void *);
 void AddVifUnpack__4VIFS3UPKiPvi(void *, int, int, void *, int);
 void EndDmaCnt__4DMAS(void *);
-void *bevy_camera_cm_14f768(void *, int, int, void *, void *);
+void bevy_camera_cm_14f768(void *, int, int, void *, void *);
 void func_0016E1A8(void *, int, int);
 extern char B_002DEA50[];
 extern char B_002DF010[];

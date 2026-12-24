@@ -104,6 +104,13 @@ static inline QW ScaleFromFloat(float value)
     return scale.q;
 }
 
+/* the point sRadius along a direction, lowered by the wheel's travel */
+static inline QW ProbePoint(const QW &direction, float sRadius, float sTravel)
+{
+    QW up = g_2a2dc0;
+    return BlendX(ScaleFromFloat(sRadius), direction, ScaleFromFloat(sTravel), up);
+}
+
 /* a position through a matrix */
 static inline QW TransformPosition(MATRIX4 *pmat, QW pos)
 {
@@ -221,7 +228,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
         psurf->grf &= ~0xC00;
     }
 
-    QW posPrev = TransformPosition(&matWheel, BlendX(ScaleFromFloat(sRadius), D_002C2150[0], ScaleFromFloat(sTravel), g_2a2dc0));
+    QW posPrev = TransformPosition(&matWheel, ProbePoint(D_002C2150[0], sRadius, sTravel));
     for (unsigned int iprobe = 0; iprobe < 6; iprobe++) {
         QW posProbe;
         if (iprobe < 5) {

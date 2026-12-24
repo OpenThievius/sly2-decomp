@@ -17,7 +17,7 @@ extern "C" {
 QW PosLoWorld(LO *);
 M3_1CFD30 *PmatLoWorld(LO *);
 void PredictXfTransform(void *, void *, float, QW *, void *);
-void MatMulMatTransMat(M3_1CFD30 *, QW *, M3_1CFD30 *);
+M3_1CFD30 MatMulMatTransMat(QW *, M3_1CFD30 *);
 void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(M3_1CFD30 *, float *, QW *);
 }
 
@@ -26,7 +26,6 @@ void LaunchMatch__FP5MATCH(MATCH *match)
     QW frame[4];
     M3_1CFD30 local;
     VU_SCALE scale;
-    M3_1CFD30 product;
 
     match->pos = PosLoWorld(match->plo);
     match->mat = *PmatLoWorld(match->plo);
@@ -40,7 +39,7 @@ void LaunchMatch__FP5MATCH(MATCH *match)
     scale.q = VectorFromFloat(negativeHalf);
     match->vel = BlendX(first, delta, scale.q, match->rel);
 
-    MatMulMatTransMat(&product, frame, &match->mat);
+    M3_1CFD30 product = MatMulMatTransMat(frame, &match->mat);
     local = product;
     DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&local, &match->rad, &match->normal);
 

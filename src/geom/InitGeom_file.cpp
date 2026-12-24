@@ -530,7 +530,7 @@ extern "C" int func_00118458(void *stream, void *dest)
 INCLUDE_ASM(0X118478);
 
 extern "C" {
-void CBinaryInputStream_Constructor(); /* extern */
+void *CBinaryInputStream_Constructor(); /* extern */
 
 extern char D_002CA5A0;
 

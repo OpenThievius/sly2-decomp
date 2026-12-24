@@ -1,5 +1,6 @@
 #include "sly2.h"
 #include "job.h"
+#include "stackframe.h"
 /* The reference cell, 8 bytes: the declared copy constructor makes it a BLKmode aggregate in g++ 2.95 (a 16-byte stack slot,
    returned through memory) as in retail (docs/contributing/exceptions.md "Frames"). */
 struct CRefX { int tagk; int n; CRefX() {} CRefX(const CRefX &); };
@@ -37,8 +38,6 @@ extern "C" {
 extern SW B_003DD490;
 extern const char RO_002A5238[];
 void CRef_Destruct(CRefX *);
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 extern "C" void OrderTasks(int *, TASK ***);
 TASK *PloFindSwObject_thunk(SW *, int, int, void *);
 void RestoreTaskStateFromSave(TASK *);

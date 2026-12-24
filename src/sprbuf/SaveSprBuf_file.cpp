@@ -19,7 +19,7 @@ extern "C" SPRBUF B_003DD2C0[2];
 
 extern "C" int g_2c3c5c;
 
-extern "C" void func_002417F0(DMACHANNEL *, int, int);
+extern "C" s32 func_002417F0(DMACHANNEL *, int, int);
 
 extern "C" void func_00241728(DMACHANNEL *, void *);
 
@@ -71,7 +71,7 @@ extern "C" SPRBUF B_003DD2C0[2];
 
 extern "C" int g_2c3c5c;
 
-extern "C" void func_002417F0(DMACHANNEL *, int, int);
+extern "C" s32 func_002417F0(DMACHANNEL *, int, int);
 
 extern "C" void func_002417A0(DMACHANNEL *);
 
@@ -121,7 +121,7 @@ extern "C" void SaveSprBuf__FPve(void *pvDest, ...)
 
 struct Slot_201998 { u8 unknown_0x0[0x4C]; int mode; };
 
-extern "C" void func_002417F0_201998(DMACHANNEL *, int, int);
+extern "C" s32 func_002417F0_201998(DMACHANNEL *, int, int);
 
 extern "C" Slot_201998 B_003DD2C0_201998[];
 

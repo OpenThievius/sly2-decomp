@@ -9,11 +9,11 @@ struct OBJ { int a; int b; int c; void *vt; };
 extern "C" {
 DL *StartupJmt__Fv(DL *);
 int GadgetMenu_Construct(void *);
-void ShopMenu_Construct(void *);
-void JobMenu_Construct(void *);
-void func_001DD648(void *);
-void TitleMenu_Construct(void *);
-void CreateSlotheapSwAlign(void *, int, int, int);
+void *ShopMenu_Construct(void *);
+void *JobMenu_Construct(void *);
+void *func_001DD648(void *);
+void *TitleMenu_Construct(void *);
+void *CreateSlotheapSwAlign(void *, int, int, int);
 void BASIC_Destruct(void *, int);
 extern DL B_003D9E70;
 extern OBJ B_003D9E80;

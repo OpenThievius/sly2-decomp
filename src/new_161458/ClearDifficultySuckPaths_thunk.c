@@ -6,6 +6,6 @@ struct DIFFICULTY;
 void func_00154A80(struct DIFFICULTY *pdifficulty);
 extern struct DIFFICULTY B_002DE578;
 
-void ClearDifficultySuckPaths_thunk(void) {
+void ClearDifficultySuckPaths_thunk(void *pdifficulty) {
     func_00154A80(&B_002DE578);
 }

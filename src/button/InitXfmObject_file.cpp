@@ -15,9 +15,9 @@ extern SW B_003DD490;
 #endif
 
 extern "C" {
-s32 InitXfm();                                  /* extern */
+void InitXfm();                                  /* extern */
 
-s32 bevy_player_p6_182c70(s32);                 /* extern */
+void bevy_player_p6_182c70(s32);                 /* extern */
 
 void InitXfmObject(s32 arg0) {
     InitXfm();
@@ -44,9 +44,9 @@ extern "C" void PostXfmObjectLoad(XFMOBJECT *object)
 }
 
 extern "C" {
-s32 AppendDlEntry(s32 *, s32);              /* extern */
+void AppendDlEntry(s32 *, s32);              /* extern */
 
-s32 func_001A6178();                            /* extern */
+void func_001A6178();                            /* extern */
 
 #ifdef __mips__
 extern s32 B_003E13D8;
@@ -61,9 +61,9 @@ void AddXfmObject(s32 arg0) {
 }
 
 extern "C" {
-s32 RemoveAloHierarchy();                       /* extern */
+void RemoveAloHierarchy();                       /* extern */
 
-s32 RemoveDlEntry(s32 *, s32);              /* extern */
+void RemoveDlEntry(s32 *, s32);              /* extern */
 
 void RemoveXfmObject(s32 arg0) {
     RemoveAloHierarchy();

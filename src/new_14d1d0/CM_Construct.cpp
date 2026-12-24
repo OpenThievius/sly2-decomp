@@ -10,14 +10,14 @@
    members and the vtable come from the real classes: placement new runs every member's constructor, the init functions are not called. */
 extern "C" {
 CPLCY *InitCplcy(CPLCY *);
-void InitCplcyCamobj(CPLCYCAMOBJ *);
-void InitCplook(CPLOOK *);
-void InitCpman(CPLCY *);
-void InitCptn(CPTN *);
-void func_00150728(K30CAM *);
-void func_00151208(CPCLOSE *);
-void func_00151610(CPPOLICY *);
-void func_001518C8(CPLCY *);
+CPLCYCAMOBJ *InitCplcyCamobj(CPLCYCAMOBJ *);
+CPLOOK *InitCplook(CPLOOK *);
+CPLCY *InitCpman(CPLCY *);
+CPTN *InitCptn(CPTN *);
+K30CAM *func_00150728(K30CAM *);
+CPCLOSE *func_00151208(CPCLOSE *);
+CPPOLICY *func_00151610(CPPOLICY *);
+CPLCY *func_001518C8(CPLCY *);
 }
 extern void *D_002CA4D0[];
 extern void *D_002CD378[];

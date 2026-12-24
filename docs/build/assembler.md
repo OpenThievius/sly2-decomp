@@ -222,6 +222,15 @@ branch reads the same values and the store runs on both paths as before. Evidenc
 control: every matched `sony29` function re-scored with the rule on (see the commit body) and the 46 matched sources that hold `volatile`
 compile to the same assembly with and without it. `tests/test_build.py` `DelaySlotTests` covers the branch and the branch-likely case.
 
+Extension (Theo, 2026-12-24): a volatile load moves too, narrowly, and stores get one more condition. A volatile load `off($reg)` that directly
+precedes a reorder-mode `jal` moves into its slot (not a load from a bare symbol, which is an assembler macro, and not before a return or a
+branch); and no volatile access, store or load, moves when the instruction before it stood under `.set noreorder`, labels and directives between
+them included. Evidence: `sceCdRead` (0x242840) 5 to 0, whose `jal SignalSema` has `lw $a0, %lo(D_002C6768)($v0)` in its slot; that is the only
+filled site, which the ruling accepts. The plain rule (every volatile load before a `jal`) also gives 0 there and breaks `0x2418D0`, `0x241C98`,
+`0x241F98`, `0x2423D8`, `0x2425F0` and `0x242B78`, where the instruction before the load is under `.set noreorder` and retail keeps `jal; nop`.
+Control: the raw compiler output of the SDK range's sources through the old and the new rule differs for `sceCdRead` only, and every matched
+function re-scored (`rejudge.py`) stays at 0 (`0x114AE0`, a static initializer the scorer cannot name, is proved in its whole file). `DelaySlotTests` covers each condition.
+
 ## The native build
 
 `tools/ps2eeas/ps2eeas` is a native build of [ps2eeas](https://github.com/Joseph-DiGiovanni/ps2eeas) (MIT, C99, no dependencies), an independent

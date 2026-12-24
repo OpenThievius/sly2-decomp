@@ -27,7 +27,7 @@ typedef struct AlarmState {
 extern AlarmState D_002C5A30;
 extern s64 func_0023A1D0(void);
 extern void func_00239E68(AlarmSlot *);
-extern void func_00239EF0(AlarmSlot *);
+extern AlarmSlot *func_00239EF0(AlarmSlot *);
 extern void func_00239CD8(s64);
 s32 func_0023A420(u32 handle, s64 time, void (*callback)(void), void *argument)
 {

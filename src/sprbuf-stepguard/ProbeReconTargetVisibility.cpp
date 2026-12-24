@@ -7,11 +7,10 @@
 #include "recon.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "stackframe.h"
 
 QW PosLoWorld(LO *);
 extern "C" {
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void bevy_camera_follow_push_out(SW *, QW, QW, void *, void *, int *, GEOM ***);
 SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, GEOM **, LSG *);
 int func_00202350(void *, void *);
@@ -38,12 +37,14 @@ extern "C" void ProbeReconTargetVisibility(BINOCRECON *pbinoc, RECON *precon)
     QW side = CrossProduct(up, normal);
     side = ScaleByReciprocalX(side, SqrtX(DotProduct(side, side)));
     QW posNear = VectorAdd(posTarget, VectorScaleX(normal, VectorHolderFromFloat(radius).m_q));
-    apos[0] = posNear;
-    apos[1] = VectorAdd(posNear, VectorScaleX(up, VectorHolderFromFloat(radius).m_q));
-    apos[2] = VectorSub(posNear, VectorScaleX(up, VectorHolderFromFloat(radius).m_q));
-    apos[3] = VectorAdd(posNear, VectorScaleX(side, VectorHolderFromFloat(radius).m_q));
+    QW *ppos = apos;
+    *ppos++ = posNear;
+    *ppos++ = VectorAdd(posNear, VectorScaleX(up, VectorHolderFromFloat(radius).m_q));
+    *ppos++ = VectorSub(posNear, VectorScaleX(up, VectorHolderFromFloat(radius).m_q));
+    *ppos++ = VectorAdd(posNear, VectorScaleX(side, VectorHolderFromFloat(radius).m_q));
     for (u32 ipos = 0; ipos < 4; ipos++) {
-        if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, pbinoc->posEye, apos[ipos], cgeom, apgeom, 0))
+        ppos = &apos[ipos];
+        if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, pbinoc->posEye, *ppos, cgeom, apgeom, 0))
             chit++;
     }
     switch (chit) {

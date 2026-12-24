@@ -1,11 +1,10 @@
 #include "sly2.h"
 #include "alloc.h"
 #include "laser.h"
-extern "C" void * CStackFrame_Construct(void *);
+#include "stackframe.h"
 extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
 extern "C" void CSo_LoadFromBrx(LASER *, void *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-extern "C" void CStackFrame_Destructor(void *, int);
 extern "C" void LoadLaserFromBrx(LASER *laser, void *bis)
 {
     char frame[0x10];

@@ -7,7 +7,7 @@ struct Vec { QW q; };
 extern "C" {
 void CRef_Destruct(CRef *);
 void SetTag__4CRef4TAGK(CRef *, int);
-void CRef_CopyConstruct(CRef *, CRef *);
+CRef *CRef_CopyConstruct(CRef *, CRef *);
 Rows BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW vecY, QW vecZ);
 extern QW g_2a2dc0;
 }

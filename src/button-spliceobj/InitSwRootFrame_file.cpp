@@ -13,11 +13,11 @@
 #include "alloc.h"
 
 extern "C" {
-s32 CFramePtr_Assign(void *, void *);
+void CFramePtr_Assign(void *, void *);
 
 void *PframeNew();
 
-s32 func_00259A88(void *);
+void func_00259A88(void *);
 
 void InitSwRootFrame(SW *world) {
     world->fRootFrame = 1;

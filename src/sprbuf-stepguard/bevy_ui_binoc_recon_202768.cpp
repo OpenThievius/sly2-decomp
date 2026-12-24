@@ -8,7 +8,7 @@ struct RECONBLOTVIEW {
 
 extern "C" {
 void ClearHandsOff(void *, int);
-int ClearReconVisibility(BINOCRECON *, int);
+void ClearReconVisibility(BINOCRECON *, int);
 void HideReconLinks(BINOCRECON *);
 int NewEmitter(int, int);
 void SeekBlotLabel(BLOT *, int, float);
@@ -18,18 +18,18 @@ void SetClockRate(void *, int, float);
 void SetEmitterUnpositioned(int, int);
 void SetHandsOff(void *, int);
 void SetReconTargetDone(RECON *, int);
-float SetTimerTimers__FP5TIMER6TIMERS(BLOT *, int);
+void SetTimerTimers__FP5TIMER6TIMERS(BLOT *, int);
 void ShowReconLinks(BINOCRECON *);
 int StartStream(void *, int, int);
 void StartWipe(void *, int, int);
 void UpdateReconLinkFades(BINOCRECON *);
 extern "C" void bevy_camera_follow_activity(void *, int, int);
 void bevy_ui_binoc_recon_201f90(BINOCRECON *);
-int bevy_ui_binoc_recon_202030(BINOCRECON *);
+void bevy_ui_binoc_recon_202030(BINOCRECON *);
 void bevy_ui_binoc_recon_2021f8(BINOCRECON *);
 int bevy_ui_binoc_recon_2022d8(BINOCRECON *);
 void func_0014FE28(void *);
-int func_001FE5B8(void *, int, int);
+void func_001FE5B8(void *, int, int);
 void func_00213928(BLOT *, int);
 void func_00213B00(BLOT *, int);
 extern char B_002DE390;

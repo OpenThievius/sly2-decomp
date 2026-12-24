@@ -6,14 +6,13 @@
 #include "expl.h"
 #include "wkr.h"
 #include "sw.h"
+#include "stackframe.h"
 /* the weapon record DetonateBomb sends, with a quadword past WKR's 0x60 bytes: the scale it measured the push with (one reader, so a local struct) */
 struct BOMBWKR : WKR { QW scale; };
 struct Frame_13B860 { u8 unknown_0x0[0x10]; };
 struct Phit_13B860 { u8 unknown_0x0[0x54]; int f54; };
 struct Link_13B860 { u8 unknown_0x0[0x14]; void **f14; };
 extern "C" {
-void CStackFrame_Construct(Frame_13B860 *);
-void CStackFrame_Destructor(Frame_13B860 *, int);
 int FIsBasicDerivedFrom(void *, int);
 void GetBombVictims(BOMB *, int *, void ***);
 SO *PaloAbsorbWkr(WKR *);

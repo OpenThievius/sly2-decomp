@@ -10,7 +10,7 @@ typedef struct ThreadStatus {
 
 extern int func_00235100(int threadId, int priority);
 extern int func_00239450(void);
-extern void func_002394A0(void);
+extern int func_002394A0(void);
 extern int ReferThreadStatus(int threadId, ThreadStatus *status);
 extern int StartThread(int threadId, int priority);
 

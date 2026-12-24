@@ -23,7 +23,7 @@ void PackUV__4GIFSii(GIFS *, int, int);
 void PackXYZF__4GIFSiiii(GIFS *, int, int, int, int);
 void PushScaling__5CFontff(CFont *, float, float);
 void PopScaling__5CFont(CFont *);
-void __9CRichTextPcP5CFont(CRichText *, char *, CFont *);
+CRichText *__9CRichTextPcP5CFont(CRichText *, char *, CFont *);
 char *PchzFromStringTable(void *, int);
 float CRichText_DyWrap(CRichText *, float);
 float DxMaxLine__9CRichText(CRichText *);

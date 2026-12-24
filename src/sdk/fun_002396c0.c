@@ -1,9 +1,9 @@
 void func_002394B8(void);
 void func_002395B0(void);
 void InitAlarm(void);
-void func_00239AE0(int);
-void func_00239C40(void);
-void func_00235388(void);
+int func_00239AE0(int);
+int func_00239C40(void);
+int func_00235388(void);
 void InitExecPS2(void);
 void func_0023B290(void);
 void func_0023A8E8(void);

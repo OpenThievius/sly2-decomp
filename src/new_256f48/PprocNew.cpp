@@ -14,7 +14,7 @@ extern "C" {
 void *PvAllocSlotheapImpl(SLOTHEAP *);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 void CGc_Collect(void *);
-void InitProcNode(void *);
+void *InitProcNode(void *);
 extern SLOTHEAP B_00452120;
 extern void *B_00452110[];
 extern unsigned B_002DD2B4;

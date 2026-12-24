@@ -184,7 +184,7 @@ void func_0012E460(LOOKAT **pplookat) {
 extern "C" {
 struct SLOTHEAP;
 
-void CreateSlotheapSwAlign(struct SLOTHEAP *, s32, s32, s32);
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
+#include "stackframe.h"
 struct SW;
 struct CFrame;
 extern SW B_003DD490;
 extern "C" {
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void IntersectSwBoundingSphere(SW *, QW, int, int, float, int *, int *);
 void ExtractUniqueSosFromGeoms(int, int, int *, int *);
 CRef RefFromAplo(int, int);
-void CRef_CopyConstruct(CRef *, CRef *);
+CRef *CRef_CopyConstruct(CRef *, CRef *);
 }
 extern "C" CRef *RefOpFindObjectsInBoundingSphere(CRef *pret, int carg, CRef *aref, CFrame *pframe)
 {

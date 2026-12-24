@@ -7,7 +7,7 @@ extern "C" {
 struct SLOTHEAP;
 char *PvAllocSlotheapImpl(struct SLOTHEAP *pslotheap);
 
-void func_0012CE50(void) {
-    PvAllocSlotheapImpl(&B_003DD490.field_0x3DC4);
+struct PARTLINK *func_0012CE50(int cb) {
+    return (struct PARTLINK *)PvAllocSlotheapImpl(&B_003DD490.field_0x3DC4);
 }
 }

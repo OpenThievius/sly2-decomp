@@ -143,7 +143,7 @@ void func_0014B468(STEPGUARD *pguard, LO *plo)
 }
 
 extern "C" {
-void CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 c, s32 cbAlign);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 c, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

@@ -38,13 +38,13 @@ SAA *func_001ED7A8(SAA *owner, CBinaryInputStream *stream)
 }
 
 extern "C" {
-s32 AppendSlEntry(s32 *, void *);              /* extern */
+void AppendSlEntry(s32 *, void *);              /* extern */
 
-s32 ClearSl(void *);                               /* extern */
+void ClearSl(void *);                               /* extern */
 
-s32 ClearSle(void *);                              /* extern */
+void ClearSle(void *);                              /* extern */
 
-s32 CopyAb__FPvT0Ui_1ED850(void *, void *, s32);          /* extern */
+void CopyAb__FPvT0Ui_1ED850(void *, void *, s32);          /* extern */
 
 #ifdef __mips__
 extern s32 B_003E159C;
@@ -93,7 +93,7 @@ extern "C" void AppendSlEntry_1ED8E0(s32 *, SAA *);
 
 extern "C" void InitSl(SL *, s32);
 
-extern "C" s32 PrependSlEntry(s32 *, SAA *);
+extern "C" void PrependSlEntry(s32 *, SAA *);
 
 #ifdef __mips__
 extern "C" s32 B_003E159C;

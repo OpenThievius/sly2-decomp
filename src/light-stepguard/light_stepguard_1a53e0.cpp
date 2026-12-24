@@ -171,9 +171,9 @@ void RemoveLo(LO *plo)
     }
 }
 
-extern "C" s32 RemoveDlEntry_1A57A8(void *, LO *);
+extern "C" void RemoveDlEntry_1A57A8(void *, LO *);
 
-extern "C" s32 func_001A5448_1A57A8(SO *, s8 *, LO ***);
+extern "C" void func_001A5448_1A57A8(SO *, s8 *, LO ***);
 
 struct Buf1A57A8 { void *first; LO **second; s32 unknown_0x8[2]; };
 
@@ -592,8 +592,8 @@ s128 PosLoWorld(LO *plo) {
 }
 
 extern "C" {
-void PmatLoWorld(LO *plo) {
-    plo->PmatWorld();
+MATRIX4 *PmatLoWorld(LO *plo) {
+    return plo->PmatWorld();
 }
 }
 
@@ -768,7 +768,7 @@ void VarbPtr_Destructor(void *pvarbptr, int flags);
 void CRef_Destruct(void *pref);
 void UnlinkVarbNode(VARB *pvarb);
 void UnlinkSidebagNode(SIDEBAG *psidebag);
-int FreeSlotheapPv_1A6730(SLOTHEAP *pslotheap, void *pv);
+void FreeSlotheapPv_1A6730(SLOTHEAP *pslotheap, void *pv);
 void func_00258178(SIDEBAG *psidebag);
 FRAMEPTR_1A6730 PframeClone(FRAME_1A6730 *pframe, LO *plo);
 void CFramePtr_Assign(FRAME_1A6730 **ppframe, FRAME_1A6730 *pframe);
@@ -936,7 +936,7 @@ extern "C" void SetLoPosMat(LO *plo, XF *pxf) {
     plo->Slot30(pxf);
 }
 
-extern "C" s32 ReinsertSwRoot(s32 *, sptr);
+extern "C" void ReinsertSwRoot(s32 *, sptr);
 
 extern "C" s32 B_003DD490_1A6C48;
 

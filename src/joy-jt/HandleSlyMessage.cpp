@@ -22,7 +22,7 @@ int PloFindSwObject_thunk(void *, int, int, SLY *);
 void func_001424E0(SLY *, int, int, int);
 int func_00205458(STEPGUARD *, int);
 void GoalAnimLeap_SetState(int, int);
-void SpawnSwHitFx(void *, int, QW, SLY *);
+struct HITFX *SpawnSwHitFx(void *, int, QW, SLY *);
 void func_0018D698(SLY *, GADGETSLOT *, int);
 extern char B_003DD490[];
 extern char D_002BF2A0[];

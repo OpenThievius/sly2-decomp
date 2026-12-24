@@ -4,7 +4,7 @@
 
 struct SLOTHEAP;
 
-void CreateSlotheapSwAlign(struct SLOTHEAP *, s32, s32, s32);
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *, s32, s32, s32);
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;
 extern s32 B_002DD2E8;

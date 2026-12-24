@@ -4,6 +4,7 @@
 #include "alloc.h"
 #include "ps2inline.h"
 #include "xf.h"
+#include "stackframe.h"
 
 struct BSPC;
 struct VECSET { s32 count; QW *avec; u8 unknown_0x8[0x10]; };
@@ -11,8 +12,6 @@ struct VECSET { s32 count; QW *avec; u8 unknown_0x8[0x10]; };
 struct CLOTH : GEOM {};
 
 extern "C" {
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
 void CloneGeom(VECSET *, const MATRIX4 *, VECSET *);
 }

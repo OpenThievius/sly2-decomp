@@ -100,7 +100,7 @@ struct OSTRM_20D798 { int unk0; int unk4; int unk8; int fd; int unk10; int count
 
 extern "C" void func_00236960(const char *, char *);
 
-extern "C" void func_00238528(int, char *, int);
+extern "C" int func_00238528(int, char *, int);
 
 extern char RO_STR_002A8910[];
 

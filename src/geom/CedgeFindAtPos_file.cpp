@@ -9,6 +9,7 @@
 #include "vu0inline.h"
 #include "matrix3q.h"
 #include "microprograms.h"
+#include "stackframe.h"
 
 struct GEOMSURF { QW normal; u8 unknown_0x10[0xC]; s32 iposVertex; };
 
@@ -153,8 +154,6 @@ struct CedgeHolder { s32 pad[4]; CedgeEntry *head; };
 struct CedgeElem { s32 pad[2]; CedgeHolder *holder; };
 struct CedgeSrc { s32 pad; s32 count; s32 pad2; s32 bsp; };
 struct CedgeDst { s32 pad; s128 *base; };
-void CStackFrame_Construct(s8 *);
-void CStackFrame_Destructor(s8 *, s32);
 s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(s32, s32, s128, sptr *, sptr *, f32);
 sptr PvAllocStackImpl__Fi(s32 *);
 s32 CedgeFindAtPos(CedgeDst *dst, CedgeSrc *src, s32 key, s32 maxOut, CedgeEntry **out) {

@@ -7,7 +7,7 @@ typedef struct RegTable {
     char kind[1];
 } RegTable;
 extern int func_00240328(void);
-int get_reg_addr(int first, RegTable *table) {
+int get_reg_addr(int first, RegTable *table, int unused) {
     int index = first;
     if (table->kind[index] == 2) {
         do {

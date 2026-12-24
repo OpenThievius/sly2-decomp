@@ -19,7 +19,7 @@ int CploFindSwObjectsByClass(void *, int, int, void *, int, char **);
 u64 GrfsgsFromSgs(int);
 SENSORENTRY *PentryFindSensorLo(GUARDSENSOR *, char *);
 QW PosLoWorld(void *);
-int SetAlertState(GUARDTARGET *, int);
+void SetAlertState(GUARDTARGET *, int);
 void func_00153DE0(GUARDSENSOR *);
 void qsort(void *, int, int, int (*)(const void *, const void *));
 int func_002068D8(const void *, const void *);

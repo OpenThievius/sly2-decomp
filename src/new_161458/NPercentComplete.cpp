@@ -1,14 +1,13 @@
 #include "sly2.h"
 #include "alloc.h"
+#include "stackframe.h"
 struct TASK { u8 unknown_0x0[0x54]; int state; u8 unknown_0x58[0x48]; int dependents; };
-extern "C" void CStackFrame_Construct(void *);
-extern "C" void CStackFrame_Destructor(void *, int);
 extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
 extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 #include "sw.h"
 extern "C" SW B_003DD490;
 static inline int Clamp(int v, int lo, int hi) { if (v < lo) return lo; if (v > hi) return hi; return v; }
-extern "C" int NPercentComplete(void)
+extern "C" int NPercentComplete(void *pgame)
 {
     char frame[16];
     int total = 0;

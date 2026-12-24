@@ -9,7 +9,7 @@
 #include <new> /* host: placement new */
 #endif
 
-extern "C" void CBinaryInputStream_Constructor(void *);
+extern "C" void *CBinaryInputStream_Constructor(void *);
 
 extern "C" char D_002D2918[];
 
@@ -41,9 +41,9 @@ void *CBinaryInputStream_ConstructFromBuffer(CBinaryFileStream *pstream, int siz
     return pstream;
 }
 
-s32 CBinaryFileStream_Close();                  /* extern */
+void CBinaryFileStream_Close();                  /* extern */
 
-s32 __builtin_delete(void *);                   /* extern */
+void __builtin_delete(void *);                   /* extern */
 
 void CBinaryFileStream_Destructor(CBinaryFileStream *stream, s32 flags) {
 #ifdef __mips__
@@ -169,7 +169,7 @@ void CBinaryFileStream_Pump(CBinaryFileStream *stream)
     stream->cbRaw = 0;
 }
 
-s32 InitGeom__FP4GEOM(void *);                  /* extern */
+void InitGeom__FP4GEOM(void *);                  /* extern */
 
 s32 sceCdBreak();                               /* extern */
 

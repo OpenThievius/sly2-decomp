@@ -4,12 +4,11 @@
 #include "lsg.h"
 #include "vu0inline.h"
 #include "vectorops.h"
+#include "stackframe.h"
 
 struct ALO;
 struct CSTACKFRAME { u8 unknown_0x0[0x10]; };
 extern "C" {
-void *CStackFrame_Construct(CSTACKFRAME *);
-void CStackFrame_Destructor(CSTACKFRAME *, int);
 void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, ALO **, LSG *);
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(void *, void *), void *, int *, ALO ***);
 int FFilterDprizeObjects(void *, void *);

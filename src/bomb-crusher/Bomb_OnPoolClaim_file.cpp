@@ -11,7 +11,7 @@ extern "C" s32 SetSoCnstrForce(BOMB *, s32);
 
 extern "C" s32 SetSoCnstrTorque(BOMB *, s32);
 
-extern "C" s32 SetSoNoXpsAll(BOMB *, s32);
+extern "C" void SetSoNoXpsAll(BOMB *, s32);
 
 extern "C" s32 func_001A58D0(BOMB *, s32, s32);
 
@@ -57,7 +57,7 @@ void InferExpl(BOMB *bomb, BOMB *owner) {
     }
 }
 
-void CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+s32 *CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

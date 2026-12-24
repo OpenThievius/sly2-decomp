@@ -26,7 +26,7 @@ struct OBJ {
 extern "C" {
 void FreeSwMqList__FP2SWP2MQ(void *, PAIR *);
 int PaloFindWkrAbsorber(void *, int);
-void PaloAbsorbWkr(ABS_1B6DA8 *);
+struct SO *PaloAbsorbWkr(ABS_1B6DA8 *);
 float *PeaFindAsegLabel(void *, int);
 void RetractAsega(void *);
 void SeekAsega(void *, int, float, float);

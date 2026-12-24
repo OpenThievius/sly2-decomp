@@ -6,9 +6,9 @@
 union VU_LANES { QW q; VECTOR v; };
 
 extern "C" {
-void BuildXfAngularRateMatrix(MATRIX4 *pmat, XF *pxf, XF *pxfOther, QW pos, QW vel);
-void BuildXfLinearRateMatrix(MATRIX4 *pmat, XF *pxf, QW vel);
-void BuildXfSpinRateMatrix(MATRIX4 *pmat, XF *pxf, XF *pxfOther, QW vel);
+MATRIX4 BuildXfAngularRateMatrix(XF *pxf, XF *pxfOther, QW pos, QW vel);
+MATRIX4 BuildXfLinearRateMatrix(XF *pxf, QW vel);
+MATRIX4 BuildXfSpinRateMatrix(XF *pxf, XF *pxfOther, QW vel);
 QW DecomposeRotateMatrixEuler(QW *pmat);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, VECTOR *, VECTOR *, VECTOR *);
 QW GetXfDofValue(XF *, XF *);
@@ -134,8 +134,7 @@ extern "C" MATRIX4 *GetXfLocalRateMatrix(MATRIX4 *pmat, XF *pxf)
     case 7:
         switch ((short)(pxf->kind - 1)) {
         case 0: case 1: case 6: case 7: case 8: case 10: case 16: case 17: case 19: case 20: {
-            MATRIX4 mat;
-            BuildXfSpinRateMatrix(&mat, pxf, pxf, pxf->vel);
+            MATRIX4 mat = BuildXfSpinRateMatrix(pxf, pxf, pxf->vel);
             memcpy(pmat, &mat, sizeof(MATRIX4));
             break;
         }
@@ -148,8 +147,7 @@ extern "C" MATRIX4 *GetXfLocalRateMatrix(MATRIX4 *pmat, XF *pxf)
             VectorHolder pos, vel;
             pos = GetXfPosGoal(pxf);
             vel = GetXfVelGoal(pxf);
-            MATRIX4 mat;
-            BuildXfAngularRateMatrix(&mat, pxf, pxf, pos.m_q, vel.m_q);
+            MATRIX4 mat = BuildXfAngularRateMatrix(pxf, pxf, pos.m_q, vel.m_q);
             memcpy(pmat, &mat, sizeof(MATRIX4));
             break;
         }
@@ -172,8 +170,7 @@ extern "C" MATRIX4 *GetXfLocalRateMatrix(MATRIX4 *pmat, XF *pxf)
             StoreXfVelGoal(pxf, &vel.q);
             break;
         }
-        MATRIX4 mat;
-        BuildXfLinearRateMatrix(&mat, pxf, vel.q);
+        MATRIX4 mat = BuildXfLinearRateMatrix(pxf, vel.q);
         memcpy(pmat, &mat, sizeof(MATRIX4));
         break;
     }

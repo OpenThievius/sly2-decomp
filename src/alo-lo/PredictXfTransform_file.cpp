@@ -249,7 +249,7 @@ extern "C" void SnapAsega(ASEGA *self, int snap) {
 extern "C" {
 struct SLOTHEAP;
 
-void CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;

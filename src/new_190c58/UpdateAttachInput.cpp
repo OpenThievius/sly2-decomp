@@ -10,6 +10,7 @@
 #include "joy.h"
 #include "lsg.h"
 #include "so.h"
+#include "stackframe.h"
 
 struct ASEGA;
 struct OXA;
@@ -31,8 +32,6 @@ struct ATTACHVAULT : LO {
 };
 
 extern "C" {
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 QW PosLoWorld(LO *);
 int FFilterOxa(OXA *, GEOM *);

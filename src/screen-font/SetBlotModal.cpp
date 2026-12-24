@@ -74,9 +74,9 @@ typedef struct BLOT {
     s32 field_0x120;
 } BLOT;
 
-s32 AppendDlEntry(s32 *, BLOT *);
+void AppendDlEntry(s32 *, BLOT *);
 s32 FFindDlEntry(s32 *, BLOT *);
-s32 RemoveDlEntry(s32 *, BLOT *);
+void RemoveDlEntry(s32 *, BLOT *);
 
 void SetBlotModal(BLOT *arg0, s32 arg1) {
     s32 temp_v0;

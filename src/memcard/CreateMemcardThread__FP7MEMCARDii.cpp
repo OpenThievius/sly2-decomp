@@ -7,7 +7,7 @@ struct THREADPARAM { int attr; void *entry; void *stack; int stackSize; void *gp
 extern "C" void SetMemcardThreadHighPrio__FP7MEMCARD(MEMCARD *);
 extern "C" void MemcardThreadMain();
 extern "C" int CreateThread(THREADPARAM *);
-extern "C" void func_002355E0(int, MEMCARD *);
+extern "C" int func_002355E0(int, MEMCARD *);
 void *memset(void *, int, unsigned int);
 extern char B_002E2080[], B_002E5270[];
 

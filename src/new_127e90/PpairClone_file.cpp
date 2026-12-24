@@ -15,11 +15,11 @@ struct HP { Pair *p; HP() {} HP(const HP &); };
 
 extern "C" Pair *PpairNew(void);
 
-extern "C" HP *PairHandle_Init(HP *h, Pair *p);
+extern "C" void PairHandle_Init(HP *h, Pair *p);
 
 extern "C" void CRef_RefClone(void *out, void *src, Frame *frame, u64 arg);
 
-extern "C" void __as__4CRefRC4CRef(void *dst, void *src);
+extern "C" void *__as__4CRefRC4CRef(void *dst, void *src);
 
 extern "C" void CRef_Destruct(void *r);
 

@@ -5,7 +5,7 @@
 extern "C" {
 void SetLoParent(SO *, SO *, XF *, int);
 void UpdateAloXfWorld(SO *);
-void __ml__FRC7MATRIX4T0(MATRIX4 *, void *, MATRIX4 *);
+MATRIX4 __ml__FRC7MATRIX4T0(void *, MATRIX4 *);
 void func_001F2468(SO *);
 void func_001F26A8(SO *);
 void func_001F8668(SO *, int);
@@ -27,8 +27,7 @@ void SetSoParent(SO *self, SO *newParent, XF *arg2, int arg3)
             mat.mat[0][0] = 1.0f; //P
             if (node != 0) {
                 do {
-                    MATRIX4 product;
-                    __ml__FRC7MATRIX4T0(&product, &node->mat, &mat);
+                    MATRIX4 product = __ml__FRC7MATRIX4T0(&node->mat, &mat);
                     mat = product;
                     node = node->pxfParent;
                 } while (node != 0);

@@ -3,7 +3,7 @@
 struct CFrame;
 extern "C" {
 QW ConvertAloPos(int, int, QW);
-void CRef_ConstructVectorValue(CRef *, QW);
+CRef *CRef_ConstructVectorValue(CRef *, QW);
 }
 extern "C" CRef RefOpConvertObjectPosition(int carg, CRef *aref, CFrame *pframe)
 {

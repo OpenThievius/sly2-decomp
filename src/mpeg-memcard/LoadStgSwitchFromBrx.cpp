@@ -1,12 +1,11 @@
 #include "sly2.h"
 #include "alloc.h"
 #include "stgswitch.h"
-extern "C" void *CStackFrame_Construct(void *);
+#include "stackframe.h"
 extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
 extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void CSo_LoadFromBrx(STGSWITCH *, void *);
-extern "C" void CStackFrame_Destructor(void *, int);
 static inline ALLOCREQ *Aligned(ALLOCREQ *request)
 {
     request->cbAlign = 0x10;

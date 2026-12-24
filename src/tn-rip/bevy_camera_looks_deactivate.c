@@ -2,7 +2,7 @@
 #include "cplcy.h"
 
 void DeactivateCplcy(struct CPCLOSE *, s32, s32);
-s32 SetResetFlag__FP2CM(struct CM *);
+void SetResetFlag__FP2CM(struct CM *);
 void func_0012E460(s32 *);
 extern struct CM B_002DDF40;
 

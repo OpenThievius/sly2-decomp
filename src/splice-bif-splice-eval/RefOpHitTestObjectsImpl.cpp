@@ -6,11 +6,11 @@
 struct CLIP { QW pos; QW normal; QW rest[4]; };
 extern "C" {
 CPair *PpairNew(void);
-void CRef_SetVectorPtr(CRef *, QW *);
+CRef *CRef_SetVectorPtr(CRef *, QW *);
 CRef *bevy_splice_value_list_ref(CRef *, CPair *);
 int ClsgClipEdgeToObject(GEOM *, QW, QW, int, CLIP *);
 }
-extern "C" CRef RefOpHitTestObjectsImpl(int op, int unused, CRef *aref)
+extern "C" CRef RefOpHitTestObjectsImpl(int op, int unused, CRef *aref, struct CFrame *pframe)
 {
     CRef result;
     result.m_tagk = TAGK_Nil;

@@ -45,15 +45,15 @@ extern "C" unsigned int U32Read__18CBinaryInputStream(CBinaryInputStream *);
 
 extern "C" float F32Read__18CBinaryInputStream(CBinaryInputStream *);
 
-extern "C" void CRef_SetF32(CRef *, float);
+extern "C" CRef *CRef_SetF32(CRef *, float);
 
-extern "C" void CRef_SetBasic(CRef *, unsigned int);
+extern "C" CRef *CRef_SetBasic(CRef *, unsigned int);
 
-extern "C" void CRef_SetSymid(CRef *, unsigned int);
+extern "C" CRef *CRef_SetSymid(CRef *, unsigned int);
 
-extern "C" void CRef_SetBifk(CRef *, unsigned int);
+extern "C" CRef *CRef_SetBifk(CRef *, unsigned int);
 
-extern "C" void bevy_splice_value_list_ref(CRef *, CPair *);
+extern "C" CRef *bevy_splice_value_list_ref(CRef *, CPair *);
 
 static inline void ReleasePair(CPair *ppair)
 {

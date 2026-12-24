@@ -5,11 +5,10 @@
 #include "jt.h"
 #include "loot.h"
 #include "crfodb.h"
+#include "stackframe.h"
 /* a save path: the count of symbols and the symbol ids (PpathVaultFlag has the same record; the ids are read unsigned here) */
 struct SAVEPATH { int csym; u16 *asym; };
 extern "C" {
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 CRef func_001D8B20(const CRef &value, const char *first, ...);
 CRef func_001D8A38(const char *first, ...);
 int IdCurrentLevel(void);

@@ -210,7 +210,7 @@ s32 FStgSwitchDone(void) {
 extern "C" {
 s32 FStgSwitchInStageRange_1BBE68();
 
-STGNODE *PstageStgSwitchCur(STGSWITCH *stage) {
+STGNODE *PstageStgSwitchCur(STGSWITCH *stage, const char *pchz) {
     if (FStgSwitchInStageRange_1BBE68() == 0) {
         return 0;
     }

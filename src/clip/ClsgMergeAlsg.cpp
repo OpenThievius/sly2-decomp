@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "alloc.h"
+#include "stackframe.h"
 
 // A line segment of an edge clipped against geometry: both ends' positions, normals, parameters and indices.
 struct LSG {
@@ -14,8 +15,6 @@ struct LSG {
 };
 
 extern "C" {
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
 }

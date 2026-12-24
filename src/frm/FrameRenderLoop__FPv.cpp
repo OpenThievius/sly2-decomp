@@ -15,7 +15,7 @@ extern "C" void RestoreGsBuffers__Fv(void);
 extern "C" void BuildAllDrawEnvGifs(void);
 extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(DMACHANNEL *, void *);
 extern "C" void BlendPrevFrame__Fv(void);
-extern "C" void func_002417F0(DMACHANNEL *, int, int);
+extern "C" s32 func_002417F0(DMACHANNEL *, int, int);
 extern "C" void SwapGsBuffers__Fv(void);
 static inline void SendDmaSync_160B70(DMACHANNEL *chan, void *pqw)
 {

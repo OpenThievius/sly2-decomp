@@ -15,6 +15,7 @@
 
 struct LO;
 struct CRV;
+struct SM;
 struct SMA;
 struct BLOT;
 struct VEHICLEGUN;
@@ -25,7 +26,8 @@ struct VEHICLEWHEEL {
     /* 0x04 */ struct XF *pxf;    /* func_001D41F8: the frame the wheel is drawn with */
     /* 0x08 */ void *pxps;       /* the head of the wheel's contact list: AddVehicleCustomXps and NotifyVehicleXpEnded pass its address
                                   (func_001F4DA8 walks and unlinks it) */
-    u8 unknown_0xC[0x8];
+    /* 0x0C */ f32 uX;           /* PostVehicleLoad: posRest.x over the widest wheel's x */
+    /* 0x10 */ f32 uY;           /* PostVehicleLoad: posRest.y over the widest wheel's y */
     /* 0x14 */ f32 radSteer;     /* func_001D41F8 */
     /* 0x18 */ f32 dradSpin;     /* func_001D41F8 */
     /* 0x1C */ f32 radSpin;      /* func_001D41F8 */
@@ -40,8 +42,16 @@ struct VEHICLEWHEEL {
 #endif
     u8 unknown_0x2C[0x4];
     /* 0x30 */ struct VECTOR posRest; /* func_001D41F8: the wheel's position with no suspension travel */
-    u8 unknown_0x40[0x10];
+    /* 0x40 */ struct VECTOR posTop; /* PostVehicleLoad: posRest moved up by lmTravel.gMax */
     /* 0x50 */ QW pos;           /* UpdateVehicleBounds (converted with ConvertAloPos, extends the bounds) */
+};
+
+/* one of the vehicle's axles, 0x14 bytes */
+struct VEHICLEAXLE {
+    /* 0x00 */ s32 oid;          /* PostVehicleLoad */
+    /* 0x04 */ struct XF *pxf;   /* PostVehicleLoad: the frame it finds for oid */
+    /* 0x08 */ void *pact;       /* PostVehicleLoad: func_0012DC18's result */
+    u8 unknown_0xC[0x8];
 };
 
 /* one ammunition slot, 0xC bytes (RefSetVehicleAmmo, RefSetVehicleAmmoType, RefCAmmoVehicle go through the three functions) */
@@ -64,8 +74,9 @@ struct VEHICLE {
     /* 0x190 */ s32 cwheel;      /* AddVehicleWheel (at most 8), NotifyVehicleXpEnded, AddVehicleCustomXps, UpdateVehicleBounds */
     u8 unknown_0x194[0xC];
     /* 0x1A0 */ struct VEHICLEWHEEL awheel[8]; /* the same functions */
-    /* 0x4A0 */ f32 sWheelbase;  /* AddVehicleGravityAcceleration (0x1D2E18): the arm of the yaw limit */
-    u8 unknown_0x4A4[0x54];
+    /* 0x4A0 */ f32 sWheelbase;  /* AddVehicleGravityAcceleration (0x1D2E18): the arm of the yaw limit; PostVehicleLoad sets it to the wheels' extent in x */
+    /* 0x4A4 */ s32 caxle;       /* PostVehicleLoad */
+    /* 0x4A8 */ struct VEHICLEAXLE aaxle[4]; /* PostVehicleLoad */
     /* 0x4F8 */ s32 cgun;        /* AddVehicleGun, CloneVehicle, func_001D2240, func_001D3FA8, func_001D2150 (five agree) */
     /* 0x4FC */ struct VEHICLEGUN *apgun[8]; /* the same: the guns, at most 8 */
     /* 0x51C */ f32 speedMax;    /* InitVehicle sets it; func_001D2150 drives speedGoal to it while the button is held */
@@ -85,7 +96,7 @@ struct VEHICLE {
     /* 0x560 */ s32 hp;          /* func_001D14C0 */
     u8 unknown_0x564[0x4];
     /* 0x568 */ struct BLOT *pblot; /* SetVehicleState (a method): the vehicle's HUD blot: Select(-1) and func_00213B00 when the state leaves 0, Hide when it enters 0 */
-    u8 unknown_0x56C[0x4];
+    /* 0x56C */ struct SM *psm;  /* PostVehicleLoad: the state machine psma runs */
     /* 0x570 */ struct SMA *psma; /* func_001D14C0 (snapped to its goal), SetVehicleState */
     /* 0x574 */ struct VEHICLEAMMO aammo[4]; /* func_001D4CE0, func_001D4D00, func_001D4D18, func_001D22D0 (index 4 and up unread) */
     u8 unknown_0x5A4[0x8];

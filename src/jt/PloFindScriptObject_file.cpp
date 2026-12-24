@@ -36,10 +36,10 @@ extern "C" SW B_003DD490;
 
 extern "C" void *PloFindSwObject_thunk(SW *, int, int, LO *);
 
-void PloFindScriptObject(GOALSCRIPT *script, int oid)
+LO *PloFindScriptObject(GOALSCRIPT *script, int oid)
 {
     int flags = script->object ? 4 : 5;
-    PloFindSwObject_thunk(&B_003DD490, flags, oid, script->object);
+    return (LO *)PloFindSwObject_thunk(&B_003DD490, flags, oid, script->object);
 }
 
 extern "C" void ApplyAseg(LO *, int, float, float, int, void *);
@@ -333,7 +333,7 @@ extern "C" void *memset_171D58(void *, int, unsigned);
 
 struct Cmd_171D58 { int kind; u8 unknown_0x4[0x6C]; };
 
-extern "C" void func_00171D58(void *self) {
+extern "C" void func_00171D58(void *self, LO *plo) {
     Cmd_171D58 command __attribute__((aligned(16)));
     int brain = func_00205458_171D58(self, 0x9C);
     if (brain != 0) {

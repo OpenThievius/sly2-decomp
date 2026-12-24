@@ -16,7 +16,7 @@ int PdescFromEpisode(int);
 void *PloFindSwObject_thunk(SW *, int, int, int);
 struct MOVIE;
 void QueueMovie(void *, const MOVIE *);
-void RefGetGameSaveValue(CRef_15CF30 *, SAVEPATH *, void *);
+CRef_15CF30 RefGetGameSaveValue(SAVEPATH *, void *);
 void RequestTransition(SW *, int, int, int, int, int);
 void SetEmitterUnpositioned(void *, void *);
 void SetEpselHint(EPSEL *, int);
@@ -40,16 +40,14 @@ extern int D_002BE278[];
 extern int D_002BE2A8[];
 static inline int GetSaveInt_15CF30(SAVEPATH *path)
 {
-    CRef_15CF30 ref;
-    RefGetGameSaveValue(&ref, path, &B_003D4A60);
+    CRef_15CF30 ref = RefGetGameSaveValue(path, &B_003D4A60);
     int n = ref.n;
     CRef_Destruct(&ref);
     return n;
 }
 static inline float GetSaveFloat_15CF30(SAVEPATH *path)
 {
-    CRef_15CF30 ref;
-    RefGetGameSaveValue(&ref, path, &B_003D4A60);
+    CRef_15CF30 ref = RefGetGameSaveValue(path, &B_003D4A60);
     float g = ref.g;
     CRef_Destruct(&ref);
     return g;

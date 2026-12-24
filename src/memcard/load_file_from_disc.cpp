@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sly2.h"
+#include "stackframe.h"
 struct SAVE;
 #include "alloc.h"
 #include "cfilelocation.h"
@@ -10,14 +11,12 @@ struct STREAM { u8 unknown_0x0[0x70]; };
 typedef CBinaryFileStream STREAM;
 #endif
 extern "C" {
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 int sprintf(char *, const char *, ...);
 int McOpenFile(SAVE *, const char *, int, int *);
 int McWrite(SAVE *, int, void *, int, int *);
 int McClose(SAVE *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
-void CBinaryInputStream_ConstructFromBuffer(STREAM *, int, void *, int);
+void *CBinaryInputStream_ConstructFromBuffer(STREAM *, int, void *, int);
 int CBinaryFileStream_FOpenLocation(STREAM *, CFileLocation *);
 int CBinaryInputStream_Read(STREAM *, int, void *);
 void CBinaryFileStream_Close(STREAM *);

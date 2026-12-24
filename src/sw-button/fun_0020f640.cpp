@@ -1,10 +1,9 @@
 #include "alloc.h"
+#include "stackframe.h"
 struct CBIS;
 extern "C" int B_003E1C54;
 extern "C" int B_003E1C30;
 extern "C" void Align__18CBinaryInputStreami(CBIS *, int);
-extern "C" void CStackFrame_Construct(void *);
-extern "C" void CStackFrame_Destructor(void *, int);
 extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
 extern "C" void CBinaryInputStream_Read_thunk(CBIS *, int, void *);
 extern "C" void CBinaryInputStream_Skip(CBIS *, int);

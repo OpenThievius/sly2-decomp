@@ -4,6 +4,7 @@
 #include "sw.h"
 #include "job.h"
 #include "memcard.h"
+#include "stackframe.h"
 struct CRefX_161A58 { int tagk; union { float g; int n; }; int p2; int p3; };
 struct JOBMGR_161A58 { u8 unknown_0x0[0x10]; int oidJob; int oidTask; int oidRestart; };
 struct CTaskHold_161A58 {
@@ -41,8 +42,6 @@ extern const LEVELID RO_002A37E8;
 void ApplyOptionsFromSave(void *);
 void ApplyPendingSave();
 void CRef_Destruct(CRefX_161A58 *);
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 int CploFindSwObjectsByClass(SW *, int, int, int, int, JT **);
 void EnterTask(TASK *);
 int IEpisodeCurrent();
@@ -51,7 +50,7 @@ int LootId(LOOT *);
 extern "C" void OrderTasks(int *, TASK ***);
 void *PloFindSwObject_thunk(SW *, int, int, void *);
 void PostTaskJobEvent(TASK *);
-void RefGetGameSaveValue(CRefX_161A58 *, void *, void *);
+CRefX_161A58 RefGetGameSaveValue(void *, void *);
 void RequestTransition(SW *, int, int, int, int, int);
 void RestoreTaskStateFromSave(TASK *);
 void SaveTaskVariables(TASK *);
@@ -59,14 +58,13 @@ void SetSwCurrentJob(SW *, void *);
 void SetSwCurrentTask(SW *, void *);
 void SetSwRestartTask(SW *, void *);
 void StartJob(JOB *);
-void func_00143AF0(JT *, int);
+struct SAVEPATH *func_00143AF0(JT *, int);
 void func_00165280(JOBMGR_161A58 *);
 void func_001AB630(SAVE *);
 }
 static inline float GetSaveFloat_161A58(void *root, void *path)
 {
-    CRefX_161A58 ref;
-    RefGetGameSaveValue(&ref, root, path);
+    CRefX_161A58 ref = RefGetGameSaveValue(root, path);
     float g = ref.g;
     CRef_Destruct(&ref);
     return g;

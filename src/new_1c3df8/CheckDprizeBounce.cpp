@@ -5,14 +5,14 @@
 #include "sw.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorops.h"
+#include "stackframe.h"
 
 /* a crossing of a sphere with a BSP: the point and the plane (as in sw/FreeSwMqList_file.cpp) */
 union PLANE { QW q; VECTOR v; };
 struct SBI { QW pos; PLANE normal; int xpk; int cookie; };
 
 extern "C" {
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 QW PosLoWorld(void *);
 int FFilterDprizeObjects(void *, GEOM *);
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(void *, GEOM *), void *, int *, GEOM ***);
@@ -93,7 +93,7 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
         if (0.7f < normal.v.z && pdprize->dprizes == 4) {
             PLANE across;
             float sUp = SProjectVector__FP6VECTORT0(*(QW *)&pdprize->velocity, g_2a2dc0, 0, &across.q);
-            float sAcross = NormalizeOrFallback(&across.q, VectorFromQuad(across.q), g_2a2dd0);
+            float sAcross = NormalizeHolder(HolderOf(across.q), &across.q, g_2a2dd0);
             float svAcross = GMin(pdprize->field_0x1E4 * sAcross, D_002C0D74);
             sUp = GMin(-pdprize->field_0x1E0 * sUp, D_002C0D78);
             velocity.q = BlendX(VectorHolderFromFloat(svAcross).m_q, across.q, VectorHolderFromFloat(sUp).m_q, g_2a2dc0);

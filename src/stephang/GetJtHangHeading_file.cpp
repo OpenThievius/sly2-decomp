@@ -91,9 +91,9 @@ extern "C" float D_002BF594;
 
 extern "C" float D_002BF598[];
 
-extern "C" void BuildRotateVectorsMatrix(MATRIX3Q *, QW, QW);
+extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 
-extern "C" void LoadRotateMatrixRad(MATRIX3Q *, QW, float);
+extern "C" MATRIX3Q LoadRotateMatrixRad(QW, float);
 
 extern "C" QW DecomposeRotateMatrixEuler(MATRIX3Q *);
 
@@ -119,10 +119,8 @@ extern "C" void UpdateJtHangPose(SLY *sly)
     QW direction = ConvertXfVec(0, sly->pxfCane->pxfParent, offset);
     MATRIX3Q pose;
     MATRIX3Q product;
-    MATRIX3Q basis;
-    MATRIX3Q rotation;
-    BuildRotateVectorsMatrix(&basis, g_2a2da0, direction);
-    LoadRotateMatrixRad(&rotation, g_2a2da0, D_002BF594);
+    MATRIX3Q basis = BuildRotateVectorsMatrix(g_2a2da0, direction);
+    MATRIX3Q rotation = LoadRotateMatrixRad(g_2a2da0, D_002BF594);
     MultiplyRotation(&product, rotation, basis);
     pose = product;
     func_0012D108(sly->field_0x1A00, DecomposeRotateMatrixEuler(&pose));

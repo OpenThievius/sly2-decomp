@@ -16,6 +16,7 @@
 #include "lsg.h"
 #include "xf.h"
 #include "dl.h"
+#include "stackframe.h"
 
 extern "C" void FreeSlotheapPv(SLOTHEAP *, void *);
 
@@ -601,10 +602,6 @@ struct SBI {
         /* 0x24 */ s32 cookie;      /* the same word, as MarkSoContactsSphereBsp hands it on to PxpAdd */
     };
 };
-
-extern "C" void CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
 

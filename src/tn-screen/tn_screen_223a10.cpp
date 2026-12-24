@@ -42,7 +42,7 @@ extern "C" QW SetVectorCylind__FP6VECTORfff(float, float, float);
 
 extern "C" QW SquishCmEye(CM *, int, SOBSP **, void *, float, float, QW, QW);
 
-extern "C" void func_0014F030(void);
+extern "C" int func_0014F030(void);
 
 extern "C" float FtndCptnSquishConstraint(void *, QW, void *, QW *);
 

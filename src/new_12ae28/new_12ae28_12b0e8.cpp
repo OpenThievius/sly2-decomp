@@ -17,7 +17,7 @@ extern "C" void func_00257430(HV *h, Varb *p);
 
 extern "C" void CRef_RefClone(void *out, void *src, void *frame, u64 arg);
 
-extern "C" void __as__4CRefRC4CRef(void *dst, void *src);
+extern "C" void *__as__4CRefRC4CRef(void *dst, void *src);
 
 extern "C" void CRef_Destruct(void *r);
 

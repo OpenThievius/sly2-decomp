@@ -185,7 +185,7 @@ union VU_VECTOR { QW q; float v[4]; };
 
 extern "C" ACT *func_0012DC18(TANK *, XF *, int, int, int, QW);
 
-extern "C" float func_0012E460(ACT **);
+extern "C" void func_0012E460(ACT **);
 
 void func_00226370(TANK *ptank, int fRotAct)
 {
@@ -202,7 +202,7 @@ void func_00226370(TANK *ptank, int fRotAct)
 }
 
 extern "C" {
-void CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

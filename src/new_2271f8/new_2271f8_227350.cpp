@@ -54,7 +54,7 @@ void func_00227440(BSPZONE *pzone, s32 state) {
 }
 
 extern "C" {
-void CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

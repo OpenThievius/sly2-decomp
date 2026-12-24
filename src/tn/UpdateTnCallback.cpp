@@ -20,7 +20,7 @@ extern "C" void SetTnTns__FP2TN3TNS(TN *, int);
 // tests instead of keeping the first -1 in a fourth saved register. An if/else
 // that tests the override first (`!= -1`) and assigns the state in each arm gives
 // exactly that: the constant is not carried across the calls of the else arm.
-void UpdateTnCallback(TN *tunnel)
+void UpdateTnCallback(TN *tunnel, int unused)
 {
     PO *focus = PpoSwFocus(&B_003DD490);
     if (focus == 0)

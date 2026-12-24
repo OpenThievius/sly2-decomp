@@ -3,7 +3,7 @@
 #include "refsplice.h"
 struct BASIC;
 struct AOT { int v[7]; };
-extern "C" int func_00142310(BASIC *, VECTOR *, QW, QW, float, float, float, float);
+extern "C" void func_00142310(BASIC *, VECTOR *, QW, QW, float, float, float, float);
 extern const AOT RO_002A3ED8;
 
 CRef func_0010B230(BASIC *object, int count, CRef *args)

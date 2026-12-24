@@ -57,7 +57,7 @@ static inline int FCheckFrameSize(struct CTX *p, struct PIC *pic)
     return fOk;
 }
 
-void func_0024BC80(struct CTX *p, struct PIC *pic)
+void func_0024BC80(struct CTX *p, struct PIC *pic, int unused)
 {
     int fOk;
 

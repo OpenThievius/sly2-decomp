@@ -9,7 +9,7 @@
 extern "C" {
 s32 FlushCache(s32);                        /* extern */
 
-s32 func_00241728(DMACHANNEL *, void *);            /* extern */
+void func_00241728(DMACHANNEL *, void *);            /* extern */
 
 s32 func_002417F0(DMACHANNEL *, s32, s32);     /* extern */
 
@@ -42,7 +42,7 @@ struct CProg { char b[0x70]; };
 
 
 extern "C" {
-void __5CProgP4RGBAN31(CProg *, RGBA *, RGBA *, RGBA *, RGBA *);
+CProg *__5CProgP4RGBAN31(CProg *, RGBA *, RGBA *, RGBA *, RGBA *);
 void Begin__5CProg(CProg *);
 void End__5CProg(CProg *);
 void SetRemain__5CProgi(CProg *, int);

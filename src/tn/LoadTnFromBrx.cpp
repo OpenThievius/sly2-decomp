@@ -2,18 +2,17 @@
 #include "tn.h"
 #include "crv.h"
 #include "ploarray.h"
+#include "stackframe.h"
 extern "C" {
 void LoadXfmBaseFromBrx(void *, void *);
 void CBinaryInputStream_ReadGeom(void *, void *);
 void CBinaryInputStream_ReadBspc(void *, void *, void *);
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 void func_00221818(void *, int);
 void func_00221940(void *);
 void LoadOptionsFromBrx__FPvP18CBinaryInputStream(void *, void *);
-void InitPloarray(PLOARRAY *);
+PLOARRAY *InitPloarray(PLOARRAY *);
 void LoadPloarrayFromBrx(void *, void *, PLOARRAY *);
 }
 

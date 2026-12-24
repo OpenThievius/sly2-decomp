@@ -1,6 +1,5 @@
 #include "ps2inline.h"
-extern s32 func_00239450(void);
-extern void func_002394A0(void);
+#include "interrupts.h"
 extern void func_00234FD0(sptr, sptr);
 void func_00235078(sptr argumentA, sptr argumentB)
 {

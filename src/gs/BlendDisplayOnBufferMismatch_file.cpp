@@ -12,6 +12,7 @@
 #include "rgba.h"
 #include "ee.h"
 #include "gsenv.h"
+#include "stackframe.h"
 
 extern DBUFF B_002DEB80;
 
@@ -127,7 +128,7 @@ extern "C" void sceGsSwapDBuff(void *, int);
 
 extern "C" void sceGsSetHalfOffset(void *, int, int, short);
 
-extern "C" void sceGsSyncPath(int, int);
+extern "C" int sceGsSyncPath(int, int);
 
 void SyncVBlank(void);
 
@@ -159,7 +160,7 @@ void SwapGsBuffers(void)
     LeaveCritSect(&B_002DFB40);
 }
 
-extern "C" void sceGsPutDrawEnv(void *);
+extern "C" int sceGsPutDrawEnv(void *);
 
 void RestoreGsBuffers(void)
 {
@@ -230,7 +231,7 @@ s32 ResetGs(void)
 
 extern "C" int sceGsGetIMR(void);
 
-extern "C" void sceGsPutIMR(int);
+extern "C" s32 sceGsPutIMR(int);
 
 extern "C" void func_00241728(DMACHANNEL *, QW *);
 
@@ -464,7 +465,7 @@ extern "C" int NewSema(int, int);
 
 extern "C" void AddIntcHandler(int, int (*)(int), int);
 
-extern "C" void EnableIntc(int);
+extern "C" s32 EnableIntc(int);
 
 extern "C" void GS_Interrupt__Fi(void);
 
@@ -507,7 +508,7 @@ void StartupGs(void)
     EE_REGISTER(volatile int, 0x10003010) = 0;
 }
 
-extern "C" void func_002417F0(DMACHANNEL *, int, int);
+extern "C" s32 func_002417F0(DMACHANNEL *, int, int);
 
 extern "C" void BlastAqwGifsBothFrames__FP2QW(QW *pqw)
 {
@@ -667,10 +668,6 @@ extern int B_003DCF9C;
 
 extern "C" void AllocStack__4DMASi(DMAS *, int);
 
-extern "C" int CStackFrame_Construct(SFRAME *);
-
-extern "C" void CStackFrame_Destructor(SFRAME *, int);
-
 extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(DMACHANNEL *, QW *);
 
 extern "C" void UploadBitmaps__FiP3GSB(GSB *pgsb)
@@ -697,7 +694,7 @@ extern "C" void func_00170828(GSB *pgsb)
     FBuildUploadBitmapGifs(1, pgsb, 0);
 }
 
-extern "C" void CreateSlotheapSwAlign(SLOTHEAP *, int, int, int);
+extern "C" SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, int, int, int);
 
 extern int B_002DD2E0;
 

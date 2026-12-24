@@ -174,7 +174,7 @@ extern "C" QW GetXfmVelocity(XFM *self)
 
 struct Mat_2314D0 { QW row[4]; };
 
-extern "C" void func_0022D148(Mat_2314D0 *, XF *, XF *);
+extern "C" Mat_2314D0 func_0022D148(XF *, XF *);
 
 extern "C" QW g_2a2dd0;
 
@@ -183,8 +183,7 @@ extern "C" QW GetXfmAngularVelocity(XFM *self) {
     if (source == 0)
         return g_2a2dd0;
     Mat_2314D0 matrix;
-    Mat_2314D0 raw;
-    func_0022D148(&raw, source, 0);
+    Mat_2314D0 raw = func_0022D148(source, 0);
     matrix = raw;
     float *cells = (float *)&matrix;
     QW result = VectorFromFloats3(cells[6], cells[8], cells[1]);
@@ -284,7 +283,7 @@ void LoadPloarrayFromBrx(XFM *xfm, void *bis, PLOARRAY *sink)
 extern "C" {
 struct SLOTHEAP;
 
-void CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;

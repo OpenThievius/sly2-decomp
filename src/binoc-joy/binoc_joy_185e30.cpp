@@ -4,7 +4,14 @@
 #include "splicesizes.h"
 #include "sly2.h"
 #include "m2c_macros.h"
-#include "include_asm.h"
+#include "sly.h"
+#include "joy.h"
+#include "clock.h"
+#include "matrix3q.h"
+#include "ps2inline.h"
+#include "vu.h"
+#include "vu0inline.h"
+#include "vu0class.h"
 
 /* the object the binoc-joy splice method fills (name from the module; class unknown, so a local view: three quadwords from 0x1F30) */
 struct BINOC {
@@ -21,7 +28,196 @@ void func_00185E30(BINOC *arg0, QW arg1, QW arg2, QW arg3)
     arg0->field_0x1F50 = arg3;
 }
 
-INCLUDE_ASM(0X185E40);
+struct SMP;
+
+struct PLANELIST;
+
+union WALKVECTOR { QW q; VECTOR v; };
+
+/* the planes the surface's edges bound him with: func_001856B8 clears the count, func_001856C0 adds them */
+struct PLANELIST {
+    s32 cplane;
+    u8 unknown_0x4[0xC];
+    VECTOR aplane[8];
+};
+
+/* one entry of a plain blend: its weight, the animation and the velocity it moves at (BuildPlainBlend) */
+struct BLENDENT {
+    /* 0x00 */ f32 weight;
+    /* 0x04 */ struct ASEG *paseg;
+    u8 unknown_0x8[8];
+    /* 0x10 */ QW vel;
+};
+
+/* the word of a blend this function reads */
+struct BLENDVIEW {
+    u8 unknown_0x0[0x78];
+    /* 0x78 */ f32 speed;
+};
+
+extern "C" QW g_2a2dc0;
+
+extern "C" MATRIX3Q g_2ddfa0;
+
+extern "C" SMP D_002BE920;
+
+extern "C" SMP D_002BE930;
+
+extern "C" SMP D_002BE940;
+
+extern "C" QW PosLoWorld(void *);
+
+extern "C" MATRIX3Q *PmatLoWorld(void *);
+
+extern "C" void Spire_FindClosestPoint(LO *pspire, QW pos, s32 *pifaceStart, s32 *pifaceFound, QW *pposClosest, QW *pnormal);
+
+extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW vecY, QW vecZ);
+
+extern "C" void SmoothMatrix(MATRIX3Q *pmat, MATRIX3Q *pmatGoal, SMP *psmp, MATRIX3Q *pmatOut, QW *pangular, float dt);
+
+extern "C" QW PosSmooth(QW pos, QW posGoal, SMP *psmp, QW *pvelocity, float dt);
+
+extern "C" void func_001856B8(LO *pspire, PLANELIST *plist);
+
+extern "C" void func_001856C0(LO *pspire, PLANELIST *plist, int cpos, QW *aposCheck, SMP *psmp, float radius);
+
+extern "C" QW func_00185A80(LO *pspire, PLANELIST *plist, QW velocity);
+
+extern "C" void SetJtState(SLY *, int, int);
+
+extern "C" void SolvePlainBlendWeights(JT *, BLENDENT *, void *);
+
+extern "C" void __as__6VECTORG9VU_VECTOR(VECTOR *, QW);
+
+/* v divided by its length, or fallback when the length is too small to divide by */
+static inline QW DivideByLengthOr(QW v, QW magnitude, QW fallback)
+{
+    if (LaneX(magnitude) < 0.0001f)
+        return fallback;
+    return ScaleByReciprocalX(v, magnitude);
+}
+
+/* the unit vector along v, or fallback when v is too short to have a direction */
+static inline QW UnitOr(QW v, QW fallback)
+{
+    QW unit = DivideByLengthOr(v, SqrtX(SquaredLength(v)), fallback);
+    return unit;
+}
+
+/* v divided by its length */
+static inline QW Unit(QW v)
+{
+    return ScaleByReciprocalX(v, SqrtX(DotProduct(v, v)));
+}
+
+/* a scale (lane x) times a vector, the scale first */
+static inline QW ScaleTimes(QW scale, QW v)
+{
+    return VectorScaleX(v, scale);
+}
+
+/* a vector of the given length along v, or along fallback when v is too short to have a direction */
+static inline QW VectorOfLength(QW v, QW fallback, float length)
+{
+    return ScaleTimes(VectorHolderFromValue(length).m_q, DivideByLengthOr(v, SqrtX(SquaredLength(v)), fallback));
+}
+
+static inline QW Scale(QW v, VU_VALUE scale)
+{
+    return VectorScaleX(v, scale.m_q);
+}
+
+static inline void SetVector(VECTOR *pvec, float x, float y, float z)
+{
+    pvec->x = x;
+    pvec->y = y;
+    pvec->z = z;
+}
+
+extern "C" MATRIX3Q InverseOf(const MATRIX3Q &mat) asm("InvertMatrix3");
+
+static inline QW Rotate(QW v, const MATRIX3Q &mat)
+{
+    return TransformVector(v, mat.row[0], mat.row[1], mat.row[2]);
+}
+
+/* the point at `offset` in the frame `mat` at `pos` */
+static inline void PosFromFrame(QW *pposOut, const QW *poffset, const MATRIX3Q &mat, const QW &pos)
+{
+    *pposOut = VectorAdd(pos, Rotate(*poffset, mat));
+}
+
+/* Sly walking on a surface of any slope: finds the plane under three points of his, turns and moves him smoothly onto it, sets the velocity
+   the stick asks for in the camera's frame, holds it inside the surface's edges, then shows him standing or walking */
+extern "C" void UpdateJtSurfaceWalk(SLY *psly)
+{
+    QW posSly = PosLoWorld(psly);
+    WALKVECTOR posClosest;
+    WALKVECTOR normalClosest;
+    Spire_FindClosestPoint(psly->field_0x1F18, posSly, &psly->ifaceSurface, &psly->ifaceSurface, &posClosest.q, &normalClosest.q);
+    MATRIX4 mat;
+    QW aposHit[3];
+    int ipos;
+    QW posGoal;
+    QW normal; /* first the direction from Sly to the closest point, then the normal of the plane under him */
+    {
+        normal = UnitOr(VectorSub(posClosest.q, posSly), VectorScaleX(normalClosest.q, VectorHolderFromFloat(-1.0f).m_q));
+        posGoal = ScaleAddX(posClosest.q, normal, VectorHolderFromFloat(-psly->aposSurfaceCheck[0].x).m_q);
+        MATRIX3Q built = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(normal, g_2a2dc0);
+        MATRIX4 *pmat = &mat;
+        __as__6VECTORG9VU_VECTOR((VECTOR *)&pmat->row[3], posGoal);
+        *(MATRIX3Q *)pmat = built;
+        mat.mat[2][3] = 0.0f;
+        mat.mat[1][3] = 0.0f;
+        mat.mat[0][3] = 0.0f;
+        pmat->mat[3][3] = 1.0f;
+    }
+    for (ipos = 0; ipos < 3; ipos++)
+        Spire_FindClosestPoint(psly->field_0x1F18, TransformPoint(*(QW *)&psly->aposSurfaceCheck[ipos], mat.row[0], mat.row[1], mat.row[2], mat.row[3]),
+                               &psly->ifaceSurface, 0, &aposHit[ipos], 0);
+    normal = Unit(CrossProduct(VectorSub(aposHit[2], aposHit[0]), VectorSub(aposHit[1], aposHit[0])));
+    psly->matHeading = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(normal, g_2a2dc0);
+    WALKVECTOR angular;
+    SmoothMatrix(PmatLoWorld(psly), &psly->matHeading, &D_002BE920, 0, &angular.q, g_2dded0.dt * 0.5f);
+    psly->Slot36(angular.q);
+    WALKVECTOR velocity;
+    PosSmooth(posSly, posGoal, &D_002BE930, &velocity.q, g_2dded0.dt * 0.5f);
+    PLANELIST planes;
+    VECTOR aposCheck[3];
+    for (ipos = 0; ipos < 3; ipos++)
+        PosFromFrame((QW *)&aposCheck[ipos], (QW *)&psly->aposSurfaceCheck[ipos], psly->matHeading, posGoal);
+    func_001856B8(psly->field_0x1F18, &planes);
+    func_001856C0(psly->field_0x1F18, &planes, 3, (QW *)aposCheck, &D_002BE940, 10.0f);
+    if (psly->pjoy->uStick > 0.0f) {
+        WALKVECTOR stick;
+        SetVector(&stick.v, 0.0f, -psly->pjoy->xLeft, psly->pjoy->yLeft);
+        stick.q = Rotate(stick.q, TransformRows3(g_2ddfa0, InverseOf(psly->matHeading)));
+        stick.v.x = 0.0f;
+        stick.q = VectorOfLength(stick.q, g_2a2dc0, psly->pjoy->uStick);
+        psly->velGoal = BlendX(VectorHolderFromValue(stick.v.y).m_q, ((BLENDENT *)psly->blendC)[1].vel, VectorHolderFromValue(stick.v.z).m_q, ((BLENDENT *)psly->blendC)[2].vel);
+        psly->velGoal = VectorScaleX(psly->velGoal, VectorHolderFromValue(((BLENDVIEW *)psly->field_0x1F10)->speed).m_q);
+    } else {
+        VECTOR *pvel = (VECTOR *)&psly->velGoal;
+        pvel->x = pvel->y = pvel->z = 0.0f;
+    }
+    if (planes.cplane > 0) {
+        QW minusOne = VectorHolderMoveFloat(-1.0f).m_q;
+        QW velocityWorld = Rotate(Scale(psly->velGoal, VU_VALUE(minusOne)), psly->matHeading);
+        QW velocityHeld = func_00185A80(psly->field_0x1F18, &planes, velocityWorld);
+        MATRIX3Q inverse;
+        InvertMatrix3(&inverse, &psly->matHeading);
+        psly->velGoal = Rotate(Scale(velocityHeld, VU_VALUE(minusOne)), inverse);
+    }
+    int fWalking = LaneX(SquaredLength(psly->velGoal)) > 1.0f || psly->pjoy->uStick != 0.0f;
+    if (fWalking) {
+        SetJtState(psly, 0x15, 0xB);
+        SolvePlainBlendWeights(psly, (BLENDENT *)psly->blendC, psly->field_0x1F10);
+        psly->Slot35(VectorAdd(velocity.q, Rotate(VectorScaleX(psly->velGoal, VectorHolderFromFloat(-1.0f).m_q), psly->matHeading)));
+    } else {
+        SetJtState(psly, 0x15, 0xA);
+        psly->Slot35(velocity.q);
+    }
+}
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */

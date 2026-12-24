@@ -1,12 +1,11 @@
 #include "sly2.h"
 #include "alloc.h"
 #include "coin.h"
-extern "C" void *CStackFrame_Construct(void *);
+#include "stackframe.h"
 extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
 extern "C" void LoadDprizeFromBrx(COIN *, void *);
 extern "C" void func_001C7A08(COIN *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-extern "C" void CStackFrame_Destructor(void *, int);
 void LoadCoinFromBrx(COIN *coin, void *bis)
 {
     char frame[0x10];

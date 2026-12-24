@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "mpeg.h"
 #include "ee.h"
+#include "interrupts.h"
 extern "C" {
-int func_00239450(void);
-void func_002394A0(void);
 
 /* The block list a transfer copies: a source address, a block count and a size selector */
 struct MPEGSTREAM {

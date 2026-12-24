@@ -78,7 +78,7 @@ extern "C" s32 PrefFindBinding__6CFrameUii(s32, s32, s32);
 
 extern "C" void QueueSwCallbackOnce(s32 *, s32 *, PMFARG, s32);
 
-extern "C" s32 func_001F4FB0();
+extern "C" void func_001F4FB0();
 
 extern "C" s32 B_003DD490_132238;
 

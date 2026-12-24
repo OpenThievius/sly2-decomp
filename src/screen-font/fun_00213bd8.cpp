@@ -1,6 +1,6 @@
 #include "fbsprite.h"
 #include "sly2.h"
-extern "C" void FStartSpriteDepthInstance(BLOT*, int, int, int, int, int);
+extern "C" int FStartSpriteDepthInstance(BLOT*, int, int, int, int, int);
 extern "C" void func_00213BD8(BLOT* pblot, int label, int idDepth)
 {
     for (int isprite = 0; isprite < pblot->csprite; isprite++) {

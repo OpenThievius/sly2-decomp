@@ -11,7 +11,7 @@ struct GEOMBSPVIEW { u8 unknown_0x0[0xC]; s32 kind; u8 unknown_0x10[0x64]; s32 b
 struct VICTIMS { s32 cgeom; GEOM **ageom; s32 cpso; };
 extern "C" {
 extern char B_003DD490[];
-void FFilterOxaBasic();
+s32 FFilterOxaBasic();
 void IntersectSwBoundingSphere(float, void *, QW, void *, void *, int *, GEOM ***);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 int FIsBasicDerivedFrom(void *, int);

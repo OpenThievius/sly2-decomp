@@ -10,6 +10,7 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "stackframe.h"
 
 extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 
@@ -18,10 +19,6 @@ extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW vec1, QW vec2);
 extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *pmat, float *prad, VECTOR *pnormal);
 
 extern "C" QW PosLoWorld(void *);
-
-extern "C" void *CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" int FFindSurfaceAlongUp(QW *ppos, int, int, float, float);
 

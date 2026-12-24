@@ -1,9 +1,8 @@
 #include "types.h"
 #include "cmpeg.h"
+#include "stackframe.h"
 struct ALLOCREQ1B2AA0 { int cb; int cbAlign; };
 extern "C" {
-int CStackFrame_Construct(char *);
-void CStackFrame_Destructor(char *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ1B2AA0 *);
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
 void CQueueOutputIop_Deinterleave(CQueueOutputIop *queue, int cbTotal, char *pb)

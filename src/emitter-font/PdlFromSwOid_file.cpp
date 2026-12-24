@@ -127,9 +127,9 @@ struct LO_15E678;
 
 extern "C" int CploFindSwObjects(char *psw, int grffso, int oid, LO_15E678 *ploContext, LO_15E3E8 *plst, int cploMax, LO_15E3E8 **aplo);
 
-extern "C" void CploFindSwObjects_thunk(char *a, int b, int c, LO_15E678 *d, int e, LO_15E3E8 **f)
+extern "C" int CploFindSwObjects_thunk(char *a, int b, int c, LO_15E678 *d, int e, LO_15E3E8 **f)
 {
-    CploFindSwObjects(a, b, c, d, 0, e, f);
+    return CploFindSwObjects(a, b, c, d, 0, e, f);
 }
 
 extern "C" SL *PdlFromSwOid(SW *psw, int oid);

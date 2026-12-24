@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "so.h"
-extern "C" void PloCloneLo(LO *, SO *);
+extern "C" LO *PloCloneLo(LO *, SO *);
 
 void CloneAloHierarchy(SO *palo, SO *base)
 {

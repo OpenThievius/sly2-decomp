@@ -8,7 +8,7 @@ int GoalFollowCrv_FAtEnd(GOAL *);
 PO *PpoSwFocusBase(SW *);
 NOTICE *PsenseFindNotice(STEPGUARD *, LO *, int);
 int func_0014A478(GOALPATROL *);
-int func_0014A4D0(GOALPATROL *);
+void func_0014A4D0(GOALPATROL *);
 int func_0014AA30(GOALPATROL *);
 void func_0014AD70(GOALPATROL *);
 void func_0014AE38(GOALPATROL *, int);

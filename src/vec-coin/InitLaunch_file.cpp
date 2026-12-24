@@ -150,7 +150,7 @@ extern "C" void func_001A58D0(SO *, int, int);
 
 extern "C" void func_001F4898(void *, QW);
 
-extern "C" void LoadLookAtMatrix(MATRIX3 *, QW);
+extern "C" MATRIX3 LoadLookAtMatrix(QW);
 
 extern "C" QW GetSoDvGravity(SO *);
 
@@ -278,8 +278,7 @@ extern "C" void LaunchSoAtTarget(LAUNCH *plaunch, SO *pso)
     } else if (FIsBasicDerivedFrom(pso, 0x51)) {
         QW velocity = VectorOfLength(posTarget - pos, ((LAUNCHMISSILE *)pso)->speed).m_q;
         pso->Slot35(velocity);
-        MATRIX3 matLook;
-        LoadLookAtMatrix(&matLook, velocity);
+        MATRIX3 matLook = LoadLookAtMatrix(velocity);
         pso->Slot30(&matLook);
     } else {
         QW velocity = FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO_1D6B00(pos.m_q, posTarget.m_q, plaunch->blend, GetSoDvGravity(pso));

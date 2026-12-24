@@ -18,7 +18,7 @@ struct CLR {
 // steer-ok: a helper call keeps fold from re-associating scaled * (alpha * 128) into (scaled * 128) * alpha, as retail's operand order shows
 static inline int ScaleAlpha(float scale, float alpha) { return (int)(scale * alpha); }
 extern "C" {
-void __4GIFS(GIFS *);
+GIFS *__4GIFS(GIFS *);
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
 void AddDmaCnt__4DMAS(GIFS *);
 void AddDmaRefs__4DMASiP2QW(GIFS *, int, int *);

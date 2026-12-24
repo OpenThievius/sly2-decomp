@@ -164,7 +164,7 @@ extern "C" u8 B_002DEB30[]; /* the task manager */
 
 struct SO;
 
-extern "C" void func_00161F10(u8 *ptaskmgr, u8 *atask, int ctaskMax, int *pctask, int arg4, int arg5);
+extern "C" int func_00161F10(u8 *ptaskmgr, u8 *atask, int ctaskMax, int *pctask, int arg4, int arg5);
 
 extern "C" void ApplyTaskStateRequests(u8 *ptaskmgr, int ctask, u8 *atask, LO *plo);
 

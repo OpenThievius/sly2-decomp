@@ -5,7 +5,7 @@ struct CFrame;
 struct MATRIX3;
 extern "C" {
 CPair *PpairNew(void);
-void SetF32__4CReff(CRef *, float);
+CRef *SetF32__4CReff(CRef *, float);
 CRef *CRef_ConstructPair(CRef *, CPair *);
 }
 extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *, float *, QW *);

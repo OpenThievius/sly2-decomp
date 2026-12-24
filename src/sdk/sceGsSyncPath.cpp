@@ -4,7 +4,7 @@
 
 /* Waits until every path to the GS is idle: the VIF1 and GIF DMA channels stopped, VIF1 idle, VU1 not running and no GIF path active.
    Returns 0 */
-extern "C" int sceGsSyncPath(void)
+extern "C" int sceGsSyncPath(int arg0, int arg1)
 {
     int busy;
     do {

@@ -24,7 +24,7 @@ struct CHASERMSG { s32 sender; f32 value; s32 kind; };
 
 extern "C" {
 void HandlePoMessage(CHASERVIEW *, int, CHASERMSG *);
-void LoadRotateMatrixRad(Mat3 *, QW, float);
+Mat3 LoadRotateMatrixRad(QW, float);
 QW func_00204E38(CHASERVIEW *, int, float);
 }
 extern QW g_2a2dc0;
@@ -38,8 +38,7 @@ extern "C" void Chaser_HandleMessage(CHASERVIEW *chaser, int message, CHASERMSG 
             switch (data->kind) {
             case 0x15E: {
                 Mat3 rot;
-                Mat3 mat;
-                LoadRotateMatrixRad(&mat, g_2a2dc0, chaser->angle);
+                Mat3 mat = LoadRotateMatrixRad(g_2a2dc0, chaser->angle);
                 rot = mat;
                 QW vel = func_00204E38(chaser, data->sender, data->value);
                 QW world = TransformVector(vel, rot.row[0], rot.row[1], rot.row[2]);

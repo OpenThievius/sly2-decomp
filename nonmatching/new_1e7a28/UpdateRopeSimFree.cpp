@@ -68,7 +68,7 @@ static inline VectorHolder Rooted(const QW &value)
 }
 
 
-static inline float Share(const CLOCK &clock, float share) { return share * clock.dt; }
+static inline float Share(float share, const CLOCK &clock) { return share * clock.dt; }
 
 static inline float GMax(float a, float b) { return a >? b; }
 
@@ -175,7 +175,7 @@ static inline float Distance(const QW &first, const QW &second)
 
 extern "C" {
 QW VelocityXfAtPos(XF *pxf, void *, QW pos);
-void *CopyAb__FPvT0Ui(void *, void *, unsigned);
+void CopyAb__FPvT0Ui(void *, void *, unsigned);
 MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 void InvalidateCrvCache(CRV *pcrv);
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW posCenter, float radius, QW posFirst, QW posSecond, int, LSG *plsg);
@@ -209,7 +209,7 @@ void UpdateRopeSimFree(ROPESIM *prope)
     CopyAb__FPvT0Ui(avelNext, prope->avel, ccv * sizeof(QW));
     for (int istage = 0; istage < 4; istage++) {
         float u = D_002C3658[istage];
-        float dt = Share(g_2dded0, u);
+        float dt = Share(u, g_2dded0);
         SetInterpolated(&aposStage[0], prope->apos[0], posFirst, u);
         SetInterpolated(&avelStage[0], prope->avel[0], velFirst, u);
         SetInterpolated(&aposStage[ccv - 1], prope->apos[ccv - 1], posLast, u);
@@ -269,7 +269,7 @@ void UpdateRopeSimFree(ROPESIM *prope)
                 VectorHolder scaleDamping = VectorHolderFromMemory(prope->shapeDamping);
                 accel.m_q = PlusTwoScaled(accel.m_q, dir.q, scaleSpring.m_q, velAlong.q, scaleDamping.m_q).m_q;
             }
-            float dtStage = Share(g_2dded0, D_002C3668[istage]);
+            float dtStage = Share(D_002C3668[istage], g_2dded0);
             AddStage(&aposNext[icv], &avelNext[icv], &aaccel[icv], prope->avel[icv], avelStage[icv], accel.m_q, dtStage);
         }
     }

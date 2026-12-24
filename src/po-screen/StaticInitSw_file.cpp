@@ -4,11 +4,11 @@
 #include "splicesizes.h"
 #include "m2c_macros.h"
 
-extern "C" void Sw_Construct(void *);
+extern "C" void *Sw_Construct(void *);
 
 extern "C" void BASIC_Destruct(void *, int);
 
-extern "C" void CreateSlotheapSwAlign(void *, int, int, int);
+extern "C" void *CreateSlotheapSwAlign(void *, int, int, int);
 
 extern char B_003DD490[];
 

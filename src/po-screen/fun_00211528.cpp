@@ -11,7 +11,7 @@ void AddPrimEnd__4GIFS(GIFS_211528 *);
 void AddPrimPack__4GIFSiiUl(GIFS_211528 *, int, int, u64);
 void AllocStatic__4DMASiP2QW(GIFS_211528 *, int, void *);
 void PackAD__4GIFSll(GIFS_211528 *, s64, s64);
-void __4GIFS(GIFS_211528 *);
+GIFS_211528 *__4GIFS(GIFS_211528 *);
 extern s64 B_002DEBF0;
 extern char B_004421B0[];
 extern char B_00442210[];

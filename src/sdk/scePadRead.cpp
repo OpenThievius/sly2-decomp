@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "pad.h"
+#include "interrupts.h"
 extern "C" {
-s32 func_00239450();
-void func_002394A0();
 PADFRAME *func_00243270(s32 port, s32 slot);
 void *memcpy(void *destination, const void *source, u32 size);
 extern PADPORT B_004505D0[];

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "interrupts.h"
 
 /* a word the RPC reply holds at any alignment (retail reads it with lwl and lwr) */
 struct UnalignedWord { s32 value __attribute__((packed)); };
@@ -11,11 +12,9 @@ struct StdioCallback { void (*function)(void *); void *argument; };
 struct FileEntry { int handle; int flags; int field8; int fieldC; };
 struct TwoPointers { char *first; char *second; };
 void sceSifInitRpc(int mode);
-int func_00239450();
 void func_0023ADA8(u32 id, void *function, void *argument);
 void func_00237740(int *packet);
 void func_00237B90();
-int func_002394A0();
 int sceSifBindRpc(SifClient *client, u32 serverId, int mode);
 void func_002374E0();
 int WaitSema(int id);

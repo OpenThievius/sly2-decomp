@@ -49,17 +49,6 @@ static inline void RotateMatrix3(MATRIX3Q *out, const MATRIX3Q &rotation, const 
     out->row[2] = result.row[2];
 }
 
-static inline QW NormalizeOrFallback(QW *presult, const QW *pvector, const QW *pfallback)
-{
-    QW vector = QuadOf(*pvector);
-    QW length = SqrtX(SquaredLength(vector));
-    if (LaneXMoved(length) < 0.0001f)
-        *presult = *pfallback;
-    else
-        *presult = ScaleByReciprocalX(vector, length);
-    return length;
-}
-
 extern "C" void ProjectLeafTransform__FP4LEAFf(LEAF *leaf, float dt)
 {
     QW axis = leaf->field_0x40;
@@ -77,7 +66,7 @@ extern "C" void ProjectLeafTransform__FP4LEAFf(LEAF *leaf, float dt)
     leaf->field_0xC4 = 0.0f;
     VECTORQW along, across;
     SProjectVector__FP6VECTORT0(leaf->field_0x90, axis, &along.q, &across.q);
-    component = LaneXMoved(NormalizeOrFallback(&along.q, &along.q, &g_2a2da0));
+    component = NormalizeHolder(HolderOf(along.q), &along.q, g_2a2da0);
     float speed = g_2c2028 + (1.0f + g_2c202c * g_2dded0.dt) * (component - g_2c2028);
     leaf->field_0x90 = BlendX(VectorHolderFromFloat(speed).m_q, along.q, VectorHolderFromFloat(1.0f + damping * g_2dded0.dt).m_q, across.q);
     ProjectRipTransform__FP3RIPf(leaf);

@@ -5,6 +5,7 @@
 #include "sly2.h"
 #include "dl.h"
 #include "m2c_macros.h"
+#include "stackframe.h"
 
 struct DL;
 
@@ -286,11 +287,7 @@ void SolveDzgPrefilled(DZG *dzg)
 
 struct ALLOC { int cb; int align; };
 
-extern "C" void CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
-
-extern "C" void func_0011A550_11AD30(void *, int);
+extern "C" void *func_0011A550_11AD30(void *, int);
 
 extern "C" void *PvAllocStackImpl__Fi_11AD30(void *);
 

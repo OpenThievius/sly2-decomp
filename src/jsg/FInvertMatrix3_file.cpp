@@ -13,13 +13,14 @@
 #include "slotso.h"
 #include "vu0class.h"
 #include "microprograms.h"
+#include "stackframe.h"
 
 INCLUDE_ASM(0X11B300);
 
 s32 FInvertMatrix__FiPfT1(s32, s32, s32, s32); /* extern */
 
-void FInvertMatrix3__FP7MATRIX3T0(s32 arg0, s32 arg1) {
-    FInvertMatrix__FiPfT1(4, 3, arg0, arg1);
+int FInvertMatrix3__FP7MATRIX3T0(s32 arg0, s32 arg1) {
+    return FInvertMatrix__FiPfT1(4, 3, arg0, arg1);
 }
 
 INCLUDE_ASM(0X11B340);
@@ -382,7 +383,7 @@ extern "C" QW __ml__FRC7MATRIX4G10VU_VECTOR4(const MATRIX4 &matrix, QW v)
     return TransformVector4(v, matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
 }
 
-s32 bevy_splice_bif_transpose(s32, s32, s32, s32); /* extern */
+void bevy_splice_bif_transpose(s32, s32, s32, s32); /* extern */
 
 s32 TransposeMatrix4(s32 arg0, s32 arg1) {
     bevy_splice_bif_transpose(4, 4, arg1, arg0);
@@ -436,12 +437,11 @@ INCLUDE_ASM(0X11C318);
 
 extern "C" {
 struct MATRIX4_11C3D0 { s128 row[4]; };
-void InvertMatrix4Affine(MATRIX4_11C3D0 *, int);
+MATRIX4_11C3D0 InvertMatrix4Affine(int);
 void __ml__FRC7MATRIX4T0(MATRIX4_11C3D0 *, int, MATRIX4_11C3D0 *);
 void CalculateDmat4(int arg0, int arg1, MATRIX4_11C3D0 *out) {
     MATRIX4_11C3D0 product;
-    MATRIX4_11C3D0 inverse;
-    InvertMatrix4Affine(&inverse, arg0);
+    MATRIX4_11C3D0 inverse = InvertMatrix4Affine(arg0);
     __ml__FRC7MATRIX4T0(&product, arg1, &inverse);
     *out = product;
 }
@@ -464,10 +464,6 @@ void BuildSimpleProjectionMatrix(float xScale, float yScale, float xCenter, floa
 }
 
 INCLUDE_ASM(0X11C4F8);
-
-extern "C" int CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned);
 

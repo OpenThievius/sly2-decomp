@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "guard.h"
 
-void InitJumper(struct JUMPER *pjumper);
+struct JUMPER *InitJumper(struct JUMPER *pjumper);
 void SetJumperState(struct JUMPER *pjumper, s32 state);
 
 void StartJumpAnim(struct JUMPANIM *pjumpanim, struct STEP *pso, s32 field_0x3C, struct JUMPER *pjumper) {

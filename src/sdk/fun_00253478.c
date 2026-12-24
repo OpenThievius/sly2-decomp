@@ -1,7 +1,6 @@
 #include "types.h"
 #include "ee.h"
-int func_00239450();
-void func_002394A0();
+#include "interrupts.h"
 void func_00253478(u32 arg0, int arg1) {
     int enabled = func_00239450();
     if ((arg0 >> 0x1C) == 7) {

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
 #include "ee.h"
+#include "interrupts.h"
 typedef struct SifEntry {
     void (*function)();
     void *argument;
@@ -24,8 +25,6 @@ typedef struct SifPacket {
 int AddDmacHandler(int channel, int (*handler)(int), int next);
 void FlushCache(int);
 int func_00235248(int);
-int func_00239450(void);
-int func_002394A0(void);
 int func_0023AFA8(unsigned int, void *, int, int, int, int);
 int sceSifGetReg(unsigned int);
 void sceSifSetDChain();

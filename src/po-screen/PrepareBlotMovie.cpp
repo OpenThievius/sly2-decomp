@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "alloc.h"
 #include "blot.h"
+#include "stackframe.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -25,10 +26,8 @@ struct STREAM { char bytes[0x70]; };
 typedef CBinaryFileStream STREAM;
 #endif
 extern "C" {
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void CBinaryFileStream_Destructor(STREAM *, int);
-void CBinaryInputStream_ConstructFromBuffer(STREAM *, int, void *, int);
+void *CBinaryInputStream_ConstructFromBuffer(STREAM *, int, void *, int);
 int CBinaryFileStream_FOpenLocation(STREAM *, CFileLocation *);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 void SetBlotBlots(BLOT *, int);

@@ -5,7 +5,7 @@
 extern "C" int FAbsorbSoWkr(SO *, WKR *);
 extern "C" char B_003DD490;
 extern "C" QW PosLoWorld(HBSK *);
-extern "C" void SpawnSwHitFx(void *, int, QW, HBSK *);
+extern "C" struct HITFX *SpawnSwHitFx(void *, int, QW, HBSK *);
 extern "C" void SetBinocState(void *, int);
 extern "C" void SetHbskHbsks(HBSK *, int);
 int FAbsorbHbskWkr(HBSK *phbsk, WKR *pwkr)

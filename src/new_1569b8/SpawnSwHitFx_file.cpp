@@ -98,8 +98,8 @@ extern "C" void InitSwHitFxParms(Parms_1569B8 *parms) {
 }
 
 extern "C" {
-void PhitfxSpawn(BASIC *, QW, int);
-void SpawnSwHitFx(SW *sw, int kind, QW pos, int arg)
+struct HITFX *PhitfxSpawn(BASIC *, QW, int);
+struct HITFX *SpawnSwHitFx(SW *sw, int kind, QW pos, int arg)
 {
     BASIC *target;
     switch (kind) {
@@ -110,7 +110,7 @@ void SpawnSwHitFx(SW *sw, int kind, QW pos, int arg)
         target = sw->phitfxdefB;
         break;
     }
-    PhitfxSpawn(target, pos, arg);
+    return PhitfxSpawn(target, pos, arg);
 }
 }
 
@@ -164,8 +164,8 @@ struct HITFXSENSOR : LO {
 };
 
 extern "C" {
-s32 InitXfm();
-s32 func_001A6CA8(HITFXSENSOR *, s32);
+void InitXfm();
+void func_001A6CA8(HITFXSENSOR *, s32);
 void InitHitFxSensor(HITFXSENSOR *sensor) {
     s32 flags;
     InitXfm();
@@ -181,7 +181,7 @@ void InitHitFxSensor(HITFXSENSOR *sensor) {
 
 s32 AddLoHierarchy();                           /* extern */
 
-s32 AppendDlEntry(s32 *, s32);              /* extern */
+void AppendDlEntry(s32 *, s32);              /* extern */
 
 #ifdef __mips__
 extern s32 B_003E1468;
@@ -194,11 +194,11 @@ void AddHitFxSensorHierarchy(s32 arg0) {
     AppendDlEntry(&B_003E1468, arg0);
 }
 
-s32 RemoveDlEntry(s32 *, s32);              /* extern */
+void RemoveDlEntry(s32 *, s32);              /* extern */
 
 s32 RemoveLoHierarchy();                        /* extern */
 
-s32 SweepHitFxSensor(s32, s32);             /* extern */
+void SweepHitFxSensor(s32, s32);             /* extern */
 
 void RemoveHitFxSensorHierarchy(s32 arg0) {
     RemoveLoHierarchy();

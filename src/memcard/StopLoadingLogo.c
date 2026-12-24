@@ -7,7 +7,7 @@ extern s32 B_003D3A40;
 extern s32 B_003D3A44;
 extern void *g_2dd314;
 
-void StopLoadingLogo(void) {
+void StopLoadingLogo(void *plogo) {
     SignalSema(B_003D3A40);
     WaitSema(B_003D3A44);
     g_2dd314 = 0;

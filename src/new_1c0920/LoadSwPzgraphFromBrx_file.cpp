@@ -14,6 +14,7 @@
 #include "stepguard.h"
 #include "dl.h"
 #include "vu.h"
+#include "stackframe.h"
 
 /* PZENTRY with its two child words as the array this walk indexes: the front (0) or back (1) child of the plane; the top bit marks a leaf,
    the rest of the word is then a pathzone's index */
@@ -181,10 +182,6 @@ void HookupPzgraph(PZGRAPH *pgraph)
         pgraph->applink[iplink]->ipzlink = iplink;
     pgraph->fHookedUp = 1;
 }
-
-extern "C" void *CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" void *PvAllocStackClearImpl__Fi_1C1260(ALLOCREQ *);
 

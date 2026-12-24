@@ -10,7 +10,7 @@ void ShowClueBlot(SW *);
 int CploFindSwObjectsByClass(SW *, int, int, int, int, int);
 void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, int);
-void func_00140338()
+void func_00140338(JT *pjt)
 {
     if (IEpisodeCurrent() != 0) {
         ShowCoinBlot(&B_003DD490);

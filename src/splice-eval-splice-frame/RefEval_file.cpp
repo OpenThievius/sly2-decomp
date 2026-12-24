@@ -11,7 +11,7 @@ struct CFrame;
 
 extern "C" void SetTag__4CRef4TAGK(CRef *, int);
 
-extern "C" void CRef_CopyConstruct(CRef *, CRef *);
+extern "C" CRef *CRef_CopyConstruct(CRef *, CRef *);
 
 extern "C" void RefEvalSymbol(CRef *, CPair *, CFrame *);
 
@@ -37,7 +37,7 @@ extern "C" void RefEvalLet(CRef *, CPair *, CFrame *);
 
 extern "C" void RefEvalWhile__FP5CPairP6CFrame(CRef *, CPair *, CFrame *);
 
-extern "C" void RefEvalLambda(CRef *, CPair *, CFrame *);
+extern "C" CRef *RefEvalLambda(CRef *, CPair *, CFrame *);
 
 extern "C" void RefEvalBegin(CRef *, CPair *, CFrame *);
 

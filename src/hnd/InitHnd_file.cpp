@@ -14,9 +14,9 @@ typedef struct HND {
     s32 field_0x130;
 } HND;
 
-s32 InitTarget();                                   /* extern */
+void InitTarget();                                   /* extern */
 
-s32 bevy_player_p6_182c70(void *);                     /* extern */
+void bevy_player_p6_182c70(void *);                     /* extern */
 
 void InitHnd__FP3HND(HND *hnd) {
     InitTarget();

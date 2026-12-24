@@ -5,6 +5,7 @@
 #include "alloc.h"
 #include "lo.h"
 #include "guard.h"
+#include "stackframe.h"
 
 struct LSG;
 struct SO;
@@ -12,8 +13,6 @@ struct SO;
 extern "C" {
 extern char B_003DD490;
 extern QW D_002BDBF0[1];
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 QW func_00153E60(SENSOR *);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 QW ConvertAloPos(void *, void *, QW);

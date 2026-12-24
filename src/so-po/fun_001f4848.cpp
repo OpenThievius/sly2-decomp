@@ -3,7 +3,7 @@
 #include "xf.h"
 
 extern "C" {
-void ConvertXfVec(XF *pxfParent, XF *pxfRoot, QW vec);
+QW ConvertXfVec(XF *pxfParent, XF *pxfRoot, QW vec);
 
 void func_001F4848(SO *pso) {
     XF *pxf = pso->pxfLinear;

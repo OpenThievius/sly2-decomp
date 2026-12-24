@@ -232,7 +232,7 @@ extern "C" QW PosAimAtPlayer(BASIC *, QW pos)
     return VectorAdd(pos, SetVectorSphere__FP6VECTORfff(radBest, radTilt, sRadius));
 }
 
-void CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 c, s32 cbAlign); /* extern */
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 c, s32 cbAlign); /* extern */
 
 extern s32 B_002DD2E0;
 

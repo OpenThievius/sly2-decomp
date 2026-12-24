@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "jobmenu.h"
+#include "stackframe.h"
 struct TASKFRAME { int frame; int count; TASK **tasks; };
 extern "C" {
-int CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void JobMenu_Select(JOBMENU *, int);
 extern "C" void OrderTasks(int *, TASK ***);
 int func_00163430(JOB *);
