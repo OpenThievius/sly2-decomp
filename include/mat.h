@@ -2,7 +2,7 @@
 /* MAT, the material a shader names (SHD::pmat, the entry of B_003DD004 that LoadShdFromBrx reads) and a glob holds one of
    (GLOBI::pmat, LoadGlobFromBrx: apSub[isub]). Its first 0x10 bytes are a BASIC's (the vtable pointer sits at 0xC, as in
    lo.h), so it derives from BASIC; whether it is a LO is not known (it has no LO fields in the readers below), so it stops
-   at BASIC. Only LoadGlobFromBrx (nonmatching draft, new_167320) reads it: the layout is that one reader's.
+   at BASIC. Only LoadGlobFromBrx (new_167320) reads it: the layout is that one reader's.
    C++ only. */
 #ifndef SLY2_MAT_H
 #define SLY2_MAT_H
@@ -23,7 +23,7 @@ struct MAT : BASIC {
     virtual void Slot9() SLY2_HOST_TRAP
     /* 10: LoadGlobFromBrx calls it (vtable entry at +0x50, delta then function) and keeps the material only when it answers
        non-zero: an "is it usable" test, the one read at both the glob's and the shader's material */
-    virtual int FUsable() SLY2_HOST_TRAP
+    virtual int FUsable(struct SHD *pshd) SLY2_HOST_TRAP
 };
 
 #ifdef __mips__

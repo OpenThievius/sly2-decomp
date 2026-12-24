@@ -30,7 +30,7 @@ struct MEMBER {
     /* 0x20: the vtable pointer */
     virtual int FGetWrapRange(f32 *range); /* 1: Member_FGetWrapRange; AttachCrv_FGetWrapRange fills {min, max} and returns 1 */
     virtual void GetParam(void *joint, f32 *param); /* 2: Member_GetParam; Member_GetPosNearJt passes a joint and the result's address */
-    virtual void GetPosFromParam(f32 param, void *joint, void *position, f32 *heading); /* 3: Member_GetPosFromParam */
+    virtual void GetPosFromParam(void *joint, void *position, f32 *heading, f32 param); /* 3: Member_GetPosFromParam */
     virtual void GetPosNearJt(void *joint, f32 *param, void *position, f32 *heading);   /* 4: Member_GetPosNearJt */
     virtual void Slot5();                  /* 5: Member_Slot20 (empty) */
     virtual void *Slot6();                 /* 6: Member_GetRandomPos reads the owner's LO from it */

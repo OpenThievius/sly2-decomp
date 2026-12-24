@@ -61,6 +61,15 @@ inline void PopDli(DLI *pdli)
 {
     g_2dd2fc = pdli->m_pdliNext;
 }
+
+/* The scope of a walk over one intrusive list (a DL or an SL), constructed with the list. Both members are empty in retail, so only the frame
+   shows it: one unread byte per walk (PxpMarkSwContactsRoot has two, at sp+0x50 and sp+0x51). Allowed only in a function that walks that list
+   and whose frame shows the byte (docs/contributing/exceptions.md). */
+class CListWalk {
+public:
+    CListWalk(const void *) {}
+    ~CListWalk() {}
+};
 #endif
 
 #if defined(__mips__)

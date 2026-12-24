@@ -115,7 +115,7 @@ typedef struct MPEGDEC {
     u8 unknown_0x10C[0x128 - 0x10C];
     int field_0x128;                              /* 0x128, func_0024B590 clears it */
     int field_0x12C;                              /* a fault flag in one reader, "last code zero" in another */
-    u8 unknown_0x130[0x134 - 0x130];
+    int field_0x130;                              /* 0x130, func_0024B2B8 sets it to 1 before it decodes a picture and to 0 after */
     int field_0x134;                              /* 0x134, low 12 bits plus (extension bits << 12); reader: func_00253E68 (sequence extension) */
     int field_0x138;                              /* 0x138, the same for the other dimension; reader: func_00253E68 */
     int width;                                    /* 0x13C, in macroblocks */

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "dl.h"
 #include "sly2.h"
 #include "so.h"
 extern "C" void RemoveAloFromRenderTree(SO *);
@@ -7,7 +8,7 @@ extern "C" void ReinsertSwRoot(void *, int);
 extern char B_003DD490;
 extern "C" void func_001F3118(SO *pso, float value)
 {
-    VECTOR vector;
+    CListWalk walk(&pso->dlChild);
     pso->radius = value;
     if (pso->field_0x140 != -1) {
         RemoveAloFromRenderTree(pso);

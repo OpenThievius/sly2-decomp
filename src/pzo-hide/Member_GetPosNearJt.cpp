@@ -5,7 +5,7 @@ extern "C" void Member_GetPosNearJt(MEMBER *member, void *joint, f32 *paramOut, 
 {
     f32 param;
     member->GetParam(joint, &param);
-    member->GetPosFromParam(param, joint, position, heading);
+    member->GetPosFromParam(joint, position, heading, param);
     if (paramOut != 0)
         *paramOut = param;
 }

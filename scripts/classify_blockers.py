@@ -68,6 +68,12 @@ def transfers_control(mnemonics):
     return any(CONTROL_TRANSFER.match(mnemonic) for mnemonic in mnemonics)
 
 
+def is_remnant(address, mnemonics, references):
+    """True for a leftover that is no function: nothing in retail reaches it and it holds no control transfer. A frameless VU0 leaf returns, so
+    this is asked before is_inline (0x11B300, five instructions ending in two stack adjustments, was filed as one)."""
+    return address not in references and not transfers_control(mnemonics)
+
+
 def references_in_words(words, base):
     """Every address the words could aim at: each word itself (a pointer in data), `j`/`jal` targets, branch targets (COP1 and COP2
     branches included) and `lui` + `addiu`/`ori` pairs on the same register within PAIR_WINDOW instructions."""
@@ -189,6 +195,10 @@ def build():
     for unit in units:
         mnemonics = mnemonics_of(unit['lines'])
         special = kind_of(mnemonics)
+        remnant = is_remnant(unit['address'], mnemonics, references)
+        if special == 'vu' and remnant and not framed(unit['lines']) and unit['address'] not in hand | matched:
+            rows.append((unit['address'], unit['name'], unit['end'] - unit['address'], 'remnant'))
+            continue
         if special and unit['address'] not in hand and (unit['address'] in matched or is_inline(unit['lines'], mnemonics)):
             inline.append((unit['address'], unit['name'], unit['end'] - unit['address'], special))
             continue
@@ -197,7 +207,7 @@ def build():
             continue
         kind = (special or ('handwritten' if unit['address'] in hand else None)
                 or ('gp' if uses_global_pointer(unit['lines']) else None)
-                or ('remnant' if unit['address'] not in references and not transfers_control(mnemonics) else None))
+                or ('remnant' if remnant else None))
         if kind:
             rows.append((unit['address'], unit['name'], unit['end'] - unit['address'], kind))
     return sorted(rows), sorted(inline)

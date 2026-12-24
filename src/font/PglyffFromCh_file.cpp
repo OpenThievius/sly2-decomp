@@ -76,7 +76,104 @@ extern "C" void SetBaseColor__9CRichTextP4RGBA(CRichText *self, RGBA *color)
     self->rgbaCur.rgba = self->rgbaBase.rgba;
 }
 
-INCLUDE_ASM(0X15F9D0);
+extern "C" CFONT *PfontFromCh(int);
+
+extern "C" void PushScaling__5CFontff(CFONT *, float, float);
+
+extern "C" void PopScaling__5CFont(CFONT *);
+
+extern "C" int ChNext__9CRichText(CRichText *self)
+{
+    int done = 0;
+    do {
+        switch (*((unsigned char *)self->cur)) {
+        case '~':
+            if (((unsigned char *)self->cur)[1] == *((unsigned char *)self->cur)) {
+                self->cur = self->cur + 1;
+                done = 1;
+            } else if (((unsigned char *)self->cur)[1] == '.') {
+                self->rgbaMarkup.rgba = self->rgbaBase.rgba;
+                self->rgbaCur.rgba = self->rgbaMarkup.rgba;
+                self->cur += 2;
+            } else {
+                unsigned char *pdigit = ((unsigned char *)self->cur) + 1;
+                unsigned int value = 0;
+                unsigned int digit;
+                while (*pdigit != 0 && pdigit - ((unsigned char *)self->cur) < 7) {
+                    if (*pdigit >= '0' && *pdigit <= '9')
+                        digit = *pdigit - '0';
+                    else if (*pdigit >= 'A' && *pdigit <= 'F')
+                        digit = *pdigit - 'A' + 10;
+                    else if (*pdigit >= 'a' && *pdigit <= 'f')
+                        digit = *pdigit - 'a' + 10;
+                    else
+                        break;
+                    pdigit++;
+                    value = value * 16 + digit;
+                }
+                if (pdigit - ((unsigned char *)self->cur) >= 7) {
+                    self->rgbaMarkup.rgba.r = (((value >> 16) & 0xFF) + 1) >> 1;
+                    self->rgbaMarkup.rgba.g = (((value & 0xFF00) >> 8) + 1) >> 1;
+                    self->rgbaMarkup.rgba.b = ((value & 0xFF) + 1) >> 1;
+                    self->rgbaCur.rgba = self->rgbaMarkup.rgba;
+                    self->cur += 7;
+                } else {
+                    self->pfont = self->pfontBase;
+                    self->rgbaCur.rgba = self->rgbaBase.rgba;
+                    done = 1;
+                }
+            }
+            break;
+        case '&':
+            if (((unsigned char *)self->cur)[1] == *((unsigned char *)self->cur)) {
+                self->cur = self->cur + 1;
+                done = 1;
+            } else if (((unsigned char *)self->cur)[1] == '.') {
+                self->pfont = self->pfontBase;
+                self->rgbaCur.rgba = self->rgbaMarkup.rgba;
+                self->fSwitchTex = 1;
+                self->cur += 2;
+            } else {
+                CFONT *pfont = PfontFromCh(((unsigned char *)self->cur)[1]);
+                if (pfont != 0) {
+                    (*(CFONT *)self->unknown_0x10) = *pfont;
+                    self->cur += 2;
+                    CFONT *pbase = &(*(CFONT *)self->unknown_0x10);
+                    float ratio = ((float)self->pfontBase->lineHeight * self->pfontBase->scaleY) / ((float)pbase->lineHeight * pbase->scaleY);
+                    (*(CFONT *)self->unknown_0x10).scaleX *= ratio;
+                    (*(CFONT *)self->unknown_0x10).scaleY *= ratio;
+                    self->pfont = pbase;
+                    RGBA saved = self->rgbaField160.rgba;
+                    saved.a = self->rgbaCur.rgba.a;
+                    self->rgbaCur.rgba = saved;
+                } else {
+                    self->pfont = self->pfontBase;
+                    self->rgbaCur.rgba = self->rgbaBase.rgba;
+                    done = 1;
+                }
+                self->fSwitchTex = 1;
+            }
+            break;
+        case '^':
+            if (((unsigned char *)self->cur)[1] == *((unsigned char *)self->cur)) {
+                self->cur = self->cur + 1;
+                done = 1;
+            } else if (((unsigned char *)self->cur)[1] == '.') {
+                PopScaling__5CFont(self->pfont);
+                self->cur += 2;
+            } else {
+                float scale = (float)(((unsigned char *)self->cur)[1] - '0') + (float)(((unsigned char *)self->cur)[2] - '0') * 0.1f;
+                PushScaling__5CFontff(self->pfont, scale * self->pfont->scaleX, scale * self->pfont->scaleY);
+                self->cur += 3;
+            }
+            break;
+        default:
+            done = 1;
+            break;
+        }
+    } while (!done);
+    return *(unsigned char *)self->cur++;
+}
 
 INCLUDE_ASM(0X15FD58);
 

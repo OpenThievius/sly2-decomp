@@ -9,7 +9,7 @@
 #include "m2c_macros.h"
 #include "sly2.h"
 #include "types.h"
-#include "include_asm.h"
+#include "goalstack.h"
 
 extern "C" {
 void GoalStack_Init(s32 *arg0, s32 arg1) {
@@ -67,7 +67,28 @@ extern "C" void GoalStack_HandleMessage(GOALSTACK *stack, int a, int b) {
     }
 }
 
-INCLUDE_ASM(0X1EEE00);
+extern "C" int CbGoalMax();
+
+extern "C" GOAL *PgoalConstruct(int goalk, GOAL *pgoal);
+
+/* Puts a new goal of kind `goalk` on top of the stack, linked to the goal that was there, and starts it. */
+extern "C" GOAL *GoalStack_Push(GOALSTACK *stack, int goalk)
+{
+    GOAL *pgoalTop;
+    if (stack->count == 0)
+        pgoalTop = 0;
+    else
+        pgoalTop = stack->apgoal[stack->count - 1];
+    GOAL *pgoal = stack->apgoal[stack->count++];
+    memset(pgoal, 0, CbGoalMax());
+    pgoal = PgoalConstruct(goalk, pgoal);
+    pgoal->pstep = stack->pstep;
+    pgoal->plink = pgoalTop;
+    if (pgoalTop != 0)
+        pgoalTop->pgoalChild = pgoal;
+    pgoal->Init();
+    return pgoal;
+}
 
 extern "C" void GoalStack_Pop(GOALSTACK *stack) {
     stack->count = (s32) (stack->count - 1);

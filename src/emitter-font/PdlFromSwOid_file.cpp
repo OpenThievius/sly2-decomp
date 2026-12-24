@@ -4,9 +4,11 @@
 #include "splicesizes.h"
 #include "m2c_macros.h"
 #include "sly2.h"
-#include "include_asm.h"
 #include "sw.h"
 #include "classinfo.h"
+#include "dl.h"
+#include "lo.h"
+#include "so.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -276,9 +278,102 @@ extern "C" int FIsCidDerivedFrom(int cid, int cidBase)
     return 0;
 }
 
-INCLUDE_ASM(0X15E9C8);
+/* The searched object's filter flag (bit 60 of grfo) and the search depth: MatchSwObject reads the byte at 0x2C. */
+struct LOSEARCH {
+    u8 unknown_0x0[0x28];
+    union {
+        /* 0x28 */ u64 grf;
+        struct { s32 field_0x28; /* 0x2C */ s8 depth; };
+    };
+};
 
-extern "C" int CploFindSwObjectsByClass(SW *, unsigned, int, LO *, int, LO **);
+extern "C" int FIsBasicDerivedFrom(void *pbasic, int cid);
+
+extern "C" void MatchSwObject_15E9C8(void *psw, LO *plo, LO *ploMatch, unsigned grffso, LO *ploContext, LO *plst, int cploMax, int *pcploMatch, LO **aplo,
+                   int *pipsl);
+
+/* Stores into aplo (up to cploMax) the objects of class cid, or of a class derived from it, that stand in the relation grffso & 0xFF to
+   ploContext (2 its children, 3 its ancestors, 5 the whole world, 1 and 4 what MatchSwObject decides from the marked ancestors) and
+   returns their number; 0x100 keeps only objects with bit 60 set, 0x200 returns the full count even past cploMax. */
+extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo)
+{
+    int cploMatch;
+    int ipsl;
+    LO *ploMarked;
+    LO *plo;
+    if (cid == -1 || (ploContext == 0 && (grffso & 0xFF) != 5))
+        return 0;
+    cploMatch = 0;
+    switch (grffso & 0xFF) {
+    case 3:
+        for (plo = ploContext->psoParent; plo; plo = plo->psoParent) {
+            if (FIsBasicDerivedFrom(plo, cid) && (!(grffso & 0x100) || ((int)(((LOSEARCH *)plo)->grf >> 60) & 1))) {
+                if (cploMatch < cploMax)
+                    aplo[cploMatch] = plo;
+                cploMatch++;
+            }
+        }
+        break;
+    case 2: {
+        LO *ploEnd = 0;
+        if (grffso & 0x100)
+            ploEnd = ((SO *)ploContext)->ploChildEnd;
+        CListWalk walk(&((SO *)ploContext)->dlChild);
+        for (plo = (LO *)((SO *)ploContext)->dlChild.head; plo != ploEnd; plo = plo->ploNext) {
+            if (FIsBasicDerivedFrom(plo, cid)) {
+                if (cploMatch < cploMax)
+                    aplo[cploMatch] = plo;
+                cploMatch++;
+            }
+        }
+        break;
+    }
+    case 5: {
+        for (int icid = cid; icid < 0xC7 && FIsCidDerivedFrom(icid, cid); icid++) {
+            PdlFromSwCid(psw, icid);
+            for (plo = (LO *)PdlFromSwCid(psw, icid)->pvFirst; plo; plo = plo->ploNextCid) {
+                if (!(grffso & 0x100) || ((int)(((LOSEARCH *)plo)->grf >> 60) & 1)) {
+                    if (cploMatch < cploMax)
+                        aplo[cploMatch] = plo;
+                    cploMatch++;
+                }
+            }
+        }
+        break;
+    }
+    default:
+        switch (grffso & 0xFF) {
+        case 1:
+        case 3:
+        case 4:
+        case 5: {
+            plo = ploContext;
+            ploMarked = plo;
+            int depth = 0;
+            for (; plo; plo = plo->psoParent) {
+                depth++;
+                ((LOSEARCH *)plo)->depth = depth;
+            }
+            ipsl = 0x7FFFFFFF;
+            break;
+        }
+        default:
+            ploMarked = 0;
+            break;
+        }
+        for (int icid = cid; icid < 0xC7 && FIsCidDerivedFrom(icid, cid); icid++) {
+            PdlFromSwCid(psw, icid);
+            for (plo = (LO *)PdlFromSwCid(psw, icid)->pvFirst; plo; plo = plo->ploNextCid)
+                MatchSwObject_15E9C8(psw, plo, 0, grffso | 0x400, ploContext, 0, cploMax, &cploMatch, aplo, &ipsl);
+        }
+        for (plo = ploMarked; plo; plo = plo->psoParent)
+            ((LOSEARCH *)plo)->depth = 0;
+        break;
+    }
+    if (!(grffso & 0x200) && cploMax < cploMatch)
+        cploMatch = cploMax;
+    return cploMatch;
+}
 
 extern "C" LO *PloFindSwObjectByClass(SW *sw, unsigned flags, int cid, LO *context)
 {

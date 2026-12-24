@@ -46,7 +46,8 @@ struct SHD {
     /* 0x08 */ RGBA rgba8;             /* LoadShdFromBrx filters its address (FilterColorRgba8); func_001EB678 copies it */
     /* 0x0C */ RGBA rgbaC;             /* LoadShdFromBrx filters its address; FillShaders halves its bytes */
     /* 0x10 */ RGBA rgbaTex;           /* LoadShdFromBrx filters its address; FillShaders reads it as the texture colour */
-    unsigned char unknown_0x14[3];
+    /* 0x14 */ unsigned short field_0x14; /* LoadGlobFromBrx copies it to the submesh descriptor, and scales it by 1/4096 for the batch header */
+    unsigned char unknown_0x16[1];
     /* 0x17 */ unsigned char ctex;     /* LoadShdFromBrx: how many textures to allocate and load */
     /* 0x18 */ struct TEX *atex;       /* LoadShdFromBrx; func_001EB678; FillShaders passes it to func_001EA750 */
     /* 0x1C */ int cpart;              /* LoadShdFromBrx: how many parts its kind has */

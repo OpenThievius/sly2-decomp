@@ -38,6 +38,19 @@ struct GLOBINFO {
     u8 unknown_0x1C[0xC];
 };
 
+/* the flags of the unpack descriptor that starts each batch: LoadGlobIndexedFromBrx and LoadGlobFromBrx assign it whole, `flags = (UNPACKFLAGS){1}`,
+   and then or bits into `grf` (docs/contributing/exceptions.md) */
+union UNPACKFLAGS {
+    u16 grf;
+    struct {
+        u16 fFirst : 1;
+        u16 fSecond : 1;
+        u16 unknown_2 : 1;
+        u16 fOnly : 1;      /* LoadGlobIndexedFromBrx: the geometry has one pass */
+        u16 unknown_4 : 12;
+    } bits;
+};
+
 struct GLOBLOADINFO {
     f32 f0;
     s32 field_0x4;

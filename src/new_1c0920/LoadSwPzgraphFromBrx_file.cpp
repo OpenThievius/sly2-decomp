@@ -7,12 +7,13 @@
 #include "types.h"
 #include "sw.h"
 #include "pathzone.h"
-#include "include_asm.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "vu0class.h"
 #include "lo.h"
 #include "stepguard.h"
+#include "dl.h"
+#include "vu.h"
 
 /* PZENTRY with its two child words as the array this walk indexes: the front (0) or back (1) child of the plane; the top bit marks a leaf,
    the rest of the word is then a pathzone's index */
@@ -637,7 +638,190 @@ extern "C" void PostPzlinkLoad(PZLINK *link) {
     link->ppathzoneB = PpathzoneFindPos(pos, 0);
 }
 
-INCLUDE_ASM(0X1C21D8);
+/* one pathzone in CpzlinkFindPath's search (0x20 bytes, cleared): state 0 never reached, 1 closed, 2 open */
+struct PZSEARCH
+{
+    /* 0x00 */ PATHZONE *ppathzone;
+    /* 0x04 */ PZLINK *plink;       /* the link it was reached through, 0 at the start */
+    /* 0x08 */ PZSEARCH *pparent;
+    /* 0x0C */ float distance;      /* travelled from the start */
+    /* 0x10 */ float estimate;      /* distance plus the straight line to the goal */
+    /* 0x14 */ s32 state;
+    /* 0x18 */ PZSEARCH *pnext;     /* the DLE of the open or the closed list */
+    /* 0x1C */ PZSEARCH *pprev;
+};
+
+struct LO;
+
+class CStackFrame {
+public:
+    void *m_pvStack;
+    CStackFrame();
+    ~CStackFrame();
+};
+
+extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+
+extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+
+extern "C" VU_VECTOR PosLoWorld_1C21D8(void *);
+
+extern "C" PATHZONE *PpathzoneFindPos_1C21D8(VU_VECTOR, s32);
+
+extern "C" void AppendDlEntry(DL *, void *);
+
+extern "C" void RemoveDlEntry(DL *, void *);
+
+extern "C" void InsertDlEntryBefore(DL *, void *, void *);
+
+extern "C" int FPzlinkUsable(PZGRAPH *, PZLINK *, void *);
+
+extern "C" int FPosInPathzone(PATHZONE *, VU_VECTOR, int);
+
+void ClearDl(DL *);
+
+void InitDl(DL *, int);
+
+int FIsDlEmpty(DL *);
+
+static inline int Min(int first, int second)
+{
+    return first < second ? first : second;
+}
+
+static inline float Distance(const QW &from, const QW &to)
+{
+    QW delta = VectorSub(from, to);
+    return LaneX(SqrtX(DotProduct(delta, delta)));
+}
+
+/* moves a pathzone's search record from the open list to the closed one */
+static inline void CloseSearch(PZSEARCH *psearch, DL *pdlOpen, DL *pdlClosed)
+{
+    RemoveDlEntry(pdlOpen, psearch);
+    psearch->state = 1;
+    AppendDlEntry(pdlClosed, psearch);
+}
+
+/* takes a search record out of the list its state says it is in */
+static inline void UnlistSearch(PZSEARCH *psearch, DL *pdlOpen, DL *pdlClosed)
+{
+    switch (psearch->state) {
+    case 0:
+        break;
+    case 1:
+        RemoveDlEntry(pdlClosed, psearch);
+        break;
+    case 2:
+        RemoveDlEntry(pdlOpen, psearch);
+        break;
+    }
+}
+
+static inline void *PvAllocStackClear_1C21D8(int cb)
+{
+    ALLOCREQ req;
+    req.cb = cb;
+    req.cbAlign = 0x10;
+    return PvAllocStackClearImpl__Fi(&req);
+}
+
+static inline void *PvAllocStack(int cb)
+{
+    ALLOCREQ req;
+    req.cb = cb;
+    req.cbAlign = 0x10;
+    return PvAllocStackImpl__Fi(&req);
+}
+
+extern "C" int CpzlinkFindPath(PZGRAPH *graph, void *object, VU_VECTOR posGoal, int fExact, int cplinkMax, PZLINK **applink)
+{
+    CStackFrame frame;
+    PZSEARCH *asearch = (PZSEARCH *)PvAllocStackClear_1C21D8(graph->cpathzone * sizeof(PZSEARCH));
+    int *afUsable = (int *)PvAllocStack(graph->cplink * sizeof(int));
+    memset(afUsable, 0xFF, graph->cplink * sizeof(int));
+    VU_VECTOR posStart = PosLoWorld_1C21D8(object);
+    PATHZONE *ppathzoneStart = PpathzoneFindPos_1C21D8(posStart, 0);
+    PATHZONE *ppathzoneGoal = PpathzoneFindPos_1C21D8(posGoal, 0);
+    if (ppathzoneStart == 0 || ppathzoneGoal == 0) {
+        return 0;
+    }
+    DL dlOpen;
+    ClearDl(&dlOpen);
+    InitDl(&dlOpen, 0x18);
+    DL dlClosed;
+    ClearDl(&dlClosed);
+    InitDl(&dlClosed, 0x18);
+    PZSEARCH *psearch = &asearch[ppathzoneStart->ipathzone];
+    psearch->ppathzone = ppathzoneStart;
+    StoreLaneXWord(&psearch->estimate, SqrtX(SquaredLength(VectorSub(posStart.m_q, posGoal.m_q))));
+    psearch->state = 2;
+    AppendDlEntry(&dlOpen, psearch);
+    while (!FIsDlEmpty(&dlOpen)) {
+        psearch = (PZSEARCH *)dlOpen.head;
+        if (fExact) {
+            if (psearch->ppathzone == ppathzoneGoal)
+                break;
+        } else if (FPosInPathzone(psearch->ppathzone, posGoal, 1)) {
+            break;
+        }
+        CloseSearch(psearch, &dlOpen, &dlClosed);
+        VectorHolder posCurrent;
+        if (psearch->plink)
+            posCurrent.m_q = psearch->plink->posB;
+        else
+            posCurrent.m_q = posStart.m_q;
+        PZADJ *padj = &graph->aadj[psearch->ppathzone->ipathzone];
+        for (int iadj = 0; iadj < padj->count; iadj++) {
+            int iplink = padj->aitem[iadj];
+            PZLINK *plink = graph->applink[iplink];
+            if (afUsable[iplink] == -1)
+                afUsable[iplink] = FPzlinkUsable(graph, plink, object);
+            if (!afUsable[iplink])
+                continue;
+            float distanceLink = Distance(posCurrent.m_q, plink->posA) + Distance(plink->posA, plink->posB);
+            PATHZONE *ppathzoneNext = plink->ppathzoneB;
+            float distance = psearch->distance + distanceLink;
+            float estimate = distance + Distance(plink->posB, posGoal.m_q);
+            PZSEARCH *psearchNext = &asearch[ppathzoneNext->ipathzone];
+            if (psearchNext->state != 0 && psearchNext->estimate <= estimate)
+                continue;
+            UnlistSearch(psearchNext, &dlOpen, &dlClosed);
+            psearchNext->ppathzone = ppathzoneNext;
+            psearchNext->plink = plink;
+            psearchNext->distance = distance;
+            psearchNext->pparent = psearch;
+            psearchNext->estimate = estimate;
+            psearchNext->state = 2;
+            PZSEARCH *psearchBefore = (PZSEARCH *)dlOpen.head;
+            CListWalk walk(&dlOpen);
+            while (psearchBefore) {
+                if (psearchBefore->estimate > psearchNext->estimate)
+                    break;
+                psearchBefore = psearchBefore->pnext;
+            }
+            InsertDlEntryBefore(&dlOpen, psearchBefore, psearchNext);
+        }
+    }
+    int cplink = 0;
+    if (!FIsDlEmpty(&dlOpen)) {
+        if (!fExact && !psearch->pparent) {
+            applink[0] = 0;
+            cplink = 1;
+        } else {
+            int cstep = 0;
+            for (PZSEARCH *pstep = psearch; pstep->pparent; pstep = pstep->pparent)
+                cstep++;
+            cplink = Min(cstep, cplinkMax);
+            for (PZSEARCH *pstep = psearch; pstep->pparent; pstep = pstep->pparent) {
+                if (cstep <= cplinkMax)
+                    applink[cstep - 1] = pstep->plink;
+                cstep--;
+            }
+        }
+    }
+    return cplink;
+}
 
 // Whether a guard may cross a pathzone link: the link has bit 60 of its flags set, the guard's flags hold everything the
 // link's kind asks for (3 for kind 1, else 2), and a guard with a list of pathzones has both ends of the link in it.

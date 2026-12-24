@@ -1,3 +1,4 @@
+#include "dl.h"
 #include "sw.h"
 #include "sly2.h"
 extern SW B_003DD490;
@@ -12,7 +13,7 @@ struct BLOTNODE {
 
 
 s32 FBlotObscured(BLOTNODE *blot) {
-    VECTOR local;
+    CListWalk walk(&B_003DD490.dlBlotModal);
     BLOTNODE *node = ((BLOTNODE *)B_003DD490.dlBlotModal.head);
     if (node != 0) {
         s32 key = blot->order;

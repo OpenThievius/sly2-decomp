@@ -30,7 +30,7 @@ extern DL B_003E13B4;
 
 extern "C" void UpdateBombCustomXps(BOMB *bomb)
 {
-    VECTOR posCenter; /* frame: retail keeps an unused 16-byte slot below the contact */
+    CListWalk walk(&B_003E13B4);
     LSG lsg;
     int ixp;
     for (ixp = 0; ixp < bomb->cXp; ixp++) {

@@ -910,7 +910,7 @@ class RegallocGasDialectTests(unittest.TestCase):
 
 class RegallocOptionsTests(unittest.TestCase):
     def test_a_function_with_a_movables_row_is_dumped_with_the_flag(self):
-        self.assertTrue(regalloc.address_options(0x1F6068)['movables'])
+        self.assertTrue(regalloc.address_options(0x1BEB28)['movables'])
 
     def test_a_function_without_a_movables_row_is_dumped_without_the_flag(self):
         self.assertFalse(regalloc.address_options(0x100000)['movables'])

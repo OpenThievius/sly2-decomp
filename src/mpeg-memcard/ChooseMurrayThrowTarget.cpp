@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "dl.h"
 #include "sly2.h"
 #include "sw.h"
 #include "murray.h"
@@ -32,7 +33,7 @@ float RadNormalize(float);
 
 extern "C" void ChooseMurrayThrowTarget(MURRAY *pmurray)
 {
-    VECTOR vecUnused; // frame: retail has an untouched 16-byte slot at sp+0
+    CListWalk walk(&B_003E13B4);
     TGTLOBASE *ptargetBest = 0;
     float distanceBest = pmurray->field_0x1410 * D_002C0984;
     for (TGTLOBASE *ptarget = (TGTLOBASE *)B_003E13B4.head; ptarget; ptarget = (TGTLOBASE *)ptarget->dleList.next) {

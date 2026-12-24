@@ -9,7 +9,6 @@ address	name	size	kind
 0X119308	BuildPlane	136	vu
 0X119390	InitPlaneFromNormalPos	48	vu
 0X1193D8	TransformPlane	176	vu
-0X11B300	func_0011B300	24	vu
 0X11B340	InvertMatrix3	144	vu
 0X11B3D0	NormalizeRotateMatrix3__FP7MATRIX3	160	vu
 0X11B480	LoadRotateMatrixSinCos	128	vu

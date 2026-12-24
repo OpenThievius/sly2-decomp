@@ -247,7 +247,7 @@ struct SW : BASIC {
     /* 0x3E28 */ u8 vifParams[0x10]; /* reader: FlushRenderRecords (unpacked as one quadword to VU1 row 10) */
     /* 0x3E38 */ s32 field_0x3E38; /* AllocSwBuffers sets it when the load request has bit 0x20; UpdateCmLast, RestartAtTask test it */
     /* 0x3E3C */ s32 fDirectPacket; /* reader: FlushRenderRecords (nonzero: send the 0x25 direct packet) */
-    u8 unknown_0x3E40[0x4]; /* LoadGlobFromBrx tests it for zero (B_003E12D0, nonmatching): one reader */
+    /* 0x3E40 */ s32 field_0x3E40; /* reader: LoadGlobFromBrx (only zero lets a glob put its matrix in the DMA chain) */
     /* 0x3E44 */ SLOTHEAP field_0x3E44; /* Sw_Construct: 0x30-byte slots; func_001F2468 frees to it (B_003E12D4) */
     /* 0x3E5C */ struct RTB *prtbRoot; /* the render tree's root block: AddSphereToRenderTree walks it from the world (Ghidra: called with
                                           0x3DD490), func_001F8668 tests it (B_003E12EC) before it adds or removes an object from the tree,
@@ -533,6 +533,7 @@ SLY2_OFFSET_CHECK(SW, fRootFrame, 0x3A14);
 SLY2_OFFSET_CHECK(SW, slotheapOxa, 0x3CE0);
 SLY2_OFFSET_CHECK(SW, dlOxaDirty, 0x3D34);
 SLY2_OFFSET_CHECK(SW, fDirectPacket, 0x3E3C);
+SLY2_OFFSET_CHECK(SW, field_0x3E40, 0x3E40);
 SLY2_OFFSET_CHECK(SW, fGsDirty, 0x3EA8);
 SLY2_OFFSET_CHECK(SW, phitfxdefB, 0x4024);
 SLY2_OFFSET_CHECK(SW, slotheapXa, 0x40E8);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "dl.h"
 #include "so.h"
 #include "oxa.h"
 #ifndef __mips__
@@ -21,7 +22,7 @@ extern char B_003E11AC[];
 }
 extern "C" void func_001F3E00(SO *palo)
 {
-    VECTOR vector;
+    CListWalk walk(&palo->dlChild);
     RemoveAloHierarchy(palo);
     RemoveAloFromRenderTree(palo);
     LO *plo = (LO *)palo->dlChild.head;

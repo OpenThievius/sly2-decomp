@@ -16,6 +16,7 @@ address	name	size	kind
 0X119C30	func_00119C30	24	remnant
 0X11A3F0	func_0011A3F0	8	remnant
 0X11B040	func_0011B040	16	remnant
+0X11B300	func_0011B300	24	remnant
 0X11B470	func_0011B470	16	remnant
 0X11B828	func_0011B828	8	remnant
 0X11BA00	func_0011BA00	8	remnant

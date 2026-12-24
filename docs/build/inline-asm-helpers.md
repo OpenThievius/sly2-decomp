@@ -331,6 +331,8 @@ Not added:
 
 `BlendThreeX` (`vmulax/vmaddax/vmaddx.xyzw`, 9 retail functions) and `BlendFourX` (one more `vmaddax`, 3 functions) were
 added after wave IB2.
+`BlendThreeY` and `BlendThreeZ` (the scales in lane y and z, `MatMulMatTransMat` 0x11BC00) and `TransformVector4` (four lanes, four rows, 0x11C1A8)
+were added on 2026-12-24 with one user each, as lane variants of a shared helper (exceptions.md).
 
 ## Helpers of 2026-12-22 (ruled by Theo)
 

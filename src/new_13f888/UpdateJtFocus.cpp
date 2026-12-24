@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "dl.h"
 #include "sw.h"
 #include "sly2.h"
 #include "stepguard.h"
@@ -16,10 +17,10 @@ extern "C" void UpdateJtFocus(JT *pjt)
     int prioBest = -1;
     int prioNear = -1;
     float sNear = sBest;
+    CListWalk walk(&B_003DD490.dlStepguard);
     for (STEPGUARD *pguard = ((STEPGUARD *)B_003DD490.dlStepguard.head); pguard != 0; pguard = pguard->pnext) {
-        float sa[2];
-        int prio = func_00208E70(pguard, pjt, &sa[1]);
-        float s = sa[1];
+        float s;
+        int prio = func_00208E70(pguard, pjt, &s);
         if (s < sNear) {
             sNear = s;
             prioNear = prio;

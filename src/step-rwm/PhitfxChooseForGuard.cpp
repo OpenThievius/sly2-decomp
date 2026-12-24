@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "dl.h"
 #include "sw.h"
 #include "sly2.h"
 #include "hitfx.h"
@@ -14,7 +15,7 @@ extern float D_002C3DB0;
 }
 extern "C" HITFX *PhitfxChooseForGuard(STEPGUARD *pguard, HITFX *phitfxCurrent)
 {
-    VECTOR vector;
+    CListWalk walk(&B_003DD490.dlHitfx);
     if (func_00208D70(pguard) == 0)
         return phitfxCurrent;
     HITFX *pbest = phitfxCurrent;

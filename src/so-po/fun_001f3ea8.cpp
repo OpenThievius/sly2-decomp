@@ -1,3 +1,4 @@
+#include "dl.h"
 #include "types.h"
 #include "so.h"
 #include "oxa.h"
@@ -22,7 +23,7 @@ struct SOVIEW { u8 unknown_0x0[0xC]; VTSLOT49 *vptr; };
 
 void func_001F3EA8(SO *self)
 {
-    VECTOR vector;
+    CListWalk walk(&self->dlChild);
     func_001A6178(self);
     if ((self->grfso & (1UL << 35)) != 0) {
         int holderValue = self->grfSw;
