@@ -4,7 +4,7 @@
 extern "C" {
 SENSORENTRY *PentryFindSensorLo(SENSOR *, LO *);
 void SetSensorEntryState(SENSOR *, SENSORENTRY *, s32);
-void memmove(void *, void *, s32);
+void *memmove(void *, void *, s32);
 
 void RemoveSensorLo(SENSOR *sensor, LO *plo) {
     SENSORENTRY *entry = PentryFindSensorLo(sensor, plo);

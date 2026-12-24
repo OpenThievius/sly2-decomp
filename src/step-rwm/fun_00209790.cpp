@@ -8,7 +8,7 @@ struct STEPVELGOALWORDS {
 };
 
 extern "C" void func_001F5078(STEP *);
-void func_00209790(GUARDHEADING *pheading)
+void func_00209790(GUARDHEADING *pheading, struct GOALANIM *pgoal)
 {
     pheading->field_0x0 = 0;
     STEPVELGOALWORDS *pstep = (STEPVELGOALWORDS *)pheading->pstep;

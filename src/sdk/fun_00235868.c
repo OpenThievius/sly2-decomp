@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-extern void func_00235780(int ch);
+extern int func_00235780(int ch);
 void func_00235868(int ch) {
     if (ch == 10) {
         func_00235780(13);

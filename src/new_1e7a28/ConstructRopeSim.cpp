@@ -8,7 +8,7 @@ struct ROPESIM {
     QW *apos; QW *avel; float *as; float drag; u8 unknown_0x64[0x6C - 0x64]; float k6c; float k70; u8 unknown_0x74[0x84 - 0x74]; int capacity; float dsNode;
 };
 extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
-extern "C" int RemeasureRopeSim(ROPESIM *);
+extern "C" void RemeasureRopeSim(ROPESIM *);
 extern "C" char D_002C44F0;
 
 static inline QW TransformByRows(QW *rows, QW *source)

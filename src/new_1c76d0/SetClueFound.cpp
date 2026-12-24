@@ -2,9 +2,8 @@
 #include "cref.h"
 #include "sw.h"
 #include "gamesave.h"
+#include "stackframe.h"
 extern "C" {
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 SAVEPATH *PpathClueFlag(int);
 int CcluesFound(void);
 extern SW B_003DD490;

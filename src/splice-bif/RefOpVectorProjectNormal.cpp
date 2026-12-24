@@ -4,7 +4,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 struct CFrame;
-extern "C" void CRef_ConstructVectorValue(CRef *, QW);
+extern "C" CRef *CRef_ConstructVectorValue(CRef *, QW);
 
 extern "C" CRef RefOpVectorProjectNormal(int carg, CRef *aref, CFrame *pframe)
 {

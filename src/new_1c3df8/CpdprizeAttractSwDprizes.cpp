@@ -12,11 +12,10 @@
 #include "sw.h"
 #include "vu0inline.h"
 #include "vectorops.h"
+#include "stackframe.h"
 
 union VU_LANES { QW q; VECTOR v; };
 extern "C" {
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 PO *PpoSwFocusBase(SW *);
 PATHZONE *PpathzoneFindPos(QW, int);

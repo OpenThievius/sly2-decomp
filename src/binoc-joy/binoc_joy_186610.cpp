@@ -69,7 +69,7 @@ int S16Read__18CBinaryInputStream(Bis *);
 void ReadVector__18CBinaryInputStreamP6VECTOR(Bis *, void *);
 void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
 void InitIkLimb(IKLIMB *);
-void func_0012DD28(ALO *, XF *, int, void *);
+void *func_0012DD28(ALO *, XF *, int, void *);
 }
 
 static inline XF *ReadXf(ALO *palo, Bis *pbis)

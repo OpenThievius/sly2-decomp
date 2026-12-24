@@ -15,6 +15,7 @@
 #include "vectorops.h"
 #include "lo.h"
 #include "clock.h"
+#include "stackframe.h"
 
 extern "C" DZG *func_0011A550(DZG *, int);
 
@@ -286,10 +287,6 @@ struct SOVELOCITY {
     /* 0xF0 */ QW v;
     /* 0x100 */ QW w;
 };
-
-extern "C" void *CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" QW LimitVectorLength__FP6VECTORfT0(QW, float);
 

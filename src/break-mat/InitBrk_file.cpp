@@ -21,8 +21,9 @@
 #include "geom.h"
 #include "lsg.h"
 #include "amb.h"
+#include "stackframe.h"
 
-extern "C" s32 InitSo();
+extern "C" void InitSo();
 
 extern "C" void InitBrk(BRK *brk) {
     s32 *temp_a2;
@@ -202,10 +203,6 @@ struct XAMSG { WATER_228E50 *pwater; SO *pso; };
 union VU_VECTOR { QW q; VECTOR v; };
 
 extern "C" void UpdateSo(SO *);
-
-extern "C" void *CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
 
@@ -462,7 +459,7 @@ extern "C" float UGetWaterSubmerged(WATER_228C18 *pwater, SO *pso, VECTOR *pposS
 }
 
 extern "C" {
-s32 UpdateSoBounds();                           /* extern */
+void UpdateSoBounds();                           /* extern */
 
 void UpdateSoBounds_thunk(void) {
     UpdateSoBounds();

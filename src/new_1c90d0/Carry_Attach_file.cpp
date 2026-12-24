@@ -73,7 +73,7 @@ void Carry_Attach(CARRYPART *carry, SO *so)
 }
 
 extern "C" {
-s32 func_0012E460_1CD2C0(void *);                      /* extern */
+void func_0012E460_1CD2C0(void *);                      /* extern */
 
 void Carry_Detach(CARRYPART *pcarry) {
     if (pcarry->attached != 0) {

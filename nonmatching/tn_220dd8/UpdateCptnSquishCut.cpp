@@ -20,7 +20,7 @@ QW ConvertCmWorldToScreen(CM *, QW);
 QW ConvertCmScreenToWorld(CM *, QW);
 int FFindCmClearInterval(int, SO **, QW, QW, float *, float *, float);
 void SetResetFlag__FP2CM(CM *);
-void func_0014F030(void);
+int func_0014F030(void);
 extern int B_002DFBC4;
 extern float g_2dded0;
 extern int D_002C4118;

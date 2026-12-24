@@ -5,21 +5,20 @@
 #include "cfilelocation.h"
 #include "joy.h"
 #include "memcard.h"
+#include "stackframe.h"
 struct REQ_1B3BD0 { int size; int align; };
 struct STREAM_1B3BD0 { char bytes[0x30]; };
 extern "C" {
 int CBinaryAsyncStream_FOpenLocation(STREAM_1B3BD0 *, CFileLocation *);
 void CMpeg_Start(CMpeg *, STREAM_1B3BD0 *);
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
-int Close__18CBinaryAsyncStream(STREAM_1B3BD0 *);
+void Close__18CBinaryAsyncStream(STREAM_1B3BD0 *);
 int FJoyButtonPressed(JOY *, int, int);
 void MarkClockTick__FP5CLOCK(CLOCK *, int);
 void *PvAllocStackClearImpl__Fi(REQ_1B3BD0 *);
 void UpdateCd__Fv();
 void UpdateJoy__FP3JOY(JOY *);
 void UpdateSave__FP4SAVE(SAVE *);
-void __18CBinaryAsyncStreamPv(STREAM_1B3BD0 *, int, void *);
+STREAM_1B3BD0 *__18CBinaryAsyncStreamPv(STREAM_1B3BD0 *, int, void *);
 void func_001325B8(STREAM_1B3BD0 *, int);
 int sceMpegIsEnd(void *);
 extern JOY B_002DFC00;

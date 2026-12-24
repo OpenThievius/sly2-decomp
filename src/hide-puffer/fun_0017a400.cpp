@@ -4,7 +4,7 @@
 #include "sly2.h"
 extern "C" {
 void GoalAnim_Update(GOALANIM *pgoal);
-s32 func_00209840(void *, void *);
+void func_00209840(void *, void *);
 
 void func_0017A400(GOALJUMP *pgoal) {
     GoalAnim_Update(pgoal);

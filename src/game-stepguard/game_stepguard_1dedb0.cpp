@@ -181,11 +181,11 @@ void AddLaserCustomXps(LASER *plaser, GEOM *pgeomOther, int cbsp, void *absp, vo
 
 extern "C" {
 void GetLaserBeamPoints(LASER *, BEAM *, QW *, float *);
-void PaloAbsorbWkr(WKR *);
+struct SO *PaloAbsorbWkr(WKR *);
 void *memset(void *, int, unsigned);
 }
 
-void ClipLaserBeams(LASER *plaser)
+void ClipLaserBeams(LASER *plaser, int unused)
 {
     for (int ibeam = 0; ibeam < plaser->cbeam; ibeam++) {
         BEAM *pbeam = &plaser->abeam[ibeam];
@@ -400,7 +400,7 @@ extern "C" void AddLaserBeam(LASER *plaser, int oid0, int mode0, int oid1, int m
 }
 
 extern "C" {
-void CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 /* the guard counters of the file's six static slot heaps */
 extern s32 B_002DD2E0;

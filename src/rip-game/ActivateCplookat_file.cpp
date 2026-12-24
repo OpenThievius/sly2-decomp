@@ -12,7 +12,7 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 
-s32 ActivateCplcy();
+void ActivateCplcy();
 
 void ActivateCplookat(struct CPLOOKAT *lookat, s32 arg1, s32 arg2) {
     ActivateCplcy();
@@ -24,7 +24,7 @@ extern "C" void UpdateCplcy(CPLOOKAT *);
 
 extern "C" QW PosLoWorld(void *);
 
-extern "C" void LoadLookAtMatrix(ROWS3 *, QW);
+extern "C" ROWS3 LoadLookAtMatrix(QW);
 
 extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 
@@ -113,8 +113,7 @@ extern "C" void UpdateCplookat(CPLOOKAT *pcplookat)
     posCamera.v.z += GLimitLm(&D_002BDB20, GEvaluateClq(&D_002BDB10, distance));
 
     MATRIX4 mat;
-    ROWS3 matLook;
-    LoadLookAtMatrix(&matLook, VectorSub(posLook.q, posCamera.q));
+    ROWS3 matLook = LoadLookAtMatrix(VectorSub(posLook.q, posCamera.q));
     __as__6VECTORG9VU_VECTOR((VECTOR *)&mat.row[3], posCamera.q);
     MATRIX4 *pmat = &mat;
     *(ROWS3 *)pmat = matLook;

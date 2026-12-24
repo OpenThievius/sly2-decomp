@@ -706,7 +706,7 @@ void BusyMenu_SetDir(MENU *menu, s32 dir) {
 }
 
 extern "C" {
-s32 BASIC_Destruct(s32 *, s32);         /* extern */
+void BASIC_Destruct(s32 *, s32);         /* extern */
 
 s32 BusyMenu_Construct_1ADF98(s32 *);              /* extern */
 

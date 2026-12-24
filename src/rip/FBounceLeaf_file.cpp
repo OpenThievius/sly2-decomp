@@ -213,7 +213,7 @@ void UpdateRemit__FP5REMITf(REMIT *remit, float dt)
 }
 
 extern "C" {
-void CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

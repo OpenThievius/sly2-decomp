@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "attach.h"
 extern "C" {
-s32 func_00194640(ATTACH *pattach) {
+s32 func_00194640(ATTACH *pattach, int unused) {
     s32 result;
     s32 kind;
 

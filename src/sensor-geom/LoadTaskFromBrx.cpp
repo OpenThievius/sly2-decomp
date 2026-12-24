@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "stackframe.h"
 struct CBinaryInputStream;
 #include "alloc.h"
 #include "job.h"
 extern "C" {
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void LoadLoFromBrx(TASK *, CBinaryInputStream *);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 void *PvAllocSwClearImpl__Fi(ALLOCREQ *);

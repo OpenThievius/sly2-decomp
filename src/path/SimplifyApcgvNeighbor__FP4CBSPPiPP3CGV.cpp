@@ -1,10 +1,9 @@
 #include "sly2.h"
 #include "alloc.h"
+#include "stackframe.h"
 struct CBSP;
 struct CGV { QW pos; };
 extern "C" {
-int CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
 int FClipEdgeToCg(CBSP *, QW, QW, int);

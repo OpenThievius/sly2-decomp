@@ -175,7 +175,7 @@ static inline float Distance(const QW &first, const QW &second)
 
 extern "C" {
 QW VelocityXfAtPos(XF *pxf, void *, QW pos);
-void *CopyAb__FPvT0Ui(void *, void *, unsigned);
+void CopyAb__FPvT0Ui(void *, void *, unsigned);
 MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 void InvalidateCrvCache(CRV *pcrv);
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW posCenter, float radius, QW posFirst, QW posSecond, int, LSG *plsg);

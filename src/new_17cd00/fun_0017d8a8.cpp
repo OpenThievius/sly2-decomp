@@ -12,7 +12,7 @@ QW PosLoWorld(void *);
 QW func_001C1EC0(void *, QW);
 PATHZONE *PpathzoneFindPos(QW, int);
 int CpzlinkFindPath(void *, void *, QW, int, int, PZLINK **);
-void FFindPathzoneClosestPoint(PATHZONE *, QW, QW *, int);
+int FFindPathzoneClosestPoint(PATHZONE *, QW, QW *, int);
 }
 void func_0017D8A8(GOALGOTO *goal)
 {

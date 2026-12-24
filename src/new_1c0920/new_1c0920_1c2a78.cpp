@@ -82,7 +82,7 @@ extern "C" void func_001C2A78(int bufmode)
 
 extern "C" {
 
-void func_001C2BA8(void) {
+void func_001C2BA8(int unused) {
     func_001C2A78(0);
 }
 }

@@ -110,7 +110,7 @@ typedef struct StaticMemoryGlobals {
     s32 field_0x4;
 } StaticMemoryGlobals;
 
-void CreateSlotheapSwAlign(Slotheap *, s32, s32, s32); /* extern */
+Slotheap *CreateSlotheapSwAlign(Slotheap *, s32, s32, s32); /* extern */
 
 extern s32 B_002DD2E0;
 

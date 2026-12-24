@@ -1,3 +1,4 @@
+#include "interrupts.h"
 typedef struct SlotEntry {
     int fourth;
     int fifth;
@@ -10,12 +11,10 @@ typedef struct SlotEntry {
 extern char B_00450580[];
 extern SlotEntry B_004505D0[];
 extern int B_004507C0[];
-extern int func_00239450(void);
-extern void func_002394A0(void);
 extern void func_0023ADA8(int, void (*)(void), int);
 extern void func_00242E48(void);
 extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, int, int);
-int func_00242E90(void)
+int func_00242E90(int unused)
 {
     int index;
     int state;

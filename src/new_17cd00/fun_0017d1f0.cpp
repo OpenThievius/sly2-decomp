@@ -7,17 +7,16 @@ extern "C" QW g_2a2dc0;
 extern "C" void func_001EEF70(GOAL *);
 extern "C" GOAL *func_00205438(STEPGUARD *, int);
 extern "C" QW *PmatLoWorld(void *);
-extern "C" void BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(M3 *, QW, QW);
+extern "C" M3 BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 void func_0017D1F0(GOAL *pgoal)
 {
-    M3 mat;
     func_001EEF70(pgoal);
     GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), 0x9D);
     panim->sgs = 2;
     panim->Activate();
     STEPGUARD *pguard = GOAL_GUARD(pgoal);
     QW *path = PmatLoWorld(GOAL_GUARD(pgoal)->ptargetPath);
-    BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(&mat, path[0], g_2a2dc0);
+    M3 mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(path[0], g_2a2dc0);
     pguard->matHeading.row[0] = mat.row[0];
     pguard->matHeading.row[1] = mat.row[1];
     pguard->matHeading.row[2] = mat.row[2];

@@ -4,13 +4,12 @@
 #include "geom.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "stackframe.h"
 
 /* a vector in memory */
 union VU_QUAD { QW q; VECTOR v; };
 
 extern "C" {
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
 void *PvAllocStackClearImpl__Fi(ALLOCREQ *);

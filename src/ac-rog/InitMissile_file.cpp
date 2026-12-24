@@ -36,7 +36,7 @@ struct TARMISS : MISSILE {
     /* 0x274 */ f32 field_0x274; /* InitTarmiss sets it to 1500 */
 };
 
-s32 InitBomb();                                     /* extern */
+void InitBomb();                                     /* extern */
 
 void InitMissile(MISSILE *missile) {
     InitBomb();
@@ -47,7 +47,7 @@ void InitMissile(MISSILE *missile) {
 
 s32 CSo_LoadFromBrx();                            /* extern */
 
-s32 SetSoProperties(s32, s32, s32 *);   /* extern */
+void SetSoProperties(s32, s32, s32 *);   /* extern */
 
 extern s32 D_002C0258;
 
@@ -81,7 +81,7 @@ void FireMissile(MISSILE *pmissile, LO *target, VECTOR *pposTarget)
         pmissile->actbank = CreateXfActbank((ALO *)pmissile, pmissile->pxfAngular, 0, 5, pmissile->gain, 0.0f);
 }
 
-s32 func_0012E460(s32 *);                       /* extern */
+void func_0012E460(s32 *);                       /* extern */
 
 s32 func_0013B250();                            /* extern */
 
@@ -171,7 +171,7 @@ extern "C" void PresetGroundmissAccel(GROUNDMISS *pgm)
     }
 }
 
-s32 InitMissile();                                  /* extern */
+void InitMissile();                                  /* extern */
 
 void InitTarmiss(TARMISS *tarmiss) {
     InitMissile();

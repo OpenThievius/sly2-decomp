@@ -2,8 +2,8 @@
 #include "cref.h"
 struct CFrame;
 extern "C" {
-void CRef_SetS32(CRef *, int);
-void SetF32__4CReff(CRef *, float);
+CRef *CRef_SetS32(CRef *, int);
+CRef *SetF32__4CReff(CRef *, float);
 }
 extern "C" CRef RefOpAbs(int carg, CRef *aref, CFrame *pframe)
 {

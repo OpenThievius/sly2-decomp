@@ -17,7 +17,7 @@ void BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(M3 *, QW, QW);
 void func_001A3610(LIGHT *, float);
 void func_001A3630(LIGHT *, float);
 }
-extern "C" void func_001A3260()
+extern "C" void func_001A3260(struct SW *psw)
 {
     LIGHT *plight = ((LIGHT *)B_003DD490.aslCid[4].pvFirst);
     while (plight && plight->fDynamic != 0)

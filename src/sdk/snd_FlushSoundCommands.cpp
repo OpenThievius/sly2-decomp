@@ -21,7 +21,7 @@ extern void (*D_002C4650)(int);
 int snd_GotReturns__Fv(void);
 void FlushCache(int);
 void snd_SendCurrentBatch__Fv(void);
-void snd_StreamSafeCdSync(int);
+int snd_StreamSafeCdSync(int);
 
 int snd_FlushSoundCommands(void) {
     if (D_002C4640 != 0) {

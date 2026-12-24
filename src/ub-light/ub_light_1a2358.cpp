@@ -18,6 +18,7 @@
 #include "xf.h"
 #include "expl.h"
 #include "wkr.h"
+#include "stackframe.h"
 
 struct Obj {
     u8 unknown_0x0[0xC];
@@ -247,10 +248,6 @@ void UpdateJtWater(JT *pjt)
 }
 
 extern QW g_2a2dd0;
-
-extern "C" void *CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
 

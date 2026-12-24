@@ -9,11 +9,12 @@
 #include "sndsystem.h"
 #include "alloc.h"
 #include "types.h"
+#include "stackframe.h"
 
 extern "C" {
-s32 InitXfm();                                  /* extern */
+void InitXfm();                                  /* extern */
 
-s32 func_001A6CA8(s32, s32);                /* extern */
+void func_001A6CA8(s32, s32);                /* extern */
 
 void func_0012EB48(s32 arg0) {
     InitXfm();
@@ -39,10 +40,6 @@ struct PROXY : XFM {
     /* 0xF0 */ int cslot;
     /* 0xF4 */ SLOT *aslot;
 };
-
-extern "C" void *CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
 
@@ -99,7 +96,6 @@ extern "C" void CloneProxy__FP5PROXYT0(PROXY *pproxy, PROXY *pproxySource)
     }
 }
 
-
 extern "C" void func_001A6178(PROXY *);
 
 extern "C" void *NewEmitter(int);
@@ -127,7 +123,6 @@ extern "C" void Proxy_AddAloHierarchy(PROXY *pproxy)
         VirtualRefPtr_Assign((void **)(isnd * 4 + (sptr)pproxy->aref), pamb);
     }
 }
-
 
 extern "C" void RemoveAloHierarchy(PROXY *);
 

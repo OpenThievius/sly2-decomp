@@ -5,7 +5,7 @@ extern "C" {
 CRef CRef_RefCoerceF32(CRef *pref);
 int NRandInRange(int, int);
 float GRandInRange(float, float);
-void SetF32__4CReff(CRef *, float);
+CRef *SetF32__4CReff(CRef *, float);
 }
 extern "C" CRef RefOpRandom(int carg, CRef *aref, CFrame *pframe)
 {

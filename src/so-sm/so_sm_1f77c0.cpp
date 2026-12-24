@@ -177,10 +177,12 @@ s32 PloNew(s32, s32, s32, s32);     /* extern */
 
 extern s32 B_003DD490;
 
-void func_001F7B98(s32 arg0) {
-    if (PloFindSwObject_thunk(&B_003DD490, 2, 0x187, arg0) == 0) {
-        PloNew(0x12, arg0, 0x187, -1);
+s32 func_001F7B98(s32 arg0) {
+    s32 plo = PloFindSwObject_thunk(&B_003DD490, 2, 0x187, arg0);
+    if (plo == 0) {
+        plo = PloNew(0x12, arg0, 0x187, -1);
     }
+    return plo;
 }
 }
 
@@ -405,10 +407,12 @@ s32 PalertFind_1F8278();                                   /* extern */
 
 s32 __builtin_new(s32);                         /* extern */
 
-void PalertEnsure(s32 arg0) {
-    if (PalertFind_1F8278() == 0) {
-        InitAlert(__builtin_new(0xAC), arg0);
+s32 PalertEnsure(s32 arg0) {
+    s32 palert = PalertFind_1F8278();
+    if (palert == 0) {
+        palert = InitAlert(__builtin_new(0xAC), arg0);
     }
+    return palert;
 }
 }
 
@@ -737,7 +741,7 @@ extern "C" ACT *func_001F8910_1F89E0(XFREF *, int, int, int);
 
 extern "C" void func_0012D108(ACT *, QW);
 
-extern "C" void func_0012DC18(SO *, XF *, int, int, int, QW);
+extern "C" struct ACT1 *func_0012DC18(SO *, XF *, int, int, int, QW);
 
 void func_001F89E0(XFREF *ref, int xfk, int prio, QW pos)
 {
@@ -825,7 +829,7 @@ extern "C" void func_001F8BF0(XFREF *object, s32 arg1, s128 arg2, f32 fparg0, f3
 
 struct CONSTR { QW normal; int ct; int unknown_0x14[3]; } __attribute__((aligned(16)));
 
-extern "C" void CreateSlotheapSwAlign(void *, int, int, int);
+extern "C" void *CreateSlotheapSwAlign(void *, int, int, int);
 
 extern CONSTR B_003DD020;
 

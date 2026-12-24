@@ -6,7 +6,7 @@ struct RIP;
 extern "C" {
 QW ConvertXfPos(int, XF *, QW);
 Rows3 ConvertXfMat(int, XF *, Rows3 *);
-void FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3(void *, QW, Rows3 *);
+int FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3(void *, QW, Rows3 *);
 }
 
 void RenderStuck__FP5STUCKP2CM(STUCK *self)

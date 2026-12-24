@@ -160,7 +160,7 @@ extern "C" float GetSuck(DIFFICULTY *pdiff)
 }
 
 extern "C" {
-s32 ChangeSuck__FfP10DIFFICULTY_154D88(DIFFICULTY *, f32);      /* extern */
+void ChangeSuck__FfP10DIFFICULTY_154D88(DIFFICULTY *, f32);      /* extern */
 
 f32 GetSuck_154D88();                                      /* extern */
 

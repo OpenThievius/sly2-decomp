@@ -18,7 +18,7 @@ extern "C" void DecomposeCylind(QW, float *, float *, float *);
 extern "C" float RadNormalize__Ff(float);
 extern "C" int FCheckLm__FP2LMf(void *, float);
 extern "C" QW func_0017BFF8(GOAL_17C3E8 *, void *, QW, float);
-extern "C" void FFindPathzoneCrv(void *, QW, QW, CRV *);
+extern "C" int FFindPathzoneCrv(void *, QW, QW, CRV *);
 extern "C" void GoalFollowCrv_SetCrv(GOAL_17C3E8 *, CRV *, int);
 extern "C" const float D_FLT_002BE748;
 extern "C" void func_0017C3E8(GOAL_17C3E8 *goal)

@@ -23,14 +23,13 @@ extern "C" void SetSlotSoSmp(SLOTSO *pso, float scale)
     pso->smp.v.z *= 1.0f / root;
 }
 
-extern "C" void LoadRotateMatrixRad(ROWS3 *, QW);
+extern "C" ROWS3 LoadRotateMatrixRad(QW);
 
 extern "C" QW g_2a2dc0;
 
 extern "C" void SetSlotSoHeading(SLOTSO *slotSo, f32 radians) {
-    ROWS3 matrix;
     slotSo->radHeading = radians;
-    LoadRotateMatrixRad(&matrix, g_2a2dc0);
+    ROWS3 matrix = LoadRotateMatrixRad(g_2a2dc0);
     slotSo->rotation = matrix;
 }
 
@@ -146,7 +145,7 @@ extern "C" void ResolveSlotSoAsegs(SLOTSO *pso) {
 extern "C" {
 struct SLOTHEAP;
 
-void CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;

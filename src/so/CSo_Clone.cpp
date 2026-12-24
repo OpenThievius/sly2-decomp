@@ -8,6 +8,7 @@
 #include "phys.h"
 #include "link.h"
 #include "alloc.h"
+#include "stackframe.h"
 
 /* what a transform of kind 15 mirrors, and the transform it drives (LoadXfMirrors) */
 struct XFMIRROR { XF *pxfSource; XF *pxfTarget; int fPosition; int fRotation; };
@@ -41,8 +42,6 @@ extern "C" {
 void CLo_Clone(SO *pso, SO *psoBase);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *preq, void *pvSource);
 void *PvAllocStackImpl__Fi(ALLOCREQ *preq);
-void *CStackFrame_Construct(void *pframe);
-void CStackFrame_Destructor(void *pframe, int grf);
 ACT *PactClone(ACT *pact, SO *pso, XF *pxf);
 void InsertXfAct(SO *pso, XF *pxf, ACT *pact);
 void CloneGlobset(void *pglobset, SO *pso, SO *psoBase);

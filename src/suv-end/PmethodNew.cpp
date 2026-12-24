@@ -6,7 +6,7 @@ extern "C" {
 void *PvAllocSlotheapImpl(SLOTHEAP *);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 void CGc_Collect(void *);
-void func_002560C8(void *);
+void *func_002560C8(void *);
 extern SLOTHEAP B_00452170;
 extern void *B_00452160[];
 extern unsigned g_2dd2d4;

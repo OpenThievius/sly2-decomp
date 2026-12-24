@@ -4,20 +4,19 @@
 #include "sw.h"
 #include "sly2.h"
 #include "vu0inline.h"
+#include "stackframe.h"
 extern SW B_003DD490;
 extern int D_002C4368[];
 extern float D_002C4338[];
 struct BURSTENTRY { u8 unknown_0x0[0x60]; };
 extern "C" {
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void IntersectSwBoundingSphere(SW *, QW, void *, void *, float, int *, GEOM ***);
 QW SetVectorSphere__FP6VECTORfff(float, float, float);
 QW LimitVectorLength__FP6VECTORfT0(QW, float);
 void AddGadgetBurstWkr(GADGETOBJ *, int, int, QW, QW, int, GEOM **, int, int *, BURSTENTRY *);
-void PaloAbsorbWkr(BURSTENTRY *);
+struct SO *PaloAbsorbWkr(BURSTENTRY *);
 int *PhitfxSpawn(int, QW, LO *);
-void FFilterOxaBasic();
+s32 FFilterOxaBasic();
 }
 extern "C" void ExplodeGadgetBurst(GADGETOBJ *pgadget, int word1, int word2, QW origin, float fradius)
 {

@@ -23,7 +23,7 @@ static inline void Consume(BitReader *reader, int count)
     reader->consumed += count;
 }
 
-int func_0024CD70(BitReader *reader)
+int func_0024CD70(BitReader *reader, void *pheader)
 {
     u64 top;
     Consume(reader, 0x38);

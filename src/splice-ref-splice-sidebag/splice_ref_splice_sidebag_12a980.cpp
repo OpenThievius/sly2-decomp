@@ -81,7 +81,7 @@ extern "C" SIDEBAG *PsidebagNew(void);
 
 extern "C" void func_00257E68(void *h, SIDEBAG *s);
 
-extern "C" void func_0012B0E8(void *out, VARB *src, void *nf, u64 arg);
+extern "C" void *func_0012B0E8(void *out, VARB *src, void *nf, u64 arg);
 
 extern "C" void VarbPtr_Assign_12AB78(void *h, VARB *v);
 

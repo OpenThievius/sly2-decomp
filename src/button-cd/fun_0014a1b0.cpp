@@ -1,7 +1,7 @@
 extern "C" {
 void AddGuardSgs(int, int);
 void func_001EEF68();
-int func_001FEE90(void *);
+void func_001FEE90(void *);
 extern char B_003DD040;
 }
 struct Obj { int a0, a1, a2, a3; int guard; int p14, p18, p1c, p20, p24, p28, p2c; int f30; int p34, p38; int f3c; int f40; };

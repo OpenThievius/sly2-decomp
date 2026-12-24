@@ -16,6 +16,7 @@
 #include "sma.h"
 #include "sw.h"
 #include "job.h"
+#include "stackframe.h"
 
 struct BINOC;
 struct SNDSYSTEM;
@@ -58,7 +59,7 @@ void bevy_player_p15_binoc_default(BINOC *self, JT *pjt)
 }
 
 extern "C" {
-s32 PostBinocHudLoad_19CC30(BINOCHUD *);                      /* extern */
+void PostBinocHudLoad_19CC30(BINOCHUD *);                      /* extern */
 
 void PostBinocLoad(BINOC *pbinoc) {
     PostBinocHudLoad_19CC30(&pbinoc->hud);
@@ -346,7 +347,7 @@ extern "C" void SeekBlotLabel(BLOT *, int, float);
 
 extern "C" void SetBlotBlots(BLOT *, int);
 
-extern "C" float SetTimerTimers__FP5TIMER6TIMERS(BLOT *, int);
+extern "C" void SetTimerTimers__FP5TIMER6TIMERS(BLOT *, int);
 
 extern "C" void bevy_camera_follow_activity(void *, int, int);
 
@@ -431,10 +432,6 @@ struct BINOCHUD_19D948 {
     u8 unknown_0x0[0x8];
     /* 0x8 */ BLOT *pblot;
 };
-
-extern "C" int CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" void OrderTasks(int *, TASK ***);
 

@@ -32,7 +32,7 @@ extern s32 func_0024AE90(MpegState *state, s32 mode);
 extern s32 func_0024B828(MpegState *state);
 extern void func_0024C420(MpegState *state, s32 a, s32 b);
 extern s32 func_002544C8(MpegState *state);
-extern void func_0024C360(MpegOwner *owner);
+extern int func_0024C360(MpegOwner *owner);
 
 typedef struct sceMpegCbData {
     s32 type;

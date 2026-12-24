@@ -4,7 +4,7 @@ void func_00234F48(unsigned int *, unsigned int *);
 int printf(const char *, ...);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, int, int);
 int sceSifCheckStatRpc(void *);
-void snd_FlushSoundCommands(void);
+int snd_FlushSoundCommands(void);
 int snd_StreamSafeCdSync(int);
 extern char B_00448440[];
 extern unsigned int B_00448480;

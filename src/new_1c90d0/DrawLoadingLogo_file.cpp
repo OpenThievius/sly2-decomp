@@ -59,7 +59,7 @@ inline void SetRgba(RGBA *rgba, u8 r, u8 g, u8 b, u8 a) { rgba->r = r; rgba->g =
 
 extern "C" void *memset(void *, int, unsigned int);
 
-extern "C" void CreateSlotheapSwAlign(void *, int, int, int);
+extern "C" void *CreateSlotheapSwAlign(void *, int, int, int);
 
 extern "C" PART_1C93E0 B_003D3A00[];
 

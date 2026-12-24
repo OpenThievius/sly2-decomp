@@ -11,7 +11,7 @@ inline CRef::CRef(int tag) { SetTag__4CRef4TAGK(this, tag); }
 inline CRef::~CRef() { CRef_Destruct(this); }
 extern "C" {
 void *__as__6VECTORG9VU_VECTOR(void *, QW);
-void CRef_CopyConstruct(CRef *, CRef *);
+CRef *CRef_CopyConstruct(CRef *, CRef *);
 CRef *RefOpMatrixTiltUpright(CRef *result, int count, CRef *args)
 {
     Rows upright;

@@ -24,6 +24,7 @@
 #include "lsg.h"
 #include "crv.h"
 #include "spire.h"
+#include "stackframe.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -1185,12 +1186,11 @@ static inline void SetProbe(VECTOR *ppos, QW position)
     *(QW *)ppos = position;
 }
 
-extern "C" void LoadRotateMatrixRad(MATRIX3Q *, float, QW);
+extern "C" MATRIX3Q LoadRotateMatrixRad(float, QW);
 
 extern "C" void BuildJmpEdgeProbes(JMPBOX *pbox, MATRIX4 *pmat, int cpos, VECTOR *apos)
 {
     MATRIX4 mat;
-    MATRIX3Q rot;
     VECTOR *ppos = apos;
     VECTOR *pprobe;
     int i;
@@ -1206,7 +1206,7 @@ extern "C" void BuildJmpEdgeProbes(JMPBOX *pbox, MATRIX4 *pmat, int cpos, VECTOR
     QW second = VectorFromFloats3(pbox->xLow, y, pbox->zLow);
     mat.row[3] = second;
     for (i = 8; i >= 0; i--) {
-        LoadRotateMatrixRad(&rot, (i - 4) * 0.2617994f, g_2a2dc0);
+        MATRIX3Q rot = LoadRotateMatrixRad((i - 4) * 0.2617994f, g_2a2dc0);
         mat.row[0] = rot.row[0];
         mat.row[1] = rot.row[1];
         mat.row[2] = rot.row[2];
@@ -1449,10 +1449,6 @@ extern "C" XP *PxpFindJtBestEdge__FP2JTPiP6VECTOR(JMP *pjmp, int *pixpd, QW *pno
     }
     return pxpBest;
 }
-
-extern "C" void CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" QW g_2a2dc0;
 
@@ -1908,10 +1904,6 @@ extern "C" float GMeasureJumpSpire(Spire19AC88 *spire, float time)
 struct SW;
 
 struct SO;
-
-extern "C" void CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" void bevy_camera_follow_push_out(SW *, QW, QW, int, int, int *, SO ***);
 
@@ -2698,7 +2690,7 @@ extern "C" void CloneCnvo(CNVO *pcnvo) {
 extern "C" {
 struct SLOTHEAP;
 
-void CreateSlotheapSwAlign(struct SLOTHEAP *, s32, s32, s32);
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

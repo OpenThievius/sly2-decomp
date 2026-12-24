@@ -1,14 +1,13 @@
 #include "sly2.h"
 #include "bentley.h"
 #include "lsg.h"
+#include "stackframe.h"
 extern "C" char B_002DDF40;
 extern "C" char B_003DD490;
 extern "C" QW g_2bc970;
 extern "C" QW g_2bc980;
 extern "C" int FFilterOxaBasic(void *, void *);
 extern "C" QW ConvertCmScreenToWorld(void *, QW);
-extern "C" void *CStackFrame_Construct(void *);
-extern "C" void CStackFrame_Destructor(void *, int);
 extern "C" void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);
 extern "C" void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, LSG *);
 

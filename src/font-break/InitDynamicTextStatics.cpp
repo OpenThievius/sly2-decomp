@@ -4,7 +4,7 @@
 
 struct ARENA;
 extern "C" int InitArena(ARENA *, int, void *);
-extern "C" void CreateSlotheapSwAlign(void *, int, int, int);
+extern "C" void *CreateSlotheapSwAlign(void *, int, int, int);
 extern "C" void func_00210EB0(void);
 
 struct DYNTEXT { int id; void (*pfn)(void); int value; };

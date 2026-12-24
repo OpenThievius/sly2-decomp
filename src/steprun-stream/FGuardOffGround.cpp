@@ -5,7 +5,7 @@ extern "C" {
 int FIsGuardInSgs(STEPGUARD *, int);
 QW ConvertAloPos(STEPGUARD *, int, QW);
 int FFindSurfaceAlongUp(float, float, QW *, s64, void *);
-void func_0020CFC0();
+int func_0020CFC0();
 extern QW D_002C3E00[5];
 extern float g_2c3e50;
 extern float g_2c3e54;

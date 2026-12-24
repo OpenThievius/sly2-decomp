@@ -1,7 +1,7 @@
 #include "types.h"
 
 void func_00236960(const char *);
-void func_00241830(volatile u32 *);  // volatile-ok: DMA channel register block (the caller's channel), polled by func_00241368 and by this callee
+int func_00241830(volatile u32 *);  // volatile-ok: DMA channel register block (the caller's channel), polled by func_00241368 and by this callee
 
 void func_00241368(volatile u32 *channel)  // volatile-ok: DMA channel register block, polled while the channel is busy
 {

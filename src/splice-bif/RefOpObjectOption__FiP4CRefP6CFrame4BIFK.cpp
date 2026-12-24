@@ -1,10 +1,10 @@
 #include "sly2.h"
 #include "cref.h"
 struct CFrame;
-extern "C" void RefAddOption__FP5BASICiP4CRef(CRef *, int, int, CRef *);
-extern "C" void RefEnsureOption__FP5BASICiP4CRef(CRef *, int, int, CRef *);
-extern "C" void RefSetOption__FP5BASICiP4CRef(CRef *, int, int, CRef *);
-extern "C" void RefGetOption(CRef *, int, int);
+extern "C" CRef *RefAddOption__FP5BASICiP4CRef(CRef *, int, int, CRef *);
+extern "C" CRef *RefEnsureOption__FP5BASICiP4CRef(CRef *, int, int, CRef *);
+extern "C" CRef *RefSetOption__FP5BASICiP4CRef(CRef *, int, int, CRef *);
+extern "C" CRef RefGetOption(int, int);
 
 extern "C" CRef RefOpObjectOption__FiP4CRefP6CFrame4BIFK(int carg, CRef *aref, CFrame *pframe, int bifk)
 {
@@ -32,8 +32,7 @@ extern "C" CRef RefOpObjectOption__FiP4CRefP6CFrame4BIFK(int carg, CRef *aref, C
         break;
     }
     case 0x6f: {
-        CRef refOption;
-        RefGetOption(&refOption, pbasic, oid);
+        CRef refOption = RefGetOption(pbasic, oid);
         refResult = refOption;
         break;
     }

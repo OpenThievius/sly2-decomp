@@ -22,7 +22,7 @@ extern struct Menu B_003DA3C0;
 extern struct Menu B_003DA4F0;
 extern struct Menu B_003DA530;
 
-void ShutdownSplice__Fv(void) {
+void ShutdownSplice__Fv(void *psplice) {
     InitMeter(&B_003D9E80);
     func_001AE928(&B_003D9ED0);
     func_001A3020(&B_002E1E60);

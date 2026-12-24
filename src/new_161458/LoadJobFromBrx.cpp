@@ -1,9 +1,8 @@
 #include "sly2.h"
 #include "alloc.h"
 #include "job.h"
+#include "stackframe.h"
 struct CBIS;
-extern "C" void CStackFrame_Construct(void *);
-extern "C" void CStackFrame_Destructor(void *, int);
 extern "C" void LoadLoFromBrx(JOB *, CBIS *);
 extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);

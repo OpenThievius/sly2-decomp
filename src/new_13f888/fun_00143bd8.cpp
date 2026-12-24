@@ -6,7 +6,7 @@ extern SW B_003DD490;
 extern "C" {
 CRef func_001D8A38(const void *, const void *, int);
 extern char RO_002A4DB0[];
-void func_00143AF0(void *, int);
+struct SAVEPATH *func_00143AF0(void *, int);
 void GiveJtLoot(void *, int);
 }
 void func_00143BD8(JT *jt)

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "interrupts.h"
 typedef unsigned int u32;
 
 #define IPU_CMD ((volatile u32 *)0x10002000)
@@ -44,10 +45,8 @@ int func_0024B670(int semaphore, DecoderMessage *message); /* returns a status n
 void FlushCache(int mode);
 int AddDmacHandler_2(int channel, int (*handler)(int), int next, void *argument);
 int func_0024CC90(int channel);
-void func_00235248(int channel);
-void func_002351E0(int channel);
-int func_00239450(void);
-void func_002394A0(void);
+int func_00235248(int channel);
+int func_002351E0(int channel);
 void RemoveDmacHandler(int channel, int handlerId);
 void func_0024C4B0(Decoder *decoder, u32 outputAddress, int macroblockCount);
 }

@@ -1,7 +1,7 @@
 #include "splicesizes.h"
 #include "types.h"
 
-void CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+s32 *CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;
 extern s32 B_002DD2E8;

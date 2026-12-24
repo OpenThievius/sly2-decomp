@@ -4,10 +4,10 @@
 #include "lo.h"
 #include "timedcall.h"
 extern "C" {
-void CRef_CopyConstruct(CRef *, CRef *);
+CRef *CRef_CopyConstruct(CRef *, CRef *);
 void PairHandle_Assign(CPair **, CPair *);
 CPair *PpairNew();
-void bevy_splice_value_list_ref(CRef *, CPair *);
+CRef *bevy_splice_value_list_ref(CRef *, CPair *);
 }
 extern "C" CRef *RefFromAplo(CRef *pret, int cplo, LO **aplo)
 {

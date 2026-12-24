@@ -4,14 +4,13 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 extern "C" {
-void LoadRotateMatrixPanTilt(MATRIX3Q *, float, float);
+MATRIX3Q LoadRotateMatrixPanTilt(float, float);
 QW PosCplookAnchor(CPLOOK *);
 extern const QW RO_002A5000;
 QW PosCplookEye(CPLOOK *pcplook)
 {
-    MATRIX3Q rotation;
     QW direction = RO_002A5000;
-    LoadRotateMatrixPanTilt(&rotation, pcplook->radPan, pcplook->radTilt);
+    MATRIX3Q rotation = LoadRotateMatrixPanTilt(pcplook->radPan, pcplook->radTilt);
     QW anchor = PosCplookAnchor(pcplook);
     return VectorAdd(anchor, TransformVector(direction, rotation.row[0], rotation.row[1], rotation.row[2]));
 }

@@ -13,6 +13,7 @@
 #include "xf.h"
 #include "matrix3q.h"
 #include "dl.h"
+#include "stackframe.h"
 
 /* ZONEGUARD, the guard class these functions belong to (class 60): stepguard.h */
 
@@ -52,13 +53,9 @@ extern "C" QW ConvertAloPos(ZONEGUARD *, int, QW);
 
 extern "C" QW ConvertXfPos(int, XF *, QW);
 
-extern "C" void *CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
-
 extern "C" void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);
 
-extern "C" void BuildRotateVectorsMatrix(MATRIX3Q *, QW, QW);
+extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 
 extern "C" QW DecomposeRotateMatrixEuler(MATRIX3Q *);
 
@@ -145,11 +142,10 @@ extern "C" void func_001BA128(ZONEGUARD *self)
             func_001BA408(self, 0);
             return;
         }
-        MATRIX3Q rotation;
         XF *pxf = self->pxfLook;
         QW converted = ConvertXfPos(0, pxf->pxfParent, PosLoWorld(self->ploLook));
         QW offset = VectorSub(converted, self->pxfLook->mat.row[3]);
-        BuildRotateVectorsMatrix(&rotation, self->vecLook, offset);
+        MATRIX3Q rotation = BuildRotateVectorsMatrix(self->vecLook, offset);
         char *pact = (char *)self->hLook;
         *(QW *)(pact + 0x20) = DecomposeRotateMatrixEuler(&rotation);
         break;
@@ -234,7 +230,7 @@ void InitZoneScriptBeh(ZONESCRIPTBEH *beh) {
 extern "C" {
 s32 SetZoneScriptState_1BA598(s32, s32);           /* extern */
 
-s32 func_001EEF70();                            /* extern */
+void func_001EEF70();                            /* extern */
 
 void EnterZoneScriptBeh(s32 arg0) {
     func_001EEF70();

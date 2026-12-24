@@ -15,7 +15,7 @@ typedef struct RpcServerState {
 extern int func_00239450(void);
 extern int func_002394A0(void);
 extern void func_0023AAF0(void);
-extern int func_0023ADA8(unsigned int commandId, void* handler, void* argument);
+extern void func_0023ADA8(unsigned int commandId, void* handler, void* argument);
 extern int func_0023AFA8(unsigned int commandId, void* packet, int size, int extra, int extraSize, int extraAddress);
 extern int func_0023AAC8(int channel);
 extern int sceSifGetReg(unsigned int index);

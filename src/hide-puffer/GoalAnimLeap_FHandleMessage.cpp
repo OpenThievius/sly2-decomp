@@ -42,7 +42,7 @@ extern "C" float *PeaFindAsegLabel(void *, int);
 extern "C" void SeekAsega(void *, int, float, float);
 extern "C" void GoalAnimLeap_SetState(GOALGRAB *, int);
 extern "C" HITFXOBJ *PloFindSwObject_thunk(SW *, int, int, int);
-extern "C" void PhitfxSpawn(void *, QW, void *);
+extern "C" struct HITFX *PhitfxSpawn(void *, QW, void *);
 extern "C" QW PosLoWorld(void *);
 extern SW B_003DD490;
 // StartAnimref takes (void *, void *, unsigned, float) with the float last, as in GoalAnim_SetState; the draft put the float first, which

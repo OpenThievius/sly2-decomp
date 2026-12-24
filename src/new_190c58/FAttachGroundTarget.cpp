@@ -11,7 +11,7 @@ extern float D_FLT_002BF660;
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
 }
-int FAttachGroundTarget(ATTACH *pattach)
+int FAttachGroundTarget(ATTACH *pattach, int arg1, int arg2)
 {
     int itarget = 0;
     int ctarget = B_003DD490.ctgt;

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "memcard.h"
 extern "C" void InitMemcard__FP7MEMCARD(MEMCARD *);
-extern "C" void sceMcInit();
+extern "C" int sceMcInit();
 extern "C" void InitSave(SAVE *save, int port, int slot) {
     sceMcInit();
     InitMemcard__FP7MEMCARD(&save->mc);

@@ -13,6 +13,7 @@
 #include "include_asm.h"
 #include "bis.h"
 #include "ploarray.h"
+#include "stackframe.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" s32 B_003DD490;
@@ -25,10 +26,6 @@ extern "C" void InitSm(SM *psm)
     InitLo(psm);
     psm->grfSw |= 0x40;
 }
-
-extern "C" void CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" void InitDl__FP2DLi_1EFAC0(DL *, int);
 
@@ -214,7 +211,7 @@ extern "C" s32 PloFindSwObject_thunk(s32 *, s32, s32, SM *);
 
 extern "C" void PostLoLoad();
 
-extern "C" void PsmaApplySm_1F00C8(SM *, s32, s32, s32);
+extern "C" struct SMA *PsmaApplySm_1F00C8(SM *, s32, s32, s32);
 
 extern "C" s32 B_003DD490;
 
@@ -353,8 +350,8 @@ extern "C" int IsmsFindSmOptional__FP2SM3OID(SM *psm, int oid)
 extern "C" {
 s32 IsmsFindSmOptional__FP2SM3OID_1F0438();            /* extern */
 
-void IsmsFindSmRequired__FP2SM3OID(void) {
-    IsmsFindSmOptional__FP2SM3OID_1F0438();
+s32 IsmsFindSmRequired__FP2SM3OID(void) {
+    return IsmsFindSmOptional__FP2SM3OID_1F0438();
 }
 }
 
@@ -505,18 +502,18 @@ void SetSmaGoalIfReachable(SMA *psma, int oid)
 }
 
 extern "C" {
-void OidFromSmIsms_1F07C8(SM *, s32);
+int OidFromSmIsms_1F07C8(SM *, s32);
 
-void GetSmaGoal(SMA *psma) {
-    OidFromSmIsms_1F07C8(psma->psm, psma->ismsGoal);
+int GetSmaGoal(SMA *psma) {
+    return OidFromSmIsms_1F07C8(psma->psm, psma->ismsGoal);
 }
 }
 
 extern "C" {
-void OidFromSmIsms_1F07E8(SM *, s32);
+int OidFromSmIsms_1F07E8(SM *, s32);
 
-void GetSmaCur(SMA *psma) {
-    OidFromSmIsms_1F07E8(psma->psm, psma->ismsCur);
+int GetSmaCur(SMA *psma) {
+    return OidFromSmIsms_1F07E8(psma->psm, psma->ismsCur);
 }
 }
 
@@ -669,7 +666,7 @@ extern "C" SMT *PsmtChooseSmTowards(SM *psm, unsigned mask, int cur, int goal, i
 
 extern "C" SMT *PsmtChooseRandom_1F0CF0(SM *, int, SMT **);
 
-SMT *PsmtChooseSmAny(SM *psm, unsigned mask, int target)
+SMT *PsmtChooseSmAny(SM *psm, unsigned mask, int target, int unused)
 {
     SMT *candidates[64];
     int ccandidate = 0;

@@ -1,16 +1,15 @@
 #include "types.h"
 #include "ee.h"
+#include "interrupts.h"
 extern "C" {
 struct AlarmBlock_44C300 { AlarmBlock_44C300 *next; u8 unknown_0x4[0x3C]; };
 struct AlarmState_2C5A30 { s64 ticks; s32 handlerId; s32 pad0C; s32 field10; AlarmBlock_44C300 *pool; };
 s32 AddIntcHandler2(s32, void *, s32, s32);
 s32 EnableIntc(s32);
-s32 func_00239450(void);
-void func_002394A0(void);
 void func_00239AB0(s32);
 void func_00239AC0(s32);
 void func_00239AD0(s32);
-void func_0023A618(void);
+s32 func_0023A618(void);
 void *memset(void *, s32, u32);
 extern AlarmBlock_44C300 B_0044C300[128];
 extern AlarmState_2C5A30 D_002C5A30;

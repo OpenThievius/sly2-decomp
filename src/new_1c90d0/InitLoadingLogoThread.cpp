@@ -9,7 +9,7 @@ extern int B_003D3A44;
 extern "C" void LoadingLogoThread();
 extern "C" int CreateThread(THREADPARAM *);
 extern "C" int NewSema(int, int);
-extern "C" void func_002355E0(int, int);
+extern "C" int func_002355E0(int, int);
 extern "C" void InitLoadingLogoThread()
 {
     THREADPARAM param;

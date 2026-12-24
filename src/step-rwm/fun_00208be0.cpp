@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "stepguard.h"
+#include "stackframe.h"
 struct TARGET { u8 unknown_0x0[0x50]; int kind; };
 struct STIM { u8 unknown_0x0[0x14]; TARGET *target; u8 unknown_0x18[8]; QW pos; u8 unknown_0x30[0x40 - 0x30]; void *emitter; void *source; u8 unknown_0x48[0x54 - 0x48]; int level; };
 extern "C" {
@@ -9,8 +10,6 @@ void *PentryFindSensorLo(SENSOR *, void *);
 QW PosLoWorld(STEPGUARD *);
 int FHitFxCoversPos(STIM *, QW);
 int func_00227C90(void *, QW);
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, OXA *, int *, int *);
 void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, int);
 int FFilterOxaBasic(void *, void *);

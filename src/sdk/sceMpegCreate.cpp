@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 extern "C" {
-int func_0024A908(s32);
+void func_0024A908(s32);
 int func_0024B590(s8 *);
 int func_0024B7A8(s8 *);
-int func_0024B8F8(s32, s32, s32);
-int func_0024B910(s32);
+void func_0024B8F8(s32, s32, s32);
+void func_0024B910(s32);
 s32 func_0024B930(s32, s32, int, int);
 int func_0024FA38(s32, const char *, s32);
 int func_0024FA90(s32, const char *, s32);

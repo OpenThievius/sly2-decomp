@@ -5,7 +5,7 @@ struct BASIC;
 struct B8 { char b[8]; };
 struct B12 { B8 a; int b; };
 struct B16 { B8 a; B8 b; };
-extern "C" void CRef_SetBasic(CRef *, BASIC *);
+extern "C" CRef *CRef_SetBasic(CRef *, BASIC *);
 extern "C" void AddScriptGoto(BASIC *, int, float, int);
 extern const B12 RO_002A3C60;
 extern "C" CRef RefCallAddScriptGoto(BASIC *object, int count, CRef *args)

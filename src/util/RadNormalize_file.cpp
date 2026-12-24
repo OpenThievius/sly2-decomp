@@ -371,7 +371,7 @@ float RadLimitLm(float *arg0, float arg1) {
 }
 
 extern "C" {
-void Force__FPv(void) {
+void Force__FPv(void *pv) {
 
 }
 }

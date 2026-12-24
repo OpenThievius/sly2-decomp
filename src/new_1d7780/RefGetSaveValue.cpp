@@ -6,11 +6,11 @@ struct SAVEPATH { int csym; unsigned short *asymid; };
 struct SAVEVARLOC { SAVEVARREC *prec; int iElement; };
 extern "C" {
 int FFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
-void SetF32__4CReff(CRef *, float);
-void CRef_SetVectorPtr(CRef *, VECTOR *);
-void CRef_SetClqPtr(CRef *, CLQ *);
-void CRef_SetLmPtr(CRef *, LM *);
-void CRef_SetSmpPtr(CRef *, SMP *);
+CRef *SetF32__4CReff(CRef *, float);
+CRef *CRef_SetVectorPtr(CRef *, VECTOR *);
+CRef *CRef_SetClqPtr(CRef *, CLQ *);
+CRef *CRef_SetLmPtr(CRef *, LM *);
+CRef *CRef_SetSmpPtr(CRef *, SMP *);
 }
 CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, char *pbBase)
 {

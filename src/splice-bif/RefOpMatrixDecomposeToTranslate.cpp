@@ -2,8 +2,8 @@
 extern "C" {
 
 struct RefCell { s32 tag; s32 value; s32 field_0x8; s32 field_0xC; };
-void CRef_ConstructVector(void *, s32);
-void CRef_CopyConstruct(s32, void *);
+void *CRef_ConstructVector(void *, s32);
+void *CRef_CopyConstruct(s32, void *);
 void CRef_Destruct(void *);
 
 s32 RefOpMatrixDecomposeToTranslate(s32 arg0, s32 arg1, RefCell *arg2) {

@@ -5,7 +5,7 @@ struct SLOTHEAP;
 struct CPair { int m_cref; int m_unknown4; CRef m_ref; CPair *m_ppairNext; };
 extern "C" {
 CRef RefEval(CPair *ppair, CFrame *pframe);
-void CRef_CopyConstruct(CRef *, CRef *);
+CRef *CRef_CopyConstruct(CRef *, CRef *);
 void CRef_ConstructPair(CRef *, CPair *);
 void SetTag__4CRef4TAGK(CRef *, int);
 CPair *PpairNew(void);

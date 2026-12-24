@@ -61,7 +61,7 @@ extern "C" void func_0019EA00(JTPIPE *ppipe, PIPEMOTION *pmotion)
 }
 
 extern "C" {
-s32 AddSafePointOnMember(void *, void *, void *, f32); /* extern */
+void AddSafePointOnMember(void *, void *, void *, f32); /* extern */
 
 void UpdateJtPipeLook(JTPIPE *pjtpipe) {
     PIPE *pmember;

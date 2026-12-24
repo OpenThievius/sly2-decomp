@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
+#include "interrupts.h"
 extern "C" {
-s32 func_00239450();
-void func_002394A0();
 s32 func_0023A2F0(u32);
 s32 func_0023A3A0(u32 handle) {
     s32 interrupts;

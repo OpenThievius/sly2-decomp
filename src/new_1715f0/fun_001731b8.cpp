@@ -1,8 +1,7 @@
 #include "sly2.h"
+#include "stackframe.h"
 struct Spawner { u8 unknown_0x0[0x50]; int count; void *points; u8 unknown_0x58[0x3C]; void *templates; int offsetCount; void *offsets; };
 extern "C" QW g_2a2dd0;
-extern "C" void CStackFrame_Construct(void *);
-extern "C" void CStackFrame_Destructor(void *, int);
 extern "C" void *PvAllocStackImpl__Fi(void *);
 extern "C" void *PvAllocStackClearImpl__Fi(void *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(void *, void *);

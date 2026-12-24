@@ -267,13 +267,13 @@ extern "C" int FIgnoreSoIntersection(JT *pjt);
 
 extern "C" int func_00220498(void *pvCarry, int arg1, int arg2);
 
-extern "C" void func_001CC9A8(void *pvAttachCarry, int arg1, int arg2);
+extern "C" s32 func_001CC9A8(void *pvAttachCarry, int arg1, int arg2);
 
-extern "C" void func_00144388(JT *pjt, int arg1)
+extern "C" int func_00144388(JT *pjt, int arg1)
 {
     int ignore = FIgnoreSoIntersection(pjt);
     int result = func_00220498(pjt->PvCarry(), arg1, ignore);
-    func_001CC9A8(pjt->PvAttachCarry(), arg1, result);
+    return func_001CC9A8(pjt->PvAttachCarry(), arg1, result);
 }
 
 extern "C" {
@@ -318,7 +318,7 @@ extern "C" void JT_OnPoActive(JT *pjt, s32 fActive) {
 }
 
 extern "C" {
-void CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+s32 *CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

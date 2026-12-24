@@ -11,7 +11,7 @@ struct SifRebootPacket_44C280 {
     char path[0x50];
 };
 struct SifDmaTransfer_239198 { void *src; void *dest; s32 size; s32 attr; };
-void func_0023A920(s32, s32);
+u32 func_0023A920(s32, s32);
 void func_0023B170(void *, s32);
 s32 sceSifGetReg(s32);
 s32 sceSifSetDma(void *, s32);

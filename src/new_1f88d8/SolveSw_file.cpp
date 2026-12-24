@@ -18,6 +18,7 @@
 #include "clock.h"
 #include "dzg.h"
 #include "vu.h"
+#include "stackframe.h"
 
 extern "C" void RecalcSwXpAll(SW *);
 
@@ -183,10 +184,6 @@ solve:
     if (grf != 0)
         SolveSwGroup(psw, grf, cso, apso, cxp, axp);
 }
-
-extern "C" void *CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" DZG *InitDzg(DZG *pdzg, int cxp, int axp, int cso, int apso);
 

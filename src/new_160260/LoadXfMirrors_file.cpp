@@ -60,7 +60,7 @@ struct XFMIRROR_1604E8 {
     /* 0xC */ s32 fRotation;   /* update the rotation */
 };
 
-extern "C" void InvertMatrix4Affine(MATRIX4 *, MATRIX4 *);
+extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 
 extern "C" void __as__6VECTORG9VU_VECTOR(void *, QW);
 
@@ -73,8 +73,7 @@ extern "C" void UpdateXfMirror(void *unused, XFMIRROR_1604E8 *pmirror)
     MATRIX3Q rotation;
     if (pmirror->fPosition != 0)
     {
-        MATRIX4 inverse;
-        InvertMatrix4Affine(&inverse, &pmirror->pxf->pxfParent->matWorld);
+        MATRIX4 inverse = InvertMatrix4Affine(&pmirror->pxf->pxfParent->matWorld);
         XF *pxfMirror = pmirror->pxf;
         QW position = TransformPoint(pmirror->pxfSource->matWorld.row[3], inverse.row[0], inverse.row[1], inverse.row[2], inverse.row[3]);
         __as__6VECTORG9VU_VECTOR(&pxfMirror->mat.row[3], position);

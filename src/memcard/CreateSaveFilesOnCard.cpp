@@ -7,7 +7,7 @@ int FUN_0018c1e8(const char *);
 int CreateSaveDirectory(CARD *);
 int InitAndWriteSaveSlot(CARD *, char *);
 void BuildSlotFilePath(CARD *, char *, char *);
-void DeleteMemcardFile(CARD *, const char *);
+s32 DeleteMemcardFile(CARD *, const char *);
 void func_001ACC38(void *, int);
 extern char B_002E6550[];
 extern const char RO_002A38E8[];

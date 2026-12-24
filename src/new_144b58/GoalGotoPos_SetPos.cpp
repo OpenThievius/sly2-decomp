@@ -11,7 +11,7 @@ struct GOAL_144F48 : GOAL {
     QW posGoal;
 };
 extern "C" QW PosLoWorld(STEP *);
-extern "C" void FFindPathzoneCrv(void *, QW, QW, CRV *);
+extern "C" int FFindPathzoneCrv(void *, QW, QW, CRV *);
 extern "C" void MeasureCrv(CRV *);
 extern "C" void GoalFollowCrv_SetCrv(GOAL_144F48 *, CRV *, int);
 

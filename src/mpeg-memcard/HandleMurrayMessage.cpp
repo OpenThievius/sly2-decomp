@@ -14,7 +14,7 @@ void HandleJtMessage(JT *, s32, void *);
 QW PosLoWorld(LO *);
 void SetMurrayLiftState(MURRAY *, s32);
 void SetMurrayState(MURRAY *, s32);
-void SpawnSwHitFx(SW *, s32, QW, LO *);
+struct HITFX *SpawnSwHitFx(SW *, s32, QW, LO *);
 void ThrowMurrayObject(MURRAY *);
 void func_001B6DA8(MURRAY *, s32);
 void func_001B7AE8(MURRAY *);

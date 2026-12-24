@@ -2,7 +2,7 @@
 #include "cplcy.h"
 extern "C" {
 void DeactivateCplcy();
-s32 SetResetFlag__FP2CM(struct CM *);
+void SetResetFlag__FP2CM(struct CM *);
 extern struct CM B_002DDF40;
 
 void bevy_camera_policy_deactivate(struct CPPOLICY *policy, s32 unused, struct CPSOURCE *source) {

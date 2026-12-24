@@ -179,7 +179,7 @@ extern "C" s32 func_001EF0A8(GOAL *goal) {
 }
 
 extern "C" {
-s32 Goal_FHandleMessage(void) {
+s32 Goal_FHandleMessage(void *pgoal, int msgid, void *pv) {
     return 0;
 }
 }

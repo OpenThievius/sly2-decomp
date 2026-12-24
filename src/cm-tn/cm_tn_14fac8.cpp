@@ -16,9 +16,9 @@ void func_0014FAC8(STEPGUARD *self)
 }
 
 extern "C" {
-s32 UpdateGuard();
+void UpdateGuard();
 
-s32 func_00205910(STEPGUARD *, s32 *, s32, s32 *);
+void func_00205910(STEPGUARD *, s32 *, s32, s32 *);
 
 extern s32 D_002BD910;
 

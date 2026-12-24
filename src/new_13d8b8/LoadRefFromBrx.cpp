@@ -1,8 +1,8 @@
 extern "C" {
 struct Ref_13E690 { int type; int value; };
-void CRef_ConstructClq(Ref_13E690 *, float *);
-void CRef_ConstructLm(Ref_13E690 *, float *);
-void CRef_ConstructVector(Ref_13E690 *, float *);
+Ref_13E690 *CRef_ConstructClq(Ref_13E690 *, float *);
+Ref_13E690 *CRef_ConstructLm(Ref_13E690 *, float *);
+Ref_13E690 *CRef_ConstructVector(Ref_13E690 *, float *);
 float F32Read__18CBinaryInputStream(int);
 int S16Read__18CBinaryInputStream(int);
 int S32Read__18CBinaryInputStream(int);

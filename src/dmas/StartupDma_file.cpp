@@ -122,7 +122,7 @@ void DMAS_DetachCopy(DMAS *dmas, void *alloc, int *pcqw, void **ppqw, void **ppv
 }
 
 extern "C" {
-void func_001574A0(void) {
+void func_001574A0(void *pv) {
 
 }
 }

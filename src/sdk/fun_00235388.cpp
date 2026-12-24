@@ -8,7 +8,7 @@ int CreateThread(ThreadParam_235388 *);
 void DeleteSema(int);
 int GetThreadId(void);
 void ChangeThreadPriority(int, int);
-void func_002355E0(int, Pair_235388 *);
+int func_002355E0(int, Pair_235388 *);
 void func_002352B0(void);
 extern char B_002E5270[];
 extern char B_00448540[];

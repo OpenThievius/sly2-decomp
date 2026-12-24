@@ -28,7 +28,7 @@ extern char B_002DEB30[];
 extern "C" {
 extern SW B_003DD490;
 void *PloFindSwObject_thunk(void *, int, int, void *);
-void PasegaEnsureAseg__FP4ASEGP3ALO4SEEKffi(ASEGLOADED *, void *, SEEK, float, float, int);
+struct ASEGA *PasegaEnsureAseg__FP4ASEGP3ALO4SEEKffi(ASEGLOADED *, void *, SEEK, float, float, int);
 void TriggerRsmg(void *, int, void *, void *, int);
 void StartJsg(void *, LO *);
 void ApplyTaskStateRequests(void *, int, void *, void *);

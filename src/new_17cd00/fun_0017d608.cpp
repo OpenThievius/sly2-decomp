@@ -2,14 +2,13 @@
 #include "sly2.h"
 #include "lsg.h"
 #include "vu0inline.h"
+#include "stackframe.h"
 struct GEOM;
 struct CSTACKFRAME { u8 unknown_0x0[0x10]; };
 extern "C" {
 extern float g_2be750;
 extern float g_2be754;
 extern QW g_2a2dc0;
-void *CStackFrame_Construct(CSTACKFRAME *);
-void CStackFrame_Destructor(CSTACKFRAME *, int);
 void func_001B44D8(int *, GEOM ***);
 void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, GEOM **, LSG *);
 }

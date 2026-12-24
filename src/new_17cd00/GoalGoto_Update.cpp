@@ -21,7 +21,7 @@ extern "C" SW B_003DD490;
 extern "C" float g_2dded0;
 extern "C" float D_FLT_002BE75C;
 extern "C" float D_FLT_002BE758;
-extern "C" float func_001EEF98(GOAL_17D6C8 *);
+extern "C" void func_001EEF98(GOAL_17D6C8 *);
 extern "C" int func_001EF0A8(GOAL_17D6C8 *);
 extern "C" int GoalFollowCrv_FAtEnd(GOAL_17D6C8 *);
 extern "C" void GoalGoto_SetState(GOAL_17D6C8 *, int);

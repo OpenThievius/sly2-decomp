@@ -16,6 +16,7 @@
 #include "ps2inline.h"
 #include "vu0class.h"
 #include "xfm.h"
+#include "stackframe.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -67,7 +68,7 @@ void Obstacle_Clone(OBSTACLE *pobstacle, OBSTACLE *pbase)
 extern "C" {
 s32 AddLoHierarchy();                           /* extern */
 
-s32 AppendDlEntry(s32 *, s32);              /* extern */
+void AppendDlEntry(s32 *, s32);              /* extern */
 
 #ifdef __mips__
 extern s32 B_003E1A4C;
@@ -386,10 +387,6 @@ int FFindCrvSInPathzone(CRV *pcrv, PATHZONE *ppathzone, float s, float sRange, f
     }
     return 0;
 }
-
-extern "C" void *CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
 
@@ -912,9 +909,9 @@ extern "C" void MergeObstacles(int cpobstacle, OBSTACLE **apobstacle)
 
 extern "C" s32 FIsDlEmpty__FP2DL(s32 *);
 
-extern "C" s32 Obstacle_AddToPathzone(s32);
+extern "C" void Obstacle_AddToPathzone(s32);
 
-extern "C" s32 RemoveDlEntry_1BE1E8(s32 *, s32);
+extern "C" void RemoveDlEntry_1BE1E8(s32 *, s32);
 
 extern "C" void AssignObstaclesToPathzones(void) {
     s32 temp_s0;

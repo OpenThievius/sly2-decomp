@@ -1,7 +1,7 @@
 extern "C" {
 void func_00235078(int *, char *);
 int sceCdSync(int);
-void snd_FlushSoundCommands(void);
+int snd_FlushSoundCommands(void);
 extern int B_00448400[16];
 extern int D_002C464C;
 extern int D_002C4658;

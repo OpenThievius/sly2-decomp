@@ -1,5 +1,6 @@
 #include "sly2.h"
 #include "bmp.h"
+#include "stackframe.h"
 struct QWL { s64 lo; s64 hi; };
 /* the GIFS is 0x30 bytes (a DMAS with the packet state: __4GIFS_file.cpp); the cursor is the DMAS's pbCur at 0xC */
 struct GIFS { u8 unknown_0x0[0xC]; QWL *pbCur; u8 unknown_0x10[0x20]; };
@@ -8,10 +9,8 @@ struct SFRAME { int a; QW *pqw; u8 unknown_0x8[8]; };
 /* the ZPR (BlendDisplayOnBufferMismatch_file.cpp) as far as the upload reads it: its cursor at 4 (InitZpr, FlushZprPage) */
 struct Ctl { u8 unknown_0x0[4]; int cur; int f8; };
 extern "C" {
-void __4GIFS(GIFS *);
-void __4VIFS(VIFS *);
-int CStackFrame_Construct(SFRAME *);
-void CStackFrame_Destructor(SFRAME *, int);
+GIFS *__4GIFS(GIFS *);
+VIFS *__4VIFS(VIFS *);
 void AllocStack__4DMASi(VIFS *, int);
 void AddDmaCnt__4DMAS(VIFS *);
 void AddVifFlush__4VIFS(VIFS *);

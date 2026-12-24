@@ -2,6 +2,7 @@
 #include "types.h"
 #include "mpeg.h"
 #include "ee.h"
+#include "interrupts.h"
 
 typedef struct DecoderMessage {
     int command;
@@ -22,8 +23,6 @@ int AddDmacHandler_2(int channel, int (*handler)(int, void *), int next, void *a
 int func_0024CB48(int channel, void *argument);
 int func_00235248(int channel);
 int func_002351E0(int channel);
-int func_00239450(void);
-void func_002394A0(void);
 int RemoveDmacHandler(int channel, int handlerId);
 void func_0024FA38(MPEGDEC *decoder, const char *message);
 

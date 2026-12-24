@@ -62,7 +62,7 @@ extern "C" void RetractAsega(void *);
 
 extern "C" void SetAsegaHandsOff_131290(void *, int);
 
-extern "C" void ShowHideLo(void *, int, void *, void *, void *, float);
+extern "C" struct LO *ShowHideLo(void *, int, void *, void *, void *, float);
 
 extern "C" void func_00210538(void *, int, int, int, void *, void *, float);
 
@@ -435,7 +435,7 @@ void GetActsegRotationGoal(ACTASEG *pact)
     }
 }
 
-extern "C" void FWrapAsegaTime_131D68(ASEGA *, float *, float *);
+extern "C" int FWrapAsegaTime_131D68(ASEGA *, float *, float *);
 
 extern "C" void func_0012CF30(ACTASEG *, void *, void *);
 

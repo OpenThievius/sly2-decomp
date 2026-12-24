@@ -4,7 +4,7 @@
 extern "C" {
 s32 FIsLoInWorld(void *);
 void SetLootState(LOOT *, s32);
-void ReturnLootToGuard(LOOT *loot) {
+void ReturnLootToGuard(LOOT *loot, int unused) {
     if (loot->state == 5) {
         void *pguard = loot->pguard;
         loot->pguard = 0;

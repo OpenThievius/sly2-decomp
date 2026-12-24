@@ -10,7 +10,7 @@ typedef struct S233048 {
     int t2;
 } S233048;
 
-extern "C" void func_002325E0(unsigned, unsigned, S233048 *);
+extern "C" int func_002325E0(unsigned, unsigned, S233048 *);
 
 extern "C" void func_00233048(int a0, int a1, int a2, int a3, int t0, int t1, int t2)
 {

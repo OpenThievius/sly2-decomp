@@ -9,6 +9,7 @@
 #include "jt.h"
 #include "blot.h"
 #include "spawn.h"
+#include "stackframe.h"
 
 struct ACT;
 struct BOOTQ;
@@ -21,11 +22,9 @@ typedef CBinaryFileStream STREAM;
 #endif
 extern "C" {
 void FlushFrames__Fi(int);
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void func_001C2A78(int);
 void func_001C2BA8(int);
-void CBinaryInputStream_ConstructFromBuffer(STREAM *, int, void *, int);
+void *CBinaryInputStream_ConstructFromBuffer(STREAM *, int, void *, int);
 int CBinaryFileStream_FOpenLocation(STREAM *, CFileLocation *);
 void CBinaryFileStream_Destructor(STREAM *, int);
 void CBinaryFileStream_Pump(STREAM *);

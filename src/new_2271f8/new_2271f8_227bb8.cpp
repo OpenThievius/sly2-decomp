@@ -6,6 +6,7 @@
 #include "m2c_macros.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "stackframe.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -76,10 +77,6 @@ extern "C" int func_00227C90(VOLUME *volume, QW pos)
     return PcgtPointInCbspQuick__FP4CBSPP6VECTOR(volume->pbsp, 0x7FFFFFFF, local) != 0;
 }
 
-extern "C" void CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
-
 extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
 
 extern "C" int PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *, BSP *, QW, float, int *, void *);
@@ -112,9 +109,9 @@ extern "C" int func_00227D20(VOLUME *pvolume, QW pos, float radius)
 }
 
 extern "C" {
-s32 AppendDlEntry(s32 *, s32);              /* extern */
+void AppendDlEntry(s32 *, s32);              /* extern */
 
-s32 func_001A6178();                            /* extern */
+void func_001A6178();                            /* extern */
 
 #ifdef __mips__
 extern s32 B_003E1480;
@@ -129,9 +126,9 @@ void func_00227E20(s32 arg0) {
 }
 
 extern "C" {
-s32 RemoveAloHierarchy();                       /* extern */
+void RemoveAloHierarchy();                       /* extern */
 
-s32 RemoveDlEntry(s32 *, s32);              /* extern */
+void RemoveDlEntry(s32 *, s32);              /* extern */
 
 void func_00227E58(s32 arg0) {
     RemoveAloHierarchy();

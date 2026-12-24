@@ -19,7 +19,7 @@ void *PpoSwFocusBase(void *);
 QW func_0019F3F8(void *, void *, float);
 float DtSolveJumpLaunch(QW, QW, float, float, float, float);
 void SetStepRadTargetDir(void *, QW);
-int SetResetFlag__FP2CM(void *);
+void SetResetFlag__FP2CM(void *);
 void SetJmpState(void *, int, int, int);
 int FIsBasicDerivedFrom(void *, int);
 void JtbsChooseJtLanding(void *, void *);

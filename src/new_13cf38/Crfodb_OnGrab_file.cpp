@@ -6,6 +6,7 @@
 #include "gamesave.h"
 #include "crfodb.h"
 #include "jt.h"
+#include "stackframe.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -112,8 +113,6 @@ extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *guard)
 #include "cref.h"
 
 extern "C" {
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 SAVEPATH *PpathCrfodbLoot(CRFODB *);
 CRef RefGetGameSaveValue(void *, SAVEDATA *);
 }
@@ -144,10 +143,6 @@ int IdlootCrfodb(CRFODB *pcrfodb)
     CStackFrame_Destructor(frame, 2);
     return id;
 }
-
-extern "C" void CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
 
 extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *);
 

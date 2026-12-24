@@ -16,7 +16,7 @@ struct SPLICEFRAME {
     char cframeptr[1];
 };
 
-s32 CFramePtr_Assign(void *);                   /* extern */
+void CFramePtr_Assign(void *);                   /* extern */
 
 void bevy_splice_frame_set_parent(struct SPLICEFRAME *pspliceframe) {
     pspliceframe->grfFlags = 1;
@@ -162,7 +162,7 @@ extern "C" void UnlinkVarbNode_127E90(VARB *v);
 
 extern "C" void CFrame_DeletingDestructor(CFrame *p, int flags);
 
-extern "C" void func_0012B0E8(HV_127E90 *result, VARB *src, CFrame *frame, u64 arg);
+extern "C" HV_127E90 *func_0012B0E8(HV_127E90 *result, VARB *src, CFrame *frame, u64 arg);
 
 extern "C" HFrame *PframeClone(HFrame *result, CFrame *src, u64 arg)
 {

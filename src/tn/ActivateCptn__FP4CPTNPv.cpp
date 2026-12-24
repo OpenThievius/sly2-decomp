@@ -53,7 +53,7 @@ void FindCrvClosestPointAll(void *pcrv, QW pos, int arg2, QW *pposClosest, int a
 void UpdateCptnClosestPoint(CPTNVIEW *pcptn, CPDEFI *pcpdefi);
 void DecomposeSphere(QW vector, float *pradPan, float *pradTilt, float *psRadius);
 QW SetVectorSphere__FP6VECTORfff(float radPan, float radTilt, float sRadius);
-int SetResetFlag__FP2CM(CM *pcm);
+void SetResetFlag__FP2CM(CM *pcm);
 extern TNFN D_002C4120; /* the steering used without a tunnel */
 extern float D_FLT_002C41DC;
 }

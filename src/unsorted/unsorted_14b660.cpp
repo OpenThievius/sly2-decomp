@@ -33,7 +33,7 @@ s32 CFileLocation_Cb(CFileLocation *location) {
 
 extern s32 RO_STR_002A4EF0;
 
-s32 *PchzFidName_14b690(void) {
+s32 *PchzFidName_14b690(const char *pchzName) {
     return &RO_STR_002A4EF0;
 }
 

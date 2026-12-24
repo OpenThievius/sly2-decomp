@@ -4,7 +4,7 @@ extern "C" void *PloFindSwObject_thunk(SW*, int, int, LO*);
 extern "C" int FIsBasicDerivedFrom(void*, int);
 extern "C" void func_001F6AC8(void*, int);
 extern "C" void func_001F6B48(void*, int);
-extern "C" void EnableDisableLoPart(SW* psw, int fShow, int oid, int oidGlob, ALO* paloDefault, LO* ploContext)
+extern "C" void EnableDisableLoPart(SW* psw, int fShow, int oid, int oidGlob, ALO* paloDefault, LO* ploContext, LO *ploUnused)
 {
     ALO* palo;
     if (oid == -1)

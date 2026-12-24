@@ -15,7 +15,7 @@ struct BOMBMSG {
 };
 
 extern "C" void HandleLoMessage(SO *, int, void *);
-float PrimeBomb(BOMB *pbomb, float t);
+void PrimeBomb(BOMB *pbomb, float t);
 
 void HandleBombMessage(BOMB *pbomb, MSGID msgid, void *pv)
 {

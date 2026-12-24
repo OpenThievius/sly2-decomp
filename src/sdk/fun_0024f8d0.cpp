@@ -1,8 +1,7 @@
 #include "types.h"
 #include "ee.h"
+#include "interrupts.h"
 extern "C" {
-int func_00239450();
-void func_002394A0();
 void func_0024F8D0() {
     int flag = func_00239450();
     EE_REGISTER(volatile u32, 0x1000F590) = EE_REGISTER(volatile u32, 0x1000F520) | 0x10000;

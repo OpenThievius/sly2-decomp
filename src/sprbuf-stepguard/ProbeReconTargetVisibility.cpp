@@ -7,11 +7,10 @@
 #include "recon.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "stackframe.h"
 
 QW PosLoWorld(LO *);
 extern "C" {
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void bevy_camera_follow_push_out(SW *, QW, QW, void *, void *, int *, GEOM ***);
 SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, GEOM **, LSG *);
 int func_00202350(void *, void *);

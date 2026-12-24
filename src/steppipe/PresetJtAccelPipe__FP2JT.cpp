@@ -13,7 +13,7 @@ struct JTWORLD { u8 unknown_0x0[0x14]; WORLDCLOCK *pclock; u8 unknown_0x18[0x4];
 
 extern "C" {
 MATRIX3Q *PmatLoWorld(void *);
-void MatMulMatTransMat(MATRIX3Q *pmatOut, MATRIX3Q *pmatLeft, MATRIX3Q *pmatRight);
+MATRIX3Q MatMulMatTransMat(MATRIX3Q *pmatLeft, MATRIX3Q *pmatRight);
 void EvaluateBezierMat(float dt, float t, float gScale, MATRIX3Q *pmatStart, QW wStart, MATRIX3Q *pmatEnd, QW wEnd, MATRIX3Q *pmatOut, QW *pwOut);
 extern QW g_2a2dd0;
 }
@@ -41,8 +41,7 @@ void PresetJtAccelPipe(JT *pipeJt)
         matTarget = matGoal;
     }
     {
-        MATRIX3Q matDelta;
-        MatMulMatTransMat(&matDelta, PmatLoWorld(ppipe->pjt), &matTarget);
+        MATRIX3Q matDelta = MatMulMatTransMat(PmatLoWorld(ppipe->pjt), &matTarget);
         matRot = matDelta;
     }
     DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matRot, &rad, &axis);

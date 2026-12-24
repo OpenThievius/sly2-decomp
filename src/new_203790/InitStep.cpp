@@ -6,7 +6,7 @@ void GoalStack_Init(GOALSTACK *pgoalstack, STEP *pstep);
 void InitPo(STEP *pstep);
 void SetStepRadTarget(STEP *pstep, f32 radTarget);
 }
-f32 SetStepSpinRatio(STEP *pstep, f32 ratio);
+void SetStepSpinRatio(STEP *pstep, f32 ratio);
 
 extern "C" void InitStep(STEP *pstep) {
     InitPo(pstep);

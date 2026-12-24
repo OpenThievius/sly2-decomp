@@ -5,6 +5,7 @@
 #include "ps2inline.h"
 #include "vu.h"
 #include "vu0inline.h"
+#include "stackframe.h"
 
 /* the path graph (include/cg.h) as this function reads it: a vertex with its edges, and a triangle of three vertices */
 struct CGV;
@@ -18,8 +19,6 @@ struct CBSP;
 extern "C" {
 CGT *PcgtPointInCgSafe(CG *, CGE *, QW, int);
 QW PosClosestOnCgt(CGT *, QW);
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 extern float D_002C0C04;
 extern QW g_2a2da0;

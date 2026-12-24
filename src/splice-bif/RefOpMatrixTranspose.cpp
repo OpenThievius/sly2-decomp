@@ -2,8 +2,8 @@
 #include "cref.h"
 struct CFrame;
 extern "C" {
-void CRef_ConstructMatrix(CRef *ref, MATRIX4 *matrix);
-void TransposeMatrix4(MATRIX4 *dest, MATRIX4 *src);
+CRef *CRef_ConstructMatrix(CRef *ref, MATRIX4 *matrix);
+MATRIX4 *TransposeMatrix4(MATRIX4 *dest, MATRIX4 *src);
 
 CRef RefOpMatrixTranspose(int carg, CRef *aref, CFrame *pframe) {
     CRef refTranspose;

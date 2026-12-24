@@ -18,7 +18,7 @@ extern "C" void func_001B4438(SO *obj) {
     obj->grfso &= ~(1ULL << 35);
 }
 
-extern "C" void InitRenderNodeStack(void *);
+extern "C" void *InitRenderNodeStack(void *);
 
 extern "C" void RenderGlobsetTree(void *, void *);
 

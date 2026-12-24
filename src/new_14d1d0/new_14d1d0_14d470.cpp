@@ -21,9 +21,10 @@
 #include "geom.h"
 #include "clq.h"
 #include "vu.h"
+#include "stackframe.h"
 
 extern "C" {
-void func_0014D470(void) {
+void func_0014D470(void *pv) {
 
 }
 }
@@ -720,10 +721,6 @@ struct BSP { BSP *pbspNeg; BSP *pbspPos; void *psurf; };
 
 typedef float (*PFNSQUISH)(void *, QW, QW, SBI *);
 
-extern "C" void *CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
-
 extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
 
 extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, BSP *, int, void *, int, SBI *);
@@ -1110,7 +1107,7 @@ extern "C" int FInsideCmMrd(CM *pcm, QW offset, float *pt, float radius)
 extern "C" {
 struct SLOTHEAP;
 
-void CreateSlotheapSwAlign(struct SLOTHEAP *, s32, s32, s32);
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -1136,7 +1133,7 @@ extern struct SLOTHEAP B_00452148;
 
 extern struct SLOTHEAP B_00452170;
 
-void CM_Construct(CM *);
+CM *CM_Construct(CM *);
 
 void CM_Destruct(CM *, s32);
 

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ee.h"
+#include "interrupts.h"
 extern "C" {
-int func_00239450(void);
-void func_002394A0(void);
 void func_00239AC0(unsigned);
 void func_00239CD8(int);
 int func_0023A1D0(void);

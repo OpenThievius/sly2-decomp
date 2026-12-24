@@ -3,7 +3,7 @@
 #include "sw.h"
 
 extern "C" {
-void FAddRsmg__FP4RSMGiPii3OIDN24(const void *, RSMG *, int, int *, int, int, int, int);
+int FAddRsmg__FP4RSMGiPii3OIDN24(const void *, RSMG *, int, int *, int, int, int, int);
 extern SW B_003DD490;
 }
 

@@ -5,7 +5,7 @@ int memcmp(const void *, const void *, unsigned int);
 extern "C" {
 void PostLoLoad(EMITTER *);
 void *PloFindSwObject_thunk(void *, int, int, void *);
-void PemitbEnsureEmitter(EMITTER *, int);
+struct EMITB *PemitbEnsureEmitter(EMITTER *, int);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern char B_003DD490[];
 extern EMITBINFO D_002CE4A0;

@@ -1,6 +1,5 @@
 #include "ee.h"
-extern int func_00239450(void);
-extern int func_002394A0(void);
+#include "interrupts.h"
 
 int func_00241830(volatile unsigned int *channelControl)  // volatile-ok: pointer to a DMA channel control register (register block)
 {

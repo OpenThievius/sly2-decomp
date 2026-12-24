@@ -77,7 +77,7 @@ extern "C" void AddSeqRecordDestroyThread(JSG *jsg, int n0)
 
 extern "C" CRef func_002013D8(CRef *, int, int, unsigned *, int *);
 
-extern "C" void *CopyAb__FPvT0Ui_1E0310(void *, void *, unsigned);
+extern "C" void CopyAb__FPvT0Ui_1E0310(void *, void *, unsigned);
 
 extern "C" void AddSeqRecordSync(JSG *pjsg, CRef *prefOids)
 {
@@ -1001,7 +1001,7 @@ extern "C" void GetSeqnodeObjectPosRad(SEQNODE *, LO *, VECTOR *, float *);
 
 extern "C" void SetStepRadTarget(LO *, float);
 
-extern "C" void LoadRotateMatrixRad(MAT3 *, QW, float);
+extern "C" MAT3 LoadRotateMatrixRad(QW, float);
 
 extern "C" void SetJmpState(void *, int, int, int);
 
@@ -1035,7 +1035,7 @@ extern "C" void SetStepRadTargetDir(LO *, QW);
 
 extern "C" void func_001424E0(LO *, LO *, LO *, int);
 
-extern "C" void FAttachGroundTarget(void *, int, LO *);
+extern "C" int FAttachGroundTarget(void *, int, LO *);
 
 extern "C" LO *func_00205438(LO *, int);
 
@@ -1045,7 +1045,7 @@ extern "C" void GoalGotoPos_SetPos(LO *, QW);
 
 extern "C" MEMBER *PmemberFromLo(LO *);
 
-extern "C" void FFindSurfaceAlongUp(VECTOR *, int, int, float, float);
+extern "C" int FFindSurfaceAlongUp(VECTOR *, int, int, float, float);
 
 extern "C" void WarpJtToSafePoint(LO *, SAFEPT *);
 
@@ -1093,7 +1093,7 @@ extern "C" void bevy_classes_k30_cam_150ef0(void *);
 
 extern "C" void func_001DD820(void *);
 
-extern "C" void StartStream(void *, int, int);
+extern "C" void *StartStream(void *, int, int);
 
 extern "C" void func_00227788(void *);
 
@@ -1107,7 +1107,7 @@ extern "C" void QueueRhythmCue(void *, LO *, int, int, float);
 
 extern "C" void PlayDancerAnim(LO *, LO *, int);
 
-extern "C" void QueueStream(void *, int);
+extern "C" struct STREAMAMB *QueueStream(void *, int);
 
 extern "C" void DequeueStream(void *, int);
 
@@ -1184,8 +1184,7 @@ static inline unsigned GrfSw(LO *psw)
 
 static inline MAT3 MatFromRad(float rad)
 {
-    MAT3 mat;
-    LoadRotateMatrixRad(&mat, g_2a2dc0, rad);
+    MAT3 mat = LoadRotateMatrixRad(g_2a2dc0, rad);
     return mat;
 }
 
@@ -2037,7 +2036,7 @@ struct SEQNODEDONE : BASIC {
 
 extern "C" int CGc_FFindScreen(void *);
 
-extern "C" int ConsumeJoyButton(void *, int);
+extern "C" void ConsumeJoyButton(void *, int);
 
 extern "C" int FAsegaGone(LO *);
 
@@ -3460,7 +3459,7 @@ done:
 }
 
 extern "C" {
-void CreateSlotheapSwAlign(void *slotheap, s32 size, s32 count, s32 alignment);
+void *CreateSlotheapSwAlign(void *slotheap, s32 size, s32 count, s32 alignment);
 
 extern s32 B_002DD2E0;
 

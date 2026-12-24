@@ -15,7 +15,7 @@ struct LO_REQ : LO {
     virtual void Slot50();
     virtual void Request(REQ *preq);
 };
-void func_00210538(SW *psw, int oid, int oidTarget, int oidExtra, LO *ploContext, float g)
+void func_00210538(SW *psw, int oid, int oidTarget, int oidExtra, LO *ploContext, LO *ploUnused, float g)
 {
     LO_REQ *pobject = (LO_REQ *)PloFindSwObject_thunk(psw, 4, oid, ploContext);
     if (!pobject)

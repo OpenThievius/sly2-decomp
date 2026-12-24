@@ -46,9 +46,9 @@ extern "C" int FIsBasicDerivedFrom(BASIC *self, int index)
 
 extern "C" CSidebag *PsidebagNew();
 
-extern "C" CSidebag *SidebagPtr_Assign(CSidebag **, CSidebag *);
+extern "C" void SidebagPtr_Assign(CSidebag **, CSidebag *);
 
-extern "C" s32 func_00258178(CSidebag *);
+extern "C" void func_00258178(CSidebag *);
 
 extern "C" void func_00132B78(BASIC *owner) {
     CSidebag **sidebagSlot;
@@ -65,7 +65,7 @@ struct EnsureOptionBool_132BC8 {
     int value;
 };
 
-extern "C" void RefEnsureOption__FP5BASICiP4CRef_132BC8(void *, int, int, void *);
+extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132BC8(void *, int, int, void *);
 
 extern "C" void CRef_Destruct(void *);
 
@@ -88,7 +88,7 @@ struct EnsureOptionIntArgs_132C20 {
 
 extern "C" void CRef_Destruct_132C20(void *ref);
 
-extern "C" void RefEnsureOption__FP5BASICiP4CRef_132C20(void *ref, void *basic, s32 a2, EnsureOptionIntArgs_132C20 *args);
+extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132C20(void *ref, void *basic, s32 a2, EnsureOptionIntArgs_132C20 *args);
 
 extern "C" void EnsureOptionInt(void *arg0, s32 arg1, s32 arg2) {
     EnsureOptionIntArgs_132C20 args;
@@ -106,7 +106,7 @@ struct EnsureOptionArg_132C78 {
     float value;
 };
 
-extern "C" void RefEnsureOption__FP5BASICiP4CRef_132C78(void *, char *, int, void *);
+extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132C78(void *, char *, int, void *);
 
 void EnsureOptionFloat(char *arg0, int arg1, float fparg0) {
     EnsureOptionArg_132C78 option;
@@ -119,11 +119,11 @@ void EnsureOptionFloat(char *arg0, int arg1, float fparg0) {
     CRef_Destruct(&option);
 }
 
-extern "C" void CRef_ConstructClq(s8 *, s32);
+extern "C" s8 *CRef_ConstructClq(s8 *, s32);
 
 extern "C" void CRef_Destruct_132CC8(s8 *);
 
-extern "C" void RefEnsureOption__FP5BASICiP4CRef_132CC8(s8 *, s32, s32, s8 *);
+extern "C" s8 *RefEnsureOption__FP5BASICiP4CRef_132CC8(s8 *, s32, s32, s8 *);
 
 extern "C" void EnsureOptionClq(s32 arg0, s32 arg1, s32 arg2) {
     s8 sp[0x10] __attribute__((aligned(16)));
@@ -135,11 +135,11 @@ extern "C" void EnsureOptionClq(s32 arg0, s32 arg1, s32 arg2) {
     CRef_Destruct_132CC8(sp);
 }
 
-extern "C" void CRef_ConstructLm(s8 *, s32);
+extern "C" s8 *CRef_ConstructLm(s8 *, s32);
 
 extern "C" void CRef_Destruct_132D28(s8 *);
 
-extern "C" void RefEnsureOption__FP5BASICiP4CRef_132D28(s8 *, s32, s32, s8 *);
+extern "C" s8 *RefEnsureOption__FP5BASICiP4CRef_132D28(s8 *, s32, s32, s8 *);
 
 extern "C" void EnsureOptionLm(s32 arg0, s32 arg1, s32 arg2) {
     s8 sp_first[0x10];
@@ -153,7 +153,7 @@ extern "C" void EnsureOptionLm(s32 arg0, s32 arg1, s32 arg2) {
 
 struct CRef_132D88 { int tagk; int value; };
 
-extern "C" void RefEnsureOption__FP5BASICiP4CRef_132D88(void *, void *, int, CRef_132D88 *);
+extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132D88(void *, void *, int, CRef_132D88 *);
 
 void EnsureOptionInt_132d88(void *arg0, int arg1, int arg2) {
     CRef_132D88 obj;
@@ -165,11 +165,11 @@ void EnsureOptionInt_132d88(void *arg0, int arg1, int arg2) {
     CRef_Destruct(&obj);
 }
 
-extern "C" void CRef_ConstructVectorValue(s8 *, s128);
+extern "C" s8 *CRef_ConstructVectorValue(s8 *, s128);
 
 extern "C" void CRef_Destruct_132DE0(s8 *);
 
-extern "C" void RefEnsureOption__FP5BASICiP4CRef_132DE0(s8 *, s32, s32, s8 *);
+extern "C" s8 *RefEnsureOption__FP5BASICiP4CRef_132DE0(s8 *, s32, s32, s8 *);
 
 extern "C" void EnsureOptionVector(s32 arg0, s32 arg1, s128 arg2) {
     s8 sp[0x10] __attribute__((aligned(16)));
@@ -181,9 +181,9 @@ extern "C" void EnsureOptionVector(s32 arg0, s32 arg1, s128 arg2) {
     CRef_Destruct_132DE0(sp);
 }
 
-extern "C" void CRef_ConstructBasic(void *, int);
+extern "C" void *CRef_ConstructBasic(void *, int);
 
-extern "C" void RefEnsureOption__FP5BASICiP4CRef_132E40(void *, int, int, void *);
+extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132E40(void *, int, int, void *);
 
 void func_00132E40(int arg0, int arg1) {
     char option[0x10];
@@ -219,9 +219,9 @@ extern "C" void PairHandle_Assign(CPair_132ED8 **, CPair_132ED8 *);
 
 extern "C" CRef *bevy_splice_value_list_ref(CRef *, CPair_132ED8 *);
 
-extern "C" void CRef_SetSymid(CRef *, unsigned);
+extern "C" CRef *CRef_SetSymid(CRef *, unsigned);
 
-extern "C" void CRef_SetBasic(CRef *, void *);
+extern "C" CRef *CRef_SetBasic(CRef *, void *);
 
 extern "C" void CRef_Destruct_132ED8(CRef *);
 
@@ -369,7 +369,7 @@ extern "C" int RO_0027A1D8[];
 extern "C" int RO_0027A10C[];
 
 
-extern "C" void RefSetArgListFromPvs(CRef_1331F8 *, int, int *, void *);
+extern "C" CRef_1331F8 *RefSetArgListFromPvs(CRef_1331F8 *, int, int *, void *);
 
 extern "C" CPair_1331F8 **BuildScriptCall_1331F8(CPair_1331F8 **, void *, unsigned, CRef_1331F8 *);
 
@@ -494,7 +494,7 @@ void HandleLoMessage(void) {
 extern "C" {
 struct SLOTHEAP_133598;
 
-void CreateSlotheapSwAlign(struct SLOTHEAP_133598 *, s32, s32, s32);
+struct SLOTHEAP_133598 *CreateSlotheapSwAlign(struct SLOTHEAP_133598 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

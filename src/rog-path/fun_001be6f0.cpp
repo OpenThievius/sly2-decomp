@@ -13,7 +13,7 @@ void __as__6VECTORG9VU_VECTOR(void *, QW);
 float tanf(float);
 void BuildSimpleProjectionMatrix__FffffffP7MATRIX4(M4 *, float, float, float, float, float, float);
 void CombineEyeLookAtProj(M4 *, M4 *, M4 *);
-int AddDmaCnt__4DMAS(void *);
+void AddDmaCnt__4DMAS(void *);
 int AddVifFlush__4VIFS(void *);
 void AddVifDirect__4VIFSiP2QWi(void *, int, int, void *);
 int AddVifFlusha__4VIFS(void *);

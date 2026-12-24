@@ -1,9 +1,8 @@
+#include "interrupts.h"
 #ifndef __mips__
 #include <stdarg.h> /* host: the arguments after format go on to func_00235B08 as a va_list; retail points at the first unnamed slot with __builtin_next_arg */
 #endif
 extern "C" {
-int func_00239450(void);
-void func_002394A0(void);
 #ifdef __mips__
 int func_00235B08(void *, char *, unsigned int, char *, char *);
 #else

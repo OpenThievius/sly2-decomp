@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "ee.h"
+#include "interrupts.h"
 extern "C" {
 struct SifClient_2425F0 {
     char field_0x0[0x24];
@@ -21,8 +22,6 @@ int PollSema(int);
 void SignalSema(int);
 void func_00236960(const char *, ...);
 void func_00241A30(void);
-int func_00239450(void);
-void func_002394A0(void);
 void func_0023B170(void *, int);
 int sceCdDiskReady(int);
 

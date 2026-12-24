@@ -27,6 +27,7 @@
 #include "microprograms.h"
 #include "mat.h"
 #include "sl.h"
+#include "stackframe.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" SW B_003DD490;
@@ -329,9 +330,9 @@ extern "C" void UploadRelightLights(void *vifs)
 }
 
 extern "C" {
-s32 AddDmaCnt__4DMAS_1681B0(void *);                         /* extern */
+void AddDmaCnt__4DMAS_1681B0(void *);                         /* extern */
 
-s32 AddVifBaseOffset__4VIFSii_1681B0(void *, s32, s32); /* extern */
+void AddVifBaseOffset__4VIFSii_1681B0(void *, s32, s32); /* extern */
 
 s32 AddVifFlusha__4VIFS_1681B0(void *);                   /* extern */
 
@@ -1010,10 +1011,6 @@ extern "C" void *PvAllocSwImpl__Fi_169AC8(REQ_169AC8 *);
 
 extern "C" void *PvAllocSwCopyImpl__FiPv_169AC8(REQ_169AC8 *, void *);
 
-extern "C" void CStackFrame_Construct(void *);
-
-extern "C" void CStackFrame_Destructor(void *, int);
-
 extern "C" MAP_169AC8 *func_0016C8E0(CTX_169AC8 *, CBinaryInputStream *);
 
 extern "C" void c169AC8__ml__FRC7MATRIX4T0(MATRIX4 *, MATRIX4 *, MATRIX4 *);
@@ -1301,7 +1298,7 @@ extern "C" void AddDmaRefs__4DMASiP2QW(VIFS *, int, void *);
 
 extern "C" void DMAS_DetachCopyPermanent(void *, void *, void *, void *);
 
-extern "C" int Align__4VIFSi(VIFS *, int);
+extern "C" void Align__4VIFSi(VIFS *, int);
 
 extern "C" void AddVifUnpack__4VIFS3UPKiPvi(VIFS *, int, int, void *, int);
 
@@ -2956,9 +2953,9 @@ extern "C" void AddBitmapUploads(s32 dmas) {
 }
 
 extern "C" {
-s32 AddDmaCnt__4DMAS_16E318(void *);                         /* extern */
+void AddDmaCnt__4DMAS_16E318(void *);                         /* extern */
 
-s32 AddVifDirect__4VIFSiP2QWi_16E318(void *, s32, s32, s32); /* extern */
+void AddVifDirect__4VIFSiP2QWi_16E318(void *, s32, s32, s32); /* extern */
 
 s32 AddVifFlush__4VIFS_16E318(void *);                    /* extern */
 
@@ -3178,7 +3175,7 @@ void func_0016EA20(VIFS *pvifs)
 }
 
 extern "C" {
-s32 AddDmaCnt__4DMAS_16EA48(void *);                         /* extern */
+void AddDmaCnt__4DMAS_16EA48(void *);                         /* extern */
 
 s32 AddVifFlusha__4VIFS_16EA48(void *);                   /* extern */
 

@@ -22,7 +22,7 @@ extern "C" const float RO_FLT_002A83B8[2];
 
 extern "C" const float RO_FLT_002A83C0[2];
 
-extern "C" void CreateSlotheapSwAlign(void *, int, int, int);
+extern "C" void *CreateSlotheapSwAlign(void *, int, int, int);
 
 extern "C" void InitDl__FP2DLi(DL *, int);
 
@@ -393,7 +393,7 @@ extern "C" float GSmooth__FfffP3SMPPf(float, float, float, CLQ *, float *);
 
 extern "C" void SetSndbankVolumeFactor(SNDSYSTEM *, int, float, int);
 
-extern "C" void snd_FlushSoundCommands_1FD830(void);
+extern "C" int snd_FlushSoundCommands_1FD830(void);
 
 extern "C" void UpdateSnd(SNDSYSTEM *self)
 {
@@ -573,7 +573,7 @@ void UpdateSndMix(SNDSYSTEM *psm)
 }
 
 extern "C" {
-void func_001FDEC0(void) {
+void func_001FDEC0(SNDSYSTEM *psnd) {
 
 }
 }
@@ -717,7 +717,7 @@ extern "C" STREAMAMB *QueueStream(SNDSYSTEM *snd, int id)
     return (((AMBREF *)snd->queue)[snd->field_0x204++] = taken).amb;
 }
 
-extern "C" void func_001FE478_1FE310(STREAMAMB **, SNDSYSTEM *, int);
+extern "C" STREAMAMB * *func_001FE478_1FE310(STREAMAMB **, SNDSYSTEM *, int);
 
 extern "C" void StopAmb_1FE310(STREAMAMB *, float);
 
@@ -1118,7 +1118,7 @@ extern "C" void func_001FF108(f32 volume, s32 arg1, s32 arg2, s32 pan) {
 
 extern "C" void BASIC_Destruct(void *, int);
 
-extern "C" void func_001FCD38_1FF188(void *);
+extern "C" void *func_001FCD38_1FF188(void *);
 
 extern "C" int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
 

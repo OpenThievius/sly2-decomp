@@ -17,19 +17,22 @@ static inline void *Redirect(PO *focus)
     return focus;
 }
 
-void func_001BEED8(int oid)
+void *func_001BEED8(int oid)
 {
+    void *plo;
     switch (oid) {
     case 0x2AE: {
         PO *focus = PpoSwFocusBase(&B_003DD490);
         void *target = Redirect(focus);
-        PloFindSwObject_thunk(&B_003DD490, 1, oid, target);
+        plo = PloFindSwObject_thunk(&B_003DD490, 1, oid, target);
         break;
     }
     case 0x2AF:
-        PloFindSwObject_thunk(&B_003DD490, 1, 0x2AF, PpoSwFocusBase(&B_003DD490));
+        plo = PloFindSwObject_thunk(&B_003DD490, 1, 0x2AF, PpoSwFocusBase(&B_003DD490));
         break;
     default:
-        PloFindSwObject_thunk(&B_003DD490, 0x405, oid, 0);
+        plo = PloFindSwObject_thunk(&B_003DD490, 0x405, oid, 0);
+        break;
     }
+    return plo;
 }

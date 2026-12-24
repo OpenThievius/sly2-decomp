@@ -200,7 +200,7 @@ extern "C" void func_001F17F8_1F1E20(STEPGUARD *, int);
 
 extern "C" void func_001F1CF8_1F1E20(STEPGUARD *);
 
-LO *func_001F1E20(STEPGUARD *s)
+LO *func_001F1E20(STEPGUARD *s, QW pos)
 {
     int index = s->iguardactCur;
     if (index >= s->cguardact)

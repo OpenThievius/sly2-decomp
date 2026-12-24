@@ -8,7 +8,7 @@ struct ATTACHPT_183F50 : XFM {
 };
 
 extern "C" {
-f32 PostLoLoad();
+void PostLoLoad();
 extern f32 RO_002BE900;
 
 void func_00183F50(ATTACHPT_183F50* attach) {

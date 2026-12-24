@@ -8,8 +8,8 @@ struct SLOTHEAP;
 extern "C" {
 CPair *PpairNew(void);
 CRef *bevy_splice_value_list_ref(CRef *, CPair *);
-void CRef_SetProc(CRef *, void *);
-void CRef_SetS32(CRef *, int);
+CRef *CRef_SetProc(CRef *, void *);
+CRef *CRef_SetS32(CRef *, int);
 CRef CRef_RefCoerceF32(CRef *);
 void SetTag__4CRef4TAGK(CRef *, int);
 TIMEDCALL *AddSwTimedCall(SWW *, void *, CPair *, float);

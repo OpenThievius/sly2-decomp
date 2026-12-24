@@ -1,7 +1,7 @@
 #include "fbsprite.h"
 
 extern "C" {
-s32 QueueSpriteInstanceSlots(SPRITELABEL *, s32, s32);
+void QueueSpriteInstanceSlots(SPRITELABEL *, s32, s32);
 
 void func_002185F8(SPRITE *arg0, s32 arg1, s32 arg2) {
     s16 ilabel;

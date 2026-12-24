@@ -16,7 +16,7 @@ struct ANIMEVENTMSG {
 };
 extern "C" {
 int func_00209518(ANIMREF *);
-void *func_002097C8(GUARDHEADING *, GOAL *);
+void func_002097C8(GUARDHEADING *, GOAL *);
 void func_002097D8(GUARDHEADING *, GOAL *);
 void func_001EEFC0(GOAL *, int);
 void func_001EF038(GOAL *, int);

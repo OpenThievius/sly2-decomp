@@ -13,7 +13,7 @@ struct GSDBUFF {
 };
 extern "C" {
 void sceGsPutDispEnv(GSDISPENV *env);
-void sceGsPutDrawEnv(GSDRAWENV *env);
+int sceGsPutDrawEnv(GSDRAWENV *env);
 void sceGsSwapDBuff(GSDBUFF *buffers, s32 index) {
     s32 side;
     side = index & 1;

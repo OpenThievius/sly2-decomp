@@ -32,7 +32,7 @@ int func_00238BD0(void);
 char *func_00238C58(int);
 void func_00238D40(char *);
 int func_002425F0(int);
-void sceCdInit(int);
+s32 sceCdInit(int);
 int sceFsReset(void);
 void sceSifInitRpc(int);
 int sceSifLoadFileReset(void);

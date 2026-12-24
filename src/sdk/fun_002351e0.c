@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
 #include "ps2inline.h"
-extern s32 func_00239450(void);
-extern void func_002394A0(void);
+#include "interrupts.h"
 extern s32 func_00234790(s32);
 s32 func_002351E0(s32 argument)
 {

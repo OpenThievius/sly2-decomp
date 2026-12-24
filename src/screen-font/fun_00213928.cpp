@@ -4,7 +4,7 @@ struct Inst { char p0[8]; short state; char p1[0x18 - 0xA]; };
 struct Sprite { unsigned short clabel; unsigned short cinst; Label *plabel; Inst *pinst; char p0[0x20 - 0xC]; int pending; char p1[0x30 - 0x24]; };
 struct Blot { char p0[0x80]; unsigned short csprite; Sprite *psprite; };
 static inline Label *PlabelFromIndex(Sprite *p, int i) { return &p->plabel[i]; }
-extern "C" void FStartSpriteLabelInstance(Blot *, int, int, int, int);
+extern "C" int FStartSpriteLabelInstance(Blot *, int, int, int, int);
 void func_00213928(Blot *pblot, int label)
 {
     for (int isprite = 0; isprite < pblot->csprite; isprite++) {

@@ -6,14 +6,13 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorops.h"
+#include "stackframe.h"
 
 /* a crossing of a sphere with a BSP: the point and the plane (as in sw/FreeSwMqList_file.cpp) */
 union PLANE { QW q; VECTOR v; };
 struct SBI { QW pos; PLANE normal; int xpk; int cookie; };
 
 extern "C" {
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 QW PosLoWorld(void *);
 int FFilterDprizeObjects(void *, GEOM *);
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(void *, GEOM *), void *, int *, GEOM ***);

@@ -1,9 +1,8 @@
 #include "cref.h"
 #include "gamesave.h"
+#include "stackframe.h"
 struct SAVEPATH { int csym; short *asym; };
 extern "C" {
-void CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 SAVEPATH *PpathClueFlag(int);
 CRef RefGetGameSaveValue(void *, SAVEDATA *);
 }

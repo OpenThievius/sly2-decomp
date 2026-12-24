@@ -22,7 +22,7 @@ extern "C" void bevy_camera_follow_activity(ACT *, int, void *);
 void CarryThrow_SetState(void *, int);
 void ExplodeExpl(int);
 int FGadgetObjKept(void *);
-void GrfbtnJtGadget(void *, int);
+unsigned GrfbtnJtGadget(void *, int);
 void *NewEmitter(int);
 GADGETOBJ *PloLeaseCloneObject(void *, int);
 void SetClockRate(CLOCK *, int, float);

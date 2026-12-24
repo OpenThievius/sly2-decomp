@@ -5,7 +5,7 @@
 #include "swfind.h"
 
 extern "C" {
-s32 SetTimerTimers__FP5TIMER6TIMERS(LO *, s32); /* extern */
+void SetTimerTimers__FP5TIMER6TIMERS(LO *, s32); /* extern */
 
 extern SW B_003DD490;
 

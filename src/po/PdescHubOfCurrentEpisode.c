@@ -4,6 +4,6 @@
 s32 IEpisodeCurrent(void);
 void *PdescFromEpisode(s32);
 
-void PdescHubOfCurrentEpisode(void) {
-    PdescFromEpisode(IEpisodeCurrent());
+void *PdescHubOfCurrentEpisode(void) {
+    return PdescFromEpisode(IEpisodeCurrent());
 }

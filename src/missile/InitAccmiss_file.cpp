@@ -42,7 +42,7 @@ struct CAMOBJ : LO {
     /* 0x130 */ f32 fov; /* reader: bevy_classes_k30_cam_activate, a nonzero one is passed to SetCmFov */
 };
 
-extern "C" f32 PostLoLoad();
+extern "C" void PostLoLoad();
 
 void SetCmPolicy(CM *, CPP, CPLCY *, SO *, void *);
 void RevokeCmPolicy(CM *, int, CPP, CPLCY *, SO *, void *);
@@ -98,7 +98,7 @@ typedef struct CAMOBJ_12E760 {
     void *field_0xC;
 } CAMOBJ_12E760;
 
-void InitCplcy();
+struct CPLCY *InitCplcy();
 
 extern char D_002CAB90[];
 
@@ -127,9 +127,9 @@ extern "C" void bevy_classes_k30_cam_activate(CPLCYCAMOBJ *self, s32 arg1, CAMOB
 
 extern "C" {
 
-s32 DeactivateCplcy(void *, s32, void *);       /* extern */
+void DeactivateCplcy(void *, s32, void *);       /* extern */
 
-s32 SetResetFlag__FP2CM_12E7F0(s32 *);             /* extern */
+void SetResetFlag__FP2CM_12E7F0(s32 *);             /* extern */
 
 extern s32 B_002DDF40_12E7F0;
 

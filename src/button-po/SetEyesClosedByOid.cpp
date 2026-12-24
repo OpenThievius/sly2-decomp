@@ -4,7 +4,7 @@ extern "C" int FIsBasicDerivedFrom(void *, int);
 extern "C" EYES *PsaaFromOid(int);
 extern "C" void SetAloEyesClosed(void *, float);
 extern "C" void SetEyesClosed__FP4EYESf(EYES *, float);
-void SetEyesClosedByOid(void *sw, int oidAlo, int oidEyes, void *ctx, float u)
+void SetEyesClosedByOid(void *sw, int oidAlo, int oidEyes, void *ctx, void *ctxUnused, float u)
 {
     void *alo = 0;
     EYES *eyes = 0;

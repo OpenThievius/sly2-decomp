@@ -5,7 +5,7 @@
 #include "xf.h"
 
 extern "C" int FAsegaGone(ASEGA *);
-extern "C" void FWrapAsegaTime(ASEGA *, float *, float *);
+extern "C" int FWrapAsegaTime(ASEGA *, float *, float *);
 void UpdateAsegaIeaCur__FP5ASEGA(ASEGA *);
 extern "C" int FActDrivesXf(ACTASEG *);
 extern "C" void WakeXf(ALO *, XF *);

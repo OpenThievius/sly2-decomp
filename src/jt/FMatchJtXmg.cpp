@@ -8,6 +8,7 @@
 #include "asega.h"
 #include "lsg.h"
 #include "vu0inline.h"
+#include "stackframe.h"
 
 /* a foot's contact, one per leg (SLY 0x1520 and 0x1620; RebuildJtXmg fills it, MatchJtXmgRail reads it) */
 struct XMG {
@@ -28,8 +29,6 @@ extern "C" {
 extern SW B_003DD490;
 extern QW g_2a2dc0;
 extern QW g_2a2dd0;
-void *CStackFrame_Construct(void *);
-void CStackFrame_Destructor(void *, int);
 QW ConvertAloPos(void *, void *, QW);
 int FFilterOxa(OXA *poxaIgnore, GEOM *pgeom);
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(OXA *, GEOM *), OXA *, int *, SO ***);
