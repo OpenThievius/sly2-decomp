@@ -234,6 +234,23 @@ static inline u64 ReadCountRegister(void)
     return value;
 }
 
+/* The saved register context of a new thread, for func_002355E0 only (ruled 2026-12-25).
+   sq of $zero: sixteen zero bytes (GCC's movti stores zero only through a register). One instruction. */
+static inline void StoreZeroQuadword(void *base, const int offset)
+{
+    asm volatile("sq $0, %1(%0)" : : "r"(base), "i"(offset));
+}
+/* a saved 32-bit register widened in place to the kernel's 128-bit slot. Three instructions, scratch $t0 */
+static inline void WidenSavedWord(void *base, const int offset)
+{
+    asm volatile("lw $8, %1(%0)\n\tsd $8, %1(%0)\n\tsd $0, %2(%0)" : : "r"(base), "i"(offset), "i"(offset + 8) : "$8");
+}
+/* a word stored sign-extended into a slot. Two instructions, scratch $t0 */
+static inline void StoreWidenedWord(void *base, const int offset, int value)
+{
+    asm volatile("sll $8, %2, 0\n\tsd $8, %1(%0)" : : "r"(base), "i"(offset), "r"(value) : "$8");
+}
+
 /* The TLB's Wired register, then the barrier that makes it take effect (ruled 2026-12-25 for func_0023B3A8, its one user;
    source:sly1-decomp SetTlbWired) */
 static inline void WriteWiredRegister(u32 value)

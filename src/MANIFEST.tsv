@@ -4149,6 +4149,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1D57A8	InitRenderNodeStack	12	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	InitRenderNodeStack	engine
 0X1D57B8	PushRenderNode	40	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	PushRenderNode	engine
 0X1D57E0	PopRenderNode	40	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	PopRenderNode	engine
+0X1D5808	RenderGlobsetTree	2820	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	RenderGlobsetTree	engine
 0X1D6310	RemoveAloFromRenderTree	100	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	RemoveAloFromRenderTree	engine
 0X1D6378	AddAloToRenderTree	264	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	AddAloToRenderTree	engine
 0X1D6480	AllocRenderTreeNode	132	new_1d54b8/InitRenderNodeStack_file.cpp	new_1d54b8/InitRenderNodeStack_file.cpp	AllocRenderTreeNode	engine
@@ -5867,6 +5868,7 @@ address	name	size	file	whole_file	symbol	layer
 0X2352B0	func_002352B0	216	sdk/fun_002352b0.c			platform
 0X235388	func_00235388	236	sdk/fun_00235388.cpp			platform
 0X235518	func_00235518	200	sdk/fun_00235518.c			platform
+0X2355E0	func_002355E0	376	sdk/fun_002355e0.c			platform
 0X235758	func_00235758	40	sdk/fun_00235758.cpp			platform
 0X235780	func_00235780	56	sdk/fun_00235780.c			platform
 0X2357B8	func_002357B8	176	sdk/fun_002357b8.c			platform

@@ -10,7 +10,6 @@ address	name	size	file	score
 0X15A2C0	WakeSoWater__FP2SOP5WATERfP6VECTORT3ff	1352	emitter_1591b0/WakeSoWater__FP2SOP5WATERfP6VECTORT3ff.cpp	11
 0X19C300	MeasureJtJumpToTargetAtTime	904	stephide_19a4a0/MeasureJtJumpToTargetAtTime.cpp	11
 0X1BC688	ClsgClipEdgeToObstacle	872	new_1bc198/ClsgClipEdgeToObstacle.cpp	41
-0X1D5808	RenderGlobsetTree	2824	new_1d54b8/RenderGlobsetTree.cpp	36
 0X1D69F0	VelBallistic	160	vec-coin/VelBallistic.c	38
 0X2177E0	DrawMovieBitmapCharacter	952	font-break/DrawMovieBitmapCharacter.cpp	7
 0X2236E8	UpdateCptnSquishCut	808	tn_220dd8/UpdateCptnSquishCut.cpp	12
@@ -19,7 +18,6 @@ address	name	size	file	score
 0X2325A8	func_002325A8	56	sdk/fun_002325a8.cpp	13
 0X232E68	func_00232E68	128	sdk/fun_00232e68.cpp	31
 0X2332B8	memmove	440	sdk/memmove.cpp	61
-0X2355E0	func_002355E0	376	sdk/fun_002355e0.c	71
 0X238B70	func_00238B70	96	sdk/fun_00238b70.cpp	23
 0X239160	func_00239160	56	sdk/fun_00239160.cpp	13
 0X23A1D0	func_0023A1D0	80	sdk/fun_0023a1d0.cpp	17

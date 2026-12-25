@@ -4149,6 +4149,7 @@ us_address	name	other_address	pair	score	addresses
 0x1D57A8	InitRenderNodeStack	0X1D5A20	gap	0	ok
 0x1D57B8	PushRenderNode	0X1D5A30	identical	0	ok
 0x1D57E0	PopRenderNode	0X1D5A58	identical	0	ok
+0x1D5808	RenderGlobsetTree	0X1D5A80	same	0	ok
 0x1D6310	RemoveAloFromRenderTree	0X1D6588	identical	0	ok
 0x1D6378	AddAloToRenderTree	0X1D65F0	same	0	ok
 0x1D6480	AllocRenderTreeNode	0X1D66F8	same	0	ok
@@ -5867,6 +5868,7 @@ us_address	name	other_address	pair	score	addresses
 0x2352B0	func_002352B0	0X235AF0	same	0	ok
 0x235388	func_00235388	0X235BC8	same	0	ok
 0x235518	func_00235518	0X235D58	same	0	ok
+0x2355E0	func_002355E0	0X235E20	same	0	ok
 0x235758	func_00235758	0X235F98	same	0	ok
 0x235780	func_00235780	0X235FC0	identical	0	ok
 0x2357B8	func_002357B8	0X235FF8	same	0	ok

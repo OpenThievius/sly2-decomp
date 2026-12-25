@@ -108,6 +108,7 @@ Still open: 11 matched sources use `volatile` on ordinary data (`record.py` flag
 | **A local array sized by the frame in the pad library's DMA send** (`SifDmaTransfer transfers[16];`, only element 0 used) | Theo, 2026-12-25, reversing the refusal of 2026-12-24. sly1-decomp declares the same array in the same routine (`SendPadDma`, `source:sly1-decomp`); both games' frames hold 0x100 bytes of locals. Ruled for this function only. | 2026-12-25 | `242F70` |
 | **A placeholder test that always fails, keeping a condition retail computes** (`RegisterInWindow`, a `static inline` returning 0, in `throw_helper`) | Theo, 2026-12-25. sly1-decomp matches the identical routine this way (`source:sly1-decomp`, src/sdk/throw.c). Ruled for this function only: a block behind a local that is always zero stays banned. | 2026-12-25 | `23EB48` |
 | **The TLB Wired write** (`WriteWiredRegister`, `mtc0 %z0, $6; sync.p` in `include/ps2inline.h`), with the steered `$25` register variable of its one user | Theo, 2026-12-25, reversing the refusal of the pin. sly1-decomp matches the same routine so (`source:sly1-decomp SetUpTlbEntries`). | 2026-12-25 | `23B3A8` |
+| **The thread register context helpers** (`StoreZeroQuadword`, `WidenSavedWord`, `StoreWidenedWord` in `include/ps2inline.h`: fixed short sequences, scratch `$t0`) | Theo, 2026-12-25. One user each; `sq $0` has no C form on these compilers. | 2026-12-25 | `2355E0` |
 
 ## Frames (Theo, 2026-12-11)
 

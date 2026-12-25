@@ -4231,7 +4231,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1D57A8	InitRenderNodeStack	12	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				gap	engine
 0x1D57B8	PushRenderNode	40	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				identical	engine
 0x1D57E0	PopRenderNode	40	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				identical	engine
-0x1D5808	RenderGlobsetTree	2824	wall	new_1d54b8/RenderGlobsetTree.cpp	36		vu	soft/helper		engine
+0x1D5808	RenderGlobsetTree	2820	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0		vu		same	engine
 0x1D6310	RemoveAloFromRenderTree	100	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				identical	engine
 0x1D6378	AddAloToRenderTree	264	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0		vu		same	engine
 0x1D6480	AllocRenderTreeNode	132	matched	new_1d54b8/InitRenderNodeStack_file.cpp	0				same	engine
@@ -6142,7 +6142,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x235478	func_00235478	152	blocker			system				platform
 0x235510	func_00235510	8	blocker			remnant				platform
 0x235518	func_00235518	200	matched	sdk/fun_00235518.c	0		system		same	platform
-0x2355E0	func_002355E0	376	blocker	sdk/fun_002355e0.c	71	hard/blocker		hard/blocker		platform
+0x2355E0	func_002355E0	376	matched	sdk/fun_002355e0.c	0				same	platform
 0x235758	func_00235758	40	matched	sdk/fun_00235758.cpp	0		system		same	platform
 0x235780	func_00235780	56	matched	sdk/fun_00235780.c	0				identical	platform
 0x2357B8	func_002357B8	176	matched	sdk/fun_002357b8.c	0				same	platform
