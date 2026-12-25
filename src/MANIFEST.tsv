@@ -3061,6 +3061,7 @@ address	name	size	file	whole_file	symbol	layer
 0X18F7B0	StaticInitSlotheaps_18f7b0	308	stepcane/ChooseJtSmashTarget_file.cpp	stepcane/ChooseJtSmashTarget_file.cpp	StaticInitSlotheaps_18f7b0	game
 0X18F8E8	func_0018F8E8	32	stepcane/ChooseJtSmashTarget_file.cpp	stepcane/ChooseJtSmashTarget_file.cpp	func_0018F8E8	game
 0X18F908	PostJtLoadSwing	76	stepcane-stephang/PostJtLoadSwing.cpp			game
+0X18F958	AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX	776	stephang/AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX.cpp			game
 0X18FC60	CalculateJtHangAccel__FP2JT	1876	stephang/CalculateJtHangAccel__FP2JT.cpp			game
 0X1903B8	PresetJtAccelHang__FP2JT	296	stephang/PresetJtAccelHang__FP2JT.cpp			game
 0X1904E0	AddJtHangBodyReaction	64	stephang/AddJtHangBodyReaction.cpp			game
@@ -5550,6 +5551,7 @@ address	name	size	file	whole_file	symbol	layer
 0X220498	func_00220498	108	new_21f188/new_21f188_220498.cpp	new_21f188/new_21f188_220498.cpp	func_00220498	engine
 0X220508	func_00220508	160	new_21f188/new_21f188_220498.cpp	new_21f188/new_21f188_220498.cpp	func_00220508	engine
 0X2205A8	CarryThrow_Launch	288	new_21f188/new_21f188_220498.cpp	new_21f188/new_21f188_220498.cpp	CarryThrow_Launch	engine
+0X2206C8	CarryThrow_SetState	1308	new_21f188/new_21f188_220498.cpp	new_21f188/new_21f188_220498.cpp	CarryThrow_SetState	engine
 0X220BE8	func_00220BE8	308	new_21f188/new_21f188_220498.cpp	new_21f188/new_21f188_220498.cpp	func_00220BE8	engine
 0X220D20	InitSharedSlotheaps_3_thunk	32	new_21f188/new_21f188_220498.cpp	new_21f188/new_21f188_220498.cpp	InitSharedSlotheaps_3_thunk	engine
 0X220D40	UpdateStepXfWorld__FP4STEP	148	step/UpdateStepXfWorld__FP4STEP.cpp			game
@@ -6094,6 +6096,7 @@ address	name	size	file	whole_file	symbol	layer
 0X242D08	scePadInit	320	sdk/scePadInit.cpp			platform
 0X242E48	func_00242E48	72	sdk/fun_00242e48.c			platform
 0X242E90	func_00242E90	224	sdk/fun_00242e90.c			platform
+0X242F70	func_00242F70	276	sdk/fun_00242f70.c			platform
 0X243088	scePadPortOpen	484	sdk/scePadPortOpen.cpp			platform
 0X243270	func_00243270	96	sdk/fun_00243270.cpp			platform
 0X2432D0	scePadRead	180	sdk/scePadRead.cpp			platform

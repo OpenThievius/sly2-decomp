@@ -621,3 +621,13 @@ Each measured on one function.
 - **An unexplained 16-byte frame gap in a function that walks a DL:** `CListWalk`, all walks declared together (0x197F98: 124 to 0).
 - **By-value `VectorHolder` operations inside a loop** and one shared loop counter (0x1D3450).
 - **A constant set in another block and used once** is moved by local-alloc to just before its use, changing register sharing and store order (0x15A2C0, source:recon-compiler local-alloc.c).
+
+## Wave R3 (2026-12-25)
+
+- **An assignment repeated at the end of both arms, written once after the join** (`0x2206C8`, control: the old draft at 4). The call becomes
+  the last instruction of the block, which gives an earlier store one more dependent in sched2.
+- **Holder copies on call arguments** (`0x18F958`). `HolderOf` and `ScaleHolder` copies add instructions that later vanish; this can push a
+  loop over the pass's limit so that a one-use stride constant is no longer hoisted in the first loop pass, which reorders the givs.
+  Read `Loop from ... N real insns` and `not desirable` in the `-dL` dump.
+- **Brace initialisers** (`0x15A2C0`, not landed). A union member that starts at a field makes g++ emit a CLOBBER that splits the stores
+  into scheduling groups (docs/toolchain/stack-reload-allocation.md section 4).

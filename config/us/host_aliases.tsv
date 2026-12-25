@@ -305,6 +305,7 @@ address	symbol	base	class	arguments	unique
 0X18F560	ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL	ChooseJtSweepTarget		P2JTP2BLP6ASEGBL	1
 0X18F688	ChooseJtRushTarget__FP2JT	ChooseJtRushTarget		P2JT	1
 0X18F740	ChooseJtSmashTarget__FP2JT	ChooseJtSmashTarget		P2JT	1
+0X18F958	AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX	AnticipateJtForce		P2JTP2SOP6VECTORT2P2FX	1
 0X18FC60	CalculateJtHangAccel__FP2JT	CalculateJtHangAccel		P2JT	1
 0X1903B8	PresetJtAccelHang__FP2JT	PresetJtAccelHang		P2JT	1
 0X190520	UpdateJtActiveHang__FP2JTP3JOY	UpdateJtActiveHang		P2JTP3JOY	1

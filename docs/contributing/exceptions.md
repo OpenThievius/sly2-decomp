@@ -105,6 +105,7 @@ Still open: 11 matched sources use `volatile` on ordinary data (`record.py` flag
 | **A one-element array for a pointer filled by a stack allocation** (`BSP *apbsp[1];`) | Theo, 2026-12-24. Plausible source; a scalar local scores 5. Ruled for this function only. | 2026-12-24 | `1CE2E8` |
 | **Frameless MMI leaves of game code written with the shared lane helpers** (`LaneYInGeneralRegister`, `LaneZInGeneralRegister`, `LaneX`) | Theo, 2026-12-24. Five score 0 with existing helpers, so frameless MMI is not by itself evidence of hand-written code. | 2026-12-24 | `173588`, `1BC208`, `1BC278`, `259DA8`, `259DC0` |
 | **The compiler's exception runtime matched as C with its builtins** (`__builtin_eh_return` and related), with an origin note on each source | Theo, 2026-12-25. Recognisably libgcc's `__throw` and `__rethrow`; matched from retail's bytes, no libgcc source read, built with `-fexceptions` (`config/us/function_flags.tsv`). | 2026-12-25 | `23EE78`, `23F058` |
+| **A local array sized by the frame in the pad library's DMA send** (`SifDmaTransfer transfers[16];`, only element 0 used) | Theo, 2026-12-25, reversing the refusal of 2026-12-24. sly1-decomp declares the same array in the same routine (`SendPadDma`, `source:sly1-decomp`); both games' frames hold 0x100 bytes of locals. Ruled for this function only. | 2026-12-25 | `242F70` |
 
 ## Frames (Theo, 2026-12-11)
 

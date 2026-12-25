@@ -3129,7 +3129,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x18F7B0	StaticInitSlotheaps_18f7b0	308	matched	stepcane/ChooseJtSmashTarget_file.cpp	0				same	game
 0x18F8E8	func_0018F8E8	32	matched	stepcane/ChooseJtSmashTarget_file.cpp	0				same	game
 0x18F908	PostJtLoadSwing	76	matched	stepcane-stephang/PostJtLoadSwing.cpp	0				identical	game
-0x18F958	AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX	776	wall	stephang/AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX.cpp	4		vu	soft/tie		game
+0x18F958	AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX	776	matched	stephang/AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX.cpp	0		vu		same	game
 0x18FC60	CalculateJtHangAccel__FP2JT	1876	matched	stephang/CalculateJtHangAccel__FP2JT.cpp	0		vu		same	game
 0x1903B8	PresetJtAccelHang__FP2JT	296	matched	stephang/PresetJtAccelHang__FP2JT.cpp	0		vu		same	game
 0x1904E0	AddJtHangBodyReaction	64	matched	stephang/AddJtHangBodyReaction.cpp	0				same	game
@@ -5657,7 +5657,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x220498	func_00220498	108	matched	new_21f188/new_21f188_220498.cpp	0				same	engine
 0x220508	func_00220508	160	matched	new_21f188/new_21f188_220498.cpp	0		vu		same	engine
 0x2205A8	CarryThrow_Launch	288	matched	new_21f188/new_21f188_220498.cpp	0				same	engine
-0x2206C8	CarryThrow_SetState	1312	wall	new_21f188/CarryThrow_SetState.cpp	4		vu	soft/tie		engine
+0x2206C8	CarryThrow_SetState	1308	matched	new_21f188/new_21f188_220498.cpp	0		vu		same	engine
 0x220BE8	func_00220BE8	308	matched	new_21f188/new_21f188_220498.cpp	0				same	engine
 0x220D20	InitSharedSlotheaps_3_thunk	32	matched	new_21f188/new_21f188_220498.cpp	0				same	engine
 0x220D40	UpdateStepXfWorld__FP4STEP	148	matched	step/UpdateStepXfWorld__FP4STEP.cpp	0				same	game
@@ -6430,7 +6430,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x242D08	scePadInit	320	matched	sdk/scePadInit.cpp	0				same	platform
 0x242E48	func_00242E48	72	matched	sdk/fun_00242e48.c	0		system		same	platform
 0x242E90	func_00242E90	224	matched	sdk/fun_00242e90.c	0				same	platform
-0x242F70	func_00242F70	280	wall	sdk/fun_00242f70.c	12			soft/tie		platform
+0x242F70	func_00242F70	276	matched	sdk/fun_00242f70.c	0				same	platform
 0x243088	scePadPortOpen	484	matched	sdk/scePadPortOpen.cpp	0				same	platform
 0x243270	func_00243270	96	matched	sdk/fun_00243270.cpp	0				same	platform
 0x2432D0	scePadRead	180	matched	sdk/scePadRead.cpp	0				same	platform

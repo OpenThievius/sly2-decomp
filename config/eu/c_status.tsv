@@ -3061,6 +3061,7 @@ us_address	name	other_address	pair	score	addresses
 0x18F7B0	StaticInitSlotheaps_18f7b0	0X18F738	same	0	ok
 0x18F8E8	func_0018F8E8	0X18F870	same	0	ok
 0x18F908	PostJtLoadSwing	0X18F890	identical	0	ok
+0x18F958	AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX	0X18F8E0	same	0	ok
 0x18FC60	CalculateJtHangAccel__FP2JT	0X18FBE8	same	0	ok
 0x1903B8	PresetJtAccelHang__FP2JT	0X190340	same	0	ok
 0x1904E0	AddJtHangBodyReaction	0X190468	same	0	ok
@@ -5550,6 +5551,7 @@ us_address	name	other_address	pair	score	addresses
 0x220498	func_00220498	0X220CB8	same	0	ok
 0x220508	func_00220508	0X220D28	same	0	ok
 0x2205A8	CarryThrow_Launch	0X220DC8	same	0	ok
+0x2206C8	CarryThrow_SetState	0X220EE8	same	0	ok
 0x220BE8	func_00220BE8	0X221408	same	0	ok
 0x220D20	InitSharedSlotheaps_3_thunk	0X221540	same	0	ok
 0x220D40	UpdateStepXfWorld__FP4STEP	0X221560	same	0	ok
@@ -6094,6 +6096,7 @@ us_address	name	other_address	pair	score	addresses
 0x242D08	scePadInit	0X2436C8	same	0	ok
 0x242E48	func_00242E48	0X243808	same	0	ok
 0x242E90	func_00242E90	0X243850	same	0	ok
+0x242F70	func_00242F70	0X2439B8	same	0	ok
 0x243088	scePadPortOpen	0X243AD0	same	0	ok
 0x243270	func_00243270	0X243CB8	same	0	ok
 0x2432D0	scePadRead	0X243D18	same	0	ok
