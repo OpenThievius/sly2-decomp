@@ -168,6 +168,27 @@ FENCE_HELPERS = re.compile(r'\b(?:SchedulingBarrier\s*\(|REGISTER_FENCE(?:_FLOAT
 FENCE_OK = re.compile(r'//\s*fence-ok:\s*\S')
 
 
+ZERO_LOCAL = re.compile(r'\b(?:int|char|short|long|bool|[su](?:8|16|32|64))\s+(\w+)\s*=\s*(?:0|false)\s*;')
+
+
+def dead_blocks(text):
+    """[(line number, line)] of `if (flag)` tests on a local that is set to zero and never changed: code that never runs, written so the compiler
+    sees it (wave R1's 0x13DA18 reached 0 with thirty dead reads behind one, and no other check saw it)."""
+    clean = strip_comments(text)
+    found = []
+    for start, end in function_body_spans(clean):
+        body = clean[start:end]
+        for match in ZERO_LOCAL.finditer(body):
+            name = re.escape(match.group(1))
+            rest = body[:match.start()] + body[match.end():]
+            if re.search(r'\b%s\s*(?:[-+*/|&^%%]=|<<=|>>=|=(?!=)|\+\+|--)|(?:\+\+|--)\s*%s\b|(?<!&)&\s*%s\b|>>\s*%s\b' % ((name,) * 4), rest):
+                continue
+            for test in re.finditer(r'\bif\s*\(\s*%s\s*(?:!=\s*0\s*)?\)' % name, body):
+                number = clean.count('\n', 0, start + test.start()) + 1
+                found.append((number, clean.split('\n')[number - 1].strip()[:100]))
+    return found
+
+
 def problems(text):
     """[(line number, kind, message)] of everything wrong with a source; kind is `banned` or `cleanup`."""
     found = [(number, 'banned', what) for number, what, _ in record.scan(text)]
@@ -180,6 +201,7 @@ def problems(text):
             found.append((number, 'cleanup', 'a scheduling helper without `// fence-ok: <what it fixes>` on the line'))
     found += [(number, 'cleanup', f'padding local: {line}') for number, line in padding_locals(text)]
     found += data_definitions(text)
+    found += [(number, 'banned', f'block behind a local that is always zero: {line}') for number, line in dead_blocks(text)]
     return sorted(found)
 
 

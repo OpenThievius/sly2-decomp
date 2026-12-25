@@ -24,6 +24,20 @@ SAMPLE_DIFF = '\n'.join([
     ''])
 
 
+class DeadBlockTests(unittest.TestCase):
+    def test_flags_a_block_behind_a_local_that_stays_zero(self):
+        source = 'void F()\n{\n    int fProbe = 0;\n    if (fProbe) {\n        G();\n    }\n}\n'
+        self.assertEqual(check_source.dead_blocks(source), [(4, 'if (fProbe) {')])
+
+    def test_accepts_a_flag_that_is_assigned_later(self):
+        source = 'void F()\n{\n    int found = 0;\n    found = G();\n    if (found) {\n    }\n}\n'
+        self.assertEqual(check_source.dead_blocks(source), [])
+
+    def test_accepts_a_flag_whose_address_is_taken(self):
+        source = 'void F()\n{\n    int found = 0;\n    G(&found);\n    if (found) {\n    }\n}\n'
+        self.assertEqual(check_source.dead_blocks(source), [])
+
+
 class CommitMessageTests(unittest.TestCase):
     def test_accepts_type_and_summary(self):
         self.assertEqual(commit_msg.check('docs: explain the build\n\nbody'), [])
