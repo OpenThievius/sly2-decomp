@@ -20,6 +20,8 @@ not attempted again without an unlocking finding. What the numbers leave out, an
 - **Data:** the bytes no C global can define are left out of the totals, as the blockers are (`config/us/original_data.tsv`,
   `progress/us/original_data.json`): the `.irx` IOP modules, the `.vutext` VU microprograms and three blobs of R5900 code the SDK copies
   into kernel memory. Sly 1 counts such data as matched instead; leaving it out is this project's choice (2026-11-28).
+  Zero padding between data objects counts as matched (`config/us/padding.tsv`, ruled 2026-12-25): rows marked `alignment` follow
+  from the next object's alignment, as sly1-decomp counts them; rows marked `zero-gap` are zeros whose alignment we cannot show.
 - **Per-function state:** one generated registry, `config/matching/function_registry.tsv` (`scripts/matching/status.py show|open|due|check`).
 
 ## What "100%" means

@@ -343,6 +343,14 @@ def data_symbols(address, size, owned):
         pieces.append((cursor, address + size - cursor, False))
     return pieces
 
+def read_padding(path=os.path.join('config', 'us', 'padding.tsv')):
+    """{(address, size)} of the zero bytes the assembler and linker leave between data objects: no C defines them, and they count as matched
+    (ruled 2026-12-25; sly1-decomp counts such padding too). A row must still be a whole gap of zeros in retail."""
+    if not os.path.isfile(path):
+        return set()
+    with open(path, encoding='utf-8') as handle:
+        return {(int(columns[0], 16), int(columns[1])) for columns in (line.split('\t') for line in handle.read().split('\n')[1:]) if len(columns) >= 2}
+
 def build_data_units():
     elf_path = os.path.join('work', 'elf', 'SCUS_973.16')
     if not os.path.isfile(elf_path):
@@ -359,12 +367,15 @@ def build_data_units():
             os.makedirs(blob_directory, exist_ok=True)
             retail, address = section.data(), section['sh_addr']
             owned = owned_rodata(name) if name in ('rodata', 'data') else []
+            padding = read_padding()
             header_line = f'.section {section_name}, "a", @progbits\n'
             # objdiff counts a data section as matched only when all of it matches, so the C-owned ranges are a unit of their own
             groups = {'': ([header_line], [header_line]), '-c': ([header_line], [header_line])}
             inside = [row for row in ORIGINAL_DATA if address <= row['address'] < address + section['sh_size']]
             for start, size, is_owned in original_data.without_ranges(data_symbols(address, section['sh_size'], owned), inside):
                 symbol = f'D_{start:08X}'
+                if not is_owned and (start, size) in padding and not any(retail[start - address:start - address + size]):
+                    is_owned = True  # zero padding, counted as matched (config/us/padding.tsv); the linked image holds the same zeros
                 blob = os.path.join(blob_directory, symbol + '.bin')
                 open(blob, 'wb').write(retail[start - address:start - address + size])
                 target_lines, base_lines = groups['-c' if is_owned else '']
