@@ -1,5 +1,7 @@
 address	name	size	kind
-0X100008	func_00100008	528	mmi
+0X100000	func_00100000	8	remnant
+0X100008	func_00100008	528	handwritten
+0X100218	exit_thunk	8	handwritten
 0X100220	ExitThreadStub	8	system
 0X116D20	func_00116D20	8	remnant
 0X116EA8	func_00116EA8	48	remnant
@@ -294,6 +296,7 @@ address	name	size	kind
 0X23AA68	func_0023AA68	48	remnant
 0X23AAE0	func_0023AAE0	16	remnant
 0X23B170	func_0023B170	184	system
+0X23B21C	func_0023B21C	8	remnant
 0X23B228	func_0023B228	16	system
 0X23B270	RFU091_3	16	system
 0X23B280	RFU116_SetSyscall_4	16	system
@@ -356,6 +359,7 @@ address	name	size	kind
 0X2584A0	func_002584A0	8	remnant
 0X259A50	func_00259A50	32	remnant
 0X259A80	func_00259A80	8	remnant
+0X259AC8	func_00259AC8	48	remnant
 0X259B18	func_00259B18	8	remnant
 0X259BF8	func_00259BF8	16	remnant
 0X259D58	func_00259D58	8	remnant

@@ -546,7 +546,7 @@ class SearchGuardTests(unittest.TestCase):
         self.assertTrue(search_guard.accept(self.CLEAN, self.CLEAN.replace('p[0] = 1;', 'p[0] = 2;')))
 
     def test_a_wall_is_skipped_unless_the_environment_says_otherwise(self):
-        wall = next(iter(status.rows()))
+        wall = next(address for address, row in status.rows().items() if row['class'] == 'tie')  # a tie's source breaks no other rule
         os.environ.pop('SEARCH_INCLUDE_WALLS', None)
         self.assertTrue(search_guard.skipped(wall).startswith('wall'))
         os.environ['SEARCH_INCLUDE_WALLS'] = '1'

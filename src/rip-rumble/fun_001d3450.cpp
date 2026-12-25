@@ -79,6 +79,32 @@ static inline int FOutsideRadius(QW pos, float sRadius)
     return sRadius * sRadius < LaneXMoved(SquaredLength(pos));
 }
 
+/* The vector operations of the probe loop pass and return their vectors as the holder class, by value. */
+static inline VectorHolder ScaleVector(VectorHolder vector, VectorHolder scale)
+{
+    VectorHolder result;
+    result.m_q = VectorScaleX(vector.m_q, scale.m_q);
+    return result;
+}
+static inline VectorHolder BlendVectors(VectorHolder scaleFirst, VectorHolder first, VectorHolder scaleSecond, VectorHolder second)
+{
+    VectorHolder result;
+    result.m_q = BlendX(scaleFirst.m_q, first.m_q, scaleSecond.m_q, second.m_q);
+    return result;
+}
+static inline VectorHolder TransformPosition(const MATRIX4 *pmat, VectorHolder pos)
+{
+    VectorHolder result;
+    result.m_q = TransformPoint(pos.m_q, pmat->row[0], pmat->row[1], pmat->row[2], pmat->row[3]);
+    return result;
+}
+static inline VectorHolder VectorAt(const QW *pvector)
+{
+    VectorHolder result;
+    result.m_q = *pvector;
+    return result;
+}
+
 /* the wheel's matrix: rotation rows from *prot, translation pos */
 static inline void LoadMatrixFromPosRot(MATRIX4 *pmat, QW pos, ROWS3 *prot)
 {
@@ -90,34 +116,7 @@ static inline void LoadMatrixFromPosRot(MATRIX4 *pmat, QW pos, ROWS3 *prot)
     ((s32 *)&pmat->row[0])[3] = 0;
 }
 
-/* a vector read through its address */
-static inline QW LoadVector(const QW *pvector)
-{
-    return *pvector;
-}
-
-/* a float as a scale: the union keeps its home on the stack */
-static inline QW ScaleFromFloat(float value)
-{
-    VU_QUAD scale;
-    scale.q = VectorFromFloat(value);
-    return scale.q;
-}
-
-/* the point sRadius along a direction, lowered by the wheel's travel */
-static inline QW ProbePoint(const QW &direction, float sRadius, float sTravel)
-{
-    QW up = g_2a2dc0;
-    return BlendX(ScaleFromFloat(sRadius), direction, ScaleFromFloat(sTravel), up);
-}
-
-/* a position through a matrix */
-static inline QW TransformPosition(MATRIX4 *pmat, QW pos)
-{
-    return TransformPoint(pos, pmat->row[0], pmat->row[1], pmat->row[2], pmat->row[3]);
-}
-
-/* PROBE only: a memset whose value is a parameter, so the builtin does not expand it */
+/* fills memory with one byte value */
 static inline void FillMemory(void *pv, int value, int cb)
 {
     memset(pv, value, cb);
@@ -134,6 +133,7 @@ static inline void *PvAllocStack(int cb)
 extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pgeomOther, int cbsp, void *absp, BSP *pbspRoot, void **ppxpFirst)
 {
     int ccross = 0;
+    int ibsp;
     SURF *psurf;
     CROSS *pcross;
     MATRIX4 matWheel;
@@ -169,12 +169,12 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
     SURF *asurf = ((SOGEOM *)pgeomOther)->asurf;
     pbspNext = pbspNext - 1;
 
-    for (int ibsp = 0; ibsp < cbspPruned; ibsp++) {
+    for (ibsp = 0; ibsp < cbspPruned; ibsp++) {
         psurf = abspFirst[ibsp].psurf;
         psurf->grf |= 0x400;
     }
 
-    for (int ibsp = 0; ibsp < cbspPruned; ibsp++) {
+    for (ibsp = 0; ibsp < cbspPruned; ibsp++) {
         psurf = abspFirst[ibsp].psurf;
         if (psurf->grf & 0x800)
             continue;
@@ -223,41 +223,41 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
         }
     }
 
-    for (int ibsp = 0; ibsp < cbspPruned; ibsp++) {
+    for (ibsp = 0; ibsp < cbspPruned; ibsp++) {
         psurf = abspFirst[ibsp].psurf;
         psurf->grf &= ~0xC00;
     }
 
-    QW posPrev = TransformPosition(&matWheel, ProbePoint(D_002C2150[0], sRadius, sTravel));
+    VectorHolder posPrev = TransformPosition(&matWheel, BlendVectors(VectorHolderMoveFloat(sRadius), VectorAt(&D_002C2150[0]), VectorHolderMoveFloat(sTravel), VectorAt(&g_2a2dc0)));
     for (unsigned int iprobe = 0; iprobe < 6; iprobe++) {
-        QW posProbe;
+        VectorHolder posProbe;
         if (iprobe < 5) {
-            posProbe = VectorScaleX(LoadVector(&D_002C2150[iprobe]), ScaleFromFloat(sRadius));
+            posProbe = ScaleVector(VectorAt(&D_002C2150[iprobe]), VectorHolderMoveFloat(sRadius));
         } else {
-            posProbe = BlendX(ScaleFromFloat(sRadius), D_002C2150[4], ScaleFromFloat(sTravel), g_2a2dc0);
+            posProbe = BlendVectors(VectorHolderMoveFloat(sRadius), VectorAt(&D_002C2150[4]), VectorHolderMoveFloat(sTravel), VectorAt(&g_2a2dc0));
         }
-        QW posNext = TransformPosition(&matWheel, posProbe);
-        int clsg = ClsgClipEdgeToBsp(pbspNext, (BSP *)0x7FFFFFFF, posPrev, posNext, 16, alsg);
+        VectorHolder posNext = TransformPosition(&matWheel, posProbe);
+        int clsg = ClsgClipEdgeToBsp(pbspNext, (BSP *)0x7FFFFFFF, posPrev.m_q, posNext.m_q, 16, alsg);
         for (int ilsg = 0; ilsg < clsg; ilsg++) {
             LSG *plsg = &alsg[ilsg];
             if (plsg->aiface[0] != 0) {
                 pcross = &across[ccross];
                 ccross++;
                 pcross->apsurf[1] = (SURF *)plsg->aiface[0];
-                pcross->pos.q = TransformPoint(plsg->apos[0], matInverse.row[0], matInverse.row[1], matInverse.row[2], matInverse.row[3]);
+                pcross->pos.q = TransformPosition(&matInverse, VectorAt(&plsg->apos[0])).m_q;
             }
             if (plsg->aiface[1] != 0) {
                 pcross = &across[ccross];
                 ccross++;
                 pcross->apsurf[0] = (SURF *)plsg->aiface[1];
-                pcross->pos.q = TransformPoint(plsg->apos[1], matInverse.row[0], matInverse.row[1], matInverse.row[2], matInverse.row[3]);
+                pcross->pos.q = TransformPosition(&matInverse, VectorAt(&plsg->apos[1])).m_q;
             }
         }
         posPrev = posNext;
     }
 
     float gLiftBest = 0.0f;
-    QW posBest;
+    VectorHolder posBest;
     for (int ipass = 0; ipass < 2; ipass++) {
         for (int icross = 0; icross < ccross; icross++) {
             pcross = &across[icross];
@@ -303,15 +303,14 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
             if (planeLocal.v.z < 0.0f)
                 continue;
             float gSlope = -planeLocal.v.x / planeLocal.v.z;
-            float sRadiusSquared = sRadius * sRadius;
-            float x = Sqrt(sRadiusSquared * gSlope * gSlope / (gSlope * gSlope + 1.0f));
+            float x = Sqrt(sRadius * sRadius * gSlope * gSlope / (gSlope * gSlope + 1.0f));
             if (gSlope < 0.0f)
                 x = -x;
             if (x < xLow)
                 x = xLow;
             else if (xHigh < x)
                 x = xHigh;
-            float z = -Sqrt(sRadiusSquared - x * x);
+            float z = -Sqrt(sRadius * sRadius - x * x);
             VU_QUAD posWheel;
             posWheel.v.x = x;
             posWheel.v.y = 0.0f;
@@ -322,13 +321,13 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
                 gLiftBest = gLift;
                 VU_QUAD posTop;
                 posTop.q = VectorFromFloats3(x, 0.0f, z + gLiftBest);
-                posBest = posTop.q;
+                posBest.m_q = posTop.q;
             }
         }
     }
 
     if (0.0f < gLiftBest) {
-        QW posContact = TransformPosition(&matWheel, posBest);
+        QW posContact = TransformPosition(&matWheel, posBest).m_q;
         QW normal;
         func_002564C0(&normal);
         normal = planeWheel;

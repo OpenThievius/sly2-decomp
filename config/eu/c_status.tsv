@@ -3109,6 +3109,7 @@ us_address	name	other_address	pair	score	addresses
 0x197370	StartJmpDirectionAseg	0X1972F8	same	0	ok
 0x1974C8	PmqFirstOxaContact	0X197450	identical	0	ok
 0x197500	UpdateJmpBodyState	0X197488	same	0	ok
+0x197F98	bevy_player_p18_gadget_glide_steer	0X197F20	same	0	ok
 0x1991A0	func_001991A0	0X199128	same	0	ok
 0x199298	func_00199298	0X199220	same	0	ok
 0x199408	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	0X199390	same	0	ok
@@ -4104,6 +4105,7 @@ us_address	name	other_address	pair	score	addresses
 0x1D2610	UpdateVehicleAi	0X1D2880	same	0	ok
 0x1D2DD0	func_001D2DD0	0X1D3040	same	0	ok
 0x1D2E18	func_001D2E18	0X1D3088	same	0	ok
+0x1D3450	func_001D3450	0X1D36C0	same	0	ok
 0x1D3E48	AddVehicleCustomXps	0X1D40B8	same	0	ok
 0x1D3F30	NotifyVehicleXpEnded	0X1D41A0	same	0	ok
 0x1D3FA8	func_001D3FA8	0X1D4218	identical	0	ok
@@ -6025,6 +6027,8 @@ us_address	name	other_address	pair	score	addresses
 0x23EA30	copy_reg	0X23F3F0	same	0	ok
 0x23EAB0	next_stack_level	0X23F470	same	0	ok
 0x23EB40	__unwinding_cleanup	0X23F500	gap	0	ok
+0x23EE78	__throw	0X23F838	same	0	ok
+0x23F058	__rethrow	0X23FA18	same	0	ok
 0x23F240	func_0023F240	0X23FC00	identical	0	ok
 0x23F288	func_0023F288	0X23FC48	identical	0	ok
 0x23F2D8	func_0023F2D8	0X23FC98	identical	0	ok

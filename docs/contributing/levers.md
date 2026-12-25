@@ -611,3 +611,13 @@ Each was measured on one function; treat as a lead until a second one confirms i
 - **A wrong reload register can be caused far away.** Reload rotates one set of spill registers across the function; look for another expression that needs one more reload (0x14A4D0: 6 to 0).
 - **Ties made by instructions that later vanish.** Lives come from flow, and spill-slot order follows the GCSE hash bucket count, both set by the instruction count before GCSE (0x1E8378: 33 to 0).
 - **Inline asm in a loop condition blocks loop rotation** (`duplicate_loop_exit_test`, source:recon-compiler jump.c): write `if (!test) do ... while (!test);` (strncmp, not yet matched).
+
+## Wave R2 (2026-12-25)
+
+Each measured on one function.
+
+- **`-fexceptions` for the exception runtime.** `cygnus_merge_blocks` returns early with it, so the `__builtin_eh_return` stub stays put (0x23EE78: 8 to 0).
+- **The include path is part of the hash.** GCSE hashes an asm operand's file name, so the `-I` spelling can move a score (0x1D3450: 8 with `<root>/include`, 0 with `include` or `<root>/data/matching/include`).
+- **An unexplained 16-byte frame gap in a function that walks a DL:** `CListWalk`, all walks declared together (0x197F98: 124 to 0).
+- **By-value `VectorHolder` operations inside a loop** and one shared loop counter (0x1D3450).
+- **A constant set in another block and used once** is moved by local-alloc to just before its use, changing register sharing and store order (0x15A2C0, source:recon-compiler local-alloc.c).

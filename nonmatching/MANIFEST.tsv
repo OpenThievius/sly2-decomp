@@ -9,10 +9,8 @@ address	name	size	file	score
 0X14F268	ConvertCmScreenToWorld	160	cm_14e270/ConvertCmScreenToWorld.c	39
 0X15A2C0	WakeSoWater__FP2SOP5WATERfP6VECTORT3ff	1352	emitter_1591b0/WakeSoWater__FP2SOP5WATERfP6VECTORT3ff.cpp	11
 0X18F958	AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX	776	stephang/AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX.cpp	4
-0X197F98	bevy_player_p18_gadget_glide_steer	4616	new_1942f0/bevy_player_p18_gadget_glide_steer.cpp	124
 0X19C300	MeasureJtJumpToTargetAtTime	904	stephide_19a4a0/MeasureJtJumpToTargetAtTime.cpp	11
 0X1BC688	ClsgClipEdgeToObstacle	872	new_1bc198/ClsgClipEdgeToObstacle.cpp	41
-0X1D3450	func_001D3450	2552	rip-rumble/fun_001d3450.cpp	64
 0X1D5808	RenderGlobsetTree	2824	new_1d54b8/RenderGlobsetTree.cpp	36
 0X1D69F0	VelBallistic	160	vec-coin/VelBallistic.c	38
 0X2177E0	DrawMovieBitmapCharacter	952	font-break/DrawMovieBitmapCharacter.cpp	7
@@ -32,8 +30,6 @@ address	name	size	file	score
 0X23B3A8	func_0023B3A8	536	sdk/fun_0023b3a8.c	66
 0X23E198	func_0023E198	48	sdk/fun_0023e198.cpp	10
 0X23EB48	throw_helper	816	sdk/throw_helper.cpp	99
-0X23EE78	__throw	480	sdk/__throw.c	8
-0X23F058	__rethrow	488	sdk/__rethrow.c	23
 0X242F70	func_00242F70	280	sdk/fun_00242f70.c	12
 0X258008	func_00258008	56	bis-memcard/fun_00258008.c	10
 0X259AC8	func_00259AC8	48	suv-end/fun_00259ac8.cpp	10

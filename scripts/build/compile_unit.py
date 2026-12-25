@@ -277,14 +277,14 @@ def make_assembler():
     return True
 
 
-def compile_sony(language, source, output, include=None, localize=True):
+def compile_sony(language, source, output, include=None, localize=True, flags=()):
     """The SDK range: Sony's ee-gcc 2.9-ee-991111 and the `ee/bin/as.exe` its driver runs (SN's compiler and ps2eeas give other saves and slots there)."""
     directory = SONY_COMPILER if os.path.isdir(os.path.join(SONY_COMPILER, 'bin')) else LEGACY_SONY_COMPILER
     version = os.listdir(os.path.join(directory, 'lib', 'gcc-lib', 'ee'))[0]
     temporary = output + '.tmp'
     assembly = output + '.s'
     result = subprocess.run([WIBO, os.path.join(directory, 'bin', 'ee-gcc.exe'), '-x', language, f'-B{os.path.join(directory, "lib", "gcc-lib", "ee", version)}/',
-                             f'-I{include or os.path.join(ROOT, "include")}', *SONY_FLAGS, '-S', os.path.abspath(source), '-o', assembly], capture_output=True, text=True)
+                             f'-I{include or os.path.join(ROOT, "include")}', *SONY_FLAGS, *flags, '-S', os.path.abspath(source), '-o', assembly], capture_output=True, text=True)
     if result.returncode or not os.path.exists(assembly):
         return False, result.stderr or result.stdout
     if os.environ.get('SONY_DELAY_SLOTS') != '0':  # the variable is for measuring the rule against the plain assembler
@@ -373,7 +373,7 @@ def compile_assembly(language, source, output, assembler=None, extra=(), vu0=Fal
     else:
         if assembler == 'sony29':
             directory = SONY_COMPILER if os.path.isdir(os.path.join(SONY_COMPILER, 'bin')) else LEGACY_SONY_COMPILER
-            options = SONY_FLAGS
+            options = [*SONY_FLAGS, *flags]
         else:
             directory = compiler_directory()
             if not vu0:
@@ -407,21 +407,24 @@ def compile_object(language, source, output, assembler=None, include=None, local
     if assembler == 'sony29-01':
         return compile_sony_01(language, source, output, include, localize)
     if assembler == 'sony29':
-        return compile_sony(language, source, output, include, localize)
+        return compile_sony(language, source, output, include, localize, flags)
     if not vu0:
         with open(source, encoding='utf-8', errors='replace') as handle:
             vu0 = includes_vu0_helpers(handle.read())
     directory = compiler_directory()
     version = os.listdir(os.path.join(directory, 'lib', 'gcc-lib', 'ee'))[0]
+    output = os.path.abspath(output)
+    # `-Iinclude`, relative: GCSE hashes the file name of an asm operand's header, so an absolute path makes the code depend on where the
+    # repository is checked out (0x1D3450 is 8 words off with <root>/include, 2026-12-25)
     common = [WIBO, os.path.join(directory, 'bin', 'ee-gcc.exe'), '-x', language, f'-B{os.path.join(directory, "lib", "gcc-lib", "ee", version)}/',
-              f'-I{include or os.path.join(ROOT, "include")}', *FLAGS, *([VU0_FLAG] if vu0 else []), *([MOVE_FLAG] if movables else []), *flags]
+              f'-I{include or "include"}', *FLAGS, *([VU0_FLAG] if vu0 else []), *([MOVE_FLAG] if movables else []), *flags]
     if EE_AS == EE_AS_BUILD:
         make_assembler()
     if not os.path.isfile(EE_AS):
         return False, f'{EE_AS} is missing: run ./setup.sh --assembler'
     temporary = output + '.tmp'
     assembly = output + '.s'
-    result = subprocess.run([*common, '-S', os.path.abspath(source), '-o', assembly], capture_output=True, text=True)
+    result = subprocess.run([*common, '-S', os.path.abspath(source), '-o', assembly], capture_output=True, text=True, cwd=ROOT)
     if result.returncode:
         return False, result.stderr or result.stdout
     text = open(assembly).read()

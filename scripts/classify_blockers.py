@@ -171,6 +171,13 @@ RULED_HANDWRITTEN = frozenset((0x252458, 0x252548, 0x252788, 0x252800, 0x252898,
                                0x252D80, 0x252E20, 0x252ED0, 0x252FB0, 0x253098, 0x253170, 0x253240, 0x253360))
 
 
+# Startup code (Theo, 2026-12-25): the entry point (syscalls, `$at`) and the bare tail jump to `exit` after it.
+RULED_HANDWRITTEN |= frozenset((0x100008, 0x100218))
+# Leftovers of the split that are not functions, which is_remnant misses because they are reached or hold a jump (Theo, 2026-12-25):
+# two padding words, a dead chunk after a `jr` that reads an unset register, and an epilogue left behind.
+RULED_REMNANTS = frozenset((0x100000, 0x23B21C, 0x259AC8))
+
+
 def marker_only():
     """Addresses whose only handwritten tag is spimdisasm's `marker` (no $at, syscall, trap, MMI or VU0 evidence): a guess, not proof (ruled 2026-11-30)."""
     if not os.path.exists(HANDWRITTEN):
@@ -211,11 +218,14 @@ def build():
         if not special and unit['address'] not in hand and uses_global_pointer(unit['lines']):  # ChangeGP through the $gp helpers (ruled 2026-11-30)
             inline.append((unit['address'], unit['name'], unit['end'] - unit['address'], 'gp'))
             continue
-        kind = 'handwritten' if unit['address'] in RULED_HANDWRITTEN else (special or ('handwritten' if unit['address'] in hand else None)
+        kind = 'remnant' if unit['address'] in RULED_REMNANTS else 'handwritten' if unit['address'] in RULED_HANDWRITTEN else (special or ('handwritten' if unit['address'] in hand else None)
                 or ('gp' if uses_global_pointer(unit['lines']) else None)
                 or ('remnant' if remnant else None))
         if kind:
             rows.append((unit['address'], unit['name'], unit['end'] - unit['address'], kind))
+    # 0x23B21C has a label of its own after func_0023B170's `.size` but no unit of its own here, while objdiff counts it apart
+    listed = {row[0] for row in rows}
+    rows += [(address, f'func_{address:08X}', 8, 'remnant') for address in RULED_REMNANTS if address not in listed]
     return sorted(rows), sorted(inline)
 
 
