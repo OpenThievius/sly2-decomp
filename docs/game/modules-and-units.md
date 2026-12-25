@@ -24,7 +24,7 @@ the Sly 1 decompilation's file layout, `config/sly1/sly1.yaml`):
   `src/MANIFEST.tsv`.
 
 A module is the code matcher's guess at a Sly 1 file; a whole file is a Sly 2 source file proved from retail's constructor list,
-and 139 of the 209 file spans hold several modules ([ROADMAP.md](../ROADMAP.md) "Next", item 2).
+and 139 of the 209 file spans hold several modules.
 
 `make objdiff` writes one objdiff unit per module, so the same names line up in the progress map, the objdiff report and `src/`.
 

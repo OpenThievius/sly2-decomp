@@ -1,15 +1,17 @@
 # Docs
 
 Folders: `build/` (setup, pipeline, progress, toolchain evidence, name recovery), `contributing/` (rules, matching, workers, tools),
-`game/` (notes on the executable and its formats). Top level: the plan and the procedure.
+`game/` (notes on the executable and its formats). Top level: the procedure and the port notes.
 
 Start with [build/building.md](build/building.md) to build, or [build/name-recovery.md](build/name-recovery.md) to work on names.
 Then [CONTRIBUTING.md](../CONTRIBUTING.md) and [AGENTS.md](../AGENTS.md).
 
+Where the project stands (2026-12-25): every counted US function and all data match ([README.md](../README.md) table). Open work:
+readable code, module by module (names from sly1-decomp, `config/names/sly1_renames.tsv`), the functions PAL does not yet
+reproduce, and cleaner forms for the `// steered:` matches (`config/matching/steered.tsv`).
+
 | Page | Read it when |
 | :--- | :--- |
-| [ROADMAP.md](ROADMAP.md) | where the project stands, what "100%" means, and the next steps in order |
-| [ROADMAP_HISTORY.md](ROADMAP_HISTORY.md) | how a past step was done and measured (the former roadmap and path to 100%, verbatim) |
 | [PORTING.md](PORTING.md) | what a native port needs from this repository, what the Sly 1 port teaches, platforms |
 | [PRESERVATION_AND_PORT.md](PRESERVATION_AND_PORT.md) | why preservation comes first and what is added for a later port (shared types, the tie-break rule, blocker notes) |
 | [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) | matching a function from pick to land, for people and AI agents |
@@ -19,7 +21,7 @@ Then [CONTRIBUTING.md](../CONTRIBUTING.md) and [AGENTS.md](../AGENTS.md).
 | [build/compiler-identification.md](build/compiler-identification.md) | how the compilers were identified, and the SDK range's Sony compiler |
 | [build/progress.md](build/progress.md) | regenerating the progress reports and what they count |
 | [build/vu0-mmi.md](build/vu0-mmi.md) | why VU0, MMI and COP0 functions are permanent blockers, what was tried (measured 2026-11-04) |
-| [build/inline-asm-helpers.md](build/inline-asm-helpers.md) | the open question of blockers that are compiled C (sly1-decomp's reclassification) |
+| [build/inline-asm-helpers.md](build/inline-asm-helpers.md) | the shared inline helpers, and which blockers are compiled C (inline kind) |
 | [build/name-recovery.md](build/name-recovery.md) | rebuilding the Ghidra projects and recovered names |
 | [build/decompilation.md](build/decompilation.md) | the decompilation inputs and workflow |
 | [contributing/matching.md](contributing/matching.md) | judging a function (what `score` counts), walls, the rulings, teams of workers |

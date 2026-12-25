@@ -274,7 +274,7 @@ a stale seed holds a file back as assembly and `make elf` still prints PASS.
 
 ## Levers from the shared-type pass (2026-11-22)
 
-Rewriting matched code onto the shared headers (ROADMAP item 1), measured on the Splice bindings and the class waves:
+Rewriting matched code onto the shared headers, measured on the Splice bindings and the class waves:
 - **The frame shows the types.** GCC 2.95 gives a struct or array local its stack slot at its declaration, and a scalar (`int`, `QW`, a pointer)
   only when its address is first taken, which for a call's out-arguments is after the call's return slot. A binding whose vector sat after its
   result `CRef` declared it `QW`; as `VECTOR` (a struct) it lands before, as in retail: 33 bindings of `new_100008` moved from score 3 to 31 to 0

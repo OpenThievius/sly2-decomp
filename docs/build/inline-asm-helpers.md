@@ -74,7 +74,7 @@ Adopting sly1's rule (shared helpers, an inline kind that is to-do):
 
 ## What we need to do
 
-The roadmap lists this as a step we will need to take. Order:
+A step we will need to take. Order:
 
 1. **Pilot.** Compile-test about 10 of the 106 (2% or less first) with a small shared helper. Decision rule: if most reach score 0,
    the heuristic holds; if not, keep today's rule and drop this page's plan.

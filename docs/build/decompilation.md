@@ -13,7 +13,7 @@ function byte for byte (`src/`). ProjectCane (no license) is reference reading o
    ([modules-and-units.md](../game/modules-and-units.md)).
 3. Struct layouts and prototypes: `config/recovered/sly2_structs.h` and `config/recovered/sly2.h` (see [name-recovery.md](name-recovery.md)).
    They are Ghidra's layouts (gaps, `field_0x...`), unverified, and no source includes them. Most sources in `src/` still declare
-   their own padded copies; shared types move to `include/`, starting from these layouts ([ROADMAP.md](../ROADMAP.md) "Next", item 1).
+   their own padded copies; shared types move to `include/`, starting from these layouts.
 
 ## Matching a function
 
