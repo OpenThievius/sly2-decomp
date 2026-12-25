@@ -114,8 +114,8 @@ address	name	size	kind
 0X233040	func_00233040	8	remnant
 0X233120	func_00233120	16	remnant
 0X233170	func_00233170	8	remnant
-0X233178	memcmp	320	mmi
-0X2332B8	memmove	440	mmi
+0X233178	memcmp	320	handwritten
+0X2332B8	memmove	440	handwritten
 0X233470	func_00233470	456	mmi
 0X233638	func_00233638	456	handwritten
 0X2345D8	func_002345D8	40	remnant
@@ -301,10 +301,11 @@ address	name	size	kind
 0X23B270	RFU091_3	16	system
 0X23B280	RFU116_SetSyscall_4	16	system
 0X23B358	RFU086_WaitEvnetFlag	16	system
+0X23B5A0	func_0023B5A0	32	remnant
 0X23B5C0	func_0023B5C0	360	system
 0X23BFD8	func_0023BFD8	8	remnant
 0X23E198	func_0023E198	48	remnant
-0X2401D8	func_002401D8	336	mmi
+0X2401D8	func_002401D8	336	handwritten
 0X240338	sceGsResetPath	160	vu
 0X240C28	_GetGsDxDyOffset	16	system
 0X2413D8	func_002413D8	8	remnant

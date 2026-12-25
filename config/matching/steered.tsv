@@ -7,6 +7,7 @@ src/font/PglyffFromCh_file.cpp	ClineWrap__9CRichTextf	64-bit width keeps the sto
 src/light-stepguard/RemoveLightFromSw_file.cpp	AlignPacket	keeps the align constant in the register retail uses; honest best 3
 src/new_1942f0/SetJmpState.cpp	SetJmpState	loads the time before pjmp->pjt (RHS-first); honest best 2
 src/new_1942f0/SetJmpState.cpp	SetJmpState	unset local, case 17 reads retail's register left from the launch velocity; honest best 2
+src/sdk/fun_0023b3a8.c	func_0023B3A8	the index stays in $t9 across the calls, a register variable (source:sly1-decomp SetUpTlbEntries); honest best 42
 src/sdk/fun_0024c4b0.c	func_0024C4B0	the do-while(0) macro around the DMA start gives retail's register order; honest best 6
 src/sdk/sceIoctl.cpp	sceIoctl	retail keeps the test of an always-true local before WaitSema; honest best 33
 src/step-rwm/step_rwm_205910.cpp	func_00205910	set before the loop, it gives the frame's address the first spill slot (sp+0x188, not sp+0x18C); honest best 5

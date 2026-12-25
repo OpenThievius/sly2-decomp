@@ -25,8 +25,6 @@ address	name	size	file	score
 0X23A1D0	func_0023A1D0	80	sdk/fun_0023a1d0.cpp	17
 0X23A3F0	func_0023A3F0	48	sdk/fun_0023a3f0.cpp	11
 0X23A9D8	func_0023A9D8	104	sdk/fun_0023a9d8.cpp	24
-0X23B3A8	func_0023B3A8	536	sdk/fun_0023b3a8.c	66
 0X23E198	func_0023E198	48	sdk/fun_0023e198.cpp	10
-0X23EB48	throw_helper	816	sdk/throw_helper.cpp	99
 0X258008	func_00258008	56	bis-memcard/fun_00258008.c	10
 0X259AC8	func_00259AC8	48	suv-end/fun_00259ac8.cpp	10

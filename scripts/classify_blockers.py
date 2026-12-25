@@ -176,6 +176,9 @@ RULED_HANDWRITTEN |= frozenset((0x100008, 0x100218))
 # The C library's strncpy (Theo, 2026-12-25): its loop branches into the wrong copy loop and one zero test is inverted, also in Sly 1's
 # copy, which sly1-decomp records as assembled from a .S source (source:sly1-decomp CopyStringBounded).
 RULED_HANDWRITTEN |= frozenset((0x233638,))
+# memcmp, memcpy, memmove, memset and strcmp (Theo, 2026-12-25): sly1-decomp records Sly 1's copies, near-identical to these, as members of
+# the toolchain's libc.a assembled from a .S source (source:sly1-decomp CompareMemory, CopyBytes, MoveMemory, FillMemory, CompareStrings).
+RULED_HANDWRITTEN |= frozenset((0x233178, 0x23320C, 0x2332B8, 0x2333B4, 0x2401D8))
 # Leftovers of the split that are not functions, which is_remnant misses because they are reached or hold a jump (Theo, 2026-12-25):
 # two padding words, a dead chunk after a `jr` that reads an unset register, and an epilogue left behind.
 RULED_REMNANTS = frozenset((0x100000, 0x23B21C, 0x259AC8))

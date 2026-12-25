@@ -234,6 +234,13 @@ static inline u64 ReadCountRegister(void)
     return value;
 }
 
+/* The TLB's Wired register, then the barrier that makes it take effect (ruled 2026-12-25 for func_0023B3A8, its one user;
+   source:sly1-decomp SetTlbWired) */
+static inline void WriteWiredRegister(u32 value)
+{
+    asm volatile("mtc0 %z0, $6\n\tsync.p" : : "rJ"(value));
+}
+
 /* $gp, the global pointer register. Retail never addresses data through it (-G0); Sony's libraries use it as an ordinary register to
    switch a callback's global pointer: ChangeGP saves $gp, loads the callback's own value, calls it, and restores $gp. Volatile, so that
    the saves, loads and restores stay in program order around the call; the registers are not allocated by the compiler (fixed).

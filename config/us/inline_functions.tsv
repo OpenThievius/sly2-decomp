@@ -654,7 +654,7 @@ address	name	size	kind
 0X23A920	func_0023A920	168	gp
 0X23ADA8	func_0023ADA8	120	gp
 0X23B028	func_0023B028	328	system
-0X23B3A8	func_0023B3A8	536	system
+0X23B3A8	func_0023B3A8	504	system
 0X2403D8	sceGsSyncPath	136	vu
 0X241078	sceGsSetDefDrawEnv	488	system
 0X241260	sceGsSetDefClear	264	system

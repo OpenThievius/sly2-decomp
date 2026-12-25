@@ -5975,10 +5975,8 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x233120	func_00233120	16	blocker			remnant				platform
 0x233130	func_00233130	64	matched	sdk/fun_00233130.cpp	0				same	platform
 0x233170	func_00233170	8	blocker			remnant				platform
-0x233178	memcmp	320	blocker			mmi				platform
-0x23320C	memcpy	172	wall					soft/tie		platform
-0x2332B8	memmove	440	blocker	sdk/memmove.cpp	61	mmi				platform
-0x2333B4	memset	184	wall					soft/tie		platform
+0x233178	memcmp	320	blocker			handwritten				platform
+0x2332B8	memmove	440	blocker	sdk/memmove.cpp	61	handwritten				platform
 0x233470	func_00233470	456	blocker			mmi				platform
 0x233638	func_00233638	456	blocker			handwritten				platform
 0x233800	AtoiPchz	40	matched	sdk/AtoiPchz.cpp	0				same	platform
@@ -6294,7 +6292,8 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x23B290	func_0023B290	196	matched	sdk/fun_0023b290.cpp	0				same	platform
 0x23B358	RFU086_WaitEvnetFlag	16	blocker			system				platform
 0x23B368	func_0023B368	64	matched	sdk/fun_0023b368.cpp	0				same	platform
-0x23B3A8	func_0023B3A8	536	wall	sdk/fun_0023b3a8.c	66		system	soft/helper		platform
+0x23B3A8	func_0023B3A8	500	matched	sdk/fun_0023b3a8.c	0		system		same	platform
+0x23B5A0	func_0023B5A0	32	blocker			remnant				platform
 0x23B5C0	func_0023B5C0	360	blocker			system				platform
 0x23B728	func_0023B728	176	matched	sdk/fun_0023b728.c	0				same	platform
 0x23B7D8	__main__Fv	32	matched	sdk/__main__Fv.c	0				same	platform
@@ -6350,7 +6349,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x23EA30	copy_reg	124	matched	sdk/copy_reg.cpp	0				same	platform
 0x23EAB0	next_stack_level	140	matched	sdk/next_stack_level.cpp	0				same	platform
 0x23EB40	__unwinding_cleanup	8	matched	sdk/__unwinding_cleanup.cpp	0				gap	platform
-0x23EB48	throw_helper	816	wall	sdk/throw_helper.cpp	99			soft/toolchain		platform
+0x23EB48	throw_helper	816	matched	sdk/throw_helper.c	0				same	platform
 0x23EE78	__throw	480	matched	sdk/__throw.c	0				same	platform
 0x23F058	__rethrow	488	matched	sdk/__rethrow.c	0				same	platform
 0x23F240	func_0023F240	68	matched	sdk/fun_0023f240.cpp	0				identical	platform
@@ -6368,7 +6367,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x23FE78	func_0023FE78	472	matched	sdk/fun_0023fe78.cpp	0				same	platform
 0x240050	func_00240050	372	matched	sdk/fun_00240050.c	0				identical	platform
 0x2401C8	func_002401C8	12	matched	sdk/fun_002401c8.cpp	0				gap	platform
-0x2401D8	func_002401D8	336	blocker			mmi				platform
+0x2401D8	func_002401D8	336	blocker			handwritten				platform
 0x240328	func_00240328	16	matched	sdk/fun_00240328.cpp	0				gap	platform
 0x240338	sceGsResetPath	160	blocker			vu				platform
 0x2403D8	sceGsSyncPath	136	matched	sdk/sceGsSyncPath.cpp	0		vu		identical	platform

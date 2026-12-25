@@ -5978,6 +5978,7 @@ us_address	name	other_address	pair	score	addresses
 0x23B238	func_0023B238	0X23BBF8	identical	0	ok
 0x23B290	func_0023B290	0X23BC50	same	0	ok
 0x23B368	func_0023B368	0X23BD28	same	0	ok
+0x23B3A8	func_0023B3A8	0X23BD68	same	0	ok
 0x23B728	func_0023B728	0X23C0E8	same	0	ok
 0x23B7D8	__main__Fv	0X23C198	same	0	ok
 0x23B7F8	__divdi3	0X23C1B8	same	0	ok
@@ -6029,6 +6030,7 @@ us_address	name	other_address	pair	score	addresses
 0x23EA30	copy_reg	0X23F3F0	same	0	ok
 0x23EAB0	next_stack_level	0X23F470	same	0	ok
 0x23EB40	__unwinding_cleanup	0X23F500	gap	0	ok
+0x23EB48	throw_helper	0X23F508	same	0	ok
 0x23EE78	__throw	0X23F838	same	0	ok
 0x23F058	__rethrow	0X23FA18	same	0	ok
 0x23F240	func_0023F240	0X23FC00	identical	0	ok

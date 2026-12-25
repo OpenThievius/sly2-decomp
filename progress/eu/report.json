@@ -1,15 +1,15 @@
 {
  "measures": {
-  "fuzzy_match_percent": 95.743255,
-  "total_code": "1390640",
-  "matched_code": "1331444",
-  "matched_code_percent": 95.743255,
+  "fuzzy_match_percent": 95.888361,
+  "total_code": "1389908",
+  "matched_code": "1332760",
+  "matched_code_percent": 95.888361,
   "total_data": "530628",
-  "total_functions": 6473,
-  "matched_functions": 6341,
-  "matched_functions_percent": 97.96076,
+  "total_functions": 6470,
+  "matched_functions": 6343,
+  "matched_functions_percent": 98.037094,
   "complete_code": "835016",
-  "complete_code_percent": 60.045447,
+  "complete_code_percent": 60.07707,
   "total_units": 432,
   "complete_units": 382
  },
@@ -42949,8 +42949,8 @@
    "sections": [
     {
      "name": ".text",
-     "size": "141424",
-     "fuzzy_match_percent": 96.393823,
+     "size": "140692",
+     "fuzzy_match_percent": 97.830722,
      "metadata": {}
     }
    ],
@@ -43244,25 +43244,11 @@
      "address": "5960"
     },
     {
-     "name": "memcmp",
-     "size": "148",
-     "metadata": {},
-     "address": "6032",
-     "fuzzy_match_percent": 0.0
-    },
-    {
      "name": "memcpy",
      "size": "172",
      "metadata": {},
      "address": "6180",
      "fuzzy_match_percent": 0.0
-    },
-    {
-     "name": "memmove",
-     "size": "252",
-     "fuzzy_match_percent": 0.0,
-     "metadata": {},
-     "address": "6352"
     },
     {
      "name": "memset",
@@ -44191,7 +44177,7 @@
     {
      "name": "func_0023B3A8",
      "size": "500",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "39360"
     },
@@ -44557,7 +44543,7 @@
     {
      "name": "throw_helper",
      "size": "816",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "53600"
     },
@@ -44679,13 +44665,6 @@
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "59360"
-    },
-    {
-     "name": "func_002401D8",
-     "size": "332",
-     "metadata": {},
-     "address": "59376",
-     "fuzzy_match_percent": 0.0
     },
     {
      "name": "func_00240328",
@@ -46571,14 +46550,14 @@
     ]
    },
    "measures": {
-    "fuzzy_match_percent": 96.393823,
-    "total_code": "141424",
-    "matched_code": "136324",
-    "matched_code_percent": 96.393823,
+    "fuzzy_match_percent": 97.830722,
+    "total_code": "140692",
+    "matched_code": "137640",
+    "matched_code_percent": 97.830722,
     "matched_data_percent": 100.0,
-    "total_functions": 514,
-    "matched_functions": 491,
-    "matched_functions_percent": 95.525292,
+    "total_functions": 511,
+    "matched_functions": 493,
+    "matched_functions_percent": 96.477495,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data_percent": 100.0,
@@ -62051,14 +62030,14 @@
    "id": "sdk",
    "name": "Sony SDK",
    "measures": {
-    "fuzzy_match_percent": 96.393823,
-    "total_code": "141424",
-    "matched_code": "136324",
-    "matched_code_percent": 96.393823,
+    "fuzzy_match_percent": 97.830722,
+    "total_code": "140692",
+    "matched_code": "137640",
+    "matched_code_percent": 97.830722,
     "matched_data_percent": 100.0,
-    "total_functions": 514,
-    "matched_functions": 491,
-    "matched_functions_percent": 95.525292,
+    "total_functions": 511,
+    "matched_functions": 493,
+    "matched_functions_percent": 96.477495,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "complete_data_percent": 100.0,
