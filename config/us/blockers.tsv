@@ -117,7 +117,7 @@ address	name	size	kind
 0X233178	memcmp	320	mmi
 0X2332B8	memmove	440	mmi
 0X233470	func_00233470	456	mmi
-0X233638	func_00233638	456	mmi
+0X233638	func_00233638	456	handwritten
 0X2345D8	func_002345D8	40	remnant
 0X234600	RFU000_FullReset	16	system
 0X234610	ResetEE	16	system

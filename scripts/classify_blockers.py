@@ -173,6 +173,9 @@ RULED_HANDWRITTEN = frozenset((0x252458, 0x252548, 0x252788, 0x252800, 0x252898,
 
 # Startup code (Theo, 2026-12-25): the entry point (syscalls, `$at`) and the bare tail jump to `exit` after it.
 RULED_HANDWRITTEN |= frozenset((0x100008, 0x100218))
+# The C library's strncpy (Theo, 2026-12-25): its loop branches into the wrong copy loop and one zero test is inverted, also in Sly 1's
+# copy, which sly1-decomp records as assembled from a .S source (source:sly1-decomp CopyStringBounded).
+RULED_HANDWRITTEN |= frozenset((0x233638,))
 # Leftovers of the split that are not functions, which is_remnant misses because they are reached or hold a jump (Theo, 2026-12-25):
 # two padding words, a dead chunk after a `jr` that reads an unset register, and an epilogue left behind.
 RULED_REMNANTS = frozenset((0x100000, 0x23B21C, 0x259AC8))
