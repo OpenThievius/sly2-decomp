@@ -3,13 +3,19 @@ file	function	reason
 src/break/InitFragile_file.cpp	func_0021BC08	retail divides by the frame count before the loop (beql a0,zero; break 7) and drops the result; honest best 15
 src/dmas-dzg/InitDzg_file.cpp	FillDzgDz	the store-address copy gives retail's s7/s8 order; honest best 7
 src/font-break/CMovieText_ClineWrap.cpp	CMovieText_ClineWrap	64-bit width keeps the stored newline in a register apart from the compared one; honest best 5
+src/font-break/DrawMovieBitmapCharacter.cpp	CopyWords	a test that is never true keeps the known copy count out of the other arm; honest best 7
 src/font/PglyffFromCh_file.cpp	ClineWrap__9CRichTextf	64-bit width keeps the stored newline in a register apart from the compared one; honest best 4
 src/light-stepguard/RemoveLightFromSw_file.cpp	AlignPacket	keeps the align constant in the register retail uses; honest best 3
+src/new_13d8b8/LoadSwStringsFromBrx_file.cpp	LoadSwFromBrx	code cse drops, sizing the GCSE table so the frame addresses take retail's spill slots; honest best 7
 src/new_1942f0/SetJmpState.cpp	SetJmpState	loads the time before pjmp->pjt (RHS-first); honest best 2
 src/new_1942f0/SetJmpState.cpp	SetJmpState	unset local, case 17 reads retail's register left from the launch velocity; honest best 2
+src/new_1942f0/StartJmpDirectionAseg_file.cpp	MeasureJtJumpToTargetAtTime	the branch keeps cse2 from merging the pushed velocity into velocityNext across this block (retail keeps it in vf2); honest best 9
 src/new_1d54b8/InitRenderNodeStack_file.cpp	RenderGlobsetTree	the frustum rows get their own base address, apart from the MRD ratio's; honest best 5
 src/sdk/fun_0023b3a8.c	func_0023B3A8	the index stays in $t9 across the calls, a register variable (source:sly1-decomp SetUpTlbEntries); honest best 42
 src/sdk/fun_0024c4b0.c	func_0024C4B0	the do-while(0) macro around the DMA start gives retail's register order; honest best 6
 src/sdk/sceIoctl.cpp	sceIoctl	retail keeps the test of an always-true local before WaitSema; honest best 33
 src/step-rwm/step_rwm_205910.cpp	func_00205910	set before the loop, it gives the frame's address the first spill slot (sp+0x188, not sp+0x18C); honest best 5
 src/tn-rip/bevy_camera_looks_update.cpp	bevy_camera_looks_update	the dead accel copy keeps cse2 from swapping pos and velocity; honest best 2
+src/tn/UpdateCptnSquishCut.cpp	UpdateCptnSquishCut	dead store, gives the points address an early equivalent so the set before the constructor is rematerialised; honest best 3
+src/tn/UpdateCptnSquishCut.cpp	UpdateCptnSquishCut	one pointer local holds the camera address, later the points; keeps both in $s0; honest best 3
+src/tn/UpdateCptnSquishCut.cpp	UpdateCptnSquishCut	pointer local for the constant, reused below; honest best 3

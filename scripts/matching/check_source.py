@@ -176,6 +176,7 @@ def dead_blocks(text):
     sees it (wave R1's 0x13DA18 reached 0 with thirty dead reads behind one, and no other check saw it)."""
     clean = strip_comments(text)
     found = []
+    marked = {number for number, line in enumerate(text.split('\n'), 1) if record.STEER_OK.search(line)}  # the steered tier (ruled 2026-12-25)
     for start, end in function_body_spans(clean):
         body = clean[start:end]
         for match in ZERO_LOCAL.finditer(body):
@@ -185,7 +186,8 @@ def dead_blocks(text):
                 continue
             for test in re.finditer(r'\bif\s*\(\s*%s\s*(?:!=\s*0\s*)?\)' % name, body):
                 number = clean.count('\n', 0, start + test.start()) + 1
-                found.append((number, clean.split('\n')[number - 1].strip()[:100]))
+                if number not in marked:
+                    found.append((number, clean.split('\n')[number - 1].strip()[:100]))
     return found
 
 

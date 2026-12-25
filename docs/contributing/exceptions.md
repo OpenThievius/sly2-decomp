@@ -110,6 +110,12 @@ Still open: 11 matched sources use `volatile` on ordinary data (`record.py` flag
 | **The TLB Wired write** (`WriteWiredRegister`, `mtc0 %z0, $6; sync.p` in `include/ps2inline.h`), with the steered `$25` register variable of its one user | Theo, 2026-12-25, reversing the refusal of the pin. sly1-decomp matches the same routine so (`source:sly1-decomp SetUpTlbEntries`). | 2026-12-25 | `23B3A8` |
 | **The thread register context helpers** (`StoreZeroQuadword`, `WidenSavedWord`, `StoreWidenedWord` in `include/ps2inline.h`: fixed short sequences, scratch `$t0`) | Theo, 2026-12-25. One user each; `sq $0` has no C form on these compilers. | 2026-12-25 | `2355E0` |
 | **`LM` as two floats or `gMin`/`gMax`** (an anonymous union in `include/lm.h`) for `WakeSoWater`'s brace initialisers | Theo, 2026-12-25. No code reads it as an array; g++ marks the union with a CLOBBER that keeps retail's store order. The same member written at `EMITV` 0x40 was refused earlier that day. | 2026-12-25 | `15A2C0` |
+| **The last functions: forms refused earlier are allowed where nothing cleaner scores 0** | Theo, 2026-12-25, to finish the executable: what cannot be matched is hand-written, or a zero-score form refused before is accepted. It covers the four rows below and reverses the matching refusals further down; marked in the source so they can be removed when a cleaner form is found. | 2026-12-25 | the rows below |
+| **Steered: thirty reads behind a local that is always zero** (`LoadSwFromBrx`; honest best 7). `check_source.py` lets the `// steered:` marker cover it | Theo, 2026-12-25. They size the GCSE table so five frame addresses take retail's spill slots. | 2026-12-25 | `13DA18` |
+| **Steered: a dead store behind a live condition** (`MeasureJtJumpToTargetAtTime`; honest best 9) | Theo, 2026-12-25. It leaves a label in the block during cse2. | 2026-12-25 | `19C300` |
+| **Steered: a test that is never true, after a copy loop** (`DrawMovieBitmapCharacter`; honest best 7) | Theo, 2026-12-25. It keeps the known copy count out of the other arm. | 2026-12-25 | `2177E0` |
+| **`VectorNegate`** (`include/vu0inline.h`: the zero and the subtraction in one asm, one user) | Theo, 2026-12-25. A separate zero is merged with the function's first one. | 2026-12-25 | `1BC688` |
+| **Steered: two shared pointer locals and a dead store** (`UpdateCptnSquishCut`; honest best 3) | Theo, 2026-12-25. They give the screen vector's address its register before the stack-frame constructor. | 2026-12-25 | `2236E8` |
 
 ## Frames (Theo, 2026-12-11)
 

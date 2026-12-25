@@ -546,14 +546,17 @@ class SearchGuardTests(unittest.TestCase):
         self.assertTrue(search_guard.accept(self.CLEAN, self.CLEAN.replace('p[0] = 1;', 'p[0] = 2;')))
 
     def test_a_wall_is_skipped_unless_the_environment_says_otherwise(self):
-        wall = next(address for address, row in status.rows().items() if row['class'] == 'tie')  # a tie's source breaks no other rule
+        wall, saved = 0x10, search_guard.STATUS_ROWS  # a row of our own: the committed table may hold no wall at all
+        row = {'address': '0x10', 'name': 'f', 'kind': 'soft', 'class': 'tie', 'reason': 'r', 'unlock': 'u'}
+        search_guard.STATUS_ROWS = lambda: {wall: row}
         os.environ.pop('SEARCH_INCLUDE_WALLS', None)
-        self.assertTrue(search_guard.skipped(wall).startswith('wall'))
-        os.environ['SEARCH_INCLUDE_WALLS'] = '1'
         try:
+            self.assertTrue(search_guard.skipped(wall).startswith('wall'))
+            os.environ['SEARCH_INCLUDE_WALLS'] = '1'
             self.assertIsNone(search_guard.skipped(wall))
         finally:
-            os.environ.pop('SEARCH_INCLUDE_WALLS')
+            search_guard.STATUS_ROWS = saved
+            os.environ.pop('SEARCH_INCLUDE_WALLS', None)
 
     def test_a_permanent_blocker_is_skipped(self):
         import csv

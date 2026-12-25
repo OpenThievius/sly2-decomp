@@ -4,14 +4,9 @@ address	name	size	file	score
 0X11B340	InvertMatrix3	144	new_11b340/InvertMatrix3.c	35
 0X11B480	LoadRotateMatrixSinCos	128	mat/LoadRotateMatrixSinCos.c	30
 0X11C318	InvertMatrix4Affine	184	mat/InvertMatrix4Affine.c	45
-0X13DA18	LoadSwFromBrx	1384	new_13d8b8/LoadSwFromBrx.cpp	7
 0X14CFE0	StaticInitClock	136	new_14cdb0/StaticInitClock.c	30
 0X14F268	ConvertCmScreenToWorld	160	cm_14e270/ConvertCmScreenToWorld.c	39
-0X19C300	MeasureJtJumpToTargetAtTime	904	stephide_19a4a0/MeasureJtJumpToTargetAtTime.cpp	11
-0X1BC688	ClsgClipEdgeToObstacle	872	new_1bc198/ClsgClipEdgeToObstacle.cpp	41
 0X1D69F0	VelBallistic	160	vec-coin/VelBallistic.c	38
-0X2177E0	DrawMovieBitmapCharacter	952	font-break/DrawMovieBitmapCharacter.cpp	7
-0X2236E8	UpdateCptnSquishCut	808	tn_220dd8/UpdateCptnSquishCut.cpp	12
 0X232380	func_00232380	40	sdk/fun_00232380.cpp	9
 0X2324C8	func_002324C8	56	sdk/fun_002324c8.cpp	13
 0X2325A8	func_002325A8	56	sdk/fun_002325a8.cpp	13

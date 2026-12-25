@@ -52,13 +52,18 @@ static inline int CopyWords(int *to, int *from, int count)
             to += 4;
         } while (i < blocks);
     }
+    if (i < blocks) { // steered: a test that is never true keeps the known copy count out of the other arm; honest best 7
+        *to = *from;
+        i++;
+    }
     return rest + i;
 }
 static inline void AddUnpack(VIFS *pv, int code, int *from, int count)
 {
     *(int *)pv->pbCur = code;
     pv->pbCur += 4;
-    pv->pbCur += CopyWords((int *)pv->pbCur, from, count) * 4;
+    CopyWords((int *)pv->pbCur, from, count);
+    pv->pbCur += count * 4;
 }
 static inline void AddTag(VIFS *pv, s64 tag) { *(s64 *)pv->pbCur = tag; pv->pbCur += 0x10; }
 static inline void AddDirect(VIFS *pv, int cqw, void *pqw)

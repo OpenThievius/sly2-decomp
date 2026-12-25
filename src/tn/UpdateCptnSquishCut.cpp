@@ -48,7 +48,8 @@ extern "C" void UpdateCptnSquishCut(SQUISHCUT *pcut)
     } else if ((pcut->pholder == 0 || pcut->pholder->field_0x18C == 0) && D_002C4118 == 0) {
         if (g_2dded0 - pcut->tClear < D_FLT_002C4110)
             return;
-        if (B_002DDF40.fCut)
+        QW *ppos = (QW *)&B_002DDF40; // steered: one pointer local holds the camera address, later the points; keeps both in $s0; honest best 3
+        if (((CM *)ppos)->fCut)
             return;
         QUADVECTOR boxMin;
         QUADVECTOR boxMax;
@@ -59,10 +60,12 @@ extern "C" void UpdateCptnSquishCut(SQUISHCUT *pcut)
         int cpso;
         SO **apso;
         float uTo;
-        boxMin.q = boxMax.q = B_002DDF40.mat.row[3];
-        QW up = g_2a2dc0;
-        basis.row[2] = g_2a2dc0;
-        QW toTarget = VectorSub(PosLoWorld(pso), B_002DDF40.mat.row[3]);
+        QW *pposFirst = (QW *)&g_2a2dc0; // steered: pointer local for the constant, reused below; honest best 3
+        QW up = *pposFirst;
+        boxMin.q = boxMax.q = ((CM *)ppos)->mat.row[3];
+        basis.row[2] = up;
+        pposFirst = (QW *)apos; // steered: dead store, gives the points address an early equivalent so the set before the constructor is rematerialised; honest best 3
+        QW toTarget = VectorSub(PosLoWorld(pso), ((CM *)ppos)->mat.row[3]);
         QW cross = CrossProduct(up, toTarget);
         QW side = NormalizeOrDefault(cross, g_2a2da0);
         QW forward = CrossProduct(basis.row[2], side);
@@ -75,14 +78,16 @@ extern "C" void UpdateCptnSquishCut(SQUISHCUT *pcut)
             boxMax.q = VectorMaxXyz(boxMin.q, point);
             ((QW *)apos)[i] = point;
     }
+        ppos = (QW *)apos;
         CStackFrame_Construct(&frame);
         bevy_camera_follow_push_out(&B_003DD490, boxMin.q, boxMax.q, (void *)func_0014F030, 0, &cpso, &apso);
-        for (i = 0; i < 5; i++) {
-            QW pos = ((QW *)apos)[i];
+        QW *pposCur;
+        for (i = 0, pposCur = ppos; i < 5; i++, pposCur++) {
+            QW pos = *pposCur;
             screen.q = ConvertCmWorldToScreen(&B_002DDF40, pos);
             screen.f[2] = B_002DDF40.sNearClip;
             screen.q = ConvertCmScreenToWorld(&B_002DDF40, screen.q);
-            if (FFindCmClearInterval(cpso, apso, ((QW *)apos)[i], screen.q, 0, &uTo, 0.0f) && 1.0f <= uTo) {
+            if (FFindCmClearInterval(cpso, apso, *pposCur, screen.q, 0, &uTo, 0.0f) && 1.0f <= uTo) {
                 pcut->tClear = g_2dded0;
                 break;
             }
