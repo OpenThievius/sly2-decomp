@@ -321,11 +321,19 @@ def owned_rodata(kind='rodata'):
                     found.append((address, image_bytes[address - 0x100000:address - 0x100000 + length]))
     return sorted(found)
 
+def image_slice(address, size):
+    """The linked bytes of an owned range."""
+    with open(os.path.join('build', 'image', 'image.bin'), 'rb') as handle:
+        handle.seek(address - 0x100000)
+        return handle.read(size)
+
 def data_symbols(address, size, owned):
     """[(start, size, is_owned)] pieces of a section: each owned range, and the gaps between them."""
     pieces, cursor = [], address
     for start, blob in owned:
-        if start < cursor or start + len(blob) > address + size:
+        if start < cursor:  # two proved items share bytes (a string that is another's tail): the bytes already counted are cut off
+            start, blob = cursor, blob[cursor - start:]
+        if not blob or start + len(blob) > address + size:
             continue
         if start > cursor:
             pieces.append((cursor, start - cursor, False))
@@ -363,7 +371,7 @@ def build_data_units():
                 target_lines.append(f'.globl {symbol}\n.type {symbol}, @object\n{symbol}:\n.incbin "{blob}"\n.size {symbol}, {size}\n')
                 if is_owned:
                     compiled_blob = os.path.join(blob_directory, symbol + '.compiled.bin')
-                    open(compiled_blob, 'wb').write(next(data for place, data in owned if place == start))
+                    open(compiled_blob, 'wb').write(image_slice(start, size))
                     base_lines.append(f'.globl {symbol}\n.type {symbol}, @object\n{symbol}:\n.incbin "{compiled_blob}"\n.size {symbol}, {size}\n')
             for suffix, (target_lines, base_lines) in groups.items():
                 if len(target_lines) == 1:

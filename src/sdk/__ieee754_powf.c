@@ -3,13 +3,9 @@ typedef union { float value; unsigned int word; } ieee_float_shape_type;
 #define GET_FLOAT_WORD(i, d) do { ieee_float_shape_type gf_u; gf_u.value = (d); (i) = gf_u.word; } while (0)
 #define SET_FLOAT_WORD(d, i) do { ieee_float_shape_type sf_u; sf_u.word = (i); (d) = sf_u.value; } while (0)
 
-/* bp = {1.0, 1.5}, dp_h = {0.0, 5.84960938e-01}, dp_l = {0.0, 1.56322085e-06} */
-extern const float RO_FLT_002ABC10[2];
-extern const float RO_FLT_002ABC18[2];
-extern const float RO_FLT_002ABC20[2];
-#define bp RO_FLT_002ABC10
-#define dp_h RO_FLT_002ABC18
-#define dp_l RO_FLT_002ABC20
+static const float bp[2] = {1.0f, 1.5f};
+static const float dp_h[2] = {0.0f, 0.58496094f};
+static const float dp_l[2] = {0.0f, 1.5632209e-06f};
 
 static const float zero = 0.0f;
 static const float one = 1.0f;

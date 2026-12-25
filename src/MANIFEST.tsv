@@ -6130,10 +6130,10 @@ address	name	size	file	whole_file	symbol	layer
 0X244848	sceMcFormat	204	sdk/sceMcFormat.cpp			platform
 0X244918	sceMcDelete	284	sdk/sceMcDelete.cpp			platform
 0X244A58	sceMcGetEntSpace	268	sdk/sceMcGetEntSpace.cpp			platform
-0X244B68	atanf	680	sdk/atanf.cpp			platform
+0X244B68	atanf	680	sdk/atanf.c			platform
 0X244E10	cosf	232	sdk/cosf.c			platform
 0X244EF8	fabsf	28	sdk/fabsf.c			platform
-0X244F18	floorf	228	sdk/floorf.cpp			platform
+0X244F18	floorf	228	sdk/floorf.c			platform
 0X245000	sinf	240	sdk/sinf.c			platform
 0X2450F0	tanf	136	sdk/tanf.c			platform
 0X245178	logf	328	sdk/logf.cpp			platform
@@ -6167,7 +6167,7 @@ address	name	size	file	whole_file	symbol	layer
 0X24A098	func_0024A098	36	sdk/fun_0024a098.c			platform
 0X24A0C0	func_0024A0C0	36	sdk/fun_0024a0c0.c			platform
 0X24A0E8	func_0024A0E8	352	sdk/fun_0024a0e8.c			platform
-0X24A248	__ieee754_log	1264	sdk/__ieee754_log.cpp			platform
+0X24A248	__ieee754_log	1264	sdk/__ieee754_log.c			platform
 0X24A738	func_0024A738	68	sdk/fun_0024a738.cpp			platform
 0X24A780	func_0024A780	48	sdk/fun_0024a780.cpp			platform
 0X24A7B0	func_0024A7B0	112	sdk/fun_0024a7b0.cpp			platform

@@ -6469,10 +6469,10 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x244918	sceMcDelete	284	matched	sdk/sceMcDelete.cpp	0				same	platform
 0x244A38	func_00244A38	32	blocker			remnant				platform
 0x244A58	sceMcGetEntSpace	268	matched	sdk/sceMcGetEntSpace.cpp	0				same	platform
-0x244B68	atanf	680	matched	sdk/atanf.cpp	0				same	platform
+0x244B68	atanf	680	matched	sdk/atanf.c	0				same	platform
 0x244E10	cosf	232	matched	sdk/cosf.c	0				same	platform
 0x244EF8	fabsf	28	matched	sdk/fabsf.c	0				identical	platform
-0x244F18	floorf	228	matched	sdk/floorf.cpp	0				identical	platform
+0x244F18	floorf	228	matched	sdk/floorf.c	0				identical	platform
 0x245000	sinf	240	matched	sdk/sinf.c	0				same	platform
 0x2450F0	tanf	136	matched	sdk/tanf.c	0				same	platform
 0x245178	logf	328	matched	sdk/logf.cpp	0				same	platform
@@ -6506,7 +6506,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x24A098	func_0024A098	36	matched	sdk/fun_0024a098.c	0				identical	platform
 0x24A0C0	func_0024A0C0	36	matched	sdk/fun_0024a0c0.c	0				identical	platform
 0x24A0E8	func_0024A0E8	352	matched	sdk/fun_0024a0e8.c	0				same	platform
-0x24A248	__ieee754_log	1264	matched	sdk/__ieee754_log.cpp	0				same	platform
+0x24A248	__ieee754_log	1264	matched	sdk/__ieee754_log.c	0				same	platform
 0x24A738	func_0024A738	68	matched	sdk/fun_0024a738.cpp	0				identical	platform
 0x24A780	func_0024A780	48	matched	sdk/fun_0024a780.cpp	0				identical	platform
 0x24A7B0	func_0024A7B0	112	matched	sdk/fun_0024a7b0.cpp	0				same	platform

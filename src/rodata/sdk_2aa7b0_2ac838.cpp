@@ -1,17 +1,37 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Retail .rodata 0X2AC838-0X2AC880 (piece rodata/sdk_2aa7b0), one global per Splat label: written by scripts/build/make_data_files.py,
-// listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
+// Typed by hand (make_data_files.py keeps this file)
+// Retail .rodata 0X2AC838-0X2AC864, listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
-extern "C" void func_00253E68();
-extern "C" void func_00253FA8();
-extern "C" void func_00254090();
-extern "C" void func_002540A0();
-extern "C" void func_002540B0();
-extern "C" void func_00254298();
-extern "C" void func_002542A8();
-extern "C" void func_00254678();
-extern "C" void func_00254708();
-extern "C" void func_002547A0();
+#include "mpeg.h"
 
-// data-ok: retail's bytes at 0X2AC838
-extern void *const D_002AC838[18] = {(void *)func_002540A0, (void *)func_00253E68, (void *)func_00254678, (void *)func_00253FA8, (void *)func_00254708, (void *)func_00254090, (void *)func_002540A0, (void *)func_002547A0, (void *)func_002540B0, (void *)func_00254298, (void *)func_002542A8, 0, 0, 0, 0, 0, 0, 0};
+struct MpegHandlerTable {
+    void (*handlers[11])(MPEGDEC *);
+};
+
+extern "C" {
+void func_002540A0(MPEGDEC *);
+void func_00253E68(MPEGDEC *);
+void func_00254678(MPEGDEC *);
+void func_00253FA8(MPEGDEC *);
+void func_00254708(MPEGDEC *);
+void func_00254090(MPEGDEC *);
+void func_002547A0(MPEGDEC *);
+void func_002540B0(MPEGDEC *);
+void func_00254298(MPEGDEC *);
+void func_002542A8(MPEGDEC *);
+}
+
+// data-ok: typed from func_002542B8 (the handlers of the extension codes), retail's bytes at 0X2AC838
+extern const MpegHandlerTable D_002AC838 = {{
+    func_002540A0,
+    func_00253E68,
+    func_00254678,
+    func_00253FA8,
+    func_00254708,
+    func_00254090,
+    func_002540A0,
+    func_002547A0,
+    func_002540B0,
+    func_00254298,
+    func_002542A8,
+}};
