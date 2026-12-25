@@ -195,7 +195,7 @@ void VIFS::AddVifUnpack(UPK upk, int c, void *pvSrc, int uAddr)
     }
 }
 
-extern "C" void CBinaryInputStream_Read_thunk(void *stream, s32, s32);
+extern "C" void ReadBufferedStreamBytes(void *stream, s32, s32);
 
 extern "C" void UnpackHelper__4VIFS3UPKiiPiPPUi(void *thisVifs, void *upk, s32, s32, s32 *, u32 **);
 
@@ -204,7 +204,7 @@ extern "C" void VIFS_AddVifUnpackFromStream(void *thisVifs, void *upk, s32 arg2,
     s32 sp4;
 
     UnpackHelper__4VIFS3UPKiiPiPPUi(thisVifs, upk, arg2, arg4, &sp0, (u32 **)&sp4);
-    CBinaryInputStream_Read_thunk(stream, sp0, sp4);
+    ReadBufferedStreamBytes(stream, sp0, sp4);
 }
 
 struct VIFS_227010 {

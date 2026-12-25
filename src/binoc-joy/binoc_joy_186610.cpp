@@ -64,9 +64,9 @@ struct IKLIMB {
 };
 
 extern "C" {
-unsigned U8Read__18CBinaryInputStream(Bis *);
-int S16Read__18CBinaryInputStream(Bis *);
-void ReadVector__18CBinaryInputStreamP6VECTOR(Bis *, void *);
+unsigned ReadBufferedU8(Bis *);
+int ReadBufferedS16(Bis *);
+void ReadBufferedVector3(Bis *, void *);
 void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
 void InitIkLimb(IKLIMB *);
 void *func_0012DD28(ALO *, XF *, int, void *);
@@ -74,12 +74,12 @@ void *func_0012DD28(ALO *, XF *, int, void *);
 
 static inline XF *ReadXf(ALO *palo, Bis *pbis)
 {
-    return (XF *)palo->PxfFromRef(S16Read__18CBinaryInputStream(pbis));
+    return (XF *)palo->PxfFromRef(ReadBufferedS16(pbis));
 }
 
 extern "C" void LoadAloIkLimbs(ALO *palo, Bis *pbis)
 {
-    int count = U8Read__18CBinaryInputStream(pbis);
+    int count = ReadBufferedU8(pbis);
     if (count == 0)
         return;
     palo->grfso |= 0x1000000000UL;
@@ -97,9 +97,9 @@ extern "C" void LoadAloIkLimbs(ALO *palo, Bis *pbis)
         rec->pxfUpper = ReadXf(palo, pbis);
         rec->pxfLower = ReadXf(palo, pbis);
         rec->pxfEnd = ReadXf(palo, pbis);
-        ReadVector__18CBinaryInputStreamP6VECTOR(pbis, &rec->posEffector);
+        ReadBufferedVector3(pbis, &rec->posEffector);
         rec->xf0 = ReadXf(palo, pbis);
-        ReadVector__18CBinaryInputStreamP6VECTOR(pbis, &rec->posTarget);
+        ReadBufferedVector3(pbis, &rec->posTarget);
         InitIkLimb(rec);
         func_0012DD28(palo, rec->pxfUpper, -1, rec);
         func_0012DD28(palo, rec->pxfLower, -1, rec);

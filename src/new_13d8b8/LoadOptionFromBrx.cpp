@@ -55,13 +55,13 @@ public:
 };
 
 extern "C" {
-CRef LoadRefFromBrx(int otyp, CBinaryInputStream *pbis);
+CRef LoadRefFromBrx(int otyp, BufferedStream *pbis);
 CRef RefSetArgListFromPvs(int cpv, int *aotyp, void **apv);
 MATRIX3Q LoadRotateMatrix(QW vec);
 void FilterColorRgba8_1ed278(void *prgba);
 void *PvAllocSwClearImpl__Fi(ALLOCREQ *preq);
 void *PvAllocStackClearImpl__Fi(ALLOCREQ *preq);
-void CBinaryInputStream_Read_thunk(CBinaryInputStream *pbis, int cb, void *pv);
+void ReadBufferedStreamBytes(BufferedStream *pbis, int cb, void *pv);
 OPTSET *func_00210120(SW *psw);
 DCB *func_001A5D58(LO *plo);
 void DcbSetOptionPlo(LO *plo, void *pv);
@@ -83,20 +83,20 @@ static inline void *PvAllocStackClear(int cb, int cbAlign = 0x10)
     req.cbAlign = cbAlign;
     return PvAllocStackClearImpl__Fi(&req);
 }
-void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, CBinaryInputStream *pbis)
+void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, BufferedStream *pbis)
 {
     LO *plo = (LO *)pbasic;
     if (grfopt & 0x401) {
         CRef aref[32];
         int cref = peopid->cArg;
         for (int iref = 0; iref < cref; iref++) {
-            int otyp = pbis->U16Read();
+            int otyp = pbis->ReadU16();
             if (otyp & 0x8000) {
                 CRef arefList[16];
                 int aotyp[16];
                 void *apv[16];
                 otyp &= ~0x8000;
-                int cpv = pbis->U8Read();
+                int cpv = pbis->ReadU8();
                 for (int ipv = 0; ipv < cpv; ipv++) {
                     arefList[ipv] = LoadRefFromBrx(otyp, pbis);
                     apv[ipv] = &arefList[ipv].m_tag;
@@ -122,54 +122,54 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
         }
         switch (peopid->otyp) {
         case 0:
-            *(u8 *)pv = pbis->U8Read();
+            *(u8 *)pv = pbis->ReadU8();
             break;
         case 5:
         case 6:
-            *(int *)pv = pbis->S32Read();
+            *(int *)pv = pbis->ReadS32();
             break;
         case 1:
-            *(float *)pv = pbis->F32Read();
+            *(float *)pv = pbis->ReadFloat();
             break;
         case 10:
-            ((float *)pv)[0] = pbis->F32Read();
-            ((float *)pv)[1] = pbis->F32Read();
+            ((float *)pv)[0] = pbis->ReadFloat();
+            ((float *)pv)[1] = pbis->ReadFloat();
             break;
         case 2:
         case 9:
         case 11:
-            ((float *)pv)[0] = pbis->F32Read();
-            ((float *)pv)[1] = pbis->F32Read();
-            ((float *)pv)[2] = pbis->F32Read();
+            ((float *)pv)[0] = pbis->ReadFloat();
+            ((float *)pv)[1] = pbis->ReadFloat();
+            ((float *)pv)[2] = pbis->ReadFloat();
             break;
         case 3:
         case 12:
-            ((float *)pv)[0] = pbis->F32Read();
-            ((float *)pv)[1] = pbis->F32Read();
-            ((float *)pv)[2] = pbis->F32Read();
-            ((float *)pv)[3] = pbis->F32Read();
+            ((float *)pv)[0] = pbis->ReadFloat();
+            ((float *)pv)[1] = pbis->ReadFloat();
+            ((float *)pv)[2] = pbis->ReadFloat();
+            ((float *)pv)[3] = pbis->ReadFloat();
             break;
         case 13: {
             RGBA rgba;
-            *(u32 *)&rgba = pbis->U32Read();
+            *(u32 *)&rgba = pbis->ReadU32();
             FilterColorRgba8_1ed278(&rgba);
             *(u32 *)pv = *(u32 *)&rgba;
             break;
         }
         case 4: {
             VECTOR vec;
-            vec.x = pbis->F32Read();
-            vec.y = pbis->F32Read();
-            vec.z = pbis->F32Read();
+            vec.x = pbis->ReadFloat();
+            vec.y = pbis->ReadFloat();
+            vec.z = pbis->ReadFloat();
             *(MATRIX3Q *)pv = LoadRotateMatrix(*(QW *)&vec);
             break;
         }
         case 22: {
             ARYS16 *pary = (ARYS16 *)pv;
-            int c = pbis->U16Read();
+            int c = pbis->ReadU16();
             pary->c = c;
             pary->pv = PvAllocSwClear(c * 2);
-            CBinaryInputStream_Read_thunk(pbis, pary->c * 2, pary->pv);
+            ReadBufferedStreamBytes(pbis, pary->c * 2, pary->pv);
             break;
         }
         case 7:
@@ -181,16 +181,16 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
         case 20:
         case 21:
         case 23:
-            *(int *)pv = pbis->S16Read();
+            *(int *)pv = pbis->ReadS16();
             break;
         default:
             switch ((int)(peopid->otyp & ~0x8000) >> 12) {
             case 1:
-                *(u32 *)pv = pbis->U32Read();
+                *(u32 *)pv = pbis->ReadU32();
                 break;
             case 2:
                 if (grfopt & 0x80) {
-                    int oid = pbis->S32Read();
+                    int oid = pbis->ReadS32();
                     OPTSET *poptset = func_00210120(&B_003DD490);
                     poptset->oid = oid;
                     poptset->ib = (char *)pv - (char *)pbasic;
@@ -199,7 +199,7 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
                     pdcb->pfn = DcbSetOptionPlo;
                 } else {
                     OPTSET optset;
-                    optset.oid = pbis->S32Read();
+                    optset.oid = pbis->ReadS32();
                     optset.ib = peopid->ibSet;
                     DcbSetOptionPlo(plo, &optset);
                 }
@@ -223,26 +223,26 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
         }
         switch (peopid->otyp) {
         case 0:
-            (pbasicSet->*pmf)(pbis->U8Read());
+            (pbasicSet->*pmf)(pbis->ReadU8());
             break;
         case 5:
         case 6:
-            (pbasicSet->*pmf)(pbis->S32Read());
+            (pbasicSet->*pmf)(pbis->ReadS32());
             break;
         case 1:
-            (pbasicSet->*(PMFFLOAT)pmf)(pbis->F32Read());
+            (pbasicSet->*(PMFFLOAT)pmf)(pbis->ReadFloat());
             break;
         case 10: {
             LM2 lm;
-            lm.gMin = pbis->F32Read();
-            lm.gMax = pbis->F32Read();
+            lm.gMin = pbis->ReadFloat();
+            lm.gMax = pbis->ReadFloat();
             (pbasicSet->*(PMFPV)pmf)(&lm);
             break;
         }
         case 9: {
-            float g0 = pbis->F32Read();
-            float g1 = pbis->F32Read();
-            float g2 = pbis->F32Read();
+            float g0 = pbis->ReadFloat();
+            float g1 = pbis->ReadFloat();
+            float g2 = pbis->ReadFloat();
             CLQ3 clq;
             clq.g0 = g0;
             clq.g1 = g1;
@@ -251,9 +251,9 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
             break;
         }
         case 11: {
-            float x = pbis->F32Read();
-            float y = pbis->F32Read();
-            float z = pbis->F32Read();
+            float x = pbis->ReadFloat();
+            float y = pbis->ReadFloat();
+            float z = pbis->ReadFloat();
             VECTOR vec;
             vec.x = x;
             vec.y = y;
@@ -262,9 +262,9 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
             break;
         }
         case 2: {
-            float x = pbis->F32Read();
-            float y = pbis->F32Read();
-            float z = pbis->F32Read();
+            float x = pbis->ReadFloat();
+            float y = pbis->ReadFloat();
+            float z = pbis->ReadFloat();
             VECTOR vec;
             QW qw = VectorFromFloats3(x, y, z);
             *(QW *)&vec = qw;
@@ -272,10 +272,10 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
             break;
         }
         case 12: {
-            float x = pbis->F32Read();
-            float y = pbis->F32Read();
-            float z = pbis->F32Read();
-            float w = pbis->F32Read();
+            float x = pbis->ReadFloat();
+            float y = pbis->ReadFloat();
+            float z = pbis->ReadFloat();
+            float w = pbis->ReadFloat();
             VECTOR vec;
             vec.x = x;
             vec.y = y;
@@ -285,10 +285,10 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
             break;
         }
         case 3: {
-            float x = pbis->F32Read();
-            float y = pbis->F32Read();
-            float z = pbis->F32Read();
-            float w = pbis->F32Read();
+            float x = pbis->ReadFloat();
+            float y = pbis->ReadFloat();
+            float z = pbis->ReadFloat();
+            float w = pbis->ReadFloat();
             VECTOR vec;
             QW qw = VectorFromFloats4(x, y, z, w);
             *(QW *)&vec = qw;
@@ -297,7 +297,7 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
         }
         case 13: {
             RGBA rgbaRead;
-            *(u32 *)&rgbaRead = pbis->U32Read();
+            *(u32 *)&rgbaRead = pbis->ReadU32();
             FilterColorRgba8_1ed278(&rgbaRead);
             RGBA rgba;
             rgba = rgbaRead;
@@ -306,9 +306,9 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
         }
         case 4: {
             VECTOR vec;
-            vec.x = pbis->F32Read();
-            vec.y = pbis->F32Read();
-            vec.z = pbis->F32Read();
+            vec.x = pbis->ReadFloat();
+            vec.y = pbis->ReadFloat();
+            vec.z = pbis->ReadFloat();
             MATRIX3Q mat;
             mat = LoadRotateMatrix(*(QW *)&vec);
             (pbasicSet->*(PMFPV)pmf)(&mat);
@@ -317,10 +317,10 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
         case 22: {
             CStackFrame frame;
             ARYS16 ary;
-            int c = pbis->U16Read();
+            int c = pbis->ReadU16();
             ary.c = c;
             ary.pv = PvAllocStackClear(c * 2);
-            CBinaryInputStream_Read_thunk(pbis, ary.c * 2, ary.pv);
+            ReadBufferedStreamBytes(pbis, ary.c * 2, ary.pv);
             (pbasicSet->*(PMFPV)pmf)(&ary);
             break;
         }
@@ -333,16 +333,16 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
         case 20:
         case 21:
         case 23:
-            (pbasicSet->*pmf)(pbis->S16Read());
+            (pbasicSet->*pmf)(pbis->ReadS16());
             break;
         default:
             switch ((int)(peopid->otyp & ~0x8000) >> 12) {
             case 1:
-                (pbasicSet->*pmf)(pbis->U32Read());
+                (pbasicSet->*pmf)(pbis->ReadU32());
                 break;
             case 2:
                 if (grfopt & 0x100) {
-                    int oid = pbis->S32Read();
+                    int oid = pbis->ReadS32();
                     OPTCALL *poptcall = (OPTCALL *)func_00210120(&B_003DD490);
                     poptcall->oid = oid;
                     poptcall->pmf = peopid->pmfSetAlt;
@@ -351,7 +351,7 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
                     pdcb->pv = poptcall;
                 } else {
                     OPTCALL optcall;
-                    optcall.oid = pbis->S32Read();
+                    optcall.oid = pbis->ReadS32();
                     optcall.pmf = peopid->pmfSet;
                     DcbCallOptionPlo(plo, &optcall);
                 }

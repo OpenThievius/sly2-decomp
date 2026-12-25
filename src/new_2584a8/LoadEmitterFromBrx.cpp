@@ -1,14 +1,14 @@
 #include "sly2.h"
 #include "alloc.h"
 #include "emitter.h"
-struct CBinaryInputStream;
+struct BufferedStream;
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" void InitEmitb(void *);
-extern "C" void LoadXfmFromBrx(EMITTER *, CBinaryInputStream *);
-void LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream(EMITMESH *, CBinaryInputStream *);
-extern "C" void LoadEmitblipColorsFromBrx(EMITTER *, CBinaryInputStream *);
+extern "C" void LoadXfmFromBrx(EMITTER *, BufferedStream *);
+void LoadEmitmeshFromBrx__FP8EMITMESHP14BufferedStream(EMITMESH *, BufferedStream *);
+extern "C" void LoadEmitblipColorsFromBrx(EMITTER *, BufferedStream *);
 
-extern "C" void LoadEmitterFromBrx(EMITTER *pemitter, CBinaryInputStream *pbis)
+extern "C" void LoadEmitterFromBrx(EMITTER *pemitter, BufferedStream *pbis)
 {
     ALLOCREQ allocreq;
     allocreq.cb = 0x100;
@@ -19,6 +19,6 @@ extern "C" void LoadEmitterFromBrx(EMITTER *pemitter, CBinaryInputStream *pbis)
     LoadXfmFromBrx(pemitter, pbis);
     EMITB *pemitb = pemitter->pemitb;
     if (pemitb->emitok == 3)
-        LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream(pemitb->pemitmesh, pbis);
+        LoadEmitmeshFromBrx__FP8EMITMESHP14BufferedStream(pemitb->pemitmesh, pbis);
     LoadEmitblipColorsFromBrx(pemitter, pbis);
 }

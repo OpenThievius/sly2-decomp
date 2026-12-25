@@ -8,7 +8,7 @@ struct SAVE;
 struct STREAM { u8 unknown_0x0[0x70]; };
 #else
 #include "bislayout.h" /* host: the stream is the real class (vptr first, pointer-wide fields), never a flat retail-size view */
-typedef CBinaryFileStream STREAM;
+typedef BufferedFileStream STREAM;
 #endif
 extern "C" {
 int sprintf(char *, const char *, ...);
@@ -16,11 +16,11 @@ int McOpenFile(SAVE *, const char *, int, int *);
 int McWrite(SAVE *, int, void *, int, int *);
 int McClose(SAVE *, int);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
-void *CBinaryInputStream_ConstructFromBuffer(STREAM *, int, void *, int);
-int CBinaryFileStream_FOpenLocation(STREAM *, CFileLocation *);
-int CBinaryInputStream_Read(STREAM *, int, void *);
-void CBinaryFileStream_Close(STREAM *);
-void CBinaryFileStream_Destructor(STREAM *, int);
+void *BufferedStream_ConstructFromBuffer(STREAM *, int, void *, int);
+int BufferedFileStream_FOpenLocation(STREAM *, CFileLocation *);
+int ReadBufferedStreamData(STREAM *, int, void *);
+void BufferedFileStream_Close(STREAM *);
+void BufferedFileStream_Destructor(STREAM *, int);
 extern const char RO_002A6CB8[];
 }
 extern "C" int load_file_from_disc(SAVE *psave, const char *dir, const MOVIE *record, const char *file)
@@ -42,14 +42,14 @@ extern "C" int load_file_from_disc(SAVE *psave, const char *dir, const MOVIE *re
         req->cbAlign = 0x10;
         void *buffer = PvAllocStackImpl__Fi(req);
         STREAM stream;
-        CBinaryInputStream_ConstructFromBuffer(&stream, 0x403F, buffer, 0);
+        BufferedStream_ConstructFromBuffer(&stream, 0x403F, buffer, 0);
         char data[0x1000];
         int written;
         int count;
-        if (!location.Set(record) || CBinaryFileStream_FOpenLocation(&stream, &location) == 0) {
+        if (!location.Set(record) || BufferedFileStream_FOpenLocation(&stream, &location) == 0) {
             error = 0x27;
         } else {
-            while ((count = CBinaryInputStream_Read(&stream, 0x1000, data)) != 0) {
+            while ((count = ReadBufferedStreamData(&stream, 0x1000, data)) != 0) {
                 error = McWrite(psave, fd, data, count, &written);
                 if (error != 0)
                     goto done;
@@ -61,11 +61,11 @@ extern "C" int load_file_from_disc(SAVE *psave, const char *dir, const MOVIE *re
             error = 0;
         }
     done:
-        CBinaryFileStream_Close(&stream);
+        BufferedFileStream_Close(&stream);
         int closeError = McClose(psave, fd);
         if (error == 0)
             error = closeError;
-        CBinaryFileStream_Destructor(&stream, 2);
+        BufferedFileStream_Destructor(&stream, 2);
     }
     CStackFrame_Destructor(frame, 2);
     return error;

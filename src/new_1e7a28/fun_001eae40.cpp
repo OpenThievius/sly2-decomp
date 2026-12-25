@@ -4,13 +4,13 @@
 extern "C" int B_003DCFF8;
 extern "C" PALETTE *B_003DCFFC;
 extern "C" int B_003DCF9C;
-extern "C" int U16Read__18CBinaryInputStream(void *);
+extern "C" int ReadBufferedU16(void *);
 extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
 extern "C" void func_001EA8A8(void *, PALETTE *);
 
 extern "C" void func_001EAE40(void *pbis)
 {
-    B_003DCFF8 = U16Read__18CBinaryInputStream(pbis);
+    B_003DCFF8 = ReadBufferedU16(pbis);
     ALLOCREQ request;
     request.cb = B_003DCFF8 << 5;
     request.cbAlign = 0x10;

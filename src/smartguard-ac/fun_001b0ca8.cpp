@@ -3,11 +3,11 @@
 #include "xf.h"
 #include "bis.h"
 extern "C" {
-void CSo_LoadFromBrx(SO *pso, CBinaryInputStream *pbis);
+void CSo_LoadFromBrx(SO *pso, BufferedStream *pbis);
 void ResolveSlotSoAsegs(SLOTSO *pso);
 void SetXfKind(SO *pso, XF *pxf, int kind);
 
-void func_001B0CA8(SLOTSO *pso, CBinaryInputStream *pbis) {
+void func_001B0CA8(SLOTSO *pso, BufferedStream *pbis) {
     CSo_LoadFromBrx(pso, pbis);
     SetXfKind(pso, pso->pxfLinear, 1);
     XF *pxfLinear = pso->pxfLinear;

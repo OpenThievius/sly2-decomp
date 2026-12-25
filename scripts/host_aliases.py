@@ -5,8 +5,8 @@
   python3 scripts/host_aliases.py            (writes the file)
   python3 scripts/host_aliases.py --check    (exits 1 when the file is not current)
 
-A host compiler names a free function `_Z6CopyAbPvS_j` and a method `_ZN18CBinaryInputStream7U16ReadEv`, and retail's own name for the
-same function is `CopyAb__FPvT0Ui` and `U16Read__18CBinaryInputStream`. This lists, for every function of src/MANIFEST.tsv named the
+A host compiler names a free function `_Z6CopyAbPvS_j` and a method `_ZN14BufferedStream7U16ReadEv`, and retail's own name for the
+same function is `CopyAb__FPvT0Ui` and `ReadBufferedU16`. This lists, for every function of src/MANIFEST.tsv named the
 gcc 2.95 way, what a host port needs to tell which definition a call by its host name reaches:
 
   address     the retail address (hex)

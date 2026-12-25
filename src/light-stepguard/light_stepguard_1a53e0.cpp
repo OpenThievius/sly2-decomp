@@ -315,10 +315,10 @@ LO *func_001A5BF0(LO *plo)
 }
 
 extern "C" {
-s32 LoadOptionsFromBrx__FPvP18CBinaryInputStream_1A5C28(); /* extern */
+s32 LoadOptionsFromBrx__FPvP14BufferedStream_1A5C28(); /* extern */
 
 void LoadLoFromBrx(void) {
-    LoadOptionsFromBrx__FPvP18CBinaryInputStream_1A5C28();
+    LoadOptionsFromBrx__FPvP14BufferedStream_1A5C28();
 }
 }
 

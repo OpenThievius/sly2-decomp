@@ -103,7 +103,7 @@ struct ACT2 {
     u8 unknown_0x1C[0x4];
     /* 0x20 */ QW posTarget;       /* LoadAloFromBrx: the dof value at load time; GetActlaRotationGoal makes it XF::posGoal while
                                       the target is beyond sLookat */
-    /* 0x30 */ struct CLQ clqPan;  /* LoadAloFromBrx reads 12 bytes into each (func_00117F90), 8 into each range (func_00117FB0) */
+    /* 0x30 */ struct CLQ clqPan;  /* LoadAloFromBrx reads 12 bytes into each (ReadBufferedQuadratic), 8 into each range (ReadBufferedRange) */
     u8 unknown_0x3C[0x4];
     /* 0x40 */ struct CLQ clqTilt;
     u8 unknown_0x4C[0x4];

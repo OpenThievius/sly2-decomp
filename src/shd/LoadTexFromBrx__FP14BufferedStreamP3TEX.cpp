@@ -4,18 +4,18 @@
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" BMP *B_003DCFF4;
 extern "C" CLUT *B_003DCFFC;
-void LoadTexFromBrx(CBinaryInputStream *pbis, TEX *ptex)
+void LoadTexFromBrx(BufferedStream *pbis, TEX *ptex)
 {
     ALLOCREQ req;
     int i;
-    CBinaryInputStream_Read_thunk(pbis, 8, ptex);
+    ReadBufferedStreamBytes(pbis, 8, ptex);
     int cbmp = ptex->cbmp;
     if (cbmp != 0) {
         req.cb = cbmp * sizeof(BMP *);
         req.cbAlign = 0x10;
         ptex->abmp = (BMP **)PvAllocSwImpl__Fi(&req);
         for (i = 0; i < ptex->cbmp; i++) {
-            unsigned index = pbis->U16Read();
+            unsigned index = pbis->ReadU16();
             ptex->abmp[i] = B_003DCFF4 + index;
         }
     }
@@ -25,7 +25,7 @@ void LoadTexFromBrx(CBinaryInputStream *pbis, TEX *ptex)
         req.cbAlign = 0x10;
         ptex->apal = (CLUT **)PvAllocSwImpl__Fi(&req);
         for (i = 0; i < ptex->cpal; i++) {
-            unsigned index = pbis->U16Read();
+            unsigned index = pbis->ReadU16();
             if (index == 0xFFFF)
                 ptex->apal[i] = 0;
             else

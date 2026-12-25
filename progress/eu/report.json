@@ -2653,7 +2653,7 @@
      "address": "1152"
     },
     {
-     "name": "CBinaryInputStream_Constructor",
+     "name": "ConstructBufferedStream",
      "size": "68",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -2866,172 +2866,150 @@
    ],
    "functions": [
     {
-     "name": "Align__18CBinaryInputStreami",
+     "name": "AlignBufferedStreamPosition",
      "size": "44",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CBinaryInputStream::Align(int)"
-     },
+     "metadata": {},
      "address": "0"
     },
     {
-     "name": "CBinaryInputStream_Skip",
+     "name": "SkipBufferedStreamBytes",
      "size": "28",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "48"
     },
     {
-     "name": "func_001179D8",
+     "name": "EnableBufferedStreamUnpacking",
      "size": "24",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "80"
     },
     {
-     "name": "Decompress__18CBinaryInputStream",
+     "name": "UnpackBufferedStream",
      "size": "468",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CBinaryInputStream::Decompress"
-     },
+     "metadata": {},
      "address": "104"
     },
     {
-     "name": "U8Read__18CBinaryInputStream",
+     "name": "ReadBufferedU8",
      "size": "80",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CBinaryInputStream::U8Read"
-     },
+     "metadata": {},
      "address": "584"
     },
     {
-     "name": "U16Read__18CBinaryInputStream",
+     "name": "ReadBufferedU16",
      "size": "96",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CBinaryInputStream::U16Read"
-     },
+     "metadata": {},
      "address": "664"
     },
     {
-     "name": "U32Read__18CBinaryInputStream",
+     "name": "ReadBufferedU32",
      "size": "116",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CBinaryInputStream::U32Read"
-     },
+     "metadata": {},
      "address": "760"
     },
     {
-     "name": "S8Read__18CBinaryInputStream",
+     "name": "ReadBufferedS8",
      "size": "80",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CBinaryInputStream::S8Read"
-     },
+     "metadata": {},
      "address": "888"
     },
     {
-     "name": "S16Read__18CBinaryInputStream",
+     "name": "ReadBufferedS16",
      "size": "100",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CBinaryInputStream::S16Read"
-     },
+     "metadata": {},
      "address": "968"
     },
     {
-     "name": "S32Read__18CBinaryInputStream",
+     "name": "ReadBufferedS32",
      "size": "116",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CBinaryInputStream::S32Read"
-     },
+     "metadata": {},
      "address": "1072"
     },
     {
-     "name": "F32Read__18CBinaryInputStream",
+     "name": "ReadBufferedFloat",
      "size": "120",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CBinaryInputStream::F32Read"
-     },
+     "metadata": {},
      "address": "1200"
     },
     {
-     "name": "ReadVector__18CBinaryInputStreamP6VECTOR",
+     "name": "ReadBufferedVector3",
      "size": "32",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CBinaryInputStream::ReadVector(VECTOR *)"
-     },
+     "metadata": {},
      "address": "1320"
     },
     {
-     "name": "CBinaryInputStream_ReadMatrix",
+     "name": "ReadBufferedRotation3",
      "size": "72",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1352"
     },
     {
-     "name": "CBinaryInputStream_ReadMatrix4",
+     "name": "ReadBufferedMatrix4",
      "size": "84",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1424"
     },
     {
-     "name": "CBinaryInputStream_ReadVector4",
+     "name": "ReadBufferedVector4",
      "size": "32",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1512"
     },
     {
-     "name": "func_00117F90",
+     "name": "ReadBufferedQuadratic",
      "size": "32",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1544"
     },
     {
-     "name": "func_00117FB0",
+     "name": "ReadBufferedRange",
      "size": "32",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1576"
     },
     {
-     "name": "CBinaryInputStream_ReadGeom",
+     "name": "ReadMeshFromStream",
      "size": "580",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1608"
     },
     {
-     "name": "CBinaryInputStream_ReadBspc",
+     "name": "ReadFaceTree",
      "size": "340",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2200"
     },
     {
-     "name": "func_00118380",
+     "name": "ReadBufferedString",
      "size": "156",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2552"
     },
     {
-     "name": "Unknown1__18CBinaryInputStream",
+     "name": "SkipBufferedBlock",
      "size": "52",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CBinaryInputStream::Unknown1"
-     },
+     "metadata": {},
      "address": "2712"
     }
    ],
@@ -3310,14 +3288,14 @@
    ],
    "functions": [
     {
-     "name": "func_00118458",
+     "name": "ReadBufferedBlock64",
      "size": "32",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "0"
     },
     {
-     "name": "func_00118480",
+     "name": "ConstructBufferedMemoryStream",
      "size": "52",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -3360,48 +3338,48 @@
    ],
    "functions": [
     {
-     "name": "PumpCd__18CBinaryInputStream",
+     "name": "PumpCd__14BufferedStream",
      "size": "704",
      "fuzzy_match_percent": 100.0,
      "metadata": {
-      "demangled_name": "CBinaryInputStream::PumpCd"
+      "demangled_name": "BufferedStream::PumpCd"
      },
      "address": "0"
     },
     {
-     "name": "CBinaryFileStream_PumpFile",
+     "name": "BufferedFileStream_PumpFile",
      "size": "60",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "704"
     },
     {
-     "name": "CBinaryFileStream_Pump",
+     "name": "BufferedFileStream_Pump",
      "size": "76",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "768"
     },
     {
-     "name": "CBinaryFileStream_Close",
+     "name": "BufferedFileStream_Close",
      "size": "108",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "848"
     },
     {
-     "name": "CBinaryFileStream_FOpenLocation",
+     "name": "BufferedFileStream_FOpenLocation",
      "size": "56",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "960"
     },
     {
-     "name": "FOpenSector__18CBinaryInputStreamUiUi",
+     "name": "FOpenSector__14BufferedStreamUiUi",
      "size": "96",
      "fuzzy_match_percent": 100.0,
      "metadata": {
-      "demangled_name": "CBinaryInputStream::FOpenSector(unsigned int, unsigned int)"
+      "demangled_name": "BufferedStream::FOpenSector(unsigned int, unsigned int)"
      },
      "address": "1016"
     }
@@ -3442,11 +3420,11 @@
    ],
    "functions": [
     {
-     "name": "_$_18CBinaryInputStream",
+     "name": "_$_14BufferedStream",
      "size": "96",
      "fuzzy_match_percent": 100.0,
      "metadata": {
-      "demangled_name": "CBinaryInputStream::~CBinaryInputStream(void)"
+      "demangled_name": "BufferedStream::~BufferedStream(void)"
      },
      "address": "0"
     }
@@ -4727,11 +4705,11 @@
    ],
    "functions": [
     {
-     "name": "LoadOptionsFromBrx__FPvP18CBinaryInputStream",
+     "name": "LoadOptionsFromBrx__FPvP14BufferedStream",
      "size": "116",
      "fuzzy_match_percent": 100.0,
      "metadata": {
-      "demangled_name": "LoadOptionsFromBrx(void*, CBinaryInputStream*)"
+      "demangled_name": "LoadOptionsFromBrx(void*, BufferedStream*)"
      },
      "address": "0"
     }
@@ -5865,11 +5843,11 @@
    ],
    "functions": [
     {
-     "name": "LoadVolbtnFromBrx__FP6VOLBTNP18CBinaryInputStream",
+     "name": "LoadVolbtnFromBrx__FP6VOLBTNP14BufferedStream",
      "size": "64",
      "fuzzy_match_percent": 100.0,
      "metadata": {
-      "demangled_name": "LoadVolbtnFromBrx(VOLBTN*, CBinaryInputStream*)"
+      "demangled_name": "LoadVolbtnFromBrx(VOLBTN*, BufferedStream*)"
      },
      "address": "0"
     },
@@ -9488,11 +9466,11 @@
      "address": "0"
     },
     {
-     "name": "LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream",
+     "name": "LoadEmitmeshFromBrx__FP8EMITMESHP14BufferedStream",
      "size": "660",
      "fuzzy_match_percent": 100.0,
      "metadata": {
-      "demangled_name": "LoadEmitmeshFromBrx(EMITMESH*, CBinaryInputStream*)"
+      "demangled_name": "LoadEmitmeshFromBrx(EMITMESH*, BufferedStream*)"
      },
      "address": "144"
     },
@@ -11880,7 +11858,7 @@
    ],
    "functions": [
     {
-     "name": "CBinaryInputStream_Close",
+     "name": "CloseBufferedStream",
      "size": "28",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -13450,7 +13428,7 @@
      "address": "3336"
     },
     {
-     "name": "CBinaryInputStream_ConstructFromBuffer",
+     "name": "BufferedStream_ConstructFromBuffer",
      "size": "168",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -25518,21 +25496,21 @@
    ],
    "functions": [
     {
-     "name": "CBinaryInputStream_Pump",
+     "name": "FillBufferedStream",
      "size": "136",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "0"
     },
     {
-     "name": "CBinaryInputStream_Read",
+     "name": "ReadBufferedStreamData",
      "size": "204",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "136"
     },
     {
-     "name": "CBinaryInputStream_Read_thunk",
+     "name": "ReadBufferedStreamBytes",
      "size": "28",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -42424,7 +42402,7 @@
    ],
    "functions": [
     {
-     "name": "func_001184B8",
+     "name": "DestroyBufferedMemoryStream",
      "size": "48",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -42467,14 +42445,14 @@
    ],
    "functions": [
     {
-     "name": "func_001184E8",
+     "name": "RefillBufferedMemoryStream",
      "size": "24",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "0"
     },
     {
-     "name": "func_00118500",
+     "name": "OpenBufferedMemoryStream",
      "size": "16",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -47297,11 +47275,11 @@
    ],
    "functions": [
     {
-     "name": "LoadTexFromBrx__FP18CBinaryInputStreamP3TEX",
+     "name": "LoadTexFromBrx__FP14BufferedStreamP3TEX",
      "size": "328",
      "fuzzy_match_percent": 100.0,
      "metadata": {
-      "demangled_name": "LoadTexFromBrx(CBinaryInputStream*, TEX*)"
+      "demangled_name": "LoadTexFromBrx(BufferedStream*, TEX*)"
      },
      "address": "0"
     },
@@ -52420,7 +52398,7 @@
    ],
    "functions": [
     {
-     "name": "CBinaryFileStream_Destructor",
+     "name": "BufferedFileStream_Destructor",
      "size": "80",
      "fuzzy_match_percent": 100.0,
      "metadata": {},

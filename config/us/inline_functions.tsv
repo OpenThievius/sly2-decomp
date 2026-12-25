@@ -168,7 +168,7 @@ address	name	size	kind
 0X158728	FillDzgDz	560	vu
 0X158B20	SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf	768	vu
 0X158E20	ApplyDzg	416	vu
-0X159240	LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream	664	vu
+0X159240	LoadEmitmeshFromBrx__FP8EMITMESHP14BufferedStream	664	vu
 0X159A20	ModifyEmitterParticles__FP7EMITTER	608	vu
 0X159C80	UpdateEmitter__FP7EMITTERf	1208	vu
 0X15A2C0	WakeSoWater__FP2SOP5WATERfP6VECTORT3ff	1352	vu

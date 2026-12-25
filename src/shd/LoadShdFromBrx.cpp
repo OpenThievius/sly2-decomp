@@ -2,16 +2,16 @@
 #include "bis.h"
 #include "shd.h"
 extern "C" void FilterColorRgba8_1ed278(void *);
-void LoadTexFromBrx(CBinaryInputStream *, TEX *);
+void LoadTexFromBrx(BufferedStream *, TEX *);
 extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
 extern MAT **B_003DD004;
-extern "C" void LoadShdFromBrx(CBinaryInputStream *stream, SHD *shd) {
+extern "C" void LoadShdFromBrx(BufferedStream *stream, SHD *shd) {
     ALLOCREQ request;
-    CBinaryInputStream_Read_thunk(stream, 0x18, shd);
+    ReadBufferedStreamBytes(stream, 0x18, shd);
     FilterColorRgba8_1ed278(&shd->rgba8);
     FilterColorRgba8_1ed278(&shd->rgbaC);
     FilterColorRgba8_1ed278(&shd->rgbaTex);
-    int textureIndex = stream->S16Read();
+    int textureIndex = stream->ReadS16();
     if (textureIndex >= 0) {
         shd->pmat = B_003DD004[textureIndex];
     }

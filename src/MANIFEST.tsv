@@ -852,39 +852,39 @@ address	name	size	file	whole_file	symbol	layer
 0X117308	EvaluateBezierMat	820	memory-bez/EvaluateBezierFloat_file.cpp	memory-bez/EvaluateBezierFloat_file.cpp	EvaluateBezierMat	engine
 0X117650	bez__static_initialization_and_destruction_0	308	memory-bez/EvaluateBezierFloat_file.cpp	memory-bez/EvaluateBezierFloat_file.cpp	bez__static_initialization_and_destruction_0	engine
 0X117788	func_00117788	32	memory-bez/EvaluateBezierFloat_file.cpp	memory-bez/EvaluateBezierFloat_file.cpp	func_00117788	engine
-0X1177A8	CBinaryInputStream_Constructor	68	bez-geom/CBinaryInputStream_Constructor.c			engine
-0X1177F0	InitGeom__FP4GEOM	28	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	InitGeom__FP4GEOM	engine
-0X117810	CBinaryInputStream_Pump	136	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_Pump	engine
-0X117898	CBinaryInputStream_Read	204	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_Read	engine
-0X117968	CBinaryInputStream_Read_thunk	28	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_Read_thunk	engine
-0X117988	Align__18CBinaryInputStreami	44	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	Align__18CBinaryInputStreami	engine
-0X1179B8	CBinaryInputStream_Skip	28	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_Skip	engine
-0X1179D8	func_001179D8	24	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_001179D8	engine
-0X1179F0	Decompress__18CBinaryInputStream	468	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream::Decompress	engine
-0X117BD0	U8Read__18CBinaryInputStream	80	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	U8Read__18CBinaryInputStream	engine
-0X117C20	U16Read__18CBinaryInputStream	96	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	U16Read__18CBinaryInputStream	engine
-0X117C80	U32Read__18CBinaryInputStream	116	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	U32Read__18CBinaryInputStream	engine
-0X117D00	S8Read__18CBinaryInputStream	80	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	S8Read__18CBinaryInputStream	engine
-0X117D50	S16Read__18CBinaryInputStream	100	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	S16Read__18CBinaryInputStream	engine
-0X117DB8	S32Read__18CBinaryInputStream	116	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	S32Read__18CBinaryInputStream	engine
-0X117E38	F32Read__18CBinaryInputStream	120	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	F32Read__18CBinaryInputStream	engine
-0X117EB0	ReadVector__18CBinaryInputStreamP6VECTOR	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	ReadVector__18CBinaryInputStreamP6VECTOR	engine
-0X117ED0	CBinaryInputStream_ReadMatrix	72	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_ReadMatrix	engine
-0X117F18	CBinaryInputStream_ReadMatrix4	84	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_ReadMatrix4	engine
-0X117F70	CBinaryInputStream_ReadVector4	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_ReadVector4	engine
-0X117F90	func_00117F90	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00117F90	engine
-0X117FB0	func_00117FB0	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00117FB0	engine
-0X117FD0	CBinaryInputStream_ReadGeom	580	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_ReadGeom	engine
-0X118220	CBinaryInputStream_ReadBspc	340	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_ReadBspc	engine
-0X118380	func_00118380	156	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118380	engine
-0X118420	Unknown1__18CBinaryInputStream	52	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	Unknown1__18CBinaryInputStream	engine
-0X118458	func_00118458	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118458	engine
-0X118480	func_00118480	52	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118480	engine
-0X1184B8	func_001184B8	48	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_001184B8	platform
-0X1184E8	func_001184E8	24	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_001184E8	platform
-0X118500	func_00118500	16	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118500	platform
-0X118510	CreateSharedSlotheaps_118510	308	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CreateSharedSlotheaps_118510	platform
-0X118648	func_00118648	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118648	platform
+0X1177A8	ConstructBufferedStream	68	bez-geom/ConstructBufferedStream.c			engine
+0X1177F0	CloseBufferedStream	28	geom/buffered_stream.cpp	geom/buffered_stream.cpp	CloseBufferedStream	engine
+0X117810	FillBufferedStream	136	geom/buffered_stream.cpp	geom/buffered_stream.cpp	FillBufferedStream	engine
+0X117898	ReadBufferedStreamData	204	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedStreamData	engine
+0X117968	ReadBufferedStreamBytes	28	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedStreamBytes	engine
+0X117988	AlignBufferedStreamPosition	44	geom/buffered_stream.cpp	geom/buffered_stream.cpp	AlignBufferedStreamPosition	engine
+0X1179B8	SkipBufferedStreamBytes	28	geom/buffered_stream.cpp	geom/buffered_stream.cpp	SkipBufferedStreamBytes	engine
+0X1179D8	EnableBufferedStreamUnpacking	24	geom/buffered_stream.cpp	geom/buffered_stream.cpp	EnableBufferedStreamUnpacking	engine
+0X1179F0	UnpackBufferedStream	468	geom/buffered_stream.cpp	geom/buffered_stream.cpp	__static_initialization_and_destruction_0	engine
+0X117BD0	ReadBufferedU8	80	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedU8	engine
+0X117C20	ReadBufferedU16	96	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedU16	engine
+0X117C80	ReadBufferedU32	116	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedU32	engine
+0X117D00	ReadBufferedS8	80	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedS8	engine
+0X117D50	ReadBufferedS16	100	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedS16	engine
+0X117DB8	ReadBufferedS32	116	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedS32	engine
+0X117E38	ReadBufferedFloat	120	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedFloat	engine
+0X117EB0	ReadBufferedVector3	32	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedVector3	engine
+0X117ED0	ReadBufferedRotation3	72	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedRotation3	engine
+0X117F18	ReadBufferedMatrix4	84	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedMatrix4	engine
+0X117F70	ReadBufferedVector4	32	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedVector4	engine
+0X117F90	ReadBufferedQuadratic	32	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedQuadratic	engine
+0X117FB0	ReadBufferedRange	32	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedRange	engine
+0X117FD0	ReadMeshFromStream	580	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadMeshFromStream	engine
+0X118220	ReadFaceTree	340	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadFaceTree	engine
+0X118380	ReadBufferedString	156	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedString	engine
+0X118420	SkipBufferedBlock	52	geom/buffered_stream.cpp	geom/buffered_stream.cpp	SkipBufferedBlock	engine
+0X118458	ReadBufferedBlock64	32	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedBlock64	engine
+0X118480	ConstructBufferedMemoryStream	52	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ConstructBufferedMemoryStream	engine
+0X1184B8	DestroyBufferedMemoryStream	48	geom/buffered_stream.cpp	geom/buffered_stream.cpp	DestroyBufferedMemoryStream	platform
+0X1184E8	RefillBufferedMemoryStream	24	geom/buffered_stream.cpp	geom/buffered_stream.cpp	RefillBufferedMemoryStream	platform
+0X118500	OpenBufferedMemoryStream	16	geom/buffered_stream.cpp	geom/buffered_stream.cpp	OpenBufferedMemoryStream	platform
+0X118510	CreateSharedSlotheaps_118510	308	geom/buffered_stream.cpp	geom/buffered_stream.cpp	CreateSharedSlotheaps_118510	platform
+0X118648	func_00118648	32	geom/buffered_stream.cpp	geom/buffered_stream.cpp	func_00118648	platform
 0X118668	ClsgClipEdgeToBsp	1052	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	ClsgClipEdgeToBsp	platform
 0X118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	636	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PruneBsp__FP3BSPP6VECTORfPP3BSP	engine
 0X118D08	bevy_physics_point_118d08	672	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	bevy_physics_point_118d08	engine
@@ -1678,7 +1678,7 @@ address	name	size	file	whole_file	symbol	layer
 0X13E5E0	DcbCallOptionPlo	172	new_13d8b8/DcbCallOptionPlo.cpp			engine
 0X13E690	LoadRefFromBrx	392	new_13d8b8/LoadRefFromBrx.cpp			engine
 0X13E818	LoadOptionFromBrx	4088	new_13d8b8/LoadOptionFromBrx.cpp			engine
-0X13F810	LoadOptionsFromBrx__FPvP18CBinaryInputStream	116	brx/LoadOptionsFromBrx__FPvP18CBinaryInputStream.cpp			engine
+0X13F810	LoadOptionsFromBrx__FPvP14BufferedStream	116	brx/LoadOptionsFromBrx__FPvP14BufferedStream.cpp			engine
 0X13F888	InitPloarray	32	new_13f888/InitPloarray.cpp			engine
 0X13F8A8	AppendPloarray	232	new_13f888/AppendPloarray_file.cpp	new_13f888/AppendPloarray_file.cpp	AppendPloarray	engine
 0X13F990	func_0013F990	156	new_13f888/AppendPloarray_file.cpp	new_13f888/AppendPloarray_file.cpp	func_0013F990	engine
@@ -1883,7 +1883,7 @@ address	name	size	file	whole_file	symbol	layer
 0X149290	func_00149290	28	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	func_00149290	game
 0X1492B0	func_001492B0	64	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	func_001492B0	game
 0X1492F0	InitVolbtn	104	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	InitVolbtn	game
-0X149358	LoadVolbtnFromBrx__FP6VOLBTNP18CBinaryInputStream	64	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	LoadVolbtnFromBrx__FP6VOLBTNP18CBinaryInputStream	game
+0X149358	LoadVolbtnFromBrx__FP6VOLBTNP14BufferedStream	64	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	LoadVolbtnFromBrx__FP6VOLBTNP14BufferedStream	game
 0X149398	CVolbtn_PostLoad	92	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	CVolbtn_PostLoad	game
 0X1493F8	CloneVolbtn__FP6VOLBTNT0	40	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	CloneVolbtn__FP6VOLBTNT0	game
 0X149420	func_00149420	32	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	func_00149420	game
@@ -2224,7 +2224,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1590F8	func_001590F8	32	dmas-dzg/InitDzg_file.cpp	dmas-dzg/InitDzg_file.cpp	func_001590F8	game
 0X159118	InitEmitb	152	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	InitEmitb	game
 0X1591B0	InitEmitter__FP7EMITTER	144	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	InitEmitter	engine
-0X159240	LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream	660	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream	engine
+0X159240	LoadEmitmeshFromBrx__FP8EMITMESHP14BufferedStream	660	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	LoadEmitmeshFromBrx__FP8EMITMESHP14BufferedStream	engine
 0X1594D8	AddSwFocusFollower_thunk	36	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	AddSwFocusFollower_thunk	engine
 0X159500	CEmitter_PostLoad	1128	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	CEmitter_PostLoad	engine
 0X159968	AttachEmitterToReference	64	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	AttachEmitterToReference	engine
@@ -2942,16 +2942,16 @@ address	name	size	file	whole_file	symbol	layer
 0X184670	PmemberFromLo	220	hide-splice-gc/PmemberFromLo_file.cpp	hide-splice-gc/PmemberFromLo_file.cpp	PmemberFromLo	game
 0X184750	StaticInitSlotheaps_184750	308	hide-splice-gc/PmemberFromLo_file.cpp	hide-splice-gc/PmemberFromLo_file.cpp	StaticInitSlotheaps_184750	game
 0X184888	StaticInitSlotheaps_184750_thunk	32	hide-splice-gc/PmemberFromLo_file.cpp	hide-splice-gc/PmemberFromLo_file.cpp	StaticInitSlotheaps_184750_thunk	game
-0X1848A8	CBinaryInputStream_ConstructFromBuffer	168	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	CBinaryInputStream_ConstructFromBuffer	game
-0X184950	CBinaryFileStream_Destructor	80	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	CBinaryFileStream_Destructor	engine
-0X1849A0	PumpCd__18CBinaryInputStream	704	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	PumpCd__18CBinaryInputStream	engine
-0X184C60	CBinaryFileStream_PumpFile	60	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	CBinaryFileStream_PumpFile	engine
-0X184CA0	CBinaryFileStream_Pump	76	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	CBinaryFileStream_Pump	engine
-0X184CF0	CBinaryFileStream_Close	108	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	CBinaryFileStream_Close	engine
-0X184D60	CBinaryFileStream_FOpenLocation	56	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	CBinaryFileStream::FOpenLocation	engine
-0X184D98	FOpenSector__18CBinaryInputStreamUiUi	96	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	FOpenSector__18CBinaryInputStreamUiUi	engine
-0X184DF8	bis__static_initialization_and_destruction_0	308	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	bis__static_initialization_and_destruction_0	engine
-0X184F30	_GLOBAL_I_bis	32	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	_GLOBAL_I_bis	engine
+0X1848A8	BufferedStream_ConstructFromBuffer	168	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	BufferedStream_ConstructFromBuffer	game
+0X184950	BufferedFileStream_Destructor	80	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	BufferedFileStream_Destructor	engine
+0X1849A0	PumpCd__14BufferedStream	704	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	PumpCd__14BufferedStream	engine
+0X184C60	BufferedFileStream_PumpFile	60	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	BufferedFileStream_PumpFile	engine
+0X184CA0	BufferedFileStream_Pump	76	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	BufferedFileStream_Pump	engine
+0X184CF0	BufferedFileStream_Close	108	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	BufferedFileStream_Close	engine
+0X184D60	BufferedFileStream_FOpenLocation	56	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	BufferedFileStream::FOpenLocation	engine
+0X184D98	FOpenSector__14BufferedStreamUiUi	96	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	FOpenSector__14BufferedStreamUiUi	engine
+0X184DF8	bis__static_initialization_and_destruction_0	308	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	bis__static_initialization_and_destruction_0	engine
+0X184F30	_GLOBAL_I_bis	32	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	_GLOBAL_I_bis	engine
 0X184F50	InitHnd__FP3HND	68	hnd/InitHnd_file.cpp	hnd/InitHnd_file.cpp	InitHnd__FP3HND	game
 0X184F98	func_00184F98	60	hnd/InitHnd_file.cpp	hnd/InitHnd_file.cpp	func_00184F98	game
 0X184FD8	func_00184FD8	308	hnd/InitHnd_file.cpp	hnd/InitHnd_file.cpp	func_00184FD8	game
@@ -4527,7 +4527,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1EAF50	LoadBmpFromBrx	252	font/LoadBmpFromBrx.cpp			game
 0X1EB050	CopyBmpHeader	72	font-shd/CopyBmpHeader.cpp			game
 0X1EB098	LoadBitmapsFromBrx	272	font-shd/LoadBitmapsFromBrx.cpp			game
-0X1EB1A8	LoadTexFromBrx__FP18CBinaryInputStreamP3TEX	328	shd/LoadTexFromBrx__FP18CBinaryInputStreamP3TEX.cpp			engine
+0X1EB1A8	LoadTexFromBrx__FP14BufferedStreamP3TEX	328	shd/LoadTexFromBrx__FP14BufferedStreamP3TEX.cpp			engine
 0X1EB2F0	LoadShdFromBrx	904	shd/LoadShdFromBrx.cpp			engine
 0X1EB678	func_001EB678	204	shd/fun_001eb678.cpp			engine
 0X1EB748	LoadShadersFromBrx	536	shd/LoadShadersFromBrx.cpp			engine

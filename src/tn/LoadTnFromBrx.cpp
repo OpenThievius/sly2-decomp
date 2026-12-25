@@ -5,13 +5,13 @@
 #include "stackframe.h"
 extern "C" {
 void LoadXfmBaseFromBrx(void *, void *);
-void CBinaryInputStream_ReadGeom(void *, void *);
-void CBinaryInputStream_ReadBspc(void *, void *, void *);
+void ReadMeshFromStream(void *, void *);
+void ReadFaceTree(void *, void *, void *);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 void func_00221818(void *, int);
 void func_00221940(void *);
-void LoadOptionsFromBrx__FPvP18CBinaryInputStream(void *, void *);
+void LoadOptionsFromBrx__FPvP14BufferedStream(void *, void *);
 PLOARRAY *InitPloarray(PLOARRAY *);
 void LoadPloarrayFromBrx(void *, void *, PLOARRAY *);
 }
@@ -23,15 +23,15 @@ extern "C" void LoadTnFromBrx(TN *tn, void *bis)
     int align = 0x10;
     u8 *geom = tn->geom;
     LoadXfmBaseFromBrx(tn, bis);
-    CBinaryInputStream_ReadGeom(bis, geom);
-    CBinaryInputStream_ReadBspc(bis, geom, tn->bspc);
+    ReadMeshFromStream(bis, geom);
+    ReadFaceTree(bis, geom, tn->bspc);
     CStackFrame_Construct(frame);
     ALLOCREQ *req = (ALLOCREQ *)&pa;
     req->cb = 0x240;
     req->cbAlign = align;
     tn->pstep = PvAllocStackImpl__Fi(req);
     func_00221818(tn, 0x30);
-    LoadOptionsFromBrx__FPvP18CBinaryInputStream(tn, bis);
+    LoadOptionsFromBrx__FPvP14BufferedStream(tn, bis);
     func_00221940(tn);
     req->cb = tn->cstep * 0x90;
     req->cbAlign = align;

@@ -18,8 +18,8 @@ struct TN {
     u8 unknown_0x14[0xCC];
 #endif
     /* 0xE0 */ struct SO *psoFocus; /* the focus object the camera policy follows: SetTnTns passes it to SetCmPolicy; UpdateTnCallback sets it */
-    /* 0xE4 */ u8 geom[0x18];       /* the collision geometry LoadTnFromBrx reads (CBinaryInputStream_ReadGeom); LoadTnFromBrx is the class's LoadFromBrx (slot 14) */
-    /* 0xFC */ u8 bspc[0xC];        /* the BSP the same function reads next (CBinaryInputStream_ReadBspc, with the geometry) */
+    /* 0xE4 */ u8 geom[0x18];       /* the collision geometry LoadTnFromBrx reads (ReadMeshFromStream); LoadTnFromBrx is the class's LoadFromBrx (slot 14) */
+    /* 0xFC */ u8 bspc[0xC];        /* the BSP the same function reads next (ReadFaceTree, with the geometry) */
     /* 0x108 */ void *pcbsp;        /* the BSP's collision tree: UpdateTnCallback (the callback the tunnel registers) asks it for the polygon around the focus (PcgtPointInCbspQuick) */
     /* 0x10C */ struct CRV *pcrv;   /* the curve: CloneTn clones it, LoadTnFromBrx loads it, UpdateCptnClosestPoint measures on it */
     /* 0x110 */ s32 cstep;         /* the number of camera steps: LoadTnFromBrx sizes the world copy of the steps (0x90 bytes each) with it */

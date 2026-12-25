@@ -9,17 +9,17 @@
 #include <new> /* host: placement new */
 #endif
 
-extern "C" void *CBinaryInputStream_Constructor(void *);
+extern "C" void *ConstructBufferedStream(void *);
 
 extern "C" char D_002D2918[];
 
-void *CBinaryInputStream_ConstructFromBuffer(CBinaryFileStream *pstream, int size, sptr address, int grf)
+void *BufferedStream_ConstructFromBuffer(BufferedFileStream *pstream, int size, sptr address, int grf)
 {
 #ifdef __mips__
-    CBinaryInputStream_Constructor(pstream);
+    ConstructBufferedStream(pstream);
 #else
     /* host: the class sets its own vptr; the constructor of retail's flat object would overwrite the fields */
-    new (pstream) CBinaryFileStream;
+    new (pstream) BufferedFileStream;
 #endif
     sptr start = (address + 0x3F) & ~(sptr)0x3F;
 #ifdef __mips__
@@ -41,15 +41,15 @@ void *CBinaryInputStream_ConstructFromBuffer(CBinaryFileStream *pstream, int siz
     return pstream;
 }
 
-void CBinaryFileStream_Close();                  /* extern */
+void BufferedFileStream_Close();                  /* extern */
 
 void __builtin_delete(void *);                   /* extern */
 
-void CBinaryFileStream_Destructor(CBinaryFileStream *stream, s32 flags) {
+void BufferedFileStream_Destructor(BufferedFileStream *stream, s32 flags) {
 #ifdef __mips__
     ((STREAMVPTR *)stream)->vt = &D_002D2918;
 #endif
-    CBinaryFileStream_Close();
+    BufferedFileStream_Close();
     if (flags & 1) {
         __builtin_delete(stream);
     }
@@ -82,10 +82,10 @@ static inline int CsecFromCb(int cb)
 
 /* the ring buffer of field_0x54 slots at pbBuffer: field_0x58 filled, field_0x5C the one being read, field_0x60 the one being filled;
    field_0x44 bytes are asked of the drive, field_0x40 have arrived, field_0x4C is where a failed read was restarted */
-void PumpCd__18CBinaryInputStream(CBinaryFileStream *stream)
+void PumpCd__14BufferedStream(BufferedFileStream *stream)
 {
-    stream->pbRaw += stream->cbRaw;
-    stream->cbRaw = 0;
+    stream->next += stream->nextCount;
+    stream->nextCount = 0;
 
     int cbSlot = stream->cbBuffer / stream->field_0x54;
     if (cbSlot > 0x8000)
@@ -95,10 +95,10 @@ void PumpCd__18CBinaryInputStream(CBinaryFileStream *stream)
 
     if (stream->field_0x58 > 0) {
         int islot = stream->field_0x5C + 1;
-        if (stream->pbRaw == (u8 *)(stream->pbBuffer + islot * cbSlot)) {
+        if (stream->next == (u8 *)(stream->pbBuffer + islot * cbSlot)) {
             stream->field_0x5C = islot % stream->field_0x54;
             stream->field_0x58--;
-            stream->pbRaw = (u8 *)(stream->pbBuffer + stream->field_0x5C * cbSlot);
+            stream->next = (u8 *)(stream->pbBuffer + stream->field_0x5C * cbSlot);
         }
     }
 
@@ -133,49 +133,49 @@ void PumpCd__18CBinaryInputStream(CBinaryFileStream *stream)
         }
 
         if (stream->field_0x58 == 0) {
-            stream->cbRaw = 0;
+            stream->nextCount = 0;
         } else {
             int cbFilled = stream->field_0x58 == 1 ? stream->field_0x40 : cbSlot;
-            stream->cbRaw = NMin(cbFilled - (stream->pbRaw - (u8 *)(stream->pbBuffer + stream->field_0x5C * cbSlot)), 0x1000);
+            stream->nextCount = NMin(cbFilled - (stream->next - (u8 *)(stream->pbBuffer + stream->field_0x5C * cbSlot)), 0x1000);
         }
-    } while (stream->cbRaw == 0 && stream->field_0x48 > 0);
+    } while (stream->nextCount == 0 && stream->field_0x48 > 0);
 }
 
 s32 sceRead(s32, sptr, s32);                         /* extern */
 
-void CBinaryFileStream_PumpFile(CBinaryFileStream *stream) {
+void BufferedFileStream_PumpFile(BufferedFileStream *stream) {
     sptr buffer;
 
     buffer = stream->pbBuffer;
-    stream->pbRaw = (u8 *)buffer;
-    stream->cbRaw = sceRead(stream->fd, buffer, stream->cbBuffer);
+    stream->next = (u8 *)buffer;
+    stream->nextCount = sceRead(stream->fd, buffer, stream->cbBuffer);
 }
 
-void CBinaryFileStream_PumpFile(void *);
+void BufferedFileStream_PumpFile(void *);
 
-void PumpCd__18CBinaryInputStream(void *);
+void PumpCd__14BufferedStream(void *);
 
-void CBinaryFileStream_Pump(CBinaryFileStream *stream)
+void BufferedFileStream_Pump(BufferedFileStream *stream)
 {
     if (stream->fd >= 0) {
-        CBinaryFileStream_PumpFile(stream);
+        BufferedFileStream_PumpFile(stream);
         return;
     }
     if (stream->field_0x50 >= 0) {
-        PumpCd__18CBinaryInputStream(stream);
+        PumpCd__14BufferedStream(stream);
         return;
     }
-    stream->pbRaw = 0;
-    stream->cbRaw = 0;
+    stream->next = 0;
+    stream->nextCount = 0;
 }
 
-void InitGeom__FP4GEOM(void *);                  /* extern */
+void CloseBufferedStream(void *);                  /* extern */
 
 s32 sceCdBreak();                               /* extern */
 
 s32 sceClose(s32);                              /* extern */
 
-void CBinaryFileStream_Close(CBinaryFileStream *stream) {
+void BufferedFileStream_Close(BufferedFileStream *stream) {
     s32 handle;
 
     handle = stream->fd;
@@ -189,14 +189,14 @@ void CBinaryFileStream_Close(CBinaryFileStream *stream) {
         }
         stream->field_0x50 = -1;
     }
-    InitGeom__FP4GEOM(stream);
+    CloseBufferedStream(stream);
 }
 
 struct Loc { unsigned sector; unsigned count; int kind; };
 
-struct CBinaryFileStream_184D60 : CBinaryInputStream { unsigned FOpenLocation(Loc *); };
+struct BufferedFileStream_184D60 : BufferedStream { unsigned FOpenLocation(Loc *); };
 
-unsigned CBinaryFileStream_184D60::FOpenLocation(Loc *loc)
+unsigned BufferedFileStream_184D60::FOpenLocation(Loc *loc)
 {
     unsigned result = 0;
     if (loc->kind == 2)
@@ -205,7 +205,7 @@ unsigned CBinaryFileStream_184D60::FOpenLocation(Loc *loc)
 }
 
 extern "C" {
-s32 FOpenSector__18CBinaryInputStreamUiUi(CBinaryFileStream *stream, s32 sector, s32 count) {
+s32 FOpenSector__14BufferedStreamUiUi(BufferedFileStream *stream, s32 sector, s32 count) {
     s32 megabytes;
     s32 ctBuffer;
     s32 size;
@@ -213,7 +213,7 @@ s32 FOpenSector__18CBinaryInputStreamUiUi(CBinaryFileStream *stream, s32 sector,
     size = stream->cbBuffer;
     stream->field_0x50 = sector;
     stream->field_0x48 = count;
-    stream->pbRaw = (u8 *)stream->pbBuffer;
+    stream->next = (u8 *)stream->pbBuffer;
     stream->field_0x40 = 0;
     stream->field_0x4C = 0;
     stream->field_0x44 = 0;

@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "bis.h"
 #include "pmfarg.h"
-typedef CBinaryInputStream Bis;
+typedef BufferedStream Bis;
 struct SLOTHEAP;
 #include "blot.h"
 struct B4 { char b[4]; };
@@ -28,7 +28,7 @@ struct VIFSX { u8 unknown_0x0[0x30]; } __attribute__((aligned(16)));
 struct VIFSX { u8 unknown_0x0[0x40]; } __attribute__((aligned(16)));
 #endif
 extern "C" {
-void CBinaryInputStream_Read_thunk(Bis *, int, void *);
+void ReadBufferedStreamBytes(Bis *, int, void *);
 void *PvAllocSlotheapClearImpl__FP8SLOTHEAP(SLOTHEAP *, int, int);
 void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
 void LoadMovieDictionary(BLOT *, Bis *, void *, void *, void *);
@@ -78,46 +78,46 @@ void LoadMovieCharacter(BLOT *const pblot, Bis *pbis, void *owner, int cchar, ch
 {
     CStackFrame frame;
     M3 mat;
-    int ichar = pbis->U16Read();
+    int ichar = pbis->ReadU16();
     CHAR *pchar = (CHAR *)(achar + ichar * 0x40);
     pchar->id = ichar;
     pchar->owner = owner;
-    unsigned kind = pbis->U32Read();
+    unsigned kind = pbis->ReadU32();
     pchar->kind = kind;
     switch (kind) {
     case 0:
     case 5:
         break;
     case 4:
-        pchar->u.i[0] = pbis->U16Read();
+        pchar->u.i[0] = pbis->ReadU16();
         break;
     case 8:
         D_002C40A4 = 1;
         LoadMovieDictionary(pblot, pbis, owner, &pchar->u.i[0], &pchar->u.i[1]);
-        pchar->u.i[4] = pbis->U32Read();
+        pchar->u.i[4] = pbis->ReadU32();
         pchar->u.dict.acode = (unsigned *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pchar->u.i[4] << 2, 0x13);
         for (int icode = 0; icode < pchar->u.i[4]; icode++)
-            pchar->u.dict.acode[icode] = pbis->U32Read();
-        pchar->u.i[2] = pbis->U32Read();
+            pchar->u.dict.acode[icode] = pbis->ReadU32();
+        pchar->u.i[2] = pbis->ReadU32();
         pchar->u.dict.afloat = (float *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pchar->u.i[2] << 2, 0x13);
         int i;
         for (i = 0; i < pchar->u.i[2]; i++)
-            pchar->u.dict.afloat[i] = pbis->F32Read();
+            pchar->u.dict.afloat[i] = pbis->ReadFloat();
         D_002C40A4 = 0;
         break;
     case 3: {
-        pchar->u.i[0] = pbis->U32Read();
-        pchar->u.i[3] = pbis->U32Read();
-        pchar->u.f[4] = pbis->F32Read();
-        pchar->u.f[6] = pbis->F32Read();
-        pchar->u.f[5] = pbis->F32Read();
-        pchar->u.i[7] = pbis->S8Read();
-        int textk = pbis->S8Read();
+        pchar->u.i[0] = pbis->ReadU32();
+        pchar->u.i[3] = pbis->ReadU32();
+        pchar->u.f[4] = pbis->ReadFloat();
+        pchar->u.f[6] = pbis->ReadFloat();
+        pchar->u.f[5] = pbis->ReadFloat();
+        pchar->u.i[7] = pbis->ReadS8();
+        int textk = pbis->ReadS8();
         pchar->u.i[1] = textk;
         if (textk == 1) goto rd;
         if (textk != 0) goto nord;
     rd:
-        pchar->u.i[2] = pbis->S32Read();
+        pchar->u.i[2] = pbis->ReadS32();
     nord:
         if (pchar->u.i[1] == 1 && pchar->u.i[2] == 0x2F2)
             pchar->u.i[8] = 1;
@@ -126,23 +126,23 @@ void LoadMovieCharacter(BLOT *const pblot, Bis *pbis, void *owner, int cchar, ch
         break;
     }
     case 2: {
-        CBinaryInputStream_ReadMatrix(pbis, (MATRIX3 *)&mat);
+        ReadBufferedRotation3(pbis, (MATRIX3 *)&mat);
         Store2x3(&pchar->u.f[0], mat);
-        *(unsigned short *)&pchar->u.i[8] = pbis->U16Read();
+        *(unsigned short *)&pchar->u.i[8] = pbis->ReadU16();
         void *pv = PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, *(unsigned short *)&pchar->u.i[8] * 0x18, 0x14);
         pchar->u.blob.pdata = pv;
-        CBinaryInputStream_Read_thunk(pbis, *(unsigned short *)&pchar->u.i[8] * 0x18, pv);
+        ReadBufferedStreamBytes(pbis, *(unsigned short *)&pchar->u.i[8] * 0x18, pv);
         break;
     }
     case 6:
     case 7: {
         SVEC lt;
         SVEC rb;
-        lt.x = pbis->S16Read();
-        lt.y = pbis->S16Read();
-        rb.x = pbis->S16Read();
-        rb.y = pbis->S16Read();
-        int oid = pbis->S32Read();
+        lt.x = pbis->ReadS16();
+        lt.y = pbis->ReadS16();
+        rb.x = pbis->ReadS16();
+        rb.y = pbis->ReadS16();
+        int oid = pbis->ReadS32();
         CStackFrame frame2;
         GIFSX gifs;
         __4GIFS(&gifs);
@@ -202,26 +202,26 @@ void LoadMovieCharacter(BLOT *const pblot, Bis *pbis, void *owner, int cchar, ch
         break;
     }
     case 1: {
-        pchar->u.shape.cprim = pbis->U16Read();
+        pchar->u.shape.cprim = pbis->ReadU16();
         PRIM *aprim = (PRIM *)PvAllocStackClear(pchar->u.shape.cprim * 0x24);
         BATCH *abatch = (BATCH *)PvAllocStackClear(pchar->u.shape.cprim * 0x14);
         int iprim;
         for (iprim = 0; iprim < pchar->u.shape.cprim; iprim++) {
             PRIM *pprim = aprim + iprim;
-            pprim->cvtx = pbis->U8Read();
-            pprim->b14 = pbis->U8Read();
-            pprim->w0 = pbis->U8Read();
-            pprim->w4 = pbis->U8Read();
-            pprim->hasBytes = pbis->U8Read();
+            pprim->cvtx = pbis->ReadU8();
+            pprim->b14 = pbis->ReadU8();
+            pprim->w0 = pbis->ReadU8();
+            pprim->w4 = pbis->ReadU8();
+            pprim->hasBytes = pbis->ReadU8();
             pprim->cslot = pprim->cvtx + 2;
             pprim->axy = (short *)PvAllocStackClear(pprim->cvtx << 2);
             pprim->abyte = (unsigned char *)PvAllocStackClear(pprim->cvtx);
             for (int ivtx = 0; ivtx < pprim->cvtx; ivtx++) {
                 short *pxy = (short *)((char *)pprim->axy + ivtx * 4);
-                pprim->colour = pbis->U32Read();
-                pprim->abyte[ivtx] = pbis->U8Read();
-                pxy[0] = pbis->S16Read();
-                pxy[1] = pbis->S16Read();
+                pprim->colour = pbis->ReadU32();
+                pprim->abyte[ivtx] = pbis->ReadU8();
+                pxy[0] = pbis->ReadS16();
+                pxy[1] = pbis->ReadS16();
             }
         }
         pchar->u.shape.cbatch = 0;

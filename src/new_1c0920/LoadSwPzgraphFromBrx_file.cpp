@@ -63,11 +63,11 @@ extern "C" void LoadPzgraphFromBrx_1C0EC0(void *, int, int);
 
 extern "C" void *PvAllocSwClearImpl__Fi_1C0EC0(ALLOCREQ_1C0EC0 *);
 
-extern "C" int U32Read__18CBinaryInputStream_1C0EC0(int);
+extern "C" int ReadBufferedU32_1C0EC0(int);
 
 extern "C" void LoadSwPzgraphFromBrx(SW *psw, int stream) {
     ALLOCREQ_1C0EC0 req;
-    int count = U32Read__18CBinaryInputStream_1C0EC0(stream);
+    int count = ReadBufferedU32_1C0EC0(stream);
     if (count != 0) {
         req.size = 0x30;
         req.align = 0x10;
@@ -83,20 +83,20 @@ extern "C" void *PvAllocSwImpl__Fi_1C0F30(ALLOCREQ *);
 
 extern "C" void *PvAllocSwClearImpl__Fi_1C0F30(ALLOCREQ *);
 
-extern "C" int U32Read__18CBinaryInputStream_1C0F30(CBIS *);
+extern "C" int ReadBufferedU32_1C0F30(CBIS *);
 
-extern "C" int U16Read__18CBinaryInputStream_1C0F30(CBIS *);
+extern "C" int ReadBufferedU16_1C0F30(CBIS *);
 
-extern "C" int S32Read__18CBinaryInputStream_1C0F30(CBIS *);
+extern "C" int ReadBufferedS32_1C0F30(CBIS *);
 
-extern "C" void CBinaryInputStream_ReadVector4(CBIS *, void *);
+extern "C" void ReadBufferedVector4(CBIS *, void *);
 
 extern "C" void LoadPzgraphFromBrx(PZGRAPH *pzg, int cent, CBIS *pcbis)
 {
     ALLOCREQ req;
     pzg->cent = cent;
-    pzg->cvec = U32Read__18CBinaryInputStream_1C0F30(pcbis);
-    pzg->cpathzone = U32Read__18CBinaryInputStream_1C0F30(pcbis);
+    pzg->cvec = ReadBufferedU32_1C0F30(pcbis);
+    pzg->cpathzone = ReadBufferedU32_1C0F30(pcbis);
     req.cb = pzg->cent * 8;
     req.cbAlign = 0x10;
     pzg->aent = (PZENTRY *)PvAllocSwImpl__Fi_1C0F30(&req);
@@ -111,14 +111,14 @@ extern "C" void LoadPzgraphFromBrx(PZGRAPH *pzg, int cent, CBIS *pcbis)
     pzg->aoidPathzone = (int *)PvAllocSwImpl__Fi_1C0F30(&req);
     for (int ient = 0; ient < pzg->cent; ient++) {
         PZENTRY *pent = &pzg->aent[ient];
-        pent->ppos = pzg->avec + U16Read__18CBinaryInputStream_1C0F30(pcbis);
-        pent->iA = U16Read__18CBinaryInputStream_1C0F30(pcbis);
-        pent->iB = U16Read__18CBinaryInputStream_1C0F30(pcbis);
+        pent->ppos = pzg->avec + ReadBufferedU16_1C0F30(pcbis);
+        pent->iA = ReadBufferedU16_1C0F30(pcbis);
+        pent->iB = ReadBufferedU16_1C0F30(pcbis);
     }
     for (int ivec = 0; ivec < pzg->cvec; ivec++)
-        CBinaryInputStream_ReadVector4(pcbis, &pzg->avec[ivec]);
+        ReadBufferedVector4(pcbis, &pzg->avec[ivec]);
     for (int iint = 0; iint < pzg->cpathzone; iint++)
-        pzg->aoidPathzone[iint] = S32Read__18CBinaryInputStream_1C0F30(pcbis);
+        pzg->aoidPathzone[iint] = ReadBufferedS32_1C0F30(pcbis);
 }
 
 struct ALLOCREQ_1C10C8 { int cb; int cbAlign; };

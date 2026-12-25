@@ -21,7 +21,7 @@ struct PairHandle {
 
 struct CPair { int cref; int pad4; CRef ref; PairHandle next; };
 
-struct CBinaryInputStream;
+struct BufferedStream;
 
 extern "C" CPair *PpairNew(void);
 
@@ -35,15 +35,15 @@ extern "C" int B_004520A8;
 
 extern "C" int B_003E1C34;
 
-extern "C" unsigned int U8Read__18CBinaryInputStream(CBinaryInputStream *);
+extern "C" unsigned int ReadBufferedU8(BufferedStream *);
 
-extern "C" int S16Read__18CBinaryInputStream(CBinaryInputStream *);
+extern "C" int ReadBufferedS16(BufferedStream *);
 
-extern "C" int S32Read__18CBinaryInputStream(CBinaryInputStream *);
+extern "C" int ReadBufferedS32(BufferedStream *);
 
-extern "C" unsigned int U32Read__18CBinaryInputStream(CBinaryInputStream *);
+extern "C" unsigned int ReadBufferedU32(BufferedStream *);
 
-extern "C" float F32Read__18CBinaryInputStream(CBinaryInputStream *);
+extern "C" float ReadBufferedFloat(BufferedStream *);
 
 extern "C" CRef *CRef_SetF32(CRef *, float);
 
@@ -69,21 +69,21 @@ static inline void ReleasePair(CPair *ppair)
 
 PairHandle::~PairHandle() { ReleasePair(p); }
 
-extern "C" PairHandle PpairSerializeIn(CBinaryInputStream *pbis)
+extern "C" PairHandle PpairSerializeIn(BufferedStream *pbis)
 {
-    unsigned int code = U8Read__18CBinaryInputStream(pbis);
+    unsigned int code = ReadBufferedU8(pbis);
     if (code == 0xFF) {
         return PairHandle(0);
     }
     PairHandle h(PpairNew());
     if (B_003E1C34) {
-        S32Read__18CBinaryInputStream(pbis);
-        S16Read__18CBinaryInputStream(pbis);
-        S16Read__18CBinaryInputStream(pbis);
-        S16Read__18CBinaryInputStream(pbis);
-        S16Read__18CBinaryInputStream(pbis);
-        S16Read__18CBinaryInputStream(pbis);
-        S16Read__18CBinaryInputStream(pbis);
+        ReadBufferedS32(pbis);
+        ReadBufferedS16(pbis);
+        ReadBufferedS16(pbis);
+        ReadBufferedS16(pbis);
+        ReadBufferedS16(pbis);
+        ReadBufferedS16(pbis);
+        ReadBufferedS16(pbis);
     }
     CPair *ppairNew = h.p;
     unsigned char fNext = code >> 7;
@@ -96,29 +96,29 @@ extern "C" PairHandle PpairSerializeIn(CBinaryInputStream *pbis)
         pref->SetTag((TAGK)tagk);
         break;
     case 21:
-        pref->SetS32(S32Read__18CBinaryInputStream(pbis));
+        pref->SetS32(ReadBufferedS32(pbis));
         break;
     case 22:
-        CRef_SetF32(pref, F32Read__18CBinaryInputStream(pbis));
+        CRef_SetF32(pref, ReadBufferedFloat(pbis));
         break;
     case 23:
-        pref->SetBool(U32Read__18CBinaryInputStream(pbis) != 0);
+        pref->SetBool(ReadBufferedU32(pbis) != 0);
         break;
     case 33:
-        CRef_SetBasic(pref, U32Read__18CBinaryInputStream(pbis));
+        CRef_SetBasic(pref, ReadBufferedU32(pbis));
         break;
     case 24:
-        CRef_SetSymid(pref, U32Read__18CBinaryInputStream(pbis));
+        CRef_SetSymid(pref, ReadBufferedU32(pbis));
         break;
     case 25:
-        CRef_SetBifk(pref, U32Read__18CBinaryInputStream(pbis));
+        CRef_SetBifk(pref, ReadBufferedU32(pbis));
         break;
     case 26:
         pref->Decref();
         pref->SetTag(TAGK_Vector);
         for (int i = 0; i < 3; i++) {
             float *pv = &((float *)pref->m_tag.m_pvector)[i];
-            *pv = F32Read__18CBinaryInputStream(pbis);
+            *pv = ReadBufferedFloat(pbis);
         }
         break;
     case 27:
@@ -127,7 +127,7 @@ extern "C" PairHandle PpairSerializeIn(CBinaryInputStream *pbis)
         for (int i = 0; i < 16; i++)
         {
             float *pv = (float *)pref->m_tag.m_pmatrix;
-            float value = F32Read__18CBinaryInputStream(pbis);
+            float value = ReadBufferedFloat(pbis);
             pv += i;
             *pv = value;
         }
@@ -138,7 +138,7 @@ extern "C" PairHandle PpairSerializeIn(CBinaryInputStream *pbis)
         for (int i = 0; i < 3; i++)
         {
             float *pv = (float *)pref->m_tag.m_pclq;
-            float value = F32Read__18CBinaryInputStream(pbis);
+            float value = ReadBufferedFloat(pbis);
             pv += i;
             *pv = value;
         }
@@ -149,7 +149,7 @@ extern "C" PairHandle PpairSerializeIn(CBinaryInputStream *pbis)
         for (int i = 0; i < 2; i++)
         {
             float *pv = (float *)pref->m_tag.m_plm;
-            float value = F32Read__18CBinaryInputStream(pbis);
+            float value = ReadBufferedFloat(pbis);
             pv += i;
             *pv = value;
         }
@@ -160,7 +160,7 @@ extern "C" PairHandle PpairSerializeIn(CBinaryInputStream *pbis)
         for (int i = 0; i < 3; i++)
         {
             float *pv = (float *)pref->m_tag.m_psmp;
-            float value = F32Read__18CBinaryInputStream(pbis);
+            float value = ReadBufferedFloat(pbis);
             pv += i;
             *pv = value;
         }

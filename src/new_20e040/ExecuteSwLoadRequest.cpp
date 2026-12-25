@@ -18,18 +18,18 @@ struct SCREENWIPE;
 struct STREAM { u8 unknown_0x0[0x70]; };
 #else
 #include "bislayout.h" /* host: the stream is the real class (vptr first, pointer-wide fields), never a flat retail-size view */
-typedef CBinaryFileStream STREAM;
+typedef BufferedFileStream STREAM;
 #endif
 extern "C" {
 void FlushFrames__Fi(int);
 void func_001C2A78(int);
 void func_001C2BA8(int);
-void *CBinaryInputStream_ConstructFromBuffer(STREAM *, int, void *, int);
-int CBinaryFileStream_FOpenLocation(STREAM *, CFileLocation *);
-void CBinaryFileStream_Destructor(STREAM *, int);
-void CBinaryFileStream_Pump(STREAM *);
-void CBinaryFileStream_Close(STREAM *);
-void func_001179D8(STREAM *, int, int);
+void *BufferedStream_ConstructFromBuffer(STREAM *, int, void *, int);
+int BufferedFileStream_FOpenLocation(STREAM *, CFileLocation *);
+void BufferedFileStream_Destructor(STREAM *, int);
+void BufferedFileStream_Pump(STREAM *);
+void BufferedFileStream_Close(STREAM *);
+void EnableBufferedStreamUnpacking(STREAM *, int, int);
 void ShutdownSwForLoad(SW *);
 void InitClock(CLOCK *);
 void AddGrfusr__Fi(int);
@@ -128,14 +128,14 @@ void ExecuteSwLoadRequest(SW *psw)
     LEVELID *plevelNew = &loadreq.level;
     int fNewLevel = !SameLevel(plevelNew, plevelCur);
     STREAM stream;
-    CBinaryInputStream_ConstructFromBuffer(&stream, 0xD8000, B_002F7980, 0);
-    if (fFile && !CBinaryFileStream_FOpenLocation(&stream, &location)) {
-        CBinaryFileStream_Destructor(&stream, 2);
+    BufferedStream_ConstructFromBuffer(&stream, 0xD8000, B_002F7980, 0);
+    if (fFile && !BufferedFileStream_FOpenLocation(&stream, &location)) {
+        BufferedFileStream_Destructor(&stream, 2);
         CStackFrame_Destructor(frame, 2);
         return;
     }
-    func_001179D8(&stream, 0x4000, 0x70000000);
-    CBinaryFileStream_Pump(&stream);
+    EnableBufferedStreamUnpacking(&stream, 0x4000, 0x70000000);
+    BufferedFileStream_Pump(&stream);
     ShutdownSwForLoad(psw);
     InitClock(&g_2dded0);
     AddGrfusr__Fi(8);
@@ -150,7 +150,7 @@ void ExecuteSwLoadRequest(SW *psw)
     AllocSwBuffers(psw);
     if (fFile) {
         LoadSwFromBrx(psw, &stream);
-        CBinaryFileStream_Close(&stream);
+        BufferedFileStream_Close(&stream);
     }
     func_0020E740(psw);
     if (tCountdown > 0.0f)
@@ -205,6 +205,6 @@ void ExecuteSwLoadRequest(SW *psw)
     PostLoadWipe(&B_00443740);
     if (!fFile)
         RunNextBootQueueEntry(&B_002E1E88);
-    CBinaryFileStream_Destructor(&stream, 2);
+    BufferedFileStream_Destructor(&stream, 2);
     CStackFrame_Destructor(frame, 2);
 }

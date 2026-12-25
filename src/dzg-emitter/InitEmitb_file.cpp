@@ -111,15 +111,15 @@ void InitEmitter(EMITTER *pemitter)
     }
 }
 
-struct CBinaryInputStream;
+struct BufferedStream;
 
 extern "C" VECTOR g_2a2dc0;
 
-extern "C" float F32Read__18CBinaryInputStream(CBinaryInputStream *);
+extern "C" float ReadBufferedFloat(BufferedStream *);
 
-extern "C" unsigned short U16Read__18CBinaryInputStream(CBinaryInputStream *);
+extern "C" unsigned short ReadBufferedU16(BufferedStream *);
 
-extern "C" void ReadVector__18CBinaryInputStreamP6VECTOR(CBinaryInputStream *, QW *);
+extern "C" void ReadBufferedVector3(BufferedStream *, QW *);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
@@ -137,11 +137,11 @@ static inline void NormalizeOrFallback_159240(QW *presult, QW *pvector, QW fallb
     *presult = length;
 }
 
-extern "C" void LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream(EMITMESH *pemitmesh, CBinaryInputStream *pbis)
+extern "C" void LoadEmitmeshFromBrx__FP8EMITMESHP14BufferedStream(EMITMESH *pemitmesh, BufferedStream *pbis)
 {
     ALLOCREQ request;
     int index;
-    pemitmesh->vertexCount = U16Read__18CBinaryInputStream(pbis);
+    pemitmesh->vertexCount = ReadBufferedU16(pbis);
     request.cb = pemitmesh->vertexCount * sizeof(QW);
     request.cbAlign = 0x10;
     pemitmesh->vertices = (QW *)PvAllocSwImpl__Fi(&request);
@@ -149,8 +149,8 @@ extern "C" void LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream(EMITMESH *
     request.cbAlign = 0x10;
     pemitmesh->normals = (QW *)PvAllocSwClearImpl__Fi(&request);
     for (index = 0; index < pemitmesh->vertexCount; index++)
-        ReadVector__18CBinaryInputStreamP6VECTOR(pbis, &pemitmesh->vertices[index]);
-    pemitmesh->faceCount = U16Read__18CBinaryInputStream(pbis);
+        ReadBufferedVector3(pbis, &pemitmesh->vertices[index]);
+    pemitmesh->faceCount = ReadBufferedU16(pbis);
     request.cb = pemitmesh->faceCount * sizeof(EMITFACE);
     request.cbAlign = 0x10;
     pemitmesh->faces = (EMITFACE *)PvAllocSwImpl__Fi(&request);
@@ -158,8 +158,8 @@ extern "C" void LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream(EMITMESH *
     for (int iface = 0; iface < pemitmesh->faceCount; iface++) {
         EMITFACE *pface = &pemitmesh->faces[iface];
         for (index = 0; index < 3; index++)
-            pface->vertex[index] = U16Read__18CBinaryInputStream(pbis);
-        pface->area = F32Read__18CBinaryInputStream(pbis);
+            pface->vertex[index] = ReadBufferedU16(pbis);
+        pface->area = ReadBufferedFloat(pbis);
         pemitmesh->area += pface->area;
         QW origin = pemitmesh->vertices[pface->vertex[0]];
         QW normal = CrossProduct(VectorSub(pemitmesh->vertices[pface->vertex[1]], origin), VectorSub(pemitmesh->vertices[pface->vertex[2]], origin));
@@ -168,7 +168,7 @@ extern "C" void LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream(EMITMESH *
             *pnormal = VectorAdd(*pnormal, normal);
         }
     }
-    ReadVector__18CBinaryInputStreamP6VECTOR(pbis, &pemitmesh->center);
+    ReadBufferedVector3(pbis, &pemitmesh->center);
     for (index = 0; index < pemitmesh->vertexCount; index++)
         NormalizeOrFallback_159240(&pemitmesh->normals[index], &pemitmesh->normals[index], *(QW *)&g_2a2dc0);
 }

@@ -25,7 +25,7 @@ extern "C" QW ConvertAloPos(void *, VOLUME *, QW);
 
 extern "C" int PcgtPointInCbspQuick__FP4CBSPP6VECTOR(void *, int, QW);
 
-struct CBinaryInputStream;
+struct BufferedStream;
 
 struct VOLUMEGEOM {
     s32 cvert;
@@ -40,21 +40,21 @@ struct VOLUME_227BB8 : XFM {
     u32 radiusSquared;
 };
 
-extern "C" void LoadXfmFromBrx(void *, CBinaryInputStream *);
+extern "C" void LoadXfmFromBrx(void *, BufferedStream *);
 
-extern "C" void CBinaryInputStream_ReadGeom(CBinaryInputStream *, VOLUMEGEOM *);
+extern "C" void ReadMeshFromStream(BufferedStream *, VOLUMEGEOM *);
 
-extern "C" void CBinaryInputStream_ReadBspc(CBinaryInputStream *, VOLUMEGEOM *, void *);
+extern "C" void ReadFaceTree(BufferedStream *, VOLUMEGEOM *, void *);
 
 extern "C" QW VecMinOfVerts(s32, void *);
 
 extern "C" QW VecMaxOfVerts(s32, void *);
 
-extern "C" void LoadVolumeFromBrx(VOLUME_227BB8 *pvolume, CBinaryInputStream *pbis)
+extern "C" void LoadVolumeFromBrx(VOLUME_227BB8 *pvolume, BufferedStream *pbis)
 {
     LoadXfmFromBrx(pvolume, pbis);
-    CBinaryInputStream_ReadGeom(pbis, &pvolume->geom);
-    CBinaryInputStream_ReadBspc(pbis, &pvolume->geom, pvolume->bspc);
+    ReadMeshFromStream(pbis, &pvolume->geom);
+    ReadFaceTree(pbis, &pvolume->geom, pvolume->bspc);
     if (pvolume->geom.cvert > 0) {
         QW minimum = VecMinOfVerts(pvolume->geom.cvert, pvolume->geom.averts);
         QW maximum = VecMaxOfVerts(pvolume->geom.cvert, pvolume->geom.averts);

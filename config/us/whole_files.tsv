@@ -5,7 +5,7 @@ start	end	file
 0x116918	0x116CA0	slotheap/PvAllocSlotheapClearImpl_file.cpp
 0x116CA0	0x117030	memory-bez/ary.cpp
 0x117030	0x1177A8	memory-bez/EvaluateBezierFloat_file.cpp
-0x1177F0	0x118668	geom/InitGeom_file.cpp
+0x1177F0	0x118668	geom/buffered_stream.cpp
 0x118668	0x118FA8	bsp/CloneBspc_file.cpp
 0x118FB0	0x1195E0	bsp/PcgtPointInCbspQuick_file.cpp
 0x1195E0	0x119BC0	crout/CroutSolve_file.cpp
@@ -98,7 +98,7 @@ start	end	file
 0x17EE78	0x17F090	new_17dd70/new_17dd70_17ee78.cpp
 0x1829D8	0x182C70	pzo-hide/Swarm_AbsorbTouch_file.cpp
 0x1845A0	0x1848A8	hide-splice-gc/PmemberFromLo_file.cpp
-0x1848A8	0x184F50	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp
+0x1848A8	0x184F50	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp
 0x184F50	0x185130	hnd/InitHnd_file.cpp
 0x185E30	0x186610	binoc-joy/binoc_joy_185e30.cpp
 0x186610	0x187030	binoc-joy/binoc_joy_186610.cpp

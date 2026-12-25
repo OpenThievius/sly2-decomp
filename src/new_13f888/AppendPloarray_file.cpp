@@ -112,31 +112,31 @@ extern "C" LO *PloNew(int cid, LO *ploParent, int oid, int isplice);
 
 extern "C" int func_0013FAD0(int c, short *aid);
 
-extern "C" void func_001C9B08(SW *psw, LO *ploParent, int cid, int oid, int isplice, CBinaryInputStream *pbis, CPloSink *psink);
+extern "C" void func_001C9B08(SW *psw, LO *ploParent, int cid, int oid, int isplice, BufferedStream *pbis, CPloSink *psink);
 
 extern "C" SW B_003DD490;
 
-extern "C" void LoadSwObjectsFromBrx(LO *ploParent, CBinaryInputStream *pbis, CPloSink *psinkParent)
+extern "C" void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSink *psinkParent)
 {
     CCloneSink sinkClone;
     short aid[0x80];
-    int c = pbis->S16Read();
+    int c = pbis->ReadS16();
     for (int i = 0; i < c; i++) {
-        int kind = pbis->S8Read();
+        int kind = pbis->ReadS8();
         switch (kind) {
         case -2:
         case -1:
         case 0:
             break;
         default:
-            CBinaryInputStream_Read_thunk(pbis, kind * 2, aid);
+            ReadBufferedStreamBytes(pbis, kind * 2, aid);
             break;
         }
         CPloSink *psink = psinkParent;
-        int cid = pbis->S16Read();
-        int oid = pbis->S32Read();
-        int isplice = pbis->S16Read();
-        int cb = pbis->S32Read();
+        int cid = pbis->ReadS16();
+        int oid = pbis->ReadS32();
+        int isplice = pbis->ReadS16();
+        int cb = pbis->ReadS32();
         switch (kind) {
         case 0:
             break;
@@ -183,7 +183,7 @@ extern "C" void LoadSwObjectsFromBrx(LO *ploParent, CBinaryInputStream *pbis, CP
         }
         continue;
     skip:
-        CBinaryInputStream_Skip(pbis, cb);
+        SkipBufferedStreamBytes(pbis, cb);
     }
 }
 

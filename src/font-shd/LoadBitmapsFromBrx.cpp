@@ -3,13 +3,13 @@
 extern "C" int B_003DCFF0;
 extern "C" char *B_003DCFF4;
 extern "C" int B_003DCF98;
-extern "C" int U16Read__18CBinaryInputStream(void *);
+extern "C" int ReadBufferedU16(void *);
 extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
 extern "C" void LoadBmpFromBrx(void *, char *);
 
 extern "C" void LoadBitmapsFromBrx(void *pbis)
 {
-    B_003DCFF0 = U16Read__18CBinaryInputStream(pbis);
+    B_003DCFF0 = ReadBufferedU16(pbis);
     ALLOCREQ request;
     request.cb = B_003DCFF0 * 0x28;
     request.cbAlign = 0x10;

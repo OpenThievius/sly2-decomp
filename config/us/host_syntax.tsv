@@ -116,7 +116,7 @@ src/bbmark-blend/fun_00135ff0.cpp	ok
 src/bbmark-blend/fun_00136530.cpp	ok	
 src/bbmark-blend/fun_001367d8.cpp	ok	
 src/bbmark-blend/fun_001374e0.cpp	ok	
-src/bez-geom/CBinaryInputStream_Constructor.c	ok	
+src/bez-geom/ConstructBufferedStream.c	ok	
 src/binoc-joy/binoc_joy_185e30.cpp	ok	
 src/binoc-joy/binoc_joy_186610.cpp	ok	
 src/binoc/PostSpireLoad.c	ok	
@@ -196,7 +196,7 @@ src/break-mat/InitBrk_file.cpp	ok
 src/break-text/InitTarget_file.cpp	ok	
 src/break-text/break_text_21c820.cpp	ok	
 src/break/InitFragile_file.cpp	ok	
-src/brx/LoadOptionsFromBrx__FPvP18CBinaryInputStream.cpp	ok	
+src/brx/LoadOptionsFromBrx__FPvP14BufferedStream.cpp	ok	
 src/bsp/CloneBspc_file.cpp	ok	
 src/button-alarm/AddBtnAseg.c	ok	
 src/button-alarm/AddBtnOffAseg.c	ok	
@@ -500,7 +500,7 @@ src/game/Menu_UpdateStick.cpp	ok
 src/game/NGetSensorLoState.cpp	ok	
 src/game/OnGameLoad_file.cpp	ok	
 src/geom/CedgeFindAtPos_file.cpp	ok	
-src/geom/InitGeom_file.cpp	ok	
+src/geom/buffered_stream.cpp	ok	
 src/gifs/__4GIFS_file.cpp	ok	
 src/glob/UpdateSaas.cpp	ok	
 src/gs-jsg/AddScriptContext.cpp	ok	
@@ -592,7 +592,7 @@ src/hide-splice-gc/AttachPt_OnRemove.c	ok
 src/hide-splice-gc/AttachZone_GetAimPos.cpp	ok	
 src/hide-splice-gc/AttachZone_OnAdd.c	ok	
 src/hide-splice-gc/AttachZone_OnRemove.c	ok	
-src/hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	ok	
+src/hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	ok	
 src/hide-splice-gc/FAbsorbHbskWkr.cpp	ok	
 src/hide-splice-gc/LiftPt_OnGrab.c	ok	
 src/hide-splice-gc/PmemberFromLo_file.cpp	ok	
@@ -3173,7 +3173,7 @@ src/shd-glob/PshdframesOrFirst.cpp	ok
 src/shd/FillShaders__Fi.cpp	ok	
 src/shd/LoadShadersFromBrx.cpp	ok	
 src/shd/LoadShdFromBrx.cpp	ok	
-src/shd/LoadTexFromBrx__FP18CBinaryInputStreamP3TEX.cpp	ok	
+src/shd/LoadTexFromBrx__FP14BufferedStreamP3TEX.cpp	ok	
 src/shd/PshdFindShader__F3OID.cpp	ok	
 src/shd/fun_001eb678.cpp	ok	
 src/shd/fun_001ec688.cpp	ok	

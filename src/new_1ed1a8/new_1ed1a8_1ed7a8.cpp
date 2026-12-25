@@ -16,23 +16,23 @@
 extern SW B_003DD490;
 #endif
 
-struct CBinaryInputStream;
+struct BufferedStream;
 
 
 extern CLASSINFO D_002BAAE8[];
 
-unsigned short U16Read__18CBinaryInputStream(CBinaryInputStream *);
+unsigned short ReadBufferedU16(BufferedStream *);
 
-extern "C" void CBinaryInputStream_Read_thunk(CBinaryInputStream *, int, void *);
+extern "C" void ReadBufferedStreamBytes(BufferedStream *, int, void *);
 
-SAA *func_001ED7A8(SAA *owner, CBinaryInputStream *stream)
+SAA *func_001ED7A8(SAA *owner, BufferedStream *stream)
 {
-    int index = (int)U16Read__18CBinaryInputStream(stream);
+    int index = (int)ReadBufferedU16(stream);
     if (index == -1) return 0;
     SAA *node = (SAA *)D_002BAAE8[index].pfnCreate();
     node->owner = owner;
     char block[0x20];
-    CBinaryInputStream_Read_thunk(stream, 0x20, block);
+    ReadBufferedStreamBytes(stream, 0x20, block);
     node->LoadFromRecord(block);
     return node;
 }

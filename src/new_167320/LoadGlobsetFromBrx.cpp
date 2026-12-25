@@ -20,16 +20,16 @@ struct VEC_167320 { float x, y, z; };
 struct INFO_167320 { float f0; int pad4; int n8; };
 extern "C" {
 void *memset(void *, int, unsigned int);
-int S8Read__18CBinaryInputStream(BIS_167320 *);
-unsigned U8Read__18CBinaryInputStream(BIS_167320 *);
-int S16Read__18CBinaryInputStream(BIS_167320 *);
-int U16Read__18CBinaryInputStream(BIS_167320 *);
-int S32Read__18CBinaryInputStream(BIS_167320 *);
-unsigned U32Read__18CBinaryInputStream(BIS_167320 *);
-float F32Read__18CBinaryInputStream(BIS_167320 *);
-void ReadVector__18CBinaryInputStreamP6VECTOR(BIS_167320 *, VEC_167320 *);
-void CBinaryInputStream_Read_thunk(BIS_167320 *, int, void *);
-void CBinaryInputStream_Skip(BIS_167320 *, int);
+int ReadBufferedS8(BIS_167320 *);
+unsigned ReadBufferedU8(BIS_167320 *);
+int ReadBufferedS16(BIS_167320 *);
+int ReadBufferedU16(BIS_167320 *);
+int ReadBufferedS32(BIS_167320 *);
+unsigned ReadBufferedU32(BIS_167320 *);
+float ReadBufferedFloat(BIS_167320 *);
+void ReadBufferedVector3(BIS_167320 *, VEC_167320 *);
+void ReadBufferedStreamBytes(BIS_167320 *, int, void *);
+void SkipBufferedStreamBytes(BIS_167320 *, int);
 void *PvAllocSwClearImpl__Fi(REQ_167320 *);
 SAA *func_001ED7A8(int, BIS_167320 *);
 int func_0013FAD0(int, short *);
@@ -53,19 +53,19 @@ static inline void *PvAllocSwClear(int cb)
 extern "C" void LoadGlobsetFromBrx(GLOBSET *pglobset, ALO *palo, BIS_167320 *pbis)
 {
     pglobset->palo = palo;
-    int fNoSub = S8Read__18CBinaryInputStream(pbis);
-    ReadVector__18CBinaryInputStreamP6VECTOR(pbis, (VEC_167320 *)pglobset->center);
-    pglobset->radius = F32Read__18CBinaryInputStream(pbis);
-    pglobset->cpsaa = U8Read__18CBinaryInputStream(pbis);
+    int fNoSub = ReadBufferedS8(pbis);
+    ReadBufferedVector3(pbis, (VEC_167320 *)pglobset->center);
+    pglobset->radius = ReadBufferedFloat(pbis);
+    pglobset->cpsaa = ReadBufferedU8(pbis);
     pglobset->apsaa = (SAA **)PvAllocSwClear(pglobset->cpsaa * 4);
     for (int i = 0; i < pglobset->cpsaa; i++)
         pglobset->apsaa[i] = func_001ED7A8(1, pbis);
-    pglobset->coid = U8Read__18CBinaryInputStream(pbis);
+    pglobset->coid = ReadBufferedU8(pbis);
     pglobset->aoid = (int *)PvAllocSwClear(pglobset->coid * 4);
     pglobset->selected = 0;
     for (int i = 0; i < pglobset->coid; i++)
-        pglobset->aoid[i] = S32Read__18CBinaryInputStream(pbis);
-    pglobset->cglob = S16Read__18CBinaryInputStream(pbis);
+        pglobset->aoid[i] = ReadBufferedS32(pbis);
+    pglobset->cglob = ReadBufferedS16(pbis);
     pglobset->aglob = (GLOBREC *)PvAllocSwClear(pglobset->cglob * sizeof(GLOBREC));
     pglobset->aglobi = (GLOBENTRY *)PvAllocSwClear(pglobset->cglob * sizeof(GLOBINFO));
     if (!fNoSub)
@@ -77,32 +77,32 @@ extern "C" void LoadGlobsetFromBrx(GLOBSET *pglobset, ALO *palo, BIS_167320 *pbi
         INFO_167320 info;
         memset(&info, 0, sizeof(info));
         short ashort[0x80];
-        int cshort = S8Read__18CBinaryInputStream(pbis);
+        int cshort = ReadBufferedS8(pbis);
         if (cshort != 0) {
-            CBinaryInputStream_Read_thunk(pbis, cshort * 2, ashort);
-            int cbSkip = S32Read__18CBinaryInputStream(pbis);
+            ReadBufferedStreamBytes(pbis, cshort * 2, ashort);
+            int cbSkip = ReadBufferedS32(pbis);
             if (!func_0013FAD0(cshort, ashort)) {
-                CBinaryInputStream_Skip(pbis, cbSkip);
+                SkipBufferedStreamBytes(pbis, cbSkip);
                 iglob--;
                 pglobset->cglob--;
                 continue;
             }
         }
-        pglob->type = S8Read__18CBinaryInputStream(pbis);
-        int count = U16Read__18CBinaryInputStream(pbis);
-        pglobi->pxf = palo->PxfFromRef(S16Read__18CBinaryInputStream(pbis));
-        pglob->c0 = S8Read__18CBinaryInputStream(pbis);
-        float scale = F32Read__18CBinaryInputStream(pbis);
+        pglob->type = ReadBufferedS8(pbis);
+        int count = ReadBufferedU16(pbis);
+        pglobi->pxf = palo->PxfFromRef(ReadBufferedS16(pbis));
+        pglob->c0 = ReadBufferedS8(pbis);
+        float scale = ReadBufferedFloat(pbis);
         pglob->f4 = scale == FLT_MAX_167320 ? FLT_MAX_167320 : scale * __builtin_fabsf(scale);
-        info.f0 = F32Read__18CBinaryInputStream(pbis);
-        pglobi->n0 = S32Read__18CBinaryInputStream(pbis);
-        info.n8 = S8Read__18CBinaryInputStream(pbis);
-        pglobi->fFlag = S8Read__18CBinaryInputStream(pbis);
+        info.f0 = ReadBufferedFloat(pbis);
+        pglobi->n0 = ReadBufferedS32(pbis);
+        info.n8 = ReadBufferedS8(pbis);
+        pglobi->fFlag = ReadBufferedS8(pbis);
         if (!fNoSub) {
-            ReadVector__18CBinaryInputStreamP6VECTOR(pbis, (VEC_167320 *)psubglob->pos);
-            psubglob->radius = F32Read__18CBinaryInputStream(pbis);
-            psubglob->field_0x14 = U32Read__18CBinaryInputStream(pbis);
-            if ((psubglob->field_0x10 = F32Read__18CBinaryInputStream(pbis)) == FLT_MAX_167320) {
+            ReadBufferedVector3(pbis, (VEC_167320 *)psubglob->pos);
+            psubglob->radius = ReadBufferedFloat(pbis);
+            psubglob->field_0x14 = ReadBufferedU32(pbis);
+            if ((psubglob->field_0x10 = ReadBufferedFloat(pbis)) == FLT_MAX_167320) {
                 switch (pglob->type) {
                 case 0:
                 case 2:

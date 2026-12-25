@@ -7,8 +7,8 @@ struct AC {
     f32 field_0x4;
 };
 
-f32 F32Read__18CBinaryInputStream(void *stream);
+f32 ReadBufferedFloat(void *stream);
 
 void func_0012CC68(struct AC *object, void *stream) {
-    object->field_0x4 = F32Read__18CBinaryInputStream(stream);
+    object->field_0x4 = ReadBufferedFloat(stream);
 }

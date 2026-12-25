@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
 
-/* The stream object CBinaryInputStream_Constructor zeroes (0x34 bytes): twelve zeroed words, its vtable at 0x30. */
+/* The stream object ConstructBufferedStream zeroes (0x34 bytes): twelve zeroed words, its vtable at 0x30. */
 struct BINARYINPUTSTREAM {
     s32 field_0x0;
     s32 field_0x4;
@@ -20,7 +20,7 @@ struct BINARYINPUTSTREAM {
 
 extern void *D_002CA5C0[];
 
-struct BINARYINPUTSTREAM *CBinaryInputStream_Constructor(struct BINARYINPUTSTREAM *pbis) {
+struct BINARYINPUTSTREAM *ConstructBufferedStream(struct BINARYINPUTSTREAM *pbis) {
     pbis->field_0x0 = 0;
     pbis->pvtable = D_002CA5C0;
     pbis->field_0x10 = 0;

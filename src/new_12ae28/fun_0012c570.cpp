@@ -3,27 +3,27 @@ struct Bis;
 #include "alloc.h"
 struct Acr { int pad0; int ckey; float *at; float *apg[3]; float pad[2]; VECTOR def; };
 extern "C" {
-void ReadVector__18CBinaryInputStreamP6VECTOR(Bis *s, VECTOR *v);
-unsigned U16Read__18CBinaryInputStream(Bis *s);
-unsigned U8Read__18CBinaryInputStream(Bis *s);
-float F32Read__18CBinaryInputStream(Bis *s);
+void ReadBufferedVector3(Bis *s, VECTOR *v);
+unsigned ReadBufferedU16(Bis *s);
+unsigned ReadBufferedU8(Bis *s);
+float ReadBufferedFloat(Bis *s);
 }
 void *PvAllocSwImpl(ALLOCREQ *);
 void func_0012C570(Acr *acr, Bis *bis)
 {
     int ikey;
-    ReadVector__18CBinaryInputStreamP6VECTOR(bis, &acr->def);
-    int ckey = U16Read__18CBinaryInputStream(bis);
+    ReadBufferedVector3(bis, &acr->def);
+    int ckey = ReadBufferedU16(bis);
     ALLOCREQ req;
     req.cb = ckey << 2;
     req.cbAlign = 0x10;
     acr->ckey = ckey;
     acr->at = (float *)PvAllocSwImpl(&req);
     for (ikey = 0; ikey < acr->ckey; ikey++) {
-        int frame = U16Read__18CBinaryInputStream(bis);
+        int frame = ReadBufferedU16(bis);
         acr->at[ikey] = (float)frame * (1.0f / 60.0f);
     }
-    unsigned grf = U8Read__18CBinaryInputStream(bis);
+    unsigned grf = ReadBufferedU8(bis);
     int bit = 1;
     for (int iaxis = 0; iaxis < 3; iaxis++, bit <<= 1) {
         if ((bit & grf) == 0)
@@ -33,8 +33,8 @@ void func_0012C570(Acr *acr, Bis *bis)
         float *apg = (float *)PvAllocSwImpl(&req);
         acr->apg[iaxis] = apg;
         for (ikey = 0; ikey < acr->ckey; ikey++) {
-            apg[ikey * 2] = F32Read__18CBinaryInputStream(bis);
-            apg[ikey * 2 + 1] = F32Read__18CBinaryInputStream(bis);
+            apg[ikey * 2] = ReadBufferedFloat(bis);
+            apg[ikey * 2 + 1] = ReadBufferedFloat(bis);
         }
     }
 }

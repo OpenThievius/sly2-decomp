@@ -88,26 +88,26 @@ static inline void *PvAllocSwClear(int cb)
     return PvAllocSwClearImpl__Fi(&req);
 }
 
-extern "C" void func_0021C888(SO *pso, CBinaryInputStream *pbis)
+extern "C" void func_0021C888(SO *pso, BufferedStream *pbis)
 {
     SEGNODE *pnode;
     int inode;
-    int cchain = pbis->S8Read();
+    int cchain = pbis->ReadS8();
     for (int ichain = 0; ichain < cchain; ichain++) {
         SEGCHAIN *pchain = (SEGCHAIN *)PvAllocSwClear(sizeof(SEGCHAIN));
-        pchain->cstep = pbis->U8Read();
-        pchain->spring = pbis->F32Read();
-        pchain->damping = pbis->F32Read();
-        pchain->dampingRelative = pbis->F32Read();
-        pchain->radLimit = pbis->F32Read();
-        pbis->ReadVector((VECTOR *)&pchain->accel);
-        pbis->ReadVector((VECTOR *)pchain->unknown_0x30);
-        pchain->cnode = pbis->S8Read();
+        pchain->cstep = pbis->ReadU8();
+        pchain->spring = pbis->ReadFloat();
+        pchain->damping = pbis->ReadFloat();
+        pchain->dampingRelative = pbis->ReadFloat();
+        pchain->radLimit = pbis->ReadFloat();
+        pbis->ReadVector3((VECTOR *)&pchain->accel);
+        pbis->ReadVector3((VECTOR *)pchain->unknown_0x30);
+        pchain->cnode = pbis->ReadS8();
         pchain->anode = (SEGNODE *)PvAllocSwClear(pchain->cnode * sizeof(SEGNODE));
         for (inode = 0; inode < pchain->cnode; inode++) {
             pnode = &pchain->anode[inode];
             pnode->pchain = pchain;
-            XF *pxf = (XF *)pso->PxfFromRef(pbis->S16Read());
+            XF *pxf = (XF *)pso->PxfFromRef(pbis->ReadS16());
             pnode->pxf = pxf;
             pnode->mat.row[0] = pxf->mat.row[0];
             pnode->mat.row[1] = pxf->mat.row[1];

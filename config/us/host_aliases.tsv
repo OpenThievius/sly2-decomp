@@ -3,18 +3,6 @@ address	symbol	base	class	arguments	unique
 0X116918	PvAllocSlotheapClearImpl__FP8SLOTHEAP	PvAllocSlotheapClearImpl		P8SLOTHEAP	1
 0X116AB8	PvAllocGlobalImpl__Fi	PvAllocGlobalImpl		i	1
 0X117120	EvaluateBezierPos__FfffP6VECTORN63	EvaluateBezierPos		fffP6VECTORN63	1
-0X1177F0	InitGeom__FP4GEOM	InitGeom		P4GEOM	1
-0X117988	Align__18CBinaryInputStreami	Align	CBinaryInputStream	i	1
-0X1179F0	Decompress__18CBinaryInputStream	Decompress	CBinaryInputStream		1
-0X117BD0	U8Read__18CBinaryInputStream	U8Read	CBinaryInputStream		1
-0X117C20	U16Read__18CBinaryInputStream	U16Read	CBinaryInputStream		1
-0X117C80	U32Read__18CBinaryInputStream	U32Read	CBinaryInputStream		1
-0X117D00	S8Read__18CBinaryInputStream	S8Read	CBinaryInputStream		1
-0X117D50	S16Read__18CBinaryInputStream	S16Read	CBinaryInputStream		1
-0X117DB8	S32Read__18CBinaryInputStream	S32Read	CBinaryInputStream		1
-0X117E38	F32Read__18CBinaryInputStream	F32Read	CBinaryInputStream		1
-0X117EB0	ReadVector__18CBinaryInputStreamP6VECTOR	ReadVector	CBinaryInputStream	P6VECTOR	1
-0X118420	Unknown1__18CBinaryInputStream	Unknown1	CBinaryInputStream		1
 0X118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	PruneBsp		P3BSPP6VECTORfPP3BSP	1
 0X118FB0	PcgtPointInCbspQuick__FP4CBSPP6VECTOR	PcgtPointInCbspQuick		P4CBSPP6VECTOR	1
 0X1191E8	CloneBspc__FP4GEOMP4BSPCT0T1	CloneBspc		P4GEOMP4BSPCT0T1	1
@@ -151,10 +139,10 @@ address	symbol	base	class	arguments	unique
 0X13D7D0	CbFill__10CByteQueueiPUc	CbFill	CByteQueue	iPUc	0
 0X13D818	FreeDrain__10CByteQueuei	FreeDrain	CByteQueue	i	1
 0X13D850	CbRead__17CQueueInputMemoryiPv	CbRead	CQueueInputMemory	iPv	1
-0X13F810	LoadOptionsFromBrx__FPvP18CBinaryInputStream	LoadOptionsFromBrx		PvP18CBinaryInputStream	1
+0X13F810	LoadOptionsFromBrx__FPvP14BufferedStream	LoadOptionsFromBrx		PvP14BufferedStream	1
 0X148A78	SetBtnButtons__FP3BTN7BUTTONS	SetBtnButtons		P3BTN7BUTTONS	1
 0X148B38	SetAlarmRsmg__FP5ALARMi3OIDN22	SetAlarmRsmg		P5ALARMi3OIDN22	1
-0X149358	LoadVolbtnFromBrx__FP6VOLBTNP18CBinaryInputStream	LoadVolbtnFromBrx		P6VOLBTNP18CBinaryInputStream	1
+0X149358	LoadVolbtnFromBrx__FP6VOLBTNP14BufferedStream	LoadVolbtnFromBrx		P6VOLBTNP14BufferedStream	1
 0X1493F8	CloneVolbtn__FP6VOLBTNT0	CloneVolbtn		P6VOLBTNT0	1
 0X14B7F8	CpchzTokenizePath__FPc	CpchzTokenizePath		Pc	1
 0X14B9C0	FValidCdMmode__Fv	FValidCdMmode		v	1
@@ -199,7 +187,7 @@ address	symbol	base	class	arguments	unique
 0X158988	SolveDzg__FP3DZGiiPP2XPPiPPP2SO	SolveDzg		P3DZGiiPP2XPPiPPP2SO	1
 0X158B20	SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf	SolveDzgFric		P3DZGiiPP2XPPiPPP2SOf	1
 0X1591B0	InitEmitter__FP7EMITTER	InitEmitter		P7EMITTER	1
-0X159240	LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream	LoadEmitmeshFromBrx		P8EMITMESHP18CBinaryInputStream	1
+0X159240	LoadEmitmeshFromBrx__FP8EMITMESHP14BufferedStream	LoadEmitmeshFromBrx		P8EMITMESHP14BufferedStream	1
 0X159A20	ModifyEmitterParticles__FP7EMITTER	ModifyEmitterParticles		P7EMITTER	1
 0X159C80	UpdateEmitter__FP7EMITTERf	UpdateEmitter		P7EMITTERf	1
 0X15A138	PauseEmitter__FP7EMITTERf	PauseEmitter		P7EMITTERf	1
@@ -285,8 +273,8 @@ address	symbol	base	class	arguments	unique
 0X183900	InitHbsk__FP4HBSK	InitHbsk		P4HBSK	1
 0X183A08	CloneHbsk__FP4HBSKT0	CloneHbsk		P4HBSKT0	1
 0X183B00	PresetHbskAccel__FP4HBSKf	PresetHbskAccel		P4HBSKf	1
-0X1849A0	PumpCd__18CBinaryInputStream	PumpCd	CBinaryInputStream		1
-0X184D98	FOpenSector__18CBinaryInputStreamUiUi	FOpenSector	CBinaryInputStream	UiUi	1
+0X1849A0	PumpCd__14BufferedStream	PumpCd	BufferedStream		1
+0X184D98	FOpenSector__14BufferedStreamUiUi	FOpenSector	BufferedStream	UiUi	1
 0X184F50	InitHnd__FP3HND	InitHnd		P3HND	1
 0X185BF8	InitSpire__FP5SPIRE	InitSpire		P5SPIRE	1
 0X185C98	CloneSpire__FP5SPIRET0	CloneSpire		P5SPIRET0	1
@@ -434,7 +422,7 @@ address	symbol	base	class	arguments	unique
 0X1D9820	UpdateRecyclable__3CGc	UpdateRecyclable	CGc		1
 0X1E0020	EnsureSggAlarm__FP3SGGP5ALARM	EnsureSggAlarm		P3SGGP5ALARM	1
 0X1E0AA0	SetMethod__4CRefP7CMethod	SetMethod	CRef	P7CMethod	1
-0X1EB1A8	LoadTexFromBrx__FP18CBinaryInputStreamP3TEX	LoadTexFromBrx		P18CBinaryInputStreamP3TEX	1
+0X1EB1A8	LoadTexFromBrx__FP14BufferedStreamP3TEX	LoadTexFromBrx		P14BufferedStreamP3TEX	1
 0X1EB960	FillShaders__Fi	FillShaders		i	1
 0X1EC820	PshdFindShader__F3OID	PshdFindShader		3OID	1
 0X1EC9D0	BuildClutTex2__FP4CLUTi	BuildClutTex2		P4CLUTi	1
