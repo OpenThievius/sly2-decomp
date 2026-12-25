@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "fbsprite.h"
 #include "blot.h"
-extern "C" void func_00215960(MOVIECHAR *, SLOT *, int);
+extern "C" void QueueMovieCharacter(MOVIECHAR *, SLOT *, int);
 extern "C" void PrependSlEntry(SL *, SLOT *);
 
 void QueueSpriteInstanceSlots(SPRITELABEL *label, int index, int alpha)
@@ -11,7 +11,7 @@ void QueueSpriteInstanceSlots(SPRITELABEL *label, int index, int alpha)
     for (int slot = inst->cslot - 1; slot >= 0; slot--) {
         SLOT *entry = &slots[slot];
         if (entry->pchar != 0) {
-            func_00215960(entry->pchar, entry, alpha);
+            QueueMovieCharacter(entry->pchar, entry, alpha);
         } else if (entry->maskMode == 4) {
             PrependSlEntry(&label->pblot->sl, entry);
         }

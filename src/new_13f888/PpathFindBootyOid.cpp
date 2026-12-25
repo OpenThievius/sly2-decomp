@@ -33,7 +33,7 @@ extern "C" {
 int FFindSaveVar(SWSAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
 CRef RefGetSaveValue(SWSAVEVARS *psavevars, SAVEPATH *ppath, SAVEDATA *pbBase);
 int SymidFindSymtab(void *symtab, const char *name);
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 extern SW B_003DD490;
 extern const char RO_002A4D88[];
 extern const char RO_002A4D90[];
@@ -94,10 +94,10 @@ extern "C" SAVEPATH *PpathFindBootyOid(int oid)
                     ALLOCREQ reqSym;
                     ALLOCREQ req;
                     req.cb = 8;
-                    SAVEPATH *ppath = (SAVEPATH *)PvAllocStackImpl__Fi(Aligned(&req));
+                    SAVEPATH *ppath = (SAVEPATH *)AllocateBackMemory(Aligned(&req));
                     CopyAb(ppath, &path, 8);
                     reqSym.cb = path.csym * 2;
-                    ppath->asymid = (short *)PvAllocStackImpl__Fi(Aligned(&reqSym));
+                    ppath->asymid = (short *)AllocateBackMemory(Aligned(&reqSym));
                     CopyAb(ppath->asymid, path.asymid, path.csym * 2);
                     return ppath;
                 }

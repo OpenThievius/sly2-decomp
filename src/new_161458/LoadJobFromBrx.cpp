@@ -4,9 +4,9 @@
 #include "stackframe.h"
 struct CBIS;
 extern "C" void LoadLoFromBrx(JOB *, CBIS *);
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-extern "C" void Unknown1__18CBinaryInputStream(CBIS *);
+extern "C" void SkipBufferedBlock(CBIS *);
 void LoadJobFromBrx(JOB *job, CBIS *stream)
 {
     char frame[16];
@@ -17,16 +17,16 @@ void LoadJobFromBrx(JOB *job, CBIS *stream)
     ALLOCREQ *preq = &req;
     preq->cb = 0x200;
     preq->cbAlign = align;
-    job->atoggle = PvAllocStackImpl__Fi(preq);
+    job->atoggle = AllocateBackMemory(preq);
     preq->cb = 0x300;
     preq->cbAlign = align;
-    job->aanim = PvAllocStackImpl__Fi(preq);
+    job->aanim = AllocateBackMemory(preq);
     preq->cb = size80;
     preq->cbAlign = align;
-    job->aevFail = (s32 *)PvAllocStackImpl__Fi(preq);
+    job->aevFail = (s32 *)AllocateBackMemory(preq);
     preq->cb = size80;
     preq->cbAlign = align;
-    job->aevComplete = (s32 *)PvAllocStackImpl__Fi(preq);
+    job->aevComplete = (s32 *)AllocateBackMemory(preq);
     LoadLoFromBrx(job, stream);
     preq->cb = job->ctoggle << 4;
     preq->cbAlign = align;
@@ -40,6 +40,6 @@ void LoadJobFromBrx(JOB *job, CBIS *stream)
     preq->cb = job->cevComplete << 2;
     preq->cbAlign = align;
     job->aevComplete = (s32 *)PvAllocSwCopyImpl__FiPv(preq, job->aevComplete);
-    Unknown1__18CBinaryInputStream(stream);
+    SkipBufferedBlock(stream);
     CStackFrame_Destructor(frame, 2);
 }

@@ -20,7 +20,7 @@ int FAsegaGone(void *pasega);
 void ReleaseAsegaHandle(void **ppasega);
 int FActiveCplcy(void *pcplcy);
 int GrfbtnVjoyPressedWithin(JOY *pjoy, int grfbtn, float dt);
-void ConsumeJoyButton(JOY *pjoyGlobal, int grfbtn);
+void ClearPadPressedBits(JOY *pjoyGlobal, int grfbtn);
 void GadgetMenu_Open(void *pgadgetmenu);
 void GoalStack_Update(GOALSTACK *pgoalstack);
 extern char B_002DE2E0;
@@ -61,7 +61,7 @@ void UpdateJt(JT *pjt, float dt)
         JOY *pjoy = pjt->pjoy;
         if (pjoy->vjoym == 1 && GrfbtnVjoyPressedWithin(pjoy, 0x100, 0.0f)
             && (B_002DFC00.grfbtnLatest & 0x108) == 0x100) {
-            ConsumeJoyButton(&B_002DFC00, 0x100);
+            ClearPadPressedBits(&B_002DFC00, 0x100);
             GadgetMenu_Open(&B_003DA0F0);
         }
     }

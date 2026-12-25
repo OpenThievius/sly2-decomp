@@ -26,7 +26,7 @@ extern "C" void *CreateSlotheapSwAlign(void *, int, int, int);
 
 extern "C" void InitDl__FP2DLi(DL *, int);
 
-extern "C" void FitClq__FffffP3CLQ(float, float, float, float, CLQ *);
+extern "C" void FitQuadraticCurve(float, float, float, float, CLQ *);
 
 // Two choices. CLQ is three floats (no `*(float *)&b` pun). The rodata tables RO_FLT_002A83B8/C0 are `const`, as they are in retail's
 // rodata: that makes their loads independent of the `c = 0.25f` store, so the scheduler puts the store after the three argument loads. The
@@ -60,8 +60,8 @@ extern "C" SNDSYSTEM *func_001FCD38(SNDSYSTEM *psnd)
     clqA->g1 = 0.0f;
     clqA->g2 = 0.25f;
     float seed = clqA->g1;
-    FitClq__FffffP3CLQ(seed, RO_FLT_002A83B8[1], 0.5f, RO_FLT_002A83B8[0], &psnd->fitA);
-    FitClq__FffffP3CLQ(seed, RO_FLT_002A83C0[1], 0.5f, RO_FLT_002A83C0[0], &psnd->fitB);
+    FitQuadraticCurve(seed, RO_FLT_002A83B8[1], 0.5f, RO_FLT_002A83B8[0], &psnd->fitA);
+    FitQuadraticCurve(seed, RO_FLT_002A83C0[1], 0.5f, RO_FLT_002A83C0[0], &psnd->fitB);
     psnd->field_0x58 = 0;
     return psnd;
 }
@@ -156,11 +156,11 @@ extern "C" int func_001FD0C0(void *pmgr, unsigned index)
 
 struct OIDV { int unknown_0x0[2]; int w8; u8 unknown_0xC[0x38 - 0xC]; int w38; int w3C; };
 
-extern "C" void CBinaryInputStream_Read_thunk(CBinaryInputStream *, int, void *);
+extern "C" void ReadBufferedStreamBytes(BufferedStream *, int, void *);
 
-extern "C" void func_00118458(CBinaryInputStream *, void *);
+extern "C" void ReadBufferedBlock64(BufferedStream *, void *);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
@@ -178,7 +178,7 @@ static inline void *AllocClear(ALLOCREQ *request, int size)
 {
     request->cb = size;
     request->cbAlign = 0x10;
-    return PvAllocSwClearImpl__Fi(request);
+    return AllocateZeroedFrontMemory(request);
 }
 
 static inline void *AllocPlain(ALLOCREQ *request, int size)
@@ -195,12 +195,12 @@ static inline int OidEqual(const OIDV *a, const OIDV *b)
     return (a->w8 ^ a->w38) == (b->w8 ^ b->w38);
 }
 
-extern "C" void LoadSndFromBrx(SNDSYSTEM *snd, CBinaryInputStream *stream)
+extern "C" void LoadSndFromBrx(SNDSYSTEM *snd, BufferedStream *stream)
 {
     OIDB oid;
     ALLOCREQ req;
     OIDB tmp;
-    func_00118458(stream, &oid);
+    ReadBufferedBlock64(stream, &oid);
     if (!OidEqual((OIDV *)&oid, (OIDV *)&snd->oid)) {
         snd->oid = oid;
         if (snd->bank != 0) {
@@ -210,65 +210,65 @@ extern "C" void LoadSndFromBrx(SNDSYSTEM *snd, CBinaryInputStream *stream)
             snd->bank = 0;
         }
     }
-    snd->nbank = stream->S16Read();
+    snd->nbank = stream->ReadS16();
     snd->banks = (int *)AllocClear(&req, snd->nbank * 4);
     for (int ibank = 0; ibank < snd->nbank; ibank++) {
         int *slot = snd->banks + ibank;
-        *slot = stream->S8Read();
+        *slot = stream->ReadS8();
     }
-    snd->nmap = stream->S16Read();
+    snd->nmap = stream->ReadS16();
     snd->map = (int *)AllocPlain(&req, snd->nmap * 4);
     memset(snd->map, -1, snd->nmap * 4);
     for (int imap = 0; imap < snd->nbank; imap++) {
-        snd->map[stream->S16Read()] = imap;
+        snd->map[stream->ReadS16()] = imap;
     }
-    snd->nstream = stream->S16Read();
+    snd->nstream = stream->ReadS16();
     if (snd->nstream > 0) {
         void *header = AllocClear(&req, 0x40);
         snd->amb = header;
-        func_00118458(stream, header);
+        ReadBufferedBlock64(stream, header);
         void *amb = NewStreamAmb(snd->amb, 4);
         func_00259B48(&snd->field_0x228, amb);
     }
     memset(snd->streams, -1, 0x18);
     for (int istream = 0; istream < snd->nstream; istream++) {
-        snd->streams[istream] = stream->S16Read();
+        snd->streams[istream] = stream->ReadS16();
     }
-    int ntrack = stream->U8Read();
+    int ntrack = stream->ReadU8();
     int pick = 0;
     for (int itrack = 0; itrack < ntrack; itrack++) {
-        pick = (stream->U8Read() ^ B_002E1E54) == 0 ? itrack : pick;
+        pick = (stream->ReadU8() ^ B_002E1E54) == 0 ? itrack : pick;
     }
-    int cent = stream->S32Read();
+    int cent = stream->ReadS32();
     SNDENT *aent = (SNDENT *)AllocClear(&req, cent * 0x5C);
     int entIndex;
     for (entIndex = 0; entIndex < cent; entIndex++) {
         SNDENT *ent = aent + entIndex;
-        ent->id = stream->S16Read();
-        ent->ref48 = stream->S16Read();
+        ent->id = stream->ReadS16();
+        ent->ref48 = stream->ReadS16();
         for (int index = 0; index < ntrack; index++) {
-            func_00118458(stream, &tmp);
-            int a = stream->S8Read();
-            float f = stream->F32Read();
+            ReadBufferedBlock64(stream, &tmp);
+            int a = stream->ReadS8();
+            float f = stream->ReadFloat();
             if (index == pick) {
                 ent->oid = tmp;
                 ent->f4C = a;
                 ent->level = f;
             }
         }
-        ent->count = stream->S32Read();
+        ent->count = stream->ReadS32();
         ent->data = AllocPlain(&req, ent->count * 8);
-        CBinaryInputStream_Read_thunk(stream, ent->count * 8, ent->data);
+        ReadBufferedStreamBytes(stream, ent->count * 8, ent->data);
         ent->next = snd->ents;
         snd->ents = ent;
     }
-    int nrec = stream->S32Read();
+    int nrec = stream->ReadS32();
     SNDREC *rec = (SNDREC *)AllocClear(&req, nrec * 0x48);
     if (nrec > 0) {
         do {
             nrec--;
-            rec->id = stream->S16Read();
-            func_00118458(stream, rec);
+            rec->id = stream->ReadS16();
+            ReadBufferedBlock64(stream, rec);
             rec->next = snd->recs;
             snd->recs = rec;
             rec++;

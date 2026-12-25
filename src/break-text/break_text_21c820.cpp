@@ -68,7 +68,7 @@ struct ACTSEG {
     /* 0x1C */ SEGNODE *pnode;
 };
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void *PvAllocAct(int);
 
@@ -85,29 +85,29 @@ static inline void *PvAllocSwClear(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocSwClearImpl__Fi(&req);
+    return AllocateZeroedFrontMemory(&req);
 }
 
-extern "C" void func_0021C888(SO *pso, CBinaryInputStream *pbis)
+extern "C" void func_0021C888(SO *pso, BufferedStream *pbis)
 {
     SEGNODE *pnode;
     int inode;
-    int cchain = pbis->S8Read();
+    int cchain = pbis->ReadS8();
     for (int ichain = 0; ichain < cchain; ichain++) {
         SEGCHAIN *pchain = (SEGCHAIN *)PvAllocSwClear(sizeof(SEGCHAIN));
-        pchain->cstep = pbis->U8Read();
-        pchain->spring = pbis->F32Read();
-        pchain->damping = pbis->F32Read();
-        pchain->dampingRelative = pbis->F32Read();
-        pchain->radLimit = pbis->F32Read();
-        pbis->ReadVector((VECTOR *)&pchain->accel);
-        pbis->ReadVector((VECTOR *)pchain->unknown_0x30);
-        pchain->cnode = pbis->S8Read();
+        pchain->cstep = pbis->ReadU8();
+        pchain->spring = pbis->ReadFloat();
+        pchain->damping = pbis->ReadFloat();
+        pchain->dampingRelative = pbis->ReadFloat();
+        pchain->radLimit = pbis->ReadFloat();
+        pbis->ReadVector3((VECTOR *)&pchain->accel);
+        pbis->ReadVector3((VECTOR *)pchain->unknown_0x30);
+        pchain->cnode = pbis->ReadS8();
         pchain->anode = (SEGNODE *)PvAllocSwClear(pchain->cnode * sizeof(SEGNODE));
         for (inode = 0; inode < pchain->cnode; inode++) {
             pnode = &pchain->anode[inode];
             pnode->pchain = pchain;
-            XF *pxf = (XF *)pso->PxfFromRef(pbis->S16Read());
+            XF *pxf = (XF *)pso->PxfFromRef(pbis->ReadS16());
             pnode->pxf = pxf;
             pnode->mat.row[0] = pxf->mat.row[0];
             pnode->mat.row[1] = pxf->mat.row[1];
@@ -158,7 +158,7 @@ extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 
 extern "C" QW VelocityXfAtPos(XF *pxf, void *, QW pos);
 
-extern "C" float RadBetweenVectors__FP6VECTORN20(QW first, QW second, QW *pnormal);
+extern "C" float ComputeAngleBetweenVectors(QW first, QW second, QW *pnormal);
 
 extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 
@@ -230,7 +230,7 @@ extern "C" void UpdateXfSegNode(SO *pso, SEGNODE *pnode)
                 QW vel = pnodeCur->vel;
                 QW dir = VectorSub(pos, posPrev);
                 QW dvel = VectorSub(vel, velPrev);
-                float rad = RadBetweenVectors__FP6VECTORN20(dir, dirPrev, &normal.q);
+                float rad = ComputeAngleBetweenVectors(dir, dirPrev, &normal.q);
                 if (pchain->radLimit < rad) {
                     mat = LoadRotateMatrixRad(normal.q, rad - pchain->radLimit);
                     dir = TransformVector(dir, mat.row[0], mat.row[1], mat.row[2]);

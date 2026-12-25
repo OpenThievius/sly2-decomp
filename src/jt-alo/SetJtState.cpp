@@ -31,7 +31,7 @@ void FixStepAngularVelocity(STEP *pstep);
 float TFindAsegLabel(ASEG *paseg, OID oid);
 
 extern "C" {
-QW SetVectorCylind__FP6VECTORfff(float rad, float sXY, float sZ);
+QW ComputePolarOffset(float rad, float sXY, float sZ);
 QW PosLoWorld(void *plo);
 void SetXfKind(JT *pjt, void *pxf, int kind);
 void SetJtJtcs(JT *pjt, int jtcs);
@@ -41,7 +41,7 @@ void SetEmitterUnpositioned(void *pemitter, void *palo);
 void SetAmbVolume(void *pamb, float uVolume);
 void SetAmbRange(void *pamb, float sStart, float sFull);
 void SetAmbPos(void *pamb, QW pos);
-void ExplodeExpl(LO *pexpl);
+void SendEmptyMessage(LO *pexpl);
 void SetJmpBodyState(void *pjmp, int state, int arg);
 void UnsubscribeLoObject(LO *plo, JT *pjt);
 void SubscribeLoObject(LO *plo, JT *pjt);
@@ -182,7 +182,7 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
                 }
                 if (pexpl != 0) {
                     pexpl->Add();
-                    ExplodeExpl(pexpl);
+                    SendEmptyMessage(pexpl);
                     pexpl->Remove();
                 }
             }
@@ -570,7 +570,7 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
             paseg = FIELD(ASEG *, 0x2038);
             SetStepRadTarget(pjt, *(float *)(FIELD(char *, 0x150) + 0x18));
             {
-                QW vel = SetVectorCylind__FP6VECTORfff(FIELD(float, 0x1A8), D_002BF3E8, zero);
+                QW vel = ComputePolarOffset(FIELD(float, 0x1A8), D_002BF3E8, zero);
                 VECTOR *pv;
                 pjt->Slot35(vel);
                 pv = &FIELD(VECTOR, 0x190);

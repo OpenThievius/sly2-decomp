@@ -10,7 +10,7 @@ int CobstacleFindPathzoneBox(PATHZONE *, void *, QW, QW, int, OBSTACLE **);
 int FObstacleContainsPos(OBSTACLE *, QW);
 QW ConvertAloPos(OBSTACLE *, int, QW);
 int ClsgClipEdgeToPathzone(PATHZONE *, QW, QW, int, LSG *, int);
-void ClosestPointOnSegment(QW, QW, QW, QW *, int, float *);
+void FindClosestPointOnSegment(QW, QW, QW, QW *, int, float *);
 int FFindPathzoneClosestPoint(PATHZONE *, QW, QW *, int);
 }
 extern "C" float D_002A76DC;
@@ -51,7 +51,7 @@ int func_001C0B50(PATHZONE *ppathzone, QW pos, QW *pposOut)
         posNext.z = FloatFromWord(LaneWordZ(posClosest));
         int clsg = ClsgClipEdgeToPathzone(ppathzone, *(QW *)&posPrev, *(QW *)&posNext, 1, alsg, 2);
         for (int ilsg = 0; ilsg < clsg; ilsg++) {
-            ClosestPointOnSegment(posClosest, (&alsg[ilsg])->pos1, alsg[ilsg].pos2, (QW *)&posSeg, 0, &d);
+            FindClosestPointOnSegment(posClosest, (&alsg[ilsg])->pos1, alsg[ilsg].pos2, (QW *)&posSeg, 0, &d);
             if (d < dBest) {
                 dBest = d;
                 posBest = posSeg;

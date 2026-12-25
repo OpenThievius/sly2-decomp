@@ -1,10 +1,14 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-extern "C" int BuildSlotFilePath(int arg0, int arg1, char *path);
-extern "C" int WriteMemcardFile(int slot, char *path, int arg1, int size);
+#include "memcard.h"
 
-extern "C" int WriteSaveSlot(int arg0, int arg1)
+extern "C" void BuildSlotFilePath(SAVE *, SLOT *, char *);
+extern "C" int CreateMemoryCardFile(SAVE *, char *, SLOT *, int);
+
+/* Writes a slot's save data to its file. */
+extern "C" int WriteSaveSlot(SAVE *save, SLOT *slot)
 {
-    char sp[0x50] __attribute__((aligned(16)));
-    BuildSlotFilePath(arg0, arg1, sp);
-    return WriteMemcardFile(arg0, sp, arg1, 0x5408);
+    char path[0x50] __attribute__((aligned(16)));
+    BuildSlotFilePath(save, slot, path);
+    return CreateMemoryCardFile(save, path, slot, sizeof(SAVEDATA));
 }

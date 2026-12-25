@@ -116,11 +116,11 @@ extern "C" float atan2f(float y, float x);
 
 extern "C" float RadNormalize__Ff(float rad);
 
-extern "C" QW SetVectorCylind__FP6VECTORfff(float rad, float sXY, float sZ);
+extern "C" QW ComputePolarOffset(float rad, float sXY, float sZ);
 
-extern "C" QW SetVectorSphere__FP6VECTORfff(float radPan, float radTilt, float sRadius);
+extern "C" QW ComputeDirectionFromAngles(float radPan, float radTilt, float sRadius);
 
-extern "C" void DecomposeSphere(QW vec, float *pradPan, float *pradTilt, float *psRadius);
+extern "C" void ConvertOffsetToSpherical(QW vec, float *pradPan, float *pradTilt, float *psRadius);
 
 extern "C" void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, GEOM **, LSG *);
 
@@ -204,10 +204,10 @@ extern "C" QW PosAimAtPlayer(BASIC *, QW pos)
     if (fMoving)
         *(QW *)&offset = LeadOffset(velocity, sDistance, suck);
     else
-        *(QW *)&offset = SetVectorCylind__FP6VECTORfff(atan2f(PmatLoWorld(ppo)->mat[0][1], PmatLoWorld(ppo)->mat[0][0]), D_002BDC98, 0.0f);
+        *(QW *)&offset = ComputePolarOffset(atan2f(PmatLoWorld(ppo)->mat[0][1], PmatLoWorld(ppo)->mat[0][0]), D_002BDC98, 0.0f);
 
     float radPan, radTilt, sRadius;
-    DecomposeSphere(VectorSub(VectorAdd(posPlayer, *(QW *)&offset), pos), &radPan, &radTilt, &sRadius);
+    ConvertOffsetToSpherical(VectorSub(VectorAdd(posPlayer, *(QW *)&offset), pos), &radPan, &radTilt, &sRadius);
     CStackFrame frame;
     int cgeom;
     GEOM **apgeom;
@@ -216,7 +216,7 @@ extern "C" QW PosAimAtPlayer(BASIC *, QW pos)
     float sBest = -3.4028235e38f;
     for (unsigned i = 0; i < 11; i++) {
         float rad = RadNormalize__Ff(radPan + D_002BDCA0[i]);
-        QW posEnd = VectorAdd(pos, SetVectorSphere__FP6VECTORfff(rad, radTilt, sRadius));
+        QW posEnd = VectorAdd(pos, ComputeDirectionFromAngles(rad, radTilt, sRadius));
         LSG lsg;
         void *psoHit = PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, pos, posEnd, cgeom, apgeom, &lsg);
         if (!FCutLine(psoHit, lsg, &posEnd)) {
@@ -229,7 +229,7 @@ extern "C" QW PosAimAtPlayer(BASIC *, QW pos)
             radBest = rad;
         }
     }
-    return VectorAdd(pos, SetVectorSphere__FP6VECTORfff(radBest, radTilt, sRadius));
+    return VectorAdd(pos, ComputeDirectionFromAngles(radBest, radTilt, sRadius));
 }
 
 SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 c, s32 cbAlign); /* extern */

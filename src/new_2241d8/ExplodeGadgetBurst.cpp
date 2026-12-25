@@ -11,8 +11,8 @@ extern float D_002C4338[];
 struct BURSTENTRY { u8 unknown_0x0[0x60]; };
 extern "C" {
 void IntersectSwBoundingSphere(SW *, QW, void *, void *, float, int *, GEOM ***);
-QW SetVectorSphere__FP6VECTORfff(float, float, float);
-QW LimitVectorLength__FP6VECTORfT0(QW, float);
+QW ComputeDirectionFromAngles(float, float, float);
+QW ClampVectorLength(QW, float);
 void AddGadgetBurstWkr(GADGETOBJ *, int, int, QW, QW, int, GEOM **, int, int *, BURSTENTRY *);
 struct SO *PaloAbsorbWkr(BURSTENTRY *);
 int *PhitfxSpawn(int, QW, LO *);
@@ -30,14 +30,14 @@ extern "C" void ExplodeGadgetBurst(GADGETOBJ *pgadget, int word1, int word2, QW 
     centry = 0;
     for (unsigned int iring = 0; iring < 11; iring++) {
         for (int ipoint = 0; ipoint < D_002C4368[iring]; ipoint++) {
-            QW offset = SetVectorSphere__FP6VECTORfff(2.0f * (float)ipoint * 3.1415927f / (float)D_002C4368[iring], D_002C4338[iring], fradius);
+            QW offset = ComputeDirectionFromAngles(2.0f * (float)ipoint * 3.1415927f / (float)D_002C4368[iring], D_002C4338[iring], fradius);
             QW pos = VectorAdd(origin, offset);
             AddGadgetBurstWkr(pgadget, word1, word2, origin, pos, cgeom, ageom, 0x20, &centry, aentry);
         }
     }
     for (int igeom = 0; igeom < cgeom; igeom++) {
         QW delta = VectorSub(ageom[igeom]->pxf->matWorld.row[3], origin);
-        QW offset = LimitVectorLength__FP6VECTORfT0(delta, fradius);
+        QW offset = ClampVectorLength(delta, fradius);
         QW pos = VectorAdd(origin, offset);
         AddGadgetBurstWkr(pgadget, word1, word2, origin, pos, cgeom, ageom, 0x20, &centry, aentry);
     }

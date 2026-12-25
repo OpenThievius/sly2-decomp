@@ -45,18 +45,18 @@ METHOD *PmethodNew(void);
 void func_00259CF8(HMETHOD *, METHOD *);
 void func_00256120(METHOD *);
 void FreeSlotheapPv(void *, void *);
-REF *CRef_SetMethod(REF *, METHOD *);
-REF *CRef_SetBool(REF *, int);
+REF *SetScriptValueHostFunction(REF *, METHOD *);
+REF *SetScriptValueBool(REF *, int);
 REF *SetF32__4CReff(REF *, float);
-REF *CRef_SetS32(REF *, int);
-REF *CRef_SetBasic(REF *, void *);
-REF *CRef_SetVector(REF *, QW);
-REF *CRef_SetVectorPtr(REF *, void *);
-REF *CRef_SetClqPtr(REF *, void *);
-REF *CRef_SetLmPtr(REF *, void *);
-REF *CRef_SetSmpPtr(REF *, void *);
+REF *SetScriptValueInt(REF *, int);
+REF *SetScriptValueObject(REF *, void *);
+REF *SetScriptValueVectorByValue(REF *, QW);
+REF *SetScriptValueVector(REF *, void *);
+REF *SetScriptValueQuadratic(REF *, void *);
+REF *SetScriptValuePair(REF *, void *);
+REF *SetScriptValueTriple(REF *, void *);
 void CRef_Destruct(REF *);
-REF *CRef_CopyConstruct(REF *, REF *);
+REF *CopyScriptValue(REF *, REF *);
 void SetTag__4CRef4TAGK(REF *, int);
 REF *__as__4CRefRC4CRef(REF *, REF *);
 }
@@ -95,7 +95,7 @@ extern "C" REF *RefGetPeopid(REF *result, BASIC *pbasic, EOPID *peopid)
         h.p->pbasic = pbasic;
         h.p->f0C = peopid->f10;
         h.p->f10 = peopid->f18;
-        CRef_SetMethod(&ref, h.p);
+        SetScriptValueHostFunction(&ref, h.p);
     } else if (grf & 2) {
         if (grf & 0x2000)
             pbasic = (pbasic->*(peopid->pmfTarget))(1);
@@ -112,16 +112,16 @@ extern "C" REF *RefGetPeopid(REF *result, BASIC *pbasic, EOPID *peopid)
         case 19:
         case 20:
         case 23:
-            CRef_SetS32(&ref, *(int *)pv);
+            SetScriptValueInt(&ref, *(int *)pv);
             break;
         case 1:
             SetF32__4CReff(&ref, *(float *)pv);
             break;
         case 0:
-            CRef_SetBool(&ref, *(int *)pv != 0);
+            SetScriptValueBool(&ref, *(int *)pv != 0);
             break;
         case 2:
-            CRef_SetVectorPtr(&ref, pv);
+            SetScriptValueVector(&ref, pv);
             break;
         case 4:
             CRef_Destruct(&ref);
@@ -129,13 +129,13 @@ extern "C" REF *RefGetPeopid(REF *result, BASIC *pbasic, EOPID *peopid)
             CopyMat((MAT3 *)ref.pv, (MAT3 *)pv);
             break;
         case 9:
-            CRef_SetClqPtr(&ref, pv);
+            SetScriptValueQuadratic(&ref, pv);
             break;
         case 10:
-            CRef_SetLmPtr(&ref, pv);
+            SetScriptValuePair(&ref, pv);
             break;
         case 11:
-            CRef_SetSmpPtr(&ref, pv);
+            SetScriptValueTriple(&ref, pv);
             break;
         case 13:
             break;
@@ -146,9 +146,9 @@ extern "C" REF *RefGetPeopid(REF *result, BASIC *pbasic, EOPID *peopid)
         case 22:
         default:
             if (peopid->kind & 0x1000)
-                CRef_SetS32(&ref, *(int *)pv);
+                SetScriptValueInt(&ref, *(int *)pv);
             else if (peopid->kind & 0x2000)
-                CRef_SetBasic(&ref, *(void **)pv);
+                SetScriptValueObject(&ref, *(void **)pv);
             break;
         }
     } else {
@@ -167,16 +167,16 @@ extern "C" REF *RefGetPeopid(REF *result, BASIC *pbasic, EOPID *peopid)
         case 19:
         case 20:
         case 23:
-            CRef_SetS32(&ref, (pbasic->*(peopid->pmfi))());
+            SetScriptValueInt(&ref, (pbasic->*(peopid->pmfi))());
             break;
         case 1:
             SetF32__4CReff(&ref, (pbasic->*(peopid->pmff))());
             break;
         case 0:
-            CRef_SetBool(&ref, (pbasic->*(peopid->pmfi))() != 0);
+            SetScriptValueBool(&ref, (pbasic->*(peopid->pmfi))() != 0);
             break;
         case 2:
-            CRef_SetVector(&ref, (pbasic->*(peopid->pmfv))());
+            SetScriptValueVectorByValue(&ref, (pbasic->*(peopid->pmfv))());
             break;
         case 4:
             CRef_Destruct(&ref);
@@ -212,14 +212,14 @@ extern "C" REF *RefGetPeopid(REF *result, BASIC *pbasic, EOPID *peopid)
                 __as__4CRefRC4CRef(&ref, &tmp);
                 CRef_Destruct(&tmp);
             } else if (peopid->kind & 0x1000) {
-                CRef_SetS32(&ref, (pbasic->*(peopid->pmfi))());
+                SetScriptValueInt(&ref, (pbasic->*(peopid->pmfi))());
             } else if (peopid->kind & 0x2000) {
-                CRef_SetBasic(&ref, (void *)(pbasic->*(peopid->pmfi))());
+                SetScriptValueObject(&ref, (void *)(pbasic->*(peopid->pmfi))());
             }
             break;
         }
     }
-    CRef_CopyConstruct(result, &ref);
+    CopyScriptValue(result, &ref);
     CRef_Destruct(&ref);
     return result;
 }
@@ -245,7 +245,7 @@ extern "C" REF *RefGetPeopid(REF *result, BASIC *pbasic, EOPID *peopid)
         h.p->pbasic = pbasic;
         h.p->pfnMethod = peopid->set.pfnMethod;
         h.p->cArg = peopid->load.cArg;
-        CRef_SetMethod(&ref, h.p);
+        SetScriptValueHostFunction(&ref, h.p);
     } else if (grf & 2) {
         if (grf & 0x2000)
             pbasic = (BASIC *)PvTargetFromEopid(peopid, pbasic);
@@ -262,16 +262,16 @@ extern "C" REF *RefGetPeopid(REF *result, BASIC *pbasic, EOPID *peopid)
         case 19:
         case 20:
         case 23:
-            CRef_SetS32(&ref, *(int *)pv);
+            SetScriptValueInt(&ref, *(int *)pv);
             break;
         case 1:
             SetF32__4CReff(&ref, *(float *)pv);
             break;
         case 0:
-            CRef_SetBool(&ref, *(int *)pv != 0);
+            SetScriptValueBool(&ref, *(int *)pv != 0);
             break;
         case 2:
-            CRef_SetVectorPtr(&ref, pv);
+            SetScriptValueVector(&ref, pv);
             break;
         case 4:
             CRef_Destruct(&ref);
@@ -279,13 +279,13 @@ extern "C" REF *RefGetPeopid(REF *result, BASIC *pbasic, EOPID *peopid)
             CopyMat((MAT3 *)ref.pv, (MAT3 *)pv);
             break;
         case 9:
-            CRef_SetClqPtr(&ref, pv);
+            SetScriptValueQuadratic(&ref, pv);
             break;
         case 10:
-            CRef_SetLmPtr(&ref, pv);
+            SetScriptValuePair(&ref, pv);
             break;
         case 11:
-            CRef_SetSmpPtr(&ref, pv);
+            SetScriptValueTriple(&ref, pv);
             break;
         case 13:
             break;
@@ -296,9 +296,9 @@ extern "C" REF *RefGetPeopid(REF *result, BASIC *pbasic, EOPID *peopid)
         case 22:
         default:
             if (peopid->otyp & 0x1000)
-                CRef_SetS32(&ref, *(int *)pv);
+                SetScriptValueInt(&ref, *(int *)pv);
             else if (peopid->otyp & 0x2000)
-                CRef_SetBasic(&ref, *(void **)pv);
+                SetScriptValueObject(&ref, *(void **)pv);
             break;
         }
     } else {
@@ -318,16 +318,16 @@ extern "C" REF *RefGetPeopid(REF *result, BASIC *pbasic, EOPID *peopid)
         case 19:
         case 20:
         case 23:
-            CRef_SetS32(&ref, ((PFNGETI)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic)));
+            SetScriptValueInt(&ref, ((PFNGETI)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic)));
             break;
         case 1:
             SetF32__4CReff(&ref, ((PFNGETF)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic)));
             break;
         case 0:
-            CRef_SetBool(&ref, ((PFNGETI)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic)) != 0);
+            SetScriptValueBool(&ref, ((PFNGETI)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic)) != 0);
             break;
         case 2:
-            CRef_SetVector(&ref, ((PFNGETV)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic)));
+            SetScriptValueVectorByValue(&ref, ((PFNGETV)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic)));
             break;
         case 4:
             CRef_Destruct(&ref);
@@ -363,14 +363,14 @@ extern "C" REF *RefGetPeopid(REF *result, BASIC *pbasic, EOPID *peopid)
                 __as__4CRefRC4CRef(&ref, &tmp);
                 CRef_Destruct(&tmp);
             } else if (peopid->otyp & 0x1000) {
-                CRef_SetS32(&ref, ((PFNGETI)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic)));
+                SetScriptValueInt(&ref, ((PFNGETI)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic)));
             } else if (peopid->otyp & 0x2000) {
-                CRef_SetBasic(&ref, ((PFNGETB)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic)));
+                SetScriptValueObject(&ref, ((PFNGETB)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic)));
             }
             break;
         }
     }
-    CRef_CopyConstruct(result, &ref);
+    CopyScriptValue(result, &ref);
     CRef_Destruct(&ref);
     return result;
 }

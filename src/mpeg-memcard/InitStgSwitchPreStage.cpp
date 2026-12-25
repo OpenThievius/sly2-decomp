@@ -1,6 +1,6 @@
 #include "stgswitch.h"
 #include "alloc.h"
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 void InitStgSwitchPreStage(STGSWITCH *pswitch) {
     pswitch->istage = -1;
@@ -12,6 +12,6 @@ void InitStgSwitchPreStage(STGSWITCH *pswitch) {
         ALLOCREQ req;
         req.cb = 0x200;
         req.cbAlign = 0x10;
-        stage->ents = PvAllocStackImpl__Fi(&req);
+        stage->ents = AllocateBackMemory(&req);
     }
 }

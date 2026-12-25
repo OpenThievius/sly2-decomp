@@ -8,7 +8,7 @@
 extern "C" {
 QW func_00204E38(MURRAY *, ASEGA *, float);
 float *PeaFindAsegLabel(void *, int);
-QW SetVectorCylind__FP6VECTORfff(float, float, float);
+QW ComputePolarOffset(float, float, float);
 QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
 void func_002046F0(void *, void *);
 extern float D_002C0A20[];
@@ -38,7 +38,7 @@ extern "C" void MoveMurrayAttack(MURRAY *pmurray)
             float blend = GLimitLm(&g_2bbb60, D_002C0A20[0] + u * (D_002C0A20[1] + u * D_002C0A20[2]));
             JOY *pjoy = pmurray->pjoy;
             float distance = LaneX(SqrtX(SquaredLengthXy(*(QW *)((char *)pmurray + 0x1700))));
-            QW cylinder = SetVectorCylind__FP6VECTORfff(pjoy->radStick, pjoy->uStick * distance, 0.0f);
+            QW cylinder = ComputePolarOffset(pjoy->radStick, pjoy->uStick * distance, 0.0f);
             QW heading = bevy_camera_follow_track_heading_weight(0, pmurray, cylinder);
             QW scaledHeading = VectorScaleX(heading, VectorHolderFromFloat(-1.0f).m_q);
             pmurray->velGoal = BlendX(VectorHolderFromFloat(1.0f - blend).m_q, pmurray->velGoal, VectorHolderFromFloat(blend).m_q, scaledHeading);

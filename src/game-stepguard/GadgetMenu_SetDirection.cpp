@@ -10,7 +10,7 @@
 extern "C" {
 GADGETMENUENTRY *GadgetMenu_PgmeFind(GADGETMENU *, int);
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, float, QW, QW, int, LSG *);
-void ClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
+void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 void GadgetMenu_SelectGadget(GADGETMENU *, int);
 void Menu_ClearDialog(GADGETMENU *);
 void *NewEmitter(int);
@@ -66,7 +66,7 @@ extern "C" void GadgetMenu_SetDirection(GADGETMENU *menu, int direction)
             } else {
                 float u;
                 float dist;
-                ClosestPointOnSegment(pos, posCur.m_q, VectorAdd(posCur.m_q, vReach), 0, &u, &dist);
+                FindClosestPointOnSegment(pos, posCur.m_q, VectorAdd(posCur.m_q, vReach), 0, &u, &dist);
                 if (dist < g_2c327c && 0.0f < u)
                     g = g_2c3274 + dist;
                 else

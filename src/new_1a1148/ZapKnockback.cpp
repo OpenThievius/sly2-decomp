@@ -9,7 +9,7 @@ union KNOCK { QW q; VECTOR v; };
 
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
-QW LimitVectorLength__FP6VECTORfT0(QW, float);
+QW ClampVectorLength(QW, float);
 QW PosLoWorld(void *);
 MATRIX4 *PmatLoWorld(void *);
 void SetJtZapState(JTZAP *, int);
@@ -44,7 +44,7 @@ extern "C" void ZapKnockback(JTZAP *pzap)
         if (FIsBasicDerivedFrom(pzap->ptarget, 0x33)) {
             VectorHolder scale = VectorHolderFromFloat(D_002BFACC + 1.0f);
             knock.q = VectorScaleX(pzap->vecKnock, scale.m_q);
-            knock.q = LimitVectorLength__FP6VECTORfT0(knock.q, D_002BFAD4);
+            knock.q = ClampVectorLength(knock.q, D_002BFAD4);
             knock.v.z = knock.v.z > D_002BFAD0 ? knock.v.z : D_002BFAD0;
         }
         break;

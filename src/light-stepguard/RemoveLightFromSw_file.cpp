@@ -249,7 +249,7 @@ extern "C" void FindSwLights_1A4478(SW *, QW, int, LightDistance *);
 
 extern "C" int func_001A4258_1A4478(QW, int, SPHERELINK *, float);
 
-extern "C" void GetNormalVectors__FP6VECTORN30_1A4478(QW, QW, QW, QW *);
+extern "C" void BuildPerpendicularPair_1A4478(QW, QW, QW, QW *);
 
 extern "C" void *c1A4478__as__6VECTORG9VU_VECTOR(void *, QW);
 
@@ -402,7 +402,7 @@ extern "C" void func_001A4478(SW *psw, MATRIX4 *pmat, RO *pro)
     }
     float distFar = dist + pro->sShadow;
     MATRIX3Q basis;
-    GetNormalVectors__FP6VECTORN30_1A4478(dir, g_2a2db0, g_2a2da0, basis.row);
+    BuildPerpendicularPair_1A4478(dir, g_2a2db0, g_2a2da0, basis.row);
     basis.row[2] = VectorScaleX(dir, VectorHolderFromFloat(distFar).m_q);
     SHADOWBLOCK block;
     int *pwBlock = (int *)&block;

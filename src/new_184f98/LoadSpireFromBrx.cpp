@@ -4,40 +4,40 @@ struct Bis;
 #include "spire.h"
 extern "C" {
 void LoadXfmBaseFromBrx(SPIRE *, Bis *);
-int S16Read__18CBinaryInputStream(Bis *);
+int ReadBufferedS16(Bis *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-void ReadVector__18CBinaryInputStreamP6VECTOR(Bis *, void *);
-void LoadOptionsFromBrx__FPvP18CBinaryInputStream(void *, Bis *);
+void ReadBufferedVector3(Bis *, void *);
+void LoadOptionsFromBrx__FPvP14BufferedStream(void *, Bis *);
 }
 extern "C" void LoadSpireFromBrx(SPIRE *pspire, Bis *pbis)
 {
     LoadXfmBaseFromBrx(pspire, pbis);
-    int cvert = S16Read__18CBinaryInputStream(pbis);
+    int cvert = ReadBufferedS16(pbis);
     ALLOCREQ req;
     req.cb = cvert << 4;
     req.cbAlign = 0x10;
     pspire->cvert = cvert;
     pspire->avert = (QW *)PvAllocSwImpl__Fi(&req);
     for (int ivert = 0; ivert < pspire->cvert; ++ivert)
-        ReadVector__18CBinaryInputStreamP6VECTOR(pbis, pspire->avert + ivert);
-    int ctri = S16Read__18CBinaryInputStream(pbis);
+        ReadBufferedVector3(pbis, pspire->avert + ivert);
+    int ctri = ReadBufferedS16(pbis);
     req.cb = ctri * 0xC;
     req.cbAlign = 0x10;
     pspire->ctri = ctri;
     pspire->atri = (s32 *)PvAllocSwImpl__Fi(&req);
     for (int itri = 0; itri < pspire->ctri; ++itri) {
         int *aiVert = pspire->atri + itri * 3;
-        aiVert[0] = S16Read__18CBinaryInputStream(pbis);
-        aiVert[1] = S16Read__18CBinaryInputStream(pbis);
-        aiVert[2] = S16Read__18CBinaryInputStream(pbis);
+        aiVert[0] = ReadBufferedS16(pbis);
+        aiVert[1] = ReadBufferedS16(pbis);
+        aiVert[2] = ReadBufferedS16(pbis);
     }
     req.cb = pspire->ctri * 0xC;
     req.cbAlign = 0x10;
     pspire->aneighbor = (s32 *)PvAllocSwImpl__Fi(&req);
     for (int itri = 0; itri < pspire->ctri; ++itri) {
-        pspire->aneighbor[itri * 3] = S16Read__18CBinaryInputStream(pbis);
-        pspire->aneighbor[itri * 3 + 1] = S16Read__18CBinaryInputStream(pbis);
-        pspire->aneighbor[itri * 3 + 2] = S16Read__18CBinaryInputStream(pbis);
+        pspire->aneighbor[itri * 3] = ReadBufferedS16(pbis);
+        pspire->aneighbor[itri * 3 + 1] = ReadBufferedS16(pbis);
+        pspire->aneighbor[itri * 3 + 2] = ReadBufferedS16(pbis);
     }
-    LoadOptionsFromBrx__FPvP18CBinaryInputStream(pspire, pbis);
+    LoadOptionsFromBrx__FPvP14BufferedStream(pspire, pbis);
 }

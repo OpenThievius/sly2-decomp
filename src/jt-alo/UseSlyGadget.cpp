@@ -20,7 +20,7 @@ extern float D_002BF3EC;
 extern float D_002BF3F0;
 extern "C" void bevy_camera_follow_activity(ACT *, int, void *);
 void CarryThrow_SetState(void *, int);
-void ExplodeExpl(int);
+void SendEmptyMessage(int);
 int FGadgetObjKept(void *);
 unsigned GrfbtnJtGadget(void *, int);
 void *NewEmitter(int);
@@ -129,7 +129,7 @@ extern "C" void UseSlyGadget(SLY *psly, int gadget)
     case 31: {
         int expl = psly->field_0x204C;
         if (expl != 0)
-            ExplodeExpl(expl);
+            SendEmptyMessage(expl);
         SpendJtGadgetPower(psly, gadget);
         SetJmpState(psly->PvJmp(), 9, 0, 0);
         return;

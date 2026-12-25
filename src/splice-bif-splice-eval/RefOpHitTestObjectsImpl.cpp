@@ -6,8 +6,8 @@
 struct CLIP { QW pos; QW normal; QW rest[4]; };
 extern "C" {
 CPair *PpairNew(void);
-CRef *CRef_SetVectorPtr(CRef *, QW *);
-CRef *bevy_splice_value_list_ref(CRef *, CPair *);
+CRef *SetScriptValueVector(CRef *, QW *);
+CRef *SetScriptValueChain(CRef *, CPair *);
 int ClsgClipEdgeToObject(GEOM *, QW, QW, int, CLIP *);
 }
 extern "C" CRef RefOpHitTestObjectsImpl(int op, int unused, CRef *aref, struct CFrame *pframe)
@@ -40,18 +40,18 @@ extern "C" CRef RefOpHitTestObjectsImpl(int op, int unused, CRef *aref, struct C
                         PairHandle pairC(pnewC);
                             CPair *pnewD = PpairNew();
                         PairHandle pairD(pnewD);
-                            CRef_SetVectorPtr(&pairB.p->ref, &clip.pos);
+                            SetScriptValueVector(&pairB.p->ref, &clip.pos);
                             PairHandle_Assign(&pairB.p->next, pairC.p);
-                            CRef_SetVectorPtr(&pairC.p->ref, &clip.normal);
-                            bevy_splice_value_list_ref(&pairD.p->ref, pairA.p);
+                            SetScriptValueVector(&pairC.p->ref, &clip.normal);
+                            SetScriptValueChain(&pairD.p->ref, pairA.p);
                             if (first.p != 0)
                                 PairHandle_Assign(&last.p->next, pairD.p);
                             else
                                 PairHandle_Assign(&first.p, pairD.p);
                             PairHandle_Assign(&last.p, pairD.p);
                         } else {
-                            CRef_SetVectorPtr(&pairB.p->ref, &clip.normal);
-                            bevy_splice_value_list_ref(&result, pairA.p);
+                            SetScriptValueVector(&pairB.p->ref, &clip.normal);
+                            SetScriptValueChain(&result, pairA.p);
                             return result;
                         }
                     }
@@ -59,7 +59,7 @@ extern "C" CRef RefOpHitTestObjectsImpl(int op, int unused, CRef *aref, struct C
             }
         }
         if (first.p != 0)
-            bevy_splice_value_list_ref(&result, first.p);
+            SetScriptValueChain(&result, first.p);
         else
             result.m_tagk = (TAGK)0;
     }

@@ -345,9 +345,9 @@ extern "C" void PostBinocHudLoad(BINOCHUD *phud)
 
 extern "C" void SeekBlotLabel(BLOT *, int, float);
 
-extern "C" void SetBlotBlots(BLOT *, int);
+extern "C" void SetBlotState(BLOT *, int);
 
-extern "C" void SetTimerTimers__FP5TIMER6TIMERS(BLOT *, int);
+extern "C" void SetWantedBlotState(BLOT *, int);
 
 extern "C" void bevy_camera_follow_activity(void *, int, int);
 
@@ -355,7 +355,7 @@ extern "C" void bevy_ui_binoc_recon_202768(BINOCRECON *, int);
 
 extern "C" void func_0019D948();
 
-extern "C" int func_00213B00(BLOT *, int);
+extern "C" int PlayBlotSpriteLabel(BLOT *, int);
 
 extern "C" void func_00227788(void *);
 
@@ -380,8 +380,8 @@ extern "C" void SetBinocHudState(BINOCHUD *phud, int state)
             bevy_camera_follow_activity(B_002DEB30, 7, 0);
         if (phud->pblotA != 0) {
             phud->pblotA->Select(-1);
-            func_00213B00(phud->pblotA, 0x352);
-            func_00213B00(phud->pblotA, 0x351);
+            PlayBlotSpriteLabel(phud->pblotA, 0x352);
+            PlayBlotSpriteLabel(phud->pblotA, 0x351);
             SeekBlotLabel(phud->pblotA, 0x352, (phud->pbinoc->pjt->radHeading + 3.1415927f) * 0.15915494f);
             SeekBlotLabel(phud->pblotA, 0x351, phud->pbinoc->fov);
         }
@@ -413,12 +413,12 @@ extern "C" void SetBinocHudState(BINOCHUD *phud, int state)
                 bevy_camera_follow_activity(B_002DEB30, 8, 0);
         }
         if (phud->pblotA != 0 && phud->pblotA->blots != 0) {
-            SetBlotBlots(phud->pblotA, 1);
-            SetTimerTimers__FP5TIMER6TIMERS(phud->pblotA, 1);
+            SetBlotState(phud->pblotA, 1);
+            SetWantedBlotState(phud->pblotA, 1);
         }
         if (phud->pblotCur != 0 && phud->pblotCur->blots != 0) {
-            SetBlotBlots(phud->pblotCur, 1);
-            SetTimerTimers__FP5TIMER6TIMERS(phud->pblotCur, 1);
+            SetBlotState(phud->pblotCur, 1);
+            SetWantedBlotState(phud->pblotCur, 1);
         }
         if (phud->precon != 0)
             bevy_ui_binoc_recon_202768(phud->precon, -1);
@@ -471,9 +471,9 @@ extern "C" void bevy_ui_binoc_recon_202d38(BINOCRECON *);
 
 extern "C" void SetBinocHudState_19DA78(BINOCHUD *, int);
 
-extern "C" void func_00213B00_19DA78(BLOT *, int);
+extern "C" void PlayBlotSpriteLabel_19DA78(BLOT *, int);
 
-extern "C" void func_00213928(BLOT *, int);
+extern "C" void StopBlotSpriteLabel(BLOT *, int);
 
 extern "C" void SeekBlotLabel_19DA78(BLOT *, int, float);
 
@@ -521,12 +521,12 @@ extern "C" void UpdateBinocHud(BINOCHUD *hud)
         int mode = hud->pbinoc->pjt->focusMode;
         if (mode == 4) {
             if (D_002BF920 != mode)
-                func_00213B00_19DA78(hud->pblotA, 0x353);
+                PlayBlotSpriteLabel_19DA78(hud->pblotA, 0x353);
             if (hud->pbinoc->pjt->focusMode == mode)
                 goto store;
         }
         if (D_002BF920 == 4)
-            func_00213928(hud->pblotA, 0x353);
+            StopBlotSpriteLabel(hud->pblotA, 0x353);
     store:
         D_002BF920 = hud->pbinoc->pjt->focusKind;
     }

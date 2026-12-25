@@ -10,7 +10,7 @@
 struct SPIREHIT { int itri; float u; float v; };
 union VU_SCALE { QW q; VECTOR v; };
 
-extern "C" void ClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
+extern "C" void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 
 /* The point of a spire's surface closest to pos: every triangle in turn, projected onto its plane and, when the projection falls outside,
    onto the edge it is beyond. phit gets the triangle and its weights, ppos the point, pnormal the unit normal; each may be left out. */
@@ -44,15 +44,15 @@ extern "C" void Spire_FindClosestPoint(SPIRE *pspire, QW pos, int, SPIREHIT *phi
         float u = inverse * LaneX(DotProduct(rel, perp));
         float v = inverse * LaneX(DotProduct(normal, q));
         if (u < 0.0f) {
-            ClosestPointOnSegment(pos, b.m_q, c.m_q, &point.q, &param.v.x, 0);
+            FindClosestPointOnSegment(pos, b.m_q, c.m_q, &point.q, &param.v.x, 0);
             hit.u = 0.0f;
             hit.v = 1.0f - param.v.x;
         } else if (v < 0.0f) {
-            ClosestPointOnSegment(pos, a.m_q, c.m_q, &point.q, &param.v.x, 0);
+            FindClosestPointOnSegment(pos, a.m_q, c.m_q, &point.q, &param.v.x, 0);
             hit.v = 0.0f;
             hit.u = 1.0f - param.v.x;
         } else if (u + v > 1.0f) {
-            ClosestPointOnSegment(pos, a.m_q, b.m_q, &point.q, &param.v.x, 0);
+            FindClosestPointOnSegment(pos, a.m_q, b.m_q, &point.q, &param.v.x, 0);
             hit.v = param.v.x;
             hit.u = 1.0f - param.v.x;
         } else {

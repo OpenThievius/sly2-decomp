@@ -33,11 +33,11 @@ extern "C" void *InitPloarray(PLOARRAY *);
 
 extern "C" int IsmsFindSmRequired__FP2SM3OID_1EFAC0(SM *, int);
 
-extern "C" void LoadOptionsFromBrx__FPvP18CBinaryInputStream_1EFAC0(SM *, CBinaryInputStream *);
+extern "C" void LoadOptionsFromBrx__FPvP14BufferedStream_1EFAC0(SM *, BufferedStream *);
 
-extern "C" void LoadSwObjectsFromBrx(void *, CBinaryInputStream *, PLOARRAY *);
+extern "C" void LoadSwObjectsFromBrx(void *, BufferedStream *, PLOARRAY *);
 
-extern "C" void *PvAllocStackClearImpl__Fi_1EFAC0(ALLOCREQ *);
+extern "C" void *AllocateZeroedBackMemory_1EFAC0(ALLOCREQ *);
 
 extern "C" void *PvAllocSwCopyImpl__FiPv_1EFAC0(ALLOCREQ *, void *);
 
@@ -54,7 +54,7 @@ static inline void *PvAllocStackClear(ALLOCREQ *preq, int cb)
 {
     preq->cb = cb;
     preq->cbAlign = 0x10;
-    return PvAllocStackClearImpl__Fi_1EFAC0(preq);
+    return AllocateZeroedBackMemory_1EFAC0(preq);
 }
 
 static inline void *PvAllocSwCopy(ALLOCREQ *preq, int cb, void *pv)
@@ -64,7 +64,7 @@ static inline void *PvAllocSwCopy(ALLOCREQ *preq, int cb, void *pv)
     return PvAllocSwCopyImpl__FiPv_1EFAC0(preq, pv);
 }
 
-extern "C" void CSm_LoadFromBrx(SM *psm, CBinaryInputStream *pbis)
+extern "C" void CSm_LoadFromBrx(SM *psm, BufferedStream *pbis)
 {
     char frame[0x10];
     PLOARRAY ploarray;
@@ -82,12 +82,12 @@ extern "C" void CSm_LoadFromBrx(SM *psm, CBinaryInputStream *pbis)
         plo->Remove();
     }
 
-    psm->cisms = pbis->U8Read();
+    psm->cisms = pbis->ReadU8();
     psm->asms = (SMS *)PvAllocSw(&request, psm->cisms * 8, 0x10);
     for (i = 0; i < psm->cisms; i++) {
         SMS *psms = &psm->asms[i];
-        psms->oid = pbis->S32Read();
-        psms->ismsNext = pbis->S32Read();
+        psms->oid = pbis->ReadS32();
+        psms->ismsNext = pbis->ReadS32();
     }
     for (i = 0; i < psm->cisms; i++) {
         SMS *psms = &psm->asms[i];
@@ -105,17 +105,17 @@ extern "C" void CSm_LoadFromBrx(SM *psm, CBinaryInputStream *pbis)
     }
 
     int grfAll = 0;
-    psm->csmt = pbis->U8Read();
+    psm->csmt = pbis->ReadU8();
     psm->asmt = (SMT *)PvAllocStackClear(&request, psm->csmt * 0x18);
     int ismt;
     for (ismt = 0; ismt < psm->csmt; ismt++) {
         SMT *psmt = &psm->asmt[ismt];
-        psmt->ismsFrom = IsmsFindSmRequired__FP2SM3OID_1EFAC0(psm, pbis->S32Read());
-        psmt->ismsTo = IsmsFindSmRequired__FP2SM3OID_1EFAC0(psm, pbis->S32Read());
-        psmt->grfsmt = pbis->S32Read();
-        psmt->grfsmtMask = pbis->S32Read();
-        psmt->g = pbis->F32Read();
-        int oid = pbis->S32Read();
+        psmt->ismsFrom = IsmsFindSmRequired__FP2SM3OID_1EFAC0(psm, pbis->ReadS32());
+        psmt->ismsTo = IsmsFindSmRequired__FP2SM3OID_1EFAC0(psm, pbis->ReadS32());
+        psmt->grfsmt = pbis->ReadS32();
+        psmt->grfsmtMask = pbis->ReadS32();
+        psmt->g = pbis->ReadFloat();
+        int oid = pbis->ReadS32();
         if (oid != -1) {
             for (i = 0; i < ploarray.cplo; i++) {
                 plo = ploarray.aplo[i];
@@ -133,7 +133,7 @@ extern "C" void CSm_LoadFromBrx(SM *psm, CBinaryInputStream *pbis)
         grfAll |= psmt->grfsmt & 0xFFFC;
     }
     psm->asmt = (SMT *)PvAllocSwCopy(&request, psm->csmt * 0x18, psm->asmt);
-    LoadOptionsFromBrx__FPvP18CBinaryInputStream_1EFAC0(psm, pbis);
+    LoadOptionsFromBrx__FPvP14BufferedStream_1EFAC0(psm, pbis);
 
     int csmg = 0;
     for (int grfBit = 4; grfBit < 0x1001; grfBit *= 2) {

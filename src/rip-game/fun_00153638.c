@@ -1,5 +1,7 @@
-#include "m2c_macros.h"
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "types.h"
 
-f32 func_00153638(void *prhythm, f32 fparg0) {
-    return fparg0;
+/* The score a press gets for its accuracy: the accuracy itself. */
+f32 func_00153638(void *rhythm, f32 accuracy) {
+    return accuracy;
 }

@@ -42,7 +42,7 @@ extern "C" void FlushCache(int);
  * copy away (score 11); the copy survives when the index and the pointer
  * are single locals declared at function scope and reused by all three
  * loops, which is how the original declared them. */
-extern "C" void func_001C2A78(int bufmode)
+extern "C" void SetFrameBufferMode(int bufmode)
 {
     if (bufmode == B_003D3980)
         return;
@@ -82,8 +82,8 @@ extern "C" void func_001C2A78(int bufmode)
 
 extern "C" {
 
-void func_001C2BA8(int unused) {
-    func_001C2A78(0);
+void LeaveFrameBufferMode(int unused) {
+    SetFrameBufferMode(0);
 }
 }
 

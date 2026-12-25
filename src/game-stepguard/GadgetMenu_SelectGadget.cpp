@@ -1,6 +1,6 @@
 #include "gadgetmenu.h"
-extern "C" void func_00213928(void *, int);
-extern "C" void func_00213B00(void *, int);
+extern "C" void StopBlotSpriteLabel(void *, int);
+extern "C" void PlayBlotSpriteLabel(void *, int);
 
 void GadgetMenu_SelectGadget(GADGETMENU *menu, int gadget)
 {
@@ -18,9 +18,9 @@ void GadgetMenu_SelectGadget(GADGETMENU *menu, int gadget)
         if (label == gme->labelCur)
             continue;
         if (menu->pblot != 0 && gme->labelCur != -1)
-            func_00213928(menu->pblot, gme->labelCur);
+            StopBlotSpriteLabel(menu->pblot, gme->labelCur);
         gme->labelCur = label;
         if (menu->pblot != 0 && label != -1)
-            func_00213B00(menu->pblot, label);
+            PlayBlotSpriteLabel(menu->pblot, label);
     }
 }

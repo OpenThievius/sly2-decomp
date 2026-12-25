@@ -41,7 +41,7 @@ struct XFSET {
 extern "C" {
 void CLo_Clone(SO *pso, SO *psoBase);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *preq, void *pvSource);
-void *PvAllocStackImpl__Fi(ALLOCREQ *preq);
+void *AllocateBackMemory(ALLOCREQ *preq);
 ACT *PactClone(ACT *pact, SO *pso, XF *pxf);
 void InsertXfAct(SO *pso, XF *pxf, ACT *pact);
 void CloneGlobset(void *pglobset, SO *pso, SO *psoBase);
@@ -66,7 +66,7 @@ static inline void *PvAllocStack(ALLOCREQ *preq, int cb)
 {
     preq->cb = cb;
     preq->cbAlign = 0x10;
-    return PvAllocStackImpl__Fi(preq);
+    return AllocateBackMemory(preq);
 }
 
 extern "C" void CSo_Clone(SO *pso, SO *psoBase)

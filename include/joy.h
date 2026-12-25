@@ -74,9 +74,9 @@ struct JOY {
     /* 0x10A8 */ f32 dyStickLeft;
     /* 0x10AC */ f32 dxStickRight;
     /* 0x10B0 */ f32 dyStickRight;
-    /* 0x10B4 */ u32 grfbtnLatest; /* of B_002DFC00: UpdateJt tests 0x108 before ConsumeJoyButton; _MatchCodes reads it; FReadJoy sets it */
-    /* 0x10B8 */ s32 grfbtnPressed; /* the buttons that went down since they were consumed: FReadJoy sets, FJoyButtonPeek reads, ConsumeJoyButton clears */
-    /* 0x10BC */ s32 grfbtnHeld;    /* the buttons held since the last read: FReadJoy, ConsumeJoyButton (0xFFFF when SetJoyJoys resets it) */
+    /* 0x10B4 */ u32 grfbtnLatest; /* of B_002DFC00: UpdateJt tests 0x108 before ClearPadPressedBits; _MatchCodes reads it; FReadJoy sets it */
+    /* 0x10B8 */ s32 grfbtnPressed; /* the buttons that went down since they were consumed: FReadJoy sets, FJoyButtonPeek reads, ClearPadPressedBits clears */
+    /* 0x10BC */ s32 grfbtnHeld;    /* the buttons held since the last read: FReadJoy, ClearPadPressedBits (0xFFFF when SetJoyJoys resets it) */
     /* 0x10C0 */ u8 pressure[0xC];  /* the pressure bytes of a kind-4 pad: FReadJoy copies them, SetJoyJoys clears them */
     /* 0x10CC */ struct RUMBLE rumble; /* InitRumble, UpdateRumble, TriggerRumbleRumk take its address */
     /* 0x10E8 */ s32 fRumble;       /* rumble enabled: InitJoy sets 1; UpdateJoy and TriggerJoyRumbleRumk test it */

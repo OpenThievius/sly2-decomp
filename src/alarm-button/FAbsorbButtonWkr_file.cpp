@@ -213,7 +213,7 @@ void LoadVolumeFromBrx(void *pvolbtn, void *pbis);
 
 void InitBtn_149358(BTN *pbtn, VOLBTN *pvolbtn);
 
-void LoadVolbtnFromBrx__FP6VOLBTNP18CBinaryInputStream(VOLBTN *pvolbtn, void *pbis)
+void LoadVolbtnFromBrx__FP6VOLBTNP14BufferedStream(VOLBTN *pvolbtn, void *pbis)
 {
     LoadVolumeFromBrx(pvolbtn, pbis);
     InitBtn_149358(&pvolbtn->btn, pvolbtn);

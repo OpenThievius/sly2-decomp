@@ -74,7 +74,7 @@ struct CNODE {
 #define CNODE_NEXT_OFFSET ((int)__builtin_offsetof(CNODE, pcnodeNext))
 #endif
 
-extern "C" void *PvAllocSwClearImpl__Fi_1C99D8(ALLOCREQ *preq);
+extern "C" void *AllocateZeroedFrontMemory_1C99D8(ALLOCREQ *preq);
 
 extern "C" void InitSl(SL *psl, int ibSle);
 
@@ -91,7 +91,7 @@ extern "C" char B_003DD490[];
 // fresh pointer for the clone ids ($s2, $s3). That second pointer is the
 // strength-reduced giv of acloneid[index]: reading the id as *acloneid++
 // reuses $s2 and drops the copy. The allocator takes only the request
-// (PvAllocSwClearImpl__Fi, one argument in its own callers in src/).
+// (AllocateZeroedFrontMemory, one argument in its own callers in src/).
 CNODE *PcnodeFindOrAddClonePath(CNODE *pcnodeParent, int count, const int *acloneid)
 {
     CNODE *pcnode;
@@ -111,7 +111,7 @@ again:
     ALLOCREQ req;
     req.cb = count * sizeof(CNODE);
     req.cbAlign = 0x10;
-    CNODE *acnode = (CNODE *)PvAllocSwClearImpl__Fi_1C99D8(&req);
+    CNODE *acnode = (CNODE *)AllocateZeroedFrontMemory_1C99D8(&req);
     CNODE *pcnodeLast = pcnodeParent;
     for (int index = 0; index < count; index++) {
         pcnode = &acnode[index];
@@ -127,25 +127,25 @@ again:
     return pcnode;
 }
 
-extern "C" int S32Read__18CBinaryInputStream(void *);
+extern "C" int ReadBufferedS32(void *);
 
-extern "C" int S8Read__18CBinaryInputStream(void *);
+extern "C" int ReadBufferedS8(void *);
 
-extern "C" int S16Read__18CBinaryInputStream(void *);
+extern "C" int ReadBufferedS16(void *);
 
-extern "C" unsigned U32Read__18CBinaryInputStream(void *);
+extern "C" unsigned ReadBufferedU32(void *);
 
-extern "C" unsigned U16Read__18CBinaryInputStream(void *);
+extern "C" unsigned ReadBufferedU16(void *);
 
-extern "C" unsigned U8Read__18CBinaryInputStream(void *);
+extern "C" unsigned ReadBufferedU8(void *);
 
 extern "C" XF *PxfFromRef(int, void *, int);
 
-extern "C" void CBinaryInputStream_ReadMatrix4(void *, MATRIX4 *);
+extern "C" void ReadBufferedMatrix4(void *, MATRIX4 *);
 
-extern "C" void CBinaryInputStream_Skip(void *, int);
+extern "C" void SkipBufferedStreamBytes(void *, int);
 
-extern "C" void CBinaryInputStream_Read_thunk(void *, int, void *);
+extern "C" void ReadBufferedStreamBytes(void *, int, void *);
 
 extern "C" int func_001CB770(SW *, int);
 
@@ -157,7 +157,7 @@ extern "C" void InvalidateXfmMatWorld(XFM *);
 
 extern "C" void SetLoGrfzon(LO *, unsigned);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
@@ -169,11 +169,11 @@ extern "C" void CFrame_AddParent(CFrame *, CFrame *);
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
 
-extern "C" void LoadOptionsFromBrx__FPvP18CBinaryInputStream(void *, void *);
+extern "C" void LoadOptionsFromBrx__FPvP14BufferedStream(void *, void *);
 
-extern "C" void InitStackImpl__Fv(void);
+extern "C" void PushBackMemoryMark(void);
 
-extern "C" void FreeStackImpl__Fv(void);
+extern "C" void PopBackMemoryMark(void);
 
 extern "C" PLOARRAY *InitPloarray(PLOARRAY *);
 
@@ -194,7 +194,7 @@ static inline void *PvAllocSwClear_1C9B08(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocSwClearImpl__Fi(&req);
+    return AllocateZeroedFrontMemory(&req);
 }
 
 static inline void *PvAllocSw_1C9B08(int cb)
@@ -208,11 +208,11 @@ static inline void *PvAllocSw_1C9B08(int cb)
 extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int isplice, void *pbis, CPloSink *psink)
 {
     MATRIX4 mat;
-    int idSet = S32Read__18CBinaryInputStream(pbis);
-    int kind = S8Read__18CBinaryInputStream(pbis);
-    XF *pxf = PxfFromRef(S16Read__18CBinaryInputStream(pbis), paloParent, 0);
-    CBinaryInputStream_ReadMatrix4(pbis, &mat);
-    unsigned grfzon = U32Read__18CBinaryInputStream(pbis);
+    int idSet = ReadBufferedS32(pbis);
+    int kind = ReadBufferedS8(pbis);
+    XF *pxf = PxfFromRef(ReadBufferedS16(pbis), paloParent, 0);
+    ReadBufferedMatrix4(pbis, &mat);
+    unsigned grfzon = ReadBufferedU32(pbis);
     int iset = func_001CB770(psw, idSet);
     int cloneid = MakeCloneId(iset, psw->acloneset[iset].icloneFree);
     int fNew = 0;
@@ -230,36 +230,36 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
         int cpalo = set->cpalo;
         if (cpalo > 0)
             plo->radius = set->apalo[cpalo * set->cclone - 1]->radius;
-        plo->coption = U8Read__18CBinaryInputStream(pbis);
+        plo->coption = ReadBufferedU8(pbis);
         plo->aoption = (CLONEOPTION *)PvAllocSwClear_1C9B08(plo->coption * 0x18);
         for (int ioption = 0; ioption < plo->coption; ioption++) {
             CLONEOPTION *poption = &plo->aoption[ioption];
-            poption->kind = S32Read__18CBinaryInputStream(pbis);
-            poption->cid = S16Read__18CBinaryInputStream(pbis);
-            int iblock = S16Read__18CBinaryInputStream(pbis);
+            poption->kind = ReadBufferedS32(pbis);
+            poption->cid = ReadBufferedS16(pbis);
+            int iblock = ReadBufferedS16(pbis);
             if (iblock != -1)
                 poption->pframe = PframeFromSpliceBlock(psw, iblock, 0);
             if (poption->kind == 5) {
                 CFramePtr_Assign(plo, poption->pframe);
-                int cb = U16Read__18CBinaryInputStream(pbis);
+                int cb = ReadBufferedU16(pbis);
                 if (!FIsBasicDerivedFrom(plo, poption->cid))
-                    CBinaryInputStream_Skip(pbis, cb);
+                    SkipBufferedStreamBytes(pbis, cb);
                 else
-                    LoadOptionsFromBrx__FPvP18CBinaryInputStream(plo, pbis);
+                    LoadOptionsFromBrx__FPvP14BufferedStream(plo, pbis);
             } else {
-                poption->cb = U16Read__18CBinaryInputStream(pbis);
+                poption->cb = ReadBufferedU16(pbis);
                 poption->pv = PvAllocSw_1C9B08(poption->cb);
-                CBinaryInputStream_Read_thunk(pbis, poption->cb, poption->pv);
+                ReadBufferedStreamBytes(pbis, poption->cb, poption->pv);
             }
         }
-        int cbSkip = S32Read__18CBinaryInputStream(pbis);
-        S16Read__18CBinaryInputStream(pbis);
-        CBinaryInputStream_Skip(pbis, cbSkip - 2);
+        int cbSkip = ReadBufferedS32(pbis);
+        ReadBufferedS16(pbis);
+        SkipBufferedStreamBytes(pbis, cbSkip - 2);
         if (psink)
             psink->Append(1, (LO **)&plo);
     } else {
     if (!psink)
-        InitStackImpl__Fv();
+        PushBackMemoryMark();
     PLOARRAY ploarrayClone;
     PLOARRAY ploarrayLoaded;
     InitPloarray(&ploarrayClone);
@@ -270,12 +270,12 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
             SetLoGrfzon(plo, grfzon);
     }
     SCOPE *pcnode = PcnodeFindOrAddClonePath(psw->pscopeDefault, 1, &cloneid);
-    int cpatch = U8Read__18CBinaryInputStream(pbis);
+    int cpatch = ReadBufferedU8(pbis);
     {
         for (int ipatch = 0; ipatch < cpatch; ipatch++) {
             LO *ploTarget = 0;
-            int oidTarget = S32Read__18CBinaryInputStream(pbis);
-            int cidTarget = S16Read__18CBinaryInputStream(pbis);
+            int oidTarget = ReadBufferedS32(pbis);
+            int cidTarget = ReadBufferedS16(pbis);
             if ((unsigned)(oidTarget - 5) < 2) {
                 if (ploarrayClone.cplo > 0)
                     ploTarget = ploarrayClone.aplo[0];
@@ -284,22 +284,22 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
             }
             if (ploTarget && !FIsBasicDerivedFrom(ploTarget, cidTarget))
                 ploTarget = 0;
-            int iblock = S16Read__18CBinaryInputStream(pbis);
+            int iblock = ReadBufferedS16(pbis);
             if (ploTarget && iblock != -1) {
                 CFrame *pframe = PframeFromSpliceBlock(psw, iblock, ploTarget);
                 if (ploTarget->pframe)
                     CFrame_AddParent(pframe, ploTarget->pframe);
                 CFramePtr_Assign(ploTarget, pframe);
             }
-            int cb = U16Read__18CBinaryInputStream(pbis);
+            int cb = ReadBufferedU16(pbis);
             if (ploTarget)
-                LoadOptionsFromBrx__FPvP18CBinaryInputStream(ploTarget, pbis);
+                LoadOptionsFromBrx__FPvP14BufferedStream(ploTarget, pbis);
             else
-                CBinaryInputStream_Skip(pbis, cb);
+                SkipBufferedStreamBytes(pbis, cb);
         }
     }
     InitPloarray(&ploarrayLoaded);
-    S32Read__18CBinaryInputStream(pbis);
+    ReadBufferedS32(pbis);
     func_0022D670(pxf);
     LoadSwObjectsFromBrx(paloParent, pbis, &ploarrayLoaded);
     func_0022D698(pxf);
@@ -311,7 +311,7 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
             SetLoGrfzon(plo, grfzon);
     }
     if (!psink) {
-        FreeStackImpl__Fv();
+        PopBackMemoryMark();
     } else {
         psink->Append(ploarrayClone.cplo, ploarrayClone.aplo);
         psink->Append(ploarrayLoaded.cplo, ploarrayLoaded.aplo);
@@ -402,7 +402,7 @@ void InstantiateClone(SW *sw, int iset, LO *parent, void *pxf, int oid, void *pm
 
 extern "C" unsigned MakeCloneId_1CA500(int, int);
 
-extern "C" void *PvAllocSwClearImpl__Fi_1CA500(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory_1CA500(ALLOCREQ *);
 
 extern "C" QW PosLoWorld(LO *);
 
@@ -443,7 +443,7 @@ extern "C" void InitCloneSets(SW *sw) {
             ALLOCREQ request;
             request.cb = set->cpalo << 6;
             request.cbAlign = 0x10;
-            set->amat = (CLONEMAT *)PvAllocSwClearImpl__Fi_1CA500(&request);
+            set->amat = (CLONEMAT *)AllocateZeroedFrontMemory_1CA500(&request);
             index = 0;
             while (index < set->cpalo) {
                 CLONEMAT *mat = &set->amat[index];
@@ -458,7 +458,7 @@ extern "C" void InitCloneSets(SW *sw) {
             }
             request.cb = (set->cclone - set->icloneFree) * 0x50;
             request.cbAlign = 0x10;
-            set->axf = (CLONELEASE *)PvAllocSwClearImpl__Fi_1CA500(&request);
+            set->axf = (CLONELEASE *)AllocateZeroedFrontMemory_1CA500(&request);
             for (iclone = set->icloneFree; iclone < set->cclone; iclone++)
                 SetIdentity_1CA500(set->axf[iclone - set->icloneFree].mat);
         }
@@ -729,24 +729,24 @@ struct OPTIONRECORD {
     u8 unknown_0x8[0x20];
 };
 
-extern "C" STREAMVPTR *func_00118480(STREAMVPTR *);
+extern "C" STREAMVPTR *ConstructBufferedMemoryStream(STREAMVPTR *);
 
-void func_001184B8(STREAMVPTR *, int);
+void DestroyBufferedMemoryStream(STREAMVPTR *, int);
 
-/* the stream over a memory block (CBinaryInputStreamMem), built and destroyed on the stack around one option's bytes: retail's constructor and
+/* the stream over a memory block (BufferedMemoryStream), built and destroyed on the stack around one option's bytes: retail's constructor and
    destructor store the vtable pointer themselves */
 struct OPTIONSTREAM : STREAMVPTR {
     /* 0x34 */ s32 cbSource;
     /* 0x38 */ u8 *pbSource;
-    OPTIONSTREAM() { func_00118480(this); }
-    ~OPTIONSTREAM() { func_001184B8(this, 2); }
+    OPTIONSTREAM() { ConstructBufferedMemoryStream(this); }
+    ~OPTIONSTREAM() { DestroyBufferedMemoryStream(this, 2); }
 };
 
 extern "C" OPTIONRECORD D_002AC880[];
 
 extern "C" int IcloneFromLease(CLONEPOOL *, CLONELEASE *);
 
-extern "C" void func_00118500(STREAMVPTR *, int, void *, int);
+extern "C" void OpenBufferedMemoryStream(STREAMVPTR *, int, void *, int);
 
 extern "C" void LoadOptionFromBrx(void *, OPTIONRECORD *, unsigned, void *);
 
@@ -785,9 +785,9 @@ CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 grade)
             continue;
         poption->plo = plo;
         OPTIONSTREAM stream;
-        func_00118500(&stream, poption->cb, poption->pv, 0);
+        OpenBufferedMemoryStream(&stream, poption->cb, poption->pv, 0);
         int index;
-        while ((index = S16Read__18CBinaryInputStream(&stream)) >= 0) {
+        while ((index = ReadBufferedS16(&stream)) >= 0) {
             OPTIONRECORD *poptionRecord = &D_002AC880[index];
             LoadOptionFromBrx(plo, poptionRecord, poptionRecord->grfeopid & 0x2031, &stream);
         }

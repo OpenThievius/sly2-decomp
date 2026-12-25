@@ -18,7 +18,6 @@
 #include "blip.h"
 #include "cm.h"
 #include "ploarray.h"
-#include "m2c_macros.h"
 #include "types.h"
 #include "alloc.h"
 #include "include_asm.h"
@@ -34,10 +33,70 @@
 #include "phys.h"
 #include "po.h"
 
+#define NO_OID -1
+#define FRAMES_PER_SECOND 60.0f
+#define TWO_PI 6.2831855f
+#define BLIPS_PER_CHUNK 0x2B
+
+#define LO_FLAGS_IN_PLACE 1 /* grfSw holds the flags itself; else pgrfentry points at them */
+#define LO_FLAG_UPDATED 2
+
+#define MESSAGE_OBJECT_REMOVED 1 /* a group of effects or particles the object listens to is gone */
+#define FIND_EVERYWHERE 5      /* PloFindSwObject: any object with the id */
+
+#define CLASS_ID_EMITTER 0x1D
+#define CLASS_ID_EXPL 0x1E
+#define CLASS_ID_PO 0x32
+
+/* EMITB::emitpk: what the record makes */
+enum { SPAWN_PARTICLES = 0, SPAWN_EFFECTS = 1 };
+
+/* EMITTER::emitk: when an emitter makes them */
+enum {
+    EMIT_UNSET = -1,
+    EMIT_STEADY = 0,      /* at a rate */
+    EMIT_KEEP_COUNT = 1,  /* as many as it takes to keep a number alive */
+    EMIT_BURST = 2,       /* a burst, then a pause */
+    EMIT_BURST_RATE = 3   /* at a rate given per frame, with pauses */
+};
+
+/* EMITB::emitok: where they start */
+enum { START_AT_POINT = 0, START_IN_BOX = 1, START_ON_CURVE = 2, START_ON_MESH = 3 };
+
+/* EMITB::emitnk: the direction they start in */
+enum {
+    DIRECTION_FIXED = 0,
+    DIRECTION_FROM_POINT = 1,  /* away from a point */
+    DIRECTION_ALONG_CURVE = 2,
+    DIRECTION_ACROSS_CURVE = 3,
+    DIRECTION_OF_CAMERA = 4,   /* fixed in the camera's space */
+    DIRECTION_OF_MESH = 5      /* the mesh's normal */
+};
+
+/* EMITB::emitvk: what they take of the motion of the object they start from */
+enum { MOTION_OF_POINT = 1, MOTION_ROTATION_ONLY = 2, MOTION_NONE = 3 };
+
+#define RIPKIND_IMPACT 7
+#define RIPKIND_FALLING 1
+#define BLIP_KIND_SPINNING 2
+#define BLIP_MOTION_CURVE 2 /* each particle flies to an end of its own */
+
+/* EXPLSO::grfexpl: which words of a spawn message are given */
+enum {
+    MESSAGE_OBJECT = 1,
+    MESSAGE_DIRECTION = 2,
+    MESSAGE_POINT = 4,
+    MESSAGE_SCALE = 8,
+    MESSAGE_EFFECT_SCALE = 0x10,
+    MESSAGE_TARGET = 0x20,
+    MESSAGE_FRAME = 0x40,
+    MESSAGE_COUNT = 0x80
+};
+
 struct BLK { QW q[4]; };
 
 // A vector whose first float is a union's.
-struct __attribute__((aligned(16))) QUADRATIC_15CAD8 {
+struct __attribute__((aligned(16))) CURVEDEFAULTS {
     union {
         f32 x;
         u32 xBits;
@@ -45,132 +104,127 @@ struct __attribute__((aligned(16))) QUADRATIC_15CAD8 {
     f32 y, z, w;
 };
 // four plain floats: an initializer of VECTOR, whose coordinates share a union with their array, stores them in another order than retail's
-struct __attribute__((aligned(16))) COORDS_15CAD8 {
+struct __attribute__((aligned(16))) PLAINVECTOR {
     f32 x, y, z, w;
 };
-union VU_VECTOR_15CAD8 {
+union ZEROORVECTOR {
     VECTOR v;
     QW q;
 };
-// 0x2DE5B0: an id (-1, none) and two vectors (the zero vector and the x axis).
-struct EXPLA_15CAD8 {
-    QW q00;
-    s32 id;
-    VU_VECTOR_15CAD8 v20;
-    VECTOR v30;
+// What a new record starts with, EMITB from 0x10 (0x2DE5B0): no reference object, the zero vector and the x axis.
+struct STARTDEFAULTS {
+    QW kinds;
+    s32 oidReference;
+    ZEROORVECTOR pos;
+    VECTOR direction;
 };
-// 0x2DE5F0: 750 and 750, -1500 below, the z axis, 200, and the two quadratics.
-struct EXPLB_15CAD8 {
-    QUADRATIC_15CAD8 q00;
-    COORDS_15CAD8 v10;
-    VECTOR v20;
-    f32 f30;
-    s32 c34;
-    f32 f38;
-    f32 f3C;
-    QW q40;
-    QW q50;
-    QUADRATIC_15CAD8 q60;
+// What a new record starts with, its EMITV (0x2DE5F0): the speed range and damping, the fall, the curl's axis, 200 to a ring, one second of life
+// and the curve of its rate or size.
+struct MOTIONDEFAULTS {
+    CURVEDEFAULTS speed;
+    PLAINVECTOR acceleration;
+    VECTOR axis;
+    f32 curl;
+    s32 perRing;
+    f32 spread;
+    f32 lifetime;
+    QW tiltAndSkip;
+    QW birth;
+    CURVEDEFAULTS curve;
 };
 
 extern "C" BLK g_2de5b0;
+extern "C" MOTIONDEFAULTS B_002DE5F0;
 
-extern "C" EXPLB_15CAD8 B_002DE5F0;
-
-extern "C" void InitEmitb(EMITB *pemitb)
+extern "C" void InitSpawnRecord(EMITB *record)
 {
-    memset(pemitb, 0, 0x100);
-    pemitb->cref = 1;
-    pemitb->emitpk = -1;
-    *(BLK *)&pemitb->emitok = g_2de5b0;
-    pemitb->emitv = *(EMITV *)&B_002DE5F0;
+    memset(record, 0, sizeof(EMITB));
+    record->cref = 1;
+    record->emitpk = -1;
+    *(BLK *)&record->emitok = g_2de5b0;
+    record->emitv = *(EMITV *)&B_002DE5F0;
 }
 
 extern "C" void InitXfm(EMITTER *);
-
 extern "C" void InitDl__FP2DLi(void *, int);
-
 extern "C" void func_001A6CA8(EMITTER *, int);
 
-void InitEmitter(EMITTER *pemitter)
+void InitEmitter(EMITTER *emitter)
 {
-    InitXfm(pemitter);
-    pemitter->cParticlesLeft = -1;
-    pemitter->emitk = -1;
-    pemitter->oidTarget = -1;
-    pemitter->lmRate.gMax = 10.0f;
-    pemitter->lmRate.gMin = 10.0f;
-    pemitter->tUnpause = -1.0f;
-    InitDl__FP2DLi(&pemitter->dlSrc, 0x128);
-    func_001A6CA8(pemitter, 0);
-    unsigned grfSw = pemitter->grfSw;
-    if (((grfSw ^ 1) & 1) != 0) {
-        pemitter->pgrfentry->grf |= 2;
+    InitXfm(emitter);
+    emitter->cParticlesLeft = -1;
+    emitter->emitk = EMIT_UNSET;
+    emitter->oidTarget = NO_OID;
+    emitter->lmRate.gMax = 10.0f;
+    emitter->lmRate.gMin = 10.0f;
+    emitter->tUnpause = -1.0f;
+    InitDl__FP2DLi(&emitter->dlSrc, 0x128);
+    func_001A6CA8(emitter, 0);
+    unsigned flags = emitter->grfSw;
+    if (((flags ^ LO_FLAGS_IN_PLACE) & LO_FLAGS_IN_PLACE) != 0) {
+        emitter->pgrfentry->grf |= LO_FLAG_UPDATED;
     } else {
-        pemitter->grfSw = grfSw | 2;
+        emitter->grfSw = flags | LO_FLAG_UPDATED;
     }
 }
 
-struct CBinaryInputStream;
+struct BufferedStream;
 
 extern "C" VECTOR g_2a2dc0;
-
-extern "C" float F32Read__18CBinaryInputStream(CBinaryInputStream *);
-
-extern "C" unsigned short U16Read__18CBinaryInputStream(CBinaryInputStream *);
-
-extern "C" void ReadVector__18CBinaryInputStreamP6VECTOR(CBinaryInputStream *, QW *);
-
+extern "C" float ReadBufferedFloat(BufferedStream *);
+extern "C" unsigned short ReadBufferedU16(BufferedStream *);
+extern "C" void ReadBufferedVector3(BufferedStream *, QW *);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
-
-/* Stores the unit vector along `*pvector`, or `fallback` when it is too short to have a direction */
-static inline void NormalizeOrFallback_159240(QW *presult, QW *pvector, QW fallback)
+/* Stores the unit vector along `*source`, or `fallback` when it is too short to have a direction */
+static inline void NormalizeOrFallback(QW *result, QW *source, QW fallback)
 {
-    QW vector = *pvector;
-    QW length = SqrtX(SquaredLength(vector));
-    if (LaneX(length) < 0.0001f)
-        length = fallback;
+    QW vector = *source;
+    QW unit = SqrtX(SquaredLength(vector));
+    if (LaneX(unit) < 0.0001f)
+        unit = fallback;
     else
-        length = ScaleByReciprocalX(vector, length);
-    *presult = length;
+        unit = ScaleByReciprocalX(vector, unit);
+    *result = unit;
 }
 
-extern "C" void LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream(EMITMESH *pemitmesh, CBinaryInputStream *pbis)
+/* Reads a spawn mesh from the level file: its vertices, then its triangles with their areas. A vertex's normal is the sum of its triangles'
+   normals, so that a larger triangle counts more. */
+extern "C" void ReadSpawnMesh(EMITMESH *mesh, BufferedStream *stream)
 {
     ALLOCREQ request;
     int index;
-    pemitmesh->vertexCount = U16Read__18CBinaryInputStream(pbis);
-    request.cb = pemitmesh->vertexCount * sizeof(QW);
+    mesh->vertexCount = ReadBufferedU16(stream);
+    request.cb = mesh->vertexCount * sizeof(QW);
     request.cbAlign = 0x10;
-    pemitmesh->vertices = (QW *)PvAllocSwImpl__Fi(&request);
-    request.cb = pemitmesh->vertexCount * sizeof(QW);
+    mesh->vertices = (QW *)PvAllocSwImpl__Fi(&request);
+    request.cb = mesh->vertexCount * sizeof(QW);
     request.cbAlign = 0x10;
-    pemitmesh->normals = (QW *)PvAllocSwClearImpl__Fi(&request);
-    for (index = 0; index < pemitmesh->vertexCount; index++)
-        ReadVector__18CBinaryInputStreamP6VECTOR(pbis, &pemitmesh->vertices[index]);
-    pemitmesh->faceCount = U16Read__18CBinaryInputStream(pbis);
-    request.cb = pemitmesh->faceCount * sizeof(EMITFACE);
+    mesh->normals = (QW *)AllocateZeroedFrontMemory(&request);
+    for (index = 0; index < mesh->vertexCount; index++)
+        ReadBufferedVector3(stream, &mesh->vertices[index]);
+    mesh->faceCount = ReadBufferedU16(stream);
+    request.cb = mesh->faceCount * sizeof(EMITFACE);
     request.cbAlign = 0x10;
-    pemitmesh->faces = (EMITFACE *)PvAllocSwImpl__Fi(&request);
-    pemitmesh->area = 0.0f;
-    for (int iface = 0; iface < pemitmesh->faceCount; iface++) {
-        EMITFACE *pface = &pemitmesh->faces[iface];
+    mesh->faces = (EMITFACE *)PvAllocSwImpl__Fi(&request);
+    mesh->area = 0.0f;
+    for (int faceIndex = 0; faceIndex < mesh->faceCount; faceIndex++) {
+        EMITFACE *face = &mesh->faces[faceIndex];
         for (index = 0; index < 3; index++)
-            pface->vertex[index] = U16Read__18CBinaryInputStream(pbis);
-        pface->area = F32Read__18CBinaryInputStream(pbis);
-        pemitmesh->area += pface->area;
-        QW origin = pemitmesh->vertices[pface->vertex[0]];
-        QW normal = CrossProduct(VectorSub(pemitmesh->vertices[pface->vertex[1]], origin), VectorSub(pemitmesh->vertices[pface->vertex[2]], origin));
+            face->vertex[index] = ReadBufferedU16(stream);
+        face->area = ReadBufferedFloat(stream);
+        mesh->area += face->area;
+        QW origin = mesh->vertices[face->vertex[0]];
+        QW normal = CrossProduct(VectorSub(mesh->vertices[face->vertex[1]], origin), VectorSub(mesh->vertices[face->vertex[2]], origin));
         for (index = 0; index < 3; index++) {
-            QW *pnormal = &pemitmesh->normals[pface->vertex[index]];
-            *pnormal = VectorAdd(*pnormal, normal);
+            QW *vertexNormal = &mesh->normals[face->vertex[index]];
+            *vertexNormal = VectorAdd(*vertexNormal, normal);
         }
     }
-    ReadVector__18CBinaryInputStreamP6VECTOR(pbis, &pemitmesh->center);
-    for (index = 0; index < pemitmesh->vertexCount; index++)
-        NormalizeOrFallback_159240(&pemitmesh->normals[index], &pemitmesh->normals[index], *(QW *)&g_2a2dc0);
+    ReadBufferedVector3(stream, &mesh->center);
+    for (index = 0; index < mesh->vertexCount; index++)
+        NormalizeOrFallback(&mesh->normals[index], &mesh->normals[index], *(QW *)&g_2a2dc0);
 }
 
 extern "C" {
@@ -178,167 +232,160 @@ void func_001C4848(SW *, EMITTER *);
 
 extern SW B_003DD490;
 
-void AddSwFocusFollower_thunk(EMITTER *pemitter) {
-    func_001C4848(&B_003DD490, pemitter);
+void AddSwFocusFollower_thunk(EMITTER *emitter) {
+    func_001C4848(&B_003DD490, emitter);
 }
 }
 
-struct UL_159500 { u64 v; } __attribute__((packed));
+/* a member function pointer as retail's read-only data holds it */
+struct METHODWORDS { u64 words; } __attribute__((packed));
 
-extern "C" const UL_159500 D_002A5140;
-
-extern "C" const float RO_002A5148;
-
+extern "C" const METHODWORDS D_002A5140; /* ReparentEffectSpawnerToSource */
+extern "C" const float RO_002A5148; /* the largest float: never */
 extern "C" char B_003DD490_159500[];
-
 extern "C" void BindEmitter(EMITTER *);
-
 extern "C" void QueueSwCallback(char *, EMITTER *, PMFARG, int);
-
 extern "C" float GRandInRange(float, float);
-
 extern "C" void PauseEmitterIndefinite__FP7EMITTER_159500(EMITTER *);
-
-extern "C" void PauseEmitter__FP7EMITTERf_159500(EMITTER *, float);
-
+extern "C" void HoldEffectSpawnerFor_159500(EMITTER *, float);
 extern "C" EMITTER *PloFindSwObject_thunk(char *, int, int, void *);
-
 extern "C" EMITTER *PloNew(int, void *, int, int);
-
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-
 extern "C" void func_001A6CA8_159500(EMITTER *, int);
-
 extern "C" MATRIX3Q *PmatLoWorld(LO *);
-
 extern "C" void AppendDlEntry(void *, EMITTER *);
 
-extern "C" void CEmitter_PostLoad(EMITTER *pemitter)
+/* Once the level is loaded: finds what the record names, chooses when to emit if the level did not say, starts the rate or the first pause, and
+   scales the rate by the size of the box. An emitter with a target feeds that emitter, which is made as a copy of this one when it does not
+   exist yet, and does nothing itself. */
+extern "C" void StartEffectSpawner(EMITTER *emitter)
 {
-    BindEmitter(pemitter);
-    if (pemitter->pemitb->pinfo->plo != 0)
-        QueueSwCallback(B_003DD490_159500, pemitter, PMF_ARG(D_002A5140, D_002A5140.v), 0);
-    if (pemitter->emitk == -1) {
-        if (pemitter->uPause != 0.0f || pemitter->fPauseIndefinite != 0)
-            pemitter->emitk = 3;
-        else if (pemitter->cMax != 0.0f)
-            pemitter->emitk = 1;
+    BindEmitter(emitter);
+    if (emitter->pemitb->pinfo->plo != 0)
+        QueueSwCallback(B_003DD490_159500, emitter, PMF_ARG(D_002A5140, D_002A5140.words), 0);
+    if (emitter->emitk == EMIT_UNSET) {
+        if (emitter->uPause != 0.0f || emitter->fPauseIndefinite != 0)
+            emitter->emitk = EMIT_BURST_RATE;
+        else if (emitter->cMax != 0.0f)
+            emitter->emitk = EMIT_KEEP_COUNT;
         else
-            pemitter->emitk = 0;
+            emitter->emitk = EMIT_STEADY;
     }
-    switch (pemitter->emitk) {
-    case 2:
-        pemitter->tReset = RO_002A5148;
-        pemitter->rate = GRandInRange(pemitter->lmRate.gMin, pemitter->lmRate.gMax);
-        if (pemitter->fPauseIndefinite != 0)
-            PauseEmitterIndefinite__FP7EMITTER_159500(pemitter);
-        else if (GRandInRange(0.0f, 1.0f) <= pemitter->uPause)
-            PauseEmitter__FP7EMITTERf_159500(pemitter, GRandInRange(pemitter->lmPause.gMin, pemitter->lmPause.gMax));
+    switch (emitter->emitk) {
+    case EMIT_BURST:
+        emitter->tReset = RO_002A5148;
+        emitter->rate = GRandInRange(emitter->lmRate.gMin, emitter->lmRate.gMax);
+        if (emitter->fPauseIndefinite != 0)
+            PauseEmitterIndefinite__FP7EMITTER_159500(emitter);
+        else if (GRandInRange(0.0f, 1.0f) <= emitter->uPause)
+            HoldEffectSpawnerFor_159500(emitter, GRandInRange(emitter->lmPause.gMin, emitter->lmPause.gMax));
         break;
-    case 3:
-        pemitter->tReset = RO_002A5148;
-        pemitter->rate = GRandInRange(pemitter->lmRate.gMin, pemitter->lmRate.gMax) * 60.0f;
-        if (pemitter->fPauseIndefinite != 0)
-            PauseEmitterIndefinite__FP7EMITTER_159500(pemitter);
-        else if (GRandInRange(0.0f, 1.0f) <= pemitter->uPause)
-            PauseEmitter__FP7EMITTERf_159500(pemitter, GRandInRange(pemitter->lmPause.gMin, pemitter->lmPause.gMax));
+    case EMIT_BURST_RATE:
+        emitter->tReset = RO_002A5148;
+        emitter->rate = GRandInRange(emitter->lmRate.gMin, emitter->lmRate.gMax) * FRAMES_PER_SECOND;
+        if (emitter->fPauseIndefinite != 0)
+            PauseEmitterIndefinite__FP7EMITTER_159500(emitter);
+        else if (GRandInRange(0.0f, 1.0f) <= emitter->uPause)
+            HoldEffectSpawnerFor_159500(emitter, GRandInRange(emitter->lmPause.gMin, emitter->lmPause.gMax));
         break;
-    case 0:
-    case 1:
-        pemitter->tReset = 1.0f;
-        pemitter->dtReset = 1.0f;
-        pemitter->rate = GRandInRange(pemitter->lmRate.gMin, pemitter->lmRate.gMax);
+    case EMIT_STEADY:
+    case EMIT_KEEP_COUNT:
+        emitter->tReset = 1.0f;
+        emitter->dtReset = 1.0f;
+        emitter->rate = GRandInRange(emitter->lmRate.gMin, emitter->lmRate.gMax);
         break;
     }
-    EMITB *pemitb = pemitter->pemitb;
-    pemitter->svRate = 1.0f;
-    if (pemitb->emitok == 1) {
-        EMITBBOX *pbox = pemitb->pbox;
-        if (pemitb->pinfo->plo != 0) {
-            float dx = fabsf(pbox->maxX - pbox->minX);
-            float dy = fabsf(pbox->maxY - pbox->minY);
-            float dz = fabsf(pbox->maxZ - pbox->minZ);
+    EMITB *record = emitter->pemitb;
+    emitter->svRate = 1.0f;
+    if (record->emitok == START_IN_BOX) {
+        EMITBBOX *box = record->pbox;
+        if (record->pinfo->plo != 0) {
+            float sizeX = fabsf(box->maxX - box->minX);
+            float sizeY = fabsf(box->maxY - box->minY);
+            float sizeZ = fabsf(box->maxZ - box->minZ);
             float longestSide;
-            if (dy < dx && dz < dx)
-                longestSide = dx;
-            else if (dz < dy)
-                longestSide = dy;
+            if (sizeY < sizeX && sizeZ < sizeX)
+                longestSide = sizeX;
+            else if (sizeZ < sizeY)
+                longestSide = sizeY;
             else
-                longestSide = dz;
-            pemitter->sRadius = longestSide * 0.5f;
+                longestSide = sizeZ;
+            emitter->sRadius = longestSide * 0.5f;
         }
-        if (pemitter->field_0x100 != 0) {
-            if (pemitter->cMax != 0.0f)
-                pemitter->svRate = (pbox->maxX - pbox->minX) * (pbox->maxY - pbox->minY) * (pbox->maxZ - pbox->minZ) * 0.000001f;
+        if (emitter->field_0x100 != 0) {
+            if (emitter->cMax != 0.0f)
+                emitter->svRate = (box->maxX - box->minX) * (box->maxY - box->minY) * (box->maxZ - box->minZ) * 0.000001f;
             else
-                pemitter->svRate = (pbox->maxY - pbox->minY) * (pbox->maxZ - pbox->minZ) * 0.0001f;
+                emitter->svRate = (box->maxY - box->minY) * (box->maxZ - box->minZ) * 0.0001f;
         }
     }
-    if (pemitter->oidTarget != -1) {
-        EMITTER *ptarget = PloFindSwObject_thunk(B_003DD490_159500, 5, pemitter->oidTarget, 0);
-        if (ptarget == 0) {
-            ptarget = PloNew(0x1D, 0, pemitter->oidTarget, -1);
-            ALLOCREQ req;
-            req.cb = 0x100;
-            req.cbAlign = 0x10;
-            EMITB *pemitbNew = (EMITB *)PvAllocSwCopyImpl__FiPv(&req, pemitter->pemitb);
-            ptarget->pemitb = pemitbNew;
-            pemitbNew->cref = 1;
-            EMITBINFO *pinfo = pemitter->pemitb->pinfo;
-            if (pinfo->plo != 0) {
-                req.cbAlign = 0x10;
-                req.cb = 0x14;
-                ptarget->pemitb->pinfo = (EMITBINFO *)PvAllocSwCopyImpl__FiPv(&req, pinfo);
-                ptarget->pemitb->oidReference = -1;
-                ptarget->pemitb->pinfo->plo = 0;
+    if (emitter->oidTarget != NO_OID) {
+        EMITTER *target = PloFindSwObject_thunk(B_003DD490_159500, FIND_EVERYWHERE, emitter->oidTarget, 0);
+        if (target == 0) {
+            target = PloNew(CLASS_ID_EMITTER, 0, emitter->oidTarget, NO_OID);
+            ALLOCREQ request;
+            request.cb = sizeof(EMITB);
+            request.cbAlign = 0x10;
+            EMITB *targetRecord = (EMITB *)PvAllocSwCopyImpl__FiPv(&request, emitter->pemitb);
+            target->pemitb = targetRecord;
+            targetRecord->cref = 1;
+            EMITBINFO *references = emitter->pemitb->pinfo;
+            if (references->plo != 0) {
+                request.cbAlign = 0x10;
+                request.cb = sizeof(EMITBINFO);
+                target->pemitb->pinfo = (EMITBINFO *)PvAllocSwCopyImpl__FiPv(&request, references);
+                target->pemitb->oidReference = NO_OID;
+                target->pemitb->pinfo->plo = 0;
             }
-            ptarget->emitk = pemitter->emitk;
-            ptarget->cParticlesLeft = pemitter->cParticlesLeft;
-            ptarget->bytesRate = pemitter->bytesRate;
-            ptarget->field_0x100 = pemitter->field_0x100;
-            ptarget->uPause = pemitter->uPause;
-            ptarget->bytesPause = pemitter->bytesPause;
-            ptarget->cMax = pemitter->cMax;
-            ptarget->fPauseIndefinite = pemitter->fPauseIndefinite;
-            func_001A6CA8_159500(ptarget, 1);
-            ptarget->Slot30(PmatLoWorld(pemitter));
+            target->emitk = emitter->emitk;
+            target->cParticlesLeft = emitter->cParticlesLeft;
+            target->bytesRate = emitter->bytesRate;
+            target->field_0x100 = emitter->field_0x100;
+            target->uPause = emitter->uPause;
+            target->bytesPause = emitter->bytesPause;
+            target->cMax = emitter->cMax;
+            target->fPauseIndefinite = emitter->fPauseIndefinite;
+            func_001A6CA8_159500(target, 1);
+            target->Slot30(PmatLoWorld(emitter));
         }
-        pemitter->ensured = 0;
-        AppendDlEntry(&ptarget->dlSrc, pemitter);
-        int flags = pemitter->grfSw;
-        if (((flags ^ 1) & 1) != 0)
-            pemitter->pgrfentry->grf = (s32)pemitter->pgrfentry->grf & ~2;
+        emitter->ensured = 0;
+        AppendDlEntry(&target->dlSrc, emitter);
+        int flags = emitter->grfSw;
+        if (((flags ^ LO_FLAGS_IN_PLACE) & LO_FLAGS_IN_PLACE) != 0)
+            emitter->pgrfentry->grf = (s32)emitter->pgrfentry->grf & ~LO_FLAG_UPDATED;
         else
-            pemitter->grfSw = flags & ~2;
+            emitter->grfSw = flags & ~LO_FLAG_UPDATED;
     }
 }
 
 extern "C" {
-void func_001A58D0(EMITTER *, LO *, s32); /* extern */
+void func_001A58D0(EMITTER *, LO *, s32);
 
-LO *func_001A5BF0(LO *); /* extern */
+LO *func_001A5BF0(LO *);
 
-void AttachEmitterToReference(EMITTER *emitter) {
+/* Makes the emitter a child of the object its record follows. */
+void ReparentEffectSpawnerToSource(EMITTER *emitter) {
     func_001A58D0(emitter, func_001A5BF0(emitter->pemitb->pinfo->plo), 0);
 }
 }
 
 extern "C" void UnsubscribeLoObject(void *, void *);
 
-void HandleEmitterMessage(EMITTER *pemitter, int msgid, void *pv) {
-    if (msgid == 1) {
-        if (pv == pemitter->pripg) {
-            UnsubscribeLoObject(pv, pemitter);
-            pemitter->pripg = 0;
-        } else if (pv == pemitter->pblipg) {
-            UnsubscribeLoObject(pv, pemitter);
-            pemitter->pblipg = 0;
+/* Forgets a group of effects or particles that ended. */
+void ReleaseEndedSpawnerOwners(EMITTER *emitter, int message, void *sender) {
+    if (message == MESSAGE_OBJECT_REMOVED) {
+        if (sender == emitter->pripg) {
+            UnsubscribeLoObject(sender, emitter);
+            emitter->pripg = 0;
+        } else if (sender == emitter->pblipg) {
+            UnsubscribeLoObject(sender, emitter);
+            emitter->pblipg = 0;
         }
     }
 }
 
 extern "C" {
-EMITTER *func_00159A08(EMITTER *emitter, s32 value) {
+EMITTER *MarkEffectSpawnerChanged(EMITTER *emitter, s32 value) {
     if (value == 1) {
         emitter->ensured = value;
     }
@@ -346,71 +393,72 @@ EMITTER *func_00159A08(EMITTER *emitter, s32 value) {
 }
 }
 
-struct EMITBLOCK {
+/* a particle chunk (blip.h's BLIP) and its two banks, positions first */
+struct PARTICLECHUNK {
     u8 unknown_0x0[0x1080];
-    s32 iSlot;
-    s32 cparticle;
+    s32 bankIndex;
+    s32 count;
     u8 unknown_0x1088[0x8];
-    EMITBLOCK *pnext;
+    PARTICLECHUNK *next;
 };
 
-struct PARTBUF { VECTOR avec[0x84]; };
+struct PARTICLEBANK { VECTOR positions[0x84]; };
 
 union VU_SCALE { QW q; VECTOR v; };
 
 extern "C" QW PosLoWorld(void *);
-
 extern "C" f32 GModPositive__Fff(f32, f32);
 
-extern "C" void ModifyEmitterParticles__FP7EMITTER(EMITTER *pemitter)
+/* Keeps the particles of an emitter with a box around what it follows: one that left the box on one side comes back in on the other. */
+extern "C" void WrapSpawnerParticlesIntoBox(EMITTER *emitter)
 {
-    VECTOR vecScale;
-    VECTOR vecMin;
-    VECTOR vecMax;
-    VECTOR *pvec;
-    if (pemitter->sRadius > 0.0001f) {
-        vecScale.z = pemitter->sRadius;
-        vecScale.y = pemitter->sRadius;
-        vecScale.x = pemitter->sRadius;
-        LO *plo = pemitter->pemitb->pinfo->plo;
-        if (plo != 0) {
-            QW pos = PosLoWorld(plo);
-            *(QW *)&vecMin = VectorSub(pos, *(QW *)&vecScale);
-            *(QW *)&vecMax = VectorAdd(PosLoWorld(pemitter->pemitb->pinfo->plo), *(QW *)&vecScale);
+    VECTOR size;
+    VECTOR boxMin;
+    VECTOR boxMax;
+    VECTOR *particle;
+    if (emitter->sRadius > 0.0001f) {
+        size.z = emitter->sRadius;
+        size.y = emitter->sRadius;
+        size.x = emitter->sRadius;
+        LO *reference = emitter->pemitb->pinfo->plo;
+        if (reference != 0) {
+            QW pos = PosLoWorld(reference);
+            *(QW *)&boxMin = VectorSub(pos, *(QW *)&size);
+            *(QW *)&boxMax = VectorAdd(PosLoWorld(emitter->pemitb->pinfo->plo), *(QW *)&size);
         } else {
             VU_SCALE minusOne;
             minusOne.q = VectorFromFloat(-1.0f);
-            *(QW *)&vecMin = VectorScaleX(*(QW *)&vecScale, minusOne.q);
-            *(QW *)&vecMax = *(QW *)&vecScale;
+            *(QW *)&boxMin = VectorScaleX(*(QW *)&size, minusOne.q);
+            *(QW *)&boxMax = *(QW *)&size;
         }
-        VECTOR vecDelta;
+        VECTOR shift;
         VECTOR vecUnused;  // frame: retail's frame has a 16-byte slot at sp+0x40 that nothing reads or writes (ruled 2026-11-13)
-        f32 sRange = 2.0f * pemitter->sRadius;
-        vecScale.z = sRange;
-        vecScale.y = sRange;
-        vecScale.x = sRange;
-        if (pemitter->pemitb->emitpk == 0) {
-            if (pemitter->pblipg != 0) {
-                for (EMITBLOCK *pblock = (EMITBLOCK *)pemitter->pblipg->dlBlips.head; pblock != 0; pblock = pblock->pnext) {
-                    s32 iparticle = 0;
-                    VECTOR *avec = ((PARTBUF *)pblock)[pblock->iSlot].avec;
-                    if (pblock->cparticle > 0) {
+        f32 side = 2.0f * emitter->sRadius;
+        size.z = side;
+        size.y = side;
+        size.x = side;
+        if (emitter->pemitb->emitpk == SPAWN_PARTICLES) {
+            if (emitter->pblipg != 0) {
+                for (PARTICLECHUNK *chunk = (PARTICLECHUNK *)emitter->pblipg->dlBlips.head; chunk != 0; chunk = chunk->next) {
+                    s32 index = 0;
+                    VECTOR *positions = ((PARTICLEBANK *)chunk)[chunk->bankIndex].positions;
+                    if (chunk->count > 0) {
                         do {
-                            pvec = &avec[iparticle];
-                            if (pvec->x < vecMin.x || vecMax.x < pvec->x) {
-                                vecDelta.x = (vecMin.x + GModPositive__Fff(pvec->x - vecMin.x, vecScale.x)) - pvec->x;
-                                pvec->x = pvec->x + vecDelta.x;
+                            particle = &positions[index];
+                            if (particle->x < boxMin.x || boxMax.x < particle->x) {
+                                shift.x = (boxMin.x + GModPositive__Fff(particle->x - boxMin.x, size.x)) - particle->x;
+                                particle->x = particle->x + shift.x;
                             }
-                            if (pvec->y < vecMin.y || vecMax.y < pvec->y) {
-                                vecDelta.y = (vecMin.y + GModPositive__Fff(pvec->y - vecMin.y, vecScale.y)) - pvec->y;
-                                pvec->y = pvec->y + vecDelta.y;
+                            if (particle->y < boxMin.y || boxMax.y < particle->y) {
+                                shift.y = (boxMin.y + GModPositive__Fff(particle->y - boxMin.y, size.y)) - particle->y;
+                                particle->y = particle->y + shift.y;
                             }
-                            if (pvec->z < vecMin.z || vecMax.z < pvec->z) {
-                                vecDelta.z = (vecMin.z + GModPositive__Fff(pvec->z - vecMin.z, vecScale.z)) - pvec->z;
-                                pvec->z = pvec->z + vecDelta.z;
+                            if (particle->z < boxMin.z || boxMax.z < particle->z) {
+                                shift.z = (boxMin.z + GModPositive__Fff(particle->z - boxMin.z, size.z)) - particle->z;
+                                particle->z = particle->z + shift.z;
                             }
-                            iparticle++;
-                        } while (iparticle < pblock->cparticle);
+                            index++;
+                        } while (index < chunk->count);
                     }
                 }
             }
@@ -418,18 +466,19 @@ extern "C" void ModifyEmitterParticles__FP7EMITTER(EMITTER *pemitter)
     }
 }
 
-struct SRC_159C80 : LO {  /* an object in the emitter's source list: a DLE at 0x128 links it */
+struct SOURCEEMITTER : LO {  /* an object in the emitter's source list: a DLE at 0x128 links it */
     u8 unknown_0x50[0xD8];
-    SRC_159C80 *pNext;
+    SOURCEEMITTER *pNext;
 };
-struct CLOCK_159C80 { float t; float dt; };  /* 0x2DDED0; the whole file declares g_2dded0.t as f32, so the pair is read through it */
+/* the game's clock, read as a pair through its first word */
+struct CLOCKPAIR { float t; float dt; };
 
 extern "C" {
 void OnEmitterValuesChanged__FP7EMITTER_159C80(EMITTER *);
 void PauseEmitterIndefinite__FP7EMITTER(EMITTER *);
-void PauseEmitter__FP7EMITTERf_159C80(EMITTER *, float);
-int FPausedEmitter__FP7EMITTER_159C80(EMITTER *);
-void ModifyEmitterParticles__FP7EMITTER_159C80(EMITTER *);
+void HoldEffectSpawnerFor_159C80(EMITTER *, float);
+int IsEffectSpawnerHeld_159C80(EMITTER *);
+void WrapSpawnerParticlesIntoBox_159C80(EMITTER *);
 void UpdateLo(void *);
 QW PosLoWorld(void *);
 int FIsLoInWorld(void *);
@@ -447,135 +496,136 @@ struct BLIPGCOUNT {
     /* 0x444 */ s32 cblip;
 };
 
-extern "C" void UpdateEmitter__FP7EMITTERf(EMITTER *pemitter, float dt)
+/* Emits what is due. An emitter that feeds another one does nothing; one that is too far from the camera, or whose sources all are, waits. */
+extern "C" void UpdateEffectSpawner(EMITTER *emitter, float dt)
 {
-    if (pemitter->ensured)
-        OnEmitterValuesChanged__FP7EMITTER_159C80(pemitter);
-    UpdateLo(pemitter);
-    if (pemitter->oidTarget != -1)
+    if (emitter->ensured)
+        OnEmitterValuesChanged__FP7EMITTER_159C80(emitter);
+    UpdateLo(emitter);
+    if (emitter->oidTarget != NO_OID)
         return;
-    if (!FIsDlEmpty__FP2DL_159C80(&pemitter->dlSrc)) {
-        SRC_159C80 *psrc;
-        for (psrc = (SRC_159C80 *)pemitter->dlSrc.head; psrc; psrc = psrc->pNext) {
-            if (!FIsLoInWorld(psrc))
+    if (!FIsDlEmpty__FP2DL_159C80(&emitter->dlSrc)) {
+        SOURCEEMITTER *source;
+        for (source = (SOURCEEMITTER *)emitter->dlSrc.head; source; source = source->pNext) {
+            if (!FIsLoInWorld(source))
                 continue;
-            if (!psrc->psoParent)
-                goto LActive;
-            float radius = psrc->radius * B_002DDF40.rMrd;
-            QW delta = VectorSub(PosLoWorld(psrc), B_002DDF40.mat.row[3]);
-            int fNear = LaneX(SquaredLength(delta)) < radius * radius;
-            if (fNear)
-                goto LActive;
+            if (!source->psoParent)
+                goto active;
+            float radius = source->radius * B_002DDF40.rMrd;
+            QW delta = VectorSub(PosLoWorld(source), B_002DDF40.mat.row[3]);
+            int isNear = LaneX(SquaredLength(delta)) < radius * radius;
+            if (isNear)
+                goto active;
         }
         return;
-    } else if (pemitter->psoParent) {
-        float radius = pemitter->radius * B_002DDF40.rMrd;
-        QW delta = VectorSub(PosLoWorld(pemitter), B_002DDF40.mat.row[3]);
-        int fFar = radius * radius < LaneX(SquaredLength(delta));
-        if (fFar)
+    } else if (emitter->psoParent) {
+        float radius = emitter->radius * B_002DDF40.rMrd;
+        QW delta = VectorSub(PosLoWorld(emitter), B_002DDF40.mat.row[3]);
+        int isFar = radius * radius < LaneX(SquaredLength(delta));
+        if (isFar)
             return;
     }
-LActive:
-    if (FPausedEmitter__FP7EMITTER_159C80(pemitter))
+active:
+    if (IsEffectSpawnerHeld_159C80(emitter))
         return;
-    int cParticles = 0;
-    switch (pemitter->emitk) {
-    case 3: {
-        float particlesExact = pemitter->fracParticles + pemitter->rate * pemitter->svRate * ((CLOCK_159C80 *)&g_2dded0.t)->dt;
-        cParticles = (int)particlesExact;
-        pemitter->fracParticles = particlesExact - cParticles;
-        if (cParticles > 1.0f) {
-            int cLeft = pemitter->cParticlesLeft;
-            if (cLeft >= 0) {
-                if (cParticles >= cLeft)
-                    cParticles = cLeft;
-                pemitter->cParticlesLeft = cLeft - cParticles;
+    int count = 0;
+    switch (emitter->emitk) {
+    case EMIT_BURST_RATE: {
+        float exactCount = emitter->fracParticles + emitter->rate * emitter->svRate * ((CLOCKPAIR *)&g_2dded0.t)->dt;
+        count = (int)exactCount;
+        emitter->fracParticles = exactCount - count;
+        if (count > 1.0f) {
+            int left = emitter->cParticlesLeft;
+            if (left >= 0) {
+                if (count >= left)
+                    count = left;
+                emitter->cParticlesLeft = left - count;
             }
-            if (pemitter->fPauseIndefinite) {
-                PauseEmitterIndefinite__FP7EMITTER(pemitter);
-                pemitter->rate = GRandInRange(pemitter->lmRate.gMin, pemitter->lmRate.gMax) * 60.0f;
-            } else if (GRandInRange(0.0f, 1.0f) <= pemitter->uPause) {
-                PauseEmitter__FP7EMITTERf_159C80(pemitter, GRandInRange(pemitter->lmPause.gMin, pemitter->lmPause.gMax));
-                pemitter->rate = GRandInRange(pemitter->lmRate.gMin, pemitter->lmRate.gMax) * 60.0f;
-            }
-        }
-        break;
-    }
-    case 2: {
-        int cLeft = pemitter->cParticlesLeft;
-        cParticles = (int)pemitter->rate;
-        if (cLeft >= 0) {
-            if (cParticles >= cLeft)
-                cParticles = cLeft;
-            pemitter->cParticlesLeft = cLeft - cParticles;
-        }
-        if (pemitter->fPauseIndefinite)
-            PauseEmitterIndefinite__FP7EMITTER(pemitter);
-        else if (GRandInRange(0.0f, 1.0f) <= pemitter->uPause)
-            PauseEmitter__FP7EMITTERf_159C80(pemitter, GRandInRange(pemitter->lmPause.gMin, pemitter->lmPause.gMax));
-        pemitter->rate = GRandInRange(pemitter->lmRate.gMin, pemitter->lmRate.gMax);
-        break;
-    }
-    case 0: {
-        float particlesExact = pemitter->fracParticles + pemitter->rate * pemitter->svRate * ((CLOCK_159C80 *)&g_2dded0.t)->dt;
-        cParticles = (int)particlesExact;
-        pemitter->fracParticles = particlesExact - cParticles;
-        if (cParticles) {
-            int cLeft = pemitter->cParticlesLeft;
-            if (cLeft >= 0) {
-                if (cParticles >= cLeft)
-                    cParticles = cLeft;
-                pemitter->cParticlesLeft = cLeft - cParticles;
+            if (emitter->fPauseIndefinite) {
+                PauseEmitterIndefinite__FP7EMITTER(emitter);
+                emitter->rate = GRandInRange(emitter->lmRate.gMin, emitter->lmRate.gMax) * FRAMES_PER_SECOND;
+            } else if (GRandInRange(0.0f, 1.0f) <= emitter->uPause) {
+                HoldEffectSpawnerFor_159C80(emitter, GRandInRange(emitter->lmPause.gMin, emitter->lmPause.gMax));
+                emitter->rate = GRandInRange(emitter->lmRate.gMin, emitter->lmRate.gMax) * FRAMES_PER_SECOND;
             }
         }
         break;
     }
-    case 1: {
-        int cWanted = (int)(pemitter->cMax * pemitter->svRate);
-        int cExisting;
-        if (!pemitter->pemitb->emitpk) {
-            BLIPG *pblipg = pemitter->pblipg;
-            cExisting = pblipg ? ((BLIPGCOUNT *)pblipg)->cblip : 0;
+    case EMIT_BURST: {
+        int left = emitter->cParticlesLeft;
+        count = (int)emitter->rate;
+        if (left >= 0) {
+            if (count >= left)
+                count = left;
+            emitter->cParticlesLeft = left - count;
+        }
+        if (emitter->fPauseIndefinite)
+            PauseEmitterIndefinite__FP7EMITTER(emitter);
+        else if (GRandInRange(0.0f, 1.0f) <= emitter->uPause)
+            HoldEffectSpawnerFor_159C80(emitter, GRandInRange(emitter->lmPause.gMin, emitter->lmPause.gMax));
+        emitter->rate = GRandInRange(emitter->lmRate.gMin, emitter->lmRate.gMax);
+        break;
+    }
+    case EMIT_STEADY: {
+        float exactCount = emitter->fracParticles + emitter->rate * emitter->svRate * ((CLOCKPAIR *)&g_2dded0.t)->dt;
+        count = (int)exactCount;
+        emitter->fracParticles = exactCount - count;
+        if (count) {
+            int left = emitter->cParticlesLeft;
+            if (left >= 0) {
+                if (count >= left)
+                    count = left;
+                emitter->cParticlesLeft = left - count;
+            }
+        }
+        break;
+    }
+    case EMIT_KEEP_COUNT: {
+        int wanted = (int)(emitter->cMax * emitter->svRate);
+        int existing;
+        if (!emitter->pemitb->emitpk) {
+            BLIPG *blipg = emitter->pblipg;
+            existing = blipg ? ((BLIPGCOUNT *)blipg)->cblip : 0;
         } else {
-            RIPG *pripg = pemitter->pripg;
-            cExisting = pripg ? CPvDl__FP2DL(&pripg->rips) : 0;
+            RIPG *ripg = emitter->pripg;
+            existing = ripg ? CPvDl__FP2DL(&ripg->rips) : 0;
         }
-        int cMissing = cWanted - cExisting;
-        cParticles = 0;
-        if (cParticles < cMissing)
-            cParticles = cMissing;
+        int missing = wanted - existing;
+        count = 0;
+        if (count < missing)
+            count = missing;
         break;
     }
     }
-    if (cParticles) {
+    if (count) {
         VECTOR posEmit;  // frame: retail's frame has an untouched 16-byte slot at sp+0x00 (as ModifyEmitterParticles' vecUnused, ruled 2026-11-13)
-        EMITG emitg;
-        memset(&emitg, 0, sizeof(emitg));
-        emitg.plo = pemitter;
-        emitg.ppblipg = &pemitter->pblipg;
-        emitg.ppripg = &pemitter->pripg;
-        EMITBINFO *pinfo = pemitter->pemitb->pinfo;
-        LO *ploOwner = pinfo->plo;
-        if (!ploOwner && !pinfo->pobj)
-            pinfo->plo = pemitter;
-        EmitParticles(cParticles, pemitter->pemitb, &emitg);
-        pemitter->pemitb->pinfo->plo = ploOwner;
+        EMITG groups;
+        memset(&groups, 0, sizeof(groups));
+        groups.plo = emitter;
+        groups.ppblipg = &emitter->pblipg;
+        groups.ppripg = &emitter->pripg;
+        EMITBINFO *references = emitter->pemitb->pinfo;
+        LO *savedReference = references->plo;
+        if (!savedReference && !references->pobj)
+            references->plo = emitter;
+        EmitParticles(count, emitter->pemitb, &groups);
+        emitter->pemitb->pinfo->plo = savedReference;
     }
-    if (((CLOCK_159C80 *)&g_2dded0.t)->t >= pemitter->tReset) {
-        pemitter->rate = GRandInRange(pemitter->lmRate.gMin, pemitter->lmRate.gMax);
-        pemitter->tReset = ((CLOCK_159C80 *)&g_2dded0.t)->t + pemitter->dtReset;
+    if (((CLOCKPAIR *)&g_2dded0.t)->t >= emitter->tReset) {
+        emitter->rate = GRandInRange(emitter->lmRate.gMin, emitter->lmRate.gMax);
+        emitter->tReset = ((CLOCKPAIR *)&g_2dded0.t)->t + emitter->dtReset;
     }
-    ModifyEmitterParticles__FP7EMITTER_159C80(pemitter);
+    WrapSpawnerParticlesIntoBox_159C80(emitter);
 }
 
 extern "C" {
 
-void PauseEmitter__FP7EMITTERf(EMITTER *emitter, f32 duration) {
+void HoldEffectSpawnerFor(EMITTER *emitter, f32 duration) {
     emitter->tUnpause = g_2dded0.t + duration;
 }
 }
 
-extern const float RO_002A514C;
+extern const float RO_002A514C; /* the largest float: never */
 
 void PauseEmitterIndefinite__FP7EMITTER(EMITTER *emitter) {
     emitter->tUnpause = RO_002A514C;
@@ -589,11 +639,12 @@ void UnpauseEmitter__FP7EMITTER(EMITTER *emitter) {
 
 extern "C" float g_2dded0_15A170;
 
-extern "C" int FPausedEmitter__FP7EMITTER(EMITTER *emitter) {
+/* Whether the emitter waits: it is paused, or it emits steadily and has nothing left to emit. */
+extern "C" int IsEffectSpawnerHeld(EMITTER *emitter) {
     if (g_2dded0_15A170 < emitter->tUnpause) return 1;
-    int state = emitter->emitk;
-    if (state < 2) {
-        if (state >= 0) {
+    int mode = emitter->emitk;
+    if (mode < EMIT_BURST) {
+        if (mode >= EMIT_STEADY) {
             if (emitter->cParticlesLeft == 0) return 1;
         }
     }
@@ -601,56 +652,57 @@ extern "C" int FPausedEmitter__FP7EMITTER(EMITTER *emitter) {
 }
 
 extern "C" {
-f32 GRandInRange_15A1C0(f32, f32); /* extern */
+f32 GRandInRange_15A1C0(f32, f32);
 
-void SetBlipgEmitb__FP5BLIPGP5EMITB(BLIPG *, EMITB *); /* extern */
+void ApplySpawnRecordLook(BLIPG *, EMITB *);
 
-void SetRipgEmitb__FP4RIPGP5EMITB(RIPG *, EMITB *); /* extern */
+void CopyEffectOwnerMargin(RIPG *, EMITB *);
 
+/* Hands a changed record to the groups the emitter feeds, and draws a new rate. */
 void OnEmitterValuesChanged__FP7EMITTER(EMITTER *emitter) {
     f32 minimum;
-    f32 value;
+    f32 rate;
     BLIPG *blipg;
     RIPG *ripg;
 
     emitter->ensured = 0;
     blipg = emitter->pblipg;
     if (blipg != 0) {
-        SetBlipgEmitb__FP5BLIPGP5EMITB(blipg, emitter->pemitb);
+        ApplySpawnRecordLook(blipg, emitter->pemitb);
     }
     ripg = emitter->pripg;
     if (ripg != 0) {
-        SetRipgEmitb__FP4RIPGP5EMITB(ripg, emitter->pemitb);
+        CopyEffectOwnerMargin(ripg, emitter->pemitb);
     }
     minimum = emitter->lmRate.gMin;
-    if (emitter->emitk == 3) {
-        value = GRandInRange_15A1C0(minimum, emitter->lmRate.gMax) * 60.0f;
+    if (emitter->emitk == EMIT_BURST_RATE) {
+        rate = GRandInRange_15A1C0(minimum, emitter->lmRate.gMax) * FRAMES_PER_SECOND;
     } else {
-        value = GRandInRange_15A1C0(minimum, emitter->lmRate.gMax);
+        rate = GRandInRange_15A1C0(minimum, emitter->lmRate.gMax);
     }
-    emitter->rate = value;
+    emitter->rate = rate;
 }
 }
 
-extern "C" void PauseEmitterIndefinite__FP7EMITTER_15A240(); /* extern */
+extern "C" void PauseEmitterIndefinite__FP7EMITTER_15A240();
+extern "C" void UnpauseEmitter__FP7EMITTER_15A240(EMITTER *);
 
-extern "C" void UnpauseEmitter__FP7EMITTER_15A240(EMITTER *); /* extern */
-
-extern "C" void SetEmitterEnabled__FP7EMITTERi(EMITTER *emitter, s32 enabled) {
+/* Sets how many the emitter may still make: 0 stops a steady emitter and -1 has it go on without a limit. */
+extern "C" void SetEffectSpawnerLimit(EMITTER *emitter, s32 limit) {
     s32 mode;
 
     mode = emitter->emitk;
     switch (mode) {
-    case -1:
-        emitter->cParticlesLeft = enabled;
+    case EMIT_UNSET:
+        emitter->cParticlesLeft = limit;
         break;
-    case 0:
-        if (enabled == 0) {
+    case EMIT_STEADY:
+        if (limit == 0) {
             PauseEmitterIndefinite__FP7EMITTER_15A240();
-        } else if (enabled == -1) {
+        } else if (limit == -1) {
             UnpauseEmitter__FP7EMITTER_15A240(emitter);
         } else {
-            emitter->cParticlesLeft = enabled;
+            emitter->cParticlesLeft = limit;
         }
         break;
     }
@@ -658,8 +710,8 @@ extern "C" void SetEmitterEnabled__FP7EMITTERi(EMITTER *emitter, s32 enabled) {
 }
 
 extern "C" {
-void func_0015A2B0(EMITTER *emitter, s32 value) {
-    emitter->fPauseIndefinite = value;
+void SetEffectSpawnerTriggered(EMITTER *emitter, s32 triggered) {
+    emitter->fPauseIndefinite = triggered;
     emitter->ensured = 1;
 }
 }
@@ -672,138 +724,129 @@ struct WATER : SO {
     /* 0x180 */ s32 fSound;     /* the playable objects in it make a wading sound */
 };
 
-extern "C" int D_002BDEB0[];
-
+extern "C" int D_002BDEB0[]; /* the wading sounds */
 extern "C" SW B_003DD490;
-
 extern "C" int NRandInRange(int, int);
-
 extern "C" int FIsBasicDerivedFrom(LO *, int);
-
 extern "C" void SetAmbVolume(AMB *, float);
-
 extern "C" void StopAmb(AMB *, float);
-
 extern "C" AMB *NewEmitter(int);
-
 extern "C" void SetEmitterUnpositioned(AMB *, LO *);
-
 extern "C" void SetAmbRange(AMB *, float, float);
-
 extern "C" void VirtualRefPtr_Assign(AMB **, AMB *);
+extern "C" RIP *CreateEffect(SW *, int, RIPG *);
+extern "C" void SpawnEffectsAt(QW, QW, int, EMITRIP *, EMITV *, EMITBINFO *, RIPG **, LO *);
 
-extern "C" RIP *PripNewRipg(SW *, int, RIPG *);
-
-extern "C" void EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO(QW, QW, int, EMITRIP *, EMITV *, EMITBINFO *, RIPG **, LO *);
-
-static inline float GClamp(float g, float gMin, float gMax)
+static inline float GClamp(float value, float low, float high)
 {
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
+    if (value < low)
+        return low;
+    if (high < value)
+        return high;
+    return value;
 }
+
+#define WADING_SPEED 10.0f
+#define SPLASHING_SPEED 500.0f
 
 /* What an object does to the surface of a water it stands in: a wading sound (playable objects), ripples at an interval that shortens
    with its speed against the current, and droplets above a speed of 500 */
-extern "C" void WakeSoWater__FP2SOP5WATERfP6VECTORT3ff(SO *pso, WATER *pwater, float dt, QW vCurrent, QW posSurface, float dtWakeMin, float gScale)
+extern "C" void SpawnSurfaceContactEffects(SO *object, WATER *water, float dt, QW current, QW posSurface, float shortestInterval, float scale)
 {
-    float sv = LaneX(SqrtX(SquaredLength(VectorSub(vCurrent, pso->GetVelocityVec()))));
-    float dtRandom = GRandInRange(0.0f, 3.0f);
-    int fWake = dtRandom < dt;
-    PO *ppo = FIsBasicDerivedFrom(pso, 0x32) ? (PO *)pso : 0;
-    if (10.0f < sv || fWake) {
-        float uWake = GClamp((sv - 10.0f) * 0.0012658228f, 0.0f, 1.0f);
-        if (ppo != 0 && pwater->fSound != 0) {
-            AMB **ppamb = &ppo->pamb;
-            float volume = uWake * 0.9f + 0.1f;
-            if (*ppamb != 0) {
-                SetAmbVolume(*ppamb, volume);
+    float speed = LaneX(SqrtX(SquaredLength(VectorSub(current, object->GetVelocityVec()))));
+    float random = GRandInRange(0.0f, 3.0f);
+    int makesRipple = random < dt;
+    PO *playable = FIsBasicDerivedFrom(object, CLASS_ID_PO) ? (PO *)object : 0;
+    if (WADING_SPEED < speed || makesRipple) {
+        float strength = GClamp((speed - WADING_SPEED) * 0.0012658228f, 0.0f, 1.0f);
+        if (playable != 0 && water->fSound != 0) {
+            AMB **sound = &playable->pamb;
+            float volume = strength * 0.9f + 0.1f;
+            if (*sound != 0) {
+                SetAmbVolume(*sound, volume);
             } else {
-                AMB *pamb = NewEmitter(D_002BDEB0[NRandInRange(0, 3)]);
-                SetEmitterUnpositioned(pamb, ppo);
-                SetAmbRange(pamb, 100.0f, 1000.0f);
-                SetAmbVolume(pamb, volume);
-                VirtualRefPtr_Assign(ppamb, pamb);
+                AMB *newSound = NewEmitter(D_002BDEB0[NRandInRange(0, 3)]);
+                SetEmitterUnpositioned(newSound, playable);
+                SetAmbRange(newSound, 100.0f, 1000.0f);
+                SetAmbVolume(newSound, volume);
+                VirtualRefPtr_Assign(sound, newSound);
             }
         }
-        if (!fWake) {
-            float dtWake = 1.0f - uWake * (1.0f - dtWakeMin);
-            if (ppo != 0) {
-                fWake = dtWake < g_2dded0.t - ppo->tRipple;
+        if (!makesRipple) {
+            float interval = 1.0f - strength * (1.0f - shortestInterval);
+            if (playable != 0) {
+                makesRipple = interval < g_2dded0.t - playable->tRipple;
             } else {
-                int cWake = (int)(g_2dded0.t / dtWake);
-                int cWakeNext = (int)((g_2dded0.t + dt) / dtWake);
-                fWake = cWake != cWakeNext;
+                int ripplesNow = (int)(g_2dded0.t / interval);
+                int ripplesNext = (int)((g_2dded0.t + dt) / interval);
+                makesRipple = ripplesNow != ripplesNext;
             }
-            if (!fWake)
+            if (!makesRipple)
                 return;
         }
-        if (pwater->ploRipple == 0)
+        if (water->ploRipple == 0)
             return;
-        RIP *prip = PripNewRipg(&B_003DD490, 7, 0);
-        if (prip == 0)
+        RIP *ripple = CreateEffect(&B_003DD490, RIPKIND_IMPACT, 0);
+        if (ripple == 0)
             return;
-        prip->Slot1(posSurface, gScale, 0);
-        prip->radius.c0 = gScale;
-        prip->radius.c1 = gScale * 0.6f;
-        prip->palo = (ALO *)pwater->ploRipple;
-        if (ppo != 0)
-            ppo->tRipple = g_2dded0.t;
-        if (500.0f < sv && pwater->ploDroplet != 0) {
-            EMITRIP emitrip = { 1, 0, pwater->ploDroplet->oid, pwater->ploRipple->oid, pwater->oid, 0.0f, { { 8.0f, 12.0f } }, 1.0f };
-            EMITV emitv = { { { sv * 0.5f, sv * 0.75f } }, 0.0f, 1.0f, pso->pphys->dvGravity, *(QW *)&g_2a2dc0, 0.0f, 0, 1.0f, 5.0f,
+        ripple->Slot1(posSurface, scale, 0);
+        ripple->radius.c0 = scale;
+        ripple->radius.c1 = scale * 0.6f;
+        ripple->palo = (ALO *)water->ploRipple;
+        if (playable != 0)
+            playable->tRipple = g_2dded0.t;
+        if (SPLASHING_SPEED < speed && water->ploDroplet != 0) {
+            EMITRIP look = { RIPKIND_FALLING, 0, water->ploDroplet->oid, water->ploRipple->oid, water->oid, 0.0f, { { 8.0f, 12.0f } }, 1.0f };
+            EMITV motion = { { { speed * 0.5f, speed * 0.75f } }, 0.0f, 1.0f, object->pphys->dvGravity, *(QW *)&g_2a2dc0, 0.0f, 0, 1.0f, 5.0f,
                 { { 0.3926991f, 1.0471976f } }, { { 0.0f, 0.0f } }, { { 0.0f, 0.0f } }, { 0 }, { { 1.0f, 0.0f, -1.0f } } };
-            EMITBINFO emitbinfo;
-            memset(&emitbinfo, 0, sizeof(emitbinfo));
+            EMITBINFO references;
+            memset(&references, 0, sizeof(references));
             VECTOR pos;
             *(QW *)&pos = posSurface;
             pos.z += 30.0f;
-            QW posDroplet = *(QW *)&pos;
+            QW dropletPos = *(QW *)&pos;
             QW normal = *(QW *)&g_2a2dc0;
-            emitbinfo.palo = (ALO *)pwater->ploDroplet;
-            emitbinfo.field_0xC = (sptr)pwater->ploRipple;
-            emitbinfo.field_0x10 = (sptr)pwater;
-            int crip = NRandInRange(4, 6);
-            EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO(posDroplet, normal, crip, &emitrip, &emitv, &emitbinfo, 0, 0);
+            references.palo = (ALO *)water->ploDroplet;
+            references.field_0xC = (sptr)water->ploRipple;
+            references.field_0x10 = (sptr)water;
+            int dropletCount = NRandInRange(4, 6);
+            SpawnEffectsAt(dropletPos, normal, dropletCount, &look, &motion, &references, 0, 0);
         }
-    } else if (ppo != 0) {
-        AMB **ppamb = &ppo->pamb;
-        if (ppamb && *ppamb) {
-            StopAmb(*ppamb, 0.0f);
-            VirtualRefPtr_Assign(ppamb, 0);
+    } else if (playable != 0) {
+        AMB **sound = &playable->pamb;
+        if (sound && *sound) {
+            StopAmb(*sound, 0.0f);
+            VirtualRefPtr_Assign(sound, 0);
         }
     }
 }
 
 /* the part of an EMITB from 0x10 that says where its particles start: the position kind and its data, the normal kind and its vector */
 struct EMITSTART {
-    /* 0x00 */ s32 emitok;
-    /* 0x04 */ s32 emitnk;
+    /* 0x00 */ s32 shapeKind;
+    /* 0x04 */ s32 directionKind;
     u8 unknown_0x8[0xC];
-    /* 0x14 */ LM lmOffset;         /* how far along its normal a particle starts */
+    /* 0x14 */ LM offset;           /* how far along its normal a particle starts */
     u8 unknown_0x1C[0x4];
     union {
-        /* 0x20 */ QW pos;          /* emitok 0 */
-        EMITBBOX *pbox;             /* emitok 1 */
-        EMITMESH *pemitmesh;        /* emitok 3 */
+        /* 0x20 */ QW pos;          /* START_AT_POINT */
+        EMITBBOX *box;              /* START_IN_BOX */
+        EMITMESH *mesh;             /* START_ON_MESH */
     };
-    /* 0x30 */ QW vec;              /* the normal, or the centre it points away from */
+    /* 0x30 */ QW direction;        /* the normal, or the centre it points away from */
 };
 
 extern "C" QW g_2a2da0;
-
 extern "C" void GetPathPosFromS(CRV *, QW *, QW *, float);
 
-/* *presult = the unit vector of `vector`, or the fallback when it is shorter than 0.0001 */
-static inline void NormalizeOrFallback(QW *presult, QW vector, QW fallback)
+/* *result = the unit vector of `vector`, or the fallback when it is shorter than 0.0001 */
+static inline void NormalizeOrFallback(QW *result, QW vector, QW fallback)
 {
     QW length = SqrtX(SquaredLength(vector));
     if (LaneXMoved(length) < 0.0001f)
-        *presult = fallback;
+        *result = fallback;
     else
-        *presult = ScaleByReciprocalX(vector, length);
+        *result = ScaleByReciprocalX(vector, length);
 }
 
 static inline QW ScaleVector(QW vector, float scale)
@@ -812,471 +855,469 @@ static inline QW ScaleVector(QW vector, float scale)
     return VectorScaleX(vector, holder.m_q);
 }
 
-/* the point with weights uA, uB and uC in a triangle */
-static inline QW BlendTriangle(float uA, QW a, float uB, QW b, float uC, QW c)
+/* the point of a triangle with a weight for each corner */
+static inline QW BlendTriangle(float weightA, QW cornerA, float weightB, QW cornerB, float weightC, QW cornerC)
 {
-    return BlendThreeX(VectorHolderFromFloat(uA).m_q, a, VectorHolderFromFloat(uB).m_q, b, VectorHolderFromFloat(uC).m_q, c);
+    return BlendThreeX(VectorHolderFromFloat(weightA).m_q, cornerA, VectorHolderFromFloat(weightB).m_q, cornerB, VectorHolderFromFloat(weightC).m_q, cornerC);
 }
 
-static inline float GRandInLm(LM *plm) { return GRandInRange(plm->gMin, plm->gMax); }
+static inline float GRandInLm(LM *range) { return GRandInRange(range->gMin, range->gMax); }
 
-static inline QW RotateVector(QW vector, const MATRIX3Q *protation)
+static inline QW RotateVector(QW vector, const MATRIX3Q *rotation)
 {
-    return TransformVector(vector, protation->row[0], protation->row[1], protation->row[2]);
+    return TransformVector(vector, rotation->row[0], rotation->row[1], rotation->row[2]);
 }
 
 /* a vector of the camera's space in the world */
-static inline QW RotateVectorByCamera(QW vector, const CM *pcm)
+static inline QW RotateVectorByCamera(QW vector, const CM *camera)
 {
-    return RotateVector(vector, (const MATRIX3Q *)&pcm->mat);
+    return RotateVector(vector, (const MATRIX3Q *)&camera->mat);
 }
 
-/* Chooses where particle iParticle of cParticle starts, and the direction it faces: a point of the emitter's kind (fixed, in a box, along a
+/* Chooses where particle `index` of `count` starts, and the direction it faces: a point of the emitter's kind (fixed, in a box, along a
    path, on a mesh) moved along the unit normal by a random distance */
-extern "C" void ChooseEmitoPos(EMITB *pemitb, int iParticle, int cParticle, VECTOR *pposRet, VECTOR *pnormalRet)
+extern "C" void ChooseSpawnPosition(EMITB *record, int index, int count, VECTOR *pos, VECTOR *normal)
 {
-    EMITSTART *pemito = (EMITSTART *)&pemitb->emitok;
-    switch (pemito->emitok) {
-    case 0:
-        *(QW *)pposRet = pemito->pos;
+    EMITSTART *start = (EMITSTART *)&record->emitok;
+    switch (start->shapeKind) {
+    case START_AT_POINT:
+        *(QW *)pos = start->pos;
         break;
-    case 1: {
-        EMITBBOX *pbox = pemito->pbox;
-        pposRet->x = GRandInRange(pbox->minX, pbox->maxX);
-        pposRet->y = GRandInRange(pbox->minY, pbox->maxY);
-        pposRet->z = GRandInRange(pbox->minZ, pbox->maxZ);
+    case START_IN_BOX: {
+        EMITBBOX *box = start->box;
+        pos->x = GRandInRange(box->minX, box->maxX);
+        pos->y = GRandInRange(box->minY, box->maxY);
+        pos->z = GRandInRange(box->minZ, box->maxZ);
         break;
     }
-    case 2: {
-        CRV *pcrv = (CRV *)pemitb->pinfo->pobj;
-        if (pcrv == 0) {
-            pposRet->z = 0.0f;
-            pposRet->y = 0.0f;
-            pposRet->x = 0.0f;
+    case START_ON_CURVE: {
+        CRV *curve = (CRV *)record->pinfo->pobj;
+        if (curve == 0) {
+            pos->z = 0.0f;
+            pos->y = 0.0f;
+            pos->x = 0.0f;
             return;
         }
-        float ds = pcrv->as[pcrv->ccv - 1] / cParticle;
-        float sMin = iParticle * ds;
-        float s = GRandInRange(sMin, sMin + ds);
-        switch (pemito->emitnk) {
+        float segment = curve->as[curve->ccv - 1] / count;
+        float segmentStart = index * segment;
+        float distance = GRandInRange(segmentStart, segmentStart + segment);
+        switch (start->directionKind) {
         default:
-            GetPathPosFromS(pcrv, (QW *)pposRet, 0, s);
+            GetPathPosFromS(curve, (QW *)pos, 0, distance);
             break;
-        case 2:
-            GetPathPosFromS(pcrv, (QW *)pposRet, (QW *)pnormalRet, s);
+        case DIRECTION_ALONG_CURVE:
+            GetPathPosFromS(curve, (QW *)pos, (QW *)normal, distance);
             goto normalize;
-        case 3: {
+        case DIRECTION_ACROSS_CURVE: {
             VU_SCALE tangent;
-            GetPathPosFromS(pcrv, (QW *)pposRet, &tangent.q, s);
-            *(QW *)pnormalRet = CrossProduct(tangent.q, pemitb->vec);
+            GetPathPosFromS(curve, (QW *)pos, &tangent.q, distance);
+            *(QW *)normal = CrossProduct(tangent.q, record->vec);
             goto normalize;
         }
         }
         break;
     }
-    case 3: {
-        EMITMESH *pemitmesh = pemito->pemitmesh;
-        EMITFACE *pface; /* unset for a mesh with no faces, as in retail */
-        float areaLeft = GRandInRange(0.0f, 1.0f) * pemitmesh->area;
-        for (int iface = 0; iface < pemitmesh->faceCount; iface++) {
-            pface = &pemitmesh->faces[iface];
-            areaLeft -= pface->area;
+    case START_ON_MESH: {
+        EMITMESH *mesh = start->mesh;
+        EMITFACE *face; /* unset for a mesh with no faces, as in retail */
+        float areaLeft = GRandInRange(0.0f, 1.0f) * mesh->area;
+        for (int faceIndex = 0; faceIndex < mesh->faceCount; faceIndex++) {
+            face = &mesh->faces[faceIndex];
+            areaLeft -= face->area;
             if (areaLeft <= 0.0f)
                 break;
         }
-        VU_SCALE posA, posB, posC;
-        posA.q = pemitmesh->vertices[pface->vertex[0]];
-        posB.q = pemitmesh->vertices[pface->vertex[1]];
-        posC.q = pemitmesh->vertices[pface->vertex[2]];
-        float uA = GRandInRange(0.0f, 1.0f);
-        float uRest = 1.0f - uA;
-        float uB = GRandInRange(0.0f, uRest);
-        float uC = uRest - uB;
-        *(QW *)pposRet = BlendTriangle(uA, posA.q, uB, posB.q, uC, posC.q);
-        if (pemito->emitnk == 5) {
+        VU_SCALE cornerA, cornerB, cornerC;
+        cornerA.q = mesh->vertices[face->vertex[0]];
+        cornerB.q = mesh->vertices[face->vertex[1]];
+        cornerC.q = mesh->vertices[face->vertex[2]];
+        float weightA = GRandInRange(0.0f, 1.0f);
+        float rest = 1.0f - weightA;
+        float weightB = GRandInRange(0.0f, rest);
+        float weightC = rest - weightB;
+        *(QW *)pos = BlendTriangle(weightA, cornerA.q, weightB, cornerB.q, weightC, cornerC.q);
+        if (start->directionKind == DIRECTION_OF_MESH) {
             VU_SCALE normalA, normalB, normalC;
-            normalA.q = pemitmesh->normals[pface->vertex[0]];
-            normalB.q = pemitmesh->normals[pface->vertex[1]];
-            normalC.q = pemitmesh->normals[pface->vertex[2]];
-            *(QW *)pnormalRet = BlendTriangle(uA, normalA.q, uB, normalB.q, uC, normalC.q);
+            normalA.q = mesh->normals[face->vertex[0]];
+            normalB.q = mesh->normals[face->vertex[1]];
+            normalC.q = mesh->normals[face->vertex[2]];
+            *(QW *)normal = BlendTriangle(weightA, normalA.q, weightB, normalB.q, weightC, normalC.q);
             goto normalize;
         }
         break;
     }
     }
-    switch (pemito->emitnk) {
-    case 0:
-        *(QW *)pnormalRet = pemito->vec;
+    switch (start->directionKind) {
+    case DIRECTION_FIXED:
+        *(QW *)normal = start->direction;
         break;
-    case 1:
-        *(QW *)pnormalRet = VectorSub(*(QW *)pposRet, pemito->vec);
+    case DIRECTION_FROM_POINT:
+        *(QW *)normal = VectorSub(*(QW *)pos, start->direction);
         break;
-    case 4: {
-        LO *plo = pemitb->pinfo->plo;
-        if (plo != 0) {
-            MATRIX3Q *pmat = PmatLoWorld(plo);
-            *(QW *)pnormalRet = RowDots(pmat->row[0], pmat->row[1], pmat->row[2], RotateVectorByCamera(pemito->vec, &B_002DDF40));
+    case DIRECTION_OF_CAMERA: {
+        LO *reference = record->pinfo->plo;
+        if (reference != 0) {
+            MATRIX3Q *referenceRotation = PmatLoWorld(reference);
+            *(QW *)normal = RowDots(referenceRotation->row[0], referenceRotation->row[1], referenceRotation->row[2], RotateVectorByCamera(start->direction, &B_002DDF40));
         } else {
-            *(QW *)pnormalRet = RotateVectorByCamera(pemito->vec, &B_002DDF40);
+            *(QW *)normal = RotateVectorByCamera(start->direction, &B_002DDF40);
         }
         break;
     }
     default:
-        *(QW *)pnormalRet = g_2a2da0;
+        *(QW *)normal = g_2a2da0;
         break;
     }
 normalize:
-    QW normal;
-    NormalizeOrFallback(&normal, *(QW *)pnormalRet, g_2a2da0);
-    *(QW *)pnormalRet = normal;
-    QW pos = *(QW *)pposRet;
-    *(QW *)pposRet = VectorAdd(pos, ScaleVector(normal, GRandInLm(&pemito->lmOffset)));
+    QW unitNormal;
+    NormalizeOrFallback(&unitNormal, *(QW *)normal, g_2a2da0);
+    *(QW *)normal = unitNormal;
+    QW shapePos = *(QW *)pos;
+    *(QW *)pos = VectorAdd(shapePos, ScaleVector(unitNormal, GRandInLm(&start->offset)));
 }
 
 // The transform an object's slot 32 returns (XF in xf.h): its world matrix at 0x40, its position row 3 of it.
 struct XFN { u8 unknown_0x0[0x40]; MATRIX4 world; };
 
-struct SUB { int a, b, kind; };
+/* EMITB from 0x10: the three kinds that say how its particles start */
+struct STARTKINDS { int shape, direction, motion; };
 
-struct EMITO { u8 unknown_0x0[8]; LO **pref; u8 unknown_0xC[4]; SUB sub; };
-
-struct EMITO;
+/* the start of an EMITB as ConvertEmitoPosVec reads it: the object it follows and the kinds */
+struct EMITO { u8 unknown_0x0[8]; LO **reference; u8 unknown_0xC[4]; STARTKINDS kinds; };
 
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 
 extern "C" QW ConvertMatPos(MATRIX4 *, void *, QW);
-
 extern "C" QW ConvertAloVec(MATRIX4 *, void *, QW);
-
 extern "C" QW VelocityXfAtPos(XFN *, void *, QW);
 
-void ConvertEmitoPosVec__FP5EMITOP6VECTORT1(EMITO *pemit, VECTOR *ppos, VECTOR *pvec)
+/* Carries a place and a velocity from the space of the object the record follows into the world, and adds the object's own velocity: at its
+   centre, or at the place itself. */
+void ConvertSpawnToAnchorSpace(EMITO *record, VECTOR *pos, VECTOR *velocity)
 {
-    LO *palo = *pemit->pref;
-    SUB *psub = &pemit->sub;
-    if (palo == 0) return;
+    LO *reference = *record->reference;
+    STARTKINDS *kinds = &record->kinds;
+    if (reference == 0) return;
     MATRIX4 local;
-    XFN *pxf = (XFN *)palo->Slot32(&local);
-    MATRIX4 world = pxf->world * local;
-    *(QW *)ppos = ConvertMatPos(&world, 0, *(QW *)ppos);
-    if (psub->kind != 3) {
-        *(QW *)pvec = ConvertAloVec(&world, 0, *(QW *)pvec);
-        if (psub->kind != 2) {
-            QW posRel = (psub->kind == 1) ? *(QW *)ppos : pxf->world.row[3];
-            QW vel = VelocityXfAtPos(pxf, 0, posRel);
-            *(QW *)pvec = VectorAdd(*(QW *)pvec, vel);
+    XFN *transform = (XFN *)reference->Slot32(&local);
+    MATRIX4 world = transform->world * local;
+    *(QW *)pos = ConvertMatPos(&world, 0, *(QW *)pos);
+    if (kinds->motion != MOTION_NONE) {
+        *(QW *)velocity = ConvertAloVec(&world, 0, *(QW *)velocity);
+        if (kinds->motion != MOTION_ROTATION_ONLY) {
+            QW point = (kinds->motion == MOTION_OF_POINT) ? *(QW *)pos : transform->world.row[3];
+            QW referenceVelocity = VelocityXfAtPos(transform, 0, point);
+            *(QW *)velocity = VectorAdd(*(QW *)velocity, referenceVelocity);
         }
     }
 }
 
+/* how the directions of a group spread over rings about the normal */
 struct EMITVX { int perRing; float tiltStep; float panStep; float tiltMin; float panMin; };
 
 float RadNormalize(float);
 
-void CalculateEmitvx(int cParticlePerRing, LM *plm, int cParticle, EMITVX *pemitvx)
+/* Lays `count` directions out on rings, the tilt range shared by the rings and a full turn by the directions of one. */
+void CalculateEmitvx(int wantedPerRing, LM *tiltRange, int count, EMITVX *rings)
 {
-    if (cParticlePerRing > 0) {
-        pemitvx->perRing = cParticlePerRing = (cParticlePerRing < cParticle) ? cParticlePerRing : cParticle;
+    if (wantedPerRing > 0) {
+        rings->perRing = wantedPerRing = (wantedPerRing < count) ? wantedPerRing : count;
     } else
-        pemitvx->perRing = cParticle;
-    int perRing = pemitvx->perRing;
-    int last = cParticle - 1;
-    int rings = (last + perRing) / perRing;
-    float tilt = RadNormalize(plm->gMax - plm->gMin) / (float)rings;
-    pemitvx->panStep = 6.2831855f / (float)pemitvx->perRing;
-    pemitvx->tiltStep = tilt;
-    pemitvx->tiltMin = plm->gMin + tilt * 0.5f;
-    pemitvx->panMin = GRandInRange(0.0f, 6.2831855f);
+        rings->perRing = count;
+    int perRing = rings->perRing;
+    int last = count - 1;
+    int ringCount = (last + perRing) / perRing;
+    float tilt = RadNormalize(tiltRange->gMax - tiltRange->gMin) / (float)ringCount;
+    rings->panStep = TWO_PI / (float)rings->perRing;
+    rings->tiltStep = tilt;
+    rings->tiltMin = tiltRange->gMin + tilt * 0.5f;
+    rings->panMin = GRandInRange(0.0f, TWO_PI);
 }
 
-struct EMITVX_15AF08 { int cpos; float gStepX; float gStepY; float gBaseX; float gBaseY; };
+struct EMITVX_15AF08 { int perRing; float tiltStep; float panStep; float tiltMin; float panMin; };
 
 extern "C" float RadNormalize__Ff_15AF08(float);
-
-extern "C" QW SetVectorSphere__FP6VECTORfff_15AF08(float, float, float);
-
-extern "C" void GetNormalVectors__FP6VECTORN30_15AF08(QW, QW, QW, QW *);
+extern "C" QW ComputeDirectionFromAngles_15AF08(float, float, float);
+extern "C" void BuildPerpendicularPair_15AF08(QW, QW, QW, QW *);
 
 extern QW g_2a2da0;
 
 extern QW g_2a2db0;
 
-void ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4(EMITVX_15AF08 *pemitvx, float gSpread, float gSpeed, LM *plm, QW *pvecDirection, int ipos, QW *pvecOut)
+/* The velocity of particle `index`: its place on the rings, moved by up to half a step times the spread, at a random speed, about `direction`. */
+void ComputeSpawnRingDirection(EMITVX_15AF08 *rings, float spread, float axisScale, LM *speedRange, QW *direction, int index, QW *velocity)
 {
     union VU_SCALE sphere;
     QW basis[2];
-    QW direction[1];
-    float gY;
-    int iRow = ipos / pemitvx->cpos;
-    int iColumn = ipos % pemitvx->cpos;
-    float gX = pemitvx->gBaseX + (float)iRow * pemitvx->gStepX;
-    gY = pemitvx->gBaseY + (float)iColumn * pemitvx->gStepY;
-    if (gSpread != 0.0f) {
-        gX += gSpread * GRandInRange(-0.5f, 0.5f) * pemitvx->gStepX;
-        gY += gSpread * GRandInRange(-0.5f, 0.5f) * pemitvx->gStepY;
+    QW axis[1];
+    float pan;
+    int ring = index / rings->perRing;
+    int place = index % rings->perRing;
+    float tilt = rings->tiltMin + (float)ring * rings->tiltStep;
+    pan = rings->panMin + (float)place * rings->panStep;
+    if (spread != 0.0f) {
+        tilt += spread * GRandInRange(-0.5f, 0.5f) * rings->tiltStep;
+        pan += spread * GRandInRange(-0.5f, 0.5f) * rings->panStep;
     }
-    gX = RadNormalize__Ff_15AF08(gX + 1.5707964f);
-    gY = RadNormalize__Ff_15AF08(gY);
-    float gRadius = GRandInRange(plm->gMin, plm->gMax);
-    sphere.q = SetVectorSphere__FP6VECTORfff_15AF08(gY, gX, gRadius);
-    direction[0] = *pvecDirection;
-    sphere.v.z = sphere.v.z * gSpeed;
-    GetNormalVectors__FP6VECTORN30_15AF08(direction[0], g_2a2da0, g_2a2db0, basis);
-    *pvecOut = TransformVector(sphere.q, basis[0], basis[1], direction[0]);
+    tilt = RadNormalize__Ff_15AF08(tilt + 1.5707964f);
+    pan = RadNormalize__Ff_15AF08(pan);
+    float speed = GRandInRange(speedRange->gMin, speedRange->gMax);
+    sphere.q = ComputeDirectionFromAngles_15AF08(pan, tilt, speed);
+    axis[0] = *direction;
+    sphere.v.z = sphere.v.z * axisScale;
+    BuildPerpendicularPair_15AF08(axis[0], g_2a2da0, g_2a2db0, basis);
+    *velocity = TransformVector(sphere.q, basis[0], basis[1], axis[0]);
 }
 
-struct EMITVX;
-
-struct EMITVX_15AF08;
-
-void ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4(EMITVX_15AF08 *, float, float, LM *, QW *, int, QW *);
-
-void ChooseEmitvVelocityAge(EMITV *pemitv, EMITVX *pemitvx, EMITO *pemitb, int iParticle,
-                           VECTOR *ppos, VECTOR *pnormal, VECTOR *pv, float *ptCreated, float *ptDestroy)
+/* Chooses a particle's velocity, when it was born (some of its life may have passed) and when it dies, and moves it along by the time skipped. */
+void ChooseEmitvVelocityAge(EMITV *motion, EMITVX *rings, EMITO *start, int index,
+                           VECTOR *pos, VECTOR *normal, VECTOR *velocity, float *birthTime, float *deathTime)
 {
-    ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4((EMITVX_15AF08 *)pemitvx, pemitv->spread, pemitv->speed,
-                                               (LM *)pemitv, (QW *)pnormal, iParticle, (QW *)pv);
-    float tNow = g_2dded0.t;
-    float dtBirth = GRandInRange(pemitv->birth.gMin, pemitv->birth.gMax);
-    *ptCreated = tNow - dtBirth;
-    *ptDestroy = (tNow - dtBirth) + pemitv->duration;
-    float dtSkip = GRandInRange(pemitv->skip.gMin, pemitv->skip.gMax);
-    union VU_SCALE { QW q; VECTOR v; } scale;
-    if (dtSkip != 0.0f) {
-        scale.q = VectorFromFloat(dtSkip);
-        *(QW *)ppos = ScaleAddX(*(QW *)ppos, *(QW *)pv, scale.q);
+    ComputeSpawnRingDirection((EMITVX_15AF08 *)rings, motion->spread, motion->speed,
+                                               (LM *)motion, (QW *)normal, index, (QW *)velocity);
+    float now = g_2dded0.t;
+    float age = GRandInRange(motion->birth.gMin, motion->birth.gMax);
+    *birthTime = now - age;
+    *deathTime = (now - age) + motion->duration;
+    float skipped = GRandInRange(motion->skip.gMin, motion->skip.gMax);
+    union VU_SCALE { QW q; VECTOR v; } skippedLanes;
+    if (skipped != 0.0f) {
+        skippedLanes.q = VectorFromFloat(skipped);
+        *(QW *)pos = ScaleAddX(*(QW *)pos, *(QW *)velocity, skippedLanes.q);
     }
 }
 
-struct MAT3_15B1B0 { QW r0, r1, r2; };
+struct ROTATIONROWS { QW row[3]; };
 
-struct RIP_15B1B0 {
-    u8 unknown_0x0[0x14]; float tc; float td; int unk1C; u8 unknown_0x20[0x24 - 0x20]; float fE4; float fE8; u8 unknown_0x2C[0x30 - 0x2C];
-    QW vec; MAT3_15B1B0 mat; u8 unknown_0x70[0x90 - 0x70]; QW v; EMITDV emitdv; u8 unknown_0xD0[0xEC - 0xD0];
-    // vtable at 0xEC (rip.h's RIP): slot 1 starts the particle, slot 2 hands it the emit block
-    virtual void Init(QW pos, float scale, int field);
-    virtual void Post(EMITB *pemitb);
+/* an effect as EmitRips starts it (rip.h's RIP) */
+struct SPAWNEDRIP {
+    u8 unknown_0x0[0x14];
+    /* 0x14 */ float start;
+    /* 0x18 */ float lifetime;
+    /* 0x1C */ int shownObject;
+    u8 unknown_0x20[0x24 - 0x20];
+    /* 0x24 */ float sizeRate;      /* the size curve's second and third words */
+    /* 0x28 */ float sizeCurvature;
+    u8 unknown_0x2C[0x30 - 0x2C];
+    /* 0x30 */ QW opacityCurve;
+    /* 0x40 */ ROTATIONROWS rotation;
+    u8 unknown_0x70[0x90 - 0x70];
+    /* 0x90 */ QW velocity;
+    /* 0xA0 */ EMITDV velocityStep;
+    u8 unknown_0xD0[0xEC - 0xD0];
+    // vtable at 0xEC (rip.h's RIP): slot 1 starts the effect, slot 2 hands it the record
+    virtual void Init(QW pos, float scale, int target);
+    virtual void ApplyRecord(EMITB *record);
 };
 
 extern SW B_003DD490_15B1B0;
 
 extern "C" RIPG *PripgNew(SW *, int);
-
-extern "C" RIP *PripNewRipg(SW *, int, RIPG *);
-
-extern "C" void SetRipgEmitb__FP4RIPGP5EMITB(RIPG *, EMITB *);
-
+extern "C" RIP *CreateEffect(SW *, int, RIPG *);
+extern "C" void CopyEffectOwnerMargin(RIPG *, EMITB *);
 extern "C" void SubscribeLoObject(RIPG *, LO *);
-
-extern "C" void SetEmitdvEmitb__FP6EMITDVP5EMITB(EMITDV *, EMITB *);
-
-extern "C" MAT3_15B1B0 *PmatLoWorld_15B1B0(LO *);
-
+extern "C" void FillVelocityStep(EMITDV *, EMITB *);
+extern "C" ROTATIONROWS *PmatLoWorld_15B1B0(LO *);
 extern "C" int FIsDlEmpty__FP2DL(DL *);
 
 /* the rip kind's words of the parameter block (EMITB 0xE4, 0xE8) and of the emit info (0x8): EmitRips is their one reader, so local
    views of emitter.h's EMITPARAMS and EMITBINFO */
 struct EMITPARAMSRIP {
     u8 unknown_0x0[0x24];
-    /* 0x24 */ f32 fE4;
-    /* 0x28 */ f32 fE8;
+    /* 0x24 */ f32 sizeRate;
+    /* 0x28 */ f32 sizeCurvature;
 };
 
 struct EMITBINFORIP {
     u8 unknown_0x0[0x8];
-    /* 0x8 */ s32 field_0x8;
+    /* 0x8 */ s32 shownObject;
 };
 
-void EmitRips(EMITB *pemitb, EMITG *pemitg, int crip, VECTOR *apos, VECTOR *av, float *atc, float *atd)
+/* Starts `count` effects of the record's kind in the owner `groups` holds, or in a new one, with the places, velocities and times given. */
+void EmitRips(EMITB *record, EMITG *groups, int count, VECTOR *positions, VECTOR *velocities, float *birthTimes, float *deathTimes)
 {
-    RIPG *pripg = 0;
-    if (pemitg != 0 && pemitg->ppripg != 0)
-        pripg = *pemitg->ppripg;
-    if (pripg == 0) {
-        pripg = PripgNew(&B_003DD490_15B1B0, pemitb->params.ripgt);
-        if (pripg == 0)
+    RIPG *owner = 0;
+    if (groups != 0 && groups->ppripg != 0)
+        owner = *groups->ppripg;
+    if (owner == 0) {
+        owner = PripgNew(&B_003DD490_15B1B0, record->params.ripgt);
+        if (owner == 0)
             return;
-        if (pemitg != 0 && pemitg->ppripg != 0)
-            *pemitg->ppripg = pripg;
-        SetRipgEmitb__FP4RIPGP5EMITB(pripg, pemitb);
-        if (pemitg != 0 && pemitg->plo != 0)
-            SubscribeLoObject(pripg, pemitg->plo);
-        if (pripg == 0)
+        if (groups != 0 && groups->ppripg != 0)
+            *groups->ppripg = owner;
+        CopyEffectOwnerMargin(owner, record);
+        if (groups != 0 && groups->plo != 0)
+            SubscribeLoObject(owner, groups->plo);
+        if (owner == 0)
             return;
     }
-    for (int irip = 0; irip < crip; irip++) {
-        RIP_15B1B0 *prip = (RIP_15B1B0 *)PripNewRipg(&B_003DD490_15B1B0, pemitb->params.kind, pripg);
-        if (prip == 0)
+    for (int index = 0; index < count; index++) {
+        SPAWNEDRIP *effect = (SPAWNEDRIP *)CreateEffect(&B_003DD490_15B1B0, record->params.kind, owner);
+        if (effect == 0)
             break;
-        prip->Init(*(QW *)&apos[irip], GRandInRange(pemitb->params.gMin, pemitb->params.gMax), pemitb->pinfo->field_0x10);
-        if (((EMITPARAMSRIP *)&pemitb->params)->fE4 != 0.0f || ((EMITPARAMSRIP *)&pemitb->params)->fE8 != 0.0f) {
-            prip->fE4 = ((EMITPARAMSRIP *)&pemitb->params)->fE4;
-            prip->fE8 = ((EMITPARAMSRIP *)&pemitb->params)->fE8;
+        effect->Init(*(QW *)&positions[index], GRandInRange(record->params.gMin, record->params.gMax), record->pinfo->field_0x10);
+        if (((EMITPARAMSRIP *)&record->params)->sizeRate != 0.0f || ((EMITPARAMSRIP *)&record->params)->sizeCurvature != 0.0f) {
+            effect->sizeRate = ((EMITPARAMSRIP *)&record->params)->sizeRate;
+            effect->sizeCurvature = ((EMITPARAMSRIP *)&record->params)->sizeCurvature;
         }
-        prip->v = *(QW *)&av[irip];
-        prip->tc = atc[irip];
-        prip->td = atd[irip] - atc[irip];
-        prip->vec = pemitb->emitv.vecRip;
-        SetEmitdvEmitb__FP6EMITDVP5EMITB(&prip->emitdv, pemitb);
-        prip->unk1C = ((EMITBINFORIP *)pemitb->pinfo)->field_0x8;
-        if (pemitb->pinfo->plo != 0)
-            prip->mat = *PmatLoWorld_15B1B0(pemitb->pinfo->plo);
-        prip->Post(pemitb);
+        effect->velocity = *(QW *)&velocities[index];
+        effect->start = birthTimes[index];
+        effect->lifetime = deathTimes[index] - birthTimes[index];
+        effect->opacityCurve = record->emitv.vecRip;
+        FillVelocityStep(&effect->velocityStep, record);
+        effect->shownObject = ((EMITBINFORIP *)record->pinfo)->shownObject;
+        if (record->pinfo->plo != 0)
+            effect->rotation = *PmatLoWorld_15B1B0(record->pinfo->plo);
+        effect->ApplyRecord(record);
     }
-    if (FIsDlEmpty__FP2DL(&pripg->rips))
-        pripg->Remove();
+    if (FIsDlEmpty__FP2DL(&owner->rips))
+        owner->Remove();
 }
 
-extern "C" BLIPG *PblipgNew(SW *psw);
-
-extern "C" BLIP *PblipNew__FP5BLIPG(SW *psw, BLIPG *pblipg);
-
-extern "C" void SetBlipgEmitb__FP5BLIPGP5EMITB(BLIPG *pblipg, EMITB *pemitb);
-
+extern "C" BLIPG *AcquireParticleSystem(SW *psw);
+extern "C" BLIP *AcquireParticleChunk(SW *psw, BLIPG *pblipg);
+extern "C" void ApplySpawnRecordLook(BLIPG *pblipg, EMITB *pemitb);
 extern "C" int NRandInRange(int low, int high);
-
 extern "C" float GRandInRange(float low, float high);
 
-/* Adds cparticle particles to the group of *pemitg (created when it has none), filling its buffers one after the other. */
-void EmitBlips(EMITB *pemitb, EMITG *pemitg, int cparticle, VECTOR *apos, VECTOR *avel, float *atBirth, float *atDeath,
-               VECTOR *avelSprite, VECTOR *aposSprite)
+/* Adds `count` particles to the system `groups` holds, or to a new one, filling its chunks one after the other. */
+void EmitBlips(EMITB *record, EMITG *groups, int count, VECTOR *positions, VECTOR *velocities, float *birthTimes, float *deathTimes,
+               VECTOR *endVelocities, VECTOR *endPositions)
 {
-    BLIPG *pblipg = 0;
-    if (pemitg != 0 && pemitg->ppblipg != 0)
-        pblipg = *pemitg->ppblipg;
-    if (pblipg == 0) {
-        pblipg = PblipgNew(&B_003DD490);
-        if (pblipg == 0)
+    BLIPG *blipg = 0;
+    if (groups != 0 && groups->ppblipg != 0)
+        blipg = *groups->ppblipg;
+    if (blipg == 0) {
+        blipg = AcquireParticleSystem(&B_003DD490);
+        if (blipg == 0)
             return;
-        if (pemitg != 0 && pemitg->ppblipg != 0)
-            *pemitg->ppblipg = pblipg;
-        SetBlipgEmitb__FP5BLIPGP5EMITB(pblipg, pemitb);
-        if (pemitg != 0 && pemitg->plo != 0)
-            pblipg->SubscribeObject(pemitg->plo);
-        if (pblipg == 0)
+        if (groups != 0 && groups->ppblipg != 0)
+            *groups->ppblipg = blipg;
+        ApplySpawnRecordLook(blipg, record);
+        if (groups != 0 && groups->plo != 0)
+            blipg->SubscribeObject(groups->plo);
+        if (blipg == 0)
             return;
     }
-    BLIP *pblip = (BLIP *)pblipg->dlBlips.head;
-    int iparticle = 0;
-    while (iparticle < cparticle && (pblip != 0 || (pblip = PblipNew__FP5BLIPG(&B_003DD490, pblipg)) != 0)) {
-        BLIPBUF *pbufOther = &pblip->buffers[1];
-        for (u32 iblipe = pblip->cblipe; iblipe < 0x2B && iparticle < cparticle; iparticle++, iblipe++) {
-            VECTOR *ppos = &pblip->buffers[0].pos[iblipe];
-            VECTOR *pvel = &pblip->buffers[0].vel[iblipe];
-            BLIPROW *prow = &pblip->buffers[0].row[iblipe];
-            *ppos = apos[iparticle];
-            ppos->w = atBirth[iparticle];
-            *pvel = avel[iparticle];
-            pvel->w = atDeath[iparticle];
-            memset(prow, 0, sizeof(BLIPROW));
-            prow->frame = NRandInRange(0, pblipg->hasColor - 1);
-            if (pblipg->fEven != 0)
-                prow->frame &= 0xFFFFFFFE;
-            if (pemitb->params.oidA != 0)
-                prow->row = NRandInRange(0, pblipg->cqwTexture - 1);
-            if (pblipg->blipok == 2) {
-                LM *plmAngle = (LM *)&pemitb->params.blipAngle;
-                prow->angle = GRandInRange(plmAngle->gMin, plmAngle->gMax);
-                if (pemitb->params.payload == 0) {
-                    if (LaneXMoved(DotProduct(B_002DDF40.mat.row[1], *(QW *)pvel)) > 0.0f)
-                        prow->angle = -prow->angle;
+    BLIP *chunk = (BLIP *)blipg->dlBlips.head;
+    int index = 0;
+    while (index < count && (chunk != 0 || (chunk = AcquireParticleChunk(&B_003DD490, blipg)) != 0)) {
+        BLIPBUF *otherBank = &chunk->buffers[1];
+        for (u32 slot = chunk->cblipe; slot < BLIPS_PER_CHUNK && index < count; index++, slot++) {
+            VECTOR *pos = &chunk->buffers[0].pos[slot];
+            VECTOR *velocity = &chunk->buffers[0].vel[slot];
+            BLIPROW *row = &chunk->buffers[0].row[slot];
+            *pos = positions[index];
+            pos->w = birthTimes[index];
+            *velocity = velocities[index];
+            velocity->w = deathTimes[index];
+            memset(row, 0, sizeof(BLIPROW));
+            row->frame = NRandInRange(0, blipg->hasColor - 1);
+            if (blipg->fEven != 0)
+                row->frame &= ~1u;
+            if (record->params.oidA != 0)
+                row->row = NRandInRange(0, blipg->cqwTexture - 1);
+            if (blipg->blipok == BLIP_KIND_SPINNING) {
+                LM *spinRange = (LM *)&record->params.blipAngle;
+                row->angle = GRandInRange(spinRange->gMin, spinRange->gMax);
+                if (record->params.payload == 0) {
+                    if (LaneXMoved(DotProduct(B_002DDF40.mat.row[1], *(QW *)velocity)) > 0.0f)
+                        row->angle = -row->angle;
                 }
-                if (pemitb->params.field_0x34Word != 0)
-                    prow->spin = GRandInRange(-3.1415927f, 3.1415927f);
+                if (record->params.field_0x34Word != 0)
+                    row->spin = GRandInRange(-3.1415927f, 3.1415927f);
             }
-            if (pblipg->mode == 2) {
-                BLIPSPR *psprite = &((BLIPSPR *)pblip->psp)[iblipe];
-                psprite->vel = avelSprite[iparticle];
-                psprite->pos = aposSprite[iparticle];
+            if (blipg->mode == BLIP_MOTION_CURVE) {
+                BLIPSPR *flightEnd = &((BLIPSPR *)chunk->psp)[slot];
+                flightEnd->vel = endVelocities[index];
+                flightEnd->pos = endPositions[index];
             }
-            pbufOther->pos[iblipe] = *ppos;
-            pbufOther->vel[iblipe] = *pvel;
-            pbufOther->row[iblipe] = *prow;
-            pblip->cblipe++;
-            pblipg->cblipe++;
+            otherBank->pos[slot] = *pos;
+            otherBank->vel[slot] = *velocity;
+            otherBank->row[slot] = *row;
+            chunk->cblipe++;
+            blipg->cblipe++;
         }
-        pblip = (BLIP *)pblip->dle.next;
+        chunk = (BLIP *)chunk->dle.next;
     }
 }
 
-struct EMITGEN { VECTOR *apos; VECTOR *av; float *atc; float *atd; int fconv; };
+/* the arrays a group is generated into, and whether its places are given in the space of the object the record follows */
+struct EMITGEN { VECTOR *positions; VECTOR *velocities; float *birthTimes; float *deathTimes; int toWorld; };
 
 /* what EMITB::pxfr points at here: a position and the 3x3 rotation after it, then the velocity and the angular velocity of that frame */
-struct M3 { QW row[3]; };
-
-struct XFRMOVING { QW pos; M3 mat; QW v; QW w; };
+struct MOVINGFRAME { QW pos; ROTATIONROWS rotation; QW velocity; QW angularVelocity; };
 
 /* the words of an EMITV that only OriginateParticles reads: how the directions are spread over rings */
 struct EMITVRINGS {
     u8 unknown_0x0[0x34];
-    s32 cParticlePerRing;
+    s32 perRing;
     u8 unknown_0x38[8];
-    LM lmTilt;
+    LM tilt;
 };
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
-void CalculateEmitvx(int cParticlePerRing, LM *plm, int cParticle, EMITVX *pemitvx);
+void CalculateEmitvx(int perRing, LM *tiltRange, int count, EMITVX *rings);
 
-extern "C" void ChooseEmitoPos(EMITB *pemitb, int iParticle, int cParticle, VECTOR *ppos, VECTOR *pnormal);
+extern "C" void ChooseSpawnPosition(EMITB *record, int index, int count, VECTOR *pos, VECTOR *normal);
 
-void ChooseEmitvVelocityAge(EMITV *pemitv, EMITVX *pemitvx, EMITO *pemito, int iParticle, VECTOR *ppos, VECTOR *pnormal, VECTOR *pv,
-                            float *ptCreated, float *ptDestroy);
+void ChooseEmitvVelocityAge(EMITV *motion, EMITVX *rings, EMITO *start, int index, VECTOR *pos, VECTOR *normal, VECTOR *velocity,
+                            float *birthTime, float *deathTime);
 
-void ConvertEmitoPosVec__FP5EMITOP6VECTORT1(EMITO *pemit, VECTOR *ppos, VECTOR *pvec);
+void ConvertSpawnToAnchorSpace(EMITO *record, VECTOR *pos, VECTOR *velocity);
 
-static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
+static inline ALLOCREQ *Aligned(ALLOCREQ *request)
 {
-    preq->cbAlign = 0x10;
-    return preq;
+    request->cbAlign = 0x10;
+    return request;
 }
 
-static inline void *PvAllocStack(int cb)
+static inline void *PvAllocStack(int size)
 {
-    ALLOCREQ req;
-    req.cb = cb;
-    return PvAllocStackImpl__Fi(Aligned(&req));
+    ALLOCREQ request;
+    request.cb = size;
+    return AllocateBackMemory(Aligned(&request));
 }
 
 /* Allocates the new particles' positions, velocities and times, chooses them, and carries them into the emitter's moving frame. */
-void OriginateParticles(int count, EMITB *pemitb, EMITGEN *pgen)
+void OriginateParticles(int count, EMITB *record, EMITGEN *group)
 {
-    pgen->apos = (VECTOR *)PvAllocStack(count * sizeof(VECTOR));
-    pgen->av = (VECTOR *)PvAllocStack(count * sizeof(VECTOR));
-    pgen->atc = (float *)PvAllocStack(count * sizeof(float));
-    pgen->atd = (float *)PvAllocStack(count * sizeof(float));
-    EMITVRINGS *prings = (EMITVRINGS *)&pemitb->emitv;
+    group->positions = (VECTOR *)PvAllocStack(count * sizeof(VECTOR));
+    group->velocities = (VECTOR *)PvAllocStack(count * sizeof(VECTOR));
+    group->birthTimes = (float *)PvAllocStack(count * sizeof(float));
+    group->deathTimes = (float *)PvAllocStack(count * sizeof(float));
+    EMITVRINGS *spreadWords = (EMITVRINGS *)&record->emitv;
     VECTOR normal;
-    EMITVX emitvx;
-    CalculateEmitvx(prings->cParticlePerRing, &prings->lmTilt, count, &emitvx);
+    EMITVX rings;
+    CalculateEmitvx(spreadWords->perRing, &spreadWords->tilt, count, &rings);
     for (int index = 0; index < count; index++) {
-        ChooseEmitoPos(pemitb, index, count, pgen->apos + index, &normal);
-        ChooseEmitvVelocityAge(&pemitb->emitv, &emitvx, (EMITO *)&pemitb->emitok, index, pgen->apos + index, &normal, pgen->av + index,
-                               pgen->atc + index, pgen->atd + index);
-        XFRMOVING *pxfr = (XFRMOVING *)pemitb->pxfr;
-        if (pxfr != 0) {
-            M3 *pmat = &pxfr->mat;
-            QW *ppos = (QW *)(index * sizeof(QW) + (uptr)pgen->apos);
-            *ppos = VectorAdd(TransformVector(*ppos, pmat->row[0], pmat->row[1], pmat->row[2]), pxfr->pos);
-            QW *pv = (QW *)(index * sizeof(QW) + (uptr)pgen->av);
-            QW offset = VectorSub(*(QW *)(index * sizeof(QW) + (uptr)pgen->apos), pxfr->pos);
-            QW swing = CrossProduct(pxfr->w, offset);
-            *pv = VectorAdd(VectorAdd(TransformVector(*pv, pmat->row[0], pmat->row[1], pmat->row[2]), pxfr->v), swing);
+        ChooseSpawnPosition(record, index, count, group->positions + index, &normal);
+        ChooseEmitvVelocityAge(&record->emitv, &rings, (EMITO *)&record->emitok, index, group->positions + index, &normal, group->velocities + index,
+                               group->birthTimes + index, group->deathTimes + index);
+        MOVINGFRAME *frame = (MOVINGFRAME *)record->pxfr;
+        if (frame != 0) {
+            ROTATIONROWS *rotation = &frame->rotation;
+            QW *pos = (QW *)(index * sizeof(QW) + (uptr)group->positions);
+            *pos = VectorAdd(TransformVector(*pos, rotation->row[0], rotation->row[1], rotation->row[2]), frame->pos);
+            QW *velocity = (QW *)(index * sizeof(QW) + (uptr)group->velocities);
+            QW arm = VectorSub(*(QW *)(index * sizeof(QW) + (uptr)group->positions), frame->pos);
+            QW swing = CrossProduct(frame->angularVelocity, arm);
+            *velocity = VectorAdd(VectorAdd(TransformVector(*velocity, rotation->row[0], rotation->row[1], rotation->row[2]), frame->velocity), swing);
         }
-        if (pgen->fconv != 0)
-            ConvertEmitoPosVec__FP5EMITOP6VECTORT1((EMITO *)pemitb, pgen->apos + index, pgen->av + index);
+        if (group->toWorld != 0)
+            ConvertSpawnToAnchorSpace((EMITO *)record, group->positions + index, group->velocities + index);
     }
 }
 
-/* what an emit block's pinfo points at, for a spline sink: its emitter at 0x8 */
-struct SINKINFO {
-    /* 0x0 */ LO *plo;
-    /* 0x4 */ struct EMITOBJ *pobj;
-    /* 0x8 */ EMITTER *pemitter;
+/* what a record's pinfo points at when its particles fly to an end: the emitter whose record says where they end is at 0x8 */
+struct CURVEENDINFO {
+    /* 0x0 */ LO *reference;
+    /* 0x4 */ struct EMITOBJ *curve;
+    /* 0x8 */ EMITTER *endEmitter;
 };
 
 extern "C" int FFloatsNear__Ffff(float, float, float);
-
 extern "C" void PredictXfTransform(void *, void *, float, MATRIX4 *, MATRIX4 *);
 
 void OriginateParticles(int, EMITB *, EMITGEN *);
@@ -1286,122 +1327,119 @@ static inline QW TransformPointByMatrix(QW point, const MATRIX4 &matrix)
     return TransformPoint(point, matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
 }
 
-/* Originates the particles of an emitter that ends on a spline sink: each one's position and velocity are carried by the sink's
-   transform predicted at the particle's own time, then the velocity is reversed */
-void OriginateSplineSinkParticles(int cparticle, EMITB *pemitb, EMITGEN &genTimes, EMITGEN &gen)
+/* Generates the ends the particles of a group fly to, from the record of the emitter they end at: each one's place and velocity are carried by
+   the transform that emitter is predicted to have when the particle dies, then the velocity is reversed. */
+void OriginateSplineSinkParticles(int count, EMITB *record, EMITGEN &starts, EMITGEN &ends)
 {
-    EMITTER *pemitter = ((SINKINFO *)pemitb->pinfo)->pemitter;
-    LO *ploSaved = pemitter->pemitb->pinfo->plo;
-    if (ploSaved == 0)
-        pemitter->pemitb->pinfo->plo = pemitter->psoParent;
-    gen.fconv = 0;
-    OriginateParticles(cparticle, pemitter->pemitb, &gen);
-    float dtLast = 3.4028235e38f;
-    pemitter->pemitb->pxfr = 0;
-    MATRIX4 matPos;
-    MATRIX4 matVel;
-    MATRIX4 matAcc;
-    MATRIX4 matBase;
-    MATRIX4 matWorld;
-    void *pxf = pemitter->Slot32(&matWorld);
-    matBase = matWorld;
-    for (int i = 0; i < cparticle; i++) {
-        float t = genTimes.atd[i];
-        float dt = t - g_2dded0.t;
-        int emitvk = pemitter->pemitb->emitvk;
-        if (!FFloatsNear__Ffff(dt, dtLast, 0.0001f)) {
-            dtLast = dt;
-            PredictXfTransform(pxf, 0, dt, &matPos, 0);
-            matPos = matPos * matBase;
-            if (emitvk != 3) {
-                PredictXfTransform(pxf, 0, dt, &matVel, &matAcc);
-                matVel = matVel * matWorld;
-                matAcc = matAcc * matWorld;
+    EMITTER *endEmitter = ((CURVEENDINFO *)record->pinfo)->endEmitter;
+    LO *savedReference = endEmitter->pemitb->pinfo->plo;
+    if (savedReference == 0)
+        endEmitter->pemitb->pinfo->plo = endEmitter->psoParent;
+    ends.toWorld = 0;
+    OriginateParticles(count, endEmitter->pemitb, &ends);
+    float lastTimeLeft = 3.4028235e38f;
+    endEmitter->pemitb->pxfr = 0;
+    MATRIX4 posMatrix;
+    MATRIX4 velocityMatrix;
+    MATRIX4 accelerationMatrix;
+    MATRIX4 restMatrix;
+    MATRIX4 localMatrix;
+    void *transform = endEmitter->Slot32(&localMatrix);
+    restMatrix = localMatrix;
+    for (int index = 0; index < count; index++) {
+        float deathTime = starts.deathTimes[index];
+        float timeLeft = deathTime - g_2dded0.t;
+        int motionKind = endEmitter->pemitb->emitvk;
+        if (!FFloatsNear__Ffff(timeLeft, lastTimeLeft, 0.0001f)) {
+            lastTimeLeft = timeLeft;
+            PredictXfTransform(transform, 0, timeLeft, &posMatrix, 0);
+            posMatrix = posMatrix * restMatrix;
+            if (motionKind != MOTION_NONE) {
+                PredictXfTransform(transform, 0, timeLeft, &velocityMatrix, &accelerationMatrix);
+                velocityMatrix = velocityMatrix * localMatrix;
+                accelerationMatrix = accelerationMatrix * localMatrix;
             }
         }
-        *(QW *)&gen.apos[i] = TransformPointByMatrix(*(QW *)&gen.apos[i], matPos);
-        if (emitvk != 3) {
-            const MATRIX3Q *protation = (const MATRIX3Q *)&matVel;
-            *(QW *)&gen.av[i] = TransformVector(*(QW *)&gen.av[i], protation->row[0], protation->row[1], protation->row[2]);
-            if (emitvk != 2) {
+        *(QW *)&ends.positions[index] = TransformPointByMatrix(*(QW *)&ends.positions[index], posMatrix);
+        if (motionKind != MOTION_NONE) {
+            const MATRIX3Q *rotation = (const MATRIX3Q *)&velocityMatrix;
+            *(QW *)&ends.velocities[index] = TransformVector(*(QW *)&ends.velocities[index], rotation->row[0], rotation->row[1], rotation->row[2]);
+            if (motionKind != MOTION_ROTATION_ONLY) {
                 union { QW q; VECTOR v; } pos;
-                pos.q = emitvk == 1 ? *(QW *)&gen.apos[i] : matVel.row[3];
-                *(QW *)&gen.av[i] = VectorAdd(*(QW *)&gen.av[i], TransformPointByMatrix(pos.q, matAcc));
+                pos.q = motionKind == MOTION_OF_POINT ? *(QW *)&ends.positions[index] : velocityMatrix.row[3];
+                *(QW *)&ends.velocities[index] = VectorAdd(*(QW *)&ends.velocities[index], TransformPointByMatrix(pos.q, accelerationMatrix));
             }
         }
-        *(QW *)&gen.av[i] = ScaleVector(*(QW *)&gen.av[i], -1.0f);
+        *(QW *)&ends.velocities[index] = ScaleVector(*(QW *)&ends.velocities[index], -1.0f);
     }
-    pemitter->pemitb->pinfo->plo = ploSaved;
+    endEmitter->pemitb->pinfo->plo = savedReference;
 }
 
-void OriginateParticles(int, EMITB *, EMITGEN *);
-
-void OriginateSplineSinkParticles(int, EMITB *, EMITGEN &, EMITGEN &);
-
-void EmitBlips(EMITB *, EMITG *, int, VECTOR *, VECTOR *, float *, float *, VECTOR *, VECTOR *);
-
-void EmitParticles(int count, EMITB *pemitb, EMITG *pemitg)
+/* Makes `count` effects or particles as the record says, in the groups given or in new ones. */
+void EmitParticles(int count, EMITB *record, EMITG *groups)
 {
     if (count == 0) return;
-    EMITGEN gen;
+    EMITGEN starts;
     char frame[0x10];
-    EMITGEN target;
+    EMITGEN ends;
     CStackFrame_Construct(frame);
-    gen.fconv = 1;
-    OriginateParticles(count, pemitb, &gen);
-    if (pemitb->emitpk == 1) {
-        EmitRips(pemitb, pemitg, count, gen.apos, gen.av, gen.atc, gen.atd);
+    starts.toWorld = 1;
+    OriginateParticles(count, record, &starts);
+    if (record->emitpk == SPAWN_EFFECTS) {
+        EmitRips(record, groups, count, starts.positions, starts.velocities, starts.birthTimes, starts.deathTimes);
     } else {
-        if (pemitb->params.blipmk == 2) {
-            OriginateSplineSinkParticles(count, pemitb, gen, target);
+        if (record->params.blipmk == BLIP_MOTION_CURVE) {
+            OriginateSplineSinkParticles(count, record, starts, ends);
         } else {
-            target.apos = 0;
-            target.av = 0;
+            ends.positions = 0;
+            ends.velocities = 0;
         }
-        EmitBlips(pemitb, pemitg, count, gen.apos, gen.av, gen.atc, gen.atd, target.apos, target.av);
+        EmitBlips(record, groups, count, starts.positions, starts.velocities, starts.birthTimes, starts.deathTimes, ends.positions, ends.velocities);
     }
     CStackFrame_Destructor(frame, 2);
 }
 
-extern "C" void EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO(QW pos, QW vec, int crip, EMITRIP *pemitrip, EMITV *pemitv, EMITBINFO *pemitref, RIPG **ppripg, LO *plo)
+/* Starts `count` effects at a point, about a direction, without a record of the level's: a new one is made from the look and motion given. */
+extern "C" void SpawnEffectsAt(QW pos, QW direction, int count, EMITRIP *look, EMITV *motion, EMITBINFO *references, RIPG **owner, LO *listener)
 {
-    EMITB emitb;
-    EMITG emitg;
-    InitEmitb(&emitb);
-    memset(&emitg, 0, 12);
-    emitb.pos = pos;
-    emitb.vec = vec;
-    emitb.emitv = *pemitv;
-    emitb.pinfo = pemitref;
-    emitg.ppripg = ppripg;
-    emitg.plo = plo;
-    emitb.emitpk = 1;
-    emitb.emitrip = *pemitrip;
-    EmitParticles(crip, &emitb, &emitg);
+    EMITB record;
+    EMITG groups;
+    InitSpawnRecord(&record);
+    memset(&groups, 0, sizeof(EMITG));
+    record.pos = pos;
+    record.vec = direction;
+    record.emitv = *motion;
+    record.pinfo = references;
+    groups.ppripg = owner;
+    groups.plo = listener;
+    record.emitpk = SPAWN_EFFECTS;
+    record.emitrip = *look;
+    EmitParticles(count, &record, &groups);
 }
 
 INCLUDE_ASM(0X15BF38);
 
 extern "C" VECTOR g_2a2dc0;
 
-/* *presult = the unit vector of *pvector, or the fallback when it is shorter than 0.0001 */
-static inline void NormalizeOrFallback_15BF40(QW *presult, QW *pvector, QW fallback)
+/* *result = the unit vector of *source, or the fallback when it is shorter than 0.0001 */
+static inline void NormalizeOrFallback_15BF40(QW *result, QW *source, QW fallback)
 {
-    QW vector = *pvector;
-    QW length = SqrtX(SquaredLength(vector));
-    if (LaneX(length) < 0.0001f)
-        length = fallback;
+    QW vector = *source;
+    QW unit = SqrtX(SquaredLength(vector));
+    if (LaneX(unit) < 0.0001f)
+        unit = fallback;
     else
-        length = ScaleByReciprocalX(vector, length);
-    *presult = length;
+        unit = ScaleByReciprocalX(vector, unit);
+    *result = unit;
 }
 
-extern "C" void SetEmitdvEmitb__FP6EMITDVP5EMITB(EMITDV *pemitdv, EMITB *pemitb)
+/* Fills what changes a velocity over time from a record: acceleration, curl about an axis, damping. */
+extern "C" void FillVelocityStep(EMITDV *velocityStep, EMITB *record)
 {
-    *(QW *)pemitdv->acc = pemitb->emitv.direction;
-    NormalizeOrFallback_15BF40(&pemitdv->axis, &pemitb->emitv.axis, *(QW *)&g_2a2dc0);
-    pemitdv->swCurl = pemitb->emitv.field_0x30;
-    pemitdv->damp = pemitb->emitv.field_0x08;
+    *(QW *)velocityStep->acc = record->emitv.direction;
+    NormalizeOrFallback_15BF40(&velocityStep->axis, &record->emitv.axis, *(QW *)&g_2a2dc0);
+    velocityStep->swCurl = record->emitv.field_0x30;
+    velocityStep->damp = record->emitv.field_0x08;
 }
 
 extern const MATRIX4 RO_002A2D30; /* the identity matrix */
@@ -1415,103 +1453,104 @@ extern "C" MATRIX4 c15BFD8__ml__FRC7MATRIX4G8VU_FLOAT(const MATRIX4 &matrix, Vec
 
 /* the last frame's length of a clock */
 // steer-ok: retail computes the address of g_2dded0.dt again at each use; reading the field directly scores 28
-static inline const f32 &StepSeconds(const CLOCK *pclock)
+static inline const f32 &StepSeconds(const CLOCK *clock)
 {
-    return pclock->dt;
+    return clock->dt;
 }
 
 /* The transform a particle's velocity goes through in one frame: its curl about the axis plus damping and acceleration over the step. */
-extern "C" MATRIX4 CalculateEmitdvMatrix(EMITDV *pemitdv) return result
+extern "C" MATRIX4 BuildVelocityStepMatrix(EMITDV *velocityStep) return result
 {
     MATRIX4 damp = RO_002A2D30;
-    float swCurl = pemitdv->swCurl;
-    float damping = pemitdv->damp;
+    float curlRate = velocityStep->swCurl;
+    float damping = velocityStep->damp;
     damp.mat[0][0] = damping;
     damp.mat[1][1] = damping;
     damp.mat[2][2] = damping;
-    damp.mat[3][0] = pemitdv->acc[0];
-    damp.mat[3][1] = pemitdv->acc[1];
-    damp.mat[3][2] = pemitdv->acc[2];
+    damp.mat[3][0] = velocityStep->acc[0];
+    damp.mat[3][1] = velocityStep->acc[1];
+    damp.mat[3][2] = velocityStep->acc[2];
     MATRIX4 rotate = RO_002A2D30;
-    MATRIX4 *protate = &rotate;
-    if (swCurl != 0.0f) {
-        MATRIX3Q curl = LoadRotateMatrixRad(pemitdv->axis, swCurl * StepSeconds(&g_2dded0));
-        protate->row[0] = curl.row[0];
-        protate->row[1] = curl.row[1];
-        protate->row[2] = curl.row[2];
+    MATRIX4 *rotation = &rotate;
+    if (curlRate != 0.0f) {
+        MATRIX3Q curlRotation = LoadRotateMatrixRad(velocityStep->axis, curlRate * StepSeconds(&g_2dded0));
+        rotation->row[0] = curlRotation.row[0];
+        rotation->row[1] = curlRotation.row[1];
+        rotation->row[2] = curlRotation.row[2];
     }
     MATRIX4 scaled;
     scaled = c15BFD8__ml__FRC7MATRIX4G8VU_FLOAT(c15BFD8__ml__FRC7MATRIX4T0(rotate, damp), VectorHolderLoadWord((const u32 *)&StepSeconds(&g_2dded0)));
-    for (int i = 0; i < 4; i++)
-        result.row[i] = VectorAdd(protate->row[i], scaled.row[i]);
+    for (int index = 0; index < 4; index++)
+        result.row[index] = VectorAdd(rotation->row[index], scaled.row[index]);
 }
 
-void ExplodeExpl(EXPL *pexpl)
+/* Sends an explosion an empty message. */
+void SendEmptyMessage(EXPL *target)
 {
-    EXPLSO explso;
-    memset(&explso, 0, sizeof(explso));
-    pexpl->ExplodeExplso(&explso);
+    EXPLSO message;
+    memset(&message, 0, sizeof(message));
+    target->ExplodeExplso(&message);
 }
 
-extern "C" void ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff(EXPL *pexpl, unsigned grfexpl, ALO *palo, QW vec, QW pos,
-                                                               float g, float uPercent)
+/* Sends an explosion a message with the words `given` says. */
+extern "C" void SendTwoVectorMessage(EXPL *target, unsigned given, ALO *reference, QW direction, QW pos,
+                                                               float scale, float percent)
 {
-    EXPLSO explso;
-    explso.grfexpl = grfexpl;
-    explso.palo = palo;
-    explso.g = g;
-    explso.uPercent = uPercent;
-    explso.vec = vec;
-    explso.pos = pos;
-    pexpl->ExplodeExplso(&explso);
+    EXPLSO message;
+    message.grfexpl = given;
+    message.palo = reference;
+    message.g = scale;
+    message.uPercent = percent;
+    message.vec = direction;
+    message.pos = pos;
+    target->ExplodeExplso(&message);
 }
 
 extern "C" {
+/* An EXPL does nothing when it is sent a message; its subclasses do. */
 void ExplodeExplExplso(void) {
-
 }
 }
 
-// class 31 (expl.h): an EXPL holding a list of explosions, which LoadExplgFromBrx loads and CloneExplg clones
+// class 31 (expl.h): an EXPL holding a list of explosions, which LoadGroupMembers loads and CopyGroupMembers clones
 struct EXPLG : EXPL {
-    /* 0xE0 */ s32 cexpl;   /* LoadExplgFromBrx, CloneExplg: how many of the objects it keeps */
-    /* 0xE4 */ LO **apexpl; /* LoadExplgFromBrx, CloneExplg: the objects themselves (EXPLs, cloned with the group) */
+    /* 0xE0 */ s32 cexpl;   /* LoadGroupMembers, CopyGroupMembers: how many of the objects it keeps */
+    /* 0xE4 */ LO **apexpl; /* LoadGroupMembers, CopyGroupMembers: the objects themselves (EXPLs, cloned with the group) */
 };
 
 extern "C" void LoadXfmFromBrx(EXPLG *, void *);
-
 extern "C" PLOARRAY *InitPloarray(PLOARRAY *);
-
 extern "C" void LoadPloarrayFromBrx(EXPLG *, void *, PLOARRAY *);
-
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
-
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" int FIsBasicDerivedFrom(LO *, int);
 
-void LoadExplgFromBrx(EXPLG *pexplg, void *pbis) __asm__("LoadExplgFromBrx");
+void LoadGroupMembers(EXPLG *pexplg, void *pbis) __asm__("LoadGroupMembers");
 
-void LoadExplgFromBrx(EXPLG *pexplg, void *pbis)
+#define LO_FLAG_IN_GROUP 0x200000000000000UL
+
+/* Reads a group from the level file and keeps the explosions among its objects; the others are taken out of the world. */
+void LoadGroupMembers(EXPLG *group, void *stream)
 {
     char frame[16];
-    PLOARRAY ploarray;
-    ALLOCREQ req;
-    LoadXfmFromBrx(pexplg, pbis);
+    PLOARRAY objects;
+    ALLOCREQ requestStorage;
+    LoadXfmFromBrx(group, stream);
     CStackFrame_Construct(frame);
-    InitPloarray(&ploarray);
-    LoadPloarrayFromBrx(pexplg, pbis, &ploarray);
-    ALLOCREQ *preq = &req;
-    preq->cb = ploarray.cplo * sizeof(LO *);
-    preq->cbAlign = 0x10;
-    pexplg->apexpl = (LO **)PvAllocSwClearImpl__Fi(preq);
-    for (int iplo = 0; iplo < ploarray.cplo; iplo++) {
-        LO *plo = ploarray.aplo[iplo];
-        plo->grfo |= 0x200000000000000UL;
-        if (FIsBasicDerivedFrom(plo, 0x1E) == 0) {
-            plo->Remove();
+    InitPloarray(&objects);
+    LoadPloarrayFromBrx(group, stream, &objects);
+    ALLOCREQ *request = &requestStorage;
+    request->cb = objects.cplo * sizeof(LO *);
+    request->cbAlign = 0x10;
+    group->apexpl = (LO **)AllocateZeroedFrontMemory(request);
+    for (int index = 0; index < objects.cplo; index++) {
+        LO *object = objects.aplo[index];
+        object->grfo |= LO_FLAG_IN_GROUP;
+        if (FIsBasicDerivedFrom(object, CLASS_ID_EXPL) == 0) {
+            object->Remove();
         } else {
-            int count = pexplg->cexpl;
-            pexplg->apexpl[count] = plo;
-            pexplg->cexpl = count + 1;
+            int count = group->cexpl;
+            group->apexpl[count] = object;
+            group->cexpl = count + 1;
         }
     }
     CStackFrame_Destructor(frame, 2);
@@ -1525,22 +1564,21 @@ s32 func_0015C310(EMITTER *emitter, EMITB **out) {
 }
 
 extern "C" void CloneXfm(EXPLG *, EXPLG *);
-
 extern "C" void *PvAllocSwCopyImpl__FiPv_15C320(ALLOCREQ *, void *);
-
 extern "C" LO *PloCloneLo(LO *, void *);
 
-extern "C" void CloneExplg(EXPLG *pexplg, EXPLG *pexplgBase)
+/* A copy of a group gets copies of its members. */
+extern "C" void CopyGroupMembers(EXPLG *group, EXPLG *source)
 {
-    int iexpl = 0;
-    CloneXfm(pexplg, pexplgBase);
-    ALLOCREQ req;
-    req.cb = pexplg->cexpl << 2;
-    req.cbAlign = 0x10;
-    pexplg->apexpl = (LO **)PvAllocSwCopyImpl__FiPv_15C320(&req, pexplg->apexpl);
-    while (iexpl < pexplg->cexpl) {
-        pexplg->apexpl[iexpl] = PloCloneLo(pexplg->apexpl[iexpl], pexplg->psoParent);
-        iexpl++;
+    int index = 0;
+    CloneXfm(group, source);
+    ALLOCREQ request;
+    request.cb = group->cexpl * sizeof(LO *);
+    request.cbAlign = 0x10;
+    group->apexpl = (LO **)PvAllocSwCopyImpl__FiPv_15C320(&request, group->apexpl);
+    while (index < group->cexpl) {
+        group->apexpl[index] = PloCloneLo(group->apexpl[index], group->psoParent);
+        index++;
     }
 }
 
@@ -1556,80 +1594,84 @@ extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 
 MATRIX4 operator *(const MATRIX4 &, const MATRIX4 &);
 
-static inline void ClearVector(VECTOR *pvector)
+static inline void ClearVector(VECTOR *vector)
 {
-    pvector->x = pvector->y = pvector->z = 0.0f;
+    vector->x = vector->y = vector->z = 0.0f;
 }
 
-extern "C" void ExplodeExplgExplso(EXPLG *pexplg, EXPLSO *pexplso)
+/* Passes a message on to every member, each with the frame it has relative to the group (within the frame of the message, if it has one). */
+extern "C" void BroadcastMessageToMembers(EXPLG *group, EXPLSO *message)
 {
-    EXPLSO local = *pexplso;
-    XFR xfr;
-    MATRIX4 rel;
-    u32 flags = local.grfexpl;
-    local.grfexpl = flags | 0x40;
-    local.pxfr = &xfr;
-    if ((local.grfexpl & 1) == 0) {
-        local.grfexpl = flags | 0x41;
-        local.palo = (ALO *)pexplg;
+    EXPLSO passed = *message;
+    XFR memberFrame;
+    MATRIX4 relative;
+    u32 given = passed.grfexpl;
+    passed.grfexpl = given | MESSAGE_FRAME;
+    passed.pxfr = &memberFrame;
+    if ((passed.grfexpl & MESSAGE_OBJECT) == 0) {
+        passed.grfexpl = given | (MESSAGE_FRAME | MESSAGE_OBJECT);
+        passed.palo = (ALO *)group;
     }
-    for (int index = 0; index < pexplg->cexpl; index++) {
-        EXPL *pexpl = (EXPL *)pexplg->apexpl[index];
-        rel = InvertMatrix4Affine(&pexplg->matLocal) * pexpl->matLocal;
-        QW row0 = rel.row[0];
-        QW row3 = rel.row[3];
-        QW *prow = rel.row;
-        if (pexplso->grfexpl & 0x40) {
-            XFR *pxfr = pexplso->pxfr;
-            MATRIX3Q *pmat = &pxfr->mat;
-            xfr.mat = TransformRows3(*(MATRIX3Q *)prow, *pmat);
-            xfr.pos = VectorAdd(pxfr->pos, TransformVectorRowsFirst(row3, pmat->row[0], pmat->row[1], pmat->row[2]));
-            xfr.v = pxfr->v;
-            xfr.w = pxfr->w;
+    for (int index = 0; index < group->cexpl; index++) {
+        EXPL *member = (EXPL *)group->apexpl[index];
+        relative = InvertMatrix4Affine(&group->matLocal) * member->matLocal;
+        QW row0 = relative.row[0];
+        QW row3 = relative.row[3];
+        QW *rows = relative.row;
+        if (message->grfexpl & MESSAGE_FRAME) {
+            XFR *frame = message->pxfr;
+            MATRIX3Q *rotation = &frame->mat;
+            memberFrame.mat = TransformRows3(*(MATRIX3Q *)rows, *rotation);
+            memberFrame.pos = VectorAdd(frame->pos, TransformVectorRowsFirst(row3, rotation->row[0], rotation->row[1], rotation->row[2]));
+            memberFrame.v = frame->v;
+            memberFrame.w = frame->w;
         } else {
-            xfr.mat.row[0] = row0;
-            xfr.mat.row[1] = prow[1];
-            xfr.mat.row[2] = prow[2];
-            xfr.pos = row3;
-            ClearVector(&xfr.vVector);
-            ClearVector(&xfr.wVector);
+            memberFrame.mat.row[0] = row0;
+            memberFrame.mat.row[1] = rows[1];
+            memberFrame.mat.row[2] = rows[2];
+            memberFrame.pos = row3;
+            ClearVector(&memberFrame.vVector);
+            ClearVector(&memberFrame.wVector);
         }
-        pexpl->ExplodeExplso(&local);
+        member->ExplodeExplso(&passed);
     }
 }
 
 extern "C" void UnsubscribeLoObject_15C5C8(void *object, void *owner);
 
-extern "C" void HandleExplsMessage(EXPLS *pexpls, s32 msgid, void *pv) {
-    if (msgid == 1) {
-        if (pv == pexpls->pripg) {
-            UnsubscribeLoObject_15C5C8(pv, pexpls);
-            pexpls->pripg = 0;
-        } else if (pv == pexpls->pblipg) {
-            UnsubscribeLoObject_15C5C8(pv, pexpls);
-            pexpls->pblipg = 0;
+/* Forgets a group of effects or particles that ended. */
+extern "C" void HandleExplsMessage(EXPLS *spawner, s32 message, void *sender) {
+    if (message == MESSAGE_OBJECT_REMOVED) {
+        if (sender == spawner->pripg) {
+            UnsubscribeLoObject_15C5C8(sender, spawner);
+            spawner->pripg = 0;
+        } else if (sender == spawner->pblipg) {
+            UnsubscribeLoObject_15C5C8(sender, spawner);
+            spawner->pblipg = 0;
         }
     }
 }
 
-extern "C" void ExplodeExplsExplso(EXPLS *pexpls, EXPLSO *pexplso)
+extern "C" void ExplodeExplsExplso(EXPLS *spawner, EXPLSO *message)
 {
-    pexpls->FireExplso(pexplso);
+    spawner->FireExplso(message);
 }
 
 extern "C" {
+/* an EXPLS: the parameters of the sound it makes, once it has them */
 typedef struct PSFX {
     u8 unknown_0x0[0xF0];
-    s32 field_0xF0;
+    s32 soundParams;
 } PSFX;
 
-s32 NewSfx__FPP3SFX(); /* extern */
+s32 NewSfx__FPP3SFX();
 
-s32 PsfxEnsureExpls(PSFX *psfx) {
-    if (psfx->field_0xF0 == 0) {
-        psfx->field_0xF0 = NewSfx__FPP3SFX();
+/* The sound parameters of an EXPLS, made when it has none. */
+s32 GetOrCreateSoundParams(PSFX *spawner) {
+    if (spawner->soundParams == 0) {
+        spawner->soundParams = NewSfx__FPP3SFX();
     }
-    return psfx->field_0xF0;
+    return spawner->soundParams;
 }
 }
 
@@ -1637,129 +1679,124 @@ struct LM_15C690 { float gMin; float gMax; };
 
 VU_VECTOR operator*(VU_FLOAT vuf, VU_VECTOR vuv);
 
-float GLimitLm(LM_15C690 *plm, float g);
+float GLimitLm(LM_15C690 *range, float value);
 
 extern "C" float GRandInRange(float gLow, float gHigh);
-
 extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *pvector, VU_VECTOR vuv);
-
 extern "C" QW ConvertAloPos(void *paloFrom, void *paloTo, QW pos);
 
 struct AMB;
 
-extern LM_15C690 D_002BDEC0;
+extern LM_15C690 D_002BDEC0; /* the limits of what a message's scale does to the speed */
 
 extern "C" AMB *NewEmitter(int sfx);
-
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
-
 extern "C" void SetAmbPos(AMB *pamb, QW pos);
-
 extern "C" void SetAmbRange(AMB *pamb, float lmMin, float lmMax);
-
 extern "C" void SetAmbVolume(AMB *pamb, float uVolume);
-
 extern "C" void SetAmbPitch(AMB *pamb, float uPitch);
 
 #ifdef __mips__
-static inline float GMax(float a, float b) { return a >? b; }
+static inline float GMax(float first, float second) { return first >? second; }
 #else
-static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GCC 2.95 has no >? on clang */
+static inline float GMax(float first, float second) { return first > second ? first : second; } /* host: GCC 2.95 has no >? on clang */
 #endif
 
-void FireExplsExplso(EXPLS *pexpls, EXPLSO *pexplso)
+/* Spawns what the EXPLS's record says, with the words a message gives in place of the record's: how many, the object, the direction, the place or
+   frame, the scale. Then makes its sound in the middle of where they started. */
+void FireExplsExplso(EXPLS *spawner, EXPLSO *message)
 {
-    EMITBINFO emito = *pexpls->pemitb->pinfo;
-    EMITB emitb = *pexpls->pemitb;
-    EMITG emitg;
-    EMITG *pemitg;
+    EMITBINFO references = *spawner->pemitb->pinfo;
+    EMITB record = *spawner->pemitb;
+    EMITG ownGroups;
+    EMITG *groups;
     VU_SCALE pos;
     VU_SCALE half;
-    emitb.pinfo = &emito;
-    int cparticle;
-    if (pexplso->grfexpl & 0x80)
-        cparticle = pexplso->cparticle;
+    record.pinfo = &references;
+    int count;
+    if (message->grfexpl & MESSAGE_COUNT)
+        count = message->cparticle;
     else
-        cparticle = (int)GRandInRange(pexpls->lmcParticle.gMin, pexpls->lmcParticle.gMax);
-    if (pexplso->grfexpl & 1)
-        emito.plo = pexplso->palo;
-    if (pexplso->grfexpl & 2)
-        emitb.vec = pexplso->vec;
-    if (pexplso->grfexpl & 4) {
-        emitb.pos = pexplso->pos;
-        emitb.emitok = 0;
-    } else if (pexplso->grfexpl & 0x40) {
-        emitb.pxfr = pexplso->pxfr;
+        count = (int)GRandInRange(spawner->lmcParticle.gMin, spawner->lmcParticle.gMax);
+    if (message->grfexpl & MESSAGE_OBJECT)
+        references.plo = message->palo;
+    if (message->grfexpl & MESSAGE_DIRECTION)
+        record.vec = message->vec;
+    if (message->grfexpl & MESSAGE_POINT) {
+        record.pos = message->pos;
+        record.emitok = START_AT_POINT;
+    } else if (message->grfexpl & MESSAGE_FRAME) {
+        record.pxfr = message->pxfr;
     }
-    if ((pexplso->grfexpl & 8) && emitb.emitpk == 0) {
-        float g;
-        if (pexplso->g == 0.0f)
-            g = pexplso->uPercent * 0.01f;
+    if ((message->grfexpl & MESSAGE_SCALE) && record.emitpk == SPAWN_PARTICLES) {
+        float scale;
+        if (message->g == 0.0f)
+            scale = message->uPercent * 0.01f;
         else
-            g = pexplso->g;
-        if (g < 1.0f)
-            cparticle = (int)(cparticle * g);
+            scale = message->g;
+        if (scale < 1.0f)
+            count = (int)(count * scale);
         else
-            cparticle = (int)(cparticle / g);
-        int cparticleMin = (int)pexpls->lmcParticle.gMax / 2;
-        if (cparticleMin >= cparticle)
-            cparticle = cparticleMin;
-        float gSpeed = GLimitLm(&D_002BDEC0, g);
-        emitb.lmSpeed.gMin = emitb.lmSpeed.gMin * gSpeed;
-        emitb.lmSpeed.gMax = emitb.lmSpeed.gMax * gSpeed;
-        g = GMax(0.5f, g);
-        __as__6VECTORG9VU_VECTOR(&emitb.params.vecScale, VU_FLOAT(g) * VU_VECTOR(emitb.params.vecScale));
+            count = (int)(count / scale);
+        int least = (int)spawner->lmcParticle.gMax / 2;
+        if (least >= count)
+            count = least;
+        float speedScale = GLimitLm(&D_002BDEC0, scale);
+        record.lmSpeed.gMin = record.lmSpeed.gMin * speedScale;
+        record.lmSpeed.gMax = record.lmSpeed.gMax * speedScale;
+        scale = GMax(0.5f, scale);
+        __as__6VECTORG9VU_VECTOR(&record.params.vecScale, VU_FLOAT(scale) * VU_VECTOR(record.params.vecScale));
     }
-    if (emitb.emitpk == 1) {
-        if (pexplso->grfexpl & 0x10)
-            emitb.params.gMax = emitb.params.gMin = pexplso->g;
-        if (pexplso->grfexpl & 0x20)
-            emitb.pinfo->field_0x10 = pexplso->field_0x30;
+    if (record.emitpk == SPAWN_EFFECTS) {
+        if (message->grfexpl & MESSAGE_EFFECT_SCALE)
+            record.params.gMax = record.params.gMin = message->g;
+        if (message->grfexpl & MESSAGE_TARGET)
+            record.pinfo->field_0x10 = message->field_0x30;
     }
-    if (pexpls->fEmitg) {
-        emitg.ppblipg = &pexpls->pblipg;
-        emitg.ppripg = &pexpls->pripg;
-        emitg.plo = pexpls;
-        pemitg = &emitg;
+    if (spawner->fEmitg) {
+        ownGroups.ppblipg = &spawner->pblipg;
+        ownGroups.ppripg = &spawner->pripg;
+        ownGroups.plo = spawner;
+        groups = &ownGroups;
     } else {
-        pemitg = 0;
+        groups = 0;
     }
-    if (emito.plo == 0 && emitb.emitok != 2 && !(pexplso->grfexpl & 0x48))
-        emito.plo = pexpls;
-    EmitParticles(cparticle, &emitb, pemitg);
-    if (pexpls->pambdesc) {
-        switch (emitb.emitok) {
-        case 0:
-            pos.q = emitb.pos;
+    if (references.plo == 0 && record.emitok != START_ON_CURVE && !(message->grfexpl & (MESSAGE_FRAME | MESSAGE_SCALE)))
+        references.plo = spawner;
+    EmitParticles(count, &record, groups);
+    if (spawner->pambdesc) {
+        switch (record.emitok) {
+        case START_AT_POINT:
+            pos.q = record.pos;
             break;
-        case 1:
+        case START_IN_BOX:
             half.q = VectorFromFloat(0.5f);
             {
-                QW *apos = emitb.apos;
-                QW posB = apos[1];
-                QW posA = apos[0];
-                pos.q = BlendX(half.q, posA, half.q, posB);
+                QW *corners = record.apos;
+                QW high = corners[1];
+                QW low = corners[0];
+                pos.q = BlendX(half.q, low, half.q, high);
             }
             break;
-        case 2:
-            pos.q = *emitb.pinfo->pobj->ppos;
+        case START_ON_CURVE:
+            pos.q = *record.pinfo->pobj->ppos;
             break;
-        case 3:
-            pos.q = emitb.apos[2];
+        case START_ON_MESH:
+            pos.q = record.apos[2];
             break;
         }
-        XFR *pxfr = emitb.pxfr;
-        if (pxfr) {
-            MATRIX3Q *pmat = &pxfr->mat;
-            pos.q = VectorAdd(TransformVector(pos.q, pmat->row[0], pmat->row[1], pmat->row[2]), pxfr->pos);
+        XFR *frame = record.pxfr;
+        if (frame) {
+            MATRIX3Q *rotation = &frame->mat;
+            pos.q = VectorAdd(TransformVector(pos.q, rotation->row[0], rotation->row[1], rotation->row[2]), frame->pos);
         }
-        pos.q = ConvertAloPos(emito.plo, 0, pos.q);
-        AMB *pamb = NewEmitter(pexpls->pambdesc->sfx);
-        SetEmitterUnpositioned(pamb, 0);
-        SetAmbPos(pamb, pos.q);
-        SetAmbRange(pamb, pexpls->pambdesc->lmRange.gMin, pexpls->pambdesc->lmRange.gMax);
-        SetAmbVolume(pamb, pexpls->pambdesc->uVolume);
-        SetAmbPitch(pamb, pexpls->pambdesc->uPitch);
+        pos.q = ConvertAloPos(references.plo, 0, pos.q);
+        AMB *sound = NewEmitter(spawner->pambdesc->sfx);
+        SetEmitterUnpositioned(sound, 0);
+        SetAmbPos(sound, pos.q);
+        SetAmbRange(sound, spawner->pambdesc->lmRange.gMin, spawner->pambdesc->lmRange.gMax);
+        SetAmbVolume(sound, spawner->pambdesc->uVolume);
+        SetAmbPitch(sound, spawner->pambdesc->uPitch);
     }
 }
 
@@ -1775,11 +1812,11 @@ extern char B_004520A8[], B_004520D0[], B_004520F8[], B_00452120[], B_00452148[]
 void *CreateSlotheapSwAlign(void *, int, int, int);
 }
 // data-ok: .bss in retail (zero), filled by this file's static initializer below
-EXPLA_15CAD8 B_002DE5B0 = {0, -1, {g_2a2dd0}, g_2a2da0_15CAD8};
+STARTDEFAULTS B_002DE5B0 = {0, -1, {g_2a2dd0}, g_2a2da0_15CAD8};
 // data-ok: .bss in retail (zero), filled by this file's static initializer below
-EXPLB_15CAD8 B_002DE5F0 = {{750.0f, 750.0f, -1.0f, 1.0f}, {0.0f, 0.0f, -1500.0f, 0.0f}, g_2a2dc0, 0.0f, 200, 1.0f, 1.0f, 0, 0, {1.0f, 0.0f, -1.0f, 0.0f}};
+MOTIONDEFAULTS B_002DE5F0 = {{750.0f, 750.0f, -1.0f, 1.0f}, {0.0f, 0.0f, -1500.0f, 0.0f}, g_2a2dc0, 0.0f, 200, 1.0f, 1.0f, 0, 0, {1.0f, 0.0f, -1.0f, 0.0f}};
 // The counted static objects of the slot heaps' header: the first file to run creates each heap.
-#define SLOTHEAP_INIT(cls, count, heap, cb, c) struct cls { cls() { if (++count == 1) CreateSlotheapSwAlign(heap, cb, c, 0x10); } }; static cls s_##cls;
+#define SLOTHEAP_INIT(owner, useCount, heap, slotSize, slots) struct owner { owner() { if (++useCount == 1) CreateSlotheapSwAlign(heap, slotSize, slots, 0x10); } }; static owner s_##owner;
 SLOTHEAP_INIT(SLOTHEAP_INIT_A8, B_002DD2E0, B_004520A8, PAIR_SIZE, 0x2000)
 SLOTHEAP_INIT(SLOTHEAP_INIT_D0, B_002DD2E4, B_004520D0, VARB_SIZE, 0x800)
 SLOTHEAP_INIT(SLOTHEAP_INIT_F8, B_002DD2E8, B_004520F8, FRAME_SIZE, 0x200)

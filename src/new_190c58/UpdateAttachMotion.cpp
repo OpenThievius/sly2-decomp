@@ -35,9 +35,9 @@ struct XMG;
 extern "C" {
 QW PosLoWorld(LO *plo);
 void Member_GetPosNearJt(s32 imember, JT *pjt, f32 *pvalue, VECTORMEM *ppos, f32 *prad);
-QW PosSmooth(QW pos, QW posGoal, float dt, SMP *psmp, VECTORMEM *pvel);
+QW ApproachPointWithRamp(QW pos, QW posGoal, float dt, SMP *psmp, VECTORMEM *pvel);
 int FIsBasicDerivedFrom(void *pbasic, int cid);
-QW SetVectorCylind__FP6VECTORfff(float rad, float sRadius, float z);
+QW ComputePolarOffset(float rad, float sRadius, float z);
 float SMinCrv(CRV *pcrv);
 float SMaxCrv(CRV *pcrv);
 float UMinCrv(CRV *pcrv);
@@ -139,7 +139,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         smp.svFast = svMax;
         smp.svSlow = 0.0f;
         VECTORMEM vel;
-        PosSmooth(posWorld, posGoal, g_2dded0.dt, &smp, &vel);
+        ApproachPointWithRamp(posWorld, posGoal, g_2dded0.dt, &smp, &vel);
         float svSlide;
         QW velSlide;
         if (FIsBasicDerivedFrom(pattach->ptarget, 0x26)) {
@@ -148,8 +148,8 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         } else {
             VECTORMEM dirSlide;
             VECTORMEM dirStick;
-            dirSlide = SetVectorCylind__FP6VECTORfff(pattach->pjt->field_0x1040 == 1 ? radGoal - 1.5707964f : radGoal + 1.5707964f, 1.0f, 0.0f);
-            dirStick = SetVectorCylind__FP6VECTORfff(pjoy->radStick, 1.0f, 0.0f);
+            dirSlide = ComputePolarOffset(pattach->pjt->field_0x1040 == 1 ? radGoal - 1.5707964f : radGoal + 1.5707964f, 1.0f, 0.0f);
+            dirStick = ComputePolarOffset(pjoy->radStick, 1.0f, 0.0f);
             float uSlide = GLimit(D_002BF5BC * LaneXMoved(DotProduct(dirSlide, dirStick)), -1.0f, 1.0f);
             uSlide *= pjoy->uStick;
             if (Absolute(uSlide) < 0.2f)
@@ -253,7 +253,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         float radCrv = atan2f(dirCrv.ag[1], dirCrv.ag[0]);
         VECTORMEM dirSide;
         VECTORMEM dirStick;
-        dirStick = SetVectorCylind__FP6VECTORfff(pjoy->radStick, 1.0f, 0.0f);
+        dirStick = ComputePolarOffset(pjoy->radStick, 1.0f, 0.0f);
         CRV *pcrvSide = FIELD(CRV *, pcrv, 0x1C8);
         if (pcrvSide == 0)
             dirSide = dirCrv;

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "alloc.h"
 #include "bis.h"
-struct ACOBJ { virtual void LoadFromBrx(CBinaryInputStream *pbis); };
+struct ACOBJ { virtual void LoadFromBrx(BufferedStream *pbis); };
 struct ENTRY {
     unsigned id : 20;
     unsigned value : 10;
@@ -26,56 +26,56 @@ struct ASEG {
 };
 extern "C" {
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 ACOBJ *PacrNew(int);
 ACOBJ *PacpNew__F4ACVK(int);
-void LoadAsegEventsFromBrx(void *, CBinaryInputStream *, int, int *, void *);
-void LoadOptionsFromBrx__FPvP18CBinaryInputStream(void *, CBinaryInputStream *);
-void CAseg_LoadFromBrx(ASEG *aseg, CBinaryInputStream *pbis) {
+void LoadAsegEventsFromBrx(void *, BufferedStream *, int, int *, void *);
+void LoadOptionsFromBrx__FPvP14BufferedStream(void *, BufferedStream *);
+void CAseg_LoadFromBrx(ASEG *aseg, BufferedStream *pbis) {
     ALLOCREQ request;
     int index = 0;
-    aseg->duration = pbis->F32Read();
-    aseg->entryCount = pbis->S16Read();
+    aseg->duration = pbis->ReadFloat();
+    aseg->entryCount = pbis->ReadS16();
     request.cb = aseg->entryCount * 8;
     request.cbAlign = 0x10;
     aseg->entries = (ENTRY *)PvAllocSwImpl__Fi(&request);
     for (; index < aseg->entryCount; index++) {
         ENTRY *entry = &aseg->entries[index];
-        entry->id = pbis->S32Read();
-        entry->value = pbis->S16Read();
-        int id = pbis->S8Read();
+        entry->id = pbis->ReadS32();
+        entry->value = pbis->ReadS16();
+        int id = pbis->ReadS8();
         if (id != -1) {
             ACOBJ *object = PacrNew(id);
             entry->object = object;
             object->LoadFromBrx(pbis);
             entry->kind = 0;
         }
-        id = pbis->S8Read();
+        id = pbis->ReadS8();
         if (id != -1) {
             ACOBJ *object = PacpNew__F4ACVK(id);
             entry->object = object;
             object->LoadFromBrx(pbis);
             entry->kind = 1;
         }
-        entry->flag = pbis->U8Read() != 0;
+        entry->flag = pbis->ReadU8() != 0;
     }
     index = 0;
-    int count = pbis->U8Read();
+    int count = pbis->ReadU8();
     aseg->recordCount = count;
     request.cb = count * 0xC;
     request.cbAlign = 0x10;
-    aseg->records = (RECORD *)PvAllocSwClearImpl__Fi(&request);
+    aseg->records = (RECORD *)AllocateZeroedFrontMemory(&request);
     for (; index < aseg->recordCount; index++) {
         RECORD *record = &aseg->records[index];
-        record->field0 = pbis->U8Read();
-        record->field4 = pbis->S32Read();
-        ACOBJ *object = PacpNew__F4ACVK(pbis->S8Read());
+        record->field0 = pbis->ReadU8();
+        record->field4 = pbis->ReadS32();
+        ACOBJ *object = PacpNew__F4ACVK(pbis->ReadS8());
         record->object = object;
         object->LoadFromBrx(pbis);
     }
     LoadAsegEventsFromBrx(aseg, pbis, 0, &aseg->eventsA.count, &aseg->eventsA.array);
     LoadAsegEventsFromBrx(aseg, pbis, 1, &aseg->eventsB.count, &aseg->eventsB.array);
     LoadAsegEventsFromBrx(aseg, pbis, 0, &aseg->eventsC.count, &aseg->eventsC.array);
-    LoadOptionsFromBrx__FPvP18CBinaryInputStream(aseg, pbis);
+    LoadOptionsFromBrx__FPvP14BufferedStream(aseg, pbis);
 }
 }

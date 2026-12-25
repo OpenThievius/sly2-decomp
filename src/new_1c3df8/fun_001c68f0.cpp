@@ -6,7 +6,7 @@
 
 extern "C" {
 float GRandInRange(float, float);
-RIP *PripNewRipg(SW *, int, RIPG *);
+RIP *CreateEffect(SW *, int, RIPG *);
 QW PosLoWorld(DPRIZE *);
 ROWS3 *PmatLoWorld(DPRIZE *);
 void SetDprizeDprizes(DPRIZE *, int);
@@ -30,7 +30,7 @@ void func_001C68F0(DPRIZECHARM *pcharm, int dprizes)
             dprizes = pcharm->dprizes;
             break;
         }
-        RIPHUDSPOT *prip = (RIPHUDSPOT *)PripNewRipg(&B_003DD490, 9, 0);
+        RIPHUDSPOT *prip = (RIPHUDSPOT *)CreateEffect(&B_003DD490, 9, 0);
         if (prip) {
             const RIPVTENTRY *pentry = &prip->pvtrip->slot1;
             prip->pdprizeTarget = pcharm;

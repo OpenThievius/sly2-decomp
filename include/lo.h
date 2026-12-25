@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* BASIC and LO, the roots of the game's object classes (docs/ROADMAP.md "Next", item 1).
+/* BASIC and LO, the roots of the game's object classes.
 
    Retail's class table (0x2BAAE8, config/recovered/class_diff.tsv) gives each class its parent, size and vtable: class 0
    (0x10 bytes) is the root, class 2 (0x50 bytes, 48 slots) is LO. g++ 2.95 puts the vtable pointer after the own fields of
@@ -28,7 +28,7 @@ struct RO;
 struct SCOPE;
 #include "grfentry.h"
 struct CFrame;
-class CBinaryInputStream;
+class BufferedStream;
 
 /* Off MIPS a virtual that no host class overrides still needs a body, or the class's vtable cannot be emitted: it traps (an unimplemented slot is a
    crash with the function's name in the backtrace, not a link error). The MIPS build declares them as before. */
@@ -49,7 +49,7 @@ struct BASIC {
     virtual void Slot2() SLY2_HOST_TRAP               /*  2: func_00132B08 */
     virtual void HandleSpliceEvent(int event, int argument0, int argument1, sptr argument2, sptr argument3) SLY2_HOST_TRAP /*  3: HandleLoSpliceEvent (LO); SetHbskHbsks passes five words */
     virtual void PostMessage(int msgid, void *pv) SLY2_HOST_TRAP /*  4: PostLoMessage (LO *, int, void *); UpdateWater passes a message id and its data */
-    virtual void HandleMessage(int msgid, void *pv) SLY2_HOST_TRAP       /*  5: HandleLoMessage; ReleaseRip passes 8 and the RIP */
+    virtual void HandleMessage(int msgid, void *pv) SLY2_HOST_TRAP       /*  5: HandleLoMessage; ReleaseEffect passes 8 and the RIP */
     virtual struct CLASSINFO *Slot6() SLY2_HOST_TRAP  /*  6: func_00113A30 (LO), func_00113D10 (SO); PeopidFind returns its result (cid at +4) */
 };
 
@@ -79,7 +79,7 @@ struct LO : BASIC {
     virtual void AddHierarchy() SLY2_HOST_TRAP        /* 11: AddLoHierarchy, AddSoLoHierarchy */
     virtual void RemoveHierarchy() SLY2_HOST_TRAP     /* 12: RemoveLoHierarchy */
     virtual void Slot13(struct LO *plo, struct SO *psoOldParent) SLY2_HOST_TRAP /* 13: func_001A5B80; SetLoParent passes the object and its old parent */
-    virtual void LoadFromBrx(CBinaryInputStream *pbis) SLY2_HOST_TRAP /* 14: LoadLoFromBrx, CSo_LoadFromBrx; LoadSwObjectsFromBrx passes the stream */
+    virtual void LoadFromBrx(BufferedStream *pbis) SLY2_HOST_TRAP /* 14: LoadLoFromBrx, CSo_LoadFromBrx; LoadSwObjectsFromBrx passes the stream */
     virtual void PostLoad() SLY2_HOST_TRAP            /* 15: PostLoLoad, PostSoLoad */
     virtual void Update() SLY2_HOST_TRAP              /* 16: UpdateLo, UpdateSo */
     virtual void ProjectTransform() SLY2_HOST_TRAP    /* 17: func_001A5E80, ProjectSoTransform */

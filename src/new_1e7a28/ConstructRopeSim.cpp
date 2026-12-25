@@ -7,7 +7,7 @@ struct ROPESIM {
     int g0; int g4; float gz; u8 unknown_0xC[0x20 - 0xC]; QW anchor0; QW anchor1; void *pxf0; void *pxf1; CRV *pcrv; int mode; int field_0x50;
     QW *apos; QW *avel; float *as; float drag; u8 unknown_0x64[0x6C - 0x64]; float k6c; float k70; u8 unknown_0x74[0x84 - 0x74]; int capacity; float dsNode;
 };
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" void RemeasureRopeSim(ROPESIM *);
 extern "C" char D_002C44F0;
 
@@ -23,13 +23,13 @@ ROPESIM *ConstructRopeSim(ROPESIM *prope, CRV *pcrv)
     ALLOCREQ request;
     request.cbAlign = 0x10;
     request.cb = pcrv->ccv << 4;
-    prope->apos = (QW *)PvAllocSwClearImpl__Fi(&request);
+    prope->apos = (QW *)AllocateZeroedFrontMemory(&request);
     request.cbAlign = 0x10;
     request.cb = pcrv->ccv << 4;
-    prope->avel = (QW *)PvAllocSwClearImpl__Fi(&request);
+    prope->avel = (QW *)AllocateZeroedFrontMemory(&request);
     request.cbAlign = 0x10;
     request.cb = pcrv->ccv << 2;
-    void *pvArc = PvAllocSwClearImpl__Fi(&request);
+    void *pvArc = AllocateZeroedFrontMemory(&request);
     prope->gz = -1750.0f;
     prope->as = (float *)pvArc;
     prope->drag = 3.0f;

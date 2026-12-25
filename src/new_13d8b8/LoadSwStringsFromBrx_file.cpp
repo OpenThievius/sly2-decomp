@@ -12,7 +12,7 @@
 #include "ploarray.h"
 #include "zpr.h"
 
-extern "C" void LoadSwStringsFromBrx(SW *, CBinaryInputStream *);
+extern "C" void LoadSwStringsFromBrx(SW *, BufferedStream *);
 
 struct Bis;
 extern "C" void LoadSwBspFromBrx(SW *, struct Bis *);
@@ -35,15 +35,15 @@ public:
 #ifndef __mips__
 
 /* host: the stream over a buffer is the class of bislayout.h, built and closed by its own functions */
-void *CBinaryInputStream_ConstructFromBuffer(CBinaryFileStream *, int, sptr, int);
+void *BufferedStream_ConstructFromBuffer(BufferedFileStream *, int, sptr, int);
 
-void CBinaryFileStream_Destructor(CBinaryFileStream *, s32);
+void BufferedFileStream_Destructor(BufferedFileStream *, s32);
 
 class CStreamOverBuffer {
 public:
-    CBinaryFileStream stream;
-    CStreamOverBuffer(int size, void *buffer, int grf) { CBinaryInputStream_ConstructFromBuffer(&stream, size, (sptr)buffer, grf); }
-    ~CStreamOverBuffer() { CBinaryFileStream_Destructor(&stream, 0); }
+    BufferedFileStream stream;
+    CStreamOverBuffer(int size, void *buffer, int grf) { BufferedStream_ConstructFromBuffer(&stream, size, (sptr)buffer, grf); }
+    ~CStreamOverBuffer() { BufferedFileStream_Destructor(&stream, 0); }
 };
 
 #endif
@@ -56,9 +56,9 @@ extern "C" void StartupCatalog__Fv();
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" void StartLoadingLogo(LOGO_13DA18 *);
 
@@ -66,15 +66,15 @@ extern "C" void StopLoadingLogo(LOGO_13DA18 *);
 
 extern "C" void func_001C9090(LOGO_13DA18 *, char *);
 
-extern "C" void LoadSndFromBrx(void *, CBinaryInputStream *);
+extern "C" void LoadSndFromBrx(void *, BufferedStream *);
 
 extern "C" void LoadSndBank(void *);
 
-extern "C" void LoadSaveVarsFromBis(void *, CBinaryInputStream *);
+extern "C" void LoadSaveVarsFromBis(void *, BufferedStream *);
 
-extern "C" void LoadLevelTableFromBrx(SW *, CBinaryInputStream *);
+extern "C" void LoadLevelTableFromBrx(SW *, BufferedStream *);
 
-extern "C" void LoadOptionsFromBrx__FPvP18CBinaryInputStream(void *, CBinaryInputStream *);
+extern "C" void LoadOptionsFromBrx__FPvP14BufferedStream(void *, BufferedStream *);
 
 extern "C" void InitSwRootFrame(SW *);
 
@@ -94,17 +94,17 @@ extern "C" void func_001EA9F0(SW *, ZPR *);
 
 extern "C" char *PchzFidName_14b690(char *);
 
-extern "C" void func_0020F5D0(int, CBinaryInputStream *);
+extern "C" void func_0020F5D0(int, BufferedStream *);
 
-extern "C" void ReadSpliceBlock(SW *, int, CBinaryInputStream *);
+extern "C" void ReadSpliceBlock(SW *, int, BufferedStream *);
 
-extern "C" void LoadShadersFromBrx(ZPR *, ZPR *, CBinaryInputStream *);
+extern "C" void LoadShadersFromBrx(ZPR *, ZPR *, BufferedStream *);
 
-extern "C" void LoadSwPzgraphFromBrx(SW *, CBinaryInputStream *);
+extern "C" void LoadSwPzgraphFromBrx(SW *, BufferedStream *);
 
 extern "C" void InitPloarray(PLOARRAY *);
 
-extern "C" void LoadSwObjectsFromBrx(void *, CBinaryInputStream *, PLOARRAY *);
+extern "C" void LoadSwObjectsFromBrx(void *, BufferedStream *, PLOARRAY *);
 
 extern "C" void func_001EC7A0();
 
@@ -137,7 +137,7 @@ static inline void *PvAllocSwClear(int cb, int cbAlign = 0x10)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = cbAlign;
-    return PvAllocSwClearImpl__Fi(&req);
+    return AllocateZeroedFrontMemory(&req);
 }
 
 static inline void *PvAllocStack(int cb, int cbAlign = 0x10)
@@ -145,15 +145,15 @@ static inline void *PvAllocStack(int cb, int cbAlign = 0x10)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = cbAlign;
-    return PvAllocStackImpl__Fi(&req);
+    return AllocateBackMemory(&req);
 }
 
-extern "C" void LoadSwFromBrx(SW *psw, CBinaryInputStream *pbis)
+extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
 {
     int iwl;
     int fProbe = 0;
     StartupCatalog__Fv();
-    int cwl = pbis->S16Read();
+    int cwl = pbis->ReadS16();
     psw->ccloneset = cwl;
     psw->acloneset = (CLONESET *)PvAllocSwClear(cwl * sizeof(CLONESET));
     LOGO_13DA18 logo;
@@ -161,12 +161,12 @@ extern "C" void LoadSwFromBrx(SW *psw, CBinaryInputStream *pbis)
     func_001C9090(&logo, RO_002A4BD0);
     for (iwl = 0; iwl < psw->ccloneset; iwl++) {
         CLONESET *pwl = &psw->acloneset[iwl];
-        CBinaryInputStream_Read_thunk(pbis, 0x40, pwl->achName);
-        pwl->fNoClone = pbis->S32Read();
-        pwl->field_0x60 = pbis->S32Read();
-        pwl->field_0x10 = pbis->S32Read();
-        pwl->value = pbis->S32Read();
-        pwl->cclone = pbis->S32Read();
+        ReadBufferedStreamBytes(pbis, 0x40, pwl->achName);
+        pwl->fNoClone = pbis->ReadS32();
+        pwl->field_0x60 = pbis->ReadS32();
+        pwl->field_0x10 = pbis->ReadS32();
+        pwl->value = pbis->ReadS32();
+        pwl->cclone = pbis->ReadS32();
         pwl->aoidClone = (s32 *)PvAllocSw(pwl->cclone * sizeof(s32));
         memset(pwl->aoidClone, -1, pwl->cclone * sizeof(s32));
     }
@@ -175,9 +175,9 @@ extern "C" void LoadSwFromBrx(SW *psw, CBinaryInputStream *pbis)
     LoadLevelTableFromBrx(psw, pbis);
     LoadSwStringsFromBrx(psw, pbis);
     LoadSwBspFromBrx(psw, (struct Bis *)pbis);
-    LoadOptionsFromBrx__FPvP18CBinaryInputStream(B_003DD490, pbis);
-    LoadOptionsFromBrx__FPvP18CBinaryInputStream(B_002DDF40, pbis);
-    pbis->Align(0x10);
+    LoadOptionsFromBrx__FPvP14BufferedStream(B_003DD490, pbis);
+    LoadOptionsFromBrx__FPvP14BufferedStream(B_002DDF40, pbis);
+    pbis->AlignPosition(0x10);
     InitSwRootFrame(psw);
     CreateSwSavePaths(psw);
     UpdateSwFog(psw);
@@ -203,42 +203,42 @@ extern "C" void LoadSwFromBrx(SW *psw, CBinaryInputStream *pbis)
         psw->field_0x3F10 = pwl->fNoClone == 0 ? iwl : -1;
         char ab[0x4040];
 #ifdef __mips__
-        CBinaryFileStream bis(0x403F, ab, 0);
+        BufferedFileStream bis(0x403F, ab, 0);
 #else
         CStreamOverBuffer bis(0x403F, ab, 0);
 #endif
         if (fProbe) { // steered: code cse drops, sizing the GCSE table so the frame addresses take retail's spill slots; honest best 7
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
-            pbis->S32Read();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
+            pbis->ReadS32();
         }
         func_0020F5D0(1, pbis);
-        B_003E1C34 = pbis->S32Read();
+        B_003E1C34 = pbis->ReadS32();
         ReadSpliceBlock(psw, pwl->field_0x10, pbis);
         LoadShadersFromBrx(&zpr1, &zpr2, pbis);
         LoadSwPzgraphFromBrx(psw, pbis);
@@ -246,7 +246,7 @@ extern "C" void LoadSwFromBrx(SW *psw, CBinaryInputStream *pbis)
         PLOARRAY ploarray;
         InitPloarray(&ploarray);
         LoadSwObjectsFromBrx(0, pbis, &ploarray);
-        pbis->Align(0x10);
+        pbis->AlignPosition(0x10);
         PchzFidName_14b690(pwl->achName);
         func_001EC7A0();
         psw->pblockCur = 0;
@@ -281,33 +281,33 @@ extern "C" {
 extern int B_002E1E54;
 extern char B_003E1C20[];
 extern char g_2dd590[];
-int U8Read__18CBinaryInputStream(void *);
-int S16Read__18CBinaryInputStream(void *);
-void Unknown1__18CBinaryInputStream(void *);
-void func_00118380(void *, void *, char *, int);
+int ReadBufferedU8(void *);
+int ReadBufferedS16(void *);
+void SkipBufferedBlock(void *);
+void ReadBufferedString(void *, void *, char *, int);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" void ResolveStringTable(char *);
-void LoadSwStringsFromBrx(SW *sw, CBinaryInputStream *stream)
+void LoadSwStringsFromBrx(SW *sw, BufferedStream *stream)
 {
     int ilanguage = 0;
-    int clanguage = U8Read__18CBinaryInputStream(stream);
+    int clanguage = ReadBufferedU8(stream);
     for (int index = 0; index < clanguage; index++) {
-        if (U8Read__18CBinaryInputStream(stream) == B_002E1E54)
+        if (ReadBufferedU8(stream) == B_002E1E54)
             ilanguage = index;
     }
-    sw->field_0x4640 = S16Read__18CBinaryInputStream(stream);
+    sw->field_0x4640 = ReadBufferedS16(stream);
     ALLOCREQ req;
     req.cb = sw->field_0x4640 * 8;
     req.cbAlign = 0x10;
     sw->astring = (SWSTRING *)PvAllocSwImpl__Fi(&req);
     for (int istring = 0; istring < sw->field_0x4640; istring++) {
         SWSTRING *pstring = &sw->astring[istring];
-        pstring->id = S16Read__18CBinaryInputStream(stream);
+        pstring->id = ReadBufferedS16(stream);
         for (int index = 0; index < clanguage; index++) {
             if (index == ilanguage)
-                func_00118380(stream, pstring->text, g_2dd590, 0x2E);
+                ReadBufferedString(stream, pstring->text, g_2dd590, 0x2E);
             else
-                Unknown1__18CBinaryInputStream(stream);
+                SkipBufferedBlock(stream);
         }
     }
     ResolveStringTable(B_003E1C20);
@@ -318,29 +318,29 @@ struct BSPNODE { char vec[16]; BSPNODE *pnodeFront; BSPNODE *pnodeBack; int ireg
 
 struct Bis;
 
-extern "C" unsigned U16Read__18CBinaryInputStream(Bis *);
+extern "C" unsigned ReadBufferedU16(Bis *);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void LoadSwBspFromBrx(SW *psw, Bis *pbis)
 {
-    int cnode = U16Read__18CBinaryInputStream(pbis);
+    int cnode = ReadBufferedU16(pbis);
     ALLOCREQ allocreq;
     allocreq.cb = cnode << 5;
     allocreq.cbAlign = 0x10;
     psw->cbspnode = cnode;
-    psw->abspnode = (BSPNODE *)PvAllocSwClearImpl__Fi(&allocreq);
+    psw->abspnode = (BSPNODE *)AllocateZeroedFrontMemory(&allocreq);
     psw->cregion = 0;
     for (int inode = 0; inode < psw->cbspnode; inode++) {
         BSPNODE *pnode = &psw->abspnode[inode];
-        CBinaryInputStream_ReadVector4((CBinaryInputStream *)pbis, (VECTOR *)pnode);
-        int inodeFront = S16Read__18CBinaryInputStream(pbis);
+        ReadBufferedVector4((BufferedStream *)pbis, (VECTOR *)pnode);
+        int inodeFront = ReadBufferedS16(pbis);
         if (inodeFront >= 0) {
             pnode->pnodeFront = &psw->abspnode[inodeFront];
         } else {
             pnode->iregionFront = psw->cregion++;
         }
-        int inodeBack = S16Read__18CBinaryInputStream(pbis);
+        int inodeBack = ReadBufferedS16(pbis);
         if (inodeBack >= 0) {
             pnode->pnodeBack = &psw->abspnode[inodeBack];
         } else {
@@ -349,7 +349,7 @@ extern "C" void LoadSwBspFromBrx(SW *psw, Bis *pbis)
     }
     allocreq.cbAlign = 0x10;
     allocreq.cb = psw->cregion << 5;
-    psw->aregion = PvAllocSwClearImpl__Fi(&allocreq);
+    psw->aregion = AllocateZeroedFrontMemory(&allocreq);
 }
 
 extern "C" {

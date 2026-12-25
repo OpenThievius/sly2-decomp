@@ -6,7 +6,7 @@
 #include "types.h"
 #include "m2c_macros.h"
 
-extern void *PvAllocStackImpl__Fi(void *);
+extern void *AllocateBackMemory(void *);
 
 #ifdef __mips__
 extern int *B_003DD010;
@@ -29,21 +29,21 @@ extern void InitIdHashTables_1ed3a8()
 #ifdef __mips__
     req[0] = 0xfff4;
     req[1] = 0x10;
-    B_003DD010 = (int *)PvAllocStackImpl__Fi(req);
+    B_003DD010 = (int *)AllocateBackMemory(req);
     memset(B_003DD010, 0, 0xfff4);
     req[0] = 0xfff4;
     req[1] = 0x10;
-    B_003DD018 = (int *)PvAllocStackImpl__Fi(req);
+    B_003DD018 = (int *)AllocateBackMemory(req);
     memset(B_003DD018, 0, 0xfff4);
 #else
     /* host: 16381 entry pointers per table (retail: 16381 four-byte slots, 0xfff4 bytes) */
     req[0] = 16381 * sizeof(s32 *);
     req[1] = 0x10;
-    B_003DD010 = (s32 **)PvAllocStackImpl__Fi(req);
+    B_003DD010 = (s32 **)AllocateBackMemory(req);
     memset(B_003DD010, 0, 16381 * sizeof(s32 *));
     req[0] = 16381 * sizeof(s32 *);
     req[1] = 0x10;
-    B_003DD018 = (s32 **)PvAllocStackImpl__Fi(req);
+    B_003DD018 = (s32 **)AllocateBackMemory(req);
     memset(B_003DD018, 0, 16381 * sizeof(s32 *));
 #endif
     B_003DD00C = B_003DD014 = 0;

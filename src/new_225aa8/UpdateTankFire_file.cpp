@@ -37,7 +37,7 @@ extern "C" float atanf(float);
 
 extern "C" float GLimitLm__FP2LMf(LM *, float);
 
-extern "C" float GSmoothA__FffffP4SMPAPf(float, float, float, float, SMPA *, float *);
+extern "C" float ApproachValueClampingVelocity(float, float, float, float, SMPA *, float *);
 
 extern "C" LM g_2bbb60;
 
@@ -126,7 +126,7 @@ extern "C" void UpdateTankFov(TANK *ptank)
         float uZoom = pfov->uZoom;
         smpa = D_002A97B0;
         ScaleSmpa(&smpa, GLerpLm(&D_002C4418, __builtin_fabsf(uGoal - uZoom)));
-        pfov->uZoom = GSmoothA__FffffP4SMPAPf(uZoom, pfov->duZoom, uGoal, g_2dded0.dt, &smpa, &pfov->duZoom);
+        pfov->uZoom = ApproachValueClampingVelocity(uZoom, pfov->duZoom, uGoal, g_2dded0.dt, &smpa, &pfov->duZoom);
     } else if (ptank->pjoy != 0) {
         float uZoom = pfov->uZoom;
         float stick = ptank->pjoy->field_0x24;

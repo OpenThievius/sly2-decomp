@@ -5,104 +5,112 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
-extern s32 D_002BC9C0;
+#define FLOAT_MAX 3.402823466e+38f
+#define BLIP_KIND_SPINNING 2
 
-void RemoveBlip(BLIP *pblip);
+/* BLIPG::mode: how its particles move */
+#define BLIP_MOTION_ACCELERATED 0 /* by the velocity step matrix */
+#define BLIP_MOTION_STRAIGHT 1    /* at a constant velocity */
+#define BLIP_MOTION_CURVE 2       /* along a curve to an end of their own */
+
+extern s32 D_002BC9C0; /* set: accelerated systems move here and not with the vector unit */
+
+void RemoveBlip(BLIP *blip);
 extern "C" {
-float RadNormalize__Ff(float rad);
-void ProjectBlipgTransformAccel__FP5BLIPGf(BLIPG *pblipg, float dt);
-MATRIX4 CalculateEmitdvMatrix(EMITDV *);
+float RadNormalize__Ff(float angle);
+void StepMovingParticles(BLIPG *blipg, float dt);
+MATRIX4 BuildVelocityStepMatrix(EMITDV *);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
 }
 
-/* v as a point transformed by mat (rotation rows, then the translation row) */
-static inline QW TransformPointByMatrix(QW v, const MATRIX4 &mat)
+/* a vector as a point transformed by a matrix (rotation rows, then the translation row) */
+static inline QW TransformPointByMatrix(QW vector, const MATRIX4 &matrix)
 {
-    return TransformPoint(v, mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
+    return TransformPoint(vector, matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
 }
 
-/* moves every particle of the group by one frame from its blip's current buffer into the other one, drops the expired ones and
-   recomputes the group's bounding sphere */
-void ProjectBlipgTransform(BLIPG *pblipg, float dt, int)
+/* Moves every particle of the group by one frame from its blip's current buffer into the other one, drops the expired ones and
+   recomputes the group's bounding sphere. */
+void ProjectBlipgTransform(BLIPG *blipg, float dt, int)
 {
-    MATRIX4 matDv;
-    if (pblipg->mode == 0) {
+    MATRIX4 velocityStep;
+    if (blipg->mode == BLIP_MOTION_ACCELERATED) {
         if (D_002BC9C0 == 0) {
-            ProjectBlipgTransformAccel__FP5BLIPGf(pblipg, dt);
+            StepMovingParticles(blipg, dt);
             return;
         }
-        matDv = CalculateEmitdvMatrix(&pblipg->emitdv);
+        velocityStep = BuildVelocityStepMatrix(&blipg->emitdv);
     }
-    VECTOR posMin = {3.402823466e+38f, 3.402823466e+38f, 3.402823466e+38f};
-    VECTOR posMax = {-3.402823466e+38f, -3.402823466e+38f, -3.402823466e+38f};
-    DLI dli;
-    PushDli(&dli, &pblipg->dlBlips);
-    BLIP *pblip;
-    for (pblip = (BLIP *)PvStep(&dli); pblip != 0; pblip = (BLIP *)PvStep(&dli)) {
-        int iNew = 0;
-        int cDead = 0;
-        BLIPBUF *pbufOld = &pblip->buffers[pblip->iblipfLatest];
-        int ibufNew = (pblip->iblipfLatest + 1) & 1;
-        BLIPBUF *pbufNew = &pblip->buffers[ibufNew];
-        for (int iOld = 0; iOld < pblip->cblipe; iOld++) {
-            VECTOR *pposOld = &pbufOld->pos[iOld];
-            VECTOR *pvelOld = &pbufOld->vel[iOld];
-            BLIPROW *prowOld = &pbufOld->row[iOld];
-            VECTOR *pposNew = &pbufNew->pos[iNew];
-            VECTOR *pvelNew = &pbufNew->vel[iNew];
-            BLIPROW *prowNew = &pbufNew->row[iNew];
-            if (g_2dded0.t >= pvelOld->w) {
-                cDead++;
+    VECTOR boundsMin = {FLOAT_MAX, FLOAT_MAX, FLOAT_MAX};
+    VECTOR boundsMax = {-FLOAT_MAX, -FLOAT_MAX, -FLOAT_MAX};
+    DLI iterator;
+    PushDli(&iterator, &blipg->dlBlips);
+    BLIP *blip;
+    for (blip = (BLIP *)PvStep(&iterator); blip != 0; blip = (BLIP *)PvStep(&iterator)) {
+        int keptIndex = 0;
+        int expired = 0;
+        BLIPBUF *bank = &blip->buffers[blip->iblipfLatest];
+        int nextBankIndex = (blip->iblipfLatest + 1) & 1;
+        BLIPBUF *nextBank = &blip->buffers[nextBankIndex];
+        for (int index = 0; index < blip->cblipe; index++) {
+            VECTOR *oldPos = &bank->pos[index];
+            VECTOR *velocity = &bank->vel[index];
+            BLIPROW *row = &bank->row[index];
+            VECTOR *nextPos = &nextBank->pos[keptIndex];
+            VECTOR *nextVelocity = &nextBank->vel[keptIndex];
+            BLIPROW *nextRow = &nextBank->row[keptIndex];
+            if (g_2dded0.t >= velocity->w) {
+                expired++;
                 continue;
             }
-            switch (pblipg->mode) {
-            case 0: {
-                QW vel = TransformPointByMatrix(*(QW *)pvelOld, matDv);
-                *(QW *)pvelNew = vel;
-                QW pos = *(QW *)pposOld;
-                *(QW *)pposNew = ScaleAddX(pos, vel, VectorHolderFromMemory(g_2dded0.dt).m_q);
+            switch (blipg->mode) {
+            case BLIP_MOTION_ACCELERATED: {
+                QW vel = TransformPointByMatrix(*(QW *)velocity, velocityStep);
+                *(QW *)nextVelocity = vel;
+                QW pos = *(QW *)oldPos;
+                *(QW *)nextPos = ScaleAddX(pos, vel, VectorHolderFromMemory(g_2dded0.dt).m_q);
                 break;
             }
-            case 1: {
-                QW vel = *(QW *)pvelOld;
-                *(QW *)pvelNew = vel;
-                QW pos = *(QW *)pposOld;
-                *(QW *)pposNew = ScaleAddX(pos, vel, VectorHolderFromMemory(g_2dded0.dt).m_q);
+            case BLIP_MOTION_STRAIGHT: {
+                QW vel = *(QW *)velocity;
+                *(QW *)nextVelocity = vel;
+                QW pos = *(QW *)oldPos;
+                *(QW *)nextPos = ScaleAddX(pos, vel, VectorHolderFromMemory(g_2dded0.dt).m_q);
                 break;
             }
-            case 2: {
-                float dtLeft = pvelOld->w - g_2dded0.t;
-                EvaluateBezierPos__FfffP6VECTORN63(dtLeft, dtLeft <? g_2dded0.dt, 1.0f, *(QW *)pposOld, *(QW *)pvelOld,
-                                                   *(QW *)&((BLIPSPR *)pblip->psp)[iOld].vel, *(QW *)&((BLIPSPR *)pblip->psp)[iOld].pos, (QW *)pposNew, (QW *)pvelNew, 0);
-                if (iNew != iOld)
-                    ((BLIPSPR *)pblip->psp)[iNew] = ((BLIPSPR *)pblip->psp)[iOld];
+            case BLIP_MOTION_CURVE: {
+                float timeLeft = velocity->w - g_2dded0.t;
+                EvaluateBezierPos__FfffP6VECTORN63(timeLeft, timeLeft <? g_2dded0.dt, 1.0f, *(QW *)oldPos, *(QW *)velocity,
+                                                   *(QW *)&((BLIPSPR *)blip->psp)[index].vel, *(QW *)&((BLIPSPR *)blip->psp)[index].pos, (QW *)nextPos, (QW *)nextVelocity, 0);
+                if (keptIndex != index)
+                    ((BLIPSPR *)blip->psp)[keptIndex] = ((BLIPSPR *)blip->psp)[index];
                 break;
             }
             }
-            pposNew->w = pposOld->w;
-            pvelNew->w = pvelOld->w;
-            *prowNew = *prowOld;
-            if (pblipg->blipok == 2)
-                prowNew->spin = RadNormalize__Ff(prowOld->spin + prowOld->angle * g_2dded0.dt);
-            *(QW *)&posMin = VectorMiniXyz(*(QW *)&posMin, *(QW *)pposNew);
-            *(QW *)&posMax = VectorMaxXyz(*(QW *)&posMax, *(QW *)pposNew);
-            iNew++;
+            nextPos->w = oldPos->w;
+            nextVelocity->w = velocity->w;
+            *nextRow = *row;
+            if (blipg->blipok == BLIP_KIND_SPINNING)
+                nextRow->spin = RadNormalize__Ff(row->spin + row->angle * g_2dded0.dt);
+            *(QW *)&boundsMin = VectorMiniXyz(*(QW *)&boundsMin, *(QW *)nextPos);
+            *(QW *)&boundsMax = VectorMaxXyz(*(QW *)&boundsMax, *(QW *)nextPos);
+            keptIndex++;
         }
-        pblip->cblipe -= cDead;
-        pblipg->cblipe -= cDead;
-        if (pblip->cblipe <= 0)
-            RemoveBlip(pblip);
+        blip->cblipe -= expired;
+        blipg->cblipe -= expired;
+        if (blip->cblipe <= 0)
+            RemoveBlip(blip);
         else
-            pblip->iblipfLatest = ibufNew;
+            blip->iblipfLatest = nextBankIndex;
     }
-    if (pblipg->cblipe <= 0) {
-        pblipg->Remove();
+    if (blipg->cblipe <= 0) {
+        blipg->Remove();
     } else {
-        QW maximum = *(QW *)&posMax;
+        QW maximum = *(QW *)&boundsMax;
         VectorHolder half = VectorHolderFromFloat(0.5f);
-        QW center = BlendX(half.m_q, *(QW *)&posMin, half.m_q, maximum);
-        pblipg->center = center;
-        pblipg->radius = LaneX(SqrtX(SquaredLength(VectorSub(center, maximum)))) + pblipg->radiusBase;
+        QW center = BlendX(half.m_q, *(QW *)&boundsMin, half.m_q, maximum);
+        blipg->center = center;
+        blipg->radius = LaneX(SqrtX(SquaredLength(VectorSub(center, maximum)))) + blipg->radiusBase;
     }
-    PopDli(&dli);
+    PopDli(&iterator);
 }

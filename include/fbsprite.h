@@ -87,8 +87,8 @@ struct SPRITELABEL {
 };
 
 /* a movie character (the dictionary of LoadMovieDictionary keeps them 0x40 bytes apart); a slot's pchar points at one. Readers of the fields:
-   type: FGetSpriteSlotTransform, FStartSpriteLabelInstance, func_00215730, func_002158C0, func_00215960 (DrawMovieCharacter and
-   func_00215850 read it as `kind`); pblot: func_00215730, func_002158C0, func_00215960; id: an object id for type 6; pwindow: func_00215730 sets it (func_001BEB28's window), func_002158C0 reads its pcamobj and clears it. */
+   type: FindSpriteTransform, RestartSpriteOnLabel, PlaceMovieCharacter, RemoveMovieCharacter, QueueMovieCharacter (DrawMovieCharacter and
+   UpdateMovieCharacter read it as `kind`); pblot: PlaceMovieCharacter, RemoveMovieCharacter, QueueMovieCharacter; id: an object id for type 6; pwindow: PlaceMovieCharacter sets it (func_001BEB28's window), RemoveMovieCharacter reads its pcamobj and clears it. */
 struct MOVIECHAR {
     s32 idChar;
     /* 0x04 */ s32 type;            /* 4: a sprite, 6: a rog-path object, 1, 3, 7: drawn through the slot's list */
@@ -118,9 +118,9 @@ struct SLOT {
     /* 0x58 */ s32 iinst;
     /* 0x5C */ f32 tUpdated;
     /* 0x60 */ u8 fTween;
-    /* 0x61 */ u8 flag;                 /* readers: func_00215960 sets it from QueueSpriteInstanceSlots' third word, DrawBlotMovie passes it to DrawMovieCharacter */
+    /* 0x61 */ u8 flag;                 /* readers: QueueMovieCharacter sets it from QueueSpriteInstanceSlots' third word, DrawBlotMovie passes it to DrawMovieCharacter */
     u8 unknown_0x62[2];
-    /* 0x64 */ s32 idDepth;          /* readers: FStartSpriteDepthInstance */
+    /* 0x64 */ s32 idDepth;          /* readers: RestartSpriteAtDepthOnLabel */
     /* 0x68 */ void *pslNext;
     u8 unknown_0x6C[4];
 };
@@ -146,7 +146,7 @@ struct SPRITEMOVIE {
 
 struct SPRITE {
     /* 0x00 */ u16 clabel;
-    /* 0x02 */ u16 cinstance;           /* readers: func_00213B00, LoadMovieSprites (blotsprite.h's cinstance) */
+    /* 0x02 */ u16 cinstance;           /* readers: PlayBlotSpriteLabel, LoadMovieSprites (blotsprite.h's cinstance) */
     /* 0x04 */ SPRITELABEL *labels;
     /* 0x08 */ SPRITEINST *insts;
     u8 unknown_0xC[4];

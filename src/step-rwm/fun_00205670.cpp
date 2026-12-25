@@ -5,7 +5,7 @@
 #include "ps2inline.h"
 extern "C" QW g_2a2dc0;
 void func_002057E8(STEP *step, QW (*out)[3]);
-extern "C" int FIntersectRayTriangle(QW direction, QW origin, QW corner0, QW corner1, QW corner2, float *pdistance, int fBackface);
+extern "C" int IntersectRayTriangle(QW direction, QW origin, QW corner0, QW corner1, QW corner2, float *pdistance, int fBackface);
 
 // steer-ok: retail walks the corners with one pointer; plain QW (or VECTORQW) corners score 34
 /* a vector in memory that converts to its quadword (as VEC in src/sw/FreeSwMqList_file.cpp, without its constructor) */
@@ -41,7 +41,7 @@ extern "C" int func_00205670(STEP *step, QW posStart, QW posEnd, QW *pposHit)
     float length = NormalizeOrFallback(&direction.q, &direction.q, &g_2a2dc0);
     for (unsigned i = 0; i < 2; i++)
     {
-        int grf = FIntersectRayTriangle(direction.q, posStart, triangles[i][0], triangles[i][1], triangles[i][2], &distance, 0);
+        int grf = IntersectRayTriangle(direction.q, posStart, triangles[i][0], triangles[i][1], triangles[i][2], &distance, 0);
         if (distance <= length && (grf & 1))
         {
             VectorHolder scale = VectorHolderFromFloat(distance);

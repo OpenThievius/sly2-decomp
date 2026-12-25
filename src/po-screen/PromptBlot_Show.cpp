@@ -4,7 +4,7 @@ struct SW;
 extern "C" {
 void Blot_Show(Blot *, int);
 void SetHandsOff(SW *, int);
-int func_00213B00(Blot *, int);
+int PlayBlotSpriteLabel(Blot *, int);
 extern SW B_003DD490;
 
 void PromptBlot_Show(Blot *pblot, int labelStart) {
@@ -12,7 +12,7 @@ void PromptBlot_Show(Blot *pblot, int labelStart) {
         Blot_Show(pblot, labelStart);
         SetHandsOff(&B_003DD490, 0);
         pblot->fHandsOff = 1;
-        func_00213B00(pblot, 0x33A);
+        PlayBlotSpriteLabel(pblot, 0x33A);
     }
 }
 }

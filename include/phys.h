@@ -16,7 +16,7 @@ struct PHYS {
     /* 0x60 */ QW linear;     /* ProjectSoTransform: the linear velocity copied from the SO's linear XF */
     /* 0x70 */ QW angular;    /* the angular velocity copied from its angular XF */
     union {
-        /* 0x80 */ QW dvGravity;       /* RefOpVectorBallisticVelocity, SolveSw */
+        /* 0x80 */ QW dvGravity;       /* GetScriptBallisticVelocity, SolveSw */
         /* 0x80 */ f32 gravity[4];     /* func_001F3590 sets the three lanes, the jump readers take the third (0x88) */
     };
     /* 0x90 */ QW cnstrTorque; /* SetSoCnstrTorque passes its address to ConstrFromCnstr (with the angular XF), gated by ctTorque: the same shape as cnstrForce */

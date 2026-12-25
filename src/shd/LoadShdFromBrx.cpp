@@ -2,22 +2,22 @@
 #include "bis.h"
 #include "shd.h"
 extern "C" void FilterColorRgba8_1ed278(void *);
-void LoadTexFromBrx(CBinaryInputStream *, TEX *);
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void LoadTexFromBrx(BufferedStream *, TEX *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern MAT **B_003DD004;
-extern "C" void LoadShdFromBrx(CBinaryInputStream *stream, SHD *shd) {
+extern "C" void LoadShdFromBrx(BufferedStream *stream, SHD *shd) {
     ALLOCREQ request;
-    CBinaryInputStream_Read_thunk(stream, 0x18, shd);
+    ReadBufferedStreamBytes(stream, 0x18, shd);
     FilterColorRgba8_1ed278(&shd->rgba8);
     FilterColorRgba8_1ed278(&shd->rgbaC);
     FilterColorRgba8_1ed278(&shd->rgbaTex);
-    int textureIndex = stream->S16Read();
+    int textureIndex = stream->ReadS16();
     if (textureIndex >= 0) {
         shd->pmat = B_003DD004[textureIndex];
     }
     request.cbAlign = 0x10;
     request.cb = shd->ctex * sizeof(TEX);
-    shd->atex = (TEX *)PvAllocSwClearImpl__Fi(&request);
+    shd->atex = (TEX *)AllocateZeroedFrontMemory(&request);
     for (int index = 0; index < shd->ctex; index++) {
         TEX *texture = &shd->atex[index];
         LoadTexFromBrx(stream, texture);
@@ -44,7 +44,7 @@ extern "C" void LoadShdFromBrx(CBinaryInputStream *stream, SHD *shd) {
     }
     request.cbAlign = 0x10;
     request.cb = shd->cpart * 8;
-    SHDPART *parts = (SHDPART *)PvAllocSwClearImpl__Fi(&request);
+    SHDPART *parts = (SHDPART *)AllocateZeroedFrontMemory(&request);
     shd->apart = parts;
     SHDPART *cursor;
     switch (shd->kind) {
@@ -56,7 +56,7 @@ extern "C" void LoadShdFromBrx(CBinaryInputStream *stream, SHD *shd) {
         parts[0].count = vertices;
         request.cb = vertices * 0x10;
         request.cbAlign = 0x10;
-        parts[0].memory = PvAllocSwClearImpl__Fi(&request);
+        parts[0].memory = AllocateZeroedFrontMemory(&request);
         return;
     }
     case 3: {
@@ -71,21 +71,21 @@ extern "C" void LoadShdFromBrx(CBinaryInputStream *stream, SHD *shd) {
         parts[0].count = vertices;
         request.cb = vertices * 0x10;
         request.cbAlign = 0x10;
-        parts[0].memory = PvAllocSwClearImpl__Fi(&request);
+        parts[0].memory = AllocateZeroedFrontMemory(&request);
         parts[1].count = 6;
         request.cb = 0x60;
         request.cbAlign = 0x10;
-        cursor->memory = PvAllocSwClearImpl__Fi(&request);
+        cursor->memory = AllocateZeroedFrontMemory(&request);
         parts[2].count = 8;
         cursor = &parts[2];
         request.cb = 0x80;
         request.cbAlign = 0x10;
-        cursor->memory = PvAllocSwClearImpl__Fi(&request);
+        cursor->memory = AllocateZeroedFrontMemory(&request);
         parts[3].count = 4;
         cursor = &parts[3];
         request.cb = 0x40;
         request.cbAlign = 0x10;
-        cursor->memory = PvAllocSwClearImpl__Fi(&request);
+        cursor->memory = AllocateZeroedFrontMemory(&request);
         return;
     }
     case 2:
@@ -93,11 +93,11 @@ extern "C" void LoadShdFromBrx(CBinaryInputStream *stream, SHD *shd) {
         cursor = &parts[1];
         request.cb = 0x50;
         request.cbAlign = 0x10;
-        parts[0].memory = PvAllocSwClearImpl__Fi(&request);
+        parts[0].memory = AllocateZeroedFrontMemory(&request);
         parts[1].count = 5;
         request.cb = 0x50;
         request.cbAlign = 0x10;
-        cursor->memory = PvAllocSwClearImpl__Fi(&request);
+        cursor->memory = AllocateZeroedFrontMemory(&request);
         return;
     case 1: {
         cursor = &parts[1];
@@ -105,11 +105,11 @@ extern "C" void LoadShdFromBrx(CBinaryInputStream *stream, SHD *shd) {
         parts[0].count = vertices;
         request.cb = vertices * 0x10;
         request.cbAlign = 0x10;
-        parts[0].memory = PvAllocSwClearImpl__Fi(&request);
+        parts[0].memory = AllocateZeroedFrontMemory(&request);
         parts[1].count = vertices;
         request.cb = vertices * 0x10;
         request.cbAlign = 0x10;
-        cursor->memory = PvAllocSwClearImpl__Fi(&request);
+        cursor->memory = AllocateZeroedFrontMemory(&request);
         return;
     }
     case 7: {
@@ -119,17 +119,17 @@ extern "C" void LoadShdFromBrx(CBinaryInputStream *stream, SHD *shd) {
         int bytes = vertices * 0x10;
         request.cb = bytes;
         request.cbAlign = 0x10;
-        parts[0].memory = PvAllocSwClearImpl__Fi(&request);
+        parts[0].memory = AllocateZeroedFrontMemory(&request);
         parts[1].count = vertices;
         request.cb = bytes;
         request.cbAlign = 0x10;
-        cursor->memory = PvAllocSwClearImpl__Fi(&request);
+        cursor->memory = AllocateZeroedFrontMemory(&request);
         cursor = &parts[2];
         if (!(shd->grf & 0x20)) {
             parts[2].count = vertices;
             request.cb = bytes;
             request.cbAlign = 0x10;
-            cursor->memory = PvAllocSwClearImpl__Fi(&request);
+            cursor->memory = AllocateZeroedFrontMemory(&request);
         return;
         }
         return;

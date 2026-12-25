@@ -17,7 +17,7 @@ QW PosLoWorld(void *);
 int FFilterDprizeObjects(void *, GEOM *);
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(void *, GEOM *), void *, int *, GEOM ***);
 int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, int, int, void *, int, SBI *);
-float SProjectVector__FP6VECTORT0(QW, QW, QW *, QW *);
+float SplitVectorAlongAxis(QW, QW, QW *, QW *);
 extern SW B_003DD490;
 extern QW RO_002A2DE0;
 extern QW g_2a2da0;
@@ -92,7 +92,7 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
     if (dDepth < 0.0f) {
         if (0.7f < normal.v.z && pdprize->dprizes == 4) {
             PLANE across;
-            float sUp = SProjectVector__FP6VECTORT0(*(QW *)&pdprize->velocity, g_2a2dc0, 0, &across.q);
+            float sUp = SplitVectorAlongAxis(*(QW *)&pdprize->velocity, g_2a2dc0, 0, &across.q);
             float sAcross = NormalizeHolder(HolderOf(across.q), &across.q, g_2a2dd0);
             float svAcross = GMin(pdprize->field_0x1E4 * sAcross, D_002C0D74);
             sUp = GMin(-pdprize->field_0x1E0 * sUp, D_002C0D78);
@@ -107,7 +107,7 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
         } else {
             PLANE along;
             PLANE across;
-            SProjectVector__FP6VECTORT0(*(QW *)&pdprize->velocity, normal.q, &along.q, &across.q);
+            SplitVectorAlongAxis(*(QW *)&pdprize->velocity, normal.q, &along.q, &across.q);
             velocity.q = BlendX(VectorHolderFromFloat(-pdprize->field_0x1E0).m_q, along.q, VectorHolderFromMemory(pdprize->field_0x1E4).m_q, across.q);
         }
         pdprize->posSpawn = ScaleAddX(pdprize->posSpawn, normal.q, VectorHolderFromFloat(-dDepth).m_q);

@@ -22,7 +22,7 @@ QW PosLoWorld(LO *);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
 QW ConvertAloPos(LO *, int, QW);
 void PredictXfTransform(void *, void *, float, MATRIX4 *, void *);
-void ClosestPointOnSegment(QW, QW, QW, void *, float *, float *);
+void FindClosestPointOnSegment(QW, QW, QW, void *, float *, float *);
 LO *PloFindSwObjectByClass(SW *, unsigned, int, LO *);
 float RadNormalize__Ff(float);
 float atan2f(float, float);
@@ -69,7 +69,7 @@ extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int gr
         void *xf = obj->Slot32(&m.local);
         PredictXfTransform(xf, 0, dt, &pred, 0);
         QW posSub = TransformPoint(m.local.row[3], pred.row[0], pred.row[1], pred.row[2], pred.row[3]);
-        ClosestPointOnSegment(posAim.q, posTarget.q, posSub, 0, &m.closest[0], &m.closest[1]);
+        FindClosestPointOnSegment(posAim.q, posTarget.q, posSub, 0, &m.closest[0], &m.closest[1]);
         if (PloFindSwObjectByClass(&B_003DD490, 3, 0x33, obj))
             m.closest[1] = m.closest[1] + D_002BF4B8;
         if (m.closest[1] < sBest) {

@@ -1,22 +1,29 @@
-#include "sly2.h"
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "rhythm.h"
+#include "clq.h"
+#define SCORES_MAX 16
+#define EVENT_RHYTHM_SCORE 0x36
+
 void *memmove(void *, const void *, unsigned int);
-struct LM;
-extern "C" char B_002DE578;
-extern "C" char B_002DEB30;
-extern "C" float D_002BDBE0[3];
-extern "C" float g_2bbb60[2];
-extern "C" float GetSuck(void *);
+extern "C" {
+extern char B_002DE578; /* the difficulty */
+extern char B_002DEB30; /* the manager of the game's events */
+extern CLQ D_002BDBE0;  /* how much a bad score counts, by how badly the player does */
+extern LM g_2bbb60;     /* 0 to 1 */
+float GetSuck(void *);
+float GMeanRhythmScore(RHYTHM *);
+void bevy_camera_follow_activity(void *, int, void *);
+}
 float GLimitLm(LM *, float);
-extern "C" float GMeanRhythmScore(void *);
-extern "C" void bevy_camera_follow_activity(void *, int, void *);
-struct RHYTHM { u8 unknown_0x0[0x234]; char lm[8]; int count; float score[16]; float gap; float mean; };
+
+/* Adds a score to the history, which drops its oldest when it is full. A bad score counts less for a player who does badly. */
 extern "C" void AddRhythmScore(RHYTHM *rhythm, float score)
 {
     if (score < 0.0f) {
         float suck = GetSuck(&B_002DE578);
-        float scale = D_002BDBE0[0] + suck * (D_002BDBE0[1] + suck * D_002BDBE0[2]);
-        float low = g_2bbb60[0];
-        float high = g_2bbb60[1];
+        float scale = D_002BDBE0.g0 + suck * (D_002BDBE0.g1 + suck * D_002BDBE0.g2);
+        float low = g_2bbb60.gMin;
+        float high = g_2bbb60.gMax;
         if (scale < low) {
             scale = low;
         } else if (high < scale) {
@@ -25,15 +32,15 @@ extern "C" void AddRhythmScore(RHYTHM *rhythm, float score)
         score = score * scale;
     }
     float *slot;
-    int count = rhythm->count;
-    if (count == 16) {
-        memmove(&rhythm->score[0], &rhythm->score[1], 0x3C);
-        slot = &rhythm->score[rhythm->count - 1];
+    int count = rhythm->cscore;
+    if (count == SCORES_MAX) {
+        memmove(&rhythm->ascore[0], &rhythm->ascore[1], (SCORES_MAX - 1) * sizeof(float));
+        slot = &rhythm->ascore[rhythm->cscore - 1];
     } else {
-        slot = &rhythm->score[count];
-        rhythm->count = count + 1;
+        slot = &rhythm->ascore[count];
+        rhythm->cscore = count + 1;
     }
-    *slot = GLimitLm((LM *)rhythm->lm, score);
+    *slot = GLimitLm(&rhythm->lmScore, score);
     rhythm->mean = GMeanRhythmScore(rhythm);
-    bevy_camera_follow_activity(&B_002DEB30, 0x36, rhythm);
+    bevy_camera_follow_activity(&B_002DEB30, EVENT_RHYTHM_SCORE, rhythm);
 }

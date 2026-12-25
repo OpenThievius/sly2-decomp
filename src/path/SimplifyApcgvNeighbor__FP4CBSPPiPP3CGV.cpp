@@ -4,7 +4,7 @@
 struct CBSP;
 struct CGV { QW pos; };
 extern "C" {
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
 int FClipEdgeToCg(CBSP *, QW, QW, int);
 }
@@ -19,7 +19,7 @@ void SimplifyApcgvNeighbor(CBSP *pbsp, int *pcpcgv, CGV **apcgv)
     ALLOCREQ *preq = &req;
     preq->cb = cpcgv * 4;
     preq->cbAlign = 0x10;
-    CGV **kept = (CGV **)PvAllocStackImpl__Fi(preq);
+    CGV **kept = (CGV **)AllocateBackMemory(preq);
     kept[0] = apcgv[0];
     int ckept = 1;
     CGV **last = apcgv;

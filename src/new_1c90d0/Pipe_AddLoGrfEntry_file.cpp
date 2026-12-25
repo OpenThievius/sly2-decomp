@@ -105,7 +105,7 @@ extern "C" float SRandNearCrv(CRV *, float, float);
 
 extern "C" float GRandInRange(float, float);
 
-extern "C" QW SetVectorCylind__FP6VECTORfff(float, float, float);
+extern "C" QW ComputePolarOffset(float, float, float);
 
 extern "C" float g_2c1ec4, g_2c1ec8, g_2c1ecc;
 
@@ -134,7 +134,7 @@ extern "C" void func_001CBBA8(CRV *curve, QW *position, QW *normal, float s)
     frame.basis.row[1] = unit;
     float random = GRandInRange(-1.0f, 1.0f);
     float magnitude = fabsf(random);
-    QW cylinder = SetVectorCylind__FP6VECTORfff(random * magnitude * g_2c1ec8, 1.0f, 0.0f);
+    QW cylinder = ComputePolarOffset(random * magnitude * g_2c1ec8, 1.0f, 0.0f);
     direction = HolderOf(TransformVector(cylinder, frame.basis.row[0], frame.basis.row[1], frame.basis.row[2]));
     offset = direction;
     if (position != 0) {

@@ -25,7 +25,7 @@ void func_0012E460(int *);
 void func_0017F4C0(MOUNT *, ANIMENTRY *);
 void func_001A58D0(MOUNT *, int, int);
 void func_001F68A8(MOUNT *, int);
-void func_00213B00(BLOT *, int);
+void PlayBlotSpriteLabel(BLOT *, int);
 }
 
 // Retail reads the state at 0x1C0 and stores the new one there, then the clock time at
@@ -44,7 +44,7 @@ extern "C" void Mount_SetState(MOUNT *self, int newState)
         BLOT *pblot = (BLOT *)self->pblot;
         if (pblot != 0) {
             pblot->Select(-1);
-            func_00213B00((BLOT *)self->pblot, 0x34F);
+            PlayBlotSpriteLabel((BLOT *)self->pblot, 0x34F);
             Mount_UpdateHealthBlot(self);
             if (self->field_0x2A8 != -1) {
                 AMB *pamb = NewEmitter(self->field_0x2A8);

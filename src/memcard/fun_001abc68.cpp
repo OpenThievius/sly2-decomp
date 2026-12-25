@@ -1,36 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
-
 #include "memcard.h"
+#include "memcardmenu.h"
 
-/* The memory card manager object: lives inside SAVE at 0xFD5C. */
-typedef struct B8 { char b[8]; } B8;
+/* the card menu's phase (SetMemoryCardDisplayMode) */
+enum {
+    CARD_MENU_PHASE_FAILED = 3
+};
 
-
-
-
-typedef struct MENU {
-    /* 0x00 */ u8 unknown_0x0[0x44];
-    /* 0x44 */ s32 phase;
-} MENU;
-
-s32 CheckCardStatus(SAVE *);
+s32 PollMemoryCard(SAVE *);
 s32 CreateSaveDirectory(SAVE *);
 s32 InitAndWriteSaveSlot(SAVE *, SLOT *);
-void func_001ACC38(MENU *, s32);
-extern MENU B_002E6550;
+void SetMemoryCardDisplayMode(MENU *, s32);
+extern MEMCARDMENU B_002E6550;
 
+/* The erase job: writes a fresh save over the slot picked on the menu. */
 s32 func_001ABC68(SAVE *save)
 {
-    s32 result = CheckCardStatus(save);
-    if (result == 0) {
-        result = CreateSaveDirectory(save);
-        if (result == 0) {
-            result = InitAndWriteSaveSlot(save, save->pslotInit);
+    s32 error = PollMemoryCard(save);
+    if (error == 0) {
+        error = CreateSaveDirectory(save);
+        if (error == 0) {
+            error = InitAndWriteSaveSlot(save, save->pslotInit);
         }
     }
-    if (result != 0) {
-        func_001ACC38(&B_002E6550, 3);
+    if (error != 0) {
+        SetMemoryCardDisplayMode(&B_002E6550, CARD_MENU_PHASE_FAILED);
     }
-    return result;
+    return error;
 }

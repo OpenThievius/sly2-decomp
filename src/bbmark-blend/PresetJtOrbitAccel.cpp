@@ -15,7 +15,7 @@ struct SMP;
 extern "C" {
 QW PosLoWorld(LO *);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
-QW LimitVectorLength__FP6VECTORfT0(QW vector, float maximum);
+QW ClampVectorLength(QW vector, float maximum);
 void AddSoAcceleration(SO *, QW);
 extern float D_FLT_002BC998;
 extern float D_FLT_002BC99C;
@@ -67,6 +67,6 @@ extern "C" void PresetJtOrbitAccel(ORBIT *porbit)
         turn = LoadRotateMatrixRad(g_2a2dc0, angularRate * g_2dded0.dt);
         velocityGoal = TransformVector(velocityGoal, turn.row[0], turn.row[1], turn.row[2]);
         QW accel = ScaleByReciprocalX(VectorSub(velocityGoal, velocity), VectorHolderFromMemory(g_2dded0.dt).m_q); // retail: lw rX,off(rY); qmtc2.ni rX
-        AddSoAcceleration(porbit->pjt, LimitVectorLength__FP6VECTORfT0(accel, accelMax));
+        AddSoAcceleration(porbit->pjt, ClampVectorLength(accel, accelMax));
     }
 }

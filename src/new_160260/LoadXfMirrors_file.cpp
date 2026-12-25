@@ -20,33 +20,33 @@ struct XFMIRROR { XF *pxfSource; XF *pxfTarget; int fPosition; int fRotation; };
 
 extern char D_002C44F0;
 
-extern "C" int S8Read__18CBinaryInputStream(Bis *);
+extern "C" int ReadBufferedS8(Bis *);
 
-extern "C" int S16Read__18CBinaryInputStream(Bis *);
+extern "C" int ReadBufferedS16(Bis *);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void SetXfKind(SO *, XF *, int);
 
 static inline XF *ReadXf(SO *palo, Bis *pbis)
 {
-    return (XF *)palo->PxfFromRef(S16Read__18CBinaryInputStream(pbis));
+    return (XF *)palo->PxfFromRef(ReadBufferedS16(pbis));
 }
 
 extern "C" void LoadXfMirrors(SO *palo, Bis *pbis)
 {
-    int count = S8Read__18CBinaryInputStream(pbis);
+    int count = ReadBufferedS8(pbis);
     if (count > 0) for (int cmirror = count; cmirror != 0; --cmirror) {
         ALLOCREQ req;
         req.cb = 0x10;
         req.cbAlign = 0x10;
-        XFMIRROR *pmirror = (XFMIRROR *)PvAllocSwClearImpl__Fi(&req);
+        XFMIRROR *pmirror = (XFMIRROR *)AllocateZeroedFrontMemory(&req);
         pmirror->pxfSource = ReadXf(palo, pbis);
         if (pmirror->pxfSource == 0)
             pmirror->pxfSource = (XF *)&D_002C44F0;
         pmirror->pxfTarget = ReadXf(palo, pbis);
-        pmirror->fPosition = S8Read__18CBinaryInputStream(pbis);
-        pmirror->fRotation = S8Read__18CBinaryInputStream(pbis);
+        pmirror->fPosition = ReadBufferedS8(pbis);
+        pmirror->fRotation = ReadBufferedS8(pbis);
         pmirror->pxfTarget->pxfmirror = pmirror;
         SetXfKind(palo, pmirror->pxfTarget, 0xF);
     }

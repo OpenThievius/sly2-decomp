@@ -1059,7 +1059,7 @@ extern "C" void EnableDisableLoPart(void *, int, int, int, int, LO *, LO *);
 
 extern "C" void JoltCm(CM *, int);
 
-extern "C" void TriggerJoyRumbleRumk__FP3JOY4RUMKf(void *, int, float);
+extern "C" void StartPadRecordPattern(void *, int, float);
 
 extern "C" void func_00210538(void *, int, int, int, LO *, LO *, float);
 
@@ -1672,7 +1672,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         JoltCm(&B_002DDF40, prec->arg[0].n);
         break;
     case 0x33:
-        TriggerJoyRumbleRumk__FP3JOY4RUMKf(B_002DFC00, prec->arg[1].n, prec->arg[0].f);
+        StartPadRecordPattern(B_002DFC00, prec->arg[1].n, prec->arg[0].f);
         break;
     case 0x34:
         func_00210538(B_003DD490, prec->arg[0].n, prec->arg[1].n, prec->arg[2].n, pseqnode->ploCtx, pseqnode->psw, prec->arg[3].f);
@@ -2036,7 +2036,7 @@ struct SEQNODEDONE : BASIC {
 
 extern "C" int CGc_FFindScreen(void *);
 
-extern "C" void ConsumeJoyButton(void *, int);
+extern "C" void ClearPadPressedBits(void *, int);
 
 extern "C" int FAsegaGone(LO *);
 
@@ -2468,7 +2468,7 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnodeBase, JSGE *precBase) {
             if (fDone == 0) {
                 break;
             }
-            ConsumeJoyButton(B_002DFC00, prec->arg[0].n);
+            ClearPadPressedBits(B_002DFC00, prec->arg[0].n);
         }
         if (fDone != 0) {
             B_004435F8 = 0;
@@ -2937,7 +2937,7 @@ void SetSeqnodeDrive(SEQNODE *node, JSGE *precDrive, LO *ploDrive) {
 }
 }
 
-extern "C" void SetTnTnsOverride(TN *, int);
+extern "C" void SetCameraZoneForcedState(TN *, int);
 
 extern "C" int FIsBasicDerivedFrom_1E4F20(void *, int);
 
@@ -2949,7 +2949,7 @@ extern "C" void func_001E4F20(SEQNODE *pseqnode, LO *plo)
 {
     TN *ptn = static_cast<TN *>(plo);
     if (pseqnode->ptn != 0) {
-        SetTnTnsOverride(pseqnode->ptn, -1);
+        SetCameraZoneForcedState(pseqnode->ptn, -1);
         pseqnode->ptn->psoFocus = 0;
         if (pseqnode->fTnAdded != 0)
             pseqnode->ptn->Remove();
@@ -2967,7 +2967,7 @@ extern "C" void func_001E4F20(SEQNODE *pseqnode, LO *plo)
         else
             pfollow = PpoSwFocus(B_003DD490_1E4F20);
         ptn->psoFocus = (SO *)pfollow;
-        SetTnTnsOverride(ptn, 1);
+        SetCameraZoneForcedState(ptn, 1);
     }
 }
 

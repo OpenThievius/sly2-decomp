@@ -5,17 +5,21 @@
 struct SENSORENTRY *PentryFindSensorLo(struct SENSOR *psensor, struct LO *plo);
 void SetSensorEntryState(struct SENSOR *psensor, struct SENSORENTRY *pentry, s32 state);
 
-void AddSensorLo(struct SENSOR *sensor, struct LO *plo) {
-    struct SENSORENTRY *entry;
-    u32 centry;
+#define SENSOR_ENTRIES_MAX 8U
+#define SENSOR_STATE_NOT_SENSED 0
 
-    if (PentryFindSensorLo(sensor, plo) == 0) {
-        centry = sensor->centry;
-        if (centry < 8U) {
-            sensor->centry = centry + 1;
-            entry = &sensor->aentry[centry];
-            entry->plo = plo;
-            SetSensorEntryState(sensor, entry, 0);
+/* Has the sensor watch an object it does not watch yet. */
+void AddSensorLo(struct SENSOR *sensor, struct LO *object) {
+    struct SENSORENTRY *entry;
+    u32 entryCount;
+
+    if (PentryFindSensorLo(sensor, object) == 0) {
+        entryCount = sensor->centry;
+        if (entryCount < SENSOR_ENTRIES_MAX) {
+            sensor->centry = entryCount + 1;
+            entry = &sensor->aentry[entryCount];
+            entry->plo = object;
+            SetSensorEntryState(sensor, entry, SENSOR_STATE_NOT_SENSED);
         }
     }
 }

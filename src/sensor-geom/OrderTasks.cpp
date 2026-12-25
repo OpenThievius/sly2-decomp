@@ -3,7 +3,7 @@
 #include "job.h"
 #include "sw.h"
 #include "stackframe.h"
-extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 extern "C" void VisitTaskInOrder(TASK *, int *, TASK **, int, int);
 extern "C" SW B_003DD490;
@@ -13,13 +13,13 @@ extern "C" void OrderTasks(int *pctask, TASK ***paptask)
     ALLOCREQ req;
     int align = 0x10;
     req.cb = B_003DD490.ctask << 2;
-    *paptask = (TASK **)PvAllocStackClearImpl__Fi((req.cbAlign = align, &req));
+    *paptask = (TASK **)AllocateZeroedBackMemory((req.cbAlign = align, &req));
     char frame[16];
     CStackFrame_Construct(frame);
     int bytes = B_003DD490.ctask << 2;
     req.cbAlign = align;
     req.cb = bytes;
-    TASK **all = (TASK **)PvAllocStackClearImpl__Fi(&req);
+    TASK **all = (TASK **)AllocateZeroedBackMemory(&req);
     int found = CploFindSwObjectsByClass(&B_003DD490, 5, 0x85, 0, B_003DD490.ctask, all);
     for (int i = 0; i < found; i++)
         all[i]->cVisit = 0;

@@ -7,10 +7,10 @@ struct SAVEVARLOC { SAVEVARREC *prec; int iElement; };
 extern "C" {
 int FFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
 CRef *SetF32__4CReff(CRef *, float);
-CRef *CRef_SetVectorPtr(CRef *, VECTOR *);
-CRef *CRef_SetClqPtr(CRef *, CLQ *);
-CRef *CRef_SetLmPtr(CRef *, LM *);
-CRef *CRef_SetSmpPtr(CRef *, SMP *);
+CRef *SetScriptValueVector(CRef *, VECTOR *);
+CRef *SetScriptValueQuadratic(CRef *, CLQ *);
+CRef *SetScriptValuePair(CRef *, LM *);
+CRef *SetScriptValueTriple(CRef *, SMP *);
 }
 CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, char *pbBase)
 {
@@ -46,16 +46,16 @@ CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, char *pbBase)
                 ref.SetBool(*(int *)pb);
             break;
         case 5:
-            CRef_SetVectorPtr(&ref, (VECTOR *)pb + savevarloc.iElement);
+            SetScriptValueVector(&ref, (VECTOR *)pb + savevarloc.iElement);
             break;
         case 6:
-            CRef_SetClqPtr(&ref, (CLQ *)(pb + savevarloc.iElement * 16));
+            SetScriptValueQuadratic(&ref, (CLQ *)(pb + savevarloc.iElement * 16));
             break;
         case 7:
-            CRef_SetLmPtr(&ref, (LM *)(pb + savevarloc.iElement * 8));
+            SetScriptValuePair(&ref, (LM *)(pb + savevarloc.iElement * 8));
             break;
         case 8:
-            CRef_SetSmpPtr(&ref, (SMP *)(pb + savevarloc.iElement * 12));
+            SetScriptValueTriple(&ref, (SMP *)(pb + savevarloc.iElement * 12));
             break;
         case 9:
             ref.SetS32(((int *)pb)[savevarloc.iElement]);

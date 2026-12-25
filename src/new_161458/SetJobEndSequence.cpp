@@ -12,7 +12,7 @@ void ClearHandsOff(void *, int);
 int FTaskComplete(int);
 void SetHandsOff(void *, int);
 void func_001A6CA8(OBJ *, int);
-void func_00213B00(BLOT *, int);
+void PlayBlotSpriteLabel(BLOT *, int);
 extern char B_003DD490[];
 extern float g_2dded0[];
 void SetJobEndSequence(OBJ *self, int arg1) {
@@ -73,7 +73,7 @@ void SetJobEndSequence(OBJ *self, int arg1) {
     case 1: {
         BLOT *objB = self->vB8;
         objB->Select(-1);
-        func_00213B00(self->vB8, self->seqA);
+        PlayBlotSpriteLabel(self->vB8, self->seqA);
         return;
     }
     case 3: {
@@ -82,7 +82,7 @@ void SetJobEndSequence(OBJ *self, int arg1) {
         return;
     }
     case 2:
-        func_00213B00(self->vB8, self->seqB);
+        PlayBlotSpriteLabel(self->vB8, self->seqB);
         break;
     }
 }

@@ -1,56 +1,46 @@
 #include "sly2.h"
 #include "cref.h"
 int memcmp(const void *, const void *, unsigned int);
+
+// Whether two values have the same tag and payload: words as they are (so lists and procedures by address), boxed kinds by their contents. The
+// other tags hold nothing to compare.
 int CRef::operator==(const CRef &other)
 {
-    float *a;
-    float *b;
-    int result;
-    float x;
-    float y;
+    float *first;
+    float *second;
+    int isEqual;
     if (m_tagk != other.m_tagk)
         return 0;
     switch (m_tagk) {
-    case 0x15:
-    case 0x16:
-    case 0x17:
-    case 0x18:
-    case 0x19:
-    case 0x1F:
-    case 0x20:
-    case 0x21:
-    case 0x22:
-    case 0x23:
+    case TAGK_S32:
+    case TAGK_F32:
+    case TAGK_Bool:
+    case TAGK_Symid:
+    case TAGK_Bifk:
+    case TAGK_Pair:
+    case TAGK_Proc:
+    case TAGK_Basic:
+    case TAGK_Method:
+    case 0x23: /* a kind no setter names */
         return m_tag.m_n == other.m_tag.m_n;
-    case 0x1B:
-        return memcmp(m_tag.m_pmatrix, other.m_tag.m_pmatrix, 0x40) == 0;
-    case 0x1D:
-        a = (float *)m_tag.m_pclq;
-        b = (float *)other.m_tag.m_pclq;
-        result = 0;
-        if (a[0] == b[0]) {
-            x = a[1];
-            y = b[1];
-            if (x == y)
-                result = 1;
-        }
-        return result;
-    case 0x1A:
-    case 0x1C:
-    case 0x1E:
-        a = (float *)m_tag.m_pclq;
-        b = (float *)other.m_tag.m_pclq;
-        result = 0;
-        if (a[0] == b[0]) {
-            if (a[1] == b[1]) {
-                x = a[2];
-                y = b[2];
-            check:
-                if (x == y)
-                    result = 1;
-            }
-        }
-        return result;
+    case TAGK_Matrix:
+        return memcmp(m_tag.m_pmatrix, other.m_tag.m_pmatrix, sizeof(MATRIX4)) == 0;
+    case TAGK_Lm:
+        first = (float *)m_tag.m_plm;
+        second = (float *)other.m_tag.m_plm;
+        isEqual = 0;
+        if (first[0] == second[0] && first[1] == second[1])
+            isEqual = 1;
+        return isEqual;
+    case TAGK_Vector:
+    case TAGK_Clq:
+    case TAGK_Smp:
+        first = (float *)m_tag.m_pvector;
+        second = (float *)other.m_tag.m_pvector;
+        isEqual = 0;
+        if (first[0] == second[0] && first[1] == second[1] && first[2] == second[2])
+            isEqual = 1;
+        return isEqual;
     default:
         return 1;
     }

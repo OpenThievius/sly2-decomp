@@ -41,9 +41,9 @@ CPHOST_ALIAS(UpdateCplook);
 CPHOST_ALIAS(bevy_camera_looks_reset);
 CPHOST_ALIAS(ActivateCplookat);
 CPHOST_ALIAS(UpdateCplookat);
-CPHOST_ALIAS(ActivateCptn__FP4CPTNPv);
-CPHOST_ALIAS(DeactivateCptn);
-CPHOST_ALIAS(bevy_camera_follow_new);
+CPHOST_ALIAS(ActivateFollowCameraController);
+CPHOST_ALIAS(DeactivateFollowCameraController);
+CPHOST_ALIAS(ResetFollowCameraController);
 CPHOST_ALIAS(bevy_classes_k30_cam_activate);
 CPHOST_ALIAS(bevy_classes_k30_cam_deactivate);
 CPHOST_ALIAS(CplcyCamobj_Update);
@@ -77,7 +77,7 @@ CPHOST_ALIAS(CplcyCamobj_Update);
 #define CPHOST_SLOTS_CPLCYCAMOBJ CPHOST_OVERRIDES(CPLCY_Destruct, bevy_classes_k30_cam_activate, bevy_classes_k30_cam_deactivate, CplcyCamobj_Update)
 /* CPTN: its own destructor, activate and deactivate; Update stays the trapping default (see above) */
 #define CPHOST_SLOTS_CPTN                                                                                                \
-    virtual void Destruct() { host_bevy_camera_follow_new(this, 0, 0); }                                                 \
-    virtual void Activate(SO *pso, void *pv) { host_ActivateCptn__FP4CPTNPv(this, pso, pv); }                            \
-    virtual void Deactivate(SO *pso, void *pv) { host_DeactivateCptn(this, pso, pv); }
+    virtual void Destruct() { host_ResetFollowCameraController(this, 0, 0); }                                                 \
+    virtual void Activate(SO *pso, void *pv) { host_ActivateFollowCameraController(this, pso, pv); }                            \
+    virtual void Deactivate(SO *pso, void *pv) { host_DeactivateFollowCameraController(this, pso, pv); }
 #endif

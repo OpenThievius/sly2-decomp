@@ -8,7 +8,7 @@
 #include "xfm.h"
 #include "bspzone.h"
 
-struct CBinaryInputStream;
+struct BufferedStream;
 
 extern "C" void InitXfm(void *pxfm);
 
@@ -19,18 +19,18 @@ void func_00227350(BSPZONE *pzone)
 }
 
 extern "C" {
-void LoadXfmBaseFromBrx(BSPZONE *, CBinaryInputStream *);
-void CBinaryInputStream_ReadGeom(CBinaryInputStream *, void *);
-void CBinaryInputStream_ReadBspc(CBinaryInputStream *, void *, void *);
-unsigned U32Read__18CBinaryInputStream(CBinaryInputStream *);
-void LoadOptionsFromBrx__FPvP18CBinaryInputStream(void *, CBinaryInputStream *);
+void LoadXfmBaseFromBrx(BSPZONE *, BufferedStream *);
+void ReadMeshFromStream(BufferedStream *, void *);
+void ReadFaceTree(BufferedStream *, void *, void *);
+unsigned ReadBufferedU32(BufferedStream *);
+void LoadOptionsFromBrx__FPvP14BufferedStream(void *, BufferedStream *);
 
-void func_00227380(BSPZONE *pzone, CBinaryInputStream *pstream) {
+void func_00227380(BSPZONE *pzone, BufferedStream *pstream) {
     LoadXfmBaseFromBrx(pzone, pstream);
-    pzone->grf = U32Read__18CBinaryInputStream(pstream);
-    CBinaryInputStream_ReadGeom(pstream, pzone->geom);
-    CBinaryInputStream_ReadBspc(pstream, pzone->geom, &pzone->bspc);
-    LoadOptionsFromBrx__FPvP18CBinaryInputStream(pzone, pstream);
+    pzone->grf = ReadBufferedU32(pstream);
+    ReadMeshFromStream(pstream, pzone->geom);
+    ReadFaceTree(pstream, pzone->geom, &pzone->bspc);
+    LoadOptionsFromBrx__FPvP14BufferedStream(pzone, pstream);
 }
 }
 

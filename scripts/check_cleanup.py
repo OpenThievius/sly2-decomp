@@ -62,7 +62,7 @@ def check_files(paths):
     """Problems for added files that could be game data or build output."""
     return [f'{path}: game data or build output must not be committed (see .gitignore)' for path in paths if FORBIDDEN_FILES.search(path)]
 
-TREE_METRICS = (  # --all: what is left to clean in matched code, counted per module (ROADMAP item 1)
+TREE_METRICS = (  # --all: what is left to clean in matched code, counted per module
     ('local_shared_type', SOURCE_WARNING_RULES[0][0]),
     ('padding', WARNING_RULES[0][0]),
     ('cast_offset', WARNING_RULES[1][0]),

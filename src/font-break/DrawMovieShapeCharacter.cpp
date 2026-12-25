@@ -11,7 +11,7 @@ struct SHAPEPARAM { s32 field_0x0; s32 kind; f32 base; s32 limit; u8 unknown_0x1
 struct DRAWENTRY { s32 kind; f32 order; s32 tag; s32 call; };
 extern "C" {
 extern VIFS g_2dea28;
-DRAWENTRY *OnGameLoad__FP4GAME(void);
+DRAWENTRY *AddDrawEntry(void);
 static inline void Pad(VIFS *pv) { while ((sptr)pv->pbCur & 0xF) { *(int *)pv->pbCur = 0; pv->pbCur = pv->pbCur + 4; } }
 /* the word copy of VIFS::AddVifUnpack: the remainder first, then four words a step */
 static inline void CopyWords(int *to, int *from, int count)
@@ -81,7 +81,7 @@ void DrawMovieShapeCharacter(SHAPECHARACTER *pcharacter, SHAPEMATRIX *pmatrix, S
     *(int *)tag |= (int)((g_2dea28.pbCur - tag) >> 4) - 1;
     *(s64 *)g_2dea28.pbCur = 0x60000000;
     g_2dea28.pbCur += 0x10;
-    DRAWENTRY *slot = OnGameLoad__FP4GAME();
+    DRAWENTRY *slot = AddDrawEntry();
     slot->kind = 0x15;
     slot->order = pparam->base + (float)(pcharacter->pblot->order << 0x12);
     slot->tag = EE_PHYSICAL((sptr)tag);

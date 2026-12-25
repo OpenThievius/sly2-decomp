@@ -8,7 +8,7 @@ Proc *PprocNew(void);
 void func_00257038(Proc **h, Proc *p);
 void CFramePtr_Assign(void *h, Frame *f);
 void PairHandle_Assign(void *h, Pair *p);
-void CRef_ConstructProc(Ref *r, Proc *p);
+void ConstructScriptValueFunction(Ref *r, Proc *p);
 void CProc_DeletingDestructor(Proc *p, int f);
 }
 Ref *RefEvalLambda(Ref *ret, Pair *pair, Frame *frame)
@@ -32,7 +32,7 @@ Ref *RefEvalLambda(Ref *ret, Pair *pair, Frame *frame)
     }
     h->crefReq = req;
     h->fVarArg = vararg;
-    CRef_ConstructProc(ret, h);
+    ConstructScriptValueFunction(ret, h);
     Proc *t = h;
     if (t && --t->cref == 0)
         CProc_DeletingDestructor(t, 3);

@@ -188,7 +188,7 @@ extern "C" void func_002046F0(void *, void *);
 
 extern "C" float RadNormalize__Ff(float);
 
-extern "C" QW SetVectorCylind__FP6VECTORfff(float, float, float);
+extern "C" QW ComputePolarOffset(float, float, float);
 
 extern "C" QW *PmatLoWorld(void *);
 
@@ -208,7 +208,7 @@ extern "C" void SetJtGoalVelocityFromStick(SLY *psly, STICKVEL *pvel, void *pact
 
     VU_SCALE dir;
     int side;
-    dir.q = SetVectorCylind__FP6VECTORfff(RadNormalize__Ff(radStick - psly->radHeading), uStick, 0.0f);
+    dir.q = ComputePolarOffset(RadNormalize__Ff(radStick - psly->radHeading), uStick, 0.0f);
 
     if (dir.v.y > g_2bf9f0) {
         if (psly->field_0x1038 == 0) {

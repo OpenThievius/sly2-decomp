@@ -6,15 +6,17 @@ extern char B_003DD040[];
 extern LM g_2bbb60;
 float MarkClockTickRealOnly__FP5CLOCK(void *);
 }
-extern "C" float GAccuracyRhythmCue(RHYTHM *prhythm, RHYTHMNOTE *pnote)
+
+/* How close to a cue the music is now: 1 on it, 0 at the edge of the window before or after it. */
+extern "C" float GAccuracyRhythmCue(RHYTHM *rhythm, RHYTHMNOTE *cue)
 {
-    float tMusic = MarkClockTickRealOnly__FP5CLOCK(B_003DD040);
-    float tCue = pnote->time;
+    float musicTime = MarkClockTickRealOnly__FP5CLOCK(B_003DD040);
+    float cueTime = cue->time;
     float ratio;
-    if (tMusic < tCue) {
-        ratio = (tCue - tMusic) / prhythm->windowEarly;
+    if (musicTime < cueTime) {
+        ratio = (cueTime - musicTime) / rhythm->windowEarly;
     } else {
-        ratio = (tMusic - tCue) / prhythm->windowLate;
+        ratio = (musicTime - cueTime) / rhythm->windowLate;
     }
     float accuracy = 1.0f - ratio;
     return (1.0f - accuracy) * g_2bbb60.gMin + accuracy * g_2bbb60.gMax;

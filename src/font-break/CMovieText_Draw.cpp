@@ -16,11 +16,11 @@ struct ZEROAFF { float f[8]; ZEROAFF() { memset(this, 0, sizeof(*this)); } };
 struct PKT { int a; float b; unsigned c; int d; };
 struct GPARAM { int a; int b; float f8; int c; QW q10; QW q20; };
 extern "C" {
-void CMovieText_SetBaseColor(MT *, COLOR4 *);
+void SetMovieTextBaseColor(MT *, COLOR4 *);
 void CMovieText_BuildGsMatrix(MT *, float *, float *);
 void CMovieText_DrawGlyphs(MT *, float *, GPARAM *);
-void CopyAqw__FPvT0i(void *, void *, int);
-PKT *OnGameLoad__FP4GAME();
+void CopyQuadwords(void *, void *, int);
+PKT *AddDrawEntry();
 extern char B_002DF010[];
 extern char B_00442210[];
 extern QW g_2a2e10;
@@ -37,7 +37,7 @@ static inline void AddDirect(DMAS *d, void *src, int count)
     }
     *d->pwCur = 0x50000000 | count;
     d->pwCur += 1;
-    CopyAqw__FPvT0i(d->pwCur, src, count);
+    CopyQuadwords(d->pwCur, src, count);
     d->pwCur += count * 4;
 }
 static inline void PadEnd(DMAS *d)
@@ -59,7 +59,7 @@ void CMovieText_Draw(MT *pmt, ARGS *pargs, int arg2)
         pmt->i8C = pargs->i18;
         pmt->i94 = arg2;
         COLOR4 color = pargs->color;
-        CMovieText_SetBaseColor(pmt, &color);
+        SetMovieTextBaseColor(pmt, &color);
         ZEROAFF aff;
         aff.f[3] = pmt->ryScale * pmt->gScale;
         aff.f[4] = pmt->f6C;
@@ -83,7 +83,7 @@ void CMovieText_Draw(MT *pmt, ARGS *pargs, int arg2)
         *tag = *tag | (int)((((sptr)g_2dea28.pwCur - (sptr)tag) >> 4) - 1);
         *(s64 *)g_2dea28.pwCur = 0x60000000;
         g_2dea28.pwCur += 4;
-        PKT *p = OnGameLoad__FP4GAME();
+        PKT *p = AddDrawEntry();
         p->a = 0x15;
         p->b = (float)(pmt->i94 << 18);
         p->c = EE_PHYSICAL((uptr)tag);

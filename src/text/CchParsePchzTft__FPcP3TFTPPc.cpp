@@ -4,34 +4,59 @@
 #endif
 #include "sly2.h"
 #include "tft.h"
-extern unsigned char RO_002AA6A1[];
+#include "ctypeflags.h"
+extern unsigned char RO_002AA6A1[]; // the CTYPE_* class bits of each character
+
+#define TFT_CLEARED_BYTES 0x34
+#define CASE_OFFSET ('a' - 'A')
+
+// The steps of the parser, in the order a conversion is written.
+enum FormatParseState {
+    FORMAT_PARSE_PERCENT,    // the '%'
+    FORMAT_PARSE_FLAGS,      // - + space # 0
+    FORMAT_PARSE_WIDTH,      // the width and an optional '.'
+    FORMAT_PARSE_PRECISION,  // the precision after the '.'
+    FORMAT_PARSE_LENGTH,     // h, l, ll, L, q, or a vector's v, V, m, M
+    FORMAT_PARSE_CONVERSION, // the conversion letter
+    FORMAT_PARSE_DONE
+};
+
+// TFT::cbArg, the size of an integer argument.
+enum FormatLength {
+    FORMAT_LENGTH_INT,
+    FORMAT_LENGTH_SHORT, // h
+    FORMAT_LENGTH_LONG   // l, ll, L, q: 64 bits
+};
+
 int CchParsePchzInt(char *, int *);
+
+// Fills the record from the conversion at the text (a '*' takes the next argument) and gives the count of characters read.
 #ifdef __mips__
-int CchParsePchzTft(char *pchz, TFT *ptft, char **ppvaArg)
+int CchParsePchzTft(char *text, TFT *format, char **arguments)
 #else
-int CchParsePchzTft(char *pchz, TFT *ptft, va_list *ppvaArg) /* host: advances the caller's va_list, as retail advances its slot pointer */
+int CchParsePchzTft(char *text, TFT *format, va_list *arguments) /* host: advances the caller's va_list, as retail advances its slot pointer */
 #endif
 {
-    int state = 0;
-    unsigned char *pch = (unsigned char *)pchz;
+    int state = FORMAT_PARSE_PERCENT;
+    unsigned char *cursor = (unsigned char *)text;
     int next;
 
-    memset(ptft, 0, 0x34);
-    if (*pch != 0) {
+    memset(format, 0, TFT_CLEARED_BYTES);
+    if (*cursor != 0) {
         for (;;) {
             int advance = 0;
             next = state;
             switch (state) {
-            case 0: {
-                int ch = *pch;
+            case FORMAT_PARSE_PERCENT: {
+                int ch = *cursor;
                 if (ch != '%') {
-                    next = 6;
+                    next = FORMAT_PARSE_DONE;
                 } else {
-                    int chNext = pch[1];
-                    next = 1;
-                    if (chNext == ch) {
-                        ptft->chType = chNext;
-                        next = 6;
+                    int following = cursor[1];
+                    next = FORMAT_PARSE_FLAGS;
+                    if (following == ch) {
+                        format->chType = following;
+                        next = FORMAT_PARSE_DONE;
                         advance = 2;
                     } else {
                         advance = 1;
@@ -39,142 +64,142 @@ int CchParsePchzTft(char *pchz, TFT *ptft, va_list *ppvaArg) /* host: advances t
                 }
                 break;
             }
-            case 1:
-                switch (*pch) {
+            case FORMAT_PARSE_FLAGS:
+                switch (*cursor) {
                 case '-':
-                    ptft->fLeft = 1;
+                    format->fLeft = 1;
                     advance = 1;
                     break;
                 case '+':
-                    ptft->fPlus = 1;
+                    format->fPlus = 1;
                     advance = 1;
                     break;
                 case ' ':
-                    ptft->fSpace = 1;
+                    format->fSpace = 1;
                     advance = 1;
                     break;
                 case '#':
-                    ptft->fAlt = 1;
+                    format->fAlt = 1;
                     advance = 1;
                     break;
                 case '0':
-                    ptft->fZero = 1;
+                    format->fZero = 1;
                     advance = 1;
                     break;
                 default:
-                    next = 2;
+                    next = FORMAT_PARSE_WIDTH;
                     break;
                 }
                 break;
-            case 2:
-                if (*pch == '*') {
+            case FORMAT_PARSE_WIDTH:
+                if (*cursor == '*') {
 #ifdef __mips__
-                    int *pnArg = (int *)*ppvaArg;
+                    int *argument = (int *)*arguments;
                     int width;
-                    *ppvaArg = (char *)(pnArg + 2);
-                    width = *pnArg;
+                    *arguments = (char *)(argument + 2);
+                    width = *argument;
 #else
-                    int width = va_arg(*ppvaArg, int);
+                    int width = va_arg(*arguments, int);
 #endif
-                    ptft->cchWidth = width;
+                    format->cchWidth = width;
                     if (width < 0) {
                         width = (width < 0) ? -width : width;
-                        ptft->fLeft = 1;
-                        ptft->cchWidth = width;
+                        format->fLeft = 1;
+                        format->cchWidth = width;
                     }
                     advance = 1;
                 } else {
-                    advance = CchParsePchzInt((char *)pch, &ptft->cchWidth);
+                    advance = CchParsePchzInt((char *)cursor, &format->cchWidth);
                 }
-                if (pch[advance] == '.') {
-                    next = 3;
+                if (cursor[advance] == '.') {
+                    next = FORMAT_PARSE_PRECISION;
                     advance++;
                 } else {
-                    next = 4;
+                    next = FORMAT_PARSE_LENGTH;
                 }
                 break;
-            case 3:
-                if (*pch == '*') {
+            case FORMAT_PARSE_PRECISION:
+                if (*cursor == '*') {
 #ifdef __mips__
-                    int *pnArg = (int *)*ppvaArg;
-                    int prec;
-                    *ppvaArg = (char *)(pnArg + 2);
-                    prec = *pnArg;
+                    int *argument = (int *)*arguments;
+                    int precision;
+                    *arguments = (char *)(argument + 2);
+                    precision = *argument;
 #else
-                    int prec = va_arg(*ppvaArg, int);
+                    int precision = va_arg(*arguments, int);
 #endif
                     advance = 1;
-                    prec = (prec < 0) ? -prec : prec;
-                    ptft->cchPrec = prec;
+                    precision = (precision < 0) ? -precision : precision;
+                    format->cchPrec = precision;
                 } else {
-                    advance = CchParsePchzInt((char *)pch, &ptft->cchPrec);
+                    advance = CchParsePchzInt((char *)cursor, &format->cchPrec);
                 }
-                ptft->fPrec = ptft->cchPrec == 0;
-                next = 4;
+                format->fPrec = format->cchPrec == 0;
+                next = FORMAT_PARSE_LENGTH;
                 break;
-            case 4: {
-                switch (*pch) {
+            case FORMAT_PARSE_LENGTH: {
+                switch (*cursor) {
                 case 'h':
-                    ptft->cbArg = 1;
+                    format->cbArg = FORMAT_LENGTH_SHORT;
                     advance = 1;
                     break;
                 case 'l':
                     advance = 1;
-                    if (pch[1] != 'l') {
-                        ptft->cbArg = 2;
+                    if (cursor[1] != 'l') {
+                        format->cbArg = FORMAT_LENGTH_LONG;
                         break;
                     }
                 case 'L':
                 case 'q':
-                    ptft->cbArg = 2;
+                    format->cbArg = FORMAT_LENGTH_LONG;
                     advance++;
                     break;
                 case 'M':
                 case 'V':
                 case 'm':
                 case 'v': {
-                    int kind = 3;
-                    int row = 1;
+                    int elementCount = 3;
+                    int rowCount = 1;
                     int ch;
                     int lower;
-                    if (RO_002AA6A1[*pch] & 1)
-                        kind = 4;
-                    ptft->cVecElem = kind;
-                    ch = *pch;
-                    lower = (RO_002AA6A1[ch] & 1) ? ch + 0x20 : ch;
+                    if (RO_002AA6A1[*cursor] & CTYPE_UPPER)
+                        elementCount = 4;
+                    format->cVecElem = elementCount;
+                    ch = *cursor;
+                    lower = (RO_002AA6A1[ch] & CTYPE_UPPER) ? ch + CASE_OFFSET : ch;
                     if (lower ^ 'v')
-                        row = kind;
-                    ptft->cVecRow = row;
+                        rowCount = elementCount;
+                    format->cVecRow = rowCount;
                     advance = 1;
                     break;
                 }
                 default:
                     break;
                 }
-                next = 5;
+                next = FORMAT_PARSE_CONVERSION;
                 break;
             }
-            case 5:
-                if (*pch != '%') {
-                    int ch = *pch;
-                    int ch2;
+            case FORMAT_PARSE_CONVERSION:
+                if (*cursor != '%') {
+                    int ch = *cursor;
+                    int letter;
                     int lower;
-                    ptft->fUpper = RO_002AA6A1[ch] & 1;
-                    ch2 = *pch;
-                    lower = (RO_002AA6A1[ch2] & 1) ? ch2 + 0x20 : ch2;
-                    ptft->chType = lower;
+                    format->fUpper = RO_002AA6A1[ch] & CTYPE_UPPER;
+                    letter = *cursor;
+                    lower = (RO_002AA6A1[letter] & CTYPE_UPPER) ? letter + CASE_OFFSET : letter;
+                    format->chType = lower;
                 }
                 advance = 1;
-                next = 6;
+                next = FORMAT_PARSE_DONE;
                 break;
             default:
-                return (int)(pch - (unsigned char *)pchz);
+                return (int)(cursor - (unsigned char *)text);
             }
-            pch += advance;
+            cursor += advance;
             state = next;
-            if (*pch == 0 || next == 6)
+            if (*cursor == 0 || next == FORMAT_PARSE_DONE)
                 break;
         }
     }
-    return (int)(pch - (unsigned char *)pchz);
+    return (int)(cursor - (unsigned char *)text);
 }

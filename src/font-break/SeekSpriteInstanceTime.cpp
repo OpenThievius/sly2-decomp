@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "fbsprite.h"
 extern "C" {
-int FGetSpriteSlotTransform(SPRITEMOVIE *, int, AFFINE2D *, RGBA *, RGBA *, int, void *);
+int FindSpriteTransform(SPRITEMOVIE *, int, AFFINE2D *, RGBA *, RGBA *, int, void *);
 void ClearSpriteInstance(SPRITE *, int);
 void UpdateSpriteInstance(float, SPRITE *, int, AFFINE2D *, RGBA *, RGBA *);
 }
@@ -21,7 +21,7 @@ void SeekSpriteInstanceTime(float t, SPRITE *sprite, int iinst, SLOT *slot)
     } else {
         SPRITEMOVIE *movie = sprite->pmovie;
         int index = (int)(sprite - movie->asprite);
-        if (!FGetSpriteSlotTransform(movie, index, &l.mat, l.add, l.mul, 0, 0))
+        if (!FindSpriteTransform(movie, index, &l.mat, l.add, l.mul, 0, 0))
             return;
     }
     ClearSpriteInstance(sprite, iinst);

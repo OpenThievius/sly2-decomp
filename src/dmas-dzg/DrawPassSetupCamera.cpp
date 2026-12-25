@@ -6,11 +6,11 @@ struct V4_157CF0 { V3_157CF0 v; float w; };
 /* the DMA stream a pass appends to (name from the mangled methods; only the word at 0x20 is read here) */
 #include "vifs.h"
 extern "C" {
-void AddDmaCall__4DMASP2QW(void *, void *);
+void AddDmaCallTag(void *, void *);
 void AddDmaCnt__4DMAS(void *);
 void AddVifBaseOffset__4VIFSii(void *, int, int);
 void AddVifDirect__4VIFSiP2QWi(void *, int, void *, int);
-int AddVifFlush__4VIFS(void *);
+int WriteVifFlush(void *);
 void AddVifUnpack__4VIFS3UPKiPvi(void *, int, int, void *, int);
 void EndDmaCnt__4DMAS(void *);
 void bevy_camera_cm_14f768(void *, int, int, void *, void *);
@@ -29,16 +29,16 @@ void DrawPassSetupCamera(VIFS *arg0, int arg1, int arg2) {
     QW mat[8];
     if (B_003DD490.field_0x3E38 != 0) {
         if (g_2dea4c == (void *)B_002DEA50) {
-            AddDmaCall__4DMASP2QW(arg0, B_002DF940);
+            AddDmaCallTag(arg0, B_002DF940);
         } else {
-            AddDmaCall__4DMASP2QW(arg0, B_002DFA80);
+            AddDmaCallTag(arg0, B_002DFA80);
         }
     } else {
-        AddDmaCall__4DMASP2QW(arg0, B_002DF800);
+        AddDmaCallTag(arg0, B_002DF800);
     }
     arg0->field_0x20 = 1;
     AddDmaCnt__4DMAS(arg0);
-    AddVifFlush__4VIFS(arg0);
+    WriteVifFlush(arg0);
     AddVifDirect__4VIFSiP2QWi(arg0, 0x25, B_002DF010, 0);
     AddVifBaseOffset__4VIFSii(arg0, 0, 0);
     params[0].v = *(V3_157CF0 *)D_002C1F00;

@@ -6,16 +6,16 @@
 #include "sly2.h"
 struct Bis;
 extern "C" {
-unsigned U8Read__18CBinaryInputStream(Bis *);
-int S8Read__18CBinaryInputStream(Bis *);
-int S16Read__18CBinaryInputStream(Bis *);
-int S32Read__18CBinaryInputStream(Bis *);
-float F32Read__18CBinaryInputStream(Bis *);
-void ReadVector__18CBinaryInputStreamP6VECTOR(Bis *, VECTOR *);
-void CBinaryInputStream_ReadMatrix4(Bis *, MATRIX4 *);
-void func_00117F90(Bis *, CLQ *);
-void func_00117FB0(Bis *, LM *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+unsigned ReadBufferedU8(Bis *);
+int ReadBufferedS8(Bis *);
+int ReadBufferedS16(Bis *);
+int ReadBufferedS32(Bis *);
+float ReadBufferedFloat(Bis *);
+void ReadBufferedVector3(Bis *, VECTOR *);
+void ReadBufferedMatrix4(Bis *, MATRIX4 *);
+void ReadBufferedQuadratic(Bis *, CLQ *);
+void ReadBufferedRange(Bis *, LM *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocAct(int);
 QW GetXfDofValue(XF *, XF *);
 void InsertXfAct(ALO *, XF *, ACT *);
@@ -35,18 +35,18 @@ struct XFLOADVIEW {
 };
 static inline XF *ReadXf(ALO *palo, Bis *pbis)
 {
-    int id = S16Read__18CBinaryInputStream(pbis);
+    int id = ReadBufferedS16(pbis);
     return (XF *)palo->PxfFromRef(id);
 }
 extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
 {
     int index = 0;
     ALLOCREQ req;
-    int count = S16Read__18CBinaryInputStream(pbis);
+    int count = ReadBufferedS16(pbis);
     req.cb = count << 8;
     req.cbAlign = 0x10;
     palo->cxf = count;
-    palo->axf = (XF *)PvAllocSwClearImpl__Fi(&req);
+    palo->axf = (XF *)AllocateZeroedFrontMemory(&req);
     {
         ACT2 *actB;
         ACT4 *actC;
@@ -58,16 +58,16 @@ extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
         for (; index < palo->cxf; index++) {
             XF *rec = &palo->axf[index];
             rec->pxfParent = ReadXf(palo, pbis);
-            rec->dof = S16Read__18CBinaryInputStream(pbis);
-            rec->id = S32Read__18CBinaryInputStream(pbis);
-            unsigned flags = U8Read__18CBinaryInputStream(pbis);
+            rec->dof = ReadBufferedS16(pbis);
+            rec->id = ReadBufferedS32(pbis);
+            unsigned flags = ReadBufferedU8(pbis);
             if (flags & 1) {
-                float scaleA = F32Read__18CBinaryInputStream(pbis);
+                float scaleA = ReadBufferedFloat(pbis);
                 ((XFLOADVIEW *)rec)->limitHi = 1000;
                 ((XFLOADVIEW *)rec)->limitLo = (int)(scaleA * 1000.0f);
             } else if (flags & 2) {
-                ((XFLOADVIEW *)rec)->limitLo = (int)(F32Read__18CBinaryInputStream(pbis) * 1000.0f);
-                ((XFLOADVIEW *)rec)->limitHi = (int)(F32Read__18CBinaryInputStream(pbis) * 1000.0f);
+                ((XFLOADVIEW *)rec)->limitLo = (int)(ReadBufferedFloat(pbis) * 1000.0f);
+                ((XFLOADVIEW *)rec)->limitHi = (int)(ReadBufferedFloat(pbis) * 1000.0f);
             } else {
                 ((XFLOADVIEW *)rec)->limitLo = 1000;
                 ((XFLOADVIEW *)rec)->limitHi = 1000;
@@ -79,7 +79,7 @@ extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
                 fresh->act.kind = 1;
                 fresh->field_0x1C = 2;
                 actA = fresh;
-                actA->act.xfk = S8Read__18CBinaryInputStream(pbis);
+                actA->act.xfk = ReadBufferedS8(pbis);
             }
             hasB = flags & 8;
             if (hasB) {
@@ -87,15 +87,15 @@ extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
                 fresh->act.kind = 2;
                 fresh->act.vtable = D_002CA7E0;
                 actB = fresh;
-                actB->act.xfk = S8Read__18CBinaryInputStream(pbis);
-                actB->sLookat = F32Read__18CBinaryInputStream(pbis);
-                func_00117F90(pbis, &actB->clqPan);
-                func_00117FB0(pbis, &actB->lmPan);
-                func_00117F90(pbis, &actB->clqTilt);
-                func_00117FB0(pbis, &actB->lmTilt);
-                actB->priorityLookat = S8Read__18CBinaryInputStream(pbis);
-                actB->priorityRest = S8Read__18CBinaryInputStream(pbis);
-                actB->oidTarget = S32Read__18CBinaryInputStream(pbis);
+                actB->act.xfk = ReadBufferedS8(pbis);
+                actB->sLookat = ReadBufferedFloat(pbis);
+                ReadBufferedQuadratic(pbis, &actB->clqPan);
+                ReadBufferedRange(pbis, &actB->lmPan);
+                ReadBufferedQuadratic(pbis, &actB->clqTilt);
+                ReadBufferedRange(pbis, &actB->lmTilt);
+                actB->priorityLookat = ReadBufferedS8(pbis);
+                actB->priorityRest = ReadBufferedS8(pbis);
+                actB->oidTarget = ReadBufferedS32(pbis);
             }
             hasC = flags & 0x10;
             if (hasC) {
@@ -103,9 +103,9 @@ extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
                 fresh->act.kind = 4;
                 fresh->act.vtable = D_002CA7A0;
                 actC = fresh;
-                actC->act.xfk = S8Read__18CBinaryInputStream(pbis);
-                actC->uBank = F32Read__18CBinaryInputStream(pbis);
-                actC->dtPredict = F32Read__18CBinaryInputStream(pbis);
+                actC->act.xfk = ReadBufferedS8(pbis);
+                actC->uBank = ReadBufferedFloat(pbis);
+                actC->dtPredict = ReadBufferedFloat(pbis);
             }
             int hasD = flags & 0x20;
             if (hasD) {
@@ -114,13 +114,13 @@ extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
                 fresh->act.kind = 9;
                 fresh->act.xfk = 0x14;
                 actD = fresh;
-                ReadVector__18CBinaryInputStreamP6VECTOR(pbis, &actD->vec20);
+                ReadBufferedVector3(pbis, &actD->vec20);
             }
             switch (rec->dof) {
             case 0:
             case 13:
             case 15:
-                CBinaryInputStream_ReadMatrix4(pbis, &rec->mat);
+                ReadBufferedMatrix4(pbis, &rec->mat);
                 break;
             case 8:
             case 14:
@@ -135,7 +135,7 @@ extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
                 rec->mat.mat[3][2] = -rec->pxfSource->mat.mat[3][2];
                 break;
             default:
-                CBinaryInputStream_ReadMatrix4(pbis, &rec->mat);
+                ReadBufferedMatrix4(pbis, &rec->mat);
                 QW dof = GetXfDofValue(rec, rec);
                 rec->field_0xE0 = dof;
                 rec->posGoal = dof;

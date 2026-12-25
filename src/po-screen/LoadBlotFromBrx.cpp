@@ -4,11 +4,11 @@
 
 struct BIS;
 extern "C" void LoadLoFromBrx(BLOT *, BIS *);
-extern "C" int S8Read__18CBinaryInputStream(BIS *);
-extern "C" float F32Read__18CBinaryInputStream(BIS *);
-extern "C" unsigned U32Read__18CBinaryInputStream(BIS *);
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
-extern "C" void func_00118458(BIS *, BLOTSTREAM *);
+extern "C" int ReadBufferedS8(BIS *);
+extern "C" float ReadBufferedFloat(BIS *);
+extern "C" unsigned ReadBufferedU32(BIS *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
+extern "C" void ReadBufferedBlock64(BIS *, BLOTSTREAM *);
 extern "C" void AppendSlEntry(void *, void *);
 extern "C" void LoadMovieDictionary(void *, BIS *, void *, void *, void *);
 extern "C" void LoadMovieSprites(void *, BIS *, void *);
@@ -19,21 +19,21 @@ void LoadBlotFromBrx(BLOT *blot, BIS *stream) {
     blot->labelAppear = 0x30F;
     blot->labelDisappear = 0x311;
     LoadLoFromBrx(blot, stream);
-    int streamed = S8Read__18CBinaryInputStream(stream);
-    blot->dwell = F32Read__18CBinaryInputStream(stream);
-    blot->height = U32Read__18CBinaryInputStream(stream);
-    blot->width = U32Read__18CBinaryInputStream(stream);
-    blot->field_0xBC = U32Read__18CBinaryInputStream(stream);
+    int streamed = ReadBufferedS8(stream);
+    blot->dwell = ReadBufferedFloat(stream);
+    blot->height = ReadBufferedU32(stream);
+    blot->width = ReadBufferedU32(stream);
+    blot->field_0xBC = ReadBufferedU32(stream);
     if (streamed) {
         blot->blots = 0;
         ALLOCREQ request;
         request.cb = 0x50;
         request.cbAlign = 0x10;
         blot->palloc = B_003E1C70;
-        BLOTSTREAM *pstream = (BLOTSTREAM *)PvAllocSwClearImpl__Fi(&request);
+        BLOTSTREAM *pstream = (BLOTSTREAM *)AllocateZeroedFrontMemory(&request);
         blot->pstream = pstream;
         pstream->pblot = blot;
-        func_00118458(stream, blot->pstream);
+        ReadBufferedBlock64(stream, blot->pstream);
         AppendSlEntry(B_003E106C, blot->pstream);
     } else {
         blot->blots = 1;

@@ -28,11 +28,11 @@ void func_00119BD0(CURSORHOLDER *self, void *owner)
     func_00256528(&self->field_0x34, self, (void *)func_00119BC8);
 }
 
-extern "C" void func_00118380(void *pbis, void **ppchz, void *pallocator, int grfAlloc);
+extern "C" void ReadBufferedString(void *pbis, void **ppchz, void *pallocator, int grfAlloc);
 
 extern "C" void func_00119C08(void **pthis, void **ppchz, void *pbis)
 {
-    func_00118380(pbis, ppchz, *(void **)*pthis, 7);
+    ReadBufferedString(pbis, ppchz, *(void **)*pthis, 7);
 }
 
 INCLUDE_ASM(0X119C30);

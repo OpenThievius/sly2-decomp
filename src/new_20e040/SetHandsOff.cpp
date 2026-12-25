@@ -2,7 +2,7 @@
 #include "sw.h"
 
 extern "C" {
-void AddGrfusr__Fi(int grfusr);
+void SetPadSelectFlags(int grfusr);
 void IncrementSwBinocCount(SW *psw);
 void IncrementSwShowCount(SW *psw);
 
@@ -10,7 +10,7 @@ void SetHandsOff(SW *psw, int grf) {
     int chandsOff = psw->chandsOff + 1;
     psw->chandsOff = chandsOff;
     if (chandsOff == 1) {
-        AddGrfusr__Fi(2);
+        SetPadSelectFlags(2);
     }
     if (grf & 1) {
         IncrementSwShowCount(psw);

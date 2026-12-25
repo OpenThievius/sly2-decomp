@@ -14,7 +14,7 @@ void UnlinkPairNode(CPair *);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 extern SLOTHEAP B_004520A8;
 void PairHandle_Assign(CPair **, CPair *);
-void CRef_ConstructPair(CRef *, CPair *);
+void ConstructScriptValueChain(CRef *, CPair *);
 }
 extern "C" CRef *RefOpCons(CRef *pref, int carg, CRef *aref, CFrame *pframe)
 {
@@ -25,7 +25,7 @@ extern "C" CRef *RefOpCons(CRef *pref, int carg, CRef *aref, CFrame *pframe)
     if (pcdr->m_tagk == 0x1F) {
         PairHandle_Assign(&h.p->next, pcdr->m_tag.m_ppair);
     }
-    CRef_ConstructPair(pref, h.p);
+    ConstructScriptValueChain(pref, h.p);
     CPair *held = h.p;
     if (held) {
         if (--held->cref == 0) {

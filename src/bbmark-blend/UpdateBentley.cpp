@@ -17,7 +17,7 @@ void SetAsegaSpeed(ASEGA *, float);
 void SetRunBlendU(void *, float);
 void SetSmaMask(void *, int);
 void SetStepRadTarget(STEP *, float);
-QW SetVectorCylind__FP6VECTORfff(float, float, float);
+QW ComputePolarOffset(float, float, float);
 void SolvePlainBlendWeights(JT *, BLENDENTRY *, void *);
 void UpdateAttachMotion(void *);
 void UpdateBentleyActive(BENTLEY *);
@@ -101,7 +101,7 @@ extern "C" void UpdateBentley(BENTLEY *self)
         func_002046F0(self, self->field_0x10DC);
         JOY *pjoy = self->pjoy;
         float speed = LaneX(SqrtX(SquaredLengthXy(self->aentryBlendA[1].vel)));
-        QW goal = SetVectorCylind__FP6VECTORfff(pjoy->radStick + 3.1415927f,
+        QW goal = ComputePolarOffset(pjoy->radStick + 3.1415927f,
                                                 pjoy->uStick * speed * ((ASEGA *)self->field_0x1030)->svtLocal, 0.0f);
         self->velGoal = goal;
         QW local = RotateIntoMatrix(&self->matHeading, goal);
@@ -119,7 +119,7 @@ extern "C" void UpdateBentley(BENTLEY *self)
                 SetStepRadTarget(self, self->radHeading + GLimitAbs__Fff(dRad, uTurn * D_FLT_002BC960 * g_2dded0.dt));
             }
             float speed = LaneX(SqrtX(SquaredLengthXy(self->aentryBlendB[1].vel)));
-            QW goal = SetVectorCylind__FP6VECTORfff(self->pjoy->radStick + 3.1415927f,
+            QW goal = ComputePolarOffset(self->pjoy->radStick + 3.1415927f,
                                                     uSpeed * speed * ((ASEGA *)self->field_0x1030)->svtLocal, 0.0f);
             self->velGoal = goal;
             QW local = RotateIntoMatrix(&self->matHeading, goal);

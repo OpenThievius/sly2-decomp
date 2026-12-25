@@ -8,8 +8,8 @@ extern SW B_003DD490;
 extern "C" {
 LO *PloFindSwObject(SW *, int, int, LO *, SCOPE *);
 CPair *PpairNew();
-CRef *CRef_ConstructPair(CRef *, CPair *);
-CRef *bevy_splice_value_list_ref(CRef *, CPair *);
+CRef *ConstructScriptValueChain(CRef *, CPair *);
+CRef *SetScriptValueChain(CRef *, CPair *);
 }
 
 /* RefOpFindObject for each id of a list: the list of the objects found (aref[0] the ids, aref[1] the object the search starts
@@ -44,7 +44,7 @@ extern "C" CRef func_001242B8(int carg, CRef *aref, CFrame *pframe)
             pscope = psw->pscopeDefault;
         prefItem->SetBasic(PloFindSwObject(psw, grffso, id, basis, pscope));
         if (list.p->ref.m_tagk != TAGK_Pair)
-            bevy_splice_value_list_ref(&list.p->ref, item.p);
+            SetScriptValueChain(&list.p->ref, item.p);
         else
             PairHandle_Assign(&tail->next, item.p);
         CPair *ppairItem = item.p;
@@ -53,7 +53,7 @@ extern "C" CRef func_001242B8(int carg, CRef *aref, CFrame *pframe)
     }
     {
         CRef refList;
-        CRef_ConstructPair(&refList, list.p->ref.m_tag.m_ppair);
+        ConstructScriptValueChain(&refList, list.p->ref.m_tag.m_ppair);
         refResult = refList;
     }
     return refResult;

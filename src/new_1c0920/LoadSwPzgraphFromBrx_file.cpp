@@ -61,17 +61,17 @@ struct ALLOCREQ_1C0EC0 { int size; int align; };
 
 extern "C" void LoadPzgraphFromBrx_1C0EC0(void *, int, int);
 
-extern "C" void *PvAllocSwClearImpl__Fi_1C0EC0(ALLOCREQ_1C0EC0 *);
+extern "C" void *AllocateZeroedFrontMemory_1C0EC0(ALLOCREQ_1C0EC0 *);
 
-extern "C" int U32Read__18CBinaryInputStream_1C0EC0(int);
+extern "C" int ReadBufferedU32_1C0EC0(int);
 
 extern "C" void LoadSwPzgraphFromBrx(SW *psw, int stream) {
     ALLOCREQ_1C0EC0 req;
-    int count = U32Read__18CBinaryInputStream_1C0EC0(stream);
+    int count = ReadBufferedU32_1C0EC0(stream);
     if (count != 0) {
         req.size = 0x30;
         req.align = 0x10;
-        void *graph = PvAllocSwClearImpl__Fi_1C0EC0(&req);
+        void *graph = AllocateZeroedFrontMemory_1C0EC0(&req);
         psw->ppzgraph = (PZGRAPH *)graph;
         LoadPzgraphFromBrx_1C0EC0(graph, count, stream);
     }
@@ -81,22 +81,22 @@ struct CBIS;
 
 extern "C" void *PvAllocSwImpl__Fi_1C0F30(ALLOCREQ *);
 
-extern "C" void *PvAllocSwClearImpl__Fi_1C0F30(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory_1C0F30(ALLOCREQ *);
 
-extern "C" int U32Read__18CBinaryInputStream_1C0F30(CBIS *);
+extern "C" int ReadBufferedU32_1C0F30(CBIS *);
 
-extern "C" int U16Read__18CBinaryInputStream_1C0F30(CBIS *);
+extern "C" int ReadBufferedU16_1C0F30(CBIS *);
 
-extern "C" int S32Read__18CBinaryInputStream_1C0F30(CBIS *);
+extern "C" int ReadBufferedS32_1C0F30(CBIS *);
 
-extern "C" void CBinaryInputStream_ReadVector4(CBIS *, void *);
+extern "C" void ReadBufferedVector4(CBIS *, void *);
 
 extern "C" void LoadPzgraphFromBrx(PZGRAPH *pzg, int cent, CBIS *pcbis)
 {
     ALLOCREQ req;
     pzg->cent = cent;
-    pzg->cvec = U32Read__18CBinaryInputStream_1C0F30(pcbis);
-    pzg->cpathzone = U32Read__18CBinaryInputStream_1C0F30(pcbis);
+    pzg->cvec = ReadBufferedU32_1C0F30(pcbis);
+    pzg->cpathzone = ReadBufferedU32_1C0F30(pcbis);
     req.cb = pzg->cent * 8;
     req.cbAlign = 0x10;
     pzg->aent = (PZENTRY *)PvAllocSwImpl__Fi_1C0F30(&req);
@@ -105,20 +105,20 @@ extern "C" void LoadPzgraphFromBrx(PZGRAPH *pzg, int cent, CBIS *pcbis)
     pzg->avec = (QW *)PvAllocSwImpl__Fi_1C0F30(&req);
     req.cb = pzg->cpathzone * 4;
     req.cbAlign = 0x10;
-    pzg->appathzone = (PATHZONE **)PvAllocSwClearImpl__Fi_1C0F30(&req);
+    pzg->appathzone = (PATHZONE **)AllocateZeroedFrontMemory_1C0F30(&req);
     req.cb = pzg->cpathzone * 4;
     req.cbAlign = 0x10;
     pzg->aoidPathzone = (int *)PvAllocSwImpl__Fi_1C0F30(&req);
     for (int ient = 0; ient < pzg->cent; ient++) {
         PZENTRY *pent = &pzg->aent[ient];
-        pent->ppos = pzg->avec + U16Read__18CBinaryInputStream_1C0F30(pcbis);
-        pent->iA = U16Read__18CBinaryInputStream_1C0F30(pcbis);
-        pent->iB = U16Read__18CBinaryInputStream_1C0F30(pcbis);
+        pent->ppos = pzg->avec + ReadBufferedU16_1C0F30(pcbis);
+        pent->iA = ReadBufferedU16_1C0F30(pcbis);
+        pent->iB = ReadBufferedU16_1C0F30(pcbis);
     }
     for (int ivec = 0; ivec < pzg->cvec; ivec++)
-        CBinaryInputStream_ReadVector4(pcbis, &pzg->avec[ivec]);
+        ReadBufferedVector4(pcbis, &pzg->avec[ivec]);
     for (int iint = 0; iint < pzg->cpathzone; iint++)
-        pzg->aoidPathzone[iint] = S32Read__18CBinaryInputStream_1C0F30(pcbis);
+        pzg->aoidPathzone[iint] = ReadBufferedS32_1C0F30(pcbis);
 }
 
 struct ALLOCREQ_1C10C8 { int cb; int cbAlign; };
@@ -127,7 +127,7 @@ extern "C" LO *PloNew(int, int, int, int);
 
 extern "C" void SetupDefaultPathzone(LO *);
 
-extern "C" PZGRAPH *PvAllocSwClearImpl__Fi_1C10C8(ALLOCREQ_1C10C8 *);
+extern "C" PZGRAPH *AllocateZeroedFrontMemory_1C10C8(ALLOCREQ_1C10C8 *);
 
 extern "C" void HookupPzgraph_1C10C8(PZGRAPH *);
 
@@ -139,7 +139,7 @@ extern "C" void func_001C10C8(SW *self)
         ALLOCREQ_1C10C8 req;
         req.cb = 0x30;
         req.cbAlign = 0x10;
-        self->ppzgraph = PvAllocSwClearImpl__Fi_1C10C8(&req);
+        self->ppzgraph = AllocateZeroedFrontMemory_1C10C8(&req);
     }
     HookupPzgraph_1C10C8(self->ppzgraph);
 }
@@ -183,7 +183,7 @@ void HookupPzgraph(PZGRAPH *pgraph)
     pgraph->fHookedUp = 1;
 }
 
-extern "C" void *PvAllocStackClearImpl__Fi_1C1260(ALLOCREQ *);
+extern "C" void *AllocateZeroedBackMemory_1C1260(ALLOCREQ *);
 
 extern "C" void *PvAllocSwImpl__Fi_1C1260(ALLOCREQ *);
 
@@ -191,7 +191,7 @@ static inline void *PvAllocStackClear(ALLOCREQ *preq, int cb)
 {
     preq->cb = cb;
     preq->cbAlign = 0x10;
-    return PvAllocStackClearImpl__Fi_1C1260(preq);
+    return AllocateZeroedBackMemory_1C1260(preq);
 }
 
 static inline void *PvAllocSw(ALLOCREQ *preq, int cb)
@@ -657,9 +657,9 @@ public:
     ~CStackFrame();
 };
 
-extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" VU_VECTOR PosLoWorld_1C21D8(void *);
 
@@ -720,7 +720,7 @@ static inline void *PvAllocStackClear_1C21D8(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocStackClearImpl__Fi(&req);
+    return AllocateZeroedBackMemory(&req);
 }
 
 static inline void *PvAllocStack(int cb)
@@ -728,7 +728,7 @@ static inline void *PvAllocStack(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocStackImpl__Fi(&req);
+    return AllocateBackMemory(&req);
 }
 
 extern "C" int CpzlinkFindPath(PZGRAPH *graph, void *object, VU_VECTOR posGoal, int fExact, int cplinkMax, PZLINK **applink)

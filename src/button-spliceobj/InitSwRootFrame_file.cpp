@@ -64,8 +64,8 @@ extern "C" {
 void CPairPtr_Destructor(void *, int);
 void UnlinkPairNode(PAIR_1FF858 *);
 void FreeSlotheapPv(SLOTHEAP *, void *);
-void PpairSerializeIn(WORK16 *, CBinaryInputStream *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void PpairSerializeIn(WORK16 *, BufferedStream *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void RunSpliceBlockEntry(WORK16 *, SW *, BLOCK *, int);
 void func_00128148(void *);
@@ -74,16 +74,16 @@ extern s32 B_003E1C34;
 extern SLOTHEAP B_004520A8_1FF858;
 extern char g_2dd598[];
 
-void ReadSpliceBlock(SW *psw, int id, CBinaryInputStream *pbis)
+void ReadSpliceBlock(SW *psw, int id, BufferedStream *pbis)
 {
     WORK16 ref;
     WORK16 work;
-    int cEntry = pbis->U32Read();
+    int cEntry = pbis->ReadU32();
     if (cEntry != 0) {
         int index = 0;
         ref.req.cb = 0x10;
         ref.req.cbAlign = 0x10;
-        BLOCK *pblock = (BLOCK *)PvAllocSwClearImpl__Fi(&ref.req);
+        BLOCK *pblock = (BLOCK *)AllocateZeroedFrontMemory(&ref.req);
         pblock->id = id;
         ref.req.cb = -1;
         pblock->cEntry = cEntry;
@@ -97,9 +97,9 @@ void ReadSpliceBlock(SW *psw, int id, CBinaryInputStream *pbis)
             pentry->ppair = work.ppair;
             pentry->pframe = 0;
             if (B_003E1C34 != 0) {
-                pbis->Unknown1();
-                pbis->Unknown1();
-                pbis->Unknown1();
+                pbis->SkipBlock();
+                pbis->SkipBlock();
+                pbis->SkipBlock();
             }
             PAIR_1FF858 *ppair = work.ppair;
             if (ppair != 0) {

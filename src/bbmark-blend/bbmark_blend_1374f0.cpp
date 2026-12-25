@@ -13,7 +13,7 @@
 #include "matrix3q.h"
 #include "goals.h"
 
-extern "C" QW SetVectorCylind__FP6VECTORfff(float, float, float);
+extern "C" QW ComputePolarOffset(float, float, float);
 
 extern "C" QW PosLoWorld(void *);
 
@@ -21,7 +21,7 @@ extern "C" QW PosLoWorld(void *);
 extern "C" int bevy_player_p25_1374f0(LOOKRIG *prig)
 {
     if (prig->pjt->pjoy->uStick > 0.0f && prig->pjt->field_0x10DC != 0) {
-        QW cylinder = SetVectorCylind__FP6VECTORfff(prig->pjt->pjoy->radStick - 1.5707964f, 1.0f, 0.0f);
+        QW cylinder = ComputePolarOffset(prig->pjt->pjoy->radStick - 1.5707964f, 1.0f, 0.0f);
         QW posFocus = PosLoWorld((void *)prig->pjt->field_0x10DC);
         QW posSelf = PosLoWorld(prig->pjt);
         if (LaneXMoved(DotProduct(cylinder, VectorSub(posFocus, posSelf))) > 0.0f)

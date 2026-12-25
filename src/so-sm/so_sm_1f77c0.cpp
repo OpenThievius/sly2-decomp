@@ -429,7 +429,7 @@ extern "C" void func_001F82B8(s32 arg0, s32 value, Bytes8 *bytes) {
     }
 }
 
-extern "C" void *PvAllocSwClearImpl__Fi(void *);
+extern "C" void *AllocateZeroedFrontMemory(void *);
 
 extern "C" int FIsBasicDerivedFrom_1F8300(void *, int);
 
@@ -441,7 +441,7 @@ LINK *func_001F8300(SO *palo)
         ALLOCREQ req;
         req.cb = 0x70;
         req.cbAlign = 0x10;
-        LINK *plink = (LINK *)PvAllocSwClearImpl__Fi(&req);
+        LINK *plink = (LINK *)AllocateZeroedFrontMemory(&req);
         plink->pso = palo;
         if (FIsBasicDerivedFrom_1F8300(palo, 0x34) != 0)
             plink->field_0x8 = 150.0f;

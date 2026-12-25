@@ -2,14 +2,14 @@
 #include "sly2.h"
 #include "emitter.h"
 #include "alloc.h"
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" EMITB *func_002590F0(EMITTER *, int);
 static inline void *Alloc(int size)
 {
     ALLOCREQ request;
     request.cb = size;
     request.cbAlign = 0x10;
-    return PvAllocSwClearImpl__Fi(&request);
+    return AllocateZeroedFrontMemory(&request);
 }
 extern "C" void SetSuvSuvs(EMITTER *emitter, int value)
 {

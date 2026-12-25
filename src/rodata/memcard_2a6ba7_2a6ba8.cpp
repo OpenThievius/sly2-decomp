@@ -4,7 +4,7 @@
 
 #include "pmf.h"
 
-extern "C" void ScanSaveDirectory();
+extern "C" void LoadMemoryCardSaveSlots();
 
-// data-ok: typed from SetSaveState (a pointer to member function, non-virtual, ScanSaveDirectory), retail's bytes at 0X2A6BA8
-extern const PMF g_2a6ba8 = {0, -1, {ScanSaveDirectory}};
+// data-ok: typed from SetSaveState (a pointer to member function, non-virtual, LoadMemoryCardSaveSlots), retail's bytes at 0X2A6BA8
+extern const PMF g_2a6ba8 = {0, -1, {LoadMemoryCardSaveSlots}};

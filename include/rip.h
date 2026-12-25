@@ -24,9 +24,9 @@ struct RIPQUADRATIC {
     f32 c0, c1, c2;
 };
 
-/* a subscriber of a RIP: a 0xC-byte slot of the heap at 0x3E1144; ReleaseRip sends each one's object message 8 */
+/* a subscriber of a RIP: a 0xC-byte slot of the heap at 0x3E1144; ReleaseEffect sends each one's object message 8 */
 struct RIPSUB {
-    struct LO *plo;          /* readers: SubscribeRipObject (sets it), ReleaseRip */
+    struct LO *plo;          /* readers: AddEffectListener (sets it), ReleaseEffect */
     s32 csub;                /* the subscription count: SubscribeLoObject adds 1 for an object already subscribed (else a new slot
                                 starts at 1), UnsubscribeLoObject takes 1 and frees the slot at 0 (retail 0x1333C0, 0x133448) */
     struct RIPSUB *psubNext; /* the same two */
@@ -34,10 +34,10 @@ struct RIPSUB {
 
 struct RIP {
     /* 0x00 */ s32 kind;            /* reader: FBounceRip (8: the rip carries its own bounce words from 0xF0) */
-    /* 0x04 */ s32 cref;            /* readers: AddRipRef (++), ReleaseRip (--, frees at 0) */
+    /* 0x04 */ s32 cref;            /* readers: AddRipRef (++), ReleaseEffect (--, frees at 0) */
     /* 0x08 */ struct RIPG *pripg;  /* reader: UpdateRip (its kind) */
     u8 unknown_0xC[0x8];
-    /* 0x14 */ f32 tStart;          /* readers: UpdateRip, ForceRipFade, UpdateRipg, RenderRipgSelf, RenderMatch; InitRip sets it to now */
+    /* 0x14 */ f32 tStart;          /* readers: UpdateRip, ForceRipFade, UpdateEffectOwner, RenderRipgSelf, RenderMatch; InitRip sets it to now */
     /* 0x18 */ f32 dtLifetime;      /* readers: UpdateRip, ForceRipFade; InitRip sets 1.0 */
     /* 0x1C */ struct ALO *palo;   /* readers: FBounceLeaf (a LEAF passes it to CreateStuck), FRenderRipPosMat (reads its 0x38, an LO's radius, and renders it);
                                     TouchDroplet stores a word in it (a ripple's) */
@@ -59,7 +59,7 @@ struct RIP {
     /* 0x40 */ QW field_0x40;       /* InitRip: the first three quadwords of a 0x2A2D00 table */
     /* 0x50 */ QW field_0x50;
     /* 0x60 */ QW field_0x60;
-    /* 0x70 */ QW pos;              /* readers: UpdateRip (passed to SO slot 73), ProjectGlintTransform (kept in posPrev); InitRip sets it */
+    /* 0x70 */ QW pos;              /* readers: UpdateRip (passed to SO slot 73), MoveFacingEffect (kept in posPrev); InitRip sets it */
     /* 0x80 */ QW posPrev;          /* InitRip sets it to the position it gets; TouchDroplet reads it */
     /* 0x90 */ QW field_0x90;       /* reader: RenderFlying (the axis it builds its matrix on) */
     /* 0xA0 */ QW field_0xA0;       /* readers: InitDroplet (sets it from a constant), InitBublet (that constant scaled by -0.2) */
@@ -69,13 +69,13 @@ struct RIP {
     /* 0xD0 */ QW field_0xD0;       /* FBounceRip: the angular velocity (crossed with the contact arm, updated by the impulses) */
     /* 0xE0 */ struct SO *psoTouch; /* readers: UpdateRip (pphys, grfo, slot 73); InitRip sets it to its SO argument */
     u8 unknown_0xE4[0x4];
-    /* 0xE8 */ struct RIPSUB *psub; /* readers: ReleaseRip (frees each), SubscribeRipObject (pushes one) */
+    /* 0xE8 */ struct RIPSUB *psub; /* readers: ReleaseEffect (frees each), AddEffectListener (pushes one) */
 #ifdef __cplusplus
     virtual void Slot1(QW pos, float scale, int field); /*  1: a RIPPLE's start: TouchDroplet passes a position, a scale and 0 */
     virtual void Slot2();
-    virtual void Release();                     /*  3: ReleaseRip calls it without arguments when the count reaches 0 */
+    virtual void Release();                     /*  3: ReleaseEffect calls it without arguments when the count reaches 0 */
     virtual void Slot4();
-    virtual void Update();                      /*  5: UpdateRipg calls it on each RIP of its group, without arguments */
+    virtual void Update();                      /*  5: UpdateEffectOwner calls it on each RIP of its group, without arguments */
     virtual void Slot6();                       /*  6: RenderRipgSelf calls it on each RIP of its group, without arguments */
     virtual void Touch(int fTouching);          /*  7: UpdateRip passes whether the touched SO holds the position (TouchRip, TouchDroplet) */
 #else
@@ -96,7 +96,7 @@ SLY2_OFFSET_CHECK(RIP, psoTouch, 0xE0);
 #ifdef __cplusplus
 extern "C"
 #endif
-void InitRip__FP3RIPP6VECTORfP2SO(struct RIP *rip, QW pos, float field_0x20, struct SO *psoTouch);
+void InitEffect(struct RIP *rip, QW pos, float field_0x20, struct SO *psoTouch);
 
 /* the group of RIPs: a SO that keeps its RIPs in a DL */
 #ifdef __cplusplus
@@ -106,9 +106,9 @@ struct RIPG {
     u8 unknown_0x0[0x150]; /* an SO in C++ */
 #endif
     /* 0x150 */ s32 kind;       /* readers: UpdateRip (through RIP::pripg), func_001CE6C0 (tests it against 1) */
-    /* 0x154 */ f32 boundsMargin; /* ProjectRipgTransform expands the particle bounds by this amount */
+    /* 0x154 */ f32 boundsMargin; /* MoveEffectsAndBounds expands the particle bounds by this amount */
     /* 0x158 */ f32 field_0x158; /* SetRipgEmitb copies it from the emitter's 0xD4 */
-    /* 0x15C */ struct DL rips;  /* UpdateRipg, RenderRipgSelf iterate it */
+    /* 0x15C */ struct DL rips;  /* UpdateEffectOwner, RenderRipgSelf iterate it */
     u8 unknown_0x168[0x8];
     /* 0x170 */ QW boundsMin;
     /* 0x180 */ QW boundsMax;

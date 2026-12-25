@@ -6,8 +6,8 @@
 #include "pmf.h"
 
 extern "C" {
-void func_002155C0();
+void BuildBitmapTexturePacket();
 }
 
-// data-ok: typed from LoadMovieCharacter (a pointer to member function, non-virtual, func_002155C0), retail's bytes at 0X2A8B08
-extern const PMF D_002A8B08 = {0, -1, {func_002155C0}};
+// data-ok: typed from LoadMovieCharacter (a pointer to member function, non-virtual, BuildBitmapTexturePacket), retail's bytes at 0X2A8B08
+extern const PMF D_002A8B08 = {0, -1, {BuildBitmapTexturePacket}};

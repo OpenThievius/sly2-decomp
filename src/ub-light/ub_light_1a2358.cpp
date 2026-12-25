@@ -249,7 +249,7 @@ void UpdateJtWater(JT *pjt)
 
 extern QW g_2a2dd0;
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" int CpartCollectAlo(ALO *, int (*)(void *, void *), void *, void *);
 
@@ -273,7 +273,7 @@ int FFindWaterSurface(JT *pjt, ALO *pwater, QW *pposSurface)
     ALLOCREQ *preq = &l.req;
     preq->cb = pwater->cgeom << 2;
     preq->cbAlign = 0x10;
-    void *apart = PvAllocStackImpl__Fi(preq);
+    void *apart = AllocateBackMemory(preq);
     int cpart = CpartCollectAlo(pwater, func_00229D60, 0, apart);
     if (!ClsgClipEdgeToObjects(*(QW *)l.posFrom, *(QW *)l.posTo, cpart, apart, 0x10, l.alsg)) {
         CStackFrame_Destructor(pframe, 2);
@@ -292,7 +292,7 @@ extern "C" int FFindWaterSurface(JT *, void *, QW *);
 
 extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(void *, QW, void *, void *);
 
-extern "C" float GSmoothA__FffffP4SMPAPf(float, float, float, float, SMPA *, float *);
+extern "C" float ApproachValueClampingVelocity(float, float, float, float, SMPA *, float *);
 
 extern "C" void AddSoAcceleration(SO *, QW);
 
@@ -335,7 +335,7 @@ extern "C" void func_001A28B0(JT *self, void *pwater)
         accel.q = VectorScaleX(VectorSub(VectorAdd(velocity.q, steer.q), offset.q), gain.m_q);
         pos.q = PosLoWorld(self);
         float smoothed;
-        GSmoothA__FffffP4SMPAPf(pos.f[2] + self->field_0x10A0, velocity.f[2] - offset.f[2], surface.f[2], g_2dded0.dt, (SMPA *)&self->field_0x10A8, &smoothed);
+        ApproachValueClampingVelocity(pos.f[2] + self->field_0x10A0, velocity.f[2] - offset.f[2], surface.f[2], g_2dded0.dt, (SMPA *)&self->field_0x10A8, &smoothed);
         float wanted = (smoothed - velocity.f[2]) / g_2dded0.dt - ((PHYS *)self->pphys)->gravity[2];
         float current = accel.f[2];
         accel.f[2] = current > wanted ? current : wanted;

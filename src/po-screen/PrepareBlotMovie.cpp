@@ -23,17 +23,17 @@ struct COUNTERS { u8 unknown_0x0[0xC]; int limit; };
 struct STREAM { char bytes[0x70]; };
 #else
 #include "bislayout.h" /* host: the stream is the real class (vptr first, pointer-wide fields), never a flat retail-size view */
-typedef CBinaryFileStream STREAM;
+typedef BufferedFileStream STREAM;
 #endif
 extern "C" {
-void CBinaryFileStream_Destructor(STREAM *, int);
-void *CBinaryInputStream_ConstructFromBuffer(STREAM *, int, void *, int);
-int CBinaryFileStream_FOpenLocation(STREAM *, CFileLocation *);
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
-void SetBlotBlots(BLOT *, int);
-int U16Read__18CBinaryInputStream(STREAM *);
-int U8Read__18CBinaryInputStream(STREAM *);
-void func_001179D8(STREAM *, int, int);
+void BufferedFileStream_Destructor(STREAM *, int);
+void *BufferedStream_ConstructFromBuffer(STREAM *, int, void *, int);
+int BufferedFileStream_FOpenLocation(STREAM *, CFileLocation *);
+void *AllocateBackMemory(ALLOCREQ *);
+void SetBlotState(BLOT *, int);
+int ReadBufferedU16(STREAM *);
+int ReadBufferedU8(STREAM *);
+void EnableBufferedStreamUnpacking(STREAM *, int, int);
 int func_00233470(const void *, const void *, int);
 void LoadMovieDictionary(BLOT *, STREAM *, BLOT *, int *, int *);
 void LoadMovieSprites(BLOT *, STREAM *, BLOT *);
@@ -64,7 +64,7 @@ extern "C" void PrepareBlotMovie(BLOT *pblot)
     }
     for (node = B_003E106C; node != 0; node = node->pnext) {
         blot = node->pblot;
-        if (node->start >= latest && blot->blots != 0) SetBlotBlots(blot, 0);
+        if (node->start >= latest && blot->blots != 0) SetBlotState(blot, 0);
     }
     B_003E1C70.limit = latest;
     char frame[0x10];
@@ -75,39 +75,39 @@ extern "C" void PrepareBlotMovie(BLOT *pblot)
         ALLOCREQ *req = &request;
         request.cb = 0x10000;
         req->cbAlign = 0x40;
-        buffer = PvAllocStackImpl__Fi(req);
+        buffer = AllocateBackMemory(req);
     }
     STREAM stream;
-    CBinaryInputStream_ConstructFromBuffer(&stream, 0x10000, buffer, 0);
+    BufferedStream_ConstructFromBuffer(&stream, 0x10000, buffer, 0);
     CFileLocation location;
     CFileLocation *loc = &location;
     loc->kind = 2;
     loc->Clear();
     if (!location.Set(pblot->pstream)) {
-        CBinaryFileStream_Destructor(&stream, 2);
+        BufferedFileStream_Destructor(&stream, 2);
         CStackFrame_Destructor(frame, 2);
         return;
     }
-    if (CBinaryFileStream_FOpenLocation(&stream, &location) == 0) {
-        CBinaryFileStream_Destructor(&stream, 2);
+    if (BufferedFileStream_FOpenLocation(&stream, &location) == 0) {
+        BufferedFileStream_Destructor(&stream, 2);
         CStackFrame_Destructor(frame, 2);
         return;
     }
-    func_001179D8(&stream, 0x4000, 0x70000000);
+    EnableBufferedStreamUnpacking(&stream, 0x4000, 0x70000000);
     {
         char magic[4];
-        magic[0] = U8Read__18CBinaryInputStream(&stream);
-        magic[1] = U8Read__18CBinaryInputStream(&stream);
-        magic[2] = U8Read__18CBinaryInputStream(&stream);
-        magic[3] = U8Read__18CBinaryInputStream(&stream);
-        int version = U16Read__18CBinaryInputStream(&stream);
+        magic[0] = ReadBufferedU8(&stream);
+        magic[1] = ReadBufferedU8(&stream);
+        magic[2] = ReadBufferedU8(&stream);
+        magic[3] = ReadBufferedU8(&stream);
+        int version = ReadBufferedU16(&stream);
         if (func_00233470(magic, "ZRB.", 4) != 0) {
-            CBinaryFileStream_Destructor(&stream, 2);
+            BufferedFileStream_Destructor(&stream, 2);
             CStackFrame_Destructor(frame, 2);
             return;
         }
         if (version != 6) {
-            CBinaryFileStream_Destructor(&stream, 2);
+            BufferedFileStream_Destructor(&stream, 2);
             CStackFrame_Destructor(frame, 2);
             return;
         }
@@ -116,6 +116,6 @@ extern "C" void PrepareBlotMovie(BLOT *pblot)
     LoadMovieDictionary(pblot, &stream, pblot, &pblot->field_0x50, (int *)&pblot->achar);
     LoadMovieSprites(pblot, &stream, pblot);
     pblot->pstream->end = B_003E1C70.limit;
-    CBinaryFileStream_Destructor(&stream, 2);
+    BufferedFileStream_Destructor(&stream, 2);
     CStackFrame_Destructor(frame, 2);
 }

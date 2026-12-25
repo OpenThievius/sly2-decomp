@@ -34,7 +34,7 @@ extern "C" void Obstacle_Init(OBSTACLE *self)
 
 extern "C" void LoadCrvFromBrx(void *);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void Obstacle_LoadFromBrx(OBSTACLE *obstacle)
 {
@@ -42,12 +42,12 @@ extern "C" void Obstacle_LoadFromBrx(OBSTACLE *obstacle)
     LoadCrvFromBrx(obstacle);
     allocreq.cb = (obstacle->ccv * 0x10) - 0x10;
     allocreq.cbAlign = 0x10;
-    obstacle->pplanes = PvAllocSwClearImpl__Fi(&allocreq);
+    obstacle->pplanes = AllocateZeroedFrontMemory(&allocreq);
 }
 
 extern "C" void CloneCrv(OBSTACLE *, OBSTACLE *);
 
-extern "C" void *PvAllocSwClearImpl__Fi_1BC0D0(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory_1BC0D0(ALLOCREQ *);
 
 void Obstacle_Clone(OBSTACLE *pobstacle, OBSTACLE *pbase)
 {
@@ -61,7 +61,7 @@ void Obstacle_Clone(OBSTACLE *pobstacle, OBSTACLE *pbase)
     int align = 0x10;
     preq->cb = pobstacle->ccv * 0x10 - 0x10;
     preq->cbAlign = align;
-    pobstacle->pplanes = PvAllocSwClearImpl__Fi_1BC0D0(preq);
+    pobstacle->pplanes = AllocateZeroedFrontMemory_1BC0D0(preq);
 }
 
 extern "C" {
@@ -511,7 +511,7 @@ int FFindCrvSInPathzone(CRV *pcrv, PATHZONE *ppathzone, float s, float sRange, f
     return 0;
 }
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" QW PosLoWorld(OBSTACLE *);
 
@@ -534,7 +534,7 @@ void Obstacle_AddToPathzone(OBSTACLE *pobstacle)
     ALLOCREQ *preq = &locals.req;
     preq->cb = pobstacle->ccv * 0x10 - 1;
     preq->cbAlign = 0x10;
-    QW *aposWorld = (QW *)PvAllocStackImpl__Fi(preq);
+    QW *aposWorld = (QW *)AllocateBackMemory(preq);
     const MATRIX4 *pmatWorld = pobstacle->PmatWorld();
     const QW *rows = (const QW *)pmatWorld;
     QW row0 = rows[0];
@@ -597,7 +597,7 @@ void AppendDlEntry_1BD218(void *, void *);
 
 // Retail stores the iterator into g_2dd2fc and keeps list->offset in a register before it loads the
 // first member (lw 0x1C4 after the global store, addu with the kept offset): the first item is read
-// through the pushed iterator (current starts at the list head, as in OnRipgRemove and UpdateCodes),
+// through the pushed iterator (current starts at the list head, as in ReleaseEffectOwner and UpdateCodes),
 // and PushDli reads the old head as it->next = g_2dd2fc. A draft that read list->first directly let
 // the scheduler hoist that load above the push (score 12).
 void ObstacleGroup_Dissolve(OBSTACLE *group)
@@ -889,7 +889,7 @@ extern "C" void Obstacle_SetConvexHull(OBSTACLE *obstacle, int cpos, QW *apos)
     ALLOCREQ *preq = &req;
     req.cb = 0x800;
     preq->cbAlign = 0x10;
-    QW *ahull = (QW *)PvAllocStackImpl__Fi(preq);
+    QW *ahull = (QW *)AllocateBackMemory(preq);
     CopyAb__FPvT0Ui(ahull, apos, 0x20);
     for (int ipos = 2; ipos < cpos; ipos++) {
         ahull[chull] = apos[ipos];
@@ -984,7 +984,7 @@ extern "C" void MergeObstacles(int cpobstacle, OBSTACLE **apobstacle)
     QW *apos;
     {
         STACKREQ_1BDE80 request(cpos * sizeof(QW), sizeof(QW));
-        apos = (QW *)PvAllocStackImpl__Fi(&request);
+        apos = (QW *)AllocateBackMemory(&request);
     }
     int ipos = 0;
     for (int j = 0; j < cpobstacle; j++) {

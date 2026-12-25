@@ -9,7 +9,7 @@ void func_001A6CA8(JSG *, int);
 
 // Retail reads the list's ibDle once (lw v0,8(a0)) and takes the first node
 // through the iterator's own cursor, which starts at the list head: the loop
-// is the PvStep-first form of OnRipgRemove (src/rip/), with no separate
+// is the PvStep-first form of ReleaseEffectOwner (src/rip/), with no separate
 // "first" helper re-reading pdl->ibDle.
 void StopJsg(JSG *pjsg)
 {

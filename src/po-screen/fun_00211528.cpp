@@ -7,7 +7,7 @@ struct GIFS_211528 { u8 unknown_0x0[0x40] __attribute__((aligned(8))); };
 #endif
 extern "C" {
 void AddPrimBulk__4GIFSiiiUlPP2QW(GIFS_211528 *, int, int, int, u64, QW **);
-void AddPrimEnd__4GIFS(GIFS_211528 *);
+void EndGifPacket(GIFS_211528 *);
 void AddPrimPack__4GIFSiiUl(GIFS_211528 *, int, int, u64);
 void AllocStatic__4DMASiP2QW(GIFS_211528 *, int, void *);
 void PackAD__4GIFSll(GIFS_211528 *, s64, s64);
@@ -61,7 +61,7 @@ extern "C" void func_00211528(void)
     PackAD__4GIFSll(&gifsClut, 0x4A, 0);
     PackAD__4GIFSll(&gifsClut, 0x42, 0x44);
     PackAD__4GIFSll(&gifsClut, 0x47, 0x50000);
-    AddPrimEnd__4GIFS(&gifsClut);
+    EndGifPacket(&gifsClut);
 
     GIFS_211528 gifsDither;
     __4GIFS(&gifsDither);
@@ -71,21 +71,21 @@ extern "C" void func_00211528(void)
     AddPrimPack__4GIFSiiUl(&gifsDither, 0, 1, 0xE);
     PackAD__4GIFSll(&gifsDither, 0x3F, 0);
     PackAD__4GIFSll(&gifsDither, 0x4E, (dimx & 0x1FF) | 0x3A000000);
-    AddPrimEnd__4GIFS(&gifsDither);
+    EndGifPacket(&gifsDither);
 
     GIFS_211528 gifsA;
     __4GIFS(&gifsA);
     AllocStatic__4DMASiP2QW(&gifsA, 2, B_004424B0);
     AddPrimPack__4GIFSiiUl(&gifsA, 0, 1, 0xE);
     PackAD__4GIFSll(&gifsA, 0x4C, 0);
-    AddPrimEnd__4GIFS(&gifsA);
+    EndGifPacket(&gifsA);
 
     GIFS_211528 gifsB;
     __4GIFS(&gifsB);
     AllocStatic__4DMASiP2QW(&gifsB, 2, B_004424D0);
     AddPrimPack__4GIFSiiUl(&gifsB, 0, 1, 0xE);
     PackAD__4GIFSll(&gifsB, 0x4C, -1L << 0x38);
-    AddPrimEnd__4GIFS(&gifsB);
+    EndGifPacket(&gifsB);
 
     GIFS_211528 gifsC;
     __4GIFS(&gifsC);
@@ -94,7 +94,7 @@ extern "C" void func_00211528(void)
     PackAD__4GIFSll(&gifsC, 0x4A, 0);
     PackAD__4GIFSll(&gifsC, 0x42, 0x44);
     PackAD__4GIFSll(&gifsC, 0x47, 0x50000);
-    AddPrimEnd__4GIFS(&gifsC);
+    EndGifPacket(&gifsC);
 
     GIFS_211528 gifsD;
     __4GIFS(&gifsD);
@@ -102,7 +102,7 @@ extern "C" void func_00211528(void)
     AddPrimPack__4GIFSiiUl(&gifsD, 0, 1, 0xE);
     PackAD__4GIFSll(&gifsD, 0x42, 0x44);
     PackAD__4GIFSll(&gifsD, 0x47, 0x74000);
-    AddPrimEnd__4GIFS(&gifsD);
+    EndGifPacket(&gifsD);
 
     GIFS_211528 gifsE;
     __4GIFS(&gifsE);
@@ -110,7 +110,7 @@ extern "C" void func_00211528(void)
     AddPrimPack__4GIFSiiUl(&gifsE, 0, 1, 0xE);
     PackAD__4GIFSll(&gifsE, 0x42, 0x4A);
     PackAD__4GIFSll(&gifsE, 0x47, 0x30000);
-    AddPrimEnd__4GIFS(&gifsE);
+    EndGifPacket(&gifsE);
 
     GIFS_211528 gifsF;
     __4GIFS(&gifsF);
@@ -119,5 +119,5 @@ extern "C" void func_00211528(void)
     PackAD__4GIFSll(&gifsF, 0x4A, 1);
     PackAD__4GIFSll(&gifsF, 0x42, 0x4A);
     PackAD__4GIFSll(&gifsF, 0x47, 0x31001);
-    AddPrimEnd__4GIFS(&gifsF);
+    EndGifPacket(&gifsF);
 }

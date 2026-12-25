@@ -7,11 +7,11 @@ void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
 void AddDmaCnt__4DMAS(GIFS *);
 void FillScreenRect__FP4RGBAP4GIFSffff(RGBA *, GIFS *, float, float, float, float);
 float GTrunc__Ff(float);
-void AddPrimEnd__4GIFS(GIFS *);
-void AddDmaEnd__4DMAS(GIFS *);
+void EndGifPacket(GIFS *);
+void AddDmaEndTag(GIFS *);
 void EndDmaCnt__4DMAS(GIFS *);
-void Detach__4DMASPiPP2QW(GIFS *, int *, QW **);
-void BlastAqwGifsBothFrames__FP2QW(QW *);
+void DetachPacketBuffer(GIFS *, int *, QW **);
+void SendPacketToBothBuffers(QW *);
 void Draw__5CProg(CPROG *self) {
     QW aqw[0x400];
     GIFS gifs;
@@ -29,10 +29,10 @@ void Draw__5CProg(CPROG *self) {
     else fill = self->c60;
     RGBA copy = fill;
     FillScreenRect__FP4RGBAP4GIFSffff(&copy, &gifs, (float)(width + 10), GTrunc__Ff(412.90909f) * 1.1f, (float)(fullWidth + 10), GTrunc__Ff(412.90909f) * 1.1f + 6.6000004f);
-    AddPrimEnd__4GIFS(&gifs);
-    AddDmaEnd__4DMAS(&gifs);
+    EndGifPacket(&gifs);
+    AddDmaEndTag(&gifs);
     EndDmaCnt__4DMAS(&gifs);
-    Detach__4DMASPiPP2QW(&gifs, 0, 0);
-    BlastAqwGifsBothFrames__FP2QW(aqw);
+    DetachPacketBuffer(&gifs, 0, 0);
+    SendPacketToBothBuffers(aqw);
 }
 }

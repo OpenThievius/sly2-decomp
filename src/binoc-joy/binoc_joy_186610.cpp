@@ -64,22 +64,22 @@ struct IKLIMB {
 };
 
 extern "C" {
-unsigned U8Read__18CBinaryInputStream(Bis *);
-int S16Read__18CBinaryInputStream(Bis *);
-void ReadVector__18CBinaryInputStreamP6VECTOR(Bis *, void *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+unsigned ReadBufferedU8(Bis *);
+int ReadBufferedS16(Bis *);
+void ReadBufferedVector3(Bis *, void *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void InitIkLimb(IKLIMB *);
 void *func_0012DD28(ALO *, XF *, int, void *);
 }
 
 static inline XF *ReadXf(ALO *palo, Bis *pbis)
 {
-    return (XF *)palo->PxfFromRef(S16Read__18CBinaryInputStream(pbis));
+    return (XF *)palo->PxfFromRef(ReadBufferedS16(pbis));
 }
 
 extern "C" void LoadAloIkLimbs(ALO *palo, Bis *pbis)
 {
-    int count = U8Read__18CBinaryInputStream(pbis);
+    int count = ReadBufferedU8(pbis);
     if (count == 0)
         return;
     palo->grfso |= 0x1000000000UL;
@@ -93,13 +93,13 @@ extern "C" void LoadAloIkLimbs(ALO *palo, Bis *pbis)
         req.cb = cbRec;
         req.cbAlign = cbAlign;
         remaining--;
-        IKLIMB *rec = (IKLIMB *)PvAllocSwClearImpl__Fi(&req);
+        IKLIMB *rec = (IKLIMB *)AllocateZeroedFrontMemory(&req);
         rec->pxfUpper = ReadXf(palo, pbis);
         rec->pxfLower = ReadXf(palo, pbis);
         rec->pxfEnd = ReadXf(palo, pbis);
-        ReadVector__18CBinaryInputStreamP6VECTOR(pbis, &rec->posEffector);
+        ReadBufferedVector3(pbis, &rec->posEffector);
         rec->xf0 = ReadXf(palo, pbis);
-        ReadVector__18CBinaryInputStreamP6VECTOR(pbis, &rec->posTarget);
+        ReadBufferedVector3(pbis, &rec->posTarget);
         InitIkLimb(rec);
         func_0012DD28(palo, rec->pxfUpper, -1, rec);
         func_0012DD28(palo, rec->pxfLower, -1, rec);
@@ -147,7 +147,7 @@ extern "C" void RefreshAloIkLimbLengths(SO *pso)
 
 struct LIMBCURVE;
 
-extern "C" float RadBetweenVectors__FP6VECTORN20(QW, QW, QW *);
+extern "C" float ComputeAngleBetweenVectors(QW, QW, QW *);
 
 extern "C" QW ConvertXfVec(XF *, XF *, QW);
 
@@ -169,7 +169,7 @@ extern "C" void InitIkLimb(IKLIMB *plimb)
     QW dposUpper = VectorSub(posLower, pxfUpper->matWorld.row[3]);
     StoreLaneXWordMoved(&plimb->sLower, SqrtX(DotProduct(dposLower, dposLower)));
     StoreLaneXWordMoved(&plimb->sUpper, SqrtX(DotProduct(dposUpper, dposUpper)));
-    plimb->radBendRest = RadBetweenVectors__FP6VECTORN20(dposUpper, dposLower, &plimb->axisBend);
+    plimb->radBendRest = ComputeAngleBetweenVectors(dposUpper, dposLower, &plimb->axisBend);
     plimb->axisBend = ConvertXfVec(0, plimb->pxfLower->pxfParent, plimb->axisBend);
 }
 
@@ -178,7 +178,7 @@ extern "C" {
 float acosf(float);
 QW ConvertXfVec(XF *, XF *, QW);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
-float RadBetweenVectors__FP6VECTORN20(QW, QW, QW *);
+float ComputeAngleBetweenVectors(QW, QW, QW *);
 void *__as__6VECTORG9VU_VECTOR(void *, QW);
 }
 
@@ -232,7 +232,7 @@ extern "C" void SolveIkLimb(void *, IKLIMB *plimb)
     posEnd = ConvertLocalPos(plimb->pxfUpper->pxfParent->matWorld, posEnd);
 
     VECTORQW axisSwing;
-    float radSwing = RadBetweenVectors__FP6VECTORN20(VectorSub(posEnd, posUpper), dirTarget, &axisSwing.q);
+    float radSwing = ComputeAngleBetweenVectors(VectorSub(posEnd, posUpper), dirTarget, &axisSwing.q);
     axisSwing.q = ConvertXfVec(0, plimb->pxfUpper->pxfParent, axisSwing.q);
     MATRIX3Q matSwing;
     matSwing = LoadRotateMatrixRad(Normalize(axisSwing.q), radSwing);

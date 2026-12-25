@@ -1,6 +1,7 @@
-#include "m2c_macros.h"
+#include "types.h"
 
-s128 *__9VU_VECTORRC6VECTOR(s128 *arg0, s128 *arg1) {
-    *arg0 = *arg1;
-    return arg0;
+// VU_VECTOR's constructor from a VECTOR: copies the quadword.
+s128 *__9VU_VECTORRC6VECTOR(s128 *self, s128 *vector) {
+    *self = *vector;
+    return self;
 }

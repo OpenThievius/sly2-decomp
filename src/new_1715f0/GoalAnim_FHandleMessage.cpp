@@ -25,7 +25,7 @@ QW func_00204E38(STEPGUARD *, int, float);
 void func_001F7A68(STEPGUARD *, int);
 GOAL *func_00205458(STEPGUARD *, int);
 PO *PpoSwFocusBase(char *);
-void TriggerJoyRumbleRumk__FP3JOY4RUMKf(void *, int, float);
+void StartPadRecordPattern(void *, int, float);
 void JoltCm(void *, int);
 extern char B_002DDF40[];
 extern char B_002DFC00[];
@@ -80,7 +80,7 @@ int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data) {
                     GOALNOTICE *obj = (GOALNOTICE *)func_00205458(guard, 0xA5);
                     if (obj != 0) {
                         if ((PO *)obj->ptarget == PpoSwFocusBase(B_003DD490))
-                            TriggerJoyRumbleRumk__FP3JOY4RUMKf(B_002DFC00, 8, 1.0f);
+                            StartPadRecordPattern(B_002DFC00, 8, 1.0f);
                     }
                     return 0;
                 }
@@ -94,7 +94,7 @@ int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data) {
                             if (type != 0x34) {
                                 if (type == 0x35) JoltCm(B_002DDF40, 0);
                             } else {
-                                TriggerJoyRumbleRumk__FP3JOY4RUMKf(B_002DFC00, 3, 0.15f);
+                                StartPadRecordPattern(B_002DFC00, 3, 0.15f);
                             }
                         }
                     }

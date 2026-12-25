@@ -29,21 +29,21 @@ extern "C" void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
 
 extern "C" void AddDmaCnt__4DMAS(GIFS *);
 
-extern "C" void AddDmaEnd__4DMAS(GIFS *);
+extern "C" void AddDmaEndTag(GIFS *);
 
 extern "C" void EndDmaCnt__4DMAS(GIFS *);
 
 extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 
-extern "C" void AddPrimEnd__4GIFS(GIFS *);
+extern "C" void EndGifPacket(GIFS *);
 
 extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
 
-extern "C" void PackUV__4GIFSii(GIFS *, int, int);
+extern "C" void AddGifUvEntry(GIFS *, int, int);
 
 extern "C" void PackXYZF__4GIFSiiii(GIFS *, int, int, int, int);
 
-extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(DMACHANNEL *, QW *);
+extern "C" void SendGsPacketAndWait(DMACHANNEL *, QW *);
 
 
 extern "C" int g_2deb24;
@@ -90,19 +90,19 @@ extern "C" void BlendPrevFrame__Fv(void)
 
     int v = (g_2dedb8 & 1) ? 0 : 0x10;
     for (int x = 0; x < 0x200; x += 0x20) {
-        PackUV__4GIFSii(&gifs, (x << 4) | 8, v);
+        AddGifUvEntry(&gifs, (x << 4) | 8, v);
         PackXYZF__4GIFSiiii(&gifs, (x + 0x700) << 4, 0x7900, 0, 0);
-        PackUV__4GIFSii(&gifs, ((x + 0x20) << 4) | 8, v + 0xE00);
+        AddGifUvEntry(&gifs, ((x + 0x20) << 4) | 8, v + 0xE00);
         PackXYZF__4GIFSiiii(&gifs, (x + 0x720) << 4, 0x8700, 0, 0);
     }
 
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
     PackAD__4GIFSll(&gifs, 0x40, 0x00DF000001FF0000L);
     PackAD__4GIFSll(&gifs, 0x61, 0);
-    AddPrimEnd__4GIFS(&gifs);
-    AddDmaEnd__4DMAS(&gifs);
+    EndGifPacket(&gifs);
+    AddDmaEndTag(&gifs);
     EndDmaCnt__4DMAS(&gifs);
-    SendDmaSyncGsFinish__FP10sceDmaChanP2QW(g_2de598, aqw);
+    SendGsPacketAndWait(g_2de598, aqw);
 }
 
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */

@@ -16,7 +16,7 @@ void PostBinocLoad(void *);
 void CarryThrow_EnsureBlends(void *);
 void PostJtLoadPipe(void *);
 int CploFindSwObjects_thunk(SW *, int, int, void *, int, void **);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void bevy_player_p18_gadget_refill(void *, int);
 void *PalertEnsure(void *);
 void SetSoMass__FP2SOf(void *, float);
@@ -48,7 +48,7 @@ extern "C" void PostJtLoad(JT *self)
         pointer->cb = count * 8;
         self->cloentry = count;
         pointer->cbAlign = 0x10;
-        JTLOENTRY *objects = (JTLOENTRY *)PvAllocSwClearImpl__Fi(pointer);
+        JTLOENTRY *objects = (JTLOENTRY *)AllocateZeroedFrontMemory(pointer);
         self->aloentry = objects;
         for (int index = 0; index < count; index++) {
             LO *object = (LO *)found[index];

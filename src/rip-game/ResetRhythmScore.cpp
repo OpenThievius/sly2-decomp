@@ -1,8 +1,11 @@
-// 0x153800 ResetRhythmScore
-void ResetRhythmScore(void* prhythm)
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "rhythm.h"
+
+/* Forgets every score: the history, its mean and the smoothed mean. */
+void ResetRhythmScore(void *game)
 {
-    int* p = (int*)prhythm;
-    p[0x23C / 4] = 0;
-    p[0x284 / 4] = 0;
-    p[0x288 / 4] = 0;
+    RHYTHM *rhythm = (RHYTHM *)game;
+    rhythm->cscore = 0;
+    rhythm->mean = 0;
+    rhythm->smooth = 0;
 }

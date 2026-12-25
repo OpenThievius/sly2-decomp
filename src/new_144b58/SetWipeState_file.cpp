@@ -81,9 +81,9 @@ extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
 
 extern "C" void PackRGBA__4GIFSUi(GIFS *, unsigned int);
 
-extern "C" void PackUV__4GIFSii(GIFS *, int, int);
+extern "C" void AddGifUvEntry(GIFS *, int, int);
 
-extern "C" void PackXYZ__4GIFSiii(GIFS *, int, int, int);
+extern "C" void AddGifXyzEntry(GIFS *, int, int, int);
 
 extern "C" void EndDmaCnt__4DMAS(GIFS *);
 
@@ -112,10 +112,10 @@ extern "C" void DrawWipeSetup(WIPE *pwipe)
     PackAD__4GIFSll(pgifs, 0x15, 0x61);
     PackAD__4GIFSll(pgifs, 0x3F, 0);
     PackRGBA__4GIFSUi(pgifs, 0x80808080);
-    PackUV__4GIFSii(pgifs, 8, 8);
-    PackXYZ__4GIFSiii(pgifs, 0x7000, 0x7900, 0);
-    PackUV__4GIFSii(pgifs, 0x2008, 0xE08);
-    PackXYZ__4GIFSiii(pgifs, 0x8000, 0x8700, 0);
+    AddGifUvEntry(pgifs, 8, 8);
+    AddGifXyzEntry(pgifs, 0x7000, 0x7900, 0);
+    AddGifUvEntry(pgifs, 0x2008, 0xE08);
+    AddGifXyzEntry(pgifs, 0x8000, 0x8700, 0);
     EndDmaCnt__4DMAS(pgifs);
     AddDmaRefs__4DMASiP2QW(pgifs, 2, (QW *)&B_002DFB20);
     AddDmaCnt__4DMAS(pgifs);
@@ -123,10 +123,10 @@ extern "C" void DrawWipeSetup(WIPE *pwipe)
     PackAD__4GIFSll(pgifs, 0x15, 0x61);
     PackAD__4GIFSll(pgifs, 0x3F, 0);
     PackRGBA__4GIFSUi(pgifs, 0x80808080);
-    PackUV__4GIFSii(pgifs, 8, 8);
-    PackXYZ__4GIFSiii(pgifs, 0x8000, 0x7900, 0);
-    PackUV__4GIFSii(pgifs, 0x2008, 0xE08);
-    PackXYZ__4GIFSiii(pgifs, 0x9000, 0x8700, 0);
+    AddGifUvEntry(pgifs, 8, 8);
+    AddGifXyzEntry(pgifs, 0x8000, 0x7900, 0);
+    AddGifUvEntry(pgifs, 0x2008, 0xE08);
+    AddGifXyzEntry(pgifs, 0x9000, 0x8700, 0);
 }
 
 int FUpdateSwDuringWipe(WIPE *pwipe)
@@ -238,7 +238,7 @@ void UpdateWipe(WIPE *pwipe)
             PackSTQ__4GIFSfff(&B_002DEA00, gInverseW * (D_002BD3F0[icorner].u + D_002BD398[imat].u),
                 gInverseW * (D_002BD3F0[icorner].v + D_002BD398[imat].v), gInverseW);
             PackRGBA__4GIFSUi(&B_002DEA00, 0x80808080);
-            PackXYZ__4GIFSiii(&B_002DEA00, ((int)clip.v.x + 0x700) << 4, ((int)clip.v.y + 0x790) << 4, 0);
+            AddGifXyzEntry(&B_002DEA00, ((int)clip.v.x + 0x700) << 4, ((int)clip.v.y + 0x790) << 4, 0);
         }
     }
 }

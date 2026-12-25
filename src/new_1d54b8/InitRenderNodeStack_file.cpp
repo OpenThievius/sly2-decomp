@@ -515,7 +515,7 @@ extern "C" void AddAloToRenderTree(SO *pso)
 
 struct RTN { RTE arte[4]; };
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 // Retail loads the four state doublewords, stores them in the order 0x70, 0x50, 0x30, 0x10, and only the 0x70 entry
 // gets a bare `or` of 0xF << 32: the others get `and ~(0xF << 32)` then `or`. That is one chained bitfield assignment:
@@ -526,7 +526,7 @@ RTN *AllocRenderTreeNode()
     ALLOCREQ request;
     request.cb = 0x80;
     request.cbAlign = 0x10;
-    RTN *node = (RTN *)PvAllocSwClearImpl__Fi(&request);
+    RTN *node = (RTN *)AllocateZeroedFrontMemory(&request);
     node->arte[0].bits.kind = node->arte[1].bits.kind = node->arte[2].bits.kind = node->arte[3].bits.kind = -1;
     return node;
 }

@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "stackframe.h"
-struct CBinaryInputStream;
+struct BufferedStream;
 #include "alloc.h"
 #include "job.h"
 extern "C" {
-void LoadLoFromBrx(TASK *, CBinaryInputStream *);
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void LoadLoFromBrx(TASK *, BufferedStream *);
+void *AllocateBackMemory(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-int S32Read__18CBinaryInputStream(CBinaryInputStream *);
-int U8Read__18CBinaryInputStream(CBinaryInputStream *);
-void Unknown1__18CBinaryInputStream(CBinaryInputStream *);
+int ReadBufferedS32(BufferedStream *);
+int ReadBufferedU8(BufferedStream *);
+void SkipBufferedBlock(BufferedStream *);
 }
 
 // Sets the request's alignment through the pointer the allocator is then given.
@@ -26,7 +26,7 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *request)
 // alignment store goes through an inline helper that takes the request's address, while `req.cbAlign = 0x10` in the body
 // folds to 0x14($sp) (score 28). The two counts are separate locals: one shared local adds a copy (`daddu $v1, $v0`)
 // before each `sll` and moves the loop-head nop to the other loop (score 16).
-extern "C" void LoadTaskFromBrx(TASK *task, CBinaryInputStream *stream)
+extern "C" void LoadTaskFromBrx(TASK *task, BufferedStream *stream)
 {
     char frame[0x10];
     ALLOCREQ req;
@@ -34,32 +34,32 @@ extern "C" void LoadTaskFromBrx(TASK *task, CBinaryInputStream *stream)
     int secondIndex;
     CStackFrame_Construct(frame);
     req.cb = 0x200;
-    task->atoggle = PvAllocStackImpl__Fi(Aligned(&req));
+    task->atoggle = AllocateBackMemory(Aligned(&req));
     req.cb = 0x300;
-    task->aanim = (ANIMREC *)PvAllocStackImpl__Fi(Aligned(&req));
+    task->aanim = (ANIMREC *)AllocateBackMemory(Aligned(&req));
     LoadLoFromBrx(task, stream);
     req.cb = task->ctoggle * 0x10;
     task->atoggle = PvAllocSwCopyImpl__FiPv(Aligned(&req), task->atoggle);
     req.cb = task->canim * 0x18;
     task->aanim = (ANIMREC *)PvAllocSwCopyImpl__FiPv(Aligned(&req), task->aanim);
-    int count = U8Read__18CBinaryInputStream(stream);
+    int count = ReadBufferedU8(stream);
     task->cprereq = count;
     req.cb = count * 4;
-    task->aprereq = (TASK **)PvAllocSwClearImpl__Fi(Aligned(&req));
+    task->aprereq = (TASK **)AllocateZeroedFrontMemory(Aligned(&req));
     req.cb = task->cprereq * 4;
     task->aoidPrereq = (s32 *)PvAllocSwImpl__Fi(Aligned(&req));
     for (index = 0; index < task->cprereq; index++) {
-        task->aoidPrereq[index] = S32Read__18CBinaryInputStream(stream);
+        task->aoidPrereq[index] = ReadBufferedS32(stream);
     }
-    int secondCount = U8Read__18CBinaryInputStream(stream);
+    int secondCount = ReadBufferedU8(stream);
     task->cdep = secondCount;
     req.cb = secondCount * 4;
-    task->adep = (TASK **)PvAllocSwClearImpl__Fi(Aligned(&req));
+    task->adep = (TASK **)AllocateZeroedFrontMemory(Aligned(&req));
     req.cb = task->cdep * 4;
     task->aoidDep = (s32 *)PvAllocSwImpl__Fi(Aligned(&req));
     for (secondIndex = 0; secondIndex < task->cdep; secondIndex++) {
-        task->aoidDep[secondIndex] = S32Read__18CBinaryInputStream(stream);
+        task->aoidDep[secondIndex] = ReadBufferedS32(stream);
     }
-    Unknown1__18CBinaryInputStream(stream);
+    SkipBufferedBlock(stream);
     CStackFrame_Destructor(frame, 2);
 }

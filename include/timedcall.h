@@ -2,9 +2,9 @@
 /* TIMEDCALL, a script call the world runs at a time (SW::ptimedcallFirst in sw.h, sorted by `tFire`), and CPair, the
    Splice pair it keeps. Field names and meanings are ours, from the three functions that touch them: AddSwTimedCall
    fills a fresh entry from a slot heap and links it in time order, CancelSwTimedCall finds one by `idCall` and frees
-   it with its pair, RefOpScheduleCallback hands AddSwTimedCall the pair it built. `idCall` is -1 for a call with an
+   it with its pair, ScheduleScriptCall hands AddSwTimedCall the pair it built. `idCall` is -1 for a call with an
    owner and a running count (SW 0x3D6C) otherwise. CPair is 8 bytes of reference count and padding, a CRef and the next
-   pair of the list; 27 sources still write their own copy (docs/ROADMAP.md item 1). splicenodes.h sizes CPair's slot heap with it. C and C++. */
+   pair of the list; 27 sources still write their own copy. splicenodes.h sizes CPair's slot heap with it. C and C++. */
 #ifndef SLY2_TIMEDCALL_H
 #define SLY2_TIMEDCALL_H
 #include "cref.h"

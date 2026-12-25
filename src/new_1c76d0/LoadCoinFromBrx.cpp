@@ -2,7 +2,7 @@
 #include "alloc.h"
 #include "coin.h"
 #include "stackframe.h"
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 extern "C" void LoadDprizeFromBrx(COIN *, void *);
 extern "C" void func_001C7A08(COIN *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
@@ -15,7 +15,7 @@ void LoadCoinFromBrx(COIN *coin, void *bis)
     ALLOCREQ *preq = &req;
     req.cb = 0x580;
     preq->cbAlign = align;
-    coin->aloot = (COINLOOTDEF *)PvAllocStackImpl__Fi(preq);
+    coin->aloot = (COINLOOTDEF *)AllocateBackMemory(preq);
     LoadDprizeFromBrx(coin, bis);
     func_001C7A08(coin);
     req.cb = coin->cloot * 0x2C;

@@ -31,13 +31,13 @@ extern "C" void InitXfm(XFM *pxfm)
 }
 
 extern "C" {
-void LoadOptionsFromBrx__FPvP18CBinaryInputStream_231170(XFM *, void *); /* extern */
+void LoadOptionsFromBrx__FPvP14BufferedStream_231170(XFM *, void *); /* extern */
 
 void LoadXfmBaseFromBrx_231170();                       /* extern */
 
 void LoadXfmFromBrx(XFM *pxfm, void *pbis) {
     LoadXfmBaseFromBrx_231170();
-    LoadOptionsFromBrx__FPvP18CBinaryInputStream_231170(pxfm, pbis);
+    LoadOptionsFromBrx__FPvP14BufferedStream_231170(pxfm, pbis);
 }
 }
 
@@ -244,22 +244,22 @@ extern "C" void SetXfmParent(XFM *pxfm, SO *pparent, XF *pchild, int grfsxfm) {
     }
 }
 
-extern "C" s32 S16Read__18CBinaryInputStream_231768(void *);
+extern "C" s32 ReadBufferedS16_231768(void *);
 
-extern "C" s32 U32Read__18CBinaryInputStream_231768(void *);
+extern "C" s32 ReadBufferedU32_231768(void *);
 
-extern "C" void CBinaryInputStream_ReadMatrix4(void *, void *);
+extern "C" void ReadBufferedMatrix4(void *, void *);
 
 extern "C" void InvalidateXfmMatWorld_231768(void *);
 
 extern "C" s32 SetLoGrfzon(void *, s32);
 
 extern "C" void LoadXfmBaseFromBrx(XFM *self, void *stream) {
-    s32 value = S16Read__18CBinaryInputStream_231768(stream);
+    s32 value = ReadBufferedS16_231768(stream);
     self->pxf = self->Slot49(value);
-    CBinaryInputStream_ReadMatrix4(stream, &self->matLocal);
+    ReadBufferedMatrix4(stream, &self->matLocal);
     InvalidateXfmMatWorld_231768(self);
-    SetLoGrfzon(self, U32Read__18CBinaryInputStream_231768(stream));
+    SetLoGrfzon(self, ReadBufferedU32_231768(stream));
 }
 
 

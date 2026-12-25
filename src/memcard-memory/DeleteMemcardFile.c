@@ -1,12 +1,24 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "memcard.h"
 
-s32 McSync(MEMCARD *pmc, s32 nStart, s32 nFuncNo, s32 *pnResult);
+/* the card library's calls, by the number MapMemoryCardErrorCode reads a result with */
+enum {
+    MEMORY_CARD_CALL_DELETE = 15
+};
+
+/* the game's card result codes (MapMemoryCardErrorCode) */
+enum {
+    MEMORY_CARD_OK = 0,
+    MEMORY_CARD_NOT_FOUND = 14
+};
+
+s32 FinishMemoryCardCall(MEMCARD *card, s32 callResult, s32 call, s32 *value);
 s32 sceMcDelete(s32 port, s32 slot, const char *name);
 
-s32 DeleteMemcardFile(SAVE *psave, const char *name) {
-    s32 nError;
+/* Deletes a file of the card; one that is not there counts as deleted. */
+s32 DeleteMemcardFile(SAVE *save, const char *name) {
+    s32 error;
 
-    nError = McSync(&psave->mc, sceMcDelete(psave->port, psave->slot, name), 0xF, 0);
-    return ((nError ^ 0xE) == 0) ? 0 : nError;
+    error = FinishMemoryCardCall(&save->mc, sceMcDelete(save->port, save->slot, name), MEMORY_CARD_CALL_DELETE, 0);
+    return ((error ^ MEMORY_CARD_NOT_FOUND) == 0) ? MEMORY_CARD_OK : error;
 }

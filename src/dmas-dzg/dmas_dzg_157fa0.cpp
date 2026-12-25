@@ -23,7 +23,7 @@ typedef void (*PFNPASS_157FA0)(Vifs_157FA0 *, int, int);
 
 extern "C" int SortRenderRecords(int, QW *, Rec_157FA0 **, int *, int *);
 
-extern "C" void AddDmaCall__4DMASP2QW(void *, void *);
+extern "C" void AddDmaCallTag(void *, void *);
 
 extern "C" void AddDmaCnt__4DMAS(void *);
 
@@ -31,7 +31,7 @@ extern "C" void EndDmaCnt__4DMAS(void *);
 
 extern "C" void AddVifDirect__4VIFSiP2QWi(void *, int, void *, int);
 
-extern "C" void AddVifFlush__4VIFS(void *);
+extern "C" void WriteVifFlush(void *);
 
 extern "C" void AddVifBaseOffset__4VIFSii(void *, int, int);
 
@@ -85,18 +85,18 @@ extern "C" void FlushRenderRecords(SW *psw)
     int crec = SortRenderRecords((int)(B_003D4A50 - B_003B3980), B_003B3980, aprec, aiStart, aiEnd);
     QW *pqwCur = (QW *)g_2dea28.pbCur;
     g_2dea4c->pqwVifSend = pqwCur;
-    AddDmaCall__4DMASP2QW(&g_2dea28, B_002DF800);
+    AddDmaCallTag(&g_2dea28, B_002DF800);
     g_2dea28.field_0x20 = 1;
     AddDmaCnt__4DMAS(&g_2dea28);
     if (psw->fDirectPacket != 0 || aiStart[1] == aiEnd[1]) {
         AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, B_002DEDC0, 0);
     }
     if (B_003DD490.field_0x3E38 != 0) {
-        AddVifFlush__4VIFS(&g_2dea28);
+        WriteVifFlush(&g_2dea28);
         if (&B_002DEA50 == g_2dea4c) {
-            AddDmaCall__4DMASP2QW(&g_2dea28, B_002DF940);
+            AddDmaCallTag(&g_2dea28, B_002DF940);
         } else {
-            AddDmaCall__4DMASP2QW(&g_2dea28, B_002DFA80);
+            AddDmaCallTag(&g_2dea28, B_002DFA80);
         }
     }
     AddVifBaseOffset__4VIFSii(&g_2dea28, 0, 0);

@@ -20,7 +20,7 @@ void Mount_SetState(MOUNT *, int);
 void PauseAmb(AMB *);
 void SetAmbVolume(AMB *, float);
 void SetSmaGoal__FP3SMA3OID(void *, int);
-QW SetVectorCylind__FP6VECTORfff(float, float, float);
+QW ComputePolarOffset(float, float, float);
 void UpdateSo(MOUNT *);
 void func_0012D108(void *, QW);
 int func_0017F550(MOUNT *);
@@ -75,7 +75,7 @@ void Mount_Update(MOUNT *mount) {
         float scale = g_2be7e8;
         int index = 0;
         mount->radStick = data->radStick;
-        mount->vecStick = SetVectorCylind__FP6VECTORfff(data->radStick, data->uStick * scale, 0.0f);
+        mount->vecStick = ComputePolarOffset(data->radStick, data->uStick * scale, 0.0f);
         float second = ((MOUNTJOY *)mount->pjoy)->field_0x28;
         union VectorQuad { QW q; VECTOR v; } stored;
         stored.q = VectorFromFloats3(0.0f, 0.0f, second);

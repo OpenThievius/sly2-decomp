@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "attach.h"
 extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
-extern "C" void SetTnTnsOverride(TN *ptn, int value);
+extern "C" void SetCameraZoneForcedState(TN *ptn, int value);
 extern "C" void ResetJtDynamicTunnel__FP2JT(JT *);
 extern "C" void BuildPlainBlend(SLY *pjt, u8 *pblend, QW *pvec);
 extern "C" void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(u8 *prun);
@@ -12,7 +12,7 @@ void LoadAttach(ATTACH *attach)
 {
     TN *tn = (TN *)PloNew(0xF, 0, 0x148, -1);
     attach->ptn = tn;
-    SetTnTnsOverride(tn, 0);
+    SetCameraZoneForcedState(tn, 0);
     ResetJtDynamicTunnel__FP2JT((JT *)attach);
     BuildPlainBlend(attach->pjt, attach->blendA, &attach->vecBlendA);
     BuildPlainBlend(attach->pjt, attach->blendB, &attach->vecBlendB);

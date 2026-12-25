@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""make_whole_files.py: writes whole-file sources (config/us/whole_files.tsv, docs/ROADMAP.md item 2) from the file boundaries of the
+"""make_whole_files.py: writes whole-file sources (config/us/whole_files.tsv, ) from the file boundaries of the
 constructor list and the per-function sources of src/, and proves each one against retail before it is listed.
 
 A whole file holds the functions of one retail file in address order: a matched function's source (src/MANIFEST.tsv) and

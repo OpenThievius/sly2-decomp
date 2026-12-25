@@ -93,8 +93,8 @@ void SetSoDvGravity(LOOT *ploot, QW dv);
 void func_001A58D0(LOOT *ploot, void *pv, int grf);
 void SetLoPosMat(LOOT *ploot, MATRIX4 *pmat);
 void FadeAloIn(LOOT *ploot, float dt);
-MATCH *PripNewRipg(SW *psw, int kind, int grf);
-void SubscribeRipObject(MATCH *pmatch, LOOT *ploot);
+MATCH *CreateEffect(SW *psw, int kind, int grf);
+void AddEffectListener(MATCH *pmatch, LOOT *ploot);
 float GRandInRange(float min, float max);
 void SetLootState(LOOT *ploot, int state);
 }
@@ -216,7 +216,7 @@ extern "C" void SetLootState(LOOT *ploot, int state)
     case 6:
         PsoJtCarry(ploot->pjt)->Add();
         if (ploot->state == 2) {
-            ploot->pmatch = PripNewRipg(&B_003DD490, 6, 0);
+            ploot->pmatch = CreateEffect(&B_003DD490, 6, 0);
         } else {
             ploot->pmatch = 0;
             ploot->HandleSpliceEvent(6, 0, 0, 0, 0);
@@ -224,7 +224,7 @@ extern "C" void SetLootState(LOOT *ploot, int state)
         }
         if (ploot->pmatch) {
             ploot->pmatch->Launch(PosLoWorld(ploot), 0, 1.0f);
-            SubscribeRipObject(ploot->pmatch, ploot);
+            AddEffectListener(ploot->pmatch, ploot);
             float s = SDistance(PosLoWorld(ploot), PosLoWorld(PsoJtCarry(ploot->pjt)));
             ploot->pmatch->ploTarget = PsoJtCarry(ploot->pjt);
             ploot->pmatch->dtFlight = GMaxF(s, 250.0f) * 0.002f;
@@ -244,10 +244,10 @@ extern "C" void SetLootState(LOOT *ploot, int state)
     case 3:
         SetLoPosMat(ploot, ploot->pholder->PmatWorld());
         func_001A58D0(ploot, ploot->pholder->psoParent, 3);
-        ploot->pmatch = PripNewRipg(&B_003DD490, 6, 0);
+        ploot->pmatch = CreateEffect(&B_003DD490, 6, 0);
         if (ploot->pmatch) {
             ploot->pmatch->Launch(PosLoWorld(PsoJtCarry(pjt)), 0, 1.0f);
-            SubscribeRipObject(ploot->pmatch, ploot);
+            AddEffectListener(ploot->pmatch, ploot);
             float s = SDistance(PosLoWorld(PsoJtCarry(pjt)), PosLoWorld(ploot));
             ploot->pmatch->ploTarget = ploot;
             ploot->pmatch->dtFlight = GMaxF(s, 250.0f) * 0.002f;

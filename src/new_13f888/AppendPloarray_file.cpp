@@ -14,7 +14,7 @@
 #include "sw.h"
 #include "swfind.h"
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned);
 
@@ -30,7 +30,7 @@ void AppendPloarray(PLOARRAY *pploarray, int cplo, LO **aplo)
         ALLOCREQ allocreq;
         allocreq.cb = cploMax * sizeof(LO *);
         allocreq.cbAlign = 0x10;
-        LO **aploNew = (LO **)PvAllocStackImpl__Fi(&allocreq);
+        LO **aploNew = (LO **)AllocateBackMemory(&allocreq);
         CopyAb__FPvT0Ui(aploNew, pploarray->aplo, pploarray->cplo * sizeof(LO *));
         pploarray->cploMax = cploMax;
         pploarray->aplo = aploNew;
@@ -76,7 +76,7 @@ void AddPlosToSink(PLOSINK *psink, int cplo, LO **aplo)
 
 extern "C" int IdCurrentLevel();
 
-extern "C" int func_0013FAD0(int count, short *ids)
+extern "C" int IsCurrentLevelListed(int count, short *ids)
 {
     int id = IdCurrentLevel();
     if (id == -1)
@@ -110,33 +110,33 @@ extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *pscope, int c, int *acloneid);
 
 extern "C" LO *PloNew(int cid, LO *ploParent, int oid, int isplice);
 
-extern "C" int func_0013FAD0(int c, short *aid);
+extern "C" int IsCurrentLevelListed(int c, short *aid);
 
-extern "C" void func_001C9B08(SW *psw, LO *ploParent, int cid, int oid, int isplice, CBinaryInputStream *pbis, CPloSink *psink);
+extern "C" void func_001C9B08(SW *psw, LO *ploParent, int cid, int oid, int isplice, BufferedStream *pbis, CPloSink *psink);
 
 extern "C" SW B_003DD490;
 
-extern "C" void LoadSwObjectsFromBrx(LO *ploParent, CBinaryInputStream *pbis, CPloSink *psinkParent)
+extern "C" void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSink *psinkParent)
 {
     CCloneSink sinkClone;
     short aid[0x80];
-    int c = pbis->S16Read();
+    int c = pbis->ReadS16();
     for (int i = 0; i < c; i++) {
-        int kind = pbis->S8Read();
+        int kind = pbis->ReadS8();
         switch (kind) {
         case -2:
         case -1:
         case 0:
             break;
         default:
-            CBinaryInputStream_Read_thunk(pbis, kind * 2, aid);
+            ReadBufferedStreamBytes(pbis, kind * 2, aid);
             break;
         }
         CPloSink *psink = psinkParent;
-        int cid = pbis->S16Read();
-        int oid = pbis->S32Read();
-        int isplice = pbis->S16Read();
-        int cb = pbis->S32Read();
+        int cid = pbis->ReadS16();
+        int oid = pbis->ReadS32();
+        int isplice = pbis->ReadS16();
+        int cb = pbis->ReadS32();
         switch (kind) {
         case 0:
             break;
@@ -158,7 +158,7 @@ extern "C" void LoadSwObjectsFromBrx(LO *ploParent, CBinaryInputStream *pbis, CP
             break;
         }
         default:
-            if (func_0013FAD0(kind, aid))
+            if (IsCurrentLevelListed(kind, aid))
                 break;
             if (cid == 0x84 || cid == 0x85) {
                 LO *plo = PloNew(cid, ploParent, oid, -1);
@@ -183,7 +183,7 @@ extern "C" void LoadSwObjectsFromBrx(LO *ploParent, CBinaryInputStream *pbis, CP
         }
         continue;
     skip:
-        CBinaryInputStream_Skip(pbis, cb);
+        SkipBufferedStreamBytes(pbis, cb);
     }
 }
 

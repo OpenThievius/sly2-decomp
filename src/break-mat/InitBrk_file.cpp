@@ -204,7 +204,7 @@ union VU_VECTOR { QW q; VECTOR v; };
 
 extern "C" void UpdateSo(SO *);
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" int CpartCollectAlo(SO *, int (*)(void *, void *), void *, void *);
 
@@ -249,7 +249,7 @@ static inline void *PvAllocStack(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocStackImpl__Fi(&req);
+    return AllocateBackMemory(&req);
 }
 
 static inline float GMin(float a, float b)
@@ -558,7 +558,7 @@ extern "C" void AccelSoTowardPosSpring(SO *, QW, CLQ *, QW, CLQ *);
 
 extern "C" void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *, const ROWS3 *, CLQ *, QW, CLQ *);
 
-extern "C" float SProjectVector__FP6VECTORT0(QW, QW, VECTOR *, VECTOR *);
+extern "C" float SplitVectorAlongAxis(QW, QW, VECTOR *, VECTOR *);
 
 extern "C" QW PosLoWorld(LO *);
 
@@ -568,7 +568,7 @@ extern "C" void TiltMatUpright__FP7MATRIX3N20(ROWS3 *, ROWS3 *, ROWS3 *);
 
 extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(ROWS3 *, float *, VECTOR *);
 
-extern "C" void WakeSoWater__FP2SOP5WATERfP6VECTORT3ff(SO *, WATER_228C18 *, float, QW, QW, float, float);
+extern "C" void SpawnSurfaceContactEffects(SO *, WATER_228C18 *, float, QW, QW, float, float);
 
 extern "C" int FIsBasicDerivedFrom(SO *, int);
 
@@ -625,7 +625,7 @@ void AddSoWaterAcceleration(SO *pso, WATER_228C18 *pwater)
         VECTOR dvNormal;
         VECTOR dvTangent;
         float uNormalScale;
-        float sdvNormal = SProjectVector__FP6VECTORT0(VectorSub(QUAD(velWater), vel), QUAD(normal), &dvNormal, &dvTangent);
+        float sdvNormal = SplitVectorAlongAxis(VectorSub(QUAD(velWater), vel), QUAD(normal), &dvNormal, &dvTangent);
         if (uSubmerged == 1.0f || 0.0f < sdvNormal)
             uNormalScale = 1.0f;
         else
@@ -643,7 +643,7 @@ void AddSoWaterAcceleration(SO *pso, WATER_228C18 *pwater)
             QW ang = pso->Slot34();
             VECTOR dwNormal;
             VECTOR dwTangent;
-            SProjectVector__FP6VECTORT0(VectorScaleX(ang, VectorHolderFromFloat(-1.0f).m_q), QUAD(normal), &dwNormal, &dwTangent);
+            SplitVectorAlongAxis(VectorScaleX(ang, VectorHolderFromFloat(-1.0f).m_q), QUAD(normal), &dwNormal, &dwTangent);
             for (int index = 0; index < 3; index++)
                 (&clq.g0)[index] = (&D_002C4480.g0)[index] * uSubmerged * gViscosity;
             AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(pso, &RO_002A2D00, 0, VectorAdd(ang, QUAD(dwNormal)), &clq);
@@ -665,7 +665,7 @@ void AddSoWaterAcceleration(SO *pso, WATER_228C18 *pwater)
     }
     if (0.0f < uSubmerged && uSubmerged < 1.0f && 0.9f < normal.z) {
         OXA *poxa = pso->poxa;
-        WakeSoWater__FP2SOP5WATERfP6VECTORT3ff(pso, pwater, g_2dded0.dt, QUAD(velWater), QUAD(posSurface), 0.1f,
+        SpawnSurfaceContactEffects(pso, pwater, g_2dded0.dt, QUAD(velWater), QUAD(posSurface), 0.1f,
                                                ((poxa->aMax[0] - poxa->aMin[0]) + (poxa->aMax[1] - poxa->aMin[1])) * 0.25f);
     } else if (FIsBasicDerivedFrom(pso, 0x32)) {
         AMB **ppamb = &((PO *)pso)->pamb; /* retail tests the pointer before the sound (beql) */

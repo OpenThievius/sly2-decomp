@@ -852,39 +852,39 @@ address	name	size	file	whole_file	symbol	layer
 0X117308	EvaluateBezierMat	820	memory-bez/EvaluateBezierFloat_file.cpp	memory-bez/EvaluateBezierFloat_file.cpp	EvaluateBezierMat	engine
 0X117650	bez__static_initialization_and_destruction_0	308	memory-bez/EvaluateBezierFloat_file.cpp	memory-bez/EvaluateBezierFloat_file.cpp	bez__static_initialization_and_destruction_0	engine
 0X117788	func_00117788	32	memory-bez/EvaluateBezierFloat_file.cpp	memory-bez/EvaluateBezierFloat_file.cpp	func_00117788	engine
-0X1177A8	CBinaryInputStream_Constructor	68	bez-geom/CBinaryInputStream_Constructor.c			engine
-0X1177F0	InitGeom__FP4GEOM	28	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	InitGeom__FP4GEOM	engine
-0X117810	CBinaryInputStream_Pump	136	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_Pump	engine
-0X117898	CBinaryInputStream_Read	204	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_Read	engine
-0X117968	CBinaryInputStream_Read_thunk	28	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_Read_thunk	engine
-0X117988	Align__18CBinaryInputStreami	44	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	Align__18CBinaryInputStreami	engine
-0X1179B8	CBinaryInputStream_Skip	28	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_Skip	engine
-0X1179D8	func_001179D8	24	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_001179D8	engine
-0X1179F0	Decompress__18CBinaryInputStream	468	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream::Decompress	engine
-0X117BD0	U8Read__18CBinaryInputStream	80	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	U8Read__18CBinaryInputStream	engine
-0X117C20	U16Read__18CBinaryInputStream	96	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	U16Read__18CBinaryInputStream	engine
-0X117C80	U32Read__18CBinaryInputStream	116	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	U32Read__18CBinaryInputStream	engine
-0X117D00	S8Read__18CBinaryInputStream	80	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	S8Read__18CBinaryInputStream	engine
-0X117D50	S16Read__18CBinaryInputStream	100	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	S16Read__18CBinaryInputStream	engine
-0X117DB8	S32Read__18CBinaryInputStream	116	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	S32Read__18CBinaryInputStream	engine
-0X117E38	F32Read__18CBinaryInputStream	120	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	F32Read__18CBinaryInputStream	engine
-0X117EB0	ReadVector__18CBinaryInputStreamP6VECTOR	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	ReadVector__18CBinaryInputStreamP6VECTOR	engine
-0X117ED0	CBinaryInputStream_ReadMatrix	72	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_ReadMatrix	engine
-0X117F18	CBinaryInputStream_ReadMatrix4	84	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_ReadMatrix4	engine
-0X117F70	CBinaryInputStream_ReadVector4	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_ReadVector4	engine
-0X117F90	func_00117F90	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00117F90	engine
-0X117FB0	func_00117FB0	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00117FB0	engine
-0X117FD0	CBinaryInputStream_ReadGeom	580	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_ReadGeom	engine
-0X118220	CBinaryInputStream_ReadBspc	340	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CBinaryInputStream_ReadBspc	engine
-0X118380	func_00118380	156	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118380	engine
-0X118420	Unknown1__18CBinaryInputStream	52	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	Unknown1__18CBinaryInputStream	engine
-0X118458	func_00118458	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118458	engine
-0X118480	func_00118480	52	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118480	engine
-0X1184B8	func_001184B8	48	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_001184B8	platform
-0X1184E8	func_001184E8	24	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_001184E8	platform
-0X118500	func_00118500	16	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118500	platform
-0X118510	CreateSharedSlotheaps_118510	308	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	CreateSharedSlotheaps_118510	platform
-0X118648	func_00118648	32	geom/InitGeom_file.cpp	geom/InitGeom_file.cpp	func_00118648	platform
+0X1177A8	ConstructBufferedStream	68	bez-geom/ConstructBufferedStream.c			engine
+0X1177F0	CloseBufferedStream	28	geom/buffered_stream.cpp	geom/buffered_stream.cpp	CloseBufferedStream	engine
+0X117810	FillBufferedStream	136	geom/buffered_stream.cpp	geom/buffered_stream.cpp	FillBufferedStream	engine
+0X117898	ReadBufferedStreamData	204	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedStreamData	engine
+0X117968	ReadBufferedStreamBytes	28	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedStreamBytes	engine
+0X117988	AlignBufferedStreamPosition	44	geom/buffered_stream.cpp	geom/buffered_stream.cpp	AlignBufferedStreamPosition	engine
+0X1179B8	SkipBufferedStreamBytes	28	geom/buffered_stream.cpp	geom/buffered_stream.cpp	SkipBufferedStreamBytes	engine
+0X1179D8	EnableBufferedStreamUnpacking	24	geom/buffered_stream.cpp	geom/buffered_stream.cpp	EnableBufferedStreamUnpacking	engine
+0X1179F0	UnpackBufferedStream	468	geom/buffered_stream.cpp	geom/buffered_stream.cpp	__static_initialization_and_destruction_0	engine
+0X117BD0	ReadBufferedU8	80	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedU8	engine
+0X117C20	ReadBufferedU16	96	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedU16	engine
+0X117C80	ReadBufferedU32	116	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedU32	engine
+0X117D00	ReadBufferedS8	80	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedS8	engine
+0X117D50	ReadBufferedS16	100	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedS16	engine
+0X117DB8	ReadBufferedS32	116	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedS32	engine
+0X117E38	ReadBufferedFloat	120	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedFloat	engine
+0X117EB0	ReadBufferedVector3	32	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedVector3	engine
+0X117ED0	ReadBufferedRotation3	72	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedRotation3	engine
+0X117F18	ReadBufferedMatrix4	84	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedMatrix4	engine
+0X117F70	ReadBufferedVector4	32	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedVector4	engine
+0X117F90	ReadBufferedQuadratic	32	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedQuadratic	engine
+0X117FB0	ReadBufferedRange	32	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedRange	engine
+0X117FD0	ReadMeshFromStream	580	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadMeshFromStream	engine
+0X118220	ReadFaceTree	340	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadFaceTree	engine
+0X118380	ReadBufferedString	156	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedString	engine
+0X118420	SkipBufferedBlock	52	geom/buffered_stream.cpp	geom/buffered_stream.cpp	SkipBufferedBlock	engine
+0X118458	ReadBufferedBlock64	32	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ReadBufferedBlock64	engine
+0X118480	ConstructBufferedMemoryStream	52	geom/buffered_stream.cpp	geom/buffered_stream.cpp	ConstructBufferedMemoryStream	engine
+0X1184B8	DestroyBufferedMemoryStream	48	geom/buffered_stream.cpp	geom/buffered_stream.cpp	DestroyBufferedMemoryStream	platform
+0X1184E8	RefillBufferedMemoryStream	24	geom/buffered_stream.cpp	geom/buffered_stream.cpp	RefillBufferedMemoryStream	platform
+0X118500	OpenBufferedMemoryStream	16	geom/buffered_stream.cpp	geom/buffered_stream.cpp	OpenBufferedMemoryStream	platform
+0X118510	CreateSharedSlotheaps_118510	308	geom/buffered_stream.cpp	geom/buffered_stream.cpp	CreateSharedSlotheaps_118510	platform
+0X118648	func_00118648	32	geom/buffered_stream.cpp	geom/buffered_stream.cpp	func_00118648	platform
 0X118668	ClsgClipEdgeToBsp	1052	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	ClsgClipEdgeToBsp	platform
 0X118A88	PruneBsp__FP3BSPP6VECTORfPP3BSP	636	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	PruneBsp__FP3BSPP6VECTORfPP3BSP	engine
 0X118D08	bevy_physics_point_118d08	672	bsp/CloneBspc_file.cpp	bsp/CloneBspc_file.cpp	bevy_physics_point_118d08	engine
@@ -983,68 +983,68 @@ address	name	size	file	whole_file	symbol	layer
 0X11CF60	RadNormalize__Ff	124	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	RadNormalize__Ff	engine
 0X11CFE0	GLimitAbs__Fff	52	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	GLimitAbs	engine
 0X11D018	GSmooth__FfffP3SMPPf	420	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	GSmooth__FfffP3SMPPf	engine
-0X11D1C0	GSmoothA__FffffP4SMPAPf	260	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	GSmoothA__FffffP4SMPAPf	engine
+0X11D1C0	ApproachValueClampingVelocity	260	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	ApproachValueClampingVelocity	engine
 0X11D2D0	RadSmooth__FfffP3SMPPf	108	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	RadSmooth__FfffP3SMPPf	engine
-0X11D340	RadSmoothA__FffffP4SMPAPf	124	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	RadSmoothA__FffffP4SMPAPf	engine
+0X11D340	ApproachAngleClampingVelocity	124	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	ApproachAngleClampingVelocity	engine
 0X11D3C0	NRandRaw	52	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	NRandRaw	engine
 0X11D3F8	NRandInRange	76	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	NRandInRange	engine
 0X11D448	GRandInRange	136	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	GRandInRange	engine
 0X11D4D0	FFloatsNear__Ffff	56	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	FFloatsNear	engine
 0X11D508	CSolveQuadratic__FfffPf	164	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	CSolveQuadratic	engine
-0X11D5B0	PrescaleClq__FP3CLQffT0	88	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	PrescaleClq__FP3CLQffT0	engine
-0X11D608	CalculateSinCos__FfPfT1	308	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	CalculateSinCos__FfPfT1	engine
+0X11D5B0	RemapQuadraticParameter	88	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	RemapQuadraticParameter	engine
+0X11D608	ComputeSinCos	308	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	ComputeSinCos	engine
 0X11D740	GTrunc__Fd	176	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	GTrunc	engine
 0X11D7F0	GTrunc__Ff	168	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	GTrunc	engine
 0X11D898	GModPositive__Fff	60	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	GModPositive	engine
-0X11D8D8	FitClq__FffffP3CLQ	52	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	FitClq__FffffP3CLQ	engine
+0X11D8D8	FitQuadraticCurve	52	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	FitQuadraticCurve	engine
 0X11D910	FCheckLm__FP2LMf	48	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	FCheckLm__FP2LMf	engine
 0X11D948	GLimitLm__FP2LMf	48	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	GLimitLm	engine
-0X11D978	RadLimitLm	96	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	RadLimitLm	engine
+0X11D978	ClampAngleToRange	96	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	ClampAngleToRange	engine
 0X11D9D8	Force__FPv	8	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	Force__FPv	engine
 0X11D9E0	MinimizeRange__FPFPvf_fPvffffPfT6	752	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	MinimizeRange__FPFPvf_fPvffffPfT6	engine
-0X11DCD8	UnpackColorU8ToVec_11dcd8	88	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	UnpackColorU8ToVec_11dcd8	engine
-0X11DD30	PackColorVecToU8_11dd30	96	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	PackColorVecToU8_11dd30	engine
+0X11DCD8	UnpackColorBytes	88	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	UnpackColorBytes	engine
+0X11DD30	PackColorBytes	96	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	PackColorBytes	engine
 0X11DD90	ConvertHsvToRgb__FP6VECTORT0	528	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	ConvertHsvToRgb	engine
-0X11DFA0	ConvertUserHsvToUserRgb__FP6VECTORT0	128	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	ConvertUserHsvToUserRgb__FP6VECTORT0	engine
+0X11DFA0	ConvertHsv255ToRgb255	128	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	ConvertHsv255ToRgb255	engine
 0X11E040	StaticInitSlotheaps_11e040	308	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	StaticInitSlotheaps_11e040	engine
 0X11E178	func_0011E178	32	util/RadNormalize_file.cpp	util/RadNormalize_file.cpp	func_0011E178	engine
-0X11E1A0	SetVectorCylind__FP6VECTORfff	100	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	SetVectorCylind__FP6VECTORfff	engine
-0X11E208	SetVectorSphere__FP6VECTORfff	136	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	SetVectorSphere__FP6VECTORfff	engine
-0X11E290	SProjectVector__FP6VECTORT0	72	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	SProjectVector__FP6VECTORT0	engine
-0X11E2D8	GetNormalVectors__FP6VECTORN30	184	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	GetNormalVectors__FP6VECTORN30	engine
+0X11E1A0	ComputePolarOffset	100	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	ComputePolarOffset	engine
+0X11E208	ComputeDirectionFromAngles	136	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	ComputeDirectionFromAngles	engine
+0X11E290	SplitVectorAlongAxis	72	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	SplitVectorAlongAxis	engine
+0X11E2D8	BuildPerpendicularPair	184	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	BuildPerpendicularPair	engine
 0X11E390	GetPerpendicularVector	284	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	GetPerpendicularVector	engine
-0X11E4B0	RadBetweenVectors__FP6VECTORN20	380	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	RadBetweenVectors__FP6VECTORN20	engine
-0X11E630	FindClosestPointBetweenLines__FP6VECTORN30PfT4T0	408	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	FindClosestPointBetweenLines__FP6VECTORN30PfT4T0	engine
-0X11E7C8	FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0	400	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0	engine
-0X11E958	CalculateVectorPanTilt__FP6VECTORPfT1	156	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	CalculateVectorPanTilt__FP6VECTORPfT1	engine
-0X11E9F8	LimitVectorLength__FP6VECTORfT0	104	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	LimitVectorLength__FP6VECTORfT0	engine
-0X11EA60	func_0011EA60	316	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	func_0011EA60	engine
-0X11EBB0	FIntersectRayTriangle	392	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	FIntersectRayTriangle	engine
-0X11ED40	ClosestPointOnLine	196	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	ClosestPointOnLine	engine
-0X11EE08	ClosestPointOnSegment	244	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	ClosestPointOnSegment	engine
-0X11EF08	DecomposeCylind	164	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	DecomposeCylind	game
-0X11EFB0	DecomposeSphere	216	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	DecomposeSphere	game
-0X11F088	PosSmooth	272	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	PosSmooth	engine
-0X11F198	GCosAngle	224	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	GCosAngle	engine
-0X11F288	VecMinOfVerts	48	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	VecMinOfVerts	engine
-0X11F2B8	VecMaxOfVerts	48	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	VecMaxOfVerts	engine
+0X11E4B0	ComputeAngleBetweenVectors	380	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	ComputeAngleBetweenVectors	engine
+0X11E630	FindClosestLineParams	408	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	FindClosestLineParams	engine
+0X11E7C8	FindClosestPointsOnSegments	400	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	FindClosestPointsOnSegments	engine
+0X11E958	GetVectorAngles	156	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	GetVectorAngles	engine
+0X11E9F8	ClampVectorLength	104	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	ClampVectorLength	engine
+0X11EA60	FindLineCrossingParams	316	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	FindLineCrossingParams	engine
+0X11EBB0	IntersectRayTriangle	392	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	IntersectRayTriangle	engine
+0X11ED40	FindClosestPointOnLine	196	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	FindClosestPointOnLine	engine
+0X11EE08	FindClosestPointOnSegment	244	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	FindClosestPointOnSegment	engine
+0X11EF08	ConvertOffsetToCylindrical	164	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	ConvertOffsetToCylindrical	game
+0X11EFB0	ConvertOffsetToSpherical	216	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	ConvertOffsetToSpherical	game
+0X11F088	ApproachPointWithRamp	272	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	ApproachPointWithRamp	engine
+0X11F198	ComputeCosineBetweenVectors	224	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	ComputeCosineBetweenVectors	engine
+0X11F288	ComputeVertexMinimum	48	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	ComputeVertexMinimum	engine
+0X11F2B8	ComputeVertexMaximum	48	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	ComputeVertexMaximum	engine
 0X11F2E8	bif__static_initialization_and_destruction_0	308	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	bif__static_initialization_and_destruction_0	engine
 0X11F420	bif__GLOBAL__I_slotheaps	32	util-splice-bif/bif_file.cpp	util-splice-bif/bif_file.cpp	bif__GLOBAL__I_slotheaps	engine
-0X11F440	RefOpAdd	652	util-splice-bif/RefOpAdd.cpp			engine
-0X11F6D0	RefOpSub	652	util-splice-bif/RefOpSub.cpp			engine
-0X11F960	RefOpMult	1380	util-splice-bif/RefOpMult.cpp			engine
-0X11FEC8	RefOpDiv	1032	util-splice-bif/RefOpDiv.cpp			engine
-0X1202D0	RefOpPrint	44	util-splice-bif/RefOpPrint.cpp			engine
-0X120300	RefOpPrintFrame	44	util-splice-bif/RefOpPrintFrame.cpp			engine
-0X120330	RefOpPrintSidebag	60	util-splice-bif/RefOpPrintSidebag.cpp			engine
+0X11F440	AddScriptValues	652	util-splice-bif/AddScriptValues.cpp			engine
+0X11F6D0	SubtractScriptValues	652	util-splice-bif/SubtractScriptValues.cpp			engine
+0X11F960	MultiplyScriptValues	1380	util-splice-bif/MultiplyScriptValues.cpp			engine
+0X11FEC8	DivideScriptValues	1032	util-splice-bif/DivideScriptValues.cpp			engine
+0X1202D0	IgnoreScriptArgument	44	util-splice-bif/IgnoreScriptArgument.cpp			engine
+0X120300	IgnoreScriptArguments	44	util-splice-bif/IgnoreScriptArguments.cpp			engine
+0X120330	DiscardScriptArgument	60	util-splice-bif/DiscardScriptArgument.cpp			engine
 0X120370	func_00120370	36	unsorted/fun_00120370.cpp			engine
-0X120398	RefCmp	236	util-splice-bif/RefCmp.cpp			engine
-0X120488	RefOpL	48	util-splice-bif/RefOpL.cpp			engine
-0X1204B8	RefOpLE	48	util-splice-bif/RefOpLE.cpp			engine
-0X1204E8	RefOpG__FiP4CRefP6CFrame	48	splice-bif/RefOpG__FiP4CRefP6CFrame.cpp			engine
-0X120518	RefOpGE__FiP4CRefP6CFrame	48	splice-bif/RefOpGE__FiP4CRefP6CFrame.cpp			engine
-0X120548	bevy_splice_bif_ref_op_eqv	108	splice-bif/bevy_splice_bif_ref_op_eqv.cpp			engine
-0X1205B8	bevy_splice_bif_ref_equal	564	splice-bif/bevy_splice_bif_ref_equal.cpp			engine
+0X120398	CompareScriptNumbers	236	util-splice-bif/CompareScriptNumbers.cpp			engine
+0X120488	TestScriptLess	48	util-splice-bif/TestScriptLess.cpp			engine
+0X1204B8	TestScriptLessOrEqual	48	util-splice-bif/TestScriptLessOrEqual.cpp			engine
+0X1204E8	TestScriptGreater	48	splice-bif/TestScriptGreater.cpp			engine
+0X120518	TestScriptGreaterOrEqual	48	splice-bif/TestScriptGreaterOrEqual.cpp			engine
+0X120548	TestScriptValuesIdentical	108	splice-bif/TestScriptValuesIdentical.cpp			engine
+0X1205B8	CompareScriptValues	564	splice-bif/CompareScriptValues.cpp			engine
 0X1207F0	RefOpEqual__FiP4CRefP6CFrame	48	splice-bif/RefOpEqual__FiP4CRefP6CFrame.cpp			engine
 0X120820	func_00120820	32	unsorted/fun_00120820.cpp			engine
 0X120840	func_00120840	32	unsorted/fun_00120840.cpp			engine
@@ -1073,77 +1073,77 @@ address	name	size	file	whole_file	symbol	layer
 0X120D28	func_00120D28	76	unsorted/fun_00120d28.cpp			game
 0X120D78	RefOpNth	152	lo-splice-bif/RefOpNth.cpp			game
 0X120E10	RefOpIsMember	368	lo-splice-bif/RefOpIsMember.cpp			game
-0X120F80	RefOpList__FiP4CRefP6CFrame	44	splice-bif/RefOpList__FiP4CRefP6CFrame.cpp			engine
-0X120FB0	bevy_splice_bif_bif41_shuffle	840	splice-bif/bevy_splice_bif_bif41_shuffle.cpp			engine
-0X1212F8	RefOpAppend	636	splice-bif/RefOpAppend.cpp			engine
-0X121578	func_00121578	408	splice-bif/fun_00121578.cpp			engine
-0X121710	RefOpMap	552	splice-bif/RefOpMap.cpp			engine
-0X121938	RefOpFilter	740	splice-bif/RefOpFilter.cpp			engine
-0X121C20	RefOpForEach	256	splice-bif/RefOpForEach.cpp			engine
-0X121D20	RefOpEval	180	splice-bif/RefOpEval.cpp			engine
-0X121DD8	RefOpVector	292	splice-bif/RefOpVector.cpp			engine
-0X121F00	RefOpMatrix	440	splice-bif/RefOpMatrix.cpp			engine
-0X1220B8	RefOpClq	172	splice-bif/RefOpClq.cpp			engine
-0X122168	RefOpLm	172	splice-bif/RefOpLm.cpp			engine
-0X122218	RefOpSmp	172	splice-bif/RefOpSmp.cpp			engine
-0X1222C8	RefOpGetElement	248	splice-bif/RefOpGetElement.cpp			engine
-0X1223C0	RefOpRandom	232	splice-bif/RefOpRandom.cpp			engine
-0X1224A8	RefUfo__FP4CRef4UFOK	136	splice-bif/RefUfo__FP4CRef4UFOK.cpp			engine
-0X122530	RefOpSqrt__FiP4CRefP6CFrame	48	splice-bif/RefOpSqrt__FiP4CRefP6CFrame.cpp			engine
-0X122560	RefOpSin__FiP4CRefP6CFrame	48	splice-bif/RefOpSin__FiP4CRefP6CFrame.cpp			engine
-0X122590	RefOpCos__FiP4CRefP6CFrame	48	splice-bif/RefOpCos__FiP4CRefP6CFrame.cpp			engine
-0X1225C0	RefOpTan__FiP4CRefP6CFrame	48	splice-bif/RefOpTan__FiP4CRefP6CFrame.cpp			engine
-0X1225F0	RefOpAsin__FiP4CRefP6CFrame	48	splice-bif/RefOpAsin__FiP4CRefP6CFrame.cpp			engine
-0X122620	RefOpAcos__FiP4CRefP6CFrame	48	splice-bif/RefOpAcos__FiP4CRefP6CFrame.cpp			engine
-0X122650	RefOpAtan__FiP4CRefP6CFrame	48	splice-bif/RefOpAtan__FiP4CRefP6CFrame.cpp			engine
-0X122680	RefOpRadNormalize__FiP4CRefP6CFrame	48	splice-bif/RefOpRadNormalize__FiP4CRefP6CFrame.cpp			engine
-0X1226B0	RefOpAtan2	124	splice-bif/RefOpAtan2.cpp			engine
+0X120F80	ReturnScriptArgument	44	splice-bif/ReturnScriptArgument.cpp			engine
+0X120FB0	AdvanceScriptShuffledList	840	splice-bif/AdvanceScriptShuffledList.cpp			engine
+0X1212F8	AppendScriptLists	636	splice-bif/AppendScriptLists.cpp			engine
+0X121578	BuildScriptElementCall	408	splice-bif/BuildScriptElementCall.cpp			engine
+0X121710	MapScriptList	552	splice-bif/MapScriptList.cpp			engine
+0X121938	FilterScriptList	740	splice-bif/FilterScriptList.cpp			engine
+0X121C20	ForEachScriptListItem	256	splice-bif/ForEachScriptListItem.cpp			engine
+0X121D20	EvalScriptArgument	180	splice-bif/EvalScriptArgument.cpp			engine
+0X121DD8	MakeScriptVector	292	splice-bif/MakeScriptVector.cpp			engine
+0X121F00	MakeScriptMatrix	440	splice-bif/MakeScriptMatrix.cpp			engine
+0X1220B8	MakeScriptQuadratic	172	splice-bif/MakeScriptQuadratic.cpp			engine
+0X122168	MakeScriptFloatPair	172	splice-bif/MakeScriptFloatPair.cpp			engine
+0X122218	MakeScriptFloatTriple	172	splice-bif/MakeScriptFloatTriple.cpp			engine
+0X1222C8	GetScriptVectorElement	248	splice-bif/GetScriptVectorElement.cpp			engine
+0X1223C0	GetScriptRandomNumber	232	splice-bif/GetScriptRandomNumber.cpp			engine
+0X1224A8	CallScriptMathFunction	136	splice-bif/CallScriptMathFunction.cpp			engine
+0X122530	GetScriptSquareRoot	48	splice-bif/GetScriptSquareRoot.cpp			engine
+0X122560	GetScriptSine	48	splice-bif/GetScriptSine.cpp			engine
+0X122590	GetScriptCosine	48	splice-bif/GetScriptCosine.cpp			engine
+0X1225C0	GetScriptTangent	48	splice-bif/GetScriptTangent.cpp			engine
+0X1225F0	GetScriptArcSine	48	splice-bif/GetScriptArcSine.cpp			engine
+0X122620	GetScriptArcCosine	48	splice-bif/GetScriptArcCosine.cpp			engine
+0X122650	GetScriptArcTangent	48	splice-bif/GetScriptArcTangent.cpp			engine
+0X122680	WrapScriptAngle	48	splice-bif/WrapScriptAngle.cpp			engine
+0X1226B0	GetScriptAtan2	124	splice-bif/GetScriptAtan2.cpp			engine
 0X122730	func_00122730	60	unsorted/fun_00122730.cpp			engine
-0X122770	RefOpVectorCrossProduct	92	splice-bif/RefOpVectorCrossProduct.cpp			engine
+0X122770	GetScriptCrossProduct	92	splice-bif/GetScriptCrossProduct.cpp			engine
 0X1227D0	func_001227D0	64	unsorted/fun_001227d0.cpp			engine
-0X122810	RefOpVectorDistance	224	splice-bif/RefOpVectorDistance.cpp			engine
-0X1228F0	RefOpVectorDistanceSquared	200	splice-bif/RefOpVectorDistanceSquared.cpp			engine
-0X1229B8	RefOpVectorNormalize	336	splice-bif/RefOpVectorNormalize.cpp			engine
-0X122B08	RefOpVectorProjectNormal	104	splice-bif/RefOpVectorProjectNormal.cpp			engine
-0X122B70	RefOpVectorProjectTangent	108	splice-bif/RefOpVectorProjectTangent.cpp			engine
-0X122BE0	RefOpVectorBallisticVelocity	256	splice-bif/RefOpVectorBallisticVelocity.cpp			engine
-0X122CE0	RefOpVectorRadianNormal	252	splice-bif/RefOpVectorRadianNormal.cpp			engine
-0X122DE0	RefOpMatrixTranspose	92	splice-bif/RefOpMatrixTranspose.cpp			engine
-0X122E40	RefOpMatrixInvert	92	splice-bif/RefOpMatrixInvert.cpp			engine
-0X122EA0	RefOpMatrixCalculateDmat	96	splice-bif/RefOpMatrixCalculateDmat.cpp			engine
-0X122F00	RefOpMatrixInterpolateRotate	312	splice-bif/RefOpMatrixInterpolateRotate.cpp			engine
-0X123038	RefOpMatrixDecomposeToTranslate	72	splice-bif/RefOpMatrixDecomposeToTranslate.cpp			engine
-0X123080	RefOpMatrixDecomposeToRotate	68	splice-bif/RefOpMatrixDecomposeToRotate.cpp			engine
-0X1230C8	RefOpMatrixDecomposeToEuler	76	splice-bif/RefOpMatrixDecomposeToEuler.cpp			engine
-0X123118	RefOpMatrixDecomposeToRadianNormal	240	splice-bif/RefOpMatrixDecomposeToRadianNormal.cpp			engine
-0X123208	RefOpMatrixLookAt	196	splice-bif/RefOpMatrixLookAt.cpp			engine
-0X1232D0	RefOpMatrixTiltUpright	176	splice-bif/RefOpMatrixTiltUpright.cpp			engine
-0X123380	RefOpClqEvaluate	112	splice-bif/RefOpClqEvaluate.cpp			engine
-0X1233F0	RefOpClqEvaluateLm	168	splice-bif/RefOpClqEvaluateLm.cpp			engine
-0X123498	RefOpClqFit	268	splice-bif/RefOpClqFit.cpp			engine
-0X1235A8	RefOpLmLimit	92	splice-bif/RefOpLmLimit.cpp			engine
-0X123608	RefOpLmCheck	96	splice-bif/RefOpLmCheck.cpp			engine
+0X122810	GetScriptDistance	224	splice-bif/GetScriptDistance.cpp			engine
+0X1228F0	GetScriptSquaredDistance	200	splice-bif/GetScriptSquaredDistance.cpp			engine
+0X1229B8	NormalizeScriptVector	336	splice-bif/NormalizeScriptVector.cpp			engine
+0X122B08	ProjectScriptVector	104	splice-bif/ProjectScriptVector.cpp			engine
+0X122B70	RemoveScriptVectorComponent	108	splice-bif/RemoveScriptVectorComponent.cpp			engine
+0X122BE0	GetScriptBallisticVelocity	256	splice-bif/GetScriptBallisticVelocity.cpp			engine
+0X122CE0	GetScriptAngleAndAxis	252	splice-bif/GetScriptAngleAndAxis.cpp			engine
+0X122DE0	TransposeScriptMatrix	92	splice-bif/TransposeScriptMatrix.cpp			engine
+0X122E40	InvertScriptMatrix	92	splice-bif/InvertScriptMatrix.cpp			engine
+0X122EA0	GetScriptMatrixBetween	96	splice-bif/GetScriptMatrixBetween.cpp			engine
+0X122F00	InterpolateScriptRotation	312	splice-bif/InterpolateScriptRotation.cpp			engine
+0X123038	GetScriptMatrixTranslation	72	splice-bif/GetScriptMatrixTranslation.cpp			engine
+0X123080	CopyScriptMatrix	68	splice-bif/CopyScriptMatrix.cpp			engine
+0X1230C8	GetScriptMatrixEuler	76	splice-bif/GetScriptMatrixEuler.cpp			engine
+0X123118	GetScriptMatrixAxisAngle	240	splice-bif/GetScriptMatrixAxisAngle.cpp			engine
+0X123208	MakeScriptDirectionMatrix	196	splice-bif/MakeScriptDirectionMatrix.cpp			engine
+0X1232D0	MakeScriptUprightMatrix	176	splice-bif/MakeScriptUprightMatrix.cpp			engine
+0X123380	EvalScriptQuadratic	112	splice-bif/EvalScriptQuadratic.cpp			engine
+0X1233F0	EvalScriptClampedQuadratic	168	splice-bif/EvalScriptClampedQuadratic.cpp			engine
+0X123498	FitScriptQuadratic	268	splice-bif/FitScriptQuadratic.cpp			engine
+0X1235A8	ClampScriptToRange	92	splice-bif/ClampScriptToRange.cpp			engine
+0X123608	TestScriptInsideRange	96	splice-bif/TestScriptInsideRange.cpp			engine
 0X123668	func_00123668	28	unsorted/fun_00123668.cpp			engine
 0X123688	func_00123688	40	unsorted/fun_00123688.cpp			engine
 0X1236B0	func_001236B0	40	unsorted/fun_001236b0.cpp			engine
 0X1236D8	func_001236D8	28	unsorted/fun_001236d8.cpp			engine
-0X1236F8	RefOpAbs	140	splice-bif/RefOpAbs.cpp			engine
-0X123788	RefOpMaximum	292	splice-bif/RefOpMaximum.cpp			engine
-0X1238B0	RefOpMinimum	296	splice-bif/RefOpMinimum.cpp			engine
+0X1236F8	GetScriptAbsolute	140	splice-bif/GetScriptAbsolute.cpp			engine
+0X123788	GetScriptMaximum	292	splice-bif/GetScriptMaximum.cpp			engine
+0X1238B0	GetScriptMinimum	296	splice-bif/GetScriptMinimum.cpp			engine
 0X1239D8	func_001239D8	44	unsorted/fun_001239d8.cpp			engine
 0X123A08	func_00123A08	28	unsorted/fun_00123a08.c			engine
-0X123A28	RefOpIdCurrentLevel	52	splice-bif/RefOpIdCurrentLevel.c			engine
-0X123A60	func_00123A60	52	splice-bif/fun_00123a60.c			engine
-0X123A98	RefOpIEpisodeCurrent	52	splice-bif/RefOpIEpisodeCurrent.c			engine
-0X123AD0	func_00123AD0	48	splice-bif/fun_00123ad0.cpp			engine
-0X123B00	func_00123B00	48	splice-bif/fun_00123b00.cpp			engine
-0X123B30	func_00123B30	48	splice-bif/fun_00123b30.cpp			engine
-0X123B60	RefOpGetSuck	60	splice-bif/RefOpGetSuck.c			engine
+0X123A28	GetScriptCurrentLevelId	52	splice-bif/GetScriptCurrentLevelId.c			engine
+0X123A60	GetScriptCurrentLevelTableEntry	52	splice-bif/GetScriptCurrentLevelTableEntry.c			engine
+0X123A98	GetScriptCurrentEpisode	52	splice-bif/GetScriptCurrentEpisode.c			engine
+0X123AD0	GetScriptCurrentJob	48	splice-bif/GetScriptCurrentJob.cpp			engine
+0X123B00	GetScriptCurrentTask	48	splice-bif/GetScriptCurrentTask.cpp			engine
+0X123B30	GetScriptRestartTask	48	splice-bif/GetScriptRestartTask.cpp			engine
+0X123B60	GetScriptSuckValue	60	splice-bif/GetScriptSuckValue.c			engine
 0X123BA0	func_00123BA0	52	splice-bif/fun_00123ba0.c			engine
-0X123BD8	RefOpScheduleCallback	512	splice-bif/RefOpScheduleCallback.cpp			engine
-0X123DD8	RefOpCancelCallback	64	splice-bif/RefOpCancelCallback.cpp			engine
-0X123E18	RefOpDeferObjectUpdate	152	splice-bif/RefOpDeferObjectUpdate.cpp			engine
-0X123EB0	RefOpObjectOption__FiP4CRefP6CFrame4BIFK	264	splice-bif/RefOpObjectOption__FiP4CRefP6CFrame4BIFK.cpp			engine
+0X123BD8	ScheduleScriptCall	512	splice-bif/ScheduleScriptCall.cpp			engine
+0X123DD8	CancelScriptCall	64	splice-bif/CancelScriptCall.cpp			engine
+0X123E18	DeferScriptObjectUpdate	152	splice-bif/DeferScriptObjectUpdate.cpp			engine
+0X123EB0	DispatchScriptObjectProperty	264	splice-bif/DispatchScriptObjectProperty.cpp			engine
 0X123FB8	RefOpAddO	44	splice-bif-splice-eval/RefOpAddO.cpp			engine
 0X123FE8	RefOpEnsureO	44	splice-bif-splice-eval/RefOpEnsureO.cpp			engine
 0X124018	RefOpSetO	44	splice-bif-splice-eval/RefOpSetO.cpp			engine
@@ -1219,15 +1219,15 @@ address	name	size	file	whole_file	symbol	layer
 0X126438	RefEvalSymbol	84	splice-bif-splice-eval/RefEvalSymbol.cpp			engine
 0X126490	RefEvalSet	176	splice-bif-splice-eval/RefEvalSet.cpp			engine
 0X126540	RefEvalDefine	176	splice-bif-splice-eval/RefEvalDefine.cpp			engine
-0X1265F0	RefEvalAssert__FP5CPairP6CFrame	216	splice-eval/RefEvalAssert__FP5CPairP6CFrame.cpp			engine
-0X1266C8	func_001266C8	144	splice-eval/fun_001266c8.cpp			engine
-0X126758	RefEvalIf__FP5CPairP6CFrame	232	splice-eval/RefEvalIf__FP5CPairP6CFrame.cpp			engine
-0X126840	RefEvalOr__FP5CPairP6CFrame	228	splice-eval/RefEvalOr__FP5CPairP6CFrame.cpp			engine
-0X126928	RefEvalAnd__FP5CPairP6CFrame	236	splice-eval/RefEvalAnd__FP5CPairP6CFrame.cpp			engine
-0X126A18	RefEvalCond__FP5CPairP6CFrame	392	splice-eval/RefEvalCond__FP5CPairP6CFrame.cpp			engine
-0X126BA0	RefEvalCase__FP5CPairP6CFrame	532	splice-eval/RefEvalCase__FP5CPairP6CFrame.cpp			engine
-0X126DB8	RefEvalLet	444	splice-eval/RefEvalLet.cpp			engine
-0X126F78	RefEvalWhile__FP5CPairP6CFrame	236	splice-eval/RefEvalWhile__FP5CPairP6CFrame.cpp			engine
+0X1265F0	EvalScriptAssert	216	splice-eval/EvalScriptAssert.cpp			engine
+0X1266C8	EvalScriptOperand	144	splice-eval/EvalScriptOperand.cpp			engine
+0X126758	EvalScriptIf	232	splice-eval/EvalScriptIf.cpp			engine
+0X126840	EvalScriptOr	228	splice-eval/EvalScriptOr.cpp			engine
+0X126928	EvalScriptAnd	236	splice-eval/EvalScriptAnd.cpp			engine
+0X126A18	EvalScriptCond	392	splice-eval/EvalScriptCond.cpp			engine
+0X126BA0	EvalScriptCase	532	splice-eval/EvalScriptCase.cpp			engine
+0X126DB8	EvalScriptLet	444	splice-eval/EvalScriptLet.cpp			engine
+0X126F78	EvalScriptWhile	236	splice-eval/EvalScriptWhile.cpp			engine
 0X127068	RefEvalLambda	296	splice-eval-splice-frame/RefEvalLambda.cpp			engine
 0X127190	RefEvalProcBody	152	splice-eval-splice-frame/RefEvalProcBody.cpp			engine
 0X127228	RefEvalBegin	184	splice-eval-splice-frame/RefEvalBegin.cpp			engine
@@ -1260,32 +1260,32 @@ address	name	size	file	whole_file	symbol	layer
 0X128F70	PprocClone	224	new_127e90/PprocClone_file.cpp	new_127e90/PprocClone_file.cpp	PprocClone	engine
 0X129050	proc__static_initialization_and_destruction_0	308	new_127e90/PprocClone_file.cpp	new_127e90/PprocClone_file.cpp	proc__static_initialization_and_destruction_0	engine
 0X129188	proc__static_initialization_and_destruction_0_thunk	32	new_127e90/PprocClone_file.cpp	new_127e90/PprocClone_file.cpp	proc__static_initialization_and_destruction_0_thunk	engine
-0X1291A8	CRef_CopyConstruct	56	splice-ref/CRef_CopyConstruct.cpp			engine
-0X1291E0	CRef_ConstructVector	104	splice-ref/CRef_ConstructVector.c			engine
-0X129248	CRef_ConstructVectorValue	100	splice-ref/CRef_ConstructVectorValue.cpp			engine
-0X1292B0	CRef_ConstructMatrix	128	splice-ref/CRef_ConstructMatrix.c			engine
-0X129330	CRef_ConstructClq	104	splice-ref/CRef_ConstructClq.c			engine
-0X129398	CRef_ConstructLm	112	splice-ref/CRef_ConstructLm.cpp			engine
-0X129408	CRef_ConstructSmp	120	splice-ref/CRef_ConstructSmp.cpp			engine
-0X129480	CRef_ConstructPair	32	splice-ref/CRef_ConstructPair.cpp			engine
-0X1294A0	CRef_ConstructProc	32	splice-ref/CRef_ConstructProc.cpp			engine
-0X1294C0	CRef_ConstructBasic	84	splice-ref/CRef_ConstructBasic.cpp			engine
-0X129518	CRef_SetS32	64	splice-ref/CRef_SetS32.cpp			engine
+0X1291A8	CopyScriptValue	56	splice-ref/CopyScriptValue.cpp			engine
+0X1291E0	ConstructScriptValueVector	104	splice-ref/ConstructScriptValueVector.c			engine
+0X129248	ConstructScriptValueVectorByValue	100	splice-ref/ConstructScriptValueVectorByValue.cpp			engine
+0X1292B0	ConstructScriptValueMatrix	128	splice-ref/ConstructScriptValueMatrix.c			engine
+0X129330	ConstructScriptValueQuadratic	104	splice-ref/ConstructScriptValueQuadratic.c			engine
+0X129398	ConstructScriptValuePair	112	splice-ref/ConstructScriptValuePair.cpp			engine
+0X129408	ConstructScriptValueTriple	120	splice-ref/ConstructScriptValueTriple.cpp			engine
+0X129480	ConstructScriptValueChain	32	splice-ref/ConstructScriptValueChain.cpp			engine
+0X1294A0	ConstructScriptValueFunction	32	splice-ref/ConstructScriptValueFunction.cpp			engine
+0X1294C0	ConstructScriptValueObject	84	splice-ref/ConstructScriptValueObject.cpp			engine
+0X129518	SetScriptValueInt	64	splice-ref/SetScriptValueInt.cpp			engine
 0X129558	SetF32__4CReff	64	splice-ref/SetF32__4CReff.cpp			engine
-0X129598	CRef_SetBool	64	splice-ref/CRef_SetBool.cpp			engine
-0X1295D8	CRef_SetSymid	64	splice-ref/CRef_SetSymid.cpp			engine
-0X129618	CRef_SetBifk	64	splice-ref/CRef_SetBifk.cpp			engine
+0X129598	SetScriptValueBool	64	splice-ref/SetScriptValueBool.cpp			engine
+0X1295D8	SetScriptValueSymbol	64	splice-ref/SetScriptValueSymbol.cpp			engine
+0X129618	SetScriptValueBuiltin	64	splice-ref/SetScriptValueBuiltin.cpp			engine
 0X129658	__as__4CRefRC4CRef	80	splice-ref/__as__4CRefRC4CRef.c			engine
-0X1296A8	CRef_SetVectorPtr	108	splice-ref/CRef_SetVectorPtr.cpp			engine
-0X129718	CRef_SetVector	104	splice-ref/CRef_SetVector.cpp			engine
-0X129780	CRef_SetMatrixPtr	132	splice-ref/CRef_SetMatrixPtr.cpp			engine
-0X129808	CRef_SetClqPtr	108	splice-ref/CRef_SetClqPtr.cpp			engine
-0X129878	CRef_SetLmPtr	116	splice-ref/CRef_SetLmPtr.cpp			engine
-0X1298F0	CRef_SetSmpPtr	124	splice-ref/CRef_SetSmpPtr.cpp			engine
-0X129970	bevy_splice_value_list_ref	76	splice-ref/bevy_splice_value_list_ref.cpp			engine
-0X1299C0	CRef_SetProc	76	splice-ref/CRef_SetProc.cpp			engine
-0X129A10	CRef_SetBasic	92	splice-ref/CRef_SetBasic.cpp			engine
-0X129A70	CRef_SetMethod	76	splice-ref/CRef_SetMethod.cpp			engine
+0X1296A8	SetScriptValueVector	108	splice-ref/SetScriptValueVector.cpp			engine
+0X129718	SetScriptValueVectorByValue	104	splice-ref/SetScriptValueVectorByValue.cpp			engine
+0X129780	SetScriptValueMatrix	132	splice-ref/SetScriptValueMatrix.cpp			engine
+0X129808	SetScriptValueQuadratic	108	splice-ref/SetScriptValueQuadratic.cpp			engine
+0X129878	SetScriptValuePair	116	splice-ref/SetScriptValuePair.cpp			engine
+0X1298F0	SetScriptValueTriple	124	splice-ref/SetScriptValueTriple.cpp			engine
+0X129970	SetScriptValueChain	76	splice-ref/SetScriptValueChain.cpp			engine
+0X1299C0	SetScriptValueFunction	76	splice-ref/SetScriptValueFunction.cpp			engine
+0X129A10	SetScriptValueObject	92	splice-ref/SetScriptValueObject.cpp			engine
+0X129A70	SetScriptValueHostFunction	76	splice-ref/SetScriptValueHostFunction.cpp			engine
 0X129AC0	__eq__4CRefRC4CRef	260	splice-ref/__eq__4CRefRC4CRef.cpp			engine
 0X129BC8	CRef_RefClone	388	splice-ref-splice-sidebag/CRef_RefClone.cpp			engine
 0X129D58	CRef_RefCoerceS32	80	splice-ref-splice-sidebag/CRef_RefCoerceS32.cpp			engine
@@ -1469,16 +1469,16 @@ address	name	size	file	whole_file	symbol	layer
 0X132418	barrier__static_initialization_and_destruction_0	308	asega-bas/InitBarrier_file.cpp	asega-bas/InitBarrier_file.cpp	barrier__static_initialization_and_destruction_0	game
 0X132550	barrier__static_initialization_and_destruction_0_thunk	32	asega-bas/InitBarrier_file.cpp	asega-bas/InitBarrier_file.cpp	barrier__static_initialization_and_destruction_0_thunk	game
 0X132570	__18CBinaryAsyncStreamPv	68	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	__18CBinaryAsyncStreamPv	game
-0X1325B8	func_001325B8	68	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	func_001325B8	game
-0X132600	CBinaryAsyncStream_FOpenLocation	56	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	CBinaryAsyncStream_FOpenLocation	game
+0X1325B8	DestroyStreamReader	68	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	DestroyStreamReader	game
+0X132600	OpenSectorStreamRange	56	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	OpenSectorStreamRange	game
 0X132640	FOpenSector__18CBinaryAsyncStreamUiUi	68	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	FOpenSector__18CBinaryAsyncStreamUiUi	game
 0X132688	Close__18CBinaryAsyncStream	136	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	Close__18CBinaryAsyncStream	game
 0X132710	StartSpooling__18CBinaryAsyncStream	188	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	CBinaryAsyncStream::StartSpooling	game
 0X1327D0	FSpooling__18CBinaryAsyncStream	12	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	FSpooling__18CBinaryAsyncStream	game
 0X1327E0	FSpoolingComplete__18CBinaryAsyncStream	200	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	CBinaryAsyncStream::FSpoolingComplete	game
 0X1328A8	FinishSpooling__18CBinaryAsyncStream	132	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	CBinaryAsyncStream::FinishSpooling	game
-0X132930	Spool__18CBinaryAsyncStream	100	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	Spool__18CBinaryAsyncStream	game
-0X132998	Skip__18CBinaryAsyncStreami	16	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	Skip__18CBinaryAsyncStreami	game
+0X132930	PumpStreamReader	100	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	PumpStreamReader	game
+0X132998	ConsumeStreamBytes	16	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	ConsumeStreamBytes	game
 0X1329A8	StaticInitSlotheaps_1329a8	308	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	StaticInitSlotheaps_1329a8	game
 0X132AE0	StaticInitSlotheaps_1329a8_thunk	32	bas/__18CBinaryAsyncStreamPv_file.cpp	bas/__18CBinaryAsyncStreamPv_file.cpp	StaticInitSlotheaps_1329a8_thunk	game
 0X132B00	OnLoAdd__FP2LO	8	lo/OnLoAdd_file.cpp	lo/OnLoAdd_file.cpp	OnLoAdd__FP2LO	game
@@ -1585,20 +1585,20 @@ address	name	size	file	whole_file	symbol	layer
 0X138BA0	func_00138BA0	528	blend/FillBlAmrsg_file.cpp	blend/FillBlAmrsg_file.cpp	func_00138BA0	game
 0X138DB0	StaticInitSlotheaps_138db0	308	blend/FillBlAmrsg_file.cpp	blend/FillBlAmrsg_file.cpp	StaticInitSlotheaps_138db0	game
 0X138EE8	func_00138EE8	32	blend/FillBlAmrsg_file.cpp	blend/FillBlAmrsg_file.cpp	func_00138EE8	game
-0X138F08	BuildBlipAqwGifs__FiPP2QW	184	blip/BuildBlipAqwGifs__FiPP2QW.cpp			engine
-0X138FC0	StartupBlips__Fv	52	blip/StartupBlips__Fv.c			engine
-0X138FF8	PblipNew__FP5BLIPG	160	blip/PblipNew__FP5BLIPG.cpp			engine
+0X138F08	BuildAlphaStatePacket	184	blip/BuildAlphaStatePacket.cpp			engine
+0X138FC0	InitAlphaStatePackets	52	blip/InitAlphaStatePackets.c			engine
+0X138FF8	AcquireParticleChunk	160	blip/AcquireParticleChunk.cpp			engine
 0X139098	RemoveBlip__FP4BLIP	64	blip/RemoveBlip__FP4BLIP.c			engine
-0X1390D8	PblipgNew	236	blip/PblipgNew.cpp			engine
-0X1391C8	InitBlipg	132	blip/InitBlipg.cpp			engine
+0X1390D8	AcquireParticleSystem	236	blip/AcquireParticleSystem.cpp			engine
+0X1391C8	InitParticleSystem	132	blip/InitParticleSystem.cpp			engine
 0X139250	OnBlipgRemove__FP5BLIPG	196	blip/OnBlipgRemove__FP5BLIPG.cpp			engine
-0X139318	DeleteBlipg	84	blip/DeleteBlipg.cpp			engine
-0X139370	PropagateBlipgShader__FP5BLIPG	340	blip/PropagateBlipgShader__FP5BLIPG.cpp			engine
-0X1394C8	SetBlipgEmitb__FP5BLIPGP5EMITB	1044	blip/SetBlipgEmitb__FP5BLIPGP5EMITB.cpp			engine
-0X1398E0	func_001398E0	28	blip/fun_001398e0.c			engine
-0X139900	SubscribeBlipgObject__FP5BLIPGP2LO	80	blip/SubscribeBlipgObject__FP5BLIPGP2LO.c			engine
-0X139950	CblipeProjectBlipTransformAccel__FP7MATRIX4G8VU_FLOATP5BLIPPP5BLIPVP5BLIPXi6BLIPOKP6VECTORT7	356	blip/CblipeProjectBlipTransformAccel__FP7MATRIX4G8VU_FLOATP5BLIPPP5BLIPVP5BLIPXi6BLIPOKP6VECTORT7.cpp			engine
-0X139AB8	ProjectBlipgTransformAccel__FP5BLIPGf	772	blip/ProjectBlipgTransformAccel__FP5BLIPGf.cpp			engine
+0X139318	DeleteParticleSystem	84	blip/DeleteParticleSystem.cpp			engine
+0X139370	BuildParticleTextureFrames	340	blip/BuildParticleTextureFrames.cpp			engine
+0X1394C8	ApplySpawnRecordLook	1044	blip/ApplySpawnRecordLook.cpp			engine
+0X1398E0	UpdateParticleSystem	28	blip/UpdateParticleSystem.c			engine
+0X139900	AddParticleSystemListener	80	blip/AddParticleSystemListener.c			engine
+0X139950	FilterParticleVerticesVu0	356	blip/FilterParticleVerticesVu0.cpp			engine
+0X139AB8	StepMovingParticles	772	blip/StepMovingParticles.cpp			engine
 0X139DC0	ProjectBlipgTransform__FP5BLIPGfi	1060	blip/ProjectBlipgTransform__FP5BLIPGfi.cpp			engine
 0X13A1E8	DrawBlipg	1184	blip-light/blip_light_13a1e8.cpp	blip-light/blip_light_13a1e8.cpp	DrawBlipg	engine
 0X13A688	func_0013A688	420	blip-light/blip_light_13a1e8.cpp	blip-light/blip_light_13a1e8.cpp	func_0013A688	engine
@@ -1663,7 +1663,7 @@ address	name	size	file	whole_file	symbol	layer
 0X13D7D0	CbFill__10CByteQueueiPUc	72	bq/Init_file.cpp	bq/Init_file.cpp	CByteQueue::CbFill	engine
 0X13D818	FreeDrain__10CByteQueuei	52	bq/Init_file.cpp	bq/Init_file.cpp	FreeDrain__10CByteQueuei	engine
 0X13D850	CbRead__17CQueueInputMemoryiPv	104	bq/Init_file.cpp	bq/Init_file.cpp	CbRead__17CQueueInputMemoryiPv	engine
-0X13D8B8	CQueueInput_CbRead	8	bq/Init_file.cpp	bq/Init_file.cpp	CQueueInput_CbRead	engine
+0X13D8B8	ReadNothing	8	bq/Init_file.cpp	bq/Init_file.cpp	ReadNothing	engine
 0X13D8C0	StaticInitSharedSlotheaps	308	bq/Init_file.cpp	bq/Init_file.cpp	StaticInitSharedSlotheaps	engine
 0X13D9F8	GlobalCtorSharedSlotheaps	32	bq/Init_file.cpp	bq/Init_file.cpp	GlobalCtorSharedSlotheaps	engine
 0X13DA18	LoadSwFromBrx	1380	new_13d8b8/LoadSwStringsFromBrx_file.cpp	new_13d8b8/LoadSwStringsFromBrx_file.cpp	LoadSwFromBrx	engine
@@ -1678,12 +1678,12 @@ address	name	size	file	whole_file	symbol	layer
 0X13E5E0	DcbCallOptionPlo	172	new_13d8b8/DcbCallOptionPlo.cpp			engine
 0X13E690	LoadRefFromBrx	392	new_13d8b8/LoadRefFromBrx.cpp			engine
 0X13E818	LoadOptionFromBrx	4088	new_13d8b8/LoadOptionFromBrx.cpp			engine
-0X13F810	LoadOptionsFromBrx__FPvP18CBinaryInputStream	116	brx/LoadOptionsFromBrx__FPvP18CBinaryInputStream.cpp			engine
+0X13F810	LoadOptionsFromBrx__FPvP14BufferedStream	116	brx/LoadOptionsFromBrx__FPvP14BufferedStream.cpp			engine
 0X13F888	InitPloarray	32	new_13f888/InitPloarray.cpp			engine
 0X13F8A8	AppendPloarray	232	new_13f888/AppendPloarray_file.cpp	new_13f888/AppendPloarray_file.cpp	AppendPloarray	engine
 0X13F990	func_0013F990	156	new_13f888/AppendPloarray_file.cpp	new_13f888/AppendPloarray_file.cpp	func_0013F990	engine
 0X13FA30	func_0013FA30	156	new_13f888/AppendPloarray_file.cpp	new_13f888/AppendPloarray_file.cpp	AddPlosToSink	engine
-0X13FAD0	func_0013FAD0	108	new_13f888/AppendPloarray_file.cpp	new_13f888/AppendPloarray_file.cpp	func_0013FAD0	engine
+0X13FAD0	IsCurrentLevelListed	108	new_13f888/AppendPloarray_file.cpp	new_13f888/AppendPloarray_file.cpp	IsCurrentLevelListed	engine
 0X13FB40	LoadSwObjectsFromBrx	728	new_13f888/AppendPloarray_file.cpp	new_13f888/AppendPloarray_file.cpp	LoadSwObjectsFromBrx	engine
 0X13FE18	StaticInitJtPools	308	new_13f888/AppendPloarray_file.cpp	new_13f888/AppendPloarray_file.cpp	StaticInitJtPools	engine
 0X13FF50	GlobalCtorJtPools	32	new_13f888/AppendPloarray_file.cpp	new_13f888/AppendPloarray_file.cpp	GlobalCtorJtPools	engine
@@ -1883,7 +1883,7 @@ address	name	size	file	whole_file	symbol	layer
 0X149290	func_00149290	28	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	func_00149290	game
 0X1492B0	func_001492B0	64	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	func_001492B0	game
 0X1492F0	InitVolbtn	104	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	InitVolbtn	game
-0X149358	LoadVolbtnFromBrx__FP6VOLBTNP18CBinaryInputStream	64	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	LoadVolbtnFromBrx__FP6VOLBTNP18CBinaryInputStream	game
+0X149358	LoadVolbtnFromBrx__FP6VOLBTNP14BufferedStream	64	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	LoadVolbtnFromBrx__FP6VOLBTNP14BufferedStream	game
 0X149398	CVolbtn_PostLoad	92	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	CVolbtn_PostLoad	game
 0X1493F8	CloneVolbtn__FP6VOLBTNT0	40	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	CloneVolbtn__FP6VOLBTNT0	game
 0X149420	func_00149420	32	alarm-button/FAbsorbButtonWkr_file.cpp	alarm-button/FAbsorbButtonWkr_file.cpp	func_00149420	game
@@ -1945,7 +1945,7 @@ address	name	size	file	whole_file	symbol	layer
 0X14BE88	func_0014BE88	32	unsorted/unsorted_14ba30.cpp	unsorted/unsorted_14ba30.cpp	func_0014BE88	game
 0X14BEA8	AddCode	100	new_14bd50/AddCode.cpp			game
 0X14BF18	UnmarkAll__10CSplotheap	48	splice-splotheap/UnmarkAll__10CSplotheap.cpp			engine
-0X14BF48	_MatchCodes__FP3JOYUs	176	joy/_MatchCodes__FP3JOYUs.cpp			platform
+0X14BF48	AdvanceButtonCodes	176	joy/AdvanceButtonCodes.cpp			platform
 0X14BFF8	UpdateCodes	328	new_14bff8/UpdateCodes_file.cpp	new_14bff8/UpdateCodes_file.cpp	UpdateCodes	engine
 0X14C140	func_0014C140	80	new_14bff8/UpdateCodes_file.cpp	new_14bff8/UpdateCodes_file.cpp	func_0014C140	engine
 0X14C190	OnCodeWarpToEpisode	76	new_14bff8/UpdateCodes_file.cpp	new_14bff8/UpdateCodes_file.cpp	OnCodeWarpToEpisode	engine
@@ -2184,22 +2184,22 @@ address	name	size	file	whole_file	symbol	layer
 0X156FE8	FHitFxSensorReaches	192	new_1569b8/SpawnSwHitFx_file.cpp	new_1569b8/SpawnSwHitFx_file.cpp	FHitFxSensorReaches	game
 0X1570A8	hitfx__static_initialization_and_destruction_0	308	new_1569b8/SpawnSwHitFx_file.cpp	new_1569b8/SpawnSwHitFx_file.cpp	hitfx__static_initialization_and_destruction_0	game
 0X1571E0	func_001571E0	32	new_1569b8/SpawnSwHitFx_file.cpp	new_1569b8/SpawnSwHitFx_file.cpp	func_001571E0	game
-0X157200	StartupDma__Fv	116	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	StartupDma__Fv	platform
+0X157200	InitDmaChannels	116	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	InitDmaChannels	platform
 0X157278	__4DMAS	60	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	__4DMAS	platform
 0X1572B8	Clear__4DMAS	20	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	Clear__4DMAS	platform
 0X1572D0	Reset__4DMAS	16	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	Reset__4DMAS	platform
-0X1572E0	AllocStack__4DMASi	80	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	AllocStack__4DMASi	platform
+0X1572E0	AllocateTempPacketBuffer	80	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	AllocateTempPacketBuffer	platform
 0X157330	AllocStatic__4DMASiP2QW	24	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	AllocStatic__4DMASiP2QW	platform
-0X157348	Detach__4DMASPiPP2QW	120	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	Detach__4DMASPiPP2QW	platform
+0X157348	DetachPacketBuffer	120	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	DetachPacketBuffer	platform
 0X1573C0	DMAS_DetachCopyPermanent	52	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	DMAS_DetachCopyPermanent	platform
 0X1573F8	DMAS_DetachCopy	168	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	DMAS_DetachCopy	platform
 0X1574A0	func_001574A0	8	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	func_001574A0	platform
 0X1574B8	AddDmaCnt__4DMAS	68	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	AddDmaCnt__4DMAS	platform
 0X157500	AddDmaRefs__4DMASiP2QW	152	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	AddDmaRefs__4DMASiP2QW	platform
-0X157598	AddDmaCall__4DMASP2QW	136	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	AddDmaCall__4DMASP2QW	platform
+0X157598	AddDmaCallTag	136	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	AddDmaCallTag	platform
 0X157620	AddDmaRet__4DMAS	60	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	AddDmaRet__4DMAS	platform
-0X157660	AddDmaBulk__4DMASiP2QW	76	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	AddDmaBulk__4DMASiP2QW	platform
-0X1576B0	AddDmaEnd__4DMAS	60	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	AddDmaEnd__4DMAS	platform
+0X157660	AppendPacketQuadwords	76	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	AppendPacketQuadwords	platform
+0X1576B0	AddDmaEndTag	60	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	AddDmaEndTag	platform
 0X1576F0	EndDmaCnt__4DMAS	168	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	EndDmaCnt__4DMAS	platform
 0X157798	func_00157798	8	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	func_00157798	platform
 0X1577A0	StaticInitSlotheaps_1577a0	308	dmas/StartupDma_file.cpp	dmas/StartupDma_file.cpp	StaticInitSlotheaps_1577a0	platform
@@ -2222,47 +2222,47 @@ address	name	size	file	whole_file	symbol	layer
 0X158E20	ApplyDzg	412	dmas-dzg/InitDzg_file.cpp	dmas-dzg/InitDzg_file.cpp	ApplyDzg	game
 0X158FC0	dzg__static_initialization_and_destruction_0	308	dmas-dzg/InitDzg_file.cpp	dmas-dzg/InitDzg_file.cpp	dzg__static_initialization_and_destruction_0	game
 0X1590F8	func_001590F8	32	dmas-dzg/InitDzg_file.cpp	dmas-dzg/InitDzg_file.cpp	func_001590F8	game
-0X159118	InitEmitb	152	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	InitEmitb	game
+0X159118	InitSpawnRecord	152	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	InitSpawnRecord	game
 0X1591B0	InitEmitter__FP7EMITTER	144	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	InitEmitter	engine
-0X159240	LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream	660	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream	engine
+0X159240	ReadSpawnMesh	660	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ReadSpawnMesh	engine
 0X1594D8	AddSwFocusFollower_thunk	36	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	AddSwFocusFollower_thunk	engine
-0X159500	CEmitter_PostLoad	1128	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	CEmitter_PostLoad	engine
-0X159968	AttachEmitterToReference	64	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	AttachEmitterToReference	engine
-0X1599A8	HandleEmitterMessage	92	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	HandleEmitterMessage	engine
-0X159A08	func_00159A08	20	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	func_00159A08	engine
-0X159A20	ModifyEmitterParticles__FP7EMITTER	604	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ModifyEmitterParticles__FP7EMITTER	engine
-0X159C80	UpdateEmitter__FP7EMITTERf	1204	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	UpdateEmitter__FP7EMITTERf	engine
-0X15A138	PauseEmitter__FP7EMITTERf	20	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	PauseEmitter__FP7EMITTERf	engine
+0X159500	StartEffectSpawner	1128	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	StartEffectSpawner	engine
+0X159968	ReparentEffectSpawnerToSource	64	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ReparentEffectSpawnerToSource	engine
+0X1599A8	ReleaseEndedSpawnerOwners	92	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ReleaseEndedSpawnerOwners	engine
+0X159A08	MarkEffectSpawnerChanged	20	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	MarkEffectSpawnerChanged	engine
+0X159A20	WrapSpawnerParticlesIntoBox	604	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	WrapSpawnerParticlesIntoBox	engine
+0X159C80	UpdateEffectSpawner	1204	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	UpdateEffectSpawner	engine
+0X15A138	HoldEffectSpawnerFor	20	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	HoldEffectSpawnerFor	engine
 0X15A150	PauseEmitterIndefinite__FP7EMITTER	16	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	PauseEmitterIndefinite__FP7EMITTER	engine
 0X15A160	UnpauseEmitter__FP7EMITTER	16	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	UnpauseEmitter__FP7EMITTER	engine
-0X15A170	FPausedEmitter__FP7EMITTER	80	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	FPausedEmitter__FP7EMITTER	engine
+0X15A170	IsEffectSpawnerHeld	80	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	IsEffectSpawnerHeld	engine
 0X15A1C0	OnEmitterValuesChanged__FP7EMITTER	128	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	OnEmitterValuesChanged__FP7EMITTER	engine
-0X15A240	SetEmitterEnabled__FP7EMITTERi	112	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	SetEmitterEnabled__FP7EMITTERi	engine
-0X15A2B0	func_0015A2B0	16	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	func_0015A2B0	engine
-0X15A2C0	WakeSoWater__FP2SOP5WATERfP6VECTORT3ff	1348	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	WakeSoWater__FP2SOP5WATERfP6VECTORT3ff	engine
-0X15A808	ChooseEmitoPos	1340	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ChooseEmitoPos	engine
-0X15AD48	ConvertEmitoPosVec__FP5EMITOP6VECTORT1	240	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ConvertEmitoPosVec__FP5EMITOP6VECTORT1	engine
+0X15A240	SetEffectSpawnerLimit	112	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	SetEffectSpawnerLimit	engine
+0X15A2B0	SetEffectSpawnerTriggered	16	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	SetEffectSpawnerTriggered	engine
+0X15A2C0	SpawnSurfaceContactEffects	1348	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	SpawnSurfaceContactEffects	engine
+0X15A808	ChooseSpawnPosition	1340	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ChooseSpawnPosition	engine
+0X15AD48	ConvertSpawnToAnchorSpace	240	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ConvertSpawnToAnchorSpace	engine
 0X15AE38	CalculateEmitvx__FiP2LMiP6EMITVX	208	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	CalculateEmitvx	engine
-0X15AF08	ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4	444	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4	engine
+0X15AF08	ComputeSpawnRingDirection	444	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ComputeSpawnRingDirection	engine
 0X15B0C8	ChooseEmitvVelocityAge__FP5EMITVP6EMITVXP5EMITOiP6VECTORN24PfT7	228	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ChooseEmitvVelocityAge	engine
 0X15B1B0	EmitRips__FP5EMITBP5EMITGiP6VECTORT3PfT5	632	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	EmitRips	engine
 0X15B428	EmitBlips__FP5EMITBP5EMITGiP6VECTORT3PfT5T3T3	960	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	EmitBlips	engine
 0X15B7E8	OriginateParticles__FiP5EMITBP7EMITGEN	520	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	OriginateParticles	engine
 0X15B9F0	OriginateSplineSinkParticles__FiP5EMITBR7EMITGENT2	816	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	OriginateSplineSinkParticles	engine
 0X15BD20	EmitParticles__FiP5EMITBP5EMITG	264	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	EmitParticles	engine
-0X15BE28	EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO	272	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO	engine
-0X15BF40	SetEmitdvEmitb__FP6EMITDVP5EMITB	148	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	SetEmitdvEmitb__FP6EMITDVP5EMITB	engine
-0X15BFD8	CalculateEmitdvMatrix	376	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	CalculateEmitdvMatrix	engine
-0X15C150	ExplodeExpl	72	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ExplodeExpl	engine
-0X15C198	ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff	68	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff	engine
+0X15BE28	SpawnEffectsAt	272	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	SpawnEffectsAt	engine
+0X15BF40	FillVelocityStep	148	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	FillVelocityStep	engine
+0X15BFD8	BuildVelocityStepMatrix	376	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	BuildVelocityStepMatrix	engine
+0X15C150	SendEmptyMessage	72	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	SendEmptyMessage	engine
+0X15C198	SendTwoVectorMessage	68	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	SendTwoVectorMessage	engine
 0X15C1E0	ExplodeExplExplso	8	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ExplodeExplExplso	engine
-0X15C1E8	LoadExplgFromBrx	292	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	LoadExplgFromBrx	engine
+0X15C1E8	LoadGroupMembers	292	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	LoadGroupMembers	engine
 0X15C310	func_0015C310	16	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	func_0015C310	engine
-0X15C320	CloneExplg	156	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	CloneExplg	engine
-0X15C3C0	ExplodeExplgExplso	516	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ExplodeExplgExplso	engine
+0X15C320	CopyGroupMembers	156	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	CopyGroupMembers	engine
+0X15C3C0	BroadcastMessageToMembers	516	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	BroadcastMessageToMembers	engine
 0X15C5C8	HandleExplsMessage	92	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	HandleExplsMessage	game
 0X15C628	ExplodeExplsExplso	40	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ExplodeExplsExplso	game
-0X15C650	PsfxEnsureExpls	60	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	PsfxEnsureExpls	game
+0X15C650	GetOrCreateSoundParams	60	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	GetOrCreateSoundParams	game
 0X15C690	FireExplsExplso__FP5EXPLSP6EXPLSO	1092	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	FireExplsExplso	engine
 0X15CAD8	expl__static_initialization_and_destruction_0	620	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	expl__static_initialization_and_destruction_0	engine
 0X15CD48	func_0015CD48	32	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	func_0015CD48	engine
@@ -2300,25 +2300,25 @@ address	name	size	file	whole_file	symbol	layer
 0X15EF00	StartupFont	44	emitter-font/StartupFont.cpp			engine
 0X15EF30	InitFonts	112	emitter-font/InitFonts.cpp			engine
 0X15EFA0	PfontFromCh	96	emitter-font/PfontFromCh.cpp			engine
-0X15F000	CleanupDraw__5CFontP8CTextBoxP4GIFS	84	font/CleanupDraw__5CFontP8CTextBoxP4GIFS.cpp			game
+0X15F000	ResetFontClipRect	84	font/ResetFontClipRect.cpp			game
 0X15F078	PushScaling__5CFontff	68	font/PushScaling__5CFontff.cpp			game
-0X15F0C0	PopScaling__5CFont	44	font/PopScaling__5CFont.c			game
+0X15F0C0	PopFontScale	44	font/PopFontScale.c			game
 0X15F0F0	DxFromCh__8CFontBrxc	88	font/DxFromCh__8CFontBrxc.cpp			game
-0X15F148	FEnsureLoaded__8CFontBrxP4GIFS	212	font/FEnsureLoaded__8CFontBrxP4GIFS.cpp			game
-0X15F220	SetupDraw__8CFontBrxP8CTextBoxP4GIFS	456	font/SetupDraw__8CFontBrxP8CTextBoxP4GIFS.cpp			game
-0X15F3E8	SwitchTex0__8CFontBrxP4GIFS	152	font/SwitchTex0__8CFontBrxP4GIFS.cpp			game
-0X15F480	DxDrawCh__8CFontBrxcffUiP4GIFS	640	font/DxDrawCh__8CFontBrxcffUiP4GIFS.cpp			game
-0X15F710	func_0015F710	372	font/fun_0015f710.cpp			game
-0X15F888	CFontBrx_Register	28	font/CFontBrx_Register.c			game
-0X15F8A8	PglyffFromCh__8CFontBrxc	124	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	PglyffFromCh__8CFontBrxc	game
+0X15F148	AddFontImagesToFrame	212	font/AddFontImagesToFrame.cpp			game
+0X15F220	BeginFontDraw	456	font/BeginFontDraw.cpp			game
+0X15F3E8	BeginFontGlyphPacket	152	font/BeginFontGlyphPacket.cpp			game
+0X15F480	DrawFontGlyph	640	font/DrawFontGlyph.cpp			game
+0X15F710	LoadBuiltInFont	372	font/LoadBuiltInFont.cpp			game
+0X15F888	RegisterFont	28	font/RegisterFont.c			game
+0X15F8A8	FindFontGlyph	124	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	FindFontGlyph	game
 0X15F928	__9CRichTextPcP5CFont	72	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	__9CRichTextPcP5CFont	game
 0X15F970	Reset__9CRichText	56	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	Reset__9CRichText	game
-0X15F9A8	SetBaseColor__9CRichTextP4RGBA	40	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	SetBaseColor__9CRichTextP4RGBA	game
+0X15F9A8	SetTextDefaultColor	40	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	SetTextDefaultColor	game
 0X15F9D0	ChNext__9CRichText	904	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	ChNext__9CRichText	game
-0X15FD68	ClineWrap__9CRichTextf	400	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	ClineWrap__9CRichTextf	game
-0X15FEF8	CRichText_DyWrap	68	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	CRichText_DyWrap	game
+0X15FD68	WrapTextLines	400	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	WrapTextLines	game
+0X15FEF8	MeasureTextHeight	68	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	MeasureTextHeight	game
 0X15FF40	DxMaxLine__9CRichText	140	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	CRichText::DxMaxLine	game
-0X15FFD0	Draw__9CRichTextP8CTextBoxT1P4GIFS	656	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	Draw__9CRichTextP8CTextBoxT1P4GIFS	game
+0X15FFD0	DrawAlignedText	656	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	DrawAlignedText	game
 0X160260	InitStaticSlotheaps_frm	308	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	InitStaticSlotheaps_frm	game
 0X160398	InitStaticSlotheaps_frm_thunk	32	font/PglyffFromCh_file.cpp	font/PglyffFromCh_file.cpp	InitStaticSlotheaps_frm_thunk	game
 0X1603B8	LoadXfMirrors	304	new_160260/LoadXfMirrors_file.cpp	new_160260/LoadXfMirrors_file.cpp	LoadXfMirrors	game
@@ -2329,12 +2329,12 @@ address	name	size	file	whole_file	symbol	layer
 0X160828	OpenFrame__Fv	236	frm/OpenFrame__Fv.cpp			engine
 0X160918	EnsureVu1Code__FP4VIFSPvT1	40	frm/EnsureVu1Code__FP4VIFSPvT1.cpp			engine
 0X160940	FinalizeFrameVifs__FP4VIFSPiPP2QW	220	frm/FinalizeFrameVifs__FP4VIFSPiPP2QW.cpp			engine
-0X160A20	FinalizeFrameGifs__FP4GIFSPiPP2QW	120	frm/FinalizeFrameGifs__FP4GIFSPiPP2QW.cpp			engine
+0X160A20	CloseDrawBuffer	120	frm/CloseDrawBuffer.cpp			engine
 0X160A98	CloseFrame__Fv	212	frm/CloseFrame__Fv.cpp			engine
 0X160B70	FrameRenderLoop__FPv	272	frm/FrameRenderLoop__FPv.cpp			engine
-0X160C80	RenderFrame__FP3FRMi	92	frm/RenderFrame__FP3FRMi.cpp			engine
+0X160C80	SendRenderFrameToDma	92	frm/SendRenderFrameToDma.cpp			engine
 0X160CE0	ClearPendingFrame__FP3FRM	392	frm/ClearPendingFrame__FP3FRM.cpp			engine
-0X160E68	FlushFrames__Fi	304	frm/FlushFrames__Fi.cpp			engine
+0X160E68	DrainRenderFrames	304	frm/DrainRenderFrames.cpp			engine
 0X160F98	BlendPrevFrame__Fv	668	frm-splice-frame/frm_splice_frame_160f98.cpp	frm-splice-frame/frm_splice_frame_160f98.cpp	BlendPrevFrame__Fv	engine
 0X161238	func_00161238	332	frm-splice-frame/frm_splice_frame_160f98.cpp	frm-splice-frame/frm_splice_frame_160f98.cpp	func_00161238	engine
 0X161388	func_00161388	32	frm-splice-frame/frm_splice_frame_160f98.cpp	frm-splice-frame/frm_splice_frame_160f98.cpp	func_00161388	engine
@@ -2444,24 +2444,24 @@ address	name	size	file	whole_file	symbol	layer
 0X1667C8	StaticInitSlotheaps_1667c8	308	geom/CedgeFindAtPos_file.cpp	geom/CedgeFindAtPos_file.cpp	StaticInitSlotheaps_1667c8	engine
 0X166900	func_00166900	32	geom/CedgeFindAtPos_file.cpp	geom/CedgeFindAtPos_file.cpp	func_00166900	engine
 0X166920	__4GIFS	72	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	__4GIFS	platform
-0X166968	AddPrimEnd__4GIFS	116	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	AddPrimEnd__4GIFS	platform
+0X166968	EndGifPacket	116	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	EndGifPacket	platform
 0X1669E0	EndPrim__4GIFSi	108	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	EndPrim__4GIFSi	platform
 0X166A50	CheckReg__4GIFSii	16	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	CheckReg__4GIFSii	platform
 0X166A60	GIFS_AddPrimTag	176	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	GIFS_AddPrimTag	platform
 0X166B10	AddPrimBulk__4GIFSiiiUlPP2QW	196	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	AddPrimBulk__4GIFSiiiUlPP2QW	platform
 0X166BD8	AddPrimPack__4GIFSiiUl	148	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	GIFS::AddPrimPack	platform
 0X166C70	PackRGBA__4GIFSUi	108	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	PackRGBA__4GIFSUi	platform
-0X166CE0	PackUV__4GIFSii	88	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	PackUV__4GIFSii	platform
+0X166CE0	AddGifUvEntry	88	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	AddGifUvEntry	platform
 0X166D38	PackSTQ__4GIFSfff	104	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	PackSTQ__4GIFSfff	platform
-0X166DA0	PackXYZ__4GIFSiii	104	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	PackXYZ__4GIFSiii	platform
+0X166DA0	AddGifXyzEntry	104	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	AddGifXyzEntry	platform
 0X166E08	PackXYZF__4GIFSiiii	128	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	PackXYZF__4GIFSiiii	platform
 0X166E90	PackAD__4GIFSll	88	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	PackAD__4GIFSll	platform
-0X166EF0	AddPrimList__4GIFSiUl	128	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	AddPrimList__4GIFSiUl	platform
+0X166EF0	BeginGifRegListTag	128	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	BeginGifRegListTag	platform
 0X166F70	ListRGBAQ__4GIFSUif	108	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	ListRGBAQ__4GIFSUif	platform
 0X166FE8	ListUV__4GIFSii	92	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	ListUV__4GIFSii	platform
 0X167048	GIFS_ListXYZ	112	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	GIFS_ListXYZ	platform
 0X1670B8	ListXYZF__4GIFSiiii	144	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	GIFS::ListXYZF	platform
-0X167150	AddImage__4GIFSi	100	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	AddImage__4GIFSi	platform
+0X167150	AddGifImageTag	100	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	AddGifImageTag	platform
 0X1671B8	glob__static_initialization_and_destruction_0	308	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	glob__static_initialization_and_destruction_0	engine
 0X1672F0	func_001672F0	32	gifs/__4GIFS_file.cpp	gifs/__4GIFS_file.cpp	func_001672F0	engine
 0X167310	__7GLOBSET	16	splice-ref/__7GLOBSET.cpp			engine
@@ -2511,16 +2511,16 @@ address	name	size	file	whole_file	symbol	layer
 0X16F560	SyncVBlank__Fv	44	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	SyncVBlank	platform
 0X16F590	SwapGsBuffers__Fv	296	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	SwapGsBuffers	platform
 0X16F6B8	RestoreGsBuffers__Fv	204	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	RestoreGsBuffers	platform
-0X16F788	GS_Interrupt__Fi	220	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	GS_Interrupt__Fi	platform
+0X16F788	ResetDisplayBuffers	220	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	ResetDisplayBuffers	platform
 0X16F868	ResetGs__Fv	80	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	ResetGs	platform
-0X16F8B8	SendDmaSyncGsFinish__FP10sceDmaChanP2QW	164	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	SendDmaSyncGsFinish__FP10sceDmaChanP2QW	platform
+0X16F8B8	SendGsPacketAndWait	164	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	SendGsPacketAndWait	platform
 0X16F960	BuildClearGifs__FP2QWG4RGBAi	408	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	BuildClearGifs__FP2QWG4RGBAi	platform
 0X16FAF8	BuildFbaGif	128	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	BuildFbaGif	platform
 0X16FB78	BuildFrameTextureGifs	300	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	BuildFrameTextureGifs	platform
 0X16FCA8	BuildDrawEnvGifs	924	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	BuildDrawEnvGifs	platform
 0X170048	BuildAllDrawEnvGifs	132	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	BuildAllDrawEnvGifs	platform
 0X1700D0	StartupGs__Fv	424	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	StartupGs	platform
-0X170278	BlastAqwGifsBothFrames__FP2QW	204	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	BlastAqwGifsBothFrames__FP2QW	platform
+0X170278	SendPacketToBothBuffers	204	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	SendPacketToBothBuffers	platform
 0X170348	ClearFrameBuffers__Fv	108	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	ClearFrameBuffers	platform
 0X1703C0	NLog2__FUi	56	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	NLog2	platform
 0X1703F8	InitZpr__FP3ZPR3ZPKP2LO	80	gs/BlendDisplayOnBufferMismatch_file.cpp	gs/BlendDisplayOnBufferMismatch_file.cpp	InitZpr	game
@@ -2942,16 +2942,16 @@ address	name	size	file	whole_file	symbol	layer
 0X184670	PmemberFromLo	220	hide-splice-gc/PmemberFromLo_file.cpp	hide-splice-gc/PmemberFromLo_file.cpp	PmemberFromLo	game
 0X184750	StaticInitSlotheaps_184750	308	hide-splice-gc/PmemberFromLo_file.cpp	hide-splice-gc/PmemberFromLo_file.cpp	StaticInitSlotheaps_184750	game
 0X184888	StaticInitSlotheaps_184750_thunk	32	hide-splice-gc/PmemberFromLo_file.cpp	hide-splice-gc/PmemberFromLo_file.cpp	StaticInitSlotheaps_184750_thunk	game
-0X1848A8	CBinaryInputStream_ConstructFromBuffer	168	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	CBinaryInputStream_ConstructFromBuffer	game
-0X184950	CBinaryFileStream_Destructor	80	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	CBinaryFileStream_Destructor	engine
-0X1849A0	PumpCd__18CBinaryInputStream	704	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	PumpCd__18CBinaryInputStream	engine
-0X184C60	CBinaryFileStream_PumpFile	60	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	CBinaryFileStream_PumpFile	engine
-0X184CA0	CBinaryFileStream_Pump	76	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	CBinaryFileStream_Pump	engine
-0X184CF0	CBinaryFileStream_Close	108	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	CBinaryFileStream_Close	engine
-0X184D60	CBinaryFileStream_FOpenLocation	56	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	CBinaryFileStream::FOpenLocation	engine
-0X184D98	FOpenSector__18CBinaryInputStreamUiUi	96	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	FOpenSector__18CBinaryInputStreamUiUi	engine
-0X184DF8	bis__static_initialization_and_destruction_0	308	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	bis__static_initialization_and_destruction_0	engine
-0X184F30	_GLOBAL_I_bis	32	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	hide-splice-gc/CBinaryInputStream_ConstructFromBuffer_file.cpp	_GLOBAL_I_bis	engine
+0X1848A8	BufferedStream_ConstructFromBuffer	168	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	BufferedStream_ConstructFromBuffer	game
+0X184950	BufferedFileStream_Destructor	80	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	BufferedFileStream_Destructor	engine
+0X1849A0	PumpCd__14BufferedStream	704	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	PumpCd__14BufferedStream	engine
+0X184C60	BufferedFileStream_PumpFile	60	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	BufferedFileStream_PumpFile	engine
+0X184CA0	BufferedFileStream_Pump	76	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	BufferedFileStream_Pump	engine
+0X184CF0	BufferedFileStream_Close	108	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	BufferedFileStream_Close	engine
+0X184D60	BufferedFileStream_FOpenLocation	56	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	BufferedFileStream::FOpenLocation	engine
+0X184D98	FOpenSector__14BufferedStreamUiUi	96	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	FOpenSector__14BufferedStreamUiUi	engine
+0X184DF8	bis__static_initialization_and_destruction_0	308	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	bis__static_initialization_and_destruction_0	engine
+0X184F30	_GLOBAL_I_bis	32	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	hide-splice-gc/BufferedStream_ConstructFromBuffer_file.cpp	_GLOBAL_I_bis	engine
 0X184F50	InitHnd__FP3HND	68	hnd/InitHnd_file.cpp	hnd/InitHnd_file.cpp	InitHnd__FP3HND	game
 0X184F98	func_00184F98	60	hnd/InitHnd_file.cpp	hnd/InitHnd_file.cpp	func_00184F98	game
 0X184FD8	func_00184FD8	308	hnd/InitHnd_file.cpp	hnd/InitHnd_file.cpp	func_00184FD8	game
@@ -2980,21 +2980,21 @@ address	name	size	file	whole_file	symbol	layer
 0X186A50	SolveIkLimb	1156	binoc-joy/binoc_joy_186610.cpp	binoc-joy/binoc_joy_186610.cpp	SolveIkLimb	game
 0X186ED8	StaticInitSlotheaps_186ed8	308	binoc-joy/binoc_joy_186610.cpp	binoc-joy/binoc_joy_186610.cpp	StaticInitSlotheaps_186ed8	game
 0X187010	StaticInitSlotheaps_186ed8_thunk	32	binoc-joy/binoc_joy_186610.cpp	binoc-joy/binoc_joy_186610.cpp	StaticInitSlotheaps_186ed8_thunk	game
-0X187030	StartupJoy__Fv	68	joy/StartupJoy__Fv.c			platform
-0X187078	AddGrfusr__Fi	40	joy/AddGrfusr__Fi.c			platform
-0X1870A0	RemoveGrfusr__Fi	44	joy/RemoveGrfusr__Fi.cpp			platform
+0X187030	InitPadSystem	68	joy/InitPadSystem.c			platform
+0X187078	SetPadSelectFlags	40	joy/SetPadSelectFlags.c			platform
+0X1870A0	ClearPadSelectFlags	44	joy/ClearPadSelectFlags.cpp			platform
 0X1870D0	UpdateGrfjoytFromGrfusr__Fv	128	joy/UpdateGrfjoytFromGrfusr__Fv.cpp			platform
 0X187150	InitJoy	112	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	InitJoy	platform
 0X1871C0	UpdateJoy__FP3JOY	1016	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	UpdateJoy__FP3JOY	platform
-0X1875B8	SetJoyJoys__FP3JOY4JOYS4JOYK	432	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	SetJoyJoys__FP3JOY4JOYS4JOYK	platform
-0X187768	GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM	556	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM	platform
-0X187998	FReadJoy__FP3JOY	996	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	FReadJoy__FP3JOY	platform
+0X1875B8	SetPadConnectionState	432	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	SetPadConnectionState	platform
+0X187768	ReadAnalogStick	556	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	ReadAnalogStick	platform
+0X187998	PollPadInput	996	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	PollPadInput	platform
 0X187D80	FJoyButtonPressed	76	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	FJoyButtonPressed	platform
 0X187DD0	FJoyButtonPeek	12	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	FJoyButtonPeek	platform
-0X187DE0	ConsumeJoyButton	40	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	ConsumeJoyButton	platform
-0X187E08	func_00187E08	32	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	func_00187E08	platform
-0X187E28	TriggerJoyRumbleRumk__FP3JOY4RUMKf	68	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	TriggerJoyRumbleRumk__FP3JOY4RUMKf	platform
-0X187E78	func_00187E78	12	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	func_00187E78	platform
+0X187DE0	ClearPadPressedBits	40	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	ClearPadPressedBits	platform
+0X187E08	ForgetPadButtons	32	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	ForgetPadButtons	platform
+0X187E28	StartPadRecordPattern	68	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	StartPadRecordPattern	platform
+0X187E78	ResetPadStepRepeat	12	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	ResetPadStepRepeat	platform
 0X187E88	UpdateJoyNavX	588	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	UpdateJoyNavX	platform
 0X1880D8	UpdateJoyNavY	588	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	UpdateJoyNavY	platform
 0X188330	func_00188330	308	joy/InitJoy_file.cpp	joy/InitJoy_file.cpp	func_00188330	platform
@@ -3386,26 +3386,26 @@ address	name	size	file	whole_file	symbol	layer
 0X1AA820	StaticInitMark	308	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	StaticInitMark	game
 0X1AA958	GlobalCtorMark	32	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	GlobalCtorMark	game
 0X1AA978	func_001AA978	64	mark-memcard/fun_001aa978.cpp			game
-0X1AA9B8	ConvertMcDirEntry	400	memcard/ConvertMcDirEntry.c			platform
-0X1AAB48	ClassifyMcStart	32	memcard/ClassifyMcStart.cpp			platform
-0X1AAB68	ClassifyMcSync	84	memcard/ClassifyMcSync.cpp			platform
-0X1AABC0	McErrorFromResult	788	memcard/McErrorFromResult.cpp			platform
-0X1AAED8	InitMemcard__FP7MEMCARD	64	memcard/InitMemcard__FP7MEMCARD.c			platform
+0X1AA9B8	ConvertMemoryCardDirEntry	400	memcard/ConvertMemoryCardDirEntry.c			platform
+0X1AAB48	ClassifyMemoryCardCallResult	32	memcard/ClassifyMemoryCardCallResult.cpp			platform
+0X1AAB68	ClassifyMemoryCardSyncResult	84	memcard/ClassifyMemoryCardSyncResult.cpp			platform
+0X1AABC0	MapMemoryCardErrorCode	788	memcard/MapMemoryCardErrorCode.cpp			platform
+0X1AAED8	InitBackgroundJob	64	memcard/InitBackgroundJob.c			platform
 0X1AAF18	MemcardThreadMain	116	memcard/MemcardThreadMain.cpp			platform
-0X1AAF90	CreateMemcardThread__FP7MEMCARDii	176	memcard/CreateMemcardThread__FP7MEMCARDii.cpp			platform
-0X1AB040	SetMemcardThreadHighPrio__FP7MEMCARD	72	memcard/SetMemcardThreadHighPrio__FP7MEMCARD.c			platform
+0X1AAF90	StartBackgroundJob	176	memcard/StartBackgroundJob.cpp			platform
+0X1AB040	WaitForBackgroundJob	72	memcard/WaitForBackgroundJob.c			platform
 0X1AB088	FMemcardThreadValid__FP7MEMCARD	16	memcard/FMemcardThreadValid__FP7MEMCARD.c			platform
-0X1AB098	McSync	140	memcard/McSync.cpp			platform
+0X1AB098	FinishMemoryCardCall	140	memcard/FinishMemoryCardCall.cpp			platform
 0X1AB128	InitSave	116	memcard/InitSave.cpp			platform
 0X1AB1A0	UpdateSave__FP4SAVE	504	memcard/UpdateSave__FP4SAVE.cpp			platform
-0X1AB398	CompareSaves__FP4SAVET0	124	memcard/CompareSaves__FP4SAVET0.c			platform
+0X1AB398	CompareMemoryCardEntryTimes	124	memcard/CompareMemoryCardEntryTimes.c			platform
 0X1AB418	SetSaveState	536	memcard/SetSaveState.cpp			platform
 0X1AB630	func_001AB630	140	memcard/fun_001ab630.cpp			platform
 0X1AB6C0	FormatMemcard	132	memcard/FormatMemcard.c			platform
 0X1AB750	FUN_0018c1e8	128	memcard/FUN_0018c1e8.cpp			platform
 0X1AB7D0	CreateSaveDirectory	148	memcard/CreateSaveDirectory.cpp			platform
-0X1AB868	CreateSaveFilesOnCard	424	memcard/CreateSaveFilesOnCard.cpp			platform
-0X1ABA10	ScanSaveDirectory	252	memcard/ScanSaveDirectory.cpp			platform
+0X1AB868	CreateMemoryCardSaveFiles	424	memcard/CreateMemoryCardSaveFiles.cpp			platform
+0X1ABA10	LoadMemoryCardSaveSlots	252	memcard/LoadMemoryCardSaveSlots.cpp			platform
 0X1ABB10	BuildSlotFilePath	80	memcard/BuildSlotFilePath.cpp			platform
 0X1ABB60	func_001ABB60	128	memcard/fun_001abb60.cpp			platform
 0X1ABBE0	func_001ABBE0	132	memcard/fun_001abbe0.c			platform
@@ -3413,23 +3413,23 @@ address	name	size	file	whole_file	symbol	layer
 0X1ABCE8	func_001ABCE8	84	memcard/fun_001abce8.cpp			platform
 0X1ABD40	func_001ABD40	84	memcard/fun_001abd40.cpp			platform
 0X1ABD98	TryAutosave	220	memcard/TryAutosave.cpp			platform
-0X1ABE78	ReadMemcardDirectory	328	memcard/ReadMemcardDirectory.cpp			platform
-0X1ABFC0	FindMemcardFile	56	memcard/FindMemcardFile.cpp			platform
-0X1AC008	WriteIconSys	560	memcard/WriteIconSys.cpp			platform
-0X1AC238	load_sly_icon_from_disc	40	memcard/load_sly_icon_from_disc.cpp			platform
-0X1AC260	load_file_from_disc	448	memcard/load_file_from_disc.cpp			platform
+0X1ABE78	ListMemoryCardDirectory	328	memcard/ListMemoryCardDirectory.cpp			platform
+0X1ABFC0	CheckMemoryCardFileExists	56	memcard/CheckMemoryCardFileExists.cpp			platform
+0X1AC008	WriteMemoryCardSaveHeader	560	memcard/WriteMemoryCardSaveHeader.cpp			platform
+0X1AC238	WriteMemoryCardIcon	40	memcard/WriteMemoryCardIcon.cpp			platform
+0X1AC260	WriteMemoryCardKeyedFile	448	memcard/WriteMemoryCardKeyedFile.cpp			platform
 0X1AC420	WriteSaveSlot	72	memcard/WriteSaveSlot.cpp			platform
 0X1AC468	InitAndWriteSaveSlot	92	memcard/InitAndWriteSaveSlot.cpp			platform
 0X1AC4C8	ReadSaveSlot	164	memcard/ReadSaveSlot.cpp			platform
 0X1AC570	ValidateSaveSlot	36	memcard/ValidateSaveSlot.cpp			platform
-0X1AC598	CheckCardStatus	264	memcard/CheckCardStatus.cpp			platform
-0X1AC6A0	GetCardFreeBytes	164	memcard/GetCardFreeBytes.cpp			platform
-0X1AC748	MakeMemcardDirectory	84	memcard/MakeMemcardDirectory.c			platform
-0X1AC7A0	McOpenFile	100	memcard/McOpenFile.c			platform
-0X1AC808	McClose	64	memcard/McClose.c			platform
-0X1AC850	McRead	84	memcard/McRead.cpp			platform
-0X1AC8A8	McWrite	84	memcard/McWrite.cpp			platform
-0X1AC900	WriteMemcardFile	160	memcard/WriteMemcardFile.cpp			platform
+0X1AC598	PollMemoryCard	264	memcard/PollMemoryCard.cpp			platform
+0X1AC6A0	GetMemoryCardFreeBytes	164	memcard/GetMemoryCardFreeBytes.cpp			platform
+0X1AC748	CreateMemoryCardDirectory	84	memcard/CreateMemoryCardDirectory.c			platform
+0X1AC7A0	OpenMemoryCardFile	100	memcard/OpenMemoryCardFile.c			platform
+0X1AC808	CloseMemoryCardFile	64	memcard/CloseMemoryCardFile.c			platform
+0X1AC850	ReadMemoryCardFile	84	memcard/ReadMemoryCardFile.cpp			platform
+0X1AC8A8	WriteMemoryCardFile	84	memcard/WriteMemoryCardFile.cpp			platform
+0X1AC900	CreateMemoryCardFile	160	memcard/CreateMemoryCardFile.cpp			platform
 0X1AC9A0	ReadMemcardFile	160	memcard-memory/ReadMemcardFile.cpp			platform
 0X1ACA40	DeleteMemcardFile	84	memcard-memory/DeleteMemcardFile.c			platform
 0X1ACA98	MemcardMenu_Construct	76	memcard-memory/MemcardMenu_Construct.cpp			platform
@@ -3438,7 +3438,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1ACB58	MemcardMenu_SetState	96	memcard-memory/MemcardMenu_SetState.cpp			platform
 0X1ACBB8	MemcardMenu_ClearState	96	memcard-memory/MemcardMenu_ClearState.cpp			platform
 0X1ACC18	MemcardMenu_SetDir	32	memcard-memory/MemcardMenu_SetDir.cpp			platform
-0X1ACC38	func_001ACC38	72	memcard-memory/fun_001acc38.cpp			platform
+0X1ACC38	SetMemoryCardDisplayMode	72	memcard-memory/SetMemoryCardDisplayMode.cpp			platform
 0X1ACC80	MemcardMenu_KindOfState	68	memcard-memory/MemcardMenu_KindOfState.cpp			platform
 0X1ACCC8	MemcardMenu_Update	788	memcard-memory/memcard_memory_1accc8.cpp	memcard-memory/memcard_memory_1accc8.cpp	MemcardMenu_Update	platform
 0X1ACFE0	func_001ACFE0	388	memcard-memory/memcard_memory_1accc8.cpp	memcard-memory/memcard_memory_1accc8.cpp	func_001ACFE0	platform
@@ -3465,24 +3465,24 @@ address	name	size	file	whole_file	symbol	layer
 0X1ADF98	StaticInitMenus_1adf98	372	memcard-memory/memcard_memory_1accc8.cpp	memcard-memory/memcard_memory_1accc8.cpp	StaticInitMenus_1adf98	platform
 0X1AE110	func_001AE110	32	memcard-memory/memcard_memory_1accc8.cpp	memcard-memory/memcard_memory_1accc8.cpp	func_001AE110	platform
 0X1AE130	func_001AE130	32	memcard-memory/memcard_memory_1accc8.cpp	memcard-memory/memcard_memory_1accc8.cpp	func_001AE130	platform
-0X1AE150	func_001AE150	24	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	func_001AE150	platform
-0X1AE168	func_001AE168	96	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	func_001AE168	platform
-0X1AE1C8	CheckForOutOfMemory__Fv	8	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	CheckForOutOfMemory__Fv	engine
+0X1AE150	GetFreeHeapBytes	24	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	GetFreeHeapBytes	platform
+0X1AE168	InitHeap	96	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	InitHeap	platform
+0X1AE1C8	CheckAllocationSize	8	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	CheckAllocationSize	engine
 0X1AE1D0	PvAllocSwImpl__Fi	104	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	PvAllocSwImpl__Fi	engine
 0X1AE238	PvAllocSwCopyImpl__FiPv	104	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	PvAllocSwCopyImpl__FiPv	engine
-0X1AE2A0	PvAllocSwClearImpl__Fi	92	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	PvAllocSwClearImpl__Fi	engine
+0X1AE2A0	AllocateZeroedFrontMemory	92	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	AllocateZeroedFrontMemory	engine
 0X1AE300	FreeSw__Fv	20	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	FreeSw__Fv	engine
-0X1AE318	PvAllocStackImpl__Fi	96	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	PvAllocStackImpl__Fi	engine
-0X1AE378	PvAllocStackClearImpl__Fi	92	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	PvAllocStackClearImpl__Fi	engine
-0X1AE3D8	InitStackImpl__Fv	76	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	InitStackImpl__Fv	engine
-0X1AE428	FreeStackImpl__Fv	76	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	FreeStackImpl__Fv	engine
+0X1AE318	AllocateBackMemory	96	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	AllocateBackMemory	engine
+0X1AE378	AllocateZeroedBackMemory	92	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	AllocateZeroedBackMemory	engine
+0X1AE3D8	PushBackMemoryMark	76	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	PushBackMemoryMark	engine
+0X1AE428	PopBackMemoryMark	76	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	PopBackMemoryMark	engine
 0X1AE478	CStackFrame_Construct	40	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	CStackFrame_Construct	engine
 0X1AE4A0	CStackFrame_Destructor	68	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	CStackFrame_Destructor	engine
 0X1AE4E8	malloc	8	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	malloc	engine
 0X1AE4F0	free	8	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	free	engine
 0X1AE4F8	__builtin_new	40	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	__builtin_new	engine
 0X1AE520	__builtin_delete	8	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	__builtin_delete	engine
-0X1AE528	CopyAqw__FPvT0i	116	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	CopyAqw__FPvT0i	engine
+0X1AE528	CopyQuadwords	116	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	CopyQuadwords	engine
 0X1AE5A0	CopyAb__FPvT0Ui	216	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	CopyAb__FPvT0Ui	engine
 0X1AE678	StaticInitSlotheaps_1ae678	308	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	StaticInitSlotheaps_1ae678	engine
 0X1AE7B0	GlobalCtorSlotheaps_1ae7b0	32	memcard-memory/memcard_memory_1ae150.cpp	memcard-memory/memcard_memory_1ae150.cpp	GlobalCtorSlotheaps_1ae7b0	engine
@@ -3584,12 +3584,12 @@ address	name	size	file	whole_file	symbol	layer
 0X1B3190	Close__10CMpegAudio	76	mpeg/Close__10CMpegAudio.cpp			engine
 0X1B31E0	FAccept__10CMpegAudioiPUc	216	mpeg/FAccept__10CMpegAudioiPUc.cpp			engine
 0X1B32B8	Update__10CMpegAudio	204	mpeg/Update__10CMpegAudio.cpp			engine
-0X1B3388	FMpegAcceptVideo__FP7sceMpegP16sceMpegCbDataStrP5CMpeg	64	mpeg/FMpegAcceptVideo__FP7sceMpegP16sceMpegCbDataStrP5CMpeg.cpp			engine
-0X1B33C8	FMpegAcceptAudio__FP7sceMpegP16sceMpegCbDataStrP5CMpeg	36	mpeg/FMpegAcceptAudio__FP7sceMpegP16sceMpegCbDataStrP5CMpeg.cpp			engine
-0X1B33F0	FMpegDecodeVideo__FP7sceMpegP13sceMpegCbDataP5CMpeg	224	mpeg/FMpegDecodeVideo__FP7sceMpegP13sceMpegCbDataP5CMpeg.cpp			engine
+0X1B3388	AcceptMovieDataIntoRing	64	mpeg/AcceptMovieDataIntoRing.cpp			engine
+0X1B33C8	PassMovieDataToStream	36	mpeg/PassMovieDataToStream.cpp			engine
+0X1B33F0	FlushMovieToIpu	224	mpeg/FlushMovieToIpu.cpp			engine
 0X1B34D0	FMpegBackground	56	mpeg/FMpegBackground.cpp			engine
 0X1B3508	func_001B3508	8	unsorted/fun_001b3508.c			engine
-0X1B3510	BuildMpegGifs__FP2QWP11sceIpuRGB32iiiii	492	mpeg/BuildMpegGifs__FP2QWP11sceIpuRGB32iiiii.cpp			engine
+0X1B3510	UploadMovieFrame	492	mpeg/UploadMovieFrame.cpp			engine
 0X1B3700	DrawMpegFrame	836	mpeg/DrawMpegFrame.cpp			engine
 0X1B3A48	QueueMovie	188	mpeg/QueueMovie.cpp			engine
 0X1B3B08	FPlayQueuedMovies	196	mpeg/FPlayQueuedMovies.cpp			engine
@@ -3597,8 +3597,8 @@ address	name	size	file	whole_file	symbol	layer
 0X1B3EC0	CMpeg_Start	404	mpeg/CMpeg_Start.cpp			engine
 0X1B4058	Update__5CMpeg	228	mpeg/Update__5CMpeg.cpp			engine
 0X1B4140	Finish__5CMpeg	144	mpeg/Finish_file.cpp	mpeg/Finish_file.cpp	CMpeg::Finish	engine
-0X1B41D0	CMpeg_CbDemuxed	236	mpeg/Finish_file.cpp	mpeg/Finish_file.cpp	CMpeg_CbDemuxed	game
-0X1B42C0	func_001B42C0	12	mpeg/Finish_file.cpp	mpeg/Finish_file.cpp	func_001B42C0	game
+0X1B41D0	FeedMovieDecoder	236	mpeg/Finish_file.cpp	mpeg/Finish_file.cpp	FeedMovieDecoder	game
+0X1B42C0	IsMoviePlaying	12	mpeg/Finish_file.cpp	mpeg/Finish_file.cpp	IsMoviePlaying	game
 0X1B42D0	StaticInitMpeg	324	mpeg/Finish_file.cpp	mpeg/Finish_file.cpp	StaticInitMpeg	game
 0X1B4418	GlobalCtorMpeg	32	mpeg/Finish_file.cpp	mpeg/Finish_file.cpp	GlobalCtorMpeg	game
 0X1B4438	func_001B4438	64	mpeg-memcard/mpeg_memcard_1b4438.cpp	mpeg-memcard/mpeg_memcard_1b4438.cpp	func_001B4438	game
@@ -3819,8 +3819,8 @@ address	name	size	file	whole_file	symbol	layer
 0X1C2900	func_001C2900	32	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	new_1c0920/LoadSwPzgraphFromBrx_file.cpp	func_001C2900	engine
 0X1C2920	StaticInitSlotheaps_1c2920	308	new_1c0920/new_1c0920_1c2920.c	new_1c0920/new_1c0920_1c2920.c	StaticInitSlotheaps_1c2920	engine
 0X1C2A58	func_001C2A58	32	new_1c0920/new_1c0920_1c2920.c	new_1c0920/new_1c0920_1c2920.c	func_001C2A58	engine
-0X1C2A78	func_001C2A78	304	new_1c0920/new_1c0920_1c2a78.cpp	new_1c0920/new_1c0920_1c2a78.cpp	func_001C2A78	engine
-0X1C2BA8	func_001C2BA8	28	new_1c0920/new_1c0920_1c2a78.cpp	new_1c0920/new_1c0920_1c2a78.cpp	func_001C2BA8	engine
+0X1C2A78	SetFrameBufferMode	304	new_1c0920/new_1c0920_1c2a78.cpp	new_1c0920/new_1c0920_1c2a78.cpp	SetFrameBufferMode	engine
+0X1C2BA8	LeaveFrameBufferMode	28	new_1c0920/new_1c0920_1c2a78.cpp	new_1c0920/new_1c0920_1c2a78.cpp	LeaveFrameBufferMode	engine
 0X1C2BC8	StaticInitSlotheaps_1c2bc8	308	new_1c0920/new_1c0920_1c2a78.cpp	new_1c0920/new_1c0920_1c2a78.cpp	StaticInitSlotheaps_1c2bc8	engine
 0X1C2D00	func_001C2D00	32	new_1c0920/new_1c0920_1c2a78.cpp	new_1c0920/new_1c0920_1c2a78.cpp	func_001C2D00	engine
 0X1C2D20	PostPrizeSpewerLoad	80	new_1c0920/PostPrizeSpewerLoad.cpp			engine
@@ -4026,73 +4026,73 @@ address	name	size	file	whole_file	symbol	layer
 0X1CD5D0	func_001CD5D0	32	new_1c90d0/Carry_Attach_file.cpp	new_1c90d0/Carry_Attach_file.cpp	func_001CD5D0	engine
 0X1CD5F0	FillScreenRect__FP4RGBAP4GIFSffff	400	game/OnGameLoad_file.cpp	game/OnGameLoad_file.cpp	FillScreenRectImpl	engine
 0X1CD780	bevy_camera_cm_screen_px_ps2	536	game/OnGameLoad_file.cpp	game/OnGameLoad_file.cpp	bevy_camera_cm_screen_px_ps2	engine
-0X1CD998	OnGameLoad__FP4GAME	68	game/OnGameLoad_file.cpp	game/OnGameLoad_file.cpp	OnGameLoad__FP4GAME	game
+0X1CD998	AddDrawEntry	68	game/OnGameLoad_file.cpp	game/OnGameLoad_file.cpp	AddDrawEntry	game
 0X1CD9E0	func_001CD9E0	160	game/OnGameLoad_file.cpp	game/OnGameLoad_file.cpp	func_001CD9E0	game
 0X1CDA80	func_001CDA80	244	game/OnGameLoad_file.cpp	game/OnGameLoad_file.cpp	func_001CDA80	game
 0X1CDB78	StaticInitSlotheaps_1cdb78	308	game/OnGameLoad_file.cpp	game/OnGameLoad_file.cpp	StaticInitSlotheaps_1cdb78	game
 0X1CDCB0	func_001CDCB0	32	game/OnGameLoad_file.cpp	game/OnGameLoad_file.cpp	func_001CDCB0	game
 0X1CDCD0	PripgNew	248	new_1cd9e0/PripgNew.cpp			game
 0X1CDDC8	Pripg_InitSo	168	new_1cd9e0/Pripg_InitSo.cpp			game
-0X1CDE70	SetRipgEmitb__FP4RIPGP5EMITB	12	rip/SetRipgEmitb__FP4RIPGP5EMITB.c			engine
-0X1CDE80	OnRipgRemove	264	rip/OnRipgRemove.cpp			engine
-0X1CDF88	ProjectRipgTransform	484	rip/ProjectRipgTransform.cpp			engine
-0X1CE170	func_001CE170	88	rip/fun_001ce170.cpp			engine
-0X1CE1C8	UpdateRipg	288	rip/UpdateRipg.cpp			engine
-0X1CE2E8	BounceRipgRips__FP4RIPG	796	rip/BounceRipgRips__FP4RIPG.cpp			engine
-0X1CE608	RenderRipgSelf__FP4RIPGP2CMP2RO	180	rip/RenderRipgSelf__FP4RIPGP2CMP2RO.cpp			engine
+0X1CDE70	CopyEffectOwnerMargin	12	rip/CopyEffectOwnerMargin.c			engine
+0X1CDE80	ReleaseEffectOwner	264	rip/ReleaseEffectOwner.cpp			engine
+0X1CDF88	MoveEffectsAndBounds	484	rip/MoveEffectsAndBounds.cpp			engine
+0X1CE170	CopyBoundsToContactRecord	88	rip/CopyBoundsToContactRecord.cpp			engine
+0X1CE1C8	UpdateEffectOwner	288	rip/UpdateEffectOwner.cpp			engine
+0X1CE2E8	CollideEffects	796	rip/CollideEffects.cpp			engine
+0X1CE608	DrawEffects	180	rip/DrawEffects.cpp			engine
 0X1CE6C0	func_001CE6C0	16	rip/fun_001ce6c0.c			engine
-0X1CE6D0	ConstructRipOfType	440	rip/ConstructRipOfType.cpp			engine
-0X1CE888	PripNewRipg	152	rip/PripNewRipg.cpp			engine
-0X1CE920	InitRip__FP3RIPP6VECTORfP2SO	92	rip/InitRip__FP3RIPP6VECTORfP2SO.cpp			engine
+0X1CE6D0	ConstructEffectOfKind	440	rip/ConstructEffectOfKind.cpp			engine
+0X1CE888	CreateEffect	152	rip/CreateEffect.cpp			engine
+0X1CE920	InitEffect	92	rip/InitEffect.cpp			engine
 0X1CE980	RemoveRip	56	light/RemoveRip.c			engine
 0X1CE9B8	func_001CE9B8	8	light-rip/fun_001ce9b8.c			engine
 0X1CE9C0	AddRipRef__FP3RIP	16	rip/AddRipRef__FP3RIP.c			engine
-0X1CE9D0	ReleaseRip	184	rip/ReleaseRip.cpp			engine
-0X1CEA88	TouchRip__FP3RIPi	32	rip/TouchRip__FP3RIPi.cpp			engine
-0X1CEAA8	ForceRipFade__FP3RIPf	96	rip/ForceRipFade__FP3RIPf.c			engine
-0X1CEB08	FBounceRip__FP3RIPP2SOP6VECTORT2	1216	rip/FBounceRip__FP3RIPP2SOP6VECTORT2.cpp			engine
+0X1CE9D0	ReleaseEffect	184	rip/ReleaseEffect.cpp			engine
+0X1CEA88	EndEffect	32	rip/EndEffect.cpp			engine
+0X1CEAA8	ShortenEffectLife	96	rip/ShortenEffectLife.c			engine
+0X1CEB08	HandleEffectContact	1216	rip/HandleEffectContact.cpp			engine
 0X1CEFC8	FIsZeroV__FP6VECTOR	68	alo/FIsZeroV__FP6VECTOR.cpp			game
 0X1CF010	FIsZeroW__FP6VECTOR	72	alo/FIsZeroW__FP6VECTOR.cpp			game
 0X1CF058	FIsZeroDv__FP6VECTOR	68	alo/FIsZeroDv__FP6VECTOR.cpp			game
-0X1CF0A0	ProjectRipTransform__FP3RIPf	456	rip/ProjectRipTransform__FP3RIPf.cpp			engine
+0X1CF0A0	MoveEffect	456	rip/MoveEffect.cpp			engine
 0X1CF268	UpdateRip__FP3RIPf	204	rip/UpdateRip__FP3RIPf.cpp			engine
-0X1CF338	FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3	476	rip/FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3.cpp			engine
-0X1CF518	RenderRip	84	rip/RenderRip.cpp			engine
+0X1CF338	DrawEffectAt	476	rip/DrawEffectAt.cpp			engine
+0X1CF518	DrawEffect	84	rip/DrawEffect.cpp			engine
 0X1CF570	OnRipRemoveNop	8	rip/OnRipRemoveNop.c			engine
-0X1CF578	SubscribeRipObject	72	rip/SubscribeRipObject.cpp			engine
-0X1CF5C8	func_001CF5C8	8	rip/fun_001cf5c8.c			engine
-0X1CF5D0	PostFlyingEmit	68	rip/PostFlyingEmit.cpp			engine
-0X1CF618	RenderFlying__FP6FLYINGP2CM	148	rip/RenderFlying__FP6FLYINGP2CM.cpp			engine
-0X1CF6B0	CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK	696	rip/CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK.cpp			engine
-0X1CF968	FBounceFlying__FP6FLYINGP2SOP6VECTORT2	184	rip/FBounceFlying__FP6FLYINGP2SOP6VECTORT2.cpp			engine
+0X1CF578	AddEffectListener	72	rip/AddEffectListener.cpp			engine
+0X1CF5C8	GetEffectSlotSize	8	rip/GetEffectSlotSize.c			engine
+0X1CF5D0	CopyEffectSourceIds	68	rip/CopyEffectSourceIds.cpp			engine
+0X1CF618	DrawProjectileEffect	148	rip/DrawProjectileEffect.cpp			engine
+0X1CF6B0	AttachHitMarkEffect	696	rip/AttachHitMarkEffect.cpp			engine
+0X1CF968	HandleEffectImpact	184	rip/HandleEffectImpact.cpp			engine
 0X1CFA20	UpdateStuck__FP5STUCKf	28	rip/UpdateStuck__FP5STUCKf.c			engine
-0X1CFA40	RenderStuck__FP5STUCKP2CM	120	rip/RenderStuck__FP5STUCKP2CM.cpp			engine
+0X1CFA40	DrawHitMarkEffect	120	rip/DrawHitMarkEffect.cpp			engine
 0X1CFAB8	PostShrapnelEmit__FP8SHRAPNELP5EMITB	292	rip/PostShrapnelEmit__FP8SHRAPNELP5EMITB.cpp			engine
-0X1CFBE0	FBounceShrapnel	164	rip/FBounceShrapnel.cpp			engine
-0X1CFC88	RenderOrbit__FP5ORBITP2CM	80	rip/RenderOrbit__FP5ORBITP2CM.cpp			engine
-0X1CFCD8	InitMatch__FP5MATCHP6VECTORfP2SO	88	rip/InitMatch__FP5MATCHP6VECTORfP2SO.cpp			engine
+0X1CFBE0	HandleSpinningEffectImpact	164	rip/HandleSpinningEffectImpact.cpp			engine
+0X1CFC88	DrawSpinningEffect	80	rip/DrawSpinningEffect.cpp			engine
+0X1CFCD8	InitDelayedEffect	88	rip/InitDelayedEffect.cpp			engine
 0X1CFD30	LaunchMatch__FP5MATCH	340	rip/LaunchMatch__FP5MATCH.cpp			engine
-0X1CFE88	ProjectMatchTransform__FP5MATCHf	432	rip/ProjectMatchTransform__FP5MATCHf.cpp			engine
+0X1CFE88	MoveDelayedEffect	432	rip/MoveDelayedEffect.cpp			engine
 0X1D0038	UpdateMatch__FP5MATCHf	152	rip/UpdateMatch__FP5MATCHf.cpp			engine
-0X1D00D0	RenderMatch__FP5MATCHP2CM	56	rip/RenderMatch__FP5MATCHP2CM.cpp			engine
-0X1D0108	InitGlint__FP5GLINTP6VECTORfP2SO	80	rip/InitGlint__FP5GLINTP6VECTORfP2SO.c			engine
-0X1D0158	ProjectGlintTransform	52	rip/ProjectGlintTransform.c			engine
-0X1D0190	RenderGlint__FP5GLINTP2CM	852	rip/RenderGlint__FP5GLINTP2CM.cpp			engine
-0X1D04E8	InitSmack__FP5SMACKP6VECTORfP2SO	184	rip/InitSmack__FP5SMACKP6VECTORfP2SO.cpp			engine
+0X1D00D0	DrawDelayedEffect	56	rip/DrawDelayedEffect.cpp			engine
+0X1D0108	InitFacingEffect	80	rip/InitFacingEffect.c			engine
+0X1D0158	MoveFacingEffect	52	rip/MoveFacingEffect.c			engine
+0X1D0190	DrawFacingEffect	852	rip/DrawFacingEffect.cpp			engine
+0X1D04E8	InitCameraSpaceEffect	184	rip/InitCameraSpaceEffect.cpp			engine
 0X1D05A0	ProjectSmackTransform__FP5SMACKf	144	rip/ProjectSmackTransform__FP5SMACKf.cpp			engine
-0X1D0630	RenderSmack	460	rip/RenderSmack.cpp			engine
-0X1D0800	UpdateSmack	216	rip/UpdateSmack.cpp			engine
+0X1D0630	DrawCameraSpaceEffect	460	rip/DrawCameraSpaceEffect.cpp			engine
+0X1D0800	RunEffectEndCallback	216	rip/RunEffectEndCallback.cpp			engine
 0X1D08D8	PostLeafEmit__FP4LEAFP5EMITB	200	rip/PostLeafEmit__FP4LEAFP5EMITB.cpp			engine
-0X1D09A0	ProjectLeafTransform__FP4LEAFf	600	rip/ProjectLeafTransform__FP4LEAFf.cpp			engine
-0X1D0BF8	FBounceLeaf__FP4LEAFP2SOP6VECTORT2	176	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	FBounceLeaf__FP4LEAFP2SOP6VECTORT2	engine
-0X1D0CA8	InitDroplet__FP7DROPLETP6VECTORfP2SO	64	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	InitDroplet__FP7DROPLETP6VECTORfP2SO	engine
-0X1D0CE8	PostDropletEmit	60	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	PostDropletEmit	engine
-0X1D0D28	TouchDroplet__FP7DROPLETi	284	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	TouchDroplet__FP7DROPLETi	engine
-0X1D0E48	InitBublet__FP6BUBLETP6VECTORfP2SO	108	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	InitBublet__FP6BUBLETP6VECTORfP2SO	engine
-0X1D0EB8	ProjectBubletTransform__FP6BUBLETf	560	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	ProjectBubletTransform__FP6BUBLETf	engine
-0X1D10E8	TouchBublet__FP6BUBLETi	28	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	TouchBublet__FP6BUBLETi	engine
-0X1D1108	PostRemitEmit__FP5REMITP5EMITB	88	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	PostRemitEmit__FP5REMITP5EMITB	engine
-0X1D1160	UpdateRemit__FP5REMITf	184	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	UpdateRemit__FP5REMITf	engine
+0X1D09A0	MoveTumblingEffect	600	rip/MoveTumblingEffect.cpp			engine
+0X1D0BF8	HandleTumblingEffectImpact	176	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	HandleTumblingEffectImpact	engine
+0X1D0CA8	InitFallingEffect	64	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	InitFallingEffect	engine
+0X1D0CE8	CopyFallingEffectImpactShape	60	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	CopyFallingEffectImpactShape	engine
+0X1D0D28	EndEffectWithImpact	284	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	EndEffectWithImpact	engine
+0X1D0E48	InitRisingEffect	108	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	InitRisingEffect	engine
+0X1D0EB8	MoveDriftingEffect	560	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	MoveDriftingEffect	engine
+0X1D10E8	EndEffectWithImpactOnExit	28	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	EndEffectWithImpactOnExit	engine
+0X1D1108	ResolveEffectTarget	88	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	ResolveEffectTarget	engine
+0X1D1160	SendEffectMessagesAtRate	184	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	SendEffectMessagesAtRate	engine
 0X1D1218	func_001D1218	308	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	func_001D1218	engine
 0X1D1350	func_001D1350	32	rip/FBounceLeaf_file.cpp	rip/FBounceLeaf_file.cpp	func_001D1350	engine
 0X1D1370	InitVehicle	156	rip-rumble/InitVehicle.cpp			engine
@@ -4524,10 +4524,10 @@ address	name	size	file	whole_file	symbol	layer
 0X1EA9F0	func_001EA9F0	936	new_1e7a28/fun_001ea9f0.cpp			engine
 0X1EAD98	CopyPaletteHeader	164	new_1e7a28/CopyPaletteHeader.cpp			engine
 0X1EAE40	func_001EAE40	272	new_1e7a28/fun_001eae40.cpp			engine
-0X1EAF50	LoadBmpFromBrx	252	font/LoadBmpFromBrx.cpp			game
+0X1EAF50	LoadBitmap	252	font/LoadBitmap.cpp			game
 0X1EB050	CopyBmpHeader	72	font-shd/CopyBmpHeader.cpp			game
 0X1EB098	LoadBitmapsFromBrx	272	font-shd/LoadBitmapsFromBrx.cpp			game
-0X1EB1A8	LoadTexFromBrx__FP18CBinaryInputStreamP3TEX	328	shd/LoadTexFromBrx__FP18CBinaryInputStreamP3TEX.cpp			engine
+0X1EB1A8	LoadTexFromBrx__FP14BufferedStreamP3TEX	328	shd/LoadTexFromBrx__FP14BufferedStreamP3TEX.cpp			engine
 0X1EB2F0	LoadShdFromBrx	904	shd/LoadShdFromBrx.cpp			engine
 0X1EB678	func_001EB678	204	shd/fun_001eb678.cpp			engine
 0X1EB748	LoadShadersFromBrx	536	shd/LoadShadersFromBrx.cpp			engine
@@ -5293,7 +5293,7 @@ address	name	size	file	whole_file	symbol	layer
 0X20D5B0	func_0020D5B0	32	steprun-stream/SetFallCheckState_file.cpp	steprun-stream/SetFallCheckState_file.cpp	func_0020D5B0	game
 0X20D5D0	__5OSTRMi	32	stream/__5OSTRMi_file.cpp	stream/__5OSTRMi_file.cpp	__5OSTRMi	engine
 0X20D5F0	__5OSTRMPvi	36	stream/__5OSTRMi_file.cpp	stream/__5OSTRMi_file.cpp	__5OSTRMPvi	engine
-0X20D618	func_0020D618	68	stream/__5OSTRMi_file.cpp	stream/__5OSTRMi_file.cpp	func_0020D618	engine
+0X20D618	DestroyOutputStream	68	stream/__5OSTRMi_file.cpp	stream/__5OSTRMi_file.cpp	DestroyOutputStream	engine
 0X20D660	CbWrite__5OSTRMPvi	312	stream/__5OSTRMi_file.cpp	stream/__5OSTRMi_file.cpp	OSTRM::CbWrite	engine
 0X20D798	Flush__5OSTRM	224	stream/__5OSTRMi_file.cpp	stream/__5OSTRMi_file.cpp	Flush__5OSTRM	engine
 0X20D878	StaticInitSlotheaps_20d878	308	stream/__5OSTRMi_file.cpp	stream/__5OSTRMi_file.cpp	StaticInitSlotheaps_20d878	engine
@@ -5404,47 +5404,47 @@ address	name	size	file	whole_file	symbol	layer
 0X2128E8	Blot_Show	252	po-screen/Blot_Show.cpp			game
 0X2129E8	Blot_Hide	68	po-screen/Blot_Hide.cpp			game
 0X212A30	func_00212A30	32	po-screen/fun_00212a30.cpp			game
-0X212A50	SetTimerTimers__FP5TIMER6TIMERS	32	screen/SetTimerTimers__FP5TIMER6TIMERS.cpp			game
-0X212A70	SetBlotBlots	476	screen-font/SetBlotBlots.cpp			game
+0X212A50	SetWantedBlotState	32	screen/SetWantedBlotState.cpp			game
+0X212A70	SetBlotState	476	screen-font/SetBlotState.cpp			game
 0X212C50	UpdateBlotMovie	492	screen-font/UpdateBlotMovie.cpp			game
 0X212E40	SeekBlotLabel	308	screen-font/SeekBlotLabel.cpp			game
-0X212F80	func_00212F80	308	screen-font/fun_00212f80.cpp			game
-0X2130C0	BuildBlotDmaHeader	524	screen-font/BuildBlotDmaHeader.cpp			game
-0X2132D0	FDrawBlotMovie	48	screen-font/FDrawBlotMovie.cpp			game
+0X212F80	SeekBlotLabelTime	308	screen-font/SeekBlotLabelTime.cpp			game
+0X2130C0	AddBlotSetupPacket	524	screen-font/AddBlotSetupPacket.cpp			game
+0X2132D0	IsBlotMovieDrawn	48	screen-font/IsBlotMovieDrawn.cpp			game
 0X213300	DrawBlotMovie	1264	screen-font/DrawBlotMovie.cpp			game
-0X2137F0	FBlotObscured	60	screen-font/FBlotObscured.cpp			game
+0X2137F0	IsBlotCovered	60	screen-font/IsBlotCovered.cpp			game
 0X213830	PlayBlotLabel	100	screen-font/PlayBlotLabel.cpp			game
 0X213898	StopBlotLabel	140	screen-font/StopBlotLabel.cpp			game
-0X213928	func_00213928	220	screen-font/fun_00213928.cpp			game
-0X213A08	func_00213A08	248	screen-font/fun_00213a08.cpp			game
-0X213B00	func_00213B00	212	screen-font/fun_00213b00.cpp			game
-0X213BD8	func_00213BD8	144	screen-font/fun_00213bd8.cpp			game
-0X213C68	func_00213C68	108	screen-font/fun_00213c68.cpp			game
-0X213CD8	func_00213CD8	212	screen-font/fun_00213cd8.cpp			game
-0X213DB0	SwitchBlotLabel	112	screen-font/SwitchBlotLabel.cpp			game
-0X213E20	FGetSpriteSlotTransform	332	screen-font/FGetSpriteSlotTransform.cpp			game
-0X213F70	FStartSpriteLabelInstance	396	screen-font/FStartSpriteLabelInstance.cpp			game
-0X214100	FStartSpriteDepthInstance	432	screen-font/FStartSpriteDepthInstance.cpp			game
-0X2142B0	FSpriteHasLabel	80	screen-font/FSpriteHasLabel.cpp			game
+0X213928	StopBlotSpriteLabel	220	screen-font/StopBlotSpriteLabel.cpp			game
+0X213A08	ResetBlotSpriteAtDepth	248	screen-font/ResetBlotSpriteAtDepth.cpp			game
+0X213B00	PlayBlotSpriteLabel	212	screen-font/PlayBlotSpriteLabel.cpp			game
+0X213BD8	PlayBlotSpriteLabelAtDepth	144	screen-font/PlayBlotSpriteLabelAtDepth.cpp			game
+0X213C68	SetBlotTransform	108	screen-font/SetBlotTransform.cpp			game
+0X213CD8	SetBlotLabelTransform	212	screen-font/SetBlotLabelTransform.cpp			game
+0X213DB0	SwitchBlotSpriteLabel	112	screen-font/SwitchBlotSpriteLabel.cpp			game
+0X213E20	FindSpriteTransform	332	screen-font/FindSpriteTransform.cpp			game
+0X213F70	RestartSpriteOnLabel	396	screen-font/RestartSpriteOnLabel.cpp			game
+0X214100	RestartSpriteAtDepthOnLabel	432	screen-font/RestartSpriteAtDepthOnLabel.cpp			game
+0X2142B0	HasSpriteLabel	80	screen-font/HasSpriteLabel.cpp			game
 0X214300	SetBlotModal	152	screen-font/SetBlotModal.cpp			game
 0X214398	LoadMovieDictionary	200	screen-font/LoadMovieDictionary.cpp			game
 0X214460	LoadMovieSprites	1396	screen-font/LoadMovieSprites.cpp			game
 0X2149D8	LoadMovieCharacter	3044	screen-font/LoadMovieCharacter.cpp			game
-0X2155C0	func_002155C0	248	screen-font/fun_002155c0.cpp			game
-0X2156B8	InitDepthSlot	120	screen-font/InitDepthSlot.cpp			game
-0X215730	func_00215730	284	screen-font/fun_00215730.cpp			game
-0X215850	func_00215850	108	screen-font/fun_00215850.cpp			game
-0X2158C0	func_002158C0	156	screen-font/fun_002158c0.cpp			game
-0X215960	func_00215960	128	screen-font/fun_00215960.cpp			game
+0X2155C0	BuildBitmapTexturePacket	248	screen-font/BuildBitmapTexturePacket.cpp			game
+0X2156B8	ClearMovieSlot	120	screen-font/ClearMovieSlot.cpp			game
+0X215730	PlaceMovieCharacter	284	screen-font/PlaceMovieCharacter.cpp			game
+0X215850	UpdateMovieCharacter	108	screen-font/UpdateMovieCharacter.cpp			game
+0X2158C0	RemoveMovieCharacter	156	screen-font/RemoveMovieCharacter.cpp			game
+0X215960	QueueMovieCharacter	128	screen-font/QueueMovieCharacter.cpp			game
 0X2159E0	DrawMovieCharacter	108	screen-font/DrawMovieCharacter.cpp			game
-0X215A50	IglyphFromFontCh	108	screen-font/IglyphFromFontCh.cpp			game
-0X215AC0	func_00215AC0	232	screen-font/fun_00215ac0.cpp			game
-0X215BA8	func_00215BA8	252	screen-font/fun_00215ba8.cpp			game
-0X215CA8	CMovieText_Reset	88	screen-font/CMovieText_Reset.cpp			game
-0X215D00	CMovieText_SetBaseColor	64	screen-font/CMovieText_SetBaseColor.cpp			game
-0X215D40	CMovieText_ChNext	240	screen-font/CMovieText_ChNext.cpp			game
-0X215E30	CMovieText_Cch	80	screen-font/CMovieText_Cch.cpp			game
-0X215E80	CMovieText_Trim	84	font/CMovieText_Trim.cpp			game
+0X215A50	FindFontCharacter	108	screen-font/FindFontCharacter.cpp			game
+0X215AC0	InitMovieText	232	screen-font/InitMovieText.cpp			game
+0X215BA8	InitCharacterMovieText	252	screen-font/InitCharacterMovieText.cpp			game
+0X215CA8	RewindMovieText	88	screen-font/RewindMovieText.cpp			game
+0X215D00	SetMovieTextBaseColor	64	screen-font/SetMovieTextBaseColor.cpp			game
+0X215D40	ReadMovieTextChar	240	screen-font/ReadMovieTextChar.cpp			game
+0X215E30	CountMovieTextCharacters	80	screen-font/CountMovieTextCharacters.cpp			game
+0X215E80	TruncateMovieText	84	font/TruncateMovieText.cpp			game
 0X215ED8	CMovieText_Dx	100	font-break/CMovieText_Dx.cpp			game
 0X215F40	CMovieText_ClineWrap	404	font-break/CMovieText_ClineWrap.cpp			game
 0X2160D8	CMovieText_UpdateFont	236	font-break/CMovieText_UpdateFont.cpp			game
@@ -5520,15 +5520,15 @@ address	name	size	file	whole_file	symbol	layer
 0X21D638	CchParsePchzInt__FPcPi	120	text/CchParsePchzInt__FPcPi.cpp			game
 0X21D6B0	CchParsePchzTft__FPcP3TFTPPc	832	text/CchParsePchzTft__FPcP3TFTPPc.cpp			game
 0X21D9F0	WriteTftPchz__FP3TFTP5OSTRMPc	324	text/WriteTftPchz__FP3TFTP5OSTRMPc.cpp			game
-0X21DB38	FNegTftUl__FP3TFTP2UL	224	text/FNegTftUl__FP3TFTP2UL.cpp			game
-0X21DC18	UnRadixFromChConversion__Fc	84	text/UnRadixFromChConversion__Fc.cpp			game
+0X21DB38	ExtractIntegerSign	224	text/ExtractIntegerSign.cpp			game
+0X21DC18	GetConversionRadix	84	text/GetConversionRadix.cpp			game
 0X21DC70	CchAchFromUl__FPciUlUi	208	text/CchAchFromUl__FPciUlUi.cpp			game
-0X21DD40	WriteTftUl__FP3TFTP5OSTRMUl	772	text/WriteTftUl__FP3TFTP5OSTRMUl.cpp			game
-0X21E048	ExpFirstFromG__Fd	144	text/ExpFirstFromG__Fd.cpp			game
+0X21DD40	FormatIntegerArg	772	text/FormatIntegerArg.cpp			game
+0X21E048	GetDecimalExponent	144	text/GetDecimalExponent.cpp			game
 0X21E0D8	ChDigitFromG__Fdii	216	text/ChDigitFromG__Fdii.cpp			game
-0X21E1B0	CchAchFromDouble__FPciP3TFTd	776	text/CchAchFromDouble__FPciP3TFTd.cpp			game
-0X21E4B8	WriteTftDouble__FP3TFTP5OSTRMd	604	text/WriteTftDouble__FP3TFTP5OSTRMd.cpp			game
-0X21E718	WriteTft__FP3TFTP5OSTRMPPcPci	940	text/WriteTft_file.cpp	text/WriteTft_file.cpp	WriteTft__FP3TFTP5OSTRMPPcPci	game
+0X21E1B0	FormatFloatDigits	776	text/FormatFloatDigits.cpp			game
+0X21E4B8	FormatFloatArg	604	text/FormatFloatArg.cpp			game
+0X21E718	FormatConversionArg	940	text/WriteTft_file.cpp	text/WriteTft_file.cpp	FormatConversionArg	game
 0X21EAC8	CchOstrmPrintf__FP5OSTRMPcT1	240	text/WriteTft_file.cpp	text/WriteTft_file.cpp	CchOstrmPrintf	game
 0X21EBB8	vprintf	92	text/WriteTft_file.cpp	text/WriteTft_file.cpp	vprintf	game
 0X21EC18	printf	72	text/WriteTft_file.cpp	text/WriteTft_file.cpp	printf	game
@@ -5562,31 +5562,31 @@ address	name	size	file	whole_file	symbol	layer
 0X220D20	InitSharedSlotheaps_3_thunk	32	new_21f188/new_21f188_220498.cpp	new_21f188/new_21f188_220498.cpp	InitSharedSlotheaps_3_thunk	engine
 0X220D40	UpdateStepXfWorld__FP4STEP	148	step/UpdateStepXfWorld__FP4STEP.cpp			game
 0X220DD8	GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN	248	tn/GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN.cpp			game
-0X220ED0	InitTn__FP2TN	180	tn/InitTn__FP2TN.cpp			game
-0X220F88	RemoveTn	72	tn/RemoveTn.cpp			game
-0X220FD0	LoadTnFromBrx	336	tn/LoadTnFromBrx.cpp			game
-0X221120	func_00221120	32	tn/fun_00221120.cpp			game
+0X220ED0	InitCameraZone	180	tn/InitCameraZone.cpp			game
+0X220F88	UnregisterCameraZone	72	tn/UnregisterCameraZone.cpp			game
+0X220FD0	LoadCameraZone	336	tn/LoadCameraZone.cpp			game
+0X221120	GetCameraZoneRail	32	tn/GetCameraZoneRail.cpp			game
 0X221140	CloneTn	52	tn/CloneTn.c			game
 0X221178	SetTnTns__FP2TN3TNS	240	tn/SetTnTns__FP2TN3TNS.cpp			game
-0X221268	SetTnTnsOverride	44	tn/SetTnTnsOverride.cpp			game
-0X221298	UpdateTnCallback	240	tn/UpdateTnCallback.cpp			game
-0X221388	UpdateTn__FP2TNf	76	tn/UpdateTn__FP2TNf.cpp			game
+0X221268	SetCameraZoneForcedState	44	tn/SetCameraZoneForcedState.cpp			game
+0X221298	UpdateCameraZoneState	240	tn/UpdateCameraZoneState.cpp			game
+0X221388	UpdateCameraZone	76	tn/UpdateCameraZone.cpp			game
 0X2213D8	OnTnRemove	48	tn/OnTnRemove.c			game
-0X221408	CalculateTnCrv	436	tn/CalculateTnCrv.cpp			game
+0X221408	ComputeCameraZoneRailCoordinates	436	tn/ComputeCameraZoneRailCoordinates.cpp			game
 0X2215C0	CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1	596	tn/CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1.cpp			game
-0X221818	func_00221818	296	tn/fun_00221818.cpp			game
-0X221940	func_00221940	8	tn/fun_00221940.c			game
+0X221818	SelectCameraZoneStep	296	tn/SelectCameraZoneStep.cpp			game
+0X221940	ClearCameraZoneStep	8	tn/ClearCameraZoneStep.c			game
 0X221948	func_00221948	12	unsorted/fun_00221948.c			game
 0X221958	func_00221958	8	unsorted/fun_00221958.c			game
 0X221960	func_00221960	32	unsorted/fun_00221960.cpp			game
 0X221980	func_00221980	12	unsorted/fun_00221980.c			game
 0X221990	InitCptn	52	tn/InitCptn.c			game
-0X2219C8	bevy_camera_follow_new	76	tn/bevy_camera_follow_new.cpp			game
-0X221A18	ActivateCptn__FP4CPTNPv	676	tn/ActivateCptn__FP4CPTNPv.cpp			game
-0X221CC0	DeactivateCptn	36	tn/DeactivateCptn.cpp			game
-0X221CE8	UpdateCptnClosestPoint	236	tn/UpdateCptnClosestPoint.cpp			game
+0X2219C8	ResetFollowCameraController	76	tn/ResetFollowCameraController.cpp			game
+0X221A18	ActivateFollowCameraController	676	tn/ActivateFollowCameraController.cpp			game
+0X221CC0	DeactivateFollowCameraController	36	tn/DeactivateFollowCameraController.cpp			game
+0X221CE8	UpdateCameraZoneRailPosition	236	tn/UpdateCameraZoneRailPosition.cpp			game
 0X221DD8	UpdateCptn__FP4CPTNP6CPDEFIP3JOYf	6416	tn/UpdateCptn__FP4CPTNP6CPDEFIP3JOYf.cpp			game
-0X2236E8	UpdateCptnSquishCut	808	tn/UpdateCptnSquishCut.cpp			game
+0X2236E8	CheckFollowCameraTargetInSight	808	tn/CheckFollowCameraTargetInSight.cpp			game
 0X223A10	FtndCptnSquishConstraint	92	tn-screen/tn_screen_223a10.cpp	tn-screen/tn_screen_223a10.cpp	FtndCptnSquishConstraint	game
 0X223A70	FindCptnClearEyePosition	936	tn-screen/tn_screen_223a10.cpp	tn-screen/tn_screen_223a10.cpp	FindCptnClearEyePosition	game
 0X223E18	StaticInitSlotheaps_223e18	308	tn-screen/tn_screen_223a10.cpp	tn-screen/tn_screen_223a10.cpp	StaticInitSlotheaps_223e18	game
@@ -5641,10 +5641,10 @@ address	name	size	file	whole_file	symbol	layer
 0X226C58	Align__4VIFSi	80	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	Align__4VIFSi	platform
 0X226CA8	AddVifBaseOffset__4VIFSii	52	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	VIFS::AddVifBaseOffset	platform
 0X226CE0	AddVifMscal__4VIFSPv	48	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	VIFS::AddVifMscal	platform
-0X226D10	AddVifFlush__4VIFS	24	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	AddVifFlush__4VIFS	platform
-0X226D28	AddVifFlusha__4VIFS	24	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	AddVifFlusha__4VIFS	platform
+0X226D10	WriteVifFlush	24	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	WriteVifFlush	platform
+0X226D28	WriteVifFlushA	24	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	WriteVifFlushA	platform
 0X226D40	AddVifStcycl__4VIFSii	36	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	VIFS::AddVifStcycl	platform
-0X226D68	AddVifStrow__4VIFSP2QW	104	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	AddVifStrow__4VIFSP2QW	platform
+0X226D68	WriteVifStrow	104	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	WriteVifStrow	platform
 0X226DD0	AddVifStmask__4VIFSUi	56	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	VIFS::AddVifStmask	platform
 0X226E10	VIFS_AddUnpackCommand	120	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	VIFS_AddUnpackCommand	platform
 0X226E88	UnpackHelper__4VIFS3UPKiiPiPPUi	156	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	VIFS::UnpackHelper	platform
@@ -5652,7 +5652,7 @@ address	name	size	file	whole_file	symbol	layer
 0X226FD0	VIFS_AddVifUnpackFromStream	64	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	VIFS_AddVifUnpackFromStream	platform
 0X227010	AddVifUnpackRefs__4VIFS3UPKiPviPPPv	180	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	VIFS::AddVifUnpackRefs	platform
 0X2270C8	AddVifDirect__4VIFSiP2QWi	124	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	AddVifDirect__4VIFSiP2QWi	platform
-0X227148	AddVifDirectRefs__4VIFSiP2QWi	124	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	AddVifDirectRefs__4VIFSiP2QWi	platform
+0X227148	WriteVifDirectRef	124	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	WriteVifDirectRef	platform
 0X2271C8	AddVifGifs__4VIFSP4GIFS	48	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	VIFS::AddVifGifs	platform
 0X2271F8	StaticInitSlotheaps_2271f8	308	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	StaticInitSlotheaps_2271f8	engine
 0X227330	func_00227330	32	vifs/__4VIFS_file.cpp	vifs/__4VIFS_file.cpp	func_00227330	engine
@@ -5721,36 +5721,36 @@ address	name	size	file	whole_file	symbol	layer
 0X229D78	FPointInAloParts_thunk	28	break-mat/InitBrk_file.cpp	break-mat/InitBrk_file.cpp	FPointInAloParts_thunk	game
 0X229D98	func_00229D98	308	break-mat/InitBrk_file.cpp	break-mat/InitBrk_file.cpp	func_00229D98	game
 0X229ED0	func_00229ED0	32	break-mat/InitBrk_file.cpp	break-mat/InitBrk_file.cpp	func_00229ED0	game
-0X229EF0	func_00229EF0	148	so-wr/fun_00229ef0.cpp			game
-0X229F88	func_00229F88	216	so-wr/fun_00229f88.cpp			game
-0X22A060	func_0022A060	448	so-wr/fun_0022a060.cpp			game
-0X22A220	func_0022A220	1764	so-wr/fun_0022a220.cpp			game
-0X22A908	func_0022A908	1504	so-wr/so_wr_22a908.cpp	so-wr/so_wr_22a908.cpp	func_0022A908	game
+0X229EF0	InitBeacon	148	so-wr/InitBeacon.cpp			game
+0X229F88	PostLoadBeacon	216	so-wr/PostLoadBeacon.cpp			game
+0X22A060	UpdateBeacon	448	so-wr/UpdateBeacon.cpp			game
+0X22A220	UpdateBeaconHeight	1764	so-wr/UpdateBeaconHeight.cpp			game
+0X22A908	DrawBeacon	1504	so-wr/so_wr_22a908.cpp	so-wr/so_wr_22a908.cpp	DrawBeacon	game
 0X22AEE8	func_0022AEE8	308	so-wr/so_wr_22a908.cpp	so-wr/so_wr_22a908.cpp	func_0022AEE8	game
 0X22B020	func_0022B020	32	so-wr/so_wr_22a908.cpp	so-wr/so_wr_22a908.cpp	func_0022B020	game
 0X22B050	bevy_gfx_screen_22b050	60	so-wr/so_wr_22b040.cpp	so-wr/so_wr_22b040.cpp	InitWipe	game
 0X22B090	SetWipeWipes	260	so-wr/so_wr_22b040.cpp	so-wr/so_wr_22b040.cpp	SetWipeWipes	game
-0X22B198	bevy_gfx_screen_22b198	132	so-wr/so_wr_22b040.cpp	so-wr/so_wr_22b040.cpp	bevy_gfx_screen_22b198	game
+0X22B198	UpdateScreenWipe	132	so-wr/so_wr_22b040.cpp	so-wr/so_wr_22b040.cpp	UpdateScreenWipe	game
 0X22B220	ActivateWipe	508	so-wr/so_wr_22b040.cpp	so-wr/so_wr_22b040.cpp	ActivateWipe	game
 0X22B420	PostLoadWipe	108	so-wr/so_wr_22b040.cpp	so-wr/so_wr_22b040.cpp	PostLoadWipe	game
 0X22B490	RequestTransition	304	so-wr/so_wr_22b040.cpp	so-wr/so_wr_22b040.cpp	RequestTransition	game
 0X22B5C0	func_0022B5C0	320	so-wr/so_wr_22b040.cpp	so-wr/so_wr_22b040.cpp	func_0022B5C0	game
 0X22B700	func_0022B700	32	so-wr/so_wr_22b040.cpp	so-wr/so_wr_22b040.cpp	func_0022B700	game
-0X22B720	func_0022B720	124	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	func_0022B720	game
-0X22B7A0	func_0022B7A0	56	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	func_0022B7A0	game
+0X22B720	InitOscillator	124	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	InitOscillator	game
+0X22B7A0	AttachPartToOscillator	56	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	AttachPartToOscillator	game
 0X22B7D8	UpdateWrStateVectors__FP2WR	1572	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	UpdateWrStateVectors	game
 0X22BE08	UNoise__Fi	88	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	UNoise	game
 0X22BE60	UNoise__Ffff	220	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	UNoise	game
-0X22BF40	UBias__Fff	48	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	UBias__Fff	game
+0X22BF40	ApplyBiasCurve	48	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	ApplyBiasCurve	game
 0X22BF70	GFromOnz__FP3ONZ	180	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	GFromOnz	game
 0X22C028	UpdateWrMatrixes__FP2WR	900	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	UpdateWrMatrixes	game
-0X22C3B0	AddWrCircleWarp__FP2WR	128	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	AddWrCircleWarp__FP2WR	game
-0X22C430	AddWrBendWarp__FP2WR	112	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	AddWrBendWarp__FP2WR	game
+0X22C3B0	AddOscillatorWave	128	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	AddOscillatorWave	game
+0X22C430	AddOscillatorWobble	112	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	AddOscillatorWobble	game
 0X22C4A0	PwreGetWrCur__FP2WR4ENSK4WREK	52	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	PwreGetWrCur	game
-0X22C4D8	PwreGetWrCircle__FP2WR4ENSK	28	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	PwreGetWrCircle__FP2WR4ENSK	game
-0X22C4F8	PwreGetWrBend__FP2WR4ENSK	28	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	PwreGetWrBend__FP2WR4ENSK	game
-0X22C518	SetWrWavelength__FP2WRf	84	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	SetWrWavelength__FP2WRf	game
-0X22C570	GetWrWavelength__FP2WRPf	68	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	GetWrWavelength__FP2WRPf	game
+0X22C4D8	GetCurrentOscillatorWave	28	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	GetCurrentOscillatorWave	game
+0X22C4F8	GetCurrentOscillatorWobble	28	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	GetCurrentOscillatorWobble	game
+0X22C518	SetOscillatorWavelength	84	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	SetOscillatorWavelength	game
+0X22C570	GetOscillatorWavelength	68	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	GetOscillatorWavelength	game
 0X22C5B8	AddOnzOnze__FP3ONZffff	56	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	AddOnzOnze	game
 0X22C5F0	AddWrBendNoise	100	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	AddWrBendNoise	game
 0X22C658	AddWrSwivelNoise	100	so-wr/so_wr_22b720.cpp	so-wr/so_wr_22b720.cpp	AddWrSwivelNoise	game
@@ -6379,7 +6379,7 @@ address	name	size	file	whole_file	symbol	layer
 0X258480	VecCombo__FG8VU_FLOATG9VU_VECTORT0T1	32	suv/VecCombo__FG8VU_FLOATG9VU_VECTORT0T1.cpp			game
 0X2584A8	LoadEmitblipColorsFromBrx	240	new_2584a8/LoadEmitblipColorsFromBrx.cpp			game
 0X258598	LoadEmitterFromBrx	136	new_2584a8/LoadEmitterFromBrx.cpp			game
-0X258620	CloneEmitter__FP7EMITTERT0	52	emitter/CloneEmitter__FP7EMITTERT0.c			engine
+0X258620	CopyEffectSpawner	52	emitter/CopyEffectSpawner.c			engine
 0X258658	PemitbEnsureEmitter	124	new_258658/PemitbEnsureEmitter.cpp			engine
 0X2586D8	BindEmitter	444	new_258658/BindEmitter.cpp			engine
 0X258898	PemitblipEnsureEmitter	136	new_258658/PemitblipEnsureEmitter.cpp			engine

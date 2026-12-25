@@ -50,7 +50,7 @@ float SMaxCrv(CRV *);
 void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, void *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 void GetPathPosFromS(CRV *, QW *, QW *, float);
 int GoalFollowCrv_FAtEnd(GOALFOLLOWCRVSTEER *);
-void ClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
+void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 int func_001C0B50(PATHZONE *, QW, QW *);
 extern char B_003DD020[];
 extern float D_002BE630;
@@ -237,7 +237,7 @@ extern "C" void GoalFollowCrv_Steer(GOALFOLLOWCRVSTEER *self)
             QW deltaFlat = Flatten(delta);
             QW deltaAhead = Flatten(VectorSub(self->posGoal, posAhead));
             VECTORQW away;
-            ClosestPointOnSegment(g_2a2dd0, deltaFlat, deltaAhead, &away.q, 0, 0);
+            FindClosestPointOnSegment(g_2a2dd0, deltaFlat, deltaAhead, &away.q, 0, 0);
             float gap = NormalizeHolder(HolderOf(away.q), &away.q, g_2a2da0.m_q);
             gap = GMax(0.0f, gap - pentry->field_0x8 - plinkSelf->field_0x8);
             float share = pentry->field_0xC / (pentry->field_0xC + plinkSelf->field_0xC);

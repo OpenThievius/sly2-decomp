@@ -8,7 +8,7 @@ extern "C" {
 extern char D_002C0270[];
 void LoadStepFromBrx(MURRAY *, Bis *);
 void SetSoProperties(MURRAY *, int, void *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *func_001F4C58(MURRAY *, int, int);
 void InitIkLimb(IKLIMB *);
 }
@@ -19,14 +19,14 @@ extern "C" void LoadMurrayFromBrx(MURRAY *murray, Bis *bis)
     ALLOCREQ req;
     req.cb = 0xE0;
     req.cbAlign = 0x10;
-    murray->pikLimbA = (IKLIMB *)PvAllocSwClearImpl__Fi(&req);
+    murray->pikLimbA = (IKLIMB *)AllocateZeroedFrontMemory(&req);
     murray->pikLimbA->a = func_001F4C58(murray, 0x200, 6);
     murray->pikLimbA->b = func_001F4C58(murray, 0x201, 6);
     murray->pikLimbA->c = func_001F4C58(murray, 0x202, 1);
     InitIkLimb(murray->pikLimbA);
     req.cb = 0xE0;
     req.cbAlign = 0x10;
-    murray->pikLimbB = (IKLIMB *)PvAllocSwClearImpl__Fi(&req);
+    murray->pikLimbB = (IKLIMB *)AllocateZeroedFrontMemory(&req);
     murray->pikLimbB->a = func_001F4C58(murray, 0x203, 6);
     murray->pikLimbB->b = func_001F4C58(murray, 0x204, 6);
     murray->pikLimbB->c = func_001F4C58(murray, 0x205, 1);

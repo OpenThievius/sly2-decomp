@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "lo.h"
 #include "refsplice.h"
-extern "C" CRef *CRef_SetBool(CRef *, int);
+extern "C" CRef *SetScriptValueBool(CRef *, int);
 
 CRef func_00100A00(LO *object, int count, CRef *args)
 {

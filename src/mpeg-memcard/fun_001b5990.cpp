@@ -18,7 +18,7 @@ void SetJmpState(void *, int, int, int);
 void SetMurrayState(MURRAY *, int);
 void SetRunBlendU(void *, float);
 void SetStepRadTarget(MURRAY *, float);
-QW SetVectorCylind__FP6VECTORfff(float, float, float);
+QW ComputePolarOffset(float, float, float);
 void SolvePlainBlendWeights(MURRAY *, void *, int);
 void StartBinoc(void *, int, int, int);
 void StartMurrayAttackA(MURRAY *);
@@ -77,7 +77,7 @@ void func_001B5990(MURRAY *pmurray)
         func_002046F0(pmurray, pmurray->field_0x10DC);
         JOY *pjoy = pmurray->pjoy;
         float distance = LaneX(SqrtX(SquaredLengthXy(*(QW *)((char *)pmurray + 0x1720))));
-        QW goal = SetVectorCylind__FP6VECTORfff(pjoy->radStick + 3.1415927f,
+        QW goal = ComputePolarOffset(pjoy->radStick + 3.1415927f,
                                                 pjoy->uStick * distance * ((PASEGA *)pmurray->field_0x1030)->scale, 0.0f);
         pmurray->velGoal = goal;
         QW *rows = (QW *)&pmurray->matHeading;

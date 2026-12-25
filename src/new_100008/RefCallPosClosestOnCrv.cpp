@@ -3,13 +3,13 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" CRef *CRef_SetVector(CRef *, QW);
+extern "C" CRef *SetScriptValueVectorByValue(CRef *, QW);
 extern "C" QW PosClosestOnCrv(BASIC *, QW);
 extern "C" CRef RefCallPosClosestOnCrv(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {2};
     VECTOR pos;
     CRef ref = RefSetArgsFromSplice(1, args, aotyp, &pos);
-    CRef_SetVector(&ref, PosClosestOnCrv(object, *(QW *)&pos));
+    SetScriptValueVectorByValue(&ref, PosClosestOnCrv(object, *(QW *)&pos));
     return ref;
 }

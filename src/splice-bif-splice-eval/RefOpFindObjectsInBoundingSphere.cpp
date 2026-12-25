@@ -9,7 +9,7 @@ extern "C" {
 void IntersectSwBoundingSphere(SW *, QW, int, int, float, int *, int *);
 void ExtractUniqueSosFromGeoms(int, int, int *, int *);
 CRef RefFromAplo(int, int);
-CRef *CRef_CopyConstruct(CRef *, CRef *);
+CRef *CopyScriptValue(CRef *, CRef *);
 }
 extern "C" CRef *RefOpFindObjectsInBoundingSphere(CRef *pret, int carg, CRef *aref, CFrame *pframe)
 {
@@ -32,7 +32,7 @@ extern "C" CRef *RefOpFindObjectsInBoundingSphere(CRef *pret, int carg, CRef *ar
         CRef refList = RefFromAplo(cplo, aplo);
         refResult = refList;
     }
-    CRef_CopyConstruct(pret, &refResult);
+    CopyScriptValue(pret, &refResult);
     CStackFrame_Destructor(frame, 2);
     return pret;
 }

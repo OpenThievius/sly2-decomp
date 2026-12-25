@@ -5,7 +5,7 @@
 #include "swfind.h"
 
 extern "C" {
-void SetTimerTimers__FP5TIMER6TIMERS(LO *, s32); /* extern */
+void SetWantedBlotState(LO *, s32); /* extern */
 
 extern SW B_003DD490;
 
@@ -15,7 +15,7 @@ void func_001A3020(LO **pplo) {
     plo = PloFindSwObject_thunk(&B_003DD490, 0x405, 0x373, 0);
     *pplo = plo;
     if (plo != 0) {
-        SetTimerTimers__FP5TIMER6TIMERS(plo, 1);
+        SetWantedBlotState(plo, 1);
     }
 }
 }

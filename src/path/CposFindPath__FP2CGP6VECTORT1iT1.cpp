@@ -19,7 +19,7 @@ struct CBSP;
 extern "C" {
 CGT *PcgtPointInCgSafe(CG *, CGE *, QW, int);
 QW PosClosestOnCgt(CGT *, QW);
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 extern float D_002C0C04;
 extern QW g_2a2da0;
 }
@@ -30,7 +30,7 @@ static inline void *PvAllocStack(ALLOCREQ *preq, int cb)
 {
     preq->cb = cb;
     preq->cbAlign = 0x10;
-    return PvAllocStackImpl__Fi(preq);
+    return AllocateBackMemory(preq);
 }
 
 static inline int Min(int first, int second) { return first < second ? first : second; }

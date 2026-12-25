@@ -2,13 +2,15 @@
 #include "sly2.h"
 extern "C" void StopRootSprite(void*);
 extern "C" void SetBlotModal(BLOT*, int);
-extern "C" void StopBlotLabel(BLOT* pblot)
+
+// Stops the root sprite, leaves the modal list and forgets the label.
+extern "C" void StopBlotLabel(BLOT* blot)
 {
-    StopRootSprite((void *)pblot->asprite);
-    if (pblot->modal != 0)
-        SetBlotModal(pblot, -1);
-    pblot->Slot21(0);
-    pblot->HandleSpliceEvent(6, 0, 0, 0, 0);
-    pblot->labelTime = 0;
-    pblot->cur = -1;
+    StopRootSprite((void *)blot->asprite);
+    if (blot->modal != 0)
+        SetBlotModal(blot, -1);
+    blot->Slot21(0);
+    blot->HandleSpliceEvent(6, 0, 0, 0, 0);
+    blot->labelTime = 0;
+    blot->cur = -1;
 }

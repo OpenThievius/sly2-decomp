@@ -5,7 +5,7 @@
 
 extern "C" {
 float GRandInRange(float, float);
-RIP *PripNewRipg(SW *, int, RIPG *);
+RIP *CreateEffect(SW *, int, RIPG *);
 QW PosLoWorld(DPRIZE *);
 ROWS3 *PmatLoWorld(DPRIZE *);
 int NewEmitter(int);
@@ -28,7 +28,7 @@ void func_001C65F8(DPRIZECOIN *pcoin, int dprizes)
         pcoin->wait = GRandInRange(pcoin->waitMin, pcoin->waitMax);
         break;
     case 1: {
-        RIPHUDSPOT *prip = (RIPHUDSPOT *)PripNewRipg(&B_003DD490, 9, 0);
+        RIPHUDSPOT *prip = (RIPHUDSPOT *)CreateEffect(&B_003DD490, 9, 0);
         if (prip) {
             const RIPVTENTRY *pentry = &prip->pvtrip->slot1;
             prip->pdprizeTarget = pcoin;

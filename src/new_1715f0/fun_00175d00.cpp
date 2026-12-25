@@ -9,8 +9,8 @@
 struct HITOBJ { u8 unknown_0x0[0x14]; JT **pptarget; };
 struct HIT { u8 unknown_0x0[4]; HITOBJ *pobj; };
 extern "C" {
-void CalculateVectorPanTilt__FP6VECTORPfT1(QW, float *, float *);
-void DecomposeSphere(QW, float *, float *, float *);
+void GetVectorAngles(QW, float *, float *);
+void ConvertOffsetToSpherical(QW, float *, float *, float *);
 int FIsBasicDerivedFrom(void *, int);
 QW *PmatLoWorld(void *);
 QW PosLoWorld(void *);
@@ -66,13 +66,13 @@ extern "C" int func_00175D00(GOALNOTICE *pcheck)
     QW posTarget = PosLoWorld(pcheck->ptarget);
     QW delta = VectorSub(posTarget, posActor);
     float yawSo = RadYawSo(((STEPGUARD *)pcheck->pstep));
-    DecomposeSphere(delta, &yaw, &pitch, &dist);
+    ConvertOffsetToSpherical(delta, &yaw, &pitch, &dist);
     if (!FCheckLm(&((STEPGUARD *)pcheck->pstep)->lmDistance, dist))
         return 0;
     float yawDiff = RadNormalize(yaw - yawSo);
     if (!FCheckLm(&((STEPGUARD *)pcheck->pstep)->lmYaw, yawDiff))
         return 0;
-    CalculateVectorPanTilt__FP6VECTORPfT1(*PmatLoWorld(((STEPGUARD *)pcheck->pstep)), 0, &pan);
+    GetVectorAngles(*PmatLoWorld(((STEPGUARD *)pcheck->pstep)), 0, &pan);
     float pitchDiff = RadNormalize(pitch - pan);
     if (!FCheckLm(&((STEPGUARD *)pcheck->pstep)->lmPitch, pitchDiff))
         return 0;

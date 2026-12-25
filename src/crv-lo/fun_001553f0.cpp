@@ -3,7 +3,7 @@
 #include "goalpost.h"
 
 extern "C" {
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *request);
+void *AllocateZeroedFrontMemory(ALLOCREQ *request);
 void LoadStepFromBrx(STEPGUARD *pstep, s32 brxIndex);
 
 /* LoadGuardPosts */
@@ -13,7 +13,7 @@ void func_001553F0(STEPGUARDPOSTS *pguard, s32 brxIndex)
 
     request.cb = 0x480;
     request.cbAlign = 0x10;
-    pguard->apost = (POSTPAIR *)PvAllocSwClearImpl__Fi(&request);
+    pguard->apost = (POSTPAIR *)AllocateZeroedFrontMemory(&request);
     LoadStepFromBrx(pguard, brxIndex);
     pguard->tickPick = 0x7FFFFFFF;
 }

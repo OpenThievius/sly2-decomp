@@ -5,7 +5,7 @@
 struct BASIC;
 struct EXPL;
 struct AOT { int v[6]; };
-extern "C" void ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff(EXPL *, unsigned, int, QW, QW, float, float);
+extern "C" void SendTwoVectorMessage(EXPL *, unsigned, int, QW, QW, float, float);
 extern const AOT RO_002A3C38;
 
 CRef RefCallExplodeOvr(EXPL *expl, int count, CRef *args)
@@ -20,6 +20,6 @@ CRef RefCallExplodeOvr(EXPL *expl, int count, CRef *args)
     RefSetArgsFromSplice(6, args, &aotyp, &flags, &palo, &vec, &origin, &scale, &radius);
     CRef refResult;
     refResult.SetTag(TAGK_Void);
-    ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff(expl, flags, palo, *(QW *)&vec, *(QW *)&origin, scale, radius);
+    SendTwoVectorMessage(expl, flags, palo, *(QW *)&vec, *(QW *)&origin, scale, radius);
     return refResult;
 }

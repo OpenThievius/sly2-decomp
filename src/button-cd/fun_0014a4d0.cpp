@@ -36,9 +36,9 @@ int FIsBasicDerivedFrom(void *, int);
 void func_00208540(STEPGUARD *, LO *);
 int FStgSwitchDone(STGSWITCH *);
 int CploFindSwObjectsByClass(SW *, int, int, LO *, int, TARGET **);
-QW SetVectorSphere__FP6VECTORfff(float, float, float);
-QW SetVectorCylind__FP6VECTORfff(float, float, float);
-float RadBetweenVectors__FP6VECTORN20(QW, QW, QW *);
+QW ComputeDirectionFromAngles(float, float, float);
+QW ComputePolarOffset(float, float, float);
+float ComputeAngleBetweenVectors(QW, QW, QW *);
 float atan2f(float, float);
 extern SW B_003DD490;
 #ifdef __mips__
@@ -128,14 +128,14 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
                     if (!fFar) {
                         float radPan = GRandInRange(-3.1415927f, 3.1415927f);
                         float radTilt = GRandInRange(-3.1415927f, 3.1415927f);
-                        posTarget = Sum(posTarget.m_q, SetVectorSphere__FP6VECTORfff(radPan, radTilt, GRandInRange(0.0f, sRadius)));
+                        posTarget = Sum(posTarget.m_q, ComputeDirectionFromAngles(radPan, radTilt, GRandInRange(0.0f, sRadius)));
                         VectorHolder dposTarget = Difference(posTarget.m_q, posGuard.m_q);
                         int fCloser = LaneX(SqrtX(SquaredLengthXy(dposTarget.m_q))) < sFocus;
                         if (fCloser) {
                             posAim = posTarget.m_q;
                             goto aim;
                         }
-                        if (__builtin_fabsf(RadBetweenVectors__FP6VECTORN20(dpos, dposTarget.m_q, 0)) * 57.295776f > g_2bd47c) {
+                        if (__builtin_fabsf(ComputeAngleBetweenVectors(dpos, dposTarget.m_q, 0)) * 57.295776f > g_2bd47c) {
                             posAim = posTarget.m_q;
                             goto aim;
                         }
@@ -151,7 +151,7 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
             QW dposGuard = VectorSub(posGuard.m_q, posFocus.m_q);
             float rad = atan2f(LaneYInGeneralRegister(dposGuard), LaneX(dposGuard));
             QW pos = PosLoWorld(pfocus);
-            posAim = VectorAdd(pos, SetVectorCylind__FP6VECTORfff(GRandInRange(rad - 1.5707964f, rad + 1.5707964f), g_2bd470, g_2bd474));
+            posAim = VectorAdd(pos, ComputePolarOffset(GRandInRange(rad - 1.5707964f, rad + 1.5707964f), g_2bd470, g_2bd474));
         } else {
             posAim = ScaleAddX(posFocus.m_q, UnitHolder(HolderOf(velocity)).m_q, VectorHolderFromFloat(-g_2bd470).m_q);
         }

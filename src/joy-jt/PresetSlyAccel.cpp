@@ -18,9 +18,9 @@ void PresetJtAccelZap(void *);
 void PresetJtOrbitAccel(void *);
 QW func_00204E38(void *plo, ASEGA *pasega, float t);
 void AddSoAcceleration(SO *, QW);
-QW LimitVectorLength__FP6VECTORfT0(QW vector, float maximum);
+QW ClampVectorLength(QW vector, float maximum);
 MATRIX3Q *PmatLoWorld(LO *);
-float SProjectVector__FP6VECTORT0(QW vector, QW axis, QW *palong, QW *pacross);
+float SplitVectorAlongAxis(QW vector, QW axis, QW *palong, QW *pacross);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 extern float D_002BF288;
 extern float D_002BF28C;
@@ -88,7 +88,7 @@ void PresetSlyAccel(SLY *self)
         }
         QW difference = VectorSub(*(QW *)&velocityGoal, *(QW *)&velocity);
         QW accel = ScaleByReciprocalX(difference, VectorHolderFromMemory(g_2dded0.dt).m_q); // retail: lw rX,off(rX); qmtc2.ni rX
-        AddSoAcceleration(self, LimitVectorLength__FP6VECTORfT0(accel, D_002BF288));
+        AddSoAcceleration(self, ClampVectorLength(accel, D_002BF288));
         break;
     }
     case 24:
@@ -98,7 +98,7 @@ void PresetSlyAccel(SLY *self)
             QW velocity = self->GetVelocityVec();
             QW spin = self->Slot34();
             MATRIX3Q mat = *PmatLoWorld(self);
-            float speed = SProjectVector__FP6VECTORT0(velocity, mat.row[0], (QW *)&along, (QW *)&across);
+            float speed = SplitVectorAlongAxis(velocity, mat.row[0], (QW *)&along, (QW *)&across);
             *(QW *)&along = VectorScaleX(mat.row[0], VectorHolderFromFloat(speed - D_002BF290 * g_2dded0.dt).m_q);
             *(QW *)&across = VectorScaleX(*(QW *)&across, VectorHolderFromFloat(1.0f - D_002BF294 * g_2dded0.dt).m_q);
             MATRIX3Q turn;
@@ -106,7 +106,7 @@ void PresetSlyAccel(SLY *self)
             QW velocityGoal = TransformVector(VectorAdd(*(QW *)&along, *(QW *)&across), turn.row[0], turn.row[1], turn.row[2]);
             QW difference = VectorSub(velocityGoal, velocity);
             QW accel = Flatten(ScaleByReciprocalX(difference, VectorHolderFromMemory(g_2dded0.dt).m_q)); // retail: lw rX,off(rX); qmtc2.ni rX
-            AddSoAcceleration(self, LimitVectorLength__FP6VECTORfT0(accel, D_002BF28C));
+            AddSoAcceleration(self, ClampVectorLength(accel, D_002BF28C));
         }
         break;
     }

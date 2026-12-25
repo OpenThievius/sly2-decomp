@@ -147,7 +147,7 @@ extern "C" void bevy_jobs_162e38(JOBHUB *);
 
 extern "C" void bevy_player_p18_gadget_refill(void *, int);
 
-extern "C" void func_00187E78(void *);
+extern "C" void ResetPadStepRepeat(void *);
 
 extern "C" CRef func_001D8A38(const char *, int);
 
@@ -203,7 +203,7 @@ void SetHubState(HUB *hub, int state)
     }
     func_001F1448(hub->sm, hub, oid, 0, &hub->sma);
     StepHubState_1D7480(hub, 0);
-    func_00187E78(g_2dfbc0 & 2 ? &B_002DFC00 : &B_002E0D00);
+    ResetPadStepRepeat(g_2dfbc0 & 2 ? &B_002DFC00 : &B_002E0D00);
     hub->HandleSpliceEvent(5, 0, 0, 0, 0);
 }
 

@@ -11,7 +11,7 @@ int FAbsorbSoWkr(SO *pso, WKR *pwkr);
 void UpdateVehicleHpBlot(VEHICLE *pvehicle);
 void SetVehicleState(VEHICLE *pvehicle, int state);
 float GRandInRange(float gMin, float gMax);
-QW SetVectorCylind__FP6VECTORfff(float rad, float sXY, float sZ);
+QW ComputePolarOffset(float rad, float sXY, float sZ);
 QW PosLoWorld(LO *plo);
 extern QW g_2a2dc0; /* the up axis */
 extern QW g_2a2da0; /* the x axis */
@@ -68,7 +68,7 @@ extern "C" int FAbsorbVehicleWkr(VEHICLE *pvehicle, WKR *pwkr)
         float rad = GRandInRange(-3.1415927f, 3.1415927f);
         float sXY = GRandInRange(D_002C21D0.gMin, D_002C21D0.gMax);
         float sZ = GRandInRange(D_002C21D8.gMin, D_002C21D8.gMax);
-        dvelLinear.m_q = SetVectorCylind__FP6VECTORfff(rad, sXY, sZ);
+        dvelLinear.m_q = ComputePolarOffset(rad, sXY, sZ);
         VU_SCALE spin;
         spin.q = VectorFromFloat(GRandInRange(D_002C21E0.gMin, D_002C21E0.gMax));
         dvelAngular.m_q = VectorOfLength(spin.q, CrossProduct(g_2a2dc0, dvelLinear.m_q), g_2a2da0);

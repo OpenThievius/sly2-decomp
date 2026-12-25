@@ -2,7 +2,7 @@ struct CREF_124F00 { int tagk; int n; };
 extern "C" {
 CREF_124F00 *RefOpHitTestObjectsImpl(CREF_124F00 *, int, int, int, int);
 int __as__4CRefRC4CRef(CREF_124F00 *, CREF_124F00 *);
-CREF_124F00 *CRef_CopyConstruct(CREF_124F00 *, CREF_124F00 *);
+CREF_124F00 *CopyScriptValue(CREF_124F00 *, CREF_124F00 *);
 void CRef_Destruct(CREF_124F00 *);
 }
 extern "C" CREF_124F00 *RefOpHitTestObjects(CREF_124F00 *pref, int carg, int aref, int pframe)
@@ -13,7 +13,7 @@ extern "C" CREF_124F00 *RefOpHitTestObjects(CREF_124F00 *pref, int carg, int are
     RefOpHitTestObjectsImpl(&temp, 0x7B, carg, aref, pframe);
     __as__4CRefRC4CRef(&result, &temp);
     CRef_Destruct(&temp);
-    CRef_CopyConstruct(pref, &result);
+    CopyScriptValue(pref, &result);
     CRef_Destruct(&result);
     return pref;
 }

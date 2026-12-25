@@ -4,7 +4,7 @@
 
 A port compiles `include/` and `src/` for a host that is not the PS2: no `__mips__`, 64-bit pointers. This checks that without building anything
 (`clang -fsyntax-only`, first error only) and reports what stops it. Report only: nothing here changes what the PS2 build compiles
-(docs/PORTING.md, ROADMAP item 7; the porting team's request of 2026-11-29).
+(docs/PORTING.md; the porting team's request of 2026-11-29).
 
   --headers   every include/*.h on its own (`#include "x.h"` alone), so a header that does not include what it uses is found. A header in
               HEADERS_NOT_HOST is expected to fail (a C view of a C++ header, a file of MIPS inline assembly) and is not counted.

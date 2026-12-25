@@ -17,7 +17,7 @@ void func_0017D8A8(GOALGOTO *);
 void func_002562A8(GOALTARGET *);
 QW PosLoWorld(void *);
 QW func_001C1EC0(void *, QW);
-void ClosestPointOnSegment(QW, QW, QW, VECTOR *, float *, float *);
+void FindClosestPointOnSegment(QW, QW, QW, VECTOR *, float *, float *);
 int FFindPathzoneCrv(PATHZONE *, QW, QW, CRV *);
 void MeasureCrv(CRV *);
 }
@@ -54,7 +54,7 @@ extern "C" void GoalGoto_Replan(GOALGOTO *goal)
             QW posEnd = func_001C1EC0(&link->atarget[1], posGuard);
             VECTOR posClosest;
             float u;
-            ClosestPointOnSegment(posGuard, posStart, posEnd, &posClosest, &u, 0);
+            FindClosestPointOnSegment(posGuard, posStart, posEnd, &posClosest, &u, 0);
             if (FNearSegment(posGuard, posClosest, u))
                 state = 3;
         }

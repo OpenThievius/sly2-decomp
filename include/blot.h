@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* BLOT, a sprite object of the menus and the job screens (a blot: SetBlotBlots, UpdateBlotMovie, LoadBlotFromBrx): an LO with a
+/* BLOT, a sprite object of the menus and the job screens (a blot: SetBlotState, UpdateBlotMovie, LoadBlotFromBrx): an LO with a
    movie or a streamed record, the label ids it plays (0x70 to 0x78) and a list of up to ten label ids at 0xCC. The two classes
    below (JOBBLOT, RESTARTBLOT) are the blots of the job list and of the restart prompt; their own fields start at 0x110.
    A field is here when two of the functions of the 0x211148 module agree on it or the function is one of the blot's own virtuals
@@ -23,9 +23,9 @@ struct BLOT : LO {
     virtual void Hide();                /* 50: JobBlot_Update (when every task is complete), bevy_jobs_restart_current; PauseMenu_Update hides a page's blot */
     /* 0x50 */ s32 field_0x50;          /* LoadBlotFromBrx: LoadMovieDictionary writes it */
     /* 0x54 */ MOVIECHAR *achar;        /* character dictionary, written by LoadMovieDictionary */
-    /* 0x58 */ s32 blots;               /* SetBlotBlots' state: LoadBlotFromBrx sets 0 (streamed) or 1 (movie); Blot_Show, bevy_jobs_restart_current test 2 */
+    /* 0x58 */ s32 blots;               /* SetBlotState' state: LoadBlotFromBrx sets 0 (streamed) or 1 (movie); Blot_Show, bevy_jobs_restart_current test 2 */
     /* 0x5C */ f32 time;                /* bevy_jobs_restart_current: the prompt waits 0.5 s after it */
-    /* 0x60 */ s32 tagState;           /* reader: SetBlotBlots (the blot's own state setter) stores B_002BE538's tag */
+    /* 0x60 */ s32 tagState;           /* reader: SetBlotState (the blot's own state setter) stores B_002BE538's tag */
     /* 0x64 */ s32 field_0x64;          /* readers: func_001DD780 (the menu's blot is ready when it and blots are 2), MemcardMenu_Update (MENUOBJECT) */
     /* 0x68 */ f32 tLast;              /* readers: UpdateBlotMovie compares it with the clock's time, SetTimerTimers writes g_2ddf0c */
     u8 unknown_0x6C[0x1];
@@ -35,9 +35,9 @@ struct BLOT : LO {
     /* 0x74 */ s32 labelAppear;         /* the same (0x30F) */
     /* 0x78 */ s32 labelDisappear;      /* the same (0x311) */
     /* 0x7C */ s32 cur;                 /* Blot_Construct, LoadBlotFromBrx set -1 */
-    /* 0x80 */ u16 csprite;             /* readers: SeekBlotLabel, func_00212F80, func_00213CD8 (the count of the sprites asprite points at) */
+    /* 0x80 */ u16 csprite;             /* readers: SeekBlotLabel, SeekBlotLabelTime, SetBlotLabelTransform (the count of the sprites asprite points at) */
     u8 unknown_0x82[0x2];
-    /* 0x84 */ sptr asprite;            /* Blot_Show passes it to FSpriteHasLabel */
+    /* 0x84 */ sptr asprite;            /* Blot_Show passes it to HasSpriteLabel */
     /* 0x88 */ f32 labelTime;           /* readers: UpdateBlotMovie adds the frame time while a label plays, StopBlotLabel clears it */
     /* 0x8C */ s32 field_0x8C;         /* reader: ShowCountdownBlot clears it (it calls this blot's Select(-1) next) */
     /* 0x90 */ f32 dwell;               /* LoadBlotFromBrx reads it from the stream */
@@ -45,11 +45,11 @@ struct BLOT : LO {
     /* 0x98 */ s32 width;               /* the same */
     /* 0x9C */ f32 field_0x9C;          /* PostBlotLoad: 2048 minus half the height scaled to 640 */
     /* 0xA0 */ f32 field_0xA0;          /* PostBlotLoad: 2048 minus half the width scaled by 0.4545 */
-    /* 0xA4 */ s32 order;              /* reader: FBlotObscured (a blot is obscured by one with a larger value), func_00215BA8 copies it;
+    /* 0xA4 */ s32 order;              /* reader: IsBlotCovered (a blot is obscured by one with a larger value), InitCharacterMovieText copies it;
                                           func_00217298 shifts it left by 18 into a DMA record's depth */
     /* 0xA8 */ s32 field_0xA8;          /* PostBlotLoad sets -1 */
     /* 0xAC */ s32 modal;               /* readers: PlayBlotLabel, StopBlotLabel (SetBlotModal when set) */
-    /* 0xB0 */ s32 fSlowsClock;         /* reader: SetBlotBlots slows the game clock while the blot is active; func_001DD690, JobMenu_PostLoad, MemcardMenu_PostLoad set it to 1 on the menu's blot */
+    /* 0xB0 */ s32 fSlowsClock;         /* reader: SetBlotState slows the game clock while the blot is active; func_001DD690, JobMenu_PostLoad, MemcardMenu_PostLoad set it to 1 on the menu's blot */
     u8 unknown_0xB4[0x8];
     /* 0xBC */ s32 field_0xBC;          /* LoadBlotFromBrx reads it from the stream; PostBlotLoad finds the world's font when it is set */
     /* 0xC0 */ BLOTSTREAM *pstream;     /* LoadBlotFromBrx: the streamed record */
@@ -57,7 +57,7 @@ struct BLOT : LO {
     /* 0xC8 */ BLOT *pblotSelf;         /* PostBlotLoad */
     /* 0xCC */ s32 alabel[10];          /* SetBlotLabelList copies up to ten ids in, SetBlotLabelListFromRef fills it; Blot_Construct sets -1 */
     u8 unknown_0xF4[0x4];
-    /* 0xF8 */ s32 field_0xF8;          /* reader: ReleaseBlotMovie (SetBlotBlots' state 0) clears it */
+    /* 0xF8 */ s32 field_0xF8;          /* reader: ReleaseBlotMovie (SetBlotState' state 0) clears it */
     /* 0xFC */ SL sl;                   /* Blot_Construct: InitSl(.., 0x68) */
     u8 unknown_0x108[0x8];
 };

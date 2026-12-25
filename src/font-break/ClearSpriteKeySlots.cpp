@@ -1,8 +1,8 @@
 #include "sly2.h"
 #include "fbsprite.h"
 extern "C" {
-void func_002158C0(MOVIECHAR *, SLOT *);
-void InitDepthSlot(SLOT *);
+void RemoveMovieCharacter(MOVIECHAR *, SLOT *);
+void ClearMovieSlot(SLOT *);
 void ClearSpriteKeySlots(SPRITELABEL *plabel, int ikey, int iinst)
 {
     SPRITEKEY *pkey = &plabel->akey[ikey];
@@ -10,9 +10,9 @@ void ClearSpriteKeySlots(SPRITELABEL *plabel, int ikey, int iinst)
     for (int iclear = 0; iclear < pkey->cclear; iclear++) {
         SLOT *pslot = &aslot[pkey->aclear[iclear]];
         if (pslot->pchar != 0)
-            func_002158C0(pslot->pchar, pslot);
+            RemoveMovieCharacter(pslot->pchar, pslot);
         else
-            InitDepthSlot(pslot);
+            ClearMovieSlot(pslot);
     }
 }
 }

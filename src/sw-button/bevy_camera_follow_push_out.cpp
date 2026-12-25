@@ -7,7 +7,7 @@
 #include "vu0inline.h"
 union BOXES { QW q[2]; float f[8]; };
 extern "C" {
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 void UpdateSwAaox__FP2SW(SW *);
 void func_00133E30(SW *);
 void bevy_camera_follow_push_out(SW *psw, QW posA, QW posB, int (*pfn)(void *, void *), void *pvArg, int *pcount, GEOM ***plist)
@@ -23,7 +23,7 @@ void bevy_camera_follow_push_out(SW *psw, QW posA, QW posB, int (*pfn)(void *, v
     int align = 0x10;
     req.cb = 0x400;
     preq->cbAlign = align;
-    GEOM **list = (GEOM **)PvAllocStackImpl__Fi(preq);
+    GEOM **list = (GEOM **)AllocateBackMemory(preq);
     func_00133E30(psw);
     UpdateSwAaox__FP2SW(psw);
     for (OXA *poxa = (OXA *)psw->dlOxaWorld.head; poxa; poxa = (OXA *)poxa->dleWorld.next) {

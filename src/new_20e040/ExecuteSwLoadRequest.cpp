@@ -18,21 +18,21 @@ struct SCREENWIPE;
 struct STREAM { u8 unknown_0x0[0x70]; };
 #else
 #include "bislayout.h" /* host: the stream is the real class (vptr first, pointer-wide fields), never a flat retail-size view */
-typedef CBinaryFileStream STREAM;
+typedef BufferedFileStream STREAM;
 #endif
 extern "C" {
-void FlushFrames__Fi(int);
-void func_001C2A78(int);
-void func_001C2BA8(int);
-void *CBinaryInputStream_ConstructFromBuffer(STREAM *, int, void *, int);
-int CBinaryFileStream_FOpenLocation(STREAM *, CFileLocation *);
-void CBinaryFileStream_Destructor(STREAM *, int);
-void CBinaryFileStream_Pump(STREAM *);
-void CBinaryFileStream_Close(STREAM *);
-void func_001179D8(STREAM *, int, int);
+void DrainRenderFrames(int);
+void SetFrameBufferMode(int);
+void LeaveFrameBufferMode(int);
+void *BufferedStream_ConstructFromBuffer(STREAM *, int, void *, int);
+int BufferedFileStream_FOpenLocation(STREAM *, CFileLocation *);
+void BufferedFileStream_Destructor(STREAM *, int);
+void BufferedFileStream_Pump(STREAM *);
+void BufferedFileStream_Close(STREAM *);
+void EnableBufferedStreamUnpacking(STREAM *, int, int);
 void ShutdownSwForLoad(SW *);
 void InitClock(CLOCK *);
-void AddGrfusr__Fi(int);
+void SetPadSelectFlags(int);
 void *memset(void *, int, unsigned int);
 void *Sw_Construct(void *);
 int FPlayQueuedMovies(void *);
@@ -51,7 +51,7 @@ void *PloFindSwObject_thunk(void *, int, int, void *);
 int FIsBasicDerivedFrom(void *, int);
 int GetPoVjoyMode(PO *);
 int IEpisodeCurrent();
-void SetBlotBlots(BLOT *, int);
+void SetBlotState(BLOT *, int);
 void UpdateCmLast(CM *);
 void SetResetFlag__FP2CM(CM *);
 void bevy_camera_follow_activity(ACT *, int, void *);
@@ -105,7 +105,7 @@ void ExecuteSwLoadRequest(SW *psw)
 {
     if (psw->fLoadPending == 0)
         return;
-    FlushFrames__Fi(1);
+    DrainRenderFrames(1);
     LOADREQ loadreq = psw->loadreq;
     psw->fLoadPending = 0;
     float tCountdown;
@@ -116,7 +116,7 @@ void ExecuteSwLoadRequest(SW *psw)
     }
     char frame[0x10];
     CStackFrame_Construct(frame);
-    func_001C2A78(2);
+    SetFrameBufferMode(2);
     FILELOCATION location;
     int fFile = !FNoFile(&loadreq.level);
     if (fFile && !SetLocation(&location, (loadreq.level.field_0x0 ^ loadreq.level.field_0x34) + 0xCA0,
@@ -128,17 +128,17 @@ void ExecuteSwLoadRequest(SW *psw)
     LEVELID *plevelNew = &loadreq.level;
     int fNewLevel = !SameLevel(plevelNew, plevelCur);
     STREAM stream;
-    CBinaryInputStream_ConstructFromBuffer(&stream, 0xD8000, B_002F7980, 0);
-    if (fFile && !CBinaryFileStream_FOpenLocation(&stream, &location)) {
-        CBinaryFileStream_Destructor(&stream, 2);
+    BufferedStream_ConstructFromBuffer(&stream, 0xD8000, B_002F7980, 0);
+    if (fFile && !BufferedFileStream_FOpenLocation(&stream, &location)) {
+        BufferedFileStream_Destructor(&stream, 2);
         CStackFrame_Destructor(frame, 2);
         return;
     }
-    func_001179D8(&stream, 0x4000, 0x70000000);
-    CBinaryFileStream_Pump(&stream);
+    EnableBufferedStreamUnpacking(&stream, 0x4000, 0x70000000);
+    BufferedFileStream_Pump(&stream);
     ShutdownSwForLoad(psw);
     InitClock(&g_2dded0);
-    AddGrfusr__Fi(8);
+    SetPadSelectFlags(8);
     memset(&B_003DD490, 0, sizeof(SW));
     memset(&B_003DD490, 0, sizeof(SW));
     Sw_Construct(&B_003DD490);
@@ -150,7 +150,7 @@ void ExecuteSwLoadRequest(SW *psw)
     AllocSwBuffers(psw);
     if (fFile) {
         LoadSwFromBrx(psw, &stream);
-        CBinaryFileStream_Close(&stream);
+        BufferedFileStream_Close(&stream);
     }
     func_0020E740(psw);
     if (tCountdown > 0.0f)
@@ -195,16 +195,16 @@ void ExecuteSwLoadRequest(SW *psw)
         if (ppoFocus && FIsBasicDerivedFrom(ppoFocus, 0x34)) {
             BLOT *pblot = ((JT *)ppoFocus)->pblotBinocA;
             if (pblot && pblot->blots == 0)
-                SetBlotBlots(pblot, 1);
+                SetBlotState(pblot, 1);
         }
     }
     UpdateCmLast(&B_002DDF40);
     SetResetFlag__FP2CM(&B_002DDF40);
     bevy_camera_follow_activity(&B_002DEB30, 5, 0);
-    func_001C2BA8(2);
+    LeaveFrameBufferMode(2);
     PostLoadWipe(&B_00443740);
     if (!fFile)
         RunNextBootQueueEntry(&B_002E1E88);
-    CBinaryFileStream_Destructor(&stream, 2);
+    BufferedFileStream_Destructor(&stream, 2);
     CStackFrame_Destructor(frame, 2);
 }

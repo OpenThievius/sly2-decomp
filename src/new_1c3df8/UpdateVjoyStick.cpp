@@ -3,7 +3,7 @@
 struct VJOY;
 extern "C" float atan2f(float, float);
 extern "C" float RadNormalize__Ff(float);
-extern "C" void CalculateSinCos__FfPfT1(float, float *, float *);
+extern "C" void ComputeSinCos(float, float *, float *);
 static inline float GMax(float a, float b) { return a < b ? b : a; }
 extern "C" void UpdateVjoyStick(float radPan, VJOY *pvjoy, float *px, float *py, float *prad, float *ps, float *psHold)
 {
@@ -16,7 +16,7 @@ extern "C" void UpdateVjoyStick(float radPan, VJOY *pvjoy, float *px, float *py,
     float hold = GMax(*psHold - 0.2f, 0.0f);
     *psHold = hold;
     if (*ps < hold || *ps == 0.0f) {
-        CalculateSinCos__FfPfT1((*prad - radPan) + 1.5707964f, &gSin, &gCos);
+        ComputeSinCos((*prad - radPan) + 1.5707964f, &gSin, &gCos);
         float held = *psHold;
         *ps = held;
         *px = held * gCos;

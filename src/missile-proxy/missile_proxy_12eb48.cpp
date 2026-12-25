@@ -41,7 +41,7 @@ struct PROXY : XFM {
     /* 0xF4 */ SLOT *aslot;
 };
 
-extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 
@@ -55,10 +55,10 @@ extern "C" void func_0012EB78(PROXY *pproxy, void *pbis)
     ALLOCREQ *preq = &allocreq;
     preq->cb = 0xA0;
     preq->cbAlign = 0x10;
-    pproxy->asnd = (SND *)PvAllocStackClearImpl__Fi(preq);
+    pproxy->asnd = (SND *)AllocateZeroedBackMemory(preq);
     preq->cb = 0x80;
     preq->cbAlign = 0x10;
-    pproxy->aslot = (SLOT *)PvAllocStackClearImpl__Fi(preq);
+    pproxy->aslot = (SLOT *)AllocateZeroedBackMemory(preq);
     LoadXfmFromBrx(pproxy, pbis);
     preq->cb = pproxy->csnd * 0x14;
     preq->cbAlign = 0x10;
@@ -71,7 +71,7 @@ extern "C" void func_0012EB78(PROXY *pproxy, void *pbis)
 
 extern "C" void PostLoLoad(PROXY *);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" int func_001FE990(void *, int);
 
@@ -85,7 +85,7 @@ extern "C" void CloneProxy__FP5PROXYT0(PROXY *pproxy, PROXY *pproxySource)
     ALLOCREQ allocreq;
     allocreq.cb = pproxy->csnd << 2;
     allocreq.cbAlign = 0x10;
-    pproxy->aref = (void **)PvAllocSwClearImpl__Fi(&allocreq);
+    pproxy->aref = (void **)AllocateZeroedFrontMemory(&allocreq);
     STREAMAMB *pmgr = B_003DD040.pambC;
     if (pmgr != 0) {
         for (int islot = 0; islot < pproxy->cslot; islot++) {

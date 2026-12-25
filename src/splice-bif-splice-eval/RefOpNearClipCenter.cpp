@@ -4,7 +4,7 @@
 #include "cm.h"
 #include "cref.h"
 
-extern "C" CRef *CRef_ConstructVectorValue(CRef *, QW);
+extern "C" CRef *ConstructScriptValueVectorByValue(CRef *, QW);
 
 static inline QW TransformPosition(const MATRIX4 *pmat, QW pos)
 {
@@ -16,6 +16,6 @@ extern "C" CRef *RefOpNearClipCenter(CRef *prefReturn)
 {
     VECTOR posLocal; /* retail stores the camera-space point and never reads it back */
     *(QW *)&posLocal = VectorFromFloats3(B_002DDF40.sNearClip, 0.0f, 0.0f);
-    CRef_ConstructVectorValue(prefReturn, TransformPosition(&B_002DDF40.mat, *(QW *)&posLocal));
+    ConstructScriptValueVectorByValue(prefReturn, TransformPosition(&B_002DDF40.mat, *(QW *)&posLocal));
     return prefReturn;
 }

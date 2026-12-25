@@ -16,7 +16,7 @@
 
 union VU_LANES { QW q; VECTOR v; };
 extern "C" {
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 PO *PpoSwFocusBase(SW *);
 PATHZONE *PpathzoneFindPos(QW, int);
 int FFindPathzoneClosestPoint(PATHZONE *, QW, QW *, int);
@@ -25,7 +25,7 @@ QW PosLoWorld(LO *);
 int FFilterDprizeObjects(void *, GEOM *);
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(void *, GEOM *), void *, int *, GEOM ***);
 float GRandInRange(float, float);
-QW SetVectorCylind__FP6VECTORfff(float, float, float);
+QW ComputePolarOffset(float, float, float);
 float DtSolveJumpLaunch(QW, QW, float, float, float, float);
 float RadNormalize__Ff(float);
 extern SW B_003DD490;
@@ -62,7 +62,7 @@ static inline void *PvAllocStack(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocStackImpl__Fi(&req);
+    return AllocateBackMemory(&req);
 }
 
 static inline float GLimitLm(LM *plm, float g)
@@ -162,7 +162,7 @@ extern "C" void CpdprizeAttractSwDprizes(SW *psw, int cid, QW pos, SO *psoSource
     for (int itry = 0; itry < 50 && ipdprize < cpdprize; itry++) {
         float reach = GLimitLm(&D_FLT_002C0EB0, GEvaluateClq(&D_FLT_002C0EA0, itry * 0.02f));
         QW posCenter = posZone.q;
-        QW posNear = VectorAdd(posCenter, SetVectorCylind__FP6VECTORfff(rad, radius, 0.0f));
+        QW posNear = VectorAdd(posCenter, ComputePolarOffset(rad, radius, 0.0f));
         QW delta = VectorSub(posNear, posStart.q);
         QW flat = VectorSub(delta, VectorScaleX(g_2a2dc0, DotProduct(delta, g_2a2dc0)));
         QW posFar = MoveAlong(posNear, flat, g_2a2da0, reach);

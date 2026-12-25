@@ -2,7 +2,7 @@
 #include "alloc.h"
 #include "stackframe.h"
 struct TASK { u8 unknown_0x0[0x54]; int state; u8 unknown_0x58[0x48]; int dependents; };
-extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 #include "sw.h"
 extern "C" SW B_003DD490;
@@ -18,7 +18,7 @@ extern "C" int NPercentComplete(void *pgame)
     int align = 0x10;
     preq->cb = B_003DD490.ctask << 2;
     preq->cbAlign = align;
-    TASK **tasks = (TASK **)PvAllocStackClearImpl__Fi(preq);
+    TASK **tasks = (TASK **)AllocateZeroedBackMemory(preq);
     int found = CploFindSwObjectsByClass(&B_003DD490, 5, 0x85, 0, B_003DD490.ctask, tasks);
     for (int i = 0; i < found; i++) {
         TASK *task = tasks[i];

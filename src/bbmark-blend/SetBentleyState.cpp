@@ -9,7 +9,7 @@ extern "C" {
 extern QW g_2a2dd0;
 void SetXfKind(void *, XF *, int);
 void ScheduleJtGlance(void *);
-void ExplodeExpl(void *);
+void SendEmptyMessage(void *);
 void SetJmpBodyState(void *, int, int);
 void SetAttachSubstate(void *, int);
 void SetJtZapState(void *, int);
@@ -71,7 +71,7 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
             }
             if (pexpl != 0) {
                 pexpl->Add();
-                ExplodeExpl(pexpl);
+                SendEmptyMessage(pexpl);
                 pexpl->Remove();
             }
         }

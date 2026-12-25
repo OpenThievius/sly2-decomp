@@ -59,8 +59,8 @@ struct CStackFrame {
 extern "C" {
 LO *PloNew(int, ALO *, int, int);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
-void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
+void *AllocateZeroedBackMemory(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 void BindAsegChn(ASEG *, ALO *, ASEGCHN *, SO **, XF **);
 QW GetXfDofValue(XF *, const MATRIX4 *);
@@ -87,7 +87,7 @@ static inline void *PvAllocSwClear(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocSwClearImpl__Fi(&req);
+    return AllocateZeroedFrontMemory(&req);
 }
 
 static inline void *PvAllocStackClear(int cb)
@@ -95,7 +95,7 @@ static inline void *PvAllocStackClear(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocStackClearImpl__Fi(&req);
+    return AllocateZeroedBackMemory(&req);
 }
 
 static inline void *PvAllocSwCopy(int cb, void *pv)

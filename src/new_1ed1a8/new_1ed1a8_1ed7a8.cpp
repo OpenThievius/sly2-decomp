@@ -16,23 +16,23 @@
 extern SW B_003DD490;
 #endif
 
-struct CBinaryInputStream;
+struct BufferedStream;
 
 
 extern CLASSINFO D_002BAAE8[];
 
-unsigned short U16Read__18CBinaryInputStream(CBinaryInputStream *);
+unsigned short ReadBufferedU16(BufferedStream *);
 
-extern "C" void CBinaryInputStream_Read_thunk(CBinaryInputStream *, int, void *);
+extern "C" void ReadBufferedStreamBytes(BufferedStream *, int, void *);
 
-SAA *func_001ED7A8(SAA *owner, CBinaryInputStream *stream)
+SAA *func_001ED7A8(SAA *owner, BufferedStream *stream)
 {
-    int index = (int)U16Read__18CBinaryInputStream(stream);
+    int index = (int)ReadBufferedU16(stream);
     if (index == -1) return 0;
     SAA *node = (SAA *)D_002BAAE8[index].pfnCreate();
     node->owner = owner;
     char block[0x20];
-    CBinaryInputStream_Read_thunk(stream, 0x20, block);
+    ReadBufferedStreamBytes(stream, 0x20, block);
     node->LoadFromRecord(block);
     return node;
 }
@@ -634,7 +634,7 @@ extern float g_2dded0_1EE6D8;
 
 extern "C" float RadNormalize__Ff_1EE6D8(float);
 
-extern "C" void CalculateSinCos__FfPfT1_1EE6D8(float, float *, float *);
+extern "C" void ComputeSinCos_1EE6D8(float, float *, float *);
 
 extern "C" void SetSaiDuDv_1EE6D8(float, float, SAA *);
 
@@ -644,7 +644,7 @@ extern "C" void UpdateCircler__FP7CIRCLERf(CIRCLER *pcircler, float dt)
         return;
     float rad = RadNormalize__Ff_1EE6D8(g_2dded0_1EE6D8 * pcircler->sw);
     float sc[2];
-    CalculateSinCos__FfPfT1_1EE6D8(rad, &sc[0], &sc[1]);
+    ComputeSinCos_1EE6D8(rad, &sc[0], &sc[1]);
     float du = sc[0] * pcircler->sRadius + pcircler->du;
     float dv = sc[1] * pcircler->sRadius + pcircler->dv;
     sc[0] = du; sc[1] = dv;

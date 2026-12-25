@@ -21,7 +21,7 @@ void FindCrvClosestPointFromS(CRV *, QW, float, CONSTR *, QW *, QW *, float *, f
 float SMaxCrv(CRV *);
 float GetSuck(DIFFICULTY *);
 int CploFindSwObjectsByClass(SW *, int, int, int, int, SO **);
-QW LimitVectorLength__FP6VECTORfT0(QW, float);
+QW ClampVectorLength(QW, float);
 float atan2f(float, float);
 float RadNormalize__Ff(float);
 extern DIFFICULTY B_002DE578;
@@ -166,7 +166,7 @@ extern "C" void Chaser_Update(CHASER *pchaser)
                 velocity = ScaleAddX(velocity, away.q, VectorHolderFromFloat(weight).m_q);
             }
         }
-        pchaser->vecVelocity = LimitVectorLength__FP6VECTORfT0(velocity, speed);
+        pchaser->vecVelocity = ClampVectorLength(velocity, speed);
         pchaser->radYaw = atan2f(direction.f[1], direction.f[0]);
         break;
     }

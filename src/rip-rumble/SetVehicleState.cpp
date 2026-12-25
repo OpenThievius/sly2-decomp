@@ -8,7 +8,7 @@ struct VEHICLEAUDIOVIEW {
     void *pamb; int sfxid;
 };
 extern "C" {
-void func_00213B00(BLOT *, int);
+void PlayBlotSpriteLabel(BLOT *, int);
 void UpdateVehicleHpBlot(VEHICLE *);
 void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, VEHICLE *);
@@ -31,7 +31,7 @@ void SetVehicleState(VEHICLE *veh, int state)
         if (veh->pblot != 0) {
             BLOT *blot = veh->pblot;
             blot->Select(-1);
-            func_00213B00(veh->pblot, 0x34F);
+            PlayBlotSpriteLabel(veh->pblot, 0x34F);
             UpdateVehicleHpBlot(veh);
         }
         if (audio->sfxid != -1) {

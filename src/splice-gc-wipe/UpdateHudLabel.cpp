@@ -3,7 +3,7 @@
 #include "sly2.h"
 extern "C" {
 void SetHudLabelState(HUDLABEL *, int);
-int FDrawBlotMovie(BLOT *);
+int IsBlotMovieDrawn(BLOT *);
 int FBlotLabelPlaying(BLOT *, int);
 }
 void UpdateHudLabel(HUDLABEL *phudlabel)
@@ -32,7 +32,7 @@ void UpdateHudLabel(HUDLABEL *phudlabel)
         if (phudlabel->tHold > 0.0f) {
             if (phudlabel->pblot == 0)
                 return;
-            if (FDrawBlotMovie(phudlabel->pblot) != 0)
+            if (IsBlotMovieDrawn(phudlabel->pblot) != 0)
                 return;
             phudlabel->tState = phudlabel->tState + g_2dded0.dt;
         }

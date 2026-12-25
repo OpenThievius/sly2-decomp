@@ -1,61 +1,79 @@
 #include "blot.h"
-struct CLK { u8 unknown_0x0[0x3C]; float t; };
+#include "clock.h"
+
+// BLOT::blots
+enum BlotState {
+    BLOT_STATE_RELEASED,
+    BLOT_STATE_HIDDEN,
+    BLOT_STATE_VISIBLE,
+    BLOT_STATE_APPEARING,
+    BLOT_STATE_DISAPPEARING
+};
+
+// BLOT::field_0x64, the state asked for
+enum WantedBlotState {
+    WANTED_BLOT_HIDDEN = 1,
+    WANTED_BLOT_VISIBLE = 2
+};
+
 extern "C" {
 void UpdateLo(BLOT *);
 int FBlotLabelPlaying(BLOT *, int);
-void SetTimerTimers__FP5TIMER6TIMERS(BLOT *, int);
-void SetBlotBlots(BLOT *, int);
+void SetWantedBlotState(BLOT *, int);
+void SetBlotState(BLOT *, int);
 void UpdateRootSprite(void *, float);
-extern CLK g_2dded0;
-extern float g_2ddf10;
+extern float g_2ddf10; // the real frame's length
 }
+
+// Moves the blot toward the state asked for, through its appear and disappear labels when it has them; one that has shown
+// its label, or shown long enough, asks to be hidden.
 void UpdateBlotMovie(BLOT *blot)
 {
     UpdateLo(blot);
-    int blots = blot->blots;
-    if (blots == 1) {
-        if (blot->field_0x64 == 2)
-            blots = (blot->labelAppear == -1) ? 2 : 3;
-    } else if (blot->tLast != g_2dded0.t) {
-        switch (blots) {
-        case 2:
+    int state = blot->blots;
+    if (state == BLOT_STATE_HIDDEN) {
+        if (blot->field_0x64 == WANTED_BLOT_VISIBLE)
+            state = (blot->labelAppear == -1) ? BLOT_STATE_VISIBLE : BLOT_STATE_APPEARING;
+    } else if (blot->tLast != g_2dded0.tReal) {
+        switch (state) {
+        case BLOT_STATE_VISIBLE:
             if (!FBlotLabelPlaying(blot, blot->cur))
-                SetTimerTimers__FP5TIMER6TIMERS(blot, 1);
+                SetWantedBlotState(blot, WANTED_BLOT_HIDDEN);
             {
-                float visible = *(float *)&blot->field_0x8C;
-                if (0.0f < visible && visible < g_2dded0.t - blot->time)
-                    SetTimerTimers__FP5TIMER6TIMERS(blot, 1);
+                float visibleTime = *(float *)&blot->field_0x8C;
+                if (0.0f < visibleTime && visibleTime < g_2dded0.tReal - blot->time)
+                    SetWantedBlotState(blot, WANTED_BLOT_HIDDEN);
             }
-            if (blot->field_0x64 == 1)
-                blots = (blot->labelDisappear == -1) ? 1 : 4;
+            if (blot->field_0x64 == WANTED_BLOT_HIDDEN)
+                state = (blot->labelDisappear == -1) ? BLOT_STATE_HIDDEN : BLOT_STATE_DISAPPEARING;
             break;
-        case 3:
+        case BLOT_STATE_APPEARING:
             if (!FBlotLabelPlaying(blot, blot->labelAppear)) {
                 switch (blot->field_0x64) {
-                case 1:
-                    blots = (blot->labelDisappear == -1) ? 1 : 4;
+                case WANTED_BLOT_HIDDEN:
+                    state = (blot->labelDisappear == -1) ? BLOT_STATE_HIDDEN : BLOT_STATE_DISAPPEARING;
                     break;
-                case 2:
-                    blots = 2;
+                case WANTED_BLOT_VISIBLE:
+                    state = BLOT_STATE_VISIBLE;
                     break;
                 }
             }
             break;
-        case 4:
+        case BLOT_STATE_DISAPPEARING:
             if (!FBlotLabelPlaying(blot, blot->labelDisappear)) {
                 switch (blot->field_0x64) {
-                case 1:
-                    blots = 1;
+                case WANTED_BLOT_HIDDEN:
+                    state = BLOT_STATE_HIDDEN;
                     break;
-                case 2:
-                    blots = (blot->labelAppear == -1) ? 2 : 3;
+                case WANTED_BLOT_VISIBLE:
+                    state = (blot->labelAppear == -1) ? BLOT_STATE_VISIBLE : BLOT_STATE_APPEARING;
                     break;
                 }
             }
             break;
         }
     }
-    SetBlotBlots(blot, blots);
+    SetBlotState(blot, state);
     if (blot->cur != -1) {
         blot->labelTime = blot->labelTime + g_2ddf10;
         UpdateRootSprite((void *)blot->asprite, g_2ddf10);

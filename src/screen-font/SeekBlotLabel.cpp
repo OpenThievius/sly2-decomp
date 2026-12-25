@@ -3,22 +3,25 @@
 extern "C" void func_00217FB8(void *);
 extern "C" void SeekSpriteInstanceFraction(void *, float, int, int);
 
-extern "C" void SeekBlotLabel(float u, BLOT *blot, int label)
+#define ROOT_SPRITE_LABEL 0x314 // the label that stands for the blot's root sprite
+
+// Moves the newest playing instance of the sprite that has the label to a fraction of its length.
+extern "C" void SeekBlotLabel(float fraction, BLOT *blot, int label)
 {
-    if (label == 0x314) {
+    if (label == ROOT_SPRITE_LABEL) {
         func_00217FB8((BLOTSPRITE *)blot->asprite);
         return;
     }
-    for (int i = 0; i < blot->csprite; i++) {
-        BLOTSPRITE *sprite = &((BLOTSPRITE *)blot->asprite)[i];
-        for (int j = 0; j < sprite->clabel; j++) {
-            int last = -1;
-            BLOTSPRITELABEL *plabel = &sprite->alabel[j];
-            if (label == plabel->id) {
-                for (int k = 0; k < sprite->cinstance; k++) {
-                    if (sprite->ainstance[k].state != -1) last = k;
+    for (int spriteIndex = 0; spriteIndex < blot->csprite; spriteIndex++) {
+        BLOTSPRITE *sprite = &((BLOTSPRITE *)blot->asprite)[spriteIndex];
+        for (int labelIndex = 0; labelIndex < sprite->clabel; labelIndex++) {
+            int lastPlaying = -1;
+            BLOTSPRITELABEL *spriteLabel = &sprite->alabel[labelIndex];
+            if (label == spriteLabel->id) {
+                for (int instanceIndex = 0; instanceIndex < sprite->cinstance; instanceIndex++) {
+                    if (sprite->ainstance[instanceIndex].state != -1) lastPlaying = instanceIndex;
                 }
-                if (last >= 0) SeekSpriteInstanceFraction(sprite, u, last, 0);
+                if (lastPlaying >= 0) SeekSpriteInstanceFraction(sprite, fraction, lastPlaying, 0);
             }
         }
     }

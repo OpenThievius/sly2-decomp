@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The blip classes (BLIPG: a group of radar markers, 0x460 bytes, derived from LO: its vtable at 0x2CB5D8 holds LO's slots, PblipgNew
+/* The blip classes (BLIPG: a group of radar markers, 0x460 bytes, derived from LO: its vtable at 0x2CB5D8 holds LO's slots, AcquireParticleSystem
    calls slots 7, 11 and 15; BLIP: one marker, 0x10C0 bytes, the slot size of SW::slotheapBlip). Only the words matched functions read. C++ */
 #ifndef SLY2_BLIP_H
 #define SLY2_BLIP_H
@@ -26,7 +26,7 @@ struct BLIPG : LO {
     u8 unknown_0x15C[4];
     /* 0x160 */ s32 mode;       /* PblipNew: a blip of a group in mode 2 gets sprite data */
     u8 unknown_0x164[0xC];
-    /* 0x170 */ EMITDV emitdv;  /* ProjectBlipgTransformAccel passes it to CalculateEmitdvMatrix */
+    /* 0x170 */ EMITDV emitdv;  /* ProjectBlipgTransformAccel passes it to BuildVelocityStepMatrix */
     /* 0x1A0 */ s32 cqwTexture; /* PropagateBlipgShader: the quadwords of the texture packets, a power of two up to 16; reader: PropagateBlipgShader (a BLIPG method, guess) */
     u8 unknown_0x1A4[0xC];
     /* 0x1B0 */ QW aqw[0x20];   /* PropagateBlipgShader fills one 16-byte packet per shader frame (duplicated up to cqwTexture) */
@@ -40,7 +40,7 @@ struct BLIPG : LO {
     /* 0x43C */ s32 blipok;     /* ProjectBlipgTransformAccel passes the group permission to its worker */
     /* 0x440 */ f32 field_0x440; /* SetBlipgEmitb copies the payload for kind 1, or 1.0 otherwise. */
     /* 0x444 */ s32 cblipe;     /* ProjectBlipgTransformAccel decrements it by the number of removed particles */
-    /* 0x448 */ DL dlBlips;     /* InitBlipg: InitDl with ibDle 0x1090; PblipNew appends, RemoveBlip, OnBlipgRemove */
+    /* 0x448 */ DL dlBlips;     /* InitParticleSystem: InitDl with ibDle 0x1090; PblipNew appends, RemoveBlip, OnBlipgRemove */
     /* 0x454 */ DLE dle;        /* the entry in the frame's list of groups (B_002DEAF0, InitDl with ibDle 0x454) */
     u8 unknown_0x45C[0x4];
     virtual void Slot49(); /* 49: implementation at 0x22D750, signature unknown */

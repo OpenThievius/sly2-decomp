@@ -19,7 +19,7 @@ float SMaxCrv(CRV *);
 void GetPathPosFromS(CRV *, QW *, QW *, float);
 QW PosLoWorld(void *);
 QW ConvertXfPos(XF *, XF *, QW);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void CloneGeom(GEOMSHAPE *, MATRIX4 *, GEOMSHAPE *);
 void *memset(void *, int, unsigned);
 extern SW B_003DD490;
@@ -216,7 +216,7 @@ extern "C" void BuildLaserBeams(LASER *plaser)
         ALLOCREQ req;
         plaser->cgeom = 1;
         req.cb = sizeof(GEOM);
-        GEOM *pgeom = (GEOM *)PvAllocSwClearImpl__Fi(Aligned(&req));
+        GEOM *pgeom = (GEOM *)AllocateZeroedFrontMemory(Aligned(&req));
         plaser->ageom = pgeom;
         pgeom->pxf = plaser->pxfRoot;
         pgeom->pso = plaser;
@@ -224,7 +224,7 @@ extern "C" void BuildLaserBeams(LASER *plaser)
         pgeom->grf |= 0x8000L << 33;
         pgeom->shapeLocal.cpos = 2;
         req.cb = 2 * sizeof(QW);
-        pgeom->shapeLocal.apos = (QW *)PvAllocSwClearImpl__Fi(Aligned(&req));
+        pgeom->shapeLocal.apos = (QW *)AllocateZeroedFrontMemory(Aligned(&req));
         CloneGeom(&pgeom->shapeLocal, 0, &pgeom->shapeWorld);
         pgeom->shapeWorld.apos[0] = posMin;
         pgeom->shapeWorld.apos[1] = posMax;

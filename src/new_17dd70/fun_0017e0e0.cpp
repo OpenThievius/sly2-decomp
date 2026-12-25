@@ -14,7 +14,7 @@ extern "C" {
 QW PosLoWorld(void *);
 float atan2f(float, float);
 QW func_001C1EC0(GOALTARGET *, QW);
-QW SetVectorCylind__FP6VECTORfff(float, float, float);
+QW ComputePolarOffset(float, float, float);
 int func_001C0B50(PATHZONE *, QW, QW *);
 void func_002562A8(GOALTARGET *);
 void SetGoalTarget(GOAL *, GOALTARGET *);
@@ -44,7 +44,7 @@ extern "C" void func_0017E0E0(GOALFLEE *pgoal)
     float dBest = 0.0f;
     for (unsigned int i = 0; i < 16; i++) {
         QW posProbe;
-        posProbe = VectorAdd(posSelf, SetVectorCylind__FP6VECTORfff(rad + D_002BE770[i], g_2be76c, 0.0f));
+        posProbe = VectorAdd(posSelf, ComputePolarOffset(rad + D_002BE770[i], g_2be76c, 0.0f));
         if (func_001C0B50(ppathzone, posProbe, (QW *)&posResult)) {
             float d = LaneX(SqrtX(SquaredLengthXy(VectorSub(*(QW *)&posResult, posThreat))));
             if (dBest < d) {

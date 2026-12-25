@@ -3,7 +3,7 @@
 #include "alloc.h"
 extern "C" {
 EMITB *PemitbEnsureEmitter(EMITTER *, int);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 void func_001C4848(SW *psw, EMITTER *pemitter) {
     unsigned count = psw->cemitter;
@@ -15,7 +15,7 @@ void func_001C4848(SW *psw, EMITTER *pemitter) {
             ALLOCREQ request;
             request.cb = 0x14;
             request.cbAlign = 0x10;
-            pemitb->pinfo = (EMITBINFO *)PvAllocSwClearImpl__Fi(&request);
+            pemitb->pinfo = (EMITBINFO *)AllocateZeroedFrontMemory(&request);
         }
     }
 }

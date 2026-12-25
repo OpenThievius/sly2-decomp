@@ -36,9 +36,9 @@ extern "C" QW FindCmClosestClearPos(int, SOBSP **, QW, float);
 /* duMin sits between the points and the two results: the order of the argument loads here shows it (0x14EA08 compiles the same either way) */
 extern "C" int FFindCmClearInterval(int, SOBSP **, QW, QW, float, float *, float *);
 
-extern "C" void DecomposeCylind(QW, float *, float *, float *);
+extern "C" void ConvertOffsetToCylindrical(QW, float *, float *, float *);
 
-extern "C" QW SetVectorCylind__FP6VECTORfff(float, float, float);
+extern "C" QW ComputePolarOffset(float, float, float);
 
 extern "C" QW SquishCmEye(CM *, int, SOBSP **, void *, float, float, QW, QW);
 
@@ -75,11 +75,11 @@ extern "C" void FindCptnClearEyePosition(CPTNVIEW *pcptn, QW posCenter, QW posEy
         float radTheta;
         float radPhi;
         float sRadius;
-        DecomposeCylind(VectorSub(posEye, posCenter), &radTheta, &radPhi, &sRadius);
+        ConvertOffsetToCylindrical(VectorSub(posEye, posCenter), &radTheta, &radPhi, &sRadius);
         float gBest = 3.402823466e38f;
         float dTheta = 0.0f;
         do {
-            *(QW *)&offset = SetVectorCylind__FP6VECTORfff(radTheta + dTheta, radPhi, sRadius);
+            *(QW *)&offset = ComputePolarOffset(radTheta + dTheta, radPhi, sRadius);
             *(QW *)&posTry = VectorAdd(posCenter, *(QW *)&offset);
             FFindCmClearInterval(cpso, apso, *(QW *)&posClear, *(QW *)&posTry, 0.0f, &uFrom, &uTo);
             float g = (1.25f - uTo) * (__builtin_fabsf(dTheta) + 0.47123894f);

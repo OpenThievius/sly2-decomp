@@ -9,9 +9,9 @@
 
 struct DL;
 
-extern "C" void *PvAllocStackImpl__Fi_11A550(void *);
+extern "C" void *AllocateBackMemory_11A550(void *);
 
-extern "C" void *PvAllocStackClearImpl__Fi_11A550(void *);
+extern "C" void *AllocateZeroedBackMemory_11A550(void *);
 
 extern "C" void InitDl__FP2DLi_11A550(DL *, int);
 
@@ -58,7 +58,7 @@ extern "C" DZG *func_0011A550(DZG *pdzg, int cdzMax)
     pdzg->cdz = 0;
     req[0] = cdzMax * 0x28;
     req[1] = 0x10;
-    pdzg->adz = (DZ *)PvAllocStackClearImpl__Fi_11A550(req);
+    pdzg->adz = (DZ *)AllocateZeroedBackMemory_11A550(req);
     memset(&pdzg->dlPos, 0, 0xC);
     memset(&pdzg->dlZero, 0, 0xC);
     memset(&pdzg->dlMax, 0, 0xC);
@@ -70,17 +70,17 @@ extern "C" DZG *func_0011A550(DZG *pdzg, int cdzMax)
     int cbMatrix = cdzMax * cdzMax * 4;
     req[0] = cbMatrix;
     req[1] = 0x10;
-    pdzg->aagPos = (f32 *)PvAllocStackImpl__Fi_11A550(req);
+    pdzg->aagPos = (f32 *)AllocateBackMemory_11A550(req);
     req[0] = cbMatrix;
     req[1] = 0x10;
-    pdzg->aagPosCrout = (f32 *)PvAllocStackImpl__Fi_11A550(req);
+    pdzg->aagPosCrout = (f32 *)AllocateBackMemory_11A550(req);
     int cbVector = cdzMax << 2;
     req[0] = cbVector;
     req[1] = 0x10;
-    pdzg->asdv = (f32 *)PvAllocStackImpl__Fi_11A550(req);
+    pdzg->asdv = (f32 *)AllocateBackMemory_11A550(req);
     req[0] = cbVector;
     req[1] = 0x10;
-    pdzg->adsfPos = (f32 *)PvAllocStackImpl__Fi_11A550(req);
+    pdzg->adsfPos = (f32 *)AllocateBackMemory_11A550(req);
     return pdzg;
 }
 
@@ -289,7 +289,7 @@ struct ALLOC { int cb; int align; };
 
 extern "C" void *func_0011A550_11AD30(void *, int);
 
-extern "C" void *PvAllocStackImpl__Fi_11AD30(void *);
+extern "C" void *AllocateBackMemory_11AD30(void *);
 
 extern "C" void CopyAb__FPvT0Ui_11AD30(void *, const float *, unsigned int);
 
@@ -302,7 +302,7 @@ static inline void *PvAllocStack(int cb)
     ALLOC req;
     req.cb = cb;
     req.align = 0x10;
-    return PvAllocStackImpl__Fi_11AD30(&req);
+    return AllocateBackMemory_11AD30(&req);
 }
 
 void SolveInequalities(int c, const float *aag, const float *ag, float *agSoln, float sfMax)

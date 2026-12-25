@@ -11,8 +11,8 @@ extern "C" {
 int FGadgetAcquired(int);
 int FIsBasicDerivedFrom(int, int);
 void SeekBlotLabel(float, BLOT *, int);
-void func_00213928(BLOT *, int);
-void func_00213B00(BLOT *, int);
+void StopBlotSpriteLabel(BLOT *, int);
+void PlayBlotSpriteLabel(BLOT *, int);
 }
 extern "C" void SetMeterState(Meter *self, unsigned state)
 {
@@ -30,7 +30,7 @@ extern "C" void SetMeterState(Meter *self, unsigned state)
         int count = 0;
         GADGETMENUENTRY *entries = 0;
         self->blot->Select(self->arg3C);
-        func_00213B00(self->blot, 0x34F);
+        PlayBlotSpriteLabel(self->blot, 0x34F);
         SeekBlotLabel(1.0f - self->low, self->blot, 0x34F);
         if (FIsBasicDerivedFrom(self->actor, 0x35)) { count = 0x12; entries = D_002C2DE8; }
         else if (FIsBasicDerivedFrom(self->actor, 0x37)) { count = 9; entries = D_002C3028; }
@@ -45,10 +45,10 @@ extern "C" void SetMeterState(Meter *self, unsigned state)
             }
         }
         if (found) {
-            func_00213B00(self->blot, 0x350);
+            PlayBlotSpriteLabel(self->blot, 0x350);
             SeekBlotLabel(1.0f - self->high, self->blot, 0x350);
         } else {
-            func_00213928(self->blot, 0x350);
+            StopBlotSpriteLabel(self->blot, 0x350);
         }
         break;
     }

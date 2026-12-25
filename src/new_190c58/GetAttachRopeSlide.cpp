@@ -17,7 +17,7 @@ void EvaluateCrvFromU(CRV *pcrv, f32 u, QW *ppos, QW *ptangent);
 f32 SFromCrvU(CRV *pcrv, f32 u);
 f32 SMaxCrv(CRV *pcrv);
 f32 GSmooth__FfffP3SMPPf(f32 value, f32 goal, f32 dt, SMP *psmp, f32 *pdvalue);
-QW SetVectorCylind__FP6VECTORfff(f32 rad, f32 radius, f32 z);
+QW ComputePolarOffset(f32 rad, f32 radius, f32 z);
 
 /* v over its length, or `fallback` when it is shorter than 0.0001 */
 static inline QW NormalizeOr(QW v, QW fallback)
@@ -44,7 +44,7 @@ void GetAttachRopeSlide(ATTACH *pattach, CRV *pcrv, QW *ppos, QW *pvelocity, f32
     EvaluateCrvFromU(pcrv, u, &pos.qw, &tangent.qw);
     tangent.qw = NormalizeOr(VectorSub(tangent.qw, VectorScaleX(g_2a2dc0, DotProduct(tangent.qw, g_2a2dc0))), g_2a2dd0);
     union { QW qw; VECTOR vec; } stick;
-    stick.qw = SetVectorCylind__FP6VECTORfff(pattach->pjt->pjoy->radStick, pattach->field_0x2A0 * pjoy->uStick, 0.0f);
+    stick.qw = ComputePolarOffset(pattach->pjt->pjoy->radStick, pattach->field_0x2A0 * pjoy->uStick, 0.0f);
     f32 speed = LaneX(DotProduct(stick.qw, tangent.qw));
     f32 s = SFromCrvU(pcrv, u);
     SMP smp;

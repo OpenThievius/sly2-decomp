@@ -62,12 +62,12 @@ extern "C" WARP *func_002280D0(SW *)
     return pwarpFound;
 }
 
-extern "C" void LoadXfmFromBrx(LO *plo, CBinaryInputStream *pbis);
+extern "C" void LoadXfmFromBrx(LO *plo, BufferedStream *pbis);
 
-void func_00228140(LO *plo, CBinaryInputStream *pbis)
+void func_00228140(LO *plo, BufferedStream *pbis)
 {
     LoadXfmFromBrx(plo, pbis);
-    pbis->Unknown1();
+    pbis->SkipBlock();
 }
 
 extern "C" PO *PpoSwFocusBase(SW *psw);
@@ -112,10 +112,10 @@ static inline void *PvAllocSwCopy(s32 cb, void *source) {
     return PvAllocSwCopyImpl__FiPv(&request, source);
 }
 
-extern "C" void func_00228250(CBinaryInputStream *pbis, sptr *pdesc)
+extern "C" void func_00228250(BufferedStream *pbis, sptr *pdesc)
 {
     WARPDESC desc;
-    CBinaryInputStream_Read_thunk(pbis, 0x40, &desc);
+    ReadBufferedStreamBytes(pbis, 0x40, &desc);
     if (desc.field_0x4 != desc.field_0x3C) {
         *pdesc = (sptr)PvAllocSwCopy(0x40, &desc);
         return;
@@ -123,17 +123,17 @@ extern "C" void func_00228250(CBinaryInputStream *pbis, sptr *pdesc)
     *pdesc = 0;
 }
 
-extern "C" void LoadVolumeFromBrx(LO *plo, CBinaryInputStream *pbis);
+extern "C" void LoadVolumeFromBrx(LO *plo, BufferedStream *pbis);
 
-extern "C" void func_00228250(CBinaryInputStream *pbis, sptr *pdesc);
+extern "C" void func_00228250(BufferedStream *pbis, sptr *pdesc);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
-extern "C" void LoadWarpFromBrx(WARP *pwarp, CBinaryInputStream *pbis)
+extern "C" void LoadWarpFromBrx(WARP *pwarp, BufferedStream *pbis)
 {
     LoadVolumeFromBrx(pwarp, pbis);
     func_00228250(pbis, &pwarp->desc);
-    int cdesc = pbis->U8Read();
+    int cdesc = pbis->ReadU8();
     ALLOCREQ allocreq;
     allocreq.cb = cdesc << 2;
     allocreq.cbAlign = 0x10;
@@ -273,10 +273,10 @@ extern "C" void UpdateWarp(WARP *pwarp)
     }
 }
 
-void func_00228720(LO *plo, CBinaryInputStream *pbis)
+void func_00228720(LO *plo, BufferedStream *pbis)
 {
     LoadXfmFromBrx(plo, pbis);
-    pbis->Unknown1();
+    pbis->SkipBlock();
 }
 
 extern "C" void SetResetFlag__FP2CM(CM *pcm);

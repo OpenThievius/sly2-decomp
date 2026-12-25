@@ -6,7 +6,7 @@ extern "C" {
 void JobMenu_Select(JOBMENU *, int);
 extern "C" void OrderTasks(int *, TASK ***);
 int func_00163430(JOB *);
-void func_00213928(BLOT *, int);
+void StopBlotSpriteLabel(BLOT *, int);
 void *memmove(void *, const void *, unsigned int);
 void *memset(void *, int, u64);
 void qsort(void *, int, u64, int (*)(const void *, const void *));
@@ -18,11 +18,11 @@ extern "C" void JobMenu_BuildList(JOBMENU *menu)
     for (int index = 0; index < menu->cent; index++) {
         JOBROW *item = &menu->aent[index];
         if (item->label != -1) {
-            func_00213928(menu->pblot, item->label);
+            StopBlotSpriteLabel(menu->pblot, item->label);
             item->label = -1;
         }
         if (item->labelDone != -1) {
-            func_00213928(menu->pblot, item->labelDone);
+            StopBlotSpriteLabel(menu->pblot, item->labelDone);
             item->labelDone = -1;
         }
     }

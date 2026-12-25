@@ -2,14 +2,14 @@
 #include "so.h"
 struct SOGEOM { int unk0; SO *psoOwner; };
 #include "alloc.h"
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 void ExtractUniqueSosFromGeoms(int cgeom, SOGEOM **ageom, int *pcso, SO ***papso)
 {
     int cso = 0;
     ALLOCREQ req;
     req.cb = cgeom << 2;
     req.cbAlign = 0x10;
-    SO **apso = (SO **)PvAllocStackImpl__Fi(&req);
+    SO **apso = (SO **)AllocateBackMemory(&req);
     for (int igeom = 0; igeom < cgeom; igeom++) {
         SO *pso = ageom[igeom]->psoOwner;
         if ((pso->grfso & 0x40000000UL) == 0) {

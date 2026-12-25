@@ -7,7 +7,7 @@
 extern "C" int FAsegaGone(ASEGA *);
 extern "C" int FJtStuck(MURRAY *, float *, float);
 extern "C" void SetMurrayState(MURRAY *, int);
-extern "C" QW SetVectorCylind__FP6VECTORfff(float, float, float);
+extern "C" QW ComputePolarOffset(float, float, float);
 extern "C" void WarpJtToSafePoint(MURRAY *, int);
 extern "C" void func_001B6DA8(MURRAY *, int);
 extern "C" float D_002BF730;
@@ -33,7 +33,7 @@ extern "C" void func_001B6BA8(MURRAY *pmurray)
     if (flops < 2) {
         if (flops >= 0) {
             JOY *pjoy = pmurray->pjoy;
-            pmurray->velGoal = SetVectorCylind__FP6VECTORfff(pjoy->radStick + 3.1415927f, D_002C09A0 * D_002BF730 * pjoy->uStick, 0.0f);
+            pmurray->velGoal = ComputePolarOffset(pjoy->radStick + 3.1415927f, D_002C09A0 * D_002BF730 * pjoy->uStick, 0.0f);
         }
     }
 }

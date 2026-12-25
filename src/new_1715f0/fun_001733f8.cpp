@@ -7,7 +7,7 @@ extern "C" void PostLoLoad(GUARDSPAWNER *);
 extern "C" void *PloFindSwObject_thunk(void *, int, int, int);
 extern "C" void *PloNew(int, int, int, int);
 extern "C" void AddScriptRun(void *, int, int, int);
-extern "C" void *PvAllocSwClearImpl__Fi(void *);
+extern "C" void *AllocateZeroedFrontMemory(void *);
 extern "C" void func_001A6CA8(GUARDSPAWNER *, int);
 extern "C" void func_001733F8(GUARDSPAWNER *spawner)
 {
@@ -34,7 +34,7 @@ extern "C" void func_001733F8(GUARDSPAWNER *spawner)
     }
     req[0] = spawner->cSlotMax * 0x30;
     req[1] = 0x10;
-    spawner->slots = (GUARDSPAWNSLOT *)PvAllocSwClearImpl__Fi(req);
+    spawner->slots = (GUARDSPAWNSLOT *)AllocateZeroedFrontMemory(req);
     func_001A6CA8(spawner, 1);
     unsigned flags = spawner->grfSw;
     if (!(flags & 1)) {

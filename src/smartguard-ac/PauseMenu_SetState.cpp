@@ -5,7 +5,7 @@
 extern DISPENV B_002DEB80[2];
 extern float B_002F6468, B_002F646C, B_003DD18C, B_003DD190;
 extern "C" {
-void func_00213B00(BLOT *, int);
+void PlayBlotSpriteLabel(BLOT *, int);
 void SeekBlotLabel(float u, BLOT *pblot, int label);
 }
 extern "C" void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state)
@@ -55,56 +55,56 @@ extern "C" void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state)
         case 1:
             if (ppage && ppage->pblot) {
                 ppage->pblot->Select(ppage->plabels->selEnter);
-                func_00213B00(ppage->pblot, ppage->plabels->labelEnter);
+                PlayBlotSpriteLabel(ppage->pblot, ppage->plabels->labelEnter);
             }
             break;
         case 3:
             if (ppage && ppage->pblot)
-                func_00213B00(ppage->pblot, ppage->plabels->labelBack);
+                PlayBlotSpriteLabel(ppage->pblot, ppage->plabels->labelBack);
             break;
         case 4:
             if (ppage && ppage->pblot)
-                func_00213B00(ppage->pblot, ppage->plabels->labelEnter);
+                PlayBlotSpriteLabel(ppage->pblot, ppage->plabels->labelEnter);
             break;
         case 2:
         case 8:
             if (ppage && ppage->pblot) {
                 ppage->pblot->Select(ppage->plabels->selBack);
-                func_00213B00(ppage->pblot, ppage->plabels->labelBack);
+                PlayBlotSpriteLabel(ppage->pblot, ppage->plabels->labelBack);
             }
             break;
         case 5:
             if (ppage && ppage->pblot)
-                func_00213B00(ppage->pblot, ppage->plabels->labelUp);
+                PlayBlotSpriteLabel(ppage->pblot, ppage->plabels->labelUp);
             break;
         case 6:
             if (ppage && ppage->pblot)
-                func_00213B00(ppage->pblot, ppage->plabels->labelDown);
+                PlayBlotSpriteLabel(ppage->pblot, ppage->plabels->labelDown);
             break;
         case 11:
             if (ppage && ppage->pblot)
-                func_00213B00(ppage->pblot, 0x331);
+                PlayBlotSpriteLabel(ppage->pblot, 0x331);
             break;
         case 9:
             if (ppage && ppage->pblot)
-                func_00213B00(ppage->pblot, 0x332);
+                PlayBlotSpriteLabel(ppage->pblot, 0x332);
             break;
         case 10:
             if (ppage && ppage->pblot) {
                 PAUSEITEM *pitem = &ppage->aitem[ppage->iitemCur];
                 switch (pitem->kind) {
                 case 0x67:
-                    func_00213B00(ppage->pblot, 0x333);
-                    func_00213B00(ppage->pblot, 0x315);
+                    PlayBlotSpriteLabel(ppage->pblot, 0x333);
+                    PlayBlotSpriteLabel(ppage->pblot, 0x315);
                     SeekBlotLabel(B_003DD190, ppage->pblot, 0x315);
                     break;
                 case 0x68:
-                    func_00213B00(ppage->pblot, 0x334);
-                    func_00213B00(ppage->pblot, 0x315);
+                    PlayBlotSpriteLabel(ppage->pblot, 0x334);
+                    PlayBlotSpriteLabel(ppage->pblot, 0x315);
                     SeekBlotLabel(B_003DD18C, ppage->pblot, 0x315);
                     break;
                 case 0x3F:
-                    func_00213B00(ppage->pblot, 0x335);
+                    PlayBlotSpriteLabel(ppage->pblot, 0x335);
                     B_002F6468 = (float)(unsigned)B_002DEB80[0].display.dx;
                     B_002F646C = (float)(unsigned)B_002DEB80[0].display.dy;
                     break;
@@ -114,7 +114,7 @@ extern "C" void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state)
         case 7:
             if (ppage && ppage->pblot) {
                 ppage->pblot->Select(ppage->plabels->selIdle);
-                func_00213B00(ppage->pblot, ppage->plabels->labelIdle);
+                PlayBlotSpriteLabel(ppage->pblot, ppage->plabels->labelIdle);
             }
             break;
         case 0:

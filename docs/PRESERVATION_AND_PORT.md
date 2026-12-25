@@ -1,7 +1,7 @@
 # Preservation first, port-friendly second
 
 A review of the project's choices (2026-11-09), with preservation as the absolute priority and a later PC port as the second
-user of the work. The ordered steps it leads to are in [ROADMAP.md](ROADMAP.md) "Next"; what a port needs, measured against the Sly 1
+user of the work. What a port needs, measured against the Sly 1
 port, is in [PORTING.md](PORTING.md).
 
 ## The rule
@@ -46,23 +46,23 @@ Measured on `src/` on 2026-11-09 (5,119 source files):
 2. **The C++ design is not recovered.** Sly 2 is real C++ (vtable pointer at +0xC, 8-byte slots), but virtual calls are written
    out by hand (`vt->fn((char *)obj + vt->delta, ...)`) and classes are rare. Linkage is mixed: mostly `extern "C"`, a few
    mangled names. Started 2026-11-09: `BASIC`, `LO` and `SO` are real classes with their 75 virtuals in slot order, and a real virtual
-   call reproduces retail's bytes (ROADMAP.md item 1).
+   call reproduces retail's bytes.
 3. **Raw offsets remain** (`*(int *)(base + 0x1404)`, 1,338 such casts by `make cleanup`'s pattern, see "Baseline"), even where a field would match.
 4. **The headline mixes source and bytes.** The permanent blockers (853 functions C cannot express and, since 2026-11-09, 162 remnants that are not functions; 30.28% of code) count as finished but are preserved as
    assembly, not as source. That is a fair rule for a byte-matching project, but the report should keep it visibly apart (it does,
-   in the "exact C" column) and the roadmap's blocker reclassification keeps that honest.
+   in the "exact C" column) and the blocker reclassification keeps that honest.
 5. **Layout churn.** One function per file, then whole files, with per-function scratch that lands back into `INCLUDE_ASM` lines;
    both systems coexist and `make_objdiff.py` cannot yet cut a function that reads `.rodata`. Whole files are the right target
    (the original's translation units); the cost is running two systems at once.
 6. **Process weight.** 87 tracked Python scripts (about 14,800 lines) and about 250 KB of rules and docs, with many dated rulings
-   (`steer-ok`, `volatile-ok`, per-function flag lists). The roadmap already records that worker waves now yield about 20 bytes per
+   (`steer-ok`, `volatile-ok`, per-function flag lists). Worker waves now yield about 20 bytes per
    claimed function and that systematic levers moved the number. A project that people can join outlives any one contributor's
    budget: keep the rules short and the tools few.
 
 ## Levers measured for the open functions (2026-11-09)
 
-Matching runs on measured levers only (ROADMAP.md item 5): waves now yield about 20 bytes per claimed function, and what this project
-adds beyond the headline is the whole-image proof, plain C, PAL and, once the roadmap's items 1 to 3 land, the original's types, files
+Matching runs on measured levers only: waves now yield about 20 bytes per claimed function, and what this project
+adds beyond the headline is the whole-image proof, plain C, PAL and, with shared types, whole files and data from C, the original's types, files
 and data.
 
 | Lever | Measured | Result |
@@ -86,7 +86,7 @@ port's repository.
 
 1. **Shared headers with real types**, one definition per class (`SO`, `ALO`, `LO`, `XF`, `GUARD`, the vtable layouts), typed from
    what retail's code does, field names keeping their `source:`. New matches include them; existing matches move over file by
-   file, each re-proved with `make elf` and `make unit`. Pilot (2026-11-09): `include/so.h`, 21 files moved (ROADMAP.md item 1).
+   file, each re-proved with `make elf` and `make unit`. Pilot (2026-11-09): `include/so.h`, 21 files moved.
 2. **Fixed-width typedefs** (`s8`..`s64`, `u8`..`u64`, `f32`, `QW` for 128-bit) instead of bare `int` and `long` (one definition
    in `include/types.h` since 2026-11-09). On the EE
    `long` is 64 bits, which a Windows x64 port reads as 32. The compiled bytes do not change.
@@ -116,7 +116,7 @@ port's repository.
 
 11. **A host syntax check:** `clang -fsyntax-only` for a 64-bit target over `src/` with a shim header, writing a warnings report.
     It shows where portability debt sits without pressuring matched code.
-12. **Game data in C typed with the shared headers** (the roadmap's data item): tables and vtables become usable by a port for free.
+12. **Game data in C typed with the shared headers** (data from C): tables and vtables become usable by a port for free.
 
 ## Baseline
 
@@ -132,7 +132,7 @@ line). Track these as the shared-types work moves files over.
 3. Layout asserts, the layer column and the exports.
 4. Matching on measured levers only: the 162 remnants out of the open count (done 2026-11-09), then a lever per pool measured on a pilot; one
    line of semantics per blocker in every worker brief.
-5. Reference C only when a port starts. The host syntax check moved forward on 2026-11-21 (ROADMAP.md item 7): it measures the
+5. Reference C only when a port starts. The host syntax check moved forward on 2026-11-21: it measures the
    host-portability items of [PORTING.md](PORTING.md).
 
 ## Open questions

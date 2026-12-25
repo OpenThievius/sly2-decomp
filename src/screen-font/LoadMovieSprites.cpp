@@ -1,107 +1,121 @@
 #include "sly2.h"
 #include "fbsprite.h"
 struct SLOTHEAP;
-struct Bis;
-struct B4 { char b[4]; };
-struct M3 { QW r[3]; };
+struct BufferedStream;
+struct COLOR4 {
+    char component[4];
+};
+struct ROTATION {
+    QW row[3];
+};
+
+#define SLOTHEAP_TAG_SPRITE 0x12
+#define SLOTHEAP_TAG_SLOT 0x10
+
 extern "C" {
-unsigned short U16Read__18CBinaryInputStream(Bis *);
-unsigned char U8Read__18CBinaryInputStream(Bis *);
-short S16Read__18CBinaryInputStream(Bis *);
-unsigned U32Read__18CBinaryInputStream(Bis *);
-int S32Read__18CBinaryInputStream(Bis *);
-float F32Read__18CBinaryInputStream(Bis *);
-void CBinaryInputStream_ReadMatrix(Bis *, M3 *);
-void InitDepthSlot(SLOT *);
+unsigned short ReadBufferedU16(BufferedStream *);
+unsigned char ReadBufferedU8(BufferedStream *);
+short ReadBufferedS16(BufferedStream *);
+unsigned ReadBufferedU32(BufferedStream *);
+int ReadBufferedS32(BufferedStream *);
+float ReadBufferedFloat(BufferedStream *);
+void ReadBufferedRotation3(BufferedStream *, ROTATION *);
+void ClearMovieSlot(SLOT *);
 void *PvAllocSlotheapClearImpl__FP8SLOTHEAP(SLOTHEAP *, int, int);
 }
-void LoadMovieSprites(BLOT *pblot, Bis *pbis, BLOT *pmovie)
+
+#define ROTATION_ELEMENT(rotation, row, column) (((float *)&(rotation))[(row) * 4 + (column)])
+#define AllocateClear(blot, size, tag) PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)(blot)->palloc, size, tag)
+
+// Reads a movie's sprites: the instances with their slots, then the labels with the keys that place, color and clear slots
+// and start actions and sounds.
+void LoadMovieSprites(BLOT *blot, BufferedStream *stream, BLOT *movie)
 {
-    pmovie->csprite = U16Read__18CBinaryInputStream(pbis);
-    pmovie->asprite = (sptr)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pmovie->csprite * 0x30, 0x12);
-    for (int isprite = 0; isprite < pmovie->csprite; isprite++) {
-        SPRITE *psprite = (SPRITE *)pmovie->asprite + isprite;
-        psprite->fRoot = isprite == 0;
-        psprite->pmovie = (SPRITEMOVIE *)pmovie;
-        psprite->cinstance = U16Read__18CBinaryInputStream(pbis);
-        psprite->insts = (SPRITEINST *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, psprite->cinstance * 0x18, 0x12);
-        int cslot = U16Read__18CBinaryInputStream(pbis);
-        for (int iinst = 0; iinst < psprite->cinstance; iinst++) {
-            SPRITEINST *pinst = psprite->insts + iinst;
-            pinst->t = 0.0f;
-            pinst->ilabel = -1;
-            pinst->ikeyNext = 0;
-            pinst->fPaused = 0;
-            pinst->cslot = cslot;
-            pinst->aslot = (SLOT *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, cslot * 0x70, 0x10);
-            for (int islot = 0; islot < pinst->cslot; islot++)
-                InitDepthSlot(pinst->aslot + islot);
+    movie->csprite = ReadBufferedU16(stream);
+    movie->asprite = (sptr)AllocateClear(blot, movie->csprite * sizeof(SPRITE), SLOTHEAP_TAG_SPRITE);
+    for (int spriteIndex = 0; spriteIndex < movie->csprite; spriteIndex++) {
+        SPRITE *sprite = (SPRITE *)movie->asprite + spriteIndex;
+        sprite->fRoot = spriteIndex == 0;
+        sprite->pmovie = (SPRITEMOVIE *)movie;
+        sprite->cinstance = ReadBufferedU16(stream);
+        sprite->insts = (SPRITEINST *)AllocateClear(blot, sprite->cinstance * sizeof(SPRITEINST), SLOTHEAP_TAG_SPRITE);
+        int slotCount = ReadBufferedU16(stream);
+        for (int instanceIndex = 0; instanceIndex < sprite->cinstance; instanceIndex++) {
+            SPRITEINST *instance = sprite->insts + instanceIndex;
+            instance->t = 0.0f;
+            instance->ilabel = -1;
+            instance->ikeyNext = 0;
+            instance->fPaused = 0;
+            instance->cslot = slotCount;
+            instance->aslot = (SLOT *)AllocateClear(blot, slotCount * sizeof(SLOT), SLOTHEAP_TAG_SLOT);
+            for (int slotIndex = 0; slotIndex < instance->cslot; slotIndex++)
+                ClearMovieSlot(instance->aslot + slotIndex);
         }
-        psprite->clabel = U16Read__18CBinaryInputStream(pbis);
-        psprite->labels = (SPRITELABEL *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, psprite->clabel * 0x18, 0x12);
-        psprite->ilabelPending = -1;
-        for (int ilabel = 0; ilabel < psprite->clabel; ilabel++) {
-            SPRITELABEL *plabel = psprite->labels + ilabel;
-            plabel->pblot = pmovie;
-            plabel->psprite = psprite;
-            plabel->dt = F32Read__18CBinaryInputStream(pbis);
-            plabel->id = S32Read__18CBinaryInputStream(pbis);
-            plabel->ckey = U16Read__18CBinaryInputStream(pbis);
-            plabel->akey = (SPRITEKEY *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, plabel->ckey << 5, 0x12);
-            for (int ikey = 0; ikey < plabel->ckey; ikey++) {
-                SPRITEKEY *pkey = plabel->akey + ikey;
-                pkey->t = F32Read__18CBinaryInputStream(pbis);
-                pkey->cplace = U8Read__18CBinaryInputStream(pbis);
-                pkey->aplace = (SPRITEPLACE *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pkey->cplace << 6, 0x12);
-                for (int iplace = 0; iplace < pkey->cplace; iplace++) {
-                    SPRITEPLACE *pplace = pkey->aplace + iplace;
-                    pplace->idChar = U16Read__18CBinaryInputStream(pbis);
-                    pplace->islot = U16Read__18CBinaryInputStream(pbis);
-                    pplace->cmask = U16Read__18CBinaryInputStream(pbis);
-                    pplace->icolor = S16Read__18CBinaryInputStream(pbis);
-                    pplace->fTween = U8Read__18CBinaryInputStream(pbis);
-                    pplace->flag = U8Read__18CBinaryInputStream(pbis);
-                    pplace->idDepth = S32Read__18CBinaryInputStream(pbis);
-                    M3 mat;
-                    CBinaryInputStream_ReadMatrix(pbis, &mat);
-                    M3 mat2 = mat;
-                    float *pf = &pplace->xf.a;
-                    pf[0] = ((float *)&mat2)[0];
-                    pf[1] = ((float *)&mat2)[1];
-                    pf[2] = ((float *)&mat2)[4];
-                    pf[3] = ((float *)&mat2)[5];
-                    pf[4] = ((float *)&mat2)[8];
-                    pf[5] = ((float *)&mat2)[9];
+        sprite->clabel = ReadBufferedU16(stream);
+        sprite->labels = (SPRITELABEL *)AllocateClear(blot, sprite->clabel * sizeof(SPRITELABEL), SLOTHEAP_TAG_SPRITE);
+        sprite->ilabelPending = -1;
+        for (int labelIndex = 0; labelIndex < sprite->clabel; labelIndex++) {
+            SPRITELABEL *label = sprite->labels + labelIndex;
+            label->pblot = movie;
+            label->psprite = sprite;
+            label->dt = ReadBufferedFloat(stream);
+            label->id = ReadBufferedS32(stream);
+            label->ckey = ReadBufferedU16(stream);
+            label->akey = (SPRITEKEY *)AllocateClear(blot, label->ckey * sizeof(SPRITEKEY), SLOTHEAP_TAG_SPRITE);
+            for (int keyIndex = 0; keyIndex < label->ckey; keyIndex++) {
+                SPRITEKEY *key = label->akey + keyIndex;
+                key->t = ReadBufferedFloat(stream);
+                key->cplace = ReadBufferedU8(stream);
+                key->aplace = (SPRITEPLACE *)AllocateClear(blot, key->cplace * sizeof(SPRITEPLACE), SLOTHEAP_TAG_SPRITE);
+                for (int placeIndex = 0; placeIndex < key->cplace; placeIndex++) {
+                    SPRITEPLACE *place = key->aplace + placeIndex;
+                    place->idChar = ReadBufferedU16(stream);
+                    place->islot = ReadBufferedU16(stream);
+                    place->cmask = ReadBufferedU16(stream);
+                    place->icolor = ReadBufferedS16(stream);
+                    place->fTween = ReadBufferedU8(stream);
+                    place->flag = ReadBufferedU8(stream);
+                    place->idDepth = ReadBufferedS32(stream);
+                    ROTATION rotation;
+                    ReadBufferedRotation3(stream, &rotation);
+                    ROTATION placement = rotation;
+                    float *transform = &place->xf.a;
+                    transform[0] = ROTATION_ELEMENT(placement, 0, 0);
+                    transform[1] = ROTATION_ELEMENT(placement, 0, 1);
+                    transform[2] = ROTATION_ELEMENT(placement, 1, 0);
+                    transform[3] = ROTATION_ELEMENT(placement, 1, 1);
+                    transform[4] = ROTATION_ELEMENT(placement, 2, 0);
+                    transform[5] = ROTATION_ELEMENT(placement, 2, 1);
                 }
-                pkey->cpair = U8Read__18CBinaryInputStream(pbis);
-                pkey->apair = (SPRITEPAIR *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pkey->cpair << 3, 0x12);
-                for (int ipair = 0; ipair < pkey->cpair; ipair++) {
-                    SPRITEPAIR *ppair = pkey->apair + ipair;
-                    B4 first, second;
-                    *(unsigned *)&first = U32Read__18CBinaryInputStream(pbis);
-                    *(unsigned *)&second = U32Read__18CBinaryInputStream(pbis);
-                    *(B4 *)&ppair->add = first;
-                    *(B4 *)&ppair->mul = second;
+                key->cpair = ReadBufferedU8(stream);
+                key->apair = (SPRITEPAIR *)AllocateClear(blot, key->cpair * sizeof(SPRITEPAIR), SLOTHEAP_TAG_SPRITE);
+                for (int pairIndex = 0; pairIndex < key->cpair; pairIndex++) {
+                    SPRITEPAIR *pair = key->apair + pairIndex;
+                    COLOR4 add, mul;
+                    *(unsigned *)&add = ReadBufferedU32(stream);
+                    *(unsigned *)&mul = ReadBufferedU32(stream);
+                    *(COLOR4 *)&pair->add = add;
+                    *(COLOR4 *)&pair->mul = mul;
                 }
-                pkey->cclear = U8Read__18CBinaryInputStream(pbis);
-                pkey->aclear = (u16 *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pkey->cclear << 1, 0x12);
-                for (int ihalf = 0; ihalf < pkey->cclear; ihalf++)
+                key->cclear = ReadBufferedU8(stream);
+                key->aclear = (u16 *)AllocateClear(blot, key->cclear * sizeof(u16), SLOTHEAP_TAG_SPRITE);
+                for (int clearIndex = 0; clearIndex < key->cclear; clearIndex++)
                 {
-                    unsigned short *phalf = pkey->aclear + ihalf;
-                    *phalf = U16Read__18CBinaryInputStream(pbis);
+                    unsigned short *clearedSlot = key->aclear + clearIndex;
+                    *clearedSlot = ReadBufferedU16(stream);
                 }
-                pkey->caction = U8Read__18CBinaryInputStream(pbis);
-                pkey->aaction = (u8 *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pkey->caction, 0x12);
-                for (int ibyte = 0; ibyte < pkey->caction; ibyte++)
-                    pkey->aaction[ibyte] = U8Read__18CBinaryInputStream(pbis);
-                pkey->cactionRec = U8Read__18CBinaryInputStream(pbis);
-                pkey->aactionRec = (SPRITEACTION *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)pblot->palloc, pkey->cactionRec << 3, 0x12);
-                for (int iaction = 0; iaction < pkey->cactionRec; iaction++) {
-                    pkey->aactionRec[iaction].kind = U8Read__18CBinaryInputStream(pbis);
-                    if ((u32)pkey->aactionRec[iaction].kind < 2)
-                        pkey->aactionRec[iaction].arg = S32Read__18CBinaryInputStream(pbis);
+                key->caction = ReadBufferedU8(stream);
+                key->aaction = (u8 *)AllocateClear(blot, key->caction, SLOTHEAP_TAG_SPRITE);
+                for (int actionIndex = 0; actionIndex < key->caction; actionIndex++)
+                    key->aaction[actionIndex] = ReadBufferedU8(stream);
+                key->cactionRec = ReadBufferedU8(stream);
+                key->aactionRec = (SPRITEACTION *)AllocateClear(blot, key->cactionRec * sizeof(SPRITEACTION), SLOTHEAP_TAG_SPRITE);
+                for (int soundIndex = 0; soundIndex < key->cactionRec; soundIndex++) {
+                    key->aactionRec[soundIndex].kind = ReadBufferedU8(stream);
+                    if ((u32)key->aactionRec[soundIndex].kind < 2)
+                        key->aactionRec[soundIndex].arg = ReadBufferedS32(stream);
                     else
-                        pkey->aactionRec[iaction].arg = S32Read__18CBinaryInputStream(pbis);
+                        key->aactionRec[soundIndex].arg = ReadBufferedS32(stream);
                 }
             }
         }

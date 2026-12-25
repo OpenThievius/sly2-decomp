@@ -6,11 +6,19 @@
 #include "rhythm.h"
 #include "sndsystem.h"
 
+#define RHYTHM_DEMONSTRATING 1
+#define RHYTHM_MODES 3
+#define BUTTON_ICONS 4
+/* RHYTHM::cursorState */
+#define CURSOR_WAITING 0
+#define CURSOR_FLYING 1
+#define TEXT_FLAGS 0xC
+
 /* the glyph text "&2o&.": the control codes around the character at 2 */
 struct GLYPHTEXT { char ach[6]; };
 
 /* a movie text (CMovieText): the last line's height at 0x84 */
-struct MOVIETEXT_152C58 {
+struct MOVIETEXT {
     u8 unknown_0x0[0x84];
     float dy;
     u8 unknown_0x88[0x18];
@@ -47,54 +55,54 @@ struct SCREENTEXTBOX : CTextBox {
 
 extern "C" {
 extern const GLYPHTEXT RO_002A5018;
-extern float D_002BDB50;
-extern float D_002BDB54;
-extern float D_002BDB58;
-extern float D_002BDB5C;
-extern char D_002BDB60[];
-extern char D_002BDB68[];
-extern RHYTHMICON D_002BDB70[4];
-extern float D_002BDBB0;
-extern VECTOR D_002BDBC0;
-extern QW D_002BDBD0;
+extern float D_002BDB50; /* the scale of the bright icon */
+extern float D_002BDB54; /* the scale of the dim icons */
+extern float D_002BDB58; /* the scale of a beat's mark */
+extern float D_002BDB5C; /* the scale of the cursor */
+extern char D_002BDB60[]; /* the text of a beat's mark */
+extern char D_002BDB68[]; /* the text of the cursor */
+extern RHYTHMICON D_002BDB70[BUTTON_ICONS];
+extern float D_002BDBB0;  /* how long before a beat the cursor flies to it */
+extern VECTOR D_002BDBC0; /* the velocity it leaves with */
+extern QW D_002BDBD0;     /* the velocity it lands with */
 extern SNDSYSTEM B_003DD040;
 void func_001A5ED8(void);
 float MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *);
-MOVIETEXT_152C58 *func_00215AC0(MOVIETEXT_152C58 *, const char *, float);
-float CMovieText_Dx(MOVIETEXT_152C58 *);
-void CMovieText_Draw(MOVIETEXT_152C58 *, CTextBox *, int);
+MOVIETEXT *InitMovieText(MOVIETEXT *, const char *, float);
+float CMovieText_Dx(MOVIETEXT *);
+void CMovieText_Draw(MOVIETEXT *, CTextBox *, int);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, void *);
 }
 
-static inline float GMax(float a, float b)
+static inline float GMax(float first, float second)
 {
-    return a >? b;
+    return first >? second;
 }
 
-/* the rhythm minigame's track: a mark for each beat still to come, the four button icons of a beat that is due (its own button bright), and the
+/* Draws the rhythm minigame's track: a mark for each beat still to come, the four button icons of a beat that is due (its own button bright), and the
    cursor, which follows a curve from beat to beat */
-extern "C" void DrawRhythmHud(RHYTHM *prhythm)
+extern "C" void DrawRhythmHud(RHYTHM *rhythm)
 {
-    MOVIETEXT_152C58 textBeat;
-    MOVIETEXT_152C58 textCursor;
+    MOVIETEXT textBeat;
+    MOVIETEXT textCursor;
     func_001A5ED8();
-    float tMusic = MarkClockTickRealOnly__FP5CLOCK(&B_003DD040);
-    int mode = prhythm->mode;
-    if (mode < 3) {
+    float musicTime = MarkClockTickRealOnly__FP5CLOCK(&B_003DD040);
+    int mode = rhythm->mode;
+    if (mode < RHYTHM_MODES) {
         if (mode > 0) {
-            if (prhythm->cbeat != 0) {
-                func_00215AC0(&textBeat, D_002BDB60, D_002BDB58);
-                func_00215AC0(&textCursor, D_002BDB68, D_002BDB5C);
+            if (rhythm->cbeat != 0) {
+                InitMovieText(&textBeat, D_002BDB60, D_002BDB58);
+                InitMovieText(&textCursor, D_002BDB68, D_002BDB5C);
                 SCREENTEXTBOX textBox(0.0f, 0.0f, 640.0f, 492.80002f, 0xFF808080);
                 float dxBright, dyBright, dxDim, dyDim;
                 {
                     GLYPHTEXT glyph = RO_002A5018;
-                    MOVIETEXT_152C58 textBright;
-                    func_00215AC0(&textBright, glyph.ach, D_002BDB50);
+                    MOVIETEXT textBright;
+                    InitMovieText(&textBright, glyph.ach, D_002BDB50);
                     dxBright = CMovieText_Dx(&textBright);
                     dyBright = textBright.dy;
-                    MOVIETEXT_152C58 textDim;
-                    func_00215AC0(&textDim, glyph.ach, D_002BDB54);
+                    MOVIETEXT textDim;
+                    InitMovieText(&textDim, glyph.ach, D_002BDB54);
                     dxDim = CMovieText_Dx(&textDim);
                     dyDim = textDim.dy;
                 }
@@ -102,60 +110,60 @@ extern "C" void DrawRhythmHud(RHYTHM *prhythm)
                 float dyBeat = textBeat.dy;
                 float dxCursor = CMovieText_Dx(&textCursor);
                 float dyCursor = textCursor.dy;
-                for (int ibeat = 0; ibeat < prhythm->cbeat; ibeat++) {
-                    RHYTHMBEAT *pbeat = &prhythm->abeat[ibeat];
-                    if (prhythm->mode == 1 || pbeat->hit != 0 || pbeat->time + prhythm->windowLate < tMusic) {
-                        for (unsigned iicon = 0; iicon < 4; iicon++) {
-                            RHYTHMICON *picon = &D_002BDB70[iicon];
-                            float x = pbeat->pos.x + picon->x * dxDim;
-                            float y = pbeat->pos.y + picon->y * dyDim;
+                for (int beatIndex = 0; beatIndex < rhythm->cbeat; beatIndex++) {
+                    RHYTHMBEAT *beat = &rhythm->abeat[beatIndex];
+                    if (rhythm->mode == RHYTHM_DEMONSTRATING || beat->hit != 0 || beat->time + rhythm->windowLate < musicTime) {
+                        for (unsigned iconIndex = 0; iconIndex < BUTTON_ICONS; iconIndex++) {
+                            RHYTHMICON *icon = &D_002BDB70[iconIndex];
+                            float x = beat->pos.x + icon->x * dxDim;
+                            float y = beat->pos.y + icon->y * dyDim;
                             unsigned char chGlyph = 'o';
                             float scale = D_002BDB54;
-                            if (picon->grfbtn == pbeat->grfbtn) {
-                                chGlyph = picon->chGlyph;
+                            if (icon->grfbtn == beat->grfbtn) {
+                                chGlyph = icon->chGlyph;
                                 x = x - (dxBright - dxDim) * 0.5f;
                                 y = y - (dyBright - dyDim) * 0.5f;
                                 scale = D_002BDB50;
                             }
                             char achGlyph[6] = { '&', '2', chGlyph, '&', '.', 0 };
-                            MOVIETEXT_152C58 textGlyph;
-                            func_00215AC0(&textGlyph, achGlyph, scale);
+                            MOVIETEXT textGlyph;
+                            InitMovieText(&textGlyph, achGlyph, scale);
                             textBox.x = x;
                             textBox.y = y;
-                            CMovieText_Draw(&textGlyph, &textBox, 0xC);
+                            CMovieText_Draw(&textGlyph, &textBox, TEXT_FLAGS);
                         }
                     } else {
-                        textBox.x = pbeat->pos.x - dxBeat * 0.5f;
-                        textBox.y = pbeat->pos.y - dyBeat;
-                        CMovieText_Draw(&textBeat, &textBox, 0xC);
+                        textBox.x = beat->pos.x - dxBeat * 0.5f;
+                        textBox.y = beat->pos.y - dyBeat;
+                        CMovieText_Draw(&textBeat, &textBox, TEXT_FLAGS);
                     }
                 }
-                int ibeatCursor = prhythm->cursorBeat;
-                if (ibeatCursor < prhythm->cbeat) {
-                    RHYTHMBEAT *pbeatCursor = &prhythm->abeat[ibeatCursor];
-                    switch (prhythm->cursorState) {
-                    case 0:
-                        if (pbeatCursor->time - tMusic < D_002BDBB0) {
-                            prhythm->velCursor = D_002BDBC0;
-                            prhythm->cursorState = 1;
+                int cursorBeatIndex = rhythm->cursorBeat;
+                if (cursorBeatIndex < rhythm->cbeat) {
+                    RHYTHMBEAT *cursorBeat = &rhythm->abeat[cursorBeatIndex];
+                    switch (rhythm->cursorState) {
+                    case CURSOR_WAITING:
+                        if (cursorBeat->time - musicTime < D_002BDBB0) {
+                            rhythm->velCursor = D_002BDBC0;
+                            rhythm->cursorState = CURSOR_FLYING;
                         }
                         break;
-                    case 1:
-                        if (pbeatCursor->time < tMusic) {
-                            prhythm->cursorState = 0;
-                            prhythm->cursorBeat = ibeatCursor + 1;
+                    case CURSOR_FLYING:
+                        if (cursorBeat->time < musicTime) {
+                            rhythm->cursorState = CURSOR_WAITING;
+                            rhythm->cursorBeat = cursorBeatIndex + 1;
                         }
                         break;
                     }
-                    if (prhythm->cursorState == 1) {
-                        float dtBeat = GMax(pbeatCursor->time - tMusic, g_2dded0.dt);
-                        EvaluateBezierPos__FfffP6VECTORN63(dtBeat, g_2dded0.dt, 1.0f, *(QW *)&prhythm->posCursor, *(QW *)&prhythm->velCursor, *(QW *)&pbeatCursor->pos,
-                                                           D_002BDBD0, (QW *)&prhythm->posCursor, (QW *)&prhythm->velCursor, 0);
+                    if (rhythm->cursorState == CURSOR_FLYING) {
+                        float dtBeat = GMax(cursorBeat->time - musicTime, g_2dded0.dt);
+                        EvaluateBezierPos__FfffP6VECTORN63(dtBeat, g_2dded0.dt, 1.0f, *(QW *)&rhythm->posCursor, *(QW *)&rhythm->velCursor, *(QW *)&cursorBeat->pos,
+                                                           D_002BDBD0, (QW *)&rhythm->posCursor, (QW *)&rhythm->velCursor, 0);
                     }
                 }
-                textBox.y = ((prhythm->posCursor.y - dyDim * 3.0f) - dyCursor) - 7.0f;
-                textBox.x = prhythm->posCursor.x - dxCursor * 0.5f;
-                CMovieText_Draw(&textCursor, &textBox, 0xC);
+                textBox.y = ((rhythm->posCursor.y - dyDim * 3.0f) - dyCursor) - 7.0f;
+                textBox.x = rhythm->posCursor.x - dxCursor * 0.5f;
+                CMovieText_Draw(&textCursor, &textBox, TEXT_FLAGS);
             }
         }
     }

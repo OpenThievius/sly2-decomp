@@ -8,7 +8,7 @@
 
 extern "C" {
 void *memset(void *, int, unsigned int);
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 void BindAsegChn(ASEG *, ALO *, ASEGCHN *, SO **, XF **);
 MATRIX4 BuildXfLocalMatrix(XF *, QW);
 MATRIX4 BuildXfAngularRateMatrix(XF *, MATRIX4 *, QW, QW);
@@ -26,7 +26,7 @@ static inline void *PvAllocStack(int cb)
 {
     ALLOCREQ req;
     req.cb = cb;
-    return PvAllocStackImpl__Fi(Aligned(&req));
+    return AllocateBackMemory(Aligned(&req));
 }
 
 static inline void ClearMatrix(MATRIX4 *pmat)

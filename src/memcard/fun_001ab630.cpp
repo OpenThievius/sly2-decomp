@@ -1,19 +1,28 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "memcard.h"
+
+/* SAVE's state and cardState: what the last look at the card found */
+enum {
+    MEMORY_CARD_STATE_SLOTS_READ = 5,
+    MEMORY_CARD_STATE_READY = 6
+};
+
 extern "C" {
 extern int g_savedata_3e0ea8;
-void SetMemcardThreadHighPrio__FP7MEMCARD(MEMCARD *);
+void WaitForBackgroundJob(MEMCARD *);
 int ValidateSaveSlot(SAVE *, SLOT *);
 void SetSaveState(SAVE *, int);
 }
-void func_001AB630(SAVE *psave)
+/* Once the card's slots are read and g_savedata_3e0ea8 is set, validates the slots and moves on to the ready state. */
+void func_001AB630(SAVE *save)
 {
-    if (psave->state == 5 && g_savedata_3e0ea8 != 0) {
-        SLOT *pslot = psave->aslot;
-        SetMemcardThreadHighPrio__FP7MEMCARD(&psave->mc);
-        for (int index = 2; index >= 0; index--, pslot++)
-            ValidateSaveSlot(psave, pslot);
-        psave->cardState = 6;
-        SetSaveState(psave, 6);
+    if (save->state == MEMORY_CARD_STATE_SLOTS_READ && g_savedata_3e0ea8 != 0) {
+        SLOT *slot = save->aslot;
+        WaitForBackgroundJob(&save->mc);
+        for (int index = 2; index >= 0; index--, slot++)
+            ValidateSaveSlot(save, slot);
+        save->cardState = MEMORY_CARD_STATE_READY;
+        SetSaveState(save, MEMORY_CARD_STATE_READY);
     }
 }

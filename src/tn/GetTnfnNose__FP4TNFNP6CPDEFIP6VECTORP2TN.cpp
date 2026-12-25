@@ -4,32 +4,40 @@
 #include "cm.h"
 #include "tn.h"
 
-struct TNFN { char pad0[0x40]; char almCam[0x20]; float f60; char pad64[0xC]; float f70; float f74; float f78; };
+/* the camera step's words this function reads */
+struct TNFN {
+    u8 unknown_0x0[0x40];
+    /* 0x40 */ char cameraLimits[0x20];
+    /* 0x60 */ float adjustFraction; /* how far the nose moves from the focus to its adjusted position */
+    u8 unknown_0x64[0xC];
+    /* 0x70 */ float offsetScale[3]; /* how much of its offset in the tunnel's frame the nose keeps, per axis */
+};
 struct CLQ { float g0, g1, g2, g3; };
 struct LM { float a, b; };
 enum FTND { FTND_X, FTND_FORWARD };
-extern "C" void CalculateTnCrv(TN *, QW, void *, void *);
+extern "C" void ComputeCameraZoneRailCoordinates(TN *, QW, void *, void *);
 void CalculateTnPos(TN *, VECTOR *, float, float, CLQ *, LM *, FTND, VECTOR *);
 
-void GetTnfnNose(TNFN *tnfn, CPDEFI *cp, VECTOR *nose, TN *tn)
+// The point the camera looks from its step at: between the focus and its adjusted position, and in a tunnel scaled toward the curve.
+void GetTnfnNose(TNFN *step, CPDEFI *definition, VECTOR *nose, TN *tunnel)
 {
-    struct Frame { QW dpos; CLQ clq[3]; QW closest; } frame;
-    float u = tnfn->f60;
-    float inv = 1.0f - u;
-    QW scaleU = VectorFromFloat(u);
-    QW scaleInv = VectorFromFloat(inv);
-    frame.dpos = scaleInv;
-    *(QW *)nose = BlendX(scaleInv, cp->pos, scaleU, cp->posAdjust);
-    frame.dpos = scaleU;
-    if (tn) {
-        memset(frame.clq, 0, 0x30);
-        frame.clq[0].g1 = tnfn->f70;
-        frame.clq[1].g1 = tnfn->f74;
-        frame.clq[2].g1 = tnfn->f78;
-        int fCyl = tn->field_0x120;
-        tn->field_0x120 = 0;
-        CalculateTnCrv(tn, *(QW *)nose, &frame.dpos, &frame.closest);
-        CalculateTnPos(tn, (VECTOR *)&frame.dpos, tn->sClosest, 0.0f, frame.clq, (LM *)tnfn->almCam, FTND_FORWARD, nose);
-        tn->field_0x120 = fCyl;
+    struct Frame { QW offset; CLQ curves[3]; QW direction; } frame;
+    float adjusted = step->adjustFraction;
+    float unadjusted = 1.0f - adjusted;
+    QW adjustedScale = VectorFromFloat(adjusted);
+    QW unadjustedScale = VectorFromFloat(unadjusted);
+    frame.offset = unadjustedScale;
+    *(QW *)nose = BlendX(unadjustedScale, definition->pos, adjustedScale, definition->posAdjust);
+    frame.offset = adjustedScale;
+    if (tunnel) {
+        memset(frame.curves, 0, sizeof(frame.curves));
+        frame.curves[0].g1 = step->offsetScale[0];
+        frame.curves[1].g1 = step->offsetScale[1];
+        frame.curves[2].g1 = step->offsetScale[2];
+        int cylindrical = tunnel->field_0x120; // the offset is taken as cylindrical while it is set
+        tunnel->field_0x120 = 0;
+        ComputeCameraZoneRailCoordinates(tunnel, *(QW *)nose, &frame.offset, &frame.direction);
+        CalculateTnPos(tunnel, (VECTOR *)&frame.offset, tunnel->sClosest, 0.0f, frame.curves, (LM *)step->cameraLimits, FTND_FORWARD, nose);
+        tunnel->field_0x120 = cylindrical;
     }
 }

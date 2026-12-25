@@ -10,7 +10,7 @@
 extern "C" {
 QW PosLoWorld(void *);
 QW ApplyConstrLocal(void *, void *, QW);
-QW LimitVectorLength__FP6VECTORfT0(QW, float);
+QW ClampVectorLength(QW, float);
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
 }
@@ -55,7 +55,7 @@ extern "C" int func_0017F1D0(SOHIT *psohit, WKR *pwkr)
         float speed = GLimit(GEvaluateClq((CLQ *)&psohit->vecKnock, (float)-pwkr->damage), ((LM *)&psohit->field_0x1B0)->gMin, ((LM *)&psohit->field_0x1B0)->gMax);
         QW velocity = psohit->GetVelocityVec();
         velocity = ScaleAddX(velocity, direction, VectorHolderFromFloat(speed).m_q);
-        velocity = LimitVectorLength__FP6VECTORfT0(velocity, ((LM *)&psohit->field_0x1B0)->gMax);
+        velocity = ClampVectorLength(velocity, ((LM *)&psohit->field_0x1B0)->gMax);
         velocity = ApplyConstrLocal(&psohit->pphys->cnstrForce, psohit->pxfLinear, velocity);
         psohit->Slot35(velocity);
     }

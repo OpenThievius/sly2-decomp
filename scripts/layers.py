@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""layers.py [--summary]: the layer of every function, for a port (ROADMAP item 4).
+"""layers.py [--summary]: the layer of every function, for a port.
 
 `layer_of(address)` answers `platform`, `engine` or `game` from where the function sits in retail: its module (config/recovered/modules.tsv, the
 Sly 1 file tokens of the run it belongs to) and config/us/categories.json (`layers`). The SDK range is platform. A run of Sly 2-only code

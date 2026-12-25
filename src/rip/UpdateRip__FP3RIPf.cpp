@@ -2,25 +2,28 @@
 #include "sly2.h"
 #include "rip.h"
 #include "clock.h"
-extern "C" void RemoveRip(RIP *rip);
+extern "C" void RemoveRip(RIP *effect);
 
-void UpdateRip(RIP *rip, float dt)
+#define RIPG_KIND_COLLIDING 1 /* an owner whose effects collide (BounceRipgRips) */
+
+/* Removes the effect once its life is over; else tells it whether it is inside its target. */
+void UpdateRip(RIP *effect, float dt)
 {
-    if (rip->dtLifetime < g_2dded0.t - rip->tStart) {
-        RemoveRip(rip);
+    if (effect->dtLifetime < g_2dded0.t - effect->tStart) {
+        RemoveRip(effect);
         return;
     }
-    if (rip->pripg->kind == 1)
+    if (effect->pripg->kind == RIPG_KIND_COLLIDING)
         return;
-    SO *touch = rip->psoTouch;
-    if (touch == 0)
+    SO *target = effect->psoTouch;
+    if (target == 0)
         return;
-    if (touch->pphys == 0)
+    if (target->pphys == 0)
         return;
-    int touching = 0;
-    if ((int)(touch->grfo >> 60) & 1) {
-        if (touch->Slot73(rip->pos) != 0)
-            touching = 1;
+    int insideTarget = 0;
+    if ((int)(target->grfo >> 60) & 1) {
+        if (target->Slot73(effect->pos) != 0)
+            insideTarget = 1;
     }
-    rip->Touch(touching);
+    effect->Touch(insideTarget);
 }

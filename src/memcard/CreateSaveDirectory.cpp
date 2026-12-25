@@ -1,20 +1,25 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-extern "C" int MakeMemcardDirectory(void *, const char *);
-extern "C" int WriteMemcardFile(void *, const char *, const char *, int);
-extern "C" int WriteIconSys(void *, const char *, const char *);
-extern "C" int load_sly_icon_from_disc(void *, const char *);
-extern "C" int CreateSaveDirectory(void *card)
+#include "memcard.h"
+
+extern "C" int CreateMemoryCardDirectory(SAVE *, const char *);
+extern "C" int CreateMemoryCardFile(SAVE *, const char *, const char *, int);
+extern "C" int WriteMemoryCardSaveHeader(SAVE *, const char *, const char *);
+extern "C" int WriteMemoryCardIcon(SAVE *, const char *);
+
+/* Makes the save directory and what every save has in it: the file with the game's title, icon.sys and the icon. */
+extern "C" int CreateSaveDirectory(SAVE *save)
 {
     const char *directory = "/BASCUS-97316YAOTWTD!";
-    int result = MakeMemcardDirectory(card, directory);
-    if (result == 0) {
+    int error = CreateMemoryCardDirectory(save, directory);
+    if (error == 0) {
         const char *title = "Sly 2";
-        result = WriteMemcardFile(card, "/BASCUS-97316YAOTWTD!/BASCUS-97316YAOTWTD!", title, 5);
-        if (result == 0) {
-            result = WriteIconSys(card, directory, title);
-            if (result == 0)
-                result = load_sly_icon_from_disc(card, directory);
+        error = CreateMemoryCardFile(save, "/BASCUS-97316YAOTWTD!/BASCUS-97316YAOTWTD!", title, 5);
+        if (error == 0) {
+            error = WriteMemoryCardSaveHeader(save, directory, title);
+            if (error == 0)
+                error = WriteMemoryCardIcon(save, directory);
         }
     }
-    return result;
+    return error;
 }

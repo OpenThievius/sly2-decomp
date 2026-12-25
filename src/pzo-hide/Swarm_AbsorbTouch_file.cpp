@@ -16,7 +16,7 @@ extern "C" void *PaloAbsorbWkr(WKR *);
 
 extern "C" void Swarm_SetRiderState(SWARM *, SWARMRIDER *, int);
 
-extern "C" void ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff(EXPL *, unsigned, void *, QW, QW, float, float);
+extern "C" void SendTwoVectorMessage(EXPL *, unsigned, void *, QW, QW, float, float);
 
 extern "C" QW g_2a2dd0;
 
@@ -35,7 +35,7 @@ void Swarm_AbsorbTouch(SWARM *pswarm, void *plo)
         wkr.damage = -pswarm->dhp;
         if (PaloAbsorbWkr(&wkr) != 0) {
             if (pswarm->pexpl != 0)
-                ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff((EXPL *)pswarm->pexpl, 4, 0, g_2a2dd0, prider->pos, 0.0f, 0.0f);
+                SendTwoVectorMessage((EXPL *)pswarm->pexpl, 4, 0, g_2a2dd0, prider->pos, 0.0f, 0.0f);
             Swarm_SetRiderState(pswarm, prider, 2);
         }
         pswarm->fTouchQueued = 0;

@@ -10,7 +10,7 @@ Everything here describes the retail executable; no game bytes.
 | `us/checksum.sha1` | SHA-1 of the USA executable; `setup.sh` and `scripts/verify_image.py` check your copy against it |
 | `us/blockers.tsv` | The permanent blockers (VU0, MMI, COP0, hand-written assembly, or `remnant`: a chunk that is not a function), written by `make blockers` (`scripts/classify_blockers.py`) |
 | `us/handwritten_asm.txt` | Functions retail wrote in assembly (`scripts/matching/handwritten.py`) |
-| `us/whole_files.tsv` | Whole source files proved from the constructor list: range and file under `src/` ([docs/ROADMAP.md](../docs/ROADMAP.md) "Next", item 2) |
+| `us/whole_files.tsv` | Whole source files proved from the constructor list: range and file under `src/` |
 | `us/data_files.tsv` | Data defined in C, linked at retail's address: range and file under `src/` (item 3) |
 | `us/sony_gcc29.txt` | The SDK-range functions built with Sony's ee-gcc 2.9 ([docs/build/compiler-identification.md](../docs/build/compiler-identification.md)) |
 | `us/sony_gcc29_01.txt` | The libm functions that divide, built with Sony's ee-gcc 2.9-ee-991111-01 (a Linux build, run by Docker; [docs/build/compiler-identification.md](../docs/build/compiler-identification.md)) |

@@ -2,7 +2,7 @@
 
 What a native PC port of Sly 2 needs from this repository, what the Sly 1 port teaches, and who does what. The port itself lives
 in another repository; this one stays a byte-matching decompilation ([PRESERVATION_AND_PORT.md](PRESERVATION_AND_PORT.md) "The
-rule"). Our side of the work is in [ROADMAP.md](ROADMAP.md) items 4 and 7.
+rule").
 
 Written 2026-11-21 from a reading of OpenThievius's `wip/native-sly-port` branch (commit `612bc16`, AGPL-3.0-or-later) and a grep of
 our `src/` and `include/`. Facts only: no code from that branch is copied here.
@@ -45,7 +45,7 @@ to a file and failing when the text drifts. None of it carries over to Sly 2. It
 | Inline asm | `sync`, `mfc0`, VU0 in function bodies | replace each string | none in game code: one place, `ps2inline.h` and `vu0inline.h` |
 | 64-bit `long` | `long` is 64 bits on the EE, 32 on i386 and Windows | ABI header | 642 lines of bare `long` |
 
-The last-but-one row is where we are already ahead: the shared helpers are one header a port replaces. ROADMAP item 7 does the same
+The last-but-one row is where we are already ahead: the shared helpers are one header a port replaces. We do the same
 for the other rows.
 
 ## What is different for Sly 2
@@ -57,7 +57,7 @@ for the other rows.
 - **Vectors by value** in 128-bit registers (`VECTOR` arguments and returns), the aggregates-by-value row above.
 - **More assembly left.** 812 permanent blockers (VU0, MMI, COP0, hand-written, remnants) and the unmatched functions need host
   versions in the port. The Sly 1 port needed 334 backfills even at 100% matched. Our `nonmatching/` drafts compile and are a
-  starting point for the unmatched ones, unverified; the blockers need the semantics lines of ROADMAP item 4.
+  starting point for the unmatched ones, unverified; the blockers need the semantics lines.
 - **Rendering** goes through VU1 microcode in `.vutext` ([game/vu1-microcode.md](game/vu1-microcode.md)), like Sly 1's: the part the
   Sly 1 port has not solved.
 
@@ -102,7 +102,7 @@ script is a scratch tool (not in the repository); the regular expressions are ro
 | Pointers read at a raw offset `*(T **)(p + 0x..)` | 32, 13 | 386, 200 |
 | Addresses cast to `int`/`u32` | 411, 110 | 220, 159 |
 | Uncached or scratchpad aliases | 82, 33 | 56, 37 |
-| An integer type for "holds an address" | `sptr`/`uptr` (include/common.h) | none (`sptr`/`uptr` added after this measurement, ROADMAP item 7) |
+| An integer type for "holds an address" | `sptr`/`uptr` (include/common.h) | none (`sptr`/`uptr` added after this measurement) |
 
 Our layout checks only compile for the PS2 (`#if defined(__mips__)`); they were measured with `offsetof` in a scratch copy of
 `include/`. Not counted anywhere: `int` fields and padding that hold pointers without a cast, which no compiler sees.
@@ -126,7 +126,7 @@ What the numbers say:
   fix the flagged sites (mostly by typing them `sptr`/`uptr` or as real pointers), drop the mapping of retail's data, and the
   32-bit-only parts (the fixed mapping, the freestanding Linux launcher) go. Route B would mean dropping that pipeline for a tool
   that cannot read its C++.
-- **Sly 2, as the roadmap gets there.** Route A's prerequisites are this repository's ROADMAP items 1 (shared types: members instead
+- **Sly 2, once the prerequisites are in.** Route A's prerequisites are this repository's shared types (shared types: members instead
   of raw offsets), 3 (data from C) and 7 (host-portable source), all of which keep the bytes. With classes compiled natively and
   nothing reading them at retail's offsets, the `virtual` layout question goes away.
 - **What route A cannot avoid:** host versions of every blocker and inline helper, and assets converted at extraction where the game
@@ -135,7 +135,7 @@ What the numbers say:
 
 ## On our side
 
-In ROADMAP order; each keeps `make elf` byte for byte.
+In order; each keeps `make elf` byte for byte.
 
 1. **Shared types** (item 1): one definition per class, so a port fixes a layout once.
 2. **Port-facing metadata** (item 4): a layer column (platform against game), exports in sly1-decomp's schema

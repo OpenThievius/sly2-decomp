@@ -52,7 +52,7 @@ struct GEOMLVO {
     /* 0x8 */ struct GEOMTRI *atri;
 };
 
-/* a shape's BSP tree (CBinaryInputStream_ReadBspc fills it) */
+/* a shape's BSP tree (ReadFaceTree fills it) */
 struct GEOMBSP {
     /* 0x0 */ s32 cbsp;
     /* 0x4 */ s32 field_0x4;

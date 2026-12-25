@@ -12,13 +12,13 @@ void ClearReconVisibility(BINOCRECON *, int);
 void HideReconLinks(BINOCRECON *);
 int NewEmitter(int, int);
 void SeekBlotLabel(BLOT *, int, float);
-void SetBlotBlots(BLOT *, int);
+void SetBlotState(BLOT *, int);
 void SetBlotModal(BLOT *, int);
 void SetClockRate(void *, int, float);
 void SetEmitterUnpositioned(int, int);
 void SetHandsOff(void *, int);
 void SetReconTargetDone(RECON *, int);
-void SetTimerTimers__FP5TIMER6TIMERS(BLOT *, int);
+void SetWantedBlotState(BLOT *, int);
 void ShowReconLinks(BINOCRECON *);
 int StartStream(void *, int, int);
 void StartWipe(void *, int, int);
@@ -30,8 +30,8 @@ void bevy_ui_binoc_recon_2021f8(BINOCRECON *);
 int bevy_ui_binoc_recon_2022d8(BINOCRECON *);
 void func_0014FE28(void *);
 void func_001FE5B8(void *, int, int);
-void func_00213928(BLOT *, int);
-void func_00213B00(BLOT *, int);
+void StopBlotSpriteLabel(BLOT *, int);
+void PlayBlotSpriteLabel(BLOT *, int);
 extern char B_002DE390;
 extern char B_002DEB30;
 extern char B_003DD040;
@@ -70,23 +70,23 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *arg0, int arg1) {
         case 1:
             UpdateReconLinkFades(arg0);
             bevy_ui_binoc_recon_202030(arg0);
-            func_00213B00(arg0->pblotA, 0x35D);
+            PlayBlotSpriteLabel(arg0->pblotA, 0x35D);
             if (arg0->clist > 0) {
-                func_00213B00(arg0->pblotA, 0x35E);
+                PlayBlotSpriteLabel(arg0->pblotA, 0x35E);
             }
             bevy_ui_binoc_recon_2021f8(arg0);
             break;
         case 4:
-            func_00213928(arg0->pblotB, 0x359);
+            StopBlotSpriteLabel(arg0->pblotB, 0x359);
             break;
         case 5:
         case 6:
-            func_00213928(arg0->pblotB, 0x35A);
+            StopBlotSpriteLabel(arg0->pblotB, 0x35A);
             break;
         case 7:
-            func_00213928(arg0->pblotA, 0x356);
-            func_00213928(arg0->pblotB, 0x356);
-            func_00213928(arg0->pblotB, 0x357);
+            StopBlotSpriteLabel(arg0->pblotA, 0x356);
+            StopBlotSpriteLabel(arg0->pblotB, 0x356);
+            StopBlotSpriteLabel(arg0->pblotB, 0x357);
             break;
         case 8: {
             LO *holder = *arg0->pplo;
@@ -99,7 +99,7 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *arg0, int arg1) {
             }
             SetClockRate(&g_2dded0, 0, 1.0f);
             func_001FE5B8(&B_003DD040, 1, 1);
-            func_00213928(arg0->pblotA, 0x358);
+            StopBlotSpriteLabel(arg0->pblotA, 0x358);
             break;
         }
         case 9:
@@ -117,9 +117,9 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *arg0, int arg1) {
             bevy_camera_follow_activity(&B_002DEB30, 0xA, 0);
             arg0->precon = 0;
             if (bevy_ui_binoc_recon_2022d8(arg0) != 0) {
-                func_00213B00(arg0->pblotA, 0x35D);
+                PlayBlotSpriteLabel(arg0->pblotA, 0x35D);
                 if (arg0->clist > 0) {
-                    func_00213B00(arg0->pblotA, 0x35E);
+                    PlayBlotSpriteLabel(arg0->pblotA, 0x35E);
                 }
             }
             bevy_ui_binoc_recon_2021f8(arg0);
@@ -139,27 +139,27 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *arg0, int arg1) {
             bevy_camera_follow_activity(&B_002DEB30, 9, 0);
             return;
         case 1:
-            func_00213928(arg0->pblotA, 0x35D);
+            StopBlotSpriteLabel(arg0->pblotA, 0x35D);
             arg0->pblotB->Select(0x339);
             return;
         case 5:
-            func_00213B00(arg0->pblotB, 0x35A);
+            PlayBlotSpriteLabel(arg0->pblotB, 0x35A);
             SeekBlotLabel(arg0->pblotB, 0x35A, 0.0f);
             return;
         case 6:
-            func_00213B00(arg0->pblotB, 0x35A);
+            PlayBlotSpriteLabel(arg0->pblotB, 0x35A);
             SeekBlotLabel(arg0->pblotB, 0x35A, 0.0f);
             return;
         case 7:
             SetEmitterUnpositioned(NewEmitter(0x52, previous), 0);
             arg0->sidA = arg0->precon->field_0xF4;
-            func_00213B00(arg0->pblotA, 0x356);
-            func_00213B00(arg0->pblotB, 0x356);
-            func_00213B00(arg0->pblotB, 0x357);
+            PlayBlotSpriteLabel(arg0->pblotA, 0x356);
+            PlayBlotSpriteLabel(arg0->pblotB, 0x356);
+            PlayBlotSpriteLabel(arg0->pblotB, 0x357);
             return;
         case 8: {
-            func_00213928(arg0->pblotA, 0x35B);
-            func_00213B00(arg0->pblotA, 0x358);
+            StopBlotSpriteLabel(arg0->pblotA, 0x35B);
+            PlayBlotSpriteLabel(arg0->pblotA, 0x358);
             LO **handle = arg0->pplo;
             arg0->grfSaved = GrfOf(*handle) & ~1;
             AddGrf(*handle, 0x102);
@@ -176,7 +176,7 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *arg0, int arg1) {
         case 4:
             ((RECONBLOTVIEW *)arg0->pblotB)->precon = arg0->precon;
             arg0->pblotB->Select(0x337);
-            func_00213B00(arg0->pblotB, 0x359);
+            PlayBlotSpriteLabel(arg0->pblotB, 0x359);
             SeekBlotLabel(arg0->pblotB, 0x359, 0.0f);
             return;
         case 2:
@@ -196,13 +196,13 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *arg0, int arg1) {
                 bevy_camera_follow_activity(&B_002DEB30, 0xB, 0);
                 BLOT *first = arg0->pblotA;
                 if (first->blots != 0) {
-                    SetBlotBlots(first, 1);
-                    SetTimerTimers__FP5TIMER6TIMERS(arg0->pblotA, 1);
+                    SetBlotState(first, 1);
+                    SetWantedBlotState(arg0->pblotA, 1);
                 }
                 BLOT *second = arg0->pblotB;
                 if (second->blots != 0) {
-                    SetBlotBlots(second, 1);
-                    SetTimerTimers__FP5TIMER6TIMERS(arg0->pblotB, 1);
+                    SetBlotState(second, 1);
+                    SetWantedBlotState(arg0->pblotB, 1);
                 }
             }
             break;

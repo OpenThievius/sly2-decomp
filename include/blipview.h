@@ -21,7 +21,7 @@ struct BLIPGVIEW {
     u8 unknown_0x3C[0xA4];
     /* 0xE0 */ struct LOVIEW *ploSource;    /* SubscribeBlipgObject: the subscribed object (class 29 and up) */
     u8 unknown_0xE4[0x364];
-    /* 0x448 */ struct DL dlBlips;          /* the group's blips (ibDle 0x1090): InitBlipg, RemoveBlip, PblipNew */
+    /* 0x448 */ struct DL dlBlips;          /* the group's blips (ibDle 0x1090): InitParticleSystem, RemoveBlip, PblipNew */
 };
 
 struct BLIPVIEW {

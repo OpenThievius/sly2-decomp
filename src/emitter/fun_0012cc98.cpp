@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-struct ACGC { int pad; float g; };
-extern "C" void func_0012CC98(ACGC *pacgc, float *pg, float *pdg)
+/* an animation channel that holds one value */
+struct CONSTANTCHANNEL {
+    int field_0x0;
+    float value;
+};
+
+/* The channel's value and rate of change, for whichever is asked: the value never changes. */
+extern "C" void func_0012CC98(CONSTANTCHANNEL *channel, float *value, float *rate)
 {
-    if (pg != 0)
-        *pg = pacgc->g;
-    if (pdg != 0)
-        *pdg = 0.0f;
+    if (value != 0)
+        *value = channel->value;
+    if (rate != 0)
+        *rate = 0.0f;
 }

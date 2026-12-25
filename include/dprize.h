@@ -46,8 +46,8 @@ struct OIDPLO {
 
 /* ROWS3: rows3.h */
 
-/* the HUD-spot ripple (a RIP of type 9, made by PripNewRipg; rip.h): a view of it as the two functions that start one see it, with
-   the subclass's words past RIP's 0xF0 bytes. The RIP class keeps its vtable pointer at 0xEC (ConstructRipOfType stores it); slot 1 (entry at offset 8: delta, index, function) takes the position the
+/* the HUD-spot ripple (a RIP of type 9, made by CreateEffect; rip.h): a view of it as the two functions that start one see it, with
+   the subclass's words past RIP's 0xF0 bytes. The RIP class keeps its vtable pointer at 0xEC (ConstructEffectOfKind stores it); slot 1 (entry at offset 8: delta, index, function) takes the position the
    ripple starts at, a scale and a flag. Read by hand: as a virtual the call loads the vtable pointer after the stores, retail before. */
 struct RIPVTENTRY {
     s16 delta;
@@ -59,7 +59,7 @@ struct RIPVT {
     /* 0x8 */ RIPVTENTRY slot1;
 };
 /* The parameter block of a RIPHUDSPOT's variant (D_002C0DA0 the coin's, D_002C0E10 the charm's): 28 words. Words 24 and 25 are the PMF
-   UpdateSmack calls on the target when the spot's lifetime ends (retail: delta 0, index -1, a function); the others are floats the
+   RunEffectEndCallback calls on the target when the spot's lifetime ends (retail: delta 0, index -1, a function); the others are floats the
    spot's update reads. On a host the PMF is 16 bytes, so there the block is this struct (RIPHUDSPOT::pparam points at it). */
 struct RIPHUDSPOTPARAM {
     u32 aw[24];

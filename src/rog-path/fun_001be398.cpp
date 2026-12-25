@@ -21,8 +21,8 @@ extern "C" {
 void AllocStatic__4DMASiP2QW(DMAS *, s32, QW *);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
-void PackXYZ__4GIFSiii(GIFS *, int, int, s64);
-void AddPrimEnd__4GIFS(GIFS *);
+void AddGifXyzEntry(GIFS *, int, int, s64);
+void EndGifPacket(GIFS *);
 void DMAS_DetachCopyPermanent(DMAS *, int *, void **, void **);
 int AllocZpr(ZPR *, int);
 unsigned NLog2__FUi(unsigned);
@@ -73,16 +73,16 @@ extern "C" void func_001BE398(ROGWINDOW *window, ZPR *zpr)
     PackAD__4GIFSll(&gifs, 1, 0);
     AddPrimPack__4GIFSiiUl(&gifs, 6, 1, 5);
     for (int x = left; x < left + window->width; x += 0x20) {
-        PackXYZ__4GIFSiii(&gifs, x << 4, top << 4, 0);
-        PackXYZ__4GIFSiii(&gifs, (x + 0x20) << 4, (top + window->height) << 4, 0);
+        AddGifXyzEntry(&gifs, x << 4, top << 4, 0);
+        AddGifXyzEntry(&gifs, (x + 0x20) << 4, (top + window->height) << 4, 0);
     }
-    AddPrimEnd__4GIFS(&gifs);
+    EndGifPacket(&gifs);
     DMAS_DetachCopyPermanent(&gifs, &window->cqwTarget, 0, (void **)&window->aqwTarget);
     AllocStatic__4DMASiP2QW(&gifs, 0x40, packet);
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
     PackAD__4GIFSll(&gifs, 6, window->tex0);
     PackAD__4GIFSll(&gifs, 0x14, 0x60);
     PackAD__4GIFSll(&gifs, 8, 5);
-    AddPrimEnd__4GIFS(&gifs);
+    EndGifPacket(&gifs);
     DMAS_DetachCopyPermanent(&gifs, &window->cqwTexture, 0, (void **)&window->aqwTexture);
 }

@@ -46,7 +46,7 @@ extern "C" void StopSwAmbSfx(void *, void *, void *, void *);
 
 extern "C" void JoltCm(void *, void *);
 
-extern "C" void TriggerJoyRumbleRumk__FP3JOY4RUMKf_131290(void *, void *, float);
+extern "C" void StartPadRecordPattern_131290(void *, void *, float);
 
 extern "C" void *PloFindSwObject_thunk(void *, int, void *, void *);
 
@@ -108,7 +108,7 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, EVT *pevt)
         JoltCm(&B_002DDF40, pevt->pv);
         break;
     case 3:
-        TriggerJoyRumbleRumk__FP3JOY4RUMKf_131290(&B_002DFC00, pevt->pv, pevt->u.f);
+        StartPadRecordPattern_131290(&B_002DFC00, pevt->pv, pevt->u.f);
         break;
     case 4: {
         void *obj = PloFindSwObject_thunk(&B_003DD490, 4, pevt->pv, PloRootOrAseg_131290(pasega));

@@ -3,7 +3,7 @@
 struct TMP { union { AFFINE2D dummy; struct { RGBA t0; char p0[12]; RGBA t1; char p1[12]; } c; } v; union { AFFINE2D lerped; struct { RGBA t2; char p2[12]; RGBA t3; } c; } u; };
 extern "C" void ClearSle(void *);
 extern "C" void CombineColorTransforms(RGBA *, RGBA *, RGBA *, RGBA *, RGBA *, RGBA *);
-extern "C" void func_00215850(MOVIECHAR *, SLOT *, float, AFFINE2D *, RGBA *, RGBA *);
+extern "C" void UpdateMovieCharacter(MOVIECHAR *, SLOT *, float, AFFINE2D *, RGBA *, RGBA *);
 
 static inline AFFINE2D Mult(const AFFINE2D &child, const AFFINE2D &parent)
 {
@@ -90,7 +90,7 @@ extern "C" void RefreshSpriteInstance(float dt, SPRITELABEL *label, int iinst, A
         if (slot->pchar != 0) {
             tmp.v.c.t0 = outAdd;
             tmp.v.c.t1 = outMul;
-            func_00215850(slot->pchar, slot, dt, &xf, &tmp.v.c.t0, &tmp.v.c.t1);
+            UpdateMovieCharacter(slot->pchar, slot, dt, &xf, &tmp.v.c.t0, &tmp.v.c.t1);
         }
         slot->tUpdated = t;
         slot->xf = xf;

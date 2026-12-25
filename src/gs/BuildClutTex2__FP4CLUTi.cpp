@@ -1,4 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+
+/* the GS's TEX0 register (TEX2 writes its psm and palette fields) */
 struct TEX0 {
     u64 tbp0 : 14;
     u64 tbw : 6;
@@ -13,14 +16,28 @@ struct TEX0 {
     u64 csa : 5;
     u64 cld : 3;
 };
-struct CLUT { u8 unknown_0x0[8]; u16 count; u8 unknown_0xA[0xE]; TEX0 tex0; };
 
-void BuildClutTex2__FP4CLUTi(CLUT *pclut, int iblock)
+struct CLUT {
+    u8 unknown_0x0[8];
+    /* 0x08 */ u16 colorCount;
+    u8 unknown_0xA[0xE];
+    /* 0x18 */ TEX0 tex2;
+};
+
+/* GS pixel formats */
+enum {
+    GS_PSMCT32 = 0,
+    GS_PSMT8 = 0x13,
+    GS_PSMT4 = 0x14
+};
+
+/* The register that loads a palette placed at a block of GS memory: 4-bit indices for up to 16 colors, 8-bit above. */
+void BuildClutTex2__FP4CLUTi(CLUT *palette, int block)
 {
-    pclut->tex0.cbp = iblock;
-    pclut->tex0.psm = pclut->count <= 0x10 ? 0x14 : 0x13;
-    pclut->tex0.cpsm = 0;
-    pclut->tex0.csm = 0;
-    pclut->tex0.csa = 0;
-    pclut->tex0.cld = 1;
+    palette->tex2.cbp = block;
+    palette->tex2.psm = palette->colorCount <= 0x10 ? GS_PSMT4 : GS_PSMT8;
+    palette->tex2.cpsm = GS_PSMCT32;
+    palette->tex2.csm = 0;
+    palette->tex2.csa = 0;
+    palette->tex2.cld = 1;
 }

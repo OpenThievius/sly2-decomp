@@ -10,7 +10,7 @@ extern QW g_2a2dd0;
 extern SO *g_2dd5bc; /* the Bentley: InitBentley stores it */
 void SetXfKind(void *, XF *, int);
 void ScheduleJtGlance(void *);
-void ExplodeExpl(void *);
+void SendEmptyMessage(void *);
 void SetJmpBodyState(void *, int, int);
 void SetAttachSubstate(void *, int);
 void SetJtZapState(void *, int);
@@ -94,7 +94,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
             }
             if (pexpl != 0) {
                 pexpl->Add();
-                ExplodeExpl(pexpl);
+                SendEmptyMessage(pexpl);
                 pexpl->Remove();
             }
         }

@@ -13,7 +13,7 @@ LO *PloFindSwObject_thunk(SW *, int, int, LO *);
 LO *func_001C4AF8(SW *, QW);
 QW PosLoWorld(LO *);
 QW ConvertXfVec(XF *, XF *, QW);
-void CalculateVectorPanTilt__FP6VECTORPfT1(QW, float *, float *);
+void GetVectorAngles(QW, float *, float *);
 void ResortXfActList(ALO *, XF *);
 }
 
@@ -70,7 +70,7 @@ extern "C" void GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR(ACT2 *pactla)
         pactla->fTracking = 0;
     } else {
         float pan, tilt;
-        CalculateVectorPanTilt__FP6VECTORPfT1(ConvertXfVec(0, pactla->act.pxf->pxfParent, relative), &pan, &tilt);
+        GetVectorAngles(ConvertXfVec(0, pactla->act.pxf->pxfParent, relative), &pan, &tilt);
         pan = GLimitLm(&pactla->lmPan, GEvaluateClq(&pactla->clqPan, pan));
         tilt = GLimitLm(&pactla->lmTilt, GEvaluateClq(&pactla->clqTilt, tilt));
         posGoal.x = 0.0f;
