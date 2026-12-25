@@ -5,14 +5,14 @@
 extern "C" {
 extern int B_002E1E54; /* the language: its audio is the track of number B_002E1E54 + 1 */
 extern int g_2dedbc;
-int CMpeg_CbDemuxed(CMpeg *, int);
+int FeedMovieDecoder(CMpeg *, int);
 int sceMpegInit();
 s32 sceMpegCreate(void *, void *, int);
 void *sceMpegAddStrCallback(void *, int, int, void *, CMpeg *);
 s32 sceMpegAddCallback(void *, int, void *, CMpeg *);
-s32 FMpegAcceptVideo__FP7sceMpegP16sceMpegCbDataStrP5CMpeg();
-void FMpegAcceptAudio__FP7sceMpegP16sceMpegCbDataStrP5CMpeg();
-int FMpegDecodeVideo__FP7sceMpegP13sceMpegCbDataP5CMpeg();
+s32 AcceptMovieDataIntoRing();
+void PassMovieDataToStream();
+int FlushMovieToIpu();
 int FMpegBackground();
 s32 func_001B3508();
 }
@@ -35,7 +35,7 @@ enum {
     DISPLAY_FIELD_MODE_OFF = 0
 };
 
-/* what CMpeg_CbDemuxed gives */
+/* what FeedMovieDecoder gives */
 enum {
     MOVIE_FEED_TAKEN = 0
 };
@@ -56,17 +56,17 @@ void CMpeg_Start(CMpeg *mpeg, CBinaryAsyncStream *stream)
     mpeg->audio.Init();
     sceMpegInit();
     sceMpegCreate(decoder, mpeg->pbBuffer + MOVIE_BUFFER_DECODER_WORK, DECODER_WORK_BYTES);
-    sceMpegAddStrCallback(decoder, STREAM_VIDEO, 0, (void *)FMpegAcceptVideo__FP7sceMpegP16sceMpegCbDataStrP5CMpeg, mpeg);
-    sceMpegAddStrCallback(decoder, STREAM_AUDIO, 0, (void *)FMpegAcceptAudio__FP7sceMpegP16sceMpegCbDataStrP5CMpeg, mpeg);
-    sceMpegAddStrCallback(decoder, STREAM_LANGUAGE_AUDIO, 0, (void *)FMpegAcceptAudio__FP7sceMpegP16sceMpegCbDataStrP5CMpeg, mpeg);
-    sceMpegAddStrCallback(decoder, STREAM_AUDIO, B_002E1E54 + 1, (void *)FMpegAcceptAudio__FP7sceMpegP16sceMpegCbDataStrP5CMpeg, mpeg);
-    sceMpegAddStrCallback(decoder, STREAM_LANGUAGE_AUDIO, B_002E1E54 + 1, (void *)FMpegAcceptAudio__FP7sceMpegP16sceMpegCbDataStrP5CMpeg, mpeg);
-    sceMpegAddCallback(decoder, DECODER_STALL, (void *)FMpegDecodeVideo__FP7sceMpegP13sceMpegCbDataP5CMpeg, mpeg);
+    sceMpegAddStrCallback(decoder, STREAM_VIDEO, 0, (void *)AcceptMovieDataIntoRing, mpeg);
+    sceMpegAddStrCallback(decoder, STREAM_AUDIO, 0, (void *)PassMovieDataToStream, mpeg);
+    sceMpegAddStrCallback(decoder, STREAM_LANGUAGE_AUDIO, 0, (void *)PassMovieDataToStream, mpeg);
+    sceMpegAddStrCallback(decoder, STREAM_AUDIO, B_002E1E54 + 1, (void *)PassMovieDataToStream, mpeg);
+    sceMpegAddStrCallback(decoder, STREAM_LANGUAGE_AUDIO, B_002E1E54 + 1, (void *)PassMovieDataToStream, mpeg);
+    sceMpegAddCallback(decoder, DECODER_STALL, (void *)FlushMovieToIpu, mpeg);
     sceMpegAddCallback(decoder, DECODER_COLOR_CONVERSION, (void *)FMpegBackground, mpeg);
     sceMpegAddCallback(decoder, DECODER_ERROR, (void *)func_001B3508, mpeg);
     int feedResult;
     do {
-        feedResult = CMpeg_CbDemuxed(mpeg, 1);
+        feedResult = FeedMovieDecoder(mpeg, 1);
     } while (feedResult == MOVIE_FEED_TAKEN);
     g_2dedbc = DISPLAY_FIELD_MODE_OFF;
 }

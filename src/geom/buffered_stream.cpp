@@ -414,7 +414,7 @@ struct Mesh {
 
 extern "C" {
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void BuildPlane(MeshFace *face, QW position0, QW position1, QW position2);
 void ReadBufferedVector3_117FD0(void *stream, void *destination);
 }
@@ -440,13 +440,13 @@ extern "C" void ReadMeshFromStream(BufferedStream *stream, Mesh *mesh)
     mesh->faceCount = ReadBufferedU16(stream);
     scratch.allocreq.cb = mesh->faceCount << 5;
     scratch.allocreq.cbAlign = 0x10;
-    mesh->faces = (MeshFace *)PvAllocSwClearImpl__Fi(&scratch.allocreq);
+    mesh->faces = (MeshFace *)AllocateZeroedFrontMemory(&scratch.allocreq);
     int edgeCount = ReadBufferedU16(stream);
     scratch.allocreq.cbAlign = 0x10;
     mesh->edgeCount = edgeCount;
     scratch.allocreq.cb = edgeCount * sizeof(MeshEdge);
     MeshEdge *freeEdge;
-    freeEdge = mesh->edges = (MeshEdge *)PvAllocSwClearImpl__Fi(&scratch.allocreq);
+    freeEdge = mesh->edges = (MeshEdge *)AllocateZeroedFrontMemory(&scratch.allocreq);
     int faceIndex;
     faceIndex = 0;
     while (faceIndex < mesh->faceCount) {
@@ -499,7 +499,7 @@ struct FaceTree {
     FaceTreeNode *nodes;
 };
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" char D_002BBAF0; // the face of a node that names none
 
@@ -511,7 +511,7 @@ void ReadFaceTree(BufferedStream *stream, Mesh *mesh, FaceTree *tree)
     ALLOCREQ allocreq;
     allocreq.cb = tree->nodeCount * sizeof(FaceTreeNode);
     allocreq.cbAlign = 0x10;
-    tree->nodes = (FaceTreeNode *)PvAllocSwClearImpl__Fi(&allocreq);
+    tree->nodes = (FaceTreeNode *)AllocateZeroedFrontMemory(&allocreq);
     for (int nodeIndex = 0; nodeIndex < tree->nodeCount; nodeIndex++) {
         FaceTreeNode *node = &tree->nodes[nodeIndex];
         unsigned faceIndex = stream->ReadU16();

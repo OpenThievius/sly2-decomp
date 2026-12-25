@@ -6,7 +6,7 @@
 #include "swheaps.h"
 struct ACT;
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" void InitSl(void *, int);
 extern "C" void InitZpr__FP3ZPR3ZPKP2LO(ZPR *, int, int);
 extern "C" void func_001BE398(ROGWINDOW *, ZPR *);
@@ -26,10 +26,10 @@ extern "C" void AllocSwBuffers(SW *sw)
     ROGWINDOW *entry = sw->arogwindow;
     req.cb = 0x8000;
     req.cbAlign = 0x10;
-    sw->agrfentry = (GRFENTRY *)PvAllocSwClearImpl__Fi(&req);
+    sw->agrfentry = (GRFENTRY *)AllocateZeroedFrontMemory(&req);
     req.cb = 0x28;
     req.cbAlign = 0x10;
-    SCOPE *pscope = (SCOPE *)PvAllocSwClearImpl__Fi(&req);
+    SCOPE *pscope = (SCOPE *)AllocateZeroedFrontMemory(&req);
     sw->pscopeDefault = pscope;
     pscope->field_0x0 = -1;
     sw->pscopeDefault->field_0x8 = -1;

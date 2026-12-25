@@ -2,7 +2,7 @@
 #include "jsg.h"
 #include "stackframe.h"
 extern "C" {
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
 void AddJsgContext(JSG *, int);
@@ -17,7 +17,7 @@ void CSeq_LoadFromBrx(JSG *pjsg, void *pbis)
     ALLOCREQ *preq = &req;
     preq->cb = 0xA000;
     preq->cbAlign = 0x10;
-    pjsg->ajsge = PvAllocStackImpl__Fi(preq);
+    pjsg->ajsge = AllocateBackMemory(preq);
     AddJsgContext(pjsg, -1);
     pjsg->fPendingCut = 1;
     LoadLoFromBrx(pjsg, pbis);

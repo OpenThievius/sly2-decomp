@@ -7,8 +7,8 @@ extern SW B_003DD490;
 extern "C" {
 void SetHandsOff(void *, int);
 void ClearHandsOff(void *, int);
-void SetBlotBlots(BLOT *, int);
-void SetTimerTimers__FP5TIMER6TIMERS(BLOT *, int);
+void SetBlotState(BLOT *, int);
+void SetWantedBlotState(BLOT *, int);
 void JobMenu_BuildList(JOBMENU *);
 void JobMenu_SetPage(JOBMENU *menu, int page)
 {
@@ -29,7 +29,7 @@ void JobMenu_SetPage(JOBMENU *menu, int page)
         ClearHandsOff(&B_003DD490, 0);
         menu->Slot11();
         if (menu->pblot->blots > 0)
-            SetTimerTimers__FP5TIMER6TIMERS(menu->pblot, 1);
+            SetWantedBlotState(menu->pblot, 1);
         menu->labelHolder2 = menu->labelHolder1 = menu->labelHolder0 = -1;
         break;
     case 0:
@@ -41,8 +41,8 @@ void JobMenu_SetPage(JOBMENU *menu, int page)
         else
             menu->pblot->labelAppear = 0x4E1;
         if (menu->pblot->blots != 0) {
-            SetBlotBlots(menu->pblot, 1);
-            SetTimerTimers__FP5TIMER6TIMERS(menu->pblot, 2);
+            SetBlotState(menu->pblot, 1);
+            SetWantedBlotState(menu->pblot, 2);
             menu->pblot->Update();
         }
         break;
@@ -60,8 +60,8 @@ void JobMenu_SetPage(JOBMENU *menu, int page)
         else
             menu->pblot->labelAppear = 0x4E4;
         if (menu->pblot->blots != 0) {
-            SetBlotBlots(menu->pblot, 1);
-            SetTimerTimers__FP5TIMER6TIMERS(menu->pblot, 2);
+            SetBlotState(menu->pblot, 1);
+            SetWantedBlotState(menu->pblot, 2);
             menu->pblot->Update();
         }
         break;

@@ -2,7 +2,7 @@
 #include "types.h"
 #include "memcard.h"
 
-/* the card menu's phase (func_001ACC38) */
+/* the card menu's phase (SetMemoryCardDisplayMode) */
 enum {
     CARD_MENU_PHASE_FAILED = 3
 };
@@ -19,10 +19,10 @@ typedef struct MENU {
 } MENU;
 
 void BusyMenu_Hide(void *);
-s32 CheckCardStatus(SAVE *);
+s32 PollMemoryCard(SAVE *);
 void MemcardMenu_SetState(MENU *, s32);
 s32 WriteSaveSlot(SAVE *, SLOT *);
-void func_001ACC38(MENU *, s32);
+void SetMemoryCardDisplayMode(MENU *, s32);
 extern MENU B_002E6550;
 extern u8 B_002E65A0[]; /* the busy menu */
 
@@ -30,9 +30,9 @@ extern u8 B_002E65A0[]; /* the busy menu */
 s32 func_001ABBE0(SAVE *save) {
     s32 error;
 
-    error = CheckCardStatus(save);
+    error = PollMemoryCard(save);
     if ((error != 0) || (error = WriteSaveSlot(save, save->pslotCur), (error != 0))) {
-        func_001ACC38(&B_002E6550, CARD_MENU_PHASE_FAILED);
+        SetMemoryCardDisplayMode(&B_002E6550, CARD_MENU_PHASE_FAILED);
         MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_AUTOSAVE_FAILED);
         BusyMenu_Hide(B_002E65A0);
     }

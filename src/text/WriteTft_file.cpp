@@ -31,11 +31,11 @@ struct OSTRM {
 };
 
 
-extern "C" void WriteTftDouble__FP3TFTP5OSTRMd_21E718(TFT *format, OSTRM *stream, double value);
+extern "C" void FormatFloatArg_21E718(TFT *format, OSTRM *stream, double value);
 
 extern "C" void WriteTftPchz__FP3TFTP5OSTRMPc_21E718(TFT *format, OSTRM *stream, char *text);
 
-extern "C" void WriteTftUl__FP3TFTP5OSTRMUl_21E718(TFT *format, OSTRM *stream, u64 value);
+extern "C" void FormatIntegerArg_21E718(TFT *format, OSTRM *stream, u64 value);
 
 extern "C" int strlen_21E718(const char *);
 
@@ -48,9 +48,9 @@ extern "C" char RO_002A9520[]; // " }"
 
 // Writes one parsed conversion, taking its argument from the caller's list; an unknown one is written as it stands.
 #ifdef __mips__
-void WriteTft__FP3TFTP5OSTRMPPcPci(TFT *format, OSTRM *stream, char **arguments, char *specification, int specificationLength)
+void FormatConversionArg(TFT *format, OSTRM *stream, char **arguments, char *specification, int specificationLength)
 #else
-void WriteTft__FP3TFTP5OSTRMPPcPci(TFT *format, OSTRM *stream, va_list *arguments, char *specification, int specificationLength) /* host: advances the caller's va_list */
+void FormatConversionArg(TFT *format, OSTRM *stream, va_list *arguments, char *specification, int specificationLength) /* host: advances the caller's va_list */
 #endif
 {
     u64 value;
@@ -87,7 +87,7 @@ void WriteTft__FP3TFTP5OSTRMPPcPci(TFT *format, OSTRM *stream, va_list *argument
         format->cbArg = FORMAT_LENGTH_INT;
 #ifndef __mips__
         /* host: a pointer is wider than retail's 32-bit slot read (cbArg 0), so %p reads a void * */
-        WriteTftUl__FP3TFTP5OSTRMUl_21E718(format, stream, (u64)va_arg(*arguments, void *));
+        FormatIntegerArg_21E718(format, stream, (u64)va_arg(*arguments, void *));
         return;
 #endif
     case 'b': case 'd': case 'i': case 'o': case 'u': case 'x':
@@ -100,7 +100,7 @@ void WriteTft__FP3TFTP5OSTRMPPcPci(TFT *format, OSTRM *stream, va_list *argument
         case FORMAT_LENGTH_LONG: value = va_arg(*arguments, u64); break; /* host: a 64-bit argument (`l`, `ll`, `L`, `q`) */
 #endif
         }
-        WriteTftUl__FP3TFTP5OSTRMUl_21E718(format, stream, value);
+        FormatIntegerArg_21E718(format, stream, value);
         return;
     case 'e': case 'f': case 'g':
         if (format->cVecElem != 0) {
@@ -132,7 +132,7 @@ void WriteTft__FP3TFTP5OSTRMPPcPci(TFT *format, OSTRM *stream, va_list *argument
                 for (int column = 0; column < format->cVecElem; column++) {
                     if (column != 0)
                         stream->CbWrite((void *)elementSeparator, strlen_21E718(elementSeparator));
-                    WriteTftDouble__FP3TFTP5OSTRMd_21E718(format, stream, (double)*element++);
+                    FormatFloatArg_21E718(format, stream, (double)*element++);
                 }
                 stream->CbWrite((void *)rowClose, strlen_21E718(rowClose));
                 row = nextRow;
@@ -144,9 +144,9 @@ void WriteTft__FP3TFTP5OSTRMPPcPci(TFT *format, OSTRM *stream, va_list *argument
 #ifdef __mips__
             char *slot = *arguments;
             *arguments = slot + ARGUMENT_SLOT_SIZE;
-            WriteTftDouble__FP3TFTP5OSTRMd_21E718(format, stream, *(double *)slot);
+            FormatFloatArg_21E718(format, stream, *(double *)slot);
 #else
-            WriteTftDouble__FP3TFTP5OSTRMd_21E718(format, stream, va_arg(*arguments, double));
+            FormatFloatArg_21E718(format, stream, va_arg(*arguments, double));
 #endif
         }
         return;
@@ -210,7 +210,7 @@ int CchOstrmPrintf(OSTRM *stream, char *format, va_list va) /* host: the parser 
             }
             if (*(unsigned char *)format == '%') {
                 int specificationLength = CchParsePchzTft(format, &conversion, &arguments);
-                WriteTft__FP3TFTP5OSTRMPPcPci(&conversion, stream, &arguments, format, specificationLength);
+                FormatConversionArg(&conversion, stream, &arguments, format, specificationLength);
                 format += specificationLength;
             }
         } while (*(unsigned char *)format != 0);
@@ -234,7 +234,7 @@ extern "C" s32 CchOstrmPrintf__FP5OSTRMPcT1_21EBB8(OSTRM_21EBB8 *, char *, va_li
 
 extern "C" void c21EBB8__5OSTRMi(OSTRM_21EBB8 *, s32);
 
-extern "C" void func_0020D618(OSTRM_21EBB8 *, s32);
+extern "C" void DestroyOutputStream(OSTRM_21EBB8 *, s32);
 
 #ifdef __mips__
 extern "C" s32 vprintf(char *format, void *arguments) {
@@ -246,7 +246,7 @@ extern "C" s32 vprintf(char *format, va_list arguments) { /* host: printf's va_l
 
     c21EBB8__5OSTRMi(&stream, -1);
     length = CchOstrmPrintf__FP5OSTRMPcT1_21EBB8(&stream, format, arguments);
-    func_0020D618(&stream, DESTROY_KEEP);
+    DestroyOutputStream(&stream, DESTROY_KEEP);
     return length;
 }
 
@@ -282,7 +282,7 @@ extern "C" s32 CchOstrmPrintf__FP5OSTRMPcT1_21EC60(OSTRM_21EC60 *, char *, va_li
 
 extern "C" void c21EC60__5OSTRMPvi(OSTRM_21EC60 *, char *, s32);
 
-extern "C" void func_0020D618_21EC60(OSTRM_21EC60 *, s32);
+extern "C" void DestroyOutputStream_21EC60(OSTRM_21EC60 *, s32);
 
 #ifdef __mips__
 extern "C" s32 vsprintf(char *buffer, char *format, void *arguments) {
@@ -295,7 +295,7 @@ extern "C" s32 vsprintf(char *buffer, char *format, va_list arguments) { /* host
     c21EC60__5OSTRMPvi(&stream, buffer, 0);
     length = CchOstrmPrintf__FP5OSTRMPcT1_21EC60(&stream, format, arguments);
     buffer[length] = 0;
-    func_0020D618_21EC60(&stream, DESTROY_KEEP);
+    DestroyOutputStream_21EC60(&stream, DESTROY_KEEP);
     return length;
 }
 

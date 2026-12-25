@@ -10,7 +10,7 @@ extern "C" QW PosLoWorld(void *);
 extern "C" void FindCrvClosestPointAll(CRV *, QW, void *, QW *, QW *, float *, float *);
 extern "C" void FindCrvClosestPointFromS(CRV *, QW, float, void *, QW *, QW *, float *, float *);
 extern "C" float GRandInRange(float, float);
-extern "C" float GSmoothA__FffffP4SMPAPf(float, float, float, float, SMPA *, float *);
+extern "C" float ApproachValueClampingVelocity(float, float, float, float, SMPA *, float *);
 extern "C" void GetPathPosFromS(CRV *, QW *, QW *, float);
 extern "C" void SwarmGroup_UpdateTargets(void *, SWARMGROUP *);
 extern "C" void Swarm_UpdateRiderState(void *, void *);
@@ -50,7 +50,7 @@ extern "C" void Swarm_Update(SWARM *pswarm)
         }
         SwarmGroup_UpdateTargets(pswarm, pgroup);
         for (SWARMRIDER *prider = (SWARMRIDER *)pgroup->dl.head; prider; prider = (SWARMRIDER *)prider->dle.next) {
-            prider->s = GSmoothA__FffffP4SMPAPf(prider->s, prider->v, prider->sGoal, g_2dded0.dt, &D_002BE888, &prider->v);
+            prider->s = ApproachValueClampingVelocity(prider->s, prider->v, prider->sGoal, g_2dded0.dt, &D_002BE888, &prider->v);
             GetPathPosFromS(pcrv, &prider->pos, &prider->tangent, prider->s);
             float accelOffset = D_FLT_002BE898 * prider->offset + D_FLT_002BE89C * prider->offsetVelocity;
             float accelRoll = D_FLT_002BE8A0 * prider->roll + D_FLT_002BE8A4 * prider->rollVelocity;

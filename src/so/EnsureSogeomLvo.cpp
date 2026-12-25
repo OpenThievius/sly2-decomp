@@ -11,8 +11,8 @@ union VU_QUAD { QW q; VECTOR v; };
 
 extern "C" {
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
-void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
+void *AllocateZeroedBackMemory(ALLOCREQ *);
 }
 
 static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
@@ -38,13 +38,13 @@ extern "C" void EnsureSogeomLvo(GEOM *pgeom)
     req.cb = sizeof(GEOMLVO);
     pgeom->plvo = (GEOMLVO *)PvAllocSwImpl__Fi(Aligned(&req));
     req.cb = pgeom->shapeWorld.cpos * sizeof(VECTOR);
-    pgeom->plvo->avel = (VECTOR *)PvAllocSwClearImpl__Fi(Aligned(&req));
+    pgeom->plvo->avel = (VECTOR *)AllocateZeroedFrontMemory(Aligned(&req));
     req.cb = pgeom->shapeWorld.cpos * sizeof(VECTOR);
-    pgeom->plvo->field_0x4 = (VECTOR *)PvAllocSwClearImpl__Fi(Aligned(&req));
+    pgeom->plvo->field_0x4 = (VECTOR *)AllocateZeroedFrontMemory(Aligned(&req));
     req.cb = pgeom->shapeWorld.csurf * sizeof(GEOMTRI);
-    pgeom->plvo->atri = (GEOMTRI *)PvAllocSwClearImpl__Fi(Aligned(&req));
+    pgeom->plvo->atri = (GEOMTRI *)AllocateZeroedFrontMemory(Aligned(&req));
     req.cb = pgeom->shapeWorld.csurf * sizeof(int);
-    int *acpos = (int *)PvAllocStackClearImpl__Fi(Aligned(&req));
+    int *acpos = (int *)AllocateZeroedBackMemory(Aligned(&req));
     for (int iedge = 0; iedge < pgeom->shapeWorld.cedge; iedge++) {
         GEOMEDGE *pedge = &pgeom->shapeWorld.aedge[iedge];
         for (int iside = 0; iside < 2; iside++) {

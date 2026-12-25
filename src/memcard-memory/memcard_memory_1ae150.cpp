@@ -15,7 +15,7 @@ extern char *g_2f6384; /* the front: the end of what is allocated from it */
 extern char *g_2f6388; /* the back: the start of what is allocated from it */
 
 /* The bytes free between the front and the back. */
-s32 func_001AE150(int) {
+s32 GetFreeHeapBytes(int) {
     return (s32)(g_2f6388 - g_2f6384);
 }
 }
@@ -37,7 +37,7 @@ extern "C" char *g_2f6388_1AE168;
 extern "C" int g_2f639c; /* the stack's depth, -1 for none */
 
 /* Makes the heap empty. */
-extern "C" void func_001AE168(void) {
+extern "C" void InitHeap(void) {
     char *base = (char *)((sptr)&D_0047220F & ~0xF);
     g_2f6380 = g_2f6384_1AE168 = base;
     g_2f6388_1AE168 = B_002F638C = EE_MEMORY_END;
@@ -47,16 +47,16 @@ extern "C" void func_001AE168(void) {
 
 extern "C" {
 /* Empty: a check left out of the game. */
-void CheckForOutOfMemory__Fv(void) {
+void CheckAllocationSize(void) {
 }
 }
 
-extern "C" void CheckForOutOfMemory__Fv_1AE1D0(s32);
+extern "C" void CheckAllocationSize_1AE1D0(s32);
 
 /* Takes memory from the front. */
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *request) {
     if (request->cb != 0) {
-        CheckForOutOfMemory__Fv_1AE1D0(request->cb);
+        CheckAllocationSize_1AE1D0(request->cb);
         s32 alignment = request->cbAlign;
         char *lastUsed = g_2f6384 - 1;
         char *aligned = (char *)(((uptr)lastUsed + alignment) & -alignment);
@@ -83,7 +83,7 @@ extern "C" void *PvAllocSwImpl__Fi_1AE2A0(ALLOCREQ *);
 
 extern "C" void *memset(void *, int, unsigned);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *request) {
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *request) {
     ALLOCREQ saved = *request;
     void *result = PvAllocSwImpl__Fi_1AE2A0(&saved);
     if (result != 0) {
@@ -102,17 +102,17 @@ void FreeSw__Fv(void) {
 }
 
 extern "C" {
-void CheckForOutOfMemory__Fv_1AE318(s32);
+void CheckAllocationSize_1AE318(s32);
 
 /* Takes memory from the back: it lasts until FreeStackImpl goes back to the mark below it. */
-void *PvAllocStackImpl__Fi(ALLOCREQ *request) {
+void *AllocateBackMemory(ALLOCREQ *request) {
     s32 size;
     char *result;
 
     size = request->cb;
     result = 0;
     if (size != 0) {
-        CheckForOutOfMemory__Fv_1AE318(size);
+        CheckAllocationSize_1AE318(size);
         result = (char *)((uptr)(g_2f6388 - ((request->cb + 0xF) & ~0xF)) & -request->cbAlign);
         g_2f6388 = result;
     }
@@ -120,13 +120,13 @@ void *PvAllocStackImpl__Fi(ALLOCREQ *request) {
 }
 }
 
-extern "C" void *PvAllocStackImpl__Fi_1AE378(ALLOCREQ *);
+extern "C" void *AllocateBackMemory_1AE378(ALLOCREQ *);
 
-extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *request) {
+extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *request) {
     ALLOCREQ saved;
     void *result;
     saved = *request;
-    result = PvAllocStackImpl__Fi_1AE378(&saved);
+    result = AllocateBackMemory_1AE378(&saved);
     if (result != 0) {
         memset(result, 0, request->cb);
     }
@@ -142,7 +142,7 @@ extern "C" char *B_002F63A0[]; /* the marks: the back at each depth */
 extern "C" s32 g_2f639c_1AE3D8;
 
 /* Marks the back, and keeps other threads off it. */
-extern "C" void InitStackImpl__Fv(void) {
+extern "C" void PushBackMemoryMark(void) {
     s32 depth;
 
     EnterCritSect__FP8CRITSECT(&B_002F6390_1AE3D8);
@@ -158,28 +158,28 @@ extern "C" char *B_002F63A0_1AE428[];
 extern "C" char *g_2f6388_1AE428;
 
 /* Gives back what was taken from the back since the last mark. */
-extern "C" void FreeStackImpl__Fv(void) {
+extern "C" void PopBackMemoryMark(void) {
     g_2f6388_1AE428 = B_002F63A0_1AE428[g_2f639c--];
     LeaveCritSect__FP8CRITSECT(&B_002F6390);
 }
 
 extern "C" {
-void InitStackImpl__Fv_1AE478();
+void PushBackMemoryMark_1AE478();
 
 /* CStackFrame (stackframe.h): a mark for the length of a scope. */
 s32 CStackFrame_Construct(s32 frame) {
-    InitStackImpl__Fv_1AE478();
+    PushBackMemoryMark_1AE478();
     return frame;
 }
 }
 
 extern "C" {
-void FreeStackImpl__Fv_1AE4A0();
+void PopBackMemoryMark_1AE4A0();
 
 void __builtin_delete_1AE4A0(s32);
 
 void CStackFrame_Destructor(s32 frame, s32 destroyFlags) {
-    FreeStackImpl__Fv_1AE4A0();
+    PopBackMemoryMark_1AE4A0();
     if (destroyFlags & 1 /* deleted, not only destroyed */) {
         __builtin_delete_1AE4A0(frame);
     }
@@ -200,14 +200,14 @@ void free(void) {
 
 struct SwAllocRequest { int size; int alignment; };
 
-void *PvAllocSwClearImpl__Fi_1AE4F8(SwAllocRequest *request);
+void *AllocateZeroedFrontMemory_1AE4F8(SwAllocRequest *request);
 
 void *__builtin_new(unsigned size)
 {
     SwAllocRequest request;
     request.size = size;
     request.alignment = 16;
-    return PvAllocSwClearImpl__Fi_1AE4F8(&request);
+    return AllocateZeroedFrontMemory_1AE4F8(&request);
 }
 
 extern "C" {
@@ -217,7 +217,7 @@ void __builtin_delete(void) {
 }
 
 /* Copies quadwords: what is left over by four first, then four at a time. */
-extern "C" void CopyAqw__FPvT0i(s128 *destination, s128 *source, s32 count) {
+extern "C" void CopyQuadwords(s128 *destination, s128 *source, s32 count) {
     s32 remainder = count & 3;
     s32 counter;
     s32 blockCount = count - remainder;
@@ -243,7 +243,7 @@ extern "C" void CopyAqw__FPvT0i(s128 *destination, s128 *source, s32 count) {
     }
 }
 
-extern "C" void CopyAqw__FPvT0i_1AE5A0(void *, void *, int);
+extern "C" void CopyQuadwords_1AE5A0(void *, void *, int);
 
 /* Copies memory by the largest unit that both addresses and the size are a multiple of: a quadword, a word or a byte. */
 void CopyAb__FPvT0Ui(void *destination, void *source, unsigned int byteCount)
@@ -290,7 +290,7 @@ void CopyAb__FPvT0Ui(void *destination, void *source, unsigned int byteCount)
             } while (counter < blockWords);
         }
     } else {
-        CopyAqw__FPvT0i_1AE5A0(destination, source, byteCount >> 4);
+        CopyQuadwords_1AE5A0(destination, source, byteCount >> 4);
     }
 }
 

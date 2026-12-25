@@ -19,7 +19,7 @@ struct Alert20A818 {
 extern "C" {
 QW PosLoWorld(void *);
 s32 FInsideCmFrustrum(CM *, QW, QW);
-void DecomposeCylind(QW, float *, s32, s32);
+void ConvertOffsetToCylindrical(QW, float *, s32, s32);
 float GetAlertPan(Alert20A818 *);
 float RadNormalize__Ff(float);
 }
@@ -54,7 +54,7 @@ extern "C" s32 func_0020A818(Alert20A818 *self, Obj20A818 *obj)
             return 0;
         }
         QW end = PosLoWorld(self->obj);
-        DecomposeCylind(VectorSub(start, end), &angle, 0, 0);
+        ConvertOffsetToCylindrical(VectorSub(start, end), &angle, 0, 0);
         float turn = RadNormalize__Ff(angle - GetAlertPan(self));
         if (self->field18 < fabsf(turn)) {
             return 0;
@@ -64,7 +64,7 @@ extern "C" s32 func_0020A818(Alert20A818 *self, Obj20A818 *obj)
     case 1: {
         QW start = PosLoWorld(obj);
         QW end = PosLoWorld(self->obj);
-        DecomposeCylind(VectorSub(start, end), &angleSecond, 0, 0);
+        ConvertOffsetToCylindrical(VectorSub(start, end), &angleSecond, 0, 0);
         float turn = RadNormalize__Ff(angleSecond - GetAlertPan(self));
         if (self->field18 < fabsf(turn)) {
             return 0;

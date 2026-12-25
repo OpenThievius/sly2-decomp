@@ -10,9 +10,9 @@ extern "C" void ApplySpriteKeySounds(SPRITELABEL *, int, int);
 extern "C" void func_002190F8(SPRITELABEL *, int, int);
 extern "C" void ClearSpriteKeySlots(SPRITELABEL *, int, int);
 extern "C" void PlaceSpriteKeyCharacters(float, float, SPRITELABEL *, int, int, AFFINE2D *, RGBA *, RGBA *);
-extern "C" void func_002158C0(MOVIECHAR *, SLOT *);
+extern "C" void RemoveMovieCharacter(MOVIECHAR *, SLOT *);
 extern "C" void CombineColorTransforms(RGBA *, RGBA *, RGBA *, RGBA *, RGBA *, RGBA *);
-extern "C" void func_00215850(MOVIECHAR *, SLOT *, float, AFFINE2D *, RGBA *, RGBA *);
+extern "C" void UpdateMovieCharacter(MOVIECHAR *, SLOT *, float, AFFINE2D *, RGBA *, RGBA *);
 
 static inline AFFINE2D Mult(const AFFINE2D &child, const AFFINE2D &parent)
 {
@@ -78,7 +78,7 @@ extern "C" void AdvanceSpriteInstance(float dt, SPRITELABEL *label, int iinst, A
             SLOT *slot = &aslot[islot];
             if (slot->pchar == 0 || slot->tUpdated == tLast) continue;
             if (firstPass) {
-                func_002158C0(slot->pchar, slot);
+                RemoveMovieCharacter(slot->pchar, slot);
                 continue;
             }
             if (slot->fTween != 0 && slot->pxfTo != 0) {
@@ -127,7 +127,7 @@ extern "C" void AdvanceSpriteInstance(float dt, SPRITELABEL *label, int iinst, A
             CombineColorTransforms(&fr.tmp.v.c.t0, &fr.tmp.v.c.t1, &fr.tmp.u.c.t2, &fr.tmp.u.c.t3, &fr.outMul.v, &fr.outAdd.v);
             fr.tmp.v.c.t0 = fr.outAdd.v;
             fr.tmp.v.c.t1 = fr.outMul.v;
-            func_00215850(slot->pchar, slot, dt, &fr.xf, &fr.tmp.v.c.t0, &fr.tmp.v.c.t1);
+            UpdateMovieCharacter(slot->pchar, slot, dt, &fr.xf, &fr.tmp.v.c.t0, &fr.tmp.v.c.t1);
             slot->tUpdated = tLast;
             slot->xf = fr.xf;
             slot->rgbaAdd = fr.outAdd.v;

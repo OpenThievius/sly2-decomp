@@ -2,14 +2,14 @@
 #include "sly2.h"
 #include "emitter.h"
 struct SZ { int size; int align; };
-extern "C" void *PvAllocSwClearImpl__Fi(SZ *);
+extern "C" void *AllocateZeroedFrontMemory(SZ *);
 extern "C" EMITB *PemitbEnsureEmitter(EMITTER *, int);
 static inline sptr Alloc(int size)
 {
     SZ request;
     request.size = size;
     request.align = 0x10;
-    return (sptr)PvAllocSwClearImpl__Fi(&request);
+    return (sptr)AllocateZeroedFrontMemory(&request);
 }
 extern "C" void SetEmitterEmitok(EMITTER *emitter, int value)
 {

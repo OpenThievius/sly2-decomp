@@ -20,7 +20,7 @@ unsigned ReadBufferedU32(BufferedStream *);
 int ReadBufferedS32(BufferedStream *);
 float ReadBufferedFloat(BufferedStream *);
 void ReadBufferedRotation3(BufferedStream *, ROTATION *);
-void InitDepthSlot(SLOT *);
+void ClearMovieSlot(SLOT *);
 void *PvAllocSlotheapClearImpl__FP8SLOTHEAP(SLOTHEAP *, int, int);
 }
 
@@ -49,7 +49,7 @@ void LoadMovieSprites(BLOT *blot, BufferedStream *stream, BLOT *movie)
             instance->cslot = slotCount;
             instance->aslot = (SLOT *)AllocateClear(blot, slotCount * sizeof(SLOT), SLOTHEAP_TAG_SLOT);
             for (int slotIndex = 0; slotIndex < instance->cslot; slotIndex++)
-                InitDepthSlot(instance->aslot + slotIndex);
+                ClearMovieSlot(instance->aslot + slotIndex);
         }
         sprite->clabel = ReadBufferedU16(stream);
         sprite->labels = (SPRITELABEL *)AllocateClear(blot, sprite->clabel * sizeof(SPRITELABEL), SLOTHEAP_TAG_SPRITE);

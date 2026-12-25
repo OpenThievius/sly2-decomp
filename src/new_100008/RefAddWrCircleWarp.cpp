@@ -3,14 +3,14 @@
 #include "cref.h"
 #include "refsplice.h"
 struct WR;
-extern "C" void AddWrCircleWarp__FP2WR(WR *);
+extern "C" void AddOscillatorWave(WR *);
 
 extern "C" CRef RefAddWrCircleWarp(WR *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef refResult;
     refResult.SetTag(TAGK_Void);
-    AddWrCircleWarp__FP2WR(object);
+    AddOscillatorWave(object);
     return refResult;
 }
 

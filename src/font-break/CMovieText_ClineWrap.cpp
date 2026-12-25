@@ -13,8 +13,8 @@ struct CMOVIETEXT {
 
 extern "C" {
 extern const unsigned char RO_002AA6A1[]; /* the C library's character table, entry 0 first */
-void CMovieText_Reset(CMOVIETEXT *, int);
-unsigned char CMovieText_ChNext(CMOVIETEXT *);
+void RewindMovieText(CMOVIETEXT *, int);
+unsigned char ReadMovieTextChar(CMOVIETEXT *);
 float DxFromFontCh(void *, int);
 }
 
@@ -24,9 +24,9 @@ extern "C" int CMovieText_ClineWrap(CMOVIETEXT *ptext)
     float dxLine = 0.0f;
     int cline = 1;
     int ch;
-    CMovieText_Reset(ptext, 0);
+    RewindMovieText(ptext, 0);
     s64 newline = '\n'; // steered: 64-bit width keeps the stored newline in a register apart from the compared one; honest best 5
-    while ((ch = CMovieText_ChNext(ptext)) != 0) {
+    while ((ch = ReadMovieTextChar(ptext)) != 0) {
         if (ch == '\n') {
             dxLine = 0.0f;
             cline++;

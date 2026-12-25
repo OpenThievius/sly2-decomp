@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* EMITTER and its emit block EMITB (retail's name, from SetRipgEmitb__FP4RIPGP5EMITB). An EMITTER keeps a pointer to a shared,
+/* EMITTER and its emit block EMITB (retail's name, from CopyEffectOwnerMargin). An EMITTER keeps a pointer to a shared,
    copy-on-write EMITB at 0xE4 (PemitbEnsureEmitter copies it when its reference count is 2 or more; OnEmitterValuesChanged hands the
    same word to SetRipgEmitb and SetBlipgEmitb). The *Emitter* functions of src/new_258658/ and their twins in src/suv-end/ read the
-   EMITTER and its block; the RIP callbacks of src/rip/ (SetRipgEmitb, PostFlyingEmit, PostDropletEmit, PostRemitEmit) receive the block
+   EMITTER and its block; the RIP callbacks of src/rip/ (SetRipgEmitb, CopyEffectSourceIds, CopyFallingEffectImpactShape, PostRemitEmit) receive the block
    itself. Fields come from the matched functions that read them at those offsets. C and C++. */
 #ifndef SLY2_EMITTER_H
 #define SLY2_EMITTER_H
@@ -15,7 +15,7 @@ struct LO;
 struct EMITMESH;
 struct XFR;
 
-/* EMITDV, the transform acceleration embedded in a BLIPG (CalculateEmitdvMatrix). */
+/* EMITDV, the transform acceleration embedded in a BLIPG (BuildVelocityStepMatrix). */
 struct EMITDV {
     /* 0x00 */ f32 acc[3];
     /* 0x0C */ f32 unknown_0xC;
@@ -53,7 +53,7 @@ struct EMITPARAMS {
                                           and 0x28 through its own view: one reader) */
     };
     union {
-        /* EMITB 0xF0: PostFlyingEmit and PostRemitEmit read its first word. */
+        /* EMITB 0xF0: CopyEffectSourceIds and PostRemitEmit read its first word. */
         s32 payload;
         f32 payloadFloat; /* SetBlipgEmitb reads the word as a float. */
     };
@@ -69,14 +69,14 @@ struct EMITPARAMS {
     };
 } __attribute__((aligned(16)));
 
-/* 0x70 bytes, copied as one block by InitEmitb and EmitRipsSphere. The named view comes first: a brace initialiser fills the first
+/* 0x70 bytes, copied as one block by InitSpawnRecord and EmitRipsSphere. The named view comes first: a brace initialiser fills the first
    member (WakeSoWater), and each union here is one g++ marks with a CLOBBER there, which keeps retail's order of the stores. */
 struct EMITV {
     /* 0x00 */ struct LM lmSpeed; /* ChooseEmitvVelocityAge passes it to ChooseEmitVelocity */
     /* 0x08 */ f32 field_0x08; /* SetBlipgEmitb tests this alongside field_0x30. */
     /* 0x0C */ f32 speed; /* ChooseEmitvVelocityAge passes this to ChooseEmitVelocity. */
     /* 0x10 */ QW direction;
-    /* 0x20 */ QW axis; /* CalculateEmitdvMatrix's record takes its unit vector (SetEmitdvEmitb) */
+    /* 0x20 */ QW axis; /* BuildVelocityStepMatrix's record takes its unit vector (SetEmitdvEmitb) */
     /* 0x30 */ f32 field_0x30;
     /* 0x34 */ s32 cParticlePerRing; /* OriginateParticles passes it to CalculateEmitvx */
     /* 0x38 */ f32 spread; /* ChooseEmitvVelocityAge passes this to ChooseEmitVelocity. */
@@ -112,12 +112,12 @@ struct EMITOBJ {
     /* 0xF4 */ QW *ppos;        /* FireExplsExplso (emitk 2) */
 };
 
-/* what EMITB::pinfo points at (0x14 bytes: CEmitter_PostLoad and FireExplsExplso copy them) */
+/* what EMITB::pinfo points at (0x14 bytes: StartEffectSpawner and FireExplsExplso copy them) */
 struct EMITBINFO {
-    /* 0x0 */ struct LO *plo;   /* PostRemitEmit: the object it looks its target up from; CEmitter_PostLoad (tests and clears it), UpdateEmitter (the owner), ModifyEmitterParticles, FireExplsExplso (EXPLSO::palo), AttachEmitterToReference */
+    /* 0x0 */ struct LO *plo;   /* PostRemitEmit: the object it looks its target up from; StartEffectSpawner (tests and clears it), UpdateEmitter (the owner), ModifyEmitterParticles, FireExplsExplso (EXPLSO::palo), ReparentEffectSpawnerToSource */
     /* 0x4 */ struct EMITOBJ *pobj; /* FireExplsExplso (emitk 2), UpdateEmitter (tests it before taking the emitter as the owner; guess) */
     /* 0x8 */ struct ALO *palo; /* EmitRips copies it into the particle (RIP::palo); a spline sink keeps its emitter here (OriginateSplineSinkParticles) */
-    /* 0xC */ s32 field_0xC;    /* PostFlyingEmit, PostDropletEmit */
+    /* 0xC */ s32 field_0xC;    /* CopyEffectSourceIds, CopyFallingEffectImpactShape */
     /* 0x10 */ s32 field_0x10;  /* EmitRips (passed to the particle's Init), FireExplsExplso (EXPLSO::field_0x30 goes here) */
 };
 
@@ -132,27 +132,27 @@ struct EMITG {
 struct EMITB {
     /* 0x00 */ s32 cref;                /* PemitbEnsureEmitter, func_002590F0 */
     /* 0x04 */ s32 emitpk;              /* which parameter block is in use (0 blip, 1 rip): PemitripEnsureEmitter, PemitblipEnsureEmitter, EmitParticles, UpdateEmitter, ModifyEmitterParticles */
-    /* 0x08 */ struct EMITBINFO *pinfo; /* PostFlyingEmit, PostDropletEmit, PostRemitEmit; CEmitter_PostLoad (copies it, 0x14 bytes), UpdateEmitter, ModifyEmitterParticles */
+    /* 0x08 */ struct EMITBINFO *pinfo; /* CopyEffectSourceIds, CopyFallingEffectImpactShape, PostRemitEmit; StartEffectSpawner (copies it, 0x14 bytes), UpdateEmitter, ModifyEmitterParticles */
     u8 unknown_0xC[0x4];
-    /* 0x10 */ s32 emitok;              /* SetEmitterEmitok; CEmitter_PostLoad (1: a box), FireExplsExplso (emitk, 0..3: the position kind) */
-    /* 0x14 */ s32 emitnk;              /* ChooseEmitoPos: where a particle's normal comes from */
+    /* 0x10 */ s32 emitok;              /* SetEmitterEmitok; StartEffectSpawner (1: a box), FireExplsExplso (emitk, 0..3: the position kind) */
+    /* 0x14 */ s32 emitnk;              /* ChooseSpawnPosition: where a particle's normal comes from */
     /* 0x18 */ s32 emitvk;              /* how the particles take the velocity of the object they follow: 3 not at all, 2 its rotation only, 1 about their
                                            own position, else about the object's: ConvertEmitoPosVec (EMITO::sub.kind), OriginateSplineSinkParticles (a guess) */
     /* 0x1C */ struct XFR *pxfr;        /* FireExplsExplso (EXPLSO::pxfr goes here; the position is rotated by it) */
-    /* 0x20 */ s32 oidReference;        /* PostSuvLoad (SUV slot 15), BindEmitter: the object the emitter follows (the first entry of pinfo's pointers); CEmitter_PostLoad */
+    /* 0x20 */ s32 oidReference;        /* PostSuvLoad (SUV slot 15), BindEmitter: the object the emitter follows (the first entry of pinfo's pointers); StartEffectSpawner */
     u8 unknown_0x24[0xC];
     union {
         /* 0x30 */ sptr field_0x30;      /* SetEmitterEmitok writes it, func_00258B00 and func_00259598 read it */
         s32 oidCurve;                    /* BindEmitter: the curve, looked up when emitok is 2 */
         struct EMITMESH *pemitmesh;      /* LoadEmitterFromBrx hands it to LoadEmitmeshFromBrx when emitok is 3 */
-        struct EMITBBOX *pbox;           /* CEmitter_PostLoad (emitok 1) */
+        struct EMITBBOX *pbox;           /* StartEffectSpawner (emitok 1) */
         QW pos;                          /* FireExplsExplso (emitok 0), EmitRipsSphere */
         QW *apos;                        /* FireExplsExplso (emitok 1 and 3: an array of positions) */
         char *pb;                        /* FireExplsExplso */
     };
     /* 0x40 */ QW vec;                  /* FireExplsExplso (EXPLSO::vec), EmitRipsSphere */
     union {
-        /* 0x50 */ struct EMITV emitv;  /* InitEmitb and EmitRipsSphere copy it as a block */
+        /* 0x50 */ struct EMITV emitv;  /* InitSpawnRecord and EmitRipsSphere copy it as a block */
         struct { f32 gMin, gMax; } lmSpeed; /* FireExplsExplso: the speed range, scaled by EXPLSO::g */
     };
     union {
@@ -169,37 +169,37 @@ struct RIPG;
 struct BLIPG;
 
 /* an emitter: an XFM (0xE0 bytes) with its own words from 0xE0. Readers are the functions of src/dzg-emitter/InitEmitb_file.cpp
-   (several agree on each offset; CEmitter_PostLoad is the class's slot 15). */
+   (several agree on each offset; StartEffectSpawner is the class's slot 15). */
 struct EMITTER : XFM {
-    /* 0xE0 */ s32 ensured;             /* PemitbEnsureEmitter; OnEmitterValuesChanged clears it, SetEmitterEnabled and func_0015A2B0 set it, UpdateEmitter tests it */
-    /* 0xE4 */ struct EMITB *pemitb;    /* PemitbEnsureEmitter, OnEmitterValuesChanged and the getters; CEmitter_PostLoad, UpdateEmitter, ModifyEmitterParticles */
+    /* 0xE0 */ s32 ensured;             /* PemitbEnsureEmitter; OnEmitterValuesChanged clears it, SetEmitterEnabled and SetEffectSpawnerTriggered set it, UpdateEmitter tests it */
+    /* 0xE4 */ struct EMITB *pemitb;    /* PemitbEnsureEmitter, OnEmitterValuesChanged and the getters; StartEffectSpawner, UpdateEmitter, ModifyEmitterParticles */
     u8 unknown_0xE8[0x8];
-    /* 0xF0 */ s32 emitk;               /* the emission mode (-1 unset, 0..3): CEmitter_PostLoad, UpdateEmitter, OnEmitterValuesChanged, SetEmitterEnabled, FPausedEmitter, InitEmitter */
-    /* 0xF4 */ s32 cParticlesLeft;      /* -1 unlimited: UpdateEmitter; SetEmitterEnabled stores the enabled count, FPausedEmitter, CEmitter_PostLoad, InitEmitter */
+    /* 0xF0 */ s32 emitk;               /* the emission mode (-1 unset, 0..3): StartEffectSpawner, UpdateEmitter, OnEmitterValuesChanged, SetEmitterEnabled, FPausedEmitter, InitEmitter */
+    /* 0xF4 */ s32 cParticlesLeft;      /* -1 unlimited: UpdateEmitter; SetEmitterEnabled stores the enabled count, FPausedEmitter, StartEffectSpawner, InitEmitter */
     union {
-        BYTES8 bytesRate;                /* CEmitter_PostLoad copies the pair as eight bytes */
-        struct { f32 gMin, gMax; } lmRate; /* the range of rate: OnEmitterValuesChanged, UpdateEmitter, CEmitter_PostLoad, InitEmitter (both 10.0) */
+        BYTES8 bytesRate;                /* StartEffectSpawner copies the pair as eight bytes */
+        struct { f32 gMin, gMax; } lmRate; /* the range of rate: OnEmitterValuesChanged, UpdateEmitter, StartEffectSpawner, InitEmitter (both 10.0) */
     };
-    /* 0x100 */ s32 field_0x100;        /* CEmitter_PostLoad (the class's slot 15, a method; nonzero: scales the density by the box) */
-    /* 0x104 */ f32 uPause;             /* the chance to pause: UpdateEmitter, CEmitter_PostLoad */
+    /* 0x100 */ s32 field_0x100;        /* StartEffectSpawner (the class's slot 15, a method; nonzero: scales the density by the box) */
+    /* 0x104 */ f32 uPause;             /* the chance to pause: UpdateEmitter, StartEffectSpawner */
     union {
-        BYTES8 bytesPause;               /* CEmitter_PostLoad copies the pair as eight bytes */
-        struct { f32 gMin, gMax; } lmPause; /* the pause time range: UpdateEmitter, CEmitter_PostLoad */
+        BYTES8 bytesPause;               /* StartEffectSpawner copies the pair as eight bytes */
+        struct { f32 gMin, gMax; } lmPause; /* the pause time range: UpdateEmitter, StartEffectSpawner */
     };
-    /* 0x110 */ f32 cMax;               /* UpdateEmitter (mode 1), CEmitter_PostLoad (nonzero picks mode 1) */
-    /* 0x114 */ s32 fPauseIndefinite;   /* UpdateEmitter, CEmitter_PostLoad */
-    /* 0x118 */ s32 oidTarget;          /* the object id of the second emitter (-1 none): CEmitter_PostLoad, UpdateEmitter, InitEmitter */
-    /* 0x11C */ struct DL dlSrc;        /* the source list, ibDle 0x128: InitEmitter (InitDl), UpdateEmitter, CEmitter_PostLoad (AppendDlEntry) */
-    /* 0x128 */ struct DLE dleSrc;      /* the entry in another emitter's dlSrc: CEmitter_PostLoad (AppendDlEntry), DrawBlipg walks it */
-    /* 0x130 */ f32 rate;               /* OnEmitterValuesChanged, UpdateEmitter, CEmitter_PostLoad */
-    /* 0x134 */ f32 dtReset;            /* UpdateEmitter, CEmitter_PostLoad (sets 1.0) */
-    /* 0x138 */ f32 tReset;             /* UpdateEmitter, CEmitter_PostLoad */
-    /* 0x13C */ f32 svRate;             /* UpdateEmitter, CEmitter_PostLoad */
-    /* 0x140 */ f32 sRadius;            /* ModifyEmitterParticles, CEmitter_PostLoad */
+    /* 0x110 */ f32 cMax;               /* UpdateEmitter (mode 1), StartEffectSpawner (nonzero picks mode 1) */
+    /* 0x114 */ s32 fPauseIndefinite;   /* UpdateEmitter, StartEffectSpawner */
+    /* 0x118 */ s32 oidTarget;          /* the object id of the second emitter (-1 none): StartEffectSpawner, UpdateEmitter, InitEmitter */
+    /* 0x11C */ struct DL dlSrc;        /* the source list, ibDle 0x128: InitEmitter (InitDl), UpdateEmitter, StartEffectSpawner (AppendDlEntry) */
+    /* 0x128 */ struct DLE dleSrc;      /* the entry in another emitter's dlSrc: StartEffectSpawner (AppendDlEntry), DrawBlipg walks it */
+    /* 0x130 */ f32 rate;               /* OnEmitterValuesChanged, UpdateEmitter, StartEffectSpawner */
+    /* 0x134 */ f32 dtReset;            /* UpdateEmitter, StartEffectSpawner (sets 1.0) */
+    /* 0x138 */ f32 tReset;             /* UpdateEmitter, StartEffectSpawner */
+    /* 0x13C */ f32 svRate;             /* UpdateEmitter, StartEffectSpawner */
+    /* 0x140 */ f32 sRadius;            /* ModifyEmitterParticles, StartEffectSpawner */
     /* 0x144 */ f32 fracParticles;      /* UpdateEmitter */
     /* 0x148 */ f32 tUnpause;           /* PauseEmitter, PauseEmitterIndefinite, UnpauseEmitter, FPausedEmitter, InitEmitter */
-    /* 0x14C */ struct RIPG *pripg;     /* the ripple group the emitter feeds: UpdateEmitter, OnEmitterValuesChanged, HandleEmitterMessage */
-    /* 0x150 */ struct BLIPG *pblipg;   /* the blip group: UpdateEmitter, OnEmitterValuesChanged, HandleEmitterMessage, ModifyEmitterParticles */
+    /* 0x14C */ struct RIPG *pripg;     /* the ripple group the emitter feeds: UpdateEmitter, OnEmitterValuesChanged, ReleaseEndedSpawnerOwners */
+    /* 0x150 */ struct BLIPG *pblipg;   /* the blip group: UpdateEmitter, OnEmitterValuesChanged, ReleaseEndedSpawnerOwners, ModifyEmitterParticles */
 };
 #else
 struct EMITTER {

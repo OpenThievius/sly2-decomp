@@ -3,7 +3,7 @@
 #include "refsplice.h"
 struct BASIC;
 struct B8 { char b[8]; };
-extern "C" void func_00212F80(BASIC *, float, int);
+extern "C" void SeekBlotLabelTime(BASIC *, float, int);
 extern const B8 RO_002A3F70;
 
 CRef RefCallSeekBlotLabelTime(BASIC *object, int count, CRef *args)
@@ -15,6 +15,6 @@ CRef RefCallSeekBlotLabelTime(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, (const int *)&aotyp, &first, &second);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00212F80(object, first, second);
+    SeekBlotLabelTime(object, first, second);
     return ref;
 }

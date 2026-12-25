@@ -17,7 +17,7 @@ extern "C" {
 void AddPrimPack__4GIFSiiUl(GIFS_1C93E0 *, int, int, u64);
 void PackAD__4GIFSll(GIFS_1C93E0 *, s64, s64);
 void PackRGBA__4GIFSUi(GIFS_1C93E0 *, unsigned int);
-void AddPrimList__4GIFSiUl(GIFS_1C93E0 *, int, u64);
+void BeginGifRegListTag(GIFS_1C93E0 *, int, u64);
 void ListXYZF__4GIFSiiii(GIFS_1C93E0 *, int, int, int, int);
 extern PART_1C93E0 B_003D3A00[];
 extern LOGOVERTEX D_002C10D0[];
@@ -40,7 +40,7 @@ extern "C" void DrawLoadingLogo(GIFS_1C93E0 *pgifs, XF2_1C93E0 *pxf, float alpha
         rgba.a = (int)(rgba.a * alpha);
         PackRGBA__4GIFSUi(pgifs, *(unsigned int *)&rgba);
         PackAD__4GIFSll(pgifs, 0, (signed char)rgba.a >= 0 ? 0x43 : 0x83);
-        AddPrimList__4GIFSiUl(pgifs, 1, 4);
+        BeginGifRegListTag(pgifs, 1, 4);
         for (int itri = 0; itri < ppart->ctri; itri++) {
             LOGOTRI *ptri = &ppart->atri[itri];
             for (int ivtx = 0; ivtx < 3; ivtx++) {

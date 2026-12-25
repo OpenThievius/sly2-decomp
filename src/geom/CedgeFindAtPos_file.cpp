@@ -170,7 +170,7 @@ struct CedgeNode { s32 children[2]; CedgeFace *face; };
 struct CedgeTree { s32 unknown_0x0; s32 nodeCount; s32 unknown_0x8; s32 nodes; };
 struct CedgeVertices { s32 count; s128 *positions; };
 s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(s32, s32, s128, sptr *, sptr *, f32);
-sptr PvAllocStackImpl__Fi(s32 *);
+sptr AllocateBackMemory(s32 *);
 
 // Collects the edges that end at a vertex, each once and at most maxEdges of them; gives how many it found. The faces searched
 // are those of the BSP nodes within 1.0 of the vertex.
@@ -187,7 +187,7 @@ s32 CedgeFindAtPos(CedgeVertices *vertices, CedgeTree *tree, s32 vertex, s32 max
     s32 *requestWords = (s32 *)&request;
     request.cb = bytes;
     requestWords[1] = 0x10;
-    sptr nodes = PvAllocStackImpl__Fi(requestWords);
+    sptr nodes = AllocateBackMemory(requestWords);
     pruned[1] = nodes;
     if (PruneBsp__FP3BSPP6VECTORfPP3BSP(tree->nodes, 0x7FFFFFFF, vertices->positions[vertex], &pruned[0], &pruned[1], 1.0f) != PRUNE_BSP_SPLIT) {
         CStackFrame_Destructor(frame, DESTROY_STACK_FRAME);

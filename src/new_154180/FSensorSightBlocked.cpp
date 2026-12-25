@@ -14,7 +14,7 @@ extern "C" {
 extern char B_003DD490;
 extern QW D_002BDBF0[1];
 QW func_00153E60(SENSOR *);
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 QW ConvertAloPos(void *, void *, QW);
 int FFilterSensorSight(void *, void *);
 int FFilterSensorBasic(void *, void *);
@@ -36,7 +36,7 @@ extern "C" int FSensorSightBlocked(SENSOR *psensor, LO *plo)
     ALLOCREQ *preq = &req;
     preq->cb = sizeof(QW);
     preq->cbAlign = 0x10;
-    QW *aposWorld = (QW *)PvAllocStackImpl__Fi(preq);
+    QW *aposWorld = (QW *)AllocateBackMemory(preq);
     QW posMin, posMax;
     posMin = posMax = posSensor;
     for (; iposLocal < 1; iposLocal++) {

@@ -35,7 +35,7 @@ void func_001B4478(SO *arg0) {
     }
 }
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 #ifdef __mips__
 extern SO *B_003E0714;
@@ -52,7 +52,7 @@ void func_001B44D8(int *pcgeom, GEOM ***papgeom)
     ALLOCREQ req;
     req.cb = total * 4;
     req.cbAlign = 0x10;
-    GEOM **apgeom = (GEOM **)PvAllocStackImpl__Fi(&req);
+    GEOM **apgeom = (GEOM **)AllocateBackMemory(&req);
     GEOM **next = apgeom;
     for (pso = B_003E0714; pso != 0; pso = (SO *)pso->ploNextCid) {
         for (int index = 0; index < pso->cgeom; index++) {

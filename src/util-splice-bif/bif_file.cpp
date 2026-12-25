@@ -14,7 +14,7 @@
 
 INCLUDE_ASM(0X11E198);
 
-void CalculateSinCos__FfPfT1(float angle, float *sine, float *cosine);
+void ComputeSinCos(float angle, float *sine, float *cosine);
 extern "C" {
 float acosf(float);
 float atan2f(float, float);
@@ -28,27 +28,27 @@ extern QW g_2a2dd0; /* the zero vector */
 #define NEARLY_ZERO_LENGTH 0.0001f
 
 /* the vector at `angle` in the xy plane, `radius` long there, with height `height`; retail returns it and never reads its first argument */
-extern "C" QW SetVectorCylind__FP6VECTORfff(void *unused, float angle, float radius, float height)
+extern "C" QW ComputePolarOffset(void *unused, float angle, float radius, float height)
 {
     struct { QW vector; float sine; float cosine; } locals;
-    CalculateSinCos__FfPfT1(angle, &locals.sine, &locals.cosine);
+    ComputeSinCos(angle, &locals.sine, &locals.cosine);
     float x = locals.cosine * radius;
     locals.vector = VectorFromFloats3(x, locals.sine * radius, height);
     return locals.vector;
 }
 
 /* the vector `length` long at angle `pan` in the xy plane and `tilt` above it; retail returns it and never reads its first argument */
-extern "C" QW SetVectorSphere__FP6VECTORfff(void *unused, float pan, float tilt, float length)
+extern "C" QW ComputeDirectionFromAngles(void *unused, float pan, float tilt, float length)
 {
     struct { QW vector; float panSine; float panCosine; float tiltSine; float tiltCosine; } locals;
-    CalculateSinCos__FfPfT1(pan, &locals.panSine, &locals.panCosine);
-    CalculateSinCos__FfPfT1(tilt, &locals.tiltSine, &locals.tiltCosine);
+    ComputeSinCos(pan, &locals.panSine, &locals.panCosine);
+    ComputeSinCos(tilt, &locals.tiltSine, &locals.tiltCosine);
     locals.vector = VectorFromFloats3(locals.tiltCosine * locals.panCosine * length, locals.tiltCosine * locals.panSine * length, locals.tiltSine * length);
     return locals.vector;
 }
 
 /* Splits a vector into its part along the unit vector `axis` and the rest, and returns its length along the axis. Both outputs are optional. */
-extern "C" float SProjectVector__FP6VECTORT0(QW vector, QW axis, QW *alongOut, QW *acrossOut)
+extern "C" float SplitVectorAlongAxis(QW vector, QW axis, QW *alongOut, QW *acrossOut)
 {
     QW dot = DotProduct(vector, axis);
     VectorHolder along;
@@ -67,7 +67,7 @@ static inline QW NormalizeVector(QW vector)
 
 /* two unit vectors at right angles to `normal` and to each other: normals[0] is reference x normal (alternateReference x normal when the
    reference is almost parallel to the normal), normals[1] is normal x normals[0] */
-extern "C" void GetNormalVectors__FP6VECTORN30(QW normal, QW reference, QW alternateReference, QW *normals)
+extern "C" void BuildPerpendicularPair(QW normal, QW reference, QW alternateReference, QW *normals)
 {
     QW side = CrossProduct(reference, normal);
     if (LaneXMoved(DotProduct(side, side)) < NEARLY_ZERO_LENGTH)
@@ -110,7 +110,7 @@ extern "C" QW GetPerpendicularVector(QW vec)
 
 /* The angle between two vectors in radians, 0 when either is almost zero. `normal`, optional, gets the unit vector the first turns about to reach
    the second. */
-extern "C" float RadBetweenVectors__FP6VECTORN20(QW a, QW b, QW *normal)
+extern "C" float ComputeAngleBetweenVectors(QW a, QW b, QW *normal)
 {
     float lengthA = LaneX(SqrtX(SquaredLength(a)));
     float lengthB = LaneX(SqrtX(SquaredLength(b)));
@@ -133,7 +133,7 @@ extern "C" float RadBetweenVectors__FP6VECTORN20(QW a, QW b, QW *normal)
 
 /* The closest points of the lines posA0-posA1 and posB0-posB1: parameters gets the fraction along each line (0 when the lines are almost
    parallel), *normalOut the unit vector from the first line to the second and *distanceOut the distance along it */
-extern "C" void FindClosestPointBetweenLines__FP6VECTORN30PfT4T0(QW posA0, QW posA1, QW posB0, QW posB1, float *parameters, float *distanceOut, QW *normalOut)
+extern "C" void FindClosestLineParams(QW posA0, QW posA1, QW posB0, QW posB1, float *parameters, float *distanceOut, QW *normalOut)
 {
     QW directionA = VectorSub(posA1, posA0);
     QW directionB = VectorSub(posB1, posB0);
@@ -182,9 +182,9 @@ static inline QW NormalizeOrFallback(QW *vector, const QW *fallback)
 
 /* FindClosestPointBetweenLines for two segments: both parameters are clamped to 0..1, *normalOut is the unit vector from the point on the
    first segment to the point on the second (g_2a2da0 when they meet) and *distanceOut the distance between them */
-extern "C" void FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0(QW posA0, QW posA1, QW posB0, QW posB1, float *parameters, float *distanceOut, QW *normalOut)
+extern "C" void FindClosestPointsOnSegments(QW posA0, QW posA1, QW posB0, QW posB1, float *parameters, float *distanceOut, QW *normalOut)
 {
-    FindClosestPointBetweenLines__FP6VECTORN30PfT4T0(posA0, posA1, posB0, posB1, parameters, distanceOut, normalOut);
+    FindClosestLineParams(posA0, posA1, posB0, posB1, parameters, distanceOut, normalOut);
     parameters[0] = LimitFloat(parameters[0], 0.0f, 1.0f);
     parameters[1] = LimitFloat(parameters[1], 0.0f, 1.0f);
     *normalOut = BlendFourX(VectorHolderFromFloat(parameters[0] - 1.0f).m_q, posA0, VectorHolderFromFloat(-parameters[0]).m_q, posA1,
@@ -194,7 +194,7 @@ extern "C" void FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0(QW posA0, 
 }
 
 /* A vector's angle in the xy plane and its elevation above it, in radians. Both outputs are optional. */
-extern "C" void CalculateVectorPanTilt__FP6VECTORPfT1(QW vec, float *pan, float *tilt)
+extern "C" void GetVectorAngles(QW vec, float *pan, float *tilt)
 {
     if (pan) {
         *pan = RadNormalize__Ff(atan2f(LaneYInGeneralRegister(vec), LaneX(vec)));
@@ -208,7 +208,7 @@ extern "C" void CalculateVectorPanTilt__FP6VECTORPfT1(QW vec, float *pan, float 
 }
 
 /* The vector, scaled down to the length `limit` when it is longer. */
-extern "C" QW LimitVectorLength__FP6VECTORfT0(QW vector, float limit)
+extern "C" QW ClampVectorLength(QW vector, float limit)
 {
     float length = LaneX(SqrtX(SquaredLength(vector)));
     if (limit < length)
@@ -218,7 +218,7 @@ extern "C" QW LimitVectorLength__FP6VECTORfT0(QW vector, float limit)
 
 /* Finds where the lines posA0-posA1 and posB0-posB1 pass closest to each other: parameters gets the fraction along each line, normalOut the
    unit common normal pointing from the first line to the second. Returns 0 when the lines are parallel. Both outputs are optional. */
-extern "C" int func_0011EA60(QW posA0, QW posA1, QW posB0, QW posB1, float *parameters, QW *normalOut)
+extern "C" int FindLineCrossingParams(QW posA0, QW posA1, QW posB0, QW posB1, float *parameters, QW *normalOut)
 {
     QW offset = VectorSub(posB0, posA0);
     QW directionA = VectorSub(posA1, posA0);
@@ -246,7 +246,7 @@ INCLUDE_ASM(0X11EBA0);
 
 /* Whether a ray hits a triangle: *distanceOut gets how far along `direction`, barycentricOut the hit's weights of vertex1 and vertex2. Both outputs
    are optional. A ray almost parallel to the triangle misses it. */
-extern "C" s32 FIntersectRayTriangle(QW direction, QW origin, QW vertex0, QW vertex1, QW vertex2, float *distanceOut, float *barycentricOut)
+extern "C" s32 IntersectRayTriangle(QW direction, QW origin, QW vertex0, QW vertex1, QW vertex2, float *distanceOut, float *barycentricOut)
 {
     VECTOR edge1, edge2, perpendicular, fromVertex, fromVertexCross;
     *(QW *)&edge1 = VectorSub(vertex1, vertex0);
@@ -291,7 +291,7 @@ INCLUDE_ASM(0X11ED38);
 
 /* The point closest to `pos` on the line lineStart-lineEnd: its fraction along lineStart to lineEnd and its distance from `pos`. Every output is
    optional. */
-extern "C" void ClosestPointOnLine(QW pos, QW lineStart, QW lineEnd, QW *closestOut, float *parameterOut, float *distanceOut)
+extern "C" void FindClosestPointOnLine(QW pos, QW lineStart, QW lineEnd, QW *closestOut, float *parameterOut, float *distanceOut)
 {
     VectorHolder edge;
     edge = DifferenceHolder(lineEnd, lineStart);
@@ -313,7 +313,7 @@ extern "C" void ClosestPointOnLine(QW pos, QW lineStart, QW lineEnd, QW *closest
 
 /* The point closest to `pos` on the segment lineStart-lineEnd: its fraction along the segment, clamped to 0..1, and its distance from `pos`. Every
    output is optional. */
-extern "C" void ClosestPointOnSegment(QW pos, QW lineStart, QW lineEnd, QW *closestOut, float *parameterOut, float *distanceOut)
+extern "C" void FindClosestPointOnSegment(QW pos, QW lineStart, QW lineEnd, QW *closestOut, float *parameterOut, float *distanceOut)
 {
     QW edge = VectorSub(lineEnd, lineStart);
     QW offset = VectorSub(pos, lineStart);
@@ -338,7 +338,7 @@ extern "C" void ClosestPointOnSegment(QW pos, QW lineStart, QW lineEnd, QW *clos
 INCLUDE_ASM(0X11EF00);
 
 /* Splits a vector into cylindrical coordinates: the angle in the xy plane, the length in that plane and the height. Each output is optional. */
-extern "C" void DecomposeCylind(QW vec, float *panOut, float *radiusOut, float *heightOut)
+extern "C" void ConvertOffsetToCylindrical(QW vec, float *panOut, float *radiusOut, float *heightOut)
 {
     if (panOut) {
         *panOut = RadNormalize__Ff(atan2f(LaneYInGeneralRegister(vec), LaneX(vec)));
@@ -352,7 +352,7 @@ extern "C" void DecomposeCylind(QW vec, float *panOut, float *radiusOut, float *
 }
 
 /* Splits a vector into spherical coordinates: the angle in the xy plane, the elevation above it and the length. Each output is optional. */
-extern "C" void DecomposeSphere(QW vec, float *panOut, float *tiltOut, float *lengthOut)
+extern "C" void ConvertOffsetToSpherical(QW vec, float *panOut, float *tiltOut, float *lengthOut)
 {
     if (panOut) {
         *panOut = RadNormalize__Ff(atan2f(LaneYInGeneralRegister(vec), LaneXMoved(vec)));
@@ -373,7 +373,7 @@ static inline VectorHolder DisplacementBetween(QW posFrom, QW posTo)
 }
 
 /* Moves `current` towards `goal` over dt seconds, the distance eased by GSmooth. `velocityOut`, optional, gets the velocity. */
-extern "C" QW PosSmooth(float dt, QW current, QW goal, SMP *smoothing, QW *velocityOut)
+extern "C" QW ApproachPointWithRamp(float dt, QW current, QW goal, SMP *smoothing, QW *velocityOut)
 {
     VectorHolder displacement;
     displacement = DisplacementBetween(current, goal);
@@ -391,7 +391,7 @@ extern "C" QW PosSmooth(float dt, QW current, QW goal, SMP *smoothing, QW *veloc
 }
 
 /* The cosine of the angle between two vectors in lane x, 0 when either is shorter than 0.0001. */
-extern "C" QW GCosAngle(QW vecA, QW vecB)
+extern "C" QW ComputeCosineBetweenVectors(QW vecA, QW vecB)
 {
     float lengthA = LaneX(SqrtX(SquaredLength(vecA)));
     if (lengthA < NEARLY_ZERO_LENGTH)
@@ -407,7 +407,7 @@ INCLUDE_ASM(0X11F278);
 extern QW RO_002A2DF0;
 
 /* The smallest x, y and z among `count` vertices; the largest float in each when there are none. */
-extern "C" QW VecMinOfVerts(int count, QW *verts) {
+extern "C" QW ComputeVertexMinimum(int count, QW *verts) {
     QW minimum = RO_002A2DF0;
     if (count > 0) {
         do {
@@ -422,7 +422,7 @@ extern "C" QW VecMinOfVerts(int count, QW *verts) {
 extern QW RO_002A2E00;
 
 /* The largest x, y and z among `count` vertices; the lowest float in each when there are none. */
-extern "C" QW VecMaxOfVerts(int count, QW *verts) {
+extern "C" QW ComputeVertexMaximum(int count, QW *verts) {
     QW maximum = RO_002A2E00;
     if (count > 0) {
         do {

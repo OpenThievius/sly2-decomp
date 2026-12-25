@@ -263,7 +263,7 @@ struct JT : STEP {
     /* 0x1000 */ s32 field_0x1000; /* InitMurray sets 4, InitBentley 2 */
     u8 unknown_0x1004[0xC];
     /* 0x1010 */ QW posOffset; /* SetJtPipeState (new_19e110_19e950, the pipe part's function) stores the pipe position minus the foot's;
-                                  UpdateJmpBodyState (state 17) eases it toward zero with PosSmooth (two readers; name: new_19e110_19e950's JTPOSOFFSET) */
+                                  UpdateJmpBodyState (state 17) eases it toward zero with ApproachPointWithRamp (two readers; name: new_19e110_19e950's JTPOSOFFSET) */
     /* 0x1020 */ f32 field_0x1020; /* InitJt sets 100 */
     /* 0x1024 */ struct TN *ptn; /* SetAttachSubstate: the tunnel func_00140C88 put the player in */
     /* 0x1028 */ struct SM *psm; /* SetJtJtcs: IsmsFindSmOptional */

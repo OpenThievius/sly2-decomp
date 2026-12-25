@@ -32,14 +32,14 @@ struct ATTACHVAULT : LO {
 };
 
 extern "C" {
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 QW PosLoWorld(LO *);
 int FFilterOxa(OXA *, GEOM *);
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(OXA *, GEOM *), OXA *, int *, GEOM ***);
 int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
 void func_001F38A8(GEOM *);
-QW VecMinOfVerts(int, QW *);
-QW VecMaxOfVerts(int, QW *);
+QW ComputeVertexMinimum(int, QW *);
+QW ComputeVertexMaximum(int, QW *);
 int PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *, BSP *, QW, float, int *, BSP **);
 void MarkSoContactsSphereBsp(SW *, GEOM *, GEOM *, int, void *, XP **);
 void MarkSoContactsBspBsp(SW *, GEOM *, GEOM *, int, BSP *, BSP *, XP **);
@@ -70,7 +70,7 @@ static inline void *PvAllocStack(int cb)
     ALLOCREQ *preq = &req;
     req.cb = cb;
     preq->cbAlign = 0x10;
-    return PvAllocStackImpl__Fi(preq);
+    return AllocateBackMemory(preq);
 }
 
 /* the smaller of two counts */
@@ -156,8 +156,8 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
                     GEOM *pgeom = (GEOM *)pattach->pjt->pasegDefault;
                     GEOMSHAPE *pshape = &pgeom->shapeWorld;
                     func_001F38A8(pgeom);
-                    QW posMin = VecMinOfVerts(pshape->cpos, pshape->apos);
-                    QW posMax = VecMaxOfVerts(pshape->cpos, pshape->apos);
+                    QW posMin = ComputeVertexMinimum(pshape->cpos, pshape->apos);
+                    QW posMax = ComputeVertexMaximum(pshape->cpos, pshape->apos);
                     bevy_camera_follow_push_out(&B_003DD490, posMin, posMax, FFilterOxa, pattach->pjt->poxa, &cgeom, &apgeom);
                     for (igeom = 0; igeom < cgeom; igeom++) {
                         int cbsp = apgeom[igeom]->bsp.field_0x4;

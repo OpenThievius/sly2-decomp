@@ -11,7 +11,7 @@ struct CFrame;
 
 extern "C" void SetTag__4CRef4TAGK(CRef *, int);
 
-extern "C" CRef *CRef_CopyConstruct(CRef *, CRef *);
+extern "C" CRef *CopyScriptValue(CRef *, CRef *);
 
 extern "C" void RefEvalSymbol(CRef *, CPair *, CFrame *);
 
@@ -19,23 +19,23 @@ extern "C" void RefEvalSet(CRef *, CPair *, CFrame *);
 
 extern "C" void RefEvalDefine(CRef *, CPair *, CFrame *);
 
-extern "C" void RefEvalAssert__FP5CPairP6CFrame(CRef *, CPair *, CFrame *);
+extern "C" void EvalScriptAssert(CRef *, CPair *, CFrame *);
 
-extern "C" void func_001266C8(CRef *, CPair *, CFrame *);
+extern "C" void EvalScriptOperand(CRef *, CPair *, CFrame *);
 
-extern "C" void RefEvalIf__FP5CPairP6CFrame(CRef *, CPair *, CFrame *);
+extern "C" void EvalScriptIf(CRef *, CPair *, CFrame *);
 
-extern "C" void RefEvalOr__FP5CPairP6CFrame(CRef *, CPair *, CFrame *);
+extern "C" void EvalScriptOr(CRef *, CPair *, CFrame *);
 
-extern "C" void RefEvalAnd__FP5CPairP6CFrame(CRef *, CPair *, CFrame *);
+extern "C" void EvalScriptAnd(CRef *, CPair *, CFrame *);
 
-extern "C" void RefEvalCond__FP5CPairP6CFrame(CRef *, CPair *, CFrame *);
+extern "C" void EvalScriptCond(CRef *, CPair *, CFrame *);
 
-extern "C" void RefEvalCase__FP5CPairP6CFrame(CRef *, CPair *, CFrame *);
+extern "C" void EvalScriptCase(CRef *, CPair *, CFrame *);
 
-extern "C" void RefEvalLet(CRef *, CPair *, CFrame *);
+extern "C" void EvalScriptLet(CRef *, CPair *, CFrame *);
 
-extern "C" void RefEvalWhile__FP5CPairP6CFrame(CRef *, CPair *, CFrame *);
+extern "C" void EvalScriptWhile(CRef *, CPair *, CFrame *);
 
 extern "C" CRef *RefEvalLambda(CRef *, CPair *, CFrame *);
 
@@ -43,14 +43,14 @@ extern "C" void RefEvalBegin(CRef *, CPair *, CFrame *);
 
 extern "C" void RefEvalApply(CRef *, CPair *, CFrame *);
 
-// One `return pref;` at the end and `default:` written first as its own CRef_CopyConstruct call, case 18 with its own call: gcc then drops
+// One `return pref;` at the end and `default:` written first as its own CopyScriptValue call, case 18 with its own call: gcc then drops
 // the no-op a0 = s0 move on the default path, cross-jumps the two copy calls and puts the epilogue in retail's order (ld ra before lq s0).
 // A `goto copy` form scored 5.
 extern "C" CRef *RefEval(CRef *pref, CPair *ppair, CFrame *pframe)
 {
     switch (ppair->ref.m_tagk) {
     default:
-        CRef_CopyConstruct(pref, &ppair->ref);
+        CopyScriptValue(pref, &ppair->ref);
         break;
     case 0x18:
         RefEvalSymbol(pref, ppair, pframe);
@@ -65,31 +65,31 @@ extern "C" CRef *RefEval(CRef *pref, CPair *ppair, CFrame *pframe)
             RefEvalDefine(pref, ppair, pframe);
             break;
         case 5:
-            RefEvalAssert__FP5CPairP6CFrame(pref, ppair, pframe);
+            EvalScriptAssert(pref, ppair, pframe);
             break;
         case 6:
-            func_001266C8(pref, ppair, pframe);
+            EvalScriptOperand(pref, ppair, pframe);
             break;
         case 7:
-            RefEvalIf__FP5CPairP6CFrame(pref, ppair, pframe);
+            EvalScriptIf(pref, ppair, pframe);
             break;
         case 8:
-            RefEvalOr__FP5CPairP6CFrame(pref, ppair, pframe);
+            EvalScriptOr(pref, ppair, pframe);
             break;
         case 9:
-            RefEvalAnd__FP5CPairP6CFrame(pref, ppair, pframe);
+            EvalScriptAnd(pref, ppair, pframe);
             break;
         case 10:
-            RefEvalCond__FP5CPairP6CFrame(pref, ppair, pframe);
+            EvalScriptCond(pref, ppair, pframe);
             break;
         case 12:
-            RefEvalCase__FP5CPairP6CFrame(pref, ppair, pframe);
+            EvalScriptCase(pref, ppair, pframe);
             break;
         case 13:
-            RefEvalLet(pref, ppair, pframe);
+            EvalScriptLet(pref, ppair, pframe);
             break;
         case 14:
-            RefEvalWhile__FP5CPairP6CFrame(pref, ppair, pframe);
+            EvalScriptWhile(pref, ppair, pframe);
             break;
         case 16:
             RefEvalBegin(pref, ppair, pframe);
@@ -98,7 +98,7 @@ extern "C" CRef *RefEval(CRef *pref, CPair *ppair, CFrame *pframe)
             RefEvalLambda(pref, ppair, pframe);
             break;
         case 18:
-            CRef_CopyConstruct(pref, &head->next->ref);
+            CopyScriptValue(pref, &head->next->ref);
             break;
         case 17:
             SetTag__4CRef4TAGK(pref, -1);

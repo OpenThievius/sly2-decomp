@@ -95,7 +95,7 @@ struct VEHICLE {
     /* 0x55C */ s32 hpMax;       /* func_001D14C0 copies it to hp; UpdateVehicleHpBlot divides by it */
     /* 0x560 */ s32 hp;          /* func_001D14C0 */
     u8 unknown_0x564[0x4];
-    /* 0x568 */ struct BLOT *pblot; /* SetVehicleState (a method): the vehicle's HUD blot: Select(-1) and func_00213B00 when the state leaves 0, Hide when it enters 0 */
+    /* 0x568 */ struct BLOT *pblot; /* SetVehicleState (a method): the vehicle's HUD blot: Select(-1) and PlayBlotSpriteLabel when the state leaves 0, Hide when it enters 0 */
     /* 0x56C */ struct SM *psm;  /* PostVehicleLoad: the state machine psma runs */
     /* 0x570 */ struct SMA *psma; /* func_001D14C0 (snapped to its goal), SetVehicleState */
     /* 0x574 */ struct VEHICLEAMMO aammo[4]; /* func_001D4CE0, func_001D4D00, func_001D4D18, func_001D22D0 (index 4 and up unread) */

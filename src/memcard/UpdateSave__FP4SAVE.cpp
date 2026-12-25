@@ -10,11 +10,11 @@ struct MENU { u8 unknown_0x0[0x44]; int phase; };
 extern MENU B_002E6550;
 /* a pointer to member function (MCPMF) as retail loads it: eight unaligned bytes */
 struct CallbackConstant { s64 v; } __attribute__((packed));
-extern const CallbackConstant g_2a6ba0; /* CheckCardStatus */
-void CreateMemcardThread__FP7MEMCARDii(MEMCARD *, MCPMFARG);
+extern const CallbackConstant g_2a6ba0; /* PollMemoryCard */
+void StartBackgroundJob(MEMCARD *, MCPMFARG);
 void func_001AB630(SAVE *, int);
 void SetSaveState(SAVE *, int);
-int func_001B42C0(void *);
+int IsMoviePlaying(void *);
 int func_001B01E8(void *);
 void MemcardMenu_SetState(MENU *, int);
 extern char B_002F66B0[]; /* the movie player */
@@ -31,7 +31,7 @@ enum {
     MEMORY_CARD_STATE_READY = 6
 };
 
-/* the card menu's phase (func_001ACC38) */
+/* the card menu's phase (SetMemoryCardDisplayMode) */
 enum {
     CARD_MENU_PHASE_REPORT = 1,
     CARD_MENU_PHASE_FAILED = 3
@@ -59,14 +59,14 @@ void UpdateSave(SAVE *save)
     if (FMemcardThreadValid(card) != 0) return;
     if (save->state == save->cardState) {
         if (save->tNext <= g_2dded0.tReal)
-            CreateMemcardThread__FP7MEMCARDii(card, MCPMF_ARG(g_2a6ba0));
+            StartBackgroundJob(card, MCPMF_ARG(g_2a6ba0));
         else
             func_001AB630(save, save->cardState);
     } else {
         SetSaveState(save, save->cardState);
     }
     if (FMemcardThreadValid(&save->mc) != 0) return;
-    if (func_001B42C0(B_002F66B0) != 0) return;
+    if (IsMoviePlaying(B_002F66B0) != 0) return;
     int phase = B_002E6550.phase;
     if (phase != CARD_MENU_PHASE_REPORT) return;
     if (CARD_PROMPT_DELAY <= g_2dded0.tReal - save->tStamp) {

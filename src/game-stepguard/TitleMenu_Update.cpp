@@ -8,8 +8,8 @@ extern "C" {
 void Menu_Update(MENU *);
 int FJoyButtonPressed(JOY *, int);
 int FJoyButtonPeek(JOY *, int);
-void ConsumeJoyButton(JOY *, int);
-void func_001ACC38(MEMCARDMENU *, int);
+void ClearPadPressedBits(JOY *, int);
+void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
 void StartGameFromSave(SLOT *);
 void StartNewGame(MENU *);
 void OpenOptionsMenu(int);
@@ -36,7 +36,7 @@ void TitleMenu_Update(MENU *menu)
         SLOT *slot = B_002E65E0.pslotNewest;
         B_002E65E0.pslotCur = slot;
         if (slot != 0) {
-            func_001ACC38(&B_002E6550, 1);
+            SetMemoryCardDisplayMode(&B_002E6550, 1);
             StartGameFromSave(B_002E65E0.pslotCur);
         } else {
             StartNewGame(menu);
@@ -44,7 +44,7 @@ void TitleMenu_Update(MENU *menu)
         return;
     }
     if (FJoyButtonPeek(menu->pjoy, 0x100) && (menu->pjoy->grfbtnLatest & 0x108) == 0x100) {
-        ConsumeJoyButton(menu->pjoy, 0x100);
+        ClearPadPressedBits(menu->pjoy, 0x100);
         OpenOptionsMenu(0);
         return;
     }

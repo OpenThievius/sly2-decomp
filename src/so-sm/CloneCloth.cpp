@@ -12,7 +12,7 @@ struct VECSET { s32 count; QW *avec; u8 unknown_0x8[0x10]; };
 struct CLOTH : GEOM {};
 
 extern "C" {
-void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedBackMemory(ALLOCREQ *);
 void CloneGeom(VECSET *, const MATRIX4 *, VECSET *);
 }
 MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
@@ -41,7 +41,7 @@ void CloneCloth(CLOTH *source, XF *pxf, int cadd, CLOTH *dest)
     ALLOCREQ *preq = &req;
     req.cb = (local.count + cadd) * 0x10;
     preq->cbAlign = 0x10;
-    char *newvec = (char *)PvAllocStackClearImpl__Fi(preq);
+    char *newvec = (char *)AllocateZeroedBackMemory(preq);
     int cfixed = source->cfixed;
     int bytesFixed = cfixed * 0x10;
     CopyAb(newvec, local.avec, bytesFixed);

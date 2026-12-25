@@ -6,7 +6,7 @@ extern "C" int FIsGuardInSgs(STEPGUARD *, int);
 extern "C" GOAL *func_00205458(STEPGUARD *, int);
 extern "C" void func_0017A8C8(GOALB0 *, int);
 extern "C" void GoalAnimLeap_SetState(GOALGRAB *, int);
-extern "C" QW LimitVectorLength__FP6VECTORfT0(QW, float);
+extern "C" QW ClampVectorLength(QW, float);
 extern "C" float D_002C3DA8;
 void func_00209EE0(STEPGUARD *guard)
 {
@@ -20,6 +20,6 @@ void func_00209EE0(STEPGUARD *guard)
         return;
     }
     QW velocity = guard->GetVelocityVec();
-    QW limited = LimitVectorLength__FP6VECTORfT0(velocity, D_002C3DA8);
+    QW limited = ClampVectorLength(velocity, D_002C3DA8);
     guard->Slot35(limited);
 }

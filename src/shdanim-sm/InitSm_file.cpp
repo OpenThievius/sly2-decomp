@@ -37,7 +37,7 @@ extern "C" void LoadOptionsFromBrx__FPvP14BufferedStream_1EFAC0(SM *, BufferedSt
 
 extern "C" void LoadSwObjectsFromBrx(void *, BufferedStream *, PLOARRAY *);
 
-extern "C" void *PvAllocStackClearImpl__Fi_1EFAC0(ALLOCREQ *);
+extern "C" void *AllocateZeroedBackMemory_1EFAC0(ALLOCREQ *);
 
 extern "C" void *PvAllocSwCopyImpl__FiPv_1EFAC0(ALLOCREQ *, void *);
 
@@ -54,7 +54,7 @@ static inline void *PvAllocStackClear(ALLOCREQ *preq, int cb)
 {
     preq->cb = cb;
     preq->cbAlign = 0x10;
-    return PvAllocStackClearImpl__Fi_1EFAC0(preq);
+    return AllocateZeroedBackMemory_1EFAC0(preq);
 }
 
 static inline void *PvAllocSwCopy(ALLOCREQ *preq, int cb, void *pv)

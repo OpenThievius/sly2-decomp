@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""call_graph.py [--check]: the static call graph of the US executable, config/us/calls.tsv (the porting team's request of 2026-11-29, ROADMAP item 4).
+"""call_graph.py [--check]: the static call graph of the US executable, config/us/calls.tsv (the porting team's request of 2026-11-29).
 
 One row per caller: every `jal` to a function and every `j` that leaves the function for another one (`t` before the address: a tail call or a
 jump into a shared tail), with how many sites there are (`xN`). A caller's `jalr` sites (a call through a register: a virtual call, a

@@ -56,9 +56,9 @@ extern "C" void StartupCatalog__Fv();
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" void StartLoadingLogo(LOGO_13DA18 *);
 
@@ -137,7 +137,7 @@ static inline void *PvAllocSwClear(int cb, int cbAlign = 0x10)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = cbAlign;
-    return PvAllocSwClearImpl__Fi(&req);
+    return AllocateZeroedFrontMemory(&req);
 }
 
 static inline void *PvAllocStack(int cb, int cbAlign = 0x10)
@@ -145,7 +145,7 @@ static inline void *PvAllocStack(int cb, int cbAlign = 0x10)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = cbAlign;
-    return PvAllocStackImpl__Fi(&req);
+    return AllocateBackMemory(&req);
 }
 
 extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
@@ -320,7 +320,7 @@ struct Bis;
 
 extern "C" unsigned ReadBufferedU16(Bis *);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void LoadSwBspFromBrx(SW *psw, Bis *pbis)
 {
@@ -329,7 +329,7 @@ extern "C" void LoadSwBspFromBrx(SW *psw, Bis *pbis)
     allocreq.cb = cnode << 5;
     allocreq.cbAlign = 0x10;
     psw->cbspnode = cnode;
-    psw->abspnode = (BSPNODE *)PvAllocSwClearImpl__Fi(&allocreq);
+    psw->abspnode = (BSPNODE *)AllocateZeroedFrontMemory(&allocreq);
     psw->cregion = 0;
     for (int inode = 0; inode < psw->cbspnode; inode++) {
         BSPNODE *pnode = &psw->abspnode[inode];
@@ -349,7 +349,7 @@ extern "C" void LoadSwBspFromBrx(SW *psw, Bis *pbis)
     }
     allocreq.cbAlign = 0x10;
     allocreq.cb = psw->cregion << 5;
-    psw->aregion = PvAllocSwClearImpl__Fi(&allocreq);
+    psw->aregion = AllocateZeroedFrontMemory(&allocreq);
 }
 
 extern "C" {

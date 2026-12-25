@@ -14,7 +14,7 @@
 #include "sw.h"
 #include "swfind.h"
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned);
 
@@ -30,7 +30,7 @@ void AppendPloarray(PLOARRAY *pploarray, int cplo, LO **aplo)
         ALLOCREQ allocreq;
         allocreq.cb = cploMax * sizeof(LO *);
         allocreq.cbAlign = 0x10;
-        LO **aploNew = (LO **)PvAllocStackImpl__Fi(&allocreq);
+        LO **aploNew = (LO **)AllocateBackMemory(&allocreq);
         CopyAb__FPvT0Ui(aploNew, pploarray->aplo, pploarray->cplo * sizeof(LO *));
         pploarray->cploMax = cploMax;
         pploarray->aplo = aploNew;
@@ -76,7 +76,7 @@ void AddPlosToSink(PLOSINK *psink, int cplo, LO **aplo)
 
 extern "C" int IdCurrentLevel();
 
-extern "C" int func_0013FAD0(int count, short *ids)
+extern "C" int IsCurrentLevelListed(int count, short *ids)
 {
     int id = IdCurrentLevel();
     if (id == -1)
@@ -110,7 +110,7 @@ extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *pscope, int c, int *acloneid);
 
 extern "C" LO *PloNew(int cid, LO *ploParent, int oid, int isplice);
 
-extern "C" int func_0013FAD0(int c, short *aid);
+extern "C" int IsCurrentLevelListed(int c, short *aid);
 
 extern "C" void func_001C9B08(SW *psw, LO *ploParent, int cid, int oid, int isplice, BufferedStream *pbis, CPloSink *psink);
 
@@ -158,7 +158,7 @@ extern "C" void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSi
             break;
         }
         default:
-            if (func_0013FAD0(kind, aid))
+            if (IsCurrentLevelListed(kind, aid))
                 break;
             if (cid == 0x84 || cid == 0x85) {
                 LO *plo = PloNew(cid, ploParent, oid, -1);

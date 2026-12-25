@@ -2,9 +2,9 @@
 #include "clock.h"
 #include "cmpeg.h"
 
-extern "C" int CMpeg_CbDemuxed(CMpeg *, int);
+extern "C" int FeedMovieDecoder(CMpeg *, int);
 extern "C" int sceMpegGetPicture(void *, void *, int);
-extern "C" void BuildMpegGifs__FP2QWP11sceIpuRGB32iiiii(CMpeg *);
+extern "C" void UploadMovieFrame(CMpeg *);
 extern "C" void DrawMpegFrame(CMpeg *);
 extern "C" void FlushCache(int);
 extern "C" void SignalSema(int);
@@ -28,7 +28,7 @@ void CMpeg::Update()
 
     if (pending == MOVIE_THREAD_UPLOADING) {
         do {
-            CMpeg_CbDemuxed(this, 0);
+            FeedMovieDecoder(this, 0);
             step = pending;
         } while (step == MOVIE_THREAD_UPLOADING);
     }
@@ -36,13 +36,13 @@ void CMpeg::Update()
     if (result >= 0) {
         if (skipDraw == 0) {
             tPicture = g_2dded0.tReal;
-            BuildMpegGifs__FP2QWP11sceIpuRGB32iiiii(this);
+            UploadMovieFrame(this);
             DrawMpegFrame(this);
             FlushCache(0);
         }
         if (pending != MOVIE_THREAD_IDLE) {
             do {
-                CMpeg_CbDemuxed(this, 0);
+                FeedMovieDecoder(this, 0);
                 stepBeforeSignal = pending;
             } while (stepBeforeSignal != MOVIE_THREAD_IDLE);
         }

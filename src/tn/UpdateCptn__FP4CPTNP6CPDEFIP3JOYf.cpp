@@ -172,28 +172,28 @@ struct BEVYCAM { char pad0[4]; float tActivity; };
 
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
-void UpdateCptnSquishCut(CPTN *);
-void UpdateCptnClosestPoint(CPTN *, CPDEFI *);
+void CheckFollowCameraTargetInSight(CPTN *);
+void UpdateCameraZoneRailPosition(CPTN *, CPDEFI *);
 void SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(float, float, CM *, VECTOR *, VECTOR *, QW);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
-void CalculateTnCrv(TN *, QW, VECTOR *, VECTOR *);
-void DecomposeCylind(QW, float *, float *, float *);
+void ComputeCameraZoneRailCoordinates(TN *, QW, VECTOR *, VECTOR *);
+void ConvertOffsetToCylindrical(QW, float *, float *, float *);
 float RadNormalize__Ff(float);
 float GLimitAbs__Fff(float, float);
 void CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1(TN *, float *, float, float, CLQ *, LM *, int, VECTOR *);
-void DecomposeSphere(QW, float *, float *, float *);
+void ConvertOffsetToSpherical(QW, float *, float *, float *);
 float atanf(float);
 float atan2f(float, float);
 float GLimitLm__FP2LMf(LM *, float);
 QW PosLoWorld(LO *);
 void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, int);
-float RadSmoothA__FffffP4SMPAPf(float, float, float, float, SMPA *, float *);
+float ApproachAngleClampingVelocity(float, float, float, float, SMPA *, float *);
 void bevy_camera_follow_activity(BEVYCAM *, int, int);
 float RadSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 QW *PmatLoWorld(LO *);
 QW bevy_camera_follow_track_heading_weight(TN *, void *, QW);
-QW SetVectorSphere__FP6VECTORfff(float, float, float);
+QW ComputeDirectionFromAngles(float, float, float);
 void FindCptnClearEyePosition(CPTN *, QW, QW, VECTOR *);
 QW ClipCmEye(CM *, QW, QW);
 void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *, float *, float *);
@@ -297,7 +297,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
     LO *palo = pcptn->palo;
     TN *ptn = pcptn->ptn;
     JT *pjt = FIsBasicDerivedFrom(palo, CLASS_ID_JT) ? (JT *)palo : 0;
-    UpdateCptnSquishCut(pcptn);
+    CheckFollowCameraTargetInSight(pcptn);
     int grftnd;
     int fPullBack;
     int fPushIn;
@@ -310,7 +310,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         grftnd = VIEW_FREE;
         fPullBack = 0;
     }
-    UpdateCptnClosestPoint(pcptn, pcpdefi);
+    UpdateCameraZoneRailPosition(pcptn, pcpdefi);
     GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(pcptn->ptnfn, pcpdefi, &posNose, ptn);
     if (pjt && pjt->jtcs == 2)
         SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(8.0f, -6.0f, &B_002DDF40, &B_002DDF40.posSpring, &B_002DDF40.vSpring,
@@ -322,9 +322,9 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
     pcptn->tCut = fmax2(pcpdefi->tCut, pcptn->tCut);
     tiltRev = panRev = tiltFwd = panFwd = 0.0f;
     if (ptn && (grftnd & VIEW_FIXED)) {
-        CalculateTnCrv(ptn, *(QW *)&posNose, &dpos.v, &vecHeading.v);
+        ComputeCameraZoneRailCoordinates(ptn, *(QW *)&posNose, &dpos.v, &vecHeading.v);
         if (ptn->fCylinder) {
-            DecomposeCylind(dpos.q, &dpos.v.x, &dpos.v.y, &dpos.v.z);
+            ConvertOffsetToCylindrical(dpos.q, &dpos.v.x, &dpos.v.y, &dpos.v.z);
             if (!pcptn->fReset)
                 dpos.v.x += GLimitAbs__Fff(RadNormalize__Ff(pcptn->panCylinder - dpos.v.x), ptn->dpanMax);
             pcptn->panCylinder = dpos.v.x;
@@ -332,12 +332,12 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         if (grftnd & VIEW_FORWARD) {
             CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1(ptn, &dpos.v.x, ptn->sClosest, pcptn->ptnfn->dsOffset, pcptn->ptnfn->aclq,
                                                            pcptn->ptnfn->alm, VIEW_FORWARD, &dposT.v);
-            DecomposeSphere(VectorSub(dposT.q, posTarget.q), &panFwd, &tiltFwd, &radFwd);
+            ConvertOffsetToSpherical(VectorSub(dposT.q, posTarget.q), &panFwd, &tiltFwd, &radFwd);
         }
         if (grftnd & VIEW_REVERSE) {
             CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1(ptn, &dpos.v.x, ptn->sClosest, pcptn->ptnfn->dsOffset, pcptn->ptnfn->aclq,
                                                            pcptn->ptnfn->alm, VIEW_REVERSE, &dposT.v);
-            DecomposeSphere(VectorSub(dposT.q, posTarget.q), &panRev, &tiltRev, &radRev);
+            ConvertOffsetToSpherical(VectorSub(dposT.q, posTarget.q), &panRev, &tiltRev, &radRev);
         }
     }
     if (pcptn->fReset)
@@ -395,8 +395,8 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
                 psmpa = &D_002C4250;
             else
                 psmpa = &D_002C4240;
-            pan = RadSmoothA__FffffP4SMPAPf(pan, pcptn->dpan, pcptn->panManual, dtReal, psmpa, &pcptn->dpan);
-            tilt = RadSmoothA__FffffP4SMPAPf(tilt, pcptn->dtilt, pcptn->tiltManual, dtReal, psmpa, &pcptn->dtilt);
+            pan = ApproachAngleClampingVelocity(pan, pcptn->dpan, pcptn->panManual, dtReal, psmpa, &pcptn->dpan);
+            tilt = ApproachAngleClampingVelocity(tilt, pcptn->dtilt, pcptn->tiltManual, dtReal, psmpa, &pcptn->dtilt);
             if (pan == pcptn->panManual && tilt == pcptn->tiltManual)
                 pcptn->fManual = 0;
         } else {
@@ -659,7 +659,7 @@ done:
         pcptn->vtilt = gDamp * pcptn->vtilt + (panLook - pcptn->dradSpring) * gSpring;
         panLook = pcptn->dradSpring + pcptn->vtilt * g_2dded0.dt;
     }
-    dposT.q = SetVectorSphere__FP6VECTORfff(panEye, tiltEye, radEye);
+    dposT.q = ComputeDirectionFromAngles(panEye, tiltEye, radEye);
     posT.q = VectorAdd(posTarget.q, dposT.q);
     if (!ptn || !ptn->fNoClip) {
         if (B_002DDF40.fCut)
@@ -668,7 +668,7 @@ done:
             posT.q = ClipCmEye(&B_002DDF40, pcptn->posEye, posT.q);
     }
     dposT.q = VectorSub(posT.q, posTarget.q);
-    DecomposeSphere(dposT.q, &panEye, &tiltEye, &radEye);
+    ConvertOffsetToSpherical(dposT.q, &panEye, &tiltEye, &radEye);
     pcptn->posEye = posT.q;
     vecT.q = VectorFromFloat((radEye + B_002DDF40.sNearClip) / radEye);
     posT.q = VectorAdd(posTarget.q, VectorScaleX(dposT.q, vecT.q));
@@ -678,7 +678,7 @@ done:
         if (B_002DDF40.fCut) {
             pcptn->dpanLook = pcptn->dtiltLook = 0.0f;
         } else {
-            DecomposeCylind(dposT.q, 0, &radCyl, &zCyl);
+            ConvertOffsetToCylindrical(dposT.q, 0, &radCyl, &zCyl);
             DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(&B_002DDF40.mat, &panCm, &tiltCm);
             float panEyeCm = RadNormalize__Ff(panEye + PI + panOffset);
             float tiltEyeCm = RadNormalize__Ff(atan2f(-zCyl, radCyl) + tiltOffset);

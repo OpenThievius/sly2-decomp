@@ -65,7 +65,7 @@ void CPairPtr_Destructor(void *, int);
 void UnlinkPairNode(PAIR_1FF858 *);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 void PpairSerializeIn(WORK16 *, BufferedStream *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void RunSpliceBlockEntry(WORK16 *, SW *, BLOCK *, int);
 void func_00128148(void *);
@@ -83,7 +83,7 @@ void ReadSpliceBlock(SW *psw, int id, BufferedStream *pbis)
         int index = 0;
         ref.req.cb = 0x10;
         ref.req.cbAlign = 0x10;
-        BLOCK *pblock = (BLOCK *)PvAllocSwClearImpl__Fi(&ref.req);
+        BLOCK *pblock = (BLOCK *)AllocateZeroedFrontMemory(&ref.req);
         pblock->id = id;
         ref.req.cb = -1;
         pblock->cEntry = cEntry;

@@ -5,7 +5,7 @@ struct SLOT { int a; float f; int c; int d; };
 extern "C" {
 extern VIFS g_2dea28;
 extern char VU1_START_0[], VU1_ENTRY_C0[], VU1_ENTRY_100[];
-SLOT *OnGameLoad__FP4GAME(void);
+SLOT *AddDrawEntry(void);
 static inline void Pad(VIFS *pv) { while ((sptr)pv->pbCur & 0xF) { *(int *)pv->pbCur = 0; pv->pbCur = pv->pbCur + 4; } }
 static inline void Emit(VIFS *pv, unsigned first, unsigned second)
 {
@@ -54,7 +54,7 @@ void func_00217298(BLOT *self, int kind, int unused, float base)
     *(int *)tag |= (int)((g_2dea28.pbCur - tag) >> 4) - 1;
     *(s64 *)g_2dea28.pbCur = 0x60000000;
     g_2dea28.pbCur += 0x10;
-    SLOT *slot = OnGameLoad__FP4GAME();
+    SLOT *slot = AddDrawEntry();
     slot->a = 0x15;
     float scaled = (float)(self->order << 0x12);
     slot->c = EE_PHYSICAL((sptr)tag);

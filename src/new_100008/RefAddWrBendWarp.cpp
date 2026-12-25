@@ -3,14 +3,14 @@
 #include "cref.h"
 #include "refsplice.h"
 struct WR;
-extern "C" void AddWrBendWarp__FP2WR(WR *);
+extern "C" void AddOscillatorWobble(WR *);
 
 extern "C" CRef RefAddWrBendWarp(WR *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef refResult;
     refResult.SetTag(TAGK_Void);
-    AddWrBendWarp__FP2WR(object);
+    AddOscillatorWobble(object);
     return refResult;
 }
 

@@ -10,7 +10,7 @@
 
 extern "C" {
 QW PosLoWorld(LO *plo);
-QW SetVectorCylind__FP6VECTORfff(float rad, float sXY, float sZ);
+QW ComputePolarOffset(float rad, float sXY, float sZ);
 extern CLQ D_FLT_002BD280;
 extern CLQ D_FLT_002BD290;
 extern CLQ D_FLT_002BD2A0;
@@ -51,7 +51,7 @@ extern "C" void GetJtFocusScore(JT *pjt, STEPGUARD *pguard, STEPGUARD **ppguardF
     }
     JOY *pjoy = pjt->pjoy;
     if (pjoy != 0 && dist > 0.0001f) {
-        QW stick = SetVectorCylind__FP6VECTORfff(pjoy->radStick, pjoy->uStick, 0.0f);
+        QW stick = ComputePolarOffset(pjoy->radStick, pjoy->uStick, 0.0f);
         float along = LaneXMoved(DotProduct(stick, dpos.m_q)) / dist;
         scoreBonus += GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BD2A0, along)) * GEvaluateClq(&D_FLT_002BD2B0, dist);
     }

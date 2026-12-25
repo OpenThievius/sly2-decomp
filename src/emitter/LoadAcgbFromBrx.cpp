@@ -21,7 +21,7 @@ struct KEYCHANNEL {
 extern "C" {
 unsigned short ReadBufferedU16(void *stream);
 float ReadBufferedFloat(void *stream);
-void *PvAllocSwClearImpl__Fi(void *request);
+void *AllocateZeroedFrontMemory(void *request);
 }
 
 /* Reads the channel's keys from the level file; their times are stored in frames. */
@@ -33,7 +33,7 @@ extern "C" void LoadAcgbFromBrx(KEYCHANNEL *channel, void *stream)
     request.cb = keyCount * sizeof(CHANNELKEY);
     request.cbAlign = 0x10;
     channel->keyCount = keyCount;
-    channel->keys = (CHANNELKEY *)PvAllocSwClearImpl__Fi(&request);
+    channel->keys = (CHANNELKEY *)AllocateZeroedFrontMemory(&request);
     while (index < channel->keyCount) {
         CHANNELKEY *key = &channel->keys[index];
         index++;

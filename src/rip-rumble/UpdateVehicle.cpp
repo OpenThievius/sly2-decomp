@@ -41,7 +41,7 @@ void SetSmaGoal__FP3SMA3OID(SMA *, int);
 void UpdateVehicleAi(VEHICLE *);
 void func_001D2150(VEHICLE *);
 float RadNormalize__Ff(float);
-QW SetVectorCylind__FP6VECTORfff(float, float, float);
+QW ComputePolarOffset(float, float, float);
 QW ConvertXfVec(XF *, XF *, QW);
 float GLimitLm__FP2LMf(LM *, float);
 void func_0012D108(ACT *, QW);
@@ -113,7 +113,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
     int iaxle;
     for (iaxle = 0; iaxle < pvehicle->caxle; iaxle++) {
         AXLE *paxle = &pvehicle->aaxle[iaxle];
-        QW vec = SetVectorCylind__FP6VECTORfff(pvehicle->radAim, 1.0f, 0.0f);
+        QW vec = ComputePolarOffset(pvehicle->radAim, 1.0f, 0.0f);
         QW dir = ConvertXfVec(0, paxle->pxf->pxfParent, vec);
         float rad = GLimitLm__FP2LMf(&paxle->lm, atan2f(LaneYInGeneralRegister(dir), LaneX(dir)));
         VECTORQW angles;

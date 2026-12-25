@@ -2,7 +2,7 @@
 #include "types.h"
 #include "memcard.h"
 
-/* the card library's calls, by the number McErrorFromResult reads a result with */
+/* the card library's calls, by the number MapMemoryCardErrorCode reads a result with */
 enum {
     MEMORY_CARD_CALL_FORMAT = 16
 };
@@ -13,7 +13,7 @@ enum {
     MEMORY_CARD_STATE_FORMATTED = 3
 };
 
-/* the card menu's phase (func_001ACC38) */
+/* the card menu's phase (SetMemoryCardDisplayMode) */
 enum {
     CARD_MENU_PHASE_FAILED = 3
 };
@@ -24,18 +24,18 @@ typedef struct MENU {
     /* 0x44 */ s32 phase;
 } MENU;
 
-s32 McSync(void *, s32, s32, s32 *);
-void func_001ACC38(MENU *, s32);
+s32 FinishMemoryCardCall(void *, s32, s32, s32 *);
+void SetMemoryCardDisplayMode(MENU *, s32);
 s32 sceMcFormat(s32, s32);
 extern MENU B_002E6550;
 
 s32 FormatMemcard(SAVE *save) {
     s32 error;
 
-    error = McSync(&save->mc, sceMcFormat(save->port, save->slot), MEMORY_CARD_CALL_FORMAT, 0);
+    error = FinishMemoryCardCall(&save->mc, sceMcFormat(save->port, save->slot), MEMORY_CARD_CALL_FORMAT, 0);
     if (error != 0) {
         save->cardState = MEMORY_CARD_STATE_UNFORMATTED;
-        func_001ACC38(&B_002E6550, CARD_MENU_PHASE_FAILED);
+        SetMemoryCardDisplayMode(&B_002E6550, CARD_MENU_PHASE_FAILED);
     } else {
         save->cardState = MEMORY_CARD_STATE_FORMATTED;
     }

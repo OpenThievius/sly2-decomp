@@ -26,7 +26,7 @@ struct ASEG {
 };
 extern "C" {
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 ACOBJ *PacrNew(int);
 ACOBJ *PacpNew__F4ACVK(int);
 void LoadAsegEventsFromBrx(void *, BufferedStream *, int, int *, void *);
@@ -64,7 +64,7 @@ void CAseg_LoadFromBrx(ASEG *aseg, BufferedStream *pbis) {
     aseg->recordCount = count;
     request.cb = count * 0xC;
     request.cbAlign = 0x10;
-    aseg->records = (RECORD *)PvAllocSwClearImpl__Fi(&request);
+    aseg->records = (RECORD *)AllocateZeroedFrontMemory(&request);
     for (; index < aseg->recordCount; index++) {
         RECORD *record = &aseg->records[index];
         record->field0 = pbis->ReadU8();

@@ -29,7 +29,7 @@ void SetXfKind(SO *, XF *, int);
 void InvalidateXfSegment(SO *, XF *);
 void func_0022C818(SO *, XF *);
 float GRandInRange(float, float);
-void DecomposeSphere(QW, float *, float *, float *);
+void ConvertOffsetToSpherical(QW, float *, float *, float *);
 void SetSlotSoHeading(SLOTSO *, f32);
 void SetSlotSoSmp(SLOTSO *, float);
 QW PosLoWorld(LO *);
@@ -87,7 +87,7 @@ extern "C" void SetSlotSoState(SLOTSO *pso, int state)
         float scale = -1.0f;
         pso->duWander *= scale;
         QW forward = pso->PmatWorld()->row[0];
-        DecomposeSphere(VectorScaleX(forward, VectorHolderFromFloat(scale).m_q), &radHeading, 0, 0);
+        ConvertOffsetToSpherical(VectorScaleX(forward, VectorHolderFromFloat(scale).m_q), &radHeading, 0, 0);
         SetSlotSoHeading(pso, radHeading);
         pso->Slot35(g_2a2dd0);
         SetXfKind(pso, pso->pxfAngular, 1);

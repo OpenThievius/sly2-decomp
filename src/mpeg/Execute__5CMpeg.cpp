@@ -9,17 +9,17 @@
 #include "stackframe.h"
 struct AsyncStream { char bytes[0x30]; };
 extern "C" {
-int CBinaryAsyncStream_FOpenLocation(AsyncStream *, CFileLocation *);
+int OpenSectorStreamRange(AsyncStream *, CFileLocation *);
 void CMpeg_Start(CMpeg *, AsyncStream *);
 void Close__18CBinaryAsyncStream(AsyncStream *);
 int FJoyButtonPressed(JOY *, int, int);
 void MarkClockTick__FP5CLOCK(CLOCK *, int);
-void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedBackMemory(ALLOCREQ *);
 void UpdateCd__Fv();
 void UpdateJoy__FP3JOY(JOY *);
 void UpdateSave__FP4SAVE(SAVE *);
 AsyncStream *__18CBinaryAsyncStreamPv(AsyncStream *, int, void *);
-void func_001325B8(AsyncStream *, int);
+void DestroyStreamReader(AsyncStream *, int);
 int sceMpegIsEnd(void *);
 extern JOY B_002DFC00;
 extern SAVE B_002E65E0;
@@ -56,7 +56,7 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
     ALLOCREQ *requestPointer = &request;
     request.cb = MOVIE_BUFFER_SIZE;
     requestPointer->cbAlign = 0x40;
-    void *buffer = PvAllocStackClearImpl__Fi(requestPointer);
+    void *buffer = AllocateZeroedBackMemory(requestPointer);
     mpeg->pbBuffer = (u8 *)buffer;
     __18CBinaryAsyncStreamPv(&stream, STREAM_BUFFER_BYTES, buffer);
     CFileLocation *locationPointer = &location;
@@ -73,7 +73,7 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
         location.slot = slotScrambled ^ slotKey;
         hasFile = slotScrambled != slotKey;
     }
-    if (hasFile != 0 && CBinaryAsyncStream_FOpenLocation(&stream, &location) != 0) {
+    if (hasFile != 0 && OpenSectorStreamRange(&stream, &location) != 0) {
         CMpeg_Start(mpeg, &stream);
         while (sceMpegIsEnd(mpeg->sdk) == 0) {
             MarkClockTick__FP5CLOCK(&g_2dded0, 1);
@@ -106,6 +106,6 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
         Close__18CBinaryAsyncStream(&stream);
     }
     mpeg->pbBuffer = 0;
-    func_001325B8(&stream, 2);
+    DestroyStreamReader(&stream, 2);
     CStackFrame_Destructor(frame, 2);
 }

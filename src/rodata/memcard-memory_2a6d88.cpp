@@ -6,8 +6,8 @@
 #include "pmf.h"
 
 extern "C" {
-void CreateSaveFilesOnCard();
+void CreateMemoryCardSaveFiles();
 }
 
-// data-ok: typed from MemcardMenu_Update, func_001AD168 (a pointer to member function, non-virtual, CreateSaveFilesOnCard), retail's bytes at 0X2A6D88
-extern const PMF D_002A6D88 = {0, -1, {CreateSaveFilesOnCard}};
+// data-ok: typed from MemcardMenu_Update, func_001AD168 (a pointer to member function, non-virtual, CreateMemoryCardSaveFiles), retail's bytes at 0X2A6D88
+extern const PMF D_002A6D88 = {0, -1, {CreateMemoryCardSaveFiles}};

@@ -110,7 +110,7 @@ struct SMPA { float cruiseSpeed, endSpeed, rampTime, maxAcceleration; };
 
 extern "C" float GSmooth__FfffP3SMPPf_11D1C0(float value, float target, float dt, SMP *smooth, float *speedOut);
 
-extern "C" float GSmoothA__FffffP4SMPAPf(float value, float speed, float target, float dt, SMPA *smooth, float *speedOut)
+extern "C" float ApproachValueClampingVelocity(float value, float speed, float target, float dt, SMPA *smooth, float *speedOut)
 {
     float newSpeed;
     float result = GSmooth__FfffP3SMPPf_11D1C0(value, target, dt, (SMP *)smooth, &newSpeed);
@@ -148,13 +148,13 @@ extern "C" float RadSmooth__FfffP3SMPPf(float current, float target, float dt, S
 
 struct SMPA_11D340;
 
-extern "C" f32 GSmoothA__FffffP4SMPAPf_11D340(f32, f32, f32, f32, SMPA_11D340 *, f32 *);
+extern "C" f32 ApproachValueClampingVelocity_11D340(f32, f32, f32, f32, SMPA_11D340 *, f32 *);
 
 extern "C" f32 RadNormalize__Ff_11D340(f32);
 
 // GSmoothA for angles; retail drops the new angle.
-extern "C" void RadSmoothA__FffffP4SMPAPf(f32 current, f32 speed, f32 target, f32 dt, SMPA_11D340 *smooth, f32 *speedOut) {
-    RadNormalize__Ff_11D340(current + GSmoothA__FffffP4SMPAPf_11D340(0.0f, speed, RadNormalize__Ff_11D340(target - current), dt, smooth, speedOut));
+extern "C" void ApproachAngleClampingVelocity(f32 current, f32 speed, f32 target, f32 dt, SMPA_11D340 *smooth, f32 *speedOut) {
+    RadNormalize__Ff_11D340(current + ApproachValueClampingVelocity_11D340(0.0f, speed, RadNormalize__Ff_11D340(target - current), dt, smooth, speedOut));
 }
 
 extern "C" {
@@ -238,7 +238,7 @@ typedef struct CLQ {
 } CLQ;
 
 // The quadratic source(scale * t + offset).
-void PrescaleClq__FP3CLQffT0(CLQ *source, CLQ *dest, f32 scale, f32 offset) {
+void RemapQuadraticParameter(CLQ *source, CLQ *dest, f32 scale, f32 offset) {
     dest->square = (f32) (source->square * scale * scale);
     dest->linear = (f32) ((2.0f * source->square * scale * offset) + (source->linear * scale));
     dest->constant = (f32) ((source->square * offset * offset) + (source->linear * offset) + source->constant);
@@ -246,7 +246,7 @@ void PrescaleClq__FP3CLQffT0(CLQ *source, CLQ *dest, f32 scale, f32 offset) {
 }
 
 // The sine and cosine of an angle, brought within a quarter turn first.
-extern "C" void CalculateSinCos__FfPfT1(float angle, float *sineOut, float *cosineOut)
+extern "C" void ComputeSinCos(float angle, float *sineOut, float *cosineOut)
 {
     float halfTurns = (angle + HALF_PI) * ONE_OVER_PI;
     int halfTurnCount = (int)halfTurns;
@@ -350,7 +350,7 @@ float GModPositive(float value, float modulus)
 
 extern "C" {
 // Fits the quadratic that is atZero at 0, atOne at 1 and atEnd at end.
-void FitClq__FffffP3CLQ(CLQ *clq, f32 atZero, f32 atOne, f32 end, f32 atEnd) {
+void FitQuadraticCurve(CLQ *clq, f32 atZero, f32 atOne, f32 end, f32 atEnd) {
     f32 delta;
     f32 curvature;
 
@@ -398,7 +398,7 @@ extern "C" float RadNormalize__Ff_11D978(float);
 extern "C" float GLimitAbs__Fff_11D978(float, float);
 
 // Limits an angle to a range of angles (low, high).
-float RadLimitLm(float *range, float angle) {
+float ClampAngleToRange(float *range, float angle) {
     float low = range[0];
     float high = range[1];
     float center = (high + low) * 0.5f;
@@ -497,7 +497,7 @@ struct ColorU8 { unsigned char red; unsigned char green; unsigned char blue; };
 
 struct ColorFloat { float red; float green; float blue; };
 
-void UnpackColorU8ToVec_11dcd8(struct ColorU8 *source, struct ColorFloat *target) {
+void UnpackColorBytes(struct ColorU8 *source, struct ColorFloat *target) {
     target->red = (float)source->red * BYTE_TO_UNIT;
     target->green = (float)source->green * BYTE_TO_UNIT;
     target->blue = (float)source->blue * BYTE_TO_UNIT;
@@ -506,7 +506,7 @@ void UnpackColorU8ToVec_11dcd8(struct ColorU8 *source, struct ColorFloat *target
 
 struct Color { float red; float green; float blue; };
 
-extern "C" void PackColorVecToU8_11dd30(Color *color, int alpha, u8 *out) {
+extern "C" void PackColorBytes(Color *color, int alpha, u8 *out) {
     out[0] = (int)(color->red * UNIT_TO_BYTE + 0.5f);
     out[1] = (int)(color->green * UNIT_TO_BYTE + 0.5f);
     out[2] = (int)(color->blue * UNIT_TO_BYTE + 0.5f);
@@ -575,7 +575,7 @@ struct V4_11DFA0 { float x, y, z, w; } __attribute__((aligned(16)));
 extern "C" void ConvertHsvToRgb__FP6VECTORT0_11DFA0(V4_11DFA0 *, float *);
 
 // The same with saturation, value and the result in 0 to 255.
-extern "C" void ConvertUserHsvToUserRgb__FP6VECTORT0(QW *userHsv, float *userRgb) {
+extern "C" void ConvertHsv255ToRgb255(QW *userHsv, float *userRgb) {
     V4_11DFA0 hsv;
     *(QW *)&hsv = *userHsv;
     hsv.y *= BYTE_TO_UNIT;

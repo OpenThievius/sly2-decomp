@@ -453,7 +453,7 @@ extern "C" void CategorizeAlsg__FiP3LSGPiT2PP3LSGT4(int, CATEGORYLSG *, int *, i
 
 extern "C" int CplsgFindEdgePath__FP4SURFiiP3LSGPP3LSG(EMBEDFACE *, int, int, EMBEDLSG *, EMBEDLSG **);
 
-extern "C" int func_0011EA60(QW, QW, QW, QW, float *, QW *);
+extern "C" int FindLineCrossingParams(QW, QW, QW, QW, float *, QW *);
 
 int ClsgClipSoAllEdges(SW *, SOGEOM *, SOGEOM *, BSP *, int, LSG *);
 
@@ -517,7 +517,7 @@ extern "C" void MarkSoContactsBspBsp(SW *psw, GEOM *pgeomA, GEOM *pgeomB, int ch
                 VEC posA1 = pgeomA->WorldPosition(plsg->pgeomedge->aipos[1]);
                 VEC posB0 = pgeomB->WorldPosition(plsgOther->pgeomedge->aipos[0]);
                 VEC posB1 = pgeomB->WorldPosition(plsgOther->pgeomedge->aipos[1]);
-                func_0011EA60(posA0, posA1, posB0, posB1, au, &normal.q);
+                FindLineCrossingParams(posA0, posA1, posB0, posB1, au, &normal.q);
                 posA.q = PointOnSegment(posA0, posA1, au[0]);
                 posB.q = PointOnSegment(posB0, posB1, au[1]);
                 float distance = DistanceBetween(posA.q, posB.q);
@@ -603,7 +603,7 @@ struct SBI {
     };
 };
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" int PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *, BSP *, QW, float, int *, BSP **);
 
@@ -619,7 +619,7 @@ static inline void *PvAllocStack(int cb)
 {
     ALLOCREQ req;
     req.cb = cb;
-    return PvAllocStackImpl__Fi(Aligned(&req));
+    return AllocateBackMemory(Aligned(&req));
 }
 
 static inline float GMax(float a, float b) { return a >? b; }
@@ -1133,7 +1133,7 @@ extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB)
     ALLOCREQ *preq = &req;
     req.cb = cbspMax * 0xC;
     preq->cbAlign = 0x10;
-    BSP *abspBuffer = (BSP *)PvAllocStackImpl__Fi(preq);
+    BSP *abspBuffer = (BSP *)AllocateBackMemory(preq);
     for (pgeomB = (GEOM *)poxaB->dlGeom.head; pgeomB != 0; pgeomB = pgeomB->pgeomNext) {
         int fAbsorbB = pgeomB->grftak != 0;
         if ((pgeomB->grf & GRF_GEOM_CUSTOM) && !fAbsorbB)

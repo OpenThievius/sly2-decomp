@@ -3,7 +3,7 @@
 #include "alloc.h"
 extern "C" void ReadBufferedStreamBytes(void *, int, void *);
 extern "C" void SkipBufferedStreamBytes(void *, int);
-extern "C" int func_0013FAD0(int, void *);
+extern "C" int IsCurrentLevelListed(int, void *);
 extern "C" PALETTE *PidFindInIdTableB_1ed5d0(int);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" void FilterColorRgba8_1ed278(unsigned *);
@@ -15,7 +15,7 @@ extern "C" void func_001EA8A8(void *pbis, PALETTE *ppalette)
     if (ppalette->ccond > 0) {
         short aicond[0x80];
         ReadBufferedStreamBytes(pbis, ppalette->ccond << 1, aicond);
-        int fConditionsHold = func_0013FAD0(ppalette->ccond, aicond);
+        int fConditionsHold = IsCurrentLevelListed(ppalette->ccond, aicond);
         if (fConditionsHold == 0) {
             if (ppalette->kind != 1)
                 SkipBufferedStreamBytes(pbis, cb);

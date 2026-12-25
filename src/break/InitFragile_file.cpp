@@ -84,7 +84,7 @@ extern "C" XF D_002C44F0;
 
 extern "C" void PostSoLoad(SO *);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void CopyAb__FPvT0Ui(void *, const void *, unsigned int);
 
@@ -96,7 +96,7 @@ static inline void *PvAllocSwClear(int cb)
     ALLOCREQ request;
     request.cb = cb;
     request.cbAlign = 0x10;
-    return PvAllocSwClearImpl__Fi(&request);
+    return AllocateZeroedFrontMemory(&request);
 }
 
 extern "C" void func_0021BD18(FRAGILE *self)

@@ -24,12 +24,12 @@ void AddDmaCnt__4DMAS(GIFS *);
 void AddDmaRefs__4DMASiP2QW(GIFS *, int, int *);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
-void AddPrimEnd__4GIFS(GIFS *);
-void AddDmaEnd__4DMAS(GIFS *);
-void Detach__4DMASPiPP2QW(GIFS *, int, int *);
+void EndGifPacket(GIFS *);
+void AddDmaEndTag(GIFS *);
+void DetachPacketBuffer(GIFS *, int, int *);
 void BuildImageGifs__FiiiiiiP4GIFS(int, int, int, int, int, int, GIFS *);
-void ConvertUserHsvToUserRgb__FP6VECTORT0(VECTOR *, VECTOR *);
-void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(DMACHANNEL *, int);
+void ConvertHsv255ToRgb255(VECTOR *, VECTOR *);
+void SendGsPacketAndWait(DMACHANNEL *, int);
 s64 AllocZpr(int, int);
 extern int D_002C3680[];
 void func_001EA9F0(SW *self, int arg1)
@@ -39,7 +39,7 @@ void func_001EA9F0(SW *self, int arg1)
         CLR colors[3];
         VECTOR rgb;
         for (int color = 0; color < 3; color++) {
-            ConvertUserHsvToUserRgb__FP6VECTORT0(&((VECTOR *)&B_003DD490.ahsvClut)[color], &rgb);
+            ConvertHsv255ToRgb255(&((VECTOR *)&B_003DD490.ahsvClut)[color], &rgb);
             colors[color].Set((int)rgb.x | ((int)rgb.y << 8) | ((int)rgb.z << 16));
             alpha[color] = ((float *)((VECTOR *)&B_003DD490.ahsvClut))[color - 3] * 0.003921569f;
         }
@@ -92,10 +92,10 @@ void func_001EA9F0(SW *self, int arg1)
         AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
         PackAD__4GIFSll(&gifs, 0x3F, 0);
         PackAD__4GIFSll(&gifs, 0x61, 0);
-        AddPrimEnd__4GIFS(&gifs);
-        AddDmaEnd__4DMAS(&gifs);
-        Detach__4DMASPiPP2QW(&gifs, 0, dmaDone);
-        SendDmaSyncGsFinish__FP10sceDmaChanP2QW(g_2de598, handle);
+        EndGifPacket(&gifs);
+        AddDmaEndTag(&gifs);
+        DetachPacketBuffer(&gifs, 0, dmaDone);
+        SendGsPacketAndWait(g_2de598, handle);
     }
 }
 }

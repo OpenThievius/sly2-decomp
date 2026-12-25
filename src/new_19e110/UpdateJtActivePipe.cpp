@@ -16,7 +16,7 @@ extern float g_2dded0[];
 extern QW g_2a2dd0;
 extern QW g_2a2dc0;
 extern char D_002BF928[];
-extern "C" QW PosSmooth(float, QW, QW, void *, int);
+extern "C" QW ApproachPointWithRamp(float, QW, QW, void *, int);
 extern "C" void SetJmpState(void *, int, int, int);
 extern "C" int FButtonPressedWithin(float, void *, int);
 extern "C" int GrfbtnVjoyPressedWithin(float, void *, int);
@@ -57,7 +57,7 @@ extern "C" void UpdateJtActivePipe(JTPIPE *pjtpipe)
     struct { QW pos0; QW pos1; union { QW stick; SMP smp; }; float lm[4]; float out[4]; } l;
     float dt = g_2dded0[1];
     char *pjt0 = (char *)pjtpipe->pjt;
-    *(QW *)(pjt0 + 0x1010) = PosSmooth(dt, *(QW *)(pjt0 + 0x1010), g_2a2dd0, D_002BF928, 0);
+    *(QW *)(pjt0 + 0x1010) = ApproachPointWithRamp(dt, *(QW *)(pjt0 + 0x1010), g_2a2dd0, D_002BF928, 0);
     JOY *pjoy;
     {
         PIPEV *pipe0 = pjtpipe->pipe;

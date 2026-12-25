@@ -67,7 +67,7 @@ void FindCrvClosestPointAll(void *, QW, void *, QW *, void *, void *, float *);
 float GRandInRange(float, float);
 QW PosLoWorld(void *);
 float RadYawSo(void *);
-QW SetVectorCylind__FP6VECTORfff(float, float, float);
+QW ComputePolarOffset(float, float, float);
 void qsort(void *, int, int, int (*)(const void *, const void *));
 int func_00172888(const void *, const void *);
 extern LM D_002BE5A8;
@@ -194,11 +194,11 @@ extern "C" void func_001728B0(GOALSEARCH *pgoal)
     }
 
     QW posOrigin = search.posOrigin;
-    QW posBehind = VectorAdd(posOrigin, SetVectorCylind__FP6VECTORfff(search.radOrigin + 3.1415927f, -350.0f, 0.0f));
+    QW posBehind = VectorAdd(posOrigin, ComputePolarOffset(search.radOrigin + 3.1415927f, -350.0f, 0.0f));
     for (; cspot < 4; cspot++) {
         rad += GRandInRange(D_002BE5A8.gMin, D_002BE5A8.gMax);
         float radSpot = rad + search.radOrigin;
-        QW pos = VectorAdd(posBehind, SetVectorCylind__FP6VECTORfff(radSpot, GRandInRange(D_002BE5B0.gMin, D_002BE5B0.gMax), 0.0f));
+        QW pos = VectorAdd(posBehind, ComputePolarOffset(radSpot, GRandInRange(D_002BE5B0.gMin, D_002BE5B0.gMax), 0.0f));
         SEARCHSPOT *pspot = pgoal->aspot + cspot;
         pspot->pos = pos;
         pspot->posLook = pos;

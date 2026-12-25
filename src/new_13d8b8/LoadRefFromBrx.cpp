@@ -1,8 +1,8 @@
 extern "C" {
 struct Ref_13E690 { int type; int value; };
-Ref_13E690 *CRef_ConstructClq(Ref_13E690 *, float *);
-Ref_13E690 *CRef_ConstructLm(Ref_13E690 *, float *);
-Ref_13E690 *CRef_ConstructVector(Ref_13E690 *, float *);
+Ref_13E690 *ConstructScriptValueQuadratic(Ref_13E690 *, float *);
+Ref_13E690 *ConstructScriptValuePair(Ref_13E690 *, float *);
+Ref_13E690 *ConstructScriptValueVector(Ref_13E690 *, float *);
 float ReadBufferedFloat(int);
 int ReadBufferedS16(int);
 int ReadBufferedS32(int);
@@ -41,12 +41,12 @@ Ref_13E690 *LoadRefFromBrx(Ref_13E690 *ref, unsigned int kind, int stream) {
             *cursor = ReadBufferedFloat(stream);
             cursor += 1;
         } while (index >= 0);
-        CRef_ConstructClq(ref, values);
+        ConstructScriptValueQuadratic(ref, values);
         break;
     case 10:
         values[0] = ReadBufferedFloat(stream);
         values[1] = ReadBufferedFloat(stream);
-        CRef_ConstructLm(ref, values);
+        ConstructScriptValuePair(ref, values);
         break;
     case 2:
         cursor = values;
@@ -56,7 +56,7 @@ Ref_13E690 *LoadRefFromBrx(Ref_13E690 *ref, unsigned int kind, int stream) {
             *cursor = ReadBufferedFloat(stream);
             cursor += 1;
         } while (index >= 0);
-        CRef_ConstructVector(ref, values);
+        ConstructScriptValueVector(ref, values);
         break;
     default:
         if (((int)(kind & 0xFFFF7FFF) >> 0xC) == 1) {

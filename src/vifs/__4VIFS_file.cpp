@@ -83,7 +83,7 @@ void VIFS::AddVifMscal(void *program)
 }
 
 // The two flushes wait for the microprogram (and, for FLUSHA, every GIF path) to end; both give the new cursor.
-extern "C" sptr AddVifFlush__4VIFS(VIFS *vifs)
+extern "C" sptr WriteVifFlush(VIFS *vifs)
 {
     unsigned *slot = vifs->pwCur;
     unsigned *next = slot + 1;
@@ -92,7 +92,7 @@ extern "C" sptr AddVifFlush__4VIFS(VIFS *vifs)
     return (sptr)next;
 }
 
-extern "C" sptr AddVifFlusha__4VIFS(VIFS *vifs)
+extern "C" sptr WriteVifFlushA(VIFS *vifs)
 {
     unsigned *slot = vifs->pwCur;
     unsigned *next = slot + 1;
@@ -115,7 +115,7 @@ struct VifStrowData {
 };
 
 // Sets the four row registers.
-extern "C" void AddVifStrow__4VIFSP2QW(VIFS *vifs, VifStrowData *row) {
+extern "C" void WriteVifStrow(VIFS *vifs, VifStrowData *row) {
     Push(vifs, VIF_CODE_STROW);
     *TakeWord(vifs) = row->word0;
     *TakeWord(vifs) = row->word1;
@@ -249,7 +249,7 @@ void VIFS_227010::AddVifUnpackRefs(UPK format, int count, void *source, int addr
     }
 }
 
-extern "C" void AddDmaBulk__4DMASiP2QW(VIFS *, s32, QW *);
+extern "C" void AppendPacketQuadwords(VIFS *, s32, QW *);
 
 // Sends quadwords straight to the GIF, copied into the packet.
 extern "C" void AddVifDirect__4VIFSiP2QWi(VIFS *vifs, s32 quadwordCount, QW *data, s32 interrupt) {
@@ -258,13 +258,13 @@ extern "C" void AddVifDirect__4VIFSiP2QWi(VIFS *vifs, s32 quadwordCount, QW *dat
     u32 code = (interrupt << VIF_INTERRUPT_SHIFT) | VIF_CODE_DIRECT;
     vifs->pwCur = slot + 1;
     *slot = quadwordCount | code;
-    AddDmaBulk__4DMASiP2QW(vifs, quadwordCount, data);
+    AppendPacketQuadwords(vifs, quadwordCount, data);
 }
 
 extern "C" void AddDmaRefs__4DMASiP2QW_227148(VIFS *, s32, QW *);
 
 // The same, with a refs tag to the data instead of a copy.
-extern "C" void AddVifDirectRefs__4VIFSiP2QWi(VIFS *vifs, s32 quadwordCount, QW *data, s32 interrupt) {
+extern "C" void WriteVifDirectRef(VIFS *vifs, s32 quadwordCount, QW *data, s32 interrupt) {
     vifs->Align(VIF_LAST_WORD);
     u32 *slot = vifs->pwCur;
     u32 code = (interrupt << VIF_INTERRUPT_SHIFT) | VIF_CODE_DIRECT;

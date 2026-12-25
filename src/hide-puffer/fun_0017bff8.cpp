@@ -14,15 +14,15 @@ struct ACT_17BFF8 {
 };
 extern "C" {
 QW PosLoWorld(void *);
-void DecomposeCylind(QW, float *, float *, float *);
+void ConvertOffsetToCylindrical(QW, float *, float *, float *);
 float RadNormalize__Ff(float);
 float GLimitAbs__Fff(float, float);
 float GLimitLm__FP2LMf(LM *, float);
 int FCheckLm__FP2LMf(LM *, float);
-QW SetVectorCylind__FP6VECTORfff(float, float, float);
+QW ComputePolarOffset(float, float, float);
 int func_001C0B50(PATHZONE *ppathzone, QW pos, QW *pposOut);
 int ClsgClipEdgeToPathzoneObstacles(PATHZONE *ppathzone, QW pos1, QW pos2, int clsgMax, LSG *alsg);
-void ClosestPointOnSegment(QW, QW, QW, QW *, int, float *);
+void FindClosestPointOnSegment(QW, QW, QW, QW *, int, float *);
 }
 extern "C" QW func_0017BFF8(GOAL *pgoal, PATHZONE *ppathzone, QW posTarget, float radHeading)
 {
@@ -33,7 +33,7 @@ extern "C" QW func_0017BFF8(GOAL *pgoal, PATHZONE *ppathzone, QW posTarget, floa
     float radYaw, radPitch;
     float radYaw2, radPitch2;
     float dist;
-    QW posRef; /* never assigned: retail passes $s7, which nothing in the function sets, as the first argument of ClosestPointOnSegment */
+    QW posRef; /* never assigned: retail passes $s7, which nothing in the function sets, as the first argument of FindClosestPointOnSegment */
     QW posBest;
 
     STEPGUARD *pguard = (STEPGUARD *)pgoal->pstep;
@@ -51,11 +51,11 @@ extern "C" QW func_0017BFF8(GOAL *pgoal, PATHZONE *ppathzone, QW posTarget, floa
     }
     STEPGUARD *pguardNow = (STEPGUARD *)pgoal->pstep;
     ALERT *palert = pguardNow->palert;
-    DecomposeCylind(VectorSub(PosLoWorld(pguardNow), posTarget), &radYaw, &radPitch, 0);
+    ConvertOffsetToCylindrical(VectorSub(PosLoWorld(pguardNow), posTarget), &radYaw, &radPitch, 0);
     float radAim = radHeading + GLimitAbs__Fff(RadNormalize__Ff(radYaw - radHeading), palert->field_0x14);
-    QW dir = SetVectorCylind__FP6VECTORfff(radAim, GLimitLm__FP2LMf(&lmTurn, radPitch), 0.0f);
+    QW dir = ComputePolarOffset(radAim, GLimitLm__FP2LMf(&lmTurn, radPitch), 0.0f);
     if (func_001C0B50(ppathzone, VectorAdd(posTarget, dir), &posResult.q) != 0) {
-        DecomposeCylind(VectorSub(posResult.q, posTarget), &radYaw2, &radPitch2, 0);
+        ConvertOffsetToCylindrical(VectorSub(posResult.q, posTarget), &radYaw2, &radPitch2, 0);
         if (__builtin_fabsf(RadNormalize__Ff(radYaw2 - radHeading)) < palert->radCone && FCheckLm__FP2LMf(&lmTilt, radPitch2))
             return posResult.q;
     }
@@ -84,7 +84,7 @@ extern "C" QW func_0017BFF8(GOAL *pgoal, PATHZONE *ppathzone, QW posTarget, floa
             radSpread = 3.1415927f;
         float distBest = 3.40282347e+38f;
         for (int index = 0; index < count; index++) {
-            QW dirProbe = SetVectorCylind__FP6VECTORfff(radHeading + ((float)index / ((float)(count - 1) * 0.5f) + -1.0f) * radSpread, 1.0f, 0.0f);
+            QW dirProbe = ComputePolarOffset(radHeading + ((float)index / ((float)(count - 1) * 0.5f) + -1.0f) * radSpread, 1.0f, 0.0f);
             VectorHolder scaleMin = VectorHolderFromMemory(lmPick.gMin);
             VectorHolder scaleMax = VectorHolderFromMemory(lmPick.gMax);
             LSG alsg[8];
@@ -93,7 +93,7 @@ extern "C" QW func_0017BFF8(GOAL *pgoal, PATHZONE *ppathzone, QW posTarget, floa
             for (int ilsg = 0; ilsg < clsg; ilsg++) {
                 LSG *plsg = &alsg[ilsg];
                 VECTORQW posClosest;
-                ClosestPointOnSegment(posRef, plsg->apos[0], plsg->apos[1], &posClosest.q, 0, &dist);
+                FindClosestPointOnSegment(posRef, plsg->apos[0], plsg->apos[1], &posClosest.q, 0, &dist);
                 if (dist < distBest) {
                     posBest = posClosest.q;
                     distBest = dist;

@@ -51,7 +51,7 @@ int FTaskRunning(TASK *);
 int IEpisodeCurrent(void);
 int NPercentComplete(ACT *);
 void NotifyJobTaskState(JOB *, TASK *);
-void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedBackMemory(ALLOCREQ *);
 void SetTaskStateCascade(TASK *, int);
 void TryAutosave(SAVE *, int);
 }
@@ -64,7 +64,7 @@ static inline void *PvAllocStackClear(int cb)
 {
     ALLOCREQ req;
     req.cb = cb;
-    return PvAllocStackClearImpl__Fi(Aligned(&req));
+    return AllocateZeroedBackMemory(Aligned(&req));
 }
 /* Sets a task's state: the prerequisites (state 1, 2) or dependents (3) are set first, each under the task's cause; then the episode's
    percentage goes to the save, and a task that just became complete notifies its job or autosaves. B_002DEB28 guards against re-entry. */

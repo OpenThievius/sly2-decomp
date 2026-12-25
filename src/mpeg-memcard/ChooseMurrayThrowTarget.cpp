@@ -27,7 +27,7 @@ s32 func_00184380(LO *, LO *);
 QW PosLoWorld(LO *);
 float atan2f(float, float);
 float RadYawSo(SO *);
-QW SetVectorCylind__FP6VECTORfff(float, float, float);
+QW ComputePolarOffset(float, float, float);
 }
 float RadNormalize(float);
 
@@ -60,6 +60,6 @@ extern "C" void ChooseMurrayThrowTarget(MURRAY *pmurray)
     }
     if (ptargetBest == 0) {
         QW posMurray = PosLoWorld(pmurray);
-        pmurray->posThrowTarget = VectorAdd(posMurray, SetVectorCylind__FP6VECTORfff(pmurray->radHeading, pmurray->field_0x1410, 0.0f));
+        pmurray->posThrowTarget = VectorAdd(posMurray, ComputePolarOffset(pmurray->radHeading, pmurray->field_0x1410, 0.0f));
     }
 }

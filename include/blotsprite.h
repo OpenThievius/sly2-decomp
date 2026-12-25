@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* A movie blot's sprites (BLOT::asprite points at an array of BLOT::csprite of them): each has a list of labels (0x18 bytes, the
    label id at 0x14), a list of instances (0x18 bytes, the state at 8, -1 when unused) and a transform pair a blot's font fills in
-   (func_00213CD8). Readers: SeekBlotLabel, func_00212F80, func_00213CD8 (all three agree on the 0x30-byte layout). C++ only. */
+   (SetBlotLabelTransform). Readers: SeekBlotLabel, SeekBlotLabelTime, SetBlotLabelTransform (all three agree on the 0x30-byte layout). C++ only. */
 #ifndef SLY2_BLOTSPRITE_H
 #define SLY2_BLOTSPRITE_H
 #include "types.h"

@@ -12,20 +12,20 @@ struct CGV { QW pos; int cedge; CGVEDGE *aedge; };
 struct ASTARNODE { CGV *pcgv; float sPriority; float sCost; ASTARNODE *pparent; int cStep; ASTARNODE *pnext; };
 
 extern "C" int IcgvFromPcgv__FP2CGP3CGV(CG *, CGV *);
-extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 static inline void *PvAllocStackClear(ALLOCREQ *preq, int cb)
 {
     preq->cb = cb;
     preq->cbAlign = 0x10;
-    return PvAllocStackClearImpl__Fi(preq);
+    return AllocateZeroedBackMemory(preq);
 }
 static inline void *PvAllocStack(ALLOCREQ *preq, int cb)
 {
     preq->cb = cb;
     preq->cbAlign = 0x10;
-    return PvAllocStackImpl__Fi(preq);
+    return AllocateBackMemory(preq);
 }
 
 static inline int FSkip(CG *pcg, CGV *pcgvNext, CGV *pcgvGoal, int *avisited)

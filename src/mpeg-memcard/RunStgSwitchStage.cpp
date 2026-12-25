@@ -22,7 +22,7 @@ struct EXPLP {
     QW unknown_0x30;
 };
 
-/* Class 0x1E (an explosion): slot 51 explodes it with EXPLP, as ExplodeExpl and ExplodeExplParams call it. */
+/* Class 0x1E (an explosion): slot 51 explodes it with EXPLP, as SendEmptyMessage and ExplodeExplParams call it. */
 struct EXPL : LO {
     virtual void Slot49();
     virtual void Slot50();
@@ -37,7 +37,7 @@ void func_001F6AC8(STGSWITCH *, int);
 void func_001F6B48(STGSWITCH *, int);
 int FIsBasicDerivedFrom(LO *, int);
 void JoltCm(void *, int);
-void TriggerJoyRumbleRumk__FP3JOY4RUMKf(void *, int, float);
+void StartPadRecordPattern(void *, int, float);
 QW PosLoWorld(LO *);
 void OnDifficultyBreak(void *, QW, int, int, void *);
 void ApplyTaskStateRequests(void *, int, int, void *);
@@ -84,7 +84,7 @@ void RunStgSwitchStage(STGSWITCH *psw, NODE *pnode)
             break;
         case 9:
             if (psw->grfFx & 4)
-                TriggerJoyRumbleRumk__FP3JOY4RUMKf(B_002DFC00, ent->arg, 0.3f);
+                StartPadRecordPattern(B_002DFC00, ent->arg, 0.3f);
             break;
         case 10:
             if (psw->grfFx & 8) {

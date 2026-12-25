@@ -8,7 +8,7 @@
 #include "vu0inline.h"
 
 extern "C" {
-void *PvAllocStackImpl__Fi(ALLOCREQ *preq);
+void *AllocateBackMemory(ALLOCREQ *preq);
 void UpdateSwAaox__FP2SW(SW *psw);
 void func_00133E30(SW *psw);
 
@@ -18,7 +18,7 @@ void IntersectSwBoundingSphere(SW *psw, QW posCenter, int (*pfnFilter)(void *, G
     ALLOCREQ req;
     req.cb = 0x400;
     req.cbAlign = 0x10;
-    GEOM **apgeom = (GEOM **)PvAllocStackImpl__Fi(&req);
+    GEOM **apgeom = (GEOM **)AllocateBackMemory(&req);
     func_00133E30(psw);
     UpdateSwAaox__FP2SW(psw);
     for (OXA *poxa = (OXA *)psw->dlOxaWorld.head; poxa != 0; poxa = (OXA *)poxa->dleWorld.next) {

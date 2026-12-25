@@ -45,8 +45,8 @@ f32 SMinCrv(CRV *);
 f32 SMaxCrv(CRV *);
 f32 GModPositive__Fff(f32, f32);
 void GetPathPosFromS(CRV *, f32, QW *, QW *);
-f32 SProjectVector__FP6VECTORT0(QW vector, QW axis, QW *palong, QW *pacross);
-f32 GSmoothA__FffffP4SMPAPf(f32, f32, f32, f32, SMPA *, f32 *);
+f32 SplitVectorAlongAxis(QW vector, QW axis, QW *palong, QW *pacross);
+f32 ApproachValueClampingVelocity(f32, f32, f32, f32, SMPA *, f32 *);
 void ReblendAsegbl(ASEGBL *);
 QW VelocityXfAtPos(XF *, int, QW);
 }
@@ -159,10 +159,10 @@ extern "C" void UpdateJtBalance(SLY *self)
                     if (self->pasegblAttachLean) {
                         VECTORQW side;
                         side.q = Normalize(CrossProduct(g_2a2dc0, tangent.q));
-                        float lean = GLimit(SProjectVector__FP6VECTORT0(dvel.q, side.q, 0, &dvel.q) / g_2bf2d4, -1.0f, 1.0f);
+                        float lean = GLimit(SplitVectorAlongAxis(dvel.q, side.q, 0, &dvel.q) / g_2bf2d4, -1.0f, 1.0f);
                         if (self->fAttachReverse)
                             lean = -lean;
-                        self->uAttachLean = GSmoothA__FffffP4SMPAPf(self->uAttachLean, self->duAttachLean, lean * (2.0f - __builtin_fabsf(lean)), g_2dded0.dt,
+                        self->uAttachLean = ApproachValueClampingVelocity(self->uAttachLean, self->duAttachLean, lean * (2.0f - __builtin_fabsf(lean)), g_2dded0.dt,
                                                               &D_002BF320, &self->duAttachLean);
                         self->awAttachLean[0] = GMax(self->uAttachLean, 0.0f);
                         self->awAttachLean[6] = GMax(-self->uAttachLean, 0.0f);

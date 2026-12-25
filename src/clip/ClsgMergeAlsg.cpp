@@ -15,7 +15,7 @@ struct LSG {
 };
 
 extern "C" {
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
 }
 
@@ -34,7 +34,7 @@ extern "C" int ClsgMergeAlsg(int clsg0, LSG *alsg0, int clsg1, LSG *alsg1, int c
     int cIn;
     CStackFrame_Construct(frame);
     req.cb = clsgMax * sizeof(LSG);
-    LSG *alsg = (LSG *)PvAllocStackImpl__Fi(Aligned(&req));
+    LSG *alsg = (LSG *)AllocateBackMemory(Aligned(&req));
     int iend0 = 0;
     int iend1 = 0;
     aplsg[0] = alsg0;

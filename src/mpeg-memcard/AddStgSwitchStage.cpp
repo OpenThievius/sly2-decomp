@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "stgswitch.h"
 extern "C" {
-void *PvAllocStackImpl__Fi(void *);
+void *AllocateBackMemory(void *);
 
 void AddStgSwitchStage(STGSWITCH *pstgswitch, s32 id) {
     struct StkParams_1BB950 { s32 size; s32 align; } sp;
@@ -16,7 +16,7 @@ void AddStgSwitchStage(STGSWITCH *pstgswitch, s32 id) {
         pnode->fForward = 1;
         sp.size = 0x200;
         sp.align = 0x10;
-        pnode->ents = PvAllocStackImpl__Fi(&sp);
+        pnode->ents = AllocateBackMemory(&sp);
     }
 }
 }

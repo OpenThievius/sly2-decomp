@@ -148,14 +148,14 @@ struct STGACTION_1BBD48 { int unk0; int *args; };
 
 extern "C" STGACTION_1BBD48 *PactAddStgAction_1BBD48(void *, int);
 
-extern "C" int *PvAllocStackImpl__Fi(ALLOCREQ_1BBD48 *);
+extern "C" int *AllocateBackMemory(ALLOCREQ_1BBD48 *);
 
 extern "C" void func_001BBD48(void *stg, int arg1, int arg2) {
     STGACTION_1BBD48 *action = PactAddStgAction_1BBD48(stg, 0xC);
     ALLOCREQ_1BBD48 req;
     req.cb = 8;
     req.cbAlign = 0x10;
-    action->args = PvAllocStackImpl__Fi(&req);
+    action->args = AllocateBackMemory(&req);
     action->args[0] = arg1;
     action->args[1] = arg2;
 }

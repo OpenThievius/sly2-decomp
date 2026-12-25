@@ -2,7 +2,7 @@
 /* SW, the world: class 1 of retail's class table (0x2BAAE8, config/recovered/class_diff.tsv), 0x4790 bytes, derived from the
    root class (include/lo.h BASIC). The game keeps one, a static global at 0x3DD490 (B_003DD490), and passes its address to the
    *Sw* functions. Sly 1's SW derives from LO; Sly 2's does not, and its layout is its own: every field below comes from Sly 2's
-   matched code (docs/ROADMAP.md "Next", item 1).
+   matched code.
 
    A field is here when a matched function reads it at that offset through the global or a *Sw* function's argument (the
    class is then certain, so one reader is enough) and no matched function reads the offset as another type; the readers are
@@ -69,16 +69,16 @@ struct LOADREQ {
 
 
 /* A slot heap: a pool of same-sized slots (Sly 1's name, sly1 include/slotheap.h, CC0). Sly 2's is 0x18 bytes: the world keeps
-   pairs of them back to back (slotheapRipg 0x403C and slotheapRip 0x4054, PripgNew and PripNewRipg), and a field follows
-   each one 0x18 bytes on (pcbFirst after the callbacks' heap at 0x3C90, dlWkr after slotheapWkr). PblipgNew reads two fields
+   pairs of them back to back (slotheapRipg 0x403C and slotheapRip 0x4054, PripgNew and CreateEffect), and a field follows
+   each one 0x18 bytes on (pcbFirst after the callbacks' heap at 0x3C90, dlWkr after slotheapWkr). AcquireParticleSystem reads two fields
    of the blip groups' heap before it allocates: no free slot and a fixed size means no new group. */
 struct SLOTHEAP {
     /* 0x00 */ s32 cb;                /* PvAllocSlotheapImpl: slot size */
     /* 0x04 */ s32 c;                 /* PvAllocSlotheapImpl: slots per block */
     /* 0x08 */ s32 cbAlign;           /* PvAllocSlotheapImpl */
-    /* 0x0C */ void *pslotFree;       /* PblipgNew, PvAllocSlotheapImpl, FreeSlotheapPv */
+    /* 0x0C */ void *pslotFree;       /* AcquireParticleSystem, PvAllocSlotheapImpl, FreeSlotheapPv */
     /* 0x10 */ s32 cslotUsed;         /* PvAllocSlotheapImpl (++), FreeSlotheapPv (--) */
-    /* 0x14 */ void *pblockCur;       /* PvAllocSlotheapImpl stores the block it allocates; PblipgNew tests it for nonzero */
+    /* 0x14 */ void *pblockCur;       /* PvAllocSlotheapImpl stores the block it allocates; AcquireParticleSystem tests it for nonzero */
 };
 
 /* The target interface a candidate of the player's target list points at: its label id at 0x14 and its vtable at 0x20
@@ -191,12 +191,12 @@ struct SW : BASIC {
     /* 0x3B7C */ struct SAVEPATH *apsavepathEpisodePercent[9]; /* "episode/<name>/percent_complete" per episode; read by UpdateEpsel,
                                                                 IrowLastEpselReplay */
     /* 0x3BA0 */ HUDBLOT ahudblot[4]; /* InitSwHudBlots finds one blot object per entry (object ids D_002C3E70) and stores it in the first word */
-    /* 0x3BD0 */ DL dlBlotModal; /* the modal blots: SetBlotModal (FFindDlEntry, AppendDlEntry, RemoveDlEntry), FBlotObscured walks it (B_003E1060,
+    /* 0x3BD0 */ DL dlBlotModal; /* the modal blots: SetBlotModal (FFindDlEntry, AppendDlEntry, RemoveDlEntry), IsBlotCovered walks it (B_003E1060,
                                    link 0xB4); Sw_Construct: InitDl ibDle 0xB4 */
     /* 0x3BDC */ SL slStream; /* the blots' streams: LoadBlotFromBrx appends one (AppendSlEntry), func_002127C8 and PrepareBlotMovie walk them
                                 (B_003E106C); Sw_Construct: InitSl ibSle 0x4C */
-    /* 0x3BE8 */ void *pfont; /* PostBlotLoad finds it once (object 0x374) when a blot needs it; func_00215AC0, func_00215BA8 read its word 0x54; func_00216BC8 */
-    /* 0x3BEC */ s32 cblotActive; /* SetBlotBlots counts the blots of 16 frames or more that enter state 2 and up */
+    /* 0x3BE8 */ void *pfont; /* PostBlotLoad finds it once (object 0x374) when a blot needs it; InitMovieText, InitCharacterMovieText read its word 0x54; func_00216BC8 */
+    /* 0x3BEC */ s32 cblotActive; /* SetBlotState counts the blots of 16 frames or more that enter state 2 and up */
     /* 0x3BF0 */ s32 fLoadPending; /* SetSwLoadRequest sets it with the request */
     /* 0x3BF4 */ LOADREQ loadreq; /* SetSwLoadRequest copies one in whole */
     /* 0x3C40 */ LEVELID level; /* the current level: RequestTransition (through its SW argument), ActivateWipe (as B_003E10D0) */
@@ -208,8 +208,8 @@ struct SW : BASIC {
     /* 0x3CA8 */ struct CB *pcbFirst; /* func_00149B58 */
     /* 0x3CAC */ struct CB *pcbLast; /* func_00149B58 */
     /* 0x3CB0 */ s32 ibSleCb; /* the link offset of the SL pcbFirst starts (Sw_Construct: InitSl ibSle 0x10 at 0x3CA8) */
-    /* 0x3CB4 */ SLOTHEAP slotheapSubscriber; /* the subscriptions: SubscribeLoObject and SubscribeRipObject allocate one, UnsubscribeLoObject,
-                                                Basic_FreeSubscribers and ReleaseRip free it (B_003E1144); Sw_Construct: 0xC-byte slots, 0x200 per block */
+    /* 0x3CB4 */ SLOTHEAP slotheapSubscriber; /* the subscriptions: SubscribeLoObject and AddEffectListener allocate one, UnsubscribeLoObject,
+                                                Basic_FreeSubscribers and ReleaseEffect free it (B_003E1144); Sw_Construct: 0xC-byte slots, 0x200 per block */
     /* 0x3CCC */ s32 fAaoxDirty; /* UpdateSwAaox: tested and cleared before it sorts the object table */
     /* 0x3CD0 */ s32 cobr; /* PoxaAllocSw */
     /* 0x3CD4 */ struct OBR *aobr[3]; /* one per axis, PoxaAllocSw */
@@ -309,9 +309,9 @@ struct SW : BASIC {
     /* 0x4034 */ struct HITFXDEF *phitfxdef2C7; /* are 0x4020 to 0x402C): InitSwHitFxParms stores the three, func_001FDA48 reads 0x4034 and */
     /* 0x4038 */ struct HITFXDEF *phitfxdef2C8; /* hands it to ReplaceHitFx (both through their own views) */
     /* 0x403C */ SLOTHEAP slotheapRipg; /* PripgNew */
-    /* 0x4054 */ SLOTHEAP slotheapRip; /* PripNewRipg */
+    /* 0x4054 */ SLOTHEAP slotheapRip; /* CreateEffect */
     /* 0x406C */ struct PRIPG *pripgCached; /* PripgNew */
-    /* 0x4070 */ SLOTHEAP slotheapBlipg; /* PblipgNew */
+    /* 0x4070 */ SLOTHEAP slotheapBlipg; /* AcquireParticleSystem */
     /* 0x4088 */ SLOTHEAP slotheapBlip; /* the blips: PblipNew allocates one; Sw_Construct creates it (0x10C0-byte slots), func_0020E740 primes it */
     /* 0x40A0 */ SLOTHEAP slotheapBlipSp; /* the sprite data of a blip of mode 2: PblipNew allocates it, Sw_Construct creates it (0x560-byte slots) */
     /* 0x40B8 */ SLOTHEAP slotheapPcmd; /* PcmdAllocScript allocates a script command from it (B_003E1548); Sw_Construct: 0x1C-byte slots */

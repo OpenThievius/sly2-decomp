@@ -2,7 +2,7 @@
 #include "alloc.h"
 #include "laser.h"
 #include "stackframe.h"
-extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" void CSo_LoadFromBrx(LASER *, void *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void LoadLaserFromBrx(LASER *laser, void *bis)
@@ -14,7 +14,7 @@ extern "C" void LoadLaserFromBrx(LASER *laser, void *bis)
     ALLOCREQ *preq = &req;
     req.cb = 0x5400;
     preq->cbAlign = align;
-    laser->abeam = (BEAM *)PvAllocStackClearImpl__Fi(preq);
+    laser->abeam = (BEAM *)AllocateZeroedBackMemory(preq);
     CSo_LoadFromBrx(laser, bis);
     req.cb = laser->cbeam * sizeof(BEAM);
     preq->cbAlign = align;

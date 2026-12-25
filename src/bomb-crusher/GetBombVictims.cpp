@@ -13,7 +13,7 @@ extern "C" {
 extern char B_003DD490[];
 s32 FFilterOxaBasic();
 void IntersectSwBoundingSphere(float, void *, QW, void *, void *, int *, GEOM ***);
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 int FIsBasicDerivedFrom(void *, int);
 int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, int, int, int, int, void *);
 void SortUniquePso(void *, int *, void *);
@@ -34,7 +34,7 @@ extern "C" void GetBombVictims(BOMB *pbomb, int *pcpso, void **papso)
     }
     req.cb = v.cgeom << 2;
     req.cbAlign = 0x10;
-    SO **apso = (SO **)PvAllocStackImpl__Fi(&req);
+    SO **apso = (SO **)AllocateBackMemory(&req);
     v.cpso = 0;
     for (int igeom = 0; igeom < v.cgeom; igeom++) {
         GEOM *pgeom = v.ageom[igeom];

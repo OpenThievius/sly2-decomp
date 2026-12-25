@@ -40,7 +40,7 @@ GIFS::GIFS() {
 extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, int);
 
 /* Ends the packet: closes the open primitive as the last one, or an empty one when none is open. */
-extern "C" void AddPrimEnd__4GIFS(GIFS *gifs)
+extern "C" void EndGifPacket(GIFS *gifs)
 {
     if (gifs->pdwTag != 0) {
         gifs->EndPrim(1);
@@ -128,7 +128,7 @@ extern "C" void PackRGBA__4GIFSUi(GIFS *gifs, u32 color) {
     quad[3] = color >> 0x18;
 }
 
-extern "C" void PackUV__4GIFSii(GIFS *gifs, s32 u, s32 v) {
+extern "C" void AddGifUvEntry(GIFS *gifs, s32 u, s32 v) {
     s32 *quad;
 
     gifs->CheckReg(1, GIF_REG_UV);
@@ -149,7 +149,7 @@ extern "C" void PackSTQ__4GIFSfff(GIFS *gifs, f32 s, f32 t, f32 q) {
     quad[2] = q;
 }
 
-extern "C" void PackXYZ__4GIFSiii(GIFS *gifs, int x, int y, s64 z) {
+extern "C" void AddGifXyzEntry(GIFS *gifs, int x, int y, s64 z) {
     gifs->CheckReg(1, GIF_REG_XYZ2);
     s32 *quad = gifs->piCur;
     gifs->piCur = quad + 4;
@@ -186,7 +186,7 @@ extern "C" void PackAD__4GIFSll(GIFS *gifs, s64 address, s64 data) {
 INCLUDE_ASM(0X166EE8);
 
 /* Opens a register list: List* add its elements, EndPrim fills in the loop count. */
-extern "C" void AddPrimList__4GIFSiUl(GIFS *gifs, s32 registerCount, u64 registers) {
+extern "C" void BeginGifRegListTag(GIFS *gifs, s32 registerCount, u64 registers) {
     u64 *tag;
 
     gifs->EndPrim(0);
@@ -243,7 +243,7 @@ void GIFS::ListXYZF(int x, int y, int z, int fog)
 INCLUDE_ASM(0X167148);
 
 /* Adds the tag of raw image data, which follows by quadwords. */
-extern "C" void AddImage__4GIFSi(GIFS *gifs, s32 quadwordCount) {
+extern "C" void AddGifImageTag(GIFS *gifs, s32 quadwordCount) {
     gifs->EndPrim(0);
     u64 *tag = gifs->pdwCur;
     gifs->pdwCur = tag + 2;

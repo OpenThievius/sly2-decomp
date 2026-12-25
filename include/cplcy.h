@@ -103,7 +103,7 @@ struct CPLCY {
 #define CPLCY_C_HEADER u8 unknown_0x0[0xC]; /* CPLCY's words */ void *vtable; /* 0xC: CPLCY's vtable pointer */
 #endif
 
-/* CPTN, the tunnel's camera policy, 0xA0 bytes: InitCptn (the vtable), DeactivateCptn and bevy_camera_follow_new (the destructor)
+/* CPTN, the tunnel's camera policy, 0xA0 bytes: InitCptn (the vtable), DeactivateFollowCameraController and ResetFollowCameraController (the destructor)
    read the tunnel and its steering function at 0x10 and 0x14 */
 struct CPTN CPLCY_BASE {
     CPLCY_C_HEADER

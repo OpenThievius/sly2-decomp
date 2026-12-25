@@ -15,7 +15,7 @@ void ReadBufferedVector3(Bis *, VECTOR *);
 void ReadBufferedMatrix4(Bis *, MATRIX4 *);
 void ReadBufferedQuadratic(Bis *, CLQ *);
 void ReadBufferedRange(Bis *, LM *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocAct(int);
 QW GetXfDofValue(XF *, XF *);
 void InsertXfAct(ALO *, XF *, ACT *);
@@ -46,7 +46,7 @@ extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
     req.cb = count << 8;
     req.cbAlign = 0x10;
     palo->cxf = count;
-    palo->axf = (XF *)PvAllocSwClearImpl__Fi(&req);
+    palo->axf = (XF *)AllocateZeroedFrontMemory(&req);
     {
         ACT2 *actB;
         ACT4 *actC;

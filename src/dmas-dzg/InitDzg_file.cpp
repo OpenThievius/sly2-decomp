@@ -19,7 +19,7 @@
 
 extern "C" DZG *func_0011A550(DZG *, int);
 
-extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 
 extern "C" DZG *InitDzg(DZG *pdzg, int cxp, int axp, int cso, int apso)
 {
@@ -28,7 +28,7 @@ extern "C" DZG *InitDzg(DZG *pdzg, int cxp, int axp, int cso, int apso)
     pdzg->cxp = cxp;
     req.cb = pdzg->cdzMax * 0x60;
     pdzg->axp = axp; pdzg->cso = cso; req.cbAlign = 0x10; pdzg->apso = apso;
-    pdzg->axpd = PvAllocStackClearImpl__Fi(&req);
+    pdzg->axpd = AllocateZeroedBackMemory(&req);
     return pdzg;
 }
 
@@ -64,7 +64,7 @@ extern "C" void AppendDzgDz__FP3DZGP2DZ(DZG *pdzg, DZ *pdz, XPARG *pxparg)
     pdzg->cdz++;
 }
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 typedef void (*Visit)(char *, char *, char *, int, int);
 
@@ -87,7 +87,7 @@ extern "C" void FillDzgDz(DZG *pdzg, s32 arg1, DZ *pdz, sptr group)
     }
     request.cb = pdzg->cxp * 0x10;
     request.cbAlign = 0x10;
-    QW *pdifference = (QW *)PvAllocStackImpl__Fi(&request);
+    QW *pdifference = (QW *)AllocateBackMemory(&request);
     *(QW **)(pgroup + 0x54) = pdifference;
     for (int index = 0; index < pdzg->cxp; index++) {
         char *pentry = *(char **)((char *)pdzg->axp + index * 4);
@@ -117,7 +117,7 @@ extern "C" void FillDzgDz(DZG *pdzg, s32 arg1, DZ *pdz, sptr group)
     }
     request.cb = pdzg->cdz * 4;
     request.cbAlign = 0x10;
-    float *pdistance = (float *)PvAllocStackImpl__Fi(&request);
+    float *pdistance = (float *)AllocateBackMemory(&request);
     pdz->row = pdistance;
     for (int index = 0; index < pdzg->cdz; index++) {
         char *precord = (char *)pdzg->axpd + index * 0x60;
@@ -288,7 +288,7 @@ struct SOVELOCITY {
     /* 0x100 */ QW w;
 };
 
-extern "C" QW LimitVectorLength__FP6VECTORfT0(QW, float);
+extern "C" QW ClampVectorLength(QW, float);
 
 struct CStackFrame {
     char unknown_0x0[0x10];
@@ -302,7 +302,7 @@ static inline void *PvAllocStack(s32 cb)
     ALLOCREQ request;
     request.cb = cb;
     request.cbAlign = 0x10;
-    return PvAllocStackImpl__Fi(&request);
+    return AllocateBackMemory(&request);
 }
 
 /* *pvalue += step * scale */
@@ -334,8 +334,8 @@ void ApplyDzg(DZG *pdzg, float sdvMax, float sdwMax)
     }
     for (int ipso = 0; ipso < pdzg->cso; ipso++) {
         pso = ((SOVELOCITY **)pdzg->apso)[ipso];
-        pso->v = LimitVectorLength__FP6VECTORfT0(pso->v, sdvMax);
-        pso->w = LimitVectorLength__FP6VECTORfT0(pso->w, sdwMax);
+        pso->v = ClampVectorLength(pso->v, sdvMax);
+        pso->w = ClampVectorLength(pso->w, sdwMax);
     }
 }
 

@@ -68,7 +68,7 @@ extern QW D_002BDBD0;     /* the velocity it lands with */
 extern SNDSYSTEM B_003DD040;
 void func_001A5ED8(void);
 float MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *);
-MOVIETEXT *func_00215AC0(MOVIETEXT *, const char *, float);
+MOVIETEXT *InitMovieText(MOVIETEXT *, const char *, float);
 float CMovieText_Dx(MOVIETEXT *);
 void CMovieText_Draw(MOVIETEXT *, CTextBox *, int);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, void *);
@@ -91,18 +91,18 @@ extern "C" void DrawRhythmHud(RHYTHM *rhythm)
     if (mode < RHYTHM_MODES) {
         if (mode > 0) {
             if (rhythm->cbeat != 0) {
-                func_00215AC0(&textBeat, D_002BDB60, D_002BDB58);
-                func_00215AC0(&textCursor, D_002BDB68, D_002BDB5C);
+                InitMovieText(&textBeat, D_002BDB60, D_002BDB58);
+                InitMovieText(&textCursor, D_002BDB68, D_002BDB5C);
                 SCREENTEXTBOX textBox(0.0f, 0.0f, 640.0f, 492.80002f, 0xFF808080);
                 float dxBright, dyBright, dxDim, dyDim;
                 {
                     GLYPHTEXT glyph = RO_002A5018;
                     MOVIETEXT textBright;
-                    func_00215AC0(&textBright, glyph.ach, D_002BDB50);
+                    InitMovieText(&textBright, glyph.ach, D_002BDB50);
                     dxBright = CMovieText_Dx(&textBright);
                     dyBright = textBright.dy;
                     MOVIETEXT textDim;
-                    func_00215AC0(&textDim, glyph.ach, D_002BDB54);
+                    InitMovieText(&textDim, glyph.ach, D_002BDB54);
                     dxDim = CMovieText_Dx(&textDim);
                     dyDim = textDim.dy;
                 }
@@ -127,7 +127,7 @@ extern "C" void DrawRhythmHud(RHYTHM *rhythm)
                             }
                             char achGlyph[6] = { '&', '2', chGlyph, '&', '.', 0 };
                             MOVIETEXT textGlyph;
-                            func_00215AC0(&textGlyph, achGlyph, scale);
+                            InitMovieText(&textGlyph, achGlyph, scale);
                             textBox.x = x;
                             textBox.y = y;
                             CMovieText_Draw(&textGlyph, &textBox, TEXT_FLAGS);

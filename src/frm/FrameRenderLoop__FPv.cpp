@@ -17,13 +17,13 @@ extern "C" void SignalSema(int);
 extern "C" void FlushSaaUnpacks(void);
 extern "C" void RestoreGsBuffers__Fv(void);
 extern "C" void BuildAllDrawEnvGifs(void);
-extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(DMACHANNEL *, void *);
+extern "C" void SendGsPacketAndWait(DMACHANNEL *, void *);
 extern "C" void BlendPrevFrame__Fv(void);
 extern "C" s32 func_002417F0(DMACHANNEL *, int, int);
 extern "C" void SwapGsBuffers__Fv(void);
 static inline void SendDmaSync_160B70(DMACHANNEL *channel, void *packet)
 {
-    SendDmaSyncGsFinish__FP10sceDmaChanP2QW(channel, packet);
+    SendGsPacketAndWait(channel, packet);
 }
 
 // The render thread: sends each frame's two packets when CloseFrame says it is ready, then shows it.

@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void PauseEmitter__FP7EMITTERf(BASIC *, float);
+extern "C" void HoldEffectSpawnerFor(BASIC *, float);
 
 extern "C" CRef RefPauseEmitter(BASIC *object, int count, CRef *args)
 {
@@ -11,6 +11,6 @@ extern "C" CRef RefPauseEmitter(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &value);
     CRef refResult;
     refResult.SetTag(TAGK_Void);
-    PauseEmitter__FP7EMITTERf(object, value);
+    HoldEffectSpawnerFor(object, value);
     return refResult;
 }

@@ -5,8 +5,8 @@ struct SMPA20F7E0;
 struct HUDVALUE { u8 unknown_0x0[0x14]; float value; };
 struct BLOTMOVIE { u8 unknown_0x0[0xF8]; HUDVALUE *hud; };
 extern "C" {
-int FDrawBlotMovie(BLOTMOVIE *);
-float GSmoothA__FffffP4SMPAPf(float, float, float, float, SMPA20F7E0 *, float *);
+int IsBlotMovieDrawn(BLOTMOVIE *);
+float ApproachValueClampingVelocity(float, float, float, float, SMPA20F7E0 *, float *);
 void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, int);
 extern char D_002C3E88;
@@ -18,7 +18,7 @@ void UpdateSwHudBlots(SW *owner)
     for (int index = 0; index < 4; index++) {
         HUDBLOT *blot = &owner->ahudblot[index];
         BLOTMOVIE *movie = (BLOTMOVIE *)blot->plo;
-        if (movie == 0 || FDrawBlotMovie(movie) == 0) {
+        if (movie == 0 || IsBlotMovieDrawn(movie) == 0) {
             blot->fresh = 1;
         } else {
             if (blot->fresh != 0) {
@@ -26,7 +26,7 @@ void UpdateSwHudBlots(SW *owner)
                 blot->velocity = 0.0f;
                 blot->fresh = 0;
             } else {
-                movie->hud->value = GSmoothA__FffffP4SMPAPf(movie->hud->value, blot->velocity, level, g_2dded0.dt, (SMPA20F7E0 *)&D_002C3E88, &blot->velocity);
+                movie->hud->value = ApproachValueClampingVelocity(movie->hud->value, blot->velocity, level, g_2dded0.dt, (SMPA20F7E0 *)&D_002C3E88, &blot->velocity);
             }
             level += D_002C3E80;
             if (index == 3) {

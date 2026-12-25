@@ -11,7 +11,7 @@ extern "C" {
 extern SW B_003DD490;
 void InitDl__FP2DLi(DL *, s32);
 void AppendDlEntry(DL *, void *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void func_0017F138(SWARM *);
 void AddSoGeomsToOxa(SWARM *);
 
@@ -31,7 +31,7 @@ void Swarm_PostLoad(SWARM *self)
                 ALLOCREQ request;
                 request.cb = 0x70;
                 request.cbAlign = 0x10;
-                SWARMRIDER *rider = (SWARMRIDER *)PvAllocSwClearImpl__Fi(&request);
+                SWARMRIDER *rider = (SWARMRIDER *)AllocateZeroedFrontMemory(&request);
                 rider->group = group;
                 rider->state = -1;
                 AppendDlEntry(&group->dl, rider);

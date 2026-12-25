@@ -15,7 +15,7 @@ struct Owner_172798 {
 };
 
 extern "C" {
-void DecomposeSphere(QW, float *, float *, float *);
+void ConvertOffsetToSpherical(QW, float *, float *, float *);
 int FCheckLm__FP2LMf(const void *, float);
 float RadNormalize__Ff(float);
 extern const char RO_002A53C0[];
@@ -27,7 +27,7 @@ int FAddSearchCand(Owner_172798 *self)
     QW target = self->target;
     QW source = self->source;
     QW delta = VectorSub(target, source);
-    DecomposeSphere(delta, &parts[0], &parts[1], &parts[2]);
+    ConvertOffsetToSpherical(delta, &parts[0], &parts[1], &parts[2]);
     float third = parts[2];
     if (FCheckLm__FP2LMf(RO_002A53C0, third) == 0)
         return 0;

@@ -14,7 +14,7 @@ enum {
     MEMORY_CARD_STATE_READY = 6
 };
 
-/* the card menu's phase (func_001ACC38) */
+/* the card menu's phase (SetMemoryCardDisplayMode) */
 enum {
     CARD_MENU_PHASE_REPORT = 1,
     CARD_MENU_PHASE_FAILED = 3
@@ -33,16 +33,16 @@ extern "C" {
 extern SW B_003DD490;
 extern MENU B_002E6550;
 extern char B_002E65A0[];   /* the busy menu */
-extern const CallbackConstant g_2a6ba0;   /* CheckCardStatus */
-extern const CallbackConstant g_2a6ba8;   /* ScanSaveDirectory */
-void func_001ACC38(MENU *, int);
+extern const CallbackConstant g_2a6ba0;   /* PollMemoryCard */
+extern const CallbackConstant g_2a6ba8;   /* LoadMemoryCardSaveSlots */
+void SetMemoryCardDisplayMode(MENU *, int);
 int BusyMenu_FShowing(void *);
 void BusyMenu_Hide(void *);
 void MemcardMenu_SetState(MENU *, int);
-void CreateMemcardThread__FP7MEMCARDii(MEMCARD *, MCPMFARG);
+void StartBackgroundJob(MEMCARD *, MCPMFARG);
 CRef RefGetGameSaveValue(void *, void *);
 void ResetSaveKeepingOptions(SLOT *, int);
-int CompareSaves__FP4SAVET0(MCFILEINFO *, MCFILEINFO *);
+int CompareMemoryCardEntryTimes(MCFILEINFO *, MCFILEINFO *);
 }
 
 /* Enters a card state: a new or missing card is polled, a formatted one is scanned for the save, and with the slots read the newest
@@ -53,7 +53,7 @@ void SetSaveState(SAVE *save, int state)
     if (save->state == MEMORY_CARD_STATE_READY) {
         save->pslotNewest = 0;
         if (save->pslotCur != 0 && B_002E6550.phase == CARD_MENU_PHASE_REPORT) {
-            func_001ACC38(&B_002E6550, CARD_MENU_PHASE_FAILED);
+            SetMemoryCardDisplayMode(&B_002E6550, CARD_MENU_PHASE_FAILED);
             if (BusyMenu_FShowing(B_002E65A0) != 0) {
                 MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_AUTOSAVE_FAILED);
                 BusyMenu_Hide(B_002E65A0);
@@ -65,10 +65,10 @@ void SetSaveState(SAVE *save, int state)
     switch (state) {
     case MEMORY_CARD_STATE_CHECKING:
     case MEMORY_CARD_STATE_NO_CARD:
-        CreateMemcardThread__FP7MEMCARDii(&save->mc, MCPMF_ARG(g_2a6ba0));
+        StartBackgroundJob(&save->mc, MCPMF_ARG(g_2a6ba0));
         break;
     case MEMORY_CARD_STATE_FORMATTED:
-        CreateMemcardThread__FP7MEMCARDii(&save->mc, MCPMF_ARG(g_2a6ba8));
+        StartBackgroundJob(&save->mc, MCPMF_ARG(g_2a6ba8));
         break;
     case MEMORY_CARD_STATE_READY:
         save->pslotNewest = &save->aslot[0];
@@ -76,7 +76,7 @@ void SetSaveState(SAVE *save, int state)
             SLOT *slot = &save->aslot[slotIndex];
             float playTime = RefGetGameSaveValue(B_003DD490.psavepathDt, slot).m_tag.m_g;
             if (playTime != 0.0f) {
-                if (CompareSaves__FP4SAVET0(&save->pslotNewest->info, &slot->info) < 0)
+                if (CompareMemoryCardEntryTimes(&save->pslotNewest->info, &slot->info) < 0)
                     save->pslotNewest = slot;
             } else {
                 ResetSaveKeepingOptions(slot, 0);

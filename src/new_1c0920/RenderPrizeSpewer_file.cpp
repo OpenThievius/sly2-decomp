@@ -97,7 +97,7 @@ extern "C" QW PosLoWorld(void *);
 
 extern "C" float GRandInRange(float, float);
 
-extern "C" QW SetVectorCylind__FP6VECTORfff(float rad, float sXY, float sZ);
+extern "C" QW ComputePolarOffset(float rad, float sXY, float sZ);
 
 extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 
@@ -150,7 +150,7 @@ extern "C" LO *SpewPrizes(PrizeSpewer *pspewer, int cprize)
         QW posStart = pspewer->pxf->matWorld.row[3];
         QW posPlayer = PosLoWorld(PpoSwFocusBase(&B_003DD490));
         float rad = GRandInLm(&D_FLT_002C0CF0);
-        QW offset = SetVectorCylind__FP6VECTORfff(rad, GRandInLm(&D_FLT_002C0CF8), -75.0f);
+        QW offset = ComputePolarOffset(rad, GRandInLm(&D_FLT_002C0CF8), -75.0f);
         MATRIX3Q mat;
         mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(NormalizeOrFallback(RemoveComponent(VectorSub(posPlayer, posStart), g_2a2dc0), g_2a2da0),
                                                           g_2a2dc0);

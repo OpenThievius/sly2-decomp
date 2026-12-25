@@ -12,7 +12,7 @@ void AdjustJtZapNewXp(void *, void *, int);
 void func_0019E9C8(void *, void *, int);
 void *CloneMqList(void *, void *);
 void PrependMqList(void *, void *, void *);
-QW GCosAngle(QW, QW);
+QW ComputeCosineBetweenVectors(QW, QW);
 }
 
 extern "C" void AdjustMurrayNewXp(MURRAY *m, XP *pxp, int iside)
@@ -30,7 +30,7 @@ extern "C" void AdjustMurrayNewXp(MURRAY *m, XP *pxp, int iside)
             float v = pxp->vecNormal.z;
             if (v < 0.7f) {
                 QW velocity = m->GetVelocityVec();
-                QW cosine = GCosAngle(velocity, pxp->normal);
+                QW cosine = ComputeCosineBetweenVectors(velocity, pxp->normal);
                 int hit = LaneX(cosine) < D_002C0A38;
                 if (hit)
                     m->field_0x1908 = charges;

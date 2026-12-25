@@ -4,7 +4,7 @@
 #include "vifs.h"
 extern "C" {
 void FinalizeFrameVifs__FP4VIFSPiPP2QW(VIFS *, int *, QW **);
-void FinalizeFrameGifs__FP4GIFSPiPP2QW(GIFS *, int *, QW **);
+void CloseDrawBuffer(GIFS *, int *, QW **);
 void ClearDl__FP2DL(DL *);
 int SignalSema(int);
 extern VIFS g_2dea28;    // the frame's VIF stream
@@ -21,7 +21,7 @@ extern int g_2deb18;     // the semaphore that counts frames ready to render
 void CloseFrame()
 {
     FinalizeFrameVifs__FP4VIFSPiPP2QW(&g_2dea28, &g_2dea4c->cqwVif, &g_2dea4c->pqwVif);
-    FinalizeFrameGifs__FP4GIFSPiPP2QW(&B_002DEA00, &g_2dea4c->cqwGif, &g_2dea4c->pqwGif);
+    CloseDrawBuffer(&B_002DEA00, &g_2dea4c->cqwGif, &g_2dea4c->pqwGif);
     FRM *frame = g_2dea4c;
     frame->cqwVifSend = (int)(((sptr)frame->pqwVif + frame->cqwVif * QUADWORD_BYTES - (sptr)frame->pqwVifSend) >> 4);
     frame->dlBlipg = B_002DEAF0;

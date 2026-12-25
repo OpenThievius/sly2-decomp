@@ -42,7 +42,7 @@ void EnsureAloSfx__FP3ALO(SLY *);
 int FIsBasicDerivedFrom(void *, int);
 void FindCrvClosestPointFromS(CRV *, QW, float, CONSTR *, QW *, QW *, float *, float *);
 QW PosLoWorld(LO *);
-void FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0(QW, QW, QW, QW, float *, float *, VECTOR *);
+void FindClosestPointsOnSegments(QW, QW, QW, QW, float *, float *, VECTOR *);
 void SetJtState(JT *, int, int);
 void UpdateJtBalance(SLY *);
 }
@@ -125,7 +125,7 @@ extern "C" void bevy_player_p5_states_18bce0(SLY *self, float dt)
                 float au[2];
                 VECTOR normal;
                 float distance;
-                FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0(self->abounds[ibound - 1], self->abounds[ibound], apos[ibound - 1],
+                FindClosestPointsOnSegments(self->abounds[ibound - 1], self->abounds[ibound], apos[ibound - 1],
                                                                       apos[ibound], au, &distance, &normal);
                 if (distance < self->rBounds) {
                     if (FIsBasicDerivedFrom(self->field_0x1854, 0x13)) {

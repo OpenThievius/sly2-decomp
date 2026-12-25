@@ -14,18 +14,18 @@ struct SUBTITLE { int unknown_0x0; int stringId; };
 extern "C" {
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
 void AddDmaCnt__4DMAS(GIFS *);
-void AddDmaEnd__4DMAS(GIFS *);
-void Detach__4DMASPiPP2QW(GIFS *, int *, QW **);
+void AddDmaEndTag(GIFS *);
+void DetachPacketBuffer(GIFS *, int *, QW **);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
-void AddPrimEnd__4GIFS(GIFS *);
+void EndGifPacket(GIFS *);
 void PackAD__4GIFSll(GIFS *, s64, s64);
-void PackUV__4GIFSii(GIFS *, int, int);
+void AddGifUvEntry(GIFS *, int, int);
 void PackXYZF__4GIFSiiii(GIFS *, int, int, int, int);
 void PushScaling__5CFontff(CFont *, float, float);
-void PopScaling__5CFont(CFont *);
+void PopFontScale(CFont *);
 CRichText *__9CRichTextPcP5CFont(CRichText *, char *, CFont *);
 char *PchzFromStringTable(void *, int);
-float CRichText_DyWrap(CRichText *, float);
+float MeasureTextHeight(CRichText *, float);
 float DxMaxLine__9CRichText(CRichText *);
 void CTextBox_SetPos(CTextBox *, float, float);
 void CTextBox_SetSize(CTextBox *, float, float);
@@ -33,7 +33,7 @@ void CTextBox_SetTextColor(CTextBox *, RGBA *);
 void CTextBox_SetHorizontalJust(CTextBox *, int);
 void CTextBox_SetVerticalJust(CTextBox *, int);
 void FillScreenRect__FP4RGBAP4GIFSffff(RGBA, GIFS *, float, float, float, float);
-void Draw__9CRichTextP8CTextBoxT1P4GIFS(CRichText *, CTextBox *, CTextBox *, GIFS *);
+void DrawAlignedText(CRichText *, CTextBox *, CTextBox *, GIFS *);
 extern CFont *B_002DE760;
 extern char B_003E1C20[];
 }
@@ -111,22 +111,22 @@ void DrawMpegFrame(CMpeg *mpeg)
     PackAD__4GIFSll(&gifs, GS_ALPHA_1, 0x44);
     PackAD__4GIFSll(&gifs, GS_TEST_1, 0x31001);
     AddPrimPack__4GIFSiiUl(&gifs, GS_PRIM_UV | GS_PRIM_TEXTURED | GS_PRIM_SPRITE, 4, GIF_REGS_UV_XYZF2_TWICE);
-    PackUV__4GIFSii(&gifs, 8, 8);
+    AddGifUvEntry(&gifs, 8, 8);
     PackXYZF__4GIFSiiii(&gifs, 0x7000, 0x7900, 0, 0);
-    PackUV__4GIFSii(&gifs, (mpeg->uFrame << 4) | 8, (mpeg->vFrame << 4) | 8);
+    AddGifUvEntry(&gifs, (mpeg->uFrame << 4) | 8, (mpeg->vFrame << 4) | 8);
     PackXYZF__4GIFSiiii(&gifs, 0x9000, 0x8700, 0, 0);
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
     PackAD__4GIFSll(&gifs, GS_FINISH, 0);
-    AddPrimEnd__4GIFS(&gifs);
-    AddDmaEnd__4DMAS(&gifs);
-    Detach__4DMASPiPP2QW(&gifs, 0, 0);
+    EndGifPacket(&gifs);
+    AddDmaEndTag(&gifs);
+    DetachPacketBuffer(&gifs, 0, 0);
     if (mpeg->psubtitle != 0) {
         AllocStatic__4DMASiP2QW(&gifs, PACKET_QUADWORDS, (QW *)(mpeg->pbBuffer + MOVIE_BUFFER_SUBTITLE_PACKET));
         AddDmaCnt__4DMAS(&gifs);
         PushScaling__5CFontff(B_002DE760, 0.8f, 0.8f);
         CRichText richText;
         __9CRichTextPcP5CFont(&richText, PchzFromStringTable(B_003E1C20, mpeg->psubtitle->stringId), B_002DE760);
-        float textHeight = CRichText_DyWrap(&richText, 320.0f);
+        float textHeight = MeasureTextHeight(&richText, 320.0f);
         float textWidth = DxMaxLine__9CRichText(&richText);
         CTextBox textBox(320.0f - textWidth * 0.5f, 476.80002f - textHeight, textWidth, textHeight, 0xFFC0C0C0);
         CTextBox *textBoxPointer = &textBox;
@@ -135,13 +135,13 @@ void DrawMpegFrame(CMpeg *mpeg)
             RGBA backgroundColor(0x80000000);
             FillScreenRect__FP4RGBAP4GIFSffff(backgroundColor, &gifs, textBox.x, textBox.y, textBox.x + textBox.width, textBox.y + textBox.height);
         }
-        Draw__9CRichTextP8CTextBoxT1P4GIFS(&richText, textBoxPointer, 0, &gifs);
-        PopScaling__5CFont(B_002DE760);
+        DrawAlignedText(&richText, textBoxPointer, 0, &gifs);
+        PopFontScale(B_002DE760);
         AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
         PackAD__4GIFSll(&gifs, GS_FINISH, 0);
-        AddPrimEnd__4GIFS(&gifs);
-        AddDmaEnd__4DMAS(&gifs);
-        Detach__4DMASPiPP2QW(&gifs, 0, 0);
+        EndGifPacket(&gifs);
+        AddDmaEndTag(&gifs);
+        DetachPacketBuffer(&gifs, 0, 0);
     }
 }
 }

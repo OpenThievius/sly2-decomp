@@ -27,7 +27,7 @@ enum {
     MEMORY_CARD_STATE_READY = 6
 };
 
-/* the card menu's phase (func_001ACC38) */
+/* the card menu's phase (SetMemoryCardDisplayMode) */
 enum {
     CARD_MENU_PHASE_REPORT = 1,
     CARD_MENU_PHASE_DISMISSED = 2
@@ -84,7 +84,7 @@ struct CallbackConstant { s64 v; } __attribute__((packed));
 
 struct MEMCARD;
 
-extern "C" void CreateMemcardThread__FP7MEMCARDii_1ACCC8(MEMCARD *, MCPMFARG);
+extern "C" void StartBackgroundJob_1ACCC8(MEMCARD *, MCPMFARG);
 
 extern "C" int FJoyButtonPressed(JOY *, int);
 
@@ -158,7 +158,7 @@ extern "C" void MemcardMenu_Update(MEMCARDMENU *menu)
         case CARD_PROMPT_FORMATTING:
             if (FMemcardThreadValid__FP7MEMCARD_1ACCC8(B_002F633C) == 0) {
                 if (B_002E65E0.mc.busy == 0) {
-                    CreateMemcardThread__FP7MEMCARDii_1ACCC8((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6D88));
+                    StartBackgroundJob_1ACCC8((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6D88));
                     MemcardMenu_SetState(menu, CARD_PROMPT_CREATING_FILES);
                 } else {
                     MemcardMenu_SetState(menu, CARD_PROMPT_FORMAT_FAILED);
@@ -214,7 +214,7 @@ extern "C" int func_001B0160(PAUSEMENU *);
 
 extern "C" int func_001B0108(PAUSEMENU *);
 
-extern "C" void func_001ACC38(MEMCARDMENU *, int);
+extern "C" void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
 
 extern "C" void PauseMenu_Pop(PAUSEMENU *);
 
@@ -234,7 +234,7 @@ extern "C" void func_001ACFE0(MEMCARDMENU *menu)
         if (CGc_FFindScreen(B_003DA530) != 0) {
             if (func_001B0160(&B_003D9ED0) != 0) {
                 MemcardMenu_ClearState(menu);
-                func_001ACC38(menu, CARD_MENU_PHASE_DISMISSED);
+                SetMemoryCardDisplayMode(menu, CARD_MENU_PHASE_DISMISSED);
                 PauseMenu_Close(&B_003D9ED0);
                 StartNewGame(B_003DA530);
                 return;
@@ -247,7 +247,7 @@ extern "C" void func_001ACFE0(MEMCARDMENU *menu)
     case CARD_PROMPT_CARD_REMOVED:
     case CARD_PROMPT_LOAD_NEEDS_CARD:
         MemcardMenu_ClearState(menu);
-        func_001ACC38(menu, CARD_MENU_PHASE_DISMISSED);
+        SetMemoryCardDisplayMode(menu, CARD_MENU_PHASE_DISMISSED);
         if (func_001B0108(&B_003D9ED0) != 0)
             PauseMenu_Pop(&B_003D9ED0);
         break;
@@ -268,7 +268,7 @@ extern "C" void func_001ACFE0(MEMCARDMENU *menu)
     }
 }
 
-extern "C" void CreateMemcardThread__FP7MEMCARDii(MEMCARD *, MCPMFARG);
+extern "C" void StartBackgroundJob(MEMCARD *, MCPMFARG);
 
 extern "C" void func_001AD3E0();
 
@@ -286,15 +286,15 @@ extern "C" void func_001AD168(MEMCARDMENU *menu)
         func_001AD3E0();
         break;
     case CARD_PROMPT_UNFORMATTED:
-        CreateMemcardThread__FP7MEMCARDii((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6E88));
+        StartBackgroundJob((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6E88));
         MemcardMenu_SetState(menu, CARD_PROMPT_FORMATTING);
         break;
     case CARD_PROMPT_NO_SAVE_FILES:
-        CreateMemcardThread__FP7MEMCARDii((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6D88));
+        StartBackgroundJob((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6D88));
         MemcardMenu_SetState(menu, CARD_PROMPT_CREATING_FILES);
         break;
     case CARD_PROMPT_CONFIRM_ERASE:
-        CreateMemcardThread__FP7MEMCARDii((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6E90));
+        StartBackgroundJob((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6E90));
         MemcardMenu_SetState(menu, CARD_PROMPT_ERASING);
         break;
     }
@@ -398,7 +398,7 @@ extern "C" SAVE B_002E65E0_1AD538;
 
 extern "C" PAUSEMENU B_003D9ED0_1AD538;
 
-extern "C" void func_001ACC38_1AD538(MEMCARDMENU *, int);
+extern "C" void SetMemoryCardDisplayMode_1AD538(MEMCARDMENU *, int);
 
 extern "C" CRef RefGetGameSaveValue_1AD538(void *, void *);
 
@@ -415,7 +415,7 @@ static inline float SaveValue(int index)
 extern "C" void func_001AD538(void)
 {
     float playTimes[SLOT_COUNT];
-    func_001ACC38_1AD538(&B_002E6550_1AD538, CARD_MENU_PHASE_REPORT);
+    SetMemoryCardDisplayMode_1AD538(&B_002E6550_1AD538, CARD_MENU_PHASE_REPORT);
     if (B_003D9ED0_1AD538.depth > 0) {
         PAUSEPAGE *page = &B_003D9ED0_1AD538.apage[B_003D9ED0_1AD538.depth - 1];
         for (int index = 0; index < SLOT_COUNT; index++) {
@@ -453,7 +453,7 @@ struct ITEM_1AD740 { u8 unknown_0x0[8]; int slotIndex; };
 #define LABEL_SLOT 0x5C5
 #define LABEL_SLOT_SELECTED 0x5C8
 
-extern "C" void func_00213B00(void *, int);
+extern "C" void PlayBlotSpriteLabel(void *, int);
 
 /* Each frame of a slot item: leaves the page when the card is gone, else plays the slot's label. */
 void func_001AD740(ITEM_1AD740 *item)
@@ -466,9 +466,9 @@ void func_001AD740(ITEM_1AD740 *item)
         int slotIndex = item->slotIndex;
         PAUSEPAGE *page = &B_003D9ED0.apage[B_003D9ED0.depth - 1];
         if (page->iitemCur == slotIndex)
-            func_00213B00(page->pblot, slotIndex + LABEL_SLOT_SELECTED);
+            PlayBlotSpriteLabel(page->pblot, slotIndex + LABEL_SLOT_SELECTED);
         else
-            func_00213B00(page->pblot, slotIndex + LABEL_SLOT);
+            PlayBlotSpriteLabel(page->pblot, slotIndex + LABEL_SLOT);
     }
 }
 

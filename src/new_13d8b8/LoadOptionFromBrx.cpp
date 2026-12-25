@@ -59,8 +59,8 @@ CRef LoadRefFromBrx(int otyp, BufferedStream *pbis);
 CRef RefSetArgListFromPvs(int cpv, int *aotyp, void **apv);
 MATRIX3Q LoadRotateMatrix(QW vec);
 void FilterColorRgba8_1ed278(void *prgba);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *preq);
-void *PvAllocStackClearImpl__Fi(ALLOCREQ *preq);
+void *AllocateZeroedFrontMemory(ALLOCREQ *preq);
+void *AllocateZeroedBackMemory(ALLOCREQ *preq);
 void ReadBufferedStreamBytes(BufferedStream *pbis, int cb, void *pv);
 OPTSET *func_00210120(SW *psw);
 DCB *func_001A5D58(LO *plo);
@@ -74,14 +74,14 @@ static inline void *PvAllocSwClear(int cb, int cbAlign = 0x10)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = cbAlign;
-    return PvAllocSwClearImpl__Fi(&req);
+    return AllocateZeroedFrontMemory(&req);
 }
 static inline void *PvAllocStackClear(int cb, int cbAlign = 0x10)
 {
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = cbAlign;
-    return PvAllocStackClearImpl__Fi(&req);
+    return AllocateZeroedBackMemory(&req);
 }
 void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, BufferedStream *pbis)
 {

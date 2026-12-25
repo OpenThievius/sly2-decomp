@@ -21,7 +21,7 @@ extern QW g_2a2dc0;
 void SmoothMatrix(MATRIX3Q *pmat, MATRIX3Q *pmatGoal, SMP *psmp, MATRIX3Q *pmatOut, QW *pangular, float dt);
 MATRIX3Q *PmatLoWorld(void *);
 QW PosLoWorld(void *);
-QW PosSmooth(QW pos, QW posGoal, SMP *psmp, QW *pvelocity, float dt);
+QW ApproachPointWithRamp(QW pos, QW posGoal, SMP *psmp, QW *pvelocity, float dt);
 QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
 void ReblendAsegbl(void *);
 }
@@ -58,7 +58,7 @@ extern "C" void UpdateJtRide(SLY *psly)
     RIDEVECTOR velocity;
     QW minusOne = VectorHolderMoveFloat(-1.0f).m_q;
     QW posGoal = TransformPoint(Scale(psly->rideOffset, VU_VALUE(minusOne)), mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
-    PosSmooth(PosLoWorld(psly), posGoal, &D_002BF408, &velocity.q, g_2dded0.dt * 0.5f);
+    ApproachPointWithRamp(PosLoWorld(psly), posGoal, &D_002BF408, &velocity.q, g_2dded0.dt * 0.5f);
     psly->Slot35(velocity.q);
     QW dirStick = Rotate(VU_VALUE(VectorFromFloats3(0.0f, -psly->pjoy->xLeft, psly->pjoy->yLeft)), g_2ddfa0);
     QW dirRide = bevy_camera_follow_track_heading_weight(0, psly->ploJtcs, dirStick);

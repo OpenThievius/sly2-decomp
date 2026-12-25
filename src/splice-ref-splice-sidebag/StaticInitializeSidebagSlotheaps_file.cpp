@@ -47,13 +47,13 @@ extern "C" float ReadBufferedFloat(BufferedStream *);
 
 extern "C" CRef *CRef_SetF32(CRef *, float);
 
-extern "C" CRef *CRef_SetBasic(CRef *, unsigned int);
+extern "C" CRef *SetScriptValueObject(CRef *, unsigned int);
 
-extern "C" CRef *CRef_SetSymid(CRef *, unsigned int);
+extern "C" CRef *SetScriptValueSymbol(CRef *, unsigned int);
 
-extern "C" CRef *CRef_SetBifk(CRef *, unsigned int);
+extern "C" CRef *SetScriptValueBuiltin(CRef *, unsigned int);
 
-extern "C" CRef *bevy_splice_value_list_ref(CRef *, CPair *);
+extern "C" CRef *SetScriptValueChain(CRef *, CPair *);
 
 static inline void ReleasePair(CPair *ppair)
 {
@@ -105,13 +105,13 @@ extern "C" PairHandle PpairSerializeIn(BufferedStream *pbis)
         pref->SetBool(ReadBufferedU32(pbis) != 0);
         break;
     case 33:
-        CRef_SetBasic(pref, ReadBufferedU32(pbis));
+        SetScriptValueObject(pref, ReadBufferedU32(pbis));
         break;
     case 24:
-        CRef_SetSymid(pref, ReadBufferedU32(pbis));
+        SetScriptValueSymbol(pref, ReadBufferedU32(pbis));
         break;
     case 25:
-        CRef_SetBifk(pref, ReadBufferedU32(pbis));
+        SetScriptValueBuiltin(pref, ReadBufferedU32(pbis));
         break;
     case 26:
         pref->Decref();
@@ -166,7 +166,7 @@ extern "C" PairHandle PpairSerializeIn(BufferedStream *pbis)
         }
         break;
     case 31:
-        bevy_splice_value_list_ref(pref, PpairSerializeIn(pbis).p);
+        SetScriptValueChain(pref, PpairSerializeIn(pbis).p);
         break;
     }
     if (fNext) {

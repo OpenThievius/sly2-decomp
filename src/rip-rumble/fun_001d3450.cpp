@@ -62,7 +62,7 @@ s32 __as__6VECTORG9VU_VECTOR(void *, QW);
 MATRIX4 InvertMatrix4Affine(MATRIX4 *pmat);
 void InitPlaneFromNormalPos(VECTOR *pplane, QW normal, QW pos);
 void *memset(void *, int, unsigned int);
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *pbsp, BSP *pbspMax, QW pos, float radius, s32 *pcbspLeft, BSP **ppbspNext);
 int ClsgClipEdgeToBsp(BSP *, BSP *pbspMax, QW pos0, QW pos1, int clsgMax, LSG *alsg);
 QW TransformPlane(MATRIX4 *, QW plane);
@@ -127,7 +127,7 @@ static inline void *PvAllocStack(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocStackImpl__Fi(&req);
+    return AllocateBackMemory(&req);
 }
 
 extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pgeomOther, int cbsp, void *absp, BSP *pbspRoot, void **ppxpFirst)

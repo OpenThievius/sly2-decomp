@@ -119,7 +119,7 @@ void EnsureOptionFloat(char *arg0, int arg1, float fparg0) {
     CRef_Destruct(&option);
 }
 
-extern "C" s8 *CRef_ConstructClq(s8 *, s32);
+extern "C" s8 *ConstructScriptValueQuadratic(s8 *, s32);
 
 extern "C" void CRef_Destruct_132CC8(s8 *);
 
@@ -129,13 +129,13 @@ extern "C" void EnsureOptionClq(s32 arg0, s32 arg1, s32 arg2) {
     s8 sp[0x10] __attribute__((aligned(16)));
     s8 sp10[0x10] __attribute__((aligned(16)));
 
-    CRef_ConstructClq(sp, arg2);
+    ConstructScriptValueQuadratic(sp, arg2);
     RefEnsureOption__FP5BASICiP4CRef_132CC8(sp10, arg0, arg1, sp);
     CRef_Destruct_132CC8(sp10);
     CRef_Destruct_132CC8(sp);
 }
 
-extern "C" s8 *CRef_ConstructLm(s8 *, s32);
+extern "C" s8 *ConstructScriptValuePair(s8 *, s32);
 
 extern "C" void CRef_Destruct_132D28(s8 *);
 
@@ -145,7 +145,7 @@ extern "C" void EnsureOptionLm(s32 arg0, s32 arg1, s32 arg2) {
     s8 sp_first[0x10];
     s8 sp_second[0x10];
 
-    CRef_ConstructLm(sp_first, arg2);
+    ConstructScriptValuePair(sp_first, arg2);
     RefEnsureOption__FP5BASICiP4CRef_132D28(sp_second, arg0, arg1, sp_first);
     CRef_Destruct_132D28(sp_second);
     CRef_Destruct_132D28(sp_first);
@@ -165,7 +165,7 @@ void EnsureOptionInt_132d88(void *arg0, int arg1, int arg2) {
     CRef_Destruct(&obj);
 }
 
-extern "C" s8 *CRef_ConstructVectorValue(s8 *, s128);
+extern "C" s8 *ConstructScriptValueVectorByValue(s8 *, s128);
 
 extern "C" void CRef_Destruct_132DE0(s8 *);
 
@@ -175,13 +175,13 @@ extern "C" void EnsureOptionVector(s32 arg0, s32 arg1, s128 arg2) {
     s8 sp[0x10] __attribute__((aligned(16)));
     s8 sp10[0x10] __attribute__((aligned(16)));
 
-    CRef_ConstructVectorValue(sp, arg2);
+    ConstructScriptValueVectorByValue(sp, arg2);
     RefEnsureOption__FP5BASICiP4CRef_132DE0(sp10, arg0, arg1, sp);
     CRef_Destruct_132DE0(sp10);
     CRef_Destruct_132DE0(sp);
 }
 
-extern "C" void *CRef_ConstructBasic(void *, int);
+extern "C" void *ConstructScriptValueObject(void *, int);
 
 extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132E40(void *, int, int, void *);
 
@@ -189,7 +189,7 @@ void func_00132E40(int arg0, int arg1) {
     char option[0x10];
     char ref[0x10];
 
-    CRef_ConstructBasic(option, 0);
+    ConstructScriptValueObject(option, 0);
     RefEnsureOption__FP5BASICiP4CRef_132E40(ref, arg0, arg1, option);
     CRef_Destruct(ref);
     CRef_Destruct(option);
@@ -217,11 +217,11 @@ extern "C" void PairHandle_Init(CPair_132ED8 **, CPair_132ED8 *);
 
 extern "C" void PairHandle_Assign(CPair_132ED8 **, CPair_132ED8 *);
 
-extern "C" CRef *bevy_splice_value_list_ref(CRef *, CPair_132ED8 *);
+extern "C" CRef *SetScriptValueChain(CRef *, CPair_132ED8 *);
 
-extern "C" CRef *CRef_SetSymid(CRef *, unsigned);
+extern "C" CRef *SetScriptValueSymbol(CRef *, unsigned);
 
-extern "C" CRef *CRef_SetBasic(CRef *, void *);
+extern "C" CRef *SetScriptValueObject(CRef *, void *);
 
 extern "C" void CRef_Destruct_132ED8(CRef *);
 
@@ -237,13 +237,13 @@ extern "C" CPair_132ED8 **BuildScriptCall(CPair_132ED8 **ppairOut, void *pbasic,
 {
     CPair_132ED8 *handle;
     PairHandle_Init(&handle, PpairNew());
-    bevy_splice_value_list_ref(&handle->ref, PpairNew());
+    SetScriptValueChain(&handle->ref, PpairNew());
     CPair_132ED8 *list = (CPair_132ED8 *)handle->ref.m_tag.m_ppair;
-    CRef_SetSymid(&list->ref, oid);
+    SetScriptValueSymbol(&list->ref, oid);
     CPair_132ED8 *created = PpairNew();
     PairHandle_Assign(&list->next, created);
     CPair_132ED8 *object = list->next;
-    CRef_SetBasic(&object->ref, pbasic);
+    SetScriptValueObject(&object->ref, pbasic);
     if (prefArgs != 0 && prefArgs->m_tagk != 0)
         PairHandle_Assign(&object->next, (CPair_132ED8 *)prefArgs->m_tag.m_ppair);
     PairHandle_Init(ppairOut, handle);

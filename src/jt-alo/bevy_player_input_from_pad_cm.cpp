@@ -40,7 +40,7 @@ void func_0018B460(SLY *);
 void SetRunBlendU(void *, float);
 void SetStepRadTarget(SLY *, float);
 void func_002046F0(SLY *, STEPGUARD *);
-QW SetVectorCylind__FP6VECTORfff(float, float, float);
+QW ComputePolarOffset(float, float, float);
 QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
 int FGadgetAcquired(int);
 void func_0018E1E0(SLY *);
@@ -126,7 +126,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         case 8:
         case 9: {
             VU_SCALE dir;
-            dir.q = SetVectorCylind__FP6VECTORfff(psly->pjoy->radStick + 3.14159265f, psly->pjoy->uStick * D_002BF3C0, 0.0f);
+            dir.q = ComputePolarOffset(psly->pjoy->radStick + 3.14159265f, psly->pjoy->uStick * D_002BF3C0, 0.0f);
             psly->velGoal = bevy_camera_follow_track_heading_weight(0, psly, dir.q);
             break;
         }

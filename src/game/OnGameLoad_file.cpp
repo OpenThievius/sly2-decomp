@@ -32,14 +32,14 @@ extern "C" void FillScreenRect__FP4RGBAP4GIFSffff(RGBA *prgba, GIFS *pgifs, floa
     pgifs->PackXYZF((int)((x1 * 0.8f + 1792.0f) * 16.0f), (int)((y1 * 0.45454547f + 1936.0f) * 16.0f), 0, 0);
 }
 
-/* a text to draw (font/, screen-font/): func_00215AC0 fills all of it, 0xA0 bytes */
+/* a text to draw (font/, screen-font/): InitMovieText fills all of it, 0xA0 bytes */
 struct SCREENTEXT { u8 unknown_0x0[0xA0]; };
 
 extern "C" QW ConvertCmWorldToScreen(CM *, QW);
 
 extern "C" float GLimitLm__FP2LMf(LM *, float);
 
-extern "C" SCREENTEXT *func_00215AC0(SCREENTEXT *, char *, float);
+extern "C" SCREENTEXT *InitMovieText(SCREENTEXT *, char *, float);
 
 extern "C" void CTextBox_SetPos(CTextBox *, float, float);
 
@@ -89,7 +89,7 @@ extern "C" void bevy_camera_cm_screen_px_ps2(QW posWorld, float scale, char *pch
     if (depth < B_002DDF40.sNearClip)
         return;
     SCREENTEXT text;
-    func_00215AC0(&text, pchz, GLimitLm__FP2LMf(&D_002C1F28, scale * (D_002C1F20 / (B_002DDF40.xScreenRange * depth))));
+    InitMovieText(&text, pchz, GLimitLm__FP2LMf(&D_002C1F28, scale * (D_002C1F20 / (B_002DDF40.xScreenRange * depth))));
     SCREENTEXTBOX textBox(0.0f, 0.0f, 640.0f, 492.80002f, 0xFF808080);
     float dxText;
     float dyText;
@@ -110,7 +110,7 @@ struct Slot_1CD998 { u8 unknown_0x0[8]; char data[8]; };
 
 extern "C" Slot_1CD998 *B_003D4A50;
 
-extern "C" Slot_1CD998 *OnGameLoad__FP4GAME(void) {
+extern "C" Slot_1CD998 *AddDrawEntry(void) {
     memset(B_003D4A50->data, 0, 8);
     return B_003D4A50++;
 }

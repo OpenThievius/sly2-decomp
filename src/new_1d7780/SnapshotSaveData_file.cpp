@@ -105,7 +105,7 @@ extern "C" int SymidFindSymtab(SYMTAB *psymtab, const char *pchz)
 
 struct SAVEPATH { int csym; unsigned short *asymid; };
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" int SymidFindSymtab_1D87C0(SYMTAB *, const char *);
 
@@ -161,7 +161,7 @@ extern "C" void BuildSavePath(const char *first, va_list args, SAVEPATH *path) /
     ALLOCREQ request;
     request.cb = path->csym << 1;
     request.cbAlign = 0x10;
-    path->asymid = (unsigned short *)PvAllocStackImpl__Fi(&request);
+    path->asymid = (unsigned short *)AllocateBackMemory(&request);
     name = first;
 #ifdef __mips__
     args = saved;
@@ -241,7 +241,7 @@ SAVEPATH *PsavepathNewStack(const char *first, ...)
     va_list args;
     va_start(args, first);
 #endif
-    SAVEPATH *path = (SAVEPATH *)PvAllocStackImpl__Fi(&req);
+    SAVEPATH *path = (SAVEPATH *)AllocateBackMemory(&req);
     BuildSavePath_1D89A8(first, args, path);
 #ifndef __mips__
     va_end(args);
@@ -351,7 +351,7 @@ void *PvFindSaveVarPath(const char *first, ...)
     return var;
 }
 
-extern "C" void *PvAllocStackImpl__Fi_1D8CC8(ALLOCREQ *);
+extern "C" void *AllocateBackMemory_1D8CC8(ALLOCREQ *);
 
 extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned);
 
@@ -360,11 +360,11 @@ extern "C" SAVEPATH *PpathConcatStack(SAVEPATH *a, SAVEPATH *b)
     ALLOCREQ req;
     req.cb = 8;
     req.cbAlign = 0x10;
-    SAVEPATH *result = (SAVEPATH *)PvAllocStackImpl__Fi_1D8CC8(&req);
+    SAVEPATH *result = (SAVEPATH *)AllocateBackMemory_1D8CC8(&req);
     result->csym = a->csym + b->csym;
     req.cb = result->csym * 2;
     req.cbAlign = 0x10;
-    result->asymid = (unsigned short *)PvAllocStackImpl__Fi_1D8CC8(&req);
+    result->asymid = (unsigned short *)AllocateBackMemory_1D8CC8(&req);
     CopyAb__FPvT0Ui(result->asymid, a->asymid, a->csym * 2);
     CopyAb__FPvT0Ui(result->asymid + a->csym, b->asymid, b->csym * 2);
     return result;

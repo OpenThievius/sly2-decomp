@@ -4,7 +4,7 @@ struct CBIS;
 extern "C" int B_003E1C54;
 extern "C" int B_003E1C30;
 extern "C" void AlignBufferedStreamPosition(CBIS *, int);
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 extern "C" void ReadBufferedStreamBytes(CBIS *, int, void *);
 extern "C" void SkipBufferedStreamBytes(CBIS *, int);
 extern "C" void func_001EA568(void *);
@@ -20,7 +20,7 @@ void func_0020F640(void *gsb, CBIS *bis)
         ALLOCREQ *preq = &req;
         req.cb = B_003E1C30;
         preq->cbAlign = 0x10;
-        void *p = PvAllocStackImpl__Fi(preq);
+        void *p = AllocateBackMemory(preq);
         ReadBufferedStreamBytes(bis, B_003E1C30, p);
         func_001EA568(p);
         UploadBitmaps__FiP3GSB(gsb);

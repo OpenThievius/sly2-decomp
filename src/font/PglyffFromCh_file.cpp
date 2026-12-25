@@ -13,7 +13,7 @@
 extern "C" unsigned short D_002BE338[]; // the glyph code of each character
 
 // Finds the character's glyph in the font's table, sorted by code.
-extern "C" GLYPH *PglyffFromCh__8CFontBrxc(CFONT *font, int ch) {
+extern "C" GLYPH *FindFontGlyph(CFONT *font, int ch) {
     int code = D_002BE338[ch & 0xFF];
     int low = 0;
     int high = font->cglyff - 1;
@@ -75,7 +75,7 @@ extern "C" void Reset__9CRichText(CRichText *richText)
     richText->fontChanged = 0;
 }
 
-extern "C" void SetBaseColor__9CRichTextP4RGBA(CRichText *richText, RGBA *color)
+extern "C" void SetTextDefaultColor(CRichText *richText, RGBA *color)
 {
     richText->baseColor.rgba = *color;
     richText->color.rgba = richText->baseColor.rgba;
@@ -85,7 +85,7 @@ extern "C" CFONT *PfontFromCh(int);
 
 extern "C" void PushScaling__5CFontff(CFONT *, float, float);
 
-extern "C" void PopScaling__5CFont(CFONT *);
+extern "C" void PopFontScale(CFONT *);
 
 #define COLOR_CODE_LENGTH 7 // ~RRGGBB
 #define SCALE_CODE_LENGTH 3 // ^nn
@@ -169,7 +169,7 @@ extern "C" int ChNext__9CRichText(CRichText *richText)
                 richText->cursor = richText->cursor + 1;
                 done = 1;
             } else if (richText->cursor[1] == '.') {
-                PopScaling__5CFont(richText->font);
+                PopFontScale(richText->font);
                 richText->cursor += SHORT_CODE_LENGTH;
             } else {
                 float scale = (float)(richText->cursor[1] - '0') + (float)(richText->cursor[2] - '0') * 0.1f;
@@ -197,7 +197,7 @@ extern "C" float DxFromCh__8CFontBrxc(void *, int);
 
 // Counts the lines of the text, writing a newline over the last blank that no punctuation follows (else
 // over the next character) in one wider than the limit.
-extern "C" int ClineWrap__9CRichTextf(CRichText *richText, float widthLimit)
+extern "C" int WrapTextLines(CRichText *richText, float widthLimit)
 {
     int lineCount = 1;
     s64 newline = '\n'; // steered: 64-bit width keeps the stored newline in a register apart from the compared one; honest best 4
@@ -236,13 +236,13 @@ extern "C" int ClineWrap__9CRichTextf(CRichText *richText, float widthLimit)
 }
 
 extern "C" {
-int ClineWrap__9CRichTextf(CRichText *, float);
+int WrapTextLines(CRichText *, float);
 
 // The height of the text wrapped at the limit.
-float CRichText_DyWrap(CRichText *richText, float widthLimit) {
+float MeasureTextHeight(CRichText *richText, float widthLimit) {
     CFONT *font = richText->baseFont;
     float lineHeight = (float)font->lineHeight * font->scaleY;
-    return lineHeight * (float)ClineWrap__9CRichTextf(richText, widthLimit);
+    return lineHeight * (float)WrapTextLines(richText, widthLimit);
 }
 }
 
@@ -271,13 +271,13 @@ float CRichText::DxMaxLine() {
 
 struct GIFS;
 
-extern "C" void SetupDraw__8CFontBrxP8CTextBoxP4GIFS(CFONT *, CTextBox *, GIFS *);
+extern "C" void BeginFontDraw(CFONT *, CTextBox *, GIFS *);
 
-extern "C" void SwitchTex0__8CFontBrxP4GIFS(CFONT *, GIFS *);
+extern "C" void BeginFontGlyphPacket(CFONT *, GIFS *);
 
-extern "C" float DxDrawCh__8CFontBrxcffUiP4GIFS(CFONT *, char, float, float, unsigned, GIFS *);
+extern "C" float DrawFontGlyph(CFONT *, char, float, float, unsigned, GIFS *);
 
-extern "C" void CleanupDraw__5CFontP8CTextBoxP4GIFS(CFONT *, CTextBox *, GIFS *);
+extern "C" void ResetFontClipRect(CFONT *, CTextBox *, GIFS *);
 
 #define RICH_TEXT_LINES 64
 
@@ -289,7 +289,7 @@ enum Justify {
 };
 
 // Draws the text in the box, each line placed by its width.
-extern "C" void Draw__9CRichTextP8CTextBoxT1P4GIFS(CRichText *richText, CTextBox *textBox, CTextBox *clipBox, GIFS *gifs)
+extern "C" void DrawAlignedText(CRichText *richText, CTextBox *textBox, CTextBox *clipBox, GIFS *gifs)
 {
     float lineWidths[RICH_TEXT_LINES];
     int newLine = 1;
@@ -314,7 +314,7 @@ extern "C" void Draw__9CRichTextP8CTextBoxT1P4GIFS(CRichText *richText, CTextBox
             y = textBox->y + (textBox->dy - textHeight) * 0.5f;
     }
     RGBA color = *(RGBA *)textBox->rgba;
-    SetBaseColor__9CRichTextP4RGBA(richText, &color);
+    SetTextDefaultColor(richText, &color);
     CFONT *setupFont = 0;
     float x;
     richText->Reset();
@@ -339,15 +339,15 @@ extern "C" void Draw__9CRichTextP8CTextBoxT1P4GIFS(CRichText *richText, CTextBox
             newLine = 0;
         }
         if (setupFont == 0) {
-            SetupDraw__8CFontBrxP8CTextBoxP4GIFS(richText->font, clipBox, gifs);
+            BeginFontDraw(richText->font, clipBox, gifs);
             setupFont = richText->font;
         } else if (richText->fontChanged) {
-            SwitchTex0__8CFontBrxP4GIFS(richText->font, gifs);
+            BeginFontGlyphPacket(richText->font, gifs);
             richText->fontChanged = 0;
         }
-        x += DxDrawCh__8CFontBrxcffUiP4GIFS(richText->font, ch, x, y, richText->color.word, gifs);
+        x += DrawFontGlyph(richText->font, ch, x, y, richText->color.word, gifs);
     }
-    CleanupDraw__5CFontP8CTextBoxP4GIFS(richText->font, clipBox, gifs);
+    ResetFontClipRect(richText->font, clipBox, gifs);
 }
 
 extern "C" {

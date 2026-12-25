@@ -189,7 +189,7 @@ extern "C" QW g_2a2dd0;
 
 extern "C" VECTOR PosPredictMissileTarget(BOMB *, float);
 
-extern "C" QW LimitVectorLength__FP6VECTORfT0(QW, float);
+extern "C" QW ClampVectorLength(QW, float);
 
 extern "C" QW PosLoWorld(void *);
 
@@ -212,7 +212,7 @@ void FireSplmiss__FP7SPLMISSP3ALOP6VECTOR(SPLMISS *psplmiss, LO *ploTarget, VECT
             *(QW *)&posStart = VectorScaleX(psplmiss->GetVelocityVec(), scaleBack.m_q);
         }
         VECTOR posEnd;
-        QW step = LimitVectorLength__FP6VECTORfT0(*(QW *)&posStart, psplmiss->sSplash * 0.75f);
+        QW step = ClampVectorLength(*(QW *)&posStart, psplmiss->sSplash * 0.75f);
         *(QW *)&posStart = step;
         {
             VectorHolder scale = VectorHolderMoveFloat(1.5f);

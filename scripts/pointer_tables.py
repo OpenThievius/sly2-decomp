@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""pointer_tables.py [--check]: every table of function pointers in the data of the US executable, config/us/pointer_tables.tsv (ROADMAP item 4).
+"""pointer_tables.py [--check]: every table of function pointers in the data of the US executable, config/us/pointer_tables.tsv.
 
 A port that maps retail's data at its PS2 addresses must rewrite each of these tables to its own function pointers, so it needs the list. One row per
 run of at least two entries, each a word that is the address of a function start (the split's units, `build/splat`), found after the last

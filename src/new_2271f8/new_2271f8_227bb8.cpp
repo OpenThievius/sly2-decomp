@@ -46,9 +46,9 @@ extern "C" void ReadMeshFromStream(BufferedStream *, VOLUMEGEOM *);
 
 extern "C" void ReadFaceTree(BufferedStream *, VOLUMEGEOM *, void *);
 
-extern "C" QW VecMinOfVerts(s32, void *);
+extern "C" QW ComputeVertexMinimum(s32, void *);
 
-extern "C" QW VecMaxOfVerts(s32, void *);
+extern "C" QW ComputeVertexMaximum(s32, void *);
 
 extern "C" void LoadVolumeFromBrx(VOLUME_227BB8 *pvolume, BufferedStream *pbis)
 {
@@ -56,8 +56,8 @@ extern "C" void LoadVolumeFromBrx(VOLUME_227BB8 *pvolume, BufferedStream *pbis)
     ReadMeshFromStream(pbis, &pvolume->geom);
     ReadFaceTree(pbis, &pvolume->geom, pvolume->bspc);
     if (pvolume->geom.cvert > 0) {
-        QW minimum = VecMinOfVerts(pvolume->geom.cvert, pvolume->geom.averts);
-        QW maximum = VecMaxOfVerts(pvolume->geom.cvert, pvolume->geom.averts);
+        QW minimum = ComputeVertexMinimum(pvolume->geom.cvert, pvolume->geom.averts);
+        QW maximum = ComputeVertexMaximum(pvolume->geom.cvert, pvolume->geom.averts);
         VectorHolder half = VectorHolderFromFloat(0.5f);
         QW center = BlendX(half.m_q, minimum, half.m_q, maximum);
         pvolume->center = center;
@@ -77,7 +77,7 @@ extern "C" int func_00227C90(VOLUME *volume, QW pos)
     return PcgtPointInCbspQuick__FP4CBSPP6VECTOR(volume->pbsp, 0x7FFFFFFF, local) != 0;
 }
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" int PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *, BSP *, QW, float, int *, void *);
 
@@ -99,7 +99,7 @@ extern "C" int func_00227D20(VOLUME *pvolume, QW pos, float radius)
     ALLOCREQ *preq = &req;
     preq->cb = clamped * 12;
     preq->cbAlign = 0x10;
-    pscratch = PvAllocStackImpl__Fi(preq);
+    pscratch = AllocateBackMemory(preq);
     QW posLocal = ConvertAloPos(0, pvolume, pos);
     int result = PruneBsp__FP3BSPP6VECTORfPP3BSP(pvolume->pbsp, (BSP *)0x7FFFFFFF, posLocal, radius, &cnode, &pscratch);
     if (result == 0 || result == 2)

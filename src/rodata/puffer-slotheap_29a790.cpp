@@ -21,7 +21,7 @@ extern const STATICFONT D_0029A790 = {0x659, 2, 0x2000200, 0x2000814, 0x20000, D
 // data-ok: retail's bytes at 0X29A7C0
 extern const unsigned char D_0029A7C0[64] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
-// data-ok: typed from func_0015F710 (the second built-in font's FONTF), retail's bytes at 0X29A800
+// data-ok: typed from LoadBuiltInFont (the second built-in font's FONTF), retail's bytes at 0X29A800
 extern const FONTF D_0029A800 = {{0xFF, 0xFF, 0xFF, 0xFF}, 0x20, 0x20, 0x20, 1, 2.0f, 22};
 
 // data-ok: typed from PglyffFromCh (the second built-in font's glyph table, 22 entries sorted by code), retail's bytes at 0X29A810

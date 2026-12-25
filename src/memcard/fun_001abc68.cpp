@@ -3,21 +3,21 @@
 #include "memcard.h"
 #include "memcardmenu.h"
 
-/* the card menu's phase (func_001ACC38) */
+/* the card menu's phase (SetMemoryCardDisplayMode) */
 enum {
     CARD_MENU_PHASE_FAILED = 3
 };
 
-s32 CheckCardStatus(SAVE *);
+s32 PollMemoryCard(SAVE *);
 s32 CreateSaveDirectory(SAVE *);
 s32 InitAndWriteSaveSlot(SAVE *, SLOT *);
-void func_001ACC38(MENU *, s32);
+void SetMemoryCardDisplayMode(MENU *, s32);
 extern MEMCARDMENU B_002E6550;
 
 /* The erase job: writes a fresh save over the slot picked on the menu. */
 s32 func_001ABC68(SAVE *save)
 {
-    s32 error = CheckCardStatus(save);
+    s32 error = PollMemoryCard(save);
     if (error == 0) {
         error = CreateSaveDirectory(save);
         if (error == 0) {
@@ -25,7 +25,7 @@ s32 func_001ABC68(SAVE *save)
         }
     }
     if (error != 0) {
-        func_001ACC38(&B_002E6550, CARD_MENU_PHASE_FAILED);
+        SetMemoryCardDisplayMode(&B_002E6550, CARD_MENU_PHASE_FAILED);
     }
     return error;
 }

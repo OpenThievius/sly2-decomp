@@ -57,7 +57,7 @@ inline void PopSli(SLI_14BFF8 *it) { g_2dd2f8 = it->next; }
 static inline int FMatched(CODE *code) { return code->igrfMatched >= code->cgrfSequence; }
 
 // Retail stores the iterator into g_2dd2f8 before it loads list->first: the first item is read through
-// the pushed iterator (current starts at the list head, as in UpdateRipg's PushDli/PvStep), so the load
+// the pushed iterator (current starts at the list head, as in UpdateEffectOwner's PushDli/PvStep), so the load
 // follows the global store. A draft that read list->first directly let the scheduler hoist it (score 12).
 extern "C" void UpdateCodes(SL_14BFF8 *list)
 {

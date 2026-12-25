@@ -7,7 +7,7 @@
 
 extern "C" {
 QW PosLoWorld(void *);
-QW SetVectorCylind__FP6VECTORfff(float, float, float);
+QW ComputePolarOffset(float, float, float);
 }
 
 extern "C" void AttachCyl_GetPosFromParam(ATTACHCYL *attach, JT *pjt, QW *outPos, float *outAngle, float param)
@@ -16,7 +16,7 @@ extern "C" void AttachCyl_GetPosFromParam(ATTACHCYL *attach, JT *pjt, QW *outPos
     float height = attach->heightOffset + pjt->field_0x103C;
     if (outPos != 0) {
         QW base = PosLoWorld(attach);
-        QW cylinder = SetVectorCylind__FP6VECTORfff(angle, height, 0.0f);
+        QW cylinder = ComputePolarOffset(angle, height, 0.0f);
         *outPos = VectorSub(VectorAdd(base, cylinder), pjt->posLocal);
     }
     if (outAngle != 0) {

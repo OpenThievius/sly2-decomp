@@ -30,9 +30,9 @@ float ReadBufferedFloat(BIS_167320 *);
 void ReadBufferedVector3(BIS_167320 *, VEC_167320 *);
 void ReadBufferedStreamBytes(BIS_167320 *, int, void *);
 void SkipBufferedStreamBytes(BIS_167320 *, int);
-void *PvAllocSwClearImpl__Fi(REQ_167320 *);
+void *AllocateZeroedFrontMemory(REQ_167320 *);
 SAA *func_001ED7A8(int, BIS_167320 *);
-int func_0013FAD0(int, short *);
+int IsCurrentLevelListed(int, short *);
 void LoadGlobFromBrx(GLOBSET *, GLOBREC *, GLOBINFO *, INFO_167320 *, SUBGLOB *, int, BIS_167320 *);
 void LoadGlobSkinnedFromBrx(GLOBSET *, GLOBREC *, GLOBINFO *, INFO_167320 *, SUBGLOB *, int, BIS_167320 *);
 void LoadGlobStreamedFromBrx(GLOBSET *, GLOBREC *, GLOBINFO *, INFO_167320 *, SUBGLOB *, int, BIS_167320 *);
@@ -45,7 +45,7 @@ static inline void *PvAllocSwClear(int cb)
     REQ_167320 req;
     req.size = cb;
     req.align = 0x10;
-    return PvAllocSwClearImpl__Fi(&req);
+    return AllocateZeroedFrontMemory(&req);
 }
 
 #define FLT_MAX_167320 3.40282347e+38f
@@ -81,7 +81,7 @@ extern "C" void LoadGlobsetFromBrx(GLOBSET *pglobset, ALO *palo, BIS_167320 *pbi
         if (cshort != 0) {
             ReadBufferedStreamBytes(pbis, cshort * 2, ashort);
             int cbSkip = ReadBufferedS32(pbis);
-            if (!func_0013FAD0(cshort, ashort)) {
+            if (!IsCurrentLevelListed(cshort, ashort)) {
                 SkipBufferedStreamBytes(pbis, cbSkip);
                 iglob--;
                 pglobset->cglob--;

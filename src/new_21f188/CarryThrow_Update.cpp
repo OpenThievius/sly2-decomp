@@ -14,8 +14,8 @@
 extern "C" {
 QW PosLoWorld(void *);
 int FGadgetAcquired(int);
-QW SetVectorCylind__FP6VECTORfff(float rad, float sXY, float sZ);
-void DecomposeCylind(QW vec, float *prad, float *psXY, float *psZ);
+QW ComputePolarOffset(float rad, float sXY, float sZ);
+void ConvertOffsetToCylindrical(QW vec, float *prad, float *psXY, float *psZ);
 float GLimitLm__FP2LMf(LM *, float);
 void CarryThrow_UpdateArc(CARRYTHROW *, int);
 void CarryThrow_SetState(CARRYTHROW *, int);
@@ -83,10 +83,10 @@ extern "C" void CarryThrow_Update(CARRYTHROW *pcarry)
             float sAim;
             QW offsetFlat = offset.q;
             float dz = offset.f[2];
-            offset.q = VectorAdd(offsetFlat, SetVectorCylind__FP6VECTORfff(pjoy->radStick, pjoy->uStick * g_2dded0.dt * pcarry->field_0x28, dz));
-            DecomposeCylind(offset.q, &radAim, &sAim, 0);
+            offset.q = VectorAdd(offsetFlat, ComputePolarOffset(pjoy->radStick, pjoy->uStick * g_2dded0.dt * pcarry->field_0x28, dz));
+            ConvertOffsetToCylindrical(offset.q, &radAim, &sAim, 0);
             sAim = GLimitLm__FP2LMf(&lmReach, sAim);
-            offset.q = SetVectorCylind__FP6VECTORfff(radAim, sAim, dz);
+            offset.q = ComputePolarOffset(radAim, sAim, dz);
             pcarry->cameraAnchor.q = VectorAdd(posOwner, offset.q);
         }
         CarryThrow_UpdateArc(pcarry, 1);

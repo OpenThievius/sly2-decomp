@@ -5,7 +5,7 @@
 
 extern "C" float GRandInRange(float, float);
 extern "C" QW PosLoWorld(void *);
-extern "C" QW SetVectorSphere__FP6VECTORfff(float, float, float);
+extern "C" QW ComputeDirectionFromAngles(float, float, float);
 extern float g_2be8b0;
 extern QW g_2a2dc0;
 
@@ -17,7 +17,7 @@ extern "C" void Member_GetRandomPos(MEMBER *pmember, QW *ppos, QW *pnormal)
     float elevation = __builtin_fabsf(g) * g * 1.5707964f;
     float radius = GRandInRange(0.0f, g_2be8b0);
     QW center = PosLoWorld(plo);
-    QW offset = SetVectorSphere__FP6VECTORfff(azimuth, elevation, radius);
+    QW offset = ComputeDirectionFromAngles(azimuth, elevation, radius);
     *ppos = VectorAdd(center, offset);
     *pnormal = g_2a2dc0;
 }

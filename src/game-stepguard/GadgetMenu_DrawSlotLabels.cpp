@@ -14,10 +14,10 @@ void CTextBox_SetSize(CTextBox *, float, float);
 void CTextBox_SetTextColor(CTextBox *, RGBA *);
 void CTextBox_SetHorizontalJust(CTextBox *, int);
 void CTextBox_SetVerticalJust(CTextBox *, int);
-int FDrawBlotMovie(void *);
+int IsBlotMovieDrawn(void *);
 int FIsBasicDerivedFrom(void *, int);
 void *PpoSwFocusBase(void *);
-MT_1DAC58 *func_00215AC0(MT_1DAC58 *, const char *, float);
+MT_1DAC58 *InitMovieText(MT_1DAC58 *, const char *, float);
 void CMovieText_Draw(MT_1DAC58 *, CTextBox *, int);
 extern char B_003DD490[];
 extern const char *D_002C3268[];
@@ -43,7 +43,7 @@ struct CTextBox {
 };
 extern "C" void GadgetMenu_DrawSlotLabels(GADGETMENU *self)
 {
-    if (self->pblot == 0 || FDrawBlotMovie(self->pblot) == 0)
+    if (self->pblot == 0 || IsBlotMovieDrawn(self->pblot) == 0)
         return;
     JT *pfocus = (JT *)PpoSwFocusBase(B_003DD490);
     if (pfocus == 0 || FIsBasicDerivedFrom(pfocus, 0x34) == 0)
@@ -54,7 +54,7 @@ extern "C" void GadgetMenu_DrawSlotLabels(GADGETMENU *self)
             if (pentry->id == pfocus->aslot[islot].gadget) {
                 CTextBox textBox(0.0f, 0.0f, 640.0f, 492.80002f, 0xFF808080);
                 MT_1DAC58 text;
-                func_00215AC0(&text, D_002C3268[islot], D_002C3264);
+                InitMovieText(&text, D_002C3268[islot], D_002C3264);
                 float xText = pentry->low;
                 float yText = pentry->high;
                 textBox.y = yText;

@@ -176,15 +176,15 @@ enum VifUnpack {
 extern "C" {
 void ReadBufferedStreamBytes(BufferedStream *, int, void *);
 void *PvAllocSlotheapClearImpl__FP8SLOTHEAP(SLOTHEAP *, int, int);
-void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedBackMemory(ALLOCREQ *);
 void LoadMovieDictionary(BLOT *, BufferedStream *, void *, void *, void *);
 void *__4GIFS(void *);
-void AllocStack__4DMASi(void *, int);
+void AllocateTempPacketBuffer(void *, int);
 void AddPrimPack__4GIFSiiUl(void *, int, int, u64);
 void PackAD__4GIFSll(void *, s64, s64);
 void PackRGBA__4GIFSUi(void *, unsigned);
 void PackSTQ__4GIFSfff(void *, float, float, float);
-void PackXYZ__4GIFSiii(void *, int, int, int);
+void AddGifXyzEntry(void *, int, int, int);
 void EndPrim__4GIFSi(void *, int);
 void *__4VIFS(void *);
 void AddDmaCnt__4DMAS(void *);
@@ -192,7 +192,7 @@ void AddDmaRet__4DMAS(void *);
 void EndDmaCnt__4DMAS(void *);
 void AddVifUnpack__4VIFS3UPKiPvi(void *, int, int, void *, int);
 void AddVifMscal__4VIFSPv(void *, void *);
-void AddVifStrow__4VIFSP2QW(void *, void *);
+void WriteVifStrow(void *, void *);
 void AddVifStcycl__4VIFSii(void *, int, int);
 void UnpackHelper__4VIFS3UPKiiPiPPUi(void *, int, int, int, int *, unsigned **);
 void AddVifStmask__4VIFSUi(void *, unsigned);
@@ -201,7 +201,7 @@ void QueueSwCallback(void *, BLOT *, PMFARG, void *);
 extern int D_002C40A4;      // a font's own dictionary is being read
 extern char B_003DD490[];
 extern char g_2a2e10[];     // zeros
-extern const CALLBACKBYTES D_002A8B08; // the pointer to func_002155C0, which builds a bitmap's texture packet
+extern const CALLBACKBYTES D_002A8B08; // the pointer to BuildBitmapTexturePacket, which builds a bitmap's texture packet
 extern char VU1_ENTRY_650[]; // draws a bitmap
 extern char VU1_ENTRY_140[]; // draws a batch of a shape's primitives
 }
@@ -211,7 +211,7 @@ static inline void *PvAllocStackClear(int byteCount)
     ALLOCREQ request;
     request.cb = byteCount;
     request.cbAlign = 0x10;
-    return PvAllocStackClearImpl__Fi(&request);
+    return AllocateZeroedBackMemory(&request);
 }
 static inline void StoreTransform(float *transform, ROTATION rotation)
 {
@@ -296,7 +296,7 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
         CStackFrame packetStackFrame;
         GIFSBUFFER gifs;
         __4GIFS(&gifs);
-        AllocStack__4DMASi(&gifs, BITMAP_GIF_QUADWORDS);
+        AllocateTempPacketBuffer(&gifs, BITMAP_GIF_QUADWORDS);
         AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
         if (character->kind == MOVIE_CHARACTER_WINDOW) {
             character->data.window.objectId = id;
@@ -312,30 +312,30 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
         PackRGBA__4GIFSUi(&gifs, BITMAP_COLOR);
         if (character->kind == MOVIE_CHARACTER_WINDOW) {
             PackSTQ__4GIFSfff(&gifs, 0.0f, 0.0f, 0.0f);
-            PackXYZ__4GIFSiii(&gifs, leftTop.x, leftTop.y, 0);
+            AddGifXyzEntry(&gifs, leftTop.x, leftTop.y, 0);
             PackSTQ__4GIFSfff(&gifs, 1.0f, 0.0f, 0.0f);
-            PackXYZ__4GIFSiii(&gifs, rightBottom.x, leftTop.y, 0);
+            AddGifXyzEntry(&gifs, rightBottom.x, leftTop.y, 0);
             PackSTQ__4GIFSfff(&gifs, 0.0f, 1.0f, 0.0f);
-            PackXYZ__4GIFSiii(&gifs, leftTop.x, rightBottom.y, 0);
+            AddGifXyzEntry(&gifs, leftTop.x, rightBottom.y, 0);
             PackSTQ__4GIFSfff(&gifs, 1.0f, 1.0f, 0.0f);
-            PackXYZ__4GIFSiii(&gifs, rightBottom.x, rightBottom.y, 0);
+            AddGifXyzEntry(&gifs, rightBottom.x, rightBottom.y, 0);
             AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
             PackAD__4GIFSll(&gifs, GS_ALPHA_1, ALPHA_NORMAL);
             PackAD__4GIFSll(&gifs, GS_TEST_1, TEST_BITMAP);
         } else {
             PackSTQ__4GIFSfff(&gifs, 0.0f, 1.0f, 0.0f);
-            PackXYZ__4GIFSiii(&gifs, leftTop.x, leftTop.y, 0);
+            AddGifXyzEntry(&gifs, leftTop.x, leftTop.y, 0);
             PackSTQ__4GIFSfff(&gifs, 1.0f, 1.0f, 0.0f);
-            PackXYZ__4GIFSiii(&gifs, rightBottom.x, leftTop.y, 0);
+            AddGifXyzEntry(&gifs, rightBottom.x, leftTop.y, 0);
             PackSTQ__4GIFSfff(&gifs, 0.0f, 0.0f, 0.0f);
-            PackXYZ__4GIFSiii(&gifs, leftTop.x, rightBottom.y, 0);
+            AddGifXyzEntry(&gifs, leftTop.x, rightBottom.y, 0);
             PackSTQ__4GIFSfff(&gifs, 1.0f, 0.0f, 0.0f);
-            PackXYZ__4GIFSiii(&gifs, rightBottom.x, rightBottom.y, 0);
+            AddGifXyzEntry(&gifs, rightBottom.x, rightBottom.y, 0);
         }
         EndPrim__4GIFSi(&gifs, 1);
         VIFSBUFFER bitmapVifs;
         __4VIFS(&bitmapVifs);
-        AllocStack__4DMASi(&bitmapVifs, BITMAP_VIF_QUADWORDS);
+        AllocateTempPacketBuffer(&bitmapVifs, BITMAP_VIF_QUADWORDS);
         AddDmaCnt__4DMAS(&bitmapVifs);
         char *start = gifs.start;
         char *cursor = gifs.cursor;
@@ -400,9 +400,9 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
         }
         VIFSBUFFER vifs;
         __4VIFS(&vifs);
-        AllocStack__4DMASi(&vifs, character->data.shape.packetQuadwords << 1);
+        AllocateTempPacketBuffer(&vifs, character->data.shape.packetQuadwords << 1);
         AddDmaCnt__4DMAS(&vifs);
-        AddVifStrow__4VIFSP2QW(&vifs, g_2a2e10);
+        WriteVifStrow(&vifs, g_2a2e10);
         for (i = 0; i < character->data.shape.batchCount; i++) {
             SHAPEBATCH *batch = batches + i;
             int counts[2];

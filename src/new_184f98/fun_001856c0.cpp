@@ -30,7 +30,7 @@ struct FACESHAPE : LO {
     s32 *aifaceAdjacent;
 };
 extern "C" {
-void ClosestPointOnSegment(QW pos, QW pos0, QW pos1, QW *pposClosest, float *pu, float *pdist);
+void FindClosestPointOnSegment(QW pos, QW pos0, QW pos1, QW *pposClosest, float *pu, float *pdist);
 float GSmooth__FfffP3SMPPf(float g, float gGoal, float dt, SMP *psmp, float *pgSmoothed);
 void SetPlane(PLANE *pplane, QW normal, float distance);
 
@@ -64,7 +64,7 @@ void func_001856C0(FACESHAPE *pshape, PLANELIST *plist, int cpos, QW *aposCheck,
                     for (int ipos = 0; ipos < cpos; ipos++) {
                         QW normalEdge = CrossProduct(normal, VectorSub(pos1, pos0));
                         QW pos = aposCheck[ipos];
-                        ClosestPointOnSegment(pos, pos0, pos1, (QW *)&posClosest, 0, &dist);
+                        FindClosestPointOnSegment(pos, pos0, pos1, (QW *)&posClosest, 0, &dist);
                         if (dist < radius + margin) {
                             QW normalUnit = ScaleByReciprocalX(normalEdge, SqrtX(DotProduct(normalEdge, normalEdge)));
                             float distPlane = LaneX(DotProduct(normalUnit, VectorSub(pos, *(QW *)&posClosest)));

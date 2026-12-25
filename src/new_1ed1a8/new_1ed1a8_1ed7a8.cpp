@@ -634,7 +634,7 @@ extern float g_2dded0_1EE6D8;
 
 extern "C" float RadNormalize__Ff_1EE6D8(float);
 
-extern "C" void CalculateSinCos__FfPfT1_1EE6D8(float, float *, float *);
+extern "C" void ComputeSinCos_1EE6D8(float, float *, float *);
 
 extern "C" void SetSaiDuDv_1EE6D8(float, float, SAA *);
 
@@ -644,7 +644,7 @@ extern "C" void UpdateCircler__FP7CIRCLERf(CIRCLER *pcircler, float dt)
         return;
     float rad = RadNormalize__Ff_1EE6D8(g_2dded0_1EE6D8 * pcircler->sw);
     float sc[2];
-    CalculateSinCos__FfPfT1_1EE6D8(rad, &sc[0], &sc[1]);
+    ComputeSinCos_1EE6D8(rad, &sc[0], &sc[1]);
     float du = sc[0] * pcircler->sRadius + pcircler->du;
     float dv = sc[1] * pcircler->sRadius + pcircler->dv;
     sc[0] = du; sc[1] = dv;

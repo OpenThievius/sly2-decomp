@@ -5,7 +5,7 @@ struct DMAS;
 
 #define FRAME_COUNT 2
 #define FRAME_GRF_BLEND_PREVIOUS 1 // FRM::grf
-#define BUFFER_MODE_FRAMES 3       // func_001C2A78: memory for the two frames' packets
+#define BUFFER_MODE_FRAMES 3       // SetFrameBufferMode: memory for the two frames' packets
 #define DRAW_ENVIRONMENT_QUADWORDS 12
 
 extern int B_003D3980;      // the buffer mode, 0 for none
@@ -16,7 +16,7 @@ extern FRM *g_2dea4c;       // the frame being built
 extern char B_002DEA00[];   // its GIF stream
 extern char g_2dea28[];     // its VIF stream
 extern char B_002DF740[];   // the packet that sets the drawing environment (BuildAllDrawEnvGifs)
-extern "C" void func_001C2A78(int);
+extern "C" void SetFrameBufferMode(int);
 extern "C" void WaitSema(int);
 void ClearPendingFrame(FRM *);
 void AllocStatic__4DMASiP2QW(void *, int, QW *);
@@ -26,7 +26,7 @@ void AddDmaCnt__4DMAS(void *);
 // Starts the next frame: waits until the render thread is done with it, empties it and points the two streams at its buffers.
 void OpenFrame__Fv()
 {
-    if (B_003D3980 == 0) func_001C2A78(BUFFER_MODE_FRAMES);
+    if (B_003D3980 == 0) SetFrameBufferMode(BUFFER_MODE_FRAMES);
     WaitSema(g_2deb1c);
     unsigned index = B_002DEB10;
     B_002DEB10 = index + 1;

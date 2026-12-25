@@ -47,14 +47,14 @@ INCLUDE_ASM(0X11B470);
 
 INCLUDE_ASM(0X11B480);
 
-extern "C" void CalculateSinCos__FfPfT1(float rad, float *psin, float *pcos);
+extern "C" void ComputeSinCos(float rad, float *psin, float *pcos);
 
 /* the rotation by rad around axis */
 extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad) return matResult;
 
 {
     float sine, cosine;
-    CalculateSinCos__FfPfT1(rad, &sine, &cosine);
+    ComputeSinCos(rad, &sine, &cosine);
     matResult = LoadRotateMatrixSinCos(VectorHolderLoadWord((const u32 *)&sine).m_q, VectorHolderLoadWord((const u32 *)&cosine).m_q, axis);
 }
 
@@ -74,16 +74,16 @@ extern "C" MATRIX3 *LoadRotateMatrix(MATRIX3 *pmat, QW vec)
     return pmat;
 }
 
-void CalculateSinCos__FfPfT1(float rad, float *pgSin, float *pgCos);
+void ComputeSinCos(float rad, float *pgSin, float *pgCos);
 
 extern "C" MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResult, QW eul)
 {
     float gSinX, gCosX, gSinY, gCosY, gCosZ, gSinZ;
-    CalculateSinCos__FfPfT1(LaneX(eul), &gSinX, &gCosX);
+    ComputeSinCos(LaneX(eul), &gSinX, &gCosX);
     float y = LaneYInGeneralRegister(eul);
-    CalculateSinCos__FfPfT1(y, &gSinY, &gCosY);
+    ComputeSinCos(y, &gSinY, &gCosY);
     float z = LaneZInGeneralRegister(eul);
-    CalculateSinCos__FfPfT1(z, &gSinZ, &gCosZ);
+    ComputeSinCos(z, &gSinZ, &gCosZ);
     float *ag = (float *)pmatResult;
     ag[4] = gSinX * gSinY * gCosZ - gCosX * gSinZ;
     ag[0] = gCosY * gCosZ;
@@ -467,7 +467,7 @@ INCLUDE_ASM(0X11C4F8);
 
 extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned);
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 /* inverts the count by count matrix source (rows of stride floats) into inverse by column operations with partial pivoting; 0 when it is
    singular. The pivot search indexes the row it runs along */
@@ -486,7 +486,7 @@ extern "C" int FInvertMatrix__FiPfT1(int stride, int count, float *source, float
     ALLOCREQ *pointer = &request;
     request.cb = count * stride * 4;
     pointer->cbAlign = 0x10;
-    work = (float *)PvAllocStackImpl__Fi(pointer);
+    work = (float *)AllocateBackMemory(pointer);
     CopyAb__FPvT0Ui(work, source, count * stride * 4);
     for (step = 0; step < count; step++) {
         for (column = 0; column < count; column++) {

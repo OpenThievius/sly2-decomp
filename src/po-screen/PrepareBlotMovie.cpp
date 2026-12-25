@@ -29,8 +29,8 @@ extern "C" {
 void BufferedFileStream_Destructor(STREAM *, int);
 void *BufferedStream_ConstructFromBuffer(STREAM *, int, void *, int);
 int BufferedFileStream_FOpenLocation(STREAM *, CFileLocation *);
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
-void SetBlotBlots(BLOT *, int);
+void *AllocateBackMemory(ALLOCREQ *);
+void SetBlotState(BLOT *, int);
 int ReadBufferedU16(STREAM *);
 int ReadBufferedU8(STREAM *);
 void EnableBufferedStreamUnpacking(STREAM *, int, int);
@@ -64,7 +64,7 @@ extern "C" void PrepareBlotMovie(BLOT *pblot)
     }
     for (node = B_003E106C; node != 0; node = node->pnext) {
         blot = node->pblot;
-        if (node->start >= latest && blot->blots != 0) SetBlotBlots(blot, 0);
+        if (node->start >= latest && blot->blots != 0) SetBlotState(blot, 0);
     }
     B_003E1C70.limit = latest;
     char frame[0x10];
@@ -75,7 +75,7 @@ extern "C" void PrepareBlotMovie(BLOT *pblot)
         ALLOCREQ *req = &request;
         request.cb = 0x10000;
         req->cbAlign = 0x40;
-        buffer = PvAllocStackImpl__Fi(req);
+        buffer = AllocateBackMemory(req);
     }
     STREAM stream;
     BufferedStream_ConstructFromBuffer(&stream, 0x10000, buffer, 0);

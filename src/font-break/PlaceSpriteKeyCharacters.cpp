@@ -4,9 +4,9 @@
 #include "lm.h"
 extern "C" void ClearSle(void *);
 extern "C" void CombineColorTransforms(RGBA *, RGBA *, RGBA *, RGBA *, RGBA *, RGBA *);
-extern "C" void func_00215730(MOVIECHAR *, SLOT *, void *, RGBA *, RGBA *);
-extern "C" void func_00215850(MOVIECHAR *, SLOT *, float, AFFINE2D *, RGBA *, RGBA *);
-extern "C" void func_002158C0(MOVIECHAR *, SLOT *);
+extern "C" void PlaceMovieCharacter(MOVIECHAR *, SLOT *, void *, RGBA *, RGBA *);
+extern "C" void UpdateMovieCharacter(MOVIECHAR *, SLOT *, float, AFFINE2D *, RGBA *, RGBA *);
+extern "C" void RemoveMovieCharacter(MOVIECHAR *, SLOT *);
 float GLimitLm(LM *, float);
 
 static inline float ItoF(int v) { return (float)v; }
@@ -145,22 +145,22 @@ extern "C" void PlaceSpriteKeyCharacters(float tKey, float dt, SPRITELABEL *labe
                 if (slot->pchar->idChar == idChar) {
                     RGBA add = outAdd;
                     RGBA mul = outMul;
-                    func_00215850(slot->pchar, slot, dt, &xf, &add, &mul);
+                    UpdateMovieCharacter(slot->pchar, slot, dt, &xf, &add, &mul);
                 } else {
-                    func_002158C0(slot->pchar, slot);
+                    RemoveMovieCharacter(slot->pchar, slot);
                     RGBA add = outAdd;
                     RGBA mul = outMul;
-                    func_00215730(&label->pblot->achar[idChar], slot, &xf, &add, &mul);
+                    PlaceMovieCharacter(&label->pblot->achar[idChar], slot, &xf, &add, &mul);
                 }
             } else {
                 RGBA add = outAdd;
                 RGBA mul = outMul;
-                func_00215730(&label->pblot->achar[idChar], slot, &xf, &add, &mul);
+                PlaceMovieCharacter(&label->pblot->achar[idChar], slot, &xf, &add, &mul);
             }
         } else {
             RGBA add = outAdd;
             RGBA mul = outMul;
-            func_00215850(slot->pchar, slot, dt, &xf, &add, &mul);
+            UpdateMovieCharacter(slot->pchar, slot, dt, &xf, &add, &mul);
         }
         slot->tUpdated = tKey;
         slot->xf = xf;

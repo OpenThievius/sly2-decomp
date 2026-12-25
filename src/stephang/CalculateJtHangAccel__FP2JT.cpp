@@ -18,8 +18,8 @@ struct FX {
 extern "C" QW PosLoWorld(LO *plo);
 extern "C" MATRIX3Q *PmatLoWorld(LO *plo);
 extern "C" QW VelocityXfAtPos(void *pxf, int, QW pos);
-extern "C" float SProjectVector__FP6VECTORT0(QW vec, QW dir, VECTORMEM *pvecAlong, VECTORMEM *pvecPerp);
-extern "C" float GSmoothA__FffffP4SMPAPf(float g, float dg, float gGoal, float dt, SMPA *psmpa, float *pdg);
+extern "C" float SplitVectorAlongAxis(QW vec, QW dir, VECTORMEM *pvecAlong, VECTORMEM *pvecPerp);
+extern "C" float ApproachValueClampingVelocity(float g, float dg, float gGoal, float dt, SMPA *psmpa, float *pdg);
 extern "C" MATRIX3Q LoadRotateMatrix(QW rotation);
 extern "C" void AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX(JT *pjt, SO *psoOther, VECTORMEM *ppos, VECTORMEM *pdv, FX *afx);
 
@@ -115,7 +115,7 @@ extern "C" void CalculateJtHangAccel__FP2JT(SLY *psly)
     vecToJt = dir;
     float sRope = NormalizeOrFallback(&dir, &dir, &g_2a2dc0);
     velRelative = VectorSub(psly->GetVelocityVec(), velPivot);
-    float svRope = SProjectVector__FP6VECTORT0(velRelative, dir, &velAlong, &velAcross);
+    float svRope = SplitVectorAlongAxis(velRelative, dir, &velAlong, &velAcross);
     axisSwing = UnitVectorOr(CrossProduct(dir, velAcross), g_2a2da0);
     float radOmega = Length(velAcross) / sRope;
     omega = VectorScaleX(axisSwing, ScaleFromFloat(radOmega));
@@ -139,7 +139,7 @@ extern "C" void CalculateJtHangAccel__FP2JT(SLY *psly)
     VECTORMEM omegaAlong;
     VECTORMEM omegaAcross;
     omegaNew = ScaleAddX(omega, alpha, ScaleFromFrame(&g_2dded0));
-    SProjectVector__FP6VECTORT0(omegaNew, matPivot.row[1], &omegaAlong, &omegaAcross);
+    SplitVectorAlongAxis(omegaNew, matPivot.row[1], &omegaAlong, &omegaAcross);
     omegaNew = BlendX(ScaleFromFloat(dampSwing * g_2dded0.dt + 1.0f), omegaAlong,
                       ScaleFromFloat(dampTwist * g_2dded0.dt + 1.0f), omegaAcross);
 
@@ -159,7 +159,7 @@ extern "C" void CalculateJtHangAccel__FP2JT(SLY *psly)
     }
 
     float svRopeNew;
-    float sRopeNew = GSmoothA__FffffP4SMPAPf(sRope, svRope, D_002BF544 - *(float *)((char *)psly->ploJtcs + 0x134), g_2dded0.dt,
+    float sRopeNew = ApproachValueClampingVelocity(sRope, svRope, D_002BF544 - *(float *)((char *)psly->ploJtcs + 0x134), g_2dded0.dt,
                                              &D_002BF530, &svRopeNew);
     float sRopeShort = sRope < D_002BF544 ? sRope : D_002BF544;
     float sRopeLong = sRopeNew > D_002BF540 ? sRopeNew : D_002BF540;

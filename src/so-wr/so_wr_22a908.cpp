@@ -41,7 +41,7 @@ struct BEACON : SO {
     /* 0x170 */ ALO *beam;
     /* 0x174 */ ALO *base;
     u8 unknown_0x178[0x8];
-    /* 0x180 */ f32 height; /* how far above the target the beam ends (func_0022A220) */
+    /* 0x180 */ f32 height; /* how far above the target the beam ends (UpdateBeaconHeight) */
     /* 0x184 */ s32 gadget; /* -1 for none */
     /* 0x188 */ JOB *job;
 };
@@ -52,13 +52,13 @@ extern "C" int FGadgetAcquired(int);
 
 extern "C" int FEndTaskComplete(JOB *);
 
-extern "C" void func_0022A220(BEACON *);
+extern "C" void UpdateBeaconHeight(BEACON *);
 
 extern "C" QW PosLoWorld(LO *);
 
 extern "C" MATRIX3Q *PmatLoWorld(LO *);
 
-extern "C" void ClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
+extern "C" void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 
 extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 
@@ -127,7 +127,7 @@ static inline void ScaleMatrix3(MATRIX3Q *pmatOut, const MATRIX3Q *pmat, QW quad
 }
 
 // Draws the beacon unless its kind hides it: its parts scaled by the camera's distance, fading in, then its text.
-extern "C" void func_0022A908(BEACON *beacon)
+extern "C" void DrawBeacon(BEACON *beacon)
 {
     func_001F3C70(beacon);
     float fadeTime = Max(B_003DD490.field_0x4750 + D_002C4494, B_003DD490.tL3 + D_002C4498);
@@ -150,12 +150,12 @@ extern "C" void func_0022A908(BEACON *beacon)
         break;
     }
     if (glow != 0.0f) {
-        func_0022A220(beacon);
+        UpdateBeaconHeight(beacon);
         QW cameraPosition = B_002DDF40.mat.row[3];
         QW pos = PosLoWorld(beacon->target);
         QW topPosition = ScaleAddX(pos, g_2a2dc0, VectorHolderFromMemory(beacon->height).m_q);
         float distance;
-        ClosestPointOnSegment(cameraPosition, pos, topPosition, 0, 0, &distance);
+        FindClosestPointOnSegment(cameraPosition, pos, topPosition, 0, 0, &distance);
         float scale = GLimitLm(&D_002C44D0, EvaluateClq(&D_002C44C0, distance));
         QW headPosition = ScaleAddX(topPosition, g_2a2dc0, VectorHolderFromFloat(scale * D_002C44D8).m_q);
         MATRIX4 mat;

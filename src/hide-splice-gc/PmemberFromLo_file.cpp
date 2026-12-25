@@ -11,7 +11,7 @@ extern "C" float GRandInRange(float, float);
 
 extern "C" QW ConvertAloPos(ATTACHZONE *, int, QW);
 
-extern "C" QW SetVectorCylind__FP6VECTORfff(float, float, float);
+extern "C" QW ComputePolarOffset(float, float, float);
 
 extern float g_2be90c;
 
@@ -22,7 +22,7 @@ extern "C" void AttachZone_GetRandomPos(ATTACHZONE *zone, QW *pos, QW *normal)
     float angle = GRandInRange(-3.1415927f, 3.1415927f);
     float radius = GRandInRange(0.0f, g_2be90c);
     QW center = ConvertAloPos(zone, 0, zone->field_0x110);
-    QW offset = SetVectorCylind__FP6VECTORfff(angle, radius, 0.0f);
+    QW offset = ComputePolarOffset(angle, radius, 0.0f);
     *pos = VectorAdd(center, offset);
     *normal = g_2a2dc0;
 }

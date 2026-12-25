@@ -42,8 +42,8 @@ extern "C" {
 void SetJmpBodyState(JMPSTATE *pjmp, int jmpbs, void *param);
 QW GetJmpLaunchVelocity(JMPSTATE *pjmp, int kind);
 void SetStepGravityRatio__FP4STEPf(STEP *pstep, float ratio);
-QW SetVectorCylind__FP6VECTORfff(float rad, float sXY, float sZ);
-void DecomposeCylind(QW vec, float *prad, float *psXY, float *psZ);
+QW ComputePolarOffset(float rad, float sXY, float sZ);
+void ConvertOffsetToCylindrical(QW vec, float *prad, float *psXY, float *psZ);
 void func_00140C88(JT *pjt, int n);
 int FIsBasicDerivedFrom(void *pv, int cid);
 QW PosLoWorld(void *plo);
@@ -103,7 +103,7 @@ extern "C" void SetJmpState(JMPSTATE *pjmp, int kind, int param, void *pvBody)
         JT *pjt = pjmp->pjt;
         if (pjt->pjoy->uStick < 0.2f) {
             pjmp->field_0x40 = 3;
-            QW cylinder = SetVectorCylind__FP6VECTORfff(pjt->radHeading, D_FLT_002BF754, 0.0f);
+            QW cylinder = ComputePolarOffset(pjt->radHeading, D_FLT_002BF754, 0.0f);
             pjmp->pjt->Slot35(VectorAdd(vel, cylinder));
         }
         SetJmpBodyState(pjmp, 0, pvBody);
@@ -144,7 +144,7 @@ extern "C" void SetJmpState(JMPSTATE *pjmp, int kind, int param, void *pvBody)
         pjmp->field_0x34 = 1.0f;
         pjmp->field_0x38 = 1.0f;
         pjmp->field_0x28 = 1;
-        DecomposeCylind(vel, &pjmp->field_0xB0, &pjmp->field_0xB8, 0);
+        ConvertOffsetToCylindrical(vel, &pjmp->field_0xB0, &pjmp->field_0xB8, 0);
         pjmp->field_0xB4 = 1.0f;
         break;
     case 6: {
@@ -166,7 +166,7 @@ extern "C" void SetJmpState(JMPSTATE *pjmp, int kind, int param, void *pvBody)
         JT *pjt = pjmp->pjt;
         if (pjt->pjoy->uStick < 0.2f) {
             pjmp->field_0x40 = 3;
-            QW cylinder = SetVectorCylind__FP6VECTORfff(pjt->pjoy->radStick, D_FLT_002BF730 * D_FLT_002BF760, 0.0f);
+            QW cylinder = ComputePolarOffset(pjt->pjoy->radStick, D_FLT_002BF730 * D_FLT_002BF760, 0.0f);
             pjmp->pjt->Slot35(VectorAdd(vel, cylinder));
         }
         break;

@@ -13,7 +13,7 @@ struct CRef {
 struct CPair { int cref; int pad4; CRef ref; CPair *next; };
 struct CFrame;
 CRef RefOpEqual(int, CRef *, CFrame *);
-extern "C" CRef *CRef_CopyConstruct(CRef *, CRef *);
+extern "C" CRef *CopyScriptValue(CRef *, CRef *);
 extern "C" void CRef_Destruct(CRef *);
 extern "C" CRef *RefOpIsMember(CRef *pret, int carg, CRef *aref, CFrame *pframe)
 {
@@ -40,7 +40,7 @@ extern "C" CRef *RefOpIsMember(CRef *pret, int carg, CRef *aref, CFrame *pframe)
             ppair = ppair->next;
         } while (ppair);
     }
-    CRef_CopyConstruct(pret, pfound);
+    CopyScriptValue(pret, pfound);
     CRef_Destruct(pfound);
     CRef *pelement = arefPair + 2;
     while (arefPair != pelement) {

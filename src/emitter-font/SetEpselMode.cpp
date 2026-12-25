@@ -5,8 +5,8 @@
 extern char B_002E65E0;
 extern "C" void TryAutosave(char *, int);
 extern "C" void SetEpselHint(EPSEL *, int);
-extern "C" void SetTimerTimers__FP5TIMER6TIMERS(EPSEL *, int);
-extern "C" void SetBlotBlots(EPSEL *, int);
+extern "C" void SetWantedBlotState(EPSEL *, int);
+extern "C" void SetBlotState(EPSEL *, int);
 extern "C" int LabelFromEpselMode(EPSEL *);
 extern "C" void SetEpselMode(EPSEL *pepsel, int mode, int sub)
 {
@@ -35,8 +35,8 @@ extern "C" void SetEpselMode(EPSEL *pepsel, int mode, int sub)
     pepsel->labelAppear = -1;
     pepsel->labelVisible = -1;
     pepsel->labelDisappear = -1;
-    SetTimerTimers__FP5TIMER6TIMERS(pepsel, 1);
-    SetBlotBlots(pepsel, 1);
+    SetWantedBlotState(pepsel, 1);
+    SetBlotState(pepsel, 1);
     pepsel->mode = mode;
     pepsel->sub = sub;
     pepsel->tMode = *(float *)&g_2dded0.tReal;

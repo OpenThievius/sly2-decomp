@@ -68,7 +68,7 @@ struct ACTSEG {
     /* 0x1C */ SEGNODE *pnode;
 };
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void *PvAllocAct(int);
 
@@ -85,7 +85,7 @@ static inline void *PvAllocSwClear(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocSwClearImpl__Fi(&req);
+    return AllocateZeroedFrontMemory(&req);
 }
 
 extern "C" void func_0021C888(SO *pso, BufferedStream *pbis)
@@ -158,7 +158,7 @@ extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 
 extern "C" QW VelocityXfAtPos(XF *pxf, void *, QW pos);
 
-extern "C" float RadBetweenVectors__FP6VECTORN20(QW first, QW second, QW *pnormal);
+extern "C" float ComputeAngleBetweenVectors(QW first, QW second, QW *pnormal);
 
 extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 
@@ -230,7 +230,7 @@ extern "C" void UpdateXfSegNode(SO *pso, SEGNODE *pnode)
                 QW vel = pnodeCur->vel;
                 QW dir = VectorSub(pos, posPrev);
                 QW dvel = VectorSub(vel, velPrev);
-                float rad = RadBetweenVectors__FP6VECTORN20(dir, dirPrev, &normal.q);
+                float rad = ComputeAngleBetweenVectors(dir, dirPrev, &normal.q);
                 if (pchain->radLimit < rad) {
                     mat = LoadRotateMatrixRad(normal.q, rad - pchain->radLimit);
                     dir = TransformVector(dir, mat.row[0], mat.row[1], mat.row[2]);

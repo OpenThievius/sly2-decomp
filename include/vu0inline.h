@@ -63,7 +63,7 @@ static inline QW ScaleByReciprocalX(QW v, QW divisor)
 }
 
 /* vmulx.xyzw: every lane of `v` times lane x of `s` (s from VectorFromFloat or QuadFromFloat for a float). The scale is the first
-   input operand, as GCC then allocates retail's registers (RefOpDiv) */
+   input operand, as GCC then allocates retail's registers (DivideScriptValues) */
 static inline QW VectorScaleX(QW v, QW s)
 {
     QW scaled;
@@ -176,7 +176,7 @@ static inline QW ScaleAddTwoX(QW a, QW b, QW sb, QW c, QW sc)
 }
 
 /* qmtc2.ni: a float's bits into lane x of a VU0 register; GCC moves the float to a general register itself (mfc1) first
-   (RefOpDiv, UpdateWipe) */
+   (DivideScriptValues, UpdateWipe) */
 static inline QW VectorFromFloat(float value)
 {
     QW quad;
@@ -289,7 +289,7 @@ static inline QW VectorMiniXyz(QW first, QW second)
 
 /* the three rows of a 3x3 matrix each dotted with `v`, in lanes xyz (row0 . v, row1 . v, row2 . v): a matrix applied transposed. vmul x3, vmaxw for a
    vector of ones, then vadday/vmaddz, vaddax/vmaddz and vaddax/vmaddy through ACC. The products are early-clobber (retail keeps them in
-   registers apart from the rows). Retail has the block in func_001B5990 and 13 more functions (CalculateTnCrv, UpdateJtBalance, UpdateTankFov, ...) */
+   registers apart from the rows). Retail has the block in func_001B5990 and 13 more functions (ComputeCameraZoneRailCoordinates, UpdateJtBalance, UpdateTankFov, ...) */
 static inline QW RowDots(QW row0, QW row1, QW row2, QW v)
 {
     QW result, ones, product0, product1, product2;
@@ -472,7 +472,7 @@ static inline u32 DotProductWord(QW first, QW second)
     return word;
 }
 
-/* vmove.xyzw: a VU0 register copy. A plain `QW b = a;` is folded away; retail keeps the copy in 29 functions (ClosestPointOnLine) */
+/* vmove.xyzw: a VU0 register copy. A plain `QW b = a;` is folded away; retail keeps the copy in 29 functions (FindClosestPointOnLine) */
 static inline QW VectorCopy(QW v)
 {
     QW copy;

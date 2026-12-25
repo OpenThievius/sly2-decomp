@@ -21,8 +21,8 @@ void AddLookat(void *);
 void RemoveLookat(void *);
 QW PosLoWorld(void *);
 QW ConvertAloPos(void *, JT *, QW);
-void CalculateVectorPanTilt__FP6VECTORPfT1(QW, float *, float *);
-float RadLimitLm(LM *, float);
+void GetVectorAngles(QW, float *, float *);
+float ClampAngleToRange(LM *, float);
 MATRIX3Q LoadRotateMatrixPanTilt(float, float);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
 MATRIX3Q ConvertXfMat(XF *, XF *, const MATRIX3Q *);
@@ -122,9 +122,9 @@ extern "C" void UpdateJtLookRig(JT *pjt)
         }
         AddLookat(pjt->plookat);
         QW pos = ConvertAloPos(0, pjt, PosLoWorld(pjt->ploLook));
-        CalculateVectorPanTilt__FP6VECTORPfT1(pos, &radPan, &radTilt);
-        radPan = RadLimitLm(&pjt->lmPan, radPan);
-        radTilt = RadLimitLm(&pjt->lmTilt, radTilt);
+        GetVectorAngles(pos, &radPan, &radTilt);
+        radPan = ClampAngleToRange(&pjt->lmPan, radPan);
+        radTilt = ClampAngleToRange(&pjt->lmTilt, radTilt);
         float panMax = pjt->lmPan.gMax;
         float panMin = pjt->lmPan.gMin;
         float u;

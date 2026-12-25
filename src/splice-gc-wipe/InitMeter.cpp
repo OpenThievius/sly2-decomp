@@ -18,7 +18,7 @@ PO *PpoSwFocusBase(SW *);
 int FIsBasicDerivedFrom(void *, int);
 int GetJtPower(JT *);
 void SeekBlotLabel(float, BLOT *, int);
-void func_00213B00(BLOT *, int);
+void PlayBlotSpriteLabel(BLOT *, int);
 void InitMeter(METER *meter)
 {
     BLOT *blot = PloFindSwObject_thunk(&B_003DD490, 0x405, 0x36B, 0);
@@ -46,8 +46,8 @@ void InitMeter(METER *meter)
         BLOT *target = meter->blot;
         if (target != 0) {
             target->Select(meter->ids[0]);
-            func_00213B00(meter->blot, 0x34F);
-            func_00213B00(meter->blot, 0x350);
+            PlayBlotSpriteLabel(meter->blot, 0x34F);
+            PlayBlotSpriteLabel(meter->blot, 0x350);
             SeekBlotLabel(1.0f - meter->fill, meter->blot, 0x34F);
             SeekBlotLabel(1.0f - meter->power, meter->blot, 0x350);
         }

@@ -5,7 +5,7 @@ struct LEVELROW { u8 ab[64]; };
 struct LEVELLIST { s32 c; s16 *as; };
 extern "C" {
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void ReadBufferedBlock64(BufferedStream *, void *);
 extern s32 B_003E1C38;
 extern s32 B_003E1C3C;
@@ -32,7 +32,7 @@ extern "C" void LoadLevelTableFromBrx(void *unused, BufferedStream *pbis)
     B_003E1C4C = (LEVELLIST *)PvAllocSw(&req, B_003E1C38 * 8, 0x10);
     req.cb = 0x240;
     req.cbAlign = 0x10;
-    B_003E1C50 = (LEVELROW *)PvAllocSwClearImpl__Fi(&req);
+    B_003E1C50 = (LEVELROW *)AllocateZeroedFrontMemory(&req);
     for (int i = 0; i < B_003E1C38; i++) {
         ReadBufferedBlock64(pbis, &B_003E1C40[i]);
         B_003E1C44[i] = pbis->ReadU8();

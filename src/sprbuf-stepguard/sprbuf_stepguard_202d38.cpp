@@ -44,9 +44,9 @@ extern "C" int FActiveCplcy(void *);
 
 extern "C" int FButtonPressedWithin(JOY *, int, float);
 
-extern "C" void func_00213928(BLOT *, int);
+extern "C" void StopBlotSpriteLabel(BLOT *, int);
 
-extern "C" void func_00213B00(BLOT *, int);
+extern "C" void PlayBlotSpriteLabel(BLOT *, int);
 
 extern "C" int FBlotLabelPlaying(BLOT *, int);
 
@@ -80,7 +80,7 @@ void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinoc)
         StopBinoc((BINOC *)pbinoc->pplo);
     }
     if (pbinoc->tLabel + 5.0f < g_2dded0.t)
-        func_00213928(pbinoc->pblotA, 0x35B);
+        StopBlotSpriteLabel(pbinoc->pblotA, 0x35B);
     if (pbinoc->state < 8) {
         if (pbinoc->state >= 2) {
             PickReconTarget(pbinoc);
@@ -195,7 +195,7 @@ void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinoc)
             fSet = 1;
         }
         if (fSet) {
-            func_00213B00(pbinoc->pblotA, 0x35B);
+            PlayBlotSpriteLabel(pbinoc->pblotA, 0x35B);
             pbinoc->tLabel = g_2dded0.t;
         }
         break;

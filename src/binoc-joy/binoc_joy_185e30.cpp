@@ -75,7 +75,7 @@ extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW vecY, QW ve
 
 extern "C" void SmoothMatrix(MATRIX3Q *pmat, MATRIX3Q *pmatGoal, SMP *psmp, MATRIX3Q *pmatOut, QW *pangular, float dt);
 
-extern "C" QW PosSmooth(QW pos, QW posGoal, SMP *psmp, QW *pvelocity, float dt);
+extern "C" QW ApproachPointWithRamp(QW pos, QW posGoal, SMP *psmp, QW *pvelocity, float dt);
 
 extern "C" void func_001856B8(LO *pspire, PLANELIST *plist);
 
@@ -181,7 +181,7 @@ extern "C" void UpdateJtSurfaceWalk(SLY *psly)
     SmoothMatrix(PmatLoWorld(psly), &psly->matHeading, &D_002BE920, 0, &angular.q, g_2dded0.dt * 0.5f);
     psly->Slot36(angular.q);
     WALKVECTOR velocity;
-    PosSmooth(posSly, posGoal, &D_002BE930, &velocity.q, g_2dded0.dt * 0.5f);
+    ApproachPointWithRamp(posSly, posGoal, &D_002BE930, &velocity.q, g_2dded0.dt * 0.5f);
     PLANELIST planes;
     VECTOR aposCheck[3];
     for (ipos = 0; ipos < 3; ipos++)

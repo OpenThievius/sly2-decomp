@@ -74,7 +74,7 @@ struct CNODE {
 #define CNODE_NEXT_OFFSET ((int)__builtin_offsetof(CNODE, pcnodeNext))
 #endif
 
-extern "C" void *PvAllocSwClearImpl__Fi_1C99D8(ALLOCREQ *preq);
+extern "C" void *AllocateZeroedFrontMemory_1C99D8(ALLOCREQ *preq);
 
 extern "C" void InitSl(SL *psl, int ibSle);
 
@@ -91,7 +91,7 @@ extern "C" char B_003DD490[];
 // fresh pointer for the clone ids ($s2, $s3). That second pointer is the
 // strength-reduced giv of acloneid[index]: reading the id as *acloneid++
 // reuses $s2 and drops the copy. The allocator takes only the request
-// (PvAllocSwClearImpl__Fi, one argument in its own callers in src/).
+// (AllocateZeroedFrontMemory, one argument in its own callers in src/).
 CNODE *PcnodeFindOrAddClonePath(CNODE *pcnodeParent, int count, const int *acloneid)
 {
     CNODE *pcnode;
@@ -111,7 +111,7 @@ again:
     ALLOCREQ req;
     req.cb = count * sizeof(CNODE);
     req.cbAlign = 0x10;
-    CNODE *acnode = (CNODE *)PvAllocSwClearImpl__Fi_1C99D8(&req);
+    CNODE *acnode = (CNODE *)AllocateZeroedFrontMemory_1C99D8(&req);
     CNODE *pcnodeLast = pcnodeParent;
     for (int index = 0; index < count; index++) {
         pcnode = &acnode[index];
@@ -157,7 +157,7 @@ extern "C" void InvalidateXfmMatWorld(XFM *);
 
 extern "C" void SetLoGrfzon(LO *, unsigned);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
@@ -171,9 +171,9 @@ extern "C" int FIsBasicDerivedFrom(void *, int);
 
 extern "C" void LoadOptionsFromBrx__FPvP14BufferedStream(void *, void *);
 
-extern "C" void InitStackImpl__Fv(void);
+extern "C" void PushBackMemoryMark(void);
 
-extern "C" void FreeStackImpl__Fv(void);
+extern "C" void PopBackMemoryMark(void);
 
 extern "C" PLOARRAY *InitPloarray(PLOARRAY *);
 
@@ -194,7 +194,7 @@ static inline void *PvAllocSwClear_1C9B08(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocSwClearImpl__Fi(&req);
+    return AllocateZeroedFrontMemory(&req);
 }
 
 static inline void *PvAllocSw_1C9B08(int cb)
@@ -259,7 +259,7 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
             psink->Append(1, (LO **)&plo);
     } else {
     if (!psink)
-        InitStackImpl__Fv();
+        PushBackMemoryMark();
     PLOARRAY ploarrayClone;
     PLOARRAY ploarrayLoaded;
     InitPloarray(&ploarrayClone);
@@ -311,7 +311,7 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
             SetLoGrfzon(plo, grfzon);
     }
     if (!psink) {
-        FreeStackImpl__Fv();
+        PopBackMemoryMark();
     } else {
         psink->Append(ploarrayClone.cplo, ploarrayClone.aplo);
         psink->Append(ploarrayLoaded.cplo, ploarrayLoaded.aplo);
@@ -402,7 +402,7 @@ void InstantiateClone(SW *sw, int iset, LO *parent, void *pxf, int oid, void *pm
 
 extern "C" unsigned MakeCloneId_1CA500(int, int);
 
-extern "C" void *PvAllocSwClearImpl__Fi_1CA500(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory_1CA500(ALLOCREQ *);
 
 extern "C" QW PosLoWorld(LO *);
 
@@ -443,7 +443,7 @@ extern "C" void InitCloneSets(SW *sw) {
             ALLOCREQ request;
             request.cb = set->cpalo << 6;
             request.cbAlign = 0x10;
-            set->amat = (CLONEMAT *)PvAllocSwClearImpl__Fi_1CA500(&request);
+            set->amat = (CLONEMAT *)AllocateZeroedFrontMemory_1CA500(&request);
             index = 0;
             while (index < set->cpalo) {
                 CLONEMAT *mat = &set->amat[index];
@@ -458,7 +458,7 @@ extern "C" void InitCloneSets(SW *sw) {
             }
             request.cb = (set->cclone - set->icloneFree) * 0x50;
             request.cbAlign = 0x10;
-            set->axf = (CLONELEASE *)PvAllocSwClearImpl__Fi_1CA500(&request);
+            set->axf = (CLONELEASE *)AllocateZeroedFrontMemory_1CA500(&request);
             for (iclone = set->icloneFree; iclone < set->cclone; iclone++)
                 SetIdentity_1CA500(set->axf[iclone - set->icloneFree].mat);
         }

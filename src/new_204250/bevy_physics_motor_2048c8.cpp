@@ -5,7 +5,7 @@
 #include "ps2inline.h"
 #include "geom.h"
 #include "step.h"
-extern "C" void ClosestPointOnSegment(QW pos, QW posA, QW posB, VECTOR *pposClosest, float *pu, float *pdist);
+extern "C" void FindClosestPointOnSegment(QW pos, QW posA, QW posB, VECTOR *pposClosest, float *pu, float *pdist);
 long bevy_physics_motor_2048c8(STEP *pstep, QW pos, GEOM *pgeom, GEOMSURF *psurfStart)
 {
     struct Locals { GEOMSURF *apsurf[0x20]; VECTOR posClosest; float dist; } l;
@@ -19,7 +19,7 @@ long bevy_physics_motor_2048c8(STEP *pstep, QW pos, GEOM *pgeom, GEOMSURF *psurf
         for (int ilist = 0; ilist < 2; ilist++) {
             GEOMEDGE *pedge = ilist == 0 ? psurf->apedgeFirst[0] : psurf->apedgeFirst[1];
             while (pedge) {
-                ClosestPointOnSegment(pos, pgeom->shapeWorld.apos[pedge->aipos[0]], pgeom->shapeWorld.apos[pedge->aipos[1]], &l.posClosest, 0, &l.dist);
+                FindClosestPointOnSegment(pos, pgeom->shapeWorld.apos[pedge->aipos[0]], pgeom->shapeWorld.apos[pedge->aipos[1]], &l.posClosest, 0, &l.dist);
                 if (reachScaled < l.dist || LaneZInGeneralRegister(pos) + reach < l.posClosest.z) {
                 } else {
                     GEOMSURF *psurfOther = &pgeom->shapeWorld.asurf[pedge->aisurf[1 - ilist]];

@@ -99,7 +99,7 @@ extern "C" QW DecomposeRotateMatrixEuler(MATRIX3Q *);
 
 extern "C" void func_0012D108(void *, QW);
 
-extern "C" QW PosSmooth(QW, QW, void *, int, float);
+extern "C" QW ApproachPointWithRamp(QW, QW, void *, int, float);
 
 static inline void MultiplyRotation(MATRIX3Q *out, const MATRIX3Q &rotation, const MATRIX3Q &basis)
 {
@@ -124,7 +124,7 @@ extern "C" void UpdateJtHangPose(SLY *sly)
     MultiplyRotation(&product, rotation, basis);
     pose = product;
     func_0012D108(sly->field_0x1A00, DecomposeRotateMatrixEuler(&pose));
-    sly->posHangOffset = PosSmooth(sly->posHangOffset, g_2a2dd0, D_002BF598, 0, g_2dded0.dt);
+    sly->posHangOffset = ApproachPointWithRamp(sly->posHangOffset, g_2a2dd0, D_002BF598, 0, g_2dded0.dt);
 }
 
 extern "C" {

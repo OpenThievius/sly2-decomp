@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void func_00213B00(BASIC *, int);
+extern "C" void PlayBlotSpriteLabel(BASIC *, int);
 
 CRef RefCallStartBlotLabel(BASIC *object, int count, CRef *args)
 {
@@ -11,6 +11,6 @@ CRef RefCallStartBlotLabel(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &value);
     CRef refResult;
     refResult.SetTag(TAGK_Void);
-    func_00213B00(object, value);
+    PlayBlotSpriteLabel(object, value);
     return refResult;
 }

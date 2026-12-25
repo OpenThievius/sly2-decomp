@@ -2,7 +2,7 @@
 #include "alloc.h"
 #include "shd.h"
 #include "shdframes.h"
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" s64 func_001EA6C8(TEX *, int, int);
 
 void func_001EB678(SHD *pshd, SHDFRAMES *pframes)
@@ -17,7 +17,7 @@ void func_001EB678(SHD *pshd, SHDFRAMES *pframes)
     allocreq.cb = cframe * 8;
     allocreq.cbAlign = 0x10;
     pframes->cframe = cframe;
-    pframes->aframe = (s64 *)PvAllocSwClearImpl__Fi(&allocreq);
+    pframes->aframe = (s64 *)AllocateZeroedFrontMemory(&allocreq);
     for (int iframe = 0; iframe < pframes->cframe; iframe++)
     {
         s64 *slot = (s64 *)(iframe * 8 + (sptr)pframes->aframe);

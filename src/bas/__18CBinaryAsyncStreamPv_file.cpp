@@ -21,7 +21,7 @@ enum StreamMode {
 
 /* the buffered stream of the movie and sound files, one layout for every function of this file (each used to keep its own view).
    Readers of the fields: the constructor (bufferSize, buffer, zeroes the rest), FOpenSector, StartSpooling, FSpoolingComplete,
-   FinishSpooling, Skip, Close; CMpeg_CbDemuxed (src/mpeg/Finish_file.cpp) reads availableBytes, availableData, consumedBytes and
+   FinishSpooling, Skip, Close; FeedMovieDecoder (src/mpeg/Finish_file.cpp) reads availableBytes, availableData, consumedBytes and
    remainingBytes under other names, func_001449C8 (src/new_13f888) reads remainingBytes. */
 struct CBinaryAsyncStream {
     /* 0x00 */ int mode;                /* StreamMode */
@@ -63,7 +63,7 @@ void Close__18CBinaryAsyncStream(void *);
 void __builtin_delete(void *);
 
 // The destructor.
-void func_001325B8(void *stream, s32 destructorFlags) {
+void DestroyStreamReader(void *stream, s32 destructorFlags) {
     Close__18CBinaryAsyncStream(stream);
     if (destructorFlags & DESTRUCTOR_DELETES) {
         __builtin_delete(stream);
@@ -74,7 +74,7 @@ void func_001325B8(void *stream, s32 destructorFlags) {
 /* where a file is on the disc */
 struct LOCATION { unsigned int sector; unsigned int byteCount; int kind; };
 
-extern "C" int CBinaryAsyncStream_FOpenLocation(CBinaryAsyncStream *stream, LOCATION *location)
+extern "C" int OpenSectorStreamRange(CBinaryAsyncStream *stream, LOCATION *location)
 {
     int opened = 0;
     if (location->kind == FILE_LOCATION_SECTORS)
@@ -218,7 +218,7 @@ void FinishSpooling__18CBinaryAsyncStream_132930(s32 *);
 s32 StartSpooling__18CBinaryAsyncStream_132930(s32 *);
 
 // Keeps the stream reading ahead. The stream's first word is its mode.
-void Spool__18CBinaryAsyncStream(s32 *stream) {
+void PumpStreamReader(s32 *stream) {
     s32 mode = *stream;
 
     switch (mode) {
@@ -234,7 +234,7 @@ void Spool__18CBinaryAsyncStream(s32 *stream) {
 }
 
 // Counts bytes the consumer has taken.
-void Skip__18CBinaryAsyncStreami(CBinaryAsyncStream *stream, s32 count) {
+void ConsumeStreamBytes(CBinaryAsyncStream *stream, s32 count) {
     stream->consumedBytes = stream->consumedBytes + count;
 }
 

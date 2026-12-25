@@ -8,7 +8,7 @@ extern "C" {
 RIDER *Swarm_PriderNearest(SWARM *, QW);
 float GRandInRange(float, float);
 void Swarm_SetRiderState(SWARM *, RIDER *, int);
-void ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff(void *, unsigned, void *, QW, QW, float, float);
+void SendTwoVectorMessage(void *, unsigned, void *, QW, QW, float, float);
 extern QW g_2a2dc0;
 extern QW g_2a2dd0;
 extern float D_FLT_002BE8A8;
@@ -30,7 +30,7 @@ extern "C" int Swarm_FTakeHit(SWARM *pswarm, MSG *pmsg)
         Swarm_SetRiderState(pswarm, prider, 1);
     } else {
         if (pswarm->pexpl)
-            ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff(pswarm->pexpl, 4, 0, g_2a2dd0, prider->pos, 0.0f, 0.0f);
+            SendTwoVectorMessage(pswarm->pexpl, 4, 0, g_2a2dd0, prider->pos, 0.0f, 0.0f);
         Swarm_SetRiderState(pswarm, prider, 2);
     }
     return 1;

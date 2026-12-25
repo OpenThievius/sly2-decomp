@@ -26,7 +26,7 @@ float GLimitLm__FP2LMf(void *, float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(Rows *, QW);
 void PauseAmb(AMB *);
-QW PosSmooth(QW, QW, SMP *, float *, float);
+QW ApproachPointWithRamp(QW, QW, SMP *, float *, float);
 float RadSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void SetAmbPitch(AMB *, float);
 void SetAmbVolume(AMB *, float);
@@ -82,7 +82,7 @@ void bevy_classes_k30_cam_update(K30CAM *self) {
             if (amb->cPause <= 0) PauseAmb(amb);
         }
         if (self->active != 0) {
-            self->previousPosition = PosSmooth(self->previousPosition, self->currentPosition, &D_002BD9C8, 0, g_2dded0[1]);
+            self->previousPosition = ApproachPointWithRamp(self->previousPosition, self->currentPosition, &D_002BD9C8, 0, g_2dded0[1]);
             LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&tmp, self->previousTarget);
             prev = tmp;
             LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&tmp, self->currentTarget);
@@ -106,10 +106,10 @@ void bevy_classes_k30_cam_update(K30CAM *self) {
             SetCmFov(&B_002DDF40, (1.0f - inverse) * self->fovMin + inverse * self->fovMax);
             QW old30 = self->target;
             QW goal30 = bevy_classes_k30_cam_1507f8(self);
-            self->target = PosSmooth(old30, goal30, &D_002BD9F8, 0, g_2dded0[1]);
+            self->target = ApproachPointWithRamp(old30, goal30, &D_002BD9F8, 0, g_2dded0[1]);
             QW old20 = self->position;
             QW goal20 = bevy_classes_k30_cam_150780(self);
-            QW look = PosSmooth(old20, goal20, &D_002BD9F8, 0, g_2dded0[1]);
+            QW look = ApproachPointWithRamp(old20, goal20, &D_002BD9F8, 0, g_2dded0[1]);
             self->position = look;
             SetCmLookAt(&B_002DDF40, 0.0f, 0.0f, self->target, look);
         }

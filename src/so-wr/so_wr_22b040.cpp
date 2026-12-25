@@ -90,7 +90,7 @@ extern "C" int FBlotLabelPlaying(BLOT *, int);
 extern "C" void SetWipeWipes_22B198(SCREENWIPE *, int);
 
 // Moves the wipe on once its blot has stopped playing: covering to covered, uncovering to idle.
-void bevy_gfx_screen_22b198(SCREENWIPE *wipe)
+void UpdateScreenWipe(SCREENWIPE *wipe)
 {
     int state = wipe->state;
     switch (state) {

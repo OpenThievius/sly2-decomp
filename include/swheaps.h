@@ -5,7 +5,7 @@
    shared type. The MIPS value of every sizeof and offsetof below equals the constant (measured with the build's compiler, 2026-12-01;
    the node headers' own size checks hold most of them). A type's gaps (u8 unknown_...) stay retail-sized on a host: a size here is as
    right as the type's header. The heaps and lists Sw_Construct still writes as numbers have no shared type that covers their node.
-   Node types: ROOT (sw.h), TIMEDCALL (timedcall.h), RIPSUB (rip.h: the subscriber slot SubscribeLoObject and SubscribeRipObject share),
+   Node types: ROOT (sw.h), TIMEDCALL (timedcall.h), RIPSUB (rip.h: the subscriber slot SubscribeLoObject and AddEffectListener share),
    OXA and OX (oxa.h), XP (xp.h), ASEGA and PARTLINK (asega.h), ACT1 to ACTVAL (act.h), SMA (sma.h), HITFX (hitfx.h), RIPG and RIP
    (rip.h), BLIPG and BLIP (blip.h), XA (xa.h), WKR (wkr.h), SHDFRAMES (shdframes.h), SAA (saa.h), HBSK (hbsk.h), LO and SCOPE (lo.h). C++ only. */
 #ifndef SLY2_SWHEAPS_H
@@ -87,7 +87,7 @@
 /* SW::slotheapTimedcall and the SL at ptimedcallFirst */
 #define TIMEDCALL_SIZE SWHEAPS_SIZE(struct TIMEDCALL)
 #define TIMEDCALL_NEXT_OFFSET SWHEAPS_OFFSET(struct TIMEDCALL, pnext)
-/* SW::slotheapSubscriber: SubscribeLoObject (object 0, count 4, next 8) and SubscribeRipObject fill the same slot */
+/* SW::slotheapSubscriber: SubscribeLoObject (object 0, count 4, next 8) and AddEffectListener fill the same slot */
 #define SUBSCRIBER_SIZE SWHEAPS_SIZE(struct RIPSUB)
 /* SW::slotheapOxa, slotheapOx and the four OXA lists */
 #define OXA_SIZE SWHEAPS_SIZE(struct OXA)
@@ -115,7 +115,7 @@
 /* SW::slotheapHitfx and dlHitfx (the DLE at 0x58 is declared as its next pointer; its prev word is the tail of the slot) */
 #define HITFX_SIZE SWHEAPS_SIZE(struct HITFX)
 #define HITFX_NEXT_OFFSET SWHEAPS_OFFSET(struct HITFX, pnext)
-/* SW::slotheapRipg, slotheapRip (RIP_SIZE: the fallback when func_001CF5C8 returns 0), slotheapBlipg, slotheapBlip */
+/* SW::slotheapRipg, slotheapRip (RIP_SIZE: the fallback when GetEffectSlotSize returns 0), slotheapBlipg, slotheapBlip */
 #define RIPG_SIZE SWHEAPS_SIZE(struct RIPG)
 #define RIP_SIZE SWHEAPS_SIZE(struct RIP)
 #define BLIPG_SIZE SWHEAPS_SIZE(struct BLIPG)

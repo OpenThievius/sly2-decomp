@@ -95,7 +95,7 @@ extern "C" void UnlinkPairNode(CPAIR *);
 
 extern "C" void FreeSlotheapPv(void *, void *);
 
-extern "C" void CRef_ConstructPair(void *, CPAIR *);
+extern "C" void ConstructScriptValueChain(void *, CPAIR *);
 
 extern "C" char B_004520A8;
 
@@ -145,7 +145,7 @@ CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **a
         *tail = handle.p;
         tail = (PairHandle *)&handle.p->next;
     }
-    CRef_ConstructPair(prefResult, head.p);
+    ConstructScriptValueChain(prefResult, head.p);
     return prefResult;
 }
 
@@ -182,7 +182,7 @@ extern "C" CRef *func_00200F58(CRef *pret, int count, int otyp, BASIC *pbasic)
         *tail = handle.p;
         tail = (PairHandle *)&handle.p->next;
     }
-    CRef_ConstructPair(pret, head.p);
+    ConstructScriptValueChain(pret, head.p);
     return pret;
 }
 

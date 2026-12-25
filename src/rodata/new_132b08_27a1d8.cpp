@@ -2,7 +2,7 @@
 // Typed by hand (make_data_files.py keeps this file).
 // Read by PostScriptMessage: one word per message kind (message * 4), the index of its first argument word in D_0027A10C.
 // Then the first built-in font (FONTD at 0x29A7A8, the first entry of the table InitFonts walks at 0x2BE320, points at both):
-// its FONTF record, which func_0015F710 copies into the CFONT, and its glyph table (GLYPH, include/cfont.h), sorted by code
+// its FONTF record, which LoadBuiltInFont copies into the CFONT, and its glyph table (GLYPH, include/cfont.h), sorted by code
 // for PglyffFromCh's binary search; DxFromCh reads the width, DxDrawCh the rest.
 #include "types.h"
 #include "cfont.h"
@@ -11,7 +11,7 @@
 // data-ok: typed from PostScriptMessage
 extern const s32 D_0027A1D8[30] = {0, 1, 2, 3, 4, 6, 7, 8, 11, 14, 15, 18, 21, 24, 25, 27, 29, 30, 33, 35, 36, 37, 38, 39, 41, 43, 45, 46, 47, 51};
 
-// data-ok: typed from func_0015F710
+// data-ok: typed from LoadBuiltInFont
 extern const FONTF D_0027A250 = {{0xFF, 0xFF, 0xFF, 0xFF}, 0x19, 0xa, 0x29, 0, 1.0f, 163};
 
 // data-ok: typed from PglyffFromCh

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail 0X1B4140-0X1B4438: one source file, its end from the constructor list (config/us/whole_files.tsv).
-// The end of a movie (CMpeg::Finish) and the feeding of its rings (CMpeg_CbDemuxed).
+// The end of a movie (CMpeg::Finish) and the feeding of its rings (FeedMovieDecoder).
 #include "splicesizes.h"
 #include "sly2.h"
 #include "types.h"
@@ -24,7 +24,7 @@ enum {
     MOVIE_THREAD_IDLE = 0
 };
 
-/* what CMpeg_CbDemuxed gives */
+/* what FeedMovieDecoder gives */
 enum {
     MOVIE_FEED_TAKEN = 0,
     MOVIE_FEED_RINGS_FULL = 1,
@@ -52,20 +52,20 @@ extern "C" void FlushCache(int);
 
 extern "C" int SceMpegDemuxPss(void *, int, int);
 
-extern "C" void Spool__18CBinaryAsyncStream(CBinaryAsyncStream *);
+extern "C" void PumpStreamReader(CBinaryAsyncStream *);
 
-extern "C" void Skip__18CBinaryAsyncStreami(CBinaryAsyncStream *, int);
+extern "C" void ConsumeStreamBytes(CBinaryAsyncStream *, int);
 
 /* Hands what the stream has read to the demuxer, which fills the video and audio rings; with wait set, waits for the disc when there is
    nothing yet. */
-int CMpeg_CbDemuxed(CMpeg *mpeg, int wait)
+int FeedMovieDecoder(CMpeg *mpeg, int wait)
 {
     int available = mpeg->pbas->cbEnd - mpeg->pbas->ibCur;
     if (available == 0) {
         do {
             if (mpeg->pbas->fMore == 0)
                 return MOVIE_FEED_END;
-            Spool__18CBinaryAsyncStream(mpeg->pbas);
+            PumpStreamReader(mpeg->pbas);
             available = mpeg->pbas->cbEnd - mpeg->pbas->ibCur;
             if (available != 0)
                 goto demux;
@@ -75,7 +75,7 @@ int CMpeg_CbDemuxed(CMpeg *mpeg, int wait)
 demux:
     FlushCache(0);
     int consumed = SceMpegDemuxPss(mpeg->sdk, mpeg->pbas->pbBase + mpeg->pbas->ibCur, available);
-    Skip__18CBinaryAsyncStreami(mpeg->pbas, consumed);
+    ConsumeStreamBytes(mpeg->pbas, consumed);
     if (consumed != 0)
         return MOVIE_FEED_TAKEN;
     if (mpeg->qVideo.cbFree >= available) {
@@ -87,7 +87,7 @@ demux:
 
 extern "C" {
 /* Whether a movie plays. */
-s32 func_001B42C0(CMpeg *mpeg) {
+s32 IsMoviePlaying(CMpeg *mpeg) {
     return mpeg->pbas != 0;
 }
 }

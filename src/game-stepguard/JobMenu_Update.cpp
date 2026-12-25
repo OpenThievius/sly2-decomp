@@ -4,8 +4,8 @@
 extern "C" {
 void Menu_Update(JOBMENU *);
 int func_002127C8();
-void SetBlotBlots(BLOT *, int);
-void SetTimerTimers__FP5TIMER6TIMERS(BLOT *, int);
+void SetBlotState(BLOT *, int);
+void SetWantedBlotState(BLOT *, int);
 int FJoyButtonPressed(JOY *, int);
 void JobMenu_SetPage(JOBMENU *, int);
 void Menu_UpdateStick(JOBMENU *);
@@ -20,8 +20,8 @@ void JobMenu_Update(JOBMENU *job)
     if (job->pblot->blots == 0) {
         if (func_002127C8() == 0)
             return;
-        SetBlotBlots(job->pblot, 1);
-        SetTimerTimers__FP5TIMER6TIMERS(job->pblot, 2);
+        SetBlotState(job->pblot, 1);
+        SetWantedBlotState(job->pblot, 2);
         BLOT *blot = job->pblot;
         blot->Update();
     }

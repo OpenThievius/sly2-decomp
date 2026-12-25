@@ -7,7 +7,7 @@ extern "C" void LoadLoFromBrx(BLOT *, BIS *);
 extern "C" int ReadBufferedS8(BIS *);
 extern "C" float ReadBufferedFloat(BIS *);
 extern "C" unsigned ReadBufferedU32(BIS *);
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" void ReadBufferedBlock64(BIS *, BLOTSTREAM *);
 extern "C" void AppendSlEntry(void *, void *);
 extern "C" void LoadMovieDictionary(void *, BIS *, void *, void *, void *);
@@ -30,7 +30,7 @@ void LoadBlotFromBrx(BLOT *blot, BIS *stream) {
         request.cb = 0x50;
         request.cbAlign = 0x10;
         blot->palloc = B_003E1C70;
-        BLOTSTREAM *pstream = (BLOTSTREAM *)PvAllocSwClearImpl__Fi(&request);
+        BLOTSTREAM *pstream = (BLOTSTREAM *)AllocateZeroedFrontMemory(&request);
         blot->pstream = pstream;
         pstream->pblot = blot;
         ReadBufferedBlock64(stream, blot->pstream);

@@ -24,8 +24,8 @@ struct DRAWENTRY { s32 kind; f32 order; s32 tag; s32 call; };
 
 extern "C" {
 extern VIFS g_2dea28;
-DRAWENTRY *OnGameLoad__FP4GAME(void);
-void CopyAqw__FPvT0i(void *, void *, int);
+DRAWENTRY *AddDrawEntry(void);
+void CopyQuadwords(void *, void *, int);
 
 static inline void Pad(VIFS *pv) { while ((sptr)pv->pbCur & 0xF) { *(int *)pv->pbCur = 0; pv->pbCur = pv->pbCur + 4; } }
 /* pads so that the data after the next code word starts on a quadword */
@@ -71,7 +71,7 @@ static inline void AddDirect(VIFS *pv, int cqw, void *pqw)
     PadCode(pv);
     *(int *)pv->pbCur = cqw | 0x50000000;
     pv->pbCur += 4;
-    CopyAqw__FPvT0i(pv->pbCur, pqw, cqw);
+    CopyQuadwords(pv->pbCur, pqw, cqw);
     pv->pbCur += cqw * 16;
 }
 
@@ -113,7 +113,7 @@ void DrawMovieBitmapCharacter(BITMAPCHARACTER *pcharacter, SHAPEMATRIX *pmatrix,
     *(int *)tag |= (int)((g_2dea28.pbCur - tag) >> 4) - 1;
     *(s64 *)g_2dea28.pbCur = 0x60000000;
     g_2dea28.pbCur += 0x10;
-    DRAWENTRY *slot = OnGameLoad__FP4GAME();
+    DRAWENTRY *slot = AddDrawEntry();
     slot->kind = 0x15;
     slot->order = pparam->base + (float)(pcharacter->pblot->order << 0x12);
     slot->tag = EE_PHYSICAL((sptr)tag);

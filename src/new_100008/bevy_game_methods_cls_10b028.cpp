@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "jt.h"
 #include "refsplice.h"
-extern "C" CRef *CRef_SetBool(CRef *, int);
+extern "C" CRef *SetScriptValueBool(CRef *, int);
 
 CRef bevy_game_methods_cls_10b028(JT *object, int count, CRef *args)
 {

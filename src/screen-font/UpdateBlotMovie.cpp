@@ -19,8 +19,8 @@ enum WantedBlotState {
 extern "C" {
 void UpdateLo(BLOT *);
 int FBlotLabelPlaying(BLOT *, int);
-void SetTimerTimers__FP5TIMER6TIMERS(BLOT *, int);
-void SetBlotBlots(BLOT *, int);
+void SetWantedBlotState(BLOT *, int);
+void SetBlotState(BLOT *, int);
 void UpdateRootSprite(void *, float);
 extern float g_2ddf10; // the real frame's length
 }
@@ -38,11 +38,11 @@ void UpdateBlotMovie(BLOT *blot)
         switch (state) {
         case BLOT_STATE_VISIBLE:
             if (!FBlotLabelPlaying(blot, blot->cur))
-                SetTimerTimers__FP5TIMER6TIMERS(blot, WANTED_BLOT_HIDDEN);
+                SetWantedBlotState(blot, WANTED_BLOT_HIDDEN);
             {
                 float visibleTime = *(float *)&blot->field_0x8C;
                 if (0.0f < visibleTime && visibleTime < g_2dded0.tReal - blot->time)
-                    SetTimerTimers__FP5TIMER6TIMERS(blot, WANTED_BLOT_HIDDEN);
+                    SetWantedBlotState(blot, WANTED_BLOT_HIDDEN);
             }
             if (blot->field_0x64 == WANTED_BLOT_HIDDEN)
                 state = (blot->labelDisappear == -1) ? BLOT_STATE_HIDDEN : BLOT_STATE_DISAPPEARING;
@@ -73,7 +73,7 @@ void UpdateBlotMovie(BLOT *blot)
             break;
         }
     }
-    SetBlotBlots(blot, state);
+    SetBlotState(blot, state);
     if (blot->cur != -1) {
         blot->labelTime = blot->labelTime + g_2ddf10;
         UpdateRootSprite((void *)blot->asprite, g_2ddf10);

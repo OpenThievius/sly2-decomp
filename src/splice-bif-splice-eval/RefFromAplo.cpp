@@ -4,10 +4,10 @@
 #include "lo.h"
 #include "timedcall.h"
 extern "C" {
-CRef *CRef_CopyConstruct(CRef *, CRef *);
+CRef *CopyScriptValue(CRef *, CRef *);
 void PairHandle_Assign(CPair **, CPair *);
 CPair *PpairNew();
-CRef *bevy_splice_value_list_ref(CRef *, CPair *);
+CRef *SetScriptValueChain(CRef *, CPair *);
 }
 extern "C" CRef *RefFromAplo(CRef *pret, int cplo, LO **aplo)
 {
@@ -26,7 +26,7 @@ extern "C" CRef *RefFromAplo(CRef *pret, int cplo, LO **aplo)
             if (pprev != 0) {
                 PairHandle_Assign(&pprev->next, ppair);
             } else {
-                bevy_splice_value_list_ref(&refList, ppair);
+                SetScriptValueChain(&refList, ppair);
             }
             LO *plo = *pplo;
             ppair->ref.SetBasic(plo);
@@ -35,6 +35,6 @@ extern "C" CRef *RefFromAplo(CRef *pret, int cplo, LO **aplo)
             index--;
         } while (index != 0);
     }
-    CRef_CopyConstruct(pret, &refList);
+    CopyScriptValue(pret, &refList);
     return pret;
 }

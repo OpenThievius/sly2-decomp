@@ -1,0 +1,21 @@
+#include "sly2.h"
+#include "cref.h"
+struct CFrame;
+// The index of RefUfo's table of one-float math functions.
+enum UFOK {
+    SCRIPT_MATH_SQUARE_ROOT,
+    SCRIPT_MATH_SINE,
+    SCRIPT_MATH_COSINE,
+    SCRIPT_MATH_TANGENT,
+    SCRIPT_MATH_ARC_SINE,
+    SCRIPT_MATH_ARC_COSINE,
+    SCRIPT_MATH_ARC_TANGENT,
+    SCRIPT_MATH_WRAP_ANGLE
+};
+CRef CallScriptMathFunction(CRef *, UFOK);
+
+// Script built-in: the cosine of an angle in radians.
+CRef GetScriptCosine(int count, CRef *arguments, CFrame *frame)
+{
+    return CallScriptMathFunction(arguments, SCRIPT_MATH_COSINE);
+}

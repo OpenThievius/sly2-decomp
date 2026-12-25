@@ -4,7 +4,7 @@
 
 extern "C" {
 void ConvertAngleStrength__FffffPfT4(float, float, float, float, float *, float *);
-void ConvertUserHsvToUserRgb__FP6VECTORT0(VECTOR *, VECTOR *);
+void ConvertHsv255ToRgb255(VECTOR *, VECTOR *);
 void GreyColor_1ed2d8(VECTOR *);
 QW PosLoWorld(void *);
 void FitLinearFunction__FffffPfT4(float, float, float, float, float *, float *);
@@ -17,7 +17,7 @@ void RebuildLight(LIGHT *light)
     float limit = light->hsv.z < strengthFirst ? strengthFirst : light->hsv.z;
     float cone = light->cone > 30.0f ? light->cone : 30.0f;
     ConvertAngleStrength__FffffPfT4(cone, 0.0f, 0.0f, limit, &light->angleA, &light->angleB);
-    ConvertUserHsvToUserRgb__FP6VECTORT0(&light->hsv, &rgb);
+    ConvertHsv255ToRgb255(&light->hsv, &rgb);
     GreyColor_1ed2d8(&rgb);
     float red = rgb.x;
     float green = rgb.y;

@@ -6,7 +6,7 @@ struct ACRB2 { int pad0; int ckey; KEY2 *akey; };
 extern "C" {
 void ReadBufferedVector3(Bis *, VECTOR *);
 unsigned short ReadBufferedU16(Bis *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 }
 extern "C" void func_0012BA98(ACRB2 *pacrb, Bis *pbis)
 {
@@ -15,7 +15,7 @@ extern "C" void func_0012BA98(ACRB2 *pacrb, Bis *pbis)
     req.cb = ckey * 0x20;
     req.cbAlign = 0x10;
     pacrb->ckey = ckey;
-    pacrb->akey = (KEY2 *)PvAllocSwClearImpl__Fi(&req);
+    pacrb->akey = (KEY2 *)AllocateZeroedFrontMemory(&req);
     for (int ikey = 0; ikey < pacrb->ckey; ikey++) {
         KEY2 *pkey = pacrb->akey + ikey;
         int frame = ReadBufferedU16(pbis);

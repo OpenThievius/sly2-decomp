@@ -176,7 +176,7 @@ s32 CbRead__17CQueueInputMemoryiPv(CQueueInputMemory *input, s32 limit, s32 dest
 
 extern "C" {
 // The base class's reader: no bytes.
-s32 CQueueInput_CbRead(void) {
+s32 ReadNothing(void) {
     return 0;
 }
 }

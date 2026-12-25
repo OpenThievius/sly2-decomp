@@ -13,14 +13,14 @@ QW PosLoWorld(void *plo);
 float atan2f(float, float);
 void func_00209818(void *, float);
 float RadNormalize__Ff(float);
-QW SetVectorCylind__FP6VECTORfff(float, float, float);
+QW ComputePolarOffset(float, float, float);
 void SetJumperTarget(void *ptarget, QW position);
 void func_0020AB68(STEPGUARD *pguard, void *panim, int mode, QW vec);
 void func_001EEFC0(GOAL *pgoal);
 void ReplaceSwHitFx(SW *pworld, int, QW, STEPGUARD *pguard, void *pfx);
 void *PpoSwFocusBase(SW *pworld);
 int func_001A6AF8(void *, void *);
-void TriggerJoyRumbleRumk__FP3JOY4RUMKf(void *pjoy, int, float);
+void StartPadRecordPattern(void *pjoy, int, float);
 extern SW B_003DD490;
 extern char B_002DFC00[];
 extern QW g_2a2dd0;
@@ -42,7 +42,7 @@ void GoalHit_Activate(GOALHIT *pgoal) {
     func_00209818(&((STEPGUARD *)pgoal->pstep)->heading, heading);
     if (pgoal->panimref) {
         if (pgoal->panimref->kind == 2) {
-            QW cylinder = SetVectorCylind__FP6VECTORfff(
+            QW cylinder = ComputePolarOffset(
                 RadNormalize__Ff(pgoal->pstep->radHeading + 3.1415927f),
                 ((JUMPANIM *)pgoal->panimref->pdata)->distance, 0.0f);
             QW position = PosLoWorld(pgoal->pstep);
@@ -63,7 +63,7 @@ void GoalHit_Activate(GOALHIT *pgoal) {
         if (focus != 0) {
             if (func_001A6AF8(pgoal->args.arg, focus) != 0) {
                 if (focus == g_2f7900 || (pgoal->args.grfHit & 0x40000) != 0) {
-                    TriggerJoyRumbleRumk__FP3JOY4RUMKf(B_002DFC00, 3, 0.15f);
+                    StartPadRecordPattern(B_002DFC00, 3, 0.15f);
                     pgoal->tJolt = g_2dded0.t + 0.050000004f;
                 }
             }

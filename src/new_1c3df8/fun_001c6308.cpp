@@ -24,7 +24,7 @@ struct RIPSPOT : RIP {
 };
 extern "C" {
 float GRandInRange(float, float);
-RIP *PripNewRipg(SW *, int, void *);
+RIP *CreateEffect(SW *, int, void *);
 QW PosLoWorld(void *);
 QW bevy_camera_follow_track_heading_weight(DPSPOT *, int, QW);
 extern SW B_003DD490;
@@ -55,7 +55,7 @@ extern "C" void func_001C6308(DPSPOT *pdp)
                 else
                     pso = pdp->psoB;
                 if (pso != 0) {
-                    RIPSPOT *prip = (RIPSPOT *)PripNewRipg(&B_003DD490, 4, 0);
+                    RIPSPOT *prip = (RIPSPOT *)CreateEffect(&B_003DD490, 4, 0);
                     if (prip != 0) {
                         pdp->tLast = g_2dded0.t;
                         float one = 1.0f;

@@ -15,7 +15,7 @@ struct PATHZONE { u8 unknown_0x0[0xE0]; CG cg; u8 unknown_0xF8[0x114 - 0xF8]; in
 extern CGVDEF D_002C0C10[];
 extern CGFDEF D_002C0C90[];
 extern SW B_003DD490;
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void HookupCg(CG *);
 
@@ -31,7 +31,7 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
     ppathzone->cg.ccgv = 4;
     req.cb = 4 * sizeof(CGV);
     req.cbAlign = 0x10;
-    ppathzone->cg.acgv = (CGV *)PvAllocSwClearImpl__Fi(&req);
+    ppathzone->cg.acgv = (CGV *)AllocateZeroedFrontMemory(&req);
     for (i = 0; i < ppathzone->cg.ccgv; i++) {
         CGVDEF *pdef = &D_002C0C10[i];
         CGV *pcgv = &ppathzone->cg.acgv[i];
@@ -49,7 +49,7 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
     ppathzone->cg.ccgf = 2;
     req.cb = 2 * sizeof(CGF);
     req.cbAlign = 0x10;
-    ppathzone->cg.acgf = (CGF *)PvAllocSwClearImpl__Fi(&req);
+    ppathzone->cg.acgf = (CGF *)AllocateZeroedFrontMemory(&req);
     int icgf;
     for (icgf = 0; icgf < ppathzone->cg.ccgf; icgf++) {
         CGV **ppcgv = ppathzone->cg.acgf[icgf].apcgv;
@@ -60,7 +60,7 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
     ppathzone->cg.ccge = 1;
     req.cb = sizeof(CGE);
     req.cbAlign = 0x10;
-    CGE *pcge = (CGE *)PvAllocSwClearImpl__Fi(&req);
+    CGE *pcge = (CGE *)AllocateZeroedFrontMemory(&req);
     ppathzone->cg.acge = pcge;
     float g = Sqrt(2.0f) * 0.5f;
     pcge->s0 = 0xC001;

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The save and memory card objects (src/memcard): SAVE, its three SLOTs (a SAVEDATA blob and the card's MCFILEINFO directory entry),
    and the MEMCARD manager at SAVE+0xFD5C. Fields and their readers are from the memcard functions (InitMemcard, CreateMemcardThread,
-   FMemcardThreadValid, FormatMemcard, ScanSaveDirectory, SetSaveState, CompareSaves, ConvertMcDirEntry...). C and C++. */
+   FMemcardThreadValid, FormatMemcard, LoadMemoryCardSaveSlots, SetSaveState, CompareSaves, ConvertMemoryCardDirEntry...). C and C++. */
 #ifndef SLY2_MEMCARD_H
 #define SLY2_MEMCARD_H
 #include "types.h"
@@ -83,7 +83,7 @@ typedef struct SAVE {
     /* 0x0000 */ s32 port;
     /* 0x0004 */ s32 slot;
     /* 0x0008 */ s32 state; /* SetSaveState's state */
-    /* 0x000C */ s32 cardState; /* CheckCardStatus and ScanSaveDirectory's result: 1 none, 2 unformatted, 3 formatted, 4, 5 */
+    /* 0x000C */ s32 cardState; /* PollMemoryCard and LoadMemoryCardSaveSlots's result: 1 none, 2 unformatted, 3 formatted, 4, 5 */
     /* 0x0010 */ f32 tStamp; /* the time of the last state change */
     /* 0x0014 */ f32 tNext;
     /* 0x0018 */ s32 cardType;

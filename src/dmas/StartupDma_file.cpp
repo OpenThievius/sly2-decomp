@@ -35,7 +35,7 @@ DMACHANNEL *sceDmaGetChan(s32);
 s32 sceDmaReset(s32);
 s32 sceGsResetPath();
 
-void StartupDma__Fv(void) {
+void InitDmaChannels(void) {
     sceDmaReset(1);
     sceGsResetPath();
     B_002DE590 = sceDmaGetChan(DMA_CHANNEL_VIF0);
@@ -70,10 +70,10 @@ extern "C" void Reset__4DMAS(DMAS *dmas) {
     dmas->pbCur = dmas->pbBase;
 }
 
-void *PvAllocStackImpl__Fi(void *, int);
+void *AllocateBackMemory(void *, int);
 
 // Takes the buffer from the stack allocator.
-void AllocStack__4DMASi(DMAS *dmas, int quadwordCount)
+void AllocateTempPacketBuffer(DMAS *dmas, int quadwordCount)
 {
     int request[4]; // an ALLOCREQ: the size, then the alignment
     int size;
@@ -81,7 +81,7 @@ void AllocStack__4DMASi(DMAS *dmas, int quadwordCount)
     size = quadwordCount << BYTES_TO_QUADWORDS_SHIFT;
     request[0] = size;
     request[1] = QUADWORD_BYTES;
-    block = (u8 *)PvAllocStackImpl__Fi(request, quadwordCount);
+    block = (u8 *)AllocateBackMemory(request, quadwordCount);
     dmas->pbCur = block;
     dmas->pbMax = block + size;
     dmas->pbBase = block;
@@ -102,7 +102,7 @@ void EndDmaCnt__4DMAS_157348(DMAS *);
 void func_001574A0_157348(DMAS *);
 
 // Closes the open tag, hands the finished buffer to the caller and forgets it.
-void Detach__4DMASPiPP2QW(DMAS *dmas, u32 *quadwordCount, QW **quadwords) {
+void DetachPacketBuffer(DMAS *dmas, u32 *quadwordCount, QW **quadwords) {
     EndDmaCnt__4DMAS_157348(dmas);
     func_001574A0_157348(dmas);
     if (quadwordCount != 0) {
@@ -188,7 +188,7 @@ extern "C" void AddDmaRefs__4DMASiP2QW(DMAS *dmas, int quadwordCount, QW *data)
 extern "C" void EndDmaCnt__4DMAS_157598(DMAS *);
 
 // Adds a call tag to the chain at the given address, closing and reopening a cnt tag as AddDmaRefs does.
-extern "C" void AddDmaCall__4DMASP2QW(DMAS *dmas, QW *chain)
+extern "C" void AddDmaCallTag(DMAS *dmas, QW *chain)
 {
     int tagWasOpen = 0;
     if (dmas->pbCnt) {
@@ -223,11 +223,11 @@ void AddDmaRet__4DMAS(DMAS *dmas) {
 }
 }
 
-extern "C" void CopyAqw__FPvT0i_157660(void *, QW *, s32);
+extern "C" void CopyQuadwords_157660(void *, QW *, s32);
 
 // Copies quadwords into the buffer.
-extern "C" void AddDmaBulk__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *source) {
-    CopyAqw__FPvT0i_157660(dmas->pbCur, source, quadwordCount);
+extern "C" void AppendPacketQuadwords(DMAS *dmas, s32 quadwordCount, QW *source) {
+    CopyQuadwords_157660(dmas->pbCur, source, quadwordCount);
     dmas->pbCur = dmas->pbCur + (quadwordCount * QUADWORD_BYTES);
 }
 
@@ -235,7 +235,7 @@ extern "C" {
 s32 EndDmaCnt__4DMAS_1576B0(DMAS *);
 
 // Closes the open tag and adds an end tag: the end of the whole chain.
-void AddDmaEnd__4DMAS(DMAS *dmas) {
+void AddDmaEndTag(DMAS *dmas) {
     DMATAG *tag;
 
     EndDmaCnt__4DMAS_1576B0(dmas);

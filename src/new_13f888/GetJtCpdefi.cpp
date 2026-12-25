@@ -19,7 +19,7 @@ extern "C" {
 void GetSoCpdefi__FP2SOfP6CPDEFI(JT *, CPDEFI *);
 QW PosLoWorld(JT *);
 float GSmooth__FfffP3SMPPf(void *, int, float, float, float);
-QW PosSmooth(QW, QW, void *, int, float);
+QW ApproachPointWithRamp(QW, QW, void *, int, float);
 void GetAttachCpdefi(void *, CPDEFI *);
 void func_0019C8B0(void *, CPDEFI *);
 void bevy_player_p7_damage_1a2160(void *, CPDEFI *);
@@ -92,7 +92,7 @@ void GetJtCpdefi(JT *pjt, CPDEFI *pcpdefi) {
         ((f32 *)&pcpdefi->pos)[1] = sp[1];
     }
     {
-        QW smoothed = PosSmooth(pjt->dir, g_2a2dd0, D_002BCCD8, 0, g_2dded0.dt);
+        QW smoothed = ApproachPointWithRamp(pjt->dir, g_2a2dd0, D_002BCCD8, 0, g_2dded0.dt);
         pjt->dir = smoothed;
         QW sum = VectorAdd(pcpdefi->pos, smoothed);
         pcpdefi->pos = sum;

@@ -22,7 +22,7 @@ extern "C" void FIsCurrentTask();
 extern "C" void FIsJsgActive();
 extern "C" void FIsPoSwFocus();
 extern "C" void FIsPoSwFocusBase();
-extern "C" void FPausedEmitter__FP7EMITTER();
+extern "C" void IsEffectSpawnerHeld();
 extern "C" void FReconTargetDone();
 extern "C" void FSwHandsOff();
 extern "C" void FTaskComplete();
@@ -35,7 +35,7 @@ extern "C" void GetSmaCur();
 extern "C" void GetSmaGoal();
 extern "C" void GetSoDvGravity();
 extern "C" void GetSoNoXpsAll();
-extern "C" void GetWrWavelength__FP2WRPf();
+extern "C" void GetOscillatorWavelength();
 extern "C" void InferExpl();
 extern "C" void LootId();
 extern "C" void PattachCrv();
@@ -49,9 +49,9 @@ extern "C" void PpoSwFocus();
 extern "C" void PpoSwFocusBase();
 extern "C" void PpoolFromLoClone();
 extern "C" void Proxy_PsndDefault();
-extern "C" void PsfxEnsureExpls();
-extern "C" void PwreGetWrBend__FP2WR4ENSK();
-extern "C" void PwreGetWrCircle__FP2WR4ENSK();
+extern "C" void GetOrCreateSoundParams();
+extern "C" void GetCurrentOscillatorWobble();
+extern "C" void GetCurrentOscillatorWave();
 extern "C" void RefAddBrkTouchObject();
 extern "C" void RefAddDancerMove();
 extern "C" void RefAddGuardPost();
@@ -390,7 +390,7 @@ extern "C" void SetCrvRopeLength();
 extern "C" void SetCrvRopeMode();
 extern "C" void SetEmitterBlipmk();
 extern "C" void SetEmitterEmitok();
-extern "C" void SetEmitterEnabled__FP7EMITTERi();
+extern "C" void SetEffectSpawnerLimit();
 extern "C" void SetEmitterRipt();
 extern "C" void SetEmitterUnpositioned();
 extern "C" void SetEyesClosed__FP4EYESf();
@@ -418,10 +418,10 @@ extern "C" void SetSuvSuvgk();
 extern "C" void SetSuvSuvs();
 extern "C" void SetSwFocusOverride();
 extern "C" void SetSwFogHsv();
-extern "C" void SetTnTnsOverride();
+extern "C" void SetCameraZoneForcedState();
 extern "C" void SetVehicleState();
 extern "C" void SetVolbtnButtons();
-extern "C" void SetWrWavelength__FP2WRf();
+extern "C" void SetOscillatorWavelength();
 extern "C" void TStream();
 extern "C" void Warp_SetState();
 extern "C" void bevy_camera_cm_14f478();
@@ -566,8 +566,8 @@ extern "C" void func_001497B8();
 extern "C" void func_001497E0();
 extern "C" void func_0014F4E0();
 extern "C" void func_0014F5F8();
-extern "C" void func_00159A08();
-extern "C" void func_0015A2B0();
+extern "C" void MarkEffectSpawnerChanged();
+extern "C" void SetEffectSpawnerTriggered();
 extern "C" void func_001628B0();
 extern "C" void func_00164098();
 extern "C" void func_001732E0();
@@ -665,7 +665,7 @@ extern "C" void func_0020AF08();
 extern "C" void func_0020F2D8();
 extern "C" void func_0020F2F8();
 extern "C" void func_00210978();
-extern "C" void func_00221818();
+extern "C" void SelectCameraZoneStep();
 extern "C" void func_00221948();
 extern "C" void func_00221958();
 extern "C" void func_00221960();
@@ -1348,7 +1348,7 @@ unsigned int D_002AE3B0[10] = {1, 146, 0x620, 0, 0x624, 0, 0x624, 0, 0, 0};
 unsigned int D_002AE3D8[10] = {5, 146, 228, 0, 228, 0, 228, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE400
-void *D_002AE400[10] = {(void *)7, (void *)0x124, (void *)0xffff0000, (void *)func_00221948, (void *)0xffff0000, (void *)func_00221818, (void *)0xffff0000, (void *)func_00221818, 0, 0};
+void *D_002AE400[10] = {(void *)7, (void *)0x124, (void *)0xffff0000, (void *)func_00221948, (void *)0xffff0000, (void *)SelectCameraZoneStep, (void *)0xffff0000, (void *)SelectCameraZoneStep, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE428
 void *D_002AE428[10] = {(void *)18, (void *)0x400, (void *)func_001027E0, 0, 0, 0, 0, 0, 0, 0};
@@ -1516,7 +1516,7 @@ struct {
 unsigned int D_002AE9C8[10] = {0x100f, 2, 0x134, 0, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE9F0
-void *D_002AE9F0[10] = {(void *)0x100f, (void *)162, (void *)0x13c, 0, (void *)0xffff0000, (void *)SetTnTnsOverride, (void *)0x13c, 0, 0, 0};
+void *D_002AE9F0[10] = {(void *)0x100f, (void *)162, (void *)0x13c, 0, (void *)0xffff0000, (void *)SetCameraZoneForcedState, (void *)0x13c, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AEA18
 unsigned int D_002AEA18[10] = {0x1011, 146, 232, 0, 232, 0, 232, 0, 0, 0};
@@ -2542,13 +2542,13 @@ unsigned int D_002B1178[10] = {1, 146, 176, 0, 176, 0, 176, 0, 0, 0};
 void *D_002B11A0[10] = {(void *)18, (void *)1, 0, 0, (void *)func_001058F0, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B11C8
-void *D_002B11C8[10] = {(void *)5, (void *)0x122, (void *)244, 0, (void *)0xffff0000, (void *)SetEmitterEnabled__FP7EMITTERi, (void *)0xffff0000, (void *)SetEmitterEnabled__FP7EMITTERi, 0, 0};
+void *D_002B11C8[10] = {(void *)5, (void *)0x122, (void *)244, 0, (void *)0xffff0000, (void *)SetEffectSpawnerLimit, (void *)0xffff0000, (void *)SetEffectSpawnerLimit, 0, 0};
 
 // data-ok: retail's bytes at 0X2B11F0
-void *D_002B11F0[10] = {0, (void *)0x122, (void *)0x114, 0, (void *)0xffff0000, (void *)func_0015A2B0, (void *)0xffff0000, (void *)func_0015A2B0, 0, 0};
+void *D_002B11F0[10] = {0, (void *)0x122, (void *)0x114, 0, (void *)0xffff0000, (void *)SetEffectSpawnerTriggered, (void *)0xffff0000, (void *)SetEffectSpawnerTriggered, 0, 0};
 
 // data-ok: retail's bytes at 0X2B1218
-void *D_002B1218[10] = {(void *)0x1025, (void *)0x2092, (void *)240, 0, (void *)240, 0, (void *)240, 0, (void *)0xffff0000, (void *)func_00159A08};
+void *D_002B1218[10] = {(void *)0x1025, (void *)0x2092, (void *)240, 0, (void *)240, 0, (void *)240, 0, (void *)0xffff0000, (void *)MarkEffectSpawnerChanged};
 
 // data-ok: retail's bytes at 0X2B1240
 struct {
@@ -2556,14 +2556,14 @@ struct {
     void *m1[9];
 } D_002B1240 = {
     "\012",
-    {(void *)0x2092, (void *)248, 0, (void *)248, 0, (void *)248, 0, (void *)0xffff0000, (void *)func_00159A08}
+    {(void *)0x2092, (void *)248, 0, (void *)248, 0, (void *)248, 0, (void *)0xffff0000, (void *)MarkEffectSpawnerChanged}
 };
 
 // data-ok: retail's bytes at 0X2B1268
-void *D_002B1268[10] = {(void *)1, (void *)0x2092, (void *)0x110, 0, (void *)0x110, 0, (void *)0x110, 0, (void *)0xffff0000, (void *)func_00159A08};
+void *D_002B1268[10] = {(void *)1, (void *)0x2092, (void *)0x110, 0, (void *)0x110, 0, (void *)0x110, 0, (void *)0xffff0000, (void *)MarkEffectSpawnerChanged};
 
 // data-ok: retail's bytes at 0X2B1290
-void *D_002B1290[10] = {(void *)1, (void *)0x2092, (void *)0x104, 0, (void *)0x104, 0, (void *)0x104, 0, (void *)0xffff0000, (void *)func_00159A08};
+void *D_002B1290[10] = {(void *)1, (void *)0x2092, (void *)0x104, 0, (void *)0x104, 0, (void *)0x104, 0, (void *)0xffff0000, (void *)MarkEffectSpawnerChanged};
 
 // data-ok: retail's bytes at 0X2B12B8
 struct {
@@ -2571,7 +2571,7 @@ struct {
     void *m1[9];
 } D_002B12B8 = {
     "\012",
-    {(void *)0x2092, (void *)0x108, 0, (void *)0x108, 0, (void *)0x108, 0, (void *)0xffff0000, (void *)func_00159A08}
+    {(void *)0x2092, (void *)0x108, 0, (void *)0x108, 0, (void *)0x108, 0, (void *)0xffff0000, (void *)MarkEffectSpawnerChanged}
 };
 
 // data-ok: retail's bytes at 0X2B12E0
@@ -2590,7 +2590,7 @@ void *D_002B1358[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallPauseForever
 void *D_002B1380[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallUnpause, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B13A8
-void *D_002B13A8[10] = {0, (void *)4, (void *)0xffff0000, (void *)FPausedEmitter__FP7EMITTER, 0, 0, 0, 0, 0, 0};
+void *D_002B13A8[10] = {0, (void *)4, (void *)0xffff0000, (void *)IsEffectSpawnerHeld, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B13D0
 void *D_002B13D0[10] = {(void *)0x1021, (void *)0x104, (void *)0xffff0000, (void *)func_002589F0, 0, 0, (void *)0xffff0000, (void *)func_002589A8, 0, 0};
@@ -3040,19 +3040,19 @@ struct {
 void *D_002B2460[10] = {(void *)1, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00259960};
 
 // data-ok: retail's bytes at 0X2B2488
-void *D_002B2488[10] = {(void *)14, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PsfxEnsureExpls};
+void *D_002B2488[10] = {(void *)14, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)GetOrCreateSoundParams};
 
 // data-ok: retail's bytes at 0X2B24B0
-void *D_002B24B0[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PsfxEnsureExpls};
+void *D_002B24B0[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)GetOrCreateSoundParams};
 
 // data-ok: retail's bytes at 0X2B24D8
-void *D_002B24D8[10] = {(void *)1, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PsfxEnsureExpls};
+void *D_002B24D8[10] = {(void *)1, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)GetOrCreateSoundParams};
 
 // data-ok: retail's bytes at 0X2B2500
-void *D_002B2500[10] = {(void *)1, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)PsfxEnsureExpls};
+void *D_002B2500[10] = {(void *)1, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)GetOrCreateSoundParams};
 
 // data-ok: retail's bytes at 0X2B2528
-void *D_002B2528[10] = {(void *)1, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)PsfxEnsureExpls};
+void *D_002B2528[10] = {(void *)1, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)GetOrCreateSoundParams};
 
 // data-ok: retail's bytes at 0X2B2550
 void *D_002B2550[10] = {(void *)18, (void *)1, 0, 0, (void *)func_00105CD0, 0, (void *)1, 0, 0, 0};
@@ -4264,22 +4264,22 @@ void *D_002B5C28[10] = {(void *)18, (void *)0x400, (void *)RefAddWrCircleWarp, 0
 void *D_002B5C50[10] = {(void *)18, (void *)0x400, (void *)RefAddWrBendWarp, 0, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B5C78
-void *D_002B5C78[10] = {(void *)2, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)PwreGetWrCircle__FP2WR4ENSK};
+void *D_002B5C78[10] = {(void *)2, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)GetCurrentOscillatorWave};
 
 // data-ok: retail's bytes at 0X2B5CA0
-void *D_002B5CA0[10] = {(void *)1, (void *)0x124, (void *)0xffff0000, (void *)GetWrWavelength__FP2WRPf, (void *)0xffff0000, (void *)SetWrWavelength__FP2WRf, (void *)0xffff0000, (void *)SetWrWavelength__FP2WRf, 0, 0};
+void *D_002B5CA0[10] = {(void *)1, (void *)0x124, (void *)0xffff0000, (void *)GetOscillatorWavelength, (void *)0xffff0000, (void *)SetOscillatorWavelength, (void *)0xffff0000, (void *)SetOscillatorWavelength, 0, 0};
 
 // data-ok: retail's bytes at 0X2B5CC8
-void *D_002B5CC8[10] = {(void *)1, (void *)0x2092, (void *)104, 0, (void *)104, 0, (void *)104, 0, (void *)0xffff0000, (void *)PwreGetWrCircle__FP2WR4ENSK};
+void *D_002B5CC8[10] = {(void *)1, (void *)0x2092, (void *)104, 0, (void *)104, 0, (void *)104, 0, (void *)0xffff0000, (void *)GetCurrentOscillatorWave};
 
 // data-ok: retail's bytes at 0X2B5CF0
-void *D_002B5CF0[10] = {(void *)1, (void *)0x2092, (void *)108, 0, (void *)108, 0, (void *)108, 0, (void *)0xffff0000, (void *)PwreGetWrCircle__FP2WR4ENSK};
+void *D_002B5CF0[10] = {(void *)1, (void *)0x2092, (void *)108, 0, (void *)108, 0, (void *)108, 0, (void *)0xffff0000, (void *)GetCurrentOscillatorWave};
 
 // data-ok: retail's bytes at 0X2B5D18
-void *D_002B5D18[10] = {(void *)2, (void *)0x2092, (void *)32, 0, (void *)32, 0, (void *)32, 0, (void *)0xffff0000, (void *)PwreGetWrCircle__FP2WR4ENSK};
+void *D_002B5D18[10] = {(void *)2, (void *)0x2092, (void *)32, 0, (void *)32, 0, (void *)32, 0, (void *)0xffff0000, (void *)GetCurrentOscillatorWave};
 
 // data-ok: retail's bytes at 0X2B5D40
-void *D_002B5D40[10] = {(void *)2, (void *)0x2092, (void *)64, 0, (void *)64, 0, (void *)64, 0, (void *)0xffff0000, (void *)PwreGetWrCircle__FP2WR4ENSK};
+void *D_002B5D40[10] = {(void *)2, (void *)0x2092, (void *)64, 0, (void *)64, 0, (void *)64, 0, (void *)0xffff0000, (void *)GetCurrentOscillatorWave};
 
 // data-ok: retail's bytes at 0X2B5D68
 struct {
@@ -4287,7 +4287,7 @@ struct {
     void *m1[9];
 } D_002B5D68 = {
     "\012",
-    {(void *)0x2092, (void *)48, 0, (void *)48, 0, (void *)48, 0, (void *)0xffff0000, (void *)PwreGetWrCircle__FP2WR4ENSK}
+    {(void *)0x2092, (void *)48, 0, (void *)48, 0, (void *)48, 0, (void *)0xffff0000, (void *)GetCurrentOscillatorWave}
 };
 
 // data-ok: retail's bytes at 0X2B5D90
@@ -4296,11 +4296,11 @@ struct {
     void *m1[9];
 } D_002B5D90 = {
     "\012",
-    {(void *)0x2092, (void *)80, 0, (void *)80, 0, (void *)80, 0, (void *)0xffff0000, (void *)PwreGetWrCircle__FP2WR4ENSK}
+    {(void *)0x2092, (void *)80, 0, (void *)80, 0, (void *)80, 0, (void *)0xffff0000, (void *)GetCurrentOscillatorWave}
 };
 
 // data-ok: retail's bytes at 0X2B5DB8
-void *D_002B5DB8[10] = {(void *)2, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)PwreGetWrBend__FP2WR4ENSK};
+void *D_002B5DB8[10] = {(void *)2, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)GetCurrentOscillatorWobble};
 
 // data-ok: retail's bytes at 0X2B5DE0
 struct {
@@ -4308,17 +4308,17 @@ struct {
     void *m1[9];
 } D_002B5DE0 = {
     "\012",
-    {(void *)0x2092, (void *)48, 0, (void *)48, 0, (void *)48, 0, (void *)0xffff0000, (void *)PwreGetWrBend__FP2WR4ENSK}
+    {(void *)0x2092, (void *)48, 0, (void *)48, 0, (void *)48, 0, (void *)0xffff0000, (void *)GetCurrentOscillatorWobble}
 };
 
 // data-ok: retail's bytes at 0X2B5E08
-void *D_002B5E08[10] = {(void *)1, (void *)0x2092, (void *)56, 0, (void *)56, 0, (void *)56, 0, (void *)0xffff0000, (void *)PwreGetWrBend__FP2WR4ENSK};
+void *D_002B5E08[10] = {(void *)1, (void *)0x2092, (void *)56, 0, (void *)56, 0, (void *)56, 0, (void *)0xffff0000, (void *)GetCurrentOscillatorWobble};
 
 // data-ok: retail's bytes at 0X2B5E30
 void *D_002B5E30[10] = {(void *)18, (void *)0x400, (void *)RefAddWrBendNoise, 0, 0, 0, (void *)4, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B5E58
-void *D_002B5E58[10] = {(void *)2, (void *)0x2092, (void *)32, 0, (void *)32, 0, (void *)32, 0, (void *)0xffff0000, (void *)PwreGetWrBend__FP2WR4ENSK};
+void *D_002B5E58[10] = {(void *)2, (void *)0x2092, (void *)32, 0, (void *)32, 0, (void *)32, 0, (void *)0xffff0000, (void *)GetCurrentOscillatorWobble};
 
 // data-ok: retail's bytes at 0X2B5E80
 struct {
@@ -4326,11 +4326,11 @@ struct {
     void *m1[9];
 } D_002B5E80 = {
     "\012",
-    {(void *)0x2092, (void *)128, 0, (void *)128, 0, (void *)128, 0, (void *)0xffff0000, (void *)PwreGetWrBend__FP2WR4ENSK}
+    {(void *)0x2092, (void *)128, 0, (void *)128, 0, (void *)128, 0, (void *)0xffff0000, (void *)GetCurrentOscillatorWobble}
 };
 
 // data-ok: retail's bytes at 0X2B5EA8
-void *D_002B5EA8[10] = {(void *)1, (void *)0x2092, (void *)136, 0, (void *)136, 0, (void *)136, 0, (void *)0xffff0000, (void *)PwreGetWrBend__FP2WR4ENSK};
+void *D_002B5EA8[10] = {(void *)1, (void *)0x2092, (void *)136, 0, (void *)136, 0, (void *)136, 0, (void *)0xffff0000, (void *)GetCurrentOscillatorWobble};
 
 // data-ok: retail's bytes at 0X2B5ED0
 void *D_002B5ED0[10] = {(void *)18, (void *)0x400, (void *)RefCallAddWrSwivelNoise, 0, 0, 0, (void *)4, 0, 0, 0};
@@ -6717,7 +6717,7 @@ EOPID D_002AE3B0 = {1, 0x92, {ibGet: 0x620}, {ibSet: 0x624}, {ibLoad: 0x624}, {}
 EOPID D_002AE3D8 = {5, 0x92, {ibGet: 0xe4}, {ibSet: 0xe4}, {ibLoad: 0xe4}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE400
-EOPID D_002AE400 = {7, 0x124, {pmfGet: {0, -1, {func_00221948}}}, {pmfSet: {0, -1, {func_00221818}}}, {pmfLoad: {0, -1, {func_00221818}}}, {}};
+EOPID D_002AE400 = {7, 0x124, {pmfGet: {0, -1, {func_00221948}}}, {pmfSet: {0, -1, {SelectCameraZoneStep}}}, {pmfLoad: {0, -1, {SelectCameraZoneStep}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE428
 EOPID D_002AE428 = {0x12, 0x400, {pfnLoad: func_001027E0}, {}, {}, {}};
@@ -6831,7 +6831,7 @@ EOPID D_002AE9A0 = {0xa, 0x92, {ibGet: 0x1b0}, {ibSet: 0x1b0}, {ibLoad: 0x1b0}, 
 EOPID D_002AE9C8 = {0x100f, 2, {ibGet: 0x134}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE9F0
-EOPID D_002AE9F0 = {0x100f, 0xa2, {ibGet: 0x13c}, {pmfSet: {0, -1, {SetTnTnsOverride}}}, {ibLoad: 0x13c}, {}};
+EOPID D_002AE9F0 = {0x100f, 0xa2, {ibGet: 0x13c}, {pmfSet: {0, -1, {SetCameraZoneForcedState}}}, {ibLoad: 0x13c}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AEA18
 EOPID D_002AEA18 = {0x1011, 0x92, {ibGet: 0xe8}, {ibSet: 0xe8}, {ibLoad: 0xe8}, {}};
@@ -7596,25 +7596,25 @@ EOPID D_002B1178 = {1, 0x92, {ibGet: 0xb0}, {ibSet: 0xb0}, {ibLoad: 0xb0}, {}};
 EOPID D_002B11A0 = {0x12, 1, {}, {pfnMethod: func_001058F0}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B11C8
-EOPID D_002B11C8 = {5, 0x122, {ibGet: 0xf4}, {pmfSet: {0, -1, {SetEmitterEnabled__FP7EMITTERi}}}, {pmfLoad: {0, -1, {SetEmitterEnabled__FP7EMITTERi}}}, {}};
+EOPID D_002B11C8 = {5, 0x122, {ibGet: 0xf4}, {pmfSet: {0, -1, {SetEffectSpawnerLimit}}}, {pmfLoad: {0, -1, {SetEffectSpawnerLimit}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B11F0
-EOPID D_002B11F0 = {0, 0x122, {ibGet: 0x114}, {pmfSet: {0, -1, {func_0015A2B0}}}, {pmfLoad: {0, -1, {func_0015A2B0}}}, {}};
+EOPID D_002B11F0 = {0, 0x122, {ibGet: 0x114}, {pmfSet: {0, -1, {SetEffectSpawnerTriggered}}}, {pmfLoad: {0, -1, {SetEffectSpawnerTriggered}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1218
-EOPID D_002B1218 = {0x1025, 0x2092, {ibGet: 0xf0}, {ibSet: 0xf0}, {ibLoad: 0xf0}, {0, -1, {func_00159A08}}};
+EOPID D_002B1218 = {0x1025, 0x2092, {ibGet: 0xf0}, {ibSet: 0xf0}, {ibLoad: 0xf0}, {0, -1, {MarkEffectSpawnerChanged}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1240
-EOPID D_002B1240 = {0xa, 0x2092, {ibGet: 0xf8}, {ibSet: 0xf8}, {ibLoad: 0xf8}, {0, -1, {func_00159A08}}};
+EOPID D_002B1240 = {0xa, 0x2092, {ibGet: 0xf8}, {ibSet: 0xf8}, {ibLoad: 0xf8}, {0, -1, {MarkEffectSpawnerChanged}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1268
-EOPID D_002B1268 = {1, 0x2092, {ibGet: 0x110}, {ibSet: 0x110}, {ibLoad: 0x110}, {0, -1, {func_00159A08}}};
+EOPID D_002B1268 = {1, 0x2092, {ibGet: 0x110}, {ibSet: 0x110}, {ibLoad: 0x110}, {0, -1, {MarkEffectSpawnerChanged}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1290
-EOPID D_002B1290 = {1, 0x2092, {ibGet: 0x104}, {ibSet: 0x104}, {ibLoad: 0x104}, {0, -1, {func_00159A08}}};
+EOPID D_002B1290 = {1, 0x2092, {ibGet: 0x104}, {ibSet: 0x104}, {ibLoad: 0x104}, {0, -1, {MarkEffectSpawnerChanged}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B12B8
-EOPID D_002B12B8 = {0xa, 0x2092, {ibGet: 0x108}, {ibSet: 0x108}, {ibLoad: 0x108}, {0, -1, {func_00159A08}}};
+EOPID D_002B12B8 = {0xa, 0x2092, {ibGet: 0x108}, {ibSet: 0x108}, {ibLoad: 0x108}, {0, -1, {MarkEffectSpawnerChanged}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B12E0
 EOPID D_002B12E0 = {0, 0x82, {ibGet: 0x100}, {}, {ibLoad: 0x100}, {}};
@@ -7632,7 +7632,7 @@ EOPID D_002B1358 = {0x12, 1, {}, {pfnMethod: RefCallPauseForever}, {}, {}};
 EOPID D_002B1380 = {0x12, 1, {}, {pfnMethod: RefCallUnpause}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B13A8
-EOPID D_002B13A8 = {0, 4, {pmfGet: {0, -1, {FPausedEmitter__FP7EMITTER}}}, {}, {}, {}};
+EOPID D_002B13A8 = {0, 4, {pmfGet: {0, -1, {IsEffectSpawnerHeld}}}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B13D0
 EOPID D_002B13D0 = {0x1021, 0x104, {pmfGet: {0, -1, {func_002589F0}}}, {}, {pmfLoad: {0, -1, {func_002589A8}}}, {}};
@@ -7956,19 +7956,19 @@ EOPID D_002B2438 = {0xa, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {f
 EOPID D_002B2460 = {1, 0x2092, {}, {}, {}, {0, -1, {func_00259960}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2488
-EOPID D_002B2488 = {0xe, 0x2092, {}, {}, {}, {0, -1, {PsfxEnsureExpls}}};
+EOPID D_002B2488 = {0xe, 0x2092, {}, {}, {}, {0, -1, {GetOrCreateSoundParams}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B24B0
-EOPID D_002B24B0 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PsfxEnsureExpls}}};
+EOPID D_002B24B0 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {GetOrCreateSoundParams}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B24D8
-EOPID D_002B24D8 = {1, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PsfxEnsureExpls}}};
+EOPID D_002B24D8 = {1, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {GetOrCreateSoundParams}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2500
-EOPID D_002B2500 = {1, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {PsfxEnsureExpls}}};
+EOPID D_002B2500 = {1, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {GetOrCreateSoundParams}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2528
-EOPID D_002B2528 = {1, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {PsfxEnsureExpls}}};
+EOPID D_002B2528 = {1, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {GetOrCreateSoundParams}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2550
 EOPID D_002B2550 = {0x12, 1, {}, {pfnMethod: func_00105CD0}, {cArg: 1}, {}};
@@ -9030,49 +9030,49 @@ EOPID D_002B5C28 = {0x12, 0x400, {pfnLoad: RefAddWrCircleWarp}, {}, {}, {}};
 EOPID D_002B5C50 = {0x12, 0x400, {pfnLoad: RefAddWrBendWarp}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5C78
-EOPID D_002B5C78 = {2, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {PwreGetWrCircle__FP2WR4ENSK}}};
+EOPID D_002B5C78 = {2, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {GetCurrentOscillatorWave}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5CA0
-EOPID D_002B5CA0 = {1, 0x124, {pmfGet: {0, -1, {GetWrWavelength__FP2WRPf}}}, {pmfSet: {0, -1, {SetWrWavelength__FP2WRf}}}, {pmfLoad: {0, -1, {SetWrWavelength__FP2WRf}}}, {}};
+EOPID D_002B5CA0 = {1, 0x124, {pmfGet: {0, -1, {GetOscillatorWavelength}}}, {pmfSet: {0, -1, {SetOscillatorWavelength}}}, {pmfLoad: {0, -1, {SetOscillatorWavelength}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5CC8
-EOPID D_002B5CC8 = {1, 0x2092, {ibGet: 0x68}, {ibSet: 0x68}, {ibLoad: 0x68}, {0, -1, {PwreGetWrCircle__FP2WR4ENSK}}};
+EOPID D_002B5CC8 = {1, 0x2092, {ibGet: 0x68}, {ibSet: 0x68}, {ibLoad: 0x68}, {0, -1, {GetCurrentOscillatorWave}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5CF0
-EOPID D_002B5CF0 = {1, 0x2092, {ibGet: 0x6c}, {ibSet: 0x6c}, {ibLoad: 0x6c}, {0, -1, {PwreGetWrCircle__FP2WR4ENSK}}};
+EOPID D_002B5CF0 = {1, 0x2092, {ibGet: 0x6c}, {ibSet: 0x6c}, {ibLoad: 0x6c}, {0, -1, {GetCurrentOscillatorWave}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5D18
-EOPID D_002B5D18 = {2, 0x2092, {ibGet: 0x20}, {ibSet: 0x20}, {ibLoad: 0x20}, {0, -1, {PwreGetWrCircle__FP2WR4ENSK}}};
+EOPID D_002B5D18 = {2, 0x2092, {ibGet: 0x20}, {ibSet: 0x20}, {ibLoad: 0x20}, {0, -1, {GetCurrentOscillatorWave}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5D40
-EOPID D_002B5D40 = {2, 0x2092, {ibGet: 0x40}, {ibSet: 0x40}, {ibLoad: 0x40}, {0, -1, {PwreGetWrCircle__FP2WR4ENSK}}};
+EOPID D_002B5D40 = {2, 0x2092, {ibGet: 0x40}, {ibSet: 0x40}, {ibLoad: 0x40}, {0, -1, {GetCurrentOscillatorWave}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5D68
-EOPID D_002B5D68 = {0xa, 0x2092, {ibGet: 0x30}, {ibSet: 0x30}, {ibLoad: 0x30}, {0, -1, {PwreGetWrCircle__FP2WR4ENSK}}};
+EOPID D_002B5D68 = {0xa, 0x2092, {ibGet: 0x30}, {ibSet: 0x30}, {ibLoad: 0x30}, {0, -1, {GetCurrentOscillatorWave}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5D90
-EOPID D_002B5D90 = {0xa, 0x2092, {ibGet: 0x50}, {ibSet: 0x50}, {ibLoad: 0x50}, {0, -1, {PwreGetWrCircle__FP2WR4ENSK}}};
+EOPID D_002B5D90 = {0xa, 0x2092, {ibGet: 0x50}, {ibSet: 0x50}, {ibLoad: 0x50}, {0, -1, {GetCurrentOscillatorWave}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5DB8
-EOPID D_002B5DB8 = {2, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {PwreGetWrBend__FP2WR4ENSK}}};
+EOPID D_002B5DB8 = {2, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {GetCurrentOscillatorWobble}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5DE0
-EOPID D_002B5DE0 = {0xa, 0x2092, {ibGet: 0x30}, {ibSet: 0x30}, {ibLoad: 0x30}, {0, -1, {PwreGetWrBend__FP2WR4ENSK}}};
+EOPID D_002B5DE0 = {0xa, 0x2092, {ibGet: 0x30}, {ibSet: 0x30}, {ibLoad: 0x30}, {0, -1, {GetCurrentOscillatorWobble}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5E08
-EOPID D_002B5E08 = {1, 0x2092, {ibGet: 0x38}, {ibSet: 0x38}, {ibLoad: 0x38}, {0, -1, {PwreGetWrBend__FP2WR4ENSK}}};
+EOPID D_002B5E08 = {1, 0x2092, {ibGet: 0x38}, {ibSet: 0x38}, {ibLoad: 0x38}, {0, -1, {GetCurrentOscillatorWobble}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5E30
 EOPID D_002B5E30 = {0x12, 0x400, {pfnLoad: RefAddWrBendNoise}, {}, {cArg: 4}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5E58
-EOPID D_002B5E58 = {2, 0x2092, {ibGet: 0x20}, {ibSet: 0x20}, {ibLoad: 0x20}, {0, -1, {PwreGetWrBend__FP2WR4ENSK}}};
+EOPID D_002B5E58 = {2, 0x2092, {ibGet: 0x20}, {ibSet: 0x20}, {ibLoad: 0x20}, {0, -1, {GetCurrentOscillatorWobble}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5E80
-EOPID D_002B5E80 = {0xa, 0x2092, {ibGet: 0x80}, {ibSet: 0x80}, {ibLoad: 0x80}, {0, -1, {PwreGetWrBend__FP2WR4ENSK}}};
+EOPID D_002B5E80 = {0xa, 0x2092, {ibGet: 0x80}, {ibSet: 0x80}, {ibLoad: 0x80}, {0, -1, {GetCurrentOscillatorWobble}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5EA8
-EOPID D_002B5EA8 = {1, 0x2092, {ibGet: 0x88}, {ibSet: 0x88}, {ibLoad: 0x88}, {0, -1, {PwreGetWrBend__FP2WR4ENSK}}};
+EOPID D_002B5EA8 = {1, 0x2092, {ibGet: 0x88}, {ibSet: 0x88}, {ibLoad: 0x88}, {0, -1, {GetCurrentOscillatorWobble}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5ED0
 EOPID D_002B5ED0 = {0x12, 0x400, {pfnLoad: RefCallAddWrSwivelNoise}, {}, {cArg: 4}, {}};

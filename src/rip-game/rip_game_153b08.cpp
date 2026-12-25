@@ -28,7 +28,7 @@ void LoadLoFromBrx(RECORDOWNER *, Bis *);
 unsigned ReadBufferedU8(Bis *);
 int ReadBufferedS8(Bis *);
 int ReadBufferedS32(Bis *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void ReadBufferedString(Bis *, NAMEDRECORD *, void *, int);
 void ReadBufferedBlock64(Bis *, void *);
 extern char g_2dd590;
@@ -43,7 +43,7 @@ extern "C" void func_00153B08(RECORDOWNER *owner, Bis *stream)
     request.cb = recordCount * sizeof(NAMEDRECORD);
     request.cbAlign = 0x10;
     owner->recordCount = recordCount;
-    owner->records = (NAMEDRECORD *)PvAllocSwClearImpl__Fi(&request);
+    owner->records = (NAMEDRECORD *)AllocateZeroedFrontMemory(&request);
     for (int index = 0; index < owner->recordCount; index++) {
         NAMEDRECORD *record = owner->records + index;
         ReadBufferedString(stream, record, &g_2dd590, 7);

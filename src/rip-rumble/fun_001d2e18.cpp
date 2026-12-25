@@ -27,7 +27,7 @@ QW ConvertXfVec(XF *, XF *, QW);
 float GLimitAbs__Fff(float, float);
 void AddSoAngularAcceleration(SO *, QW);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
-QW LimitVectorLength__FP6VECTORfT0(QW, float);
+QW ClampVectorLength(QW, float);
 void AddSoAcceleration(SO *, QW);
 extern QW g_2a2dd0, g_2a2dc0;
 extern CLQ D_002C2100, g_2c2120, g_2c2130;
@@ -167,7 +167,7 @@ void AddVehicleGravityAcceleration(VEHICLE *vehicle)
     acc.q = ScaleByReciprocalX(VectorSub(velWanted.q, velLocal.q), FrameTime(&g_2dded0).m_q);
     acc.v.z = 0.0f;
     acc.v.x = GClamp(acc.v.x, accelMin, accelMax);
-    accLimited.q = LimitVectorLength__FP6VECTORfT0(acc.q, grip);
+    accLimited.q = ClampVectorLength(acc.q, grip);
     accWorld.q = ConvertXfVec(vehicle->pxfAngular, 0, accLimited.q);
     AddSoAcceleration(vehicle, accWorld.q);
 }

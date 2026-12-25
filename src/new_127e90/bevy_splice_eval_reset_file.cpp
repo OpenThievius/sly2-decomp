@@ -242,7 +242,7 @@ void func_002574F0(void);
 void func_002574F8(void);
 void func_00257500(void);
 void func_00257508(void);
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 void CGc_MarkRef(Gc_1286E0 *, Ref_1286E0 *);
 void bevy_splice_eval_reset_1286E0(Gc_1286E0 *);
 void SweepFrames(void);
@@ -273,7 +273,7 @@ static inline void *PvAllocStack(int cb)
     VECTOR vecUnused; // frame: retail has an untouched 16-byte slot at sp+0x20
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocStackImpl__Fi(&req);
+    return AllocateBackMemory(&req);
 }
 
 static inline FrameNode_1286E0 *FrameNodeFromLink(unsigned index, unsigned pool)

@@ -26,7 +26,7 @@ void GoalAnim_SetState(GOALGRAB *, int);
 void func_0017AA78(GOALGRAB *, LEAD *, QW *, QW *);
 ACTVAL *func_0012DE58(SO *, XF *, int, float, QW, QW);
 SO *PpoSwFocusBase(SW *);
-void TriggerJoyRumbleRumk__FP3JOY4RUMKf(void *, int, float);
+void StartPadRecordPattern(void *, int, float);
 float *PeaFindAsegLabel(void *, int);
 void SeekAsega(void *, int, float, float);
 QW PosLoWorld(LO *);
@@ -101,7 +101,7 @@ extern "C" void GoalAnimLeap_SetState(GOALGRAB *pgoal, int state)
         if (GOAL_GUARD(pgoal)->field_0x334) {
             SO *pfocus = PpoSwFocusBase(&B_003DD490);
             if (pfocus && pgoal->psoHeld == pfocus)
-                TriggerJoyRumbleRumk__FP3JOY4RUMKf(B_002DFC00, 3, 0.15f);
+                StartPadRecordPattern(B_002DFC00, 3, 0.15f);
         }
         break;
     }

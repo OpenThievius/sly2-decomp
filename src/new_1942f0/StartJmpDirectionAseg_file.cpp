@@ -64,7 +64,7 @@ extern "C" QW ConvertXfVec(void *, void *, QW);
 extern "C" float DtSolveJumpLaunch(QW, QW, float, float, float, float);
 extern "C" int FIsBasicDerivedFrom(void *, int);
 extern "C" QW GetJmpLaunchVelocity(JMP *, int);
-extern "C" void GetNormalVectors__FP6VECTORN30(QW, QW, QW, void *);
+extern "C" void BuildPerpendicularPair(QW, QW, QW, void *);
 extern "C" QW PosLoWorld(void *);
 extern "C" void ReblendAsegbl(void *);
 extern "C" void RecalcSwOxfFilterForObject(void *, void *);
@@ -181,7 +181,7 @@ extern "C" void SetJmpBodyState(char *jmp, int jmpbs, void *param)
         temp.q = ConvertXfPos(F(F(jmp, char *, 0xC8), void *, 0), 0, F(jmp, QW, 0xD0));
         scale.q = VectorFromFloat(-1.0f);
         normals[0] = VectorScaleX(F(jmp, QW, 0xE0), scale.q);
-        GetNormalVectors__FP6VECTORN30(normals[0], g_2a2dc0, g_2a2db0, &normals[1]);
+        BuildPerpendicularPair(normals[0], g_2a2dc0, g_2a2db0, &normals[1]);
         temp.q = VectorSub(temp.q, TransformVector(F(jmp, QW, 0xF0), normals[0], normals[1], normals[2]));
         QW pos = temp.q;
         char *body = F(jmp, char *, 0);
@@ -406,7 +406,7 @@ float DtSolveJumpLaunch(QW velocity, QW gravity, float lowX, float highX, float 
     return best;
 }
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" void SetJmpBodyState(char *, int, void *);
 
@@ -424,7 +424,7 @@ static inline float *PvAllocStack(ALLOCREQ *preq, int cb)
 {
     preq->cb = cb;
     preq->cbAlign = 0x10;
-    return (float *)PvAllocStackImpl__Fi(preq);
+    return (float *)AllocateBackMemory(preq);
 }
 
 extern "C" void LimitJmpAccelByContacts(JMP *pjmp, QW *paccel)
@@ -539,7 +539,7 @@ extern "C" MATRIX3Q *PmatLoWorld(void *);
 
 extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 
-extern "C" QW LimitVectorLength__FP6VECTORfT0(QW, float);
+extern "C" QW ClampVectorLength(QW, float);
 
 extern "C" void AddSoAcceleration(SO *, QW);
 
@@ -623,7 +623,7 @@ void bevy_player_p18_gadget_glide_force(JMP *pjmp)
         local.v.y = GSmooth__FfffP3SMPPf(local.v.y, 0.0f, g_2dded0.dt, &D_002BF7B8, 0);
         local.v.z = GSmooth__FfffP3SMPPf(local.v.z, pjmp->dzGlide, g_2dded0.dt, &D_002BF7C8, 0);
         QW goal = TransformVector(local.q, matNext.row[0], matNext.row[1], matNext.row[2]);
-        QW accel = LimitVectorLength__FP6VECTORfT0(ScaleByReciprocalX(VectorSub(goal, velocity), VectorHolderFromMemory(g_2dded0.dt).m_q), D_002BF7D4); // retail: lw $s0,4($s0); qmtc2.ni $s0
+        QW accel = ClampVectorLength(ScaleByReciprocalX(VectorSub(goal, velocity), VectorHolderFromMemory(g_2dded0.dt).m_q), D_002BF7D4); // retail: lw $s0,4($s0); qmtc2.ni $s0
         if (LaneZInGeneralRegister(accel) < 0.0f) {
             VU_SCALE flat;
             flat.q = VectorFromFloats3(LaneX(accel), LaneYInGeneralRegister(accel), 0.0f);
@@ -801,7 +801,7 @@ extern "C" int FJtStuck(JT *, float *, float);
 
 extern "C" void WarpJtToSafePoint(JT *, int);
 
-extern "C" QW PosSmooth(QW, QW, void *, int, float);
+extern "C" QW ApproachPointWithRamp(QW, QW, void *, int, float);
 
 extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *, GEOM *, QW, int, void *, QW *);
 
@@ -968,7 +968,7 @@ extern "C" void UpdateJmpBodyState(JMP *pjmp)
                 SetJmpBodyState((char *)pjmp, 4, 0);
             } else {
                 JT *pjtSmooth = pjmp->pjt;
-                pjtSmooth->posOffset = PosSmooth(pjtSmooth->posOffset, g_2a2dd0, D_002BF820, 0, g_2dded0.dt);
+                pjtSmooth->posOffset = ApproachPointWithRamp(pjtSmooth->posOffset, g_2a2dd0, D_002BF820, 0, g_2dded0.dt);
                 posEdge.q = ConvertXfPos(pjmp->pgeomEdge->pxf, 0, pjmp->posEdge);
                 if (g_2dded0.t - pjmp->tState > 0.03f &&
                     !FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(pjmp, pjmp->pgeomEdge, posEdge.q, pjmp->field_0x100,
@@ -1178,7 +1178,7 @@ extern "C" float D_002BF8A0;
 
 extern "C" void MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(JMPMEASURE *, QW, ALO *, QW, QW, float *, float *, QW *, QW *);
 
-extern "C" void ClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
+extern "C" void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 
 extern "C" QW VelocityXfAtPos(void *, int, QW);
 
@@ -1190,7 +1190,7 @@ extern "C" float RadYawSo(SO *);
 
 extern "C" float RadNormalize__Ff(float);
 
-extern "C" void CalculateSinCos__FfPfT1(float, float *, float *);
+extern "C" void ComputeSinCos(float, float *, float *);
 
 extern "C" void EvaluateCrvFromU(void *, float, QW *, QW *);
 
@@ -1198,7 +1198,7 @@ extern "C" void func_001CC2E8(void *);
 
 extern "C" void DrainJtPower(JT *, float);
 
-extern "C" QW SetVectorCylind__FP6VECTORfff(float, float, float);
+extern "C" QW ComputePolarOffset(float, float, float);
 
 extern "C" float cosf(float);
 
@@ -1206,7 +1206,7 @@ extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 
 extern "C" MATRIX3Q LoadRotateMatrixRad(float, QW);
 
-extern "C" float SProjectVector__FP6VECTORT0(QW, QW, QW *, QW *);
+extern "C" float SplitVectorAlongAxis(QW, QW, QW *, QW *);
 
 extern "C" void bevy_player_p18_gadget_glide_steer(JMPSTEER *);
 
@@ -1346,7 +1346,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
             velRelative.q = VectorSub(velCur, pglide->GetVelocityVec());
             posEnd.q = ScaleAddX(posStart.q, velRelative.q, VectorHolderFromFloat(GMinValue(0.25f, dt)).m_q);
             posEnd.v.z = posStart.v.z = 0.0f;
-            ClosestPointOnSegment(g_2a2dd0, posStart.q, posEnd.q, 0, &uSegment, &sSegment);
+            FindClosestPointOnSegment(g_2a2dd0, posStart.q, posEnd.q, 0, &uSegment, &sSegment);
             if (sSegment > D_002BF83C || uSegment == 0.0f) {
                 if (sSegment > D_002BF83C * 0.25f)
                     continue;
@@ -1379,7 +1379,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
             velRelative.q = VectorSub(velJt.q, velLand.q);
             posEnd.q = ScaleAddX(posStart.q, velRelative.q, VectorHolderFromFloat(GMinValue(0.25f, dt)).m_q);
             posEnd.v.z = posStart.v.z = 0.0f;
-            ClosestPointOnSegment(g_2a2dd0, posStart.q, posEnd.q, 0, &uSegmentLand, &sSegmentLand);
+            FindClosestPointOnSegment(g_2a2dd0, posStart.q, posEnd.q, 0, &uSegmentLand, &sSegmentLand);
             if (sSegmentLand > pland->radiusLand || uSegmentLand == 0.0f) {
                 if (sSegmentLand > pland->radiusLand * 0.25f)
                     continue;
@@ -1493,7 +1493,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
     case 20: {
         float sinStick, cosStick;
         float radYaw = RadYawSo(pjmp->pjt);
-        CalculateSinCos__FfPfT1(RadNormalize__Ff(pjoy->radStick - radYaw), &sinStick, &cosStick);
+        ComputeSinCos(RadNormalize__Ff(pjoy->radStick - radYaw), &sinStick, &cosStick);
         float forward = cosStick * pjoy->uStick;
         float side = sinStick * pjoy->uStick;
         float uBlend = (forward + 1.0f) * 0.5f;
@@ -1545,7 +1545,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
     case 22: {
         DrainJtPower(pjmp->pjt, D_002BF878);
         JT *pjtGoal = pjmp->pjt;
-        pjtGoal->velGoal = SetVectorCylind__FP6VECTORfff(pjoy->radStick + 3.1415927f, pjoy->uStick * D_002BF87C, D_002BF880);
+        pjtGoal->velGoal = ComputePolarOffset(pjoy->radStick + 3.1415927f, pjoy->uStick * D_002BF87C, D_002BF880);
         if (FMovingXy(velJt.q))
             pjmp->pjt->radHeading = atan2f(velJt.v.y, velJt.v.x) + radOffset;
         MATRIX3Q matTilt;
@@ -1592,7 +1592,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
         }
         gWish *= pjmp->gWish;
         VU_QUAD velWish;
-        velWish.q = SetVectorCylind__FP6VECTORfff(pjoy->radStick, pjoy->uStick * gWish, 0.0f);
+        velWish.q = ComputePolarOffset(pjoy->radStick, pjoy->uStick * gWish, 0.0f);
         JT *pjtWish = pjmp->pjt;
         QW *prow = pjtWish->matHeading.row;
         pjtWish->velGoal = VectorScaleX(RowDots(prow[0], prow[1], prow[2], velWish.q), VectorHolderFromFloat(-1.0f).m_q);
@@ -1602,10 +1602,10 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
             velocity.q = pjmp->pjt->GetVelocityVec();
             velocity.v.z = 0.0f;
             float speed = NormalizeVector_197F98(&velocity.q, &g_2a2da0);
-            float sProject = SProjectVector__FP6VECTORT0(velWish.q, velocity.q, 0, &velSide.q);
+            float sProject = SplitVectorAlongAxis(velWish.q, velocity.q, 0, &velSide.q);
             if (sProject < speed && sProject > speed * -0.25f) {
                 velWish.q = ScaleAddX(velSide.q, velocity.q, VectorHolderFromFloat(speed).m_q);
-                velWish.q = LimitVectorLength__FP6VECTORfT0(velWish.q, gWish);
+                velWish.q = ClampVectorLength(velWish.q, gWish);
             }
         }
         if (pjmp->ploRide) {
@@ -1624,7 +1624,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
         func_00140C88((char *)pjmp->pjt, (void *)pjmp->field_0x170);
 }
 
-extern "C" void GetNormalVectors__FP6VECTORN30(QW, QW, QW, void *);
+extern "C" void BuildPerpendicularPair(QW, QW, QW, void *);
 
 extern QW g_2a2dc0;
 
@@ -1641,7 +1641,7 @@ extern "C" void func_001991A0(JMP *pjmp)
     VU_SCALE scale;
     scale.q = VectorFromFloat(-1.0f);
     l.normalIn = VectorScaleX(pjmp->dirEdge, scale.q);
-    GetNormalVectors__FP6VECTORN30(l.normalIn, g_2a2dc0, g_2a2db0, &l.side0);
+    BuildPerpendicularPair(l.normalIn, g_2a2dc0, g_2a2db0, &l.side0);
     l.posLedge = VectorSub(l.posLedge, TransformVector(pjmp->vecF0, l.normalIn, l.side0, l.side1));
     pjmp->pjt->Slot82(7, pjmp->pgeomEdge->pso, l.posLedge, g_2a2db0, l.posJt);
 }
@@ -1817,7 +1817,7 @@ extern "C" int FCheckJtEdgeNormal__FP2JTP6VECTORT1(JMP *pjmp, QW pos, QW normal)
     int chit = 0;
 
     axes.row[0] = normal;
-    GetNormalVectors__FP6VECTORN30(normal, g_2a2dc0, g_2a2db0, &axes.row[1]);
+    BuildPerpendicularPair(normal, g_2a2dc0, g_2a2db0, &axes.row[1]);
     __as__6VECTORG9VU_VECTOR((VECTOR *)&mat.row[3], pos);
     MATRIX4 *pmat = &mat;
     *(MATRIX3Q *)pmat = axes;
@@ -2032,7 +2032,7 @@ static inline void *PvAllocStack_19A098(int cb)
     ALLOCREQ request;
     request.cb = cb;
     request.cbAlign = 0x10;
-    return PvAllocStackImpl__Fi(&request);
+    return AllocateBackMemory(&request);
 }
 
 static inline QW ContactNormal(XP *pxp, SO *pso)

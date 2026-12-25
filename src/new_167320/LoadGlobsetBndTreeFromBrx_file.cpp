@@ -68,7 +68,7 @@ extern "C" float ReadBufferedFloat_167870(BIS_167870 *);
 
 extern "C" void ReadBufferedVector3_167870(BIS_167870 *, void *);
 
-extern "C" void *PvAllocSwClearImpl__Fi_167870(REQ_167870 *);
+extern "C" void *AllocateZeroedFrontMemory_167870(REQ_167870 *);
 
 extern "C" void LoadGlobsetBndTreeFromBrx(GLOBSET_167870 *pglobset, BIS_167870 *pbis)
 {
@@ -78,7 +78,7 @@ extern "C" void LoadGlobsetBndTreeFromBrx(GLOBSET_167870 *pglobset, BIS_167870 *
     REQ_167870 req;
     req.size = cnode << 7;
     req.align = 0x10;
-    BNDNODE_167870 *anode = (BNDNODE_167870 *)PvAllocSwClearImpl__Fi_167870(&req);
+    BNDNODE_167870 *anode = (BNDNODE_167870 *)AllocateZeroedFrontMemory_167870(&req);
     for (int inode = 0; inode < cnode; inode++) {
         float sMaxLimit = 1e10f;
         BNDNODE_167870 *pnode = &anode[inode];
@@ -131,7 +131,7 @@ extern "C" SO *PloFindSwObject_thunk(SW *, int, int, void *);
 
 extern "C" MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 
-extern "C" void func_0022B7A0(SO *, GLOBLINK *);
+extern "C" void AttachPartToOscillator(SO *, GLOBLINK *);
 
 extern "C" struct SW B_003DD490;
 
@@ -172,7 +172,7 @@ extern "C" void BindGlobset(GLOBSETLINKED *pglobset)
     for (GLOBLINK *pglink = pglobset->pglinkFirst; pglink != 0; pglink = pglink->pglinkNext) {
         SO *pso = PloFindSwObject_thunk(&B_003DD490, 4, pglink->oid, pglobset->palo);
         if (pso != 0)
-            func_0022B7A0(pso, pglink);
+            AttachPartToOscillator(pso, pglink);
     }
 }
 
@@ -270,7 +270,7 @@ extern "C" void EnsureVu1Code__FP4VIFSPvT1_167FC0(void *, const void *, const vo
 
 extern "C" void AddDmaCnt__4DMAS_167FC0(void *);
 
-extern "C" void AddVifFlusha__4VIFS_167FC0(void *);
+extern "C" void WriteVifFlushA_167FC0(void *);
 
 extern "C" void AddVifBaseOffset__4VIFSii_167FC0(void *, int, int);
 
@@ -292,7 +292,7 @@ extern "C" void UploadRelightLights(void *vifs)
     int index;
     EnsureVu1Code__FP4VIFSPvT1_167FC0(vifs, RO_0025E090, RO_0025E668);
     AddDmaCnt__4DMAS_167FC0(vifs);
-    AddVifFlusha__4VIFS_167FC0(vifs);
+    WriteVifFlushA_167FC0(vifs);
     AddVifBaseOffset__4VIFSii_167FC0(vifs, 0x32, 0);
     int count = CploFindSwObjectsByClass(&B_003DD490, 0x505, 4, 0, 0x180, lights);
     for (index = 0; index < count; index++) {
@@ -334,13 +334,13 @@ void AddDmaCnt__4DMAS_1681B0(void *);                         /* extern */
 
 void AddVifBaseOffset__4VIFSii_1681B0(void *, s32, s32); /* extern */
 
-s32 AddVifFlusha__4VIFS_1681B0(void *);                   /* extern */
+s32 WriteVifFlushA_1681B0(void *);                   /* extern */
 
 s32 EndDmaCnt__4DMAS_1681B0(void *);                      /* extern */
 
 void func_001681B0(void *arg0) {
     AddDmaCnt__4DMAS_1681B0(arg0);
-    AddVifFlusha__4VIFS_1681B0(arg0);
+    WriteVifFlushA_1681B0(arg0);
     AddVifBaseOffset__4VIFSii_1681B0(arg0, 0x32, 0x1E7);
     EndDmaCnt__4DMAS_1681B0(arg0);
 }
@@ -365,7 +365,7 @@ extern "C" void CopyAb__FPvT0Ui(void *, const void *, unsigned);
 
 extern "C" float GMaxAxisScale(MATRIX4 *);
 
-extern "C" RENDERRECORD_1681F8 *OnGameLoad__FP4GAME(void);
+extern "C" RENDERRECORD_1681F8 *AddDrawEntry(void);
 
 extern "C" VIFS g_2dea28;
 
@@ -467,7 +467,7 @@ extern "C" void func_001681F8(GLOBSET *pglobset)
             AddPacket(&g_2dea28, &packet);
             PadEnd(&g_2dea28);
             EndTag(&g_2dea28, ptag);
-            RENDERRECORD_1681F8 *precord = OnGameLoad__FP4GAME();
+            RENDERRECORD_1681F8 *precord = AddDrawEntry();
             precord->pchain0 = ptag;
             precord->type = 0;
             precord->unk4 = 0;
@@ -588,7 +588,7 @@ struct WRMATRICES {
     /* 0x7F0 */ MATRIX4 amatDuv[4];
 };
 
-/* one entry of the frame's draw list (OnGameLoad__FP4GAME hands out the next) */
+/* one entry of the frame's draw list (AddDrawEntry hands out the next) */
 struct DRAWREC {
     /* 0x0 */ s32 ipass;
     /* 0x4 */ union { f32 sort; u32 wSort; };
@@ -600,7 +600,7 @@ extern "C" const MATRIX4 RO_002A2D30;
 
 extern "C" int FUpdatableSaa__FP3SAA_169198(SAA *);
 
-extern "C" DRAWREC *OnGameLoad__FP4GAME_169198(void);
+extern "C" DRAWREC *AddDrawEntry_169198(void);
 
 extern "C" int FInsideCmMrd(CM *, QW, float *, float);
 
@@ -792,7 +792,7 @@ extern "C" void RenderGlobset(GLOBSETSHADE *pglobset, MATRIX4 *pmatDraw, float u
         }
         PadEnd(&g_2dea28);
         EndTag(&g_2dea28, ptagCnt);
-        DRAWREC *prec = OnGameLoad__FP4GAME_169198();
+        DRAWREC *prec = AddDrawEntry_169198();
         int ipass = ((u32)pglobi->grf >> 3) & 0x1F;
         switch (ipass) {
         case 3:
@@ -929,7 +929,7 @@ extern "C" void func_00169198(GLOBSET *pglobset, RTALO *prtalo)
         }
         PadEnd(&g_2dea28);
         EndTag(&g_2dea28, ptagCnt);
-        DRAWREC *prec = OnGameLoad__FP4GAME_169198();
+        DRAWREC *prec = AddDrawEntry_169198();
         prec->ipass = ipass;
         if (pglobi->grf & 0x400)
             prec->sort = pglob->f4;
@@ -1286,7 +1286,7 @@ extern "C" void ReadBufferedQuadratic(void *, void *);
 
 extern "C" void ReadBufferedRange(void *, void *);
 
-extern "C" void AllocStack__4DMASi(DMAS *, int);
+extern "C" void AllocateTempPacketBuffer(DMAS *, int);
 
 extern "C" void AddDmaCnt__4DMAS(DMAS *);
 
@@ -1308,7 +1308,7 @@ extern "C" void AddVifStcycl__4VIFSii(VIFS *, int, int);
 
 extern "C" void AddVifStmask__4VIFSUi(VIFS *, int);
 
-extern "C" void AddVifStrow__4VIFSP2QW(VIFS *, void *);
+extern "C" void WriteVifStrow(VIFS *, void *);
 
 extern "C" void AddVifMscal__4VIFSPv(VIFS *, void *);
 
@@ -1316,15 +1316,15 @@ extern "C" int FIsBasicDerivedFrom(void *, int);
 
 extern "C" void BuildCmFgfn__FP2CMfP4FGFN(CM *, float, FGFN *);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
-extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 
 extern "C" void qsort(void *, unsigned int, unsigned int, int (*)(const void *, const void *));
 
@@ -1403,15 +1403,15 @@ static inline u32 QwRelocated(u32 cb, u32 from, u32 to, u32 qw)
     return qw;
 }
 
-static inline void *PvAllocSwClear_16A000(int cb, int cbAlign = 0x10) { ALLOCREQ req; req.cb = cb; req.cbAlign = cbAlign; return PvAllocSwClearImpl__Fi(&req); }
+static inline void *PvAllocSwClear_16A000(int cb, int cbAlign = 0x10) { ALLOCREQ req; req.cb = cb; req.cbAlign = cbAlign; return AllocateZeroedFrontMemory(&req); }
 
 static inline void *PvAllocSw(int cb, int cbAlign = 0x10) { ALLOCREQ req; req.cb = cb; req.cbAlign = cbAlign; return PvAllocSwImpl__Fi(&req); }
 
 static inline void *PvAllocSwCopy_16A000(int cb, void *pv, int cbAlign = 0x10) { ALLOCREQ req; req.cb = cb; req.cbAlign = cbAlign; return PvAllocSwCopyImpl__FiPv(&req, pv); }
 
-static inline void *PvAllocStack(int cb, int cbAlign = 0x10) { ALLOCREQ req; req.cb = cb; req.cbAlign = cbAlign; return PvAllocStackImpl__Fi(&req); }
+static inline void *PvAllocStack(int cb, int cbAlign = 0x10) { ALLOCREQ req; req.cb = cb; req.cbAlign = cbAlign; return AllocateBackMemory(&req); }
 
-static inline void *PvAllocStackClear(int cb, int cbAlign = 0x10) { ALLOCREQ req; req.cb = cb; req.cbAlign = cbAlign; return PvAllocStackClearImpl__Fi(&req); }
+static inline void *PvAllocStackClear(int cb, int cbAlign = 0x10) { ALLOCREQ req; req.cb = cb; req.cbAlign = cbAlign; return AllocateZeroedBackMemory(&req); }
 
 /* how many weights a vertex holds: at most four */
 static inline int CweightVertex(GLOB_16A000 *pglob)
@@ -1464,7 +1464,7 @@ extern "C" void LoadGlobFromBrx(GLOBSET_16A000 *const pglobset, GLOB_16A000 *pgl
     CStackFrame frame;
     VIFS vifs;
     VIFS vifsRefs;
-    AllocStack__4DMASi(&vifs, 0x2000);
+    AllocateTempPacketBuffer(&vifs, 0x2000);
     pglobi->cqwBefore = B_003DA790;
     u8 *pbRef = vifs.pbCur;
 
@@ -1472,7 +1472,7 @@ extern "C" void LoadGlobFromBrx(GLOBSET_16A000 *const pglobset, GLOB_16A000 *pgl
         AddDmaCnt__4DMAS(&vifs);
         pglobset->grf |= 0x8000L << 17;
     } else {
-        AllocStack__4DMASi(&vifsRefs, 0x800);
+        AllocateTempPacketBuffer(&vifsRefs, 0x800);
         if (FIsBasicDerivedFrom(pglobset->palo, 0x31) && !(pglob->grf & 4) && (u8)(pglob->type - 7) >= 2
             && pglob->sMax == 3.402823466e+38f && B_003DD490.field_0x3E40 == 0) {
             pglobi->fMatrixInChain = 1;
@@ -1558,7 +1558,7 @@ extern "C" void LoadGlobFromBrx(GLOBSET_16A000 *const pglobset, GLOB_16A000 *pgl
     int *apbatch[0x400];
     int cbatch = 0;
     if (!(pglob->grf & 1)) {
-        AllocStack__4DMASi(&vifsBatch, 0x2000);
+        AllocateTempPacketBuffer(&vifsBatch, 0x2000);
         AddDmaCnt__4DMAS(&vifsBatch);
     }
     int *acsm = (int *)PvAllocStackClear(csubglob * sizeof(int));
@@ -1856,7 +1856,7 @@ extern "C" void LoadGlobFromBrx(GLOBSET_16A000 *const pglobset, GLOB_16A000 *pgl
             AddVifStcycl__4VIFSii(&vifs, 1, 1);
             if (pglob->count != 0 && psm->cvtxUnique < psm->cvtx) {
                 if (pglob->count < 4) {
-                    AddVifStrow__4VIFSP2QW(&vifs, B_002DEB60);
+                    WriteVifStrow(&vifs, B_002DEB60);
                     AddVifStmask__4VIFSUi(&vifs, D_002BE540[CweightVertex(pglob)]);
                 }
                 UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, D_002BE558[CweightVertex(pglob)], psm->cvtx - psm->cvtxUnique, pdesc->weight, 0, &psm->aweight);
@@ -2159,7 +2159,7 @@ extern "C" void LoadGlobFromBrx(GLOBSET_16A000 *const pglobset, GLOB_16A000 *pgl
 extern "C" int ReadBufferedU16_16C8E0(BufferedStream *);
 extern "C" int ReadBufferedS16_16C8E0(BufferedStream *);
 extern "C" int ReadBufferedU8_16C8E0(BufferedStream *);
-extern "C" void *PvAllocStackClearImpl__Fi_16C8E0(ALLOCREQ *);
+extern "C" void *AllocateZeroedBackMemory_16C8E0(ALLOCREQ *);
 extern "C" void FilterColorRgba5551_1ed1a8(void *);
 
 extern "C" MAP_169AC8 *func_0016C8E0(CTX_169AC8 *, BufferedStream *pbis)
@@ -2170,17 +2170,17 @@ extern "C" MAP_169AC8 *func_0016C8E0(CTX_169AC8 *, BufferedStream *pbis)
         ALLOCREQ request;
         request.cb = 0xC;
         request.cbAlign = 0x10;
-        table = (MAP_169AC8 *)PvAllocStackClearImpl__Fi_16C8E0(&request);
+        table = (MAP_169AC8 *)AllocateZeroedBackMemory_16C8E0(&request);
         table->unk0 = count;
         request.cb = count * 8;
         request.cbAlign = 0x10;
-        table->avtxl = (VTXL_169AC8 *)PvAllocStackClearImpl__Fi_16C8E0(&request);
+        table->avtxl = (VTXL_169AC8 *)AllocateZeroedBackMemory_16C8E0(&request);
         for (int iset = 0; iset < table->unk0; iset++) {
             VTXL_169AC8 *set = &table->avtxl[iset];
             int itemCount = ReadBufferedU16_16C8E0(pbis);
             request.cb = itemCount * 6;
             request.cbAlign = 0x10;
-            set->avtx = (VTX_169AC8 *)PvAllocStackClearImpl__Fi_16C8E0(&request);
+            set->avtx = (VTX_169AC8 *)AllocateZeroedBackMemory_16C8E0(&request);
             for (int iitem = 0; iitem < itemCount; iitem++) {
                 VTX_169AC8 *item = (VTX_169AC8 *)((char *)set->avtx + iitem * 6);
                 unsigned short *second = &item->b;
@@ -2194,7 +2194,7 @@ extern "C" MAP_169AC8 *func_0016C8E0(CTX_169AC8 *, BufferedStream *pbis)
         int valueCount = ReadBufferedU16_16C8E0(pbis);
         request.cb = valueCount * 4;
         request.cbAlign = 0x10;
-        table->aivtxl = (int *)PvAllocStackClearImpl__Fi_16C8E0(&request);
+        table->aivtxl = (int *)AllocateZeroedBackMemory_16C8E0(&request);
         for (int ivalue = 0; ivalue < valueCount; ivalue++)
             table->aivtxl[ivalue] = ReadBufferedS16_16C8E0(pbis);
     }
@@ -2219,7 +2219,7 @@ struct L {
 
 extern "C" void c16CAA0__4VIFS(void *);
 
-extern "C" void AllocStack__4DMASi_16CAA0(void *, int);
+extern "C" void AllocateTempPacketBuffer_16CAA0(void *, int);
 
 extern "C" void AddDmaCnt__4DMAS_16CAA0(void *);
 
@@ -2231,7 +2231,7 @@ extern "C" int ReadBufferedS16_16CAA0(BufferedStream *);
 
 extern "C" int ReadBufferedS32_16CAA0(BufferedStream *);
 
-extern "C" void *PvAllocSwClearImpl__Fi_16CAA0(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory_16CAA0(ALLOCREQ *);
 
 extern "C" void UnpackHelper__4VIFS3UPKiiPiPPUi_16CAA0(void *, int, int, int, int, UNP **);
 
@@ -2239,7 +2239,7 @@ extern "C" void AddVifStcycl__4VIFSii_16CAA0(void *, int, int);
 
 extern "C" void VIFS_AddVifUnpackFromStream(void *, int, int, BufferedStream *, int);
 
-extern "C" void AddVifStrow__4VIFSP2QW_16CAA0(void *, void *);
+extern "C" void WriteVifStrow_16CAA0(void *, void *);
 
 extern "C" void AddVifStmask__4VIFSUi_16CAA0(void *, int);
 
@@ -2273,7 +2273,7 @@ static inline void *PvAllocSwClear(ALLOCREQ *preq, int cb)
 {
     preq->cb = cb;
     preq->cbAlign = 0x10;
-    return PvAllocSwClearImpl__Fi_16CAA0(preq);
+    return AllocateZeroedFrontMemory_16CAA0(preq);
 }
 
 struct GLOB_16CAA0 { u8 unknown_0x0[0x50]; u64 flags; };
@@ -2288,7 +2288,7 @@ extern "C" void LoadGlobStreamedFromBrx(GLOB_16CAA0 *glob, REC *rec, REC2 *rec2,
     glob->flags |= 0x8000L << 18;
     c16CAA0__4VIFS(l.vifs);
     CStackFrame_Construct(&l.frame0);
-    AllocStack__4DMASi_16CAA0(l.vifs, 0x2000);
+    AllocateTempPacketBuffer_16CAA0(l.vifs, 0x2000);
     AddDmaCnt__4DMAS_16CAA0(l.vifs);
     rec->count = ReadBufferedU8_16CAA0(stream);
     rec2->arr = (ENTRY *)PvAllocSwClear(&l.req, rec->count * sizeof(ENTRY));
@@ -2356,7 +2356,7 @@ extern "C" void LoadGlobStreamedFromBrx(GLOB_16CAA0 *glob, REC *rec, REC2 *rec2,
                     } while (slot < 4);
                 }
                 if (short4) {
-                    AddVifStrow__4VIFSP2QW_16CAA0(l.vifs, B_002DEB60);
+                    WriteVifStrow_16CAA0(l.vifs, B_002DEB60);
                     AddVifStmask__4VIFSUi_16CAA0(l.vifs, D_002BE540[nweights]);
                 }
                 VIFS_AddVifUnpackFromStream(l.vifs, D_002BE558[nweights], nverts, stream, punpack->w[4]);
@@ -2403,7 +2403,7 @@ static inline void *PvAllocSwClear_16CF78(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocSwClearImpl__Fi(&req);
+    return AllocateZeroedFrontMemory(&req);
 }
 
 static inline void *PvAllocStack_16CF78(int cb)
@@ -2411,7 +2411,7 @@ static inline void *PvAllocStack_16CF78(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocStackImpl__Fi(&req);
+    return AllocateBackMemory(&req);
 }
 
 static inline int MinInt_16CF78(int a, int b)
@@ -2439,7 +2439,7 @@ extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglob
     VECTOR *pvtx;
     int dmaOut;
     int count = 0;
-    AllocStack__4DMASi(&vifs, 0x2000);
+    AllocateTempPacketBuffer(&vifs, 0x2000);
     AddDmaCnt__4DMAS(&vifs);
     pglob->cweight = pbis->ReadU8();
     pglobi->aweight = (GLOBWEIGHT *)PvAllocSwClear_16CF78(pglob->cweight * sizeof(GLOBWEIGHT));
@@ -2512,7 +2512,7 @@ extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglob
             if (pglob->cweight != 0) {
                 int fShort = cweight < 4;
                 if (fShort) {
-                    AddVifStrow__4VIFSP2QW(&vifs, B_002DEB60);
+                    WriteVifStrow(&vifs, B_002DEB60);
                     AddVifStmask__4VIFSUi(&vifs, D_002BE540[cweight]);
                 }
                 UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, D_002BE558[cweight], cvtx, punpack->w0[7], 0, &pweights);
@@ -2570,7 +2570,7 @@ extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 
 extern "C" void PackAD__4GIFSll(GIFS *, int, s64);
 
-extern "C" void AddPrimList__4GIFSiUl(GIFS *, int, u64);
+extern "C" void BeginGifRegListTag(GIFS *, int, u64);
 
 extern "C" void ListUV__4GIFSii(GIFS *, int, int);
 
@@ -2616,7 +2616,7 @@ extern "C" void func_0016D6C8(GIFS *pgifs, int flags, void **pcursor)
     PackAD__4GIFSll(pgifs, 0x3B, 0x8000L << 24);
     PackAD__4GIFSll(pgifs, 1, (0xC040L << 17) | 0x8080L);
     PackAD__4GIFSll(pgifs, 0, 0x356);
-    AddPrimList__4GIFSiUl(pgifs, 4, 0x5353);
+    BeginGifRegListTag(pgifs, 4, 0x5353);
     int column = (flags & 0x40) ? 0 : 8;
     int row = (flags & 0x10) ? 0 : 8;
     if (column < 0x200) {
@@ -2640,19 +2640,19 @@ extern "C" void func_0016D6C8(GIFS *pgifs, int flags, void **pcursor)
     PackAD__4GIFSll(pgifs, 0x41, ((0xE000L << 30) | 0x8000L) << 10);
 }
 
-extern "C" void AddDmaCall__4DMASP2QW_16DA48(void *, void *);
+extern "C" void AddDmaCallTag_16DA48(void *, void *);
 
 extern "C" void AddDmaCnt__4DMAS_16DA48(void *);
 
-extern "C" void AddPrimList__4GIFSiUl_16DA48(GIFS *, int, u64);
+extern "C" void BeginGifRegListTag_16DA48(GIFS *, int, u64);
 
 extern "C" void AddPrimPack__4GIFSiiUl_16DA48(GIFS *, int, int, u64);
 
 extern "C" void AddVifBaseOffset__4VIFSii_16DA48(void *, int, int);
 
-extern "C" void AddVifFlush__4VIFS_16DA48(void *);
+extern "C" void WriteVifFlush_16DA48(void *);
 
-extern "C" void AddVifFlusha__4VIFS_16DA48(void *);
+extern "C" void WriteVifFlushA_16DA48(void *);
 
 extern "C" void AddVifMscal__4VIFSPv_16DA48(void *, void *);
 
@@ -2696,8 +2696,8 @@ extern "C" void func_0016DA48(void *arg0, int arg1, int arg2) {
     EnsureVu1Code__FP4VIFSPvT1_16DA48(arg0, RO_0025C1C0, RO_0025E040);
     AddDmaCnt__4DMAS_16DA48(arg0);
     if (arg2 != 7 && B_003E12C8 != 0) {
-        AddVifFlush__4VIFS_16DA48(arg0);
-        AddDmaCall__4DMASP2QW_16DA48(arg0, B_002DF800);
+        WriteVifFlush_16DA48(arg0);
+        AddDmaCallTag_16DA48(arg0, B_002DF800);
         AddVifBaseOffset__4VIFSii_16DA48(arg0, 0x32, 0x1E7);
     }
     UnpackHelper__4VIFS3UPKiiPiPPUi_16DA48(arg0, 5, 5, 0x1B, 0, &cursorStart);
@@ -2726,7 +2726,7 @@ extern "C" void func_0016DA48(void *arg0, int arg1, int arg2) {
     PackAD__4GIFSll_16DA48(&gifs, 0, 6);
     int xyzB = 0x7200;
     int xyzA = 0x7000;
-    AddPrimList__4GIFSiUl_16DA48(&gifs, 2, 0x55);
+    BeginGifRegListTag_16DA48(&gifs, 2, 0x55);
     int remaining = 0x1E0;
     do {
         GIFS_ListXYZ(&gifs, xyzA, 0x7900, 0);
@@ -2743,25 +2743,25 @@ extern "C" void func_0016DA48(void *arg0, int arg1, int arg2) {
     EndPrim__4GIFSi_16DA48(&gifs, 1);
     func_0016D698_16DA48(-1, &gifs, &cursor);
     AddVifUnpack__4VIFS3UPKiPvi_16DA48(arg0, 0xC, ((uptr)gifs.pbCur - (uptr)gifs.pbBase) >> 4, gifs.pbBase, 0x23);
-    AddVifFlusha__4VIFS_16DA48(arg0);
+    WriteVifFlushA_16DA48(arg0);
     AddVifMscal__4VIFSPv_16DA48(arg0, D_00001AA0);
-    AddVifFlusha__4VIFS_16DA48(arg0);
+    WriteVifFlushA_16DA48(arg0);
     EndDmaCnt__4DMAS_16DA48(arg0);
     int byteOffset = notEight != 0 ? 0 : 4;
     *(int *)((char *)g_2deb70 + byteOffset) = 1;
 }
 
-extern "C" void AddDmaCall__4DMASP2QW_16DD58(void *, void *);
+extern "C" void AddDmaCallTag_16DD58(void *, void *);
 
 extern "C" void AddDmaCnt__4DMAS_16DD58(void *);
 
-extern "C" void AddPrimList__4GIFSiUl_16DD58(GIFS *, int, u64);
+extern "C" void BeginGifRegListTag_16DD58(GIFS *, int, u64);
 
 extern "C" void AddPrimPack__4GIFSiiUl_16DD58(GIFS *, int, int, u64);
 
 extern "C" void AddVifBaseOffset__4VIFSii_16DD58(void *, int, int);
 
-extern "C" void AddVifFlusha__4VIFS_16DD58(void *);
+extern "C" void WriteVifFlushA_16DD58(void *);
 
 extern "C" void AddVifMscal__4VIFSPv_16DD58(void *, void *);
 
@@ -2823,7 +2823,7 @@ extern "C" void func_0016DD58(void *arg0, int unused, int arg2) {
             PackAD__4GIFSll_16DD58(&gifs, 0x42, (0x8000L << 18) | 0xA9);
             PackAD__4GIFSll_16DD58(&gifs, 1, 0x8000L << 17);
             PackAD__4GIFSll_16DD58(&gifs, 0, 0x46);
-            AddPrimList__4GIFSiUl_16DD58(&gifs, 2, 0x55);
+            BeginGifRegListTag_16DD58(&gifs, 2, 0x55);
             for (int i = 0; i < 0x200; i += 0x20) {
                 GIFS_ListXYZ(&gifs, (i + 0x700) * 0x10, 0x7900, 0);
                 GIFS_ListXYZ(&gifs, (i + 0x720) * 0x10, 0x8700, 0);
@@ -2847,7 +2847,7 @@ extern "C" void func_0016DD58(void *arg0, int unused, int arg2) {
         PackAD__4GIFSll_16DD58(&gifs, 1, (0xC040L << 17) | 0x8080);
         PackAD__4GIFSll_16DD58(&gifs, 0x42, 0x44);
         PackAD__4GIFSll_16DD58(&gifs, 0, 0x156);
-        AddPrimList__4GIFSiUl_16DD58(&gifs, 4, 0x5353);
+        BeginGifRegListTag_16DD58(&gifs, 4, 0x5353);
         do {
             ListUV__4GIFSii_16DD58(&gifs, (base * 0x10) | 8, 8);
             int next = base + 0x20;
@@ -2867,14 +2867,14 @@ extern "C" void func_0016DD58(void *arg0, int unused, int arg2) {
     } else {
         AddVifUnpack__4VIFS3UPKiPvi_16DD58(arg0, 0xC, qwords, gifs.pbBase, 0x23);
     }
-    AddVifFlusha__4VIFS_16DD58(arg0);
+    WriteVifFlushA_16DD58(arg0);
     AddVifMscal__4VIFSPv_16DD58(arg0, D_00001C48);
-    AddVifFlusha__4VIFS_16DD58(arg0);
+    WriteVifFlushA_16DD58(arg0);
     if (B_003DD490.field_0x3E38 != 0) {
         if (g_2dea4c == B_002DEA50) {
-            AddDmaCall__4DMASP2QW_16DD58(arg0, B_002DF940);
+            AddDmaCallTag_16DD58(arg0, B_002DF940);
         } else {
-            AddDmaCall__4DMASP2QW_16DD58(arg0, B_002DFA80);
+            AddDmaCallTag_16DD58(arg0, B_002DFA80);
         }
         AddVifBaseOffset__4VIFSii_16DD58(arg0, 0x32, 0x1E7);
     }
@@ -2915,7 +2915,7 @@ extern "C" char D_00003AB0[];
 
 extern "C" void AddDmaCnt__4DMAS_16E228(void *);
 
-extern "C" void AddVifFlusha__4VIFS_16E228(void *);
+extern "C" void WriteVifFlushA_16E228(void *);
 
 extern "C" void AddVifMscal__4VIFSPv_16E228(void *, void *);
 
@@ -2931,11 +2931,11 @@ extern "C" void func_0016E228(void *vifs) {
     UnpackHelper__4VIFS3UPKiiPiPPUi_16E228(vifs, 0xD, 0xB, 0xA, 0, &buffer);
     memset_16E228(buffer, 0, 0x58);
     AddVifMscal__4VIFSPv_16E228(vifs, D_00003AB0);
-    AddVifFlusha__4VIFS_16E228(vifs);
+    WriteVifFlushA_16E228(vifs);
     EndDmaCnt__4DMAS_16E228(vifs);
 }
 
-extern "C" void AddDmaCall__4DMASP2QW_16E298(s32, s32);
+extern "C" void AddDmaCallTag_16E298(s32, s32);
 
 extern "C" void func_0016E1A8_16E298(s32);
 
@@ -2948,7 +2948,7 @@ extern "C" void AddBitmapUploads(s32 dmas) {
 
     func_0016E1A8_16E298(dmas);
     for (index = 0; index < B_003DCFA0; index++) {
-        AddDmaCall__4DMASP2QW_16E298(dmas, B_003DCFA8[index]);
+        AddDmaCallTag_16E298(dmas, B_003DCFA8[index]);
     }
 }
 
@@ -2957,15 +2957,15 @@ void AddDmaCnt__4DMAS_16E318(void *);                         /* extern */
 
 void AddVifDirect__4VIFSiP2QWi_16E318(void *, s32, s32, s32); /* extern */
 
-s32 AddVifFlush__4VIFS_16E318(void *);                    /* extern */
+s32 WriteVifFlush_16E318(void *);                    /* extern */
 
 s32 EndDmaCnt__4DMAS_16E318(void *);                      /* extern */
 
 void AddDirectPacket(void *arg0, s32 arg1, s32 arg2) {
     AddDmaCnt__4DMAS_16E318(arg0);
-    AddVifFlush__4VIFS_16E318(arg0);
+    WriteVifFlush_16E318(arg0);
     AddVifDirect__4VIFSiP2QWi_16E318(arg0, arg1, arg2, 0);
-    AddVifFlush__4VIFS_16E318(arg0);
+    WriteVifFlush_16E318(arg0);
     EndDmaCnt__4DMAS_16E318(arg0);
 }
 }
@@ -3012,13 +3012,13 @@ void func_0016E400(s32 arg0) {
 /* the per-pass unpack descriptor LoadGlobSkinnedFromBrx fills (0x18 bytes, cleared first) */
 struct DESC { unsigned short w[8]; unsigned short aweight[4]; };
 
-extern "C" void AllocStack__4DMASi(DMAS *, int);
+extern "C" void AllocateTempPacketBuffer(DMAS *, int);
 
 extern "C" void AddDmaCnt__4DMAS(DMAS *);
 
 extern "C" void Reset__4DMAS(DMAS *);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void UnpackHelper__4VIFS3UPKiiPiPPUi(VIFS *, int, int, int, int *, void *);
 
@@ -3032,7 +3032,7 @@ extern "C" void EndPrim__4GIFSi(GIFS *, int);
 
 extern "C" void AddVifUnpack__4VIFS3UPKiPvi(VIFS *, int, int, void *, int);
 
-extern "C" void AddVifStrow__4VIFSP2QW(VIFS *, void *);
+extern "C" void WriteVifStrow(VIFS *, void *);
 
 extern "C" void AddVifStmask__4VIFSUi(VIFS *, int);
 
@@ -3054,7 +3054,7 @@ static inline void *PvAllocSwClear_16E438(ALLOCREQ *preq, int cb)
 {
     preq->cb = cb;
     preq->cbAlign = 0x10;
-    return PvAllocSwClearImpl__Fi(preq);
+    return AllocateZeroedFrontMemory(preq);
 }
 
 extern "C" void LoadGlobSkinnedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglobi, float *pr, A18 *arg4, int arg5, BufferedStream *pbis)
@@ -3066,7 +3066,7 @@ extern "C" void LoadGlobSkinnedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglob
     DESC *pdescOut;
     int dmaOut;
     int count = 0;
-    AllocStack__4DMASi(&vifs, 0x2000);
+    AllocateTempPacketBuffer(&vifs, 0x2000);
     AddDmaCnt__4DMAS(&vifs);
     UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xC, 1, 9, 0, &pfgfn);
     BuildCmFgfn__FP2CMfP4FGFN(&B_002DDF40, *pr, pfgfn);
@@ -3079,7 +3079,7 @@ extern "C" void LoadGlobSkinnedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglob
     }
     int base = 0x22;
     GIFS gifs;
-    AllocStack__4DMASi(&gifs, 8);
+    AllocateTempPacketBuffer(&gifs, 8);
     AddPrimPack__4GIFSiiUl(&gifs, 0, 2, 0x1E);
     PackAD__4GIFSll(&gifs, 0x42, 0x44);
     PackRGBA__4GIFSUi(&gifs, g_2deb50);
@@ -3135,7 +3135,7 @@ extern "C" void LoadGlobSkinnedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglob
                 for (; slot < 4; slot++)
                     pdescOut->aweight[slot] = pdescOut->aweight[0];
                 if (nweights < 4) {
-                    AddVifStrow__4VIFSP2QW(&vifs, B_002DEB60);
+                    WriteVifStrow(&vifs, B_002DEB60);
                     AddVifStmask__4VIFSUi(&vifs, D_002BE540[nweights]);
                 }
                 VIFS_AddVifUnpackFromStream(&vifs, D_002BE558[nweights], cvtx, pbis, cursor);
@@ -3177,13 +3177,13 @@ void func_0016EA20(VIFS *pvifs)
 extern "C" {
 void AddDmaCnt__4DMAS_16EA48(void *);                         /* extern */
 
-s32 AddVifFlusha__4VIFS_16EA48(void *);                   /* extern */
+s32 WriteVifFlushA_16EA48(void *);                   /* extern */
 
 s32 EndDmaCnt__4DMAS_16EA48(void *);                      /* extern */
 
 void AddVifFlushaPacket(void *arg0) {
     AddDmaCnt__4DMAS_16EA48(arg0);
-    AddVifFlusha__4VIFS_16EA48(arg0);
+    WriteVifFlushA_16EA48(arg0);
     EndDmaCnt__4DMAS_16EA48(arg0);
 }
 }

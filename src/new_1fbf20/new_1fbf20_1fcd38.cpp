@@ -26,7 +26,7 @@ extern "C" void *CreateSlotheapSwAlign(void *, int, int, int);
 
 extern "C" void InitDl__FP2DLi(DL *, int);
 
-extern "C" void FitClq__FffffP3CLQ(float, float, float, float, CLQ *);
+extern "C" void FitQuadraticCurve(float, float, float, float, CLQ *);
 
 // Two choices. CLQ is three floats (no `*(float *)&b` pun). The rodata tables RO_FLT_002A83B8/C0 are `const`, as they are in retail's
 // rodata: that makes their loads independent of the `c = 0.25f` store, so the scheduler puts the store after the three argument loads. The
@@ -60,8 +60,8 @@ extern "C" SNDSYSTEM *func_001FCD38(SNDSYSTEM *psnd)
     clqA->g1 = 0.0f;
     clqA->g2 = 0.25f;
     float seed = clqA->g1;
-    FitClq__FffffP3CLQ(seed, RO_FLT_002A83B8[1], 0.5f, RO_FLT_002A83B8[0], &psnd->fitA);
-    FitClq__FffffP3CLQ(seed, RO_FLT_002A83C0[1], 0.5f, RO_FLT_002A83C0[0], &psnd->fitB);
+    FitQuadraticCurve(seed, RO_FLT_002A83B8[1], 0.5f, RO_FLT_002A83B8[0], &psnd->fitA);
+    FitQuadraticCurve(seed, RO_FLT_002A83C0[1], 0.5f, RO_FLT_002A83C0[0], &psnd->fitB);
     psnd->field_0x58 = 0;
     return psnd;
 }
@@ -160,7 +160,7 @@ extern "C" void ReadBufferedStreamBytes(BufferedStream *, int, void *);
 
 extern "C" void ReadBufferedBlock64(BufferedStream *, void *);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
@@ -178,7 +178,7 @@ static inline void *AllocClear(ALLOCREQ *request, int size)
 {
     request->cb = size;
     request->cbAlign = 0x10;
-    return PvAllocSwClearImpl__Fi(request);
+    return AllocateZeroedFrontMemory(request);
 }
 
 static inline void *AllocPlain(ALLOCREQ *request, int size)

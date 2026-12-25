@@ -22,7 +22,7 @@ struct GOALAPPROACHVJOY : GOAL {
     /* 0x38 */ LO *ptarget;
 };
 
-/* a quadratic held in a quadword, as a CRef's (include/crefboxes.h, RefOpDiv) */
+/* a quadratic held in a quadword, as a CRef's (include/crefboxes.h, DivideScriptValues) */
 union CLQ_146B18 {
     VECTOR v;
     QW q;

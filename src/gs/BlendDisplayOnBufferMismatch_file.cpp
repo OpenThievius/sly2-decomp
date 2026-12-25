@@ -263,7 +263,7 @@ extern "C" void sceGsResetGraph(int, int, int, int);
 void ClearFrameBuffers(void);
 
 /* Clears both buffers and starts the display over, whatever the name says (it is no interrupt handler). */
-extern "C" void GS_Interrupt__Fi(void)
+extern "C" void ResetDisplayBuffers(void)
 {
     void *drawenv;
     s32 field;
@@ -312,7 +312,7 @@ extern "C" s32 sceGsPutIMR(int);
 extern "C" void func_00241728(DMACHANNEL *, QW *);
 
 /* Sends a packet and waits until the GS has drawn it (the packet ends with a FINISH write). */
-extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(DMACHANNEL *channel, QW *packet)
+extern "C" void SendGsPacketAndWait(DMACHANNEL *channel, QW *packet)
 {
     EnterCritSect(&B_002DFB40);
     B_002DFB54 = 1;
@@ -330,7 +330,7 @@ extern "C" void SendDmaSyncGsFinish__FP10sceDmaChanP2QW(DMACHANNEL *channel, QW 
 extern "C" void AddDmaCnt__4DMAS(DMAS *);
 extern "C" void EndDmaCnt__4DMAS(DMAS *);
 extern "C" void AddDmaRet__4DMAS(DMAS *);
-extern "C" void AddDmaEnd__4DMAS(DMAS *);
+extern "C" void AddDmaEndTag(DMAS *);
 
 extern "C" void AllocStatic__4DMASiP2QW(DMAS *, int, QW *);
 
@@ -338,7 +338,7 @@ extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 
 extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
 
-extern "C" void AddPrimEnd__4GIFS(GIFS *);
+extern "C" void EndGifPacket(GIFS *);
 
 /* what a clear packet writes */
 enum {
@@ -380,7 +380,7 @@ extern "C" void BuildClearGifs__FP2QWG4RGBAi(QW *packet, RGBA *rgba, int clear)
         PackAD__4GIFSll(&gifs, GS_XYZ2, ((x + 0x700 + CLEAR_STRIP_WIDTH) << 4) | (0x870L << 20));
     }
     PackAD__4GIFSll(&gifs, GS_TEST_1, GS_TEST(0, 0, GS_ZTEST_GREATER));
-    AddPrimEnd__4GIFS(&gifs);
+    EndGifPacket(&gifs);
 }
 
 extern "C" void EndPrim__4GIFSi(GIFS *, int);
@@ -418,12 +418,12 @@ extern "C" void BuildFrameTextureGifs(void)
     AllocStatic__4DMASiP2QW(&currentGifs, 2, B_002DFB00);
     AddPrimPack__4GIFSiiUl(&currentGifs, 0, 1, GIF_REG_AD);
     PackAD__4GIFSll(&currentGifs, GS_TEX0_2, (current->frame.ul & 0x1FF) << 5 | (current->frame.ul >> 16 & 0x3F) << 14 | FRAME_TEXTURE_SIZE_BITS);
-    AddPrimEnd__4GIFS(&currentGifs);
+    EndGifPacket(&currentGifs);
     GIFS otherGifs;
     AllocStatic__4DMASiP2QW(&otherGifs, 2, B_002DFB20);
     AddPrimPack__4GIFSiiUl(&otherGifs, 0, 1, GIF_REG_AD);
     PackAD__4GIFSll(&otherGifs, GS_TEX0_2, (other->frame.ul & 0x1FF) << 5 | (other->frame.ul >> 16 & 0x3F) << 14 | FRAME_TEXTURE_SIZE_BITS);
-    AddPrimEnd__4GIFS(&otherGifs);
+    EndGifPacket(&otherGifs);
 }
 
 struct GSTEX0 {
@@ -444,7 +444,7 @@ struct GSTEX0 {
 /* the current and the other frame buffer, each as FRAME and TEX0 words of 32-bit and of 16-bit pixels: what the VU code gets */
 struct VIFBUF { int frame[2]; int tex0[2]; int frame16[2]; int tex0For16[2]; };
 
-extern "C" void AddVifDirectRefs__4VIFSiP2QWi(VIFS *, int, QW *, int);
+extern "C" void WriteVifDirectRef(VIFS *, int, QW *, int);
 
 extern "C" void AddVifBaseOffset__4VIFSii(VIFS *, int, int);
 
@@ -479,7 +479,7 @@ extern "C" void BuildDrawEnvGifs(int gifQuadwords, QW *gifPacket, int vifQuadwor
     PackAD__4GIFSll(&gifs, GS_XYOFFSET_2, environment->xyoffset);
     PackAD__4GIFSll(&gifs, GS_SCISSOR_2, environment->scissor);
     PackAD__4GIFSll(&gifs, GS_TEST_2, environment->test);
-    AddPrimEnd__4GIFS(&gifs);
+    EndGifPacket(&gifs);
 
     VIFBUF buf;
     memset(&buf, 0, sizeof(buf));
@@ -513,7 +513,7 @@ extern "C" void BuildDrawEnvGifs(int gifQuadwords, QW *gifPacket, int vifQuadwor
     VIFS vifs;
     AllocStatic__4DMASiP2QW(&vifs, vifQuadwords, vifPacket);
     AddDmaCnt__4DMAS(&vifs);
-    AddVifDirectRefs__4VIFSiP2QWi(&vifs, gifQuadwords, gifPacket, 0);
+    WriteVifDirectRef(&vifs, gifQuadwords, gifPacket, 0);
     AddVifBaseOffset__4VIFSii(&vifs, 0, 0);
     AddVifUnpack__4VIFS3UPKiPvi(&vifs, 0xC, 2, &buf, 0xB);
     EndDmaCnt__4DMAS(&vifs);
@@ -604,14 +604,14 @@ void StartupGs(void)
     EnableIntc(INTERRUPT_CAUSE_VBLANK_START);
     AddIntcHandler(INTERRUPT_CAUSE_GS, (int (*)(int))ResetGs, 0);
     EnableIntc(INTERRUPT_CAUSE_GS);
-    GS_Interrupt__Fi();
+    ResetDisplayBuffers();
     EE_REGISTER(volatile int, 0x10003010) = 0;
 }
 
 extern "C" s32 func_002417F0(DMACHANNEL *, int, int);
 
 /* Sends a packet once for each of the two buffers and waits for it to go out. */
-extern "C" void BlastAqwGifsBothFrames__FP2QW(QW *packet)
+extern "C" void SendPacketToBothBuffers(QW *packet)
 {
     int buffer = 0;
     EnterCritSect(&B_002DFB40);
@@ -632,7 +632,7 @@ extern "C" void BlastAqwGifsBothFrames__FP2QW(QW *packet)
 
 extern "C" void AddDmaRefs__4DMASiP2QW(DMAS *, int, QW *);
 
-extern "C" void Detach__4DMASPiPP2QW(DMAS *, int *, QW **);
+extern "C" void DetachPacketBuffer(DMAS *, int *, QW **);
 
 /* Clears both buffers. */
 void ClearFrameBuffers(void)
@@ -641,9 +641,9 @@ void ClearFrameBuffers(void)
     QW packet[2];
     AllocStatic__4DMASiP2QW(&dmas, 2, packet);
     AddDmaRefs__4DMASiP2QW(&dmas, CLEAR_PACKET_QUADWORDS, B_002DF260);
-    AddDmaEnd__4DMAS(&dmas);
-    Detach__4DMASPiPP2QW(&dmas, 0, 0);
-    BlastAqwGifsBothFrames__FP2QW(packet);
+    AddDmaEndTag(&dmas);
+    DetachPacketBuffer(&dmas, 0, 0);
+    SendPacketToBothBuffers(packet);
 }
 
 INCLUDE_ASM(0X1703B8);
@@ -745,7 +745,7 @@ extern "C" int AllocZpr(ZPR *zpr, int count)
     return block;
 }
 
-extern "C" void AddImage__4GIFSi(GIFS *, int);
+extern "C" void AddGifImageTag(GIFS *, int);
 
 /* The registers and the tag of an image transfer to GS memory; the pixels follow. */
 void BuildImageGifs(int block, int bufferWidth, int pixelFormat, int width, int height, int quadwordCount, GIFS *gifs)
@@ -755,7 +755,7 @@ void BuildImageGifs(int block, int bufferWidth, int pixelFormat, int width, int 
     PackAD__4GIFSll(gifs, GS_TRXPOS, 0);
     PackAD__4GIFSll(gifs, GS_TRXREG, (s64)width | (s64)height << 32);
     PackAD__4GIFSll(gifs, GS_TRXDIR, 0);
-    AddImage__4GIFSi(gifs, quadwordCount);
+    AddGifImageTag(gifs, quadwordCount);
 }
 
 struct GSB;
@@ -770,7 +770,7 @@ extern int B_003DCF98; /* the counts the packet's room is taken from */
 
 extern int B_003DCF9C;
 
-extern "C" void AllocStack__4DMASi(DMAS *, int);
+extern "C" void AllocateTempPacketBuffer(DMAS *, int);
 
 /* Uploads the bitmaps of group 1 and waits until the GS has them. */
 extern "C" void UploadBitmaps__FiP3GSB(GSB *gsb)
@@ -778,16 +778,16 @@ extern "C" void UploadBitmaps__FiP3GSB(GSB *gsb)
     GIFS gifs;
     SFRAME frame;
     CStackFrame_Construct(&frame);
-    AllocStack__4DMASi(&gifs, (B_003DCF9C * 3 + B_003DCF98) * 8 | 4);
+    AllocateTempPacketBuffer(&gifs, (B_003DCF9C * 3 + B_003DCF98) * 8 | 4);
     AddDmaCnt__4DMAS(&gifs);
     if (FBuildUploadBitmapGifs(1, gsb, &gifs) != 0) {
         AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
         PackAD__4GIFSll(&gifs, GS_TEXFLUSH, 0);
         PackAD__4GIFSll(&gifs, GS_FINISH, 0);
-        AddPrimEnd__4GIFS(&gifs);
-        AddDmaEnd__4DMAS(&gifs);
-        Detach__4DMASPiPP2QW(&gifs, 0, &frame.packet);
-        SendDmaSyncGsFinish__FP10sceDmaChanP2QW(g_2de598, frame.packet);
+        EndGifPacket(&gifs);
+        AddDmaEndTag(&gifs);
+        DetachPacketBuffer(&gifs, 0, &frame.packet);
+        SendGsPacketAndWait(g_2de598, frame.packet);
     }
     CStackFrame_Destructor(&frame, 2);
 }

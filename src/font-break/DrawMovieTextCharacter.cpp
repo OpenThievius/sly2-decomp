@@ -25,19 +25,19 @@ extern float D_002C40B8;
 char *PchzStringFromId(void *, int);
 char *strcpy(char *, const char *);
 char *strcat(char *, const char *);
-MT_216BC8 *func_00215BA8(MT_216BC8 *, char *, Char_216BC8 *, Ctx_216BC8);
+MT_216BC8 *InitCharacterMovieText(MT_216BC8 *, char *, Char_216BC8 *, Ctx_216BC8);
 int CMovieText_ClineWrap(MT_216BC8 *);
 void func_00227820(char *, MT_216BC8 *);
-void CMovieText_Reset(MT_216BC8 *, char *);
-int CMovieText_ChNext(MT_216BC8 *);
-void CMovieText_SetBaseColor(MT_216BC8 *, RGBA *);
+void RewindMovieText(MT_216BC8 *, char *);
+int ReadMovieTextChar(MT_216BC8 *);
+void SetMovieTextBaseColor(MT_216BC8 *, RGBA *);
 float CMovieText_Dx(MT_216BC8 *);
 void CMovieText_DrawAffine(MT_216BC8 *, Matrix_216BC8 *, Ctx_216BC8 *);
 float GModPositive__Fff(float, float);
 void SetHudLabelState(Hud_216BC8 *, int);
 }
 static inline float GMax(float a, float b) { return a > b ? a : b; }
-// Retail: func_00215BA8 is CMovieText's constructor; it ends `move $v0, $s0` and returns the object (SN's
+// Retail: InitCharacterMovieText is CMovieText's constructor; it ends `move $v0, $s0` and returns the object (SN's
 // constructors return `this`), so it is declared returning MT_216BC8 *. Declared void, the call left $v0
 // free and sched2 ordered the default path's three `lq` of the by-value context 0,1,2; with $v0 set by the
 // call retail's order is row 1 first, which reorg puts in the delay slots of the branches to that path
@@ -62,13 +62,13 @@ extern "C" void DrawMovieTextCharacter(Char_216BC8 *ch, Matrix_216BC8 *mat, Ctx_
     }
     if (ch->kind == 1) {
         if (ch->id == 0x2EF) {
-            func_00215BA8(&text, str, ch, *ctx);
+            InitCharacterMovieText(&text, str, ch, *ctx);
             CMovieText_ClineWrap(&text);
             func_00227820(B_004435F0, &text);
-            CMovieText_Reset(&text, 0);
+            RewindMovieText(&text, 0);
             int lines = 1;
             int c;
-            while ((c = CMovieText_ChNext(&text)) != 0) {
+            while ((c = ReadMovieTextChar(&text)) != 0) {
                 if (c == '\n') lines++;
             }
             int maxLines = (int)(ch->height / ch->lineHeight);
@@ -78,21 +78,21 @@ extern "C" void DrawMovieTextCharacter(Char_216BC8 *ch, Matrix_216BC8 *mat, Ctx_
                 lines--;
                 if (*p) p++;
             }
-            CMovieText_Reset(&text, (char *)p);
+            RewindMovieText(&text, (char *)p);
             RGBA color = B_004435F4;
-            CMovieText_SetBaseColor(&text, &color);
+            SetMovieTextBaseColor(&text, &color);
             CMovieText_DrawAffine(&text, mat, ctx);
             return;
         }
         if (ch->id == 0x2F1 && B_003DA0C0.state == 2) {
             char marquee[0x810];
-            func_00215BA8(&text, str, ch, *ctx);
+            InitCharacterMovieText(&text, str, ch, *ctx);
             strcpy(marquee, RO_002A8B88);
-            CMovieText_Reset(&text, marquee);
+            RewindMovieText(&text, marquee);
             float scale = mat->scale;
             float gap = CMovieText_Dx(&text) * scale;
             strcat(marquee, str);
-            CMovieText_Reset(&text, marquee);
+            RewindMovieText(&text, marquee);
             float span = CMovieText_Dx(&text) * scale;
             strcat(marquee, RO_002A8B88);
             strcat(marquee, str);
@@ -116,7 +116,7 @@ extern "C" void DrawMovieTextCharacter(Char_216BC8 *ch, Matrix_216BC8 *mat, Ctx_
             return;
         }
     }
-    func_00215BA8(&text, str, ch, *ctx);
+    InitCharacterMovieText(&text, str, ch, *ctx);
     CMovieText_ClineWrap(&text);
     CMovieText_DrawAffine(&text, mat, ctx);
 }

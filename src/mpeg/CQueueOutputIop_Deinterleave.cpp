@@ -5,7 +5,7 @@
 #include "stackframe.h"
 
 extern "C" {
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
 
 #define AUDIO_FORMAT_CHANNEL_BLOCKS 0x10 /* the audio goes to the IOP in 1 KiB blocks of one channel, ADPCM */
@@ -25,7 +25,7 @@ void CQueueOutputIop_Deinterleave(CQueueOutputIop *queue, int byteCount, char *d
         request.cb = groupBytes;
         ALLOCREQ *requestPointer = &request;
         requestPointer->cbAlign = format; /* 0x10 too */
-        char *splitGroup = (char *)PvAllocStackImpl__Fi(requestPointer);
+        char *splitGroup = (char *)AllocateBackMemory(requestPointer);
         int left = byteCount;
         while (left != 0) {
             {

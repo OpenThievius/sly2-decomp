@@ -38,21 +38,21 @@ extern const MATRIX4 RO_002A2D30;  /* the identity matrix */
 extern char VU1_START_0[];
 int FIsDlEmpty__FP2DL(DL *);
 int CPvDl__FP2DL(DL *);
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
 int FIsLoInWorld(LO *);
 QW PosLoWorld(LO *);
 MATRIX3Q *PmatLoWorld(LO *);
 int FInsideCmFrustrum(CM *, QW, QW);
 int FInsideCmMrd(CM *, QW, float *, float);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
-DRAWITEM *OnGameLoad__FP4GAME();
+DRAWITEM *AddDrawEntry();
 void func_0013A688(BLIPG *);
 void AddDmaCnt__4DMAS(void *);
 void EndDmaCnt__4DMAS(void *);
 void AddDmaRet__4DMAS(void *);
 void AddVifStcycl__4VIFSii(void *, int, int);
 void AddVifMscal__4VIFSPv(void *, void *);
-sptr AddVifFlush__4VIFS(void *);
+sptr WriteVifFlush(void *);
 void AddVifUnpack__4VIFS3UPKiPvi(void *, int, int, void *, int);
 void AddVifUnpackRefs__4VIFS3UPKiPviPPPv(void *, int, int, void *, int, void *);
 }
@@ -67,7 +67,7 @@ static inline void *PvAllocStack(int cb)
 {
     ALLOCREQ req;
     req.cb = cb;
-    return PvAllocStackImpl__Fi(Aligned(&req));
+    return AllocateBackMemory(Aligned(&req));
 }
 
 extern "C" void DrawBlipg(BLIPG *pblipg)
@@ -127,7 +127,7 @@ extern "C" void DrawBlipg(BLIPG *pblipg)
         return;
     }
     int cheader = 0;
-    DRAWITEM *pitem = OnGameLoad__FP4GAME();
+    DRAWITEM *pitem = AddDrawEntry();
     pitem->kind = 0xC;
     pitem->value = 0.0f;
     u8 *pbDma = g_2dea28.pbCur;
@@ -162,7 +162,7 @@ extern "C" void DrawBlipg(BLIPG *pblipg)
                 AddVifMscal__4VIFSPv(&g_2dea28, VU1_START_0 + 0x870);
                 break;
             }
-            AddVifFlush__4VIFS(&g_2dea28);
+            WriteVifFlush(&g_2dea28);
         }
     }
     EndDmaCnt__4DMAS(&g_2dea28);
@@ -217,13 +217,13 @@ void EnsureBlipVu1Code(VIFS *pvifs)
 extern "C" {
 void AddDmaCnt__4DMAS(void *);                       /* extern */
 
-s32 AddVifFlusha__4VIFS(void *);                   /* extern */
+s32 WriteVifFlushA(void *);                   /* extern */
 
 void EndDmaCnt__4DMAS(void *);                    /* extern */
 
 void func_0013A858(void *arg0) {
     AddDmaCnt__4DMAS(arg0);
-    AddVifFlusha__4VIFS(arg0);
+    WriteVifFlushA(arg0);
     EndDmaCnt__4DMAS(arg0);
 }
 }

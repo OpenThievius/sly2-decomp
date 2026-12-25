@@ -9,15 +9,15 @@ struct HP { CPair *p; HP() {} HP(const HP &); };
 struct Proc { int cref; };
 struct ProcHandle { Proc *p; ProcHandle() {} ProcHandle(const ProcHandle &); };
 extern "C" {
-CRef *CRef_ConstructVector(CRef *, void *);
-CRef *CRef_ConstructMatrix(CRef *, void *);
-CRef *CRef_ConstructClq(CRef *, void *);
-CRef *CRef_ConstructLm(CRef *, void *);
-CRef *CRef_ConstructSmp(CRef *, void *);
-void CRef_ConstructPair(CRef *, CPair *);
-void CRef_ConstructProc(CRef *, Proc *);
-CRef *CRef_ConstructBasic(CRef *, void *);
-CRef *CRef_CopyConstruct(CRef *, CRef *);
+CRef *ConstructScriptValueVector(CRef *, void *);
+CRef *ConstructScriptValueMatrix(CRef *, void *);
+CRef *ConstructScriptValueQuadratic(CRef *, void *);
+CRef *ConstructScriptValuePair(CRef *, void *);
+CRef *ConstructScriptValueTriple(CRef *, void *);
+void ConstructScriptValueChain(CRef *, CPair *);
+void ConstructScriptValueFunction(CRef *, Proc *);
+CRef *ConstructScriptValueObject(CRef *, void *);
+CRef *CopyScriptValue(CRef *, CRef *);
 HP *PpairClone(HP *, void *, Frame *, u64);
 Proc * *PprocClone(Proc **, void *, Frame *);
 void CPairPtr_Destructor(CPair **, int);
@@ -30,24 +30,24 @@ extern "C" CRef *CRef_RefClone(CRef *pref, CRef *ref, Frame *pframe, u64 ulArg)
 {
     switch (ref->m_tagk) {
     case TAGK_Vector:
-        CRef_ConstructVector(pref, (void *)ref->m_tag.m_n);
+        ConstructScriptValueVector(pref, (void *)ref->m_tag.m_n);
         return pref;
     case TAGK_Matrix:
-        CRef_ConstructMatrix(pref, (void *)ref->m_tag.m_n);
+        ConstructScriptValueMatrix(pref, (void *)ref->m_tag.m_n);
         return pref;
     case TAGK_Clq:
-        CRef_ConstructClq(pref, (void *)ref->m_tag.m_n);
+        ConstructScriptValueQuadratic(pref, (void *)ref->m_tag.m_n);
         return pref;
     case TAGK_Lm:
-        CRef_ConstructLm(pref, (void *)ref->m_tag.m_n);
+        ConstructScriptValuePair(pref, (void *)ref->m_tag.m_n);
         return pref;
     case TAGK_Smp:
-        CRef_ConstructSmp(pref, (void *)ref->m_tag.m_n);
+        ConstructScriptValueTriple(pref, (void *)ref->m_tag.m_n);
         return pref;
     case TAGK_Pair: {
         HP clone;
         PpairClone(&clone, (void *)ref->m_tag.m_n, pframe, ulArg);
-        CRef_ConstructPair(pref, clone.p);
+        ConstructScriptValueChain(pref, clone.p);
         CPair *held = clone.p;
         if (held) {
             if (--held->cref == 0) {
@@ -62,7 +62,7 @@ extern "C" CRef *CRef_RefClone(CRef *pref, CRef *ref, Frame *pframe, u64 ulArg)
     case TAGK_Proc: {
         ProcHandle clone;
         PprocClone(&clone.p, (void *)ref->m_tag.m_n, pframe);
-        CRef_ConstructProc(pref, clone.p);
+        ConstructScriptValueFunction(pref, clone.p);
         Proc *held = clone.p;
         if (held) {
             if (--held->cref == 0)
@@ -71,10 +71,10 @@ extern "C" CRef *CRef_RefClone(CRef *pref, CRef *ref, Frame *pframe, u64 ulArg)
         return pref;
     }
     case TAGK_Basic:
-        CRef_ConstructBasic(pref, (void *)ref->m_tag.m_n);
+        ConstructScriptValueObject(pref, (void *)ref->m_tag.m_n);
         return pref;
     default:
-        CRef_CopyConstruct(pref, ref);
+        CopyScriptValue(pref, ref);
         return pref;
     }
 }

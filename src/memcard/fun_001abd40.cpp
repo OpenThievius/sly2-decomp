@@ -9,7 +9,7 @@ struct SAVEVARS;
 struct CallbackConstant { s64 v; } __attribute__((packed));
 
 extern "C" {
-void CreateMemcardThread__FP7MEMCARDii(MEMCARD *, MCPMFARG);
+void StartBackgroundJob(MEMCARD *, MCPMFARG);
 void SnapshotSaveData(SAVEVARS *, SAVEDATA *);
 void StoreAudioModeInSave();
 extern CallbackConstant D_002A6C90;
@@ -17,6 +17,6 @@ extern CallbackConstant D_002A6C90;
 void func_001ABD40(SAVE *save) {
     StoreAudioModeInSave();
     SnapshotSaveData((SAVEVARS *)&B_003DD490.savevars, &save->pslotCur->data);
-    CreateMemcardThread__FP7MEMCARDii(&save->mc, MCPMF_ARG(D_002A6C90));
+    StartBackgroundJob(&save->mc, MCPMF_ARG(D_002A6C90));
 }
 }

@@ -23,7 +23,7 @@ struct CPathZone {
 };
 extern "C" {
 void LoadXfmFromBrx(void *, BufferedStream *);
-void *PvAllocSwClearImpl__Fi(AllocRequest *);
+void *AllocateZeroedFrontMemory(AllocRequest *);
 void *PvAllocSwImpl__Fi(AllocRequest *);
 void ReadBufferedVector3(BufferedStream *, VECTOR *);
 float ReadBufferedFloat(BufferedStream *);
@@ -45,11 +45,11 @@ extern "C" void CPathZone_LoadFromBrx(CPathZone *zone, BufferedStream *stream)
     zone->vertexCount = ReadBufferedU16(stream);
     request.size = zone->vertexCount * sizeof(PathVertex);
     request.alignment = 0x10;
-    zone->vertices = (PathVertex *)PvAllocSwClearImpl__Fi(&request);
+    zone->vertices = (PathVertex *)AllocateZeroedFrontMemory(&request);
     zone->edgeCount = ReadBufferedU16(stream);
     request.size = zone->edgeCount * sizeof(PathEdge);
     request.alignment = 0x10;
-    zone->edges = (PathEdge *)PvAllocSwClearImpl__Fi(&request);
+    zone->edges = (PathEdge *)AllocateZeroedFrontMemory(&request);
     for (index = 0; index < zone->vertexCount; index++) {
         PathVertex *vertex = &zone->vertices[index];
         ReadBufferedVector3(stream, &vertex->position);
@@ -74,7 +74,7 @@ extern "C" void CPathZone_LoadFromBrx(CPathZone *zone, BufferedStream *stream)
     zone->pointCount = ReadBufferedU16(stream);
     request.size = zone->pointCount * sizeof(PathPoint);
     request.alignment = 0x10;
-    zone->points = (PathPoint *)PvAllocSwClearImpl__Fi(&request);
+    zone->points = (PathPoint *)AllocateZeroedFrontMemory(&request);
     for (index = 0; index < zone->pointCount; index++) {
         PathPoint *point = &zone->points[index];
         point->x = ReadBufferedFloat(stream);

@@ -44,7 +44,7 @@ struct FGFN {
     /* 0xC */ f32 duFogPlusClipBias;   /* duFogBias + 8192 */
 };
 
-/* A smoothing block for GSmoothA (the type its mangled name takes, GSmoothA__FffffP4SMPAPf); only InitCm writes it, 0x10 bytes */
+/* A smoothing block for GSmoothA (the type its mangled name takes, ApproachValueClampingVelocity); only InitCm writes it, 0x10 bytes */
 struct SMPA {
     /* 0x0 */ f32 field_0x0;       /* InitCm: 0.5 */
     /* 0x4 */ f32 field_0x4;       /* InitCm: 0; UpdateTankFov scales it */

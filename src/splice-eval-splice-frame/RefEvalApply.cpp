@@ -3,7 +3,7 @@ struct CRef {
     int tagk;
     int n;
     CRef() { tagk = -1; }
-    CRef(const CRef &) asm("CRef_CopyConstruct");
+    CRef(const CRef &) asm("CopyScriptValue");
     inline ~CRef();
     CRef &operator=(const CRef &);
     inline void SetNil();
@@ -23,7 +23,7 @@ void PairHandle_Assign(CPair **, CPair *);
 void PairHandle_Init(CPair **, CPair *);
 void func_00257058(CFrame **, CFrame *);
 void SetTag__4CRef4TAGK(CRef *, int);
-CRef *bevy_splice_value_list_ref(CRef *, CPair *);
+CRef *SetScriptValueChain(CRef *, CPair *);
 CFrame *PframeNew(void);
 void bevy_splice_frame_set_parent(CFrame *, CFrame *);
 }
@@ -123,7 +123,7 @@ extern "C" CRef RefEvalApply(CPair *expr, CFrame *env)
             rest = rest.p->next;
         }
         if (head.p) {
-            bevy_splice_value_list_ref(&args[index], head.p);
+            SetScriptValueChain(&args[index], head.p);
         } else {
             args[index].SetNil();
         }

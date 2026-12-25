@@ -9,11 +9,11 @@ struct Ctx_216750 { char pad0[0x20]; float x; float y; };
 struct Glyph_216750 { char pad0[4]; int dma; };
 struct Slot_216750 { int tag; float value; int address; int zero; };
 extern "C" {
-int CMovieText_ChNext(Text_216750 *);
-void CMovieText_Reset(Text_216750 *, int);
+int ReadMovieTextChar(Text_216750 *);
+void RewindMovieText(Text_216750 *, int);
 float DxFromFontCh(void *, int);
 void EmitGlyphDma(Glyph_216750 *, Ctx_216750 *, Dest_216750 *, int);
-Slot_216750 *OnGameLoad__FP4GAME();
+Slot_216750 *AddDrawEntry();
 Glyph_216750 *PglyphFromFontCh(void *, int);
 void *memset(void *, int, unsigned);
 extern float g_2c40a8, g_2c40ac, g_2c40b0, g_2c40b4;
@@ -38,9 +38,9 @@ void CMovieText_DrawGlyphs(Text_216750 *text, Ctx_216750 *ctx, Dest_216750 *dest
     float startX = ctx->x;
     dest->word0 = 0;
     memset(lineWidth, 0, 0x80);
-    CMovieText_Reset(text, 0);
+    RewindMovieText(text, 0);
     int first;
-    while ((first = CMovieText_ChNext(text)) != 0) {
+    while ((first = ReadMovieTextChar(text)) != 0) {
         if (first == 10) {
             line += 1;
         } else {
@@ -55,14 +55,14 @@ void CMovieText_DrawGlyphs(Text_216750 *text, Ctx_216750 *ctx, Dest_216750 *dest
             ctx->y = ctx->y + room * 0.5f;
         }
     }
-    CMovieText_Reset(text, 0);
+    RewindMovieText(text, 0);
     int flags = 3;
     int firstOfLine = 1;
     int emitted = 0;
     int limit = 2;
     float *widthPointer = lineWidth;
     int ch;
-    while ((ch = CMovieText_ChNext(text)) != 0) {
+    while ((ch = ReadMovieTextChar(text)) != 0) {
         if (text->hasOutline != 0) {
             limit = emitted + 3;
             flags |= 2;
@@ -111,7 +111,7 @@ void CMovieText_DrawGlyphs(Text_216750 *text, Ctx_216750 *ctx, Dest_216750 *dest
     }
     PadDmas(&g_2dea28);
     AddRet(&g_2dea28);
-    Slot_216750 *slot = OnGameLoad__FP4GAME();
+    Slot_216750 *slot = AddDrawEntry();
     slot->tag = 0x15;
     slot->value = dest->depth + (float)(text->endPadding << 18);
     slot->zero = 0;

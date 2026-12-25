@@ -6,7 +6,7 @@
 #include "memcard.h"
 
 struct SAVE;
-extern "C" int CheckCardStatus(SAVE *psave);
+extern "C" int PollMemoryCard(SAVE *psave);
 
-// data-ok: typed from UpdateSave (a pointer to member function, non-virtual, CheckCardStatus), retail's bytes at 0X2A6BA0
-extern const MCPMF g_2a6ba0 = {0, -1, (int (*)(void *))CheckCardStatus};
+// data-ok: typed from UpdateSave (a pointer to member function, non-virtual, PollMemoryCard), retail's bytes at 0X2A6BA0
+extern const MCPMF g_2a6ba0 = {0, -1, (int (*)(void *))PollMemoryCard};

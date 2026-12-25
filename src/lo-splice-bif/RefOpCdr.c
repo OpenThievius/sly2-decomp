@@ -9,7 +9,7 @@ struct CPair {
     /* 0x10 */ struct CPair *next;
 };
 
-struct CRef *CRef_ConstructPair(struct CRef *pref, struct CPair *ppair);
+struct CRef *ConstructScriptValueChain(struct CRef *pref, struct CPair *ppair);
 void SetTag__4CRef4TAGK(struct CRef *pref, enum TAGK tagk);
 
 struct CRef *RefOpCdr(struct CRef *pref, s32 carg, struct CRef *aref) {
@@ -19,7 +19,7 @@ struct CRef *RefOpCdr(struct CRef *pref, s32 carg, struct CRef *aref) {
     if (pnext == 0) {
         SetTag__4CRef4TAGK(pref, 0);
     } else {
-        CRef_ConstructPair(pref, pnext);
+        ConstructScriptValueChain(pref, pnext);
     }
     return pref;
 }

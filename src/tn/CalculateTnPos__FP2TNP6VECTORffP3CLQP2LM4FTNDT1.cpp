@@ -24,7 +24,7 @@ struct TNFRAME
 };
 
 extern "C" {
-QW SetVectorCylind__FP6VECTORfff(float rad, float sXY, float sZ);
+QW ComputePolarOffset(float rad, float sXY, float sZ);
 void GetPathPosFromS(CRV *, float, VECTOR *, VECTOR *);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW vecY, QW vecZ);
 QW ConvertAloPos(void *, void *, QW);
@@ -51,7 +51,7 @@ void CalculateTnPos(TN *ptn, VECTOR *pdposCrv, float sBase, float dsOffset, CLQ 
     if (ftnd == FTND_MIRROR)
         frame.dposCam.x = -frame.dposCam.x;
     if (ptn->field_0x120 != 0)
-        *(QW *)&frame.dposCam = SetVectorCylind__FP6VECTORfff(frame.dposCam.x, frame.dposCam.y, frame.dposCam.z);
+        *(QW *)&frame.dposCam = ComputePolarOffset(frame.dposCam.x, frame.dposCam.y, frame.dposCam.z);
     if (ptn->pcrv != 0) {
         float sCam = (ftnd != FTND_FORWARD) ? sBase - dsOffset : sBase + dsOffset;
         GetPathPosFromS(ptn->pcrv, sCam, &frame.posBase, &frame.vecTangent);
@@ -65,7 +65,7 @@ void CalculateTnPos(TN *ptn, VECTOR *pdposCrv, float sBase, float dsOffset, CLQ 
         else
             sCam = sBase + dsOffset;
         sCam = fmodf(sCam, sAround);
-        QW radial = SetVectorCylind__FP6VECTORfff(sCam / ptn->sRadFake, ptn->sRadFake, 0.0f);
+        QW radial = ComputePolarOffset(sCam / ptn->sRadFake, ptn->sRadFake, 0.0f);
         QW up = g_2a2dc0;
         *(QW *)&frame.posBase = radial;
         *(QW *)&frame.posBase = VectorAdd(radial, ptn->posFake);

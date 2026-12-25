@@ -2,17 +2,17 @@
 #include "sly2.h"
 #include "memcard.h"
 extern "C" void BuildSlotFilePath(SAVE *, SLOT *, char *);
-extern "C" int FindMemcardFile(SAVE *, const char *, MCFILEINFO *);
+extern "C" int CheckMemoryCardFileExists(SAVE *, const char *, MCFILEINFO *);
 int ReadMemcardFile(SAVE *, char *, void *, int);
 
-/* the game's card result codes (McErrorFromResult) */
+/* the game's card result codes (MapMemoryCardErrorCode) */
 enum {
     MEMORY_CARD_OK = 0,
     MEMORY_CARD_NOT_A_SAVE = 20,
     MEMORY_CARD_BAD_SAVE = 28
 };
 
-/* the flag bits of MCFILEINFO this file tests (ConvertMcDirEntry.c) */
+/* the flag bits of MCFILEINFO this file tests (ConvertMemoryCardDirEntry.c) */
 enum {
     CARD_FILE_EXECUTE = 0x4,
     CARD_FILE_DIRECTORY = 0x10,
@@ -27,7 +27,7 @@ int ReadSaveSlot(SAVE *save, SLOT *slot)
     int error;
     memset(slot, 0, sizeof(SLOT));
     BuildSlotFilePath(save, slot, path);
-    error = FindMemcardFile(save, path, &slot->info);
+    error = CheckMemoryCardFileExists(save, path, &slot->info);
     if (error != MEMORY_CARD_OK)
         return error;
     if ((slot->info.flags & (CARD_FILE_EXECUTE | CARD_FILE_DIRECTORY | CARD_FILE_PS1 | CARD_FILE_HIDDEN)) != CARD_FILE_EXECUTE)

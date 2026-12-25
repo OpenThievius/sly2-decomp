@@ -10,7 +10,7 @@ enum {
 
 extern "C" {
 extern int g_savedata_3e0ea8;
-void SetMemcardThreadHighPrio__FP7MEMCARD(MEMCARD *);
+void WaitForBackgroundJob(MEMCARD *);
 int ValidateSaveSlot(SAVE *, SLOT *);
 void SetSaveState(SAVE *, int);
 }
@@ -19,7 +19,7 @@ void func_001AB630(SAVE *save)
 {
     if (save->state == MEMORY_CARD_STATE_SLOTS_READ && g_savedata_3e0ea8 != 0) {
         SLOT *slot = save->aslot;
-        SetMemcardThreadHighPrio__FP7MEMCARD(&save->mc);
+        WaitForBackgroundJob(&save->mc);
         for (int index = 2; index >= 0; index--, slot++)
             ValidateSaveSlot(save, slot);
         save->cardState = MEMORY_CARD_STATE_READY;

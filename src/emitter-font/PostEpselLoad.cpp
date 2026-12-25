@@ -11,7 +11,7 @@ static inline void *PathAt(void **base, int index) { return base[index]; }
 extern "C" void PostBlotLoad(BLOT *);
 extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 extern "C" void SetEpselMode(EPSEL *, int, int);
-extern "C" void func_00187E78(char *);
+extern "C" void ResetPadStepRepeat(char *);
 // steer-ok: GetSaveFloat and GetSaveInt read the value through an inline return, which shortens its live range and raises its allocation priority (matching.md "Register allocation"); the two CRef temporaries share one frame slot
 static inline float GetSaveFloat(void *path)
 {
@@ -52,5 +52,5 @@ extern "C" void PostEpselLoad(EPSEL *pepsel)
         D_002BE270 = -1;
         SetEpselMode(pepsel, 8, 0);
     }
-    func_00187E78(&B_002DFC00);
+    ResetPadStepRepeat(&B_002DFC00);
 }

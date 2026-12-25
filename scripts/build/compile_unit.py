@@ -84,7 +84,7 @@ SPLAT_COMMENT = re.compile(r'/\*.*?\*/')
 SPLAT_ENCODING = re.compile(r'\s*/\* [0-9A-F]+ [0-9A-F]{8} ([0-9A-F]{8}) \*/')  # Splat's comment: file offset, address, the word's bytes
 # instructions that ps2eeas does not read as spimdisasm writes them, emitted as the word Splat's comment gives (none takes a relocation):
 # `c1 0x...` (a COP1 operation spimdisasm names only by its function, the R5900's sqrt.s forms; ps2eeas has no `c1`) and `vadda`
-# (spimdisasm prints ft before fs, ps2eeas reads fs first). Measured over every game function (docs/ROADMAP.md item 2, stage 4).
+# (spimdisasm prints ft before fs, ps2eeas reads fs first). Measured over every game function (stage 4).
 SPELLED_AS_WORD = {'c1', 'vadda'}
 
 

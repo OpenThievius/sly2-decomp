@@ -36,9 +36,9 @@ struct DRAWCONTEXT {
 
 extern "C" {
 void func_001A5ED8(BLOT *);
-int FDrawBlotMovie(BLOT *);
+int IsBlotMovieDrawn(BLOT *);
 void func_002185D0(SPRITE *);
-void BuildBlotDmaHeader(BLOT *);
+void AddBlotSetupPacket(BLOT *);
 void func_00217298(BLOT *, int, float); // adds the draw that changes the mask state
 void DrawMovieCharacter(void *, void *, DRAWCONTEXT *, int);
 void ClearSl(void *);
@@ -89,11 +89,11 @@ static inline void ClearColors(DRAWCONTEXT *context) {
 extern "C" void DrawBlotMovie(BLOT *blot)
 {
     func_001A5ED8(blot);
-    if (!FDrawBlotMovie(blot)) return;
+    if (!IsBlotMovieDrawn(blot)) return;
     float depth = FIRST_DEPTH;
     func_002185D0((SPRITE *)blot->asprite);
     BeginUncached(&g_2dea28);
-    BuildBlotDmaHeader(blot);
+    AddBlotSetupPacket(blot);
     SLOT *maskSlot = 0;
     DRAWCONTEXT context[2];
     for (SLOT *slot = (SLOT *)blot->sl.pvFirst; slot; slot = (SLOT *)slot->pslNext, depth += DEPTH_STEP) {

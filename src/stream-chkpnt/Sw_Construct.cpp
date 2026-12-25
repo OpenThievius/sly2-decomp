@@ -11,7 +11,7 @@ extern "C" {
 void *CreateSlotheapSwAlign(SLOTHEAP *, int, int, int);
 void InitDl__FP2DLi(void *, int);
 void InitSl(void *, int);
-int func_001CF5C8();
+int GetEffectSlotSize();
 void *memset(void *, int, unsigned);
 extern char D_002DC018[];
 extern float D_002C3E60, D_002C3E64, D_002C3E68, D_002C3E6C;
@@ -35,7 +35,7 @@ SW *Sw_Construct(SW *this_)
     CreateSlotheapSwAlign(&this_->field_0x3E44, 0x30, 0x40, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapHitfx, HITFX_SIZE, 0x40, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapRipg, RIPG_SIZE, 0x10, 0x10);
-    int cb = func_001CF5C8();
+    int cb = GetEffectSlotSize();
     CreateSlotheapSwAlign(&this_->slotheapRip, (cb != 0) ? cb : RIP_SIZE, 0x80, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapBlipg, BLIPG_SIZE, 0x28, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapBlip, BLIP_SIZE, 0x80, 0x40);

@@ -1,7 +1,7 @@
 #include "jobmenu.h"
 #include "blot.h"
 extern "C" {
-void SwitchBlotLabel(BLOT *, int, void *);
+void SwitchBlotSpriteLabel(BLOT *, int, void *);
 int FEndTaskComplete(JOB *);
 int FTaskComplete(TASK *);
 }
@@ -13,7 +13,7 @@ void JobMenu_UpdateBlot(JOBMENU *pjobmenu)
     for (int irow = 0; irow < pjobmenu->cent; irow++) {
         JOBROW *prow = &pjobmenu->aent[irow];
         int labelRow = (irow == pjobmenu->isel) ? 0x4FD + irow : 0x4E9 + irow;
-        SwitchBlotLabel(pjobmenu->pblot, labelRow, &prow->label);
+        SwitchBlotSpriteLabel(pjobmenu->pblot, labelRow, &prow->label);
         int fComplete = 0;
         switch (pjobmenu->page) {
         case 0:
@@ -23,6 +23,6 @@ void JobMenu_UpdateBlot(JOBMENU *pjobmenu)
             fComplete = FTaskComplete(prow->ptask);
             break;
         }
-        SwitchBlotLabel(pjobmenu->pblot, fComplete != 0 ? 0x507 + irow : -1, &prow->labelDone);
+        SwitchBlotSpriteLabel(pjobmenu->pblot, fComplete != 0 ? 0x507 + irow : -1, &prow->labelDone);
     }
 }

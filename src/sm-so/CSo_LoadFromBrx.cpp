@@ -16,7 +16,7 @@ int ReadBufferedS8(Bis *);
 int ReadBufferedS16(Bis *);
 int ReadBufferedS32(Bis *);
 float ReadBufferedFloat(Bis *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void LoadAloFromBrx(SO *, Bis *);
 void LoadGlobsetFromBrx(void *, SO *, Bis *);
 void ReadMeshFromStream(Bis *, GEOMDATA *);
@@ -44,7 +44,7 @@ extern "C" void CSo_LoadFromBrx(SO *pso, Bis *pbis)
     req.cb = (count + extra) * 0xB0;
     req.cbAlign = 0x10;
     pso->cgeom = count;
-    pso->ageom = (GEOM *)PvAllocSwClearImpl__Fi(&req);
+    pso->ageom = (GEOM *)AllocateZeroedFrontMemory(&req);
     if (pso->cgeom > 0) {
         do {
             rec = &((SOREC *)pso->ageom)[index];
@@ -87,7 +87,7 @@ extern "C" void CSo_LoadFromBrx(SO *pso, Bis *pbis)
     if (pso->cgeom > 0) {
         req.cb = 0xE0;
         req.cbAlign = 0x10;
-        PHYS *momint = (PHYS *)PvAllocSwClearImpl__Fi(&req);
+        PHYS *momint = (PHYS *)AllocateZeroedFrontMemory(&req);
         pso->pphys = momint;
         momint->field_0xD0 = ReadBufferedFloat(pbis);
         ReadBufferedRotation3(pbis, momint);

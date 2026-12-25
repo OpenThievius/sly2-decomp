@@ -43,7 +43,7 @@ extern "C" void ResetCmAdjust__FP2CMP2SOP6CPDEFI_14D478(CM *, CPDEFI *);
 
 extern "C" void AdjustCmCpdefi__FP2CMP2SOfP6CPDEFI_14D478(CM *, SO *, CPDEFI *);
 
-extern "C" float GSmoothA__FffffP4SMPAPf_14D478(float, float, float, float, SMPA *, float *);
+extern "C" float ApproachValueClampingVelocity_14D478(float, float, float, float, SMPA *, float *);
 
 extern "C" float GSmooth__FfffP3SMPPf_14D478(float, float, float, void *, void *);
 
@@ -89,7 +89,7 @@ extern "C" void UpdateCmLast(CM *pcm)
         float radFovTarget = pcm->radFovTarget;
         float radFov = pcm->radFov;
         if (radFovTarget != radFov) {
-            pcm->radFov = GSmoothA__FffffP4SMPAPf_14D478(radFov, pcm->dradFov, radFovTarget, g_2dded0.dt, &pcm->smpaFov, &pcm->dradFov);
+            pcm->radFov = ApproachValueClampingVelocity_14D478(radFov, pcm->dradFov, radFovTarget, g_2dded0.dt, &pcm->smpaFov, &pcm->dradFov);
             RecalcCmFrustrum(pcm);
         }
     }
@@ -118,7 +118,7 @@ extern "C" void CPLCY_Destruct(CPLCY *);
 
 extern "C" void CPLCY_Destruct_thunk(CPLCY *);
 
-extern "C" void bevy_camera_follow_new(CPLCY *);
+extern "C" void ResetFollowCameraController(CPLCY *);
 
 extern "C" void SetCmLookAt(CM *, QW, QW, float, float);
 
@@ -165,7 +165,7 @@ extern "C" void InitCm(CM *pcm)
     SetResetFlag(pcm);
     pcm->ccpr = 0;
     CPLCY_Destruct_thunk(pcpman);
-    bevy_camera_follow_new(&pcm->cptn);
+    ResetFollowCameraController(&pcm->cptn);
     CPLCY_Destruct(&pcm->cplook);
     CPLCY_Destruct(&pcm->cplcyCamobj);
     CPLCY_Destruct(&pcm->cpclose);
@@ -455,7 +455,7 @@ extern "C" void SetCmPosMat(CM *pcm, MATRIX4 *pmat)
     UpdateCmMat4(pcm);
 }
 
-extern "C" void DecomposeSphere(QW, float *, float *, int);
+extern "C" void ConvertOffsetToSpherical(QW, float *, float *, int);
 
 extern "C" MATRIX3Q LoadRotateMatrixPanTilt(float, float);
 
@@ -464,7 +464,7 @@ extern "C" void SetCmLookAt(CM *pcm, QW posEye, QW posTarget, float dradPan, flo
 {
     float radPan;
     float radTilt;
-    DecomposeSphere(VectorSub(posTarget, posEye), &radPan, &radTilt, 0);
+    ConvertOffsetToSpherical(VectorSub(posTarget, posEye), &radPan, &radTilt, 0);
     MATRIX3Q matRot = LoadRotateMatrixPanTilt(radPan + dradPan, radTilt + dradTilt);
     BuildMatrix4(&pcm->mat, &matRot, posEye);
     UpdateCmMat4(pcm);
@@ -544,11 +544,11 @@ void RevokeCmPolicy(CM *pcm, int grf, CPP cpp, CPLCY *pcplcy, SO *pso, void *pv)
     }
 }
 
-extern "C" VECTOR *SetVectorCylind__FP6VECTORfff_14E698(VECTOR *, float, float, float);
+extern "C" VECTOR *ComputePolarOffset_14E698(VECTOR *, float, float, float);
 
 extern "C" VECTOR *CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR(VECTOR *result, CPDEFI *pcpdefi)
 {
-    return SetVectorCylind__FP6VECTORfff_14E698(result, pcpdefi->radHome + 3.1415927f, pcpdefi->sAdjust, 0.0f);
+    return ComputePolarOffset_14E698(result, pcpdefi->radHome + 3.1415927f, pcpdefi->sAdjust, 0.0f);
 }
 
 /* the last frame's length in lane x of a holder */
@@ -676,7 +676,7 @@ struct SOBSP;
 
 extern "C" int FFindCmClearInterval(float duMin, int cpso, SOBSP **apso, QW posFrom, QW posTo, float *puFrom, float *puTo);
 
-extern "C" QW SetVectorSphere__FP6VECTORfff(float radPan, float radTilt, float sRadius);
+extern "C" QW ComputeDirectionFromAngles(float radPan, float radTilt, float sRadius);
 
 extern "C" int D_002BD8B0[];
 
@@ -695,7 +695,7 @@ extern "C" QW FindCmClosestClearPos(int cpso, SOBSP **apso, QW pos, float sRadiu
         for (ipoint = 0; ipoint < cpoint; ipoint++) {
             float uFrom;
             float uTo;
-            QW offset = SetVectorSphere__FP6VECTORfff((float)ipoint * 3.1415927f / (float)cpoint, radTilt, 1.0f);
+            QW offset = ComputeDirectionFromAngles((float)ipoint * 3.1415927f / (float)cpoint, radTilt, 1.0f);
             QW posTo = ScaleAddX(pos, offset, VectorHolderFromFloat(sRadius).m_q);
 
             if (FFindCmClearInterval(2.0f * du, cpso, apso, pos, posTo, &uFrom, &uTo)) {
@@ -721,11 +721,11 @@ struct BSP { BSP *pbspNeg; BSP *pbspPos; void *psurf; };
 
 typedef float (*PFNSQUISH)(void *, QW, QW, SBI *);
 
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, BSP *, int, void *, int, SBI *);
 
-extern "C" QW LimitVectorLength__FP6VECTORfT0(QW, float);
+extern "C" QW ClampVectorLength(QW, float);
 
 extern "C" void SolveInequalities(int, const float *, const float *, float *, float);
 
@@ -742,7 +742,7 @@ static inline void *PvAllocStack(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocStackImpl__Fi(&req);
+    return AllocateBackMemory(&req);
 }
 
 /* sum + step * scale */
@@ -787,7 +787,7 @@ extern "C" QW SquishCmEye(void *pvContext, int cpgeom, GEOM **apgeom, PFNSQUISH 
         QW sum = zero;
         for (isbi = 0; isbi < csbi; isbi++)
             sum = AddScaled(sum, asbi[isbi].normal, *pg++);
-        vecSquished = VectorAdd(vec, LimitVectorLength__FP6VECTORfT0(sum, sLimit));
+        vecSquished = VectorAdd(vec, ClampVectorLength(sum, sLimit));
     }
     return vecSquished;
 }

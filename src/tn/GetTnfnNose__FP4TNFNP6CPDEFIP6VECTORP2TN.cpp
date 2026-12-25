@@ -15,7 +15,7 @@ struct TNFN {
 struct CLQ { float g0, g1, g2, g3; };
 struct LM { float a, b; };
 enum FTND { FTND_X, FTND_FORWARD };
-extern "C" void CalculateTnCrv(TN *, QW, void *, void *);
+extern "C" void ComputeCameraZoneRailCoordinates(TN *, QW, void *, void *);
 void CalculateTnPos(TN *, VECTOR *, float, float, CLQ *, LM *, FTND, VECTOR *);
 
 // The point the camera looks from its step at: between the focus and its adjusted position, and in a tunnel scaled toward the curve.
@@ -36,7 +36,7 @@ void GetTnfnNose(TNFN *step, CPDEFI *definition, VECTOR *nose, TN *tunnel)
         frame.curves[2].g1 = step->offsetScale[2];
         int cylindrical = tunnel->field_0x120; // the offset is taken as cylindrical while it is set
         tunnel->field_0x120 = 0;
-        CalculateTnCrv(tunnel, *(QW *)nose, &frame.offset, &frame.direction);
+        ComputeCameraZoneRailCoordinates(tunnel, *(QW *)nose, &frame.offset, &frame.direction);
         CalculateTnPos(tunnel, (VECTOR *)&frame.offset, tunnel->sClosest, 0.0f, frame.curves, (LM *)step->cameraLimits, FTND_FORWARD, nose);
         tunnel->field_0x120 = cylindrical;
     }

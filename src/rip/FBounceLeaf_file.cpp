@@ -40,16 +40,16 @@ struct LEAF : RIP {};
 extern "C" {
 int FIsBasicDerivedFrom(void *basic, int classId);
 void RemoveRip(RIP *effect);
-STUCK *CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK(RIP *, ALO *, SO *, QW, QW);
+STUCK *AttachHitMarkEffect(RIP *, ALO *, SO *, QW, QW);
 ROTATION ConvertLoMat(int, char *, ROTATION *);
 }
 
 /* A tumbling effect that hits anything but a character ends there as a hit mark. */
-int FBounceLeaf__FP4LEAFP2SOP6VECTORT2(LEAF *effect, BOUNCEHIT *hit, QW pos, QW normal)
+int HandleTumblingEffectImpact(LEAF *effect, BOUNCEHIT *hit, QW pos, QW normal)
 {
     if (FIsBasicDerivedFrom(hit->basic, CLASS_ID_STEP))
         return 0;
-    STUCK *mark = CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK((RIP *)effect, effect->palo, (SO *)hit->pso, pos, normal);
+    STUCK *mark = AttachHitMarkEffect((RIP *)effect, effect->palo, (SO *)hit->pso, pos, normal);
     if (mark != 0)
         mark->rotation = ConvertLoMat(0, hit->basic, &mark->rotation);
     RemoveRip((RIP *)effect);
@@ -59,14 +59,14 @@ int FBounceLeaf__FP4LEAFP2SOP6VECTORT2(LEAF *effect, BOUNCEHIT *hit, QW pos, QW 
 /* a falling effect (a RIP) keeps the shape it leaves where it lands from 0xF4 */
 struct DROPLET : RIP {
     u8 unknown_0xF0[0x4];
-    s32 impactShape; /* readers: PostDropletEmit (sets it), TouchDroplet */
+    s32 impactShape; /* readers: CopyFallingEffectImpactShape (sets it), TouchDroplet */
 };
 
 extern "C" {
 extern QW D_002C1F40; /* the fall's acceleration */
 
-void InitDroplet__FP7DROPLETP6VECTORfP2SO(DROPLET *effect, QW pos, float radius, SO *target) {
-    InitRip__FP3RIPP6VECTORfP2SO(effect, pos, radius, target);
+void InitFallingEffect(DROPLET *effect, QW pos, float radius, SO *target) {
+    InitEffect(effect, pos, radius, target);
     effect->dtLifetime = 5.0f;
     effect->field_0xA0 = D_002C1F40;
 }
@@ -75,7 +75,7 @@ void InitDroplet__FP7DROPLETP6VECTORfP2SO(DROPLET *effect, QW pos, float radius,
 extern "C" void func_001CE9B8(RIP *effect, EMITB *record);
 
 /* Takes the shape of the falling effect's impact from its spawn record. */
-extern "C" void PostDropletEmit(DROPLET *effect, EMITB *record)
+extern "C" void CopyFallingEffectImpactShape(DROPLET *effect, EMITB *record)
 {
     func_001CE9B8(effect, record);
     effect->impactShape = record->pinfo->field_0xC;
@@ -85,12 +85,12 @@ struct LSGHIT { QW pos; u8 unknown_0x10[0x50]; };
 
 extern "C" int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSGHIT *);
 
-extern "C" RIP *PripNewRipg(SW *, int, RIPG *);
+extern "C" RIP *CreateEffect(SW *, int, RIPG *);
 
-extern "C" void TouchRip__FP3RIPi(RIP *, int);
+extern "C" void EndEffect(RIP *, int);
 
 /* Once a falling effect is inside its target, leaves a growing impact where its last step entered it, and ends the effect. */
-extern "C" void TouchDroplet__FP7DROPLETi(DROPLET *effect, int insideTarget)
+extern "C" void EndEffectWithImpact(DROPLET *effect, int insideTarget)
 {
     if (insideTarget != 0 && effect->impactShape != 0) {
         LSGHIT hit;
@@ -100,7 +100,7 @@ extern "C" void TouchDroplet__FP7DROPLETi(DROPLET *effect, int insideTarget)
                 goto found;
         }
     found:
-        RIP *impact = PripNewRipg(&B_003DD490, RIPKIND_IMPACT, 0);
+        RIP *impact = CreateEffect(&B_003DD490, RIPKIND_IMPACT, 0);
         if (impact != 0) {
             float radius = 40.0f;
             impact->Slot1(hit.pos, radius, 0);
@@ -110,13 +110,13 @@ extern "C" void TouchDroplet__FP7DROPLETi(DROPLET *effect, int insideTarget)
             impact->palo = (ALO *)effect->impactShape;
         }
     }
-    TouchRip__FP3RIPi(effect, insideTarget);
+    EndEffect(effect, insideTarget);
 }
 
 /* A rising effect: a third of the size, a fifth of the fall's acceleration upwards, and a strong damping. */
-void InitBublet__FP6BUBLETP6VECTORfP2SO(RIP *effect, QW pos, float radius, SO *target)
+void InitRisingEffect(RIP *effect, QW pos, float radius, SO *target)
 {
-    InitRip__FP3RIPP6VECTORfP2SO(effect, pos, radius, target);
+    InitEffect(effect, pos, radius, target);
     effect->field_0x20 = 0.33f;
     VectorHolder scale = VectorHolderFromFloat(-0.2f);
     effect->field_0xA0 = VectorScaleX(D_002C1F40, scale.m_q);
@@ -129,11 +129,11 @@ union BUBLET_VECTOR {
 };
 
 extern "C" {
-void ProjectRipTransform__FP3RIPf(RIP *effect, float dt);
+void MoveEffect(RIP *effect, float dt);
 float GRandInRange(float low, float high);
 int FFloatsNear__Ffff(float first, float second, float epsilon);
-void GetNormalVectors__FP6VECTORN30(QW axis, QW up, QW forward, BUBLET_VECTOR *basis);
-void CalculateSinCos__FfPfT1(float angle, float *sine, float *cosine);
+void BuildPerpendicularPair(QW axis, QW up, QW forward, BUBLET_VECTOR *basis);
+void ComputeSinCos(float angle, float *sine, float *cosine);
 }
 
 static inline int FVectorsNear(QW first, QW second, float epsilon)
@@ -146,10 +146,10 @@ static inline int FVectorsNear(QW first, QW second, float epsilon)
 }
 
 /* Moves a rising effect one step and, three times in ten while it moves, drifts it sideways: in a random direction across its velocity. */
-extern "C" void ProjectBubletTransform__FP6BUBLETf(RIP *effect, float dt)
+extern "C" void MoveDriftingEffect(RIP *effect, float dt)
 {
     int drifts = 0;
-    ProjectRipTransform__FP3RIPf(effect, dt);
+    MoveEffect(effect, dt);
     float random = GRandInRange(0.0f, 1.0f);
     if (!FVectorsNear(g_2a2dd0, effect->field_0x90, 0.0001f) && random < 0.3f)
         drifts = 1;
@@ -159,21 +159,21 @@ extern "C" void ProjectBubletTransform__FP6BUBLETf(RIP *effect, float dt)
         BUBLET_VECTOR offset;
         QW length = SqrtX(DotProduct(effect->field_0x90, effect->field_0x90));
         axis.q = ScaleByReciprocalX(effect->field_0x90, length);
-        GetNormalVectors__FP6VECTORN30(axis.q, g_2a2da0, g_2a2dc0, basis);
+        BuildPerpendicularPair(axis.q, g_2a2da0, g_2a2dc0, basis);
         float speed = GRandInRange(100.0f, (1.0f - random * 3.3333333f) * 300.0f + 100.0f);
         float sine, cosine;
-        CalculateSinCos__FfPfT1(GRandInRange(0.0f, 6.2831855f), &sine, &cosine);
+        ComputeSinCos(GRandInRange(0.0f, 6.2831855f), &sine, &cosine);
         offset.q = BlendX(VectorHolderFromFloat(sine * speed).m_q, basis[0].q, VectorHolderFromFloat(cosine * speed).m_q, basis[1].q);
         effect->pos = ScaleAddX(effect->pos, offset.q, VectorHolderFromMemory(g_2dded0.dt).m_q); // retail: lw rX,off(rX); qmtc2.ni rX
     }
 }
 
-void TouchRip__FP3RIPi_1D10E8(RIP *effect, int insideTarget);
+void EndEffect_1D10E8(RIP *effect, int insideTarget);
 
 /* A rising effect ends when it leaves its target: the water it rises in. */
-void TouchBublet__FP6BUBLETi(RIP *effect, int insideTarget)
+void EndEffectWithImpactOnExit(RIP *effect, int insideTarget)
 {
-    TouchRip__FP3RIPi_1D10E8(effect, insideTarget == 0);
+    EndEffect_1D10E8(effect, insideTarget == 0);
 }
 
 /* a message effect (a RIP) sends its target a message at a rate: the target, the rate and what has accumulated */
@@ -189,7 +189,7 @@ extern "C" void func_001CE9B8_1D1108(RIP *effect, EMITB *record);
 
 extern "C" SW B_003DD490_1D1108;
 
-extern "C" void PostRemitEmit__FP5REMITP5EMITB(REMIT *effect, EMITB *record) {
+extern "C" void ResolveEffectTarget(REMIT *effect, EMITB *record) {
     func_001CE9B8_1D1108(effect, record);
     effect->target = (EXPL *)PloFindSwObject_thunk(&B_003DD490_1D1108, FIND_NEAREST, record->params.payload, record->pinfo->plo);
     effect->rate = record->params.field_0x34;
@@ -198,7 +198,7 @@ extern "C" void PostRemitEmit__FP5REMITP5EMITB(REMIT *effect, EMITB *record) {
 extern "C" void UpdateRip__FP3RIPf(RIP *, float);
 
 /* Sends the target the messages due at its rate, each with the place the effect has reached. */
-void UpdateRemit__FP5REMITf(REMIT *effect, float dt)
+void SendEffectMessagesAtRate(REMIT *effect, float dt)
 {
     UpdateRip__FP3RIPf(effect, dt);
     if (effect->target != 0) {

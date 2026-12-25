@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """make_data_files.py: writes typed C++ for the `.data` pieces of the image (config/us/pieces.tsv `data/...`), or with --section rodata for the
 `.rodata` pieces (`rodata/...`, as `extern const` globals), and proves each one against retail before it is listed in config/us/data_files.tsv
-(docs/ROADMAP.md item 3, docs/contributing/exceptions.md "Game data defined in source"). In .rodata it leaves out what a compiled object may own
+(docs/contributing/exceptions.md "Game data defined in source"). In .rodata it leaves out what a compiled object may own
 (build/image/owned_rodata.tsv, from link_image.py), jump tables of unmatched functions and plain word arrays over 64 elements (untyped).
 
 A piece is one retail data region that Splat cut at symbol boundaries (build/splat/asm/data/data/<piece>.data.s). The source defines one global per

@@ -1976,16 +1976,14 @@
      "address": "0"
     },
     {
-     "name": "_$_18CBinaryAsyncStream",
+     "name": "DestroyStreamReader",
      "size": "68",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CBinaryAsyncStream::~CBinaryAsyncStream(void)"
-     },
+     "metadata": {},
      "address": "72"
     },
     {
-     "name": "CBinaryAsyncStream_FOpenLocation",
+     "name": "OpenSectorStreamRange",
      "size": "56",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -2046,21 +2044,17 @@
      "address": "824"
     },
     {
-     "name": "Spool__18CBinaryAsyncStream",
+     "name": "PumpStreamReader",
      "size": "100",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CBinaryAsyncStream::Spool"
-     },
+     "metadata": {},
      "address": "960"
     },
     {
-     "name": "Skip__18CBinaryAsyncStreami",
+     "name": "ConsumeStreamBytes",
      "size": "16",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CBinaryAsyncStream::Skip(int)"
-     },
+     "metadata": {},
      "address": "1064"
     }
    ],
@@ -3578,30 +3572,24 @@
    ],
    "functions": [
     {
-     "name": "BuildBlipAqwGifs__FiPP2QW",
+     "name": "BuildAlphaStatePacket",
      "size": "184",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "BuildBlipAqwGifs(int, QW**)"
-     },
+     "metadata": {},
      "address": "0"
     },
     {
-     "name": "StartupBlips__Fv",
+     "name": "InitAlphaStatePackets",
      "size": "52",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "StartupBlips()"
-     },
+     "metadata": {},
      "address": "184"
     },
     {
-     "name": "PblipNew__FP5BLIPG",
+     "name": "AcquireParticleChunk",
      "size": "160",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "PblipNew(BLIPG*)"
-     },
+     "metadata": {},
      "address": "240"
     },
     {
@@ -3614,14 +3602,14 @@
      "address": "400"
     },
     {
-     "name": "PblipgNew",
+     "name": "AcquireParticleSystem",
      "size": "236",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "464"
     },
     {
-     "name": "InitBlipg",
+     "name": "InitParticleSystem",
      "size": "132",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -3637,62 +3625,52 @@
      "address": "840"
     },
     {
-     "name": "DeleteBlipg",
+     "name": "DeleteParticleSystem",
      "size": "84",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1040"
     },
     {
-     "name": "PropagateBlipgShader__FP5BLIPG",
+     "name": "BuildParticleTextureFrames",
      "size": "340",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "PropagateBlipgShader(BLIPG*)"
-     },
+     "metadata": {},
      "address": "1128"
     },
     {
-     "name": "SetBlipgEmitb__FP5BLIPGP5EMITB",
+     "name": "ApplySpawnRecordLook",
      "size": "1044",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "SetBlipgEmitb(BLIPG*, EMITB*)"
-     },
+     "metadata": {},
      "address": "1472"
     },
     {
-     "name": "func_001398E0",
+     "name": "UpdateParticleSystem",
      "size": "28",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2520"
     },
     {
-     "name": "SubscribeBlipgObject__FP5BLIPGP2LO",
+     "name": "AddParticleSystemListener",
      "size": "80",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "SubscribeBlipgObject(BLIPG*, LO*)"
-     },
+     "metadata": {},
      "address": "2552"
     },
     {
-     "name": "CblipeProjectBlipTransformAccel__FP7MATRIX4G8VU_FLOATP5BLIPPP5BLIPVP5BLIPXi6BLIPOKP6VECTORT7",
+     "name": "FilterParticleVerticesVu0",
      "size": "356",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CblipeProjectBlipTransformAccel(MATRIX4 *, VU_FLOAT, BLIPP *, BLIPV *, BLIPX *, int, BLIPOK, VECTOR *, VECTOR *)"
-     },
+     "metadata": {},
      "address": "2632"
     },
     {
-     "name": "ProjectBlipgTransformAccel__FP5BLIPGf",
+     "name": "StepMovingParticles",
      "size": "772",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "ProjectBlipgTransformAccel(BLIPG*, float)"
-     },
+     "metadata": {},
      "address": "2992"
     },
     {
@@ -4163,7 +4141,7 @@
    ],
    "functions": [
     {
-     "name": "PsfxEnsureExpls",
+     "name": "GetOrCreateSoundParams",
      "size": "60",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -6394,14 +6372,14 @@
    ],
    "functions": [
     {
-     "name": "DecomposeCylind",
+     "name": "ConvertOffsetToCylindrical",
      "size": "164",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "0"
     },
     {
-     "name": "DecomposeSphere",
+     "name": "ConvertOffsetToSpherical",
      "size": "216",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -8228,12 +8206,10 @@
    ],
    "functions": [
     {
-     "name": "StartupDma__Fv",
+     "name": "InitDmaChannels",
      "size": "116",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "StartupDma()"
-     },
+     "metadata": {},
      "address": "0"
     },
     {
@@ -8264,12 +8240,10 @@
      "address": "208"
     },
     {
-     "name": "AllocStack__4DMASi",
+     "name": "AllocateTempPacketBuffer",
      "size": "80",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "DMAS::AllocStack(int)"
-     },
+     "metadata": {},
      "address": "224"
     },
     {
@@ -8282,12 +8256,10 @@
      "address": "304"
     },
     {
-     "name": "Detach__4DMASPiPP2QW",
+     "name": "DetachPacketBuffer",
      "size": "120",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "DMAS::Detach(int *, QW **)"
-     },
+     "metadata": {},
      "address": "328"
     },
     {
@@ -8330,12 +8302,10 @@
      "address": "768"
     },
     {
-     "name": "AddDmaCall__4DMASP2QW",
+     "name": "AddDmaCallTag",
      "size": "136",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "DMAS::AddDmaCall(QW *)"
-     },
+     "metadata": {},
      "address": "920"
     },
     {
@@ -8348,21 +8318,17 @@
      "address": "1056"
     },
     {
-     "name": "AddDmaBulk__4DMASiP2QW",
+     "name": "AppendPacketQuadwords",
      "size": "76",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "DMAS::AddDmaBulk(int, QW *)"
-     },
+     "metadata": {},
      "address": "1120"
     },
     {
-     "name": "AddDmaEnd__4DMAS",
+     "name": "AddDmaEndTag",
      "size": "60",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "DMAS::AddDmaEnd"
-     },
+     "metadata": {},
      "address": "1200"
     },
     {
@@ -8658,7 +8624,7 @@
      "address": "728"
     },
     {
-     "name": "InitEmitb",
+     "name": "InitSpawnRecord",
      "size": "152",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -9393,7 +9359,7 @@
      "address": "0"
     },
     {
-     "name": "LoadExplgFromBrx",
+     "name": "LoadGroupMembers",
      "size": "292",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -9407,14 +9373,14 @@
      "address": "304"
     },
     {
-     "name": "CloneExplg",
+     "name": "CopyGroupMembers",
      "size": "156",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "320"
     },
     {
-     "name": "ExplodeExplgExplso",
+     "name": "BroadcastMessageToMembers",
      "size": "516",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -9466,12 +9432,10 @@
      "address": "0"
     },
     {
-     "name": "LoadEmitmeshFromBrx__FP8EMITMESHP14BufferedStream",
+     "name": "ReadSpawnMesh",
      "size": "660",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "LoadEmitmeshFromBrx(EMITMESH*, BufferedStream*)"
-     },
+     "metadata": {},
      "address": "144"
     },
     {
@@ -9482,58 +9446,52 @@
      "address": "808"
     },
     {
-     "name": "CEmitter_PostLoad",
+     "name": "StartEffectSpawner",
      "size": "1128",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "848"
     },
     {
-     "name": "AttachEmitterToReference",
+     "name": "ReparentEffectSpawnerToSource",
      "size": "64",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1976"
     },
     {
-     "name": "HandleEmitterMessage",
+     "name": "ReleaseEndedSpawnerOwners",
      "size": "92",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2040"
     },
     {
-     "name": "func_00159A08",
+     "name": "MarkEffectSpawnerChanged",
      "size": "20",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2136"
     },
     {
-     "name": "ModifyEmitterParticles__FP7EMITTER",
+     "name": "WrapSpawnerParticlesIntoBox",
      "size": "604",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "ModifyEmitterParticles(EMITTER*)"
-     },
+     "metadata": {},
      "address": "2160"
     },
     {
-     "name": "UpdateEmitter__FP7EMITTERf",
+     "name": "UpdateEffectSpawner",
      "size": "1204",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "UpdateEmitter(EMITTER*, float)"
-     },
+     "metadata": {},
      "address": "2768"
     },
     {
-     "name": "PauseEmitter__FP7EMITTERf",
+     "name": "HoldEffectSpawnerFor",
      "size": "20",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "PauseEmitter(EMITTER*, float)"
-     },
+     "metadata": {},
      "address": "3976"
     },
     {
@@ -9555,12 +9513,10 @@
      "address": "4016"
     },
     {
-     "name": "FPausedEmitter__FP7EMITTER",
+     "name": "IsEffectSpawnerHeld",
      "size": "80",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FPausedEmitter(EMITTER*)"
-     },
+     "metadata": {},
      "address": "4032"
     },
     {
@@ -9573,44 +9529,38 @@
      "address": "4112"
     },
     {
-     "name": "SetEmitterEnabled__FP7EMITTERi",
+     "name": "SetEffectSpawnerLimit",
      "size": "112",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "SetEmitterEnabled(EMITTER*, int)"
-     },
+     "metadata": {},
      "address": "4240"
     },
     {
-     "name": "func_0015A2B0",
+     "name": "SetEffectSpawnerTriggered",
      "size": "16",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4352"
     },
     {
-     "name": "WakeSoWater__FP2SOP5WATERfP6VECTORT3ff",
+     "name": "SpawnSurfaceContactEffects",
      "size": "1348",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "WakeSoWater(SO *, WATER *, float, VECTOR *, VECTOR *, float, float)"
-     },
+     "metadata": {},
      "address": "4368"
     },
     {
-     "name": "ChooseEmitoPos",
+     "name": "ChooseSpawnPosition",
      "size": "1340",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "5720"
     },
     {
-     "name": "ConvertEmitoPosVec__FP5EMITOP6VECTORT1",
+     "name": "ConvertSpawnToAnchorSpace",
      "size": "240",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "ConvertEmitoPosVec(EMITO *, VECTOR *, VECTOR *)"
-     },
+     "metadata": {},
      "address": "7064"
     },
     {
@@ -9623,12 +9573,10 @@
      "address": "7304"
     },
     {
-     "name": "ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4",
+     "name": "ComputeSpawnRingDirection",
      "size": "444",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "ChooseEmitVelocity(EMITVX *, float, float, LM *, VECTOR *, int, VECTOR *)"
-     },
+     "metadata": {},
      "address": "7512"
     },
     {
@@ -9686,44 +9634,38 @@
      "address": "11120"
     },
     {
-     "name": "EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO",
+     "name": "SpawnEffectsAt",
      "size": "272",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "EmitRipsSphere(VECTOR *, VECTOR *, int, EMITRIP *, EMITV *, RIPG **, LO *)"
-     },
+     "metadata": {},
      "address": "11384"
     },
     {
-     "name": "SetEmitdvEmitb__FP6EMITDVP5EMITB",
+     "name": "FillVelocityStep",
      "size": "148",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "SetEmitdvEmitb(EMITDV*, EMITB*)"
-     },
+     "metadata": {},
      "address": "11664"
     },
     {
-     "name": "CalculateEmitdvMatrix",
+     "name": "BuildVelocityStepMatrix",
      "size": "376",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "11816"
     },
     {
-     "name": "ExplodeExpl",
+     "name": "SendEmptyMessage",
      "size": "72",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "12192"
     },
     {
-     "name": "ExplodeExplParams__FP4EXPLUiP3ALOP6VECTORT3ff",
+     "name": "SendTwoVectorMessage",
      "size": "68",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "ExplodeExplParams(EXPL *, unsigned int, ALO *, VECTOR *, VECTOR *, float, float)"
-     },
+     "metadata": {},
      "address": "12264"
     }
    ],
@@ -9851,12 +9793,10 @@
    ],
    "functions": [
     {
-     "name": "CloneEmitter__FP7EMITTERT0",
+     "name": "CopyEffectSpawner",
      "size": "52",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CloneEmitter(EMITTER *, EMITTER *)"
-     },
+     "metadata": {},
      "address": "0"
     }
    ],
@@ -10464,12 +10404,10 @@
    ],
    "functions": [
     {
-     "name": "CleanupDraw__5CFontP8CTextBoxP4GIFS",
+     "name": "ResetFontClipRect",
      "size": "84",
      "fuzzy_match_percent": 0.0,
-     "metadata": {
-      "demangled_name": "CFont::CleanupDraw(CTextBox *, GIFS *)"
-     },
+     "metadata": {},
      "address": "0"
     },
     {
@@ -10482,12 +10420,10 @@
      "address": "120"
     },
     {
-     "name": "PopScaling__5CFont",
+     "name": "PopFontScale",
      "size": "44",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CFont::PopScaling"
-     },
+     "metadata": {},
      "address": "192"
     },
     {
@@ -10500,62 +10436,52 @@
      "address": "240"
     },
     {
-     "name": "FEnsureLoaded__8CFontBrxP4GIFS",
+     "name": "AddFontImagesToFrame",
      "size": "212",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CFontBrx::FEnsureLoaded(GIFS *)"
-     },
+     "metadata": {},
      "address": "328"
     },
     {
-     "name": "SetupDraw__8CFontBrxP8CTextBoxP4GIFS",
+     "name": "BeginFontDraw",
      "size": "456",
      "fuzzy_match_percent": 0.0,
-     "metadata": {
-      "demangled_name": "CFontBrx::SetupDraw(CTextBox *, GIFS *)"
-     },
+     "metadata": {},
      "address": "544"
     },
     {
-     "name": "SwitchTex0__8CFontBrxP4GIFS",
+     "name": "BeginFontGlyphPacket",
      "size": "152",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CFontBrx::SwitchTex0(GIFS *)"
-     },
+     "metadata": {},
      "address": "1000"
     },
     {
-     "name": "DxDrawCh__8CFontBrxcffUiP4GIFS",
+     "name": "DrawFontGlyph",
      "size": "640",
      "fuzzy_match_percent": 0.0,
-     "metadata": {
-      "demangled_name": "CFontBrx::DxDrawCh(char, float, float, unsigned int, GIFS *)"
-     },
+     "metadata": {},
      "address": "1152"
     },
     {
-     "name": "func_0015F710",
+     "name": "LoadBuiltInFont",
      "size": "372",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1808"
     },
     {
-     "name": "CFontBrx_Register",
+     "name": "RegisterFont",
      "size": "28",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2184"
     },
     {
-     "name": "PglyffFromCh__8CFontBrxc",
+     "name": "FindFontGlyph",
      "size": "124",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CFontBrx::PglyffFromCh(char)"
-     },
+     "metadata": {},
      "address": "2216"
     },
     {
@@ -10577,12 +10503,10 @@
      "address": "2416"
     },
     {
-     "name": "SetBaseColor__9CRichTextP4RGBA",
+     "name": "SetTextDefaultColor",
      "size": "40",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CRichText::SetBaseColor(RGBA *)"
-     },
+     "metadata": {},
      "address": "2472"
     },
     {
@@ -10595,16 +10519,14 @@
      "address": "2512"
     },
     {
-     "name": "ClineWrap__9CRichTextf",
+     "name": "WrapTextLines",
      "size": "400",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CRichText::ClineWrap(float)"
-     },
+     "metadata": {},
      "address": "3432"
     },
     {
-     "name": "CRichText_DyWrap",
+     "name": "MeasureTextHeight",
      "size": "68",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -10620,12 +10542,10 @@
      "address": "3904"
     },
     {
-     "name": "Draw__9CRichTextP8CTextBoxT1P4GIFS",
+     "name": "DrawAlignedText",
      "size": "656",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CRichText::Draw(CTextBox *, CTextBox *, GIFS *)"
-     },
+     "metadata": {},
      "address": "4048"
     }
    ],
@@ -10665,7 +10585,7 @@
    ],
    "functions": [
     {
-     "name": "LoadBmpFromBrx",
+     "name": "LoadBitmap",
      "size": "252",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -10708,7 +10628,7 @@
    ],
    "functions": [
     {
-     "name": "CMovieText_Trim",
+     "name": "TruncateMovieText",
      "size": "84",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -10778,12 +10698,10 @@
      "address": "280"
     },
     {
-     "name": "FinalizeFrameGifs__FP4GIFSPiPP2QW",
+     "name": "CloseDrawBuffer",
      "size": "120",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FinalizeFrameGifs(GIFS*, int*, QW**)"
-     },
+     "metadata": {},
      "address": "504"
     },
     {
@@ -10805,12 +10723,10 @@
      "address": "840"
     },
     {
-     "name": "RenderFrame__FP3FRMi",
+     "name": "SendRenderFrameToDma",
      "size": "92",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RenderFrame(FRM*, int)"
-     },
+     "metadata": {},
      "address": "1112"
     },
     {
@@ -10823,12 +10739,10 @@
      "address": "1208"
     },
     {
-     "name": "FlushFrames__Fi",
+     "name": "DrainRenderFrames",
      "size": "304",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FlushFrames(int)"
-     },
+     "metadata": {},
      "address": "1600"
     },
     {
@@ -11678,12 +11592,10 @@
    ],
    "functions": [
     {
-     "name": "OnGameLoad__FP4GAME",
+     "name": "AddDrawEntry",
      "size": "68",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "OnGameLoad(GAME*)"
-     },
+     "metadata": {},
      "address": "0"
     }
    ],
@@ -11953,12 +11865,10 @@
      "address": "0"
     },
     {
-     "name": "AddPrimEnd__4GIFS",
+     "name": "EndGifPacket",
      "size": "116",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "GIFS::AddPrimEnd"
-     },
+     "metadata": {},
      "address": "72"
     },
     {
@@ -12014,12 +11924,10 @@
      "address": "848"
     },
     {
-     "name": "PackUV__4GIFSii",
+     "name": "AddGifUvEntry",
      "size": "88",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "GIFS::PackUV(int, int)"
-     },
+     "metadata": {},
      "address": "960"
     },
     {
@@ -12032,12 +11940,10 @@
      "address": "1048"
     },
     {
-     "name": "PackXYZ__4GIFSiii",
+     "name": "AddGifXyzEntry",
      "size": "104",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "GIFS::PackXYZ(int, int, int)"
-     },
+     "metadata": {},
      "address": "1152"
     },
     {
@@ -12059,12 +11965,10 @@
      "address": "1392"
     },
     {
-     "name": "AddPrimList__4GIFSiUl",
+     "name": "BeginGifRegListTag",
      "size": "128",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "GIFS::AddPrimList(int, unsigned long)"
-     },
+     "metadata": {},
      "address": "1488"
     },
     {
@@ -12102,12 +12006,10 @@
      "address": "1944"
     },
     {
-     "name": "AddImage__4GIFSi",
+     "name": "AddGifImageTag",
      "size": "100",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "GIFS::AddImage(int)"
-     },
+     "metadata": {},
      "address": "2096"
     }
    ],
@@ -12235,12 +12137,10 @@
      "address": "1000"
     },
     {
-     "name": "GS_Interrupt__Fi",
+     "name": "ResetDisplayBuffers",
      "size": "220",
      "fuzzy_match_percent": 0.0,
-     "metadata": {
-      "demangled_name": "GS_Interrupt(int)"
-     },
+     "metadata": {},
      "address": "1208"
     },
     {
@@ -12253,12 +12153,10 @@
      "address": "1432"
     },
     {
-     "name": "SendDmaSyncGsFinish__FP10sceDmaChanP2QW",
+     "name": "SendGsPacketAndWait",
      "size": "164",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "SendDmaSyncGsFinish(sceDmaChan*, QW*)"
-     },
+     "metadata": {},
      "address": "1512"
     },
     {
@@ -12308,12 +12206,10 @@
      "address": "3584"
     },
     {
-     "name": "BlastAqwGifsBothFrames__FP2QW",
+     "name": "SendPacketToBothBuffers",
      "size": "204",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "BlastAqwGifsBothFrames(QW*)"
-     },
+     "metadata": {},
      "address": "4008"
     },
     {
@@ -13607,12 +13503,10 @@
    ],
    "functions": [
     {
-     "name": "_MatchCodes__FP3JOYUs",
+     "name": "AdvanceButtonCodes",
      "size": "176",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "_MatchCodes(JOY*, unsigned short)"
-     },
+     "metadata": {},
      "address": "0"
     }
    ],
@@ -13652,7 +13546,7 @@
    ],
    "functions": [
     {
-     "name": "func_00187E78",
+     "name": "ResetPadStepRepeat",
      "size": "12",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -13807,30 +13701,24 @@
    ],
    "functions": [
     {
-     "name": "StartupJoy__Fv",
+     "name": "InitPadSystem",
      "size": "68",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "StartupJoy()"
-     },
+     "metadata": {},
      "address": "0"
     },
     {
-     "name": "AddGrfusr__Fi",
+     "name": "SetPadSelectFlags",
      "size": "40",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "AddGrfusr(int)"
-     },
+     "metadata": {},
      "address": "72"
     },
     {
-     "name": "RemoveGrfusr__Fi",
+     "name": "ClearPadSelectFlags",
      "size": "44",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RemoveGrfusr(int)"
-     },
+     "metadata": {},
      "address": "112"
     },
     {
@@ -13859,30 +13747,24 @@
      "address": "400"
     },
     {
-     "name": "SetJoyJoys__FP3JOY4JOYS4JOYK",
+     "name": "SetPadConnectionState",
      "size": "432",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "SetJoyJoys(JOY*, JOYS, JOYK)"
-     },
+     "metadata": {},
      "address": "1416"
     },
     {
-     "name": "GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM",
+     "name": "ReadAnalogStick",
      "size": "556",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "GetJoyXYDeflection(JOY *, unsigned char, unsigned char, float *, float *, float *, unsigned char *, unsigned char *, int *, LM *)"
-     },
+     "metadata": {},
      "address": "1848"
     },
     {
-     "name": "FReadJoy__FP3JOY",
+     "name": "PollPadInput",
      "size": "996",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FReadJoy(JOY*)"
-     },
+     "metadata": {},
      "address": "2408"
     },
     {
@@ -13900,26 +13782,24 @@
      "address": "3488"
     },
     {
-     "name": "ConsumeJoyButton",
+     "name": "ClearPadPressedBits",
      "size": "40",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "3504"
     },
     {
-     "name": "func_00187E08",
+     "name": "ForgetPadButtons",
      "size": "32",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "3544"
     },
     {
-     "name": "TriggerJoyRumbleRumk__FP3JOY4RUMKf",
+     "name": "StartPadRecordPattern",
      "size": "68",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "TriggerJoyRumbleRumk(JOY*, RUMK, float)"
-     },
+     "metadata": {},
      "address": "3576"
     }
    ],
@@ -16932,40 +16812,38 @@
    ],
    "functions": [
     {
-     "name": "ConvertMcDirEntry",
+     "name": "ConvertMemoryCardDirEntry",
      "size": "400",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "0"
     },
     {
-     "name": "ClassifyMcStart",
+     "name": "ClassifyMemoryCardCallResult",
      "size": "32",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "400"
     },
     {
-     "name": "ClassifyMcSync",
+     "name": "ClassifyMemoryCardSyncResult",
      "size": "84",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "432"
     },
     {
-     "name": "McErrorFromResult",
+     "name": "MapMemoryCardErrorCode",
      "size": "788",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "520"
     },
     {
-     "name": "InitMemcard__FP7MEMCARD",
+     "name": "InitBackgroundJob",
      "size": "64",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "InitMemcard(MEMCARD*)"
-     },
+     "metadata": {},
      "address": "1312"
     },
     {
@@ -16976,21 +16854,17 @@
      "address": "1376"
     },
     {
-     "name": "CreateMemcardThread__FP7MEMCARDii",
+     "name": "StartBackgroundJob",
      "size": "176",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CreateMemcardThread(MEMCARD*, int, int)"
-     },
+     "metadata": {},
      "address": "1496"
     },
     {
-     "name": "SetMemcardThreadHighPrio__FP7MEMCARD",
+     "name": "WaitForBackgroundJob",
      "size": "72",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "SetMemcardThreadHighPrio(MEMCARD*)"
-     },
+     "metadata": {},
      "address": "1672"
     },
     {
@@ -17003,7 +16877,7 @@
      "address": "1744"
     },
     {
-     "name": "McSync",
+     "name": "FinishMemoryCardCall",
      "size": "140",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -17026,12 +16900,10 @@
      "address": "2024"
     },
     {
-     "name": "CompareSaves__FP4SAVET0",
+     "name": "CompareMemoryCardEntryTimes",
      "size": "124",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CompareSaves(SAVE *, SAVE *)"
-     },
+     "metadata": {},
      "address": "2528"
     },
     {
@@ -17070,14 +16942,14 @@
      "address": "3608"
     },
     {
-     "name": "CreateSaveFilesOnCard",
+     "name": "CreateMemoryCardSaveFiles",
      "size": "424",
      "fuzzy_match_percent": 0.0,
      "metadata": {},
      "address": "3760"
     },
     {
-     "name": "ScanSaveDirectory",
+     "name": "LoadMemoryCardSaveSlots",
      "size": "252",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -17133,35 +17005,35 @@
      "address": "5088"
     },
     {
-     "name": "ReadMemcardDirectory",
+     "name": "ListMemoryCardDirectory",
      "size": "328",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "5312"
     },
     {
-     "name": "FindMemcardFile",
+     "name": "CheckMemoryCardFileExists",
      "size": "56",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "5640"
     },
     {
-     "name": "WriteIconSys",
+     "name": "WriteMemoryCardSaveHeader",
      "size": "560",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "5712"
     },
     {
-     "name": "load_sly_icon_from_disc",
+     "name": "WriteMemoryCardIcon",
      "size": "40",
      "fuzzy_match_percent": 0.0,
      "metadata": {},
      "address": "6272"
     },
     {
-     "name": "load_file_from_disc",
+     "name": "WriteMemoryCardKeyedFile",
      "size": "448",
      "fuzzy_match_percent": 0.0,
      "metadata": {},
@@ -17196,56 +17068,56 @@
      "address": "7096"
     },
     {
-     "name": "CheckCardStatus",
+     "name": "PollMemoryCard",
      "size": "264",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7136"
     },
     {
-     "name": "GetCardFreeBytes",
+     "name": "GetMemoryCardFreeBytes",
      "size": "164",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7400"
     },
     {
-     "name": "MakeMemcardDirectory",
+     "name": "CreateMemoryCardDirectory",
      "size": "84",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7568"
     },
     {
-     "name": "McOpenFile",
+     "name": "OpenMemoryCardFile",
      "size": "100",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7656"
     },
     {
-     "name": "McClose",
+     "name": "CloseMemoryCardFile",
      "size": "64",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7760"
     },
     {
-     "name": "McRead",
+     "name": "ReadMemoryCardFile",
      "size": "84",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7832"
     },
     {
-     "name": "McWrite",
+     "name": "WriteMemoryCardFile",
      "size": "84",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7920"
     },
     {
-     "name": "WriteMemcardFile",
+     "name": "CreateMemoryCardFile",
      "size": "160",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -17387,7 +17259,7 @@
      "address": "632"
     },
     {
-     "name": "func_001ACC38",
+     "name": "SetMemoryCardDisplayMode",
      "size": "72",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -17576,14 +17448,14 @@
      "address": "6032"
     },
     {
-     "name": "func_001AE150",
+     "name": "GetFreeHeapBytes",
      "size": "24",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "6064"
     },
     {
-     "name": "func_001AE168",
+     "name": "InitHeap",
      "size": "96",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -18071,12 +17943,10 @@
    ],
    "functions": [
     {
-     "name": "CheckForOutOfMemory__Fv",
+     "name": "CheckAllocationSize",
      "size": "8",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CheckForOutOfMemory()"
-     },
+     "metadata": {},
      "address": "0"
     },
     {
@@ -18098,12 +17968,10 @@
      "address": "112"
     },
     {
-     "name": "PvAllocSwClearImpl__Fi",
+     "name": "AllocateZeroedFrontMemory",
      "size": "92",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "PvAllocSwClearImpl(int)"
-     },
+     "metadata": {},
      "address": "216"
     },
     {
@@ -18116,39 +17984,31 @@
      "address": "312"
     },
     {
-     "name": "PvAllocStackImpl__Fi",
+     "name": "AllocateBackMemory",
      "size": "96",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "PvAllocStackImpl(int)"
-     },
+     "metadata": {},
      "address": "336"
     },
     {
-     "name": "PvAllocStackClearImpl__Fi",
+     "name": "AllocateZeroedBackMemory",
      "size": "92",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "PvAllocStackClearImpl(int)"
-     },
+     "metadata": {},
      "address": "432"
     },
     {
-     "name": "InitStackImpl__Fv",
+     "name": "PushBackMemoryMark",
      "size": "76",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "InitStackImpl()"
-     },
+     "metadata": {},
      "address": "528"
     },
     {
-     "name": "FreeStackImpl__Fv",
+     "name": "PopBackMemoryMark",
      "size": "76",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FreeStackImpl()"
-     },
+     "metadata": {},
      "address": "608"
     }
    ],
@@ -18216,12 +18076,10 @@
      "address": "56"
     },
     {
-     "name": "CopyAqw__FPvT0i",
+     "name": "CopyQuadwords",
      "size": "116",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CopyAqw(void *, void *, int)"
-     },
+     "metadata": {},
      "address": "64"
     },
     {
@@ -18695,30 +18553,24 @@
      "address": "2104"
     },
     {
-     "name": "FMpegAcceptVideo__FP7sceMpegP16sceMpegCbDataStrP5CMpeg",
+     "name": "AcceptMovieDataIntoRing",
      "size": "64",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FMpegAcceptVideo(sceMpeg*, sceMpegCbDataStr*, CMpeg*)"
-     },
+     "metadata": {},
      "address": "2312"
     },
     {
-     "name": "FMpegAcceptAudio__FP7sceMpegP16sceMpegCbDataStrP5CMpeg",
+     "name": "PassMovieDataToStream",
      "size": "36",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FMpegAcceptAudio(sceMpeg*, sceMpegCbDataStr*, CMpeg*)"
-     },
+     "metadata": {},
      "address": "2376"
     },
     {
-     "name": "FMpegDecodeVideo__FP7sceMpegP13sceMpegCbDataP5CMpeg",
+     "name": "FlushMovieToIpu",
      "size": "224",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FMpegDecodeVideo(sceMpeg*, sceMpegCbData*, CMpeg*)"
-     },
+     "metadata": {},
      "address": "2416"
     },
     {
@@ -18736,12 +18588,10 @@
      "address": "2696"
     },
     {
-     "name": "BuildMpegGifs__FP2QWP11sceIpuRGB32iiiii",
+     "name": "UploadMovieFrame",
      "size": "492",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "BuildMpegGifs(QW*, sceIpuRGB32*, int, int, int, int, int)"
-     },
+     "metadata": {},
      "address": "2704"
     },
     {
@@ -18836,14 +18686,14 @@
    ],
    "functions": [
     {
-     "name": "CMpeg_CbDemuxed",
+     "name": "FeedMovieDecoder",
      "size": "236",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "0"
     },
     {
-     "name": "func_001B42C0",
+     "name": "IsMoviePlaying",
      "size": "12",
      "fuzzy_match_percent": 0.0,
      "metadata": {},
@@ -25724,14 +25574,14 @@
    ],
    "functions": [
     {
-     "name": "UnpackColorU8ToVec_11dcd8",
+     "name": "UnpackColorBytes",
      "size": "88",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "0"
     },
     {
-     "name": "PackColorVecToU8_11dd30",
+     "name": "PackColorBytes",
      "size": "96",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -25824,28 +25674,28 @@
    ],
    "functions": [
     {
-     "name": "func_0011EA60",
+     "name": "FindLineCrossingParams",
      "size": "316",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "0"
     },
     {
-     "name": "FIntersectRayTriangle",
+     "name": "IntersectRayTriangle",
      "size": "392",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "336"
     },
     {
-     "name": "ClosestPointOnLine",
+     "name": "FindClosestPointOnLine",
      "size": "196",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "736"
     },
     {
-     "name": "ClosestPointOnSegment",
+     "name": "FindClosestPointOnSegment",
      "size": "244",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -26848,7 +26698,7 @@
    ],
    "functions": [
     {
-     "name": "CQueueInput_CbRead",
+     "name": "ReadNothing",
      "size": "8",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -27017,7 +26867,7 @@
      "address": "424"
     },
     {
-     "name": "func_0013FAD0",
+     "name": "IsCurrentLevelListed",
      "size": "108",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -33191,14 +33041,14 @@
      "address": "8504"
     },
     {
-     "name": "func_001C2A78",
+     "name": "SetFrameBufferMode",
      "size": "304",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "8536"
     },
     {
-     "name": "func_001C2BA8",
+     "name": "LeaveFrameBufferMode",
      "size": "28",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -41091,58 +40941,52 @@
    ],
    "functions": [
     {
-     "name": "SetRipgEmitb__FP4RIPGP5EMITB",
+     "name": "CopyEffectOwnerMargin",
      "size": "12",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "SetRipgEmitb(RIPG*, EMITB*)"
-     },
+     "metadata": {},
      "address": "0"
     },
     {
-     "name": "OnRipgRemove",
+     "name": "ReleaseEffectOwner",
      "size": "264",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "16"
     },
     {
-     "name": "ProjectRipgTransform",
+     "name": "MoveEffectsAndBounds",
      "size": "484",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "280"
     },
     {
-     "name": "func_001CE170",
+     "name": "CopyBoundsToContactRecord",
      "size": "88",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "768"
     },
     {
-     "name": "UpdateRipg",
+     "name": "UpdateEffectOwner",
      "size": "288",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "856"
     },
     {
-     "name": "BounceRipgRips__FP4RIPG",
+     "name": "CollideEffects",
      "size": "796",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "BounceRipgRips(RIPG*)"
-     },
+     "metadata": {},
      "address": "1144"
     },
     {
-     "name": "RenderRipgSelf__FP4RIPGP2CMP2RO",
+     "name": "DrawEffects",
      "size": "180",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RenderRipgSelf(RIPG*, CM*, RO*)"
-     },
+     "metadata": {},
      "address": "1944"
     },
     {
@@ -41153,26 +40997,24 @@
      "address": "2128"
     },
     {
-     "name": "ConstructRipOfType",
+     "name": "ConstructEffectOfKind",
      "size": "440",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2144"
     },
     {
-     "name": "PripNewRipg",
+     "name": "CreateEffect",
      "size": "152",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2584"
     },
     {
-     "name": "InitRip__FP3RIPP6VECTORfP2SO",
+     "name": "InitEffect",
      "size": "92",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "InitRip(RIP*, VECTOR*, float, SO*)"
-     },
+     "metadata": {},
      "address": "2736"
     }
    ],
@@ -41221,37 +41063,31 @@
      "address": "0"
     },
     {
-     "name": "ReleaseRip",
+     "name": "ReleaseEffect",
      "size": "184",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "16"
     },
     {
-     "name": "TouchRip__FP3RIPi",
+     "name": "EndEffect",
      "size": "32",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "TouchRip(RIP*, int)"
-     },
+     "metadata": {},
      "address": "200"
     },
     {
-     "name": "ForceRipFade__FP3RIPf",
+     "name": "ShortenEffectLife",
      "size": "96",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "ForceRipFade(RIP*, float)"
-     },
+     "metadata": {},
      "address": "232"
     },
     {
-     "name": "FBounceRip__FP3RIPP2SOP6VECTORT2",
+     "name": "HandleEffectContact",
      "size": "1216",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FBounceRip(RIP *, SO *, VECTOR *, VECTOR *)"
-     },
+     "metadata": {},
      "address": "328"
     }
    ],
@@ -41291,12 +41127,10 @@
    ],
    "functions": [
     {
-     "name": "ProjectRipTransform__FP3RIPf",
+     "name": "MoveEffect",
      "size": "456",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "ProjectRipTransform(RIP*, float)"
-     },
+     "metadata": {},
      "address": "0"
     },
     {
@@ -41309,16 +41143,14 @@
      "address": "456"
     },
     {
-     "name": "FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3",
+     "name": "DrawEffectAt",
      "size": "476",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FRenderRipPosMat(RIP*, CM*, VECTOR*, MATRIX3*)"
-     },
+     "metadata": {},
      "address": "664"
     },
     {
-     "name": "RenderRip",
+     "name": "DrawEffect",
      "size": "84",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -41332,51 +41164,45 @@
      "address": "1232"
     },
     {
-     "name": "SubscribeRipObject",
+     "name": "AddEffectListener",
      "size": "72",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1240"
     },
     {
-     "name": "func_001CF5C8",
+     "name": "GetEffectSlotSize",
      "size": "8",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1320"
     },
     {
-     "name": "PostFlyingEmit",
+     "name": "CopyEffectSourceIds",
      "size": "68",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1328"
     },
     {
-     "name": "RenderFlying__FP6FLYINGP2CM",
+     "name": "DrawProjectileEffect",
      "size": "148",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RenderFlying(FLYING*, CM*)"
-     },
+     "metadata": {},
      "address": "1400"
     },
     {
-     "name": "CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK",
+     "name": "AttachHitMarkEffect",
      "size": "696",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CreateStuck(RIP *, ALO *, SO *, VECTOR *, VECTOR *, STUCK **)"
-     },
+     "metadata": {},
      "address": "1552"
     },
     {
-     "name": "FBounceFlying__FP6FLYINGP2SOP6VECTORT2",
+     "name": "HandleEffectImpact",
      "size": "184",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FBounceFlying(FLYING *, SO *, VECTOR *, VECTOR *)"
-     },
+     "metadata": {},
      "address": "2248"
     },
     {
@@ -41389,12 +41215,10 @@
      "address": "2432"
     },
     {
-     "name": "RenderStuck__FP5STUCKP2CM",
+     "name": "DrawHitMarkEffect",
      "size": "120",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RenderStuck(STUCK*, CM*)"
-     },
+     "metadata": {},
      "address": "2464"
     },
     {
@@ -41407,28 +41231,24 @@
      "address": "2584"
     },
     {
-     "name": "FBounceShrapnel",
+     "name": "HandleSpinningEffectImpact",
      "size": "164",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2880"
     },
     {
-     "name": "RenderOrbit__FP5ORBITP2CM",
+     "name": "DrawSpinningEffect",
      "size": "80",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RenderOrbit(ORBIT*, CM*)"
-     },
+     "metadata": {},
      "address": "3048"
     },
     {
-     "name": "InitMatch__FP5MATCHP6VECTORfP2SO",
+     "name": "InitDelayedEffect",
      "size": "88",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "InitMatch(MATCH*, VECTOR*, float, SO*)"
-     },
+     "metadata": {},
      "address": "3128"
     },
     {
@@ -41441,12 +41261,10 @@
      "address": "3216"
     },
     {
-     "name": "ProjectMatchTransform__FP5MATCHf",
+     "name": "MoveDelayedEffect",
      "size": "432",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "ProjectMatchTransform(MATCH*, float)"
-     },
+     "metadata": {},
      "address": "3560"
     },
     {
@@ -41459,46 +41277,38 @@
      "address": "3992"
     },
     {
-     "name": "RenderMatch__FP5MATCHP2CM",
+     "name": "DrawDelayedEffect",
      "size": "56",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RenderMatch(MATCH*, CM*)"
-     },
+     "metadata": {},
      "address": "4144"
     },
     {
-     "name": "InitGlint__FP5GLINTP6VECTORfP2SO",
+     "name": "InitFacingEffect",
      "size": "80",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "InitGlint(GLINT*, VECTOR*, float, SO*)"
-     },
+     "metadata": {},
      "address": "4200"
     },
     {
-     "name": "ProjectGlintTransform",
+     "name": "MoveFacingEffect",
      "size": "52",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4280"
     },
     {
-     "name": "RenderGlint__FP5GLINTP2CM",
+     "name": "DrawFacingEffect",
      "size": "852",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RenderGlint(GLINT*, CM*)"
-     },
+     "metadata": {},
      "address": "4336"
     },
     {
-     "name": "InitSmack__FP5SMACKP6VECTORfP2SO",
+     "name": "InitCameraSpaceEffect",
      "size": "184",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "InitSmack(SMACK*, VECTOR*, float, SO*)"
-     },
+     "metadata": {},
      "address": "5192"
     },
     {
@@ -41511,14 +41321,14 @@
      "address": "5376"
     },
     {
-     "name": "RenderSmack",
+     "name": "DrawCameraSpaceEffect",
      "size": "460",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "5520"
     },
     {
-     "name": "UpdateSmack",
+     "name": "RunEffectEndCallback",
      "size": "216",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -41534,91 +41344,73 @@
      "address": "6200"
     },
     {
-     "name": "ProjectLeafTransform__FP4LEAFf",
+     "name": "MoveTumblingEffect",
      "size": "600",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "ProjectLeafTransform(LEAF*, float)"
-     },
+     "metadata": {},
      "address": "6400"
     },
     {
-     "name": "FBounceLeaf__FP4LEAFP2SOP6VECTORT2",
+     "name": "HandleTumblingEffectImpact",
      "size": "176",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FBounceLeaf(LEAF *, SO *, VECTOR *, VECTOR *)"
-     },
+     "metadata": {},
      "address": "7000"
     },
     {
-     "name": "InitDroplet__FP7DROPLETP6VECTORfP2SO",
+     "name": "InitFallingEffect",
      "size": "64",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "InitDroplet(DROPLET*, VECTOR*, float, SO*)"
-     },
+     "metadata": {},
      "address": "7176"
     },
     {
-     "name": "PostDropletEmit",
+     "name": "CopyFallingEffectImpactShape",
      "size": "60",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7240"
     },
     {
-     "name": "TouchDroplet__FP7DROPLETi",
+     "name": "EndEffectWithImpact",
      "size": "284",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "TouchDroplet(DROPLET*, int)"
-     },
+     "metadata": {},
      "address": "7304"
     },
     {
-     "name": "InitBublet__FP6BUBLETP6VECTORfP2SO",
+     "name": "InitRisingEffect",
      "size": "108",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "InitBublet(BUBLET*, VECTOR*, float, SO*)"
-     },
+     "metadata": {},
      "address": "7592"
     },
     {
-     "name": "ProjectBubletTransform__FP6BUBLETf",
+     "name": "MoveDriftingEffect",
      "size": "560",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "ProjectBubletTransform(BUBLET*, float)"
-     },
+     "metadata": {},
      "address": "7704"
     },
     {
-     "name": "TouchBublet__FP6BUBLETi",
+     "name": "EndEffectWithImpactOnExit",
      "size": "28",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "TouchBublet(BUBLET*, int)"
-     },
+     "metadata": {},
      "address": "8264"
     },
     {
-     "name": "PostRemitEmit__FP5REMITP5EMITB",
+     "name": "ResolveEffectTarget",
      "size": "88",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "PostRemitEmit(REMIT*, EMITB*)"
-     },
+     "metadata": {},
      "address": "8296"
     },
     {
-     "name": "UpdateRemit__FP5REMITf",
+     "name": "SendEffectMessagesAtRate",
      "size": "184",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "UpdateRemit(REMIT*, float)"
-     },
+     "metadata": {},
      "address": "8384"
     }
    ],
@@ -42516,12 +42308,10 @@
    ],
    "functions": [
     {
-     "name": "SetTimerTimers__FP5TIMER6TIMERS",
+     "name": "SetWantedBlotState",
      "size": "32",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "SetTimerTimers(TIMER*, TIMERS)"
-     },
+     "metadata": {},
      "address": "0"
     }
    ],
@@ -42561,7 +42351,7 @@
    ],
    "functions": [
     {
-     "name": "SetBlotBlots",
+     "name": "SetBlotState",
      "size": "476",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -42582,21 +42372,21 @@
      "address": "976"
     },
     {
-     "name": "func_00212F80",
+     "name": "SeekBlotLabelTime",
      "size": "308",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1296"
     },
     {
-     "name": "BuildBlotDmaHeader",
+     "name": "AddBlotSetupPacket",
      "size": "524",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1616"
     },
     {
-     "name": "FDrawBlotMovie",
+     "name": "IsBlotMovieDrawn",
      "size": "48",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -42610,7 +42400,7 @@
      "address": "2192"
     },
     {
-     "name": "FBlotObscured",
+     "name": "IsBlotCovered",
      "size": "60",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -42631,77 +42421,77 @@
      "address": "3624"
     },
     {
-     "name": "func_00213928",
+     "name": "StopBlotSpriteLabel",
      "size": "220",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "3768"
     },
     {
-     "name": "func_00213A08",
+     "name": "ResetBlotSpriteAtDepth",
      "size": "248",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "3992"
     },
     {
-     "name": "func_00213B00",
+     "name": "PlayBlotSpriteLabel",
      "size": "212",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4240"
     },
     {
-     "name": "func_00213BD8",
+     "name": "PlayBlotSpriteLabelAtDepth",
      "size": "144",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4456"
     },
     {
-     "name": "func_00213C68",
+     "name": "SetBlotTransform",
      "size": "108",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4600"
     },
     {
-     "name": "func_00213CD8",
+     "name": "SetBlotLabelTransform",
      "size": "212",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4712"
     },
     {
-     "name": "SwitchBlotLabel",
+     "name": "SwitchBlotSpriteLabel",
      "size": "112",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4928"
     },
     {
-     "name": "FGetSpriteSlotTransform",
+     "name": "FindSpriteTransform",
      "size": "332",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "5040"
     },
     {
-     "name": "FStartSpriteLabelInstance",
+     "name": "RestartSpriteOnLabel",
      "size": "396",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "5376"
     },
     {
-     "name": "FStartSpriteDepthInstance",
+     "name": "RestartSpriteAtDepthOnLabel",
      "size": "432",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "5776"
     },
     {
-     "name": "FSpriteHasLabel",
+     "name": "HasSpriteLabel",
      "size": "80",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -42736,42 +42526,42 @@
      "address": "8040"
     },
     {
-     "name": "func_002155C0",
+     "name": "BuildBitmapTexturePacket",
      "size": "248",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "11088"
     },
     {
-     "name": "InitDepthSlot",
+     "name": "ClearMovieSlot",
      "size": "120",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "11336"
     },
     {
-     "name": "func_00215730",
+     "name": "PlaceMovieCharacter",
      "size": "284",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "11456"
     },
     {
-     "name": "func_00215850",
+     "name": "UpdateMovieCharacter",
      "size": "108",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "11744"
     },
     {
-     "name": "func_002158C0",
+     "name": "RemoveMovieCharacter",
      "size": "156",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "11856"
     },
     {
-     "name": "func_00215960",
+     "name": "QueueMovieCharacter",
      "size": "128",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -42785,49 +42575,49 @@
      "address": "12144"
     },
     {
-     "name": "IglyphFromFontCh",
+     "name": "FindFontCharacter",
      "size": "108",
      "fuzzy_match_percent": 0.0,
      "metadata": {},
      "address": "12256"
     },
     {
-     "name": "func_00215AC0",
+     "name": "InitMovieText",
      "size": "232",
      "fuzzy_match_percent": 0.0,
      "metadata": {},
      "address": "12368"
     },
     {
-     "name": "func_00215BA8",
+     "name": "InitCharacterMovieText",
      "size": "252",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "12600"
     },
     {
-     "name": "CMovieText_Reset",
+     "name": "RewindMovieText",
      "size": "88",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "12856"
     },
     {
-     "name": "CMovieText_SetBaseColor",
+     "name": "SetMovieTextBaseColor",
      "size": "64",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "12944"
     },
     {
-     "name": "CMovieText_ChNext",
+     "name": "ReadMovieTextChar",
      "size": "240",
      "fuzzy_match_percent": 0.0,
      "metadata": {},
      "address": "13008"
     },
     {
-     "name": "CMovieText_Cch",
+     "name": "CountMovieTextCharacters",
      "size": "80",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -47166,12 +46956,10 @@
      "address": "0"
     },
     {
-     "name": "ConvertUserHsvToUserRgb__FP6VECTORT0",
+     "name": "ConvertHsv255ToRgb255",
      "size": "128",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "ConvertUserHsvToUserRgb(VECTOR *, VECTOR *)"
-     },
+     "metadata": {},
      "address": "528"
     }
    ],
@@ -49959,35 +49747,35 @@
      "address": "1848"
     },
     {
-     "name": "func_00229EF0",
+     "name": "InitBeacon",
      "size": "148",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1880"
     },
     {
-     "name": "func_00229F88",
+     "name": "PostLoadBeacon",
      "size": "216",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2032"
     },
     {
-     "name": "func_0022A060",
+     "name": "UpdateBeacon",
      "size": "448",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2248"
     },
     {
-     "name": "func_0022A220",
+     "name": "UpdateBeaconHeight",
      "size": "1764",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2696"
     },
     {
-     "name": "func_0022A908",
+     "name": "DrawBeacon",
      "size": "1504",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -50022,7 +49810,7 @@
      "address": "6392"
     },
     {
-     "name": "bevy_gfx_screen_22b198",
+     "name": "UpdateScreenWipe",
      "size": "132",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -50064,14 +49852,14 @@
      "address": "8040"
     },
     {
-     "name": "func_0022B720",
+     "name": "InitOscillator",
      "size": "124",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "8072"
     },
     {
-     "name": "func_0022B7A0",
+     "name": "AttachPartToOscillator",
      "size": "56",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -50689,32 +50477,28 @@
    ],
    "functions": [
     {
-     "name": "RefOpG__FiP4CRefP6CFrame",
+     "name": "TestScriptGreater",
      "size": "48",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefOpG(int, CRef*, CFrame*)"
-     },
+     "metadata": {},
      "address": "0"
     },
     {
-     "name": "RefOpGE__FiP4CRefP6CFrame",
+     "name": "TestScriptGreaterOrEqual",
      "size": "48",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefOpGE(int, CRef*, CFrame*)"
-     },
+     "metadata": {},
      "address": "48"
     },
     {
-     "name": "bevy_splice_bif_ref_op_eqv",
+     "name": "TestScriptValuesIdentical",
      "size": "108",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "96"
     },
     {
-     "name": "bevy_splice_bif_ref_equal",
+     "name": "CompareScriptValues",
      "size": "564",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -51439,195 +51223,175 @@
    ],
    "functions": [
     {
-     "name": "RefOpList__FiP4CRefP6CFrame",
+     "name": "ReturnScriptArgument",
      "size": "44",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefOpList(int, CRef*, CFrame*)"
-     },
+     "metadata": {},
      "address": "0"
     },
     {
-     "name": "bevy_splice_bif_bif41_shuffle",
+     "name": "AdvanceScriptShuffledList",
      "size": "840",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "48"
     },
     {
-     "name": "RefOpAppend",
+     "name": "AppendScriptLists",
      "size": "636",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "888"
     },
     {
-     "name": "func_00121578",
+     "name": "BuildScriptElementCall",
      "size": "408",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1528"
     },
     {
-     "name": "RefOpMap",
+     "name": "MapScriptList",
      "size": "552",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1936"
     },
     {
-     "name": "RefOpFilter",
+     "name": "FilterScriptList",
      "size": "740",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2488"
     },
     {
-     "name": "RefOpForEach",
+     "name": "ForEachScriptListItem",
      "size": "256",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "3232"
     },
     {
-     "name": "RefOpEval",
+     "name": "EvalScriptArgument",
      "size": "180",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "3488"
     },
     {
-     "name": "RefOpVector",
+     "name": "MakeScriptVector",
      "size": "292",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "3672"
     },
     {
-     "name": "RefOpMatrix",
+     "name": "MakeScriptMatrix",
      "size": "440",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "3968"
     },
     {
-     "name": "RefOpClq",
+     "name": "MakeScriptQuadratic",
      "size": "172",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4408"
     },
     {
-     "name": "RefOpLm",
+     "name": "MakeScriptFloatPair",
      "size": "172",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4584"
     },
     {
-     "name": "RefOpSmp",
+     "name": "MakeScriptFloatTriple",
      "size": "172",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4760"
     },
     {
-     "name": "RefOpGetElement",
+     "name": "GetScriptVectorElement",
      "size": "248",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4936"
     },
     {
-     "name": "RefOpRandom",
+     "name": "GetScriptRandomNumber",
      "size": "232",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "5184"
     },
     {
-     "name": "RefUfo__FP4CRef4UFOK",
+     "name": "CallScriptMathFunction",
      "size": "136",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefUfo(CRef*, UFOK)"
-     },
+     "metadata": {},
      "address": "5416"
     },
     {
-     "name": "RefOpSqrt__FiP4CRefP6CFrame",
+     "name": "GetScriptSquareRoot",
      "size": "48",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefOpSqrt(int, CRef*, CFrame*)"
-     },
+     "metadata": {},
      "address": "5552"
     },
     {
-     "name": "RefOpSin__FiP4CRefP6CFrame",
+     "name": "GetScriptSine",
      "size": "48",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefOpSin(int, CRef*, CFrame*)"
-     },
+     "metadata": {},
      "address": "5600"
     },
     {
-     "name": "RefOpCos__FiP4CRefP6CFrame",
+     "name": "GetScriptCosine",
      "size": "48",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefOpCos(int, CRef*, CFrame*)"
-     },
+     "metadata": {},
      "address": "5648"
     },
     {
-     "name": "RefOpTan__FiP4CRefP6CFrame",
+     "name": "GetScriptTangent",
      "size": "48",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefOpTan(int, CRef*, CFrame*)"
-     },
+     "metadata": {},
      "address": "5696"
     },
     {
-     "name": "RefOpAsin__FiP4CRefP6CFrame",
+     "name": "GetScriptArcSine",
      "size": "48",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefOpAsin(int, CRef*, CFrame*)"
-     },
+     "metadata": {},
      "address": "5744"
     },
     {
-     "name": "RefOpAcos__FiP4CRefP6CFrame",
+     "name": "GetScriptArcCosine",
      "size": "48",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefOpAcos(int, CRef*, CFrame*)"
-     },
+     "metadata": {},
      "address": "5792"
     },
     {
-     "name": "RefOpAtan__FiP4CRefP6CFrame",
+     "name": "GetScriptArcTangent",
      "size": "48",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefOpAtan(int, CRef*, CFrame*)"
-     },
+     "metadata": {},
      "address": "5840"
     },
     {
-     "name": "RefOpRadNormalize__FiP4CRefP6CFrame",
+     "name": "WrapScriptAngle",
      "size": "48",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefOpRadNormalize(int, CRef*, CFrame*)"
-     },
+     "metadata": {},
      "address": "5888"
     },
     {
-     "name": "RefOpAtan2",
+     "name": "GetScriptAtan2",
      "size": "124",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -51641,7 +51405,7 @@
      "address": "6064"
     },
     {
-     "name": "RefOpVectorCrossProduct",
+     "name": "GetScriptCrossProduct",
      "size": "92",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -51655,154 +51419,154 @@
      "address": "6224"
     },
     {
-     "name": "RefOpVectorDistance",
+     "name": "GetScriptDistance",
      "size": "224",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "6288"
     },
     {
-     "name": "RefOpVectorDistanceSquared",
+     "name": "GetScriptSquaredDistance",
      "size": "200",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "6512"
     },
     {
-     "name": "RefOpVectorNormalize",
+     "name": "NormalizeScriptVector",
      "size": "336",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "6712"
     },
     {
-     "name": "RefOpVectorProjectNormal",
+     "name": "ProjectScriptVector",
      "size": "104",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7048"
     },
     {
-     "name": "RefOpVectorProjectTangent",
+     "name": "RemoveScriptVectorComponent",
      "size": "108",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7152"
     },
     {
-     "name": "RefOpVectorBallisticVelocity",
+     "name": "GetScriptBallisticVelocity",
      "size": "256",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7264"
     },
     {
-     "name": "RefOpVectorRadianNormal",
+     "name": "GetScriptAngleAndAxis",
      "size": "252",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7520"
     },
     {
-     "name": "RefOpMatrixTranspose",
+     "name": "TransposeScriptMatrix",
      "size": "92",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7776"
     },
     {
-     "name": "RefOpMatrixInvert",
+     "name": "InvertScriptMatrix",
      "size": "92",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7872"
     },
     {
-     "name": "RefOpMatrixCalculateDmat",
+     "name": "GetScriptMatrixBetween",
      "size": "96",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "7968"
     },
     {
-     "name": "RefOpMatrixInterpolateRotate",
+     "name": "InterpolateScriptRotation",
      "size": "312",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "8064"
     },
     {
-     "name": "RefOpMatrixDecomposeToTranslate",
+     "name": "GetScriptMatrixTranslation",
      "size": "72",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "8376"
     },
     {
-     "name": "RefOpMatrixDecomposeToRotate",
+     "name": "CopyScriptMatrix",
      "size": "68",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "8448"
     },
     {
-     "name": "RefOpMatrixDecomposeToEuler",
+     "name": "GetScriptMatrixEuler",
      "size": "76",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "8520"
     },
     {
-     "name": "RefOpMatrixDecomposeToRadianNormal",
+     "name": "GetScriptMatrixAxisAngle",
      "size": "240",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "8600"
     },
     {
-     "name": "RefOpMatrixLookAt",
+     "name": "MakeScriptDirectionMatrix",
      "size": "196",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "8840"
     },
     {
-     "name": "RefOpMatrixTiltUpright",
+     "name": "MakeScriptUprightMatrix",
      "size": "176",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "9040"
     },
     {
-     "name": "RefOpClqEvaluate",
+     "name": "EvalScriptQuadratic",
      "size": "112",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "9216"
     },
     {
-     "name": "RefOpClqEvaluateLm",
+     "name": "EvalScriptClampedQuadratic",
      "size": "168",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "9328"
     },
     {
-     "name": "RefOpClqFit",
+     "name": "FitScriptQuadratic",
      "size": "268",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "9496"
     },
     {
-     "name": "RefOpLmLimit",
+     "name": "ClampScriptToRange",
      "size": "92",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "9768"
     },
     {
-     "name": "RefOpLmCheck",
+     "name": "TestScriptInsideRange",
      "size": "96",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -51837,21 +51601,21 @@
      "address": "10072"
     },
     {
-     "name": "RefOpAbs",
+     "name": "GetScriptAbsolute",
      "size": "140",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "10104"
     },
     {
-     "name": "RefOpMaximum",
+     "name": "GetScriptMaximum",
      "size": "292",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "10248"
     },
     {
-     "name": "RefOpMinimum",
+     "name": "GetScriptMinimum",
      "size": "296",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -51872,49 +51636,49 @@
      "address": "10888"
     },
     {
-     "name": "RefOpIdCurrentLevel",
+     "name": "GetScriptCurrentLevelId",
      "size": "52",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "10920"
     },
     {
-     "name": "func_00123A60",
+     "name": "GetScriptCurrentLevelTableEntry",
      "size": "52",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "10976"
     },
     {
-     "name": "RefOpIEpisodeCurrent",
+     "name": "GetScriptCurrentEpisode",
      "size": "52",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "11032"
     },
     {
-     "name": "func_00123AD0",
+     "name": "GetScriptCurrentJob",
      "size": "48",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "11088"
     },
     {
-     "name": "func_00123B00",
+     "name": "GetScriptCurrentTask",
      "size": "48",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "11136"
     },
     {
-     "name": "func_00123B30",
+     "name": "GetScriptRestartTask",
      "size": "48",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "11184"
     },
     {
-     "name": "RefOpGetSuck",
+     "name": "GetScriptSuckValue",
      "size": "60",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -51928,33 +51692,31 @@
      "address": "11296"
     },
     {
-     "name": "RefOpScheduleCallback",
+     "name": "ScheduleScriptCall",
      "size": "512",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "11352"
     },
     {
-     "name": "RefOpCancelCallback",
+     "name": "CancelScriptCall",
      "size": "64",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "11864"
     },
     {
-     "name": "RefOpDeferObjectUpdate",
+     "name": "DeferScriptObjectUpdate",
      "size": "152",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "11928"
     },
     {
-     "name": "RefOpObjectOption__FiP4CRefP6CFrame4BIFK",
+     "name": "DispatchScriptObjectProperty",
      "size": "264",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefOpObjectOption(int, CRef*, CFrame*, BIFK)"
-     },
+     "metadata": {},
      "address": "12080"
     }
    ],
@@ -52066,80 +51828,66 @@
    ],
    "functions": [
     {
-     "name": "RefEvalAssert__FP5CPairP6CFrame",
+     "name": "EvalScriptAssert",
      "size": "216",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefEvalAssert(CPair*, CFrame*)"
-     },
+     "metadata": {},
      "address": "0"
     },
     {
-     "name": "func_001266C8",
+     "name": "EvalScriptOperand",
      "size": "144",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "216"
     },
     {
-     "name": "RefEvalIf__FP5CPairP6CFrame",
+     "name": "EvalScriptIf",
      "size": "232",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefEvalIf(CPair*, CFrame*)"
-     },
+     "metadata": {},
      "address": "360"
     },
     {
-     "name": "RefEvalOr__FP5CPairP6CFrame",
+     "name": "EvalScriptOr",
      "size": "228",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefEvalOr(CPair*, CFrame*)"
-     },
+     "metadata": {},
      "address": "592"
     },
     {
-     "name": "RefEvalAnd__FP5CPairP6CFrame",
+     "name": "EvalScriptAnd",
      "size": "236",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefEvalAnd(CPair*, CFrame*)"
-     },
+     "metadata": {},
      "address": "824"
     },
     {
-     "name": "RefEvalCond__FP5CPairP6CFrame",
+     "name": "EvalScriptCond",
      "size": "392",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefEvalCond(CPair*, CFrame*)"
-     },
+     "metadata": {},
      "address": "1064"
     },
     {
-     "name": "RefEvalCase__FP5CPairP6CFrame",
+     "name": "EvalScriptCase",
      "size": "532",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefEvalCase(CPair*, CFrame*)"
-     },
+     "metadata": {},
      "address": "1456"
     },
     {
-     "name": "RefEvalLet",
+     "name": "EvalScriptLet",
      "size": "444",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1992"
     },
     {
-     "name": "RefEvalWhile__FP5CPairP6CFrame",
+     "name": "EvalScriptWhile",
      "size": "236",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RefEvalWhile(CPair*, CFrame*)"
-     },
+     "metadata": {},
      "address": "2440"
     }
    ],
@@ -52755,77 +52503,77 @@
    ],
    "functions": [
     {
-     "name": "CRef_CopyConstruct",
+     "name": "CopyScriptValue",
      "size": "56",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "0"
     },
     {
-     "name": "CRef_ConstructVector",
+     "name": "ConstructScriptValueVector",
      "size": "104",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "56"
     },
     {
-     "name": "CRef_ConstructVectorValue",
+     "name": "ConstructScriptValueVectorByValue",
      "size": "100",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "160"
     },
     {
-     "name": "CRef_ConstructMatrix",
+     "name": "ConstructScriptValueMatrix",
      "size": "128",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "264"
     },
     {
-     "name": "CRef_ConstructClq",
+     "name": "ConstructScriptValueQuadratic",
      "size": "104",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "392"
     },
     {
-     "name": "CRef_ConstructLm",
+     "name": "ConstructScriptValuePair",
      "size": "112",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "496"
     },
     {
-     "name": "CRef_ConstructSmp",
+     "name": "ConstructScriptValueTriple",
      "size": "120",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "608"
     },
     {
-     "name": "CRef_ConstructPair",
+     "name": "ConstructScriptValueChain",
      "size": "32",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "728"
     },
     {
-     "name": "CRef_ConstructProc",
+     "name": "ConstructScriptValueFunction",
      "size": "32",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "760"
     },
     {
-     "name": "CRef_ConstructBasic",
+     "name": "ConstructScriptValueObject",
      "size": "84",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "792"
     },
     {
-     "name": "CRef_SetS32",
+     "name": "SetScriptValueInt",
      "size": "64",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -52839,21 +52587,21 @@
      "address": "944"
     },
     {
-     "name": "CRef_SetBool",
+     "name": "SetScriptValueBool",
      "size": "64",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1008"
     },
     {
-     "name": "CRef_SetSymid",
+     "name": "SetScriptValueSymbol",
      "size": "64",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1072"
     },
     {
-     "name": "CRef_SetBifk",
+     "name": "SetScriptValueBuiltin",
      "size": "64",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -52869,70 +52617,70 @@
      "address": "1200"
     },
     {
-     "name": "CRef_SetVectorPtr",
+     "name": "SetScriptValueVector",
      "size": "108",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1280"
     },
     {
-     "name": "CRef_SetVector",
+     "name": "SetScriptValueVectorByValue",
      "size": "104",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1392"
     },
     {
-     "name": "CRef_SetMatrixPtr",
+     "name": "SetScriptValueMatrix",
      "size": "132",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1496"
     },
     {
-     "name": "CRef_SetClqPtr",
+     "name": "SetScriptValueQuadratic",
      "size": "108",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1632"
     },
     {
-     "name": "CRef_SetLmPtr",
+     "name": "SetScriptValuePair",
      "size": "116",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1744"
     },
     {
-     "name": "CRef_SetSmpPtr",
+     "name": "SetScriptValueTriple",
      "size": "124",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1864"
     },
     {
-     "name": "bevy_splice_value_list_ref",
+     "name": "SetScriptValueChain",
      "size": "76",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1992"
     },
     {
-     "name": "CRef_SetProc",
+     "name": "SetScriptValueFunction",
      "size": "76",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2072"
     },
     {
-     "name": "CRef_SetBasic",
+     "name": "SetScriptValueObject",
      "size": "92",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2152"
     },
     {
-     "name": "CRef_SetMethod",
+     "name": "SetScriptValueHostFunction",
      "size": "76",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -57624,12 +57372,10 @@
      "address": "32"
     },
     {
-     "name": "_$_5OSTRM",
+     "name": "DestroyOutputStream",
      "size": "68",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "OSTRM::~OSTRM(void)"
-     },
+     "metadata": {},
      "address": "72"
     },
     {
@@ -58898,21 +58644,17 @@
      "address": "952"
     },
     {
-     "name": "FNegTftUl__FP3TFTP2UL",
+     "name": "ExtractIntegerSign",
      "size": "224",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FNegTftUl(TFT*, UL*)"
-     },
+     "metadata": {},
      "address": "1280"
     },
     {
-     "name": "UnRadixFromChConversion__Fc",
+     "name": "GetConversionRadix",
      "size": "84",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "UnRadixFromChConversion(char)"
-     },
+     "metadata": {},
      "address": "1504"
     },
     {
@@ -58925,21 +58667,17 @@
      "address": "1592"
     },
     {
-     "name": "WriteTftUl__FP3TFTP5OSTRMUl",
+     "name": "FormatIntegerArg",
      "size": "772",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "WriteTftUl(TFT*, OSTRM*, unsigned long)"
-     },
+     "metadata": {},
      "address": "1800"
     },
     {
-     "name": "ExpFirstFromG__Fd",
+     "name": "GetDecimalExponent",
      "size": "144",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "ExpFirstFromG(double)"
-     },
+     "metadata": {},
      "address": "2576"
     },
     {
@@ -58952,30 +58690,24 @@
      "address": "2720"
     },
     {
-     "name": "CchAchFromDouble__FPciP3TFTd",
+     "name": "FormatFloatDigits",
      "size": "776",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CchAchFromDouble(char*, int, TFT*, double)"
-     },
+     "metadata": {},
      "address": "2936"
     },
     {
-     "name": "WriteTftDouble__FP3TFTP5OSTRMd",
+     "name": "FormatFloatArg",
      "size": "604",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "WriteTftDouble(TFT*, OSTRM*, double)"
-     },
+     "metadata": {},
      "address": "3712"
     },
     {
-     "name": "WriteTft__FP3TFTP5OSTRMPPcPci",
+     "name": "FormatConversionArg",
      "size": "940",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "WriteTft(TFT*, OSTRM*, char**, char*, int)"
-     },
+     "metadata": {},
      "address": "4320"
     },
     {
@@ -59614,30 +59346,28 @@
      "address": "0"
     },
     {
-     "name": "InitTn__FP2TN",
+     "name": "InitCameraZone",
      "size": "180",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "InitTn(TN*)"
-     },
+     "metadata": {},
      "address": "248"
     },
     {
-     "name": "RemoveTn",
+     "name": "UnregisterCameraZone",
      "size": "72",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "432"
     },
     {
-     "name": "LoadTnFromBrx",
+     "name": "LoadCameraZone",
      "size": "336",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "504"
     },
     {
-     "name": "func_00221120",
+     "name": "GetCameraZoneRail",
      "size": "32",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -59660,26 +59390,24 @@
      "address": "928"
     },
     {
-     "name": "SetTnTnsOverride",
+     "name": "SetCameraZoneForcedState",
      "size": "44",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1168"
     },
     {
-     "name": "UpdateTnCallback",
+     "name": "UpdateCameraZoneState",
      "size": "240",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1216"
     },
     {
-     "name": "UpdateTn__FP2TNf",
+     "name": "UpdateCameraZone",
      "size": "76",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "UpdateTn(TN*, float)"
-     },
+     "metadata": {},
      "address": "1456"
     },
     {
@@ -59690,7 +59418,7 @@
      "address": "1536"
     },
     {
-     "name": "CalculateTnCrv",
+     "name": "ComputeCameraZoneRailCoordinates",
      "size": "436",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -59706,14 +59434,14 @@
      "address": "2024"
     },
     {
-     "name": "func_00221818",
+     "name": "SelectCameraZoneStep",
      "size": "296",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "2624"
     },
     {
-     "name": "func_00221940",
+     "name": "ClearCameraZoneStep",
      "size": "8",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -59755,30 +59483,28 @@
      "address": "3000"
     },
     {
-     "name": "bevy_camera_follow_new",
+     "name": "ResetFollowCameraController",
      "size": "76",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "3056"
     },
     {
-     "name": "ActivateCptn__FP4CPTNPv",
+     "name": "ActivateFollowCameraController",
      "size": "676",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "ActivateCptn(CPTN*, void*)"
-     },
+     "metadata": {},
      "address": "3136"
     },
     {
-     "name": "DeactivateCptn",
+     "name": "DeactivateFollowCameraController",
      "size": "36",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "3816"
     },
     {
-     "name": "UpdateCptnClosestPoint",
+     "name": "UpdateCameraZoneRailPosition",
      "size": "236",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -59794,7 +59520,7 @@
      "address": "4096"
     },
     {
-     "name": "UpdateCptnSquishCut",
+     "name": "CheckFollowCameraTargetInSight",
      "size": "808",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -60475,21 +60201,21 @@
    ],
    "functions": [
     {
-     "name": "GCosAngle",
+     "name": "ComputeCosineBetweenVectors",
      "size": "224",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "0"
     },
     {
-     "name": "VecMinOfVerts",
+     "name": "ComputeVertexMinimum",
      "size": "48",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "240"
     },
     {
-     "name": "VecMaxOfVerts",
+     "name": "ComputeVertexMaximum",
      "size": "48",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -60510,49 +60236,49 @@
      "address": "648"
     },
     {
-     "name": "RefOpAdd",
+     "name": "AddScriptValues",
      "size": "652",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "680"
     },
     {
-     "name": "RefOpSub",
+     "name": "SubtractScriptValues",
      "size": "652",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1336"
     },
     {
-     "name": "RefOpMult",
+     "name": "MultiplyScriptValues",
      "size": "1380",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1992"
     },
     {
-     "name": "RefOpDiv",
+     "name": "DivideScriptValues",
      "size": "1032",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "3376"
     },
     {
-     "name": "RefOpPrint",
+     "name": "IgnoreScriptArgument",
      "size": "44",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4408"
     },
     {
-     "name": "RefOpPrintFrame",
+     "name": "IgnoreScriptArguments",
      "size": "44",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4456"
     },
     {
-     "name": "RefOpPrintSidebag",
+     "name": "DiscardScriptArgument",
      "size": "60",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -60566,21 +60292,21 @@
      "address": "4568"
     },
     {
-     "name": "RefCmp",
+     "name": "CompareScriptNumbers",
      "size": "236",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4608"
     },
     {
-     "name": "RefOpL",
+     "name": "TestScriptLess",
      "size": "48",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4848"
     },
     {
-     "name": "RefOpLE",
+     "name": "TestScriptLessOrEqual",
      "size": "48",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -60650,12 +60376,10 @@
      "address": "184"
     },
     {
-     "name": "GSmoothA__FffffP4SMPAPf",
+     "name": "ApproachValueClampingVelocity",
      "size": "260",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "GSmoothA(float, float, float, float, SMPA*, float*)"
-     },
+     "metadata": {},
      "address": "608"
     },
     {
@@ -60668,12 +60392,10 @@
      "address": "880"
     },
     {
-     "name": "RadSmoothA__FffffP4SMPAPf",
+     "name": "ApproachAngleClampingVelocity",
      "size": "124",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RadSmoothA(float, float, float, float, SMPA*, float*)"
-     },
+     "metadata": {},
      "address": "992"
     },
     {
@@ -60716,21 +60438,17 @@
      "address": "1448"
     },
     {
-     "name": "PrescaleClq__FP3CLQffT0",
+     "name": "RemapQuadraticParameter",
      "size": "88",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "PrescaleClq(CLQ *, float, float, CLQ *)"
-     },
+     "metadata": {},
      "address": "1616"
     },
     {
-     "name": "CalculateSinCos__FfPfT1",
+     "name": "ComputeSinCos",
      "size": "308",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CalculateSinCos(float, float *, float *)"
-     },
+     "metadata": {},
      "address": "1704"
     },
     {
@@ -60761,12 +60479,10 @@
      "address": "2360"
     },
     {
-     "name": "FitClq__FffffP3CLQ",
+     "name": "FitQuadraticCurve",
      "size": "52",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FitClq(float, float, float, float, CLQ*)"
-     },
+     "metadata": {},
      "address": "2424"
     },
     {
@@ -60788,7 +60504,7 @@
      "address": "2536"
     },
     {
-     "name": "RadLimitLm",
+     "name": "ClampAngleToRange",
      "size": "96",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -60849,7 +60565,7 @@
    ],
    "functions": [
     {
-     "name": "PosSmooth",
+     "name": "ApproachPointWithRamp",
      "size": "272",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -60892,39 +60608,31 @@
    ],
    "functions": [
     {
-     "name": "SetVectorCylind__FP6VECTORfff",
+     "name": "ComputePolarOffset",
      "size": "100",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "SetVectorCylind(VECTOR*, float, float, float)"
-     },
+     "metadata": {},
      "address": "0"
     },
     {
-     "name": "SetVectorSphere__FP6VECTORfff",
+     "name": "ComputeDirectionFromAngles",
      "size": "136",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "SetVectorSphere(VECTOR*, float, float, float)"
-     },
+     "metadata": {},
      "address": "104"
     },
     {
-     "name": "SProjectVector__FP6VECTORT0",
+     "name": "SplitVectorAlongAxis",
      "size": "72",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "SProjectVector(VECTOR *, VECTOR *)"
-     },
+     "metadata": {},
      "address": "240"
     },
     {
-     "name": "GetNormalVectors__FP6VECTORN30",
+     "name": "BuildPerpendicularPair",
      "size": "184",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "GetNormalVectors(VECTOR *, VECTOR *, VECTOR *, VECTOR *)"
-     },
+     "metadata": {},
      "address": "312"
     },
     {
@@ -60935,48 +60643,38 @@
      "address": "496"
     },
     {
-     "name": "RadBetweenVectors__FP6VECTORN20",
+     "name": "ComputeAngleBetweenVectors",
      "size": "380",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "RadBetweenVectors(VECTOR *, VECTOR *, VECTOR *)"
-     },
+     "metadata": {},
      "address": "784"
     },
     {
-     "name": "FindClosestPointBetweenLines__FP6VECTORN30PfT4T0",
+     "name": "FindClosestLineParams",
      "size": "408",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FindClosestPointBetweenLines(VECTOR *, VECTOR *, VECTOR *, VECTOR *, float *, float *, VECTOR *)"
-     },
+     "metadata": {},
      "address": "1168"
     },
     {
-     "name": "FindClosestPointBetweenLineSegments__FP6VECTORN40PfT0",
+     "name": "FindClosestPointsOnSegments",
      "size": "400",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "FindClosestPointBetweenLineSegments(VECTOR *, VECTOR *, VECTOR *, VECTOR *, VECTOR *, float *, VECTOR *)"
-     },
+     "metadata": {},
      "address": "1576"
     },
     {
-     "name": "CalculateVectorPanTilt__FP6VECTORPfT1",
+     "name": "GetVectorAngles",
      "size": "156",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CalculateVectorPanTilt(VECTOR *, float *, float *)"
-     },
+     "metadata": {},
      "address": "1976"
     },
     {
-     "name": "LimitVectorLength__FP6VECTORfT0",
+     "name": "ClampVectorLength",
      "size": "104",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "LimitVectorLength(VECTOR *, float, VECTOR *)"
-     },
+     "metadata": {},
      "address": "2136"
     }
    ],
@@ -61305,21 +61003,17 @@
      "address": "208"
     },
     {
-     "name": "AddVifFlush__4VIFS",
+     "name": "WriteVifFlush",
      "size": "24",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "VIFS::AddVifFlush"
-     },
+     "metadata": {},
      "address": "256"
     },
     {
-     "name": "AddVifFlusha__4VIFS",
+     "name": "WriteVifFlushA",
      "size": "24",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "VIFS::AddVifFlusha"
-     },
+     "metadata": {},
      "address": "280"
     },
     {
@@ -61332,12 +61026,10 @@
      "address": "304"
     },
     {
-     "name": "AddVifStrow__4VIFSP2QW",
+     "name": "WriteVifStrow",
      "size": "104",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "VIFS::AddVifStrow(QW *)"
-     },
+     "metadata": {},
      "address": "344"
     },
     {
@@ -61400,12 +61092,10 @@
      "address": "1208"
     },
     {
-     "name": "AddVifDirectRefs__4VIFSiP2QWi",
+     "name": "WriteVifDirectRef",
      "size": "124",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "VIFS::AddVifDirectRefs(int, QW *, int)"
-     },
+     "metadata": {},
      "address": "1336"
     },
     {
@@ -61654,12 +61344,10 @@
      "address": "1672"
     },
     {
-     "name": "UBias__Fff",
+     "name": "ApplyBiasCurve",
      "size": "48",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "UBias(float, float)"
-     },
+     "metadata": {},
      "address": "1896"
     },
     {
@@ -61681,21 +61369,17 @@
      "address": "2128"
     },
     {
-     "name": "AddWrCircleWarp__FP2WR",
+     "name": "AddOscillatorWave",
      "size": "128",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "AddWrCircleWarp(WR*)"
-     },
+     "metadata": {},
      "address": "3032"
     },
     {
-     "name": "AddWrBendWarp__FP2WR",
+     "name": "AddOscillatorWobble",
      "size": "112",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "AddWrBendWarp(WR*)"
-     },
+     "metadata": {},
      "address": "3160"
     },
     {
@@ -61708,39 +61392,31 @@
      "address": "3272"
     },
     {
-     "name": "PwreGetWrCircle__FP2WR4ENSK",
+     "name": "GetCurrentOscillatorWave",
      "size": "28",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "PwreGetWrCircle(WR*, ENSK)"
-     },
+     "metadata": {},
      "address": "3328"
     },
     {
-     "name": "PwreGetWrBend__FP2WR4ENSK",
+     "name": "GetCurrentOscillatorWobble",
      "size": "28",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "PwreGetWrBend(WR*, ENSK)"
-     },
+     "metadata": {},
      "address": "3360"
     },
     {
-     "name": "SetWrWavelength__FP2WRf",
+     "name": "SetOscillatorWavelength",
      "size": "84",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "SetWrWavelength(WR*, float)"
-     },
+     "metadata": {},
      "address": "3392"
     },
     {
-     "name": "GetWrWavelength__FP2WRPf",
+     "name": "GetOscillatorWavelength",
      "size": "68",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "GetWrWavelength(WR*, float*)"
-     },
+     "metadata": {},
      "address": "3480"
     },
     {

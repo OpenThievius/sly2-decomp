@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* XF, a transform node: what SO::pxfLinear, pxfAngular and pxfRoot point at and what the *Xf* functions take
-   (docs/ROADMAP.md "Next", item 1). Not in the class table (no vtable). The first 0x80 bytes keep the Sly 1 decompilation's
+  . Not in the class table (no vtable). The first 0x80 bytes keep the Sly 1 decompilation's
    layout and names (source: sly1 include/alo.h XF, CC0): GetSoCpdefi reads the world matrix at 0x40 and the world position at
    0x70, and UpdateXfmMatWorld, TranslateSoToPos read 0x40 as one matrix too. From 0x80 on Sly 2 differs from Sly 1; a field
    there is read by two matched functions that reach an XF through SO or take one by name. C and C++.

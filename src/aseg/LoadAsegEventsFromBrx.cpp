@@ -12,7 +12,7 @@ int ReadBufferedS8(Bis *);
 int ReadBufferedS16(Bis *);
 int ReadBufferedS32(Bis *);
 float ReadBufferedFloat(Bis *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 int ReadBufferedRange(Bis *, void *);
@@ -22,7 +22,7 @@ static inline void *PvAllocSwClear(int cb)
     ALLOCREQ req;
     req.cb = cb;
     req.cbAlign = 0x10;
-    return PvAllocSwClearImpl__Fi(&req);
+    return AllocateZeroedFrontMemory(&req);
 }
 static inline void *PvAllocSw(int cb)
 {

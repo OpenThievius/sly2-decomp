@@ -1,8 +1,8 @@
 #include "sly2.h"
 extern "C" {
-int CRef_CopyConstruct(int, char *);
+int CopyScriptValue(int, char *);
 int CRef_Destruct(char *);
-int CRef_SetBool(char *, int);
+int SetScriptValueBool(char *, int);
 int FIsBasicDerivedFrom(int, int);
 int RefSetArgsFromSplice__FiP4CRefP4OTYPe(char *, int, int, int *, int *);
 int RefCallFIsBasicDerivedFrom(int arg0, int arg1, int unused, int arg3)
@@ -12,8 +12,8 @@ int RefCallFIsBasicDerivedFrom(int arg0, int arg1, int unused, int arg3)
     int sp14;
     sp10 = 7;
     RefSetArgsFromSplice__FiP4CRefP4OTYPe(sp, 1, arg3, &sp10, &sp14);
-    CRef_SetBool(sp, FIsBasicDerivedFrom(arg1, sp14) != 0);
-    CRef_CopyConstruct(arg0, sp);
+    SetScriptValueBool(sp, FIsBasicDerivedFrom(arg1, sp14) != 0);
+    CopyScriptValue(arg0, sp);
     CRef_Destruct(sp);
     return arg0;
 }

@@ -3,8 +3,8 @@
    (pairs), B_004520D0 (varbs), B_00452120 (procedures), B_00452148 (sidebags), B_00452170 (methods) and B_004520F8 (frames). Under
    `__mips__` each is retail's constant and this file includes nothing, so a source that declares its own view of a node still compiles
    what it did; on a host each is the sizeof of the node's shared type (splicenodes.h), whose pointers are 8 bytes. The boxes of
-   vectors, matrices, clqs, lms and smps (B_00452188 to B_004521E8: a value copied in whole and a count, crefboxes.h, CRef_SetLmPtr,
-   CRef_SetSmpPtr: no reader shows a pointer) keep their literals. As swcb.h and swheaps.h do for the world's heaps. C and C++. */
+   vectors, matrices, clqs, lms and smps (B_00452188 to B_004521E8: a value copied in whole and a count, crefboxes.h, SetScriptValuePair,
+   SetScriptValueTriple: no reader shows a pointer) keep their literals. As swcb.h and swheaps.h do for the world's heaps. C and C++. */
 #ifndef SLY2_SPLICESIZES_H
 #define SLY2_SPLICESIZES_H
 

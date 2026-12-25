@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The movie font of src/font-break/ (DxFromFontCh, PglyphFromFontCh; IglyphFromFontCh maps a character to a 1-based glyph index):
+/* The movie font of src/font-break/ (DxFromFontCh, PglyphFromFontCh; FindFontCharacter maps a character to a 1-based glyph index):
    a table of 0x40-byte glyph records at 0x14 and the advance of each glyph at 0x1C. Not CFONT (cfont.h): its field 0x14 is the
    scale. C and C++. */
 #ifndef FBFONT_H

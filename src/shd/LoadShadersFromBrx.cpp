@@ -15,8 +15,8 @@ void *PqwVifsBitmapUpload__Fi(void *, int);
 void FillShaders__Fi();
 void func_001EB678(SHD *, SHDFRAMES *);
 void AppendSlEntry(SL *, void *);
-void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateZeroedBackMemory(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 }
 extern int B_003DD000;
 extern int *B_003DD004;
@@ -31,14 +31,14 @@ void LoadShadersFromBrx(void *arg0, void *arg1, BufferedStream *pbis) {
     B_003DD000 = pbis->ReadU16();
     request.cb = B_003DD000 * 4;
     request.cbAlign = 0x10;
-    B_003DD004 = (int *)PvAllocStackClearImpl__Fi(&request);
+    B_003DD004 = (int *)AllocateZeroedBackMemory(&request);
     for (int index = 0; index < B_003DD000; index++) {
         B_003DD004[index] = func_001ED7A8(0, pbis);
     }
     B_003DCFE8 = pbis->ReadU16();
     request.cb = B_003DCFE8 * 0x2C;
     request.cbAlign = 0x10;
-    B_003DCFEC = (SHD *)PvAllocStackClearImpl__Fi(&request);
+    B_003DCFEC = (SHD *)AllocateZeroedBackMemory(&request);
     for (int index = 0; index < B_003DCFE8; index++) {
         LoadShdFromBrx(pbis, &B_003DCFEC[index]);
     }
@@ -53,7 +53,7 @@ void LoadShadersFromBrx(void *arg0, void *arg1, BufferedStream *pbis) {
         if (shader->grf & 0x40) {
             request.cb = 0x1C;
             request.cbAlign = 0x10;
-            SHDFRAMES *entry = (SHDFRAMES *)PvAllocSwClearImpl__Fi(&request);
+            SHDFRAMES *entry = (SHDFRAMES *)AllocateZeroedFrontMemory(&request);
             func_001EB678(shader, entry);
             AppendSlEntry(&B_003DD490.slShdframes, entry);
         }

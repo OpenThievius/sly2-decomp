@@ -5,8 +5,8 @@ struct BufferedStream;
 #include "job.h"
 extern "C" {
 void LoadLoFromBrx(TASK *, BufferedStream *);
-void *PvAllocStackImpl__Fi(ALLOCREQ *);
-void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+void *AllocateBackMemory(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 int ReadBufferedS32(BufferedStream *);
@@ -34,9 +34,9 @@ extern "C" void LoadTaskFromBrx(TASK *task, BufferedStream *stream)
     int secondIndex;
     CStackFrame_Construct(frame);
     req.cb = 0x200;
-    task->atoggle = PvAllocStackImpl__Fi(Aligned(&req));
+    task->atoggle = AllocateBackMemory(Aligned(&req));
     req.cb = 0x300;
-    task->aanim = (ANIMREC *)PvAllocStackImpl__Fi(Aligned(&req));
+    task->aanim = (ANIMREC *)AllocateBackMemory(Aligned(&req));
     LoadLoFromBrx(task, stream);
     req.cb = task->ctoggle * 0x10;
     task->atoggle = PvAllocSwCopyImpl__FiPv(Aligned(&req), task->atoggle);
@@ -45,7 +45,7 @@ extern "C" void LoadTaskFromBrx(TASK *task, BufferedStream *stream)
     int count = ReadBufferedU8(stream);
     task->cprereq = count;
     req.cb = count * 4;
-    task->aprereq = (TASK **)PvAllocSwClearImpl__Fi(Aligned(&req));
+    task->aprereq = (TASK **)AllocateZeroedFrontMemory(Aligned(&req));
     req.cb = task->cprereq * 4;
     task->aoidPrereq = (s32 *)PvAllocSwImpl__Fi(Aligned(&req));
     for (index = 0; index < task->cprereq; index++) {
@@ -54,7 +54,7 @@ extern "C" void LoadTaskFromBrx(TASK *task, BufferedStream *stream)
     int secondCount = ReadBufferedU8(stream);
     task->cdep = secondCount;
     req.cb = secondCount * 4;
-    task->adep = (TASK **)PvAllocSwClearImpl__Fi(Aligned(&req));
+    task->adep = (TASK **)AllocateZeroedFrontMemory(Aligned(&req));
     req.cb = task->cdep * 4;
     task->aoidDep = (s32 *)PvAllocSwImpl__Fi(Aligned(&req));
     for (secondIndex = 0; secondIndex < task->cdep; secondIndex++) {

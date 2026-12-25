@@ -18,8 +18,8 @@ extern s32 D_002BC9C0; /* set: accelerated systems move here and not with the ve
 void RemoveBlip(BLIP *blip);
 extern "C" {
 float RadNormalize__Ff(float angle);
-void ProjectBlipgTransformAccel__FP5BLIPGf(BLIPG *blipg, float dt);
-MATRIX4 CalculateEmitdvMatrix(EMITDV *);
+void StepMovingParticles(BLIPG *blipg, float dt);
+MATRIX4 BuildVelocityStepMatrix(EMITDV *);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
 }
 
@@ -36,10 +36,10 @@ void ProjectBlipgTransform(BLIPG *blipg, float dt, int)
     MATRIX4 velocityStep;
     if (blipg->mode == BLIP_MOTION_ACCELERATED) {
         if (D_002BC9C0 == 0) {
-            ProjectBlipgTransformAccel__FP5BLIPGf(blipg, dt);
+            StepMovingParticles(blipg, dt);
             return;
         }
-        velocityStep = CalculateEmitdvMatrix(&blipg->emitdv);
+        velocityStep = BuildVelocityStepMatrix(&blipg->emitdv);
     }
     VECTOR boundsMin = {FLOAT_MAX, FLOAT_MAX, FLOAT_MAX};
     VECTOR boundsMax = {-FLOAT_MAX, -FLOAT_MAX, -FLOAT_MAX};

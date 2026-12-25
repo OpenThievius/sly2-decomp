@@ -86,10 +86,10 @@ extern "C" CLOCK g_2dded0;
 
 struct CODELIST;
 
-extern "C" void SetJoyJoys__FP3JOY4JOYS4JOYK(JOY *, s32, s32);
-extern "C" s32 FReadJoy__FP3JOY(JOY *);
+extern "C" void SetPadConnectionState(JOY *, s32, s32);
+extern "C" s32 PollPadInput(JOY *);
 extern "C" s32 FJoyButtonPeek(JOY *, s32);
-extern "C" void ConsumeJoyButton(JOY *, s32);
+extern "C" void ClearPadPressedBits(JOY *, s32);
 extern "C" s32 FJoyButtonPressed(JOY *, s32);
 
 extern "C" s32 scePadPortOpen(s32, s32, void *);
@@ -110,8 +110,8 @@ extern "C" void UpdateRumble__FP6RUMBLE(RUMBLE *);
 extern "C" void TriggerRumbleRumk__FP6RUMBLE4RUMKf(RUMBLE *, s32, f32);
 
 extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned int);
-extern "C" void GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM(JOY *, u8, u8, f32 *, f32 *, f32 *, u8 *, u8 *, s32 *, LM *);
-extern "C" void _MatchCodes__FP3JOYUs(CODELIST *, JOY *, unsigned short);
+extern "C" void ReadAnalogStick(JOY *, u8, u8, f32 *, f32 *, f32 *, u8 *, u8 *, s32 *, LM *);
+extern "C" void AdvanceButtonCodes(CODELIST *, JOY *, unsigned short);
 extern "C" s32 PpoSwFocusBase(void *);
 extern "C" void bevy_camera_follow_activity(void *, s32, s32);
 
@@ -124,7 +124,7 @@ struct CAMFOLLOW {
 extern "C" CAMFOLLOW D_002DEB30;
 
 extern "C" void InitJoy(JOY *joy, s32 port, s32 slot) {
-    SetJoyJoys__FP3JOY4JOYS4JOYK(joy, PAD_MODE_SEARCHING, PAD_STEP_IDENTIFY);
+    SetPadConnectionState(joy, PAD_MODE_SEARCHING, PAD_STEP_IDENTIFY);
     joy->port = port;
     joy->slot = slot;
     scePadPortOpen(port, slot, joy);
@@ -149,7 +149,7 @@ extern "C" void UpdateJoy__FP3JOY(JOY *self) {
         padStatus = PAD_SLOT_DISCONNECTED;
     }
     if (currentStep != PAD_STEP_IDENTIFY && padStatus == PAD_SLOT_DISCONNECTED) {
-        SetJoyJoys__FP3JOY4JOYS4JOYK(self, PAD_MODE_SEARCHING, PAD_STEP_IDENTIFY);
+        SetPadConnectionState(self, PAD_MODE_SEARCHING, PAD_STEP_IDENTIFY);
     }
     if (!ready) {
         return;
@@ -245,7 +245,7 @@ extern "C" void UpdateJoy__FP3JOY(JOY *self) {
         }
         break;
     case PAD_MODE_READY:
-        if (FReadJoy__FP3JOY(self) != 0) {
+        if (PollPadInput(self) != 0) {
             if (self->fRumble != 0 && self->joyk >= PAD_STEP_VIBRATION) {
                 UpdateRumble__FP6RUMBLE(&self->rumble);
             }
@@ -255,7 +255,7 @@ extern "C" void UpdateJoy__FP3JOY(JOY *self) {
         }
         break;
     }
-    SetJoyJoys__FP3JOY4JOYS4JOYK(self, nextMode, nextStep);
+    SetPadConnectionState(self, nextMode, nextStep);
 }
 
 // Moves the connection to a mode and step and stamps the time. Going back to PAD_STEP_IDENTIFY always means searching; becoming
@@ -265,7 +265,7 @@ extern "C" void UpdateJoy__FP3JOY(JOY *self) {
 // {min, max} pairs, not from pointers in the source; the counter stays (`sltiu`, unsigned) for the exit test.
 // The float zeros are `swc1` of one `mtc1 $zero` register, not `sw $zero`: chained assignments (the value of each
 // inner assignment feeds the next store) give that; separate `= 0.0f` stores become `sw $zero`.
-extern "C" void SetJoyJoys__FP3JOY4JOYS4JOYK(JOY *pjoy, s32 mode, s32 step)
+extern "C" void SetPadConnectionState(JOY *pjoy, s32 mode, s32 step)
 {
     if (mode == pjoy->joys && step == pjoy->joyk)
         return;
@@ -318,7 +318,7 @@ static inline float Clamp(float value, float low, float high)
 /* A stick's two bytes as a deflection: its x and y on the unit circle times how far it is pushed (*magnitudeOut, 0 to 1), measured against the
    largest deflection seen in each of four directions (reaches, widened here), past a dead zone. The stick counts as centered until a
    read after the first finds it moved or out of the middle (*active) */
-extern "C" void GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM(JOY *pjoy, u8 rawX, u8 rawY, float *xOut, float *yOut, float *magnitudeOut,
+extern "C" void ReadAnalogStick(JOY *pjoy, u8 rawX, u8 rawY, float *xOut, float *yOut, float *magnitudeOut,
                                                                u8 *previousRawX, u8 *previousRawY, s32 *active, LM *reaches)
 {
     float x, y;
@@ -368,7 +368,7 @@ extern "C" void GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM(JOY *pjoy, u8 raw
 
 // Reads the pad: the buttons down and newly pressed, the pressure bytes, both sticks and their speeds. The d-pad stands in for the
 // left stick. Gives 0 when the controller's type changed or no read has worked for two seconds.
-extern "C" s32 FReadJoy__FP3JOY(JOY *self)
+extern "C" s32 PollPadInput(JOY *self)
 {
     u8 report[PAD_REPORT_SIZE];
     s32 connected;
@@ -395,9 +395,9 @@ extern "C" s32 FReadJoy__FP3JOY(JOY *self)
         previousRightX = self->xStickRight;
         previousRightY = self->yStickRight;
         if (self->joyk >= PAD_STEP_ANALOG) {
-            GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM(self, report[PAD_REPORT_LEFT_X], report[PAD_REPORT_LEFT_Y], &self->xStick, &self->yStick,
+            ReadAnalogStick(self, report[PAD_REPORT_LEFT_X], report[PAD_REPORT_LEFT_Y], &self->xStick, &self->yStick,
                                                                    &self->uStickLeft, &self->field_0x1048, &self->field_0x1049, &self->field_0x104C, self->lmLeft);
-            GetJoyXYDeflection__FP3JOYUcUcPfN23PUcT6PiP2LM(self, report[PAD_REPORT_RIGHT_X], report[PAD_REPORT_RIGHT_Y], &self->xStickRight, &self->yStickRight,
+            ReadAnalogStick(self, report[PAD_REPORT_RIGHT_X], report[PAD_REPORT_RIGHT_Y], &self->xStickRight, &self->yStickRight,
                                                                    &self->uStickRight, &self->field_0x107C, &self->field_0x107D, &self->field_0x1080, self->lmRight);
         } else {
             float zero = 0.0f;
@@ -435,7 +435,7 @@ extern "C" s32 FReadJoy__FP3JOY(JOY *self)
         self->dyStickLeft = (self->yStick - previousY) / g_2dded0.dtReal;
         self->dxStickRight = (self->xStickRight - previousRightX) / g_2dded0.dtReal;
         self->dyStickRight = (self->yStickRight - previousRightY) / g_2dded0.dtReal;
-        _MatchCodes__FP3JOYUs(&D_002DDEC0, self, previousButtons & PAD_BUTTONS_ALL);
+        AdvanceButtonCodes(&D_002DDEC0, self, previousButtons & PAD_BUTTONS_ALL);
         self->tRead = g_2dded0.tReal;
         if (self->grfbtnLatest != 0 || self->uStickLeft != 0.0f || self->uStickRight != 0.0f) {
             self->tInput = g_2dded0.tReal;
@@ -456,7 +456,7 @@ extern "C" s32 FReadJoy__FP3JOY(JOY *self)
 // Which of the buttons went down, taking the presses so that no other reader sees them.
 extern "C" s32 FJoyButtonPressed(JOY *joy, s32 mask) {
     s32 pressed = FJoyButtonPeek(joy, mask);
-    ConsumeJoyButton(joy, mask);
+    ClearPadPressedBits(joy, mask);
     return pressed;
 }
 
@@ -465,20 +465,20 @@ extern "C" s32 FJoyButtonPeek(JOY *joy, s32 mask) {
 }
 
 // Takes the presses; a button still down counts as held until it is let go.
-extern "C" void ConsumeJoyButton(JOY *joy, s32 mask) {
+extern "C" void ClearPadPressedBits(JOY *joy, s32 mask) {
     joy->grfbtnPressed = joy->grfbtnPressed & ~mask;
     joy->grfbtnHeld = joy->grfbtnHeld | (joy->grfbtnLatest & mask);
 }
 
 // Forgets that the buttons are down.
-extern "C" void func_00187E08(JOY *joy, s32 mask) {
+extern "C" void ForgetPadButtons(JOY *joy, s32 mask) {
     s32 others = ~mask;
 
     joy->grfbtnLatest = joy->grfbtnLatest & others;
     joy->grfbtnHeld = joy->grfbtnHeld & others;
 }
 
-extern "C" void TriggerJoyRumbleRumk__FP3JOY4RUMKf(JOY *pjoy, s32 rumk, f32 duration) {
+extern "C" void StartPadRecordPattern(JOY *pjoy, s32 rumk, f32 duration) {
     if ((pjoy->fRumble != 0) && (pjoy->joyk >= PAD_STEP_VIBRATION) && (pjoy->joys == PAD_MODE_READY)) {
         TriggerRumbleRumk__FP6RUMBLE4RUMKf(&pjoy->rumble, rumk, duration);
     }
@@ -487,7 +487,7 @@ extern "C" void TriggerJoyRumbleRumk__FP3JOY4RUMKf(JOY *pjoy, s32 rumk, f32 dura
 INCLUDE_ASM(0X187E70);
 
 // 0x187E78 ResetJoyNav
-extern "C" void func_00187E78(JOY *joy)
+extern "C" void ResetPadStepRepeat(JOY *joy)
 {
     joy->dirNavX = 0;
     joy->dirNavY = 0;

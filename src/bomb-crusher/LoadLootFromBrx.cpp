@@ -1,7 +1,7 @@
 #include "loot.h"
 #include "alloc.h"
 #include "stackframe.h"
-extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" void CSo_LoadFromBrx(LOOT *, void *);
 extern "C" void func_0013C440(LOOT *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
@@ -14,7 +14,7 @@ void LoadLootFromBrx(LOOT *loot, void *bis)
     ALLOCREQ *preq = &req;
     req.cb = 0x580;
     preq->cbAlign = align;
-    loot->alootdef = (LOOTDEF *)PvAllocStackClearImpl__Fi(preq);
+    loot->alootdef = (LOOTDEF *)AllocateZeroedBackMemory(preq);
     CSo_LoadFromBrx(loot, bis);
     func_0013C440(loot);
     req.cb = loot->clootdef * 0x2C;

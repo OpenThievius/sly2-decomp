@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "cmpeg.h"
-extern "C" unsigned int func_001AE150(int);
+extern "C" unsigned int GetFreeHeapBytes(int);
 extern "C" SUBTITLE *func_001B2820(MOVIE *);
 
 /* where the parts of the movie buffer (CMpeg::pbBuffer) are */
@@ -12,7 +12,7 @@ int FPlayQueuedMovies(CMpeg *mpeg)
 {
     if (mpeg->cmovie <= 0)
         return 0;
-    if (func_001AE150(1) < MOVIE_BUFFER_SIZE + 0x40) {
+    if (GetFreeHeapBytes(1) < MOVIE_BUFFER_SIZE + 0x40) {
         mpeg->cmovie = 0;
         return 0;
     }

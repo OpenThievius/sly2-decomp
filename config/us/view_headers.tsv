@@ -8,12 +8,12 @@ AMBVIEW	include/ambview.h	AMB	include/amb.h	4	4	src/new_1fbf20/AMB_AddRef.c;src/
 BENTLEYVIEW	include/bentleyview.h	BENTLEY	include/bentley.h	4	4	src/bbmark-blend/GetBentleyCpdefi.c;src/bbmark-blend/ReleaseBentleyGadget.c;src/bbmark-blend/SetBentleyAimState.c;src/bbmark-blend/UpdateBentleyGadgetGlob.c
 SLYVIEW	include/slyview.h	SLY	include/sly.h	4	4	src/jt-alo/SetJtLookats.c;src/jt-alo/SetJtRideOffset.c;src/jt-alo/bevy_player_p13_18df50.c;src/jt-alo/fun_0018a238.c
 BLOTVIEW	include/blot.h	BLOT	include/blot.h	3	0	src/po-screen/Blot_Construct.cpp;src/po-screen/fun_00211c58.cpp;src/shdanim-sm/InitSm_file.cpp
-BLIPGVIEW	include/blipview.h	BLIPG	include/blip.h	2	2	src/blip/SubscribeBlipgObject__FP5BLIPGP2LO.c;src/blip/fun_001398e0.c
+BLIPGVIEW	include/blipview.h	BLIPG	include/blip.h	2	2	src/blip/AddParticleSystemListener.c;src/blip/fun_001398e0.c
 ZONEGUARDVIEW	include/guardview.h	ZONEGUARD	include/stepguard.h	2	2	src/mpeg-memcard/fun_001b9f80.c;src/new_1715f0/fun_00177d70.c
 BENTLEYSLOTVIEW	include/bentleyview.h	BENTLEYSLOT	include/bentley.h	1	1	src/bbmark-blend/ReleaseBentleyGadget.c
 BLIPVIEW	include/blipview.h	BLIP	include/blip.h	1	1	src/blip/RemoveBlip__FP4BLIP.c
 GADGETSLOTVIEW	include/slyview.h	GADGETSLOT	include/jt.h	1	1	src/jt-alo/fun_0018d698.c
-LOVIEW	include/blipview.h	LO	include/lo.h	1	1	src/blip/SubscribeBlipgObject__FP5BLIPGP2LO.c
+LOVIEW	include/blipview.h	LO	include/lo.h	1	1	src/blip/AddParticleSystemListener.c
 PHYSVIEW	include/soview.h	PHYS	include/phys.h	1	1	src/so/SetSoMass__FP2SOf.c
 SWVIEW	include/swview.h	SW	include/sw.h	1	1	src/button-cd/QueueSwCallbackOnce.c
 JOYSTICKVIEW	include/tank.h	JOYSTICK		0	0	

@@ -2,8 +2,8 @@
 #include "alloc.h"
 #include "stgswitch.h"
 #include "stackframe.h"
-extern "C" void *PvAllocStackImpl__Fi(ALLOCREQ *);
-extern "C" void *PvAllocStackClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *);
+extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void CSo_LoadFromBrx(STGSWITCH *, void *);
 static inline ALLOCREQ *Aligned(ALLOCREQ *request)
@@ -17,9 +17,9 @@ void LoadStgSwitchFromBrx(STGSWITCH *pstgsw, void *pbis)
     CStackFrame_Construct(frame);
     ALLOCREQ req;
     req.cb = 0x40;
-    pstgsw->aclass = (STGCLASS *)PvAllocStackImpl__Fi(Aligned(&req));
+    pstgsw->aclass = (STGCLASS *)AllocateBackMemory(Aligned(&req));
     req.cb = 0x200;
-    pstgsw->anode = (STGNODE *)((char *)PvAllocStackClearImpl__Fi(Aligned(&req)) + 0x10);
+    pstgsw->anode = (STGNODE *)((char *)AllocateZeroedBackMemory(Aligned(&req)) + 0x10);
     CSo_LoadFromBrx(pstgsw, pbis);
     STGCLASS *table = pstgsw->aclass;
     pstgsw->istage = 0;

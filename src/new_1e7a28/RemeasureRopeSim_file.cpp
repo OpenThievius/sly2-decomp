@@ -190,7 +190,7 @@ extern "C" void func_001E9AC0(CRVSO_1E9AC0 *pso)
 
 extern "C" {
 
-void *PvAllocSwClearImpl__Fi(s32 *info);
+void *AllocateZeroedFrontMemory(s32 *info);
 /* the curve as the excluded-ranges code reads it: the pointer at 0x180 (CRV's declared bytes end there; func_0017ECF0 reads it the same way,
    but PIPE, CRV13 and the other subclasses start their own fields at 0x180, so it is not moved into crv.h) */
 void BuildCrvExcludedRanges(CRVEX *pranges, CRV *pcrv);
@@ -203,7 +203,7 @@ void EnsureCrvExcludedRanges(CRVRANGES *arg0) {
     if (arg0->ranges == 0) {
         info[0] = 0x9C;
         info[1] = 0x10;
-        allocated = (CRVEX *)PvAllocSwClearImpl__Fi(info);
+        allocated = (CRVEX *)AllocateZeroedFrontMemory(info);
         arg0->ranges = allocated;
         BuildCrvExcludedRanges(allocated, arg0);
     }

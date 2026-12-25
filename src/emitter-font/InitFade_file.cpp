@@ -74,7 +74,7 @@ extern "C" void BuildClearGifs__FP2QWG4RGBAi(void *, Rgba *, s32);
 
 extern "C" void EndDmaCnt__4DMAS(void *);
 
-extern "C" Dli *OnGameLoad__FP4GAME();
+extern "C" Dli *AddDrawEntry();
 
 extern "C" Dmas g_2dea28;
 
@@ -118,7 +118,7 @@ extern "C" void DrawFade(FADE *self) {
     AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, buffer, 0);
     EndDmaCnt__4DMAS(&g_2dea28);
     AddDmaRet__4DMAS(&g_2dea28);
-    Dli *dli = OnGameLoad__FP4GAME();
+    Dli *dli = AddDrawEntry();
     dli->mark = mark;
     dli->value = -1.0f;
     switch (self->kind) {

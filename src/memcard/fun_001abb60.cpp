@@ -4,20 +4,20 @@
 
 struct MEMCARDMENU;
 
-extern "C" s32 CheckCardStatus(); /* retail leaves its argument in $a0 */
+extern "C" s32 PollMemoryCard(); /* retail leaves its argument in $a0 */
 extern "C" s32 CreateSaveDirectory(SAVE *);
 extern "C" s32 WriteSaveSlot(SAVE *, SLOT *);
-extern "C" void func_001ACC38(MEMCARDMENU *, s32);
+extern "C" void SetMemoryCardDisplayMode(MEMCARDMENU *, s32);
 extern MEMCARDMENU B_002E6550;
 
-/* the card menu's phase (func_001ACC38) */
+/* the card menu's phase (SetMemoryCardDisplayMode) */
 enum {
     CARD_MENU_PHASE_FAILED = 3
 };
 
 /* The save job: writes the save directory again and the current slot in it. */
 extern "C" s32 func_001ABB60(SAVE *save) {
-    s32 error = CheckCardStatus();
+    s32 error = PollMemoryCard();
     if (error == 0) {
         error = CreateSaveDirectory(save);
         if (error == 0) {
@@ -25,7 +25,7 @@ extern "C" s32 func_001ABB60(SAVE *save) {
         }
     }
     if (error != 0) {
-        func_001ACC38(&B_002E6550, CARD_MENU_PHASE_FAILED);
+        SetMemoryCardDisplayMode(&B_002E6550, CARD_MENU_PHASE_FAILED);
     }
     return error;
 }

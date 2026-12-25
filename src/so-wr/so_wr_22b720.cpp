@@ -74,7 +74,7 @@ struct BENDWARP {
 
 /* WR, the water-ripple object (an LO of 0x990 bytes): up to eight warps, circle or bend, in one 0xD0-byte array. */
 struct WR : LO {
-    /* 0x50 */ f32 updateTime; /* the clock at the last UpdateWrMatrixes; func_0022B720 sets -1.0 */
+    /* 0x50 */ f32 updateTime; /* the clock at the last UpdateWrMatrixes; InitOscillator sets -1.0 */
     /* 0x54 */ s32 cwre;       /* PwreGetWrCur tests it; AddWrCircleWarp, AddWrBendWarp count the warps in it */
     /* 0x58 */ s32 idNext;     /* AddWrCircleWarp hands out ids from it; AddWrBendWarp counts it up the same way */
     /* 0x5C */ s32 idPending;  /* the circle warp whose state vectors have two words free, -1 for none */
@@ -82,11 +82,11 @@ struct WR : LO {
         WARP awarp[8];             /* AddWrCircleWarp */
         BENDWARP abendwarp[8];     /* AddWrBendWarp */
     };
-    /* 0x6E0 */ s32 iwreCur; /* func_0022B720 sets -1; AddWrCircleWarp, AddWrBendWarp step it; PwreGetWrCur indexes with it */
+    /* 0x6E0 */ s32 iwreCur; /* InitOscillator sets -1; AddWrCircleWarp, AddWrBendWarp step it; PwreGetWrCur indexes with it */
     u8 unknown_0x6E4[0xC];
     /* 0x6F0 */ MATRIX4 amatDpos[4]; /* UpdateWrMatrixes: the warps' position and texture rows */
     /* 0x7F0 */ MATRIX4 amatDuv[4];
-    /* 0x8F0 */ u8 list[0xC];        /* func_0022B720 starts it with InitSl; func_0022B7A0 appends */
+    /* 0x8F0 */ u8 list[0xC];        /* InitOscillator starts it with InitSl; AttachPartToOscillator appends */
     /* 0x8FC */ s32 fValuesChanged;  /* PwreGetWrCur sets it on a write access */
     u8 unknown_0x900[0x90];
 };
@@ -98,7 +98,7 @@ extern "C" void InitSl(u8 *, s32);
 extern "C" void func_001A6CA8(WR *, s32);
 
 // Initializes a WR.
-extern "C" void func_0022B720(WR *wr) {
+extern "C" void InitOscillator(WR *wr) {
     s32 flags;
     InitLo(wr);
     wr->idPending = NO_PENDING_WARP;
@@ -119,7 +119,7 @@ struct SL { u8 unknown_0x0[0xC]; void *owner; };
 extern "C" void AppendSlEntry(u8 *, SL *);
 
 // Binds a bend group to the WR.
-void func_0022B7A0(WR *wr, SL *entry)
+void AttachPartToOscillator(WR *wr, SL *entry)
 {
     AppendSlEntry(wr->list, entry);
     entry->owner = wr;
@@ -166,7 +166,7 @@ extern "C" QW ConvertAloPos(LO *, LO *, QW);
 
 extern "C" float RadNormalize__Ff(float);
 
-extern "C" void CalculateSinCos__FfPfT1(float, float *, float *);
+extern "C" void ComputeSinCos(float, float *, float *);
 
 extern "C" QW g_2a2da0;
 
@@ -319,7 +319,7 @@ void UpdateWrStateVectors(WR *wr)
                         float distanceAlong = LaneX(DotProduct(pos.q, NormalizeVector(warp->pos)));
                         float radiansPerUnit = warp->frequency * TURN;
                         float rad = distanceAlong * radiansPerUnit;
-                        CalculateSinCos__FfPfT1(RadNormalize__Ff(rad), &sine, &cosine);
+                        ComputeSinCos(RadNormalize__Ff(rad), &sine, &cosine);
                         stateVector->v[stateWord++] = cosine * *weight;
                         stateVector->v[stateWord++] = sine * *weight;
                         break;
@@ -375,14 +375,14 @@ float UNoise_22BE60(float frequency, float phase, float randomness)
 
 extern "C" {
 // Bends the 0 to 1 range so that 0.5 maps to bias.
-f32 UBias__Fff(f32 value, f32 bias) {
+f32 ApplyBiasCurve(f32 value, f32 bias) {
     return value / ((((1.0f / bias) - 2.0f) * (1.0f - value)) + 1.0f);
 }
 }
 
 float UNoise_22BF70(float, float, float);
 
-extern "C" float UBias__Fff_22BF70(float, float);
+extern "C" float ApplyBiasCurve_22BF70(float, float);
 
 // The noise's value now.
 float GFromOnz(ONZ *noise)
@@ -401,7 +401,7 @@ float GFromOnz(ONZ *noise)
             amplitudeSum += amplitude;
         } while (index < noise->octaveCount);
     }
-    float fraction = UBias__Fff_22BF70(noiseSum / amplitudeSum, noise->bias);
+    float fraction = ApplyBiasCurve_22BF70(noiseSum / amplitudeSum, noise->bias);
     return noise->low + fraction * (noise->high - noise->low);
 }
 
@@ -416,7 +416,7 @@ extern "C" void UpdateLo(LO *);
 
 extern "C" float RadNormalize__Ff(float);
 
-extern "C" void CalculateSinCos__FfPfT1(float rad, float *pgSin, float *pgCos);
+extern "C" void ComputeSinCos(float rad, float *pgSin, float *pgCos);
 
 extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 
@@ -484,7 +484,7 @@ void UpdateWrMatrixes(WR_22C028 *wr)
         switch (warp->kind) {
         case WARP_KIND_CIRCLE: {
             float sine, cosine;
-            CalculateSinCos__FfPfT1(RadNormalize__Ff((g_2dded0.t * warp->frq + warp->phase) * TURN), &sine, &cosine);
+            ComputeSinCos(RadNormalize__Ff((g_2dded0.t * warp->frq + warp->phase) * TURN), &sine, &cosine);
             SetCircleRows(warp, positionRows, textureRows, cosine, sine);
             break;
         }
@@ -517,7 +517,7 @@ void UpdateWrMatrixes(WR_22C028 *wr)
 extern "C" QW g_2a2da0;
 
 // Adds a circle warp. Two of them share one state vector: the second takes the id the first left pending.
-extern "C" void AddWrCircleWarp__FP2WR(WR *wr)
+extern "C" void AddOscillatorWave(WR *wr)
 {
     WARP *warp = &wr->awarp[wr->cwre++];
     wr->iwreCur += 1;
@@ -540,7 +540,7 @@ extern "C" s128 g_2a2db0;
 extern "C" s128 g_2a2dc0;
 
 // Adds a bend warp.
-extern "C" void AddWrBendWarp__FP2WR(WR *wr) {
+extern "C" void AddOscillatorWobble(WR *wr) {
     BENDWARP *warp = &wr->abendwarp[wr->cwre++];
     wr->iwreCur++;
     warp->kind = WARP_KIND_BEND;
@@ -567,22 +567,22 @@ void *PwreGetWrCur(WR *wr, ENSK access, WREK kind)
 
 extern "C" void* PwreGetWrCur_22C4D8(void* wr, int access, int kind);
 
-void* PwreGetWrCircle__FP2WR4ENSK(void* wr, int access)
+void* GetCurrentOscillatorWave(void* wr, int access)
 {
     return PwreGetWrCur_22C4D8(wr, access, WREK_CIRCLE);
 }
 
 extern "C" void *PwreGetWrCur__FP2WR4ENSK4WREK_22C4F8(void* wr, int access, int kind);
 
-void* PwreGetWrBend__FP2WR4ENSK(void* wr, int access)
+void* GetCurrentOscillatorWobble(void* wr, int access)
 {
     return PwreGetWrCur__FP2WR4ENSK4WREK_22C4F8(wr, access, WREK_BEND);
 }
 
-extern "C" WARP *PwreGetWrCircle__FP2WR4ENSK_22C518(WR *, s32);
+extern "C" WARP *GetCurrentOscillatorWave_22C518(WR *, s32);
 
-extern "C" void SetWrWavelength__FP2WRf(WR *wr, f32 wavelength) {
-    WARP *warp = PwreGetWrCircle__FP2WR4ENSK_22C518(wr, ENSK_Set);
+extern "C" void SetOscillatorWavelength(WR *wr, f32 wavelength) {
+    WARP *warp = GetCurrentOscillatorWave_22C518(wr, ENSK_Set);
 
     if (wavelength == 0.0f) {
         warp->frequency = 0.0f;
@@ -591,10 +591,10 @@ extern "C" void SetWrWavelength__FP2WRf(WR *wr, f32 wavelength) {
     }
 }
 
-extern "C" WARP *PwreGetWrCircle__FP2WR4ENSK_22C570(WR *, int);
+extern "C" WARP *GetCurrentOscillatorWave_22C570(WR *, int);
 
-extern "C" f32 GetWrWavelength__FP2WRPf(WR *wr, f32 *) {
-    f32 frequency = PwreGetWrCircle__FP2WR4ENSK_22C570(wr, ENSK_Set)->frequency;
+extern "C" f32 GetOscillatorWavelength(WR *wr, f32 *) {
+    f32 frequency = GetCurrentOscillatorWave_22C570(wr, ENSK_Set)->frequency;
     f32 wavelength = 0.0f;
     if (frequency != 0.0f) {
         wavelength = 1.0f / frequency;
@@ -618,18 +618,18 @@ void AddOnzOnze(ONZ *noise, float amplitude, float frequency, float phase, float
 
 extern "C" void AddOnzOnze__FP3ONZffff_22C5F0(ONZ *, f32, f32, f32, f32);
 
-extern "C" BENDWARP *PwreGetWrBend__FP2WR4ENSK_22C5F0(WR *, s32);
+extern "C" BENDWARP *GetCurrentOscillatorWobble_22C5F0(WR *, s32);
 
 extern "C" void AddWrBendNoise(WR *wr, f32 amplitude, f32 frequency, f32 phase, f32 randomness) {
-    AddOnzOnze__FP3ONZffff_22C5F0(&PwreGetWrBend__FP2WR4ENSK_22C5F0(wr, ENSK_Set)->bendNoise, amplitude, frequency, phase, randomness);
+    AddOnzOnze__FP3ONZffff_22C5F0(&GetCurrentOscillatorWobble_22C5F0(wr, ENSK_Set)->bendNoise, amplitude, frequency, phase, randomness);
 }
 
 extern "C" void AddOnzOnze__FP3ONZffff_22C658(ONZ *, f32, f32, f32, f32);
 
-extern "C" BENDWARP *PwreGetWrBend__FP2WR4ENSK_22C658(WR *, s32);
+extern "C" BENDWARP *GetCurrentOscillatorWobble_22C658(WR *, s32);
 
 extern "C" void AddWrSwivelNoise(WR *wr, f32 amplitude, f32 frequency, f32 phase, f32 randomness) {
-    AddOnzOnze__FP3ONZffff_22C658(&PwreGetWrBend__FP2WR4ENSK_22C658(wr, ENSK_Set)->swivelNoise, amplitude, frequency, phase, randomness);
+    AddOnzOnze__FP3ONZffff_22C658(&GetCurrentOscillatorWobble_22C658(wr, ENSK_Set)->swivelNoise, amplitude, frequency, phase, randomness);
 }
 
 extern "C" {

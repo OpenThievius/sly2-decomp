@@ -24,7 +24,7 @@ extern "C" int ReadBufferedS8(Bis *);
 
 extern "C" int ReadBufferedS16(Bis *);
 
-extern "C" void *PvAllocSwClearImpl__Fi(ALLOCREQ *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void SetXfKind(SO *, XF *, int);
 
@@ -40,7 +40,7 @@ extern "C" void LoadXfMirrors(SO *palo, Bis *pbis)
         ALLOCREQ req;
         req.cb = 0x10;
         req.cbAlign = 0x10;
-        XFMIRROR *pmirror = (XFMIRROR *)PvAllocSwClearImpl__Fi(&req);
+        XFMIRROR *pmirror = (XFMIRROR *)AllocateZeroedFrontMemory(&req);
         pmirror->pxfSource = ReadXf(palo, pbis);
         if (pmirror->pxfSource == 0)
             pmirror->pxfSource = (XF *)&D_002C44F0;

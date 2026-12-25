@@ -14,7 +14,7 @@ int FBootQueueHasEntries(BOOTQ *);
 void QueueMovie(CMpeg *, MOVIE *);
 void RequestTransition(SW *, void *, int, int, int, int);
 void RestartAtTaskOid(void *, int, int);
-void func_001ACC38(MEMCARDMENU *, int);
+void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
 }
 extern "C" void RunNextBootQueueEntry(BOOTQ *pq)
 {
@@ -39,7 +39,7 @@ extern "C" void RunNextBootQueueEntry(BOOTQ *pq)
         break;
     case 5:
         if (B_002E6550.phase == 0)
-            func_001ACC38(&B_002E6550, 1);
+            SetMemoryCardDisplayMode(&B_002E6550, 1);
         RunNextBootQueueEntry(pq);
         break;
     }
