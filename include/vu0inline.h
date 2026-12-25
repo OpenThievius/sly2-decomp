@@ -583,6 +583,15 @@ static inline QW BlendFourX(QW sa, QW a, QW sb, QW b, QW sc, QW c, QW sd, QW d)
     return sum;
 }
 
+/* The negated vector, the zero and the subtraction in one statement so that it is not merged with another zero. One user,
+   ClsgClipEdgeToObstacle (ruled 2026-12-25). */
+static inline QW VectorNegate(QW v)
+{
+    QW result;
+    asm("vsub.xyzw %0, $vf0, $vf0\n\tvsub.xyzw %0, %0, %1" : "=&j"(result) : "j"(v));
+    return result;
+}
+
 #else /* !__mips__ */
 /* Host forms (a port's build: 64-bit, no __mips__). Plain C with the same names and results, never compiled into the PS2 image. A QW holds
    four floats, lane x in bits 0-31 up to lane w in bits 96-127, as in a VU0 register; the host reads them with shifts, whatever its byte order.
@@ -636,6 +645,16 @@ static inline QW VectorAdd(QW first, QW second)
     int index;
     for (index = 0; index < 4; index++)
         a.lane[index] = a.lane[index] + b.lane[index];
+    return HostQuadFromVector(a);
+}
+
+/* the negated vector */
+static inline QW VectorNegate(QW vector)
+{
+    HostVector4 a = HostVectorFromQuad(vector);
+    int index;
+    for (index = 0; index < 4; index++)
+        a.lane[index] = 0.0f - a.lane[index];
     return HostQuadFromVector(a);
 }
 

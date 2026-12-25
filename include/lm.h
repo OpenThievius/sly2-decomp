@@ -5,6 +5,9 @@
 #include "types.h"
 
 struct LM {
-    f32 gMin, gMax;
+    union {
+        f32 ag[2];
+        struct { f32 gMin, gMax; };
+    };
 };
 #endif

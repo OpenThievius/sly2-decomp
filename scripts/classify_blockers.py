@@ -171,6 +171,25 @@ RULED_HANDWRITTEN = frozenset((0x252458, 0x252548, 0x252788, 0x252800, 0x252898,
                                0x252D80, 0x252E20, 0x252ED0, 0x252FB0, 0x253098, 0x253170, 0x253240, 0x253360))
 
 
+# Startup code (Theo, 2026-12-25): the entry point (syscalls, `$at`) and the bare tail jump to `exit` after it.
+RULED_HANDWRITTEN |= frozenset((0x100008, 0x100218))
+# The C library's strncpy (Theo, 2026-12-25): its loop branches into the wrong copy loop and one zero test is inverted, also in Sly 1's
+# copy, which sly1-decomp records as assembled from a .S source (source:sly1-decomp CopyStringBounded).
+RULED_HANDWRITTEN |= frozenset((0x233638,))
+# memcmp, memcpy, memmove, memset and strcmp (Theo, 2026-12-25): sly1-decomp records Sly 1's copies, near-identical to these, as members of
+# the toolchain's libc.a assembled from a .S source (source:sly1-decomp CompareMemory, CopyBytes, MoveMemory, FillMemory, CompareStrings).
+RULED_HANDWRITTEN |= frozenset((0x233178, 0x23320C, 0x2332B8, 0x2333B4, 0x2401D8))
+# strncmp (Theo, 2026-12-25): the MMI string loop of the same C library family. func_0023A1D0, the 64-bit system time (ruled the same day,
+# delegated): an asm block in a C shell, with an empty return slot, two `lwu` of one address and temporaries no compiled draft takes.
+RULED_HANDWRITTEN |= frozenset((0x233470, 0x23A1D0))
+# The three matrix routines InvertMatrix3, LoadRotateMatrixSinCos and InvertMatrix4Affine (ruled 2026-12-25, delegated): a compiled C++
+# shell around one hand-written VU0 statement, with forms and a register use no per-instruction helper reproduces.
+RULED_HANDWRITTEN |= frozenset((0x11B340, 0x11B480, 0x11C318))
+# Leftovers of the split that are not functions, which is_remnant misses because they are reached or hold a jump (Theo, 2026-12-25):
+# two padding words, a dead chunk after a `jr` that reads an unset register, and an epilogue left behind.
+RULED_REMNANTS = frozenset((0x100000, 0x23B21C, 0x259AC8))
+
+
 def marker_only():
     """Addresses whose only handwritten tag is spimdisasm's `marker` (no $at, syscall, trap, MMI or VU0 evidence): a guess, not proof (ruled 2026-11-30)."""
     if not os.path.exists(HANDWRITTEN):
@@ -189,11 +208,28 @@ def matched_addresses():
         return {int(line.split('\t')[0], 16) for line in list(handle)[1:] if line.strip()}
 
 
+def split_ruled(units):
+    """The units cut at every ruled hand-written address: the assembly is cut on 8-byte boundaries only, so memcpy and memset, which start
+    between them, sat inside the function before them and had no row of their own."""
+    from asm_units import INSTRUCTION, split_chunk
+    result = []
+    for unit in units:
+        pieces = split_chunk(unit['lines'], RULED_HANDWRITTEN)
+        starts = [unit['address']] + [next(int(INSTRUCTION.match(line).group(1), 16) for line in lines if INSTRUCTION.match(line))
+                                      for lines in pieces[1:]]
+        for index, lines in enumerate(pieces):
+            name = unit['name'] if index == 0 else next(line.split()[1] for line in lines if line.strip().startswith('glabel '))
+            end = starts[index + 1] if index + 1 < len(pieces) else unit['end']
+            result.append(dict(unit, address=starts[index], name=name, lines=lines, end=end))
+    return result
+
+
 def build():
     sys.path.insert(0, os.path.join(ROOT, 'scripts', 'build'))
     from asm_units import read_units
     os.chdir(ROOT)
     _, units = read_units('build/splat')
+    units = split_ruled(units)
     hand = handwritten() - marker_only()
     matched = matched_addresses()
     references = referenced_addresses()
@@ -205,17 +241,20 @@ def build():
         if special == 'vu' and remnant and not framed(unit['lines']) and unit['address'] not in hand | matched:
             rows.append((unit['address'], unit['name'], unit['end'] - unit['address'], 'remnant'))
             continue
-        if special and unit['address'] not in hand and (unit['address'] in matched or is_inline(unit['lines'], mnemonics)):
+        if special and unit['address'] not in hand | RULED_HANDWRITTEN and (unit['address'] in matched or is_inline(unit['lines'], mnemonics)):
             inline.append((unit['address'], unit['name'], unit['end'] - unit['address'], special))
             continue
         if not special and unit['address'] not in hand and uses_global_pointer(unit['lines']):  # ChangeGP through the $gp helpers (ruled 2026-11-30)
             inline.append((unit['address'], unit['name'], unit['end'] - unit['address'], 'gp'))
             continue
-        kind = 'handwritten' if unit['address'] in RULED_HANDWRITTEN else (special or ('handwritten' if unit['address'] in hand else None)
+        kind = 'remnant' if unit['address'] in RULED_REMNANTS else 'handwritten' if unit['address'] in RULED_HANDWRITTEN else (special or ('handwritten' if unit['address'] in hand else None)
                 or ('gp' if uses_global_pointer(unit['lines']) else None)
                 or ('remnant' if remnant else None))
         if kind:
             rows.append((unit['address'], unit['name'], unit['end'] - unit['address'], kind))
+    # 0x23B21C has a label of its own after func_0023B170's `.size` but no unit of its own here, while objdiff counts it apart
+    listed = {row[0] for row in rows}
+    rows += [(address, f'func_{address:08X}', 8, 'remnant') for address in RULED_REMNANTS if address not in listed]
     return sorted(rows), sorted(inline)
 
 

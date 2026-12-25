@@ -30,6 +30,9 @@
 #include "crv.h"
 #include "lm.h"
 #include "sw.h"
+#include "amb.h"
+#include "phys.h"
+#include "po.h"
 
 struct BLK { QW q[4]; };
 
@@ -171,12 +174,12 @@ extern "C" void LoadEmitmeshFromBrx__FP8EMITMESHP18CBinaryInputStream(EMITMESH *
 }
 
 extern "C" {
-s32 func_001C4848(s32 *, s32);              /* extern */
+void func_001C4848(SW *, EMITTER *);
 
-extern s32 B_003DD490;
+extern SW B_003DD490;
 
-void AddSwFocusFollower_thunk(s32 arg0) {
-    func_001C4848(&B_003DD490, arg0);
+void AddSwFocusFollower_thunk(EMITTER *pemitter) {
+    func_001C4848(&B_003DD490, pemitter);
 }
 }
 
@@ -661,7 +664,118 @@ void func_0015A2B0(EMITTER *emitter, s32 value) {
 }
 }
 
-INCLUDE_ASM(0X15A2C0);
+/* a water volume; AddSoWaterAcceleration passes itself */
+struct WATER : SO {
+    u8 unknown_0x150[0x178 - 0x150];
+    /* 0x178 */ LO *ploDroplet; /* what a droplet looks like; no droplets without it */
+    /* 0x17C */ LO *ploRipple;  /* what a ripple looks like; no ripples without it */
+    /* 0x180 */ s32 fSound;     /* the playable objects in it make a wading sound */
+};
+
+extern "C" int D_002BDEB0[];
+
+extern "C" SW B_003DD490;
+
+extern "C" int NRandInRange(int, int);
+
+extern "C" int FIsBasicDerivedFrom(LO *, int);
+
+extern "C" void SetAmbVolume(AMB *, float);
+
+extern "C" void StopAmb(AMB *, float);
+
+extern "C" AMB *NewEmitter(int);
+
+extern "C" void SetEmitterUnpositioned(AMB *, LO *);
+
+extern "C" void SetAmbRange(AMB *, float, float);
+
+extern "C" void VirtualRefPtr_Assign(AMB **, AMB *);
+
+extern "C" RIP *PripNewRipg(SW *, int, RIPG *);
+
+extern "C" void EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO(QW, QW, int, EMITRIP *, EMITV *, EMITBINFO *, RIPG **, LO *);
+
+static inline float GClamp(float g, float gMin, float gMax)
+{
+    if (g < gMin)
+        return gMin;
+    if (gMax < g)
+        return gMax;
+    return g;
+}
+
+/* What an object does to the surface of a water it stands in: a wading sound (playable objects), ripples at an interval that shortens
+   with its speed against the current, and droplets above a speed of 500 */
+extern "C" void WakeSoWater__FP2SOP5WATERfP6VECTORT3ff(SO *pso, WATER *pwater, float dt, QW vCurrent, QW posSurface, float dtWakeMin, float gScale)
+{
+    float sv = LaneX(SqrtX(SquaredLength(VectorSub(vCurrent, pso->GetVelocityVec()))));
+    float dtRandom = GRandInRange(0.0f, 3.0f);
+    int fWake = dtRandom < dt;
+    PO *ppo = FIsBasicDerivedFrom(pso, 0x32) ? (PO *)pso : 0;
+    if (10.0f < sv || fWake) {
+        float uWake = GClamp((sv - 10.0f) * 0.0012658228f, 0.0f, 1.0f);
+        if (ppo != 0 && pwater->fSound != 0) {
+            AMB **ppamb = &ppo->pamb;
+            float volume = uWake * 0.9f + 0.1f;
+            if (*ppamb != 0) {
+                SetAmbVolume(*ppamb, volume);
+            } else {
+                AMB *pamb = NewEmitter(D_002BDEB0[NRandInRange(0, 3)]);
+                SetEmitterUnpositioned(pamb, ppo);
+                SetAmbRange(pamb, 100.0f, 1000.0f);
+                SetAmbVolume(pamb, volume);
+                VirtualRefPtr_Assign(ppamb, pamb);
+            }
+        }
+        if (!fWake) {
+            float dtWake = 1.0f - uWake * (1.0f - dtWakeMin);
+            if (ppo != 0) {
+                fWake = dtWake < g_2dded0.t - ppo->tRipple;
+            } else {
+                int cWake = (int)(g_2dded0.t / dtWake);
+                int cWakeNext = (int)((g_2dded0.t + dt) / dtWake);
+                fWake = cWake != cWakeNext;
+            }
+            if (!fWake)
+                return;
+        }
+        if (pwater->ploRipple == 0)
+            return;
+        RIP *prip = PripNewRipg(&B_003DD490, 7, 0);
+        if (prip == 0)
+            return;
+        prip->Slot1(posSurface, gScale, 0);
+        prip->radius.c0 = gScale;
+        prip->radius.c1 = gScale * 0.6f;
+        prip->palo = (ALO *)pwater->ploRipple;
+        if (ppo != 0)
+            ppo->tRipple = g_2dded0.t;
+        if (500.0f < sv && pwater->ploDroplet != 0) {
+            EMITRIP emitrip = { 1, 0, pwater->ploDroplet->oid, pwater->ploRipple->oid, pwater->oid, 0.0f, { { 8.0f, 12.0f } }, 1.0f };
+            EMITV emitv = { { { sv * 0.5f, sv * 0.75f } }, 0.0f, 1.0f, pso->pphys->dvGravity, *(QW *)&g_2a2dc0, 0.0f, 0, 1.0f, 5.0f,
+                { { 0.3926991f, 1.0471976f } }, { { 0.0f, 0.0f } }, { { 0.0f, 0.0f } }, { 0 }, { { 1.0f, 0.0f, -1.0f } } };
+            EMITBINFO emitbinfo;
+            memset(&emitbinfo, 0, sizeof(emitbinfo));
+            VECTOR pos;
+            *(QW *)&pos = posSurface;
+            pos.z += 30.0f;
+            QW posDroplet = *(QW *)&pos;
+            QW normal = *(QW *)&g_2a2dc0;
+            emitbinfo.palo = (ALO *)pwater->ploDroplet;
+            emitbinfo.field_0xC = (sptr)pwater->ploRipple;
+            emitbinfo.field_0x10 = (sptr)pwater;
+            int crip = NRandInRange(4, 6);
+            EmitRipsSphere__FP6VECTORT0iP7EMITRIPP5EMITVPP4RIPGP2LO(posDroplet, normal, crip, &emitrip, &emitv, &emitbinfo, 0, 0);
+        }
+    } else if (ppo != 0) {
+        AMB **ppamb = &ppo->pamb;
+        if (ppamb && *ppamb) {
+            StopAmb(*ppamb, 0.0f);
+            VirtualRefPtr_Assign(ppamb, 0);
+        }
+    }
+}
 
 /* the part of an EMITB from 0x10 that says where its particles start: the position kind and its data, the normal kind and its vector */
 struct EMITSTART {
@@ -920,13 +1034,13 @@ void ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4(EMITVX_15AF08 *, float, floa
 void ChooseEmitvVelocityAge(EMITV *pemitv, EMITVX *pemitvx, EMITO *pemitb, int iParticle,
                            VECTOR *ppos, VECTOR *pnormal, VECTOR *pv, float *ptCreated, float *ptDestroy)
 {
-    ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4((EMITVX_15AF08 *)pemitvx, pemitv->fields.spread, pemitv->fields.speed,
+    ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4((EMITVX_15AF08 *)pemitvx, pemitv->spread, pemitv->speed,
                                                (LM *)pemitv, (QW *)pnormal, iParticle, (QW *)pv);
     float tNow = g_2dded0.t;
-    float dtBirth = GRandInRange(pemitv->fields.birth.gMin, pemitv->fields.birth.gMax);
+    float dtBirth = GRandInRange(pemitv->birth.gMin, pemitv->birth.gMax);
     *ptCreated = tNow - dtBirth;
-    *ptDestroy = (tNow - dtBirth) + pemitv->fields.duration;
-    float dtSkip = GRandInRange(pemitv->fields.skip.gMin, pemitv->fields.skip.gMax);
+    *ptDestroy = (tNow - dtBirth) + pemitv->duration;
+    float dtSkip = GRandInRange(pemitv->skip.gMin, pemitv->skip.gMax);
     union VU_SCALE { QW q; VECTOR v; } scale;
     if (dtSkip != 0.0f) {
         scale.q = VectorFromFloat(dtSkip);
@@ -944,13 +1058,11 @@ struct RIP_15B1B0 {
     virtual void Post(EMITB *pemitb);
 };
 
-struct SWX_15B1B0 { u8 unknown_0x0[1]; };
+extern SW B_003DD490_15B1B0;
 
-extern SWX_15B1B0 B_003DD490_15B1B0;
+extern "C" RIPG *PripgNew(SW *, int);
 
-extern "C" RIPG *PripgNew(SWX_15B1B0 *, int);
-
-extern "C" RIP_15B1B0 *PripNewRipg(SWX_15B1B0 *, int, RIPG *);
+extern "C" RIP *PripNewRipg(SW *, int, RIPG *);
 
 extern "C" void SetRipgEmitb__FP4RIPGP5EMITB(RIPG *, EMITB *);
 
@@ -993,7 +1105,7 @@ void EmitRips(EMITB *pemitb, EMITG *pemitg, int crip, VECTOR *apos, VECTOR *av, 
             return;
     }
     for (int irip = 0; irip < crip; irip++) {
-        RIP_15B1B0 *prip = PripNewRipg(&B_003DD490_15B1B0, pemitb->params.kind, pripg);
+        RIP_15B1B0 *prip = (RIP_15B1B0 *)PripNewRipg(&B_003DD490_15B1B0, pemitb->params.kind, pripg);
         if (prip == 0)
             break;
         prip->Init(*(QW *)&apos[irip], GRandInRange(pemitb->params.gMin, pemitb->params.gMax), pemitb->pinfo->field_0x10);
@@ -1004,7 +1116,7 @@ void EmitRips(EMITB *pemitb, EMITG *pemitg, int crip, VECTOR *apos, VECTOR *av, 
         prip->v = *(QW *)&av[irip];
         prip->tc = atc[irip];
         prip->td = atd[irip] - atc[irip];
-        prip->vec = pemitb->emitv.q[6];
+        prip->vec = pemitb->emitv.vecRip;
         SetEmitdvEmitb__FP6EMITDVP5EMITB(&prip->emitdv, pemitb);
         prip->unk1C = ((EMITBINFORIP *)pemitb->pinfo)->field_0x8;
         if (pemitb->pinfo->plo != 0)
@@ -1033,7 +1145,7 @@ void EmitBlips(EMITB *pemitb, EMITG *pemitg, int cparticle, VECTOR *apos, VECTOR
     if (pemitg != 0 && pemitg->ppblipg != 0)
         pblipg = *pemitg->ppblipg;
     if (pblipg == 0) {
-        pblipg = PblipgNew((SW *)&B_003DD490);
+        pblipg = PblipgNew(&B_003DD490);
         if (pblipg == 0)
             return;
         if (pemitg != 0 && pemitg->ppblipg != 0)
@@ -1046,7 +1158,7 @@ void EmitBlips(EMITB *pemitb, EMITG *pemitg, int cparticle, VECTOR *apos, VECTOR
     }
     BLIP *pblip = (BLIP *)pblipg->dlBlips.head;
     int iparticle = 0;
-    while (iparticle < cparticle && (pblip != 0 || (pblip = PblipNew__FP5BLIPG((SW *)&B_003DD490, pblipg)) != 0)) {
+    while (iparticle < cparticle && (pblip != 0 || (pblip = PblipNew__FP5BLIPG(&B_003DD490, pblipg)) != 0)) {
         BLIPBUF *pbufOther = &pblip->buffers[1];
         for (u32 iblipe = pblip->cblipe; iblipe < 0x2B && iparticle < cparticle; iparticle++, iblipe++) {
             VECTOR *ppos = &pblip->buffers[0].pos[iblipe];
@@ -1286,10 +1398,10 @@ static inline void NormalizeOrFallback_15BF40(QW *presult, QW *pvector, QW fallb
 
 extern "C" void SetEmitdvEmitb__FP6EMITDVP5EMITB(EMITDV *pemitdv, EMITB *pemitb)
 {
-    *(QW *)pemitdv->acc = pemitb->emitv.q[1];
-    NormalizeOrFallback_15BF40(&pemitdv->axis, &pemitb->emitv.q[2], *(QW *)&g_2a2dc0);
-    pemitdv->swCurl = pemitb->emitv.fields.field_0x30;
-    pemitdv->damp = pemitb->emitv.fields.field_0x08;
+    *(QW *)pemitdv->acc = pemitb->emitv.direction;
+    NormalizeOrFallback_15BF40(&pemitdv->axis, &pemitb->emitv.axis, *(QW *)&g_2a2dc0);
+    pemitdv->swCurl = pemitb->emitv.field_0x30;
+    pemitdv->damp = pemitb->emitv.field_0x08;
 }
 
 extern const MATRIX4 RO_002A2D30; /* the identity matrix */
@@ -1539,7 +1651,7 @@ extern LM_15C690 D_002BDEC0;
 
 extern "C" AMB *NewEmitter(int sfx);
 
-extern "C" void SetEmitterUnpositioned(AMB *pamb, void *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 extern "C" void SetAmbPos(AMB *pamb, QW pos);
 

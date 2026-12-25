@@ -321,11 +321,19 @@ def owned_rodata(kind='rodata'):
                     found.append((address, image_bytes[address - 0x100000:address - 0x100000 + length]))
     return sorted(found)
 
+def image_slice(address, size):
+    """The linked bytes of an owned range."""
+    with open(os.path.join('build', 'image', 'image.bin'), 'rb') as handle:
+        handle.seek(address - 0x100000)
+        return handle.read(size)
+
 def data_symbols(address, size, owned):
     """[(start, size, is_owned)] pieces of a section: each owned range, and the gaps between them."""
     pieces, cursor = [], address
     for start, blob in owned:
-        if start < cursor or start + len(blob) > address + size:
+        if start < cursor:  # two proved items share bytes (a string that is another's tail): the bytes already counted are cut off
+            start, blob = cursor, blob[cursor - start:]
+        if not blob or start + len(blob) > address + size:
             continue
         if start > cursor:
             pieces.append((cursor, start - cursor, False))
@@ -334,6 +342,14 @@ def data_symbols(address, size, owned):
     if cursor < address + size:
         pieces.append((cursor, address + size - cursor, False))
     return pieces
+
+def read_padding(path=os.path.join('config', 'us', 'padding.tsv')):
+    """{(address, size)} of the zero bytes the assembler and linker leave between data objects: no C defines them, and they count as matched
+    (ruled 2026-12-25; sly1-decomp counts such padding too). A row must still be a whole gap of zeros in retail."""
+    if not os.path.isfile(path):
+        return set()
+    with open(path, encoding='utf-8') as handle:
+        return {(int(columns[0], 16), int(columns[1])) for columns in (line.split('\t') for line in handle.read().split('\n')[1:]) if len(columns) >= 2}
 
 def build_data_units():
     elf_path = os.path.join('work', 'elf', 'SCUS_973.16')
@@ -351,19 +367,22 @@ def build_data_units():
             os.makedirs(blob_directory, exist_ok=True)
             retail, address = section.data(), section['sh_addr']
             owned = owned_rodata(name) if name in ('rodata', 'data') else []
+            padding = read_padding()
             header_line = f'.section {section_name}, "a", @progbits\n'
             # objdiff counts a data section as matched only when all of it matches, so the C-owned ranges are a unit of their own
             groups = {'': ([header_line], [header_line]), '-c': ([header_line], [header_line])}
             inside = [row for row in ORIGINAL_DATA if address <= row['address'] < address + section['sh_size']]
             for start, size, is_owned in original_data.without_ranges(data_symbols(address, section['sh_size'], owned), inside):
                 symbol = f'D_{start:08X}'
+                if not is_owned and (start, size) in padding and not any(retail[start - address:start - address + size]):
+                    is_owned = True  # zero padding, counted as matched (config/us/padding.tsv); the linked image holds the same zeros
                 blob = os.path.join(blob_directory, symbol + '.bin')
                 open(blob, 'wb').write(retail[start - address:start - address + size])
                 target_lines, base_lines = groups['-c' if is_owned else '']
                 target_lines.append(f'.globl {symbol}\n.type {symbol}, @object\n{symbol}:\n.incbin "{blob}"\n.size {symbol}, {size}\n')
                 if is_owned:
                     compiled_blob = os.path.join(blob_directory, symbol + '.compiled.bin')
-                    open(compiled_blob, 'wb').write(next(data for place, data in owned if place == start))
+                    open(compiled_blob, 'wb').write(image_slice(start, size))
                     base_lines.append(f'.globl {symbol}\n.type {symbol}, @object\n{symbol}:\n.incbin "{compiled_blob}"\n.size {symbol}, {size}\n')
             for suffix, (target_lines, base_lines) in groups.items():
                 if len(target_lines) == 1:

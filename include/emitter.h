@@ -69,29 +69,41 @@ struct EMITPARAMS {
     };
 } __attribute__((aligned(16)));
 
+/* 0x70 bytes, copied as one block by InitEmitb and EmitRipsSphere. The named view comes first: a brace initialiser fills the first
+   member (WakeSoWater), and each union here is one g++ marks with a CLOBBER there, which keeps retail's order of the stores. */
 struct EMITV {
+    /* 0x00 */ struct LM lmSpeed; /* ChooseEmitvVelocityAge passes it to ChooseEmitVelocity */
+    /* 0x08 */ f32 field_0x08; /* SetBlipgEmitb tests this alongside field_0x30. */
+    /* 0x0C */ f32 speed; /* ChooseEmitvVelocityAge passes this to ChooseEmitVelocity. */
+    /* 0x10 */ QW direction;
+    /* 0x20 */ QW axis; /* CalculateEmitdvMatrix's record takes its unit vector (SetEmitdvEmitb) */
+    /* 0x30 */ f32 field_0x30;
+    /* 0x34 */ s32 cParticlePerRing; /* OriginateParticles passes it to CalculateEmitvx */
+    /* 0x38 */ f32 spread; /* ChooseEmitvVelocityAge passes this to ChooseEmitVelocity. */
+    /* 0x3C */ f32 duration; /* SetBlipgEmitb uses this to scale the curves. */
+    /* 0x40 */ struct LM lmTilt; /* OriginateParticles passes it to CalculateEmitvx: angles, pi/8 to pi/3 in WakeSoWater */
+    /* 0x48 */ struct LM skip; /* ChooseEmitvVelocityAge samples this range. */
+    /* 0x50 */ struct LM birth; /* ChooseEmitvVelocityAge samples this range. */
+    u8 unknown_0x58[8];
     union {
-    QW q[7];
-    struct {
-        u8 unknown_0x00[8];
-        f32 field_0x08; /* SetBlipgEmitb tests this alongside field_0x30. */
-        f32 speed; /* ChooseEmitvVelocityAge passes this to ChooseEmitVelocity. */
-        QW direction;
-        u8 unknown_0x20[0x10];
-        f32 field_0x30;
-        u8 unknown_0x34[4];
-        f32 spread; /* ChooseEmitvVelocityAge passes this to ChooseEmitVelocity. */
-        f32 duration; /* SetBlipgEmitb uses this to scale the curves. */
-        u8 unknown_0x40[8];
-        struct LM skip; /* ChooseEmitvVelocityAge samples this range. */
-        struct LM birth; /* ChooseEmitvVelocityAge samples this range. */
-        u8 unknown_0x58[8];
-        struct CLQ clqRate; /* SetBlipgEmitb prescales it. */
-        u8 unknown_0x6C[4];
-    } fields;
+        /* 0x60 */ struct CLQ clqRate; /* the blip kind: SetBlipgEmitb prescales it. */
+        QW vecRip; /* the rip kind: EmitRips copies it to RIP 0x30, the ripple's scale curve */
     };
-}; /* 0x70 bytes, copied as one block by InitEmitb and EmitRipsSphere */
-struct EMITRIP { QW q[4]; };  /* 0x40 bytes: EMITB 0xC0, the params block copied by EmitRipsSphere */
+};
+/* 0x40 bytes: EMITB 0xC0, the params block of the rip kind (EMITPARAMS has the blip kind's readings of the same words) */
+struct EMITRIP {
+    /* 0x00 */ s32 ript;        /* EmitRips (the RIP's type), SetEmitterRipt */
+    /* 0x04 */ s32 ripgt;       /* EmitRips (the group's type) */
+    /* 0x08 */ s32 oidA;        /* BindEmitter: the object ids EMITBINFO's pointers are looked up from */
+    /* 0x0C */ s32 oidB;
+    /* 0x10 */ s32 oidC;
+    /* 0x14 */ f32 field_0x14;  /* SetRipgEmitb copies it to the group */
+    /* 0x18 */ struct LM lmScale; /* EmitRips: the particle scale range */
+    /* 0x20 */ f32 field_0x20;
+    /* 0x24 */ f32 field_0x24;  /* EmitRips copies it and the next to RIP 0x24 and 0x28 */
+    /* 0x28 */ f32 field_0x28;
+    u8 unknown_0x2C[0x14];
+} __attribute__((aligned(16)));
 struct EMITBBOX { f32 minX, minY, minZ, minW, maxX, maxY, maxZ, maxW; };
 
 /* an object a kind-2 EMITB follows: its +0xF4 points at a position */
@@ -104,7 +116,7 @@ struct EMITOBJ {
 struct EMITBINFO {
     /* 0x0 */ struct LO *plo;   /* PostRemitEmit: the object it looks its target up from; CEmitter_PostLoad (tests and clears it), UpdateEmitter (the owner), ModifyEmitterParticles, FireExplsExplso (EXPLSO::palo), AttachEmitterToReference */
     /* 0x4 */ struct EMITOBJ *pobj; /* FireExplsExplso (emitk 2), UpdateEmitter (tests it before taking the emitter as the owner; guess) */
-    u8 unknown_0x8[0x4];        /* EmitRips copies a word from here into the particle (one reader: its own view) */
+    /* 0x8 */ struct ALO *palo; /* EmitRips copies it into the particle (RIP::palo); a spline sink keeps its emitter here (OriginateSplineSinkParticles) */
     /* 0xC */ s32 field_0xC;    /* PostFlyingEmit, PostDropletEmit */
     /* 0x10 */ s32 field_0x10;  /* EmitRips (passed to the particle's Init), FireExplsExplso (EXPLSO::field_0x30 goes here) */
 };

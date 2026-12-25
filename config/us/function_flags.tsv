@@ -29,3 +29,5 @@ address	flags	note
 0x138970	-mvu0-use-vf0-vf7	0 only with it: loop hoist threshold (wave U3 2026-12-23)
 0x1DE5D8	-mvu0-use-vf0-vf7	0 only with it: loop hoist threshold (wave U3 2026-12-23)
 0x137A30	-mvu0-use-vf0-vf7	whole file blend/FillBlAmrsg_file.cpp: its one flag set (proved with 0X138970)
+0x23EE78	-fexceptions	8 to 0: the exception runtime (libgcc) was built with exceptions on: without it cygnus_merge_blocks moves the __builtin_eh_return stub (source:recon-compiler flow.c); wave R2 2026-12-25
+0x23F058	-fexceptions	0 only with it: the exception runtime (libgcc) was built with exceptions on: without it cygnus_merge_blocks moves the __builtin_eh_return stub (source:recon-compiler flow.c); wave R2 2026-12-25

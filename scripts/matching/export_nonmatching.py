@@ -126,6 +126,8 @@ def main():
     # Write only what changed: an unchanged source keeps its mtime, so ninja recompiles only the sources that changed (removing nonmatching/ and
     # copying everything again made all 784 objects stale on each `make land`)
     desired, manifest = {}, []
+    with open(os.path.join('config', 'us', 'blockers.tsv'), encoding='utf-8') as handle:  # memmove is cut at memset there, not in the report's units
+        blocker_sizes = {int(line.split('\t')[0], 16): int(line.split('\t')[2]) for line in handle.read().split('\n')[1:] if line}
     for address, (points, path, language) in results:
         function = functions[address]
         folder = directory_name(function['module'])
@@ -135,7 +137,7 @@ def main():
             relative = os.path.join(folder, f"{file_name(function['name'])}_{address:X}{extension}")
         with open(path, 'rb') as handle:
             desired[relative] = handle.read()
-        manifest.append((f'{address:#X}', function['name'], str(function['size']), relative, str(points)))
+        manifest.append((f'{address:#X}', function['name'], str(blocker_sizes.get(address, function['size'])), relative, str(points)))
     previous_manifest = {}
     previous_path = os.path.join(OUTPUT, 'MANIFEST.tsv')
     if os.path.exists(previous_path):

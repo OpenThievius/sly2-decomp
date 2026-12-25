@@ -75,6 +75,8 @@ original assembly as finished apart from the exact C:
   pixel-output and motion-compensation routines (0x252458-0x253360) are `handwritten` (`RULED_HANDWRITTEN` in `scripts/classify_blockers.py`):
   they alone count down with a trapping `addi`, 0x252548 holds its constant in mid-code, and helper-only C scored 27 to 55 words off.
   Retail's `cc1plus` 1.36 does accept MMI builtins (`__builtin_pand`, `__builtin_pcpyud`...); no matched source uses one and no ruling allows it yet.
+- Since 2026-12-25 (ruled by Theo) five more are left out of the count: the entry point 0x100008 and the tail jump 0x100218 as `handwritten`, and
+  0x100000 (padding), 0x23B21C (an epilogue) and 0x259AC8 (a dead chunk) as `remnant`. None of them was matched; the total drops by five.
 - The `mmi` kind is **not final yet**: some of those functions may become C through the shared helpers (`include/ps2inline.h`), so they stay
   in the totals as unmatched until a survey rules.
 - Since 2026-11-12 a sixth kind, `gp`, also **not final**: an instruction names `$gp`. Retail never addresses data through `$gp`, so every

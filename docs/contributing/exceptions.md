@@ -104,6 +104,18 @@ Still open: 11 matched sources use `volatile` on ordinary data (`record.py` flag
 | **`VectorFromFloats4`** (`include/ps2inline.h`: four floats into a quadword, seven instructions) | Theo, 2026-12-24. The four-lane twin of `VectorFromFloats3`. The full sequence occurs in one function; split into two helpers it scores 10. | 2026-12-24 | `13E818` |
 | **A one-element array for a pointer filled by a stack allocation** (`BSP *apbsp[1];`) | Theo, 2026-12-24. Plausible source; a scalar local scores 5. Ruled for this function only. | 2026-12-24 | `1CE2E8` |
 | **Frameless MMI leaves of game code written with the shared lane helpers** (`LaneYInGeneralRegister`, `LaneZInGeneralRegister`, `LaneX`) | Theo, 2026-12-24. Five score 0 with existing helpers, so frameless MMI is not by itself evidence of hand-written code. | 2026-12-24 | `173588`, `1BC208`, `1BC278`, `259DA8`, `259DC0` |
+| **The compiler's exception runtime matched as C with its builtins** (`__builtin_eh_return` and related), with an origin note on each source | Theo, 2026-12-25. Recognisably libgcc's `__throw` and `__rethrow`; matched from retail's bytes, no libgcc source read, built with `-fexceptions` (`config/us/function_flags.tsv`). | 2026-12-25 | `23EE78`, `23F058` |
+| **A local array sized by the frame in the pad library's DMA send** (`SifDmaTransfer transfers[16];`, only element 0 used) | Theo, 2026-12-25, reversing the refusal of 2026-12-24. sly1-decomp declares the same array in the same routine (`SendPadDma`, `source:sly1-decomp`); both games' frames hold 0x100 bytes of locals. Ruled for this function only. | 2026-12-25 | `242F70` |
+| **A placeholder test that always fails, keeping a condition retail computes** (`RegisterInWindow`, a `static inline` returning 0, in `throw_helper`) | Theo, 2026-12-25. sly1-decomp matches the identical routine this way (`source:sly1-decomp`, src/sdk/throw.c). Ruled for this function only: a block behind a local that is always zero stays banned. | 2026-12-25 | `23EB48` |
+| **The TLB Wired write** (`WriteWiredRegister`, `mtc0 %z0, $6; sync.p` in `include/ps2inline.h`), with the steered `$25` register variable of its one user | Theo, 2026-12-25, reversing the refusal of the pin. sly1-decomp matches the same routine so (`source:sly1-decomp SetUpTlbEntries`). | 2026-12-25 | `23B3A8` |
+| **The thread register context helpers** (`StoreZeroQuadword`, `WidenSavedWord`, `StoreWidenedWord` in `include/ps2inline.h`: fixed short sequences, scratch `$t0`) | Theo, 2026-12-25. One user each; `sq $0` has no C form on these compilers. | 2026-12-25 | `2355E0` |
+| **`LM` as two floats or `gMin`/`gMax`** (an anonymous union in `include/lm.h`) for `WakeSoWater`'s brace initialisers | Theo, 2026-12-25. No code reads it as an array; g++ marks the union with a CLOBBER that keeps retail's store order. The same member written at `EMITV` 0x40 was refused earlier that day. | 2026-12-25 | `15A2C0` |
+| **The last functions: forms refused earlier are allowed where nothing cleaner scores 0** | Theo, 2026-12-25, to finish the executable: what cannot be matched is hand-written, or a zero-score form refused before is accepted. It covers the four rows below and reverses the matching refusals further down; marked in the source so they can be removed when a cleaner form is found. | 2026-12-25 | the rows below |
+| **Steered: thirty reads behind a local that is always zero** (`LoadSwFromBrx`; honest best 7). `check_source.py` lets the `// steered:` marker cover it | Theo, 2026-12-25. They size the GCSE table so five frame addresses take retail's spill slots. | 2026-12-25 | `13DA18` |
+| **Steered: a dead store behind a live condition** (`MeasureJtJumpToTargetAtTime`; honest best 9) | Theo, 2026-12-25. It leaves a label in the block during cse2. | 2026-12-25 | `19C300` |
+| **Steered: a test that is never true, after a copy loop** (`DrawMovieBitmapCharacter`; honest best 7) | Theo, 2026-12-25. It keeps the known copy count out of the other arm. | 2026-12-25 | `2177E0` |
+| **`VectorNegate`** (`include/vu0inline.h`: the zero and the subtraction in one asm, one user) | Theo, 2026-12-25. A separate zero is merged with the function's first one. | 2026-12-25 | `1BC688` |
+| **Steered: two shared pointer locals and a dead store** (`UpdateCptnSquishCut`; honest best 3) | Theo, 2026-12-25. They give the screen vector's address its register before the stack-frame constructor. | 2026-12-25 | `2236E8` |
 
 ## Frames (Theo, 2026-12-11)
 
@@ -163,8 +175,11 @@ alone ("Allowed now"); new asm helpers with one user (`0x11BC00`, `0x11C1A8`, `0
 variants of `0x11BC00` and `0x11C1A8` alone; an `mtc0 Wired` helper with a register pin (`0x23B3A8`). The refusals of `0x23EB48`, `0x11B340`, `0x242F70` and the `volatile` local of `0x197F98` stand.
 
 Permanent blockers since 2026-12-24 (Theo): `InvertMatrix3` (`0x11B340`), `LoadRotateMatrixSinCos` (`0x11B480`) and `InvertMatrix4Affine`
-(`0x11C318`), each a compiled C++ function around one hand-written VU0 block, like `0x2355E0` and `0x23A1D0`. They score 0 only with that block
-as one asm statement, which stays refused. Evidence: the `hard` rows of `config/matching/function_status.tsv`.
+(`0x11C318`), each a compiled C++ function around one hand-written VU0 block, like `0x23A1D0`. They score 0 only with that block
+as one asm statement, which stays refused. Since 2026-12-25 all four, and `strncmp` (`0x233470`, Theo), are in `RULED_HANDWRITTEN`
+(`scripts/classify_blockers.py`, evidence in its comments) and left out of the count; `0x23A1D0`'s listing was decided under delegation.
+`0x2355E0`, once listed with them, matched on 2026-12-25 with shared helpers. `0x1BC688` stays counted: its one-user negate helper stays
+refused (delegated 2026-12-25).
 
 Refused on 2026-12-23 (Theo), second table: copying a by-value holder into a second local, declared then assigned (`NormalizeHolderOrFallback`,
 `0x1C55E0`); the flag `-fno-cse-follow-jumps` for `0x2177E0`, until a second function needs it; shared `memset` and `memmove` helpers (`0x194688`,

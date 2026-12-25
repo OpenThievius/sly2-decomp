@@ -1666,6 +1666,7 @@ us_address	name	other_address	pair	score	addresses
 0x13D8B8	CQueueInput_CbRead	0X13D8B8	gap	0	ok
 0x13D8C0	StaticInitSharedSlotheaps	0X13D8C0	same	0	ok
 0x13D9F8	GlobalCtorSharedSlotheaps	0X13D9F8	identical	0	ok
+0x13DA18	LoadSwFromBrx		none		
 0x13DF80	LoadSwStringsFromBrx	0X13DF98	same	0	ok
 0x13E0E0	LoadSwBspFromBrx	0X13E0F8	same	0	ok
 0x13E210	func_0013E210	0X13E228	same	0	ok
@@ -2238,6 +2239,7 @@ us_address	name	other_address	pair	score	addresses
 0x15A1C0	OnEmitterValuesChanged__FP7EMITTER	0X15A1E8	same	0	ok
 0x15A240	SetEmitterEnabled__FP7EMITTERi	0X15A268	same	0	ok
 0x15A2B0	func_0015A2B0	0X15A2D8	gap	0	ok
+0x15A2C0	WakeSoWater__FP2SOP5WATERfP6VECTORT3ff	0X15A2E8	same	0	ok
 0x15A808	ChooseEmitoPos	0X15A830	same	0	ok
 0x15AD48	ConvertEmitoPosVec__FP5EMITOP6VECTORT1	0X15AD70	same	0	ok
 0x15AE38	CalculateEmitvx__FiP2LMiP6EMITVX	0X15AE60	identical	0	ok
@@ -3061,6 +3063,7 @@ us_address	name	other_address	pair	score	addresses
 0x18F7B0	StaticInitSlotheaps_18f7b0	0X18F738	same	0	ok
 0x18F8E8	func_0018F8E8	0X18F870	same	0	ok
 0x18F908	PostJtLoadSwing	0X18F890	identical	0	ok
+0x18F958	AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX	0X18F8E0	same	0	ok
 0x18FC60	CalculateJtHangAccel__FP2JT	0X18FBE8	same	0	ok
 0x1903B8	PresetJtAccelHang__FP2JT	0X190340	same	0	ok
 0x1904E0	AddJtHangBodyReaction	0X190468	same	0	ok
@@ -3109,6 +3112,7 @@ us_address	name	other_address	pair	score	addresses
 0x197370	StartJmpDirectionAseg	0X1972F8	same	0	ok
 0x1974C8	PmqFirstOxaContact	0X197450	identical	0	ok
 0x197500	UpdateJmpBodyState	0X197488	same	0	ok
+0x197F98	bevy_player_p18_gadget_glide_steer	0X197F20	same	0	ok
 0x1991A0	func_001991A0	0X199128	same	0	ok
 0x199298	func_00199298	0X199220	same	0	ok
 0x199408	FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR	0X199390	same	0	ok
@@ -3130,6 +3134,7 @@ us_address	name	other_address	pair	score	addresses
 0x19B088	GAdjustJtLandingScore	0X19B010	same	0	ok
 0x19B0A8	func_0019B0A8	0X19B030	identical	0	ok
 0x19B110	JtbsChooseJtLanding	0X19B098	same	0	ok
+0x19C300	MeasureJtJumpToTargetAtTime	0X19C288	same	0	ok
 0x19C688	bevy_player_p14_jts8_enter	0X19C610	same	0	ok
 0x19C828	bevy_player_19c828	0X19C7B0	same	0	ok
 0x19C870	func_0019C870	0X19C7F8	identical	0	ok
@@ -3725,6 +3730,7 @@ us_address	name	other_address	pair	score	addresses
 0x1BC2F8	func_001BC2F8	0X1BC560	same	0	ok
 0x1BC530	Obstacle_IposWrap	0X1BC798	identical	0	ok
 0x1BC570	Obstacle_PostLoad	0X1BC7D8	same	0	ok
+0x1BC688	ClsgClipEdgeToObstacle	0X1BC8F0	same	0	ok
 0x1BC9F0	FObstacleContainsPos	0X1BCC58	same	0	ok
 0x1BCAC0	func_001BCAC0	0X1BCD28	same	0	ok
 0x1BCCE0	func_001BCCE0	0X1BCF48	same	0	ok
@@ -4104,6 +4110,7 @@ us_address	name	other_address	pair	score	addresses
 0x1D2610	UpdateVehicleAi	0X1D2880	same	0	ok
 0x1D2DD0	func_001D2DD0	0X1D3040	same	0	ok
 0x1D2E18	func_001D2E18	0X1D3088	same	0	ok
+0x1D3450	func_001D3450	0X1D36C0	same	0	ok
 0x1D3E48	AddVehicleCustomXps	0X1D40B8	same	0	ok
 0x1D3F30	NotifyVehicleXpEnded	0X1D41A0	same	0	ok
 0x1D3FA8	func_001D3FA8	0X1D4218	identical	0	ok
@@ -4146,6 +4153,7 @@ us_address	name	other_address	pair	score	addresses
 0x1D57A8	InitRenderNodeStack	0X1D5A20	gap	0	ok
 0x1D57B8	PushRenderNode	0X1D5A30	identical	0	ok
 0x1D57E0	PopRenderNode	0X1D5A58	identical	0	ok
+0x1D5808	RenderGlobsetTree	0X1D5A80	same	0	ok
 0x1D6310	RemoveAloFromRenderTree	0X1D6588	identical	0	ok
 0x1D6378	AddAloToRenderTree	0X1D65F0	same	0	ok
 0x1D6480	AllocRenderTreeNode	0X1D66F8	same	0	ok
@@ -5452,6 +5460,7 @@ us_address	name	other_address	pair	score	addresses
 0x217058	EmitGlyphDma	0X217878	same	0	ok
 0x217298	func_00217298	0X217AB8	same	0	ok
 0x2174C8	DrawMovieShapeCharacter	0X217CE8	same	2	ok
+0x2177E0	DrawMovieBitmapCharacter	0X218000	same	2	ok
 0x217BA0	PlayRootSpriteLabel	0X2183C0	same	0	ok
 0x217C20	PlayRootSpriteLabelIndex	0X218440	same	0	ok
 0x217CA8	PlaceSpriteInstance	0X2184C8	same	0	ok
@@ -5548,6 +5557,7 @@ us_address	name	other_address	pair	score	addresses
 0x220498	func_00220498	0X220CB8	same	0	ok
 0x220508	func_00220508	0X220D28	same	0	ok
 0x2205A8	CarryThrow_Launch	0X220DC8	same	0	ok
+0x2206C8	CarryThrow_SetState	0X220EE8	same	0	ok
 0x220BE8	func_00220BE8	0X221408	same	0	ok
 0x220D20	InitSharedSlotheaps_3_thunk	0X221540	same	0	ok
 0x220D40	UpdateStepXfWorld__FP4STEP	0X221560	same	0	ok
@@ -5576,6 +5586,7 @@ us_address	name	other_address	pair	score	addresses
 0x221CC0	DeactivateCptn	0X2224E0	same	0	ok
 0x221CE8	UpdateCptnClosestPoint	0X222508	same	0	ok
 0x221DD8	UpdateCptn__FP4CPTNP6CPDEFIP3JOYf	0X2225F8	same	0	ok
+0x2236E8	UpdateCptnSquishCut	0X223F08	same	0	ok
 0x223A10	FtndCptnSquishConstraint	0X224230	same	0	ok
 0x223A70	FindCptnClearEyePosition	0X224290	same	0	ok
 0x223E18	StaticInitSlotheaps_223e18	0X224638	same	0	ok
@@ -5863,6 +5874,7 @@ us_address	name	other_address	pair	score	addresses
 0x2352B0	func_002352B0	0X235AF0	same	0	ok
 0x235388	func_00235388	0X235BC8	same	0	ok
 0x235518	func_00235518	0X235D58	same	0	ok
+0x2355E0	func_002355E0	0X235E20	same	0	ok
 0x235758	func_00235758	0X235F98	same	0	ok
 0x235780	func_00235780	0X235FC0	identical	0	ok
 0x2357B8	func_002357B8	0X235FF8	same	0	ok
@@ -5974,6 +5986,7 @@ us_address	name	other_address	pair	score	addresses
 0x23B238	func_0023B238	0X23BBF8	identical	0	ok
 0x23B290	func_0023B290	0X23BC50	same	0	ok
 0x23B368	func_0023B368	0X23BD28	same	0	ok
+0x23B3A8	func_0023B3A8	0X23BD68	same	0	ok
 0x23B728	func_0023B728	0X23C0E8	same	0	ok
 0x23B7D8	__main__Fv	0X23C198	same	0	ok
 0x23B7F8	__divdi3	0X23C1B8	same	0	ok
@@ -6025,6 +6038,9 @@ us_address	name	other_address	pair	score	addresses
 0x23EA30	copy_reg	0X23F3F0	same	0	ok
 0x23EAB0	next_stack_level	0X23F470	same	0	ok
 0x23EB40	__unwinding_cleanup	0X23F500	gap	0	ok
+0x23EB48	throw_helper	0X23F508	same	0	ok
+0x23EE78	__throw	0X23F838	same	0	ok
+0x23F058	__rethrow	0X23FA18	same	0	ok
 0x23F240	func_0023F240	0X23FC00	identical	0	ok
 0x23F288	func_0023F288	0X23FC48	identical	0	ok
 0x23F2D8	func_0023F2D8	0X23FC98	identical	0	ok
@@ -6090,6 +6106,7 @@ us_address	name	other_address	pair	score	addresses
 0x242D08	scePadInit	0X2436C8	same	0	ok
 0x242E48	func_00242E48	0X243808	same	0	ok
 0x242E90	func_00242E90	0X243850	same	0	ok
+0x242F70	func_00242F70	0X2439B8	same	0	ok
 0x243088	scePadPortOpen	0X243AD0	same	0	ok
 0x243270	func_00243270	0X243CB8	same	0	ok
 0x2432D0	scePadRead	0X243D18	same	0	ok

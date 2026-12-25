@@ -288,6 +288,14 @@ def derive_addresses(address, object_path, names):
         found.setdefault(name, set()).add(value & 0xFFFFFFFF)
     return {name: next(iter(values)) for name, values in found.items() if len(values) == 1}
 
+def unread_rodata_size(object_path):
+    """The size of an object's .rodata, 0 without one (for an object whose code addresses none of it: a C file's `static const` whose value the
+    compiler put into the instructions is written to .rodata all the same)."""
+    with open(object_path, 'rb') as handle:
+        section = ELFFile(handle).get_section_by_name('.rodata')
+        return section['sh_size'] if section is not None else 0
+
+unread_rodata = []  # (address, object path, undefined names) of the functions whose own .rodata no instruction addresses
 candidates = {}
 skipped = {}  # address -> why a matched function never became a candidate (written to skipped.tsv, read by check_unit.py)
 manifest_addresses = set()
@@ -330,7 +338,24 @@ for row in tables.read_tsv(os.path.join('src', 'MANIFEST.tsv')):
         elif not RODATA_START <= rodata_base < RODATA_END:
             skipped[address] = (name, f'rodata base {rodata_base:#x} lies outside the rodata range')
             continue
+    if not found[2] and address not in retargeted and unread_rodata_size(object_path):
+        unread_rodata.append((address, object_path, found[1]))
     candidates[address] = (object_path, found[1], found[2], rodata_base)
+# .rodata that no instruction addresses has no base to derive. Retail's linker laid the objects' .rodata in the order of their code, so it starts
+# where the .rodata of the nearest function before it ends, rounded up to the section's alignment; it is linked there when retail's bytes are the
+# object's, and otherwise it stays out of the image and counts for nothing.
+for address, object_path, names in sorted(unread_rodata):
+    object_path, size = trim_rodata(object_path)
+    before = [candidates[other][3] + candidates[other][2] for other in candidates if other < address and candidates[other][3] is not None]
+    if not before:
+        continue
+    with open(object_path, 'rb') as handle:
+        section = ELFFile(handle).get_section_by_name('.rodata')
+        alignment, content = max(section['sh_addralign'], 1), section.data()[:size]
+    base = (max(before) + alignment - 1) // alignment * alignment
+    if any(content) and content == retail[FILE_OFFSET_OF_TEXT + base - TEXT_START:FILE_OFFSET_OF_TEXT + base - TEXT_START + size]:
+        candidates[address] = (object_path, names, size, base)
+        print(f'{by_address[address]["name"]}: its unread .rodata is linked at {base:#X}', flush=True)
 # two functions can share a string (the later one's literal is the tail of the earlier one's): their rodata holes overlap, so the later
 # object links like a string-only one whose rodata stays out of the image and whose literal addresses are the retail ones
 holes_taken = []
@@ -605,8 +630,8 @@ def build(swapped, active, raw_pieces):
                        for symbol in elf.get_section_by_name('.symtab').iter_symbols() if symbol.name in names]
         zero_credited += zero_objects.zero_ranges(symbols, lambda address, size: retail[FILE_OFFSET_OF_TEXT + address - TEXT_START:FILE_OFFSET_OF_TEXT + address - TEXT_START + size],
                                                   RODATA_START, RODATA_END)
-    with open(os.path.join(BUILD, 'proved_rodata.json'), 'w') as handle:  # item ranges of the active retargeted whole files, proved equal to retail: make_objdiff.py counts them as matched data
-        json.dump(sorted({tuple(item) for item in (item for start in active & retargeted_wholes for item in retarget_proved.get(start, []))} | set(zero_credited)), handle)
+    with open(os.path.join(BUILD, 'proved_rodata.json'), 'w') as handle:  # item ranges of the active retargeted whole files and swapped retargeted functions, proved equal to retail: make_objdiff.py counts them as matched data
+        json.dump(sorted({tuple(item) for item in (item for start in (active & retargeted_wholes) | (swapped & retargeted) for item in retarget_proved.get(start, []))} | set(zero_credited)), handle)
     with open(os.path.join(BUILD, 'sections.json'), 'w') as handle:  # the sizes of the `.ro_` and `.dd_` sections: make_objdiff.py reads their bytes from image.bin
         json.dump({name: size for name, size in sizes.items() if name.startswith(('.ro_', '.dd_'))}, handle)
     print(f'build: runs {t_runs:.1f}s, pieces {t_pieces:.1f}s, ld {t_ld:.1f}s ({len(jobs)} chunks)', flush=True)

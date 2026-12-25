@@ -9,9 +9,7 @@ address	name	size	kind
 0X119308	BuildPlane	136	vu
 0X119390	InitPlaneFromNormalPos	48	vu
 0X1193D8	TransformPlane	176	vu
-0X11B340	InvertMatrix3	144	vu
 0X11B3D0	NormalizeRotateMatrix3__FP7MATRIX3	160	vu
-0X11B480	LoadRotateMatrixSinCos	128	vu
 0X11B570	LoadRotateMatrix	184	vu
 0X11B628	LoadRotateMatrixEuler__FP6VECTORP7MATRIX3	248	mmi
 0X11B720	LoadRotateMatrixPanTilt	192	vu
@@ -26,7 +24,6 @@ address	name	size	kind
 0X11C1A8	__ml__FRC7MATRIX4G10VU_VECTOR4	48	vu
 0X11C210	LoadMatrixFromPosRotScale	120	vu
 0X11C288	func_0011C288	104	vu
-0X11C318	InvertMatrix4Affine	184	vu
 0X11C950	SmoothMatrix	352	vu
 0X11CAB0	GMaxAxisScale	160	vu
 0X11E1A0	SetVectorCylind__FP6VECTORfff	104	mmi
@@ -654,7 +651,7 @@ address	name	size	kind
 0X23A920	func_0023A920	168	gp
 0X23ADA8	func_0023ADA8	120	gp
 0X23B028	func_0023B028	328	system
-0X23B3A8	func_0023B3A8	536	system
+0X23B3A8	func_0023B3A8	504	system
 0X2403D8	sceGsSyncPath	136	vu
 0X241078	sceGsSetDefDrawEnv	488	system
 0X241260	sceGsSetDefClear	264	system
