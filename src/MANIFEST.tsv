@@ -2238,6 +2238,7 @@ address	name	size	file	whole_file	symbol	layer
 0X15A1C0	OnEmitterValuesChanged__FP7EMITTER	128	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	OnEmitterValuesChanged__FP7EMITTER	engine
 0X15A240	SetEmitterEnabled__FP7EMITTERi	112	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	SetEmitterEnabled__FP7EMITTERi	engine
 0X15A2B0	func_0015A2B0	16	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	func_0015A2B0	engine
+0X15A2C0	WakeSoWater__FP2SOP5WATERfP6VECTORT3ff	1348	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	WakeSoWater__FP2SOP5WATERfP6VECTORT3ff	engine
 0X15A808	ChooseEmitoPos	1340	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ChooseEmitoPos	engine
 0X15AD48	ConvertEmitoPosVec__FP5EMITOP6VECTORT1	240	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	ConvertEmitoPosVec__FP5EMITOP6VECTORT1	engine
 0X15AE38	CalculateEmitvx__FiP2LMiP6EMITVX	208	dzg-emitter/InitEmitb_file.cpp	dzg-emitter/InitEmitb_file.cpp	CalculateEmitvx	engine

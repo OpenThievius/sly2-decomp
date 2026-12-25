@@ -109,6 +109,7 @@ Still open: 11 matched sources use `volatile` on ordinary data (`record.py` flag
 | **A placeholder test that always fails, keeping a condition retail computes** (`RegisterInWindow`, a `static inline` returning 0, in `throw_helper`) | Theo, 2026-12-25. sly1-decomp matches the identical routine this way (`source:sly1-decomp`, src/sdk/throw.c). Ruled for this function only: a block behind a local that is always zero stays banned. | 2026-12-25 | `23EB48` |
 | **The TLB Wired write** (`WriteWiredRegister`, `mtc0 %z0, $6; sync.p` in `include/ps2inline.h`), with the steered `$25` register variable of its one user | Theo, 2026-12-25, reversing the refusal of the pin. sly1-decomp matches the same routine so (`source:sly1-decomp SetUpTlbEntries`). | 2026-12-25 | `23B3A8` |
 | **The thread register context helpers** (`StoreZeroQuadword`, `WidenSavedWord`, `StoreWidenedWord` in `include/ps2inline.h`: fixed short sequences, scratch `$t0`) | Theo, 2026-12-25. One user each; `sq $0` has no C form on these compilers. | 2026-12-25 | `2355E0` |
+| **`LM` as two floats or `gMin`/`gMax`** (an anonymous union in `include/lm.h`) for `WakeSoWater`'s brace initialisers | Theo, 2026-12-25. No code reads it as an array; g++ marks the union with a CLOBBER that keeps retail's store order. The same member written at `EMITV` 0x40 was refused earlier that day. | 2026-12-25 | `15A2C0` |
 
 ## Frames (Theo, 2026-12-11)
 

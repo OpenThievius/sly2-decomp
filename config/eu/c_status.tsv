@@ -2238,6 +2238,7 @@ us_address	name	other_address	pair	score	addresses
 0x15A1C0	OnEmitterValuesChanged__FP7EMITTER	0X15A1E8	same	0	ok
 0x15A240	SetEmitterEnabled__FP7EMITTERi	0X15A268	same	0	ok
 0x15A2B0	func_0015A2B0	0X15A2D8	gap	0	ok
+0x15A2C0	WakeSoWater__FP2SOP5WATERfP6VECTORT3ff	0X15A2E8	same	0	ok
 0x15A808	ChooseEmitoPos	0X15A830	same	0	ok
 0x15AD48	ConvertEmitoPosVec__FP5EMITOP6VECTORT1	0X15AD70	same	0	ok
 0x15AE38	CalculateEmitvx__FiP2LMiP6EMITVX	0X15AE60	identical	0	ok

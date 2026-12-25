@@ -187,12 +187,12 @@ void EmitTargetSparkles(SW *psw, JT *pjt, int ctgt, TGT *atgt)
             scale.q = VectorFromFloat(GRandInLm((LM *)pemitv));
             *(QW *)&v = VectorScaleX(*(QW *)&normal, scale.q);
             float tNow = g_2dded0[0];
-            float tCreated = tNow - GRandInLm(&pemitv->fields.birth);
+            float tCreated = tNow - GRandInLm(&pemitv->birth);
             atCreated[cblip] = tCreated;
-            atDestroy[cblip] = tCreated + pemitv->fields.duration;
-            if (pemitv->fields.skip.gMin != pemitv->fields.skip.gMax) {
+            atDestroy[cblip] = tCreated + pemitv->duration;
+            if (pemitv->skip.gMin != pemitv->skip.gMax) {
                 QW posStart = *(QW *)&pos;
-                scale.q = VectorFromFloat(GRandInLm(&pemitv->fields.skip));
+                scale.q = VectorFromFloat(GRandInLm(&pemitv->skip));
                 *(QW *)&pos = ScaleAddX(posStart, *(QW *)&v, scale.q);
             }
             apos[cblip] = pos;

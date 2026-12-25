@@ -208,6 +208,7 @@ address	symbol	base	class	arguments	unique
 0X15A170	FPausedEmitter__FP7EMITTER	FPausedEmitter		P7EMITTER	1
 0X15A1C0	OnEmitterValuesChanged__FP7EMITTER	OnEmitterValuesChanged		P7EMITTER	1
 0X15A240	SetEmitterEnabled__FP7EMITTERi	SetEmitterEnabled		P7EMITTERi	1
+0X15A2C0	WakeSoWater__FP2SOP5WATERfP6VECTORT3ff	WakeSoWater		P2SOP5WATERfP6VECTORT3ff	1
 0X15AD48	ConvertEmitoPosVec__FP5EMITOP6VECTORT1	ConvertEmitoPosVec		P5EMITOP6VECTORT1	1
 0X15AE38	CalculateEmitvx__FiP2LMiP6EMITVX	CalculateEmitvx		iP2LMiP6EMITVX	1
 0X15AF08	ChooseEmitVelocity__FP6EMITVXffP2LMP6VECTORiT4	ChooseEmitVelocity		P6EMITVXffP2LMP6VECTORiT4	1

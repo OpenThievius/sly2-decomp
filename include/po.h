@@ -33,7 +33,7 @@ struct PO : SO {
     u8 unknown_0x158[0x4];
     /* 0x15C */ struct MAGNET magnet;   /* the collector record CpmagnetFindSwCollectors hands out the address of (FCheckDprizeMagnet reads a radius and geoms from it) */
     /* 0x16C */ struct TN *ptn;        /* reader: OnPoActive, func_001C4130 (both PO methods/certain) */
-    u8 unknown_0x170[0x4];
+    /* 0x170 */ f32 tRipple;         /* WakeSoWater: the time of the last ripple */
     /* 0x174 */ struct AMB *pamb;      /* reader: HandlePoMessage (PO slot 5) stops it on message 5 and clears the reference */
     u8 unknown_0x178[0x8];
 };

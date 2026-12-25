@@ -73,15 +73,15 @@ extern "C" void SetBlipgEmitb__FP5BLIPGP5EMITB(BLIPG *pblipg, EMITB *pemitb)
         if (pemitb->params.gMin != 0.0f)
             pblipg->clqFrame.g1 = pblipg->cqwTexture / pemitb->params.gMin;
         else
-            pblipg->clqFrame.g1 = pblipg->cqwTexture / pemitb->emitv.fields.duration;
+            pblipg->clqFrame.g1 = pblipg->cqwTexture / pemitb->emitv.duration;
     }
-    PrescaleClq__FP3CLQffT0(&pemitb->emitv.fields.clqRate, 1.0f / pemitb->emitv.fields.duration, 0.0f, &pblipg->clqRate);
-    PrescaleClq__FP3CLQffT0(&pemitb->params.clqSize, 1.0f / pemitb->emitv.fields.duration, 0.0f, &pblipg->clqSize);
+    PrescaleClq__FP3CLQffT0(&pemitb->emitv.clqRate, 1.0f / pemitb->emitv.duration, 0.0f, &pblipg->clqRate);
+    PrescaleClq__FP3CLQffT0(&pemitb->params.clqSize, 1.0f / pemitb->emitv.duration, 0.0f, &pblipg->clqSize);
     if (pblipg->clqSize.g1 == 0.0f && pblipg->clqSize.g2 == 0.0f) {
         pblipg->radiusBase = __builtin_fabsf(pblipg->clqSize.g0);
     } else {
         float ag[3];
-        float dt = pemitb->emitv.fields.duration;
+        float dt = pemitb->emitv.duration;
         ag[0] = pblipg->clqSize.g0;
         ag[1] = 0.0f;
         ag[2] = GEvaluateClq(&pblipg->clqSize, dt);
@@ -92,12 +92,12 @@ extern "C" void SetBlipgEmitb__FP5BLIPGP5EMITB(BLIPG *pblipg, EMITB *pemitb)
         }
         pblipg->radiusBase = GMaxAbs(ag);
     }
-    SetClq(&pblipg->clqLife, 0.0f, 1.0f / pemitb->emitv.fields.duration, 0.0f);
+    SetClq(&pblipg->clqLife, 0.0f, 1.0f / pemitb->emitv.duration, 0.0f);
     int fStatic = 0;
     pblipg->mode = pemitb->params.blipmk;
     if (pblipg->mode == 0) {
-        if (FVectorsNear(g_2a2dd0, pemitb->emitv.fields.direction, 0.0001f) && pemitb->emitv.fields.field_0x08 == 0.0f
-            && pemitb->emitv.fields.field_0x30 == 0.0f)
+        if (FVectorsNear(g_2a2dd0, pemitb->emitv.direction, 0.0001f) && pemitb->emitv.field_0x08 == 0.0f
+            && pemitb->emitv.field_0x30 == 0.0f)
             fStatic = 1;
     }
     if (fStatic)

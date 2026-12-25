@@ -2291,7 +2291,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x15A1C0	OnEmitterValuesChanged__FP7EMITTER	128	matched	dzg-emitter/InitEmitb_file.cpp	0				same	engine
 0x15A240	SetEmitterEnabled__FP7EMITTERi	112	matched	dzg-emitter/InitEmitb_file.cpp	0				same	engine
 0x15A2B0	func_0015A2B0	16	matched	dzg-emitter/InitEmitb_file.cpp	0				gap	engine
-0x15A2C0	WakeSoWater__FP2SOP5WATERfP6VECTORT3ff	1352	wall	emitter_1591b0/WakeSoWater__FP2SOP5WATERfP6VECTORT3ff.cpp	11		vu	soft/helper		engine
+0x15A2C0	WakeSoWater__FP2SOP5WATERfP6VECTORT3ff	1348	matched	dzg-emitter/InitEmitb_file.cpp	0		vu		same	engine
 0x15A808	ChooseEmitoPos	1340	matched	dzg-emitter/InitEmitb_file.cpp	0		vu		same	engine
 0x15AD48	ConvertEmitoPosVec__FP5EMITOP6VECTORT1	240	matched	dzg-emitter/InitEmitb_file.cpp	0		vu		same	engine
 0x15AE38	CalculateEmitvx__FiP2LMiP6EMITVX	208	matched	dzg-emitter/InitEmitb_file.cpp	0				identical	engine
