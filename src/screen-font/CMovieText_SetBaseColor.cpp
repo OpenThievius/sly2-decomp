@@ -1,14 +1,18 @@
 #include "types.h"
 #include "rgba.h"
 extern "C" {
-struct MOVIETEXT_215D00 { u8 unknown_0x0[0x14]; struct RGBA colorShadow; struct RGBA base; };
+struct CMOVIETEXT {
+    u8 unknown_0x0[0x14];
+    RGBA color;
+    RGBA baseColor;
+};
+
 void CMovieText_UpdateFont(void *);
 
-void CMovieText_SetBaseColor(void *pThis, const void *pColor)
+void CMovieText_SetBaseColor(CMOVIETEXT *text, const RGBA *color)
 {
-    struct MOVIETEXT_215D00 *pText = (struct MOVIETEXT_215D00 *)pThis;
-    pText->base = *(const struct RGBA *)pColor;
-    pText->colorShadow = pText->base;
-    CMovieText_UpdateFont(pThis);
+    text->baseColor = *color;
+    text->color = text->baseColor;
+    CMovieText_UpdateFont(text);
 }
 }

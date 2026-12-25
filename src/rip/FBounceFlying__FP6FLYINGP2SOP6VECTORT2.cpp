@@ -1,23 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-struct VECTOR;
-struct ALO; struct RIP;
-struct SO;
-struct BOUNCEHIT { char *pso; char *basic; };
-struct FLYING { u8 unknown_0x0[0xF0]; ALO *alo; };
-extern "C" int FIsBasicDerivedFrom(void *basic, int cid);
-extern "C" void RemoveRip(RIP *rip);
-extern "C" void *CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK(RIP *, ALO *, SO *, QW, QW);
-extern int D_002C1F70[];
+#include "rip.h"
 
-int FBounceFlying__FP6FLYINGP2SOP6VECTORT2(FLYING *flying, BOUNCEHIT *so, QW pos, QW normal)
+#define CLASS_ID_LIQUID_VOLUME 0x59
+
+/* the words of the shape hit that are read here (GEOM, geom.h): the transform it follows and the object it belongs to */
+struct BOUNCEHIT { char *transform; char *owner; };
+
+/* a FLYING RIP keeps the object its hit mark shows after the RIP (PostFlyingEmit) */
+struct FLYING : RIP {
+    ALO *hitMarkObject;
+};
+
+extern "C" int FIsBasicDerivedFrom(void *object, int classId);
+extern "C" void RemoveRip(RIP *effect);
+extern "C" void *CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK(RIP *, ALO *, SO *, QW, QW);
+extern int D_002C1F70[]; /* the classes a projectile passes through */
+
+/* A projectile that hits something leaves a hit mark on it (not on a liquid volume) and is removed. */
+int FBounceFlying__FP6FLYINGP2SOP6VECTORT2(FLYING *effect, BOUNCEHIT *shape, QW pos, QW normal)
 {
     for (unsigned index = 0; index < 1; index++) {
-        if (FIsBasicDerivedFrom(so->basic, D_002C1F70[index]))
+        if (FIsBasicDerivedFrom(shape->owner, D_002C1F70[index]))
             return 0;
     }
-    if (!FIsBasicDerivedFrom(so->basic, 0x59))
-        CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK((RIP *)flying, flying->alo, (SO *)so->pso, pos, normal);
-    RemoveRip((RIP *)flying);
+    if (!FIsBasicDerivedFrom(shape->owner, CLASS_ID_LIQUID_VOLUME))
+        CreateStuck__FP3RIPP3ALOP2SOP6VECTORT3PP5STUCK(effect, effect->hitMarkObject, (SO *)shape->transform, pos, normal);
+    RemoveRip(effect);
     return 1;
 }

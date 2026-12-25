@@ -1,25 +1,28 @@
 #include "sly2.h"
 #include "cref.h"
+#include "timedcall.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
 struct CFrame;
-struct CPAIR { int unknown_0x0[2]; CRef ref; };
-extern "C" { extern QW g_2a2dd0; }
+extern "C" QW g_2a2dd0; /* the zero vector */
+
 static inline float DistanceBetween(QW first, QW second)
 {
     return LaneXMoved(SqrtX(SquaredLength(VectorSub(first, second))));
 }
-extern "C" CRef RefOpVectorDistance(int carg, CRef *aref, CFrame *pframe)
+
+// Script built-in: the distance between two points; with one point (arguments[1] an empty list), its distance from the origin.
+extern "C" CRef RefOpVectorDistance(int count, CRef *arguments, CFrame *frame)
 {
-    CRef refDistance;
-    refDistance.m_tagk = (TAGK)-1;
-    if (aref[1].m_tagk == 0) {
-        QW first = *(QW *)aref[0].m_tag.m_pvector;
-        refDistance.SetF32(DistanceBetween(first, g_2a2dd0));
+    CRef result;
+    result.m_tagk = TAGK_Nil;
+    if (arguments[1].m_tagk == 0) {
+        QW first = *(QW *)arguments[0].m_tag.m_pvector;
+        result.SetF32(DistanceBetween(first, g_2a2dd0));
     } else {
-        CPAIR *ppair = (CPAIR *)aref[1].m_tag.m_ppair;
-        QW first = *(QW *)aref[0].m_tag.m_pvector;
-        refDistance.SetF32(DistanceBetween(first, *(QW *)ppair->ref.m_tag.m_pvector));
+        CPair *second = arguments[1].m_tag.m_ppair;
+        QW first = *(QW *)arguments[0].m_tag.m_pvector;
+        result.SetF32(DistanceBetween(first, *(QW *)second->ref.m_tag.m_pvector));
     }
-    return refDistance;
+    return result;
 }

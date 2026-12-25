@@ -1,115 +1,124 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "tft.h"
+#define INTEGER_TEXT_SIZE 0x50
+#define INTEGER_DIGITS_SIZE 0x40
+
 struct OSTRM {
-    int CbWrite(void *pv, int cb);
+    int CbWrite(void *bytes, int byteCount);
 };
 struct UL {
     u64 ul;
 };
 extern "C" {
-int FNegTftUl__FP3TFTP2UL(TFT *ptft, UL *pul);
-int UnRadixFromChConversion__Fc(unsigned char ch);
-int CchAchFromUl__FPciUlUi(char *pch, int cch, u64 ul, unsigned radix);
-void UpperizePchz__FPc(char *pchz);
+int FNegTftUl__FP3TFTP2UL(TFT *format, UL *argument);
+int UnRadixFromChConversion__Fc(unsigned char conversion);
+int CchAchFromUl__FPciUlUi(char *buffer, int size, u64 value, unsigned radix);
+void UpperizePchz__FPc(char *text);
 int strlen(const char *);
-extern unsigned short RO_002A9460, RO_002A9468, RO_002A9470, RO_002A9480;
-extern char RO_002A9478[], RO_002A9488[];
+extern unsigned short RO_002A9460; // "-"
+extern unsigned short RO_002A9468; // "+"
+extern unsigned short RO_002A9470; // " "
+extern unsigned short RO_002A9480; // "0"
+extern char RO_002A9478[]; // "0b"
+extern char RO_002A9488[]; // "0x"
 }
-void WriteTftUl__FP3TFTP5OSTRMUl(TFT *ptft, OSTRM *postrm, u64 ulValue)
-{
-    char ach[0x50];
-    char achPrefix[0x10];
-    char achPad[0x10];
-    UL ul;
-    int cchTotal;
-    int cchLead;
-    int cchTrail;
-    int cchZero;
-    int cchPrefix;
-    int cchDigits;
-    int n;
 
-    ul.ul = ulValue;
-    if (ptft->fPrec != 0 || ptft->cchPrec != 0)
-        ptft->fZero = 0;
-    if (ptft->fPrec != 0 && ul.ul == 0) {
-        cchPrefix = 0;
-        cchZero = 0;
-        cchDigits = 0;
+// Writes an integer conversion: the padding, the sign or radix prefix, the zero padding and the digits.
+void WriteTftUl__FP3TFTP5OSTRMUl(TFT *format, OSTRM *stream, u64 value)
+{
+    char digits[INTEGER_TEXT_SIZE];
+    char prefix[0x10];
+    char padText[0x10];
+    UL argument;
+    int length;
+    int leftPadding;
+    int rightPadding;
+    int zeroPadding;
+    int prefixLength;
+    int digitCount;
+    int repeat;
+
+    argument.ul = value;
+    if (format->fPrec != 0 || format->cchPrec != 0)
+        format->fZero = 0;
+    if (format->fPrec != 0 && argument.ul == 0) {
+        prefixLength = 0;
+        zeroPadding = 0;
+        digitCount = 0;
     } else {
-        int fNeg = FNegTftUl__FP3TFTP2UL(ptft, &ul);
-        cchZero = ptft->cchPrec;
-        achPrefix[0] = 0;
-        switch (ptft->chType) {
+        int negative = FNegTftUl__FP3TFTP2UL(format, &argument);
+        zeroPadding = format->cchPrec;
+        prefix[0] = 0;
+        switch (format->chType) {
         case 'd':
         case 'i':
-            if (fNeg)
-                *(unsigned short *)achPrefix = RO_002A9460;
-            else if (ptft->fPlus)
-                *(unsigned short *)achPrefix = RO_002A9468;
-            else if (ptft->fSpace)
-                *(unsigned short *)achPrefix = RO_002A9470;
-            cchZero -= strlen(achPrefix);
+            if (negative)
+                *(unsigned short *)prefix = RO_002A9460;
+            else if (format->fPlus)
+                *(unsigned short *)prefix = RO_002A9468;
+            else if (format->fSpace)
+                *(unsigned short *)prefix = RO_002A9470;
+            zeroPadding -= strlen(prefix);
             break;
         case 'b':
-            if (ptft->fAlt) {
-                *(unsigned short *)achPrefix = *(unsigned short *)RO_002A9478;
-                achPrefix[2] = RO_002A9478[2];
+            if (format->fAlt) {
+                *(unsigned short *)prefix = *(unsigned short *)RO_002A9478;
+                prefix[2] = RO_002A9478[2];
             }
             break;
         case 'o':
-            if (ptft->fAlt)
-                *(unsigned short *)achPrefix = RO_002A9480;
+            if (format->fAlt)
+                *(unsigned short *)prefix = RO_002A9480;
             break;
         case 'x':
-            if (ptft->fAlt) {
-                *(unsigned short *)achPrefix = *(unsigned short *)RO_002A9488;
-                achPrefix[2] = RO_002A9488[2];
+            if (format->fAlt) {
+                *(unsigned short *)prefix = *(unsigned short *)RO_002A9488;
+                prefix[2] = RO_002A9488[2];
             }
             break;
         }
-        cchPrefix = strlen(achPrefix);
-        cchDigits = CchAchFromUl__FPciUlUi(ach, 0x40, ul.ul, UnRadixFromChConversion__Fc(ptft->chType));
-        cchZero -= cchDigits;
-        cchZero = cchZero >= 0 ? cchZero : 0;
+        prefixLength = strlen(prefix);
+        digitCount = CchAchFromUl__FPciUlUi(digits, INTEGER_DIGITS_SIZE, argument.ul, UnRadixFromChConversion__Fc(format->chType));
+        zeroPadding -= digitCount;
+        zeroPadding = zeroPadding >= 0 ? zeroPadding : 0;
     }
-    ach[cchDigits] = 0;
-    if (ptft->fUpper) {
-        UpperizePchz__FPc(achPrefix);
-        UpperizePchz__FPc(ach);
+    digits[digitCount] = 0;
+    if (format->fUpper) {
+        UpperizePchz__FPc(prefix);
+        UpperizePchz__FPc(digits);
     }
-    cchTotal = cchPrefix + cchZero + cchDigits;
-    cchLead = 0;
-    cchTrail = 0;
-    if (cchTotal < ptft->cchWidth) {
-        int cchPad = ptft->cchWidth - cchTotal;
-        if (ptft->fLeft)
-            cchTrail = cchPad;
-        else if (ptft->fZero == 0)
-            cchLead = cchPad;
-        else if (cchDigits != 0)
-            cchZero += cchPad;
+    length = prefixLength + zeroPadding + digitCount;
+    leftPadding = 0;
+    rightPadding = 0;
+    if (length < format->cchWidth) {
+        int padding = format->cchWidth - length;
+        if (format->fLeft)
+            rightPadding = padding;
+        else if (format->fZero == 0)
+            leftPadding = padding;
+        else if (digitCount != 0)
+            zeroPadding += padding;
         else
-            cchLead = cchPad;
+            leftPadding = padding;
     }
-    achPad[0] = ' ';
-    n = cchLead;
-    while (n-- > 0) {
-        if (postrm->CbWrite(achPad, 1) != 1)
+    padText[0] = ' ';
+    repeat = leftPadding;
+    while (repeat-- > 0) {
+        if (stream->CbWrite(padText, 1) != 1)
             break;
     }
-    postrm->CbWrite(achPrefix, cchPrefix);
-    achPad[0] = '0';
-    n = cchZero;
-    while (n-- > 0) {
-        if (postrm->CbWrite(achPad, 1) != 1)
+    stream->CbWrite(prefix, prefixLength);
+    padText[0] = '0';
+    repeat = zeroPadding;
+    while (repeat-- > 0) {
+        if (stream->CbWrite(padText, 1) != 1)
             break;
     }
-    postrm->CbWrite(ach, cchDigits);
-    achPad[0] = ' ';
-    n = cchTrail;
-    while (n-- > 0) {
-        if (postrm->CbWrite(achPad, 1) != 1)
+    stream->CbWrite(digits, digitCount);
+    padText[0] = ' ';
+    repeat = rightPadding;
+    while (repeat-- > 0) {
+        if (stream->CbWrite(padText, 1) != 1)
             break;
     }
 }

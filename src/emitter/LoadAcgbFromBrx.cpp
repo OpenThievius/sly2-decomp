@@ -1,28 +1,46 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "alloc.h"
+
+#define SECONDS_PER_FRAME 0.016666668f
+
+/* a key of an animation channel: its time, value and the two floats that shape the curve there */
+struct CHANNELKEY {
+    float time;
+    float value;
+    float firstShape;
+    float secondShape;
+};
+
+/* an animation channel that follows keys */
+struct KEYCHANNEL {
+    /* 0x0 */ int field_0x0;
+    /* 0x4 */ int keyCount;
+    /* 0x8 */ CHANNELKEY *keys;
+};
+
 extern "C" {
-struct KGB_k02 { float t; float g; float a; float b; };
-struct ACGB_k02 { int unk0; int ckgb; KGB_k02 *akgb; };
-struct ALLOCREQ_k02 { int cb; int cbAlign; };
-extern unsigned short ReadBufferedU16(void *);
-extern float ReadBufferedFloat(void *);
-extern void *PvAllocSwClearImpl__Fi(void *);
+unsigned short ReadBufferedU16(void *stream);
+float ReadBufferedFloat(void *stream);
+void *PvAllocSwClearImpl__Fi(void *request);
 }
-extern "C" void LoadAcgbFromBrx(ACGB_k02 *pacgb, void *pbis)
+
+/* Reads the channel's keys from the level file; their times are stored in frames. */
+extern "C" void LoadAcgbFromBrx(KEYCHANNEL *channel, void *stream)
 {
-    int ikgb = 0;
-    int ckgb = ReadBufferedU16(pbis);
-    ALLOCREQ_k02 allocreq;
-    allocreq.cb = ckgb << 4;
-    allocreq.cbAlign = 0x10;
-    pacgb->ckgb = ckgb;
-    pacgb->akgb = (KGB_k02 *)PvAllocSwClearImpl__Fi(&allocreq);
-    while (ikgb < pacgb->ckgb) {
-        KGB_k02 *pkgb = &pacgb->akgb[ikgb];
-        ikgb++;
-        int frame = ReadBufferedU16(pbis);
-        pkgb->t = (float)frame * 0.016666668f;
-        pkgb->g = ReadBufferedFloat(pbis);
-        pkgb->a = ReadBufferedFloat(pbis);
-        pkgb->b = ReadBufferedFloat(pbis);
+    int index = 0;
+    int keyCount = ReadBufferedU16(stream);
+    ALLOCREQ request;
+    request.cb = keyCount * sizeof(CHANNELKEY);
+    request.cbAlign = 0x10;
+    channel->keyCount = keyCount;
+    channel->keys = (CHANNELKEY *)PvAllocSwClearImpl__Fi(&request);
+    while (index < channel->keyCount) {
+        CHANNELKEY *key = &channel->keys[index];
+        index++;
+        int frame = ReadBufferedU16(stream);
+        key->time = (float)frame * SECONDS_PER_FRAME;
+        key->value = ReadBufferedFloat(stream);
+        key->firstShape = ReadBufferedFloat(stream);
+        key->secondShape = ReadBufferedFloat(stream);
     }
 }

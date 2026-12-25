@@ -1,9 +1,11 @@
 #include "sly2.h"
 #include "cref.h"
-CRef *RefOpPrintSidebag(CRef *prefReturn)
+
+// Script built-in: does nothing. No value.
+CRef *RefOpPrintSidebag(CRef *result)
 {
-    CRef refUnused;
-    refUnused.m_tagk = TAGK_Nil;
-    prefReturn->SetTag(TAGK_Void);
-    return prefReturn;
+    CRef unused;
+    unused.m_tagk = TAGK_Nil;
+    result->SetTag(TAGK_Void);
+    return result;
 }

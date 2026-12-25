@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
-extern "C" CRef *CRef_ConstructProc(CRef *pref, int *pshared)
+#include "splicenodes.h"
+
+// Makes a new value that holds a procedure and counts the reference.
+extern "C" CRef *CRef_ConstructProc(CRef *self, CProc *procedure)
 {
-    pref->m_tag.m_pproc = (CProc *)pshared;
-    pref->m_tagk = TAGK_Proc;
-    (*pshared)++;
-    return pref;
+    self->m_tag.m_pproc = procedure;
+    self->m_tagk = TAGK_Proc;
+    procedure->node.cref++;
+    return self;
 }

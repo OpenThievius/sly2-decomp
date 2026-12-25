@@ -1,11 +1,12 @@
 #include "cref.h"
-struct CProc { int cref; }; /* the reference count first, as Splice's other heap values */
-extern "C" void CRef_Destruct(CRef *);
+#include "splicenodes.h"
 
-CRef *CRef_SetProc(CRef *pref, CProc *pproc) {
-    pproc->cref += 1;
-    CRef_Destruct(pref);
-    pref->m_tag.m_pproc = pproc;
-    pref->m_tagk = TAGK_Proc;
-    return pref;
+// Makes the value a procedure, counts the reference and drops what the value held.
+CRef *CRef_SetProc(CRef *self, CProc *procedure)
+{
+    procedure->node.cref += 1;
+    self->Decref();
+    self->m_tag.m_pproc = procedure;
+    self->m_tagk = TAGK_Proc;
+    return self;
 }

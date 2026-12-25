@@ -9,6 +9,8 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
+#define CLOSE_ENOUGH 0.0001f /* a turn or a distance not worth smoothing */
+
 extern "C" {
 void UpdateCplcy(CPATTACH *);
 MATRIX3Q MatMulMatTransMat(MATRIX3Q *, MATRIX3Q *);
@@ -18,8 +20,8 @@ float GSmooth__FfffP3SMPPf(float g, float gTarget, float dt, SMP *psmp, float *p
 void SetCmPosMat(CM *, MATRIX4 *);
 void SetCmFov(CM *, float);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
-extern SMP D_002BDAB0;
-extern SMP D_002BDAC0;
+extern SMP D_002BDAB0; /* how the turn closes in */
+extern SMP D_002BDAC0; /* how the distance closes in */
 }
 
 /* the rows of matrix each rotated by the three rows of basis */
@@ -36,37 +38,37 @@ static inline MATRIX3Q MulBasis(const MATRIX3Q &matrix, const MATRIX3Q &basis) r
 
 /* The tank's camera: at the transform of the object it is attached to; while the tank asks for it and there was no cut, the camera's
    rotation and position each close in on that transform. */
-extern "C" void UpdateCpattach(CPATTACH *pcpattach)
+extern "C" void UpdateCpattach(CPATTACH *policy)
 {
-    UpdateCplcy(pcpattach);
-    TANK *ptank = (TANK *)pcpattach->active; /* CPLCY::active holds the object ActivateCplcy was given */
-    MATRIX4 mat = *ptank->field_0x1D0->PmatWorld();
-    if (B_002DDF40.fCut == 0 && ptank->field_0x1D4 != 0) {
-        MATRIX3Q matDelta;
-        MATRIX3Q matNew;
+    UpdateCplcy(policy);
+    TANK *tank = (TANK *)policy->active; /* CPLCY::active holds the object ActivateCplcy was given */
+    MATRIX4 mat = *tank->field_0x1D0->PmatWorld();
+    if (B_002DDF40.fCut == 0 && tank->field_0x1D4 != 0) {
+        MATRIX3Q turnToTarget;
+        MATRIX3Q rotationNew;
         VECTOR axis;
-        float rad;
-        matDelta = MatMulMatTransMat((MATRIX3Q *)&mat, (MATRIX3Q *)&B_002DDF40.mat);
-        DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matDelta, &rad, &axis);
-        if (rad < 0.0001f) {
-            matNew = *(MATRIX3Q *)&mat;
+        float angle;
+        turnToTarget = MatMulMatTransMat((MATRIX3Q *)&mat, (MATRIX3Q *)&B_002DDF40.mat);
+        DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&turnToTarget, &angle, &axis);
+        if (angle < CLOSE_ENOUGH) {
+            rotationNew = *(MATRIX3Q *)&mat;
         } else {
-            float radSmoothed = GSmooth__FfffP3SMPPf(rad, 0.0f, g_2dded0.dt, &D_002BDAB0, 0);
-            matNew = MulBasis(*(MATRIX3Q *)&mat, LoadRotateMatrixRad(*(QW *)&axis, radSmoothed));
+            float angleSmoothed = GSmooth__FfffP3SMPPf(angle, 0.0f, g_2dded0.dt, &D_002BDAB0, 0);
+            rotationNew = MulBasis(*(MATRIX3Q *)&mat, LoadRotateMatrixRad(*(QW *)&axis, angleSmoothed));
         }
 
         QW pos = mat.row[3];
-        QW dpos = VectorSub(B_002DDF40.mat.row[3], pos);
-        float distance = LaneX(SqrtX(DotProduct(dpos, dpos)));
+        QW offset = VectorSub(B_002DDF40.mat.row[3], pos);
+        float distance = LaneX(SqrtX(DotProduct(offset, offset)));
         QW posNew;
-        if (distance < 0.0001f) {
+        if (distance < CLOSE_ENOUGH) {
             posNew = pos;
         } else {
-            float smoothed = GSmooth__FfffP3SMPPf(distance, 0.0f, g_2dded0.dt, &D_002BDAC0, 0);
-            posNew = ScaleAddX(mat.row[3], dpos, VectorHolderFromFloat(smoothed / distance).m_q);
+            float distanceSmoothed = GSmooth__FfffP3SMPPf(distance, 0.0f, g_2dded0.dt, &D_002BDAC0, 0);
+            posNew = ScaleAddX(mat.row[3], offset, VectorHolderFromFloat(distanceSmoothed / distance).m_q);
         }
         __as__6VECTORG9VU_VECTOR((VECTOR *)&mat.row[3], posNew);
-        *(MATRIX3Q *)&mat = matNew;
+        *(MATRIX3Q *)&mat = rotationNew;
         mat.mat[3][3] = 1.0f;
         mat.mat[2][3] = 0.0f;
         mat.mat[1][3] = 0.0f;
@@ -74,7 +76,7 @@ extern "C" void UpdateCpattach(CPATTACH *pcpattach)
     }
     SetCmPosMat(&B_002DDF40, &mat);
     if (B_002DDF40.radFovTarget != B_002DDF40.radFov)
-        B_002DDF40.radFovTarget = ptank->skill;
+        B_002DDF40.radFovTarget = tank->skill;
     else
-        SetCmFov(&B_002DDF40, ptank->skill);
+        SetCmFov(&B_002DDF40, tank->skill);
 }

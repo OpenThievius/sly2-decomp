@@ -1,12 +1,13 @@
 #include "sly2.h"
 #include "cref.h"
-extern "C" {
-CRef *CRef_SetMethod(CRef *pref, int *pm)
+#include "splicenodes.h"
+
+// Makes the value a method bound to its object, counts the reference and drops what the value held.
+extern "C" CRef *CRef_SetMethod(CRef *self, CMethod *method)
 {
-    ++*pm;
-    pref->Decref();
-    pref->m_tag.m_pmethod = (CMethod *)pm;
-    pref->m_tagk = TAGK_Method;
-    return pref;
-}
+    ++method->node.cref;
+    self->Decref();
+    self->m_tag.m_pmethod = method;
+    self->m_tagk = TAGK_Method;
+    return self;
 }

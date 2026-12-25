@@ -1,9 +1,11 @@
 #include "sly2.h"
 #include "cref.h"
-CRef *CRef_SetBifk(CRef *pref, int bifk)
+
+// Makes the value a built-in function, by its index in the table of built-ins, and drops what it held.
+CRef *CRef_SetBifk(CRef *self, int builtin)
 {
-    pref->Decref();
-    pref->m_tag.m_bifk = bifk;
-    pref->m_tagk = TAGK_Bifk;
-    return pref;
+    self->Decref();
+    self->m_tag.m_bifk = builtin;
+    self->m_tagk = TAGK_Bifk;
+    return self;
 }

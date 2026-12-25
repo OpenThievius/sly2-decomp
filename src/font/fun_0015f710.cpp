@@ -11,37 +11,42 @@ extern "C" void BuildBmpGifs__FP3BMPiP4GIFS(BMP *, int, GIFS *);
 extern "C" void Detach__4DMASPiPP2QW(GIFS *, int *, void **);
 extern "C" void BuildClutTex2__FP4CLUTi(CLUT *, int);
 extern "C" void BuildClutGifs__FP4CLUTiP4GIFS(CLUT *, int, GIFS *);
-extern "C" void func_0015F710(CFONT *pfont, const FONTD *pfontd, void *pzpr)
+
+#define UPLOAD_PACKET_QUADWORDS 6 // what CFONT::packetBmp and packetClut hold
+
+// Loads a built-in font from its descriptor: the metrics and the glyph table, then the packets that upload its bitmap and
+// its palette to the video memory it allocates for them.
+extern "C" void func_0015F710(CFONT *font, const FONTD *descriptor, void *videoMemory)
 {
-    const FONTF *pfontf = pfontd->pfontf;
-    pfont->fontk = pfontf->fontk;
-    CFontBrx_Register(pfont);
-    pfont->dxChar = pfontf->dxChar;
-    pfont->dxSpace = pfontf->dxSpace;
-    pfont->lineHeight = pfontf->dy;
-    pfont->scaleX = pfontf->rScale;
-    pfont->scaleY = pfontf->rScale;
-    pfont->cglyff = pfontf->cglyff;
-    pfont->aglyff = pfontd->aglyff;
+    const FONTF *metrics = descriptor->pfontf;
+    font->fontk = metrics->fontk;
+    CFontBrx_Register(font);
+    font->dxChar = metrics->dxChar;
+    font->dxSpace = metrics->dxSpace;
+    font->lineHeight = metrics->dy;
+    font->scaleX = metrics->rScale;
+    font->scaleY = metrics->rScale;
+    font->cglyff = metrics->cglyff;
+    font->aglyff = descriptor->aglyff;
     GIFS gifs;
-    BMP *pbmp = pfontd->pbmp;
-    CLUT *pclut = pfontd->pclut;
-    int iblock = AllocZpr(pzpr, pbmp->iblock);
-    BuildBmpTex0__FP3BMPi(pbmp, iblock);
-    pfont->tex0 = pbmp->tex0;
-    AllocStatic__4DMASiP2QW(&gifs, 6, pfont->packetBmp);
-    BuildBmpGifs__FP3BMPiP4GIFS(pbmp, iblock, &gifs);
-    Detach__4DMASPiPP2QW(&gifs, &pfont->cbBmp, &pfont->pqwBmp);
-    pfont->cbBmp2 = pbmp->cqw;
-    pfont->pqwBmp2 = pbmp->pvPixels;
-    if (pclut != 0) {
-        iblock = AllocZpr(pzpr, pclut->iblock);
-        BuildClutTex2__FP4CLUTi(pclut, iblock);
-        pfont->tex0 |= pclut->tex2;
-        AllocStatic__4DMASiP2QW(&gifs, 6, pfont->packetClut);
-        BuildClutGifs__FP4CLUTiP4GIFS(pclut, iblock, &gifs);
-        Detach__4DMASPiPP2QW(&gifs, &pfont->cbClut, &pfont->pqwClut);
-        pfont->cbClut2 = pclut->cb2;
-        pfont->pqwClut2 = pclut->pqw2;
+    BMP *bitmap = descriptor->pbmp;
+    CLUT *palette = descriptor->pclut;
+    int block = AllocZpr(videoMemory, bitmap->iblock);
+    BuildBmpTex0__FP3BMPi(bitmap, block);
+    font->tex0 = bitmap->tex0;
+    AllocStatic__4DMASiP2QW(&gifs, UPLOAD_PACKET_QUADWORDS, font->packetBmp);
+    BuildBmpGifs__FP3BMPiP4GIFS(bitmap, block, &gifs);
+    Detach__4DMASPiPP2QW(&gifs, &font->cbBmp, &font->pqwBmp);
+    font->cbBmp2 = bitmap->cqw;
+    font->pqwBmp2 = bitmap->pvPixels;
+    if (palette != 0) {
+        block = AllocZpr(videoMemory, palette->iblock);
+        BuildClutTex2__FP4CLUTi(palette, block);
+        font->tex0 |= palette->tex2;
+        AllocStatic__4DMASiP2QW(&gifs, UPLOAD_PACKET_QUADWORDS, font->packetClut);
+        BuildClutGifs__FP4CLUTiP4GIFS(palette, block, &gifs);
+        Detach__4DMASPiPP2QW(&gifs, &font->cbClut, &font->pqwClut);
+        font->cbClut2 = palette->cb2;
+        font->pqwClut2 = palette->pqw2;
     }
 }

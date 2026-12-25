@@ -1,9 +1,21 @@
 #include "sly2.h"
 #include "cref.h"
 struct CFrame;
-enum UFOK { kUfokSqrt };
+// The index of RefUfo's table of one-float math functions.
+enum UFOK {
+    SCRIPT_MATH_SQUARE_ROOT,
+    SCRIPT_MATH_SINE,
+    SCRIPT_MATH_COSINE,
+    SCRIPT_MATH_TANGENT,
+    SCRIPT_MATH_ARC_SINE,
+    SCRIPT_MATH_ARC_COSINE,
+    SCRIPT_MATH_ARC_TANGENT,
+    SCRIPT_MATH_WRAP_ANGLE
+};
 CRef RefUfo__FP4CRef4UFOK(CRef *, UFOK);
-CRef RefOpAsin__FiP4CRefP6CFrame(int cref, CRef *aref, CFrame *pframe)
+
+// Script built-in: the angle in radians with a given sine.
+CRef RefOpAsin__FiP4CRefP6CFrame(int count, CRef *arguments, CFrame *frame)
 {
-    return RefUfo__FP4CRef4UFOK(aref, (UFOK)4);
+    return RefUfo__FP4CRef4UFOK(arguments, SCRIPT_MATH_ARC_SINE);
 }

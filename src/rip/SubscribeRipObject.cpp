@@ -3,12 +3,13 @@
 #include "rip.h"
 extern SW B_003DD490;
 extern "C" {
-void *PvAllocSlotheapImpl(struct SLOTHEAP *pslotheap);
+void *PvAllocSlotheapImpl(struct SLOTHEAP *slotheap);
 
-void SubscribeRipObject(struct RIP *rip, struct LO *plo) {
-    struct RIPSUB *psub = (struct RIPSUB *)PvAllocSlotheapImpl(&B_003DD490.slotheapSubscriber);
-    psub->plo = plo;
-    psub->psubNext = rip->psub;
-    rip->psub = psub;
+/* Has the object told when the effect ends (ReleaseRip). */
+void SubscribeRipObject(struct RIP *effect, struct LO *object) {
+    struct RIPSUB *subscriber = (struct RIPSUB *)PvAllocSlotheapImpl(&B_003DD490.slotheapSubscriber);
+    subscriber->plo = object;
+    subscriber->psubNext = effect->psub;
+    effect->psub = subscriber;
 }
 }

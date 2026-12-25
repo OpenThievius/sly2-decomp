@@ -3,20 +3,24 @@
 extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *);
 extern "C" void FreeSlotheapPv(SLOTHEAP *, void *);
 extern "C" void AppendDlEntry(DL *, void *);
-extern "C" BLIP *PblipNew__FP5BLIPG(SW *psw, BLIPG *pblipg)
+
+#define BLIP_MOTION_CURVE 2 /* BLIPG::mode: each particle flies to an end of its own */
+
+/* Takes a particle chunk for a particle system, with the ends of the particles' flights when it needs them; 0 when there is no slot left. */
+extern "C" BLIP *PblipNew__FP5BLIPG(SW *world, BLIPG *blipg)
 {
-    BLIP *pblip = (BLIP *)PvAllocSlotheapImpl(&psw->slotheapBlip);
-    if (pblip == 0)
+    BLIP *blip = (BLIP *)PvAllocSlotheapImpl(&world->slotheapBlip);
+    if (blip == 0)
         return 0;
-    if (pblipg->mode == 2) {
-        void *psp = PvAllocSlotheapImpl(&psw->slotheapBlipSp);
-        pblip->psp = psp;
-        if (psp == 0) {
-            FreeSlotheapPv(&psw->slotheapBlip, pblip);
+    if (blipg->mode == BLIP_MOTION_CURVE) {
+        void *flightEnds = PvAllocSlotheapImpl(&world->slotheapBlipSp);
+        blip->psp = flightEnds;
+        if (flightEnds == 0) {
+            FreeSlotheapPv(&world->slotheapBlip, blip);
             return 0;
         }
     }
-    pblip->pblipg = pblipg;
-    AppendDlEntry(&pblipg->dlBlips, pblip);
-    return pblip;
+    blip->pblipg = blipg;
+    AppendDlEntry(&blipg->dlBlips, blip);
+    return blip;
 }

@@ -1,8 +1,16 @@
 #include "cref.h"
-struct CFrame;
+// How RefCmp compares its two numbers.
+enum ScriptComparison {
+    SCRIPT_COMPARE_LESS,
+    SCRIPT_COMPARE_LESS_OR_EQUAL,
+    SCRIPT_COMPARE_GREATER,
+    SCRIPT_COMPARE_GREATER_OR_EQUAL
+};
 extern "C" CRef *RefCmp(CRef *, CRef *, int);
-CRef *RefOpL(CRef *prefReturn, int cref, CRef *aref)
+
+// Script built-in: whether the first number is < the second.
+CRef *RefOpL(CRef *result, int count, CRef *arguments)
 {
-    RefCmp(prefReturn, aref, 0);
-    return prefReturn;
+    RefCmp(result, arguments, SCRIPT_COMPARE_LESS);
+    return result;
 }

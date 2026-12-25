@@ -1,5 +1,4 @@
-#include "m2c_macros.h"
-
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Does nothing: the base policy's virtual. */
 void SetCplcy(void) {
-
 }

@@ -1,7 +1,7 @@
-#include "m2c_macros.h"
+#include "cfont.h"
 
-extern s32 *B_002DE9F0[];
+extern struct CFONT *B_002DE9F0[]; // the registered fonts, by their number
 
-void CFontBrx_Register(s32 *arg0) {
-    B_002DE9F0[*arg0] = arg0;
+void CFontBrx_Register(struct CFONT *font) {
+    B_002DE9F0[font->fontk] = font;
 }

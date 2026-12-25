@@ -1,21 +1,21 @@
 #include "types.h"
+struct BLOT;
 extern "C" {
-s32 func_00213928(s32, s32);
-s32 func_00213B00(s32, s32);
+s32 func_00213928(BLOT *, s32);
+s32 func_00213B00(BLOT *, s32);
 
-void SwitchBlotLabel(s32 arg0, s32 arg1, s32 *arg2) {
-    s32 temp_v0;
+// Changes which label a caller has playing on the blot, -1 for none: stops the current one and plays the new one.
+void SwitchBlotLabel(BLOT *blot, s32 label, s32 *currentLabel) {
+    s32 previous = *currentLabel;
 
-    temp_v0 = *arg2;
-    if (arg1 != temp_v0) {
-        if (temp_v0 != -1) {
-            func_00213928(arg0, temp_v0);
+    if (label != previous) {
+        if (previous != -1) {
+            func_00213928(blot, previous);
         }
-        *arg2 = arg1;
-        if (arg1 != -1) {
-            func_00213B00(arg0, arg1);
+        *currentLabel = label;
+        if (label != -1) {
+            func_00213B00(blot, label);
         }
     }
 }
-
 }

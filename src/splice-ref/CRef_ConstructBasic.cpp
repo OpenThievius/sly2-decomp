@@ -2,12 +2,13 @@
 #include "lo.h"
 #include "cref.h"
 
-extern "C" CRef *CRef_ConstructBasic(CRef *pref, BASIC *pbasic)
+// Makes a new value that holds a game object, telling the object (OnAdd).
+extern "C" CRef *CRef_ConstructBasic(CRef *self, BASIC *object)
 {
-    if (pbasic != 0) {
-        pbasic->OnAdd();
+    if (object != 0) {
+        object->OnAdd();
     }
-    pref->m_tag.m_pbasic = pbasic;
-    pref->m_tagk = TAGK_Basic;
-    return pref;
+    self->m_tag.m_pbasic = object;
+    self->m_tagk = TAGK_Basic;
+    return self;
 }

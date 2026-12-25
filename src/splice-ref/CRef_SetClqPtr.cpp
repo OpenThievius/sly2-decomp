@@ -3,14 +3,15 @@
 
 extern SLOTHEAP B_004521B8;
 
-extern "C" CRef *CRef_SetClqPtr(CRef *pref, CLQ *pclq)
+// Makes the value a copy of a quadratic, in a counted box, and drops what it held.
+extern "C" CRef *CRef_SetClqPtr(CRef *self, CLQ *quadratic)
 {
-    pref->Decref();
-    pref->m_tagk = TAGK_Clq;
-    CLQBOX *pbox = (CLQBOX *)PvAllocSlotheapImpl(&B_004521B8);
-    pbox->cref = 0;
-    pref->m_tag.m_pclq = &pbox->clq;
-    pbox->cref = pbox->cref + 1;
-    *pref->m_tag.m_pclq = *pclq;
-    return pref;
+    self->Decref();
+    self->m_tagk = TAGK_Clq;
+    CLQBOX *box = (CLQBOX *)PvAllocSlotheapImpl(&B_004521B8);
+    box->cref = 0;
+    self->m_tag.m_pclq = &box->clq;
+    box->cref = box->cref + 1;
+    *self->m_tag.m_pclq = *quadratic;
+    return self;
 }

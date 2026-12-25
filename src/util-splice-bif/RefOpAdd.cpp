@@ -7,82 +7,83 @@ struct MATRIX { QW row[4]; };
 struct CFrame;
 CRef *CRef_SetMatrixPtr(CRef *, MATRIX *);
 
-static inline void AddMatrix(MATRIX4 *dst, MATRIX4 *src)
+static inline void AddMatrix(MATRIX4 *target, MATRIX4 *source)
 {
-    dst->mat[0][0] += src->mat[0][0];
-    dst->mat[0][1] += src->mat[0][1];
-    dst->mat[0][2] += src->mat[0][2];
-    dst->mat[0][3] += src->mat[0][3];
-    dst->mat[1][0] += src->mat[1][0];
-    dst->mat[1][1] += src->mat[1][1];
-    dst->mat[1][2] += src->mat[1][2];
-    dst->mat[1][3] += src->mat[1][3];
-    dst->mat[2][0] += src->mat[2][0];
-    dst->mat[2][1] += src->mat[2][1];
-    dst->mat[2][2] += src->mat[2][2];
-    dst->mat[2][3] += src->mat[2][3];
-    dst->mat[3][0] += src->mat[3][0];
-    dst->mat[3][1] += src->mat[3][1];
-    dst->mat[3][2] += src->mat[3][2];
-    dst->mat[3][3] += src->mat[3][3];
+    target->mat[0][0] += source->mat[0][0];
+    target->mat[0][1] += source->mat[0][1];
+    target->mat[0][2] += source->mat[0][2];
+    target->mat[0][3] += source->mat[0][3];
+    target->mat[1][0] += source->mat[1][0];
+    target->mat[1][1] += source->mat[1][1];
+    target->mat[1][2] += source->mat[1][2];
+    target->mat[1][3] += source->mat[1][3];
+    target->mat[2][0] += source->mat[2][0];
+    target->mat[2][1] += source->mat[2][1];
+    target->mat[2][2] += source->mat[2][2];
+    target->mat[2][3] += source->mat[2][3];
+    target->mat[3][0] += source->mat[3][0];
+    target->mat[3][1] += source->mat[3][1];
+    target->mat[3][2] += source->mat[3][2];
+    target->mat[3][3] += source->mat[3][3];
 }
 
-/* the list a reference holds */
+/* the list a value holds */
 // steer-ok: retail clears the list pointer in the branch's delay slot; the member read written in place scores 7
-static inline CPair *PpairFromRef(const CRef &ref)
+static inline CPair *ListPairs(const CRef &list)
 {
-    return ref.m_tag.m_ppair;
+    return list.m_tag.m_ppair;
 }
 
-extern "C" CRef RefOpAdd(int carg, CRef *aref, CFrame *pframe)
+// Script built-in: the sum of arguments[0] and the values of the list arguments[1]: numbers (an int when all are ints), vectors or matrices.
+extern "C" CRef RefOpAdd(int count, CRef *arguments, CFrame *frame)
 {
-    CRef ref;
-    ref.m_tagk = TAGK_Nil;
-    TAGK tagk = aref->m_tagk;
-    CPair *pair;
-    if (aref[1].m_tagk != 0)
-        pair = PpairFromRef(aref[1]);
+    CRef result;
+    result.m_tagk = TAGK_Nil;
+    TAGK tag = arguments->m_tagk;
+    CPair *operand;
+    if (arguments[1].m_tagk != 0)
+        operand = ListPairs(arguments[1]);
     else
-        pair = 0;
-    switch (tagk) {
+        operand = 0;
+    switch (tag) {
     case TAGK_S32:
     case TAGK_F32: {
-        float g;
-        int fInteger;
-        if (tagk == TAGK_S32) {
-            g = (float)aref->m_tag.m_n;
-            fInteger = 1;
+        float number;
+        int isInteger;
+        if (tag == TAGK_S32) {
+            number = (float)arguments->m_tag.m_n;
+            isInteger = 1;
         } else {
-            g = aref->m_tag.m_g;
-            fInteger = 0;
+            number = arguments->m_tag.m_g;
+            isInteger = 0;
         }
-        for (; pair; pair = pair->next) {
-            if (pair->ref.m_tagk == TAGK_S32)
-                g += (float)pair->ref.m_tag.m_n;
+        for (; operand; operand = operand->next) {
+            if (operand->ref.m_tagk == TAGK_S32)
+                number += (float)operand->ref.m_tag.m_n;
             else {
-                g += pair->ref.m_tag.m_g;
-                fInteger = 0;
+                number += operand->ref.m_tag.m_g;
+                isInteger = 0;
             }
         }
-        if (fInteger)
-            ref.SetS32((int)g);
+        if (isInteger)
+            result.SetS32((int)number);
         else
-            ref.SetF32(g);
+            result.SetF32(number);
         break;
     }
     case TAGK_Vector:
-        CRef_SetVectorPtr(&ref, aref->m_tag.m_pvector);
-        for (; pair; pair = pair->next) {
-            VECTOR *dst = ref.m_tag.m_pvector;
-            VECTOR *src = pair->ref.m_tag.m_pvector;
-            *(QW *)dst = VectorAdd(*(QW *)dst, *(QW *)src);
+        CRef_SetVectorPtr(&result, arguments->m_tag.m_pvector);
+        for (; operand; operand = operand->next) {
+            VECTOR *target = result.m_tag.m_pvector;
+            VECTOR *source = operand->ref.m_tag.m_pvector;
+            *(QW *)target = VectorAdd(*(QW *)target, *(QW *)source);
         }
         break;
     case TAGK_Matrix:
-        CRef_SetMatrixPtr(&ref, (MATRIX *)aref->m_tag.m_pmatrix);
-        for (; pair; pair = pair->next)
-            AddMatrix(ref.m_tag.m_pmatrix, pair->ref.m_tag.m_pmatrix);
+        CRef_SetMatrixPtr(&result, (MATRIX *)arguments->m_tag.m_pmatrix);
+        for (; operand; operand = operand->next)
+            AddMatrix(result.m_tag.m_pmatrix, operand->ref.m_tag.m_pmatrix);
         break;
     }
-    return ref;
+    return result;
 }

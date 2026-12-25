@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "memcard.h"
 extern "C" {
@@ -6,32 +7,51 @@ int McSync(void *, int, int, int *);
 void ConvertMcDirEntry(void *, MCFILEINFO *);
 unsigned strlen(const char *);
 char *strcpy(char *, const char *);
-extern char B_002E6500[];
-extern char B_002E6080[];
+extern char B_002E6500[]; /* the pattern of the last listing, for a call that continues it */
+extern char B_002E6080[]; /* the entries as the card library writes them */
 }
-struct MCENT { char b[0x40]; };
-int ReadMemcardDirectory(SAVE *psave, const char *pchzPattern, int cMax, MCFILEINFO *ainfo, int *pcFound)
+
+/* the card library's calls, by the number McErrorFromResult reads a result with */
+enum {
+    MEMORY_CARD_CALL_READ_DIRECTORY = 13
+};
+
+/* the game's card result codes (McErrorFromResult) */
+enum {
+    MEMORY_CARD_OK = 0,
+    MEMORY_CARD_BAD_PATH = 13,
+    MEMORY_CARD_TOO_MANY_ENTRIES = 0x25
+};
+
+#define CARD_DIRECTORY_MAX_ENTRIES 0x12
+#define CARD_DIRECTORY_PATH_MAX 0x40
+
+/* one entry of the listing (ConvertMcDirEntry.c names its fields) */
+struct CardDirectoryEntry { char bytes[0x40]; };
+
+/* Lists the files a pattern names, or with no pattern the next ones of the last listing. */
+int ReadMemcardDirectory(SAVE *save, const char *pattern, int maxCount, MCFILEINFO *infos, int *foundCount)
 {
-    if (cMax >= 0x13)
-        return 0x25;
-    int fContinue;
-    if (pchzPattern != 0) {
-        if (strlen(pchzPattern) > 0x40)
-            return 0xD;
-        strcpy(B_002E6500, pchzPattern);
-        fContinue = 0;
+    if (maxCount >= CARD_DIRECTORY_MAX_ENTRIES + 1)
+        return MEMORY_CARD_TOO_MANY_ENTRIES;
+    int continues;
+    if (pattern != 0) {
+        if (strlen(pattern) > CARD_DIRECTORY_PATH_MAX)
+            return MEMORY_CARD_BAD_PATH;
+        strcpy(B_002E6500, pattern);
+        continues = 0;
     } else {
-        fContinue = 1;
-        pchzPattern = B_002E6500;
+        continues = 1;
+        pattern = B_002E6500;
     }
-    memset(B_002E6080, 0, 0x480);
-    MEMCARD *pmc = &psave->mc;
-    int nStart = sceMcGetDir(psave->port, psave->slot, pchzPattern, fContinue, cMax, B_002E6080);
-    int nError = McSync(pmc, nStart, 0xD, pcFound);
-    if (nError != 0)
-        return nError;
-    MCENT *aentry = (MCENT *)B_002E6080;
-    for (int ientry = 0; ientry < *pcFound; ientry++)
-        ConvertMcDirEntry(&aentry[ientry], &ainfo[ientry]);
-    return 0;
+    memset(B_002E6080, 0, CARD_DIRECTORY_MAX_ENTRIES * sizeof(CardDirectoryEntry));
+    MEMCARD *card = &save->mc;
+    int callResult = sceMcGetDir(save->port, save->slot, pattern, continues, maxCount, B_002E6080);
+    int error = McSync(card, callResult, MEMORY_CARD_CALL_READ_DIRECTORY, foundCount);
+    if (error != MEMORY_CARD_OK)
+        return error;
+    CardDirectoryEntry *entries = (CardDirectoryEntry *)B_002E6080;
+    for (int index = 0; index < *foundCount; index++)
+        ConvertMcDirEntry(&entries[index], &infos[index]);
+    return MEMORY_CARD_OK;
 }

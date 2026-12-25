@@ -1,31 +1,35 @@
 #include "fbsprite.h"
 
-extern "C" int FGetSpriteSlotTransform(BLOT *blot, int isprite, AFFINE2D *mat, RGBA *add, RGBA *mul, int count, SLOT *slots)
+#define MOVIE_CHARACTER_SPRITE 4 // MOVIECHAR::type
+
+// Finds the slot a sprite is placed in, looking through the slots (the root sprite's when none are given) and those of the
+// sprites in them, and gives its transform and colors.
+extern "C" int FGetSpriteSlotTransform(BLOT *blot, int spriteIndex, AFFINE2D *transform, RGBA *addColor, RGBA *mulColor, int count, SLOT *slots)
 {
     if (slots == 0) {
         SPRITEINST *root = ((SPRITE *)blot->asprite)->insts;
         count = root->cslot;
         slots = root->aslot;
     }
-    int i = 0;
-    if (i < count) {
-        SLOT *cur = slots;
+    int index = 0;
+    if (index < count) {
+        SLOT *slot = slots;
         do {
-            MOVIECHAR *chr = cur->pchar;
-            if (chr != 0 && chr->type == 4) {
-                if (isprite == chr->id) {
-                    *mat = cur->xf;
-                    *add = cur->rgbaAdd;
-                    *mul = cur->rgbaMul;
+            MOVIECHAR *character = slot->pchar;
+            if (character != 0 && character->type == MOVIE_CHARACTER_SPRITE) {
+                if (spriteIndex == character->id) {
+                    *transform = slot->xf;
+                    *addColor = slot->rgbaAdd;
+                    *mulColor = slot->rgbaMul;
                     return 1;
                 }
-                SPRITE *sp = (SPRITE *)(chr->id * sizeof(SPRITE) + (uptr)blot->asprite);
-                SPRITEINST *inst = (SPRITEINST *)(cur->iinst * sizeof(SPRITEINST) + (uptr)sp->insts);
-                if (FGetSpriteSlotTransform(blot, isprite, mat, add, mul, inst->cslot, inst->aslot)) return 1;
+                SPRITE *sprite = (SPRITE *)(character->id * sizeof(SPRITE) + (uptr)blot->asprite);
+                SPRITEINST *instance = (SPRITEINST *)(slot->iinst * sizeof(SPRITEINST) + (uptr)sprite->insts);
+                if (FGetSpriteSlotTransform(blot, spriteIndex, transform, addColor, mulColor, instance->cslot, instance->aslot)) return 1;
             }
-            i++;
-            cur++;
-        } while (i < count);
+            index++;
+            slot++;
+        } while (index < count);
     }
     return 0;
 }

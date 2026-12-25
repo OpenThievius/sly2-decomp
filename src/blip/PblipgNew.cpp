@@ -9,30 +9,34 @@ struct BLIPGHEAD {
     s32 field_0x8;
     void *pvtable;
 };
-extern char D_002CB5D8;
+extern char D_002CB5D8; /* BLIPG's vtable */
+
+#define CLASS_ID_BLIPG 0x1C
 extern "C" {
 void *PvAllocSlotheapImpl(SLOTHEAP *);
 void *PdlFromSwCid(SW *, int);
 void AppendSlEntry(void *, void *);
 }
-BLIPG *PblipgNew(SW *psw)
+
+/* Takes a cleared particle system from its slot heap, puts it on its class's list and initializes it; 0 when no slot is free. */
+BLIPG *PblipgNew(SW *world)
 {
-    if (psw->slotheapBlipg.pslotFree == 0) {
-        if (psw->slotheapBlipg.pblockCur != 0)
+    if (world->slotheapBlipg.pslotFree == 0) {
+        if (world->slotheapBlipg.pblockCur != 0)
             return 0;
     }
-    BLIPG *pblipg = (BLIPG *)PvAllocSlotheapImpl(&psw->slotheapBlipg);
-    memset(pblipg, 0, 0x460);
-    BLIPGHEAD *phead = (BLIPGHEAD *)pblipg;
-    phead->field_0x0 = 0;
-    phead->field_0x4 = 0;
-    phead->pvtable = &D_002CB5D8;
-    int i = 31;
+    BLIPG *blipg = (BLIPG *)PvAllocSlotheapImpl(&world->slotheapBlipg);
+    memset(blipg, 0, sizeof(BLIPG));
+    BLIPGHEAD *head = (BLIPGHEAD *)blipg;
+    head->field_0x0 = 0;
+    head->field_0x4 = 0;
+    head->pvtable = &D_002CB5D8;
+    int remaining = 31;
     do {
-    } while (--i != -1);
-    AppendSlEntry(PdlFromSwCid(psw, 0x1C), pblipg);
-    pblipg->Init();
-    pblipg->AddHierarchy();
-    pblipg->PostLoad();
-    return pblipg;
+    } while (--remaining != -1);
+    AppendSlEntry(PdlFromSwCid(world, CLASS_ID_BLIPG), blipg);
+    blipg->Init();
+    blipg->AddHierarchy();
+    blipg->PostLoad();
+    return blipg;
 }

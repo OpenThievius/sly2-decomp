@@ -1,26 +1,30 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-struct MAT3 { QW r0, r1, r2; };
-struct V4 { float x, y, z, w; };
+#include "matrix3q.h"
+
 extern "C" {
 void func_001CE9B8();
 float GRandInRange(float, float);
-MAT3 LoadLookAtMatrix(QW);
+MATRIX3Q LoadLookAtMatrix(QW);
 }
-struct LEAF { u8 unknown_0x0[0x40]; QW r0, r1, r2; };
+
+/* a tumbling effect: a RIP (rip.h), of which only the rotation is written here */
+struct LEAF { u8 unknown_0x0[0x40]; MATRIX3Q rotation; };
 struct EMITB;
 
-void PostLeafEmit(LEAF *leaf, EMITB *emit)
+/* Turns a tumbling effect to face a random direction above the horizon. */
+void PostLeafEmit(LEAF *effect, EMITB *record)
 {
     func_001CE9B8();
-    V4 dir;
+    VECTOR direction;
     float x = GRandInRange(-1.0f, 1.0f);
     float y = GRandInRange(-1.0f, 1.0f);
     float z = GRandInRange(0.1f, 0.9f) + 0.1f;
-    dir.x = x;
-    dir.y = y;
-    dir.z = z;
-    MAT3 mat = LoadLookAtMatrix(*(QW *)&dir);
-    leaf->r0 = mat.r0;
-    leaf->r1 = mat.r1;
-    leaf->r2 = mat.r2;
+    direction.x = x;
+    direction.y = y;
+    direction.z = z;
+    MATRIX3Q facing = LoadLookAtMatrix(*(QW *)&direction);
+    effect->rotation.row[0] = facing.row[0];
+    effect->rotation.row[1] = facing.row[1];
+    effect->rotation.row[2] = facing.row[2];
 }

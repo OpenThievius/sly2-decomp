@@ -6,9 +6,10 @@
 struct CFrame;
 extern "C" CRef *CRef_ConstructVectorValue(CRef *, QW);
 
-extern "C" CRef RefOpVectorCrossProduct(int carg, CRef *aref, CFrame *pframe)
+// Script built-in: the cross product of two vectors.
+extern "C" CRef RefOpVectorCrossProduct(int count, CRef *arguments, CFrame *frame)
 {
-    CRef refResult;
-    CRef_ConstructVectorValue(&refResult, CrossProduct(*(QW *)aref[0].m_tag.m_pvector, *(QW *)aref[1].m_tag.m_pvector));
-    return refResult;
+    CRef result;
+    CRef_ConstructVectorValue(&result, CrossProduct(*(QW *)arguments[0].m_tag.m_pvector, *(QW *)arguments[1].m_tag.m_pvector));
+    return result;
 }

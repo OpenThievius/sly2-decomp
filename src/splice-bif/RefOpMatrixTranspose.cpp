@@ -2,16 +2,17 @@
 #include "cref.h"
 struct CFrame;
 extern "C" {
-CRef *CRef_ConstructMatrix(CRef *ref, MATRIX4 *matrix);
-MATRIX4 *TransposeMatrix4(MATRIX4 *dest, MATRIX4 *src);
-
-CRef RefOpMatrixTranspose(int carg, CRef *aref, CFrame *pframe) {
-    CRef refTranspose;
-    MATRIX4 matrix;
-
-    TransposeMatrix4(&matrix, aref[0].m_tag.m_pmatrix);
-    CRef_ConstructMatrix(&refTranspose, &matrix);
-    return refTranspose;
+CRef *CRef_ConstructMatrix(CRef *, MATRIX4 *);
+MATRIX4 *TransposeMatrix4(MATRIX4 *transpose, MATRIX4 *source);
 }
 
+// Script built-in: the transpose of a matrix.
+extern "C" CRef RefOpMatrixTranspose(int count, CRef *arguments, CFrame *frame)
+{
+    CRef result;
+    MATRIX4 transpose;
+
+    TransposeMatrix4(&transpose, arguments[0].m_tag.m_pmatrix);
+    CRef_ConstructMatrix(&result, &transpose);
+    return result;
 }

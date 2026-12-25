@@ -1,86 +1,83 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cref.h"
+#include "pairhandle.h"
 struct CFrame;
-struct SLOTHEAP;
-struct CPair { int m_cref; int m_unknown4; CRef m_ref; CPair *m_ppairNext; };
+#define SCRIPT_TAG_EMPTY_LIST 0
+// PairHandle (pairhandle.h) without its destructor: retail repeats the release in both arms at the end, where a destructor would share it, so this
+// one is released by hand with ReleasePair.
+struct ManualPairHandle {
+    CPair *p;
+    ManualPairHandle() {}
+    ManualPairHandle(const ManualPairHandle &); /* declared, never defined, as PairHandle's */
+};
 extern "C" {
-CRef RefEval(CPair *ppair, CFrame *pframe);
+CRef RefEval(CPair *, CFrame *);
 CRef *CRef_CopyConstruct(CRef *, CRef *);
 void CRef_ConstructPair(CRef *, CPair *);
 void SetTag__4CRef4TAGK(CRef *, int);
 CPair *PpairNew(void);
-void PairHandle_Assign(CPair **, CPair *);
 CRef *bevy_splice_value_list_ref(CRef *, CPair *);
-void CPairPtr_Destructor(CPair **, int);
-void UnlinkPairNode(CPair *);
-void CRef_Destruct(CRef *);
-void FreeSlotheapPv(SLOTHEAP *, void *);
-extern SLOTHEAP B_004520A8;
+ManualPairHandle *func_00121578(ManualPairHandle *, CRef **, CRef **);
 }
+
+// Drops one reference on a pair and frees it on the last.
 static inline void ReleasePair(CPair *held)
 {
     if (held) {
-        if (--held->m_cref == 0) {
-            CPairPtr_Destructor(&held->m_ppairNext, 2);
-            CRef_Destruct(&held->m_ref);
+        if (--held->cref == 0) {
+            CPairPtr_Destructor(&held->next, 2);
+            held->ref.Decref();
             UnlinkPairNode(held);
             FreeSlotheapPv(&B_004520A8, held);
         }
     }
 }
-struct PairHandle {
-    CPair *p;
-    PairHandle() {}
-    PairHandle(const PairHandle &);
-};
-extern "C" {
-PairHandle *func_00121578(PairHandle *, CRef **, CRef **);
-void PairHandle_Init(PairHandle *, CPair *);
-}
-extern "C" CRef *RefOpFilter(CRef *pref, int carg, CRef *aref, CFrame *pframe)
+
+// Script built-in: a new list of the elements of arguments[1] for which the procedure arguments[0] returns true.
+extern "C" CRef *RefOpFilter(CRef *result, int count, CRef *arguments, CFrame *frame)
 {
-    if (aref[1].m_tagk == 0) {
-        CRef_CopyConstruct(pref, &aref[1]);
-        return pref;
+    if (arguments[1].m_tagk == SCRIPT_TAG_EMPTY_LIST) {
+        CRef_CopyConstruct(result, &arguments[1]);
+        return result;
     }
-    PairHandle call;
-    PairHandle result;
-    CRef *prefCallee;
-    CRef *prefArg;
-    func_00121578(&call, &prefCallee, &prefArg);
-    *prefCallee = aref[0];
-    CPair *element = aref[1].m_tag.m_ppair;
-    result.p = 0;
+    ManualPairHandle call;
+    ManualPairHandle kept; /* a pair whose value is the list of the elements kept */
+    CRef *callee;
+    CRef *argument;
+    func_00121578(&call, &callee, &argument);
+    *callee = arguments[0];
+    CPair *element = arguments[1].m_tag.m_ppair;
+    kept.p = 0;
     CPair *tail;
     while (element != 0) {
-        *prefArg = element->m_ref;
-        CRef refCondition = RefEval(call.p, pframe);
-        if (refCondition.m_tagk == TAGK_Bool && refCondition.m_tag.m_bool != 0) {
-            PairHandle item;
-            CPair *ppairItem = PpairNew();
-            PairHandle_Init(&item, ppairItem);
-            item.p->m_ref = element->m_ref;
-            if (result.p == 0) {
-                CPair *ppairHead = PpairNew();
-                PairHandle_Assign(&result.p, ppairHead);
-                bevy_splice_value_list_ref(&result.p->m_ref, item.p);
+        *argument = element->ref;
+        CRef condition = RefEval(call.p, frame);
+        if (condition.m_tagk == TAGK_Bool && condition.m_tag.m_bool != 0) {
+            ManualPairHandle item;
+            CPair *itemPair = PpairNew();
+            PairHandle_Init((PairHandle *)&item, itemPair);
+            item.p->ref = element->ref;
+            if (kept.p == 0) {
+                CPair *keptPair = PpairNew();
+                PairHandle_Assign(&kept.p, keptPair);
+                bevy_splice_value_list_ref(&kept.p->ref, item.p);
             } else {
-                PairHandle_Assign(&tail->m_ppairNext, item.p);
+                PairHandle_Assign(&tail->next, item.p);
             }
-            CPair *ppairHeld = item.p;
-            tail = ppairHeld;
-            ReleasePair(ppairHeld);
+            CPair *held = item.p;
+            tail = held;
+            ReleasePair(held);
         }
-        element = element->m_ppairNext;
+        element = element->next;
     }
-    if (result.p == 0) {
-        SetTag__4CRef4TAGK(pref, 0);
-        ReleasePair(result.p);
+    if (kept.p == 0) {
+        SetTag__4CRef4TAGK(result, SCRIPT_TAG_EMPTY_LIST);
+        ReleasePair(kept.p);
         ReleasePair(call.p);
     } else {
-        CRef_ConstructPair(pref, result.p->m_ref.m_tag.m_ppair);
-        ReleasePair(result.p);
+        CRef_ConstructPair(result, kept.p->ref.m_tag.m_ppair);
+        ReleasePair(kept.p);
         ReleasePair(call.p);
     }
-    return pref;
+    return result;
 }

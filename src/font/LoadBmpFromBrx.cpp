@@ -7,40 +7,51 @@ extern "C" int func_0013FAD0(int, short *);
 extern "C" BMP *PidFindInIdTableA_1ed4e0(int);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
-extern "C" void LoadBmpFromBrx(void *pbis, BMP *pbmp)
+#define BITMAP_HEADER_BYTES 0x18
+#define BITMAP_ALIGNMENT 0x10
+
+// BMP::bmpk
+enum BitmapKind {
+    BITMAP_KIND_NOT_LOADED = 0,
+    BITMAP_KIND_NO_PIXELS = 1 // the stream holds none
+};
+
+// Reads a bitmap record and its pixels. One whose level list leaves the current level out is skipped; pixels already
+// loaded under the same id are shared.
+extern "C" void LoadBmpFromBrx(void *stream, BMP *bitmap)
 {
-    ReadBufferedStreamBytes(pbis, 0x18, pbmp);
-    int ccond = pbmp->ccond;
-    if (ccond > 0) {
-        short aicond[0x80];
-        ReadBufferedStreamBytes(pbis, ccond * 2, aicond);
-        int fEnabled = func_0013FAD0(pbmp->ccond, aicond);
-        if (fEnabled == 0) {
-            if (pbmp->bmpk != 1) {
-                SkipBufferedStreamBytes(pbis, pbmp->cbPixels);
-                pbmp->pvPixels = 0;
+    ReadBufferedStreamBytes(stream, BITMAP_HEADER_BYTES, bitmap);
+    int levelCount = bitmap->ccond;
+    if (levelCount > 0) {
+        short levelIds[0x80];
+        ReadBufferedStreamBytes(stream, levelCount * sizeof(short), levelIds);
+        int enabled = func_0013FAD0(bitmap->ccond, levelIds);
+        if (enabled == 0) {
+            if (bitmap->bmpk != BITMAP_KIND_NO_PIXELS) {
+                SkipBufferedStreamBytes(stream, bitmap->cbPixels);
+                bitmap->pvPixels = 0;
             }
-            pbmp->bmpk = 0;
+            bitmap->bmpk = BITMAP_KIND_NOT_LOADED;
             return;
         }
     }
-    int cb;
-    if (pbmp->bmpk == 1) {
-        cb = pbmp->cbPixels;
+    int byteCount;
+    if (bitmap->bmpk == BITMAP_KIND_NO_PIXELS) {
+        byteCount = bitmap->cbPixels;
     } else {
-        BMP *pbmpShared = PidFindInIdTableA_1ed4e0(pbmp->oid);
-        if (pbmpShared != 0) {
-            pbmp->pvPixels = pbmpShared->pvPixels;
-            SkipBufferedStreamBytes(pbis, pbmp->cbPixels);
+        BMP *shared = PidFindInIdTableA_1ed4e0(bitmap->oid);
+        if (shared != 0) {
+            bitmap->pvPixels = shared->pvPixels;
+            SkipBufferedStreamBytes(stream, bitmap->cbPixels);
         } else {
             ALLOCREQ request;
-            request.cb = pbmp->cbPixels;
-            request.cbAlign = 0x10;
-            void *pvPixels = PvAllocSwImpl__Fi(&request);
-            pbmp->pvPixels = pvPixels;
-            ReadBufferedStreamBytes(pbis, pbmp->cbPixels, pvPixels);
+            request.cb = bitmap->cbPixels;
+            request.cbAlign = BITMAP_ALIGNMENT;
+            void *pixels = PvAllocSwImpl__Fi(&request);
+            bitmap->pvPixels = pixels;
+            ReadBufferedStreamBytes(stream, bitmap->cbPixels, pixels);
         }
-        cb = pbmp->cbPixels;
+        byteCount = bitmap->cbPixels;
     }
-    pbmp->cqw = ((unsigned)cb + 0xF) >> 4;
+    bitmap->cqw = ((unsigned)byteCount + 0xF) >> 4;
 }

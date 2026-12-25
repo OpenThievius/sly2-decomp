@@ -1,16 +1,12 @@
-#include "types.h"
-extern "C" {
+#include "sly2.h"
+#include "cref.h"
+struct CFrame;
+extern "C" CRef *CRef_ConstructMatrix(CRef *, MATRIX4 *);
 
-struct RefCell { s32 tag; s32 value; s32 field_0x8; s32 field_0xC; };
-void *CRef_ConstructMatrix(void *, s32);
-void *CRef_CopyConstruct(s32, void *);
-void CRef_Destruct(void *);
-
-s32 RefOpMatrixDecomposeToRotate(s32 arg0, s32 arg1, RefCell *arg2) {
-    char sp[0x10];
-    CRef_ConstructMatrix(sp, arg2->value);
-    CRef_CopyConstruct(arg0, sp);
-    CRef_Destruct(sp);
-    return arg0;
-}
+// Script built-in: a copy of a matrix, its translation included.
+extern "C" CRef RefOpMatrixDecomposeToRotate(int count, CRef *arguments, CFrame *frame)
+{
+    CRef result;
+    CRef_ConstructMatrix(&result, arguments[0].m_tag.m_pmatrix);
+    return result;
 }

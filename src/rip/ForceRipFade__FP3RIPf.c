@@ -2,13 +2,14 @@
 #include "rip.h"
 #include "clock.h"
 
-void ForceRipFade__FP3RIPf(struct RIP *rip, float limit) {
-    float duration = rip->dtLifetime;
-    float remaining = duration - (g_2dded0.t - rip->tStart);
+/* Rescales the effect's life and start so that it ends within `limit` seconds, at the same fraction of its life as now. */
+void ForceRipFade__FP3RIPf(struct RIP *effect, float limit) {
+    float lifetime = effect->dtLifetime;
+    float remaining = lifetime - (g_2dded0.t - effect->tStart);
     if (limit < remaining) {
-        float ratio = remaining / duration;
-        float scaled = limit / ratio;
-        rip->dtLifetime = scaled;
-        rip->tStart = g_2dded0.t - ((1.0f - ratio) * scaled);
+        float remainingFraction = remaining / lifetime;
+        float newLifetime = limit / remainingFraction;
+        effect->dtLifetime = newLifetime;
+        effect->tStart = g_2dded0.t - ((1.0f - remainingFraction) * newLifetime);
     }
 }

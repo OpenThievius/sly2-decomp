@@ -4,11 +4,24 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 
-struct XFO { u8 unknown_0x0[0x60]; void *xf; };
+/* the object the effect moves to: the transform it is drawn with */
+struct MATCHTARGET { u8 unknown_0x0[0x60]; void *transform; };
+
+/* a delayed effect: rip.h's RIP and its own words from 0xF0 (LaunchMatch) */
 struct MATCH {
-    u8 unknown_0x0[0x14]; float tStart; float t; XFO *pxfo; u8 unknown_0x20[0x20];
-    MATRIX3Q mat; QW pos; QW posPrev; QW vel; QW rel; u8 unknown_0xB0[0x40];
-    QW normal; float rad;
+    u8 unknown_0x0[0x14];
+    /* 0x14 */ float start;
+    /* 0x18 */ float lifetime;
+    /* 0x1C */ MATCHTARGET *target;
+    u8 unknown_0x20[0x20];
+    /* 0x40 */ MATRIX3Q rotation;
+    /* 0x70 */ QW pos;
+    /* 0x80 */ QW posPrev;
+    /* 0x90 */ QW velocity;
+    /* 0xA0 */ QW acceleration;
+    u8 unknown_0xB0[0x40];
+    /* 0xF0 */ QW turnAxis;
+    /* 0x100 */ float turnAngle; /* how far it turns about turnAxis over its life */
 };
 
 extern "C" {
@@ -29,23 +42,24 @@ static inline void RotateMatrix3(MATRIX3Q *out, const MATRIX3Q &rotation, const 
     out->row[2] = result.row[2];
 }
 
-extern "C" void ProjectMatchTransform__FP5MATCHf(MATCH *match)
+/* Moves a started effect towards where its target will be at the end of its life, turning it so that it arrives in the target's pose. */
+extern "C" void ProjectMatchTransform__FP5MATCHf(MATCH *effect)
 {
-    if (g_2dded0.t < match->tStart)
+    if (g_2dded0.t < effect->start)
         return;
 
-    QW frame[4];
+    QW targetFrame[4];
     MATRIX3Q rotation;
-    match->posPrev = match->pos;
-    float dt = g_2dded0.dt >? (match->tStart + match->t - g_2dded0.t);
-    PredictXfTransform(match->pxfo->xf, 0, dt, frame, 0);
-    QW velocity = match->vel;
-    QW target = BlendThreeX(VectorHolderFromFloat(1.5f / dt).m_q, VectorSub(frame[3], match->pos),
+    effect->posPrev = effect->pos;
+    float lifeLeft = g_2dded0.dt >? (effect->start + effect->lifetime - g_2dded0.t);
+    PredictXfTransform(effect->target->transform, 0, lifeLeft, targetFrame, 0);
+    QW velocity = effect->velocity;
+    QW velocityEnd = BlendThreeX(VectorHolderFromFloat(1.5f / lifeLeft).m_q, VectorSub(targetFrame[3], effect->pos),
                             VectorHolderFromFloat(-0.5f).m_q, velocity,
-                            VectorHolderFromFloat(0.25f).m_q, VectorScaleX(match->rel, VectorHolderFromFloat(dt).m_q));
-    EvaluateBezierPos__FfffP6VECTORN63(dt, g_2dded0.dt, 1.0f, match->pos, velocity, frame[3], target, &match->pos, &match->vel, 0);
-    rotation = LoadRotateMatrixRad(match->normal, match->rad * dt / match->t);
-    MATRIX3Q product;
-    RotateMatrix3(&product, rotation, *(MATRIX3Q *)frame);
-    match->mat = product;
+                            VectorHolderFromFloat(0.25f).m_q, VectorScaleX(effect->acceleration, VectorHolderFromFloat(lifeLeft).m_q));
+    EvaluateBezierPos__FfffP6VECTORN63(lifeLeft, g_2dded0.dt, 1.0f, effect->pos, velocity, targetFrame[3], velocityEnd, &effect->pos, &effect->velocity, 0);
+    rotation = LoadRotateMatrixRad(effect->turnAxis, effect->turnAngle * lifeLeft / effect->lifetime);
+    MATRIX3Q turned;
+    RotateMatrix3(&turned, rotation, *(MATRIX3Q *)targetFrame);
+    effect->rotation = turned;
 }

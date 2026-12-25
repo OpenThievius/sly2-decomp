@@ -1,18 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "memcardmenu.h"
+
+/* the card menu's state: the prompt it shows, by the id of its text */
+enum {
+    CARD_PROMPT_NONE = -1
+};
+
 #ifdef __mips__
 extern "C" {
 MEMCARDMENU *Menu_Construct(MEMCARDMENU *);
 void Menu_ResetState(MEMCARDMENU *);
 extern int D_002D3750;
 
-MEMCARDMENU *MemcardMenu_Construct(MEMCARDMENU *pmenu) {
-    Menu_Construct(pmenu);
-    ((MENUVIEW *)pmenu)->vtable = &D_002D3750; /* retail stores the class' table over the base class' by hand */
-    pmenu->oid = 0x52C;
-    pmenu->state = -1;
-    Menu_ResetState(pmenu);
-    return pmenu;
+MEMCARDMENU *MemcardMenu_Construct(MEMCARDMENU *menu) {
+    Menu_Construct(menu);
+    ((MENUVIEW *)menu)->vtable = &D_002D3750; /* retail stores the class' table over the base class' by hand */
+    menu->oid = 0x52C;
+    menu->state = CARD_PROMPT_NONE;
+    Menu_ResetState(menu);
+    return menu;
 }
 
 }
@@ -38,11 +44,11 @@ struct MEMCARDMENUHOST : MEMCARDMENU {
 };
 
 extern "C" MENU *MemcardMenu_Construct(MENU *menu) {
-    MEMCARDMENUHOST *pmenu = new (menu) MEMCARDMENUHOST;
-    Menu_Construct(pmenu);
-    pmenu->oid = 0x52C;
-    pmenu->state = -1;
-    Menu_ResetState(pmenu);
-    return pmenu;
+    MEMCARDMENUHOST *cardMenu = new (menu) MEMCARDMENUHOST;
+    Menu_Construct(cardMenu);
+    cardMenu->oid = 0x52C;
+    cardMenu->state = -1; /* CARD_PROMPT_NONE; tests/test_reports.py builds this branch on its own */
+    Menu_ResetState(cardMenu);
+    return cardMenu;
 }
 #endif

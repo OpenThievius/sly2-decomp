@@ -32,29 +32,31 @@ static inline void RotateMatrix3(MATRIX3Q *out, const MATRIX3Q &rotation, const 
     out->row[2] = result.row[2];
 }
 
-extern "C" void ProjectRipTransform__FP3RIPf(RIP *rip, float)
+/* Moves the effect one step: turns it by its spin, which its damping slows, then moves it by its velocity after the acceleration, curl and
+   damping at field_0xA0 changed it. */
+extern "C" void ProjectRipTransform__FP3RIPf(RIP *effect, float)
 {
-    QW *angular = (QW *)((char *)rip + 0xD0);
-    if (!FIsZeroW__FP6VECTOR(*angular)) {
-        float damping = *(float *)((char *)rip + 0xE4);
-        QW scaled = VectorScaleX(*angular, VectorHolderFromFloat(1.0f + damping * g_2dded0.dt).m_q);
-        *angular = scaled;
-        float speed = LaneX(SqrtX(SquaredLength(scaled)));
-        if (speed > 0.0001f) {
+    QW *spin = &effect->field_0xD0;
+    if (!FIsZeroW__FP6VECTOR(*spin)) {
+        float spinDamping = *(float *)((char *)effect + 0xE4);
+        QW spinDamped = VectorScaleX(*spin, VectorHolderFromFloat(1.0f + spinDamping * g_2dded0.dt).m_q);
+        *spin = spinDamped;
+        float spinRate = LaneX(SqrtX(SquaredLength(spinDamped)));
+        if (spinRate > 0.0001f) {
             VECTORQW axis;
-            axis.q = ScaleByReciprocalX(scaled, VectorHolderFromFloat(speed).m_q);
-            MATRIX3Q product;
-            MATRIX3Q rotation = LoadRotateMatrixRad(axis.q, speed * g_2dded0.dt);
-            RotateMatrix3(&product, rotation, *(MATRIX3Q *)&rip->field_0x40);
-            *(MATRIX3Q *)&rip->field_0x40 = product;
+            axis.q = ScaleByReciprocalX(spinDamped, VectorHolderFromFloat(spinRate).m_q);
+            MATRIX3Q turned;
+            MATRIX3Q rotation = LoadRotateMatrixRad(axis.q, spinRate * g_2dded0.dt);
+            RotateMatrix3(&turned, rotation, *(MATRIX3Q *)&effect->field_0x40);
+            *(MATRIX3Q *)&effect->field_0x40 = turned;
         }
     }
-    rip->posPrev = rip->pos;
+    effect->posPrev = effect->pos;
     int moving = 0;
-    if (!FIsZeroV__FP6VECTOR(rip->field_0x90) || !FIsZeroDv__FP6VECTOR(rip->field_0xA0))
+    if (!FIsZeroV__FP6VECTOR(effect->field_0x90) || !FIsZeroDv__FP6VECTOR(effect->field_0xA0))
         moving = 1;
     if (moving) {
-        rip->field_0x90 = TransformPointByMatrix(rip->field_0x90, CalculateEmitdvMatrix((EMITDV *)&rip->field_0xA0));
-        rip->pos = ScaleAddX(rip->pos, rip->field_0x90, VectorHolderFromMemory(g_2dded0.dt).m_q);
+        effect->field_0x90 = TransformPointByMatrix(effect->field_0x90, CalculateEmitdvMatrix((EMITDV *)&effect->field_0xA0));
+        effect->pos = ScaleAddX(effect->pos, effect->field_0x90, VectorHolderFromMemory(g_2dded0.dt).m_q);
     }
 }

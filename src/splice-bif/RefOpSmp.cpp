@@ -2,14 +2,16 @@
 #include "sly2.h"
 #include "cref.h"
 struct CFrame;
-extern "C" CRef CRef_RefCoerceF32(CRef *pref);
-extern "C" CRef RefOpSmp(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef CRef_RefCoerceF32(CRef *);
+
+// Script built-in: a smoothing block (what GSmooth takes) from its three numbers.
+extern "C" CRef RefOpSmp(int count, CRef *arguments, CFrame *frame)
 {
-    CRef ref;
-    ref.SetTag(TAGK_Smp);
-    float *pvec = (float *)ref.m_tag.m_psmp;
+    CRef result;
+    result.SetTag(TAGK_Smp);
+    float *parameters = (float *)result.m_tag.m_psmp;
     for (int index = 0; index < 3; index++) {
-        pvec[index] = CRef_RefCoerceF32(&aref[index]).m_tag.m_g;
+        parameters[index] = CRef_RefCoerceF32(&arguments[index]).m_tag.m_g;
     }
-    return ref;
+    return result;
 }

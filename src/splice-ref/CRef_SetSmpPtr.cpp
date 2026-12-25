@@ -1,20 +1,28 @@
 #include "sly2.h"
-struct P8 { char b[8]; };
-struct SM_1298F0 { P8 head; int tail; };
-struct CRef_1298F0 { int tagk; SM_1298F0 *psm; };
-struct SmBox_1298F0 { SM_1298F0 sm; int refs; };
-extern "C" {
-void CRef_Destruct(CRef_1298F0 *);
-SmBox_1298F0 *PvAllocSlotheapImpl(void *);
-extern char B_004521E8[];
-CRef_1298F0 *CRef_SetSmpPtr(CRef_1298F0 *self, SM_1298F0 *psm) {
-    CRef_Destruct(self);
-    self->tagk = 0x1E;
-    SmBox_1298F0 *box = PvAllocSlotheapImpl(B_004521E8);
-    box->refs = 0;
-    self->psm = &box->sm;
-    box->refs++;
-    *self->psm = *psm;
+struct SLOTHEAP;
+extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *); /* before crefboxes.h, which declares it without C linkage */
+#include "crefboxes.h"
+
+// The three numbers of a smoothing block (what GSmooth takes), copied as one value.
+struct SmoothingBlock {
+    f32 parameters[3];
+};
+struct SmoothingBox {
+    SmoothingBlock block;
+    s32 cref;
+};
+
+extern SLOTHEAP B_004521E8;
+
+// Makes the value a copy of a smoothing block, in a counted box, and drops what it held.
+extern "C" CRef *CRef_SetSmpPtr(CRef *self, SmoothingBlock *block)
+{
+    self->Decref();
+    self->m_tagk = TAGK_Smp;
+    SmoothingBox *box = (SmoothingBox *)PvAllocSlotheapImpl(&B_004521E8);
+    box->cref = 0;
+    self->m_tag.m_psmp = (SMP *)&box->block;
+    box->cref++;
+    *(SmoothingBlock *)self->m_tag.m_psmp = *block;
     return self;
-}
 }

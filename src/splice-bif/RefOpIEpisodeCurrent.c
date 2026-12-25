@@ -1,11 +1,10 @@
-#include "types.h"
+#include "cref.h"
 
-typedef struct RefCellS32 { s32 tag; s32 value; } RefCellS32;
+s32 IEpisodeCurrent();
 
-s32 IEpisodeCurrent();                              /* extern */
-
-RefCellS32 *RefOpIEpisodeCurrent(RefCellS32 *ref) {
-    ref->value = IEpisodeCurrent();
-    ref->tag = 0x15;
-    return ref;
+// Script built-in: the index of the current episode.
+CRef *RefOpIEpisodeCurrent(CRef *result) {
+    result->m_tag.m_n = IEpisodeCurrent();
+    result->m_tagk = TAGK_S32;
+    return result;
 }

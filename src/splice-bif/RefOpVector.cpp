@@ -3,36 +3,38 @@
 #include "cref.h"
 #include "timedcall.h"
 struct CFrame;
-extern "C" CRef CRef_RefCoerceF32(CRef *pref);
-extern "C" CRef RefOpVector(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef CRef_RefCoerceF32(CRef *);
+
+// Script built-in: a vector. No argument gives zero, one number all three components, three numbers one each.
+extern "C" CRef RefOpVector(int count, CRef *arguments, CFrame *frame)
 {
-    CRef refVector;
-    refVector.SetTag(TAGK_Vector);
-    float *pvec = (float *)refVector.m_tag.m_pvector;
-    CPair *ppair;
-    if (carg > 0) ppair = aref[0].m_tag.m_ppair;
-    switch (carg) {
+    CRef result;
+    result.SetTag(TAGK_Vector);
+    float *components = (float *)result.m_tag.m_pvector;
+    CPair *argument;
+    if (count > 0) argument = arguments[0].m_tag.m_ppair;
+    switch (count) {
     case 0:
-        pvec[2] = 0.0f;
-        pvec[1] = 0.0f;
-        pvec[0] = 0.0f;
+        components[2] = 0.0f;
+        components[1] = 0.0f;
+        components[0] = 0.0f;
         break;
     case 1: {
-        CRef refTemp = CRef_RefCoerceF32(&ppair->ref);
-        float g = refTemp.m_tag.m_g;
-        pvec[2] = g;
-        pvec[1] = g;
-        pvec[0] = g;
+        CRef number = CRef_RefCoerceF32(&argument->ref);
+        float component = number.m_tag.m_g;
+        components[2] = component;
+        components[1] = component;
+        components[0] = component;
         break;
     }
     case 3: {
         for (int index = 0; index < 3; index++) {
-            CRef refTemp = CRef_RefCoerceF32(&ppair->ref);
-            pvec[index] = refTemp.m_tag.m_g;
-            ppair = ppair->next;
+            CRef number = CRef_RefCoerceF32(&argument->ref);
+            components[index] = number.m_tag.m_g;
+            argument = argument->next;
         }
         break;
     }
     }
-    return refVector;
+    return result;
 }

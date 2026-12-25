@@ -1,31 +1,38 @@
-#include "sly2.h"
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "rhythm.h"
+/* the track on the screen, and where the cursor waits before the first beat */
+#define TRACK_LEFT 100.0f
+#define TRACK_WIDTH 440.0f
+#define TRACK_HEIGHT_ON_SCREEN 468.80002f
+#define CURSOR_LEFT 10.0f
+
 void CopyAb(void *, void *, unsigned int);
-extern "C" void SetRhythmState(void *, int);
-struct BEAT { float time; u8 unknown_0x4[0xC]; VECTOR pos; int hit; u8 unknown_0x24[0xC]; };
-struct RHYTHM { u8 unknown_0x0[0x60]; int count; u8 unknown_0x64[0xC]; BEAT beat[6]; u8 unknown_0x190[0x190 - 0x70 - 6 * 0x30]; int cursorState; int cursorBeat; u8 unknown_0x198[8]; VECTOR cursor; };
-extern "C" void SetRhythmBeats(RHYTHM *rhythm, int state, int count, void *beats)
+extern "C" void SetRhythmState(RHYTHM *, int);
+
+/* Gives the game a list of beats, laid out along the track by their times, and changes its state. */
+extern "C" void SetRhythmBeats(RHYTHM *rhythm, int state, int count, void *source)
 {
-    rhythm->count = count;
+    rhythm->cbeat = count;
     if (count != 0) {
-        BEAT *list = rhythm->beat;
-        CopyAb(list, beats, count * 0x30);
-        VECTOR *first_cursor = &rhythm->cursor;
-        float first = rhythm->beat[0].time;
-        float last = rhythm->beat[rhythm->count - 1].time;
+        RHYTHMBEAT *beats = rhythm->abeat;
+        CopyAb(beats, source, count * sizeof(RHYTHMBEAT));
+        VECTOR *trackStart = &rhythm->posCursor;
+        float first = rhythm->abeat[0].time;
+        float last = rhythm->abeat[rhythm->cbeat - 1].time;
         float span = last - first;
-        rhythm->cursor.x = 100.0f;
-        first_cursor->y = 468.80002f;
-        first_cursor->z = 0.0f;
-        float scale = 440.0f / span;
-        for (int i = 0; i < rhythm->count; i++) {
-            list[i].pos = rhythm->cursor;
-            list[i].hit = 0;
-            list[i].pos.x = list[i].pos.x + scale * (list[i].time - first);
+        rhythm->posCursor.x = TRACK_LEFT;
+        trackStart->y = TRACK_HEIGHT_ON_SCREEN;
+        trackStart->z = 0.0f;
+        float scale = TRACK_WIDTH / span;
+        for (int index = 0; index < rhythm->cbeat; index++) {
+            beats[index].pos = rhythm->posCursor;
+            beats[index].hit = 0;
+            beats[index].pos.x = beats[index].pos.x + scale * (beats[index].time - first);
         }
-        VECTOR *second = &rhythm->cursor;
-        second->x = 10.0f;
-        second->y = 468.80002f;
-        second->z = 0.0f;
+        VECTOR *cursor = &rhythm->posCursor;
+        cursor->x = CURSOR_LEFT;
+        cursor->y = TRACK_HEIGHT_ON_SCREEN;
+        cursor->z = 0.0f;
         rhythm->cursorState = 0;
         rhythm->cursorBeat = 0;
     }

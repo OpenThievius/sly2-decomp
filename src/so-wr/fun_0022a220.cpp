@@ -8,18 +8,30 @@
 #include "geom.h"
 #include "sw.h"
 #include "vectorops.h"
+
+#define FACE_FLAG_MARKED 0x4000 // the BSP walk sets it on each face it lists
+#define MAX_FACES 0x4000
+#define SIGHT_QUAD_CORNERS 4
+enum BspWalkResult {
+    BSP_WALK_INSIDE = 0,  // the polygon is inside the shape
+    BSP_WALK_OUTSIDE = 1,
+    BSP_WALK_FACES = 2    // the faces it meets are listed
+};
+
 union VU_SCALE { QW q; VECTOR v; };
 union PLANE { QW plane; struct { float x, y, z, w; } parts; };
 /* a face of a shape (geom.h's GEOMSURF) with the mark the BSP walk sets in its flags */
 struct PLN { QW plane; GEOMEDGE *pedge; s32 reserved; s32 grf; s32 pad; };
 struct BSP { BSP *pbspNeg; BSP *pbspPos; PLN *ppln; };
-struct MARKER {
+
+/* the beacon over an object of the level (so_wr_22a908.cpp draws it), as this function sees it */
+struct BEACON {
     u8 unknown_0x0[0x168];
-    void *palo;
+    /* 0x168 */ void *target;        /* the object it is over */
     u8 unknown_0x16C[0xC];
-    s32 cActivate;
-    s32 fValid;
-    float dz;
+    /* 0x178 */ s32 heightCameraSerial; /* the camera activation the height was computed for */
+    /* 0x17C */ s32 heightValid;
+    /* 0x180 */ float height;        /* how far its head is raised so that the camera sees it over what is between them */
 };
 struct VU_QUAD {
     QW m_q;
@@ -59,12 +71,12 @@ static inline QW PlaneThrough(QW posA, QW posB, QW posC)
 }
 
 /* The corners of the vertical sight quad: the point and the camera, and the same two raised by the scale of D_002C4490 */
-static inline void SetSightQuad(QW *apos, const QW &posCam, const QW &pos)
+static inline void SetSightQuad(QW *corners, const QW &cameraPosition, const QW &position)
 {
-    apos[0] = pos;
-    apos[1] = Raised(pos);
-    apos[2] = Raised(posCam);
-    apos[3] = posCam;
+    corners[0] = position;
+    corners[1] = Raised(position);
+    corners[2] = Raised(cameraPosition);
+    corners[3] = cameraPosition;
 }
 
 /* The point at the fraction t from posA to posB */
@@ -77,102 +89,104 @@ static inline QW PosBlend(const QW &posA, const QW &posB, float t)
     return BlendX(scaleA, posA, scale.q, posB);
 }
 
-/* The world position of the object the marker is on, or of the marker itself */
-static inline QW PosMarker(MARKER *pmarker)
+/* The world position of the object the beacon is over, or of the beacon itself */
+static inline QW BeaconPosition(BEACON *beacon)
 {
-    if (pmarker->palo)
-        return PosLoWorld(pmarker->palo);
-    return PosLoWorld(pmarker);
+    if (beacon->target)
+        return PosLoWorld(beacon->target);
+    return PosLoWorld(beacon);
 }
 
-extern "C" void func_0022A220(MARKER *pmarker)
+// Works out how far the beacon's head must be raised for the camera to see it, once per camera activation: among the edges that cross the
+// vertical quad from the camera to the beacon, the one with the steepest line of sight sets the height.
+extern "C" void func_0022A220(BEACON *beacon)
 {
-    if (pmarker->cActivate == B_002DDF40.cplook.cActivate)
+    if (beacon->heightCameraSerial == B_002DDF40.cplook.cActivate)
         return;
-    pmarker->cActivate = B_002DDF40.cplook.cActivate;
-    VectorHolder posCam = HolderOf(B_002DDF40.mat.row[3]);
-    VectorHolder pos = HolderOf(PosMarker(pmarker));
-    pmarker->fValid = 0;
-    pmarker->dz = 0.0f;
-    QW apos[4];
-    PLANE aplane[4];
-    SetSightQuad(apos, posCam.m_q, pos.m_q);
-    QW plane = PlaneThrough(posCam.m_q, pos.m_q, apos[1]);
-    for (int i = 0; i < 4; i++) {
-        QW edge = VectorSub(*(apos + (i + 1) % 4), *(apos + i));
+    beacon->heightCameraSerial = B_002DDF40.cplook.cActivate;
+    VectorHolder cameraPosition = HolderOf(B_002DDF40.mat.row[3]);
+    VectorHolder position = HolderOf(BeaconPosition(beacon));
+    beacon->heightValid = 0;
+    beacon->height = 0.0f;
+    QW corners[SIGHT_QUAD_CORNERS];
+    PLANE edgePlanes[SIGHT_QUAD_CORNERS];
+    SetSightQuad(corners, cameraPosition.m_q, position.m_q);
+    QW plane = PlaneThrough(cameraPosition.m_q, position.m_q, corners[1]);
+    for (int corner = 0; corner < SIGHT_QUAD_CORNERS; corner++) {
+        QW edge = VectorSub(*(corners + (corner + 1) % SIGHT_QUAD_CORNERS), *(corners + corner));
         VU_QUAD planeCopy;
         planeCopy.m_q = plane;
         QW normal = CrossProduct(edge, planeCopy.m_q);
         normal = ScaleByReciprocalX(normal, SqrtX(SquaredLength(normal)));
-        InitPlaneFromNormalPos(&aplane[i], normal, *(apos + i));
+        InitPlaneFromNormalPos(&edgePlanes[corner], normal, *(corners + corner));
     }
     CStackFrame frame;
-    PLN **apln;
+    PLN **faces;
     {
-        ALLOCREQ req;
-        req.cb = 0x10000;
-        req.cbAlign = 0x10;
-        apln = (PLN **)PvAllocStackImpl__Fi(&req);
+        ALLOCREQ request;
+        request.cb = MAX_FACES * sizeof(PLN *);
+        request.cbAlign = 0x10;
+        faces = (PLN **)PvAllocStackImpl__Fi(&request);
     }
-    int cgeom;
-    GEOM **ageom;
+    int shapeCount;
+    GEOM **shapes;
     {
-        bevy_camera_follow_push_out(&B_003DD490, VectorMiniXyz(posCam.m_q, pos.m_q),
-                                    ScaleAddX(VectorMaxXyz(posCam.m_q, pos.m_q), g_2a2dc0, VectorHolderFromMemory(D_002C4490).m_q), (void *)func_0014F030, 0, &cgeom,
-                                    &ageom);
+        bevy_camera_follow_push_out(&B_003DD490, VectorMiniXyz(cameraPosition.m_q, position.m_q),
+                                    ScaleAddX(VectorMaxXyz(cameraPosition.m_q, position.m_q), g_2a2dc0, VectorHolderFromMemory(D_002C4490).m_q),
+                                    (void *)func_0014F030, 0, &shapeCount, &shapes);
     }
-    QW delta = VectorSub(pos.m_q, posCam.m_q);
+    QW delta = VectorSub(position.m_q, cameraPosition.m_q);
     float length = LaneXMoved(SqrtX(SquaredLengthXy(delta)));
-    float slopeMax = LaneZInGeneralRegister(delta) / length;
-    float slopeBase = slopeMax;
-    for (int igeom = 0; igeom < cgeom; igeom++) {
-        GEOM *pgeom = ageom[igeom];
-        GEOMBSP *pbspc = &pgeom->bsp;
-        s32 cplnLeft = 0x4000;
-        PLN **pplnEnd = apln;
-        switch (bevy_physics_point_118d08(pbspc->absp, pbspc->absp + pbspc->cbspBound, 4, apos, &cplnLeft, &pplnEnd)) {
-        case 1:
+    float steepestSlope = LaneZInGeneralRegister(delta) / length;
+    float directSlope = steepestSlope;
+    for (int shapeIndex = 0; shapeIndex < shapeCount; shapeIndex++) {
+        GEOM *shape = shapes[shapeIndex];
+        GEOMBSP *tree = &shape->bsp;
+        s32 facesLeft = MAX_FACES;
+        PLN **facesEnd = faces;
+        switch (bevy_physics_point_118d08(tree->absp, tree->absp + tree->cbspBound, SIGHT_QUAD_CORNERS, corners, &facesLeft, &facesEnd)) {
+        case BSP_WALK_OUTSIDE:
             continue;
-        case 0:
+        case BSP_WALK_INSIDE:
             return;
-        case 2:
+        case BSP_WALK_FACES:
             break;
         }
-        int cpln = pplnEnd - apln;
-        int ipln;
-        for (ipln = 0; ipln < cpln; ipln++) {
-            for (GEOMEDGE *pedge = apln[ipln]->pedge; pedge; pedge = pedge->apedgeNext[0]) {
-                PLN *pplnOther = (PLN *)pgeom->shapeWorld.asurf + pedge->aisurf[1];
-                if (!(pplnOther->grf & 0x4000))
+        int faceCount = facesEnd - faces;
+        int faceIndex;
+        for (faceIndex = 0; faceIndex < faceCount; faceIndex++) {
+            for (GEOMEDGE *edge = faces[faceIndex]->pedge; edge; edge = edge->apedgeNext[0]) {
+                PLN *otherFace = (PLN *)shape->shapeWorld.asurf + edge->aisurf[1];
+                if (!(otherFace->grf & FACE_FLAG_MARKED))
                     continue;
-                VectorHolder posStart = HolderOf(pgeom->shapeWorld.apos[pedge->aipos[0]]);
-                VectorHolder posEnd = HolderOf(pgeom->shapeWorld.apos[pedge->aipos[1]]);
-                float distanceA = LaneXMoved(PlaneDistance(plane, posStart.m_q));
-                float distanceB = LaneXMoved(PlaneDistance(plane, posEnd.m_q));
-                if (0.0f < distanceA && 0.0f < distanceB)
+                VectorHolder posStart = HolderOf(shape->shapeWorld.apos[edge->aipos[0]]);
+                VectorHolder posEnd = HolderOf(shape->shapeWorld.apos[edge->aipos[1]]);
+                float startDistance = LaneXMoved(PlaneDistance(plane, posStart.m_q));
+                float endDistance = LaneXMoved(PlaneDistance(plane, posEnd.m_q));
+                if (0.0f < startDistance && 0.0f < endDistance)
                     continue;
-                if (distanceA < 0.0f && distanceB < 0.0f)
+                if (startDistance < 0.0f && endDistance < 0.0f)
                     continue;
-                float t = distanceA / (distanceA - distanceB);
-                QW posHit = PosBlend(posStart.m_q, posEnd.m_q, t);
-                int fInside = 0;
-                if (LaneXMoved(PlaneDistance(aplane[0].plane, posHit)) < 0.0f &&
-                    LaneXMoved(PlaneDistance(aplane[1].plane, posHit)) < 0.0f &&
-                    LaneXMoved(PlaneDistance(aplane[2].plane, posHit)) < 0.0f &&
-                    LaneXMoved(PlaneDistance(aplane[3].plane, posHit)) < 0.0f)
-                    fInside = 1;
-                if (fInside) {
-                    delta = VectorSub(posHit, posCam.m_q);
-                    float lengthHit = LaneXMoved(SqrtX(SquaredLengthXy(delta)));
-                    float slope = LaneZInGeneralRegister(delta) / lengthHit;
-                    if (slopeMax < slope)
-                        slopeMax = slope;
+                float t = startDistance / (startDistance - endDistance);
+                QW hitPosition = PosBlend(posStart.m_q, posEnd.m_q, t);
+                int inside = 0;
+                if (LaneXMoved(PlaneDistance(edgePlanes[0].plane, hitPosition)) < 0.0f &&
+                    LaneXMoved(PlaneDistance(edgePlanes[1].plane, hitPosition)) < 0.0f &&
+                    LaneXMoved(PlaneDistance(edgePlanes[2].plane, hitPosition)) < 0.0f &&
+                    LaneXMoved(PlaneDistance(edgePlanes[3].plane, hitPosition)) < 0.0f)
+                    inside = 1;
+                if (inside) {
+                    delta = VectorSub(hitPosition, cameraPosition.m_q);
+                    float hitLength = LaneXMoved(SqrtX(SquaredLengthXy(delta)));
+                    float slope = LaneZInGeneralRegister(delta) / hitLength;
+                    if (steepestSlope < slope)
+                        steepestSlope = slope;
                 }
             }
         }
-        for (ipln = 0; ipln < cpln; ipln++)
-            apln[ipln]->grf &= ~0x4000;
+        for (faceIndex = 0; faceIndex < faceCount; faceIndex++)
+            faces[faceIndex]->grf &= ~FACE_FLAG_MARKED;
     }
-    pmarker->fValid = 1;
-    pmarker->dz = (slopeMax - slopeBase) * LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(posCam.m_q, pos.m_q))));
+    beacon->heightValid = 1;
+    beacon->height = (steepestSlope - directSlope) * LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(cameraPosition.m_q, position.m_q))));
 }

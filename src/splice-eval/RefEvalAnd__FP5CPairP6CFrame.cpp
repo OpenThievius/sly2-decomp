@@ -4,17 +4,18 @@
 struct CFrame;
 extern "C" CRef RefEval(CPair *, CFrame *);
 
-extern "C" CRef RefEvalAnd__FP5CPairP6CFrame(CPair *ppair, CFrame *pframe)
+// The special form "and": evaluates its operands in turn up to the first that is false; the last one evaluated is the value, true without operands.
+extern "C" CRef RefEvalAnd__FP5CPairP6CFrame(CPair *expression, CFrame *frame)
 {
-    CRef refResult;
-    refResult.m_tagk = TAGK_Nil;
-    refResult.SetBool(1);
-    CPair *ppairOperand = ppair->ref.m_tag.m_ppair->next;
-    while (ppairOperand != 0) {
-        refResult = RefEval(ppairOperand, pframe);
-        if (refResult.m_tagk == TAGK_Bool && refResult.m_tag.m_bool == 0)
-            return refResult;
-        ppairOperand = ppairOperand->next;
+    CRef result;
+    result.m_tagk = TAGK_Nil;
+    result.SetBool(1);
+    CPair *operand = expression->ref.m_tag.m_ppair->next;
+    while (operand != 0) {
+        result = RefEval(operand, frame);
+        if (result.m_tagk == TAGK_Bool && result.m_tag.m_bool == 0)
+            return result;
+        operand = operand->next;
     }
-    return refResult;
+    return result;
 }

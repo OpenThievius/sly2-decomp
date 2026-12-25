@@ -4,18 +4,22 @@
 extern "C" void InitXfm(BLIPG *);
 extern "C" void InitDl__FP2DLi(DL *, int);
 extern "C" void func_001A6CA8(BLIPG *, int);
-void InitBlipg(BLIPG *pblipg)
+
+#define LO_FLAGS_IN_PLACE 1 /* grfSw holds the flags itself; else entry points at them */
+#define LO_FLAGS_BLIPG 0xE
+
+void InitBlipg(BLIPG *blipg)
 {
-    InitXfm(pblipg);
-    InitDl__FP2DLi(&pblipg->dlBlips, BLIP_DLE_OFFSET);
-    pblipg->oid = -1;
-    pblipg->LO::radius = 1.0e10f;
-    func_001A6CA8(pblipg, 1);
-    u32 grf = pblipg->grfSw;
-    if (((grf ^ 1) & 1) != 0) {
-        GRFENTRY *pgrfentry = pblipg->pgrfentry;
-        pgrfentry->grf = (pgrfentry->grf & 1) | 0xe;
+    InitXfm(blipg);
+    InitDl__FP2DLi(&blipg->dlBlips, BLIP_DLE_OFFSET);
+    blipg->oid = -1;
+    blipg->LO::radius = 1.0e10f;
+    func_001A6CA8(blipg, 1);
+    u32 flags = blipg->grfSw;
+    if (((flags ^ LO_FLAGS_IN_PLACE) & LO_FLAGS_IN_PLACE) != 0) {
+        GRFENTRY *entry = blipg->pgrfentry;
+        entry->grf = (entry->grf & LO_FLAGS_IN_PLACE) | LO_FLAGS_BLIPG;
     } else {
-        pblipg->grfSw = (grf & 1) | 0xe;
+        blipg->grfSw = (flags & LO_FLAGS_IN_PLACE) | LO_FLAGS_BLIPG;
     }
 }

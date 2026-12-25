@@ -1,11 +1,10 @@
-#include "types.h"
+#include "cref.h"
 
-typedef struct RefCellS32 { s32 tag; s32 value; } RefCellS32;
+s32 IdCurrentLevel();
 
-s32 IdCurrentLevel();                               /* extern */
-
-RefCellS32 *RefOpIdCurrentLevel(RefCellS32 *ref) {
-    ref->value = IdCurrentLevel();
-    ref->tag = 0x15;
-    return ref;
+// Script built-in: the id of the current level.
+CRef *RefOpIdCurrentLevel(CRef *result) {
+    result->m_tag.m_n = IdCurrentLevel();
+    result->m_tagk = TAGK_S32;
+    return result;
 }

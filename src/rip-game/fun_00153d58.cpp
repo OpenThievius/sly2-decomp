@@ -2,17 +2,20 @@
 #include "types.h"
 #include "lo.h"
 #include "sw.h"
+#define LO_FLAGS_IN_PLACE 1 /* grfSw holds the flags itself; else pgrfentry points at them */
+#define LO_FLAG_UPDATED 2
+
 extern "C" {
 void InitXfm();
 void func_001A6CA8(LO *, s32);
-void func_00153D58(LO *lo) {
+void func_00153D58(LO *object) {
     InitXfm();
-    func_001A6CA8(lo, 1);
-    u32 flags = lo->grfSw;
-    if ((flags ^ 1) & 1) {
-        lo->pgrfentry->grf |= 2;
+    func_001A6CA8(object, 1);
+    u32 flags = object->grfSw;
+    if ((flags ^ LO_FLAGS_IN_PLACE) & LO_FLAGS_IN_PLACE) {
+        object->pgrfentry->grf |= LO_FLAG_UPDATED;
         return;
     }
-    lo->grfSw = flags | 2;
+    object->grfSw = flags | LO_FLAG_UPDATED;
 }
 }

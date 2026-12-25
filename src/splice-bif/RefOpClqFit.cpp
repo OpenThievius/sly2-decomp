@@ -4,19 +4,21 @@ struct CFrame;
 struct CLQ;
 extern "C" CRef CRef_RefCoerceF32(CRef *);
 void FitClq__FffffP3CLQ(float, float, float, float, CLQ *);
-extern "C" CRef RefOpClqFit(int carg, CRef *aref, CFrame *pframe)
+
+// Script built-in: the quadratic FitClq fits through its four numbers (the values at 0 and 1, then a third point's position and value).
+extern "C" CRef RefOpClqFit(int count, CRef *arguments, CFrame *frame)
 {
-    CRef refClq;
-    refClq.SetTag(TAGK_Clq);
+    CRef result;
+    result.SetTag(TAGK_Clq);
     {
-        CRef refG0 = CRef_RefCoerceF32(&aref[0]);
-        float g0 = refG0.m_tag.m_g;
-        CRef refG1 = CRef_RefCoerceF32(&aref[1]);
-        float g1 = refG1.m_tag.m_g;
-        CRef refG2 = CRef_RefCoerceF32(&aref[2]);
-        float g2 = refG2.m_tag.m_g;
-        CRef refG3 = CRef_RefCoerceF32(&aref[3]);
-        FitClq__FffffP3CLQ(g0, g1, g2, refG3.m_tag.m_g, refClq.m_tag.m_pclq);
+        CRef valueAtZero = CRef_RefCoerceF32(&arguments[0]);
+        float atZero = valueAtZero.m_tag.m_g;
+        CRef valueAtOne = CRef_RefCoerceF32(&arguments[1]);
+        float atOne = valueAtOne.m_tag.m_g;
+        CRef thirdPosition = CRef_RefCoerceF32(&arguments[2]);
+        float position = thirdPosition.m_tag.m_g;
+        CRef thirdValue = CRef_RefCoerceF32(&arguments[3]);
+        FitClq__FffffP3CLQ(atZero, atOne, position, thirdValue.m_tag.m_g, result.m_tag.m_pclq);
     }
-    return refClq;
+    return result;
 }

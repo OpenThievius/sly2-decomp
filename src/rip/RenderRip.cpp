@@ -1,17 +1,20 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "rip.h"
-struct Rows { QW row[3]; };
+#include "matrix3q.h"
 extern "C" {
-int FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3(RIP *, QW, Rows *);
+int FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3(RIP *, QW, MATRIX3Q *);
 void RemoveRip(RIP *);
 }
-extern "C" void RenderRip(RIP *prip)
+
+/* Draws the effect where it is, and removes it when there is nothing left to draw. */
+extern "C" void RenderRip(RIP *effect)
 {
-    QW pos = prip->pos;
-    Rows mat;
-    mat.row[0] = prip->field_0x40;
-    mat.row[1] = prip->field_0x50;
-    mat.row[2] = prip->field_0x60;
-    if (FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3(prip, pos, &mat) == 0)
-        RemoveRip(prip);
+    QW pos = effect->pos;
+    MATRIX3Q rotation;
+    rotation.row[0] = effect->field_0x40;
+    rotation.row[1] = effect->field_0x50;
+    rotation.row[2] = effect->field_0x60;
+    if (FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3(effect, pos, &rotation) == 0)
+        RemoveRip(effect);
 }

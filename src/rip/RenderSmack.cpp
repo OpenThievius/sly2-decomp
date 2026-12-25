@@ -7,11 +7,14 @@
 #include "vu0inline.h"
 
 union VU_VECTOR { QW q; VECTOR v; };
-struct SMACKI { u8 unknown_0x0[0x40]; QW axis; };
+/* the flight an effect in camera space is given; only the word read here */
+struct SMACKFLIGHT { u8 unknown_0x0[0x40]; QW spinAxis; };
+
+/* an effect in camera space */
 struct SMACK : RIP {
-    SMACKI *psmacki; /* 0xF0 */
+    /* 0xF0 */ SMACKFLIGHT *flight;
     u8 unknown_0xF4[0xC];
-    QW posScreen; /* 0x100 */
+    /* 0x100 */ QW posCamera;
 };
 extern "C" {
 QW ConvertCmScreenToWorld(CM *, QW);
@@ -34,21 +37,23 @@ static inline MATRIX3Q MulBasis(const MATRIX3Q &matrix, const MATRIX3Q &basis) r
     product.row[2] = result.row[2];
 }
 
-extern "C" void RenderSmack(SMACK *psmack)
+/* Draws the effect at its place in camera space, turning from its first rotation to the camera's and spinning once about its flight's axis
+   over its life. */
+extern "C" void RenderSmack(SMACK *effect)
 {
-    MATRIX3Q copy;
+    MATRIX3Q toCamera;
     MATRIX3Q turn;
     MATRIX3Q spin;
-    MATRIX3Q result;
+    MATRIX3Q drawn;
     VU_VECTOR axis;
-    float rad;
-    QW pos = ConvertCmScreenToWorld(&B_002DDF40, psmack->posScreen);
-    MATRIX3Q *pmat = (MATRIX3Q *)&psmack->field_0x40;
-    copy = MatMulMatTransMat(pmat, (MATRIX3Q *)&B_002DDF40.mat);
-    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&copy, &rad, &axis.v);
-    float fraction = (g_2dded0.t - psmack->tStart) / psmack->dtLifetime;
-    turn = LoadRotateMatrixRad(axis.q, rad * fraction);
-    spin = LoadRotateMatrixRad(psmack->psmacki->axis, 2.0f * fraction * 3.1415927f);
-    result = MulBasis(*pmat, MulBasis(spin, turn));
-    FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3(psmack, pos, &result);
+    float angle;
+    QW pos = ConvertCmScreenToWorld(&B_002DDF40, effect->posCamera);
+    MATRIX3Q *rotation = (MATRIX3Q *)&effect->field_0x40;
+    toCamera = MatMulMatTransMat(rotation, (MATRIX3Q *)&B_002DDF40.mat);
+    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&toCamera, &angle, &axis.v);
+    float lifeFraction = (g_2dded0.t - effect->tStart) / effect->dtLifetime;
+    turn = LoadRotateMatrixRad(axis.q, angle * lifeFraction);
+    spin = LoadRotateMatrixRad(effect->flight->spinAxis, 2.0f * lifeFraction * 3.1415927f);
+    drawn = MulBasis(*rotation, MulBasis(spin, turn));
+    FRenderRipPosMat__FP3RIPP2CMP6VECTORP7MATRIX3(effect, pos, &drawn);
 }

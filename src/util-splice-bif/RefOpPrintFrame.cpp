@@ -1,7 +1,9 @@
 #include "sly2.h"
 #include "cref.h"
-CRef *RefOpPrintFrame(CRef *prefReturn)
+
+// Script built-in: does nothing. No value.
+CRef *RefOpPrintFrame(CRef *result)
 {
-    prefReturn->SetTag(TAGK_Void);
-    return prefReturn;
+    result->SetTag(TAGK_Void);
+    return result;
 }

@@ -1,17 +1,18 @@
-struct RefArg_1226B0 { int tag; union { int i; float f; } v; };
-extern "C" {
-float atan2f(float, float);
-RefArg_1226B0 *RefOpAtan2(RefArg_1226B0 *out, int unused, RefArg_1226B0 *args) {
-    float sp[2] __attribute__((aligned(16)));
-    int i;
-    for (i = 0; i < 2; i++) {
-        if (args[i].tag == 0x16)
-            sp[i] = args[i].v.f;
+#include "cref.h"
+extern "C" float atan2f(float, float);
+
+// Script built-in: the angle in radians of the point (arguments[1], arguments[0]), each an int or a float.
+extern "C" CRef *RefOpAtan2(CRef *result, int count, CRef *arguments)
+{
+    float operands[2] __attribute__((aligned(16)));
+    int index;
+    for (index = 0; index < 2; index++) {
+        if (arguments[index].m_tagk == TAGK_F32)
+            operands[index] = arguments[index].m_tag.m_g;
         else
-            sp[i] = (float)args[i].v.i;
+            operands[index] = (float)arguments[index].m_tag.m_n;
     }
-    out->v.f = atan2f(sp[0], sp[1]);
-    out->tag = 0x16;
-    return out;
-}
+    result->m_tag.m_g = atan2f(operands[0], operands[1]);
+    result->m_tagk = TAGK_F32;
+    return result;
 }

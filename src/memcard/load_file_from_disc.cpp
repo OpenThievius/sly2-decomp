@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sly2.h"
 #include "stackframe.h"
-struct SAVE;
 #include "alloc.h"
 #include "cfilelocation.h"
+#include "memcard.h"
 #ifdef __mips__
 struct STREAM { u8 unknown_0x0[0x70]; };
 #else
@@ -23,47 +23,60 @@ void BufferedFileStream_Close(STREAM *);
 void BufferedFileStream_Destructor(STREAM *, int);
 extern const char RO_002A6CB8[];
 }
-extern "C" int load_file_from_disc(SAVE *psave, const char *dir, const MOVIE *record, const char *file)
+
+/* the game's card result codes (McErrorFromResult) */
+enum {
+    MEMORY_CARD_OK = 0,
+    MEMORY_CARD_SHORT_WRITE = 7,
+    MEMORY_CARD_FILE_NOT_OPENED = 0x27
+};
+
+#define CARD_OPEN_CREATE_WRITE 0x202
+#define STREAM_BUFFER_SIZE 0x403F
+#define COPY_CHUNK_SIZE 0x1000
+
+/* Copies what a movie source names on the disc into a directory of the card, a chunk at a time. */
+extern "C" int load_file_from_disc(SAVE *save, const char *directory, const MOVIE *source, const char *fileName)
 {
     char frame[0x10];
     char path[0x50];
     CStackFrame_Construct(frame);
-    sprintf(path, RO_002A6CB8, dir, file);
-    int fd = -1;
-    int error = McOpenFile(psave, path, 0x202, &fd);
-    if (error == 0) {
+    sprintf(path, RO_002A6CB8, directory, fileName);
+    int cardFile = -1;
+    int error = McOpenFile(save, path, CARD_OPEN_CREATE_WRITE, &cardFile);
+    if (error == MEMORY_CARD_OK) {
         CFileLocation location;
-        CFileLocation *loc = &location;
-        loc->kind = 2;
-        loc->Clear();
+        CFileLocation *locationPointer = &location;
+        locationPointer->kind = 2;
+        locationPointer->Clear();
         ALLOCREQ request;
-        ALLOCREQ *req = &request;
-        req->cb = 0x403F;
-        req->cbAlign = 0x10;
-        void *buffer = PvAllocStackImpl__Fi(req);
+        ALLOCREQ *requestPointer = &request;
+        requestPointer->cb = STREAM_BUFFER_SIZE;
+        requestPointer->cbAlign = 0x10;
+        void *buffer = PvAllocStackImpl__Fi(requestPointer);
         STREAM stream;
-        BufferedStream_ConstructFromBuffer(&stream, 0x403F, buffer, 0);
-        char data[0x1000];
+        BufferedStream_ConstructFromBuffer(&stream, STREAM_BUFFER_SIZE, buffer, 0);
+        char data[COPY_CHUNK_SIZE];
         int written;
         int count;
-        if (!location.Set(record) || BufferedFileStream_FOpenLocation(&stream, &location) == 0) {
-            error = 0x27;
+        if (!location.Set(source) || BufferedFileStream_FOpenLocation(&stream, &location) == 0) {
+            error = MEMORY_CARD_FILE_NOT_OPENED;
         } else {
-            while ((count = ReadBufferedStreamData(&stream, 0x1000, data)) != 0) {
-                error = McWrite(psave, fd, data, count, &written);
-                if (error != 0)
+            while ((count = ReadBufferedStreamData(&stream, COPY_CHUNK_SIZE, data)) != 0) {
+                error = McWrite(save, cardFile, data, count, &written);
+                if (error != MEMORY_CARD_OK)
                     goto done;
                 if (written != count) {
-                    error = 7;
+                    error = MEMORY_CARD_SHORT_WRITE;
                     goto done;
                 }
             }
-            error = 0;
+            error = MEMORY_CARD_OK;
         }
     done:
         BufferedFileStream_Close(&stream);
-        int closeError = McClose(psave, fd);
-        if (error == 0)
+        int closeError = McClose(save, cardFile);
+        if (error == MEMORY_CARD_OK)
             error = closeError;
         BufferedFileStream_Destructor(&stream, 2);
     }

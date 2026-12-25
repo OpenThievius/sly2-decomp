@@ -8,19 +8,20 @@ CRef RefOpPrint(int, CRef *, CFrame *);
 int printf(const char *, ...);
 }
 
-extern "C" CRef RefEvalAssert__FP5CPairP6CFrame(CPair *ppair, CFrame *pframe)
+// The special form "assert": evaluates its condition and, when that is 0, prints a line and its message. No value.
+extern "C" CRef RefEvalAssert__FP5CPairP6CFrame(CPair *expression, CFrame *frame)
 {
-    CRef refResult;
-    refResult.m_tagk = TAGK_Nil;
-    CPair *pexpr = ppair->ref.m_tag.m_ppair->next;
-    CPair *pmessage = pexpr->next;
-    refResult = RefEval(pexpr, pframe);
-    if (refResult.m_tag.m_n == 0) {
-        CPair *pmessageNext = pmessage->ref.m_tag.m_ppair->next;
+    CRef result;
+    result.m_tagk = TAGK_Nil;
+    CPair *condition = expression->ref.m_tag.m_ppair->next;
+    CPair *message = condition->next;
+    result = RefEval(condition, frame);
+    if (result.m_tag.m_n == 0) {
+        CPair *messageText = message->ref.m_tag.m_ppair->next;
         printf("Splice assert: ");
-        RefOpPrint(1, &pmessageNext->ref, pframe);
+        RefOpPrint(1, &messageText->ref, frame);
     }
-    refResult.Decref();
-    refResult.SetTag(TAGK_Void);
-    return refResult;
+    result.Decref();
+    result.SetTag(TAGK_Void);
+    return result;
 }

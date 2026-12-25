@@ -1,19 +1,23 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+
 struct GIFS;
+
+/* a bitmap, as far as the upload packet reads it (bmp.h has the loader's fields) */
 struct BMP {
-    s16 x0, y0;
-    u8 unknown_0x4[4];
-    u16 w;
-    u16 h;
-    u8 b0xC;
-    u8 b0xD;
-    u8 unknown_0xE[2];
-    int unk0x10;
-    int unk0x14;
-    int count;
+    u8 unknown_0x0[8];
+    /* 0x08 */ u16 width;
+    /* 0x0A */ u16 height;
+    /* 0x0C */ u8 pixelFormat;
+    /* 0x0D */ u8 bufferWidth;    /* in 64 pixels */
+    u8 unknown_0xE[0xA];
+    /* 0x18 */ s32 quadwordCount;
 };
+
 extern "C" void BuildImageGifs__FiiiiiiP4GIFS(int, int, int, int, int, int, GIFS *);
-extern "C" void BuildBmpGifs__FP3BMPiP4GIFS(BMP *bmp, int block, GIFS *gifs)
+
+/* The packet that uploads a bitmap's pixels to a block of GS memory. */
+extern "C" void BuildBmpGifs__FP3BMPiP4GIFS(BMP *bitmap, int block, GIFS *gifs)
 {
-    BuildImageGifs__FiiiiiiP4GIFS(block, bmp->b0xD, bmp->b0xC, bmp->w, bmp->h, bmp->count, gifs);
+    BuildImageGifs__FiiiiiiP4GIFS(block, bitmap->bufferWidth, bitmap->pixelFormat, bitmap->width, bitmap->height, bitmap->quadwordCount, gifs);
 }

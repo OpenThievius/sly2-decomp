@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "memcard.h"
 
 extern "C" int sprintf(char *, const char *, ...);
 
-extern "C" void BuildSlotFilePath(int first, int second, char *buffer)
+/* The path of a slot's file in the save directory: "save1" to "save3", by the slot's place in the SAVE. */
+extern "C" void BuildSlotFilePath(SAVE *save, SLOT *slot, char *path)
 {
-    int offset = second - 0x24;
-    int slotIndex = (offset - first) * (int)0xCF5E7729;
-    slotIndex = (slotIndex >> 2) + 1;
-    sprintf(buffer, "/%s/%s%d", "BASCUS-97316YAOTWTD!", "save", slotIndex);
+    int slotNumber = (slot - save->aslot) + 1;
+    sprintf(path, "/%s/%s%d", "BASCUS-97316YAOTWTD!", "save", slotNumber);
 }

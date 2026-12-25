@@ -1,65 +1,99 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-struct CARD { int port; int slot; char pad8[4]; int fileCount; char pad10[0xC]; int freeBlocks; char pad20[4]; char slots[3][0x5464]; };
+#include "memcard.h"
+
+struct MOVIE;
+struct MEMCARDMENU;
+
 extern "C" {
 int sceMcGetEntSpace(int, int, const char *);
 int McSync(void *, int, int, int *);
-int FUN_0018c1e8(const char *);
-int CreateSaveDirectory(CARD *);
-int InitAndWriteSaveSlot(CARD *, char *);
-void BuildSlotFilePath(CARD *, char *, char *);
-s32 DeleteMemcardFile(CARD *, const char *);
-void func_001ACC38(void *, int);
-extern char B_002E6550[];
-extern const char RO_002A38E8[];
-extern const char RO_002A6BB0[];
-extern const char RO_002A6BC8[];
+int FUN_0018c1e8(const MOVIE *);
+int CreateSaveDirectory(SAVE *);
+int InitAndWriteSaveSlot(SAVE *, SLOT *);
+void BuildSlotFilePath(SAVE *, SLOT *, char *);
+s32 DeleteMemcardFile(SAVE *, const char *);
+void func_001ACC38(MEMCARDMENU *, int);
+extern MEMCARDMENU B_002E6550;
+extern const MOVIE RO_002A38E8;    /* where the icon is on the disc */
+extern const char RO_002A6BB0[];   /* the save directory */
+extern const char RO_002A6BC8[];   /* the title file in it */
 }
-extern "C" int CreateSaveFilesOnCard(CARD *card)
+
+/* the card library's calls, by the number McErrorFromResult reads a result with */
+enum {
+    MEMORY_CARD_CALL_FREE_ENTRIES = 18
+};
+
+/* SAVE's state and cardState: what the last look at the card found */
+enum {
+    MEMORY_CARD_STATE_SLOTS_READ = 5
+};
+
+/* the card menu's phase (func_001ACC38) */
+enum {
+    CARD_MENU_PHASE_FAILED = 3
+};
+
+/* the game's card result codes (McErrorFromResult) */
+enum {
+    MEMORY_CARD_OK = 0,
+    MEMORY_CARD_NO_SPACE = 1
+};
+
+#define CARD_BLOCK_SIZE 0x400
+/* The blocks a save needs besides its icon and the directory's own entry: the directory's files, and 0x16 for each slot. */
+#define SAVE_FILE_BLOCKS 5
+#define SAVE_SLOTS_BLOCKS (3 * 0x16)
+
+/* The job that makes the whole save on a formatted card, when there is room for it. A failure takes back every file it made and
+   puts the card menu in its failed phase. */
+extern "C" int CreateSaveFilesOnCard(SAVE *save)
 {
-    int spaceFree;
+    int freeEntries;
     char path[0x50];
-    int need = 1;
-    int result = McSync((char *)card + 0xFD5C, sceMcGetEntSpace(card->port, card->slot, "/"), 0x12, &spaceFree);
-    if (result == 0) {
-        if (spaceFree == 0)
-            need = 2;
-        need += 5;
-        need += (FUN_0018c1e8(RO_002A38E8) + 0x3FF) / 0x400;
-        need += 0x42;
-        if (card->freeBlocks < need) {
-            result = 1;
+    int blocksNeeded = 1;
+    int error = McSync(&save->mc, sceMcGetEntSpace(save->port, save->slot, "/"), MEMORY_CARD_CALL_FREE_ENTRIES, &freeEntries);
+    if (error == MEMORY_CARD_OK) {
+        if (freeEntries == 0)
+            blocksNeeded = 2;
+        blocksNeeded += SAVE_FILE_BLOCKS;
+        blocksNeeded += (FUN_0018c1e8(&RO_002A38E8) + CARD_BLOCK_SIZE - 1) / CARD_BLOCK_SIZE;
+        blocksNeeded += SAVE_SLOTS_BLOCKS;
+        if (save->cFree < blocksNeeded) {
+            error = MEMORY_CARD_NO_SPACE;
         } else {
-            result = CreateSaveDirectory(card);
-            if (result == 0) {
+            error = CreateSaveDirectory(save);
+            if (error == MEMORY_CARD_OK) {
                 int index = 0;
                 do {
-                    result = InitAndWriteSaveSlot(card, card->slots[index]);
-                    if (result != 0)
+                    error = InitAndWriteSaveSlot(save, &save->aslot[index]);
+                    if (error != MEMORY_CARD_OK)
                         break;
                     index++;
                 } while (index < 3);
-                if (result == 0) {
-                    if (card->fileCount < 5)
-                        card->fileCount = 5;
+                if (error == MEMORY_CARD_OK) {
+                    if (save->cardState < MEMORY_CARD_STATE_SLOTS_READ)
+                        save->cardState = MEMORY_CARD_STATE_SLOTS_READ;
                     goto done;
                 }
             }
-            char *pslot = card->slots[0];
-            int count = 2;
+            SLOT *slot = save->aslot;
+            int slotsLeft = 2;
             do {
-                BuildSlotFilePath(card, pslot, path);
-                pslot += 0x5464;
-                DeleteMemcardFile(card, path);
-                count--;
-            } while (count >= 0);
-            DeleteMemcardFile(card, "/BASCUS-97316YAOTWTD!/icon.sys");
-            DeleteMemcardFile(card, "/BASCUS-97316YAOTWTD!/memcard_icon.ico");
-            DeleteMemcardFile(card, RO_002A6BC8);
-            DeleteMemcardFile(card, RO_002A6BB0);
+                BuildSlotFilePath(save, slot, path);
+                slot++;
+                DeleteMemcardFile(save, path);
+                slotsLeft--;
+            } while (slotsLeft >= 0);
+            DeleteMemcardFile(save, "/BASCUS-97316YAOTWTD!/icon.sys");
+            DeleteMemcardFile(save, "/BASCUS-97316YAOTWTD!/memcard_icon.ico");
+            DeleteMemcardFile(save, RO_002A6BC8);
+            DeleteMemcardFile(save, RO_002A6BB0);
         }
     }
-    if (result != 0)
-        func_001ACC38(B_002E6550, 3);
+    if (error != MEMORY_CARD_OK)
+        func_001ACC38(&B_002E6550, CARD_MENU_PHASE_FAILED);
 done:
-    return result;
+    return error;
 }

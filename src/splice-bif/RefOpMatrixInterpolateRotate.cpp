@@ -6,46 +6,46 @@
 struct CFrame;
 void *memset(void *, int, unsigned int);
 extern "C" {
-void MatMulMatTransMat(MATRIX3Q *pmatOut, MATRIX3Q *pmatLeft, MATRIX3Q *pmatRight);
-void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *pmat, float *prad, VECTOR *pnormal);
-MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
+void MatMulMatTransMat(MATRIX3Q *product, MATRIX3Q *left, MATRIX3Q *right);
+void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *matrix, float *angle, VECTOR *axis);
+MATRIX3Q LoadRotateMatrixRad(QW axis, float angle);
 }
 
-/* makes pref a new identity matrix. An inline, not open code: open code keeps &refMatrix in one saved register from the
+/* makes `value` a new identity matrix. An inline, not open code: open code keeps &result in one saved register from the
    SetTag call to the end, retail computes it again after LoadRotateMatrixRad (open code scores 17) */
-static inline void SetIdentityMatrix(CRef *pref)
+static inline void SetIdentityMatrix(CRef *value)
 {
-    pref->SetTag(TAGK_Matrix);
-    float *pg = (float *)pref->m_tag.m_pmatrix;
-    memset(pg, 0, 0x40);
-    pg[15] = 1.0f;
-    pg[10] = 1.0f;
-    pg[5] = 1.0f;
-    pg[0] = 1.0f;
+    value->SetTag(TAGK_Matrix);
+    float *elements = (float *)value->m_tag.m_pmatrix;
+    memset(elements, 0, sizeof(MATRIX4));
+    elements[15] = 1.0f;
+    elements[10] = 1.0f;
+    elements[5] = 1.0f;
+    elements[0] = 1.0f;
 }
 
-/* the rotation from aref[0] to aref[1], scaled by aref[2] (its angle), applied to aref[0]: a new matrix. Retail stores each
-   product row twice (0x50 and 0xB0) before loading the next: the second, write-only copy is matProduct (as in InitJtLookRig) */
-extern "C" CRef RefOpMatrixInterpolateRotate(int carg, CRef *aref, CFrame *pframe)
+/* Script built-in: the rotation from arguments[0] to arguments[1], scaled by arguments[2] (its angle), applied to arguments[0]: a new matrix.
+   Retail stores each product row twice (0x50 and 0xB0) before loading the next: the second, write-only copy is productCopy (as in InitJtLookRig) */
+extern "C" CRef RefOpMatrixInterpolateRotate(int count, CRef *arguments, CFrame *frame)
 {
-    MATRIX3Q matBetween;
-    VECTOR normal;
-    float rad;
-    MatMulMatTransMat(&matBetween, (MATRIX3Q *)aref[0].m_tag.m_pmatrix, (MATRIX3Q *)aref[1].m_tag.m_pmatrix);
-    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matBetween, &rad, &normal);
-    CRef refMatrix;
-    SetIdentityMatrix(&refMatrix);
-    MATRIX3Q *pmat = (MATRIX3Q *)refMatrix.m_tag.m_pmatrix;
-    MATRIX3Q mat;
-    MATRIX3Q matRotate = LoadRotateMatrixRad(*(QW *)&normal, rad * aref[2].m_tag.m_g);
-    MATRIX3Q matProduct;
-    QW *pmatSource = ((MATRIX3Q *)aref[0].m_tag.m_pmatrix)->row;
-    mat.row[0] = TransformVectorRowsFirst(pmatSource[0], matRotate.row[0], matRotate.row[1], matRotate.row[2]);
-    matProduct.row[0] = mat.row[0];
-    mat.row[1] = TransformVectorRowsFirst(pmatSource[1], matRotate.row[0], matRotate.row[1], matRotate.row[2]);
-    matProduct.row[1] = mat.row[1];
-    mat.row[2] = TransformVectorRowsFirst(pmatSource[2], matRotate.row[0], matRotate.row[1], matRotate.row[2]);
-    matProduct.row[2] = mat.row[2];
-    *pmat = mat;
-    return refMatrix;
+    MATRIX3Q between;
+    VECTOR axis;
+    float angle;
+    MatMulMatTransMat(&between, (MATRIX3Q *)arguments[0].m_tag.m_pmatrix, (MATRIX3Q *)arguments[1].m_tag.m_pmatrix);
+    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&between, &angle, &axis);
+    CRef result;
+    SetIdentityMatrix(&result);
+    MATRIX3Q *resultRows = (MATRIX3Q *)result.m_tag.m_pmatrix;
+    MATRIX3Q product;
+    MATRIX3Q rotation = LoadRotateMatrixRad(*(QW *)&axis, angle * arguments[2].m_tag.m_g);
+    MATRIX3Q productCopy;
+    QW *source = ((MATRIX3Q *)arguments[0].m_tag.m_pmatrix)->row;
+    product.row[0] = TransformVectorRowsFirst(source[0], rotation.row[0], rotation.row[1], rotation.row[2]);
+    productCopy.row[0] = product.row[0];
+    product.row[1] = TransformVectorRowsFirst(source[1], rotation.row[0], rotation.row[1], rotation.row[2]);
+    productCopy.row[1] = product.row[1];
+    product.row[2] = TransformVectorRowsFirst(source[2], rotation.row[0], rotation.row[1], rotation.row[2]);
+    productCopy.row[2] = product.row[2];
+    *resultRows = product;
+    return result;
 }

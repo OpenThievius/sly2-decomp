@@ -3,14 +3,15 @@
 
 extern struct SLOTHEAP B_004521B8;
 
-CRef *CRef_ConstructClq(CRef *pref, struct CLQ *pclq) {
-    struct CLQBOX *pbox;
+// Makes a new value that holds a copy of a quadratic, in a counted box.
+CRef *CRef_ConstructClq(CRef *self, struct CLQ *quadratic) {
+    struct CLQBOX *box;
 
-    pref->m_tagk = TAGK_Clq;
-    pbox = PvAllocSlotheapImpl(&B_004521B8);
-    pbox->cref = 0;
-    pref->m_tag.m_pclq = &pbox->clq;
-    pbox->cref = pbox->cref + 1;
-    *pref->m_tag.m_pclq = *pclq;
-    return pref;
+    self->m_tagk = TAGK_Clq;
+    box = PvAllocSlotheapImpl(&B_004521B8);
+    box->cref = 0;
+    self->m_tag.m_pclq = &box->clq;
+    box->cref = box->cref + 1;
+    *self->m_tag.m_pclq = *quadratic;
+    return self;
 }

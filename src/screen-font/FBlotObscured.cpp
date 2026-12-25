@@ -3,7 +3,7 @@
 #include "sly2.h"
 extern SW B_003DD490;
 
-/* a blot in the modal list ((BLOTNODE *)B_003DD490.dlBlotModal.head): sort key at 0xA4, list link at 0xB4 */
+/* a blot in the modal list: sort key at 0xA4, list link at 0xB4 */
 struct BLOTNODE {
     u8 unknown_0x0[0xA4];
     s32 order;
@@ -11,18 +11,18 @@ struct BLOTNODE {
     BLOTNODE *next;
 };
 
-
+// Whether a modal blot of a higher order covers this one.
 s32 FBlotObscured(BLOTNODE *blot) {
     CListWalk walk(&B_003DD490.dlBlotModal);
-    BLOTNODE *node = ((BLOTNODE *)B_003DD490.dlBlotModal.head);
-    if (node != 0) {
-        s32 key = blot->order;
+    BLOTNODE *modalBlot = (BLOTNODE *)B_003DD490.dlBlotModal.head;
+    if (modalBlot != 0) {
+        s32 order = blot->order;
         do {
-            if (key < node->order) {
+            if (order < modalBlot->order) {
                 return 1;
             }
-            node = node->next;
-        } while (node != 0);
+            modalBlot = modalBlot->next;
+        } while (modalBlot != 0);
     }
     return 0;
 }

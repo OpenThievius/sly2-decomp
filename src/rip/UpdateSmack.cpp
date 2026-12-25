@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "rip.h"
 #include "clock.h"
 extern "C" void RemoveRip(void *);
@@ -7,32 +8,34 @@ struct B8 { char b[8]; };
 struct OBJ { virtual void v0(); int pad; };
 typedef void (OBJ::*PMF)(void *);
 
-struct SMI { u8 unknown_0x0[0x60]; B8 pmf; };
+/* the flight an effect in camera space is given: the function it ends with */
+struct SMACKFLIGHT { u8 unknown_0x0[0x60]; B8 onArrive; };
 #else
 #include "dprize.h"
 struct OBJ;
-typedef RIPHUDSPOTPARAM SMI;
+typedef RIPHUDSPOTPARAM SMACKFLIGHT;
 #endif
 struct SMACK : RIP {
-    SMI *info;
-    OBJ *target;
-    void *arg;
+    /* 0xF0 */ SMACKFLIGHT *flight;
+    /* 0xF4 */ OBJ *receiver; /* the object onArrive is called on */
+    /* 0xF8 */ void *argument;
 };
 
-void UpdateSmack(SMACK *smack, float dt)
+/* Once its life is over, calls the function its flight ends with and removes the effect. */
+void UpdateSmack(SMACK *effect, float dt)
 {
-    if (smack->dtLifetime < g_2dded0.t - smack->tStart) {
+    if (effect->dtLifetime < g_2dded0.t - effect->tStart) {
 #ifdef __mips__
         PMF pmf;
-        *(B8 *)&pmf = smack->info->pmf;
-        (smack->target->*pmf)(smack->arg);
+        *(B8 *)&pmf = effect->flight->onArrive;
+        (effect->receiver->*pmf)(effect->argument);
 #else
         /* the block holds the whole PMF (RIPHUDSPOTPARAM); both variants name a plain function (index -1) */
-        const PMF *pmf = &smack->info->pmf;
+        const PMF *pmf = &effect->flight->pmf;
         if (pmf->index != -1)
             __builtin_trap();
-        ((void (*)(void *, void *))pmf->pfn_or_delta2.pfn)((char *)smack->target + pmf->delta, smack->arg);
+        ((void (*)(void *, void *))pmf->pfn_or_delta2.pfn)((char *)effect->receiver + pmf->delta, effect->argument);
 #endif
-        RemoveRip(smack);
+        RemoveRip(effect);
     }
 }

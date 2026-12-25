@@ -3,8 +3,8 @@
 #include "cref.h"
 #include "pairhandle.h"
 struct CFrame;
-struct SWW;
-struct SLOTHEAP;
+struct SW;
+#define SCRIPT_FORM_QUOTE 0x12 /* heads an expression that gives its operand unevaluated */
 extern "C" {
 CPair *PpairNew(void);
 CRef *bevy_splice_value_list_ref(CRef *, CPair *);
@@ -12,39 +12,42 @@ CRef *CRef_SetProc(CRef *, void *);
 CRef *CRef_SetS32(CRef *, int);
 CRef CRef_RefCoerceF32(CRef *);
 void SetTag__4CRef4TAGK(CRef *, int);
-TIMEDCALL *AddSwTimedCall(SWW *, void *, CPair *, float);
-extern SWW B_003DD490;
+TIMEDCALL *AddSwTimedCall(SW *, void *, CPair *, float);
+extern SW B_003DD490;
 }
-extern "C" CRef RefOpScheduleCallback(int carg, CRef *aref, CFrame *pframe)
+
+// Script built-in: has the world call the procedure arguments[1] arguments[0] seconds from now, on the values of the list arguments[2]. Returns
+// the call's id, which RefOpCancelCallback takes.
+extern "C" CRef RefOpScheduleCallback(int count, CRef *arguments, CFrame *frame)
 {
-    CRef refId;
-    refId.m_tag.m_n = -1;
-    refId.m_tagk = TAGK_S32;
-    void *pproc = (void *)aref[1].m_tag.m_n;
-    PairHandle handle(PpairNew());
-    bevy_splice_value_list_ref(&handle.p->ref, PpairNew());
-    CPair *form = handle.p->ref.m_tag.m_ppair;
-    CRef_SetProc(&form->ref, pproc);
-    if (carg > 2) {
-        CPair *tail = form;
-        for (CPair *arg = aref[2].m_tag.m_ppair; arg != 0; arg = arg->next) {
-            CPair *tmp = PpairNew();
-            PairHandle_Assign(&tail->next, tmp);
+    CRef result;
+    result.m_tag.m_n = -1;
+    result.m_tagk = TAGK_S32;
+    void *procedure = (void *)arguments[1].m_tag.m_n;
+    PairHandle call(PpairNew());
+    bevy_splice_value_list_ref(&call.p->ref, PpairNew());
+    CPair *expression = call.p->ref.m_tag.m_ppair;
+    CRef_SetProc(&expression->ref, procedure);
+    if (count > 2) {
+        CPair *tail = expression;
+        for (CPair *argument = arguments[2].m_tag.m_ppair; argument != 0; argument = argument->next) {
+            CPair *added = PpairNew();
+            PairHandle_Assign(&tail->next, added);
             tail = tail->next;
-            CRef *prefTail = &tail->ref;
-            bevy_splice_value_list_ref(prefTail, PpairNew());
-            CPair *quote = prefTail->m_tag.m_ppair;
-            CRef *prefQuote = &quote->ref;
-            prefQuote->Decref();
-            SetTag__4CRef4TAGK(prefQuote, 0x12);
-            tmp = PpairNew();
-            PairHandle_Assign(&quote->next, tmp);
-            quote->next->ref = arg->ref;
+            CRef *operand = &tail->ref;
+            bevy_splice_value_list_ref(operand, PpairNew());
+            CPair *quote = operand->m_tag.m_ppair;
+            CRef *quoteHead = &quote->ref;
+            quoteHead->Decref();
+            SetTag__4CRef4TAGK(quoteHead, SCRIPT_FORM_QUOTE);
+            added = PpairNew();
+            PairHandle_Assign(&quote->next, added);
+            quote->next->ref = argument->ref;
         }
     }
-    SWW *psw = &B_003DD490;
-    float tNow = g_2dded0.t;
-    TIMEDCALL *pcall = AddSwTimedCall(psw, 0, handle.p, tNow + CRef_RefCoerceF32(aref).m_tag.m_g);
-    CRef_SetS32(&refId, pcall->idCall);
-    return refId;
+    SW *world = &B_003DD490;
+    float now = g_2dded0.t;
+    TIMEDCALL *timedCall = AddSwTimedCall(world, 0, call.p, now + CRef_RefCoerceF32(&arguments[0]).m_tag.m_g);
+    CRef_SetS32(&result, timedCall->idCall);
+    return result;
 }

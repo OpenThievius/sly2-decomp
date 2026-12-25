@@ -3,10 +3,11 @@
 
 void CloneXfm();
 
+/* A copy of an emitter shares its spawn record. */
 void CloneEmitter__FP7EMITTERT0(struct EMITTER *emitter) {
-    struct EMITB *emitb;
+    struct EMITB *record;
 
     CloneXfm();
-    emitb = emitter->pemitb;
-    emitb->cref += 1;
+    record = emitter->pemitb;
+    record->cref += 1;
 }

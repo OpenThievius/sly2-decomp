@@ -4,8 +4,10 @@
 
 extern SW B_003DD490;
 extern "C" CRef *CRef_ConstructBasic(CRef *, BASIC *);
-extern "C" CRef *func_00123B30(CRef *pref)
+
+// Script built-in: the task a restart goes back to.
+extern "C" CRef *func_00123B30(CRef *result)
 {
-    CRef_ConstructBasic(pref, (BASIC *)B_003DD490.ptaskRestart);
-    return pref;
+    CRef_ConstructBasic(result, (BASIC *)B_003DD490.ptaskRestart);
+    return result;
 }

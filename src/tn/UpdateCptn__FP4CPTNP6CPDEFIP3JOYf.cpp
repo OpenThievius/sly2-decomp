@@ -3,6 +3,36 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
+#define PI 3.1415927f
+#define HALF_PI 1.5707964f
+#define TWO_PI 6.2831855f
+#define SHORTEST_LENGTH 0.0001f
+#define SMALLEST_ANGLE 0.0001f
+#define CLASS_ID_JT 0x34
+
+// CPTN::ftnd, which way along the tunnel the camera looks; as bits, TN::grftnd, the ways the tunnel allows.
+enum TunnelView {
+    VIEW_FORWARD = 1,
+    VIEW_REVERSE = 2,
+    VIEW_FREE = 4,
+    VIEW_FIXED = VIEW_FORWARD | VIEW_REVERSE
+};
+
+// CM::fCut
+enum CameraCut { CUT_NONE = 0, CUT_TO_ANGLES = 2 };
+
+// TN::ifollow and CPDEFI::ifollow: what turns a free camera as the focus moves.
+enum FollowKind {
+    FOLLOW_DEFAULT = -1, // TN: the policy's own
+    FOLLOW_ACROSS = 0,   // motion across the line of sight
+    FOLLOW_ALONG = 1     // motion along it
+};
+
+#define DEFINE_NO_SMOOTHING 1 // CPDEFI::grf
+#define NUDGE_CONE_NARROW 0.2617994f // 15 degrees: a right stick this close to an axis turns the camera about one axis only
+#define NUDGE_CONE_WIDE 1.3089969f   // 75 degrees
+#define MANUAL_ACTIVITY_INTERVAL 5.0f
+
 union VU_VEC { QW q; VECTOR v; };
 struct SMP { float gMaxSpeed, gAccel, gDecel; };
 union VU_SMP { QW q; VECTOR v; SMP smp; };
@@ -221,13 +251,14 @@ static inline float Normalize(QW *pvector, const QW *pfallback)
 {
     QW vector = VectorFromQuad(*pvector);
     QW length = SqrtX(SquaredLength(vector));
-    if (LaneXMoved(length) < 0.0001f)
+    if (LaneXMoved(length) < SHORTEST_LENGTH)
         *pvector = *pfallback;
     else
         *pvector = ScaleByReciprocalX(vector, length);
     return LaneXMoved(length);
 }
 
+/* how far the push toward the tunnel's own view has come in since the last cut and the last manual turn, 0 to 1 */
 static inline float PushFraction(TN *ptn, float dtCut, float dtManual)
 {
     if (0.0f < ptn->dtPushIn) {
@@ -239,6 +270,9 @@ static inline float PushFraction(TN *ptn, float dtCut, float dtManual)
     return 0.0f;
 }
 
+/* The tunnel policy's update: places the camera on its sphere about the focus. It takes the pan and tilt of the tunnel's forward or
+   reverse view, or runs free: turned by the right stick, or by the focus's motion and drawn toward a view, which it takes once it
+   reaches it. Then it eases the radius and offsets, clips the eye against the world and sets the camera's look. */
 void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
 {
     VECTOR posNose;
@@ -262,7 +296,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
     float dtReal = g_2dded0.dtReal;
     LO *palo = pcptn->palo;
     TN *ptn = pcptn->ptn;
-    JT *pjt = FIsBasicDerivedFrom(palo, 0x34) ? (JT *)palo : 0;
+    JT *pjt = FIsBasicDerivedFrom(palo, CLASS_ID_JT) ? (JT *)palo : 0;
     UpdateCptnSquishCut(pcptn);
     int grftnd;
     int fPullBack;
@@ -273,7 +307,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         fPushIn = ptn->fPushIn;
     } else {
         fPushIn = 0;
-        grftnd = 4;
+        grftnd = VIEW_FREE;
         fPullBack = 0;
     }
     UpdateCptnClosestPoint(pcptn, pcpdefi);
@@ -283,11 +317,11 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
                                                    VectorSub(pjt->posSpring, *(QW *)&posNose));
     posTarget.q = VectorAdd(*(QW *)&posNose, B_002DE220);
     if (ptn && ptn->paloLook)
-        pcpdefi->grf &= ~1;
-    pcptn->gSmooth = GSmooth__FfffP3SMPPf(pcptn->gSmooth, (pcpdefi->grf & 1) ? 0.0f : pcptn->ptnfn->gSmooth, g_2dded0.dt, &D_002C4230, 0);
+        pcpdefi->grf &= ~DEFINE_NO_SMOOTHING;
+    pcptn->gSmooth = GSmooth__FfffP3SMPPf(pcptn->gSmooth, (pcpdefi->grf & DEFINE_NO_SMOOTHING) ? 0.0f : pcptn->ptnfn->gSmooth, g_2dded0.dt, &D_002C4230, 0);
     pcptn->tCut = fmax2(pcpdefi->tCut, pcptn->tCut);
     tiltRev = panRev = tiltFwd = panFwd = 0.0f;
-    if (ptn && (grftnd & 3)) {
+    if (ptn && (grftnd & VIEW_FIXED)) {
         CalculateTnCrv(ptn, *(QW *)&posNose, &dpos.v, &vecHeading.v);
         if (ptn->fCylinder) {
             DecomposeCylind(dpos.q, &dpos.v.x, &dpos.v.y, &dpos.v.z);
@@ -295,47 +329,47 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
                 dpos.v.x += GLimitAbs__Fff(RadNormalize__Ff(pcptn->panCylinder - dpos.v.x), ptn->dpanMax);
             pcptn->panCylinder = dpos.v.x;
         }
-        if (grftnd & 1) {
+        if (grftnd & VIEW_FORWARD) {
             CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1(ptn, &dpos.v.x, ptn->sClosest, pcptn->ptnfn->dsOffset, pcptn->ptnfn->aclq,
-                                                           pcptn->ptnfn->alm, 1, &dposT.v);
+                                                           pcptn->ptnfn->alm, VIEW_FORWARD, &dposT.v);
             DecomposeSphere(VectorSub(dposT.q, posTarget.q), &panFwd, &tiltFwd, &radFwd);
         }
-        if (grftnd & 2) {
+        if (grftnd & VIEW_REVERSE) {
             CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1(ptn, &dpos.v.x, ptn->sClosest, pcptn->ptnfn->dsOffset, pcptn->ptnfn->aclq,
-                                                           pcptn->ptnfn->alm, 2, &dposT.v);
+                                                           pcptn->ptnfn->alm, VIEW_REVERSE, &dposT.v);
             DecomposeSphere(VectorSub(dposT.q, posTarget.q), &panRev, &tiltRev, &radRev);
         }
     }
     if (pcptn->fReset)
-        pcptn->ftnd = 4;
+        pcptn->ftnd = VIEW_FREE;
     if (B_002DDF40.fCut) {
-        if (B_002DDF40.fCut == 2) {
-            pcptn->ftnd = 4;
+        if (B_002DDF40.fCut == CUT_TO_ANGLES) {
+            pcptn->ftnd = VIEW_FREE;
             pcptn->pan = B_002DDF40.panCut;
             float tiltCut = B_002DDF40.tiltCut - atanf(pcptn->ptnfn->panLook * B_002DDF40.rMulY);
             pcptn->tilt = GLimitLm__FP2LMf(&D_002C41B0, tiltCut);
-        } else if (!(grftnd & 3)) {
-            pcptn->ftnd = 4;
+        } else if (!(grftnd & VIEW_FIXED)) {
+            pcptn->ftnd = VIEW_FREE;
             pcptn->pan = pcpdefi->pan;
             pcptn->tilt = pcptn->ptnfn->lmTilt.gMin;
-        } else if (!(grftnd & 2)) {
-            pcptn->ftnd = 1;
-        } else if ((grftnd & 1) == 0) {
-            pcptn->ftnd = 2;
+        } else if (!(grftnd & VIEW_REVERSE)) {
+            pcptn->ftnd = VIEW_FORWARD;
+        } else if ((grftnd & VIEW_FORWARD) == 0) {
+            pcptn->ftnd = VIEW_REVERSE;
         } else {
             float dpanFwd = RadNormalize__Ff(panFwd - pcpdefi->pan);
             float dpanRev = RadNormalize__Ff(panRev - pcpdefi->pan);
             if (__builtin_fabsf(dpanFwd) < __builtin_fabsf(dpanRev))
-                pcptn->ftnd = 1;
+                pcptn->ftnd = VIEW_FORWARD;
             else
-                pcptn->ftnd = 2;
+                pcptn->ftnd = VIEW_REVERSE;
         }
         pcptn->tCut = g_2dded0.t;
         pcptn->tManual = g_2dded0.t - D_002C41DC;
     }
     int ftnd = pcptn->ftnd;
     if (!(ftnd & grftnd) && ftnd > 0 && ftnd < 3)
-        pcptn->ftnd = 4;
+        pcptn->ftnd = VIEW_FREE;
 
     if (ptn && ptn->paloLook) {
         dposT.q = VectorSub(PosLoWorld(ptn->paloLook), pcpdefi->pos);
@@ -350,8 +384,8 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
 
     float pan = pcptn->pan;
     float tilt = pcptn->tilt;
-    if ((grftnd & 4) && (pcptn->fManual || 0.0f < pjoy->gManual || pcptn->dpan != 0.0f || pcptn->dtilt != 0.0f)) {
-        if (pcptn->ftnd != 4)
+    if ((grftnd & VIEW_FREE) && (pcptn->fManual || 0.0f < pjoy->gManual || pcptn->dpan != 0.0f || pcptn->dtilt != 0.0f)) {
+        if (pcptn->ftnd != VIEW_FREE)
             SetEmitterUnpositioned(NewEmitter(3), 0);
         if (0.0f < pjoy->gManual)
             pcptn->fManual = 0;
@@ -374,29 +408,29 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             pcptn->dpan = Limit(dpanGoal, pcptn->dpan - ddMax, pcptn->dpan + ddMax);
             pcptn->dtilt = Limit(dtiltGoal, pcptn->dtilt - ddMax, pcptn->dtilt + ddMax);
             float angle = atan2f(__builtin_fabsf(pjoy->yRight), __builtin_fabsf(pjoy->xRight));
-            if (angle < 0.2617994f)
+            if (angle < NUDGE_CONE_NARROW)
                 pcptn->dtilt = 0.0f;
-            else if (1.3089969f < angle)
+            else if (NUDGE_CONE_WIDE < angle)
                 pcptn->dpan = 0.0f;
             pan = RadNormalize__Ff(pan + pcptn->dpan * dtReal);
             tilt = RadNormalize__Ff(tilt + pcptn->dtilt * dtReal);
             tilt = GLimitLm__FP2LMf(&D_002C41B0, tilt);
-            if (5.0f < g_2dded0.tReal - B_002DEB30.tActivity) {
+            if (MANUAL_ACTIVITY_INTERVAL < g_2dded0.tReal - B_002DEB30.tActivity) {
                 B_002DEB30.tActivity = g_2dded0.tReal;
                 bevy_camera_follow_activity(&B_002DEB30, 6, 0);
             }
         }
-        pcptn->ftnd = 4;
+        pcptn->ftnd = VIEW_FREE;
         pcptn->tManual = g_2dded0.t;
         pcptn->fLocked = 1;
-    } else if (pcptn->ftnd == 4) {
+    } else if (pcptn->ftnd == VIEW_FREE) {
         dposT.v.x = pjoy->xLeft;
         dposT.v.y = pjoy->yLeft;
         dposT.v.z = 0.0f;
         QW fallback = g_2a2da0;
         QW dir = dposT.q;
         QW length = SqrtX(SquaredLength(dir));
-        if (LaneX(length) < 0.0001f)
+        if (LaneX(length) < SHORTEST_LENGTH)
             dir = fallback;
         else
             dir = ScaleByReciprocalX(dir, length);
@@ -405,20 +439,20 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         posT.v.z = posT.v.z * 0.3f;
         float distCam = Normalize(&posT.q, &g_2a2da0);
         int ifollow;
-        if (!ptn || (ifollow = ptn->ifollow) == -1)
+        if (!ptn || (ifollow = ptn->ifollow) == FOLLOW_DEFAULT)
             ifollow = pcpdefi->ifollow;
         switch (ifollow) {
-        case 0:
+        case FOLLOW_ACROSS:
             vecT.q = CrossProduct(g_2a2dc0, posT.q);
             break;
-        case 1:
+        case FOLLOW_ALONG:
             vecT = posT;
             break;
         }
         QW fallbackAxis = g_2a2da0;
         QW axis = vecT.q;
         QW lengthAxis = SqrtX(SquaredLength(axis));
-        if (LaneX(lengthAxis) < 0.0001f)
+        if (LaneX(lengthAxis) < SHORTEST_LENGTH)
             axis = fallbackAxis;
         else
             axis = ScaleByReciprocalX(axis, lengthAxis);
@@ -437,7 +471,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         } else {
             tiltAuto = tilt;
         }
-        if (!(grftnd & 3)) {
+        if (!(grftnd & VIEW_FIXED)) {
             pan = panAuto;
             tilt = tiltAuto;
         } else {
@@ -453,9 +487,9 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
                 w = 3.0f;
                 panGoal = panFwd;
                 tiltGoal = tiltFwd;
-            } else if (pcptn->ftnd == 1) {
+            } else if (pcptn->ftnd == VIEW_FORWARD) {
                 goto fwd;
-            } else if (pcptn->ftnd == 2) {
+            } else if (pcptn->ftnd == VIEW_REVERSE) {
                 panGoal = panRev;
                 w = 1.0f;
                 tiltGoal = tiltRev;
@@ -465,7 +499,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
                 QW fallbackFacing = g_2a2da0;
                 QW facing = vecFacing.q;
                 QW lengthFacing = SqrtX(SquaredLength(facing));
-                if (LaneX(lengthFacing) < 0.0001f)
+                if (LaneX(lengthFacing) < SHORTEST_LENGTH)
                     lengthFacing = fallbackFacing;
                 else
                     lengthFacing = ScaleByReciprocalX(facing, lengthFacing);
@@ -473,7 +507,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
                 vecHeading.q = bevy_camera_follow_track_heading_weight(ptn, 0, vecHeading.q);
                 float dot = LaneX(DotProduct(vecFacing.q, vecHeading.q));
                 w = dot * dot * (3.0f - (__builtin_fabsf(dot) + __builtin_fabsf(dot)));
-                if (!(grftnd & 2) || 0.0f < dot) {
+                if (!(grftnd & VIEW_REVERSE) || 0.0f < dot) {
                     panGoal = panFwd;
                     tiltGoal = tiltFwd;
                 } else {
@@ -533,27 +567,27 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             if (!pcptn->fReset) {
                 CRV *pcrv = pcptn->ptn->pcrv;
                 if (!pcrv || pcrv->fClosed || pcrv->ccv < 3) {
-                    if (grftnd & 1) {
+                    if (grftnd & VIEW_FORWARD) {
                         if ((RadNormalize__Ff(pcptn->pan - pcptn->panFwd) * RadNormalize__Ff(pan - panFwd) <= 0.0f ||
-                             __builtin_fabsf(RadNormalize__Ff(pan - panFwd)) < 0.0001f) &&
-                            __builtin_fabsf(RadNormalize__Ff(pan - panFwd)) < 1.5707964f) {
+                             __builtin_fabsf(RadNormalize__Ff(pan - panFwd)) < SMALLEST_ANGLE) &&
+                            __builtin_fabsf(RadNormalize__Ff(pan - panFwd)) < HALF_PI) {
                             if ((RadNormalize__Ff(pcptn->tilt - pcptn->tiltFwd) * RadNormalize__Ff(tilt - tiltFwd) <= 0.0f ||
-                                 __builtin_fabsf(RadNormalize__Ff(tilt - tiltFwd)) < 0.0001f) &&
-                                __builtin_fabsf(RadNormalize__Ff(tilt - tiltFwd)) < 1.5707964f) {
-                                pcptn->ftnd = 1;
+                                 __builtin_fabsf(RadNormalize__Ff(tilt - tiltFwd)) < SMALLEST_ANGLE) &&
+                                __builtin_fabsf(RadNormalize__Ff(tilt - tiltFwd)) < HALF_PI) {
+                                pcptn->ftnd = VIEW_FORWARD;
                                 pcptn->fLocked = 1;
                                 goto done;
                             }
                         }
                     }
-                    if (grftnd & 2) {
+                    if (grftnd & VIEW_REVERSE) {
                         if ((RadNormalize__Ff(pcptn->pan - pcptn->panRev) * RadNormalize__Ff(pan - panRev) <= 0.0f ||
-                             __builtin_fabsf(RadNormalize__Ff(pan - panRev)) < 0.0001f) &&
-                            __builtin_fabsf(RadNormalize__Ff(pan - panRev)) < 1.5707964f) {
+                             __builtin_fabsf(RadNormalize__Ff(pan - panRev)) < SMALLEST_ANGLE) &&
+                            __builtin_fabsf(RadNormalize__Ff(pan - panRev)) < HALF_PI) {
                             if ((RadNormalize__Ff(pcptn->tilt - pcptn->tiltRev) * RadNormalize__Ff(tilt - tiltRev) <= 0.0f ||
-                                 __builtin_fabsf(RadNormalize__Ff(tilt - tiltRev)) < 0.0001f) &&
-                                __builtin_fabsf(RadNormalize__Ff(tilt - tiltRev)) < 1.5707964f) {
-                                pcptn->ftnd = 2;
+                                 __builtin_fabsf(RadNormalize__Ff(tilt - tiltRev)) < SMALLEST_ANGLE) &&
+                                __builtin_fabsf(RadNormalize__Ff(tilt - tiltRev)) < HALF_PI) {
+                                pcptn->ftnd = VIEW_REVERSE;
                                 pcptn->fLocked = 1;
                             }
                         }
@@ -566,44 +600,44 @@ done:
     float tiltLook;
     float panLook;
     switch (pcptn->ftnd) {
-    case 1:
+    case VIEW_FORWARD:
         panEye = panFwd;
         tiltEye = tiltFwd;
         radEye = radFwd;
         tiltLook = pcptn->ptnfn->tiltLook;
         panLook = pcptn->ptnfn->panLook;
         break;
-    case 2:
+    case VIEW_REVERSE:
         panEye = panRev;
         tiltEye = tiltRev;
         radEye = radRev;
         tiltLook = -pcptn->ptnfn->tiltLook;
         panLook = pcptn->ptnfn->panLook;
         break;
-    case 4:
+    case VIEW_FREE:
         panEye = pan;
         tiltEye = tilt;
-        if (!(grftnd & 3)) {
+        if (!(grftnd & VIEW_FIXED)) {
             radEye = __builtin_fabsf(pcptn->ptnfn->dsOffset);
             tiltLook = pcptn->ptnfn->tiltLook;
             panLook = pcptn->ptnfn->panLook;
         } else {
             float u;
-            if (!(grftnd & 2)) {
+            if (!(grftnd & VIEW_REVERSE)) {
                 u = 1.0f;
-            } else if ((grftnd & 1) == 0) {
+            } else if ((grftnd & VIEW_FORWARD) == 0) {
                 u = 0.0f;
             } else {
                 if (panFwd > pcptn->pan && panRev > pcptn->pan) {
                     if (panRev < panFwd)
-                        panFwd = panFwd - 6.2831855f;
+                        panFwd = panFwd - TWO_PI;
                     else
-                        panRev = panRev - 6.2831855f;
+                        panRev = panRev - TWO_PI;
                 } else if (panFwd < pcptn->pan && panRev < pcptn->pan) {
                     if (panFwd < panRev)
-                        panFwd = panFwd + 6.2831855f;
+                        panFwd = panFwd + TWO_PI;
                     else
-                        panRev = panRev + 6.2831855f;
+                        panRev = panRev + TWO_PI;
                 }
                 u = (pcptn->pan - panRev) / (panFwd - panRev);
                 u = u * u * (3.0f - (u + u));
@@ -646,7 +680,7 @@ done:
         } else {
             DecomposeCylind(dposT.q, 0, &radCyl, &zCyl);
             DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(&B_002DDF40.mat, &panCm, &tiltCm);
-            float panEyeCm = RadNormalize__Ff(panEye + 3.1415927f + panOffset);
+            float panEyeCm = RadNormalize__Ff(panEye + PI + panOffset);
             float tiltEyeCm = RadNormalize__Ff(atan2f(-zCyl, radCyl) + tiltOffset);
             pcptn->dpanLook = RadNormalize__Ff(panCm - panEyeCm);
             pcptn->dtiltLook = RadNormalize__Ff(tiltCm - tiltEyeCm);

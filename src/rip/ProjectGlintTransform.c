@@ -2,15 +2,16 @@
 #include "rip.h"
 
 struct LO;
-QW PosLoWorld(struct LO *plo);
+QW PosLoWorld(struct LO *object);
 
 /* a GLINT follows an object: its RIP is followed by the object at 0xF0 */
 struct GLINT {
     struct RIP rip;
-    struct LO *plo; /* ProjectGlintTransform */
+    struct LO *host;
 };
 
-void ProjectGlintTransform(struct GLINT *glint) {
-    glint->rip.posPrev = glint->rip.pos;
-    glint->rip.pos = PosLoWorld(glint->plo);
+/* Moves the effect to where its host object is. */
+void ProjectGlintTransform(struct GLINT *effect) {
+    effect->rip.posPrev = effect->rip.pos;
+    effect->rip.pos = PosLoWorld(effect->host);
 }

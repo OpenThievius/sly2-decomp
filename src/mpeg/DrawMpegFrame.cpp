@@ -1,6 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "cmpeg.h"
-// SPDX-License-Identifier: GPL-3.0-or-later
 #include "gifs.h"
 struct CFont;
 struct RGBA {
@@ -10,7 +10,7 @@ struct RGBA {
 };
 struct CRichText { u8 unknown_0x0[0x170]; };
 struct CTextBox;
-struct SUBTITLE { int unk0; int istring; };
+struct SUBTITLE { int unknown_0x0; int stringId; };
 extern "C" {
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
 void AddDmaCnt__4DMAS(GIFS *);
@@ -47,68 +47,98 @@ extern char B_003E1C20[];
 struct CTextBox {
     float x;
     float y;
-    float dx;
-    float dy;
+    float width;
+    float height;
     RGBA rgba;
-    int jh;
-    int jv;
-    CTextBox(float xNew, float yNew, float dxNew, float dyNew, unsigned int rgbaText)
+    int horizontalJustification;
+    int verticalJustification;
+    CTextBox(float left, float top, float boxWidth, float boxHeight, unsigned int packedColor)
     {
-        CTextBox_SetPos(this, xNew, yNew);
-        CTextBox_SetSize(this, dxNew, dyNew);
-        RGBA rgbaColor(rgbaText);
-        CTextBox_SetTextColor(this, &rgbaColor);
+        CTextBox_SetPos(this, left, top);
+        CTextBox_SetSize(this, boxWidth, boxHeight);
+        RGBA textColor(packedColor);
+        CTextBox_SetTextColor(this, &textColor);
         CTextBox_SetHorizontalJust(this, 0);
         CTextBox_SetVerticalJust(this, 0);
     }
 };
 
+/* a PRIM value: the primitive type and its flags */
+enum {
+    GS_PRIM_SPRITE = 6,
+    GS_PRIM_TEXTURED = 0x10,
+    GS_PRIM_UV = 0x100
+};
+
+/* the GS registers, by the number an A+D write names them with */
+enum {
+    GS_TEX0_1 = 0x06,
+    GS_CLAMP_1 = 0x08,
+    GS_TEX1_1 = 0x14,
+    GS_ALPHA_1 = 0x42,
+    GS_TEST_1 = 0x47,
+    GS_FINISH = 0x61
+};
+
+/* a GIF tag's register descriptors */
+enum {
+    GIF_REG_AD = 0xE
+};
+
+#define GIF_REGS_UV_XYZF2_TWICE 0x4343
+#define PACKET_QUADWORDS 0x200
+/* where the parts of the movie buffer (CMpeg::pbBuffer) are */
+#define MOVIE_BUFFER_DRAW_PACKET 0x41BC00
+#define MOVIE_BUFFER_SUBTITLE_PACKET 0x41DC00
+
 extern "C" {
-// The subtitle box: `ptb` is a separate pointer because retail computes $s0 = sp+0x1A0 only after the
+// Builds the packet that draws the picture over the whole display and, with a subtitle, a second one for its text on a dark box.
+//
+// The subtitle box: `textBoxPointer` is a separate pointer because retail computes $s0 = sp+0x1A0 only after the
 // constructor and uses it for the justification store and Draw, while FillScreenRect reads the box from
 // the stack directly. The background colour is a scoped local (its slot 0x1C0 is the constructor's freed
 // one) copied for the by-value argument (lwl/lwr to 0x1D0). __4GIFS returns `this` (its disassembly):
 // declaring it void moves the first load from $v1 to $v0.
-void DrawMpegFrame(CMpeg *self)
+void DrawMpegFrame(CMpeg *mpeg)
 {
     GIFS gifs;
-    AllocStatic__4DMASiP2QW(&gifs, 0x200, (QW *)(self->pbBuffer + 0x41BC00));
+    AllocStatic__4DMASiP2QW(&gifs, PACKET_QUADWORDS, (QW *)(mpeg->pbBuffer + MOVIE_BUFFER_DRAW_PACKET));
     AddDmaCnt__4DMAS(&gifs);
-    AddPrimPack__4GIFSiiUl(&gifs, 6, 1, 0xE);
-    PackAD__4GIFSll(&gifs, 6, ((0xAA80L << 18) | 0xC600) << 2);
-    PackAD__4GIFSll(&gifs, 0x14, 0x61);
-    PackAD__4GIFSll(&gifs, 8, 5);
-    PackAD__4GIFSll(&gifs, 0x42, 0x44);
-    PackAD__4GIFSll(&gifs, 0x47, 0x31001);
-    AddPrimPack__4GIFSiiUl(&gifs, 0x116, 4, 0x4343);
+    AddPrimPack__4GIFSiiUl(&gifs, GS_PRIM_SPRITE, 1, GIF_REG_AD);
+    PackAD__4GIFSll(&gifs, GS_TEX0_1, ((0xAA80L << 18) | 0xC600) << 2); /* block 0x1800, 768 wide, 1024 by 1024, the texture color alone */
+    PackAD__4GIFSll(&gifs, GS_TEX1_1, 0x61); /* linear filtering */
+    PackAD__4GIFSll(&gifs, GS_CLAMP_1, 5);
+    PackAD__4GIFSll(&gifs, GS_ALPHA_1, 0x44);
+    PackAD__4GIFSll(&gifs, GS_TEST_1, 0x31001);
+    AddPrimPack__4GIFSiiUl(&gifs, GS_PRIM_UV | GS_PRIM_TEXTURED | GS_PRIM_SPRITE, 4, GIF_REGS_UV_XYZF2_TWICE);
     PackUV__4GIFSii(&gifs, 8, 8);
     PackXYZF__4GIFSiiii(&gifs, 0x7000, 0x7900, 0, 0);
-    PackUV__4GIFSii(&gifs, (self->uFrame << 4) | 8, (self->vFrame << 4) | 8);
+    PackUV__4GIFSii(&gifs, (mpeg->uFrame << 4) | 8, (mpeg->vFrame << 4) | 8);
     PackXYZF__4GIFSiiii(&gifs, 0x9000, 0x8700, 0, 0);
-    AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
-    PackAD__4GIFSll(&gifs, 0x61, 0);
+    AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
+    PackAD__4GIFSll(&gifs, GS_FINISH, 0);
     AddPrimEnd__4GIFS(&gifs);
     AddDmaEnd__4DMAS(&gifs);
     Detach__4DMASPiPP2QW(&gifs, 0, 0);
-    if (self->psubtitle != 0) {
-        AllocStatic__4DMASiP2QW(&gifs, 0x200, (QW *)(self->pbBuffer + 0x41DC00));
+    if (mpeg->psubtitle != 0) {
+        AllocStatic__4DMASiP2QW(&gifs, PACKET_QUADWORDS, (QW *)(mpeg->pbBuffer + MOVIE_BUFFER_SUBTITLE_PACKET));
         AddDmaCnt__4DMAS(&gifs);
         PushScaling__5CFontff(B_002DE760, 0.8f, 0.8f);
         CRichText richText;
-        __9CRichTextPcP5CFont(&richText, PchzFromStringTable(B_003E1C20, self->psubtitle->istring), B_002DE760);
-        float dy = CRichText_DyWrap(&richText, 320.0f);
-        float dx = DxMaxLine__9CRichText(&richText);
-        CTextBox textBox(320.0f - dx * 0.5f, 476.80002f - dy, dx, dy, 0xFFC0C0C0);
-        CTextBox *ptb = &textBox;
-        ptb->jh = 1;
+        __9CRichTextPcP5CFont(&richText, PchzFromStringTable(B_003E1C20, mpeg->psubtitle->stringId), B_002DE760);
+        float textHeight = CRichText_DyWrap(&richText, 320.0f);
+        float textWidth = DxMaxLine__9CRichText(&richText);
+        CTextBox textBox(320.0f - textWidth * 0.5f, 476.80002f - textHeight, textWidth, textHeight, 0xFFC0C0C0);
+        CTextBox *textBoxPointer = &textBox;
+        textBoxPointer->horizontalJustification = 1;
         {
-            RGBA rgbaBack(0x80000000);
-            FillScreenRect__FP4RGBAP4GIFSffff(rgbaBack, &gifs, textBox.x, textBox.y, textBox.x + textBox.dx, textBox.y + textBox.dy);
+            RGBA backgroundColor(0x80000000);
+            FillScreenRect__FP4RGBAP4GIFSffff(backgroundColor, &gifs, textBox.x, textBox.y, textBox.x + textBox.width, textBox.y + textBox.height);
         }
-        Draw__9CRichTextP8CTextBoxT1P4GIFS(&richText, ptb, 0, &gifs);
+        Draw__9CRichTextP8CTextBoxT1P4GIFS(&richText, textBoxPointer, 0, &gifs);
         PopScaling__5CFont(B_002DE760);
-        AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
-        PackAD__4GIFSll(&gifs, 0x61, 0);
+        AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
+        PackAD__4GIFSll(&gifs, GS_FINISH, 0);
         AddPrimEnd__4GIFS(&gifs);
         AddDmaEnd__4DMAS(&gifs);
         Detach__4DMASPiPP2QW(&gifs, 0, 0);

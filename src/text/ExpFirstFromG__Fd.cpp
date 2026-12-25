@@ -1,16 +1,17 @@
 #include "sly2.h"
 extern "C" double logf(double);
-extern "C" int ExpFirstFromG__Fd(double g)
+// The exponent of the first decimal digit of a positive value (the floor of its logarithm), 0 for the others.
+extern "C" int ExpFirstFromG__Fd(double value)
 {
-    int exp;
-    if (g > 0.0) {
-        double gLog = logf(g);
-        exp = (int)gLog;
-        if (gLog < 0.0) {
-            if (gLog != (double)exp)
-                exp = exp - 1;
+    int exponent;
+    if (value > 0.0) {
+        double logarithm = logf(value);
+        exponent = (int)logarithm;
+        if (logarithm < 0.0) {
+            if (logarithm != (double)exponent)
+                exponent = exponent - 1;
         }
     } else
-        exp = 0;
-    return exp;
+        exponent = 0;
+    return exponent;
 }

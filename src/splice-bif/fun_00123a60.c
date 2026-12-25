@@ -1,11 +1,10 @@
-#include "types.h"
+#include "cref.h"
 
-typedef struct RefCellS32 { s32 tag; s32 value; } RefCellS32;
+s32 func_00210A98();
 
-s32 func_00210A98();                                /* extern */
-
-RefCellS32 *func_00123A60(RefCellS32 *ref) {
-    ref->value = func_00210A98();
-    ref->tag = 0x15;
-    return ref;
+// Script built-in: func_00210A98's result, as an int.
+CRef *func_00123A60(CRef *result) {
+    result->m_tag.m_n = func_00210A98();
+    result->m_tagk = TAGK_S32;
+    return result;
 }

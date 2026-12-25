@@ -6,7 +6,7 @@
 #include "cm.h"
 #include "tn.h"
 
-/* a steering function of the tunnel, one 0x90-byte camera step: the object class it applies to and the word copied to the policy */
+/* one 0x90-byte camera step of the tunnel: the object class it applies to and the word copied to the policy */
 struct TNFN {
     /* 0x0 */ s32 cid;
     u8 unknown_0x4[0x58];
@@ -21,25 +21,25 @@ struct CPTNVIEW : CPLCY {
     /* 0x18 */ f32 radPan;    /* the spherical coordinates of the camera about the nose */
     /* 0x1C */ f32 radTilt;
     /* 0x20 */ f32 sRadius;
-    /* 0x24 */ f32 field_0x24;
+    /* 0x24 */ f32 dradSpring;
     u8 unknown_0x28[0xC];
-    /* 0x34 */ s32 field_0x34;
-    /* 0x38 */ s32 field_0x38;
-    /* 0x3C */ s32 field_0x3C;
+    /* 0x34 */ s32 ftnd;      /* the view the camera took, 0 for none yet (UpdateCptn) */
+    /* 0x38 */ s32 fReset;
+    /* 0x3C */ s32 fLocked;
     u8 unknown_0x40[0x8];
-    /* 0x48 */ f32 field_0x48;
+    /* 0x48 */ f32 tManual;   /* the last time the player turned the camera */
     u8 unknown_0x4C[0x14];
-    /* 0x60 */ f32 field_0x60;
+    /* 0x60 */ f32 tCut;
     u8 unknown_0x64[0xC];
     /* 0x70 */ QW posEye;
-    /* 0x80 */ f32 field_0x80;
+    /* 0x80 */ f32 tClear;    /* the last time the focus was in sight (UpdateCptnSquishCut) */
 };
 
 /* the words of TN's unknown_0x184 (tn.h) that this function reads */
 struct TNVIEW {
     u8 unknown_0x0[0x184];
-    /* 0x184 */ s32 field_0x184; /* the camera cuts when the tunnel takes over */
-    /* 0x188 */ f32 radFov;      /* the camera's field of view in this tunnel, 0 for no change */
+    /* 0x184 */ s32 fCut;   /* the camera cuts when the tunnel takes over */
+    /* 0x188 */ f32 radFov; /* the camera's field of view in this tunnel, 0 for no change */
 };
 
 extern "C" {
@@ -80,7 +80,7 @@ extern "C" void ActivateCptn__FP4CPTNPv(CPTNVIEW *pcptn, SO *pso, TN *ptn)
         }
         pcptn->ptnfn = ptnfnBest;
     }
-    pcptn->field_0x38 = 1;
+    pcptn->fReset = 1;
     UpdateStepXfWorld__FP4STEP(pcptn->ptnfn);
     GetCmCpdefi__FP2CMP2SOfP6CPDEFI(&B_002DDF40, pso, &cpdefi);
     GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(pcptn->ptnfn, &cpdefi, &posNose, 0);
@@ -99,17 +99,17 @@ extern "C" void ActivateCptn__FP4CPTNPv(CPTNVIEW *pcptn, SO *pso, TN *ptn)
     DecomposeSphere(VectorSub(posCamera, posCenter), &pcptn->radPan, &pcptn->radTilt, &pcptn->sRadius);
     pcptn->sRadius = pcptn->sRadius - B_002DDF40.sNearClip;
     pcptn->posEye = VectorAdd(posCenter, SetVectorSphere__FP6VECTORfff(pcptn->radPan, pcptn->radTilt, pcptn->sRadius));
-    pcptn->field_0x24 = pcptn->ptnfn->field_0x5C;
-    pcptn->field_0x34 = 0;
+    pcptn->dradSpring = pcptn->ptnfn->field_0x5C;
+    pcptn->ftnd = 0;
     if (pcptn->ptn) {
-        if (((TNVIEW *)pcptn->ptn)->field_0x184)
+        if (((TNVIEW *)pcptn->ptn)->fCut)
             SetResetFlag__FP2CM(&B_002DDF40);
     }
-    pcptn->field_0x80 = g_2dded0.t;
+    pcptn->tClear = g_2dded0.t;
     TNVIEW *ptnview = (TNVIEW *)pcptn->ptn;
-    pcptn->field_0x60 = g_2dded0.t;
-    pcptn->field_0x48 = g_2dded0.t - D_FLT_002C41DC;
-    pcptn->field_0x3C = 0;
+    pcptn->tCut = g_2dded0.t;
+    pcptn->tManual = g_2dded0.t - D_FLT_002C41DC;
+    pcptn->fLocked = 0;
     if (ptnview) {
         float radFov = ptnview->radFov;
         if (radFov != 0.0f)

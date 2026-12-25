@@ -17,8 +17,9 @@ extern struct SLOTHEAP B_00452120;
 extern struct SLOTHEAP B_00452148;
 extern struct SLOTHEAP B_00452170;
 
-void func_00153850(s32 fInit, s32 nEvent) {
-    if ((nEvent == 0xFFFF) && (fInit != 0)) {
+/* The file's static initializer: the shared slot heaps, created by the first file that asks. */
+void func_00153850(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }

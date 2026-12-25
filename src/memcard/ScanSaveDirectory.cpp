@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "types.h"
-
 #include "memcard.h"
-
-
-
-
 
 extern "C" {
 int sceMcGetDir(int, int, const char *, int, int, int);
@@ -14,30 +9,52 @@ int McSync(void *, int, int, int *);
 int GetCardFreeBytes(SAVE *, int *);
 int ReadSaveSlot(SAVE *, SLOT *);
 }
-extern char RO_002A6BB0[];
+extern char RO_002A6BB0[]; /* the save directory */
+
+/* the card library's calls, by the number McErrorFromResult reads a result with */
+enum {
+    MEMORY_CARD_CALL_READ_DIRECTORY = 13
+};
+
+/* SAVE's state and cardState: what the last look at the card found */
+enum {
+    MEMORY_CARD_STATE_FULL = 4,
+    MEMORY_CARD_STATE_SLOTS_READ = 5
+};
+
+/* the game's card result codes (McErrorFromResult) */
+enum {
+    MEMORY_CARD_OK = 0,
+    MEMORY_CARD_NOT_FOUND = 14
+};
+
+/* with less free space than this a card without the save directory counts as full */
+#define SAVE_MIN_FREE_BYTES 0x19000
+
+/* The job that finds the save directory and reads its three slots. */
 extern "C" int ScanSaveDirectory(SAVE *save)
 {
-    int ac[2];
+    int counts[2]; /* the entries found, then the free bytes */
     MEMCARD *card = &save->mc;
-    int start = sceMcGetDir(save->port, save->slot, RO_002A6BB0, 0, -1, 0);
-    int error = McSync(card, start, 0xD, &ac[0]);
-    if (ac[0] < 1) {
-        GetCardFreeBytes(save, &ac[1]);
-        if (ac[1] < 0x19000)
-            save->cardState = 4;
-        return 0xE;
+    int callResult = sceMcGetDir(save->port, save->slot, RO_002A6BB0, 0, -1, 0);
+    int error = McSync(card, callResult, MEMORY_CARD_CALL_READ_DIRECTORY, &counts[0]);
+    if (counts[0] < 1) {
+        GetCardFreeBytes(save, &counts[1]);
+        if (counts[1] < SAVE_MIN_FREE_BYTES)
+            save->cardState = MEMORY_CARD_STATE_FULL;
+        return MEMORY_CARD_NOT_FOUND;
     }
-    int islot = 0;
-    if (error == 0) {
+    int slotIndex = 0;
+    if (error == MEMORY_CARD_OK) {
         SLOT *slot = save->aslot;
         do {
             ReadSaveSlot(save, slot);
             slot++;
-            islot++;
-        } while (error == 0 && islot < 3);
-        if (error == 0) {
-            if (save->cardState < 5)
-                save->cardState = 5;
+            slotIndex++;
+        } while (error == MEMORY_CARD_OK && slotIndex < 3);
+        if (error == MEMORY_CARD_OK) {
+            if (save->cardState < MEMORY_CARD_STATE_SLOTS_READ)
+                save->cardState = MEMORY_CARD_STATE_SLOTS_READ;
         }
     }
     return error;

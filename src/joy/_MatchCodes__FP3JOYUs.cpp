@@ -1,22 +1,29 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "joy.h"
 #include "clock.h"
-struct CODE { int *pgrf; int cgrf; u8 unknown_0x8[8]; int igrf; int unk14; CODE *pnext; };
-struct CODELIST { CODE *pfirst; u8 unknown_0x4[0xC - 4]; float tFire; };
+
+#define CODE_JUDGE_DELAY 1.0f // how long after the last button change the codes are judged, in seconds
+
+/* a button code: the button words to enter in order, and how many of them have been */
+struct CODE { int *sequence; int length; u8 unknown_0x8[8]; int entered; int field_0x14; CODE *next; };
+struct CODELIST { CODE *first; u8 unknown_0x4[0xC - 4]; float judgeTime; };
 extern JOY B_002DFC00;
 extern int B_003DA0B8;
-void _MatchCodes__FP3JOYUs(CODELIST *plist, JOY *pjoy, unsigned short btn)
+
+// Advances every button code by the main controller's new buttons: a wrong button starts a code over.
+void _MatchCodes__FP3JOYUs(CODELIST *codes, JOY *joy, unsigned short previousButtons)
 {
-    if (pjoy != &B_002DFC00)
+    if (joy != &B_002DFC00)
         return;
-    if (btn == pjoy->grfbtnLatest || pjoy->grfbtnLatest == 0 || B_003DA0B8 == 0)
+    if (previousButtons == joy->grfbtnLatest || joy->grfbtnLatest == 0 || B_003DA0B8 == 0)
         return;
-    for (CODE *pcode = plist->pfirst; pcode != 0; pcode = pcode->pnext) {
-        int igrf = pcode->igrf;
-        int fDone = igrf >= pcode->cgrf;
-        if (!fDone) {
-            if (pcode->pgrf[igrf] == pjoy->grfbtnLatest) pcode->igrf = igrf + 1; else pcode->igrf = 0;
+    for (CODE *code = codes->first; code != 0; code = code->next) {
+        int entered = code->entered;
+        int complete = entered >= code->length;
+        if (!complete) {
+            if (code->sequence[entered] == joy->grfbtnLatest) code->entered = entered + 1; else code->entered = 0;
         }
     }
-    plist->tFire = g_2dded0.tReal + 1.0f;
+    codes->judgeTime = g_2dded0.tReal + CODE_JUDGE_DELAY;
 }

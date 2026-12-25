@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "rip.h"
 #include "sw.h"
@@ -10,20 +11,21 @@ void AppendDlEntry(void *, void *);
 extern char B_003DD490[];
 }
 
-RIP *PripNewRipg(SW *psw, int ript, RIPG *pripg)
+/* Makes an effect of a kind and adds it to an owner, the world's shared one when none is given; 0 when there is no room. */
+RIP *PripNewRipg(SW *world, int kind, RIPG *owner)
 {
-    if (pripg == 0) {
-        pripg = PripgNew(B_003DD490, 0);
-        if (pripg == 0)
+    if (owner == 0) {
+        owner = PripgNew(B_003DD490, 0);
+        if (owner == 0)
             return 0;
     }
-    void *pvSlot = PvAllocSlotheapImpl(&psw->slotheapRip);
-    if (pvSlot != 0) {
-        RIP *prip = ConstructRipOfType(pvSlot, ript);
-        prip->pripg = pripg;
-        AppendDlEntry(&pripg->rips, prip);
-        AddRipRef(prip);
-        return prip;
+    void *slot = PvAllocSlotheapImpl(&world->slotheapRip);
+    if (slot != 0) {
+        RIP *effect = ConstructRipOfType(slot, kind);
+        effect->pripg = owner;
+        AppendDlEntry(&owner->rips, effect);
+        AddRipRef(effect);
+        return effect;
     }
     return 0;
 }

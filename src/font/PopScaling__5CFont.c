@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "cfont.h"
 
+// Takes the font's scale back from its stack.
 void PopScaling__5CFont(struct CFONT *font) {
     s32 depth;
     struct CFONTSCALE *scale;

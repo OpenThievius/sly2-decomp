@@ -2,23 +2,24 @@
 #include "sly2.h"
 extern "C" int FStartSpriteLabelInstance(BLOT *, int, int, int, SLOT *);
 
-void func_00213B00(BLOT *obj, int id)
+// Plays a label: at once when its sprite is playing, else when the sprite next starts.
+void func_00213B00(BLOT *blot, int label)
 {
-    if (id == -1) return;
-    for (int i = 0; i < obj->csprite; i++) {
-        SPRITE *ent = &((SPRITE *)obj->asprite)[i];
-        for (int j = 0; j < ent->clabel; j++) {
-            SPRITELABEL *sub = &ent->labels[j];
-            if (id != sub->id)
+    if (label == -1) return;
+    for (int spriteIndex = 0; spriteIndex < blot->csprite; spriteIndex++) {
+        SPRITE *sprite = &((SPRITE *)blot->asprite)[spriteIndex];
+        for (int labelIndex = 0; labelIndex < sprite->clabel; labelIndex++) {
+            SPRITELABEL *spriteLabel = &sprite->labels[labelIndex];
+            if (label != spriteLabel->id)
                 continue;
-            int any = 0;
-            for (int k = 0; k < ent->cinstance; k++)
-                if (ent->insts[k].ilabel != -1) any = 1;
-            if (any) {
-                FStartSpriteLabelInstance(obj, i, j, 0, 0);
+            int playing = 0;
+            for (int instanceIndex = 0; instanceIndex < sprite->cinstance; instanceIndex++)
+                if (sprite->insts[instanceIndex].ilabel != -1) playing = 1;
+            if (playing) {
+                FStartSpriteLabelInstance(blot, spriteIndex, labelIndex, 0, 0);
                 return;
             }
-            ent->ilabelPending = j;
+            sprite->ilabelPending = labelIndex;
             return;
         }
     }

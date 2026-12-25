@@ -1,32 +1,41 @@
 #include "sly2.h"
 #include "cref.h"
-extern "C" CRef *RefCmp(CRef *prefReturn, const CRef *aref, int cmpk, int unused, int nUnknownResult)
+// How RefCmp compares its two numbers.
+enum ScriptComparison {
+    SCRIPT_COMPARE_LESS,
+    SCRIPT_COMPARE_LESS_OR_EQUAL,
+    SCRIPT_COMPARE_GREATER,
+    SCRIPT_COMPARE_GREATER_OR_EQUAL
+};
+
+// Compares two numbers, each an int or a float, as floats; `result` becomes the bool.
+extern "C" CRef *RefCmp(CRef *result, const CRef *arguments, int comparison, int unused, int resultWhenUnknown)
 {
-    float agOperand[2];
-    for (int iOperand = 0; iOperand < 2; ++iOperand) {
-        if (aref[iOperand].m_tagk == TAGK_F32)
-            agOperand[iOperand] = aref[iOperand].m_tag.m_g;
+    float operands[2];
+    for (int index = 0; index < 2; ++index) {
+        if (arguments[index].m_tagk == TAGK_F32)
+            operands[index] = arguments[index].m_tag.m_g;
         else
-            agOperand[iOperand] = (float)aref[iOperand].m_tag.m_n;
+            operands[index] = (float)arguments[index].m_tag.m_n;
     }
-    int fResult;
-    switch (cmpk) {
-    case 0:
-        fResult = agOperand[0] < agOperand[1];
+    int isTrue;
+    switch (comparison) {
+    case SCRIPT_COMPARE_LESS:
+        isTrue = operands[0] < operands[1];
         break;
-    case 1:
-        fResult = agOperand[0] <= agOperand[1];
+    case SCRIPT_COMPARE_LESS_OR_EQUAL:
+        isTrue = operands[0] <= operands[1];
         break;
-    case 2:
-        fResult = agOperand[0] > agOperand[1];
+    case SCRIPT_COMPARE_GREATER:
+        isTrue = operands[0] > operands[1];
         break;
-    case 3:
-        fResult = agOperand[0] >= agOperand[1];
+    case SCRIPT_COMPARE_GREATER_OR_EQUAL:
+        isTrue = operands[0] >= operands[1];
         break;
     default:
-        fResult = nUnknownResult;
+        isTrue = resultWhenUnknown;
     }
-    prefReturn->m_tag.m_n = fResult;
-    prefReturn->m_tagk = TAGK_Bool;
-    return prefReturn;
+    result->m_tag.m_n = isTrue;
+    result->m_tagk = TAGK_Bool;
+    return result;
 }

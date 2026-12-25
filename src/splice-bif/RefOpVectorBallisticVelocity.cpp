@@ -9,33 +9,40 @@ extern "C" {
 CRef CRef_RefCoerceF32(CRef *);
 QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW, QW, float, QW);
 }
-static inline QW *PvSetTag_122BE0(CRef *pref, TAGK tagk)
+
+#define DEFAULT_GRAVITY -1750.0f
+
+/* gives `value` a payload of the kind `tag` and returns its address */
+static inline QW *SetTagAndGetPayload(CRef *value, TAGK tag)
 {
-    pref->SetTag(tagk);
-    return (QW *)pref->m_tag.m_pvector;
+    value->SetTag(tag);
+    return (QW *)value->m_tag.m_pvector;
 }
-extern "C" CRef RefOpVectorBallisticVelocity(int carg, CRef *aref, CFrame *pframe)
+
+// Script built-in: the velocity that throws something from arguments[0] to arguments[1] at the launch angle arguments[2]. arguments[3] may list
+// the object thrown, whose own gravity is then used.
+extern "C" CRef RefOpVectorBallisticVelocity(int count, CRef *arguments, CFrame *frame)
 {
-    VECTOR accel;
-    accel.x = 0.0f;
-    accel.z = -1750.0f;
-    accel.y = 0.0f;
-    if (aref[3].m_tagk != 0) {
-        SO *pso = (SO *)aref[3].m_tag.m_ppair->ref.m_tag.m_pbasic;
-        if (pso != 0) {
-            if (pso->pphys != 0) {
-                *(QW *)&accel = pso->pphys->dvGravity;
+    VECTOR gravity;
+    gravity.x = 0.0f;
+    gravity.z = DEFAULT_GRAVITY;
+    gravity.y = 0.0f;
+    if (arguments[3].m_tagk != 0) {
+        SO *object = (SO *)arguments[3].m_tag.m_ppair->ref.m_tag.m_pbasic;
+        if (object != 0) {
+            if (object->pphys != 0) {
+                *(QW *)&gravity = object->pphys->dvGravity;
             }
         }
     }
-    CRef refVelocity;
-    QW *pvelocity = PvSetTag_122BE0(&refVelocity, TAGK_Vector);
-    QW accelValue = *(QW *)&accel;
-    QW posFrom = *(QW *)aref[0].m_tag.m_pvector;
-    QW posTo = *(QW *)aref[1].m_tag.m_pvector;
+    CRef result;
+    QW *velocity = SetTagAndGetPayload(&result, TAGK_Vector);
+    QW acceleration = *(QW *)&gravity;
+    QW from = *(QW *)arguments[0].m_tag.m_pvector;
+    QW to = *(QW *)arguments[1].m_tag.m_pvector;
     {
-        CRef refTemp = CRef_RefCoerceF32(&aref[2]);
-        *pvelocity = FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(posFrom, posTo, refTemp.m_tag.m_g, accelValue);
+        CRef angle = CRef_RefCoerceF32(&arguments[2]);
+        *velocity = FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(from, to, angle.m_tag.m_g, acceleration);
     }
-    return refVelocity;
+    return result;
 }

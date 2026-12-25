@@ -3,14 +3,15 @@
 
 extern struct SLOTHEAP B_004521A0;
 
-CRef *CRef_ConstructMatrix(CRef *pref, struct MATRIX4 *pmatrix) {
-    struct MATRIXBOX *pbox;
+// Makes a new value that holds a copy of a matrix, in a counted box.
+CRef *CRef_ConstructMatrix(CRef *self, struct MATRIX4 *matrix) {
+    struct MATRIXBOX *box;
 
-    pref->m_tagk = TAGK_Matrix;
-    pbox = PvAllocSlotheapImpl(&B_004521A0);
-    pbox->cref = 0;
-    pref->m_tag.m_pmatrix = &pbox->matrix;
-    pbox->cref = pbox->cref + 1;
-    *pref->m_tag.m_pmatrix = *pmatrix;
-    return pref;
+    self->m_tagk = TAGK_Matrix;
+    box = PvAllocSlotheapImpl(&B_004521A0);
+    box->cref = 0;
+    self->m_tag.m_pmatrix = &box->matrix;
+    box->cref = box->cref + 1;
+    *self->m_tag.m_pmatrix = *matrix;
+    return self;
 }

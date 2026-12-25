@@ -3,13 +3,15 @@
 #include "types.h"
 #include "ps2inline.h"
 
+// A float in lane x of a quadword.
 struct VU_FLOAT {
     u128 lanes;
     VU_FLOAT(float value);
 };
+
 VU_FLOAT::VU_FLOAT(float value)
 {
-    u128 r = (u128)QuadFromFloat(value);
-    const s128& slot = (s128)r;
+    u128 quadword = (u128)QuadFromFloat(value);
+    const s128& slot = (s128)quadword;
     lanes = *(const u128*)&slot;
 }

@@ -1,16 +1,22 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "tn.h"
-/* one camera step of a tunnel, 0x90 bytes: the first word is the step's id */
-struct Step { s32 cid; u8 unknown_0x4[0xC]; QW unknown_0x10[8]; };
-extern "C" void func_00221940(TN *);
-extern Step D_002C4120;
 
-extern "C" void func_00221818(TN *tn, int cid)
+#define MAX_CAMERA_STEPS 4
+
+/* one camera step of a tunnel, 0x90 bytes: the first word is the class it applies to */
+struct Step { s32 classId; u8 unknown_0x4[0xC]; QW unknown_0x10[8]; };
+extern "C" void func_00221940(TN *);
+extern Step D_002C4120; // the default step
+
+// Makes the step of a class the current one, adding it as a copy of the last step (or the default) while there is room. Once the
+// steps are fixed, an unknown class gets the first one.
+extern "C" void func_00221818(TN *tn, int classId)
 {
     func_00221940(tn);
-    if (tn->cstep < 4) {
-        for (int i = 0; i < tn->cstep; i++) {
-            if (((Step *)tn->pstep)[i].cid == cid) {
-                tn->pstepCurrent = &((Step *)tn->pstep)[i];
+    if (tn->cstep < MAX_CAMERA_STEPS) {
+        for (int index = 0; index < tn->cstep; index++) {
+            if (((Step *)tn->pstep)[index].classId == classId) {
+                tn->pstepCurrent = &((Step *)tn->pstep)[index];
                 return;
             }
         }
@@ -25,6 +31,6 @@ extern "C" void func_00221818(TN *tn, int cid)
             *added = steps[tn->cstep - 2];
         else
             *added = D_002C4120;
-        ((Step *)tn->pstepCurrent)->cid = cid;
+        ((Step *)tn->pstepCurrent)->classId = classId;
     }
 }

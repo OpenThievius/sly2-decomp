@@ -3,20 +3,31 @@
 extern "C" void StopSpriteInstance(SPRITE*, int);
 extern "C" void func_001BED18(void*);
 extern "C" void InitDepthSlot(SLOT*);
-extern "C" void func_002158C0(MOVIECHAR* pchar, SLOT* pslot)
+
+// MOVIECHAR::type
+enum MovieCharacterKind {
+    MOVIE_CHARACTER_SHAPE = 1,
+    MOVIE_CHARACTER_TEXT = 3,
+    MOVIE_CHARACTER_SPRITE = 4,
+    MOVIE_CHARACTER_WINDOW = 6, // what a window's camera sees
+    MOVIE_CHARACTER_BITMAP = 7
+};
+
+// Takes a character out of its slot and clears the slot.
+extern "C" void func_002158C0(MOVIECHAR* character, SLOT* slot)
 {
-    switch (pchar->type) {
-    case 4:
-        StopSpriteInstance(&((SPRITE *)pchar->pblot->asprite)[pchar->id], pslot->iinst);
+    switch (character->type) {
+    case MOVIE_CHARACTER_SPRITE:
+        StopSpriteInstance(&((SPRITE *)character->pblot->asprite)[character->id], slot->iinst);
         break;
-    case 6:
-        if (pchar->pwindow != 0) {
-            void* held = pchar->pwindow->pcamobj;
-            if (held != 0)
-                func_001BED18(held);
-            pchar->pwindow = 0;
+    case MOVIE_CHARACTER_WINDOW:
+        if (character->pwindow != 0) {
+            void* cameraObject = character->pwindow->pcamobj;
+            if (cameraObject != 0)
+                func_001BED18(cameraObject);
+            character->pwindow = 0;
         }
         break;
     }
-    InitDepthSlot(pslot);
+    InitDepthSlot(slot);
 }

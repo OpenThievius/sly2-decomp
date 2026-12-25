@@ -29,33 +29,57 @@ typedef struct MCDIRENTRY {
 void *memset(void *, int, unsigned int);
 char *strcpy(char *, const char *);
 
+/* The attribute bits of a directory entry, and the flag bits the game moves them to. Meanings: inference, as in sly1-decomp. */
+enum {
+    CARD_ATTRIBUTE_READ = 0x1,
+    CARD_ATTRIBUTE_WRITE = 0x2,
+    CARD_ATTRIBUTE_EXECUTE = 0x4,
+    CARD_ATTRIBUTE_PROTECTED = 0x8,
+    CARD_ATTRIBUTE_DIRECTORY = 0x20,
+    CARD_ATTRIBUTE_CLOSED = 0x80,
+    CARD_ATTRIBUTE_PS1 = 0x800,
+    CARD_ATTRIBUTE_HIDDEN = 0x1000
+};
+
+enum {
+    CARD_FILE_READ = 0x1,
+    CARD_FILE_WRITE = 0x2,
+    CARD_FILE_EXECUTE = 0x4,
+    CARD_FILE_PROTECTED = 0x8,
+    CARD_FILE_DIRECTORY = 0x10,
+    CARD_FILE_CLOSED = 0x20,
+    CARD_FILE_PS1 = 0x40,
+    CARD_FILE_HIDDEN = 0x80
+};
+
+/* Fills the game's record of a file from the card's directory entry. */
 void ConvertMcDirEntry(MCDIRENTRY *entry, MCFILEINFO *info) {
-    memset(info, 0, 0x5C);
+    memset(info, 0, sizeof(MCFILEINFO));
     strcpy(info->name, entry->name);
     info->size = entry->size;
-    if (entry->attributes & 1) {
-        info->flags = info->flags | 1;
+    if (entry->attributes & CARD_ATTRIBUTE_READ) {
+        info->flags |= CARD_FILE_READ;
     }
-    if (entry->attributes & 2) {
-        info->flags = info->flags | 2;
+    if (entry->attributes & CARD_ATTRIBUTE_WRITE) {
+        info->flags |= CARD_FILE_WRITE;
     }
-    if (entry->attributes & 4) {
-        info->flags = info->flags | 4;
+    if (entry->attributes & CARD_ATTRIBUTE_EXECUTE) {
+        info->flags |= CARD_FILE_EXECUTE;
     }
-    if (entry->attributes & 8) {
-        info->flags = info->flags | 8;
+    if (entry->attributes & CARD_ATTRIBUTE_PROTECTED) {
+        info->flags |= CARD_FILE_PROTECTED;
     }
-    if (entry->attributes & 0x20) {
-        info->flags = info->flags | 0x10;
+    if (entry->attributes & CARD_ATTRIBUTE_DIRECTORY) {
+        info->flags |= CARD_FILE_DIRECTORY;
     }
-    if (entry->attributes & 0x80) {
-        info->flags = info->flags | 0x20;
+    if (entry->attributes & CARD_ATTRIBUTE_CLOSED) {
+        info->flags |= CARD_FILE_CLOSED;
     }
-    if (entry->attributes & 0x800) {
-        info->flags = info->flags | 0x40;
+    if (entry->attributes & CARD_ATTRIBUTE_PS1) {
+        info->flags |= CARD_FILE_PS1;
     }
-    if (entry->attributes & 0x1000) {
-        info->flags = info->flags | 0x80;
+    if (entry->attributes & CARD_ATTRIBUTE_HIDDEN) {
+        info->flags |= CARD_FILE_HIDDEN;
     }
     info->createMonth = entry->createMonth;
     info->createDay = entry->createDay;

@@ -6,9 +6,11 @@ extern "C" {
 QW DecomposeRotateMatrixEuler(Rows3 *);
 CRef *CRef_ConstructVectorValue(CRef *, QW);
 }
-extern "C" CRef RefOpMatrixDecomposeToEuler(int carg, CRef *aref, CFrame *pframe)
+
+// Script built-in: the Euler angles of a matrix's rotation, as a vector.
+extern "C" CRef RefOpMatrixDecomposeToEuler(int count, CRef *arguments, CFrame *frame)
 {
-    CRef refResult;
-    CRef_ConstructVectorValue(&refResult, DecomposeRotateMatrixEuler((Rows3 *)aref[0].m_tag.m_pmatrix));
-    return refResult;
+    CRef result;
+    CRef_ConstructVectorValue(&result, DecomposeRotateMatrixEuler((Rows3 *)arguments[0].m_tag.m_pmatrix));
+    return result;
 }

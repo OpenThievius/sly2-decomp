@@ -7,28 +7,30 @@ extern "C" {
 void EndDmaCnt__4DMAS(GIFS *);
 void AddDmaRefs__4DMASiP2QW(GIFS *, int, QW *);
 void AddDmaCnt__4DMAS(GIFS *);
-extern GIFS B_002DEA00;
-extern FRM *g_2dea4c;
-int FEnsureLoaded__8CFontBrxP4GIFS(CFONT *pfont, GIFS *pgifs)
+extern GIFS B_002DEA00; // the frame's GIF stream
+extern FRM *g_2dea4c;   // the frame being built
+
+// Sends the font's bitmap and palette, once per frame for the frame's own stream, and tells whether it did.
+int FEnsureLoaded__8CFontBrxP4GIFS(CFONT *font, GIFS *gifs)
 {
-    int fLoad;
-    if (pgifs == &B_002DEA00) {
-        unsigned bit = 1u << pfont->fontk;
+    int load;
+    if (gifs == &B_002DEA00) {
+        unsigned fontBit = 1u << font->fontk;
         unsigned loaded = g_2dea4c->grfFontLoaded;
-        fLoad = (loaded & bit) == 0;
-        g_2dea4c->grfFontLoaded = loaded | bit;
+        load = (loaded & fontBit) == 0;
+        g_2dea4c->grfFontLoaded = loaded | fontBit;
     } else
-        fLoad = 1;
-    if (fLoad) {
-        EndDmaCnt__4DMAS(pgifs);
-        AddDmaRefs__4DMASiP2QW(pgifs, pfont->cbBmp, (QW *)pfont->pqwBmp);
-        AddDmaRefs__4DMASiP2QW(pgifs, pfont->cbBmp2, (QW *)pfont->pqwBmp2);
-        if (pfont->cbClut != 0) {
-            AddDmaRefs__4DMASiP2QW(pgifs, pfont->cbClut, (QW *)pfont->pqwClut);
-            AddDmaRefs__4DMASiP2QW(pgifs, pfont->cbClut2, (QW *)pfont->pqwClut2);
+        load = 1;
+    if (load) {
+        EndDmaCnt__4DMAS(gifs);
+        AddDmaRefs__4DMASiP2QW(gifs, font->cbBmp, (QW *)font->pqwBmp);
+        AddDmaRefs__4DMASiP2QW(gifs, font->cbBmp2, (QW *)font->pqwBmp2);
+        if (font->cbClut != 0) {
+            AddDmaRefs__4DMASiP2QW(gifs, font->cbClut, (QW *)font->pqwClut);
+            AddDmaRefs__4DMASiP2QW(gifs, font->cbClut2, (QW *)font->pqwClut2);
         }
-        AddDmaCnt__4DMAS(pgifs);
+        AddDmaCnt__4DMAS(gifs);
     }
-    return fLoad;
+    return load;
 }
 }

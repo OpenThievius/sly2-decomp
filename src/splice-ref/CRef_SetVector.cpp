@@ -3,14 +3,15 @@
 
 extern SLOTHEAP B_00452188;
 
-extern "C" CRef *CRef_SetVector(CRef *pref, QW vector)
+// CRef_SetVectorPtr for a vector passed by value.
+extern "C" CRef *CRef_SetVector(CRef *self, QW vector)
 {
-    pref->Decref();
-    pref->m_tagk = TAGK_Vector;
-    VECTORBOX *pbox = (VECTORBOX *)PvAllocSlotheapImpl(&B_00452188);
-    pbox->cref = 0;
-    pref->m_tag.m_pvector = &pbox->vector;
-    pbox->cref = pbox->cref + 1;
-    *(QW *)pref->m_tag.m_pvector = vector;
-    return pref;
+    self->Decref();
+    self->m_tagk = TAGK_Vector;
+    VECTORBOX *box = (VECTORBOX *)PvAllocSlotheapImpl(&B_00452188);
+    box->cref = 0;
+    self->m_tag.m_pvector = &box->vector;
+    box->cref = box->cref + 1;
+    *(QW *)self->m_tag.m_pvector = vector;
+    return self;
 }

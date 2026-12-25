@@ -9,6 +9,8 @@ void QueueSwCallback(SW *, TN *, PMFARG, s32);
 void UpdateLo(LO *);
 extern SW B_003DD490;
 extern const PMF8 D_002A96F0;
+
+// Queues the callback that works out the tunnel's state, unless it is forced off.
 void UpdateTn__FP2TNf(TN *tn) {
     UpdateLo(tn);
     if (tn->tnsOverride != 0) {

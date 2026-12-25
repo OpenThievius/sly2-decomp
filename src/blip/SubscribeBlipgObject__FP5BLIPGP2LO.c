@@ -1,13 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "blipview.h"
 
-s32 FIsBasicDerivedFrom(void *pbasic, s32 cid);
-void SubscribeLoObject(void *plo, void *plo2);
+s32 FIsBasicDerivedFrom(void *object, s32 classId);
+void SubscribeLoObject(void *object, void *listener);
 
-void SubscribeBlipgObject__FP5BLIPGP2LO(struct BLIPGVIEW *pblipg, struct LOVIEW *plo) {
-    SubscribeLoObject(pblipg, plo);
-    if (FIsBasicDerivedFrom(plo, 0x1D) != 0) {
-        pblipg->ploSource = plo;
-        pblipg->radius = plo->radius;
+#define CLASS_ID_EMITTER 0x1D
+
+/* Has an object told when the particle system ends; an emitter also becomes its source and lends it its radius. */
+void SubscribeBlipgObject__FP5BLIPGP2LO(struct BLIPGVIEW *blipg, struct LOVIEW *listener) {
+    SubscribeLoObject(blipg, listener);
+    if (FIsBasicDerivedFrom(listener, CLASS_ID_EMITTER) != 0) {
+        blipg->ploSource = listener;
+        blipg->radius = listener->radius;
     }
 }

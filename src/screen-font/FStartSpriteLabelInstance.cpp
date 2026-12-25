@@ -1,36 +1,44 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "fbsprite.h"
+
+#define NEUTRAL_ADD 0x7F7F7F7F // adds nothing: 0x7F is the zero of each byte
+#define NEUTRAL_MUL 0xFFFFFFFF // leaves the color as it is
+#define MOVIE_CHARACTER_SPRITE 4 // MOVIECHAR::type
+
 extern "C" {
 void StopSpriteInstance(SPRITE *, int);
 void ClearSle(void *);
 int IinstFindFreeSprite(SPRITE *);
 void StartSpriteInstance(float, SPRITE *, int, int, void *, unsigned *, unsigned *);
-int FStartSpriteLabelInstance(BLOT *pblot, int isprite, int ilabel, int cslot, SLOT *aslot)
+
+// Restarts the first placed instance of a sprite on a label, looking through the slots (the root sprite's when none are
+// given) and those of the sprites in them, and tells whether it found one.
+int FStartSpriteLabelInstance(BLOT *blot, int spriteIndex, int labelIndex, int slotCount, SLOT *slots)
 {
-    if (aslot == 0) {
-        SPRITEINST *root = ((SPRITE *)pblot->asprite)[0].insts;
-        cslot = root->cslot;
-        aslot = root->aslot;
+    if (slots == 0) {
+        SPRITEINST *root = ((SPRITE *)blot->asprite)[0].insts;
+        slotCount = root->cslot;
+        slots = root->aslot;
     }
-    for (int islot = 0; islot < cslot; islot++) {
-        SLOT *slot = &aslot[islot];
-        MOVIECHAR *pchar = slot->pchar;
-        if (pchar == 0 || pchar->type != 4)
+    for (int slotIndex = 0; slotIndex < slotCount; slotIndex++) {
+        SLOT *slot = &slots[slotIndex];
+        MOVIECHAR *character = slot->pchar;
+        if (character == 0 || character->type != MOVIE_CHARACTER_SPRITE)
             continue;
-        int iinst = slot->iinst;
-        if (pchar->id == isprite) {
-            StopSpriteInstance(&((SPRITE *)pblot->asprite)[isprite], iinst);
+        int instanceIndex = slot->iinst;
+        if (character->id == spriteIndex) {
+            StopSpriteInstance(&((SPRITE *)blot->asprite)[spriteIndex], instanceIndex);
             ClearSle(&slot->pslNext);
-            slot->iinst = IinstFindFreeSprite(&((SPRITE *)pblot->asprite)[isprite]);
-            unsigned argbaAdd[4];
-            unsigned argbaMul[4];
-            argbaAdd[0] = 0x7F7F7F7F;
-            argbaMul[0] = 0xFFFFFFFF;
-            StartSpriteInstance(0.0f, &((SPRITE *)pblot->asprite)[isprite], ilabel, slot->iinst, &slot->xf, argbaAdd, argbaMul);
+            slot->iinst = IinstFindFreeSprite(&((SPRITE *)blot->asprite)[spriteIndex]);
+            unsigned addColor[4];
+            unsigned mulColor[4];
+            addColor[0] = NEUTRAL_ADD;
+            mulColor[0] = NEUTRAL_MUL;
+            StartSpriteInstance(0.0f, &((SPRITE *)blot->asprite)[spriteIndex], labelIndex, slot->iinst, &slot->xf, addColor, mulColor);
             return 1;
         } else {
-            SPRITEINST *ainst = ((SPRITE *)pblot->asprite)[pchar->id].insts;
-            if (FStartSpriteLabelInstance(pblot, isprite, ilabel, ainst[iinst].cslot, ainst[iinst].aslot))
+            SPRITEINST *instances = ((SPRITE *)blot->asprite)[character->id].insts;
+            if (FStartSpriteLabelInstance(blot, spriteIndex, labelIndex, instances[instanceIndex].cslot, instances[instanceIndex].aslot))
                 return 1;
         }
     }

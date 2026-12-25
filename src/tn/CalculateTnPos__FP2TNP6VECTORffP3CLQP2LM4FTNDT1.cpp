@@ -9,6 +9,7 @@
 
 /* the 16-byte form its caller GetTnfnNose passes (include/clq.h has the 12-byte one) */
 struct CLQ { float g0, g1, g2, g3; };
+#define TWO_PI 6.2831855f
 enum FTND { FTND_X, FTND_FORWARD, FTND_MIRROR };
 
 /* the camera's place in the tunnel: its offset in the tunnel's frame, the point of the curve and the tangent there, the frame, the
@@ -31,19 +32,21 @@ float fmodf(float, float);
 extern QW g_2a2dc0;
 }
 
-void CalculateTnPos(TN *ptn, VECTOR *pdposCrv, float sBase, float dsOffset, CLQ *aclq, LM *alm, FTND ftnd, VECTOR *pposOther)
+// The world position of the camera in the tunnel: its offset, each axis through its curve and limits, put in the tunnel's frame at
+// dsOffset along from sBase (or before it, looking back).
+void CalculateTnPos(TN *ptn, VECTOR *pdposCrv, float sBase, float dsOffset, CLQ *aclq, LM *alm, FTND ftnd, VECTOR *position)
 {
     TNFRAME frame;
-    for (int icam = 0; icam < 3; icam++, aclq++) {
-        float gMin = alm[icam].gMin;
-        float gMax = alm[icam].gMax;
-        float gIn = (&pdposCrv->x)[icam];
+    for (int axis = 0; axis < 3; axis++, aclq++) {
+        float gMin = alm[axis].gMin;
+        float gMax = alm[axis].gMax;
+        float gIn = (&pdposCrv->x)[axis];
         float gOut = aclq->g0 + gIn * (aclq->g1 + gIn * aclq->g2);
         if (gOut < gMin)
             gOut = gMin;
         else if (gMax < gOut)
             gOut = gMax;
-        (&frame.dposCam.x)[icam] = gOut;
+        (&frame.dposCam.x)[axis] = gOut;
     }
     if (ftnd == FTND_MIRROR)
         frame.dposCam.x = -frame.dposCam.x;
@@ -55,7 +58,7 @@ void CalculateTnPos(TN *ptn, VECTOR *pdposCrv, float sBase, float dsOffset, CLQ 
         frame.mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(*(QW *)&frame.vecTangent, g_2a2dc0);
         frame.dposWorld = TransformVector(*(QW *)&frame.dposCam, frame.mat.row[0], frame.mat.row[1], frame.mat.row[2]);
     } else if (ptn->fFakeCylinder != 0) {
-        float sAround = ptn->sRadFake * 6.2831855f;
+        float sAround = ptn->sRadFake * TWO_PI;
         float sCam;
         if (ftnd != FTND_FORWARD)
             sCam = sBase - dsOffset;
@@ -78,5 +81,5 @@ void CalculateTnPos(TN *ptn, VECTOR *pdposCrv, float sBase, float dsOffset, CLQ 
         frame.posBase.x = 0.0f;
         frame.dposWorld = ConvertAloPos(ptn, 0, *(QW *)&frame.dposCam);
     }
-    *(QW *)pposOther = VectorAdd(*(QW *)&frame.posBase, frame.dposWorld);
+    *(QW *)position = VectorAdd(*(QW *)&frame.posBase, frame.dposWorld);
 }

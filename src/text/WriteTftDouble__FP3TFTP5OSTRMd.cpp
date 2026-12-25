@@ -1,77 +1,85 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "tft.h"
+#define FLOAT_TEXT_SIZE 0x1C0
+#define FLOAT_DIGITS_SIZE 0x1B5
+#define DEFAULT_PRECISION 6
+
 struct OSTRM {
-    int CbWrite(void *pv, int cb);
+    int CbWrite(void *bytes, int byteCount);
 };
 extern "C" {
-int CchAchFromDouble__FPciP3TFTd(char *pch, int cch, TFT *ptft, double d);
-void UpperizePchz__FPc(char *pchz);
+int CchAchFromDouble__FPciP3TFTd(char *buffer, int size, TFT *format, double value);
+void UpperizePchz__FPc(char *text);
 int strlen(const char *);
-extern unsigned short RO_002A9460, RO_002A9468, RO_002A9470;
+extern unsigned short RO_002A9460; // "-"
+extern unsigned short RO_002A9468; // "+"
+extern unsigned short RO_002A9470; // " "
 }
-void WriteTftDouble__FP3TFTP5OSTRMd(TFT *ptft, OSTRM *postrm, double d)
+
+// Writes a float conversion: the padding, the sign, the zero padding and the digits (6 decimals by default).
+void WriteTftDouble__FP3TFTP5OSTRMd(TFT *format, OSTRM *stream, double value)
 {
-    char ach[0x1C0];
-    char achSign[16];
-    char achPad[16];
-    int cchZero = 0;
-    int cchLeft;
-    int cchLead;
-    int n;
-    int cch;
-    int cchSign;
-    int cchTotal;
-    int fNeg;
-    if (ptft->cchPrec == 0 && ptft->fPrec == 0) {
-        ptft->cchPrec = 6;
-    } else if (ptft->fPrec != 0 && ptft->chType == 0x67) {
-        ptft->cchPrec = 1;
+    char digits[FLOAT_TEXT_SIZE];
+    char signText[16];
+    char padText[16];
+    int zeroPadding = 0;
+    int rightPadding;
+    int leftPadding;
+    int repeat;
+    int digitCount;
+    int signLength;
+    int length;
+    int negative;
+    if (format->cchPrec == 0 && format->fPrec == 0) {
+        format->cchPrec = DEFAULT_PRECISION;
+    } else if (format->fPrec != 0 && format->chType == 'g') {
+        format->cchPrec = 1;
     }
-    fNeg = d < 0.0;
-    if (fNeg)
-        d = 0.0 - d;
-    achSign[0] = 0;
-    if (fNeg)
-        *(unsigned short *)achSign = RO_002A9460;
-    else if (ptft->fPlus)
-        *(unsigned short *)achSign = RO_002A9468;
-    else if (ptft->fSpace)
-        *(unsigned short *)achSign = RO_002A9470;
-    cchSign = strlen(achSign);
-    cch = CchAchFromDouble__FPciP3TFTd(ach, 0x1B5, ptft, d);
-    ach[cch] = 0;
-    if (ptft->fUpper)
-        UpperizePchz__FPc(ach);
-    cchTotal = cchSign + cch;
-    cchLead = 0;
-    cchLeft = 0;
-    if (cchTotal < ptft->cchWidth) {
-        int cchPad = ptft->cchWidth - cchTotal;
-        if (ptft->fLeft)
-            cchLeft = cchPad;
-        else if (ptft->fZero && cch != 0)
-            cchZero = cchPad;
+    negative = value < 0.0;
+    if (negative)
+        value = 0.0 - value;
+    signText[0] = 0;
+    if (negative)
+        *(unsigned short *)signText = RO_002A9460;
+    else if (format->fPlus)
+        *(unsigned short *)signText = RO_002A9468;
+    else if (format->fSpace)
+        *(unsigned short *)signText = RO_002A9470;
+    signLength = strlen(signText);
+    digitCount = CchAchFromDouble__FPciP3TFTd(digits, FLOAT_DIGITS_SIZE, format, value);
+    digits[digitCount] = 0;
+    if (format->fUpper)
+        UpperizePchz__FPc(digits);
+    length = signLength + digitCount;
+    leftPadding = 0;
+    rightPadding = 0;
+    if (length < format->cchWidth) {
+        int padding = format->cchWidth - length;
+        if (format->fLeft)
+            rightPadding = padding;
+        else if (format->fZero && digitCount != 0)
+            zeroPadding = padding;
         else
-            cchLead = cchPad;
+            leftPadding = padding;
     }
-    achPad[0] = ' ';
-    n = cchLead;
-    while (n-- > 0) {
-        if (postrm->CbWrite(achPad, 1) != 1)
+    padText[0] = ' ';
+    repeat = leftPadding;
+    while (repeat-- > 0) {
+        if (stream->CbWrite(padText, 1) != 1)
             break;
     }
-    n = cchZero;
-    postrm->CbWrite(achSign, cchSign);
-    achPad[0] = '0';
-    while (n-- > 0) {
-        if (postrm->CbWrite(achPad, 1) != 1)
+    repeat = zeroPadding;
+    stream->CbWrite(signText, signLength);
+    padText[0] = '0';
+    while (repeat-- > 0) {
+        if (stream->CbWrite(padText, 1) != 1)
             break;
     }
-    postrm->CbWrite(ach, cch);
-    n = cchLeft;
-    achPad[0] = ' ';
-    while (n-- > 0) {
-        if (postrm->CbWrite(achPad, 1) != 1)
+    stream->CbWrite(digits, digitCount);
+    repeat = rightPadding;
+    padText[0] = ' ';
+    while (repeat-- > 0) {
+        if (stream->CbWrite(padText, 1) != 1)
             break;
     }
 }

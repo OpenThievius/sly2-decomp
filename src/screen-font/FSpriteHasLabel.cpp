@@ -1,17 +1,17 @@
 #include "blotsprite.h"
-#define NULL 0
-s32 FSpriteHasLabel(s32 arg0, BLOTSPRITE *sprite, s32 label) {
-    s32 i;
-    s32 *pid;
+
+s32 FSpriteHasLabel(s32 blot, BLOTSPRITE *sprite, s32 label) {
+    s32 index;
+    s32 *labelId;
     if (label == -1) return 0;
-    i = 0;
-    if (i < sprite->clabel) {
-        pid = &sprite->alabel->id;
+    index = 0;
+    if (index < sprite->clabel) {
+        labelId = &sprite->alabel->id;
         do {
-            i++;
-            if (label == *pid) return 1;
-            pid += sizeof(BLOTSPRITELABEL) / sizeof(s32);
-        } while (i < sprite->clabel);
+            index++;
+            if (label == *labelId) return 1;
+            labelId += sizeof(BLOTSPRITELABEL) / sizeof(s32);
+        } while (index < sprite->clabel);
     }
     return 0;
 }

@@ -2,6 +2,7 @@
 #include "rhythm.h"
 #include "grfentry.h"
 
+/* a smoothing block: the fastest and slowest change, and the time to close in */
 struct SMP {
     f32 svFast;
     f32 svSlow;
@@ -12,36 +13,39 @@ extern RHYTHM *B_002DE570;
 extern "C" void InitLo(LO *);
 extern "C" void func_001A6CA8(LO *, int);
 
-static inline void SetLm(LM *plm, float gMin, float gMax)
+static inline void SetLm(LM *range, float gMin, float gMax)
 {
-    plm->gMin = gMin;
-    plm->gMax = gMax;
+    range->gMin = gMin;
+    range->gMax = gMax;
 }
 
-static inline void SetSmp(SMP *psmp, float gMin, float gMax)
+static inline void SetSmp(SMP *smoothing, float gMin, float gMax)
 {
-    psmp->svFast = __builtin_fabsf(gMax - gMin) * 0.33333334f;
-    psmp->svSlow = 0.0f;
-    psmp->dtFast = 5.0f;
+    smoothing->svFast = __builtin_fabsf(gMax - gMin) * 0.33333334f;
+    smoothing->svSlow = 0.0f;
+    smoothing->dtFast = 5.0f;
 }
 
-extern "C" void InitRhythm(RHYTHM *p)
+#define LO_FLAGS_IN_PLACE 1 /* grfSw holds the flags itself; else pgrfentry points at them */
+#define LO_FLAGS_RHYTHM 0xA
+
+extern "C" void InitRhythm(RHYTHM *rhythm)
 {
-    InitLo(p);
-    B_002DE570 = p;
-    p->windowEarly = 0.4f;
-    p->windowLate = 0.4f;
-    p->cscoreMean = 8;
-    SetLm(&p->lmScore, -1.5f, 1.0f);
-    SetSmp((SMP *)p->smoothState, p->lmScore.gMin, p->lmScore.gMax);
-    p->scoreWrongButton = -0.8f;
-    p->scoreRepeat = -0.2f;
-    p->scoreTooEarly = -1.5f;
-    p->scoreMissed = -1.5f;
-    func_001A6CA8(p, 1);
-    u32 grf = p->grfSw;
-    if ((grf ^ 1) & 1)
-        p->pgrfentry->grf |= 0xA;
+    InitLo(rhythm);
+    B_002DE570 = rhythm;
+    rhythm->windowEarly = 0.4f;
+    rhythm->windowLate = 0.4f;
+    rhythm->cscoreMean = 8;
+    SetLm(&rhythm->lmScore, -1.5f, 1.0f);
+    SetSmp((SMP *)rhythm->smoothState, rhythm->lmScore.gMin, rhythm->lmScore.gMax);
+    rhythm->scoreWrongButton = -0.8f;
+    rhythm->scoreRepeat = -0.2f;
+    rhythm->scoreTooEarly = -1.5f;
+    rhythm->scoreMissed = -1.5f;
+    func_001A6CA8(rhythm, 1);
+    u32 flags = rhythm->grfSw;
+    if ((flags ^ LO_FLAGS_IN_PLACE) & LO_FLAGS_IN_PLACE)
+        rhythm->pgrfentry->grf |= LO_FLAGS_RHYTHM;
     else
-        p->grfSw = grf | 0xA;
+        rhythm->grfSw = flags | LO_FLAGS_RHYTHM;
 }

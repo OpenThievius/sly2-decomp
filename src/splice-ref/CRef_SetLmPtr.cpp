@@ -1,19 +1,25 @@
 #include "sly2.h"
-struct LM_129878 { char b[8]; };
-struct CRef_129878 { int tagk; LM_129878 *plm; };
-struct LmBox_129878 { LM_129878 lm; int refs; };
-extern "C" {
-void CRef_Destruct(CRef_129878 *);
-LmBox_129878 *PvAllocSlotheapImpl(void *);
-extern char B_004521D0[];
-CRef_129878 *CRef_SetLmPtr(CRef_129878 *self, LM_129878 *plm) {
-    CRef_Destruct(self);
-    self->tagk = 0x1D;
-    LmBox_129878 *box = PvAllocSlotheapImpl(B_004521D0);
-    box->refs = 0;
-    self->plm = &box->lm;
-    box->refs++;
-    *self->plm = *plm;
+struct SLOTHEAP;
+extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *); /* before crefboxes.h, which declares it without C linkage */
+#include "crefboxes.h"
+#include "lm.h"
+
+struct LMBOX {
+    LM range;
+    s32 cref;
+};
+
+extern SLOTHEAP B_004521D0;
+
+// Makes the value a copy of a range, in a counted box, and drops what it held.
+extern "C" CRef *CRef_SetLmPtr(CRef *self, LM *range)
+{
+    self->Decref();
+    self->m_tagk = TAGK_Lm;
+    LMBOX *box = (LMBOX *)PvAllocSlotheapImpl(&B_004521D0);
+    box->cref = 0;
+    self->m_tag.m_plm = &box->range;
+    box->cref++;
+    *self->m_tag.m_plm = *range;
     return self;
-}
 }

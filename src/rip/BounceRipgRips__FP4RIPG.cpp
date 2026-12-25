@@ -7,6 +7,14 @@
 #include "alloc.h"
 #include "clock.h"
 
+#define CLASS_ID_LIQUID_VOLUME 0x59
+#define RIPG_KIND_COLLIDING 1               /* an owner whose effects collide */
+#define OXA_FLAG_IGNORED 4                  /* a body effects pass through */
+#define GEOM_FLAG_LIQUID_ONLY (0x8000L << 33) /* a shape tested only when a liquid volume owns it */
+#define GEOM_FLAG_NO_BSP (0x8000L << 34)      /* a shape without a tree to prune */
+#define PRUNED_NODES_MAX 0x1555
+#define CLIP_SPANS_MAX 4
+
 /* a node of a shape's BSP; PruneBsp copies the ones a sphere reaches */
 struct BSP {
     BSP *pbspNeg;
@@ -29,67 +37,69 @@ int PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *, BSP *, QW, float, int *, BSP **);
 void *PvAllocStackImpl__Fi(ALLOCREQ *);
 }
 
-/* takes room for c elements of cb bytes, aligned to cbAlign, from the current stack frame */
-static inline void *PvAllocStack(int c, int cb, int cbAlign)
+/* takes room for `count` elements of `size` bytes from the current stack frame */
+static inline void *PvAllocStack(int count, int size, int alignment)
 {
-    ALLOCREQ req;
-    req.cb = c * cb;
-    req.cbAlign = cbAlign;
-    return PvAllocStackImpl__Fi(&req);
+    ALLOCREQ request;
+    request.cb = count * size;
+    request.cbAlign = alignment;
+    return PvAllocStackImpl__Fi(&request);
 }
 
-extern "C" void BounceRipgRips__FP4RIPG(RIPG *pripg)
+/* Tests the path each started effect took in the last step against the shapes of every body its owner touches, and tells it of the first
+   ones it ran into. */
+extern "C" void BounceRipgRips__FP4RIPG(RIPG *owner)
 {
-    if (pripg->kind != 1)
+    if (owner->kind != RIPG_KIND_COLLIDING)
         return;
-    for (OX *pox = pripg->poxa->first; pox != 0; pox = pox->next) {
-        OXA *poxa = pox->pso->poxa;
-        if (poxa->grf & 4)
+    for (OX *contact = owner->poxa->first; contact != 0; contact = contact->next) {
+        OXA *body = contact->pso->poxa;
+        if (body->grf & OXA_FLAG_IGNORED)
             continue;
-        int fBasic = FIsBasicDerivedFrom(poxa->owner, 0x59);
-        DLI dliGeom;
-        PushDli(&dliGeom, &pox->pso->poxa->dlGeom);
-        for (GEOM *pgeom = (GEOM *)PvStep(&dliGeom); pgeom != 0; pgeom = (GEOM *)PvStep(&dliGeom)) {
-            if ((pgeom->grf & (0x8000L << 33)) && !fBasic)
+        int isLiquid = FIsBasicDerivedFrom(body->owner, CLASS_ID_LIQUID_VOLUME);
+        DLI shapeIterator;
+        PushDli(&shapeIterator, &contact->pso->poxa->dlGeom);
+        for (GEOM *shape = (GEOM *)PvStep(&shapeIterator); shape != 0; shape = (GEOM *)PvStep(&shapeIterator)) {
+            if ((shape->grf & GEOM_FLAG_LIQUID_ONLY) && !isLiquid)
                 continue;
             char frame[16];
             CStackFrame_Construct(frame);
-            BSP *apbsp[1];
-            long grf = pgeom->grf;
-            apbsp[0] = 0;
-            if (!(grf & (0x8000L << 34))) {
-                int cbspGeom = pgeom->bsp.field_0x4;
-                int cbspMax = 0x1555;
-                if (cbspGeom <= 0x1554)
-                    cbspMax = cbspGeom;
-                int cbsp = cbspMax;
-                apbsp[0] = (BSP *)PvAllocStack(cbspMax, sizeof(BSP), 0x10);
-                if (PruneBsp__FP3BSPP6VECTORfPP3BSP(pgeom->bsp.absp, (BSP *)0x7FFFFFFF, pripg->poxa->posCenter, pripg->poxa->sRadius, &cbsp, apbsp) != 2) {
+            BSP *prunedNodes[1];
+            long flags = shape->grf;
+            prunedNodes[0] = 0;
+            if (!(flags & GEOM_FLAG_NO_BSP)) {
+                int shapeNodeCount = shape->bsp.field_0x4;
+                int nodesMax = PRUNED_NODES_MAX;
+                if (shapeNodeCount <= PRUNED_NODES_MAX - 1)
+                    nodesMax = shapeNodeCount;
+                int nodeCount = nodesMax;
+                prunedNodes[0] = (BSP *)PvAllocStack(nodesMax, sizeof(BSP), 0x10);
+                if (PruneBsp__FP3BSPP6VECTORfPP3BSP(shape->bsp.absp, (BSP *)0x7FFFFFFF, owner->poxa->posCenter, owner->poxa->sRadius, &nodeCount, prunedNodes) != 2) {
                     CStackFrame_Destructor(frame, 2);
                     continue;
                 }
-                apbsp[0]--;
+                prunedNodes[0]--;
             }
-            DLI dliRip;
-            PushDli(&dliRip, &pripg->rips);
-            for (BOUNCERIP *prip = (BOUNCERIP *)PvStep(&dliRip); prip != 0; prip = (BOUNCERIP *)PvStep(&dliRip)) {
-                if (g_2dded0.t <= prip->tStart)
+            DLI effectIterator;
+            PushDli(&effectIterator, &owner->rips);
+            for (BOUNCERIP *effect = (BOUNCERIP *)PvStep(&effectIterator); effect != 0; effect = (BOUNCERIP *)PvStep(&effectIterator)) {
+                if (g_2dded0.t <= effect->tStart)
                     continue;
-                LSG alsg[4];
-                int clsg = ClsgClipEdgeToObjectPruned(pgeom, apbsp[0], prip->posPrev, prip->pos, 4, alsg);
-                for (int ilsg = 0; ilsg < clsg; ilsg++) {
-                    if (alsg[ilsg].as[0] != 0.0f) {
-                        LSG *plsg = &alsg[ilsg];
-                        if (prip->Bounce(pgeom, plsg->apos[0], plsg->anormal[0]))
+                LSG spans[CLIP_SPANS_MAX];
+                int spanCount = ClsgClipEdgeToObjectPruned(shape, prunedNodes[0], effect->posPrev, effect->pos, CLIP_SPANS_MAX, spans);
+                for (int index = 0; index < spanCount; index++) {
+                    if (spans[index].as[0] != 0.0f) {
+                        LSG *span = &spans[index];
+                        if (effect->Bounce(shape, span->apos[0], span->anormal[0]))
                             break;
                     }
                 }
             }
-            PopDli(&dliRip);
+            PopDli(&effectIterator);
             CStackFrame_Destructor(frame, 2);
         }
-        PopDli(&dliGeom);
+        PopDli(&shapeIterator);
     }
-    if (FIsDlEmpty__FP2DL(&pripg->rips))
-        pripg->Remove();
+    if (FIsDlEmpty__FP2DL(&owner->rips))
+        owner->Remove();
 }

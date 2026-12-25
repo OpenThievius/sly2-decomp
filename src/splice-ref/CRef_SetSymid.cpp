@@ -1,11 +1,11 @@
 #include "types.h"
 #include "cref.h"
-extern "C" void CRef_Destruct(CRef *pref);
 
-CRef *CRef_SetSymid(CRef *pref, int symid)
+// Makes the value a symbol, by its id, and drops what it held.
+CRef *CRef_SetSymid(CRef *self, int symbolId)
 {
-    CRef_Destruct(pref);
-    pref->m_tag.m_n = symid;
-    pref->m_tagk = TAGK_Symid;
-    return pref;
+    self->Decref();
+    self->m_tag.m_n = symbolId;
+    self->m_tagk = TAGK_Symid;
+    return self;
 }

@@ -1,15 +1,15 @@
-#include "m2c_macros.h"
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "guard.h"
 extern "C" {
 
-s32 PentryFindSensorLo(s32, s32);                           /* extern */
-void SetSensorEntryState(s32, s32, s32);
+SENSORENTRY *PentryFindSensorLo(SENSOR *, LO *);
+void SetSensorEntryState(SENSOR *, SENSORENTRY *, s32);
 
-void func_00154038(s32 arg0, s32 arg1, s32 arg2) {
-    s32 temp_v0;
-
-    temp_v0 = PentryFindSensorLo(arg0, arg1);
-    if (temp_v0 != 0) {
-        SetSensorEntryState(arg0, temp_v0, arg2);
+/* Sets the state of an object, if the sensor watches it. */
+void func_00154038(SENSOR *sensor, LO *object, s32 state) {
+    SENSORENTRY *entry = PentryFindSensorLo(sensor, object);
+    if (entry != 0) {
+        SetSensorEntryState(sensor, entry, state);
     }
 }
 }

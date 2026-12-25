@@ -2,36 +2,44 @@
 #include "frm.h"
 #include "cm.h"
 struct DMAS;
-extern int B_003D3980;
-extern int g_2deb1c;
-extern unsigned B_002DEB10;
-extern FRM B_002DEA50[2];
-extern FRM *g_2dea4c;
-extern char B_002DEA00[];
-extern char g_2dea28[];
-extern char B_002DF740[];
+
+#define FRAME_COUNT 2
+#define FRAME_GRF_BLEND_PREVIOUS 1 // FRM::grf
+#define BUFFER_MODE_FRAMES 3       // func_001C2A78: memory for the two frames' packets
+#define DRAW_ENVIRONMENT_QUADWORDS 12
+
+extern int B_003D3980;      // the buffer mode, 0 for none
+extern int g_2deb1c;        // the semaphore that counts frames free to build
+extern unsigned B_002DEB10; // the next frame to build
+extern FRM B_002DEA50[FRAME_COUNT];
+extern FRM *g_2dea4c;       // the frame being built
+extern char B_002DEA00[];   // its GIF stream
+extern char g_2dea28[];     // its VIF stream
+extern char B_002DF740[];   // the packet that sets the drawing environment (BuildAllDrawEnvGifs)
 extern "C" void func_001C2A78(int);
 extern "C" void WaitSema(int);
 void ClearPendingFrame(FRM *);
 void AllocStatic__4DMASiP2QW(void *, int, QW *);
 void AddDmaRefs__4DMASiP2QW(void *, int, QW *);
 void AddDmaCnt__4DMAS(void *);
+
+// Starts the next frame: waits until the render thread is done with it, empties it and points the two streams at its buffers.
 void OpenFrame__Fv()
 {
-    if (B_003D3980 == 0) func_001C2A78(3);
+    if (B_003D3980 == 0) func_001C2A78(BUFFER_MODE_FRAMES);
     WaitSema(g_2deb1c);
-    unsigned i = B_002DEB10;
-    B_002DEB10 = i + 1;
-    g_2dea4c = &B_002DEA50[i];
-    if (B_002DEB10 >= 2) B_002DEB10 = 0;
+    unsigned index = B_002DEB10;
+    B_002DEB10 = index + 1;
+    g_2dea4c = &B_002DEA50[index];
+    if (B_002DEB10 >= FRAME_COUNT) B_002DEB10 = 0;
     ClearPendingFrame(g_2dea4c);
-    FRM *f = g_2dea4c;
-    f->field_0x4C = B_002DDF40.field_0x14;
-    f->grf = 1;
-    f->grfFontLoaded = 0;
-    f->pqwVifSend = 0;
-    AllocStatic__4DMASiP2QW(B_002DEA00, f->cqwGifBuffer, f->pqwGifBuffer);
+    FRM *frame = g_2dea4c;
+    frame->field_0x4C = B_002DDF40.field_0x14;
+    frame->grf = FRAME_GRF_BLEND_PREVIOUS;
+    frame->grfFontLoaded = 0;
+    frame->pqwVifSend = 0;
+    AllocStatic__4DMASiP2QW(B_002DEA00, frame->cqwGifBuffer, frame->pqwGifBuffer);
     AllocStatic__4DMASiP2QW(g_2dea28, g_2dea4c->cqwVifBuffer, g_2dea4c->pqwVifBuffer);
-    AddDmaRefs__4DMASiP2QW(B_002DEA00, 12, (QW *)B_002DF740);
+    AddDmaRefs__4DMASiP2QW(B_002DEA00, DRAW_ENVIRONMENT_QUADWORDS, (QW *)B_002DF740);
     AddDmaCnt__4DMAS(B_002DEA00);
 }

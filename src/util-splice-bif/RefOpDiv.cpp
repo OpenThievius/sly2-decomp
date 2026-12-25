@@ -2,140 +2,144 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "cref.h"
+#include "timedcall.h"
+#include "clq.h"
 struct CFrame;
-/* a list cell of Splice: the argument after the first is held at +8, the next cell at +0x10 */
-struct CPair { int m_cref; int m_unknown4; CRef m_ref; CPair *m_ppairNext; };
-struct LM { float gMin; float gMax; };
 union VU_SCALE { QW q; VECTOR v; };
-struct VU_FLOAT { QW m_q; VU_FLOAT(float g); };
+struct VU_FLOAT { QW m_q; VU_FLOAT(float value); };
 struct VU_VECTOR { QW m_q; VU_VECTOR(const VECTOR &vector); };
-VU_VECTOR operator*(VU_FLOAT vuf, VU_VECTOR vuv);
+VU_VECTOR operator*(VU_FLOAT scale, VU_VECTOR vector);
 extern "C" {
-CRef *SetF32__4CReff(CRef *pref, float g);
-CRef *CRef_RefClone(CRef *pref, CRef *ref, CFrame *pframe, u64 ulArg);
-VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *pvector, VU_VECTOR vuv);
+CRef *SetF32__4CReff(CRef *self, float value);
+CRef *CRef_RefClone(CRef *clone, CRef *source, CFrame *frame, u64 flags);
+VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *self, VU_VECTOR value);
 }
 
-static inline void DivideVector(VECTOR *pvector, float g)
+static inline void DivideVector(VECTOR *vector, float divisor)
 {
     VU_SCALE scale;
-    scale.q = VectorFromFloat(1.0f / g);
-    *(QW *)pvector = VectorScaleX(*(QW *)pvector, scale.q);
+    scale.q = VectorFromFloat(1.0f / divisor);
+    *(QW *)vector = VectorScaleX(*(QW *)vector, scale.q);
 }
 
-static inline void DivideClq(CLQ *pclq, float g)
+static inline void DivideMatrix(MATRIX4 *matrix, float divisor)
 {
-    __as__6VECTORG9VU_VECTOR((VECTOR *)pclq, VU_FLOAT(1.0f / g) * VU_VECTOR(*(VECTOR *)pclq));
+    MATRIX4 quotient;
+    VU_SCALE scale;
+    scale.q = QuadFromFloat(1.0f / divisor);
+    float factor = LaneX(scale.q);
+    float *target = &quotient.mat[0][0];
+    float *source = &matrix->mat[0][0];
+    for (int index = 0; index < 16; index++)
+        target[index] = factor * source[index];
+    *matrix = quotient;
 }
 
-static inline void DivideLm(LM *plm, float g)
+static inline void DivideQuadratic(CLQ *quadratic, float divisor)
 {
-    float gScale = 1.0f / g;
-    plm->gMin = plm->gMin * gScale;
-    plm->gMax = plm->gMax * gScale;
+    __as__6VECTORG9VU_VECTOR((VECTOR *)quadratic, VU_FLOAT(1.0f / divisor) * VU_VECTOR(*(VECTOR *)quadratic));
 }
 
-CRef RefOpDiv(int cref, CRef *aref)
+static inline void DivideRange(LM *range, float divisor)
 {
-    CRef ref;
-    ref.m_tagk = TAGK_Nil;
-    int fInteger = 0;
-    switch (aref->m_tagk) {
+    float factor = 1.0f / divisor;
+    range->gMin = range->gMin * factor;
+    range->gMax = range->gMax * factor;
+}
+
+// Script built-in: arguments[0] (a number, vector, matrix, quadratic or range) divided by each number of the list arguments[1]. An int stays one
+// as long as every divisor is an int.
+CRef RefOpDiv(int count, CRef *arguments)
+{
+    CRef result;
+    result.m_tagk = TAGK_Nil;
+    int isInteger = 0;
+    switch (arguments->m_tagk) {
     case TAGK_S32:
-        SetF32__4CReff(&ref, (float)aref->m_tag.m_n);
-        fInteger = 1;
+        SetF32__4CReff(&result, (float)arguments->m_tag.m_n);
+        isInteger = 1;
         break;
     case TAGK_F32:
     case TAGK_Vector:
     case TAGK_Matrix:
     case TAGK_Clq:
     case TAGK_Lm: {
-        CRef refClone;
-        CRef_RefClone(&refClone, aref, 0, 0);
-        ref = refClone;
+        CRef clone;
+        CRef_RefClone(&clone, arguments, 0, 0);
+        result = clone;
         break;
     }
     }
-    CPair *ppair = 0;
-    if (aref[1].m_tagk != 0)
-        ppair = aref[1].m_tag.m_ppair;
-    for (; ppair != 0; ppair = ppair->m_ppairNext) {
-        CRef *prefArg = &ppair->m_ref;
-        switch (ref.m_tagk) {
+    CPair *pair = 0;
+    if (arguments[1].m_tagk != 0)
+        pair = arguments[1].m_tag.m_ppair;
+    for (; pair != 0; pair = pair->next) {
+        CRef *divisor = &pair->ref;
+        switch (result.m_tagk) {
         case TAGK_F32:
-            switch (prefArg->m_tagk) {
+            switch (divisor->m_tagk) {
             case TAGK_F32:
-                ref.m_tag.m_g = ref.m_tag.m_g / prefArg->m_tag.m_g;
-                fInteger = 0;
+                result.m_tag.m_g = result.m_tag.m_g / divisor->m_tag.m_g;
+                isInteger = 0;
                 break;
             case TAGK_S32:
-                ref.m_tag.m_g = ref.m_tag.m_g / (float)prefArg->m_tag.m_n;
+                result.m_tag.m_g = result.m_tag.m_g / (float)divisor->m_tag.m_n;
                 break;
             }
             break;
         case TAGK_Vector:
-            switch (prefArg->m_tagk) {
+            switch (divisor->m_tagk) {
             case TAGK_S32:
-                DivideVector(ref.m_tag.m_pvector, (float)prefArg->m_tag.m_n);
+                DivideVector(result.m_tag.m_pvector, (float)divisor->m_tag.m_n);
                 break;
             case TAGK_F32:
-                DivideVector(ref.m_tag.m_pvector, prefArg->m_tag.m_g);
+                DivideVector(result.m_tag.m_pvector, divisor->m_tag.m_g);
                 break;
             }
             break;
         case TAGK_Matrix:
-            switch (prefArg->m_tagk) {
-            case TAGK_S32: {
-                MATRIX4 *pmatrix = ref.m_tag.m_pmatrix;
-                MATRIX4 matrix;
+            switch (divisor->m_tagk) {
+            case TAGK_S32: { /* DivideMatrix written out: with the helper retail's stack slots do not match */
+                MATRIX4 *matrix = result.m_tag.m_pmatrix;
+                MATRIX4 quotient;
                 VU_SCALE scale;
-                scale.q = QuadFromFloat(1.0f / (float)prefArg->m_tag.m_n);
-                float gScale = LaneX(scale.q);
-                float *pgDst = &matrix.mat[0][0];
-                float *pgSrc = &pmatrix->mat[0][0];
-                for (int i = 0; i < 16; i++)
-                    pgDst[i] = gScale * pgSrc[i];
-                *pmatrix = matrix;
+                scale.q = QuadFromFloat(1.0f / (float)divisor->m_tag.m_n);
+                float factor = LaneX(scale.q);
+                float *target = &quotient.mat[0][0];
+                float *source = &matrix->mat[0][0];
+                for (int index = 0; index < 16; index++)
+                    target[index] = factor * source[index];
+                *matrix = quotient;
                 break;
             }
-            case TAGK_F32: {
-                MATRIX4 *pmatrix = ref.m_tag.m_pmatrix;
-                MATRIX4 matrix;
-                VU_SCALE scale;
-                scale.q = QuadFromFloat(1.0f / prefArg->m_tag.m_g);
-                float gScale = LaneX(scale.q);
-                float *pgDst = &matrix.mat[0][0];
-                float *pgSrc = &pmatrix->mat[0][0];
-                for (int i = 0; i < 16; i++)
-                    pgDst[i] = gScale * pgSrc[i];
-                *pmatrix = matrix;
+            case TAGK_F32:
+                DivideMatrix(result.m_tag.m_pmatrix, divisor->m_tag.m_g);
                 break;
-            }
             }
             break;
         case TAGK_Clq:
-            switch (prefArg->m_tagk) {
+            switch (divisor->m_tagk) {
             case TAGK_S32:
-                DivideClq(ref.m_tag.m_pclq, (float)prefArg->m_tag.m_n);
+                DivideQuadratic(result.m_tag.m_pclq, (float)divisor->m_tag.m_n);
                 break;
             case TAGK_F32:
-                DivideClq(ref.m_tag.m_pclq, prefArg->m_tag.m_g);
+                DivideQuadratic(result.m_tag.m_pclq, divisor->m_tag.m_g);
                 break;
             }
             break;
         case TAGK_Lm:
-            switch (prefArg->m_tagk) {
+            switch (divisor->m_tagk) {
             case TAGK_S32:
-                DivideLm(ref.m_tag.m_plm, (float)prefArg->m_tag.m_n);
+                DivideRange(result.m_tag.m_plm, (float)divisor->m_tag.m_n);
                 break;
             case TAGK_F32:
-                DivideLm(ref.m_tag.m_plm, prefArg->m_tag.m_g);
+                DivideRange(result.m_tag.m_plm, divisor->m_tag.m_g);
                 break;
             }
             break;
         }
     }
-    if (fInteger != 0 && ref.m_tagk == TAGK_F32)
-        ref.SetS32((int)ref.m_tag.m_g);
-    return ref;
+    if (isInteger != 0 && result.m_tagk == TAGK_F32)
+        result.SetS32((int)result.m_tag.m_g);
+    return result;
 }

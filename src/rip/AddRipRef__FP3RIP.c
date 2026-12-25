@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "rip.h"
 
-void AddRipRef__FP3RIP(struct RIP *rip) {
-    rip->cref += 1;
+/* Counts one more user of the effect; ReleaseRip takes it back. */
+void AddRipRef__FP3RIP(struct RIP *effect) {
+    effect->cref += 1;
 }

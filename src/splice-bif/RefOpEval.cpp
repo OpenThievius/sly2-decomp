@@ -1,34 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
-#include "timedcall.h"
-struct PairHandle { CPair *p; };
-struct SLOTHEAP;
+#include "pairhandle.h"
 struct CFrame;
 extern "C" {
 CPair *PpairNew(void);
-void PairHandle_Init(PairHandle *, CPair *);
-void CRef_Destruct(CRef *);
-void CPairPtr_Destructor(CPair **, int);
-void UnlinkPairNode(CPair *);
-void FreeSlotheapPv(SLOTHEAP *, void *);
-extern SLOTHEAP B_004520A8;
 void RefEval(CRef *, CPair *, CFrame *);
 }
-extern "C" CRef *RefOpEval(CRef *pref, int carg, CRef *aref, CFrame *pframe)
+
+// Script built-in: evaluates its argument as an expression in the caller's frame.
+extern "C" CRef *RefOpEval(CRef *result, int count, CRef *arguments, CFrame *frame)
 {
-    PairHandle h;
-    PairHandle_Init(&h, PpairNew());
-    h.p->ref = *aref;
-    RefEval(pref, h.p, pframe);
-    CPair *held = h.p;
-    if (held) {
-        if (--held->cref == 0) {
-            CPairPtr_Destructor(&held->next, 2);
-            CRef_Destruct(&held->ref);
-            UnlinkPairNode(held);
-            FreeSlotheapPv(&B_004520A8, held);
-        }
-    }
-    return pref;
+    PairHandle expression(PpairNew());
+    expression.p->ref = arguments[0];
+    RefEval(result, expression.p, frame);
+    return result;
 }

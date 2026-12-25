@@ -1,12 +1,14 @@
 #include "cfont.h"
 struct CFont : CFONT {
-    void PushScaling(float rx, float ry);
+    void PushScaling(float factorX, float factorY);
 };
-void CFont::PushScaling(float rx, float ry)
+
+// Saves the scale and sets it to the font's first one times the factors. Retail saves the x scale as both.
+void CFont::PushScaling(float factorX, float factorY)
 {
-    CFONTSCALE *psc = &ascale[scaleDepth++];
-    psc->sx = scaleX;
-    psc->sy = scaleX;
-    scaleX = ascale[0].sx * rx;
-    scaleY = ascale[0].sy * ry;
+    CFONTSCALE *saved = &ascale[scaleDepth++];
+    saved->sx = scaleX;
+    saved->sy = scaleX;
+    scaleX = ascale[0].sx * factorX;
+    scaleY = ascale[0].sy * factorY;
 }

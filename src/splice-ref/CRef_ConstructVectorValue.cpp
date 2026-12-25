@@ -1,16 +1,18 @@
 #include "sly2.h"
-struct CRef_129248 { int tagk; QW *pv; };
-struct VecBox_129248 { QW value; int refs; };
-extern "C" {
-VecBox_129248 *PvAllocSlotheapImpl(void *);
-extern char B_00452188[];
-CRef_129248 *CRef_ConstructVectorValue(CRef_129248 *self, QW value) {
-    self->tagk = 0x1A;
-    VecBox_129248 *box = PvAllocSlotheapImpl(B_00452188);
-    box->refs = 0;
-    self->pv = &box->value;
-    box->refs++;
-    *self->pv = value;
+struct SLOTHEAP;
+extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *); /* before crefboxes.h, which declares it without C linkage */
+#include "crefboxes.h"
+
+extern SLOTHEAP B_00452188;
+
+// CRef_ConstructVector for a vector passed by value.
+extern "C" CRef *CRef_ConstructVectorValue(CRef *self, QW vector)
+{
+    self->m_tagk = TAGK_Vector;
+    VECTORBOX *box = (VECTORBOX *)PvAllocSlotheapImpl(&B_00452188);
+    box->cref = 0;
+    self->m_tag.m_pvector = &box->vector;
+    box->cref++;
+    *(QW *)self->m_tag.m_pvector = vector;
     return self;
-}
 }

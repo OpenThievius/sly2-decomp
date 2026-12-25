@@ -2,14 +2,16 @@
 #include "sly2.h"
 #include "cref.h"
 struct CFrame;
-extern "C" CRef CRef_RefCoerceF32(CRef *pref);
-extern "C" CRef RefOpClq(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef CRef_RefCoerceF32(CRef *);
+
+// Script built-in: a quadratic from its three coefficients.
+extern "C" CRef RefOpClq(int count, CRef *arguments, CFrame *frame)
 {
-    CRef ref;
-    ref.SetTag(TAGK_Clq);
-    float *pvec = (float *)ref.m_tag.m_pclq;
+    CRef result;
+    result.SetTag(TAGK_Clq);
+    float *coefficients = (float *)result.m_tag.m_pclq;
     for (int index = 0; index < 3; index++) {
-        pvec[index] = CRef_RefCoerceF32(&aref[index]).m_tag.m_g;
+        coefficients[index] = CRef_RefCoerceF32(&arguments[index]).m_tag.m_g;
     }
-    return ref;
+    return result;
 }

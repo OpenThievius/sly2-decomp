@@ -1,27 +1,28 @@
 #include "sly2.h"
-struct Label { char p0[0x14]; int id; };
-struct Inst { char p0[8]; short state; char p1[0x18 - 0xA]; };
-struct Sprite { unsigned short clabel; unsigned short cinst; Label *plabel; Inst *pinst; char p0[0x20 - 0xC]; int pending; char p1[0x30 - 0x24]; };
-struct Blot { char p0[0x80]; unsigned short csprite; Sprite *psprite; };
-static inline Label *PlabelFromIndex(Sprite *p, int i) { return &p->plabel[i]; }
-extern "C" int FStartSpriteLabelInstance(Blot *, int, int, int, int);
-void func_00213928(Blot *pblot, int label)
+#include "fbsprite.h"
+
+static inline SPRITELABEL *LabelFromIndex(SPRITE *sprite, int index) { return &sprite->labels[index]; }
+
+extern "C" int FStartSpriteLabelInstance(BLOT *, int, int, int, int);
+
+// Stops a label: puts its sprite back on the first label when it is playing, else drops the label it was to start on.
+void func_00213928(BLOT *blot, int label)
 {
-    for (int isprite = 0; isprite < pblot->csprite; isprite++) {
-        Sprite *psprite = &pblot->psprite[isprite];
-        for (int ilabel = 0; ilabel < psprite->clabel; ilabel++) {
-            if (label != PlabelFromIndex(psprite, ilabel)->id)
+    for (int spriteIndex = 0; spriteIndex < blot->csprite; spriteIndex++) {
+        SPRITE *sprite = &((SPRITE *)blot->asprite)[spriteIndex];
+        for (int labelIndex = 0; labelIndex < sprite->clabel; labelIndex++) {
+            if (label != LabelFromIndex(sprite, labelIndex)->id)
                 continue;
-            int fPlaying = 0;
-            for (int iinst = 0; iinst < psprite->cinst; iinst++) {
-                if (psprite->pinst[iinst].state != -1)
-                    fPlaying = 1;
+            int playing = 0;
+            for (int instanceIndex = 0; instanceIndex < sprite->cinstance; instanceIndex++) {
+                if (sprite->insts[instanceIndex].ilabel != -1)
+                    playing = 1;
             }
-            if (fPlaying) {
-                FStartSpriteLabelInstance(pblot, isprite, 0, 0, 0);
+            if (playing) {
+                FStartSpriteLabelInstance(blot, spriteIndex, 0, 0, 0);
                 return;
             }
-            psprite->pending = -1;
+            sprite->ilabelPending = -1;
             return;
         }
     }

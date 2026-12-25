@@ -1,50 +1,49 @@
 #include "cref.h"
+#include "timedcall.h"
 struct CFrame;
-struct CPair { int m_cref; int m_unknown4; CRef m_ref; CPair *m_ppairNext; };
-struct CRefNil : CRef { CRefNil() { m_tagk = TAGK_Nil; } };
-extern "C" CRef RefEval(CPair *ppair, CFrame *pframe);
-extern "C" CRef bevy_splice_bif_ref_op_eqv(int cref, CRef *aref, CFrame *pframe);
+#define SCRIPT_FORM_ELSE 0xB /* the head of a clause that always matches */
+struct NilRef : CRef { NilRef() { m_tagk = TAGK_Nil; } };
+extern "C" CRef RefEval(CPair *, CFrame *);
+extern "C" CRef bevy_splice_bif_ref_op_eqv(int count, CRef *arguments, CFrame *frame);
 
-extern "C" CRef RefEvalCase__FP5CPairP6CFrame(CPair *ppair, CFrame *pframe)
+// The special form "case": evaluates a key, finds the first clause that lists an identical value (or starts with "else") and evaluates the rest of
+// that clause; the last value is the result, no value when no clause matches.
+extern "C" CRef RefEvalCase__FP5CPairP6CFrame(CPair *expression, CFrame *frame)
 {
-    CRefNil refResult;
-    CRefNil refKey[2];
-    CRefNil refMatch;
-    refResult.Decref();
-    refResult.SetTag(TAGK_Void);
-    CPair *ppairKey = ((CPair *)ppair->m_ref.m_tag.m_ppair)->m_ppairNext;
-    static_cast<CRef &>(refKey[0]) = RefEval(ppairKey, pframe);
-    CPair *ppairClause = ppairKey->m_ppairNext;
-    if (ppairClause != 0) {
-        do {
-            CPair *ppairHead = (CPair *)ppairClause->m_ref.m_tag.m_ppair;
-            int fFound;
-            if (ppairHead->m_ref.m_tagk == 0xB) {
-                fFound = 1;
-            } else {
-                fFound = 0;
-                CPair *ppairDatum = (CPair *)ppairHead->m_ref.m_tag.m_ppair;
-                if (ppairDatum != 0) {
-                    do {
-                        static_cast<CRef &>(refKey[1]) = ppairDatum->m_ref;
-                        static_cast<CRef &>(refMatch) = bevy_splice_bif_ref_op_eqv(2, refKey, pframe);
-                        if (refMatch.m_tagk == TAGK_Bool && refMatch.m_tag.m_bool != 0) {
-                            fFound = 1;
-                            ppairDatum = 0;
-                        } else {
-                            ppairDatum = ppairDatum->m_ppairNext;
-                        }
-                    } while (ppairDatum != 0);
+    NilRef result;
+    NilRef compared[2]; /* the key and the clause's value */
+    NilRef isIdentical;
+    result.Decref();
+    result.SetTag(TAGK_Void);
+    CPair *key = expression->ref.m_tag.m_ppair->next;
+    static_cast<CRef &>(compared[0]) = RefEval(key, frame);
+    CPair *clause = key->next;
+    while (clause != 0) {
+        CPair *body = clause->ref.m_tag.m_ppair;
+        int isMatch;
+        if (body->ref.m_tagk == SCRIPT_FORM_ELSE) {
+            isMatch = 1;
+        } else {
+            isMatch = 0;
+            CPair *listed = body->ref.m_tag.m_ppair;
+            while (listed != 0) {
+                static_cast<CRef &>(compared[1]) = listed->ref;
+                static_cast<CRef &>(isIdentical) = bevy_splice_bif_ref_op_eqv(2, compared, frame);
+                if (isIdentical.m_tagk == TAGK_Bool && isIdentical.m_tag.m_bool != 0) {
+                    isMatch = 1;
+                    listed = 0;
+                } else {
+                    listed = listed->next;
                 }
             }
-            if (fFound != 0) {
-                for (ppairHead = ppairHead->m_ppairNext; ppairHead != 0; ppairHead = ppairHead->m_ppairNext)
-                    static_cast<CRef &>(refResult) = RefEval(ppairHead, pframe);
-                ppairClause = 0;
-            } else {
-                ppairClause = ppairClause->m_ppairNext;
-            }
-        } while (ppairClause != 0);
+        }
+        if (isMatch != 0) {
+            for (body = body->next; body != 0; body = body->next)
+                static_cast<CRef &>(result) = RefEval(body, frame);
+            clause = 0;
+        } else {
+            clause = clause->next;
+        }
     }
-    return refResult;
+    return result;
 }

@@ -2,9 +2,10 @@
 #include "types.h"
 
 void UpdateGrfjoytFromGrfusr__Fv(void);
-extern s32 B_002DFBC4;
+extern s32 B_002DFBC4; /* the pad-select flags */
 
-void AddGrfusr__Fi(s32 grfusr) {
-    B_002DFBC4 |= grfusr;
+/* Takes the controller for the given flags and updates which readers see it. */
+void AddGrfusr__Fi(s32 flags) {
+    B_002DFBC4 |= flags;
     UpdateGrfjoytFromGrfusr__Fv();
 }

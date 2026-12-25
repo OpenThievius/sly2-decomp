@@ -8,33 +8,36 @@ extern "C" {
 CRef *SetF32__4CReff(CRef *, float);
 CRef *CRef_SetVectorPtr(CRef *, VECTOR *);
 }
-extern "C" CRef RefOpGetElement(int carg, CRef *aref, CFrame *pframe)
+
+// Script built-in: one element of a vector, quadratic, range, smoothing block or matrix. arguments[1] lists the indexes: a matrix with one gives
+// a row, with two (count is not 2) a single float.
+extern "C" CRef RefOpGetElement(int count, CRef *arguments, CFrame *frame)
 {
-    CRef refElement;
-    refElement.m_tagk = TAGK_Nil;
-    CPair *ppair = aref[1].m_tag.m_ppair;
-    switch (aref[0].m_tagk) {
+    CRef result;
+    result.m_tagk = TAGK_Nil;
+    CPair *index = arguments[1].m_tag.m_ppair;
+    switch (arguments[0].m_tagk) {
     case TAGK_Matrix: {
-        int irow = ppair->ref.m_tag.m_n;
-        if (carg == 2) {
-            CRef_SetVectorPtr(&refElement, (VECTOR *)&aref[0].m_tag.m_pmatrix->row[irow]);
+        int row = index->ref.m_tag.m_n;
+        if (count == 2) {
+            CRef_SetVectorPtr(&result, (VECTOR *)&arguments[0].m_tag.m_pmatrix->row[row]);
         } else {
-            ppair = ppair->next;
-            SetF32__4CReff(&refElement, ((VECTORQW *)aref[0].m_tag.m_pmatrix)[irow].f[ppair->ref.m_tag.m_n]);
+            index = index->next;
+            SetF32__4CReff(&result, ((VECTORQW *)arguments[0].m_tag.m_pmatrix)[row].f[index->ref.m_tag.m_n]);
         }
         break;
     }
     case TAGK_Vector:
     case TAGK_Clq:
     case TAGK_Lm: {
-        SetF32__4CReff(&refElement, ((VECTORQW *)aref[0].m_tag.m_pvector)->f[ppair->ref.m_tag.m_n]);
+        SetF32__4CReff(&result, ((VECTORQW *)arguments[0].m_tag.m_pvector)->f[index->ref.m_tag.m_n]);
         break;
     }
     case TAGK_Smp: {
-        float *pg = &((float *)aref[0].m_tag.m_psmp)[ppair->ref.m_tag.m_n];
-        SetF32__4CReff(&refElement, *pg);
+        float *element = &((float *)arguments[0].m_tag.m_psmp)[index->ref.m_tag.m_n];
+        SetF32__4CReff(&result, *element);
         break;
     }
     }
-    return refElement;
+    return result;
 }

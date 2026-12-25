@@ -1,137 +1,172 @@
-#define McTail(value, high, low) ((value) >= (low) ? 0x1F : (high))
-extern "C" int McErrorFromResult(int a, int b)
+// SPDX-License-Identifier: GPL-3.0-or-later
+/* the card library's calls, by the number McErrorFromResult reads a result with */
+enum {
+    MEMORY_CARD_CALL_GET_INFO = 1,
+    MEMORY_CARD_CALL_OPEN = 2,
+    MEMORY_CARD_CALL_CLOSE = 3,
+    MEMORY_CARD_CALL_READ = 5,
+    MEMORY_CARD_CALL_WRITE = 6,
+    MEMORY_CARD_CALL_MAKE_DIRECTORY = 11,
+    MEMORY_CARD_CALL_READ_DIRECTORY = 13,
+    MEMORY_CARD_CALL_DELETE = 15,
+    MEMORY_CARD_CALL_FORMAT = 16,
+    MEMORY_CARD_CALL_FREE_ENTRIES = 18
+};
+
+/* the game's card result codes (McErrorFromResult) */
+enum {
+    MEMORY_CARD_OK = 0,
+    MEMORY_CARD_NO_SPACE = 1,
+    MEMORY_CARD_FORMAT_FAILED = 4,
+    MEMORY_CARD_CHANGED_FORMATTED = 9,
+    MEMORY_CARD_CHANGED_UNFORMATTED = 10,
+    MEMORY_CARD_NO_CARD = 11,
+    MEMORY_CARD_UNFORMATTED = 12,
+    MEMORY_CARD_BAD_PATH = 13,
+    MEMORY_CARD_NOT_FOUND = 14,
+    MEMORY_CARD_ALREADY_EXISTS = 24,
+    MEMORY_CARD_IMMEDIATE = 30,
+    MEMORY_CARD_ERROR = 31
+};
+
+/* The code of a negative result no case names: one at or above limit is a plain error, a lower one gets code. */
+#define UnlistedCardError(result, code, limit) ((result) >= (limit) ? MEMORY_CARD_ERROR : (code))
+
+/* Turns the result of a finished card call into the game's own code, by which call it was. The calls and codes left as numbers are
+   ones nothing else in the game uses. */
+extern "C" int McErrorFromResult(int call, int result)
 {
-    int r;
-    switch (a) {
-    case 1:
-        switch (b) {
-        case 0: return 0;
-        case -1: return 9;
-        case -2: return 10;
-        case -5: return 11;
+    int code;
+    switch (call) {
+    case MEMORY_CARD_CALL_GET_INFO:
+        switch (result) {
+        case 0: return MEMORY_CARD_OK;
+        case -1: return MEMORY_CARD_CHANGED_FORMATTED;
+        case -2: return MEMORY_CARD_CHANGED_UNFORMATTED;
+        case -5: return MEMORY_CARD_NO_CARD;
         }
-        return McTail(b, 11, -9);
-    case 2:
-        switch (b) {
-        case -2: return 12;
-        case -3: return 1;
-        case -4: return 13;
+        return UnlistedCardError(result, MEMORY_CARD_NO_CARD, -9);
+    case MEMORY_CARD_CALL_OPEN:
+        switch (result) {
+        case -2: return MEMORY_CARD_UNFORMATTED;
+        case -3: return MEMORY_CARD_NO_SPACE;
+        case -4: return MEMORY_CARD_BAD_PATH;
         case -5: return 6;
         case -7: return 25;
         }
-        if (b >= 0) return 0;
-        return McTail(b, 11, -9);
-    case 3:
-        switch (b) {
-        case 0: return 0;
-        case -2: return 12;
+        if (result >= 0) return MEMORY_CARD_OK;
+        return UnlistedCardError(result, MEMORY_CARD_NO_CARD, -9);
+    case MEMORY_CARD_CALL_CLOSE:
+        switch (result) {
+        case 0: return MEMORY_CARD_OK;
+        case -2: return MEMORY_CARD_UNFORMATTED;
         case -4: return 16;
         }
-        return McTail(b, 11, -9);
+        return UnlistedCardError(result, MEMORY_CARD_NO_CARD, -9);
     case 4:
-        switch (b) {
-        case -2: return 12;
+        switch (result) {
+        case -2: return MEMORY_CARD_UNFORMATTED;
         case -4: return 16;
         }
-        if (b >= 0) return 0;
-        return McTail(b, 11, -9);
-    case 5:
-        switch (b) {
-        case -2: return 12;
+        if (result >= 0) return MEMORY_CARD_OK;
+        return UnlistedCardError(result, MEMORY_CARD_NO_CARD, -9);
+    case MEMORY_CARD_CALL_READ:
+        switch (result) {
+        case -2: return MEMORY_CARD_UNFORMATTED;
         case -4: return 16;
         case -5: return 17;
         }
-        if (b >= 0) return 0;
-        return McTail(b, 11, -9);
-    case 6:
-        switch (b) {
-        case -2: return 12;
-        case -3: return 1;
+        if (result >= 0) return MEMORY_CARD_OK;
+        return UnlistedCardError(result, MEMORY_CARD_NO_CARD, -9);
+    case MEMORY_CARD_CALL_WRITE:
+        switch (result) {
+        case -2: return MEMORY_CARD_UNFORMATTED;
+        case -3: return MEMORY_CARD_NO_SPACE;
         case -4: return 16;
         case -5: return 18;
         case -8: return 26;
         }
-        if (b >= 0) return 0;
-        return McTail(b, 11, -9);
+        if (result >= 0) return MEMORY_CARD_OK;
+        return UnlistedCardError(result, MEMORY_CARD_NO_CARD, -9);
     case 10:
-        switch (b) {
-        case 0: return 0;
-        case -2: return 12;
+        switch (result) {
+        case 0: return MEMORY_CARD_OK;
+        case -2: return MEMORY_CARD_UNFORMATTED;
         case -4: return 16;
         }
-        return McTail(b, 11, -9);
-    case 11:
-        switch (b) {
-        case 0: return 0;
-        case -2: return 12;
-        case -3: return 1;
-        case -4: return 24;
+        return UnlistedCardError(result, MEMORY_CARD_NO_CARD, -9);
+    case MEMORY_CARD_CALL_MAKE_DIRECTORY:
+        switch (result) {
+        case 0: return MEMORY_CARD_OK;
+        case -2: return MEMORY_CARD_UNFORMATTED;
+        case -3: return MEMORY_CARD_NO_SPACE;
+        case -4: return MEMORY_CARD_ALREADY_EXISTS;
         }
-        return McTail(b, 11, -9);
+        return UnlistedCardError(result, MEMORY_CARD_NO_CARD, -9);
     case 12:
-        switch (b) {
-        case 0: return 0;
-        case -2: return 12;
+        switch (result) {
+        case 0: return MEMORY_CARD_OK;
+        case -2: return MEMORY_CARD_UNFORMATTED;
         case -4: return 21;
         }
-        return McTail(b, 11, -9);
-    case 13:
-        switch (b) {
-        case -2: return 12;
+        return UnlistedCardError(result, MEMORY_CARD_NO_CARD, -9);
+    case MEMORY_CARD_CALL_READ_DIRECTORY:
+        switch (result) {
+        case -2: return MEMORY_CARD_UNFORMATTED;
         case -4: return 21;
         }
-        if (b >= 0) return 0;
-        return McTail(b, 11, -9);
+        if (result >= 0) return MEMORY_CARD_OK;
+        return UnlistedCardError(result, MEMORY_CARD_NO_CARD, -9);
     case 14:
-        switch (b) {
-        case 0: return 0;
-        case -2: return 12;
+        switch (result) {
+        case 0: return MEMORY_CARD_OK;
+        case -2: return MEMORY_CARD_UNFORMATTED;
         case -4: return 22;
         }
-        return McTail(b, 11, -9);
-    case 15:
-        switch (b) {
-        case 0: return 0;
-        case -2: return 12;
-        case -4: return 14;
+        return UnlistedCardError(result, MEMORY_CARD_NO_CARD, -9);
+    case MEMORY_CARD_CALL_DELETE:
+        switch (result) {
+        case 0: return MEMORY_CARD_OK;
+        case -2: return MEMORY_CARD_UNFORMATTED;
+        case -4: return MEMORY_CARD_NOT_FOUND;
         case -5: return 19;
         case -6: return 23;
         }
-        return McTail(b, 11, -9);
-    case 16:
-        r = 0;
-        if (b != 0) return McTail(b, 4, 0);
+        return UnlistedCardError(result, MEMORY_CARD_NO_CARD, -9);
+    case MEMORY_CARD_CALL_FORMAT:
+        code = MEMORY_CARD_OK;
+        if (result != 0) return UnlistedCardError(result, MEMORY_CARD_FORMAT_FAILED, 0);
         break;
     case 17:
-        r = 0;
-        if (b != 0) return McTail(b, 5, 0);
+        code = MEMORY_CARD_OK;
+        if (result != 0) return UnlistedCardError(result, 5, 0);
         break;
-    case 18:
-        switch (b) {
-        case -2: return 12;
+    case MEMORY_CARD_CALL_FREE_ENTRIES:
+        switch (result) {
+        case -2: return MEMORY_CARD_UNFORMATTED;
         }
-        if (b >= 0) return 0;
-        return McTail(b, 11, -9);
+        if (result >= 0) return MEMORY_CARD_OK;
+        return UnlistedCardError(result, MEMORY_CARD_NO_CARD, -9);
     case 19:
-        switch (b) {
-        case 0: return 0;
-        case -2: return 12;
+        switch (result) {
+        case 0: return MEMORY_CARD_OK;
+        case -2: return MEMORY_CARD_UNFORMATTED;
         case -4: return 22;
         }
-        return McTail(b, 11, -9);
+        return UnlistedCardError(result, MEMORY_CARD_NO_CARD, -9);
     case 20:
-        switch (b) {
-        case 0: return 0;
+        switch (result) {
+        case 0: return MEMORY_CARD_OK;
         case -403: return 35;
         }
-        return 31;
+        return MEMORY_CARD_ERROR;
     case 21:
-        if (b >= 0) return 0;
-        if ((unsigned)(b + 100) < 100) return 31;
-        return McTail(b, 30, -99);
+        if (result >= 0) return MEMORY_CARD_OK;
+        if ((unsigned)(result + 100) < 100) return MEMORY_CARD_ERROR;
+        return UnlistedCardError(result, MEMORY_CARD_IMMEDIATE, -99);
     default:
-        r = 31;
+        code = MEMORY_CARD_ERROR;
         break;
     }
-    return r;
+    return code;
 }

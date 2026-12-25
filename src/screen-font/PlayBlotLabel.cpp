@@ -3,12 +3,14 @@
 extern "C" {
 void PlayRootSpriteLabel(SPRITE *);
 void SetBlotModal(void *, int);
-void PlayBlotLabel(BLOT *self, int arg1) {
-    PlayRootSpriteLabel((SPRITE *)self->asprite);
-    self->Slot21(1);
-    if (self->modal != 0) {
-        SetBlotModal(self, 0);
+
+// Starts the root sprite on a label and, for a modal blot, joins the modal list.
+void PlayBlotLabel(BLOT *blot, int label) {
+    PlayRootSpriteLabel((SPRITE *)blot->asprite);
+    blot->Slot21(1);
+    if (blot->modal != 0) {
+        SetBlotModal(blot, 0);
     }
-    self->cur = arg1;
+    blot->cur = label;
 }
 }

@@ -7,48 +7,49 @@
 
 extern "C" void func_001F4B58(SO *);
 
-/* The box around every particle of the group (now and one step before), grown by its margin, then the sphere the renderer tests. */
-extern "C" void ProjectRipgTransform(RIPG *pripg)
+/* Moves every started effect, then takes the box around all of them (now and one step before), grown by its margin,
+   and the sphere the renderer tests. */
+extern "C" void ProjectRipgTransform(RIPG *owner)
 {
     DLI iterator;
-    VECTOR abox[3]; /* the least corner, the greatest corner, then the margin and the center */
+    VECTOR box[3]; /* the least corner, the greatest corner, then the margin and the center */
     VectorHolder half;
-    PushDli(&iterator, &pripg->rips);
-    float *plow = abox[0].f;
-    float *phigh = abox[1].f;
-    plow[2] = 3.4028235e38f;
-    plow[1] = 3.4028235e38f;
-    plow[0] = 3.4028235e38f;
-    phigh[2] = -3.4028235e38f;
-    phigh[1] = -3.4028235e38f;
-    phigh[0] = -3.4028235e38f;
-    for (RIP *rip = (RIP *)PvStep(&iterator); rip != 0; rip = (RIP *)PvStep(&iterator)) {
+    PushDli(&iterator, &owner->rips);
+    float *low = box[0].f;
+    float *high = box[1].f;
+    low[2] = 3.4028235e38f;
+    low[1] = 3.4028235e38f;
+    low[0] = 3.4028235e38f;
+    high[2] = -3.4028235e38f;
+    high[1] = -3.4028235e38f;
+    high[0] = -3.4028235e38f;
+    for (RIP *effect = (RIP *)PvStep(&iterator); effect != 0; effect = (RIP *)PvStep(&iterator)) {
         float now = g_2dded0.t;
-        float tStart = rip->tStart;
-        if (tStart <= now)
-            rip->Slot4();
-        *(QW *)&abox[0] = VectorMiniXyz(*(QW *)&abox[0], VectorMiniXyz(rip->pos, rip->posPrev));
-        *(QW *)&abox[1] = VectorMaxXyz(*(QW *)&abox[1], VectorMaxXyz(rip->pos, rip->posPrev));
+        float start = effect->tStart;
+        if (start <= now)
+            effect->Slot4();
+        *(QW *)&box[0] = VectorMiniXyz(*(QW *)&box[0], VectorMiniXyz(effect->pos, effect->posPrev));
+        *(QW *)&box[1] = VectorMaxXyz(*(QW *)&box[1], VectorMaxXyz(effect->pos, effect->posPrev));
     }
-    float margin = pripg->boundsMargin;
+    float margin = owner->boundsMargin;
     if (margin != 0.0f) {
-        abox[2].f[2] = margin;
-        abox[2].f[1] = margin;
-        abox[2].f[0] = margin;
-        *(QW *)&abox[0] = VectorSub(*(QW *)&abox[0], *(QW *)&abox[2]);
-        *(QW *)&abox[1] = VectorSub(*(QW *)&abox[1], *(QW *)&abox[2]);
+        box[2].f[2] = margin;
+        box[2].f[1] = margin;
+        box[2].f[0] = margin;
+        *(QW *)&box[0] = VectorSub(*(QW *)&box[0], *(QW *)&box[2]);
+        *(QW *)&box[1] = VectorSub(*(QW *)&box[1], *(QW *)&box[2]);
     }
-    if (pripg->poxa != 0) {
+    if (owner->poxa != 0) {
         half = VectorHolderFromFloat(0.5f);
-        QW highValue = *(QW *)&abox[1];
-        QW lowValue = *(QW *)&abox[0];
-        QW center = BlendX(half.m_q, lowValue, half.m_q, highValue);
-        pripg->boundsMin = lowValue;
-        pripg->boundsMax = highValue;
-        StoreLaneXWordMoved(&pripg->boundsRadius, SqrtX(SquaredLength(VectorSub(center, highValue))));
-        pripg->boundsCenter = center;
-        *(QW *)&abox[2] = center;
-        func_001F4B58(pripg);
+        QW boxHigh = *(QW *)&box[1];
+        QW boxLow = *(QW *)&box[0];
+        QW center = BlendX(half.m_q, boxLow, half.m_q, boxHigh);
+        owner->boundsMin = boxLow;
+        owner->boundsMax = boxHigh;
+        StoreLaneXWordMoved(&owner->boundsRadius, SqrtX(SquaredLength(VectorSub(center, boxHigh))));
+        owner->boundsCenter = center;
+        *(QW *)&box[2] = center;
+        func_001F4B58(owner);
     }
     PopDli(&iterator);
 }

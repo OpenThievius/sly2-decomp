@@ -4,13 +4,25 @@
 #include "jt.h"
 #include "sw.h"
 
-struct FOCUSWATCH : SO {
-    /* 0x150 */ s32 mode;
-    /* 0x154 */ s32 clsid;
-    /* 0x158 */ f32 gNear;
-    /* 0x15C */ f32 gFar;
+#define CLASS_ID_JT 0x34
+#define ALERT_LEVEL_FULL 2
+#define SPLICE_EVENT_ACTIVATED 5
+#define SPLICE_EVENT_DEACTIVATED 6
+
+enum BeaconKind {
+    BEACON_KIND_NO_JOB = 0,     // shown while no job runs
+    BEACON_KIND_JOB = 1,        // shown while one does
+    BEACON_KIND_ALL_CLUES = 2   // shown while no job runs and every clue is found
+};
+
+/* the beacon over an object of the level (so_wr_22a908.cpp draws it), as its update sees it */
+struct BEACON : SO {
+    /* 0x150 */ s32 kind;         /* BeaconKind */
+    /* 0x154 */ s32 focusClass;   /* the class the focused object must have */
+    /* 0x158 */ f32 nearDistance; /* the beacon becomes active within this distance of the focus */
+    /* 0x15C */ f32 farDistance;  /* and stays so up to this one */
     u8 unknown_0x160[0x4];
-    /* 0x164 */ s32 fActive;
+    /* 0x164 */ s32 active;
 };
 
 extern SW B_003DD490;
@@ -22,37 +34,39 @@ int FIsBasicDerivedFrom(void *, int);
 QW PosLoWorld(void *);
 }
 
-extern "C" void func_0022A060(FOCUSWATCH *pwatch)
+// Makes the beacon active while the focused object is near it, and tells its script when that changes.
+extern "C" void func_0022A060(BEACON *beacon)
 {
-    QW posFocus;
-    f32 gRange;
-    s32 fActive;
-    UpdateSo(pwatch);
-    PO *ppo = PpoSwFocusBase(&B_003DD490);
-    if (ppo == 0) {
-        fActive = 0;
-    } else if (!FIsBasicDerivedFrom(ppo, pwatch->clsid)) {
-        fActive = 0;
+    QW focusPosition;
+    f32 range;
+    s32 active;
+    UpdateSo(beacon);
+    PO *focus = PpoSwFocusBase(&B_003DD490);
+    if (focus == 0) {
+        active = 0;
+    } else if (!FIsBasicDerivedFrom(focus, beacon->focusClass)) {
+        active = 0;
     } else {
-        gRange = pwatch->fActive ? pwatch->gFar : pwatch->gNear;
-        fActive = 1;
-        posFocus = PosLoWorld(ppo);
-        if (LaneX(SqrtX(SquaredLength(VectorSub(posFocus, PosLoWorld(pwatch))))) < gRange) {
+        range = beacon->active ? beacon->farDistance : beacon->nearDistance;
+        active = 1;
+        focusPosition = PosLoWorld(focus);
+        if (LaneX(SqrtX(SquaredLength(VectorSub(focusPosition, PosLoWorld(beacon))))) < range) {
         } else
-            fActive = 0;
+            active = 0;
     }
-    s32 mode = pwatch->mode;
-    if (mode == 0 || mode == 2) {
-        fActive = (B_003DD490.pjobCurrent != 0) ? 0 : fActive;
+    s32 kind = beacon->kind;
+    if (kind == BEACON_KIND_NO_JOB || kind == BEACON_KIND_ALL_CLUES) {
+        active = (B_003DD490.pjobCurrent != 0) ? 0 : active;
     }
-    if (fActive != 0 && FIsBasicDerivedFrom(ppo, 0x34) && (((JT *)ppo)->jmpState != -1 || ppo->NAlertLevel() == 2)) {
-        fActive = pwatch->fActive;
+    // No change while the player is in the air or seen.
+    if (active != 0 && FIsBasicDerivedFrom(focus, CLASS_ID_JT) && (((JT *)focus)->jmpState != -1 || focus->NAlertLevel() == ALERT_LEVEL_FULL)) {
+        active = beacon->active;
     }
-    if (fActive != pwatch->fActive) {
-        pwatch->fActive = fActive;
-        if (fActive != 0)
-            pwatch->HandleSpliceEvent(5, 0, 0, 0, 0);
+    if (active != beacon->active) {
+        beacon->active = active;
+        if (active != 0)
+            beacon->HandleSpliceEvent(SPLICE_EVENT_ACTIVATED, 0, 0, 0, 0);
         else
-            pwatch->HandleSpliceEvent(6, 0, 0, 0, 0);
+            beacon->HandleSpliceEvent(SPLICE_EVENT_DEACTIVATED, 0, 0, 0, 0);
     }
 }

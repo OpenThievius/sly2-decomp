@@ -4,21 +4,22 @@
 struct CFrame;
 extern "C" CRef RefEval(CPair *, CFrame *);
 
-extern "C" CRef RefEvalIf__FP5CPairP6CFrame(CPair *ppair, CFrame *pframe)
+// The special form "if": evaluates its test, then the first branch when that is 1 and the second otherwise. No value when there is no second.
+extern "C" CRef RefEvalIf__FP5CPairP6CFrame(CPair *expression, CFrame *frame)
 {
-    CRef refResult;
-    refResult.m_tagk = TAGK_Nil;
-    CPair *ppairTest = ppair->ref.m_tag.m_ppair->next;
-    CPair *ppairThen = ppairTest->next;
-    CPair *ppairElse = ppairThen->next;
-    refResult = RefEval(ppairTest, pframe);
-    if (refResult.m_tag.m_n == 1) {
-        refResult = RefEval(ppairThen, pframe);
-    } else if (ppairElse != 0) {
-        refResult = RefEval(ppairElse, pframe);
+    CRef result;
+    result.m_tagk = TAGK_Nil;
+    CPair *test = expression->ref.m_tag.m_ppair->next;
+    CPair *thenBranch = test->next;
+    CPair *elseBranch = thenBranch->next;
+    result = RefEval(test, frame);
+    if (result.m_tag.m_n == 1) {
+        result = RefEval(thenBranch, frame);
+    } else if (elseBranch != 0) {
+        result = RefEval(elseBranch, frame);
     } else {
-        refResult.Decref();
-        refResult.SetTag(TAGK_Void);
+        result.Decref();
+        result.SetTag(TAGK_Void);
     }
-    return refResult;
+    return result;
 }

@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-struct CMovieText_215E30;
+struct CMOVIETEXT;
 extern "C" {
-void CMovieText_Reset(CMovieText_215E30 *, int);
-int CMovieText_ChNext(CMovieText_215E30 *);
-}
+void CMovieText_Reset(CMOVIETEXT *, int);
+int CMovieText_ChNext(CMOVIETEXT *);
 
-extern "C" int CMovieText_Cch(CMovieText_215E30 *ptext)
+// Counts the characters of the text, its codes left out.
+int CMovieText_Cch(CMOVIETEXT *text)
 {
-    int cChars = 0;
-    CMovieText_Reset(ptext, 0);
-    while (CMovieText_ChNext(ptext) != 0) {
-        cChars++;
+    int count = 0;
+    CMovieText_Reset(text, 0);
+    while (CMovieText_ChNext(text) != 0) {
+        count++;
     }
-    return cChars;
+    return count;
+}
 }

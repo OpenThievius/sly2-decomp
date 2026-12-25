@@ -5,18 +5,20 @@ extern "C" {
 CRef *CRef_SetS32(CRef *, int);
 CRef *SetF32__4CReff(CRef *, float);
 }
-extern "C" CRef RefOpAbs(int carg, CRef *aref, CFrame *pframe)
+
+// Script built-in: the absolute value of an int or a float, in the same type.
+extern "C" CRef RefOpAbs(int count, CRef *arguments, CFrame *frame)
 {
-    CRef refAbs;
-    refAbs.m_tagk = TAGK_Nil;
-    if (aref[0].m_tagk == TAGK_S32) {
-        CRef_SetS32(&refAbs, aref[0].m_tag.m_n < 0 ? -aref[0].m_tag.m_n : aref[0].m_tag.m_n);
+    CRef result;
+    result.m_tagk = TAGK_Nil;
+    if (arguments[0].m_tagk == TAGK_S32) {
+        CRef_SetS32(&result, arguments[0].m_tag.m_n < 0 ? -arguments[0].m_tag.m_n : arguments[0].m_tag.m_n);
     } else {
-        float gAbs = aref[0].m_tag.m_g;
-        if (gAbs < 0.0f) {
-            gAbs = -gAbs;
+        float absolute = arguments[0].m_tag.m_g;
+        if (absolute < 0.0f) {
+            absolute = -absolute;
         }
-        SetF32__4CReff(&refAbs, gAbs);
+        SetF32__4CReff(&result, absolute);
     }
-    return refAbs;
+    return result;
 }

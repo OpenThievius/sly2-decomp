@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "tft.h"
-extern const unsigned char D_002C40C8[];
-unsigned char ChDigitFromG(double g, int first, int exp);
+extern const unsigned char D_002C40C8[]; // the digits 0 to 9, then a to f
+unsigned char ChDigitFromG(double value, int firstExponent, int digitExponent);
 extern "C" {
-int ExpFirstFromG__Fd(double g);
+int ExpFirstFromG__Fd(double value);
 double pow(double, double);
 double __floatsidf(int);
 double __muldf3(double, double);
@@ -12,72 +12,78 @@ int __fixdfsi(double);
 char *strcpy(char *, const char *);
 int strlen(const char *);
 
-int CchAchFromDouble__FPciP3TFTd(char *pch, int cch, TFT *ptft, double d)
+#define DOUBLE_EXPONENT_MASK 0x7FF0000000000000UL
+#define DOUBLE_MANTISSA_MASK 0xFFFFFFFFFFFFFUL
+#define EXPONENT_LEADING_POWER 2 // an exponent is written as three digits, hundreds first
+
+// Writes the digits of an e, f or g conversion (rounded to the precision, trailing zeros dropped for g, e+NNN after an
+// exponent form), or "(nan)" or "(inf)", and gives the number of characters.
+int CchAchFromDouble__FPciP3TFTd(char *buffer, int size, TFT *format, double value)
 {
-    union { double d; u64 u; } bits;
-    bits.d = d;
-    if ((bits.u & 0x7FF0000000000000UL) == 0x7FF0000000000000UL) {
-        strcpy(pch, (bits.u & 0xFFFFFFFFFFFFFUL) ? "(nan)" : "(inf)");
-        return strlen(pch);
+    union { double number; u64 raw; } bits;
+    bits.number = value;
+    if ((bits.raw & DOUBLE_EXPONENT_MASK) == DOUBLE_EXPONENT_MASK) {
+        strcpy(buffer, (bits.raw & DOUBLE_MANTISSA_MASK) ? "(nan)" : "(inf)");
+        return strlen(buffer);
     }
-    char *pchCur = pch;
-    int expFirst = ExpFirstFromG__Fd(d);
-    int fExp = ptft->chType == 'e';
-    if (ptft->chType == 'g') {
-        if (expFirst < -4 || expFirst >= ptft->cchPrec) {
-            fExp = 1;
-            ptft->cchPrec = ptft->cchPrec - 1;
+    char *cursor = buffer;
+    int firstExponent = ExpFirstFromG__Fd(value);
+    int useExponent = format->chType == 'e';
+    if (format->chType == 'g') {
+        if (firstExponent < -4 || firstExponent >= format->cchPrec) {
+            useExponent = 1;
+            format->cchPrec = format->cchPrec - 1;
         }
     }
-    int expScale = 0;
-    if (fExp)
-        expScale = expFirst;
-    double gRound = __adddf3(d, __muldf3(pow(10.0, __floatsidf(expScale - ptft->cchPrec)), 0.5));
-    int expRound = ExpFirstFromG__Fd(gRound);
-    if (expFirst < ExpFirstFromG__Fd(gRound))
-        expFirst = expRound;
-    int cchInt;
-    int exp;
-    if (fExp) {
-        cchInt = 1;
-        exp = expFirst;
-    } else if (expFirst >= 0) {
-        cchInt = expFirst + 1;
-        exp = expFirst;
+    int roundScale = 0;
+    if (useExponent)
+        roundScale = firstExponent;
+    double rounded = __adddf3(value, __muldf3(pow(10.0, __floatsidf(roundScale - format->cchPrec)), 0.5));
+    int roundedExponent = ExpFirstFromG__Fd(rounded);
+    if (firstExponent < ExpFirstFromG__Fd(rounded))
+        firstExponent = roundedExponent;
+    int integerDigits;
+    int digitExponent;
+    if (useExponent) {
+        integerDigits = 1;
+        digitExponent = firstExponent;
+    } else if (firstExponent >= 0) {
+        integerDigits = firstExponent + 1;
+        digitExponent = firstExponent;
     } else {
-        cchInt = 1;
-        exp = 0;
+        integerDigits = 1;
+        digitExponent = 0;
     }
-    while (cchInt-- > 0)
-        *pchCur++ = ChDigitFromG(gRound, expFirst, exp--);
-    if (ptft->fPrec == 0) {
-        *pchCur++ = '.';
-        int cchFrac = ptft->cchPrec;
-        while (cchFrac-- > 0)
-            *pchCur++ = ChDigitFromG(gRound, expFirst, exp--);
-        if (ptft->chType == 'g') {
-            while (pch < pchCur && (unsigned char)pchCur[-1] == '0')
-                pchCur--;
-            if (pch < pchCur && (unsigned char)pchCur[-1] == '.')
-                pchCur--;
+    while (integerDigits-- > 0)
+        *cursor++ = ChDigitFromG(rounded, firstExponent, digitExponent--);
+    if (format->fPrec == 0) {
+        *cursor++ = '.';
+        int fractionDigits = format->cchPrec;
+        while (fractionDigits-- > 0)
+            *cursor++ = ChDigitFromG(rounded, firstExponent, digitExponent--);
+        if (format->chType == 'g') {
+            while (buffer < cursor && (unsigned char)cursor[-1] == '0')
+                cursor--;
+            if (buffer < cursor && (unsigned char)cursor[-1] == '.')
+                cursor--;
         }
     }
-    if (fExp) {
-        *pchCur++ = 'e';
-        if (expFirst < 0) {
-            *pchCur++ = '-';
-            expFirst = -expFirst;
+    if (useExponent) {
+        *cursor++ = 'e';
+        if (firstExponent < 0) {
+            *cursor++ = '-';
+            firstExponent = -firstExponent;
         } else {
-            *pchCur++ = '+';
+            *cursor++ = '+';
         }
-        int divisor = __fixdfsi(pow(10.0, 2.0));
-        int i = 2;
+        int divisor = __fixdfsi(pow(10.0, (double)EXPONENT_LEADING_POWER));
+        int power = EXPONENT_LEADING_POWER;
         do {
-            i--;
-            *pchCur++ = D_002C40C8[expFirst / divisor];
-            expFirst = (expFirst % divisor) * 10;
-        } while (i >= 0);
+            power--;
+            *cursor++ = D_002C40C8[firstExponent / divisor];
+            firstExponent = (firstExponent % divisor) * 10;
+        } while (power >= 0);
     }
-    return (int)(pchCur - pch);
+    return (int)(cursor - buffer);
 }
 }

@@ -1,8 +1,17 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "alloc.h"
 #include "tn.h"
 #include "crv.h"
 #include "ploarray.h"
 #include "stackframe.h"
+
+#define CAMERA_STEP_BYTES 0x90
+#define MAX_CAMERA_STEPS 4
+#define CLASS_ID_ALO 0x30
+#define DESTROY_STACK_FRAME 2 // CStackFrame_Destructor's flag for an object on the stack
+#define CURVE_FLAG_SET 0x200000000000000UL
+#define TUNNEL_FLAG_CURVE 2
+
 extern "C" {
 void LoadXfmBaseFromBrx(void *, void *);
 void ReadMeshFromStream(void *, void *);
@@ -16,38 +25,41 @@ PLOARRAY *InitPloarray(PLOARRAY *);
 void LoadPloarrayFromBrx(void *, void *, PLOARRAY *);
 }
 
-extern "C" void LoadTnFromBrx(TN *tn, void *bis)
+// Reads a tunnel: its geometry and BSP, its options (which add camera steps to a stack copy, then kept in the world heap) and its
+// curve, the one object it may hold.
+extern "C" void LoadTnFromBrx(TN *tn, void *stream)
 {
     char frame[0x10];
-    PLOARRAY pa;
+    PLOARRAY objects;
     int align = 0x10;
     u8 *geom = tn->geom;
-    LoadXfmBaseFromBrx(tn, bis);
-    ReadMeshFromStream(bis, geom);
-    ReadFaceTree(bis, geom, tn->bspc);
+    LoadXfmBaseFromBrx(tn, stream);
+    ReadMeshFromStream(stream, geom);
+    ReadFaceTree(stream, geom, tn->bspc);
     CStackFrame_Construct(frame);
-    ALLOCREQ *req = (ALLOCREQ *)&pa;
-    req->cb = 0x240;
-    req->cbAlign = align;
-    tn->pstep = PvAllocStackImpl__Fi(req);
-    func_00221818(tn, 0x30);
-    LoadOptionsFromBrx__FPvP14BufferedStream(tn, bis);
+    ALLOCREQ *request = (ALLOCREQ *)&objects;
+    request->cb = MAX_CAMERA_STEPS * CAMERA_STEP_BYTES;
+    request->cbAlign = align;
+    tn->pstep = PvAllocStackImpl__Fi(request);
+    func_00221818(tn, CLASS_ID_ALO);
+    LoadOptionsFromBrx__FPvP14BufferedStream(tn, stream);
     func_00221940(tn);
-    req->cb = tn->cstep * 0x90;
-    req->cbAlign = align;
-    void *world = PvAllocSwCopyImpl__FiPv(req, tn->pstep);
+    request->cb = tn->cstep * CAMERA_STEP_BYTES;
+    request->cbAlign = align;
+    void *steps = PvAllocSwCopyImpl__FiPv(request, tn->pstep);
     tn->fStepsFixed = 1;
-    tn->pstep = world;
-    tn->pstepCurrent = world;
-    InitPloarray(&pa);
-    LoadPloarrayFromBrx(tn, bis, &pa);
-    if (pa.cplo != 0) {
-      if (pa.cplo == 1) {
-        CRV *curve = (CRV *)*pa.aplo;
-        tn->pcrv = curve;
-        curve->grfo |= 0x200000000000000UL;
-    } }
+    tn->pstep = steps;
+    tn->pstepCurrent = steps;
+    InitPloarray(&objects);
+    LoadPloarrayFromBrx(tn, stream, &objects);
+    if (objects.cplo != 0) {
+        if (objects.cplo == 1) {
+            CRV *curve = (CRV *)*objects.aplo;
+            tn->pcrv = curve;
+            curve->grfo |= CURVE_FLAG_SET;
+        }
+    }
     if (tn->pcrv == 0)
-        tn->flags &= ~2;
-    CStackFrame_Destructor(frame, 2);
+        tn->flags &= ~TUNNEL_FLAG_CURVE;
+    CStackFrame_Destructor(frame, DESTROY_STACK_FRAME);
 }

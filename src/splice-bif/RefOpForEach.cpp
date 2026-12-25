@@ -7,20 +7,22 @@ extern "C" {
 PairHandle *func_00121578(PairHandle *, CRef **, CRef **);
 CRef RefEval(CPair *, CFrame *);
 }
-extern "C" CRef *RefOpForEach(CRef *pretRef, int carg, CRef *aref, CFrame *pframe)
+
+// Script built-in: calls the procedure arguments[0] on each element of the list arguments[1], for its effect.
+extern "C" CRef *RefOpForEach(CRef *result, int count, CRef *arguments, CFrame *frame)
 {
-    if (aref[1].m_tagk == TAGK_Pair) {
+    if (arguments[1].m_tagk == TAGK_Pair) {
         PairHandle call;
-        CRef *prefCallee;
-        CRef *prefArg;
-        func_00121578(&call, &prefCallee, &prefArg);
-        *prefCallee = aref[0];
-        for (CPair *element = aref[1].m_tag.m_ppair; element; ) {
-            *prefArg = element->ref;
-            CRef refIgnored = RefEval(call.p, pframe);
+        CRef *callee;
+        CRef *argument;
+        func_00121578(&call, &callee, &argument);
+        *callee = arguments[0];
+        for (CPair *element = arguments[1].m_tag.m_ppair; element; ) {
+            *argument = element->ref;
+            CRef ignored = RefEval(call.p, frame);
             element = element->next;
         }
     }
-    pretRef->SetTag(TAGK_Void);
-    return pretRef;
+    result->SetTag(TAGK_Void);
+    return result;
 }

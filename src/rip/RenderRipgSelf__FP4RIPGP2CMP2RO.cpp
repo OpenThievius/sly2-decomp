@@ -5,16 +5,17 @@
 struct CM;
 struct RO;
 
-extern "C" void RenderRipgSelf__FP4RIPGP2CMP2RO(RIPG *ripg, CM *cm, RO *ro)
+/* Draws every effect of the owner that has started. */
+extern "C" void RenderRipgSelf__FP4RIPGP2CMP2RO(RIPG *owner, CM *camera, RO *drawing)
 {
     DLI iterator;
-    PushDli(&iterator, &ripg->rips);
-    for (RIP *rip = (RIP *)PvStep(&iterator); rip != 0; rip = (RIP *)PvStep(&iterator)) {
-        float limit = g_2dded0.t;
-        float tStart = rip->tStart;
-        if (limit <= tStart) {
+    PushDli(&iterator, &owner->rips);
+    for (RIP *effect = (RIP *)PvStep(&iterator); effect != 0; effect = (RIP *)PvStep(&iterator)) {
+        float now = g_2dded0.t;
+        float start = effect->tStart;
+        if (now <= start) {
         } else
-            rip->Slot6();
+            effect->Slot6();
     }
     PopDli(&iterator);
 }

@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
 
-struct DANCER_1520C8;
+struct DANCER;
 
 void RemoveSoLoHierarchy();
-void PlayDancerAnim(struct DANCER_1520C8 *, void *, s32);
+void PlayDancerAnim(struct DANCER *dancer, void *animation, s32 flags);
 
-void RemoveDancer(struct DANCER_1520C8 *dancer) {
+/* Takes the dancer out of the world and stops its animation. */
+void RemoveDancer(struct DANCER *dancer) {
     RemoveSoLoHierarchy();
     PlayDancerAnim(dancer, 0, 0);
 }

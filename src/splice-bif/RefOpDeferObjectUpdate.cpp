@@ -1,15 +1,17 @@
 #include "sly2.h"
 #include "clock.h"
 #include "cref.h"
+#include "lo.h"
 struct CFrame;
 extern "C" CRef CRef_RefCoerceF32(CRef *);
 
-CRef RefOpDeferObjectUpdate(int carg, CRef *aref, CFrame *pframe)
+// Script built-in: puts off the next update event of the object arguments[0] until arguments[1] seconds from now.
+CRef RefOpDeferObjectUpdate(int count, CRef *arguments, CFrame *frame)
 {
-    CRef refVoid;
-    refVoid.SetTag(TAGK_Void);
-    float *pobject = (float *)aref[0].m_tag.m_pbasic;
-    float dt = CRef_RefCoerceF32(&aref[1]).m_tag.m_g;
-    pobject[0x30 / 4] = g_2dded0.t + dt;
-    return refVoid;
+    CRef result;
+    result.SetTag(TAGK_Void);
+    LO *object = (LO *)arguments[0].m_tag.m_pbasic;
+    float delay = CRef_RefCoerceF32(&arguments[1]).m_tag.m_g;
+    object->tUpdate = g_2dded0.t + delay;
+    return result;
 }

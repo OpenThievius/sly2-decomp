@@ -4,16 +4,17 @@
 struct CFrame;
 extern "C" CRef RefEval(CPair *, CFrame *);
 
-extern "C" CRef func_001266C8(CPair *ppair, CFrame *pframe)
+// A special form that evaluates its one operand and gives its value; no value without an operand.
+extern "C" CRef func_001266C8(CPair *expression, CFrame *frame)
 {
-    CRef refResult;
-    refResult.m_tagk = TAGK_Nil;
-    CPair *ppairTest = ppair->ref.m_tag.m_ppair->next;
-    if (ppairTest != 0) {
-        refResult = RefEval(ppairTest, pframe);
+    CRef result;
+    result.m_tagk = TAGK_Nil;
+    CPair *operand = expression->ref.m_tag.m_ppair->next;
+    if (operand != 0) {
+        result = RefEval(operand, frame);
     } else {
-        refResult.Decref();
-        refResult.SetTag(TAGK_Void);
+        result.Decref();
+        result.SetTag(TAGK_Void);
     }
-    return refResult;
+    return result;
 }

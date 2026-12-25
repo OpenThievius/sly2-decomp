@@ -1,45 +1,51 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cref.h"
 struct CFrame;
+
+// Script built-in: whether two values are identical: the same tag and the same word, so two lists only when they are the same pair. The special
+// forms' tags (below TAGK_S32) and TAGK_Void hold nothing to compare.
 #ifdef __mips__
-extern "C" CRef bevy_splice_bif_ref_op_eqv(int cref, CRef *aref, CFrame *pframe) return ref
+extern "C" CRef bevy_splice_bif_ref_op_eqv(int count, CRef *arguments, CFrame *frame) return result
 {
 #else
-extern "C" CRef bevy_splice_bif_ref_op_eqv(int cref, CRef *aref, CFrame *pframe)
+extern "C" CRef bevy_splice_bif_ref_op_eqv(int count, CRef *arguments, CFrame *frame)
 {
-    CRef ref; /* host: g++'s named return value as a local returned at the end (NRVO builds it in the return slot, as retail's does) */
+    CRef result; /* host: g++'s named return value as a local returned at the end (NRVO builds it in the return slot, as retail's does) */
 #endif
-    CRef *refB = aref + 1;
-    int f;
-    if (aref->m_tagk != refB->m_tagk) {
-        f = 0;
+    CRef *second = arguments + 1;
+    int isIdentical;
+    if (arguments->m_tagk != second->m_tagk) {
+        isIdentical = 0;
     } else {
-        switch (aref->m_tagk) {
-        case 0x15: case 0x17: case 0x18: case 0x19:
-            f = aref->m_tag.m_n == refB->m_tag.m_n;
+        switch (arguments->m_tagk) {
+        case TAGK_S32:
+        case TAGK_Bool:
+        case TAGK_Symid:
+        case TAGK_Bifk:
+            isIdentical = arguments->m_tag.m_n == second->m_tag.m_n;
             break;
-        case 0x1F:
-            f = aref->m_tag.m_ppair == refB->m_tag.m_ppair;
+        case TAGK_Pair:
+            isIdentical = arguments->m_tag.m_ppair == second->m_tag.m_ppair;
             break;
-        case 0x20:
-            f = aref->m_tag.m_pproc == refB->m_tag.m_pproc;
+        case TAGK_Proc:
+            isIdentical = arguments->m_tag.m_pproc == second->m_tag.m_pproc;
             break;
-        case 0x21:
-            f = aref->m_tag.m_pbasic == refB->m_tag.m_pbasic;
+        case TAGK_Basic:
+            isIdentical = arguments->m_tag.m_pbasic == second->m_tag.m_pbasic;
             break;
-        case 0x22:
-            f = aref->m_tag.m_pmethod == refB->m_tag.m_pmethod;
+        case TAGK_Method:
+            isIdentical = arguments->m_tag.m_pmethod == second->m_tag.m_pmethod;
             break;
         case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10:
         case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20:
-        case 0x24:
-            f = 1;
+        case TAGK_Void:
+            isIdentical = 1;
             break;
         }
     }
-    ref.m_tag.m_n = f;
-    ref.m_tagk = TAGK_Bool;
+    result.m_tag.m_n = isIdentical;
+    result.m_tagk = TAGK_Bool;
 #ifndef __mips__
-    return ref;
+    return result;
 #endif
 }

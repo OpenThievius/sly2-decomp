@@ -2,13 +2,14 @@
 #include "lo.h"
 #include "cref.h"
 
-CRef &CRef::SetBasic(BASIC *pbasic)
+// Makes the value a game object, telling the object (OnAdd), and drops what it held.
+CRef &CRef::SetBasic(BASIC *object)
 {
-    if (pbasic != 0) {
-        pbasic->OnAdd();
+    if (object != 0) {
+        object->OnAdd();
     }
     Decref();
-    m_tag.m_pbasic = pbasic;
+    m_tag.m_pbasic = object;
     m_tagk = TAGK_Basic;
     return *this;
 }

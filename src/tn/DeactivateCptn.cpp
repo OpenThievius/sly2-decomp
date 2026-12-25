@@ -1,6 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cplcy.h"
+
 extern "C" void DeactivateCplcy(CPTN *);
+
+// Lets go of the tunnel and its camera step.
 extern "C" void DeactivateCptn(CPTN *pcptn)
 {
     pcptn->ptn = 0;

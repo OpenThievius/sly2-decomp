@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
-
 #include "memcard.h"
 
+/* Compares two files by their modification time: the first difference, from the year down to the second, is the result. */
 s32 CompareSaves__FP4SAVET0(MCFILEINFO *first, MCFILEINFO *second) {
     s32 difference;
 

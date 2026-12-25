@@ -1,20 +1,24 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
-
 #include "memcard.h"
 
-/* The memory card manager object: lives inside SAVE at 0xFD5C. */
-typedef struct B8 { char b[8]; } B8;
+/* the card library's calls, by the number McErrorFromResult reads a result with */
+enum {
+    MEMORY_CARD_CALL_MAKE_DIRECTORY = 11
+};
 
+/* the game's card result codes (McErrorFromResult) */
+enum {
+    MEMORY_CARD_OK = 0,
+    MEMORY_CARD_ALREADY_EXISTS = 24
+};
 
-
-
-s32 McSync(void *, s32, s32, s32 *);                /* extern */
-s32 sceMcMkdir(s32, s32, const char *);             /* extern */
+s32 McSync(void *, s32, s32, s32 *);
+s32 sceMcMkdir(s32, s32, const char *);
 
 s32 MakeMemcardDirectory(SAVE *save, const char *directory) {
     s32 error;
 
-    error = McSync(&save->mc, sceMcMkdir(save->port, save->slot, directory), 0xB, 0);
-    return ((error ^ 0x18) == 0) ? 0 : error;
+    error = McSync(&save->mc, sceMcMkdir(save->port, save->slot, directory), MEMORY_CARD_CALL_MAKE_DIRECTORY, 0);
+    return ((error ^ MEMORY_CARD_ALREADY_EXISTS) == 0) ? MEMORY_CARD_OK : error;
 }

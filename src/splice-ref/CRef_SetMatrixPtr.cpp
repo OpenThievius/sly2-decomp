@@ -1,19 +1,20 @@
 #include "sly2.h"
-#include "cref.h"
-struct MATRIX { QW row[4]; };
-struct MATBOX { MATRIX matrix; int cref; };
 struct SLOTHEAP;
-extern SLOTHEAP B_004521A0;
-extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *);
+extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *); /* before crefboxes.h, which declares it without C linkage */
+#include "crefboxes.h"
+struct MATRIX { QW row[4]; };
 
-CRef *CRef_SetMatrixPtr(CRef *self, MATRIX *pmatrix)
+extern SLOTHEAP B_004521A0;
+
+// Makes the value a copy of a matrix, in a counted box, and drops what it held.
+CRef *CRef_SetMatrixPtr(CRef *self, MATRIX *matrix)
 {
     self->Decref();
     self->m_tagk = TAGK_Matrix;
-    MATBOX *pbox = (MATBOX *)PvAllocSlotheapImpl(&B_004521A0);
-    pbox->cref = 0;
-    self->m_tag.m_pmatrix = (MATRIX4 *)pbox;
-    pbox->cref = pbox->cref + 1;
-    ((MATBOX *)self->m_tag.m_pmatrix)->matrix = *pmatrix;
+    MATRIXBOX *box = (MATRIXBOX *)PvAllocSlotheapImpl(&B_004521A0);
+    box->cref = 0;
+    self->m_tag.m_pmatrix = &box->matrix;
+    box->cref = box->cref + 1;
+    *(MATRIX *)self->m_tag.m_pmatrix = *matrix;
     return self;
 }

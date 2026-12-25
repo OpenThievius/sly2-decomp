@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The IOP output queue; field names as in CQueueOutputIop_SendToIop (src/mpeg/CQueueOutputIop_SendToIop.cpp).
-struct QUEUE_1B2BE0 {
-    int unk0;
+/* the IOP's sound buffer as a queue: CQueueOutputIop of cmpeg.h, whose 0x2C is here cbTotal, the bytes sent since the reset */
+struct QUEUE {
+    int unknown_0x0;
     int wfmt;
-    int unk8;
+    int rate;
     int cChannel;
-    int unk10;
+    int cbChunk;
     char *pbIop;
     int cbBuffer;
     int ibWrite;
@@ -14,54 +14,65 @@ struct QUEUE_1B2BE0 {
     int cbQueued;
     int cbTotal;
 };
-extern "C" {
-void CQueueOutputIop_Deinterleave(QUEUE_1B2BE0 *queue, int cbTotal, char *pb);
-int CQueueOutputIop_SendToIop(QUEUE_1B2BE0 *queue, int cb, char *pbSource);
 
-int CQueueOutputIop_CbWrite(QUEUE_1B2BE0 *queue, int cbRequest, char *pb)
+extern "C" {
+void CQueueOutputIop_Deinterleave(QUEUE *queue, int byteCount, char *data);
+int CQueueOutputIop_SendToIop(QUEUE *queue, int byteCount, char *source);
+
+#define AUDIO_FORMAT_CHANNEL_BLOCKS 0x10 /* the audio goes to the IOP in 1 KiB blocks of one channel, ADPCM */
+#define AUDIO_BLOCK_BYTES 0x400
+#define AUDIO_BLOCKS_PER_BUFFER 4 /* of one channel */
+
+/* the flag byte of a 16-byte ADPCM frame (its second): a loop's start, its middle and its end */
+#define ADPCM_LOOP_START 6
+#define ADPCM_LOOP 2
+
+/* Sends up to byteCount bytes to the IOP (as many as fit when it is 0 or less, in one piece) and gives how many went. Audio in channel
+   blocks is split by channel first, and gets the loop flags that make each channel's part of the buffer play round. */
+int CQueueOutputIop_CbWrite(QUEUE *queue, int byteCount, char *data)
 {
-    int cbWritten = 0;
-    int cbLeft = cbRequest;
-    if (cbLeft <= 0 || queue->cbFree < cbLeft)
-        cbLeft = queue->cbFree;
-    if (queue->wfmt == 0x10) {
-        cbLeft &= -(queue->cChannel << 10);
-        CQueueOutputIop_Deinterleave(queue, cbLeft, pb);
+    int written = 0;
+    int left = byteCount;
+    if (left <= 0 || queue->cbFree < left)
+        left = queue->cbFree;
+    if (queue->wfmt == AUDIO_FORMAT_CHANNEL_BLOCKS) {
+        left &= -(queue->cChannel << 10);
+        CQueueOutputIop_Deinterleave(queue, left, data);
     } else {
-        cbLeft &= ~0x3FF;
+        left &= ~(AUDIO_BLOCK_BYTES - 1);
     }
-    while (cbLeft != 0) {
-        int cbRoom = queue->cbBuffer - queue->ibWrite;
-        int cb;
-        if (cbLeft < cbRoom)
-            cb = cbLeft;
+    while (left != 0) {
+        int roomToEnd = queue->cbBuffer - queue->ibWrite;
+        int pieceBytes;
+        if (left < roomToEnd)
+            pieceBytes = left;
         else
-            cb = cbRoom;
-        char *pbSource = pb + cbWritten;
-        if (queue->wfmt == 0x10) {
-            cb = 0x400;
-            int iround = (queue->cbTotal / 1024 / queue->cChannel) % 4;
-            if (iround == 0) {
-                pbSource[1] = 6;
-                pbSource[0x11] = 2;
-            } else if (iround == 3) {
-                pbSource[0x3F1] = iround;
+            pieceBytes = roomToEnd;
+        char *source = data + written;
+        if (queue->wfmt == AUDIO_FORMAT_CHANNEL_BLOCKS) {
+            pieceBytes = AUDIO_BLOCK_BYTES;
+            int blockInBuffer = (queue->cbTotal / AUDIO_BLOCK_BYTES / queue->cChannel) % AUDIO_BLOCKS_PER_BUFFER;
+            if (blockInBuffer == 0) {
+                source[1] = ADPCM_LOOP_START;
+                source[0x11] = ADPCM_LOOP;
+            } else if (blockInBuffer == AUDIO_BLOCKS_PER_BUFFER - 1) {
+                source[0x3F1] = blockInBuffer; /* 3, the flags of a loop's end */
             }
         }
-        int cbSent = CQueueOutputIop_SendToIop(queue, cb, pbSource);
-        cbLeft -= cbSent;
-        if (cbSent == 0)
+        int sent = CQueueOutputIop_SendToIop(queue, pieceBytes, source);
+        left -= sent;
+        if (sent == 0)
             break;
-        cbWritten += cbSent;
-        int ibWrite = queue->ibWrite + cbSent;
-        queue->ibWrite = ibWrite;
-        queue->ibWrite = ibWrite % queue->cbBuffer;
-        queue->cbQueued += cbSent;
-        queue->cbFree -= cbSent;
-        queue->cbTotal += cbSent;
-        if (cbRequest <= 0)
+        written += sent;
+        int writeOffset = queue->ibWrite + sent;
+        queue->ibWrite = writeOffset;
+        queue->ibWrite = writeOffset % queue->cbBuffer;
+        queue->cbQueued += sent;
+        queue->cbFree -= sent;
+        queue->cbTotal += sent;
+        if (byteCount <= 0)
             break;
     }
-    return cbWritten;
+    return written;
 }
 }

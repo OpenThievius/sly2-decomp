@@ -10,13 +10,16 @@
 
 /* a GLINT follows an object: its RIP is followed by the object at 0xF0 (ProjectGlintTransform) */
 struct GLINT : RIP {
-    LO *plo;
+    LO *host;
 };
 
 extern "C" {
 extern LM g_2bbb60;
-extern RIPQUADRATIC D_002C1FB0, D_002C1FD0, D_002C1FF0;
-extern LM D_002C1FC0, D_002C1FE0;
+extern RIPQUADRATIC D_002C1FB0; /* the size over the distance, in thousands of units */
+extern LM D_002C1FC0;           /* its limits */
+extern RIPQUADRATIC D_002C1FD0; /* the opacity over the distance */
+extern LM D_002C1FE0;           /* its limits */
+extern RIPQUADRATIC D_002C1FF0; /* the roll over its life */
 extern QW g_2a2da0, g_2a2dc0;
 int FInsideCmFrustrum(CM *, QW, QW);
 void RemoveRip(RIP *);
@@ -26,19 +29,19 @@ MATRIX4 func_0011C288(QW, MATRIX3Q *, float);
 void func_001A5EE8(ALO *, MATRIX4 *, float, float);
 }
 
-static inline float Quadratic(RIPQUADRATIC *pcoeffs, float u)
+static inline float Quadratic(RIPQUADRATIC *curve, float u)
 {
-    return pcoeffs->c0 + u * (pcoeffs->c1 + u * pcoeffs->c2);
+    return curve->c0 + u * (curve->c1 + u * curve->c2);
 }
 
-static inline float GLimitLm(LM *plm, float g)
+static inline float GLimitLm(LM *range, float g)
 {
-    float lo = plm->gMin;
-    float hi = plm->gMax;
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
+    float low = range->gMin;
+    float high = range->gMax;
+    if (g < low)
+        return low;
+    if (high < g)
+        return high;
     return g;
 }
 
@@ -54,25 +57,27 @@ static inline MATRIX3Q MultiplyRotations(const MATRIX3Q &left, const MATRIX3Q &r
     product.row[2] = result.row[2];
 }
 
-extern "C" void RenderGlint__FP5GLINTP2CM(GLINT *glint, CM *pcm)
+/* Draws the object the effect shows turned to the camera and rolling, larger and fainter with the distance; removes the effect once it is out
+   of sight. */
+extern "C" void RenderGlint__FP5GLINTP2CM(GLINT *effect, CM *camera)
 {
-    MATRIX3Q mat;
-    MATRIX3Q spin;
-    MATRIX3Q product;
+    MATRIX3Q facing;
+    MATRIX3Q roll;
+    MATRIX3Q rotation;
     MATRIX4 world;
-    QW offset = VectorSub(B_002DDF40.mat.row[3], glint->pos);
-    float u = (g_2dded0.t - glint->tStart) / glint->dtLifetime;
-    float distance = LaneX(SqrtX(SquaredLength(offset))) * 0.001f;
-    float gScale = Quadratic(&glint->radius, u) * GLimitLm(&D_002C1FC0, Quadratic(&D_002C1FB0, distance));
-    QW reverse = VectorScaleX(offset, VectorHolderFromFloat(-1.0f).m_q);
-    if (!FInsideCmFrustrum(&B_002DDF40, reverse, VectorHolderMoveFloat(gScale * 100.0f).m_q)) {
-        RemoveRip(glint);
+    QW toCamera = VectorSub(B_002DDF40.mat.row[3], effect->pos);
+    float lifeFraction = (g_2dded0.t - effect->tStart) / effect->dtLifetime;
+    float distance = LaneX(SqrtX(SquaredLength(toCamera))) * 0.001f;
+    float size = Quadratic(&effect->radius, lifeFraction) * GLimitLm(&D_002C1FC0, Quadratic(&D_002C1FB0, distance));
+    QW fromCamera = VectorScaleX(toCamera, VectorHolderFromFloat(-1.0f).m_q);
+    if (!FInsideCmFrustrum(&B_002DDF40, fromCamera, VectorHolderMoveFloat(size * 100.0f).m_q)) {
+        RemoveRip(effect);
         return;
     }
-    float alpha = GLimitLm(&g_2bbb60, Quadratic(&glint->scale, u)) * GLimitLm(&D_002C1FE0, Quadratic(&D_002C1FD0, distance));
-    mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(offset, g_2a2dc0);
-    spin = LoadRotateMatrixRad(g_2a2da0, Quadratic(&D_002C1FF0, u));
-    product = MultiplyRotations(mat, spin);
-    world = func_0011C288(glint->pos, &product, gScale);
-    func_001A5EE8(glint->palo, &world, alpha, 1.0f);
+    float opacity = GLimitLm(&g_2bbb60, Quadratic(&effect->scale, lifeFraction)) * GLimitLm(&D_002C1FE0, Quadratic(&D_002C1FD0, distance));
+    facing = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(toCamera, g_2a2dc0);
+    roll = LoadRotateMatrixRad(g_2a2da0, Quadratic(&D_002C1FF0, lifeFraction));
+    rotation = MultiplyRotations(facing, roll);
+    world = func_0011C288(effect->pos, &rotation, size);
+    func_001A5EE8(effect->palo, &world, opacity, 1.0f);
 }

@@ -9,18 +9,20 @@ CRef *SetF32__4CReff(CRef *, float);
 CRef *CRef_ConstructPair(CRef *, CPair *);
 }
 extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *, float *, QW *);
-extern "C" CRef *RefOpMatrixDecomposeToRadianNormal(CRef *pref, int carg, CRef *aref, CFrame *pframe)
+
+// Script built-in: a matrix's rotation as a list of two, its angle in radians and the unit vector it turns about.
+extern "C" CRef *RefOpMatrixDecomposeToRadianNormal(CRef *result, int count, CRef *arguments, CFrame *frame)
 {
-    PairHandle h(PpairNew());
-    VECTOR angles;
-    CPair *pp = h.p;
-    CPair *pnew = PpairNew();
-    PairHandle_Assign(&pp->next, pnew);
-    CRef *pnormal = &h.p->next->ref;
-    pnormal->Decref();
-    pnormal->SetTag(TAGK_Vector);
-    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR((MATRIX3 *)aref[0].m_tag.m_pmatrix, (float *)&angles, (QW *)pnormal->m_tag.m_pvector);
-    SetF32__4CReff(&h.p->ref, angles.x);
-    CRef_ConstructPair(pref, h.p);
-    return pref;
+    PairHandle list(PpairNew());
+    VECTOR angles; /* only x is written: the angle */
+    CPair *first = list.p;
+    CPair *second = PpairNew();
+    PairHandle_Assign(&first->next, second);
+    CRef *normal = &list.p->next->ref;
+    normal->Decref();
+    normal->SetTag(TAGK_Vector);
+    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR((MATRIX3 *)arguments[0].m_tag.m_pmatrix, (float *)&angles, (QW *)normal->m_tag.m_pvector);
+    SetF32__4CReff(&list.p->ref, angles.x);
+    CRef_ConstructPair(result, list.p);
+    return result;
 }

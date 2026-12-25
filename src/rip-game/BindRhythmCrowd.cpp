@@ -1,28 +1,37 @@
-#include "sly2.h"
-extern "C" char B_003DD490;
-extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
-extern "C" void func_001F1448(void *, void *, int, int, void *);
-extern "C" int ICheerFromOid(int);
-extern "C" float GRandInRange(float, float);
-struct CROWD { int oid; int oidCheer; int link; int level; float threshold[3]; };
-struct RHYTHM { u8 unknown_0x0[0x234]; float scoreMin; float scoreMax; u8 unknown_0x23C[0x2A8 - 0x23C]; int count; CROWD crowd[1]; };
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "rhythm.h"
+#define FIND_BENEATH 1
+#define FIND_NEAREST 4
+#define OID_CHEER_MACHINE 0x625
+#define CHEER_LEVELS 3
+
+extern "C" {
+extern char B_003DD490;
+void *PloFindSwObject_thunk(void *, int, int, void *);
+void func_001F1448(void *, void *, int, int, SMA **);
+int ICheerFromOid(int);
+float GRandInRange(float, float);
+}
+
+/* Finds the objects of the crowd and starts their animation machines. The score's range is cut in three, each member's thresholds up to half
+   a part off, so that the crowd does not change its cheer all at once. */
 extern "C" void BindRhythmCrowd(RHYTHM *rhythm)
 {
-    float third = __builtin_fabsf(rhythm->scoreMax - rhythm->scoreMin) * 0.33333334f;
+    float third = __builtin_fabsf(rhythm->lmScore.gMax - rhythm->lmScore.gMin) * 0.33333334f;
     float half = third * 0.5f;
-    for (int i = 0; i < rhythm->count; i++) {
-        CROWD *crowd = &rhythm->crowd[i];
-        void *object = PloFindSwObject_thunk(&B_003DD490, 4, crowd->oid, rhythm);
+    for (int index = 0; index < rhythm->ccrowd; index++) {
+        RHYTHMCROWD *member = &rhythm->acrowd[index];
+        void *object = PloFindSwObject_thunk(&B_003DD490, FIND_NEAREST, member->oid, rhythm);
         if (!object) continue;
-        void *machine = PloFindSwObject_thunk(&B_003DD490, 1, 0x625, object);
+        void *machine = PloFindSwObject_thunk(&B_003DD490, FIND_BENEATH, OID_CHEER_MACHINE, object);
         if (!machine) continue;
-        func_001F1448(machine, object, crowd->oidCheer, 0, &crowd->link);
-        crowd->level = ICheerFromOid(crowd->oidCheer);
-        float value = rhythm->scoreMax;
-        for (int k = 0; k < 2; k++) {
-            value -= third;
-            crowd->threshold[k] = GRandInRange(value - half, value + half);
+        func_001F1448(machine, object, member->oidCheer, 0, &member->link);
+        member->level = ICheerFromOid(member->oidCheer);
+        float threshold = rhythm->lmScore.gMax;
+        for (int level = 0; level < CHEER_LEVELS - 1; level++) {
+            threshold -= third;
+            member->threshold[level] = GRandInRange(threshold - half, threshold + half);
         }
-        crowd->threshold[2] = rhythm->scoreMin;
+        member->threshold[CHEER_LEVELS - 1] = rhythm->lmScore.gMin;
     }
 }

@@ -3,14 +3,15 @@
 
 extern struct SLOTHEAP B_00452188;
 
-CRef *CRef_ConstructVector(CRef *pref, struct VECTOR *pvector) {
-    struct VECTORBOX *pbox;
+// Makes a new value that holds a copy of a vector, in a counted box.
+CRef *CRef_ConstructVector(CRef *self, struct VECTOR *vector) {
+    struct VECTORBOX *box;
 
-    pref->m_tagk = TAGK_Vector;
-    pbox = PvAllocSlotheapImpl(&B_00452188);
-    pbox->cref = 0;
-    pref->m_tag.m_pvector = &pbox->vector;
-    pbox->cref = pbox->cref + 1;
-    *pref->m_tag.m_pvector = *pvector;
-    return pref;
+    self->m_tagk = TAGK_Vector;
+    box = PvAllocSlotheapImpl(&B_00452188);
+    box->cref = 0;
+    self->m_tag.m_pvector = &box->vector;
+    box->cref = box->cref + 1;
+    *self->m_tag.m_pvector = *vector;
+    return self;
 }

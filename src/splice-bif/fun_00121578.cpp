@@ -1,56 +1,43 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
-struct CPair;
-struct CPair { int cref; u8 unknown_0x4[4]; CRef ref; CPair *next; };
-struct PairHandle { CPair *p; };
-struct SLOTHEAP;
+#include "pairhandle.h"
+#define SCRIPT_FORM_QUOTE 0x12 /* heads an expression that gives its operand unevaluated */
 extern "C" {
 CPair *PpairNew(void);
-void PairHandle_Init(PairHandle *, CPair *);
-void PairHandle_Assign(CPair **, CPair *);
 CRef *bevy_splice_value_list_ref(CRef *, CPair *);
-void CRef_Destruct(CRef *);
 void SetTag__4CRef4TAGK(CRef *, int);
-void CPairPtr_Destructor(CPair **, int);
-void UnlinkPairNode(CPair *);
-void FreeSlotheapPv(SLOTHEAP *, void *);
-extern SLOTHEAP B_004520A8;
 }
-extern "C" PairHandle *func_00121578(PairHandle *pret, CRef **pprefCallee, CRef **pprefArg)
+
+// Builds the call expression ((quote callee) (quote argument)) that RefOpMap, RefOpFilter and RefOpForEach evaluate once per element. The two
+// quoted values are left for the caller to fill, through the addresses it gets.
+extern "C" PairHandle *func_00121578(PairHandle *result, CRef **calleeOut, CRef **argumentOut)
 {
-    PairHandle outer;
-    CPair *tmp;
-    PairHandle_Init(&outer, PpairNew());
-    CRef *prefOuter = &outer.p->ref;
-    bevy_splice_value_list_ref(prefOuter, PpairNew());
+    PairHandle outer(PpairNew());
+    CPair *added;
+    CRef *outerValue = &outer.p->ref;
+    bevy_splice_value_list_ref(outerValue, PpairNew());
     CPair *call = outer.p->ref.m_tag.m_ppair;
-    CRef *prefCall = &call->ref;
-    bevy_splice_value_list_ref(prefCall, PpairNew());
-    tmp = PpairNew(); PairHandle_Assign(&call->next, tmp);
-    CPair *callee = prefCall->m_tag.m_ppair;
-    CRef *prefCallee = &callee->ref;
-    CRef_Destruct(prefCallee);
-    SetTag__4CRef4TAGK(prefCallee, 0x12);
-    tmp = PpairNew(); PairHandle_Assign(&callee->next, tmp);
-    *pprefCallee = &callee->next->ref;
-    CRef *prefArgForm = &call->next->ref;
-    bevy_splice_value_list_ref(prefArgForm, PpairNew());
-    CPair *arg = prefArgForm->m_tag.m_ppair;
-    CRef *prefArg = &arg->ref;
-    CRef_Destruct(prefArg);
-    SetTag__4CRef4TAGK(prefArg, 0x12);
-    tmp = PpairNew(); PairHandle_Assign(&arg->next, tmp);
-    *pprefArg = &arg->next->ref;
-    PairHandle_Init(pret, outer.p);
-    CPair *held = outer.p;
-    if (held) {
-        if (--held->cref == 0) {
-            CPairPtr_Destructor(&held->next, 2);
-            CRef_Destruct(&held->ref);
-            UnlinkPairNode(held);
-            FreeSlotheapPv(&B_004520A8, held);
-        }
-    }
-    return pret;
+    CRef *calleeForm = &call->ref;
+    bevy_splice_value_list_ref(calleeForm, PpairNew());
+    added = PpairNew();
+    PairHandle_Assign(&call->next, added);
+    CPair *calleeQuote = calleeForm->m_tag.m_ppair;
+    CRef *calleeQuoteHead = &calleeQuote->ref;
+    calleeQuoteHead->Decref();
+    SetTag__4CRef4TAGK(calleeQuoteHead, SCRIPT_FORM_QUOTE);
+    added = PpairNew();
+    PairHandle_Assign(&calleeQuote->next, added);
+    *calleeOut = &calleeQuote->next->ref;
+    CRef *argumentForm = &call->next->ref;
+    bevy_splice_value_list_ref(argumentForm, PpairNew());
+    CPair *argumentQuote = argumentForm->m_tag.m_ppair;
+    CRef *argumentQuoteHead = &argumentQuote->ref;
+    argumentQuoteHead->Decref();
+    SetTag__4CRef4TAGK(argumentQuoteHead, SCRIPT_FORM_QUOTE);
+    added = PpairNew();
+    PairHandle_Assign(&argumentQuote->next, added);
+    *argumentOut = &argumentQuote->next->ref;
+    PairHandle_Init(result, outer.p);
+    return result;
 }

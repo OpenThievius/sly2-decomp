@@ -2,12 +2,14 @@
 #include "rip.h"
 #include "clock.h"
 struct CM;
-extern "C" void RenderRip(RIP *rip);
-extern "C" void RenderMatch__FP5MATCHP2CM(RIP *match, CM *cm)
+extern "C" void RenderRip(RIP *effect);
+
+/* Draws a delayed effect once it has started. */
+extern "C" void RenderMatch__FP5MATCHP2CM(RIP *effect, CM *camera)
 {
-    float limit = g_2dded0.t;
-    float value = match->tStart;
-    if (limit < value)
+    float now = g_2dded0.t;
+    float start = effect->tStart;
+    if (now < start)
         return;
-    RenderRip(match);
+    RenderRip(effect);
 }

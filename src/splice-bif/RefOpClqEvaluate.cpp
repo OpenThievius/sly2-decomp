@@ -1,19 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-#include "types.h"
-extern "C" {
-struct RefCell { s32 tag; f32 value; };
-struct ClqCoefficients { f32 field_0x0; f32 field_0x4; f32 field_0x8; };
-struct RefClqArgs { s32 tag; ClqCoefficients *clq; RefCell coerce; };
-void CRef_Destruct(s8 *);
-void CRef_RefCoerceF32(s8 *, RefCell *);
-RefCell *RefOpClqEvaluate(RefCell *arg0, s8 *arg1, RefClqArgs *arg2) {
-    union { s8 bytes[0x10]; struct { s32 tag; f32 value; } cell; } local __attribute__((aligned(16)));
-    ClqCoefficients *clq;
-    clq = arg2->clq;
-    CRef_RefCoerceF32(local.bytes, &arg2->coerce);
-    arg0->value = (f32) (clq->field_0x0 + (local.cell.value * (clq->field_0x4 + (local.cell.value * clq->field_0x8))));
-    arg0->tag = 0x16;
-    CRef_Destruct(local.bytes);
-    return arg0;
-}
+#include "cref.h"
+#include "clq.h"
+struct CFrame;
+extern "C" CRef CRef_RefCoerceF32(CRef *);
+
+// Script built-in: the value of the quadratic arguments[0] at arguments[1].
+extern "C" CRef *RefOpClqEvaluate(CRef *result, int count, CRef *arguments, CFrame *frame)
+{
+    CLQ *quadratic = arguments[0].m_tag.m_pclq;
+    CRef at = CRef_RefCoerceF32(&arguments[1]);
+    result->m_tag.m_g = quadratic->g0 + at.m_tag.m_g * (quadratic->g1 + at.m_tag.m_g * quadratic->g2);
+    result->m_tagk = TAGK_F32;
+    return result;
 }

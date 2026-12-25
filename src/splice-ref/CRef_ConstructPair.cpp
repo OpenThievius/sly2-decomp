@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
-extern "C" CRef *CRef_ConstructPair(CRef *pref, int *pshared)
+#include "timedcall.h"
+
+// Makes a new value that holds a list, by its first pair, and counts the reference.
+extern "C" CRef *CRef_ConstructPair(CRef *self, CPair *pair)
 {
-    pref->m_tag.m_ppair = (CPair *)pshared;
-    pref->m_tagk = TAGK_Pair;
-    (*pshared)++;
-    return pref;
+    self->m_tag.m_ppair = pair;
+    self->m_tagk = TAGK_Pair;
+    pair->cref++;
+    return self;
 }

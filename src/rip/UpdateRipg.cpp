@@ -8,23 +8,24 @@ extern "C" void BounceRipgRips__FP4RIPG(RIPG *);
 extern "C" void AddRipRef__FP3RIP(RIP *);
 extern "C" void ReleaseRip(RIP *);
 
-extern "C" void UpdateRipg__FP4RIPG(RIPG *ripg)
+/* Updates every effect that has started, then collides them; an owner that left the world or has none left is removed. */
+extern "C" void UpdateRipg__FP4RIPG(RIPG *owner)
 {
     DLI iterator;
-    PushDli(&iterator, &ripg->rips);
-    for (RIP *rip = (RIP *)PvStep(&iterator); rip != 0; rip = (RIP *)PvStep(&iterator)) {
-        float limit = g_2dded0.t;
-        float tStart = rip->tStart;
-        if (limit <= tStart) {
+    PushDli(&iterator, &owner->rips);
+    for (RIP *effect = (RIP *)PvStep(&iterator); effect != 0; effect = (RIP *)PvStep(&iterator)) {
+        float now = g_2dded0.t;
+        float start = effect->tStart;
+        if (now <= start) {
         } else {
-            AddRipRef__FP3RIP(rip);
-            rip->Update();
-            ReleaseRip(rip);
+            AddRipRef__FP3RIP(effect);
+            effect->Update();
+            ReleaseRip(effect);
         }
     }
-    if (FIsLoInWorld(ripg) == 0 || FIsDlEmpty__FP2DL(&ripg->rips) != 0)
-        ripg->Remove();
+    if (FIsLoInWorld(owner) == 0 || FIsDlEmpty__FP2DL(&owner->rips) != 0)
+        owner->Remove();
     else
-        BounceRipgRips__FP4RIPG(ripg);
+        BounceRipgRips__FP4RIPG(owner);
     PopDli(&iterator);
 }

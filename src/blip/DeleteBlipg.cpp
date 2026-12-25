@@ -1,15 +1,18 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
-#define NULL 0
+#define CLASS_ID_BLIPG 0x1C
+#define BLIPG_SLOTHEAP_OFFSET 0x4070 /* sw.h's SW::slotheapBlipg */
 extern "C" {
 extern char B_003DD490[];
-s32 PdlFromSwCid(char *sw, s32 cid);
-void RemoveSlEntry(s32 pdl, s32 arg1);
-void FreeSlotheapPv(char *heap, s32 p);
+s32 PdlFromSwCid(char *world, s32 classId);
+void RemoveSlEntry(s32 list, s32 entry);
+void FreeSlotheapPv(char *heap, s32 slot);
 
-void DeleteBlipg(s32 arg0) {
-    char *base = B_003DD490;
-    RemoveSlEntry(PdlFromSwCid(base, 0x1C), arg0);
-    FreeSlotheapPv(base + 0x4070, arg0);
+/* Takes a particle system off its class's list and frees its slot. */
+void DeleteBlipg(s32 blipg) {
+    char *world = B_003DD490;
+    RemoveSlEntry(PdlFromSwCid(world, CLASS_ID_BLIPG), blipg);
+    FreeSlotheapPv(world + BLIPG_SLOTHEAP_OFFSET, blipg);
 }
 
 }

@@ -2,21 +2,23 @@
 #include "cref.h"
 struct CFrame;
 extern "C" {
-CRef CRef_RefCoerceF32(CRef *pref);
+CRef CRef_RefCoerceF32(CRef *);
 int NRandInRange(int, int);
 float GRandInRange(float, float);
 CRef *SetF32__4CReff(CRef *, float);
 }
-extern "C" CRef RefOpRandom(int carg, CRef *aref, CFrame *pframe)
+
+// Script built-in: a random number between two others, an int when both are ints and a float otherwise.
+extern "C" CRef RefOpRandom(int count, CRef *arguments, CFrame *frame)
 {
-    CRef refRandom;
-    refRandom.m_tagk = TAGK_Nil;
-    if (aref[0].m_tagk == TAGK_S32 && aref[1].m_tagk == TAGK_S32) {
-        refRandom.SetS32(NRandInRange(aref[0].m_tag.m_n, aref[1].m_tag.m_n));
+    CRef result;
+    result.m_tagk = TAGK_Nil;
+    if (arguments[0].m_tagk == TAGK_S32 && arguments[1].m_tagk == TAGK_S32) {
+        result.SetS32(NRandInRange(arguments[0].m_tag.m_n, arguments[1].m_tag.m_n));
     } else {
-        float gMin = CRef_RefCoerceF32(&aref[0]).m_tag.m_g;
-        float gMax = CRef_RefCoerceF32(&aref[1]).m_tag.m_g;
-        SetF32__4CReff(&refRandom, GRandInRange(gMin, gMax));
+        float minimum = CRef_RefCoerceF32(&arguments[0]).m_tag.m_g;
+        float maximum = CRef_RefCoerceF32(&arguments[1]).m_tag.m_g;
+        SetF32__4CReff(&result, GRandInRange(minimum, maximum));
     }
-    return refRandom;
+    return result;
 }
