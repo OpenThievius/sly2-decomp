@@ -169,8 +169,11 @@ alone ("Allowed now"); new asm helpers with one user (`0x11BC00`, `0x11C1A8`, `0
 variants of `0x11BC00` and `0x11C1A8` alone; an `mtc0 Wired` helper with a register pin (`0x23B3A8`). The refusals of `0x23EB48`, `0x11B340`, `0x242F70` and the `volatile` local of `0x197F98` stand.
 
 Permanent blockers since 2026-12-24 (Theo): `InvertMatrix3` (`0x11B340`), `LoadRotateMatrixSinCos` (`0x11B480`) and `InvertMatrix4Affine`
-(`0x11C318`), each a compiled C++ function around one hand-written VU0 block, like `0x2355E0` and `0x23A1D0`. They score 0 only with that block
-as one asm statement, which stays refused. Evidence: the `hard` rows of `config/matching/function_status.tsv`.
+(`0x11C318`), each a compiled C++ function around one hand-written VU0 block, like `0x23A1D0`. They score 0 only with that block
+as one asm statement, which stays refused. Since 2026-12-25 all four, and `strncmp` (`0x233470`, Theo), are in `RULED_HANDWRITTEN`
+(`scripts/classify_blockers.py`, evidence in its comments) and left out of the count; `0x23A1D0`'s listing was decided under delegation.
+`0x2355E0`, once listed with them, matched on 2026-12-25 with shared helpers. `0x1BC688` stays counted: its one-user negate helper stays
+refused (delegated 2026-12-25).
 
 Refused on 2026-12-23 (Theo), second table: copying a by-value holder into a second local, declared then assigned (`NormalizeHolderOrFallback`,
 `0x1C55E0`); the flag `-fno-cse-follow-jumps` for `0x2177E0`, until a second function needs it; shared `memset` and `memmove` helpers (`0x194688`,

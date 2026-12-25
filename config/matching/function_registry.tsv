@@ -964,10 +964,10 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x11B2E0	func_0011B2E0	32	matched	dzg-jsg/dzg_jsg_11b1a8.c	0				identical	game
 0x11B300	func_0011B300	24	blocker			remnant				game
 0x11B318	FInvertMatrix3__FP7MATRIX3T0	40	matched	jsg/FInvertMatrix3_file.cpp	0				identical	engine
-0x11B340	InvertMatrix3	144	blocker	new_11b340/InvertMatrix3.c	35	hard/blocker	vu	hard/blocker		engine
+0x11B340	InvertMatrix3	144	blocker	new_11b340/InvertMatrix3.c	35	handwritten				engine
 0x11B3D0	NormalizeRotateMatrix3__FP7MATRIX3	160	matched	jsg/FInvertMatrix3_file.cpp	0		vu		identical	engine
 0x11B470	func_0011B470	16	blocker			remnant				engine
-0x11B480	LoadRotateMatrixSinCos	128	blocker	mat/LoadRotateMatrixSinCos.c	30	hard/blocker	vu	hard/blocker		engine
+0x11B480	LoadRotateMatrixSinCos	128	blocker	mat/LoadRotateMatrixSinCos.c	30	handwritten				engine
 0x11B500	LoadRotateMatrixRad	108	matched	jsg/FInvertMatrix3_file.cpp	0				same	engine
 0x11B570	LoadRotateMatrix	180	matched	jsg/FInvertMatrix3_file.cpp	0		vu		same	engine
 0x11B628	LoadRotateMatrixEuler__FP6VECTORP7MATRIX3	244	matched	jsg/FInvertMatrix3_file.cpp	0		mmi		identical	engine
@@ -990,7 +990,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x11C210	LoadMatrixFromPosRotScale	120	matched	jsg/FInvertMatrix3_file.cpp	0		vu		identical	engine
 0x11C288	func_0011C288	104	matched	jsg/FInvertMatrix3_file.cpp	0		vu		identical	engine
 0x11C2F0	FInvertMatrix4__FP7MATRIX4T0	40	matched	jsg/FInvertMatrix3_file.cpp	0				identical	engine
-0x11C318	InvertMatrix4Affine	184	blocker	mat/InvertMatrix4Affine.c	45	hard/blocker	vu	hard/blocker		engine
+0x11C318	InvertMatrix4Affine	184	blocker	mat/InvertMatrix4Affine.c	45	handwritten				engine
 0x11C3D0	CalculateDmat4	116	matched	jsg/FInvertMatrix3_file.cpp	0				identical	engine
 0x11C448	BuildSimpleProjectionMatrix__FffffffP7MATRIX4	172	matched	jsg/FInvertMatrix3_file.cpp	0				same	engine
 0x11C4F8	func_0011C4F8	8	blocker			remnant				engine
@@ -5975,9 +5975,11 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x233120	func_00233120	16	blocker			remnant				platform
 0x233130	func_00233130	64	matched	sdk/fun_00233130.cpp	0				same	platform
 0x233170	func_00233170	8	blocker			remnant				platform
-0x233178	memcmp	320	blocker			handwritten				platform
-0x2332B8	memmove	440	blocker	sdk/memmove.cpp	61	handwritten				platform
-0x233470	func_00233470	456	blocker			mmi				platform
+0x233178	memcmp	148	blocker			handwritten				platform
+0x23320C	memcpy	172	blocker			handwritten				platform
+0x2332B8	memmove	252	blocker	sdk/memmove.cpp	61	handwritten				platform
+0x2333B4	memset	188	blocker			handwritten				platform
+0x233470	func_00233470	456	blocker			handwritten				platform
 0x233638	func_00233638	456	blocker			handwritten				platform
 0x233800	AtoiPchz	40	matched	sdk/AtoiPchz.cpp	0				same	platform
 0x233828	func_00233828	152	matched	sdk/fun_00233828.cpp	0				same	platform
@@ -6248,7 +6250,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x239E68	func_00239E68	132	matched	sdk/fun_00239e68.cpp	0				same	platform
 0x239EF0	func_00239EF0	56	matched	sdk/fun_00239ef0.cpp	0				same	platform
 0x239F28	func_00239F28	676	matched	sdk/fun_00239f28.cpp	0		system		same	platform
-0x23A1D0	func_0023A1D0	80	blocker	sdk/fun_0023a1d0.cpp	17	hard/blocker		hard/blocker		platform
+0x23A1D0	func_0023A1D0	80	blocker	sdk/fun_0023a1d0.cpp	17	handwritten				platform
 0x23A220	func_0023A220	8	blocker			remnant				platform
 0x23A228	func_0023A228	112	matched	sdk/fun_0023a228.c	0				same	platform
 0x23A298	func_0023A298	72	matched	sdk/fun_0023a298.cpp	0				same	platform

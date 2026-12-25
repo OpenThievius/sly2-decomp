@@ -19,9 +19,12 @@ address	name	size	kind
 0X11A3F0	func_0011A3F0	8	remnant
 0X11B040	func_0011B040	16	remnant
 0X11B300	func_0011B300	24	remnant
+0X11B340	InvertMatrix3	144	handwritten
 0X11B470	func_0011B470	16	remnant
+0X11B480	LoadRotateMatrixSinCos	128	handwritten
 0X11B828	func_0011B828	8	remnant
 0X11BA00	func_0011BA00	8	remnant
+0X11C318	InvertMatrix4Affine	184	handwritten
 0X11C4F8	func_0011C4F8	8	remnant
 0X11C948	func_0011C948	8	remnant
 0X11CDC8	func_0011CDC8	16	remnant
@@ -114,9 +117,11 @@ address	name	size	kind
 0X233040	func_00233040	8	remnant
 0X233120	func_00233120	16	remnant
 0X233170	func_00233170	8	remnant
-0X233178	memcmp	320	handwritten
-0X2332B8	memmove	440	handwritten
-0X233470	func_00233470	456	mmi
+0X233178	memcmp	148	handwritten
+0X23320C	memcpy	172	handwritten
+0X2332B8	memmove	252	handwritten
+0X2333B4	memset	188	handwritten
+0X233470	func_00233470	456	handwritten
 0X233638	func_00233638	456	handwritten
 0X2345D8	func_002345D8	40	remnant
 0X234600	RFU000_FullReset	16	system
@@ -287,6 +292,7 @@ address	name	size	kind
 0X239A40	func_00239A40	104	system
 0X239C38	func_00239C38	8	remnant
 0X239CD0	func_00239CD0	8	remnant
+0X23A1D0	func_0023A1D0	80	handwritten
 0X23A220	func_0023A220	8	remnant
 0X23A2E0	func_0023A2E0	16	remnant
 0X23A3F0	func_0023A3F0	48	remnant

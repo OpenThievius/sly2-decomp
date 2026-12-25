@@ -16,7 +16,7 @@ address	name	size	file	score
 0X2324C8	func_002324C8	56	sdk/fun_002324c8.cpp	13
 0X2325A8	func_002325A8	56	sdk/fun_002325a8.cpp	13
 0X232E68	func_00232E68	128	sdk/fun_00232e68.cpp	31
-0X2332B8	memmove	440	sdk/memmove.cpp	61
+0X2332B8	memmove	252	sdk/memmove.cpp	61
 0X238B70	func_00238B70	96	sdk/fun_00238b70.cpp	23
 0X239160	func_00239160	56	sdk/fun_00239160.cpp	13
 0X23A1D0	func_0023A1D0	80	sdk/fun_0023a1d0.cpp	17
