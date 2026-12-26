@@ -1,31 +1,32 @@
 #include "types.h"
 #include "clock.h"
+#include "joy.h"
 
 extern "C" {
 
-s32 GrfbtnVjoyPressedWithin(s8 *arg0, u32 arg1, f32 fparg0) {
-    f32 limit;
-    f32 *var_a0;
-    s32 var_a2;
-    s32 var_v1;
-    u32 var_a1;
+s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin) {
+    f32 tNow;
+    f32 *ptButton;
+    s32 grfbtnWithin;
+    s32 ibtn;
+    u32 grfbtnLeft;
 
-    limit = g_2dded0.t;
-    var_a1 = arg1;
-    var_a2 = 0;
-    var_v1 = 0;
-    if (var_a1 != 0) {
-        var_a0 = (f32 *)(arg0 + 0x88);
+    tNow = g_2dded0.t;
+    grfbtnLeft = grfbtn;
+    grfbtnWithin = 0;
+    ibtn = 0;
+    if (grfbtnLeft != 0) {
+        ptButton = pjoy->tButton;
         do {
-            if ((var_a1 & 1) && ((limit - *var_a0) <= fparg0)) {
-                var_a2 |= 1 << var_v1;
+            if ((grfbtnLeft & 1) && ((tNow - *ptButton) <= dtWithin)) {
+                grfbtnWithin |= 1 << ibtn;
             }
-            var_a1 >>= 1;
-            var_a0 += 1;
-            var_v1 += 1;
-        } while (var_a1 != 0);
+            grfbtnLeft >>= 1;
+            ptButton += 1;
+            ibtn += 1;
+        } while (grfbtnLeft != 0);
     }
-    return var_a2;
+    return grfbtnWithin;
 }
 
 }

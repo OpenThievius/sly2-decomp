@@ -70,7 +70,7 @@ typedef void (*Visit)(char *, char *, char *, int, int);
 
 typedef void (*Evaluate)(char *, char *, QW, QW *);
 
-extern "C" void FillDzgDz(DZG *pdzg, s32 arg1, DZ *pdz, sptr group)
+extern "C" void FillDzgDz(DZG *pdzg, s32 grf, DZ *pdz, sptr group)
 {
     char *pgroup = (char *)group;
     ALLOCREQ request;
@@ -82,7 +82,7 @@ extern "C" void FillDzgDz(DZG *pdzg, s32 arg1, DZ *pdz, sptr group)
         char *pnode = *(char **)ppnode;
         if (pnode != 0) {
             char *pvtable = *(char **)(pnode + 0xC);
-            ((Visit)*(void **)(pvtable + 0x224))(pnode + *(short *)(pvtable + 0x220), (char *)pdz, pgroup, arg1, slot);
+            ((Visit)*(void **)(pvtable + 0x224))(pnode + *(short *)(pvtable + 0x220), (char *)pdz, pgroup, grf, slot);
         }
     }
     request.cb = pdzg->cxp * 0x10;
@@ -144,7 +144,7 @@ extern "C" void RemoveDlEntry(DL *, DZ *);
 
 extern "C" sptr func_00158958_158988(DZG *, DZ *);
 
-extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 arg1)
+extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf)
 {
     DLI iterator;
     DLI second;
@@ -162,7 +162,7 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 arg1)
     while (node != 0) {
         if (node->dzk == 1) {
             if (node->row == 0)
-                FillDzgDz(dzg, arg1, node, func_00158958_158988(dzg, node));
+                FillDzgDz(dzg, grf, node, func_00158958_158988(dzg, node));
             RemoveDlEntry(&dzg->dlUncat, node);
             AppendDlEntry(&dzg->dlPos, node);
             dzg->cdzPos = dzg->cdzPos + 1;
@@ -182,7 +182,7 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 arg1)
         }
         if (sel == 0) break;
         if (sel->row == 0)
-            FillDzgDz(dzg, arg1, sel, func_00158958_158988(dzg, sel));
+            FillDzgDz(dzg, grf, sel, func_00158958_158988(dzg, sel));
         EnforceDzgDz__FP3DZGP2DZ_158988(dzg, sel);
     }
 }
@@ -366,43 +366,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void dzg__static_initialization_and_destruction_0(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void dzg__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

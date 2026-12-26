@@ -13,8 +13,8 @@
 #include "oxa.h"
 #include "xp.h"
 
-void func_00144638(s32 *arg0, s32 arg1) {
-    *arg0 = arg1;
+void func_00144638(s32 *destination, s32 value) {
+    *destination = value;
 }
 
 /* JT::pseqnode's object: the same SEQNODE as in JT_TranslateToPos_file.cpp, whose drive record is at 0x40 (SetSeqnodeDrive in AddJsgContext_file.cpp names it precDrive) */
@@ -59,7 +59,7 @@ extern "C" float D_002BD2D4;
 
 
 extern "C" void func_00144640(Act_144640 *self) {
-    QW sp0;
+    QW surfacePoint;
     if (self->flag != 0) {
         if (self->jt->jmpState == -1) {
             self->flag = 0;
@@ -105,9 +105,9 @@ extern "C" void func_00144640(Act_144640 *self) {
                 QW target = self->pos;
                 float distance = LaneX(SqrtX(SquaredLength(VectorSub(pos, target))));
                 if ((prev - distance) < scale * rate) {
-                    sp0 = target;
-                    if (FFindSurfaceAlongUp(&sp0, 0, 0, 100.0f, -150.0f) != 0 || func_0017D608(&sp0) != 0) {
-                        WarpJtToPoint(self->jt, sp0);
+                    surfacePoint = target;
+                    if (FFindSurfaceAlongUp(&surfacePoint, 0, 0, 100.0f, -150.0f) != 0 || func_0017D608(&surfacePoint) != 0) {
+                        WarpJtToPoint(self->jt, surfacePoint);
                         self->flag = 1;
                     }
                 }
@@ -163,43 +163,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitSlotheaps_1449d0(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitSlotheaps_1449d0(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

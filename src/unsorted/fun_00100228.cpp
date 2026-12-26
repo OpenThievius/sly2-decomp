@@ -5,16 +5,16 @@ int CRef_Destruct(char *);
 int SetScriptValueBool(char *, int);
 int FIsBasicDerivedFrom(int, int);
 int RefSetArgsFromSplice__FiP4CRefP4OTYPe(char *, int, int, int *, int *);
-int RefCallFIsBasicDerivedFrom(int arg0, int arg1, int unused, int arg3)
+int RefCallFIsBasicDerivedFrom(int result, int object, int unused, int args)
 {
-    char sp[0x10] __attribute__((aligned(16)));
-    int sp10;
-    int sp14;
-    sp10 = 7;
-    RefSetArgsFromSplice__FiP4CRefP4OTYPe(sp, 1, arg3, &sp10, &sp14);
-    SetScriptValueBool(sp, FIsBasicDerivedFrom(arg1, sp14) != 0);
-    CopyScriptValue(arg0, sp);
-    CRef_Destruct(sp);
-    return arg0;
+    char resultRef[0x10] __attribute__((aligned(16)));
+    int aotyp;
+    int classId;
+    aotyp = 7;
+    RefSetArgsFromSplice__FiP4CRefP4OTYPe(resultRef, 1, args, &aotyp, &classId);
+    SetScriptValueBool(resultRef, FIsBasicDerivedFrom(object, classId) != 0);
+    CopyScriptValue(result, resultRef);
+    CRef_Destruct(resultRef);
+    return result;
 }
 }

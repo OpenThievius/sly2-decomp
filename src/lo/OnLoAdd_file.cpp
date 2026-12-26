@@ -69,13 +69,13 @@ extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132BC8(void *, int, int, void 
 
 extern "C" void CRef_Destruct(void *);
 
-void EnsureOptionBool(int arg0, int arg1, int arg2) {
+void EnsureOptionBool(int object, int oid, int value) {
     EnsureOptionBool_132BC8 option;
     char ref[0x10];
 
     option.type = 0x17;
-    option.value = arg2 != 0;
-    RefEnsureOption__FP5BASICiP4CRef_132BC8(ref, arg0, arg1, &option);
+    option.value = value != 0;
+    RefEnsureOption__FP5BASICiP4CRef_132BC8(ref, object, oid, &option);
     CRef_Destruct(ref);
     CRef_Destruct(&option);
 }
@@ -88,15 +88,15 @@ struct EnsureOptionIntArgs_132C20 {
 
 extern "C" void CRef_Destruct_132C20(void *ref);
 
-extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132C20(void *ref, void *basic, s32 a2, EnsureOptionIntArgs_132C20 *args);
+extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132C20(void *ref, void *basic, s32 oid, EnsureOptionIntArgs_132C20 *args);
 
-extern "C" void EnsureOptionInt(void *arg0, s32 arg1, s32 arg2) {
+extern "C" void EnsureOptionInt(void *object, s32 oid, s32 value) {
     EnsureOptionIntArgs_132C20 args;
     char ref[0x10];
 
     args.mode = 0x15;
-    args.value = arg2;
-    RefEnsureOption__FP5BASICiP4CRef_132C20(ref, arg0, arg1, &args);
+    args.value = value;
+    RefEnsureOption__FP5BASICiP4CRef_132C20(ref, object, oid, &args);
     CRef_Destruct_132C20(ref);
     CRef_Destruct_132C20(&args);
 }
@@ -108,13 +108,13 @@ struct EnsureOptionArg_132C78 {
 
 extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132C78(void *, char *, int, void *);
 
-void EnsureOptionFloat(char *arg0, int arg1, float fparg0) {
+void EnsureOptionFloat(char *object, int oid, float value) {
     EnsureOptionArg_132C78 option;
     char ref[0x10];
 
     option.type = 0x16;
-    option.value = fparg0;
-    RefEnsureOption__FP5BASICiP4CRef_132C78(ref, arg0, arg1, &option);
+    option.value = value;
+    RefEnsureOption__FP5BASICiP4CRef_132C78(ref, object, oid, &option);
     CRef_Destruct(ref);
     CRef_Destruct(&option);
 }
@@ -125,14 +125,14 @@ extern "C" void CRef_Destruct_132CC8(s8 *);
 
 extern "C" s8 *RefEnsureOption__FP5BASICiP4CRef_132CC8(s8 *, s32, s32, s8 *);
 
-extern "C" void EnsureOptionClq(s32 arg0, s32 arg1, s32 arg2) {
-    s8 sp[0x10] __attribute__((aligned(16)));
-    s8 sp10[0x10] __attribute__((aligned(16)));
+extern "C" void EnsureOptionClq(s32 object, s32 oid, s32 value) {
+    s8 option[0x10] __attribute__((aligned(16)));
+    s8 result[0x10] __attribute__((aligned(16)));
 
-    ConstructScriptValueQuadratic(sp, arg2);
-    RefEnsureOption__FP5BASICiP4CRef_132CC8(sp10, arg0, arg1, sp);
-    CRef_Destruct_132CC8(sp10);
-    CRef_Destruct_132CC8(sp);
+    ConstructScriptValueQuadratic(option, value);
+    RefEnsureOption__FP5BASICiP4CRef_132CC8(result, object, oid, option);
+    CRef_Destruct_132CC8(result);
+    CRef_Destruct_132CC8(option);
 }
 
 extern "C" s8 *ConstructScriptValuePair(s8 *, s32);
@@ -141,28 +141,28 @@ extern "C" void CRef_Destruct_132D28(s8 *);
 
 extern "C" s8 *RefEnsureOption__FP5BASICiP4CRef_132D28(s8 *, s32, s32, s8 *);
 
-extern "C" void EnsureOptionLm(s32 arg0, s32 arg1, s32 arg2) {
-    s8 sp_first[0x10];
-    s8 sp_second[0x10];
+extern "C" void EnsureOptionLm(s32 object, s32 oid, s32 value) {
+    s8 option[0x10];
+    s8 result[0x10];
 
-    ConstructScriptValuePair(sp_first, arg2);
-    RefEnsureOption__FP5BASICiP4CRef_132D28(sp_second, arg0, arg1, sp_first);
-    CRef_Destruct_132D28(sp_second);
-    CRef_Destruct_132D28(sp_first);
+    ConstructScriptValuePair(option, value);
+    RefEnsureOption__FP5BASICiP4CRef_132D28(result, object, oid, option);
+    CRef_Destruct_132D28(result);
+    CRef_Destruct_132D28(option);
 }
 
 struct CRef_132D88 { int tagk; int value; };
 
 extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132D88(void *, void *, int, CRef_132D88 *);
 
-void EnsureOptionInt_132d88(void *arg0, int arg1, int arg2) {
-    CRef_132D88 obj;
+void EnsureOptionInt_132d88(void *object, int oid, int value) {
+    CRef_132D88 option;
     CRef_132D88 result;
-    obj.tagk = 0x15;
-    obj.value = arg2;
-    RefEnsureOption__FP5BASICiP4CRef_132D88(&result, arg0, arg1, &obj);
+    option.tagk = 0x15;
+    option.value = value;
+    RefEnsureOption__FP5BASICiP4CRef_132D88(&result, object, oid, &option);
     CRef_Destruct(&result);
-    CRef_Destruct(&obj);
+    CRef_Destruct(&option);
 }
 
 extern "C" s8 *ConstructScriptValueVectorByValue(s8 *, s128);
@@ -171,26 +171,26 @@ extern "C" void CRef_Destruct_132DE0(s8 *);
 
 extern "C" s8 *RefEnsureOption__FP5BASICiP4CRef_132DE0(s8 *, s32, s32, s8 *);
 
-extern "C" void EnsureOptionVector(s32 arg0, s32 arg1, s128 arg2) {
-    s8 sp[0x10] __attribute__((aligned(16)));
-    s8 sp10[0x10] __attribute__((aligned(16)));
+extern "C" void EnsureOptionVector(s32 object, s32 oid, s128 value) {
+    s8 option[0x10] __attribute__((aligned(16)));
+    s8 result[0x10] __attribute__((aligned(16)));
 
-    ConstructScriptValueVectorByValue(sp, arg2);
-    RefEnsureOption__FP5BASICiP4CRef_132DE0(sp10, arg0, arg1, sp);
-    CRef_Destruct_132DE0(sp10);
-    CRef_Destruct_132DE0(sp);
+    ConstructScriptValueVectorByValue(option, value);
+    RefEnsureOption__FP5BASICiP4CRef_132DE0(result, object, oid, option);
+    CRef_Destruct_132DE0(result);
+    CRef_Destruct_132DE0(option);
 }
 
 extern "C" void *ConstructScriptValueObject(void *, int);
 
 extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132E40(void *, int, int, void *);
 
-void func_00132E40(int arg0, int arg1) {
+void func_00132E40(int object, int oid) {
     char option[0x10];
     char ref[0x10];
 
     ConstructScriptValueObject(option, 0);
-    RefEnsureOption__FP5BASICiP4CRef_132E40(ref, arg0, arg1, option);
+    RefEnsureOption__FP5BASICiP4CRef_132E40(ref, object, oid, option);
     CRef_Destruct(ref);
     CRef_Destruct(option);
 }
@@ -202,8 +202,8 @@ s32 CidGetBasic(BASIC *pbasic) {
 }
 
 extern "C" {
-s32 func_00132ED0(s32 arg0) {
-    return arg0;
+s32 func_00132ED0(s32 value) {
+    return value;
 }
 }
 
@@ -269,13 +269,13 @@ extern "C" void c133000__as__4CRefRC4CRef(s32, struct CRef *);
 
 extern "C" void CRef_Destruct_133000(struct CRef *);
 
-extern "C" void EvalScriptCall(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    char sp[0x10];
-    RefEval((struct CRef *)sp);
-    if (arg3 != 0) {
-        c133000__as__4CRefRC4CRef(arg3, (struct CRef *)sp);
+extern "C" void EvalScriptCall(s32 pobject, s32 ppair, s32 pframe, s32 prefResult) {
+    char result[0x10];
+    RefEval((struct CRef *)result);
+    if (prefResult != 0) {
+        c133000__as__4CRefRC4CRef(prefResult, (struct CRef *)result);
     }
-    CRef_Destruct_133000((struct CRef *)sp);
+    CRef_Destruct_133000((struct CRef *)result);
 }
 
 struct TCLIST { TIMEDCALL *phead; };
@@ -520,43 +520,24 @@ extern struct SLOTHEAP_133598 B_00452148;
 
 extern struct SLOTHEAP_133598 B_00452170;
 
-void StaticInitBasic(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitBasic(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8_133598, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

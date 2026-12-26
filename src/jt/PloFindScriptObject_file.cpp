@@ -248,8 +248,8 @@ extern "C" void GetScriptPose(SCRIPT *, s128, s32, s32, s32);
 
 extern "C" s128 PosLoWorld(STEPGUARD *);
 
-extern "C" void func_00171AF8(GOALSCRIPT *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    GetScriptPose(arg0->pscript, PosLoWorld((STEPGUARD *)arg0->pstep), arg1, arg2, arg3);
+extern "C" void func_00171AF8(GOALSCRIPT *script, s32 target, s32 position, s32 heading) {
+    GetScriptPose(script->pscript, PosLoWorld((STEPGUARD *)script->pstep), target, position, heading);
 }
 
 extern "C" void ClearGuardPathMode(STEP *);
@@ -269,23 +269,23 @@ extern "C" void TeleportGuardScript(GOAL *pgoal, QW target, float radTarget)
     pstep->Slot36(g_2a2dd0);
 }
 
-extern "C" void func_00171C18(GOALSCRIPT *arg0, GUARDSCRIPTPOSE *arg1) {
-    CMD *temp_v1;
-    s32 temp_a2;
+extern "C" void func_00171C18(GOALSCRIPT *script, GUARDSCRIPTPOSE *pose) {
+    CMD *command;
+    s32 modePath;
 
-    temp_a2 = ((STEPGUARD *)arg0->pstep)->modePath;
-    if (temp_a2 == -1) {
-        temp_v1 = arg0->pcmd;
-        arg1->pcmd = temp_v1;
-        arg1->field_0x4 = arg0->object;
-        if (temp_v1 != 0) {
-            if (temp_v1->op == 6) {
-                arg1->field_0x8 = ((GOALFOLLOWCURVE *)arg0->pgoalChild)->s;
+    modePath = ((STEPGUARD *)script->pstep)->modePath;
+    if (modePath == -1) {
+        command = script->pcmd;
+        pose->pcmd = command;
+        pose->field_0x4 = script->object;
+        if (command != 0) {
+            if (command->op == 6) {
+                pose->field_0x8 = ((GOALFOLLOWCURVE *)script->pgoalChild)->s;
             }
         }
-    } else if (temp_a2 >= -1) {
-        if (temp_a2 < 2) {
-            memset(arg1, 0, 0xC);
+    } else if (modePath >= -1) {
+        if (modePath < 2) {
+            memset(pose, 0, 0xC);
         }
     }
 }
@@ -295,13 +295,13 @@ void Goal_Pop(GOAL **);
 
 CMD *PcmdFindScriptLabel_171C98(SCRIPT *, s32);
 
-void JumpGuardScript(GOALSCRIPT *arg0, s32 arg1) {
-    if (arg0->pscript != 0) {
-        if (arg0->done != 0) {
-            Goal_Pop(&arg0->pgoalChild);
-            arg0->done = 0;
+void JumpGuardScript(GOALSCRIPT *script, s32 label) {
+    if (script->pscript != 0) {
+        if (script->done != 0) {
+            Goal_Pop(&script->pgoalChild);
+            script->done = 0;
         }
-        arg0->pcmd = PcmdFindScriptLabel_171C98(arg0->pscript, arg1);
+        script->pcmd = PcmdFindScriptLabel_171C98(script->pscript, label);
     }
 }
 }
@@ -312,15 +312,15 @@ extern "C" void *func_00205458(void *guard, int id);
 
 extern "C" void GoalBrain_SetCommand(void *behavior, int *message);
 
-extern "C" void func_00171CF8(void *arg0, s32 arg1) {
+extern "C" void func_00171CF8(void *guard, s32 commandArgument) {
     int message[0x1c];
     void *behavior;
 
-    behavior = func_00205458(arg0, 0x9C);
+    behavior = func_00205458(guard, 0x9C);
     if (behavior != 0) {
         memset_171CF8(message, 0, 0x70);
         message[0] = 5;
-        message[4] = arg1;
+        message[4] = commandArgument;
         GoalBrain_SetCommand(behavior, message);
     }
 }
@@ -345,18 +345,18 @@ extern "C" void func_00171D58(void *self, LO *plo) {
 
 extern "C" GOALBRAIN *func_00205458_171DA8(s32, s32);
 
-extern "C" s32 func_00171DA8(s32 arg0, void *arg1) {
-    s32 var_a1;
-    GOALBRAIN *temp_v0;
+extern "C" s32 func_00171DA8(s32 guard, void *commandArgument) {
+    s32 isMatch;
+    GOALBRAIN *brain;
 
-    temp_v0 = func_00205458_171DA8(arg0, 0x9C);
-    var_a1 = 0;
-    if (temp_v0 != 0) {
-        if (temp_v0->cmd.type == 5) {
-            var_a1 = temp_v0->cmd.args.arg == arg1;
+    brain = func_00205458_171DA8(guard, 0x9C);
+    isMatch = 0;
+    if (brain != 0) {
+        if (brain->cmd.type == 5) {
+            isMatch = brain->cmd.args.arg == commandArgument;
         }
     }
-    return var_a1;
+    return isMatch;
 }
 
 extern "C" {
@@ -386,43 +386,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitGuardPools_171e00(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitGuardPools_171e00(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

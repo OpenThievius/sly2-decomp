@@ -177,10 +177,10 @@ s32 PloNew(s32, s32, s32, s32);     /* extern */
 
 extern s32 B_003DD490;
 
-s32 func_001F7B98(s32 arg0) {
-    s32 plo = PloFindSwObject_thunk(&B_003DD490, 2, 0x187, arg0);
+s32 func_001F7B98(s32 pso) {
+    s32 plo = PloFindSwObject_thunk(&B_003DD490, 2, 0x187, pso);
     if (plo == 0) {
-        plo = PloNew(0x12, arg0, 0x187, -1);
+        plo = PloNew(0x12, pso, 0x187, -1);
     }
     return plo;
 }
@@ -407,10 +407,10 @@ s32 PalertFind_1F8278();                                   /* extern */
 
 s32 __builtin_new(s32);                         /* extern */
 
-s32 PalertEnsure(s32 arg0) {
+s32 PalertEnsure(s32 palo) {
     s32 palert = PalertFind_1F8278();
     if (palert == 0) {
-        palert = InitAlert(__builtin_new(0xAC), arg0);
+        palert = InitAlert(__builtin_new(0xAC), palo);
     }
     return palert;
 }
@@ -420,7 +420,7 @@ struct Bytes8 { u8 bytes[8]; };
 
 extern "C" ALERT *PalertEnsure_1F82B8();
 
-extern "C" void func_001F82B8(s32 arg0, s32 value, Bytes8 *bytes) {
+extern "C" void func_001F82B8(s32 object, s32 value, Bytes8 *bytes) {
     ALERT *alert;
     alert = PalertEnsure_1F82B8();
     alert->field_0x10 = value;
@@ -655,10 +655,10 @@ extern "C" float func_001F87A0(XFREF *self)
 
 extern "C" void WakeXf(SO *, XF *);
 
-extern "C" void func_001F87C8(XFREF *arg0, float arg1) {
-    s16 scaled = (s16)(arg1 * 1000.0f);
-    arg0->xf->limitLo = scaled;
-    WakeXf(arg0->alo, arg0->xf);
+extern "C" void func_001F87C8(XFREF *ref, float limit) {
+    s16 scaled = (s16)(limit * 1000.0f);
+    ref->xf->limitLo = scaled;
+    WakeXf(ref->alo, ref->xf);
 }
 
 extern "C" float func_001F8808(XFREF *self)
@@ -668,10 +668,10 @@ extern "C" float func_001F8808(XFREF *self)
 
 extern "C" void WakeXf_1F8830(SO *, XF *, f32);
 
-extern "C" void func_001F8830(XFREF *arg0, f32 fparg0) {
-    XF *target = arg0->xf;
-    target->limitHi = (s16)(fparg0 * 1000.0f);
-    WakeXf_1F8830(arg0->alo, arg0->xf, fparg0 * 1000.0f);
+extern "C" void func_001F8830(XFREF *ref, f32 limit) {
+    XF *target = ref->xf;
+    target->limitHi = (s16)(limit * 1000.0f);
+    WakeXf_1F8830(ref->alo, ref->xf, limit * 1000.0f);
 }
 
 extern "C" float func_001F8870(XFREF *self)
@@ -679,21 +679,21 @@ extern "C" float func_001F8870(XFREF *self)
     return (float)self->xf->limitLo * 0.001f;
 }
 
-extern "C" void WakeXf_1F8898(SO *a0, XF *a1, float a2);
+extern "C" void WakeXf_1F8898(SO *alo, XF *xf, float limit);
 
-void func_001F8898(XFREF *arg0, float arg1)
+void func_001F8898(XFREF *ref, float limit)
 {
-    float scaled = arg1 * 1000.0f;
+    float scaled = limit * 1000.0f;
 
-    arg0->xf->limitLo = (short)(int)scaled;
-    WakeXf_1F8898(arg0->alo, arg0->xf, scaled);
+    ref->xf->limitLo = (short)(int)scaled;
+    WakeXf_1F8898(ref->alo, ref->xf, scaled);
 }
 
 extern "C" {
 void WakeXf_1F88D8(SO *, XF *);
 
-XF *func_001F88D8(XFREF *object, s32 arg1) {
-    if (arg1 == 1) {
+XF *func_001F88D8(XFREF *object, s32 fWake) {
+    if (fWake == 1) {
         WakeXf_1F88D8(object->alo, object->xf);
     }
     return object->xf;
@@ -758,9 +758,9 @@ extern "C" QW ConvertXfPos__Fiii(int, XF *, QW);
 
 extern "C" void func_001F89E0__FPviii(XFREF *, int, int, QW);
 
-extern "C" void func_001F8A78__FPvii(XFREF *arg0, int arg1, int arg2, QW arg3) {
-    QW result = ConvertXfPos__Fiii(0, arg0->xf->pxfParent, arg3);
-    func_001F89E0__FPviii(arg0, arg1, arg2, result);
+extern "C" void func_001F8A78__FPvii(XFREF *ref, int xfk, int priority, QW position) {
+    QW result = ConvertXfPos__Fiii(0, ref->xf->pxfParent, position);
+    func_001F89E0__FPviii(ref, xfk, priority, result);
 }
 
 extern "C" ROWS3 ConvertXfMat(int, XF *);
@@ -769,13 +769,13 @@ extern "C" QW DecomposeRotateMatrixEuler(ROWS3 *);
 
 extern "C" void func_001F89E0_1F8AD8(XFREF *, int, int, QW);
 
-extern "C" void func_001F8AD8(XFREF *obj, int a, int b)
+extern "C" void func_001F8AD8(XFREF *ref, int xfk, int priority)
 {
     ROWS3 copy;
-    ROWS3 matrix = ConvertXfMat(0, obj->xf->pxfParent);
+    ROWS3 matrix = ConvertXfMat(0, ref->xf->pxfParent);
     copy = matrix;
     QW euler = DecomposeRotateMatrixEuler(&copy);
-    func_001F89E0_1F8AD8(obj, a, b, euler);
+    func_001F89E0_1F8AD8(ref, xfk, priority, euler);
 }
 
 extern "C" ACT *func_001F8910_1F8B58(XFREF *, int, int, int);
@@ -810,20 +810,20 @@ struct Object1F8BF0Inner1 {
     Object1F8BF0Inner2 *field_0x60;
 };
 
-extern "C" void func_001F8BF0(XFREF *object, s32 arg1, s128 arg2, f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3) {
+extern "C" void func_001F8BF0(XFREF *object, s32 value, s128 vector, f32 first, f32 second, f32 third, f32 degrees) {
     XF *inner;
     Object1F8BF0Inner2 *target;
 
     inner = object->xf;
     if (inner->kind == 0x10) {
-        f32 angle = fparg3 * 0.017453294f;
+        f32 angle = degrees * 0.017453294f;
         target = ((Object1F8BF0Inner1 *)inner->pxfSource)->field_0x60;
-        target->field_0x8 = arg1;
-        target->field_0xC = fparg0;
-        target->field_0x10 = fparg1;
-        target->field_0x14 = fparg2;
+        target->field_0x8 = value;
+        target->field_0xC = first;
+        target->field_0x10 = second;
+        target->field_0x14 = third;
         target->angle = angle;
-        target->field_0x20 = arg2;
+        target->field_0x20 = vector;
     }
 }
 

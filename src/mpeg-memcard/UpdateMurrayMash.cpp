@@ -12,33 +12,33 @@ extern "C" int GetSmaGoal(void *);
 extern "C" int FButtonPressedWithin(JOY *, int, float);
 extern "C" void SetSmaGoal__FP3SMA3OID(void *, int);
 
-void UpdateMurrayMash(MURRAY *arg0)
+void UpdateMurrayMash(MURRAY *pmurray)
 {
-    float temp_f2;
-    SMA *temp_a0_2;
-    int var_s1;
+    float tMashLeft;
+    SMA *psmaPartner;
+    int oidGoal;
 
-    if (PpoSwFocusBase(B_003DD490) == arg0 && FSwHandsOff(B_003DD490) == 0) {
-        var_s1 = GetSmaCur(arg0->field_0x1034);
-        if (var_s1 == GetSmaGoal(arg0->field_0x1034) && var_s1 < 0x1D0 && var_s1 >= 0x1CB) {
-            arg0->tMashLeft -= g_2dded0.dt;
-            if (FButtonPressedWithin(arg0->pjoy, 0xF0, 0.0f) != 0) {
-                arg0->cMashLeft -= 1;
-                arg0->field_0x1528 = arg0->tMashLeft;
+    if (PpoSwFocusBase(B_003DD490) == pmurray && FSwHandsOff(B_003DD490) == 0) {
+        oidGoal = GetSmaCur(pmurray->field_0x1034);
+        if (oidGoal == GetSmaGoal(pmurray->field_0x1034) && oidGoal < 0x1D0 && oidGoal >= 0x1CB) {
+            pmurray->tMashLeft -= g_2dded0.dt;
+            if (FButtonPressedWithin(pmurray->pjoy, 0xF0, 0.0f) != 0) {
+                pmurray->cMashLeft -= 1;
+                pmurray->field_0x1528 = pmurray->tMashLeft;
             }
-            temp_f2 = arg0->tMashLeft;
-            if (temp_f2 <= 0.0f) {
-                if (arg0->cMashLeft <= 0)
-                    var_s1 = D_002C0908[arg0->iMashLevel][var_s1 - 0x1CB];
+            tMashLeft = pmurray->tMashLeft;
+            if (tMashLeft <= 0.0f) {
+                if (pmurray->cMashLeft <= 0)
+                    oidGoal = D_002C0908[pmurray->iMashLevel][oidGoal - 0x1CB];
                 else
-                    var_s1 = D_002C0948[arg0->iMashLevel][var_s1 - 0x1CB];
-            } else if (RO_002C0900 < arg0->field_0x1528 - temp_f2) {
-                var_s1 = 0x1CA;
+                    oidGoal = D_002C0948[pmurray->iMashLevel][oidGoal - 0x1CB];
+            } else if (RO_002C0900 < pmurray->field_0x1528 - tMashLeft) {
+                oidGoal = 0x1CA;
             }
-            temp_a0_2 = arg0->psmaPartner;
-            if (temp_a0_2 != 0)
-                SetSmaGoal__FP3SMA3OID(temp_a0_2, var_s1);
-            SetSmaGoal__FP3SMA3OID(arg0->field_0x1034, var_s1);
+            psmaPartner = pmurray->psmaPartner;
+            if (psmaPartner != 0)
+                SetSmaGoal__FP3SMA3OID(psmaPartner, oidGoal);
+            SetSmaGoal__FP3SMA3OID(pmurray->field_0x1034, oidGoal);
         }
     }
 }

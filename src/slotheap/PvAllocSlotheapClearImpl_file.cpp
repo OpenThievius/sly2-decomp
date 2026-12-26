@@ -23,9 +23,9 @@ extern "C" void *PvAllocSlotheapClearImpl__FP8SLOTHEAP(ALLOCATOR *heap, int size
 
 extern "C" void CopyAb__FPvT0Ui(void *, int, int);
 
-extern "C" void *PvAllocCopyImpl(ALLOCATOR *arg0, int arg1, int arg2, int arg3) {
-    void *result = arg0->PvAlloc(arg1, arg3);
-    CopyAb__FPvT0Ui(result, arg2, arg1);
+extern "C" void *PvAllocCopyImpl(ALLOCATOR *allocator, int size, int source, int tag) {
+    void *result = allocator->PvAlloc(size, tag);
+    CopyAb__FPvT0Ui(result, source, size);
     return result;
 }
 
@@ -33,8 +33,8 @@ extern "C" void *PvAllocCopyImpl_1169D8(void *, s32, const char *, s32);
 
 extern "C" u32 strlen(const char *);
 
-extern "C" char *PchzAllocCopyImpl(void *arg0, const char *arg1, s32 arg2) {
-    return (char *)PvAllocCopyImpl_1169D8(arg0, strlen(arg1) + 1, arg1, arg2);
+extern "C" char *PchzAllocCopyImpl(void *allocator, const char *source, s32 tag) {
+    return (char *)PvAllocCopyImpl_1169D8(allocator, strlen(source) + 1, source, tag);
 }
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
@@ -140,45 +140,26 @@ extern char D_002CA578;
 
 extern StaticMemoryGlobals g_2dd590;
 
-void StaticInitMemory(s32 arg0, s32 arg1) {
-    s32 count0;
-    s32 count1;
-    s32 count2;
-    s32 count3;
-    s32 count4;
-    s32 count5;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
+void StaticInitMemory(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
         g_2dd590.field_0x0 = &D_002CA578;
-        count0 = B_002DD2E0 + 1;
         g_2dd590.field_0x4 = -1;
-        B_002DD2E0 = count0;
-        if (count0 == 1) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        count1 = B_002DD2E4 + 1;
-        B_002DD2E4 = count1;
-        if (count1 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        count2 = B_002DD2E8 + 1;
-        B_002DD2E8 = count2;
-        if (count2 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        count3 = B_002DD2EC + 1;
-        B_002DD2EC = count3;
-        if (count3 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        count4 = B_002DD2F0 + 1;
-        B_002DD2F0 = count4;
-        if (count4 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        count5 = B_002DD2F4 + 1;
-        B_002DD2F4 = count5;
-        if (count5 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

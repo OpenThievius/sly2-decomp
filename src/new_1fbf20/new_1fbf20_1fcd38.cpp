@@ -85,15 +85,15 @@ void InitSndSystem()
     B_003DD040.prev = t;
 }
 
-extern "C" void func_001FCF70(int arg0, s64 arg1) {
-    SNDSYSTEM *psnd = (SNDSYSTEM *)arg1;
-    *(int *)&psnd->progress = arg0;
+extern "C" void func_001FCF70(int progressBits, s64 userData) {
+    SNDSYSTEM *psnd = (SNDSYSTEM *)userData;
+    *(int *)&psnd->progress = progressBits;
     psnd->started = 0;
 }
 
-extern "C" void func_001FCF88(int arg0, s64 arg1) {
-    SNDSYSTEM *psnd = (SNDSYSTEM *)arg1;
-    psnd->field_0xA4 = arg0;
+extern "C" void func_001FCF88(int value, s64 userData) {
+    SNDSYSTEM *psnd = (SNDSYSTEM *)userData;
+    psnd->field_0xA4 = value;
     psnd->field_0xA0 = 0;
 }
 
@@ -894,20 +894,20 @@ void StopStream(SNDSYSTEM *stream)
     memset(stream->aplo, 0, 0x18);
 }
 
-extern "C" int FStreamPlaying(SNDSYSTEM *psnd, int arg1)
+extern "C" int FStreamPlaying(SNDSYSTEM *psnd, int id)
 {
-    STREAMAMB *temp_v0;
-    SNDENT *temp_v1;
-    int var_a0;
+    STREAMAMB *pamb;
+    SNDENT *psndent;
+    int fPlaying;
 
-    temp_v0 = psnd->pambStream;
-    if (temp_v0 != 0) {
-        temp_v1 = (SNDENT *)temp_v0->pstreamRecord;
-        var_a0 = 0;
-        if (arg1 == -1 || temp_v1->id == arg1) {
-            var_a0 = 1;
+    pamb = psnd->pambStream;
+    if (pamb != 0) {
+        psndent = (SNDENT *)pamb->pstreamRecord;
+        fPlaying = 0;
+        if (id == -1 || psndent->id == id) {
+            fPlaying = 1;
         }
-        return var_a0;
+        return fPlaying;
     }
     return 0;
 }
@@ -1109,7 +1109,7 @@ extern "C" s32 func_001FE990_1FF108(SNDSYSTEM *);
 
 extern "C" SNDSYSTEM B_003DD040_1FF108;
 
-extern "C" void func_001FF108(f32 volume, s32 arg1, s32 arg2, s32 pan) {
+extern "C" void func_001FF108(f32 volume, s32 unused0, s32 unused1, s32 pan) {
     s32 slot = func_001FE990_1FF108(&B_003DD040_1FF108);
     s32 owner = B_003DD040_1FF108.field_0x228;
     SetAmbSlotVolume_1FF108(owner, slot, volume);
@@ -1146,9 +1146,9 @@ struct SND_1FF188 : Basic_1FF188 {
 
 extern SND_1FF188 B_003DD040_1FF188;
 
-extern "C" void StaticInitDestroySndbank(int arg0, int arg1) {
-    if (arg1 == 0xFFFF) {
-        if (arg0 != 0) {
+extern "C" void StaticInitDestroySndbank(int initialize, int priority) {
+    if (priority == 0xFFFF) {
+        if (initialize != 0) {
             func_001FCD38_1FF188(&B_003DD040_1FF188);
             if (++B_002DD2E0 == 1) CreateSlotheapSwAlign(B_004520A8, PAIR_SIZE, 0x2000, 0x10);
             if (++B_002DD2E4 == 1) CreateSlotheapSwAlign(B_004520D0, VARB_SIZE, 0x800, 0x10);

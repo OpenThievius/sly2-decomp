@@ -270,8 +270,8 @@ extern s32 B_003E1218;
 #define B_003E1218 (*(s32 *)&(*(SW *)&B_003DD490).dlAsega)
 #endif
 
-s32 FAsegaGone(ASEGA *arg0) {
-    return FFindDlEntry(&B_003E1218, arg0) == 0;
+s32 FAsegaGone(ASEGA *asega) {
+    return FFindDlEntry(&B_003E1218, asega) == 0;
 }
 }
 
@@ -283,28 +283,28 @@ extern "C" void SetHandsOff(void *, s32);
 
 extern "C" s32 B_003DD490_131990;
 
-extern "C" void SetAsegaHandsOff(ASEGA *arg0, s32 arg1) {
-    if ((FAsegaGone_131990(arg0) == 0) && (arg1 != arg0->handsOff)) {
-        if (arg1 != 0) {
+extern "C" void SetAsegaHandsOff(ASEGA *asega, s32 handsOff) {
+    if ((FAsegaGone_131990(asega) == 0) && (handsOff != asega->handsOff)) {
+        if (handsOff != 0) {
             SetHandsOff(&B_003DD490_131990, 3);
         } else {
             ClearHandsOff(&B_003DD490_131990, 3);
         }
-        arg0->handsOff = arg1;
+        asega->handsOff = handsOff;
     }
 }
 
 extern "C" {
-void SetAsegaSpeed(ASEGA *arg0, f32 fparg0) {
-    arg0->svt = fparg0;
-    arg0->svtLocal = (f32) (fparg0 * arg0->svtMaster * arg0->factor);
+void SetAsegaSpeed(ASEGA *asega, f32 speed) {
+    asega->svt = speed;
+    asega->svtLocal = (f32) (speed * asega->svtMaster * asega->factor);
 }
 }
 
 extern "C" {
-void SetAsegaMasterSpeed(ASEGA *arg0, f32 fparg0) {
-    arg0->svtMaster = fparg0;
-    arg0->svtLocal = (f32) (arg0->svt * fparg0 * arg0->factor);
+void SetAsegaMasterSpeed(ASEGA *asega, f32 masterSpeed) {
+    asega->svtMaster = masterSpeed;
+    asega->svtLocal = (f32) (asega->svt * masterSpeed * asega->factor);
 }
 }
 
@@ -321,22 +321,22 @@ extern "C" s32 FActDrivesXf(ACT *);
 
 extern "C" void SetXfKind(ALO *, XF *, s32);
 
-extern "C" void func_00131A90(ASEGA *arg0, f32 fparg0) {
-    XF *temp_a1;
-    ACTASEG *var_s0;
+extern "C" void func_00131A90(ASEGA *asega, f32 tArrive) {
+    XF *xf;
+    ACTASEG *actaseg;
 
-    var_s0 = arg0->pactFirst;
-    if (var_s0 != 0) {
+    actaseg = asega->pactFirst;
+    if (actaseg != 0) {
         do {
-            if (FActDrivesXf(&var_s0->act) != 0) {
-                temp_a1 = var_s0->act.pxf;
-                if (temp_a1->kind == 7) {
-                    SetXfKind(var_s0->act.palo, temp_a1, 9);
-                    var_s0->act.pxf->tArrive = fparg0;
+            if (FActDrivesXf(&actaseg->act) != 0) {
+                xf = actaseg->act.pxf;
+                if (xf->kind == 7) {
+                    SetXfKind(actaseg->act.palo, xf, 9);
+                    actaseg->act.pxf->tArrive = tArrive;
                 }
             }
-            var_s0 = var_s0->pactNext;
-        } while (var_s0 != 0);
+            actaseg = actaseg->pactNext;
+        } while (actaseg != 0);
     }
 }
 
@@ -385,26 +385,26 @@ struct ACTSEGTARGET {
 extern "C" {
 void ActivateAct(ACTASEG *, ACTASEG *);
 
-void ActivateActseg(ACTASEG *arg0) {
-    ASEGANIM *temp_a0;
+void ActivateActseg(ACTASEG *actaseg) {
+    ASEGANIM *panimAlt;
 
-    temp_a0 = arg0->panimAlt;
-    if (temp_a0 != 0) {
-        ((ACTSEGTARGET *)arg0->act.pxf->pxfSource)->panimAlt = temp_a0;
-        ((ACTSEGTARGET *)arg0->act.pxf->pxfSource)->ptLocal = &arg0->pasega->tLocal;
+    panimAlt = actaseg->panimAlt;
+    if (panimAlt != 0) {
+        ((ACTSEGTARGET *)actaseg->act.pxf->pxfSource)->panimAlt = panimAlt;
+        ((ACTSEGTARGET *)actaseg->act.pxf->pxfSource)->ptLocal = &actaseg->pasega->tLocal;
         return;
     }
-    ActivateAct(arg0, arg0);
+    ActivateAct(actaseg, actaseg);
 }
 }
 
 extern "C" {
 void func_0012CED8();
 
-void DeactivateActseg(ACTASEG *arg0) {
-    if (arg0->panimAlt != 0) {
-        ((ACTSEGTARGET *)arg0->act.pxf->pxfSource)->panimAlt = 0;
-        ((ACTSEGTARGET *)arg0->act.pxf->pxfSource)->ptLocal = 0;
+void DeactivateActseg(ACTASEG *actaseg) {
+    if (actaseg->panimAlt != 0) {
+        ((ACTSEGTARGET *)actaseg->act.pxf->pxfSource)->panimAlt = 0;
+        ((ACTSEGTARGET *)actaseg->act.pxf->pxfSource)->ptLocal = 0;
         return;
     }
     func_0012CED8();
@@ -483,43 +483,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void asega__static_initialization_and_destruction_0(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void asega__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

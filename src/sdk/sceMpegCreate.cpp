@@ -95,22 +95,22 @@ typedef struct {
 } MPWORK;
 
 s32 sceMpegCreate(MPEG *mpeg, s8 *workArea, s32 workSize) {
-    s32 temp_a2;
-    s32 temp_a2_3;
-    s32 temp_s1;
-    s32 temp_s2;
-    s32 temp_v0;
+    s32 alignedSize;
+    s32 misalignment;
+    s32 areaAddress;
+    s32 workAddress;
+    s32 allocation;
     memset(workArea, 0, workSize);
-    temp_s2 = ((u32) ((sptr)workArea + 3) >> 2) * 4;
-    temp_a2 = workSize - (temp_s2 - (sptr)workArea);
-    if (temp_a2 < 0x19A0) {
-        func_0024FA38(temp_s2, (const char *)("The size of work area is too small"), temp_a2);
+    workAddress = ((u32) ((sptr)workArea + 3) >> 2) * 4;
+    alignedSize = workSize - (workAddress - (sptr)workArea);
+    if (alignedSize < 0x19A0) {
+        func_0024FA38(workAddress, (const char *)("The size of work area is too small"), alignedSize);
         return 0;
     }
-    temp_s1 = temp_s2 + 0x118;
-    MPWORK *work = (MPWORK *)temp_s2;
-    mpeg->field40 = temp_s2;
-    func_0024B8F8(temp_s1, temp_s2 + 0x19A0, temp_a2 - 0x19A0);
+    areaAddress = workAddress + 0x118;
+    MPWORK *work = (MPWORK *)workAddress;
+    mpeg->field40 = workAddress;
+    func_0024B8F8(areaAddress, workAddress + 0x19A0, alignedSize - 0x19A0);
     mpeg->field0 = 0;
     mpeg->field4 = 0;
     mpeg->field8 = 0;
@@ -143,7 +143,7 @@ s32 sceMpegCreate(MPEG *mpeg, s8 *workArea, s32 workSize) {
     work->field100 = -1;
     work->field24 = &func_0024B9A0;
     work->field30 = &func_0024B9C8;
-    temp_v0 = func_0024B930(temp_s2, temp_s1, 0x800, 8);
+    allocation = func_0024B930(workAddress, areaAddress, 0x800, 8);
     work->field64 = 0;
     work->field10C = 0;
     work->field110 = 0;
@@ -158,32 +158,32 @@ s32 sceMpegCreate(MPEG *mpeg, s8 *workArea, s32 workSize) {
     work->fieldAC = -1;
     work->fieldB0 = -1;
     work->field868 = (s8 *)mpeg;
-    work->field60 = temp_v0;
+    work->field60 = allocation;
     work->fieldC4 = 1;
-    func_0024A908(temp_s2);
+    func_0024A908(workAddress);
     func_0024B590((s8 *)mpeg);
     func_0024B7A8((s8 *)mpeg);
-    work->field1C8 = (temp_s2 + 0x1F8);
-    work->field1CC = (temp_s2 + 0x260);
-    work->field1D4 = (temp_s2 + 0x2C8);
-    work->field1D8 = (temp_s2 + 0x330);
-    work->field1DC = (temp_s2 + 0x398);
-    work->field1E4 = (temp_s2 + 0x400);
-    work->field1E8 = (temp_s2 + 0x468);
-    work->field1EC = (temp_s2 + 0x4D0);
-    work->field1F4 = (temp_s2 + 0x538);
-    func_0024B910(temp_s1);
+    work->field1C8 = (workAddress + 0x1F8);
+    work->field1CC = (workAddress + 0x260);
+    work->field1D4 = (workAddress + 0x2C8);
+    work->field1D8 = (workAddress + 0x330);
+    work->field1DC = (workAddress + 0x398);
+    work->field1E4 = (workAddress + 0x400);
+    work->field1E8 = (workAddress + 0x468);
+    work->field1EC = (workAddress + 0x4D0);
+    work->field1F4 = (workAddress + 0x538);
+    func_0024B910(areaAddress);
     work->field860 = -1;
-    temp_a2_3 = temp_s2 & 0x3C;
+    misalignment = workAddress & 0x3C;
     work->field85C = 0;
     work->field864 = 0;
-    if (temp_a2_3 != 0) {
-        func_0024FA90(temp_s2, (const char *)("internal alignment error. _bstag:%d"), temp_a2_3);
+    if (misalignment != 0) {
+        func_0024FA90(workAddress, (const char *)("internal alignment error. _bstag:%d"), misalignment);
         return 0;
     }
-    temp_a2_3 = (temp_s2 + 0x40) & 0x3C;
-    if (temp_a2_3 != 0) {
-        func_0024FA90(temp_s2, (const char *)("internal alignment error. _idct:%d"), temp_a2_3);
+    misalignment = (workAddress + 0x40) & 0x3C;
+    if (misalignment != 0) {
+        func_0024FA90(workAddress, (const char *)("internal alignment error. _idct:%d"), misalignment);
         return 0;
     }
     return 1;

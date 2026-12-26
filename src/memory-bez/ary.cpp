@@ -75,14 +75,14 @@ void CAry_Reserve(CAry *ary, int needed)
 
 extern "C" int memcpy(void *, int, int);
 
-void func_00116E30(CAry *ary, int arg1, int arg2)
+void func_00116E30(CAry *ary, int items, int itemCount)
 {
-    int temp_v0;
+    int elementSize;
 
-    CAry_Reserve(ary, ary->count + arg2);
-    temp_v0 = ary->elemSize;
-    memcpy((char *)ary->data + (temp_v0 * ary->count), arg1, temp_v0 * arg2);
-    ary->count += arg2;
+    CAry_Reserve(ary, ary->count + itemCount);
+    elementSize = ary->elemSize;
+    memcpy((char *)ary->data + (elementSize * ary->count), items, elementSize * itemCount);
+    ary->count += itemCount;
 }
 
 INCLUDE_ASM(0x116EA8); // func_00116EA8: epilogue fragments, nonmatching/ at score 11
@@ -102,44 +102,25 @@ extern int B_00452148;
 extern int B_00452170;
 
 // __static_initialization_and_destruction_0 of the file
-void func_00116ED8(int arg0, int arg1)
+void func_00116ED8(int initialize, int priority)
 {
-    int temp_v0;
-    int temp_v0_2;
-    int temp_v0_3;
-    int temp_v0_4;
-    int temp_v0_5;
-    int temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

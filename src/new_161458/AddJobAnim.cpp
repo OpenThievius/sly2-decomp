@@ -20,20 +20,20 @@ struct ANIMLIST_162728 {
     /* 0x98 */ struct JobAnimEntry_162728 *aanim;
 };
 
-extern "C" void AddJobAnim(ANIMLIST_162728 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+extern "C" void AddJobAnim(ANIMLIST_162728 *list, s32 word0, s32 word1, s32 word2, s32 word3, s32 word5) {
     s32 count;
     struct JobAnimEntry_162728 *entry;
 
-    if (arg0->fBusy == 0) {
-        count = arg0->canim;
+    if (list->fBusy == 0) {
+        count = list->canim;
         if (count < 0x20) {
-            arg0->canim = count + 1;
-            entry = &arg0->aanim[count];
-            entry->word5 = arg5;
-            entry->word0 = arg1;
-            entry->word1 = arg2;
-            entry->word2 = arg3;
-            entry->word3 = arg4;
+            list->canim = count + 1;
+            entry = &list->aanim[count];
+            entry->word5 = word5;
+            entry->word0 = word0;
+            entry->word1 = word1;
+            entry->word2 = word2;
+            entry->word3 = word3;
             entry->word4 = 0;
         }
     }

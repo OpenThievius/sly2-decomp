@@ -24,30 +24,30 @@ extern SW B_003DD490;
 extern char D_002C1F00[];
 extern char D_002C1F10[];
 extern void *g_2dea4c;
-void DrawPassSetupCamera(VIFS *arg0, int arg1, int arg2) {
+void DrawPassSetupCamera(VIFS *pvifs, int forwardedFirst, int forwardedSecond) {
     V4_157CF0 params[2];
     QW mat[8];
     if (B_003DD490.field_0x3E38 != 0) {
         if (g_2dea4c == (void *)B_002DEA50) {
-            AddDmaCallTag(arg0, B_002DF940);
+            AddDmaCallTag(pvifs, B_002DF940);
         } else {
-            AddDmaCallTag(arg0, B_002DFA80);
+            AddDmaCallTag(pvifs, B_002DFA80);
         }
     } else {
-        AddDmaCallTag(arg0, B_002DF800);
+        AddDmaCallTag(pvifs, B_002DF800);
     }
-    arg0->field_0x20 = 1;
-    AddDmaCnt__4DMAS(arg0);
-    WriteVifFlush(arg0);
-    AddVifDirect__4VIFSiP2QWi(arg0, 0x25, B_002DF010, 0);
-    AddVifBaseOffset__4VIFSii(arg0, 0, 0);
+    pvifs->field_0x20 = 1;
+    AddDmaCnt__4DMAS(pvifs);
+    WriteVifFlush(pvifs);
+    AddVifDirect__4VIFSiP2QWi(pvifs, 0x25, B_002DF010, 0);
+    AddVifBaseOffset__4VIFSii(pvifs, 0, 0);
     params[0].v = *(V3_157CF0 *)D_002C1F00;
     float ratio = (B_002DDF40.sNearClip + B_002DDF40.sFarClip) / (B_002DDF40.sNearClip - B_002DDF40.sFarClip);
     float scale = B_002DDF40.sNearClip * (1.0f - ratio);
     params[0].w = 1.0f / scale;
     params[1].v = *(V3_157CF0 *)D_002C1F10;
     params[1].w = -ratio / scale;
-    AddVifUnpack__4VIFS3UPKiPvi(arg0, 0xC, 2, params, 0);
+    AddVifUnpack__4VIFS3UPKiPvi(pvifs, 0xC, 2, params, 0);
     if (B_003DD490.field_0x3E38 != 0) {
         if (g_2dea4c == (void *)B_002DEA50) {
             bevy_camera_cm_14f768(&B_002DDF40, 1, 0, mat, mat + 4);
@@ -66,11 +66,11 @@ void DrawPassSetupCamera(VIFS *arg0, int arg1, int arg2) {
         mat[6] = view[2];
         mat[7] = view[3];
     }
-    AddVifUnpack__4VIFS3UPKiPvi(arg0, 0xC, 4, mat, 2);
-    AddVifUnpack__4VIFS3UPKiPvi(arg0, 0xC, 4, mat + 4, 6);
-    AddVifUnpack__4VIFS3UPKiPvi(arg0, 0xC, 1, ((QW *)&B_003DD490.vifParams), 0xA);
-    AddVifBaseOffset__4VIFSii(arg0, 0x32, 0x1E7);
-    EndDmaCnt__4DMAS(arg0);
-    func_0016E1A8(arg0, arg1, arg2);
+    AddVifUnpack__4VIFS3UPKiPvi(pvifs, 0xC, 4, mat, 2);
+    AddVifUnpack__4VIFS3UPKiPvi(pvifs, 0xC, 4, mat + 4, 6);
+    AddVifUnpack__4VIFS3UPKiPvi(pvifs, 0xC, 1, ((QW *)&B_003DD490.vifParams), 0xA);
+    AddVifBaseOffset__4VIFSii(pvifs, 0x32, 0x1E7);
+    EndDmaCnt__4DMAS(pvifs);
+    func_0016E1A8(pvifs, forwardedFirst, forwardedSecond);
 }
 }

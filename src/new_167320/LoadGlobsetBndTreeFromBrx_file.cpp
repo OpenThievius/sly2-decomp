@@ -339,11 +339,11 @@ s32 WriteVifFlushA_1681B0(void *);                   /* extern */
 
 s32 EndDmaCnt__4DMAS_1681B0(void *);                      /* extern */
 
-void func_001681B0(void *arg0) {
-    AddDmaCnt__4DMAS_1681B0(arg0);
-    WriteVifFlushA_1681B0(arg0);
-    AddVifBaseOffset__4VIFSii_1681B0(arg0, 0x32, 0x1E7);
-    EndDmaCnt__4DMAS_1681B0(arg0);
+void func_001681B0(void *vifs) {
+    AddDmaCnt__4DMAS_1681B0(vifs);
+    WriteVifFlushA_1681B0(vifs);
+    AddVifBaseOffset__4VIFSii_1681B0(vifs, 0x32, 0x1E7);
+    EndDmaCnt__4DMAS_1681B0(vifs);
 }
 }
 
@@ -384,15 +384,15 @@ static inline void CopyAw(u32 *pwDst, const u32 *pwSrc, int cw)
         } while (iw != 0);
     }
     for (iw = 0; iw < cwBulk; iw += 4) {
-        u32 w0 = pwSrc[0];
-        u32 w1 = pwSrc[1];
-        u32 w2 = pwSrc[2];
-        u32 w3 = pwSrc[3];
+        u32 word0 = pwSrc[0];
+        u32 word1 = pwSrc[1];
+        u32 word2 = pwSrc[2];
+        u32 word3 = pwSrc[3];
         pwSrc += 4;
-        pwDst[0] = w0;
-        pwDst[1] = w1;
-        pwDst[2] = w2;
-        pwDst[3] = w3;
+        pwDst[0] = word0;
+        pwDst[1] = word1;
+        pwDst[2] = word2;
+        pwDst[3] = word3;
         pwDst += 4;
     }
 }
@@ -971,10 +971,10 @@ struct A18 { int w[6]; };
 
 extern "C" void func_00169AC8_1699E8(void *, GLOBREC *, GLOBINFO *, A18 *, GLOBREC *, GLOBINFO *, A18 *, int, int, int, BufferedStream *);
 
-extern "C" void func_001699E8(void *arg0, GLOBREC *arg1, GLOBINFO *arg2, A18 *arg3, int arg4, int arg5, int arg6, int arg7, BufferedStream *arg_sp0) {
+extern "C" void func_001699E8(void *pctx, GLOBREC *pglob, GLOBINFO *pglobi, A18 *pextra, int cextra, int cstrip, int acstrip, int aastrip, BufferedStream *pbis) {
     int i;
-    for (i = 0; i < arg4; i++) {
-        func_00169AC8_1699E8(arg0, arg1, arg2, arg3, arg1 + i + 1, arg2 + i + 1, arg3 ? arg3 + i + 1 : 0, arg5, arg6, arg7, arg_sp0);
+    for (i = 0; i < cextra; i++) {
+        func_00169AC8_1699E8(pctx, pglob, pglobi, pextra, pglob + i + 1, pglobi + i + 1, pextra ? pextra + i + 1 : 0, cstrip, acstrip, aastrip, pbis);
     }
 }
 
@@ -2279,20 +2279,20 @@ static inline void *PvAllocSwClear(ALLOCREQ *preq, int cb)
 
 struct GLOB_16CAA0 { u8 unknown_0x0[0x50]; u64 flags; };
 
-extern "C" void LoadGlobStreamedFromBrx(GLOB_16CAA0 *glob, REC *rec, REC2 *rec2, int unused, int arg4, int arg5, BufferedStream *stream)
+extern "C" void LoadGlobStreamedFromBrx(GLOB_16CAA0 *glob, REC *rec, REC2 *rec2, int unused, int extra, int cextra, BufferedStream *stream)
 {
-    L l;
-    int frame1;
+    L work;
+    int framePass;
     UNP *punpack;
     int dmaOut;
     int count = 0;
     glob->flags |= 0x8000L << 18;
-    c16CAA0__4VIFS(l.vifs);
-    CStackFrame_Construct(&l.frame0);
-    AllocateTempPacketBuffer_16CAA0(l.vifs, 0x2000);
-    AddDmaCnt__4DMAS_16CAA0(l.vifs);
+    c16CAA0__4VIFS(work.vifs);
+    CStackFrame_Construct(&work.frame0);
+    AllocateTempPacketBuffer_16CAA0(work.vifs, 0x2000);
+    AddDmaCnt__4DMAS_16CAA0(work.vifs);
     rec->count = ReadBufferedU8_16CAA0(stream);
-    rec2->arr = (ENTRY *)PvAllocSwClear(&l.req, rec->count * sizeof(ENTRY));
+    rec2->arr = (ENTRY *)PvAllocSwClear(&work.req, rec->count * sizeof(ENTRY));
     for (; count < rec->count; count++) {
         ENTRY *pentry = &rec2->arr[count];
         pentry->n0 = ReadBufferedS32_16CAA0(stream);
@@ -2307,8 +2307,8 @@ extern "C" void LoadGlobStreamedFromBrx(GLOB_16CAA0 *glob, REC *rec, REC2 *rec2,
     int ncmd = ReadBufferedS16_16CAA0(stream);
     if (ncmd > 0) {
         do {
-            CStackFrame_Construct(&frame1);
-            UnpackHelper__4VIFS3UPKiiPiPPUi_16CAA0(l.vifs, 0xD, 4, 0xA, 0, &punpack);
+            CStackFrame_Construct(&framePass);
+            UnpackHelper__4VIFS3UPKiiPiPPUi_16CAA0(work.vifs, 0xD, 4, 0xA, 0, &punpack);
             memset(punpack, 0, 0x20);
             switch (index) {
             case 0:
@@ -2330,13 +2330,13 @@ extern "C" void LoadGlobStreamedFromBrx(GLOB_16CAA0 *glob, REC *rec, REC2 *rec2,
             if (pshd->cpart > 0) {
                 do {
                     punpack->ashd[slot] = cursor;
-                    cursor += func_001EC688(pshd, slot, cursor, l.vifs);
+                    cursor += func_001EC688(pshd, slot, cursor, work.vifs);
                     slot++;
                 } while (slot < pshd->cpart);
             }
             int nverts = ReadBufferedU8_16CAA0(stream);
-            AddVifStcycl__4VIFSii_16CAA0(l.vifs, 1, 2);
-            VIFS_AddVifUnpackFromStream(l.vifs, 8, nverts, stream, cursor + 1);
+            AddVifStcycl__4VIFSii_16CAA0(work.vifs, 1, 2);
+            VIFS_AddVifUnpackFromStream(work.vifs, 8, nverts, stream, cursor + 1);
             punpack->w[4] = cursor;
             cursor += nverts * 2;
             punpack->w[5] = cursor;
@@ -2357,33 +2357,33 @@ extern "C" void LoadGlobStreamedFromBrx(GLOB_16CAA0 *glob, REC *rec, REC2 *rec2,
                     } while (slot < 4);
                 }
                 if (short4) {
-                    WriteVifStrow_16CAA0(l.vifs, B_002DEB60);
-                    AddVifStmask__4VIFSUi_16CAA0(l.vifs, D_002BE540[nweights]);
+                    WriteVifStrow_16CAA0(work.vifs, B_002DEB60);
+                    AddVifStmask__4VIFSUi_16CAA0(work.vifs, D_002BE540[nweights]);
                 }
-                VIFS_AddVifUnpackFromStream(l.vifs, D_002BE558[nweights], nverts, stream, punpack->w[4]);
+                VIFS_AddVifUnpackFromStream(work.vifs, D_002BE558[nweights], nverts, stream, punpack->w[4]);
                 if (short4)
-                    AddVifStmask__4VIFSUi_16CAA0(l.vifs, 0);
+                    AddVifStmask__4VIFSUi_16CAA0(work.vifs, 0);
             }
             index = next;
-            AddVifStcycl__4VIFSii_16CAA0(l.vifs, 1, 1);
+            AddVifStcycl__4VIFSii_16CAA0(work.vifs, 1, 1);
             int ncolors = ReadBufferedU8_16CAA0(stream);
-            VIFS_AddVifUnpackFromStream(l.vifs, 0xE, ncolors, stream, cursor);
+            VIFS_AddVifUnpackFromStream(work.vifs, 0xE, ncolors, stream, cursor);
             punpack->w[6] = cursor;
             cursor += ncolors;
             punpack->w[7] = cursor;
             cursor += 1;
             punpack->w[8] = punpack->w[9] = cursor;
-            AddVifMscal__4VIFSPv_16CAA0(l.vifs, VU1_START_0);
-            AddVifMscal__4VIFSPv_16CAA0(l.vifs, D_00001910);
-            AddVifMscal__4VIFSPv_16CAA0(l.vifs, D_00001A68);
-            CStackFrame_Destructor(&frame1, 2);
+            AddVifMscal__4VIFSPv_16CAA0(work.vifs, VU1_START_0);
+            AddVifMscal__4VIFSPv_16CAA0(work.vifs, D_00001910);
+            AddVifMscal__4VIFSPv_16CAA0(work.vifs, D_00001A68);
+            CStackFrame_Destructor(&framePass, 2);
         } while (index < ncmd);
     }
-    EndDmaCnt__4DMAS_16CAA0(l.vifs);
-    AddDmaRet__4DMAS_16CAA0(l.vifs);
-    DMAS_DetachCopyPermanent(l.vifs, &rec->detached, &dmaOut, &rec2->detached);
-    func_001699E8_16CAA0(glob, rec, rec2, arg4, arg5, 0, 0, 0, stream);
-    CStackFrame_Destructor(&l.frame0, 2);
+    EndDmaCnt__4DMAS_16CAA0(work.vifs);
+    AddDmaRet__4DMAS_16CAA0(work.vifs);
+    DMAS_DetachCopyPermanent(work.vifs, &rec->detached, &dmaOut, &rec2->detached);
+    func_001699E8_16CAA0(glob, rec, rec2, extra, cextra, 0, 0, 0, stream);
+    CStackFrame_Destructor(&work.frame0, 2);
 }
 
 struct A18;
@@ -2431,7 +2431,7 @@ static inline void SetVertexPos(VECTOR *pvtx, VECTOR pos)
     pvtx->z = z;
 }
 
-extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglobi, GLOBLOADINFO *pload, A18 *arg4, int arg5, BufferedStream *pbis)
+extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglobi, GLOBLOADINFO *pload, A18 *pextra, int cextra, BufferedStream *pbis)
 {
     VIFS vifs;
     CStackFrame frame;
@@ -2551,7 +2551,7 @@ extern "C" void LoadGlobIndexedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglob
     EndDmaCnt__4DMAS(&vifs);
     AddDmaRet__4DMAS(&vifs);
     DMAS_DetachCopyPermanent(&vifs, &pglob->dma, &dmaOut, &pglobi->dma);
-    func_001699E8(pv, pglob, pglobi, arg4, arg5, 0, 0, 0, pbis);
+    func_001699E8(pv, pglob, pglobi, pextra, cextra, 0, 0, 0, pbis);
 }
 
 struct Src { int pad0; int begin; int pad8; int end; };
@@ -2691,39 +2691,39 @@ extern "C" char D_00001AA0[];
 
 extern "C" int g_2deb70[2];
 
-extern "C" void func_0016DA48(void *arg0, int arg1, int arg2) {
+extern "C" void func_0016DA48(void *vifs, int kind, int otherKind) {
     void *cursorStart;
     void *cursor;
-    EnsureVu1Code__FP4VIFSPvT1_16DA48(arg0, RO_0025C1C0, RO_0025E040);
-    AddDmaCnt__4DMAS_16DA48(arg0);
-    if (arg2 != 7 && B_003E12C8 != 0) {
-        WriteVifFlush_16DA48(arg0);
-        AddDmaCallTag_16DA48(arg0, B_002DF800);
-        AddVifBaseOffset__4VIFSii_16DA48(arg0, 0x32, 0x1E7);
+    EnsureVu1Code__FP4VIFSPvT1_16DA48(vifs, RO_0025C1C0, RO_0025E040);
+    AddDmaCnt__4DMAS_16DA48(vifs);
+    if (otherKind != 7 && B_003E12C8 != 0) {
+        WriteVifFlush_16DA48(vifs);
+        AddDmaCallTag_16DA48(vifs, B_002DF800);
+        AddVifBaseOffset__4VIFSii_16DA48(vifs, 0x32, 0x1E7);
     }
-    UnpackHelper__4VIFS3UPKiiPiPPUi_16DA48(arg0, 5, 5, 0x1B, 0, &cursorStart);
+    UnpackHelper__4VIFS3UPKiiPiPPUi_16DA48(vifs, 5, 5, 0x1B, 0, &cursorStart);
     cursor = cursorStart;
     GIFS gifs;
     char buffer[0x1000] __attribute__((aligned(16)));
     AllocStatic__4DMASiP2QW_16DA48(&gifs, 0x100, buffer);
-    if (arg2 != 7) {
+    if (otherKind != 7) {
         func_0016D6C8_16DA48(&gifs, 0x299, &cursor);
     }
     AddPrimPack__4GIFSiiUl_16DA48(&gifs, 0, 1, 0xE);
     func_0016D698_16DA48(0, &gifs, &cursor);
-    if (arg1 == 7 || arg2 != 7) {
+    if (kind == 7 || otherKind != 7) {
         PackAD__4GIFSll_16DA48(&gifs, 0x4C, (s64)(int)0x807F8000 << 17);
     } else {
         PackAD__4GIFSll_16DA48(&gifs, 0x4C, (s64)(int)0x80FF0000 << 16);
     }
     PackAD__4GIFSll_16DA48(&gifs, 0x46, 0);
     PackAD__4GIFSll_16DA48(&gifs, 0x47, 0x31001);
-    if (arg1 == 7) {
+    if (kind == 7) {
         PackAD__4GIFSll_16DA48(&gifs, 1, (0x8000L << 17) | 0x7E00);
     } else {
         PackAD__4GIFSll_16DA48(&gifs, 1, (0x8000L << 17) | 0x3E00);
     }
-    int notEight = arg1 ^ 8;
+    int notEight = kind ^ 8;
     PackAD__4GIFSll_16DA48(&gifs, 0, 6);
     int xyzB = 0x7200;
     int xyzA = 0x7000;
@@ -2736,18 +2736,18 @@ extern "C" void func_0016DA48(void *arg0, int arg1, int arg2) {
         remaining -= 0x20;
         xyzB += 0x200;
     } while (remaining >= 0);
-    if (arg1 == 8 && arg2 == 7) {
+    if (kind == 8 && otherKind == 7) {
         AddPrimPack__4GIFSiiUl_16DA48(&gifs, 0, 1, 0xE);
         func_0016D698_16DA48(0, &gifs, &cursor);
         PackAD__4GIFSll_16DA48(&gifs, 0x4C, (s64)(int)0x807F8000 << 17);
     }
     EndPrim__4GIFSi_16DA48(&gifs, 1);
     func_0016D698_16DA48(-1, &gifs, &cursor);
-    AddVifUnpack__4VIFS3UPKiPvi_16DA48(arg0, 0xC, ((uptr)gifs.pbCur - (uptr)gifs.pbBase) >> 4, gifs.pbBase, 0x23);
-    WriteVifFlushA_16DA48(arg0);
-    AddVifMscal__4VIFSPv_16DA48(arg0, D_00001AA0);
-    WriteVifFlushA_16DA48(arg0);
-    EndDmaCnt__4DMAS_16DA48(arg0);
+    AddVifUnpack__4VIFS3UPKiPvi_16DA48(vifs, 0xC, ((uptr)gifs.pbCur - (uptr)gifs.pbBase) >> 4, gifs.pbBase, 0x23);
+    WriteVifFlushA_16DA48(vifs);
+    AddVifMscal__4VIFSPv_16DA48(vifs, D_00001AA0);
+    WriteVifFlushA_16DA48(vifs);
+    EndDmaCnt__4DMAS_16DA48(vifs);
     int byteOffset = notEight != 0 ? 0 : 4;
     *(int *)((char *)g_2deb70 + byteOffset) = 1;
 }
@@ -2806,16 +2806,16 @@ extern "C" char *g_2dea4c;
 
 extern "C" int g_2deb70[2];
 
-extern "C" void func_0016DD58(void *arg0, int unused, int arg2) {
+extern "C" void func_0016DD58(void *vifs, int unused, int otherKind) {
     void *cursorStart;
     void *cursor;
-    AddDmaCnt__4DMAS_16DD58(arg0);
-    UnpackHelper__4VIFS3UPKiiPiPPUi_16DD58(arg0, 5, 8, 0x1B, 0, &cursorStart);
+    AddDmaCnt__4DMAS_16DD58(vifs);
+    UnpackHelper__4VIFS3UPKiiPiPPUi_16DD58(vifs, 5, 8, 0x1B, 0, &cursorStart);
     cursor = cursorStart;
     GIFS gifs;
     char buffer[0x2000] __attribute__((aligned(16)));
     AllocStatic__4DMASiP2QW_16DD58(&gifs, 0x200, buffer);
-    if (arg2 != 8) {
+    if (otherKind != 8) {
         if (g_2deb70[1] != 0) {
             AddPrimPack__4GIFSiiUl_16DD58(&gifs, 0, 1, 0xE);
             func_0016D698_16DD58(0, &gifs, &cursor);
@@ -2837,7 +2837,7 @@ extern "C" void func_0016DD58(void *arg0, int unused, int arg2) {
     func_0016D698_16DD58(0, &gifs, &cursor);
     PackAD__4GIFSll_16DD58(&gifs, 0x4C, 0);
     PackAD__4GIFSll_16DD58(&gifs, 0x46, 1);
-    if (arg2 != 8) {
+    if (otherKind != 8) {
         int base = 0;
         func_0016D698_16DD58(2, &gifs, &cursor);
         PackAD__4GIFSll_16DD58(&gifs, 6, 0xD500L << 19);
@@ -2863,24 +2863,24 @@ extern "C" void func_0016DD58(void *arg0, int unused, int arg2) {
     func_0016D698_16DD58(-1, &gifs, &cursor);
     unsigned qwords = ((uptr)gifs.pbCur - (uptr)gifs.pbBase) >> 4;
     if ((int)qwords >= 0x100) {
-        AddVifUnpack__4VIFS3UPKiPvi_16DD58(arg0, 0xC, 0xFF, gifs.pbBase, 0x23);
-        AddVifUnpack__4VIFS3UPKiPvi_16DD58(arg0, 0xC, (((uptr)gifs.pbCur - (uptr)gifs.pbBase) >> 4) - 0xFF, gifs.pbBase + 0xFF0, 0x122);
+        AddVifUnpack__4VIFS3UPKiPvi_16DD58(vifs, 0xC, 0xFF, gifs.pbBase, 0x23);
+        AddVifUnpack__4VIFS3UPKiPvi_16DD58(vifs, 0xC, (((uptr)gifs.pbCur - (uptr)gifs.pbBase) >> 4) - 0xFF, gifs.pbBase + 0xFF0, 0x122);
     } else {
-        AddVifUnpack__4VIFS3UPKiPvi_16DD58(arg0, 0xC, qwords, gifs.pbBase, 0x23);
+        AddVifUnpack__4VIFS3UPKiPvi_16DD58(vifs, 0xC, qwords, gifs.pbBase, 0x23);
     }
-    WriteVifFlushA_16DD58(arg0);
-    AddVifMscal__4VIFSPv_16DD58(arg0, D_00001C48);
-    WriteVifFlushA_16DD58(arg0);
+    WriteVifFlushA_16DD58(vifs);
+    AddVifMscal__4VIFSPv_16DD58(vifs, D_00001C48);
+    WriteVifFlushA_16DD58(vifs);
     if (B_003DD490.field_0x3E38 != 0) {
         if (g_2dea4c == B_002DEA50) {
-            AddDmaCallTag_16DD58(arg0, B_002DF940);
+            AddDmaCallTag_16DD58(vifs, B_002DF940);
         } else {
-            AddDmaCallTag_16DD58(arg0, B_002DFA80);
+            AddDmaCallTag_16DD58(vifs, B_002DFA80);
         }
-        AddVifBaseOffset__4VIFSii_16DD58(arg0, 0x32, 0x1E7);
+        AddVifBaseOffset__4VIFSii_16DD58(vifs, 0x32, 0x1E7);
     }
-    EndDmaCnt__4DMAS_16DD58(arg0);
-    if (arg2 != 8) {
+    EndDmaCnt__4DMAS_16DD58(vifs);
+    if (otherKind != 8) {
         g_2deb70[0] = 0;
         g_2deb70[1] = 0;
     }
@@ -2902,14 +2902,14 @@ extern "C" void AddVifMscal__4VIFSPv_16E1A8(VIFS_16E1A8 *, void *);
 
 extern "C" void EndDmaCnt__4DMAS_16E1A8(VIFS_16E1A8 *);
 
-extern "C" void func_0016E1A8(VIFS_16E1A8 *arg0) {
+extern "C" void func_0016E1A8(VIFS_16E1A8 *vifs) {
     unsigned *buffer;
-    EnsureVu1Code__FP4VIFSPvT1_16E1A8(arg0, RO_0025E680, RO_00262320);
-    AddDmaCnt__4DMAS_16E1A8(arg0);
-    UnpackHelper__4VIFS3UPKiiPiPPUi_16E1A8(arg0, 0xD, 0xB, 0xA, 0, &buffer);
+    EnsureVu1Code__FP4VIFSPvT1_16E1A8(vifs, RO_0025E680, RO_00262320);
+    AddDmaCnt__4DMAS_16E1A8(vifs);
+    UnpackHelper__4VIFS3UPKiiPiPPUi_16E1A8(vifs, 0xD, 0xB, 0xA, 0, &buffer);
     memset(buffer, 0, 0x58);
-    AddVifMscal__4VIFSPv_16E1A8(arg0, VU1_START_0);
-    EndDmaCnt__4DMAS_16E1A8(arg0);
+    AddVifMscal__4VIFSPv_16E1A8(vifs, VU1_START_0);
+    EndDmaCnt__4DMAS_16E1A8(vifs);
 }
 
 extern "C" char D_00003AB0[];
@@ -2962,12 +2962,12 @@ s32 WriteVifFlush_16E318(void *);                    /* extern */
 
 s32 EndDmaCnt__4DMAS_16E318(void *);                      /* extern */
 
-void AddDirectPacket(void *arg0, s32 arg1, s32 arg2) {
-    AddDmaCnt__4DMAS_16E318(arg0);
-    WriteVifFlush_16E318(arg0);
-    AddVifDirect__4VIFSiP2QWi_16E318(arg0, arg1, arg2, 0);
-    WriteVifFlush_16E318(arg0);
-    EndDmaCnt__4DMAS_16E318(arg0);
+void AddDirectPacket(void *vifs, s32 cqw, s32 aqw) {
+    AddDmaCnt__4DMAS_16E318(vifs);
+    WriteVifFlush_16E318(vifs);
+    AddVifDirect__4VIFSiP2QWi_16E318(vifs, cqw, aqw, 0);
+    WriteVifFlush_16E318(vifs);
+    EndDmaCnt__4DMAS_16E318(vifs);
 }
 }
 
@@ -2991,9 +2991,9 @@ s32 func_0016E1A8_16E3C8();                            /* extern */
 
 extern s32 B_002DF700;
 
-void func_0016E3C8(s32 arg0) {
+void func_0016E3C8(s32 dmas) {
     func_0016E1A8_16E3C8();
-    AddDirectPacket_16E3C8(arg0, 2, &B_002DF700);
+    AddDirectPacket_16E3C8(dmas, 2, &B_002DF700);
 }
 }
 
@@ -3004,9 +3004,9 @@ s32 func_0016E228_16E400();                            /* extern */
 
 extern s32 B_002DF720;
 
-void func_0016E400(s32 arg0) {
+void func_0016E400(s32 dmas) {
     func_0016E228_16E400();
-    AddDirectPacket_16E400(arg0, 2, &B_002DF720);
+    AddDirectPacket_16E400(dmas, 2, &B_002DF720);
 }
 }
 
@@ -3058,7 +3058,7 @@ static inline void *PvAllocSwClear_16E438(ALLOCREQ *preq, int cb)
     return AllocateZeroedFrontMemory(preq);
 }
 
-extern "C" void LoadGlobSkinnedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglobi, float *pr, A18 *arg4, int arg5, BufferedStream *pbis)
+extern "C" void LoadGlobSkinnedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglobi, float *pr, A18 *pextra, int cextra, BufferedStream *pbis)
 {
     VIFS vifs;
     CStackFrame frame;
@@ -3159,7 +3159,7 @@ extern "C" void LoadGlobSkinnedFromBrx(void *pv, GLOBREC *pglob, GLOBINFO *pglob
     EndDmaCnt__4DMAS(&vifs);
     AddDmaRet__4DMAS(&vifs);
     DMAS_DetachCopyPermanent(&vifs, &pglob->dma, &dmaOut, &pglobi->dma);
-    func_001699E8(pv, pglob, pglobi, arg4, arg5, 0, 0, 0, pbis);
+    func_001699E8(pv, pglob, pglobi, pextra, cextra, 0, 0, 0, pbis);
 }
 
 struct VIFS;
@@ -3182,10 +3182,10 @@ s32 WriteVifFlushA_16EA48(void *);                   /* extern */
 
 s32 EndDmaCnt__4DMAS_16EA48(void *);                      /* extern */
 
-void AddVifFlushaPacket(void *arg0) {
-    AddDmaCnt__4DMAS_16EA48(arg0);
-    WriteVifFlushA_16EA48(arg0);
-    EndDmaCnt__4DMAS_16EA48(arg0);
+void AddVifFlushaPacket(void *vifs) {
+    AddDmaCnt__4DMAS_16EA48(vifs);
+    WriteVifFlushA_16EA48(vifs);
+    EndDmaCnt__4DMAS_16EA48(vifs);
 }
 }
 
@@ -3355,44 +3355,25 @@ extern s32 B_00452170;
 
 extern s32 g_2deb50;
 
-void FrameCopy__static_initialization_and_destruction_0(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
+void FrameCopy__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
         g_2deb50 = 0x80101010;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

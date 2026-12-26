@@ -19,8 +19,8 @@ INCLUDE_ASM(0X11B300);
 
 s32 FInvertMatrix__FiPfT1(s32, s32, s32, s32); /* extern */
 
-int FInvertMatrix3__FP7MATRIX3T0(s32 arg0, s32 arg1) {
-    return FInvertMatrix__FiPfT1(4, 3, arg0, arg1);
+int FInvertMatrix3__FP7MATRIX3T0(s32 source, s32 inverse) {
+    return FInvertMatrix__FiPfT1(4, 3, source, inverse);
 }
 
 INCLUDE_ASM(0X11B340);
@@ -385,9 +385,9 @@ extern "C" QW __ml__FRC7MATRIX4G10VU_VECTOR4(const MATRIX4 &matrix, QW v)
 
 void bevy_splice_bif_transpose(s32, s32, s32, s32); /* extern */
 
-s32 TransposeMatrix4(s32 arg0, s32 arg1) {
-    bevy_splice_bif_transpose(4, 4, arg1, arg0);
-    return arg0;
+s32 TransposeMatrix4(s32 transpose, s32 source) {
+    bevy_splice_bif_transpose(4, 4, source, transpose);
+    return transpose;
 }
 
 struct Mat4 { QW row[4]; };
@@ -429,8 +429,8 @@ extern "C" MATRIX4 *func_0011C288(MATRIX4 *pmat, QW pos, const MATRIX3Q *prot, f
     return pmat;
 }
 
-void FInvertMatrix4__FP7MATRIX4T0(s32 arg0, s32 arg1) {
-    FInvertMatrix__FiPfT1(4, 4, arg0, arg1);
+void FInvertMatrix4__FP7MATRIX4T0(s32 source, s32 inverse) {
+    FInvertMatrix__FiPfT1(4, 4, source, inverse);
 }
 
 INCLUDE_ASM(0X11C318);
@@ -439,10 +439,10 @@ extern "C" {
 struct MATRIX4_11C3D0 { s128 row[4]; };
 MATRIX4_11C3D0 InvertMatrix4Affine(int);
 void __ml__FRC7MATRIX4T0(MATRIX4_11C3D0 *, int, MATRIX4_11C3D0 *);
-void CalculateDmat4(int arg0, int arg1, MATRIX4_11C3D0 *out) {
+void CalculateDmat4(int matrixFrom, int matrixTo, MATRIX4_11C3D0 *out) {
     MATRIX4_11C3D0 product;
-    MATRIX4_11C3D0 inverse = InvertMatrix4Affine(arg0);
-    __ml__FRC7MATRIX4T0(&product, arg1, &inverse);
+    MATRIX4_11C3D0 inverse = InvertMatrix4Affine(matrixFrom);
+    __ml__FRC7MATRIX4T0(&product, matrixTo, &inverse);
     *out = product;
 }
 }
@@ -629,43 +629,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitSlotheaps_11cb50(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitSlotheaps_11cb50(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
