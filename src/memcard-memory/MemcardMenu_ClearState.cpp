@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "menu.h"
 #include "blot.h"
+#ifdef VERSION_EU
+#include "titlemenu.h"
+extern "C" TITLEMENU B_003DA530;
+#endif
 
 /* the card menu's state: the prompt it shows, by the id of its text */
 enum {
@@ -18,5 +22,8 @@ void MemcardMenu_ClearState(MEMCARDMENUSTATE *menu) {
         menu->Slot11();
         menu->pblot->Hide();
     }
+#ifdef VERSION_EU
+    B_003DA530.fNewGamePending = 0;
+#endif
 }
 }

@@ -374,12 +374,12 @@ class PalReportTests(unittest.TestCase):
             {'name': 'data/rodata-c', 'functions': [], 'metadata': {'progress_categories': ['data']}}]}
 
     def test_only_a_function_checked_for_the_other_version_counts_as_matched(self):
-        built = pal_report.build(self.report(), {'A': True, 'B': False, 'C': False}, {'.rodata': 5000, '.data': 0, '.vutext': 0, '.irx': 0})
+        built = pal_report.build(self.report(), {'A': True, 'B': False, 'C': False}, {'.rodata': 5000, '.data': 0, '.vutext': 0, '.irx': 0}, {})
         shown = built['measures']
         self.assertEqual((shown['total_code'], shown['matched_code'], shown['matched_functions'], shown['total_functions']), ('600', '100', 1, 3))
 
     def test_a_unit_is_complete_when_all_its_functions_are_matched(self):
-        built = pal_report.build(self.report(), {'A': True, 'B': True, 'C': False}, {'.rodata': 5000, '.data': 0, '.vutext': 0, '.irx': 0})
+        built = pal_report.build(self.report(), {'A': True, 'B': True, 'C': False}, {'.rodata': 5000, '.data': 0, '.vutext': 0, '.irx': 0}, {})
         complete = {unit['name']: unit['metadata']['complete'] for unit in built['units']}
         self.assertTrue(complete['one'])
         self.assertFalse(complete['two'])
@@ -446,20 +446,24 @@ class PalReportTests(unittest.TestCase):
                 handle.write('us_address\tname\tother_address\tpair\tscore\taddresses\n0X100000\tA\t0X100000\tsame\t0\tok\n')
             us_report, out = os.path.join(folder, 'us.json'), os.path.join(folder, 'eu.json')
             json.dump(self.report(), open(us_report, 'w'))
-            json.dump(pal_report.build(self.report(), {'A': True}, {'.rodata': 5000, '.data': 0, '.vutext': 0, '.irx': 0}), open(out, 'w'))
+            json.dump(pal_report.build(self.report(), {'A': True}, {'.rodata': 5000, '.data': 0, '.vutext': 0, '.irx': 0}, {}), open(out, 'w'))
             old = pal_report.LAB
             pal_report.LAB = folder
             try:
                 self.assertEqual(pal_report.check(argparse.Namespace(status=status, us_report=us_report, out=out)), [])
-                json.dump(pal_report.build(self.report(), {'A': False}, {'.rodata': 5000, '.data': 0, '.vutext': 0, '.irx': 0}), open(out, 'w'))
+                json.dump(pal_report.build(self.report(), {'A': False}, {'.rodata': 5000, '.data': 0, '.vutext': 0, '.irx': 0}, {}), open(out, 'w'))
                 stale = pal_report.check(argparse.Namespace(status=status, us_report=us_report, out=out))
             finally:
                 pal_report.LAB = old
         self.assertEqual(len(stale), 1)
         self.assertIn('run `make pal`', stale[0])
 
+    def test_compiled_data_counts_the_bytes_the_data_status_gives(self):
+        built = pal_report.build(self.report(), {}, {'.rodata': 5000, '.data': 0, '.vutext': 0, '.irx': 0}, {'.rodata': (100, 40)})
+        self.assertEqual(built['measures']['matched_data'], '40')
+
     def test_the_data_unit_has_the_other_versions_size_and_the_owned_rodata_unit_is_left_out(self):
-        built = pal_report.build(self.report(), {}, {'.rodata': 5000, '.data': 0, '.vutext': 0, '.irx': 0})
+        built = pal_report.build(self.report(), {}, {'.rodata': 5000, '.data': 0, '.vutext': 0, '.irx': 0}, {})
         names = [unit['name'] for unit in built['units']]
         self.assertIn('data/rodata', names)
         self.assertNotIn('data/rodata-c', names)

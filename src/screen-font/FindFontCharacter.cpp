@@ -8,6 +8,11 @@ struct FONTCHARACTER {
 
 // Finds a character in the font's codes: its place counted from 1, or 0 when the font has none.
 s32 FindFontCharacter(FONTCHARACTER *font, u8 character) {
+#ifdef VERSION_EU
+    // the no-break space is drawn as a space
+    if (character == 0xA0)
+        character = ' ';
+#endif
     s32 high = font->codeCount - 1;
     s32 low = 0;
     while (low <= high) {

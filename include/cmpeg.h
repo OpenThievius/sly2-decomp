@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* CMpeg, the movie player, and the classes it embeds: CByteQueue (bq/Init_file.cpp's, its fields named there), CQueueOutputIop
    (the audio queue that feeds the IOP) and CMpegAudio (the audio stream). Layouts and names are ours, from the mpeg sources:
-   a field is here when a function of src/mpeg reads or writes it at that offset (readers listed). C++ only. */
+   a field is here when a function of src/mpeg reads or writes it at that offset (readers listed). C++ only, but for MOVIE. */
 #ifndef SLY2_CMPEG_H
 #define SLY2_CMPEG_H
 #include "types.h"
 
+#ifdef __cplusplus
 struct SUBTITLE;
 struct CBinaryAsyncStream;
 struct sceMpeg;
@@ -68,6 +69,8 @@ struct CMpegAudio {
     void Update();
 };
 
+#endif
+
 /* A queued movie (0x40 bytes: QueueMovie copies it whole); fields are the words Execute and QueueMovie read. */
 struct MOVIE {
     /* 0x00 */ s32 field_0x0;  /* reader: Execute, with field_0x34 into the location's hash */
@@ -79,6 +82,7 @@ struct MOVIE {
     /* 0x3C */ s32 field_0x3C;
 };
 
+#ifdef __cplusplus
 struct CMpeg {
     /* 0x00 */ s32 cmovie;           /* the queue's count: QueueMovie, FPlayQueuedMovies */
     /* 0x04 */ MOVIE amovie[4];      /* the queued movies */
@@ -103,6 +107,8 @@ struct CMpeg {
     void Execute(MOVIE *);
     void Update();
     void Finish();
+    u8 *PbPacket(int ib) { return pbBuffer + ib; } /* the packet at `ib` of the movie buffer */
+    void SetPending(int phase) { pending = phase; }
 };
 
 #if defined(__mips__)
@@ -113,5 +119,6 @@ typedef char check_CMpeg_qVideo[((unsigned int)&((CMpeg *)0)->qVideo == 0x160) ?
 typedef char check_CMpeg_audio[((unsigned int)&((CMpeg *)0)->audio == 0x180) ? 1 : -1];
 typedef char check_CMpeg_sema[((unsigned int)&((CMpeg *)0)->sema == 0x23C) ? 1 : -1];
 typedef char check_CMpeg_pending[((unsigned int)&((CMpeg *)0)->pending == 0x240) ? 1 : -1];
+#endif
 #endif
 #endif

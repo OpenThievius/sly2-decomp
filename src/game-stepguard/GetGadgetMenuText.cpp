@@ -1,5 +1,6 @@
 #include "gadgetmenu.h"
 #include "shopmenu.h"
+#include "textid.h"
 extern GADGETMENU B_003DA0F0;
 extern char B_003DD490;
 extern GADGETDEF D_002BCD00[];
@@ -23,13 +24,13 @@ void GetGadgetMenuText(char *pchz)
         return;
     }
     if (B_003DA0F0.gadget == -1) {
-        strcpy(pchz, PchzStringFromId(&B_003DD490, 0xDD));
+        strcpy(pchz, PchzStringFromId(&B_003DD490, 0xDD + TEXT_ID_SHIFT));
         return;
     }
     GADGETMENUENTRY *pgme = GadgetMenu_PgmeFind(&B_003DA0F0, B_003DA0F0.gadget);
     int islot = IslotJtGadget(PpoSwFocusBase(&B_003DD490), B_003DA0F0.gadget);
     if ((pgme->flags & 1) != 0 && islot < 0) {
-        strcpy(achzHint, PchzStringFromId(&B_003DD490, 0xE1));
+        strcpy(achzHint, PchzStringFromId(&B_003DD490, 0xE1 + TEXT_ID_SHIFT));
         pchzDesc = RO_002A7A10;
     } else {
         const char *pchzSlot;

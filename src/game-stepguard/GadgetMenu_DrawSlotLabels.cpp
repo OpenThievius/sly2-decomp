@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "gadgetmenu.h"
 #include "jt.h"
+#include "screen.h"
 struct RGBA {
     unsigned char r, g, b, a;
     RGBA() {}
@@ -52,7 +53,7 @@ extern "C" void GadgetMenu_DrawSlotLabels(GADGETMENU *self)
         GADGETMENUENTRY *pentry = &self->agme[ientry];
         for (int islot = 0; islot < 3; islot++) {
             if (pentry->id == pfocus->aslot[islot].gadget) {
-                CTextBox textBox(0.0f, 0.0f, 640.0f, 492.80002f, 0xFF808080);
+                CTextBox textBox(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT, 0xFF808080);
                 MT_1DAC58 text;
                 InitMovieText(&text, D_002C3268[islot], D_002C3264);
                 float xText = pentry->low;

@@ -23,7 +23,7 @@ struct FRAGMENTNODE { GLOBREC *pglob; int cgeom; FRAGMENTGEOM *ageom; FRAGMENTNO
 /* a fragile object: an SO that breaks apart (the arc-trail module's class, FRAGILE in retail's mangled InitFragile__FP7FRAGILE); the fields
    are those its functions in this file read */
 struct FRAGILE : SO {
-    /* 0x150 */ f32 dtBreak;      /* func_0021BD18: how long the break lasts, or the time cframe frames take at 60 a second */
+    /* 0x150 */ f32 dtBreak;      /* func_0021BD18: how long the break lasts, or the time cframe frames take, a frame lasting FRAME_SECONDS */
     /* 0x154 */ s32 fKeep;        /* func_0021BD18: 0 sets bit 1 of the object's entry in the world's table */
     /* 0x158 */ s32 cframe;       /* func_0021BD18, func_0021C0D8: the number of frames in aframe */
     /* 0x15C */ FRAGMENTFRAME *aframe;     /* func_0021BD18 allocates it (0x50 bytes a frame); func_0021BBD0 (it passes the object to func_0021BC08 when it is set) */
@@ -58,7 +58,7 @@ void func_0021BBD0(FRAGILE *so)
     if (so->aframe) func_0021BC08(so);
 }
 
-/* fill the ring of kept frames with the current world matrix, a 60th of a second apart, up to now */
+/* fill the ring of kept frames with the current world matrix, a frame apart, up to now */
 extern "C" void func_0021BC08(FRAGILE *self)
 {
     float t = g_2dded0.t;
@@ -66,7 +66,7 @@ extern "C" void func_0021BC08(FRAGILE *self)
     int cframe = self->cframe;
     int iframe = self->iframeHead;
     int i = cframe;
-    t -= (float)i * 0.016666668f;
+    t -= (float)i * FRAME_SECONDS;
     i--;
     iframe %= cframe; // steered: retail divides by the frame count before the loop (beql a0,zero; break 7) and drops the result; honest best 15
     for (; i >= 0; i--) {
@@ -74,7 +74,7 @@ extern "C" void func_0021BC08(FRAGILE *self)
         self->iframeHead = (self->iframeHead + 1) % self->cframe;
         pframe->t = t;
         pframe->alpha = 0.0f;
-        t += 0.016666668f;
+        t += FRAME_SECONDS;
         pframe->mat = matWorld;
     }
     self->iframe = 0;
@@ -107,9 +107,9 @@ extern "C" void func_0021BD18(FRAGILE *self)
             self->dtBreak = 0.5f;
     }
     if (self->dtBreak != 0.0f)
-        self->cframe = (int)(self->dtBreak * 60.0f + 0.5f) + 2;
+        self->cframe = (int)(self->dtBreak * FRAMES_PER_SECOND + 0.5f) + 2;
     else
-        self->dtBreak = (float)(self->cframe - 2) * 0.016666668f;
+        self->dtBreak = (float)(self->cframe - 2) * FRAME_SECONDS;
     self->aframe = (FRAGMENTFRAME *)PvAllocSwClear(self->cframe * sizeof(FRAGMENTFRAME));
     float low = 3.4028235e38f;
     float high = -3.4028235e38f;

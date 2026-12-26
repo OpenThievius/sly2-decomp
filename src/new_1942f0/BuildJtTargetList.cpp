@@ -34,6 +34,13 @@ struct TGTLOBASE : XFM {
 };
 struct TGTLO : TGTLOBASE, TARGET { };
 
+/* the HUD label of the object with oid 0x624 (PAL's text ids are shifted) */
+#ifdef VERSION_EU
+#define POOL_LABEL 0x126
+#else
+#define POOL_LABEL 0x125
+#endif
+
 struct HUD;
 struct POOLO { u8 unknown_0x0[0x18]; s32 oid; };
 
@@ -170,7 +177,7 @@ extern "C" void BuildJtTargetList(void *pv, JT *pjt, int grf)
                 if (B_003DD490.atgt[0].ploClone)
                     ppool = PpoolFromLoClone(B_003DD490.atgt[0].ploClone);
                 if (ppool && ppool->oid == 0x624 && RO_002BF70C < B_003DD490.atgt[0].tShown)
-                    idLabel = 0x125;
+                    idLabel = POOL_LABEL;
                 else
                     idLabel = B_003DD490.atgt[0].ptgtdef->idLabel;
             }

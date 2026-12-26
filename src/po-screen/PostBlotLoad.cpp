@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
 #include "blot.h"
+#include "screen.h"
 
 extern "C" void PostLoLoad(BLOT *);
 extern "C" void *PloFindSwObject_thunk(SW *, int, int, void *);
@@ -15,7 +16,7 @@ void PostBlotLoad(BLOT *blot) {
     blot->pblotSelf = blot;
     blot->field_0xA8 = -1;
     int quotient = (height << 9) / 0x280;
-    float scaled = (float)blot->width * 0.45454547f;
+    float scaled = (float)blot->width * GS_LINES_PER_UNIT;
     blot->field_0xA0 = 2048.0f - scaled * 0.5f;
     blot->field_0x9C = 2048.0f - (float)quotient * 0.5f;
     if (blot->field_0x6D != 0) {

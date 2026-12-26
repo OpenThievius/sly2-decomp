@@ -123,9 +123,27 @@ extern s32 D_002D4240;
 
 extern s32 *g_2f68a0;
 
+#ifdef VERSION_EU
+/* PAL's own string table for the movies' subtitles: its entries, the list of ids they are and the buffer they are read into */
+struct STRINGTABLE { s32 count; void *entries; s32 bufferSize; char *buffer; };
+
+extern STRINGTABLE B_002FDAB0;
+extern char B_002FDD08[];
+extern char D_002C75C8[];
+
+#define MOVIE_STRING_COUNT 8
+#define MOVIE_STRING_BYTES 0x400
+#endif
+
 /* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
 void StaticInitMpeg(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
+#ifdef VERSION_EU
+        B_002FDAB0.count = MOVIE_STRING_COUNT;
+        B_002FDAB0.entries = D_002C75C8;
+        B_002FDAB0.bufferSize = MOVIE_STRING_BYTES;
+        B_002FDAB0.buffer = B_002FDD08;
+#endif
         g_2f68a0 = &D_002D4240;
         if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);

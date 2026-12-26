@@ -6,6 +6,7 @@
 #include "types.h"
 #include "dmachans.h"
 #include "gsenv.h"
+#include "screen.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -85,19 +86,19 @@ extern "C" void BlendPrevFrame__Fv(void)
     PackAD__4GIFSll(&gifs, 0x47, 0x33001);
     PackAD__4GIFSll(&gifs, 0x42, 0x3000000064L);
     PackAD__4GIFSll(&gifs, 1, 0x3F80000080808080L);
-    PackAD__4GIFSll(&gifs, 0x40, 0x00DE000101FF0000L);
+    PackAD__4GIFSll(&gifs, 0x40, ((s64)(GS_FIELD_HEIGHT - 2) << 48) | 0x000101FF0000L);
     AddPrimPack__4GIFSiiUl(&gifs, 0x156, 2, 0x43);
 
     int v = (g_2dedb8 & 1) ? 0 : 0x10;
     for (int x = 0; x < 0x200; x += 0x20) {
         AddGifUvEntry(&gifs, (x << 4) | 8, v);
-        PackXYZF__4GIFSiiii(&gifs, (x + 0x700) << 4, 0x7900, 0, 0);
-        AddGifUvEntry(&gifs, ((x + 0x20) << 4) | 8, v + 0xE00);
-        PackXYZF__4GIFSiiii(&gifs, (x + 0x720) << 4, 0x8700, 0, 0);
+        PackXYZF__4GIFSiiii(&gifs, (x + 0x700) << 4, GS_FIELD_TOP_SUBPIXELS, 0, 0);
+        AddGifUvEntry(&gifs, ((x + 0x20) << 4) | 8, v + GS_FIELD_HEIGHT * 16);
+        PackXYZF__4GIFSiiii(&gifs, (x + 0x720) << 4, GS_FIELD_BOTTOM_SUBPIXELS, 0, 0);
     }
 
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
-    PackAD__4GIFSll(&gifs, 0x40, 0x00DF000001FF0000L);
+    PackAD__4GIFSll(&gifs, 0x40, ((s64)(GS_FIELD_HEIGHT - 1) << 48) | 0x01FF0000L);
     PackAD__4GIFSll(&gifs, 0x61, 0);
     EndGifPacket(&gifs);
     AddDmaEndTag(&gifs);

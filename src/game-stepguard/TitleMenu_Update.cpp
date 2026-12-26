@@ -22,11 +22,57 @@ void SelectLanguage(PAUSEITEM *);
 extern MEMCARDMENU B_002E6550;
 extern char B_003DD490[];
 extern PAUSEMENU B_003D9ED0;
-extern PAUSEITEM B_003DA578[];
+extern PAUSEITEM g_apauseitemLanguage[];
 extern int D_002C35B8[];
 extern PAUSELABELS D_002C35F0;
 }
 
+#ifdef VERSION_EU
+#include "titlemenu.h"
+extern "C" {
+void MemcardMenu_SetState(MEMCARDMENU *, int);
+extern s32 g_fTitleMenuStarted; /* 0x3E1D84 */
+}
+void RumbleUnknown1();
+
+/* The language menu is TitleMenu_OpenLanguageMenu; a new game goes through the memory card menu when there are languages to choose from, and
+   the four shoulder buttons held together ask for the demo. */
+void TitleMenu_Update(TITLEMENU *menu)
+{
+    Menu_Update(menu);
+    if (menu->pblot == 0 || menu->fNewGamePending || B_002E65E0.state == 5)
+        return;
+    if (func_001A2C98() >= 2 && menu->pjoy && FJoyButtonPressed(menu->pjoy, 0x10))
+        TitleMenu_OpenLanguageMenu(menu);
+    if (FTitleMenuNeedsLanguage(menu))
+        return;
+    g_fTitleMenuStarted = 1;
+    RumbleUnknown1();
+    if (menu->pjoy && FJoyButtonPressed(menu->pjoy, 0x800)) {
+        SLOT *slot = B_002E65E0.pslotNewest;
+        B_002E65E0.pslotCur = slot;
+        if (slot != 0) {
+            SetMemoryCardDisplayMode(&B_002E6550, 1);
+            StartGameFromSave(B_002E65E0.pslotCur);
+        } else if (B_002E6550.phase == 0 && func_001A2C98() >= 2) {
+            menu->fNewGamePending = 1;
+            SetMemoryCardDisplayMode(&B_002E6550, 1);
+        } else {
+            StartNewGame(menu);
+        }
+        return;
+    }
+    if (menu->pjoy && FJoyButtonPeek(menu->pjoy, 0x100) && (menu->pjoy->grfbtnLatest & 0x108) == 0x100) {
+        ClearPadPressedBits(menu->pjoy, 0x100);
+        OpenOptionsMenu(0);
+        return;
+    }
+    if (menu->pjoy && FJoyButtonPressed(menu->pjoy, 0xF) && (menu->pjoy->grfbtnLatest & 0xF) == 0xF) {
+        SetMemoryCardDisplayMode(&B_002E6550, 3);
+        MemcardMenu_SetState(&B_002E6550, 0x6D);
+    }
+}
+#else
 void TitleMenu_Update(MENU *menu)
 {
     Menu_Update(menu);
@@ -58,14 +104,15 @@ void TitleMenu_Update(MENU *menu)
             func_001A2C48(&clanguage, &ailanguage);
             for (int ilanguage = 0; ilanguage < clanguage; ilanguage++) {
                 int language = ailanguage[ilanguage];
-                PAUSEITEM *item = &B_003DA578[ilanguage];
+                PAUSEITEM *item = &g_apauseitemLanguage[ilanguage];
                 memset(item, 0, 0x20);
                 int kind = D_002C35B8[language];
                 item->citemSub = language;
                 item->pfnActivate = SelectLanguage;
                 item->kind = kind;
             }
-            PauseMenu_Push(&B_003D9ED0, clanguage, B_003DA578, (BLOT *)blot, &D_002C35F0);
+            PauseMenu_Push(&B_003D9ED0, clanguage, g_apauseitemLanguage, (BLOT *)blot, &D_002C35F0);
         }
     }
 }
+#endif

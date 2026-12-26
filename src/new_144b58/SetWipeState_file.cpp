@@ -5,6 +5,7 @@
 #include "sw.h"
 #include "wipe.h"
 #include "clock.h"
+#include "screen.h"
 #include "sly2.h"
 #include "m2c_macros.h"
 #include "gsenv.h"
@@ -113,9 +114,9 @@ extern "C" void DrawWipeSetup(WIPE *pwipe)
     PackAD__4GIFSll(pgifs, 0x3F, 0);
     PackRGBA__4GIFSUi(pgifs, 0x80808080);
     AddGifUvEntry(pgifs, 8, 8);
-    AddGifXyzEntry(pgifs, 0x7000, 0x7900, 0);
-    AddGifUvEntry(pgifs, 0x2008, 0xE08);
-    AddGifXyzEntry(pgifs, 0x8000, 0x8700, 0);
+    AddGifXyzEntry(pgifs, 0x7000, GS_FIELD_TOP * GS_SUBPIXELS, 0);
+    AddGifUvEntry(pgifs, 0x2008, GS_FIELD_HEIGHT * 16 + 8);
+    AddGifXyzEntry(pgifs, 0x8000, (GS_FIELD_TOP + GS_FIELD_HEIGHT) * GS_SUBPIXELS, 0);
     EndDmaCnt__4DMAS(pgifs);
     AddDmaRefs__4DMASiP2QW(pgifs, 2, (QW *)&B_002DFB20);
     AddDmaCnt__4DMAS(pgifs);
@@ -124,9 +125,9 @@ extern "C" void DrawWipeSetup(WIPE *pwipe)
     PackAD__4GIFSll(pgifs, 0x3F, 0);
     PackRGBA__4GIFSUi(pgifs, 0x80808080);
     AddGifUvEntry(pgifs, 8, 8);
-    AddGifXyzEntry(pgifs, 0x8000, 0x7900, 0);
-    AddGifUvEntry(pgifs, 0x2008, 0xE08);
-    AddGifXyzEntry(pgifs, 0x9000, 0x8700, 0);
+    AddGifXyzEntry(pgifs, 0x8000, GS_FIELD_TOP * GS_SUBPIXELS, 0);
+    AddGifUvEntry(pgifs, 0x2008, GS_FIELD_HEIGHT * 16 + 8);
+    AddGifXyzEntry(pgifs, 0x9000, (GS_FIELD_TOP + GS_FIELD_HEIGHT) * GS_SUBPIXELS, 0);
 }
 
 int FUpdateSwDuringWipe(WIPE *pwipe)
@@ -199,7 +200,7 @@ void UpdateWipe(WIPE *pwipe)
     PackAD__4GIFSll(&B_002DEA00, 6, (penv->zbuf & 0x1FF) << 5 | (penv->frame.ul >> 16 & 0x3F) << 14 | 0x6A8000000UL);
     PackAD__4GIFSll(&B_002DEA00, 0x14, 0x61);
     PackAD__4GIFSll(&B_002DEA00, 0x3F, 0);
-    PackAD__4GIFSll(&B_002DEA00, 8, 0x3800080000AL);
+    PackAD__4GIFSll(&B_002DEA00, 8, (s64)GS_FIELD_HEIGHT << 34 | 0x80000A);
 
     MATRIX4 amat[2];
     u32 imat;
@@ -233,12 +234,12 @@ void UpdateWipe(WIPE *pwipe)
             Force__FPv(&gInverseW);
             Force__FPv(&clip);
             clip.v.x = (clip.v.x + 0.5f) * 512.0f + 0.5f;
-            clip.v.y = (clip.v.y + 0.5f) * 224.0f + 0.5f;
+            clip.v.y = (clip.v.y + 0.5f) * GS_FIELD_HEIGHT + 0.5f;
             Force__FPv(&clip);
             PackSTQ__4GIFSfff(&B_002DEA00, gInverseW * (D_002BD3F0[icorner].u + D_002BD398[imat].u),
                 gInverseW * (D_002BD3F0[icorner].v + D_002BD398[imat].v), gInverseW);
             PackRGBA__4GIFSUi(&B_002DEA00, 0x80808080);
-            AddGifXyzEntry(&B_002DEA00, ((int)clip.v.x + 0x700) << 4, ((int)clip.v.y + 0x790) << 4, 0);
+            AddGifXyzEntry(&B_002DEA00, ((int)clip.v.x + 0x700) << 4, ((int)clip.v.y + (int)GS_FIELD_TOP) << 4, 0);
         }
     }
 }

@@ -10,6 +10,7 @@
 #include "sly2.h"
 #include "cm.h"
 #include "clock.h"
+#include "screen.h"
 #include "joy.h"
 #include "sly.h"
 #include "ps2inline.h"
@@ -17,7 +18,7 @@
 
 // bevy_ui_binoc_recon_202d38: per-frame update of the binocucom recon mode.
 // Behaviour: projects the current target (and a point above it, offset by the camera's row 1 * the target's radius)
-// to screen space (x * 320 + 320, y * -246.4 + 246.4); fCenter = clamp(1 - (|screen - center|.xy - 128) / 128, 0, 1)
+// to screen space (x * 320 + 320, y * -SCREEN_CENTER_Y + SCREEN_CENTER_Y); fCenter = clamp(1 - (|screen - center|.xy - 128) / 128, 0, 1)
 // at +0x90, fSize = |top - screen|.xy / 120 at +0x94 (folded to 2 - fSize and flag +0x98 cleared when > 1),
 // then runs the recon state machine (state at +0, -1..10) through bevy_ui_binoc_recon_202768.
 struct BINOC {
@@ -94,9 +95,9 @@ void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinoc)
         QW posTop = VectorAdd(pos, VectorScaleX(MatrixUp(B_002DDF40.mat), VectorHolderFromMemory(pbinoc->precon->radiusDefault).m_q));
         QW scr = ConvertCmWorldToScreen(&B_002DDF40, pos);
         QW scrTop = ConvertCmWorldToScreen(&B_002DDF40, posTop);
-        VectorHolder screen = VectorHolderFromFloats3(LaneX(scr) * 320.0f + 320.0f, LaneYInGeneralRegister(scr) * -246.40001f + 246.40001f, LaneZInGeneralRegister(scr));
+        VectorHolder screen = VectorHolderFromFloats3(LaneX(scr) * 320.0f + 320.0f, LaneYInGeneralRegister(scr) * -SCREEN_CENTER_Y + SCREEN_CENTER_Y, LaneZInGeneralRegister(scr));
         float dCenter = LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(screen.m_q, pbinoc->posCenter))));
-        VectorHolder screenTop = VectorHolderFromFloats3(LaneX(scrTop) * 320.0f + 320.0f, LaneYInGeneralRegister(scrTop) * -246.40001f + 246.40001f, LaneZInGeneralRegister(scrTop));
+        VectorHolder screenTop = VectorHolderFromFloats3(LaneX(scrTop) * 320.0f + 320.0f, LaneYInGeneralRegister(scrTop) * -SCREEN_CENTER_Y + SCREEN_CENTER_Y, LaneZInGeneralRegister(scrTop));
         float uFar = (dCenter - 128.0f) * 0.0078125f;
         float uSize = LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(screen.m_q, screenTop.m_q)))) * 0.008333334f;
         pbinoc->uCenter = GMax(0.0f, GMin(1.0f, 1.0f - uFar));

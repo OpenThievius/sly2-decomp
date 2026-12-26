@@ -822,7 +822,7 @@ us_address	name	other_address	pair	score	addresses
 0x114670	PvtGetCidC6	0X114670	gap	0	ok
 0x114680	CreateSharedSlotheaps_114680	0X114680	same	0	ok
 0x1147B8	CreateSharedSlotheaps_114680_thunk	0X1147B8	identical	0	ok
-0x1147D8	InitStaticBitmapA	0X1147D8	gap	11	ok
+0x1147D8	InitStaticBitmapA	0X1147D8	gap	0	ok
 0x114AC0	InitStaticBitmapA_thunk	0X114AC0	identical	0	ok
 0x114AE0	InitStaticBitmapB	0X114AE0	same	0	ok
 0x1168F8	InitStaticBitmapB_thunk	0X1168F8	identical	0	ok
@@ -1650,10 +1650,10 @@ us_address	name	other_address	pair	score	addresses
 0x13CEF8	PostCrfodbLoad__FP6CRFODB	0X13CEF8	same	0	ok
 0x13CF38	Crfodb_SpawnLoot	0X13CF38	same	0	ok
 0x13CFD8	Crfodb_OnAdd	0X13CFD8	gap	0	ok
-0x13D020	Crfodb_OnGrab	0X13D020	same	1	ok
+0x13D020	Crfodb_OnGrab	0X13D020	same	0	ok
 0x13D1A8	PpathCrfodbLoot	0X13D1A8	same	0	ok
 0x13D248	IdlootCrfodb	0X13D248	same	0	ok
-0x13D328	Crfodb_SetLootId	0X13D328	gap	14	10
+0x13D328	Crfodb_SetLootId	0X13D328	gap	0	ok
 0x13D400	StaticInitSlotheaps_13d400	0X13D400	same	0	ok
 0x13D538	func_0013D538	0X13D538	identical	0	ok
 0x13D558	Init__10CByteQueueiPv	0X13D558	identical	0	ok
@@ -1666,7 +1666,7 @@ us_address	name	other_address	pair	score	addresses
 0x13D8B8	ReadNothing	0X13D8B8	gap	0	ok
 0x13D8C0	StaticInitSharedSlotheaps	0X13D8C0	same	0	ok
 0x13D9F8	GlobalCtorSharedSlotheaps	0X13D9F8	identical	0	ok
-0x13DA18	LoadSwFromBrx		none		
+0x13DA18	LoadSwFromBrx	0X13DA18	aligned	14	
 0x13DF80	LoadSwStringsFromBrx	0X13DF98	same	0	ok
 0x13E0E0	LoadSwBspFromBrx	0X13E0F8	same	0	ok
 0x13E210	func_0013E210	0X13E228	same	0	ok
@@ -1754,8 +1754,8 @@ us_address	name	other_address	pair	score	addresses
 0x143380	DropJtLoot	0X143398	same	0	ok
 0x1433C8	DeliverJtLoot	0X1433E0	same	0	ok
 0x143410	PpathFindBootyOid	0X143428	same	0	ok
-0x143678	UpdateJtLootSave		none		
-0x143AF0	func_00143AF0		none		
+0x143678	UpdateJtLootSave	0X143690	aligned	0	ok
+0x143AF0	func_00143AF0	0X143B28	aligned	0	ok
 0x143BD8	func_00143BD8	0X143C18	same	0	ok
 0x143C78	func_00143C78	0X143CB8	same	0	ok
 0x143CF8	JT_TranslateToPos	0X143D38	same	0	ok
@@ -1837,9 +1837,9 @@ us_address	name	other_address	pair	score	addresses
 0x147278	UpdateWipeState	0X1472B8	same	0	ok
 0x147338	HandleWipeMessage	0X147378	same	0	ok
 0x147410	SetWipeState	0X147450	same	0	ok
-0x1475C0	DrawWipeSetup	0X147600	same	6	ok
+0x1475C0	DrawWipeSetup	0X147600	same	0	ok
 0x1477B0	FUpdateSwDuringWipe	0X1477F0	identical	0	ok
-0x1477D8	UpdateWipe	0X147818	gap	4	ok
+0x1477D8	UpdateWipe	0X147818	gap	0	ok
 0x147C20	StartWipe	0X147C60	same	0	ok
 0x147CC8	StaticInitSwSlotheaps_2	0X147D08	same	0	ok
 0x147E00	StaticInitSwSlotheaps_2_thunk	0X147E40	same	0	ok
@@ -1928,9 +1928,9 @@ us_address	name	other_address	pair	score	addresses
 0x14B468	func_0014B468	0X14B4A8	same	0	ok
 0x14B508	StaticInitSlotheaps_14b508	0X14B548	same	0	ok
 0x14B640	GlobalCtor_14b640	0X14B680	same	0	ok
-0x14B660	func_0014B660		none		
+0x14B660	func_0014B660	0X14B6A0	aligned	0	ok
 0x14B670	CFileLocation_Cb		none		
-0x14B690	PchzFidName_14b690		none		
+0x14B690	PchzFidName_14b690	0X14B6B8	aligned	0	ok
 0x14B6A0	StaticInitSlotheaps_14b6a0	0X14B6C8	same	0	ok
 0x14B7D8	GlobalCtor_14b7d8	0X14B800	same	0	ok
 0x14B7F8	CpchzTokenizePath__FPc	0X14B820	same	0	ok
@@ -1967,7 +1967,7 @@ us_address	name	other_address	pair	score	addresses
 0x14CE88	func_0014CE88	0X14CEB0	same	0	ok
 0x14CFC0	StaticInitSharedSlotheaps_thunk	0X14CFE8	same	0	ok
 0x14D068	InitClock	0X14D090	same	0	ok
-0x14D0B8	MarkClockTick__FP5CLOCK	0X14D0E0	same	4	ok
+0x14D0B8	MarkClockTick__FP5CLOCK	0X14D0E0	same	0	ok
 0x14D1D0	SetClockRate	0X14D1F8	same	0	ok
 0x14D1F8	RecalcClockRate	0X14D220	identical	0	ok
 0x14D240	TickReadCount	0X14D268	identical	0	ok
@@ -1977,13 +1977,13 @@ us_address	name	other_address	pair	score	addresses
 0x14D470	func_0014D470	0X14D498	gap	0	ok
 0x14D478	UpdateCmLast	0X14D4A0	same	0	ok
 0x14D650	bevy_camera_cm_14d650	0X14D678	identical	0	ok
-0x14D6D8	InitCm	0X14D700	same	2	ok
+0x14D6D8	InitCm	0X14D700	same	0	ok
 0x14D8C0	SetResetFlag__FP2CM	0X14D8E8	identical	0	ok
 0x14D8D8	bevy_camera_cm_14d8d8	0X14D900	identical	0	ok
 0x14D8F8	CombineEyeLookAtProj	0X14D920	same	0	ok
 0x14DA08	BuildFrustrum	0X14DA30	identical	0	ok
-0x14DB70	RecalcCmFrustrum__FP2CM	0X14DB98	same	1	ok
-0x14DC58	UpdateCmMat4	0X14DC80	same	2	ok
+0x14DB70	RecalcCmFrustrum__FP2CM	0X14DB98	same	0	ok
+0x14DC58	UpdateCmMat4	0X14DC80	same	0	ok
 0x14E000	func_0014E000	0X14E028	identical	0	ok
 0x14E078	func_0014E078	0X14E0A0	same	0	ok
 0x14E148	bevy_camera_cm_14e148	0X14E170	identical	0	ok
@@ -2096,9 +2096,9 @@ us_address	name	other_address	pair	score	addresses
 0x152810	BindRhythmCrowd	0X152838	same	0	ok
 0x152970	UpdateRhythm	0X152998	same	0	ok
 0x152B58	UpdateRhythmCrowd	0X152B80	same	0	ok
-0x152C58	DrawRhythmHud	0X152C80	same	2	ok
+0x152C58	DrawRhythmHud	0X152C80	same	0	ok
 0x153128	SetRhythmState	0X153150	same	0	ok
-0x1531A8	SetRhythmBeats	0X1531D0	same	4	ok
+0x1531A8	SetRhythmBeats	0X1531D0	same	0	ok
 0x1532D8	QueueRhythmCue	0X153300	same	0	ok
 0x1533B0	JudgeRhythmPress	0X1533D8	same	0	ok
 0x1535A0	GAccuracyRhythmCue	0X1535C8	same	0	ok
@@ -2275,7 +2275,7 @@ us_address	name	other_address	pair	score	addresses
 0x15D880	SetEpselHint	0X15D8A8	same	0	ok
 0x15D8F8	FormatEpselPercent	0X15D920	same	0	ok
 0x15D9C0	FormatEpselTime	0X15D9E8	same	0	ok
-0x15DA88	func_0015DA88	0X15DAB0	same	2	ok
+0x15DA88	func_0015DA88	0X15DAB0	same	0	ok
 0x15DB28	epsel__static_initialization_and_destruction_0	0X15DB50	same	0	ok
 0x15DC60	func_0015DC60	0X15DC88	same	0	ok
 0x15DC80	InitFade	0X15DCA8	same	0	ok
@@ -2300,14 +2300,14 @@ us_address	name	other_address	pair	score	addresses
 0x15EF00	StartupFont	0X15EF28	same	0	ok
 0x15EF30	InitFonts	0X15EF58	same	0	ok
 0x15EFA0	PfontFromCh	0X15EFC8	same	0	ok
-0x15F000	ResetFontClipRect	0X15F028	same	1	ok
+0x15F000	ResetFontClipRect	0X15F028	same	0	ok
 0x15F078	PushScaling__5CFontff	0X15F0A0	identical	0	ok
 0x15F0C0	PopFontScale	0X15F0E8	identical	0	ok
 0x15F0F0	DxFromCh__8CFontBrxc	0X15F118	same	0	ok
 0x15F148	AddFontImagesToFrame	0X15F170	same	0	ok
-0x15F220	BeginFontDraw	0X15F248	same	2	ok
+0x15F220	BeginFontDraw	0X15F248	same	0	ok
 0x15F3E8	BeginFontGlyphPacket	0X15F410	same	0	ok
-0x15F480	DrawFontGlyph	0X15F4A8	same	5	ok
+0x15F480	DrawFontGlyph	0X15F4A8	same	0	ok
 0x15F710	LoadBuiltInFont	0X15F738	same	0	ok
 0x15F888	RegisterFont	0X15F8B0	same	0	ok
 0x15F8A8	FindFontGlyph	0X15F8D0	same	0	ok
@@ -2335,22 +2335,22 @@ us_address	name	other_address	pair	score	addresses
 0x160C80	SendRenderFrameToDma	0X160CA8	same	0	ok
 0x160CE0	ClearPendingFrame__FP3FRM	0X160D08	same	0	ok
 0x160E68	DrainRenderFrames	0X160E90	same	0	ok
-0x160F98	BlendPrevFrame__Fv	0X160FC0	same	5	ok
+0x160F98	BlendPrevFrame__Fv	0X160FC0	same	0	ok
 0x161238	func_00161238	0X161260	same	0	ok
 0x161388	func_00161388	0X1613B0	same	0	ok
-0x1613A8	func_001613A8	0X1613D0	gap	1	ok
+0x1613A8	func_001613A8	0X1613D0	gap	0	ok
 0x1613F8	JobMgr_Construct	0X161420	same	0	ok
 0x161458	ClearDifficultySuckPaths_thunk	0X161480	same	0	ok
 0x161478	UpdatePlayTime	0X1614A0	same	0	ok
 0x161660	NPercentComplete	0X161688	same	0	ok
 0x161798	GetGameCoins	0X1617C0	same	0	ok
-0x1617E0	SetGameCoins		none		
+0x1617E0	SetGameCoins	0X161808	aligned	0	ok
 0x161868	ShowCoinBlot	0X161898	same	0	ok
 0x1618B0	ShowClueBlot	0X1618E0	same	0	ok
 0x1618F8	ShowCountdownBlot	0X161928	same	0	ok
 0x161958	HideCountdownBlot	0X161988	identical	0	ok
 0x1619A0	bevy_camera_follow_activity	0X1619D0	same	0	ok
-0x161A58	bevy_game_app_job_level_loaded		none		
+0x161A58	bevy_game_app_job_level_loaded	0X161A88	aligned	0	ok
 0x161F10	func_00161F10	0X161E68	identical	0	ok
 0x161F48	ApplyTaskStateRequests	0X161EA0	same	0	ok
 0x161FC8	GrfOfState	0X161F20	identical	0	ok
@@ -2389,7 +2389,7 @@ us_address	name	other_address	pair	score	addresses
 0x1633E8	FIsCurrentJob	0X163340	gap	0	ok
 0x163400	FEndTaskComplete	0X163358	same	0	ok
 0x163430	func_00163430	0X163388	identical	0	ok
-0x163460	SaveJobVariables		none		
+0x163460	SaveJobVariables	0X1633B8	aligned	0	ok
 0x1635A0	InitTask	0X163508	same	0	ok
 0x1635F8	LoadTaskFromBrx	0X163560	same	0	ok
 0x1637E8	FTaskRunning	0X163750	same	0	ok
@@ -2407,7 +2407,7 @@ us_address	name	other_address	pair	score	addresses
 0x164098	func_00164098	0X164000	identical	0	ok
 0x164100	VisitTaskInOrder	0X164068	same	0	ok
 0x164270	RestoreTaskStateFromSave	0X1641D8	same	0	ok
-0x1643B0	SaveTaskVariables		none		
+0x1643B0	SaveTaskVariables	0X164318	manual	0	ok
 0x1645D0	FTaskPrerequisitesDone	0X164548	identical	0	ok
 0x164640	RequestTaskState	0X1645B8	same	0	ok
 0x164858	ForceTaskState	0X1647D0	same	0	ok
@@ -2417,7 +2417,7 @@ us_address	name	other_address	pair	score	addresses
 0x164BC8	func_00164BC8	0X164B40	same	0	ok
 0x164C58	func_00164C58	0X164BD0	same	0	ok
 0x164CE8	CollectTaskPrerequisites	0X164C60	same	0	ok
-0x164DF0	SetTaskState	0X164D68	gap	20	10
+0x164DF0	SetTaskState	0X164D68	gap	0	ok
 0x165118	SendTaskTimeLimit	0X165090	same	0	ok
 0x165170	SendTaskEvent	0X1650E8	same	0	ok
 0x1651D8	RestartAtTaskOid	0X165150	same	0	ok
@@ -2432,7 +2432,7 @@ us_address	name	other_address	pair	score	addresses
 0x165DC0	SetSwCurrentJob	0X165D38	same	0	ok
 0x165DE8	SetSwCurrentTask	0X165D60	same	0	ok
 0x165E10	SetSwRestartTask	0X165D88	same	0	ok
-0x165E38	StartGameFromSave		none		
+0x165E38	StartGameFromSave	0X165DB0	aligned	0	ok
 0x166008	ApplyPendingSave	0X165F90	same	0	ok
 0x1660F8	RestartBootQueue	0X166080	same	0	ok
 0x166118	StaticInitSlotheaps_166118	0X1660A0	same	0	ok
@@ -2486,9 +2486,9 @@ us_address	name	other_address	pair	score	addresses
 0x16CAA0	LoadGlobStreamedFromBrx	0X16CA28	same	0	ok
 0x16CF78	LoadGlobIndexedFromBrx	0X16CF00	same	0	ok
 0x16D698	func_0016D698	0X16D620	identical	0	ok
-0x16D6C8	func_0016D6C8	0X16D650	gap	6	ok
-0x16DA48	func_0016DA48	0X16D9D0	same	2	ok
-0x16DD58	func_0016DD58	0X16DCE0	same	5	ok
+0x16D6C8	func_0016D6C8	0X16D650	gap	0	ok
+0x16DA48	func_0016DA48	0X16D9D0	same	0	ok
+0x16DD58	func_0016DD58	0X16DCE0	same	0	ok
 0x16E1A8	func_0016E1A8	0X16E130	same	0	ok
 0x16E228	func_0016E228	0X16E1B0	same	0	ok
 0x16E298	AddBitmapUploads	0X16E220	same	0	ok
@@ -2511,15 +2511,15 @@ us_address	name	other_address	pair	score	addresses
 0x16F560	SyncVBlank__Fv	0X16F4E8	same	0	ok
 0x16F590	SwapGsBuffers__Fv	0X16F518	same	0	ok
 0x16F6B8	RestoreGsBuffers__Fv	0X16F640	same	0	ok
-0x16F788	ResetDisplayBuffers	0X16F710	same	1	ok
+0x16F788	ResetDisplayBuffers	0X16F710	same	0	ok
 0x16F868	ResetGs__Fv	0X16F7F0	same	0	ok
 0x16F8B8	SendGsPacketAndWait	0X16F840	same	0	ok
-0x16F960	BuildClearGifs__FP2QWG4RGBAi	0X16F8E8	same	2	ok
+0x16F960	BuildClearGifs__FP2QWG4RGBAi	0X16F8E8	same	0	ok
 0x16FAF8	BuildFbaGif	0X16FA80	same	0	ok
 0x16FB78	BuildFrameTextureGifs	0X16FB00	same	0	ok
 0x16FCA8	BuildDrawEnvGifs	0X16FC30	same	0	ok
 0x170048	BuildAllDrawEnvGifs	0X16FFD0	same	0	ok
-0x1700D0	StartupGs__Fv	0X170058	same	2	ok
+0x1700D0	StartupGs__Fv	0X170058	same	0	ok
 0x170278	SendPacketToBothBuffers	0X170200	same	0	ok
 0x170348	ClearFrameBuffers__Fv	0X1702D0	same	0	ok
 0x1703C0	NLog2__FUi	0X170348	identical	0	ok
@@ -3093,7 +3093,7 @@ us_address	name	other_address	pair	score	addresses
 0x194558	FAttachAllowsGadget	0X1944E0	same	0	ok
 0x194640	func_00194640	0X1945C8	identical	0	ok
 0x194688	InsertTargetCandidate	0X194610	same	0	ok
-0x194A40	BuildJtTargetList	0X1949C8	same	1	ok
+0x194A40	BuildJtTargetList	0X1949C8	same	0	ok
 0x194F48	func_00194F48	0X194ED0	identical	0	ok
 0x194F70	UpdateSwTargetList	0X194EF8	same	0	ok
 0x195368	EmitTargetSparkles	0X1952F0	same	0	ok
@@ -3230,10 +3230,10 @@ us_address	name	other_address	pair	score	addresses
 0x1A2BB0	func_001A2BB0	0X1A2B38	same	0	ok
 0x1A2BD0	func_001A2BD0	0X1A2B58	same	0	ok
 0x1A2C20	func_001A2C20	0X1A2BA8	same	0	ok
-0x1A2C48	func_001A2C48	0X1A2BD0	same	1	ok
+0x1A2C48	func_001A2C48	0X1A2BD0	same	0	ok
 0x1A2C98	func_001A2C98	0X1A2C20	same	0	ok
 0x1A2CC0	func_001A2CC0	0X1A2C48	same	0	ok
-0x1A2DA0	func_001A2DA0		none		
+0x1A2DA0	func_001A2DA0	0X1A2D60	aligned	0	ok
 0x1A2EC8	func_001A2EC8	0X1A2E90	same	0	ok
 0x1A3000	func_001A3000	0X1A2FC8	same	0	ok
 0x1A3020	func_001A3020	0X1A2FE8	same	0	ok
@@ -3274,13 +3274,13 @@ us_address	name	other_address	pair	score	addresses
 0x1A4AD8	func_001A4AD8	0X1A4AA0	same	0	ok
 0x1A4CB0	light__static_initialization_and_destruction_0	0X1A4C78	same	0	ok
 0x1A4DE8	func_001A4DE8	0X1A4DB0	same	0	ok
-0x1A4E08	StartBootQueue	0X1A4DD0	same	1	ok
+0x1A4E08	StartBootQueue	0X1A4DD0	same	0	ok
 0x1A4E70	FBootQueueHasEntries	0X1A4E38	gap	0	ok
 0x1A4E80	RunNextBootQueueEntry	0X1A4E48	same	0	ok
 0x1A4FB0	PentryAddBootQueue	0X1A4F78	same	0	ok
 0x1A5020	AddBootQueueMovie	0X1A4FE8	same	0	ok
 0x1A5078	AddBootQueueLevel	0X1A5040	same	0	ok
-0x1A50F8	AddBootQueueCardCheck		none		
+0x1A50F8	AddBootQueueCardCheck	0X1A50C0	aligned	0	ok
 0x1A5118	func_001A5118	0X1A50F8	same	0	ok
 0x1A5250	func_001A5250	0X1A5230	same	0	ok
 0x1A5270	InitLo	0X1A5250	same	0	ok
@@ -3357,11 +3357,11 @@ us_address	name	other_address	pair	score	addresses
 0x1A7348	ConvertAloVec	0X1A7328	identical	0	ok
 0x1A73C0	StaticInitSlotheaps_1a73c0	0X1A73A0	same	0	ok
 0x1A74F8	GlobalCtorSlotheaps_1a74f8	0X1A74D8	same	0	ok
-0x1A7518	main		none		
+0x1A7518	main	0X1A74F8	aligned	0	ok
 0x1A7630	func_001A7630	0X1A7640	same	0	ok
 0x1A7890	func_001A7890	0X1A78A0	same	0	ok
 0x1A7900	func_001A7900	0X1A7910	same	0	ok
-0x1A7970	StartupAll	0X1A7980	same	1	ok
+0x1A7970	StartupAll	0X1A7980	same	0	ok
 0x1A7AC0	StaticInitSlotheaps_1a7ac0	0X1A7BB8	same	0	ok
 0x1A7BF8	GlobalCtorSlotheaps_1a7bf8	0X1A7CF0	same	0	ok
 0x1A7C18	PxpAdd	0X1A7D10	same	0	ok
@@ -3397,14 +3397,14 @@ us_address	name	other_address	pair	score	addresses
 0x1AB088	FMemcardThreadValid__FP7MEMCARD	0X1AB180	gap	0	ok
 0x1AB098	FinishMemoryCardCall	0X1AB190	same	0	ok
 0x1AB128	InitSave	0X1AB220	same	0	ok
-0x1AB1A0	UpdateSave__FP4SAVE		none		
+0x1AB1A0	UpdateSave__FP4SAVE	0X1AB298	aligned	0	ok
 0x1AB398	CompareMemoryCardEntryTimes	0X1AB498	identical	0	ok
-0x1AB418	SetSaveState		none		
-0x1AB630	func_001AB630		none		
+0x1AB418	SetSaveState	0X1AB518	aligned	0	ok
+0x1AB630	func_001AB630	0X1AB720	aligned	0	ok
 0x1AB6C0	FormatMemcard	0X1AB7D8	same	0	ok
-0x1AB750	FUN_0018c1e8		none		
-0x1AB7D0	CreateSaveDirectory		none		
-0x1AB868	CreateMemoryCardSaveFiles		none		
+0x1AB750	FUN_0018c1e8	0X1AB868	manual	0	ok
+0x1AB7D0	CreateSaveDirectory	0X1AB880	aligned	0	ok
+0x1AB868	CreateMemoryCardSaveFiles	0X1AB950	aligned	0	ok
 0x1ABA10	LoadMemoryCardSaveSlots	0X1ABAF0	same	0	ok
 0x1ABB10	BuildSlotFilePath	0X1ABBF0	same	0	ok
 0x1ABB60	func_001ABB60	0X1ABC40	same	0	ok
@@ -3416,10 +3416,10 @@ us_address	name	other_address	pair	score	addresses
 0x1ABE78	ListMemoryCardDirectory	0X1ABF58	same	0	ok
 0x1ABFC0	CheckMemoryCardFileExists	0X1AC0A0	same	0	ok
 0x1AC008	WriteMemoryCardSaveHeader	0X1AC0E8	same	0	ok
-0x1AC238	WriteMemoryCardIcon		none		
+0x1AC238	WriteMemoryCardIcon	0X1AC318	manual	0	ok
 0x1AC260	WriteMemoryCardKeyedFile		none		
 0x1AC420	WriteSaveSlot	0X1AC468	same	0	ok
-0x1AC468	InitAndWriteSaveSlot		none		
+0x1AC468	InitAndWriteSaveSlot	0X1AC4B0	aligned	0	ok
 0x1AC4C8	ReadSaveSlot	0X1AC5A8	same	0	ok
 0x1AC570	ValidateSaveSlot	0X1AC650	same	0	ok
 0x1AC598	PollMemoryCard	0X1AC678	same	0	ok
@@ -3436,13 +3436,13 @@ us_address	name	other_address	pair	score	addresses
 0x1ACAE8	MemcardMenu_PostLoad	0X1ACBC8	same	0	ok
 0x1ACB38	MemcardMenu_Reset	0X1ACC18	same	0	ok
 0x1ACB58	MemcardMenu_SetState	0X1ACC38	identical	0	ok
-0x1ACBB8	MemcardMenu_ClearState		none		
+0x1ACBB8	MemcardMenu_ClearState	0X1ACC98	aligned	0	ok
 0x1ACC18	MemcardMenu_SetDir	0X1ACD00	same	0	ok
 0x1ACC38	SetMemoryCardDisplayMode	0X1ACD20	same	0	ok
-0x1ACC80	MemcardMenu_KindOfState	0X1ACD68	same	1	ok
-0x1ACCC8	MemcardMenu_Update		none		
-0x1ACFE0	func_001ACFE0		none		
-0x1AD168	func_001AD168		none		
+0x1ACC80	MemcardMenu_KindOfState	0X1ACD68	same	0	ok
+0x1ACCC8	MemcardMenu_Update	0X1ACDB0	aligned	0	ok
+0x1ACFE0	func_001ACFE0	0X1AD108	aligned	0	ok
+0x1AD168	func_001AD168	0X1AD2E0	aligned	0	ok
 0x1AD250	func_001AD250	0X1AD3C8	same	0	ok
 0x1AD320	SlotItem_Load	0X1AD498	same	0	ok
 0x1AD3E0	func_001AD3E0	0X1AD558	same	0	ok
@@ -3502,9 +3502,9 @@ us_address	name	other_address	pair	score	addresses
 0x1AF608	PauseMenu_Pop	0X1AF780	same	0	ok
 0x1AF660	PauseMenu_Close	0X1AF7D8	same	0	ok
 0x1AF6A0	func_001AF6A0	0X1AF818	same	0	ok
-0x1AF6D0	PauseMenu_AdjustOption	0X1AF848	gap	12	7
+0x1AF6D0	PauseMenu_AdjustOption	0X1AF848	gap	0	ok
 0x1AF9C8	RefreshOptionItem	0X1AFB40	same	0	ok
-0x1AFB88	PauseMenu_ApplyOption		none		
+0x1AFB88	PauseMenu_ApplyOption	0X1AFD00	aligned	0	ok
 0x1AFF88	PauseMenu_CancelOption	0X1B0148	same	0	ok
 0x1AFFC0	CycleOptionItem	0X1B0180	same	0	ok
 0x1B0078	func_001B0078	0X1B0238	same	0	ok
@@ -3567,8 +3567,8 @@ us_address	name	other_address	pair	score	addresses
 0x1B2468	PresetTarmissAccel	0X1B2628	same	0	ok
 0x1B26C8	StaticInitSlotheaps_1b26c8	0X1B2888	same	0	ok
 0x1B2800	GlobalCtorSlotheaps_1b2800	0X1B29C0	same	0	ok
-0x1B2820	func_001B2820		none		
-0x1B2828	MpegDisplayThread		none		
+0x1B2820	func_001B2820	0X1B29E0	manual	0	ok
+0x1B2828	MpegDisplayThread	0X1B2A80	aligned	0	ok
 0x1B2940	func_001B2940	0X1B2BC8	same	0	ok
 0x1B29D0	CQueueOutputIop_FInit	0X1B2C58	same	0	ok
 0x1B2A80	Reset__15CQueueOutputIop	0X1B2D08	identical	0	ok
@@ -3590,16 +3590,16 @@ us_address	name	other_address	pair	score	addresses
 0x1B34D0	FMpegBackground	0X1B3758	same	0	ok
 0x1B3508	func_001B3508	0X1B3790	gap	0	ok
 0x1B3510	UploadMovieFrame	0X1B3798	same	0	ok
-0x1B3700	DrawMpegFrame	0X1B3988	same	4	ok
+0x1B3700	DrawMpegFrame	0X1B3988	same	0	ok
 0x1B3A48	QueueMovie	0X1B3CD0	identical	0	ok
 0x1B3B08	FPlayQueuedMovies	0X1B3D90	same	0	ok
-0x1B3BD0	Execute__5CMpeg		none		
+0x1B3BD0	Execute__5CMpeg	0X1B3E58	aligned	0	ok
 0x1B3EC0	CMpeg_Start	0X1B40F8	same	0	ok
 0x1B4058	Update__5CMpeg	0X1B4290	same	0	ok
 0x1B4140	Finish__5CMpeg	0X1B4378	same	0	ok
 0x1B41D0	FeedMovieDecoder	0X1B4408	same	0	ok
-0x1B42C0	IsMoviePlaying		none		
-0x1B42D0	StaticInitMpeg		none		
+0x1B42C0	IsMoviePlaying	0X1B44F8	aligned	0	ok
+0x1B42D0	StaticInitMpeg	0X1B4508	aligned	0	ok
 0x1B4418	GlobalCtorMpeg	0X1B4680	same	0	ok
 0x1B4438	func_001B4438	0X1B46A0	same	0	ok
 0x1B4478	func_001B4478	0X1B46E0	same	0	ok
@@ -3921,7 +3921,7 @@ us_address	name	other_address	pair	score	addresses
 0x1C7B10	func_001C7B10	0X1C7D78	gap	0	ok
 0x1C7B18	PpathClueFlag	0X1C7D80	same	0	ok
 0x1C7BB8	FClueFound	0X1C7E20	same	0	ok
-0x1C7C30	SetClueFound	0X1C7E98	gap	6	8
+0x1C7C30	SetClueFound	0X1C7E98	gap	0	ok
 0x1C7D00	func_001C7D00	0X1C7F68	gap	0	ok
 0x1C7D08	CcluesFound	0X1C7F70	same	0	ok
 0x1C7E38	func_001C7E38	0X1C80A0	same	0	ok
@@ -3931,7 +3931,7 @@ us_address	name	other_address	pair	score	addresses
 0x1C8030	PostClueLoad	0X1C8298	same	0	ok
 0x1C8090	PpathVaultFlag	0X1C82F8	same	0	ok
 0x1C8110	FVaultOpen	0X1C8378	same	0	ok
-0x1C8188	SetVaultOpen		none		
+0x1C8188	SetVaultOpen	0X1C83F0	aligned	0	ok
 0x1C8280	func_001C8280	0X1C84F0	same	0	ok
 0x1C82F0	func_001C82F0	0X1C8560	same	0	ok
 0x1C8350	func_001C8350	0X1C85C0	same	0	ok
@@ -3945,13 +3945,13 @@ us_address	name	other_address	pair	score	addresses
 0x1C8D20	Begin__5CProg	0X1C8F90	identical	0	ok
 0x1C8D40	SetRemain__5CProgi	0X1C8FB0	same	0	ok
 0x1C8DB8	End__5CProg	0X1C9028	identical	0	ok
-0x1C8DD8	Draw__5CProg	0X1C9048	same	12	ok
+0x1C8DD8	Draw__5CProg	0X1C9048	same	0	ok
 0x1C9058	StartLoadingLogo	0X1C92C8	same	0	ok
 0x1C9090	func_001C9090	0X1C9300	gap	0	ok
 0x1C9098	StopLoadingLogo	0X1C9308	same	0	ok
 0x1C90D0	InitLoadingLogoThread	0X1C9340	same	0	ok
 0x1C9190	LoadingLogoThread	0X1C9400	same	0	ok
-0x1C93E0	DrawLoadingLogo	0X1C9650	same	3	ok
+0x1C93E0	DrawLoadingLogo	0X1C9650	same	0	ok
 0x1C9688	StaticInitLoadingLogo	0X1C98F8	same	0	ok
 0x1C9920	StaticInitLoadingLogo_thunk	0X1C9B90	same	0	ok
 0x1C9940	MakeCloneId	0X1C9BB0	gap	0	ok
@@ -4024,8 +4024,8 @@ us_address	name	other_address	pair	score	addresses
 0x1CD308	func_001CD308	0X1CD578	same	0	ok
 0x1CD498	StaticInitSlotheaps_1cd498	0X1CD708	same	0	ok
 0x1CD5D0	func_001CD5D0	0X1CD840	same	0	ok
-0x1CD5F0	FillScreenRect__FP4RGBAP4GIFSffff	0X1CD860	same	3	ok
-0x1CD780	bevy_camera_cm_screen_px_ps2	0X1CD9F0	same	4	ok
+0x1CD5F0	FillScreenRect__FP4RGBAP4GIFSffff	0X1CD860	same	0	ok
+0x1CD780	bevy_camera_cm_screen_px_ps2	0X1CD9F0	same	0	ok
 0x1CD998	AddDrawEntry	0X1CDC08	same	0	ok
 0x1CD9E0	func_001CD9E0	0X1CDC50	same	0	ok
 0x1CDA80	func_001CDA80	0X1CDCF0	same	0	ok
@@ -4146,7 +4146,7 @@ us_address	name	other_address	pair	score	addresses
 0x1D53C0	SetRumbleRums__FP6RUMBLE4RUMS	0X1D5630	same	0	ok
 0x1D5468	StopRumbleActuators__FP6RUMBLE	0X1D56D8	same	0	ok
 0x1D5498	RumbleUnknown1__Fv	0X1D5708	same	0	ok
-0x1D54B8	StoreAudioModeInSave		none		
+0x1D54B8	StoreAudioModeInSave	0X1D5728	aligned	0	ok
 0x1D55B8	func_001D55B8	0X1D5830	same	0	ok
 0x1D5650	StaticInitSlotheaps_1d5650	0X1D58C8	same	0	ok
 0x1D5788	func_001D5788	0X1D5A00	same	0	ok
@@ -4197,8 +4197,8 @@ us_address	name	other_address	pair	score	addresses
 0x1D8B20	func_001D8B20	0X1D8D98	same	0	ok
 0x1D8C10	PvFindSaveVarPath	0X1D8E88	same	0	ok
 0x1D8CC8	PpathConcatStack	0X1D8F40	same	0	ok
-0x1D8D80	ResetSaveKeepingOptions		none		
-0x1D8FF8	ApplyOptionsFromSave		none		
+0x1D8D80	ResetSaveKeepingOptions	0X1D8FF8	aligned	0	ok
+0x1D8FF8	ApplyOptionsFromSave	0X1D9388	manual	0	ok
 0x1D9280	StaticInitSlotheaps_1d9280	0X1D95C8	same	0	ok
 0x1D93B8	GlobalCtorSlotheaps_1d93b8	0X1D9700	same	0	ok
 0x1D93D8	StartupJmt__Fv	0X1D9720	identical	0	ok
@@ -4235,8 +4235,8 @@ us_address	name	other_address	pair	score	addresses
 0x1DAA08	GadgetMenu_Construct	0X1DAD50	same	0	ok
 0x1DAA48	GadgetMenu_Reset	0X1DAD90	same	0	ok
 0x1DAA78	GadgetMenu_InitPage	0X1DADC0	same	0	ok
-0x1DAA90	GadgetMenu_Update	0X1DADD8	same	1	ok
-0x1DAC58	GadgetMenu_DrawSlotLabels	0X1DAFA0	same	2	ok
+0x1DAA90	GadgetMenu_Update	0X1DADD8	same	0	ok
+0x1DAC58	GadgetMenu_DrawSlotLabels	0X1DAFA0	same	0	ok
 0x1DAE20	GadgetMenu_PgmeFind	0X1DB168	identical	0	ok
 0x1DAE58	FGadgetOnSale	0X1DB1A0	same	0	ok
 0x1DAEA8	FGadgetAcquired	0X1DB1F0	same	0	ok
@@ -4256,13 +4256,13 @@ us_address	name	other_address	pair	score	addresses
 0x1DBEF0	ShopMenu_UpdateBlot	0X1DC238	same	0	ok
 0x1DC260	ShopMenu_SetPage	0X1DC5A8	same	0	ok
 0x1DC4B0	ShopMenu_SetDirection	0X1DC7F8	same	0	ok
-0x1DC598	GetGadgetMenuText	0X1DC8E0	same	2	ok
+0x1DC598	GetGadgetMenuText	0X1DC8E0	same	0	ok
 0x1DC790	GetShopRowName	0X1DCAD8	same	0	ok
 0x1DC820	GetShopRowPrice	0X1DCB68	same	0	ok
 0x1DC890	GetLootRowName	0X1DCBD8	same	0	ok
 0x1DC9C0	GetLootRowPrice	0X1DCD08	same	0	ok
-0x1DCA30	func_001DCA30	0X1DCD78	same	3	ok
-0x1DCAB0	func_001DCAB0	0X1DCDF8	same	5	ok
+0x1DCA30	func_001DCA30	0X1DCD78	same	0	ok
+0x1DCAB0	func_001DCAB0	0X1DCDF8	same	0	ok
 0x1DCC58	JobMenu_Construct	0X1DCFA0	same	0	ok
 0x1DCCA0	JobMenu_PostLoad	0X1DCFE8	same	0	ok
 0x1DCCD8	JobMenu_Reset	0X1DD020	same	0	ok
@@ -4280,14 +4280,14 @@ us_address	name	other_address	pair	score	addresses
 0x1DD780	func_001DD780	0X1DDAC8	identical	0	ok
 0x1DD7B8	Menu52D_SetDirection	0X1DDB00	same	0	ok
 0x1DD7D8	TitleMenu_Construct	0X1DDB20	same	0	ok
-0x1DD820	func_001DD820		none		
-0x1DD888	func_001DD888		none		
-0x1DD8E0	SelectLanguage		none		
-0x1DD920	TitleMenu_Update		none		
-0x1DDB08	StartNewGame		none		
+0x1DD820	func_001DD820	0X1DDBD0	aligned	0	ok
+0x1DD888	func_001DD888	0X1DDC48	aligned	0	ok
+0x1DD8E0	SelectLanguage	0X1DDCA8	aligned	0	ok
+0x1DD920	TitleMenu_Update	0X1DDCF0	manual	0	ok
+0x1DDB08	StartNewGame	0X1DDEE8	aligned	0	ok
 0x1DDBD0	TitleMenu_SetDirection	0X1DE1D8	same	0	ok
-0x1DDBF0	GetTitlePromptText		none		
-0x1DDD40	SidEpisodeName	0X1DE500	same	10	ok
+0x1DDBF0	GetTitlePromptText	0X1DE1F8	aligned	0	ok
+0x1DDD40	SidEpisodeName	0X1DE500	same	0	ok
 0x1DDDB8	GetEpisodeNameText	0X1DE578	same	0	ok
 0x1DDE10	func_001DDE10	0X1DE5D0	same	0	ok
 0x1DDE58	func_001DDE58	0X1DE618	same	0	ok
@@ -5016,7 +5016,7 @@ us_address	name	other_address	pair	score	addresses
 0x201998	func_00201998	0X202158	same	0	ok
 0x2019F0	sprbuf__static_initialization_and_destruction_0	0X2021B0	same	0	ok
 0x201D58	func_00201D58	0X202518	same	0	ok
-0x201D78	func_00201D78	0X202538	same	2	ok
+0x201D78	func_00201D78	0X202538	same	0	ok
 0x201DC8	func_00201DC8	0X202588	same	0	ok
 0x201E88	HideReconLinks	0X202648	identical	0	ok
 0x201F00	ShowReconLinks	0X2026C0	identical	0	ok
@@ -5032,7 +5032,7 @@ us_address	name	other_address	pair	score	addresses
 0x2026F8	func_002026F8	0X202EB8	same	0	ok
 0x202730	func_00202730	0X202EF0	same	0	ok
 0x202768	bevy_ui_binoc_recon_202768	0X202F28	same	0	ok
-0x202D38	bevy_ui_binoc_recon_202d38	0X2034F8	same	4	ok
+0x202D38	bevy_ui_binoc_recon_202d38	0X2034F8	same	0	ok
 0x203568	func_00203568	0X203D28	same	0	ok
 0x2035A8	func_002035A8	0X203D68	same	0	ok
 0x203638	OnStepguardAdd__FP9STEPGUARD	0X203DF8	same	0	ok
@@ -5305,7 +5305,7 @@ us_address	name	other_address	pair	score	addresses
 0x20E180	AllocSwBuffers	0X20E940	same	0	ok
 0x20E2B0	func_0020E2B0	0X20EA70	same	0	ok
 0x20E338	func_0020E338	0X20EAF8	same	0	ok
-0x20E3C0	CreateSwSavePaths		none		
+0x20E3C0	CreateSwSavePaths	0X20EB80	aligned	0	ok
 0x20E740	func_0020E740	0X20EF38	same	0	ok
 0x20E890	ExecuteSwLoadRequest	0X20F088	same	0	ok
 0x20EFC0	SetHandsOff	0X20F7B8	same	0	ok
@@ -5363,7 +5363,7 @@ us_address	name	other_address	pair	score	addresses
 0x210B98	PdescFromEpisode	0X211390	same	0	ok
 0x210BE0	ResolveStringTable	0X2113D8	same	0	ok
 0x210CA8	PchzFromStringTable	0X2114A0	same	0	ok
-0x210CF0	StaticInitSw		none		
+0x210CF0	StaticInitSw	0X2114E8	aligned	0	ok
 0x210E70	GlobalCtorSw	0X211640	same	0	ok
 0x210E90	GlobalDtorSw	0X211660	same	0	ok
 0x210EB0	func_00210EB0	0X211680	same	0	ok
@@ -5379,7 +5379,7 @@ us_address	name	other_address	pair	score	addresses
 0x2113B8	func_002113B8	0X211B88	same	0	ok
 0x2113E0	BindTextMarquee	0X211BB0	same	0	ok
 0x211420	func_00211420	0X211BF0	same	0	ok
-0x211528	func_00211528	0X211CF8	same	3	ok
+0x211528	func_00211528	0X211CF8	same	0	ok
 0x211A80	func_00211A80	0X212250	same	0	ok
 0x211C10	func_00211C10	0X2123E0	same	0	ok
 0x211C58	func_00211C58	0X212428	same	0	ok
@@ -5395,7 +5395,7 @@ us_address	name	other_address	pair	score	addresses
 0x2121C8	func_002121C8	0X212998	identical	0	ok
 0x2121E8	FBlotLabelPlaying	0X2129B8	same	0	ok
 0x212298	LoadBlotFromBrx	0X212A68	same	0	ok
-0x2123C8	PostBlotLoad	0X212B98	same	2	ok
+0x2123C8	PostBlotLoad	0X212B98	same	0	ok
 0x2124F0	PrepareBlotMovie	0X212CC0	same	0	ok
 0x212780	ReleaseBlotMovie	0X212F50	identical	0	ok
 0x2127C8	func_002127C8	0X212F98	same	0	ok
@@ -5437,12 +5437,12 @@ us_address	name	other_address	pair	score	addresses
 0x2158C0	RemoveMovieCharacter	0X216090	same	0	ok
 0x215960	QueueMovieCharacter	0X216130	same	0	ok
 0x2159E0	DrawMovieCharacter	0X2161B0	same	0	ok
-0x215A50	FindFontCharacter		none		
-0x215AC0	InitMovieText	0X2162A0	same	1	ok
+0x215A50	FindFontCharacter	0X216220	aligned	0	ok
+0x215AC0	InitMovieText	0X2162A0	same	0	ok
 0x215BA8	InitCharacterMovieText	0X216388	same	0	ok
 0x215CA8	RewindMovieText	0X216488	same	0	ok
 0x215D00	SetMovieTextBaseColor	0X2164E0	same	0	ok
-0x215D40	ReadMovieTextChar		none		
+0x215D40	ReadMovieTextChar	0X216538	aligned	0	ok
 0x215E30	CountMovieTextCharacters	0X216650	same	0	ok
 0x215E80	TruncateMovieText	0X2166A0	same	0	ok
 0x215ED8	CMovieText_Dx	0X2166F8	same	0	ok
@@ -5450,17 +5450,17 @@ us_address	name	other_address	pair	score	addresses
 0x2160D8	CMovieText_UpdateFont	0X2168F8	identical	0	ok
 0x2161C8	CMovieText_DxMaxLine	0X2169E8	same	0	ok
 0x216260	CMovieText_GetExtents	0X216A80	same	0	ok
-0x2162D8	CMovieText_BuildGsMatrix	0X216AF8	same	2	ok
+0x2162D8	CMovieText_BuildGsMatrix	0X216AF8	same	0	ok
 0x2163B0	CMovieText_Draw	0X216BD0	same	0	ok
 0x2166B0	CMovieText_DrawAffine	0X216ED0	same	0	ok
-0x216750	CMovieText_DrawGlyphs	0X216F70	same	4	ok
+0x216750	CMovieText_DrawGlyphs	0X216F70	same	0	ok
 0x216B40	PglyphFromFontCh	0X217360	same	0	ok
 0x216B80	DxFromFontCh	0X2173A0	same	0	ok
 0x216BC8	DrawMovieTextCharacter	0X2173E8	same	0	ok
 0x217058	EmitGlyphDma	0X217878	same	0	ok
 0x217298	func_00217298	0X217AB8	same	0	ok
-0x2174C8	DrawMovieShapeCharacter	0X217CE8	same	2	ok
-0x2177E0	DrawMovieBitmapCharacter	0X218000	same	2	ok
+0x2174C8	DrawMovieShapeCharacter	0X217CE8	same	0	ok
+0x2177E0	DrawMovieBitmapCharacter	0X218000	same	0	ok
 0x217BA0	PlayRootSpriteLabel	0X2183C0	same	0	ok
 0x217C20	PlayRootSpriteLabelIndex	0X218440	same	0	ok
 0x217CA8	PlaceSpriteInstance	0X2184C8	same	0	ok
@@ -5471,7 +5471,7 @@ us_address	name	other_address	pair	score	addresses
 0x217FE0	SeekSpriteInstanceFraction	0X218800	same	0	ok
 0x218038	func_00218038	0X218858	same	0	ok
 0x218060	SeekSpriteInstanceTime	0X218880	same	0	ok
-0x218220	UpdateRootSprite	0X218A40	same	4	ok
+0x218220	UpdateRootSprite	0X218A40	same	0	ok
 0x2183E8	UpdateSpriteInstance	0X218C08	same	0	ok
 0x2185D0	func_002185D0	0X218DF0	same	0	ok
 0x2185F8	func_002185F8	0X218E18	same	0	ok
@@ -5492,8 +5492,8 @@ us_address	name	other_address	pair	score	addresses
 0x21BB68	InitDynamicTextStatics_thunk	0X21C388	same	0	ok
 0x21BB88	InitFragile__FP7FRAGILE	0X21C3A8	same	0	ok
 0x21BBD0	func_0021BBD0	0X21C3F0	same	0	ok
-0x21BC08	func_0021BC08	0X21C428	same	2	ok
-0x21BD18	func_0021BD18	0X21C538	same	3	ok
+0x21BC08	func_0021BC08	0X21C428	same	0	ok
+0x21BD18	func_0021BD18	0X21C538	same	0	ok
 0x21C0D8	func_0021C0D8	0X21C8F8	same	0	ok
 0x21C1C8	func_0021C1C8	0X21C9E8	same	0	ok
 0x21C340	func_0021C340	0X21CB60	same	0	ok
@@ -5943,7 +5943,7 @@ us_address	name	other_address	pair	score	addresses
 0x239780	PatchIsNeeded	0X23A748	same	0	ok
 0x2397E8	InitExecPS2	0X23A7B0	same	0	ok
 0x239898	func_00239898	0X23A870	identical	0	ok
-0x2398C8	func_002398C8		none		
+0x2398C8	func_002398C8	0X23A9C8	aligned	0	ok
 0x2398D0	exit	0X23AA18	same	0	ok
 0x239920	func_00239920	0X23AA68	identical	0	ok
 0x239968	InitAlarm	0X23AAB0	same	0	ok
@@ -5972,17 +5972,17 @@ us_address	name	other_address	pair	score	addresses
 0x23A920	func_0023A920	0X23BA68	same	0	ok
 0x23A9C8	func_0023A9C8	0X23BB10	gap	0	ok
 0x23AA40	func_0023AA40	0X23BB88	same	0	ok
-0x23AA98	func_0023AA98		none		
-0x23AAB8	func_0023AAB8		none		
-0x23AAC8	func_0023AAC8		none		
-0x23AAF0	func_0023AAF0		none		
-0x23AD70	func_0023AD70		none		
-0x23ADA8	func_0023ADA8		none		
-0x23AE20	func_0023AE20		none		
-0x23AE70	func_0023AE70		none		
-0x23AFA8	func_0023AFA8		none		
-0x23AFE8	func_0023AFE8		none		
-0x23B028	func_0023B028		none		
+0x23AA98	func_0023AA98	0X2372A0	manual	0	ok
+0x23AAB8	func_0023AAB8	0X2372C0	manual	0	ok
+0x23AAC8	func_0023AAC8	0X2372D0	manual	0	ok
+0x23AAF0	func_0023AAF0	0X2372F8	manual	0	ok
+0x23AD70	func_0023AD70	0X237578	manual	0	ok
+0x23ADA8	func_0023ADA8	0X2375B0	manual	0	ok
+0x23AE20	func_0023AE20	0X237628	manual	0	ok
+0x23AE70	func_0023AE70	0X237678	manual	0	ok
+0x23AFA8	func_0023AFA8	0X2377B0	manual	0	ok
+0x23AFE8	func_0023AFE8	0X2377F0	manual	0	ok
+0x23B028	func_0023B028	0X237830	manual	0	ok
 0x23B238	func_0023B238	0X23BBF8	identical	0	ok
 0x23B290	func_0023B290	0X23BC50	same	0	ok
 0x23B368	func_0023B368	0X23BD28	same	0	ok

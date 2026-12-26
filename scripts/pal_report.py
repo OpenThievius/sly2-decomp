@@ -7,8 +7,9 @@
 The US report (progress/us/report.json) gives the units, their functions with sizes, and the categories. A function counts as matched
 for PAL (fuzzy 100) when scripts/version_check.py found that the same C reproduces the PAL code (score 0) and every address its relocation
 sites point at resolves to the paired PAL address (`addresses` ok); every other function is 0: a partial US match says nothing about PAL
-until it is checked. Sizes are the US sizes (the two `.text` sections differ by 0.2%); the data sections have the PAL sizes and none of
-it counts as matched (the rodata that compiled C owns is not checked for PAL). Only names, addresses and sizes are written: no retail
+until it is checked. Sizes are the US sizes (the two `.text` sections differ by 0.2%). The data totals are the PAL sizes, and a
+data byte counts when its symbol is identical in PAL or only its addresses moved to their counterparts (config/eu/data_status.tsv,
+scripts/pal_diff.py). Only names, addresses and sizes are written: no retail
 bytes. The report is what the `SCES_525.29_report` artifact of progress.yml carries for bytematch.dev.
 
 --check needs no executable (it runs in `make check` and in CI): it fails when a matched function (src/MANIFEST.tsv) has no row in
@@ -61,15 +62,35 @@ def measures(units):
     return result
 
 
-def build(us_report, status, other_sections):
-    """The PAL report: `status` maps a function name to True when the same C reproduces the PAL code and its addresses."""
+def read_data_status(path=None):
+    """{section: (countable PAL bytes, matched bytes)} of config/eu/data_status.tsv (written by scripts/pal_diff.py)."""
+    path = path or os.path.join(LAB, 'config', 'eu', 'data_status.tsv')
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding='utf-8') as handle:
+        return {row['section']: (int(row['total']), int(row['matched'])) for row in csv.DictReader(handle, delimiter='\t')}
+
+
+def build(us_report, status, other_sections, data_status=None):
+    """The PAL report: `status` maps a function name to True when the same C reproduces the PAL code and its addresses, `data_status`
+    a data section to its (countable, matched) bytes."""
+    data_status = read_data_status() if data_status is None else data_status
     units, summaries = [], []
     for unit in us_report['units']:
         name = unit['name']
-        if name.startswith('data/'):
-            section = {'data/rodata': '.rodata', 'data/rodata-c': None, 'data/data': '.data', 'data/vutext': '.vutext', 'data/irx': '.irx'}.get(name)
+        compiled = {'data/rodata-c': '.rodata', 'data/data-c': '.data'}.get(name)
+        if compiled in data_status:
+            size, matched = data_status[compiled]
+            complete = size == matched
+            copy = {'name': name, 'sections': [{'name': compiled, 'size': str(size), 'fuzzy_match_percent': percent(matched, size),
+                                                'metadata': {}}],
+                    'functions': [], 'metadata': dict(unit.get('metadata', {}), complete=complete)}
+            summary = {'functions': [], 'data': size, 'matched_data': matched, 'complete': complete,
+                       'categories': copy['metadata'].get('progress_categories', [])}
+        elif name.startswith('data/'):
+            section = {'data/rodata': '.rodata', 'data/data': '.data', 'data/vutext': '.vutext', 'data/irx': '.irx'}.get(name)
             if section is None:
-                continue  # the rodata that compiled C owns: not checked for PAL
+                continue  # compiled data without a data_status row: not checked for PAL
             size = other_sections[section]
             if name == 'data/rodata':
                 size = other_sections['.rodata']
@@ -138,7 +159,7 @@ def make_bridge(status_path, us_names):
     bridge = {}
     for row in csv.DictReader(open(status_path, encoding='utf-8'), delimiter='\t'):
         address = int(row['us_address'], 16)
-        name = us_names.get(address)
+        name = us_names.get(address) or f'func_{address:08X}'  # the US report's name of a function the symbol list lacks
         if name and name != row['name']:
             bridge[address] = name
     return bridge

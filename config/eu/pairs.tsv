@@ -1,0 +1,18 @@
+us_address	other_address	reason
+0X1643B0	0X164318	SaveTaskVariables
+0X1AB750	0X1AB868	PAL has another function in its place, written under VERSION_EU
+0X1AC238	0X1AC318	WriteMemoryCardIcon writes the icon in chunks in PAL
+0X1B2820	0X1B29E0	alignment took the final jr of a longer PAL function
+0X1D8FF8	0X1D9388	alignment took the PAL-only function at 0x1D92B8
+0X1DD920	0X1DDCF0	TitleMenu_Update
+0X23AA98	0X2372A0	SDK code moved by -0x37F8, beyond the search window
+0X23AAB8	0X2372C0	SDK code moved by -0x37F8, beyond the search window
+0X23AAC8	0X2372D0	SDK code moved by -0x37F8, beyond the search window
+0X23AAF0	0X2372F8	SDK code moved by -0x37F8, beyond the search window
+0X23AD70	0X237578	SDK code moved by -0x37F8, beyond the search window
+0X23ADA8	0X2375B0	SDK code moved by -0x37F8, beyond the search window
+0X23AE20	0X237628	SDK code moved by -0x37F8, beyond the search window
+0X23AE70	0X237678	SDK code moved by -0x37F8, beyond the search window
+0X23AFA8	0X2377B0	SDK code moved by -0x37F8, beyond the search window
+0X23AFE8	0X2377F0	SDK code moved by -0x37F8, beyond the search window
+0X23B028	0X237830	SDK code moved by -0x37F8, beyond the search window

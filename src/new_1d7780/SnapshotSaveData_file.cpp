@@ -12,6 +12,7 @@
 #include "types.h"
 #include "alloc.h"
 #include "sw.h"
+#include "screen.h"
 #include "sndsystem.h"
 extern "C" SW B_003DD490;
 
@@ -394,30 +395,50 @@ static inline void SetGameSaveValue(SAVEPATH *ppath, CRef ref, SAVEDATA *pbSave)
     RefSetGameSaveValue(ppath, ref, pbSave);
 }
 
+#ifdef VERSION_EU
+#define OPTION_COUNT 10 /* PAL writes the current language instead of keeping the save's */
+/* the language being played */
+extern "C" int B_002E1E54;
+#else
+#define OPTION_COUNT 11
+#endif
+
 extern "C" void ResetSaveKeepingOptions(SAVEDATA *pbSave, int fKeepOptions)
 {
     char frame[0x10];
     CStackFrame_Construct(frame);
     {
     SW *pglobals = &B_003DD490;
+#ifdef VERSION_EU
+    SAVEPATH *apath[10] = { pglobals->psavepathNoVibration, pglobals->psavepathAutosaveWarned, pglobals->psavepathReverseLookAround,
+        pglobals->psavepathReverseAim, pglobals->psavepathMixerMode, pglobals->psavepathMusicVolume, pglobals->psavepathEffectsVolume,
+        pglobals->psavepathUseHeadset, pglobals->psavepathDxScreenCenter, pglobals->psavepathDyScreenCenter };
+    CRefNil aref[10];
+#else
     SAVEPATH *apath[11] = { pglobals->psavepathLang, pglobals->psavepathNoVibration, pglobals->psavepathAutosaveWarned, pglobals->psavepathReverseLookAround,
         pglobals->psavepathReverseAim, pglobals->psavepathMixerMode, pglobals->psavepathMusicVolume, pglobals->psavepathEffectsVolume,
         pglobals->psavepathUseHeadset, pglobals->psavepathDxScreenCenter, pglobals->psavepathDyScreenCenter };
     CRefNil aref[11];
+#endif
     if (fKeepOptions) {
         if (!FSaveDataMatchesLayout(&B_003E0EA8, pbSave))
             fKeepOptions = 0;
         if (fKeepOptions) {
-            for (unsigned int index = 0; index < 11; index++)
+            for (unsigned int index = 0; index < OPTION_COUNT; index++)
                 aref[index].CRef::operator=(GetSaveValue_1D8D80(apath[index], pbSave));
         }
     }
     memset(pbSave, 0, 0x5400);
     StoreAudioModeInSave();
     if (fKeepOptions) {
-        for (unsigned int index = 0; index < 11; index++)
+        for (unsigned int index = 0; index < OPTION_COUNT; index++)
             SetGameSaveValue(apath[index], aref[index], pbSave);
     }
+#ifdef VERSION_EU
+    /* the language being played is kept, whatever fKeepOptions says */
+    if (B_003DD490.psavepathLang != 0)
+        pbSave->SetInt(B_003DD490.psavepathLang, B_002E1E54);
+#endif
     }
     CStackFrame_Destructor(frame, 2);
 }
@@ -449,12 +470,31 @@ static inline s32 GetSaveInt(SAVEPATH *ppath, SAVEDATA *psave) { return RefGetGa
 
 static inline f32 GetSaveFloat(SAVEPATH *ppath, SAVEDATA *psave) { return RefGetGameSaveValue(ppath, psave).m_tag.m_g; }
 
+#ifdef VERSION_EU
+/* the language picked in the language menu, -1 when none was */
+extern "C" s32 B_002CA958;
+
+/* PAL only: the language option. A language picked in the menu is written into the save first. */
+extern "C" void ApplyLanguageFromSave(SAVEDATA *psave)
+{
+    if (B_003DD490.psavepathLang != 0) {
+        if (func_001A2C98() >= 2) {
+            if (B_002CA958 != -1)
+                psave->SetInt(B_003DD490.psavepathLang, B_002CA958);
+            func_001A2BD0(GetSaveInt(B_003DD490.psavepathLang, psave));
+        }
+    }
+}
+#endif
+
 extern "C" void ApplyOptionsFromSave(SAVEDATA *psave)
 {
+#ifndef VERSION_EU
     if (B_003DD490.psavepathLang != 0) {
         if (func_001A2C98() >= 2)
             func_001A2BD0(GetSaveInt(B_003DD490.psavepathLang, psave));
     }
+#endif
     if (B_003DD490.psavepathMixerMode != 0)
         SetSndPlaybackMode(&B_003DD040, GetSaveInt(B_003DD490.psavepathMixerMode, psave));
     if (B_003DD490.psavepathMusicVolume != 0)
@@ -468,7 +508,7 @@ extern "C" void ApplyOptionsFromSave(SAVEDATA *psave)
     if (B_003DD490.psavepathDxScreenCenter != 0) {
         f32 dx = GetSaveFloat(B_003DD490.psavepathDxScreenCenter, psave);
         DisplayRegs *pregs = &B_002DEB80;
-        s32 dxDisplay = func_0023E1C8(dx + 636.0f);
+        s32 dxDisplay = func_0023E1C8(dx + GS_DISPLAY_DX);
         DisplayReg64 reg1 = pregs->f40;
         DisplayReg32 reg0 = pregs->f18;
         reg1.lo = dxDisplay;
@@ -479,7 +519,7 @@ extern "C" void ApplyOptionsFromSave(SAVEDATA *psave)
     if (B_003DD490.psavepathDyScreenCenter != 0) {
         f32 dy = GetSaveFloat(B_003DD490.psavepathDyScreenCenter, psave);
         DisplayRegs *pregs = &B_002DEB80;
-        s32 dyDisplay = func_0023E1C8(dy + 50.0f);
+        s32 dyDisplay = func_0023E1C8(dy + GS_DISPLAY_DY);
         DisplayReg64 reg1 = pregs->f40;
         DisplayReg32 reg0 = pregs->f18;
         reg1.mid = dyDisplay & ~1;

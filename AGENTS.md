@@ -41,6 +41,20 @@ a port is **additive** (headers, typedefs, asserts, metadata, notes) and never c
   records it in `config/matching/function_status.tsv`, with PS2 FPU behaviour (no denormals, infinities or NaNs) where results depend on it.
 - **No "equivalent C".** C that behaves like a function but does not reproduce its bytes is not a match: never in `src/` or the reports.
 
+## PAL source
+
+One source builds both versions (ruled 2026-12-26, as [sly1-decomp](https://github.com/OpenThievius/sly1-decomp)). `make pal` compiles each
+file again with `-DVERSION_EU` and the same flags; where PAL's bytes differ, the file says so under that macro, at the smallest unit that
+holds the difference. US is the default branch: it must stay byte-identical (`make elf`).
+
+1. **A type** PAL lays out differently: fields under `#ifdef VERSION_EU` in the shared header, never a second PAL struct.
+2. **A constant**: one name, defined per version, in the header that owns the quantity (`include/clock.h` `FRAME_SECONDS`), or at the top of
+   the file when only that file reads it. A literal becomes an expression of the name only where both versions fold to exactly retail's value.
+3. **A few lines**: `#ifdef VERSION_EU` / `#else` / `#endif` around whole statements, PAL's first.
+4. **A whole function** that differs throughout: two full definitions under `#ifdef` / `#else`.
+
+Test the macro alone (`#ifdef VERSION_EU`, `#ifndef VERSION_EU`): no `#elif`, no compound test. All matching rules apply to PAL's branch.
+
 ## Matching rules
 
 - **A match is retail's bytes in a build that equals retail.** Not an object on its own, not a masked comparison, not a model's claim.
@@ -65,7 +79,7 @@ a port is **additive** (headers, typedefs, asserts, metadata, notes) and never c
   | Microprogram interface: one instruction naming one fixed VU register (a load, a store, a control register, `vcallms`, the `vnop` before it) | `include/vu0inline.h` helpers named for the register | none |
   | Fixed `$vf` register variables inside per-entry-point microprogram helpers (one instruction per `asm`) | `include/microprograms.h` only | none |
   | Fixed `$vf` register variables and the `vcallms`/`cfc2.i` statements of a microprogram's caller | `0x1D5808`, `0x1664A0`, `0x1684D0`, `0x22FAA0` only | `// vcallms-abi-ok: <that address> <reason>` |
-  | The save-data member helper, which never reads `this` | `SAVEDATA` in `include/memcard.h` only | `// this-ok: <what it fixes>` |
+  | The save-data member helper, which never reads `this` (US; PAL passes it) | `SAVEDATA` in `include/memcard.h` only | `// this-ok: <what it fixes>` |
   | Game data defined in C, typed, reproducing retail's bytes | any source | `// data-ok: typed from <reader>` past 64 words |
 
 - **Permanent blockers stay assembly.** Remnants, hand-written code and frameless system or MMI functions (`config/us/blockers.tsv`,

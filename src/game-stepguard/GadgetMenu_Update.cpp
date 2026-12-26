@@ -1,4 +1,5 @@
 #include "gadgetmenu.h"
+#include "textid.h"
 extern "C" {
 extern int D_002C3258[];
 extern char B_003DD490[];
@@ -33,7 +34,7 @@ void GadgetMenu_Update(GADGETMENU *menu)
     if (FJoyButtonPressed(menu->pjoy, 0x7E8) != 0) {
         GADGETMENUENTRY *pgme = GadgetMenu_PgmeFind(menu, menu->gadget);
         if (pgme == 0 || (pgme->flags & 1) == 0)
-            Menu_SetDialog(menu, 1, 0xE2);
+            Menu_SetDialog(menu, 1, 0xE2 + TEXT_ID_SHIFT);
         else
             Menu_SetDialog(menu, 1, 0x31);
     }

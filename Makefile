@@ -90,9 +90,10 @@ land: ## After a search or a matching round (ONLY="0xADDR ..." registers just th
 	@if [ -f work/elf/SCES_525.29 ]; then $(MAKE) pal; else echo "no work/elf/SCES_525.29: PAL skipped"; fi
 	$(MAKE) readme
 
-pal: ## PAL (needs work/elf/SCES_525.29, see docs/build/building.md): pair the functions, check the matched ones, write progress/eu/report.json
+pal: ## PAL (needs work/elf/SCES_525.29, see docs/build/building.md): pair the functions, check the matched ones, list the differences (config/eu/*_diff.tsv), write progress/eu/report.json
 	.venv/bin/python scripts/pair_versions.py
 	.venv/bin/python scripts/version_check.py --jobs $(JOBS)
+	.venv/bin/python scripts/pal_diff.py
 	.venv/bin/python scripts/pal_report.py
 
 config: ## Regenerate config/us/sly2.us.yaml and pieces.tsv: one unit per module for code, rodata and data

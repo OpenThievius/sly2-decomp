@@ -48,10 +48,10 @@ void MarkClockTick__FP5CLOCK(CLOCK *clock, int realOnly)
     u64 now = TickReadCount(clock);
     u64 diff = now - view->ticks;
     float seconds = (float)diff * 3.390842e-9f;
-    float hi = 0.033333335f;
+    float hi = FRAME_SECONDS * 2;
     float dt;
-    if (seconds < 0.016666668f)
-        dt = 0.016666668f;
+    if (seconds < FRAME_SECONDS)
+        dt = FRAME_SECONDS;
     else if (hi < seconds)
         dt = hi;
     else

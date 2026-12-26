@@ -10,6 +10,7 @@
 #include "ps2inline.h"
 #include "lm.h"
 #include "cm.h"
+#include "screen.h"
 #include "ctextbox.h"
 
 struct GIFS {
@@ -28,8 +29,8 @@ extern "C" void FillScreenRect__FP4RGBAP4GIFSffff(RGBA *prgba, GIFS *pgifs, floa
     pgifs->PackAD(0x47, 0x31001);
     pgifs->PackAD(0x42, 0x44);
     pgifs->PackRGBA(*(unsigned int *)prgba);
-    pgifs->PackXYZF((int)((x0 * 0.8f + 1792.0f) * 16.0f), (int)((y0 * 0.45454547f + 1936.0f) * 16.0f), 0, 0);
-    pgifs->PackXYZF((int)((x1 * 0.8f + 1792.0f) * 16.0f), (int)((y1 * 0.45454547f + 1936.0f) * 16.0f), 0, 0);
+    pgifs->PackXYZF((int)((x0 * 0.8f + 1792.0f) * 16.0f), (int)((y0 * GS_LINES_PER_UNIT + GS_FIELD_TOP) * 16.0f), 0, 0);
+    pgifs->PackXYZF((int)((x1 * 0.8f + 1792.0f) * 16.0f), (int)((y1 * GS_LINES_PER_UNIT + GS_FIELD_TOP) * 16.0f), 0, 0);
 }
 
 /* a text to draw (font/, screen-font/): InitMovieText fills all of it, 0xA0 bytes */
@@ -90,12 +91,12 @@ extern "C" void bevy_camera_cm_screen_px_ps2(QW posWorld, float scale, char *pch
         return;
     SCREENTEXT text;
     InitMovieText(&text, pchz, GLimitLm__FP2LMf(&D_002C1F28, scale * (D_002C1F20 / (B_002DDF40.xScreenRange * depth))));
-    SCREENTEXTBOX textBox(0.0f, 0.0f, 640.0f, 492.80002f, 0xFF808080);
+    SCREENTEXTBOX textBox(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT, 0xFF808080);
     float dxText;
     float dyText;
     CMovieText_GetExtents(&text, &dxText, &dyText);
     float xScreen = (LaneX(posScreen) * 0.5f + 0.5f) * 640.0f;
-    float yScreen = (0.5f - LaneYInGeneralRegister(posScreen) * 0.5f) * 492.80002f;
+    float yScreen = (0.5f - LaneYInGeneralRegister(posScreen) * 0.5f) * SCREEN_HEIGHT;
     textBox.x = xScreen - dxText * 0.5f - (float)D_002C1F30;
     textBox.y = yScreen - dyText - (float)(D_002C1F34 * 2);
     textBox.dx = dxText + (float)(D_002C1F30 * 2);

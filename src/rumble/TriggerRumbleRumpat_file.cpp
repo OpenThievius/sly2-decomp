@@ -97,11 +97,17 @@ extern "C" void StoreAudioModeInSave(void)
     case 1:
         break;
     case 2:
-        B_003D4A60.SetBool(B_003DD490.psavepathNoVibration, 0);
+    {
+        SAVEPATH *path = B_003DD490.psavepathNoVibration;
+        B_003D4A60.SetBool(path, 0);
         break;
+    }
     case 3:
-        B_003D4A60.SetBool(B_003DD490.psavepathNoVibration, 1);
+    {
+        SAVEPATH *path = B_003DD490.psavepathNoVibration;
+        B_003D4A60.SetBool(path, 1);
         break;
+    }
     }
 }
 

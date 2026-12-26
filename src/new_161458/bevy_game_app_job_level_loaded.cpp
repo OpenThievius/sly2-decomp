@@ -98,6 +98,7 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR_161A58 *pjobmgr, int msg)
         } else if (B_003DD490.loadreq.grf & 0x40) {
             ApplyPendingSave();
         }
+#ifndef VERSION_EU /* PAL does this from LoadSwFromBrx */
         func_001AB630(&B_002E65E0);
         if (IEpisodeCurrent() == 0 && B_002E65E0.state == 6 && B_002E65E0.pslotCur == 0 && B_002E65E0.pslotNewest != 0) {
             if (GetSaveFloat_161A58(B_003DD490.psavepathDt, &B_003D4A60) == 0.0f) {
@@ -105,12 +106,17 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR_161A58 *pjobmgr, int msg)
                     ApplyOptionsFromSave(B_002E65E0.pslotNewest);
             }
         }
+#endif
         break;
     case 4:
         func_00165280(pjobmgr);
         break;
     case 5: {
+#ifdef VERSION_EU
+        char frame[16]; /* the CStackFrame's storage (stackframe.h) */
+#else
         int frame;
+#endif
         int ctask;
         TASK **aptask;
         CStackFrame_Construct(&frame);

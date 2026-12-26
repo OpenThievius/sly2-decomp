@@ -1,7 +1,16 @@
 #include "sly2.h"
 #include "gamesave.h"
+#include "screen.h"
 #include "cref.h"
 #include "sw.h"
+/* the display offset that centers the picture */
+#ifdef VERSION_EU
+#define DISPLAY_X_CENTER GS_DISPLAY_DX
+#define DISPLAY_Y_CENTER GS_DISPLAY_DY
+#else
+#define DISPLAY_X_CENTER GS_DISPLAY_DX
+#define DISPLAY_Y_CENTER GS_DISPLAY_DY
+#endif
 extern "C" {
 void PauseMenu_SetState(int, int);
 void ApplyOptionsFromSave(SAVEDATA *);
@@ -22,8 +31,8 @@ extern "C" void PauseMenu_ApplyOption(int menu, int *option)
         PauseMenu_SetState(menu, 9);
         break;
     case 0x3F:
-        B_003D4A60.SetFloat(B_003DD490.psavepathDxScreenCenter, RO_002F6468 - 636.0f);
-        B_003D4A60.SetFloat(B_003DD490.psavepathDyScreenCenter, RO_002F646C - 50.0f);
+        B_003D4A60.SetFloat(B_003DD490.psavepathDxScreenCenter, RO_002F6468 - DISPLAY_X_CENTER);
+        B_003D4A60.SetFloat(B_003DD490.psavepathDyScreenCenter, RO_002F646C - DISPLAY_Y_CENTER);
         PauseMenu_SetState(menu, 9);
         break;
     case 0x4E:

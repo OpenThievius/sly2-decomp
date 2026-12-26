@@ -1,16 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cfont.h"
+#include "screen.h"
 
-// The 640 by 492.8 screen the text is laid out in, and the 512 by 224 frame it is drawn to, centered in the GS's
+// The screen the text is laid out in (screen.h), and the 512-wide frame it is drawn to, centered in the GS's
 // coordinates; those and the texel coordinates have four fraction bits.
-#define SCREEN_WIDTH 640.0f
-#define SCREEN_HEIGHT 492.80002f
 #define SCREEN_TO_FRAME_X 0.8f
-#define SCREEN_TO_FRAME_Y 0.45454547f
 #define FRAME_LEFT 1792.0f
-#define FRAME_TOP 1936.0f
 #define GS_X(x) ((int)((((x) * SCREEN_TO_FRAME_X) + FRAME_LEFT) * 16.0f))
-#define GS_Y(y) ((int)((((y) * SCREEN_TO_FRAME_Y) + FRAME_TOP) * 16.0f))
+#define GS_Y(y) ((int)((((y) * GS_LINES_PER_UNIT) + GS_FIELD_TOP) * 16.0f))
 #define GS_UV(texel) ((texel) * 0x10)
 #define TEX0_HEIGHT_SHIFT 30 // TEX0's log2 of the texture height
 

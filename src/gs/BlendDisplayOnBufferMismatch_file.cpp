@@ -13,6 +13,7 @@
 #include "rgba.h"
 #include "ee.h"
 #include "gsenv.h"
+#include "screen.h"
 #include "stackframe.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF
@@ -47,7 +48,13 @@ extern int g_2dedb8; /* the field the shown buffer was drawn for */
 #define GS_IMR_FINISH_MASK 0x200
 
 #define DISPLAY_WIDTH 0x200
-#define DISPLAY_HEIGHT 0xE0
+#define DISPLAY_HEIGHT GS_FIELD_HEIGHT
+/* sceGsResetGraph's output mode */
+#ifdef VERSION_EU
+#define GS_VIDEO_MODE 3 /* PAL */
+#else
+#define GS_VIDEO_MODE 2 /* NTSC */
+#endif
 #define GS_DRAWING_OFFSET 0x800 /* the primitive coordinate of the frame's center */
 
 /* When the field on screen is not the one the buffer was drawn for, shows the buffer a line off. */
@@ -272,7 +279,7 @@ extern "C" void ResetDisplayBuffers(void)
     ClearFrameBuffers();
     SyncVBlank();
     B_002DFB5C = 0;
-    sceGsResetGraph(0, 1, 2, 1);
+    sceGsResetGraph(0, 1, GS_VIDEO_MODE, 1);
     field = ((u32) EE_REGISTER(u32, 0x12001000) >> GS_CSR_FIELD_SHIFT) & 1;
     g_2dedbc = DISPLAY_FIELD_MODE_OFF;
     D_002BE594 = 0;
@@ -376,8 +383,8 @@ extern "C" void BuildClearGifs__FP2QWG4RGBAi(QW *packet, RGBA *rgba, int clear)
     PackAD__4GIFSll(&gifs, GS_TEST_1, test);
     PackAD__4GIFSll(&gifs, GS_ALPHA_1, GS_ALPHA_NORMAL);
     for (int x = 0; x < DISPLAY_WIDTH; x += CLEAR_STRIP_WIDTH) {
-        PackAD__4GIFSll(&gifs, GS_XYZ2, ((x + 0x700) << 4) | (0x790L << 20)); /* 12.4 fixed point around the drawing offset */
-        PackAD__4GIFSll(&gifs, GS_XYZ2, ((x + 0x700 + CLEAR_STRIP_WIDTH) << 4) | (0x870L << 20));
+        PackAD__4GIFSll(&gifs, GS_XYZ2, ((x + 0x700) << 4) | ((s64)GS_FIELD_TOP_SUBPIXELS << 16)); /* 12.4 fixed point around the drawing offset */
+        PackAD__4GIFSll(&gifs, GS_XYZ2, ((x + 0x700 + CLEAR_STRIP_WIDTH) << 4) | ((s64)GS_FIELD_BOTTOM_SUBPIXELS << 16));
     }
     PackAD__4GIFSll(&gifs, GS_TEST_1, GS_TEST(0, 0, GS_ZTEST_GREATER));
     EndGifPacket(&gifs);
@@ -575,7 +582,7 @@ extern "C" s32 EnableIntc(int);
 void StartupGs(void)
 {
     InitCritSect(&B_002DFB40);
-    sceGsResetGraph(0, 1, 2, 1);
+    sceGsResetGraph(0, 1, GS_VIDEO_MODE, 1);
     sceGsSetDefDBuff(&B_002DEB80, GS_PSMCT32, DISPLAY_WIDTH, DISPLAY_HEIGHT, 3, GS_PSMZ32, 0);
     /* both display environments: circuit 1 off (PMODE EN1), the fixed blend alpha at 0x80 and used (ALP, MMOD) */
     sptr address = (sptr)&B_002DEB80;

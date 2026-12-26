@@ -3,6 +3,7 @@
 #include "ee.h"
 #include "blot.h"
 #include "vifs.h"
+#include "screen.h"
 /* a shape character of a movie: DrawMovieCharacter's kind 1 */
 struct SHAPECHARACTER { u8 unknown_0x0[0x8]; BLOT *pblot; u8 unknown_0xC[0x6]; u16 count; s32 limit; u8 unknown_0x18[0x4]; s32 call; };
 /* the 2D affine matrix of a character: the two columns, then the translation */
@@ -49,11 +50,11 @@ void DrawMovieShapeCharacter(SHAPECHARACTER *pcharacter, SHAPEMATRIX *pmatrix, S
     MATRIX4 mat;
     memset(&mat, 0, sizeof(mat));
     mat.mat[0][0] = pmatrix->xx * 0.8f;
-    mat.mat[0][1] = pmatrix->xy * 0.45454547f;
+    mat.mat[0][1] = pmatrix->xy * GS_LINES_PER_UNIT;
     mat.mat[1][0] = pmatrix->yx * 0.8f;
-    mat.mat[1][1] = pmatrix->yy * 0.45454547f;
+    mat.mat[1][1] = pmatrix->yy * GS_LINES_PER_UNIT;
     mat.mat[2][0] = pmatrix->dx * 0.8f + pcharacter->pblot->pblotSelf->field_0x9C + 786432.0f;
-    mat.mat[2][1] = pmatrix->dy * 0.45454547f + pcharacter->pblot->pblotSelf->field_0xA0 + 786432.0f;
+    mat.mat[2][1] = pmatrix->dy * GS_LINES_PER_UNIT + pcharacter->pblot->pblotSelf->field_0xA0 + 786432.0f;
     mat.mat[2][2] = 1.0f;
     mat.mat[3][3] = 1.0f;
     if (pcharacter->count >= 2U)

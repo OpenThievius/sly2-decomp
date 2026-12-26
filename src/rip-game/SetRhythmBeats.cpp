@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "rhythm.h"
+#include "screen.h"
 /* the track on the screen, and where the cursor waits before the first beat */
 #define TRACK_LEFT 100.0f
 #define TRACK_WIDTH 440.0f
-#define TRACK_HEIGHT_ON_SCREEN 468.80002f
+#define TRACK_HEIGHT_ON_SCREEN (SCREEN_HEIGHT - 24.0f)
 #define CURSOR_LEFT 10.0f
 
 void CopyAb(void *, void *, unsigned int);

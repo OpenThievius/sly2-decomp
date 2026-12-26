@@ -1,4 +1,5 @@
 #include "cfont.h"
+#include "screen.h"
 
 #define GIF_REG_AD 0xE // the GIF tag's descriptor of a register write
 #define GS_SCISSOR_1 0x40
@@ -12,7 +13,7 @@ void PackAD__4GIFSll(GIFS *gifs, s64 reg, s64 value);
 void ResetFontClipRect(CFONT *font, CTextBox *textBox, GIFS *gifs) {
     if (textBox != 0) {
         AddPrimPack__4GIFSiiUl(gifs, 0, 1, GIF_REG_AD);
-        PackAD__4GIFSll(gifs, GS_SCISSOR_1, GS_SCISSOR(0, 511, 0, 223));
+        PackAD__4GIFSll(gifs, GS_SCISSOR_1, GS_SCISSOR(0, 511, 0, GS_FIELD_HEIGHT - 1));
     }
 }
 }

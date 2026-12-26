@@ -10,6 +10,7 @@
 #include "memcardmenu.h"
 #include "memcard.h"
 #include "pausemenu.h"
+#include "titlemenu.h"
 #include "sw.h"
 #include "joy.h"
 #include "menu.h"
@@ -51,7 +52,12 @@ enum {
     CARD_PROMPT_AUTOSAVE_WARNING = 34,
     CARD_PROMPT_AUTOSAVE_FAILED = 35,
     CARD_PROMPT_CARD_REMOVED = 36,
+#ifdef VERSION_EU
+    CARD_PROMPT_LOAD_NEEDS_CARD = 46,
+    CARD_PROMPT_TITLE = 109 /* TitleMenu_Update shows it on the title screen */
+#else
     CARD_PROMPT_LOAD_NEEDS_CARD = 46
+#endif
 };
 
 /* MEMCARDMENU::mode: what follows a save */
@@ -116,6 +122,14 @@ extern "C" SW B_003DD490;
 
 extern "C" const CallbackConstant D_002A6D88;
 
+#ifdef VERSION_EU
+extern "C" TITLEMENU B_003DA530;
+
+extern "C" void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
+
+extern "C" void StartGameFromSave(void *);
+#endif
+
 /* Once the prompt has been up for a moment: takes the player's answer, or moves on when the card's thread is done. */
 extern "C" void MemcardMenu_Update(MEMCARDMENU *menu)
 {
@@ -167,10 +181,27 @@ extern "C" void MemcardMenu_Update(MEMCARDMENU *menu)
             break;
         case CARD_PROMPT_CREATING_FILES:
             if (FMemcardThreadValid__FP7MEMCARD_1ACCC8(B_002F633C) == 0) {
+#ifdef VERSION_EU
+                if (B_002E65E0.mc.busy == 0) {
+                    if (B_003DA530.fNewGamePending != 0) {
+                        if (B_002E65E0.state == MEMORY_CARD_STATE_READY) {
+                            MemcardMenu_ClearState(menu);
+                            SetMemoryCardDisplayMode(menu, CARD_MENU_PHASE_REPORT);
+                            B_002E65E0.pslotCur = B_002E65E0.pslotNewest;
+                            StartGameFromSave(B_002E65E0.pslotCur);
+                        }
+                    } else {
+                        MemcardMenu_ClearState(menu);
+                    }
+                } else {
+                    MemcardMenu_SetState(menu, CARD_PROMPT_CREATE_FAILED);
+                }
+#else
                 if (B_002E65E0.mc.busy != 0)
                     MemcardMenu_SetState(menu, CARD_PROMPT_CREATE_FAILED);
                 else
                     MemcardMenu_ClearState(menu);
+#endif
             }
             break;
         case CARD_PROMPT_SAVING:
@@ -206,7 +237,9 @@ extern "C" void MemcardMenu_Update(MEMCARDMENU *menu)
     }
 }
 
-extern "C" char B_003DA530[];
+#ifndef VERSION_EU
+extern "C" TITLEMENU B_003DA530;
+#endif
 
 extern "C" int CGc_FFindScreen(void *);
 
@@ -231,15 +264,23 @@ extern "C" void func_001ACFE0(MEMCARDMENU *menu)
     case CARD_PROMPT_UNFORMATTED:
     case CARD_PROMPT_NO_SAVE_FILES:
     case CARD_PROMPT_CARD_FULL:
-        if (CGc_FFindScreen(B_003DA530) != 0) {
+        if (CGc_FFindScreen(&B_003DA530) != 0) {
             if (func_001B0160(&B_003D9ED0) != 0) {
                 MemcardMenu_ClearState(menu);
                 SetMemoryCardDisplayMode(menu, CARD_MENU_PHASE_DISMISSED);
                 PauseMenu_Close(&B_003D9ED0);
-                StartNewGame(B_003DA530);
+                StartNewGame(&B_003DA530);
                 return;
             }
         }
+#ifdef VERSION_EU
+        if (B_003DA530.fNewGamePending != 0) {
+            MemcardMenu_ClearState(menu);
+            SetMemoryCardDisplayMode(menu, CARD_MENU_PHASE_DISMISSED);
+            StartNewGame(&B_003DA530);
+            return;
+        }
+#endif
     case CARD_PROMPT_FORMAT_FAILED:
     case CARD_PROMPT_CREATE_FAILED:
     case CARD_PROMPT_SAVE_FAILED:
@@ -265,6 +306,11 @@ extern "C" void func_001ACFE0(MEMCARDMENU *menu)
             }
         }
         break;
+#ifdef VERSION_EU
+    case CARD_PROMPT_TITLE:
+        B_003DA530.fLaunchDemo = 1;
+        break;
+#endif
     }
 }
 
@@ -549,7 +595,7 @@ extern "C" int sprintf(char *, const char *, ...);
 /* The current game's episode and percentage; nothing on the title screen. */
 void FormatCompletion(char *text)
 {
-    if (CGc_FFindScreen(B_003DA530) == 0)
+    if (CGc_FFindScreen(&B_003DA530) == 0)
         sprintf(text, RO_002A6EC8, PchzStringFromId_1AD980(B_003DD490_1AD980, SidEpisodeName(NEpisodeBest())),
                 NPercentCompleteSaveData(B_003DD490_1AD980 + 0x3A18, &B_003D4A60));
 }

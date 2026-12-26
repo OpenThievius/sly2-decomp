@@ -50,6 +50,10 @@ static inline int GetSaveInt(SAVEPATH *path, SAVEDATA *psave)
     return RefGetGameSaveValue(path, psave).m_tag.m_n;
 }
 
+#ifdef VERSION_EU
+extern "C" void ApplyLanguageFromSave(SAVEDATA *); /* a save's language takes effect before the transition */
+#endif
+
 extern "C" void StartGameFromSave(SAVEDATA *psave)
 {
     float dt = GetSaveFloat(B_003DD490.psavepathDt, psave);
@@ -60,16 +64,25 @@ extern "C" void StartGameFromSave(SAVEDATA *psave)
     }
     if (dt == 0.0f) {
         g_2deb4c = psave;
+#ifdef VERSION_EU
+        ApplyLanguageFromSave(psave);
+#endif
         B_002DEB30.oidJob = -1;
         B_002DEB30.oidTask = -1;
         B_002DEB30.oidRestart = 0x62F;
         RequestTransition(&B_003DD490, PdescFromEpisode(0), 0x189, -1, 0x48, -1);
         return;
     }
+#ifdef VERSION_EU
+    g_2deb4c = psave;
+    ApplyLanguageFromSave(psave);
+#endif
     B_002DEB30.oidJob = -1;
     B_002DEB30.oidTask = -1;
     B_002DEB30.oidRestart = -1;
+#ifndef VERSION_EU
     g_2deb4c = psave;
+#endif
     int episode = GetSaveInt(B_003DD490.psavepathEpisodeCurrent, psave);
     void *pdesc = PdescFromEpisode(episode);
     SAVEPATH *ppath = B_003DD490.apsavepathEpisodePercent[episode];

@@ -586,6 +586,9 @@ asm (check `check_source.py` on the start draft first). The new levers are in `c
 
 ## Spelling of a global's name: measured, no gain (2026-12-22)
 
+One counterexample since (2026-12-26): PAL's `TitleMenu_OpenLanguageMenu` goes from 4 to 0 by the name of `g_apauseitemLanguage`, allowed for that
+symbol only ([exceptions.md](exceptions.md)).
+
 gcse hashes a `SYMBOL_REF` by the characters of its name (`gcse.c` `hash_expr_1`,
 `source:recon-compiler gcse.c`), and the bucket order numbers the pseudos it makes, so renaming a global can
 swap two registers. sly1-decomp met this in its build with readable names (`source:sly1-decomp` commit

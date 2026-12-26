@@ -6,6 +6,13 @@
 #define SLY2_MEMCARD_H
 #include "types.h"
 
+/* The save directory's name on the card: the region's prefix, the disc's serial and a suffix. */
+#ifdef VERSION_EU
+#define SAVE_DIRECTORY_NAME "BESCES-52529YAOTWTD!"
+#else
+#define SAVE_DIRECTORY_NAME "BASCUS-97316YAOTWTD!"
+#endif
+
 /* The same entry as the save code keeps it (slot + 0x5408, 0x5C bytes): name, size, our flag bits, then the stamps. */
 typedef struct MCFILEINFO {
     /* 0x00 */ char name[0x44];

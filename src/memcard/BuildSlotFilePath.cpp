@@ -8,5 +8,5 @@ extern "C" int sprintf(char *, const char *, ...);
 extern "C" void BuildSlotFilePath(SAVE *save, SLOT *slot, char *path)
 {
     int slotNumber = (slot - save->aslot) + 1;
-    sprintf(path, "/%s/%s%d", "BASCUS-97316YAOTWTD!", "save", slotNumber);
+    sprintf(path, "/%s/%s%d", SAVE_DIRECTORY_NAME, "save", slotNumber);
 }

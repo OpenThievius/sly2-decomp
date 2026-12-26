@@ -1,6 +1,7 @@
 #include "sly2.h"
 #include "sw.h"
 #include "rgba.h"
+#include "screen.h"
 
 // A movie's text and the state its codes leave behind as it is read (ReadMovieTextChar).
 struct CMOVIETEXT {
@@ -42,8 +43,7 @@ struct MOVIEFONT {
 };
 
 #define JUSTIFY_CENTER 1
-#define FRAME_LEFT 1792.0f // the 512 by 224 frame, centered in the GS's coordinates
-#define FRAME_TOP 1936.0f
+#define FRAME_LEFT 1792.0f // the 512-wide frame, centered in the GS's coordinates
 #define DEFAULT_COLOR 0x80808080
 #define DEFAULT_ORDER 6
 
@@ -60,7 +60,7 @@ CMOVIETEXT *InitMovieText(CMOVIETEXT *movieText, int text, float scale)
     movieText->glyphScale = scale;
     movieText->scaleY = 1.0f;
     movieText->originX = FRAME_LEFT;
-    movieText->originY = FRAME_TOP;
+    movieText->originY = GS_FIELD_TOP;
     movieText->x = 0;
     movieText->y = 0;
     movieText->width = 0;
