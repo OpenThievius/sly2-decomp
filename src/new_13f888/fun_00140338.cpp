@@ -18,6 +18,6 @@ void func_00140338(JT *pjt)
             ShowClueBlot(&B_003DD490);
         SetEmitterUnpositioned(NewEmitter(0x32), 0);
         B_003DD490.tL3 = g_2dded0.t;
-        B_002DDF40.cplook.cActivate = B_002DDF40.cplook.cActivate + 1;
+        B_002DDF40.cplook.cActivate += 1;
     }
 }

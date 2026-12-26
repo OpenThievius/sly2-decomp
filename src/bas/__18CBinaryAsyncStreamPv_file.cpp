@@ -235,7 +235,7 @@ void PumpStreamReader(s32 *stream) {
 
 // Counts bytes the consumer has taken.
 void ConsumeStreamBytes(CBinaryAsyncStream *stream, s32 count) {
-    stream->consumedBytes = stream->consumedBytes + count;
+    stream->consumedBytes += count;
 }
 
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);

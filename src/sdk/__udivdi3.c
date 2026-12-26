@@ -98,9 +98,9 @@ static inline u64 DivideWithRemainder(u64 numerator, u64 denominator, u64 *remai
         if (denominatorLow > numeratorHigh) {
             COUNT_LEADING_ZEROS(leadingZeros, denominatorLow);
             if (leadingZeros != 0) {
-                denominatorLow = denominatorLow << leadingZeros;
+                denominatorLow <<= leadingZeros;
                 numeratorHigh = (numeratorHigh << leadingZeros) | (numeratorLow >> (32 - leadingZeros));
-                numeratorLow = numeratorLow << leadingZeros;
+                numeratorLow <<= leadingZeros;
             }
             DIVIDE_TWO_WORDS(quotientLow, numeratorLow, numeratorHigh, numeratorLow, denominatorLow);
             quotientHigh = 0;
@@ -114,10 +114,10 @@ static inline u64 DivideWithRemainder(u64 numerator, u64 denominator, u64 *remai
                 quotientHigh = 1;
             } else {
                 complement = 32 - leadingZeros;
-                denominatorLow = denominatorLow << leadingZeros;
+                denominatorLow <<= leadingZeros;
                 numeratorTop = numeratorHigh >> complement;
                 numeratorHigh = (numeratorHigh << leadingZeros) | (numeratorLow >> complement);
-                numeratorLow = numeratorLow << leadingZeros;
+                numeratorLow <<= leadingZeros;
                 DIVIDE_TWO_WORDS(quotientHigh, numeratorHigh, numeratorTop, numeratorHigh, denominatorLow);
             }
             DIVIDE_TWO_WORDS(quotientLow, numeratorLow, numeratorHigh, numeratorLow, denominatorLow);
@@ -155,10 +155,10 @@ static inline u64 DivideWithRemainder(u64 numerator, u64 denominator, u64 *remai
                 u32 productHigh, productLow;
                 complement = 32 - leadingZeros;
                 denominatorHigh = (denominatorHigh << leadingZeros) | (denominatorLow >> complement);
-                denominatorLow = denominatorLow << leadingZeros;
+                denominatorLow <<= leadingZeros;
                 numeratorTop = numeratorHigh >> complement;
                 numeratorHigh = (numeratorHigh << leadingZeros) | (numeratorLow >> complement);
-                numeratorLow = numeratorLow << leadingZeros;
+                numeratorLow <<= leadingZeros;
                 DIVIDE_TWO_WORDS(quotientLow, numeratorHigh, numeratorTop, numeratorHigh, denominatorHigh);
                 MultiplyUnsignedWide(quotientLow, denominatorLow, &productHigh, &productLow);
                 if (productHigh > numeratorHigh || (productHigh == numeratorHigh && productLow > numeratorLow)) {

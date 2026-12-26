@@ -26,7 +26,7 @@ StackFrame* next_stack_level(int unusedFirst, RegisterContext* context, int thir
     } else {
         frame->value = context->firstValue;
     }
-    frame->value = frame->value + frame->offset;
+    frame->value += frame->offset;
     return frame;
 }
 }

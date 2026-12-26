@@ -2,5 +2,5 @@
 #include "asega.h"
 
 void Asega_AddRef(struct ASEGA *pasega) {
-    pasega->cref = pasega->cref + 1;
+    pasega->cref += 1;
 }

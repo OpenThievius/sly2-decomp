@@ -51,7 +51,7 @@ void CMovieText_DrawGlyphs(Text_216750 *text, Ctx_216750 *ctx, Dest_216750 *dest
     if (text->centerY != 0) {
         float room = (text->roomY * text->scaleA * GS_LINES_PER_UNIT) - ((float)(line + 1) * lineHeight);
         if (text->centerY == 2) {
-            ctx->y = ctx->y + room;
+            ctx->y += room;
         } else {
             ctx->y = ctx->y + room * 0.5f;
         }
@@ -71,7 +71,7 @@ void CMovieText_DrawGlyphs(Text_216750 *text, Ctx_216750 *ctx, Dest_216750 *dest
         if (ch == 10) {
             firstOfLine = 1;
             widthPointer += 1;
-            ctx->y = ctx->y + lineHeight;
+            ctx->y += lineHeight;
         } else {
             if (firstOfLine != 0) {
                 if (text->centerX == 0) {
@@ -106,7 +106,7 @@ void CMovieText_DrawGlyphs(Text_216750 *text, Ctx_216750 *ctx, Dest_216750 *dest
                     EmitGlyphDma(glyph, ctx, dest, flags);
                     flags = emitted >= limit ? 0 : flags;
                 }
-                ctx->x = ctx->x + (DxFromFontCh(text->font, ch) * text->dxScale * text->scaleX * 0.8f);
+                ctx->x += (DxFromFontCh(text->font, ch) * text->dxScale * text->scaleX * 0.8f);
             }
         }
     }

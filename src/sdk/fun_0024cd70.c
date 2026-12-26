@@ -12,7 +12,7 @@ typedef struct BitReader {
 
 static inline void Consume(BitReader *reader, int count)
 {
-    reader->window = reader->window << count;
+    reader->window <<= count;
     reader->bitCount -= count;
     while (reader->bitCount <= 0x38) {
         reader->window |= (s64)*reader->cursor++ << (0x38 - reader->bitCount);

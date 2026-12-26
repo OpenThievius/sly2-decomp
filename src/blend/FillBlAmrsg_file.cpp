@@ -401,7 +401,7 @@ void ReblendAsegbl(ASEGBL *pasegbl)
     }
     SetAsegblIpasegDominant_1384C0(pasegbl, ipaseg);
     for (ASEGA *pasega = (ASEGA *)pasegbl->dlAsega.head; pasega != 0; pasega = pasega->pasegaNext)
-        pasega->tLocal = pasega->tLocal / pasegbl->tLength;
+        pasega->tLocal /= pasegbl->tLength;
     int imrsgc;
     for (imrsgc = 0; imrsgc < pasegbl->cmrsgc; imrsgc++) {
         MRSGC *pmrsgc = &pasegbl->pamrsgc[imrsgc];
@@ -410,7 +410,7 @@ void ReblendAsegbl(ASEGBL *pasegbl)
     if (pasegbl->cmrsgc == 0)
         CalculateBlendAmrsg__FiiPviiP4MRSGPf_1384C0(pasegbl, 0, 0, 0, &pasegbl->tLength);
     for (ASEGA *pasega = (ASEGA *)pasegbl->dlAsega.head; pasega != 0; pasega = pasega->pasegaNext)
-        pasega->tLocal = pasega->tLocal * pasegbl->tLength;
+        pasega->tLocal *= pasegbl->tLength;
     ASEG *pasegEvents = pasegbl->pasegEvents;
     if (pasegEvents != 0) {
         float gScale = pasegbl->tLength / pasegEvents->tLength;

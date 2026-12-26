@@ -32,7 +32,7 @@ int FormatFloatDigits(char *buffer, int size, TFT *format, double value)
     if (format->chType == 'g') {
         if (firstExponent < -4 || firstExponent >= format->cchPrec) {
             useExponent = 1;
-            format->cchPrec = format->cchPrec - 1;
+            format->cchPrec -= 1;
         }
     }
     int roundScale = 0;

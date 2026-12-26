@@ -99,8 +99,8 @@ extern "C" SENSE *PsenseFindNotice(GUARD *pguard, PO *ptarget, void *pknowledge)
     if (pguard->mode == 8 || pguard->mode == 0xD) {
         if (pguard->pscale != 0) {
             float scale = pguard->pscale->g;
-            sDistance = sDistance / scale;
-            sVertical = sVertical / scale;
+            sDistance /= scale;
+            sVertical /= scale;
         }
     }
     for (int isense = 0; isense < pguard->csense; isense++) {

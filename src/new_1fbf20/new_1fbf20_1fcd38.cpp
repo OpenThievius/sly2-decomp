@@ -600,7 +600,7 @@ extern "C" void UpdateStreamCues(SNDSYSTEM *self) {
         if (!Busy(self->pambStream) && self->pambStream->cPause <= 0) {
             STREAMAMB *cue = self->pambStream;
             SNDENT *sub = (SNDENT *)cue->pstreamRecord;
-            self->total = self->total + g_2ddf10_1FDEC8;
+            self->total += g_2ddf10_1FDEC8;
             int idle = cue->voice == 0 && !Busy(cue);
             if (idle != 0) {
                 if (Ticks(self->pambStream->played) * 3.390842e-9f > 0.0f || sub->level <= self->total) StopStream_1FDEC8(self);
@@ -610,8 +610,8 @@ extern "C" void UpdateStreamCues(SNDSYSTEM *self) {
                     f32 delay = (f32)entry->delay * 0.016666668f;
                     if (!(Ticks(self->pambStream->played) * 3.390842e-9f >= self->elapsed + delay)) break;
                     RunStreamCue_1FDEC8(self, entry);
-                    self->icue = self->icue + 1;
-                    self->elapsed = self->elapsed + delay;
+                    self->icue += 1;
+                    self->elapsed += delay;
                 }
             }
         }
@@ -788,7 +788,7 @@ void **func_001FE478(void **out, SNDSYSTEM *stream, int id)
     }
     STREAMAMB *taken;
     func_00259BB0_1FE478(&taken, AMB_1FE478(stream, index));
-    stream->field_0x204 = stream->field_0x204 - 1;
+    stream->field_0x204 -= 1;
     for (; index < stream->field_0x204; index++)
         func_00259B48_1FE478(&AMB_1FE478(stream, index), AMB_1FE478(stream, index + 1));
     func_00259BB0_1FE478(out, taken);
@@ -1043,25 +1043,25 @@ extern "C" void ResetSndbankVolumeFactors(void *psndbank)
 
 extern "C" {
 void func_001FEE90(SNDSYSTEM *self) {
-    self->field_0x5C = self->field_0x5C + 1;
+    self->field_0x5C += 1;
 }
 }
 
 extern "C" {
 void func_001FEEA0(SNDSYSTEM *self) {
-    self->field_0x5C = self->field_0x5C - 1;
+    self->field_0x5C -= 1;
 }
 }
 
 extern "C" {
 void IncrementCounterB_1feeb0(SNDSYSTEM *self) {
-    self->field_0x60 = self->field_0x60 + 1;
+    self->field_0x60 += 1;
 }
 }
 
 extern "C" {
 void DecrementCounterB_1feec0(SNDSYSTEM *self) {
-    self->field_0x60 = self->field_0x60 - 1;
+    self->field_0x60 -= 1;
 }
 }
 
@@ -1091,7 +1091,7 @@ extern "C" void func_001FEED0(SNDSYSTEM *self)
         REQ request;
         int column = NRandInRange(0, 5);
         int row = table2.v[0xC + self->field_0x138];
-        self->field_0x138 = self->field_0x138 + table1.v[row][column];
+        self->field_0x138 += table1.v[row][column];
         memset(&request, 0, 0x30);
         request.d = 0x13;
         request.a = self->bank;

@@ -122,7 +122,7 @@ extern "C" void func_001B09A8(PAUSEITEM *target) {
         bevy_jobs_162e38_1B09A8(B_003DD490.pjobCurrent);
     }
     if (target != 0) {
-        target->grf = target->grf | 2;
+        target->grf |= 2;
     }
 }
 

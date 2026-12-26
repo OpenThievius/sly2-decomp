@@ -436,7 +436,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             dir = ScaleByReciprocalX(dir, length);
         posT.q = VectorSub(posTarget.q, B_002DDF40.pos);
         dposT.q = dir;
-        posT.v.z = posT.v.z * 0.3f;
+        posT.v.z *= 0.3f;
         float distCam = Normalize(&posT.q, &g_2a2da0);
         int ifollow;
         if (!ptn || (ifollow = ptn->ifollow) == FOLLOW_DEFAULT)
@@ -524,12 +524,12 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             } else {
                 gFollow = 0.0f;
             }
-            gFollow = gFollow * pcptn->ptnfn->gFollow;
+            gFollow *= pcptn->ptnfn->gFollow;
             if (fPushIn) {
                 float dtCut = g_2dded0.t - (pcptn->tCut + D_002C41D8);
                 float dtManualPush = g_2dded0.t - (pcptn->tManual + D_002C41DC);
                 float g = PushFraction(ptn, dtCut, dtManualPush);
-                g = g * ptn->gPushIn;
+                g *= ptn->gPushIn;
                 if (gFollow * w < g) {
                     w = 1.0f;
                     gFollow = g;
@@ -630,14 +630,14 @@ done:
             } else {
                 if (panFwd > pcptn->pan && panRev > pcptn->pan) {
                     if (panRev < panFwd)
-                        panFwd = panFwd - TWO_PI;
+                        panFwd -= TWO_PI;
                     else
-                        panRev = panRev - TWO_PI;
+                        panRev -= TWO_PI;
                 } else if (panFwd < pcptn->pan && panRev < pcptn->pan) {
                     if (panFwd < panRev)
-                        panFwd = panFwd + TWO_PI;
+                        panFwd += TWO_PI;
                     else
-                        panRev = panRev + TWO_PI;
+                        panRev += TWO_PI;
                 }
                 u = (pcptn->pan - panRev) / (panFwd - panRev);
                 u = u * u * (3.0f - (u + u));

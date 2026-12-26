@@ -64,6 +64,6 @@ extern "C" void ActivateCplook(CPLOOK *pcplook)
     pcplook->fovMin = pcm->radFovTarget / pcplook->field_0x28;
     pcplook->fovMax = pcm->radFovTarget;
     SetCmNearClip(pcm, 49.0f);
-    pcplook->cActivate = pcplook->cActivate + 1;
+    pcplook->cActivate += 1;
     B_FLT_003E1BE0 = g_2dded0.t;
 }

@@ -60,15 +60,15 @@ void MarkClockTick__FP5CLOCK(CLOCK *clock, int realOnly)
     float dtScaled = dt * clock->arate[3];
     clock->field_0x10 = dtReal;
     clock->dtReal = dtScaled;
-    view->t14 = view->t14 + dtReal;
+    view->t14 += dtReal;
     if (realOnly == 0) {
         float dtGame = dtScaled * clock->rate;
         clock->dt = dtGame;
-        clock->t = clock->t + dtGame;
+        clock->t += dtGame;
         UpdatePlayTime(&B_002DEB30);
     }
     view->ticks = now;
-    clock->tReal = clock->tReal + clock->dtReal;
+    clock->tReal += clock->dtReal;
 }
 
 extern "C" void RecalcClockRate_14D1D0(void *);
@@ -101,9 +101,9 @@ void RecalcClockRate(CLOCK *pclock) {
 extern "C" s64 TickReadCount(CLOCK *clock)
 {
     u64 count = ReadCountRegister();
-    count = count & 0xFFFFFFFFUL;
+    count &= 0xFFFFFFFFUL;
     if (count < clock->tickLast)
-        clock->tickWraps = clock->tickWraps + 1;
+        clock->tickWraps += 1;
     clock->tickLast = count;
     return ((s64)clock->tickWraps << 32) | count;
 }

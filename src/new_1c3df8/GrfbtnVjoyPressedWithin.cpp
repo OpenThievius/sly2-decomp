@@ -20,7 +20,7 @@ s32 GrfbtnVjoyPressedWithin(s8 *arg0, u32 arg1, f32 fparg0) {
             if ((var_a1 & 1) && ((limit - *var_a0) <= fparg0)) {
                 var_a2 |= 1 << var_v1;
             }
-            var_a1 = var_a1 >> 1;
+            var_a1 >>= 1;
             var_a0 += 1;
             var_v1 += 1;
         } while (var_a1 != 0);

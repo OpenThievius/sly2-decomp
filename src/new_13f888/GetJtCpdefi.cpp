@@ -113,7 +113,7 @@ void GetJtCpdefi(JT *pjt, CPDEFI *pcpdefi) {
         } else if (tHigh < t) {
             t = tHigh;
         }
-        pcpdefi->sAdjust = pcpdefi->sAdjust * t;
+        pcpdefi->sAdjust *= t;
     }
 }
 }

@@ -43,8 +43,8 @@ static inline void DivideQuadratic(CLQ *quadratic, float divisor)
 static inline void DivideRange(LM *range, float divisor)
 {
     float factor = 1.0f / divisor;
-    range->gMin = range->gMin * factor;
-    range->gMax = range->gMax * factor;
+    range->gMin *= factor;
+    range->gMax *= factor;
 }
 
 // Script built-in: arguments[0] (a number, vector, matrix, quadratic or range) divided by each number of the list arguments[1]. An int stays one
@@ -79,7 +79,7 @@ CRef DivideScriptValues(int count, CRef *arguments)
         case TAGK_F32:
             switch (divisor->m_tagk) {
             case TAGK_F32:
-                result.m_tag.m_g = result.m_tag.m_g / divisor->m_tag.m_g;
+                result.m_tag.m_g /= divisor->m_tag.m_g;
                 isInteger = 0;
                 break;
             case TAGK_S32:

@@ -208,7 +208,7 @@ LO *func_001F1E20(STEPGUARD *s, QW pos)
     bevy_camera_follow_activity(B_002DEB30, 0x19, s);
     LO *result = SpewPrizes(s->prig, (&s->aguardact[0] + s->iguardactCur)->unkC);
     func_001F17F8_1F1E20(s, -1);
-    s->iguardactCur = s->iguardactCur + 1;
+    s->iguardactCur += 1;
     func_001F1CF8_1F1E20(s);
     return result;
 }

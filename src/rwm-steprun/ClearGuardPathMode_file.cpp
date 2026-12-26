@@ -76,7 +76,7 @@ void AddGuardBusyGoal(STEPGUARD *guard) {
     if (guard->busyGoalCount == 0) {
         func_001A6CA8(guard, 1);
     }
-    guard->busyGoalCount = guard->busyGoalCount + 1;
+    guard->busyGoalCount += 1;
 }
 }
 
@@ -99,7 +99,7 @@ extern "C" void func_0020B4A8(LO *object) {
     InitLo();
     flags = object->grfSw;
     if ((flags ^ 1) & 1) {
-        object->pgrfentry->grf = object->pgrfentry->grf | 2;
+        object->pgrfentry->grf |= 2;
     } else {
         object->grfSw = (s32) (flags | 2);
     }

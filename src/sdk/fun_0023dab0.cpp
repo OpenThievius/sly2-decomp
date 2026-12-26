@@ -15,7 +15,7 @@ static inline fpd *fpdivParts(fpd *a, fpd *b) {
         return a;
     if (isnan(b))
         return b;
-    a->sign = a->sign ^ b->sign;
+    a->sign ^= b->sign;
     if (isinf(a) || iszero(a)) {
         if (a->cls == b->cls)
             return &B_00450230;
@@ -30,7 +30,7 @@ static inline fpd *fpdivParts(fpd *a, fpd *b) {
         a->cls = 4;
         return a;
     }
-    a->exp = a->exp - b->exp;
+    a->exp -= b->exp;
     numerator = a->fraction.ll;
     denominator = b->fraction.ll;
     if (numerator < denominator) {

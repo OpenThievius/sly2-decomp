@@ -27,10 +27,10 @@ void RebuildLight(LIGHT *light)
     light->color[2] = blue;
     light->alpha = light->strength;
     if (limit > 0.0f) {
-        red = red / limit;
-        green = green / limit;
-        blue = blue / limit;
-        light->alpha = light->alpha / limit;
+        red /= limit;
+        green /= limit;
+        blue /= limit;
+        light->alpha /= limit;
         light->color[0] = red;
         light->color[1] = green;
         light->color[2] = blue;
@@ -58,8 +58,8 @@ void RebuildLight(LIGHT *light)
     }
     float hsvLast = light->hsv.z;
     limit = light->strength < hsvLast ? hsvLast : light->strength;
-    light->scaleA = light->scaleA * limit;
-    light->scaleB = light->scaleB * limit;
+    light->scaleA *= limit;
+    light->scaleB *= limit;
     func_001A3B38(light);
 }
 }

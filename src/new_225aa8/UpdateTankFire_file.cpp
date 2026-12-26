@@ -100,7 +100,7 @@ extern "C" void UpdateTankFov(TANK *ptank)
         QW pos = PosLoWorld(ptank);
         float distance = LaneX(SqrtX(SquaredLength(VectorSub(pos, PosLoWorld(ptank->ploAim)))));
         float fovNear = atanf(radius / (distance * 0.5f));
-        fovNear = fovNear + fovNear;
+        fovNear += fovNear;
         fovNear = GMax(ptank->lmSkill.gMin, fovNear);
         PredictXfTransform(((SO *)ptank->ploAim)->pxfRoot, 0, g_2dded0.dt, &mat, 0);
         QW posTarget = mat.row[3];
@@ -114,9 +114,9 @@ extern "C" void UpdateTankFov(TANK *ptank)
         float fov;
         if (view.z > 0.0001f) {
             float fovSide = atanf((__builtin_fabsf(view.x) + reach) / (view.z * B_002DDF40.rAspect));
-            fovSide = fovSide + fovSide;
+            fovSide += fovSide;
             float fovUp = atanf((__builtin_fabsf(view.y) + reach) / view.z);
-            fovUp = fovUp + fovUp;
+            fovUp += fovUp;
             fov = GMin(ptank->lmSkill.gMax, GMax(fovUp, fovSide));
         } else {
             fov = ptank->lmSkill.gMax;

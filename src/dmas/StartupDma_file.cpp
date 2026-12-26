@@ -228,7 +228,7 @@ extern "C" void CopyQuadwords_157660(void *, QW *, s32);
 // Copies quadwords into the buffer.
 extern "C" void AppendPacketQuadwords(DMAS *dmas, s32 quadwordCount, QW *source) {
     CopyQuadwords_157660(dmas->pbCur, source, quadwordCount);
-    dmas->pbCur = dmas->pbCur + (quadwordCount * QUADWORD_BYTES);
+    dmas->pbCur += (quadwordCount * QUADWORD_BYTES);
 }
 
 extern "C" {

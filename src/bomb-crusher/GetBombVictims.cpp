@@ -52,7 +52,7 @@ extern "C" void GetBombVictims(BOMB *pbomb, int *pcpso, void **papso)
                 continue;
         }
         apso[v.cpso] = pgeom->pso;
-        v.cpso = v.cpso + 1;
+        v.cpso += 1;
     }
     SortUniquePso(pbomb, &v.cpso, apso);
     *pcpso = v.cpso;

@@ -327,7 +327,7 @@ void UpdatePingpong(PINGPONG *ppingpong, float dt)
     if (cframe < 2)
         return;
     if (0.0f < ppingpong->dtPause) {
-        ppingpong->dtPause = ppingpong->dtPause - g_2dded0.dt;
+        ppingpong->dtPause -= g_2dded0.dt;
         return;
     }
     float sviframe = ppingpong->sv;

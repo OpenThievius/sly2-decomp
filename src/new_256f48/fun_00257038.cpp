@@ -6,7 +6,7 @@ void func_00257038(REFCOUNTED **ppDestination, REFCOUNTED *pSource)
 {
     if (pSource != 0)
     {
-        pSource->cRef = pSource->cRef + 1;
+        pSource->cRef += 1;
     }
     *ppDestination = pSource;
 }

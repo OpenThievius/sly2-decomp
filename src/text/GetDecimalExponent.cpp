@@ -9,7 +9,7 @@ extern "C" int GetDecimalExponent(double value)
         exponent = (int)logarithm;
         if (logarithm < 0.0) {
             if (logarithm != (double)exponent)
-                exponent = exponent - 1;
+                exponent -= 1;
         }
     } else
         exponent = 0;

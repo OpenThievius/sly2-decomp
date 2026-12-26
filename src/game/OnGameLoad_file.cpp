@@ -156,7 +156,7 @@ void func_001CDA80(SW *sw)
 {
     int index;
     func_001A3EE8(sw);
-    sw->field_0x3D60 = sw->field_0x3D60 + 1;
+    sw->field_0x3D60 += 1;
     B_003D4A50_1CDA80 = B_003B3980;
     if (sw->frame != sw->frameLast) {
         sw->frameLast = sw->frame;

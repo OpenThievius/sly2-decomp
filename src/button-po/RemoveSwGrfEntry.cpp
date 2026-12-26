@@ -8,6 +8,6 @@ void RemoveSwGrfEntry(SW *psw, Sw *sw)
         sw->freeList = entry->next;
         entry->next = 0;
         entry->unk0x4 = 0;
-        psw->cgrfentryDead = psw->cgrfentryDead + 1;
+        psw->cgrfentryDead += 1;
     }
 }

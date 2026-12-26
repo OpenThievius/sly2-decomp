@@ -467,15 +467,15 @@ extern "C" s32 FJoyButtonPeek(JOY *joy, s32 mask) {
 // Takes the presses; a button still down counts as held until it is let go.
 extern "C" void ClearPadPressedBits(JOY *joy, s32 mask) {
     joy->grfbtnPressed = joy->grfbtnPressed & ~mask;
-    joy->grfbtnHeld = joy->grfbtnHeld | (joy->grfbtnLatest & mask);
+    joy->grfbtnHeld |= (joy->grfbtnLatest & mask);
 }
 
 // Forgets that the buttons are down.
 extern "C" void ForgetPadButtons(JOY *joy, s32 mask) {
     s32 others = ~mask;
 
-    joy->grfbtnLatest = joy->grfbtnLatest & others;
-    joy->grfbtnHeld = joy->grfbtnHeld & others;
+    joy->grfbtnLatest &= others;
+    joy->grfbtnHeld &= others;
 }
 
 extern "C" void StartPadRecordPattern(JOY *pjoy, s32 rumk, f32 duration) {

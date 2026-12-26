@@ -29,7 +29,7 @@ extern "C" void AddRhythmScore(RHYTHM *rhythm, float score)
         } else if (high < scale) {
             scale = high;
         }
-        score = score * scale;
+        score *= scale;
     }
     float *slot;
     int count = rhythm->cscore;

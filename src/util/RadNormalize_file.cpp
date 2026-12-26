@@ -96,7 +96,7 @@ extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP11
         if (newVelocity)
             *newVelocity = -velocity;
     } else {
-        position = position + target;
+        position += target;
         if (newVelocity)
             *newVelocity = velocity;
     }
@@ -211,9 +211,9 @@ int CSolveQuadratic(float a, float b, float c, float *roots)
     float discriminant = b * b - 4.0f * a * c;
     if (discriminant < 0.0f)
         return 0;
-    a = a + a;
+    a += a;
     discriminant = Sqrt(discriminant) / a;
-    b = b / a;
+    b /= a;
     if (__builtin_fabsf(discriminant) < 0.0001f) {
         roots[0] = -b;
         return 1;
@@ -251,7 +251,7 @@ extern "C" void ComputeSinCos(float angle, float *sineOut, float *cosineOut)
     float halfTurns = (angle + HALF_PI) * ONE_OVER_PI;
     int halfTurnCount = (int)halfTurns;
     if (halfTurns < 0.0f)
-        halfTurnCount = halfTurnCount - 1;
+        halfTurnCount -= 1;
     angle = angle - (float)halfTurnCount * PI;
     int odd = halfTurnCount & 1;
     if (odd)
@@ -259,13 +259,13 @@ extern "C" void ComputeSinCos(float angle, float *sineOut, float *cosineOut)
     // The sine as a polynomial: angle holds the next odd power from here on.
     float angleSquared = angle * angle;
     float sine = angle;
-    angle = angle * angleSquared;
+    angle *= angleSquared;
     sine = sine + angle * -0.16666657f;
-    angle = angle * angleSquared;
+    angle *= angleSquared;
     sine = sine + angle * 0.0083330255f;
-    angle = angle * angleSquared;
+    angle *= angleSquared;
     sine = sine + angle * -0.00019807414f;
-    angle = angle * angleSquared;
+    angle *= angleSquared;
     sine = sine + angle * 2.601887e-06f;
     float lowest = -1.0f;
     float highest = 1.0f;
@@ -344,7 +344,7 @@ float GModPositive(float value, float modulus)
 {
     float remainder = fmodf(value, modulus);
     if (remainder < 0.0f)
-        remainder = remainder + modulus;
+        remainder += modulus;
     return remainder;
 }
 
@@ -581,9 +581,9 @@ extern "C" void ConvertHsv255ToRgb255(QW *userHsv, float *userRgb) {
     hsv.y *= BYTE_TO_UNIT;
     hsv.z *= BYTE_TO_UNIT;
     ConvertHsvToRgb__FP6VECTORT0_11DFA0(&hsv, userRgb);
-    userRgb[0] = userRgb[0] * UNIT_TO_BYTE;
-    userRgb[1] = userRgb[1] * UNIT_TO_BYTE;
-    userRgb[2] = userRgb[2] * UNIT_TO_BYTE;
+    userRgb[0] *= UNIT_TO_BYTE;
+    userRgb[1] *= UNIT_TO_BYTE;
+    userRgb[2] *= UNIT_TO_BYTE;
 }
 
 INCLUDE_ASM(0X11E020);

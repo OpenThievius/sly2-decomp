@@ -79,7 +79,7 @@ extern "C" void JobMenu_BuildList(JOBMENU *menu)
         memmove(menu->aent, &menu->aent[count - keep], keep * 12);
         int dropped = menu->cent - menu->crowMax;
         if (dropped < menu->isel)
-            menu->isel = menu->isel - dropped;
+            menu->isel -= dropped;
         else
             menu->isel = 0;
         menu->cent = menu->crowMax;

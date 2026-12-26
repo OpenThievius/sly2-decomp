@@ -40,19 +40,19 @@ float __ieee754_fmodf(float x, float y) {
         hx = 0x00800000 | (0x007fffff & hx);
     } else {
         n = -126 - ix;
-        hx = hx << n;
+        hx <<= n;
     }
     if (iy >= -126) {
         hy = 0x00800000 | (0x007fffff & hy);
     } else {
         n = -126 - iy;
-        hy = hy << n;
+        hy <<= n;
     }
     n = ix - iy;
     while (n-- > 0) {
         hz = hx - hy;
         if (hz < 0) {
-            hx = hx + hx;
+            hx += hx;
         } else {
             if (hz == 0) {
                 return Zero[(unsigned int)sx >> 31];
@@ -68,7 +68,7 @@ float __ieee754_fmodf(float x, float y) {
         return Zero[(unsigned int)sx >> 31];
     }
     while (hx < 0x00800000) {
-        hx = hx + hx;
+        hx += hx;
         iy -= 1;
     }
     if (iy >= -126) {
@@ -76,7 +76,7 @@ float __ieee754_fmodf(float x, float y) {
         SET_FLOAT_WORD(x, hx | sx);
     } else {
         n = -126 - iy;
-        hx = hx >> n;
+        hx >>= n;
         SET_FLOAT_WORD(x, hx | sx);
     }
     return x;

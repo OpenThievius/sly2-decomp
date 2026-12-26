@@ -55,7 +55,7 @@ void StartSwAmbSfx(SW *psw, int sfxid, int oid, int sStart, int sFull, LO *plo, 
             gPitch = gPitch + GLimitLm(&D_FLT_002C3EB0, gCurve);
         }
     }
-    gPitch = gPitch + psw->sTimeScale;
+    gPitch += psw->sTimeScale;
     AMB *pamb = NewEmitter(sfxid);
     SetEmitterUnpositioned(pamb, ploFound);
     SetAmbRange(pamb, (float)sStart, (float)sFull);

@@ -515,7 +515,7 @@ void SetCmPolicy(CM *pcm, CPP cpp, CPLCY *pcplcy, SO *psoFocus, void *pv)
     pcm->acpr[icpr].pcplcy = pcplcy;
     pcm->acpr[icpr].psoFocus = psoFocus;
     pcm->acpr[icpr].pv = pv;
-    pcm->ccpr = pcm->ccpr + 1;
+    pcm->ccpr += 1;
     pcplcy->Set(pv);
     if (icpr == 0) {
         if (pcm->ccpr > 1)
@@ -712,7 +712,7 @@ extern "C" QW FindCmClosestClearPos(int cpso, SOBSP **apso, QW pos, float sRadiu
 
             if (FFindCmClearInterval(2.0f * du, cpso, apso, pos, posTo, &uFrom, &uTo)) {
                 if (uFrom > 0.0f) {
-                    uFrom = uFrom + du;
+                    uFrom += du;
                 }
                 if (uFrom < uBest) {
                     uBest = uFrom;

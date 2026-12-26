@@ -10,7 +10,7 @@ void func_001C6880(DPRIZECHARM *pcharm, float dt)
 {
     UpdateDprize(pcharm, dt);
     if (pcharm->dprizes == 0) {
-        pcharm->wait = pcharm->wait - g_2dded0.dt;
+        pcharm->wait -= g_2dded0.dt;
         if (pcharm->wait <= 0.0f)
             pcharm->SetDprizes(5);
     }

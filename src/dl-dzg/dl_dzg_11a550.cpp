@@ -265,7 +265,7 @@ void SolveDzgPrefilled(DZG *dzg)
         if (row->dzk == 1) {
             RemoveDlEntry(&dzg->dlUncat, row);
             AppendDlEntry(&dzg->dlPos, row);
-            dzg->cdzPos = dzg->cdzPos + 1;
+            dzg->cdzPos += 1;
         }
     }
     EnforceDzgDz__FP3DZGP2DZ(dzg, 0);

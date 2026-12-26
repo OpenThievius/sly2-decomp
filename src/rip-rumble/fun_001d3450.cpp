@@ -167,7 +167,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
     }
     int cbspPruned = pbspNext - abspFirst;
     SURF *asurf = ((SOGEOM *)pgeomOther)->asurf;
-    pbspNext = pbspNext - 1;
+    pbspNext -= 1;
 
     for (ibsp = 0; ibsp < cbspPruned; ibsp++) {
         psurf = abspFirst[ibsp].psurf;

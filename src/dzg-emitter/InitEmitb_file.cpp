@@ -447,15 +447,15 @@ extern "C" void WrapSpawnerParticlesIntoBox(EMITTER *emitter)
                             particle = &positions[index];
                             if (particle->x < boxMin.x || boxMax.x < particle->x) {
                                 shift.x = (boxMin.x + GModPositive__Fff(particle->x - boxMin.x, size.x)) - particle->x;
-                                particle->x = particle->x + shift.x;
+                                particle->x += shift.x;
                             }
                             if (particle->y < boxMin.y || boxMax.y < particle->y) {
                                 shift.y = (boxMin.y + GModPositive__Fff(particle->y - boxMin.y, size.y)) - particle->y;
-                                particle->y = particle->y + shift.y;
+                                particle->y += shift.y;
                             }
                             if (particle->z < boxMin.z || boxMax.z < particle->z) {
                                 shift.z = (boxMin.z + GModPositive__Fff(particle->z - boxMin.z, size.z)) - particle->z;
-                                particle->z = particle->z + shift.z;
+                                particle->z += shift.z;
                             }
                             index++;
                         } while (index < chunk->count);
@@ -1064,7 +1064,7 @@ void ComputeSpawnRingDirection(EMITVX_15AF08 *rings, float spread, float axisSca
     float speed = GRandInRange(speedRange->gMin, speedRange->gMax);
     sphere.q = ComputeDirectionFromAngles_15AF08(pan, tilt, speed);
     axis[0] = *direction;
-    sphere.v.z = sphere.v.z * axisScale;
+    sphere.v.z *= axisScale;
     BuildPerpendicularPair_15AF08(axis[0], g_2a2da0, g_2a2db0, basis);
     *velocity = TransformVector(sphere.q, basis[0], basis[1], axis[0]);
 }
@@ -1742,8 +1742,8 @@ void FireExplsExplso(EXPLS *spawner, EXPLSO *message)
         if (least >= count)
             count = least;
         float speedScale = GLimitLm(&D_002BDEC0, scale);
-        record.lmSpeed.gMin = record.lmSpeed.gMin * speedScale;
-        record.lmSpeed.gMax = record.lmSpeed.gMax * speedScale;
+        record.lmSpeed.gMin *= speedScale;
+        record.lmSpeed.gMax *= speedScale;
         scale = GMax(0.5f, scale);
         __as__6VECTORG9VU_VECTOR(&record.params.vecScale, VU_FLOAT(scale) * VU_VECTOR(record.params.vecScale));
     }

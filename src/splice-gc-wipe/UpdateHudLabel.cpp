@@ -34,7 +34,7 @@ void UpdateHudLabel(HUDLABEL *phudlabel)
                 return;
             if (IsBlotMovieDrawn(phudlabel->pblot) != 0)
                 return;
-            phudlabel->tState = phudlabel->tState + g_2dded0.dt;
+            phudlabel->tState += g_2dded0.dt;
         }
         return;
     case 3:

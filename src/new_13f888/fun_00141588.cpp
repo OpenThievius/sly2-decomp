@@ -16,7 +16,7 @@ void func_00141588(JT *pjt, VECTOR *ppos)
         z = pjt->vecWorld.z + pjt->field_0x1048;
     } else {
         if (pjt->jmpState == 0x14 || B_002DDF40.fCut != 0 || B_002DDF40.psoCpdefi != pjt) {
-            ppos->z = ppos->z + (pjt->vecLocal.z + pjt->field_0x1048);
+            ppos->z += (pjt->vecLocal.z + pjt->field_0x1048);
             return;
         }
         z = pjt->field_0x104C;

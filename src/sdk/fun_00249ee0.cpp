@@ -31,7 +31,7 @@ double func_00249EE0(double x, int n) {
     if (k == 0x7ff) {
         return x + x;
     }
-    k = k + n;
+    k += n;
     if (k > 0x7fe) {
         return huge * copysign(huge, x);
     }

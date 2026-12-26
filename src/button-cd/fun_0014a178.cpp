@@ -8,6 +8,6 @@ void func_0014A178(List *self, int a, int b)
         Entry *entry = &self->items[count];
         entry->a = a;
         entry->b = b;
-        self->count = self->count + 1;
+        self->count += 1;
     }
 }

@@ -47,7 +47,7 @@ void FillBufferedStream(BufferedStream *stream)
             stream->Refill();
             stream->remaining = stream->nextCount;
             stream->cursor = stream->next;
-            stream->next = stream->next + stream->nextCount;
+            stream->next += stream->nextCount;
             stream->nextCount = 0;
         }
         stream->bytesFilled += stream->remaining;
@@ -113,7 +113,7 @@ extern "C" {
 void EnableBufferedStreamUnpacking(BufferedStream *stream, s32 windowSize, u8 *window) {
     stream->unpackWindow = window;
     stream->unpackWindowSize = windowSize;
-    stream->flags = stream->flags | BUFFERED_STREAM_PACKED;
+    stream->flags |= BUFFERED_STREAM_PACKED;
 }
 }
 

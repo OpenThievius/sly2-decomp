@@ -55,7 +55,7 @@ enum {
 static inline void EndPacketAtLastTag(GIFS *gifs)
 {
     QWL *imageTag = (QWL *)gifs->pbCur - 1;
-    imageTag->lo = imageTag->lo | GIF_TAG_EOP;
+    imageTag->lo |= GIF_TAG_EOP;
 }
 
 /* Builds a permanent VIF packet that uploads a group's palettes and bitmaps and flushes the texture cache: its address, or 0 when

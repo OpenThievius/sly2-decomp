@@ -29,8 +29,8 @@ static inline void MultiplyVector(VECTOR *vector, QW factor)
 
 static inline void MultiplyRange(LM *range, float factor)
 {
-    range->gMin = range->gMin * factor;
-    range->gMax = range->gMax * factor;
+    range->gMin *= factor;
+    range->gMax *= factor;
 }
 
 static inline void MultiplyMatrix(MATRIX4 *matrix, float number)
@@ -96,7 +96,7 @@ CRef MultiplyScriptValues(int count, CRef *arguments)
         case TAGK_F32:
             switch (factor->m_tagk) {
             case TAGK_F32:
-                result.m_tag.m_g = result.m_tag.m_g * factor->m_tag.m_g;
+                result.m_tag.m_g *= factor->m_tag.m_g;
                 isInteger = 0;
                 break;
             case TAGK_S32:

@@ -14,7 +14,7 @@ CRef *SetScriptValueMatrix(CRef *self, MATRIX *matrix)
     MATRIXBOX *box = (MATRIXBOX *)PvAllocSlotheapImpl(&B_004521A0);
     box->cref = 0;
     self->m_tag.m_pmatrix = &box->matrix;
-    box->cref = box->cref + 1;
+    box->cref += 1;
     *(MATRIX *)self->m_tag.m_pmatrix = *matrix;
     return self;
 }

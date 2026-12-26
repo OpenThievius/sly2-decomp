@@ -13,7 +13,7 @@ void StartJob(JOB *job)
 {
     SetSwCurrentJob(&B_003DD490, job);
     if (FJobRunning(job)) {
-        job->count = job->count + 1;
+        job->count += 1;
         SaveJobVariables(job);
         bevy_camera_follow_activity(B_002DEB30, 0x21, job);
         ApplyTaskToggles(job, 4, job->ctoggle, job->atoggle);

@@ -102,8 +102,8 @@ again:
             pcnodeParent = pcnode;
             if (count == 1)
                 return pcnode;
-            count = count - 1;
-            acloneid = acloneid + 1;
+            count -= 1;
+            acloneid += 1;
             goto again;
         }
         pcnode = pcnode->pcnodeNext;
@@ -397,7 +397,7 @@ void InstantiateClone(SW *sw, int iset, LO *parent, void *pxf, int oid, void *pm
     if (sink) {
         sink->ReceiveClones(set->cpalo, set->apalo + set->icloneFree * set->cpalo);
     }
-    set->icloneFree = set->icloneFree + 1;
+    set->icloneFree += 1;
 }
 
 extern "C" unsigned MakeCloneId_1CA500(int, int);
@@ -869,10 +869,10 @@ void *func_001CB360(void *result, CLONEPOOL *pool)
         out = items;
         do {
             int index = IcloneFromLease_1CB360(pool, lease);
-            count = count + 1;
+            count += 1;
             *out = pool->set->apalo[index];
             lease = lease->next;
-            out = out + 1;
+            out += 1;
             if (!lease)
                 break;
         } while (count < 0x20);

@@ -78,7 +78,7 @@ int OSTRM_20D660::CbWrite(void *src, int cb)
     if (buf != 0) {
         done = cb;
         CopyAb(buf + pos, src, cb);
-        pos = pos + cb;
+        pos += cb;
     } else {
         while (done < cb) {
             int left = cb - done;

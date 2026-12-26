@@ -13,7 +13,7 @@ void RemoveSensorLo(SENSOR *sensor, LO *object) {
     SENSORENTRY *entry = PentryFindSensorLo(sensor, object);
     if (entry != 0) {
         SetSensorEntryState(sensor, entry, SENSOR_STATE_NOT_SENSED);
-        sensor->centry = sensor->centry - 1;
+        sensor->centry -= 1;
         memmove(entry, entry + 1, (int)(sensor->aentry + sensor->centry - entry) * sizeof(SENSORENTRY));
     }
 }

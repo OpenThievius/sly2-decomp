@@ -97,7 +97,7 @@ extern "C" void ActivateFollowCameraController(CPTNVIEW *pcptn, SO *pso, TN *ptn
     const QW &posCamera = B_002DDF40.mat.row[3];
     QW posCenter = VectorAdd(posNose, dposNose);
     ConvertOffsetToSpherical(VectorSub(posCamera, posCenter), &pcptn->radPan, &pcptn->radTilt, &pcptn->sRadius);
-    pcptn->sRadius = pcptn->sRadius - B_002DDF40.sNearClip;
+    pcptn->sRadius -= B_002DDF40.sNearClip;
     pcptn->posEye = VectorAdd(posCenter, ComputeDirectionFromAngles(pcptn->radPan, pcptn->radTilt, pcptn->sRadius));
     pcptn->dradSpring = pcptn->ptnfn->field_0x5C;
     pcptn->ftnd = 0;

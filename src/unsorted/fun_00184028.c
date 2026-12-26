@@ -10,5 +10,5 @@ struct JTFIELD1000 {
 };
 
 void func_00184028(struct FLAGOWNER *owner, struct JTFIELD1000 *jt) {
-    owner->flags = owner->flags | jt->field_0x1000;
+    owner->flags |= jt->field_0x1000;
 }

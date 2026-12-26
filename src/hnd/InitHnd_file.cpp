@@ -43,7 +43,7 @@ extern f32 g_2be910;
 
 void func_00184F98(s32 arg0, s32 arg1, PosBuffer *position) {
     position->quad = PosLoWorld();
-    position->lanes.z = position->lanes.z + g_2be910;
+    position->lanes.z += g_2be910;
 }
 
 extern "C" {

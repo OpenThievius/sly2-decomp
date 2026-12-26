@@ -385,7 +385,7 @@ extern "C" int OidFromSmIsms(SM *psm, int isms)
 
 extern "C" {
 void Sma_AddRef(SMA *psma) {
-    psma->cref = psma->cref + 1;
+    psma->cref += 1;
 }
 }
 

@@ -37,14 +37,14 @@ static inline void PadTo(DMAS *dmas, int remainder) {
 }
 static inline void AddQuadwords(DMAS *dmas, int code, void *source, int count) {
     *dmas->piCur = code;
-    dmas->piCur = dmas->piCur + 1;
+    dmas->piCur += 1;
     CopyQuadwords(dmas->piCur, source, count);
     dmas->piCur = dmas->piCur + count * 4;
 }
 static inline int *BeginPacket(DMAS *dmas, void *ditherPacket) {
     int *tag = dmas->piCur;
     *(s64 *)tag = DMA_TAG_CNT;
-    dmas->piCur = dmas->piCur + 4;
+    dmas->piCur += 4;
     AddFlush(dmas);
     PadTo(dmas, 0xC);
     AddQuadwords(dmas, VIF_DIRECT | DITHER_PACKET_QUADWORDS, ditherPacket, DITHER_PACKET_QUADWORDS);
@@ -55,7 +55,7 @@ static inline void AddClear(DMAS *dmas, void *clearPacket) {
     if (((sptr)cursor & 0xF) != 0xC) {
         do {
             *cursor = 0;
-            dmas->piCur = dmas->piCur + 1;
+            dmas->piCur += 1;
             cursor = dmas->piCur;
         } while (((sptr)cursor & 0xF) != 0xC);
     }
@@ -68,7 +68,7 @@ static inline void AddFlushAndPad(DMAS *dmas) {
 static inline void EndPacket(DMAS *dmas, int *tag) {
     *tag |= (((sptr)dmas->piCur - (sptr)tag) >> 4) - 1;
     *(s64 *)dmas->piCur = DMA_TAG_RET;
-    dmas->piCur = dmas->piCur + 4;
+    dmas->piCur += 4;
 }
 
 // Adds the draw that comes before the blot's characters: the dither and the clear packets.

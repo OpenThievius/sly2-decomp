@@ -36,7 +36,7 @@ void AppendPloarray(PLOARRAY *pploarray, int cplo, LO **aplo)
         pploarray->aplo = aploNew;
     }
     CopyAb__FPvT0Ui(pploarray->aplo + pploarray->cplo, aplo, cplo * sizeof(LO *));
-    pploarray->cplo = pploarray->cplo + cplo;
+    pploarray->cplo += cplo;
 }
 
 int FIsBasicDerivedFrom(void *, int);

@@ -19,7 +19,7 @@ void func_00217298(BLOT *self, int kind, int unused, float base)
 {
     u8 *tag = g_2dea28.pbCur;
     *(s64 *)tag = 0x10000000;
-    g_2dea28.pbCur = g_2dea28.pbCur + 0x10;
+    g_2dea28.pbCur += 0x10;
     switch (kind) {
     case 1:
         *(int *)g_2dea28.pbCur = 0x13000000;

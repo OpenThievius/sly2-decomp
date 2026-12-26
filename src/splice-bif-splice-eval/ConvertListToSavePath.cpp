@@ -9,7 +9,7 @@ extern "C" void ConvertListToSavePath(CPair *plist, SAVEPATH *ppath)
     ppath->as = 0;
     CPair *ppair = plist;
     for (; ppair != 0; ppair = ppair->next) {
-        ppath->c = ppath->c + 1;
+        ppath->c += 1;
     }
     ALLOCREQ req;
     if (ppath->c == 0) {

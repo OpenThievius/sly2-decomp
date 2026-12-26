@@ -430,7 +430,7 @@ void SubscribeLoObject(BASIC *plo, BASIC *ploTarget)
     SUBSCRIBER *psub;
     for (psub = plo->psubFirst; psub != 0; psub = psub->pnext) {
         if (psub->plo == ploTarget) {
-            psub->csub = psub->csub + 1;
+            psub->csub += 1;
             return;
         }
     }

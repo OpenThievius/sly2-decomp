@@ -24,7 +24,7 @@ extern "C" void AttachFlat_GetPosFromParam(Alo *alo, Jt *jt, QW *ppos, float *ph
     if (pheading) {
         float angle = atan2f(LaneYInGeneralRegister(axis), LaneX(axis));
         if (jt->flipped == 1)
-            angle = angle + 3.1415927f;
+            angle += 3.1415927f;
         *pheading = angle;
     }
 }

@@ -57,8 +57,8 @@ extern "C" int FJtLandsWithin(JT *pjt, float t)
     float half = t * 0.5f;
     float dz = t * vz;
     float acc = t * half * pjt->pphys->gravity[2];
-    z = z + dz;
-    z = z + acc;
+    z += dz;
+    z += acc;
     if (0.0f < z)
         return 0;
     QW pos = PosLoWorld(pjt);

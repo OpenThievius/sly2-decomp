@@ -149,7 +149,7 @@ extern "C" void func_001EEFC0(GOAL *self) {
         GOAL *node = self->plink;
         if (node != 0) {
             do {
-                node->cActiveLinked = node->cActiveLinked + 1;
+                node->cActiveLinked += 1;
                 node = node->plink;
             } while (node != 0);
         }
@@ -167,7 +167,7 @@ extern "C" void func_001EF038(GOAL *owner) {
         GOAL *link = owner->plink;
         if (link != 0) {
             do {
-                link->cActiveLinked = link->cActiveLinked - 1;
+                link->cActiveLinked -= 1;
                 link = link->plink;
             } while (link != 0);
         }

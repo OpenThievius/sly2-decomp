@@ -30,7 +30,7 @@ f32 func_0023DFF8(Packed* p)
 
     if (IS_NAN(p)) {
         expo = 0xFF;
-        mant = mant | 0x100000;
+        mant |= 0x100000;
     } else if (IS_INF(p)) {
         expo = 0xFF;
         mant = 0;
@@ -43,9 +43,9 @@ f32 func_0023DFF8(Packed* p)
             if (sh > 0x19) {
                 mant = 0;
             } else {
-                mant = mant >> sh;
+                mant >>= sh;
             }
-            mant = mant >> 7;
+            mant >>= 7;
         } else if (e >= 0x80) {
             expo = 0xFF;
             mant = 0;
@@ -53,16 +53,16 @@ f32 func_0023DFF8(Packed* p)
             expo = e + 0x7F;
             if ((mant & 0x7F) == 0x40) {
                 if ((mant & 0x80) != 0) {
-                    mant = mant + 0x40;
+                    mant += 0x40;
                 }
             } else {
-                mant = mant + 0x3F;
+                mant += 0x3F;
             }
             if ((s32)mant < 0) {
-                mant = mant >> 1;
-                expo = expo + 1;
+                mant >>= 1;
+                expo += 1;
             }
-            mant = mant >> 7;
+            mant >>= 7;
         }
     }
 

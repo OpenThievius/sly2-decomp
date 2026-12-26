@@ -49,7 +49,7 @@ char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap)
 }
 
 void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv) {
-    pslotheap->cslotUsed = pslotheap->cslotUsed - 1;
+    pslotheap->cslotUsed -= 1;
     *ppv = pslotheap->pslotFree;
     pslotheap->pslotFree = ppv;
 }

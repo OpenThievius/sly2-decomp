@@ -89,7 +89,7 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, HIT *phit)
         break;
     case 0xD:
     case 8:
-        phit->cDamage = phit->cDamage << 2;
+        phit->cDamage <<= 2;
         break;
     }
     if (*(int *)(*(char **)(pgoal + 0x10) + 0x29C))

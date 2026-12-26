@@ -82,7 +82,7 @@ void func_00116E30(CAry *ary, int arg1, int arg2)
     CAry_Reserve(ary, ary->count + arg2);
     temp_v0 = ary->elemSize;
     memcpy((char *)ary->data + (temp_v0 * ary->count), arg1, temp_v0 * arg2);
-    ary->count = ary->count + arg2;
+    ary->count += arg2;
 }
 
 INCLUDE_ASM(0x116EA8); // func_00116EA8: epilogue fragments, nonmatching/ at score 11

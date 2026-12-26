@@ -13,7 +13,7 @@ void ExtractUniqueSosFromGeoms(int cgeom, SOGEOM **ageom, int *pcso, SO ***papso
     for (int igeom = 0; igeom < cgeom; igeom++) {
         SO *pso = ageom[igeom]->psoOwner;
         if ((pso->grfso & 0x40000000UL) == 0) {
-            pso->grfso = pso->grfso | 0x40000000UL;
+            pso->grfso |= 0x40000000UL;
             apso[cso++] = pso;
         }
     }

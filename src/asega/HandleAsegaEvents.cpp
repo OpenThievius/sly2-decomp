@@ -22,7 +22,7 @@ extern "C" void HandleAsegaEvents(ASEGA *pasega)
             ASEGEVENT *pea = (ASEGEVENT *)(pasega->iea * sizeof(ASEGEVENT) + (uptr)PtableOf(pasega)->aea);
             float tEvent = pea->tLocal;
             if (tEvent < pasega->tTarget || (pasega->tTarget == tEvent && zero < pasega->svtLocal)) {
-                pasega->iea = pasega->iea + 1;
+                pasega->iea += 1;
                 HandleAsegaEvent(pasega, pea);
                 continue;
             }

@@ -139,9 +139,9 @@ void UpdateEpsel(EPSEL *self)
             }
             if (nav != 0.0f) {
                 if (nav < 0.0f)
-                    self->field_0x128 = self->field_0x128 - 1;
+                    self->field_0x128 -= 1;
                 else
-                    self->field_0x128 = self->field_0x128 + 1;
+                    self->field_0x128 += 1;
                 int dir = 1;
                 if (nav > 0.0f)
                     dir = 2;

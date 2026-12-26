@@ -3,5 +3,5 @@
 
 void HitFx_AddRef(struct HITFX *pfx)
 {
-    pfx->cRef = pfx->cRef + 1;
+    pfx->cRef += 1;
 }

@@ -15,7 +15,7 @@ void UpdateRumble(RUMBLE *prumble)
             float dtRuminsLeft = prumble->dtRumins - dt;
             prumble->dtRumins = dtRuminsLeft;
             if (dtRuminsLeft <= 0.0f) {
-                prumble->irumins = prumble->irumins + 1;
+                prumble->irumins += 1;
                 if (prumble->irumins >= prumble->prumpat->crumins)
                     prumble->irumins = 0;
                 unsigned char act[2];
@@ -25,7 +25,7 @@ void UpdateRumble(RUMBLE *prumble)
                 scePadSetActDirect(prumble->nPort, prumble->nSlot, act);
                 prumble->dtRumins = ((float *)((char *)prumble->prumpat + (prumble->irumins << 3)))[2];
             }
-            prumble->dtRumble = prumble->dtRumble - dt;
+            prumble->dtRumble -= dt;
         } else {
             SetRumbleRums(prumble, 3);
         }
@@ -36,7 +36,7 @@ void UpdateRumble(RUMBLE *prumble)
         float dtRuminsNow = prumble->dtRumins;
         if (0.0f < dtRuminsNow) {
             StopRumbleActuators(prumble);
-            prumble->dtRumins = prumble->dtRumins - dt;
+            prumble->dtRumins -= dt;
         } else {
             SetRumbleRums(prumble, prumble->rums == 3);
         }

@@ -19,7 +19,7 @@ extern "C" void LoadBitmapsFromBrx(void *pbis)
         int ibyte = ibmp * 0x28;
         LoadBitmap(pbis, B_003DCFF4 + ibyte);
         if ((unsigned char)B_003DCFF4[ibyte + 4] == 1)
-            B_003DCF98 = B_003DCF98 + 1;
+            B_003DCF98 += 1;
     }
     if (B_003DCF98 < B_003DCFF0 - B_003DCF98)
         B_003DCF98 = B_003DCFF0 - B_003DCF98;

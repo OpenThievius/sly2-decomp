@@ -9,6 +9,6 @@ struct FLAGGEDOBJECT {
 };
 void func_00236CD0(FLAGGEDOBJECT *object) {
     object->field_0x18 = 0;
-    object->flags = object->flags & 0xFFFFFFFE;
+    object->flags &= 0xFFFFFFFE;
 }
 }

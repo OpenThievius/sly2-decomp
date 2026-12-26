@@ -22,35 +22,35 @@ void CRef::SetTag(TAGK tagk)
         int *block = (int *)PvAllocSlotheapImpl(&B_00452188);
         block[4] = 0;
         m_tag.m_pvector = (VECTOR *)block;
-        block[4] = block[4] + 1;
+        block[4] += 1;
         break;
     }
     case TAGK_Matrix: {
         int *block = (int *)PvAllocSlotheapImpl(&B_004521A0);
         block[16] = 0;
         m_tag.m_pmatrix = (MATRIX4 *)block;
-        block[16] = block[16] + 1;
+        block[16] += 1;
         break;
     }
     case TAGK_Clq: {
         int *block = (int *)PvAllocSlotheapImpl(&B_004521B8);
         block[4] = 0;
         m_tag.m_pclq = (CLQ *)block;
-        block[4] = block[4] + 1;
+        block[4] += 1;
         break;
     }
     case TAGK_Lm: {
         int *block = (int *)PvAllocSlotheapImpl(&B_004521D0);
         block[2] = 0;
         m_tag.m_plm = (LM *)block;
-        block[2] = block[2] + 1;
+        block[2] += 1;
         break;
     }
     case TAGK_Smp: {
         int *block = (int *)PvAllocSlotheapImpl(&B_004521E8);
         block[3] = 0;
         m_tag.m_psmp = (SMP *)block;
-        block[3] = block[3] + 1;
+        block[3] += 1;
         break;
     }
     case TAGK_Pair: case TAGK_Proc: case TAGK_Basic: case TAGK_Method: case 0x23:

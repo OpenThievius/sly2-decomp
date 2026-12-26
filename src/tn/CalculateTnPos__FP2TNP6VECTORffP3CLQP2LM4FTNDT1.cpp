@@ -75,7 +75,7 @@ void CalculateTnPos(TN *ptn, VECTOR *pdposCrv, float sBase, float dsOffset, CLQ 
         frame.mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(*(QW *)&frame.vecTangent, up);
         frame.dposWorld = TransformVector(*(QW *)&frame.dposCam, frame.mat.row[0], frame.mat.row[1], frame.mat.row[2]);
     } else {
-        frame.dposCam.x = frame.dposCam.x + dsOffset;
+        frame.dposCam.x += dsOffset;
         frame.posBase.z = 0.0f;
         frame.posBase.y = 0.0f;
         frame.posBase.x = 0.0f;

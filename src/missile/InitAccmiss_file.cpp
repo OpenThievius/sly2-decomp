@@ -82,13 +82,13 @@ f32 *Camobj_PgFocalLength(CAMOBJ *camobj) {
 
 extern "C" {
 void Camobj_AddFocalUser(CAMOBJ *camobj) {
-    camobj->cFovUsers = camobj->cFovUsers + 1;
+    camobj->cFovUsers += 1;
 }
 }
 
 extern "C" {
 void Camobj_RemoveFocalUser(CAMOBJ *camobj) {
-    camobj->cFovUsers = camobj->cFovUsers - 1;
+    camobj->cFovUsers -= 1;
 }
 }
 

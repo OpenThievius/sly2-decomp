@@ -19,7 +19,7 @@ float func_0024A0E8(float x, int n) {
         if (n < -50000) return tiny * x;
     }
     if (k == 0xff) return x + x;
-    k = k + n;
+    k += n;
     if (k > 0xfe) return huge * copysignf(huge, x);
     if (k > 0) {
         SET_FLOAT_WORD(x, (ix & 0x807fffff) | (k << 23));

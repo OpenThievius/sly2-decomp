@@ -21,9 +21,9 @@ void UpdateMurrayMash(MURRAY *arg0)
     if (PpoSwFocusBase(B_003DD490) == arg0 && FSwHandsOff(B_003DD490) == 0) {
         var_s1 = GetSmaCur(arg0->field_0x1034);
         if (var_s1 == GetSmaGoal(arg0->field_0x1034) && var_s1 < 0x1D0 && var_s1 >= 0x1CB) {
-            arg0->tMashLeft = arg0->tMashLeft - g_2dded0.dt;
+            arg0->tMashLeft -= g_2dded0.dt;
             if (FButtonPressedWithin(arg0->pjoy, 0xF0, 0.0f) != 0) {
-                arg0->cMashLeft = arg0->cMashLeft - 1;
+                arg0->cMashLeft -= 1;
                 arg0->field_0x1528 = arg0->tMashLeft;
             }
             temp_f2 = arg0->tMashLeft;

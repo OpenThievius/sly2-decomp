@@ -144,8 +144,8 @@ void FreeDrain__10CByteQueuei(CByteQueue *queue, s32 byteCount) {
 
     amount = byteCount;
     if ((amount != 0) || (amount = queue->held, (amount != 0))) {
-        queue->space = queue->space + amount;
-        queue->held = queue->held - amount;
+        queue->space += amount;
+        queue->held -= amount;
     }
 }
 }
@@ -168,8 +168,8 @@ s32 CbRead__17CQueueInputMemoryiPv(CQueueInputMemory *input, s32 limit, s32 dest
     remaining = input->remaining;
     count = (limit < remaining) ? limit : remaining;
     memcpy(destination, input->data + input->position, count);
-    input->position = input->position + count;
-    input->remaining = input->remaining - count;
+    input->position += count;
+    input->remaining -= count;
     return count;
 }
 }

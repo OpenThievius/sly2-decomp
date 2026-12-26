@@ -273,8 +273,8 @@ int func_001F7EF0(SO *pso)
 {
     int  kind;
     kind = (int)pso->grfso;
-    kind = kind << 0xC;
-    kind = kind >> 28;
+    kind <<= 0xC;
+    kind >>= 28;
     return kind;
 }
 
@@ -623,7 +623,7 @@ struct Sm : BASIC {
 
 extern "C" {
 void PartHandle_AddRef(Sm *handle) {
-    handle->referenceCount = handle->referenceCount + 1;
+    handle->referenceCount += 1;
 }
 }
 

@@ -33,7 +33,7 @@ u64 func_0023D338(Unpacked* p)
 
     if (IS_NAN(p)) {
         expo = 0x7FF;
-        mant = mant | ((u64)1 << 51);
+        mant |= ((u64)1 << 51);
     } else if (IS_INF(p)) {
         expo = 0x7FF;
         mant = 0;
@@ -46,9 +46,9 @@ u64 func_0023D338(Unpacked* p)
             if (sh > 0x38) {
                 mant = 0;
             } else {
-                mant = mant >> sh;
+                mant >>= sh;
             }
-            mant = mant >> 8;
+            mant >>= 8;
         } else if (e >= 0x400) {
             expo = 0x7FF;
             mant = 0;
@@ -56,16 +56,16 @@ u64 func_0023D338(Unpacked* p)
             expo = e + 0x3FF;
             if ((mant & 0xFF) == 0x80) {
                 if ((mant & 0x100) != 0) {
-                    mant = mant + 0x80;
+                    mant += 0x80;
                 }
             } else {
-                mant = mant + 0x7F;
+                mant += 0x7F;
             }
             if (mant > 0x1FFFFFFFFFFFFFFFull) {
-                mant = mant >> 1;
-                expo = expo + 1;
+                mant >>= 1;
+                expo += 1;
             }
-            mant = mant >> 8;
+            mant >>= 8;
         }
     }
 

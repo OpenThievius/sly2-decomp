@@ -67,11 +67,11 @@ void BlendDisplayOnBufferMismatch(void)
     if (field != (s32)((GS_PRIVILEGED_REGISTERS->csr >> GS_CSR_FIELD_SHIFT) & 1)) {
         GsDisplay display = B_002DEB80.disp[buffer].display;
         GsDispFb frameBuffer = B_002DEB80.disp[buffer].dispfb;
-        display.dh = display.dh - 1;
+        display.dh -= 1;
         if (field != 0) {
-            display.dy = display.dy + 1;
+            display.dy += 1;
         } else {
-            frameBuffer.dby = frameBuffer.dby + 1;
+            frameBuffer.dby += 1;
         }
         GS_PRIVILEGED_REGISTERS->display1 = display;
         GS_PRIVILEGED_REGISTERS->dispfb1 = frameBuffer;
@@ -230,7 +230,7 @@ void SwapGsBuffers(void)
         drawenv = (&B_002DEB80.env0 + 1);
     sceGsSetHalfOffset(drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, (short)B_002DEDB4);
     FlushCache(0);
-    g_2dedb0 = g_2dedb0 + 1;
+    g_2dedb0 += 1;
     sceGsSwapDBuff(&B_002DEB80, g_2dedb0);
     if ((unsigned)(g_2dedbc - DISPLAY_FIELD_MODE_REARM) < 2U)
         BlendDisplayOnBufferMismatch();
@@ -292,7 +292,7 @@ extern "C" void ResetDisplayBuffers(void)
     }
     sceGsSetHalfOffset(drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, (s16) B_002DEDB4);
     FlushCache(0);
-    g_2dedb0 = g_2dedb0 + 1;
+    g_2dedb0 += 1;
     sceGsSwapDBuff(&B_002DEB80, g_2dedb0);
 }
 
