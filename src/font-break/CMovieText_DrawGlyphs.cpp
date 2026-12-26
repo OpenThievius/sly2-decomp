@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "dmas.h"
+#include "screen.h"
 struct Text_216750 {
     char pad0[8]; void *font; char pad0C[0x14]; QW row20; QW row30; char pad40[0x20]; int hasOutline; char pad64[0x10];
     float roomX; float roomY; float scaleX; float scaleA; float scaleB; float dxScale; int centerY; int centerX; int endPadding;
@@ -33,7 +34,7 @@ static inline void AddRet(DMAS *dmas)
 void CMovieText_DrawGlyphs(Text_216750 *text, Ctx_216750 *ctx, Dest_216750 *dest) {
     float lineWidth[32];
     int cursorAtStart = (int)(sptr)g_2dea28.pwCur;
-    float lineHeight = text->scaleB * text->scaleA * 0.45454547f;
+    float lineHeight = text->scaleB * text->scaleA * GS_LINES_PER_UNIT;
     int line = 0;
     float startX = ctx->x;
     dest->word0 = 0;
@@ -48,7 +49,7 @@ void CMovieText_DrawGlyphs(Text_216750 *text, Ctx_216750 *ctx, Dest_216750 *dest
         }
     }
     if (text->centerY != 0) {
-        float room = (text->roomY * text->scaleA * 0.45454547f) - ((float)(line + 1) * lineHeight);
+        float room = (text->roomY * text->scaleA * GS_LINES_PER_UNIT) - ((float)(line + 1) * lineHeight);
         if (text->centerY == 2) {
             ctx->y = ctx->y + room;
         } else {

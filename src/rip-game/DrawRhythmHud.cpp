@@ -5,6 +5,7 @@
 #include "rgba.h"
 #include "rhythm.h"
 #include "sndsystem.h"
+#include "screen.h"
 
 #define RHYTHM_DEMONSTRATING 1
 #define RHYTHM_MODES 3
@@ -93,7 +94,7 @@ extern "C" void DrawRhythmHud(RHYTHM *rhythm)
             if (rhythm->cbeat != 0) {
                 InitMovieText(&textBeat, D_002BDB60, D_002BDB58);
                 InitMovieText(&textCursor, D_002BDB68, D_002BDB5C);
-                SCREENTEXTBOX textBox(0.0f, 0.0f, 640.0f, 492.80002f, 0xFF808080);
+                SCREENTEXTBOX textBox(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT, 0xFF808080);
                 float dxBright, dyBright, dxDim, dyDim;
                 {
                     GLYPHTEXT glyph = RO_002A5018;

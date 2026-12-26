@@ -24,6 +24,7 @@
 #include "saa.h"
 #include "rtalo.h"
 #include "clock.h"
+#include "screen.h"
 #include "microprograms.h"
 #include "mat.h"
 #include "sl.h"
@@ -2610,7 +2611,7 @@ extern "C" void func_0016D6C8(GIFS *pgifs, int flags, void **pcursor)
     PackAD__4GIFSll(pgifs, 0x3F, 0);
     PackAD__4GIFSll(pgifs, 0x45, 0);
     PackAD__4GIFSll(pgifs, 0x19, 0);
-    PackAD__4GIFSll(pgifs, 0x41, ((0xE000L << 31) | 0x8000L) << 10);
+    PackAD__4GIFSll(pgifs, 0x41, ((s64)(GS_FIELD_HEIGHT * 2) << 48) | (0x8000L << 10));
     PackAD__4GIFSll(pgifs, 0x48, 0x31001);
     PackAD__4GIFSll(pgifs, 0x43, 0x2A);
     PackAD__4GIFSll(pgifs, 0x3B, 0x8000L << 24);
@@ -2631,13 +2632,13 @@ extern "C" void func_0016D6C8(GIFS *pgifs, int flags, void **pcursor)
             column += 0x10;
             int currentB = uvB;
             uvB += 0x100;
-            ListUV__4GIFSii(pgifs, currentB, 0x1C08);
-            GIFS_ListXYZ(pgifs, xyzB, 0x1C00, 0);
+            ListUV__4GIFSii(pgifs, currentB, GS_FIELD_HEIGHT * 2 * 16 + 8);
+            GIFS_ListXYZ(pgifs, xyzB, GS_FIELD_HEIGHT * 2 * 16, 0);
             xyzB += 0x100;
         } while (column < 0x200);
     }
     AddPrimPack__4GIFSiiUl(pgifs, 0x200, 1, 0xE);
-    PackAD__4GIFSll(pgifs, 0x41, ((0xE000L << 30) | 0x8000L) << 10);
+    PackAD__4GIFSll(pgifs, 0x41, ((s64)GS_FIELD_HEIGHT << 48) | (0x8000L << 10));
 }
 
 extern "C" void AddDmaCallTag_16DA48(void *, void *);
@@ -2729,9 +2730,9 @@ extern "C" void func_0016DA48(void *arg0, int arg1, int arg2) {
     BeginGifRegListTag_16DA48(&gifs, 2, 0x55);
     int remaining = 0x1E0;
     do {
-        GIFS_ListXYZ(&gifs, xyzA, 0x7900, 0);
+        GIFS_ListXYZ(&gifs, xyzA, GS_FIELD_TOP_SUBPIXELS, 0);
         xyzA += 0x200;
-        GIFS_ListXYZ(&gifs, xyzB, 0x8700, 0);
+        GIFS_ListXYZ(&gifs, xyzB, GS_FIELD_BOTTOM_SUBPIXELS, 0);
         remaining -= 0x20;
         xyzB += 0x200;
     } while (remaining >= 0);
@@ -2825,8 +2826,8 @@ extern "C" void func_0016DD58(void *arg0, int unused, int arg2) {
             PackAD__4GIFSll_16DD58(&gifs, 0, 0x46);
             BeginGifRegListTag_16DD58(&gifs, 2, 0x55);
             for (int i = 0; i < 0x200; i += 0x20) {
-                GIFS_ListXYZ(&gifs, (i + 0x700) * 0x10, 0x7900, 0);
-                GIFS_ListXYZ(&gifs, (i + 0x720) * 0x10, 0x8700, 0);
+                GIFS_ListXYZ(&gifs, (i + 0x700) * 0x10, GS_FIELD_TOP_SUBPIXELS, 0);
+                GIFS_ListXYZ(&gifs, (i + 0x720) * 0x10, GS_FIELD_BOTTOM_SUBPIXELS, 0);
             }
         }
         func_0016D6C8(&gifs, 0x810095, &cursor);
@@ -2851,11 +2852,11 @@ extern "C" void func_0016DD58(void *arg0, int unused, int arg2) {
         do {
             ListUV__4GIFSii_16DD58(&gifs, (base * 0x10) | 8, 8);
             int next = base + 0x20;
-            GIFS_ListXYZ(&gifs, (base + 0x700) * 0x10, 0x7900, 0);
-            ListUV__4GIFSii_16DD58(&gifs, (next * 0x10) | 8, 0xE08);
+            GIFS_ListXYZ(&gifs, (base + 0x700) * 0x10, GS_FIELD_TOP_SUBPIXELS, 0);
+            ListUV__4GIFSii_16DD58(&gifs, (next * 0x10) | 8, GS_FIELD_HEIGHT * 16 + 8);
             int nextXyz = (base + 0x720) * 0x10;
             base = next;
-            GIFS_ListXYZ(&gifs, nextXyz, 0x8700, 0);
+            GIFS_ListXYZ(&gifs, nextXyz, GS_FIELD_BOTTOM_SUBPIXELS, 0);
         } while (base < 0x200);
     }
     EndPrim__4GIFSi_16DD58(&gifs, 1);

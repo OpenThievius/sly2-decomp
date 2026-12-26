@@ -10,8 +10,10 @@
 /* the length of one frame: PAL runs at 50 Hz */
 #ifdef VERSION_EU
 #define FRAME_SECONDS (1.0f / 50.0f)
+#define FRAMES_PER_SECOND 50.0f
 #else
 #define FRAME_SECONDS (1.0f / 60.0f)
+#define FRAMES_PER_SECOND 60.0f
 #endif
 
 struct CLOCK {

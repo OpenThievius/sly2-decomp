@@ -6,6 +6,7 @@
 #include "bspzone.h"
 #include "clock.h"
 #include "cm.h"
+#include "screen.h"
 #include "sly2.h"
 #include "types.h"
 #include "include_asm.h"
@@ -149,7 +150,11 @@ extern "C" void InitCm(CM *pcm)
     pcm->sFarFog = RO_002BD820;
     pcm->radFovTarget = 1.0f;
     pcm->uFogMax = RO_002BD824;
+    #ifdef VERSION_EU
+    pcm->rAspect = SCREEN_WIDTH / SCREEN_HEIGHT;
+#else
     pcm->rAspect = 1.2987015f;
+#endif
     pcm->sNearClip = 100.0f;
     pcm->sFarClip = 100000.0f;
     pcm->radFov = 1.0f;
@@ -275,7 +280,7 @@ void RecalcCmFrustrum(CM *pcm)
     float rMrd = pcm->rMrdRatio * (1.0f / pcm->radFov);
     pcm->rMrd = GMax(1.0f, rMrd);
     pcm->sRadiusNearClip = yScreenRange * Sqrt(pcm->rAspect * pcm->rAspect + 1.0f) * pcm->sNearClip + 1.0f;
-    BuildSimpleProjectionMatrix(512.0f / (xScreenRange * 4096.0f), 224.0f / (yScreenRange * 4096.0f), 0.0f, 0.0f,
+    BuildSimpleProjectionMatrix(512.0f / (xScreenRange * 4096.0f), GS_FIELD_HEIGHT / (yScreenRange * 4096.0f), 0.0f, 0.0f,
         pcm->sNearClip, pcm->sFarClip, &pcm->matProj);
     BuildCmFgfn(pcm, 1.0f, &pcm->fgfn);
     UpdateCmMat4(pcm);
@@ -343,6 +348,13 @@ static inline void BuildMatrix4(MATRIX4 *pmat, const MATRIX3Q *pmatRot, QW pos)
     pmat->mat[3][3] = 1.0f;
 }
 
+/* the wide frustrum's factor over the screen's height */
+#ifdef VERSION_EU
+#define FRUSTRUM_WIDE_SCALE_Y 15.8f
+#else
+#define FRUSTRUM_WIDE_SCALE_Y 18.1f
+#endif
+
 void UpdateCmMat4(CM *pcm)
 {
     float dt = g_2dded0.t - pcm->tJolt;
@@ -362,7 +374,7 @@ void UpdateCmMat4(CM *pcm)
         *(QW *)&vecScale = ScaleAddX(D_002A2DE0, D_002BD890, VU_VALUE(shake).m_q);
         *(QW *)&vecCenter = VectorScaleX(D_002BD8A0, VU_VALUE(shake).m_q);
         MATRIX4 matProj;
-        BuildSimpleProjectionMatrix(vecScale.x * 512.0f / (pcm->xScreenRange * 4096.0f), vecScale.y * 224.0f / (pcm->yScreenRange * 4096.0f),
+        BuildSimpleProjectionMatrix(vecScale.x * 512.0f / (pcm->xScreenRange * 4096.0f), vecScale.y * GS_FIELD_HEIGHT / (pcm->yScreenRange * 4096.0f),
                                     vecCenter.x, vecCenter.y, pcm->sNearClip, pcm->sFarClip, &matProj);
         CombineEyeLookAtProj(&mat, &matProj, &pcm->matClip);
     }
@@ -384,7 +396,7 @@ void UpdateCmMat4(CM *pcm)
             protated++;
         }
     }
-    BuildFrustrum(pcm->xScreenRange * 7.93f, pcm->yScreenRange * 18.1f, (MATRIX3Q *)&pcm->mat, pcm->anormalFrustrumWide);
+    BuildFrustrum(pcm->xScreenRange * 7.93f, pcm->yScreenRange * FRUSTRUM_WIDE_SCALE_Y, (MATRIX3Q *)&pcm->mat, pcm->anormalFrustrumWide);
     {
         const float *pg0 = &pcm->anormalFrustrumWide[0].x;
         const float *pg1 = &pcm->anormalFrustrumWide[1].x;

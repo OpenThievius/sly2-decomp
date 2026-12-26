@@ -1,4 +1,5 @@
 #include "sly2.h"
+#include "screen.h"
 #ifdef __mips__
 struct GIFS_211528 { u8 unknown_0x0[0x30]; };
 #else
@@ -55,8 +56,8 @@ extern "C" void func_00211528(void)
     PackAD__4GIFSll(&gifsClut, 0x42, 0x4A);
     PackAD__4GIFSll(&gifsClut, 0x47, 0x31001);
     for (int y = 0; y < 0x200; y += 0x20) {
-        PackAD__4GIFSll(&gifsClut, 5, (0x7000 + y * 0x10) | 0x79000000L);
-        PackAD__4GIFSll(&gifsClut, 5, (0x7200 + y * 0x10) | 0x87000000L);
+        PackAD__4GIFSll(&gifsClut, 5, (0x7000 + y * 0x10) | ((s64)GS_FIELD_TOP_SUBPIXELS << 16));
+        PackAD__4GIFSll(&gifsClut, 5, (0x7200 + y * 0x10) | ((s64)GS_FIELD_BOTTOM_SUBPIXELS << 16));
     }
     PackAD__4GIFSll(&gifsClut, 0x4A, 0);
     PackAD__4GIFSll(&gifsClut, 0x42, 0x44);

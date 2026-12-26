@@ -17,21 +17,31 @@ extern SAVEDATA B_003D4A60;
 extern "C" CRef RefSetGameSaveValue(SAVEPATH *, const CRef &, SAVEDATA *);
 
 /* Stores one value through a save variable's path. The value comes by value: the caller's CRef is copied (the copy constructor's call)
-   and the copy goes to RefSetGameSaveValue, whose result is dropped. */
+   and the copy goes to RefSetGameSaveValue, whose result is dropped. PAL hands the setter's own `this` on: its code keeps the whole
+   address across the calls. */
+#ifdef VERSION_EU
+static inline void SetOwnSaveValue(SAVEPATH *path, CRef value, SAVEDATA *save)
+{
+    RefSetGameSaveValue(path, value, save);
+}
+#define SET_GAME_SAVE_VALUE(path, value) SetOwnSaveValue(path, value, this)
+#else
 static inline void SetGameSaveValue(SAVEPATH *path, CRef value)
 {
     RefSetGameSaveValue(path, value, &B_003D4A60);
 }
+#define SET_GAME_SAVE_VALUE(path, value) SetGameSaveValue(path, value)
+#endif
 
-/* The setters of SAVEDATA (memcard.h): a tagged value is built and stored through the save variable's path. `this` is unused on
-   purpose and the global is addressed directly: AGENTS.md "save-data member helper". SetBool stores its argument as it comes:
-   a caller with an integer passes `n != 0`. */
+/* The setters of SAVEDATA (memcard.h): a tagged value is built and stored through the save variable's path. On US `this` is unused
+   on purpose and the global is addressed directly: AGENTS.md "save-data member helper". PAL passes `this` (above). SetBool stores its
+   argument as it comes: a caller with an integer passes `n != 0`. */
 inline void SAVEDATA::SetInt(SAVEPATH *path, s32 number)
 {
     CRef value;
     value.m_tagk = TAGK_S32;
     value.m_tag.m_n = number;
-    SetGameSaveValue(path, value);
+    SET_GAME_SAVE_VALUE(path, value);
 }
 
 inline void SAVEDATA::SetBool(SAVEPATH *path, s32 fBool)
@@ -39,7 +49,7 @@ inline void SAVEDATA::SetBool(SAVEPATH *path, s32 fBool)
     CRef value;
     value.m_tagk = TAGK_Bool;
     value.m_tag.m_bool = fBool;
-    SetGameSaveValue(path, value);
+    SET_GAME_SAVE_VALUE(path, value);
 }
 
 inline void SAVEDATA::SetFloat(SAVEPATH *path, f32 number)
@@ -47,7 +57,7 @@ inline void SAVEDATA::SetFloat(SAVEPATH *path, f32 number)
     CRef value;
     value.m_tagk = TAGK_F32;
     value.m_tag.m_g = number;
-    SetGameSaveValue(path, value);
+    SET_GAME_SAVE_VALUE(path, value);
 }
 #endif
 #endif

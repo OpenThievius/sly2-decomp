@@ -2,6 +2,7 @@
 #include "vu0inline.h"
 #include "sly2.h"
 #include "fbsprite.h"
+#include "screen.h"
 struct CM;
 extern "C" const AFFINE2D RO_002A3A10;
 extern CM B_002DDF40;
@@ -29,10 +30,10 @@ extern "C" void UpdateRootSprite(float dt, SPRITE *sprite)
     if (sprite->pmovie->plo != 0) {
         QW pos = PosLoWorld(sprite->pmovie->plo);
         QW screen = ConvertCmWorldToScreen(&B_002DDF40, pos);
-        float x = LaneX(screen) * 320.0f;
-        float y = LaneYInGeneralRegister(screen) * -246.40001f;
-        xf.e = x + 320.0f;
-        xf.f = y + 246.40001f;
+        float x = LaneX(screen) * SCREEN_CENTER_X;
+        float y = LaneYInGeneralRegister(screen) * -SCREEN_CENTER_Y;
+        xf.e = x + SCREEN_CENTER_X;
+        xf.f = y + SCREEN_CENTER_Y;
     }
     if (sprite->pmovie->pxf != 0) {
         xf = Mult(xf, *sprite->pmovie->pxf);

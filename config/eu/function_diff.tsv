@@ -1,45 +1,19 @@
 us_address	name	other_address	size	reason	score	addresses
-0x1147d8	InitStaticBitmapA	0x1147d8	740	code	11	ok
-0x13d020	Crfodb_OnGrab	0x13d020	392	code	1	ok
-0x13d328	Crfodb_SetLootId	0x13d328	212	code	14	10
+0x13d328	Crfodb_SetLootId	0x13d328	212	addresses	0	1
 0x13da18	LoadSwFromBrx		1380	no-pair		
 0x143678	UpdateJtLootSave		1144	no-pair		
 0x143af0	func_00143AF0		228	no-pair		
-0x1475c0	DrawWipeSetup	0x147600	496	code	6	ok
-0x1477d8	UpdateWipe	0x147818	1096	code	4	ok
 0x14b660	func_0014B660		16	no-pair		
 0x14b670	CFileLocation_Cb		28	no-pair		
 0x14b690	PchzFidName_14b690		12	no-pair		
-0x14d6d8	InitCm	0x14d700	484	code	2	ok
-0x14db70	RecalcCmFrustrum__FP2CM	0x14db98	228	code	1	ok
-0x14dc58	UpdateCmMat4	0x14dc80	936	code	2	ok
-0x152c58	DrawRhythmHud	0x152c80	1232	code	2	ok
-0x1531a8	SetRhythmBeats	0x1531d0	304	code	4	ok
-0x15da88	func_0015DA88	0x15dab0	160	code	2	ok
-0x15f000	ResetFontClipRect	0x15f028	84	code	1	ok
-0x15f220	BeginFontDraw	0x15f248	456	code	2	ok
-0x15f480	DrawFontGlyph	0x15f4a8	640	code	5	ok
-0x160f98	BlendPrevFrame__Fv	0x160fc0	668	code	5	ok
-0x1613a8	func_001613A8	0x1613d0	76	code	1	ok
 0x1617e0	SetGameCoins		136	no-pair		
 0x161a58	bevy_game_app_job_level_loaded		1204	no-pair		
 0x163460	SaveJobVariables		320	no-pair		
 0x1643b0	SaveTaskVariables		540	no-pair		
-0x164df0	SetTaskState	0x164d68	804	code	20	10
 0x165e38	StartGameFromSave		464	no-pair		
-0x16d6c8	func_0016D6C8	0x16d650	896	code	6	ok
-0x16da48	func_0016DA48	0x16d9d0	784	code	2	ok
-0x16dd58	func_0016DD58	0x16dce0	1100	code	5	ok
-0x16f788	ResetDisplayBuffers	0x16f710	220	code	1	ok
-0x16f960	BuildClearGifs__FP2QWG4RGBAi	0x16f8e8	408	code	2	ok
-0x1700d0	StartupGs__Fv	0x170058	424	code	2	ok
-0x194a40	BuildJtTargetList	0x1949c8	1284	code	1	ok
-0x1a2c48	func_001A2C48	0x1a2bd0	76	code	1	ok
 0x1a2da0	func_001A2DA0		292	no-pair		
-0x1a4e08	StartBootQueue	0x1a4dd0	92	code	1	ok
 0x1a50f8	AddBootQueueCardCheck		28	no-pair		
 0x1a7518	main		276	no-pair		
-0x1a7970	StartupAll	0x1a7980	336	code	1	ok
 0x1ab1a0	UpdateSave__FP4SAVE		504	no-pair		
 0x1ab418	SetSaveState		536	no-pair		
 0x1ab630	func_001AB630		140	no-pair		
@@ -50,55 +24,29 @@ us_address	name	other_address	size	reason	score	addresses
 0x1ac260	WriteMemoryCardKeyedFile		448	no-pair		
 0x1ac468	InitAndWriteSaveSlot		92	no-pair		
 0x1acbb8	MemcardMenu_ClearState		96	no-pair		
-0x1acc80	MemcardMenu_KindOfState	0x1acd68	68	code	1	ok
 0x1accc8	MemcardMenu_Update		788	no-pair		
 0x1acfe0	func_001ACFE0		388	no-pair		
 0x1ad168	func_001AD168		232	no-pair		
-0x1af6d0	PauseMenu_AdjustOption	0x1af848	756	code	12	7
 0x1afb88	PauseMenu_ApplyOption		1024	no-pair		
 0x1b2820	func_001B2820		8	no-pair		
 0x1b2828	MpegDisplayThread		280	no-pair		
-0x1b3700	DrawMpegFrame	0x1b3988	836	code	4	ok
 0x1b3bd0	Execute__5CMpeg		748	no-pair		
 0x1b42c0	IsMoviePlaying		12	no-pair		
 0x1b42d0	StaticInitMpeg		324	no-pair		
-0x1c7c30	SetClueFound	0x1c7e98	204	code	6	8
 0x1c8188	SetVaultOpen		248	no-pair		
-0x1c8dd8	Draw__5CProg	0x1c9048	636	code	12	ok
-0x1c93e0	DrawLoadingLogo	0x1c9650	676	code	3	ok
-0x1cd5f0	FillScreenRect__FP4RGBAP4GIFSffff	0x1cd860	400	code	3	ok
-0x1cd780	bevy_camera_cm_screen_px_ps2	0x1cd9f0	536	code	4	ok
 0x1d54b8	StoreAudioModeInSave		252	no-pair		
 0x1d8d80	ResetSaveKeepingOptions		628	no-pair		
 0x1d8ff8	ApplyOptionsFromSave		644	no-pair		
-0x1daa90	GadgetMenu_Update	0x1dadd8	452	code	1	ok
-0x1dac58	GadgetMenu_DrawSlotLabels	0x1dafa0	452	code	2	ok
-0x1dc598	GetGadgetMenuText	0x1dc8e0	500	code	2	ok
-0x1dca30	func_001DCA30	0x1dcd78	128	code	3	ok
-0x1dcab0	func_001DCAB0	0x1dcdf8	420	code	5	ok
 0x1dd820	func_001DD820		100	no-pair		
 0x1dd888	func_001DD888		88	no-pair		
 0x1dd8e0	SelectLanguage		60	no-pair		
 0x1dd920	TitleMenu_Update		484	no-pair		
 0x1ddb08	StartNewGame		200	no-pair		
 0x1ddbf0	GetTitlePromptText		336	no-pair		
-0x1ddd40	SidEpisodeName	0x1de500	116	code	10	ok
-0x201d78	func_00201D78	0x202538	80	code	2	ok
-0x202d38	bevy_ui_binoc_recon_202d38	0x2034f8	2096	code	4	ok
 0x20e3c0	CreateSwSavePaths		896	no-pair		
 0x210cf0	StaticInitSw		384	no-pair		
-0x211528	func_00211528	0x211cf8	1364	code	3	ok
-0x2123c8	PostBlotLoad	0x212b98	296	code	2	ok
 0x215a50	FindFontCharacter		108	no-pair		
-0x215ac0	InitMovieText	0x2162a0	232	code	1	ok
 0x215d40	ReadMovieTextChar		240	no-pair		
-0x2162d8	CMovieText_BuildGsMatrix	0x216af8	216	code	2	ok
-0x216750	CMovieText_DrawGlyphs	0x216f70	1004	code	4	ok
-0x2174c8	DrawMovieShapeCharacter	0x217ce8	792	code	2	ok
-0x2177e0	DrawMovieBitmapCharacter	0x218000	948	code	2	ok
-0x218220	UpdateRootSprite	0x218a40	456	code	4	ok
-0x21bc08	func_0021BC08	0x21c428	272	code	2	ok
-0x21bd18	func_0021BD18	0x21c538	956	code	3	ok
 0x2398c8	func_002398C8		8	no-pair		
 0x23aa98	func_0023AA98		28	no-pair		
 0x23aab8	func_0023AAB8		12	no-pair		

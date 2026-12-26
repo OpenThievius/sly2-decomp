@@ -16,6 +16,7 @@ without a score) and prints the counts."""
 import argparse
 import concurrent.futures
 import csv
+import difflib
 import hashlib
 import os
 import pickle
@@ -28,6 +29,7 @@ sys.path.insert(0, os.path.join(LAB, 'scripts', 'matching'))
 sys.path.insert(0, os.path.join(LAB, 'scripts', 'build'))
 sys.path.insert(0, os.path.join(LAB, 'scripts'))
 import tables  # noqa: E402
+import pair_versions  # noqa: E402
 import compile_unit  # noqa: E402
 from asm_units import whole_files  # noqa: E402
 import make_whole_files  # noqa: E402
@@ -49,6 +51,30 @@ def address_of(hi_word, lo_word):
     return ((hi_word & 0xFFFF) << 16) + low & 0xFFFFFFFF
 
 
+def us_indices(us_words, other_words):
+    """{index in the other version's words: index of the US word it corresponds to}. Equal lengths pair by position; otherwise the two are
+    aligned with addresses and immediates of address-forming instructions dropped, so an inserted instruction does not shift the rest."""
+    if len(us_words) >= len(other_words):
+        return {index: index for index in range(len(other_words))}
+    matcher = difflib.SequenceMatcher(None, [pair_versions.normalise(word) for word in other_words],
+                                      [pair_versions.normalise(word) for word in us_words], autojunk=False)
+    found = {}
+    for tag, low, high, us_low, us_high in matcher.get_opcodes():
+        if tag in ('equal', 'replace'):
+            found.update(zip(range(low, high), range(us_low, us_high)))
+    return found
+
+
+def compared_size(object_path, symbol, size):
+    """The bytes to compare in the other version: the US size, or the compiled function's when the other version's code is longer."""
+    for name in (symbol, None):
+        try:
+            return max(size, 4 * len(compare.read_object_function(object_path, name)[1]))
+        except SystemExit:
+            continue
+    return size
+
+
 def sites(object_path, symbol, us_address, other_address, size, other_elf):
     """[(kind, US address, other address)] of the relocation sites of the object's function: `call` for a jal/j, `data` for a %hi/%lo pair."""
     try:
@@ -60,31 +86,34 @@ def sites(object_path, symbol, us_address, other_address, size, other_elf):
             return []
     count = len(object_words)
     us_words = compare.read_target_words(US_ELF, us_address, size)
-    other_words = compare.read_target_words(other_elf, other_address, size)
-    if len(us_words) < count or len(other_words) < count:
+    other_words = compare.read_target_words(other_elf, other_address, max(size, 4 * count))
+    if len(other_words) < count:
         return []
+    us_index = us_indices(us_words, other_words[:count])
     found, pending = [], {}
     for index in sorted(relocations):
         kind, name = relocations[index]
-        if kind == 4:  # R_MIPS_26
-            found.append(('call', (us_words[index] & 0x03FFFFFF) << 2, (other_words[index] & 0x03FFFFFF) << 2))
+        there = us_index.get(index)  # None: an instruction only the other version has
+        if kind == 4 and there is not None:  # R_MIPS_26
+            found.append(('call', (us_words[there] & 0x03FFFFFF) << 2, (other_words[index] & 0x03FFFFFF) << 2))
         elif kind == 5:  # R_MIPS_HI16
             pending[name] = index
         elif kind == 6 and name in pending:  # R_MIPS_LO16
             high = pending[name]
-            found.append(('data', address_of(us_words[high], us_words[index]), address_of(other_words[high], other_words[index])))
+            if there is not None and us_index.get(high) is not None:
+                found.append(('data', address_of(us_words[us_index[high]], us_words[there]), address_of(other_words[high], other_words[index])))
     return found
 
 
 def whole_rows(manifest_path=None):
-    """{address: (whole file, start of its range)} of the matched functions inside a whole file (src/MANIFEST.tsv `whole_file`): the whole
-    file is their source."""
+    """{address: (whole file, start of its range, symbol)} of the matched functions inside a whole file (src/MANIFEST.tsv `whole_file`):
+    the whole file is their source. The symbol, not the US offset, finds the function: PAL's branch may change the sizes before it."""
     starts = {file: start for start, _, file in whole_files()}
     path = manifest_path or os.path.join(LAB, 'src', 'MANIFEST.tsv')
     found = {}
     for row in tables.read_tsv(path):
         if row.get('whole_file') and row['whole_file'] in starts:
-            found[int(row['address'], 16)] = (row['whole_file'], starts[row['whole_file']])
+            found[int(row['address'], 16)] = (row['whole_file'], starts[row['whole_file']], row['symbol'])
     return found
 
 
@@ -97,16 +126,22 @@ def compile_whole(file, start):
     return (path, make_whole_files.function_symbols(path)) if ok else (None, {})
 
 
+def whole_symbol(symbols, name, offset):
+    """The object symbol of a function of a whole file: its manifest name, which survives PAL's branch changing the sizes before it; the
+    compiler's own names (static initialisers) differ from the manifest's, so those are found at their US offset."""
+    return name if name in symbols.values() else symbols.get(offset)
+
+
 def check(row, other_address, other_elf, whole=None):
     """(score, sites) of the function's own source against the other executable; the score is None when it does not compile or compare.
-    `whole` is (object, symbols, start) for a function inside a whole file: it is read from that object at its offset (start + symbol value)."""
+    `whole` is (object, symbols, start, symbol) for a function inside a whole file: see whole_symbol."""
     address = int(row['address'], 16)
     if whole is not None:
-        object_path, symbols, start = whole
-        symbol = symbols.get(address - start)
+        object_path, symbols, start, name = whole
+        symbol = whole_symbol(symbols, name, address - start)
         if object_path is None or symbol is None:
             return None, []
-        arguments = types.SimpleNamespace(object=object_path, address=other_address, elf=other_elf, symbol=symbol, size=int(row['size']), export=None, quiet=True, symbols=None)
+        arguments = types.SimpleNamespace(object=object_path, address=other_address, elf=other_elf, symbol=symbol, size=compared_size(object_path, symbol, int(row['size'])), export=None, quiet=True, symbols=None)
         try:
             output = compare.compare(arguments)
         except SystemExit:
@@ -123,7 +158,7 @@ def check(row, other_address, other_elf, whole=None):
         ok, _ = compile_unit.compile_object(language, source, path, assembler=compile_unit.assembler_for(address), include=scorer.INCLUDE, localize=False, vu0=compile_unit.vu0_for(address), movables=compile_unit.movables_for(address), flags=[*compile_unit.flags_for(address), *PAL_FLAGS])
         if not ok:
             return None, []
-        arguments = types.SimpleNamespace(object=path, address=other_address, elf=other_elf, symbol=row['name'], size=int(row['size']), export=None, quiet=True, symbols=None)
+        arguments = types.SimpleNamespace(object=path, address=other_address, elf=other_elf, symbol=row['name'], size=compared_size(path, row['name'], int(row['size'])), export=None, quiet=True, symbols=None)
         try:
             output = compare.compare(arguments)
         except SystemExit:
@@ -162,6 +197,8 @@ def cache_context():
     the whole files include from."""
     digest = hashlib.sha1(scorer.fingerprint().encode())
     digest.update(repr(PAL_FLAGS).encode())
+    with open(os.path.abspath(__file__), 'rb') as handle:  # how a result is measured
+        digest.update(handle.read())
     digest.update(tree_digest(scorer.INCLUDE, ('.h', '.hpp')).encode())
     digest.update(tree_digest(os.path.join(LAB, 'build', 'splat', 'asm'), ('.s',)).encode())
     return digest.hexdigest()
@@ -221,7 +258,7 @@ def main():
         if address in pairs:
             keys[address] = row_key(context, row, int(pairs[address]['other_address'], 16), arguments.other, inside.get(address))
     stale = [row for row in rows if int(row['address'], 16) in pairs and keys.get(int(row['address'], 16)) not in cache]
-    needed = sorted({inside[int(row['address'], 16)] for row in stale if int(row['address'], 16) in inside})
+    needed = sorted({inside[int(row['address'], 16)][:2] for row in stale if int(row['address'], 16) in inside})
     with concurrent.futures.ThreadPoolExecutor(arguments.jobs) as pool:
         wholes = dict(zip(needed, pool.map(lambda entry: compile_whole(*entry), needed)))
     print(f'version-check: {len(rows) - len(stale)} of {len(rows)} results cached, {len(stale)} to compile ({len(needed)} whole files)')
@@ -238,7 +275,7 @@ def main():
             score, found = cache[key]
             fresh[key] = (score, found)
         else:
-            whole = (*wholes[inside[address]], inside[address][1]) if pair and address in inside else None
+            whole = (*wholes[inside[address][:2]], inside[address][1], inside[address][2]) if pair and address in inside else None
             score, found = check(row, int(pair['other_address'], 16), arguments.other, whole) if pair else (None, [])
             if pair and key is not None:
                 fresh[key] = (score, found)

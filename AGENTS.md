@@ -79,7 +79,7 @@ Test the macro alone (`#ifdef VERSION_EU`, `#ifndef VERSION_EU`): no `#elif`, no
   | Microprogram interface: one instruction naming one fixed VU register (a load, a store, a control register, `vcallms`, the `vnop` before it) | `include/vu0inline.h` helpers named for the register | none |
   | Fixed `$vf` register variables inside per-entry-point microprogram helpers (one instruction per `asm`) | `include/microprograms.h` only | none |
   | Fixed `$vf` register variables and the `vcallms`/`cfc2.i` statements of a microprogram's caller | `0x1D5808`, `0x1664A0`, `0x1684D0`, `0x22FAA0` only | `// vcallms-abi-ok: <that address> <reason>` |
-  | The save-data member helper, which never reads `this` | `SAVEDATA` in `include/memcard.h` only | `// this-ok: <what it fixes>` |
+  | The save-data member helper, which never reads `this` (US; PAL passes it) | `SAVEDATA` in `include/memcard.h` only | `// this-ok: <what it fixes>` |
   | Game data defined in C, typed, reproducing retail's bytes | any source | `// data-ok: typed from <reader>` past 64 words |
 
 - **Permanent blockers stay assembly.** Remnants, hand-written code and frameless system or MMI functions (`config/us/blockers.tsv`,

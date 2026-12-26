@@ -6,6 +6,7 @@
 #include "types.h"
 #include "rgba.h"
 #include "loadinglogo.h"
+#include "screen.h"
 
 struct GIFS_1C93E0 { int words[4]; };
 
@@ -48,7 +49,7 @@ extern "C" void DrawLoadingLogo(GIFS_1C93E0 *pgifs, XF2_1C93E0 *pxf, float alpha
                 pos.x = pxf->a * vec.x + pxf->c * vec.y + pxf->x;
                 pos.y = pxf->b * vec.x + pxf->d * vec.y + pxf->y;
                 ListXYZF__4GIFSiiii(pgifs, (int)((pos.x * 0.8f + 1792.0f) * 16.0f),
-                                    (int)((pos.y * 0.45454547f + 1936.0f) * 16.0f), 0, 0);
+                                    (int)((pos.y * GS_LINES_PER_UNIT + GS_FIELD_TOP) * 16.0f), 0, 0);
             }
         }
     }

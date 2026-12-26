@@ -40,6 +40,9 @@ extern "C" s32 MemcardMenu_KindOfState(MEMCARDMENU *menu) {
     case CARD_PROMPT_AUTOSAVE_FAILED:
     case CARD_PROMPT_CARD_REMOVED:
     case CARD_PROMPT_LOAD_NEEDS_CARD:
+#ifdef VERSION_EU
+    case 109:
+#endif
         return PROMPT_KIND_MESSAGE;
     case CARD_PROMPT_UNFORMATTED:
     case CARD_PROMPT_NO_SAVE_FILES:

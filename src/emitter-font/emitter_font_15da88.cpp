@@ -6,6 +6,15 @@
 #include "sw.h"
 #include "m2c_macros.h"
 
+// the two strings func_0015DA88 picks between by the stage's parity; PAL's ids are one higher
+#ifdef VERSION_EU
+#define ODD_STAGE_STRING_ID 0x78
+#define EVEN_STAGE_STRING_ID 0x79
+#else
+#define ODD_STAGE_STRING_ID 0x77
+#define EVEN_STAGE_STRING_ID 0x78
+#endif
+
 struct TARGET { u8 unknown_0x0[0x128]; int stage; };
 
 extern SW B_003DD490;
@@ -26,10 +35,10 @@ extern "C" void func_0015DA88(char *dest, int flag)
         stage = target->stage;
     switch (stage) {
     case 1: case 3: case 5: case 7: case 9: case 11: case 13: case 15:
-        strcpy(dest, PchzStringFromId(&B_003DD490, 0x77));
+        strcpy(dest, PchzStringFromId(&B_003DD490, ODD_STAGE_STRING_ID));
         break;
     case 2: case 4: case 6: case 8: case 10: case 12: case 14: case 16:
-        strcpy(dest, PchzStringFromId(&B_003DD490, 0x78));
+        strcpy(dest, PchzStringFromId(&B_003DD490, EVEN_STAGE_STRING_ID));
         break;
     }
 }

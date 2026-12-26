@@ -2,6 +2,7 @@
 #include "types.h"
 #include "cmpeg.h"
 #include "gifs.h"
+#include "screen.h"
 struct CFont;
 struct RGBA {
     unsigned char r, g, b, a;
@@ -112,9 +113,9 @@ void DrawMpegFrame(CMpeg *mpeg)
     PackAD__4GIFSll(&gifs, GS_TEST_1, 0x31001);
     AddPrimPack__4GIFSiiUl(&gifs, GS_PRIM_UV | GS_PRIM_TEXTURED | GS_PRIM_SPRITE, 4, GIF_REGS_UV_XYZF2_TWICE);
     AddGifUvEntry(&gifs, 8, 8);
-    PackXYZF__4GIFSiiii(&gifs, 0x7000, 0x7900, 0, 0);
+    PackXYZF__4GIFSiiii(&gifs, 0x7000, GS_FIELD_TOP_SUBPIXELS, 0, 0);
     AddGifUvEntry(&gifs, (mpeg->uFrame << 4) | 8, (mpeg->vFrame << 4) | 8);
-    PackXYZF__4GIFSiiii(&gifs, 0x9000, 0x8700, 0, 0);
+    PackXYZF__4GIFSiiii(&gifs, 0x9000, GS_FIELD_BOTTOM_SUBPIXELS, 0, 0);
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
     PackAD__4GIFSll(&gifs, GS_FINISH, 0);
     EndGifPacket(&gifs);
@@ -128,7 +129,7 @@ void DrawMpegFrame(CMpeg *mpeg)
         __9CRichTextPcP5CFont(&richText, PchzFromStringTable(B_003E1C20, mpeg->psubtitle->stringId), B_002DE760);
         float textHeight = MeasureTextHeight(&richText, 320.0f);
         float textWidth = DxMaxLine__9CRichText(&richText);
-        CTextBox textBox(320.0f - textWidth * 0.5f, 476.80002f - textHeight, textWidth, textHeight, 0xFFC0C0C0);
+        CTextBox textBox(320.0f - textWidth * 0.5f, SCREEN_HEIGHT - 16.0f - textHeight, textWidth, textHeight, 0xFFC0C0C0);
         CTextBox *textBoxPointer = &textBox;
         textBoxPointer->horizontalJustification = 1;
         {

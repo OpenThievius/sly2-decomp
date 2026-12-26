@@ -58,6 +58,13 @@ extern char g_2dded0[];
 extern void (*D_002BFCE0[])(void);
 }
 
+/* the count the start banner prints as "props: %d" */
+#ifdef VERSION_EU
+#define STARTUP_CPROPS 0x2B2
+#else
+#define STARTUP_CPROPS 0x2B0
+#endif
+
 void StartupAll(void)
 {
     CProg prog; RGBA argba0; RGBA argba1; RGBA argba2; RGBA argba3;
@@ -66,7 +73,7 @@ void StartupAll(void)
     *(u32 *)&argba2 = 0x80003F3F;
     *(u32 *)&argba3 = 0x8000003F;
     __5CProgP4RGBAN31(&prog, &argba0, &argba1, &argba2, &argba3);
-    printf(RO_002A6A58, D_STR_002C46D8, D_STR_002C46C0, 0x2B0);
+    printf(RO_002A6A58, D_STR_002C46D8, D_STR_002C46C0, STARTUP_CPROPS);
     SetFrameBufferMode(1);
     Begin__5CProg(&prog);
     s64 fAfterGs = 0;
