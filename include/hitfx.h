@@ -41,7 +41,7 @@ struct HITFX {
     /* 0x30 */ QW targetPos; /* func_0020B140 stores the target's world position here */
     /* 0x40 */ struct LO *ploTarget; /* PhitfxSpawn_156548 stores it; func_001CBEE0 tests its id */
     /* 0x44 */ struct LO *source; /* func_00208BE0 (guard slot 89) and PhitfxChooseForGuard (they agree): the object that caused it; the key of the guard's SENSOR entry */
-    u8 unknown_0x48[0x4];
+    /* 0x48 */ s32 id;          /* PhitfxSpawn_156548 numbers them (SW::idHitfxLast) */
     /* 0x4C */ f32 tStart;      /* HitFx_CheckExpiry, HitFx_GIntensity */
     u8 unknown_0x50[0x4];
     /* 0x54 */ s32 level;       /* func_00208BE0 compares it with the guard's field_0xE68, PhitfxChooseForGuard tests 4 */

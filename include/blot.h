@@ -58,7 +58,7 @@ struct BLOT : LO {
     /* 0xC8 */ BLOT *pblotSelf;         /* PostBlotLoad */
     /* 0xCC */ s32 alabel[10];          /* SetBlotLabelList copies up to ten ids in, SetBlotLabelListFromRef fills it; Blot_Construct sets -1 */
     u8 unknown_0xF4[0x4];
-    /* 0xF8 */ s32 field_0xF8;          /* reader: ReleaseBlotMovie (SetBlotState' state 0) clears it */
+    /* 0xF8 */ struct AFFINE2D *field_0xF8; /* the transform of the whole blot (fbsprite.h): SetBlotTransform allocates it, SPRITEMOVIE::pxf; ReleaseBlotMovie (SetBlotState' state 0) clears it */
     /* 0xFC */ SL sl;                   /* Blot_Construct: InitSl(.., 0x68) */
     u8 unknown_0x108[0x8];
 };
@@ -74,24 +74,24 @@ struct BLOTSTREAM : MOVIE {         /* the first 0x40 bytes are a movie record (
     /* 0x4C */ BLOTSTREAM *pnext;
 };
 
-/* the job list's blot: its Update counts the tasks of two lists. A slot holds a task and a word nobody reads. */
+/* the job list's blot: its Update counts the tasks of two lists of up to 16. JobBlot_AddOptionalJob and JobBlot_AddRequiredJob write a slot's
+   object id, JobBlot_PostLoad finds the task it names. */
 struct TASKSLOT {
+    s32 oid;
     TASK *ptask;
-    s32 field_0x4;
 };
 struct JOBBLOT : BLOT {
-    /* 0x110 */ s32 ctaskB;             /* JobBlot_Update */
-    u8 unknown_0x114[0x4];
-    /* 0x118 */ TASKSLOT ataskB[15];
-    u8 unknown_0x190[0x4];
-    /* 0x194 */ s32 ctaskA;
-    u8 unknown_0x198[0x4];
-    /* 0x19C */ TASKSLOT ataskA[1];
+    /* 0x110 */ s32 ctaskB;             /* JobBlot_AddOptionalJob, JobBlot_PostLoad, JobBlot_Update */
+    /* 0x114 */ TASKSLOT ataskB[16];
+    /* 0x194 */ s32 ctaskA;             /* JobBlot_AddRequiredJob, JobBlot_PostLoad, JobBlot_Update */
+    /* 0x198 */ TASKSLOT ataskA[16];
 };
+SLY2_SIZE_CHECK(JOBBLOT, 0x218); /* func_00112C90 allocates 0x220, the size rounded up to 16 */
+SLY2_OFFSET_CHECK(JOBBLOT, ctaskA, 0x194);
 
 /* the restart prompt's blot */
 struct RESTARTBLOT : BLOT {
-    /* 0x110 */ s32 field_0x110;        /* bevy_jobs_restart_current sets 1 on every update */
+    /* 0x110 */ s32 field_0x110;        /* bevy_jobs_restart_current sets 1 on every update; PromptBlot_Show sets it once it gives the controls back */
     /* 0x114 */ s32 field_0x114;        /* tested for 0 before the world's current job is restarted */
 };
 

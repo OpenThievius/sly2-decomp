@@ -9,7 +9,7 @@ extern "C" void func_001D3FF0(VEHICLE *vehicle, AMMOPICKUP *pickup)
     int amount = pickup->cammo;
     VEHICLEAMMO *slot = &vehicle->aammo[pickup->iammo];
     int sum = slot->cammo + amount;
-    int maximum = slot->ammoType;
+    int maximum = slot->cammoMax;
     slot->cammo = maximum < sum ? maximum : sum;
     SetAmmopickupState(pickup, 2);
 }

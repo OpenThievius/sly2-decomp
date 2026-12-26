@@ -183,7 +183,8 @@ struct SENSOR {
     /* 0xE4 */ struct OXA *poxa; /* OnGuardAdd (26): the guard's poxa */
     /* 0xE8 */ void *pvolume;    /* func_00259D38 sets it; func_00208BE0 tests its grfo bit 60 and hands it to func_00227C90 */
     /* 0xEC */ s32 field_0xEC;   /* func_00259D48 sets it, func_00259D70 returns it */
-    u8 unknown_0xF0[0x8];
+    /* 0xF0 */ s32 fForce;       /* NNextSensorState: it senses the object at once; OnGuardRemove clears both */
+    /* 0xF4 */ s32 fSuppress;    /* NNextSensorState: it senses nothing */
     /* 0xF8 */ s32 grfSensing;   /* readers: ForgetJtGuards (bit 0 tested), fun_001B9F80 sets 3 (it declares its own SENSOR view), asm-archive 1541D8 tests bits 0, 1 and 3 */
     /* 0xFC */ s32 centry;       /* the objects watched: ClearGuardSensing clears it; AddSensorLo (bounded by 8), RemoveSensorLo,
                                     ResetSensorStates, PentryFindSensorLo, func_00153DE0 */
@@ -200,7 +201,7 @@ struct ALERT {
     /* 0x10 */ s32 field_0x10;  /* InitAlert: -1 */
     /* 0x14 */ f32 field_0x14;  /* InitAlert: 1.0 */
     /* 0x18 */ f32 radCone;     /* InitAlert: 2.0; func_0017C3E8 compares an angle with it */
-    u8 unknown_0x1C[0x4];
+    /* 0x1C */ s32 field_0x1C;  /* func_0020A818: while it is set no guard answers the alert */
     /* 0x20 */ struct ALERT *next; /* PalertFind walks SW::dlAlert by it */
     u8 unknown_0x24[0x4];
     /* 0x28 */ s32 cguard;      /* AddAlertGuard, RemoveAlertGuard */

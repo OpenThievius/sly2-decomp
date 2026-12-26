@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The save variables: the records that say where each named value lies in the save data, and the path that names one. FFindSaveVar walks
-   the records along a path, RefGetSaveValue and RefSetSaveValue read and write the value it finds. sw.h's SWSAVEVARS is the world's SAVEVARS
-   with its symbol table as bytes. InitSymtab, AddSymtabEntry and SymidFindSymtab work on the symbol table. C and C++. */
+   the records along a path, RefGetSaveValue and RefSetSaveValue read and write the value it finds. The world keeps them at 0x3A18 (sw.h).
+   InitSymtab, AddSymtabEntry and SymidFindSymtab work on the symbol table. C and C++. */
 #ifndef SLY2_SAVEVARS_H
 #define SLY2_SAVEVARS_H
 #include "types.h"

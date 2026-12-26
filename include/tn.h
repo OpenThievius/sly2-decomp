@@ -26,11 +26,11 @@ struct TN {
     /* 0x114 */ void *pstep;        /* the camera steps: LoadCameraZone reads the stack copy, then keeps the world copy */
     /* 0x118 */ void *pstepCurrent; /* the current camera step: SelectCameraZoneStep sets it, ClearCameraZoneStep clears it; LoadCameraZone points it at the world copy */
     /* 0x11C */ s32 fStepsFixed;    /* LoadCameraZone sets 1 once the steps live in the world heap */
-    /* 0x120 */ s32 field_0x120;   /* GetTnfnNose: cleared around ComputeCameraZoneRailCoordinates/CalculateTnPos, then restored */
+    /* 0x120 */ s32 fCylinder;      /* UpdateCptn: the tunnel is a cylinder, its offset an angle and a radius; GetTnfnNose: cleared around ComputeCameraZoneRailCoordinates/CalculateTnPos, then restored */
     /* 0x124 */ s32 fAir;           /* UpdateCameraZoneState: when it is set the callback always applies the state */
     /* 0x128 */ s32 pri;            /* SetTnTns: the camera policy priority, 2 added */
     /* 0x12C */ s32 fFakeCylinder;  /* UpdateCameraZoneRailPosition (CPTN's update, slot 6): without a curve, the tunnel is a cylinder around posFake */
-    u8 unknown_0x130[0x4];
+    /* 0x130 */ f32 dpanMax;        /* UpdateCptn: the most the angle on the cylinder changes in an update */
     /* 0x134 */ s32 tns;            /* SetTnTns: the state, TNS */
     /* 0x138 */ f32 tTns;           /* SetTnTns: the time of the last state change */
     /* 0x13C */ s32 tnsOverride;    /* UpdateTn tests it; UpdateCameraZoneState, SetCameraZoneForcedState, InitTn (-1) */
@@ -39,16 +39,18 @@ struct TN {
     /* 0x150 */ QW posFake;         /* UpdateCameraZoneRailPosition: the axis point of the fake cylinder */
     /* 0x160 */ f32 sRadFake;       /* UpdateCameraZoneRailPosition: the fake cylinder's radius, scales the angle into sClosest */
     /* 0x164 */ s32 flags;          /* InitTn (the constructor, slot 7) sets 7; LoadCameraZone clears bit 1 when there is no curve */
-    u8 unknown_0x168[0x8];
-    /* 0x170 */ f32 field_0x170;    /* InitTn sets 2.0 */
-    /* 0x174 */ f32 field_0x174;    /* InitTn sets 1.0 */
-    /* 0x178 */ f32 field_0x178;    /* InitTn sets 2.0 */
-    /* 0x17C */ f32 field_0x17C;    /* InitTn sets 1.0 */
-    /* 0x180 */ s32 field_0x180;    /* InitTn sets -1 */
+    /* 0x168 */ s32 fPullBack;      /* UpdateCptn */
+    /* 0x16C */ s32 fPushIn;        /* UpdateCptn */
+    /* 0x170 */ f32 dtPullBack;     /* UpdateCptn: how long the pull toward the view takes after the tunnel starts; InitTn sets 2.0 */
+    /* 0x174 */ f32 gPullBack;      /* UpdateCptn: its strength; InitTn sets 1.0 */
+    /* 0x178 */ f32 dtPushIn;       /* UpdateCptn: the same for the push after a cut or a manual turn; InitTn sets 2.0 */
+    /* 0x17C */ f32 gPushIn;        /* UpdateCptn: its strength; InitTn sets 1.0 */
+    /* 0x180 */ s32 ifollow;        /* UpdateCptn: what turns a free camera as the focus moves, -1 for the CPDEFI's; InitTn sets -1 */
     /* 0x184 */ s32 fCut;        /* ActivateFollowCameraController: the camera cuts to its first view */
     /* 0x188 */ f32 radFov;     /* the same: the field of view, 0 for the usual one */
     /* 0x18C */ s32 fNoSightCut; /* CheckFollowCameraTargetInSight: the camera never cuts for want of sight in this tunnel */
-    u8 unknown_0x190[0x10];
+    /* 0x190 */ struct LO *paloLook; /* UpdateCptn: an object the free camera turns toward */
+    u8 unknown_0x194[0xC];
     /* 0x1A0 */ QW field_0x1A0;     /* InitTn copies a quadword (D_002C41C0) here */
     /* 0x1B0 */ u8 field_0x1B0[0x8]; /* InitTn copies eight bytes (D_002C41D0) here */
 };

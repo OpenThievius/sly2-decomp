@@ -2,7 +2,6 @@
 #include "sly2.h"
 #include "pmfarg.h"
 #include "stepguard.h"
-#include "pmf8.h"
 /* The routine PostGuardLoad creates (class 0x71): its home follows LO's fields. */
 struct ROUTINE : LO { HOME *phome; };
 extern "C" {
@@ -22,7 +21,7 @@ void *func_001F4C58(STEPGUARD *, int, int);
 void *func_0012DC18(STEPGUARD *, void *, int, int, int, QW);
 extern char D_002C3CF8[];
 extern char B_003DD490[];
-extern const PMF8 D_002A8608;
+extern const PMFCONSTANT D_002A8608;
 extern QW RO_002A2DE0;
 }
 void PostGuardLoad(STEPGUARD *guard)

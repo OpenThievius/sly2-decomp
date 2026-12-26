@@ -51,7 +51,11 @@ struct MURRAY : JT {
     /* 0x1454 */ f32 field_0x1454; /* SetMurrayLiftState: time of the last state change */
     /* 0x1458 */ s32 iapasegByIndex; /* InitMurray sets -1; SetMurrayAnimBase (90) indexes apasegByIndex with it in state 5 */
     /* 0x145C */ f32 tCarryStateChange; /* SetMurrayCarryState stores the clock time when iapasegByIndex changes */
-    u8 runBlendCarry[0xC4]; /* reader: InitMurray (7); UpdateMurrayCarry passes it to SetRunBlendU and UpdateRunBlendFootsteps */
+    u8 runBlendCarry[0xB0]; /* a RUNBLEND (runblend.h); reader: InitMurray (7); UpdateMurrayCarry passes it to SetRunBlendU and UpdateRunBlendFootsteps */
+    /* 0x1510 */ struct SM *psmCarry; /* SetMurrayCarryState, state 0 */
+    u8 unknown_0x1514[0x8];
+    /* 0x151C */ struct ASEG *pasegCarryState2; /* SetMurrayCarryState, state 2 */
+    /* 0x1520 */ struct SM *psmState6; /* SetMurrayState, state 6 */
     /* 0x1524 */ f32 tMashLeft; /* UpdateMurrayMash counts it down by the frame time; HandleMurrayMessage (10) sets it from the table of the mash level */
     /* 0x1528 */ f32 field_0x1528; /* UpdateMurrayMash copies tMashLeft into it; HandleMurrayMessage (10) sets it with tMashLeft */
     /* 0x152C */ s32 cMashLeft; /* UpdateMurrayMash counts it down and tests <= 0; HandleMurrayMessage (10) sets it from tMashLeft */
@@ -74,15 +78,23 @@ struct MURRAY : JT {
     /* 0x1620 */ s32 field_0x1620; /* as 0x1618 */
     /* 0x1624 */ s32 field_0x1624; /* as 0x1618 */
     u8 unknown_0x1628[0x8];
-    u8 runBlendD[0x1C4]; /* reader: InitMurray (7) starts a run blend part here (the part is smaller; the rest is not read) */
+    u8 runBlendD[0xB0]; /* reader: InitMurray (7) starts a run blend part here; func_001B5D30, state 1 */
+    /* 0x16E0 */ struct SM *psmFocus; /* func_001B5D30, state 0 */
+    u8 unknown_0x16E4[0x10C];
+    /* 0x17F0 */ struct ASEG *pasegFocusState2; /* func_001B5D30, state 2 */
     /* 0x17F4 */ s32 field_0x17F4; /* InitMurray sets -1 */
-    u8 unknown_0x17F8[0x4];
+    /* 0x17F8 */ f32 tFocusChange; /* func_001B5D30 stores the clock time when field_0x17F4 changes */
+    union {
+        struct {
     /* 0x17FC */ void *field_0x17FC; /* StartMurrayAttackA, StartMurrayAttackB compare the fade's aseg with it */
     /* 0x1800 */ void *field_0x1800; /* LoadMurrayFromBrx's property list (key 0x1A9); SetMurrayAttackState indexes the words from 0x17FC
                                         by the attack state (nonmatching draft) */
     /* 0x1804 */ void *field_0x1804; /* as 0x17FC; StartMurrayAttackB tests it */
     /* 0x1808 */ void *field_0x1808; /* StartMurrayAttackB tests it */
     /* 0x180C */ void *field_0x180C; /* as 0x1800 (key 0xC4) */
+        };
+        /* 0x17FC */ struct ASEG *apasegAttack[5]; /* the same words: SetMurrayAttackState indexes them by the attack state */
+    };
     /* 0x1810 */ s32 field_0x1810; /* InitMurray sets -1 */
     /* 0x1814 */ f32 tAttackState; /* SetMurrayAttackState stores the clock time when field_0x1810 changes (nonmatching draft) */
     /* 0x1818 */ s32 field_0x1818; /* HandleMurrayMessage (5) sets 1 on animation event 0x240 */
@@ -94,7 +106,13 @@ struct MURRAY : JT {
     /* 0x1844 */ f32 field_0x1844; /* func_001B8EC0 compares the clock time with it in states 1 and 2 of field_0x1840: the time that state began */
     /* 0x1848 */ struct LO *field_0x1848; /* LoadMurrayFromBrx's property list (key 0x1B8) */
     /* 0x184C */ struct LO *field_0x184C; /* LoadMurrayFromBrx's property list (key 0x1B9) */
-    u8 part1850[0xB8]; /* reader: InitMurray (7) passes its address to func_0020BD78 */
+    union {
+        struct {
+            u8 unknown_0x1850[0xB0];
+            /* 0x1900 */ s32 jumper; /* func_001B8EC0 hands it to FJumperDone and UpdateJumper */
+        };
+        u8 part1850[0xB8]; /* reader: InitMurray (7) passes its address to func_0020BD78 */
+    };
     /* 0x1908 */ s32 field_0x1908; /* AdjustMurrayNewXp sets it; func_001B8EC0 tests it (two readers) */
     /* 0x190C */ struct ASEGA *field_0x190C; /* StartMurrayAttackA, StartMurrayAttackB read the aseg at its +0x14 */
     /* Murray's carry part at 0x1910 (carrythrow.h CARRYTHROW, 0x130 bytes: InitMurray passes PvCarry() to CarryThrow_Init, PostMurrayLoad to

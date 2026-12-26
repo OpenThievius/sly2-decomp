@@ -14,16 +14,6 @@
 #define SHORTEST_LENGTH 0.0001f
 #define DESTROY_STACK_FRAME 2     // CStackFrame_Destructor's flag for an object on the stack
 
-/* the word of TN's unknown_0x184 (tn.h) that this function reads */
-
-/* the words of CPTN (cplcy.h) that this function uses */
-struct SQUISHCUT {
-    /* 0x00 */ SO *pso;
-    u8 unknown_0x4[0xC];
-    /* 0x10 */ TN *ptn;
-    u8 unknown_0x14[0x6C];
-    /* 0x80 */ float tClear; /* the last time the focus was in sight */
-};
 union QUADVECTOR { QW q; float f[4]; };
 struct CSTACKFRAME { int unknown_0x0; };
 
@@ -58,13 +48,13 @@ static inline QW NormalizeOrDefault(QW vector, QW fallback)
 
 // Cuts the camera to a new place once the focus has been out of sight for too long: none of five points about it can be seen from the
 // near plane past the objects in between.
-extern "C" void CheckFollowCameraTargetInSight(SQUISHCUT *pcut)
+extern "C" void CheckFollowCameraTargetInSight(CPTN *pcptn)
 {
-    SO *pso = pcut->pso;
+    SO *pso = (SO *)pcptn->active;
     if (B_002DFBC4 & PAD_SELECT_SCENE) {
-        pcut->tClear = g_2dded0;
-    } else if ((pcut->ptn == 0 || pcut->ptn->fNoSightCut == 0) && D_002C4118 == 0) {
-        if (g_2dded0 - pcut->tClear < D_FLT_002C4110)
+        pcptn->tClear = g_2dded0;
+    } else if ((pcptn->ptn == 0 || pcptn->ptn->fNoSightCut == 0) && D_002C4118 == 0) {
+        if (g_2dded0 - pcptn->tClear < D_FLT_002C4110)
             return;
         QW *ppos = (QW *)&B_002DDF40; // steered: one pointer local holds the camera address, later the points; keeps both in $s0; honest best 3
         if (((CM *)ppos)->fCut)
@@ -106,11 +96,11 @@ extern "C" void CheckFollowCameraTargetInSight(SQUISHCUT *pcut)
             screen.f[2] = B_002DDF40.sNearClip;
             screen.q = ConvertCmScreenToWorld(&B_002DDF40, screen.q);
             if (FFindCmClearInterval(cpso, apso, *pposCur, screen.q, 0, &uTo, 0.0f) && 1.0f <= uTo) {
-                pcut->tClear = g_2dded0;
+                pcptn->tClear = g_2dded0;
                 break;
             }
         }
-        if (D_FLT_002C4114 < g_2dded0 - pcut->tClear)
+        if (D_FLT_002C4114 < g_2dded0 - pcptn->tClear)
             SetResetFlag__FP2CM(&B_002DDF40);
         CStackFrame_Destructor(&frame, DESTROY_STACK_FRAME);
     }

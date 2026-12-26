@@ -16,7 +16,7 @@ void GiveJtLoot(JT *pjt, int id)
             if (B_003DD490.ppool != 0) {
                 LOOT *ploot = (LOOT *)PloLeaseCloneObject(B_003DD490.ppool, 1);
                 SelectLootDef(ploot, id);
-                ploot->idThief = (s32)(sptr)pjt;
+                ploot->pjt = pjt;
                 SetLootState(ploot, 6);
                 SetLootState(ploot, 4);
             }

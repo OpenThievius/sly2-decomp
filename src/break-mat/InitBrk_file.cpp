@@ -22,7 +22,7 @@
 #include "lsg.h"
 #include "amb.h"
 #include "stackframe.h"
-#include "stackscope.h"
+#include "cstackframe.h"
 #include "vectorquad.h"
 #include "water.h"
 

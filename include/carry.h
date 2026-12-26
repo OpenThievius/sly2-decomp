@@ -10,5 +10,11 @@
 struct CARRY : LO {
     u8 unknown_0x50[0x130];
     /* 0x180 */ SO *pso; /* the carried object; DetachMurrayObject takes its transforms, StartMurrayLift hands it to func_002046F0 */
+    u8 unknown_0x184[0x4];
+    /* 0x188 */ struct XFM *pxfm; /* func_001B72B0: the grip Murray holds it by, if any */
+    u8 unknown_0x18C[0x4];
+    /* 0x190 */ LO *ploLimbA; /* SetMurrayLiftState: what each of his arms reaches for, if anything */
+    u8 unknown_0x194[0x4];
+    /* 0x198 */ LO *ploLimbB;
 };
 #endif

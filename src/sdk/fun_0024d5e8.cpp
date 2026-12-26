@@ -1,32 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /* libmpeg: reads one MPEG-2 program-stream PES packet header from the demuxer's bit reader */
 #include "types.h"
+#include "bitreader.h"
 
 extern "C" {
 
 /* the demuxer's bit reader over a ring buffer */
-struct BitReader {
-    /* 0x00 */ u64 buffer;       /* the next bits, left-aligned */
-    /* 0x08 */ u64 position;     /* bits consumed since the start */
-    /* 0x10 */ u8 *base;         /* the stream data, indexed by position / 8 */
-    /* 0x14 */ u8 *next;         /* the next byte to load */
-    /* 0x18 */ int bitCount;     /* valid bits in buffer */
-    /* 0x1C */ u8 *ringStart;
-    /* 0x20 */ u8 *ringEnd;
-    /* 0x24 */ int ringSize;
-};
 
 /* what the header says about the packet */
-struct PacketHeader {
-    /* 0x00 */ u64 streamId;     /* the stream id in the high word, a private stream's sub-id in the low word */
-    /* 0x08 */ int length;
-    /* 0x0C */ int scrambling;
-    /* 0x10 */ s64 pts;
-    /* 0x18 */ s64 dts;
-    /* 0x20 */ int payloadPosition;
-    /* 0x24 */ int payloadLength;
-    /* 0x28 */ int headerPosition;
-};
 
 void func_0024FA38(void *context, const char *message);
 

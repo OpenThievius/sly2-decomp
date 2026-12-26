@@ -45,7 +45,8 @@ struct PCMDRUN { /* type 6 */
 
 struct PCMDGOTO { /* type 7 */
     struct PCMD pcmd;
-    u8 unknown_0x8[0x8];
+    /* 0x8 */ QW *ppos;   /* ExecuteGuardScriptCmd: the place to go when oid is -1 */
+    /* 0xC */ f32 radGoto; /* the same: the heading to take there */
     s32 field_0x10; /* AddScriptGoto's fourth argument */
     f32 field_0x14; /* AddScriptGoto's float argument */
 };

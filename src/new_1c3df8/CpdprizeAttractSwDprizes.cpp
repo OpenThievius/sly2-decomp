@@ -12,7 +12,7 @@
 #include "sw.h"
 #include "vu0inline.h"
 #include "vectorops.h"
-#include "stackframe.h"
+#include "cstackframe.h"
 #include "vectorquad.h"
 
 extern "C" {
@@ -50,12 +50,6 @@ extern QW g_2a2dc0;
 void func_001C6BD0(DPRIZE *, QW, QW, float, float);
 int func_001C6CE8(SW *, int, int, DPRIZE **);
 int func_001C6DE8(QW, float, float, float, int, GEOM **, QW *);
-
-struct CStackFrame {
-    char unknown_0x0[0x10];
-    CStackFrame() { CStackFrame_Construct(this); }
-    ~CStackFrame() { CStackFrame_Destructor(this, 2); }
-};
 
 static inline void *PvAllocStack(int cb)
 {

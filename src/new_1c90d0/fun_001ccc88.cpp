@@ -1,111 +1,77 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "vu0inline.h"
-struct MATRIX4 { float m[4][4]; } __attribute__((aligned(16)));
-struct MATRIX3 { float m[3][4]; } __attribute__((aligned(16)));
-struct VT_1CCC88 {
-    char pad0[0xF8];
-    short dF8; short iF8; int (*GetXf)(void *);
-    short d100; short i100; int (*GetMatrix)(void *, MATRIX4 *);
-    char pad108[0x118 - 0x108];
-    short d118; short i118; void (*SetVelocity)(void *, QW);
-};
-struct OBJ_1CCC88 { char pad0[0xC]; VT_1CCC88 *vt; };
-struct ASEGA_1CCC88 { char pad0[0x14]; int paseg; char pad18[0x1C - 0x18]; float tLocal; char pad20[0x40 - 0x20]; float svtLocal; };
-struct XFH_1CCC88 { char pad0[0x90]; int idResult; char pad94[0xA0 - 0x94]; int pxf; char padA4[0xA8 - 0xA4]; float tDone; };
-struct EXPL_1CCC88 { char pad0[0x80]; QW dv; };
-struct ALO_1CCC88 {
-    char pad0[0x60];
-    int n60;
-    char pad64[0x1B0 - 0x64];
-    MATRIX3 mat;
-    char pad1E0[0x1030 - 0x1E0];
-    ASEGA_1CCC88 *pasega;
-};
-struct TGT_1CCC88 {
-    char pad0[0xC];
-    VT_1CCC88 *vt;
-    char pad10[0x58 - 0x10];
-    XFH_1CCC88 *pxfhPos;
-    XFH_1CCC88 *pxfhRot;
-    char pad60[0xE8 - 0x60];
-    EXPL_1CCC88 *pexpl;
-};
-struct THROW_1CCC88 {
-    ALO_1CCC88 *palo;
-    char pad4[0x34 - 4];
-    OBJ_1CCC88 *pobj;
-    char pad38[0x94 - 0x38];
-    int h94;
-    int h98;
-    int h9C;
-};
+#include "jt.h"
+#include "asega.h"
+#include "xf.h"
+#include "phys.h"
+#include "clock.h"
+#include "carrypart.h"
+#include "matrix3q.h"
 extern "C" {
 void func_0012E460(int *);
 float TFindAsegLabel__FP4ASEG3OID(int, int);
-void PredictAsegEffect(int, ALO_1CCC88 *, int, int, float, float, MATRIX4 *, int);
+void PredictAsegEffect(int, JT *, int, int, float, float, MATRIX4 *, int);
 QW PosLoWorld(void *);
 QW *VectorAssign_1CCC88(QW *, QW) asm("__as__6VECTORG9VU_VECTOR");
-OBJ_1CCC88 *func_001CCA40(ALO_1CCC88 *, TGT_1CCC88 *);
-MATRIX4 ConvertAloMat(int, TGT_1CCC88 *, int);
+SO *func_001CCA40(JT *, SO *);
+MATRIX4 ConvertAloMat(int, SO *, int);
 MATRIX4 InvertMatrix4Affine(MATRIX4 *);
-void func_001A58D0(TGT_1CCC88 *, int, int);
+void func_001A58D0(SO *, int, int);
 float DtSolveJumpLaunch(QW, QW, float, float, float, float);
-void SetAsegaSpeed(ASEGA_1CCC88 *, float);
-QW ConvertXfPos(int, int, QW);
-QW ConvertXfVec(int, int, QW);
-int func_0012DE58(TGT_1CCC88 *, XFH_1CCC88 *, int, QW, QW, float);
-MATRIX3 ConvertXfMat(int, int, MATRIX4 *);
-QW DecomposeRotateMatrixEuler(MATRIX3 *);
-int func_0012DC18(TGT_1CCC88 *, XFH_1CCC88 *, int, int, int, QW);
-void SetSoNoXpsAll(TGT_1CCC88 *, int);
+void SetAsegaSpeed(ASEGA *, float);
+QW ConvertXfPos(int, XF *, QW);
+QW ConvertXfVec(int, XF *, QW);
+int func_0012DE58(SO *, XF *, int, QW, QW, float);
+MATRIX3Q ConvertXfMat(int, XF *, MATRIX4 *);
+QW DecomposeRotateMatrixEuler(MATRIX3Q *);
+int func_0012DC18(SO *, XF *, int, int, int, QW);
+void SetSoNoXpsAll(SO *, int);
 extern QW D_002C1EE0;
 extern float g_2c1ef0;
 }
-struct CLOCK_1CCC88 { float t; };
-extern "C" CLOCK_1CCC88 g_2dded0;
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 
 // rotation rows from *pmat, translation pos
-static inline void LoadMatrix4(MATRIX4 *pm, QW pos, MATRIX3 *pmat)
+static inline void LoadMatrix4(MATRIX4 *pm, QW pos, MATRIX3Q *pmat)
 {
-    VectorAssign_1CCC88((QW *)pm->m[3], pos);
-    *(MATRIX3 *)pm = *pmat;
+    VectorAssign_1CCC88(&pm->row[3], pos);
+    *(MATRIX3Q *)pm = *pmat;
 }
 
-extern "C" void func_001CCC88(THROW_1CCC88 *pthrow, TGT_1CCC88 *ptgt)
+extern "C" void func_001CCC88(CARRYPART *pthrow, SO *ptgt)
 {
     MATRIX4 matTarget;
     MATRIX4 matEffect;
     MATRIX4 matAlo;
     MATRIX4 matLaunch;
-    func_0012E460(&pthrow->h94);
-    func_0012E460(&pthrow->h98);
-    func_0012E460(&pthrow->h9C);
-    ASEGA_1CCC88 *pasega = pthrow->palo->pasega;
-    int paseg = pasega->paseg;
+    func_0012E460((int *)&pthrow->act94);
+    func_0012E460((int *)&pthrow->act98);
+    func_0012E460((int *)&pthrow->act9C);
+    ASEGA *pasega = (ASEGA *)pthrow->pjt->field_0x1030;
+    int paseg = (int)pasega->paseg;
     float tLabel = TFindAsegLabel__FP4ASEG3OID(paseg, 0x1C7);
     float dtLabel = (tLabel - pasega->tLocal) / pasega->svtLocal;
-    OBJ_1CCC88 *pobj = pthrow->pobj;
-    int n = pobj->vt->GetMatrix((char *)pobj + pobj->vt->d100, &matTarget);
-    PredictAsegEffect(paseg, pthrow->palo, n, pthrow->palo->n60, tLabel, 0.0f, &matEffect, 0);
+    SO *pobj = (SO *)pthrow->source;
+    int n = (int)pobj->Slot32(&matTarget);
+    PredictAsegEffect(paseg, pthrow->pjt, n, (int)pthrow->pjt->pxfRoot, tLabel, 0.0f, &matEffect, 0);
     MATRIX4 *pmatAlo = &matAlo;
-    ALO_1CCC88 *palo = pthrow->palo;
-    LoadMatrix4(pmatAlo, PosLoWorld(palo), &palo->mat);
-    matAlo.m[2][3] = 0.0f;
-    matAlo.m[1][3] = 0.0f;
-    matAlo.m[0][3] = 0.0f;
-    pmatAlo->m[3][3] = 1.0f;
+    JT *palo = pthrow->pjt;
+    LoadMatrix4(pmatAlo, PosLoWorld(palo), &palo->matHeading);
+    matAlo.mat[2][3] = 0.0f;
+    matAlo.mat[1][3] = 0.0f;
+    matAlo.mat[0][3] = 0.0f;
+    pmatAlo->mat[3][3] = 1.0f;
     matLaunch = *pmatAlo * matEffect * matTarget;
-    OBJ_1CCC88 *pobjRef = func_001CCA40(pthrow->palo, ptgt);
+    SO *pobjRef = func_001CCA40(pthrow->pjt, ptgt);
     if (pobjRef) {
         MATRIX4 matRef;
-        matRef = ConvertAloMat(0, ptgt, pobjRef->vt->GetXf((char *)pobjRef + pobjRef->vt->dF8));
+        matRef = ConvertAloMat(0, ptgt, (int)pobjRef->PmatWorld());
         matLaunch = matLaunch * InvertMatrix4Affine(&matRef);
     }
     func_001A58D0(ptgt, 0, 0xF);
-    QW dvGravity = *(ptgt->pexpl ? &ptgt->pexpl->dv : &D_002C1EE0);
-    QW posLaunch = *(QW *)matLaunch.m[3];
+    QW dvGravity = *(ptgt->pphys ? &ptgt->pphys->dvGravity : &D_002C1EE0);
+    QW posLaunch = matLaunch.row[3];
     float one = 1.0f;
     QW dpos = VectorSub(posLaunch, PosLoWorld(ptgt));
     float dt = DtSolveJumpLaunch(dpos, dvGravity, g_2c1ef0, -g_2c1ef0, one, -1.0f);
@@ -115,15 +81,15 @@ extern "C" void func_001CCC88(THROW_1CCC88 *pthrow, TGT_1CCC88 *ptgt)
     float rdt = one / dtLabel;
     QW v = BlendX(VectorHolderFromFloat(rdt).m_q, dpos, VectorHolderFromFloat(dtLabel * -0.5f).m_q, dvGravity);
     QW vEnd = BlendX(VectorHolderFromFloat(rdt).m_q, dpos, VectorHolderFromFloat(dtLabel * 0.5f).m_q, dvGravity);
-    ptgt->vt->SetVelocity((char *)ptgt + ptgt->vt->d118, v);
+    ptgt->Slot35(v);
     float tDone = g_2dded0.t + dtLabel;
-    QW pos = ConvertXfPos(0, ptgt->pxfhPos->pxf, *(QW *)matLaunch.m[3]);
-    QW vel = ConvertXfVec(0, ptgt->pxfhPos->pxf, vEnd);
-    pthrow->h94 = func_0012DE58(ptgt, ptgt->pxfhPos, 5, pos, vel, tDone);
-    MATRIX3 matRot;
-    matRot = ConvertXfMat(0, ptgt->pxfhRot->pxf, &matLaunch);
-    pthrow->h9C = func_0012DC18(ptgt, ptgt->pxfhRot, 5, 9, 2, DecomposeRotateMatrixEuler(&matRot));
-    if (ptgt->pxfhRot->idResult == pthrow->h9C)
-        ptgt->pxfhRot->tDone = tDone;
+    QW pos = ConvertXfPos(0, ptgt->pxfLinear->pxfParent, matLaunch.row[3]);
+    QW vel = ConvertXfVec(0, ptgt->pxfLinear->pxfParent, vEnd);
+    *(int *)&pthrow->act94 = func_0012DE58(ptgt, ptgt->pxfLinear, 5, pos, vel, tDone);
+    MATRIX3Q matRot;
+    matRot = ConvertXfMat(0, ptgt->pxfAngular->pxfParent, &matLaunch);
+    *(int *)&pthrow->act9C = func_0012DC18(ptgt, ptgt->pxfAngular, 5, 9, 2, DecomposeRotateMatrixEuler(&matRot));
+    if (ptgt->pxfAngular->pactFirst == pthrow->act9C)
+        ptgt->pxfAngular->tArrive = tDone;
     SetSoNoXpsAll(ptgt, 1);
 }

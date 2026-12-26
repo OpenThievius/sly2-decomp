@@ -12,20 +12,8 @@
 #include "bspzone.h"
 #include "vu0inline.h"
 #include "lsg.h"
-
-struct PLN
-{
-    QW plane;
-    s32 reserved[2];
-    u32 grf;
-};
-
-struct BSP
-{
-    BSP *pbspNeg;
-    BSP *pbspPos;
-    PLN *ppln;
-};
+#include "geom.h"
+#include "bsp.h"
 
 /* one span of the edge still to walk: the node to visit, the node whose plane it entered through (0 outside), its start parameter and plane */
 struct BSPSPAN
@@ -33,7 +21,7 @@ struct BSPSPAN
     BSP *pbsp;
     BSP *pbspEnter;
     float s;
-    PLN *ppln;
+    GEOMSURF *psurf;
     QW pln;
 };
 
@@ -68,7 +56,7 @@ extern "C" int ClsgClipEdgeToBsp(BSP *pbsp, BSP *pbspMax, QW pos0, QW pos1, int 
                         plsg->apos[1] = PosOnEdge(pos0, pos1, pspan->s);
                         plsg->anormal[1] = pspan->pln;
                         plsg->as[1] = pspan->s;
-                        plsg->aiface[1] = (s32)pspan->ppln;
+                        plsg->aiface[1] = (s32)pspan->psurf;
                     }
                     else
                     {
@@ -84,8 +72,8 @@ extern "C" int ClsgClipEdgeToBsp(BSP *pbsp, BSP *pbspMax, QW pos0, QW pos1, int 
                         plsg->anormal[1] = pspan->pln;
                         plsg->as[0] = sStart;
                         plsg->as[1] = sEnd;
-                        plsg->aiface[0] = (s32)span.ppln;
-                        plsg->aiface[1] = (s32)pspan->ppln;
+                        plsg->aiface[0] = (s32)span.psurf;
+                        plsg->aiface[1] = (s32)pspan->psurf;
                     }
                 }
                 if (pspan <= aspan)
@@ -93,7 +81,7 @@ extern "C" int ClsgClipEdgeToBsp(BSP *pbsp, BSP *pbspMax, QW pos0, QW pos1, int 
                 span = *pspan--;
             } while (!span.pbsp);
         }
-        QW pln = span.pbsp->ppln->plane;
+        QW pln = span.pbsp->psurf->normal;
         float d0 = LaneXMoved(PlaneDistance(pln, pos0));
         float d1 = LaneXMoved(PlaneDistance(pln, pos1));
         if (d0 <= 0.0f && d1 <= 0.0f)
@@ -117,7 +105,7 @@ extern "C" int ClsgClipEdgeToBsp(BSP *pbsp, BSP *pbspMax, QW pos0, QW pos1, int 
                 pspan++;
                 pspan->s = u;
                 pspan->pln = pln;
-                pspan->ppln = span.pbsp->ppln;
+                pspan->psurf = span.pbsp->psurf;
                 if (dStart <= 0.0f)
                 {
                     pspan->pbspEnter = 0;
@@ -152,7 +140,7 @@ extern "C" s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *pbsp, BSP *pbspMax, QW pos, 
     float distance;
     while (pbsp)
     {
-        distance = LaneX(PlaneDistance(pbsp->ppln->plane, pos));
+        distance = LaneX(PlaneDistance(pbsp->psurf->normal, pos));
         if (distance > radius)
         {
             pbsp = pbsp->pbspPos < pbspMax ? pbsp->pbspPos : 0;
@@ -196,7 +184,7 @@ extern "C" s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *pbsp, BSP *pbspMax, QW pos, 
             BSP *pbspNew = *ppbspNext;
             *ppbspNext = pbspNew + 1;
             (*pcbspLeft)--;
-            pbspNew->ppln = pbsp->ppln;
+            pbspNew->psurf = pbsp->psurf;
             switch (resultNeg)
             {
             case 0:
@@ -227,7 +215,7 @@ extern "C" s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *pbsp, BSP *pbspMax, QW pos, 
     return distance > 0.0f;
 }
 
-extern "C" s32 bevy_physics_point_118d08(BSP *pbsp, BSP *pbspMax, s32 cpos, QW *apos, s32 *pcLeft, PLN ***pppln)
+extern "C" s32 bevy_physics_point_118d08(BSP *pbsp, BSP *pbspMax, s32 cpos, QW *apos, s32 *pcLeft, GEOMSURF ***pppsurf)
 {
     if (cpos == 0)
     {
@@ -235,11 +223,11 @@ extern "C" s32 bevy_physics_point_118d08(BSP *pbsp, BSP *pbspMax, s32 cpos, QW *
     }
     while (pbsp)
     {
-        float distanceMax = LaneXMoved(PlaneDistance(pbsp->ppln->plane, apos[0]));
+        float distanceMax = LaneXMoved(PlaneDistance(pbsp->psurf->normal, apos[0]));
         float distanceMin = distanceMax;
         for (s32 index = 1; index < cpos; index++)
         {
-            float distance = LaneXMoved(PlaneDistance(pbsp->ppln->plane, apos[index]));
+            float distance = LaneXMoved(PlaneDistance(pbsp->psurf->normal, apos[index]));
             distanceMin = distance < distanceMin ? distance : distanceMin;
             distanceMax = distance > distanceMax ? distance : distanceMax;
         }
@@ -262,9 +250,9 @@ extern "C" s32 bevy_physics_point_118d08(BSP *pbsp, BSP *pbspMax, s32 cpos, QW *
         else
         {
             BSP *pbspNeg = pbsp->pbspNeg < pbspMax ? pbsp->pbspNeg : 0;
-            s32 resultNeg = pbspNeg ? bevy_physics_point_118d08(pbspNeg, pbspMax, cpos, apos, pcLeft, pppln) : 0;
+            s32 resultNeg = pbspNeg ? bevy_physics_point_118d08(pbspNeg, pbspMax, cpos, apos, pcLeft, pppsurf) : 0;
             BSP *pbspPos = pbsp->pbspPos < pbspMax ? pbsp->pbspPos : 0;
-            s32 resultPos = pbspPos ? bevy_physics_point_118d08(pbspPos, pbspMax, cpos, apos, pcLeft, pppln) : 1;
+            s32 resultPos = pbspPos ? bevy_physics_point_118d08(pbspPos, pbspMax, cpos, apos, pcLeft, pppsurf) : 1;
             if (resultNeg == resultPos && resultNeg != 2)
             {
                 return resultNeg;
@@ -273,12 +261,12 @@ extern "C" s32 bevy_physics_point_118d08(BSP *pbsp, BSP *pbspMax, s32 cpos, QW *
             {
                 return 1;
             }
-            PLN *ppln = pbsp->ppln;
-            if (!(ppln->grf & 0x4000))
+            GEOMSURF *psurf = pbsp->psurf;
+            if (!(psurf->grf & 0x4000))
             {
-                PLN **pplnOut = (*pppln)++;
-                *pplnOut = ppln;
-                ppln->grf |= 0x4000;
+                GEOMSURF **ppsurfOut = (*pppsurf)++;
+                *ppsurfOut = psurf;
+                psurf->grf |= 0x4000;
             }
             return 2;
         }

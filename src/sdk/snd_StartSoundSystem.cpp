@@ -1,12 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "sifremote.h"
 #include "sndcall.h"
 extern "C" {
-struct SndRpcClient {
-    u8 unknown_0x0[0x24];
-    int serverReady;
-    u8 unknown_0x28[0x18];
-};
 struct SndReturnBuffer {
     volatile int field0; // volatile-ok: IOP-side 989snd writes this return word over SIF DMA
     u8 unknown_0x4[0xC];
@@ -19,9 +15,9 @@ struct SndStartCommand {
 };
 int func_002325E0(int command, int size, void *payload);
 int printf(const char *, ...);
-int sceSifBindRpc(SndRpcClient *client, int serverId, int mode);
+int sceSifBindRpc(SifRpcClient *client, int serverId, int mode);
 void sceSifInitRpc(int mode);
-extern SndRpcClient B_00443800;
+extern SifRpcClient B_00443800;
 extern int B_00443B80[];
 extern int B_00444B80[];
 extern SndCall B_00445B80[];
@@ -29,7 +25,7 @@ extern SndCall B_00446B80[];
 extern int B_00447B80[];
 extern int B_00447FC0[];
 extern SndReturnBuffer B_00448400;
-extern SndRpcClient B_00448440;
+extern SifRpcClient B_00448440;
 extern unsigned int B_00448480;
 extern int *D_002C4660[];
 extern int D_002C4668[];
@@ -62,7 +58,7 @@ void snd_StartSoundSystem(unsigned int flags) {
         }
         for (delay = 0x270F; delay != -1; delay--) {
         }
-        if (B_00443800.serverReady != 0) {
+        if (B_00443800.field_0x24 != 0) {
             break;
         }
     }
@@ -78,7 +74,7 @@ void snd_StartSoundSystem(unsigned int flags) {
         }
         for (delay = 0x270F; delay != -1; delay--) {
         }
-        if (B_00448440.serverReady != 0) {
+        if (B_00448440.field_0x24 != 0) {
             break;
         }
     }

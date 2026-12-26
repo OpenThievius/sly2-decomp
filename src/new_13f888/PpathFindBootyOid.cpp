@@ -9,9 +9,9 @@
 void CopyAb(void *destination, void *source, unsigned int count);
 
 extern "C" {
-int FFindSaveVar(SWSAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
-CRef RefGetSaveValue(SWSAVEVARS *psavevars, SAVEPATH *ppath, SAVEDATA *pbBase);
-int SymidFindSymtab(void *symtab, const char *name);
+int FFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
+CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEDATA *pbBase);
+int SymidFindSymtab(SYMTAB *symtab, const char *name);
 void *AllocateBackMemory(ALLOCREQ *);
 extern SW B_003DD490;
 extern const char RO_002A4D88[];
@@ -21,9 +21,9 @@ extern const char RO_002A4DA0[];
 }
 
 // The symbol table follows the save variables.
-static inline void *SymtabOfSave(SWSAVEVARS *psavevars)
+static inline SYMTAB *SymtabOfSave(SAVEVARS *psavevars)
 {
-    return psavevars->symtab;
+    return &psavevars->symtab;
 }
 
 // The game's save variables; an out-of-line copy is at 0x2581C0.

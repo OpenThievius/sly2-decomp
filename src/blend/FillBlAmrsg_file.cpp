@@ -15,7 +15,7 @@
 #include "ps2inline.h"
 #include "stackframe.h"
 #include "vectorquad.h"
-#include "stackscope.h"
+#include "cstackframe.h"
 
 extern "C" {
 LO *PloNew(int, ALO *, int, int);

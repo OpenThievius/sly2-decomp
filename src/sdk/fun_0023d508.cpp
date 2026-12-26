@@ -2,26 +2,21 @@
 /* source:gcc fp-bit.c (public GCC sources, GPL): the wording is close to it, the forms were known from it (ruled 2026-12-22) */
 
 #include "types.h"
+#include "softfloat.h"
 
 extern "C" {
-typedef struct SoftFloatNumber {
-    u32 kind;
-    u32 sign;
-    s32 exponent;
-    u64 fraction;
-} SoftFloatNumber;
 
-extern SoftFloatNumber B_00450230;
+extern UNPACKEDDOUBLE B_00450230;
 
 /* the hidden leading bit of a normal fraction, and the bit above it that a carry sets */
 #define IMPLICIT_ONE (1ULL << 60)
 #define IMPLICIT_TWO (1ULL << 61)
 
-static inline int iszero(SoftFloatNumber *number) { return number->kind == 2; }
-static inline int isnan(SoftFloatNumber *number) { return number->kind < 2; }
-static inline int isinf(SoftFloatNumber *number) { return number->kind == 4; }
+static inline int iszero(UNPACKEDDOUBLE *number) { return number->kind == 2; }
+static inline int isnan(UNPACKEDDOUBLE *number) { return number->kind < 2; }
+static inline int isinf(UNPACKEDDOUBLE *number) { return number->kind == 4; }
 
-SoftFloatNumber *func_0023D508(SoftFloatNumber *first, SoftFloatNumber *second, SoftFloatNumber *result)
+UNPACKEDDOUBLE *func_0023D508(UNPACKEDDOUBLE *first, UNPACKEDDOUBLE *second, UNPACKEDDOUBLE *result)
 {
     int firstExponent;
     int secondExponent;
@@ -53,9 +48,9 @@ SoftFloatNumber *func_0023D508(SoftFloatNumber *first, SoftFloatNumber *second, 
         return second;
     firstExponent = first->exponent;
     secondExponent = second->exponent;
-    firstFraction = first->fraction;
+    firstFraction = first->fraction.ll;
     difference = firstExponent - secondExponent;
-    secondFraction = second->fraction;
+    secondFraction = second->fraction.ll;
     if (difference < 0)
         difference = -difference;
     if (difference < 0x40) {
@@ -81,24 +76,24 @@ SoftFloatNumber *func_0023D508(SoftFloatNumber *first, SoftFloatNumber *second, 
         if (signedFraction >= 0) {
             result->sign = 0;
             result->exponent = firstExponent;
-            result->fraction = signedFraction;
+            result->fraction.ll = signedFraction;
         } else {
             result->sign = 1;
             result->exponent = firstExponent;
-            result->fraction = -signedFraction;
+            result->fraction.ll = -signedFraction;
         }
-        while (result->fraction < IMPLICIT_ONE && result->fraction) {
-            result->fraction <<= 1;
+        while (result->fraction.ll < IMPLICIT_ONE && result->fraction.ll) {
+            result->fraction.ll <<= 1;
             result->exponent--;
         }
     } else {
         result->sign = first->sign;
         result->exponent = firstExponent;
-        result->fraction = firstFraction + secondFraction;
+        result->fraction.ll = firstFraction + secondFraction;
     }
     result->kind = 3;
-    if (result->fraction >= IMPLICIT_TWO) {
-        result->fraction = (result->fraction & 1) | (result->fraction >> 1);
+    if (result->fraction.ll >= IMPLICIT_TWO) {
+        result->fraction.ll = (result->fraction.ll & 1) | (result->fraction.ll >> 1);
         result->exponent++;
     }
     return result;

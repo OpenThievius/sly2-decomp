@@ -19,6 +19,8 @@ struct PrizeSpewer : SO {
     /* 0x16C */ struct SMA *psma;  /* PostPrizeSpewerLoad: what func_001F1448 stores the applied animation in */
 };
 
+/* what STEPGUARD::prig points at (stepguard.h only declares the name): SetPrizeSpewerObject takes it, func_001F17F8 plays its psma */
+struct RIGOBJ : PrizeSpewer {};
 #if defined(__mips__)
 SLY2_OFFSET_CHECK(PrizeSpewer, pxf, 0x150);
 SLY2_OFFSET_CHECK(PrizeSpewer, psm, 0x168);

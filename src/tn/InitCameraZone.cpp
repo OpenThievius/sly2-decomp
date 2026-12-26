@@ -16,11 +16,11 @@ void InitCameraZone(TN *ptn)
 {
     InitXfm(ptn);
     const QW *initialValue = &D_002C41C0;
-    ptn->field_0x178 = 2.0f;
-    ptn->field_0x170 = 2.0f;
-    ptn->field_0x17C = 1.0f;
-    ptn->field_0x174 = 1.0f;
-    ptn->field_0x180 = -1;
+    ptn->dtPushIn = 2.0f;
+    ptn->dtPullBack = 2.0f;
+    ptn->gPushIn = 1.0f;
+    ptn->gPullBack = 1.0f;
+    ptn->ifollow = -1;
     ptn->field_0x1A0 = *initialValue;
     *(BYTES8 *)ptn->field_0x1B0 = D_002C41D0;
     ptn->tnsOverride = NO_OVERRIDE;

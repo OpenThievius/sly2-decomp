@@ -1,30 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "interrupts.h"
-typedef struct Slot {
-    int field00;
-    int field04;
-    int field08;
-    int field0C;
-    unsigned int flags;
-    struct Slot *self;
-    int generation;
-    int pad1C[9];
-} Slot;
-typedef struct SlotPool {
-    int counter;
-    Slot *slots;
-    int count;
-} SlotPool;
-Slot *func_00236C28(SlotPool *pool)
+#include "sifremote.h"
+struct SifRpcPacket *func_00236C28(struct SifRpcPacketPool *pool)
 {
     int index;
     int generation;
-    Slot *slot;
+    struct SifRpcPacket *packet;
     func_00239450();
-    slot = pool->slots;
-    for (index = 0; index < pool->count; index++, slot++) {
-        if (!(slot->flags & 1)) {
-            slot->flags = (index << 16) | 5;
+    packet = pool->packets;
+    for (index = 0; index < pool->count; index++, packet++) {
+        if (!(packet->flags & 1)) {
+            packet->flags = (index << 16) | 5;
             pool->counter++;
             if (pool->counter == 1) {
                 pool->counter++;
@@ -32,10 +18,10 @@ Slot *func_00236C28(SlotPool *pool)
             } else {
                 generation = pool->counter;
             }
-            slot->self = slot;
-            slot->generation = generation;
+            packet->self = packet;
+            packet->field_0x18 = generation;
             func_002394A0();
-            return slot;
+            return packet;
         }
     }
     func_002394A0();

@@ -3,6 +3,7 @@
 #include "rip.h"
 #include "oxa.h"
 #include "geom.h"
+#include "bsp.h"
 #include "lsg.h"
 #include "alloc.h"
 #include "clock.h"
@@ -14,13 +15,6 @@
 #define GEOM_FLAG_NO_BSP (0x8000L << 34)      /* a shape without a tree to prune */
 #define PRUNED_NODES_MAX 0x1555
 #define CLIP_SPANS_MAX 4
-
-/* a node of a shape's BSP; PruneBsp copies the ones a sphere reaches */
-struct BSP {
-    BSP *pbspNeg;
-    BSP *pbspPos;
-    void *ppln;
-};
 
 /* a RIP with the virtual after RIP's own: told of a shape it runs into, it returns whether that ended its move */
 struct BOUNCERIP : RIP {

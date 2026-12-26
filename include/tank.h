@@ -26,7 +26,7 @@ struct JOYSTICKVIEW {
 struct TANK : PO {
     /* 0x180 */ struct LO *ploAim;    /* UpdateTankAim: the object the barrel follows while fAim is set */
     /* 0x184 */ s32 fAim;             /* UpdateTankAim */
-    u8 unknown_0x188[0x4];
+    /* 0x188 */ s32 fFov;             /* UpdateTankFov: the field of view follows the aimed object too */
     /* 0x18C */ f32 pan;              /* UpdateTankAim; func_00226370 builds the act's rotation from it */
     /* 0x190 */ f32 tilt;             /* the same */
     /* 0x194 */ f32 panRate;          /* UpdateTankAim */
@@ -34,7 +34,8 @@ struct TANK : PO {
     /* 0x19C */ LM lmTilt;            /* UpdateTankAim limits tilt with it */
     /* 0x1A4 */ LM lmPan;             /* UpdateTankAim limits pan with it */
     /* 0x1AC */ LM lmSkill;           /* reader: InitTank (copies two floats from a rodata pair, then reads gMax into skill) */
-    u8 unknown_0x1B4[0x8];
+    /* 0x1B4 */ f32 uZoom;            /* UpdateTankFov */
+    /* 0x1B8 */ f32 duZoom;           /* the same */
     /* 0x1BC */ f32 skill;            /* UpdateTankAim scales the turn speed and its limit by it */
     /* 0x1C0 */ struct LO *ploCloneSrc; /* UpdateTankFire leases a clone of it (PloLeaseCloneObject); FIgnoreTankIntersection compares its scope */
     /* 0x1C4 */ struct LAUNCH *plaunch; /* UpdateTankFire aims the clone with it (LaunchSoAtTarget) */

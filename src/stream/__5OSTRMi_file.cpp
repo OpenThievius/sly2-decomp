@@ -5,36 +5,29 @@
 #include "types.h"
 #include "sly2.h"
 #include "m2c_macros.h"
+#include "ostrm.h"
 
 extern "C" {
-struct OSTRM {
-    s32 field_0x0;
-    s32 field_0x4;
-    s32 field_0x8;
-    s32 field_0xC;
-    s32 field_0x10;
-    s32 field_0x14;
-};
 
 struct OSTRM *__5OSTRMi(struct OSTRM *stream, s32 fileDescriptor) {
-    stream->field_0xC = fileDescriptor;
-    stream->field_0x0 = 0;
-    stream->field_0x4 = 0;
-    stream->field_0x8 = 0;
-    stream->field_0x10 = 0;
-    stream->field_0x14 = 0;
+    stream->fd = fileDescriptor;
+    stream->buf = 0;
+    stream->size = 0;
+    stream->pos = 0;
+    stream->bytesWritten = 0;
+    stream->count = 0;
     return stream;
 }
 }
 
 extern "C" {
 struct OSTRM *__5OSTRMPvi(struct OSTRM *stream, s32 buffer, s32 bufferSize) {
-    stream->field_0x0 = buffer;
-    stream->field_0x4 = bufferSize;
-    stream->field_0xC = -1;
-    stream->field_0x8 = 0;
-    stream->field_0x10 = 0;
-    stream->field_0x14 = 0;
+    stream->buf = (char *)buffer;
+    stream->size = bufferSize;
+    stream->fd = -1;
+    stream->pos = 0;
+    stream->bytesWritten = 0;
+    stream->count = 0;
     return stream;
 }
 }
@@ -49,20 +42,13 @@ extern "C" void DestroyOutputStream(void *self, int flags)
 
 void CopyAb(void *, void *, unsigned int);
 
-struct OSTRM_20D660 {
-    char *buf;
-    int size;
-    int pos;
-    int fd;
-    int total;
-    int count;
-    char data[0x400];
+static inline int MinInt(int first, int second) { return (first < second) ? first : second; }
+
+/* OSTRM under its own name, so CbWrite keeps its symbol */
+struct OSTRM_20D660 : OSTRM {
     void Flush();
     int CbWrite(void *, int);
 };
-
-static inline int MinInt(int first, int second) { return (first < second) ? first : second; }
-
 // Retail tests buf, size and cb in a row and sends cb == 0 into the one inline `return 0` block that follows the
 // second cb test (bnel over `b epilogue; v0 = 0`), so the first test is part of the && chain, not a return of its own
 // (two `return 0`s get hoisted apart and the block disappears). The clamp is `movn cb, left, left < cb`: written as a
@@ -92,12 +78,12 @@ int OSTRM_20D660::CbWrite(void *src, int cb)
             if (count == 0x400) Flush();
         }
     }
-    total += done;
+    bytesWritten += done;
     return cb;
 }
 
-struct OSTRM_20D798 { int unk0; int unk4; int unk8; int fd; int unk10; int count; char data[1]; };
-
+/* and Flush__5OSTRM keeps its */
+struct OSTRM_20D798 : OSTRM {};
 extern "C" void func_00236960(const char *, char *);
 
 extern "C" int func_00238528(int, char *, int);
@@ -114,7 +100,7 @@ void Flush__5OSTRM(OSTRM_20D798 *self)
 
     if (self->count == 0)
         return;
-    if (self->unk0 != 0)
+    if (self->buf != 0)
         return;
     if (self->fd < 0) {
         src = self->data;

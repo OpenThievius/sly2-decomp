@@ -1,12 +1,9 @@
 #include "sw.h"
 #include "swcb.h"
 #include "swheaps.h"
+#include "basicvptr.h"
 /* What Sw_Construct writes outside SW's declared fields: the vtable pointer it sets by hand (as a compiler-made constructor
    would). */
-struct SWCTORVIEW {
-    u8 unknown_0x0[0xC];
-    void *vtable;
-};
 extern "C" {
 void *CreateSlotheapSwAlign(SLOTHEAP *, int, int, int);
 void InitDl__FP2DLi(void *, int);
@@ -19,7 +16,7 @@ SW *Sw_Construct(SW *this_)
 {
     this_->pframe = 0;
     this_->psidebag = 0;
-    ((SWCTORVIEW *)this_)->vtable = D_002DC018;
+    ((BASICVPTR *)this_)->vtable = D_002DC018;
     CreateSlotheapSwAlign(&this_->slotheapRoot, ROOT_SIZE, 0x100, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapTimedcall, TIMEDCALL_SIZE, 0x100, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapCb, CB_SIZE, 0x100, 0x10);

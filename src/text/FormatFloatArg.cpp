@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "tft.h"
+#include "ostrm.h"
 #define FLOAT_TEXT_SIZE 0x1C0
 #define FLOAT_DIGITS_SIZE 0x1B5
 #define DEFAULT_PRECISION 6
 
-struct OSTRM {
-    int CbWrite(void *bytes, int byteCount);
-};
 extern "C" {
 int FormatFloatDigits(char *buffer, int size, TFT *format, double value);
 void UpperizePchz__FPc(char *text);

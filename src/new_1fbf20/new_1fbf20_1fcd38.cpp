@@ -15,6 +15,7 @@
 
 #include "sndsystem.h"
 #include "ps2inline.h"
+#include "sndplay.h"
 
 extern "C" char D_002CA510[];
 
@@ -451,7 +452,6 @@ struct HitFxTarget {
     f32 negZ;
     f32 z;
 };
-
 
 extern "C" SW B_003DD490;
 
@@ -1074,15 +1074,13 @@ struct T1 { int v[7][6]; };
 
 struct T2 { int v[25]; };
 
-struct REQ { int a; u8 unknown_0x4[0xC]; short b; u8 unknown_0x12[0xE]; short c; u8 unknown_0x22[6]; int d; u8 unknown_0x2C[4]; };
-
 extern "C" int NRandInRange(int, int);
 
 extern "C" s32 *func_001FD028_1FEED0(void *, int);
 
 extern "C" short func_001FD070_1FEED0(void *, s32 *);
 
-extern "C" void func_002322F0(REQ *);
+extern "C" void func_002322F0(SNDPLAY *);
 
 extern "C" T1 RO_002A82A8;
 
@@ -1093,15 +1091,15 @@ extern "C" void func_001FEED0(SNDSYSTEM *self)
     if (self->imix == 0) {
         T1 table1 = RO_002A82A8;
         T2 table2 = RO_002A8350;
-        REQ request;
+        SNDPLAY request;
         int column = NRandInRange(0, 5);
         int row = table2.v[0xC + self->field_0x138];
         self->field_0x138 += table1.v[row][column];
         memset(&request, 0, 0x30);
-        request.d = 0x13;
-        request.a = self->bank;
-        request.b = func_001FD070_1FEED0(self, func_001FD028_1FEED0(self, 0x28));
-        request.c = self->field_0x138 * 0x7F;
+        request.grf = 0x13;
+        request.hBank = self->bank;
+        request.isndrec = func_001FD070_1FEED0(self, func_001FD028_1FEED0(self, 0x28));
+        request.pitch = self->field_0x138 * 0x7F;
         func_002322F0(&request);
     }
 }

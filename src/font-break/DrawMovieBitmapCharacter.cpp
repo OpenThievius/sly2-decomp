@@ -4,6 +4,9 @@
 #include "blot.h"
 #include "vifs.h"
 #include "screen.h"
+#include "drawentry.h"
+#include "fbsprite.h"
+#include "shapecharacter.h"
 
 /* a bitmap of a movie: its quadword count and the GIF data */
 struct MOVIEBITMAP { u8 unknown_0x0[0x18]; s32 cqw; void *pqw; };
@@ -18,10 +21,6 @@ struct BITMAPCHARACTER {
     s32 field_0x1C; /* kind 6: the draw entry's call; kind 7: the quadword count */
     void *pqw;
 };
-/* the 2D affine matrix of a character: the two columns, then the translation */
-struct SHAPEMATRIX { f32 xx; f32 xy; f32 yx; f32 yy; f32 dx; f32 dy; };
-struct SHAPEPARAM { s32 field_0x0; s32 kind; f32 base; s32 limit; u8 unknown_0x10[0x1C]; f32 cutoff; };
-struct DRAWENTRY { s32 kind; f32 order; s32 tag; s32 call; };
 
 extern "C" {
 extern VIFS g_2dea28;
@@ -76,7 +75,7 @@ static inline void AddDirect(VIFS *pv, int cqw, void *pqw)
     pv->pbCur += cqw * 16;
 }
 
-void DrawMovieBitmapCharacter(BITMAPCHARACTER *pcharacter, SHAPEMATRIX *pmatrix, SHAPEPARAM *pparam)
+void DrawMovieBitmapCharacter(BITMAPCHARACTER *pcharacter, AFFINE2D *pmatrix, SHAPEPARAM *pparam)
 {
     switch (pcharacter->kind) {
     case 6:
@@ -92,12 +91,12 @@ void DrawMovieBitmapCharacter(BITMAPCHARACTER *pcharacter, SHAPEMATRIX *pmatrix,
     }
     MATRIX4 mat;
     memset(&mat, 0, sizeof(mat));
-    mat.mat[0][0] = pmatrix->xx * 0.8f;
-    mat.mat[0][1] = pmatrix->xy * GS_LINES_PER_UNIT;
-    mat.mat[1][0] = pmatrix->yx * 0.8f;
-    mat.mat[1][1] = pmatrix->yy * GS_LINES_PER_UNIT;
-    mat.mat[2][0] = pmatrix->dx * 0.8f + pcharacter->pblot->pblotSelf->field_0x9C + 786432.0f;
-    mat.mat[2][1] = pmatrix->dy * GS_LINES_PER_UNIT + pcharacter->pblot->pblotSelf->field_0xA0 + 786432.0f;
+    mat.mat[0][0] = pmatrix->a * 0.8f;
+    mat.mat[0][1] = pmatrix->b * GS_LINES_PER_UNIT;
+    mat.mat[1][0] = pmatrix->c * 0.8f;
+    mat.mat[1][1] = pmatrix->d * GS_LINES_PER_UNIT;
+    mat.mat[2][0] = pmatrix->e * 0.8f + pcharacter->pblot->pblotSelf->field_0x9C + 786432.0f;
+    mat.mat[2][1] = pmatrix->f * GS_LINES_PER_UNIT + pcharacter->pblot->pblotSelf->field_0xA0 + 786432.0f;
     mat.mat[2][2] = 1.0f;
     mat.mat[3][3] = 1.0f;
     pparam->kind = 0;
@@ -116,11 +115,11 @@ void DrawMovieBitmapCharacter(BITMAPCHARACTER *pcharacter, SHAPEMATRIX *pmatrix,
     g_2dea28.pbCur += 0x10;
     DRAWENTRY *slot = AddDrawEntry();
     slot->kind = 0x15;
-    slot->order = pparam->base + (float)(pcharacter->pblot->order << 0x12);
-    slot->tag = EE_PHYSICAL((sptr)tag);
+    slot->zSort = pparam->base + (float)(pcharacter->pblot->order << 0x12);
+    slot->pqwPacket = (u32 *)EE_PHYSICAL((sptr)tag);
     if (pcharacter->kind == 6)
-        slot->call = pcharacter->field_0x1C;
+        slot->nExtra = pcharacter->field_0x1C;
     else
-        slot->call = pcharacter->field_0x18;
+        slot->nExtra = pcharacter->field_0x18;
 }
 }

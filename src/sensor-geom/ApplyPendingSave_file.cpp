@@ -7,20 +7,13 @@
 #include "m2c_macros.h"
 #include "cref.h"
 #include "sw.h"
-
-// The camera-follow object; the three ids at 0x10 are the ones SetSwCurrentJob, SetSwCurrentTask and SetSwRestartTask store.
-struct CAMERAFOLLOW {
-    u8 unknown_0x0[0x10];
-    /* 0x10 */ s32 oidJob;
-    /* 0x14 */ s32 oidTask;
-    /* 0x18 */ s32 oidRestart;
-};
+#include "jobmgr.h"
 
 struct EPISODEDESC;
 
 extern SW B_003DD490;
 
-extern CAMERAFOLLOW B_002DEB30;
+extern JOBMGR B_002DEB30;
 
 extern char B_003DA530;
 

@@ -103,7 +103,7 @@ extern "C" int AtoiPchz(const char *);
 #ifdef __mips__
 extern "C" SAVEVARS B_003E0EA8;
 #else
-#define B_003E0EA8 (*(SAVEVARS *)&(*(SW *)&B_003DD490).savevars)
+#define B_003E0EA8 (B_003DD490.savevars)
 #endif
 
 // The symbol table sits 8 bytes into the save variables; the same accessor as in

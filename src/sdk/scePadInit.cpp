@@ -1,13 +1,13 @@
 #include "types.h"
+#include "sifremote.h"
 extern "C" {
-struct PadClient { u8 unknown_0x0[0x24]; int serverReady; };
-int sceSifBindRpc(PadClient *client, int serverId, int mode);
+int sceSifBindRpc(SifRpcClient *client, int serverId, int mode);
 int func_00243C40();
 int func_00242E90(int arg);
 int func_00236960(const char *format, ...);
 extern int D_002C8308;
 extern int D_002C830C;
-extern PadClient B_00450580[2];
+extern SifRpcClient B_00450580[2];
 int scePadInit(int arg) {
     int delay;
     int version;
@@ -15,7 +15,7 @@ int scePadInit(int arg) {
     D_002C8308 = 1;
     for (;;) {
         sceSifBindRpc(&B_00450580[0], 0x80000100, 0);
-        if (B_00450580[0].serverReady != 0) {
+        if (B_00450580[0].field_0x24 != 0) {
             break;
         }
         for (delay = 0x10000; delay != -1; delay--) {
@@ -23,7 +23,7 @@ int scePadInit(int arg) {
     }
     for (;;) {
         sceSifBindRpc(&B_00450580[1], 0x80000101, 0);
-        if (B_00450580[1].serverReady != 0) {
+        if (B_00450580[1].field_0x24 != 0) {
             break;
         }
         for (delay = 0x10000; delay != -1; delay--) {

@@ -23,6 +23,12 @@ struct VECTORBOX {
     s32 cref;
 };
 
+#ifdef __cplusplus
+/* a matrix by its rows, as SetScriptValueMatrix copies it into a MATRIXBOX (the built-ins that call it name this type) */
+struct MATRIX {
+    QW row[4];
+};
+#endif
 struct MATRIXBOX {
     struct MATRIX4 matrix;
     s32 cref;

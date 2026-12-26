@@ -5,19 +5,18 @@
 #include "stgswitch.h"
 #include "oxa.h"
 
-struct STG : SO { s32 ccls; STGCLASS *acls; };
 struct XP;
 
 extern SW B_003DD490;
 extern "C" {
 void func_001F4F10(SO *);
-int FStgSwitchDone(STG *);
+int FStgSwitchDone(STGSWITCH *);
 int FIsBasicDerivedFrom(void *, int);
-void SetStgSwitchHitter(STG *, SO *, int);
+void SetStgSwitchHitter(STGSWITCH *, SO *, int);
 void FreeSwMqList__FP2SWP2MQ(SW *, XP *);
 }
 
-extern "C" void func_001BB250(STG *pstg)
+extern "C" void func_001BB250(STGSWITCH *pstg)
 {
     func_001F4F10(pstg);
     if (FStgSwitchDone(pstg))
@@ -25,16 +24,16 @@ extern "C" void func_001BB250(STG *pstg)
     for (OX *pox = pstg->poxa->first; pox != 0; pox = pox->next) {
         if (pox->pair->pxp == 0)
             continue;
-        for (int icls = 0; icls < pstg->ccls; icls++) {
-            STGCLASS *pclass = &pstg->acls[icls];
+        for (int icls = 0; icls < pstg->cclass; icls++) {
+            STGCLASS *pclass = &pstg->aclass[icls];
             if (pclass->field_0x4 != 0 && FIsBasicDerivedFrom(pox->pso, pclass->cid)) {
                 if (!(pstg->grfso & 0x03000000))
                     SetStgSwitchHitter(pstg, pox->pso, 0);
                 if (FIsBasicDerivedFrom(pox->pso, 0x62)) {
-                    STG *pstgOther = (STG *)pox->pso;
+                    STGSWITCH *pstgOther = (STGSWITCH *)pox->pso;
                     int iclsOther = 0;
-                    while (iclsOther < pstgOther->ccls) {
-                        STGCLASS *pclassOther = &pstgOther->acls[iclsOther];
+                    while (iclsOther < pstgOther->cclass) {
+                        STGCLASS *pclassOther = &pstgOther->aclass[iclsOther];
                         if (pclassOther->field_0x4 != 0 && FIsBasicDerivedFrom(pstg, pclassOther->cid)) {
                             SetStgSwitchHitter(pstgOther, pstg, 0);
                             break;

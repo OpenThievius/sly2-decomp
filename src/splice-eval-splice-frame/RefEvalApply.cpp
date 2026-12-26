@@ -1,10 +1,10 @@
 #include "cref.h"
+#include "crefhelpers.h"
 #include "timedcall.h"
 #include "pairhandle.h"
 #include "splicenodes.h"
 #define SCRIPT_TAG_EMPTY_LIST ((TAGK)0)
-struct NilRef : CRef {
-    NilRef() { m_tagk = TAGK_Nil; }
+struct ListRef : NilRef {
     void SetEmptyList() { Decref(); SetTag(SCRIPT_TAG_EMPTY_LIST); }
 };
 extern "C" {
@@ -39,7 +39,7 @@ extern ENTRY D_002BBB90[];
 
 extern "C" CRef RefEvalApply(CPair *expr, CFrame *env)
 {
-    NilRef result;
+    ListRef result;
     ENTRY *entry = 0;
     CProc *proc = 0;
     CMethod *callee = 0;
@@ -61,7 +61,7 @@ extern "C" CRef RefEvalApply(CPair *expr, CFrame *env)
         hasRest = proc->fVarArg;
     }
     int total = fixedCount + (hasRest != 0);
-    NilRef args[32];
+    ListRef args[32];
     CPair *cursor = call->next;
     int count = fixedCount;
     int index;

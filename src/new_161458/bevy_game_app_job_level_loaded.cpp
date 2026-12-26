@@ -3,11 +3,11 @@
 #include "jt.h"
 #include "sw.h"
 #include "job.h"
+#include "jobmgr.h"
 #include "memcard.h"
 #include "stackframe.h"
 #include "causescope.h"
 #include "cref.h"
-struct JOBMGR_161A58 { u8 unknown_0x0[0x10]; int oidJob; int oidTask; int oidRestart; };
 extern "C" {
 extern SW B_003DD490;
 extern SAVE B_002E65E0;
@@ -17,7 +17,7 @@ void ApplyPendingSave();
 int CploFindSwObjectsByClass(SW *, int, int, int, int, JT **);
 void EnterTask(TASK *);
 int IEpisodeCurrent();
-void JobMgr_Construct(JOBMGR_161A58 *);
+void JobMgr_Construct(JOBMGR *);
 int LootId(LOOT *);
 extern "C" void OrderTasks(int *, TASK ***);
 void *PloFindSwObject_thunk(SW *, int, int, void *);
@@ -31,7 +31,7 @@ void SetSwCurrentTask(SW *, void *);
 void SetSwRestartTask(SW *, void *);
 void StartJob(JOB *);
 struct SAVEPATH *func_00143AF0(JT *, int);
-void func_00165280(JOBMGR_161A58 *);
+void func_00165280(JOBMGR *);
 void func_001AB630(SAVE *);
 }
 static inline float GetSaveFloat_161A58(void *root, void *path)
@@ -46,7 +46,7 @@ static inline int FCidEqual_161A58(const LEVELID *a, const LEVELID *b)
         return 0;
     return (a->field_0x8 ^ a->field_0x38) == (b->field_0x8 ^ b->field_0x38);
 }
-extern "C" void bevy_game_app_job_level_loaded(JOBMGR_161A58 *pjobmgr, int msg)
+extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg)
 {
     switch (msg) {
     case 1:

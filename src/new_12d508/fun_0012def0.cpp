@@ -2,13 +2,6 @@
 #include "sly2.h"
 #include "act.h"
 
-/* an act that holds its transform relative to another one (func_0012DDB0 creates it, kind 6) */
-struct ACTREL {
-    /* 0x00 */ ACT act;
-    /* 0x1C */ XF *pxfTarget;
-    /* 0x20 */ MATRIX4 mat;
-};
-
 extern "C" MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 extern "C" QW GetXfDofValue(XF *, MATRIX4);
 extern QW g_2a2dd0;

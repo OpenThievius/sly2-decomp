@@ -1,18 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "clock.h"
-#include "lo.h"
+#include "alo.h"
+#include "ripkinds.h"
 
-/* a delayed effect: rip.h's RIP and its own words from 0xF0 (LaunchMatch) */
-struct MATCH {
-    u8 unknown_0x0[0x14];
-    /* 0x14 */ float start;
-    /* 0x18 */ float lifetime;
-    /* 0x1C */ LO *target;
-    u8 unknown_0x20[0xE4];
-    /* 0x104 */ int source; /* the object whose pose it takes when it starts, 0 once it has */
-};
-struct RIP;
 void LaunchMatch(MATCH *);
 extern "C" {
 void RemoveRip(RIP *);
@@ -22,11 +13,11 @@ void RemoveRip(RIP *);
 void UpdateMatch(MATCH *effect, float dt)
 {
     float now = g_2dded0.t;
-    float start = effect->start;
+    float start = effect->tStart;
     if (start <= now && effect->source != 0)
         LaunchMatch(effect);
-    if (effect->lifetime < g_2dded0.t - effect->start) {
-        effect->target->Add();
-        RemoveRip((RIP *)effect);
+    if (effect->dtLifetime < g_2dded0.t - effect->tStart) {
+        effect->palo->Add();
+        RemoveRip(effect);
     }
 }

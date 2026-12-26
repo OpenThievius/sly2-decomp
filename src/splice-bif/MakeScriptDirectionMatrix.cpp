@@ -1,5 +1,5 @@
 #include "sly2.h"
-#include "cref.h"
+#include "crefhelpers.h"
 #include "timedcall.h"
 #include "matrix3q.h"
 #include "vu0inline.h"
@@ -9,11 +9,6 @@ CRef *CopyScriptValue(CRef *, CRef *);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW vecY, QW vecZ);
 extern QW g_2a2dc0;
 }
-
-// A value made with its tag: cref.h's CRef has no such constructor.
-struct TaggedRef : CRef {
-    TaggedRef(TAGK tag) { SetTag(tag); }
-};
 
 // Script built-in: the rotation that faces from arguments[0] to arguments[1]. arguments[2] lists the up vector, g_2a2dc0 when the list is empty.
 extern "C" CRef *MakeScriptDirectionMatrix(CRef *result, int count, CRef *arguments, CFrame *frame)

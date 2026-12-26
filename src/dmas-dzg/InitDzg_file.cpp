@@ -17,7 +17,7 @@
 #include "clock.h"
 #include "stackframe.h"
 #include "phys.h"
-#include "stackscope.h"
+#include "cstackframe.h"
 
 extern "C" DZG *func_0011A550(DZG *, int);
 

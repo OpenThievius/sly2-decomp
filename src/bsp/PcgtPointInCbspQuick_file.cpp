@@ -11,15 +11,11 @@
 #include "ps2inline.h"
 #include "vu0class.h"
 #include "bspzone.h"
+#include "bsp.h"
+#include "geom.h"
+#include "plane.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
-
-struct CBSP
-{
-    CBSP *pcbspNeg;
-    CBSP *pcbspPos;
-    QW *ppln;
-};
 
 /* a child at or past the end of the node array counts as none */
 static inline CBSP *PcbspClip(CBSP *pcbsp, CBSP *pcbspMax)
@@ -94,31 +90,27 @@ extern "C" CBSP *PcgtPointInCbsp(CBSP *pcbsp, CBSP *pcbspMax, QW pos)
     return 0;
 }
 
-struct BSPN { BSPN *neg; BSPN *pos; char *psurf; };
-
-struct GEOM { int cbsp; int cbspFull; int pad; BSPN *absn; };
-
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
 extern "C" char D_002BBAF0[];
 
-void CloneBspc(GEOM *src, BSPC *srcBspc, GEOM *dst, BSPC *dstBspc)
+void CloneBspc(GEOMBSP *src, BSPC *srcBspc, GEOMBSP *dst, BSPC *dstBspc)
 {
     ALLOCREQ req;
     dst->cbsp = src->cbsp;
     req.cbAlign = 0x10;
-    dst->cbspFull = src->cbspFull;
+    dst->field_0x4 = src->field_0x4;
     req.cb = src->cbsp * 12;
-    dst->absn = (BSPN *)PvAllocSwImpl__Fi(&req);
+    dst->absp = (BSP *)PvAllocSwImpl__Fi(&req);
     for (int i = 0; i < dst->cbsp; i++) {
-        BSPN *s = (BSPN *)((char *)src->absn + i * 12);
-        BSPN *d = (BSPN *)((char *)dst->absn + i * 12);
-        if (s->psurf == D_002BBAF0)
+        BSP *s = (BSP *)((char *)src->absp + i * 12);
+        BSP *d = (BSP *)((char *)dst->absp + i * 12);
+        if (s->psurf == (GEOMSURF *)D_002BBAF0)
             d->psurf = s->psurf;
         else
-            d->psurf = (char *)dstBspc->pcbsp + (s->psurf - (char *)srcBspc->pcbsp);
-        d->neg = s->neg == 0 ? 0 : (BSPN *)((char *)dst->absn + ((char *)s->neg - (char *)src->absn));
-        d->pos = s->pos == 0 ? 0 : (BSPN *)((char *)dst->absn + ((char *)s->pos - (char *)src->absn));
+            d->psurf = (GEOMSURF *)((char *)dstBspc->pcbsp + ((char *)s->psurf - (char *)srcBspc->pcbsp));
+        d->pbspNeg = s->pbspNeg == 0 ? 0 : (BSP *)((char *)dst->absp + ((char *)s->pbspNeg - (char *)src->absp));
+        d->pbspPos = s->pbspPos == 0 ? 0 : (BSP *)((char *)dst->absp + ((char *)s->pbspPos - (char *)src->absp));
     }
 }
 
@@ -149,17 +141,9 @@ extern "C" void InitPlaneFromNormalPos(QW *plane, QW normal, QW pos)
 }
 
 extern "C" {
-typedef union PLANE {
-    s128 normal;
-    struct {
-        u8 unknown_0x0[0xC];
-        f32 distance;
-    } parts;
-} PLANE;
-
 void SetPlane(PLANE *plane, s128 normal, f32 distance) {
     plane->normal = normal;
-    plane->parts.distance = distance;
+    plane->parts.w = distance;
 }
 }
 

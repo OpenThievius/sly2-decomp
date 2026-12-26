@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sly2.h"
 #include "sly.h"
-struct JTRANGE_18F688 { u8 unknown_0x0[0x18]; float rangeNear; float rangeFar; };
-/* local view: 0x150 lies in the base classes' unknown bytes and only this function reads it */
-struct SLYVIEW_18F688 { u8 unknown_0x0[0x150]; JTRANGE_18F688 *prange; };
+#include "joy.h"
 extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *, float, int, void *, float, float, TARGET **, QW *);
 extern "C" void SetStepRadTarget(JT *, float);
 extern "C" void FixStepAngularVelocity__FP4STEP(JT *);
@@ -24,10 +22,10 @@ extern char D_002BF4D0[];
 extern "C" void ChooseJtRushTarget__FP2JT(SLY *pjt)
 {
     struct { QW dir; TARGET *ptarget; } l;
-    JTRANGE_18F688 *prange = ((SLYVIEW_18F688 *)pjt)->prange;
+    JOY *pjoy = pjt->pjoy;
     float rushAngle;
-    if (prange != 0 && 0.5f < prange->rangeFar) {
-        rushAngle = prange->rangeNear;
+    if (pjoy != 0 && 0.5f < pjoy->uStick) {
+        rushAngle = pjoy->radStick;
     } else {
         rushAngle = pjt->radHeading;
     }

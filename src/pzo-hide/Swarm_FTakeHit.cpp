@@ -2,7 +2,7 @@
 #include "ps2inline.h"
 #include "sly2.h"
 #include "pzo_hide.h"
-struct MSG { char pad[0x10]; int dhp; char pad1[0x20 - 0x14]; QW hitPos; QW hitDir; char pad2[0x44 - 0x40]; unsigned flags; };
+#include "wkr.h"
 extern "C" {
 SWARMRIDER *Swarm_PriderNearest(SWARM *, QW);
 float GRandInRange(float, float);
@@ -12,18 +12,18 @@ extern QW g_2a2dc0;
 extern QW g_2a2dd0;
 extern float D_FLT_002BE8A8;
 }
-extern "C" int Swarm_FTakeHit(SWARM *pswarm, MSG *pmsg)
+extern "C" int Swarm_FTakeHit(SWARM *pswarm, WKR *pwkr)
 {
-    if (!(pmsg->flags & 8))
+    if (!(pwkr->flags & 8))
         return 0;
-    SWARMRIDER *prider = Swarm_PriderNearest(pswarm, pmsg->hitPos);
+    SWARMRIDER *prider = Swarm_PriderNearest(pswarm, pwkr->pos);
     if (!prider)
         return 1;
-    int hp = prider->hp + pmsg->dhp;
+    int hp = prider->hp + pwkr->damage;
     prider->hp = hp;
     if (hp > 0) {
         QW cross = CrossProduct(g_2a2dc0, prider->tangent);
-        float dot = LaneX(DotProduct(pmsg->hitDir, cross));
+        float dot = LaneX(DotProduct(pwkr->vel, cross));
         prider->offsetVelocity = dot * D_FLT_002BE8A8;
         prider->rollVelocity = GRandInRange(-15.0f, 15.0f);
         Swarm_SetRiderState(pswarm, prider, 1);

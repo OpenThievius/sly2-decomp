@@ -9,6 +9,8 @@
 #include "matrix3q.h"
 #include "microprograms.h"
 #include "stackframe.h"
+#include "geom.h"
+#include "bsp.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define DESTROY_STACK_FRAME 2       // CStackFrame_Destructor's flag for an object on the stack
@@ -17,11 +19,6 @@
 #define PRUNE_BSP_SPLIT 2           // PruneBsp's result when the answer is the list of nodes it filled
 #define BSP_NODE_BYTES 12
 #define INVERSE_OF_THREE 0xAAAAAAAB // times 3 is 1 modulo 2^32: a node count from a byte length, with a shift by 2
-
-/* geom.h's GEOMSURF and GEOMSHAPE as these functions read them: a face names one of its vertices */
-struct GEOMSURF { QW normal; u8 unknown_0x10[0xC]; s32 iposVertex; };
-
-struct GEOMMESH { s32 cposVertex; QW *aposVertex; s32 csurf; GEOMSURF *asurf; s32 field_0x10; s32 field_0x14; };
 
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 
@@ -34,21 +31,21 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *request)
 }
 
 // Copies a shape's vertices and faces into new memory, moved by the matrix when there is one.
-extern "C" void CloneGeom(GEOMMESH *source, MATRIX4 *transform, GEOMMESH *clone)
+extern "C" void CloneGeom(GEOMSHAPE *source, MATRIX4 *transform, GEOMSHAPE *clone)
 {
     ALLOCREQ request;
-    clone->cposVertex = source->cposVertex;
-    request.cb = source->cposVertex * QUADWORD_BYTES;
-    clone->aposVertex = (QW *)PvAllocSwCopyImpl__FiPv(Aligned(&request), source->aposVertex);
+    clone->cpos = source->cpos;
+    request.cb = source->cpos * QUADWORD_BYTES;
+    clone->apos = (QW *)PvAllocSwCopyImpl__FiPv(Aligned(&request), source->apos);
     clone->csurf = source->csurf;
     request.cb = source->csurf * sizeof(GEOMSURF);
     clone->asurf = (GEOMSURF *)PvAllocSwCopyImpl__FiPv(Aligned(&request), source->asurf);
-    clone->field_0x10 = source->field_0x10;
-    clone->field_0x14 = source->field_0x14;
+    clone->cedge = source->cedge;
+    clone->aedge = source->aedge;
     if (transform != 0) {
         MATRIX4 mat = *transform;
-        for (int index = 0; index < clone->cposVertex; index++) {
-            QW *vertex = &clone->aposVertex[index];
+        for (int index = 0; index < clone->cpos; index++) {
+            QW *vertex = &clone->apos[index];
             *vertex = TransformPoint(*vertex, mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
         }
         for (int index = 0; index < clone->csurf; index++) {
@@ -56,7 +53,7 @@ extern "C" void CloneGeom(GEOMMESH *source, MATRIX4 *transform, GEOMMESH *clone)
             QW *rows = mat.row;
             QW rotated = TransformVector(face->normal, rows[0], rows[1], rows[2]);
             QW unit = ScaleByReciprocalX(rotated, SqrtX(DotProduct(rotated, rotated)));
-            InitPlaneFromNormalPos(face, unit, clone->aposVertex[face->iposVertex]);
+            InitPlaneFromNormalPos(face, unit, clone->apos[face->ipos]);
         }
     }
 }
@@ -88,9 +85,6 @@ extern "C" void TransformPoints(const MATRIX4 *transform, int count, const QW *s
     }
 }
 
-/* the part of GEOMMESH TransformGeom reads */
-struct GEOMMESH_1664A0 { s32 cposVertex; QW *aposVertex; s32 csurf; GEOMSURF *asurf; };
-
 /* the transpose of mat, lane w zero, into out */
 static inline void TransposeMatrix3(MATRIX3Q *out, const MATRIX3Q &mat)
 {
@@ -112,11 +106,11 @@ static inline void TransposeMatrix3(MATRIX3Q *out, const MATRIX3Q &mat)
 
 // Moves a shape into another space: its vertices by the matrix, its face normals by the inverse transpose, with each plane's
 // distance taken from a vertex of the face (microprogram 0x150).
-extern "C" void TransformGeom(const MATRIX4 *transform, GEOMMESH_1664A0 *source, GEOMMESH_1664A0 *destination)
+extern "C" void TransformGeom(const MATRIX4 *transform, GEOMSHAPE *source, GEOMSHAPE *destination)
 {
-    if (source->aposVertex == destination->aposVertex)
+    if (source->apos == destination->apos)
         return;
-    TransformPoints(transform, source->cposVertex, source->aposVertex, destination->aposVertex);
+    TransformPoints(transform, source->cpos, source->apos, destination->apos);
     MATRIX3Q normal;
     MATRIX3Q transposed;
     MATRIX3Q inverse;
@@ -138,13 +132,13 @@ extern "C" void TransformGeom(const MATRIX4 *transform, GEOMMESH_1664A0 *source,
         normalY = normal.row[1];
         normalZ = normal.row[2];
         plane = face->normal;
-        pos = destination->aposVertex[face->iposVertex];
+        pos = destination->apos[face->ipos];
         face++;
         for (;;) {
             asm volatile("vcallms 0x150" : : "j"(normalX), "j"(normalY), "j"(normalZ), "j"(pos), "j"(plane)); // vcallms-abi-ok: 0x1664A0 microprogram 0x150 call
             if (movedFace < lastFace) {
                 nextPlane = face->normal;
-                nextPos = destination->aposVertex[face->iposVertex];
+                nextPos = destination->apos[face->ipos];
                 face++;
             }
             int status;
@@ -160,26 +154,17 @@ extern "C" void TransformGeom(const MATRIX4 *transform, GEOMMESH_1664A0 *source,
 }
 
 extern "C" {
-/* an edge of a face: the two vertices it joins and the next edge of the face */
-struct CedgeEntry { u16 vertex0; u16 vertex1; s32 faces; CedgeEntry *next; };
-/* a face of the shape, with the first edge of its list */
-struct CedgeFace { s32 normal[4]; CedgeEntry *firstEdge; };
-/* a node of the shape's BSP tree */
-struct CedgeNode { s32 children[2]; CedgeFace *face; };
-/* the shape's BSP tree and its vertices */
-struct CedgeTree { s32 unknown_0x0; s32 nodeCount; s32 unknown_0x8; s32 nodes; };
-struct CedgeVertices { s32 count; s128 *positions; };
 s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(s32, s32, s128, sptr *, sptr *, f32);
 sptr AllocateBackMemory(s32 *);
 
 // Collects the edges that end at a vertex, each once and at most maxEdges of them; gives how many it found. The faces searched
 // are those of the BSP nodes within 1.0 of the vertex.
-s32 CedgeFindAtPos(CedgeVertices *vertices, CedgeTree *tree, s32 vertex, s32 maxEdges, CedgeEntry **edges) {
+s32 CedgeFindAtPos(GEOMSHAPE *vertices, GEOMBSP *tree, s32 vertex, s32 maxEdges, GEOMEDGE **edges) {
     s8 frame[0x10];
     ALLOCREQ request;
     sptr pruned[2]; // the node count allowed, then the end of the node list
     CStackFrame_Construct(frame);
-    s32 treeCount = tree->nodeCount;
+    s32 treeCount = tree->field_0x4;
     s32 count;
     if (treeCount <= MAX_PRUNED_NODES - 1) count = treeCount; else count = MAX_PRUNED_NODES;
     pruned[0] = count;
@@ -189,7 +174,7 @@ s32 CedgeFindAtPos(CedgeVertices *vertices, CedgeTree *tree, s32 vertex, s32 max
     requestWords[1] = 0x10;
     sptr nodes = AllocateBackMemory(requestWords);
     pruned[1] = nodes;
-    if (PruneBsp__FP3BSPP6VECTORfPP3BSP(tree->nodes, 0x7FFFFFFF, vertices->positions[vertex], &pruned[0], &pruned[1], 1.0f) != PRUNE_BSP_SPLIT) {
+    if (PruneBsp__FP3BSPP6VECTORfPP3BSP((s32)tree->absp, 0x7FFFFFFF, *(s128 *)&vertices->apos[vertex], &pruned[0], &pruned[1], 1.0f) != PRUNE_BSP_SPLIT) {
         CStackFrame_Destructor(frame, DESTROY_STACK_FRAME);
         return 0;
     }
@@ -198,12 +183,12 @@ s32 CedgeFindAtPos(CedgeVertices *vertices, CedgeTree *tree, s32 vertex, s32 max
     s32 found = 0;
     if (nodeCount > 0) {
         for (; index < nodeCount; index++) {
-            CedgeNode *node = (CedgeNode *)(nodes + index * BSP_NODE_BYTES);
-            CedgeEntry *edge = node->face->firstEdge;
+            BSP *node = (BSP *)(nodes + index * BSP_NODE_BYTES);
+            GEOMEDGE *edge = node->psurf->apedgeFirst[0];
             if (edge == 0) continue;
-            CedgeEntry **slot = (CedgeEntry **)(found * 4 + (sptr)edges);
+            GEOMEDGE **slot = (GEOMEDGE **)(found * 4 + (sptr)edges);
             while (edge != 0) {
-                if (vertex == edge->vertex0 || vertex == edge->vertex1) {
+                if (vertex == edge->aipos[0] || vertex == edge->aipos[1]) {
                     s32 scan;
                     for (scan = 0; scan < found; scan++) {
                         if (edge == edges[scan]) break;
@@ -214,7 +199,7 @@ s32 CedgeFindAtPos(CedgeVertices *vertices, CedgeTree *tree, s32 vertex, s32 max
                         found++;
                     }
                 }
-                edge = edge->next;
+                edge = edge->apedgeNext[0];
             }
         }
     }

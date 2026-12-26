@@ -1,22 +1,20 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
 #include "ps2inline.h"
-typedef struct CallbackEntry { s32 (*callback)(void *, s32 *, s32); s32 argument; u32 globalPointer; } CallbackEntry;
-typedef struct CallbackTable { u8 unknown_0x0[0xC]; CallbackEntry entries[1]; } CallbackTable;
-typedef struct CallbackOwner { u8 unknown_0x0[0x40]; CallbackTable *table; } CallbackOwner;
-s32 func_0024B670(CallbackOwner *owner, s32 *index)
+#include "mpegcallback.h"
+s32 func_0024B670(MPEGHANDLE *owner, sceMpegCbData *data)
 {
     s32 result = 0;
     CallbackTable *table;
     u32 saved;
-    s32 (*callback)(void *, s32 *, s32);
+    s32 (*callback)(void *, sceMpegCbData *, s32);
     if (owner != 0) {
-        table = owner->table;
+        table = (CallbackTable *)owner->state;
         if (table != 0) {
-            callback = table->entries[*index].callback;
+            callback = table->entries[data->type].callback;
             if (callback != 0) {
-                saved = SwapGlobalPointerFromRegisterClobber(table->entries[*index].globalPointer);
-                result = callback(owner, index, table->entries[*index].argument);
+                saved = SwapGlobalPointerFromRegisterClobber(table->entries[data->type].globalPointer);
+                result = callback(owner, data, table->entries[data->type].argument);
                 ReadGlobalPointerClobber();
                 WriteGlobalPointerClobber(saved);
             }

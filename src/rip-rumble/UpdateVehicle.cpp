@@ -8,35 +8,15 @@
 #include "lm.h"
 #include "clock.h"
 #include "amb.h"
+#include "vehicle.h"
+#include "vehiclegun.h"
 
 struct SMP;
-struct SMA;
-struct ACT;
-
-struct WHEEL {
-    int oid; XF *pxf; u8 unknown_0x8[4]; float uSteer; float uSteerSide; float radSteer; u8 unknown_0x18[0x60 - 0x18];
-};
-struct AXLE { int oid; XF *pxf; ACT *pact; LM lm; };
-struct GUN {
-    u8 unknown_0x0[0x18]; int oidSm; void *psm; SMA *psma; u8 unknown_0x24[0x2C - 0x24]; int oidXf; XF *pxf; ACT *pact;
-    int oidMuzzle; LO *pmuzzle; LM lmRad; LM lmSpeed; float agRange[3]; u8 unknown_0x5C[4]; LM lmRange; float gGravity;
-    u8 unknown_0x6C[0x74 - 0x6C]; float rad; float speed; u8 unknown_0x7C[0xA0 - 0x7C]; int fOnTarget;
-};
-struct VEHICLE : PO {
-    /* 0x180 */ int state; float tState; u8 unknown_0x188[0x190 - 0x188];
-    /* 0x190 */ int cwheel; u8 unknown_0x194[0x1A0 - 0x194]; WHEEL awheel[8];
-    /* 0x4A0 */ float sWheelSpread; int caxle; AXLE aaxle[4];
-    /* 0x4F8 */ int cgun; GUN *apgun[8]; float speedMax; u8 unknown_0x520[0x540 - 0x520];
-    /* 0x540 */ float heading; float headingGoal; float uSteer; float radAim; float speedGoal; float speed; float field_0x558;
-    u8 unknown_0x55C[0x598 - 0x55C];
-    /* 0x598 */ AMB *pamb; int sfxid; float uVolume; LO *ploTarget; u8 unknown_0x5A8[0x5C0 - 0x5A8];
-    /* 0x5C0 */ float tUpright;
-};
 
 extern "C" {
 void UpdateSo(SO *);
 float atan2f(float, float);
-int FVehicleGunHasAmmo(GUN *);
+int FVehicleGunHasAmmo(VEHICLEGUN *);
 void SetSmaGoal__FP3SMA3OID(SMA *, int);
 void UpdateVehicleAi(VEHICLE *);
 void func_001D2150(VEHICLE *);
@@ -83,14 +63,14 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
     UpdateSo(pvehicle);
     pvehicle->heading = atan2f(pvehicle->pxfRoot->matWorld.mat[0][1], pvehicle->pxfRoot->matWorld.mat[0][0]);
     for (igun = 0; igun < pvehicle->cgun; igun++) {
-        GUN *pgun = pvehicle->apgun[igun];
+        VEHICLEGUN *pgun = pvehicle->apgun[igun];
         if (!FVehicleGunHasAmmo(pgun))
-            SetSmaGoal__FP3SMA3OID(pgun->psma, 0x65);
+            SetSmaGoal__FP3SMA3OID(pgun->sma, 0x65);
     }
     switch (pvehicle->state) {
     case 0:
     case 3:
-        pvehicle->speedGoal = pvehicle->speed = 0.0f;
+        pvehicle->speedGoal = pvehicle->dradYawGoal = 0.0f;
         pvehicle->headingGoal = pvehicle->heading;
         break;
     case 2:
@@ -101,32 +81,32 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
         break;
     }
     pvehicle->uSteer = GClamp(GPoly(D_FLT_002C2040, RadNormalize__Ff(pvehicle->headingGoal - pvehicle->heading)), D_FLT_002C2050.gMin, D_FLT_002C2050.gMax);
-    pvehicle->field_0x558 =
+    pvehicle->uSpeedGoal =
         GClamp(GPoly(D_FLT_002C2060, __builtin_fabsf(RadNormalize__Ff(pvehicle->headingGoal - pvehicle->heading))), D_FLT_002C2070.gMin, D_FLT_002C2070.gMax);
     float uSpeed = GClamp(GPoly(D_FLT_002C2080, __builtin_fabsf(RadNormalize__Ff(pvehicle->headingGoal - pvehicle->heading))), D_FLT_002C2090.gMin, D_FLT_002C2090.gMax);
     float speedGoal = pvehicle->speedGoal;
     float speedLimit = speedGoal < D_FLT_002C2030 ? speedGoal : D_FLT_002C2030;
-    pvehicle->speed = uSpeed * speedLimit * pvehicle->uSteer / pvehicle->sWheelSpread;
+    pvehicle->dradYawGoal = uSpeed * speedLimit * pvehicle->uSteer / pvehicle->sWheelbase;
     if (pvehicle->PmatWorld()->mat[2][2] > 0.5f)
-        pvehicle->tUpright = g_2dded0.t;
+        pvehicle->tUprightLast = g_2dded0.t;
 
     int iaxle;
     for (iaxle = 0; iaxle < pvehicle->caxle; iaxle++) {
-        AXLE *paxle = &pvehicle->aaxle[iaxle];
-        QW vec = ComputePolarOffset(pvehicle->radAim, 1.0f, 0.0f);
+        VEHICLEAXLE *paxle = &pvehicle->aaxle[iaxle];
+        QW vec = ComputePolarOffset(pvehicle->aim, 1.0f, 0.0f);
         QW dir = ConvertXfVec(0, paxle->pxf->pxfParent, vec);
-        float rad = GLimitLm__FP2LMf(&paxle->lm, atan2f(LaneYInGeneralRegister(dir), LaneX(dir)));
+        float rad = GLimitLm__FP2LMf(&paxle->lmTurn, atan2f(LaneYInGeneralRegister(dir), LaneX(dir)));
         VECTORQW angles;
         angles.q = VectorFromFloats3(0.0f, 0.0f, rad);
-        func_0012D108(paxle->pact, angles.q);
+        func_0012D108((ACT *)paxle->pact, angles.q);
     }
 
     int iwheel;
     for (iwheel = 0; iwheel < pvehicle->cwheel; iwheel++) {
-        WHEEL *pwheel = &pvehicle->awheel[iwheel];
+        VEHICLEWHEEL *pwheel = &pvehicle->awheel[iwheel];
         float radGoal;
         if (pvehicle->speedGoal != 0.0f)
-            radGoal = pwheel->uSteer * pvehicle->uSteer;
+            radGoal = pwheel->uX * pvehicle->uSteer;
         else
             radGoal = 0.0f;
         pwheel->radSteer = RadSmooth__FfffP3SMPPf(pwheel->radSteer, radGoal, g_2dded0.dt, &D_002C2098, 0);
@@ -138,7 +118,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
     velTarget.m_q = pvehicle->ploTarget->GetVelocityVec();
     for (igun = 0; igun < pvehicle->cgun; igun++) {
         float sTarget = LaneX(SqrtX(SquaredLengthXy(VectorSub(posTarget, posSelf))));
-        GUN *pgun = pvehicle->apgun[igun];
+        VEHICLEGUN *pgun = pvehicle->apgun[igun];
         if (pgun->pxf == 0)
             continue;
         if (pvehicle->speedGoal != 0.0f || !FVehicleGunHasAmmo(pgun)) {
@@ -146,10 +126,10 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
             pgun->speed = pgun->lmSpeed.gMin;
             pgun->rad = 0.0f;
         } else {
-            float t = GClamp(GPoly(pgun->agRange, sTarget), pgun->lmRange.gMin, pgun->lmRange.gMax);
+            float t = GClamp(GPoly((float *)&pgun->clqFlight, sTarget), pgun->lmFlight.gMin, pgun->lmFlight.gMax);
             QW posGun;
-            if (pgun->pmuzzle != 0)
-                posGun = PosLoWorld(pgun->pmuzzle);
+            if (pgun->ploMuzzle != 0)
+                posGun = PosLoWorld(pgun->ploMuzzle);
             else
                 posGun = pgun->pxf->matWorld.row[3];
             int fOnTarget = 0;
@@ -157,7 +137,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
             QW delta = VectorSub(posTarget, posGun);
             VectorHolder vel = velTarget;
             QW up = g_2a2dc0;
-            float gDrop = pgun->gGravity * tHalf;
+            float gDrop = pgun->field_0x68 * tHalf;
             float rcp = 1.0f / t;
             QW velFlat = VectorSub(vel.m_q, VectorScaleX(up, DotProduct(vel.m_q, up)));
             VECTORQW scale;
@@ -177,7 +157,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
                 pgun->speed = pgun->lmSpeed.gMin;
             }
         }
-        ACT *pact = pgun->pact;
+        ACT *pact = (ACT *)pgun->pact;
         VectorHolder angles;
         angles = VectorHolderFromFloats3(0.0f, -pgun->rad, 0.0f);
         func_0012D108(pact, angles.m_q);
@@ -191,6 +171,6 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
         if (pvehicle->pamb->cPause > 0)
             ContinueAmb(pvehicle->pamb);
     }
-    if (pvehicle->speedGoal != 0.0f || pvehicle->speed != 0.0f)
+    if (pvehicle->speedGoal != 0.0f || pvehicle->dradYawGoal != 0.0f)
         func_001F5078(pvehicle);
 }

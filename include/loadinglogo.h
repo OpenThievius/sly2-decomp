@@ -5,6 +5,7 @@
 #ifndef SLY2_LOADINGLOGO_H
 #define SLY2_LOADINGLOGO_H
 #include "types.h"
+#include "rgba.h"
 
 typedef struct LOGOVERTEX {
     /* 0x0 */ f32 x;
@@ -14,5 +15,11 @@ typedef struct LOGOVERTEX {
 typedef struct LOGOTRI {
     /* 0x0 */ s32 ipos[3]; /* indices into the vertex table */
 } LOGOTRI;
+/* a part of the mesh: StaticInitLoadingLogo fills the five of them (B_003D3A00) */
+typedef struct LOGOPART {
+    /* 0x0 */ s32 ctri;
+    /* 0x4 */ LOGOTRI *atri;
+    /* 0x8 */ struct RGBA rgba;
+} LOGOPART;
 
 #endif

@@ -1,16 +1,17 @@
 #include "types.h"
-struct Absorb_176B80 { sptr a; int pad4; int c; int d; int e; char rest[0x4C]; };
-struct Brain_176B80 { u8 unknown_0x0[0x10]; int owner; };
+#include "wkr.h"
+#include "goal.h"
+#include "step.h"
 extern "C" {
-struct SO *PaloAbsorbWkr(Absorb_176B80 *);
+struct SO *PaloAbsorbWkr(WKR *);
 void *memset(void *, int, unsigned);
-void GoalBrain_AbsorbDamage(Brain_176B80 *self, int arg1, sptr arg2) {
-    Absorb_176B80 request __attribute__((aligned(16)));
+void GoalBrain_AbsorbDamage(GOAL *self, int arg1, sptr arg2) {
+    WKR request __attribute__((aligned(16)));
     memset(&request, 0, 0x60);
-    request.a = arg2;
-    request.e = arg1;
-    request.d = 0x40000;
-    request.c = self->owner;
+    request.psoSource = (SO *)arg2;
+    request.damage = arg1;
+    request.grftak = 0x40000;
+    request.ploTarget = self->pstep;
     PaloAbsorbWkr(&request);
 }
 }

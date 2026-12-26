@@ -1,6 +1,5 @@
 #include "sly2.h"
 #include "act.h"
-struct ACTREF { ACT act; ACT *pactRef; };
 extern "C" ACT *PactNewForXf(int, ALO *, XF *, int, int);
 extern "C" void InsertXfAct(ALO *, XF *, ACT *);
 

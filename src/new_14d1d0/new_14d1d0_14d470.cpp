@@ -4,6 +4,8 @@
 // The camera manager's methods: every function here that takes the camera manager uses cm.h's CM.
 #include "splicesizes.h"
 #include "bspzone.h"
+#include "bsp.h"
+#include "sbi.h"
 #include "clock.h"
 #include "cm.h"
 #include "screen.h"
@@ -24,7 +26,7 @@
 #include "vu.h"
 #include "stackframe.h"
 #include "vectorquad.h"
-#include "stackscope.h"
+#include "cstackframe.h"
 
 extern "C" {
 void func_0014D470(void *pv) {
@@ -727,12 +729,6 @@ extern "C" QW FindCmClosestClearPos(int cpso, SOBSP **apso, QW pos, float sRadiu
     return posBest;
 }
 
-/* one contact of a sphere with a shape's BSP tree */
-struct SBI { QW pos; QW normal; int xpk; int cookie; };
-
-/* a node of a shape's BSP tree (GEOM::bsp) */
-struct BSP { BSP *pbspNeg; BSP *pbspPos; void *psurf; };
-
 typedef float (*PFNSQUISH)(void *, QW, QW, SBI *);
 
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
@@ -849,13 +845,6 @@ extern "C" float SvSquishCmEyeConstraint_14F110(void *, void *, QW, QW *);
 
 extern "C" QW SquishCmEye_14F110(CM *, int, SO **, float (*)(void *, void *, QW, QW *), float, float, QW, QW);
 
-/* the stack frame mark of the stack allocator: an out-of-line constructor (0x1AE478) and destructor (0x1AE4A0) */
-class CStackFrame_14F110 {
-public:
-    CStackFrame_14F110();
-    ~CStackFrame_14F110();
-};
-
 /* the velocity that covers `move` in one camera step */
 static inline QW VelocityFromMove(QW move, const CLOCK &clock)
 {
@@ -874,7 +863,7 @@ extern "C" QW ClipCmEye(CM *pcm, QW pos, QW posNext)
     QW velocity = VelocityFromMove(VectorSub(posNext, pos), g_2dded0);
     QW posMin = VectorAdd(pos, D_002BD8F0);
     QW posMax = VectorAdd(pos, D_002BD900);
-    CStackFrame_14F110 frame;
+    CStackFrame frame;
     int cpso;
     SO **apso;
     bevy_camera_follow_push_out(&B_003DD490, posMin, posMax, (void *)func_0014F030_14F110, 0, &cpso, &apso);

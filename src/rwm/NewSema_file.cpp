@@ -9,6 +9,7 @@
 #include "m2c_macros.h"
 #include "include_asm.h"
 #include "sema.h"
+#include "threadparam.h"
 
 extern "C" int CreateSema(SEMAPARAM *);
 
@@ -62,8 +63,6 @@ void LeaveCritSect(CRITSECT *pcritsect)
 
 INCLUDE_ASM(0X21F0F8);
 
-struct THREADPARAM { int unk0; void *entry; void *stack; int stackSize; void *gp; int priority; u8 unknown_0x18[0x18]; };
-
 extern char B_004425F0[];
 
 extern char B_002E5270[];
@@ -83,7 +82,7 @@ int StartupThread()
     param.stackSize = 0x1000;
     param.stack = B_004425F0;
     param.priority = 2;
-    param.gp = B_002E5270;
+    param.globalPointer = B_002E5270;
     param.entry = (void *)FrameRenderLoop;
     B_004425D0.render = CreateThread(&param);
 }

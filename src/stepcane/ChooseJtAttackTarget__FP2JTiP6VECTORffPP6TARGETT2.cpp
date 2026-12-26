@@ -8,15 +8,8 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "vectorquad.h"
+#include "targetlist.h"
 
-struct TARGET;
-/* the part of a target object this function reads: the list link and the kinds it can be hit by */
-struct TOBJ : LO {
-    u8 unknown_0x50[0x90];
-    TOBJ *next;
-    u8 unknown_0xE4[4];
-    u32 grf;
-};
 extern "C" {
 QW PosLoWorld(LO *);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
@@ -28,11 +21,11 @@ float RadNormalize__Ff(float);
 float atan2f(float, float);
 extern QW g_2a2dc0;
 #ifdef __mips__
-extern TOBJ *B_003E13B4;
+extern TGTXFM *B_003E13B4;
 #else
 #include "sw.h"
 extern SW B_003DD490;
-#define B_003E13B4 (*(TOBJ **)&B_003DD490.dlTarget)
+#define B_003E13B4 (*(TGTXFM **)&B_003DD490.dlTarget)
 #endif
 extern SW B_003DD490;
 extern float D_002BF4B8;
@@ -44,7 +37,7 @@ extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int gr
     VECTORQUAD posLead, posConv, posAim, aimMinus, posTarget;
     MATRIX4 pred;
     VECTORQUAD outVec;
-    TOBJ *best = 0;
+    TGTXFM *best = 0;
     float sBest = 300.0f;
     {
         MATRIX3Q matRotate = LoadRotateMatrixRad(g_2a2dc0, radHeading);
@@ -61,7 +54,7 @@ extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int gr
     posConv.q = ConvertAloPos(jt, 0, *poffset);
     posAim.q = VectorAdd(TransformVector(*poffset, heading.row[0], heading.row[1], heading.row[2]), posLead.q);
     aimMinus.q = VectorSub(posAim.q, posConv.q);
-    for (TOBJ *obj = B_003E13B4; obj; obj = obj->next) {
+    for (TGTXFM *obj = B_003E13B4; obj; obj = (TGTXFM *)obj->dleList.next) {
         if (!(obj->grf & grf))
             continue;
         struct { MATRIX4 local; float closest[2]; } m;
@@ -84,6 +77,6 @@ extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int gr
             sBest = m.closest[1];
         }
     }
-    *pptarget = (TARGET *)best;
+    *pptarget = (TARGET *)(void *)best;
     *pvecDir = outVec.q;
 }

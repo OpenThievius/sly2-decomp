@@ -4,6 +4,7 @@
 #include "splicesizes.h"
 #include "sly2.h"
 #include "types.h"
+#include "stringtable.h"
 #include "cmpeg.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF
@@ -124,8 +125,6 @@ extern s32 D_002D4240;
 extern s32 *g_2f68a0;
 
 #ifdef VERSION_EU
-/* PAL's own string table for the movies' subtitles: its entries, the list of ids they are and the buffer they are read into */
-struct STRINGTABLE { s32 count; void *entries; s32 bufferSize; char *buffer; };
 
 extern STRINGTABLE B_002FDAB0;
 extern char B_002FDD08[];
@@ -140,7 +139,7 @@ void StaticInitMpeg(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
 #ifdef VERSION_EU
         B_002FDAB0.count = MOVIE_STRING_COUNT;
-        B_002FDAB0.entries = D_002C75C8;
+        B_002FDAB0.entries = (STRINGENTRY *)D_002C75C8;
         B_002FDAB0.bufferSize = MOVIE_STRING_BYTES;
         B_002FDAB0.buffer = B_002FDD08;
 #endif

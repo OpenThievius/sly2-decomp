@@ -31,7 +31,7 @@ struct TNFN {
     /* 0x80 */ f32 gSpring;        /* UpdateCptn: the spring of the radius */
     /* 0x84 */ f32 gDamp;          /* UpdateCptn: its damping */
     /* 0x88 */ struct LM lmTilt;   /* UpdateCptn: the tilt's range; UpdateStepXfWorld sets both ends when they are -FLT_MAX and FLT_MAX */
-};
+} __attribute__((aligned(16)));
 
 #if defined(__mips__)
 typedef char check_TNFN_size[(sizeof(struct TNFN) == 0x90) ? 1 : -1];

@@ -4,7 +4,6 @@
 #include "vu0inline.h"
 #include "stackframe.h"
 struct GEOM;
-struct CSTACKFRAME { u8 unknown_0x0[0x10]; };
 extern "C" {
 extern float g_2be750;
 extern float g_2be754;

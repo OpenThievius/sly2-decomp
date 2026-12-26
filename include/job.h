@@ -118,7 +118,7 @@ struct JOB {
     /* 0xBC */ void *field_0xBC;   /* UpdateJob: label bank of the case-3 label */
     /* 0xC0 */ void *field_0xC0;   /* AdvanceAfterJobEnd: task sent state 4; UpdateJob tests it against 0 */
     /* 0xC4 */ s32 field_0xC4;     /* UpdateJob: end-sequence state, switch on 1, 2, 3 */
-    u8 unknown_0xC8[0x4];
+    /* 0xC8 */ f32 tEndState;       /* SetJobEndSequence: the clock when the end-sequence state changed */
     /* 0xCC */ struct LO *field_0xCC; /* AdvanceAfterJobEnd: warp it starts; UpdateJob tests it against 0 */
     /* 0xD0 */ s32 pathStart[2];        /* the 8-byte save paths, as TASK's: PostJobLoad reads count through it, SaveJobVariables stores it */
     /* 0xD8 */ s32 pathComplete[2];     /* SaveJobVariables stores FEndTaskComplete's result */

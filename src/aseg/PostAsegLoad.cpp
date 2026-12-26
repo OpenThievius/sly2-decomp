@@ -2,13 +2,12 @@
 #include "asega.h"
 #include "pmfarg.h"
 #include "sw.h"
-#include "pmf8.h"
 
 extern "C" {
 void PostLoLoad();
 void QueueSwCallback(SW *, ASEG *, PMFARG, int);
 extern SW B_003DD490;
-extern const PMF8 D_002A46C8;
+extern const PMFCONSTANT D_002A46C8;
 void PostAsegLoad(ASEG *paseg)
 {
     PostLoLoad();

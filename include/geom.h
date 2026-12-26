@@ -16,7 +16,8 @@ struct GEOMEDGE;
 struct GEOMSURF {
     /* 0x00 */ QW normal;
     /* 0x10 */ struct GEOMEDGE *apedgeFirst[2];
-    u8 unknown_0x18[0x8];
+    /* 0x18 */ u32 grf; /* marks set while a search walks the faces: bevy_physics_point_118d08 (0x4000), func_001D3450 (0x400, 0x800) */
+    /* 0x1C */ s32 ipos; /* one of its vertices: CloneGeom and TransformGeom put the moved plane through it */
 #ifdef __cplusplus
     VEC Plane() const { return normal; } /* the plane: the normal, its distance in w (MarkSoContactsBspBsp) */
 #endif

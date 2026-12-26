@@ -15,6 +15,7 @@
 #include "grfentry.h"
 #include "dcb.h"
 #include "rogwindow.h"
+#include "savevars.h"
 
 struct BLOCK;
 struct TIMEDCALL;
@@ -124,13 +125,6 @@ struct HUDBLOT {
     /* 0x8 */ s32 fresh;      /* UpdateSwHudBlots: set while the blot is not drawn, then the next drawn frame jumps its value */
 };
 
-/* The save variables, 0xE4 bytes at 0x3A18 of the world: a record count, the records, then the symbol table (SymtabOfSave) up to the world's next field. */
-struct SWSAVEVARS {
-    /* 0x00 */ s32 crec;
-    /* 0x04 */ struct SAVEVARREC *arec;
-    u8 symtab[0xDC];
-};
-
 struct SW : BASIC {
     /* 0x10 */ DL field_0x10; /* Sw_Construct: InitDl ibDle 0x24 */
     /* 0x1C */ LO *ploEnd; /* func_001A5448 hands out 0x10 and 0x1C as an object's two lists (an LO's are at 0x64 and 0x70, dlChild and ploChildEnd): the
@@ -163,7 +157,7 @@ struct SW : BASIC {
     /* 0x39F8 */ s32 ibSleTimedcall;               /* the SL's link offset, 0x10 (Sw_Construct-proven) */
     /* 0x39FC */ SLOTHEAP slotheapTimedcall; /* their slot heap, func_00133130 */
     /* 0x3A14 */ s32 fRootFrame; /* InitSwRootFrame sets 1, ClearSwRootFrameFlag clears it */
-    /* 0x3A18 */ SWSAVEVARS savevars; /* the save variables: record count, records, symbol table. Read through B_003E0EA8 by CcluesFound,
+    /* 0x3A18 */ struct SAVEVARS savevars; /* the save variables: record count, records, symbol table. Read through B_003E0EA8 by CcluesFound,
                                       PpathClueFlag, PpathVaultFlag, PostJobLoad, RefGetSaveValue, SnapshotSaveData and others */
     /* 0x3AFC */ s32 ctask; /* objects of class 0x85: func_00161660, func_001620B0, func_00162250, func_00165C98 */
     /* 0x3B00 */ DL dlTask; /* the active tasks: ApplyTaskState (AppendDlEntry, RemoveDlEntry), bevy_camera_follow_activity walks it (B_003E0F90);
@@ -379,7 +373,6 @@ SLY2_OFFSET_CHECK(SW, field_0x4028, 0x4028);
 SLY2_OFFSET_CHECK(SW, field_0x402C, 0x402C);
 SLY2_SIZE_CHECK(SLOTHEAP, 0x18);
 SLY2_SIZE_CHECK(LOADREQ, 0x4C);
-SLY2_SIZE_CHECK(SWSAVEVARS, 0xE4);
 SLY2_SIZE_CHECK(LEVELID, 0x40);
 SLY2_OFFSET_CHECK(SW, level, 0x3C40);
 SLY2_SIZE_CHECK(GRFENTRY, 0x8);

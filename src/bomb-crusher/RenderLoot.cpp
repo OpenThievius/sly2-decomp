@@ -4,8 +4,6 @@
 #include "loot.h"
 #include "rows3.h"
 #include "lm.h"
-// local view: the blend duration sits inside LOOT's unknown span, read here only
-struct LOOTBLENDVIEW { u8 unknown_0x0[0x180]; float dtBlend; };
 /* RenderLoot's stack frame: the scale vector, the matrix it hands to func_001A5EE8 and the one LoadMatrixFromPosRotScale builds */
 struct LOOTRENDERFRAME {
     QW scale;
@@ -34,7 +32,7 @@ extern "C" void RenderLoot(LOOT *ploot)
     LOOTRENDERFRAME frame;
     switch (ploot->state) {
     case 4: {
-        float dtBlend = ((LOOTBLENDVIEW *)ploot)->dtBlend;
+        float dtBlend = ploot->dtBlend;
         float elapsed = g_2dded0.t - ploot->tState;
         if (dtBlend <= elapsed) {
             frame.scale = ploot->vHeld;

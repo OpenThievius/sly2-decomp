@@ -3,10 +3,9 @@
 #include "alloc.h"
 #include "sw.h"
 #include "ps2inline.h"
-#include "cg.h"
+#include "pathzone.h"
 struct CGVDEF { VECTOR pos; int ccgv; int aicgv[3]; };
 struct CGFDEF { int aicgv[3]; };
-struct PATHZONE { u8 unknown_0x0[0xE0]; CG cg; u8 unknown_0xF8[0x114 - 0xF8]; int ipathzone; };
 extern CGVDEF D_002C0C10[];
 extern CGFDEF D_002C0C90[];
 extern SW B_003DD490;
@@ -64,5 +63,5 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
     pcge->xNormal = g;
     pcge->yNormal = -g;
     HookupCg(&ppathzone->cg);
-    ppathzone->ipathzone = ++B_003DD490.stamp;
+    ppathzone->stamp = ++B_003DD490.stamp;
 }

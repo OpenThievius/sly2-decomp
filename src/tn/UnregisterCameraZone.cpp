@@ -2,12 +2,11 @@
 #include "tn.h"
 #include "pmfarg.h"
 #include "sw.h"
-#include "pmf8.h"
 extern "C" {
 void CancelSwCallbacks(SW *, u32, TN *, PMFARG, s32);
 void RemoveLoHierarchy(LO *);
 extern SW B_003DD490;
-extern const PMF8 D_002A96E8;
+extern const PMFCONSTANT D_002A96E8;
 
 // Takes the tunnel out of the world and cancels its queued callback.
 void UnregisterCameraZone(TN *tn) {

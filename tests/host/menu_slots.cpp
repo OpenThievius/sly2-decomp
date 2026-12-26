@@ -99,7 +99,7 @@ static void check(const char *label, MENU *m, int oid, const char *update, const
     SLOT(6, "func_00113A10", m->Slot6());
     SLOT(7, update, m->Slot7());
     SLOT(8, "func_001D9878", m->Slot8());
-    SLOT(9, "func_001D98A8", m->Slot9());
+    SLOT(9, "func_001D98A8", m->SetFocus(0, 0));
     SLOT(10, "CGc_PushScreen", m->Slot10());
     SLOT(11, "CGc_PopScreen", m->Slot11());
     SLOT(12, postload, m->Slot12());

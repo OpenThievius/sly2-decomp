@@ -9,8 +9,9 @@
 #include "smp.h"
 #include "vectorquad.h"
 #include "attach.h"
-struct SMOOTHED { char pad[0x10]; float g; };
-struct CAMHOLD { char pad[0x114]; SMOOTHED *psm; };
+#include "tn.h"
+/* the first curve of a camera step (TNFN, tnfn.h, whose CLQ clashes with the one clq.h gives jt.h) */
+struct TNFNOFFSET { u8 unknown_0x0[0x10]; /* 0x10 */ f32 g0; };
 extern SMP D_002BF348;
 extern "C" float RadYawSo(JT *);
 extern "C" int FIsBasicDerivedFrom(void *, int);
@@ -35,7 +36,7 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
     if (pattach->kind != 0)
         return;
     pcpdefi->radHome = RadYawSo(pattach->pjt);
-    if (*(void **)((char *)pattach->pjt + 0x1024) != (CAMHOLD *)pattach->ptn)
+    if (pattach->pjt->ptn != pattach->ptn)
         return;
     pcpdefi->sAdjust = 0;
     int dir = pattach->field_0x2C;
@@ -109,7 +110,7 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
         } else {
             gTarget = 0.0f;
         }
-        ((CAMHOLD *)pattach->ptn)->psm->g = GSmooth(((CAMHOLD *)pattach->ptn)->psm->g, gTarget, g_2dded0.dt, &D_002BF348, 0);
+        ((TNFNOFFSET *)pattach->ptn->pstep)->g0 = GSmooth(((TNFNOFFSET *)pattach->ptn->pstep)->g0, gTarget, g_2dded0.dt, &D_002BF348, 0);
     }
     switch (pattach->kind) {
     case 0:

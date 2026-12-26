@@ -1,13 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "murray.h"
 #include "sw.h"
-/* The payload of messages 9 and 10 (an animation event): the handle that raised it, the previous and the new animation event id;
-   as MSG9_188F20 of HandleSlyMessage. */
-struct MSGANIM {
-    void *psrc;
-    s32 idPrevious;
-    s32 id;
-};
+#include "asegmsg.h"
 extern "C" {
 void CarryThrow_Launch(void *);
 void HandleJtMessage(JT *, s32, void *);
@@ -21,13 +15,13 @@ void func_001B7AE8(MURRAY *);
 extern SW B_003DD490;
 extern f32 RO_002C0990[];
 extern f32 RO_002C099C;
-void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, MSGANIM *pmsg) {
+void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, ASEGMSG *pmsg) {
     f32 timeLeft;
     HandleJtMessage(pmurray, msgid, pmsg);
     switch (msgid) {
     case 9:
-        if ((pmsg->psrc == pmurray->field_0x1030) || (pmsg->psrc == pmurray->field_0x190C)) {
-            switch (pmsg->id) {
+        if ((pmsg->pasega == pmurray->field_0x1030) || (pmsg->pasega == pmurray->field_0x190C)) {
+            switch (pmsg->event) {
             case 0x1A4:
                 func_001B6DA8(pmurray, 1);
                 break;
@@ -76,9 +70,9 @@ void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, MSGANIM *pmsg) {
         }
         break;
     case 10:
-        if ((pmsg->psrc == pmurray->field_0x1034) && (pmurray->state == 6)) {
-            if (pmsg->id != pmsg->idPrevious) {
-                switch (pmsg->id) {
+        if ((pmsg->pasega == pmurray->field_0x1034) && (pmurray->state == 6)) {
+            if (pmsg->event != pmsg->eventPrevious) {
+                switch (pmsg->event) {
                 case 0x1D0:
                 case 0x1CA:
                     SetMurrayState(pmurray, 0);

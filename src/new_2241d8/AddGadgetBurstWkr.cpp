@@ -7,11 +7,11 @@
 #include "lsg.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "geom.h"
+#include "lm.h"
 
-struct LINEHIT { u8 unknown_0x0[0x4]; LO *plo; };
-struct GRANGE { f32 gMin, gMax; };
 extern "C" {
-LINEHIT *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, SO **, LSG *);
+GEOM *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, SO **, LSG *);
 LO *PaloFindWkrAbsorber(LO *, int);
 QW VelocityXfAtPos(XF *, int, QW);
 QW DvFromImpulse(SO *, QW);
@@ -19,7 +19,7 @@ QW DwFromImpulseAtPos(SO *, QW, QW);
 extern f32 D_002C4320[4];
 extern f32 D_002C4330;
 extern f32 D_002C4334;
-extern GRANGE g_2bbb60;
+extern LM g_2bbb60;
 }
 
 static inline float EvaluateQuadratic(const float *coefficients, float x)
@@ -39,12 +39,12 @@ static inline float Limit(float g, float gMin, float gMax)
 void AddGadgetBurstWkr(SO *psoSource, int grftak, int damage, QW posStart, QW posEnd, int cpso, SO **apso, int cwkrMax, int *pcwkr, WKR *awkr)
 {
     LSG lsg;
-    LINEHIT *phit = PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posStart, posEnd, cpso, apso, &lsg);
-    if (!phit)
+    GEOM *pgeomHit = PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posStart, posEnd, cpso, apso, &lsg);
+    if (!pgeomHit)
         return;
     QW dpos = VectorSub(posEnd, posStart);
     QW normal = ScaleByReciprocalX(dpos, SqrtX(SquaredLength(dpos)));
-    SO *pso = (SO *)PaloFindWkrAbsorber(phit->plo, grftak);
+    SO *pso = (SO *)PaloFindWkrAbsorber(pgeomHit->pso, grftak);
     if (!pso)
         return;
     SO *psoRoot = pso->poxa->owner;

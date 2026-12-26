@@ -8,12 +8,7 @@
 extern SW B_003DD490;
 #endif
 struct COUNTERS { u8 unknown_0x0[0xC]; int limit; };
-#ifdef __mips__
-struct STREAM { char bytes[0x70]; };
-#else
-#include "bislayout.h" /* host: the stream is the real class (vptr first, pointer-wide fields), never a flat retail-size view */
-typedef BufferedFileStream STREAM;
-#endif
+#include "filestream.h"
 extern "C" {
 void BufferedFileStream_Destructor(STREAM *, int);
 void *BufferedStream_ConstructFromBuffer(STREAM *, int, void *, int);

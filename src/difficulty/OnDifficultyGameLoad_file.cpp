@@ -76,7 +76,7 @@ extern SUCKER *B_003E0F9C;
 struct SAVEPATH;
 extern "C" {
 SAVEPATH *PsavepathNew(const char *first, ...);
-CRef RefGetSaveValue(SWSAVEVARS *, SAVEPATH *, SAVEDATA *);
+CRef RefGetSaveValue(SAVEVARS *, SAVEPATH *, SAVEDATA *);
 extern const char D_002A5060[];
 extern const char D_002A5070[];
 extern const char D_002A5080[];
@@ -86,7 +86,7 @@ void AddSuck(DIFFICULTY *, f32);
 }
 
 #ifdef __mips__
-extern "C" SWSAVEVARS B_003E0EA8;
+extern "C" SAVEVARS B_003E0EA8;
 #else
 #define B_003E0EA8 (B_003DD490.savevars)
 #endif

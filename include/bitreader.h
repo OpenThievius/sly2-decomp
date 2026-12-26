@@ -23,4 +23,16 @@ typedef struct PackHeader {
     /* 0x0C */ s32 hasSystemHeader;
     u8 unknown_0x10[0x8];
 } PackHeader;
+
+/* What a packet header says (func_0024D5E8 reads one) */
+typedef struct PacketHeader {
+    /* 0x00 */ u64 streamId;  /* the stream id in the high word, a private stream's sub-id in the low word */
+    /* 0x08 */ s32 length;
+    /* 0x0C */ s32 scrambling;
+    /* 0x10 */ s64 pts;
+    /* 0x18 */ s64 dts;
+    /* 0x20 */ s32 payloadPosition;
+    /* 0x24 */ s32 payloadLength;
+    /* 0x28 */ s32 headerPosition;
+} PacketHeader;
 #endif

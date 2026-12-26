@@ -3,13 +3,16 @@
    sceGsPutDrawEnv read: the two display environments, then two draw packets (a GIF tag and the draw environment's registers: sceGsPutDrawEnv
    takes the packet, sceGsSetHalfOffset the registers behind its tag). Retail's names for the parts are addresses: B_002DEBD0 is tag0 (0x50),
    B_002DEBE0 env0 (0x60), B_002DECC0 env0.tagNext (0x140), g_2decd0 env0 + 1 (0x150). The record and its parts are named after what
-   sceGsSetDefDBuff and the draw-environment functions do; the fields are the GS's public register map. C++ only. */
+   sceGsSetDefDBuff and the draw-environment functions do; the fields are the GS's public register map. C++ only,
+   but for GsCrtState. */
 #ifndef SLY2_GSENV_H
 #define SLY2_GSENV_H
 #include "types.h"
 
 /* State returned by sceGsGetGParam. */
 struct GsCrtState { s16 interlace; s16 mode; s16 ffmode; s16 revision; s32 handlerId; s32 handlerCookie; };
+
+#ifdef __cplusplus
 
 struct GsPmode { u32 en1 : 1; u32 rest : 31; u32 hi : 32; };
 
@@ -64,5 +67,6 @@ struct DBUFF {
 typedef char check_DISPENV_size[(sizeof(DISPENV) == 0x28) ? 1 : -1];
 typedef char check_DRAWENV_size[(sizeof(DRAWENV) == 0xF0) ? 1 : -1];
 typedef char check_DBUFF_size[(sizeof(DBUFF) == 0x230) ? 1 : -1];
+#endif
 #endif
 #endif

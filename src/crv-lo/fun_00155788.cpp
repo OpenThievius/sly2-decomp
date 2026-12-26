@@ -2,13 +2,6 @@
 #include "sly2.h"
 #include "clock.h"
 #include "goalpost.h"
-/* class 0xB5, the goal GoalPostRun pushes in state 0: it runs to the post and watches the target */
-struct GOALPOSTGO : GOAL {
-    u8 unknown_0x30[0x8];
-    /* 0x38 */ POSTPAIR *ppost;
-    u8 unknown_0x3C[0x10];
-    /* 0x4C */ LO *ptarget;
-};
 extern "C" {
 void Goal_Pop(GOAL **);
 GOAL *func_00205438(STEPGUARD *, int);
@@ -26,10 +19,10 @@ extern "C" void func_00155788(GOALPOSTRUN *pgoal, int state)
     pgoal->tState = g_2dded0.t;
     switch (state) {
     case 0: {
-        GOALPOSTGO *ppostgo = (GOALPOSTGO *)func_00205438((STEPGUARD *)pgoal->pstep, 0xB5);
-        ppostgo->ppost = pgoal->ppost;
-        ppostgo->ptarget = pgoal->ptarget;
-        ppostgo->Activate();
+        GOALPOSTWATCH *pwatch = (GOALPOSTWATCH *)func_00205438((STEPGUARD *)pgoal->pstep, 0xB5);
+        pwatch->ppost = pgoal->ppost;
+        pwatch->ploTarget = pgoal->ptarget;
+        pwatch->Activate();
         ((STEPGUARDPOSTS *)pgoal->pstep)->tickPick = ((STEPGUARD *)pgoal->pstep)->field_0x33C;
         break; }
     case 1: {

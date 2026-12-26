@@ -1,14 +1,12 @@
+#include "sifremote.h"
+
 extern "C" {
-struct SifClient {
-    char field_0x0[0x24];
-    int field_0x24;
-};
-extern struct SifClient B_0044C240;
+extern struct SifRpcClient B_0044C240;
 extern char B_0044C040[];
 extern char B_0044C268[];
 extern int D_002C4A98;
-int sceSifBindRpc(struct SifClient *client, unsigned int rpcNumber, unsigned int mode);
-int sceSifCallRpc(struct SifClient *client, int rpcNumber, int mode, void *sendBuffer, int sendSize,
+int sceSifBindRpc(struct SifRpcClient *client, unsigned int rpcNumber, unsigned int mode);
+int sceSifCallRpc(struct SifRpcClient *client, int rpcNumber, int mode, void *sendBuffer, int sendSize,
                   void *receiveBuffer, int receiveSize, void *endFunction, void *endParameter);
 void *memcpy(void *destination, const void *source, unsigned int count);
 

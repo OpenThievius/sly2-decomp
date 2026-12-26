@@ -12,11 +12,6 @@
 struct DIFFICULTY;
 struct AMB;
 
-/* the position in the object's own space where its prize appears: read here only, at 0x240 inside SLOTSO */
-struct SLOTSOPRIZEVIEW {
-    u8 unknown_0x0[0x240];
-    /* 0x240 */ QW posPrize;
-};
 
 extern SW B_003DD490;
 extern DIFFICULTY B_002DE578;
@@ -128,7 +123,7 @@ extern "C" void SetSlotSoState(SLOTSO *pso, int state)
         AMB *pamb = NewEmitter(0x14);
         SetEmitterUnpositioned(pamb, 0);
         SetAmbPos(pamb, PosLoWorld(pso));
-        OnDifficultyBreak(&B_002DE578, ConvertAloPos(pso, 0, ((SLOTSOPRIZEVIEW *)pso)->posPrize), pso->field_0x230, -100, pso);
+        OnDifficultyBreak(&B_002DE578, ConvertAloPos(pso, 0, pso->posPrize), pso->field_0x230, -100, pso);
         pso->Remove();
         break;
     }

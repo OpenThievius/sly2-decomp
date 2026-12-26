@@ -1,23 +1,15 @@
-#include "types.h"
-struct PATH { u8 unknown_0x0[0x58]; char *anode; };
-#include "goal.h"
-struct GOAL_14AD70 : GOAL {
-    u8 unknown_0x30[0x8];
-    PATH *path;
-    int inodeCur;
-    int inodeTarget;
-};
-extern "C" void func_0014AE38(GOAL_14AD70 *, int);
-void func_0014AD70(GOAL_14AD70 *goal)
+#include "goalpatrol.h"
+extern "C" void func_0014AE38(GOALPATROL *, int);
+void func_0014AD70(GOALPATROL *goal)
 {
     int inodeCur = goal->inodeCur;
     int kind;
     if (inodeCur < goal->inodeTarget) {
         int inodeNew = inodeCur + 1;
         goal->inodeCur = inodeNew;
-        kind = *(int *)(goal->path->anode + inodeNew * 12);
+        kind = goal->ppath->anode[inodeNew].kind;
     } else {
-        kind = *(int *)(goal->path->anode + inodeCur * 12);
+        kind = goal->ppath->anode[inodeCur].kind;
         goal->inodeCur = inodeCur - 1;
     }
     switch (kind) {

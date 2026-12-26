@@ -8,10 +8,6 @@
 #include "carry.h"
 #include "matrix3q.h"
 
-/* local view of the carry object past what carry.h declares (g++ 2.95 starts a derived class's fields at 0x188, after CARRY's 0x184):
-   the grip Murray holds it by, a transform and an offset in it */
-struct CARRYGRIP : CARRY { XFM *pxfm; };
-
 extern "C" {
 MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX4 *pmat);
 MATRIX4 ConvertXfMatrix4(XF *pxfFrom, XF *pxfTo, const MATRIX4 *pmat);
@@ -37,13 +33,13 @@ static inline int FSameXf(XF *pxf, XF *pxfOther)
 // from the grip up to pxfRef when there is a grip, else straight into the object's own parents.
 extern "C" void func_001B72B0(MURRAY *const pmurray, XF *pxfRef, const MATRIX4 *pmat, QW *peul, QW *ppos)
 {
-    if (!((CARRYGRIP *)pmurray->ploCarried)->pxfm) {
+    if (!((CARRY *)pmurray->ploCarried)->pxfm) {
         MATRIX3Q mat;
-        mat = ConvertXfMat(pxfRef, ((CARRYGRIP *)pmurray->ploCarried)->pso->pxfAngular->pxfParent, pmat);
+        mat = ConvertXfMat(pxfRef, ((CARRY *)pmurray->ploCarried)->pso->pxfAngular->pxfParent, pmat);
         *peul = DecomposeRotateMatrixEuler(mat);
-        *ppos = ConvertXfPos(pxfRef, ((CARRYGRIP *)pmurray->ploCarried)->pso->pxfLinear->pxfParent, pmat->row[3]);
+        *ppos = ConvertXfPos(pxfRef, ((CARRY *)pmurray->ploCarried)->pso->pxfLinear->pxfParent, pmat->row[3]);
     } else {
-        SO *pso = ((CARRYGRIP *)pmurray->ploCarried)->pso;
+        SO *pso = ((CARRY *)pmurray->ploCarried)->pso;
         XF *apxf[16];
         VECTOR eul;
         VECTOR pos;
@@ -51,7 +47,7 @@ extern "C" void func_001B72B0(MURRAY *const pmurray, XF *pxfRef, const MATRIX4 *
         int cpxf = 0;
         int ipxfLinear = -1;
         int ipxfAngular = -1;
-        for (XF *pxf = ((CARRYGRIP *)pmurray->ploCarried)->pxfm->pxf; !FSameXf(pxf, pxfRef); pxf = pxf->pxfParent) {
+        for (XF *pxf = ((CARRY *)pmurray->ploCarried)->pxfm->pxf; !FSameXf(pxf, pxfRef); pxf = pxf->pxfParent) {
             apxf[cpxf] = pxf;
             if (FSameXf(pxf, pso->pxfLinear))
                 ipxfLinear = cpxf;
@@ -59,9 +55,9 @@ extern "C" void func_001B72B0(MURRAY *const pmurray, XF *pxfRef, const MATRIX4 *
                 ipxfAngular = cpxf;
             cpxf++;
         }
-        MATRIX4 matGrip = ConvertXfMatrix4(((CARRYGRIP *)pmurray->ploCarried)->pxfm->pxf, pso->pxfAngular, &RO_002A2D30);
+        MATRIX4 matGrip = ConvertXfMatrix4(((CARRY *)pmurray->ploCarried)->pxfm->pxf, pso->pxfAngular, &RO_002A2D30);
         MATRIX4 matParent = ConvertXfMatrix4(pso->pxfAngular->pxfParent, pxfRef, &RO_002A2D30);
-        matGrip = matGrip * ((CARRYGRIP *)pmurray->ploCarried)->pxfm->matLocal;
+        matGrip = matGrip * ((CARRY *)pmurray->ploCarried)->pxfm->matLocal;
         *(QW *)&eul = DecomposeRotateMatrixEuler((const MATRIX3Q &)InvertMatrix4Affine(matGrip * matInv * matParent));
         MATRIX4 matStep;
         {
@@ -96,7 +92,7 @@ extern "C" void func_001B72B0(MURRAY *const pmurray, XF *pxfRef, const MATRIX4 *
                 matBelow = matBelow * apxf[ipxf]->mat;
             }
         }
-        matBelow = matBelow * ((CARRYGRIP *)pmurray->ploCarried)->pxfm->matLocal;
+        matBelow = matBelow * ((CARRY *)pmurray->ploCarried)->pxfm->matLocal;
         *(QW *)&pos = InvertMatrix4Affine(matBelow * matInv * matAbove).row[3];
         if (peul)
             *peul = *(QW *)&eul;

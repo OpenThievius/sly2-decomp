@@ -5,20 +5,6 @@
 #include "ps2inline.h"
 #include "bitreader.h"
 
-
-/* the packet header (func_0024D5E8) */
-
-typedef struct PacketHeader {
-    u64 streamId;         /* 0x00 */
-    s32 length;           /* 0x08 */
-    s32 scrambling;       /* 0x0C */
-    s64 pts;              /* 0x10 */
-    s64 dts;              /* 0x18 */
-    s32 payloadPosition;  /* 0x20 */
-    s32 payloadLength;    /* 0x24 */
-    s32 headerPosition;   /* 0x28 */
-} PacketHeader;
-
 typedef struct StreamHeaders {
     PackHeader pack;
     PacketHeader packet;

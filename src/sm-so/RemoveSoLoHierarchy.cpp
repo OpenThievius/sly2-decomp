@@ -4,14 +4,13 @@
 #include "so.h"
 #include "phys.h"
 #include "sw.h"
-#include "pmf8.h"
 extern "C" {
 void RemoveLoHierarchy(SO *);
 void RemoveSoGeomsFromOxa(SO *);
 void CancelSwCallbacks(SW *, unsigned, SO *, PMFARG, int);
 void func_001F37C8(SO *, int);
 extern SW B_003DD490;
-extern const PMF8 D_002A8270;
+extern const PMFCONSTANT D_002A8270;
 }
 
 extern "C" void RemoveSoLoHierarchy(SO *pso)

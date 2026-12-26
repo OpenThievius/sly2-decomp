@@ -2,7 +2,7 @@
 struct Bis;
 #include "alloc.h"
 #include "emitter.h"
-struct B4 { char b[4]; };
+#include "rgba.h"
 extern "C" {
 unsigned ReadBufferedU16(Bis *);
 unsigned ReadBufferedU8(Bis *);
@@ -14,7 +14,7 @@ void LoadEmitblipColorsFromBrx(EMITTER *emitter, Bis *bis)
     int count = ReadBufferedU16(bis);
     if (count) {
         EMITPARAMS *blip = &emitter->pemitb->params;
-        union { ALLOCREQ req; unsigned rgba; B4 raw; } u;
+        union { ALLOCREQ req; unsigned rgba; RGBA raw; } u;
         u.req.cb = count * 4 + 4;
         u.req.cbAlign = 0x10;
         int *table = (int *)PvAllocSwImpl__Fi(&u.req);
@@ -26,7 +26,7 @@ void LoadEmitblipColorsFromBrx(EMITTER *emitter, Bis *bis)
         for (int index = 0; index < count; index++) {
             u.rgba = ReadBufferedU32(bis);
             FilterColorRgba8_1ed278(&u.rgba);
-            if (index < *table) ((B4 *)(table + 1))[index] = u.raw;
+            if (index < *table) ((RGBA *)(table + 1))[index] = u.raw;
         }
     }
 }

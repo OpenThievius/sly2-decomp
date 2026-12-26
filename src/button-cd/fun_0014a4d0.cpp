@@ -106,7 +106,7 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
                     VectorHolder posTarget;
                     posTarget.m_q = PosLoWorld(pstg);
                     float sRadius = g_2bd478;
-                    OXA *poxa = ((SO *)pstg)->poxa;
+                    OXA *poxa = pstg->poxa;
                     if (poxa != 0) {
                         posTarget.m_q = poxa->posCenter;
                         sRadius = poxa->sRadius;

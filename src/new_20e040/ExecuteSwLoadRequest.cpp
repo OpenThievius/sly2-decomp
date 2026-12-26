@@ -14,12 +14,7 @@
 struct ACT;
 struct BOOTQ;
 struct SCREENWIPE;
-#ifdef __mips__
-struct STREAM { u8 unknown_0x0[0x70]; };
-#else
-#include "bislayout.h" /* host: the stream is the real class (vptr first, pointer-wide fields), never a flat retail-size view */
-typedef BufferedFileStream STREAM;
-#endif
+#include "filestream.h"
 extern "C" {
 void DrainRenderFrames(int);
 void SetFrameBufferMode(int);

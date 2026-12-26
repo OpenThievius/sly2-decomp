@@ -203,7 +203,14 @@ GOAL_CLASS(GOALNOTICE, GOAL, GOALNOTICE_FIELDS)
     /* 0xA0 */ s32 fSnap;           /* GoalFollowCrv_Steer: start posGoal on the curve instead of easing it there; GoalFollowCrv_Init sets 1 */ \
     u8 unknown_0xA4[0xC]; \
     /* 0xB0 */ QW posEnd;           /* GoalFollowCrv_SetCrv: GetPathPosFromS writes the end's position */
+#ifdef __cplusplus
+struct GOALFOLLOWCRV : GOAL {
+    virtual void SetState(int state); /* 15: GoalFollowCrv_SetState, GoalFollowCrvAnim_SetState */
+    GOALFOLLOWCRV_FIELDS
+};
+#else
 GOAL_CLASS(GOALFOLLOWCRV, GOAL, GOALFOLLOWCRV_FIELDS)
+#endif
 #ifndef __cplusplus
 #define GOALFOLLOWCRV_C GOAL_FIELDS GOALFOLLOWCRV_FIELDS
 #endif

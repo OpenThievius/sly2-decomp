@@ -1,8 +1,8 @@
 #include "cref.h"
+#include "crefhelpers.h"
 #include "timedcall.h"
 struct CFrame;
 #define SCRIPT_FORM_ELSE 0xB /* the head of a clause that always matches */
-struct NilRef : CRef { NilRef() { m_tagk = TAGK_Nil; } };
 extern "C" CRef RefEval(CPair *, CFrame *);
 extern "C" CRef TestScriptValuesIdentical(int count, CRef *arguments, CFrame *frame);
 

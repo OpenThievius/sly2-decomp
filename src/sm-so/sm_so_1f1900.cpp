@@ -7,8 +7,6 @@
 #include "prizespewer.h"
 #include "job.h"
 
-/* the object the guard's prig points at is a PrizeSpewer (prizespewer.h): SetPrizeSpewerObject sets its 0x158 (ploPrize), func_001F17F8 reads its 0x16C (psma) */
-struct RIGOBJ : PrizeSpewer {};
 
 extern "C" u64 GrfsgsFromSgs(int);
 

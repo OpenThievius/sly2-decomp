@@ -40,7 +40,7 @@ void PostLoMessage(LO *, int, void *);
 #define HOST_MENU_SHARED_SLOTS                                                                                           \
     HOST_BASIC_SLOTS                                                                                                     \
     virtual void Slot8() { func_001D9878(); }                                                                            \
-    virtual void Slot9() { func_001D98A8(); }                                                                            \
+    virtual void SetFocus(int, MENU *) { func_001D98A8(); }                                                  \
     virtual void Slot10() { CGc_PushScreen(this); }                                                                      \
     virtual void Slot11() { CGc_PopScreen(this); }
 

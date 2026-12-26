@@ -1,20 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* source:sly1-decomp soft_float_single.c (src/lib, AGPL-3.0, same maintainers), a draft that scores 0 */
 #include "types.h"
+#include "softfloat.h"
 
-/* A single taken apart: its kind (0 signalling NaN, 1 quiet NaN, 2 zero, 3 finite, 4 infinity), sign, unbiased exponent and fraction. */
-typedef struct Packed {
-    u32 kind;
-    s32 sign;
-    s32 exp;
-    u32 mant;
-} Packed;
 
 #define IS_NAN(p) ((p)->kind < 2)
 #define IS_ZERO(p) (((p)->kind ^ 2) == 0)
 #define IS_INF(p) (((p)->kind ^ 4) == 0)
 
-f32 func_0023DFF8(Packed* p)
+f32 func_0023DFF8(UNPACKEDFLOAT* p)
 {
     union {
         f32 f;
@@ -24,7 +18,7 @@ f32 func_0023DFF8(Packed* p)
             u32 sign : 1;
         } b;
     } bits;
-    u32 mant = p->mant;
+    u32 mant = p->fraction;
     s32 expo = 0;
     u32 sign = p->sign;
 
@@ -37,7 +31,7 @@ f32 func_0023DFF8(Packed* p)
     } else if (IS_ZERO(p)) {
         mant = 0;
     } else if (mant != 0) {
-        s32 e = p->exp;
+        s32 e = p->exponent;
         if (e < -0x7E) {
             s32 sh = -0x7E - e;
             if (sh > 0x19) {

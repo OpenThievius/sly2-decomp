@@ -1,18 +1,20 @@
 #include "sly2.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
-struct Parms { char pad[0x50]; int kind; };
-struct Hitfx { char pad[0x14]; Parms *parms; char pad2[8]; QW pos; char pad3[0x1C]; float tstart; int pad4; int state; };
+#include "hitfx.h"
 extern "C" QW PosLoWorld(void *);
+
+/* HITFX under its own name, so NCompareHitfxForGuard keeps its symbol */
+struct Hitfx : HITFX {};
 
 int NCompareHitfxForGuard(void *guard, Hitfx *a, Hitfx *b)
 {
-    int d = a->parms->kind - b->parms->kind;
+    int d = a->pdef->fSense - b->pdef->fSense;
     if (d != 0) return d;
-    d = b->state - a->state;
+    d = b->level - a->level;
     if (d != 0) return d;
-    float ta = a->tstart;
-    float tb = b->tstart;
+    float ta = a->tStart;
+    float tb = b->tStart;
     if (tb < ta) return -1;
     if (ta < tb) return 1;
     QW guardPosA = PosLoWorld(guard);

@@ -8,15 +8,11 @@
 #include "stackframe.h"
 #include "cg.h"
 
-/* the path graph (include/cg.h) as this function reads it: a vertex with its edges, and a triangle of three vertices */
-struct CGV;
-struct CGT { CGV *apcgv[3]; };
-struct CGE;
 struct CBSP;
 
 extern "C" {
-CGT *PcgtPointInCgSafe(CG *, CGE *, QW, int);
-QW PosClosestOnCgt(CGT *, QW);
+CGF *PcgtPointInCgSafe(CG *, CGE *, QW, int);
+QW PosClosestOnCgt(CGF *, QW);
 void *AllocateBackMemory(ALLOCREQ *);
 extern float D_002C0C04;
 extern QW g_2a2da0;
@@ -51,11 +47,11 @@ extern "C" int CposFindPath__FP2CGP6VECTORT1iT1(CG *pcg, QW posFrom, QW posTo, i
     char frame[16];
     int cpos;
     VU_VECTOR *pposFirst;
-    CGT *pcgtFrom = PcgtPointInCgSafe(pcg, pcg->acge, posFrom, 1);
+    CGF *pcgtFrom = PcgtPointInCgSafe(pcg, pcg->acge, posFrom, 1);
     if (pcgtFrom == 0)
         return 0;
     QW posStart = PosClosestOnCgt(pcgtFrom, posFrom);
-    CGT *pcgtTo = PcgtPointInCgSafe(pcg, pcg->acge, posTo, 1);
+    CGF *pcgtTo = PcgtPointInCgSafe(pcg, pcg->acge, posTo, 1);
     if (pcgtTo == 0)
         return 0;
     QW posEnd = PosClosestOnCgt(pcgtTo, posTo);

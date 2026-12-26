@@ -14,7 +14,7 @@
 #include "types.h"
 #include "lo.h"
 #include "swfind.h"
-#include "stackframe.h"
+#include "cstackframe.h"
 
 extern "C" int FAbsorbSoWkr(BUTTON *, WKR *);
 
@@ -257,8 +257,6 @@ s32 func_00149420(s32 *arg0, s32 *arg1) {
 }
 }
 
-struct CStackFrame { char pad[0x10]; };
-
 extern "C" SW B_003DD490;
 
 extern "C" CLOCK g_2dded0;
@@ -291,10 +289,9 @@ extern "C" void UpdateVolbtn(VOLBTN *pvolbtn)
             return;
         LO *aplo[64];
         LO *aploIn[64];
-        CStackFrame frame;
         int icid = 0;
         int fIn = 0;
-        CStackFrame_Construct(&frame);
+        CStackFrame frame;
         CopyAb(aplo, pvolbtn->aploPush, (int)pvolbtn->cploPush * 4);
         int clo = (int)pvolbtn->cploPush;
         for (; icid < (int)pvolbtn->ccidPush; icid++)
@@ -337,7 +334,6 @@ extern "C" void UpdateVolbtn(VOLBTN *pvolbtn)
         }
     LDone:
         SetVolbtnButtons(pvolbtn, fIn);
-        CStackFrame_Destructor(&frame, 2);
     }
 }
 

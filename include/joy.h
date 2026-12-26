@@ -28,7 +28,8 @@ struct JOY {
     /* 0x30 */ u32 grfbtn;    /* the buttons held: UpdateMurrayActive, UpdateMurrayCarry, FVjoyButtonHeld */
     u8 unknown_0x34[0xC];
     /* 0x40 */ f32 mat[3][4];  /* bevy_player_p14_1c4768: the three rows it turns a vector by (quadwords; not VECTORs, which would align JOY to 16) */
-    u8 unknown_0x70[0x8];
+    /* 0x70 */ f32 field_0x70; /* UpdateVjoy: UpdateVjoyStick's last output for the left stick */
+    /* 0x74 */ f32 field_0x74; /* and for the right one */
     /* 0x78 */ s32 field_0x78; /* SetVjoyMode sets 0xFFFF when the mode becomes 1 */
     /* 0x7C */ s32 field_0x7C; /* VJOY_constructor stores its second argument */
     /* 0x80 */ s32 vjoym;      /* the mode: SetVjoyMode (sets), VJOY_constructor (-1), GetPoVjoyMode; UpdateJt tests 1 on the player's */

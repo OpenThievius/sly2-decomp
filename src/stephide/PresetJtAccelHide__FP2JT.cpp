@@ -3,10 +3,9 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "smp.h"
-struct VT { char pad[0x108]; short delta; short index; QW (*fn)(void *); };
-struct OBJ { char pad[0xC]; VT *vptr; char pad2[0xE8 - 0x10]; char *pextra; };
-struct SOB { char pad[0x1BC]; int fActive; float sLimit; float gGain; };
-struct JT { OBJ *pobj; char pad[4]; int state; char pad2[8]; SOB *pso; char pad3[4]; float u; };
+#include "attach.h"
+#include "attachpole.h"
+#include "phys.h"
 struct Locals { QW up; QW curve; QW scaled; QW scratch; float sMax; float sMin; };
 extern "C" {
 void EvaluateCrvFromU(void *, int, QW *, float);
@@ -15,23 +14,23 @@ void AddSoAcceleration(void *, QW);
 extern SMP D_002BF700;
 extern float g_2dded0[];
 }
-extern "C" void PresetJtAccelHide__FP2JT(JT *pjt)
+extern "C" void PresetJtAccelHide__FP2JT(ATTACH *pattach)
 {
-    if (pjt->state == 3) {
-        SOB *pso = pjt->pso;
-        if (pso->fActive != 0) {
+    if (pattach->kind == 3) {
+        ATTACHPOLE *ppole = (ATTACHPOLE *)pattach->ptarget;
+        if (ppole->fSwing != 0) {
             Locals l;
-            l.up = pjt->pobj->vptr->fn((char *)pjt->pobj + pjt->pobj->vptr->delta);
-            EvaluateCrvFromU(pso, 0, &l.curve, pjt->u);
-            QW dotSide = DotProduct(l.curve, *(QW *)(pjt->pobj->pextra + 0x80));
+            l.up = pattach->pjt->GetVelocityVec();
+            EvaluateCrvFromU(ppole, 0, &l.curve, pattach->u);
+            QW dotSide = DotProduct(l.curve, pattach->pjt->pphys->dvGravity);
             QW dotUp = DotProduct(l.curve, l.up);
             float dotU = LaneX(dotUp);
             float dotS = LaneX(dotSide);
-            GSmooth__FfffP3SMPPf(dotU, pso->sLimit, g_2dded0[1], &D_002BF700, &l.sMax);
-            GSmooth__FfffP3SMPPf(dotU, -pso->sLimit, g_2dded0[1], &D_002BF700, &l.sMin);
+            GSmooth__FfffP3SMPPf(dotU, ppole->speedMax, g_2dded0[1], &D_002BF700, &l.sMax);
+            GSmooth__FfffP3SMPPf(dotU, -ppole->speedMax, g_2dded0[1], &D_002BF700, &l.sMin);
             float sMin = l.sMin;
             float sMax = l.sMax;
-            float target = pso->gGain * dotS;
+            float target = ppole->gGravity * dotS;
             if (target < sMin)
                 target = sMin;
             else if (sMax < target)
@@ -40,7 +39,7 @@ extern "C" void PresetJtAccelHide__FP2JT(JT *pjt)
             l.scratch = VectorFromFloat(delta);
             l.scaled = VectorScaleX(l.curve, l.scratch);
             QW accel = l.scaled;
-            AddSoAcceleration(pjt->pobj, accel);
+            AddSoAcceleration(pattach->pjt, accel);
         }
     }
 }

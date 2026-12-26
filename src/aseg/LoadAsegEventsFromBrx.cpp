@@ -2,7 +2,7 @@
 #include "sly2.h"
 struct Bis;
 #include "alloc.h"
-struct EVT_12F590 { float t; int type; void *pv; void *pv2; };
+#include "asega.h"
 struct EVDATA0_12F590 { int n0; int n1; int n2; int n3; float g4; float g5; float g6; };
 struct EVDATA20_12F590 { int n0; int n1; float g; };
 struct EVDATA17_12F590 { int n0; int n1; int n2; float g; };
@@ -58,18 +58,18 @@ static inline void *PvLoadEvdata20(Bis *pbis)
     data.g = ReadBufferedFloat(pbis);
     return PvAllocSwCopy(sizeof(data), &data);
 }
-extern "C" void LoadAsegEventsFromBrx(void *paseg, Bis *pbis, int fTime, int *pcevt, EVT_12F590 **paevt)
+extern "C" void LoadAsegEventsFromBrx(void *paseg, Bis *pbis, int fTime, int *pcevt, ASEGEVENT **paevt)
 {
     int cevt = ReadBufferedU8(pbis);
     *pcevt = cevt;
-    EVT_12F590 *aevt = (EVT_12F590 *)PvAllocSwClear(cevt * 0x10);
+    ASEGEVENT *aevt = (ASEGEVENT *)PvAllocSwClear(cevt * 0x10);
     *paevt = aevt;
     for (int ievt = 0; ievt < cevt; ievt++) {
-        EVT_12F590 *pevt = &aevt[ievt];
-        pevt->type = ReadBufferedS8(pbis);
+        ASEGEVENT *pevt = &aevt[ievt];
+        pevt->eatyp = ReadBufferedS8(pbis);
         if (fTime)
-            pevt->t = ReadBufferedS16(pbis) * (1.0f / 60.0f);
-        switch (pevt->type) {
+            pevt->tLocal = ReadBufferedS16(pbis) * (1.0f / 60.0f);
+        switch (pevt->eatyp) {
         case 0: {
             EVDATA0_12F590 data;
             data.n0 = ReadBufferedS16(pbis);
@@ -83,24 +83,24 @@ extern "C" void LoadAsegEventsFromBrx(void *paseg, Bis *pbis, int fTime, int *pc
             break;
         }
         case 3:
-            *(float *)&pevt->pv2 = ReadBufferedS16(pbis) * (1.0f / 60.0f);
-            pevt->pv = (void *)ReadBufferedS16(pbis);
+            pevt->g = ReadBufferedS16(pbis) * (1.0f / 60.0f);
+            pevt->id = ReadBufferedS16(pbis);
             break;
         case 5:
             *(float *)&pevt->pv = ReadBufferedS16(pbis) * (1.0f / 60.0f);
-            *(float *)&pevt->pv2 = ReadBufferedFloat(pbis);
+            pevt->g = ReadBufferedFloat(pbis);
             break;
         case 7:
         case 8:
-            pevt->pv = (void *)ReadBufferedS32(pbis);
-            *(float *)&pevt->pv2 = ReadBufferedFloat(pbis);
+            pevt->id = ReadBufferedS32(pbis);
+            pevt->g = ReadBufferedFloat(pbis);
             break;
         case 13:
         case 14:
         case 15:
         case 16:
-            pevt->pv = (void *)ReadBufferedS32(pbis);
-            pevt->pv2 = (void *)ReadBufferedS32(pbis);
+            pevt->id = ReadBufferedS32(pbis);
+            pevt->n = ReadBufferedS32(pbis);
             break;
         case 17:
             pevt->pv = PvAllocSwClear(0x10);
@@ -115,13 +115,13 @@ extern "C" void LoadAsegEventsFromBrx(void *paseg, Bis *pbis, int fTime, int *pc
         case 1:
         case 2:
         case 21:
-            pevt->pv = (void *)ReadBufferedS16(pbis);
+            pevt->id = ReadBufferedS16(pbis);
             break;
         case 4:
         case 11:
         case 12:
         case 22:
-            pevt->pv = (void *)ReadBufferedS32(pbis);
+            pevt->id = ReadBufferedS32(pbis);
             break;
         case 24: {
             char *pb = (char *)PvAllocSw(0x18);

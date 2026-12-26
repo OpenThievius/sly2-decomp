@@ -1,19 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "clock.h"
-#include "sohit.h"
+#include "sohitturner.h"
 #include "matrix3q.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vu0class.h"
-
-/* the SOHIT subclass whose vtable holds this as its update slot; only the fields read here */
-struct SOHITTURNER : SOHIT {
-    /* 0x1C0 */ f32 tTouch;
-    u8 unknown_0x1C4[0xC];
-    /* 0x1D0 */ LO *ploTarget;
-    /* 0x1D4 */ f32 dradTurn;
-};
 
 extern "C" {
 void UpdateSo(SO *);

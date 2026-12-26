@@ -1,9 +1,9 @@
 #include "sly2.h"
+#include "so.h"
+#include "phys.h"
 extern QW g_2a2dd0;
-struct B { u8 unknown_0x0[0x80]; QW v; };
-struct A { u8 unknown_0x0[0xE8]; B* p; };
-QW GetSoDvGravity(A* a)
+QW GetSoDvGravity(SO *pso)
 {
-    if (!a->p) return g_2a2dd0;
-    return a->p->v;
+    if (!pso->pphys) return g_2a2dd0;
+    return pso->pphys->dvGravity;
 }

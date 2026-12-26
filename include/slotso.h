@@ -53,7 +53,8 @@ struct SLOTSO : SO {
     /* 0x228 */ f32 tNext;             /* UpdateSlotSo */
     /* 0x22C */ f32 tFade;             /* UpdateSlotSo */
     /* 0x230 */ s32 field_0x230;      /* func_001B0B78 sets it to -1 */
-    u8 unknown_0x234[0x1C];
+    u8 unknown_0x234[0xC];
+    /* 0x240 */ QW posPrize;           /* SetSlotSoState: where its prize appears, in its own space */
 };
 
 #if defined(__mips__)

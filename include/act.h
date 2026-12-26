@@ -139,6 +139,17 @@ struct ACTADJ {
                                        0x12DA30, sets it and moves the transform's goals by the change */
 };
 
+/* an act that follows another one (kind 7: func_0012DD28 makes it, with xfk 0xE when both act on the same transform, else 0xD) */
+struct ACTREF {
+    struct ACT act;
+    /* 0x1C */ struct ACT *pactRef;
+};
+/* an act that holds its transform relative to another one (kind 6: func_0012DDB0 creates it, func_0012DEF0 writes the goals) */
+struct ACTREL {
+    struct ACT act;
+    /* 0x1C */ struct XF *pxfTarget;
+    /* 0x20 */ struct MATRIX4 mat; /* the transform's place in pxfTarget's space */
+};
 struct ACT9 {
     struct ACT act;
     u8 unknown_0x1C[0x4];

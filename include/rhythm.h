@@ -3,7 +3,10 @@
    Its state (mode) is set by SetRhythmState and read by UpdateRhythm and UpdateDancer. Its size is not known. */
 #ifndef SLY2_RHYTHM_H
 #define SLY2_RHYTHM_H
+#include "types.h"
+#ifdef __cplusplus
 #include "lo.h"
+#endif
 #include "sly2.h"
 #include "lm.h"
 
@@ -15,7 +18,7 @@ struct RHYTHMBEAT {
     /* 0x0 */ f32 time;                /* SetRhythmBeats (first and last beat give the span), JudgeRhythmPress (the cell whose time is near a cue's) */
     /* 0x4 */ s32 grfbtn;               /* DrawRhythmHud: the button of the beat, one of its four icons */
     u8 unknown_0x8[0x8];
-    /* 0x10 */ VECTOR pos;             /* SetRhythmBeats lays the beats out along x */
+    /* 0x10 */ struct VECTOR pos;             /* SetRhythmBeats lays the beats out along x */
     /* 0x20 */ s32 hit;                /* SetRhythmBeats clears it; JudgeRhythmPress sets it for the cell a hit cue matches */
     u8 unknown_0x24[0xC];
 };
@@ -42,23 +45,28 @@ struct RHYTHMNOTE {
     /* 0x20 */ s32 fDone;              /* UpdateRhythm (set when the window closes), JudgeRhythmPress */
 };
 
+#ifdef __cplusplus
 struct RHYTHM : LO {
+#else
+struct RHYTHM {
+    u8 unknown_0x0[0x50]; /* an LO in C++ */
+#endif
     /* 0x50 */ s32 mode;                 /* SetRhythmState (sets), UpdateRhythm (switch), UpdateDancer (0 idle, 2 judging) */
-    u8 unknown_0x54[0x4];
+    /* 0x54 */ f32 tMode;                /* SetRhythmState: the time of the change (the clock's t) */
     /* 0x58 */ f32 windowEarly;          /* JudgeRhythmPress: a press earlier than a cue's time minus it is too early */
     /* 0x5C */ f32 windowLate;           /* UpdateRhythm: a cue is missed once its time plus it has passed */
     /* 0x60 */ s32 cbeat;                /* SetRhythmBeats stores the count, JudgeRhythmPress loops over it */
     u8 unknown_0x64[0xC];
-    /* 0x70 */ RHYTHMBEAT abeat[6];      /* SetRhythmBeats copies its list here (6 beats up to the cursor words at 0x190); JudgeRhythmPress */
+    /* 0x70 */ struct RHYTHMBEAT abeat[6];      /* SetRhythmBeats copies its list here (6 beats up to the cursor words at 0x190); JudgeRhythmPress */
     /* 0x190 */ s32 cursorState;         /* DrawRhythmHud: 1 while the cursor flies to its beat; SetRhythmBeats sets it */
     /* 0x194 */ s32 cursorBeat;          /* DrawRhythmHud: the beat the cursor waits for or flies to */
     u8 unknown_0x198[0x8];
-    /* 0x1A0 */ VECTOR posCursor;        /* DrawRhythmHud moves it along a curve to the beat's position */
-    /* 0x1B0 */ VECTOR velCursor;        /* its velocity: DrawRhythmHud */
+    /* 0x1A0 */ struct VECTOR posCursor;        /* DrawRhythmHud moves it along a curve to the beat's position */
+    /* 0x1B0 */ struct VECTOR velCursor;        /* its velocity: DrawRhythmHud */
     /* 0x1C0 */ s32 cnote;               /* SetRhythmState clears it; UpdateRhythm, QueueRhythmCue */
-    /* 0x1C4 */ RHYTHMNOTE anote[3];     /* UpdateRhythm, QueueRhythmCue (3 cues), JudgeRhythmPress */
+    /* 0x1C4 */ struct RHYTHMNOTE anote[3];     /* UpdateRhythm, QueueRhythmCue (3 cues), JudgeRhythmPress */
     /* 0x230 */ s32 btnCue;              /* UpdateRhythm sets it from the cue's btn; JudgeRhythmPress reads it */
-    /* 0x234 */ LM lmScore;              /* AddRhythmScore limits each score to this range */
+    /* 0x234 */ struct LM lmScore;              /* AddRhythmScore limits each score to this range */
     /* 0x23C */ s32 cscore;              /* AddRhythmScore appends here until the history is full */
     /* 0x240 */ f32 ascore[16];           /* AddRhythmScore shifts the oldest entry out, GMeanRhythmScore reads the history */
     /* 0x280 */ s32 cscoreMean;           /* GMeanRhythmScore averages this many recent scores */
@@ -71,6 +79,6 @@ struct RHYTHM : LO {
     /* 0x2A0 */ f32 scoreRepeat;         /* JudgeRhythmPress: a second press for a cue already pressed */
     /* 0x2A4 */ f32 scoreMissed;         /* UpdateRhythm: a cue whose window closed without a hit */
     /* 0x2A8 */ s32 ccrowd;              /* AddRhythmCrowd (bounded by 0x80), BindRhythmCrowd, UpdateRhythmCrowd */
-    /* 0x2AC */ RHYTHMCROWD acrowd[0x80]; /* the same three; 0x80 is AddRhythmCrowd's bound */
+    /* 0x2AC */ struct RHYTHMCROWD acrowd[0x80]; /* the same three; 0x80 is AddRhythmCrowd's bound */
 };
 #endif

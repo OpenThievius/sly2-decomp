@@ -14,20 +14,16 @@ struct CRVBUSY : CRV {
     /* 0x1D8 */ s32 busy;      /* GoalFollowCrv_Update: while set the goal does not follow it */
 };
 
-/* GoalFollowCrv with its slot 15 (GoalFollowCrv_SetState). */
-struct GOALFOLLOWCRVSTATE : GOALFOLLOWCRV {
-    virtual void SetState(int state);
-};
 
 extern "C" {
 void FindCrvClosestPointAll(CRV *, QW, void *, int, int, int, float *);
-void GoalFollowCrv_Steer(GOALFOLLOWCRVSTATE *);
+void GoalFollowCrv_Steer(GOALFOLLOWCRV *);
 QW PosLoWorld(void *);
 float SDiffCrv(CRV *, float, float);
 unsigned func_001BD718(QW, PATHZONE *, void *, CRV *, float, int, CRV **, float *);
 void func_001EEF98();
 extern char B_003DD020[];
-void GoalFollowCrv_Update(GOALFOLLOWCRVSTATE *self) {
+void GoalFollowCrv_Update(GOALFOLLOWCRV *self) {
     float closest;
     QW pos;
     func_001EEF98();

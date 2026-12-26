@@ -8,17 +8,9 @@
 #include "m2c_macros.h"
 
 #include "rumble.h"
+#include "rumblepattern.h"
 #include "sw.h"
 extern "C" SW B_003DD490;
-
-/* a rumble pattern: the number of steps, the two actuator bytes SetRumbleRums sends, the step time */
-struct RUMPAT {
-    s32 count;
-    char actuator0;
-    char actuator1;
-    u8 unknown_0x6[0x2];
-    f32 dtStep;
-};
 
 enum RUMS { RUMS_OFF, RUMS_ACTUATE = 2 };
 void SetRumbleRums(RUMBLE *, RUMS);
@@ -27,11 +19,11 @@ extern "C" {
 unsigned int func_001D55B8(void);
 
 void TriggerRumbleRumpat__FP6RUMBLEP6RUMPATf(RUMBLE *rumble, RUMPAT *rumpat, f32 duration) {
-    if ((rumble->rums != 0) && (rumpat->count > 0) && (func_001D55B8() != 0)) {
+    if ((rumble->rums != 0) && (rumpat->crumins > 0) && (func_001D55B8() != 0)) {
         rumble->dtRumble = duration;
         rumble->prumpat = rumpat;
         rumble->irumins = 0;
-        rumble->dtRumins = rumpat->dtStep;
+        rumble->dtRumins = rumpat->arumins[0].duration;
         rumble->rums = -1;
         SetRumbleRums(rumble, RUMS_ACTUATE);
     }
@@ -55,8 +47,8 @@ void SetRumbleRums(RUMBLE *rumble, RUMS rums)
     case 2: {
         char actuators[2];
         RUMPAT *pattern = rumble->prumpat;
-        actuators[0] = pattern->actuator0;
-        actuators[1] = pattern->actuator1;
+        actuators[0] = pattern->arumins[0].actuators[0];
+        actuators[1] = pattern->arumins[0].actuators[1];
         scePadSetActDirect(rumble->nPort, rumble->nSlot, actuators);
         break;
     }

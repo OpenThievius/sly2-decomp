@@ -7,35 +7,12 @@
 #include "stackframe.h"
 #include "vectorquad.h"
 #include "lm.h"
-struct LSG { QW pos; char rest[0x50]; };
-struct SENSE {
-    char pad0[0x18];
-    char field_0x18[0x50 - 0x18];
-    LM lmDistance;
-    LM lmVertical;
-    char pad60[0x68 - 0x60];
-    float gAngleMax;
-    float sHitMin;
-    int fCheckLine;
-    char pad74[0x78 - 0x74];
-    int fAlert;
-    char pad7C[0xA8 - 0x7C];
-    int fEnabled;
-};
-struct COEFFS { float c0, c1, c2; };
-struct GUARD;
-struct SCALE { char pad0[0x20]; float g; };
-struct GUARD : LO {
-    u8 unknown_0x50[0xEDC - 0x50];
-    SENSE *apsense[8];
-    int csense;
-    int field_0xF00;
-    float tNotice;
-    char padF08[0xFBC - 0xF08];
-    int mode;
-    char padFC0[0xFC4 - 0xFC0];
-    SCALE *pscale;
-};
+#include "lsg.h"
+#include "goalpost.h"
+#include "stepguard.h"
+#include "clq.h"
+#include "act.h"
+struct STEPGUARD;
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
 int func_0020A818(void *, void *);
@@ -50,13 +27,13 @@ void func_0020AB68(void *, void *, void *, QW);
 void SetAlertState(void *, int);
 extern char B_003DD490;
 extern float g_2dded0;
-extern COEFFS D_FLT_002BE600;
+extern CLQ D_FLT_002BE600;
 extern LM g_2bbb60;
 }
 int FCheckLm(LM *, float);
-static inline float Quadratic(COEFFS *pcoeffs, float u)
+static inline float Quadratic(CLQ *pcoeffs, float u)
 {
-    return pcoeffs->c0 + u * (pcoeffs->c1 + u * pcoeffs->c2);
+    return pcoeffs->g0 + u * (pcoeffs->g1 + u * pcoeffs->g2);
 }
 static inline float GLimitLm(LM *plm, float g)
 {
@@ -68,15 +45,15 @@ static inline float GLimitLm(LM *plm, float g)
         return hi;
     return g;
 }
-extern "C" SENSE *PsenseFindNotice(GUARD *pguard, PO *ptarget, void *pknowledge)
+extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowledge)
 {
-    if (pguard->field_0xF00 != 0)
+    if (pguard->paimstate != 0)
         return 0;
     if (ptarget == 0)
         return 0;
     if (((ptarget->grfo >> 60) & 1) == 0)
         return 0;
-    if (g_2dded0 < pguard->tNotice)
+    if (g_2dded0 < pguard->tCooldown)
         return 0;
     if (FIsBasicDerivedFrom(ptarget, 0x32)) {
         if (ptarget->NAlertLevel() != 0)
@@ -97,14 +74,14 @@ extern "C" SENSE *PsenseFindNotice(GUARD *pguard, PO *ptarget, void *pknowledge)
             sDistance += -75.0f;
     }
     if (pguard->mode == 8 || pguard->mode == 0xD) {
-        if (pguard->pscale != 0) {
-            float scale = pguard->pscale->g;
+        if (pguard->field_0xFC4 != 0) {
+            float scale = ((VECTOR *)&((ACT1 *)pguard->field_0xFC4)->posTarget)->x;
             sDistance /= scale;
             sVertical /= scale;
         }
     }
-    for (int isense = 0; isense < pguard->csense; isense++) {
-        SENSE *psense = pguard->apsense[isense];
+    for (int isense = 0; isense < pguard->cfound; isense++) {
+        NOTICE *psense = (NOTICE *)pguard->afound[isense];
         if (psense->fEnabled == 0)
             continue;
         if (!FCheckLm(&psense->lmDistance, sDistance))
@@ -114,7 +91,7 @@ extern "C" SENSE *PsenseFindNotice(GUARD *pguard, PO *ptarget, void *pknowledge)
         QW posLocal = ConvertAloPos(0, pguard, posTarget);
         float angle = __builtin_fabsf(atan2f(LaneYInGeneralRegister(posLocal), LaneX(posLocal)));
         float scale = GLimitLm(&g_2bbb60, Quadratic(&D_FLT_002BE600, sDistance));
-        if (psense->gAngleMax < scale * angle)
+        if (psense->radMax < scale * angle)
             continue;
         void *parg;
         char frame[0x10];
@@ -129,7 +106,7 @@ extern "C" SENSE *PsenseFindNotice(GUARD *pguard, PO *ptarget, void *pknowledge)
             bevy_camera_follow_push_out(&B_003DD490, posGuard, posTarget, (void *)func_00175820, psense, &count, &list);
             void *phit = PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posFrom.q, posTo.q, count, list, &lsg);
             if (phit != 0) {
-                int fBlocked = LaneX(SqrtX(SquaredLength(VectorSub(posFrom.q, lsg.pos)))) < psense->sHitMin;
+                int fBlocked = LaneX(SqrtX(SquaredLength(VectorSub(posFrom.q, lsg.apos[0])))) < psense->sHitMin;
                 if (fBlocked) {
                     CStackFrame_Destructor(frame, 2);
                     continue;

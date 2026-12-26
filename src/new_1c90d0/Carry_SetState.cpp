@@ -7,7 +7,6 @@
 #include "sw.h"
 #include "xf.h"
 #include "carrypart.h"
-#include "pmf8.h"
 
 /* an object of class 0x14, which a carry can hang on: its mask of the players that may (func_001CCA40 tests the same word) */
 struct CARRYANCHOR : LO {
@@ -26,7 +25,7 @@ void *func_0012DC18(JT *, XF *, int, int, int, QW);
 void ReblendAsegbl(void *);
 void QueueSwCallbackOnce(void *, JT *, PMFARG, void *);
 extern SW B_003DD490;
-extern const PMF8 g_2a77c8; /* a pointer to Carry_UpdateReach_thunk */
+extern const PMFCONSTANT g_2a77c8; /* a pointer to Carry_UpdateReach_thunk */
 }
 
 /* Puts the carry part in a state. 0 and 1 classify the object it reaches for (a curve, an anchor or neither), start the two reach animations at

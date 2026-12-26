@@ -15,32 +15,16 @@
 #include "vectorquad.h"
 #include "blendentry.h"
 #include "asega.h"
+#include "plane.h"
 
-/* the object the binoc-joy splice method fills (name from the module; class unknown, so a local view: three quadwords from 0x1F30) */
-struct BINOC {
-    u8 unknown_0x0[0x1F30];
-    /* 0x1F30 */ QW field_0x1F30; /* reader: func_00185E30 */
-    /* 0x1F40 */ QW field_0x1F40;
-    /* 0x1F50 */ QW field_0x1F50;
-};
-
-void func_00185E30(BINOC *binoc, QW firstVector, QW secondVector, QW thirdVector)
+void func_00185E30(SLY *psly, QW firstVector, QW secondVector, QW thirdVector)
 {
-    binoc->field_0x1F30 = firstVector;
-    binoc->field_0x1F40 = secondVector;
-    binoc->field_0x1F50 = thirdVector;
+    *(QW *)&psly->aposSurfaceCheck[0] = firstVector;
+    *(QW *)&psly->aposSurfaceCheck[1] = secondVector;
+    *(QW *)&psly->aposSurfaceCheck[2] = thirdVector;
 }
 
 struct SMP;
-
-struct PLANELIST;
-
-/* the planes the surface's edges bound him with: func_001856B8 clears the count, func_001856C0 adds them */
-struct PLANELIST {
-    s32 cplane;
-    u8 unknown_0x4[0xC];
-    VECTOR aplane[8];
-};
 
 extern "C" QW g_2a2dc0;
 

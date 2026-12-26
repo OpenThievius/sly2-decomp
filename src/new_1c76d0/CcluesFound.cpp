@@ -9,9 +9,9 @@ void CopyAb(void *destination, void *source, unsigned int count);
 extern "C" {
 int IdCurrentLevel();
 SAVEPATH *func_002109B8(int idLevel);
-int FFindSaveVar(void *save, SAVEPATH *path, SAVEVARLOC *psavevarloc);
-unsigned *PvFindSaveVar(void *save, SAVEPATH *path, void *defaultValue);
-int SymidFindSymtab(void *symtab, const char *name);
+int FFindSaveVar(SAVEVARS *save, SAVEPATH *path, SAVEVARLOC *psavevarloc);
+unsigned *PvFindSaveVar(SAVEVARS *save, SAVEPATH *path, void *defaultValue);
+int SymidFindSymtab(SYMTAB *symtab, const char *name);
 extern SW B_003DD490;
 extern const char RO_002A7788[];
 }
@@ -33,7 +33,7 @@ int CcluesFound()
     path.asymid = asym;
     FFindSaveVar(&B_003DD490.savevars, &path, &level);
     path.csym = 5;
-    asym[4] = SymidFindSymtab(B_003DD490.savevars.symtab, RO_002A7788);
+    asym[4] = SymidFindSymtab(&B_003DD490.savevars.symtab, RO_002A7788);
     unsigned irec = level.prec->irecChild;
     while (irec != 0) {
         SAVEVARREC *prec = &B_003DD490.savevars.arec[irec];

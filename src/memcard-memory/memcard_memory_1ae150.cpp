@@ -198,15 +198,13 @@ void free(void) {
 }
 }
 
-struct SwAllocRequest { int size; int alignment; };
-
-void *AllocateZeroedFrontMemory_1AE4F8(SwAllocRequest *request);
+void *AllocateZeroedFrontMemory_1AE4F8(ALLOCREQ *request);
 
 void *__builtin_new(unsigned size)
 {
-    SwAllocRequest request;
-    request.size = size;
-    request.alignment = 16;
+    ALLOCREQ request;
+    request.cb = size;
+    request.cbAlign = 16;
     return AllocateZeroedFrontMemory_1AE4F8(&request);
 }
 

@@ -10,6 +10,7 @@
 struct LO;
 struct GEOM;
 struct MEMBER;
+struct JT;
 struct SAFEPT {
     /* 0x00 */ struct LO *plo;         /* the object the point is on: WarpJtToSafePoint tests its class (FIsBasicDerivedFrom) */
     /* 0x04 */ struct MEMBER *pmember; /* AddJsgContext_file sets it from PmemberFromLo; WarpJtToSafePoint tests it against 0 */
@@ -19,6 +20,13 @@ struct SAFEPT {
         /* 0x10 */ QW pos;             /* where the player lands */
         /* 0x10 */ f32 parameter;      /* AddSafePointOnMember: the place along the member */
     };
+};
+/* the safe points of a player, the latest first (JT::PvPart9E0()) */
+struct SAFEPTLIST {
+    /* 0x00 */ struct JT *pjt;         /* FindBestSafePoint */
+    /* 0x04 */ s32 count;              /* AddSafePointOnMember, AddSafePointOnGeom: at most 0x20 */
+    u8 unknown_0x8[0x8];
+    /* 0x10 */ struct SAFEPT items[0x20];
 };
 
 #if defined(__mips__)

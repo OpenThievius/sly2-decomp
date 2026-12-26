@@ -1,15 +1,13 @@
+#include "syscallpatch.h"
+
 extern "C" {
-struct Syscall_23B290 {
-    int number;
-    int handler;
-};
 void FlushCache(int);
 int RFU091_3(int);
 void RFU116_SetSyscall_4(int, int);
 void func_0023B228(int, void *, int);
 extern char D_002C5A68;
 extern int D_002C5DE0;
-extern Syscall_23B290 D_002C5DE8[];
+extern SYSCALLPATCH D_002C5DE8[];
 void func_0023B290(void) {
     unsigned int index;
     RFU116_SetSyscall_4(D_002C5DE8[0].number, D_002C5DE8[0].handler);

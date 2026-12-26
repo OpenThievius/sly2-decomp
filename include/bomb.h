@@ -38,7 +38,7 @@ struct BOMB : SO {
     /* 0x1D0 */ QW field_0x1D0;    /* DetonateBomb passes it to SO slot 36 */
     /* 0x1E0 */ s32 field_0x1E0;   /* InitBomb sets 1; DetonateBomb tests it before spawning the hit effect */
     /* 0x1E4 */ s32 field_0x1E4;   /* func_0013AEB0: a sticky bomb (field_0x150 is 1) looks for something to stick to only when it is set */
-    /* 0x1E8 */ s32 field_0x1E8;   /* Bomb_OnPoolClaim clears it; func_0013B250 stores the object the bomb is stuck to, func_0013AEB0 tests it */
+    /* 0x1E8 */ struct LO *field_0x1E8;   /* Bomb_OnPoolClaim clears it; func_0013B250 stores the object the bomb is stuck to, func_0013AEB0 tests it */
     /* 0x1EC */ s32 field_0x1EC;   /* InitBomb sets 0x100; DetonateBomb copies it into each victim message */
     /* 0x1F0 */ s32 field_0x1F0;   /* InitBomb sets -10; DetonateBomb copies it into each victim message */
     /* 0x1F4 */ s32 fCustom;       /* AddBombCustomXps (slot 60): custom contacts present */

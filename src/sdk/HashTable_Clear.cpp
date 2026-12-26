@@ -1,21 +1,19 @@
-#include "heapalloc.h"
 #include "sly2.h"
-struct ENTRY { u8 unknown_0x0[0xC]; ENTRY *next; };
-struct HASHTABLE { int cBucket; ENTRY **pab; int c; HEAPALLOC *palloc; };
+#include "hashtable.h"
 
 extern "C" void HashTable_Clear(HASHTABLE *pht)
 {
-    for (int ibucket = 0; ibucket < pht->cBucket; ibucket++) {
-        ENTRY *pentry = pht->pab[ibucket];
+    for (int ibucket = 0; ibucket < pht->cbucket; ibucket++) {
+        HASHENTRY *pentry = pht->buckets[ibucket];
         while (pentry != 0) {
-            ENTRY *pentryNext = pentry->next;
+            HASHENTRY *pentryNext = pentry->next;
             pht->palloc->Free(pentry);
             pentry = pentryNext;
         }
     }
-    memset(pht->pab, 0, pht->cBucket << 2);
-    pht->c = 0;
-    pht->palloc->Free(pht->pab);
-    pht->cBucket = 0;
-    pht->pab = 0;
+    memset(pht->buckets, 0, pht->cbucket << 2);
+    pht->centry = 0;
+    pht->palloc->Free(pht->buckets);
+    pht->cbucket = 0;
+    pht->buckets = 0;
 }

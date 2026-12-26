@@ -10,17 +10,6 @@
 extern SW B_003DD490;
 #endif
 
-struct BASE130 { u8 unknown_0x0[0x130]; };
-struct TGTOBJC : BASE130, TARGET { };
-/* the Target class of break-text/InitTarget_file.cpp: an XFM whose own fields start at 0xE0 (the DLE the list B_003E13B4 links it
-   through, which CloneTarget keeps across the clone; the flags InitTarget sets to 0x17E) */
-struct TGTLOBASE : XFM {
-    /* 0xE0 */ DLE dleList;
-    /* 0xE8 */ u32 grf;  /* readers: BuildJtTargetList, InitTarget (as the word at 0xE8) */
-    u8 unknown_0xEC[0x14];
-};
-struct TGTLO : TGTLOBASE, TARGET { };
-
 /* the HUD label of the object with oid 0x624 (PAL's text ids are shifted) */
 #ifdef VERSION_EU
 #define POOL_LABEL 0x126

@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "ostrm.h"
 #include "tft.h"
 #define INTEGER_TEXT_SIZE 0x50
 #define INTEGER_DIGITS_SIZE 0x40
 
-struct OSTRM {
-    int CbWrite(void *bytes, int byteCount);
-};
 struct UL {
     u64 ul;
 };

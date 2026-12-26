@@ -6,6 +6,7 @@
 #include "gamesave.h"
 #include "crfodb.h"
 #include "jt.h"
+#include "loot.h"
 #include "stackframe.h"
 #include "savevars.h"
 #ifndef __mips__
@@ -13,8 +14,6 @@
 extern SW B_003DD490;
 #endif
 
-/* a loot definition as Crfodb_OnGrab reads it (LOOT::plootdefSel's target; loot.h knows only its id) */
-struct LootDef { u8 unknown_0x0[0x10]; int fAllowed; int kind; };
 
 /* the HUD label shown when the carried loot may not be handed over (PAL's text ids are shifted) */
 #ifdef VERSION_EU
@@ -23,7 +22,6 @@ struct LootDef { u8 unknown_0x0[0x10]; int fAllowed; int kind; };
 #define CRFODB_REFUSE_LABEL 0x124
 #endif
 
-struct LOOT { u8 unknown_0x0[0x158]; LootDef *pdef; void *pguard; void *pthief; };
 
 #ifdef __mips__
 extern int B_003E0F9C;
@@ -55,13 +53,13 @@ extern "C" void Crfodb_OnGrab(CRFODB *guard, JT *jt)
     if (plootHeld == 0 && plootCarried == 0)
         return;
     if (plootCarried != 0 && B_003E0F9C != 0) {
-        if (plootCarried->pdef->fAllowed == 0) {
+        if (plootCarried->plootdefSel->fAllowed == 0) {
             ShowHudLabel(B_003DA0C0, CRFODB_REFUSE_LABEL, 15.0f);
             SetEmitterUnpositioned(NewEmitter(0x36), 0);
             return;
         }
     }
-    if (guard->fAlert != 0 || (plootHeld != 0 && plootHeld->pdef->kind != guard->kind)) {
+    if (guard->fAlert != 0 || (plootHeld != 0 && plootHeld->plootdefSel->field_0x14 != guard->kind)) {
         bevy_camera_follow_activity(B_002DEB30, 0x32, guard);
         return;
     }
@@ -72,14 +70,14 @@ extern "C" void Crfodb_OnGrab(CRFODB *guard, JT *jt)
         if (guard->ploot != 0) {
             jt->plootHeld->pguard = guard;
             SetLootState(jt->plootHeld, 3);
-            guard->ploot->pthief = jt;
+            guard->ploot->pjt = jt;
             SetLootState(guard->ploot, 2);
         } else {
             jt->plootHeld->pguard = guard;
             SetLootState(jt->plootHeld, 3);
         }
     } else {
-        guard->ploot->pthief = jt;
+        guard->ploot->pjt = jt;
         SetLootState(guard->ploot, 2);
     }
     func_00184130(guard, jt);

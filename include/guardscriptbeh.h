@@ -5,6 +5,7 @@
 #ifndef SLY2_GUARDSCRIPTBEH_H
 #define SLY2_GUARDSCRIPTBEH_H
 #include "script.h"
+#include "guard.h"
 #ifdef __cplusplus
 #include "goal.h"
 #endif
@@ -13,8 +14,9 @@ struct STEPGUARD;
 
 /* where a stopped script goes on: SetGuardScript's last argument */
 struct SCRIPTRESUME {
-    struct PCMD *pcmd;
-    s32 context;
+    /* 0x0 */ struct PCMD *pcmd;
+    /* 0x4 */ s32 context;
+    /* 0x8 */ f32 s;            /* a run along a curve (type 6): func_00171C18 saves GOALFOLLOWCURVE::s, ExecuteGuardScriptCmd gives it back */
 };
 
 #ifdef __cplusplus
@@ -34,5 +36,6 @@ struct GUARDSCRIPTBEH {
     /* 0x44 */ struct SCRIPTRESUME *presume; /* SetGuardScript: set while the first command runs */
     /* 0x48 */ f32 radGoto;            /* FGuardScriptWaiting: the heading the guard takes when it arrives (type 7) */
     /* 0x4C */ s32 flag;               /* SetGuardScript's third argument */
+    /* 0x50 */ struct ANIMREF animref; /* ExecuteGuardScriptCmd (type 14) binds the command's object to it and plays it */
 };
 #endif

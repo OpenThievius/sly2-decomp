@@ -1,23 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-/* the IOP's sound buffer as a queue: CQueueOutputIop of cmpeg.h, whose 0x2C is here cbTotal, the bytes sent since the reset */
-struct QUEUE {
-    int unknown_0x0;
-    int wfmt;
-    int rate;
-    int cChannel;
-    int cbChunk;
-    char *pbIop;
-    int cbBuffer;
-    int ibWrite;
-    int ibRead;
-    int cbFree;
-    int cbQueued;
-    int cbTotal;
-};
+#include "cmpeg.h"
 
 extern "C" {
-void CQueueOutputIop_Deinterleave(QUEUE *queue, int byteCount, char *data);
-int CQueueOutputIop_SendToIop(QUEUE *queue, int byteCount, char *source);
+void CQueueOutputIop_Deinterleave(CQueueOutputIop *queue, int byteCount, char *data);
+int CQueueOutputIop_SendToIop(CQueueOutputIop *queue, int byteCount, char *source);
 
 #define AUDIO_FORMAT_CHANNEL_BLOCKS 0x10 /* the audio goes to the IOP in 1 KiB blocks of one channel, ADPCM */
 #define AUDIO_BLOCK_BYTES 0x400
@@ -29,7 +15,7 @@ int CQueueOutputIop_SendToIop(QUEUE *queue, int byteCount, char *source);
 
 /* Sends up to byteCount bytes to the IOP (as many as fit when it is 0 or less, in one piece) and gives how many went. Audio in channel
    blocks is split by channel first, and gets the loop flags that make each channel's part of the buffer play round. */
-int CQueueOutputIop_CbWrite(QUEUE *queue, int byteCount, char *data)
+int CQueueOutputIop_CbWrite(CQueueOutputIop *queue, int byteCount, char *data)
 {
     int written = 0;
     int left = byteCount;

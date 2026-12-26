@@ -38,13 +38,6 @@ typedef struct MPEGBUFFER {
     int noCoefficients;                           /* 0x13C */
 } MPEGBUFFER;
 
-/* A destination base and macroblock stride for a picture layout. */
-typedef struct MPEGMOTIONTABLE {
-    u32 base;
-    u8 unknown_04[0xC];
-    int stride;
-} MPEGMOTIONTABLE;
-
 typedef struct MPEGTIMING {
     u8 unknown_00[0x10];
     s64 current;
@@ -54,13 +47,14 @@ typedef struct MPEGTIMING {
 
 typedef struct MPEGPICTURE {
     u32 address;
-    int unknown_04[2];
+    int width;                                    /* 0x04, in pixels: func_002536B8 */
+    int height;                                   /* 0x08 */
     int macroblockWidth;
     int macroblockHeight;
     int unknown_14;
     s64 timestamp;
     s64 input;
-    int flags;
+    int flags;                                    /* 0x28, 1 when it is decoded: func_0024AE90 */
     int field_2C[6];
     int field_44[6];
     int field_5C;
@@ -81,6 +75,15 @@ typedef struct IPUSTATE {
     s32 bitPosition;                              /* 0x1C, IPU_BP */
     s32 control;                                  /* 0x20, IPU_CTRL */
 } IPUSTATE;
+
+/* The decoder's bump allocator: the area [base, base + size), the next free offset `used` and a mark `start` that func_0024B910
+   sets to `used` and func_0024B920 returns `used` to. func_0024B930 hands out aligned blocks from it. */
+typedef struct MPEGWORKAREA {
+    u32 base;
+    u32 size;
+    u32 used;
+    u32 start;
+} MPEGWORKAREA;
 
 typedef struct MPEGDEC {
     int done;                                     /* 0x000 */
@@ -112,7 +115,8 @@ typedef struct MPEGDEC {
     int field_0xFC;                               /* 0x0FC, func_00253C80 (picture start) clears it; reader: func_00253C80 */
     s64 pendingTimestamp;                         /* 0x100 */
     int timestampState;                          /* 0x108 */
-    u8 unknown_0x10C[0x128 - 0x10C];
+    u32 pictureMemory[3];                         /* 0x10C, the memory of three pictures from workArea: func_002536B8 */
+    MPEGWORKAREA workArea;                        /* 0x118 */
     int field_0x128;                              /* 0x128, func_0024B590 clears it */
     int field_0x12C;                              /* a fault flag in one reader, "last code zero" in another */
     int field_0x130;                              /* 0x130, func_0024B2B8 sets it to 1 before it decodes a picture and to 0 after */
@@ -137,19 +141,21 @@ typedef struct MPEGDEC {
     int topFieldFirst;                            /* 0x188, picks which dual-prime vector pair goes first; source:func_0024FAD0 */
     int framePredFrameDct;                        /* 0x18C */
     int concealmentVectors;                       /* 0x190 */
-    u8 unknown_0x194[0x1B4 - 0x194];
+    int repeatFirstField;                         /* 0x194, func_002547A0 counts the frame centre offsets with it */
+    int field_0x198;                              /* 0x198, func_002536B8 sets it to 1 for a stream without a sequence extension */
+    int frameCenterHorizontal[3];                 /* 0x19C, one offset per displayed field or frame: func_002547A0 */
+    int frameCenterVertical[3];                   /* 0x1A8 */
     int field_0x1B4;                              /* 0x1B4, func_00253C80 reads one bit-count-1 value into it; reader: func_00253C80 */
     int field_0x1B8;                              /* 0x1B8, the same; reader: func_00253C80 */
     int pictureIndex;                             /* 0x1BC, gopBase + temporal reference; func_00253D20 */
     int resetDcPredictor;                         /* 0x1C0 */
     int quantizerScaleCode;                       /* 0x1C4 */
-    u8 unknown_0x1C8[0x1D0 - 0x1C8];
-    MPEGMOTIONTABLE *motionTableFrame;            /* 0x1D0 */
-    u8 unknown_1D4[0xC];
-    MPEGMOTIONTABLE *motionTableOther;            /* 0x1E0 */
-    u8 unknown_1E4[0xC];
-    MPEGMOTIONTABLE *motionTableField;            /* 0x1F0 */
-    u8 unknown_1F4[0x5A0 - 0x1F4];
+    /* The decoder's pictures, as frames and as either field (func_0024AE90): [0] and [1] are the two references, [2] is the one being
+       decoded, [3] the bidirectional one */
+    MPEGPICTURE *framePictures[4];                /* 0x1C8 */
+    MPEGPICTURE *topPictures[4];                  /* 0x1D8, used when pictureStructure is 1 */
+    MPEGPICTURE *bottomPictures[4];               /* 0x1E8, used when pictureStructure is 2 */
+    MPEGPICTURE pictures[9];                      /* 0x1F8, three frames, then their top and bottom fields: func_002536B8 */
     MPEGBUFFER buffers[2];                        /* 0x5A0 */
     int bufferIndex;                              /* 0x820 */
     int field_0x824;                              /* 0x824, cleared with the buffer index by one reader */
@@ -218,15 +224,6 @@ typedef struct MPEGSTREAMSTATE {
     MPEGSTREAMENTRY *entries;                     /* 0x60 */
     s32 count;                                    /* 0x64 */
 } MPEGSTREAMSTATE;
-
-/* The decoder's bump allocator: the area [base, base + size), the next free offset `used` and a mark `start` that func_0024B910
-   sets to `used` and func_0024B920 returns `used` to. func_0024B930 hands out aligned blocks from it. */
-typedef struct MPEGWORKAREA {
-    u32 base;
-    u32 size;
-    u32 used;
-    u32 start;
-} MPEGWORKAREA;
 
 #if defined(__mips__)
 typedef char check_MPEGBLOCK_size[(sizeof(MPEGBLOCK) == 0x1C) ? 1 : -1];

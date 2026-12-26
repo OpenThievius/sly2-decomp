@@ -7,9 +7,6 @@
 #include "vectorquad.h"
 #include "joy.h"
 
-struct CURVEVT { char pad[0x18]; short delta; short index; void (*fn)(void *, float, float, VECTOR *, VECTOR *); };
-struct CURVE { CURVEVT *vt; };
-struct CHN { char p0[4]; CURVE *curve; };
 
 extern "C" {
 extern char D_3DD490[];
@@ -37,7 +34,7 @@ QW ComputePolarOffset(float, float, float);
 QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
 int FGadgetAcquired(int);
 void func_0018E1E0(SLY *);
-CHN *PchnFindAseg(void *, void *, int, int);
+ASEGCHN *PchnFindAseg(void *, void *, int, int);
 QW func_00204E38(float, SLY *, ASEGA *);
 void SetAsegaSpeed(ASEGA *, float);
 void DrainJtPower(SLY *, float);
@@ -73,11 +70,10 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
         psly->velGoal = g_2a2dd0;
         if (pasega) {
-            CHN *pchn = PchnFindAseg(pasega->paseg, psly, 1, 1);
+            ASEGCHN *pchn = PchnFindAseg(pasega->paseg, psly, 1, 1);
             if (pchn) {
                 VECTORQUAD vel;
-                CURVE *pcurve = pchn->curve;
-                pcurve->vt->fn((char *)pcurve + pcurve->vt->delta, pasega->tLocal, pasega->svtLocal, 0, &vel.v);
+                pchn->panim->GetValues(pasega->tLocal, pasega->svtLocal, 0, &vel.v.x);
                 VectorHolder scale = VectorHolderFromFloat(-1.0f);
                 psly->velGoal = VectorScaleX(vel.q, scale.m_q);
             }
@@ -128,12 +124,11 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         if (FGadgetAcquired(0x1C)) {
             func_0018E1E0(psly);
         } else if (psly->field_0x1D2C) {
-            CHN *pchn = PchnFindAseg(psly->field_0x1D1C, psly, 1, 1);
+            ASEGCHN *pchn = PchnFindAseg(psly->field_0x1D1C, psly, 1, 1);
             if (pchn) {
                 VECTORQUAD vel;
-                CURVE *pcurve = pchn->curve;
                 ASEGA *pasega = (ASEGA *)psly->field_0x1030;
-                pcurve->vt->fn((char *)pcurve + pcurve->vt->delta, pasega->tLocal, pasega->svtLocal, 0, &vel.v);
+                pchn->panim->GetValues(pasega->tLocal, pasega->svtLocal, 0, &vel.v.x);
                 VectorHolder scale = VectorHolderFromFloat(-1.0f);
                 psly->velGoal = VectorScaleX(vel.q, scale.m_q);
             }

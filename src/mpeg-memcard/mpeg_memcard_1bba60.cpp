@@ -221,11 +221,11 @@ extern "C" void SetSoCnstrForce(SO *, s32);
 
 extern "C" void SetSoCnstrTorque(SO *, s32);
 
-extern "C" void StepStgSwitch(SO *, s32);
+extern "C" void StepStgSwitch(STGSWITCH *, s32);
 
 extern "C" s32 func_001CB518();
 
-extern "C" void func_001BBEA8(SO *object) {
+extern "C" void func_001BBEA8(STGSWITCH *object) {
     func_001CB518();
     StepStgSwitch(object, 0x609);
     if (object->pphys != 0) {

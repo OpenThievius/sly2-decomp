@@ -27,10 +27,6 @@ struct SEARCH {
     /* 0x820 */ QW posCand;
 };
 
-struct TGTLOVIEW : XFM {
-    /* 0xE0 */ DLE dleList;
-    /* 0xE8 */ u32 grf;
-};
 /* an object of the list B_003E1450 (its class is not recovered) */
 struct SOLISTED {
     u8 unknown_0x0[0x174];
@@ -137,7 +133,7 @@ extern "C" void func_001728B0(GOALSEARCH *pgoal)
         FindCrvClosestPointAll(p, search.posOrigin, 0, &search.posCand, 0, 0, 0);
         FAddSearchCand(&search);
     }
-    for (TGTLOVIEW *p = (TGTLOVIEW *)B_003E13B4.head; p; p = (TGTLOVIEW *)p->dleList.next) {
+    for (TGTXFM *p = (TGTXFM *)B_003E13B4.head; p; p = (TGTXFM *)p->dleList.next) {
         if ((p->grf & 1) && FIsBasicDerivedFrom(p, 0x13)) {
             search.posCand = PosLoWorld(p);
             FAddSearchCand(&search);

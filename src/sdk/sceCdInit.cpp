@@ -1,11 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
 #include "ee.h"
+#include "sifremote.h"
 extern "C" {
-struct SifRpcClient {
-    u8 header[0x24];
-    void *server; /* 0 until the IOP module has registered the service */
-};
 s32 func_00241F28(s32);
 void sceSifInitRpc(s32 mode);
 s32 sceSifBindRpc(SifRpcClient *client, u32 serverId, s32 mode);
@@ -74,7 +71,7 @@ s32 sceCdInit(s32 mode)
                 ;
             continue;
         }
-        if (B_004504E8.server != 0) {
+        if (B_004504E8.field_0x24 != 0) {
             D_002C6798 = 0;
             B_00450540 = mode;
             func_0023B170(&B_00450540, 4);

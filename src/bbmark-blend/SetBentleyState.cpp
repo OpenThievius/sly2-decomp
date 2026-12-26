@@ -29,12 +29,6 @@ void ApplyAsegToHandle(void *, void *, int, void *, float, float);
 void func_001F14F8(void *, void *, int, int, int, void *);
 }
 
-/* JT's word at 0x102C, a gap in jt.h: the second state machine of states 9 to 11 (one reader here) */
-struct BENTLEYSTATEANIMS {
-    u8 unknown_0x0[0x102C];
-    /* 0x102C */ SM *field_0x102C;
-};
-
 extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
 {
     if (state == pbentley->state)
@@ -166,7 +160,7 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
         func_00136530(pbentley, 0);
         return;
     case 9:
-        psm = ((BENTLEYSTATEANIMS *)pbentley)->field_0x102C;
+        psm = pbentley->field_0x102C;
     case 10: case 11:
         SetXfKind(pbentley, pbentley->pxfLinear, 1);
         SetXfKind(pbentley, pbentley->pxfAngular, 1);

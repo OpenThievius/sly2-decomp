@@ -1,8 +1,9 @@
 #include "sly2.h"
 #include "crv.h"
+#include "goalpatrol.h"
 extern "C" {
-struct Node { int kind; int oid; void *plo; };
-struct Path { u8 unknown_0x0[0x54]; int cnode; Node *anode; CRV *pcrv; };
+/* PATH under its own name, so func_0014A0A8 keeps its symbol */
+struct Path : PATH {};
 extern char B_003DD490;
 void PostLoLoad(Path *);
 CRV *PcrvNew(int, int);
@@ -19,9 +20,9 @@ void func_0014A0A8(Path *ppath)
     ppath->pcrv = pcrv;
     pcrv->ccv = ppath->cnode;
     for (; inode < ppath->cnode; inode++) {
-        Node *pnode = &ppath->anode[inode];
-        void *plo = PloFindSwObject_thunk(&B_003DD490, 4, pnode->oid, ppath);
-        pnode->plo = plo;
+        PATHNODE *pnode = &ppath->anode[inode];
+        void *plo = PloFindSwObject_thunk(&B_003DD490, 4, pnode->field_0x4, ppath);
+        pnode->plo = (LO *)plo;
         if (plo) {
             QW *dest = (QW *)((inode << 4) + (sptr)ppath->pcrv->apos);
             *dest = PosLoWorld(plo);

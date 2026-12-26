@@ -42,7 +42,9 @@ struct SLY : JT {
                                       both to SetJtGoalVelocityFromStick */
     /* 0x14D0 */ void *field_0x14D0; /* bevy_player_input_from_pad_cm */
     /* 0x14D4 */ struct ASEG *apasegHide[2]; /* SetJtJtcs (states 10, 11) */
-    u8 unknown_0x14DC[0x244];
+    u8 unknown_0x14DC[0x44];
+    /* 0x1520 */ u8 xmgLeft[0x100];  /* an XMG (xmg.h) each, then words with no reader: bevy_player_p5_states_18bce0, UpdateJtStand */
+    /* 0x1620 */ u8 xmgRight[0x100];
     /* 0x1720 */ void *apasegJts[0x2C]; /* BindJtStepAseg (slot 90) binds the entry jts indexes, entry 0 when it is empty; the count is the room
                                            left before the carry state InitSly starts at 0x17D0, not a measured one */
     /* 0x17D0 */ u8 carry[0x30]; /* the carry state: Carry_SetState */
@@ -50,7 +52,8 @@ struct SLY : JT {
     /* 0x1804 */ struct PART *field_0x1804; /* PostSlyLoad (15) copies apartHide[1] here, just before starting the carry state */
     u8 unknown_0x1808[0x4C];
     /* 0x1854 */ struct LO *field_0x1854; /* StartAttach (case 6 stores its target); guess, one reader */
-    u8 unknown_0x1858[0x28];
+    /* 0x1858 */ f32 sTarget; /* the arc length that goes with the pipe or hang target at 0x1854: bevy_player_p5_states_18bce0 */
+    u8 unknown_0x185C[0x24];
     /* 0x1880 */ s32 cbounds; /* UpdateJtBounds (slot 49) */
     u8 unknown_0x1884[0xC];
     /* 0x1890 */ QW abounds[3]; /* UpdateJtBounds extends the bounds by each of the first cbounds; at most 3, ptarget follows */
@@ -122,13 +125,14 @@ struct SLY : JT {
     /* 0x1AC0 */ u8 blendB[0x100]; /* PostSlyLoad: BuildPlainBlend's second argument, with the word at 0x1BC0; bevy_player_input_from_pad_cm
                                       passes both to SetJtGoalVelocityFromStick */
     /* 0x1BC0 */ void *field_0x1BC0; /* bevy_player_input_from_pad_cm */
-    u8 unknown_0x1BC4[0x8];
+    u8 unknown_0x1BC4[0x4];
+    /* 0x1BC8 */ struct ASEG *pasegLook; /* func_0018B348 finds label 0x167 in it and samples it there; SetJtState applies it */
     /* 0x1BCC */ sptr field_0x1BCC; /* HandleSlyMessage (Sly slot 5): the object func_001F1E20 found, stored before func_001424E0 starts the attachment */
     u8 unknown_0x1BD0[0x4];
     /* 0x1BD4 */ s32 field_0x1BD4; /* HandleSlyMessage: tested with field_0x10DC before the search */
     /* 0x1BD8 */ f32 tLookLabel; /* func_0018B460: the local time of the look animation's label */
     /* 0x1BDC */ f32 tLook;      /* func_0018B460: the last time the look was in reach; the offsets fade from it */
-    u8 unknown_0x1BE0[0x10];
+    /* 0x1BE0 */ QW posLookPart; /* func_0018B348: where the animation has apartHide[1] at its label, in his own frame */
     /* 0x1BF0 */ QW posLookReach; /* func_0018B460 */
     /* 0x1C00 */ QW posLookCane;  /* func_0018B460 */
     /* 0x1C10 */ QW eulLookCane;  /* func_0018B460 */
@@ -145,7 +149,9 @@ struct SLY : JT {
     /* 0x1D2C */ s32 field_0x1D2C; /* bevy_player_input_from_pad_cm */
     /* 0x1D30 */ s32 field_0x1D30; /* bevy_player_p13_18df50 sets it; func_00188F20, func_0018A8C8, func_0018D760 and func_0018C250 read it
                                       (slyview.h) */
-    u8 unknown_0x1D34[0xDC];
+    u8 unknown_0x1D34[0xC];
+    /* 0x1D40 */ s32 field_0x1D40; /* UpdateJtBinocInput: at 7 fewer buttons leave the binoculars */
+    u8 unknown_0x1D44[0xCC];
     /* 0x1E10 */ u8 blendC[0x100]; /* PostSlyLoad: BuildPlainBlend's second argument, with the word at 0x1F10 */
     /* 0x1F10 */ void *field_0x1F10; /* PostSlyLoad: BuildPlainBlend's third argument with blendC (as field_0x14D0 with blendA,
                                         field_0x1BC0 with blendB); UpdateJtSurfaceWalk reads a word at its 0x78 */

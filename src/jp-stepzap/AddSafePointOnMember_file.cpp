@@ -9,24 +9,13 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "safept.h"
-#include "jmp.h"
+#include "pzo_hide.h"
+#include "xp.h"
 
-/* the object at 0x100 of what SLY::ploJtcs points at (a view): its flag at 0xC, its owner from slot 6 */
-struct SAFEMEMBEROBJ {
-    u8 unknown_0x0[0xC];
-    /* 0xC */ int flag;
-    u8 unknown_0x10[0x10];
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual LO *PloOwner(); /* 6 */
-};
-
+/* the object of a hanging jtcs state as far as this file reads it: an attachment with its MEMBER at 0x100 */
 struct SAFEMEMBER {
     u8 unknown_0x0[0x100];
-    SAFEMEMBEROBJ obj;
+    MEMBER member;
 };
 
 extern VECTOR g_2a2dd0;
@@ -45,13 +34,13 @@ void UpdateJtSafePoints(SLY *self)
     switch (self->jts) {
     case 0: case 1: case 5: case 6: case 9: case 10: case 0xb: case 0xc:
     case 0xf: case 0x10: case 0x11: case 0x14: case 0x17: case 0x18: {
-        SURFACE *geom = (SURFACE *)self->psoSurface;
-        if (geom) {
-            float level = geom->unk88;
+        XP *pcontact = (XP *)self->psoSurface;
+        if (pcontact) {
+            float level = pcontact->vecNormal.z;
             if (0.7f < level) {
-                if (!(geom->act->flags & 0x20000000UL)) {
+                if (!(pcontact->axpd[1].pso->grfso & 0x20000000UL)) {
                     if (self->field_0x108C == 0)
-                        AddSafePointOnGeom(self->PvPart9E0(), geom->unk40, geom->pos);
+                        AddSafePointOnGeom(self->PvPart9E0(), (sptr)pcontact->axpd[1].pgeom, pcontact->axpd[1].posConv);
                 }
             }
         }
@@ -60,8 +49,8 @@ void UpdateJtSafePoints(SLY *self)
     case 3:
     case 0x16: {
         SAFEMEMBER *pmember = (SAFEMEMBER *)self->ploJtcs;
-        if (pmember->obj.flag == 0)
-            AddSafePointOnMember(0.0f, self->PvPart9E0(), pmember ? &pmember->obj : 0);
+        if (pmember->member.field_0xC == 0)
+            AddSafePointOnMember(0.0f, self->PvPart9E0(), pmember ? &pmember->member : 0);
         break;
     }
     case 7:
@@ -73,13 +62,9 @@ void UpdateJtSafePoints(SLY *self)
     }
 }
 
-struct SPL { void *pjt; int count; u8 unknown_0x8[8]; SAFEPT items[1]; };
-
-extern "C" float g_2dded0[];
-
 void *memmove(void *, const void *, unsigned int);
 
-static inline SAFEPT *Slot(SPL *list, int found)
+static inline SAFEPT *Slot(SAFEPTLIST *list, int found)
 {
     if (found < list->count)
         return &list->items[0];
@@ -90,13 +75,13 @@ static inline SAFEPT *Slot(SPL *list, int found)
     return &list->items[0];
 }
 
-void AddSafePointOnMember(float parameter, SPL *list, SAFEMEMBEROBJ *pmember)
+void AddSafePointOnMember(float parameter, SAFEPTLIST *list, MEMBER *pmember)
 {
     int found = 1;
     SAFEPT *first;
     for (; found < list->count; found++) {
         first = &list->items[found];
-        if ((void *)pmember == first->pmember && __builtin_fabsf(parameter - first->parameter) < 50.0f) {
+        if (pmember == first->pmember && __builtin_fabsf(parameter - first->parameter) < 50.0f) {
             if (found != 1) {
                 SAFEPT saved = *first;
                 memmove(&list->items[2], &list->items[1], (found - 1) * 32);
@@ -108,10 +93,10 @@ void AddSafePointOnMember(float parameter, SPL *list, SAFEMEMBEROBJ *pmember)
     SAFEPT *slot = Slot(list, found);
     first = slot;
     memset(slot, 0, 0x20);
-    list->items[0].plo = pmember->PloOwner();
-    first->pmember = (MEMBER *)pmember;
+    list->items[0].plo = (LO *)pmember->Slot6();
+    first->pmember = pmember;
     first->parameter = parameter;
-    first->tStamp = g_2dded0[0];
+    first->tStamp = g_2dded0.t;
     list->items[0].plo->grfo |= 1UL << 59;
 }
 
@@ -119,7 +104,7 @@ extern "C" void *memset(void *, int, unsigned int);
 
 extern "C" void AddSafePointOnGeom(void *plist, sptr geomword, QW pos)
 {
-    SPL *list = (SPL *)plist;
+    SAFEPTLIST *list = (SAFEPTLIST *)plist;
     GEOM *pgeom = (GEOM *)geomword;
     SAFEPT *slot;
     SAFEPT *history;
@@ -153,10 +138,10 @@ extern "C" void AddSafePointOnGeom(void *plist, sptr geomword, QW pos)
         pgeom->grf |= 1UL << 51;
     }
     list->items[0].pos = pos;
-    history->tStamp = g_2dded0[0];
+    history->tStamp = g_2dded0.t;
 }
 
-void RemoveSafePoints(SPL *list, LO *plo, GEOM *pgeom)
+void RemoveSafePoints(SAFEPTLIST *list, LO *plo, GEOM *pgeom)
 {
     SAFEPT *dst = list->items;
     SAFEPT *end = list->items + list->count;

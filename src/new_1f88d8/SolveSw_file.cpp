@@ -20,7 +20,7 @@
 #include "vu.h"
 #include "stackframe.h"
 #include "vectorquad.h"
-#include "stackscope.h"
+#include "cstackframe.h"
 
 extern "C" void RecalcSwXpAll(SW *);
 

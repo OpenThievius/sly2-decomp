@@ -4,26 +4,17 @@
 #include "interrupts.h"
 extern "C" {
 
-/* The block list a transfer copies: a source address, a block count and a size selector */
-struct MPEGSTREAM {
-    unsigned int address;     /* 0x00 */
-    int unknown_0x4;          /* 0x04 */
-    int unknown_0x8;          /* 0x08 */
-    int count;                /* 0x0C */
-    int sizeSelect;           /* 0x10 */
-};
-
-void func_0024B9F0(MPEGDEC *decoder, MPEGSTREAM *stream) {
+void func_0024B9F0(MPEGDEC *decoder, MPEGPICTURE *picture) {
     int passCount;
     unsigned int baseAddress;
-    unsigned int sourceAddress = EE_PHYSICAL(stream->address);
+    unsigned int sourceAddress = EE_PHYSICAL(picture->address);
     baseAddress = EE_PHYSICAL(decoder->imageBuffer);
     int blockBytes;
     int quadwordCount;
     int destinationStep;
     if (decoder->pictureStructure == 3 || decoder->strideSelect == 0) {
         int selector = decoder->strideSelect;
-        blockBytes = stream->sizeSelect * 0x180;
+        blockBytes = picture->macroblockHeight * 0x180;
         quadwordCount = blockBytes >> 4;
         if (selector != 0)
             destinationStep = (selector >> 4) * 0x180;
@@ -32,7 +23,7 @@ void func_0024B9F0(MPEGDEC *decoder, MPEGSTREAM *stream) {
         passCount = 1;
     } else {
         destinationStep = (decoder->strideSelect >> 4) * 0xC0;
-        blockBytes = (stream->sizeSelect >> 1) * 0x180;
+        blockBytes = (picture->macroblockHeight >> 1) * 0x180;
         passCount = 2;
         quadwordCount = blockBytes >> 4;
     }
@@ -40,7 +31,7 @@ void func_0024B9F0(MPEGDEC *decoder, MPEGSTREAM *stream) {
     for (pass = 0; pass < passCount; pass++) {
         unsigned int destination = baseAddress;
         int index;
-        for (index = 0; index < stream->count; index++) {
+        for (index = 0; index < picture->macroblockWidth; index++) {
             int busy = func_00239450();
             EE_REGISTER(volatile unsigned int, 0x1000D480) = 0;
             EE_REGISTER(volatile unsigned int, 0x1000D410) = sourceAddress;

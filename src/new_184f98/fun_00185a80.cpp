@@ -3,19 +3,7 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-
-/* a plane: its unit normal in xyz, its distance along it in w (SetPlane writes the normal, then w) */
-union PLANE {
-    QW normal;
-    VECTOR parts;
-};
-
-/* the planes the caller collects (func_001856B8 clears the count, func_001856C0 adds them) */
-struct PLANELIST {
-    s32 cplane;
-    u8 unknown_0x4[0xC];
-    PLANE aplane[1];
-};
+#include "plane.h"
 
 struct FACESHAPE;
 

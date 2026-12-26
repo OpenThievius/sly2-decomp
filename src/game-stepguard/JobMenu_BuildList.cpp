@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "jobmenu.h"
 #include "stackframe.h"
-struct TASKFRAME { int frame; int count; TASK **tasks; };
+#include "taskorder.h"
 extern "C" {
 void JobMenu_Select(JOBMENU *, int);
-extern "C" void OrderTasks(int *, TASK ***);
 int func_00163430(JOB *);
 void StopBlotSpriteLabel(BLOT *, int);
 void *memmove(void *, const void *, unsigned int);

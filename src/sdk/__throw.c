@@ -2,27 +2,22 @@
 /* Corresponds to libgcc's __throw (the compiler's exception runtime); matched from retail's bytes, no libgcc source read (ruled 2026-12-25) */
 // C, not C++: the unwinding builtins below exist only in the C front end of this compiler. Built with -fexceptions.
 #include "types.h"
+#include "ehcontext.h"
 typedef struct UnwindFrame {
     void *stackAddress; /* the stack pointer the frame's caller had */
     int unknown_0x4;
     s64 unknown_0x8[0x5D];
 } UnwindFrame;
 
-typedef struct EhContext {
-    void *handlerLabel;
-    void **dynamicHandlerChain;
-    void *info;
-    void *tableIndex;
-} EhContext;
 
-extern EhContext *(*D_002C60BC)(void);
+extern EHCONTEXT *(*D_002C60BC)(void);
 void __terminate(void);
 UnwindFrame *func_0023FE78(void *address, UnwindFrame *output);
-void *throw_helper(EhContext *context, void *address, UnwindFrame *own, UnwindFrame **target);
+void *throw_helper(EHCONTEXT *context, void *address, UnwindFrame *own, UnwindFrame **target);
 
 void __throw(void)
 {
-    EhContext *context = D_002C60BC();
+    EHCONTEXT *context = D_002C60BC();
     void *handler;
     int stackDistance;
     UnwindFrame targetStorage;
@@ -30,7 +25,7 @@ void __throw(void)
     UnwindFrame *own = &ownStorage;
     UnwindFrame *target = &targetStorage;
 
-    if (context->info == 0) {
+    if (*(void **)context->info == 0) {
         __terminate();
     }
 here:

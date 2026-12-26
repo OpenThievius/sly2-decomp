@@ -4,6 +4,7 @@
 #include "asega.h"
 #include "sw.h"
 #include "sly2.h"
+#include "basicvptr.h"
 extern SW B_003DD490;
 
 void *PvAllocSlotheapImpl(SLOTHEAP *);
@@ -26,10 +27,6 @@ struct ASEGALOCK {
     ~ASEGALOCK() { p->Slot2(); }
 };
 /* retail sets the handle's vtable pointer (0xC) by hand: the handle comes from a slot heap, not from new */
-struct ASEGAVTABLE {
-    u8 unknown_0x0[0xC];
-    void *vtable;
-};
 extern "C" {
 extern char B_002DE578[];
 extern void *D_002CAF48[]; /* the handle's vtable */
@@ -56,7 +53,7 @@ extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLoc
     memset(pasega, 0, 0x60);
     pasega->pframe = 0;
     pasega->psidebag = 0;
-    ((ASEGAVTABLE *)pasega)->vtable = D_002CAF48;
+    ((BASICVPTR *)pasega)->vtable = D_002CAF48;
     pasega->field_0x5C = 0;
     pasega->paseg = paseg;
     pasega->paloRoot = paloRoot;

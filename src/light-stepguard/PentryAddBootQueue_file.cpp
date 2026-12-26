@@ -7,6 +7,7 @@
 #include "include_asm.h"
 #include "bootq.h"
 #include "cmpeg.h"
+#include "episodedesc.h"
 
 extern "C" void *memset(void *, int, unsigned);
 
@@ -38,16 +39,12 @@ extern "C" void AddBootQueueMovie(BOOTQ *pbq, MOVIE *pmovie)
 
 INCLUDE_ASM(0X1A5070);
 
-/* the level record a kind-2 entry carries to RequestTransition (RunNextBootQueueEntry passes BOOTENTRY::field_0x8 on): AddBootQueueLevel tests
-   its words at 4 and 0x3C as AddBootQueueMovie does a MOVIE's (one reader on a guessed class, so a view) */
-struct Level_1A5078 { u8 unknown_0x0[4]; s32 f4; u8 unknown_0x8[0x34]; s32 f3C; };
-
 extern "C" BOOTENTRY *PentryAddBootQueue_1A5078(BOOTQ *, s32);
 
-extern "C" void AddBootQueueLevel(BOOTQ *queue, Level_1A5078 *level, s32 spawnId, s32 grfLoad) {
+extern "C" void AddBootQueueLevel(BOOTQ *queue, EPISODEDESC *level, s32 spawnId, s32 grfLoad) {
     s32 changed;
     if (level == 0) { changed = 0; } else {
-        changed = level->f4 != level->f3C;
+        changed = level->field_0x4 != level->field_0x3C;
     }
     if (changed != 0) {
         BOOTENTRY *entry = PentryAddBootQueue_1A5078(queue, 2);

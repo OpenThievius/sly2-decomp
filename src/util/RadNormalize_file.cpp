@@ -9,6 +9,7 @@
 #include "ps2inline.h"
 #include "smp.h"
 #include "lm.h"
+#include "clq.h"
 
 #define PI 3.1415927f
 #define TWO_PI 6.2831855f
@@ -222,17 +223,12 @@ int CSolveQuadratic(float a, float b, float c, float *roots)
 
 extern "C" {
 // A quadratic: constant + linear * t + square * t * t.
-typedef struct CLQ {
-    f32 constant;
-    f32 linear;
-    f32 square;
-} CLQ;
 
 // The quadratic source(scale * t + offset).
 void RemapQuadraticParameter(CLQ *source, CLQ *dest, f32 scale, f32 offset) {
-    dest->square = (f32) (source->square * scale * scale);
-    dest->linear = (f32) ((2.0f * source->square * scale * offset) + (source->linear * scale));
-    dest->constant = (f32) ((source->square * offset * offset) + (source->linear * offset) + source->constant);
+    dest->g2 = (f32) (source->g2 * scale * scale);
+    dest->g1 = (f32) ((2.0f * source->g2 * scale * offset) + (source->g1 * scale));
+    dest->g0 = (f32) ((source->g2 * offset * offset) + (source->g1 * offset) + source->g0);
 }
 }
 
@@ -346,10 +342,10 @@ void FitQuadraticCurve(CLQ *clq, f32 atZero, f32 atOne, f32 end, f32 atEnd) {
     f32 curvature;
 
     delta = atOne - atZero;
-    clq->constant = atZero;
+    clq->g0 = atZero;
     curvature = (((atEnd - atZero) / end) - delta) / (end - 1.0f);
-    clq->square = curvature;
-    clq->linear = (f32) (delta - curvature);
+    clq->g2 = curvature;
+    clq->g1 = (f32) (delta - curvature);
 }
 }
 
@@ -369,7 +365,8 @@ s32 FCheckLm__FP2LMf(LM *range, f32 value) {
 
 INCLUDE_ASM(0X11D940);
 
-struct LM_11D948 { float gMin; float gMax; };
+/* LM under its own name, so GLimitLm keeps its symbol */
+struct LM_11D948 : LM {};
 
 float GLimitLm(LM_11D948 *range, float value)
 {

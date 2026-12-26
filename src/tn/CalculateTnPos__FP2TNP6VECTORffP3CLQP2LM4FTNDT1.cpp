@@ -48,7 +48,7 @@ void CalculateTnPos(TN *ptn, VECTOR *pdposCrv, float sBase, float dsOffset, CLQ 
     }
     if (ftnd == FTND_MIRROR)
         frame.dposCam.x = -frame.dposCam.x;
-    if (ptn->field_0x120 != 0)
+    if (ptn->fCylinder != 0)
         *(QW *)&frame.dposCam = ComputePolarOffset(frame.dposCam.x, frame.dposCam.y, frame.dposCam.z);
     if (ptn->pcrv != 0) {
         float sCam = (ftnd != FTND_FORWARD) ? sBase - dsOffset : sBase + dsOffset;

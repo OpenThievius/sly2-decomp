@@ -5,11 +5,7 @@ extern "C" float D_FLT_002BE624;
 extern "C" float D_FLT_002BE628;
 extern "C" void func_001EEF70(void*);
 extern "C" QW PosLoWorld(void*);
-/* GoalFollowCrv adds slot 15, SetState (goals.h names it in its comment, the header has no virtual for it yet) */
-struct GOALFOLLOWCRVSTATE : GOALFOLLOWCRV {
-    virtual void SetState(int state);
-};
-extern "C" void GoalFollowCrv_Activate(GOALFOLLOWCRVSTATE* goal)
+extern "C" void GoalFollowCrv_Activate(GOALFOLLOWCRV* goal)
 {
     func_001EEF70(goal);
     goal->posGoal = PosLoWorld(goal->pstep);

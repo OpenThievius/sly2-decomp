@@ -16,8 +16,8 @@ struct LOOTDEF {
     /* 0x4 */ s32 field_0x4;       /* func_0013C3B8 sets it (its third argument): one reader, a record of LOOT's own table */
     /* 0x8 */ s32 fDropOnHit;    /* ZapTakeDamage drops the held loot on any hit while it is set (one reader) */
     /* 0xC */ s32 timed;           /* UpdatePickLoot (its own view): one reader */
-    u8 unknown_0x10[0x4];
-    /* 0x14 */ s32 field_0x14;     /* func_0013C3B8 sets it (its last argument): one reader */
+    /* 0x10 */ s32 fAllowed;       /* Crfodb_OnGrab refuses the loot during a job while it is 0 */
+    /* 0x14 */ s32 field_0x14;     /* func_0013C3B8 sets it (its last argument); Crfodb_OnGrab compares it with the kind the guard takes */
     /* 0x18 */ s32 field_0x18;     /* func_0013C3B8 sets -1: one reader */
     /* 0x1C */ u32 cslot;          /* func_0013C448 reads it as the count of the slots at 0x20, func_0013C3B8 clears it: two readers agree */
     /* 0x20 */ s32 aslot[3];       /* func_0013C448 appends to it, SetLootState hands each to func_001F6978 */
@@ -29,13 +29,17 @@ struct LOOT : SO {
     /* 0x154 */ struct LOOTDEF *alootdef; /* the same two functions */
     /* 0x158 */ struct LOOTDEF *plootdefSel; /* SelectLootDef, func_0013C440 (clears), LootId (reads its id), UpdatePickLoot, ReturnLootToGuard */
     /* 0x15C */ void *pguard;   /* Crfodb_SpawnLoot sets it to the guard that carries it; Crfodb_OnGrab, GiveJtLoot */
-    /* 0x160 */ s32 idThief;   /* UpdatePickLoot (a LOOT method) passes it to DropJtLoot; guess: the id of the thief that carries it */
-    u8 unknown_0x164[0xC];
+    /* 0x160 */ struct JT *pjt;      /* the player that carries it: SetLootState, GiveJtLoot, Crfodb_OnGrab; UpdatePickLoot passes it to DropJtLoot */
+    /* 0x164 */ struct SO *psoClaim; /* SetLootState posts it a message when the loot leaves state 5 */
+    u8 unknown_0x168[0x8];
     /* 0x170 */ QW vHeld;       /* InitPickLoot (from RO_002A2DE0), RenderLoot (scale source) */
-    u8 unknown_0x180[0x4];
+    /* 0x180 */ f32 dtBlend;     /* SetLootState: 0.3 when it lands in the hand, 0 when it starts there */
     /* 0x184 */ s32 state;      /* AdjustLootNewXp (tests 5); HandleLootMessage, UpdatePickLoot */
     /* 0x188 */ f32 tState;     /* UpdatePickLoot (time since state 5 began), RenderLoot (time since state 4 began) */
-    /* 0x18C */ void *psender;  /* HandleLootMessage (LOOT's message handler): the sender of message 8 it acts on; guess */
+    union {
+        /* 0x18C */ void *psender;  /* HandleLootMessage (LOOT's message handler): the sender of message 8 it acts on */
+        /* 0x18C */ struct MATCH *pmatch; /* the effect that flies it (SetLootState), which ReleaseEffect ends with message 8 */
+    };
 };
 #else
 /* the C view: the three words func_0013C3B8 reads past SO's 0x150 bytes */

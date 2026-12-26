@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "asega.h"
 #include "jtpipe.h"
-/* the object PostJtLoadPipe prepares: a Jt, then two entries from 0x50 and a word EnsureAsegBlendDynamic fills at 0x70 */
-struct JTPIPEBLEND {
-    void *pjt;
-    u8 unknown_0x4[0x4C];
-    PIPEBLENDENTRY aent[2];
-    s32 unk70;
-};
+/* JTPIPE under its own name, so PostJtLoadPipe keeps its symbol */
+struct JTPIPEBLEND : JTPIPE {};
+
 extern "C" {
 ASEGCHN *PchnFindAseg(ASEG *, void *, int, int);
 void EnsureAsegBlendDynamic(void *, int, int, void *, int, void *, void *, void *);
@@ -30,5 +26,5 @@ void PostJtLoadPipe(JTPIPEBLEND *ppipe)
         }
         pent++;
     } while (--i >= 0);
-    EnsureAsegBlendDynamic(ppipe->pjt, 0x10, 2, &ppipe->aent[0], 0, 0, 0, &ppipe->unk70);
+    EnsureAsegBlendDynamic(ppipe->pjt, 0x10, 2, &ppipe->aent[0], 0, 0, 0, &ppipe->pasegSlide);
 }

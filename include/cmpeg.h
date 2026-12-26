@@ -48,7 +48,7 @@ struct CQueueOutputIop {
     /* 0x20 */ s32 ibRead;    /* Reset clears it */
     /* 0x24 */ s32 cbFree;
     /* 0x28 */ s32 cbQueued;  /* Reset clears it */
-    /* 0x2C */ s32 field_0x2C; /* Reset clears it */
+    /* 0x2C */ s32 cbTotal;   /* Reset clears it; CQueueOutputIop_CbWrite adds what it sent */
     void Reset();
 };
 
