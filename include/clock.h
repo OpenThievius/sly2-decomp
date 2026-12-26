@@ -7,6 +7,13 @@
 #define SLY2_CLOCK_H
 #include "types.h"
 
+/* the length of one frame: PAL runs at 50 Hz */
+#ifdef VERSION_EU
+#define FRAME_SECONDS (1.0f / 50.0f)
+#else
+#define FRAME_SECONDS (1.0f / 60.0f)
+#endif
+
 struct CLOCK {
     /* 0x0 */ f32 t;  /* the time: Warp_SetState */
     /* 0x4 */ f32 dt; /* the last frame's length: UpdateWarp */

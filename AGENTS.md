@@ -41,6 +41,20 @@ a port is **additive** (headers, typedefs, asserts, metadata, notes) and never c
   records it in `config/matching/function_status.tsv`, with PS2 FPU behaviour (no denormals, infinities or NaNs) where results depend on it.
 - **No "equivalent C".** C that behaves like a function but does not reproduce its bytes is not a match: never in `src/` or the reports.
 
+## PAL source
+
+One source builds both versions (ruled 2026-12-26, as [sly1-decomp](https://github.com/OpenThievius/sly1-decomp)). `make pal` compiles each
+file again with `-DVERSION_EU` and the same flags; where PAL's bytes differ, the file says so under that macro, at the smallest unit that
+holds the difference. US is the default branch: it must stay byte-identical (`make elf`).
+
+1. **A type** PAL lays out differently: fields under `#ifdef VERSION_EU` in the shared header, never a second PAL struct.
+2. **A constant**: one name, defined per version, in the header that owns the quantity (`include/clock.h` `FRAME_SECONDS`), or at the top of
+   the file when only that file reads it. A literal becomes an expression of the name only where both versions fold to exactly retail's value.
+3. **A few lines**: `#ifdef VERSION_EU` / `#else` / `#endif` around whole statements, PAL's first.
+4. **A whole function** that differs throughout: two full definitions under `#ifdef` / `#else`.
+
+Test the macro alone (`#ifdef VERSION_EU`, `#ifndef VERSION_EU`): no `#elif`, no compound test. All matching rules apply to PAL's branch.
+
 ## Matching rules
 
 - **A match is retail's bytes in a build that equals retail.** Not an object on its own, not a masked comparison, not a model's claim.

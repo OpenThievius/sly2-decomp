@@ -4,7 +4,7 @@
 
   .venv/bin/python scripts/version_check.py        (after scripts/pair_versions.py: it reads config/eu/map.tsv)
 
-Each matched function (data/matching/functions.tsv, status `matched`) is compiled the way try.py compiles it and compared with the
+Each matched function (data/matching/functions.tsv, status `matched`) is compiled the way try.py compiles it, with -DVERSION_EU, and compared with the
 function that config/eu/map.tsv pairs it with in the other executable (a function inside a whole file, src/MANIFEST.tsv `whole_file`, is
 read from that file's object at its offset instead, the file compiled once as `make elf` compiles it): the fields the object relocates (the targets of calls, the
 %hi/%lo of an address) are masked on both sides, the rest must be equal. A score of 0 means the same C gives the other version's
@@ -35,6 +35,7 @@ import scorer  # noqa: E402
 from progress import Progress  # noqa: E402
 
 compare = scorer.compare
+PAL_FLAGS = ['-DVERSION_EU']  # PAL's branch of the shared source (AGENTS.md "PAL source")
 
 
 US_ELF = os.path.join(LAB, 'work', 'elf', 'SCUS_973.16')
@@ -92,7 +93,7 @@ def compile_whole(file, start):
     os.makedirs(scorer.BUILD, exist_ok=True)
     path = os.path.join(scorer.BUILD, f'whole-{start:06X}-{os.getpid()}.o')
     ok, _ = compile_unit.compile_object('c' if file.endswith('.c') else 'c++', os.path.join(LAB, 'src', file), path, assembler=compile_unit.assembler_for(start),
-                                        localize=False, vu0=compile_unit.vu0_for(start), movables=compile_unit.movables_for(start), flags=compile_unit.flags_for(start))
+                                        localize=False, vu0=compile_unit.vu0_for(start), movables=compile_unit.movables_for(start), flags=[*compile_unit.flags_for(start), *PAL_FLAGS])
     return (path, make_whole_files.function_symbols(path)) if ok else (None, {})
 
 
@@ -119,7 +120,7 @@ def check(row, other_address, other_elf, whole=None):
     os.makedirs(scorer.BUILD, exist_ok=True)
     path = stem + '.o'
     try:
-        ok, _ = compile_unit.compile_object(language, source, path, assembler=compile_unit.assembler_for(address), include=scorer.INCLUDE, localize=False, vu0=compile_unit.vu0_for(address), movables=compile_unit.movables_for(address), flags=compile_unit.flags_for(address))
+        ok, _ = compile_unit.compile_object(language, source, path, assembler=compile_unit.assembler_for(address), include=scorer.INCLUDE, localize=False, vu0=compile_unit.vu0_for(address), movables=compile_unit.movables_for(address), flags=[*compile_unit.flags_for(address), *PAL_FLAGS])
         if not ok:
             return None, []
         arguments = types.SimpleNamespace(object=path, address=other_address, elf=other_elf, symbol=row['name'], size=int(row['size']), export=None, quiet=True, symbols=None)
@@ -160,6 +161,7 @@ def cache_context():
     """What every cached result depends on besides the function itself: the toolchain, the headers the sources include and the split assembly
     the whole files include from."""
     digest = hashlib.sha1(scorer.fingerprint().encode())
+    digest.update(repr(PAL_FLAGS).encode())
     digest.update(tree_digest(scorer.INCLUDE, ('.h', '.hpp')).encode())
     digest.update(tree_digest(os.path.join(LAB, 'build', 'splat', 'asm'), ('.s',)).encode())
     return digest.hexdigest()

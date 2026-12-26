@@ -1,19 +1,19 @@
 {
  "measures": {
-  "fuzzy_match_percent": 96.493942,
+  "fuzzy_match_percent": 96.514107,
   "total_code": "1388568",
-  "matched_code": "1339884",
-  "matched_code_percent": 96.493942,
+  "matched_code": "1340164",
+  "matched_code_percent": 96.514107,
   "total_data": "525924",
   "matched_data": "357484",
   "matched_data_percent": 67.972559,
   "total_functions": 6463,
-  "matched_functions": 6349,
-  "matched_functions_percent": 98.236113,
-  "complete_code": "881460",
-  "complete_code_percent": 63.479786,
+  "matched_functions": 6350,
+  "matched_functions_percent": 98.251586,
+  "complete_code": "881740",
+  "complete_code_percent": 63.499951,
   "total_units": 432,
-  "complete_units": 388
+  "complete_units": 389
  },
  "units": [
   {
@@ -6277,7 +6277,7 @@
     {
      "name": ".text",
      "size": "280",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {}
     }
    ],
@@ -6285,7 +6285,7 @@
     {
      "name": "MarkClockTick__FP5CLOCK",
      "size": "280",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "demangled_name": "MarkClockTick(CLOCK*)"
      },
@@ -6293,7 +6293,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "progress_categories": [
      "game",
      "sly1",
@@ -6301,19 +6301,19 @@
     ]
    },
    "measures": {
-    "fuzzy_match_percent": 0.0,
+    "fuzzy_match_percent": 100.0,
     "total_code": "280",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "280",
+    "matched_code_percent": 100.0,
     "matched_data_percent": 100.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "280",
+    "complete_code_percent": 100.0,
     "complete_data_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    }
   },
   {
@@ -61621,19 +61621,19 @@
    "id": "game",
    "name": "Game code",
    "measures": {
-    "fuzzy_match_percent": 96.244607,
+    "fuzzy_match_percent": 96.267029,
     "total_code": "1248764",
-    "matched_code": "1201868",
-    "matched_code_percent": 96.244607,
+    "matched_code": "1202148",
+    "matched_code_percent": 96.267029,
     "matched_data_percent": 100.0,
     "total_functions": 5956,
-    "matched_functions": 5855,
-    "matched_functions_percent": 98.304231,
-    "complete_code": "881460",
-    "complete_code_percent": 70.586596,
+    "matched_functions": 5856,
+    "matched_functions_percent": 98.321021,
+    "complete_code": "881740",
+    "complete_code_percent": 70.609018,
     "complete_data_percent": 100.0,
     "total_units": 429,
-    "complete_units": 388
+    "complete_units": 389
    }
   },
   {
@@ -61659,19 +61659,19 @@
    "id": "sly1",
    "name": "Sly 1 engine code",
    "measures": {
-    "fuzzy_match_percent": 95.824753,
+    "fuzzy_match_percent": 95.859742,
     "total_code": "800240",
-    "matched_code": "766828",
-    "matched_code_percent": 95.824753,
+    "matched_code": "767108",
+    "matched_code_percent": 95.859742,
     "matched_data_percent": 100.0,
     "total_functions": 3756,
-    "matched_functions": 3675,
-    "matched_functions_percent": 97.84345,
-    "complete_code": "571052",
-    "complete_code_percent": 71.360092,
+    "matched_functions": 3676,
+    "matched_functions_percent": 97.870075,
+    "complete_code": "571332",
+    "complete_code_percent": 71.395081,
     "complete_data_percent": 100.0,
     "total_units": 341,
-    "complete_units": 312
+    "complete_units": 313
    }
   },
   {
@@ -61697,19 +61697,19 @@
    "id": "core",
    "name": "Core and memory",
    "measures": {
-    "fuzzy_match_percent": 97.807918,
+    "fuzzy_match_percent": 98.064516,
     "total_code": "109120",
-    "matched_code": "106728",
-    "matched_code_percent": 97.807918,
+    "matched_code": "107008",
+    "matched_code_percent": 98.064516,
     "matched_data_percent": 100.0,
     "total_functions": 534,
-    "matched_functions": 530,
-    "matched_functions_percent": 99.250936,
-    "complete_code": "78884",
-    "complete_code_percent": 72.291056,
+    "matched_functions": 531,
+    "matched_functions_percent": 99.438202,
+    "complete_code": "79164",
+    "complete_code_percent": 72.547654,
     "complete_data_percent": 100.0,
     "total_units": 63,
-    "complete_units": 60
+    "complete_units": 61
    }
   },
   {

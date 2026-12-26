@@ -10,7 +10,6 @@ us_address	name	other_address	size	reason	score	addresses
 0x14b660	func_0014B660		16	no-pair		
 0x14b670	CFileLocation_Cb		28	no-pair		
 0x14b690	PchzFidName_14b690		12	no-pair		
-0x14d0b8	MarkClockTick__FP5CLOCK	0x14d0e0	280	code	4	ok
 0x14d6d8	InitCm	0x14d700	484	code	2	ok
 0x14db70	RecalcCmFrustrum__FP2CM	0x14db98	228	code	1	ok
 0x14dc58	UpdateCmMat4	0x14dc80	936	code	2	ok

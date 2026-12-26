@@ -1967,7 +1967,7 @@ us_address	name	other_address	pair	score	addresses
 0x14CE88	func_0014CE88	0X14CEB0	same	0	ok
 0x14CFC0	StaticInitSharedSlotheaps_thunk	0X14CFE8	same	0	ok
 0x14D068	InitClock	0X14D090	same	0	ok
-0x14D0B8	MarkClockTick__FP5CLOCK	0X14D0E0	same	4	ok
+0x14D0B8	MarkClockTick__FP5CLOCK	0X14D0E0	same	0	ok
 0x14D1D0	SetClockRate	0X14D1F8	same	0	ok
 0x14D1F8	RecalcClockRate	0X14D220	identical	0	ok
 0x14D240	TickReadCount	0X14D268	identical	0	ok
