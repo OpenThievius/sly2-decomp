@@ -1,23 +1,7 @@
 us_address	name	other_address	size	reason	score	addresses
-0x13d328	Crfodb_SetLootId	0x13d328	212	addresses	0	1
-0x13da18	LoadSwFromBrx	0x13da18	1380	code	14	1
+0x13da18	LoadSwFromBrx	0x13da18	1380	code	14	
 0x14b670	CFileLocation_Cb		28	no-pair		
-0x161a58	bevy_game_app_job_level_loaded	0x161a88	1204	addresses	0	3
-0x165e38	StartGameFromSave	0x165db0	464	addresses	0	1
-0x1a50f8	AddBootQueueCardCheck	0x1a50c0	28	addresses	0	1
-0x1a7518	main	0x1a74f8	276	addresses	0	2
-0x1ab868	CreateMemoryCardSaveFiles	0x1ab950	424	addresses	0	2
 0x1ac260	WriteMemoryCardKeyedFile		448	no-pair		
-0x1acfe0	func_001ACFE0	0x1ad108	388	addresses	0	1
-0x1afb88	PauseMenu_ApplyOption	0x1afd00	1024	addresses	0	4
-0x1b2820	func_001B2820	0x1b29e0	8	code	2	ok
-0x1b2828	MpegDisplayThread	0x1b2a80	280	code	26	ok
-0x1b3bd0	Execute__5CMpeg	0x1b3e58	748	addresses	0	1
-0x1d8ff8	ApplyOptionsFromSave	0x1d9388	644	addresses	0	1
-0x1dd820	func_001DD820	0x1ddbd0	100	addresses	0	1
-0x1dd920	TitleMenu_Update	0x1ddcf0	484	addresses	0	2
-0x1ddbf0	GetTitlePromptText	0x1de1f8	336	addresses	0	5
-0x20e3c0	CreateSwSavePaths	0x20eb80	896	addresses	0	12
 		0x13d3fc	4	pal-only		
 		0x13df7c	28	pal-only		
 		0x143b08	32	pal-only		

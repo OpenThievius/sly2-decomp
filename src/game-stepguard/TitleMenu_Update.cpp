@@ -22,7 +22,7 @@ void SelectLanguage(PAUSEITEM *);
 extern MEMCARDMENU B_002E6550;
 extern char B_003DD490[];
 extern PAUSEMENU B_003D9ED0;
-extern PAUSEITEM B_003DA578[];
+extern PAUSEITEM g_apauseitemLanguage[];
 extern int D_002C35B8[];
 extern PAUSELABELS D_002C35F0;
 }
@@ -104,14 +104,14 @@ void TitleMenu_Update(MENU *menu)
             func_001A2C48(&clanguage, &ailanguage);
             for (int ilanguage = 0; ilanguage < clanguage; ilanguage++) {
                 int language = ailanguage[ilanguage];
-                PAUSEITEM *item = &B_003DA578[ilanguage];
+                PAUSEITEM *item = &g_apauseitemLanguage[ilanguage];
                 memset(item, 0, 0x20);
                 int kind = D_002C35B8[language];
                 item->citemSub = language;
                 item->pfnActivate = SelectLanguage;
                 item->kind = kind;
             }
-            PauseMenu_Push(&B_003D9ED0, clanguage, B_003DA578, (BLOT *)blot, &D_002C35F0);
+            PauseMenu_Push(&B_003D9ED0, clanguage, g_apauseitemLanguage, (BLOT *)blot, &D_002C35F0);
         }
     }
 }

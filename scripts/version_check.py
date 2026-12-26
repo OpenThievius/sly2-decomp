@@ -8,28 +8,30 @@ Each matched function (data/matching/functions.tsv, status `matched`) is compile
 function that config/eu/map.tsv pairs it with in the other executable (a function inside a whole file, src/MANIFEST.tsv `whole_file`, is
 read from that file's object at its offset instead, the file compiled once as `make elf` compiles it): the fields the object relocates (the targets of calls, the
 %hi/%lo of an address) are masked on both sides, the rest must be equal. A score of 0 means the same C gives the other version's
-instructions: the function counts for that version, whatever addresses its calls and data have there. `--symbols` is not used: what the
-masked fields point at is the next step.
+instructions. What the masked fields point at is checked next, by symbol: the same source compiled for US and joined to retail's US words
+gives every symbol's US address, the other version's object and words give its address there. A call must reach the function
+config/eu/map.tsv pairs with the US one, a US data address must have one counterpart (config/eu/addresses.tsv, the majority of the sites
+that name the same symbol and offset in both versions), a symbol must have one address in the other version whatever offsets it is used with,
+and the object's own .rodata (jump tables, constants) must hold what the other executable holds there.
 
 Writes config/eu/c_status.tsv (us_address, name, other_address, pair status, score, addresses: `ok`, the number of mismatching sites, or empty
-without a score) and prints the counts."""
+without a score) and prints the counts, then one line per mismatching site."""
 import argparse
 import concurrent.futures
 import csv
-import difflib
 import hashlib
 import os
 import pickle
 import sys
 import types
-from collections import Counter
+from collections import Counter, namedtuple
 
 LAB = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 sys.path.insert(0, os.path.join(LAB, 'scripts', 'matching'))
 sys.path.insert(0, os.path.join(LAB, 'scripts', 'build'))
 sys.path.insert(0, os.path.join(LAB, 'scripts'))
+from elftools.elf.elffile import ELFFile  # noqa: E402
 import tables  # noqa: E402
-import pair_versions  # noqa: E402
 import compile_unit  # noqa: E402
 from asm_units import whole_files  # noqa: E402
 import make_whole_files  # noqa: E402
@@ -51,20 +53,6 @@ def address_of(hi_word, lo_word):
     return ((hi_word & 0xFFFF) << 16) + low & 0xFFFFFFFF
 
 
-def us_indices(us_words, other_words):
-    """{index in the other version's words: index of the US word it corresponds to}. Equal lengths pair by position; otherwise the two are
-    aligned with addresses and immediates of address-forming instructions dropped, so an inserted instruction does not shift the rest."""
-    if len(us_words) >= len(other_words):
-        return {index: index for index in range(len(other_words))}
-    matcher = difflib.SequenceMatcher(None, [pair_versions.normalise(word) for word in other_words],
-                                      [pair_versions.normalise(word) for word in us_words], autojunk=False)
-    found = {}
-    for tag, low, high, us_low, us_high in matcher.get_opcodes():
-        if tag in ('equal', 'replace'):
-            found.update(zip(range(low, high), range(us_low, us_high)))
-    return found
-
-
 def compared_size(object_path, symbol, size, resized=False):
     """The bytes to compare in the other version: the US size, or the compiled function's when the other version's code is longer (or, for
     a pair found by alignment, `resized`, whenever they differ: it may be shorter)."""
@@ -77,34 +65,106 @@ def compared_size(object_path, symbol, size, resized=False):
     return size
 
 
-def sites(object_path, symbol, us_address, other_address, size, other_elf):
-    """[(kind, US address, other address)] of the relocation sites of the object's function: `call` for a jal/j, `data` for a %hi/%lo pair."""
-    try:
-        _, object_words, relocations, _ = compare.read_object_function(object_path, symbol)
-    except SystemExit:
-        try:
-            _, object_words, relocations, _ = compare.read_object_function(object_path, None)
-        except SystemExit:
-            return []
-    count = len(object_words)
-    us_words = compare.read_target_words(US_ELF, us_address, size)
-    other_words = compare.read_target_words(other_elf, other_address, max(size, 4 * count))
-    if len(other_words) < count:
-        return []
-    us_index = us_indices(us_words, other_words[:count])
-    found, pending = [], {}
+Site = namedtuple('Site', 'kind symbol addend address holds')  # kind: `call` (jal/j), `data` (%hi/%lo pair) or `local` (the object's own section)
+
+
+def static_symbols(object_path):
+    """The names only this object sees: another file may use the same one for something else."""
+    with open(object_path, 'rb') as handle:
+        return {symbol.name for symbol in ELFFile(handle).get_section_by_name('.symtab').iter_symbols() if symbol['st_info']['bind'] == 'STB_LOCAL' and symbol.name}
+
+
+def rodata_holds(object_path, start, addend, target, address, size, elf):
+    """Whether the executable holds at `target` what the object's .rodata holds at `addend`: a jump table or a constant, a string whole."""
+    if not compare.rodata_matches(object_path, start, addend, target, address, size, elf):
+        return False
+    with open(object_path, 'rb') as handle:
+        text = ELFFile(handle).get_section_by_name('.rodata').data()[addend:].split(b'\0')[0]
+    if len(text) < 4 or any(byte >= 0x80 for byte in text):
+        return True
+    first = target & ~3
+    words = compare.read_target_words(elf, first, len(text) + 8 & ~3)
+    return b''.join(word.to_bytes(4, 'little') for word in words)[target - first:].startswith(text + b'\0')
+
+
+def sites(object_path, symbol, address, size, elf, scope):
+    """[Site] of the relocation sites of the object's function, `address` read from the words `elf` has at the function's `address`; None when
+    those words are not the object's (relocated fields aside), since a site then says nothing. `holds` is False for a `local` site where the
+    executable does not have what the object's section holds. `scope` names the source: it qualifies the symbols only this object sees."""
+    _, object_words, relocations, start = compare.read_object_function(object_path, symbol)
+    object_words = compare.strip_trailing_nops(object_words)
+    words = compare.read_target_words(elf, address, 4 * len(object_words))
+    masks = [compare.MASK_BY_RELOCATION_TYPE.get(relocations[index][0], 0xFFFFFFFF) if index in relocations else 0xFFFFFFFF for index in range(len(object_words))]
+    if len(words) != len(object_words) or any((ours ^ theirs) & mask for ours, theirs, mask in zip(object_words, words, masks)):
+        return None
+    found, high_of, static = [], {}, static_symbols(object_path)
     for index in sorted(relocations):
         kind, name = relocations[index]
-        there = us_index.get(index)  # None: an instruction only the other version has
-        if kind == 4 and there is not None:  # R_MIPS_26
-            found.append(('call', (us_words[there] & 0x03FFFFFF) << 2, (other_words[index] & 0x03FFFFFF) << 2))
+        label = f'{name} ({scope})' if name in static else name
+        if kind == 4:  # R_MIPS_26
+            found.append(Site('call', label, (object_words[index] & 0x03FFFFFF) << 2, (words[index] & 0x03FFFFFF) << 2, True))
         elif kind == 5:  # R_MIPS_HI16
-            pending[name] = index
-        elif kind == 6 and name in pending:  # R_MIPS_LO16
-            high = pending[name]
-            if there is not None and us_index.get(high) is not None:
-                found.append(('data', address_of(us_words[us_index[high]], us_words[there]), address_of(other_words[high], other_words[index])))
+            high_of[name] = index
+        elif kind == 6:  # R_MIPS_LO16; before any %hi of its symbol (the lui sits later, in a delay slot) it belongs to the next one
+            high = high_of.get(name, next((later for later in sorted(relocations) if later > index and relocations[later] == (5, name)), None))
+            if high is None:
+                found.append(Site('local', name, 0, 0, False))
+                continue
+            addend, target = address_of(object_words[high], object_words[index]), address_of(words[high], words[index])
+            if name == '.text':  # a label inside the function
+                found.append(Site('local', name, addend - start, target, target == address + addend - start))
+            elif name.startswith('.'):
+                found.append(Site('local', name, addend, target, name == '.rodata' and rodata_holds(object_path, start, addend, target, address, max(size, 4 * len(words)), elf)))
+            else:
+                found.append(Site('data', label, addend, target, True))
     return found
+
+
+def symbol_bases(us_sites):
+    """{symbol: US address} from the US sites of one or more functions; a symbol two sites place differently is left out."""
+    bases = {}
+    for site in us_sites:
+        if site.kind != 'local':
+            bases.setdefault(site.symbol, set()).add(site.address - site.addend & 0xFFFFFFFF)
+    return {symbol: found.pop() for symbol, found in bases.items() if len(found) == 1}
+
+
+def data_pairs(us_sites, other_sites):
+    """[(US address, other address)] of the data sites that name the same symbol and offset in both versions, and of the object's own data (its
+    offsets move with the constants before it) in order, when both versions use as many."""
+    there = {(site.symbol, site.addend): site.address for site in us_sites if site.kind == 'data'}
+    pairs = [(there[site.symbol, site.addend], site.address) for site in other_sites if site.kind == 'data' and (site.symbol, site.addend) in there]
+    own, other_own = (sorted({(site.symbol, site.addend, site.address) for site in found if site.kind == 'local' and site.holds}) for found in (us_sites, other_sites))
+    if len(own) == len(other_own):
+        pairs += [(mine[2], theirs[2]) for mine, theirs in zip(own, other_own)]
+    return pairs
+
+
+def majority(pairs):
+    """{key: Counter of its values} and {key: its most common value}."""
+    votes = {}
+    for key, value in pairs:
+        votes.setdefault(key, Counter())[value] += 1
+    return votes, {key: counter.most_common(1)[0][0] for key, counter in votes.items()}
+
+
+def wrong_sites(us_sites, other_sites, all_bases, pair_of, consensus, placed):
+    """[(Site, expected address or None)] of the sites that do not point at the counterpart of what the source names. `all_bases` places the symbols
+    this function only uses in the other version, `placed` is {symbol: its address in the other version}."""
+    bases = {**all_bases, **symbol_bases(us_sites)}
+    paired = {(site.symbol, site.addend) for site in us_sites if site.kind == 'data'}
+    wrong = []
+    for site in other_sites:
+        if site.kind == 'local':
+            if not site.holds:
+                wrong.append((site, None))
+            continue
+        us_target = bases[site.symbol] + site.addend if site.symbol in bases else None
+        expected = [pair_of.get(us_target), placed[site.symbol] + site.addend if site.symbol in placed else None]
+        if (site.symbol, site.addend) in paired:  # another offset may be another member where the layouts differ: `placed` checks it
+            expected.append(consensus.get(us_target))
+        wrong += [(site, address) for address in expected if address is not None and address != site.address][:1]
+    return wrong
 
 
 def whole_rows(manifest_path=None):
@@ -127,13 +187,18 @@ def compile_functions(source, path, address, include, flags):
     return make_whole_files.function_symbols(path) if ok else None
 
 
+def us_object(path):
+    """Where the US object of the same source goes."""
+    return path[:-len('.o')] + '-us.o'
+
+
 def compile_whole(file, start):
     """(object path, {offset: symbol}, {US offset: symbol}) of a whole file compiled as `make elf` compiles it (INCLUDE_ASM from build/splat),
     once for the other version and once for US, or (None, {}, {})."""
     os.makedirs(scorer.BUILD, exist_ok=True)
     path = os.path.join(scorer.BUILD, f'whole-{start:06X}-{os.getpid()}.o')
     source = os.path.join(LAB, 'src', file)
-    us_symbols = compile_functions(source, path, start, None, [])
+    us_symbols = compile_functions(source, us_object(path), start, None, [])
     symbols = compile_functions(source, path, start, None, PAL_FLAGS)
     return (path, symbols, us_symbols) if symbols is not None and us_symbols is not None else (None, {}, {})
 
@@ -152,51 +217,58 @@ def object_symbol(symbols, us_symbols, offset):
 
 
 def check(row, other_address, other_elf, whole=None, resized=False):
-    """(score, sites) of the function's own source against the other executable; the score is None when it does not compile or compare.
+    """(score, US sites, other version's sites) of the function's own source against both executables; the score is None when it does not
+    compile or compare, the sites of a version are None when its code is not the object's.
     `whole` is (object, symbols, US symbols, start) for a function inside a whole file: see object_symbol."""
-    address = int(row['address'], 16)
+    address, size = int(row['address'], 16), int(row['size'])
     if whole is not None:
-        object_path, symbols, us_symbols, start = whole
-        symbol = object_symbol(symbols, us_symbols, address - start)
-        if object_path is None or symbol is None:
-            return None, []
-        arguments = types.SimpleNamespace(object=object_path, address=other_address, elf=other_elf, symbol=symbol, size=compared_size(object_path, symbol, int(row['size']), resized), export=None, quiet=True, symbols=None)
-        try:
-            output = compare.compare(arguments)
-        except SystemExit:
-            return None, []
-        return scorer.score_of(output), sites(object_path, symbol, address, other_address, int(row['size']), other_elf)
+        path, symbols, us_symbols, start = whole
+        return compare_versions(path, symbols, us_symbols, address - start, row, other_address, other_elf, resized) if path else (None, None, None)
     source = os.path.join(LAB, row['source'])
     if not os.path.isfile(source):
-        return None, []
-    language = 'c' if source.endswith('.c') else 'c++'
-    stem = os.path.join(scorer.BUILD, f'v{address:06X}-{os.getpid()}-{next(scorer._counter)}')
+        return None, None, None
     os.makedirs(scorer.BUILD, exist_ok=True)
-    path = stem + '.o'
+    path = os.path.join(scorer.BUILD, f'v{address:06X}-{os.getpid()}-{next(scorer._counter)}.o')
     try:
-        ok, _ = compile_unit.compile_object(language, source, path, assembler=compile_unit.assembler_for(address), include=scorer.INCLUDE, localize=False, vu0=compile_unit.vu0_for(address), movables=compile_unit.movables_for(address), flags=[*compile_unit.flags_for(address), *PAL_FLAGS])
-        if not ok:
-            return None, []
-        symbols = make_whole_files.function_symbols(path)
-        symbol = row['name']
-        if len(symbols) > 1 and symbol not in symbols.values():  # PAL's branch added a function of its own to the file
-            us_symbols = compile_functions(source, stem + '-us.o', address, scorer.INCLUDE, [])
-            os.remove(stem + '-us.o')
-            symbol = object_symbol(symbols, us_symbols or {}, 0) or symbol
-        arguments = types.SimpleNamespace(object=path, address=other_address, elf=other_elf, symbol=symbol, size=compared_size(path, symbol, int(row['size']), resized), export=None, quiet=True, symbols=None)
-        try:
-            output = compare.compare(arguments)
-        except SystemExit:
-            arguments.symbol = None
-            try:
-                output = compare.compare(arguments)
-            except SystemExit:
-                return None, []
-        return scorer.score_of(output), sites(path, arguments.symbol, address, other_address, int(row['size']), other_elf)
+        symbols = compile_functions(source, path, address, scorer.INCLUDE, PAL_FLAGS)
+        us_symbols = compile_functions(source, us_object(path), address, scorer.INCLUDE, [])
+        if symbols is None or us_symbols is None:
+            return None, None, None
+        return compare_versions(path, symbols, us_symbols, None, row, other_address, other_elf, resized)
     finally:
-        for leftover in (path, path + '.tmp', path + '.s'):
-            if os.path.exists(leftover):
-                os.remove(leftover)
+        for output in (path, us_object(path)):
+            for leftover in (output, output + '.tmp', output + '.s'):
+                if os.path.exists(leftover):
+                    os.remove(leftover)
+
+
+def function_named(object_path, *names):
+    """The name of the object's function that the first of `names` finds (None: its only function), or None."""
+    for name in names:
+        try:
+            return compare.read_object_function(object_path, name)[0]
+        except SystemExit:
+            continue
+    return None
+
+
+def compare_versions(path, symbols, us_symbols, offset, row, other_address, other_elf, resized):
+    """check() for the function at `offset` of a whole file's objects, or (None) for the one a source of its own holds, the two objects compiled."""
+    address, size = int(row['address'], 16), int(row['size'])
+    if offset is None:
+        us_symbol = function_named(us_object(path), row['name'], None)
+        symbol = us_symbol if us_symbol in symbols.values() else function_named(path, row['name'], None)
+        symbol = symbol or object_symbol(symbols, us_symbols, 0)
+    else:
+        us_symbol, symbol = us_symbols.get(offset), object_symbol(symbols, us_symbols, offset)
+    if symbol is None:
+        return None, None, None
+    arguments = types.SimpleNamespace(object=path, address=other_address, elf=other_elf, symbol=symbol, size=compared_size(path, symbol, size, resized), export=None, quiet=True, symbols=None)
+    try:
+        score, scope = scorer.score_of(compare.compare(arguments)), f'{address - (offset or 0):#x}'
+        return score, sites(us_object(path), us_symbol, address, size, US_ELF, scope), sites(path, symbol, other_address, size, other_elf, scope)
+    except SystemExit:
+        return None, None, None
 
 
 CACHE_PATH = os.path.join(LAB, 'work', 'matching', 'pal_cache.pkl')
@@ -252,7 +324,7 @@ def load_cache():
     try:
         with open(CACHE_PATH, 'rb') as handle:
             return pickle.load(handle)
-    except (OSError, EOFError, pickle.UnpicklingError, AttributeError):
+    except (OSError, EOFError, pickle.UnpicklingError, AttributeError, TypeError):
         return {}
 
 
@@ -297,15 +369,14 @@ def main():
         progress.begin(name)
         key = keys.get(address)
         if pair and key in cache:
-            score, found = cache[key]
-            fresh[key] = (score, found)
+            result = fresh[key] = cache[key]
         else:
             whole = (*wholes[inside[address]], inside[address][1]) if pair and address in inside else None
-            score, found = check(row, int(pair['other_address'], 16), arguments.other, whole, pair['status'] in ('aligned', 'manual')) if pair else (None, [])
+            result = check(row, int(pair['other_address'], 16), arguments.other, whole, pair['status'] in ('aligned', 'manual')) if pair else (None, None, None)
             if pair and key is not None:
-                fresh[key] = (score, found)
-        progress.tick(f'{name}: {score}', name)
-        return row, pair, score, found
+                fresh[key] = result
+        progress.tick(f'{name}: {result[0]}', name)
+        return (row, pair, *result)
 
     results = []
     with concurrent.futures.ThreadPoolExecutor(arguments.jobs) as pool:
@@ -315,34 +386,35 @@ def main():
     with open(CACHE_PATH, 'wb') as handle:  # only the keys of this run: a result of a function that changed or went away is dropped
         pickle.dump(fresh, handle)
     for object_path, _, _ in wholes.values():
-        if object_path and os.path.exists(object_path):
-            os.remove(object_path)
+        for output in (object_path, us_object(object_path)) if object_path else ():
+            if os.path.exists(output):
+                os.remove(output)
     pair_of = {address: int(row['other_address'], 16) for address, row in pairs.items()}
-    votes = {}
-    for _, _, _, found in results:
-        for kind, us_target, other_target in found:
-            if kind == 'data':
-                votes.setdefault(us_target, Counter())[other_target] += 1
-    consensus = {us_target: counter.most_common(1)[0][0] for us_target, counter in votes.items()}
-
-    def mismatches(found):
-        count = 0
-        for kind, us_target, other_target in found:
-            expected = pair_of.get(us_target) if kind == 'call' else consensus.get(us_target)
-            count += expected is not None and expected != other_target
-        return count
+    joined = [(us_sites, other_sites) for _, _, _, us_sites, other_sites in results if us_sites is not None and other_sites is not None]
+    listed = compare.read_symbol_addresses(scorer.SYMBOLS)  # for a symbol no US site names
+    all_bases = {**{site.symbol: address for _, other_sites in joined for site in other_sites if (address := listed.get(site.symbol, listed.get(site.symbol.split('__')[0]))) is not None},
+                 **symbol_bases(site for us_sites, _ in joined for site in us_sites)}
+    votes, consensus = majority(pair for us_sites, other_sites in joined for pair in data_pairs(us_sites, other_sites))
+    _, placed = majority((site.symbol, site.address - site.addend & 0xFFFFFFFF) for _, other_sites in joined for site in other_sites if site.kind != 'local')
+    details = []
 
     os.makedirs(os.path.dirname(arguments.out), exist_ok=True)
     counts, sizes = Counter(), Counter()
     with open(arguments.out, 'w', encoding='utf-8') as handle:
         handle.write('us_address\tname\tother_address\tpair\tscore\taddresses\n')
-        for row, pair, score, found in results:
+        for row, pair, score, us_sites, other_sites in results:
             other = pair['other_address'] if pair else ''
-            wrong = mismatches(found) if score is not None else None
+            wrong = None  # not known: no score, or code that differs, whose sites say nothing
+            if score == 0 and us_sites is not None and other_sites is not None:
+                found = wrong_sites(us_sites, other_sites, all_bases, pair_of, consensus, placed)
+                details += [(row, site, expected) for site, expected in found]
+                wrong = len(found)
+            elif score == 0:
+                details.append((row, None, None))
             handle.write(f'{row["address"]}\t{row["name"]}\t{other}\t{pair["status"] if pair else "none"}\t{"" if score is None else score}\t'
                          f'{"" if wrong is None else "ok" if not wrong else wrong}\n')
             kind = ('unpaired' if not pair else 'no result' if score is None else 'different' if score > 5 else 'near' if score
-                    else 'exact, addresses differ' if wrong else 'exact')
+                    else 'exact, addresses differ' if wrong or wrong is None else 'exact')
             counts[kind] += 1
             sizes[kind] += int(row['size'])
     with open(os.path.join(os.path.dirname(arguments.out), 'addresses.tsv'), 'w', encoding='utf-8') as handle:
@@ -353,6 +425,9 @@ def main():
     for kind in ('exact', 'exact, addresses differ', 'near', 'different', 'no result', 'unpaired'):
         print(f'{kind:10} {counts[kind]:5} functions  {sizes[kind]:8} bytes  {100 * sizes[kind] / total_size:5.1f}%')
     print(f'{len(votes)} data addresses mapped; {total} matched US functions checked against {os.path.basename(arguments.other)}')
+    for row, site, expected in details:
+        print(f'{row["address"]} {row["name"]}: ' + ('its US code is not the US object: sites not checked' if site is None else f'{site.kind} {site.symbol}+{site.addend:#x} is not what the other version holds at {site.address:#x}' if expected is None
+                                                   else f'{site.kind} {site.symbol}+{site.addend:#x} is {site.address:#x} there, expected {expected:#x}'))
     return 0
 
 

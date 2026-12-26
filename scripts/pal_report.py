@@ -159,7 +159,7 @@ def make_bridge(status_path, us_names):
     bridge = {}
     for row in csv.DictReader(open(status_path, encoding='utf-8'), delimiter='\t'):
         address = int(row['us_address'], 16)
-        name = us_names.get(address)
+        name = us_names.get(address) or f'func_{address:08X}'  # the US report's name of a function the symbol list lacks
         if name and name != row['name']:
             bridge[address] = name
     return bridge

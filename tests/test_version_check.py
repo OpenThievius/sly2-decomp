@@ -8,12 +8,23 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import pair_versions  # noqa: E402
 import version_check  # noqa: E402
 
-ADD, JUMP, STORE, LOAD = 0x00431021, 0x03E00008, 0xAFBF0000, 0x8FBF0000
-
 
 class VersionCheckTest(unittest.TestCase):
-    def test_an_inserted_instruction_does_not_shift_the_later_pairs(self):
-        self.assertEqual(version_check.us_indices([STORE, LOAD, JUMP], [STORE, ADD, LOAD, JUMP]), {0: 0, 2: 1, 3: 2})
+    def wrong(self, other_address, holds=True):
+        site = version_check.Site
+        us_sites = [site('call', 'callee', 0, 0x100000, True)]
+        other_sites = [site('call', 'callee', 0, other_address, holds)]
+        return version_check.wrong_sites(us_sites, other_sites, {}, {0x100000: 0x100040}, {}, {})
+
+    def test_a_call_to_the_paired_function_is_right(self):
+        self.assertEqual(self.wrong(0x100040), [])
+
+    def test_a_call_to_another_function_is_wrong(self):
+        self.assertEqual([expected for _, expected in self.wrong(0x100080)], [0x100040])
+
+    def test_object_rodata_that_the_other_version_does_not_hold_is_wrong(self):
+        local = version_check.Site('local', '.rodata', 0, 0x200000, False)
+        self.assertEqual(version_check.wrong_sites([], [local], {}, {}, {}, {}), [(local, None)])
 
     def test_a_function_that_moved_is_found_by_its_us_symbol(self):
         self.assertEqual(version_check.object_symbol({0: 'first', 24: 'second'}, {0: 'first', 16: 'second'}, 16), 'second')

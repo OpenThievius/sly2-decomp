@@ -7529,3 +7529,4 @@ D_FLT_002C40E0 = 0x002C40E0; // source:provisional
 D_FLT_002C4104 = 0x002C4104; // source:provisional
 D_FLT_002C41DC = 0x002C41DC; // source:provisional
 D_FLT_002C43F4 = 0x002C43F4; // source:provisional
+g_apauseitemLanguage = 0x003DA578; // source:provisional
