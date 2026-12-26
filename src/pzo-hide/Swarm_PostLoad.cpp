@@ -24,7 +24,7 @@ void Swarm_PostLoad(SWARM *self)
         group->pcrv = (CRV *)PloFindSwObject_thunk(&B_003DD490, 4, group->oid, self);
         if (group->pcrv == 0) {
             index--;
-            self->cgroup = self->cgroup - 1;
+            self->cgroup -= 1;
         } else {
             InitDl__FP2DLi(&group->dl, SWARMRIDER_DLE_OFFSET);
             for (count = 0; count < group->total; count++) {

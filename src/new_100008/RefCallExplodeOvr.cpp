@@ -4,13 +4,12 @@
 #include "refsplice.h"
 struct BASIC;
 struct EXPL;
-struct AOT { int v[6]; };
 extern "C" void SendTwoVectorMessage(EXPL *, unsigned, int, QW, QW, float, float);
-extern const AOT RO_002A3C38;
+extern const ARGTYPES<6> RO_002A3C38;
 
 CRef RefCallExplodeOvr(EXPL *expl, int count, CRef *args)
 {
-    AOT aotyp = RO_002A3C38;
+    ARGTYPES<6> aotyp = RO_002A3C38;
     int flags;
     int palo;
     VECTOR vec;

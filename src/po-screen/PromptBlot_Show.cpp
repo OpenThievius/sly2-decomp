@@ -1,17 +1,16 @@
-#include "types.h"
-struct Blot { u8 unknown_0x0[0x7C]; int state; u8 unknown_0x80[0x110 - 0x80]; int fHandsOff; };
+#include "blot.h"
 struct SW;
 extern "C" {
-void Blot_Show(Blot *, int);
+void Blot_Show(BLOT *, int);
 void SetHandsOff(SW *, int);
-int PlayBlotSpriteLabel(Blot *, int);
+int PlayBlotSpriteLabel(BLOT *, int);
 extern SW B_003DD490;
 
-void PromptBlot_Show(Blot *pblot, int labelStart) {
-    if (pblot->state == -1) {
+void PromptBlot_Show(RESTARTBLOT *pblot, int labelStart) {
+    if (pblot->cur == -1) {
         Blot_Show(pblot, labelStart);
         SetHandsOff(&B_003DD490, 0);
-        pblot->fHandsOff = 1;
+        pblot->field_0x110 = 1;
         PlayBlotSpriteLabel(pblot, 0x33A);
     }
 }

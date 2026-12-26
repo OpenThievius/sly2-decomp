@@ -5,6 +5,7 @@
 #include "lm.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 
 extern "C" {
 int FAbsorbSoWkr(SO *pso, WKR *pwkr);
@@ -23,12 +24,6 @@ extern LM D_002C21F0; /* vertical speed */
 extern LM D_002C21F8; /* spin about the horizontal axis */
 extern LM D_002C2200; /* spin about the up axis */
 }
-
-/* a scale in lane x of a quadword that has its own stack slot */
-union VU_SCALE {
-    QW q;
-    VECTOR v;
-};
 
 /* the unit vector along `vector`, or `fallback` when it is too short */
 static inline void NormalizeOrFallback(QW *presult, QW vector, QW fallback)
@@ -69,7 +64,7 @@ extern "C" int FAbsorbVehicleWkr(VEHICLE *pvehicle, WKR *pwkr)
         float sXY = GRandInRange(D_002C21D0.gMin, D_002C21D0.gMax);
         float sZ = GRandInRange(D_002C21D8.gMin, D_002C21D8.gMax);
         dvelLinear.m_q = ComputePolarOffset(rad, sXY, sZ);
-        VU_SCALE spin;
+        VECTORQUAD spin;
         spin.q = VectorFromFloat(GRandInRange(D_002C21E0.gMin, D_002C21E0.gMax));
         dvelAngular.m_q = VectorOfLength(spin.q, CrossProduct(g_2a2dc0, dvelLinear.m_q), g_2a2da0);
         break;

@@ -7,5 +7,5 @@ void CQueueOutputIop::Reset()
     cbQueued = 0;
     ibRead = 0;
     ibWrite = 0;
-    field_0x2C = 0;
+    cbTotal = 0;
 }

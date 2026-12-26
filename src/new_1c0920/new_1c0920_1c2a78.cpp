@@ -4,29 +4,11 @@
 #include "splicesizes.h"
 #include "sly2.h"
 #include "m2c_macros.h"
-
-#ifdef __mips__
-/* retail's view of the two frames of B_002DEA50 (the FRM of frm.h): the GIF buffer at 0x8 and the VIF buffer at 0x18, each a pointer and a size */
-struct DESC { u8 unknown_0x0[8]; char *pbufA; int cbA; u8 unknown_0x10[0x18 - 0x10]; char *pbufB; int cbB; u8 unknown_0x20[0x50 - 0x20]; };
-#define DESC_PBUFA pbufA
-#define DESC_CBA cbA
-#define DESC_PBUFB pbufB
-#define DESC_CBB cbB
-#define DESC_BUFFER(address) (address)
-#else
-/* a host: pointers are 8 bytes, so a frame is the shared FRM and its buffers are the ones OpenFrame hands the GIF and VIF streams */
 #include "frm.h"
-typedef FRM DESC;
-#define DESC_PBUFA pqwGifBuffer
-#define DESC_CBA cqwGifBuffer
-#define DESC_PBUFB pqwVifBuffer
-#define DESC_CBB cqwVifBuffer
-#define DESC_BUFFER(address) ((QW *)(address))
-#endif
 
 extern "C" int B_003D3980;
 
-extern "C" DESC B_002DEA50[2];
+extern "C" FRM B_002DEA50[2];
 
 extern "C" char B_003CF980[];
 
@@ -38,7 +20,7 @@ extern "C" void FlushCache(int);
 
 /* Retail computes &B_002DEA50 into one register and copies it into the
  * loop pointer in case 3 and default (addiu; daddu), with a nop before
- * those loops. Per-loop `int idesc` / `DESC *pdesc` let combine fold the
+ * those loops. Per-loop `int idesc` / `FRM *pdesc` let combine fold the
  * copy away (score 11); the copy survives when the index and the pointer
  * are single locals declared at function scope and reused by all three
  * loops, which is how the original declared them. */
@@ -47,35 +29,35 @@ extern "C" void SetFrameBufferMode(int bufmode)
     if (bufmode == B_003D3980)
         return;
     int idesc;
-    DESC *pdesc;
+    FRM *pdesc;
     FlushCache(0);
     B_003D3980 = bufmode;
     switch (bufmode) {
     case 3:
         for (idesc = 0; idesc < 2; idesc++) {
             pdesc = &B_002DEA50[idesc];
-            pdesc->DESC_PBUFA = DESC_BUFFER(B_002F7980 + idesc * 0x6000);
-            pdesc->DESC_CBA = 0x600;
-            pdesc->DESC_PBUFB = DESC_BUFFER(B_00303980 + idesc * 0x58000);
-            pdesc->DESC_CBB = 0x5800;
+            pdesc->pqwGifBuffer = (QW *)(B_002F7980 + idesc * 0x6000);
+            pdesc->cqwGifBuffer = 0x600;
+            pdesc->pqwVifBuffer = (QW *)(B_00303980 + idesc * 0x58000);
+            pdesc->cqwVifBuffer = 0x5800;
         }
         break;
     case 2:
         for (idesc = 0; idesc < 2; idesc++) {
             pdesc = &B_002DEA50[idesc];
-            pdesc->DESC_PBUFA = DESC_BUFFER(B_003CF980 + idesc * 0x1800);
-            pdesc->DESC_CBA = 0x180;
-            pdesc->DESC_PBUFB = DESC_BUFFER(B_003CF980 + 0x3000 + idesc * 0x800);
-            pdesc->DESC_CBB = 0x80;
+            pdesc->pqwGifBuffer = (QW *)(B_003CF980 + idesc * 0x1800);
+            pdesc->cqwGifBuffer = 0x180;
+            pdesc->pqwVifBuffer = (QW *)(B_003CF980 + 0x3000 + idesc * 0x800);
+            pdesc->cqwVifBuffer = 0x80;
         }
         break;
     default:
         for (idesc = 0; idesc < 2; idesc++) {
             pdesc = &B_002DEA50[idesc];
-            pdesc->DESC_CBA = 0;
-            pdesc->DESC_PBUFA = DESC_BUFFER(0);
-            pdesc->DESC_CBB = 0;
-            pdesc->DESC_PBUFB = DESC_BUFFER(0);
+            pdesc->cqwGifBuffer = 0;
+            pdesc->pqwGifBuffer = 0;
+            pdesc->cqwVifBuffer = 0;
+            pdesc->pqwVifBuffer = 0;
         }
     }
 }
@@ -114,43 +96,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitSlotheaps_1c2bc8(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitSlotheaps_1c2bc8(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

@@ -2,47 +2,33 @@
 #include "rhythm.h"
 #define RHYTHM_CUES_MAX 3
 
-/* rhythm.h's RHYTHMNOTE with the time it was queued at 0x10 */
-struct QUEUEDCUE {
-    /* 0x0 */ DANCER *dancer;
-    /* 0x4 */ int button;
-    /* 0x8 */ int oid;
-    /* 0xC */ float time;
-    /* 0x10 */ float queuedTime;
-    /* 0x14 */ int isPlayed;
-    /* 0x18 */ int isAnnounced;
-    /* 0x1C */ int isPressed;
-    /* 0x20 */ int isDone;
-};
 
-/* rhythm.h's RHYTHM, its cues seen as QUEUEDCUE */
-struct CUEQUEUE { u8 unknown_0x0[0x1C0]; int count; QUEUEDCUE cues[RHYTHM_CUES_MAX]; };
 extern "C" {
 void *memmove(void *, const void *, unsigned int);
 extern char B_003DD040;
 float MarkClockTickRealOnly__FP5CLOCK(void *);
 
 /* Queues a cue for a dancer: the move for `button` at `time`. A full queue drops its oldest cue. */
-void QueueRhythmCue(CUEQUEUE *rhythm, DANCER *dancer, int button, int oid, float time)
+void QueueRhythmCue(RHYTHM *rhythm, DANCER *dancer, int button, int oid, float time)
 {
-    int cueCount = rhythm->count;
-    QUEUEDCUE *cue;
+    int cueCount = rhythm->cnote;
+    RHYTHMNOTE *cue;
     if (cueCount == RHYTHM_CUES_MAX) {
-        int cueSize = sizeof(QUEUEDCUE);
-        memmove(&rhythm->cues[0], &rhythm->cues[1], (RHYTHM_CUES_MAX - 1) * sizeof(QUEUEDCUE));
-        cue = (QUEUEDCUE *)((char *)&rhythm->cues[-1] + rhythm->count * cueSize);
+        int cueSize = sizeof(RHYTHMNOTE);
+        memmove(&rhythm->anote[0], &rhythm->anote[1], (RHYTHM_CUES_MAX - 1) * sizeof(RHYTHMNOTE));
+        cue = (RHYTHMNOTE *)((char *)&rhythm->anote[-1] + rhythm->cnote * cueSize);
     } else {
-        rhythm->count = cueCount + 1;
-        cue = &rhythm->cues[cueCount];
+        rhythm->cnote = cueCount + 1;
+        cue = &rhythm->anote[cueCount];
     }
-    cue->dancer = dancer;
-    cue->button = button;
+    cue->pdancer = dancer;
+    cue->btn = button;
     cue->oid = oid;
     cue->time = time;
-    cue->queuedTime = MarkClockTickRealOnly__FP5CLOCK(&B_003DD040);
-    cue->isPlayed = 0;
-    cue->isAnnounced = 0;
-    cue->isPressed = 0;
-    cue->isDone = 0;
+    cue->tQueued = MarkClockTickRealOnly__FP5CLOCK(&B_003DD040);
+    cue->fPlayed = 0;
+    cue->fAnnounced = 0;
+    cue->fHit = 0;
+    cue->fDone = 0;
 }
 }

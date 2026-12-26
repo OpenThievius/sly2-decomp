@@ -4,7 +4,7 @@
 #include "goals.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-union VU_SCALE { QW q; VECTOR v; };
+#include "vectorquad.h"
 struct VT { u8 unknown_0x0[0x118]; short delta; short index; void (*fn)(char *, QW); }; /* STEPGUARD slot 35 (Slot35) */
 struct GUARDVTVIEW { u8 unknown_0x0[0xC]; VT *vt; }; /* the guard seen through its vtable pointer */
 
@@ -41,7 +41,7 @@ int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data) {
                 switch (data->event) {
                 case 0x15E: {
                     QW vel = func_00204E38(guard, sender, data->arg);
-                    VU_SCALE scale;
+                    VECTORQUAD scale;
                     scale.q = VectorFromFloat(-1.0f);
                     guard->velGoal = VectorScaleX(vel, scale.q);
                     /* kept as a hand-written vtable call: the virtual Slot35 hoists the guard load and moves the vtable and matrix loads

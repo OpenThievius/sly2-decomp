@@ -6,25 +6,21 @@
 #include "types.h"
 #include "rgba.h"
 #include "loadinglogo.h"
+#include "fbsprite.h"
 #include "screen.h"
 
-struct GIFS_1C93E0 { int words[4]; };
-
-struct XF2_1C93E0 { float a, b, c, d, x, y; };
-
-struct PART_1C93E0 { int ctri; LOGOTRI *atri; RGBA rgba; };
-
+struct GIFS;
 extern "C" {
-void AddPrimPack__4GIFSiiUl(GIFS_1C93E0 *, int, int, u64);
-void PackAD__4GIFSll(GIFS_1C93E0 *, s64, s64);
-void PackRGBA__4GIFSUi(GIFS_1C93E0 *, unsigned int);
-void BeginGifRegListTag(GIFS_1C93E0 *, int, u64);
-void ListXYZF__4GIFSiiii(GIFS_1C93E0 *, int, int, int, int);
-extern PART_1C93E0 B_003D3A00[];
+void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
+void PackAD__4GIFSll(GIFS *, s64, s64);
+void PackRGBA__4GIFSUi(GIFS *, unsigned int);
+void BeginGifRegListTag(GIFS *, int, u64);
+void ListXYZF__4GIFSiiii(GIFS *, int, int, int, int);
+extern LOGOPART B_003D3A00[];
 extern LOGOVERTEX D_002C10D0[];
 }
 
-extern "C" void DrawLoadingLogo(GIFS_1C93E0 *pgifs, XF2_1C93E0 *pxf, float alpha)
+extern "C" void DrawLoadingLogo(GIFS *pgifs, AFFINE2D *pxf, float alpha)
 {
     RGBA rgba;
     LOGOVERTEX vec;
@@ -35,7 +31,7 @@ extern "C" void DrawLoadingLogo(GIFS_1C93E0 *pgifs, XF2_1C93E0 *pxf, float alpha
     PackAD__4GIFSll(pgifs, 0x47, 0x31001);
     PackAD__4GIFSll(pgifs, 0x42, 0x44);
     for (ipart = 0; ipart < 5; ipart++) {
-        PART_1C93E0 *ppart = &B_003D3A00[ipart];
+        LOGOPART *ppart = &B_003D3A00[ipart];
         AddPrimPack__4GIFSiiUl(pgifs, 0, 2, 0xE1);
         rgba = ppart->rgba;
         rgba.a = (int)(rgba.a * alpha);
@@ -46,8 +42,8 @@ extern "C" void DrawLoadingLogo(GIFS_1C93E0 *pgifs, XF2_1C93E0 *pxf, float alpha
             LOGOTRI *ptri = &ppart->atri[itri];
             for (int ivtx = 0; ivtx < 3; ivtx++) {
                 vec = D_002C10D0[ptri->ipos[ivtx]];
-                pos.x = pxf->a * vec.x + pxf->c * vec.y + pxf->x;
-                pos.y = pxf->b * vec.x + pxf->d * vec.y + pxf->y;
+                pos.x = pxf->a * vec.x + pxf->c * vec.y + pxf->e;
+                pos.y = pxf->b * vec.x + pxf->d * vec.y + pxf->f;
                 ListXYZF__4GIFSiiii(pgifs, (int)((pos.x * 0.8f + 1792.0f) * 16.0f),
                                     (int)((pos.y * GS_LINES_PER_UNIT + GS_FIELD_TOP) * 16.0f), 0, 0);
             }
@@ -62,7 +58,7 @@ extern "C" void *memset(void *, int, unsigned int);
 
 extern "C" void *CreateSlotheapSwAlign(void *, int, int, int);
 
-extern "C" PART_1C93E0 B_003D3A00[];
+extern "C" LOGOPART B_003D3A00[];
 
 extern "C" char RO_002C1740[], RO_002C19C0[], RO_002C1AC8[], RO_002C1B50[], RO_002C1BD8[];
 
@@ -73,20 +69,20 @@ extern "C" char B_004520A8[], B_004520D0[], B_004520F8[], B_00452120[], B_004521
 void StaticInitLoadingLogo(int arg0, int arg1)
 {
     if (arg1 == 0xFFFF && arg0 != 0) {
-        PART_1C93E0 *p = B_003D3A00;
-        memset(p, 0, sizeof(PART_1C93E0));
+        LOGOPART *p = B_003D3A00;
+        memset(p, 0, sizeof(LOGOPART));
         p->ctri = 53; p->atri = (LOGOTRI *)RO_002C1740; SetRgba(&p->rgba, 47, 58, 127, 127);
         p++;
-        memset(p, 0, sizeof(PART_1C93E0));
+        memset(p, 0, sizeof(LOGOPART));
         p->ctri = 22; p->atri = (LOGOTRI *)RO_002C19C0; SetRgba(&p->rgba, 47, 58, 127, 127);
         p++;
-        memset(p, 0, sizeof(PART_1C93E0));
+        memset(p, 0, sizeof(LOGOPART));
         p->ctri = 11; p->atri = (LOGOTRI *)RO_002C1AC8; SetRgba(&p->rgba, 95, 95, 95, 127);
         p++;
-        memset(p, 0, sizeof(PART_1C93E0));
+        memset(p, 0, sizeof(LOGOPART));
         p->ctri = 11; p->atri = (LOGOTRI *)RO_002C1B50; SetRgba(&p->rgba, 95, 95, 95, 127);
         p++;
-        memset(p, 0, sizeof(PART_1C93E0));
+        memset(p, 0, sizeof(LOGOPART));
         p->ctri = 62; p->atri = (LOGOTRI *)RO_002C1BD8; SetRgba(&p->rgba, 95, 95, 95, 127);
         if (++B_002DD2E0 == 1) CreateSlotheapSwAlign(B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         if (++B_002DD2E4 == 1) CreateSlotheapSwAlign(B_004520D0, VARB_SIZE, 0x800, 0x10);

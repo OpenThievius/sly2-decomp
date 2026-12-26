@@ -2,21 +2,19 @@
 #include "clock.h"
 #include "sly2.h"
 #include "memcard.h"
+#include "memcardmenu.h"
 extern "C" {
 int FSwLoadBusy(void *);
 extern char B_003DD490[];
 extern void *g_2deb4c;
-struct MENU { u8 unknown_0x0[0x44]; int phase; };
-extern MENU B_002E6550;
-/* a pointer to member function (MCPMF) as retail loads it: eight unaligned bytes */
-struct CallbackConstant { s64 v; } __attribute__((packed));
-extern const CallbackConstant g_2a6ba0; /* PollMemoryCard */
+extern MEMCARDMENU B_002E6550;
+extern const MCPMFCONSTANT g_2a6ba0; /* PollMemoryCard */
 void StartBackgroundJob(MEMCARD *, MCPMFARG);
 void func_001AB630(SAVE *, int);
 void SetSaveState(SAVE *, int);
 int IsMoviePlaying(void *);
 int func_001B01E8(void *);
-void MemcardMenu_SetState(MENU *, int);
+void MemcardMenu_SetState(MEMCARDMENU *, int);
 extern char B_002F66B0[]; /* the movie player */
 extern char B_003D9ED0[]; /* the pause menu */
 }

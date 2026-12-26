@@ -3,6 +3,7 @@
 #include "murray.h"
 #include "clock.h"
 #include "asega.h"
+#include "runblend.h"
 extern "C" {
 void SetXfKind(void *, XF *, int);
 void ResetRunBlendFootsteps(void *);
@@ -12,20 +13,9 @@ void ApplyAsegToHandle(float, float, void *, void *, int, void *);
 void func_001F1448(void *, void *, int, int, void *);
 extern QW g_2a2dd0;
 }
-/* What SetMurrayCarryState reads of the player past the fields of murray.h: the three animation bindings of the carry states
-   (inside the carry blend part, one reader each: a view). The phase of the carry blend is STEP::uPhase. */
-struct MURRAYCARRYVIEW {
-    u8 unknown_0x0[0x1464];
-    void *pasegState1;
-    u8 unknown_0x1468[0xA8];
-    void *psm;
-    u8 unknown_0x1514[0x8];
-    void *pasegState2;
-};
 
 void SetMurrayCarryState(MURRAY *m, int carrys)
 {
-    MURRAYCARRYVIEW *view = (MURRAYCARRYVIEW *)m;
     int old = m->iapasegByIndex;
     if (carrys == old)
         return;
@@ -49,17 +39,17 @@ void SetMurrayCarryState(MURRAY *m, int carrys)
     case 0:
         SetXfKind(m, m->pxfLinear, 1);
         SetXfKind(m, m->pxfAngular, 1);
-        psm = view->psm;
+        psm = m->psmCarry;
         m->velGoal = g_2a2dd0;
         break;
     case 1:
-        paseg = (ASEG *)view->pasegState1;
+        paseg = (ASEG *)((RUNBLEND *)m->runBlendCarry)->pasegbl;
         tStart = m->uPhase * paseg->tLength;
         ResetRunBlendFootsteps(m->runBlendA);
         grfapl = 9;
         break;
     case 2:
-        paseg = (ASEG *)view->pasegState2;
+        paseg = m->pasegCarryState2;
         grfapl = 9;
         tStart = m->uPhase * paseg->tLength;
         break;

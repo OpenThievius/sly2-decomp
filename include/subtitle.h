@@ -21,4 +21,15 @@ struct SUBTITLE {
     /* 0x4 */ struct Color4 color; /* func_00227788 and func_00227728 set it from func_002275B8 (copied byte-aligned) */
     /* 0x8 */ u32 grf;      /* func_00227788 clears it; func_00227940 tests its bits */
 };
+
+/* a flag of SUBTITLE::grf and the character it is spelt with */
+struct GRFCHAR {
+    u32 grf;
+    u8 ch;
+};
+
+/* the sixteen of them (0x2A97F8): func_00227940 */
+struct GRFTABLE {
+    struct GRFCHAR entry[16];
+};
 #endif

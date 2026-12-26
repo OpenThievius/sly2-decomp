@@ -1,25 +1,23 @@
 #include "so.h"
 #include "xf.h"
-extern "C" XF *func_001F4C58(SO *arg0, int arg1, int arg2) {
-    XF *var_a0;
-    int var_v0;
-    int var_v1;
-    int temp_a3;
+extern "C" XF *func_001F4C58(SO *object, int oid, int kind) {
+    XF *xf;
+    int index;
+    int count;
 
-    temp_a3 = arg0->cxf;
-    var_v1 = 0;
-    if (temp_a3 > 0) {
-        var_a0 = arg0->axf;
+    count = object->cxf;
+    index = 0;
+    if (count > 0) {
+        xf = object->axf;
         do {
-            var_v1++;
-            if (var_a0->id == arg1) {
-                if (var_a0->dof == arg2) {
-                    return var_a0;
+            index++;
+            if (xf->id == oid) {
+                if (xf->dof == kind) {
+                    return xf;
                 }
             }
-            var_v0 = var_v1 < temp_a3;
-            var_a0++;
-        } while (var_v0 != 0);
+            xf++;
+        } while (index < count);
     }
     return 0;
 }

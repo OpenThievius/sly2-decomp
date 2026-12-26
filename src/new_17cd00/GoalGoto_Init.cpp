@@ -3,11 +3,8 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "sly2.h"
+#include "pathzone.h"
 extern SW B_003DD490;
-struct GLOBAL3E1A5C {
-    u8 unknown_0x0[0x28];
-    s32 field_0x28;
-};
 extern "C" {
 void func_001EEF68(GOALGOTO *pgoal);
 
@@ -19,7 +16,7 @@ void GoalGoto_Init(GOALGOTO *pgoal) {
     *(f32 *)(base + 0xA0) = -3.4028235e38f;
     *(s32 *)(base + 0x30) = -1;
     *(s32 *)(base + 0x38) = -1;
-    *(s32 *)(base + 0xA4) = ((GLOBAL3E1A5C *)B_003DD490.ppzgraph)->field_0x28;
+    *(s32 *)(base + 0xA4) = B_003DD490.ppzgraph->stamp;
 }
 
 }

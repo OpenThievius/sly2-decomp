@@ -1,12 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-#include "types.h"
+#include "episodedesc.h"
 
-struct EPISODEDESC {
-    u8 unknown_0x0[0x4];
-    s32 field_0x4;
-    u8 unknown_0x8[0x34];
-    s32 field_0x3C;
-};
 extern struct EPISODEDESC *B_003E1C50;
 
 struct EPISODEDESC *PdescFromEpisode(s32 episode) {

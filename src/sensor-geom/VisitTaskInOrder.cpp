@@ -1,34 +1,7 @@
 #include "sly2.h"
 #include "job.h"
+#include "causescope.h"
 extern "C" void VisitTaskInOrder_self(TASK *, int *, TASK **, int, int);
-struct CAUSESCOPE {
-    JOB *job;
-    TASK *task;
-    int cause;
-    int arg;
-    CAUSESCOPE(TASK *target, int newCause, int newArg)
-    {
-        job = 0;
-        task = target;
-        if (target) {
-            cause = task->cause;
-            task->cause = newCause;
-            arg = task->causeArg;
-            task->causeArg = newArg;
-        }
-    }
-    ~CAUSESCOPE()
-    {
-        if (job) {
-            job->cause = cause;
-            job->causeArg = arg;
-        }
-        if (task) {
-            task->cause = cause;
-            task->causeArg = arg;
-        }
-    }
-};
 void VisitTaskInOrder(TASK *task, int *count, TASK **tasks, int depth, int jobDepth)
 {
     int visits = task->cVisit + 1;

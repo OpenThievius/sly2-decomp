@@ -11,6 +11,7 @@
 #include "include_asm.h"
 #include "bis.h"
 #include "alloc.h"
+#include "timedcall.h"
 
 extern "C" {
 void CFramePtr_Assign(void *, void *);
@@ -43,13 +44,12 @@ void func_001FF830()
     ShutdownCatalog();
 }
 
-struct PAIR_1FF858 { s32 count; u8 unknown_0x4[4]; u8 ref[8]; PAIR_1FF858 *next; };
-struct ENTRY { PAIR_1FF858 *ppair; void *pframe; };
-struct BLOCK { s32 id; s32 cEntry; ENTRY *aentry; BLOCK *pnext; };
+struct Entry { CPair *ppair; CFrame *pframe; };
+struct BLOCK { s32 id; s32 cEntry; Entry *aentry; BLOCK *pnext; };
 struct WORK16 {
     union {
         ALLOCREQ req;
-        PAIR_1FF858 *ppair;
+        CPair *ppair;
     };
     s32 unknown_0x4[2];
 };
@@ -62,7 +62,7 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *request)
 
 extern "C" {
 void CPairPtr_Destructor(void *, int);
-void UnlinkPairNode(PAIR_1FF858 *);
+void UnlinkPairNode(CPair *);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 void PpairSerializeIn(WORK16 *, BufferedStream *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
@@ -88,12 +88,12 @@ void ReadSpliceBlock(SW *psw, int id, BufferedStream *pbis)
         ref.req.cb = -1;
         pblock->cEntry = cEntry;
         work.req.cb = cEntry * 8;
-        pblock->aentry = (ENTRY *)PvAllocSwImpl__Fi(Aligned(&work.req));
+        pblock->aentry = (Entry *)PvAllocSwImpl__Fi(Aligned(&work.req));
         for (; index < cEntry; index++) {
-            ENTRY *pentry = &pblock->aentry[index];
+            Entry *pentry = &pblock->aentry[index];
             PpairSerializeIn(&work, pbis);
             if (work.ppair != 0)
-                work.ppair->count++;
+                work.ppair->cref++;
             pentry->ppair = work.ppair;
             pentry->pframe = 0;
             if (B_003E1C34 != 0) {
@@ -101,9 +101,9 @@ void ReadSpliceBlock(SW *psw, int id, BufferedStream *pbis)
                 pbis->SkipBlock();
                 pbis->SkipBlock();
             }
-            PAIR_1FF858 *ppair = work.ppair;
+            CPair *ppair = work.ppair;
             if (ppair != 0) {
-                if (--ppair->count == 0) {
+                if (--ppair->cref == 0) {
                     CPairPtr_Destructor(&ppair->next, 2);
                     CRef_Destruct_1FF858(&ppair->ref);
                     UnlinkPairNode(ppair);
@@ -133,8 +133,6 @@ extern "C" void *PframeFromSpliceBlock(SW *psw, int iblock)
 INCLUDE_ASM(0X1FFA68);
 
 /* the frames are splicenodes.h's CFrame: the count in its GNODE, the block entry flag at 0x24 */
-
-struct Entry { void *ppair; CFrame *pframe; };
 
 struct Block { u8 unknown_0x0[8]; Entry *aentry; };
 
@@ -210,43 +208,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void func_001FFBA0(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void func_001FFBA0(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

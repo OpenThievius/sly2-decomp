@@ -1,7 +1,6 @@
 #include "sly2.h"
 #include "jt.h"
-struct Kind { int p0; int idx; };
-struct Carried { char p0[0x224]; int sid; char p1[0x244 - 0x228]; Kind *pkind; };
+#include "coin.h"
 struct Rec { int a; int sid; int c; };
 extern "C" {
 extern char B_003DD490;
@@ -17,14 +16,14 @@ void func_00211420(char *pchzDest)
     JT *pjt = (JT *)PpoSwFocusBase(&B_003DD490);
     if (pjt != 0) {
         if (FIsBasicDerivedFrom(pjt, 0x34)) {
-            Carried *pcarried = (Carried *)pjt->pcarried;
+            COIN *pcarried = (COIN *)pjt->pcarried;
             if (pcarried != 0) {
                 int kind = pjt->attachKind;
                 if (kind == 0xC) {
                     if (FIsBasicDerivedFrom(pcarried, 0x5E))
-                        sid = D_002C3288[pcarried->pkind->idx].sid;
+                        sid = D_002C3288[pcarried->cur->lootkc].sid;
                     else if (FIsBasicDerivedFrom(pcarried, 0x5C))
-                        sid = pcarried->sid;
+                        sid = pcarried->field_0x224;
                     else
                         sid = pjt->sidDefault;
                 }

@@ -2,25 +2,23 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "goalpost.h"
 
-struct CHILD { char pad[0x30]; int state; };
-struct GOAL { char pad[0x10]; void *guard; int gap; CHILD *child; char pad2[0x30 - 0x1C]; int state; char pad3[4]; void *target; };
-
-extern "C" void func_001EEF98(GOAL *);
-extern "C" int func_001EF0A8(GOAL *);
-extern "C" void func_00155788(GOAL *, int);
+extern "C" void func_001EEF98(GOALPOSTRUN *);
+extern "C" int func_001EF0A8(GOALPOSTRUN *);
+extern "C" void func_00155788(GOALPOSTRUN *, int);
 extern "C" QW PosLoWorld(void *);
 
-extern "C" void GoalPostRun_Update(GOAL *goal)
+extern "C" void GoalPostRun_Update(GOALPOSTRUN *goal)
 {
     func_001EEF98(goal);
     int previous;
     while (!func_001EF0A8(goal)) {
         previous = goal->state;
         if (previous == 0) {
-            CHILD *child = goal->child;
-            QW posGuard = PosLoWorld(goal->guard);
-            QW posTarget = PosLoWorld(goal->target);
+            GOALB3 *child = (GOALB3 *)goal->pgoalChild;
+            QW posGuard = PosLoWorld(goal->pstep);
+            QW posTarget = PosLoWorld(goal->ptarget);
             QW delta = VectorSub(posGuard, posTarget);
             float length = LaneX(SqrtX(DotProductXy(delta, delta)));
             int result = 0;

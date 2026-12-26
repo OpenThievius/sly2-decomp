@@ -16,7 +16,8 @@ union CARRYVECTOR { QW q; f32 f[4]; };
 struct CARRYTHROW {
     /* 0x00 */ struct JT *pjtOwner; /* CarryThrow_Init stores it; CarryThrow_Launch passes it to the heading weight, CarryThrow_EnsureBlends to every blend */
     /* 0x04 */ s32 state;           /* CarryThrow_Init sets -1 (CarryThrow_SetState); func_00220498 tests -1 and 3 */
-    u8 unknown_0x8[0x8];
+    /* 0x08 */ f32 tState;          /* CarryThrow_SetState: the clock when the state was entered */
+    /* 0x0C */ struct LO *ploSource; /* CarryThrow_SetState: the carried object is put away when it has the same parent */
     /* 0x10 */ struct SO *pso;      /* the carried object: CarryThrow_Launch lets it go; func_00220498 compares it with its target */
     /* 0x14 */ f32 field_0x14;      /* CarryThrow_Init: 1.0 */
     /* 0x18 */ f32 field_0x18;      /* CarryThrow_Init: 1.0 */
@@ -26,12 +27,18 @@ struct CARRYTHROW {
     /* 0x28 */ f32 field_0x28;      /* CarryThrow_Init: 1000 */
     u8 unknown_0x2C[0x4];
     /* 0x30 */ union CARRYVECTOR omega; /* CarryThrow_Init sets (0, 0, 25); CarryThrow_Launch passes it through the heading weight to slot 36 of the carried object */
+    union {
+        /* 0x40 */ f32 agHold[6];   /* CarryThrow_SetState: the hold blend's weights, three words a segment */
     /* 0x40 */ u8 ablHold[0x18];   /* CarryThrow_EnsureBlends: the hold blend (EnsureAsegBlendDynamic fills it) */
+    };
     /* 0x58 */ void *pasegblHold;  /* CarryThrow_EnsureBlends */
-    u8 unknown_0x5C[0xC];
+    /* 0x5C */ void *pasegTurnRight; /* CarryThrow_SetState: state 1 */
+    /* 0x60 */ void *pasegTurnLeft;  /* state 2 */
+    /* 0x64 */ void *pasegPickUp;    /* state 3 */
     /* 0x68 */ u8 ablAim[0x30];    /* CarryThrow_EnsureBlends */
     /* 0x98 */ void *pasegblAim;   /* CarryThrow_EnsureBlends */
-    u8 unknown_0x9C[0x8];
+    /* 0x9C */ void *pasegAimTurnRight; /* CarryThrow_SetState: state 5 */
+    /* 0xA0 */ void *pasegAimTurnLeft;  /* state 6 */
     /* 0xA4 */ u8 ablThrow[0x18];  /* CarryThrow_EnsureBlends */
     /* 0xBC */ void *pasegblThrow; /* CarryThrow_EnsureBlends */
     /* 0xC0 */ union CARRYVECTOR vecAim;    /* CarryThrow_Init sets (1000, 0, 0) */
@@ -44,7 +51,7 @@ struct CARRYTHROW {
     /* 0x120 */ f32 tAimStart;
     /* 0x124 */ f32 dtAim;
     /* 0x128 */ s32 fAimMoving;
-    /* 0x12C */ struct LO *ploDisplay; /* CarryThrow_Launch removes it (slot 9) when set */
+    /* 0x12C */ struct LO *ploDisplay; /* CarryThrow_Launch removes it (slot 9) when set; a GADGETOBJ: CarryThrow_SetState */
 };
 
 #if defined(__mips__)

@@ -7,25 +7,25 @@ extern s32 D_002C4AA8[];
 extern char func_00239558[];
 extern char func_00239518[];
 void func_002395B0(void) {
-    s32 var_s2;
-    s32 var_s3;
-    u32 var_s0;
-    u32 var_s1;
+    s32 copyEntry;
+    s32 findAddressEntry;
+    u32 tableFromCopy;
+    u32 tableFromFindAddress;
     RFU116_SetSyscall(D_002C4AA8[0], D_002C4AA8[1]);
     RFU116_SetSyscall(D_002C4AA8[2], D_002C4AA8[3]);
-    var_s3 = func_00239598(0x80000000, 0x80080000, func_00239558);
-    var_s1 = var_s3 - 0x20C;
-    var_s2 = func_00239598(0x80000000, 0x80080000, (func_00239518 + 8));
-    var_s0 = var_s2 - 0x168;
-    while (var_s1 != var_s0) {
-        if (var_s1 < var_s0) {
-            var_s3 = func_00239598(var_s3 + 4, 0x80080000, func_00239558);
-            var_s1 = var_s3 - 0x20C;
+    findAddressEntry = func_00239598(0x80000000, 0x80080000, func_00239558);
+    tableFromFindAddress = findAddressEntry - 0x20C;
+    copyEntry = func_00239598(0x80000000, 0x80080000, (func_00239518 + 8));
+    tableFromCopy = copyEntry - 0x168;
+    while (tableFromFindAddress != tableFromCopy) {
+        if (tableFromFindAddress < tableFromCopy) {
+            findAddressEntry = func_00239598(findAddressEntry + 4, 0x80080000, func_00239558);
+            tableFromFindAddress = findAddressEntry - 0x20C;
         } else {
-            var_s2 = func_00239598(var_s2 + 4, 0x80080000, (func_00239518 + 8));
-            var_s0 = var_s2 - 0x168;
+            copyEntry = func_00239598(copyEntry + 4, 0x80080000, (func_00239518 + 8));
+            tableFromCopy = copyEntry - 0x168;
         }
     }
-    D_002C4AA0 = var_s1;
+    D_002C4AA0 = tableFromFindAddress;
 }
 }

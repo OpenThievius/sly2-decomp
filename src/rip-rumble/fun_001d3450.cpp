@@ -9,6 +9,8 @@
 #include "vu0inline.h"
 #include "vu0class.h"
 #include "rows3.h"
+#include "cstackframe.h"
+#include "vectorquad.h"
 
 struct SURF;
 /* an edge between two faces: its two end positions and the two faces it joins */
@@ -40,20 +42,12 @@ struct SOGEOM {
     s32 unknown_0x98;
     SURF *asurf;
 };
-union VU_QUAD { QW q; VECTOR v; };
 /* where a face crosses the wheel's plane, in the wheel's space */
 struct CROSS {
-    VU_QUAD pos;
+    VECTORQUAD pos;
     SURF *apsurf[2];
     s32 fUsed;
     s32 unknown_0x1C;
-};
-/* the allocator stack's frame: what PvAllocStack takes in its scope is released when it is destroyed */
-class CStackFrame {
-public:
-    CStackFrame();
-    ~CStackFrame();
-    void *m_pvPrev;
 };
 
 extern "C" {
@@ -148,7 +142,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
     float sRadius = pwheel->radius;
     QW planeWheel;
     {
-        VU_QUAD plane;
+        VECTORQUAD plane;
         InitPlaneFromNormalPos(&plane.v, matWheel.row[1], matWheel.row[3]);
         planeWheel = plane.q;
     }
@@ -167,7 +161,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
     }
     int cbspPruned = pbspNext - abspFirst;
     SURF *asurf = ((SOGEOM *)pgeomOther)->asurf;
-    pbspNext = pbspNext - 1;
+    pbspNext -= 1;
 
     for (ibsp = 0; ibsp < cbspPruned; ibsp++) {
         psurf = abspFirst[ibsp].psurf;
@@ -195,8 +189,8 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
                 continue;
             if (1.0f < u)
                 continue;
-            VU_QUAD posLerp;
-            VU_QUAD posLocal;
+            VECTORQUAD posLerp;
+            VECTORQUAD posLocal;
             posLerp.q = BlendX(VectorHolderFromFloat(1.0f - u).m_q, pos0, VectorHolderFromFloat(u).m_q, pos1);
             posLocal.q = TransformPoint(posLerp.q, matInverse.row[0], matInverse.row[1], matInverse.row[2], matInverse.row[3]);
             if (0.0f < posLocal.v.z) {
@@ -298,7 +292,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
                     xHigh = pcross->pos.v.x;
                 break;
             }
-            VU_QUAD planeLocal;
+            VECTORQUAD planeLocal;
             planeLocal.q = TransformPlane(&matInverse, pcross->apsurf[1 - ipass]->plane);
             if (planeLocal.v.z < 0.0f)
                 continue;
@@ -311,7 +305,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
             else if (xHigh < x)
                 x = xHigh;
             float z = -Sqrt(sRadius * sRadius - x * x);
-            VU_QUAD posWheel;
+            VECTORQUAD posWheel;
             posWheel.v.x = x;
             posWheel.v.y = 0.0f;
             posWheel.v.z = z;
@@ -319,7 +313,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
             gLift = sTravel < gLift ? sTravel : gLift;
             if (gLiftBest < gLift) {
                 gLiftBest = gLift;
-                VU_QUAD posTop;
+                VECTORQUAD posTop;
                 posTop.q = VectorFromFloats3(x, 0.0f, z + gLiftBest);
                 posBest.m_q = posTop.q;
             }

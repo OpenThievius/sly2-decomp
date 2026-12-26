@@ -1,51 +1,39 @@
 #include "types.h"
-struct Pic { u8 unknown_0x28[0x28]; int fDone; };
-struct Mpeg {
-    u8 unknown_0x0[0x130];
-    int fOdd;
-    u8 unknown_0x134[0x184 - 0x134];
-    int structure;
-    u8 unknown_0x188[0x1D0 - 0x188];
-    Pic *pTop;
-    u8 unknown_0x1D4[0x1E0 - 0x1D4];
-    Pic *pField1;
-    u8 unknown_0x1E4[0x1F0 - 0x1E4];
-    Pic *pField2;
-};
+#include "mpeg.h"
 extern "C" {
 extern char RO_002AC3D8[];
 extern char RO_002AC3F8[];
-void func_0024FA38(Mpeg *, char *);
-int func_00250C58(Mpeg *);
+void func_0024FA38(MPEGDEC *, char *);
+int func_00250C58(MPEGDEC *);
 }
 
-int func_0024B828(Mpeg *pmpeg)
+int func_0024B828(MPEGDEC *pmpeg)
 {
-    Pic *ppic;
-    if (pmpeg->structure == 3) {
-        if (pmpeg->fOdd != 0) {
+    MPEGPICTURE *ppic;
+    if (pmpeg->pictureStructure == 3) {
+        if (pmpeg->field_0x130 != 0) {
             func_0024FA38(pmpeg, RO_002AC3D8);
-            pmpeg->fOdd = 0;
+            pmpeg->field_0x130 = 0;
         }
     }
-    switch (pmpeg->structure) {
+    switch (pmpeg->pictureStructure) {
     case 3:
-        ppic = pmpeg->pTop;
+        ppic = pmpeg->framePictures[2];
         break;
     case 1:
-        ppic = pmpeg->pField1;
+        ppic = pmpeg->topPictures[2];
         break;
     case 2:
-        ppic = pmpeg->pField2;
+        ppic = pmpeg->bottomPictures[2];
         break;
     default:
-        ppic = pmpeg->pTop;
+        ppic = pmpeg->framePictures[2];
         func_0024FA38(pmpeg, RO_002AC3F8);
         break;
     }
     int result = func_00250C58(pmpeg);
     if (result != 0) {
-        ppic->fDone = 1;
+        ppic->flags = 1;
     }
     return result;
 }

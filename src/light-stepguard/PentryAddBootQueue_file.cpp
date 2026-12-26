@@ -7,19 +7,20 @@
 #include "include_asm.h"
 #include "bootq.h"
 #include "cmpeg.h"
+#include "episodedesc.h"
 
 extern "C" void *memset(void *, int, unsigned);
 
 extern "C" s32 B_002E1E68;
 
-extern "C" s32 *PentryAddBootQueue(BOOTQ *queue, s32 arg1) {
+extern "C" s32 *PentryAddBootQueue(BOOTQ *queue, s32 kind) {
     u32 index = queue->cEntry;
     s32 *result;
     if (index < 0x10U) {
         queue->cEntry = index + 1;
         BOOTENTRY *entry = &queue->aentry[index];
         memset(entry, 0, 0x1C);
-        entry->kind = arg1;
+        entry->kind = kind;
         result = (s32 *)entry;
     } else {
         result = &B_002E1E68;
@@ -38,22 +39,18 @@ extern "C" void AddBootQueueMovie(BOOTQ *pbq, MOVIE *pmovie)
 
 INCLUDE_ASM(0X1A5070);
 
-/* the level record a kind-2 entry carries to RequestTransition (RunNextBootQueueEntry passes BOOTENTRY::field_0x8 on): AddBootQueueLevel tests
-   its words at 4 and 0x3C as AddBootQueueMovie does a MOVIE's (one reader on a guessed class, so a view) */
-struct Level_1A5078 { u8 unknown_0x0[4]; s32 f4; u8 unknown_0x8[0x34]; s32 f3C; };
-
 extern "C" BOOTENTRY *PentryAddBootQueue_1A5078(BOOTQ *, s32);
 
-extern "C" void AddBootQueueLevel(BOOTQ *queue, Level_1A5078 *level, s32 arg2, s32 arg3) {
+extern "C" void AddBootQueueLevel(BOOTQ *queue, EPISODEDESC *level, s32 spawnId, s32 grfLoad) {
     s32 changed;
     if (level == 0) { changed = 0; } else {
-        changed = level->f4 != level->f3C;
+        changed = level->field_0x4 != level->field_0x3C;
     }
     if (changed != 0) {
         BOOTENTRY *entry = PentryAddBootQueue_1A5078(queue, 2);
         entry->plevel = level;
-        entry->field_0xC = arg2;
-        entry->field_0x10 = arg3;
+        entry->field_0xC = spawnId;
+        entry->field_0x10 = grfLoad;
     }
 }
 
@@ -100,43 +97,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void func_001A5118(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void func_001A5118(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

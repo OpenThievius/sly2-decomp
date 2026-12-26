@@ -1,10 +1,6 @@
 #include "clock.h"
 #include "gadgetmenu.h"
 
-struct FloatGlobal {
-    f32 value;
-};
-
 extern "C" {
 
 void GadgetMenu_InitPage(GADGETMENU *menu) {

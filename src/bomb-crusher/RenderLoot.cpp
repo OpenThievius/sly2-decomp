@@ -3,27 +3,24 @@
 #include "clock.h"
 #include "loot.h"
 #include "rows3.h"
-struct MATRIX44 { float mat[4][4]; } __attribute__((aligned(16)));
-// local view: the blend duration sits inside LOOT's unknown span, read here only
-struct LOOTBLENDVIEW { u8 unknown_0x0[0x180]; float dtBlend; };
+#include "lm.h"
 /* RenderLoot's stack frame: the scale vector, the matrix it hands to func_001A5EE8 and the one LoadMatrixFromPosRotScale builds */
 struct LOOTRENDERFRAME {
     QW scale;
-    MATRIX44 matRender;
-    MATRIX44 matBuilt;
+    MATRIX4 matRender;
+    MATRIX4 matBuilt;
 };
-struct LM { float lo; float hi; };
 extern "C" LM g_2bbb60;
 extern const float RO_002A4B30[4];
 extern "C" void func_001F3C70(LOOT *);
-extern "C" void func_001A5EE8(LOOT *, MATRIX44 *, float, float);
-extern "C" void LoadMatrixFromPosRotScale(MATRIX44 *, QW, ROWS3 *, float *);
+extern "C" void func_001A5EE8(LOOT *, MATRIX4 *, float, float);
+extern "C" void LoadMatrixFromPosRotScale(MATRIX4 *, QW, ROWS3 *, float *);
 extern "C" QW PosLoWorld(LOOT *);
 extern "C" ROWS3 *PmatLoWorld(LOOT *);
 static inline float GLimitLm(LM *plm, float g)
 {
-    float lo = plm->lo;
-    float hi = plm->hi;
+    float lo = plm->gMin;
+    float hi = plm->gMax;
     if (g < lo)
         return lo;
     if (hi < g)
@@ -35,7 +32,7 @@ extern "C" void RenderLoot(LOOT *ploot)
     LOOTRENDERFRAME frame;
     switch (ploot->state) {
     case 4: {
-        float dtBlend = ((LOOTBLENDVIEW *)ploot)->dtBlend;
+        float dtBlend = ploot->dtBlend;
         float elapsed = g_2dded0.t - ploot->tState;
         if (dtBlend <= elapsed) {
             frame.scale = ploot->vHeld;
@@ -47,7 +44,7 @@ extern "C" void RenderLoot(LOOT *ploot)
             for (int iaxis = 0; iaxis < 3; iaxis++)
                 pscale[iaxis] = (1.0f - gBlend) + gBlend * pheld[iaxis];
         }
-        MATRIX44 *pmat = &frame.matBuilt;
+        MATRIX4 *pmat = &frame.matBuilt;
         QW pos = PosLoWorld(ploot);
         LoadMatrixFromPosRotScale(pmat, pos, PmatLoWorld(ploot), (float *)&frame.scale);
         frame.matRender = frame.matBuilt;

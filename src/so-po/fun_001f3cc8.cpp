@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "lo.h"
 #include "so.h"
-struct RO { char b[0x30]; };
+#include "ro.h"
 extern "C" void func_001A4478(void *, void *, void *);
 extern "C" void RenderGlobset(void *, void *, float, float, void *);
 extern "C" char B_003DD490;

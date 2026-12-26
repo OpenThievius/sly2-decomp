@@ -2,13 +2,6 @@
 #include "act.h"
 #include "xf.h"
 
-/* an act that holds its transform relative to another one (kind 6; func_0012DEF0 reads it) */
-struct ACTREL {
-    ACT act;
-    /* 0x1C */ XF *pxfTarget;
-    /* 0x20 */ MATRIX4 mat;
-};
-
 extern "C" ACT *PactNewForXf(int kind, ALO *palo, XF *pxf, int priority, int xfk);
 extern "C" void InsertXfAct(ALO *, XF *, ACT *);
 

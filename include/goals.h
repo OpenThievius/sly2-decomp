@@ -195,12 +195,22 @@ GOAL_CLASS(GOALNOTICE, GOAL, GOALNOTICE_FIELDS)
     /* 0x64 */ f32 field_0x64;      /* GoalFollowRoute_SetState sets 10.0 */ \
     /* 0x68 */ f32 nearDist;        /* GoalFollowCrv_Update: the distance limit in states 0 and 1 */ \
     /* 0x6C */ f32 farDist;         /* GoalFollowCrv_Update: the limit in the other states */ \
-    u8 unknown_0x70[0x10]; \
+    /* 0x70 */ f32 distCurve;       /* GoalFollowCrv_Steer: the actor's distance from the curve in the xy plane */ \
+    u8 unknown_0x74[0xC]; \
     /* 0x80 */ QW posGoal;          /* the point it steers at: GoalFollowCrv_Activate, GoalFollowCrv_Update; GoalFollowCrvVjoy's Activate and
                                        Update hand it to func_001448F0 */ \
-    u8 unknown_0x90[0x20]; \
+    /* 0x90 */ QW velGoal;          /* GoalFollowCrv_Steer: the velocity of posGoal */ \
+    /* 0xA0 */ s32 fSnap;           /* GoalFollowCrv_Steer: start posGoal on the curve instead of easing it there; GoalFollowCrv_Init sets 1 */ \
+    u8 unknown_0xA4[0xC]; \
     /* 0xB0 */ QW posEnd;           /* GoalFollowCrv_SetCrv: GetPathPosFromS writes the end's position */
+#ifdef __cplusplus
+struct GOALFOLLOWCRV : GOAL {
+    virtual void SetState(int state); /* 15: GoalFollowCrv_SetState, GoalFollowCrvAnim_SetState */
+    GOALFOLLOWCRV_FIELDS
+};
+#else
 GOAL_CLASS(GOALFOLLOWCRV, GOAL, GOALFOLLOWCRV_FIELDS)
+#endif
 #ifndef __cplusplus
 #define GOALFOLLOWCRV_C GOAL_FIELDS GOALFOLLOWCRV_FIELDS
 #endif
@@ -224,7 +234,7 @@ GOAL_CLASS(GOALFOLLOWCRVANIM, GOALFOLLOWCRV, GOALFOLLOWCRVANIM_FIELDS)
     /* 0xC0 */ struct JOY *pjoy;    /* the leader's controller: GoalPartnerFollow_SetState */ \
     /* 0xC4 */ s32 kind;            /* GoalPartnerFollow_SetState sets 8 */ \
     /* 0xC8 */ f32 tDelay;          /* GoalPartnerFollow_SetState: a random 0.1 to 0.3 */ \
-    u8 unknown_0xCC[0x4]; \
+    /* 0xCC */ s32 field_0xCC;      /* func_00144E68 sets it */ \
     /* 0xD0 */ f32 field_0xD0;      /* GoalFollowCrvVjoy_Init (func_00144B28, a method of the class) sets 1.0 */ \
     u8 unknown_0xD4[0xC];
 GOAL_CLASS(GOALFOLLOWCRVVJOY, GOALFOLLOWCRV, GOALFOLLOWCRVVJOY_FIELDS)
@@ -300,7 +310,7 @@ GOAL_CLASS(GOALFLINCH, GOALANIM, GOALFLINCH_FIELDS)
 #define GOALB0_FIELDS \
     /* 0x30 */ s32 state;           /* func_0017A6F8 writes -1; func_0017A8C8, func_0017A9C0 */ \
     /* 0x34 */ f32 tState;          /* func_0017A8C8 */ \
-    u8 unknown_0x38[0x4]; \
+    /* 0x38 */ f32 tEffect;         /* func_0017A7F8 (Update): the clock when it last spawned the hit effect */ \
     /* 0x3C */ void *phitter;       /* func_0017A730 hands it to func_00154038; GoalBrain_SetCommand (command 6) sets it */
 GOAL_CLASS(GOALB0, GOAL, GOALB0_FIELDS)
 
@@ -424,14 +434,31 @@ GOAL_CLASS(GOALSNAPTOPOINT, GOAL, GOALSNAPTOPOINT_FIELDS)
     u8 unknown_0x5C[0x4];
 GOAL_CLASS(GOALFOLLOWCURVE, GOAL, GOALFOLLOWCURVE_FIELDS)
 
+/* GoalGotoPos: a partner walks to a position. Activate func_00144E68 (it hands the first four words to a GoalFollowCrvVjoy),
+   GoalGotoPos_SetPos, GoalGotoPos_FArrived. The size is not measured. */
+#define GOALGOTOPOS_FIELDS \
+    /* 0x30 */ s32 fSimple;         /* GoalGotoPos_SetPos walks a straight line; Activate copies it to GOALFOLLOWCRV::field_0x40 */ \
+    /* 0x34 */ f32 field_0x34;      /* Activate copies it to GOALFOLLOWCRV::field_0x64 */ \
+    /* 0x38 */ s32 field_0x38;      /* to 0xCC of the GoalFollowCrvVjoy */ \
+    /* 0x3C */ f32 field_0x3C;      /* to GOALFOLLOWCRVVJOY::field_0xD0 */ \
+    /* 0x40 */ QW posGoal;          /* GoalGotoPos_SetPos */
+GOAL_CLASS(GOALGOTOPOS, GOAL, GOALGOTOPOS_FIELDS)
+
 /* 0xC2 (194) GoalPartnerFollow, 0xA0 bytes: a partner (a JT: GOAL_JT) follows the leader. Init GoalPartnerFollow_Init, Activate
    func_00145080, Deactivate func_001450B0, Update GoalPartnerFollow_Update; GoalPartnerFollow_SetState (func_00145B18) */
 #define GOALPARTNERFOLLOW_FIELDS \
     /* 0x30 */ struct LO *ploLeader; /* the leader it follows: GoalPartnerFollow_PpathzoneTarget, GoalPartnerFollow_SetState */ \
-    u8 unknown_0x34[0x2C]; \
+    u8 unknown_0x34[0xC]; \
+    /* 0x40 */ QW offset;           /* func_001457A8 turns it by the leader's matrix and adds it to the place it heads for; func_00142540 sets it */ \
+    /* 0x50 */ QW posHome;          /* func_001457A8: where the leader was at the last plan; func_001453F0 plans again when it has moved away */ \
     /* 0x60 */ s32 state;           /* GoalPartnerFollow_SetState; Activate sets 0, Deactivate -1 through it */ \
     /* 0x64 */ f32 tState;          /* GoalPartnerFollow_SetState: the time of the change */ \
-    u8 unknown_0x68[0x18]; \
+    /* 0x68 */ f32 field_0x68;      /* func_001457A8 scales the leader's velocity by it; func_00145010 (Init) sets this and the next four */ \
+    /* 0x6C */ f32 dMin;            /* func_001453F0: the distances to the leader between which the animation speed goes from svtNear */ \
+    /* 0x70 */ f32 dMax;            /* to svtFar */ \
+    /* 0x74 */ f32 svtNear; \
+    /* 0x78 */ f32 svtFar; \
+    u8 unknown_0x7C[0x4]; \
     /* 0x80 */ QW posWarp;          /* GoalPartnerFollow_SetState (state 1) passes it to WarpJtToPoint */ \
     /* 0x90 */ struct LO *ploTarget; /* GoalPartnerFollow_SetState (state 2) hands it to the attack goal it starts */ \
     u8 unknown_0x94[0xC];

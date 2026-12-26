@@ -75,7 +75,7 @@ extern "C" void func_00155AE0(GOALPOSTWATCH *pgoal, int state)
         preact->ptarget = pgoal->ploTarget;
         preact->Activate();
         GOAL_GUARD(pgoal)->tCooldown = 3.4028235e38f;
-        pgoal->cReact = pgoal->cReact + 1;
+        pgoal->cReact += 1;
         break; }
     }
 }

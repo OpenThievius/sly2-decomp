@@ -8,11 +8,7 @@
 #include "xp.h"
 #include "lsg.h"
 #include "pzo_hide.h"
-struct RIDERV { union { QW pos; float aPos[4]; }; u8 unknown_0x10[0x50]; RIDERV *pridersNext; };
-/* the words of a shape's two blocks (GEOM::field_0x78, field_0x90) that this function reads */
-struct HULLPOINTS { u8 unknown_0x0[4]; QW *apos; };
-struct HULLPLANES { s32 cpos; QW *anormal; };
-union VUQ { QW q; VECTOR v; float g[4]; };
+#include "vectorquad.h"
 extern "C" {
 extern SW B_003DD490;
 extern VECTOR g_2a2da0;
@@ -29,11 +25,11 @@ void Swarm_AddSoCustomXps(SWARM *swarm, GEOM *other, int a2, void *a3, void *a4,
     {
         SWARMGROUP *pgroup = &swarm->agroup[igroup];
         float radius = other->radius + pgroup->gap;
-        for (RIDERV *prider = (RIDERV *)pgroup->dl.head; prider != 0; prider = prider->pridersNext)
+        for (SWARMRIDER *prider = (SWARMRIDER *)pgroup->dl.head; prider != 0; prider = (SWARMRIDER *)prider->dle.next)
         {
-            VUQ dir, edgeA, edgeB;
+            VECTORQUAD dir, edgeA, edgeB;
             dir.q = VectorSub(prider->pos, center);
-            dir.g[2] = 0.0f;
+            dir.v.z = 0.0f;
             QW deltaMoved = VectorFromQuad(dir.q);
             QW len = SqrtX(DotProduct(deltaMoved, deltaMoved));
             if (LaneXMoved(len) < 0.0001f)
@@ -50,21 +46,21 @@ void Swarm_AddSoCustomXps(SWARM *swarm, GEOM *other, int a2, void *a3, void *a4,
             }
             else
             {
-                for (int ipos = other->cfixed; ipos < ((HULLPLANES *)other->field_0x90)->cpos; ipos++)
+                for (int ipos = other->cfixed; ipos < other->shapeWorld.cpos; ipos++)
                 {
                     LSG alsg[2];
                     MATRIX4 *pmat = &other->matWorld;
-                    VUQ scale;
+                    VECTORQUAD scale;
                     QW row1 = pmat->row[1];
                     QW row2 = pmat->row[2];
-                    QW point = ((HULLPOINTS *)other->field_0x78)->apos[ipos];
+                    QW point = other->shapeLocal.apos[ipos];
                     QW row3 = pmat->row[3];
                     QW row0 = pmat->row[0];
                     edgeA.q = TransformPoint(point, row0, row1, row2, row3);
-                    edgeB.q = ((HULLPLANES *)other->field_0x90)->anormal[ipos];
-                    float height = prider->aPos[2];
-                    edgeB.g[2] = height;
-                    edgeA.g[2] = height;
+                    edgeB.q = other->shapeWorld.apos[ipos];
+                    float height = ((VECTOR *)&prider->pos)->z;
+                    edgeB.v.z = height;
+                    edgeA.v.z = height;
                     if (ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(prider->pos, radius, edgeA.q, edgeB.q, 2, alsg) > 0)
                     {
                         QW normal = alsg[0].anormal[0];

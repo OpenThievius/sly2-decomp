@@ -7,6 +7,8 @@
 #include "hbsk.h"
 #include "xfm.h"
 #include "lm.h"
+#include "vectorquad.h"
+#include "targetlist.h"
 
 /* A place to search, one entry of SEARCH: where it is and its heading from the guard's own, 0 to 2 pi (FAddSearchCand). */
 struct SEARCHCAND {
@@ -25,24 +27,11 @@ struct SEARCH {
     /* 0x820 */ QW posCand;
 };
 
-/* The listed objects, as BuildJtTargetList has them: the target interface at 0x190 or 0xE0, the list link behind it. */
-struct TARGET : TGTDEF {
-    /* 0x24 */ DLE dleTarget;
-};
-struct BASE190 { u8 unknown_0x0[0x190]; };
-struct BASEE0 { u8 unknown_0x0[0xE0]; };
-struct TGTOBJA : BASE190, TARGET { };
-struct TGTOBJB : BASEE0, TARGET { };
-struct TGTLOVIEW : XFM {
-    /* 0xE0 */ DLE dleList;
-    /* 0xE8 */ u32 grf;
-};
 /* an object of the list B_003E1450 (its class is not recovered) */
 struct SOLISTED {
     u8 unknown_0x0[0x174];
     /* 0x174 */ DLE dle;
 };
-union SEARCHVEC { QW q; VECTOR v; };
 
 extern SW B_003DD490;
 #ifdef __mips__
@@ -89,7 +78,7 @@ static inline VectorHolder PosSpotToward(QW posOrigin, QW posCand)
         normal = normalDefault;
     else
         normal = ScaleByReciprocalX(normal, length);
-    SEARCHVEC scale;
+    VECTORQUAD scale;
     scale.q = VectorFromFloat(200.0f);
     VectorHolder posSpot;
     posSpot.m_q = ScaleAddX(posOrigin, normal, scale.q);
@@ -105,13 +94,13 @@ extern "C" void func_001728B0(GOALSEARCH *pgoal)
 
     for (TGTOBJB *pcyl = (TGTOBJB *)B_003E13FC.head; pcyl; pcyl = (TGTOBJB *)pcyl->dleTarget.next) {
         QW pos = PosLoWorld(pcyl);
-        SEARCHVEC dpos;
+        VECTORQUAD dpos;
         dpos.q = VectorSub(search.posOrigin, pos);
         dpos.v.z = 0.0f;
         QW normalDefault = g_2a2da0;
         QW normal = SqrtX(SquaredLength(dpos.q));
         QW radius = VectorFromMemory(((ATTACHCYL *)pcyl)->heightOffset); // the radius; retail: lw rX,off(rY); qmtc2.ni rX
-        SEARCHVEC scale; // retail stores the scale (0x840($sp)) and does not read it back
+        VECTORQUAD scale; // retail stores the scale (0x840($sp)) and does not read it back
         scale.q = radius;
         if (LaneX(normal) < 0.0001f)
             normal = normalDefault;
@@ -144,7 +133,7 @@ extern "C" void func_001728B0(GOALSEARCH *pgoal)
         FindCrvClosestPointAll(p, search.posOrigin, 0, &search.posCand, 0, 0, 0);
         FAddSearchCand(&search);
     }
-    for (TGTLOVIEW *p = (TGTLOVIEW *)B_003E13B4.head; p; p = (TGTLOVIEW *)p->dleList.next) {
+    for (TGTXFM *p = (TGTXFM *)B_003E13B4.head; p; p = (TGTXFM *)p->dleList.next) {
         if ((p->grf & 1) && FIsBasicDerivedFrom(p, 0x13)) {
             search.posCand = PosLoWorld(p);
             FAddSearchCand(&search);

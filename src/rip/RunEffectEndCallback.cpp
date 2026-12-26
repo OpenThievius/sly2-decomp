@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "rip.h"
 #include "clock.h"
+#include "bytes8.h"
 extern "C" void RemoveRip(void *);
 
 #ifdef __mips__
-struct B8 { char b[8]; };
 struct OBJ { virtual void v0(); int pad; };
 typedef void (OBJ::*PMF)(void *);
 
 /* the flight an effect in camera space is given: the function it ends with */
-struct SMACKFLIGHT { u8 unknown_0x0[0x60]; B8 onArrive; };
+struct SMACKFLIGHT { u8 unknown_0x0[0x60]; BYTES8 onArrive; };
 #else
 #include "dprize.h"
 struct OBJ;
@@ -27,7 +27,7 @@ void RunEffectEndCallback(SMACK *effect, float dt)
     if (effect->dtLifetime < g_2dded0.t - effect->tStart) {
 #ifdef __mips__
         PMF pmf;
-        *(B8 *)&pmf = effect->flight->onArrive;
+        *(BYTES8 *)&pmf = effect->flight->onArrive;
         (effect->receiver->*pmf)(effect->argument);
 #else
         /* the block holds the whole PMF (RIPHUDSPOTPARAM); both variants name a plain function (index -1) */

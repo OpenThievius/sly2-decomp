@@ -1,43 +1,41 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "softfloat.h"
 extern "C" {
-typedef unsigned long long UDI;
-typedef unsigned int USI;
-typedef struct { USI cls; USI sign; int exp; union { UDI ll; USI l[2]; } fraction; } fpd;
-extern void func_0023D468(double *, fpd *);
-extern double func_0023D338(fpd *);
-extern fpd B_00450230;
-static inline int iszero(fpd *p) { return p->cls == 2; }
-static inline int isnan(fpd *p) { return p->cls < 2; }
-static inline int isinf(fpd *p) { return p->cls == 4; }
-static inline fpd *fpdivParts(fpd *a, fpd *b) {
-    UDI numerator, denominator, quotient, bit;
+extern void func_0023D468(double *, UNPACKEDDOUBLE *);
+extern double func_0023D338(UNPACKEDDOUBLE *);
+extern UNPACKEDDOUBLE B_00450230;
+static inline int iszero(UNPACKEDDOUBLE *p) { return p->kind == 2; }
+static inline int isnan(UNPACKEDDOUBLE *p) { return p->kind < 2; }
+static inline int isinf(UNPACKEDDOUBLE *p) { return p->kind == 4; }
+static inline UNPACKEDDOUBLE *fpdivParts(UNPACKEDDOUBLE *a, UNPACKEDDOUBLE *b) {
+    u64 numerator, denominator, quotient, bit;
     if (isnan(a))
         return a;
     if (isnan(b))
         return b;
-    a->sign = a->sign ^ b->sign;
+    a->sign ^= b->sign;
     if (isinf(a) || iszero(a)) {
-        if (a->cls == b->cls)
+        if (a->kind == b->kind)
             return &B_00450230;
         return a;
     }
     if (isinf(b)) {
         a->fraction.ll = 0;
-        a->exp = 0;
+        a->exponent = 0;
         return a;
     }
     if (iszero(b)) {
-        a->cls = 4;
+        a->kind = 4;
         return a;
     }
-    a->exp = a->exp - b->exp;
+    a->exponent -= b->exponent;
     numerator = a->fraction.ll;
     denominator = b->fraction.ll;
     if (numerator < denominator) {
         numerator *= 2;
-        a->exp--;
+        a->exponent--;
     }
-    bit = (UDI)1 << 60;
+    bit = (u64)1 << 60;
     quotient = 0;
     while (bit) {
         if (numerator >= denominator) {
@@ -57,7 +55,7 @@ static inline fpd *fpdivParts(fpd *a, fpd *b) {
     return a;
 }
 double __divdf3(double a, double b) {
-    fpd x, y;
+    UNPACKEDDOUBLE x, y;
     func_0023D468(&a, &x);
     func_0023D468(&b, &y);
     return func_0023D338(fpdivParts(&x, &y));

@@ -1,14 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
-struct GEOMENTRY {
-    u8 unknown_0x0[4];
-    s32 field_0x4;
-};
-struct GEOMOWNER {
-    u8 unknown_0x0[0xE4];
-    struct GEOMENTRY *pgeom;
-};
+#include "suv.h"
+#include "emitter.h"
 
-s32 func_00259488(struct GEOMOWNER *owner) {
-    return owner->pgeom->field_0x4;
+s32 func_00259488(struct SUV *suv) {
+    return ((struct EMITB *)suv->pcshare)->emitpk;
 }

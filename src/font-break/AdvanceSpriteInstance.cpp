@@ -67,7 +67,7 @@ extern "C" void AdvanceSpriteInstance(float dt, SPRITELABEL *label, int iinst, A
                 PlaceSpriteKeyCharacters(tKey, dt, label, ikey, iinst, pxf, &fr.s40.v, &fr.s50.v);
                 ikey++;
                 inst = PinstFromLabel(label, iinst);
-                inst->ikeyNext = inst->ikeyNext + 1;
+                inst->ikeyNext += 1;
                 inst = PinstFromLabel(label, iinst);
                 if (label->ckey < (unsigned short)inst->ikeyNext) {
                     inst->ikeyNext = label->ckey;

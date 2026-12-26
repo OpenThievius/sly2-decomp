@@ -19,6 +19,7 @@
 #include "expl.h"
 #include "wkr.h"
 #include "stackframe.h"
+#include "water.h"
 
 struct Obj {
     u8 unknown_0x0[0xC];
@@ -144,18 +145,6 @@ extern "C" void *bevy_player_p7_damage_1a23f8(JTZAP *pzap, int *out)
     return paseg;
 }
 
-/* the body of water the player is in (JT 0x108C): an SO; the class is not recovered */
-struct WATER : SO {
-    u8 unknown_0x150[0x24];
-    EXPL *pexplSplash; /* explodes where something crosses the surface */
-    u8 unknown_0x178[0xC];
-    s32 damage;
-    s32 grftak;
-};
-
-/* JTLOENTRY with its second word: the time of the object's last splash */
-struct JTLOSPLASH { LO *plo; f32 tSplash; };
-
 union POSITION { QW q; struct { float x, y, z, w; }; };
 
 extern "C" QW PosLoWorld(LO *);
@@ -217,7 +206,7 @@ void UpdateJtWater(JT *pjt)
     if (FFindWaterSurface_1A2460(pjt, PwaterFromJt(pjt), &posSurface.q) == 0)
         return;
     for (int index = 0; index < pjt->cloentry; index++) {
-        JTLOSPLASH *pentry = &((JTLOSPLASH *)pjt->aloentry)[index];
+        JTLOENTRY *pentry = &pjt->aloentry[index];
         if (g_2dded0.t - pentry->tSplash < 0.05f)
             continue;
         LO *plo = pentry->plo;

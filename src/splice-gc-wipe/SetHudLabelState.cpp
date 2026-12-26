@@ -1,10 +1,7 @@
 #include "blot.h"
-struct HUDLABEL {
-    u8 unknown_0x0[0x10]; int state; float tState; int label; float tHold; int labelNext; float tHoldNext; BLOT *pblot;
-};
+#include "hudlabel.h"
+#include "clock.h"
 extern "C" {
-struct CLK { float t; float dt; };
-extern CLK g_2dded0;
 void PlayBlotLabel(BLOT *, int);
 void SetBlotLabelList(BLOT *, int, int *);
 void SetHudLabelState(HUDLABEL *phudlabel, int state)

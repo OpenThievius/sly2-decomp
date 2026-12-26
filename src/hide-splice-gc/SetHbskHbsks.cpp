@@ -6,9 +6,7 @@
 #include "xf.h"
 #include "hbsk.h"
 #include "rows3.h"
-
-struct NODE { u8 unknown_0x0[0x70]; QW pos; };
-struct TARGET : LO { u8 unknown_0x50[0x60 - 0x50]; NODE *pnode60; u8 unknown_0x64[0x10BC - 0x64]; NODE *pnode10BC; };
+#include "jt.h"
 
 extern "C" {
 void func_001A58D0(HBSK *, int, int);
@@ -52,10 +50,10 @@ void SetHbskHbsks(HBSK *phbsk, int hbsks)
             if (phbsk->fLocked != 0) {
                 SetSoCnstrForce(phbsk, 1);
                 SetSoCnstrTorque(phbsk, 1);
-                TARGET *ptarget = (TARGET *)phbsk->pjt;
-                NODE *pnode = ptarget->pnode10BC;
+                JT *ptarget = (JT *)phbsk->pjt;
+                XF *pnode = ptarget->pxfHbsk;
                 if (pnode == 0)
-                    pnode = ptarget->pnode60;
+                    pnode = ptarget->pxfRoot;
                 phbsk->SetParent(ptarget, pnode, 3);
                 TiltMatUpright__FP7MATRIX3N20(PmatLoWorld(phbsk), 0, &matrix);
                 matrix = ConvertXfMat(0, phbsk->pxfAngular->pxfParent, &matrix);
@@ -66,7 +64,7 @@ void SetHbskHbsks(HBSK *phbsk, int hbsks)
                 pvec->z = LaneZInGeneralRegister(euler);
                 pvec->y = 0.0f;
                 phbsk->pxfAngular->sub = hbsks;
-                QW position = ConvertXfPos(0, phbsk->pxfLinear->pxfParent, VectorAdd(pnode->pos, g_2be8f0));
+                QW position = ConvertXfPos(0, phbsk->pxfLinear->pxfParent, VectorAdd(pnode->matWorld.row[3], g_2be8f0));
                 SetXfKind(phbsk, phbsk->pxfLinear, 7);
                 phbsk->pxfLinear->posGoal = position;
                 phbsk->pxfLinear->sub = hbsks;

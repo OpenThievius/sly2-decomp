@@ -11,6 +11,7 @@
 #include "sly.h"
 #include "asega.h"
 #include "jtpipe.h"
+#include "lm.h"
 
 /* the matched GetPathPosFromS (0x1E6F10): the curve, the position and the unit tangent out (either may be 0), then s */
 extern "C" void GetPathPosFromS(void *, QW *, QW *, float);
@@ -32,7 +33,7 @@ struct PIPECONSTRAINT {
     /* 0x98 */ s32 field_0x98;
 };
 
-void func_0019E9C8(void* a0, PIPECONSTRAINT *record)
+void func_0019E9C8(void* pipe, PIPECONSTRAINT *record)
 {
     record->field_0x94 = 0;
     record->field_0x98 = 0;
@@ -84,8 +85,6 @@ struct VEC_19EAB0 {
     void Clear() { x = y = z = 0; }
 } __attribute__((aligned(16)));
 
-struct LM_19EAB0 { float gMin; float gMax; };
-
 extern "C" void SubscribeLoObject(PIPE *, JT *);
 
 extern "C" void UnsubscribeLoObject(PIPE *, JT *);
@@ -94,9 +93,9 @@ extern "C" void func_00204F78(JT *, PIPE *, int);
 
 extern "C" float func_001E6728(PIPE *, float);
 
-extern "C" void bevy_player_p14_19e110(JTPIPE *, LM_19EAB0 *);
+extern "C" void bevy_player_p14_19e110(JTPIPE *, LM *);
 
-extern "C" float GLimitLm__FP2LMf(LM_19EAB0 *, float);
+extern "C" float GLimitLm__FP2LMf(LM *, float);
 
 extern "C" void func_00140C88(JT *, int);
 
@@ -123,7 +122,7 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
     struct {
         QW posAhead;
         QW posBehind;
-        LM_19EAB0 lm;
+        LM lm;
         QW pos;
         QW posLocal;
     } l;
@@ -237,8 +236,8 @@ extern char B_002DE2E0[];
 
 extern int g_2dfbc0;
 
-extern "C" int func_0019EEF0(JTPIPE *ppipe, int arg1) {
-    if (arg1 == 3) {
+extern "C" int func_0019EEF0(JTPIPE *ppipe, int gadget) {
+    if (gadget == 3) {
         int result = 0;
         if (ppipe->pjt->fGadgetsAllowed != 0) {
             if (g_2dfbc0 & 2)
@@ -276,43 +275,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void func_0019EF50(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void func_0019EF50(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

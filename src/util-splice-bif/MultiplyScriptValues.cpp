@@ -4,12 +4,11 @@
 #include "vu0inline.h"
 #include "timedcall.h"
 #include "clq.h"
+#include "vectorquad.h"
+#include "vu.h"
 struct CFrame;
 struct MATRIX { QW row[4]; };
 CRef *SetScriptValueMatrix(CRef *, MATRIX *);
-union VU_SCALE { QW q; VECTOR v; };
-struct VU_FLOAT { QW m_q; VU_FLOAT(float value); };
-struct VU_VECTOR { QW m_q; VU_VECTOR(const VECTOR &vector); };
 VU_VECTOR operator*(VU_FLOAT scale, VU_VECTOR vector);
 MATRIX4 operator*(const MATRIX4 &left, const MATRIX4 &right);
 extern "C" {
@@ -22,21 +21,21 @@ VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *self, VU_VECTOR value);
 /* scales a vector by lane x of `factor` */
 static inline void MultiplyVector(VECTOR *vector, QW factor)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = factor;
     *(QW *)vector = VectorScaleX(*(QW *)vector, scale.q);
 }
 
 static inline void MultiplyRange(LM *range, float factor)
 {
-    range->gMin = range->gMin * factor;
-    range->gMax = range->gMax * factor;
+    range->gMin *= factor;
+    range->gMax *= factor;
 }
 
 static inline void MultiplyMatrix(MATRIX4 *matrix, float number)
 {
     MATRIX4 product;
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = QuadFromFloat(number);
     float factor = LaneX(scale.q);
     float *target = &product.mat[0][0];
@@ -96,7 +95,7 @@ CRef MultiplyScriptValues(int count, CRef *arguments)
         case TAGK_F32:
             switch (factor->m_tagk) {
             case TAGK_F32:
-                result.m_tag.m_g = result.m_tag.m_g * factor->m_tag.m_g;
+                result.m_tag.m_g *= factor->m_tag.m_g;
                 isInteger = 0;
                 break;
             case TAGK_S32:
@@ -111,7 +110,7 @@ CRef MultiplyScriptValues(int count, CRef *arguments)
             case TAGK_Matrix: {
                 MATRIX4 product;
                 float *source = &factor->m_tag.m_pmatrix->mat[0][0];
-                VU_SCALE scale;
+                VECTORQUAD scale;
                 scale.q = QuadFromFloat(result.m_tag.m_g);
                 float number = LaneX(scale.q);
                 float *target = &product.mat[0][0];

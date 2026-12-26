@@ -5,16 +5,12 @@
 #include "stepguard.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "cstackframe.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" SW B_003DD490;
 #endif
 
-class CStackFrame {
-public:
-    CStackFrame();
-    ~CStackFrame();
-};
 extern "C" {
 SENSORENTRY *PentryFindSensorLo(SENSOR *psensor, LO *plo);
 QW PosLoWorld(LO *plo);

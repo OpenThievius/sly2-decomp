@@ -1,5 +1,4 @@
-struct Obj { int first; int second; int pad0x8; void *vtable; };
-extern "C" void *__builtin_new(unsigned int);
+#include "factory.h"
 extern char D_002CF058[];
 #ifndef __mips__
 #include <new> /* host: placement new */
@@ -12,17 +11,17 @@ struct FADEHOST : FADE {
     LOHOST_SLOTS_FADE
 };
 #endif
-Obj *func_00112970()
+NEWBASIC *func_00112970()
 {
 #ifdef __mips__
-    Obj *object = (Obj *)__builtin_new(0x70);
-    object->vtable = D_002CF058;
-    object->first = 0;
-    object->second = 0;
+    NEWBASIC *object = (NEWBASIC *)__builtin_new(0x70);
+    object->pvtbl = D_002CF058;
+    object->field_0x0 = 0;
+    object->psidebag = 0;
     return object;
 #else
     void *storage = __builtin_new(sizeof(FADEHOST));
     __builtin_memset(storage, 0, sizeof(FADEHOST));
-    return (Obj *)new (storage) FADEHOST;
+    return (NEWBASIC *)new (storage) FADEHOST;
 #endif
 }

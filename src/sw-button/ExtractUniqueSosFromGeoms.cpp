@@ -1,9 +1,9 @@
 #include "sly2.h"
 #include "so.h"
-struct SOGEOM { int unk0; SO *psoOwner; };
 #include "alloc.h"
+#include "geom.h"
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
-void ExtractUniqueSosFromGeoms(int cgeom, SOGEOM **ageom, int *pcso, SO ***papso)
+void ExtractUniqueSosFromGeoms(int cgeom, GEOM **ageom, int *pcso, SO ***papso)
 {
     int cso = 0;
     ALLOCREQ req;
@@ -11,9 +11,9 @@ void ExtractUniqueSosFromGeoms(int cgeom, SOGEOM **ageom, int *pcso, SO ***papso
     req.cbAlign = 0x10;
     SO **apso = (SO **)AllocateBackMemory(&req);
     for (int igeom = 0; igeom < cgeom; igeom++) {
-        SO *pso = ageom[igeom]->psoOwner;
+        SO *pso = ageom[igeom]->pso;
         if ((pso->grfso & 0x40000000UL) == 0) {
-            pso->grfso = pso->grfso | 0x40000000UL;
+            pso->grfso |= 0x40000000UL;
             apso[cso++] = pso;
         }
     }

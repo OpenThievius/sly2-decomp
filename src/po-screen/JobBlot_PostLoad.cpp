@@ -1,32 +1,23 @@
 #include "sly2.h"
 #include "sw.h"
+#include "blot.h"
 extern SW B_003DD490;
-struct BLOT;
-struct JOBENT { int oid; void *plo; };
 extern "C" void PostBlotLoad(BLOT *);
-extern "C" void *PloFindSwObject_thunk(SW *, int, int, int);
+extern "C" TASK *PloFindSwObject_thunk(SW *, int, int, int);
 
-struct BLOT {
-    u8 unknown_0x0[0x110];
-    int countB;
-    JOBENT entriesB[1];
-    u8 unknown_0x11C[0x194 - 0x11C];
-    int countA;
-    JOBENT entriesA[1];
-};
 
-extern "C" void JobBlot_PostLoad(BLOT *blot)
+extern "C" void JobBlot_PostLoad(JOBBLOT *blot)
 {
     int index = 0;
     PostBlotLoad(blot);
-    for (; index < blot->countA; index++) {
-        void *found = PloFindSwObject_thunk(&B_003DD490, 5, blot->entriesA[index].oid, 0);
+    for (; index < blot->ctaskA; index++) {
+        TASK *found = PloFindSwObject_thunk(&B_003DD490, 5, blot->ataskA[index].oid, 0);
         if (found)
-            blot->entriesA[index].plo = found;
+            blot->ataskA[index].ptask = found;
     }
-    for (index = 0; index < blot->countB; index++) {
-        void *found = PloFindSwObject_thunk(&B_003DD490, 5, blot->entriesB[index].oid, 0);
+    for (index = 0; index < blot->ctaskB; index++) {
+        TASK *found = PloFindSwObject_thunk(&B_003DD490, 5, blot->ataskB[index].oid, 0);
         if (found)
-            blot->entriesB[index].plo = found;
+            blot->ataskB[index].ptask = found;
     }
 }

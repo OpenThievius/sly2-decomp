@@ -8,6 +8,8 @@
 #include "types.h"
 #include "alloc.h"
 #include "bislayout.h"
+#include "geom.h"
+#include "bsp.h"
 #include "include_asm.h"
 #ifndef __mips__
 #include <new> /* host: placement new */
@@ -47,7 +49,7 @@ void FillBufferedStream(BufferedStream *stream)
             stream->Refill();
             stream->remaining = stream->nextCount;
             stream->cursor = stream->next;
-            stream->next = stream->next + stream->nextCount;
+            stream->next += stream->nextCount;
             stream->nextCount = 0;
         }
         stream->bytesFilled += stream->remaining;
@@ -113,7 +115,7 @@ extern "C" {
 void EnableBufferedStreamUnpacking(BufferedStream *stream, s32 windowSize, u8 *window) {
     stream->unpackWindow = window;
     stream->unpackWindowSize = windowSize;
-    stream->flags = stream->flags | BUFFERED_STREAM_PACKED;
+    stream->flags |= BUFFERED_STREAM_PACKED;
 }
 }
 
@@ -385,41 +387,14 @@ extern "C" int ReadBufferedRange(void *stream, void *destination)
     return ReadBufferedStreamBytes_117FB0(stream, 8, destination);
 }
 
-struct MeshEdge {
-    s16 firstVertex;
-    s16 secondVertex;
-    s16 face;
-    u16 otherFace;
-    MeshEdge *previous;    // of the edges of its own face
-    MeshEdge *nextAcross;  // of the edges that name otherFace
-};
-
-struct MeshFace {
-    float normal[3];
-    s32 distance;
-    MeshEdge *firstEdge;
-    MeshEdge *edgesAcross; // the edges of other faces that border this one
-    s32 field_0x18;
-    s32 firstVertex;
-};
-
-struct Mesh {
-    s32 vertexCount;
-    QW *vertices;
-    s32 faceCount;
-    MeshFace *faces;
-    s32 edgeCount;
-    MeshEdge *edges;
-};
-
 extern "C" {
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
-void BuildPlane(MeshFace *face, QW position0, QW position1, QW position2);
+void BuildPlane(GEOMSURF *face, QW position0, QW position1, QW position2);
 void ReadBufferedVector3_117FD0(void *stream, void *destination);
 }
 
-extern "C" void ReadMeshFromStream(BufferedStream *stream, Mesh *mesh)
+extern "C" void ReadMeshFromStream(BufferedStream *stream, GEOMSHAPE *mesh)
 {
     union {
         ALLOCREQ allocreq;
@@ -429,55 +404,55 @@ extern "C" void ReadMeshFromStream(BufferedStream *stream, Mesh *mesh)
     int vertexCount = ReadBufferedU16(stream);
     scratch.allocreq.cb = vertexCount * sizeof(QW);
     scratch.allocreq.cbAlign = 0x10;
-    mesh->vertexCount = vertexCount;
-    mesh->vertices = (QW *)PvAllocSwImpl__Fi(&scratch.allocreq);
-    if (mesh->vertexCount > 0) {
+    mesh->cpos = vertexCount;
+    mesh->apos = (QW *)PvAllocSwImpl__Fi(&scratch.allocreq);
+    if (mesh->cpos > 0) {
         do {
-            ReadBufferedVector3_117FD0(stream, mesh->vertices + vertex);
+            ReadBufferedVector3_117FD0(stream, mesh->apos + vertex);
             vertex++;
-        } while (vertex < mesh->vertexCount);
+        } while (vertex < mesh->cpos);
     }
-    mesh->faceCount = ReadBufferedU16(stream);
-    scratch.allocreq.cb = mesh->faceCount << 5;
+    mesh->csurf = ReadBufferedU16(stream);
+    scratch.allocreq.cb = mesh->csurf << 5;
     scratch.allocreq.cbAlign = 0x10;
-    mesh->faces = (MeshFace *)AllocateZeroedFrontMemory(&scratch.allocreq);
+    mesh->asurf = (GEOMSURF *)AllocateZeroedFrontMemory(&scratch.allocreq);
     int edgeCount = ReadBufferedU16(stream);
     scratch.allocreq.cbAlign = 0x10;
-    mesh->edgeCount = edgeCount;
-    scratch.allocreq.cb = edgeCount * sizeof(MeshEdge);
-    MeshEdge *freeEdge;
-    freeEdge = mesh->edges = (MeshEdge *)AllocateZeroedFrontMemory(&scratch.allocreq);
+    mesh->cedge = edgeCount;
+    scratch.allocreq.cb = edgeCount * sizeof(GEOMEDGE);
+    GEOMEDGE *freeEdge;
+    freeEdge = mesh->aedge = (GEOMEDGE *)AllocateZeroedFrontMemory(&scratch.allocreq);
     int faceIndex;
     faceIndex = 0;
-    while (faceIndex < mesh->faceCount) {
+    while (faceIndex < mesh->csurf) {
         int nextFaceIndex = faceIndex + 1;
         {
-            MeshFace *face = mesh->faces + faceIndex;
+            GEOMSURF *face = mesh->asurf + faceIndex;
             scratch.vertexIndices[0] = ReadBufferedU16(stream);
             scratch.vertexIndices[1] = ReadBufferedU16(stream);
             scratch.vertexIndices[2] = ReadBufferedU16(stream);
-            QW *vertices = mesh->vertices;
+            QW *vertices = mesh->apos;
             BuildPlane(face, vertices[scratch.vertexIndices[0]], vertices[scratch.vertexIndices[1]],
                        vertices[scratch.vertexIndices[2]]);
-            face->firstVertex = scratch.vertexIndices[0];
+            face->ipos = scratch.vertexIndices[0];
             for (int word = MESH_PLANE_WORDS - 1; word >= 0; word--)
                 ReadBufferedFloat(stream);
             int faceEdgeCount = ReadBufferedU8(stream);
             for (int edgeIndex = 0; edgeIndex < faceEdgeCount; edgeIndex++) {
-                MeshEdge *edge = freeEdge;
+                GEOMEDGE *edge = freeEdge;
                 freeEdge++;
-                edge->firstVertex = ReadBufferedU16(stream);
+                edge->aipos[0] = ReadBufferedU16(stream);
                 int secondVertex = ReadBufferedU16(stream);
-                edge->face = faceIndex;
-                edge->secondVertex = secondVertex;
-                edge->otherFace = ReadBufferedU16(stream);
+                edge->aisurf[0] = faceIndex;
+                edge->aipos[1] = secondVertex;
+                edge->aisurf[1] = ReadBufferedU16(stream);
                 if (edgeIndex == 0)
-                    face->firstEdge = edge;
+                    face->apedgeFirst[0] = edge;
                 else
-                    edge[-1].previous = edge;
-                MeshFace *otherFace = mesh->faces + edge->otherFace;
-                edge->nextAcross = otherFace->edgesAcross;
-                otherFace->edgesAcross = edge;
+                    edge[-1].apedgeNext[0] = edge;
+                GEOMSURF *otherFace = mesh->asurf + edge->aisurf[1];
+                edge->apedgeNext[1] = otherFace->apedgeFirst[1];
+                otherFace->apedgeFirst[1] = edge;
             }
         }
         faceIndex = nextFaceIndex;
@@ -486,46 +461,37 @@ extern "C" void ReadMeshFromStream(BufferedStream *stream, Mesh *mesh)
 
 INCLUDE_ASM(0X118218);
 
-struct FaceTreeNode {
-    FaceTreeNode *back;
-    FaceTreeNode *front;
-    void *face;
-};
-
-struct FaceTree {
-    int nodeCount;
-    int field_0x4;
-    int field_0x8;
-    FaceTreeNode *nodes;
-};
-
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" char D_002BBAF0; // the face of a node that names none
 
+/* GEOMSHAPE and GEOMBSP under their own names, so ReadFaceTree keeps its symbol */
+struct Mesh : GEOMSHAPE {};
+struct FaceTree : GEOMBSP {};
+
 void ReadFaceTree(BufferedStream *stream, Mesh *mesh, FaceTree *tree)
 {
-    tree->nodeCount = stream->ReadU32();
+    tree->cbsp = stream->ReadU32();
     tree->field_0x4 = stream->ReadU32();
-    tree->field_0x8 = stream->ReadU32();
+    tree->cbspBound = stream->ReadU32();
     ALLOCREQ allocreq;
-    allocreq.cb = tree->nodeCount * sizeof(FaceTreeNode);
+    allocreq.cb = tree->cbsp * sizeof(BSP);
     allocreq.cbAlign = 0x10;
-    tree->nodes = (FaceTreeNode *)AllocateZeroedFrontMemory(&allocreq);
-    for (int nodeIndex = 0; nodeIndex < tree->nodeCount; nodeIndex++) {
-        FaceTreeNode *node = &tree->nodes[nodeIndex];
+    tree->absp = (BSP *)AllocateZeroedFrontMemory(&allocreq);
+    for (int nodeIndex = 0; nodeIndex < tree->cbsp; nodeIndex++) {
+        BSP *node = &tree->absp[nodeIndex];
         unsigned faceIndex = stream->ReadU16();
         if (faceIndex == FACE_TREE_NO_FACE) {
-            node->face = &D_002BBAF0;
+            node->psurf = (GEOMSURF *)&D_002BBAF0;
             continue;
         }
-        node->face = (mesh->faces + faceIndex);
+        node->psurf = (mesh->asurf + faceIndex);
         unsigned backIndex = stream->ReadU32();
         if (backIndex != FACE_TREE_NO_CHILD_INDEX)
-            node->back = (tree->nodes + backIndex);
+            node->pbspNeg = (tree->absp + backIndex);
         unsigned frontIndex = stream->ReadU32();
         if (frontIndex != FACE_TREE_NO_CHILD_INDEX)
-            node->front = (tree->nodes + frontIndex);
+            node->pbspPos = (tree->absp + frontIndex);
     }
 }
 

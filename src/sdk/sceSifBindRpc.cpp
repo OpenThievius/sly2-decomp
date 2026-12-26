@@ -1,32 +1,31 @@
 #include "types.h"
+#include "sema.h"
+#include "sifremote.h"
 extern "C" {
-struct SemaParam_2370A8 { int attr; int maxCount; int initCount; int field0C; int field10; const char *name; };
-struct Packet_2370A8 { u8 unknown_0x0[0x14]; Packet_2370A8 *self; int field18; void *client; int command; };
-struct Client_2370A8 { Packet_2370A8 *packet; int field4; int semaphore; u8 unknown_0xC[4]; int field10; u8 unknown_0x14[0x10]; int field24; };
-int CreateSema(SemaParam_2370A8 *);
+int CreateSema(SEMAPARAM *);
 void DeleteSema(int);
 void WaitSema(int);
-Packet_2370A8 *func_00236C28(void *);
-void func_00236CD0(Packet_2370A8 *);
-int func_0023AFA8(unsigned int, Packet_2370A8 *, int, int, int, int);
+SifRpcPacket *func_00236C28(void *);
+void func_00236CD0(SifRpcPacket *);
+int func_0023AFA8(unsigned int, SifRpcPacket *, int, int, int, int);
 extern char B_0044A600[];
-int sceSifBindRpc(Client_2370A8 *client, int serverId, int mode) {
-    SemaParam_2370A8 param;
-    Packet_2370A8 *packet;
-    client->field10 = 0;
-    client->field24 = 0;
+int sceSifBindRpc(SifRpcClient *client, int serverId, int mode) {
+    SEMAPARAM param;
+    SifRpcPacket *packet;
+    client->field_0x10 = 0;
+    client->field_0x24 = 0;
     packet = func_00236C28(B_0044A600);
     if (packet == 0) {
         return -1;
     }
     client->packet = packet;
-    client->field4 = packet->field18;
-    packet->command = serverId;
+    client->field_0x4 = packet->field_0x18;
+    packet->rpcNumber = serverId;
     packet->self = packet;
     packet->client = client;
     if ((mode & 1) == 0) {
         param.maxCount = 1;
-        param.name = "SceSifrpcBind";
+        param.option = "SceSifrpcBind";
         param.initCount = 0;
         client->semaphore = CreateSema(&param);
         if (client->semaphore < 0) {

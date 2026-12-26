@@ -1,5 +1,5 @@
 #include "sly2.h"
-struct RSMG { int oidRoot; int oidSM; int oidTriggerGoal; int oidUntriggerGoal; };
+#include "rsmg.h"
 extern "C" int FAddRsmg__FP4RSMGiPii3OIDN24(void *unused, RSMG *arsmg, int crsmgMax, int *pcrsmg, int fOnTrigger, int oidRoot, int oidSM, int oidGoal)
 {
     int irsmg;

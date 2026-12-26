@@ -50,9 +50,16 @@ typedef struct MCPMF {
 #ifdef __mips__
 typedef s64 MCPMFARG;
 #define MCPMF_ARG(constant) ((constant).v)
+/* the constant as retail loads it: eight bytes at a 4-byte boundary */
+typedef struct MCPMFCONSTANT {
+    s64 v;
+} __attribute__((packed)) MCPMFCONSTANT;
 #else
 typedef const MCPMF *MCPMFARG;
 #define MCPMF_ARG(constant) ((const MCPMF *)&(constant))
+typedef struct MCPMFCONSTANT {
+    u8 bytes[16];
+} MCPMFCONSTANT;
 #endif
 typedef struct MEMCARD {
     /* 0x00 */ s32 semaphoreId;
@@ -67,7 +74,11 @@ struct SAVEPATH;
 #endif
 typedef struct SAVEDATA {
     union {
-        /* 0x0000 */ u8 unknown_0x0[0x5408];
+        struct {
+            /* 0x0000 */ u8 unknown_0x0[0x5400];
+            /* 0x5400 */ s32 nLayout;   /* ValidateSaveData, FSaveDataMatchesLayout: the offset of the last save variable */
+            /* 0x5404 */ s32 nChecksum; /* the same: the sum of the save variables' records */
+        };
         u8 b[0x5408]; /* the byte view SnapshotSaveData indexes by a variable's offset */
     };
 #ifdef __cplusplus

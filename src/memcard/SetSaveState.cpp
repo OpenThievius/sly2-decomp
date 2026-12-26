@@ -5,6 +5,7 @@
 #include "memcard.h"
 #include "clock.h"
 #include "sw.h"
+#include "memcardmenu.h"
 
 /* SAVE's state and cardState: what the last look at the card found */
 enum {
@@ -26,19 +27,16 @@ enum {
     CARD_PROMPT_CARD_REMOVED = 36
 };
 
-/* a pointer to member function (MCPMF) as retail loads it: eight unaligned bytes */
-struct CallbackConstant { s64 v; } __attribute__((packed));
-struct MENU { u8 unknown_0x0[0x44]; int phase; };
 extern "C" {
 extern SW B_003DD490;
-extern MENU B_002E6550;
+extern MEMCARDMENU B_002E6550;
 extern char B_002E65A0[];   /* the busy menu */
-extern const CallbackConstant g_2a6ba0;   /* PollMemoryCard */
-extern const CallbackConstant g_2a6ba8;   /* LoadMemoryCardSaveSlots */
-void SetMemoryCardDisplayMode(MENU *, int);
+extern const MCPMFCONSTANT g_2a6ba0;   /* PollMemoryCard */
+extern const MCPMFCONSTANT g_2a6ba8;   /* LoadMemoryCardSaveSlots */
+void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
 int BusyMenu_FShowing(void *);
 void BusyMenu_Hide(void *);
-void MemcardMenu_SetState(MENU *, int);
+void MemcardMenu_SetState(MEMCARDMENU *, int);
 void StartBackgroundJob(MEMCARD *, MCPMFARG);
 CRef RefGetGameSaveValue(void *, void *);
 void ResetSaveKeepingOptions(SLOT *, int);

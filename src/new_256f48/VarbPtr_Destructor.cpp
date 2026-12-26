@@ -1,23 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
-struct Varb;
-struct VarbPtr { Varb *p; };
-struct Varb { int count; u8 unknown_0x4[8]; char ref[8]; VarbPtr next; };
+#include "sidebag.h"
 extern "C" {
-void VarbPtr_Destructor(VarbPtr *, int);
+void VarbPtr_Destructor(VARB **, int);
 void CRef_Destruct(void *);
-void UnlinkVarbNode(Varb *);
+void UnlinkVarbNode(VARB *);
 void FreeSlotheapPv(void *, void *);
 void __builtin_delete(void *);
 extern char B_004520D0[];
 }
-void VarbPtr_Destructor(VarbPtr *self, int flags)
+void VarbPtr_Destructor(VARB **self, int flags)
 {
-    Varb *varb = self->p;
+    VARB *varb = *self;
     if (varb != 0) {
-        if (--varb->count == 0) {
-            VarbPtr_Destructor(&varb->next, 2);
-            CRef_Destruct(varb->ref);
+        if (--varb->node.cref == 0) {
+            VarbPtr_Destructor(&varb->pvarbNext, 2);
+            CRef_Destruct(&varb->ref);
             UnlinkVarbNode(varb);
             FreeSlotheapPv(B_004520D0, varb);
         }

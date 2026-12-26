@@ -6,8 +6,8 @@
 #include "guardspawner.h"
 #include "vu0inline.h"
 #include "clock.h"
+#include "matrix3q.h"
 
-struct ROTATION { QW right; QW up; QW forward; };
 struct MESSAGE { void **ppactor; };
 
 extern SW B_003DD490;
@@ -18,9 +18,9 @@ void func_00173D18(GUARDSPAWNER *, QW);
 void *PpoSwFocusBase(SW *);
 ALERT *PalertFind(void *);
 GUARDSPAWNSLOT *func_00173E78(GUARDSPAWNER *, void *);
-GUARDSPAWNPOINT *func_00173F18(GUARDSPAWNER *, QW, QW *, ROTATION *, int *);
+GUARDSPAWNPOINT *func_00173F18(GUARDSPAWNER *, QW, QW *, MATRIX3Q *, int *);
 void func_00173928(GUARDSPAWNER *, GUARDSPAWNSLOT *, int, int);
-STEPGUARD *func_00174490(GUARDSPAWNER *, GUARDSPAWNPOINT *, QW *, ROTATION *, int);
+STEPGUARD *func_00174490(GUARDSPAWNER *, GUARDSPAWNPOINT *, QW *, MATRIX3Q *, int);
 void SetAloAlpha(STEPGUARD *, float);
 void FadeAloIn(STEPGUARD *, float);
 void func_00154038(SENSOR *, LO *, int);
@@ -32,7 +32,7 @@ extern float D_002BE5D8;
 void func_00173A68(GUARDSPAWNER *spawner)
 {
     QW position[1];
-    ROTATION rotation;
+    MATRIX3Q rotation;
     int goal;
     UpdateLo(spawner);
     QW focus = PosSpawnerFocus(spawner);

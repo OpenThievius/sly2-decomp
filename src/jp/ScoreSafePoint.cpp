@@ -5,24 +5,16 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "stackframe.h"
+#include "vectorquad.h"
+#include "lsg.h"
+#include "safept.h"
 
-union VU_VECTOR { QW q; VECTOR v; };
-struct LSG {
-    VU_VECTOR apos[2];
-    VU_VECTOR anormal[2];
-    float as[2];
-    int unk48;
-    int aiface[2];
-    void *pedge;
-    u8 unknown_0x58[0x60 - 0x58];
-};
-struct SAFEPOINT { void *pbasic; int field4; int field8; int fieldC; QW pos; };
 struct SAFEPOINTLIST { STEP *pjt; };
 struct ALO;
 extern "C" {
 void IntersectSwBoundingSphere(SW *, QW, int (*)(void *, ALO *), void *, int *, float, ALO ***);
 void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, ALO **, LSG *);
-QW func_0019F3F8(void *, SAFEPOINT *, float);
+QW func_0019F3F8(void *, SAFEPT *, float);
 int FFilterOxa(void *, ALO *);
 extern SW B_003DD490;
 extern float g_2bf944;
@@ -46,18 +38,18 @@ static inline float GClamp(float g, float gMin, float gMax)
     return g;
 }
 
-extern "C" float ScoreSafePoint(SAFEPOINTLIST *plist, SAFEPOINT *ppoint, int cplo, STEP **aplo)
+extern "C" float ScoreSafePoint(SAFEPOINTLIST *plist, SAFEPT *ppoint, int cplo, STEP **aplo)
 {
     char frame[0x10];
-    VU_VECTOR start;
-    VU_VECTOR end;
+    VECTORQUAD start;
+    VECTORQUAD end;
     LSG lsg;
     int calo;
     ALO **apalo;
     float score = 0.0f;
     QW pos;
     pos = func_0019F3F8(plist->pjt, ppoint, score);
-    if (ppoint->field8 != 0) {
+    if (ppoint->pgeom != 0) {
         CStackFrame_Construct(frame);
         IntersectSwBoundingSphere(&B_003DD490, pos, FFilterOxa, plist->pjt->poxa, &calo, g_2bf944, &apalo);
         start.v = *(VECTOR *)&pos;
@@ -65,10 +57,10 @@ extern "C" float ScoreSafePoint(SAFEPOINTLIST *plist, SAFEPOINT *ppoint, int cpl
         start.v.z += 125.0f;
         end.v.z -= 175.0f;
         if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, start.q, end.q, calo, apalo, &lsg) == 0 || lsg.as[0] == 0.0f ||
-            lsg.anormal[0].v.z < 0.7f) {
+            ((VECTOR *)&lsg.anormal[0])->z < 0.7f) {
             score = GMax(2000.0f, score);
         } else {
-            pos = lsg.apos[0].q;
+            pos = lsg.apos[0];
         }
         end.v = *(VECTOR *)&pos;
         start.v = *(VECTOR *)&pos;

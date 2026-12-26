@@ -5,6 +5,7 @@
 #include "types.h"
 #include "vehicle.h"
 #include "vehiclegun.h"
+#include "ammopickup.h"
 #include "clock.h"
 #include "xf.h"
 #include "sw.h"
@@ -29,14 +30,6 @@ extern "C" void SpendVehicleGunAmmo(VEHICLEGUN *gun)
 struct SM;
 struct SMA;
 
-struct AMMOPICKUP : SO {
-    /* 0x150 */ s32 state;        /* readers: SetAmmopickupState (sets it), UpdateAmmopickup (waits for 0), func_001D4E68 (-1) */
-    /* 0x154 */ f32 tState;       /* SetAmmopickupState: the time of the change */
-    u8 unknown_0x158[0x4];
-    /* 0x15C */ s32 field_0x15C;  /* func_001D4E68 sets it to 0x1E */
-    /* 0x160 */ SM *psm;          /* PostAmmopickupLoad: the state machine it applies */
-    /* 0x164 */ SMA *psma;        /* PostAmmopickupLoad (func_001F1448 fills it), SetAmmopickupState (its goal follows the state) */
-};
 
 extern "C" void InitSo(SO *);
 
@@ -44,7 +37,7 @@ extern "C" void func_001D4E68(AMMOPICKUP *object) {
     u32 flags;
     InitSo(object);
     flags = object->grfSw;
-    object->field_0x15C = 0x1E;
+    object->cammo = 0x1E;
     object->state = -1;
     if ((flags ^ 1) & 1) {
         object->pgrfentry->grf |= 2;

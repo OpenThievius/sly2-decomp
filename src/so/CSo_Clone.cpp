@@ -9,9 +9,7 @@
 #include "link.h"
 #include "alloc.h"
 #include "stackframe.h"
-
-/* what a transform of kind 15 mirrors, and the transform it drives (LoadXfMirrors) */
-struct XFMIRROR { XF *pxfSource; XF *pxfTarget; int fPosition; int fRotation; };
+#include "xfmirror.h"
 
 /* the 0xE0-byte record of a transform of kind 13: it begins with four pointers, two of them to the transforms that share it */
 struct XFCHAIN {

@@ -2,13 +2,12 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct B24 { char b[24]; };
-extern "C" const B24 RO_002A3D18;
+extern "C" const ARGTYPES<6> RO_002A3D18;
 extern "C" void func_001E0CB8(BASIC *, int, float, int, int, int, int);
 
 CRef RefAddJsgEvent27(BASIC *object, int count, CRef *args)
 {
-    B24 aotyp;
+    ARGTYPES<6> aotyp;
     int v0;
     int v1;
     int v2;

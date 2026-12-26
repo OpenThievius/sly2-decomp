@@ -7,11 +7,7 @@
 #include "murray.h"
 #include "carry.h"
 #include "asega.h"
-/* An IK limb record (0xE0 bytes, MURRAY::pikLimbA/B): LoadMurrayFromBrx stores three transform handles at +4, +8 and +0xC and binoc_joy_186610's
-   record has the same three (pxfUpper, pxfLower, pxfEnd) and the same target quad at 0xA0: the layout is shared, the fields past it are not. */
-struct IKLIMB { void *id; int a; int b; int c; u8 unknown_0x10[0x90]; QW q; u8 unknown_0xB0[0x1C]; float f; };
-/* local view of the carry object past what carry.h declares (g++ 2.95 starts a derived class's fields at 0x188, after CARRY's 0x184): the two objects the lift's IK limbs follow, read here only */
-struct CARRYLIFT : CARRY { u8 unknown_0x188[0x8]; LO *ploLimbA; u8 unknown_0x194[4]; LO *ploLimbB; };
+#include "iklimb.h"
 struct GADGETSTATE { u8 unknown_0x0[0x1C]; int flag; };
 static inline float Now(const float *pclock) { return *pclock; }
 extern "C" {
@@ -29,7 +25,7 @@ void CalcMurrayThrow(void *, QW, float *, float *, QW *, QW *);
 int func_0012DE58(void *, void *, int, QW, QW, float);
 QW ConvertXfVec(XF *, XF *, QW);
 int func_0012DC18(void *, void *, int, int, int, QW);
-int func_0012DD28(void *, int, int, void *);
+int func_0012DD28(void *, XF *, int, void *);
 int func_0012DDB0(void *, void *, int, int, void *, QW *);
 void func_00209E88(void *);
 void DetachMurrayObject(void *);
@@ -53,7 +49,7 @@ void SetMurrayLiftState(MURRAY *self, int state)
         break;
     case 1: {
         SO *so;
-        if (self->ploCarried && (so = ((CARRYLIFT *)self->ploCarried)->pso, ((int)(so->grfo >> 60) & 1))) {
+        if (self->ploCarried && (so = ((CARRY *)self->ploCarried)->pso, ((int)(so->grfo >> 60) & 1))) {
             SetSoCnstrForce(so, 0);
             self->field_0x1404 = so->pxfLinear->kind;
             self->field_0x1408 = so->pxfAngular->kind;
@@ -77,7 +73,7 @@ void SetMurrayLiftState(MURRAY *self, int state)
     }
     case 2: {
         SO *so;
-        if (self->ploCarried == 0 || (so = ((CARRYLIFT *)self->ploCarried)->pso, ((int)(so->grfo >> 60) & 1) == 0)) {
+        if (self->ploCarried == 0 || (so = ((CARRY *)self->ploCarried)->pso, ((int)(so->grfo >> 60) & 1) == 0)) {
 detach:
             DetachMurrayObject(self);
             self->ploCarried = 0;
@@ -89,25 +85,25 @@ detach:
             func_001B72B0(self, held->pxfRoot, &RO_002A2D30, &sp[1], &sp[0]);
             self->field_0x13F8 = func_0012DC18(so, so->pxfAngular, 5, 7, 2, sp[1]);
             self->field_0x13F4 = func_0012DC18(so, so->pxfLinear, 5, 7, 2, sp[0]);
-            LO *a190 = ((CARRYLIFT *)self->ploCarried)->ploLimbA;
+            LO *a190 = ((CARRY *)self->ploCarried)->ploLimbA;
             if (a190) {
                 IKLIMB *ref = self->pikLimbA;
-                ref->id = a190->Slot32(&sp[2]);
-                ref->q = sp[5];
-                ref->f = RO_002C0A3C;
-                self->field_0x1618 = func_0012DD28(self, ref->a, 5, ref);
-                self->field_0x161C = func_0012DD28(self, ref->b, 5, ref);
-                self->field_0x1604 = func_0012DDB0(self, self->field_0x15F4, 5, 5, ref->id, &sp[2]);
+                ref->xf0 = (XF *)a190->Slot32(&sp[2]);
+                ref->posTarget = sp[5];
+                ref->radTwist = RO_002C0A3C;
+                self->field_0x1618 = func_0012DD28(self, ref->pxfUpper, 5, ref);
+                self->field_0x161C = func_0012DD28(self, ref->pxfLower, 5, ref);
+                self->field_0x1604 = func_0012DDB0(self, self->field_0x15F4, 5, 5, ref->xf0, &sp[2]);
             }
-            LO *a198 = ((CARRYLIFT *)self->ploCarried)->ploLimbB;
+            LO *a198 = ((CARRY *)self->ploCarried)->ploLimbB;
             if (a198) {
                 IKLIMB *ref = self->pikLimbB;
-                ref->id = a198->Slot32(&sp[2]);
-                ref->q = sp[5];
-                ref->f = RO_002C0A40;
-                self->field_0x1620 = func_0012DD28(self, ref->a, 5, ref);
-                self->field_0x1624 = func_0012DD28(self, ref->b, 5, ref);
-                self->field_0x160C = func_0012DDB0(self, self->field_0x15FC, 5, 5, ref->id, &sp[2]);
+                ref->xf0 = (XF *)a198->Slot32(&sp[2]);
+                ref->posTarget = sp[5];
+                ref->radTwist = RO_002C0A40;
+                self->field_0x1620 = func_0012DD28(self, ref->pxfUpper, 5, ref);
+                self->field_0x1624 = func_0012DD28(self, ref->pxfLower, 5, ref);
+                self->field_0x160C = func_0012DDB0(self, self->field_0x15FC, 5, 5, ref->xf0, &sp[2]);
             }
             if (FIsBasicDerivedFrom(so, 0x38)) func_00209E88(so);
             int *clear = (int *)&self->velGoal;

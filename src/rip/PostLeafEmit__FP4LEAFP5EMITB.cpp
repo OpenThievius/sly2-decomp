@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "matrix3q.h"
+#include "ripkinds.h"
 
 extern "C" {
 void func_001CE9B8();
@@ -8,8 +9,6 @@ float GRandInRange(float, float);
 MATRIX3Q LoadLookAtMatrix(QW);
 }
 
-/* a tumbling effect: a RIP (rip.h), of which only the rotation is written here */
-struct LEAF { u8 unknown_0x0[0x40]; MATRIX3Q rotation; };
 struct EMITB;
 
 /* Turns a tumbling effect to face a random direction above the horizon. */

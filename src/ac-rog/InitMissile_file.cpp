@@ -13,6 +13,7 @@
 #include "bomb.h"
 #include "phys.h"
 #include "clock.h"
+#include "smp.h"
 #include "ps2inline.h"
 #include "lsg.h"
 
@@ -34,6 +35,9 @@ struct ROV : MISSILE {
 struct TARMISS : MISSILE {
     u8 unknown_0x270[0x4];
     /* 0x274 */ f32 field_0x274; /* InitTarmiss sets it to 1500 */
+    /* 0x278 */ f32 tArrive;     /* PresetTarmissAccel: when it arrives */
+    u8 unknown_0x27C[0x4];
+    /* 0x280 */ QW velArrive;    /* PresetTarmissAccel: the velocity it should arrive with */
 };
 
 void InitBomb();                                     /* extern */
@@ -51,9 +55,9 @@ void SetSoProperties(s32, s32, s32 *);   /* extern */
 
 extern s32 D_002C0258;
 
-void func_001B1E00(s32 arg0) {
+void func_001B1E00(s32 object) {
     CSo_LoadFromBrx();
-    SetSoProperties(arg0, 1, &D_002C0258);
+    SetSoProperties(object, 1, &D_002C0258);
 }
 
 void RemoveSoLoHierarchy(void *);
@@ -136,12 +140,6 @@ void InitRov__FP3ROV(ROV *rov)
     rov->field_0x274 = 5000.0f;
     rov->fActbank = 0;
 }
-
-struct SMP {
-    f32 svFast;
-    f32 svSlow;
-    f32 dtFast;
-};
 
 /* the ground-hugging missile: PresetGroundmissAccel steers its speed toward svTrack */
 struct GROUNDMISS : MISSILE {
@@ -247,14 +245,6 @@ extern "C" VECTOR PosPredictMissileTarget(BOMB *pbomb, float dt)
     return result;
 }
 
-/* the target missile: when it arrives and the velocity it should arrive with (InitTarmiss: a MISSILE, BOMB to 0x260) */
-struct TARMISS_1B2468 : BOMB {
-    u8 unknown_0x260[0x18];
-    /* 0x278 */ f32 tArrive;
-    u8 unknown_0x27C[0x4];
-    /* 0x280 */ QW velArrive;
-};
-
 extern "C" int FFloatsNear__Ffff(float, float, float);
 
 extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
@@ -273,7 +263,7 @@ static inline int Near3(QW p, QW q)
     return result;
 }
 
-void PresetTarmissAccel(TARMISS_1B2468 *ptarmiss)
+void PresetTarmissAccel(TARMISS *ptarmiss)
 {
     if (ptarmiss->field_0x1E8 != 0)
         return;
@@ -326,43 +316,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitSlotheaps_1b26c8(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitSlotheaps_1b26c8(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

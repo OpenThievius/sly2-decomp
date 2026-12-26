@@ -1,23 +1,23 @@
 #include "sly2.h"
-struct Lsg { QW head[4]; float key; QW tail; };
+#include "lsg.h"
 struct Obj;
-extern "C" int ClsgClipEdgeToObject(Obj *, QW, QW, int, Lsg *);
+extern "C" int ClsgClipEdgeToObject(Obj *, QW, QW, int, LSG *);
 extern "C" float g_bestKeyInit;
-extern "C" Obj *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int flags, QW start, QW end, int count, Obj **list, Lsg *out)
+extern "C" Obj *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int flags, QW start, QW end, int count, Obj **list, LSG *out)
 {
     float bestKey = 3.4028235e38f;
     Obj *best = 0;
-    Lsg buffer[2];
+    LSG buffer[2];
     for (int index = 0; index < count; index++) {
         Obj *object = list[index];
         int hits = ClsgClipEdgeToObject(object, start, end, 2, buffer);
         int first = 0;
-        if (hits > 0 && buffer[0].key == 0.0f) {
+        if (hits > 0 && buffer[0].as[0] == 0.0f) {
             if (flags & 1)
                 first = 1;
         }
-        if (first < hits && buffer[first].key < bestKey) {
-            bestKey = buffer[first].key;
+        if (first < hits && buffer[first].as[0] < bestKey) {
+            bestKey = buffer[first].as[0];
             best = object;
             if (out != 0)
                 *out = buffer[first];

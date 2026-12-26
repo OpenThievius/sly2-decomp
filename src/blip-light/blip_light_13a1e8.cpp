@@ -15,13 +15,8 @@
 #include "matrix3q.h"
 #include "vifs.h"
 #include "stackframe.h"
+#include "drawentry.h"
 
-/* the draw item the frame's list keeps for a DMA chain */
-struct DRAWITEM {
-    s32 kind;
-    f32 value;
-    u8 *pbDma;
-};
 /* the counts the blip microprogram reads before each buffer */
 struct BLIPTAG {
     u16 uAddrBlips;
@@ -45,7 +40,7 @@ MATRIX3Q *PmatLoWorld(LO *);
 int FInsideCmFrustrum(CM *, QW, QW);
 int FInsideCmMrd(CM *, QW, float *, float);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
-DRAWITEM *AddDrawEntry();
+DRAWENTRY *AddDrawEntry();
 void func_0013A688(BLIPG *);
 void AddDmaCnt__4DMAS(void *);
 void EndDmaCnt__4DMAS(void *);
@@ -127,9 +122,9 @@ extern "C" void DrawBlipg(BLIPG *pblipg)
         return;
     }
     int cheader = 0;
-    DRAWITEM *pitem = AddDrawEntry();
+    DRAWENTRY *pitem = AddDrawEntry();
     pitem->kind = 0xC;
-    pitem->value = 0.0f;
+    pitem->zSort = 0.0f;
     u8 *pbDma = g_2dea28.pbCur;
     AddDmaCnt__4DMAS(&g_2dea28);
     for (BLIP *pblip = (BLIP *)pblipg->dlBlips.head; pblip; pblip = (BLIP *)pblip->dle.next) {
@@ -167,7 +162,7 @@ extern "C" void DrawBlipg(BLIPG *pblipg)
     }
     EndDmaCnt__4DMAS(&g_2dea28);
     AddDmaRet__4DMAS(&g_2dea28);
-    pitem->pbDma = pbDma;
+    pitem->pqwPacket = (u32 *)pbDma;
     CStackFrame_Destructor(&frame, 2);
 }
 
@@ -221,10 +216,10 @@ s32 WriteVifFlushA(void *);                   /* extern */
 
 void EndDmaCnt__4DMAS(void *);                    /* extern */
 
-void func_0013A858(void *arg0) {
-    AddDmaCnt__4DMAS(arg0);
-    WriteVifFlushA(arg0);
-    EndDmaCnt__4DMAS(arg0);
+void func_0013A858(void *pdmas) {
+    AddDmaCnt__4DMAS(pdmas);
+    WriteVifFlushA(pdmas);
+    EndDmaCnt__4DMAS(pdmas);
 }
 }
 
@@ -255,43 +250,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void blip__static_initialization_and_destruction_0(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void blip__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

@@ -9,7 +9,7 @@
 #include "ps2inline.h"
 #include "sly2.h"
 #include "types.h"
-#include "slotso.h"
+#include "smp.h"
 #include "vectorops.h"
 
 INCLUDE_ASM(0X11E198);

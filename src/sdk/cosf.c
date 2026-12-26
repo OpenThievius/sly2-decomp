@@ -1,5 +1,4 @@
-typedef union { float value; unsigned int word; } ieee_float_shape_type;
-#define GET_FLOAT_WORD(i, d) do { ieee_float_shape_type gf_u; gf_u.value = (d); (i) = gf_u.word; } while (0)
+#include "mathbits.h"
 extern int __ieee754_rem_pio2f(float x, float *y);
 extern float __kernel_cosf(float x, float y);
 extern float __kernel_sinf(float x, float y, int iy);

@@ -16,10 +16,7 @@
 #include "joy.h"
 #include "amb.h"
 #include "matrix3q.h"
-
-/* the look part SLY::apartHide points at: an SO */
-struct PART : SO {
-};
+#include "slypart.h"
 
 extern "C" {
 int FIsBasicDerivedFrom(BASIC *plo, int cid);

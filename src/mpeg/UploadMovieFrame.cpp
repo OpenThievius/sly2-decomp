@@ -2,17 +2,9 @@
 #include "types.h"
 #include "ee.h"
 #include "cmpeg.h"
-
-/* gifs.h's GIFS as plain memory, constructed by hand after the picture's address is worked out */
-#ifdef __mips__
-struct GIFS { u8 unknown_0x0[0x30]; };
-#else
-/* a host's GIFS is 0x40 bytes (8-byte pointers and vptr): the constructor writes all of it */
-struct GIFS { u8 unknown_0x0[0x40] __attribute__((aligned(8))); };
-#endif
+#include "gifs.h"
 
 extern "C" {
-GIFS *__4GIFS(GIFS *);
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
 void AddDmaCnt__4DMAS(GIFS *);
 void AddDmaEndTag(GIFS *);
@@ -51,13 +43,12 @@ enum {
 /* Builds the packet that uploads the decoded picture to GS memory, a macroblock at a time. */
 void UploadMovieFrame(CMpeg *mpeg)
 {
-    GIFS gifs;
     int columnCount;
     int rowCount;
     sptr macroblock = (sptr)mpeg->pbBuffer + MOVIE_BUFFER_PICTURE;
     columnCount = mpeg->uFrame / MACROBLOCK_SIZE;
     rowCount = mpeg->vFrame / MACROBLOCK_SIZE;
-    __4GIFS(&gifs);
+    GIFS gifs;
     AllocStatic__4DMASiP2QW(&gifs, UPLOAD_PACKET_QUADWORDS, (QW *)(mpeg->pbBuffer + MOVIE_BUFFER_UPLOAD_PACKET));
     AddDmaCnt__4DMAS(&gifs);
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);

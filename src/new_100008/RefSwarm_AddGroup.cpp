@@ -2,15 +2,13 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct B8 { char b[8]; };
 
-struct Raw16 { B8 x; B8 y; };
 extern "C" void Swarm_AddGroup(BASIC *, int, int, int, float);
-extern "C" const Raw16 RO_002A40B8;
+extern "C" const ARGTYPES<4> RO_002A40B8;
 
 CRef RefSwarm_AddGroup(BASIC *object, int count, CRef *args)
 {
-    Raw16 types;
+    ARGTYPES<4> types;
     int a;
     int b;
     int c;

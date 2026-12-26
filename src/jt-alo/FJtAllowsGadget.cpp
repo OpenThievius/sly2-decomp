@@ -16,7 +16,6 @@ extern "C" const float D_FLT_002BF3EC;
 extern "C" const float D_FLT_002BF3F0;
 extern int g_2dfbc0;
 
-struct SLOT { int gadget; int pool; GADGETOBJ *pgadget; };
 
 extern "C" int FJtAllowsGadget(SLY *psly, int gadget)
 {
@@ -76,13 +75,13 @@ second:
     case 0x1B:
         return psly->jts == 2;
     case 0x1A: case 0x25: case 0x26: case 0x29: {
-        SLOT *pslot = (SLOT *)func_0018D6F8((char *)psly, gadget);
-        if (pslot->pgadget != 0) {
-            if (FGadgetObjActive(pslot->pgadget) != 0)
+        GADGETSLOT *pslot = (GADGETSLOT *)func_0018D6F8((char *)psly, gadget);
+        if ((GADGETOBJ *)pslot->plo != 0) {
+            if (FGadgetObjActive((GADGETOBJ *)pslot->plo) != 0)
                 return 1;
             break;
         }
-        if (pslot->pool != 0 && PleaseFindBest(pslot->pool, 2) != 0)
+        if ((sptr)pslot->ppool != 0 && PleaseFindBest((sptr)pslot->ppool, 2) != 0)
             return 1;
         return 0;
     }

@@ -51,11 +51,18 @@ struct ASEGPART {
     /* 0x8 */ ASEGSINK *psink; /* ApplyAseg copies it to the link */
 };
 
-/* A keyed event of an ASEG (0x10 bytes), passed to HandleAsegaEvent. */
+/* A keyed event of an ASEG (0x10 bytes), passed to HandleAsegaEvent, which reads the last two words by eatyp. */
 struct ASEGEVENT {
     /* 0x0 */ f32 tLocal;     /* reader: HandleAsegaEvents, HandleAsegaEventsFF, UpdateAsegaIeaCur, RetractAsega (it rewrites it to the handle's clock) */
     /* 0x4 */ s32 eatyp;      /* reader: HandleAsegaEventsFF switches on it; HandleAsegaEvents, RetractAsega pass the event on */
-    u8 unknown_0x8[0x8];
+    union {
+        /* 0x8 */ void *pv;   /* reader: HandleAsegaEvent, the event's data (a sound, a message, an object's name...) */
+        /* 0x8 */ s32 id;     /* PeaFindAsegLabel: a label event's (kind 11) id */
+    };
+    union {
+        /* 0xC */ s32 n;      /* reader: HandleAsegaEvent (13 to 16: a glob or a part) */
+        /* 0xC */ f32 g;      /* the same (3, 7, 8: a time or a scale) */
+    };
 };
 
 struct ASEG : LO {
@@ -75,10 +82,20 @@ struct ASEG : LO {
     /* 0x90 */ LM lmSpeed;     /* InitAseg (0, 1.0), ApplyAseg */
     /* 0x98 */ s32 cevent;     /* ApplyAseg */
     /* 0x9C */ ASEGEVENT *aevent; /* ApplyAseg */
+    union {
+        s32 cea;               /* HandleAsegaEvents, PeaFindAsegLabel: the number of timed events, at aea */
     /* 0xA0 */ s32 iea;        /* ApplyAseg: the handle's current event index */
+    };
+    union {
+        ASEGEVENT *aea;
     /* 0xA4 */ f32 *paea;     /* reader: ReblendAsegbl (a blend aseg keeps its event frames here and copies them, rescaled, from its events aseg) */
+    };
     union {
         u8 unknown_0xA8[0x8];
+        struct {
+            s32 ceaRetract;    /* RetractAsega plays the events ASEGA::ieaRetract has not reached */
+            ASEGEVENT *aeaRetract;
+        };
         s32 wordsA8[2]; /* EnsureAsegBlendDynamic copies both words with the event data. */
     };
     /* 0xB0 */ s32 field_0xB0; /* PostAsegLoad passes it to its queued callback when it is not 0 */
@@ -115,6 +132,13 @@ struct PARTLINK {
     /* 0x08 */ LO *plo;
     /* 0x0C */ s32 ipart;
     /* 0x10 */ PARTLINK *pnext;
+};
+
+/* Keeps a playing handle alive for the length of a block (UpdateAsega, RetractAsega, HandleAsegaEvents). */
+struct ASEGAHOLD {
+    ASEGA *pasega;
+    ASEGAHOLD(ASEGA *target) { pasega = target; pasega->OnAdd(); }
+    ~ASEGAHOLD() { pasega->Slot2(); }
 };
 #else
 struct ASEGA {

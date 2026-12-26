@@ -14,14 +14,12 @@
 #include "matrix3q.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 #include "alloc.h"
 #include "lsg.h"
+#include "lm.h"
 #include "pathzone.h"
 #include "sw.h"
-
-union VU_VECTOR { QW q; VECTOR v; };
-
-struct RANGE { float lo; float hi; };
 
 /* the excluded ranges of a curve (0x9C bytes: EnsureCrvExcludedRanges allocates it): BuildCrvExcludedRanges finds the fixed ones and the
    pathzones the curve crosses, UpdateCrvExcludedRanges adds the ones the obstacles in those pathzones cover, PgFindCrvExcludedRange
@@ -29,9 +27,9 @@ struct RANGE { float lo; float hi; };
 struct CRVEX {
     /* 0x00 */ CRV *pcrv;
     /* 0x04 */ s32 crangeFixed;
-    /* 0x08 */ RANGE *arangeFixed;
+    /* 0x08 */ LM *arangeFixed;
     /* 0x0C */ s32 crange;
-    /* 0x10 */ RANGE arange[16];
+    /* 0x10 */ LM arange[16];
     /* 0x90 */ s32 cpathzone;
     /* 0x94 */ PATHZONE **appathzone;
     /* 0x98 */ s32 stamp;
@@ -195,17 +193,17 @@ void *AllocateZeroedFrontMemory(s32 *info);
    but PIPE, CRV13 and the other subclasses start their own fields at 0x180, so it is not moved into crv.h) */
 void BuildCrvExcludedRanges(CRVEX *pranges, CRV *pcrv);
 
-void EnsureCrvExcludedRanges(CRVRANGES *arg0) {
+void EnsureCrvExcludedRanges(CRVRANGES *curve) {
     /* Two-word argument block; the frame keeps the full 16 bytes. */
     s32 info[4];
     CRVEX *allocated;
 
-    if (arg0->ranges == 0) {
+    if (curve->ranges == 0) {
         info[0] = 0x9C;
         info[1] = 0x10;
         allocated = (CRVEX *)AllocateZeroedFrontMemory(info);
-        arg0->ranges = allocated;
-        BuildCrvExcludedRanges(allocated, arg0);
+        curve->ranges = allocated;
+        BuildCrvExcludedRanges(allocated, curve);
     }
 }
 
@@ -222,11 +220,11 @@ static inline void *PvAllocSwCopy(int cb, void *pv)
 
 extern "C" void BuildCrvExcludedRanges(CRVEX *pranges, CRV *pcrv)
 {
-    RANGE arange[0x40];
+    LM arange[0x40];
     PATHZONE *apathzone[0x40];
-    VU_VECTOR posStart;
+    VECTORQUAD posStart;
     int cpathzone = 0;
-    RANGE *prange = 0;
+    LM *prange = 0;
     int crange = 0;
     pranges->pcrv = pcrv;
     float sMin = SMinCrv(pcrv);
@@ -236,7 +234,7 @@ extern "C" void BuildCrvExcludedRanges(CRVEX *pranges, CRV *pcrv)
     GetPathPosFromS(pranges->pcrv, sMin, &posStart.v, 0);
     PATHZONE *ppathzonePrev = PpathzoneFindPos(posStart.q, 0);
     for (; s < sMax; s += g_2c367c) {
-        VU_VECTOR pos;
+        VECTORQUAD pos;
         GetPathPosFromS(pranges->pcrv, s, &pos.v, 0);
         PATHZONE *ppathzone = PpathzoneFindPos(pos.q, 0);
         if (ppathzone != 0) {
@@ -256,25 +254,25 @@ extern "C" void BuildCrvExcludedRanges(CRVEX *pranges, CRV *pcrv)
             if (prange == 0 && crange < 0x40) {
                 prange = &arange[crange];
                 crange++;
-                prange->lo = sPrev;
+                prange->gMin = sPrev;
             }
         } else if (prange != 0) {
-            prange->hi = s;
+            prange->gMax = s;
             prange = 0;
         }
         sPrev = s;
         ppathzonePrev = ppathzone;
     }
     if (prange != 0)
-        prange->hi = sMax;
-    if (crange > 1 && pranges->pcrv->closed != 0 && arange[0].lo == sMin && arange[crange - 1].hi == sMax) {
-        arange[0].lo = arange[crange - 1].lo - sMax;
-        arange[crange - 1].hi = arange[0].hi + sMax;
+        prange->gMax = sMax;
+    if (crange > 1 && pranges->pcrv->closed != 0 && arange[0].gMin == sMin && arange[crange - 1].gMax == sMax) {
+        arange[0].gMin = arange[crange - 1].gMin - sMax;
+        arange[crange - 1].gMax = arange[0].gMax + sMax;
     }
     pranges->crangeFixed = crange;
-    pranges->arangeFixed = (RANGE *)PvAllocSwCopy(crange * sizeof(RANGE), arange);
+    pranges->arangeFixed = (LM *)PvAllocSwCopy(crange * sizeof(LM), arange);
     pranges->crange = crange;
-    CopyAb__FPvT0Ui(pranges->arange, arange, crange * sizeof(RANGE));
+    CopyAb__FPvT0Ui(pranges->arange, arange, crange * sizeof(LM));
     pranges->cpathzone = cpathzone;
     pranges->appathzone = (PATHZONE **)PvAllocSwCopy(cpathzone * sizeof(PATHZONE *), apathzone);
     pranges->stamp = -1;
@@ -299,7 +297,7 @@ extern "C" void *PobstacleFindAtPos(QW pos)
 
 extern "C" void UpdateCrvExcludedRanges(CRVEX *pex)
 {
-    VU_VECTOR pos;
+    VECTORQUAD pos;
     LSG alsgFixed[16];
     LSG alsg[16];
     float sLo;
@@ -313,11 +311,11 @@ extern "C" void UpdateCrvExcludedRanges(CRVEX *pex)
     if (ipathzone >= pex->cpathzone)
         return;
 
-    RANGE *arange = pex->arange;
+    LM *arange = pex->arange;
     int crange = 0;
     float sMin = SMinCrv(pex->pcrv);
     float sMax = SMaxCrv(pex->pcrv);
-    RANGE *arangeFixed = pex->arangeFixed;
+    LM *arangeFixed = pex->arangeFixed;
     int crangeFixed = pex->crangeFixed;
 
     for (float s = sMin; s < sMax; s += g_2c367c) {
@@ -332,14 +330,14 @@ extern "C" void UpdateCrvExcludedRanges(CRVEX *pex)
                 sHi = sMax;
             pex->pcrv->closed = fClosed;
 
-            RANGE *prange = arange + crange;
+            LM *prange = arange + crange;
             int fNew = 1;
             while (arange < prange) {
-                RANGE *prangePrev = prange - 1;
-                if (prangePrev->hi < sLo)
+                LM *prangePrev = prange - 1;
+                if (prangePrev->gMax < sLo)
                     break;
                 prange = prangePrev;
-                if (prangePrev->lo < sLo) {
+                if (prangePrev->gMin < sLo) {
                     fNew = 0;
                     break;
                 }
@@ -351,8 +349,8 @@ extern "C" void UpdateCrvExcludedRanges(CRVEX *pex)
             if (fFull)
                 crange = irange;
             if (fNew)
-                prange->lo = sLo;
-            prange->hi = sHi;
+                prange->gMin = sLo;
+            prange->gMax = sHi;
             s = sHi;
         }
     }
@@ -360,39 +358,39 @@ extern "C" void UpdateCrvExcludedRanges(CRVEX *pex)
     for (int irange = 0; irange < crangeFixed; irange++) {
         LSG *plsg = &alsgFixed[irange];
         memset(plsg, 0, sizeof(LSG));
-        plsg->as[0] = arangeFixed[irange].lo;
-        plsg->as[1] = arangeFixed[irange].hi;
+        plsg->as[0] = arangeFixed[irange].gMin;
+        plsg->as[1] = arangeFixed[irange].gMax;
     }
     for (int irange = 0; irange < crange; irange++) {
         LSG *plsg = &alsg[irange];
         memset(plsg, 0, sizeof(LSG));
-        plsg->as[0] = arange[irange].lo;
-        plsg->as[1] = arange[irange].hi;
+        plsg->as[0] = arange[irange].gMin;
+        plsg->as[1] = arange[irange].gMax;
     }
 
     int crangeMerged = ClsgMergeAlsg(crange, alsg, crangeFixed, alsgFixed, 16, alsg, 0);
-    RANGE *prangeFirst = pex->arange;
+    LM *prangeFirst = pex->arange;
     for (int irange = 0; irange < crangeMerged; irange++) {
         LSG *plsg = &alsg[irange];
-        arange[irange].lo = plsg->as[0];
-        arange[irange].hi = plsg->as[1];
+        arange[irange].gMin = plsg->as[0];
+        arange[irange].gMax = plsg->as[1];
     }
 
-    if (crangeMerged >= 2 && pex->pcrv->closed && prangeFirst->lo == sMin && prangeFirst[crangeMerged - 1].hi == sMax) {
-        prangeFirst->lo = prangeFirst[crangeMerged - 1].lo - sMax;
-        prangeFirst[crangeMerged - 1].hi = prangeFirst->hi + sMax;
+    if (crangeMerged >= 2 && pex->pcrv->closed && prangeFirst->gMin == sMin && prangeFirst[crangeMerged - 1].gMax == sMax) {
+        prangeFirst->gMin = prangeFirst[crangeMerged - 1].gMin - sMax;
+        prangeFirst[crangeMerged - 1].gMax = prangeFirst->gMax + sMax;
     }
     pex->crange = crangeMerged;
     pex->stamp = ++B_003DD490.stamp;
 }
 
-extern "C" RANGE *PgFindCrvExcludedRange(CRVEX *crv, float s)
+extern "C" LM *PgFindCrvExcludedRange(CRVEX *crv, float s)
 {
-    RANGE *arange = crv->arange;
+    LM *arange = crv->arange;
     for (int irange = 0; irange < crv->crange; irange++) {
-        RANGE *prange = &arange[irange];
-        if (prange->lo <= s) {
-            if (s <= prange->hi)
+        LM *prange = &arange[irange];
+        if (prange->gMin <= s) {
+            if (s <= prange->gMax)
                 return prange;
         }
     }
@@ -426,43 +424,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void CreateSharedSlotheaps_1ea410(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void CreateSharedSlotheaps_1ea410(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

@@ -16,8 +16,12 @@
 struct BUTTON;
 
 /* an (object id, argument) pair of a button's animation-segment list */
+struct LO;
 struct ASHENTRY {
-    s32 oid;
+    union {
+        s32 oid;
+        struct LO *plo; /* once loaded: PostAshLoad puts the object it finds for oid here */
+    };
     s32 nArg;
 };
 

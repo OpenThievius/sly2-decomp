@@ -89,7 +89,9 @@ struct ATTACHFLAT {
 /* an attach point: an XFM with a MEMBER at +0xE0 (the constructor func_00183F08 is InitXfm, the member's, then three stores; AttachPt_OnAdd and
    AttachPt_OnRemove keep it in B_003E1414) */
 struct ATTACHPT {
-    u8 unknown_0x0[0xE0];
+    u8 unknown_0x0[0x38];
+    /* 0x38 */ f32 radius;          /* func_00183F50 (its PostLoad): 1e10 until then, as in ATTACHCYL */
+    u8 unknown_0x3C[0xE0 - 0x3C];
     /* 0xE0 */ struct MEMBER member;
     u8 unknown_0x104[0xC];
     /* 0x110 */ f32 field_0x110;   /* the constructor sets 200.0 */
@@ -112,7 +114,9 @@ struct LIFTPT {
 
 /* an attach zone: an XFM with a MEMBER at +0x130 (the constructor func_001843C0; AttachZone_OnAdd and AttachZone_OnRemove keep it in B_003E1438) */
 struct ATTACHZONE {
-    u8 unknown_0x0[0x110];
+    u8 unknown_0x0[0x38];
+    /* 0x38 */ f32 radius;          /* LO::radius: func_001843F0 (the class's PostLoad) replaces the 1e10 InitLo left */
+    u8 unknown_0x3C[0x110 - 0x3C];
     /* 0x110 */ QW field_0x110;    /* AttachZone_GetAimPos converts it to world space (a method of the class) */
     u8 unknown_0x120[0x10];
     /* 0x130 */ struct MEMBER member;

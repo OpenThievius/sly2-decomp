@@ -1,9 +1,8 @@
 #include "sly2.h"
 #include "alloc.h"
+#include "emitter.h"
 struct EMITMESH;
 struct BufferedStream;
-struct EMITB { u8 unknown_0x0[0x10]; int emitok; u8 unknown_0x14[0x1C]; EMITMESH *pemitmesh; };
-struct EMITTER { u8 unknown_0x0[0xE4]; EMITB *pemitb; };
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" void InitSpawnRecord(void *);
 extern "C" void LoadXfmFromBrx(EMITTER *, BufferedStream *);
@@ -21,6 +20,6 @@ extern "C" void LoadExploFromBrx(EMITTER *pemitter, BufferedStream *pbis)
     LoadXfmFromBrx(pemitter, pbis);
     EMITB *pemitb = pemitter->pemitb;
     if (pemitb->emitok == 3)
-        ReadSpawnMesh(pemitb->pemitmesh, pbis);
+        ReadSpawnMesh((EMITMESH *)pemitb->field_0x30, pbis);
     LoadEmitblipColors(pemitter, pbis);
 }

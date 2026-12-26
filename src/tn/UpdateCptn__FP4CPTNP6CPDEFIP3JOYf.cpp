@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "clock.h"
+#include "crv.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "tnfn.h"
+#include "smp.h"
+#include "vectorquad.h"
+#include "tn.h"
+#include "cm.h"
+#include "jobmgr.h"
 
 #define PI 3.1415927f
 #define HALF_PI 1.5707964f
@@ -10,7 +18,7 @@
 #define SMALLEST_ANGLE 0.0001f
 #define CLASS_ID_JT 0x34
 
-// CPTN::ftnd, which way along the tunnel the camera looks; as bits, TN::grftnd, the ways the tunnel allows.
+// CPTN::ftnd, which way along the tunnel the camera looks; as bits, TN::flags, the ways the tunnel allows.
 enum TunnelView {
     VIEW_FORWARD = 1,
     VIEW_REVERSE = 2,
@@ -21,80 +29,19 @@ enum TunnelView {
 // CM::fCut
 enum CameraCut { CUT_NONE = 0, CUT_TO_ANGLES = 2 };
 
-// TN::ifollow and CPDEFI::ifollow: what turns a free camera as the focus moves.
+// TN::ifollow and CPDEFI::cfk: what turns a free camera as the focus moves.
 enum FollowKind {
     FOLLOW_DEFAULT = -1, // TN: the policy's own
     FOLLOW_ACROSS = 0,   // motion across the line of sight
     FOLLOW_ALONG = 1     // motion along it
 };
 
-#define DEFINE_NO_SMOOTHING 1 // CPDEFI::grf
+#define DEFINE_NO_SMOOTHING 1 // CPDEFI::grfcpd
 #define NUDGE_CONE_NARROW 0.2617994f // 15 degrees: a right stick this close to an axis turns the camera about one axis only
 #define NUDGE_CONE_WIDE 1.3089969f   // 75 degrees
 #define MANUAL_ACTIVITY_INTERVAL 5.0f
 
-union VU_VEC { QW q; VECTOR v; };
-struct SMP { float gMaxSpeed, gAccel, gDecel; };
 union VU_SMP { QW q; VECTOR v; SMP smp; };
-struct CLQ { float g0, g1, g2, pad; };
-struct LM { float gMin, gMax; };
-struct SMPA { float g0, g1, g2, g3; };
-struct CRV { char pad0[0xE0]; int fClosed; char pad1[4]; int ccv; };
-struct LO;
-struct TN {
-    char pad0[0x10C];
-    CRV *pcrv;
-    char pad1[0x120 - 0x110];
-    int fCylinder;
-    char pad2[0x12C - 0x124];
-    int fFakeCylinder;
-    float dpanMax;
-    char pad3[0x138 - 0x134];
-    float tActivate;
-    char pad4[0x140 - 0x13C];
-    float sClosest;
-    char pad5[0x164 - 0x144];
-    int grftnd;
-    int fPullBack;
-    int fPushIn;
-    float dtPullBack;
-    float gPullBack;
-    float dtPushIn;
-    float gPushIn;
-    int ifollow;
-    char pad6[0x18C - 0x184];
-    int fNoClip;
-    LO *paloLook;
-    char pad7[0x1A0 - 0x194];
-    CLQ clqLook;
-    LM lmLook;
-};
-struct TNFN {
-    char pad0[4];
-    float dsOffset;
-    char pad1[0x10 - 8];
-    CLQ aclq[3];
-    LM alm[3];
-    float tiltLook;
-    float panLook;
-    char pad2[0x64 - 0x60];
-    float gSmooth;
-    float gFollow;
-    char pad3[0x80 - 0x6C];
-    float gSpring;
-    float gDamp;
-    LM lmTilt;
-};
-struct CPDEFI {
-    int grf;
-    char pad0[0xC];
-    QW pos;
-    QW dpos;
-    float pan;
-    char pad1[4];
-    float tCut;
-    int ifollow;
-};
 struct JOY {
     char pad0[0x103C];
     float xLeft;
@@ -117,58 +64,6 @@ struct JT {
     char pad4[0x10E4 - 0x52C];
     int jts;
 };
-struct CPTN {
-    LO *palo;
-    char pad0[0xC];
-    TN *ptn;
-    TNFN *ptnfn;
-    float pan;
-    float tilt;
-    float rad;
-    float dradSpring;
-    int fManual;
-    float panManual;
-    float tiltManual;
-    int ftnd;
-    int fReset;
-    int fLocked;
-    float dpan;
-    float dtilt;
-    float tManual;
-    float panCylinder;
-    float panFwd;
-    float tiltFwd;
-    float panRev;
-    float tiltRev;
-    float tCut;
-    float gSmooth;
-    float vrad;
-    float vtilt;
-    QW posEye;
-    char pad1[4];
-    float dpanLook;
-    float dtiltLook;
-    float vpanLook;
-    float vtiltLook;
-};
-struct CM {
-    char pad0[0x40];
-    float rMulX;
-    float rMulY;
-    char pad1[0x4C - 0x48];
-    float sNearClip;
-    char pad2[0x60 - 0x50];
-    MATRIX3 mat;
-    QW pos;
-    char pad3[0x2E0 - 0xA0];
-    VECTOR posSpring;
-    VECTOR vSpring;
-    int fCut;
-    float panCut;
-    float tiltCut;
-};
-struct CLOCK { float t; float dt; char pad0[8]; float dtReal; float tReal; };
-struct BEVYCAM { char pad0[4]; float tActivity; };
 
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
@@ -189,7 +84,7 @@ QW PosLoWorld(LO *);
 void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, int);
 float ApproachAngleClampingVelocity(float, float, float, float, SMPA *, float *);
-void bevy_camera_follow_activity(BEVYCAM *, int, int);
+void bevy_camera_follow_activity(JOBMGR *, int, int);
 float RadSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 QW *PmatLoWorld(LO *);
 QW bevy_camera_follow_track_heading_weight(TN *, void *, QW);
@@ -200,10 +95,9 @@ void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *, float *, float *);
 void SetCmLookAt(CM *, QW, QW, float, float);
 void GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(TNFN *, CPDEFI *, VECTOR *, TN *);
 
-extern CLOCK g_2dded0;
 extern CM B_002DDF40;
 extern QW B_002DE220;
-extern BEVYCAM B_002DEB30;
+extern JOBMGR B_002DEB30;
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
 extern QW g_2a2dd0;
@@ -276,12 +170,12 @@ static inline float PushFraction(TN *ptn, float dtCut, float dtManual)
 void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
 {
     VECTOR posNose;
-    VU_VEC posTarget;
-    VU_VEC vecHeading;
-    VU_VEC dpos;
-    VU_VEC dposT;
-    VU_VEC posT;
-    VU_VEC vecT;
+    VECTORQUAD posTarget;
+    VECTORQUAD vecHeading;
+    VECTORQUAD dpos;
+    VECTORQUAD dposT;
+    VECTORQUAD posT;
+    VECTORQUAD vecT;
     SMP smp;
     VU_SMP vecFacing;
     VECTOR extra0, extra1, extra2, extra3, extra4, extra5;
@@ -293,8 +187,8 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
     float panCm;
     float tiltCm;
 
-    float dtReal = g_2dded0.dtReal;
-    LO *palo = pcptn->palo;
+    float dtReal = g_2dded0.field_0x10;
+    LO *palo = (LO *)pcptn->active;
     TN *ptn = pcptn->ptn;
     JT *pjt = FIsBasicDerivedFrom(palo, CLASS_ID_JT) ? (JT *)palo : 0;
     CheckFollowCameraTargetInSight(pcptn);
@@ -302,7 +196,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
     int fPullBack;
     int fPushIn;
     if (ptn) {
-        grftnd = ptn->grftnd;
+        grftnd = ptn->flags;
         fPullBack = ptn->fPullBack;
         fPushIn = ptn->fPushIn;
     } else {
@@ -313,13 +207,13 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
     UpdateCameraZoneRailPosition(pcptn, pcpdefi);
     GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(pcptn->ptnfn, pcpdefi, &posNose, ptn);
     if (pjt && pjt->jtcs == 2)
-        SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(8.0f, -6.0f, &B_002DDF40, &B_002DDF40.posSpring, &B_002DDF40.vSpring,
+        SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(8.0f, -6.0f, &B_002DDF40, (VECTOR *)&B_002DDF40.field_0x2E0, &B_002DDF40.field_0x2F0,
                                                    VectorSub(pjt->posSpring, *(QW *)&posNose));
     posTarget.q = VectorAdd(*(QW *)&posNose, B_002DE220);
     if (ptn && ptn->paloLook)
-        pcpdefi->grf &= ~DEFINE_NO_SMOOTHING;
-    pcptn->gSmooth = GSmooth__FfffP3SMPPf(pcptn->gSmooth, (pcpdefi->grf & DEFINE_NO_SMOOTHING) ? 0.0f : pcptn->ptnfn->gSmooth, g_2dded0.dt, &D_002C4230, 0);
-    pcptn->tCut = fmax2(pcpdefi->tCut, pcptn->tCut);
+        pcpdefi->grfcpd &= ~DEFINE_NO_SMOOTHING;
+    pcptn->gSmooth = GSmooth__FfffP3SMPPf(pcptn->gSmooth, (pcpdefi->grfcpd & DEFINE_NO_SMOOTHING) ? 0.0f : pcptn->ptnfn->gSmooth, g_2dded0.dt, &D_002C4230, 0);
+    pcptn->tCut = fmax2(pcpdefi->tMoveLast, pcptn->tCut);
     tiltRev = panRev = tiltFwd = panFwd = 0.0f;
     if (ptn && (grftnd & VIEW_FIXED)) {
         ComputeCameraZoneRailCoordinates(ptn, *(QW *)&posNose, &dpos.v, &vecHeading.v);
@@ -345,20 +239,20 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
     if (B_002DDF40.fCut) {
         if (B_002DDF40.fCut == CUT_TO_ANGLES) {
             pcptn->ftnd = VIEW_FREE;
-            pcptn->pan = B_002DDF40.panCut;
-            float tiltCut = B_002DDF40.tiltCut - atanf(pcptn->ptnfn->panLook * B_002DDF40.rMulY);
+            pcptn->pan = B_002DDF40.field_0x304;
+            float tiltCut = B_002DDF40.field_0x308 - atanf(pcptn->ptnfn->panLook * B_002DDF40.yScreenRange);
             pcptn->tilt = GLimitLm__FP2LMf(&D_002C41B0, tiltCut);
         } else if (!(grftnd & VIEW_FIXED)) {
             pcptn->ftnd = VIEW_FREE;
-            pcptn->pan = pcpdefi->pan;
+            pcptn->pan = pcpdefi->radHome;
             pcptn->tilt = pcptn->ptnfn->lmTilt.gMin;
         } else if (!(grftnd & VIEW_REVERSE)) {
             pcptn->ftnd = VIEW_FORWARD;
         } else if ((grftnd & VIEW_FORWARD) == 0) {
             pcptn->ftnd = VIEW_REVERSE;
         } else {
-            float dpanFwd = RadNormalize__Ff(panFwd - pcpdefi->pan);
-            float dpanRev = RadNormalize__Ff(panRev - pcpdefi->pan);
+            float dpanFwd = RadNormalize__Ff(panFwd - pcpdefi->radHome);
+            float dpanRev = RadNormalize__Ff(panRev - pcpdefi->radHome);
             if (__builtin_fabsf(dpanFwd) < __builtin_fabsf(dpanRev))
                 pcptn->ftnd = VIEW_FORWARD;
             else
@@ -375,11 +269,11 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         dposT.q = VectorSub(PosLoWorld(ptn->paloLook), pcpdefi->pos);
         dposT.v.z = 0.0f;
         float dist = Normalize(&dposT.q, &g_2a2dd0);
-        float g = Limit(EvaluateClq(&ptn->clqLook, dist), ptn->lmLook.gMin, ptn->lmLook.gMax);
+        float g = Limit(EvaluateClq((CLQ *)&ptn->field_0x1A0, dist), ((LM *)ptn->field_0x1B0)->gMin, ((LM *)ptn->field_0x1B0)->gMax);
         posT.q = VectorFromFloat(g);
         dpos.q = VectorScaleX(dposT.q, posT.q);
     } else {
-        dpos.q = pcpdefi->dpos;
+        dpos.q = pcpdefi->vel;
     }
 
     float pan = pcptn->pan;
@@ -415,8 +309,8 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             pan = RadNormalize__Ff(pan + pcptn->dpan * dtReal);
             tilt = RadNormalize__Ff(tilt + pcptn->dtilt * dtReal);
             tilt = GLimitLm__FP2LMf(&D_002C41B0, tilt);
-            if (MANUAL_ACTIVITY_INTERVAL < g_2dded0.tReal - B_002DEB30.tActivity) {
-                B_002DEB30.tActivity = g_2dded0.tReal;
+            if (MANUAL_ACTIVITY_INTERVAL < g_2dded0.field_0x14 - B_002DEB30.tActivity) {
+                B_002DEB30.tActivity = g_2dded0.field_0x14;
                 bevy_camera_follow_activity(&B_002DEB30, 6, 0);
             }
         }
@@ -434,13 +328,13 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             dir = fallback;
         else
             dir = ScaleByReciprocalX(dir, length);
-        posT.q = VectorSub(posTarget.q, B_002DDF40.pos);
+        posT.q = VectorSub(posTarget.q, B_002DDF40.mat.row[3]);
         dposT.q = dir;
-        posT.v.z = posT.v.z * 0.3f;
+        posT.v.z *= 0.3f;
         float distCam = Normalize(&posT.q, &g_2a2da0);
         int ifollow;
         if (!ptn || (ifollow = ptn->ifollow) == FOLLOW_DEFAULT)
-            ifollow = pcpdefi->ifollow;
+            ifollow = pcpdefi->cfk;
         switch (ifollow) {
         case FOLLOW_ACROSS:
             vecT.q = CrossProduct(g_2a2dc0, posT.q);
@@ -464,9 +358,9 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         float gSpeed = fmin2(1.0f, LaneX(SqrtX(SquaredLengthXy(dpos.q))) * 0.0016666667f);
         float tiltAuto;
         if (0.1f < gSpeed) {
-            smp.gMaxSpeed = D_002C4260.gMaxSpeed * gSpeed;
-            smp.gAccel = D_002C4260.gAccel * gSpeed;
-            smp.gDecel = D_002C4260.gDecel;
+            smp.svFast = D_002C4260.svFast * gSpeed;
+            smp.svSlow = D_002C4260.svSlow * gSpeed;
+            smp.dtFast = D_002C4260.dtFast;
             tiltAuto = RadSmooth__FfffP3SMPPf(tilt, GLimitLm__FP2LMf(&pcptn->ptnfn->lmTilt, tilt), g_2dded0.dt, &smp, 0);
         } else {
             tiltAuto = tilt;
@@ -524,12 +418,12 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             } else {
                 gFollow = 0.0f;
             }
-            gFollow = gFollow * pcptn->ptnfn->gFollow;
+            gFollow *= pcptn->ptnfn->gFollow;
             if (fPushIn) {
                 float dtCut = g_2dded0.t - (pcptn->tCut + D_002C41D8);
                 float dtManualPush = g_2dded0.t - (pcptn->tManual + D_002C41DC);
                 float g = PushFraction(ptn, dtCut, dtManualPush);
-                g = g * ptn->gPushIn;
+                g *= ptn->gPushIn;
                 if (gFollow * w < g) {
                     w = 1.0f;
                     gFollow = g;
@@ -538,7 +432,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             if (fPullBack && !pcptn->fLocked) {
                 float g;
                 if (0.0f < ptn->dtPullBack)
-                    g = GLimitLm__FP2LMf(&g_2bbb60, (g_2dded0.t - ptn->tActivate) / ptn->dtPullBack);
+                    g = GLimitLm__FP2LMf(&g_2bbb60, (g_2dded0.t - ptn->tTns) / ptn->dtPullBack);
                 else
                     g = 1.0f;
                 float gBack = g * ptn->gPullBack;
@@ -547,9 +441,9 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
                     gFollow = gBack;
                 }
             }
-            vecFacing.smp.gMaxSpeed = D_002C4208.gMaxSpeed * gFollow;
-            vecFacing.smp.gAccel = D_002C4208.gAccel * gFollow;
-            vecFacing.smp.gDecel = D_002C4208.gDecel;
+            vecFacing.smp.svFast = D_002C4208.svFast * gFollow;
+            vecFacing.smp.svSlow = D_002C4208.svSlow * gFollow;
+            vecFacing.smp.dtFast = D_002C4208.dtFast;
             float panFollow = RadSmooth__FfffP3SMPPf(pan, RadNormalize__Ff(pan + RadNormalize__Ff(panGoal - pan)), g_2dded0.dt, &vecFacing.smp, 0);
             float tiltFollow = RadSmooth__FfffP3SMPPf(tilt, RadNormalize__Ff(tilt + RadNormalize__Ff(tiltGoal - tilt)), g_2dded0.dt, &vecFacing.smp, 0);
             float dpanFollow = __builtin_fabsf(RadNormalize__Ff(panGoal - panFollow));
@@ -566,7 +460,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             tilt = RadNormalize__Ff(tilt + (1.0f - w) * dtiltA + w * dtiltF);
             if (!pcptn->fReset) {
                 CRV *pcrv = pcptn->ptn->pcrv;
-                if (!pcrv || pcrv->fClosed || pcrv->ccv < 3) {
+                if (!pcrv || pcrv->crvk || pcrv->ccv < 3) {
                     if (grftnd & VIEW_FORWARD) {
                         if ((RadNormalize__Ff(pcptn->pan - pcptn->panFwd) * RadNormalize__Ff(pan - panFwd) <= 0.0f ||
                              __builtin_fabsf(RadNormalize__Ff(pan - panFwd)) < SMALLEST_ANGLE) &&
@@ -630,14 +524,14 @@ done:
             } else {
                 if (panFwd > pcptn->pan && panRev > pcptn->pan) {
                     if (panRev < panFwd)
-                        panFwd = panFwd - TWO_PI;
+                        panFwd -= TWO_PI;
                     else
-                        panRev = panRev - TWO_PI;
+                        panRev -= TWO_PI;
                 } else if (panFwd < pcptn->pan && panRev < pcptn->pan) {
                     if (panFwd < panRev)
-                        panFwd = panFwd + TWO_PI;
+                        panFwd += TWO_PI;
                     else
-                        panRev = panRev + TWO_PI;
+                        panRev += TWO_PI;
                 }
                 u = (pcptn->pan - panRev) / (panFwd - panRev);
                 u = u * u * (3.0f - (u + u));
@@ -661,7 +555,7 @@ done:
     }
     dposT.q = ComputeDirectionFromAngles(panEye, tiltEye, radEye);
     posT.q = VectorAdd(posTarget.q, dposT.q);
-    if (!ptn || !ptn->fNoClip) {
+    if (!ptn || !ptn->fNoSightCut) {
         if (B_002DDF40.fCut)
             FindCptnClearEyePosition(pcptn, posTarget.q, posT.q, &posT.v);
         else if (!D_002C4118)
@@ -672,14 +566,14 @@ done:
     pcptn->posEye = posT.q;
     vecT.q = VectorFromFloat((radEye + B_002DDF40.sNearClip) / radEye);
     posT.q = VectorAdd(posTarget.q, VectorScaleX(dposT.q, vecT.q));
-    float panOffset = atanf(tiltLook * B_002DDF40.rMulX);
-    float tiltOffset = -atanf(panLook * B_002DDF40.rMulY);
+    float panOffset = atanf(tiltLook * B_002DDF40.xScreenRange);
+    float tiltOffset = -atanf(panLook * B_002DDF40.yScreenRange);
     if (pcptn->fReset) {
         if (B_002DDF40.fCut) {
             pcptn->dpanLook = pcptn->dtiltLook = 0.0f;
         } else {
             ConvertOffsetToCylindrical(dposT.q, 0, &radCyl, &zCyl);
-            DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(&B_002DDF40.mat, &panCm, &tiltCm);
+            DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1((MATRIX3 *)&B_002DDF40.mat, &panCm, &tiltCm);
             float panEyeCm = RadNormalize__Ff(panEye + PI + panOffset);
             float tiltEyeCm = RadNormalize__Ff(atan2f(-zCyl, radCyl) + tiltOffset);
             pcptn->dpanLook = RadNormalize__Ff(panCm - panEyeCm);

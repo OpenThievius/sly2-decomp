@@ -37,14 +37,20 @@ struct LOOKAT;
 /* One of the player's three gadget slots: LoadJtGadgetSlots fills gadget from the level data, three 0xC-byte entries. */
 struct GADGETSLOT {
     /* 0x0 */ s32 gadget;
-    /* 0x4 */ void *ppool;      /* UseSlyGadget: PloLeaseCloneObject leases the gadget object from this pool (BENTLEYSLOT::ppool) */
-    /* 0x8 */ struct LO *plo;   /* UseSlyGadget tests it and attaches to it; func_0018D698 subscribes to it */
+    union {
+        /* 0x4 */ void *ppool;  /* UseSlyGadget: PloLeaseCloneObject leases the gadget object from this pool (BENTLEYSLOT::ppool) */
+        /* 0x4 */ s32 state;    /* in JT::aslot: SetJtGadgetSlotState, EquipJtGadget, UpdateJtGadgets */
+    };
+    union {
+        /* 0x8 */ struct LO *plo; /* UseSlyGadget tests it and attaches to it; func_0018D698 subscribes to it */
+        /* 0x8 */ f32 tState;     /* in JT::aslot: SetJtGadgetSlotState, EquipJtGadget: the clock when the state last changed */
+    };
 };
 
 /* One object PostJtLoad removes from the world, 8 bytes. */
 struct JTLOENTRY {
     struct LO *plo;
-    u8 unknown_0x4[0x4];
+    /* 0x4 */ f32 tSplash; /* UpdateJtWater: the time of the object's last splash */
 };
 
 struct JT : STEP {
@@ -267,7 +273,7 @@ struct JT : STEP {
     /* 0x1020 */ f32 field_0x1020; /* InitJt sets 100 */
     /* 0x1024 */ struct TN *ptn; /* SetAttachSubstate: the tunnel func_00140C88 put the player in */
     /* 0x1028 */ struct SM *psm; /* SetJtJtcs: IsmsFindSmOptional */
-    u8 unknown_0x102C[0x4];
+    /* 0x102C */ struct SM *field_0x102C; /* SetBentleyState (state 9), SetMurrayState (state 16): the state machine that state plays */
     /* 0x1030 */ void *field_0x1030; /* JT_StartPose (which calls slot 88, so holds a JT); PresetJtAccelPipe reads a clock pointer at +0x14 and a float at +0x1C through its local JTWORLD, so the pointee's type is not settled */
     /* 0x1034 */ void *field_0x1034; /* JT_StartPose, UpdateJtStand */
     /* 0x1038 */ s32 field_0x1038; /* HandleSlyMessage (Sly slot 5) sets -1 in states 7 and 21: the player's own message handler */
@@ -295,7 +301,7 @@ struct JT : STEP {
     /* 0x10B0 */ f32 field_0x10B0; /* InitMurray and InitBentley set 1 */
     /* 0x10B4 */ f32 field_0x10B4; /* InitMurray and InitBentley set 4500 */
     /* 0x10B8 */ void *field_0x10B8; /* PostBentleyLoad (Bentley slot 15) */
-    u8 unknown_0x10BC[0x4];
+    /* 0x10BC */ struct XF *pxfHbsk; /* SetHbskHbsks (HBSK::pjt): the transform the object is parented to, pxfRoot when it is null */
     /* 0x10C0 */ void *pcplcy; /* SetAttachSubstate passes it to SetCmPolicy with the close camera policy */
     /* 0x10C4 */ void *hitfxParms; /* readers: func_001409E8 (hit-effect spawn probe), func_00140750 (passes it to PhitfxSpawn_156548); two agree */
     /* 0x10C8 */ s32 field_0x10C8; /* InitJt sets -1; UpdateSndMix */
@@ -334,7 +340,7 @@ struct JT : STEP {
     /* 0x1180 */ GADGETSLOT aslot[3]; /* LoadJtGadgetSlots (called by PostJtLoad, slot 15; calls slot 103) */
     u8 unknown_0x11A4[0x4];
     /* 0x11A8 */ struct LOOT *plootHeld; /* GiveJtLoot, DropJtLoot, DeliverJtLoot, Crfodb_OnGrab; level_loaded (class 52 objects) */
-    u8 unknown_0x11AC[0x4];
+    /* 0x11AC */ s32 field_0x11AC; /* NNextSensorState: a guard's sensor does not see the player while it is set */
     /* The carry part InitJt starts at 0x11B0 (carrythrow.h CARRYTHROW, whose own functions read or set these: certain) */
     /* 0x11B0 */ struct JT *pjtCarryThrow; /* CARRYTHROW::pjtOwner: CarryThrow_Init stores its argument */
     /* 0x11B4 */ s32 field_0x11B4; /* in the carry state InitJt starts at 0x11B0: UseSlyGadget (Sly slot 100) */

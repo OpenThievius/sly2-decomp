@@ -36,7 +36,9 @@ struct TASK {
     /* 0x78 */ f32 tLimit;          /* readers: PostLoadTask, UpdateTask (the time limit; SendTaskTimeLimit fires when it runs out) */
     /* 0x7C */ struct JOB *job;     /* EnterTask, RefuseTaskState (virtual calls on it), PostTaskJobEvent */
     /* 0x80 */ struct LO *ploMarker; /* readers: PostLoadTask (tested), UpdateTask (Add while the task is in state 1, else Remove) */
-    u8 unknown_0x84[0xC];
+    /* 0x84 */ struct TASK *ptaskJobNext; /* reader: ResetJob: the next task of the job's list (JOB::sllist) */
+    /* 0x88 */ struct TASK *ptaskNext;  /* reader: bevy_camera_follow_activity: the next task of the world's list (SW::dlTask) */
+    u8 unknown_0x8C[0x4];
     /* 0x90 */ s32 *aoidPrereq;     /* readers: LoadTaskFromBrx (reads the ids), PostLoadTask (resolves them into aprereq) */
     /* 0x94 */ s32 cprereq;         /* readers: LoadTaskFromBrx, PostLoadTask, CollectTaskPrerequisites, FTaskPrerequisitesDone, ... */
     /* 0x98 */ struct TASK **aprereq; /* the same */
@@ -77,7 +79,8 @@ struct ANIMREC {
 
 /* An intrusive list head, 0xC bytes; InitSl stores the offset of the link inside the entries at 0x8. */
 struct SLLIST {
-    u8 unknown_0x0[0x8];
+    /* 0x0 */ void *head;           /* reader: ResetJob walks a job's tasks from it */
+    u8 unknown_0x4[0x4];
     /* 0x8 */ s32 ibLink;
 };
 
@@ -96,7 +99,7 @@ struct JOB {
     /* 0x68 */ struct TASK *ptaskEnd;   /* NotifyJobTaskState begins the completion; FEndTaskComplete, PublishJobEnd */
     /* 0x6C */ s32 field_0x6C;          /* InitJob sets -1 */
     /* 0x70 */ s32 field_0x70;          /* InitJob sets -1 */
-    u8 unknown_0x74[0x4];
+    /* 0x74 */ s32 field_0x74;          /* reader: SetHubState: with it 0 the hub calls bevy_jobs_162e38 on the current job */
     /* 0x78 */ s32 field_0x78;          /* PublishJobEnd: when 0 it sets the end task's state and autosaves */
     /* 0x7C */ s32 count;               /* reader: StartJob adds 1 (JOB's own function) */
     /* 0x80 */ struct SLLIST sllist;    /* InitJob */
@@ -107,7 +110,7 @@ struct JOB {
     /* 0x9C */ f32 tRampStart;          /* InitJob sets 480.0f; UpdatePlayTime: the job time after which AddSuck starts */
     /* 0xA0 */ f32 tRampEnd;            /* InitJob sets 720.0f; UpdatePlayTime divides by tRampEnd - tRampStart */
     /* 0xA4 */ f32 tJob;                /* UpdatePlayTime: the time the job has run, advanced by the frame's dt */
-    u8 unknown_0xA8[0x4];
+    /* 0xA8 */ s32 saveVar;             /* reader: PostJobLoad: the save variable it finds with pathVar */
     /* 0xAC */ s32 field_0xAC;          /* InitJob sets -1; SetJobCompleteAseg */
     /* 0xB0 */ s32 field_0xB0;          /* same */
     /* 0xB4 */ s32 field_0xB4;          /* same */
@@ -115,7 +118,7 @@ struct JOB {
     /* 0xBC */ void *field_0xBC;   /* UpdateJob: label bank of the case-3 label */
     /* 0xC0 */ void *field_0xC0;   /* AdvanceAfterJobEnd: task sent state 4; UpdateJob tests it against 0 */
     /* 0xC4 */ s32 field_0xC4;     /* UpdateJob: end-sequence state, switch on 1, 2, 3 */
-    u8 unknown_0xC8[0x4];
+    /* 0xC8 */ f32 tEndState;       /* SetJobEndSequence: the clock when the end-sequence state changed */
     /* 0xCC */ struct LO *field_0xCC; /* AdvanceAfterJobEnd: warp it starts; UpdateJob tests it against 0 */
     /* 0xD0 */ s32 pathStart[2];        /* the 8-byte save paths, as TASK's: PostJobLoad reads count through it, SaveJobVariables stores it */
     /* 0xD8 */ s32 pathComplete[2];     /* SaveJobVariables stores FEndTaskComplete's result */

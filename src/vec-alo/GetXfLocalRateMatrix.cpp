@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "xf.h"
+#include "vectorquad.h"
 
 #include "vu0inline.h"
-union VU_LANES { QW q; VECTOR v; };
 
 extern "C" {
 MATRIX4 BuildXfAngularRateMatrix(XF *pxf, XF *pxfOther, QW pos, QW vel);
@@ -23,7 +23,7 @@ static inline VectorHolder GetXfPosGoal(XF *pxf)
         pos.m_q = GetXfDofValue(pxf, pxf);
         break;
     case 1: {
-        VU_LANES vec;
+        VECTORQUAD vec;
         float tStart = pxf->tMin;
         EvaluateBezierPos__FfffP6VECTORN63(pxf->tMax - tStart, *pxf->ptMin - tStart,
             *pxf->ptMax, pxf->posGoal, pxf->velGoal, pxf->field_0xE0, pxf->accelQ, &vec.v, 0, 0);
@@ -54,7 +54,7 @@ static inline VectorHolder GetXfVelGoal(XF *pxf)
         vel.m_q = pxf->velGoal;
         break;
     case 1: {
-        VU_LANES vec;
+        VECTORQUAD vec;
         float tStart = pxf->tMin;
         EvaluateBezierPos__FfffP6VECTORN63(pxf->tMax - tStart, *pxf->ptMin - tStart,
             *pxf->ptMax, pxf->posGoal, pxf->velGoal, pxf->field_0xE0, pxf->accelQ, 0, &vec.v, 0);
@@ -81,7 +81,7 @@ static inline void StoreXfVelGoal(XF *pxf, QW *pvel)
         vel = pxf->velGoal;
         break;
     case 1: {
-        VU_LANES vec;
+        VECTORQUAD vec;
         float tStart = pxf->tMin;
         EvaluateBezierPos__FfffP6VECTORN63(pxf->tMax - tStart, *pxf->ptMin - tStart,
             *pxf->ptMax, pxf->posGoal, pxf->velGoal, pxf->field_0xE0, pxf->accelQ, 0, &vec.v, 0);
@@ -160,7 +160,7 @@ extern "C" MATRIX4 *GetXfLocalRateMatrix(MATRIX4 *pmat, XF *pxf)
     case 10:
     case 11:
     case 12: {
-        VU_LANES vel;
+        VECTORQUAD vel;
         switch ((short)(pxf->kind - 1)) {
         case 0: case 1: case 6: case 7: case 8: case 10: case 16: case 17: case 19: case 20:
             vel.q = pxf->vel;

@@ -2,13 +2,12 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct AOT { int v[3]; };
 extern "C" void UseGuardAnimation(BASIC *, CRef *, int, int);
-extern const AOT RO_002A3B20;
+extern const ARGTYPES<3> RO_002A3B20;
 
 CRef RefCallUseGuardAnimation(BASIC *object, int count, CRef *args)
 {
-    AOT aotyp = RO_002A3B20;
+    ARGTYPES<3> aotyp = RO_002A3B20;
     CRef crefArg;
     crefArg.m_tagk = TAGK_Nil;
     int a, b;

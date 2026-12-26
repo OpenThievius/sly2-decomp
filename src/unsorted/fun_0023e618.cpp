@@ -3,21 +3,18 @@
 // and, from word 2, the jump buffer of __builtin_setjmp. A host has no __builtin_setjmp on its target and its own C++ exceptions, so
 // nothing it compiles registers such nodes; its form keeps the semantics with <setjmp.h>, the jump buffer at the same place (word 2),
 // for a host runtime that registers nodes with setjmp and gives each room for a jmp_buf.
+#include "ehcontext.h"
+
 #ifndef __mips__
 #include <setjmp.h>
 #endif
 extern "C" {
-struct EhContext {
-    void *pad0;
-    void **dynamicHandlerChain;
-    void *info;
-};
-extern EhContext *(*D_002C60BC)(void);
+extern EHCONTEXT *(*D_002C60BC)(void);
 void __sjthrow(void) __attribute__((noreturn));
 
 void func_0023E618(void) {
-    EhContext *context = D_002C60BC();
-    void ***handlerChain = &context->dynamicHandlerChain;
+    EHCONTEXT *context = D_002C60BC();
+    void ***handlerChain = (void ***)&context->dynamicHandlerChain;
     void ***cleanup = (void ***)&(*handlerChain)[1];
     if (cleanup[0] != 0) {
         double store[200];

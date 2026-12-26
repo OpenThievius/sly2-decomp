@@ -17,28 +17,29 @@ struct BSP;
 #include "alloc.h"
 #include "xfm.h"
 
-/* A local volume layout (no shared type: BSPZONE is not retyped here): func_00227C90 reads the bounding sphere (centre 0x110, radius 0x120)
-   and the BSP tree at 0xEC, func_00227D20 the node count at 0xE4. */
-struct VOLUME { u8 unknown_0x0[0xE4]; int cnode; u8 unknown_0xE8[4]; BSP *pbsp; u8 unknown_0xF0[0x20]; QW center; float radius; };
+struct VOLUMEGEOM {
+    s32 cvert;
+    void *averts;
+};
+
+/* A volume with a BSP tree, an XFM (no shared type: BSPZONE is not retyped here): LoadVolumeFromBrx reads it, func_00227C90 and func_00227D20 test a point
+   and a sphere against it. */
+struct VOLUME : XFM {
+    /* 0xE0 */ u8 unknown_0xE0[0x4];
+    /* 0xE4 */ s32 cnode;
+    u8 unknown_0xE8[0x4];
+    /* 0xEC */ BSP *pbsp;
+    /* 0xF0 */ VOLUMEGEOM geom;
+    u8 unknown_0xF8[0x18];
+    /* 0x110 */ QW center;
+    /* 0x120 */ f32 radius;   /* the bounding sphere's, squared */
+};
 
 extern "C" QW ConvertAloPos(void *, VOLUME *, QW);
 
 extern "C" int PcgtPointInCbspQuick__FP4CBSPP6VECTOR(void *, int, QW);
 
 struct BufferedStream;
-
-struct VOLUMEGEOM {
-    s32 cvert;
-    void *averts;
-};
-
-struct VOLUME_227BB8 : XFM {
-    u8 bspc[0x10];
-    VOLUMEGEOM geom;
-    u8 unknown_0xF8[0x18];
-    QW center;
-    u32 radiusSquared;
-};
 
 extern "C" void LoadXfmFromBrx(void *, BufferedStream *);
 
@@ -50,20 +51,20 @@ extern "C" QW ComputeVertexMinimum(s32, void *);
 
 extern "C" QW ComputeVertexMaximum(s32, void *);
 
-extern "C" void LoadVolumeFromBrx(VOLUME_227BB8 *pvolume, BufferedStream *pbis)
+extern "C" void LoadVolumeFromBrx(VOLUME *pvolume, BufferedStream *pbis)
 {
     LoadXfmFromBrx(pvolume, pbis);
     ReadMeshFromStream(pbis, &pvolume->geom);
-    ReadFaceTree(pbis, &pvolume->geom, pvolume->bspc);
+    ReadFaceTree(pbis, &pvolume->geom, pvolume->unknown_0xE0);
     if (pvolume->geom.cvert > 0) {
         QW minimum = ComputeVertexMinimum(pvolume->geom.cvert, pvolume->geom.averts);
         QW maximum = ComputeVertexMaximum(pvolume->geom.cvert, pvolume->geom.averts);
         VectorHolder half = VectorHolderFromFloat(0.5f);
         QW center = BlendX(half.m_q, minimum, half.m_q, maximum);
         pvolume->center = center;
-        StoreLaneXWord(&pvolume->radiusSquared, SquaredLength(VectorSub(center, minimum)));
+        StoreLaneXWord((u32 *)&pvolume->radius, SquaredLength(VectorSub(center, minimum)));
     } else {
-        *(f32 *)&pvolume->radiusSquared = -3.4028235e38f;
+        pvolume->radius = -3.4028235e38f;
     }
 }
 
@@ -119,9 +120,9 @@ extern s32 B_003E1480;
 #define B_003E1480 (*(s32 *)&B_003DD490.dlBsp)
 #endif
 
-void func_00227E20(s32 arg0) {
+void func_00227E20(s32 object) {
     func_001A6178();
-    AppendDlEntry(&B_003E1480, arg0);
+    AppendDlEntry(&B_003E1480, object);
 }
 }
 
@@ -130,9 +131,9 @@ void RemoveAloHierarchy();                       /* extern */
 
 void RemoveDlEntry(s32 *, s32);              /* extern */
 
-void func_00227E58(s32 arg0) {
+void func_00227E58(s32 object) {
     RemoveAloHierarchy();
-    RemoveDlEntry(&B_003E1480, arg0);
+    RemoveDlEntry(&B_003E1480, object);
 }
 }
 
@@ -163,43 +164,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitSlotheaps_227e90(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitSlotheaps_227e90(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

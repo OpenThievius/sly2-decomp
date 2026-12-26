@@ -9,14 +9,17 @@
 /* one node of a path, 12 bytes: func_0014AD70 reads its kind, func_0014AE18 its object */
 struct PATHNODE {
     s32 kind;
-    u8 unknown_0x4[0x4];
+    s32 field_0x4; /* func_0014A178 stores its third argument */
     /* 0x8 */ struct LO *plo; /* the object the guard walks to: func_0014AE18 returns it, func_0014AE38 turns to its position */
 };
 
 /* a path (the object PostLoLoad is run on by func_0014A0A8): its node array at 0x58 */
 struct PATH {
-    u8 unknown_0x0[0x58];
+    u8 unknown_0x0[0x50];
+    /* 0x50 */ s32 field_0x50;         /* func_0014AA30: 1 turns the distance along the curve around */
+    /* 0x54 */ s32 cnode;              /* func_0014A178 adds a node (at most 0x100); func_0014AA30 walks them */
     /* 0x58 */ struct PATHNODE *anode; /* func_0014AD70, func_0014AE18 */
+    /* 0x5C */ struct CRV *pcrv;       /* func_0014AA30: its control points are the nodes */
 };
 
 #define GOALPATROL_FIELDS \

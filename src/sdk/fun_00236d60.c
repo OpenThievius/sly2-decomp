@@ -1,19 +1,8 @@
 #include "types.h"
 #include "ps2inline.h"
+#include "sifremote.h"
 
-struct SifRpcClient {
-    void *packet;
-    int field4;
-    int semaphore;
-    u8 unknown_0xC[0x8];
-    int field14;
-    u32 globalPointer;
-    void (*callback)(int);
-    int callbackArgument;
-    int field24;
-};
-
-struct SifRpcPacket {
+struct SifRpcAnswer {
     u8 unknown_0x0[0x1C];
     struct SifRpcClient *client;
     u32 command;
@@ -22,9 +11,9 @@ struct SifRpcPacket {
 };
 
 extern void iSignalSema(int);
-extern void func_00236CD0(struct SifRpcClient *);
+extern void func_00236CD0(struct SifRpcPacket *);
 
-void func_00236D60(struct SifRpcPacket *packet)
+void func_00236D60(struct SifRpcAnswer *packet)
 {
     u32 savedGlobalPointer;
     struct SifRpcClient *client;
@@ -32,9 +21,9 @@ void func_00236D60(struct SifRpcPacket *packet)
     switch (packet->command) {
     case 0x8000000A:
         client = packet->client;
-        if (client->callback != 0) {
+        if (client->endFunction != 0) {
             savedGlobalPointer = SwapGlobalPointerFromRegisterClobber(client->globalPointer);
-            client->callback(client->callbackArgument);
+            client->endFunction(client->endData);
             ReadGlobalPointerClobber();
             WriteGlobalPointerClobber(savedGlobalPointer);
             client = packet->client;
@@ -42,8 +31,8 @@ void func_00236D60(struct SifRpcPacket *packet)
         break;
     case 0x80000009:
         client = packet->client;
-        client->field24 = packet->field24;
-        client->field14 = packet->field28;
+        client->field_0x24 = packet->field24;
+        client->field_0x14 = packet->field28;
         break;
     case 0x8000000C:
     default:

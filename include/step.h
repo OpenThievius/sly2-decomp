@@ -41,7 +41,7 @@ struct STEP : PO {
                                    the first. Sly 1's STEP::smpSpin (source:sly1-decomp include/step.h, AGPL-3.0; name only) */
     /* 0x200 */ f32 field_0x200; /* InitStep (STEP slot 7) sets 1.0 */
     /* 0x204 */ s32 field_0x204; /* func_00143C78 (JT slot 85) */
-    /* 0x208 */ struct SO *psoSurface; /* what it stands on: func_00141588 (JT slot 97), UpdateJtStand */
+    /* 0x208 */ struct SO *psoSurface; /* the contact it stands on, an XP (xp.h; AdjustStepXps stores it), its side 1 the ground: func_00141588 (JT slot 97), UpdateJtStand */
     /* 0x20C */ f32 tJump; /* UpdateBentleyActive (from UpdateBentley, Bentley slot 16); UpdateStep stores the clock's time here while psoSurface is set */
     /* 0x210 */ f32 zHullLowest; /* CloneStepHullGeom stores the smallest z of pgeomHull's vertices; AdjustStepXpVelocity smooths toward it */
     /* 0x214 */ f32 field_0x214; /* InitStep (STEP slot 7) sets -50 */

@@ -14,9 +14,6 @@ struct CARRYANCHOR : LO {
     /* 0xE0 */ u32 grfPlayers;
 };
 
-/* a pointer to member function read whole, as the 8-byte value QueueSwCallbackOnce takes (pmfarg.h) */
-struct PMFVALUE { s64 v; } __attribute__((packed));
-
 extern "C" {
 void func_0012E460(void *);
 int FIsBasicDerivedFrom(void *, int);
@@ -28,7 +25,7 @@ void *func_0012DC18(JT *, XF *, int, int, int, QW);
 void ReblendAsegbl(void *);
 void QueueSwCallbackOnce(void *, JT *, PMFARG, void *);
 extern SW B_003DD490;
-extern const PMFVALUE g_2a77c8; /* a pointer to Carry_UpdateReach_thunk */
+extern const PMFCONSTANT g_2a77c8; /* a pointer to Carry_UpdateReach_thunk */
 }
 
 /* Puts the carry part in a state. 0 and 1 classify the object it reaches for (a curve, an anchor or neither), start the two reach animations at
@@ -65,7 +62,7 @@ extern "C" void Carry_SetState(CARRYPART *pcarry, int state)
             pcarry->actLook = func_0012DC18(pcarry->pjt, pcarry->pxfSource, 5, 7, 3, GetXfDofValue(pcarry->pxfSource, &pcarry->pxfSource->mat));
         pcarry->ablend[1].g = pcarry->ablend[0].g = 0.5f;
         ReblendAsegbl(pcarry->pasegbl);
-        QueueSwCallbackOnce(&B_003DD490, pcarry->pjt, PMF_ARG(g_2a77c8, g_2a77c8.v), pcarry);
+        QueueSwCallbackOnce(&B_003DD490, pcarry->pjt, PMF_ARG(g_2a77c8, g_2a77c8.value), pcarry);
         break;
     case -1:
         func_0012E460(&pcarry->actLook);

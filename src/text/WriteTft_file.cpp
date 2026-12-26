@@ -7,6 +7,7 @@
 #include "splicesizes.h"
 #include "sly2.h"
 #include "types.h"
+#include "ostrm.h"
 #include "tft.h"
 #include "include_asm.h"
 #include "ctypeflags.h"
@@ -23,12 +24,6 @@ enum FormatLength {
     FORMAT_LENGTH_LONG   // l, ll, L, q: 64 bits
 };
 
-// The output stream the text is written to.
-struct OSTRM {
-    u8 unknown_0x0[0x10];
-    s32 bytesWritten;  // 0x10
-    int CbWrite(void *bytes, int byteCount);
-};
 
 
 extern "C" void FormatFloatArg_21E718(TFT *format, OSTRM *stream, double value);

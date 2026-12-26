@@ -1,13 +1,6 @@
-typedef struct SemaParam {
-    int currentCount;
-    int maxCount;
-    int initCount;
-    int numWaitThreads;
-    int attribute;
-    const char *option;
-} SemaParam;
+#include "sema.h"
 
-extern int CreateSema(SemaParam *param);
+extern int CreateSema(struct SEMAPARAM *param);
 extern volatile int D_002C6760; // volatile-ok: libcdvd semaphore id / state flag, shared with the CD callback thread
 extern volatile int D_002C6768; // volatile-ok: libcdvd semaphore id / state flag, shared with the CD callback thread
 extern volatile int D_002C676C; // volatile-ok: libcdvd semaphore id / state flag, shared with the CD callback thread
@@ -16,7 +9,7 @@ extern volatile int D_002C6774; // volatile-ok: libcdvd semaphore id / state fla
 
 void func_00241A30(void)
 {
-    SemaParam param;
+    struct SEMAPARAM param;
 
     if (D_002C6768 == -1 || D_002C676C == -1 || D_002C6770 == -1) {
         param.initCount = 1;

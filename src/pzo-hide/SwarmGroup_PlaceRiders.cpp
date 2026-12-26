@@ -1,20 +1,18 @@
 #include "types.h"
+#include "pzo_hide.h"
 // SPDX-License-Identifier: GPL-3.0-or-later
-struct RIDER { u8 unknown_0x0[0x24]; int state; u8 unknown_0x28[0x14]; float s; float v; u8 unknown_0x44[8]; int hp; u8 unknown_0x50[0x10]; RIDER *next; };
-struct GROUP { u8 unknown_0x0[0xC]; int criderAlive; RIDER *first; u8 unknown_0x14[8]; int hpRider; u8 unknown_0x20[4]; int pcrv; };
-struct SWARM;
-extern "C" void SwarmGroup_LayoutBands(SWARM *, GROUP *);
-extern "C" float SMaxCrv(int);
-extern "C" void Swarm_SetRiderState(SWARM *, RIDER *, int);
-void SwarmGroup_PlaceRiders(SWARM *pswarm, GROUP *pgroup)
+extern "C" void SwarmGroup_LayoutBands(SWARM *, SWARMGROUP *);
+extern "C" float SMaxCrv(CRV *);
+extern "C" void Swarm_SetRiderState(SWARM *, SWARMRIDER *, int);
+void SwarmGroup_PlaceRiders(SWARM *pswarm, SWARMGROUP *pgroup)
 {
     int irider = 0;
     SwarmGroup_LayoutBands(pswarm, pgroup);
     float sCurve = SMaxCrv(pgroup->pcrv);
-    for (RIDER *prider = pgroup->first; prider != 0; prider = prider->next) {
+    for (SWARMRIDER *prider = (SWARMRIDER *)pgroup->dl.head; prider != 0; prider = (SWARMRIDER *)prider->dle.next) {
         prider->state = -1;
         Swarm_SetRiderState(pswarm, prider, 0);
-        float count = (float)pgroup->criderAlive;
+        float count = (float)pgroup->alive;
         prider->v = 0;
         prider->s = (sCurve * ((float)irider + 0.5f)) / count;
         prider->hp = pgroup->hpRider;

@@ -1,12 +1,9 @@
 #include "types.h"
+#include "mathexception.h"
 extern "C" {
-struct MathError {
-    u8 unknown_0x0[8];
-    s64 argument;
-};
-double dpcmp(s64, s64);
-int matherr(MathError *error) {
-    dpcmp(error->argument, error->argument);
+double dpcmp(double, double);
+int matherr(MATHEXCEPTION *error) {
+    dpcmp(error->firstArgument, error->firstArgument);
     return 0;
 }
 }

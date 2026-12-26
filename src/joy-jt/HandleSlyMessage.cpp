@@ -1,13 +1,13 @@
 #include "sly.h"
+#include "asegmsg.h"
+#include "wkr.h"
 struct VEC_188F20 {
     float x, y, z, w;
     void Clear() { x = y = z = 0; }
 } __attribute__((aligned(16)));
 /* the object at SLY::field_0x1034: only its id at 0x30 is read here (one reader, so a view) */
 struct OBJ_188F20 { u8 unknown_0x0[0x30]; int id; };
-struct ITEM_188F20 { u8 unknown_0x0[0xC]; int grf; u8 unknown_0x10[0x44 - 0x10]; int grfFlags; };
-struct MSG9_188F20 { union { void *pointer; int id; } src; u8 unknown_0x4[4]; int id; };
-struct MSG11_188F20 { u8 unknown_0x0[4]; SLY *psly; ITEM_188F20 *pitem; };
+struct MSG11_188F20 { u8 unknown_0x0[4]; SLY *psly; WKR *pwkr; };
 extern "C" {
 void HandleJtMessage(SLY *, int, void *);
 void SetJtJtcs(SLY *, int);
@@ -59,9 +59,9 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
         }
         break;
     case 9: {
-        MSG9_188F20 *pmsg = (MSG9_188F20 *)pv;
-        if (pmsg->src.pointer == psly->field_0x1030 || pmsg->src.pointer == psly->pasegaJtcs || (psly->field_0x1034 && pmsg->src.id == ((OBJ_188F20 *)psly->field_0x1034)->id)) {
-            switch (pmsg->id) {
+        ASEGMSG *pmsg = (ASEGMSG *)pv;
+        if (pmsg->pasega == psly->field_0x1030 || pmsg->pasega == psly->pasegaJtcs || (psly->field_0x1034 && (int)pmsg->pasega == ((OBJ_188F20 *)psly->field_0x1034)->id)) {
+            switch (pmsg->event) {
             case 0x16E:
                 func_00131B10(psly->pasegaJtcs, psly, psly->field_0x10B8);
                 break;
@@ -153,8 +153,8 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
         break;
     case 11: {
         MSG11_188F20 *pmsg = (MSG11_188F20 *)pv;
-        if (pmsg->psly == psly && (pmsg->pitem->grfFlags & 2)) {
-            int grf = pmsg->pitem->grf;
+        if (pmsg->psly == psly && (pmsg->pwkr->flags & 2)) {
+            int grf = pmsg->pwkr->grftak;
             if (grf & 2) {
                 switch (psly->jtcs) {
                 case 4:

@@ -1,32 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cref.h"
 #include "sw.h"
-
-// A node of the save tree, 10 bytes (CcluesFound walks the same array through inodeFirstChild and inodeNext).
-struct SAVENODE
-{
-    short sym;
-    signed char kind;
-    unsigned char cbit;
-    unsigned short ib;
-    unsigned short inodeFirstChild;
-    unsigned short inodeNext;
-};
-
-// The save tree at SW+0x3A18 (CcluesFound's save, nodes and symtab).
-struct SAVE
-{
-    int cnode;
-    SAVENODE *anode;
-    char symtab[4];
-};
+#include "savevars.h"
 
 extern SW B_003DD490;
 extern "C" {
 extern int D_002C2DC0[];
 extern const char RO_002A78F0[];
 CRef RefGetGameSaveValue(SAVEPATH *path, unsigned char *pb);
-int SymidFindSymtab(void *symtab, const char *name);
+int SymidFindSymtab(SYMTAB *symtab, const char *name);
 }
 
 static inline int NGetSaveValue(SAVEPATH *path, unsigned char *pb)
@@ -43,7 +25,7 @@ static inline int NClamp(int n, int nMin, int nMax)
     return n;
 }
 
-extern "C" int NPercentCompleteSaveData(SAVE *psave, unsigned char *pb)
+extern "C" int NPercentCompleteSaveData(SAVEVARS *psavevars, unsigned char *pb)
 {
     int total = 0;
     int possible = 0;
@@ -55,13 +37,13 @@ extern "C" int NPercentCompleteSaveData(SAVE *psave, unsigned char *pb)
             total += NGetSaveValue(path, pb) * weight;
     }
     possible += 0xD0;
-    int symid = SymidFindSymtab(psave->symtab, RO_002A78F0);
-    for (int inode = 0; inode < psave->cnode; inode++) {
-        SAVENODE *pnode = &psave->anode[inode];
-        if (pnode->kind == 4 && pnode->sym == symid) {
-            unsigned char *pbBits = pb + pnode->ib;
-            if (pnode->cbit != 0) {
-                for (int ibit = 0; ibit < pnode->cbit; ibit++) {
+    int symid = SymidFindSymtab(&psavevars->symtab, RO_002A78F0);
+    for (int irec = 0; irec < psavevars->crec; irec++) {
+        SAVEVARREC *prec = &psavevars->arec[irec];
+        if (prec->savek == 4 && prec->symid == symid) {
+            unsigned char *pbBits = pb + prec->ib;
+            if (prec->cElement != 0) {
+                for (int ibit = 0; ibit < prec->cElement; ibit++) {
                     int bit = (1 << (ibit % 8)) & 0xFF;
                     if (pbBits[ibit / 8] & bit)
                         total += 0x1A;

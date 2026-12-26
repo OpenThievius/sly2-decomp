@@ -1,45 +1,38 @@
 #include "sly2.h"
-struct HITFX;
-struct VTE { short delta; short index; void (*fn)(void *, ...); };
-struct VT { u8 unknown_0x0[8]; VTE entry[4]; };
-struct PARMS { int frame; u8 unknown_0x4[0x60]; int param64; };
-struct HITFX {
-    int f0; int f4; int f8; VT *vt; int refs; PARMS *parms; int f18; int f1c;
-    QW pos20; QW pos30; int owner; int f44; int id; float time; int f50; int f54;
-};
+#include "clock.h"
 #include "sw.h"
+#include "hitfx.h"
+#include "basicvptr.h"
 extern "C" SW B_003DD490;
 extern "C" char D_002CE2B8;
-struct CLOCK_156548 { float t; float dt; int cframe; };
-extern "C" CLOCK_156548 g_2dded0;
 extern "C" void *PvAllocSlotheapImpl(void *);
 extern "C" void AppendDlEntry(void *, void *);
-extern "C" void CFramePtr_Assign(void *, int);
+extern "C" void CFramePtr_Assign(void *, CFrame *);
 struct HOLD {
     HITFX *fx;
-    HOLD(HITFX *target) { fx = target; fx->vt->entry[0].fn((char *)fx + fx->vt->entry[0].delta); }
-    ~HOLD() { fx->vt->entry[1].fn((char *)fx + fx->vt->entry[1].delta); }
+    HOLD(HITFX *target) { fx = target; fx->OnAdd(); }
+    ~HOLD() { fx->Slot2(); }
 };
-extern "C" void PhitfxSpawn_156548(PARMS *parms, QW pos, int owner, HITFX **out)
+extern "C" void PhitfxSpawn_156548(HITFXDEF *pdef, QW pos, LO *ploTarget, HITFX **out)
 {
     HITFX *fx = (HITFX *)PvAllocSlotheapImpl(&B_003DD490.slotheapHitfx);
     memset(fx, 0, 0x60);
-    fx->vt = (VT *)&D_002CE2B8;
-    fx->f0 = 0;
-    fx->f4 = 0;
-    fx->parms = parms;
-    fx->pos20 = pos;
-    fx->pos30 = pos;
-    fx->owner = owner;
+    ((BASICVPTR *)fx)->vtable = &D_002CE2B8;
+    fx->pframe = 0;
+    fx->psidebag = 0;
+    fx->pdef = pdef;
+    fx->pos = pos;
+    fx->targetPos = pos;
+    fx->ploTarget = ploTarget;
     int id = B_003DD490.idHitfxLast + 1;
     B_003DD490.idHitfxLast = id;
     fx->id = id;
-    fx->time = g_2dded0.t;
-    fx->f54 = parms->param64;
+    fx->tStart = g_2dded0.t;
+    fx->level = pdef->field_0x64;
     AppendDlEntry(&B_003DD490.dlHitfx, fx);
-    fx->vt->entry[0].fn((char *)fx + fx->vt->entry[0].delta);
+    fx->OnAdd();
     HOLD hold(fx);
-    CFramePtr_Assign(fx, parms->frame);
+    CFramePtr_Assign(fx, pdef->pframe);
     if (out) *out = fx;
-    fx->vt->entry[2].fn((char *)fx + fx->vt->entry[2].delta, 2, 0, 0, 0, 0);
+    fx->HandleSpliceEvent(2, 0, 0, 0, 0);
 }

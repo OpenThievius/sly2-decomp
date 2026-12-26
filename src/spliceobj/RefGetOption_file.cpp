@@ -9,6 +9,11 @@
 #include "types.h"
 #include "lo.h"
 #include "cref.h"
+#include "rows3.h"
+#include "smp.h"
+#include "bytes8.h"
+#include "timedcall.h"
+#include "eopid.h"
 
 struct CSidebag { int FFindBinding(int, CRef *); };
 
@@ -37,13 +42,13 @@ extern "C" s32 PeopidFind__FP5BASICi_200C28(BASIC *, s32);
 
 extern "C" void RefSetPeopid(s32, BASIC *, s32, s32);
 
-extern "C" s32 RefSetOption__FP5BASICiP4CRef(s32 arg0, BASIC *arg1, s32 arg2, s32 arg3) {
-    if (arg2 < 0x4D1) {
-        RefSetPeopid(arg0, arg1, PeopidFind__FP5BASICi_200C28(arg1, arg2), arg3);
+extern "C" s32 RefSetOption__FP5BASICiP4CRef(s32 prefResult, BASIC *pbasic, s32 optid, s32 pref) {
+    if (optid < 0x4D1) {
+        RefSetPeopid(prefResult, pbasic, PeopidFind__FP5BASICi_200C28(pbasic, optid), pref);
     } else {
-        CSidebag_RefSetBinding(arg0, arg1->psidebag, arg2, arg3);
+        CSidebag_RefSetBinding(prefResult, pbasic->psidebag, optid, pref);
     }
-    return arg0;
+    return prefResult;
 }
 
 extern "C" {
@@ -51,10 +56,10 @@ struct CRef *CSidebag_RefAddBinding(s32, CSidebag *, s32, s32);
 
 void func_00132B78(BASIC *);
 
-s32 RefAddOption__FP5BASICiP4CRef(s32 arg0, BASIC *arg1, s32 arg2, s32 arg3) {
-    func_00132B78(arg1);
-    CSidebag_RefAddBinding(arg0, arg1->psidebag, arg2, arg3);
-    return arg0;
+s32 RefAddOption__FP5BASICiP4CRef(s32 prefResult, BASIC *pbasic, s32 optid, s32 pref) {
+    func_00132B78(pbasic);
+    CSidebag_RefAddBinding(prefResult, pbasic->psidebag, optid, pref);
+    return prefResult;
 }
 }
 
@@ -63,57 +68,48 @@ void CSidebag_RefSetBinding(s32, CSidebag *, s32, s32);
 
 s32 FFindBinding__8CSidebagiP4CRef_200D10(CSidebag *, s32, s32);
 
-s32 RefEnsureOption__FP5BASICiP4CRef(s32 arg0, BASIC *arg1, s32 arg2, s32 arg3) {
-    func_00132B78(arg1);
-    if (FFindBinding__8CSidebagiP4CRef_200D10(arg1->psidebag, arg2, 0) != 0) {
-        CSidebag_RefSetBinding(arg0, arg1->psidebag, arg2, arg3);
+s32 RefEnsureOption__FP5BASICiP4CRef(s32 prefResult, BASIC *pbasic, s32 optid, s32 pref) {
+    func_00132B78(pbasic);
+    if (FFindBinding__8CSidebagiP4CRef_200D10(pbasic->psidebag, optid, 0) != 0) {
+        CSidebag_RefSetBinding(prefResult, pbasic->psidebag, optid, pref);
     } else {
-        CSidebag_RefAddBinding(arg0, arg1->psidebag, arg2, arg3);
+        CSidebag_RefAddBinding(prefResult, pbasic->psidebag, optid, pref);
     }
-    return arg0;
+    return prefResult;
 }
 }
 
-struct CPAIR { int refcount; u8 unknown_0x4[4]; char ref[8]; CPAIR *next; };
+extern "C" CPair *PpairNew(void);
 
-#ifdef __mips__
-struct EOPID { int otyp; int grfeopid; int ibGet; int fieldC[7]; };
-#else
-/* A host: the shared option record (include/eopid.h), the one RefGetPeopid reads; its offset is get.ibGet. */
-#include "eopid.h"
-#endif
+extern "C" void PairHandle_Init(void *, CPair *);
 
-extern "C" CPAIR *PpairNew(void);
+extern "C" void PairHandle_Assign(void *, CPair *);
 
-extern "C" void PairHandle_Init(void *, CPAIR *);
+extern "C" void CPairPtr_Destructor(CPair **, int);
 
-extern "C" void PairHandle_Assign(void *, CPAIR *);
-
-extern "C" void CPairPtr_Destructor(CPAIR **, int);
-
-extern "C" void UnlinkPairNode(CPAIR *);
+extern "C" void UnlinkPairNode(CPair *);
 
 extern "C" void FreeSlotheapPv(void *, void *);
 
-extern "C" void ConstructScriptValueChain(void *, CPAIR *);
+extern "C" void ConstructScriptValueChain(void *, CPair *);
 
 extern "C" char B_004520A8;
 
 // A counted handle to a pair: PairHandle_Init (0x256C38) is its constructor, PairHandle_Assign (0x256C58) its assignment, and the
 // release block retail repeats for the loop's handle and for the head is its inline destructor.
 struct PairHandle {
-    CPAIR *p;
+    CPair *p;
     PairHandle() : p(0) {}
-    PairHandle(CPAIR *pair) { PairHandle_Init(this, pair); }
+    PairHandle(CPair *pair) { PairHandle_Init(this, pair); }
     PairHandle(const PairHandle &other);
-    void operator=(CPAIR *pair) { PairHandle_Assign(this, pair); }
+    void operator=(CPair *pair) { PairHandle_Assign(this, pair); }
     ~PairHandle()
     {
-        CPAIR *held = p;
+        CPair *held = p;
         if (held) {
-            if (--held->refcount == 0) {
+            if (--held->cref == 0) {
                 CPairPtr_Destructor(&held->next, 2);
-                CRef_Destruct(held->ref);
+                held->ref.Decref();
                 UnlinkPairNode(held);
                 FreeSlotheapPv(&B_004520A8, held);
             }
@@ -129,18 +125,14 @@ CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **a
     }
     EOPID eopid;
     PairHandle head;
-#ifdef __mips__
-    memset(&eopid, 0, 0x28);
-#else
     memset(&eopid, 0, sizeof(eopid));
-#endif
     eopid.grfeopid = 2;
     PairHandle *tail = &head;
     for (int ipv = 0; ipv < cpv; ipv++) {
         void *pv = apv[ipv];
         eopid.otyp = aotyp[ipv];
         PairHandle handle(PpairNew());
-        CRef *prefNew = (CRef *)handle.p->ref;
+        CRef *prefNew = &handle.p->ref;
         *prefNew = RefGetPeopid(pv, &eopid);
         *tail = handle.p;
         tail = (PairHandle *)&handle.p->next;
@@ -171,13 +163,9 @@ extern "C" CRef *func_00200F58(CRef *pret, int count, int otyp, BASIC *pbasic)
     head = 0;
     PairHandle *tail = &head;
     for (int index = 0; index < count; index++) {
-#ifdef __mips__
-        eopid.ibGet = index * 4;
-#else
         eopid.get.ibGet = index * 4;
-#endif
         PairHandle handle(PpairNew());
-        CRef *dst = (CRef *)handle.p->ref;
+        CRef *dst = &handle.p->ref;
         *dst = RefGetPeopid(pbasic, &eopid);
         *tail = handle.p;
         tail = (PairHandle *)&handle.p->next;
@@ -185,12 +173,6 @@ extern "C" CRef *func_00200F58(CRef *pret, int count, int otyp, BASIC *pbasic)
     ConstructScriptValueChain(pret, head.p);
     return pret;
 }
-
-struct Bytes8 { char bytes[8]; };
-
-struct Bytes12 { char bytes[8]; int tail; };
-
-struct Blob48 { QW row[3]; };
 
 extern "C" CRef CRef_RefCoerceF32(CRef *);
 
@@ -228,17 +210,17 @@ extern "C" CRef *RefSetPvsFromSplice__FiP4CRefP4OTYPPPv(CRef *ret, int count, CR
             }
             break;
         case 4:
-            *(Blob48 *)dst = *(Blob48 *)q.m_tag.m_pmatrix;
+            *(ROWS3 *)dst = *(ROWS3 *)q.m_tag.m_pmatrix;
             break;
         case 2:
         case 9:
             *(QW *)dst = *(QW *)q.m_tag.m_pvector;
             break;
         case 10:
-            *(Bytes8 *)dst = *(Bytes8 *)q.m_tag.m_plm;
+            *(BYTES8 *)dst = *(BYTES8 *)q.m_tag.m_plm;
             break;
         case 11:
-            *(Bytes12 *)dst = *(Bytes12 *)q.m_tag.m_psmp;
+            *(SMP *)dst = *q.m_tag.m_psmp;
             break;
         default:
             if (type & 0x8000) {
@@ -264,14 +246,14 @@ extern "C" CRef *RefSetPvsFromSplice__FiP4CRefP4OTYPPPv(CRef *ret, int count, CR
 
 extern "C" void *RefSetPvsFromSplice__FiP4CRefP4OTYPPPv_201360(void *, int, void *, void *, void **);
 
-extern "C" void *RefSetArgsFromSplice__FiP4CRefP4OTYPe(void *pret, int carg, void *a2, void *a3, ...)
+extern "C" void *RefSetArgsFromSplice__FiP4CRefP4OTYPe(void *pret, int carg, void *aref, void *aotyp, ...)
 {
     void *apv[32];
 #ifdef __mips__
-    char *ap = (char *)__builtin_next_arg(a3) - 32;
+    char *ap = (char *)__builtin_next_arg(aotyp) - 32;
 #else
-    va_list ap; /* host: the carg pointers after a3, through stdarg */
-    va_start(ap, a3);
+    va_list ap; /* host: the carg pointers after aotyp, through stdarg */
+    va_start(ap, aotyp);
 #endif
     for (int i = 0; i < carg; i++) {
 #ifdef __mips__
@@ -284,13 +266,11 @@ extern "C" void *RefSetArgsFromSplice__FiP4CRefP4OTYPe(void *pret, int carg, voi
 #ifndef __mips__
     va_end(ap);
 #endif
-    RefSetPvsFromSplice__FiP4CRefP4OTYPPPv_201360(pret, carg, a2, a3, apv);
+    RefSetPvsFromSplice__FiP4CRefP4OTYPPPv_201360(pret, carg, aref, aotyp, apv);
     return pret;
 }
 
-struct NODE { u8 unknown_0x0[8]; int ref[2]; NODE *next; };
-
-struct LIST { int carg; NODE *first; };
+struct LIST { int carg; CPair *first; };
 
 extern "C" CRef RefSetArgsFromSplice__FiP4CRefP4OTYPe_2013D8(int, CRef *, int *, ...);
 
@@ -301,10 +281,10 @@ CRef *func_002013D8(CRef *result, LIST *list, int otyp, int unused, int *pcArg, 
         result->SetTag(TAGK_Void);
     } else {
         *pcArg = 0;
-        for (NODE *node = list->first; node != 0; node = node->next) {
+        for (CPair *node = list->first; node != 0; node = node->next) {
             CRef refItem;
             refItem.m_tagk = TAGK_Nil;
-            refItem = RefSetArgsFromSplice__FiP4CRefP4OTYPe_2013D8(1, (CRef *)node->ref, &otyp, &apvArg[*pcArg]);
+            refItem = RefSetArgsFromSplice__FiP4CRefP4OTYPe_2013D8(1, &node->ref, &otyp, &apvArg[*pcArg]);
             *pcArg = *pcArg + 1;
         }
         result->SetTag(TAGK_Void);
@@ -339,43 +319,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void func_002014C8(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void func_002014C8(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8_2014C8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

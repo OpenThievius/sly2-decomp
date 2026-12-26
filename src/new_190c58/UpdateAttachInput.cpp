@@ -7,6 +7,7 @@
 #include "carrypart.h"
 #include "clock.h"
 #include "geom.h"
+#include "bsp.h"
 #include "joy.h"
 #include "lsg.h"
 #include "so.h"
@@ -15,14 +16,6 @@
 struct ASEGA;
 struct OXA;
 struct XP;
-
-/* a node of the clone tree PruneBsp collects (FreeSwMqList_file.cpp) */
-struct PLN;
-struct BSP {
-    BSP *pbspNeg;
-    BSP *pbspPos;
-    PLN *ppln;
-};
 
 /* the target of a kind 7 attach: its class adds slot 51 after LO's, called with the player when he lets go of it */
 struct ATTACHVAULT : LO {

@@ -10,31 +10,9 @@
 #include "jt.h"
 #include "phys.h"
 #include "ps2inline.h"
-
-/* an object the player takes as its input source (JT::pseqnode): slot 1 runs when it is taken, slot 2 when it leaves */
-struct SEQNODEBASE {
-    u8 unknown_0x0[0xC];
-    virtual void Slot1();
-    virtual void Slot2();
-};
-struct SEQNODE : SEQNODEBASE {
-    /* 0x10 */ s32 cref;  /* readers: Seqnode_AddRef, Seqnode_Release (AddJsgContext_file.cpp): the reference count */
-    u8 unknown_0x14[0x2C];
-    /* 0x40 */ s32 *precDrive; /* readers: func_00143DE8 tests the kind word of the record; SetSeqnodeDrive, the seqnode's drive JSGE (AddJsgContext_file.cpp, whose jsgek is that first word) */
-};
-
-/* the binoculars' part of the player (JT::PvBinoc()): the state word bevy_player_p15_binoc_active tests */
-struct BINOC {
-    /* 0x0 */ JT *pjt; /* readers: bevy_player_p15_binoc_default stores its argument; UpdateBinoc, SetBinocHudState (bevy_player_p15_binoc_default_file.cpp) */
-    /* 0x4 */ u32 state;
-};
-
-/* the damage JT_FLethalHit judges */
-struct HITINFO {
-    u8 unknown_0x0[0xC];
-    /* 0xC */ s32 grf;
-    /* 0x10 */ s32 field_0x10;
-};
+#include "jtzappart.h"
+#include "binoc.h"
+#include "seqnode.h"
 
 extern "C" {
 void TranslateStepToPos(JT *pjt);
@@ -57,8 +35,8 @@ extern "C" int FJtLandsWithin(JT *pjt, float t)
     float half = t * 0.5f;
     float dz = t * vz;
     float acc = t * half * pjt->pphys->gravity[2];
-    z = z + dz;
-    z = z + acc;
+    z += dz;
+    z += acc;
     if (0.0f < z)
         return 0;
     QW pos = PosLoWorld(pjt);
@@ -86,7 +64,7 @@ void func_00143DE8(JT *pjt, SEQNODE *pseqnodeNew)
     pjt->pseqnode = pseqnodeNew;
     if (pseqnodeNew == 0)
         return;
-    pseqnodeNew->Slot1();
+    pseqnodeNew->OnAdd();
     GoalStack_Clear(pjt->pgoalstack());
     if (bevy_player_p15_binoc_active(pjt))
         SetBinocState(pjt->PvBinoc(), -1);
@@ -231,13 +209,13 @@ extern "C" void bevy_player_p18_gadget_144268(JT *pjt, s32 healthDelta, s32 powe
 }
 
 extern "C" {
-void RetainAloSmKinds(JT *pjt, s32 arg1, s32 arg2);
+void RetainAloSmKinds(JT *pjt, s32 grf, s32 fPose);
 
-void JT_RetainSmKinds(JT *pjt, s32 arg1, s32 arg2) {
+void JT_RetainSmKinds(JT *pjt, s32 grf, s32 fPose) {
     s32 count;
 
-    RetainAloSmKinds(pjt, arg1, arg2);
-    if (arg2 != 0) {
+    RetainAloSmKinds(pjt, grf, fPose);
+    if (fPose != 0) {
         count = pjt->field_0x12F4 + 1;
         pjt->field_0x12F4 = count;
         if (count == 1) {
@@ -248,13 +226,13 @@ void JT_RetainSmKinds(JT *pjt, s32 arg1, s32 arg2) {
 }
 }
 
-extern "C" void ReleaseAloSmKinds(JT *pjt, s32 arg1, s32 arg2);
+extern "C" void ReleaseAloSmKinds(JT *pjt, s32 grf, s32 fPose);
 
-extern "C" void JT_ReleaseSmKinds(JT *pjt, s32 arg1, s32 arg2) {
+extern "C" void JT_ReleaseSmKinds(JT *pjt, s32 grf, s32 fPose) {
     s32 count;
 
-    ReleaseAloSmKinds(pjt, arg1, arg2);
-    if (arg2 != 0) {
+    ReleaseAloSmKinds(pjt, grf, fPose);
+    if (fPose != 0) {
         count = pjt->field_0x12F4 - 1;
         pjt->field_0x12F4 = count;
         if (count == 0) {
@@ -265,20 +243,20 @@ extern "C" void JT_ReleaseSmKinds(JT *pjt, s32 arg1, s32 arg2) {
 
 extern "C" int FIgnoreSoIntersection(JT *pjt);
 
-extern "C" int func_00220498(void *pvCarry, int arg1, int arg2);
+extern "C" int func_00220498(void *pvCarry, int target, int value);
 
-extern "C" s32 func_001CC9A8(void *pvAttachCarry, int arg1, int arg2);
+extern "C" s32 func_001CC9A8(void *pvAttachCarry, int target, int value);
 
-extern "C" int func_00144388(JT *pjt, int arg1)
+extern "C" int func_00144388(JT *pjt, int target)
 {
     int ignore = FIgnoreSoIntersection(pjt);
-    int result = func_00220498(pjt->PvCarry(), arg1, ignore);
-    return func_001CC9A8(pjt->PvAttachCarry(), arg1, result);
+    int result = func_00220498(pjt->PvCarry(), target, ignore);
+    return func_001CC9A8(pjt->PvAttachCarry(), target, result);
 }
 
 extern "C" {
 s32 bevy_player_p15_binoc_active(JT *pjt) {
-    return ((BINOC *)pjt->PvBinoc())->state < 3U;
+    return (u32)((BINOC *)pjt->PvBinoc())->state < 3U;
 }
 
 s32 func_001443E8(JT *pjt) {
@@ -294,9 +272,9 @@ s32 func_00144408(JT *pjt) {
 }
 }
 
-extern "C" int JT_FLethalHit(JT *pjt, HITINFO *phit) {
-    if (-phit->field_0x10 < pjt->field_0xDFC) return 0;
-    switch (phit->grf) {
+extern "C" int JT_FLethalHit(JT *pjt, ZPD *phit) {
+    if (-phit->dhealth < pjt->field_0xDFC) return 0;
+    switch (phit->grftak) {
     case 0:
     case 1:
     case 0x80000:
@@ -344,38 +322,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitSlotheaps_1444e0(s32 arg0, s32 arg1) {
-    s32 count;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        count = B_002DD2E0 + 1;
-        B_002DD2E0 = count;
-        if (count == 1) {
+void StaticInitSlotheaps_1444e0(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        count = B_002DD2E4 + 1;
-        B_002DD2E4 = count;
-        if (count == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2E8 + 1;
-        B_002DD2E8 = count;
-        if (count == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        count = B_002DD2EC + 1;
-        B_002DD2EC = count;
-        if (count == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2F0 + 1;
-        B_002DD2F0 = count;
-        if (count == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        count = B_002DD2F4 + 1;
-        B_002DD2F4 = count;
-        if (count == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

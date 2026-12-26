@@ -1,12 +1,6 @@
 #include "types.h"
+#include "ehframe.h"
 extern "C" {
-struct Segment_23F710 {
-    int low;
-    int high;
-    sptr single;
-    int **list;
-    int count;
-};
 struct Builder_23F710 {
     void *first;
     int firstCount;
@@ -19,13 +13,13 @@ int func_0023F640(sptr);
 void func_0023F688(sptr, Builder_23F710 *, unsigned int *, int *);
 int *func_0023F3D8(Builder_23F710 *, int);
 void *malloc(int);
-void func_0023F710(Segment_23F710 *segment) {
+void func_0023F710(EHREGION *region) {
     Builder_23F710 builder;
-    int **cursor;
-    int **list;
-    int **list2;
+    EHFDE **cursor;
+    EHFDE **list;
+    EHFDE **list2;
     int total;
-    list = segment->list;
+    list = region->entries;
     if (list != 0) {
         cursor = list;
         total = 0;
@@ -34,16 +28,16 @@ void func_0023F710(Segment_23F710 *segment) {
             cursor++;
         }
     } else {
-        total = func_0023F640(segment->single);
+        total = func_0023F640((sptr)region->source);
     }
-    segment->count = total;
+    region->count = total;
     builder.first = malloc(total * 4);
     builder.second = malloc(total * 4);
     builder.firstCount = 0;
     builder.secondCount = 0;
     builder.low = 0xFFFFFFFF;
     builder.high = 0;
-    list2 = segment->list;
+    list2 = region->entries;
     if (list2 != 0) {
         cursor = list2;
         while (*cursor != 0) {
@@ -51,10 +45,10 @@ void func_0023F710(Segment_23F710 *segment) {
             cursor++;
         }
     } else {
-        func_0023F688(segment->single, &builder, &builder.low, &builder.high);
+        func_0023F688((sptr)region->source, &builder, &builder.low, &builder.high);
     }
-    segment->list = (int **)func_0023F3D8(&builder, total);
-    segment->low = builder.low;
-    segment->high = builder.high;
+    region->entries = (EHFDE **)func_0023F3D8(&builder, total);
+    region->low = builder.low;
+    region->high = builder.high;
 }
 }

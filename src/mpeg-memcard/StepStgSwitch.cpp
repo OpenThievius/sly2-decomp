@@ -51,7 +51,7 @@ void StepStgSwitch(STGSWITCH *sw, int id)
             } while (forward < target);
         } else if (target < forward) {
             do {
-                sw->istage = sw->istage - 1;
+                sw->istage -= 1;
                 STGNODE *node = &sw->anode[sw->istage];
                 int index = node->count;
                 while (index-- > 0) {

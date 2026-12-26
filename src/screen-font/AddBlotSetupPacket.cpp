@@ -1,6 +1,8 @@
 #include "types.h"
 #include "ee.h"
 #include "dmas.h"
+#include "blot.h"
+#include "drawentry.h"
 
 #define DMA_TAG_CNT 0x10000000
 #define DMA_TAG_RET 0x60000000
@@ -11,17 +13,6 @@
 #define BLOT_ORDER_SHIFT 18    // the depths a blot's draws have to themselves
 #define VU1_DRAW_KIND 0x15
 
-// One draw of the frame's sorted list.
-struct DRAWENTRY {
-    int kind;
-    float depth;
-    int packet;
-    int call;
-};
-struct BLOT {
-    u8 unknown_0x0[0xA4];
-    int order;
-};
 
 extern "C" {
 void CopyQuadwords(void *, void *, int);
@@ -37,14 +28,14 @@ static inline void PadTo(DMAS *dmas, int remainder) {
 }
 static inline void AddQuadwords(DMAS *dmas, int code, void *source, int count) {
     *dmas->piCur = code;
-    dmas->piCur = dmas->piCur + 1;
+    dmas->piCur += 1;
     CopyQuadwords(dmas->piCur, source, count);
     dmas->piCur = dmas->piCur + count * 4;
 }
 static inline int *BeginPacket(DMAS *dmas, void *ditherPacket) {
     int *tag = dmas->piCur;
     *(s64 *)tag = DMA_TAG_CNT;
-    dmas->piCur = dmas->piCur + 4;
+    dmas->piCur += 4;
     AddFlush(dmas);
     PadTo(dmas, 0xC);
     AddQuadwords(dmas, VIF_DIRECT | DITHER_PACKET_QUADWORDS, ditherPacket, DITHER_PACKET_QUADWORDS);
@@ -55,7 +46,7 @@ static inline void AddClear(DMAS *dmas, void *clearPacket) {
     if (((sptr)cursor & 0xF) != 0xC) {
         do {
             *cursor = 0;
-            dmas->piCur = dmas->piCur + 1;
+            dmas->piCur += 1;
             cursor = dmas->piCur;
         } while (((sptr)cursor & 0xF) != 0xC);
     }
@@ -68,7 +59,7 @@ static inline void AddFlushAndPad(DMAS *dmas) {
 static inline void EndPacket(DMAS *dmas, int *tag) {
     *tag |= (((sptr)dmas->piCur - (sptr)tag) >> 4) - 1;
     *(s64 *)dmas->piCur = DMA_TAG_RET;
-    dmas->piCur = dmas->piCur + 4;
+    dmas->piCur += 4;
 }
 
 // Adds the draw that comes before the blot's characters: the dither and the clear packets.
@@ -80,7 +71,7 @@ extern "C" void AddBlotSetupPacket(BLOT *blot)
     EndPacket(&g_2dea28, tag);
     DRAWENTRY *entry = AddDrawEntry();
     entry->kind = VU1_DRAW_KIND;
-    entry->depth = (float)(blot->order << BLOT_ORDER_SHIFT);
-    entry->call = 0;
-    entry->packet = EE_PHYSICAL((sptr)tag);
+    entry->zSort = (float)(blot->order << BLOT_ORDER_SHIFT);
+    entry->nExtra = 0;
+    entry->pqwPacket = (u32 *)(EE_PHYSICAL((sptr)tag));
 }

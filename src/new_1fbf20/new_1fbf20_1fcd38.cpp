@@ -15,6 +15,7 @@
 
 #include "sndsystem.h"
 #include "ps2inline.h"
+#include "sndplay.h"
 
 extern "C" char D_002CA510[];
 
@@ -85,15 +86,15 @@ void InitSndSystem()
     B_003DD040.prev = t;
 }
 
-extern "C" void func_001FCF70(int arg0, s64 arg1) {
-    SNDSYSTEM *psnd = (SNDSYSTEM *)arg1;
-    *(int *)&psnd->progress = arg0;
+extern "C" void func_001FCF70(int progressBits, s64 userData) {
+    SNDSYSTEM *psnd = (SNDSYSTEM *)userData;
+    *(int *)&psnd->progress = progressBits;
     psnd->started = 0;
 }
 
-extern "C" void func_001FCF88(int arg0, s64 arg1) {
-    SNDSYSTEM *psnd = (SNDSYSTEM *)arg1;
-    psnd->field_0xA4 = arg0;
+extern "C" void func_001FCF88(int value, s64 userData) {
+    SNDSYSTEM *psnd = (SNDSYSTEM *)userData;
+    psnd->field_0xA4 = value;
     psnd->field_0xA0 = 0;
 }
 
@@ -154,7 +155,8 @@ extern "C" int func_001FD0C0(void *pmgr, unsigned index)
     return D_002C3C40[index];
 }
 
-struct OIDV { int unknown_0x0[2]; int w8; u8 unknown_0xC[0x38 - 0xC]; int w38; int w3C; };
+/* an object id (OIDB, sndsystem.h) by the words its readers combine */
+struct OIDV { u32 w0; u32 w4; u32 w8; u8 unknown_0xC[0x34 - 0xC]; u32 w34; u32 w38; u32 w3C; };
 
 extern "C" void ReadBufferedStreamBytes(BufferedStream *, int, void *);
 
@@ -276,8 +278,6 @@ extern "C" void LoadSndFromBrx(SNDSYSTEM *snd, BufferedStream *stream)
     }
 }
 
-struct SndRec { unsigned w0; unsigned w1; u8 unknown_0x8[0x2C]; unsigned w34; unsigned w38; unsigned w3c; };
-
 extern "C" int snd_BankLoadByLoc(unsigned, int);
 
 extern "C" void snd_ResolveBankXREFS();
@@ -290,11 +290,11 @@ void LoadSndBank(SNDSYSTEM *snd)
         CFileLocation loc;
         loc.kind = 2;
         loc.Clear();
-        SndRec *rec = (SndRec *)&snd->oid;
+        OIDV *rec = (OIDV *)&snd->oid;
         int valid;
         if (!rec) valid = 0; else {
-            unsigned x = rec->w1;
-            unsigned y = rec->w3c;
+            unsigned x = rec->w4;
+            unsigned y = rec->w3C;
             loc.kind = 2;
             loc.slot = x ^ y;
             loc.hash = (rec->w0 ^ rec->w34) + 0xCA0;
@@ -453,7 +453,6 @@ struct HitFxTarget {
     f32 z;
 };
 
-
 extern "C" SW B_003DD490;
 
 extern "C" s32 func_001FCF70_1FDA48;
@@ -578,9 +577,17 @@ void func_001FDEC0(SNDSYSTEM *psnd) {
 }
 }
 
-struct Entry { s16 delay; u8 unknown_0x2[6]; };
+/* a cue of a stream, one of the eight-byte records at SNDENT::data */
+struct STREAMCUE {
+    /* 0x0 */ s16 delay; /* UpdateStreamCues: the time after the cue before, in sixtieths of a second */
+    /* 0x2 */ s16 kind;  /* RunStreamCue: which of SNDSYSTEM::aplo it is for, -1 for none */
+    union {
+        /* 0x4 */ s32 oid;    /* RunStreamCue hands it to SetSmaGoal */
+        /* 0x4 */ f32 closed; /* kind 3: SetAloEyesClosed */
+    };
+};
 
-extern "C" void RunStreamCue_1FDEC8(SNDSYSTEM *, Entry *);
+extern "C" void RunStreamCue_1FDEC8(SNDSYSTEM *, STREAMCUE *);
 
 extern "C" void StopStream_1FDEC8(SNDSYSTEM *);
 
@@ -600,18 +607,18 @@ extern "C" void UpdateStreamCues(SNDSYSTEM *self) {
         if (!Busy(self->pambStream) && self->pambStream->cPause <= 0) {
             STREAMAMB *cue = self->pambStream;
             SNDENT *sub = (SNDENT *)cue->pstreamRecord;
-            self->total = self->total + g_2ddf10_1FDEC8;
+            self->total += g_2ddf10_1FDEC8;
             int idle = cue->voice == 0 && !Busy(cue);
             if (idle != 0) {
                 if (Ticks(self->pambStream->played) * 3.390842e-9f > 0.0f || sub->level <= self->total) StopStream_1FDEC8(self);
             } else {
                 while (self->icue < sub->count) {
-                    Entry *entry = &((Entry *)sub->data)[self->icue];
+                    STREAMCUE *entry = &((STREAMCUE *)sub->data)[self->icue];
                     f32 delay = (f32)entry->delay * 0.016666668f;
                     if (!(Ticks(self->pambStream->played) * 3.390842e-9f >= self->elapsed + delay)) break;
                     RunStreamCue_1FDEC8(self, entry);
-                    self->icue = self->icue + 1;
-                    self->elapsed = self->elapsed + delay;
+                    self->icue += 1;
+                    self->elapsed += delay;
                 }
             }
         }
@@ -622,13 +629,11 @@ struct SMA;
 
 struct ALO;
 
-struct Cue_1FE0E8 { short unknown_0x0; short kind; union { int oid; float closed; }; };
-
 extern "C" void SetAloEyesClosed(ALO *, float);
 
 void SetSmaGoal__FP3SMA3OID(SMA *, int);
 
-extern "C" void RunStreamCue(SNDSYSTEM *stream, Cue_1FE0E8 *cue)
+extern "C" void RunStreamCue(SNDSYSTEM *stream, STREAMCUE *cue)
 {
     int kind = cue->kind;
     if (kind != -1) {
@@ -788,7 +793,7 @@ void **func_001FE478(void **out, SNDSYSTEM *stream, int id)
     }
     STREAMAMB *taken;
     func_00259BB0_1FE478(&taken, AMB_1FE478(stream, index));
-    stream->field_0x204 = stream->field_0x204 - 1;
+    stream->field_0x204 -= 1;
     for (; index < stream->field_0x204; index++)
         func_00259B48_1FE478(&AMB_1FE478(stream, index), AMB_1FE478(stream, index + 1));
     func_00259BB0_1FE478(out, taken);
@@ -874,7 +879,7 @@ void StopStream(SNDSYSTEM *stream)
     SNDENT *rec = (SNDENT *)stream->pambStream->pstreamRecord;
     int cue = stream->icue;
     while (cue < rec->count) {
-        RunStreamCue_1FE738(stream, &((Entry *)rec->data)[cue]);
+        RunStreamCue_1FE738(stream, &((STREAMCUE *)rec->data)[cue]);
         cue = ++stream->icue;
     }
     if (stream->aplo[5])
@@ -894,20 +899,20 @@ void StopStream(SNDSYSTEM *stream)
     memset(stream->aplo, 0, 0x18);
 }
 
-extern "C" int FStreamPlaying(SNDSYSTEM *psnd, int arg1)
+extern "C" int FStreamPlaying(SNDSYSTEM *psnd, int id)
 {
-    STREAMAMB *temp_v0;
-    SNDENT *temp_v1;
-    int var_a0;
+    STREAMAMB *pamb;
+    SNDENT *psndent;
+    int fPlaying;
 
-    temp_v0 = psnd->pambStream;
-    if (temp_v0 != 0) {
-        temp_v1 = (SNDENT *)temp_v0->pstreamRecord;
-        var_a0 = 0;
-        if (arg1 == -1 || temp_v1->id == arg1) {
-            var_a0 = 1;
+    pamb = psnd->pambStream;
+    if (pamb != 0) {
+        psndent = (SNDENT *)pamb->pstreamRecord;
+        fPlaying = 0;
+        if (id == -1 || psndent->id == id) {
+            fPlaying = 1;
         }
-        return var_a0;
+        return fPlaying;
     }
     return 0;
 }
@@ -1043,25 +1048,25 @@ extern "C" void ResetSndbankVolumeFactors(void *psndbank)
 
 extern "C" {
 void func_001FEE90(SNDSYSTEM *self) {
-    self->field_0x5C = self->field_0x5C + 1;
+    self->field_0x5C += 1;
 }
 }
 
 extern "C" {
 void func_001FEEA0(SNDSYSTEM *self) {
-    self->field_0x5C = self->field_0x5C - 1;
+    self->field_0x5C -= 1;
 }
 }
 
 extern "C" {
 void IncrementCounterB_1feeb0(SNDSYSTEM *self) {
-    self->field_0x60 = self->field_0x60 + 1;
+    self->field_0x60 += 1;
 }
 }
 
 extern "C" {
 void DecrementCounterB_1feec0(SNDSYSTEM *self) {
-    self->field_0x60 = self->field_0x60 - 1;
+    self->field_0x60 -= 1;
 }
 }
 
@@ -1069,15 +1074,13 @@ struct T1 { int v[7][6]; };
 
 struct T2 { int v[25]; };
 
-struct REQ { int a; u8 unknown_0x4[0xC]; short b; u8 unknown_0x12[0xE]; short c; u8 unknown_0x22[6]; int d; u8 unknown_0x2C[4]; };
-
 extern "C" int NRandInRange(int, int);
 
 extern "C" s32 *func_001FD028_1FEED0(void *, int);
 
 extern "C" short func_001FD070_1FEED0(void *, s32 *);
 
-extern "C" void func_002322F0(REQ *);
+extern "C" void func_002322F0(SNDPLAY *);
 
 extern "C" T1 RO_002A82A8;
 
@@ -1088,15 +1091,15 @@ extern "C" void func_001FEED0(SNDSYSTEM *self)
     if (self->imix == 0) {
         T1 table1 = RO_002A82A8;
         T2 table2 = RO_002A8350;
-        REQ request;
+        SNDPLAY request;
         int column = NRandInRange(0, 5);
         int row = table2.v[0xC + self->field_0x138];
-        self->field_0x138 = self->field_0x138 + table1.v[row][column];
+        self->field_0x138 += table1.v[row][column];
         memset(&request, 0, 0x30);
-        request.d = 0x13;
-        request.a = self->bank;
-        request.b = func_001FD070_1FEED0(self, func_001FD028_1FEED0(self, 0x28));
-        request.c = self->field_0x138 * 0x7F;
+        request.grf = 0x13;
+        request.hBank = self->bank;
+        request.isndrec = func_001FD070_1FEED0(self, func_001FD028_1FEED0(self, 0x28));
+        request.pitch = self->field_0x138 * 0x7F;
         func_002322F0(&request);
     }
 }
@@ -1109,7 +1112,7 @@ extern "C" s32 func_001FE990_1FF108(SNDSYSTEM *);
 
 extern "C" SNDSYSTEM B_003DD040_1FF108;
 
-extern "C" void func_001FF108(f32 volume, s32 arg1, s32 arg2, s32 pan) {
+extern "C" void func_001FF108(f32 volume, s32 unused0, s32 unused1, s32 pan) {
     s32 slot = func_001FE990_1FF108(&B_003DD040_1FF108);
     s32 owner = B_003DD040_1FF108.field_0x228;
     SetAmbSlotVolume_1FF108(owner, slot, volume);
@@ -1124,31 +1127,24 @@ extern "C" int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002
 
 extern "C" char B_004520A8[], B_004520D0[], B_004520F8[], B_00452120[], B_00452148[], B_00452170[];
 
-struct Ref_1FF188 {
-    STREAMAMB *object;
-    ~Ref_1FF188() {
-        if (object != 0) object->Release();
-    }
-};
-
 struct Basic_1FF188 {
     u8 unknown_0x0[0x200];
     ~Basic_1FF188() { BASIC_Destruct(this, 2); }
 };
 
 struct SND_1FF188 : Basic_1FF188 {
-    Ref_1FF188 obj200;
+    AMBREF obj200;
     u8 unknown_0x204[4];
-    Ref_1FF188 array[8];
-    Ref_1FF188 obj228;
+    AMBREF array[8];
+    AMBREF obj228;
     ~SND_1FF188() {}
 };
 
 extern SND_1FF188 B_003DD040_1FF188;
 
-extern "C" void StaticInitDestroySndbank(int arg0, int arg1) {
-    if (arg1 == 0xFFFF) {
-        if (arg0 != 0) {
+extern "C" void StaticInitDestroySndbank(int initialize, int priority) {
+    if (priority == 0xFFFF) {
+        if (initialize != 0) {
             func_001FCD38_1FF188(&B_003DD040_1FF188);
             if (++B_002DD2E0 == 1) CreateSlotheapSwAlign(B_004520A8, PAIR_SIZE, 0x2000, 0x10);
             if (++B_002DD2E4 == 1) CreateSlotheapSwAlign(B_004520D0, VARB_SIZE, 0x800, 0x10);

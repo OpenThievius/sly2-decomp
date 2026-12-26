@@ -1,8 +1,8 @@
 #include "sly2.h"
 #include "alloc.h"
 #include "stackframe.h"
+#include "cg.h"
 struct CBSP;
-struct CGV { QW pos; };
 extern "C" {
 void *AllocateBackMemory(ALLOCREQ *);
 void CopyAb__FPvT0Ui(void *, void *, unsigned);

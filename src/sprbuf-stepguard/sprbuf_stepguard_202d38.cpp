@@ -15,16 +15,7 @@
 #include "sly.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-
-// bevy_ui_binoc_recon_202d38: per-frame update of the binocucom recon mode.
-// Behaviour: projects the current target (and a point above it, offset by the camera's row 1 * the target's radius)
-// to screen space (x * 320 + 320, y * -SCREEN_CENTER_Y + SCREEN_CENTER_Y); fCenter = clamp(1 - (|screen - center|.xy - 128) / 128, 0, 1)
-// at +0x90, fSize = |top - screen|.xy / 120 at +0x94 (folded to 2 - fSize and flag +0x98 cleared when > 1),
-// then runs the recon state machine (state at +0, -1..10) through bevy_ui_binoc_recon_202768.
-struct BINOC {
-    u8 unknown_0x0[0x20];
-    /* 0x20 */ s32 mode;
-};
+#include "binoc.h"
 
 /* pblotA's own fields: the text it shows for each reason a picture is refused */
 struct RECONBLOT : BLOT {
@@ -298,11 +289,6 @@ void OnStepguardAdd__FP9STEPGUARD(RECON *recon) {
 }
 }
 
-struct Object203670 {
-    u8 unknown_0x0[0xF38];
-    s32 field_0xF38;
-};
-
 extern "C" s32 FIsBasicDerivedFrom(void *, s32);
 
 extern "C" void HandleLoMessage();
@@ -315,18 +301,18 @@ extern "C" void bevy_ui_binoc_recon_2021f8(s32);
 
 extern "C" s32 B_003DD490;
 
-extern "C" void func_00203670(s32 arg0, s32 arg1) {
+extern "C" void func_00203670(s32 plo, s32 msgid) {
     s32 target;
-    Object203670 *focus;
+    JT *focus;
 
     HandleLoMessage();
-    if (arg1 == 0x11) {
-        focus = (Object203670 *)PpoSwFocusBase(&B_003DD490);
+    if (msgid == 0x11) {
+        focus = (JT *)PpoSwFocusBase(&B_003DD490);
         if ((focus != 0) && (FIsBasicDerivedFrom(focus, 0x34) != 0)) {
-            target = focus->field_0xF38;
+            target = (s32)(sptr)focus->pgadgetlist;
             if (target != 0) {
                 bevy_ui_binoc_recon_202030(target);
-                bevy_ui_binoc_recon_2021f8(focus->field_0xF38);
+                bevy_ui_binoc_recon_2021f8((s32)(sptr)focus->pgadgetlist);
             }
         }
     }
@@ -402,43 +388,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitStepSlotheaps(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitStepSlotheaps(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

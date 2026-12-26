@@ -1,33 +1,26 @@
 #include "types.h"
 #include "vu0inline.h"
-#include "step.h"
+#include "jt.h"
 #include "oxa.h"
 #include "guard.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" char B_003DD490;
 #endif
-/* a local view of the SENSOR words at 0xF0 and 0xF4 (guard.h leaves them a gap): only this function reads them */
-struct SENSORFORCE { u8 unknown_0x0[0xF0]; int fForce; int fSuppress; };
 struct CLIPEDGE { char data[0x180]; };
-/* a STEP (class 0x33) or a JT (class 0x34, whose 0x11AC is a gap in jt.h: this function is its only reader) */
-struct OBJ : STEP {
-    u8 unknown_0x2C0[0x11AC - 0x2C0];
-    int field11AC;
-};
 struct BSP { u8 unknown_0x0[0xEC]; void *pclip; u8 unknown_0xF0[0x130 - 0xF0]; BSP *pnext; };
 extern "C" {
 void *PpoSwFocusBase(void *);
 int FSwBinocActive(void *);
-int FIsLoInWorld(OBJ *);
+int FIsLoInWorld(STEP *);
 int FIsBasicDerivedFrom(void *, int);
-QW PosLoWorld(OBJ *);
+QW PosLoWorld(STEP *);
 QW func_00153E60(SENSOR *);
 QW ConvertAloPos(void *, BSP *, QW);
 int ClsgClipEdgeToBsp(void *, int, QW, QW, int, CLIPEDGE *);
 int func_00227C90(void *, QW);
-int func_00154770(SENSOR *, OBJ *);
-int FSensorSightBlocked(SENSOR *, OBJ *);
+int func_00154770(SENSOR *, STEP *);
+int FSensorSightBlocked(SENSOR *, STEP *);
 extern char B_003DD490;
 #ifdef __mips__
 extern BSP *B_003E1480;
@@ -36,7 +29,7 @@ extern BSP *B_003E1480;
 #endif
 }
 
-extern "C" int NNextSensorState(SENSOR *psensor, OBJ *pobj, int state)
+extern "C" int NNextSensorState(SENSOR *psensor, STEP *pobj, int state)
 {
     CLIPEDGE clip;
     void *pfocus = PpoSwFocusBase(&B_003DD490);
@@ -48,11 +41,11 @@ extern "C" int NNextSensorState(SENSOR *psensor, OBJ *pobj, int state)
         state = 0;
     } else if (FSwBinocActive(&B_003DD490)) {
         state = 0;
-    } else if (((SENSORFORCE *)psensor)->fSuppress) {
+    } else if (psensor->fSuppress) {
         state = 0;
-    } else if (FIsBasicDerivedFrom(pobj, 0x34) && pobj->field11AC) {
+    } else if (FIsBasicDerivedFrom(pobj, 0x34) && ((JT *)pobj)->field_0x11AC) {
         state = 0;
-    } else if (((SENSORFORCE *)psensor)->fForce) {
+    } else if (psensor->fForce) {
         state = 1;
     } else {
         QW pos;

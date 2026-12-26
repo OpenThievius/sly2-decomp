@@ -4,10 +4,7 @@
 #include "sw.h"
 #include "sly.h"
 #include "moveab.h"
-
-struct TARGET : TGTDEF {
-    /* 0x24 */ DLE dleTarget;
-};
+#include "targetlist.h"
 
 extern f32 RO_002BF664;
 extern f32 g_2dded0;

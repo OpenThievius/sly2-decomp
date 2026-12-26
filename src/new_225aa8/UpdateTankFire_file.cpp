@@ -14,18 +14,7 @@
 #include "clock.h"
 #include "cm.h"
 #include "matrix3q.h"
-
-// SMPA (cm.h) with its second field as the float GSmoothA's callee reads; cm.h types it from InitCm's zero store
-union VU_SCALE { QW q; VECTOR v; };
-
-// local view: the fields UpdateTankFov reads in TANK's unknown spans
-struct TANKFOVVIEW {
-    u8 unknown_0x0[0x188];
-    /* 0x188 */ s32 fFov;
-    u8 unknown_0x18C[0x28];
-    /* 0x1B4 */ f32 uZoom;
-    /* 0x1B8 */ f32 duZoom;
-};
+#include "vectorquad.h"
 
 extern "C" QW PosLoWorld(LO *);
 
@@ -76,7 +65,7 @@ static inline void ScaleSmpa(SMPA *psmpa, float scale)
 }
 
 /* a world position in an object's own frame: relative to its position, then turned by the transpose of its rotation */
-static inline void ConvertWorldToLo(LO *plo, QW pos, VU_SCALE *pposLocal)
+static inline void ConvertWorldToLo(LO *plo, QW pos, VECTORQUAD *pposLocal)
 {
     pposLocal->q = VectorSub(pos, PosLoWorld(plo));
     MATRIX3Q *pmat = PmatLoWorld(plo);
@@ -85,12 +74,11 @@ static inline void ConvertWorldToLo(LO *plo, QW pos, VU_SCALE *pposLocal)
 
 extern "C" void UpdateTankFov(TANK *ptank)
 {
-    TANKFOVVIEW *pfov = (TANKFOVVIEW *)ptank;
-    if (ptank->ploAim != 0 && pfov->fFov != 0) {
+    if (ptank->ploAim != 0 && ptank->fFov != 0) {
         MATRIX4 mat;
-        VU_SCALE posPredicted;
-        VU_SCALE dpos;
-        VU_SCALE dposLocal;
+        VECTORQUAD posPredicted;
+        VECTORQUAD dpos;
+        VECTORQUAD dposLocal;
         VECTOR view;
         SMPA smpa;
         SO *psoAim = (SO *)ptank->ploAim;
@@ -100,7 +88,7 @@ extern "C" void UpdateTankFov(TANK *ptank)
         QW pos = PosLoWorld(ptank);
         float distance = LaneX(SqrtX(SquaredLength(VectorSub(pos, PosLoWorld(ptank->ploAim)))));
         float fovNear = atanf(radius / (distance * 0.5f));
-        fovNear = fovNear + fovNear;
+        fovNear += fovNear;
         fovNear = GMax(ptank->lmSkill.gMin, fovNear);
         PredictXfTransform(((SO *)ptank->ploAim)->pxfRoot, 0, g_2dded0.dt, &mat, 0);
         QW posTarget = mat.row[3];
@@ -114,26 +102,26 @@ extern "C" void UpdateTankFov(TANK *ptank)
         float fov;
         if (view.z > 0.0001f) {
             float fovSide = atanf((__builtin_fabsf(view.x) + reach) / (view.z * B_002DDF40.rAspect));
-            fovSide = fovSide + fovSide;
+            fovSide += fovSide;
             float fovUp = atanf((__builtin_fabsf(view.y) + reach) / view.z);
-            fovUp = fovUp + fovUp;
+            fovUp += fovUp;
             fov = GMin(ptank->lmSkill.gMax, GMax(fovUp, fovSide));
         } else {
             fov = ptank->lmSkill.gMax;
         }
         fov = GMax(fovNear, fov);
         float uGoal = GLimitLm__FP2LMf(&g_2bbb60, 1.0f - GFracLm(&ptank->lmSkill, fov));
-        float uZoom = pfov->uZoom;
+        float uZoom = ptank->uZoom;
         smpa = D_002A97B0;
         ScaleSmpa(&smpa, GLerpLm(&D_002C4418, __builtin_fabsf(uGoal - uZoom)));
-        pfov->uZoom = ApproachValueClampingVelocity(uZoom, pfov->duZoom, uGoal, g_2dded0.dt, &smpa, &pfov->duZoom);
+        ptank->uZoom = ApproachValueClampingVelocity(uZoom, ptank->duZoom, uGoal, g_2dded0.dt, &smpa, &ptank->duZoom);
     } else if (ptank->pjoy != 0) {
-        float uZoom = pfov->uZoom;
+        float uZoom = ptank->uZoom;
         float stick = ptank->pjoy->field_0x24;
-        pfov->duZoom = GEvaluateClq(&D_002C4420, uZoom) * stick * __builtin_fabsf(stick);
-        pfov->uZoom = GLimitLm__FP2LMf(&g_2bbb60, uZoom + pfov->duZoom * g_2dded0.dt);
+        ptank->duZoom = GEvaluateClq(&D_002C4420, uZoom) * stick * __builtin_fabsf(stick);
+        ptank->uZoom = GLimitLm__FP2LMf(&g_2bbb60, uZoom + ptank->duZoom * g_2dded0.dt);
     }
-    ptank->skill = GLerpLm(&ptank->lmSkill, 1.0f - pfov->uZoom);
+    ptank->skill = GLerpLm(&ptank->lmSkill, 1.0f - ptank->uZoom);
 }
 
 extern "C" {

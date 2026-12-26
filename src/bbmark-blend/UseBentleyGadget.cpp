@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "bentley.h"
 #include "gadgetobj.h"
+#include "jobmgr.h"
 #include "sly2.h"
 extern "C" {
-/* the activity record bevy_camera_follow_activity takes: UseBentleyGadget stores the gadget in its fourth word */
-struct ACT { u8 unknown_0x0[0xC]; int gadget; };
-extern ACT B_002DEB30;
-extern "C" void bevy_camera_follow_activity(ACT *, int, void *);
+extern JOBMGR B_002DEB30;
+extern "C" void bevy_camera_follow_activity(JOBMGR *, int, void *);
 BENTLEYSLOT *PslotBentleyGadget(void *, int);
 void CarryThrow_SetState(void *, int);
 void *PloLeaseCloneObject(void *, int);

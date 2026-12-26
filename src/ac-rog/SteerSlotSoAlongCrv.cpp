@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "slotso.h"
-union VECTORQW { QW q; VECTOR v; };
 #include "crv.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "goals.h"
 
 extern "C" QW PosLoWorld(LO *);
 extern "C" void FindCrvClosestPointFromU(CRV *, QW, float, void *, QW *, QW *, float *, float *);

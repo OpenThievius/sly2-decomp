@@ -19,7 +19,7 @@ extern "C" void func_001EAE40(void *pbis)
     for (int ipalette = 0; ipalette < B_003DCFF8; ipalette++) {
         func_001EA8A8(pbis, &B_003DCFFC[ipalette]);
         if (B_003DCFFC[ipalette].kind == 1)
-            B_003DCF9C = B_003DCF9C + 1;
+            B_003DCF9C += 1;
     }
     if (B_003DCF9C < B_003DCFF8 - B_003DCF9C)
         B_003DCF9C = B_003DCFF8 - B_003DCF9C;

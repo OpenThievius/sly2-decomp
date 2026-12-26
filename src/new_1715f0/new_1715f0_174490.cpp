@@ -7,6 +7,7 @@
 #include "stepguard.h"
 #include "guardspawner.h"
 #include "goals.h"
+#include "goalcmd.h"
 
 extern "C" {
 STEPGUARD *PloLeaseCloneObject(LO *, int);
@@ -18,8 +19,6 @@ extern const float D_002BE5F0[2];
 }
 
 /* the object a guard spawn point leases for the template's goal (func_001733F8 stores its data pointer): its 8 is the goal's value */
-/* the command the brain is given, zeroed by its constructor (the original's own form: a memset call in the body moves the frame address) */
-struct CMD_174490 : GOALCMD { CMD_174490() { memset(this, 0, sizeof(*this)); } };
 
 struct SPAWNGOAL { u8 unknown_0x0[8]; int unk8; };
 
@@ -56,7 +55,7 @@ extern "C" STEPGUARD *func_00174490(GUARDSPAWNER *pgen, GUARDSPAWNPOINT *pspawn,
             ((SPAWNGOAL *)pspawn->auxData)->unk8 = goal;
             plo->field_0x2E8 = (sptr)pspawn->ploAux;
             GOALBRAIN *pbrain = (GOALBRAIN *)func_00205458(plo, 0x9C);
-            CMD_174490 cmd;
+            NEWGOALCMD cmd;
             cmd.type = -1;
             GoalBrain_SetCommand(pbrain, &cmd);
             cmd.type = kSpawn;
@@ -112,43 +111,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitGuardPools_174740(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitGuardPools_174740(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

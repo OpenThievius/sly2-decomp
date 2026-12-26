@@ -75,9 +75,9 @@ extern s32 B_003E1A4C;
 #define B_003E1A4C (*(s32 *)&B_003DD490.dlObstacle)
 #endif
 
-void Obstacle_AddLoHierarchy(s32 arg0) {
+void Obstacle_AddLoHierarchy(s32 obstacle) {
     AddLoHierarchy();
-    AppendDlEntry(&B_003E1A4C, arg0);
+    AppendDlEntry(&B_003E1A4C, obstacle);
 }
 }
 
@@ -669,8 +669,6 @@ extern "C" void Obstacle_UpdatePlanes(OBSTACLE *obstacle)
     }
 }
 
-struct LSG_1BD560 { VECTOR pos; u8 unknown_0x10[0x50]; };
-
 extern float D_002C0AC0;
 
 extern "C" void GetPathPosFromS_1BD560(CRV *, float, VECTOR *, int);
@@ -679,13 +677,13 @@ extern "C" float SMinCrv(CRV *);
 
 extern "C" float SMaxCrv(CRV *);
 
-extern "C" int ClsgClipEdgeToObstacle_1BD560(OBSTACLE *, QW, QW, int, LSG_1BD560 *);
+extern "C" int ClsgClipEdgeToObstacle_1BD560(OBSTACLE *, QW, QW, int, LSG *);
 
 int func_001BD560(OBSTACLE *pobs, CRV *pcrv, float sStart, int fForward, VECTOR *pposHit, float *psHit)
 {
     VECTOR posPrev;
     VECTOR pos;
-    LSG_1BD560 alsg[2];
+    LSG alsg[2];
     float s = sStart;
     GetPathPosFromS_1BD560(pcrv, s, &pos, 0);
     float ds = D_002C0AC0;
@@ -718,7 +716,7 @@ int func_001BD560(OBSTACLE *pobs, CRV *pcrv, float sStart, int fForward, VECTOR 
             if (psHit)
                 *psHit = s;
             if (pposHit)
-                *pposHit = alsg[clsg - 1].pos;
+                *pposHit = *(VECTOR *)&alsg[clsg - 1].apos[0];
             return -1;
         }
     }
@@ -949,8 +947,6 @@ extern "C" void Obstacle_JoinGroup(OBSTACLE *obstacle, OBSTACLE *group) {
     }
 }
 
-struct CSTACKFRAME_1BDE80 { u8 unknown_0x0[0x10]; };
-
 /* the request PvAllocStackImpl takes, filled by its constructor */
 struct STACKREQ_1BDE80 : ALLOCREQ {
     STACKREQ_1BDE80(int cbRequest, int cbRequestAlign)
@@ -959,8 +955,6 @@ struct STACKREQ_1BDE80 : ALLOCREQ {
         cbAlign = cbRequestAlign;
     }
 };
-
-struct OBSTACLEGROUP; /* the group obstacle as its allocator declares it */
 
 extern "C" OBSTACLEGROUP *PobstacleGroupAlloc();
 
@@ -979,8 +973,8 @@ extern "C" void MergeObstacles(int cpobstacle, OBSTACLE **apobstacle)
     int cpos = 0;
     for (int i = 0; i < cpobstacle; i++)
         cpos += apobstacle[i]->ccv - 1;
-    CSTACKFRAME_1BDE80 frame;
-    CStackFrame_Construct(&frame);
+    char frame[0x10];
+    CStackFrame_Construct(frame);
     QW *apos;
     {
         STACKREQ_1BDE80 request(cpos * sizeof(QW), sizeof(QW));
@@ -1027,7 +1021,7 @@ extern "C" void MergeObstacles(int cpobstacle, OBSTACLE **apobstacle)
     pgroup->closed = 1;
     MeasureCrv(pgroup);
     pgroup->convk = func_001BC2F8(pgroup);
-    CStackFrame_Destructor(&frame, 2);
+    CStackFrame_Destructor(frame, 2);
 }
 
 extern "C" s32 FIsDlEmpty__FP2DL(s32 *);
@@ -1037,12 +1031,12 @@ extern "C" void Obstacle_AddToPathzone(s32);
 extern "C" void RemoveDlEntry_1BE1E8(s32 *, s32);
 
 extern "C" void AssignObstaclesToPathzones(void) {
-    s32 temp_s0;
+    s32 obstacle;
 
     while (FIsDlEmpty__FP2DL(&B_003E1A4C) == 0) {
-        temp_s0 = B_003E1A4C;
-        RemoveDlEntry_1BE1E8(&B_003E1A4C, temp_s0);
-        Obstacle_AddToPathzone(temp_s0);
+        obstacle = B_003E1A4C;
+        RemoveDlEntry_1BE1E8(&B_003E1A4C, obstacle);
+        Obstacle_AddToPathzone(obstacle);
     }
 }
 
@@ -1073,43 +1067,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void CreateSharedSlotheaps_1be240(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void CreateSharedSlotheaps_1be240(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

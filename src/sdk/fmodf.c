@@ -1,22 +1,15 @@
-struct MathException {
-    int type;
-    const char *name;
-    double firstArgument;
-    double secondArgument;
-    double returnValue;
-    int errorNumber;
-};
+#include "mathexception.h"
 
 extern int D_002AC138;
 extern float __ieee754_fmodf(float x, float y);
 extern int func_0024A0C0(float value);
 extern int *func_002401C8(void);
-extern int matherr(struct MathException *exception);
+extern int matherr(struct MATHEXCEPTION *exception);
 extern float func_0023DFA0(double value);
 
 float fmodf(float x, float y)
 {
-    struct MathException exception;
+    struct MATHEXCEPTION exception;
     float result;
     int version;
 

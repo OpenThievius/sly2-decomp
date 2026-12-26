@@ -18,6 +18,7 @@
 #include "blip.h"
 #include "cm.h"
 #include "ploarray.h"
+#include "vectorquad.h"
 #include "types.h"
 #include "alloc.h"
 #include "include_asm.h"
@@ -404,8 +405,6 @@ struct PARTICLECHUNK {
 
 struct PARTICLEBANK { VECTOR positions[0x84]; };
 
-union VU_SCALE { QW q; VECTOR v; };
-
 extern "C" QW PosLoWorld(void *);
 extern "C" f32 GModPositive__Fff(f32, f32);
 
@@ -426,7 +425,7 @@ extern "C" void WrapSpawnerParticlesIntoBox(EMITTER *emitter)
             *(QW *)&boxMin = VectorSub(pos, *(QW *)&size);
             *(QW *)&boxMax = VectorAdd(PosLoWorld(emitter->pemitb->pinfo->plo), *(QW *)&size);
         } else {
-            VU_SCALE minusOne;
+            VECTORQUAD minusOne;
             minusOne.q = VectorFromFloat(-1.0f);
             *(QW *)&boxMin = VectorScaleX(*(QW *)&size, minusOne.q);
             *(QW *)&boxMax = *(QW *)&size;
@@ -447,15 +446,15 @@ extern "C" void WrapSpawnerParticlesIntoBox(EMITTER *emitter)
                             particle = &positions[index];
                             if (particle->x < boxMin.x || boxMax.x < particle->x) {
                                 shift.x = (boxMin.x + GModPositive__Fff(particle->x - boxMin.x, size.x)) - particle->x;
-                                particle->x = particle->x + shift.x;
+                                particle->x += shift.x;
                             }
                             if (particle->y < boxMin.y || boxMax.y < particle->y) {
                                 shift.y = (boxMin.y + GModPositive__Fff(particle->y - boxMin.y, size.y)) - particle->y;
-                                particle->y = particle->y + shift.y;
+                                particle->y += shift.y;
                             }
                             if (particle->z < boxMin.z || boxMax.z < particle->z) {
                                 shift.z = (boxMin.z + GModPositive__Fff(particle->z - boxMin.z, size.z)) - particle->z;
-                                particle->z = particle->z + shift.z;
+                                particle->z += shift.z;
                             }
                             index++;
                         } while (index < chunk->count);
@@ -470,8 +469,6 @@ struct SOURCEEMITTER : LO {  /* an object in the emitter's source list: a DLE at
     u8 unknown_0x50[0xD8];
     SOURCEEMITTER *pNext;
 };
-/* the game's clock, read as a pair through its first word */
-struct CLOCKPAIR { float t; float dt; };
 
 extern "C" {
 void OnEmitterValuesChanged__FP7EMITTER_159C80(EMITTER *);
@@ -531,7 +528,7 @@ active:
     int count = 0;
     switch (emitter->emitk) {
     case EMIT_BURST_RATE: {
-        float exactCount = emitter->fracParticles + emitter->rate * emitter->svRate * ((CLOCKPAIR *)&g_2dded0.t)->dt;
+        float exactCount = emitter->fracParticles + emitter->rate * emitter->svRate * g_2dded0.dt;
         count = (int)exactCount;
         emitter->fracParticles = exactCount - count;
         if (count > 1.0f) {
@@ -567,7 +564,7 @@ active:
         break;
     }
     case EMIT_STEADY: {
-        float exactCount = emitter->fracParticles + emitter->rate * emitter->svRate * ((CLOCKPAIR *)&g_2dded0.t)->dt;
+        float exactCount = emitter->fracParticles + emitter->rate * emitter->svRate * g_2dded0.dt;
         count = (int)exactCount;
         emitter->fracParticles = exactCount - count;
         if (count) {
@@ -611,9 +608,9 @@ active:
         EmitParticles(count, emitter->pemitb, &groups);
         emitter->pemitb->pinfo->plo = savedReference;
     }
-    if (((CLOCKPAIR *)&g_2dded0.t)->t >= emitter->tReset) {
+    if (g_2dded0.t >= emitter->tReset) {
         emitter->rate = GRandInRange(emitter->lmRate.gMin, emitter->lmRate.gMax);
-        emitter->tReset = ((CLOCKPAIR *)&g_2dded0.t)->t + emitter->dtReset;
+        emitter->tReset = g_2dded0.t + emitter->dtReset;
     }
     WrapSpawnerParticlesIntoBox_159C80(emitter);
 }
@@ -909,7 +906,7 @@ extern "C" void ChooseSpawnPosition(EMITB *record, int index, int count, VECTOR 
             GetPathPosFromS(curve, (QW *)pos, (QW *)normal, distance);
             goto normalize;
         case DIRECTION_ACROSS_CURVE: {
-            VU_SCALE tangent;
+            VECTORQUAD tangent;
             GetPathPosFromS(curve, (QW *)pos, &tangent.q, distance);
             *(QW *)normal = CrossProduct(tangent.q, record->vec);
             goto normalize;
@@ -927,7 +924,7 @@ extern "C" void ChooseSpawnPosition(EMITB *record, int index, int count, VECTOR 
             if (areaLeft <= 0.0f)
                 break;
         }
-        VU_SCALE cornerA, cornerB, cornerC;
+        VECTORQUAD cornerA, cornerB, cornerC;
         cornerA.q = mesh->vertices[face->vertex[0]];
         cornerB.q = mesh->vertices[face->vertex[1]];
         cornerC.q = mesh->vertices[face->vertex[2]];
@@ -937,7 +934,7 @@ extern "C" void ChooseSpawnPosition(EMITB *record, int index, int count, VECTOR 
         float weightC = rest - weightB;
         *(QW *)pos = BlendTriangle(weightA, cornerA.q, weightB, cornerB.q, weightC, cornerC.q);
         if (start->directionKind == DIRECTION_OF_MESH) {
-            VU_SCALE normalA, normalB, normalC;
+            VECTORQUAD normalA, normalB, normalC;
             normalA.q = mesh->normals[face->vertex[0]];
             normalB.q = mesh->normals[face->vertex[1]];
             normalC.q = mesh->normals[face->vertex[2]];
@@ -1047,7 +1044,7 @@ extern QW g_2a2db0;
 /* The velocity of particle `index`: its place on the rings, moved by up to half a step times the spread, at a random speed, about `direction`. */
 void ComputeSpawnRingDirection(EMITVX_15AF08 *rings, float spread, float axisScale, LM *speedRange, QW *direction, int index, QW *velocity)
 {
-    union VU_SCALE sphere;
+    VECTORQUAD sphere;
     QW basis[2];
     QW axis[1];
     float pan;
@@ -1064,7 +1061,7 @@ void ComputeSpawnRingDirection(EMITVX_15AF08 *rings, float spread, float axisSca
     float speed = GRandInRange(speedRange->gMin, speedRange->gMax);
     sphere.q = ComputeDirectionFromAngles_15AF08(pan, tilt, speed);
     axis[0] = *direction;
-    sphere.v.z = sphere.v.z * axisScale;
+    sphere.v.z *= axisScale;
     BuildPerpendicularPair_15AF08(axis[0], g_2a2da0, g_2a2db0, basis);
     *velocity = TransformVector(sphere.q, basis[0], basis[1], axis[0]);
 }
@@ -1080,14 +1077,12 @@ void ChooseEmitvVelocityAge(EMITV *motion, EMITVX *rings, EMITO *start, int inde
     *birthTime = now - age;
     *deathTime = (now - age) + motion->duration;
     float skipped = GRandInRange(motion->skip.gMin, motion->skip.gMax);
-    union VU_SCALE { QW q; VECTOR v; } skippedLanes;
+    VECTORQUAD skippedLanes;
     if (skipped != 0.0f) {
         skippedLanes.q = VectorFromFloat(skipped);
         *(QW *)pos = ScaleAddX(*(QW *)pos, *(QW *)velocity, skippedLanes.q);
     }
 }
-
-struct ROTATIONROWS { QW row[3]; };
 
 /* an effect as EmitRips starts it (rip.h's RIP) */
 struct SPAWNEDRIP {
@@ -1100,7 +1095,7 @@ struct SPAWNEDRIP {
     /* 0x28 */ float sizeCurvature;
     u8 unknown_0x2C[0x30 - 0x2C];
     /* 0x30 */ QW opacityCurve;
-    /* 0x40 */ ROTATIONROWS rotation;
+    /* 0x40 */ MATRIX3Q rotation;
     u8 unknown_0x70[0x90 - 0x70];
     /* 0x90 */ QW velocity;
     /* 0xA0 */ EMITDV velocityStep;
@@ -1117,7 +1112,7 @@ extern "C" RIP *CreateEffect(SW *, int, RIPG *);
 extern "C" void CopyEffectOwnerMargin(RIPG *, EMITB *);
 extern "C" void SubscribeLoObject(RIPG *, LO *);
 extern "C" void FillVelocityStep(EMITDV *, EMITB *);
-extern "C" ROTATIONROWS *PmatLoWorld_15B1B0(LO *);
+extern "C" MATRIX3Q *PmatLoWorld_15B1B0(LO *);
 extern "C" int FIsDlEmpty__FP2DL(DL *);
 
 /* the rip kind's words of the parameter block (EMITB 0xE4, 0xE8) and of the emit info (0x8): EmitRips is their one reader, so local
@@ -1246,15 +1241,7 @@ void EmitBlips(EMITB *record, EMITG *groups, int count, VECTOR *positions, VECTO
 struct EMITGEN { VECTOR *positions; VECTOR *velocities; float *birthTimes; float *deathTimes; int toWorld; };
 
 /* what EMITB::pxfr points at here: a position and the 3x3 rotation after it, then the velocity and the angular velocity of that frame */
-struct MOVINGFRAME { QW pos; ROTATIONROWS rotation; QW velocity; QW angularVelocity; };
-
-/* the words of an EMITV that only OriginateParticles reads: how the directions are spread over rings */
-struct EMITVRINGS {
-    u8 unknown_0x0[0x34];
-    s32 perRing;
-    u8 unknown_0x38[8];
-    LM tilt;
-};
+struct MOVINGFRAME { QW pos; MATRIX3Q rotation; QW velocity; QW angularVelocity; };
 
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
@@ -1287,17 +1274,16 @@ void OriginateParticles(int count, EMITB *record, EMITGEN *group)
     group->velocities = (VECTOR *)PvAllocStack(count * sizeof(VECTOR));
     group->birthTimes = (float *)PvAllocStack(count * sizeof(float));
     group->deathTimes = (float *)PvAllocStack(count * sizeof(float));
-    EMITVRINGS *spreadWords = (EMITVRINGS *)&record->emitv;
     VECTOR normal;
     EMITVX rings;
-    CalculateEmitvx(spreadWords->perRing, &spreadWords->tilt, count, &rings);
+    CalculateEmitvx(record->emitv.cParticlePerRing, &record->emitv.lmTilt, count, &rings);
     for (int index = 0; index < count; index++) {
         ChooseSpawnPosition(record, index, count, group->positions + index, &normal);
         ChooseEmitvVelocityAge(&record->emitv, &rings, (EMITO *)&record->emitok, index, group->positions + index, &normal, group->velocities + index,
                                group->birthTimes + index, group->deathTimes + index);
         MOVINGFRAME *frame = (MOVINGFRAME *)record->pxfr;
         if (frame != 0) {
-            ROTATIONROWS *rotation = &frame->rotation;
+            MATRIX3Q *rotation = &frame->rotation;
             QW *pos = (QW *)(index * sizeof(QW) + (uptr)group->positions);
             *pos = VectorAdd(TransformVector(*pos, rotation->row[0], rotation->row[1], rotation->row[2]), frame->pos);
             QW *velocity = (QW *)(index * sizeof(QW) + (uptr)group->velocities);
@@ -1365,7 +1351,7 @@ void OriginateSplineSinkParticles(int count, EMITB *record, EMITGEN &starts, EMI
             const MATRIX3Q *rotation = (const MATRIX3Q *)&velocityMatrix;
             *(QW *)&ends.velocities[index] = TransformVector(*(QW *)&ends.velocities[index], rotation->row[0], rotation->row[1], rotation->row[2]);
             if (motionKind != MOTION_ROTATION_ONLY) {
-                union { QW q; VECTOR v; } pos;
+                VECTORQUAD pos;
                 pos.q = motionKind == MOTION_OF_POINT ? *(QW *)&ends.positions[index] : velocityMatrix.row[3];
                 *(QW *)&ends.velocities[index] = VectorAdd(*(QW *)&ends.velocities[index], TransformPointByMatrix(pos.q, accelerationMatrix));
             }
@@ -1710,8 +1696,8 @@ void FireExplsExplso(EXPLS *spawner, EXPLSO *message)
     EMITB record = *spawner->pemitb;
     EMITG ownGroups;
     EMITG *groups;
-    VU_SCALE pos;
-    VU_SCALE half;
+    VECTORQUAD pos;
+    VECTORQUAD half;
     record.pinfo = &references;
     int count;
     if (message->grfexpl & MESSAGE_COUNT)
@@ -1742,8 +1728,8 @@ void FireExplsExplso(EXPLS *spawner, EXPLSO *message)
         if (least >= count)
             count = least;
         float speedScale = GLimitLm(&D_002BDEC0, scale);
-        record.lmSpeed.gMin = record.lmSpeed.gMin * speedScale;
-        record.lmSpeed.gMax = record.lmSpeed.gMax * speedScale;
+        record.lmSpeed.gMin *= speedScale;
+        record.lmSpeed.gMax *= speedScale;
         scale = GMax(0.5f, scale);
         __as__6VECTORG9VU_VECTOR(&record.params.vecScale, VU_FLOAT(scale) * VU_VECTOR(record.params.vecScale));
     }

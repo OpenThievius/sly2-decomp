@@ -8,8 +8,9 @@
 
 struct TN;
 
-/* a place on a spire: the triangle and the weights of the point in it (PredictSurfaceLanding, GMeasureJumpSpire, JtbsChooseJtLanding) */
-struct SPIREPOINT { f32 u, v; s32 itri; };
+/* a place on a spire: the triangle and the weights of the point in it (PredictSurfaceLanding, GMeasureJumpSpire, JtbsChooseJtLanding);
+   Spire_FindClosestPoint fills it: u and v weigh the triangle's first two vertices */
+struct SPIREPOINT { s32 itri; f32 u, v; };
 
 struct SPIRE {
     u8 unknown_0x0[0xE0];

@@ -1,15 +1,13 @@
 #include "types.h"
-struct Packed8 { char bytes[8]; };
-struct Axle { int wheel; int pad[2]; Packed8 offset; };
-struct Vehicle { u8 unknown_0x0[0x4A4]; unsigned int axleCount; Axle axles[4]; };
+#include "vehicle.h"
 extern "C" {
-void AddVehicleAxle(Vehicle *vehicle, int arg1, Packed8 *arg2) {
-    unsigned int count = vehicle->axleCount;
+void AddVehicleAxle(VEHICLE *vehicle, int arg1, BYTES8 *arg2) {
+    unsigned int count = vehicle->caxle;
     if (count < 4) {
-        vehicle->axleCount = count + 1;
-        Axle *axle = &vehicle->axles[count];
-        axle->wheel = arg1;
-        axle->offset = *arg2;
+        vehicle->caxle = count + 1;
+        VEHICLEAXLE *axle = &vehicle->aaxle[count];
+        axle->oid = arg1;
+        axle->field_0xC = *arg2;
     }
 }
 }

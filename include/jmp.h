@@ -36,11 +36,18 @@ struct JMP {
     /* 0x2C */ s32 pending;
     /* 0x30 */ s32 fStarted;
     /* 0x34 */ f32 gain;      /* bevy_player_p18_gadget_glide_force: the scale of the air force when kind is not 12 */
-    u8 unknown_0x38[0x40 - 0x38];
+    /* 0x38 */ f32 field_0x38; /* SetJmpState sets it with gain, by the kind of jump */
+    /* 0x3C */ f32 field_0x3C; /* SetJmpState: the height the jump starts at */
     /* 0x40 */ s32 field_0x40;
-    u8 unknown_0x44[0xA0 - 0x44];
+    /* 0x44 */ f32 field_0x44; /* SetJmpState sets the three to the clock's time */
+    /* 0x48 */ f32 field_0x48;
+    /* 0x4C */ f32 field_0x4C;
+    u8 unknown_0x50[0xA0 - 0x50];
     /* 0xA0 */ QW velWish;    /* bevy_player_p18_gadget_glide_force: turned into the frame the jump moves along */
-    u8 unknown_0xB0[0xC8 - 0xB0];
+    /* 0xB0 */ f32 field_0xB0; /* SetJmpState, kind 8: the launch velocity's heading, 1 and its height */
+    /* 0xB4 */ f32 field_0xB4;
+    /* 0xB8 */ f32 field_0xB8;
+    u8 unknown_0xBC[0xC8 - 0xBC];
     /* 0xC8 */ struct GEOM *pgeomEdge; /* the shape whose edge the jump holds: UpdateJmpActive hands it to FCheckJtEdgeGrab */
     u8 unknown_0xCC[4];
     /* 0xD0 */ QW posEdge;
@@ -58,7 +65,11 @@ struct JMP {
     /* 0x134 */ void *apasegB[5]; /* StartJmpDirectionAseg; UpdateJmpBodyState applies entry 0 on its own */
     u8 unknown_0x148[0x164 - 0x148];
     /* 0x164 */ f32 field_0x164; /* InitJmp sets 1.0 */
-    u8 unknown_0x168[0x1C0 - 0x168];
+    /* 0x168 */ f32 field_0x168; /* SetJmpState, kind 9: the character's field_0x260 before it changes the gravity ratio */
+    /* 0x16C */ s32 field_0x16C;
+    u8 unknown_0x170[4];
+    /* 0x174 */ s32 field_0x174; /* SetJmpState, kind 9, sets 1 */
+    u8 unknown_0x178[0x1C0 - 0x178];
     /* 0x1C0 */ f32 dxGlide;  /* bevy_player_p18_gadget_glide_force, state 20: the local x speed to smooth toward */
     /* 0x1C4 */ f32 dzGlide;  /* the same for z */
     u8 unknown_0x1C8[0x1D0 - 0x1C8];

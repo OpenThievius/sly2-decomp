@@ -2,13 +2,12 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct B16 { char b[16]; };
-extern "C" const B16 RO_002A3DA0;
+extern "C" const ARGTYPES<4> RO_002A3DA0;
 extern "C" void AddSeqRecordExplode(BASIC *, int, int, int, float);
 
 CRef RefCallExplode(BASIC *object, int count, CRef *args)
 {
-    B16 aotyp;
+    ARGTYPES<4> aotyp;
     int v0;
     int v1;
     int v2;

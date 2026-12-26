@@ -799,7 +799,7 @@ struct SEQNODE : BASIC {
 
 extern "C" {
 void Seqnode_AddRef(SEQNODE *node) {
-    node->cref = node->cref + 1;
+    node->cref += 1;
 }
 }
 
@@ -2808,7 +2808,7 @@ void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy)
                     gSpeed = gMin;
                 else if (gMax < gSpeed)
                     gSpeed = gMax;
-                pvjoy->uStick = pvjoy->uStick * gSpeed;
+                pvjoy->uStick *= gSpeed;
             }
         }
         if (pso->field_0x4CC == -1)

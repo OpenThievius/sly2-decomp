@@ -1,38 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "bitreader.h"
 extern "C" {
-struct BitReader {
-    u64 bits;
-    u64 position;
-    s32 unknown10;
-    u8 *cursor;
-    s32 count;
-    u8 *start;
-    u8 *end;
-};
-struct PackHeader {
-    u32 scrExtension;
-    u32 scrLow;
-    u32 scrHigh;
-    s32 hasSystemHeader;
-};
 int func_0024CD70(BitReader *reader, PackHeader *header);
 
 static inline void SkipBits(BitReader *reader, int count) {
-    reader->bits <<= count;
-    reader->count -= count;
-    while (reader->count < 57) {
-        reader->bits |= (u64)*reader->cursor++ << (56 - reader->count);
-        if (reader->cursor >= reader->end) {
-            reader->cursor = reader->start;
+    reader->buffer <<= count;
+    reader->bitCount -= count;
+    while (reader->bitCount < 57) {
+        reader->buffer |= (u64)*reader->next++ << (56 - reader->bitCount);
+        if (reader->next >= reader->ringEnd) {
+            reader->next = reader->ringStart;
         }
-        reader->count += 8;
+        reader->bitCount += 8;
     }
     reader->position += count;
 }
 
 static inline u32 GetBits(BitReader *reader, int count) {
-    u32 value = (u32)(reader->bits >> (64 - count));
+    u32 value = (u32)(reader->buffer >> (64 - count));
     SkipBits(reader, count);
     return value;
 }
@@ -53,7 +39,7 @@ int func_0024CF40(BitReader *reader, PackHeader *header) {
     for (u32 index = 0; index < stuffing; index++) {
         SkipBits(reader, 8);
     }
-    if ((s32)(reader->bits >> 32) == 0x1BB) {
+    if ((s32)(reader->buffer >> 32) == 0x1BB) {
         header->hasSystemHeader = 1;
         func_0024CD70(reader, header);
     } else {

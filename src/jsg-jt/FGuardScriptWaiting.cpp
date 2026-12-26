@@ -2,14 +2,13 @@
 #include "clock.h"
 #include "goal.h"
 #include "stepguard.h"
-struct CMD { int op; u8 unknown_0x4[4]; float duration; };
-struct BEH : GOAL { u8 unknown_0x30[8]; CMD *pcmd; float tStart; int fWaiting; u8 unknown_0x44[4]; float yaw; };
+#include "guardscriptbeh.h"
 extern "C" {
-int func_0017EE78(void *, CMD *);
-int func_0017CE30(void *, CMD *);
-int func_0017D188(void *, CMD *);
-int GoalGoto_FArrived(void *, CMD *);
-int FGoalAnimDone(void *, CMD *);
+int func_0017EE78(void *, PCMD *);
+int func_0017CE30(void *, PCMD *);
+int func_0017D188(void *, PCMD *);
+int GoalGoto_FArrived(void *, PCMD *);
+int FGoalAnimDone(void *, PCMD *);
 void func_00209818(void *, float);
 void Goal_Pop(void *);
 }
@@ -17,13 +16,13 @@ void Goal_Pop(void *);
 // case passes that copy as the second argument without reloading it. That copy is what gcse inserts when each case reads
 // pbeh->pcmd again into its own pseudo: a scoped local per case (bound to the value the case passes on) reproduces it, while one
 // local before the switch is loaded straight into $a1 (score 9) and passing pbeh->pcmd directly reloads it per call (score 27).
-extern "C" int FGuardScriptWaiting(BEH *pbeh)
+extern "C" int FGuardScriptWaiting(GUARDSCRIPTBEH *pbeh)
 {
     if (pbeh->fWaiting == 0)
         return 0;
-    switch (pbeh->pcmd->op) {
+    switch (pbeh->pcmd->type) {
     case 6: {
-        CMD *pcmd = pbeh->pcmd;
+        PCMD *pcmd = pbeh->pcmd;
         switch (((STEPGUARD *)pbeh->pstep)->modePath) {
         case -1:
             if (func_0017EE78(pbeh->pgoalChild, pcmd))
@@ -41,20 +40,20 @@ extern "C" int FGuardScriptWaiting(BEH *pbeh)
         break;
     }
     case 7: {
-        CMD *pcmd = pbeh->pcmd;
+        PCMD *pcmd = pbeh->pcmd;
         if (GoalGoto_FArrived(pbeh->pgoalChild, pcmd)) {
             pbeh->fWaiting = 0;
-            func_00209818(&((STEPGUARD *)pbeh->pstep)->heading, pbeh->yaw);
+            func_00209818(&((STEPGUARD *)pbeh->pstep)->heading, pbeh->radGoto);
         }
         break;
     }
     case 5:
-        if (pbeh->pcmd->duration < g_2dded0.t - pbeh->tStart)
+        if (((PCMDPAUSE *)pbeh->pcmd)->dtPause < g_2dded0.t - pbeh->tPause)
             pbeh->fWaiting = 0;
         break;
     case 13:
     case 14: {
-        CMD *pcmd = pbeh->pcmd;
+        PCMD *pcmd = pbeh->pcmd;
         if (FGoalAnimDone(pbeh->pgoalChild, pcmd))
             pbeh->fWaiting = 0;
         break;

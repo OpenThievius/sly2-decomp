@@ -1,27 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-#include "types.h"
 
-/* One entry of the list of pending timer 2 alarms. */
-typedef struct AlarmNode {
-    struct AlarmNode *next;
-    s32 field04;
-    u32 id;
-    u32 flags;
-    s64 interval;
-    s64 base;
-    s64 time;
-} AlarmNode;
 
-typedef struct AlarmState {
-    volatile s64 ticks; // volatile-ok: advanced by the alarm interrupt handler func_00239F28 and read by the alarm routines
-    s32 field08;
-    s32 generation;
-    volatile s32 count; // volatile-ok: alarm count changed by the alarm interrupt handler func_00239F28
-    AlarmNode *freeList;
-    AlarmNode *head;
-    volatile s32 current; // volatile-ok: set and cleared by the alarm interrupt handler func_00239F28
-} AlarmState;
-
+#include "alarm.h"
 extern AlarmState D_002C5A30;
 
 void func_00239AC0(u32 mode);
@@ -30,7 +10,7 @@ void func_00239AD0(u32 compare);
 /* Programs timer 2's compare register for the earliest pending alarm. */
 void func_00239CD8(u64 now)
 {
-    AlarmNode *node;
+    AlarmSlot *node;
     u32 mode;
     u32 shift;
     u64 bound;

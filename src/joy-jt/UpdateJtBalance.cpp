@@ -7,17 +7,13 @@
 #include "xf.h"
 #include "act.h"
 #include "crv.h"
+#include "pzo_hide.h"
 #include "clq.h"
 #include "clock.h"
 #include "goals.h"
 
 struct SMPA;
 
-/* a rail: a curve with the word at 0x1BC (set: the player leans into its turns) */
-struct RAIL : CRV {
-    u8 unknown_0x180[0x3C];
-    /* 0x1BC */ s32 fLean;
-};
 /* the object a surface stands for: its word at 0x4C */
 struct SURFACEBASE {
     u8 unknown_0x0[0x4C];
@@ -139,7 +135,7 @@ extern "C" void UpdateJtBalance(SLY *self)
                 CRV *pcrv = (CRV *)self->field_0x4D4;
                 EvaluateCrvFromU(pcrv, self->uAttach, &pos.q, &tangent.q);
                 plo = pcrv;
-                if (((RAIL *)pcrv)->fLean) {
+                if (((ATTACHCRV *)pcrv)->field_0x1BC) {
                     VECTORQW velNow;
                     VECTORQW velAhead;
                     tangent.q = Normalize(tangent.q);

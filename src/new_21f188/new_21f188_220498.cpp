@@ -35,36 +35,20 @@ int func_00220498(CARRYTHROW *pcarry, JT *pjtTarget, int value) {
 }
 }
 
-/* a move from one position to a target at a set speed (names ours, from this function alone) */
-struct MOVER_220508 {
-    u8 unknown_0x0[0x4];
-    /* 0x004 */ s32 state;
-    u8 unknown_0x8[0x20];
-    /* 0x028 */ f32 speed;
-    u8 unknown_0x2C[0xB4];
-    /* 0x0E0 */ QW posTarget;
-    u8 unknown_0xF0[0x10];
-    /* 0x100 */ QW posFrom;
-    /* 0x110 */ QW posTo;
-    /* 0x120 */ f32 tStart;
-    /* 0x124 */ f32 dtMove;
-    /* 0x128 */ s32 fMoving;
-};
-
 extern "C" QW PosLoWorld(void *);
 
-extern "C" void func_00220508(MOVER_220508 *pmover, void *plo)
+extern "C" void func_00220508(CARRYTHROW *pcarry, void *plo)
 {
-    if (pmover->state < 7) {
-        if (pmover->state >= 4) {
+    if (pcarry->state < 7) {
+        if (pcarry->state >= 4) {
             QW pos = PosLoWorld(plo);
-            QW delta = VectorSub(pmover->posTarget, pos);
-            pmover->posTo = pos;
-            pmover->posFrom = pmover->posTarget;
+            QW delta = VectorSub(pcarry->cameraAnchor.q, pos);
+            pcarry->posAimEnd = pos;
+            pcarry->posAimStart = pcarry->cameraAnchor.q;
             float length = LaneX(SqrtX(DotProduct(delta, delta)));
-            pmover->tStart = g_2dded0.t;
-            pmover->fMoving = 1;
-            pmover->dtMove = length / pmover->speed;
+            pcarry->tAimStart = g_2dded0.t;
+            pcarry->fAimMoving = 1;
+            pcarry->dtAim = length / pcarry->field_0x28;
         }
     }
 }
@@ -107,44 +91,6 @@ tail:
     if (ploDisplay)
         ploDisplay->Remove();
 }
-
-/* CARRYTHROW with the fields carrythrow.h leaves unknown (the blends' weights: EnsureAsegBlendDynamic, 3 a segment) */
-struct CARRYTHROWSTATE {
-    /* 0x00 */ JT *pjtOwner;
-    /* 0x04 */ s32 state;
-    /* 0x08 */ f32 tState;          /* the clock when the state was entered */
-    /* 0x0C */ LO *ploSource;       /* the object the carried one is compared with: same root, put away */
-    /* 0x10 */ SO *pso;
-    /* 0x14 */ f32 field_0x14;
-    /* 0x18 */ f32 field_0x18;
-    /* 0x1C */ f32 field_0x1C;
-    /* 0x20 */ f32 field_0x20;
-    /* 0x24 */ f32 field_0x24;
-    /* 0x28 */ f32 field_0x28;
-    u8 unknown_0x2C[0x4];
-    /* 0x30 */ CARRYVECTOR omega;
-    /* 0x40 */ f32 agHold[6];       /* the hold blend's weights */
-    /* 0x58 */ void *pasegblHold;
-    /* 0x5C */ void *pasegTurnRight; /* state 1 */
-    /* 0x60 */ void *pasegTurnLeft; /* state 2 */
-    /* 0x64 */ void *pasegPickUp;   /* state 3 */
-    /* 0x68 */ f32 agAim[12];
-    /* 0x98 */ void *pasegblAim;
-    /* 0x9C */ void *pasegAimTurnRight; /* state 5 */
-    /* 0xA0 */ void *pasegAimTurnLeft; /* state 6 */
-    /* 0xA4 */ f32 agThrow[6];
-    /* 0xBC */ void *pasegblThrow;
-    /* 0xC0 */ CARRYVECTOR vecAim;
-    /* 0xD0 */ CARRYVECTOR vecLaunch;
-    /* 0xE0 */ CARRYVECTOR cameraAnchor;
-    /* 0xF0 */ QW velocity;
-    u8 unknown_0x100[0x28];
-    /* 0x128 */ s32 fActive;        /* the aim point moves by itself */
-    /* 0x12C */ GADGETOBJ *pdisplay;
-    /* 0x130 */ f32 tArc;           /* the time the shown arc ends */
-};
-
-SLY2_OFFSET_CHECK(CARRYTHROWSTATE, tArc, 0x130);
 
 extern "C" void Carry_Attach(void *, void *);
 
@@ -202,9 +148,14 @@ static inline QW RemoveComponent(QW vector, QW normal)
     return VectorSub(vector, VectorScaleX(normal, DotProduct(vector, normal)));
 }
 
+/* CARRYTHROW with the word that follows the fields carrythrow.h declares */
+struct CARRYTHROWARC : CARRYTHROW {
+    /* 0x130 */ f32 tArc; /* the time the shown arc ends */
+};
+
 /* Enters a state of the carry part: leaves the old one, turns the player, then starts the state's animation; -1 lets the object go
    (Bentley is launched with a velocity of his own) */
-extern "C" void CarryThrow_SetState(CARRYTHROWSTATE *pcarry, int state)
+extern "C" void CarryThrow_SetState(CARRYTHROWARC *pcarry, int state)
 {
     if (state == pcarry->state)
         return;
@@ -266,8 +217,8 @@ extern "C" void CarryThrow_SetState(CARRYTHROWSTATE *pcarry, int state)
             }
         }
         Carry_Detach(pcarry->pjtOwner->PvAttachCarry());
-        if (pcarry->pdisplay)
-            pcarry->pdisplay->Remove();
+        if (pcarry->ploDisplay)
+            pcarry->ploDisplay->Remove();
         pcarry->pso = 0;
         return;
     }
@@ -293,10 +244,10 @@ extern "C" void CarryThrow_SetState(CARRYTHROWSTATE *pcarry, int state)
         pcarry->pjtOwner->SetPlayable(1);
         break;
     case 4:
-        if (pcarry->pdisplay) {
-            *(s32 *)&pcarry->pdisplay->field_0x154 = 1;
-            *(s32 *)((char *)pcarry->pdisplay + 0x160) = 0;
-            pcarry->pdisplay->Add();
+        if (pcarry->ploDisplay) {
+            *(s32 *)&((GADGETOBJ *)pcarry->ploDisplay)->field_0x154 = 1;
+            *(s32 *)((char *)pcarry->ploDisplay + 0x160) = 0;
+            pcarry->ploDisplay->Add();
         }
         if (statePrev == 5 || statePrev == 6) {
         } else {
@@ -306,7 +257,7 @@ extern "C" void CarryThrow_SetState(CARRYTHROWSTATE *pcarry, int state)
         }
         paseg = pcarry->pasegblAim;
         grfapl = 9;
-        pcarry->fActive = 0;
+        pcarry->fAimMoving = 0;
         break;
     case 5:
         paseg = pcarry->pasegAimTurnRight;

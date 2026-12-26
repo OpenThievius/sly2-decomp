@@ -6,21 +6,10 @@
 #include "asega.h"
 #include "xf.h"
 #include "lsg.h"
+#include "xmg.h"
 
 struct ALO;
 struct ACTADJ;
-
-/* a foot's contact, one per leg (SLY 0x1520 and 0x1620; MatchJtXmgRail and FMatchJtXmg read it): where the heel is while the ball touches the ground */
-struct XMG {
-    /* 0x00 */ ASEG *paseg;   /* the animation it was built for */
-    /* 0x04 */ s32 fRail;     /* 1 when the edge through posA meets the sphere at posB */
-    /* 0x08 */ f32 radius;
-    u8 unknown_0xC[0x4];
-    /* 0x10 */ QW posA;
-    /* 0x20 */ QW posB;
-    /* 0x30 */ QW posClip[2]; /* the two ends of the clipped edge */
-    /* 0x50 */ QW posBottom;  /* posB less the radius along z */
-};
 
 /* what the heel's XF (kind 6) holds at 0xA8: one reader, not in xf.h */
 struct XFLINK {

@@ -8,7 +8,6 @@ struct SW;
 struct SO;
 struct GEOM;
 extern SW B_003DD490;
-struct CSTACKFRAME { u8 unknown_0x0[0x10]; };
 extern "C" {
 extern QW g_2a2dc0;
 int FFilterHitTestDefault(void *, void *);

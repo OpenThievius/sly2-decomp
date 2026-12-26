@@ -9,6 +9,7 @@
 #include "stepguard.h"
 #endif
 #include "goals.h"
+#include "lm.h"
 
 struct POSTPAIR {
     /* 0x00 */ s32 oidA;            /* AddGuardPost stores it, PostLoadGuardPosts looks it up into ploA (two readers agree) */
@@ -46,9 +47,20 @@ GOAL_CLASS(GOALPOSTWATCH, GOAL, GOALPOSTWATCH_FIELDS)
 
 /* what PsenseFindNotice returns: SetState (state 3) draws the next delay between low and high */
 struct NOTICE {
-    u8 unknown_0x0[0x60];
+    u8 unknown_0x0[0x18];
+    /* 0x18 */ u8 field_0x18[0x38];  /* PsenseFindNotice passes its address in the message it sends the guard */
+    /* PsenseFindNotice notices a target whose distance, height and angle from the guard are within these */
+    /* 0x50 */ struct LM lmDistance;
+    /* 0x58 */ struct LM lmVertical;
     /* 0x60 */ f32 low;
     /* 0x64 */ f32 high;
+    /* 0x68 */ f32 radMax;
+    /* 0x6C */ f32 sHitMin;          /* the nearest something may block the line of sight, when fCheckLine is set */
+    /* 0x70 */ s32 fCheckLine;
+    u8 unknown_0x74[0x4];
+    /* 0x78 */ s32 fAlert;
+    u8 unknown_0x7C[0x2C];
+    /* 0xA8 */ s32 fEnabled;
 };
 
 #ifdef __cplusplus

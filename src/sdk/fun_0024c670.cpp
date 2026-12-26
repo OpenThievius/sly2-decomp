@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "interrupts.h"
-typedef unsigned int u32;
+#include "mpeg.h"
 
 #define IPU_CMD ((volatile u32 *)0x10002000)
 #define IPU_CTRL ((volatile u32 *)0x10002010)
@@ -23,46 +23,29 @@ struct TransferState {
     int field8[2];
 };
 
-struct Picture {
-    u32 address;
-    int field4[2];
-    int macroblockWidth;
-    int macroblockHeight;
-};
-
-struct Decoder {
-    char field0[0xEC];
-    u32 outputAddress;
-    char fieldF0[0x828 - 0xF0];
-    int busy;
-    u32 lastCommand;
-    char field830[0x868 - 0x830];
-    int semaphore;
-};
-
 extern "C" {
-int func_0024B670(int semaphore, DecoderMessage *message); /* returns a status nobody here reads (src/sdk/fun_0024b670.c) */
+int func_0024B670(MPEGHANDLE *handle, DecoderMessage *message); /* returns a status nobody here reads (src/sdk/fun_0024b670.c) */
 void FlushCache(int mode);
 int AddDmacHandler_2(int channel, int (*handler)(int), int next, void *argument);
 int func_0024CC90(int channel);
 int func_00235248(int channel);
 int func_002351E0(int channel);
 void RemoveDmacHandler(int channel, int handlerId);
-void func_0024C4B0(Decoder *decoder, u32 outputAddress, int macroblockCount);
+void func_0024C4B0(MPEGDEC *decoder, u32 outputAddress, int macroblockCount);
 }
 
-static inline void IssueCommand(Decoder *decoder, u32 command)
+static inline void IssueCommand(MPEGDEC *decoder, u32 command)
 {
     *IPU_CMD = command;
-    decoder->lastCommand = command & 0xF0000000;
+    decoder->commandState = command & 0xF0000000;
     u32 opcode = command & 0xF0000000;
     if (opcode == 0x20000000 || opcode == 0x30000000 || opcode == 0x40000000)
-        decoder->busy = 0;
+        decoder->commandPending = 0;
     else
-        decoder->busy = 1;
+        decoder->commandPending = 1;
 }
 
-static inline void DecodeSmall(Decoder *decoder, u32 outputAddress, int macroblockCount)
+static inline void DecodeSmall(MPEGDEC *decoder, u32 outputAddress, int macroblockCount)
 {
     DecoderMessage message;
     int quadwordCount = macroblockCount << 6;
@@ -76,20 +59,20 @@ static inline void DecodeSmall(Decoder *decoder, u32 outputAddress, int macroblo
         func_002394A0();
     IssueCommand(decoder, macroblockCount | 0x70000000);
     message.command = 4;
-    func_0024B670(decoder->semaphore, &message);
+    func_0024B670(decoder->handle, &message);
     while ((*DMA3_CHCR >> 8) & 1)
         ;
     while ((int)*IPU_CTRL < 0)
         ;
 }
 
-extern "C" void func_0024C670(Decoder *decoder, Picture *picture)
+extern "C" void func_0024C670(MPEGDEC *decoder, MPEGPICTURE *picture)
 {
     DecoderMessage message;
     TransferState transfer;
     int macroblockCount = picture->macroblockWidth * picture->macroblockHeight;
     message.command = 2;
-    func_0024B670(decoder->semaphore, &message);
+    func_0024B670(decoder->handle, &message);
     if (*IPU_CTRL & 0x4000)
         *(u32 *)0x10002010 = 0x40000000;
     while ((int)*IPU_CTRL < 0)
@@ -113,9 +96,9 @@ extern "C" void func_0024C670(Decoder *decoder, Picture *picture)
         transfer.address = (transfer.address + 0xFFFF0) & 0x0FFFFFFF;
         transfer.quadwordCount -= 0xFFFF;
         if (macroblockCount < 0x400)
-            DecodeSmall(decoder, decoder->outputAddress, macroblockCount);
+            DecodeSmall(decoder, decoder->imageBuffer, macroblockCount);
         else
-            func_0024C4B0(decoder, decoder->outputAddress, macroblockCount);
+            func_0024C4B0(decoder, decoder->imageBuffer, macroblockCount);
         func_002351E0(4);
         RemoveDmacHandler(4, handlerId);
     } else {
@@ -127,10 +110,10 @@ extern "C" void func_0024C670(Decoder *decoder, Picture *picture)
             func_002394A0();
         transfer.quadwordCount = 0;
         if (macroblockCount < 0x400)
-            DecodeSmall(decoder, decoder->outputAddress, macroblockCount);
+            DecodeSmall(decoder, decoder->imageBuffer, macroblockCount);
         else
-            func_0024C4B0(decoder, decoder->outputAddress, macroblockCount);
+            func_0024C4B0(decoder, decoder->imageBuffer, macroblockCount);
     }
     message.command = 3;
-    func_0024B670(decoder->semaphore, &message);
+    func_0024B670(decoder->handle, &message);
 }

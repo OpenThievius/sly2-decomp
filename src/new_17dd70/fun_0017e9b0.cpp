@@ -3,12 +3,6 @@
 #include "vu0inline.h"
 #include "stepguard.h"
 #include "goals.h"
-/* the part of STEP this reads at 0x240 (a quadword: TranslateToPos is given the point minus it; JT and func_00155D90 read it the same
-   way, and step.h declares floats around it: a local view until they agree) */
-struct STEPOFFSETVIEW {
-    u8 unknown_0x0[0x240];
-    QW posOffset;
-};
 extern "C" {
 void Goal_Pop(GOAL **);
 QW PosLoWorld(STEP *);
@@ -33,7 +27,7 @@ extern "C" void func_0017E9B0(GOALSNAPTOPOINT *pgoal)
         pmove->Activate();
     } else {
         ClearGuardPathMode((STEPGUARD *)pgoal->pstep);
-        pos = VectorSub(pos, ((STEPOFFSETVIEW *)pgoal->pstep)->posOffset);
+        pos = VectorSub(pos, pgoal->pstep->posLocal);
         pgoal->pstep->TranslateToPos(pos);
         pgoal->pstep->Slot35(g_2a2dd0);
         pgoal->pstep->Slot36(g_2a2dd0);

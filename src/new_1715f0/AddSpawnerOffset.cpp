@@ -1,14 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "guardspawner.h"
 
-struct Spawner
-{
-    u8 unknown_0x0[0x98];
-    int offsetCount;
-    QW *offsets;
-};
-
-void AddSpawnerOffset(Spawner *spawner, QW offset)
+void AddSpawnerOffset(GUARDSPAWNER *spawner, QW offset)
 {
     int index = spawner->offsetCount;
     if (index < 0x10) {

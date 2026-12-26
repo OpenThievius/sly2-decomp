@@ -4,6 +4,8 @@
 // The camera manager's methods: every function here that takes the camera manager uses cm.h's CM.
 #include "splicesizes.h"
 #include "bspzone.h"
+#include "bsp.h"
+#include "sbi.h"
 #include "clock.h"
 #include "cm.h"
 #include "screen.h"
@@ -23,6 +25,8 @@
 #include "clq.h"
 #include "vu.h"
 #include "stackframe.h"
+#include "vectorquad.h"
+#include "cstackframe.h"
 
 extern "C" {
 void func_0014D470(void *pv) {
@@ -515,7 +519,7 @@ void SetCmPolicy(CM *pcm, CPP cpp, CPLCY *pcplcy, SO *psoFocus, void *pv)
     pcm->acpr[icpr].pcplcy = pcplcy;
     pcm->acpr[icpr].psoFocus = psoFocus;
     pcm->acpr[icpr].pv = pv;
-    pcm->ccpr = pcm->ccpr + 1;
+    pcm->ccpr += 1;
     pcplcy->Set(pv);
     if (icpr == 0) {
         if (pcm->ccpr > 1)
@@ -712,7 +716,7 @@ extern "C" QW FindCmClosestClearPos(int cpso, SOBSP **apso, QW pos, float sRadiu
 
             if (FFindCmClearInterval(2.0f * du, cpso, apso, pos, posTo, &uFrom, &uTo)) {
                 if (uFrom > 0.0f) {
-                    uFrom = uFrom + du;
+                    uFrom += du;
                 }
                 if (uFrom < uBest) {
                     uBest = uFrom;
@@ -725,12 +729,6 @@ extern "C" QW FindCmClosestClearPos(int cpso, SOBSP **apso, QW pos, float sRadiu
     return posBest;
 }
 
-/* one contact of a sphere with a shape's BSP tree */
-struct SBI { QW pos; QW normal; int xpk; int cookie; };
-
-/* a node of a shape's BSP tree (GEOM::bsp) */
-struct BSP { BSP *pbspNeg; BSP *pbspPos; void *psurf; };
-
 typedef float (*PFNSQUISH)(void *, QW, QW, SBI *);
 
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
@@ -742,12 +740,6 @@ extern "C" QW ClampVectorLength(QW, float);
 extern "C" void SolveInequalities(int, const float *, const float *, float *, float);
 
 extern float D_FLT_002BD8D4;
-
-struct CStackFrame {
-    char unknown_0x0[0x10];
-    CStackFrame() { CStackFrame_Construct(this); }
-    ~CStackFrame() { CStackFrame_Destructor(this, 2); }
-};
 
 static inline void *PvAllocStack(int cb)
 {
@@ -812,10 +804,9 @@ struct BSPHOLDER {
     /* 0x70 */ s32 cnode;
 };
 
-extern "C" int func_0014F030(void* p1, BSPHOLDER* p2)
+extern "C" int func_0014F030(void* unused, BSPHOLDER* holder)
 {
-    int v0 = p2->cnode;
-    return v0 > 0;
+    return holder->cnode > 0;
 }
 
 struct SMP;
@@ -854,13 +845,6 @@ extern "C" float SvSquishCmEyeConstraint_14F110(void *, void *, QW, QW *);
 
 extern "C" QW SquishCmEye_14F110(CM *, int, SO **, float (*)(void *, void *, QW, QW *), float, float, QW, QW);
 
-/* the stack frame mark of the stack allocator: an out-of-line constructor (0x1AE478) and destructor (0x1AE4A0) */
-class CStackFrame_14F110 {
-public:
-    CStackFrame_14F110();
-    ~CStackFrame_14F110();
-};
-
 /* the velocity that covers `move` in one camera step */
 static inline QW VelocityFromMove(QW move, const CLOCK &clock)
 {
@@ -879,7 +863,7 @@ extern "C" QW ClipCmEye(CM *pcm, QW pos, QW posNext)
     QW velocity = VelocityFromMove(VectorSub(posNext, pos), g_2dded0);
     QW posMin = VectorAdd(pos, D_002BD8F0);
     QW posMax = VectorAdd(pos, D_002BD900);
-    CStackFrame_14F110 frame;
+    CStackFrame frame;
     int cpso;
     SO **apso;
     bevy_camera_follow_push_out(&B_003DD490, posMin, posMax, (void *)func_0014F030_14F110, 0, &cpso, &apso);
@@ -890,23 +874,21 @@ extern "C" QW ClipCmEye(CM *pcm, QW pos, QW posNext)
 
 INCLUDE_ASM(0X14F268);
 
-union VIEW_14F308 { QW q; f32 f[4]; };
-
 // The view-space point: x forward depth, y horizontal, z vertical, divided by the depth when it is in front of the camera.
 extern "C" QW ConvertCmWorldToScreen(CM *camera, QW position)
 {
-    VIEW_14F308 view;
+    VECTORQUAD view;
     MATRIX4 inverse = InvertMatrix4Affine(&camera->mat);
     view.q = TransformPoint(position, inverse.row[0], inverse.row[1], inverse.row[2], inverse.row[3]);
-    float depth = view.f[0];
-    float horizontal = -view.f[1] / camera->xScreenRange;
-    float vertical = view.f[2] / camera->yScreenRange;
-    view.f[2] = depth;
-    view.f[1] = vertical;
-    view.f[0] = horizontal;
+    float depth = view.v.x;
+    float horizontal = -view.v.y / camera->xScreenRange;
+    float vertical = view.v.z / camera->yScreenRange;
+    view.v.z = depth;
+    view.v.y = vertical;
+    view.v.x = horizontal;
     if (depth > 0.0001f) {
-        view.f[0] = horizontal / depth;
-        view.f[1] = vertical / depth;
+        view.v.x = horizontal / depth;
+        view.v.y = vertical / depth;
     }
     return view.q;
 }
@@ -950,13 +932,11 @@ extern "C" QW bevy_camera_cm_14f478(CM *pcm)
     return VectorHolderFromFloats3(LaneX(euler) * 57.295776f, LaneYInGeneralRegister(euler) * 57.295776f, LaneZInGeneralRegister(euler) * 57.295776f).m_q;
 }
 
-struct M3 { QW row[3]; };
-
-extern "C" void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3_14F4E0(M3 *, QW);
+extern "C" void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3_14F4E0(MATRIX3Q *, QW);
 
 extern "C" void func_0014F4E0(CM *pcm, QW vecDegrees)
 {
-    struct LOCALS { MATRIX4 matrix; QW euler; M3 rotate; } l;
+    struct LOCALS { MATRIX4 matrix; QW euler; MATRIX3Q rotate; } l;
     float x = LaneX(vecDegrees) * 0.017453294f;
     float y = LaneYInGeneralRegister(vecDegrees) * 0.017453294f;
     float z = LaneZInGeneralRegister(vecDegrees) * 0.017453294f;
@@ -1060,8 +1040,6 @@ void JoltCm(CM *pcm, int nJolt)
     pcm->nJolt = nJolt;
 }
 
-union VU_SCALE { QW q; VECTOR v; };
-
 extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
 
 extern "C" void CombineEyeLookAtProj(const MATRIX4 *eye, const MATRIX4 *proj, MATRIX4 *out);
@@ -1077,7 +1055,7 @@ extern "C" void bevy_camera_cm_14f768(CM *cm, int eye, const MATRIX4 *proj, MATR
         stereo = -cm->sStereo;
         break;
     }
-    VU_SCALE position;
+    VECTORQUAD position;
     position.q = ScaleAddX(cm->mat.row[3], cm->mat.row[1], VectorHolderFromFloat(stereo).m_q);
     const MATRIX4 *rotation = &cm->mat;
     __as__6VECTORG9VU_VECTOR(&view->row[3], position.q);
@@ -1149,45 +1127,26 @@ CM *CM_Construct(CM *);
 
 void CM_Destruct(CM *, s32);
 
-void cm__static_initialization_and_destruction_0(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if (arg1 == 0xFFFF) {
-        if (arg0 != 0) {
+void cm__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
+    if (priority == 0xFFFF) {
+        if (initialize != 0) {
             CM_Construct(&B_002DDF40);
-            temp_v0 = B_002DD2E0 + 1;
-            B_002DD2E0 = temp_v0;
-            if (temp_v0 == 1) {
+            if (++B_002DD2E0 == 1) {
                 CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
             }
-            temp_v0_2 = B_002DD2E4 + 1;
-            B_002DD2E4 = temp_v0_2;
-            if (temp_v0_2 == 1) {
+            if (++B_002DD2E4 == 1) {
                 CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
             }
-            temp_v0_3 = B_002DD2E8 + 1;
-            B_002DD2E8 = temp_v0_3;
-            if (temp_v0_3 == 1) {
+            if (++B_002DD2E8 == 1) {
                 CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
             }
-            temp_v0_4 = B_002DD2EC + 1;
-            B_002DD2EC = temp_v0_4;
-            if (temp_v0_4 == 1) {
+            if (++B_002DD2EC == 1) {
                 CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
             }
-            temp_v0_5 = B_002DD2F0 + 1;
-            B_002DD2F0 = temp_v0_5;
-            if (temp_v0_5 == 1) {
+            if (++B_002DD2F0 == 1) {
                 CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
             }
-            temp_v0_6 = B_002DD2F4 + 1;
-            B_002DD2F4 = temp_v0_6;
-            if (temp_v0_6 == 1) {
+            if (++B_002DD2F4 == 1) {
                 CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
             }
         } else {

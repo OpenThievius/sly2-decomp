@@ -1,41 +1,9 @@
 #include "types.h"
 #include "ps2inline.h"
+#include "sema.h"
+#include "sifremote.h"
 
-struct SemaParam {
-    int attribute;
-    int initialCount;
-    int maxCount;
-    int field0C;
-    int field10;
-    const char *name;
-};
-
-struct SifRpcPacket {
-    u8 unknown_0x0[0x14];
-    struct SifRpcPacket *self;
-    int field18;
-    struct SifRpcClient *client;
-    int rpcNumber;
-    int sendSize;
-    int receiveBuffer;
-    int receiveSize;
-    int waitFlag;
-    int field34;
-};
-
-struct SifRpcClient {
-    struct SifRpcPacket *packet;
-    int field4;
-    int semaphore;
-    u8 unknown_0xC[0x8];
-    int field14;
-    u32 globalPointer;
-    void (*endFunction)(void *);
-    void *endData;
-    int field24;
-};
-
-extern int CreateSema(struct SemaParam *);
+extern int CreateSema(struct SEMAPARAM *);
 extern void DeleteSema(int);
 extern void WaitSema(int);
 extern struct SifRpcPacket *func_00236C28(void *);
@@ -47,7 +15,7 @@ extern char B_0044A600[];
 int sceSifCallRpc(struct SifRpcClient *client, int rpcNumber, int mode, void *sendBuffer, int sendSize,
                   void *receiveBuffer, int receiveSize, void (*endFunction)(void *), void *endData)
 {
-    struct SemaParam param;
+    struct SEMAPARAM param;
     struct SifRpcPacket *packet;
 
     packet = func_00236C28(B_0044A600);
@@ -55,7 +23,7 @@ int sceSifCallRpc(struct SifRpcClient *client, int rpcNumber, int mode, void *se
         return -1;
     }
     client->endData = endData;
-    client->field4 = packet->field18;
+    client->field_0x4 = packet->field_0x18;
     client->packet = packet;
     client->endFunction = endFunction;
     client->globalPointer = ReadGlobalPointer();
@@ -65,7 +33,7 @@ int sceSifCallRpc(struct SifRpcClient *client, int rpcNumber, int mode, void *se
     packet->receiveSize = receiveSize;
     packet->self = packet;
     packet->client = client;
-    packet->field34 = client->field24;
+    packet->field_0x34 = client->field_0x24;
     if ((mode & 2) == 0) {
         if (sendBuffer == receiveBuffer) {
             func_0023B170(sendBuffer, sendSize < receiveSize ? receiveSize : sendSize);
@@ -85,22 +53,22 @@ int sceSifCallRpc(struct SifRpcClient *client, int rpcNumber, int mode, void *se
             packet->waitFlag = 1;
         }
         client->semaphore = -1;
-        if (func_0023AFA8(0x8000000A, packet, 0x40, sendBuffer, client->field14, sendSize) != 0) {
+        if (func_0023AFA8(0x8000000A, packet, 0x40, sendBuffer, client->field_0x14, sendSize) != 0) {
             return 0;
         }
         func_00236CD0(packet);
         return -2;
     }
-    param.maxCount = 0;
-    param.name = "SceSifrpcCall";
-    param.initialCount = 1;
+    param.initCount = 0;
+    param.option = "SceSifrpcCall";
+    param.maxCount = 1;
     client->semaphore = CreateSema(&param);
     if (client->semaphore < 0) {
         func_00236CD0(packet);
         return -3;
     }
     packet->waitFlag = 1;
-    if (func_0023AFA8(0x8000000A, packet, 0x40, sendBuffer, client->field14, sendSize) == 0) {
+    if (func_0023AFA8(0x8000000A, packet, 0x40, sendBuffer, client->field_0x14, sendSize) == 0) {
         DeleteSema(client->semaphore);
         func_00236CD0(packet);
         return -2;

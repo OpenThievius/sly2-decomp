@@ -28,41 +28,29 @@ extern "C" SL *func_0015E3C0(SW *psw, int oid)
     return &psw->field_0x1838[(oid * 0x95675) & 0x1FF];
 }
 
-struct LO_15E3E8 {
-    int oid;
-    LO_15E3E8 *pnext;
-    u8 unknown_0x8[8];
-    LO_15E3E8 *paloParent;
-    u8 unknown_0x14[0x14];
-    union {
-        u64 grf;
-        struct { int unk28; signed char depth; };
-    };
-};
-
 extern "C" int IsetFromCloneId(int);
 
-extern "C" void MatchSwObject(void *psw, LO_15E3E8 *plo, LO_15E3E8 *ploMatch, unsigned grffso, LO_15E3E8 *ploContext,
-                              LO_15E3E8 *plst, int cploMax, int *pcploMatch, LO_15E3E8 **aplo, int *pipsl)
+extern "C" void MatchSwObject(void *psw, LO *plo, SCOPE *pscopeMatch, unsigned grffso, LO *ploContext,
+                              SCOPE *pscopeSearch, int cploMax, int *pcploMatch, LO **aplo, int *pipsl)
 {
     if (!(grffso & 0x400)) {
-        switch ((s64)(plo->grf << 12) >> 60) {
+        switch ((s64)(plo->grfo << 12) >> 60) {
         case 0: {
-            LO_15E3E8 *p = plst;
+            SCOPE *pscope = pscopeSearch;
             for (;;) {
-                if (p == 0)
+                if (pscope == 0)
                     return;
-                if (IsetFromCloneId(p->oid) == IsetFromCloneId(ploMatch->oid))
+                if (IsetFromCloneId(pscope->field_0x0) == IsetFromCloneId(pscopeMatch->field_0x0))
                     break;
                 if (grffso & 0x800)
                     return;
-                p = p->pnext;
+                pscope = pscope->pscopeParent;
             }
             break;
         }
         case -1:
-            for (; plst != ploMatch; plst = plst->pnext) {
-                if (plst == 0)
+            for (; pscopeSearch != pscopeMatch; pscopeSearch = pscopeSearch->pscopeParent) {
+                if (pscopeSearch == 0)
                     return;
                 if (grffso & 0x800)
                     return;
@@ -73,18 +61,18 @@ extern "C" void MatchSwObject(void *psw, LO_15E3E8 *plo, LO_15E3E8 *ploMatch, un
         }
     }
 match:
-    LO_15E3E8 *p;
+    LO *p;
     switch (grffso & 0xFF) {
     case 2:
-        if (plo->paloParent == ploContext)
+        if (plo->psoParent == ploContext)
             goto add;
         return;
     case 1:
         p = plo;
         if (p == 0)
             return;
-        for (; p != 0; p = p->paloParent) {
-            int depth = p->depth;
+        for (; p != 0; p = p->psoParent) {
+            int depth = p->grfoBytes.depth;
             if (depth != 0) {
                 if (depth == 1)
                     goto add;
@@ -93,17 +81,17 @@ match:
         }
         return;
     case 3:
-        if (plo->depth >= 2)
+        if (plo->grfoBytes.depth >= 2)
             goto add;
         return;
     case 4: {
         p = plo;
         int ipsl = *pipsl;
-        for (; p != 0; p = p->paloParent) {
-            if (p->depth != 0 && p->depth < *pipsl) {
-                if ((grffso & 0x100) && ((plo->grf >> 60) & 1) == 0)
+        for (; p != 0; p = p->psoParent) {
+            if (p->grfoBytes.depth != 0 && p->grfoBytes.depth < *pipsl) {
+                if ((grffso & 0x100) && ((plo->grfo >> 60) & 1) == 0)
                     return;
-                *pipsl = p->depth;
+                *pipsl = p->grfoBytes.depth;
                 *pcploMatch = 0;
                 goto store;
             }
@@ -113,7 +101,7 @@ match:
     }
     case 5:
     add:
-        if ((grffso & 0x100) && ((plo->grf >> 60) & 1) == 0)
+        if ((grffso & 0x100) && ((plo->grfo >> 60) & 1) == 0)
             return;
     store:
         if (*pcploMatch < cploMax)
@@ -123,11 +111,9 @@ match:
     }
 }
 
-struct LO_15E678;
+extern "C" int CploFindSwObjects(char *psw, int grffso, int oid, LO *ploContext, SCOPE *pscopeSearch, int cploMax, LO **aplo);
 
-extern "C" int CploFindSwObjects(char *psw, int grffso, int oid, LO_15E678 *ploContext, LO_15E3E8 *plst, int cploMax, LO_15E3E8 **aplo);
-
-extern "C" int CploFindSwObjects_thunk(char *a, int b, int c, LO_15E678 *d, int e, LO_15E3E8 **f)
+extern "C" int CploFindSwObjects_thunk(char *a, int b, int c, LO *d, int e, LO **f)
 {
     return CploFindSwObjects(a, b, c, d, 0, e, f);
 }
@@ -136,58 +122,35 @@ extern "C" SL *PdlFromSwOid(SW *psw, int oid);
 
 extern "C" SL *func_0015E3C0(SW *psw, int oid);
 
-extern "C" void MatchSwObject(void *psw, LO_15E3E8 *plo, LO_15E3E8 *ploMatch, unsigned grffso, LO_15E3E8 *ploContext,
-                              LO_15E3E8 *plst, int cploMax, int *pcploMatch, LO_15E3E8 **aplo, int *pipsl);
-
-// An object in the world's oid hash chains (PdlFromSwOid): its parent at 0x10, oid at 0x18, next in the chain at 0x1C, the
-// depth MatchSwObject reads at 0x2C and the object it matches against at 0x3C.
-struct LO_15E678 {
-    u8 unknown_0x0[0x10];
-    LO_15E678 *paloParent;
-    int pad14;
-    int oid;
-    LO_15E678 *ploNextOid;
-    u8 unknown_0x20[0xC];
-    signed char depth;
-    u8 unknown_0x2D[0xF];
-    LO_15E3E8 *ploMatch;
-};
-
-// An entry of the second hash table (func_0015E3C0): a reference from another object.
-struct LINK_15E678 {
-    int pad0;
-    LO_15E3E8 *ploMatch;
-    int oid;
-    LINK_15E678 *plinkNext;
-    LO_15E3E8 *plo;
-};
+extern "C" void MatchSwObject(void *psw, LO *plo, SCOPE *pscopeMatch, unsigned grffso, LO *ploContext,
+                              SCOPE *pscopeSearch, int cploMax, int *pcploMatch, LO **aplo, int *pipsl);
 
 // Search state: MatchSwObject gets &cploMatch and &ipsl; plstContext is reloaded from the frame after the calls.
 // The first word is never read or written, but retail's frame has it (sp+0x10, the state at 0x14..0x1F).
 /* frame: retail's 0xD0 frame has a 4-byte slot at sp+0x10 that nothing reads or writes; the first word is that slot (ruled 2026-11-13) */
-struct FIND_15E678 { int unused; int cploMatch; int ipsl; LO_15E678 *plstContext; };
+struct FIND_15E678 { int unused; int cploMatch; int ipsl; LO *plstContext; };
 
 #ifdef __mips__
-extern LO_15E3E8 *B_003E139C;
+extern SCOPE *B_003E139C;
 #else
-#define B_003E139C (*(LO_15E3E8 * *)&B_003DD490.pscopeDefault)
+#define B_003E139C (*(SCOPE * *)&B_003DD490.pscopeDefault)
 #endif
 
 // Retail calls PdlFromSwOid and func_0015E3C0 twice each and keeps only the second result, so the source calls them twice.
 // fAll is an ordinary local that gets no register (all nine callee-saved ones are taken) and lives in a spill slot.
-extern "C" int CploFindSwObjects(char *psw, int grffso, int oid, LO_15E678 *ploContext, LO_15E3E8 *plst, int cploMax,
-                                 LO_15E3E8 **aplo)
+extern "C" int CploFindSwObjects(char *psw, int grffso, int oid, LO *ploContext, SCOPE *pscopeSearch, int cploMax,
+                                 LO **aplo)
 {
     FIND_15E678 find;
     int fAll;
-    LO_15E678 *plo;
+    LO *plo;
     if (oid == -1 || (ploContext == 0 && (grffso & 0xFF) != 5))
         return 0;
-    if (plst == 0) {
+    if (pscopeSearch == 0) {
         if (ploContext != 0)
-            plst = ploContext->ploMatch;
+            pscopeSearch = ploContext->pscope;
         else
-            plst = B_003E139C;
+            pscopeSearch = B_003E139C;
     }
     find.cploMatch = 0;
     switch (grffso & 0xFF) {
@@ -198,9 +161,9 @@ extern "C" int CploFindSwObjects(char *psw, int grffso, int oid, LO_15E678 *ploC
         find.plstContext = plo;
         int depth = 0;
         fAll = grffso & 0x200;
-        for (; plo; plo = plo->paloParent) {
+        for (; plo; plo = plo->psoParent) {
             depth++;
-            plo->depth = depth;
+            plo->grfoBytes.depth = depth;
         }
         find.ipsl = 0x7FFFFFFF;
         break;
@@ -211,30 +174,30 @@ extern "C" int CploFindSwObjects(char *psw, int grffso, int oid, LO_15E678 *ploC
         break;
     }
     PdlFromSwOid((SW *)psw, oid);
-    for (plo = *(LO_15E678 **)PdlFromSwOid((SW *)psw, oid); plo; plo = plo->ploNextOid) {
+    for (plo = *(LO **)PdlFromSwOid((SW *)psw, oid); plo; plo = plo->ploNextOid) {
         if (plo->oid == oid)
-            MatchSwObject(psw, (LO_15E3E8 *)plo, plo->ploMatch, grffso, (LO_15E3E8 *)ploContext, plst, cploMax,
+            MatchSwObject(psw, plo, plo->pscope, grffso, ploContext, pscopeSearch, cploMax,
                           &find.cploMatch, aplo, &find.ipsl);
     }
     func_0015E3C0((SW *)psw, oid);
-    for (LINK_15E678 *plink = *(LINK_15E678 **)func_0015E3C0((SW *)psw, oid); plink; plink = plink->plinkNext) {
-        if (plink->oid == oid) {
-            if (plink->plo) {
-                if (((LO_15E678 *)plink->plo)->oid == oid) {
+    for (SCOPE *pscopeEntry = *(SCOPE **)func_0015E3C0((SW *)psw, oid); pscopeEntry; pscopeEntry = pscopeEntry->pscopeNextOid) {
+        if (pscopeEntry->field_0x8 == oid) {
+            if (pscopeEntry->plo) {
+                if (pscopeEntry->plo->oid == oid) {
                     int iplo;
                     for (iplo = 0; iplo < find.cploMatch; iplo++)
-                        if (aplo[iplo] == plink->plo)
+                        if (aplo[iplo] == pscopeEntry->plo)
                             break;
                     if (iplo < find.cploMatch)
                         continue;
                 }
-                MatchSwObject(psw, plink->plo, plink->ploMatch, grffso, (LO_15E3E8 *)ploContext, plst, cploMax,
+                MatchSwObject(psw, pscopeEntry->plo, pscopeEntry->pscopeParent, grffso, ploContext, pscopeSearch, cploMax,
                               &find.cploMatch, aplo, &find.ipsl);
             }
         }
     }
-    for (plo = find.plstContext; plo; plo = plo->paloParent)
-        plo->depth = 0;
+    for (plo = find.plstContext; plo; plo = plo->psoParent)
+        plo->grfoBytes.depth = 0;
     if (fAll == 0 && cploMax < find.cploMatch)
         find.cploMatch = cploMax;
     return find.cploMatch;
@@ -278,15 +241,6 @@ extern "C" int FIsCidDerivedFrom(int cid, int cidBase)
     return 0;
 }
 
-/* The searched object's filter flag (bit 60 of grfo) and the search depth: MatchSwObject reads the byte at 0x2C. */
-struct LOSEARCH {
-    u8 unknown_0x0[0x28];
-    union {
-        /* 0x28 */ u64 grf;
-        struct { s32 field_0x28; /* 0x2C */ s8 depth; };
-    };
-};
-
 extern "C" int FIsBasicDerivedFrom(void *pbasic, int cid);
 
 extern "C" void MatchSwObject_15E9C8(void *psw, LO *plo, LO *ploMatch, unsigned grffso, LO *ploContext, LO *plst, int cploMax, int *pcploMatch, LO **aplo,
@@ -307,7 +261,7 @@ extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploCon
     switch (grffso & 0xFF) {
     case 3:
         for (plo = ploContext->psoParent; plo; plo = plo->psoParent) {
-            if (FIsBasicDerivedFrom(plo, cid) && (!(grffso & 0x100) || ((int)(((LOSEARCH *)plo)->grf >> 60) & 1))) {
+            if (FIsBasicDerivedFrom(plo, cid) && (!(grffso & 0x100) || ((int)(plo->grfo >> 60) & 1))) {
                 if (cploMatch < cploMax)
                     aplo[cploMatch] = plo;
                 cploMatch++;
@@ -332,7 +286,7 @@ extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploCon
         for (int icid = cid; icid < 0xC7 && FIsCidDerivedFrom(icid, cid); icid++) {
             PdlFromSwCid(psw, icid);
             for (plo = (LO *)PdlFromSwCid(psw, icid)->pvFirst; plo; plo = plo->ploNextCid) {
-                if (!(grffso & 0x100) || ((int)(((LOSEARCH *)plo)->grf >> 60) & 1)) {
+                if (!(grffso & 0x100) || ((int)(plo->grfo >> 60) & 1)) {
                     if (cploMatch < cploMax)
                         aplo[cploMatch] = plo;
                     cploMatch++;
@@ -352,7 +306,7 @@ extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploCon
             int depth = 0;
             for (; plo; plo = plo->psoParent) {
                 depth++;
-                ((LOSEARCH *)plo)->depth = depth;
+                plo->grfoBytes.depth = depth;
             }
             ipsl = 0x7FFFFFFF;
             break;
@@ -367,7 +321,7 @@ extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploCon
                 MatchSwObject_15E9C8(psw, plo, 0, grffso | 0x400, ploContext, 0, cploMax, &cploMatch, aplo, &ipsl);
         }
         for (plo = ploMarked; plo; plo = plo->psoParent)
-            ((LOSEARCH *)plo)->depth = 0;
+            plo->grfoBytes.depth = 0;
         break;
     }
     if (!(grffso & 0x200) && cploMax < cploMatch)
@@ -410,43 +364,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void font__static_initialization_and_destruction_0(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void font__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

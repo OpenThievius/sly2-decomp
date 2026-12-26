@@ -32,8 +32,8 @@ void EvaluateBezierFloat(float dtSeg, float tSeg, float svt, float g0, float gSl
     }
 }
 
-extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float dtTotal, float dtElapsed, float timeScale, QW pos0, QW v0, QW pos1, QW v1,
-                                                   QW *pos, QW *velocity, QW *acceleration)
+extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float dtTotal, float dtElapsed, float timeScale, QW pos0, QW velocity0,
+                                                   QW pos1, QW velocity1, QW *pos, QW *velocity, QW *acceleration)
 {
     float u = dtElapsed / dtTotal;
     float w = 1.0f - u;
@@ -41,24 +41,24 @@ extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float dtTotal, float dtElapse
         float uww = u * w * w;
         float uuw = u * u * w;
         *pos = BlendFourX(VectorHolderFromFloat(w * w * w + uww * 3.0f).m_q, pos0,
-                          VectorHolderFromFloat(uww * dtTotal).m_q, v0,
-                          VectorHolderFromFloat(-uuw * dtTotal).m_q, v1,
+                          VectorHolderFromFloat(uww * dtTotal).m_q, velocity0,
+                          VectorHolderFromFloat(-uuw * dtTotal).m_q, velocity1,
                           VectorHolderFromFloat(u * u * u + uuw * 3.0f).m_q, pos1);
     }
     if (velocity != 0) {
         QW delta = VectorSub(pos1, pos0);
         QW scale = VectorHolderFromFloat(timeScale).m_q;
         QW blend = BlendThreeX(VectorHolderFromFloat(u * (6.0f - u * 6.0f) / dtTotal).m_q, delta,
-                               VectorHolderFromFloat(1.0f - u * (4.0f - u * 3.0f)).m_q, v0,
-                               VectorHolderFromFloat(u * (u * 3.0f + -2.0f)).m_q, v1);
+                               VectorHolderFromFloat(1.0f - u * (4.0f - u * 3.0f)).m_q, velocity0,
+                               VectorHolderFromFloat(u * (u * 3.0f + -2.0f)).m_q, velocity1);
         *velocity = VectorScaleX(blend, scale);
     }
     if (acceleration != 0) {
         QW delta = VectorSub(pos1, pos0);
         QW scale = VectorHolderFromFloat(timeScale * timeScale / dtTotal).m_q;
         QW blend = BlendThreeX(VectorHolderFromFloat((6.0f - u * 12.0f) / dtTotal).m_q, delta,
-                               VectorHolderFromFloat(u * 6.0f - 4.0f).m_q, v0,
-                               VectorHolderFromFloat(u * 6.0f - 2.0f).m_q, v1);
+                               VectorHolderFromFloat(u * 6.0f - 4.0f).m_q, velocity0,
+                               VectorHolderFromFloat(u * 6.0f - 2.0f).m_q, velocity1);
         *acceleration = VectorScaleX(blend, scale);
     }
 }
@@ -147,43 +147,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void bez__static_initialization_and_destruction_0(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void bez__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

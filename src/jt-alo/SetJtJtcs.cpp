@@ -5,13 +5,12 @@
 #include "lo.h"
 #include "sly.h"
 #include "asega.h"
+#include "asegbl.h"
 #include "clock.h"
 #include "vu0inline.h"
 #include "xf.h"
 
 struct PART : SO {
-};
-struct ASEGBL : ASEG {
 };
 /* the word at 0x130 of SLY::ploJtcs (an LO) that SetJtJtcs reads: a view, one reader */
 struct JTCSINFO {

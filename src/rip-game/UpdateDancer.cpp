@@ -4,13 +4,13 @@
 #include "vu0inline.h"
 #include "dancer.h"
 #include "rhythm.h"
+#include "vectorquad.h"
 /* RHYTHM::mode */
 #define RHYTHM_IDLE 0
 #define RHYTHM_DEMONSTRATING 1
 #define RHYTHM_JUDGING 2
 #define XF_KIND_IDLE 1
 
-union VU_SCALE { QW q; VECTOR v; };
 extern "C" {
 extern RHYTHM *B_002DE570;
 void UpdateStep(DANCER *, float);
@@ -48,7 +48,7 @@ void UpdateDancer(DANCER *dancer, float dt)
     ASEGA *animation = dancer->pasega;
     if (animation) {
         QW velocity = func_00204E38(dancer, animation, animation->tLocal);
-        VU_SCALE scale;
+        VECTORQUAD scale;
         scale.q = VectorFromFloat(-1.0f);
         dancer->velGoal = VectorScaleX(velocity, scale.q);
     }

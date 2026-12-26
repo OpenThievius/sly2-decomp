@@ -1,6 +1,6 @@
 #include "alloc.h"
 #include "stackframe.h"
-struct PATH { u8 unknown_0x0[0x54]; int cnode; void *anode; };
+#include "goalpatrol.h"
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void LoadLoFromBrx(PATH *, void *);
@@ -13,10 +13,10 @@ void func_0014A008(PATH *path, void *bis)
     int align = 0x10;
     preq->cb = 0xC00;
     preq->cbAlign = align;
-    path->anode = AllocateZeroedBackMemory(preq);
+    path->anode = (PATHNODE *)AllocateZeroedBackMemory(preq);
     LoadLoFromBrx(path, bis);
     preq->cb = path->cnode * 0xC;
     preq->cbAlign = align;
-    path->anode = PvAllocSwCopyImpl__FiPv(preq, path->anode);
+    path->anode = (PATHNODE *)PvAllocSwCopyImpl__FiPv(preq, path->anode);
     CStackFrame_Destructor(frame, 2);
 }

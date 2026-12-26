@@ -1,5 +1,5 @@
+#include "ostrm.h"
 #include "tft.h"
-struct OSTRM { int CbWrite(void *bytes, int byteCount); };
 extern "C" unsigned int strlen(const char *);
 extern "C" const char RO_STR_002A9370[]; // "(null)"
 

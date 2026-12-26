@@ -6,6 +6,7 @@
 #include "rhythm.h"
 #include "sndsystem.h"
 #include "screen.h"
+#include "cmovietext.h"
 
 #define RHYTHM_DEMONSTRATING 1
 #define RHYTHM_MODES 3
@@ -17,13 +18,6 @@
 
 /* the glyph text "&2o&.": the control codes around the character at 2 */
 struct GLYPHTEXT { char ach[6]; };
-
-/* a movie text (CMovieText): the last line's height at 0x84 */
-struct MOVIETEXT {
-    u8 unknown_0x0[0x84];
-    float dy;
-    u8 unknown_0x88[0x18];
-};
 
 /* one of a beat's four button icons: its button, character and place around the beat in glyph sizes */
 struct RHYTHMICON { int grfbtn; unsigned char chGlyph; float x; float y; };
@@ -69,9 +63,9 @@ extern QW D_002BDBD0;     /* the velocity it lands with */
 extern SNDSYSTEM B_003DD040;
 void func_001A5ED8(void);
 float MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *);
-MOVIETEXT *InitMovieText(MOVIETEXT *, const char *, float);
-float CMovieText_Dx(MOVIETEXT *);
-void CMovieText_Draw(MOVIETEXT *, CTextBox *, int);
+CMOVIETEXT *InitMovieText(CMOVIETEXT *, const char *, float);
+float CMovieText_Dx(CMOVIETEXT *);
+void CMovieText_Draw(CMOVIETEXT *, CTextBox *, int);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, void *);
 }
 
@@ -84,8 +78,8 @@ static inline float GMax(float first, float second)
    cursor, which follows a curve from beat to beat */
 extern "C" void DrawRhythmHud(RHYTHM *rhythm)
 {
-    MOVIETEXT textBeat;
-    MOVIETEXT textCursor;
+    CMOVIETEXT textBeat;
+    CMOVIETEXT textCursor;
     func_001A5ED8();
     float musicTime = MarkClockTickRealOnly__FP5CLOCK(&B_003DD040);
     int mode = rhythm->mode;
@@ -98,19 +92,19 @@ extern "C" void DrawRhythmHud(RHYTHM *rhythm)
                 float dxBright, dyBright, dxDim, dyDim;
                 {
                     GLYPHTEXT glyph = RO_002A5018;
-                    MOVIETEXT textBright;
+                    CMOVIETEXT textBright;
                     InitMovieText(&textBright, glyph.ach, D_002BDB50);
                     dxBright = CMovieText_Dx(&textBright);
-                    dyBright = textBright.dy;
-                    MOVIETEXT textDim;
+                    dyBright = textBright.lineHeight;
+                    CMOVIETEXT textDim;
                     InitMovieText(&textDim, glyph.ach, D_002BDB54);
                     dxDim = CMovieText_Dx(&textDim);
-                    dyDim = textDim.dy;
+                    dyDim = textDim.lineHeight;
                 }
                 float dxBeat = CMovieText_Dx(&textBeat);
-                float dyBeat = textBeat.dy;
+                float dyBeat = textBeat.lineHeight;
                 float dxCursor = CMovieText_Dx(&textCursor);
-                float dyCursor = textCursor.dy;
+                float dyCursor = textCursor.lineHeight;
                 for (int beatIndex = 0; beatIndex < rhythm->cbeat; beatIndex++) {
                     RHYTHMBEAT *beat = &rhythm->abeat[beatIndex];
                     if (rhythm->mode == RHYTHM_DEMONSTRATING || beat->hit != 0 || beat->time + rhythm->windowLate < musicTime) {
@@ -127,7 +121,7 @@ extern "C" void DrawRhythmHud(RHYTHM *rhythm)
                                 scale = D_002BDB50;
                             }
                             char achGlyph[6] = { '&', '2', chGlyph, '&', '.', 0 };
-                            MOVIETEXT textGlyph;
+                            CMOVIETEXT textGlyph;
                             InitMovieText(&textGlyph, achGlyph, scale);
                             textBox.x = x;
                             textBox.y = y;

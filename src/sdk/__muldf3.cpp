@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "softfloat.h"
 extern "C" {
-typedef unsigned long long UDI;
-typedef unsigned int USI;
-typedef struct { USI cls; USI sign; int exp; union { UDI ll; USI l[2]; } fraction; } fpd;
-extern void func_0023D468(double *, fpd *);
-extern double func_0023D338(fpd *);
-extern fpd B_00450230;
-static inline int iszero(fpd *p) { return p->cls == 2; }
-static inline int isnan(fpd *p) { return p->cls < 2; }
-static inline int isinf(fpd *p) { return p->cls == 4; }
-static inline fpd *fpmulParts(fpd *a, fpd *b, fpd *tmp) {
-    UDI low = 0;
-    UDI high = 0;
+extern void func_0023D468(double *, UNPACKEDDOUBLE *);
+extern double func_0023D338(UNPACKEDDOUBLE *);
+extern UNPACKEDDOUBLE B_00450230;
+static inline int iszero(UNPACKEDDOUBLE *p) { return p->kind == 2; }
+static inline int isnan(UNPACKEDDOUBLE *p) { return p->kind < 2; }
+static inline int isinf(UNPACKEDDOUBLE *p) { return p->kind == 4; }
+static inline UNPACKEDDOUBLE *fpmulParts(UNPACKEDDOUBLE *a, UNPACKEDDOUBLE *b, UNPACKEDDOUBLE *tmp) {
+    u64 low = 0;
+    u64 high = 0;
     if (isnan(a)) {
         a->sign = a->sign != b->sign;
         return a;
@@ -41,19 +39,19 @@ static inline fpd *fpmulParts(fpd *a, fpd *b, fpd *tmp) {
         return b;
     }
     {
-        UDI nl = a->fraction.ll & 0xffffffff;
-        UDI nh = a->fraction.ll >> 32;
-        UDI ml = b->fraction.ll & 0xffffffff;
-        UDI mh = b->fraction.ll >> 32;
-        UDI partialLowLow = ml * nl;
-        UDI partialHighLow = mh * nl;
-        UDI partialLowHigh = ml * nh;
-        UDI partialHighHigh = mh * nh;
-        UDI result2 = 0;
-        UDI result0 = 0;
-        UDI middle = partialHighLow + partialLowHigh;
+        u64 nl = a->fraction.ll & 0xffffffff;
+        u64 nh = a->fraction.ll >> 32;
+        u64 ml = b->fraction.ll & 0xffffffff;
+        u64 mh = b->fraction.ll >> 32;
+        u64 partialLowLow = ml * nl;
+        u64 partialHighLow = mh * nl;
+        u64 partialLowHigh = ml * nh;
+        u64 partialHighHigh = mh * nh;
+        u64 result2 = 0;
+        u64 result0 = 0;
+        u64 middle = partialHighLow + partialLowHigh;
         if (middle < partialHighLow)
-            result2 += (UDI)1 << 32;
+            result2 += (u64)1 << 32;
         partialHighLow = (middle << 32) & 0xffffffff00000000ULL;
         result0 = partialLowLow + partialHighLow;
         if (result0 < partialLowLow)
@@ -62,10 +60,10 @@ static inline fpd *fpmulParts(fpd *a, fpd *b, fpd *tmp) {
         high = result2;
         low = result0;
     }
-    tmp->exp = a->exp + b->exp + 4;
+    tmp->exponent = a->exponent + b->exponent + 4;
     tmp->sign = a->sign != b->sign;
     while (high >= 0x2000000000000000ULL) {
-        tmp->exp++;
+        tmp->exponent++;
         if (high & 1) {
             low >>= 1;
             low |= 0x8000000000000000ULL;
@@ -73,7 +71,7 @@ static inline fpd *fpmulParts(fpd *a, fpd *b, fpd *tmp) {
         high >>= 1;
     }
     while (high < 0x1000000000000000ULL) {
-        tmp->exp--;
+        tmp->exponent--;
         high <<= 1;
         if (low & 0x8000000000000000ULL)
             high |= 1;
@@ -86,11 +84,11 @@ static inline fpd *fpmulParts(fpd *a, fpd *b, fpd *tmp) {
             high += 0x80;
     }
     tmp->fraction.ll = high;
-    tmp->cls = 3;
+    tmp->kind = 3;
     return tmp;
 }
 double __muldf3(double a, double b) {
-    fpd x, y, z;
+    UNPACKEDDOUBLE x, y, z;
     func_0023D468(&a, &x);
     func_0023D468(&b, &y);
     return func_0023D338(fpmulParts(&x, &y, &z));

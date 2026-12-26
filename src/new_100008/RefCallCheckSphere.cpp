@@ -3,12 +3,11 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct AOT { int v[2]; };
-extern "C" const AOT RO_002A3BB8;
+extern "C" const ARGTYPES<2> RO_002A3BB8;
 extern "C" int func_00227D20(BASIC *, QW, float);
 CRef RefCallCheckSphere(BASIC *object, int count, CRef *args)
 {
-    AOT aotyp = RO_002A3BB8;
+    ARGTYPES<2> aotyp = RO_002A3BB8;
     VECTOR vec;
     float radius;
     CRef ref = RefSetArgsFromSplice(2, args, &aotyp, &vec, &radius);

@@ -9,26 +9,11 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorops.h"
+#include "smp.h"
 
 /* fields of the attachment and of the player that the shared headers do not name yet */
 #define FIELD(type, object, offset) (*(type *)((char *)(object) + (offset)))
 
-/* a smoothing block: the fast and the slow speed and the time constant */
-struct SMP {
-    float svFast;
-    float svSlow;
-    float dtFast;
-};
-
-struct CHNOBJ {
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Evaluate(int, VECTORMEM *pvec, float t, float rate); /* 3 */
-};
-struct CHN {
-    void *field_0x0;
-    CHNOBJ *pobj;
-};
 struct ACTADJ;
 struct XMG;
 
@@ -58,7 +43,7 @@ float atan2f(float y, float x);
 void func_001CC2E8(void *pcarry);
 void SolvePlainBlendWeights(JT *pjt, void *pblend, void *pasegbl);
 void func_00205910(JT *pjt, void *, int, void *);
-CHN *PchnFindAseg(ASEG *paseg, JT *pjt, int, int);
+ASEGCHN *PchnFindAseg(ASEG *paseg, JT *pjt, int, int);
 void func_002046F0(JT *pjt, LO *plo);
 void FixStepAngularVelocity__FP4STEP(JT *pjt);
 void RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(JT *pjt, LO *plo, float g, LO *ploOther, ACTADJ *pactadj, XMG *pxmg);
@@ -368,9 +353,9 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         velGoal.ag[0] = 0.0f;
         ASEGA *pasega = (ASEGA *)pattach->pjt->field_0x1030;
         if (pasega) {
-            CHN *pchn = PchnFindAseg(pasega->paseg, pattach->pjt, 1, 1);
+            ASEGCHN *pchn = PchnFindAseg(pasega->paseg, pattach->pjt, 1, 1);
             if (pchn) {
-                pchn->pobj->Evaluate(0, &velGoal, pasega->tLocal, FIELD(float, pasega, 0x40));
+                pchn->panim->GetValues(pasega->tLocal, pasega->svtLocal, 0, (float *)&velGoal);
                 velGoal = VectorScaleX(velGoal, ScaleFromFloat(-1.0f));
             }
         }

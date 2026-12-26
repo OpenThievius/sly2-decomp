@@ -32,15 +32,7 @@ extern "C" int FHitFxCoversPos(HITFX *phitfx, QW pos)
     return !fOutside;
 }
 
-struct Parms_1569B8 { u8 unknown_0x0[0x4020]; HITFXDEF *p20, *p24, *p28, *p2C, *p30, *p34, *p38; };
-
 extern "C" LO *PloNew(int, int, int, int);
-
-/* the word after the definition's 0x64 bytes: InitSwHitFxParms is its one writer, so a local view of hitfx.h's HITFXDEF */
-struct HITFXDEF64 {
-    u8 unknown_0x0[0x64];
-    /* 0x64 */ s32 field_0x64; /* InitSwHitFxParms: 3 for one definition */
-};
 
 extern "C" float g_2bdd00;
 
@@ -56,44 +48,44 @@ extern "C" float g_2bdd14;
 
 extern "C" float g_2bdd18;
 
-extern "C" void InitSwHitFxParms(Parms_1569B8 *parms) {
+extern "C" void InitSwHitFxParms(SW *psw) {
     HITFXDEF *obj;
     obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C2, -1);
     obj->fSense = 0;
-    parms->p20 = obj;
+    psw->phitfxdef = obj;
     obj->Remove();
     obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C3, -1);
     obj->fSense = 1;
     obj->duration = g_2bdd00;
-    parms->p24 = obj;
+    psw->phitfxdefB = obj;
     obj->Remove();
     obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C4, -1);
     obj->fSense = 0;
     obj->strength = g_2bdd04;
-    parms->p28 = obj;
+    psw->field_0x4028 = obj;
     obj->Remove();
     obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C5, -1);
     obj->strength = g_2bdd08;
     obj->duration = g_2bdd0c;
     obj->fSense = 0;
-    parms->p2C = obj;
+    psw->field_0x402C = (s32)(sptr)obj;
     obj->Remove();
     obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C7, -1);
-    ((HITFXDEF64 *)obj)->field_0x64 = 3;
+    obj->field_0x64 = 3;
     obj->duration = -1.0f;
     obj->fSense = 0;
-    parms->p34 = obj;
+    psw->phitfxdef2C7 = obj;
     obj->Remove();
     obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C6, -1);
     obj->strength = g_2bdd10;
     obj->duration = g_2bdd14;
     obj->fSense = 0;
-    parms->p30 = obj;
+    psw->phitfxdef2C6 = obj;
     obj->Remove();
     obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C8, -1);
     obj->fSense = 0;
     obj->strength = g_2bdd18;
-    parms->p38 = obj;
+    psw->phitfxdef2C8 = obj;
     obj->Remove();
 }
 
@@ -189,9 +181,9 @@ extern s32 B_003E1468;
 #define B_003E1468 (*(s32 *)&B_003DD490.dlHitfxsensor)
 #endif
 
-void AddHitFxSensorHierarchy(s32 arg0) {
+void AddHitFxSensorHierarchy(s32 sensor) {
     AddLoHierarchy();
-    AppendDlEntry(&B_003E1468, arg0);
+    AppendDlEntry(&B_003E1468, sensor);
 }
 
 void RemoveDlEntry(s32 *, s32);              /* extern */
@@ -200,10 +192,10 @@ s32 RemoveLoHierarchy();                        /* extern */
 
 void SweepHitFxSensor(s32, s32);             /* extern */
 
-void RemoveHitFxSensorHierarchy(s32 arg0) {
+void RemoveHitFxSensorHierarchy(s32 sensor) {
     RemoveLoHierarchy();
-    SweepHitFxSensor(arg0, 1);
-    RemoveDlEntry(&B_003E1468, arg0);
+    SweepHitFxSensor(sensor, 1);
+    RemoveDlEntry(&B_003E1468, sensor);
 }
 
 extern "C" {
@@ -318,43 +310,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void hitfx__static_initialization_and_destruction_0(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void hitfx__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "dl.h"
 #include "so.h"
+#include "sly2.h"
 extern "C" void RemoveSoGeomsFromOxa(SO *);
 extern "C" void AddSoGeomsToOxa(SO *);
 extern "C" void func_001A5B80(SO *, SO *, SO *);
-struct VECTOR { float x, y, z, w; } __attribute__((aligned(16)));
 #define FLAG (0x8000UL << 41)
 void UpdateSoRoot(SO *pso, SO *psoStop, SO *psoOther)
 {

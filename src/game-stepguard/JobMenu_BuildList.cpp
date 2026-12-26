@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "jobmenu.h"
 #include "stackframe.h"
-struct TASKFRAME { int frame; int count; TASK **tasks; };
+#include "taskorder.h"
 extern "C" {
 void JobMenu_Select(JOBMENU *, int);
-extern "C" void OrderTasks(int *, TASK ***);
 int func_00163430(JOB *);
 void StopBlotSpriteLabel(BLOT *, int);
 void *memmove(void *, const void *, unsigned int);
@@ -79,7 +78,7 @@ extern "C" void JobMenu_BuildList(JOBMENU *menu)
         memmove(menu->aent, &menu->aent[count - keep], keep * 12);
         int dropped = menu->cent - menu->crowMax;
         if (dropped < menu->isel)
-            menu->isel = menu->isel - dropped;
+            menu->isel -= dropped;
         else
             menu->isel = 0;
         menu->cent = menu->crowMax;

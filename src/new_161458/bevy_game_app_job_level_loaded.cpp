@@ -3,54 +3,26 @@
 #include "jt.h"
 #include "sw.h"
 #include "job.h"
+#include "jobmgr.h"
 #include "memcard.h"
 #include "stackframe.h"
-struct CRefX_161A58 { int tagk; union { float g; int n; }; int p2; int p3; };
-struct JOBMGR_161A58 { u8 unknown_0x0[0x10]; int oidJob; int oidTask; int oidRestart; };
-struct CTaskHold_161A58 {
-    TASK *pother;
-    TASK *ptask;
-    int saveF4;
-    int saveF8;
-    CTaskHold_161A58(TASK *task, int value)
-    {
-        pother = 0;
-        ptask = task;
-        if (ptask != 0) {
-            saveF4 = ptask->cause;
-            ptask->cause = value;
-            saveF8 = ptask->causeArg;
-            ptask->causeArg = 0;
-        }
-    }
-    ~CTaskHold_161A58()
-    {
-        if (pother != 0) {
-            pother->pending = saveF4;
-            pother->cause = saveF8;
-        }
-        if (ptask != 0) {
-            ptask->cause = saveF4;
-            ptask->causeArg = saveF8;
-        }
-    }
-};
+#include "causescope.h"
+#include "cref.h"
 extern "C" {
 extern SW B_003DD490;
 extern SAVE B_002E65E0;
 extern const LEVELID RO_002A37E8;
 void ApplyOptionsFromSave(void *);
 void ApplyPendingSave();
-void CRef_Destruct(CRefX_161A58 *);
 int CploFindSwObjectsByClass(SW *, int, int, int, int, JT **);
 void EnterTask(TASK *);
 int IEpisodeCurrent();
-void JobMgr_Construct(JOBMGR_161A58 *);
+void JobMgr_Construct(JOBMGR *);
 int LootId(LOOT *);
 extern "C" void OrderTasks(int *, TASK ***);
 void *PloFindSwObject_thunk(SW *, int, int, void *);
 void PostTaskJobEvent(TASK *);
-CRefX_161A58 RefGetGameSaveValue(void *, void *);
+CRef RefGetGameSaveValue(void *, void *);
 void RequestTransition(SW *, int, int, int, int, int);
 void RestoreTaskStateFromSave(TASK *);
 void SaveTaskVariables(TASK *);
@@ -59,15 +31,12 @@ void SetSwCurrentTask(SW *, void *);
 void SetSwRestartTask(SW *, void *);
 void StartJob(JOB *);
 struct SAVEPATH *func_00143AF0(JT *, int);
-void func_00165280(JOBMGR_161A58 *);
+void func_00165280(JOBMGR *);
 void func_001AB630(SAVE *);
 }
 static inline float GetSaveFloat_161A58(void *root, void *path)
 {
-    CRefX_161A58 ref = RefGetGameSaveValue(root, path);
-    float g = ref.g;
-    CRef_Destruct(&ref);
-    return g;
+    return RefGetGameSaveValue(root, path).m_tag.m_g;
 }
 static inline int FCidEqual_161A58(const LEVELID *a, const LEVELID *b)
 {
@@ -77,7 +46,7 @@ static inline int FCidEqual_161A58(const LEVELID *a, const LEVELID *b)
         return 0;
     return (a->field_0x8 ^ a->field_0x38) == (b->field_0x8 ^ b->field_0x38);
 }
-extern "C" void bevy_game_app_job_level_loaded(JOBMGR_161A58 *pjobmgr, int msg)
+extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg)
 {
     switch (msg) {
     case 1:
@@ -123,7 +92,7 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR_161A58 *pjobmgr, int msg)
         OrderTasks(&ctask, &aptask);
         for (int index = 0; index < ctask; index++) {
             TASK *ptask = aptask[index];
-            CTaskHold_161A58 hold(ptask, 1);
+            CAUSESCOPE scope(ptask, 1, 0);
             RestoreTaskStateFromSave(ptask);
         }
         SetSwCurrentJob(&B_003DD490, PloFindSwObject_thunk(&B_003DD490, 0x105, pjobmgr->oidJob, 0));
@@ -141,7 +110,7 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR_161A58 *pjobmgr, int msg)
         }
         for (int index = 0; index < ctask; index++) {
             TASK *ptask = aptask[index];
-            CTaskHold_161A58 hold(ptask, 0);
+            CAUSESCOPE scope(ptask, 0, 0);
             SaveTaskVariables(ptask);
         }
         CStackFrame_Destructor(&frame, 2);

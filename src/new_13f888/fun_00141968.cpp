@@ -28,7 +28,7 @@ extern "C" void func_00141968(float gravity, float duration, JT *pjt, QW target)
     struct { VecQw posFrom; VecQw vel; } local;
     JTJUMPVIEW *view = (JTJUMPVIEW *)pjt;
     local.posFrom.q = PosLoWorld(pjt);
-    local.posFrom.f[2] = local.posFrom.f[2] + pjt->vecLocal.z;
+    local.posFrom.f[2] += pjt->vecLocal.z;
     local.vel.q = FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(local.posFrom.q, target, gravity, pjt->pphys->dvGravity);
     pjt->Slot35(local.vel.q);
     if (pjt->zapState == -1) {

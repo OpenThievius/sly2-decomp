@@ -3,13 +3,11 @@
 #include "alloc.h"
 #include "vu0inline.h"
 #include "crv.h"
-struct ROPESIM {
-    int g0; int g4; float gz; u8 unknown_0xC[0x20 - 0xC]; QW anchor0; QW anchor1; void *pxf0; void *pxf1; CRV *pcrv; int mode; int field_0x50;
-    QW *apos; QW *avel; float *as; float drag; u8 unknown_0x64[0x6C - 0x64]; float k6c; float k70; u8 unknown_0x74[0x84 - 0x74]; int capacity; float dsNode;
-};
+#include "ropesim.h"
+#include "xf.h"
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" void RemeasureRopeSim(ROPESIM *);
-extern "C" char D_002C44F0;
+extern "C" XF D_002C44F0;
 
 static inline QW TransformByRows(QW *rows, QW *source)
 {
@@ -30,13 +28,13 @@ ROPESIM *ConstructRopeSim(ROPESIM *prope, CRV *pcrv)
     request.cbAlign = 0x10;
     request.cb = pcrv->ccv << 2;
     void *pvArc = AllocateZeroedFrontMemory(&request);
-    prope->gz = -1750.0f;
+    ((VECTOR *)&prope->accGravity)->z = -1750.0f;
     prope->as = (float *)pvArc;
-    prope->drag = 3.0f;
-    prope->k6c = 500.0f;
-    prope->k70 = 5.0f;
-    prope->g0 = 0;
-    prope->g4 = 0;
+    prope->rDamping = 3.0f;
+    prope->bendSpring = 500.0f;
+    prope->bendDamping = 5.0f;
+    ((VECTOR *)&prope->accGravity)->x = 0.0f;
+    ((VECTOR *)&prope->accGravity)->y = 0.0f;
     CRV *crv = prope->pcrv;
     prope->capacity = crv->ccv;
     prope->dsNode = 300.0f;
@@ -47,13 +45,13 @@ ROPESIM *ConstructRopeSim(ROPESIM *prope, CRV *pcrv)
         QW *pdest = (QW *)(offset + (sptr)prope->apos);
         *pdest = TransformByRows(mat, ppos);
     }
-    prope->pxf1 = &D_002C44F0;
-    prope->pxf0 = &D_002C44F0;
+    prope->pxfEnd = &D_002C44F0;
+    prope->pxfStart = &D_002C44F0;
     CRV *crv2 = prope->pcrv;
     if (crv2->ccv > 0) {
         QW *apos = prope->apos;
-        prope->anchor0 = apos[0];
-        prope->anchor1 = apos[crv2->ccv - 1];
+        prope->posStart = apos[0];
+        prope->posEnd = apos[crv2->ccv - 1];
     }
     RemeasureRopeSim(prope);
     return prope;

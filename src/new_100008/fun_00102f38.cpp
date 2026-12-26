@@ -2,13 +2,12 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct AOT { int v[6]; };
 extern "C" void func_00207E08(BASIC *, CRef *, int, float, float, float, float);
-extern const AOT RO_002A3B48;
+extern const ARGTYPES<6> RO_002A3B48;
 
 CRef func_00102F38(BASIC *object, int count, CRef *args)
 {
-    AOT aotyp = RO_002A3B48;
+    ARGTYPES<6> aotyp = RO_002A3B48;
     CRef crefArg;
     crefArg.m_tagk = TAGK_Nil;
     int oid;

@@ -36,7 +36,7 @@ extern "C" void UpdateSpriteInstance(float dt, SPRITE *sprite, int iinst, AFFINE
             inst->t = 0.0f;
             inst->ikeyNext = 0;
         } else {
-            inst->t = inst->t + dt;
+            inst->t += dt;
         }
         RGBA add = *rgbaAdd;
         RGBA mul = *rgbaMul;

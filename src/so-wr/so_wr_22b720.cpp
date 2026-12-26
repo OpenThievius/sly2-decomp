@@ -362,10 +362,10 @@ float UNoise_22BE60(float frequency, float phase, float randomness)
     float left = UNoise_22BE60(lattice);
     float right = UNoise_22BE60(lattice + 1);
     if (lattice & 1) {
-        left = left * randomness;
+        left *= randomness;
         right = randomness * (right - 1.0f) + 1.0f;
     } else {
-        right = right * randomness;
+        right *= randomness;
         left = randomness * (left - 1.0f) + 1.0f;
     }
     float fraction = position - (float)lattice;
@@ -548,7 +548,7 @@ extern "C" void AddOscillatorWobble(WR *wr) {
     warp->swivelAxis = g_2a2dc0;
     warp->bendNoise.bias = 0.5f;
     warp->swivelNoise.bias = 0.5f;
-    wr->idNext = wr->idNext + 1;
+    wr->idNext += 1;
 }
 
 enum ENSK { ENSK_Get, ENSK_Set };

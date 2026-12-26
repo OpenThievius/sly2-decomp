@@ -26,13 +26,6 @@ void func_0022C818(ALO *, XF *);
 void UpdateAloXfWorld(ALO *);
 extern char D_002CA6A0[], D_002CA7A0[], D_002CA7E0[], D_002CA820[];
 }
-/* the two halfwords LoadAloFromBrx stores at XF 0xAC (a thousandth of the loaded scales, 1000 when the record has none): a view,
-   since this loader is their only reader and not a method of XF */
-struct XFLOADVIEW {
-    u8 unknown_0x0[0xAC];
-    /* 0xAC */ s16 limitLo;
-    /* 0xAE */ s16 limitHi;
-};
 static inline XF *ReadXf(ALO *palo, Bis *pbis)
 {
     int id = ReadBufferedS16(pbis);
@@ -63,14 +56,14 @@ extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
             unsigned flags = ReadBufferedU8(pbis);
             if (flags & 1) {
                 float scaleA = ReadBufferedFloat(pbis);
-                ((XFLOADVIEW *)rec)->limitHi = 1000;
-                ((XFLOADVIEW *)rec)->limitLo = (int)(scaleA * 1000.0f);
+                rec->limitHi = 1000;
+                rec->limitLo = (int)(scaleA * 1000.0f);
             } else if (flags & 2) {
-                ((XFLOADVIEW *)rec)->limitLo = (int)(ReadBufferedFloat(pbis) * 1000.0f);
-                ((XFLOADVIEW *)rec)->limitHi = (int)(ReadBufferedFloat(pbis) * 1000.0f);
+                rec->limitLo = (int)(ReadBufferedFloat(pbis) * 1000.0f);
+                rec->limitHi = (int)(ReadBufferedFloat(pbis) * 1000.0f);
             } else {
-                ((XFLOADVIEW *)rec)->limitLo = 1000;
-                ((XFLOADVIEW *)rec)->limitHi = 1000;
+                rec->limitLo = 1000;
+                rec->limitHi = 1000;
             }
             hasA = flags & 4;
             if (hasA) {

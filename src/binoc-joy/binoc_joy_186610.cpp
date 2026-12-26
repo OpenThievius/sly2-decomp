@@ -7,6 +7,7 @@
 #include "alloc.h"
 #include "alo.h"
 #include "act.h"
+#include "iklimb.h"
 #include "m2c_macros.h"
 #include "so.h"
 #include "xf.h"
@@ -35,33 +36,6 @@ void func_00186640(ACT1 *pact) {
 }
 
 struct Bis;
-
-/* the curve that turns a limb about the line to its target (its vtable is at offset 0, as ASEGANIM's): SolveIkLimb samples it */
-struct LIMBCURVE {
-    virtual void Slot1();
-    virtual void GetValue(float t, float svt, float *pg, float *pdg);
-};
-
-/* a two-bone limb solved for a target */
-struct IKLIMB {
-    /* 0x00 */ XF *xf0;     /* the transform posTarget is given in */
-    /* 0x04 */ XF *pxfUpper;
-    /* 0x08 */ XF *pxfLower;
-    /* 0x0C */ XF *pxfEnd;        /* the transform posEffector is given in: the walk up to pxfUpper's parent starts here */
-    /* 0x10 */ MATRIX4 matUpper;  /* the upper bone's rest transform */
-    /* 0x50 */ MATRIX3Q matLower; /* the lower bone's rest rotation */
-    /* 0x80 */ QW posLower;       /* the lower bone's rest position */
-    /* 0x90 */ QW axisBend;       /* the joint's axis */
-    /* 0xA0 */ QW posTarget;
-    /* 0xB0 */ QW posEffector;    /* the tip of the limb */
-    /* 0xC0 */ f32 sUpper;
-    /* 0xC4 */ f32 sLower;
-    /* 0xC8 */ f32 radBendRest;   /* the joint's angle at rest */
-    /* 0xCC */ f32 radTwist;      /* about the line to the target */
-    /* 0xD0 */ LIMBCURVE *pcurveTwist; /* sets radTwist when there is one */
-    /* 0xD4 */ f32 *ptTwist;      /* the time it is sampled at */
-    u8 unknown_0xD8[0x8];
-};
 
 extern "C" {
 unsigned ReadBufferedU8(Bis *);
@@ -106,12 +80,6 @@ extern "C" void LoadAloIkLimbs(ALO *palo, Bis *pbis)
     } while (remaining != 0);
 }
 
-/* the act of a limb's transform (kind 7) */
-struct ACTIK {
-    ACT act;
-    /* 0x1C */ IKLIMB *plimb;
-};
-
 // steer-ok: retail computes the matrix's address once for its four rows; TransformPoint on the rows directly scores 40 in SolveIkLimb
 static inline QW ConvertLocalPos(const MATRIX4 &mat, QW pos)
 {
@@ -144,8 +112,6 @@ extern "C" void RefreshAloIkLimbLengths(SO *pso)
         }
     }
 }
-
-struct LIMBCURVE;
 
 extern "C" float ComputeAngleBetweenVectors(QW, QW, QW *);
 
@@ -272,43 +238,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitSlotheaps_186ed8(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitSlotheaps_186ed8(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

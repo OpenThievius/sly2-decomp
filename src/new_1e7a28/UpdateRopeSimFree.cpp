@@ -7,30 +7,8 @@
 #include "vu0inline.h"
 #include "vectorops.h"
 #include "ps2inline.h"
-
-struct ROPESIM {
-    /* 0x00 */ QW gravity;
-    u8 unknown_0x10[0x10];
-    /* 0x20 */ QW anchor0;          /* the ends, in the frames of pxf0 and pxf1 */
-    /* 0x30 */ QW anchor1;
-    /* 0x40 */ XF *pxf0;
-    /* 0x44 */ XF *pxf1;
-    /* 0x48 */ CRV *pcrv;
-    /* 0x4C */ s32 mode;
-    u8 unknown_0x50[0x4];
-    /* 0x54 */ QW *apos;
-    /* 0x58 */ QW *avel;
-    /* 0x5C */ f32 *as;
-    /* 0x60 */ f32 drag;
-    /* 0x64 */ f32 stretchSpring;   /* towards the rest distance to each neighbour */
-    /* 0x68 */ f32 stretchDamping;
-    /* 0x6C */ f32 bendSpring;      /* towards the point between the neighbours */
-    /* 0x70 */ f32 bendDamping;
-    /* 0x74 */ f32 shapeSpring;     /* towards the hanging arc between the ends */
-    /* 0x78 */ f32 shapeDamping;
-};
-
-union VU_VECTOR { QW q; VECTOR v; };
+#include "vectorquad.h"
+#include "ropesim.h"
 
 static inline VectorHolder PlusTwoScaled(const QW &base, const QW &first, const QW &scaleFirst, const QW &second, const QW &scaleSecond)
 {
@@ -66,7 +44,6 @@ static inline VectorHolder Rooted(const QW &value)
 {
     return HolderOf(SqrtX(value));
 }
-
 
 static inline float Share(float share) { return share * g_2dded0.dt; }
 
@@ -200,10 +177,10 @@ void UpdateRopeSimFree(ROPESIM *prope)
     QW avelNext[64];
     QW aaccel[64];
     int ccv = prope->pcrv->ccv;
-    QW posFirst = TransformByMatrix(prope->anchor0, &prope->pxf0->matWorld);
-    QW velFirst = VelocityXfAtPos(prope->pxf0, 0, posFirst);
-    QW posLast = TransformByMatrix(prope->anchor1, &prope->pxf1->matWorld);
-    QW velLast = VelocityXfAtPos(prope->pxf1, 0, posLast);
+    QW posFirst = TransformByMatrix(prope->posStart, &prope->pxfStart->matWorld);
+    QW velFirst = VelocityXfAtPos(prope->pxfStart, 0, posFirst);
+    QW posLast = TransformByMatrix(prope->posEnd, &prope->pxfEnd->matWorld);
+    QW velLast = VelocityXfAtPos(prope->pxfEnd, 0, posLast);
     int icv;
     if ((u32)ccv > 64)
         return;
@@ -227,11 +204,11 @@ void UpdateRopeSimFree(ROPESIM *prope)
         float sag = slackFraction * Sqrt(GMax(length * length - SquaredDistance(aposStage[0], aposStage[ccv - 1]), 0.0f));
         for (icv = 1; icv < ccv - 1; icv++) {
             VectorHolder accelFree;
-            accelFree.m_q = AddScaled(prope->gravity, avelStage[icv], -prope->drag).m_q;
+            accelFree.m_q = AddScaled(prope->accGravity, avelStage[icv], -prope->rDamping).m_q;
             VectorHolder accel;
             accel.m_q = accelFree.m_q;
             if (prope->stretchSpring != 0.0f || prope->stretchDamping != 0.0f) {
-                VU_VECTOR dirPrev, dirNext, velPrev, velNext;
+                VECTORQUAD dirPrev, dirNext, velPrev, velNext;
                 dirPrev.q = Difference(aposStage[icv - 1], aposStage[icv]).m_q;
                 dirNext.q = Difference(aposStage[icv + 1], aposStage[icv]).m_q;
                 float lengthPrev = Normalize(&dirPrev.q, &g_2a2da0);
@@ -248,7 +225,7 @@ void UpdateRopeSimFree(ROPESIM *prope)
                 accel.m_q = PlusTwoScaled(accel.m_q, dirNext.q, scaleSpringNext.m_q, velNext.q, scaleDampingNext.m_q).m_q;
             }
             if (prope->bendSpring != 0.0f || prope->bendDamping != 0.0f) {
-                VU_VECTOR posGoal, velGoal, dir, velAlong;
+                VECTORQUAD posGoal, velGoal, dir, velAlong;
                 float uBetween = (prope->as[icv] - prope->as[icv - 1]) / (prope->as[icv + 1] - prope->as[icv - 1]);
                 posGoal.q = Interpolate(aposStage[icv - 1], aposStage[icv + 1], uBetween).m_q;
                 velGoal.q = Interpolate(avelStage[icv - 1], avelStage[icv + 1], uBetween).m_q;
@@ -260,7 +237,7 @@ void UpdateRopeSimFree(ROPESIM *prope)
                 accel.m_q = PlusTwoScaled(accel.m_q, dir.q, scaleSpring.m_q, velAlong.q, scaleDamping.m_q).m_q;
             }
             if (prope->shapeSpring != 0.0f || prope->shapeDamping != 0.0f) {
-                VU_VECTOR posGoal, velGoal, dir, velAlong;
+                VECTORQUAD posGoal, velGoal, dir, velAlong;
                 float uRope = prope->as[icv] / prope->as[ccv - 1];
                 posGoal.q = Interpolate(aposStage[0], aposStage[ccv - 1], uRope).m_q;
                 velGoal.q = Interpolate(avelStage[0], avelStage[ccv - 1], uRope).m_q;

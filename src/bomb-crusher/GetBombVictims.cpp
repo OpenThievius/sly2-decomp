@@ -6,8 +6,6 @@
 #include "so.h"
 #include "bomb.h"
 
-// local view of a GEOM's kind and BSP words (inside GEOM's unknown spans; read here only)
-struct GEOMBSPVIEW { u8 unknown_0x0[0xC]; s32 kind; u8 unknown_0x10[0x64]; s32 bsp; };
 struct VICTIMS { s32 cgeom; GEOM **ageom; s32 cpso; };
 extern "C" {
 extern char B_003DD490[];
@@ -40,19 +38,18 @@ extern "C" void GetBombVictims(BOMB *pbomb, int *pcpso, void **papso)
         GEOM *pgeom = v.ageom[igeom];
         SO *pso = pgeom->pso;
         SO *powner = pso->poxa->owner;
-        GEOMBSPVIEW *pview = (GEOMBSPVIEW *)pgeom;
-        if (pview->kind == 1)
+        if (pgeom->alo == 1)
             continue;
         if (powner == pbomb->poxa->owner)
             continue;
-        if (pview->bsp != 0) {
+        if (pgeom->bsp.absp != 0) {
             QW pos = pbomb->pos180;
             float r = FIsBasicDerivedFrom(powner, 0x34) ? pbomb->radiusJt : pbomb->radius;
             if (CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(pos, r, pgeom, 0x7FFFFFFF, 0, 0, 1, asbi) == 0)
                 continue;
         }
         apso[v.cpso] = pgeom->pso;
-        v.cpso = v.cpso + 1;
+        v.cpso += 1;
     }
     SortUniquePso(pbomb, &v.cpso, apso);
     *pcpso = v.cpso;

@@ -1,17 +1,17 @@
 #include "mount.h"
-struct M3 { QW row[3]; };
+#include "matrix3q.h"
 extern "C" QW g_2a2dc0;
 extern "C" QW g_2a2dd0;
 extern "C" char D_002BE800[];
 extern "C" char D_002BE810[];
-extern "C" M3 LoadRotateMatrixRad(float, QW);
-extern "C" void AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(MOUNT *, M3 *, void *);
+extern "C" MATRIX3Q LoadRotateMatrixRad(float, QW);
+extern "C" void AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(MOUNT *, MATRIX3Q *, void *);
 extern "C" void AccelSoTowardPosSpring(MOUNT *, QW, void *, QW, void *);
 void Mount_AccelToward(MOUNT *mount)
 {
     if (mount->state != 3) {
-        M3 copy;
-        M3 mat = LoadRotateMatrixRad(mount->radStick, g_2a2dc0);
+        MATRIX3Q copy;
+        MATRIX3Q mat = LoadRotateMatrixRad(mount->radStick, g_2a2dc0);
         copy = mat;
         AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(mount, &copy, D_002BE800);
         AccelSoTowardPosSpring(mount, g_2a2dd0, 0, mount->vecStick, D_002BE810);

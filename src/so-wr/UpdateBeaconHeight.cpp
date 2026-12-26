@@ -8,6 +8,9 @@
 #include "geom.h"
 #include "sw.h"
 #include "vectorops.h"
+#include "vectorquad.h"
+#include "cstackframe.h"
+#include "vec.h"
 
 #define FACE_FLAG_MARKED 0x4000 // the BSP walk sets it on each face it lists
 #define MAX_FACES 0x4000
@@ -18,7 +21,6 @@ enum BspWalkResult {
     BSP_WALK_FACES = 2    // the faces it meets are listed
 };
 
-union VU_SCALE { QW q; VECTOR v; };
 union PLANE { QW plane; struct { float x, y, z, w; } parts; };
 /* a face of a shape (geom.h's GEOMSURF) with the mark the BSP walk sets in its flags */
 struct PLN { QW plane; GEOMEDGE *pedge; s32 reserved; s32 grf; s32 pad; };
@@ -32,16 +34,6 @@ struct BEACON {
     /* 0x178 */ s32 heightCameraSerial; /* the camera activation the height was computed for */
     /* 0x17C */ s32 heightValid;
     /* 0x180 */ float height;        /* how far its head is raised so that the camera sees it over what is between them */
-};
-struct VU_QUAD {
-    QW m_q;
-    VU_QUAD() __asm__("func_002564C0");
-};
-class CStackFrame {
-public:
-    void *m_pvStack;
-    CStackFrame();
-    ~CStackFrame();
 };
 extern "C" {
 QW PosLoWorld(void *);
@@ -82,7 +74,7 @@ static inline void SetSightQuad(QW *corners, const QW &cameraPosition, const QW 
 /* The point at the fraction t from posA to posB */
 static inline QW PosBlend(const QW &posA, const QW &posB, float t)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = VectorFromFloat(1.0f - t);
     QW scaleA = scale.q;
     scale.q = VectorFromFloat(t);
@@ -114,7 +106,7 @@ extern "C" void UpdateBeaconHeight(BEACON *beacon)
     QW plane = PlaneThrough(cameraPosition.m_q, position.m_q, corners[1]);
     for (int corner = 0; corner < SIGHT_QUAD_CORNERS; corner++) {
         QW edge = VectorSub(*(corners + (corner + 1) % SIGHT_QUAD_CORNERS), *(corners + corner));
-        VU_QUAD planeCopy;
+        VEC planeCopy;
         planeCopy.m_q = plane;
         QW normal = CrossProduct(edge, planeCopy.m_q);
         normal = ScaleByReciprocalX(normal, SqrtX(SquaredLength(normal)));

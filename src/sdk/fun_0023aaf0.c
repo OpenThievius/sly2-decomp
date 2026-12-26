@@ -2,21 +2,7 @@
 #include "types.h"
 #include "ee.h"
 #include "interrupts.h"
-typedef struct SifEntry {
-    void (*function)();
-    void *argument;
-    int unused;
-} SifEntry;
-typedef struct SifState {
-    void *sendUncached;    /* 0x00, the uncached alias of the send buffer */
-    void *receiveUncached; /* 0x04, the same for the receive buffer */
-    int registerValue;
-    void *entries;         /* 0x0C, the SifEntry table B_0044EE00 */
-    int count;
-    int field14;
-    int field18;
-    u32 *list;
-} SifState;
+#include "sifcommand.h"
 typedef struct SifPacket {
     char pad0[0xC];
     int field0C;
@@ -33,8 +19,8 @@ extern char B_0044ED00[];
 extern char B_0044ED80[];
 extern SifPacket B_0044EDC0;
 extern int B_0044EDD4;
-extern SifState B_0044EDD8;
-extern SifEntry B_0044EE00[32];
+extern SifCommandState B_0044EDD8;
+extern SifCommandHandler B_0044EE00[32];
 extern u32 B_0044EF80[32];
 extern int D_002C5A60;
 void func_0023AA98();
@@ -52,14 +38,14 @@ void func_0023AAF0(void)
         return;
     }
     D_002C5A60 = 1;
-    B_0044EDD8.sendUncached = (void *)EE_UNCACHED(B_0044ED00);
-    B_0044EDD8.receiveUncached = (void *)EE_UNCACHED(B_0044ED80);
+    B_0044EDD8.receiveBuffer = (void *)EE_UNCACHED(B_0044ED00);
+    B_0044EDD8.sendBuffer = (void *)EE_UNCACHED(B_0044ED80);
     B_0044EDD8.registerValue = 0;
-    B_0044EDD8.entries = B_0044EE00;
-    B_0044EDD8.count = 0x20;
-    B_0044EDD8.field14 = 0;
-    B_0044EDD8.field18 = 0;
-    B_0044EDD8.list = B_0044EF80;
+    B_0044EDD8.systemHandlers = B_0044EE00;
+    B_0044EDD8.systemHandlerCount = 0x20;
+    B_0044EDD8.userHandlers = 0;
+    B_0044EDD8.userHandlerCount = 0;
+    B_0044EDD8.softwareRegisters = B_0044EF80;
     for (index = 0; index < 32; index++) {
         B_0044EE00[index].function = 0;
         B_0044EE00[index].argument = 0;

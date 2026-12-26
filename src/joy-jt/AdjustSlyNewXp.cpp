@@ -4,12 +4,7 @@
 #include "vu0inline.h"
 #include "clock.h"
 #include "xp.h"
-
-// the object behind JT::field_0x4D4: only the word at 0x1BC is read
-struct ATTACHEDOBJ {
-    u8 unknown_0x0[0x1BC];
-    s32 field_0x1BC;
-};
+#include "pzo_hide.h"
 
 extern "C" {
 void AdjustStepNewXp(STEP *, XP *, int);
@@ -27,7 +22,7 @@ void AdjustSlyNewXp(SLY *sly, XP *pxp, int iside)
         func_0019E9C8(sly->PvPipe(), pxp, iside);
         break;
     case 7:
-        if (pxp->kind == 0xE && sly->attachKind == 3 && sly->field_0x4D4->field_0x1BC != 0) {
+        if (pxp->kind == 0xE && sly->attachKind == 3 && ((ATTACHCRV *)sly->field_0x4D4)->field_0x1BC != 0) {
             pxp->bounce = 0.0f;
             if (sly->field_0x4CC == 0) {
                 pxp->friction = 0.0f;

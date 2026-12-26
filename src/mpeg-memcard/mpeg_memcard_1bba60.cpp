@@ -6,6 +6,7 @@
 #include "m2c_macros.h"
 #include "stgswitch.h"
 #include "so.h"
+#include "alloc.h"
 
 extern "C" int *PactAddStgAction_1BBA60(void *, int);
 
@@ -142,22 +143,20 @@ void AddStgActionDisablePart(s32 stage, s32 argument) {
 }
 }
 
-struct ALLOCREQ_1BBD48 { int cb; int cbAlign; };
-
 struct STGACTION_1BBD48 { int unk0; int *args; };
 
 extern "C" STGACTION_1BBD48 *PactAddStgAction_1BBD48(void *, int);
 
-extern "C" int *AllocateBackMemory(ALLOCREQ_1BBD48 *);
+extern "C" int *AllocateBackMemory(ALLOCREQ *);
 
-extern "C" void func_001BBD48(void *stg, int arg1, int arg2) {
+extern "C" void func_001BBD48(void *stg, int first, int second) {
     STGACTION_1BBD48 *action = PactAddStgAction_1BBD48(stg, 0xC);
-    ALLOCREQ_1BBD48 req;
+    ALLOCREQ req;
     req.cb = 8;
     req.cbAlign = 0x10;
     action->args = AllocateBackMemory(&req);
-    action->args[0] = arg1;
-    action->args[1] = arg2;
+    action->args[0] = first;
+    action->args[1] = second;
 }
 
 #define NULL 0
@@ -222,11 +221,11 @@ extern "C" void SetSoCnstrForce(SO *, s32);
 
 extern "C" void SetSoCnstrTorque(SO *, s32);
 
-extern "C" void StepStgSwitch(SO *, s32);
+extern "C" void StepStgSwitch(STGSWITCH *, s32);
 
 extern "C" s32 func_001CB518();
 
-extern "C" void func_001BBEA8(SO *object) {
+extern "C" void func_001BBEA8(STGSWITCH *object) {
     func_001CB518();
     StepStgSwitch(object, 0x609);
     if (object->pphys != 0) {
@@ -262,43 +261,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitObstacle(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitObstacle(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

@@ -2,7 +2,6 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct B8 { char b[8]; };
 extern "C" void SeekAsega(BASIC *, int, float, float);
 extern const struct B12 { int w[3]; } RO_002A3AF8;
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "goal.h"
+#include "goals.h"
 #include "jt.h"
 #include "joy.h"
 #include "sly2.h"
@@ -14,13 +14,6 @@ void UpdateVjoyPressTimes(JOY *);
 float atan2f(float, float);
 extern const LM g_2a4e58;
 }
-
-/* A goal that steers its actor to a target with a virtual joystick */
-struct GOALAPPROACHVJOY : GOAL {
-    /* 0x30 */ s32 state;
-    /* 0x34 */ f32 tState; /* when the state began */
-    /* 0x38 */ LO *ptarget;
-};
 
 /* a quadratic held in a quadword, as a CRef's (include/crefboxes.h, DivideScriptValues) */
 union CLQ_146B18 {
@@ -45,19 +38,19 @@ static inline float GLimitLm(LM *plm, float g)
     return g;
 }
 
-extern "C" void func_00146B18(GOALAPPROACHVJOY *pgoal, JOY *pjoy)
+extern "C" void func_00146B18(GOALPARTNERATTACK *pgoal, JOY *pjoy)
 {
     Goal_FillVjoy(pgoal, pjoy);
     switch (pgoal->state) {
     case 1: {
-        QW posTarget = PosLoWorld(pgoal->ptarget);
+        QW posTarget = PosLoWorld(pgoal->ploTarget);
         QW delta = VectorSub(posTarget, PosLoWorld(pgoal->pstep));
         pjoy->uStick = 1.0f;
         pjoy->radStick = atan2f(LaneYInGeneralRegister(delta), LaneX(delta));
         break;
     }
     case 2: {
-        QW posTarget = PosLoWorld(pgoal->ptarget);
+        QW posTarget = PosLoWorld(pgoal->ploTarget);
         QW delta = VectorSub(posTarget, PosLoWorld(pgoal->pstep));
         pjoy->uStick = 1.0f;
         pjoy->radStick = atan2f(LaneYInGeneralRegister(delta), LaneX(delta));
@@ -68,7 +61,7 @@ extern "C" void func_00146B18(GOALAPPROACHVJOY *pgoal, JOY *pjoy)
         break;
     }
     case 3: {
-        QW posTarget = PosLoWorld(pgoal->ptarget);
+        QW posTarget = PosLoWorld(pgoal->ploTarget);
         VectorHolder delta;
         delta.m_q = VectorSub(posTarget, PosLoWorld(pgoal->pstep));
         CLQ_146B18 clq = {{-0.25f, 0.0015624999f}};
@@ -82,7 +75,7 @@ extern "C" void func_00146B18(GOALAPPROACHVJOY *pgoal, JOY *pjoy)
         break;
     }
     case 4: {
-        QW posTarget = PosLoWorld(pgoal->ptarget);
+        QW posTarget = PosLoWorld(pgoal->ploTarget);
         QW delta = VectorSub(posTarget, PosLoWorld(pgoal->pstep));
         pjoy->uStick = 1.0f;
         pjoy->radStick = atan2f(LaneYInGeneralRegister(delta), LaneX(delta));

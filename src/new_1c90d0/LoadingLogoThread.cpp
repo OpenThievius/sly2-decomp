@@ -1,30 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "clock.h"
-struct SEMA_1C9190 { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
-struct XF2_1C9190 { float a, b, c, d, x, y, field_0x18, field_0x1C; };
+#include "fbsprite.h"
+#include "sema.h"
+#include "vifs.h"
 #ifdef __mips__
-struct DMAS_1C9190 { u8 unknown_0x0[0xC]; int mark; u8 unknown_0x10[0x10]; int field20; };
 struct FRM_1C9190 { u8 unknown_0x0[0x24]; int mark; u8 unknown_0x28[8]; int grf; };
 #else
 /* host: the frame's mark is the packet cursor, a pointer; the fixed offsets are retail's 4-byte layout */
-#include "vifs.h"
 #include "frm.h"
-typedef VIFS DMAS_1C9190;
 typedef FRM FRM_1C9190;
 #endif
 extern "C" {
 int WaitSema(int);
 int SignalSema(int);
-int ReferSemaStatus(int, SEMA_1C9190 *);
+int ReferSemaStatus(int, SEMAPARAM *);
 float sinf(float);
 void *memset(void *, int, unsigned int);
-void DrawLoadingLogo(void *, XF2_1C9190 *, float);
+void DrawLoadingLogo(void *, AFFINE2D *, float);
 void CloseFrame__Fv();
 void OpenFrame__Fv();
 void MarkClockTick__FP5CLOCK(CLOCK *, int);
-void AddDmaCnt__4DMAS(DMAS_1C9190 *);
-void AddVifDirect__4VIFSiP2QWi(DMAS_1C9190 *, int, void *, int);
-void EndDmaCnt__4DMAS(DMAS_1C9190 *);
+void AddDmaCnt__4DMAS(VIFS *);
+void AddVifDirect__4VIFSiP2QWi(VIFS *, int, void *, int);
+void EndDmaCnt__4DMAS(VIFS *);
 extern int B_003D3A3C;
 extern int B_003D3A40;
 extern int B_003D3A44;
@@ -37,16 +35,16 @@ extern float g_2c10b0;
 extern int g_2c10a0, g_2c10a4, g_2c10a8, g_2c10ac;
 extern float g_2c10c0[];
 extern float g_2bbb60[];
-extern DMAS_1C9190 g_2dea28;
+extern VIFS g_2dea28;
 extern FRM_1C9190 *g_2dea4c;
 extern char B_002DF260[];
 extern char B_002DEA00[];
 }
 
 #ifdef __mips__
-static inline void SetFrameMark(int mark)
+static inline void SetFrameMark(QW *mark)
 {
-    g_2dea4c->mark = mark;
+    g_2dea4c->mark = (int)mark;
 }
 #else
 static inline void SetFrameMark(QW *mark)
@@ -55,7 +53,7 @@ static inline void SetFrameMark(QW *mark)
 }
 #endif
 
-static inline void InitXf(XF2_1C9190 *pxf)
+static inline void InitXf(AFFINE2D *pxf)
 {
     memset(pxf, 0, sizeof(*pxf));
     pxf->d = 1.0f;
@@ -69,21 +67,16 @@ static inline void InitXf(XF2_1C9190 *pxf)
 // SetFrameMark is inline so the mark is read before g_2dea4c (retail's load order).
 extern "C" void LoadingLogoThread()
 {
-    SEMA_1C9190 status;
-    XF2_1C9190 xf;
+    SEMAPARAM status;
+    AFFINE2D xf;
     for (;;) {
         WaitSema(B_003D3A3C);
         g_2dedbc = 0;
         for (;;) {
             MarkClockTick__FP5CLOCK(&g_2dded0, 1);
             OpenFrame__Fv();
-#ifdef __mips__
-            SetFrameMark(g_2dea28.mark);
-            g_2dea28.field20 = 1;
-#else
             SetFrameMark((QW *)g_2dea28.pbCur);
             g_2dea28.field_0x20 = 1;
-#endif
             AddDmaCnt__4DMAS(&g_2dea28);
             AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, B_002DF260, 0);
             EndDmaCnt__4DMAS(&g_2dea28);
@@ -97,8 +90,8 @@ extern "C" void LoadingLogoThread()
             InitXf(&xf);
             xf.a = (float)g_2c10a0 * scale;
             xf.d = (float)g_2c10a4 * scale;
-            xf.x = (float)g_2c10a8;
-            xf.y = (float)g_2c10ac;
+            xf.e = (float)g_2c10a8;
+            xf.f = (float)g_2c10ac;
             float alpha = g_2c10c0[0] + elapsed * (g_2c10c0[1] + elapsed * g_2c10c0[2]);
             float low = g_2bbb60[0];
             float high = g_2bbb60[1];

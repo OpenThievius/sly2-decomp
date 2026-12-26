@@ -1,23 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* source:sly1-decomp soft_float.c PackDouble (src/lib, AGPL-3.0, same maintainers), a draft */
 #include "types.h"
-
-typedef struct Unpacked {
-    u32 kind;
-    s32 sign;
-    s32 exponent;
-    s32 pad;
-    union {
-        u64 ll;
-        u32 l[2];
-    } fraction;
-} Unpacked;
+#include "softfloat.h"
 
 #define IS_NAN(p) ((p)->kind < 2)
 #define IS_ZERO(p) (((p)->kind ^ 2) == 0)
 #define IS_INF(p) (((p)->kind ^ 4) == 0)
 
-u64 func_0023D338(Unpacked* p)
+u64 func_0023D338(UNPACKEDDOUBLE* p)
 {
     union {
         u64 u;
@@ -33,7 +23,7 @@ u64 func_0023D338(Unpacked* p)
 
     if (IS_NAN(p)) {
         expo = 0x7FF;
-        mant = mant | ((u64)1 << 51);
+        mant |= ((u64)1 << 51);
     } else if (IS_INF(p)) {
         expo = 0x7FF;
         mant = 0;
@@ -46,9 +36,9 @@ u64 func_0023D338(Unpacked* p)
             if (sh > 0x38) {
                 mant = 0;
             } else {
-                mant = mant >> sh;
+                mant >>= sh;
             }
-            mant = mant >> 8;
+            mant >>= 8;
         } else if (e >= 0x400) {
             expo = 0x7FF;
             mant = 0;
@@ -56,16 +46,16 @@ u64 func_0023D338(Unpacked* p)
             expo = e + 0x3FF;
             if ((mant & 0xFF) == 0x80) {
                 if ((mant & 0x100) != 0) {
-                    mant = mant + 0x80;
+                    mant += 0x80;
                 }
             } else {
-                mant = mant + 0x7F;
+                mant += 0x7F;
             }
             if (mant > 0x1FFFFFFFFFFFFFFFull) {
-                mant = mant >> 1;
-                expo = expo + 1;
+                mant >>= 1;
+                expo += 1;
             }
-            mant = mant >> 8;
+            mant >>= 8;
         }
     }
 

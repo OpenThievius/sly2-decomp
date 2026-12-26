@@ -10,11 +10,6 @@
 
 #include "murray.h"
 
-/* the words of MURRAY from 0x17FC (field_0x17FC to field_0x180C), indexed by the attack state */
-struct MURRAYATTACKANIMS {
-    u8 unknown_0x0[0x17FC];
-    /* 0x17FC */ ASEG *apaseg[5];
-};
 
 extern "C" {
 QW PosLoWorld(LO *);
@@ -46,7 +41,7 @@ extern "C" void SetMurrayAttackState(MURRAY *murray, int attack)
     murray->field_0x181C = 0;
     if (murray->field_0x190C != 0)
         RetractAsegaHandle(&murray->field_0x190C);
-    ASEG *paseg = ((MURRAYATTACKANIMS *)murray)->apaseg[attack];
+    ASEG *paseg = murray->apasegAttack[attack];
     LO *ptarget = (LO *)murray->field_0x10DC;
     murray->velGoal = g_2a2dd0;
     if (ptarget != 0 && murray->focusKind >= 2 && !(murray->pjoy->grfbtn & 8)) {

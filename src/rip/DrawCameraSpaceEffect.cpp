@@ -5,17 +5,12 @@
 #include "cm.h"
 #include "matrix3q.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
+#include "ripkinds.h"
 
-union VU_VECTOR { QW q; VECTOR v; };
 /* the flight an effect in camera space is given; only the word read here */
-struct SMACKFLIGHT { u8 unknown_0x0[0x40]; QW spinAxis; };
 
 /* an effect in camera space */
-struct SMACK : RIP {
-    /* 0xF0 */ SMACKFLIGHT *flight;
-    u8 unknown_0xF4[0xC];
-    /* 0x100 */ QW posCamera;
-};
 extern "C" {
 QW ConvertCmScreenToWorld(CM *, QW);
 MATRIX3Q MatMulMatTransMat(MATRIX3Q *, MATRIX3Q *);
@@ -45,7 +40,7 @@ extern "C" void DrawCameraSpaceEffect(SMACK *effect)
     MATRIX3Q turn;
     MATRIX3Q spin;
     MATRIX3Q drawn;
-    VU_VECTOR axis;
+    VECTORQUAD axis;
     float angle;
     QW pos = ConvertCmScreenToWorld(&B_002DDF40, effect->posCamera);
     MATRIX3Q *rotation = (MATRIX3Q *)&effect->field_0x40;

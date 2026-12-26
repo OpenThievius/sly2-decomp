@@ -9,16 +9,6 @@ struct CONSTR;
 struct XMG;
 struct BLENDENT;
 
-/* The words of Sly this function reads that sly.h does not have: the two foot XMGs (UpdateJtStand's local view has them too) and
-   the arc length that goes with the pipe or hang target at 0x1854. */
-struct SLYTARGETVIEW {
-    u8 unknown_0x0[0x1520];
-    /* 0x1520 */ u8 xmgLeft[0x100];
-    /* 0x1620 */ u8 xmgRight[0x100];
-    u8 unknown_0x1720[0x1858 - 0x1720];
-    /* 0x1858 */ f32 sTarget;
-};
-
 /* a class 0x13 object: its state word (GoalJump_Activate reads the same word) */
 struct LOCLASS13VIEW {
     u8 unknown_0x0[0x124];
@@ -54,7 +44,6 @@ void RebuildJtXmg(JT *, ALO *, float, ALO *, ACTADJ *, XMG *);
    or a hang target (class 0x13) his bounds touch */
 extern "C" void bevy_player_p5_states_18bce0(SLY *self, float dt)
 {
-    SLYTARGETVIEW *view = (SLYTARGETVIEW *)self;
 
     UpdateJt(self, dt);
     if ((int)(self->grfo >> 60) & 1) {
@@ -97,8 +86,8 @@ extern "C" void bevy_player_p5_states_18bce0(SLY *self, float dt)
             break;
         case 24:
             if (self->alookat[3]) {
-                XMG *left = (XMG *)view->xmgLeft;
-                XMG *right = (XMG *)view->xmgRight;
+                XMG *left = (XMG *)self->xmgLeft;
+                XMG *right = (XMG *)self->xmgRight;
                 RebuildJtXmg(self, (ALO *)self->field_0x19D8, D_FLT_002BF3DC, (ALO *)self->field_0x19E0, self->alookat[3], left);
                 RebuildJtXmg(self, (ALO *)self->field_0x19D4, D_FLT_002BF3DC, (ALO *)self->field_0x19DC, self->alookat[4], right);
                 FMatchJtXmg(self, left, self->alookat[3]);
@@ -112,7 +101,7 @@ extern "C" void bevy_player_p5_states_18bce0(SLY *self, float dt)
             if (FIsBasicDerivedFrom(self->field_0x1854, 0xB)) {
                 CRV *pcrv = (CRV *)self->field_0x1854;
                 for (int ibound = 0; ibound < 3; ibound++)
-                    FindCrvClosestPointFromS(pcrv, self->abounds[ibound], view->sTarget, 0, &apos[ibound], 0, 0, 0);
+                    FindCrvClosestPointFromS(pcrv, self->abounds[ibound], self->sTarget, 0, &apos[ibound], 0, 0, 0);
             } else {
                 if (!FIsBasicDerivedFrom(self->field_0x1854, 0x13))
                     goto done;
@@ -137,7 +126,7 @@ extern "C" void bevy_player_p5_states_18bce0(SLY *self, float dt)
                             SetJtState(self, 3, 1);
                     } else {
                         self->field_0xF5C = self->field_0x1854;
-                        self->sPipe = view->sTarget;
+                        self->sPipe = self->sTarget;
                         SetJtState(self, 8, -1);
                     }
                     break;

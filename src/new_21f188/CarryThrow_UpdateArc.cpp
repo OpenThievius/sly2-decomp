@@ -13,6 +13,7 @@
 #include "vu0inline.h"
 #include "vectorops.h"
 #include "ps2inline.h"
+#include "cstackframe.h"
 
 extern "C" {
 QW ConvertAloPos(void *, void *, QW);
@@ -37,14 +38,6 @@ extern float D_002C4104;
 extern QW g_2a2dc0;
 }
 extern SW B_003DD490;
-/* the allocator stack's frame: what PvAllocStack takes in its scope is released when it is destroyed */
-class CStackFrame {
-public:
-    CStackFrame();
-    ~CStackFrame();
-    void *m_pvPrev;
-};
-
 /* CARRYTHROW with the word that follows the fields carrythrow.h declares */
 struct CARRYTHROWARC : CARRYTHROW {
     /* 0x130 */ f32 tArc; /* the time the shown arc ends */

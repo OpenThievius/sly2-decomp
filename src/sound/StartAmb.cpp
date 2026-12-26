@@ -1,21 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "amb.h"
 #include "sndsystem.h"
+#include "sndplay.h"
 /* a sound record: kind 2 is a looping voice that reports back through OnAmbVoiceStarted */
 struct SFXREC { s32 kind; };
-/* the play request func_00232320 and func_002322F0 take (0x30 bytes, cleared first) */
-struct SNDPLAY {
-    s32 hBank;
-    u8 unknown_0x4[4];
-    s32 vol;
-    s32 pan;
-    s16 isndrec;
-    u8 unknown_0x12[0xE];
-    s16 pitch;
-    u8 unknown_0x22[6];
-    u32 grf;
-    u8 unknown_0x2C[4];
-};
 extern "C" {
 SFXREC *func_001FD028(SNDSYSTEM *, s32 sfxid);
 s16 func_001FD070(SNDSYSTEM *, SFXREC *);

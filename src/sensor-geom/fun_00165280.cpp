@@ -4,8 +4,8 @@
 /* The reference cell, 8 bytes: the declared copy constructor makes it a BLKmode aggregate in g++ 2.95 (a 16-byte stack slot,
    returned through memory) as in retail (docs/contributing/exceptions.md "Frames"). */
 struct CRefX { int tagk; int n; CRefX() {} CRefX(const CRefX &); };
-struct JOBMGR { u8 unknown_0x0[0x10]; int fieldA; int fieldB; int oid; };
 #include "sw.h"
+#include "jobmgr.h"
 struct CTaskHold {
     JOB *pother;
     TASK *ptask;
@@ -59,9 +59,9 @@ extern "C" void func_00165280(JOBMGR *self)
         CTaskHold hold(ptask, 3);
         RestoreTaskStateFromSave(ptask);
     }
-    TASK *pjob = PloFindSwObject_thunk(&B_003DD490, 0x105, self->oid, 0);
-    self->fieldA = pjob->job->oid;
-    self->fieldB = pjob->oid;
+    TASK *pjob = PloFindSwObject_thunk(&B_003DD490, 0x105, self->oidRestart, 0);
+    self->oidJob = pjob->job->oid;
+    self->oidTask = pjob->oid;
     {
     CTaskHold holdJob(pjob, 3);
     SetTaskState(pjob, 1);

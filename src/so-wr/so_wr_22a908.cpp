@@ -14,6 +14,7 @@
 #include "matrix3q.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "beacon.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define TEXT_BACK_COLOR 0x80603030 // RGBA words, alpha in the top byte
@@ -22,28 +23,11 @@
 struct JOB;
 
 /* what a beacon points at: the string id sits two links away */
-struct BEACONTEXT { u8 unknown_0x0[0x6C]; s32 stringId; };
-struct BEACONSOURCE { u8 unknown_0x0[0x7C]; BEACONTEXT *text; };
 
 enum BeaconKind {
     BEACON_KIND_NO_JOB = 0,   // shown while no job runs
     BEACON_KIND_JOB = 1,      // shown while one does
     BEACON_KIND_ALL_CLUES = 2 // shown while no job runs, every clue is found, the gadget is not acquired and the job's end task is done
-};
-
-struct BEACON : SO {
-    /* 0x150 */ s32 kind; /* BeaconKind */
-    u8 unknown_0x154[0xC];
-    /* 0x160 */ BEACONSOURCE *source;
-    u8 unknown_0x164[0x4];
-    /* 0x168 */ LO *target;
-    /* 0x16C */ ALO *head;
-    /* 0x170 */ ALO *beam;
-    /* 0x174 */ ALO *base;
-    u8 unknown_0x178[0x8];
-    /* 0x180 */ f32 height; /* how far above the target the beam ends (UpdateBeaconHeight) */
-    /* 0x184 */ s32 gadget; /* -1 for none */
-    /* 0x188 */ JOB *job;
 };
 
 extern "C" void func_001F3C70(SO *);

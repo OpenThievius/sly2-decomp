@@ -1,13 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
-
-/* one transfer of sceSifSetDma */
-struct SIFDMA {
-    void *src;
-    char *dst;
-    int size;
-    int attr;
-};
+#include "sifdmatransfer.h"
 
 /* an IOP module kept in memory: its image, and the arguments sceSifLoadModule passes on */
 struct IOPMODULE {
@@ -38,7 +31,7 @@ void sceSifInitRpc(int);
 int sceSifLoadFileReset(void);
 int sceSifLoadModule(char *, int, int);
 int sceSifRebootIop(const char *);
-unsigned int sceSifSetDma(SIFDMA *, int);
+unsigned int sceSifSetDma(SIFDMATRANSFER *, int);
 int sceSifSyncIop(void);
 }
 
@@ -88,12 +81,12 @@ extern "C" void func_001A7630(void)
         int cbLeft = pmodule->cb;
         int ib = 0;
         while (cbLeft != 0) {
-            SIFDMA dma;
+            SIFDMATRANSFER dma;
             int cb = Min(cbLeft, 0xFFFC0);
-            dma.src = pmodule->pb + ib;
-            dma.dst = pbIop + ib;
+            dma.source = pmodule->pb + ib;
+            dma.destination = pbIop + ib;
             dma.size = cb;
-            dma.attr = 0;
+            dma.attributes = 0;
             FlushCache(0);
             while (sceSifSetDma(&dma, 1) == 0) {
             }

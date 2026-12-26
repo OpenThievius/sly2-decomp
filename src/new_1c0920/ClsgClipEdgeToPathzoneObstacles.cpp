@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sly2.h"
 #include "pathzone.h"
-/* a line segment of an edge clipped against a pathzone or an obstacle (ClsgClipEdgeToPathzone, ClsgClipEdgeToObstacle, ClsgMergeAlsg): 0x60 bytes, layout not recovered here */
-struct LSG { u8 unknown_0x0[0x60]; };
+#include "lsg.h"
 extern "C" int ClsgClipEdgeToPathzone(PATHZONE *, QW, QW, int, LSG *, int);
 extern "C" int CobstacleFindPathzoneBox(PATHZONE *, void *, QW, QW, int, OBSTACLE **);
 extern "C" int ClsgClipEdgeToObstacle(OBSTACLE *, QW, QW, int, LSG *);

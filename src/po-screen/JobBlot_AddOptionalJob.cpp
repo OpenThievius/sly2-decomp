@@ -1,15 +1,13 @@
 #include "types.h"
-struct JobEntry { int job; int unk0x4; };
-struct Blot {
-    u8 unknown_0x0[0x110];
-    unsigned count;
-    JobEntry jobs[16];
-};
+#include "blot.h"
+/* JOBBLOT under its own name, so JobBlot_AddOptionalJob keeps its symbol */
+struct Blot : JOBBLOT {};
+
 void JobBlot_AddOptionalJob(Blot *blot, int job)
 {
-    unsigned count = blot->count;
+    unsigned count = blot->ctaskB;
     if (count < 16) {
-        blot->jobs[count].job = job;
-        blot->count = count + 1;
+        blot->ataskB[count].oid = job;
+        blot->ctaskB = count + 1;
     }
 }

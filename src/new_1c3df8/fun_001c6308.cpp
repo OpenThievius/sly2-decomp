@@ -7,6 +7,7 @@
 #include "sw.h"
 #include "clock.h"
 #include "vu0inline.h"
+#include "ripkinds.h"
 struct DPSPOT : SO {
     u8 unknown_0x150[0x50];
     f32 chance;
@@ -18,9 +19,6 @@ struct DPSPOT : SO {
     SO *psoB;
     s32 flag;
     f32 tLast;
-};
-struct RIPSPOT : RIP {
-    SO *pso;
 };
 extern "C" {
 float GRandInRange(float, float);
@@ -55,13 +53,13 @@ extern "C" void func_001C6308(DPSPOT *pdp)
                 else
                     pso = pdp->psoB;
                 if (pso != 0) {
-                    RIPSPOT *prip = (RIPSPOT *)CreateEffect(&B_003DD490, 4, 0);
+                    GLINT *prip = (GLINT *)CreateEffect(&B_003DD490, 4, 0);
                     if (prip != 0) {
                         pdp->tLast = g_2dded0.t;
                         float one = 1.0f;
                         prip->Slot1(PosLoWorld(pso), one, 0);
                         prip->palo = (ALO *)pdp->ptarget;
-                        prip->pso = pso;
+                        prip->host = pso;
                         QW vel = pdp->pxfAngular->vel;
                         float z = ((float *)&vel)[2];
                         float magnitude = z < 0.0f ? -z : z;

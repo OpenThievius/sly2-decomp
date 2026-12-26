@@ -1,14 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-#include "rip.h"
+#include "ripkinds.h"
 
 struct LO;
 QW PosLoWorld(struct LO *object);
-
-/* a GLINT follows an object: its RIP is followed by the object at 0xF0 */
-struct GLINT {
-    struct RIP rip;
-    struct LO *host;
-};
 
 /* Moves the effect to where its host object is. */
 void MoveFacingEffect(struct GLINT *effect) {

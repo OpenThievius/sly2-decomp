@@ -21,27 +21,27 @@ struct UnalignedWord {
     s32 value __attribute__((packed));
 };
 
-extern "C" uptr func_0023F938(EHFDE *arg0, CieState *arg1) {
+extern "C" uptr func_0023F938(EHFDE *fde, CieState *cie) {
     s32 nestedLength;
     uptr result;
     u8 *end;
     u8 *cursor;
-    arg1->augmentation = (const char *)arg0 - arg0->cieOffset + 13;
-    if (func_002401D8(arg1->augmentation, RO_002AB220) != 0 && func_002401D8(arg1->augmentation, RO_002AB228) != 0 && *(s8 *)arg1->augmentation != 0x7A) {
+    cie->augmentation = (const char *)fde - fde->cieOffset + 13;
+    if (func_002401D8(cie->augmentation, RO_002AB220) != 0 && func_002401D8(cie->augmentation, RO_002AB228) != 0 && *(s8 *)cie->augmentation != 0x7A) {
         result = 0;
     } else {
-        end = (u8 *)arg1->augmentation + strlen(arg1->augmentation);
+        end = (u8 *)cie->augmentation + strlen(cie->augmentation);
         cursor = end + 1;
-        if (func_002401D8(arg1->augmentation, RO_002AB228) == 0) {
-            arg1->field4 = ((UnalignedWord *)cursor)->value;
+        if (func_002401D8(cie->augmentation, RO_002AB228) == 0) {
+            cie->field4 = ((UnalignedWord *)cursor)->value;
             cursor = end + 5;
         } else {
-            arg1->field4 = 0;
+            cie->field4 = 0;
         }
-        cursor = func_0023F288(func_0023F240(cursor, &arg1->field8), &arg1->fieldC);
-        arg1->field10 = *cursor;
+        cursor = func_0023F288(func_0023F240(cursor, &cie->field8), &cie->fieldC);
+        cie->field10 = *cursor;
         cursor++;
-        if (*(s8 *)arg1->augmentation == 0x7A) {
+        if (*(s8 *)cie->augmentation == 0x7A) {
             cursor = func_0023F240(cursor, &nestedLength) + nestedLength;
         }
         result = (uptr)cursor;

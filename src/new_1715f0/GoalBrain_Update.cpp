@@ -6,16 +6,10 @@
 #include "sly2.h"
 #include "sw.h"
 #include "po.h"
-/* a new command starts from zero */
-struct CMD : GOALCMD {
-    CMD() { memset(this, 0, 0x70); }
-};
+#include "jt.h"
+#include "goalcmd.h"
+#include "jtzappart.h"
 struct HITFX;
-/* class 52 (the player), the one field of it this reads: the object it is looking at (a guard, or the guard its object belongs to) */
-struct JTVIEW {
-    u8 unknown_0x0[0xE20];
-    /* 0xE20 */ LO *field_0xE20;
-};
 extern "C" {
 int FGoalAnimDone(GOALANIM *);
 int FGoalNoticeDone(GOALNOTICE *);
@@ -51,7 +45,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
         case 16:
         case 17:
         {
-            CMD next;
+            NEWGOALCMD next;
             if (func_00177D20(goal) == 0) {
                 STEPGUARD *pguard = GOAL_GUARD(goal);
                 LO *ptarget = (LO *)pguard->Slot88();
@@ -90,14 +84,14 @@ void GoalBrain_Update(GOALBRAIN *goal) {
         case 2:
         {
             if (func_00177D20(goal) != 0) {
-                CMD next;
+                NEWGOALCMD next;
                 next.type = 0xC;
                 GoalBrain_SetCommand(goal, &next);
             } else {
                 STEPGUARD *pguard = GOAL_GUARD(goal);
                 LO *ptarget = (LO *)pguard->Slot88();
                 if (ptarget != 0) {
-                    CMD next;
+                    NEWGOALCMD next;
                     if (func_00208B38(GOAL_GUARD(goal), ptarget) != 0) {
                         next.type = 0x12;
                         next.args.arg = ptarget;
@@ -114,7 +108,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                     if (chosen != current) {
                         SetSearchGoal(search, (GOAL *)chosen);
                     } else if (func_00172550(search) != 0) {
-                        CMD next;
+                        NEWGOALCMD next;
                         next.type = 1;
                         GoalBrain_SetCommand(goal, &next);
                     }
@@ -125,11 +119,11 @@ void GoalBrain_Update(GOALBRAIN *goal) {
         case 3:
         {
             if (func_00177D20(goal) != 0) {
-                CMD next;
+                NEWGOALCMD next;
                 next.type = 0xC;
                 GoalBrain_SetCommand(goal, &next);
             } else if (FGoalAnimDone((GOALANIM *)goal->pgoalChild) != 0) {
-                CMD next;
+                NEWGOALCMD next;
                 if (FIsBasicDerivedFrom(GOAL_GUARD(goal), 0x3B) != 0) {
                     next.type = 0xD;
                     next.args.arg = goal->cmd.args.arg;
@@ -148,14 +142,14 @@ void GoalBrain_Update(GOALBRAIN *goal) {
         {
             GOALNOTICE *notice = (GOALNOTICE *)goal->pgoalChild;
             if (func_00177D20(goal) != 0) {
-                CMD next;
+                NEWGOALCMD next;
                 next.type = 0xC;
                 GoalBrain_SetCommand(goal, &next);
             } else if (FGoalNoticeDone(notice) == 0) {
                 STEPGUARD *pguard = GOAL_GUARD(goal);
                 LO *ptarget = (LO *)pguard->Slot88();
                 if (ptarget != GOAL_GUARD(goal)->pbasicAlert) {
-                    CMD next;
+                    NEWGOALCMD next;
                     if (ptarget != 0) {
                         if (func_00208B38(GOAL_GUARD(goal), ptarget) != 0) {
                             next.type = 0x12;
@@ -171,7 +165,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                         if (pother != 0) {
                             if (FIsBasicDerivedFrom(pother, 0x34) != 0) {
                                 if (((PO *)pother)->NAlertLevel() == 2) {
-                                    void *pvictim = func_00174898(((JTVIEW *)pother)->field_0xE20);
+                                    void *pvictim = func_00174898(((JTZAP *)((JT *)pother)->PvZap())->ptarget);
                                     if (pvictim != 0) {
                                         if (pvictim != GOAL_GUARD(goal)) {
                                             next.args.arg = pvictim;
@@ -185,7 +179,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                     GoalBrain_SetCommand(goal, &next);
                 }
             } else {
-                CMD next;
+                NEWGOALCMD next;
                 next.type = 1;
                 GoalBrain_SetCommand(goal, &next);
             }
@@ -193,7 +187,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
         }
         case 0:
         {
-            CMD next;
+            NEWGOALCMD next;
             next.type = 1;
             GoalBrain_SetCommand(goal, &next);
             break;
@@ -201,7 +195,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
         case 12:
         {
             if (func_00177D20(goal) == 0) {
-                CMD next;
+                NEWGOALCMD next;
                 next.type = 1;
                 GoalBrain_SetCommand(goal, &next);
             }
@@ -211,7 +205,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
         {
             if (FGoalAnimDone((GOALANIM *)goal->pgoalChild) != 0) {
                 HITFX *phitfx = SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(goal->pstep), GOAL_GUARD(goal));
-                CMD next;
+                NEWGOALCMD next;
                 next.type = 2;
                 next.args.arg = phitfx;
                 GoalBrain_SetCommand(goal, &next);

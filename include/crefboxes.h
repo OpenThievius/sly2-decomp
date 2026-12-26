@@ -8,6 +8,8 @@
 #define SLY2_CREFBOXES_H
 #include "sly2.h"
 #include "cref.h"
+#include "lm.h"
+#include "smp.h"
 
 struct SLOTHEAP;
 
@@ -21,8 +23,24 @@ struct VECTORBOX {
     s32 cref;
 };
 
+#ifdef __cplusplus
+/* a matrix by its rows, as SetScriptValueMatrix copies it into a MATRIXBOX (the built-ins that call it name this type) */
+struct MATRIX {
+    QW row[4];
+};
+#endif
 struct MATRIXBOX {
     struct MATRIX4 matrix;
+    s32 cref;
+};
+
+struct LMBOX {
+    struct LM lm;
+    s32 cref;
+};
+
+struct SMPBOX {
+    struct SMP smp;
     s32 cref;
 };
 

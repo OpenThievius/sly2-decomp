@@ -2,13 +2,12 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct AOT { int v[2]; };
-extern const AOT RO_002A3B70;
+extern const ARGTYPES<2> RO_002A3B70;
 extern "C" void SetGuardRefLists(BASIC *, CRef *, CRef *);
 
 CRef func_00103B38(BASIC *object, int count, CRef *args)
 {
-    AOT aotyp = RO_002A3B70;
+    ARGTYPES<2> aotyp = RO_002A3B70;
     CRef first;
     first.m_tagk = TAGK_Nil;
     CRef second;

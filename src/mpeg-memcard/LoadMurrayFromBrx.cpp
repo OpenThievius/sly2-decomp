@@ -2,8 +2,8 @@
 #include "sly2.h"
 struct Bis;
 #include "alloc.h"
-struct IKLIMB { int pad0; void *a; void *b; void *c; };
 #include "murray.h"
+#include "iklimb.h"
 extern "C" {
 extern char D_002C0270[];
 void LoadStepFromBrx(MURRAY *, Bis *);
@@ -20,19 +20,19 @@ extern "C" void LoadMurrayFromBrx(MURRAY *murray, Bis *bis)
     req.cb = 0xE0;
     req.cbAlign = 0x10;
     murray->pikLimbA = (IKLIMB *)AllocateZeroedFrontMemory(&req);
-    murray->pikLimbA->a = func_001F4C58(murray, 0x200, 6);
-    murray->pikLimbA->b = func_001F4C58(murray, 0x201, 6);
-    murray->pikLimbA->c = func_001F4C58(murray, 0x202, 1);
+    murray->pikLimbA->pxfUpper = (XF *)func_001F4C58(murray, 0x200, 6);
+    murray->pikLimbA->pxfLower = (XF *)func_001F4C58(murray, 0x201, 6);
+    murray->pikLimbA->pxfEnd = (XF *)func_001F4C58(murray, 0x202, 1);
     InitIkLimb(murray->pikLimbA);
     req.cb = 0xE0;
     req.cbAlign = 0x10;
     murray->pikLimbB = (IKLIMB *)AllocateZeroedFrontMemory(&req);
-    murray->pikLimbB->a = func_001F4C58(murray, 0x203, 6);
-    murray->pikLimbB->b = func_001F4C58(murray, 0x204, 6);
-    murray->pikLimbB->c = func_001F4C58(murray, 0x205, 1);
+    murray->pikLimbB->pxfUpper = (XF *)func_001F4C58(murray, 0x203, 6);
+    murray->pikLimbB->pxfLower = (XF *)func_001F4C58(murray, 0x204, 6);
+    murray->pikLimbB->pxfEnd = (XF *)func_001F4C58(murray, 0x205, 1);
     InitIkLimb(murray->pikLimbB);
-    murray->field_0x15F0 = murray->pikLimbA->c;
+    murray->field_0x15F0 = murray->pikLimbA->pxfEnd;
     murray->field_0x15F4 = func_001F4C58(murray, 0x202, 6);
-    murray->field_0x15F8 = murray->pikLimbB->c;
+    murray->field_0x15F8 = murray->pikLimbB->pxfEnd;
     murray->field_0x15FC = func_001F4C58(murray, 0x205, 6);
 }

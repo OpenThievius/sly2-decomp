@@ -8,10 +8,9 @@
 #include "ps2inline.h"
 #include "vu.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 
 struct SMP;
-
-union RIDEVECTOR { QW q; VECTOR v; };
 
 extern "C" {
 extern SMP D_002BF3F8;
@@ -45,17 +44,16 @@ static inline QW NormalizeOr(QW v, QW vecDefault)
     return ScaleByReciprocalX(v, length);
 }
 
-
 extern "C" void UpdateJtRide(SLY *psly)
 {
     MATRIX4 mat = *psly->ploJtcs->PmatWorld();
     psly->matHeading.row[0] = mat.row[0];
     psly->matHeading.row[1] = mat.row[1];
     psly->matHeading.row[2] = mat.row[2];
-    RIDEVECTOR angular;
+    VECTORQUAD angular;
     SmoothMatrix(PmatLoWorld(psly), &psly->matHeading, &D_002BF3F8, 0, &angular.q, g_2dded0.dt * 0.5f);
     psly->Slot36(angular.q);
-    RIDEVECTOR velocity;
+    VECTORQUAD velocity;
     QW minusOne = VectorHolderMoveFloat(-1.0f).m_q;
     QW posGoal = TransformPoint(Scale(psly->rideOffset, VU_VALUE(minusOne)), mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
     ApproachPointWithRamp(PosLoWorld(psly), posGoal, &D_002BF408, &velocity.q, g_2dded0.dt * 0.5f);

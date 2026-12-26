@@ -2,9 +2,8 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct B8 { char b[8]; };
 
-struct Raw12 { B8 x; int z; };
+struct Raw12 { ARGTYPES<2> x; int z; };
 extern "C" void Chaser_SetStateAngleRanges(BASIC *, int, void *, void *);
 extern "C" const Raw12 RO_002A4098;
 

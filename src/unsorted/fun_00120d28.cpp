@@ -1,11 +1,5 @@
 #include "cref.h"
-/* a cell of a Splice list: a count, the value (car) and the next cell (cdr) */
-struct CPair {
-    /* 0x00 */ s32 cref;
-    u8 unknown_0x4[0x4];
-    /* 0x08 */ CRef ref;
-    /* 0x10 */ CPair *next;
-};
+#include "timedcall.h"
 
 CRef *RefOpLength(CRef *arg0, int unused_a1, CRef *arg2) {
     int count;

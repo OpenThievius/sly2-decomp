@@ -2,29 +2,13 @@
 #include "alloc.h"
 #include "blot.h"
 #include "stackframe.h"
+#include "cfilelocation.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-/* cfilelocation.h's CFileLocation stores slot before hash in Set; this one stores hash first (23 words differ with the shared one) */
-struct CFileLocation { unsigned hash; unsigned slot; unsigned kind; unsigned field0C; char path[0x100]; void Clear(); int Set(const MOVIE *movie)
-    {
-        if (movie == 0) return 0;
-        unsigned slotNew = movie->field_0x4 ^ movie->field_0x3C;
-        unsigned hashNew = movie->field_0x0 ^ movie->field_0x34;
-        kind = 2;
-        hash = hashNew + 0xCA0;
-        slot = slotNew;
-        return slotNew != 0;
-    }
-};
 struct COUNTERS { u8 unknown_0x0[0xC]; int limit; };
-#ifdef __mips__
-struct STREAM { char bytes[0x70]; };
-#else
-#include "bislayout.h" /* host: the stream is the real class (vptr first, pointer-wide fields), never a flat retail-size view */
-typedef BufferedFileStream STREAM;
-#endif
+#include "filestream.h"
 extern "C" {
 void BufferedFileStream_Destructor(STREAM *, int);
 void *BufferedStream_ConstructFromBuffer(STREAM *, int, void *, int);

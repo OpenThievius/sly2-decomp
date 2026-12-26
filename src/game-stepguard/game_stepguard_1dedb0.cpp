@@ -60,9 +60,7 @@ void func_001DEDB0(LASER *plaser)
     }
 }
 
-struct UL { u64 v; } __attribute__((packed));
-
-extern "C" const UL RO_002A7AC0;
+extern "C" const PMFCONSTANT RO_002A7AC0;
 
 void func_001F5988(LASER *, void *);
 
@@ -92,7 +90,7 @@ void NotifyLaserXpEnded(LASER *plaser, void *psoOther)
         }
     }
     FreeSwMqList__FP2SWP2MQ(&B_003DD490, pxpFree);
-    QueueSwCallbackOnce(&B_003DD490, plaser, PMF_ARG(RO_002A7AC0, RO_002A7AC0.v), 0);
+    QueueSwCallbackOnce(&B_003DD490, plaser, PMF_ARG(RO_002A7AC0, RO_002A7AC0.value), 0);
 }
 
 struct CRV;
@@ -174,7 +172,7 @@ void AddLaserCustomXps(LASER *plaser, GEOM *pgeomOther, int cbsp, void *absp, vo
             float sAlong = LaneXInGeneralRegister(Length(posStart - posContact).m_q);
             VectorHolder normal = UnitHolder(posEnd - posStart);
             PxpAdd(&B_003DD490, plaser->ageom, pgeomOther, posContact.m_q, normal.m_q, 0.0f, 0xA, *(int *)&sAlong, 0, &pbeam->pxpFirst);
-            QueueSwCallbackOnce(&B_003DD490, plaser, PMF_ARG(RO_002A7AC0, RO_002A7AC0.v), 0);
+            QueueSwCallbackOnce(&B_003DD490, plaser, PMF_ARG(RO_002A7AC0, RO_002A7AC0.value), 0);
         }
     }
 }

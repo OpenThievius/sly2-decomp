@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-typedef union { double value; struct { unsigned int lsw; unsigned int msw; } parts; unsigned long l; } ieee_double_shape_type;
-#define EXTRACT_WORDS(ix0, ix1, d) do { ieee_double_shape_type ew_u; ew_u.value = (d); (ix0) = ew_u.parts.msw; (ix1) = ew_u.parts.lsw; } while (0)
-#define GET_HIGH_WORD(i, d) do { ieee_double_shape_type gh_u; gh_u.value = (d); (i) = gh_u.parts.msw; } while (0)
-#define SET_HIGH_WORD(d, v) do { ieee_double_shape_type sh_u; sh_u.value = (d); sh_u.parts.msw = (v); (d) = sh_u.value; } while (0)
+#include "mathbits.h"
 static const double ln2_hi = 6.93147180369123816490e-01; /* 0x3FE62E42, 0xFEE00000 */
 static const double ln2_lo = 1.90821492927058770002e-10; /* 0x3DEA39EF, 0x35793C76 */
 static const double two54 = 1.80143985094819840000e+16;  /* 0x43500000, 0x00000000 */

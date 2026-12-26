@@ -9,9 +9,6 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
-/* a pointer to member function read as the eight bytes that travel in one register */
-struct PMF8 { s64 value; } __attribute__((packed));
-
 void PrimeBomb(BOMB *pbomb, float dt);
 
 extern "C" {
@@ -22,7 +19,7 @@ int func_0013B1C8(SO *, LO *);
 void PrepareBombDetonation(BOMB *, QW, QW);
 void QueueSwCallback(SW *, void *, PMFARG, int);
 extern SW B_003DD490;
-extern const PMF8 D_002A4B10; /* the callback: a virtual member function, vtable index 0x4E */
+extern const PMFCONSTANT D_002A4B10; /* the callback: a virtual member function, vtable index 0x4E */
 extern QW g_2a2da0;
 }
 

@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "gamesave.h"
 #include "sw.h"
-struct TARGET { u8 unknown_0x0[0x110]; s32 iepisode; /* FormatEpselPercent, FormatEpselTime: indexes the world's per-episode save paths */ };
+#include "epsel.h"
 extern "C" SW B_003DD490;
 extern "C" const char RO_002A5168[];
 extern "C" CRef RefGetGameSaveValue(SAVEPATH *, void *);
@@ -11,9 +11,9 @@ extern "C" int sprintf(char *, const char *, ...);
 
 void FormatEpselTime(char *out)
 {
-    TARGET *hero = B_003DD490.ptarget;
-    if (hero) {
-        SAVEPATH *key = B_003DD490.apsavepathEpisodeDt[hero->iepisode];
+    EPSEL *epsel = (EPSEL *)B_003DD490.ptarget;
+    if (epsel) {
+        SAVEPATH *key = B_003DD490.apsavepathEpisodeDt[epsel->episode];
         if (key) {
             float seconds = RefGetGameSaveValue(key, &B_003D4A60).m_tag.m_g;
             int whole = (int)(seconds * 0.00027777778f);

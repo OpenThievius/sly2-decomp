@@ -2,12 +2,11 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct Raw8 { char b[8]; };
-extern "C" const Raw8 RO_002A3B10;
+extern "C" const ARGTYPES<2> RO_002A3B10;
 extern "C" void SetSndbankVolumeFactor(BASIC *, int, int, float);
 CRef RefCallSetSndbankVolumeFactor(BASIC *object, int count, CRef *args)
 {
-    Raw8 types;
+    ARGTYPES<2> types;
     int first;
     float second;
     types = RO_002A3B10;

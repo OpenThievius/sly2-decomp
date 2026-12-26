@@ -2,17 +2,13 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "clock.h"
-struct GOAL_17A8C8 : GOAL {
-    int state;
-    float tState;
-};
-struct B8 { char b[8]; };
-struct KT { union { struct { B8 a; B8 b; int c; }; int sgs[5]; }; };
+#include "bytes8.h"
+struct KT { union { struct { BYTES8 a; BYTES8 b; int c; }; int sgs[5]; }; };
 extern "C" const KT RO_002A55A0;
 extern "C" void Goal_Pop(void *);
-extern "C" void func_001EF038(GOAL_17A8C8 *);
+extern "C" void func_001EF038(GOALB0 *);
 extern "C" GOALANIM *func_00205438(STEPGUARD *, int);
-void func_0017A8C8(GOAL_17A8C8 *pgoal, int nState)
+void func_0017A8C8(GOALB0 *pgoal, int nState)
 {
     if (pgoal->state == nState)
         return;

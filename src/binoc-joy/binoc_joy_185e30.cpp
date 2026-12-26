@@ -12,48 +12,19 @@
 #include "vu.h"
 #include "vu0inline.h"
 #include "vu0class.h"
+#include "vectorquad.h"
+#include "blendentry.h"
+#include "asega.h"
+#include "plane.h"
 
-/* the object the binoc-joy splice method fills (name from the module; class unknown, so a local view: three quadwords from 0x1F30) */
-struct BINOC {
-    u8 unknown_0x0[0x1F30];
-    /* 0x1F30 */ QW field_0x1F30; /* reader: func_00185E30 */
-    /* 0x1F40 */ QW field_0x1F40;
-    /* 0x1F50 */ QW field_0x1F50;
-};
-
-void func_00185E30(BINOC *arg0, QW arg1, QW arg2, QW arg3)
+void func_00185E30(SLY *psly, QW firstVector, QW secondVector, QW thirdVector)
 {
-    arg0->field_0x1F30 = arg1;
-    arg0->field_0x1F40 = arg2;
-    arg0->field_0x1F50 = arg3;
+    *(QW *)&psly->aposSurfaceCheck[0] = firstVector;
+    *(QW *)&psly->aposSurfaceCheck[1] = secondVector;
+    *(QW *)&psly->aposSurfaceCheck[2] = thirdVector;
 }
 
 struct SMP;
-
-struct PLANELIST;
-
-union WALKVECTOR { QW q; VECTOR v; };
-
-/* the planes the surface's edges bound him with: func_001856B8 clears the count, func_001856C0 adds them */
-struct PLANELIST {
-    s32 cplane;
-    u8 unknown_0x4[0xC];
-    VECTOR aplane[8];
-};
-
-/* one entry of a plain blend: its weight, the animation and the velocity it moves at (BuildPlainBlend) */
-struct BLENDENT {
-    /* 0x00 */ f32 weight;
-    /* 0x04 */ struct ASEG *paseg;
-    u8 unknown_0x8[8];
-    /* 0x10 */ QW vel;
-};
-
-/* the word of a blend this function reads */
-struct BLENDVIEW {
-    u8 unknown_0x0[0x78];
-    /* 0x78 */ f32 speed;
-};
 
 extern "C" QW g_2a2dc0;
 
@@ -85,7 +56,7 @@ extern "C" QW func_00185A80(LO *pspire, PLANELIST *plist, QW velocity);
 
 extern "C" void SetJtState(SLY *, int, int);
 
-extern "C" void SolvePlainBlendWeights(JT *, BLENDENT *, void *);
+extern "C" void SolvePlainBlendWeights(JT *, BLENDENTRY *, void *);
 
 extern "C" void __as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 
@@ -152,8 +123,8 @@ static inline void PosFromFrame(QW *pposOut, const QW *poffset, const MATRIX3Q &
 extern "C" void UpdateJtSurfaceWalk(SLY *psly)
 {
     QW posSly = PosLoWorld(psly);
-    WALKVECTOR posClosest;
-    WALKVECTOR normalClosest;
+    VECTORQUAD posClosest;
+    VECTORQUAD normalClosest;
     Spire_FindClosestPoint(psly->field_0x1F18, posSly, &psly->ifaceSurface, &psly->ifaceSurface, &posClosest.q, &normalClosest.q);
     MATRIX4 mat;
     QW aposHit[3];
@@ -177,10 +148,10 @@ extern "C" void UpdateJtSurfaceWalk(SLY *psly)
                                &psly->ifaceSurface, 0, &aposHit[ipos], 0);
     normal = Unit(CrossProduct(VectorSub(aposHit[2], aposHit[0]), VectorSub(aposHit[1], aposHit[0])));
     psly->matHeading = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(normal, g_2a2dc0);
-    WALKVECTOR angular;
+    VECTORQUAD angular;
     SmoothMatrix(PmatLoWorld(psly), &psly->matHeading, &D_002BE920, 0, &angular.q, g_2dded0.dt * 0.5f);
     psly->Slot36(angular.q);
-    WALKVECTOR velocity;
+    VECTORQUAD velocity;
     ApproachPointWithRamp(posSly, posGoal, &D_002BE930, &velocity.q, g_2dded0.dt * 0.5f);
     PLANELIST planes;
     VECTOR aposCheck[3];
@@ -189,13 +160,13 @@ extern "C" void UpdateJtSurfaceWalk(SLY *psly)
     func_001856B8(psly->field_0x1F18, &planes);
     func_001856C0(psly->field_0x1F18, &planes, 3, (QW *)aposCheck, &D_002BE940, 10.0f);
     if (psly->pjoy->uStick > 0.0f) {
-        WALKVECTOR stick;
+        VECTORQUAD stick;
         SetVector(&stick.v, 0.0f, -psly->pjoy->xLeft, psly->pjoy->yLeft);
         stick.q = Rotate(stick.q, TransformRows3(g_2ddfa0, InverseOf(psly->matHeading)));
         stick.v.x = 0.0f;
         stick.q = VectorOfLength(stick.q, g_2a2dc0, psly->pjoy->uStick);
-        psly->velGoal = BlendX(VectorHolderFromValue(stick.v.y).m_q, ((BLENDENT *)psly->blendC)[1].vel, VectorHolderFromValue(stick.v.z).m_q, ((BLENDENT *)psly->blendC)[2].vel);
-        psly->velGoal = VectorScaleX(psly->velGoal, VectorHolderFromValue(((BLENDVIEW *)psly->field_0x1F10)->speed).m_q);
+        psly->velGoal = BlendX(VectorHolderFromValue(stick.v.y).m_q, ((BLENDENTRY *)psly->blendC)[1].vel, VectorHolderFromValue(stick.v.z).m_q, ((BLENDENTRY *)psly->blendC)[2].vel);
+        psly->velGoal = VectorScaleX(psly->velGoal, VectorHolderFromValue(((ASEG *)psly->field_0x1F10)->svtMaster).m_q);
     } else {
         VECTOR *pvel = (VECTOR *)&psly->velGoal;
         pvel->x = pvel->y = pvel->z = 0.0f;
@@ -211,7 +182,7 @@ extern "C" void UpdateJtSurfaceWalk(SLY *psly)
     int fWalking = LaneX(SquaredLength(psly->velGoal)) > 1.0f || psly->pjoy->uStick != 0.0f;
     if (fWalking) {
         SetJtState(psly, 0x15, 0xB);
-        SolvePlainBlendWeights(psly, (BLENDENT *)psly->blendC, psly->field_0x1F10);
+        SolvePlainBlendWeights(psly, (BLENDENTRY *)psly->blendC, psly->field_0x1F10);
         psly->Slot35(VectorAdd(velocity.q, Rotate(VectorScaleX(psly->velGoal, VectorHolderFromFloat(-1.0f).m_q), psly->matHeading)));
     } else {
         SetJtState(psly, 0x15, 0xA);
@@ -246,43 +217,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitSlotheaps_1864b8(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitSlotheaps_1864b8(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

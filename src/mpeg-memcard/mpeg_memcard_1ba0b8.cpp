@@ -14,6 +14,7 @@
 #include "matrix3q.h"
 #include "dl.h"
 #include "stackframe.h"
+#include "clock.h"
 
 /* ZONEGUARD, the guard class these functions belong to (class 60): stepguard.h */
 
@@ -153,10 +154,6 @@ extern "C" void func_001BA128(ZONEGUARD *self)
     }
 }
 
-struct Clock { float time; float dt; };
-
-extern "C" Clock g_2dded0;
-
 extern "C" LO *g_2e1e40;
 
 extern QW g_2a2dd0;
@@ -195,7 +192,7 @@ extern "C" void func_001BA408(ZONEGUARD *guard, int mode)
     } else {
         guard->modeLook = mode;
     }
-    guard->tModeLook = g_2dded0.time;
+    guard->tModeLook = g_2dded0.t;
     if (mode == 1) {
         ApplyAseg(guard->pasegLook, guard, 0.0f, 1.0f, 1, &guard->pasegaLook);
         BASIC *pasega = guard->pasegaLook;
@@ -232,9 +229,9 @@ s32 SetZoneScriptState_1BA598(s32, s32);           /* extern */
 
 void func_001EEF70();                            /* extern */
 
-void EnterZoneScriptBeh(s32 arg0) {
+void EnterZoneScriptBeh(s32 zoneScript) {
     func_001EEF70();
-    SetZoneScriptState_1BA598(arg0, 0);
+    SetZoneScriptState_1BA598(zoneScript, 0);
 }
 }
 
@@ -269,8 +266,6 @@ extern "C" int func_00227C90(sptr, QW);
 
 extern "C" void SetZoneScriptState_1BA608(ZONESCRIPTBEH *, int);
 
-extern "C" Clock g_2dded0;
-
 extern "C" LO *g_2e1e40;
 
 extern "C" void UpdateZoneScriptBeh(ZONESCRIPTBEH *self)
@@ -287,7 +282,7 @@ extern "C" void UpdateZoneScriptBeh(ZONESCRIPTBEH *self)
         case 1:
             if (func_00227C90((sptr)((ZONEGUARD *)GOAL_GUARD(self))->psensor->pvolume, PosLoWorld(g_2e1e40)) != 0)
                 SetZoneScriptState_1BA608(self, 0);
-            else if (((ZONEGUARD *)GOAL_GUARD(self))->reach < g_2dded0.time - self->tState)
+            else if (((ZONEGUARD *)GOAL_GUARD(self))->reach < g_2dded0.t - self->tState)
                 SetZoneScriptState_1BA608(self, 2);
             break;
         case 2:
@@ -406,43 +401,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitStgSwitch(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitStgSwitch(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

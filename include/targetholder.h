@@ -9,6 +9,7 @@ typedef struct TARGETVALUES {
     f32 field_0x8;
     u8 unknown_0xC[0x8];
     s16 field_0x14;
+    s32 field_0x18;        /* func_00256350 */
 } TARGETVALUES;
 typedef struct TARGETHOLDER {
     u8 unknown_0x0[0x20];

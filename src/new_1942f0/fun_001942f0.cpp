@@ -3,6 +3,7 @@
 #include "jmp.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "vectorquad.h"
 /* the target of an attach as func_001942F0 reads it: by class 0xC, 0x22 or 0x26 */
 struct TARGETVIEW { u8 unknown_0x0[0xEC]; int unkEC; u8 unknown_0xF0[0x1C]; float unk10C; u8 unknown_0x110[0x74]; float unk184; u8 unknown_0x188[0x14]; int unk19C; };
 static inline TARGETVIEW *TargetOf(ATTACH *pattach) { return (TARGETVIEW *)pattach->ptarget; }
@@ -11,7 +12,6 @@ extern "C" QW PosLoWorld(void *);
 extern "C" float atan2f(float, float);
 extern "C" void AddSafePointOnMember(void *, int, float);
 extern "C" void AddSafePointOnGeom(void *, int, QW);
-union QUADVECTOR { QW quad; float lane[4]; };
 void func_001942F0(ATTACH *pattach)
 {
     switch (pattach->kind) {
@@ -46,9 +46,9 @@ void func_001942F0(ATTACH *pattach)
             }
             QW ownerPosition = PosLoWorld(pattach->pjt);
             QW targetPosition = PosLoWorld(pattach->ptarget);
-            QUADVECTOR difference;
-            difference.quad = VectorSub(ownerPosition, targetPosition);
-            float angle = atan2f(difference.lane[1], difference.lane[0]) * scale;
+            VECTORQUAD difference;
+            difference.q = VectorSub(ownerPosition, targetPosition);
+            float angle = atan2f(difference.v.y, difference.v.x) * scale;
             AddSafePointOnMember(pattach->pjt->PvPart9E0(), pattach->imember, angle);
         }
         break;

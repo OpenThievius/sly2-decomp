@@ -1,7 +1,7 @@
 #include "cref.h"
 #include "gamesave.h"
 #include "stackframe.h"
-struct SAVEPATH { int csym; short *asym; };
+#include "savevars.h"
 extern "C" {
 SAVEPATH *PpathVaultFlag(void);
 CRef RefGetGameSaveValue(void *, SAVEDATA *);

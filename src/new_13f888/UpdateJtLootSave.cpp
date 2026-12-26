@@ -6,8 +6,7 @@
 #include "loot.h"
 #include "crfodb.h"
 #include "stackframe.h"
-/* a save path: the count of symbols and the symbol ids (PpathVaultFlag has the same record; the ids are read unsigned here) */
-struct SAVEPATH { int csym; u16 *asym; };
+#include "savevars.h"
 extern "C" {
 CRef func_001D8B20(const CRef &value, const char *first, ...);
 CRef func_001D8A38(const char *first, ...);
@@ -69,14 +68,14 @@ extern "C" void UpdateJtLootSave(JT *self, int mode, CRFODB *pcrfodb)
             SAVEPATH *ppathLevel = func_002109B8(level);
             int fMatch = 0;
             if (ppathLevel->csym >= 4) {
-                if (memcmp(ppath->asym, ppathLevel->asym, 8) == 0)
+                if (memcmp(ppath->asymid, ppathLevel->asymid, 8) == 0)
                     fMatch = 1;
             }
             if (fMatch != 0) {
                 CRFODB *apcrfodb[8];
                 int count = CploFindSwObjectsByClass(&B_003DD490, 5, 0x25, 0, 0xF, apcrfodb);
                 for (int index = 0; index < count; index++) {
-                    if (apcrfodb[index]->oid == ppath->asym[6]) {
+                    if (apcrfodb[index]->oid == ppath->asymid[6]) {
                         self->plootHeld->pguard = apcrfodb[index];
                         break;
                     }

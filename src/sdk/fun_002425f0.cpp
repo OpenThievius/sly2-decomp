@@ -1,21 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "ee.h"
+#include "sifremote.h"
 #include "interrupts.h"
 extern "C" {
-struct SifClient_2425F0 {
-    char field_0x0[0x24];
-    int field_0x24;
-};
-extern SifClient_2425F0 B_00450510;
+extern SifRpcClient B_00450510;
 extern int B_00450550;
 extern char D_002C81C0[];
 extern int D_002C6750;
 extern volatile int D_002C6770; // volatile-ok: semaphore id shared with the CD library's other threads
 extern int D_002C6780;
 extern int D_002C6790;
-int sceSifBindRpc(SifClient_2425F0 *client, unsigned int rpcNumber, unsigned int mode);
-int sceSifCallRpc(SifClient_2425F0 *client, int rpcNumber, int mode, void *sendBuffer, int sendSize,
+int sceSifBindRpc(SifRpcClient *client, unsigned int rpcNumber, unsigned int mode);
+int sceSifCallRpc(SifRpcClient *client, int rpcNumber, int mode, void *sendBuffer, int sendSize,
                   void *receiveBuffer, int receiveSize, void *endFunction, void *endParameter);
 void sceSifInitRpc(int);
 int PollSema(int);

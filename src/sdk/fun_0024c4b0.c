@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "mpeg.h"
+#include "mpegcallback.h"
 #include "ee.h"
 #include "interrupts.h"
-
-typedef struct DecoderMessage {
-    int command;
-    int field4[7];
-} DecoderMessage;
 
 /* what the channel 3 interrupt handler func_0024CB48 works from: it restarts the IPU colour conversion for the next macroblocks */
 typedef struct ColorConversion {
@@ -18,7 +14,7 @@ typedef struct ColorConversion {
     int passCount;
 } ColorConversion;
 
-int func_0024B670(MPEGHANDLE *handle, DecoderMessage *message);
+int func_0024B670(MPEGHANDLE *handle, sceMpegCbData *message);
 int AddDmacHandler_2(int channel, int (*handler)(int, void *), int next, void *argument);
 int func_0024CB48(int channel, void *argument);
 int func_00235248(int channel);
@@ -39,7 +35,7 @@ void func_0024FA38(MPEGDEC *decoder, const char *message);
 
 void func_0024C4B0(MPEGDEC *decoder, u32 outputAddress, int macroblockCount)
 {
-    DecoderMessage message;
+    sceMpegCbData message;
     ColorConversion conversion;
     int handlerId;
     conversion.passCount = macroblockCount / 0x3FF + 1;
@@ -54,7 +50,7 @@ void func_0024C4B0(MPEGDEC *decoder, u32 outputAddress, int macroblockCount)
     func_00235248(3);
     START_DMA_FROM_IPU(outputAddress, 0xFFC0); // steered: the do-while(0) macro around the DMA start gives retail's register order; honest best 6
     EE_REGISTER(volatile int, 0x10002000) = 0x700003FF;
-    message.command = 4;
+    message.type = 4;
     func_0024B670(decoder->handle, &message);
     while (conversion.passesDone < conversion.passCount) {
     }

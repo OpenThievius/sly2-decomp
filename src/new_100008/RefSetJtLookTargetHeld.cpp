@@ -2,12 +2,11 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct Raw8 { char b[8]; };
-extern "C" const Raw8 RO_002A3ED0;
+extern "C" const ARGTYPES<2> RO_002A3ED0;
 extern "C" void SetJtLookTargetHeld(BASIC *, int, int);
 CRef RefSetJtLookTargetHeld(BASIC *object, int count, CRef *args)
 {
-    Raw8 types;
+    ARGTYPES<2> types;
     int a;
     int b;
     types = RO_002A3ED0;

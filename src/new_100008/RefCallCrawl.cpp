@@ -2,14 +2,12 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct B8 { char b[8]; };
-struct B20 { B8 x; B8 y; int z; };
-extern "C" const B20 RO_002A3D48;
+extern "C" const ARGTYPES<5> RO_002A3D48;
 extern "C" void AddSeqRecordCrawl(BASIC *, int, float, float, int, int);
 
 CRef RefCallCrawl(BASIC *object, int count, CRef *args)
 {
-    B20 aotyp;
+    ARGTYPES<5> aotyp;
     int v0;
     float v1;
     float v2;

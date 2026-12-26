@@ -2,7 +2,6 @@
 struct SLOTHEAP;
 extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *); /* before crefboxes.h, which declares it without C linkage */
 #include "crefboxes.h"
-struct MATRIX { QW row[4]; };
 
 extern SLOTHEAP B_004521A0;
 
@@ -14,7 +13,7 @@ CRef *SetScriptValueMatrix(CRef *self, MATRIX *matrix)
     MATRIXBOX *box = (MATRIXBOX *)PvAllocSlotheapImpl(&B_004521A0);
     box->cref = 0;
     self->m_tag.m_pmatrix = &box->matrix;
-    box->cref = box->cref + 1;
+    box->cref += 1;
     *(MATRIX *)self->m_tag.m_pmatrix = *matrix;
     return self;
 }

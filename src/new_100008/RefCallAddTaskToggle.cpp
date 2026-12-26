@@ -2,12 +2,11 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct AOT { char b[16]; };
-extern "C" const AOT RO_002A4008;
+extern "C" const ARGTYPES<4> RO_002A4008;
 extern "C" void AddTaskToggle(BASIC *, int, CRef *, int, int);
 CRef RefCallAddTaskToggle(BASIC *object, int count, CRef *args)
 {
-    AOT aotyp = RO_002A4008;
+    ARGTYPES<4> aotyp = RO_002A4008;
     int oid, parent, level;
     CRef states;
     states.m_tagk = TAGK_Nil;

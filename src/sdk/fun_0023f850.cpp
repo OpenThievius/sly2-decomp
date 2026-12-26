@@ -3,15 +3,6 @@
 #include "types.h"
 #include "ehframe.h"
 extern "C" {
-/* One registered exception-frame table: the address range it covers and its entries sorted by address. func_0023F710 fills it on first use. */
-struct EHREGION {
-    unsigned low;
-    unsigned high;
-    void *source;
-    EHFDE **entries;
-    unsigned count;
-    EHREGION *next;
-};
 extern EHREGION *B_00450278;
 void func_0023F710(EHREGION *region);
 

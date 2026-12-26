@@ -1,5 +1,4 @@
 #include "sw.h"
-struct ENTRY { char b[8]; };
 void AddSwGrfEntry(SW *sw, LO *lo)
 {
     if (lo->grfSw & 0x40)
@@ -14,7 +13,7 @@ void AddSwGrfEntry(SW *sw, LO *lo)
                 runningEntry = dest;
             if (source->plo) {
                 source->plo->pgrfentry = dest;
-                *(ENTRY *)dest = *(ENTRY *)source;
+                *dest = *source;
                 dest++;
             }
         }

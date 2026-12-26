@@ -1,28 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-struct SAVEPATH { int c; short *as; };
 #include "alloc.h"
 #include "timedcall.h"
+#include "savevars.h"
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 extern "C" void ConvertListToSavePath(CPair *plist, SAVEPATH *ppath)
 {
-    ppath->c = 0;
-    ppath->as = 0;
+    ppath->csym = 0;
+    ppath->asymid = 0;
     CPair *ppair = plist;
     for (; ppair != 0; ppair = ppair->next) {
-        ppath->c = ppath->c + 1;
+        ppath->csym += 1;
     }
     ALLOCREQ req;
-    if (ppath->c == 0) {
+    if (ppath->csym == 0) {
         return;
     }
-    req.cb = ppath->c << 1;
+    req.cb = ppath->csym << 1;
     req.cbAlign = 0x10;
-    ppath->as = (short *)AllocateBackMemory(&req);
+    ppath->asymid = (u16 *)AllocateBackMemory(&req);
     int index = 0;
     for (ppair = plist; ppair != 0; ppair = ppair->next) {
         if (ppair->ref.m_tagk == 0x15 || ppair->ref.m_tagk == 0x18) {
             int value = ppair->ref.m_tag.m_n;
-            ppath->as[index] = value;
+            ppath->asymid[index] = value;
         }
         index++;
     }

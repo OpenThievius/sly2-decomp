@@ -3,6 +3,7 @@
 #include "pmfarg.h"
 #include "blot.h"
 #include "alloc.h"
+#include "cstackframe.h"
 struct SLOTHEAP;
 struct COLOR4 {
     char component[4];
@@ -120,11 +121,6 @@ struct GIFSBUFFER {
     u8 unknown_0x8[4];
     char *cursor;
     u8 unknown_0x10[0x20];
-};
-class CStackFrame {
-public:
-    CStackFrame();
-    ~CStackFrame();
 };
 #ifdef __mips__
 struct VIFSBUFFER { u8 unknown_0x0[0x30]; } __attribute__((aligned(16)));

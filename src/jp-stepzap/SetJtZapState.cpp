@@ -7,16 +7,13 @@
 #include "vu0inline.h"
 #include "clock.h"
 #include "joy.h"
-
-union VU_SCALE { QW q; VECTOR v; };
+#include "vectorquad.h"
+#include "clq.h"
 
 struct GLOWXF { char pad[0x20]; VECTOR rgba; };
-struct COEFFS { float c0, c1, c2; };
 struct GLOWSO { char pad[0x60]; GLOWXF *pxf; };
 struct GLOWLO { char pad[0xA8]; GLOWSO *pso; };
 struct SLYGLOW { char pad[0x19B8]; GLOWLO *aplo[2]; };
-struct JTFLAGS { char pad[0x15C]; int fZapping; char pad160[0x1B0 - 0x160]; QW normalZap; };
-
 
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
@@ -32,16 +29,16 @@ void ApplyAsegToHandle(void *, void *, int, void *, float, float);
 void func_001F1448(void *, void *, int, int, void *);
 extern VECTOR D_002BFA00;
 extern VECTOR D_002BFA10;
-extern COEFFS D_002BFA20;
+extern CLQ D_002BFA20;
 extern LM g_2bbb60;
 extern QW g_2a2dd0;
 extern CM B_002DDF40;
 }
 float RadNormalize(float);
 
-static inline float Quadratic(COEFFS *pcoeffs, float u)
+static inline float Quadratic(CLQ *pcoeffs, float u)
 {
-    return pcoeffs->c0 + u * (pcoeffs->c1 + u * pcoeffs->c2);
+    return pcoeffs->g0 + u * (pcoeffs->g1 + u * pcoeffs->g2);
 }
 
 static inline float GLimitLm(LM *plm, float g)
@@ -58,7 +55,7 @@ void FixStepAngularVelocity(STEP *);
 
 extern "C" void SetJtZapState(JTZAP *pzap, int state)
 {
-    VU_SCALE vel;
+    VECTORQUAD vel;
     void *paseg;
     int grf;
     int stateOld = pzap->state;
@@ -80,7 +77,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
             pvel->y = 0.0f;
             pvel->x = 0.0f;
         }
-        ((JTFLAGS *)pzap->pjt)->fZapping = 0;
+        pzap->pjt->magnet.field_0x0 = 0;
         pzap->tFlash = 3.4028235e38f;
         break;
     case 3:
@@ -109,12 +106,12 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
             prgba->y = 0.0f;
             prgba->x = 0.0f;
         }
-        ((JTFLAGS *)pzap->pjt)->fZapping = 1;
+        pzap->pjt->magnet.field_0x0 = 1;
         pzap->tFlash = g_2dded0.t;
         break;
     case 8: {
         QW velNow = pzap->pjt->GetVelocityVec();
-        if (-250.0f < LaneXMoved(DotProduct(velNow, ((JTFLAGS *)pzap->pjt)->normalZap))) {
+        if (-250.0f < LaneXMoved(DotProduct(velNow, pzap->pjt->matHeading.row[0]))) {
             state = 9;
         } else {
             vel.q = pzap->pjt->GetVelocityVec();

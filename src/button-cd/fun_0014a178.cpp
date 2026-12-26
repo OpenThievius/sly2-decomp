@@ -1,13 +1,12 @@
 #include "sly2.h"
-struct Entry { int a; int b; int c; };
-struct List { u8 unknown_0x0[0x54]; int count; Entry *items; };
-void func_0014A178(List *self, int a, int b)
+#include "goalpatrol.h"
+void func_0014A178(PATH *self, int a, int b)
 {
-    int count = self->count;
+    int count = self->cnode;
     if (count < 0x100) {
-        Entry *entry = &self->items[count];
-        entry->a = a;
-        entry->b = b;
-        self->count = self->count + 1;
+        PATHNODE *entry = &self->anode[count];
+        entry->kind = a;
+        entry->field_0x4 = b;
+        self->cnode += 1;
     }
 }

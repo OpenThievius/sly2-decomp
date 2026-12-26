@@ -6,12 +6,14 @@
 #include "clock.h"
 #include "types.h"
 #include "rip.h"
+#include "ripkinds.h"
 #include "geom.h"
 #include "sw.h"
 #include "xf.h"
 #include "expl.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "lsg.h"
 
 struct ALO;
 struct SO;
@@ -34,8 +36,6 @@ struct ROTATION { float rows[3][4]; } __attribute__((aligned(16)));
 
 /* a hit mark: rip.h's RIP, its rotation read here */
 struct STUCK { u8 unknown_0x0[0x40]; ROTATION rotation; };
-
-struct LEAF : RIP {};
 
 extern "C" {
 int FIsBasicDerivedFrom(void *basic, int classId);
@@ -81,9 +81,7 @@ extern "C" void CopyFallingEffectImpactShape(DROPLET *effect, EMITB *record)
     effect->impactShape = record->pinfo->field_0xC;
 }
 
-struct LSGHIT { QW pos; u8 unknown_0x10[0x50]; };
-
-extern "C" int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSGHIT *);
+extern "C" int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
 
 extern "C" RIP *CreateEffect(SW *, int, RIPG *);
 
@@ -93,8 +91,8 @@ extern "C" void EndEffect(RIP *, int);
 extern "C" void EndEffectWithImpact(DROPLET *effect, int insideTarget)
 {
     if (insideTarget != 0 && effect->impactShape != 0) {
-        LSGHIT hit;
-        hit.pos = effect->pos;
+        LSG hit;
+        hit.apos[0] = effect->pos;
         for (int index = 0; index < effect->psoTouch->cgeom; index++) {
             if (ClsgClipEdgeToObject(&effect->psoTouch->ageom[index], effect->posPrev, effect->pos, 1, &hit) != 0)
                 goto found;
@@ -103,7 +101,7 @@ extern "C" void EndEffectWithImpact(DROPLET *effect, int insideTarget)
         RIP *impact = CreateEffect(&B_003DD490, RIPKIND_IMPACT, 0);
         if (impact != 0) {
             float radius = 40.0f;
-            impact->Slot1(hit.pos, radius, 0);
+            impact->Slot1(hit.apos[0], radius, 0);
             impact->dtLifetime = 0.75f;
             impact->field_0x20 = radius;
             impact->radius.c1 = 30.0f;

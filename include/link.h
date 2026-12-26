@@ -15,7 +15,8 @@ struct LINK {
     /* 0x08 */ f32 field_0x8;         /* func_001F8300 sets 150.0 (class 0x34) or 75.0; func_001F83B0 sets it, func_001F83E0 reads it */
     /* 0x0C */ f32 field_0xC;         /* func_001F8300 sets 1.0; func_001F8410 sets it, func_001F8440 reads it */
     /* 0x10 */ struct PATHZONE *zone; /* the region: func_0017C3E8, func_0017E458, func_0017D8A8, func_001F37C8, GoalPartnerFollow_PpathzoneTarget read it */
-    u8 unknown_0x14[0x5C];
+    u8 unknown_0x14[0xC];
+    /* 0x20 */ u8 region[0x50];       /* GoalFollowCrv_Update hands its address to func_001BD718 with the zone */
 };
 
 #if defined(__mips__)

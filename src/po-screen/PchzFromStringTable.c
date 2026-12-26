@@ -1,14 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
+#include "stringtable.h"
 
-struct STRINGENTRY {
-    s32 id;
-    char *pch;
-};
-struct STRINGTABLE {
-    s32 count;
-    struct STRINGENTRY *entries;
-};
 extern char RO_002A8A98[];
 
 char *PchzFromStringTable(struct STRINGTABLE *table, s32 id) {

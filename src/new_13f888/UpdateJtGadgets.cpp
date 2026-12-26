@@ -2,24 +2,22 @@
 #include "jt.h"
 #include "clock.h"
 #include "joy.h"
-/* a gadget slot as UpdateJtGadgets reads it: GADGETSLOT's word at 4 is the slot's state here (jt.h declares it as the pool pointer UseSlyGadget leases from) */
-struct SLOT141A50 { int id; int state; int unknown_0x8; };
-struct GADGETDEF141A50 { int id; int unknown_0x4; int unknown_0x8; int power; u8 unknown_0xC[0x10]; };
+#include "shopmenu.h"
 extern "C" {
 int FButtonPressedWithin(JOY *, int, float);
 int GetJtPower(JT *);
 void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, int);
-void SetJtGadgetSlotState(JT *, SLOT141A50 *, int);
-extern GADGETDEF141A50 D_002BCD00[];
+void SetJtGadgetSlotState(JT *, GADGETSLOT *, int);
+extern GADGETDEF D_002BCD00[];
 extern int D_002C3258[];
 void UpdateJtGadgets(JT *self)
 {
     if (self->pjoy) {
         for (int index = 0; index < 3; index++) {
             int button = D_002C3258[index];
-            SLOT141A50 *slot = (SLOT141A50 *)&self->aslot[index];
-            int gadget = slot->id;
+            GADGETSLOT *slot = &self->aslot[index];
+            int gadget = slot->gadget;
             switch (slot->state) {
             case 0:
                 if (FButtonPressedWithin(self->pjoy, button, 0.15f)) {
@@ -29,7 +27,7 @@ void UpdateJtGadgets(JT *self)
                         SetEmitterUnpositioned(NewEmitter(0x2E), 0);
                         self->field_0x1304 = g_2dded0.t;
                     } else {
-                        SetJtGadgetSlotState(self, slot, D_002BCD00[gadget].id);
+                        SetJtGadgetSlotState(self, slot, D_002BCD00[gadget].slotState);
                     }
                 }
                 break;

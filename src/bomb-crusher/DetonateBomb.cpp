@@ -5,18 +5,18 @@
 #include "bomb.h"
 #include "expl.h"
 #include "wkr.h"
+#include "hitfx.h"
 #include "sw.h"
 #include "stackframe.h"
 /* the weapon record DetonateBomb sends, with a quadword past WKR's 0x60 bytes: the scale it measured the push with (one reader, so a local struct) */
 struct BOMBWKR : WKR { QW scale; };
 struct Frame_13B860 { u8 unknown_0x0[0x10]; };
-struct Phit_13B860 { u8 unknown_0x0[0x54]; int f54; };
 struct Link_13B860 { u8 unknown_0x0[0x14]; void **f14; };
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
 void GetBombVictims(BOMB *, int *, void ***);
 SO *PaloAbsorbWkr(WKR *);
-Phit_13B860 *PhitfxSpawn(int, QW, void *);
+HITFX *PhitfxSpawn(int, QW, void *);
 QW PosLoWorld(void *);
 void PrepareBombDetonation(BOMB *, QW, QW);
 extern SW B_003DD490;
@@ -84,7 +84,7 @@ void DetonateBomb(BOMB *self) {
                     owner = ((*link) == attacker) ? (void *)self : (*link);
                 }
             }
-            PhitfxSpawn(B_003DD490.field_0x402C, PosLoWorld(self), owner)->f54 = 1;
+            PhitfxSpawn(B_003DD490.field_0x402C, PosLoWorld(self), owner)->level = 1;
         }
         self->Remove();
         self->field_0x174 = 0;

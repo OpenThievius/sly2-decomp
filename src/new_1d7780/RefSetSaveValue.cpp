@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cref.h"
-struct SAVEVARREC { short symid; signed char savek; unsigned char cElement; unsigned short ib; unsigned short irecChild; unsigned short irecNext; };
-struct SAVEVARS { int crec; SAVEVARREC *arec; };
-struct SAVEPATH { int csym; unsigned short *asymid; };
-struct SAVEVARLOC { SAVEVARREC *prec; int iElement; };
-struct CLQ { float x, y, z, w; } __attribute__((aligned(16)));
-struct LM { float gMin, gMax; };
-struct SMP { float a, b, c; };
+#include "savevars.h"
+#include "crefboxes.h"
+#include "lm.h"
+#include "smp.h"
 extern "C" int FFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
 CRef RefSetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, CRef *pref, char *pbBase)
 {

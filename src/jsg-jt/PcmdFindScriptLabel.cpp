@@ -2,15 +2,14 @@
 #include "dl.h"
 #include "sly2.h"
 #include "script.h"
-struct CMD : PCMD { u8 unknown_0x8[0x10]; CMD *next; };
-extern "C" CMD *PcmdFindScriptLabel(SCRIPT *script, int label)
+extern "C" PCMDNODE *PcmdFindScriptLabel(SCRIPT *script, int label)
 {
     CListWalk walk(&script->slPcmd);
-    CMD *cmd = (CMD *)script->slPcmd.pvFirst;
+    PCMDNODE *cmd = (PCMDNODE *)script->slPcmd.pvFirst;
     while (cmd != 0) {
-        if (cmd->type == 9 && cmd->oid == label)
+        if (cmd->pcmd.type == 9 && cmd->pcmd.oid == label)
             break;
-        cmd = cmd->next;
+        cmd = cmd->pcmdNext;
     }
     return cmd;
 }

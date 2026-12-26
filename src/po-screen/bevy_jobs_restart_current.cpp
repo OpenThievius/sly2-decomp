@@ -23,7 +23,7 @@ void bevy_jobs_restart_current(RESTARTBLOT *blot) {
         && CGc_FFindScreen(B_003DA4F0) == 0 && FJoyButtonPressed(B_002DFC00, 0xF0) != 0) {
         ClearHandsOff(&B_003DD490, 0);
         if (blot->field_0x114 == 0 && B_003DD490.pjobCurrent != 0) {
-            g_2dd318 = g_2dd318 + 1;
+            g_2dd318 += 1;
             bevy_jobs_162df8(B_003DD490.pjobCurrent);
         }
         blot->Hide();

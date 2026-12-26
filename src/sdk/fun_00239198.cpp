@@ -1,4 +1,5 @@
 #include "types.h"
+#include "sifdmatransfer.h"
 extern "C" {
 struct SifRebootPacket_44C280 {
     u64 psize : 8;
@@ -10,7 +11,6 @@ struct SifRebootPacket_44C280 {
     s32 argument;
     char path[0x50];
 };
-struct SifDmaTransfer_239198 { void *src; void *dest; s32 size; s32 attr; };
 u32 func_0023A920(s32, s32);
 void func_0023B170(void *, s32);
 s32 sceSifGetReg(s32);
@@ -19,7 +19,7 @@ void sceSifSetReg(s32, s32);
 void sceSifStopDma();
 extern SifRebootPacket_44C280 B_0044C280;
 s32 func_00239198(char *path, s32 argument) {
-    SifDmaTransfer_239198 dma;
+    SIFDMATRANSFER dma;
     s32 destination;
     s32 length;
     func_0023A920(0, 0);
@@ -35,10 +35,10 @@ s32 func_00239198(char *path, s32 argument) {
     B_0044C280.fcode = 0x80000003;
     B_0044C280.dsize = 0;
     B_0044C280.psize = 0x68;
-    dma.src = &B_0044C280;
-    dma.dest = (void *)destination;
+    dma.source = &B_0044C280;
+    dma.destination = (void *)destination;
     dma.size = 0x68;
-    dma.attr = 0x44;
+    dma.attributes = 0x44;
     func_0023B170(&B_0044C280, 0x68);
     sceSifSetReg(4, 0x40000);
     if (sceSifSetDma(&dma, 1) != 0) {

@@ -2,6 +2,7 @@
 // source:sly1-decomp HandlePauseMenuInput (src/main/pause_menu.cpp, AGPL-3.0, same maintainers): display register types, a draft
 #include "types.h"
 #include "pausemenu.h"
+#include "lm.h"
 /* the limits of the display offset the player can set */
 #ifdef VERSION_EU
 #define DISPLAY_X_MIN 438.0f
@@ -14,7 +15,6 @@
 #define DISPLAY_Y_MIN 10.0f
 #define DISPLAY_Y_MAX 90.0f
 #endif
-struct LM { float gMin; float gMax; };
 struct SNDBANKS { u8 unknown_0x0[0x14C]; float gVolumeMusic; float gVolumeFx; };
 struct DisplayReg64 { u64 lo : 12; u64 mid : 11; u64 rest : 41; };
 struct DisplayReg32 { u32 lo : 12; u32 mid : 11; u32 rest : 9; u32 hi; } __attribute__((aligned(8)));

@@ -75,7 +75,7 @@ void UpdateBlotMovie(BLOT *blot)
     }
     SetBlotState(blot, state);
     if (blot->cur != -1) {
-        blot->labelTime = blot->labelTime + g_2ddf10;
+        blot->labelTime += g_2ddf10;
         UpdateRootSprite((void *)blot->asprite, g_2ddf10);
     }
 }

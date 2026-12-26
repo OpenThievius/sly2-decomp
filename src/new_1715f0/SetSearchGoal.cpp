@@ -1,15 +1,14 @@
-#include "goal.h"
-struct SEARCHER_1725E0 { u8 unknown_0x0[0x44]; GOAL *goal; int changed; };
-extern "C" void SetSearchGoal(SEARCHER_1725E0 *self, GOAL *goal) {
-    GOAL *old = self->goal;
+#include "goals.h"
+extern "C" void SetSearchGoal(GOALSEARCH *self, GOAL *goal) {
+    GOAL *old = self->pgoalSearch;
     if (goal != old) {
         if (old != 0) {
             old->Slot2();
         }
-        self->goal = goal;
+        self->pgoalSearch = goal;
         if (goal != 0) {
             goal->OnAdd();
         }
-        self->changed = 1;
+        self->fChanged = 1;
     }
 }

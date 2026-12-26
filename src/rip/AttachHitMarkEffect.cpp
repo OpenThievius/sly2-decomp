@@ -5,14 +5,11 @@
 #include "alloc.h"
 #include "matrix3q.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
+#include "hitmark.h"
 
 struct ALO;
 struct SO;
-union VU_VECTOR { QW q; VECTOR v; };
-/* a hit mark: an effect held on what was hit */
-struct STUCK : RIP {
-    s32 anchor; /* 0xF0: the transform its position is given in */
-};
 #define RIPKIND_HIT_MARK 10
 
 extern "C" {
@@ -36,9 +33,9 @@ static inline float Quadratic(RIPQUADRATIC *curve, float u)
 extern "C" STUCK *AttachHitMarkEffect(RIP *source, ALO *shown, SO *anchor, QW pos, QW normal)
 {
     STUCK *mark = 0;
-    VU_VECTOR posLocal;
+    VECTORQUAD posLocal;
     QW basis[3];
-    VU_VECTOR euler;
+    VECTORQUAD euler;
     MATRIX3Q turn;
     if (shown != 0) {
         mark = CreateEffect(B_003DD490, RIPKIND_HIT_MARK, 0);
@@ -73,7 +70,7 @@ extern "C" STUCK *AttachHitMarkEffect(RIP *source, ALO *shown, SO *anchor, QW po
                 mark->field_0x60 = rotation.row[2];
             }
             if (__builtin_fabsf(LaneXMoved(DotProduct(normal, g_2a2dc0))) < 0.7f) {
-                VU_VECTOR normalFlat;
+                VECTORQUAD normalFlat;
                 MATRIX3Q downhill;
                 normalFlat.q = normal;
                 normalFlat.v.z = zero;

@@ -8,19 +8,11 @@
 #define SLY2_SLOTSO_H
 #include "so.h"
 #include "rows3.h"
+#include "smp.h"
 
 struct CRV;
 struct ACT;
 struct ASEG;
-
-/* A smoothing block (Sly 1's name for it): SetSlotSoSmp fills one from a constant and a scale. */
-struct V3 {
-    f32 x, y, z;
-};
-struct SMP {
-    /* 0x0 */ V3 v;     /* SetSlotSoSmp: the constant at D_002C0248, x and y times the scale, z over its square root */
-    /* 0xC */ f32 scale;
-};
 
 /* One of the six 0xC-byte entries at 0x17C: func_001B0B78 sets oid to -1 and def from a table of six words. */
 struct SLOTDEF {
@@ -54,13 +46,15 @@ struct SLOTSO : SO {
     /* 0x1D8 */ f32 radHeading;        /* FSlotSoFacingHeading */
     u8 unknown_0x1DC[0x4];
     /* 0x1E0 */ ROWS3 rotation;        /* SetSlotSoHeading: the rotation LoadRotateMatrixRad builds from the heading */
-    /* 0x210 */ SMP smp;               /* SetSlotSoSmp */
+    /* 0x210 */ SMP smp;               /* SetSlotSoSmp: the constant at D_002C0248, the speeds times the scale, dtFast over its square root */
+    /* 0x21C */ f32 smpScale;          /* SetSlotSoSmp: that scale; SetSlotSoState doubles it */
     /* 0x220 */ s32 state;             /* UpdateSlotSo, FAbsorbSlotSoWkr; func_001B0B78 sets it to -1 */
     /* 0x224 */ f32 tState;            /* SetSlotSoState (unmatched) stores the clock (g_2dded0) at every change of state */
     /* 0x228 */ f32 tNext;             /* UpdateSlotSo */
     /* 0x22C */ f32 tFade;             /* UpdateSlotSo */
     /* 0x230 */ s32 field_0x230;      /* func_001B0B78 sets it to -1 */
-    u8 unknown_0x234[0x1C];
+    u8 unknown_0x234[0xC];
+    /* 0x240 */ QW posPrize;           /* SetSlotSoState: where its prize appears, in its own space */
 };
 
 #if defined(__mips__)

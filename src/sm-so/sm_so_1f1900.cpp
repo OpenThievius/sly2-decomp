@@ -7,8 +7,6 @@
 #include "prizespewer.h"
 #include "job.h"
 
-/* the object the guard's prig points at is a PrizeSpewer (prizespewer.h): SetPrizeSpewerObject sets its 0x158 (ploPrize), func_001F17F8 reads its 0x16C (psma) */
-struct RIGOBJ : PrizeSpewer {};
 
 extern "C" u64 GrfsgsFromSgs(int);
 
@@ -208,7 +206,7 @@ LO *func_001F1E20(STEPGUARD *s, QW pos)
     bevy_camera_follow_activity(B_002DEB30, 0x19, s);
     LO *result = SpewPrizes(s->prig, (&s->aguardact[0] + s->iguardactCur)->unkC);
     func_001F17F8_1F1E20(s, -1);
-    s->iguardactCur = s->iguardactCur + 1;
+    s->iguardactCur += 1;
     func_001F1CF8_1F1E20(s);
     return result;
 }

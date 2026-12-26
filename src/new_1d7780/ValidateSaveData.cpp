@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-struct REC { u8 unknown_0x0[4]; unsigned short ib; u8 unknown_0x6[4]; };
-struct SAVEVARS { int crec; REC *arec; };
-struct SAVEDATA { u8 unknown_0x0[0x5400]; int nLayout; int nChecksum; };
+#include "savevars.h"
+#include "memcard.h"
 void *memset(void *, int, unsigned int);
 inline int NChecksum(unsigned char *pb, int cb)
 {
@@ -13,7 +12,7 @@ inline int NChecksum(unsigned char *pb, int cb)
 }
 inline int NChecksumSaveVars(SAVEVARS *psavevars)
 {
-    return NChecksum((unsigned char *)psavevars->arec, psavevars->crec * sizeof(REC));
+    return NChecksum((unsigned char *)psavevars->arec, psavevars->crec * sizeof(SAVEVARREC));
 }
 extern "C" void ValidateSaveData(SAVEVARS *psavevars, SAVEDATA *psavedata)
 {

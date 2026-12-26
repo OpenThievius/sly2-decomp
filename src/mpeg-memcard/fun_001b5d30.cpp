@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "murray.h"
 #include "clock.h"
+#include "runblend.h"
 extern "C" {
 void SetXfKind(void *, XF *, int);
 void ResetRunBlendFootsteps(void *);
@@ -11,22 +12,9 @@ void ApplyAsegToHandle(float, float, void *, void *, int, void *);
 void func_001F1448(void *, void *, int, int, void *);
 extern QW g_2a2dd0;
 }
-/* What func_001B5D30 reads of the player past the fields of murray.h: the time of the last focus change and the animation bindings
-   of the focus states. */
-struct MURRAYFOCUSVIEW {
-    u8 unknown_0x0[0x1634];
-    void *pasegFocus1;
-    u8 unknown_0x1638[0xA8];
-    void *psm;
-    u8 unknown_0x16E4[0x10C];
-    void *pasegFocus2;
-    u8 unknown_0x17F4[0x4];
-    f32 tFocusChange;
-};
 
 extern "C" void func_001B5D30(MURRAY *m, int focus)
 {
-    MURRAYFOCUSVIEW *view = (MURRAYFOCUSVIEW *)m;
     if (focus == m->field_0x17F4)
         return;
     if (m->field_0x17F4 == 0) {
@@ -37,20 +25,20 @@ extern "C" void func_001B5D30(MURRAY *m, int focus)
     void *paseg = 0;
     void *psm = 0;
     int grfapl = 1;
-    view->tFocusChange = g_2dded0.t;
+    m->tFocusChange = g_2dded0.t;
     switch (focus) {
     case 0:
         SetXfKind(m, m->pxfLinear, 1);
         SetXfKind(m, m->pxfAngular, 1);
-        psm = view->psm;
+        psm = m->psmFocus;
         m->velGoal = g_2a2dd0;
         break;
     case 2:
-        paseg = view->pasegFocus2;
+        paseg = m->pasegFocusState2;
         grfapl = 9;
         break;
     case 1:
-        paseg = view->pasegFocus1;
+        paseg = ((RUNBLEND *)m->runBlendD)->pasegbl;
         ResetRunBlendFootsteps(m->runBlendD);
         grfapl = 9;
         break;

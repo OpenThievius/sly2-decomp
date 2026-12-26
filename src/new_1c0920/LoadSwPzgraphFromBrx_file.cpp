@@ -15,6 +15,7 @@
 #include "dl.h"
 #include "vu.h"
 #include "stackframe.h"
+#include "cstackframe.h"
 
 /* PZENTRY with its two child words as the array this walk indexes: the front (0) or back (1) child of the plane; the top bit marks a leaf,
    the rest of the word is then a pathzone's index */
@@ -57,20 +58,18 @@ extern "C" PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault)
     return 0;
 }
 
-struct ALLOCREQ_1C0EC0 { int size; int align; };
-
 extern "C" void LoadPzgraphFromBrx_1C0EC0(void *, int, int);
 
-extern "C" void *AllocateZeroedFrontMemory_1C0EC0(ALLOCREQ_1C0EC0 *);
+extern "C" void *AllocateZeroedFrontMemory_1C0EC0(ALLOCREQ *);
 
 extern "C" int ReadBufferedU32_1C0EC0(int);
 
 extern "C" void LoadSwPzgraphFromBrx(SW *psw, int stream) {
-    ALLOCREQ_1C0EC0 req;
+    ALLOCREQ req;
     int count = ReadBufferedU32_1C0EC0(stream);
     if (count != 0) {
-        req.size = 0x30;
-        req.align = 0x10;
+        req.cb = 0x30;
+        req.cbAlign = 0x10;
         void *graph = AllocateZeroedFrontMemory_1C0EC0(&req);
         psw->ppzgraph = (PZGRAPH *)graph;
         LoadPzgraphFromBrx_1C0EC0(graph, count, stream);
@@ -121,13 +120,11 @@ extern "C" void LoadPzgraphFromBrx(PZGRAPH *pzg, int cent, CBIS *pcbis)
         pzg->aoidPathzone[iint] = ReadBufferedS32_1C0F30(pcbis);
 }
 
-struct ALLOCREQ_1C10C8 { int cb; int cbAlign; };
-
 extern "C" LO *PloNew(int, int, int, int);
 
 extern "C" void SetupDefaultPathzone(LO *);
 
-extern "C" PZGRAPH *AllocateZeroedFrontMemory_1C10C8(ALLOCREQ_1C10C8 *);
+extern "C" PZGRAPH *AllocateZeroedFrontMemory_1C10C8(ALLOCREQ *);
 
 extern "C" void HookupPzgraph_1C10C8(PZGRAPH *);
 
@@ -136,7 +133,7 @@ extern "C" void func_001C10C8(SW *self)
     if (self->ppzgraph == 0) {
         self->ploPathzoneDefault = PloNew(0x11, 0, 0x2CA, -1);
         SetupDefaultPathzone(self->ploPathzoneDefault);
-        ALLOCREQ_1C10C8 req;
+        ALLOCREQ req;
         req.cb = 0x30;
         req.cbAlign = 0x10;
         self->ppzgraph = AllocateZeroedFrontMemory_1C10C8(&req);
@@ -649,13 +646,6 @@ struct PZSEARCH
 };
 
 struct LO;
-
-class CStackFrame {
-public:
-    void *m_pvStack;
-    CStackFrame();
-    ~CStackFrame();
-};
 
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 

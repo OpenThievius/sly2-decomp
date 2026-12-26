@@ -3,8 +3,8 @@
 #include "stepguard.h"
 #include "goalb9.h"
 #include "clock.h"
+#include "smp.h"
 struct CRV;
-struct SMP { float a, b, c, d; }; /* the smoothing block GSmooth reads */
 extern "C" void func_001EEF98(GOALB9 *);
 extern "C" int func_0017D188(GOALB9 *);
 extern "C" void func_0017D058(GOALB9 *, int);
@@ -30,9 +30,9 @@ extern "C" void func_0017CF10(GOALB9 *goal)
                 else
                     g_2dfb7c = ((VECTOR *)&GOAL_GUARD(goal)->velGoal)->z;
                 SMP smp;
-                smp.a = __builtin_fabsf(g_2dfb7c);
-                smp.b = 0;
-                smp.c = 0.1f;
+                smp.svFast = __builtin_fabsf(g_2dfb7c);
+                smp.svSlow = 0;
+                smp.dtFast = 0.1f;
                 *(f32 *)&goal->field_0x3C = GSmooth(*(f32 *)&goal->field_0x3C, g_2dfb7c, g_2dded0.dt, &smp, 0);
                 GOAL_GUARD(goal)->sPath = SWrapCrv((CRV *)GOAL_GUARD(goal)->ptargetPath, GOAL_GUARD(goal)->sPath + *(f32 *)&goal->field_0x3C * g_2dded0.dt);
             }

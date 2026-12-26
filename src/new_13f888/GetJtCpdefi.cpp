@@ -5,16 +5,8 @@
 #include "jt.h"
 #include "clock.h"
 #include "cm.h"
+#include "clq.h"
 
-struct LIMITS {
-    f32 lo;
-    f32 hi;
-};
-struct POLY3 {
-    f32 c0;
-    f32 c1;
-    f32 c2;
-};
 extern "C" {
 void GetSoCpdefi__FP2SOfP6CPDEFI(JT *, CPDEFI *);
 QW PosLoWorld(JT *);
@@ -34,9 +26,9 @@ extern float RO_002BCCA8;
 extern float RO_002BCCAC;
 extern float RO_002BCCB0;
 extern float RO_002BCCB4;
-extern POLY3 D_002BCCF0;
+extern CLQ D_002BCCF0;
 extern QW g_2a2dd0;
-extern LIMITS g_2bbb60;
+extern LM g_2bbb60;
 static inline float GClamp(float g, float lo, float hi)
 {
     if (g < lo)
@@ -105,15 +97,15 @@ void GetJtCpdefi(JT *pjt, CPDEFI *pcpdefi) {
     {
         QW vec = pjt->Slot34();
         float length = LaneX(SqrtX(SquaredLength(vec)));
-        float t = D_002BCCF0.c0 + length * (D_002BCCF0.c1 + length * D_002BCCF0.c2);
-        float tLow = g_2bbb60.lo;
-        float tHigh = g_2bbb60.hi;
+        float t = D_002BCCF0.g0 + length * (D_002BCCF0.g1 + length * D_002BCCF0.g2);
+        float tLow = g_2bbb60.gMin;
+        float tHigh = g_2bbb60.gMax;
         if (t < tLow) {
             t = tLow;
         } else if (tHigh < t) {
             t = tHigh;
         }
-        pcpdefi->sAdjust = pcpdefi->sAdjust * t;
+        pcpdefi->sAdjust *= t;
     }
 }
 }

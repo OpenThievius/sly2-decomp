@@ -3,7 +3,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "joy.h"
-struct SMP { float a; float b; float c; };
+#include "smp.h"
 struct PIPEV { char pad[0x28]; unsigned long grf; char pad2[0xE4 - 0x30]; int closed; };
 struct JTV { char pad0[0xC]; char *vptr; };
 struct JTPIPE {
@@ -191,11 +191,11 @@ extern "C" void UpdateJtActivePipe(JTPIPE *pjtpipe)
         stateNew = 1;
     }
     if (pjtpipe->fReverse != 0) vTarget = -vTarget;
-    l.smp.a = __builtin_fabsf(pjtpipe->sv1);
-    l.smp.b = 0.0f;
-    l.smp.c = 0.2f;
+    l.smp.svFast = __builtin_fabsf(pjtpipe->sv1);
+    l.smp.svSlow = 0.0f;
+    l.smp.dtFast = 0.2f;
     dt = g_2dded0[1];
-    pjtpipe->gStick = (-dt * vTarget) / l.smp.a + (1.0f - dt) * pjtpipe->gStick;
+    pjtpipe->gStick = (-dt * vTarget) / l.smp.svFast + (1.0f - dt) * pjtpipe->gStick;
     if (pjtpipe->pipe->closed == 0) {
         bevy_player_p14_19e110(pjtpipe, l.lm);
         GSmooth(pjtpipe->s, l.lm[0], g_2dded0[1], &l.smp, &l.out[0]);

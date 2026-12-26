@@ -5,36 +5,29 @@
 #include "types.h"
 #include "sly2.h"
 #include "m2c_macros.h"
+#include "ostrm.h"
 
 extern "C" {
-struct OSTRM {
-    s32 field_0x0;
-    s32 field_0x4;
-    s32 field_0x8;
-    s32 field_0xC;
-    s32 field_0x10;
-    s32 field_0x14;
-};
 
-struct OSTRM *__5OSTRMi(struct OSTRM *stream, s32 arg1) {
-    stream->field_0xC = arg1;
-    stream->field_0x0 = 0;
-    stream->field_0x4 = 0;
-    stream->field_0x8 = 0;
-    stream->field_0x10 = 0;
-    stream->field_0x14 = 0;
+struct OSTRM *__5OSTRMi(struct OSTRM *stream, s32 fileDescriptor) {
+    stream->fd = fileDescriptor;
+    stream->buf = 0;
+    stream->size = 0;
+    stream->pos = 0;
+    stream->bytesWritten = 0;
+    stream->count = 0;
     return stream;
 }
 }
 
 extern "C" {
-struct OSTRM *__5OSTRMPvi(struct OSTRM *stream, s32 arg1, s32 arg2) {
-    stream->field_0x0 = arg1;
-    stream->field_0x4 = arg2;
-    stream->field_0xC = -1;
-    stream->field_0x8 = 0;
-    stream->field_0x10 = 0;
-    stream->field_0x14 = 0;
+struct OSTRM *__5OSTRMPvi(struct OSTRM *stream, s32 buffer, s32 bufferSize) {
+    stream->buf = (char *)buffer;
+    stream->size = bufferSize;
+    stream->fd = -1;
+    stream->pos = 0;
+    stream->bytesWritten = 0;
+    stream->count = 0;
     return stream;
 }
 }
@@ -49,20 +42,13 @@ extern "C" void DestroyOutputStream(void *self, int flags)
 
 void CopyAb(void *, void *, unsigned int);
 
-struct OSTRM_20D660 {
-    char *buf;
-    int size;
-    int pos;
-    int fd;
-    int total;
-    int count;
-    char data[0x400];
+static inline int MinInt(int first, int second) { return (first < second) ? first : second; }
+
+/* OSTRM under its own name, so CbWrite keeps its symbol */
+struct OSTRM_20D660 : OSTRM {
     void Flush();
     int CbWrite(void *, int);
 };
-
-static inline int MinInt(int first, int second) { return (first < second) ? first : second; }
-
 // Retail tests buf, size and cb in a row and sends cb == 0 into the one inline `return 0` block that follows the
 // second cb test (bnel over `b epilogue; v0 = 0`), so the first test is part of the && chain, not a return of its own
 // (two `return 0`s get hoisted apart and the block disappears). The clamp is `movn cb, left, left < cb`: written as a
@@ -78,7 +64,7 @@ int OSTRM_20D660::CbWrite(void *src, int cb)
     if (buf != 0) {
         done = cb;
         CopyAb(buf + pos, src, cb);
-        pos = pos + cb;
+        pos += cb;
     } else {
         while (done < cb) {
             int left = cb - done;
@@ -92,12 +78,12 @@ int OSTRM_20D660::CbWrite(void *src, int cb)
             if (count == 0x400) Flush();
         }
     }
-    total += done;
+    bytesWritten += done;
     return cb;
 }
 
-struct OSTRM_20D798 { int unk0; int unk4; int unk8; int fd; int unk10; int count; char data[1]; };
-
+/* and Flush__5OSTRM keeps its */
+struct OSTRM_20D798 : OSTRM {};
 extern "C" void func_00236960(const char *, char *);
 
 extern "C" int func_00238528(int, char *, int);
@@ -114,7 +100,7 @@ void Flush__5OSTRM(OSTRM_20D798 *self)
 
     if (self->count == 0)
         return;
-    if (self->unk0 != 0)
+    if (self->buf != 0)
         return;
     if (self->fd < 0) {
         src = self->data;
@@ -161,43 +147,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitSlotheaps_20d878(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitSlotheaps_20d878(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

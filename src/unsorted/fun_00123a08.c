@@ -1,11 +1,10 @@
-#include "types.h"
+#include "cref.h"
 #include "clock.h"
 
-typedef struct RefCell { s32 tag; f32 value; } RefCell;
 
 
-RefCell *func_00123A08(RefCell *arg0) {
-    arg0->value = g_2dded0.t;
-    arg0->tag = 0x16;
+CRef *func_00123A08(CRef *arg0) {
+    arg0->m_tag.m_g = g_2dded0.t;
+    arg0->m_tagk = TAGK_F32;
     return arg0;
 }

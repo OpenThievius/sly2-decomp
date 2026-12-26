@@ -30,7 +30,7 @@ void EnterTask(TASK *task) {
         ActivateJobOfTask(task->job);
     if (!FTaskRunning(task))
         return;
-    task->cEnter = task->cEnter + 1;
+    task->cEnter += 1;
     SaveTaskVariables(task);
     bevy_camera_follow_activity(&B_002DEB30, 0x23, task);
     ApplyTaskToggles(task, 4, task->ctoggle, task->atoggle);

@@ -15,7 +15,6 @@ struct XA;
 struct SW;
 struct ASEG;
 enum OID { OID_NIL = -1 };
-union VU_SCALE { QW q; VECTOR v; };
 struct MATROWS3 { QW row[3]; };
 struct EFFECT { QW mat[3]; QW pos; };
 

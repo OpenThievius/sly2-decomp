@@ -7,6 +7,9 @@
 #include "m2c_macros.h"
 #include "include_asm.h"
 #include "ps2inline.h"
+#include "smp.h"
+#include "lm.h"
+#include "clq.h"
 
 #define PI 3.1415927f
 #define TWO_PI 6.2831855f
@@ -39,17 +42,10 @@ float GLimitAbs(float value, float limit)
     return result;
 }
 
-// How a value approaches its target: at the cruise speed, falling to the end speed over the last rampTime.
-struct SMP11D018 {
-    float cruiseSpeed;
-    float endSpeed;
-    float rampTime;
-};
-
 extern "C" int CSolveQuadratic(float, float, float, float *);
 
 // Moves value toward target for a time step; gives the new value and, when asked, the speed.
-extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP11D018 *smooth, float *newVelocity)
+extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP *smooth, float *newVelocity)
 {
     float roots[2];
     float position; // the distance left to the target, then the new value
@@ -57,7 +53,7 @@ extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP11
     int flipped = 0;
     float distance;
 
-    if (smooth->cruiseSpeed == 0.0f) {
+    if (smooth->svFast == 0.0f) {
         if (newVelocity)
             *newVelocity = 0.0f;
         return value;
@@ -67,12 +63,12 @@ extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP11
         distance = -distance;
         flipped = 1;
     }
-    float rampDistance = (smooth->endSpeed + smooth->cruiseSpeed) * smooth->rampTime * 0.5f;
+    float rampDistance = (smooth->svSlow + smooth->svFast) * smooth->dtFast * 0.5f;
     if (rampDistance <= distance) {
-        float cruiseTime = (distance - rampDistance) / smooth->cruiseSpeed;
+        float cruiseTime = (distance - rampDistance) / smooth->svFast;
         if (dt <= cruiseTime) {
-            velocity = -smooth->cruiseSpeed;
-            position = distance - smooth->cruiseSpeed * dt;
+            velocity = -smooth->svFast;
+            position = distance - smooth->svFast * dt;
         } else {
             dt -= cruiseTime;
             distance = rampDistance;
@@ -80,15 +76,15 @@ extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP11
         }
     } else {
     onRamp:
-        int rootCount = CSolveQuadratic((smooth->cruiseSpeed - smooth->endSpeed) / (2.0f * smooth->rampTime), smooth->endSpeed, -distance, roots);
+        int rootCount = CSolveQuadratic((smooth->svFast - smooth->svSlow) / (2.0f * smooth->dtFast), smooth->svSlow, -distance, roots);
         float timeLeft = roots[rootCount - 1] - dt;
         position = 0.0f;
         if (timeLeft > 0.0f) {
-            float speedChange = (smooth->cruiseSpeed - smooth->endSpeed) * timeLeft;
-            position = (speedChange * timeLeft) / (2.0f * smooth->rampTime) + smooth->endSpeed * timeLeft;
-            velocity = -(smooth->endSpeed + speedChange / smooth->rampTime);
+            float speedChange = (smooth->svFast - smooth->svSlow) * timeLeft;
+            position = (speedChange * timeLeft) / (2.0f * smooth->dtFast) + smooth->svSlow * timeLeft;
+            velocity = -(smooth->svSlow + speedChange / smooth->dtFast);
         } else {
-            velocity = -smooth->endSpeed;
+            velocity = -smooth->svSlow;
         }
     }
     if (flipped) {
@@ -96,14 +92,12 @@ extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP11
         if (newVelocity)
             *newVelocity = -velocity;
     } else {
-        position = position + target;
+        position += target;
         if (newVelocity)
             *newVelocity = velocity;
     }
     return position;
 }
-
-struct SMP { float cruiseSpeed, endSpeed, rampTime, unknown_0xC; };
 
 // SMP with a limit on how fast the speed itself may change, off at 0.
 struct SMPA { float cruiseSpeed, endSpeed, rampTime, maxAcceleration; };
@@ -134,8 +128,6 @@ extern "C" float ApproachValueClampingVelocity(float value, float speed, float t
 }
 
 INCLUDE_ASM(0X11D2C8);
-
-struct SMP;
 
 extern "C" float GSmooth__FfffP3SMPPf_11D2D0(float, float, float, SMP *, float *);
 
@@ -211,9 +203,9 @@ int CSolveQuadratic(float a, float b, float c, float *roots)
     float discriminant = b * b - 4.0f * a * c;
     if (discriminant < 0.0f)
         return 0;
-    a = a + a;
+    a += a;
     discriminant = Sqrt(discriminant) / a;
-    b = b / a;
+    b /= a;
     if (__builtin_fabsf(discriminant) < 0.0001f) {
         roots[0] = -b;
         return 1;
@@ -231,17 +223,12 @@ int CSolveQuadratic(float a, float b, float c, float *roots)
 
 extern "C" {
 // A quadratic: constant + linear * t + square * t * t.
-typedef struct CLQ {
-    f32 constant;
-    f32 linear;
-    f32 square;
-} CLQ;
 
 // The quadratic source(scale * t + offset).
 void RemapQuadraticParameter(CLQ *source, CLQ *dest, f32 scale, f32 offset) {
-    dest->square = (f32) (source->square * scale * scale);
-    dest->linear = (f32) ((2.0f * source->square * scale * offset) + (source->linear * scale));
-    dest->constant = (f32) ((source->square * offset * offset) + (source->linear * offset) + source->constant);
+    dest->g2 = (f32) (source->g2 * scale * scale);
+    dest->g1 = (f32) ((2.0f * source->g2 * scale * offset) + (source->g1 * scale));
+    dest->g0 = (f32) ((source->g2 * offset * offset) + (source->g1 * offset) + source->g0);
 }
 }
 
@@ -251,7 +238,7 @@ extern "C" void ComputeSinCos(float angle, float *sineOut, float *cosineOut)
     float halfTurns = (angle + HALF_PI) * ONE_OVER_PI;
     int halfTurnCount = (int)halfTurns;
     if (halfTurns < 0.0f)
-        halfTurnCount = halfTurnCount - 1;
+        halfTurnCount -= 1;
     angle = angle - (float)halfTurnCount * PI;
     int odd = halfTurnCount & 1;
     if (odd)
@@ -259,13 +246,13 @@ extern "C" void ComputeSinCos(float angle, float *sineOut, float *cosineOut)
     // The sine as a polynomial: angle holds the next odd power from here on.
     float angleSquared = angle * angle;
     float sine = angle;
-    angle = angle * angleSquared;
+    angle *= angleSquared;
     sine = sine + angle * -0.16666657f;
-    angle = angle * angleSquared;
+    angle *= angleSquared;
     sine = sine + angle * 0.0083330255f;
-    angle = angle * angleSquared;
+    angle *= angleSquared;
     sine = sine + angle * -0.00019807414f;
-    angle = angle * angleSquared;
+    angle *= angleSquared;
     sine = sine + angle * 2.601887e-06f;
     float lowest = -1.0f;
     float highest = 1.0f;
@@ -344,7 +331,7 @@ float GModPositive(float value, float modulus)
 {
     float remainder = fmodf(value, modulus);
     if (remainder < 0.0f)
-        remainder = remainder + modulus;
+        remainder += modulus;
     return remainder;
 }
 
@@ -355,25 +342,21 @@ void FitQuadraticCurve(CLQ *clq, f32 atZero, f32 atOne, f32 end, f32 atEnd) {
     f32 curvature;
 
     delta = atOne - atZero;
-    clq->constant = atZero;
+    clq->g0 = atZero;
     curvature = (((atEnd - atZero) / end) - delta) / (end - 1.0f);
-    clq->square = curvature;
-    clq->linear = (f32) (delta - curvature);
+    clq->g2 = curvature;
+    clq->g1 = (f32) (delta - curvature);
 }
 }
 
 extern "C" {
-typedef struct LM {
-    f32 low;
-    f32 high;
-} LM;
 
 // Whether a value lies inside a range, its ends left out.
 s32 FCheckLm__FP2LMf(LM *range, f32 value) {
     s32 result;
 
     result = 0;
-    if ((range->low < value) && (value < range->high)) {
+    if ((range->gMin < value) && (value < range->gMax)) {
         result = 1;
     }
     return result;
@@ -382,14 +365,15 @@ s32 FCheckLm__FP2LMf(LM *range, f32 value) {
 
 INCLUDE_ASM(0X11D940);
 
-struct LM_11D948 { float low; float high; };
+/* LM under its own name, so GLimitLm keeps its symbol */
+struct LM_11D948 : LM {};
 
 float GLimitLm(LM_11D948 *range, float value)
 {
-    if (value < range->low)
-        return range->low;
-    if (range->high < value)
-        return range->high;
+    if (value < range->gMin)
+        return range->gMin;
+    if (range->gMax < value)
+        return range->gMax;
     return value;
 }
 
@@ -581,9 +565,9 @@ extern "C" void ConvertHsv255ToRgb255(QW *userHsv, float *userRgb) {
     hsv.y *= BYTE_TO_UNIT;
     hsv.z *= BYTE_TO_UNIT;
     ConvertHsvToRgb__FP6VECTORT0_11DFA0(&hsv, userRgb);
-    userRgb[0] = userRgb[0] * UNIT_TO_BYTE;
-    userRgb[1] = userRgb[1] * UNIT_TO_BYTE;
-    userRgb[2] = userRgb[2] * UNIT_TO_BYTE;
+    userRgb[0] *= UNIT_TO_BYTE;
+    userRgb[1] *= UNIT_TO_BYTE;
+    userRgb[2] *= UNIT_TO_BYTE;
 }
 
 INCLUDE_ASM(0X11E020);

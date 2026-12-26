@@ -3,12 +3,11 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct AOT { int v[5]; };
-extern "C" const AOT RO_002A3DE0;
+extern "C" const ARGTYPES<5> RO_002A3DE0;
 extern "C" void AddSeqRecordConfrontCamera(BASIC *, QW, QW, float, float, int);
 CRef RefCallConfrontCamera(BASIC *object, int count, CRef *args)
 {
-    AOT aotyp = RO_002A3DE0;
+    ARGTYPES<5> aotyp = RO_002A3DE0;
     VECTOR v0, v1;
     float v2, v3;
     int v4;

@@ -32,8 +32,11 @@ struct FRAGILE : SO {
     /* 0x168 */ f32 scale;        /* func_0021BD18: how far the vertices are stretched along axis */
     u8 unknown_0x16C[0x4];
     /* 0x170 */ VECTOR axis;      /* InitFragile (x), func_0021BD18 */
-    /* 0x180 */ s32 fAngle;       /* func_0021C340: write the angle into the texture coordinates */
-    /* 0x184 */ f32 field184;     /* InitFragile */
+    /* 0x180 */ LO *ploTarget;    /* func_0021C1C8: the object whose way turns the texture; func_0021C340 writes the angle into the texture coordinates when it is set */
+    /* 0x184 */ f32 length;       /* InitFragile; func_0021C1C8 divides the distance the target moved by it */
+    /* 0x188 */ f32 travelled;    /* func_0021C1C8: the sum of that, each frame's angle; -4 while uFade is 0 */
+    u8 unknown_0x18C[0x4];
+    /* 0x190 */ QW lastPos;       /* func_0021C1C8: where the target was a frame ago */
 };
 
 extern "C" void InitSo();
@@ -45,7 +48,7 @@ void InitFragile(FRAGILE *fragile) {
     fragile->axis.x = 1.0f;
     paxis->y = 0.0f;
     paxis->z = 0.0f;
-    fragile->field184 = 100.0f;
+    fragile->length = 100.0f;
 }
 
 extern "C" void AddSoLoHierarchy(FRAGILE *);
@@ -181,48 +184,30 @@ void func_0021C0D8(FRAGILE *pfragile)
     }
 }
 
-struct Entry21C1C8 { float time; float uFade; float distance; char unknown_0xC[4]; MATRIX4 matrix; };
-
-/* the arc trail: an SO that keeps a ring of its past world matrices */
-struct Trail21C1C8 : SO {
-    /* 0x150 */ char unknown_0x150[0x4];
-    /* 0x154 */ int fPaused;
-    /* 0x158 */ int count;
-    /* 0x15C */ Entry21C1C8 *entries;
-    /* 0x160 */ int head;
-    /* 0x164 */ int stillFrames;
-    /* 0x168 */ char unknown_0x168[0x18];
-    /* 0x180 */ LO *target;
-    /* 0x184 */ float length;
-    /* 0x188 */ float travelled;
-    /* 0x18C */ char unknown_0x18C[4];
-    /* 0x190 */ QW lastPos;
-};
-
 extern "C" CLOCK g_2dded0;
 
-extern "C" void ProjectSoTransform(Trail21C1C8 *);
+extern "C" void ProjectSoTransform(FRAGILE *);
 
 extern "C" QW PosLoWorld(LO *);
 
-extern "C" void func_0021C5F8(Trail21C1C8 *, QW);
+extern "C" void func_0021C5F8(FRAGILE *, QW);
 
-extern "C" void func_0021C1C8(Trail21C1C8 *trail)
+extern "C" void func_0021C1C8(FRAGILE *trail)
 {
     ProjectSoTransform(trail);
-    if (trail->fPaused != 0) return;
-    int slot = trail->head;
-    trail->head = (slot + 1) % trail->count;
-    Entry21C1C8 *entry = &trail->entries[slot];
-    entry->time = g_2dded0.t;
-    entry->uFade = trail->uFade;
+    if (trail->fKeep != 0) return;
+    int slot = trail->iframeHead;
+    trail->iframeHead = (slot + 1) % trail->cframe;
+    FRAGMENTFRAME *entry = &trail->aframe[slot];
+    entry->t = g_2dded0.t;
+    entry->alpha = trail->uFade;
     MATRIX4 *source = trail->PmatWorld();
-    entry->matrix = *source;
-    if (trail->uFade <= 0.0f) trail->stillFrames = trail->stillFrames + 1;
-    else trail->stillFrames = 0;
-    if (trail->target != 0) {
+    entry->mat = *source;
+    if (trail->uFade <= 0.0f) trail->iframe = trail->iframe + 1;
+    else trail->iframe = 0;
+    if (trail->ploTarget != 0) {
         if (trail->uFade == 0.0f) trail->travelled = -4.0f;
-        QW pos = PosLoWorld(trail->target);
+        QW pos = PosLoWorld(trail->ploTarget);
         float length = trail->length;
         QW offset = VectorSub(trail->lastPos, pos);
         float travelled = trail->travelled;
@@ -230,7 +215,7 @@ extern "C" void func_0021C1C8(Trail21C1C8 *trail)
         trail->lastPos = pos;
         float total = travelled + LaneX(distance) / length;
         trail->travelled = total;
-        entry->distance = total;
+        entry->angle = total;
     }
     func_0021C5F8(trail, PosLoWorld(trail));
 }
@@ -274,7 +259,7 @@ extern "C" void func_0021C340(FRAGILE *ptrail)
                     pcolor->a = (u8)(int)(pframe0->alpha * uFade * (float)pvertex->rgbaB.a);
                     pcolor++;
                 }
-                if (puv && ptrail->fAngle) {
+                if (puv && ptrail->ploTarget) {
                     puv->angle = (int)(((1.0f - u) * pframe0->angle + u * pframe1->angle) * 4096.0f);
                     puv++;
                 }
@@ -288,13 +273,7 @@ extern "C" void func_0021C340(FRAGILE *ptrail)
     ptrail->uFade = uFadeSaved;
 }
 
-struct GLOB { u8 unknown_0x0[0x14]; };
-
-struct CENTER { float x, y, z; float pad[3]; };
-
-struct NODE { GLOB *glob; int pad; int pad2; NODE *next; };
-
-struct SO_21C5F8 { u8 unknown_0x0[0xBC]; GLOB *globs; u8 unknown_0xC0[4]; CENTER *centers; u8 unknown_0xC8[0x14]; NODE *first; };
+struct SO_21C5F8 { u8 unknown_0x0[0xBC]; GLOBREC *aglob; u8 unknown_0xC0[4]; SUBGLOB *centers; u8 unknown_0xC8[0x14]; FRAGMENTNODE *first; };
 
 extern "C" float func_00259D98(VECTOR *);
 
@@ -305,16 +284,16 @@ extern "C" float Vec4_GetZ(VECTOR *);
 void func_0021C5F8(SO_21C5F8 *so, QW center)
 {
     VECTOR vecCenter;
-    for (NODE *node = so->first; node != 0; node = node->next) {
-        int index = (int)(node->glob - so->globs);
-        CENTER *entry = (CENTER *)(index * sizeof(CENTER) + (uptr)so->centers);
+    for (FRAGMENTNODE *node = so->first; node != 0; node = node->next) {
+        int index = (int)(node->pglob - so->aglob);
+        SUBGLOB *entry = (SUBGLOB *)(index * sizeof(SUBGLOB) + (uptr)so->centers);
         *(QW *)&vecCenter = center;
         float x = func_00259D98(&vecCenter);
         float y = Vec4_GetY(&vecCenter);
         float z = Vec4_GetZ(&vecCenter);
-        entry->x = x;
-        entry->y = y;
-        entry->z = z;
+        entry->pos[0] = x;
+        entry->pos[1] = y;
+        entry->pos[2] = z;
     }
 }
 
@@ -345,43 +324,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void func_0021C6C8(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void func_0021C6C8(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

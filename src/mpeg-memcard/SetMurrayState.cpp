@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "murray.h"
+#include "runblend.h"
 #include "asega.h"
 #include "xf.h"
 #include "clock.h"
@@ -40,20 +41,6 @@ void ApplyAsegToHandle(ASEG *, void *, int, void *, float, float);
 void func_001F14F8(SM *, void *, int, int, int, void *);
 }
 
-/* Words of MURRAY that murray.h leaves inside its run blend parts or in JT's gap at 0x102C: the animations of states 1, 6, 10 and 16
-   (one reader here) */
-struct MURRAYSTATEANIMS {
-    u8 unknown_0x0[0x102C];
-    /* 0x102C */ SM *psmState16;
-    u8 unknown_0x1030[0x2F0];
-    /* 0x1320 */ u8 footstepsState1[0x4];
-    /* 0x1324 */ ASEG *pasegState1;
-    u8 unknown_0x1328[0x1F8];
-    /* 0x1520 */ SM *psmState6;
-    u8 unknown_0x1524[0x1C];
-    /* 0x1540 */ u8 footstepsState10[0x4];
-    /* 0x1544 */ ASEG *pasegState10;
-};
 
 extern "C" void SetMurrayState(MURRAY *pmurray, int state)
 {
@@ -161,8 +148,8 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         func_00142868(pmurray, 1);
         break;
     case 1:
-        pasegNew = ((MURRAYSTATEANIMS *)pmurray)->pasegState1;
-        pfootsteps = ((MURRAYSTATEANIMS *)pmurray)->footstepsState1;
+        pasegNew = (ASEG *)((RUNBLEND *)pmurray->runBlendA)->pasegbl;
+        pfootsteps = pmurray->runBlendA;
         goto blend;
     case 14:
         SetBinocState(pmurray->PvBinoc(), -1);
@@ -176,7 +163,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         pmurray->Slot90();
         return;
     case 6:
-        psm = ((MURRAYSTATEANIMS *)pmurray)->psmState6;
+        psm = pmurray->psmState6;
         break;
     case 4:
         switch (pmurray->field_0x144C) {
@@ -207,8 +194,8 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         pmurray->Slot90();
         return;
     case 10:
-        pasegNew = ((MURRAYSTATEANIMS *)pmurray)->pasegState10;
-        pfootsteps = ((MURRAYSTATEANIMS *)pmurray)->footstepsState10;
+        pasegNew = (ASEG *)((RUNBLEND *)pmurray->runBlendC)->pasegbl;
+        pfootsteps = pmurray->runBlendC;
     blend:
         cAseg = 9;
         ResetRunBlendFootsteps(pfootsteps);
@@ -221,7 +208,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         pmurray->Slot35(g_2a2dd0);
         return;
     case 16:
-        psm = ((MURRAYSTATEANIMS *)pmurray)->psmState16;
+        psm = pmurray->field_0x102C;
     case 17: case 18:
         SetXfKind(pmurray, pmurray->pxfLinear, 1);
         SetXfKind(pmurray, pmurray->pxfAngular, 1);

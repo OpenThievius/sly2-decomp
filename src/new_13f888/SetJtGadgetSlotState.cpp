@@ -1,16 +1,14 @@
-struct CLOCKT { float t; };
-extern "C" CLOCKT g_2dded0;
-struct SLOT { int gadget; int state; float t; };
+#include "clock.h"
 #include "jt.h"
 
-void SetJtGadgetSlotState(JT *jt, SLOT *slot, int state)
+void SetJtGadgetSlotState(JT *jt, GADGETSLOT *slot, int state)
 {
     if (slot->state == state)
         return;
     if (slot->state == 1)
         jt->Slot102(slot->gadget);
     slot->state = state;
-    slot->t = g_2dded0.t;
+    slot->tState = g_2dded0.t;
     switch (state) {
     case 2:
         jt->UseGadget(slot->gadget);

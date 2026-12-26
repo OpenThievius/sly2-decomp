@@ -55,12 +55,6 @@ static inline QW ScaleFromFrame(const CLOCK *pclock)
     return ScaleFromMemory(pclock->dt);
 }
 
-/* the clock's first two fields as the words a lw loads */
-struct CLOCKWORDS {
-    u32 t;
-    u32 dt;
-};
-
 /* pvector scaled to length one, or the fallback when it is too short; returns the length it had */
 static inline float NormalizeOrFallback(VECTORMEM *presult, const VECTORMEM *pvector, const VECTORMEM *pfallback)
 {

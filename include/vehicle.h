@@ -18,7 +18,10 @@ struct CRV;
 struct SM;
 struct SMA;
 struct BLOT;
+struct AMB;
 struct VEHICLEGUN;
+struct PATHZONE;
+struct AMB;
 
 /* one of the vehicle's wheels, 0x60 bytes (AddVehicleWheel fills the next one from a script's arguments) */
 struct VEHICLEWHEEL {
@@ -51,13 +54,20 @@ struct VEHICLEAXLE {
     /* 0x00 */ s32 oid;          /* PostVehicleLoad */
     /* 0x04 */ struct XF *pxf;   /* PostVehicleLoad: the frame it finds for oid */
     /* 0x08 */ void *pact;       /* PostVehicleLoad: func_0012DC18's result */
-    u8 unknown_0xC[0x8];
+#ifdef __cplusplus
+    union {
+        /* 0x0C */ struct BYTES8 field_0xC; /* AddVehicleAxle copies the script's eight bytes */
+        /* 0x0C */ struct LM lmTurn;        /* the same: UpdateVehicle limits the axle's angle to it */
+    };
+#else
+    /* 0x0C */ struct BYTES8 field_0xC; /* AddVehicleAxle copies the script's eight bytes */
+#endif
 };
 
 /* one ammunition slot, 0xC bytes (RefSetVehicleAmmo, RefSetVehicleAmmoType, RefCAmmoVehicle go through the three functions) */
 struct VEHICLEAMMO {
     /* 0x0 */ s32 cammo;         /* func_001D4D00 returns it, func_001D4D18 sets it, FVehicleGunHasAmmo and SpendVehicleGunAmmo use it */
-    /* 0x4 */ s32 ammoType;      /* func_001D4CE0 sets it (RefSetVehicleAmmoType's second argument) */
+    /* 0x4 */ s32 cammoMax;      /* func_001D4CE0 sets it (RefSetVehicleAmmoType's second argument); func_001D3FF0 fills cammo up to it */
     /* 0x8 */ f32 bias;          /* func_001D4CE0 sets it; func_001D22D0 adds it to a target's distance */
 };
 
@@ -87,24 +97,28 @@ struct VEHICLE {
     /* 0x53C */ f32 gripLateral; /* the same: scales the wheels' summed impulse into the grip */
     /* 0x540 */ f32 heading;     /* func_001D2150, UpdateVehicleAi */
     /* 0x544 */ f32 headingGoal; /* func_001D2150 (from the stick), UpdateVehicleAi, func_001D2490 (toward a point of the path) */
-    u8 unknown_0x548[0x4];
+    /* 0x548 */ f32 uSteer;     /* UpdateVehicle: how hard it steers toward headingGoal */
     /* 0x54C */ f32 aim;         /* func_001D2150, UpdateVehicleAi */
     /* 0x550 */ f32 speedGoal;   /* func_001D2150, UpdateVehicleAi, func_001D2490 */
     /* 0x554 */ f32 dradYawGoal; /* AddVehicleGravityAcceleration (0x1D2E18): the yaw rate it steers to */
     /* 0x558 */ f32 uSpeedGoal;  /* the same: the fraction of speedGoal it drives to */
     /* 0x55C */ s32 hpMax;       /* func_001D14C0 copies it to hp; UpdateVehicleHpBlot divides by it */
     /* 0x560 */ s32 hp;          /* func_001D14C0 */
-    u8 unknown_0x564[0x4];
+    /* 0x564 */ s32 fHpInverted; /* UpdateVehicleHpBlot: the blot shows the damage taken instead of the health left */
     /* 0x568 */ struct BLOT *pblot; /* SetVehicleState (a method): the vehicle's HUD blot: Select(-1) and PlayBlotSpriteLabel when the state leaves 0, Hide when it enters 0 */
     /* 0x56C */ struct SM *psm;  /* PostVehicleLoad: the state machine psma runs */
     /* 0x570 */ struct SMA *psma; /* func_001D14C0 (snapped to its goal), SetVehicleState */
-    /* 0x574 */ struct VEHICLEAMMO aammo[4]; /* func_001D4CE0, func_001D4D00, func_001D4D18, func_001D22D0 (index 4 and up unread) */
-    u8 unknown_0x5A4[0x8];
+    /* 0x574 */ struct VEHICLEAMMO aammo[3]; /* func_001D4CE0, func_001D4D00, func_001D4D18, func_001D22D0 */
+    /* 0x598 */ struct AMB *pamb; /* the engine's sound while it is driven: SetVehicleState, UpdateVehicle */
+    /* 0x59C */ s32 sfxid;       /* SetVehicleState: the sound pamb plays, -1 for none */
+    /* 0x5A0 */ f32 uVolume;     /* UpdateVehicle: pamb's volume, eased toward the speed */
+    /* 0x5A4 */ struct LO *ploTarget; /* UpdateVehicleAi: what it hunts; UpdateVehicle aims the guns at it */
+    /* 0x5A8 */ struct PATHZONE *ppathzone; /* UpdateVehicleAi: where it finds its path */
     /* 0x5AC */ struct CRV *pcrv; /* the path it drives along: UpdateVehicleAi, func_001D2490 */
     /* 0x5B0 */ f32 sPath;       /* how far along it is: the same two */
-    u8 unknown_0x5B4[0x4];
+    /* 0x5B4 */ f32 tFireNext;   /* UpdateVehicleAi: the earliest time of its next shot */
     /* 0x5B8 */ struct LO *ploChase; /* func_001D22D0 (the target it prefers) */
-    u8 unknown_0x5BC[0x4];
+    /* 0x5BC */ struct VEHICLEGUN *pgunActive; /* UpdateVehicleAi: the gun it fights with (func_001D2240) */
     /* 0x5C0 */ f32 tUprightLast; /* AddVehicleGravityAcceleration (0x1D2E18): it rights the vehicle when this is more than 3 s ago */
 };
 

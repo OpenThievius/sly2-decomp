@@ -4,15 +4,7 @@
 #include "goals.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
-/* the 0x30-byte lead the player's goals pass (JT::PredictLead); PredictLoLead fills it */
-struct LEAD {
-    s32 kind;
-    f32 radiusA;
-    f32 radiusB;
-    u8 unknown_0xC[0x4];
-    QW posPredicted;
-    QW velocityHorizontal;
-};
+#include "lead.h"
 extern "C" QW PosLoWorld(LO *);
 extern "C" QW g_2a2dc0;
 extern "C" QW g_2a2da0;

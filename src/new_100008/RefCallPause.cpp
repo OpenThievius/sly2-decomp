@@ -2,18 +2,17 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct B8 { int w[3]; };
 extern "C" void AddSeqRecordPause(BASIC *, float, int, int);
-extern "C" const B8 RO_002A3CF0;
+extern "C" const ARGTYPES<3> RO_002A3CF0;
 
 CRef RefCallPause(BASIC *obj, int count, CRef *args)
 {
-    B8 aotyp;
+    ARGTYPES<3> aotyp;
     float a;
     int b;
     int c;
     aotyp = RO_002A3CF0;
-    RefSetArgsFromSplice(3, args, (const int *)&aotyp, &a, &b, &c);
+    RefSetArgsFromSplice(3, args, &aotyp, &a, &b, &c);
     CRef ref;
     ref.SetTag(TAGK_Void);
     AddSeqRecordPause(obj,a,b,c);

@@ -11,5 +11,5 @@ extern "C" void bevy_player_p7_damage_1a2160(JTZAP *pzap, ZAPXP *pxp)
                 pxp->field_0x34 = 0;
         }
     }
-    pxp->grf = pxp->grf | 1;
+    pxp->grf |= 1;
 }

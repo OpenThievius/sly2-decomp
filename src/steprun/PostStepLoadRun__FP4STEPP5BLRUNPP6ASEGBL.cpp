@@ -2,43 +2,9 @@
 #include "sly2.h"
 #include "alo.h"
 #include "asega.h"
+#include "runblend.h"
 #include "xf.h"
 #include "vu0inline.h"
-
-/* one run of the blend (0x40 bytes) */
-struct BLRUN {
-    /* 0x0 */ f32 w;
-    /* 0x4 */ ASEG *paseg;
-    u8 unknown_0x8[0x8];
-    /* 0x10 */ QW velocity; /* the displacement of the root over the aseg divided by its length */
-    /* 0x20 */ u8 amrsg[0x10];
-    /* 0x30 */ u8 amrsgB[0x10];
-};
-struct MRSGC { int ibMrsg; int cmrsg; void *pamrsg; };
-/* a blended aseg (the fields src/blend/FillBlAmrsg_file.cpp reads) */
-struct ASEGBL : ASEG {
-    u8 unknown_0xB8[0x8];
-    /* 0xC0 */ s32 cbBl;
-    /* 0xC4 */ s32 cbl;
-    /* 0xC8 */ char *abl;
-    /* 0xCC */ s32 cmrsgc;
-    /* 0xD0 */ struct MRSGC *pamrsgc;
-    /* 0xD4 */ s32 dominant;
-    /* 0xD8 */ ASEG *pasegEvents;
-};
-/* what the run blend holds: whom it animates, the blended segment and its two runs */
-struct RUNBLEND {
-    /* 0x00 */ ALO *palo;
-    /* 0x04 */ ASEGBL *pasegbl;
-    u8 unknown_0x8[0x8];
-    /* 0x10 */ BLRUN abl[2];
-};
-/* the curve of a blended channel: the section record it is timed by */
-struct BLENDANIM {
-    s32 field_0x0;
-    s32 field_0x4;
-    MRSGC *pmrsgc;
-};
 
 extern "C" {
 void FillBlAmrsg__FiiPviiP3OID(int, int, void *, int, int, const void *);

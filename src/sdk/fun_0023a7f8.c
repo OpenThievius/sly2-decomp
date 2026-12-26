@@ -1,25 +1,25 @@
 #include "types.h"
 #include "interrupts.h"
-typedef struct Slot { struct Slot *next; volatile int id; int field8; int fieldC; } Slot;  // volatile-ok: id is written by the alarm callback func_0023A668 (interrupt context) and by the callers between interrupt disable and enable
-extern Slot *B_0044E700;
+#include "alarm.h"
+extern AlarmCall *B_0044E700;
 extern int func_0023A228(void);
 extern int func_0023A2F0(int);
-extern s32 func_0023A420(int, int, void (*)(void), Slot *);
+extern s32 func_0023A420(int, int, void (*)(void), AlarmCall *);
 extern int func_0023A668(void);
-static inline Slot *SlotPop(void) {
-    Slot *head = B_0044E700;
+static inline AlarmCall *SlotPop(void) {
+    AlarmCall *head = B_0044E700;
     if (head != 0) {
         B_0044E700 = head->next;
     }
     return head;
 }
-static inline void SlotPush(Slot *entry) {
+static inline void SlotPush(AlarmCall *entry) {
     entry->next = B_0044E700;
     B_0044E700 = entry;
     entry->id = 0;
 }
 int func_0023A7F8(int arg0, int arg1, int arg2) {
-    Slot *slot;
+    AlarmCall *slot;
     int id;
     if (arg1 == 0) {
         return 0x80000016;
@@ -33,8 +33,8 @@ int func_0023A7F8(int arg0, int arg1, int arg2) {
         SlotPush(slot);
         return id;
     }
-    slot->field8 = arg1;
-    slot->fieldC = arg2;
+    slot->function = (s32 (*)(s32, s32, s32, s32))arg1;
+    slot->argument = arg2;
     slot->id = id;
     func_0023A420(id, arg0, func_0023A668, slot);
     func_0023A2F0(id);

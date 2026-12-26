@@ -1,13 +1,13 @@
 #include "sly2.h"
 #include "cplcy.h"
 #include "clock.h"
+#include "bytes8.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-struct B8 { char b[8]; };
 extern "C" {
-extern const B8 D_002BD950, D_002BD958, D_002BD968, D_002BD970;
+extern const BYTES8 D_002BD950, D_002BD958, D_002BD968, D_002BD970;
 extern char D_002BD960[];
 #ifdef __mips__
 extern float B_FLT_003E1BE0;
@@ -38,11 +38,11 @@ extern "C" void ActivateCplook(CPLOOK *pcplook)
     CM *pcmView = &B_002DDF40;
     DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(&pcmView->mat, &pcplook->radPan, &pcplook->radTilt);
     if (FIsBasicDerivedFrom((void *)pcplook->active, 0x34)) {
-        *(B8 *)&pcplook->radPanMin = D_002BD950;
-        *(B8 *)&pcplook->radTiltMin = D_002BD958;
+        *(BYTES8 *)&pcplook->radPanMin = D_002BD950;
+        *(BYTES8 *)&pcplook->radTiltMin = D_002BD958;
     } else {
-        *(B8 *)&pcplook->radPanMin = D_002BD968;
-        *(B8 *)&pcplook->radTiltMin = D_002BD970;
+        *(BYTES8 *)&pcplook->radPanMin = D_002BD968;
+        *(BYTES8 *)&pcplook->radTiltMin = D_002BD970;
         pcplook->radPanSaved = pcplook->radPan;
         pcplook->radTiltSaved = pcplook->radTilt;
         void *viewer = PmatLoWorld((void *)pcplook->active);
@@ -64,6 +64,6 @@ extern "C" void ActivateCplook(CPLOOK *pcplook)
     pcplook->fovMin = pcm->radFovTarget / pcplook->field_0x28;
     pcplook->fovMax = pcm->radFovTarget;
     SetCmNearClip(pcm, 49.0f);
-    pcplook->cActivate = pcplook->cActivate + 1;
+    pcplook->cActivate += 1;
     B_FLT_003E1BE0 = g_2dded0.t;
 }

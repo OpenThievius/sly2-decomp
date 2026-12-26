@@ -1,15 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "types.h"
+#include "mathbits.h"
 
 /* __ieee754_sqrt: the square root of a double, one result bit at a time (integer arithmetic on the two words), rounded to nearest. */
 
-typedef union {
-    double value;
-    struct { u32 lsw; u32 msw; } parts;
-} DoubleWords;
 
-#define EXTRACT_WORDS(high, low, d) do { DoubleWords words; words.value = (d); (high) = words.parts.msw; (low) = words.parts.lsw; } while (0)
-#define INSERT_WORDS(d, high, low) do { DoubleWords words; words.parts.msw = (high); words.parts.lsw = (low); (d) = words.value; } while (0)
+#define INSERT_WORDS(d, high, low) do { ieee_double_shape_type words; words.parts.msw = (high); words.parts.lsw = (low); (d) = words.value; } while (0)
 
 static const double one = 1.0;
 static const double tiny = 1.0e-300;

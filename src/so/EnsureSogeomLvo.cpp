@@ -5,9 +5,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "stackframe.h"
-
-/* a vector in memory */
-union VU_QUAD { QW q; VECTOR v; };
+#include "vectorquad.h"
 
 extern "C" {
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
@@ -25,9 +23,9 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
    agrees with the face's normal */
 extern "C" void EnsureSogeomLvo(GEOM *pgeom)
 {
-    VU_QUAD dposFirst;
-    VU_QUAD dposSecond;
-    VU_QUAD normal;
+    VECTORQUAD dposFirst;
+    VECTORQUAD dposSecond;
+    VECTORQUAD normal;
     char frame[0x10];
     ALLOCREQ req;
     int isurf;

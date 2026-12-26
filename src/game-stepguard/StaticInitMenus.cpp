@@ -1,11 +1,11 @@
 #include "dl.h"
 #include "splicesizes.h"
+#include "basicvptr.h"
 #ifndef __mips__
 #include <new> /* host: placement new */
 #include "menuhost.h"
 #include "pausemenu.h"
 #endif
-struct OBJ { int a; int b; int c; void *vt; };
 extern "C" {
 DL *StartupJmt__Fv(DL *);
 int GadgetMenu_Construct(void *);
@@ -16,13 +16,13 @@ void *TitleMenu_Construct(void *);
 void *CreateSlotheapSwAlign(void *, int, int, int);
 void BASIC_Destruct(void *, int);
 extern DL B_003D9E70;
-extern OBJ B_003D9E80;
+extern BASICVPTR B_003D9E80;
 #ifdef __mips__
-extern OBJ B_003D9ED0;
+extern BASICVPTR B_003D9ED0;
 #else
 extern PAUSEMENU B_003D9ED0;
 #endif
-extern OBJ B_003DA0C0;
+extern BASICVPTR B_003DA0C0;
 extern char B_003DA0F0[];
 extern char B_003DA150[];
 extern char B_003DA3C0[];
@@ -71,25 +71,25 @@ void StaticInitMenus(int init, int priority)
         return;
     if (init != 0) {
         StartupJmt__Fv(&B_003D9E70);
-        B_003D9E80.vt = D_002D8668;
+        B_003D9E80.vtable = D_002D8668;
 #ifdef __mips__
-        B_003D9ED0.vt = D_002D37D0;
+        B_003D9ED0.vtable = D_002D37D0;
 #endif
-        B_003DA0C0.vt = D_002CA490;
-        B_003D9E80.a = 0;
+        B_003DA0C0.vtable = D_002CA490;
+        B_003D9E80.pframe = 0;
 #ifdef __mips__
-        B_003D9ED0.a = 0;
+        B_003D9ED0.pframe = 0;
 #endif
-        B_003DA0C0.a = 0;
-        B_003D9E80.b = 0;
+        B_003DA0C0.pframe = 0;
+        B_003D9E80.psidebag = 0;
 #ifdef __mips__
-        B_003D9ED0.b = 0;
+        B_003D9ED0.psidebag = 0;
 #else
         /* A host builds the pause menu as a real class (retail's table is D_002D37D0). The other two objects are not typed yet: B_003D9E80 is a meter with
            two vtable halves (multiple inheritance) and B_003DA0C0 a plain BASIC; they stay unconstructed (a null vptr) rather than hold retail's table. */
         new (&B_003D9ED0) PAUSEMENUHOST;
 #endif
-        B_003DA0C0.b = 0;
+        B_003DA0C0.psidebag = 0;
         GadgetMenu_Construct(B_003DA0F0);
         ShopMenu_Construct(B_003DA150);
         JobMenu_Construct(B_003DA3C0);

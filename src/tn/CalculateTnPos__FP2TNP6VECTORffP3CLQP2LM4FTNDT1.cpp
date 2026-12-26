@@ -5,10 +5,8 @@
 #include "matrix3q.h"
 #include "tn.h"
 #include "crv.h"
-#include "lm.h"
+#include "tnfn.h"
 
-/* the 16-byte form its caller GetTnfnNose passes (include/clq.h has the 12-byte one) */
-struct CLQ { float g0, g1, g2, g3; };
 #define TWO_PI 6.2831855f
 enum FTND { FTND_X, FTND_FORWARD, FTND_MIRROR };
 
@@ -50,7 +48,7 @@ void CalculateTnPos(TN *ptn, VECTOR *pdposCrv, float sBase, float dsOffset, CLQ 
     }
     if (ftnd == FTND_MIRROR)
         frame.dposCam.x = -frame.dposCam.x;
-    if (ptn->field_0x120 != 0)
+    if (ptn->fCylinder != 0)
         *(QW *)&frame.dposCam = ComputePolarOffset(frame.dposCam.x, frame.dposCam.y, frame.dposCam.z);
     if (ptn->pcrv != 0) {
         float sCam = (ftnd != FTND_FORWARD) ? sBase - dsOffset : sBase + dsOffset;
@@ -75,7 +73,7 @@ void CalculateTnPos(TN *ptn, VECTOR *pdposCrv, float sBase, float dsOffset, CLQ 
         frame.mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(*(QW *)&frame.vecTangent, up);
         frame.dposWorld = TransformVector(*(QW *)&frame.dposCam, frame.mat.row[0], frame.mat.row[1], frame.mat.row[2]);
     } else {
-        frame.dposCam.x = frame.dposCam.x + dsOffset;
+        frame.dposCam.x += dsOffset;
         frame.posBase.z = 0.0f;
         frame.posBase.y = 0.0f;
         frame.posBase.x = 0.0f;

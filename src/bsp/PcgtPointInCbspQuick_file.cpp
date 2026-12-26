@@ -11,14 +11,11 @@
 #include "ps2inline.h"
 #include "vu0class.h"
 #include "bspzone.h"
+#include "bsp.h"
+#include "geom.h"
+#include "plane.h"
 #include "vu0inline.h"
-
-struct CBSP
-{
-    CBSP *pcbspNeg;
-    CBSP *pcbspPos;
-    QW *ppln;
-};
+#include "vectorquad.h"
 
 /* a child at or past the end of the node array counts as none */
 static inline CBSP *PcbspClip(CBSP *pcbsp, CBSP *pcbspMax)
@@ -93,48 +90,42 @@ extern "C" CBSP *PcgtPointInCbsp(CBSP *pcbsp, CBSP *pcbspMax, QW pos)
     return 0;
 }
 
-struct BSPN { BSPN *neg; BSPN *pos; char *psurf; };
-
-struct GEOM { int cbsp; int cbspFull; int pad; BSPN *absn; };
-
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
 extern "C" char D_002BBAF0[];
 
-void CloneBspc(GEOM *src, BSPC *srcBspc, GEOM *dst, BSPC *dstBspc)
+void CloneBspc(GEOMBSP *src, BSPC *srcBspc, GEOMBSP *dst, BSPC *dstBspc)
 {
     ALLOCREQ req;
     dst->cbsp = src->cbsp;
     req.cbAlign = 0x10;
-    dst->cbspFull = src->cbspFull;
+    dst->field_0x4 = src->field_0x4;
     req.cb = src->cbsp * 12;
-    dst->absn = (BSPN *)PvAllocSwImpl__Fi(&req);
+    dst->absp = (BSP *)PvAllocSwImpl__Fi(&req);
     for (int i = 0; i < dst->cbsp; i++) {
-        BSPN *s = (BSPN *)((char *)src->absn + i * 12);
-        BSPN *d = (BSPN *)((char *)dst->absn + i * 12);
-        if (s->psurf == D_002BBAF0)
+        BSP *s = (BSP *)((char *)src->absp + i * 12);
+        BSP *d = (BSP *)((char *)dst->absp + i * 12);
+        if (s->psurf == (GEOMSURF *)D_002BBAF0)
             d->psurf = s->psurf;
         else
-            d->psurf = (char *)dstBspc->pcbsp + (s->psurf - (char *)srcBspc->pcbsp);
-        d->neg = s->neg == 0 ? 0 : (BSPN *)((char *)dst->absn + ((char *)s->neg - (char *)src->absn));
-        d->pos = s->pos == 0 ? 0 : (BSPN *)((char *)dst->absn + ((char *)s->pos - (char *)src->absn));
+            d->psurf = (GEOMSURF *)((char *)dstBspc->pcbsp + ((char *)s->psurf - (char *)srcBspc->pcbsp));
+        d->pbspNeg = s->pbspNeg == 0 ? 0 : (BSP *)((char *)dst->absp + ((char *)s->pbspNeg - (char *)src->absp));
+        d->pbspPos = s->pbspPos == 0 ? 0 : (BSP *)((char *)dst->absp + ((char *)s->pbspPos - (char *)src->absp));
     }
 }
 
 struct PLANE_119308 { float x, y, z; int w; };
 
-union NORMAL { QW q; float f[4]; };
-
 void BuildPlane(PLANE_119308 *pplane, QW pos0, QW pos1, QW pos2)
 {
-    NORMAL normal;
+    VECTORQUAD normal;
     QW edge0 = VectorSub(pos1, pos0);
     QW edge1 = VectorSub(pos2, pos0);
     QW cross = CrossProduct(edge0, edge1);
     normal.q = ScaleByReciprocalX(cross, SqrtX(SquaredLength(cross)));
-    float x = normal.f[0];
-    float y = normal.f[1];
-    float z = normal.f[2];
+    float x = normal.v.x;
+    float y = normal.v.y;
+    float z = normal.v.z;
     pplane->x = x;
     pplane->y = y;
     pplane->z = z;
@@ -150,17 +141,9 @@ extern "C" void InitPlaneFromNormalPos(QW *plane, QW normal, QW pos)
 }
 
 extern "C" {
-typedef union PLANE {
-    s128 normal;
-    struct {
-        u8 unknown_0x0[0xC];
-        f32 distance;
-    } parts;
-} PLANE;
-
 void SetPlane(PLANE *plane, s128 normal, f32 distance) {
     plane->normal = normal;
-    plane->parts.distance = distance;
+    plane->parts.w = distance;
 }
 }
 
@@ -220,43 +203,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void bsp__static_initialization_and_destruction_0(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void bsp__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

@@ -110,7 +110,35 @@ struct CPTN CPLCY_BASE {
     CPHOST_SLOTS_CPTN
     /* 0x10 */ struct TN *ptn;
     /* 0x14 */ struct TNFN *ptnfn;
-    u8 unknown_0x18[0x88];
+    /* 0x18 */ f32 pan;        /* UpdateCptn, to 0x6C: the camera about the focus, as spherical coordinates */
+    /* 0x1C */ f32 tilt;
+    /* 0x20 */ f32 rad;
+    /* 0x24 */ f32 dradSpring; /* the look's offset, sprung to TNFN::panLook; ActivateFollowCameraController starts it there */
+    /* 0x28 */ s32 fManual;    /* the camera turns to panManual and tiltManual */
+    /* 0x2C */ f32 panManual;
+    /* 0x30 */ f32 tiltManual;
+    /* 0x34 */ s32 ftnd;       /* the view of the tunnel it takes: 1 forward, 2 reverse, 4 free, 0 for none yet */
+    /* 0x38 */ s32 fReset;     /* ActivateFollowCameraController sets it, UpdateCptn clears it at its end */
+    /* 0x3C */ s32 fLocked;
+    /* 0x40 */ f32 dpan;       /* the turning speeds */
+    /* 0x44 */ f32 dtilt;
+    /* 0x48 */ f32 tManual;    /* the last time the player turned the camera */
+    /* 0x4C */ f32 panCylinder;
+    /* 0x50 */ f32 panFwd;     /* the tunnel's two views at the last update */
+    /* 0x54 */ f32 tiltFwd;
+    /* 0x58 */ f32 panRev;
+    /* 0x5C */ f32 tiltRev;
+    /* 0x60 */ f32 tCut;
+    /* 0x64 */ f32 gSmooth;
+    /* 0x68 */ f32 vrad;       /* the spring speeds of rad and dradSpring */
+    /* 0x6C */ f32 vtilt;
+    /* 0x70 */ QW posEye;      /* UpdateCptn, ActivateFollowCameraController */
+    /* 0x80 */ f32 tClear;     /* CheckFollowCameraTargetInSight: the last time the focus was in sight */
+    /* 0x84 */ f32 dpanLook;   /* UpdateCptn: what is left of the look's turn after a change of policy, and its speeds */
+    /* 0x88 */ f32 dtiltLook;
+    /* 0x8C */ f32 vpanLook;
+    /* 0x90 */ f32 vtiltLook;
+    u8 unknown_0x94[0xC];
 };
 
 /* CPLOOK, the look policy, 0x58 bytes */

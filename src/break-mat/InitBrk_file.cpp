@@ -22,40 +22,36 @@
 #include "lsg.h"
 #include "amb.h"
 #include "stackframe.h"
+#include "cstackframe.h"
+#include "vectorquad.h"
+#include "water.h"
 
 extern "C" void InitSo();
 
 extern "C" void InitBrk(BRK *brk) {
-    s32 *temp_a2;
+    s32 *pgrfentry;
     InitSo();
-    temp_a2 = (s32 *)brk->pgrfentry;
+    pgrfentry = (s32 *)brk->pgrfentry;
     brk->field_0x180 = 1;
     brk->field_0x184 = -0xA;
     brk->field_0x188 = 0x2000;
-    if (((sptr)temp_a2 ^ 1) & 1) {
-        *temp_a2 = *temp_a2 | 2;
+    if (((sptr)pgrfentry ^ 1) & 1) {
+        *pgrfentry = *pgrfentry | 2;
         return;
     }
-    brk->pgrfentry = (GRFENTRY *)((sptr)temp_a2 | 2);
+    brk->pgrfentry = (GRFENTRY *)((sptr)pgrfentry | 2);
 }
-
-/* the two words of an SO's PHYS that func_00228BB0 sets (PHYS keeps them as a gap: one reader) */
-struct BRKPHYS {
-    u8 unknown_0x0[0xD4];
-    f32 field_0xD4;
-    f32 field_0xD8;
-};
 
 extern "C" void func_001F3590();
 
 extern "C" void func_001F68A8(SO *, s32);
 
 extern "C" void func_00228BB0(SO *owner) {
-    BRKPHYS *target;
+    PHYS *target;
 
     func_001F3590();
     func_001F68A8(owner, 1);
-    target = (BRKPHYS *)owner->pphys;
+    target = owner->pphys;
     target->field_0xD8 = 1.0f;
     target->field_0xD4 = 1.0f;
 }
@@ -67,11 +63,6 @@ void PostBrkLoad(void) {
     PostSoLoad();
 }
 }
-
-struct WATER_228C18 : SO {
-    u8 unknown_0x150[0x10];
-    /* 0x160 */ VECTOR vecCurrent;
-};
 
 extern "C" const ROWS3 RO_002A2D00;
 
@@ -104,7 +95,7 @@ static inline void BuildMatrix4(MATRIX4 *pmat, const ROWS3 *pmatRot, const VECTO
     pmat->mat[3][3] = 1.0f;
 }
 
-extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(WATER_228C18 *pwater, QW pos, QW *pv, QW *pw)
+extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(WATER *pwater, QW pos, QW *pv, QW *pw)
 {
     VECTOR posLocal;
     MATRIX4 mat;
@@ -123,15 +114,6 @@ extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(WATER_228C1
         *pw = DecomposeRotateMatrix(&dmat);
 }
 
-/* a water's acceleration record on an object (0x10 bytes from SW::slotheapXa): the water that drives the object, the object, and the next
-   record on that object (SO::pxaFirst) and on the water (WATER::pxaFirst) */
-struct XA { struct WATER *pwater; SO *so; XA *nextSo; XA *next; };
-
-/* a water volume: an SO with the head of its records */
-struct WATER : SO {
-    /* 0x150 */ XA *pxaFirst;
-};
-
 extern SW B_003DD490;
 
 void RemoveSoXa(SO *, XA *);
@@ -145,8 +127,8 @@ void UpdateSwXaList(SW *sw, XA **first)
     XA *freeList = 0;
     XA *xa = *first;
     while (xa) {
-        SO *so = xa->so;
-        XA *next = xa->next;
+        SO *so = xa->pso;
+        XA *next = xa->pxaNext;
         s64 grf = so->grfso;
         int was = (int)(grf >> 31) & 1;
         int is = (int)(grf >> 32) & 1;
@@ -156,14 +138,14 @@ void UpdateSwXaList(SW *sw, XA **first)
             else
                 AddSoXa_228D20(so, xa);
         }
-        if (xa->so->grfso & (0x8000L << 17)) {
-            first = &xa->next;
+        if (xa->pso->grfso & (0x8000L << 17)) {
+            first = &xa->pxaNext;
         } else {
             *first = next;
-            xa->next = freeList;
+            xa->pxaNext = freeList;
             freeList = xa;
         }
-        SO *so2 = xa->so;
+        SO *so2 = xa->pso;
         u64 g = so2->grfso;
         g &= ~(0x8000L << 17);
         g &= ~(0x8000L << 16);
@@ -172,19 +154,6 @@ void UpdateSwXaList(SW *sw, XA **first)
     }
     FreeSwXaList(&B_003DD490, freeList);
 }
-
-/* the object the water tells about each splash (WATER_228E50::plsnr), slot 51 */
-struct WATERLISTENER : LO {
-    virtual void Slot49();
-    virtual void Slot50();
-    virtual void Splash(void *pmsg);
-};
-
-struct WATER_228E50 : SO {
-    /* 0x150 */ XA *pxaFirst;
-    u8 unknown_0x154[0x170 - 0x154];
-    /* 0x170 */ WATERLISTENER *plsnr; /* null when nothing listens to splashes */
-};
 
 /* class 0x33 (FIsBasicDerivedFrom): floats at a height of its own */
 struct SO51 : SO {
@@ -195,12 +164,6 @@ struct SO51 : SO {
     u8 unknown_0x23C[0x248 - 0x23C];
     /* 0x248 */ f32 zWater;      /* added to the object's own height */
 };
-
-struct SPLASH { int msgid; int unk4; f32 u; int unkC; QW dir; QW pos; QW unk30; };
-
-struct XAMSG { WATER_228E50 *pwater; SO *pso; };
-
-union VU_VECTOR { QW q; VECTOR v; };
 
 extern "C" void UpdateSo(SO *);
 
@@ -214,7 +177,7 @@ extern "C" int GetSoNoXpsAll(SO *);
 
 extern "C" int FXfKindDynamic(int);
 
-extern "C" float UGetWaterSubmerged(WATER_228C18 *pwater, SO *pso, VECTOR *pposSurface, VECTOR *pnormal);
+extern "C" float UGetWaterSubmerged(WATER *pwater, SO *pso, VECTOR *pposSurface, VECTOR *pnormal);
 
 extern "C" int FIsBasicDerivedFrom(SO *, int);
 
@@ -228,7 +191,7 @@ extern "C" void SetAmbRange(AMB *, float, float);
 
 extern "C" void SetAmbVolume(AMB *, float);
 
-extern "C" void UpdateSwXaList__FP2SWPP2XA(WATER_228E50 *, XA **);
+extern "C" void UpdateSwXaList__FP2SWPP2XA(WATER *, XA **);
 
 extern "C" SW B_003DD490;
 
@@ -237,12 +200,6 @@ extern "C" QW g_2a2dc0;
 extern "C" QW g_2a2dd0;
 
 extern "C" XA *PxaAllocSw(SW *);
-
-struct CStackFrame {
-    char unknown_0x0[0x10];
-    CStackFrame() { CStackFrame_Construct(this); }
-    ~CStackFrame() { CStackFrame_Destructor(this, 2); }
-};
 
 static inline void *PvAllocStack(int cb)
 {
@@ -257,14 +214,14 @@ static inline float GMin(float a, float b)
     return a > b ? b : a;
 }
 
-extern "C" void UpdateWater(WATER_228E50 *pwater, float dt)
+extern "C" void UpdateWater(WATER *pwater, float dt)
 {
     UpdateSo(pwater);
     if (pwater->cgeom == 0)
         return;
     XA *pxa;
-    for (pxa = pwater->pxaFirst; pxa != 0; pxa = pxa->next)
-        pxa->so->grfso |= 0x80000000UL;
+    for (pxa = pwater->pxaFirst; pxa != 0; pxa = pxa->pxaNext)
+        pxa->pso->grfso |= 0x80000000UL;
     CStackFrame frame;
     void **apart = (void **)PvAllocStack(pwater->cgeom << 2);
     int cpart = CpartCollectAlo(pwater, func_00229D60, 0, apart);
@@ -278,30 +235,30 @@ extern "C" void UpdateWater(WATER_228E50 *pwater, float dt)
             continue;
         if (FXfKindDynamic(pso->pxfLinear->kind) == 0)
             continue;
-        if (UGetWaterSubmerged((WATER_228C18 *)pwater, pso, 0, 0) == 0.0f)
+        if (UGetWaterSubmerged(pwater, pso, 0, 0) == 0.0f)
             continue;
         u64 grfso = pso->grfso | 0x100000000UL;
         pso->grfso = grfso;
         if (grfso & 0x80000000UL)
             continue;
         pxa = PxaAllocSw(&B_003DD490);
-        pxa->pwater = (WATER *)pwater;
-        pxa->so = pso;
-        pxa->next = pwater->pxaFirst;
+        pxa->pwater = pwater;
+        pxa->pso = pso;
+        pxa->pxaNext = pwater->pxaFirst;
         pwater->pxaFirst = pxa;
-        if (pwater->plsnr == 0)
+        if (pwater->pexplEnter == 0)
             continue;
-        VU_VECTOR vel;
+        VECTORQUAD vel;
         vel.q = pso->GetVelocityVec();
         if (vel.v.z < -100.0f) {
             for (int igeom = 0; igeom < pso->cgeom; igeom++) {
                 GEOM *pgeom = &pso->ageom[igeom];
                 if (pgeom->grf & 0x5000000000000UL)
                     continue;
-                VU_VECTOR posA;
-                VU_VECTOR posB;
+                VECTORQUAD posA;
+                VECTORQUAD posB;
                 LSG alsg[16];
-                VU_VECTOR offset;
+                VECTORQUAD offset;
                 offset.q = g_2a2dd0;
                 posA.q = VectorSub(pgeom->matWorld.row[3], offset.q);
                 posB.q = VectorSub(pgeom->pxf->matWorld.row[3], offset.q);
@@ -321,22 +278,22 @@ extern "C" void UpdateWater(WATER_228E50 *pwater, float dt)
                 SetEmitterUnpositioned(pamb, pso);
                 SetAmbRange(pamb, 100.0f, 1000.0f);
                 SetAmbVolume(pamb, vol);
-                SPLASH splash;
-                memset(&splash, 0, sizeof(splash));
-                splash.msgid = 0xE;
-                splash.pos = VectorAdd(alsg[0].apos[0], offset.q);
-                splash.u = size * vol;
-                splash.dir = g_2a2dc0;
-                pwater->plsnr->Splash(&splash);
+                EXPLSO explso;
+                memset(&explso, 0, sizeof(explso));
+                explso.grfexpl = 0xE;
+                explso.pos = VectorAdd(alsg[0].apos[0], offset.q);
+                explso.g = size * vol;
+                explso.vec = g_2a2dc0;
+                pwater->pexplEnter->ExplodeExplso(&explso);
             }
         }
     }
-    for (pxa = pwater->pxaFirst; pxa != 0; pxa = pxa->next) {
-        SO *pso = pxa->so;
+    for (pxa = pwater->pxaFirst; pxa != 0; pxa = pxa->pxaNext) {
+        SO *pso = pxa->pso;
         u64 grfso = pso->grfso;
         if (((int)(grfso >> 31) & 1) == ((int)(grfso >> 32) & 1))
             continue;
-        XAMSG msg;
+        WATERMSG msg;
         msg.pwater = pwater;
         msg.pso = pso;
         pso->PostMessage((pso->grfso & 0x80000000UL) ? 5 : 4, &msg);
@@ -346,7 +303,7 @@ extern "C" void UpdateWater(WATER_228E50 *pwater, float dt)
 
 void AddWaterExternalAccelerations(void *water, XA *xa, float dt)
 {
-    SO *target = xa->so;
+    SO *target = xa->pso;
     target->Slot72(water, dt);
 }
 
@@ -363,15 +320,13 @@ extern "C" void RemoveWater(WATER *water) {
     link = water->pxaFirst;
     if (link != 0) {
         do {
-            RemoveSoXa__FP2SOP2XA_229308(link->so, link);
-            link = link->next;
+            RemoveSoXa__FP2SOP2XA_229308(link->pso, link);
+            link = link->pxaNext;
         } while (link != 0);
     }
     FreeSwXaList__FP2SWP2XA_229308(&B_003DD490, water->pxaFirst);
     water->pxaFirst = 0;
 }
-
-struct MSGWATER { WATER *pwater; SO *pso; };
 
 void RemoveSoXa__FP2SOP2XA_229370(SO *, XA *);
 
@@ -385,18 +340,18 @@ extern "C" void HandleWaterMessage(WATER *pwater, int msgid, void *pvMessage)
         XA **ppxa = &pwater->pxaFirst;
         XA *pxa;
         for (pxa = *ppxa; pxa; pxa = *ppxa) {
-            if (pxa->so == pvMessage) {
-                *ppxa = pxa->next;
+            if (pxa->pso == pvMessage) {
+                *ppxa = pxa->pxaNext;
                 break;
             }
-            ppxa = &(*ppxa)->next;
+            ppxa = &(*ppxa)->pxaNext;
         }
-        MSGWATER msg;
+        WATERMSG msg;
         msg.pwater = pwater;
-        msg.pso = pxa->so;
+        msg.pso = pxa->pso;
         if (pxa) {
-            pxa->next = 0;
-            RemoveSoXa__FP2SOP2XA_229370(pxa->so, pxa);
+            pxa->pxaNext = 0;
+            RemoveSoXa__FP2SOP2XA_229370(pxa->pso, pxa);
             FreeSwXaList__FP2SWP2XA_229370(&B_003DD490, pxa);
         }
         msg.pso->PostMessage(5, &msg);
@@ -410,9 +365,9 @@ extern "C" int FFloatsNear__Ffff(float, float, float);
 
 static inline int Near_229468(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
 
-extern "C" float UGetWaterSubmerged(WATER_228C18 *pwater, SO *pso, VECTOR *pposSurface, VECTOR *pnormal)
+extern "C" float UGetWaterSubmerged(WATER *pwater, SO *pso, VECTOR *pposSurface, VECTOR *pnormal)
 {
-    VU_VECTOR apos[2];
+    VECTORQUAD apos[2];
     char frame[0x10];
 
     apos[0].q = apos[1].q = PosLoWorld(pso);
@@ -482,7 +437,7 @@ void FreeSwXaList(SW *sw, XA *xaList)
     XA *nextNode;
     if (node != 0) {
         do {
-            nextNode = node->next;
+            nextNode = node->pxaNext;
             FreeSlotheapPv(&sw->slotheapXa, node);
             node = nextNode;
         } while (node != 0);
@@ -493,7 +448,7 @@ extern "C" void func_001F5078(SO *);
 
 void AddSoXa(SO *so, XA *xa)
 {
-    xa->nextSo = so->pxaFirst;
+    xa->pxaNextSo = so->pxaFirst;
     so->pxaFirst = xa;
     func_001F5078(so);
 }
@@ -508,17 +463,17 @@ void RemoveSoXa(SO *so, XA *xa) {
     XA *prev;
     if (node != NULL) {
         if (node == xa) {
-            so->pxaFirst = xa->nextSo;
-            xa->nextSo = NULL;
+            so->pxaFirst = xa->pxaNextSo;
+            xa->pxaNextSo = NULL;
         } else {
             for (;;) {
                 prev = *link;
-                link = &prev->nextSo;
+                link = &prev->pxaNextSo;
                 node = *link;
                 if (node == NULL) break;
                 if (node != xa) continue;
-                prev->nextSo = xa->nextSo;
-                xa->nextSo = NULL;
+                prev->pxaNextSo = xa->pxaNextSo;
+                xa->pxaNextSo = NULL;
                 break;
             }
         }
@@ -530,7 +485,7 @@ void UpdateSoDriven(SO *so) {
     XA *node = so->pxaFirst;
     while (node != 0) {
         node->pwater->Slot71(node);
-        node = node->nextSo;
+        node = node->pxaNextSo;
     }
 }
 
@@ -542,7 +497,7 @@ void func_002297F0(void) {
 
 struct AMB;
 
-extern "C" float UGetWaterSubmerged(WATER_228C18 *pwater, SO *pso, VECTOR *pposSurface, VECTOR *pnormal);
+extern "C" float UGetWaterSubmerged(WATER *pwater, SO *pso, VECTOR *pposSurface, VECTOR *pnormal);
 
 extern "C" int FFloatsNear__Ffff(float, float, float);
 
@@ -568,7 +523,7 @@ extern "C" void TiltMatUpright__FP7MATRIX3N20(ROWS3 *, ROWS3 *, ROWS3 *);
 
 extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(ROWS3 *, float *, VECTOR *);
 
-extern "C" void SpawnSurfaceContactEffects(SO *, WATER_228C18 *, float, QW, QW, float, float);
+extern "C" void SpawnSurfaceContactEffects(SO *, WATER *, float, QW, QW, float, float);
 
 extern "C" int FIsBasicDerivedFrom(SO *, int);
 
@@ -576,7 +531,7 @@ extern "C" void StopAmb(AMB *, float);
 
 extern "C" void VirtualRefPtr_Assign(AMB **, AMB *);
 
-extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(WATER_228C18 *pwater, QW pos, QW *pv, QW *pw);
+extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(WATER *pwater, QW pos, QW *pv, QW *pw);
 
 extern "C" QW g_2a2dd0;
 
@@ -600,7 +555,7 @@ static inline void AddSoConstrainedAcceleration(SO *pso, const QW &dv, QW scale)
 
 #define QUAD(vector) (*(QW *)&(vector))
 
-void AddSoWaterAcceleration(SO *pso, WATER_228C18 *pwater)
+void AddSoWaterAcceleration(SO *pso, WATER *pwater)
 {
     VECTOR posSurface;
     VECTOR normal;
@@ -676,14 +631,9 @@ void AddSoWaterAcceleration(SO *pso, WATER_228C18 *pwater)
     }
 }
 
-struct WATERBITS { u64 low : 50; u64 flag : 1; u64 high : 13; };
-
-/* the object func_00229D60 tests: a flag bit of its word at 0x10 */
-struct WATERTARGET { u8 unknown_0x0[0x10]; WATERBITS bits; };
-
-int func_00229D60(void* a0, WATERTARGET *a1)
+int func_00229D60(void *pvContext, GEOM *pgeom)
 {
-    return !a1->bits.flag;
+    return !((pgeom->grf >> 50) & 1);
 }
 
 extern "C" {
@@ -721,43 +671,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void func_00229D98(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void func_00229D98(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

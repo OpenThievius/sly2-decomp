@@ -3,7 +3,7 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "joy.h"
-struct PASEGA { char pad[0x40]; float scale; };
+#include "asega.h"
 
 extern "C" {
 extern float D_002C08DC;
@@ -78,7 +78,7 @@ void func_001B5990(MURRAY *pmurray)
         JOY *pjoy = pmurray->pjoy;
         float distance = LaneX(SqrtX(SquaredLengthXy(*(QW *)((char *)pmurray + 0x1720))));
         QW goal = ComputePolarOffset(pjoy->radStick + 3.1415927f,
-                                                pjoy->uStick * distance * ((PASEGA *)pmurray->field_0x1030)->scale, 0.0f);
+                                                pjoy->uStick * distance * ((ASEGA *)pmurray->field_0x1030)->svtLocal, 0.0f);
         pmurray->velGoal = goal;
         QW *rows = (QW *)&pmurray->matHeading;
         QW row0 = rows[0];

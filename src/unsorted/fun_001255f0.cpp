@@ -1,13 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
 #include "cref.h"
-/* a cell of a Splice list: a count, the value (car) and the next cell (cdr) */
-struct CPair {
-    /* 0x00 */ s32 cref;
-    u8 unknown_0x4[0x4];
-    /* 0x08 */ CRef ref;
-    /* 0x10 */ CPair *next;
-};
+#include "timedcall.h"
 extern "C" {
 CRef *func_001255F0(CRef *arg0, s32 arg1, CRef *arg2) {
     s32 mask = -1;

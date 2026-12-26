@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "threadids.h"
-struct THREADPARAM { int status; void *entry; void *stack; int size; void *gp; int priority; int pad[6]; };
+#include "threadparam.h"
 extern char B_003D3A50[];
 extern char B_002E5270[];
 extern int B_003D3A3C;
@@ -14,9 +14,9 @@ extern "C" void InitLoadingLogoThread()
 {
     THREADPARAM param;
     memset(&param, 0, sizeof(param));
-    param.size = 0x1000;
+    param.stackSize = 0x1000;
     param.stack = B_003D3A50;
-    param.gp = B_002E5270;
+    param.globalPointer = B_002E5270;
     param.priority = 4;
     param.entry = (void *)LoadingLogoThread;
     B_004425D0.logo = CreateThread(&param);

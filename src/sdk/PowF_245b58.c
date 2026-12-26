@@ -1,14 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "mathexception.h"
 /* PowF_245b58: x to the power y, with the library's error reporting (matherr, errno 33 or 34) for NaN, zero and overflowing
    or underflowing results */
-struct MathException {
-    int type;
-    const char *name;
-    double firstArgument;
-    double secondArgument;
-    double returnValue;
-    int errorNumber;
-};
 
 extern const int RO_002AC138;
 extern double RO_002AC130;
@@ -16,13 +9,13 @@ extern float __ieee754_powf(float x, float y);
 extern int func_0024A0C0(float value);
 extern int func_0024A098(float value);
 extern int *func_002401C8(void);
-extern int matherr(struct MathException *exception);
+extern int matherr(struct MATHEXCEPTION *exception);
 extern float func_0023DFA0(double value);
 extern double rint(double value);
 
 float PowF_245b58(float x, float y)
 {
-    struct MathException exception;
+    struct MATHEXCEPTION exception;
     float result;
     int version;
 

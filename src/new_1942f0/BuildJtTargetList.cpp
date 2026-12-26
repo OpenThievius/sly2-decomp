@@ -4,35 +4,11 @@
 #include "sw.h"
 #include "jt.h"
 #include "xfm.h"
+#include "targetlist.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-
-
-/* the target interface of a targetable object: sw.h's TGTDEF (vtable at 0x20, label id at 0x14), the list link follows at 0x24. It is
-   pzo_hide.h's MEMBER too (same vtable slots, field 0x14 is -1 without a label), and its DLE is the BYTES8 `kept` that the Attach*
-   classes' Clone methods keep after the member. The lists: B_003E13F0 ATTACHCRV (member at 0x190), B_003E13FC ATTACHCYL, B_003E1414
-   ATTACHPT (0xE0), B_003E1438 ATTACHZONE (0x130), B_003E1408 ATTACHFLAT (0xE0); the other three are not identified */
-struct TARGET : TGTDEF {
-    /* 0x24 */ DLE dleTarget;
-};
-
-/* the classes before TARGET in each object (the casts retail makes put TARGET at 0x190, 0xE0, 0x130) */
-struct BASE190 { u8 unknown_0x0[0x190]; };
-struct BASEE0 { u8 unknown_0x0[0xE0]; };
-struct BASE130 { u8 unknown_0x0[0x130]; };
-struct TGTOBJA : BASE190, TARGET { };
-struct TGTOBJB : BASEE0, TARGET { };
-struct TGTOBJC : BASE130, TARGET { };
-/* the Target class of break-text/InitTarget_file.cpp: an XFM whose own fields start at 0xE0 (the DLE the list B_003E13B4 links it
-   through, which CloneTarget keeps across the clone; the flags InitTarget sets to 0x17E) */
-struct TGTLOBASE : XFM {
-    /* 0xE0 */ DLE dleList;
-    /* 0xE8 */ u32 grf;  /* readers: BuildJtTargetList, InitTarget (as the word at 0xE8) */
-    u8 unknown_0xEC[0x14];
-};
-struct TGTLO : TGTLOBASE, TARGET { };
 
 /* the HUD label of the object with oid 0x624 (PAL's text ids are shifted) */
 #ifdef VERSION_EU

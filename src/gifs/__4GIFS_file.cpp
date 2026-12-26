@@ -73,7 +73,7 @@ extern "C" void EndPrim__4GIFSi(GIFS *gifs, int endOfPacket) {
 
 /* Counts a register written to the open primitive (AddPrimPack's or AddPrimList's). */
 void GIFS::CheckReg(int, int) {
-    cregAll = cregAll + 1;
+    cregAll += 1;
 }
 
 /* Adds a whole tag of loopCount loops; the caller adds the data. */

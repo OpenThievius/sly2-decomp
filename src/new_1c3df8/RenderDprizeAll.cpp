@@ -1,16 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "dprize.h"
 
-/* the channel object PchnFindAseg finds for the animation: its slot 3 fills the three scales */
-struct CHN {
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void GetScale(float *pgScale, int, float t, float u); /* 3: RenderDprizeAll passes a result buffer, 0 and the animation's two values */
-};
-struct CHNENTRY {
-    u8 unknown_0x0[0x4];
-    /* 0x4 */ CHN *pchn;
-};
 /* retail's 0x90-byte frame buffer (the layout and copy of the matched RenderLoot): the scales at 0, a copy of the matrix at 0x10,
    the matrix built from them at 0x50 */
 struct RENDERFRAME {
@@ -21,7 +11,7 @@ struct RENDERFRAME {
 extern "C" void func_001F3C70(DPRIZE *);
 extern "C" void func_001A5EE8(DPRIZE *, MATRIX4 *, float, float);
 extern "C" void LoadMatrixFromPosRotScale(MATRIX4 *, QW, MATRIX3 *, float *);
-extern "C" CHNENTRY *PchnFindAseg(ASEG *, DPRIZE *, int, int);
+extern "C" ASEGCHN *PchnFindAseg(ASEG *, DPRIZE *, int, int);
 extern "C" QW PosLoWorld(DPRIZE *);
 extern "C" MATRIX3 *PmatLoWorld(DPRIZE *);
 // Retail's virtual call through the channel passes a0 (object adjusted by the vtable delta at +0x18), a1 = the scale buffer,
@@ -34,9 +24,9 @@ extern "C" void RenderDprizeAll(DPRIZE *pdprize)
         SMA *psma = pdprize->psma;
         ASEGA *pasega;
         if (psma != 0 && (pasega = psma->pasega) != 0) {
-            CHNENTRY *pentry = PchnFindAseg(pasega->paseg, pdprize, 0xC, 1);
+            ASEGCHN *pentry = PchnFindAseg(pasega->paseg, pdprize, 0xC, 1);
             if (pentry != 0) {
-                pentry->pchn->GetScale(frame.scale, 0, pasega->tLocal, pasega->svtLocal);
+                pentry->panim->GetValues(pasega->tLocal, pasega->svtLocal, frame.scale, 0);
                 MATRIX4 *pmat = &frame.matBuilt;
                 QW pos = PosLoWorld(pdprize);
                 LoadMatrixFromPosRotScale(pmat, pos, PmatLoWorld(pdprize), frame.scale);

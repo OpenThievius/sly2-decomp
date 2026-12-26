@@ -1,10 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly.h"
-/* the word at 0x58 of the part apartHide[0] points at: PostSlyLoad builds plookatBit5 on it (one reader; no PART header) */
-struct PARTXFVIEW {
-    u8 unknown_0x0[0x58];
-    /* 0x58 */ struct XF *pxf;
-};
 extern "C" {
 void BuildPlainBlend(SLY *, u8 *, void **);
 struct ACTADJ *CreateXfActadj(SO *, XF *, s32);
@@ -48,7 +43,7 @@ void PostSlyLoad(SLY *psly) {
     psly->alookat[2] = CreateXfActadj(psly, psly->field_0x19C4, 5);
     psly->alookat[3] = CreateXfActadj(psly, psly->field_0x19D8, 7);
     psly->alookat[4] = CreateXfActadj(psly, psly->field_0x19D4, 7);
-    psly->plookatBit5 = CreateXfActadj((SO *)psly->apartHide[0], ((PARTXFVIEW *)psly->apartHide[0])->pxf, 5);
+    psly->plookatBit5 = CreateXfActadj((SO *)psly->apartHide[0], ((SO *)psly->apartHide[0])->pxfLinear, 5);
     psly->plookatBit6 = CreateXfActadj(psly, psly->pxfCane, 5);
     pact = func_0012DC18(psly, psly->pxfCane, 5, 5, 2, g_2a2dd0);
     psly->field_0x1A00 = pact;

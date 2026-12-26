@@ -34,7 +34,7 @@ extern "C" void FrameRenderLoop__FPv(void *argument)
         WaitSema(g_2deb18);
         g_2deb14 = &B_002DEA50[B_002DEB0C];
         g_2deb20 = 0;
-        B_002DEB0C = B_002DEB0C + 1;
+        B_002DEB0C += 1;
         if (B_002DEB0C > FRAME_COUNT - 1)
             B_002DEB0C = 0;
         FlushSaaUnpacks();

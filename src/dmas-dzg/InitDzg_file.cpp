@@ -16,6 +16,8 @@
 #include "lo.h"
 #include "clock.h"
 #include "stackframe.h"
+#include "phys.h"
+#include "cstackframe.h"
 
 extern "C" DZG *func_0011A550(DZG *, int);
 
@@ -34,14 +36,6 @@ extern "C" DZG *InitDzg(DZG *pdzg, int cxp, int axp, int cso, int apso)
 
 extern "C" void AppendDlEntry(DL *, DZ *);
 
-/* what DZG::axpd holds (0x60 bytes each, one per contact): one reader, no header; 0x54 points at an array of directions, one per
-   index of the XP (XP::ixp) */
-struct DZGXPVIEW {
-    u8 unknown_0x0[0x54];
-    /* 0x54 */ QW *adirection;
-    u8 unknown_0x58[8];
-};
-
 /* Fills the new inequality's row entry for every earlier inequality that has a row: the dot product of the impulse (arg 3, XPARG) with
    the direction of its contact for that index, stored at index cdz; then lists the new one as uncategorised and counts it. The
    mangled name carries two parameters, retail's code reads a third (a2). */
@@ -54,7 +48,7 @@ extern "C" void AppendDzgDz__FP3DZGP2DZ(DZG *pdzg, DZ *pdz, XPARG *pxparg)
             DZ *pdzEntry = &pdzg->adz[idz];
             f32 *row = pdzEntry->row;
             if (row != 0) {
-                DZGXPVIEW *pview = &((DZGXPVIEW *)pdzg->axpd)[idz];
+                DZCONTACT *pview = &((DZCONTACT *)pdzg->axpd)[idz];
                 ((u32 *)row)[pdzg->cdz] = VectorWordX(DotProduct(pxparg->impulse, pview->adirection[idir]));
             }
             idz++;
@@ -70,7 +64,7 @@ typedef void (*Visit)(char *, char *, char *, int, int);
 
 typedef void (*Evaluate)(char *, char *, QW, QW *);
 
-extern "C" void FillDzgDz(DZG *pdzg, s32 arg1, DZ *pdz, sptr group)
+extern "C" void FillDzgDz(DZG *pdzg, s32 grf, DZ *pdz, sptr group)
 {
     char *pgroup = (char *)group;
     ALLOCREQ request;
@@ -82,7 +76,7 @@ extern "C" void FillDzgDz(DZG *pdzg, s32 arg1, DZ *pdz, sptr group)
         char *pnode = *(char **)ppnode;
         if (pnode != 0) {
             char *pvtable = *(char **)(pnode + 0xC);
-            ((Visit)*(void **)(pvtable + 0x224))(pnode + *(short *)(pvtable + 0x220), (char *)pdz, pgroup, arg1, slot);
+            ((Visit)*(void **)(pvtable + 0x224))(pnode + *(short *)(pvtable + 0x220), (char *)pdz, pgroup, grf, slot);
         }
     }
     request.cb = pdzg->cxp * 0x10;
@@ -144,7 +138,7 @@ extern "C" void RemoveDlEntry(DL *, DZ *);
 
 extern "C" sptr func_00158958_158988(DZG *, DZ *);
 
-extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 arg1)
+extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf)
 {
     DLI iterator;
     DLI second;
@@ -162,7 +156,7 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 arg1)
     while (node != 0) {
         if (node->dzk == 1) {
             if (node->row == 0)
-                FillDzgDz(dzg, arg1, node, func_00158958_158988(dzg, node));
+                FillDzgDz(dzg, grf, node, func_00158958_158988(dzg, node));
             RemoveDlEntry(&dzg->dlUncat, node);
             AppendDlEntry(&dzg->dlPos, node);
             dzg->cdzPos = dzg->cdzPos + 1;
@@ -182,23 +176,10 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 arg1)
         }
         if (sel == 0) break;
         if (sel->row == 0)
-            FillDzgDz(dzg, arg1, sel, func_00158958_158988(dzg, sel));
+            FillDzgDz(dzg, grf, sel, func_00158958_158988(dzg, sel));
         EnforceDzgDz__FP3DZGP2DZ_158988(dzg, sel);
     }
 }
-
-/* the moving part of a kind 0xE contact: its rate and its friction limit */
-struct ROLLER {
-    u8 unknown_0x0[0x88];
-    f32 rate;
-    u8 unknown_0x8C[0x44];
-    f32 load;
-};
-
-struct ROLLEROWNER {
-    u8 unknown_0x0[0xE8];
-    ROLLER *proller;
-};
 
 extern "C" f32 D_002BDDE8;
 
@@ -261,14 +242,14 @@ extern "C" void SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf(DZG *pdzg, int flags)
         pcontact->direction = ScaleByReciprocalX(vecBest, length.m_q);
         pdzFric->dzk = 1;
         if (pxpBest->kind == 0xE) {
-            ROLLER *proller = ((ROLLEROWNER *)pxpBest->axpd[0].psoRoot)->proller;
+            PHYS *pphys = pxpBest->axpd[0].psoRoot->pphys;
             f32 limit;
             if (flags & 1) {
-                limit = -proller->rate * proller->load * g_2dded0.dt;
+                limit = -pphys->gravity[2] * pphys->field_0xD0 * g_2dded0.dt;
                 f32 sdv = __builtin_fabsf(pdzFric->pother->sdv);
                 pdzFric->hi = pxpBest->friction * (limit > sdv ? limit : sdv);
             } else {
-                f32 load = proller->load;
+                f32 load = pphys->field_0xD0;
                 limit = load * D_002BDDE8;
                 f32 friction = pxpBest->friction * __builtin_fabsf(pdzFric->pother->sdv);
                 pdzFric->hi = friction < limit ? friction : limit;
@@ -281,20 +262,7 @@ extern "C" void SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf(DZG *pdzg, int flags)
     }
 }
 
-/* the two velocities of an SO that the solver changes (inside SO's unknown_0xF0) */
-struct SOVELOCITY {
-    u8 unknown_0x0[0xF0];
-    /* 0xF0 */ QW v;
-    /* 0x100 */ QW w;
-};
-
 extern "C" QW ClampVectorLength(QW, float);
-
-struct CStackFrame {
-    char unknown_0x0[0x10];
-    CStackFrame() { CStackFrame_Construct(this); }
-    ~CStackFrame() { CStackFrame_Destructor(this, 2); }
-};
 
 /* cb bytes of the stack allocator, 16-aligned */
 static inline void *PvAllocStack(s32 cb)
@@ -317,25 +285,25 @@ static inline void AddScaled(QW *pvalue, const float &scale, const QW &step)
 void ApplyDzg(DZG *pdzg, float sdvMax, float sdwMax)
 {
     CStackFrame frame;
-    SOVELOCITY *pso;
+    SO *pso;
     PvAllocStack(pdzg->cso * 0x20);
     for (int idz = 0; idz < pdzg->cdz; idz++) {
         DZ *pdz = &pdzg->adz[idz];
         if (pdz->sdv != 0.0f) {
             XPARG *pxparg = &((XPARG *)pdzg->axpd)[idz];
             for (int ixpd = 0; ixpd < 2; ixpd++) {
-                pso = (SOVELOCITY *)pxparg->pxp->axpd[ixpd].psoRoot;
+                pso = pxparg->pxp->axpd[ixpd].psoRoot;
                 if (pso != 0) {
-                    AddScaled(&pso->v, pdz->sdv, pxparg->aside[ixpd].dv);
-                    AddScaled(&pso->w, pdz->sdv, pxparg->aside[ixpd].dw);
+                    AddScaled(&pso->dposPending, pdz->sdv, pxparg->aside[ixpd].dv);
+                    AddScaled(&pso->drotPending, pdz->sdv, pxparg->aside[ixpd].dw);
                 }
             }
         }
     }
     for (int ipso = 0; ipso < pdzg->cso; ipso++) {
-        pso = ((SOVELOCITY **)pdzg->apso)[ipso];
-        pso->v = ClampVectorLength(pso->v, sdvMax);
-        pso->w = ClampVectorLength(pso->w, sdwMax);
+        pso = ((SO **)pdzg->apso)[ipso];
+        pso->dposPending = ClampVectorLength(pso->dposPending, sdvMax);
+        pso->drotPending = ClampVectorLength(pso->drotPending, sdwMax);
     }
 }
 
@@ -366,43 +334,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void dzg__static_initialization_and_destruction_0(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void dzg__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

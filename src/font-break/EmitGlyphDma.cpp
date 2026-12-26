@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "vifs.h"
-/* a shape character of a movie: DrawMovieCharacter's kind 1 */
-struct SHAPECHARACTER { u8 unknown_0x0[0x8]; struct BLOT *pblot; u8 unknown_0xC[0x6]; u16 count; s32 limit; u8 unknown_0x18[0x4]; s32 call; };
-struct SHAPEPARAM { s32 field_0x0; s32 kind; f32 base; s32 limit; u8 unknown_0x10[0x1C]; f32 cutoff; };
+#include "shapecharacter.h"
 extern "C" {
 extern VIFS g_2dea28;
 static inline void Pad(VIFS *pv) { while ((sptr)pv->pbCur & 0xF) { *(int *)pv->pbCur = 0; pv->pbCur = pv->pbCur + 4; } }

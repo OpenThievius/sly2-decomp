@@ -2,7 +2,7 @@
 #include "types.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-struct Mat3_22C8C0 { QW row[3]; };
+#include "matrix3q.h"
 
 
 void *memcpy(void *, const void *, unsigned int);
@@ -24,10 +24,10 @@ char *BuildXfLocalMatrix(char *dest, char *source, QW vec) {
         memcpy(dest, source, 0x40);
         break;
     case 6: case 7: {
-        Mat3_22C8C0 rotation;
+        MATRIX3Q rotation;
         LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&rotation, vec);
         __as__6VECTORG9VU_VECTOR(dest + 0x30, *(QW *)(source + 0x30));
-        *(Mat3_22C8C0 *)dest = rotation;
+        *(MATRIX3Q *)dest = rotation;
         *(float *)(dest + 0x3C) = 1.0f;
         *(int *)(dest + 0x2C) = 0;
         *(int *)(dest + 0x1C) = 0;

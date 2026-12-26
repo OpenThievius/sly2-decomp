@@ -4,8 +4,7 @@
 #include "jtzap.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-
-union KNOCK { QW q; VECTOR v; };
+#include "vectorquad.h"
 
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
@@ -36,7 +35,7 @@ static inline QW NormalizeOr(QW v, QW fallback)
 
 extern "C" void ZapKnockback(JTZAP *pzap)
 {
-    KNOCK knock;
+    VECTORQUAD knock;
     knock.q = pzap->vecKnock;
     switch (pzap->grftak) {
     case 0x200:
@@ -65,7 +64,7 @@ extern "C" void ZapKnockback(JTZAP *pzap)
     case 0x100:
         if (FIsBasicDerivedFrom(pzap->ptarget, 0x4F)) {
             SO *ptarget = pzap->ptarget;
-            KNOCK dir;
+            VECTORQUAD dir;
             if (FIsBasicDerivedFrom(ptarget, 0x51)) {
                 dir.q = ptarget->PmatWorld()->row[0];
             } else {

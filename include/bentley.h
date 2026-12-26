@@ -8,21 +8,12 @@
 #define SLY2_BENTLEY_H
 #include "jt.h"
 #include "lookrig.h"
+#include "blendentry.h"
 
 struct ASEG;
 struct LO;
 struct ACT;
 struct LAUNCH;
-
-/* One of the eight 0x20-byte entries of a plain blend: BuildPlainBlend (0x1A0300) walks eight, reads paseg and stores vel (the
-   change of position over the segment's length), then passes the entries to EnsureAsegBlendDynamic with stride 0x20 and count 8.
-   LoadBentleyFromBrx fills paseg (D_002BC390). */
-struct BLENDENTRY {
-    u8 unknown_0x0[0x4];
-    /* 0x04 */ struct ASEG *paseg;
-    u8 unknown_0x8[0x8];
-    /* 0x10 */ QW vel;
-};
 
 /* One of Bentley's six gadget entries: InitBentley sets each gadget, UseBentleyGadget leases a clone from the pool. */
 struct BENTLEYSLOT {
@@ -113,7 +104,6 @@ struct BENTLEY : JT {
 
 #if defined(__mips__)
 SLY2_SIZE_CHECK(BENTLEYSLOT, 0xC);
-SLY2_SIZE_CHECK(BLENDENTRY, 0x20);
 SLY2_SIZE_CHECK(LOOKRIG, 0xF0);
 SLY2_SIZE_CHECK(BENTLEY, 0x1880);
 SLY2_OFFSET_CHECK(BENTLEY, state, 0x13D0);

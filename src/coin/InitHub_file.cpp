@@ -10,9 +10,7 @@
 #include "po.h"
 #include "sw.h"
 #include "job.h"
-
-/* a state machine (SM): the hub reads its entry count */
-struct SM { u8 unknown_0x0[0x50]; s32 csms; };
+#include "sma.h"
 
 /* one door of the hub: the state machine animation it belongs to, the button that opens it and the object it starts (-1: none) */
 struct HUBENTRY { int sma; int button; int oid; };
@@ -104,14 +102,14 @@ s32 SetHubState_1D7418(s32, s32);                  /* extern */
 
 s32 SetPoPlayable();                            /* extern */
 
-void SetHubPlayable(s32 arg0, s32 arg1) {
+void SetHubPlayable(s32 hub, s32 state) {
     SetPoPlayable();
-    switch (arg1) {                                 /* irregular */
+    switch (state) {                                 /* irregular */
     case 0:
-        SetHubState_1D7418(arg0, 0);
+        SetHubState_1D7418(hub, 0);
         return;
     case 1:
-        SetHubState_1D7418(arg0, 1);
+        SetHubState_1D7418(hub, 1);
         break;
     }
 }
@@ -123,9 +121,6 @@ void SetHubPlayable(s32 arg0, s32 arg1) {
 struct NOTIFY_OBJECT : SO {
     virtual void Notify(int message);
 };
-
-/* the word SetHubState tests on the current job (JOB leaves it as a gap: one reader) */
-struct JOBHUB { u8 unknown_0x0[0x74]; s32 field_0x74; };
 
 extern "C" SW B_003DD490;
 
@@ -143,7 +138,7 @@ extern "C" int OidFromSmIsms(SM *, int);
 
 extern "C" void StepHubState_1D7480(HUB *, int);
 
-extern "C" void bevy_jobs_162e38(JOBHUB *);
+extern "C" void bevy_jobs_162e38(JOB *);
 
 extern "C" void bevy_player_p18_gadget_refill(void *, int);
 
@@ -172,7 +167,7 @@ void SetHubState(HUB *hub, int state)
     hub->state = state;
     if (state != 1)
         return;
-    JOBHUB *job = (JOBHUB *)B_003DD490.pjobCurrent;
+    JOB *job = B_003DD490.pjobCurrent;
     if (job && job->field_0x74 == 0)
         bevy_jobs_162e38(job);
     int count = CploFindSwObjectsByClass(&B_003DD490, 5, 0x34, 0, 3, players);
@@ -223,11 +218,11 @@ extern "C" void StepHubState_1D7780(HUB *, s32);
 
 extern "C" CRef func_002013D8(CRef *, s32, s32, s32 *, s32 *);
 
-extern "C" void SetHubAllowedStates(HUB *arg0, CRef *prefStates) {
+extern "C" void SetHubAllowedStates(HUB *phub, CRef *prefStates) {
     {
-        CRef refResult = func_002013D8(prefStates, 6, 6, &arg0->coid, arg0->aoid);
+        CRef refResult = func_002013D8(prefStates, 6, 6, &phub->coid, phub->aoid);
     }
-    StepHubState_1D7780(arg0, 0);
+    StepHubState_1D7780(phub, 0);
 }
 
 extern "C" int GetSmaCur(int);
@@ -248,8 +243,8 @@ extern "C" void StepHubState(HUB *hub, int step)
     for (;;) {
         index += step;
         if (index < 0)
-            index = hub->sm->csms - 1;
-        else if (index >= hub->sm->csms)
+            index = hub->sm->cisms - 1;
+        else if (index >= hub->sm->cisms)
             index = 0;
         int oid = OidFromSmIsms(hub->sm, index);
         for (int slot = 0; slot < hub->coid; slot++) {
@@ -294,43 +289,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void hub__static_initialization_and_destruction_0(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void hub__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

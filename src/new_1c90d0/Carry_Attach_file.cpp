@@ -12,19 +12,17 @@
 #include "carrypart.h"
 #include "rows3.h"
 
-struct M4 { QW row[4]; };
-
 extern "C" void func_0012E460(void *);
 
 extern "C" SO *func_001CCA40(JT *, SO *);
 
-extern "C" M4 ConvertAloMat(SO *, SO *, M4 *);
+extern "C" MATRIX4 ConvertAloMat(SO *, SO *, MATRIX4 *);
 
-extern "C" M4 InvertMatrix4Affine(M4 *);
+extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 
-extern "C" M4 c1CD098__ml__FRC7MATRIX4T0(const M4 &, const M4 &);
+extern "C" MATRIX4 c1CD098__ml__FRC7MATRIX4T0(const MATRIX4 &, const MATRIX4 &);
 
-extern "C" void SetLoPosMat(SO *, M4 *);
+extern "C" void SetLoPosMat(SO *, MATRIX4 *);
 
 extern "C" void SetSoCnstrForce(SO *, int);
 
@@ -47,16 +45,16 @@ void Carry_Attach(CARRYPART *carry, SO *so)
     func_0012E460(&carry->act94);
     func_0012E460(&carry->act98);
     func_0012E460(&carry->act9C);
-    M4 matSource;
+    MATRIX4 matSource;
     LO *source = carry->source;
     void *xfSource = source->Slot32(&matSource);
     so->SetParent((LO *)carry->pjt, xfSource, 0);
     LO *source2 = carry->source;
-    M4 matPlace = *(M4 *)source2->PmatWorld();
+    MATRIX4 matPlace = *(MATRIX4 *)source2->PmatWorld();
     SO *anchor = func_001CCA40(carry->pjt, so);
     if (anchor) {
-        M4 matAnchor;
-        matAnchor = ConvertAloMat(0, so, (M4 *)anchor->PmatWorld());
+        MATRIX4 matAnchor;
+        matAnchor = ConvertAloMat(0, so, (MATRIX4 *)anchor->PmatWorld());
         matPlace = c1CD098__ml__FRC7MATRIX4T0(matPlace, InvertMatrix4Affine(&matAnchor));
     }
     SetLoPosMat(so, &matPlace);
@@ -116,7 +114,7 @@ void func_001CD308(CARRYPART *carry, LO *target)
     func_0012E460(&carry->act98);
     func_0012E460(&carry->act9C);
     if (target->psoParent) {
-        M4 buffer;
+        MATRIX4 buffer;
         void *xf = target->Slot32(&buffer);
         SO *attached = carry->attached;
         attached->SetParent(target->psoParent, xf, 0xF);
@@ -164,43 +162,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitSlotheaps_1cd498(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitSlotheaps_1cd498(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

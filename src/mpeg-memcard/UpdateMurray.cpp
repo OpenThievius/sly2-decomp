@@ -3,9 +3,8 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "sly2.h"
-union VU_SCALE { QW q; VECTOR v; };
-struct PJOYVIEW { char pad0[0x18]; float radTarget; float speed; };
-struct OXAHOLDER { char pad0[0xEC]; void *poxa; };
+#include "vectorquad.h"
+#include "joy.h"
 extern "C" {
 void BuildJtTargetList(void *, void *, int);
 int FAsegaGone(int);
@@ -38,7 +37,7 @@ extern float g_2dded0;
 
 static inline void StoreNegatedVelocity(MURRAY *self, QW v)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = VectorFromFloat(-1.0f);
     self->velGoal = VectorScaleX(v, scale.q);
 }
@@ -60,15 +59,15 @@ extern "C" void UpdateMurray(MURRAY *self)
         break;
     case 1: {
         char *pblend = (char *)self + 0x1320;
-        SetStepRadTarget(self, ((PJOYVIEW *)self->pjoy)->radTarget);
+        SetStepRadTarget(self, self->pjoy->radStick);
         SetRunBlendU(pblend, 1.0f);
         UpdateRunBlendFootsteps(pblend);
         break;
     }
     case 10: {
         char *pblend = (char *)self + 0x1540;
-        SetStepRadTarget(self, ((PJOYVIEW *)self->pjoy)->radTarget);
-        SetRunBlendU(pblend, ((PJOYVIEW *)self->pjoy)->speed);
+        SetStepRadTarget(self, self->pjoy->radStick);
+        SetRunBlendU(pblend, self->pjoy->uStick);
         UpdateRunBlendFootsteps(pblend);
         break;
     }
@@ -94,15 +93,15 @@ extern "C" void UpdateMurray(MURRAY *self)
         QW velocity = func_00204E38(self, ptarget, *(float *)(ptarget + 0x1C));
         VectorHolder scale = VectorHolderFromFloat(-1.0f);
         self->velGoal = VectorScaleX(velocity, scale.m_q);
-        SetAsegaSpeed(self->field_0x1030, ((PJOYVIEW *)self->pjoy)->speed);
-        SetStepRadTarget(self, ((PJOYVIEW *)self->pjoy)->radTarget);
+        SetAsegaSpeed(self->field_0x1030, self->pjoy->uStick);
+        SetStepRadTarget(self, self->pjoy->radStick);
         break;
     }
     }
     UpdateMurrayStandOn(self);
     UpdateZapPost((char *)self + 0xDF0);
     if (self->psoDropped != 0 && self->field_0x1434 + 0.1f < g_2dded0) {
-        void *poxaDropped = ((OXAHOLDER *)self->psoDropped)->poxa;
+        void *poxaDropped = self->psoDropped->poxa;
         if (poxaDropped == 0 || FPoxaPairInteracts(&B_003DD490, self->poxa, poxaDropped) == 0)
             self->psoDropped = 0;
         if (self->psoDropped == 0)

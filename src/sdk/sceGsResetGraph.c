@@ -1,24 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "ee.h"
-
-typedef struct GsCrtState {
-    s16 interlace;
-    s16 mode;
-    s16 ffmode;
-    s16 revision;
-    s32 handlerId;
-    s32 handlerCookie;
-} GsCrtState;
+#include "gsenv.h"
 
 s32 GsPutIMR(s32);
 void RemoveIntcHandler(s32, s32);
 void SetGsCrt(s32, s32, s32);
 s32 func_00235110(s32);
-GsCrtState *func_002405F0(void);
+struct GsCrtState *func_002405F0(void);
 
 void sceGsResetGraph(s16 mode, s16 interlace, s16 ffmode, s16 flag) {
-    GsCrtState *state;
+    struct GsCrtState *state;
     switch (mode) {
     case 0:
         state = func_002405F0();

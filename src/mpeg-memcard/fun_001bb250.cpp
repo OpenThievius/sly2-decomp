@@ -2,52 +2,50 @@
 #include "sly2.h"
 #include "so.h"
 #include "sw.h"
+#include "stgswitch.h"
+#include "oxa.h"
 
-struct CLS { int cid; int fEnabled; };
-struct STG : SO { s32 ccls; CLS *acls; };
 struct XP;
-struct STGITEM { XP *pmq; STGITEM *pitemNext; s32 *pfActive; SO *pso; };
-struct OXASTG { char unknown_0x0[0x64]; STGITEM *pitemFirst; };
 
 extern SW B_003DD490;
 extern "C" {
 void func_001F4F10(SO *);
-int FStgSwitchDone(STG *);
+int FStgSwitchDone(STGSWITCH *);
 int FIsBasicDerivedFrom(void *, int);
-void SetStgSwitchHitter(STG *, SO *, int);
+void SetStgSwitchHitter(STGSWITCH *, SO *, int);
 void FreeSwMqList__FP2SWP2MQ(SW *, XP *);
 }
 
-extern "C" void func_001BB250(STG *pstg)
+extern "C" void func_001BB250(STGSWITCH *pstg)
 {
     func_001F4F10(pstg);
     if (FStgSwitchDone(pstg))
         return;
-    for (STGITEM *pitem = ((OXASTG *)pstg->poxa)->pitemFirst; pitem != 0; pitem = pitem->pitemNext) {
-        if (*pitem->pfActive == 0)
+    for (OX *pox = pstg->poxa->first; pox != 0; pox = pox->next) {
+        if (pox->pair->pxp == 0)
             continue;
-        for (int icls = 0; icls < pstg->ccls; icls++) {
-            CLS *pcls = &pstg->acls[icls];
-            if (pcls->fEnabled != 0 && FIsBasicDerivedFrom(pitem->pso, pcls->cid)) {
+        for (int icls = 0; icls < pstg->cclass; icls++) {
+            STGCLASS *pclass = &pstg->aclass[icls];
+            if (pclass->field_0x4 != 0 && FIsBasicDerivedFrom(pox->pso, pclass->cid)) {
                 if (!(pstg->grfso & 0x03000000))
-                    SetStgSwitchHitter(pstg, pitem->pso, 0);
-                if (FIsBasicDerivedFrom(pitem->pso, 0x62)) {
-                    STG *pstgOther = (STG *)pitem->pso;
+                    SetStgSwitchHitter(pstg, pox->pso, 0);
+                if (FIsBasicDerivedFrom(pox->pso, 0x62)) {
+                    STGSWITCH *pstgOther = (STGSWITCH *)pox->pso;
                     int iclsOther = 0;
-                    while (iclsOther < pstgOther->ccls) {
-                        CLS *pclsOther = &pstgOther->acls[iclsOther];
-                        if (pclsOther->fEnabled != 0 && FIsBasicDerivedFrom(pstg, pclsOther->cid)) {
+                    while (iclsOther < pstgOther->cclass) {
+                        STGCLASS *pclassOther = &pstgOther->aclass[iclsOther];
+                        if (pclassOther->field_0x4 != 0 && FIsBasicDerivedFrom(pstg, pclassOther->cid)) {
                             SetStgSwitchHitter(pstgOther, pstg, 0);
                             break;
                         }
                         iclsOther++;
                     }
                 }
-                pstg->Slot54(pitem->pso);
-                pitem->pso->Slot54(pstg);
-                FreeSwMqList__FP2SWP2MQ(&B_003DD490, pitem->pmq);
-                *pitem->pfActive = 0;
-                pitem->pmq = 0;
+                pstg->Slot54(pox->pso);
+                pox->pso->Slot54(pstg);
+                FreeSwMqList__FP2SWP2MQ(&B_003DD490, pox->pxp);
+                pox->pair->pxp = 0;
+                pox->pxp = 0;
                 break;
             }
         }

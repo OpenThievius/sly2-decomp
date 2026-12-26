@@ -3,25 +3,7 @@
 #include "crefboxes.h"
 #include "timedcall.h"
 #include "sw.h"
-
-/* the boxes behind the payload pointers that CRefboxes.h does not have: a reference count after the value */
-struct LM {
-    u8 unknown_0x0[0x8];
-    s32 cref;
-};
-
-struct SMP {
-    u8 unknown_0x0[0xC];
-    s32 cref;
-};
-
-struct CProc {
-    s32 cref;
-};
-
-struct CMethod {
-    s32 cref;
-};
+#include "splicenodes.h"
 
 extern "C" {
 void CPairPtr_Destructor(CPair **ppair, s32 flags);
@@ -66,7 +48,7 @@ void CRef_Destruct(CRef *pref) {
         break;
     case TAGK_Lm:
         {
-            LM *plm = pref->m_tag.m_plm;
+            LMBOX *plm = (LMBOX *)pref->m_tag.m_plm;
             if (--plm->cref == 0) {
                 FreeSlotheapPv(&B_004521D0, plm);
             }
@@ -74,7 +56,7 @@ void CRef_Destruct(CRef *pref) {
         break;
     case TAGK_Smp:
         {
-            SMP *psmp = pref->m_tag.m_psmp;
+            SMPBOX *psmp = (SMPBOX *)pref->m_tag.m_psmp;
             if (--psmp->cref == 0) {
                 FreeSlotheapPv(&B_004521E8, psmp);
             }
@@ -94,7 +76,7 @@ void CRef_Destruct(CRef *pref) {
     case TAGK_Proc:
         {
             CProc *pproc = pref->m_tag.m_pproc;
-            if (--pproc->cref == 0) {
+            if (--pproc->node.cref == 0) {
                 if (pproc != 0) {
                     CProc_DeletingDestructor(pproc, 3);
                 }
@@ -112,7 +94,7 @@ void CRef_Destruct(CRef *pref) {
     case TAGK_Method:
         {
             CMethod *pmethod = pref->m_tag.m_pmethod;
-            if ((--pmethod->cref == 0) && (pmethod != 0)) {
+            if ((--pmethod->node.cref == 0) && (pmethod != 0)) {
                 func_00256120(pmethod);
                 FreeSlotheapPv(&B_00452170, pmethod);
             }

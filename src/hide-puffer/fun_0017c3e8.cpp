@@ -6,22 +6,18 @@
 #include "crv.h"
 #include "goal.h"
 #include "link.h"
-struct GOAL_17C3E8 : GOAL {
-    int state;
-    u8 unknown_0x34[0x3C];
-    float dist;
-};
-extern "C" void func_001EEF98(GOAL_17C3E8 *);
+#include "goals.h"
+extern "C" void func_001EEF98(GOALB3 *);
 extern "C" float GetAlertPan(ALERT *);
 extern "C" QW PosLoWorld(void *);
 extern "C" void ConvertOffsetToCylindrical(QW, float *, float *, float *);
 extern "C" float RadNormalize__Ff(float);
 extern "C" int FCheckLm__FP2LMf(void *, float);
-extern "C" QW func_0017BFF8(GOAL_17C3E8 *, void *, QW, float);
+extern "C" QW func_0017BFF8(GOALB3 *, void *, QW, float);
 extern "C" int FFindPathzoneCrv(void *, QW, QW, CRV *);
-extern "C" void GoalFollowCrv_SetCrv(GOAL_17C3E8 *, CRV *, int);
+extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
 extern "C" const float D_FLT_002BE748;
-extern "C" void func_0017C3E8(GOAL_17C3E8 *goal)
+extern "C" void func_0017C3E8(GOALB3 *goal)
 {
     func_001EEF98(goal);
     if (goal->state == 0)
@@ -38,9 +34,9 @@ extern "C" void func_0017C3E8(GOAL_17C3E8 *goal)
     void *palo = alert->palo;
     float pan = GetAlertPan(alert);
     QW posAlert = PosLoWorld(palo);
-    GOAL_17C3E8 *child = ((GOAL_17C3E8 *)goal->pgoalChild);
+    GOALFOLLOWCRV *child = (GOALFOLLOWCRV *)goal->pgoalChild;
     float angles[2];
-    if (D_FLT_002BE748 < child->dist)
+    if (D_FLT_002BE748 < child->distCurve)
         goto replan;
     {
         QW vec = VectorSub(crv->apos[crv->ccv - 1], posAlert);

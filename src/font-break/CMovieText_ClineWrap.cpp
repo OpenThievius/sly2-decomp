@@ -1,15 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sly2.h"
-
-struct CMOVIETEXT {
-    unsigned char *pchzStart;
-    unsigned char *pchCur;
-    void *pfont;
-    u8 unknown_0xC[0x68];
-    float dx; /* the width to wrap at, 0 for no wrapping */
-    u8 unknown_0x78[0x10];
-    float gScale;
-};
+#include "cmovietext.h"
 
 extern "C" {
 extern const unsigned char RO_002AA6A1[]; /* the C library's character table, entry 0 first */
@@ -31,22 +22,22 @@ extern "C" int CMovieText_ClineWrap(CMOVIETEXT *ptext)
             dxLine = 0.0f;
             cline++;
         } else {
-            dxLine = dxLine + DxFromFontCh(ptext->pfont, ch) * ptext->gScale;
+            dxLine = dxLine + DxFromFontCh(ptext->font, ch) * ptext->glyphScale;
         }
-        if (ptext->dx != 0.0f && ptext->dx < dxLine) {
-            unsigned char *pchStart = ptext->pchzStart;
+        if (ptext->width != 0.0f && ptext->width < dxLine) {
+            unsigned char *pchStart = ptext->text;
             unsigned char *pch;
-            for (pch = ptext->pchCur - 1; pch >= pchStart && *pch != '\n'; pch--) {
+            for (pch = ptext->cursor - 1; pch >= pchStart && *pch != '\n'; pch--) {
                 if ((*pch == ' ' || *pch == '\t') && (RO_002AA6A1[pch[1]] & 0x10) == 0) {
                     cline++;
                     dxLine = 0.0f;
-                    ptext->pchCur = pch + 1;
+                    ptext->cursor = pch + 1;
                     *pch = newline;
                     break;
                 }
             }
-            if (dxLine != 0.0f && *ptext->pchCur != 0) {
-                *ptext->pchCur = newline;
+            if (dxLine != 0.0f && *ptext->cursor != 0) {
+                *ptext->cursor = newline;
                 cline++;
                 dxLine = 0.0f;
             }

@@ -1,11 +1,6 @@
 // qsort comparator of SortRenderRecords' sorted pointer array: far to near by depth, ties by record address
-struct RENDER_RECORD {
-    int bucket;
-    float depth;
-    int field8;
-    int fieldC;
-};
 
+#include "renderrecord.h"
 extern "C" {
 int func_00157A50(RENDER_RECORD **arg0, RENDER_RECORD **arg1) {
     RENDER_RECORD *left = *arg0;

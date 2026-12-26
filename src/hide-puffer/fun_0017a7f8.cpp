@@ -2,19 +2,15 @@
 #include "sly2.h"
 #include "goal.h"
 #include "step.h"
-struct GOAL_17A7F8 : GOAL {
-    int state;
-    u8 unknown_0x34[0x4];
-    float tEffect;
-};
 #include "sw.h"
+#include "goals.h"
 extern "C" void func_001EEF98(void);
-extern "C" void func_0017A8C8(GOAL_17A7F8 *, int);
+extern "C" void func_0017A8C8(GOALB0 *, int);
 extern "C" QW PosLoWorld(STEP *);
 extern "C" int *PhitfxSpawn(BASIC *, QW, STEP *);
 extern "C" SW B_003DD490;
 extern "C" float D_FLT_002BE6C0, g_2dded0;
-void func_0017A7F8(GOAL_17A7F8 *pgoal)
+void func_0017A7F8(GOALB0 *pgoal)
 {
     func_001EEF98();
     int state;

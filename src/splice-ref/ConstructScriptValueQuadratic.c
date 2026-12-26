@@ -11,7 +11,7 @@ CRef *ConstructScriptValueQuadratic(CRef *self, struct CLQ *quadratic) {
     box = PvAllocSlotheapImpl(&B_004521B8);
     box->cref = 0;
     self->m_tag.m_pclq = &box->clq;
-    box->cref = box->cref + 1;
+    box->cref += 1;
     *self->m_tag.m_pclq = *quadratic;
     return self;
 }

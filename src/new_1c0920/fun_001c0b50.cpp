@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "pathzone.h"
-struct LSG { QW pos1; QW pos2; u8 unknown_0x20[0x40]; };
+#include "lsg.h"
 extern "C" {
 void *PcgtPointInCgQuick(void *, QW, int);
 QW PosClosestOnCgt(void *, QW);
@@ -51,7 +51,7 @@ int func_001C0B50(PATHZONE *ppathzone, QW pos, QW *pposOut)
         posNext.z = FloatFromWord(LaneWordZ(posClosest));
         int clsg = ClsgClipEdgeToPathzone(ppathzone, *(QW *)&posPrev, *(QW *)&posNext, 1, alsg, 2);
         for (int ilsg = 0; ilsg < clsg; ilsg++) {
-            FindClosestPointOnSegment(posClosest, (&alsg[ilsg])->pos1, alsg[ilsg].pos2, (QW *)&posSeg, 0, &d);
+            FindClosestPointOnSegment(posClosest, (&alsg[ilsg])->apos[0], alsg[ilsg].apos[1], (QW *)&posSeg, 0, &d);
             if (d < dBest) {
                 dBest = d;
                 posBest = posSeg;

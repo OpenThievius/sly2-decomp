@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "timedcall.h"
+#include "crefboxes.h"
 #include "vu0inline.h"
 
 extern "C" CRef *SetScriptValueVector(CRef *, VECTOR *);
-struct MATRIX { QW row[4]; };
 struct CFrame;
 CRef *SetScriptValueMatrix(CRef *, MATRIX *);
 

@@ -9,17 +9,10 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vu.h"
+#include "ripkinds.h"
 
 #define CLASS_ID_LIQUID_VOLUME 0x59
 #define RIPKIND_SPINNING 8
-
-/* RIP kind 8: the bounce's own radius (scaled by RIP::radius's quadratic), restitution and friction */
-struct RIPBOUNCE : RIP
-{
-    /* 0xF0 */ float radiusBounce;
-    /* 0xF4 */ float restitution;
-    /* 0xF8 */ float friction;
-};
 
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
@@ -82,9 +75,9 @@ extern "C" int HandleEffectContact(RIP *effect, GEOM *shape, VU_VECTOR pos, VU_V
     float restitution;
     float friction;
     if (effect->kind == RIPKIND_SPINNING) {
-        radius = ((RIPBOUNCE *)effect)->radiusBounce;
-        restitution = ((RIPBOUNCE *)effect)->restitution;
-        friction = ((RIPBOUNCE *)effect)->friction;
+        radius = ((SHRAPNEL *)effect)->radiusBounce;
+        restitution = ((SHRAPNEL *)effect)->restitution;
+        friction = ((SHRAPNEL *)effect)->friction;
     } else {
         radius = 100.0f;
         restitution = 0.7f;

@@ -3,38 +3,7 @@
 #include "types.h"
 #include "mpeg.h"
 #include "ps2inline.h"
-
-/* the demuxer's bit reader over a ring buffer (func_0024D5E8) */
-typedef struct BitReader {
-    u64 buffer;      /* 0x00, the next bits, left-aligned */
-    u64 position;    /* 0x08, bits consumed since the start */
-    u8 *base;        /* 0x10, the stream data, indexed by position / 8 */
-    u8 *next;        /* 0x14, the next byte to load */
-    s32 bitCount;    /* 0x18, valid bits in buffer */
-    u8 *ringStart;   /* 0x1C */
-    u8 *ringEnd;     /* 0x20 */
-    s32 ringSize;    /* 0x24 */
-} BitReader;
-
-/* the pack header (func_0024CF40), then the packet header (func_0024D5E8) */
-typedef struct PackHeader {
-    u32 scrExtension;
-    u32 scrLow;
-    u32 scrHigh;
-    s32 hasSystemHeader;
-    s32 unknown_0x10[2];
-} PackHeader;
-
-typedef struct PacketHeader {
-    u64 streamId;         /* 0x00 */
-    s32 length;           /* 0x08 */
-    s32 scrambling;       /* 0x0C */
-    s64 pts;              /* 0x10 */
-    s64 dts;              /* 0x18 */
-    s32 payloadPosition;  /* 0x20 */
-    s32 payloadLength;    /* 0x24 */
-    s32 headerPosition;   /* 0x28 */
-} PacketHeader;
+#include "bitreader.h"
 
 typedef struct StreamHeaders {
     PackHeader pack;

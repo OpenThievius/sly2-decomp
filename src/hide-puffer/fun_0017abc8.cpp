@@ -7,31 +7,20 @@
 #include "act.h"
 #include "stepguard.h"
 #include "goals.h"
-/* the 0x30-byte lead the player's goals pass (JT::PredictLead); only its kind is read here (0: nothing found) */
-struct LEAD {
-    s32 kind;
-    u8 unknown_0x4[0x2C];
-};
-/* GoalGrab (goals.h GOALGRAB) with the actuator of 0x64, which only this function reads: a view of the class past GOALANIM */
-struct GOAL_17ABC8 : GOALANIM {
-    u8 unknown_0x50[0xC];
-    /* 0x5C */ JT *ptarget;
-    /* 0x60 */ int fHeld;
-    /* 0x64 */ ACTVAL *pact;
-};
-extern "C" void func_0017AA78(GOAL_17ABC8 *, LEAD *, QW *, QW *);
+#include "lead.h"
+extern "C" void func_0017AA78(GOALGRAB *, LEAD *, QW *, QW *);
 extern "C" QW ConvertXfPos(int, XF *, QW);
 extern "C" QW ConvertXfVec(int, XF *, QW);
 extern "C" void SetActvalGoal(ACTVAL *, QW, QW);
-void func_0017ABC8(GOAL_17ABC8 *pgoal)
+void func_0017ABC8(GOALGRAB *pgoal)
 {
     LEAD query;
     QW posAim, vecAim;
-    if (pgoal->fHeld == 0)
+    if (pgoal->field_0x60 == 0)
         return;
-    pgoal->ptarget->PredictLead(&query, pgoal->pact->tGoal - g_2dded0.t);
+    ((JT *)pgoal->psoHeld)->PredictLead(&query, pgoal->pact->tGoal - g_2dded0.t);
     if (query.kind == 0) {
-        pgoal->fHeld = 0;
+        pgoal->field_0x60 = 0;
         return;
     }
     XF *xf = ((SO *)pgoal->pstep)->pxfLinear;

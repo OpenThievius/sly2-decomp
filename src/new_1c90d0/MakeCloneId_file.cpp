@@ -17,6 +17,7 @@
 #include "phys.h"
 #include "ploarray.h"
 #include "bislayout.h"
+#include "cstackframe.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" char B_003DD490[];
@@ -102,8 +103,8 @@ again:
             pcnodeParent = pcnode;
             if (count == 1)
                 return pcnode;
-            count = count - 1;
-            acloneid = acloneid + 1;
+            count -= 1;
+            acloneid += 1;
             goto again;
         }
         pcnode = pcnode->pcnodeNext;
@@ -319,13 +320,6 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
 }
 }
 
-/* the world's scratch stack, held for the length of a scope */
-class CStackFrame {
-public:
-    CStackFrame();
-    ~CStackFrame();
-};
-
 extern "C" int IsetFromCloneId(int cloneid);
 
 extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *pcnodeParent, int count, int *acloneid);
@@ -397,7 +391,7 @@ void InstantiateClone(SW *sw, int iset, LO *parent, void *pxf, int oid, void *pm
     if (sink) {
         sink->ReceiveClones(set->cpalo, set->apalo + set->icloneFree * set->cpalo);
     }
-    set->icloneFree = set->icloneFree + 1;
+    set->icloneFree += 1;
 }
 
 extern "C" unsigned MakeCloneId_1CA500(int, int);
@@ -869,10 +863,10 @@ void *func_001CB360(void *result, CLONEPOOL *pool)
         out = items;
         do {
             int index = IcloneFromLease_1CB360(pool, lease);
-            count = count + 1;
+            count += 1;
             *out = pool->set->apalo[index];
             lease = lease->next;
-            out = out + 1;
+            out += 1;
             if (!lease)
                 break;
         } while (count < 0x20);

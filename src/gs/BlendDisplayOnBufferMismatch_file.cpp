@@ -15,6 +15,7 @@
 #include "gsenv.h"
 #include "screen.h"
 #include "stackframe.h"
+#include "gstex0.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF
 
@@ -67,11 +68,11 @@ void BlendDisplayOnBufferMismatch(void)
     if (field != (s32)((GS_PRIVILEGED_REGISTERS->csr >> GS_CSR_FIELD_SHIFT) & 1)) {
         GsDisplay display = B_002DEB80.disp[buffer].display;
         GsDispFb frameBuffer = B_002DEB80.disp[buffer].dispfb;
-        display.dh = display.dh - 1;
+        display.dh -= 1;
         if (field != 0) {
-            display.dy = display.dy + 1;
+            display.dy += 1;
         } else {
-            frameBuffer.dby = frameBuffer.dby + 1;
+            frameBuffer.dby += 1;
         }
         GS_PRIVILEGED_REGISTERS->display1 = display;
         GS_PRIVILEGED_REGISTERS->dispfb1 = frameBuffer;
@@ -230,7 +231,7 @@ void SwapGsBuffers(void)
         drawenv = (&B_002DEB80.env0 + 1);
     sceGsSetHalfOffset(drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, (short)B_002DEDB4);
     FlushCache(0);
-    g_2dedb0 = g_2dedb0 + 1;
+    g_2dedb0 += 1;
     sceGsSwapDBuff(&B_002DEB80, g_2dedb0);
     if ((unsigned)(g_2dedbc - DISPLAY_FIELD_MODE_REARM) < 2U)
         BlendDisplayOnBufferMismatch();
@@ -292,7 +293,7 @@ extern "C" void ResetDisplayBuffers(void)
     }
     sceGsSetHalfOffset(drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, (s16) B_002DEDB4);
     FlushCache(0);
-    g_2dedb0 = g_2dedb0 + 1;
+    g_2dedb0 += 1;
     sceGsSwapDBuff(&B_002DEB80, g_2dedb0);
 }
 
@@ -433,21 +434,6 @@ extern "C" void BuildFrameTextureGifs(void)
     EndGifPacket(&otherGifs);
 }
 
-struct GSTEX0 {
-    u64 TBP0 : 14;
-    u64 TBW : 6;
-    u64 PSM : 6;
-    u64 TW : 4;
-    u64 TH : 4;
-    u64 TCC : 1;
-    u64 TFX : 2;
-    u64 CBP : 14;
-    u64 CPSM : 4;
-    u64 CSM : 1;
-    u64 CSA : 5;
-    u64 CLD : 3;
-};
-
 /* the current and the other frame buffer, each as FRAME and TEX0 words of 32-bit and of 16-bit pixels: what the VU code gets */
 struct VIFBUF { int frame[2]; int tex0[2]; int frame16[2]; int tex0For16[2]; };
 
@@ -493,27 +479,27 @@ extern "C" void BuildDrawEnvGifs(int gifQuadwords, QW *gifPacket, int vifQuadwor
     GSFRAME frame;
     GSTEX0 tex0;
     frame = environment->frame.f;
-    tex0.TBP0 = frame.FBP << 5;
-    tex0.TBW = frame.FBW;
-    tex0.PSM = GS_PSMCT32;
-    tex0.TW = 10;
-    tex0.TH = 10;
-    tex0.TCC = 1;
-    tex0.TFX = 0;
+    tex0.tbp0 = frame.FBP << 5;
+    tex0.tbw = frame.FBW;
+    tex0.psm = GS_PSMCT32;
+    tex0.tw = 10;
+    tex0.th = 10;
+    tex0.tcc = 1;
+    tex0.tfx = 0;
     buf.frame[0] = *(int *)&frame;
     buf.tex0[0] = *(int *)&tex0;
     frame.PSM = GS_PSMCT16;
-    tex0.PSM = GS_PSMCT16;
+    tex0.psm = GS_PSMCT16;
     buf.frame16[0] = *(int *)&frame;
     buf.tex0For16[0] = *(int *)&tex0;
     frame = otherEnvironment->frame.f;
-    tex0.TBP0 = frame.FBP << 5;
-    tex0.TBW = frame.FBW;
-    tex0.PSM = GS_PSMCT32;
+    tex0.tbp0 = frame.FBP << 5;
+    tex0.tbw = frame.FBW;
+    tex0.psm = GS_PSMCT32;
     buf.frame[1] = *(int *)&frame;
     buf.tex0[1] = *(int *)&tex0;
     frame.PSM = GS_PSMCT16;
-    tex0.PSM = GS_PSMCT16;
+    tex0.psm = GS_PSMCT16;
     buf.frame16[1] = *(int *)&frame;
     buf.tex0For16[1] = *(int *)&tex0;
 

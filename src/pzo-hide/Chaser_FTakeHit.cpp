@@ -1,6 +1,6 @@
 #include "types.h"
+#include "pzo_hide.h"
 // SPDX-License-Identifier: GPL-3.0-or-later
-struct CHASER { u8 unknown_0x0[0x184]; int health; u8 unknown_0x188[0x38]; int state; };
 extern "C" {
 void Chaser_SetState(CHASER *, int);
 extern "C" void bevy_camera_follow_activity(void *, int, CHASER *);
@@ -19,7 +19,7 @@ int Chaser_FTakeHit(CHASER *pchaser, int *pmsg) {
     if (func_0017F1D0(pchaser, pmsg) == 0) {
         return 0;
     }
-    int health = pchaser->health;
+    int health = pchaser->hp;
     if (health >= 0) {
         if (health <= 0) {
             bevy_camera_follow_activity(&B_002DEB30, 0x18, pchaser);

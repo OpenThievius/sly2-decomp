@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "mathbits.h"
 extern "C" {
-typedef union { float value; unsigned int word; } ieee_float_shape_type;
-#define GET_FLOAT_WORD(i, d) do { ieee_float_shape_type gf_u; gf_u.value = (d); (i) = gf_u.word; } while (0)
-#define SET_FLOAT_WORD(d, i) do { ieee_float_shape_type sf_u; sf_u.word = (i); (d) = sf_u.value; } while (0)
 static const float Zero[] = {0.0f, -0.0f};
 float __ieee754_fmodf(float x, float y) {
     unsigned int n;
@@ -40,19 +38,19 @@ float __ieee754_fmodf(float x, float y) {
         hx = 0x00800000 | (0x007fffff & hx);
     } else {
         n = -126 - ix;
-        hx = hx << n;
+        hx <<= n;
     }
     if (iy >= -126) {
         hy = 0x00800000 | (0x007fffff & hy);
     } else {
         n = -126 - iy;
-        hy = hy << n;
+        hy <<= n;
     }
     n = ix - iy;
     while (n-- > 0) {
         hz = hx - hy;
         if (hz < 0) {
-            hx = hx + hx;
+            hx += hx;
         } else {
             if (hz == 0) {
                 return Zero[(unsigned int)sx >> 31];
@@ -68,7 +66,7 @@ float __ieee754_fmodf(float x, float y) {
         return Zero[(unsigned int)sx >> 31];
     }
     while (hx < 0x00800000) {
-        hx = hx + hx;
+        hx += hx;
         iy -= 1;
     }
     if (iy >= -126) {
@@ -76,7 +74,7 @@ float __ieee754_fmodf(float x, float y) {
         SET_FLOAT_WORD(x, hx | sx);
     } else {
         n = -126 - iy;
-        hx = hx >> n;
+        hx >>= n;
         SET_FLOAT_WORD(x, hx | sx);
     }
     return x;

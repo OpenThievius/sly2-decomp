@@ -7,54 +7,15 @@
 #include "alo.h"
 #include "xf.h"
 #include "asega.h"
+#include "animcurves.h"
+#include "asegbl.h"
 #include "act.h"
 #include "m2c_macros.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "stackframe.h"
-
-/* one section of a blended aseg: where each entry keeps its (t, dt) pairs, how many, and the pairs' blend */
-struct MRSGC {
-    /* 0x0 */ s32 ibMrsg;
-    /* 0x4 */ s32 cmrsg;
-    /* 0x8 */ void *pamrsg;
-};
-
-/* a blend aseg: an ASEG that mixes the weighted asegs of its entries (cbBl bytes each, from abl) */
-struct ASEGBL : ASEG {
-    u8 unknown_0xB8[0x8];
-    /* 0xC0 */ s32 cbBl;         /* reader: CalculateBlendAmrsg, ReblendAsegbl, func_00138BA0 (the entry stride) */
-    /* 0xC4 */ s32 cbl;          /* the entry count */
-    /* 0xC8 */ char *abl;        /* the entries */
-    /* 0xCC */ s32 cmrsgc;       /* ReblendAsegbl */
-    /* 0xD0 */ MRSGC *pamrsgc;   /* ReblendAsegbl */
-    /* 0xD4 */ s32 dominant;     /* SetAsegblIpasegDominant */
-    /* 0xD8 */ ASEG *pasegEvents; /* ReblendAsegbl */
-};
-
-#if defined(__mips__)
-SLY2_SIZE_CHECK(ASEG, 0xB8);
-SLY2_OFFSET_CHECK(ASEGBL, cbBl, 0xC0);
-#endif
-
-/* one entry of a blend aseg: its weight and the aseg it plays */
-struct BLENDENTRY { float w; ASEG *paseg; };
-
-/* the curve of a blended channel: the curves of the entries it mixes (kind 5 of PacrNew, kind 2 of PacpNew) */
-struct BLENDANIM : ASEGANIM {
-    /* 0x4 */ ASEGBL *pasegbl;
-    /* 0x8 */ MRSGC *pmrsgc;
-    /* 0xC */ ASEGANIM **apanim;
-};
-struct BLENDANIMR : BLENDANIM {
-    /* 0x10 */ QW dofRest;
-};
-
-struct CStackFrame {
-    char unknown_0x0[0x10];
-    CStackFrame();
-    ~CStackFrame();
-};
+#include "vectorquad.h"
+#include "cstackframe.h"
 
 extern "C" {
 LO *PloNew(int, ALO *, int, int);
@@ -70,9 +31,6 @@ void *PacrNew(int);
 void *PacpNew__F4ACVK(int);
 void EnsureAsegBlendDynamic(ALO *, int, int, void *, int, const int *, const int *, ASEGBL **);
 }
-
-inline CStackFrame::CStackFrame() { CStackFrame_Construct(this); }
-inline CStackFrame::~CStackFrame() { CStackFrame_Destructor(this, 2); }
 
 static inline void *PvAllocSw(int cb)
 {
@@ -109,7 +67,7 @@ static inline void *PvAllocSwCopy(int cb, void *pv)
 void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *abl, int cmrsgc, const int *aibMrsg, const int *acmrsg,
     ASEGBL **ppasegbl)
 {
-    BLENDENTRY *pbl;
+    ASEGBLENTRY *pbl;
     ASEG *pasegFirst;
     ASEG *pasegFrame;
     ASEG *pasegEvents;
@@ -120,7 +78,7 @@ void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *abl, int cmr
     pasegFrame = 0;
     pasegFirst = 0;
     for (ibl = 0; ibl < cbl; ibl++) {
-        pbl = (BLENDENTRY *)((char *)abl + ibl * cbBl);
+        pbl = (ASEGBLENTRY *)((char *)abl + ibl * cbBl);
         if (pbl->paseg == 0)
             continue;
         if (pasegFirst == 0)
@@ -147,7 +105,7 @@ void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *abl, int cmr
         MRSGC *pmrsgc = &pasegbl->pamrsgc[imrsgc];
         pmrsgc->ibMrsg = aibMrsg[imrsgc];
         pmrsgc->cmrsg = acmrsg[imrsgc];
-        pmrsgc->pamrsg = PvAllocSw(pmrsgc->cmrsg * 8);
+        pmrsgc->amrsg = (MRSG *)PvAllocSw(pmrsgc->cmrsg * sizeof(MRSG));
     }
 
     if (pasegEvents) {
@@ -162,7 +120,7 @@ void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *abl, int cmr
 
     int cchnMax = 0;
     for (ibl = 0; ibl < cbl; ibl++) {
-        pbl = (BLENDENTRY *)((char *)abl + ibl * cbBl);
+        pbl = (ASEGBLENTRY *)((char *)abl + ibl * cbBl);
         if (pbl->paseg)
             cchnMax += pbl->paseg->cchn;
     }
@@ -170,7 +128,7 @@ void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *abl, int cmr
     pasegbl->cchn = 0;
 
     for (ibl = 0; ibl < cbl; ibl++) {
-        pbl = (BLENDENTRY *)((char *)abl + ibl * cbBl);
+        pbl = (ASEGBLENTRY *)((char *)abl + ibl * cbBl);
         if (pbl->paseg == 0)
             continue;
         for (ichn = 0; ichn < pbl->paseg->cchn; ichn++) {
@@ -228,7 +186,7 @@ void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *abl, int cmr
     if (pasegFrame)
         CFramePtr_Assign(&pasegbl->pframe, pasegFrame->pframe);
     for (ibl = 0; ibl < cbl; ibl++) {
-        pbl = (BLENDENTRY *)((char *)abl + ibl * cbBl);
+        pbl = (ASEGBLENTRY *)((char *)abl + ibl * cbBl);
         pbl->w = pbl->paseg == pasegFirst ? 1.0f : 0.0f;
     }
     ReblendAsegbl(pasegbl);
@@ -239,42 +197,37 @@ enum OID { OID_dummy };
 
 float TFindAsegLabel(ASEG *, OID);
 
-struct PAIR { float t; float dt; };
-
 void FillBlAmrsg(int cbBl, int cbl, void *abl, int ibMrsg, int coid, OID *aoid)
 {
     int ioid;
     for (int ibl = 0; ibl < cbl; ibl++) {
         char *pbl = (char *)abl + ibl * cbBl;
-        ASEG *paseg = ((BLENDENTRY *)pbl)->paseg;
+        ASEG *paseg = ((ASEGBLENTRY *)pbl)->paseg;
         if (paseg == 0)
             continue;
-        PAIR *ppair = (PAIR *)(pbl + ibMrsg);
-        PAIR *amrsg = ppair;
+        MRSG *ppair = (MRSG *)(pbl + ibMrsg);
+        MRSG *amrsg = ppair;
         OID *oid = aoid;
         for (ioid = 0; ioid < coid; ioid++) {
-            ppair->t = TFindAsegLabel(paseg, aoid[ioid]);
+            ppair->gStart = TFindAsegLabel(paseg, aoid[ioid]);
             ppair++;
         }
         ppair = amrsg;
-        PAIR *prev = ppair + (coid - 1);
+        MRSG *prev = ppair + (coid - 1);
         for (ioid = 0; ioid < coid; ioid++) {
-            float dt = ppair->t - prev->t;
-            prev->dt = dt;
+            float dt = ppair->gStart - prev->gStart;
+            prev->gLength = dt;
             if (dt < 0.0f)
-                prev->dt = dt + paseg->tLength;
+                prev->gLength = dt + paseg->tLength;
             prev = ppair;
             ppair++;
         }
     }
 }
 
-/* a blend's record of one section: where it starts and its length, in the aseg's own time */
-struct MRSG { float gStart; float gLength; };
-
 float GModPositive__Fff(float, float);
 
-static inline BLENDENTRY *Entry(ASEGBL *p, int i) { return (BLENDENTRY *)(p->abl + i * p->cbBl); }
+static inline ASEGBLENTRY *Entry(ASEGBL *p, int i) { return (ASEGBLENTRY *)(p->abl + i * p->cbBl); }
 
 extern "C" void CalculateBlendAmrsg__FiiPviiP4MRSGPf(ASEGBL *pblend, int ib, int cmrsg, MRSG *amrsg, float *pgSum)
 {
@@ -284,7 +237,7 @@ extern "C" void CalculateBlendAmrsg__FiiPviiP4MRSGPf(ASEGBL *pblend, int ib, int
     if (cmrsg == 0) {
         if (pgSum != 0) {
             for (ibl = 0; ibl < pblend->cbl; ibl++) {
-                BLENDENTRY *pentry = Entry(pblend, ibl);
+                ASEGBLENTRY *pentry = Entry(pblend, ibl);
                 if (pentry->w != 0.0f)
                     sum += pentry->paseg->tLength * pentry->w;
             }
@@ -295,7 +248,7 @@ extern "C" void CalculateBlendAmrsg__FiiPviiP4MRSGPf(ASEGBL *pblend, int ib, int
     for (imrsg = 0; imrsg < cmrsg; imrsg++) {
         amrsg[imrsg].gLength = 0.0f;
         for (int ibl = 0; ibl < pblend->cbl; ibl++) {
-            BLENDENTRY *pentry = Entry(pblend, ibl);
+            ASEGBLENTRY *pentry = Entry(pblend, ibl);
             if (pentry->w != 0.0f)
                 amrsg[imrsg].gLength += ((MRSG *)((char *)pentry + ib))[imrsg].gLength * pentry->w;
         }
@@ -305,7 +258,7 @@ extern "C" void CalculateBlendAmrsg__FiiPviiP4MRSGPf(ASEGBL *pblend, int ib, int
     float gBlend;
     float gFirst;
     for (ibl = 0; ibl < pblend->cbl; ibl++) {
-        BLENDENTRY *pentry = Entry(pblend, ibl);
+        ASEGBLENTRY *pentry = Entry(pblend, ibl);
         if (pentry->w != 0.0f) {
             if (fFirst) {
                 fFirst = 0;
@@ -401,16 +354,16 @@ void ReblendAsegbl(ASEGBL *pasegbl)
     }
     SetAsegblIpasegDominant_1384C0(pasegbl, ipaseg);
     for (ASEGA *pasega = (ASEGA *)pasegbl->dlAsega.head; pasega != 0; pasega = pasega->pasegaNext)
-        pasega->tLocal = pasega->tLocal / pasegbl->tLength;
+        pasega->tLocal /= pasegbl->tLength;
     int imrsgc;
     for (imrsgc = 0; imrsgc < pasegbl->cmrsgc; imrsgc++) {
         MRSGC *pmrsgc = &pasegbl->pamrsgc[imrsgc];
-        CalculateBlendAmrsg__FiiPviiP4MRSGPf_1384C0(pasegbl, pmrsgc->ibMrsg, pmrsgc->cmrsg, pmrsgc->pamrsg, &pasegbl->tLength);
+        CalculateBlendAmrsg__FiiPviiP4MRSGPf_1384C0(pasegbl, pmrsgc->ibMrsg, pmrsgc->cmrsg, pmrsgc->amrsg, &pasegbl->tLength);
     }
     if (pasegbl->cmrsgc == 0)
         CalculateBlendAmrsg__FiiPviiP4MRSGPf_1384C0(pasegbl, 0, 0, 0, &pasegbl->tLength);
     for (ASEGA *pasega = (ASEGA *)pasegbl->dlAsega.head; pasega != 0; pasega = pasega->pasegaNext)
-        pasega->tLocal = pasega->tLocal * pasegbl->tLength;
+        pasega->tLocal *= pasegbl->tLength;
     ASEG *pasegEvents = pasegbl->pasegEvents;
     if (pasegEvents != 0) {
         float gScale = pasegbl->tLength / pasegEvents->tLength;
@@ -418,16 +371,6 @@ void ReblendAsegbl(ASEGBL *pasegbl)
             pasegbl->paea[iea * 4] = gScale * pasegbl->pasegEvents->paea[iea * 4];
     }
 }
-
-/* where an entry keeps its keyframes, how many there are, and the blended ones */
-struct MRSGTABLE_138660 { int offset; int count; MRSG *entries; };
-
-struct ACS {
-    virtual void Slot1();
-    virtual void Evaluate(XF *pxf);
-};
-
-struct ACSB { int unknown_0x0; ASEGBL *pasegbl; MRSGTABLE_138660 *mrsg; ACS **apacs; QW rest; };
 
 extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
 
@@ -440,26 +383,24 @@ static inline void ZeroVector(VECTOR *pvec)
     pvec->x = 0.0f;
 }
 
-union VU_SCALE { QW q; VECTOR v; };
-
 /* *psum += *pvec * weight.x */
 static inline void AddScaled(QW *psum, const VECTOR *pvec, QW weight)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = weight;
     *psum = ScaleAddX(*psum, *(const QW *)pvec, scale.q);
 }
 
-extern "C" void EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3(ACSB *pacsb, XF *pxf)
+extern "C" void EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3(BLENDANIMR *pacsb, XF *pxf)
 {
     float ratio;
     int imrsg;
     if (pacsb->pasegbl->dominant >= 0) {
-        ACS *pacs = pacsb->apacs[pacsb->pasegbl->dominant];
+        ROTATIONCURVE *pacs = (ROTATIONCURVE *)pacsb->apanim[pacsb->pasegbl->dominant];
         if (pacs != 0) {
-            pacs->Evaluate(pxf);
+            pacs->SetRotationGoal(pxf);
         } else {
-            QW rest = pacsb->rest;
+            QW rest = pacsb->dofRest;
             pxf->sub = 2;
             pxf->field_0xE0 = rest;
             pxf->posGoal = rest;
@@ -474,42 +415,42 @@ extern "C" void EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3(ACSB *pacsb, XF *pxf)
     }
     float t = *pxf->ptMin;
     float tEntry;
-    if (pacsb->mrsg == 0) {
+    if (pacsb->pmrsgc == 0) {
         ratio = t / pacsb->pasegbl->tLength;
     } else {
-        imrsg = ImrsgLookUp(t, pacsb->pasegbl->tLength, pacsb->mrsg->count, pacsb->mrsg->entries, &tEntry);
-        ratio = tEntry / pacsb->mrsg->entries[imrsg].gLength;
+        imrsg = ImrsgLookUp(t, pacsb->pasegbl->tLength, pacsb->pmrsgc->cmrsg, pacsb->pmrsgc->amrsg, &tEntry);
+        ratio = tEntry / pacsb->pmrsgc->amrsg[imrsg].gLength;
     }
     QW posSum = VectorZero();
     QW velSum = VectorZero();
     for (int ibl = 0; ibl < pacsb->pasegbl->cbl; ibl++) {
-        BLENDENTRY *pbl = (BLENDENTRY *)(pacsb->pasegbl->abl + ibl * pacsb->pasegbl->cbBl);
+        ASEGBLENTRY *pbl = (ASEGBLENTRY *)(pacsb->pasegbl->abl + ibl * pacsb->pasegbl->cbBl);
         if (pbl->w != 0.0f) {
-            ACS *pacs = pacsb->apacs[ibl];
+            ROTATIONCURVE *pacs = (ROTATIONCURVE *)pacsb->apanim[ibl];
             VECTOR pos;
             VECTOR vel;
             XF xf;
             float tPlay;
             if (pacs == 0) {
-                *(QW *)&pos = pacsb->rest;
+                *(QW *)&pos = pacsb->dofRest;
                 ZeroVector(&vel);
             } else {
                 float svt;
-                if (pacsb->mrsg == 0) {
+                if (pacsb->pmrsgc == 0) {
                     float tLength = pbl->paseg->tLength;
                     tPlay = ratio * tLength;
                     svt = tLength / pacsb->pasegbl->tLength;
                 } else {
-                    MRSG *pmrsg = (MRSG *)((char *)pbl + pacsb->mrsg->offset) + imrsg;
+                    MRSG *pmrsg = (MRSG *)((char *)pbl + pacsb->pmrsgc->ibMrsg) + imrsg;
                     float tLength = pbl->paseg->tLength;
                     tPlay = pmrsg->gStart + ratio * pmrsg->gLength;
                     if (tLength < tPlay)
                         tPlay -= tLength;
-                    svt = pmrsg->gLength / pacsb->mrsg->entries[imrsg].gLength;
+                    svt = pmrsg->gLength / pacsb->pmrsgc->amrsg[imrsg].gLength;
                 }
                 memset(&xf, 0, sizeof(xf));
                 xf.ptMin = &tPlay;
-                pacs->Evaluate(&xf);
+                pacs->SetRotationGoal(&xf);
                 EvaluateBezierPos__FfffP6VECTORN63(xf.tMax - xf.tMin, tPlay - xf.tMin, svt, xf.posGoal, xf.velGoal, xf.field_0xE0, xf.accelQ,
                                                    (QW *)&pos, (QW *)&vel, 0);
             }
@@ -523,67 +464,49 @@ extern "C" void EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3(ACSB *pacsb, XF *pxf)
     pxf->posGoal = posSum;
 }
 
-struct MRSG_138970 { float t; float w; };
-
-struct ACPBLOBJ {
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Evaluate(VECTOR *pvectorFirst, VECTOR *pvectorSecond, float gFirst, float gSecond);
-};
-
-struct ACPBLDEF { char pad0[0x74]; float gPeriod; char pad78[0x48]; int cstride; int ccount; char *abase; };
-
-struct ACPBLTRACK { int offset; int cmrsg; MRSG_138970 *amrsg; };
-
-struct ACPBL { char pad0[4]; ACPBLDEF *pdef; ACPBLTRACK *ptrack; ACPBLOBJ **apobj; VECTOR vectorDefault; };
-
-struct ACPBLCHILD { float gScale; ACPBLDEF *pdef; };
-
 extern VECTOR g_2a2dd0;
 
-extern "C" int ImrsgLookUp__FffiP4MRSGPf(float, float, int, MRSG_138970 *, float *);
-
-void EvaluateAcpbl(ACPBL *pacpbl, VECTOR *pvectorFirst, VECTOR *pvectorSecond, float gTime, float gRate)
+void EvaluateAcpbl(BLENDANIMP *pacpbl, VECTOR *pvectorFirst, VECTOR *pvectorSecond, float gTime, float gRate)
 {
     VECTOR vectorFirst, vectorSecond, vectorA, vectorB;
     float gDelta;
     float gNorm;
     int imrsg;
-    MRSG_138970 *pmrsg;
-    if (pacpbl->ptrack == 0) {
-        gNorm = gTime / pacpbl->pdef->gPeriod;
+    MRSG *pmrsg;
+    if (pacpbl->pmrsgc == 0) {
+        gNorm = gTime / pacpbl->pasegbl->tLength;
     } else {
-        imrsg = ImrsgLookUp__FffiP4MRSGPf(gTime, pacpbl->pdef->gPeriod, pacpbl->ptrack->cmrsg, pacpbl->ptrack->amrsg, &gDelta);
-        pmrsg = &pacpbl->ptrack->amrsg[imrsg];
-        gNorm = gDelta / pmrsg->w;
+        imrsg = ImrsgLookUp(gTime, pacpbl->pasegbl->tLength, pacpbl->pmrsgc->cmrsg, pacpbl->pmrsgc->amrsg, &gDelta);
+        pmrsg = &pacpbl->pmrsgc->amrsg[imrsg];
+        gNorm = gDelta / pmrsg->gLength;
     }
     vectorFirst = g_2a2dd0;
     vectorSecond = g_2a2dd0;
-    for (int i = 0; i < pacpbl->pdef->ccount; i++) {
-        ACPBLCHILD *pchild = (ACPBLCHILD *)(pacpbl->pdef->abase + i * pacpbl->pdef->cstride);
-        if (pchild->gScale != 0.0f) {
-            ACPBLOBJ *pobj = pacpbl->apobj[i];
+    for (int i = 0; i < pacpbl->pasegbl->cbl; i++) {
+        ASEGBLENTRY *pchild = (ASEGBLENTRY *)(pacpbl->pasegbl->abl + i * pacpbl->pasegbl->cbBl);
+        if (pchild->w != 0.0f) {
+            ASEGANIM *pobj = pacpbl->apanim[i];
             if (pobj == 0) {
-                vectorFirst = pacpbl->vectorDefault;
+                vectorFirst = pacpbl->posRest;
                 vectorSecond.x = vectorSecond.y = vectorSecond.z = 0.0f;
             } else {
                 float gA, gB;
-                if (pacpbl->ptrack == 0) {
-                    float gPeriod = pchild->pdef->gPeriod;
-                    gB = (gRate * gPeriod) / pacpbl->pdef->gPeriod;
+                if (pacpbl->pmrsgc == 0) {
+                    float gPeriod = pchild->paseg->tLength;
+                    gB = (gRate * gPeriod) / pacpbl->pasegbl->tLength;
                     gA = gNorm * gPeriod;
                 } else {
-                    MRSG_138970 *pentry = (MRSG_138970 *)((char *)pchild + pacpbl->ptrack->offset + imrsg * 8);
-                    float gLimit = pchild->pdef->gPeriod;
-                    gA = pentry->t + gNorm * pentry->w;
-                    gB = (gRate * pentry->w) / pmrsg->w;
+                    MRSG *pentry = (MRSG *)((char *)pchild + pacpbl->pmrsgc->ibMrsg + imrsg * sizeof(MRSG));
+                    float gLimit = pchild->paseg->tLength;
+                    gA = pentry->gStart + gNorm * pentry->gLength;
+                    gB = (gRate * pentry->gLength) / pmrsg->gLength;
                     if (gLimit < gA)
                         gA -= gLimit;
                 }
-                pobj->Evaluate(&vectorA, &vectorB, gA, gB);
+                pobj->GetValues(gA, gB, &vectorA.x, &vectorB.x);
             }
-            *(QW *)&vectorFirst = ScaleAddX(*(QW *)&vectorFirst, *(QW *)&vectorA, VectorHolderFromValue(pchild->gScale).m_q);
-            *(QW *)&vectorSecond = ScaleAddX(*(QW *)&vectorSecond, *(QW *)&vectorB, VectorHolderFromValue(pchild->gScale).m_q);
+            *(QW *)&vectorFirst = ScaleAddX(*(QW *)&vectorFirst, *(QW *)&vectorA, VectorHolderFromValue(pchild->w).m_q);
+            *(QW *)&vectorSecond = ScaleAddX(*(QW *)&vectorSecond, *(QW *)&vectorB, VectorHolderFromValue(pchild->w).m_q);
         }
     }
     if (pvectorFirst != 0)
@@ -592,17 +515,7 @@ void EvaluateAcpbl(ACPBL *pacpbl, VECTOR *pvectorFirst, VECTOR *pvectorSecond, f
         *pvectorSecond = vectorSecond;
 }
 
-class OBJ_138BA0 {
-public:
-    virtual void Slot1();
-    virtual void Evaluate(float *outA, float *outB, float time, float scale);
-};
-
-struct MRSGTABLE_138BA0 { int offset; int count; MRSG *entries; };
-
-struct ACSB_138BA0 { int pad0; ASEGBL *host; MRSGTABLE_138BA0 *mrsg; OBJ_138BA0 **objects; float rest; };
-
-extern "C" void func_00138BA0(ACSB_138BA0 *self, float *outA, float *outB, float time, float scale) {
+extern "C" void func_00138BA0(BLENDANIMG *self, float *outA, float *outB, float time, float scale) {
     float values[3];
     float base;
     float sumA;
@@ -611,33 +524,33 @@ extern "C" void func_00138BA0(ACSB_138BA0 *self, float *outA, float *outB, float
     int found;
     MRSG *entry;
     ASEGBL *host;
-    if (self->mrsg == 0) {
-        base = time / self->host->tLength;
+    if (self->pmrsgc == 0) {
+        base = time / self->pasegbl->tLength;
     } else {
-        found = ImrsgLookUp(time, self->host->tLength, self->mrsg->count, self->mrsg->entries, &values[0]);
-        entry = &self->mrsg->entries[found];
+        found = ImrsgLookUp(time, self->pasegbl->tLength, self->pmrsgc->cmrsg, self->pmrsgc->amrsg, &values[0]);
+        entry = &self->pmrsgc->amrsg[found];
         base = values[0] / entry->gLength;
     }
-    host = self->host;
+    host = self->pasegbl;
     sumA = 0.0f;
     sumB = 0.0f;
     {
         for (index = 0; index < host->cbl; index++) {
-            BLENDENTRY *channel = (BLENDENTRY *)(host->abl + index * host->cbBl);
+            ASEGBLENTRY *channel = (ASEGBLENTRY *)(host->abl + index * host->cbBl);
             if (channel->w != 0.0f) {
-                OBJ_138BA0 *object = self->objects[index];
+                SCALARCURVE *object = (SCALARCURVE *)self->apanim[index];
                 if (object == 0) {
                     values[2] = 0.0f;
-                    values[1] = self->rest;
+                    values[1] = self->gRest;
                 } else {
                     float arg1Value;
                     float arg2Value;
-                    if (self->mrsg == 0) {
+                    if (self->pmrsgc == 0) {
                         float channelDuration = channel->paseg->tLength;
                         arg2Value = (scale * channelDuration) / host->tLength;
                         arg1Value = base * channelDuration;
                     } else {
-                        MRSG *record = (MRSG *)((char *)channel + self->mrsg->offset) + found;
+                        MRSG *record = (MRSG *)((char *)channel + self->pmrsgc->ibMrsg) + found;
                         float channelDuration = channel->paseg->tLength;
                         float second = record->gLength;
                         arg1Value = record->gStart + base * second;
@@ -646,12 +559,12 @@ extern "C" void func_00138BA0(ACSB_138BA0 *self, float *outA, float *outB, float
                             arg1Value -= channelDuration;
                         }
                     }
-                    object->Evaluate(&values[1], &values[2], arg1Value, arg2Value);
+                    object->GetValue(arg1Value, arg2Value, &values[1], &values[2]);
                 }
                 sumA += channel->w * values[1];
                 sumB += channel->w * values[2];
             }
-            host = self->host;
+            host = self->pasegbl;
         }
     }
     if (outA != 0) {
@@ -689,43 +602,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitSlotheaps_138db0(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_6;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        temp_v0 = B_002DD2E0 + 1;
-        B_002DD2E0 = temp_v0;
-        if (temp_v0 == 1) {
+void StaticInitSlotheaps_138db0(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        temp_v0_2 = B_002DD2E4 + 1;
-        B_002DD2E4 = temp_v0_2;
-        if (temp_v0_2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        temp_v0_3 = B_002DD2E8 + 1;
-        B_002DD2E8 = temp_v0_3;
-        if (temp_v0_3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        temp_v0_4 = B_002DD2EC + 1;
-        B_002DD2EC = temp_v0_4;
-        if (temp_v0_4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        temp_v0_5 = B_002DD2F0 + 1;
-        B_002DD2F0 = temp_v0_5;
-        if (temp_v0_5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        temp_v0_6 = B_002DD2F4 + 1;
-        B_002DD2F4 = temp_v0_6;
-        if (temp_v0_6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

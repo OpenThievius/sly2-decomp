@@ -68,7 +68,7 @@ extern "C" void func_001F2500(Node1F2500 *self)
                     walker->slot = fresh;
                     self->slot = fresh;
                     fresh->position = (char *)(walker->anchor + 0x70);
-                    self->slot->refs = self->slot->refs + 1;
+                    self->slot->refs += 1;
                     self->slot->radius = self->radiusValue;
                     self->slot->owner = self;
                     if (walker == self) {
@@ -83,7 +83,7 @@ extern "C" void func_001F2500(Node1F2500 *self)
                     self->slot = slot;
                 }
         }
-        slot->refs = slot->refs + 1;
+        slot->refs += 1;
 done:
         QW world = PosLoWorld(self);
         Slot1F2500 *held = self->slot;

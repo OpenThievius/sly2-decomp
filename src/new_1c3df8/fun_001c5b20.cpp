@@ -5,7 +5,7 @@
 #include "geom.h"
 #include "xf.h"
 #include "vu0inline.h"
-struct SBI { QW pos; QW normal; int xpk; int cookie; };
+#include "sbi.h"
 extern "C" {
 QW PosLoWorld(LO *);
 int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, int, int, void *, int, SBI *);

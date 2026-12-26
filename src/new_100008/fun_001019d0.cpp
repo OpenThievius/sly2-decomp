@@ -2,7 +2,6 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct B8 { char b[8]; };
 extern "C" void func_0012FDE8(BASIC *, int, float, float);
 extern const struct B12 { int w[3]; } RO_002A3AD0;
 

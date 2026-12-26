@@ -1,30 +1,24 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
+#include "splicenodes.h"
 
-struct CFRAME {
-    s32 refs;
-};
-struct CFRAMEPTR {
-    struct CFRAME *pframe;
-};
-
-void CFrame_DeletingDestructor(struct CFRAME *pframe, s32 flags);
+void CFrame_DeletingDestructor(struct CFrame *pframe, s32 flags);
 void __builtin_delete(void *pv);
 
-/* CFramePtr destructor: drops the reference, deleting the frame at zero and the pointer itself when bit 0 of flags is set. */
-void func_002572E0(struct CFRAMEPTR *pframeptr, s32 flags) {
-    struct CFRAME *pframe;
+/* CFramePtr destructor (the pointer is its one word): drops the reference, deleting the frame at zero and the pointer itself when bit 0 of flags is set. */
+void func_002572E0(struct CFrame **ppframe, s32 flags) {
+    struct CFrame *pframe;
     s32 refs;
 
-    pframe = pframeptr->pframe;
+    pframe = *ppframe;
     if (pframe != 0) {
-        refs = pframe->refs - 1;
-        pframe->refs = refs;
+        refs = pframe->node.cref - 1;
+        pframe->node.cref = refs;
         if (refs == 0) {
             CFrame_DeletingDestructor(pframe, 3);
         }
     }
     if (flags & 1) {
-        __builtin_delete(pframeptr);
+        __builtin_delete(ppframe);
     }
 }

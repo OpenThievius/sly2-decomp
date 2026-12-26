@@ -15,6 +15,7 @@
 #include "joy.h"
 #include "menu.h"
 #include "blot.h"
+#include "cstackframe.h"
 
 #ifndef __mips__
 #include "sw.h"
@@ -673,13 +674,6 @@ void func_001ADBB8(char *text)
 }
 
 SAVEPATH *PsavepathNewStack(const char *first, ...);
-
-/* the stack allocator's mark: its constructor (0x1AE478) and its destructor (0x1AE4A0) are out of line */
-class CStackFrame {
-public:
-    CStackFrame();
-    ~CStackFrame();
-};
 
 /* a number save variable of a slot */
 static inline float GSaveValue(SAVEPATH *path, SLOT *slot)

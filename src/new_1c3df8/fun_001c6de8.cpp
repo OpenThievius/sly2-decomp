@@ -7,7 +7,6 @@
 #include "stackframe.h"
 
 struct ALO;
-struct CSTACKFRAME { u8 unknown_0x0[0x10]; };
 extern "C" {
 void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, ALO **, LSG *);
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(void *, void *), void *, int *, ALO ***);

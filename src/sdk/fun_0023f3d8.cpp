@@ -1,14 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "sortlist.h"
 extern "C" {
-struct SortItem {
-    int field0;
-    int field4;
-    int key;
-};
-struct SortList {
-    SortItem **items;
-    unsigned count;
-};
 struct SortState {
     SortList list;
     SortList sorted;

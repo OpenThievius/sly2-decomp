@@ -15,4 +15,15 @@ struct EHFDE {
     unsigned pcBegin;        /* func_0023FE78 compares its limit with it */
     unsigned char unknown_0xC[4]; /* the size of the range it covers */
 };
+
+/* One registered table of frame entries (RegisterGlobalObject links it into the list at 0x450278): the address range it covers and its
+   entries sorted by address. func_0023F710 fills it on first use, func_0023F850 looks an address up. */
+struct EHREGION {
+    /* 0x00 */ unsigned low;
+    /* 0x04 */ unsigned high;
+    /* 0x08 */ void *source;            /* the one table, when entries is 0 */
+    /* 0x0C */ struct EHFDE **entries;  /* before the first use: a list of tables that ends with 0 */
+    /* 0x10 */ unsigned count;
+    /* 0x14 */ struct EHREGION *next;
+};
 #endif

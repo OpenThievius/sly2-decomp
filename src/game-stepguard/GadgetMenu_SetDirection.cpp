@@ -6,6 +6,7 @@
 #include "vu0inline.h"
 #include "sly2.h"
 #include "ps2inline.h"
+#include "vectorquad.h"
 
 extern "C" {
 GADGETMENUENTRY *GadgetMenu_PgmeFind(GADGETMENU *, int);
@@ -18,13 +19,11 @@ void SetEmitterUnpositioned(void *, int);
 extern float g_2c3274, g_2c3278, g_2c327c, g_2c3280;
 }
 
-union VU_SLOT { QW q; VECTOR v; };
-
 static inline VectorHolder GadgetSlotPos(GADGETMENUENTRY *pgme)
 {
     VectorHolder holder;
     holder.m_q = VectorFromFloats3(pgme->low, pgme->high * g_2c3280, 0.0f);
-    VU_SLOT position;
+    VECTORQUAD position;
     position.q = holder.m_q;
     return holder;
 }
@@ -44,7 +43,7 @@ extern "C" void GadgetMenu_SetDirection(GADGETMENU *menu, int direction)
     JOY *pjoy = menu->pjoy;
     if (pjoy)
     {
-        VU_SLOT stick;
+        VECTORQUAD stick;
         stick.q = VectorFromFloats3(pjoy->xStick, -pjoy->yStick, 0.0f);
         vStick = stick.q;
     }

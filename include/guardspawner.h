@@ -41,7 +41,10 @@ struct GUARDSPAWNER : LO {
     /* 0x60 */ struct GUARDSPAWNSLOT *slots; /* func_001733F8, func_001746B8, func_00173E78 */
     u8 unknown_0x64[0xC];
     /* 0x70 */ QW posLast;         /* func_00173A68: where the player was at the last spawn */
-    u8 unknown_0x80[0x10];
+    /* 0x80 */ f32 field_0x80; /* func_00173158 (Init) sets 5500.0 */
+    /* 0x84 */ s32 field_0x84; /* Init sets 1 here and in the next two */
+    /* 0x88 */ s32 field_0x88;
+    /* 0x8C */ s32 field_0x8C;
     /* 0x90 */ s32 clo;            /* the guard templates it clones: func_00174490 */
     /* 0x94 */ struct LO **aplo;   /* their array: func_00174490 reads it, func_001731B8 stores it */
     /* 0x98 */ s32 offsetCount;    /* AddSpawnerOffset, func_001731B8 */

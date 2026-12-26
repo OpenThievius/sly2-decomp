@@ -4,6 +4,7 @@
 #include "jt.h"
 #include "stepguard.h"
 #include "hitfx.h"
+#include "hitfxsensor.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -16,7 +17,6 @@ int FIsGuardInSgs(void *, int);
 int FHitFxSensorReaches(void *, void *);
 void HitFx_Remove(void *);
 }
-struct HITFXSENSOR { u8 unknown_0x0[0x104]; HITFXSENSOR *pnext; };
 #ifdef __mips__
 extern "C" STEPGUARD *B_003E1444;
 #else
@@ -51,7 +51,7 @@ int func_001409E8(JT *jt)
         }
     }
     if (!state) {
-        for (HITFXSENSOR *sensor = B_003E1468; sensor; sensor = sensor->pnext) {
+        for (HITFXSENSOR *sensor = B_003E1468; sensor; sensor = (HITFXSENSOR *)sensor->dle.next) {
             if (FHitFxSensorReaches(sensor, handle)) {
                 state = 1;
                 break;

@@ -1,11 +1,5 @@
 #include "sly2.h"
 #include "script.h"
-/* a command with its list link (InitScript's InitSl ibSle 0x18; ResolveScriptObjects walks it): script.h's PCMD, then the arguments */
-struct PCMDNODE {
-    PCMD pcmd;
-    u8 unknown_0x8[0x10];
-    /* 0x18 */ PCMDNODE *pcmdNext;
-};
 extern char B_003DD490[];
 extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
 extern "C" int func_001709A8(void *);

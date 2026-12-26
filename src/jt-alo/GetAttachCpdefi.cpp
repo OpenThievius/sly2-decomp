@@ -6,26 +6,12 @@
 #include "cm.h"
 #include "matrix3q.h"
 #include "pzo_hide.h"
-#include "slotso.h"
-struct SMOOTHED { char pad[0x10]; float g; };
-struct CAMHOLD { char pad[0x114]; SMOOTHED *psm; };
-struct ATTACH {
-    JT *pso;
-    int unk4;
-    int state;
-    char pad0C[0x14 - 0x0C];
-    CRV *pcrv;
-    char pad18[0x20 - 0x18];
-    float s;
-    char pad24[0x2C - 0x24];
-    int dir;
-    char pad30[0x40 - 0x30];
-    VECTOR posTarget;
-    float speed;
-    char pad54[0x68 - 0x54];
-    CAMHOLD *pcam;
-};
-union VU_SCALE { QW q; VECTOR v; };
+#include "smp.h"
+#include "vectorquad.h"
+#include "attach.h"
+#include "tn.h"
+/* the first curve of a camera step (TNFN, tnfn.h, whose CLQ clashes with the one clq.h gives jt.h) */
+struct TNFNOFFSET { u8 unknown_0x0[0x10]; /* 0x10 */ f32 g0; };
 extern SMP D_002BF348;
 extern "C" float RadYawSo(JT *);
 extern "C" int FIsBasicDerivedFrom(void *, int);
@@ -47,21 +33,21 @@ static inline float GClamp(float g, float gMin, float gMax)
 
 void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
 {
-    if (pattach->state != 0)
+    if (pattach->kind != 0)
         return;
-    pcpdefi->radHome = RadYawSo(pattach->pso);
-    if (*(void **)((char *)pattach->pso + 0x1024) != pattach->pcam)
+    pcpdefi->radHome = RadYawSo(pattach->pjt);
+    if (pattach->pjt->ptn != pattach->ptn)
         return;
     pcpdefi->sAdjust = 0;
-    int dir = pattach->dir;
+    int dir = pattach->field_0x2C;
     switch (dir) {
     case 1:
     case 2: {
-            if (FIsBasicDerivedFrom(pattach->pcrv, 0xC)) {
-                CRV *pcrv = pattach->pcrv;
+            if (FIsBasicDerivedFrom(pattach->ptarget, 0xC)) {
+                CRV *pcrv = (CRV *)pattach->ptarget;
                 float s;
-                if (pattach->dir == 1) {
-                    s = pattach->s + (pattach->speed * 125.0f) * pattach->speed;
+                if (pattach->field_0x2C == 1) {
+                    s = pattach->value + (pattach->speed * 125.0f) * pattach->speed;
                     if (!pcrv->closed) {
                         float sMax = SMaxCrv(pcrv);
                         if (((ATTACHCRV *)pcrv)->field_0x1BC & 2)
@@ -69,7 +55,7 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
                         s = s < sMax ? s : sMax;
                     }
                 } else {
-                    s = pattach->s - (pattach->speed * 125.0f) * pattach->speed;
+                    s = pattach->value - (pattach->speed * 125.0f) * pattach->speed;
                     if (!pcrv->closed) {
                         float sMin = SMinCrv(pcrv);
                         if (((ATTACHCRV *)pcrv)->field_0x1BC & 1)
@@ -80,17 +66,17 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
                 GetPathPosFromS(pcrv, s, (QW *)&pattach->posTarget, 0);
                 pattach->posTarget.z += 125.0f;
             } else {
-                if (pattach->dir == 1) {
-                    QW posBase = PosLoWorld(pattach->pso);
-                    VU_SCALE scale;
+                if (pattach->field_0x2C == 1) {
+                    QW posBase = PosLoWorld(pattach->pjt);
+                    VECTORQUAD scale;
                     QW qscale = scale.q = VectorFromFloat((pattach->speed * 125.0f) * pattach->speed);
-                    MATRIX3Q *pmat = PmatLoWorld(pattach->pso);
+                    MATRIX3Q *pmat = PmatLoWorld(pattach->pjt);
                     *(QW *)&pattach->posTarget = VectorAdd(posBase, VectorScaleX(pmat->row[1], qscale));
                 } else {
-                    QW posBase = PosLoWorld(pattach->pso);
-                    VU_SCALE scale;
+                    QW posBase = PosLoWorld(pattach->pjt);
+                    VECTORQUAD scale;
                     QW qscale = scale.q = VectorFromFloat((pattach->speed * 125.0f) * pattach->speed);
-                    MATRIX3Q *pmat = PmatLoWorld(pattach->pso);
+                    MATRIX3Q *pmat = PmatLoWorld(pattach->pjt);
                     *(QW *)&pattach->posTarget = VectorSub(posBase, VectorScaleX(pmat->row[1], qscale));
                 }
                 pattach->posTarget.z += 50.0f;
@@ -98,21 +84,21 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
         break;
     }
     case 0:
-        *(QW *)&pattach->posTarget = PosLoWorld(pattach->pso);
+        *(QW *)&pattach->posTarget = PosLoWorld(pattach->pjt);
         pattach->posTarget.z += 50.0f;
         break;
     case 3:
     default:
         break;
     }
-    if (FIsBasicDerivedFrom(pattach->pcrv, 0xC) && !pattach->pcrv->closed) {
+    if (FIsBasicDerivedFrom(pattach->ptarget, 0xC) && !((CRV *)pattach->ptarget)->closed) {
         float sEdge = 30.0f;
-        float sMax = SMaxCrv(pattach->pcrv) - sEdge;
+        float sMax = SMaxCrv((CRV *)pattach->ptarget) - sEdge;
         float sHalf = (sMax - sEdge) * 0.5f;
         float sRamp = sHalf < 300.0f ? sHalf : 300.0f;
         float sLo = sRamp + sEdge;
         float sHi = sMax - sRamp;
-        float s = pattach->s;
+        float s = pattach->value;
         float gTarget;
         float t;
         if (s < sLo) {
@@ -124,9 +110,9 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
         } else {
             gTarget = 0.0f;
         }
-        pattach->pcam->psm->g = GSmooth(pattach->pcam->psm->g, gTarget, g_2dded0.dt, &D_002BF348, 0);
+        ((TNFNOFFSET *)pattach->ptn->pstep)->g0 = GSmooth(((TNFNOFFSET *)pattach->ptn->pstep)->g0, gTarget, g_2dded0.dt, &D_002BF348, 0);
     }
-    switch (pattach->state) {
+    switch (pattach->kind) {
     case 0:
     case 13:
         pcpdefi->cfk = 1;

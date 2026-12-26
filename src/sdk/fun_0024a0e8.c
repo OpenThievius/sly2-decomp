@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-typedef union { float value; unsigned int word; } ieee_float_shape_type_24A0E8;
-#define GET_FLOAT_WORD(i, d) do { ieee_float_shape_type_24A0E8 gf_u; gf_u.value = (d); (i) = gf_u.word; } while (0)
-#define SET_FLOAT_WORD(d, i) do { ieee_float_shape_type_24A0E8 sf_u; sf_u.word = (i); (d) = sf_u.value; } while (0)
+#include "mathbits.h"
 float copysignf(float x, float y);
 static const float two25 = 3.355443200e+07f;
 static const float twom25 = 2.9802322388e-08f;
@@ -19,7 +17,7 @@ float func_0024A0E8(float x, int n) {
         if (n < -50000) return tiny * x;
     }
     if (k == 0xff) return x + x;
-    k = k + n;
+    k += n;
     if (k > 0xfe) return huge * copysignf(huge, x);
     if (k > 0) {
         SET_FLOAT_WORD(x, (ix & 0x807fffff) | (k << 23));

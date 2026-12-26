@@ -1,15 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "blip.h"
-/* BLIPG's first words as retail's allocator writes them: BASIC's two cleared fields, then the vtable pointer (a class's constructor
-   would set it; the vtable at 0x2CB5D8 is game data, so it is stored as a pointer) */
-struct BLIPGHEAD {
-    s32 field_0x0;
-    s32 field_0x4;
-    s32 field_0x8;
-    void *pvtable;
-};
-extern char D_002CB5D8; /* BLIPG's vtable */
+#include "factory.h"
+extern char D_002CB5D8; /* BLIPG's vtable: game data, so it is stored as a pointer */
 
 #define CLASS_ID_BLIPG 0x1C
 extern "C" {
@@ -27,10 +20,10 @@ BLIPG *AcquireParticleSystem(SW *world)
     }
     BLIPG *blipg = (BLIPG *)PvAllocSlotheapImpl(&world->slotheapBlipg);
     memset(blipg, 0, sizeof(BLIPG));
-    BLIPGHEAD *head = (BLIPGHEAD *)blipg;
+    NEWBASIC *head = (NEWBASIC *)blipg;
     head->field_0x0 = 0;
-    head->field_0x4 = 0;
-    head->pvtable = &D_002CB5D8;
+    head->psidebag = 0;
+    head->pvtbl = &D_002CB5D8;
     int remaining = 31;
     do {
     } while (--remaining != -1);

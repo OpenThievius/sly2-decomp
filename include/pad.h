@@ -11,17 +11,21 @@
 /* One half (0x80 bytes) of a slot's transfer buffer; the library keeps two and func_00243270 returns the one whose counter is
    not behind (the half the server wrote last). */
 typedef struct PADFRAME {
-    u8 unknown_0x0[0x58];
+    u8 unknown_0x0[0x30];
+    u8 actuators[10][4]; /* 0x30, scePadInfoAct returns one of the four bytes that describe an actuator */
     s32 counter;      /* 0x58, func_00243270 compares the two halves' */
     u8 unknown_0x5C[0x4];
     s32 length;       /* 0x60, the number of bytes scePadRead copies out */
-    u8 unknown_0x64[0x3];
+    u8 modeId;        /* 0x64, scePadInfoAct: a controller below 2 has no actuators */
+    u8 unknown_0x65[0x2];
     u8 field_0x67;    /* scePadPortOpen clears it */
-    u8 unknown_0x68[0x8];
+    u8 unknown_0x68[0x2];
+    u8 actuatorCount; /* 0x6A, scePadInfoAct */
+    u8 unknown_0x6B[0x5];
     u8 state;         /* 0x70, func_00243388 returns it (0x63 stands for a closed slot) */
     u8 requestState;  /* 0x71, func_00243458 sets it (2 once a request RPC succeeds); func_00243388 reports 5 while state is 6 and
                          this is 2; scePadGetState returns it */
-    u8 field_0x72;    /* scePadSetActDirect requires 1 */
+    u8 field_0x72;    /* scePadSetActDirect, scePadInfoAct require 1 */
     u8 unknown_0x73[0xD];
 } PADFRAME;
 

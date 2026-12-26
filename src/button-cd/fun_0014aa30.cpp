@@ -2,11 +2,9 @@
 #include "sly2.h"
 #include "crv.h"
 #include "ps2inline.h"
-struct LM { float gMin; float gMax; };
+#include "lm.h"
+#include "goalpatrol.h"
 struct CM;
-struct ENTRY_14AA30 { int n0; int n4; int fActive; };
-struct PATH_14AA30 { u8 unknown_0x0[0x50]; int n50; int c; ENTRY_14AA30 *a; CRV *pcrv; };
-struct OBJ_14AA30 { u8 unknown_0x0[0x38]; PATH_14AA30 *ppath; };
 extern "C" {
 void *PpoSwFocusBase(void *);
 QW PosLoWorld(void *);
@@ -27,21 +25,21 @@ static inline float GFracLm(LM *plm, float g)
         return 0.0f;
     return (g - plm->gMin) / (plm->gMax - plm->gMin);
 }
-extern "C" int func_0014AA30(OBJ_14AA30 *pobj)
+extern "C" int func_0014AA30(GOALPATROL *pobj)
 {
     VECTOR posScreen;
     float s;
     int iBest = -1;
     float gBest = -1.0f;
     void *ppo = PpoSwFocusBase(B_003DD490);
-    PATH_14AA30 *ppath = pobj->ppath;
+    PATH *ppath = pobj->ppath;
     FindCrvClosestPointAll(ppath->pcrv, PosLoWorld(ppo), 0, 0, 0, 0, &s);
-    for (int i = 0; i < pobj->ppath->c; i++) {
-        ENTRY_14AA30 *pentry = &pobj->ppath->a[i];
-        if (pentry->fActive == 0)
+    for (int i = 0; i < pobj->ppath->cnode; i++) {
+        PATHNODE *pentry = &pobj->ppath->anode[i];
+        if (pentry->plo == 0)
             continue;
         float ds = s - pobj->ppath->pcrv->as[i];
-        if (pobj->ppath->n50 == 1)
+        if (pobj->ppath->field_0x50 == 1)
             ds = -ds;
         float gDist;
         if (FCheckLm(&D_002BD480, ds))

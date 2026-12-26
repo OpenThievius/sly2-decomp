@@ -2,5 +2,5 @@
 #include "sw.h"
 extern "C" void IncrementSwBinocCount(SW *psw)
 {
-    psw->cbinoc = psw->cbinoc + 1;
+    psw->cbinoc += 1;
 }

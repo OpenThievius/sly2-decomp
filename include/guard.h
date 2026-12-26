@@ -37,14 +37,15 @@ struct ANIMREF {
 struct JUMPANIM {
     /* 0x0 */ s32 field_0x0;  /* func_0020BD78 sets -1, func_00207D98 then stores its id */
     /* 0x4 */ void *pobject;  /* BindAnimref */
-    u8 unknown_0x8[4];
+    /* 0x8 */ f32 tSeek1;     /* LoadJumpAnim: the time of the label 0x22, where the jump starts */
     /* 0xC */ f32 tSeek2;     /* SetJumperState (state 2) seeks the animation to it */
     /* 0x10 */ f32 tSeek3;    /* SetJumperState (state 3) */
     /* 0x14 */ f32 dtFlight;  /* SetJumperState (state 1): the flight time of an unguided jump, over the animation's speed */
     /* 0x18 */ f32 dtMin;     /* SetJumperState (state 1): the shortest flight time, over the speed; tLandStart is tLand minus it */
     /* 0x1C */ f32 distance;  /* GoalHit_Activate: the length of the jump it aims (only for kind 2, so the block is certain) */
     /* 0x20 */ QW vGravity;   /* SetJumperState (state 1): the gravity the launch solves with, scaled by the animation's speed squared */
-    u8 unknown_0x30[0x10];
+    /* 0x30 */ s32 fLoaded;   /* LoadJumpAnim: it computes the block once */
+    u8 unknown_0x34[0xC];
 };
 
 /* a jump in progress, the instance of a kind-2 ANIMREF: a BASIC (InitJumper sets its vtable at 0xC; HandleJumperMessage passes it to
@@ -182,7 +183,8 @@ struct SENSOR {
     /* 0xE4 */ struct OXA *poxa; /* OnGuardAdd (26): the guard's poxa */
     /* 0xE8 */ void *pvolume;    /* func_00259D38 sets it; func_00208BE0 tests its grfo bit 60 and hands it to func_00227C90 */
     /* 0xEC */ s32 field_0xEC;   /* func_00259D48 sets it, func_00259D70 returns it */
-    u8 unknown_0xF0[0x8];
+    /* 0xF0 */ s32 fForce;       /* NNextSensorState: it senses the object at once; OnGuardRemove clears both */
+    /* 0xF4 */ s32 fSuppress;    /* NNextSensorState: it senses nothing */
     /* 0xF8 */ s32 grfSensing;   /* readers: ForgetJtGuards (bit 0 tested), fun_001B9F80 sets 3 (it declares its own SENSOR view), asm-archive 1541D8 tests bits 0, 1 and 3 */
     /* 0xFC */ s32 centry;       /* the objects watched: ClearGuardSensing clears it; AddSensorLo (bounded by 8), RemoveSensorLo,
                                     ResetSensorStates, PentryFindSensorLo, func_00153DE0 */
@@ -199,7 +201,9 @@ struct ALERT {
     /* 0x10 */ s32 field_0x10;  /* InitAlert: -1 */
     /* 0x14 */ f32 field_0x14;  /* InitAlert: 1.0 */
     /* 0x18 */ f32 radCone;     /* InitAlert: 2.0; func_0017C3E8 compares an angle with it */
-    u8 unknown_0x1C[0xC];
+    /* 0x1C */ s32 field_0x1C;  /* func_0020A818: while it is set no guard answers the alert */
+    /* 0x20 */ struct ALERT *next; /* PalertFind walks SW::dlAlert by it */
+    u8 unknown_0x24[0x4];
     /* 0x28 */ s32 cguard;      /* AddAlertGuard, RemoveAlertGuard */
     /* 0x2C */ struct STEPGUARD *apguard[8]; /* AddAlertGuard, RemoveAlertGuard */
     u8 unknown_0x4C[0x60];

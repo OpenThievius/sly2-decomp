@@ -2,21 +2,7 @@
 #include "types.h"
 #include "mpeg.h"
 #include "ps2inline.h"
-/* what a callback is given; only the kind is written here */
-typedef struct sceMpegCbData {
-    s32 type;
-    u8 unknown_0x4[0x1C];
-} sceMpegCbData;
-typedef struct CallbackEntry {
-    s32 (*callback)(void *, sceMpegCbData *, s32);
-    s32 argument;
-    u32 globalPointer;
-} CallbackEntry;
-/* the decoder as the table of callbacks it starts with, one entry per kind (func_0024B670) */
-typedef struct CallbackTable {
-    u8 unknown_0x0[0xC];
-    CallbackEntry entries[1];
-} CallbackTable;
+#include "mpegcallback.h"
 extern s32 func_0024AE90(MPEGDEC *state, s32 mode);
 extern s32 func_0024B828(MPEGDEC *state);
 extern void func_0024C420(MPEGDEC *state, s32 a, s32 b);

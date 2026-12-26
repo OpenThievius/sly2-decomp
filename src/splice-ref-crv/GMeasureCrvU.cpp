@@ -2,9 +2,7 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-struct CONSTR;
-struct CRV;
-struct CRVMC { CRV *pcrv; CONSTR *pconstr; QW pos; };
+#include "crvmeasure.h"
 extern "C" void EvaluateCrvFromU(CRV *, float, QW *, QW *);
 extern "C" QW ApplyConstr(CONSTR *, QW);
 
