@@ -1,13 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
-// A four-byte colour returned by value. func_002275B8 receives its result
-// through a hidden pointer in $a0 (it saves $a0 as the destination and reads
-// the selector from $a1), so the type is not returned in a register: a
-// user-declared constructor gives it that memory return under g++ 2.95.
-struct Color4 {
-    unsigned char channel[4];
-    Color4() {}
-};
+#include "subtitle.h"
 
 // Layout read by func_00227788 and func_00227728: a selector at 0x0, the
 // colour at 0x4 (copied with lwl/lwr, byte aligned) and a word at 0x8.

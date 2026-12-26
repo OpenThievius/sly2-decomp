@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "sndcall.h"
 extern "C" {
-struct SndCall {
-    void (*function)(int, s64);
-    s64 argument;
-};
 struct SndRpcClient {
     u8 unknown_0x0[0x24];
     int serverReady;

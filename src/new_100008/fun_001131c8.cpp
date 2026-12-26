@@ -1,12 +1,11 @@
 #include "sly2.h"
-extern "C" void *__builtin_new(unsigned int);
+#include "factory.h"
 extern char D_002D0830[];
-struct Obj { int a; int b; int c; void *vtbl; };
 void *func_001131C8()
 {
-    Obj *obj = (Obj *)__builtin_new(0xC0);
-    obj->vtbl = D_002D0830;
-    obj->a = 0;
-    obj->b = 0;
+    NEWBASIC *obj = (NEWBASIC *)__builtin_new(0xC0);
+    obj->pvtbl = D_002D0830;
+    obj->field_0x0 = 0;
+    obj->psidebag = 0;
     return obj;
 }

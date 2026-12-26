@@ -1,13 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "ps2inline.h"
-
-typedef union {
-    u64 whole;
-    struct {
-        s32 low;
-        s32 high;
-    } half;
-} Word64;
+#include "word64.h"
 
 /* 0x2AAE18 (this object's copy): bit length of every byte value (0 for 0, 8 for 0x80 and up). */
 extern const unsigned char RO_002AAE18[256];
@@ -78,10 +71,10 @@ extern const unsigned char RO_002AAE18[256];
     } while (0)
 
 static inline u64 DivideWithRemainder(u64 numerator, u64 denominator, u64 *remainderPointer) {
-    Word64 numeratorWord;
-    Word64 denominatorWord;
-    Word64 remainderWord;
-    Word64 result;
+    WORD64 numeratorWord;
+    WORD64 denominatorWord;
+    WORD64 remainderWord;
+    WORD64 result;
     u32 denominatorLow, denominatorHigh;
     u32 numeratorLow, numeratorHigh, numeratorTop;
     u32 quotientLow, quotientHigh;
@@ -183,8 +176,8 @@ static inline u64 DivideWithRemainder(u64 numerator, u64 denominator, u64 *remai
 
 /* Two's complement of a doubleword, one word at a time. */
 static inline s64 NegateDoubleword(s64 value) {
-    Word64 valueWord;
-    Word64 result;
+    WORD64 valueWord;
+    WORD64 result;
     valueWord.whole = value;
     result.half.low = -valueWord.half.low;
     result.half.high = -valueWord.half.high - ((u32)result.half.low > 0);
@@ -193,8 +186,8 @@ static inline s64 NegateDoubleword(s64 value) {
 
 s64 __divdi3(s64 numerator, s64 denominator) {
     s64 negative = 0;
-    Word64 numeratorWord;
-    Word64 denominatorWord;
+    WORD64 numeratorWord;
+    WORD64 denominatorWord;
     s64 quotient;
 
     numeratorWord.whole = numerator;

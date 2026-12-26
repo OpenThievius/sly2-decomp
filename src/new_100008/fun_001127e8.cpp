@@ -1,11 +1,10 @@
-struct Obj { int first; int second; int pad0x8; void *vtable; };
-extern "C" void *__builtin_new(unsigned int);
+#include "factory.h"
 extern char D_002CAD78[];
-Obj *func_001127E8()
+NEWBASIC *func_001127E8()
 {
-    Obj *object = (Obj *)__builtin_new(0xC0);
-    object->vtable = D_002CAD78;
-    object->first = 0;
-    object->second = 0;
+    NEWBASIC *object = (NEWBASIC *)__builtin_new(0xC0);
+    object->pvtbl = D_002CAD78;
+    object->field_0x0 = 0;
+    object->psidebag = 0;
     return object;
 }

@@ -3,13 +3,12 @@
 #include "cref.h"
 #include "stepguard.h"
 #include "refsplice.h"
-struct AOT { int v[2]; };
-extern "C" const AOT RO_002A3B80;
+extern "C" const ARGTYPES<2> RO_002A3B80;
 extern "C" void func_00154038(SENSOR *, int, int);
 
 CRef func_00104060(STEPGUARD *object, int count, CRef *args)
 {
-    AOT aotyp = RO_002A3B80;
+    ARGTYPES<2> aotyp = RO_002A3B80;
     int oid;
     int state;
     RefSetArgsFromSplice(2, args, &aotyp, &oid, &state);

@@ -4,7 +4,7 @@
 #include "vu0inline.h"
 #include "goal.h"
 #include "sly.h"
-union VU_DIR { QW q; VECTOR v; };
+#include "vectorquad.h"
 struct LO_TARGET { char pad[0x330]; int fBlocked; };
 struct GOAL_1467A0 : GOAL {
     int state;
@@ -36,7 +36,7 @@ extern "C" void func_001467A0(GOAL_1467A0 *pgoal)
     QW target = PosLoWorld(pgoal->ptarget);
     QW self = PosLoWorld(pgoal->pstep);
     QW *pdefault = &g_2a2da0;
-    VU_DIR dir;
+    VECTORQUAD dir;
     dir.q = VectorSub(target, self);
     dir.v.z = 0.0f;
     QW flat = dir.q;

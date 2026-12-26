@@ -3,12 +3,11 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct AOT { int w[3]; };
-extern "C" const AOT RO_002A3E20;
+extern "C" const ARGTYPES<3> RO_002A3E20;
 extern "C" void AddSeqRecordBinocPos(BASIC *, QW, QW, float);
 CRef RefCallBinocPos(BASIC *object, int count, CRef *args)
 {
-    AOT aotyp = RO_002A3E20;
+    ARGTYPES<3> aotyp = RO_002A3E20;
     VECTOR a, b;
     float c;
     RefSetArgsFromSplice(3, args, &aotyp, &a, &b, &c);

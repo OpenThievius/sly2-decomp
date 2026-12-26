@@ -2,19 +2,12 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-union VU_SCALE { QW q; VECTOR v; };
 struct MQ;
-struct VTE { short delta; short pad; };
 struct HALF { int f0; int f4; void *powner; int fC; QW f10; char pad20[0x10]; QW f30; };
 struct PAIR { HALF half[2]; char pad[0x2C]; PAIR *pnext; };
 struct ABS_1B6DA8 { void *powner; int a4; int a8; int c; int d; char pad14[0xC]; QW q20; QW q30; char pad40[0x20]; };
 struct VT {
     char pad0[0x108]; short d108; short p10A; QW (*f10C)(void *); char pad110[8]; short d118; short p11A; void (*f11C)(void *, QW);
-};
-struct ACTOR {
-    char pad0[0xC]; VT *pvt;
-    char pad10[0x180]; int a190; int a194; int a198;
-    char pad19C[0x1244 - 0x19C]; int pad;
 };
 struct OBJ {
     char pad0[0xC]; VT *pvt;

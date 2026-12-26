@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "sw.h"
+#include "alloc.h"
 struct BufferedStream;
-struct AllocRequest { int size; int alignment; };
 struct PathVertex;
 struct PathLink { PathVertex *vertex; int field4; };
 struct PathVertex { VECTOR position; int linkCount; PathLink *links; int field18; int field1C; };
@@ -23,8 +23,8 @@ struct CPathZone {
 };
 extern "C" {
 void LoadXfmFromBrx(void *, BufferedStream *);
-void *AllocateZeroedFrontMemory(AllocRequest *);
-void *PvAllocSwImpl__Fi(AllocRequest *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
+void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void ReadBufferedVector3(BufferedStream *, VECTOR *);
 float ReadBufferedFloat(BufferedStream *);
 int ReadBufferedU16(BufferedStream *);
@@ -37,25 +37,25 @@ extern SW B_003DD490;
 // swapped $s1 and $s2.
 extern "C" void CPathZone_LoadFromBrx(CPathZone *zone, BufferedStream *stream)
 {
-    AllocRequest request;
+    ALLOCREQ request;
     int index;
     int linkIndex;
     int edgeIndex;
     LoadXfmFromBrx(zone, stream);
     zone->vertexCount = ReadBufferedU16(stream);
-    request.size = zone->vertexCount * sizeof(PathVertex);
-    request.alignment = 0x10;
+    request.cb = zone->vertexCount * sizeof(PathVertex);
+    request.cbAlign = 0x10;
     zone->vertices = (PathVertex *)AllocateZeroedFrontMemory(&request);
     zone->edgeCount = ReadBufferedU16(stream);
-    request.size = zone->edgeCount * sizeof(PathEdge);
-    request.alignment = 0x10;
+    request.cb = zone->edgeCount * sizeof(PathEdge);
+    request.cbAlign = 0x10;
     zone->edges = (PathEdge *)AllocateZeroedFrontMemory(&request);
     for (index = 0; index < zone->vertexCount; index++) {
         PathVertex *vertex = &zone->vertices[index];
         ReadBufferedVector3(stream, &vertex->position);
         vertex->linkCount = ReadBufferedU8(stream);
-        request.size = vertex->linkCount * sizeof(PathLink) + sizeof(PathLink);
-        request.alignment = 0x10;
+        request.cb = vertex->linkCount * sizeof(PathLink) + sizeof(PathLink);
+        request.cbAlign = 0x10;
         vertex->links = (PathLink *)PvAllocSwImpl__Fi(&request);
         for (linkIndex = 0; linkIndex < vertex->linkCount; linkIndex++) {
             PathLink *link = &vertex->links[linkIndex];
@@ -72,8 +72,8 @@ extern "C" void CPathZone_LoadFromBrx(CPathZone *zone, BufferedStream *stream)
         } while (remaining >= 0);
     }
     zone->pointCount = ReadBufferedU16(stream);
-    request.size = zone->pointCount * sizeof(PathPoint);
-    request.alignment = 0x10;
+    request.cb = zone->pointCount * sizeof(PathPoint);
+    request.cbAlign = 0x10;
     zone->points = (PathPoint *)AllocateZeroedFrontMemory(&request);
     for (index = 0; index < zone->pointCount; index++) {
         PathPoint *point = &zone->points[index];

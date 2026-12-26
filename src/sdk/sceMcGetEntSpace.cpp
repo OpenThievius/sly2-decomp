@@ -1,13 +1,12 @@
+#include "mcclient.h"
 extern "C" {
-struct McClient_450880 { int pad0[9]; int server; int pad28[7]; };
-struct McCommand_450930 { int port; int slot; int flags; int pad0C; int pad10; char name[0x400]; };
 int PollSema(int);
 int SignalSema(int);
 char *func_00233638(char *, const char *, int);
 void func_00243ED8(void *);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
-extern McClient_450880 B_00450880;
-extern McCommand_450930 B_00450930;
+extern MCCLIENT B_00450880;
+extern MCCOMMAND B_00450930;
 extern int B_00451E40[];
 extern int D_002C8350;
 extern int D_002C8354;

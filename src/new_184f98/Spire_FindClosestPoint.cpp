@@ -5,10 +5,10 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorops.h"
+#include "vectorquad.h"
 
 /* the closest triangle of a spire and the barycentric weights of its first two vertices */
 struct SPIREHIT { int itri; float u; float v; };
-union VU_SCALE { QW q; VECTOR v; };
 
 extern "C" void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 
@@ -19,10 +19,10 @@ extern "C" void Spire_FindClosestPoint(SPIRE *pspire, QW pos, int, SPIREHIT *phi
     MATRIX4 mat = *((LO *)pspire)->PmatWorld();
     SPIREHIT hit;
     SPIREHIT best;
-    VU_SCALE point;
-    VU_SCALE scale;
-    VU_SCALE param;
-    VU_SCALE bestNormal;
+    VECTORQUAD point;
+    VECTORQUAD scale;
+    VECTORQUAD param;
+    VECTORQUAD bestNormal;
     QW bestPos;
     float distBest = 3.402823466e+38f;
 

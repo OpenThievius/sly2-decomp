@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "asega.h"
-/* two blend entries of an animation each: the aseg, its speed from the start and end of its first channel */
-struct PIPEBLENDENTRY { ASEG *pasegUnused; ASEG *paseg; s32 field_0x8; float speed; };
+#include "jtpipe.h"
 /* the object PostJtLoadPipe prepares: a Jt, then two entries from 0x50 and a word EnsureAsegBlendDynamic fills at 0x70 */
 struct JTPIPEBLEND {
     void *pjt;

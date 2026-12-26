@@ -4,15 +4,14 @@
 #include "matrix3q.h"
 #include "so.h"
 #include "phys.h"
+#include "vectorquad.h"
 
 int FInvertMatrix3(MATRIX3 *, MATRIX3 *);
-
-union VU_SCALE { QW q; VECTOR v; };
 
 /* every lane of the matrix times scale */
 static inline MATRIX3Q ScaleMatrix(const MATRIX3Q &matrix, float scale) return matResult;
 {
-    VU_SCALE factor;
+    VECTORQUAD factor;
     factor.q = VectorFromFloat(scale);
     MATRIX3Q scaled;
     scaled.row[0] = VectorScaleX(matrix.row[0], factor.q);

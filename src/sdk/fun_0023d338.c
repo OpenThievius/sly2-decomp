@@ -1,23 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* source:sly1-decomp soft_float.c PackDouble (src/lib, AGPL-3.0, same maintainers), a draft */
 #include "types.h"
-
-typedef struct Unpacked {
-    u32 kind;
-    s32 sign;
-    s32 exponent;
-    s32 pad;
-    union {
-        u64 ll;
-        u32 l[2];
-    } fraction;
-} Unpacked;
+#include "softfloat.h"
 
 #define IS_NAN(p) ((p)->kind < 2)
 #define IS_ZERO(p) (((p)->kind ^ 2) == 0)
 #define IS_INF(p) (((p)->kind ^ 4) == 0)
 
-u64 func_0023D338(Unpacked* p)
+u64 func_0023D338(UNPACKEDDOUBLE* p)
 {
     union {
         u64 u;

@@ -2,6 +2,7 @@
 #include "types.h"
 #include "so.h"
 #include "oxa.h"
+#include "sly2.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -15,7 +16,6 @@ extern "C" char B_003E11AC;
 #else
 #define B_003E11AC (*(char *)&B_003DD490.dlOxaWorld)
 #endif
-struct VECTOR { float x, y, z, w; } __attribute__((aligned(16)));
 /* slot 49 is SO's Slot49(int), but retail calls it here without an argument (as func_001F3E00 does): kept as the vtable call,
    through a view of the object */
 struct VTSLOT49 { u8 unknown_0x0[0x188]; short delta; void (*fn)(void *); };

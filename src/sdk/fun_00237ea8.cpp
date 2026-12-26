@@ -1,20 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "sema.h"
+#include "fileslot.h"
 extern "C" {
-struct SemaParam {
-    int count;
-    int maxCount;
-    int initCount;
-    int waitThreads;
-    int attributes;
-    const char *option;
-};
-struct FileSlot {
-    int descriptor;
-    int state;
-    int field_0x8;
-    int field_0xC;
-};
 struct OpenRequest {
     int semaphore;
     int *result;
@@ -24,19 +12,19 @@ struct OpenRequest {
     char path[0x400];
     int slotIndex;
 };
-int CreateSema(SemaParam *param);
+int CreateSema(SEMAPARAM *param);
 int DeleteSema(int semaphore);
 int WaitSema(int semaphore);
 int SignalSema(int semaphore);
 int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int sendSize, void *receiveBuffer, int receiveSize,
                   void *endFunction, void *endParameter, int noRetry);
-FileSlot *func_00237558(void);
+FILESLOT *func_00237558(void);
 int func_00237B50(int request);
 void func_00237B80(void);
 int func_00237BD8(void);
 int func_00237DE0(void);
 extern OpenRequest B_0044A680;
-extern FileSlot B_0044BB80[32];
+extern FILESLOT B_0044BB80[32];
 extern int B_0044B2C0[];
 extern u8 B_0044BD80[];
 extern int D_002C4A7C;
@@ -44,9 +32,9 @@ extern int D_002C4A88;
 
 int func_00237EA8(const char *path, int flags, ...) {
     OpenRequest *request = &B_0044A680;
-    SemaParam param;
+    SEMAPARAM param;
     int result;
-    FileSlot *slot;
+    FILESLOT *slot;
     int semaphore;
     int status;
     int index;

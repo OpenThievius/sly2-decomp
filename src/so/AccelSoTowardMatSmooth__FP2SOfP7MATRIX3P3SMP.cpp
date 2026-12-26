@@ -6,13 +6,9 @@
 #include "so.h"
 #include "rows3.h"
 #include "clock.h"
+#include "vectorquad.h"
+#include "smp.h"
 
-/* a smoothing block: the fast speed, the slow speed and the time between them */
-struct SMP {
-    f32 svFast, svSlow, dtFast;
-};
-
-union VU_SCALE { QW q; VECTOR v; };
 extern "C" {
 ROWS3 ConvertXfMat(int, XF *, ROWS3 *);
 ROWS3 MatMulMatTransMat(XF *, ROWS3 *);
@@ -35,7 +31,7 @@ void AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(SO *so, ROWS3 *target, SMP *ps
     float radBrake = speedMax * speedMax / (2.0f * rate);
     float speed = LaneX(SqrtX(SquaredLength(xf->vel)));
     if (speedMax < speed) {
-        VU_SCALE scaleBrake;
+        VECTORQUAD scaleBrake;
         scaleBrake.q = VectorFromFloat((speedMax - speed) * 2.5f / speed);
         *(QW *)&dv = VectorScaleX(xf->vel, scaleBrake.q);
         xf->accelQ = VectorAdd(xf->accelQ, *(QW *)&dv);
@@ -52,24 +48,24 @@ void AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(SO *so, ROWS3 *target, SMP *ps
     if (anglePredicted < radBrake)
         speedWanted = GLimitAbs__Fff(anglePredicted / radBrake * speedMax, speedMax);
     {
-        VU_SCALE scaleWanted;
+        VECTORQUAD scaleWanted;
         scaleWanted.q = VectorFromFloat(speedWanted);
         *(QW *)&velocityWanted = VectorScaleX(*(QW *)&axis, scaleWanted.q);
     }
     QW velocityNow = xf->vel;
     {
-        VU_SCALE frameTime;
+        VECTORQUAD frameTime;
         frameTime.q = VectorFromFloat(g_2dded0.dt);
         *(QW *)&velocity = ScaleAddX(velocityNow, xf->accelQ, frameTime.q);
     }
     *(QW *)&dv = VectorSub(*(QW *)&velocityWanted, *(QW *)&velocity);
     float length = LaneX(SqrtX(SquaredLength(*(QW *)&dv)));
     if (length < rate * g_2dded0.dt) {
-        VU_SCALE scale;
+        VECTORQUAD scale;
         scale.q = VectorFromFloat(1.0f / g_2dded0.dt);
         *(QW *)&dv = VectorScaleX(*(QW *)&dv, scale.q);
     } else {
-        VU_SCALE scale;
+        VECTORQUAD scale;
         scale.q = VectorFromFloat(rate / length);
         *(QW *)&dv = VectorScaleX(*(QW *)&dv, scale.q);
     }

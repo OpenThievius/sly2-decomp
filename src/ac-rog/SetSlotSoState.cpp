@@ -7,6 +7,7 @@
 #include "xf.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 
 struct DIFFICULTY;
 struct AMB;
@@ -16,8 +17,6 @@ struct SLOTSOPRIZEVIEW {
     u8 unknown_0x0[0x240];
     /* 0x240 */ QW posPrize;
 };
-
-union VU_SCALE { QW q; VECTOR v; };
 
 extern SW B_003DD490;
 extern DIFFICULTY B_002DE578;
@@ -96,12 +95,12 @@ extern "C" void SetSlotSoState(SLOTSO *pso, int state)
     }
     case 3:
         pso->Slot35(g_2a2dd0);
-        SetSlotSoSmp(pso, pso->smp.scale * 2.0f);
+        SetSlotSoSmp(pso, pso->smpScale * 2.0f);
         SetXfKind(pso, pso->pxfAngular, 1);
         InvalidateXfSegment(pso, pso->pxfAngular);
         break;
     case 4: {
-        VU_SCALE posFrom, posTo, offset, velocity;
+        VECTORQUAD posFrom, posTo, offset, velocity;
         posFrom.q = PosLoWorld(pso);
         if (pso->pcrvFlee) {
             float sClosest;

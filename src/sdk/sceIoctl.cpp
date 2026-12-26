@@ -1,20 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "sema.h"
+#include "fileslot.h"
 extern "C" {
-struct SemaParam {
-    int count;
-    int maxCount;
-    int initCount;
-    int waitThreads;
-    int attributes;
-    const char *option;
-};
-struct FileSlot {
-    int descriptor;
-    int state;
-    int field_0x8;
-    int field_0xC;
-};
 struct IoctlData {
     u8 bytes[0x400];
 };
@@ -29,14 +17,14 @@ struct IoctlRequest {
     int field_0x418;
     int dataSize;
 };
-int CreateSema(SemaParam *param);
+int CreateSema(SEMAPARAM *param);
 int DeleteSema(int semaphore);
 int WaitSema(int semaphore);
 int SignalSema(int semaphore);
 int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int sendSize, void *receiveBuffer, int receiveSize,
                   void *endFunction, void *endParameter, int noRetry);
 void func_0023B170(void *address, int size);
-FileSlot *func_002376D0(unsigned int index);
+FILESLOT *func_002376D0(unsigned int index);
 int func_00237B50(int request);
 void func_00237B80(void);
 int func_00237BD8(void);
@@ -52,13 +40,13 @@ extern int D_002C4A8C;
 
 int sceIoctl(int handle, int command, void *argument) {
     IoctlRequest *request = &B_0044A680;
-    SemaParam param;
+    SEMAPARAM param;
     int result;
     int semaphore;
     int accepted;
     int wait = 1; // steered: retail keeps the test of an always-true local before WaitSema; honest best 33
     int index;
-    FileSlot *slot = func_002376D0(handle);
+    FILESLOT *slot = func_002376D0(handle);
     func_00237B50(5);
     B_0044A648 = (int *)argument;
     if (D_002C4A7C == 0) {

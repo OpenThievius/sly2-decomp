@@ -3,7 +3,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "sly2.h"
-union VU_SCALE { QW q; VECTOR v; };
+#include "vectorquad.h"
 struct PJOYVIEW { char pad0[0x18]; float radTarget; float speed; };
 struct OXAHOLDER { char pad0[0xEC]; void *poxa; };
 extern "C" {
@@ -38,7 +38,7 @@ extern float g_2dded0;
 
 static inline void StoreNegatedVelocity(MURRAY *self, QW v)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = VectorFromFloat(-1.0f);
     self->velGoal = VectorScaleX(v, scale.q);
 }

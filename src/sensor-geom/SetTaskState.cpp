@@ -5,35 +5,7 @@
 #include "sw.h"
 #include "gamesave.h"
 #include "job.h"
-/* Saves a task's or a job's cause pair, sets a new one, and puts the old one back when the scope ends (as RequestTaskState's). */
-struct CAUSESCOPE {
-    JOB *job;
-    TASK *task;
-    int cause;
-    int arg;
-    CAUSESCOPE(TASK *target, int newCause, int newArg)
-    {
-        job = 0;
-        task = target;
-        if (task != 0) {
-            cause = task->cause;
-            task->cause = newCause;
-            arg = task->causeArg;
-            task->causeArg = newArg;
-        }
-    }
-    ~CAUSESCOPE()
-    {
-        if (job != 0) {
-            job->cause = cause;
-            job->causeArg = arg;
-        }
-        if (task != 0) {
-            task->cause = cause;
-            task->causeArg = arg;
-        }
-    }
-};
+#include "causescope.h"
 class CStackFrame {
 public:
     int unknown_0x0;

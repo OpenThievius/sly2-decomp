@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "jt.h"
-#include "slotso.h"
+#include "smp.h"
 #include "goals.h"
 #include "vu0inline.h"
 #include "ps2inline.h"

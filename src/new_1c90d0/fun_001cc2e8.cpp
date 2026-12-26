@@ -3,6 +3,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "xf.h"
+#include "vectorquad.h"
 struct M4 { QW row[4]; };
 struct Aloobj { char pad0[0xC]; struct VT *vtable; };
 struct VT { char pad[0xF8]; short delta; short index; M4 *(*fn)(void *); };
@@ -26,7 +27,6 @@ struct Carry {
     char pad5[0xA4 - 0x94];
     int state;
 };
-union VU_QUAD { QW q; VECTOR v; };
 struct Probe { Carry *pcarry; QW posFlat; };
 extern "C" {
 QW PosLoWorld(void *);
@@ -52,7 +52,7 @@ extern "C" void func_001CC2E8(Carry *carry)
 {
     if (carry->state == -1)
         return;
-    VU_QUAD posTarget;
+    VECTORQUAD posTarget;
     QW rot[3];
     switch (carry->kind) {
     case 0: {
@@ -76,7 +76,7 @@ extern "C" void func_001CC2E8(Carry *carry)
     }
     }
     Probe probe;
-    VU_QUAD flat;
+    VECTORQUAD flat;
     probe.pcarry = carry;
     QW posLocal = ConvertAloPos(0, carry->pjt, posTarget.q);
     QW squared = DotProductXy(posLocal, posLocal);

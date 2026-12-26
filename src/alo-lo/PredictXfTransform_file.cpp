@@ -14,6 +14,7 @@
 #include "vu0inline.h"
 #include "matrix3q.h"
 #include "vu0class.h"
+#include "vectorquad.h"
 
 extern "C" int FXfKindHasVelocity(int kind);
 
@@ -31,14 +32,11 @@ extern "C" MATRIX3Q LoadRotateMatrix(QW);
 
 extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 
-/* a goal value on the stack, passed by address and read as one quadword */
-union GOALVECTOR { QW q; VECTOR v; };
-
 extern "C" void PredictXfLocal(XF *pxf, MATRIX4 *pmat, MATRIX4 *pmatRate, float dt)
 {
     if (pxf->pactFirst != 0) {
-        GOALVECTOR pos;
-        GOALVECTOR vel;
+        VECTORQUAD pos;
+        VECTORQUAD vel;
         GetActPositionGoalVirtual(pxf->pactFirst, dt, &pos.q, &vel.q);
         *pmat = BuildXfLocalMatrix(pxf, pos.q);
         switch (pxf->dof) {
@@ -66,7 +64,7 @@ extern "C" void PredictXfLocal(XF *pxf, MATRIX4 *pmat, MATRIX4 *pmatRate, float 
             break;
         }
         default: {
-            GOALVECTOR pos;
+            VECTORQUAD pos;
             pos.q = ScaleAddX(GetXfDofValue(pxf, pxf), pxf->vel, VectorHolderFromFloat(dt).m_q);
             *pmat = BuildXfLocalMatrix(pxf, pos.q);
             *pmatRate = BuildXfLinearRateMatrix(pxf, pxf->vel);

@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "xf.h"
-
-struct VECTOR3 { f32 x, y, z; };
+#include "acr.h"
 
 /* The source of the goal position: three floats at 4. */
 struct XFSOURCE {

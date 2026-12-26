@@ -1,38 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "mathexception.h"
 extern "C" {
-struct MathException {
-    int type;
-    const char *name;
-    double arg1;
-    double arg2;
-    double retval;
-    int err;
-};
 double __ieee754_log10(double);
 int dpcmp(double, double);
 int *func_002401C8(void);
 int func_00249C80(double);
-int matherr(MathException *);
+int matherr(struct MATHEXCEPTION *);
 extern const double RO_002AC130;
 extern const int RO_002AC138;
 
 double logf(double x)
 {
-    MathException exc;
+    struct MATHEXCEPTION exc;
     double z = __ieee754_log10(x);
     int version = RO_002AC138;
     if (version == -1 || func_00249C80(x) != 0) {
         return z;
     }
     if (dpcmp(x, 0.0) <= 0) {
-        exc.err = 0;
+        exc.errorNumber = 0;
         exc.name = "log10";
-        exc.arg1 = x;
-        exc.arg2 = x;
+        exc.firstArgument = x;
+        exc.secondArgument = x;
         if (version == 0) {
-            exc.retval = -3.4028234663852886e+38;
+            exc.returnValue = -3.4028234663852886e+38;
         } else {
-            exc.retval = 0.0 - RO_002AC130;
+            exc.returnValue = 0.0 - RO_002AC130;
         }
         if (dpcmp(x, 0.0) == 0) {
             exc.type = 2;
@@ -49,10 +42,10 @@ double logf(double x)
                 *func_002401C8() = 0x21;
             }
         }
-        if (exc.err != 0) {
-            *func_002401C8() = exc.err;
+        if (exc.errorNumber != 0) {
+            *func_002401C8() = exc.errorNumber;
         }
-        return exc.retval;
+        return exc.returnValue;
     }
     return z;
 }

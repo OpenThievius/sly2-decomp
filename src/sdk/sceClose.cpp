@@ -1,20 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "sema.h"
+#include "fileslot.h"
 extern "C" {
-struct SemaParam {
-    int count;
-    int maxCount;
-    int initCount;
-    int waitThreads;
-    int attributes;
-    const char *option;
-};
-struct FileSlot {
-    int descriptor;
-    int state;
-    int field_0x8;
-    int field_0xC;
-};
 struct CloseRequest {
     int semaphore;
     int *result;
@@ -22,25 +10,25 @@ struct CloseRequest {
     int descriptor;
     int slotIndex;
 };
-int CreateSema(SemaParam *param);
+int CreateSema(SEMAPARAM *param);
 int DeleteSema(int semaphore);
 int WaitSema(int semaphore);
 int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int sendSize, void *receiveBuffer, int receiveSize,
                   void *endFunction, void *endParameter, int noRetry);
-FileSlot *func_002376D0(unsigned int index);
+FILESLOT *func_002376D0(unsigned int index);
 int func_00237B50(int request);
 void func_00237B80(void);
 extern CloseRequest B_0044A680;
-extern FileSlot B_0044BB80[32];
+extern FILESLOT B_0044BB80[32];
 extern int B_0044B2C0[];
 extern u8 B_0044BD80[];
 extern int D_002C4A7C;
 
 int sceClose(int fd) {
-    SemaParam param;
+    SEMAPARAM param;
     int result;
     CloseRequest *request = &B_0044A680;
-    FileSlot *slot = func_002376D0(fd);
+    FILESLOT *slot = func_002376D0(fd);
     func_00237B50(1);
     if (D_002C4A7C == 0 || slot == 0 || slot->state == 0) {
         func_00237B80();

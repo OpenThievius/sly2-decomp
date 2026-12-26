@@ -1,5 +1,5 @@
 #include "sly2.h"
-struct ANIMREF { int kind; void *pdata; };
+#include "guard.h"
 extern "C" void *func_0020C010(int);
 extern "C" void *func_0020CA00(int);
 void CopyAb(void *, void *, unsigned int);

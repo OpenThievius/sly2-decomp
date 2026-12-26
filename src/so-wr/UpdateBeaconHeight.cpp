@@ -8,6 +8,7 @@
 #include "geom.h"
 #include "sw.h"
 #include "vectorops.h"
+#include "vectorquad.h"
 
 #define FACE_FLAG_MARKED 0x4000 // the BSP walk sets it on each face it lists
 #define MAX_FACES 0x4000
@@ -18,7 +19,6 @@ enum BspWalkResult {
     BSP_WALK_FACES = 2    // the faces it meets are listed
 };
 
-union VU_SCALE { QW q; VECTOR v; };
 union PLANE { QW plane; struct { float x, y, z, w; } parts; };
 /* a face of a shape (geom.h's GEOMSURF) with the mark the BSP walk sets in its flags */
 struct PLN { QW plane; GEOMEDGE *pedge; s32 reserved; s32 grf; s32 pad; };
@@ -82,7 +82,7 @@ static inline void SetSightQuad(QW *corners, const QW &cameraPosition, const QW 
 /* The point at the fraction t from posA to posB */
 static inline QW PosBlend(const QW &posA, const QW &posB, float t)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = VectorFromFloat(1.0f - t);
     QW scaleA = scale.q;
     scale.q = VectorFromFloat(t);

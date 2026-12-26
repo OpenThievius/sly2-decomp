@@ -5,8 +5,8 @@
 #include "cm.h"
 #include "matrix3q.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 
-union VU_VECTOR { QW q; VECTOR v; };
 /* the flight an effect in camera space is given; only the word read here */
 struct SMACKFLIGHT { u8 unknown_0x0[0x40]; QW spinAxis; };
 
@@ -45,7 +45,7 @@ extern "C" void DrawCameraSpaceEffect(SMACK *effect)
     MATRIX3Q turn;
     MATRIX3Q spin;
     MATRIX3Q drawn;
-    VU_VECTOR axis;
+    VECTORQUAD axis;
     float angle;
     QW pos = ConvertCmScreenToWorld(&B_002DDF40, effect->posCamera);
     MATRIX3Q *rotation = (MATRIX3Q *)&effect->field_0x40;

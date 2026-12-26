@@ -2,6 +2,7 @@
 #include "gifs.h"
 #include "shdframes.h"
 #include "stackframe.h"
+#include "blot.h"
 /* The Splice stack frame: its constructor writes nothing (it calls InitStackImpl); the declared copy constructor makes it a
    BLKmode aggregate in g++ 2.95, which takes the 16-byte stack slot retail gives it (docs/contributing/exceptions.md "Frames"). */
 struct SFRAME { int a; QW *pqw; SFRAME() {} SFRAME(const SFRAME &); };
@@ -14,10 +15,6 @@ struct BITMAPCHARACTER {
     u8 unknown_0x14[0x8];
     /* 0x1C */ int packetSize;
     /* 0x20 */ int packet;
-};
-struct BLOT {
-    u8 unknown_0x0[0xC4];
-    void *heap;
 };
 
 #define MOVIE_CHARACTER_BITMAP 7
@@ -56,7 +53,7 @@ void BuildBitmapTexturePacket(BLOT *blot, BITMAPCHARACTER *character)
             PackAD__4GIFSll(&gifs, GS_TEX1_1, TEX1_LINEAR);
             PackAD__4GIFSll(&gifs, GS_CLAMP_1, CLAMP_BOTH);
             EndGifPacket(&gifs);
-            DMAS_DetachCopy(&gifs, blot->heap, &character->packetSize, 0, &character->packet);
+            DMAS_DetachCopy(&gifs, blot->palloc, &character->packetSize, 0, &character->packet);
         }
     }
     CStackFrame_Destructor(&stackFrame, 2);

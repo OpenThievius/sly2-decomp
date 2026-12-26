@@ -7,10 +7,9 @@
 #include "vu0inline.h"
 #include "vectorops.h"
 #include "stackframe.h"
+#include "vectorquad.h"
 
-/* a crossing of a sphere with a BSP: the point and the plane (as in sw/FreeSwMqList_file.cpp) */
-union PLANE { QW q; VECTOR v; };
-struct SBI { QW pos; PLANE normal; int xpk; int cookie; };
+struct SBI { QW pos; VECTORQUAD normal; int xpk; int cookie; };
 
 extern "C" {
 QW PosLoWorld(void *);
@@ -54,10 +53,10 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
     float dDepth = 0.0f;
     QW posLow = ScaleAddX(PosLoWorld(pdprize), RO_002A2DE0, VectorHolderFromFloat(-pdprize->field_0x1D8).m_q);
     QW posHigh = ScaleAddX(PosLoWorld(pdprize), RO_002A2DE0, VectorHolderFromMemory(pdprize->field_0x1D8).m_q);
-    PLANE direction;
-    PLANE normal;
+    VECTORQUAD direction;
+    VECTORQUAD normal;
     SBI asbi[8];
-    PLANE velocity;
+    VECTORQUAD velocity;
     int cgeom;
     GEOM **apgeom;
     bevy_camera_follow_push_out(&B_003DD490, posLow, posHigh, FFilterDprizeObjects, 0, &cgeom, &apgeom);
@@ -91,7 +90,7 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
     }
     if (dDepth < 0.0f) {
         if (0.7f < normal.v.z && pdprize->dprizes == 4) {
-            PLANE across;
+            VECTORQUAD across;
             float sUp = SplitVectorAlongAxis(*(QW *)&pdprize->velocity, g_2a2dc0, 0, &across.q);
             float sAcross = NormalizeHolder(HolderOf(across.q), &across.q, g_2a2dd0);
             float svAcross = GMin(pdprize->field_0x1E4 * sAcross, D_002C0D74);
@@ -105,8 +104,8 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
                 }
             }
         } else {
-            PLANE along;
-            PLANE across;
+            VECTORQUAD along;
+            VECTORQUAD across;
             SplitVectorAlongAxis(*(QW *)&pdprize->velocity, normal.q, &along.q, &across.q);
             velocity.q = BlendX(VectorHolderFromFloat(-pdprize->field_0x1E0).m_q, along.q, VectorHolderFromMemory(pdprize->field_0x1E4).m_q, across.q);
         }

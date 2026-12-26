@@ -5,13 +5,13 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "goals.h"
+#include "lm.h"
+#include "clock.h"
+#include "amb.h"
 
-struct LM { float gMin; float gMax; };
 struct SMP;
 struct SMA;
 struct ACT;
-struct AMB { u8 unknown_0x0[0x4E]; s16 cpause; };
-struct CLOCK { float t; float dt; };
 
 struct WHEEL {
     int oid; XF *pxf; u8 unknown_0x8[4]; float uSteer; float uSteerSide; float radSteer; u8 unknown_0x18[0x60 - 0x18];
@@ -188,7 +188,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
         float uVolume = GClamp(pvehicle->uVolume, 0.2f, 1.0f);
         SetAmbVolume(pvehicle->pamb, uVolume);
         SetAmbPitch(pvehicle->pamb, uVolume * 0.2f);
-        if (pvehicle->pamb->cpause > 0)
+        if (pvehicle->pamb->cPause > 0)
             ContinueAmb(pvehicle->pamb);
     }
     if (pvehicle->speedGoal != 0.0f || pvehicle->speed != 0.0f)

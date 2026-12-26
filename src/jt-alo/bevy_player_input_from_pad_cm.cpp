@@ -4,15 +4,8 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "asega.h"
-
-union VU_SCALE { QW q; VECTOR v; };
-
-/* the controller's left stick: its direction and how far it is pushed */
-struct JOY {
-    u8 unknown_0x0[0x18];
-    /* 0x18 */ f32 radStick;
-    /* 0x1C */ f32 uStick;
-};
+#include "vectorquad.h"
+#include "joy.h"
 
 struct CURVEVT { char pad[0x18]; short delta; short index; void (*fn)(void *, float, float, VECTOR *, VECTOR *); };
 struct CURVE { CURVEVT *vt; };
@@ -64,7 +57,6 @@ static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GC
 #endif
 float GLimitAbs(float, float);
 
-
 extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
 {
     RadNormalize(psly->pjoy->radStick - RadYawSo(psly));
@@ -83,7 +75,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         if (pasega) {
             CHN *pchn = PchnFindAseg(pasega->paseg, psly, 1, 1);
             if (pchn) {
-                VU_SCALE vel;
+                VECTORQUAD vel;
                 CURVE *pcurve = pchn->curve;
                 pcurve->vt->fn((char *)pcurve + pcurve->vt->delta, pasega->tLocal, pasega->svtLocal, 0, &vel.v);
                 VectorHolder scale = VectorHolderFromFloat(-1.0f);
@@ -125,7 +117,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
             break;
         case 8:
         case 9: {
-            VU_SCALE dir;
+            VECTORQUAD dir;
             dir.q = ComputePolarOffset(psly->pjoy->radStick + 3.14159265f, psly->pjoy->uStick * D_002BF3C0, 0.0f);
             psly->velGoal = bevy_camera_follow_track_heading_weight(0, psly, dir.q);
             break;
@@ -138,7 +130,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         } else if (psly->field_0x1D2C) {
             CHN *pchn = PchnFindAseg(psly->field_0x1D1C, psly, 1, 1);
             if (pchn) {
-                VU_SCALE vel;
+                VECTORQUAD vel;
                 CURVE *pcurve = pchn->curve;
                 ASEGA *pasega = (ASEGA *)psly->field_0x1030;
                 pcurve->vt->fn((char *)pcurve + pcurve->vt->delta, pasega->tLocal, pasega->svtLocal, 0, &vel.v);

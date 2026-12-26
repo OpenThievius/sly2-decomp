@@ -7,8 +7,7 @@
 #include "vu0inline.h"
 #include "clock.h"
 #include "joy.h"
-
-union VU_SCALE { QW q; VECTOR v; };
+#include "vectorquad.h"
 
 struct GLOWXF { char pad[0x20]; VECTOR rgba; };
 struct COEFFS { float c0, c1, c2; };
@@ -16,7 +15,6 @@ struct GLOWSO { char pad[0x60]; GLOWXF *pxf; };
 struct GLOWLO { char pad[0xA8]; GLOWSO *pso; };
 struct SLYGLOW { char pad[0x19B8]; GLOWLO *aplo[2]; };
 struct JTFLAGS { char pad[0x15C]; int fZapping; char pad160[0x1B0 - 0x160]; QW normalZap; };
-
 
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
@@ -58,7 +56,7 @@ void FixStepAngularVelocity(STEP *);
 
 extern "C" void SetJtZapState(JTZAP *pzap, int state)
 {
-    VU_SCALE vel;
+    VECTORQUAD vel;
     void *paseg;
     int grf;
     int stateOld = pzap->state;

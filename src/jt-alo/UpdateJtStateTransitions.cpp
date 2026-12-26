@@ -11,14 +11,13 @@
 #include "xp.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 
 /* the object of the jtcs state (SLY::ploJtcs), an LO; UpdateJtStateTransitions reads what it is attached to: a CRV or an ALO */
 struct JTCSOBJ : LO {
     u8 unknown_0x50[0xE8];
     /* 0x138 */ LO *ploAnchor;
 };
-
-union LAUNCHVECTOR { QW q; VECTOR v; };
 
 extern "C" {
 extern const float D_FLT_002BF354;
@@ -224,12 +223,12 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
             break;
         case 22:
             if (FButtonPressedWithin(psly->pjoy, 0x40, 0.25f)) {
-                LAUNCHVECTOR posTarget;
+                VECTORQUAD posTarget;
                 if (((JTCSOBJ *)psly->ploJtcs)->ploAnchor && FIsBasicDerivedFrom(((JTCSOBJ *)psly->ploJtcs)->ploAnchor, 0xA)) {
                     CRV *pcrv = (CRV *)((JTCSOBJ *)psly->ploJtcs)->ploAnchor;
                     GetPathPosFromS(pcrv, &posTarget.q, 0, SMaxCrv(pcrv) * (0.5f - psly->uRide * 0.5f));
                 } else {
-                    LAUNCHVECTOR posAnchor;
+                    VECTORQUAD posAnchor;
                     if (((JTCSOBJ *)psly->ploJtcs)->ploAnchor)
                         posAnchor.q = ConvertAloPos(0, psly->ploJtcs, PosLoWorld(((JTCSOBJ *)psly->ploJtcs)->ploAnchor));
                     else

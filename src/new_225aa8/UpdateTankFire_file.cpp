@@ -14,9 +14,7 @@
 #include "clock.h"
 #include "cm.h"
 #include "matrix3q.h"
-
-// SMPA (cm.h) with its second field as the float GSmoothA's callee reads; cm.h types it from InitCm's zero store
-union VU_SCALE { QW q; VECTOR v; };
+#include "vectorquad.h"
 
 // local view: the fields UpdateTankFov reads in TANK's unknown spans
 struct TANKFOVVIEW {
@@ -76,7 +74,7 @@ static inline void ScaleSmpa(SMPA *psmpa, float scale)
 }
 
 /* a world position in an object's own frame: relative to its position, then turned by the transpose of its rotation */
-static inline void ConvertWorldToLo(LO *plo, QW pos, VU_SCALE *pposLocal)
+static inline void ConvertWorldToLo(LO *plo, QW pos, VECTORQUAD *pposLocal)
 {
     pposLocal->q = VectorSub(pos, PosLoWorld(plo));
     MATRIX3Q *pmat = PmatLoWorld(plo);
@@ -88,9 +86,9 @@ extern "C" void UpdateTankFov(TANK *ptank)
     TANKFOVVIEW *pfov = (TANKFOVVIEW *)ptank;
     if (ptank->ploAim != 0 && pfov->fFov != 0) {
         MATRIX4 mat;
-        VU_SCALE posPredicted;
-        VU_SCALE dpos;
-        VU_SCALE dposLocal;
+        VECTORQUAD posPredicted;
+        VECTORQUAD dpos;
+        VECTORQUAD dposLocal;
         VECTOR view;
         SMPA smpa;
         SO *psoAim = (SO *)ptank->ploAim;

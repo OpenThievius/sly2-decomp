@@ -1,14 +1,6 @@
 #include "types.h"
 #include "ps2inline.h"
-
-struct SemaParam {
-    int attribute;
-    int initialCount;
-    int maxCount;
-    int field0C;
-    int field10;
-    const char *name;
-};
+#include "sema.h"
 
 struct SifRpcPacket {
     u8 unknown_0x0[0x14];
@@ -35,7 +27,7 @@ struct SifRpcClient {
     int field24;
 };
 
-extern int CreateSema(struct SemaParam *);
+extern int CreateSema(struct SEMAPARAM *);
 extern void DeleteSema(int);
 extern void WaitSema(int);
 extern struct SifRpcPacket *func_00236C28(void *);
@@ -47,7 +39,7 @@ extern char B_0044A600[];
 int sceSifCallRpc(struct SifRpcClient *client, int rpcNumber, int mode, void *sendBuffer, int sendSize,
                   void *receiveBuffer, int receiveSize, void (*endFunction)(void *), void *endData)
 {
-    struct SemaParam param;
+    struct SEMAPARAM param;
     struct SifRpcPacket *packet;
 
     packet = func_00236C28(B_0044A600);
@@ -91,9 +83,9 @@ int sceSifCallRpc(struct SifRpcClient *client, int rpcNumber, int mode, void *se
         func_00236CD0(packet);
         return -2;
     }
-    param.maxCount = 0;
-    param.name = "SceSifrpcCall";
-    param.initialCount = 1;
+    param.initCount = 0;
+    param.option = "SceSifrpcCall";
+    param.maxCount = 1;
     client->semaphore = CreateSema(&param);
     if (client->semaphore < 0) {
         func_00236CD0(packet);

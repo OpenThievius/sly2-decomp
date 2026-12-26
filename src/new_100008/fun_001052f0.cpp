@@ -1,13 +1,12 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct AOT { int v[2]; };
-extern "C" const AOT RO_002A3B98;
+extern "C" const ARGTYPES<2> RO_002A3B98;
 extern "C" void AddVolbtnAseg(void *, int, int);
 
 extern "C" CRef F1052F0(void *self, int count, CRef *args)
 {
-    AOT aotyp = RO_002A3B98;
+    ARGTYPES<2> aotyp = RO_002A3B98;
     int first;
     int second;
     RefSetArgsFromSplice(2, args, &aotyp, &first, &second);

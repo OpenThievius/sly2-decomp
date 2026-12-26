@@ -10,6 +10,7 @@
 #include "rows3.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "vectorquad.h"
 
 void ActivateCplcy();
 
@@ -45,12 +46,6 @@ extern "C" LM D_002BDB20;
 extern "C" CLQ D_002BDB30; /* the field of view */
 extern "C" LM D_002BDB40;
 
-/* a vector whose lanes are also set one by one */
-union LOOKATVECTOR {
-    QW q;
-    VECTOR v;
-};
-
 static inline float GEvaluateClq(CLQ *curve, float g)
 {
     return curve->g0 + g * (curve->g1 + g * curve->g2);
@@ -77,13 +72,13 @@ extern "C" void UpdateCplookat(CPLOOKAT *policy)
 {
     UpdateCplcy(policy);
 
-    LOOKATVECTOR between;
+    VECTORQUAD between;
     QW posFirst = PosLoWorld((void *)policy->field_0x10);
     between.q = VectorSub(posFirst, PosLoWorld((void *)policy->field_0x14));
     between.v.z = 0.0f;
     float distance = LaneX(SqrtX(SquaredLength(between.q)));
 
-    LOOKATVECTOR posFocus;
+    VECTORQUAD posFocus;
     {
         QW weightFirst = VectorHolderLoadWord((u32 *)&D_002BDACC).m_q;
         QW first = PosLoWorld((void *)policy->field_0x10);
@@ -92,12 +87,12 @@ extern "C" void UpdateCplookat(CPLOOKAT *policy)
     }
     posFocus.v.z = 150.0f;
 
-    LOOKATVECTOR posLook;
+    VECTORQUAD posLook;
     posLook = posFocus;
     posLook.v.z += GLimitLm(&D_002BDAE0, GEvaluateClq(&D_002BDAD0, distance));
 
     QW side = Normalize(CrossProduct(between.q, g_2a2dc0));
-    LOOKATVECTOR posCamera;
+    VECTORQUAD posCamera;
     float sideways = GLimitLm(&D_002BDB00, GEvaluateClq(&D_002BDAF0, distance));
     posCamera.q = VectorAdd(posFocus.q, VectorScaleX(side, VectorHolderFromFloat(sideways).m_q));
     posCamera.v.z += GLimitLm(&D_002BDB20, GEvaluateClq(&D_002BDB10, distance));

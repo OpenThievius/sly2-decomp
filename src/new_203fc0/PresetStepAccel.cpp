@@ -5,11 +5,7 @@
 #include "step.h"
 #include "xf.h"
 #include "clock.h"
-
-/* a smoothing block: the fast speed, the slow speed and the time between them */
-struct SMP {
-    f32 svFast, svSlow, dtFast;
-};
+#include "smp.h"
 
 extern "C" {
 void AddSoGravityAcceleration(SO *);

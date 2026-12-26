@@ -4,10 +4,9 @@
 #include "cref.h"
 #include "timedcall.h"
 #include "clq.h"
+#include "vectorquad.h"
+#include "vu.h"
 struct CFrame;
-union VU_SCALE { QW q; VECTOR v; };
-struct VU_FLOAT { QW m_q; VU_FLOAT(float value); };
-struct VU_VECTOR { QW m_q; VU_VECTOR(const VECTOR &vector); };
 VU_VECTOR operator*(VU_FLOAT scale, VU_VECTOR vector);
 extern "C" {
 CRef *SetF32__4CReff(CRef *self, float value);
@@ -17,7 +16,7 @@ VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *self, VU_VECTOR value);
 
 static inline void DivideVector(VECTOR *vector, float divisor)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = VectorFromFloat(1.0f / divisor);
     *(QW *)vector = VectorScaleX(*(QW *)vector, scale.q);
 }
@@ -25,7 +24,7 @@ static inline void DivideVector(VECTOR *vector, float divisor)
 static inline void DivideMatrix(MATRIX4 *matrix, float divisor)
 {
     MATRIX4 quotient;
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = QuadFromFloat(1.0f / divisor);
     float factor = LaneX(scale.q);
     float *target = &quotient.mat[0][0];
@@ -102,7 +101,7 @@ CRef DivideScriptValues(int count, CRef *arguments)
             case TAGK_S32: { /* DivideMatrix written out: with the helper retail's stack slots do not match */
                 MATRIX4 *matrix = result.m_tag.m_pmatrix;
                 MATRIX4 quotient;
-                VU_SCALE scale;
+                VECTORQUAD scale;
                 scale.q = QuadFromFloat(1.0f / (float)divisor->m_tag.m_n);
                 float factor = LaneX(scale.q);
                 float *target = &quotient.mat[0][0];

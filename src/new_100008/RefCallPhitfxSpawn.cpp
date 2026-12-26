@@ -3,12 +3,11 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct AOT { char b[8]; };
 extern "C" BASIC *PhitfxSpawn(BASIC *, QW, int);
-extern const AOT RO_002A3F68;
+extern const ARGTYPES<2> RO_002A3F68;
 CRef RefCallPhitfxSpawn(BASIC *object, int count, CRef *args)
 {
-    AOT aotyp = RO_002A3F68;
+    ARGTYPES<2> aotyp = RO_002A3F68;
     VECTOR vec;
     int arg;
     CRef ref = RefSetArgsFromSplice(2, args, &aotyp, &vec, &arg);

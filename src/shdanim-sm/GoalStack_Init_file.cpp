@@ -10,6 +10,7 @@
 #include "sly2.h"
 #include "types.h"
 #include "goalstack.h"
+#include "alloc.h"
 
 extern "C" {
 void GoalStack_Init(s32 *arg0, s32 arg1) {
@@ -23,19 +24,17 @@ void func_001EEC68(s32 *arg0, s32 arg1) {
 }
 }
 
-struct AllocRequest_1EEC70 { int size; int alignment; };
-
 extern "C" int CbGoalMax_1EEC70();
 
-extern "C" void *PvAllocSwImpl__Fi_1EEC70(AllocRequest_1EEC70 *);
+extern "C" void *PvAllocSwImpl__Fi_1EEC70(ALLOCREQ *);
 
 extern "C" void GoalStack_AllocGoals(GOALSTACK *stack)
 {
     void **slot = (void **)&stack->apgoal[0];
     for (unsigned int index = 0; index < 8; index++) {
-        AllocRequest_1EEC70 request;
-        request.size = CbGoalMax_1EEC70();
-        request.alignment = 0x10;
+        ALLOCREQ request;
+        request.cb = CbGoalMax_1EEC70();
+        request.cbAlign = 0x10;
         *slot++ = PvAllocSwImpl__Fi_1EEC70(&request);
     }
 }

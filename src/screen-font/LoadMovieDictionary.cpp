@@ -1,8 +1,8 @@
 #include "asmlabel.h"
 #include "sly2.h"
+#include "bislayout.h"
 struct SLOTHEAP;
 struct BLOT { u8 unknown_0x0[0xC4]; SLOTHEAP *heap; };
-struct BufferedStream { unsigned short ReadU16() SLY2_ASM_LABEL("ReadBufferedU16"); };
 
 #define MOVIE_CHARACTER_BYTES 0x40
 #define SLOTHEAP_TAG_MOVIE 0x11

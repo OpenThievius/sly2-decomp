@@ -5,11 +5,8 @@
 #include "xp.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 
-union VU_SCALE {
-    QW q;
-    VECTOR v;
-};
 struct UL {
     u64 v;
 } __attribute__((packed));
@@ -28,7 +25,7 @@ void AdjustVehicleNewXp(SO *pvehicle, XP *pcontact, int side)
     if (side == 0) {
         normal = pcontact->normal;
     } else {
-        VU_SCALE scale;
+        VECTORQUAD scale;
         scale.q = VectorFromFloat(-1.0f);
         normal = VectorScaleX(pcontact->normal, scale.q);
     }

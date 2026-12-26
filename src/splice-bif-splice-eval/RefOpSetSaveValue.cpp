@@ -4,8 +4,8 @@
 #include "gamesave.h"
 #include "cref.h"
 #include "stackframe.h"
+#include "savevars.h"
 extern SW B_003DD490;
-struct SAVEPATH { char b[0x10]; };
 struct CFrame;
 extern "C" void ConvertListToSavePath(int, SAVEPATH *);
 extern "C" CRef RefSetSaveValue(void *, SAVEPATH *, CRef *, void *);

@@ -3,13 +3,12 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct B8 { char b[8]; };
 extern "C" void EnsureOptionClq(BASIC *, int, void *);
-extern const B8 RO_002A3A48;
+extern const ARGTYPES<2> RO_002A3A48;
 
 extern "C" CRef RefCallEnsureOptionClq(BASIC *object, int count, CRef *args)
 {
-    B8 aotyp = RO_002A3A48;
+    ARGTYPES<2> aotyp = RO_002A3A48;
     VECTOR vec;
     int oid;
     RefSetArgsFromSplice(2, args, &aotyp, &oid, &vec);

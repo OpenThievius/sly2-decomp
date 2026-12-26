@@ -2,12 +2,9 @@
 #include "goals.h"
 #include "so.h"
 #include "phys.h"
+#include "link.h"
 
 struct PATHZONE;
-struct LINK { /* the region link of a PHYS: only the zone is read here */
-    u8 unknown_0x0[0x10];
-    /* 0x10 */ struct PATHZONE *pzone;
-};
 
 extern "C" {
 int FIsBasicDerivedFrom(LO *plo, int index);
@@ -23,7 +20,7 @@ PATHZONE *GoalPartnerFollow_PpathzoneTarget(GOALPARTNERFOLLOW *pgoal)
             plink = pphys->plink;
         }
         if (plink != 0) {
-            return plink->pzone;
+            return plink->zone;
         }
         return 0;
     }

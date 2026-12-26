@@ -6,10 +6,10 @@
 #include "lo.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "matrix3q.h"
+#include "rgba.h"
 
 struct SW;
-/* a 3-row matrix held as quadwords: copied with lq/sq */
-struct MATRIX3Q { QW row[3]; };
 /* CRef as in include/cref.h, but its default constructor sets the tag to TAGK_Nil: retail's array loops store -1 */
 union TAG { int m_n; float m_g; void *m_pv; };
 struct CRef {
@@ -23,7 +23,6 @@ struct CRef {
 };
 struct CLQ3 { float g0, g1, g2; };
 struct LM2 { float gMin, gMax; };
-struct RGBA { u8 r, g, b, a; };
 struct ARYS16 { int c; void *pv; };
 
 typedef BASIC *(BASIC::*PMFGET)(int fCreate);
@@ -32,7 +31,6 @@ typedef void (BASIC::*PMFFLOAT)(float g);
 typedef void (BASIC::*PMFVECTOR)(QW vec);
 typedef void (BASIC::*PMFPV)(void *pv);
 typedef CRef (*PFNARGS)(BASIC *pbasic, int cref, CRef *aref);
-
 
 /* an option record, 0x28 bytes (LoadOptionsFromBrx indexes them from 0x2AC880) */
 struct EOPID {

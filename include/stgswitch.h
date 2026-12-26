@@ -41,7 +41,7 @@ struct STGSWITCH : LO {
     /* 0x15C */ s32 istage;     /* AddStgSwitchStage copies the stage count into it; SetStgSwitchStageHits tests -1; RunStgSwitch */
     /* 0x160 */ s32 cstage;     /* AddStgSwitchStage counts up to 0x20; RunStgSwitch */
     /* 0x164 */ STGNODE *anode; /* AddStgSwitchStage, RunStgSwitch */
-    u8 unknown_0x168[0x4];
+    /* 0x168 */ s32 grfFx;      /* RunStgSwitch sets it from the switch's kind; RunStgSwitchStage picks the stage's effects by its bits 2, 4 and 8 */
     /* 0x16C */ LO *ploHit;     /* SetStgSwitchHitter, RunStgSwitch */
     /* 0x170 */ s32 kind;       /* SetStgSwitchHitter, RunStgSwitch */
     /* 0x174 */ struct DLE dle; /* func_0014A4D0 */

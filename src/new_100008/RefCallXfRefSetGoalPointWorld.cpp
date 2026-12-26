@@ -3,12 +3,11 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct AOT { int w[3]; };
 extern "C" void func_001F8A78(BASIC *, int, int, QW);
-extern const AOT RO_002A3F90;
+extern const ARGTYPES<3> RO_002A3F90;
 CRef RefCallXfRefSetGoalPointWorld(BASIC *object, int count, CRef *args)
 {
-    AOT aotyp = RO_002A3F90;
+    ARGTYPES<3> aotyp = RO_002A3F90;
     int a, b;
     VECTOR vec;
     RefSetArgsFromSplice(3, args, &aotyp, &a, &b, &vec);

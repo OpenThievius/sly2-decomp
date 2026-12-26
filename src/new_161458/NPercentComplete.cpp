@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "alloc.h"
 #include "stackframe.h"
-struct TASK { u8 unknown_0x0[0x54]; int state; u8 unknown_0x58[0x48]; int dependents; };
+#include "job.h"
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 #include "sw.h"
@@ -22,7 +22,7 @@ extern "C" int NPercentComplete(void *pgame)
     int found = CploFindSwObjectsByClass(&B_003DD490, 5, 0x85, 0, B_003DD490.ctask, tasks);
     for (int i = 0; i < found; i++) {
         TASK *task = tasks[i];
-        if (task->dependents != 0) {
+        if (task->cdep != 0) {
             total++;
             if (task->state == 3)
                 closed++;

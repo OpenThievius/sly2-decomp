@@ -1,17 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "softfloat.h"
 extern "C" {
-typedef unsigned long long UDI;
-typedef unsigned int USI;
-typedef struct { int cls; USI sign; int exp; UDI frac; } fpd;
-typedef struct { int cls; USI sign; int exp; USI frac; } fpf;
-extern void func_0023D468(double*, fpd*);
-extern fpd* func_0023D508(fpd*, fpd*, fpd*);
-extern double func_0023D338(fpd*);
-extern int func_0023DC18(fpd*, fpd*);
-extern double func_0023DF70(int, USI, int, UDI);
-extern float func_0023DFF8(fpf*);
-extern void func_0023E108(float*, fpf*);
-extern float func_0023E260(int, USI, int, USI);
+extern void func_0023D468(double*, UNPACKEDDOUBLE*);
+extern UNPACKEDDOUBLE* func_0023D508(UNPACKEDDOUBLE*, UNPACKEDDOUBLE*, UNPACKEDDOUBLE*);
+extern double func_0023D338(UNPACKEDDOUBLE*);
+extern int func_0023DC18(UNPACKEDDOUBLE*, UNPACKEDDOUBLE*);
+extern double func_0023DF70(int, u32, int, u64);
+extern float func_0023DFF8(UNPACKEDFLOAT*);
+extern void func_0023E108(float*, UNPACKEDFLOAT*);
+extern float func_0023E260(int, u32, int, u32);
 
-double func_0023DF70(int cls, USI sign, int exp, UDI frac) { fpd in; in.cls = cls; in.sign = sign; in.exp = exp; in.frac = frac; return func_0023D338(&in); }
+double func_0023DF70(int cls, u32 sign, int exp, u64 frac) { UNPACKEDDOUBLE in; in.kind = cls; in.sign = sign; in.exponent = exp; in.fraction.ll = frac; return func_0023D338(&in); }
 }

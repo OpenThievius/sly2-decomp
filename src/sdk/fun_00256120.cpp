@@ -1,37 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "splicesizes.h"
-struct Links256120 {
-    unsigned prevIndex : 13;
-    unsigned prevPool : 2;
-    unsigned unused15 : 1;
-    unsigned nextIndex : 13;
-    unsigned nextPool : 2;
-    unsigned unused31 : 1;
-};
-struct PairNode256120 {
-    int pad0;
-    Links256120 links;
-    /* to the slot size of B_00452170 (splicesizes.h): retail's under __mips__, the host node's on a host, so `chunk[pool] + index` steps by
-       the heap's own slot */
-    char pad8[METHOD_SIZE - 8];
-};
+#include "gcnode.h"
+typedef GCNODE<METHOD_SIZE> METHODNODE;
 extern "C" {
-extern PairNode256120 *B_002DD2D0;
-extern PairNode256120 *B_002DD2D8;
-extern PairNode256120 *B_002DD2DC;
-extern PairNode256120 *B_00452160[];
+extern METHODNODE *B_002DD2D0;
+extern METHODNODE *B_002DD2D8;
+extern METHODNODE *B_002DD2DC;
+extern METHODNODE *B_00452160[];
 
-void func_00256120(PairNode256120 *node) {
-    PairNode256120 *prev;
-    PairNode256120 *next;
+void func_00256120(METHODNODE *node) {
+    METHODNODE *prev;
+    METHODNODE *next;
     unsigned prevIndex = node->links.prevIndex;
-    unsigned prevPool = node->links.prevPool;
+    unsigned prevPool = node->links.prevChunk;
     if (prevIndex == 0 && prevPool == 0)
         prev = 0;
     else
         prev = B_00452160[prevPool] + prevIndex;
     unsigned nextIndex = node->links.nextIndex;
-    unsigned nextPool = node->links.nextPool;
+    unsigned nextPool = node->links.nextChunk;
     if (nextIndex == 0 && nextPool == 0)
         next = 0;
     else
@@ -40,7 +27,7 @@ void func_00256120(PairNode256120 *node) {
         B_002DD2D8 = next;
     if (prev) {
         prev->links.nextIndex = node->links.nextIndex;
-        prev->links.nextPool = node->links.nextPool;
+        prev->links.nextChunk = node->links.nextChunk;
     } else if (node == B_002DD2D0) {
         B_002DD2D0 = next;
     } else if (node == B_002DD2DC) {
@@ -48,7 +35,7 @@ void func_00256120(PairNode256120 *node) {
     }
     if (next) {
         next->links.prevIndex = node->links.prevIndex;
-        next->links.prevPool = node->links.prevPool;
+        next->links.prevChunk = node->links.prevChunk;
     }
 }
 }

@@ -2,15 +2,13 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct B8 { char b[8]; };
 
-struct Raw16 { B8 x; B8 y; };
 extern "C" void func_001816E8(BASIC *, int, int, int, int);
-extern "C" const Raw16 RO_002A3BF8;
+extern "C" const ARGTYPES<4> RO_002A3BF8;
 
 CRef RefGrab_FAddRsmg(BASIC *object, int count, CRef *args)
 {
-    Raw16 types;
+    ARGTYPES<4> types;
     int a;
     int b;
     int c;

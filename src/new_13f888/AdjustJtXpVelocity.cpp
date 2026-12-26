@@ -4,7 +4,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "xp.h"
-union VU_SCALE { QW q; VECTOR v; };
+#include "vectorquad.h"
 extern SO *g_2e1e40;
 extern SO *g_2dd5bc;
 extern SO *g_2f7900;
@@ -14,7 +14,7 @@ void AdjustSoXpVelocity(JT *, s32, XPARG *, s32, s32);
 }
 void AdjustJtXpVelocity(JT *pjt, s32 a1, XPARG *pxp, s32 a3, s32 index)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     QW saved = *(QW *)&pxp->velocity;
     SO *psoOther = pxp->pxp->axpd[1 - index].psoRoot;
     if (psoOther == g_2e1e40 || psoOther == g_2dd5bc || psoOther == g_2f7900) {

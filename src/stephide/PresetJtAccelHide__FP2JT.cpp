@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-struct SMP { char pad[0x10]; };
+#include "smp.h"
 struct VT { char pad[0x108]; short delta; short index; QW (*fn)(void *); };
 struct OBJ { char pad[0xC]; VT *vptr; char pad2[0xE8 - 0x10]; char *pextra; };
 struct SOB { char pad[0x1BC]; int fActive; float sLimit; float gGain; };

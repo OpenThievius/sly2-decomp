@@ -5,8 +5,8 @@
 #include "cref.h"
 #include "po.h"
 #include "stackframe.h"
-union VU_VECTOR { QW q; VECTOR v; };
-struct LM { float gMin; float gMax; };
+#include "vectorquad.h"
+#include "lm.h"
 struct LSG { QW pos; char rest[0x50]; };
 struct SENSE {
     char pad0[0x18];
@@ -119,8 +119,8 @@ extern "C" SENSE *PsenseFindNotice(GUARD *pguard, PO *ptarget, void *pknowledge)
         void *parg;
         char frame[0x10];
         if (psense->fCheckLine != 0) {
-            VU_VECTOR posFrom;
-            VU_VECTOR posTo;
+            VECTORQUAD posFrom;
+            VECTORQUAD posTo;
             LSG lsg;
             int count, list;
             CStackFrame_Construct(frame);

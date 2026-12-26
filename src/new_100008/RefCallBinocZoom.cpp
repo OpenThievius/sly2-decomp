@@ -2,12 +2,11 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct Raw8 { char b[8]; };
-extern "C" const Raw8 RO_002A3E30;
+extern "C" const ARGTYPES<2> RO_002A3E30;
 extern "C" void AddSeqRecordBinocZoom(BASIC *, float, int);
 CRef RefCallBinocZoom(BASIC *object, int count, CRef *args)
 {
-    Raw8 types;
+    ARGTYPES<2> types;
     float a;
     int b;
     types = RO_002A3E30;

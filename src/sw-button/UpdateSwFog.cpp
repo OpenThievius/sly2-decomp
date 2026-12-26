@@ -1,8 +1,9 @@
 #include "types.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-struct VECTOR { float x, y, z, w; } __attribute__((aligned(16)));
-struct LM { float gMin; float gMax; };
+#include "lm.h"
+#include "sly2.h"
+#include "vectorquad.h"
 struct FOGSW {
     u8 unknown_0x0[0x3D5C];
     s32 frame;
@@ -14,7 +15,6 @@ struct FOGSW {
     float alpha;
     s32 limited;
 };
-union VU_SCALE { QW q; VECTOR v; };
 extern LM g_2bbb60;
 extern "C" {
 void ConvertHsvToRgb__FP6VECTORT0(VECTOR *, VECTOR *);
@@ -25,7 +25,7 @@ void UpdateSwFog(FOGSW *psw)
 {
     VECTOR hsv;
     VECTOR rgb;
-    VU_SCALE scale;
+    VECTORQUAD scale;
     hsv.x = psw->hsv.x;
     hsv.y = psw->hsv.y * 0.003921569f;
     hsv.z = psw->hsv.z * 0.003921569f;

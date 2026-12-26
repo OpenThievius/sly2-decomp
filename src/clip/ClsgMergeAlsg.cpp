@@ -2,17 +2,7 @@
 #include "sly2.h"
 #include "alloc.h"
 #include "stackframe.h"
-
-// A line segment of an edge clipped against geometry: both ends' positions, normals, parameters and indices.
-struct LSG {
-    QW apos[2];
-    QW anormal[2];
-    float as[2];
-    int unk48;
-    int aiface[2];
-    void *pedge;
-    u8 unknown_0x58[0x8];
-};
+#include "lsg.h"
 
 extern "C" {
 void *AllocateBackMemory(ALLOCREQ *);

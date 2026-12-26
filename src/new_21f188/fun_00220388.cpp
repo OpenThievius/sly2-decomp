@@ -5,19 +5,18 @@
 #include "vu0inline.h"
 #include "vectorops.h"
 #include "carrythrow.h"
+#include "vectorquad.h"
 /* what the camera policy hands over: the goal position and the vector from it to what it looks at */
 struct CAMGOAL { QW unknown_0x0; QW pos; QW reach; };
 extern float g_2c4108;
 extern float g_2c410c;
 extern MATRIX4 g_2ddfa0;
 extern QW g_2a2dd0;
-/* a quadword and the vector it holds */
-union VU_SCALE { QW q; VECTOR v; };
 
 /* *presult = `vector` made `sLength` long; `fallback` stands for its direction when it is shorter than 0.0001 */
 static inline void ScaleToLength(QW *presult, const float &sLength, QW vector, const QW &fallback)
 {
-    VU_SCALE stored;
+    VECTORQUAD stored;
     QW scale = stored.q = VectorFromMemory(sLength);
     QW length = SqrtX(SquaredLength(vector));
     QW substitute = fallback;

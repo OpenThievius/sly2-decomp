@@ -5,8 +5,7 @@
 #include "joy.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-
-struct SMP { f32 svFast; f32 svSlow; f32 dtFast; };
+#include "smp.h"
 
 extern "C" {
 extern CLOCK g_2dded0;

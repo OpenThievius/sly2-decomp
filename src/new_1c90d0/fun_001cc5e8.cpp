@@ -7,7 +7,7 @@
 #include "crv.h"
 #include "asega.h"
 #include "carrypart.h"
-union VU_VECTOR { QW q; VECTOR v; };
+#include "vectorquad.h"
 extern "C" LO *PloNew(int, LO *, int, int);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void MeasureCrv(CRV *);
@@ -77,7 +77,7 @@ static inline void BuildReachCurves(CARRYPART *pcarry)
                             float u = (float)isample / (float)(g_2c1ed0 - 1);
                             PredictAsegEffect(u * paseg->tLength, 0.0f, paseg, pcarry->pjt, pxfMeasure, pcarry->pjt->pxfRoot, &matBone, 0);
                             pcrv->au[isample] = u;
-                            ((VU_VECTOR *)pcrv->apos)[isample].q = TransformPoint(matAnchor.row[3], matBone.row[0], matBone.row[1], matBone.row[2], matBone.row[3]);
+                            ((VECTORQUAD *)pcrv->apos)[isample].q = TransformPoint(matAnchor.row[3], matBone.row[0], matBone.row[1], matBone.row[2], matBone.row[3]);
                         }
                     }
                     pcrv->Remove();

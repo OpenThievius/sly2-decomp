@@ -9,16 +9,10 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorops.h"
+#include "smp.h"
 
 /* fields of the attachment and of the player that the shared headers do not name yet */
 #define FIELD(type, object, offset) (*(type *)((char *)(object) + (offset)))
-
-/* a smoothing block: the fast and the slow speed and the time constant */
-struct SMP {
-    float svFast;
-    float svSlow;
-    float dtFast;
-};
 
 struct CHNOBJ {
     virtual void Slot1();

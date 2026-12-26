@@ -3,6 +3,7 @@
 #include "vu0inline.h"
 #include "cm.h"
 #include "tn.h"
+#include "lm.h"
 
 /* the camera step's words this function reads */
 struct TNFN {
@@ -13,7 +14,6 @@ struct TNFN {
     /* 0x70 */ float offsetScale[3]; /* how much of its offset in the tunnel's frame the nose keeps, per axis */
 };
 struct CLQ { float g0, g1, g2, g3; };
-struct LM { float a, b; };
 enum FTND { FTND_X, FTND_FORWARD };
 extern "C" void ComputeCameraZoneRailCoordinates(TN *, QW, void *, void *);
 void CalculateTnPos(TN *, VECTOR *, float, float, CLQ *, LM *, FTND, VECTOR *);

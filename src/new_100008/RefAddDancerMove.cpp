@@ -2,8 +2,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct B8 { char b[8]; };
-struct Raw20 { B8 x; B8 y; int z; };
+struct Raw20 { ARGTYPES<2> x; ARGTYPES<2> y; int z; };
 extern "C" void AddDancerMove(BASIC *, int, int, int, int, int);
 extern "C" const Raw20 RO_002A4058;
 

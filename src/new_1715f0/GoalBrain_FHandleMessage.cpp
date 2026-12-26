@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 struct HIT {
     int ploSource;        // 0x00
     int a4, a8;
@@ -53,7 +54,6 @@ extern void *B_003E14B0;
 extern char B_003DD490[];
 extern float g_2dded0;
 extern float D_002BE620;
-union VU_SCALE { QW q; VECTOR v; };
 int GoalBrain_FHandleMessage(char *pgoal, int nMsg, HIT *phit)
 {
     CMD cmd;
@@ -270,7 +270,7 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, HIT *phit)
                     if (FIsBasicDerivedFrom(phitWork->ploSource, 0x36)) {
                         int hitter = phitWork->ploSource;
                         if (*(int *)(hitter + 0x13D0) == 0xC) {
-                            VU_SCALE heading;
+                            VECTORQUAD heading;
                             heading.q = bevy_camera_follow_track_heading_weight(0, (void *)hitter, away);
                             heading.v.x *= 0.25f;
                             away = bevy_camera_follow_track_heading_weight(hitter, 0, heading.q);

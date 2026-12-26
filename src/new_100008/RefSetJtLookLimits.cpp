@@ -3,12 +3,11 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct AOT { int b[3]; };
-extern "C" const AOT RO_002A3EC0;
+extern "C" const ARGTYPES<3> RO_002A3EC0;
 extern "C" void SetJtLookLimits(BASIC *, VECTOR *, VECTOR *, VECTOR *);
 CRef RefSetJtLookLimits(BASIC *object, int count, CRef *args)
 {
-    AOT aotyp = RO_002A3EC0;
+    ARGTYPES<3> aotyp = RO_002A3EC0;
     VECTOR a, b, c;
     RefSetArgsFromSplice(3, args, &aotyp, &a, &b, &c);
     CRef refResult;

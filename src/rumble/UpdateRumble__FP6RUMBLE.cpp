@@ -1,5 +1,5 @@
+#include "rumble.h"
 struct RUMPAT { int crumins; };
-struct RUMBLE { int nPort; int nSlot; int rums; RUMPAT *prumpat; int irumins; float dtRumble; float dtRumins; };
 extern float g_2ddf10;
 extern "C" int scePadSetActDirect(int, int, unsigned char *);
 void SetRumbleRums(RUMBLE *, int);

@@ -7,6 +7,7 @@
 #include "crfodb.h"
 #include "jt.h"
 #include "stackframe.h"
+#include "savevars.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -84,8 +85,6 @@ extern "C" void Crfodb_OnGrab(CRFODB *guard, JT *jt)
     func_00184130(guard, jt);
 }
 
-struct SAVEPATH { int csym; short *asym; };
-
 extern "C" int IdCurrentLevel(void);
 
 extern "C" short SymidFindSymtab(void *, const char *);
@@ -104,7 +103,7 @@ static inline void *SymtabOfSave(char *save) { return save + 8; }
 
 extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *guard)
 {
-    short asym[3];
+    u16 asym[3];
     SAVEPATH path;
     int idLevel = IdCurrentLevel();
     if (idLevel == -1)
@@ -113,7 +112,7 @@ extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *guard)
     asym[1] = SymidFindSymtab(SymtabOfSave(B_003E0EA8), "aoidAssembly");
     asym[2] = guard->oid;
     path.csym = 3;
-    path.asym = asym;
+    path.asymid = asym;
     return PpathConcatStack(func_002109B8(idLevel), &path);
 }
 

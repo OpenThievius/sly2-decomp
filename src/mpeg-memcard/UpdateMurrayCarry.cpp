@@ -7,7 +7,7 @@
 #include "asega.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-union VU_SCALE { QW q; VECTOR v; };
+#include "vectorquad.h"
 
 extern "C" {
 void ClearVjoyPresses(JOY *, int);
@@ -26,7 +26,7 @@ QW func_00204E38(MURRAY *, ASEGA *, float);
 
 void UpdateMurrayCarry(MURRAY *pmurray)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     int stateStart;
     for (;;) {
         stateStart = pmurray->iapasegByIndex;

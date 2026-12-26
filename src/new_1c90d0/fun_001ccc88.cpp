@@ -14,19 +14,6 @@ struct OBJ_1CCC88 { char pad0[0xC]; VT_1CCC88 *vt; };
 struct ASEGA_1CCC88 { char pad0[0x14]; int paseg; char pad18[0x1C - 0x18]; float tLocal; char pad20[0x40 - 0x20]; float svtLocal; };
 struct XFH_1CCC88 { char pad0[0x90]; int idResult; char pad94[0xA0 - 0x94]; int pxf; char padA4[0xA8 - 0xA4]; float tDone; };
 struct EXPL_1CCC88 { char pad0[0x80]; QW dv; };
-struct SO_1CCC88 {
-    char pad0[0xC];
-    VT_1CCC88 *vt;
-    char pad10[0x58 - 0x10];
-    XFH_1CCC88 *pxfhPos;
-    XFH_1CCC88 *pxfhRot;
-    char pad60[0x60 - 0x60];
-    int n60;
-    char pad64[0x1B0 - 0x64];
-    MATRIX3 mat;
-    char pad1E0[0xE8 - 0xE8];
-};
-struct SO2_1CCC88 { char pad0[0xE8]; EXPL_1CCC88 *pexpl; };
 struct ALO_1CCC88 {
     char pad0[0x60];
     int n60;

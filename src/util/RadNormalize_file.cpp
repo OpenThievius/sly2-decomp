@@ -7,6 +7,8 @@
 #include "m2c_macros.h"
 #include "include_asm.h"
 #include "ps2inline.h"
+#include "smp.h"
+#include "lm.h"
 
 #define PI 3.1415927f
 #define TWO_PI 6.2831855f
@@ -102,8 +104,6 @@ extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP11
     }
     return position;
 }
-
-struct SMP { float cruiseSpeed, endSpeed, rampTime, unknown_0xC; };
 
 // SMP with a limit on how fast the speed itself may change, off at 0.
 struct SMPA { float cruiseSpeed, endSpeed, rampTime, maxAcceleration; };
@@ -363,17 +363,13 @@ void FitQuadraticCurve(CLQ *clq, f32 atZero, f32 atOne, f32 end, f32 atEnd) {
 }
 
 extern "C" {
-typedef struct LM {
-    f32 low;
-    f32 high;
-} LM;
 
 // Whether a value lies inside a range, its ends left out.
 s32 FCheckLm__FP2LMf(LM *range, f32 value) {
     s32 result;
 
     result = 0;
-    if ((range->low < value) && (value < range->high)) {
+    if ((range->gMin < value) && (value < range->gMax)) {
         result = 1;
     }
     return result;
@@ -382,14 +378,14 @@ s32 FCheckLm__FP2LMf(LM *range, f32 value) {
 
 INCLUDE_ASM(0X11D940);
 
-struct LM_11D948 { float low; float high; };
+struct LM_11D948 { float gMin; float gMax; };
 
 float GLimitLm(LM_11D948 *range, float value)
 {
-    if (value < range->low)
-        return range->low;
-    if (range->high < value)
-        return range->high;
+    if (value < range->gMin)
+        return range->gMin;
+    if (range->gMax < value)
+        return range->gMax;
     return value;
 }
 

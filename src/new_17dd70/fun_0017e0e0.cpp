@@ -6,9 +6,9 @@
 #include "sly2.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "link.h"
 
 struct PATHZONE;
-struct LINK { u8 unknown_0x0[0x10]; PATHZONE *ppathzone; };
 
 extern "C" {
 QW PosLoWorld(void *);
@@ -38,7 +38,7 @@ extern "C" void func_0017E0E0(GOALFLEE *pgoal)
         plink = pphys->plink;
     PATHZONE *ppathzone = 0;
     if (plink)
-        ppathzone = plink->ppathzone;
+        ppathzone = plink->zone;
     float rad = atan2f(LaneYInGeneralRegister(dpos), LaneX(dpos));
     QW posBest = func_001C1EC0(&pgoto->target, posSelf);
     float dBest = 0.0f;

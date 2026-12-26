@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sly2.h"
 #include "clock.h"
-struct SUBTITLE { int sid; };
+#include "subtitle.h"
 struct CMovieText { char *text; };
 extern "C" {
 extern char B_003DD040[];

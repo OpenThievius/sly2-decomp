@@ -4,6 +4,7 @@
 #include "sly2.h"
 #include "jt.h"
 #include "sw.h"
+#include "clock.h"
 
 /* the loot definition a loot object points at (0x158) */
 struct LOOTDEF {
@@ -63,11 +64,6 @@ static inline SO *PsoJtCarry(JT *pjt)
 {
     return *(SO **)pjt->unknown_0x11A4;
 }
-
-struct CLOCK {
-    f32 t;
-    f32 dt;
-};
 
 extern SW B_003DD490;
 extern char B_002DEB30;

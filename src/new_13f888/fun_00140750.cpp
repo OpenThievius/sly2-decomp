@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "jt.h"
-struct CLOCK_140750 { float t; float dt; };
+#include "clock.h"
 extern "C" {
-extern CLOCK_140750 g_2dded0;
+extern CLOCK g_2dded0;
 extern const float D_002BCC6C;
 extern const float D_002BCC70;
 extern const float D_002BCC74;

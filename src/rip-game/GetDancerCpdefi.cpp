@@ -1,14 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "dancer.h"
+#include "cm.h"
 
 // 135 degrees
 #define DANCER_HOME_TURN 2.3561945f
-
-// the camera's focus record (src/so/GetSoCpdefi__FP2SOfP6CPDEFI.cpp names radHome); only the angle is read here
-struct CPDEFI {
-    u8 unknown_0x0[0x30];
-    f32 radHome;
-};
 
 void GetSoCpdefi__FP2SOfP6CPDEFI(DANCER *, CPDEFI *);
 

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "acr.h"
 struct B12 { int w[3]; };
-struct KEYB { float pos[3]; float t; QW in; QW out; };
-struct ACRB { u8 unknown_0x0[8]; KEYB *akey; };
 extern "C" int IkeyFindAcrb(ACRB *, float);
 extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
 extern "C" void EvaluateAcrb(ACRB *pacrb, float t, float svt, QW *pvecPos, QW *pvecVel)

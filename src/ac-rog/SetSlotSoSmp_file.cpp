@@ -11,16 +11,16 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
-extern unsigned int D_002C0248[4]; /* src/data/ac-rog.cpp: the smoothing constant, read as a V3 */
+extern unsigned int D_002C0248[4]; /* src/data/ac-rog.cpp: the smoothing constant, read as an SMP */
 
 extern "C" void SetSlotSoSmp(SLOTSO *pso, float scale)
 {
-    pso->smp.v = *(V3 *)D_002C0248;
-    pso->smp.v.x *= scale;
-    pso->smp.v.y *= scale;
+    pso->smp = *(SMP *)D_002C0248;
+    pso->smp.svFast *= scale;
+    pso->smp.svSlow *= scale;
     float root = Sqrt(scale);
-    pso->smp.scale = scale;
-    pso->smp.v.z *= 1.0f / root;
+    pso->smpScale = scale;
+    pso->smp.dtFast *= 1.0f / root;
 }
 
 extern "C" ROWS3 LoadRotateMatrixRad(QW);

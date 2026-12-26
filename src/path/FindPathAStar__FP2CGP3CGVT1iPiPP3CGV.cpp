@@ -4,11 +4,9 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "stackframe.h"
+#include "cg.h"
 
 struct CGV;
-struct CG { int ccgv; };
-struct CGVEDGE { CGV *pcgvTo; float dist; };
-struct CGV { QW pos; int cedge; CGVEDGE *aedge; };
 struct ASTARNODE { CGV *pcgv; float sPriority; float sCost; ASTARNODE *pparent; int cStep; ASTARNODE *pnext; };
 
 extern "C" int IcgvFromPcgv__FP2CGP3CGV(CG *, CGV *);

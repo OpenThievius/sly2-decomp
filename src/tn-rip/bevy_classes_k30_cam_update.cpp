@@ -2,11 +2,11 @@
 #include "cplcy.h"
 #include "amb.h"
 #include "sly2.h"
+#include "smp.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-struct SMP { float a, b, c, d; };
 struct Rows { QW row[3]; };
 struct M4x { Rows rot; QW pos; }; /* MATRIX4 viewed as three rotation rows and a position */
 static inline float Ratio(float value, float low, float high) {

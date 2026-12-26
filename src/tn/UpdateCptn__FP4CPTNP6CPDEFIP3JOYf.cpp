@@ -2,6 +2,9 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "lm.h"
+#include "smp.h"
+#include "vectorquad.h"
 
 #define PI 3.1415927f
 #define HALF_PI 1.5707964f
@@ -33,11 +36,8 @@ enum FollowKind {
 #define NUDGE_CONE_WIDE 1.3089969f   // 75 degrees
 #define MANUAL_ACTIVITY_INTERVAL 5.0f
 
-union VU_VEC { QW q; VECTOR v; };
-struct SMP { float gMaxSpeed, gAccel, gDecel; };
 union VU_SMP { QW q; VECTOR v; SMP smp; };
 struct CLQ { float g0, g1, g2, pad; };
-struct LM { float gMin, gMax; };
 struct SMPA { float g0, g1, g2, g3; };
 struct CRV { char pad0[0xE0]; int fClosed; char pad1[4]; int ccv; };
 struct LO;
@@ -276,12 +276,12 @@ static inline float PushFraction(TN *ptn, float dtCut, float dtManual)
 void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
 {
     VECTOR posNose;
-    VU_VEC posTarget;
-    VU_VEC vecHeading;
-    VU_VEC dpos;
-    VU_VEC dposT;
-    VU_VEC posT;
-    VU_VEC vecT;
+    VECTORQUAD posTarget;
+    VECTORQUAD vecHeading;
+    VECTORQUAD dpos;
+    VECTORQUAD dposT;
+    VECTORQUAD posT;
+    VECTORQUAD vecT;
     SMP smp;
     VU_SMP vecFacing;
     VECTOR extra0, extra1, extra2, extra3, extra4, extra5;
@@ -464,9 +464,9 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         float gSpeed = fmin2(1.0f, LaneX(SqrtX(SquaredLengthXy(dpos.q))) * 0.0016666667f);
         float tiltAuto;
         if (0.1f < gSpeed) {
-            smp.gMaxSpeed = D_002C4260.gMaxSpeed * gSpeed;
-            smp.gAccel = D_002C4260.gAccel * gSpeed;
-            smp.gDecel = D_002C4260.gDecel;
+            smp.svFast = D_002C4260.svFast * gSpeed;
+            smp.svSlow = D_002C4260.svSlow * gSpeed;
+            smp.dtFast = D_002C4260.dtFast;
             tiltAuto = RadSmooth__FfffP3SMPPf(tilt, GLimitLm__FP2LMf(&pcptn->ptnfn->lmTilt, tilt), g_2dded0.dt, &smp, 0);
         } else {
             tiltAuto = tilt;
@@ -547,9 +547,9 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
                     gFollow = gBack;
                 }
             }
-            vecFacing.smp.gMaxSpeed = D_002C4208.gMaxSpeed * gFollow;
-            vecFacing.smp.gAccel = D_002C4208.gAccel * gFollow;
-            vecFacing.smp.gDecel = D_002C4208.gDecel;
+            vecFacing.smp.svFast = D_002C4208.svFast * gFollow;
+            vecFacing.smp.svSlow = D_002C4208.svSlow * gFollow;
+            vecFacing.smp.dtFast = D_002C4208.dtFast;
             float panFollow = RadSmooth__FfffP3SMPPf(pan, RadNormalize__Ff(pan + RadNormalize__Ff(panGoal - pan)), g_2dded0.dt, &vecFacing.smp, 0);
             float tiltFollow = RadSmooth__FfffP3SMPPf(tilt, RadNormalize__Ff(tilt + RadNormalize__Ff(tiltGoal - tilt)), g_2dded0.dt, &vecFacing.smp, 0);
             float dpanFollow = __builtin_fabsf(RadNormalize__Ff(panGoal - panFollow));

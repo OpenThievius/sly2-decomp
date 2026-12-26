@@ -7,11 +7,10 @@
 #include "sw.h"
 #include "xp.h"
 #include "vehicle.h"
+#include "vectorquad.h"
 
 struct SMP;
 extern SW B_003DD490;
-
-union VEHICLEQUAD { QW q; VECTOR v; };
 
 /* the drive words of VEHICLE between 0x540 and 0x554 (func_001D2150's view) */
 struct VEHICLEDRIVE {
@@ -48,10 +47,10 @@ static inline MATRIX3Q MultiplyRotations(const MATRIX3Q &left, const MATRIX3Q &r
 
 extern "C" void func_001D41F8(VEHICLE *vehicle)
 {
-    VEHICLEQUAD velocity;
+    VECTORQUAD velocity;
     velocity.q = bevy_camera_follow_track_heading_weight(0, vehicle, vehicle->GetVelocityVec());
     for (int iwheel = 0; iwheel < vehicle->cwheel; iwheel++) {
-        VEHICLEQUAD pos;
+        VECTORQUAD pos;
         VEHICLEWHEEL *wheel = (VEHICLEWHEEL *)&vehicle->awheel[iwheel];
         pos.q = ConvertXfPos(0, vehicle->pxfRoot, wheel->pxf->matWorld.row[3]);
         pos.v.x = wheel->posRest.x;

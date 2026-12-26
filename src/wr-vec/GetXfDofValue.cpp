@@ -2,14 +2,14 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "xf.h"
-union VU_SCALE { QW q; VECTOR v; };
+#include "vectorquad.h"
 extern "C" QW DecomposeRotateMatrixEuler(float *);
 // Lanes 0..2 of the vector: pextlw packs x and y, pcpyld adds z
 static inline QW Build(float x, float y, float z) {
     return VectorFromFloats3(x, y, z);
 }
 QW GetXfDofValue(XF *xf, float *mat, QW result) {
-    VU_SCALE frame;
+    VECTORQUAD frame;
     float y, x, z;
     QW built;
     switch (xf->dof) {

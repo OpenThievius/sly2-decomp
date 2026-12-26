@@ -3,7 +3,6 @@ struct TOGGLEREC { int oid; int oidParent; unsigned grfState; int nLevelRow; };
 #include "sw.h"
 struct S8 { char b[8]; };
 struct S16 { char b[16]; };
-struct S32 { char b[32]; };
 struct LO;
 struct LOVTBL { u8 unknown_0x0[0x40]; short d0; short i0; void (*f0)(void *); short d1; short i1; void (*f1)(void *); };
 struct LOBJ { u8 unknown_0x0[0xC]; LOVTBL *vtbl; };

@@ -7,9 +7,9 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "vectorquad.h"
 
 struct TARGET;
-union VECTORLANES { QW q; VECTOR v; };
 /* the part of a target object this function reads: the list link and the kinds it can be hit by */
 struct TOBJ : LO {
     u8 unknown_0x50[0x90];
@@ -41,9 +41,9 @@ extern float D_002BF4B8;
 extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int grf, QW *poffset, float radHeading, float dt, TARGET **pptarget, QW *pvecDir, float radMax)
 {
     MATRIX3Q heading;
-    VECTORLANES posLead, posConv, posAim, aimMinus, posTarget;
+    VECTORQUAD posLead, posConv, posAim, aimMinus, posTarget;
     MATRIX4 pred;
-    VECTORLANES outVec;
+    VECTORQUAD outVec;
     TOBJ *best = 0;
     float sBest = 300.0f;
     {
@@ -73,7 +73,7 @@ extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int gr
         if (PloFindSwObjectByClass(&B_003DD490, 3, 0x33, obj))
             m.closest[1] += D_002BF4B8;
         if (m.closest[1] < sBest) {
-            VECTORLANES dpos;
+            VECTORQUAD dpos;
             QW posTargetCopy = posTarget.q;
             dpos.q = VectorSub(posTargetCopy, PosLoWorld(jt));
             float rel = RadNormalize__Ff(atan2f(dpos.v.y, dpos.v.x) - radHeading);

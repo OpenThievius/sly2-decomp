@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-typedef union { float value; unsigned int word; } ieee_float_shape_type;
-#define GET_FLOAT_WORD(i, d) do { ieee_float_shape_type gf_u; gf_u.value = (d); (i) = gf_u.word; } while (0)
-#define SET_FLOAT_WORD(d, i) do { ieee_float_shape_type sf_u; sf_u.word = (i); (d) = sf_u.value; } while (0)
-
+#include "mathbits.h"
 static const float bp[2] = {1.0f, 1.5f};
 static const float dp_h[2] = {0.0f, 0.58496094f};
 static const float dp_l[2] = {0.0f, 1.5632209e-06f};

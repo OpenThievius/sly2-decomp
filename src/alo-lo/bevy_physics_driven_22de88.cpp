@@ -11,11 +11,8 @@
 #include "vu0class.h"
 #include "microprograms.h"
 #include "vectorops.h"
-
-/* a smoothing block: the fast speed, the slow speed and the time between them */
-struct SMP {
-    f32 svFast, svSlow, dtFast;
-};
+#include "vectorquad.h"
+#include "smp.h"
 
 struct XFMIRROR;
 
@@ -69,11 +66,9 @@ static inline int Near3(QW p, QW q)
            Near(LaneZInGeneralRegister(p), LaneZInGeneralRegister(q));
 }
 
-/* a scale on the stack, passed by address or read as one quadword (AccelSoTowardMatSmooth's) */
-union VU_SCALE { QW q; VECTOR v; };
 static inline QW Scale(float value)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = VectorFromFloat(value);
     return scale.q;
 }

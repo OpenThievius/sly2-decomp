@@ -11,9 +11,7 @@
 #include "matrix3q.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-
-/* a quadword and the vector it holds */
-union VU_SCALE { QW q; VECTOR v; };
+#include "vectorquad.h"
 
 extern "C" {
 void AddSoGravityAcceleration(SO *);
@@ -123,30 +121,30 @@ void AddVehicleGravityAcceleration(VEHICLE *vehicle)
 
     float gripTotal = vehicle->gripLateral * impulseTotal;
     float gripMass;
-    VU_SCALE velNext;
+    VECTORQUAD velNext;
     {
-        VU_SCALE frameTime; // retail stores it (0x10($sp)) and does not read it back
+        VECTORQUAD frameTime; // retail stores it (0x10($sp)) and does not read it back
         QW dt = FrameTimeQuad(&g_2dded0);
         QW vel = vehicle->pxfLinear->vel;
         gripMass = gripTotal / vehicle->pphys->field_0xD0;
         velNext.q = ScaleAddX(vel, vehicle->pxfLinear->accelQ, frameTime.q = dt);
     }
     float grip = GMin(g_2c2140, gripMass);
-    VU_SCALE velLocal;
+    VECTORQUAD velLocal;
     velLocal.q = ConvertXfVec(vehicle->pxfLinear->pxfParent, vehicle->pxfAngular, velNext.q);
-    VU_SCALE omegaLocal;
+    VECTORQUAD omegaLocal;
     omegaLocal.q = UnrotateVector(&vehicle->pxfAngular->mat, vehicle->pxfAngular->vel);
     float yawLimit = g_2c2144 * vehicle->pphys->field_0xD0 * vehicle->sWheelbase / ((MATRIX4 *)vehicle->pphys)->mat[2][2];
-    VU_SCALE accAngular;
+    VECTORQUAD accAngular;
     accAngular.v.x = accAngular.v.y = 0.0f;
     accAngular.v.z = GLimitAbs__Fff((vehicle->dradYawGoal - omegaLocal.v.z) / g_2dded0.dt, yawLimit * grip);
     grip -= __builtin_fabsf(g_2c2148 * accAngular.v.z / yawLimit);
-    VU_SCALE accAngularWorld;
+    VECTORQUAD accAngularWorld;
     accAngularWorld.q = RotateVector(&vehicle->pxfAngular->matWorld, accAngular.q);
     AddSoAngularAcceleration(vehicle, accAngularWorld.q);
 
     MATRIX3Q matYaw;
-    VU_SCALE velWanted;
+    VECTORQUAD velWanted;
     float dtHalf = g_2dded0.dt * 0.5f;
     matYaw = LoadRotateMatrixRad(g_2a2dc0, (omegaLocal.v.z + accAngular.v.z * dtHalf) * g_2dded0.dt);
     velWanted.v.x = vehicle->uSpeedGoal * vehicle->speedGoal;
@@ -163,7 +161,7 @@ void AddVehicleGravityAcceleration(VEHICLE *vehicle)
         accelMax = vehicle->accelBrake;
     }
 
-    VU_SCALE acc, accWorld, accLimited;
+    VECTORQUAD acc, accWorld, accLimited;
     acc.q = ScaleByReciprocalX(VectorSub(velWanted.q, velLocal.q), FrameTime(&g_2dded0).m_q);
     acc.v.z = 0.0f;
     acc.v.x = GClamp(acc.v.x, accelMin, accelMax);

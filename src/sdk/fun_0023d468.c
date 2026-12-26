@@ -1,25 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* source:sly1-decomp soft_float.c (src/lib, AGPL-3.0, same maintainers), a draft that scores 0 */
 #include "types.h"
-
-/* A double taken apart: its kind (0 signalling NaN, 1 quiet NaN, 2 zero, 3 finite, 4 infinity), sign, unbiased exponent and fraction. */
-typedef struct Unpacked {
-    u32 kind;
-    s32 sign;
-    s32 exponent;
-    s32 pad;
-    union {
-        u64 ll;
-        u32 l[2];
-    } fraction;
-} Unpacked;
+#include "softfloat.h"
 
 #define IS_NAN(p) ((p)->kind < 2)
 #define IS_ZERO(p) (((p)->kind ^ 2) == 0)
 #define IS_INF(p) (((p)->kind ^ 4) == 0)
 #define FLUSH_TINY 1
 
-void func_0023D468(u64* in, Unpacked* out)
+void func_0023D468(u64* in, UNPACKEDDOUBLE* out)
 {
     u64 bits = *in;
     u64 fraction = bits & 0x000FFFFFFFFFFFFFull;

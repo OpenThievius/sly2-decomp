@@ -33,8 +33,6 @@ void SetGuardPathTarget(STEP *, LO *, int);
 QW ConvertXfPos(int, void *, QW);
 QW ConvertXfVec(int, void *, QW);
 
-union VU_QUAD { QW q; VECTOR v; };
-
 void SetJumperState(JUMPER *pjmpr, int js)
 {
     if (js == pjmpr->state)

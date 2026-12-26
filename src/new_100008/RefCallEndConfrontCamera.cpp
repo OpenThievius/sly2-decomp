@@ -4,12 +4,11 @@
 #include "refsplice.h"
 struct BASIC;
 struct JSG;
-struct AOT { int v[5]; };
-extern "C" const AOT RO_002A3DF8;
+extern "C" const ARGTYPES<5> RO_002A3DF8;
 extern "C" void AddSeqRecordEndConfrontCamera(JSG *, QW, QW, float, int, int);
 CRef RefCallEndConfrontCamera(JSG *jsg, int count, CRef *args)
 {
-    AOT aotyp = RO_002A3DF8;
+    ARGTYPES<5> aotyp = RO_002A3DF8;
     VECTOR v0, v1;
     float g;
     int f0, f1;

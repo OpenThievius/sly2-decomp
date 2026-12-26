@@ -2,13 +2,12 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct AOT { int v[7]; };
 extern "C" void AddSeqRecordSoundEffect(BASIC *, int, int, int, int, float, float, float);
-extern const AOT RO_002A3DC0;
+extern const ARGTYPES<7> RO_002A3DC0;
 
 extern "C" CRef RefCallSoundEffect(BASIC *object, int count, CRef *args)
 {
-    AOT aotyp = RO_002A3DC0;
+    ARGTYPES<7> aotyp = RO_002A3DC0;
     int a;
     int b;
     int c;

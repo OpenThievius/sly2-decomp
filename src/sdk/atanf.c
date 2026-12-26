@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-typedef union { float value; unsigned int word; } ieee_float_shape_type;
-#define GET_FLOAT_WORD(i, d) do { ieee_float_shape_type gf_u; gf_u.value = (d); (i) = gf_u.word; } while (0)
+#include "mathbits.h"
 typedef union { float value; int bits; } FloatBits;
 /* the arctangent of 0.5, 1, 1.5 and infinity, as a high and a low part */
 static const float angleHigh[4] = {0.4636476f, 0.7853981f, 0.9827937f, 1.5707963f};

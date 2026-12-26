@@ -1,20 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "sema.h"
+#include "fileslot.h"
 extern "C" {
-struct SemaParam {
-    int count;
-    int maxCount;
-    int initCount;
-    int waitThreads;
-    int attributes;
-    const char *option;
-};
-struct FileSlot {
-    int descriptor;
-    int state;
-    int field_0x8;
-    int field_0xC;
-};
 struct WriteRequest {
     int semaphore;
     int *result;
@@ -26,18 +14,18 @@ struct WriteRequest {
     u8 head[0x10];
     int slotIndex;
 };
-int CreateSema(SemaParam *param);
+int CreateSema(SEMAPARAM *param);
 int DeleteSema(int semaphore);
 int WaitSema(int semaphore);
 int SignalSema(int semaphore);
 int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int sendSize, void *receiveBuffer, int receiveSize,
                   void *endFunction, void *endParameter, int noRetry);
 void func_0023B170(void *address, int size);
-FileSlot *func_002376D0(unsigned int index);
+FILESLOT *func_002376D0(unsigned int index);
 int func_00237B50(int request);
 void func_00237B80(void);
 extern WriteRequest B_0044A680;
-extern FileSlot B_0044BB80[32];
+extern FILESLOT B_0044BB80[32];
 extern int B_0044B2C0[];
 extern u8 B_0044BD80[];
 extern volatile int D_002C49F8[32]; // volatile-ok: pending semaphore table the SIF callback 0x237740 clears
@@ -45,10 +33,10 @@ extern int D_002C4A7C;
 extern int D_002C4A8C;
 
 int func_00238528(int fd, u8 *buffer, int size) {
-    SemaParam param;
+    SEMAPARAM param;
     int result;
     WriteRequest *request = &B_0044A680;
-    FileSlot *slot = func_002376D0(fd);
+    FILESLOT *slot = func_002376D0(fd);
     func_00237B50(3);
     if (D_002C4A7C == 0 || slot == 0 || slot->state == 0) {
         func_00237B80();

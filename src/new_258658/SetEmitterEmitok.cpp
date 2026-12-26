@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "emitter.h"
-struct SZ { int size; int align; };
-extern "C" void *AllocateZeroedFrontMemory(SZ *);
+#include "alloc.h"
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" EMITB *PemitbEnsureEmitter(EMITTER *, int);
 static inline sptr Alloc(int size)
 {
-    SZ request;
-    request.size = size;
-    request.align = 0x10;
+    ALLOCREQ request;
+    request.cb = size;
+    request.cbAlign = 0x10;
     return (sptr)AllocateZeroedFrontMemory(&request);
 }
 extern "C" void SetEmitterEmitok(EMITTER *emitter, int value)

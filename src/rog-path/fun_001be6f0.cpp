@@ -1,11 +1,11 @@
 #include "sly2.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 struct V3_1BE6F0 { char xy[8]; int z; };
 struct V4_1BE6F0 { V3_1BE6F0 v; float w; };
 struct Camobj { u8 unknown_0x0[0x118]; Camobj *parent; float fov; float nearPlane; float farPlane; };
 struct Window { int width; int height; u8 unknown_0x8[0x8]; int originX; int originY; u8 unknown_0x18[0x8]; Camobj *camobj; };
 struct M4 { QW row[4]; };
-union VU_SCALE { QW q; VECTOR v; };
 extern "C" {
 QW PosLoWorld(void *);
 QW *PmatLoWorld(void *);
@@ -31,7 +31,7 @@ void func_001BE6F0(Window *window, void *vifs)
         QW world[3];
         QW look[3];
         M4 matCam;
-        VU_SCALE negone;
+        VECTORQUAD negone;
         M4 *mat = &matCam;
         QW minusOne = VectorFromFloat(-1.0f);
         QW row0 = m[0];

@@ -13,8 +13,8 @@
 #include "vu0inline.h"
 #include "vectorops.h"
 #include "stackframe.h"
+#include "vectorquad.h"
 
-union VU_LANES { QW q; VECTOR v; };
 extern "C" {
 void *AllocateBackMemory(ALLOCREQ *);
 PO *PpoSwFocusBase(SW *);
@@ -103,7 +103,7 @@ static inline QW MoveAlongX(QW pos, QW v, QW fallback, QW scale)
 /* the same with the length as a float */
 static inline QW MoveAlong(QW pos, QW v, QW fallback, float length)
 {
-    VU_LANES scale;
+    VECTORQUAD scale;
     scale.q = VectorFromFloat(length);
     return MoveAlongX(pos, v, fallback, scale.q);
 }
@@ -119,8 +119,8 @@ static inline PATHZONE *PpathzoneOfSo(SO *pso)
    pathzone and the ground allow; what finds no spot in fifty tries is hidden again */
 extern "C" void CpdprizeAttractSwDprizes(SW *psw, int cid, QW pos, SO *psoSource, int cprize)
 {
-    VU_LANES posStart;
-    VU_LANES posZone;
+    VECTORQUAD posStart;
+    VECTORQUAD posZone;
     if (!func_001C6DE8(pos, 0.0f, 300.0f, -3.402823466e+38f, 0, 0, &posStart.q))
         return;
     PATHZONE *ppathzone = 0;
@@ -151,8 +151,8 @@ extern "C" void CpdprizeAttractSwDprizes(SW *psw, int cid, QW pos, SO *psoSource
 
     int cgeom;
     GEOM **apgeom;
-    VU_LANES posMin;
-    VU_LANES posMax;
+    VECTORQUAD posMin;
+    VECTORQUAD posMax;
     posMin.q = ScaleAddX(posZone.q, RO_002A2DE0, VectorHolderFromFloat(-D_FLT_002C0E84).m_q);
     posMax.q = ScaleAddX(posZone.q, RO_002A2DE0, VectorHolderFromFloat(D_FLT_002C0E84).m_q);
     bevy_camera_follow_push_out(&B_003DD490, posMin.q, posMax.q, FFilterDprizeObjects, 0, &cgeom, &apgeom);
@@ -167,7 +167,7 @@ extern "C" void CpdprizeAttractSwDprizes(SW *psw, int cid, QW pos, SO *psoSource
         QW flat = VectorSub(delta, VectorScaleX(g_2a2dc0, DotProduct(delta, g_2a2dc0)));
         QW posFar = MoveAlong(posNear, flat, g_2a2da0, reach);
         int fClear = !FClipEdgeToPathzone(ppathzone, posZone.q, posNear, 0) && !FClipEdgeToPathzone(ppathzone, posNear, posFar, 0);
-        VU_LANES posGround;
+        VECTORQUAD posGround;
         if (fClear && func_001C6DE8(posNear, -300.0f, 300.0f, 0.7f, cgeom, apgeom, &posGround.q)) {
             QW posLand = ScaleAddX(posGround.q, g_2a2dc0, VectorHolderFromFloat(apdprize[ipdprize]->field_0x1D8 - 1.0f).m_q);
             float dt = DtSolveJumpLaunch(VectorSub(posLand, posStart.q), D_002C0D60, D_FLT_002C0EB8, D_FLT_002C0EBC, D_FLT_002C0EC0, D_FLT_002C0EC0);

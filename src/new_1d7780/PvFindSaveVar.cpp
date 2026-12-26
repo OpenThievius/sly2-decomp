@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "savevars.h"
 
-struct SAVEVARREC { short symid; signed char savek; unsigned char cElement; unsigned short ib; unsigned short irecChild; unsigned short irecNext; };
 struct SAVEVARS;
 struct SAVEPATH;
-struct SAVEVARLOC { SAVEVARREC *prec; int iElement; };
 
 extern "C" {
 extern s32 D_002C2D90[];

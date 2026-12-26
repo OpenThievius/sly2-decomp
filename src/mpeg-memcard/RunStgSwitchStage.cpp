@@ -1,15 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "lo.h"
 #include "sw.h"
+#include "stgswitch.h"
 
 struct ENT { int kind; int arg; };
 struct NODE { int id; int fForward; int count; ENT *ents; };
-struct STGSWITCH : LO {
-    u8 unknown_0x50[0x108];
-    /* 0x158 */ int flag;
-    u8 unknown_0x15C[0xC];
-    /* 0x168 */ int grfFx;
-};
 
 /* An explosion's parameters, 0x40 bytes: the layout ExplodeExplParams fills (src/dzg-emitter/InitEmitb_file.cpp). */
 struct EXPLP {
@@ -52,7 +47,7 @@ void RunStgSwitchStage(STGSWITCH *psw, NODE *pnode)
     LO *ploLast = 0;
     for (int index = 0; index < pnode->count; index++) {
         ENT *ent = &pnode->ents[index];
-        if ((psw->flag > 0 || pnode->fForward <= 0) && ((0x3F >> ent->kind) & 1))
+        if ((psw->fPending > 0 || pnode->fForward <= 0) && ((0x3F >> ent->kind) & 1))
             continue;
         LO *plo = 0;
         if ((0xC3 >> ent->kind) & 1) {

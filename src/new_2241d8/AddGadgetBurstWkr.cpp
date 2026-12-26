@@ -9,7 +9,6 @@
 #include "vu0inline.h"
 
 struct LINEHIT { u8 unknown_0x0[0x4]; LO *plo; };
-union VU_SCALE { QW q; VECTOR v; };
 struct GRANGE { f32 gMin, gMax; };
 extern "C" {
 LINEHIT *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, SO **, LSG *);

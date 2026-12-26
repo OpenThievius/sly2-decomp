@@ -3,6 +3,7 @@
 #include "clock.h"
 #include "loot.h"
 #include "rows3.h"
+#include "lm.h"
 struct MATRIX44 { float mat[4][4]; } __attribute__((aligned(16)));
 // local view: the blend duration sits inside LOOT's unknown span, read here only
 struct LOOTBLENDVIEW { u8 unknown_0x0[0x180]; float dtBlend; };
@@ -12,7 +13,6 @@ struct LOOTRENDERFRAME {
     MATRIX44 matRender;
     MATRIX44 matBuilt;
 };
-struct LM { float lo; float hi; };
 extern "C" LM g_2bbb60;
 extern const float RO_002A4B30[4];
 extern "C" void func_001F3C70(LOOT *);
@@ -22,8 +22,8 @@ extern "C" QW PosLoWorld(LOOT *);
 extern "C" ROWS3 *PmatLoWorld(LOOT *);
 static inline float GLimitLm(LM *plm, float g)
 {
-    float lo = plm->lo;
-    float hi = plm->hi;
+    float lo = plm->gMin;
+    float hi = plm->gMax;
     if (g < lo)
         return lo;
     if (hi < g)

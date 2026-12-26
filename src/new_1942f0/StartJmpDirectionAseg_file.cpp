@@ -24,6 +24,7 @@
 #include "crv.h"
 #include "spire.h"
 #include "stackframe.h"
+#include "vectorquad.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -40,7 +41,6 @@ extern SW B_003DD490;
 #include "vectorops.h"
 #include "dl.h"
 #include "pzo_hide.h"
-union VU_SCALE { QW q; VECTOR v; };
 #define F(base, type, offset) (*(type *)((char *)(base) + (offset)))
 struct JMP_ASEGS {
     char pad0[8];
@@ -172,9 +172,9 @@ extern "C" void SetJmpBodyState(char *jmp, int jmpbs, void *param)
 
     switch (jmpbs) {
     case 17: {
-        VU_SCALE temp;
+        VECTORQUAD temp;
         QW normals[3];
-        VU_SCALE scale;
+        VECTORQUAD scale;
         flags = 9;
         F(jmp, JT *, 0)->Slot91();
         func_00204F78(F(jmp, char *, 0), F(F(jmp, char *, 0xC8), int, 4), 1);
@@ -443,7 +443,7 @@ extern "C" void LimitJmpAccelByContacts(JMP *pjmp, QW *paccel)
                 goto done;
             QW normal = pxp->normal;
             if (pjmp->pjt != pxp->axpd[0].psoRoot) {
-                VU_SCALE scale;
+                VECTORQUAD scale;
                 scale.q = VectorFromFloat(-1.0f);
                 normal = VectorScaleX(normal, scale.q);
             }
@@ -568,7 +568,7 @@ static inline float GClampLm(LM *plm, float g)
 /* a vector times a float, and a vector plus another times a float: the float goes through a quadword on the stack */
 static inline QW VectorScale(QW vec, float g)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = VectorFromFloat(g);
     return VectorScaleX(vec, scale.q);
 }
@@ -576,7 +576,7 @@ static inline QW VectorScale(QW vec, float g)
 // steer-ok: retail reads the added vector from memory at the use; by value the function scores 26
 static inline QW VectorScaleAdd(QW vec, const QW &vecAdd, float g)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = VectorFromFloat(g);
     return ScaleAddX(vec, vecAdd, scale.q);
 }
@@ -607,14 +607,14 @@ void bevy_player_p18_gadget_glide_force(JMP *pjmp)
     case 6: case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 21:
         break;
     case 20: {
-        VU_SCALE local;
+        VECTORQUAD local;
         QW velocity = pjmp->pjt->GetVelocityVec();
         local.q = bevy_camera_follow_track_heading_weight(0, pjmp->pjt, velocity);
         XF *pxf = pjmp->pjt->pxfAngular;
         QW omega = VectorScaleAdd(pxf->vel, pxf->accelQ, g_2dded0.dt);
         QW rotation;
         {
-            VU_SCALE scale;
+            VECTORQUAD scale;
             scale.q = VectorFromFloat(g_2dded0.dt * 0.5f);
             rotation = VectorScaleX(VectorAdd(pxf->vel, omega), scale.q);
         }
@@ -625,7 +625,7 @@ void bevy_player_p18_gadget_glide_force(JMP *pjmp)
         QW goal = TransformVector(local.q, matNext.row[0], matNext.row[1], matNext.row[2]);
         QW accel = ClampVectorLength(ScaleByReciprocalX(VectorSub(goal, velocity), VectorHolderFromMemory(g_2dded0.dt).m_q), D_002BF7D4); // retail: lw $s0,4($s0); qmtc2.ni $s0
         if (LaneZInGeneralRegister(accel) < 0.0f) {
-            VU_SCALE flat;
+            VECTORQUAD flat;
             flat.q = VectorFromFloats3(LaneX(accel), LaneYInGeneralRegister(accel), 0.0f);
             accel = flat.q;
         }
@@ -640,13 +640,13 @@ void bevy_player_p18_gadget_glide_force(JMP *pjmp)
         break;
     }
     default: {
-        VU_SCALE velocity;
+        VECTORQUAD velocity;
         velocity.q = pjmp->pjt->GetVelocityVec();
         velocity.v.z = 0.0f;
         float speed = NormalizeVector(&velocity.q, &g_2a2da0);
         MATRIX3Q matLook;
         matLook = LoadLookAtMatrix(velocity.q);
-        VU_SCALE local;
+        VECTORQUAD local;
         local.q = RowDots(matLook.row[0], matLook.row[1], matLook.row[2], pjmp->velWish);
         float gain = 1.0f / g_2dded0.dt;
         float gainForward, gainSide;
@@ -656,7 +656,7 @@ void bevy_player_p18_gadget_glide_force(JMP *pjmp)
             gainForward = local.v.x < speed ? D_002BF7F4 : D_002BF7F0;
             gainSide = D_002BF7F8;
         }
-        VU_SCALE force;
+        VECTORQUAD force;
         force.v.x = gainForward * (local.v.x - speed);
         force.v.y = gainSide * local.v.y;
         force.v.z = 0.0f;
@@ -665,7 +665,7 @@ void bevy_player_p18_gadget_glide_force(JMP *pjmp)
             scale = GClampLm(&g_2bbb60, Quadratic(&D_002BF800, g_2dded0.t - pjmp->tLaunch));
         else
             scale = pjmp->gain;
-        VU_SCALE accel;
+        VECTORQUAD accel;
         force.q = VectorScale(force.q, scale);
         accel.q = TransformVector(force.q, matLook.row[0], matLook.row[1], matLook.row[2]);
         LimitJmpAccelByContacts(pjmp, &accel.q);
@@ -827,10 +827,10 @@ extern "C" int GetJtPower(JT *);
 
 extern "C" void UpdateJmpBodyState(JMP *pjmp)
 {
-    VU_SCALE posWorld;
-    VU_SCALE vel;
-    VU_SCALE posEdge;
-    VU_SCALE scale;
+    VECTORQUAD posWorld;
+    VECTORQUAD vel;
+    VECTORQUAD posEdge;
+    VECTORQUAD scale;
     int iEdge;
     int fGrab = 0;
     int stateOld;
@@ -1124,8 +1124,6 @@ struct JMPSTEER {
     /* 0x1C4 */ f32 dzGlide;
 };
 
-union VU_QUAD { QW q; VECTOR v; };
-
 #ifdef __mips__
 extern "C" GLIDETARGET *B_003E13E4;
 #else
@@ -1244,7 +1242,7 @@ static inline bool FMovingXy(QW vec)
 /* a float in lane x of a quadword that has a stack home */
 static inline QW ScaleQuadFromFloat(float g)
 {
-    VU_QUAD scale;
+    VECTORQUAD scale;
     scale.q = VectorFromFloat(g);
     return scale.q;
 }
@@ -1279,9 +1277,9 @@ static inline float NormalizeVector_197F98(QW *pvec, const QW *pvecDefault)
 
 void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
 {
-    VU_QUAD posJt;
-    VU_QUAD velJt;
-    VU_QUAD posTarget;
+    VECTORQUAD posJt;
+    VECTORQUAD velJt;
+    VECTORQUAD posTarget;
     float dt, score, uSegment, sSegment, uSegmentLand, sSegmentLand, radTargetYaw;
     JOY *pjoy = pjmp->pjt->pjoy;
     MEMBER *pmember;
@@ -1321,9 +1319,9 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
         LANDTARGET *plandBest = 0;
         float scoreBest = 1500.0f;
         float dtBest;
-        VU_QUAD posBest;
-        VU_QUAD velTarget;
-        VU_QUAD velBest;
+        VECTORQUAD posBest;
+        VECTORQUAD velTarget;
+        VECTORQUAD velBest;
         CListWalk walkGlide(&B_003E13E4);
         CListWalk walkLand(&B_003E1420);
         for (GLIDETARGET *pglide = B_003E13E4; pglide; pglide = pglide->pglideNext) {
@@ -1338,9 +1336,9 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
                                                                  &dt, &score, &posTarget.q, &velTarget.q);
             if (score > scoreBest)
                 continue;
-            VU_QUAD posStart;
-            VU_QUAD velRelative;
-            VU_QUAD posEnd;
+            VECTORQUAD posStart;
+            VECTORQUAD velRelative;
+            VECTORQUAD posEnd;
             posStart.q = VectorSub(posJt.q, pos);
             QW velCur = velJt.q;
             velRelative.q = VectorSub(velCur, pglide->GetVelocityVec());
@@ -1362,7 +1360,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
         }
 
         for (LANDTARGET *pland = (LANDTARGET *)B_003E1420; pland; pland = pland->plandNext) {
-            VU_QUAD pos;
+            VECTORQUAD pos;
             pos.q = PosLoWorld(pland);
             if (LaneX(SquaredLengthXy(VectorSub(posJt.q, pos.q))) > D_002BF840 * D_002BF840)
                 continue;
@@ -1370,10 +1368,10 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
                                                                  &dt, &score, &posTarget.q, &velTarget.q);
             if (score > scoreBest)
                 continue;
-            VU_QUAD velLand;
-            VU_QUAD posStart;
-            VU_QUAD velRelative;
-            VU_QUAD posEnd;
+            VECTORQUAD velLand;
+            VECTORQUAD posStart;
+            VECTORQUAD velRelative;
+            VECTORQUAD posEnd;
             velLand.q = VelocityXfAtPos((XF *)pland->Slot32(0), 0, pos.q);
             posStart.q = VectorSub(posJt.q, pos.q);
             velRelative.q = VectorSub(velJt.q, velLand.q);
@@ -1424,7 +1422,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
         QW posLocal = ConvertXfPos(0, pxfTarget, posTarget.q);
         pxf->posGoal = ConvertXfPos(0, pxf->pxfParent, TransformPoint(posLocal, matPredicted.row[0], matPredicted.row[1], matPredicted.row[2], matPredicted.row[3]));
         if (pjmp->state != 10) {
-            VU_QUAD velArrive;
+            VECTORQUAD velArrive;
             velArrive.q = TransformPoint(posLocal, matVelocity.row[0], matVelocity.row[1], matVelocity.row[2], matVelocity.row[3]);
             velArrive.v.z = velJt.v.z + dtArrive * pjmp->pjt->pphys->gravity[2];
             pxf->velGoal = ConvertXfVec(0, pxf->pxfParent, velArrive.q);
@@ -1464,8 +1462,8 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
 
     switch (pjmp->state) {
     case 6: case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 18: {
-        VU_QUAD velStart;
-        VU_QUAD velEnd;
+        VECTORQUAD velStart;
+        VECTORQUAD velEnd;
         XF *pxf = pjmp->pjt->pxfLinear;
         float dtArrive = pxf->tArrive - g_2dded0.t + g_2dded0.dt;
         EvaluateBezierPos__FfffP6VECTORN63(dtArrive, 0.0f, 1.0f, pxf->mat.row[3], pxf->vel, pxf->posGoal, pxf->velGoal, 0, 0, &velStart.q);
@@ -1531,7 +1529,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
         break;
     }
     case 14: case 15: {
-        VU_QUAD posLook;
+        VECTORQUAD posLook;
         if (pjmp->state == 15)
             EvaluateCrvFromU(pjmp->ploTarget, pjmp->uTarget, &posLook.q, 0);
         else
@@ -1591,14 +1589,14 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
             break;
         }
         gWish *= pjmp->gWish;
-        VU_QUAD velWish;
+        VECTORQUAD velWish;
         velWish.q = ComputePolarOffset(pjoy->radStick, pjoy->uStick * gWish, 0.0f);
         JT *pjtWish = pjmp->pjt;
         QW *prow = pjtWish->matHeading.row;
         pjtWish->velGoal = VectorScaleX(RowDots(prow[0], prow[1], prow[2], velWish.q), VectorHolderFromFloat(-1.0f).m_q);
         if ((pjmp->state != 0 || pjmp->stick == 3) && !pjmp->fTapped) {
-            VU_QUAD velocity;
-            VU_QUAD velSide;
+            VECTORQUAD velocity;
+            VECTORQUAD velSide;
             velocity.q = pjmp->pjt->GetVelocityVec();
             velocity.v.z = 0.0f;
             float speed = NormalizeVector_197F98(&velocity.q, &g_2a2da0);
@@ -1638,7 +1636,7 @@ extern "C" void func_001991A0(JMP *pjmp)
     if (pjmp->state != 0x11) return;
     l.posJt = PosLoWorld(pjmp->pjt);
     l.posLedge = ConvertXfPos(pjmp->pgeomEdge->pxf, 0, pjmp->posEdge);
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = VectorFromFloat(-1.0f);
     l.normalIn = VectorScaleX(pjmp->dirEdge, scale.q);
     BuildPerpendicularPair(l.normalIn, g_2a2dc0, g_2a2db0, &l.side0);
@@ -1697,8 +1695,6 @@ struct SUBGEOMVIEW { int pad0; char *verts; int pad8; char *faces; };
 /* a face: its normal, then the edges that have it as their first (f0) and as their second face (f1) */
 struct FACERECORD { float nx; float ny; float nz; float pad; EDGERECORD *pedgeFirst0; EDGERECORD *pedgeFirst1; s32 pad2[2]; };
 
-union VU_DIR { QW q; VECTOR v; };
-
 extern QW g_2a2da0;
 
 extern "C" int FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(JMP *pjmp, GEOM *pgeom, EDGERECORD *pedge, QW *pnormal)
@@ -1714,7 +1710,7 @@ extern "C" int FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(JMP *pjmp, GEOM *pgeo
     else
         return 0;
     QW fallback = g_2a2da0;
-    VU_DIR edge, side;
+    VECTORQUAD edge, side;
     QW *averts = (QW *)psub->verts;
     QW vertexEnd = averts[pedge->v1];
     QW vertexStart = averts[pedge->v0];
@@ -2137,11 +2133,6 @@ struct JMPMEASURE {
     JT *pjt; /* 0x0 */
 };
 
-union QWVECTOR {
-    QW q;
-    VECTOR v;
-};
-
 /* the least and the greatest of two: min.s and max.s on the console */
 static inline float GLeast(float a, float b)
 {
@@ -2170,7 +2161,7 @@ extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, 
 extern "C" void MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(JMPMEASURE *pmeasure, QW vStart, ALO *palo, QW posTarget, QW vExtra,
                                                                        float *pdt, float *pscore, QW *pposEnd, QW *pvEnd)
 {
-    QWVECTOR posEnd, accelStart, accelEnd;
+    VECTORQUAD posEnd, accelStart, accelEnd;
     VectorHolder lead;
     float dt;
 
@@ -2259,8 +2250,8 @@ static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GC
 
 extern "C" QW GetJmpLaunchVelocity(JMP *pjmp, int state)
 {
-    VU_SCALE position;
-    VU_SCALE velocity;
+    VECTORQUAD position;
+    VECTORQUAD velocity;
     float roots[4];
     position.q = PosLoWorld(pjmp->pjt);
     velocity.q = pjmp->pjt->GetVelocityVec();
@@ -2369,8 +2360,6 @@ extern "C" QW g_2a2dd0;
 
 struct Vt_19AAB8 { u8 unknown_0x0[0x18]; short delta; short pad1; void (*fn)(void *, int, QW *, int); };
 
-struct Alo_19AAB8 { u8 unknown_0x0[0xE0]; };
-
 struct Alo2_19AAB8 { u8 unknown_0x0[0x100]; Vt_19AAB8 *vt; };
 
 struct Jt_19AAB8 { int first; };
@@ -2390,8 +2379,6 @@ extern "C" float GMeasureJumpHpnt(Goal_19AAB8 *goal) {
 }
 
 struct Vt_19AB38 { u8 unknown_0x0[0x18]; short delta; short pad1; void (*fn)(void *, int, QW *, int); };
-
-struct Alo_19AB38 { u8 unknown_0x0[0x190]; };
 
 struct Alo2_19AB38 { u8 unknown_0x0[0x1B0]; Vt_19AB38 *vt; };
 

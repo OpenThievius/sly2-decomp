@@ -17,6 +17,7 @@
 #include "xf.h"
 #include "dl.h"
 #include "stackframe.h"
+#include "vectorquad.h"
 
 extern "C" void FreeSlotheapPv(SLOTHEAP *, void *);
 
@@ -441,8 +442,6 @@ struct EMBEDLSG;
 
 struct EMBEDFACE;
 
-union VU_SCALE { QW q; VECTOR v; };
-
 extern QW g_2a2dc0;
 
 extern "C" int ClsgClipSoBspEdges(SW *, GEOM *, GEOM *, int, SURFHIT *, int, LSG *);
@@ -493,9 +492,9 @@ extern "C" void MarkSoContactsBspBsp(SW *psw, GEOM *pgeomA, GEOM *pgeomB, int ch
     LSG *aplsgFree[2];
     LSG *aplsgPath[0x20];
     float au[4];
-    VU_SCALE normal;
-    VU_SCALE posA;
-    VU_SCALE posB;
+    VECTORQUAD normal;
+    VECTORQUAD posA;
+    VECTORQUAD posB;
     XP *pxpFirst = *ppxp;
     aclsg[0] = ClsgClipSoAllEdges(psw, (SOGEOM *)pgeomB, (SOGEOM *)pgeomA, pbsp, 0x80, aalsg[0]);
     aclsg[1] = ClsgClipSoBspEdges(psw, pgeomA, pgeomB, chit, ahit, 0x80, aalsg[1]);
@@ -679,8 +678,6 @@ struct VERTEXHIT {
     /* 0x20 */ QW plane;
 };
 
-union VU_LANES { QW q; VECTOR v; };
-
 extern "C" BSP *PcgtPointInCbsp(BSP *, BSP *, QW);
 
 extern "C" void bevy_physics_sphere_1a9108(BSP *, BSP *, float, GEOMSHAPE *, QW, SBI *);
@@ -768,8 +765,8 @@ int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCenter, float r
         if (ppln->grf & 0x40)
             continue;
         ppln->grf |= 0x40;
-        VU_LANES posOut;
-        VU_LANES posIn;
+        VECTORQUAD posOut;
+        VECTORQUAD posIn;
         LSG alsg[16];
         VectorHolder scaleOut = VectorHolderFromFloat(radius);
         posOut.q = ScaleAddXScaleFirst(posCenter, pbsp->ppln->plane, scaleOut.m_q);
@@ -816,11 +813,11 @@ int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCenter, float r
             if (pplnOther->grf & 0x80)
                 continue;
             int ipos;
-            VU_LANES dposEdge;
-            VU_LANES dpos;
-            VU_LANES normal;
-            VU_LANES posEdge;
-            VU_LANES plane;
+            VECTORQUAD dposEdge;
+            VECTORQUAD dpos;
+            VECTORQUAD normal;
+            VECTORQUAD posEdge;
+            VECTORQUAD plane;
             const QW *ppos = &apos[pedge->aipos[0]];
             const QW *pposEnd = &apos[pedge->aipos[1]];
             dposEdge.q = VectorSub(*pposEnd, *ppos);

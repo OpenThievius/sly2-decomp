@@ -2,11 +2,7 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "sly2.h"
-/* the curve this goal follows: only its closed flag is read here */
-struct CRV {
-    u8 unknown_0x0[0xE4];
-    /* 0xE4 */ s32 closed;
-};
+#include "crv.h"
 extern "C" char B_003DD020;
 extern "C" QW PosLoWorld(LO *plo);
 extern "C" void FindCrvClosestPointFromS(CRV *, QW, void *, int, int, int, float *, float);

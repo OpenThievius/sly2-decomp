@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "crv.h"
 #include "ps2inline.h"
-struct LM { float gMin; float gMax; };
+#include "lm.h"
 struct CM;
 struct ENTRY_14AA30 { int n0; int n4; int fActive; };
 struct PATH_14AA30 { u8 unknown_0x0[0x50]; int n50; int c; ENTRY_14AA30 *a; CRV *pcrv; };

@@ -1,13 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "rhythm.h"
 #include "grfentry.h"
-
-/* a smoothing block: the fastest and slowest change, and the time to close in */
-struct SMP {
-    f32 svFast;
-    f32 svSlow;
-    f32 dtFast;
-};
+#include "smp.h"
 
 extern RHYTHM *B_002DE570;
 extern "C" void InitLo(LO *);

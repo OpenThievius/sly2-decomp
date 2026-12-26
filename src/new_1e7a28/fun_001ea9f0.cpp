@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
 #include "dmachans.h"
+#include "sly2.h"
 extern SW B_003DD490;
 #ifdef __mips__
 struct GIFS { u8 unknown_0x0[0x30]; };
@@ -8,7 +9,6 @@ struct GIFS { u8 unknown_0x0[0x30]; };
 /* a host's GIFS is 0x40 bytes (8-byte pointers and vptr): the constructor writes all of it */
 struct GIFS { u8 unknown_0x0[0x40] __attribute__((aligned(8))); };
 #endif
-struct VECTOR { float x, y, z, w; } __attribute__((aligned(16)));
 struct CLR {
     int rgba;
     CLR() {}

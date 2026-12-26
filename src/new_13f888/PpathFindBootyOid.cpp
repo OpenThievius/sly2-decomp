@@ -4,28 +4,7 @@
 #include "sw.h"
 #include "cref.h"
 #include "alloc.h"
-
-struct SAVEVARREC
-{
-    short symid;
-    signed char savek;
-    unsigned char cElement;
-    unsigned short ib;
-    unsigned short irecChild;
-    unsigned short irecNext;
-};
-
-struct SAVEPATH
-{
-    int csym;
-    short *asymid;
-};
-
-struct SAVEVARLOC
-{
-    SAVEVARREC *prec;
-    int iElement;
-};
+#include "savevars.h"
 
 void CopyAb(void *destination, void *source, unsigned int count);
 
@@ -61,7 +40,7 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *request)
 
 extern "C" SAVEPATH *PpathFindBootyOid(int oid)
 {
-    short asym[7];
+    u16 asym[7];
     SAVEPATH path;
     SAVEVARLOC locEpisode;
     SAVEVARLOC locLevel;
@@ -97,7 +76,7 @@ extern "C" SAVEPATH *PpathFindBootyOid(int oid)
                     SAVEPATH *ppath = (SAVEPATH *)AllocateBackMemory(Aligned(&req));
                     CopyAb(ppath, &path, 8);
                     reqSym.cb = path.csym * 2;
-                    ppath->asymid = (short *)AllocateBackMemory(Aligned(&reqSym));
+                    ppath->asymid = (u16 *)AllocateBackMemory(Aligned(&reqSym));
                     CopyAb(ppath->asymid, path.asymid, path.csym * 2);
                     return ppath;
                 }

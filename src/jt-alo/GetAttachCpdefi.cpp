@@ -6,7 +6,8 @@
 #include "cm.h"
 #include "matrix3q.h"
 #include "pzo_hide.h"
-#include "slotso.h"
+#include "smp.h"
+#include "vectorquad.h"
 struct SMOOTHED { char pad[0x10]; float g; };
 struct CAMHOLD { char pad[0x114]; SMOOTHED *psm; };
 struct ATTACH {
@@ -25,7 +26,6 @@ struct ATTACH {
     char pad54[0x68 - 0x54];
     CAMHOLD *pcam;
 };
-union VU_SCALE { QW q; VECTOR v; };
 extern SMP D_002BF348;
 extern "C" float RadYawSo(JT *);
 extern "C" int FIsBasicDerivedFrom(void *, int);
@@ -82,13 +82,13 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
             } else {
                 if (pattach->dir == 1) {
                     QW posBase = PosLoWorld(pattach->pso);
-                    VU_SCALE scale;
+                    VECTORQUAD scale;
                     QW qscale = scale.q = VectorFromFloat((pattach->speed * 125.0f) * pattach->speed);
                     MATRIX3Q *pmat = PmatLoWorld(pattach->pso);
                     *(QW *)&pattach->posTarget = VectorAdd(posBase, VectorScaleX(pmat->row[1], qscale));
                 } else {
                     QW posBase = PosLoWorld(pattach->pso);
-                    VU_SCALE scale;
+                    VECTORQUAD scale;
                     QW qscale = scale.q = VectorFromFloat((pattach->speed * 125.0f) * pattach->speed);
                     MATRIX3Q *pmat = PmatLoWorld(pattach->pso);
                     *(QW *)&pattach->posTarget = VectorSub(posBase, VectorScaleX(pmat->row[1], qscale));

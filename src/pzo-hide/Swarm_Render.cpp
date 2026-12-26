@@ -3,8 +3,7 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 #include "pzo_hide.h"
-
-union VU_SCALE { QW q; VECTOR v; };
+#include "vectorquad.h"
 
 extern "C" {
 extern QW g_2a2dc0;
@@ -39,7 +38,7 @@ extern "C" void Swarm_Render(SWARM *pswarm)
             QW pos = prider->pos;
             mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(prider->tangent, g_2a2dc0);
             if (__builtin_fabsf(prider->offset) > 1.0f) {
-                VU_SCALE offset;
+                VECTORQUAD offset;
                 offset.q = VectorFromFloat(prider->offset);
                 pos = ScaleAddX(pos, CrossProduct(g_2a2dc0, prider->tangent), offset.q);
             }

@@ -2,12 +2,11 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-struct Raw8 { char b[8]; };
-extern "C" const Raw8 RO_002A3B98;
+extern "C" const ARGTYPES<2> RO_002A3B98;
 extern "C" void func_0020AF38(BASIC *, int, int);
 CRef func_00104408(BASIC *object, int count, CRef *args)
 {
-    Raw8 types;
+    ARGTYPES<2> types;
     int first;
     int second;
     types = RO_002A3B98;

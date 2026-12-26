@@ -1,4 +1,4 @@
-struct McClient_450880 { int pad0[9]; int server; int pad28[7]; };
+#include "mcclient.h"
 struct McReadCommand_450900 { int fd; int pad4; int pad8; int size; int pad10; int pad14; void *buffer; void *table; int pad20[4]; };
 extern "C" {
 int PollSema(int);
@@ -6,7 +6,7 @@ int SignalSema(int);
 void func_0023B170(void *, int);
 void func_00244110(void *);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
-extern McClient_450880 B_00450880;
+extern MCCLIENT B_00450880;
 extern McReadCommand_450900 B_00450900;
 extern char B_00450D80[];
 extern int B_00451E40[];

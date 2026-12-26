@@ -2,20 +2,9 @@
 #include "globset.h"
 #include "so.h"
 #include "alo.h"
+#include "glob.h"
+#include "alloc.h"
 struct BIS_167320;
-struct REQ_167320 { int size; int align; };
-struct GLOBREC { char c0; u8 unknown_0x1[2]; char type; float f4; u8 unknown_0x8[0x14 - 8]; };
-struct GLOBINFO {
-    int n0;
-    void *pxf;
-    u8 unknown_0x8[4];
-    unsigned type : 3;
-    unsigned c : 5;
-    unsigned pad8b : 2;
-    unsigned fHasF : 1;
-    unsigned fFlag : 1;
-    u8 unknown_0x10[0x28 - 0x10];
-};
 struct VEC_167320 { float x, y, z; };
 struct INFO_167320 { float f0; int pad4; int n8; };
 extern "C" {
@@ -30,7 +19,7 @@ float ReadBufferedFloat(BIS_167320 *);
 void ReadBufferedVector3(BIS_167320 *, VEC_167320 *);
 void ReadBufferedStreamBytes(BIS_167320 *, int, void *);
 void SkipBufferedStreamBytes(BIS_167320 *, int);
-void *AllocateZeroedFrontMemory(REQ_167320 *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 SAA *func_001ED7A8(int, BIS_167320 *);
 int IsCurrentLevelListed(int, short *);
 void LoadGlobFromBrx(GLOBSET *, GLOBREC *, GLOBINFO *, INFO_167320 *, SUBGLOB *, int, BIS_167320 *);
@@ -42,9 +31,9 @@ void LoadGlobsetBndTreeFromBrx(GLOBSET *, BIS_167320 *);
 
 static inline void *PvAllocSwClear(int cb)
 {
-    REQ_167320 req;
-    req.size = cb;
-    req.align = 0x10;
+    ALLOCREQ req;
+    req.cb = cb;
+    req.cbAlign = 0x10;
     return AllocateZeroedFrontMemory(&req);
 }
 

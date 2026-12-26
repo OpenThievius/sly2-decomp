@@ -4,6 +4,7 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "smp.h"
 /* a plane: its unit normal in xyz, its distance along it in w (SetPlane writes the normal, then w) */
 union PLANE {
     QW normal;
@@ -14,12 +15,6 @@ struct PLANELIST {
     s32 cplane;
     u8 unknown_0x4[0xC];
     VECTOR aplane[1];
-};
-/* a smoothing block as this function reads it (GSmooth's SMP) */
-struct SMP {
-    f32 svFast;
-    f32 svSlow;
-    f32 dtFast;
 };
 /* an object with a triangle mesh: positions, and per face three position indices and the faces across its three edges (-1 for none) */
 struct FACESHAPE : LO {

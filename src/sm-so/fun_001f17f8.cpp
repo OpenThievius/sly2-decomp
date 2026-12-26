@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "stepguard.h"
+#include "clock.h"
 struct RIGOBJ { u8 unknown_0x0[0x16C]; void *psma; };
-struct CLOCK { float t; float dt; };
 extern "C" CLOCK g_2dded0;
 extern "C" int D_002C3738[];
 extern "C" void SetSmaGoalIfReachable(void *, int);

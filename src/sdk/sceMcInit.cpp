@@ -1,38 +1,38 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-struct SemaParam_243CB0 { int attr; int maxCount; int initCount; int field0C; int field10; const char *name; };
-struct McClient_450880 { int pad0[9]; int server; int pad28[7]; };
+#include "sema.h"
+#include "mcclient.h"
 struct McReadCommand_450900 { int fd; int pad4; int pad8; int size; int pad10; int pad14; void *buffer; void *table; int pad20[4]; };
 extern "C" {
-int CreateSema(SemaParam_243CB0 *);
+int CreateSema(SEMAPARAM *);
 int DeleteSema(int);
 int SignalSema(int);
 int WaitSema(int);
 void func_00236960(const char *, ...);
 int sceMcSync(int mode, int *command, int *result);
 void sceSifInitRpc(int);
-int sceSifBindRpc(McClient_450880 *client, unsigned int rpcNumber, unsigned int mode);
+int sceSifBindRpc(MCCLIENT *client, unsigned int rpcNumber, unsigned int mode);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
-extern McClient_450880 B_00450880;
+extern MCCLIENT B_00450880;
 extern McReadCommand_450900 B_00450900;
 extern int B_00451E40[];
 extern int D_002C8354;
 extern int D_002C8358;
 int sceMcInit(void) {
-    SemaParam_243CB0 param;
+    SEMAPARAM param;
     int retries = 0;
     int delay;
     int result;
     if (D_002C8354 < 0) {
         param.initCount = 1;
         param.maxCount = 1;
-        param.name = "sceMc_sema_regs";
+        param.option = "sceMc_sema_regs";
         D_002C8354 = CreateSema(&param);
         if (D_002C8354 == -1) {
             return -0x65;
         }
         param.maxCount = 1;
         param.initCount = 0;
-        param.name = "sceMc_sema_timer";
+        param.option = "sceMc_sema_timer";
         D_002C8358 = CreateSema(&param);
         if (D_002C8358 == -1) {
             DeleteSema(D_002C8354);

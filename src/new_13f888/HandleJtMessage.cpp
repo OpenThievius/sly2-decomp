@@ -2,8 +2,6 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
-union VU_SCALE { QW q; VECTOR v; };
-
 struct VT_140F90 {
     char pad0[0x40];
     short deltaEnter; short indexEnter; void (*enter)(char *);

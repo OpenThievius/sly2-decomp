@@ -6,14 +6,12 @@
 #include "vu.h"
 #include "vu0inline.h"
 #include "stackframe.h"
+#include "cg.h"
 
 /* the path graph (include/cg.h) as this function reads it: a vertex with its edges, and a triangle of three vertices */
 struct CGV;
-struct CGVEDGE { CGV *pcgvTo; f32 dist; };
-struct CGV { QW pos; s32 cedge; CGVEDGE *aedge; };
 struct CGT { CGV *apcgv[3]; };
 struct CGE;
-struct CG { s32 ccgv; CGV *acgv; s32 ccgf; void *acgf; s32 ccge; CGE *acge; };
 struct CBSP;
 
 extern "C" {

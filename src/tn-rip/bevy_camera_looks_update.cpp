@@ -9,6 +9,7 @@
 #include "xf.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 
 extern "C" {
 extern CLQ D_FLT_002BDA10;
@@ -47,15 +48,12 @@ static inline float GRandInLm(LM *plm)
     return GRandInRange(plm->gMin, plm->gMax);
 }
 
-/* a quadword and the vector it holds */
-union VU_SCALE { QW q; VECTOR v; };
-
 /* The close look: the right stick aims the look-at; with the stick at rest its target springs toward a random point while the focus is
    in attach mode 9, and stays at the origin otherwise. */
 extern "C" void bevy_camera_looks_update(CPCLOSE *pcpclose, CPDEFI *pcpdefi, JOY *pjoy)
 {
     UpdateCplcy(pcpclose, pcpdefi, pjoy);
-    VU_SCALE stored;
+    VECTORQUAD stored;
     QW pos;
     QW velocity;
     QW accel;

@@ -5,11 +5,11 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "stackframe.h"
+#include "vectorquad.h"
 
-union VU_VECTOR { QW q; VECTOR v; };
 struct LSG {
-    VU_VECTOR apos[2];
-    VU_VECTOR anormal[2];
+    VECTORQUAD apos[2];
+    VECTORQUAD anormal[2];
     float as[2];
     int unk48;
     int aiface[2];
@@ -49,8 +49,8 @@ static inline float GClamp(float g, float gMin, float gMax)
 extern "C" float ScoreSafePoint(SAFEPOINTLIST *plist, SAFEPOINT *ppoint, int cplo, STEP **aplo)
 {
     char frame[0x10];
-    VU_VECTOR start;
-    VU_VECTOR end;
+    VECTORQUAD start;
+    VECTORQUAD end;
     LSG lsg;
     int calo;
     ALO **apalo;

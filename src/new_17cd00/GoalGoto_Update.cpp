@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "stepguard.h"
-struct PZGRAPH { char pad[0x28]; int stamp; };
 #include "goal.h"
+#include "pathzone.h"
 struct GOAL_17D6C8 : GOAL {
     int state;
     char pad_34[0x4C];

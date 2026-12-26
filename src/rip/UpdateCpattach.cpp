@@ -3,7 +3,7 @@
 #include "clock.h"
 #include "cm.h"
 #include "cplcy.h"
-#include "slotso.h"
+#include "smp.h"
 #include "tank.h"
 #include "matrix3q.h"
 #include "ps2inline.h"

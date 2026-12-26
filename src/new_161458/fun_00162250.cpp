@@ -1,6 +1,6 @@
 #include "sly2.h"
-struct ANIMREC { int nState; int oid; int oidSel; int oidAnim; int fGated; int nLevelRow; };
 #include "sw.h"
+#include "job.h"
 struct SMA;
 extern "C" SW B_003DD490;
 extern "C" int IdCurrentLevel(void);

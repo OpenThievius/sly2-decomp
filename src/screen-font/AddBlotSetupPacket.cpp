@@ -1,6 +1,7 @@
 #include "types.h"
 #include "ee.h"
 #include "dmas.h"
+#include "blot.h"
 
 #define DMA_TAG_CNT 0x10000000
 #define DMA_TAG_RET 0x60000000
@@ -17,10 +18,6 @@ struct DRAWENTRY {
     float depth;
     int packet;
     int call;
-};
-struct BLOT {
-    u8 unknown_0x0[0xA4];
-    int order;
 };
 
 extern "C" {

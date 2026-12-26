@@ -11,6 +11,7 @@
 #include "pathzone.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 
 /* the driving words of a VEHICLE past the shared type's fields (vehicle.h): a local view */
 struct VEHICLEPILOT {
@@ -85,13 +86,10 @@ static inline float GMax(float a, float b) { return a >? b; }
 static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GCC 2.95 has no >? on clang */
 #endif
 
-/* a quadword and the vector it holds */
-union VU_SCALE { QW q; VECTOR v; };
-
 /* `vector` made `sLength` long; `fallback` stands for its direction when it is shorter than 0.0001 */
 static inline QW ScaleToLength(const float &sLength, QW vector, const QW &fallback)
 {
-    VU_SCALE stored;
+    VECTORQUAD stored;
     QW scale = stored.q = VectorFromMemory(sLength);
     QW length = SqrtX(SquaredLength(vector));
     QW substitute = fallback;

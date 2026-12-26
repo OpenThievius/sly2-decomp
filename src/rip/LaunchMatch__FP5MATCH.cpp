@@ -4,6 +4,7 @@
 #include "matrix3q.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 
 /* the object the effect moves to: the transform it is drawn with */
 struct MATCHTARGET { u8 unknown_0x0[0x60]; void *transform; };
@@ -24,7 +25,6 @@ struct MATCH {
     /* 0x100 */ float turnAngle; /* how far it turns about turnAxis over its life */
     /* 0x104 */ LO *source;      /* the object whose pose it takes */
 };
-union VU_SCALE { QW q; VECTOR v; };
 
 extern "C" {
 QW PosLoWorld(LO *);
@@ -40,7 +40,7 @@ void LaunchMatch__FP5MATCH(MATCH *effect)
 {
     QW targetFrame[4];
     MATRIX3Q turn;
-    VU_SCALE scale;
+    VECTORQUAD scale;
 
     effect->pos = PosLoWorld(effect->source);
     effect->rotation = *PmatLoWorld(effect->source);

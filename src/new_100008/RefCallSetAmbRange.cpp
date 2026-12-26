@@ -3,12 +3,11 @@
 #include "refsplice.h"
 struct BASIC;
 struct SCROLLER;
-struct Raw8 { char b[8]; };
-extern "C" const Raw8 RO_002A3A80;
+extern "C" const ARGTYPES<2> RO_002A3A80;
 extern "C" void SetAmbRange(BASIC *, float, float);
 CRef RefCallSetAmbRange(BASIC *object, int count, CRef *args)
 {
-    Raw8 types;
+    ARGTYPES<2> types;
     float first;
     float second;
     types = RO_002A3A80;

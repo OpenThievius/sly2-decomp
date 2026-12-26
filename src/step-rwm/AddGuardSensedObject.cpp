@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "stepguard.h"
+#include "clock.h"
 extern "C" void *memmove(void *, const void *, unsigned int);
-struct CLOCK_2085D0 { float t; float dt; };
-extern "C" CLOCK_2085D0 g_2dded0;
+extern "C" CLOCK g_2dded0;
 
 extern "C" SENSORENTRY *PentryFindSensorLo(SENSOR *list, LO *plo);
 
