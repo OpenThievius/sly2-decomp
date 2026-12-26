@@ -148,6 +148,13 @@ static inline void *PvAllocStack(int cb, int cbAlign = 0x10)
     return AllocateBackMemory(&req);
 }
 
+#ifdef VERSION_EU
+struct SAVE;
+extern "C" SAVE B_002E65E0;
+extern "C" void func_001AB630(SAVE *, int);
+extern "C" void StoreSwSaveValues(SW *);
+#endif
+
 extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
 {
     int iwl;
@@ -170,16 +177,29 @@ extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
         pwl->aoidClone = (s32 *)PvAllocSw(pwl->cclone * sizeof(s32));
         memset(pwl->aoidClone, -1, pwl->cclone * sizeof(s32));
     }
+#ifdef VERSION_EU
+    /* PAL reads the save variables first: the card's save brings the language the sound and the strings are loaded in */
+    LoadSaveVarsFromBis(&psw->savevars, pbis);
+    LoadLevelTableFromBrx(psw, pbis);
+    CreateSwSavePaths(psw);
+    func_001AB630(&B_002E65E0, psw->loadreq.grf);
+    LoadSndFromBrx(B_003DD040, pbis);
+#else
     LoadSndFromBrx(B_003DD040, pbis);
     LoadSaveVarsFromBis(&psw->savevars, pbis);
     LoadLevelTableFromBrx(psw, pbis);
+#endif
     LoadSwStringsFromBrx(psw, pbis);
     LoadSwBspFromBrx(psw, (struct Bis *)pbis);
     LoadOptionsFromBrx__FPvP14BufferedStream(B_003DD490, pbis);
     LoadOptionsFromBrx__FPvP14BufferedStream(B_002DDF40, pbis);
     pbis->AlignPosition(0x10);
     InitSwRootFrame(psw);
+#ifdef VERSION_EU
+    StoreSwSaveValues(psw);
+#else
     CreateSwSavePaths(psw);
+#endif
     UpdateSwFog(psw);
     if (psw->field_0x3E38)
         *(unsigned *)&psw->field_0x3E00 = 0x80000000;

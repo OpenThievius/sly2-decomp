@@ -9,11 +9,13 @@ or a constant: the two cannot be told apart without relocations) are dropped, so
 both versions. Each US function (data/matching/functions.tsv) is then looked up in the other `.text`: a function whose whole normalised
 sequence occurs there, in order after the previous pair, is `same` (and `identical` when its raw bytes are equal too: no address inside it
 moved); the functions between two paired anchors are paired by position when the two gaps hold the same number of words (`gap`, the
-code changed in place or its layout did) and `none` when they cannot be paired.
+code changed in place or its layout did), by word alignment when they do not (`aligned`: at least half of the function's words are
+found in order) and `none` when they cannot be paired. config/eu/pairs.tsv overrides any of these by hand (`manual`).
 
 Writes the map as `us_address, other_address, size, other_size, status` (addresses only, no game bytes) and prints the counts."""
 import argparse
 import csv
+import difflib
 import hashlib
 import os
 import struct
@@ -45,6 +47,29 @@ def normalise(word):
     return word
 
 
+def align_gap(us_words, other_words, functions):
+    """{US start word: other start word} of the `functions` (start, length in words) of one gap, from a word alignment of the two gaps. A
+    function is paired when at least half of its words align; its start is that of its first aligned word, moved back by that word's offset."""
+    mapping = {}
+    for block in difflib.SequenceMatcher(None, us_words, other_words, autojunk=False).get_matching_blocks():
+        mapping.update((block.a + offset, block.b + offset) for offset in range(block.size))
+    found, cursor = {}, 0
+    for start, length in sorted(functions):
+        aligned = [index for index in range(start, start + length) if index in mapping]
+        if len(aligned) * 2 < length:
+            continue
+        position = max(cursor, mapping[aligned[0]] - (aligned[0] - start))
+        found[start] = position
+        cursor = mapping[aligned[-1]] + 1
+    return found
+
+
+def read_manual(path):
+    """{US address: (other address, 'manual')} of config/eu/pairs.tsv: pairs the search gets wrong or cannot reach, each with its reason."""
+    with open(path, encoding='utf-8') as handle:
+        return {int(row['us_address'], 16): (int(row['other_address'], 16), 'manual') for row in csv.DictReader(handle, delimiter='\t')}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--us', default=os.path.join(LAB, 'work', 'elf', 'SCUS_973.16'))
@@ -54,7 +79,8 @@ def main():
     # The map is a function of the two executables, the function list (address, size, name) and this script: skip the work (2 s) when they are
     # the same as in the run that wrote it
     digest = hashlib.sha1()
-    for path in (arguments.us, arguments.other, os.path.abspath(__file__)):
+    manual_path = os.path.join(LAB, 'config', 'eu', 'pairs.tsv')
+    for path in (arguments.us, arguments.other, os.path.abspath(__file__), manual_path):
         with open(path, 'rb') as handle:
             digest.update(handle.read())
     for row in csv.DictReader(open(os.path.join(LAB, 'data', 'matching', 'functions.tsv'), encoding='utf-8'), delimiter='\t'):
@@ -75,6 +101,7 @@ def main():
         if us_base <= address < us_base + len(us_words) * 4 and size >= 4:
             functions.append((address, size, row['name']))
     functions.sort()
+    manual = read_manual(manual_path)
     pairs = {}
     cursor, drift = 0, (other_base - us_base) // 4
     for address, size, _ in functions:
@@ -111,6 +138,14 @@ def main():
         if us_end - us_start == other_end - other_start:  # same length: the same layout, the code changed in place
             for a, _ in inside:
                 status[a] = (other_start + (a - us_start), 'gap')
+        else:  # the code grew or shrank: align the two gaps word by word
+            found = align_gap(us_norm[(us_start - us_base) // 4:(us_end - us_base) // 4],
+                              other_norm[(other_start - other_base) // 4:(other_end - other_base) // 4],
+                              [((a - us_start) // 4, size // 4) for a, size in inside])
+            for a, _ in inside:
+                if (a - us_start) // 4 in found:
+                    status[a] = (other_start + found[(a - us_start) // 4] * 4, 'aligned')
+    status.update(manual)  # hand-verified pairs win over every heuristic
     os.makedirs(os.path.dirname(arguments.out), exist_ok=True)
     counts = defaultdict(int)
     bytes_by = defaultdict(int)
@@ -122,7 +157,7 @@ def main():
             bytes_by[kind] += size
             handle.write(f'{address:#X}\t{other:#X}\t{size}\t{kind}\n' if other is not None else f'{address:#X}\t\t{size}\tnone\n')
     total, total_bytes = len(functions), sum(size for _, size, _ in functions)
-    for kind in ('identical', 'same', 'gap', 'none'):
+    for kind in ('identical', 'same', 'gap', 'aligned', 'manual', 'none'):
         print(f'{kind:10} {counts[kind]:5} functions  {bytes_by[kind]:8} bytes  {100 * bytes_by[kind] / total_bytes:5.1f}%')
     print(f'{total} US functions, {total_bytes} bytes; the other .text is {len(other_words) * 4} bytes ({len(other_words) * 4 - len(us_words) * 4:+d})')
     os.makedirs(os.path.dirname(stamp_path), exist_ok=True)

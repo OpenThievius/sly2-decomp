@@ -1,4 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+/* US only: PAL writes the icon from the executable (WriteMemoryCardIcon) */
+#ifndef VERSION_EU
 #include "sly2.h"
 #include "stackframe.h"
 #include "alloc.h"
@@ -83,3 +85,4 @@ extern "C" int WriteMemoryCardKeyedFile(SAVE *save, const char *directory, const
     CStackFrame_Destructor(frame, 2);
     return error;
 }
+#endif

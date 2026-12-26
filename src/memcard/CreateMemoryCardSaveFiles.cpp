@@ -8,7 +8,13 @@ struct MEMCARDMENU;
 extern "C" {
 int sceMcGetEntSpace(int, int, const char *);
 int FinishMemoryCardCall(void *, int, int, int *);
+#ifdef VERSION_EU
+int GetMemoryCardIconSize();
+#define SAVE_ICON_SIZE GetMemoryCardIconSize()
+#else
 int FUN_0018c1e8(const MOVIE *);
+#define SAVE_ICON_SIZE FUN_0018c1e8(&RO_002A38E8)
+#endif
 int CreateSaveDirectory(SAVE *);
 int InitAndWriteSaveSlot(SAVE *, SLOT *);
 void BuildSlotFilePath(SAVE *, SLOT *, char *);
@@ -58,7 +64,7 @@ extern "C" int CreateMemoryCardSaveFiles(SAVE *save)
         if (freeEntries == 0)
             blocksNeeded = 2;
         blocksNeeded += SAVE_FILE_BLOCKS;
-        blocksNeeded += (FUN_0018c1e8(&RO_002A38E8) + CARD_BLOCK_SIZE - 1) / CARD_BLOCK_SIZE;
+        blocksNeeded += (SAVE_ICON_SIZE + CARD_BLOCK_SIZE - 1) / CARD_BLOCK_SIZE;
         blocksNeeded += SAVE_SLOTS_BLOCKS;
         if (save->cFree < blocksNeeded) {
             error = MEMORY_CARD_NO_SPACE;
@@ -86,8 +92,8 @@ extern "C" int CreateMemoryCardSaveFiles(SAVE *save)
                 DeleteMemcardFile(save, path);
                 slotsLeft--;
             } while (slotsLeft >= 0);
-            DeleteMemcardFile(save, "/BASCUS-97316YAOTWTD!/icon.sys");
-            DeleteMemcardFile(save, "/BASCUS-97316YAOTWTD!/memcard_icon.ico");
+            DeleteMemcardFile(save, "/" SAVE_DIRECTORY_NAME "/icon.sys");
+            DeleteMemcardFile(save, "/" SAVE_DIRECTORY_NAME "/memcard_icon.ico");
             DeleteMemcardFile(save, RO_002A6BC8);
             DeleteMemcardFile(save, RO_002A6BB0);
         }

@@ -43,6 +43,13 @@ extern "C" void CreateSwSavePaths(SW *psw)
         psw->apsavepathEpisodeDt[iepisode] = PsavepathNew(RO_002A8A58, RO_002A39E8[iepisode], RO_002A8968, 0);
         psw->apsavepathEpisodePercent[iepisode] = PsavepathNew(RO_002A8A58, RO_002A39E8[iepisode], RO_002A8A60, 0);
     }
+#ifdef VERSION_EU
+}
+
+/* PAL only as a function: LoadSwFromBrx writes the new level's values after it has loaded, not as it creates the paths. */
+extern "C" void StoreSwSaveValues(SW *psw)
+{
+#endif
     B_003D4A60.SetInt(psw->psavepathLang, B_002E1E54);
     B_003D4A60.SetInt(psw->psavepathWidCurrent, IdCurrentLevel());
     B_003D4A60.SetInt(psw->psavepathEpisodeCurrent, IEpisodeCurrent());

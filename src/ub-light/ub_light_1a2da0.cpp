@@ -4,7 +4,14 @@
 #include "splicesizes.h"
 #include "m2c_macros.h"
 
-struct LANGS { char b[0x38]; };
+/* the console's language code (sceScfGetLanguage) of each of the game's languages, -1 for none */
+#ifdef VERSION_EU
+#define LANGUAGE_COUNT 15
+#else
+#define LANGUAGE_COUNT 14
+#endif
+
+struct LANGS { int ascf[LANGUAGE_COUNT]; };
 
 extern "C" const LANGS RO_002A69E8;
 
@@ -19,8 +26,8 @@ void func_001A2DA0(int nScf)
     int clanguage;
     int *ailanguage;
     langs = RO_002A69E8;
-    int *pscf = (int *)&langs;
-    for (int ilanguage = 0; ilanguage < 14; ilanguage++) {
+    int *pscf = langs.ascf;
+    for (int ilanguage = 0; ilanguage < LANGUAGE_COUNT; ilanguage++) {
         if (nScf == *pscf) {
             func_001A2C48(&clanguage, &ailanguage);
             for (int iEntry = 0; iEntry < clanguage; iEntry++) {

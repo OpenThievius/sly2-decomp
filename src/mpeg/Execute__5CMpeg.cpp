@@ -81,7 +81,11 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
             if (B_002E65E0.pslotCur == 0)
                 UpdateSave__FP4SAVE(&B_002E65E0);
             int skippable = 0;
+#ifdef VERSION_EU
+            if (SameMovie(movie, &RO_002A39A8) != 0)
+#else
             if (SameMovie(movie, &RO_002A3968) != 0 || SameMovie(movie, &RO_002A39A8) != 0)
+#endif
                 skippable = B_002F68F8 != 0;
             if (D_002C0268 != 0)
                 skippable = 1;

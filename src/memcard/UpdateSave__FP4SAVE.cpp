@@ -61,7 +61,11 @@ void UpdateSave(SAVE *save)
         if (save->tNext <= g_2dded0.tReal)
             StartBackgroundJob(card, MCPMF_ARG(g_2a6ba0));
         else
+#ifdef VERSION_EU
+            func_001AB630(save, 0);
+#else
             func_001AB630(save, save->cardState);
+#endif
     } else {
         SetSaveState(save, save->cardState);
     }

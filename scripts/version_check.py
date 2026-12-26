@@ -65,11 +65,13 @@ def us_indices(us_words, other_words):
     return found
 
 
-def compared_size(object_path, symbol, size):
-    """The bytes to compare in the other version: the US size, or the compiled function's when the other version's code is longer."""
+def compared_size(object_path, symbol, size, resized=False):
+    """The bytes to compare in the other version: the US size, or the compiled function's when the other version's code is longer (or, for
+    a pair found by alignment, `resized`, whenever they differ: it may be shorter)."""
     for name in (symbol, None):
         try:
-            return max(size, 4 * len(compare.read_object_function(object_path, name)[1]))
+            compiled = 4 * len(compare.read_object_function(object_path, name)[1])
+            return compiled if resized else max(size, compiled)
         except SystemExit:
             continue
     return size
@@ -106,42 +108,59 @@ def sites(object_path, symbol, us_address, other_address, size, other_elf):
 
 
 def whole_rows(manifest_path=None):
-    """{address: (whole file, start of its range, symbol)} of the matched functions inside a whole file (src/MANIFEST.tsv `whole_file`):
-    the whole file is their source. The symbol, not the US offset, finds the function: PAL's branch may change the sizes before it."""
+    """{address: (whole file, start of its range)} of the matched functions inside a whole file (src/MANIFEST.tsv `whole_file`): the whole
+    file is their source."""
     starts = {file: start for start, _, file in whole_files()}
     path = manifest_path or os.path.join(LAB, 'src', 'MANIFEST.tsv')
     found = {}
     for row in tables.read_tsv(path):
         if row.get('whole_file') and row['whole_file'] in starts:
-            found[int(row['address'], 16)] = (row['whole_file'], starts[row['whole_file']], row['symbol'])
+            found[int(row['address'], 16)] = (row['whole_file'], starts[row['whole_file']])
     return found
 
 
+def compile_functions(source, path, address, include, flags):
+    """{offset: symbol} of `source` compiled for the function or whole file at `address`, or None when it does not compile."""
+    ok, _ = compile_unit.compile_object('c' if source.endswith('.c') else 'c++', source, path, assembler=compile_unit.assembler_for(address), include=include,
+                                        localize=False, vu0=compile_unit.vu0_for(address), movables=compile_unit.movables_for(address),
+                                        flags=[*compile_unit.flags_for(address), *flags])
+    return make_whole_files.function_symbols(path) if ok else None
+
+
 def compile_whole(file, start):
-    """(object path, {offset: symbol}) of a whole file compiled as `make elf` compiles it (INCLUDE_ASM from build/splat), or (None, {})."""
+    """(object path, {offset: symbol}, {US offset: symbol}) of a whole file compiled as `make elf` compiles it (INCLUDE_ASM from build/splat),
+    once for the other version and once for US, or (None, {}, {})."""
     os.makedirs(scorer.BUILD, exist_ok=True)
     path = os.path.join(scorer.BUILD, f'whole-{start:06X}-{os.getpid()}.o')
-    ok, _ = compile_unit.compile_object('c' if file.endswith('.c') else 'c++', os.path.join(LAB, 'src', file), path, assembler=compile_unit.assembler_for(start),
-                                        localize=False, vu0=compile_unit.vu0_for(start), movables=compile_unit.movables_for(start), flags=[*compile_unit.flags_for(start), *PAL_FLAGS])
-    return (path, make_whole_files.function_symbols(path)) if ok else (None, {})
+    source = os.path.join(LAB, 'src', file)
+    us_symbols = compile_functions(source, path, start, None, [])
+    symbols = compile_functions(source, path, start, None, PAL_FLAGS)
+    return (path, symbols, us_symbols) if symbols is not None and us_symbols is not None else (None, {}, {})
 
 
-def whole_symbol(symbols, name, offset):
-    """The object symbol of a function of a whole file: its manifest name, which survives PAL's branch changing the sizes before it; the
-    compiler's own names (static initialisers) differ from the manifest's, so those are found at their US offset."""
-    return name if name in symbols.values() else symbols.get(offset)
+def object_symbol(symbols, us_symbols, offset):
+    """The symbol, in the other version's object, of the function US has at `offset`: found by the name the US build gives it there, since
+    the other version's branch may change the sizes before it or add functions of its own."""
+    name = us_symbols.get(offset)
+    if name in symbols.values():
+        return name
+    for prefix in ('_GLOBAL_$I$', '_GLOBAL_$D$'):  # named after the file's first global, which the other version may change
+        if name and name.startswith(prefix):
+            found = [symbol for symbol in symbols.values() if symbol.startswith(prefix)]
+            return found[0] if len(found) == 1 else None
+    return None
 
 
-def check(row, other_address, other_elf, whole=None):
+def check(row, other_address, other_elf, whole=None, resized=False):
     """(score, sites) of the function's own source against the other executable; the score is None when it does not compile or compare.
-    `whole` is (object, symbols, start, symbol) for a function inside a whole file: see whole_symbol."""
+    `whole` is (object, symbols, US symbols, start) for a function inside a whole file: see object_symbol."""
     address = int(row['address'], 16)
     if whole is not None:
-        object_path, symbols, start, name = whole
-        symbol = whole_symbol(symbols, name, address - start)
+        object_path, symbols, us_symbols, start = whole
+        symbol = object_symbol(symbols, us_symbols, address - start)
         if object_path is None or symbol is None:
             return None, []
-        arguments = types.SimpleNamespace(object=object_path, address=other_address, elf=other_elf, symbol=symbol, size=compared_size(object_path, symbol, int(row['size'])), export=None, quiet=True, symbols=None)
+        arguments = types.SimpleNamespace(object=object_path, address=other_address, elf=other_elf, symbol=symbol, size=compared_size(object_path, symbol, int(row['size']), resized), export=None, quiet=True, symbols=None)
         try:
             output = compare.compare(arguments)
         except SystemExit:
@@ -158,7 +177,13 @@ def check(row, other_address, other_elf, whole=None):
         ok, _ = compile_unit.compile_object(language, source, path, assembler=compile_unit.assembler_for(address), include=scorer.INCLUDE, localize=False, vu0=compile_unit.vu0_for(address), movables=compile_unit.movables_for(address), flags=[*compile_unit.flags_for(address), *PAL_FLAGS])
         if not ok:
             return None, []
-        arguments = types.SimpleNamespace(object=path, address=other_address, elf=other_elf, symbol=row['name'], size=compared_size(path, row['name'], int(row['size'])), export=None, quiet=True, symbols=None)
+        symbols = make_whole_files.function_symbols(path)
+        symbol = row['name']
+        if len(symbols) > 1 and symbol not in symbols.values():  # PAL's branch added a function of its own to the file
+            us_symbols = compile_functions(source, stem + '-us.o', address, scorer.INCLUDE, [])
+            os.remove(stem + '-us.o')
+            symbol = object_symbol(symbols, us_symbols or {}, 0) or symbol
+        arguments = types.SimpleNamespace(object=path, address=other_address, elf=other_elf, symbol=symbol, size=compared_size(path, symbol, int(row['size']), resized), export=None, quiet=True, symbols=None)
         try:
             output = compare.compare(arguments)
         except SystemExit:
@@ -258,7 +283,7 @@ def main():
         if address in pairs:
             keys[address] = row_key(context, row, int(pairs[address]['other_address'], 16), arguments.other, inside.get(address))
     stale = [row for row in rows if int(row['address'], 16) in pairs and keys.get(int(row['address'], 16)) not in cache]
-    needed = sorted({inside[int(row['address'], 16)][:2] for row in stale if int(row['address'], 16) in inside})
+    needed = sorted({inside[int(row['address'], 16)] for row in stale if int(row['address'], 16) in inside})
     with concurrent.futures.ThreadPoolExecutor(arguments.jobs) as pool:
         wholes = dict(zip(needed, pool.map(lambda entry: compile_whole(*entry), needed)))
     print(f'version-check: {len(rows) - len(stale)} of {len(rows)} results cached, {len(stale)} to compile ({len(needed)} whole files)')
@@ -275,8 +300,8 @@ def main():
             score, found = cache[key]
             fresh[key] = (score, found)
         else:
-            whole = (*wholes[inside[address][:2]], inside[address][1], inside[address][2]) if pair and address in inside else None
-            score, found = check(row, int(pair['other_address'], 16), arguments.other, whole) if pair else (None, [])
+            whole = (*wholes[inside[address]], inside[address][1]) if pair and address in inside else None
+            score, found = check(row, int(pair['other_address'], 16), arguments.other, whole, pair['status'] in ('aligned', 'manual')) if pair else (None, [])
             if pair and key is not None:
                 fresh[key] = (score, found)
         progress.tick(f'{name}: {score}', name)
@@ -289,7 +314,7 @@ def main():
     os.makedirs(os.path.dirname(CACHE_PATH), exist_ok=True)
     with open(CACHE_PATH, 'wb') as handle:  # only the keys of this run: a result of a function that changed or went away is dropped
         pickle.dump(fresh, handle)
-    for object_path, _ in wholes.values():
+    for object_path, _, _ in wholes.values():
         if object_path and os.path.exists(object_path):
             os.remove(object_path)
     pair_of = {address: int(row['other_address'], 16) for address, row in pairs.items()}

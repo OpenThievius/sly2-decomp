@@ -7,14 +7,43 @@ extern "C" int CreateMemoryCardFile(SAVE *, const char *, const char *, int);
 extern "C" int WriteMemoryCardSaveHeader(SAVE *, const char *, const char *);
 extern "C" int WriteMemoryCardIcon(SAVE *, const char *);
 
+#ifdef VERSION_EU
+extern "C" int CreateMissingSaveSlot(SAVE *, SLOT *);
+
+/* Makes the save directory and what every save has in it: the file with the game's title, icon.sys, the icon and the slots' files that are
+   missing. */
+extern "C" int CreateSaveDirectory(SAVE *save)
+{
+    const char *directory = "/" SAVE_DIRECTORY_NAME;
+    int error = CreateMemoryCardDirectory(save, directory);
+    if (error != 0)
+        return error;
+    const char *title = "Sly 2";
+    error = CreateMemoryCardFile(save, "/" SAVE_DIRECTORY_NAME "/" SAVE_DIRECTORY_NAME, title, 5);
+    if (error != 0)
+        return error;
+    error = WriteMemoryCardSaveHeader(save, directory, title);
+    if (error != 0)
+        return error;
+    error = WriteMemoryCardIcon(save, directory);
+    if (error != 0)
+        return error;
+    for (int index = 0; index < 3; index++) {
+        error = CreateMissingSaveSlot(save, &save->aslot[index]);
+        if (error != 0)
+            return error;
+    }
+    return 0;
+}
+#else
 /* Makes the save directory and what every save has in it: the file with the game's title, icon.sys and the icon. */
 extern "C" int CreateSaveDirectory(SAVE *save)
 {
-    const char *directory = "/BASCUS-97316YAOTWTD!";
+    const char *directory = "/" SAVE_DIRECTORY_NAME;
     int error = CreateMemoryCardDirectory(save, directory);
     if (error == 0) {
         const char *title = "Sly 2";
-        error = CreateMemoryCardFile(save, "/BASCUS-97316YAOTWTD!/BASCUS-97316YAOTWTD!", title, 5);
+        error = CreateMemoryCardFile(save, "/" SAVE_DIRECTORY_NAME "/" SAVE_DIRECTORY_NAME, title, 5);
         if (error == 0) {
             error = WriteMemoryCardSaveHeader(save, directory, title);
             if (error == 0)
@@ -23,3 +52,4 @@ extern "C" int CreateSaveDirectory(SAVE *save)
     }
     return error;
 }
+#endif

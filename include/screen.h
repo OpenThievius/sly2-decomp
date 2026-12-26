@@ -17,12 +17,16 @@
 #define GS_FIELD_HEIGHT 256
 #define GS_FIELD_TOP 1920.0f
 #define GS_LINES_PER_UNIT 0.5462963f /* 256 lines / 468.6 units */
+#define GS_DISPLAY_DX 656.0f
+#define GS_DISPLAY_DY 72.0f
 #else
 #define SCREEN_HEIGHT 492.800018f
 #define SCREEN_CENTER_Y 246.400009f
 #define GS_FIELD_HEIGHT 224
 #define GS_FIELD_TOP 1936.0f
 #define GS_LINES_PER_UNIT 0.45454547f /* 224 lines / 492.8 units */
+#define GS_DISPLAY_DX 636.0f /* the GS DISPLAY registers' position of a centred picture, before the save's screen offset */
+#define GS_DISPLAY_DY 50.0f
 #endif
 
 /* the field's top and bottom primitive coordinates, 12.4 fixed point */

@@ -27,6 +27,52 @@ extern int D_002C35B8[];
 extern PAUSELABELS D_002C35F0;
 }
 
+#ifdef VERSION_EU
+#include "titlemenu.h"
+extern "C" {
+void MemcardMenu_SetState(MEMCARDMENU *, int);
+extern s32 g_fTitleMenuStarted; /* 0x3E1D84 */
+}
+void RumbleUnknown1();
+
+/* The language menu is TitleMenu_OpenLanguageMenu; a new game goes through the memory card menu when there are languages to choose from, and
+   the four shoulder buttons held together ask for the demo. */
+void TitleMenu_Update(TITLEMENU *menu)
+{
+    Menu_Update(menu);
+    if (menu->pblot == 0 || menu->fNewGamePending || B_002E65E0.state == 5)
+        return;
+    if (func_001A2C98() >= 2 && menu->pjoy && FJoyButtonPressed(menu->pjoy, 0x10))
+        TitleMenu_OpenLanguageMenu(menu);
+    if (FTitleMenuNeedsLanguage(menu))
+        return;
+    g_fTitleMenuStarted = 1;
+    RumbleUnknown1();
+    if (menu->pjoy && FJoyButtonPressed(menu->pjoy, 0x800)) {
+        SLOT *slot = B_002E65E0.pslotNewest;
+        B_002E65E0.pslotCur = slot;
+        if (slot != 0) {
+            SetMemoryCardDisplayMode(&B_002E6550, 1);
+            StartGameFromSave(B_002E65E0.pslotCur);
+        } else if (B_002E6550.phase == 0 && func_001A2C98() >= 2) {
+            menu->fNewGamePending = 1;
+            SetMemoryCardDisplayMode(&B_002E6550, 1);
+        } else {
+            StartNewGame(menu);
+        }
+        return;
+    }
+    if (menu->pjoy && FJoyButtonPeek(menu->pjoy, 0x100) && (menu->pjoy->grfbtnLatest & 0x108) == 0x100) {
+        ClearPadPressedBits(menu->pjoy, 0x100);
+        OpenOptionsMenu(0);
+        return;
+    }
+    if (menu->pjoy && FJoyButtonPressed(menu->pjoy, 0xF) && (menu->pjoy->grfbtnLatest & 0xF) == 0xF) {
+        SetMemoryCardDisplayMode(&B_002E6550, 3);
+        MemcardMenu_SetState(&B_002E6550, 0x6D);
+    }
+}
+#else
 void TitleMenu_Update(MENU *menu)
 {
     Menu_Update(menu);
@@ -69,3 +115,4 @@ void TitleMenu_Update(MENU *menu)
         }
     }
 }
+#endif

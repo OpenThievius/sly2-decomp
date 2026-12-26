@@ -61,8 +61,15 @@ INCLUDE_ASM(0X1A50E8);
 
 extern "C" s32 *PentryAddBootQueue_1A50F8(void* p, int type);
 
+#ifdef VERSION_EU
+extern "C" int func_001A2C98();
+#endif
+
 void AddBootQueueCardCheck(void* pbootq)
 {
+#ifdef VERSION_EU
+    if (func_001A2C98() < 2) /* with several languages TitleMenu_Update opens the card menu itself */
+#endif
     PentryAddBootQueue_1A50F8(pbootq, 5);
 }
 

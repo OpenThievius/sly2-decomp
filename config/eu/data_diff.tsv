@@ -357,8 +357,8 @@ section	us_address	name	other_address	size	status	changed_bytes	moved_address_by
 .rodata	0x2a6c97	D_002A6C97	0x2adbf4	1	relocated	0	4
 .rodata	0x2a6cd0	jtbl_002A6CD0	0x2adc30	64	relocated	0	52
 .rodata	0x2a6d10	jtbl_002A6D10	0x2adc70	120	relocated	0	120
-.rodata	0x2a6d88	D_002A6D88	0x2adde8	7	retargeted	0	4
-.rodata	0x2a6d8f	D_002A6D8F	0x2addec	1	retargeted	0	4
+.rodata	0x2a6d88	D_002A6D88	0x2adde8	7	relocated	0	4
+.rodata	0x2a6d8f	D_002A6D8F	0x2addec	1	relocated	0	4
 .rodata	0x2a6d90	jtbl_002A6D90	0x2addf0	128	retargeted	0	120
 .rodata	0x2a6e10	jtbl_002A6E10	0x2ade70	120	retargeted	0	120
 .rodata	0x2a6e88	D_002A6E88	0x2adfe8	7	relocated	0	4
@@ -556,7 +556,7 @@ section	us_address	name	other_address	size	status	changed_bytes	moved_address_by
 .rodata	0x2a9190	D_002A9190	0x2b0400	16	relocated	0	4
 .rodata	0x2a91a0	D_002A91A0	0x2b0410	16	relocated	0	4
 .rodata	0x2a91b0	D_002A91B0	0x2b0420	16	relocated	0	4
-.rodata	0x2a91c0	D_002A91C0	0x2b0430	16	retargeted	0	4
+.rodata	0x2a91c0	D_002A91C0	0x2b0430	16	relocated	0	4
 .rodata	0x2a91d0	D_002A91D0	0x2b0440	16	relocated	0	4
 .rodata	0x2a91e0	D_002A91E0	0x2b0450	16	relocated	0	4
 .rodata	0x2a91f0	D_002A91F0	0x2b0460	16	relocated	0	4
@@ -1319,7 +1319,7 @@ section	us_address	name	other_address	size	status	changed_bytes	moved_address_by
 .data	0x2be338	D_002BE338	0x2c55b8	512	changed	4	0
 .data	0x2bfb68	D_002BFB68	0x2c6de8	8	changed	16	0
 .data	0x2bfbd0	D_002BFBD0	0x2c6e60	144	changed	80	112
-.data	0x2bfce0	D_002BFCE0	0x2c6fc0	80	retargeted	0	72
+.data	0x2bfce0	D_002BFCE0	0x2c6fc0	80	relocated	0	72
 .data	0x2bfda8	D_002BFDA8	0x2c7088	96	relocated	0	28
 .data	0x2bfe08	D_002BFE08	0x2c70e8	96	relocated	0	28
 .data	0x2bfe68	D_002BFE68	0x2c7148	96	relocated	0	28
@@ -1503,7 +1503,7 @@ section	us_address	name	other_address	size	status	changed_bytes	moved_address_by
 .data	0x2d33a0	D_002D33A0	0x2da7e0	416	relocated	0	180
 .data	0x2d3540	D_002D3540	0x2da980	400	relocated	0	172
 .data	0x2d36d0	D_002D36D0	0x2dab10	128	relocated	0	32
-.data	0x2d3750	D_002D3750	0x2dab90	128	retargeted	0	32
+.data	0x2d3750	D_002D3750	0x2dab90	128	relocated	0	32
 .data	0x2d37d0	D_002D37D0	0x2dac10	104	relocated	0	20
 .data	0x2d3838	D_002D3838	0x2dac78	616	relocated	0	284
 .data	0x2d3aa0	D_002D3AA0	0x2daee0	640	relocated	0	264
@@ -1552,7 +1552,7 @@ section	us_address	name	other_address	size	status	changed_bytes	moved_address_by
 .data	0x2d7f40	D_002D7F40	0x2df380	400	relocated	0	172
 .data	0x2d80d0	D_002D80D0	0x2df510	172	relocated	0	64
 .data	0x2d817c	D_002D817C	0x2df5bc	492	relocated	0	244
-.data	0x2d8368	D_002D8368	0x2df7a8	128	retargeted	0	32
+.data	0x2d8368	D_002D8368	0x2df7a8	128	relocated	0	32
 .data	0x2d83e8	D_002D83E8	0x2df828	128	relocated	0	32
 .data	0x2d8468	D_002D8468	0x2df8a8	128	relocated	0	32
 .data	0x2d84e8	D_002D84E8	0x2df928	128	relocated	0	32

@@ -18,6 +18,10 @@ struct CMOVIETEXT {
 };
 
 extern "C" void CMovieText_UpdateFont(CMOVIETEXT *);
+#ifdef VERSION_EU
+/* the font the code at the pointer asks for: 1 for '2', the markup font, -1 for any other */
+extern "C" int CMovieText_CodeFont(CMOVIETEXT *, const unsigned char *);
+#endif
 
 // Applies the codes at the cursor and gives the character after them: & and any character switches to the markup font and
 // color, &. back to the base ones, && is an ampersand.
@@ -41,11 +45,24 @@ unsigned char ReadMovieTextChar(CMOVIETEXT *text)
                     text->fontChanged = 1;
                     CMovieText_UpdateFont(text);
                 } else {
+#ifdef VERSION_EU
+                    int font = CMovieText_CodeFont(text, cursor + 1);
+                    if (font == 1) {
+                        text->font = text->markupFont;
+                        text->cursor += 2;
+                        text->color = text->markupColor;
+                        text->fontChanged = 1;
+                        CMovieText_UpdateFont(text);
+                    } else {
+                        done = 1;
+                    }
+#else
                     text->cursor = cursor + 2;
                     text->font = text->markupFont;
                     text->color = text->markupColor;
                     text->fontChanged = 1;
                     CMovieText_UpdateFont(text);
+#endif
                 }
             }
         } else {

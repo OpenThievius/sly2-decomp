@@ -78,9 +78,12 @@ void SetSaveState(SAVE *save, int state)
             if (playTime != 0.0f) {
                 if (CompareMemoryCardEntryTimes(&save->pslotNewest->info, &slot->info) < 0)
                     save->pslotNewest = slot;
-            } else {
+            }
+#ifndef VERSION_EU
+            else {
                 ResetSaveKeepingOptions(slot, 0);
             }
+#endif
         }
         break;
     }

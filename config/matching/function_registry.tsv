@@ -1706,7 +1706,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x13D8B8	ReadNothing	8	matched	bq/Init_file.cpp	0				gap	engine
 0x13D8C0	StaticInitSharedSlotheaps	308	matched	bq/Init_file.cpp	0				same	engine
 0x13D9F8	GlobalCtorSharedSlotheaps	32	matched	bq/Init_file.cpp	0				identical	engine
-0x13DA18	LoadSwFromBrx	1380	matched	new_13d8b8/LoadSwStringsFromBrx_file.cpp	0				none	engine
+0x13DA18	LoadSwFromBrx	1380	matched	new_13d8b8/LoadSwStringsFromBrx_file.cpp	0				aligned	engine
 0x13DF80	LoadSwStringsFromBrx	348	matched	new_13d8b8/LoadSwStringsFromBrx_file.cpp	0				same	engine
 0x13E0E0	LoadSwBspFromBrx	300	matched	new_13d8b8/LoadSwStringsFromBrx_file.cpp	0				same	engine
 0x13E210	func_0013E210	308	matched	new_13d8b8/LoadSwStringsFromBrx_file.cpp	0				same	engine
@@ -1795,8 +1795,8 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x143380	DropJtLoot	68	matched	new_13f888/DropJtLoot.cpp	0				same	engine
 0x1433C8	DeliverJtLoot	68	matched	new_13f888/DeliverJtLoot.cpp	0				same	engine
 0x143410	PpathFindBootyOid	616	matched	new_13f888/PpathFindBootyOid.cpp	0				same	engine
-0x143678	UpdateJtLootSave	1144	matched	new_13f888/UpdateJtLootSave.cpp	0				none	engine
-0x143AF0	func_00143AF0	228	matched	new_13f888/fun_00143af0.cpp	0				none	engine
+0x143678	UpdateJtLootSave	1144	matched	new_13f888/UpdateJtLootSave.cpp	0				aligned	engine
+0x143AF0	func_00143AF0	228	matched	new_13f888/fun_00143af0.cpp	0				aligned	engine
 0x143BD8	func_00143BD8	156	matched	new_13f888/fun_00143bd8.cpp	0				same	engine
 0x143C78	func_00143C78	128	matched	new_13f888/fun_00143c78.cpp	0				same	engine
 0x143CF8	JT_TranslateToPos	40	matched	new_13f888/JT_TranslateToPos_file.cpp	0				same	engine
@@ -1970,9 +1970,9 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x14B468	func_0014B468	156	matched	button-cd/button_cd_14b1a0.cpp	0				same	game
 0x14B508	StaticInitSlotheaps_14b508	308	matched	button-cd/button_cd_14b1a0.cpp	0				same	game
 0x14B640	GlobalCtor_14b640	32	matched	button-cd/button_cd_14b1a0.cpp	0				same	game
-0x14B660	func_0014B660	16	matched	unsorted/unsorted_14b660.cpp	0				none	game
+0x14B660	func_0014B660	16	matched	unsorted/unsorted_14b660.cpp	0				aligned	game
 0x14B670	CFileLocation_Cb	28	matched	unsorted/unsorted_14b660.cpp	0				none	game
-0x14B690	PchzFidName_14b690	12	matched	unsorted/unsorted_14b660.cpp	0				none	game
+0x14B690	PchzFidName_14b690	12	matched	unsorted/unsorted_14b660.cpp	0				aligned	game
 0x14B6A0	StaticInitSlotheaps_14b6a0	308	matched	unsorted/unsorted_14b660.cpp	0				same	game
 0x14B7D8	GlobalCtor_14b7d8	32	matched	unsorted/unsorted_14b660.cpp	0				same	game
 0x14B7F8	CpchzTokenizePath__FPc	444	matched	cd/CpchzTokenizePath__FPc.cpp	0				same	game
@@ -2400,13 +2400,13 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x161478	UpdatePlayTime	484	matched	new_161458/UpdatePlayTime.cpp	0				same	engine
 0x161660	NPercentComplete	312	matched	new_161458/NPercentComplete.cpp	0				same	engine
 0x161798	GetGameCoins	68	matched	new_161458/GetGameCoins.cpp	0				same	engine
-0x1617E0	SetGameCoins	136	matched	new_161458/SetGameCoins.cpp	0				none	engine
+0x1617E0	SetGameCoins	136	matched	new_161458/SetGameCoins.cpp	0				aligned	engine
 0x161868	ShowCoinBlot	68	matched	new_161458/ShowCoinBlot.cpp	0				same	engine
 0x1618B0	ShowClueBlot	68	matched	new_161458/ShowClueBlot.cpp	0				same	engine
 0x1618F8	ShowCountdownBlot	96	matched	new_161458/ShowCountdownBlot.cpp	0				same	engine
 0x161958	HideCountdownBlot	68	matched	new_161458/HideCountdownBlot.cpp	0				identical	engine
 0x1619A0	bevy_camera_follow_activity	184	matched	new_161458/bevy_camera_follow_activity.cpp	0				same	engine
-0x161A58	bevy_game_app_job_level_loaded	1204	matched	new_161458/bevy_game_app_job_level_loaded.cpp	0				none	engine
+0x161A58	bevy_game_app_job_level_loaded	1204	matched	new_161458/bevy_game_app_job_level_loaded.cpp	0				aligned	engine
 0x161F10	func_00161F10	52	matched	new_161458/fun_00161f10.cpp	0				identical	engine
 0x161F48	ApplyTaskStateRequests	128	matched	new_161458/ApplyTaskStateRequests.c	0				same	engine
 0x161FC8	GrfOfState	40	matched	new_161458/GrfOfState.cpp	0				identical	engine
@@ -2445,7 +2445,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1633E8	FIsCurrentJob	20	matched	new_161458/FIsCurrentJob.cpp	0				gap	engine
 0x163400	FEndTaskComplete	44	matched	new_161458/FEndTaskComplete.c	0				same	engine
 0x163430	func_00163430	44	matched	new_161458/fun_00163430.cpp	0				identical	engine
-0x163460	SaveJobVariables	320	matched	new_161458/SaveJobVariables.cpp	0				none	engine
+0x163460	SaveJobVariables	320	matched	new_161458/SaveJobVariables.cpp	0				aligned	engine
 0x1635A0	InitTask	88	matched	sensor/InitTask.cpp	0				same	game
 0x1635F8	LoadTaskFromBrx	492	matched	sensor-geom/LoadTaskFromBrx.cpp	0				same	game
 0x1637E8	FTaskRunning	76	matched	sensor-geom/FTaskRunning.cpp	0				same	game
@@ -2463,7 +2463,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x164098	func_00164098	104	matched	unsorted/fun_00164098.cpp	0				identical	game
 0x164100	VisitTaskInOrder	368	matched	sensor-geom/VisitTaskInOrder.cpp	0				same	game
 0x164270	RestoreTaskStateFromSave	316	matched	sensor-geom/RestoreTaskStateFromSave.cpp	0				same	game
-0x1643B0	SaveTaskVariables	540	matched	sensor-geom/SaveTaskVariables.cpp	0				none	game
+0x1643B0	SaveTaskVariables	540	matched	sensor-geom/SaveTaskVariables.cpp	0				manual	game
 0x1645D0	FTaskPrerequisitesDone	108	matched	sensor-geom/FTaskPrerequisitesDone.cpp	0				identical	game
 0x164640	RequestTaskState	536	matched	sensor-geom/RequestTaskState.cpp	0				same	game
 0x164858	ForceTaskState	372	matched	sensor-geom/ForceTaskState.cpp	0				same	game
@@ -2488,7 +2488,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x165DC0	SetSwCurrentJob	40	matched	sensor-geom/SetSwCurrentJob.cpp	0				same	game
 0x165DE8	SetSwCurrentTask	40	matched	sensor-geom/SetSwCurrentTask.cpp	0				same	game
 0x165E10	SetSwRestartTask	40	matched	sensor-geom/SetSwRestartTask.cpp	0				same	game
-0x165E38	StartGameFromSave	464	matched	sensor-geom/ApplyPendingSave_file.cpp	0				none	game
+0x165E38	StartGameFromSave	464	matched	sensor-geom/ApplyPendingSave_file.cpp	0				aligned	game
 0x166008	ApplyPendingSave	236	matched	sensor-geom/ApplyPendingSave_file.cpp	0				same	game
 0x1660F8	RestartBootQueue	32	matched	sensor-geom/ApplyPendingSave_file.cpp	0				same	game
 0x166118	StaticInitSlotheaps_166118	308	matched	sensor-geom/ApplyPendingSave_file.cpp	0				same	game
@@ -3302,7 +3302,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1A2C98	func_001A2C98	36	matched	ub-light/fun_001a2c98.cpp	0				same	game
 0x1A2CC0	func_001A2CC0	212	matched	unsorted/fun_001a2cc0.cpp	0				same	game
 0x1A2D98	func_001A2D98	8	blocker			remnant				game
-0x1A2DA0	func_001A2DA0	292	matched	ub-light/ub_light_1a2da0.cpp	0				none	game
+0x1A2DA0	func_001A2DA0	292	matched	ub-light/ub_light_1a2da0.cpp	0				aligned	game
 0x1A2EC8	func_001A2EC8	308	matched	ub-light/ub_light_1a2da0.cpp	0				same	game
 0x1A3000	func_001A3000	32	matched	ub-light/ub_light_1a2da0.cpp	0				same	game
 0x1A3020	func_001A3020	76	matched	ub-light/ub_light_1a3020.cpp	0				same	game
@@ -3352,7 +3352,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1A5070	func_001A5070	8	blocker			remnant				engine
 0x1A5078	AddBootQueueLevel	108	matched	light-stepguard/PentryAddBootQueue_file.cpp	0				same	engine
 0x1A50E8	func_001A50E8	16	blocker			remnant				engine
-0x1A50F8	AddBootQueueCardCheck	28	matched	light-stepguard/PentryAddBootQueue_file.cpp	0				none	engine
+0x1A50F8	AddBootQueueCardCheck	28	matched	light-stepguard/PentryAddBootQueue_file.cpp	0				aligned	engine
 0x1A5118	func_001A5118	308	matched	light-stepguard/PentryAddBootQueue_file.cpp	0				same	engine
 0x1A5250	func_001A5250	32	matched	light-stepguard/PentryAddBootQueue_file.cpp	0				same	engine
 0x1A5270	InitLo	300	matched	light-stepguard/InitLo.cpp	0				same	engine
@@ -3430,7 +3430,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1A73B0	func_001A73B0	16	blocker			remnant				game
 0x1A73C0	StaticInitSlotheaps_1a73c0	308	matched	light-stepguard/light_stepguard_1a53e0.cpp	0				same	game
 0x1A74F8	GlobalCtorSlotheaps_1a74f8	32	matched	light-stepguard/light_stepguard_1a53e0.cpp	0				same	game
-0x1A7518	main	276	matched	stepguard-sw/main.cpp	0				none	game
+0x1A7518	main	276	matched	stepguard-sw/main.cpp	0				aligned	game
 0x1A7630	func_001A7630	608	matched	unsorted/fun_001a7630.cpp	0				same	game
 0x1A7890	func_001A7890	108	matched	stepguard-sw/stepguard_sw_1a7890.cpp	0				same	game
 0x1A7900	func_001A7900	108	matched	stepguard-sw/stepguard_sw_1a7890.cpp	0				same	game
@@ -3470,15 +3470,15 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1AB088	FMemcardThreadValid__FP7MEMCARD	16	matched	memcard/FMemcardThreadValid__FP7MEMCARD.c	0				gap	platform
 0x1AB098	FinishMemoryCardCall	140	matched	memcard/FinishMemoryCardCall.cpp	0				same	platform
 0x1AB128	InitSave	116	matched	memcard/InitSave.cpp	0				same	platform
-0x1AB1A0	UpdateSave__FP4SAVE	504	matched	memcard/UpdateSave__FP4SAVE.cpp	0				none	platform
+0x1AB1A0	UpdateSave__FP4SAVE	504	matched	memcard/UpdateSave__FP4SAVE.cpp	0				aligned	platform
 0x1AB398	CompareMemoryCardEntryTimes	124	matched	memcard/CompareMemoryCardEntryTimes.c	0				identical	platform
-0x1AB418	SetSaveState	536	matched	memcard/SetSaveState.cpp	0				none	platform
-0x1AB630	func_001AB630	140	matched	memcard/fun_001ab630.cpp	0				none	platform
+0x1AB418	SetSaveState	536	matched	memcard/SetSaveState.cpp	0				aligned	platform
+0x1AB630	func_001AB630	140	matched	memcard/fun_001ab630.cpp	0				aligned	platform
 0x1AB6C0	FormatMemcard	132	matched	memcard/FormatMemcard.c	0				same	platform
 0x1AB748	func_001AB748	8	blocker			remnant				platform
-0x1AB750	FUN_0018c1e8	128	matched	memcard/FUN_0018c1e8.cpp	0				none	platform
-0x1AB7D0	CreateSaveDirectory	148	matched	memcard/CreateSaveDirectory.cpp	0				none	platform
-0x1AB868	CreateMemoryCardSaveFiles	424	matched	memcard/CreateMemoryCardSaveFiles.cpp	0				none	platform
+0x1AB750	FUN_0018c1e8	128	matched	memcard/FUN_0018c1e8.cpp	0				manual	platform
+0x1AB7D0	CreateSaveDirectory	148	matched	memcard/CreateSaveDirectory.cpp	0				aligned	platform
+0x1AB868	CreateMemoryCardSaveFiles	424	matched	memcard/CreateMemoryCardSaveFiles.cpp	0				aligned	platform
 0x1ABA10	LoadMemoryCardSaveSlots	252	matched	memcard/LoadMemoryCardSaveSlots.cpp	0				same	platform
 0x1ABB10	BuildSlotFilePath	80	matched	memcard/BuildSlotFilePath.cpp	0				same	platform
 0x1ABB60	func_001ABB60	128	matched	memcard/fun_001abb60.cpp	0				same	platform
@@ -3491,10 +3491,10 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1ABFC0	CheckMemoryCardFileExists	56	matched	memcard/CheckMemoryCardFileExists.cpp	0				same	platform
 0x1ABFF8	func_001ABFF8	16	blocker			remnant				platform
 0x1AC008	WriteMemoryCardSaveHeader	560	matched	memcard/WriteMemoryCardSaveHeader.cpp	0				same	platform
-0x1AC238	WriteMemoryCardIcon	40	matched	memcard/WriteMemoryCardIcon.cpp	0				none	platform
+0x1AC238	WriteMemoryCardIcon	40	matched	memcard/WriteMemoryCardIcon.cpp	0				manual	platform
 0x1AC260	WriteMemoryCardKeyedFile	448	matched	memcard/WriteMemoryCardKeyedFile.cpp	0				none	platform
 0x1AC420	WriteSaveSlot	72	matched	memcard/WriteSaveSlot.cpp	0				same	platform
-0x1AC468	InitAndWriteSaveSlot	92	matched	memcard/InitAndWriteSaveSlot.cpp	0				none	platform
+0x1AC468	InitAndWriteSaveSlot	92	matched	memcard/InitAndWriteSaveSlot.cpp	0				aligned	platform
 0x1AC4C8	ReadSaveSlot	164	matched	memcard/ReadSaveSlot.cpp	0				same	platform
 0x1AC570	ValidateSaveSlot	36	matched	memcard/ValidateSaveSlot.cpp	0				same	platform
 0x1AC598	PollMemoryCard	264	matched	memcard/PollMemoryCard.cpp	0				same	platform
@@ -3512,13 +3512,13 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1ACAE8	MemcardMenu_PostLoad	76	matched	memcard-memory/MemcardMenu_PostLoad.cpp	0				same	platform
 0x1ACB38	MemcardMenu_Reset	28	matched	memcard-memory/MemcardMenu_Reset.cpp	0				same	platform
 0x1ACB58	MemcardMenu_SetState	96	matched	memcard-memory/MemcardMenu_SetState.cpp	0				identical	platform
-0x1ACBB8	MemcardMenu_ClearState	96	matched	memcard-memory/MemcardMenu_ClearState.cpp	0				none	platform
+0x1ACBB8	MemcardMenu_ClearState	96	matched	memcard-memory/MemcardMenu_ClearState.cpp	0				aligned	platform
 0x1ACC18	MemcardMenu_SetDir	32	matched	memcard-memory/MemcardMenu_SetDir.cpp	0				same	platform
 0x1ACC38	SetMemoryCardDisplayMode	72	matched	memcard-memory/SetMemoryCardDisplayMode.cpp	0				same	platform
 0x1ACC80	MemcardMenu_KindOfState	68	matched	memcard-memory/MemcardMenu_KindOfState.cpp	0				same	platform
-0x1ACCC8	MemcardMenu_Update	788	matched	memcard-memory/memcard_memory_1accc8.cpp	0				none	platform
-0x1ACFE0	func_001ACFE0	388	matched	memcard-memory/memcard_memory_1accc8.cpp	0				none	platform
-0x1AD168	func_001AD168	232	matched	memcard-memory/memcard_memory_1accc8.cpp	0				none	platform
+0x1ACCC8	MemcardMenu_Update	788	matched	memcard-memory/memcard_memory_1accc8.cpp	0				aligned	platform
+0x1ACFE0	func_001ACFE0	388	matched	memcard-memory/memcard_memory_1accc8.cpp	0				aligned	platform
+0x1AD168	func_001AD168	232	matched	memcard-memory/memcard_memory_1accc8.cpp	0				aligned	platform
 0x1AD250	func_001AD250	208	matched	memcard-memory/memcard_memory_1accc8.cpp	0				same	platform
 0x1AD320	SlotItem_Load	192	matched	memcard-memory/memcard_memory_1accc8.cpp	0				same	platform
 0x1AD3E0	func_001AD3E0	160	matched	memcard-memory/memcard_memory_1accc8.cpp	0				same	platform
@@ -3580,7 +3580,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1AF6A0	func_001AF6A0	44	matched	smartguard-ac/fun_001af6a0.cpp	0				same	game
 0x1AF6D0	PauseMenu_AdjustOption	756	matched	smartguard-ac/PauseMenu_AdjustOption.cpp	0				gap	game
 0x1AF9C8	RefreshOptionItem	444	matched	smartguard-ac/RefreshOptionItem.cpp	0				same	game
-0x1AFB88	PauseMenu_ApplyOption	1024	matched	smartguard-ac/PauseMenu_ApplyOption.cpp	0				none	game
+0x1AFB88	PauseMenu_ApplyOption	1024	matched	smartguard-ac/PauseMenu_ApplyOption.cpp	0				aligned	game
 0x1AFF88	PauseMenu_CancelOption	56	matched	smartguard-ac/PauseMenu_CancelOption.cpp	0				same	game
 0x1AFFC0	CycleOptionItem	180	matched	smartguard-ac/CycleOptionItem.cpp	0				same	game
 0x1B0078	func_001B0078	144	matched	smartguard-ac/fun_001b0078.cpp	0				same	game
@@ -3643,8 +3643,8 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1B2468	PresetTarmissAccel	604	matched	ac-rog/InitMissile_file.cpp	0		vu		same	game
 0x1B26C8	StaticInitSlotheaps_1b26c8	308	matched	ac-rog/InitMissile_file.cpp	0				same	game
 0x1B2800	GlobalCtorSlotheaps_1b2800	32	matched	ac-rog/InitMissile_file.cpp	0				same	game
-0x1B2820	func_001B2820	8	matched	missile-mpeg/fun_001b2820.c	0				none	game
-0x1B2828	MpegDisplayThread	280	matched	missile-mpeg/MpegDisplayThread.cpp	0				none	game
+0x1B2820	func_001B2820	8	matched	missile-mpeg/fun_001b2820.c	0				manual	game
+0x1B2828	MpegDisplayThread	280	matched	missile-mpeg/MpegDisplayThread.cpp	0				aligned	game
 0x1B2940	func_001B2940	144	matched	unsorted/fun_001b2940.cpp	0				same	game
 0x1B29D0	CQueueOutputIop_FInit	176	matched	missile-mpeg/CQueueOutputIop_FInit.cpp	0				same	game
 0x1B2A80	Reset__15CQueueOutputIop	28	matched	mpeg/Reset__15CQueueOutputIop.cpp	0				identical	engine
@@ -3669,13 +3669,13 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1B3700	DrawMpegFrame	836	matched	mpeg/DrawMpegFrame.cpp	0				same	engine
 0x1B3A48	QueueMovie	188	matched	mpeg/QueueMovie.cpp	0				identical	engine
 0x1B3B08	FPlayQueuedMovies	196	matched	mpeg/FPlayQueuedMovies.cpp	0				same	engine
-0x1B3BD0	Execute__5CMpeg	748	matched	mpeg/Execute__5CMpeg.cpp	0				none	engine
+0x1B3BD0	Execute__5CMpeg	748	matched	mpeg/Execute__5CMpeg.cpp	0				aligned	engine
 0x1B3EC0	CMpeg_Start	404	matched	mpeg/CMpeg_Start.cpp	0				same	engine
 0x1B4058	Update__5CMpeg	228	matched	mpeg/Update__5CMpeg.cpp	0				same	engine
 0x1B4140	Finish__5CMpeg	144	matched	mpeg/Finish_file.cpp	0				same	engine
 0x1B41D0	FeedMovieDecoder	236	matched	mpeg/Finish_file.cpp	0				same	game
-0x1B42C0	IsMoviePlaying	12	matched	mpeg/Finish_file.cpp	0				none	game
-0x1B42D0	StaticInitMpeg	324	matched	mpeg/Finish_file.cpp	0				none	game
+0x1B42C0	IsMoviePlaying	12	matched	mpeg/Finish_file.cpp	0				aligned	game
+0x1B42D0	StaticInitMpeg	324	matched	mpeg/Finish_file.cpp	0				aligned	game
 0x1B4418	GlobalCtorMpeg	32	matched	mpeg/Finish_file.cpp	0				same	game
 0x1B4438	func_001B4438	64	matched	mpeg-memcard/mpeg_memcard_1b4438.cpp	0				same	game
 0x1B4478	func_001B4478	96	matched	mpeg-memcard/mpeg_memcard_1b4438.cpp	0				same	game
@@ -4008,7 +4008,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1C8030	PostClueLoad	96	matched	new_1c76d0/PostClueLoad.cpp	0				same	game
 0x1C8090	PpathVaultFlag	124	matched	new_1c76d0/PpathVaultFlag.cpp	0				same	game
 0x1C8110	FVaultOpen	116	matched	new_1c76d0/FVaultOpen.cpp	0				same	game
-0x1C8188	SetVaultOpen	248	matched	new_1c76d0/SetVaultOpen.cpp	0				none	game
+0x1C8188	SetVaultOpen	248	matched	new_1c76d0/SetVaultOpen.cpp	0				aligned	game
 0x1C8280	func_001C8280	112	matched	new_1c76d0/fun_001c8280.cpp	0				same	game
 0x1C82F0	func_001C82F0	96	matched	new_1c76d0/fun_001c82f0.c	0				same	game
 0x1C8350	func_001C8350	392	matched	new_1c76d0/fun_001c8350.cpp	0				same	game
@@ -4224,7 +4224,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1D53C0	SetRumbleRums__FP6RUMBLE4RUMS	168	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	platform
 0x1D5468	StopRumbleActuators__FP6RUMBLE	44	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	platform
 0x1D5498	RumbleUnknown1__Fv	28	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	platform
-0x1D54B8	StoreAudioModeInSave	252	matched	rumble/TriggerRumbleRumpat_file.cpp	0				none	engine
+0x1D54B8	StoreAudioModeInSave	252	matched	rumble/TriggerRumbleRumpat_file.cpp	0				aligned	engine
 0x1D55B8	func_001D55B8	152	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	engine
 0x1D5650	StaticInitSlotheaps_1d5650	308	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	engine
 0x1D5788	func_001D5788	32	matched	rumble/TriggerRumbleRumpat_file.cpp	0				same	engine
@@ -4276,8 +4276,8 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1D8B20	func_001D8B20	240	matched	new_1d7780/SnapshotSaveData_file.cpp	0				same	game
 0x1D8C10	PvFindSaveVarPath	184	matched	new_1d7780/SnapshotSaveData_file.cpp	0				same	engine
 0x1D8CC8	PpathConcatStack	184	matched	new_1d7780/SnapshotSaveData_file.cpp	0				same	engine
-0x1D8D80	ResetSaveKeepingOptions	628	matched	new_1d7780/SnapshotSaveData_file.cpp	0				none	engine
-0x1D8FF8	ApplyOptionsFromSave	644	matched	new_1d7780/SnapshotSaveData_file.cpp	0				none	engine
+0x1D8D80	ResetSaveKeepingOptions	628	matched	new_1d7780/SnapshotSaveData_file.cpp	0				aligned	engine
+0x1D8FF8	ApplyOptionsFromSave	644	matched	new_1d7780/SnapshotSaveData_file.cpp	0				manual	engine
 0x1D9280	StaticInitSlotheaps_1d9280	308	matched	new_1d7780/SnapshotSaveData_file.cpp	0				same	engine
 0x1D93B8	GlobalCtorSlotheaps_1d93b8	32	matched	new_1d7780/SnapshotSaveData_file.cpp	0				same	engine
 0x1D93D8	StartupJmt__Fv	44	matched	jump/StartupJmt__Fv.cpp	0				identical	game
@@ -4359,13 +4359,13 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x1DD780	func_001DD780	56	matched	game-stepguard/fun_001dd780.cpp	0				identical	game
 0x1DD7B8	Menu52D_SetDirection	32	matched	game-stepguard/Menu52D_SetDirection.cpp	0				same	game
 0x1DD7D8	TitleMenu_Construct	68	matched	game-stepguard/TitleMenu_Construct.cpp	0				same	game
-0x1DD820	func_001DD820	100	matched	game-stepguard/fun_001dd820.cpp	0				none	game
-0x1DD888	func_001DD888	88	matched	game-stepguard/fun_001dd888.cpp	0				none	game
-0x1DD8E0	SelectLanguage	60	matched	game-stepguard/SelectLanguage.cpp	0				none	game
-0x1DD920	TitleMenu_Update	484	matched	game-stepguard/TitleMenu_Update.cpp	0				none	game
-0x1DDB08	StartNewGame	200	matched	game-stepguard/StartNewGame.cpp	0				none	game
+0x1DD820	func_001DD820	100	matched	game-stepguard/fun_001dd820.cpp	0				aligned	game
+0x1DD888	func_001DD888	88	matched	game-stepguard/fun_001dd888.cpp	0				aligned	game
+0x1DD8E0	SelectLanguage	60	matched	game-stepguard/SelectLanguage.cpp	0				aligned	game
+0x1DD920	TitleMenu_Update	484	matched	game-stepguard/TitleMenu_Update.cpp	0				manual	game
+0x1DDB08	StartNewGame	200	matched	game-stepguard/StartNewGame.cpp	0				aligned	game
 0x1DDBD0	TitleMenu_SetDirection	32	matched	game-stepguard/TitleMenu_SetDirection.cpp	0				same	game
-0x1DDBF0	GetTitlePromptText	336	matched	game-stepguard/GetTitlePromptText.cpp	0				none	game
+0x1DDBF0	GetTitlePromptText	336	matched	game-stepguard/GetTitlePromptText.cpp	0				aligned	game
 0x1DDD40	SidEpisodeName	116	matched	game-stepguard/SidEpisodeName.cpp	0				same	game
 0x1DDDB8	GetEpisodeNameText	84	matched	game-stepguard/GetEpisodeNameText.c	0				same	game
 0x1DDE10	func_001DDE10	72	matched	game-stepguard/fun_001dde10.cpp	0				same	game
@@ -5395,7 +5395,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x20E180	AllocSwBuffers	304	matched	new_20e040/AllocSwBuffers.cpp	0				same	game
 0x20E2B0	func_0020E2B0	136	matched	new_20e040/fun_0020e2b0.cpp	0				same	game
 0x20E338	func_0020E338	136	matched	new_20e040/fun_0020e338.cpp	0				same	game
-0x20E3C0	CreateSwSavePaths	896	matched	new_20e040/CreateSwSavePaths.cpp	0				none	game
+0x20E3C0	CreateSwSavePaths	896	matched	new_20e040/CreateSwSavePaths.cpp	0				aligned	game
 0x20E740	func_0020E740	332	matched	new_20e040/fun_0020e740.cpp	0				same	game
 0x20E890	ExecuteSwLoadRequest	1836	matched	new_20e040/ExecuteSwLoadRequest.cpp	0				same	game
 0x20EFC0	SetHandsOff	112	matched	new_20e040/SetHandsOff.cpp	0				same	game
@@ -5455,7 +5455,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x210B98	PdescFromEpisode	68	matched	po-screen/PdescFromEpisode.c	0				same	game
 0x210BE0	ResolveStringTable	200	matched	po-screen/ResolveStringTable.cpp	0				same	game
 0x210CA8	PchzFromStringTable	68	matched	po-screen/PchzFromStringTable.c	0				same	game
-0x210CF0	StaticInitSw	384	matched	po-screen/StaticInitSw_file.cpp	0				none	game
+0x210CF0	StaticInitSw	384	matched	po-screen/StaticInitSw_file.cpp	0				aligned	game
 0x210E70	GlobalCtorSw	32	matched	po-screen/StaticInitSw_file.cpp	0				same	game
 0x210E90	GlobalDtorSw	32	matched	po-screen/StaticInitSw_file.cpp	0				same	game
 0x210EB0	func_00210EB0	28	matched	po-screen/fun_00210eb0.cpp	0				same	game
@@ -5532,12 +5532,12 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2158C0	RemoveMovieCharacter	156	matched	screen-font/RemoveMovieCharacter.cpp	0				same	game
 0x215960	QueueMovieCharacter	128	matched	screen-font/QueueMovieCharacter.cpp	0				same	game
 0x2159E0	DrawMovieCharacter	108	matched	screen-font/DrawMovieCharacter.cpp	0				same	game
-0x215A50	FindFontCharacter	108	matched	screen-font/FindFontCharacter.cpp	0				none	game
+0x215A50	FindFontCharacter	108	matched	screen-font/FindFontCharacter.cpp	0				aligned	game
 0x215AC0	InitMovieText	232	matched	screen-font/InitMovieText.cpp	0				same	game
 0x215BA8	InitCharacterMovieText	252	matched	screen-font/InitCharacterMovieText.cpp	0				same	game
 0x215CA8	RewindMovieText	88	matched	screen-font/RewindMovieText.cpp	0				same	game
 0x215D00	SetMovieTextBaseColor	64	matched	screen-font/SetMovieTextBaseColor.cpp	0				same	game
-0x215D40	ReadMovieTextChar	240	matched	screen-font/ReadMovieTextChar.cpp	0				none	game
+0x215D40	ReadMovieTextChar	240	matched	screen-font/ReadMovieTextChar.cpp	0				aligned	game
 0x215E30	CountMovieTextCharacters	80	matched	screen-font/CountMovieTextCharacters.cpp	0				same	game
 0x215E80	TruncateMovieText	84	matched	font/TruncateMovieText.cpp	0				same	game
 0x215ED8	CMovieText_Dx	100	matched	font-break/CMovieText_Dx.cpp	0				same	game
@@ -6229,7 +6229,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x239780	PatchIsNeeded	104	matched	sdk/PatchIsNeeded.c	0				same	platform
 0x2397E8	InitExecPS2	172	matched	sdk/InitExecPS2.cpp	0				same	platform
 0x239898	func_00239898	48	matched	unsorted/fun_00239898.cpp	0				identical	platform
-0x2398C8	func_002398C8	8	matched	sdk/fun_002398c8.c	0				none	platform
+0x2398C8	func_002398C8	8	matched	sdk/fun_002398c8.c	0				aligned	platform
 0x2398D0	exit	40	matched	sdk/exit.c	0				same	platform
 0x2398F8	func_002398F8	8	blocker			remnant				platform
 0x239900	RFU116_SetSyscall_3	16	blocker			system				platform
@@ -6273,18 +6273,18 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x23A9D8	func_0023A9D8	104	blocker	sdk/fun_0023a9d8.cpp	24	remnant				platform
 0x23AA40	func_0023AA40	36	matched	sdk/fun_0023aa40.cpp	0				same	platform
 0x23AA68	func_0023AA68	48	blocker			remnant				platform
-0x23AA98	func_0023AA98	28	matched	unsorted/fun_0023aa98.c	0				none	platform
-0x23AAB8	func_0023AAB8	12	matched	unsorted/fun_0023aab8.c	0				none	platform
-0x23AAC8	func_0023AAC8	24	matched	sdk/fun_0023aac8.cpp	0				none	platform
+0x23AA98	func_0023AA98	28	matched	unsorted/fun_0023aa98.c	0				manual	platform
+0x23AAB8	func_0023AAB8	12	matched	unsorted/fun_0023aab8.c	0				manual	platform
+0x23AAC8	func_0023AAC8	24	matched	sdk/fun_0023aac8.cpp	0				manual	platform
 0x23AAE0	func_0023AAE0	16	blocker			remnant				platform
-0x23AAF0	func_0023AAF0	640	matched	sdk/fun_0023aaf0.c	0				none	platform
-0x23AD70	func_0023AD70	52	matched	sdk/fun_0023ad70.cpp	0				none	platform
-0x23ADA8	func_0023ADA8	120	matched	sdk/fun_0023ada8.c	0		gp		none	platform
-0x23AE20	func_0023AE20	76	matched	sdk/fun_0023ae20.c	0				none	platform
-0x23AE70	func_0023AE70	308	matched	sdk/fun_0023ae70.cpp	0				none	platform
-0x23AFA8	func_0023AFA8	60	matched	sdk/fun_0023afa8.c	0				none	platform
-0x23AFE8	func_0023AFE8	60	matched	sdk/fun_0023afe8.c	0				none	platform
-0x23B028	func_0023B028	328	matched	sdk/fun_0023b028.c	0		system		none	platform
+0x23AAF0	func_0023AAF0	640	matched	sdk/fun_0023aaf0.c	0				manual	platform
+0x23AD70	func_0023AD70	52	matched	sdk/fun_0023ad70.cpp	0				manual	platform
+0x23ADA8	func_0023ADA8	120	matched	sdk/fun_0023ada8.c	0		gp		manual	platform
+0x23AE20	func_0023AE20	76	matched	sdk/fun_0023ae20.c	0				manual	platform
+0x23AE70	func_0023AE70	308	matched	sdk/fun_0023ae70.cpp	0				manual	platform
+0x23AFA8	func_0023AFA8	60	matched	sdk/fun_0023afa8.c	0				manual	platform
+0x23AFE8	func_0023AFE8	60	matched	sdk/fun_0023afe8.c	0				manual	platform
+0x23B028	func_0023B028	328	matched	sdk/fun_0023b028.c	0		system		manual	platform
 0x23B170	func_0023B170	184	blocker			system				platform
 0x23B21C	func_0023B21C	8	blocker			remnant				platform
 0x23B228	func_0023B228	16	blocker			system				platform
