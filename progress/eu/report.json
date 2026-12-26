@@ -4,14 +4,15 @@
   "total_code": "1388568",
   "matched_code": "1339884",
   "matched_code_percent": 96.493942,
-  "matched_data_percent": 100.0,
+  "total_data": "525924",
+  "matched_data": "357484",
+  "matched_data_percent": 67.972559,
   "total_functions": 6463,
   "matched_functions": 6349,
   "matched_functions_percent": 98.236113,
   "complete_code": "881460",
   "complete_code_percent": 63.479786,
-  "complete_data_percent": 100.0,
-  "total_units": 430,
+  "total_units": 432,
   "complete_units": 388
  },
  "units": [
@@ -61544,6 +61545,74 @@
     "total_units": 1,
     "complete_units": 1
    }
+  },
+  {
+   "name": "data/rodata-c",
+   "sections": [
+    {
+     "name": ".rodata",
+     "size": "331092",
+     "fuzzy_match_percent": 50.748432,
+     "metadata": {}
+    }
+   ],
+   "functions": [],
+   "metadata": {
+    "complete": false,
+    "progress_categories": [
+     "data"
+    ]
+   },
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "0",
+    "matched_code": "0",
+    "matched_code_percent": 100.0,
+    "total_data": "331092",
+    "matched_data": "168024",
+    "matched_data_percent": 50.748432,
+    "total_functions": 0,
+    "matched_functions": 0,
+    "matched_functions_percent": 100.0,
+    "complete_code": "0",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 0
+   }
+  },
+  {
+   "name": "data/data-c",
+   "sections": [
+    {
+     "name": ".data",
+     "size": "194832",
+     "fuzzy_match_percent": 97.242753,
+     "metadata": {}
+    }
+   ],
+   "functions": [],
+   "metadata": {
+    "complete": false,
+    "progress_categories": [
+     "data"
+    ]
+   },
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "0",
+    "matched_code": "0",
+    "matched_code_percent": 100.0,
+    "total_data": "194832",
+    "matched_data": "189460",
+    "matched_data_percent": 97.242753,
+    "total_functions": 0,
+    "matched_functions": 0,
+    "matched_functions_percent": 100.0,
+    "complete_code": "0",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 0
+   }
   }
  ],
  "version": 2,
@@ -61784,14 +61853,15 @@
     "total_code": "0",
     "matched_code": "0",
     "matched_code_percent": 100.0,
-    "matched_data_percent": 100.0,
+    "total_data": "525924",
+    "matched_data": "357484",
+    "matched_data_percent": 67.972559,
     "total_functions": 0,
     "matched_functions": 0,
     "matched_functions_percent": 100.0,
     "complete_code": "0",
     "complete_code_percent": 100.0,
-    "complete_data_percent": 100.0,
-    "total_units": 0,
+    "total_units": 2,
     "complete_units": 0
    }
   }
