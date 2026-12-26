@@ -5,6 +5,7 @@
 #include "geom.h"
 #include "clock.h"
 #include "guard.h"
+#include "bytes8.h"
 #include "link.h"
 #include "sly2.h"
 #include "so.h"
@@ -385,15 +386,9 @@ extern "C" ALERT *B_003E145C;
 #define B_003E145C (*(ALERT * *)&(*(SW *)&B_003DD490).dlAlert)
 #endif
 
-/* the alert list's link word at 0x20 (PalertFind follows it; one reader, so a local view of guard.h's ALERT) */
-struct ALERTLINK {
-    u8 unknown_0x0[0x20];
-    ALERT *next;
-};
-
 extern "C" ALERT *PalertFind(void *key)
 {
-    for (ALERT *alert = B_003E145C; alert; alert = ((ALERTLINK *)alert)->next) {
+    for (ALERT *alert = B_003E145C; alert; alert = alert->next) {
         if (alert->palo == key)
             return alert;
     }
@@ -416,16 +411,14 @@ s32 PalertEnsure(s32 palo) {
 }
 }
 
-struct Bytes8 { u8 bytes[8]; };
-
 extern "C" ALERT *PalertEnsure_1F82B8();
 
-extern "C" void func_001F82B8(s32 object, s32 value, Bytes8 *bytes) {
+extern "C" void func_001F82B8(s32 object, s32 value, BYTES8 *bytes) {
     ALERT *alert;
     alert = PalertEnsure_1F82B8();
     alert->field_0x10 = value;
     if (bytes != 0) {
-        *(Bytes8 *)&alert->field_0x14 = *bytes;
+        *(BYTES8 *)&alert->field_0x14 = *bytes;
     }
 }
 
@@ -524,7 +517,8 @@ u64 func_001F8500(SO *pso)
 struct SLOTHEAP;
 
 /* a 0x30-byte slot-heap handle on one transform of an object (func_001F8510 builds it: vtable D_002CA2C0, the object at 0x20, its XF at 0x24);
-   the functions from 0x1F87A0 to 0x1F8B58 are handed one (WakeXf, RemoveXfAct, SetXfKind take the two words) and func_001F8BF0 reads its XF */
+   the functions from 0x1F87A0 to 0x1F8B58 are handed one (WakeXf, RemoveXfAct, SetXfKind take the two words) and func_001F8BF0 reads its XF;
+   func_001F85E0 builds the same on an object's part (vtable D_002CA280) */
 struct XFREF {
     int a;
     int b;
@@ -532,7 +526,10 @@ struct XFREF {
     void *vtable;
     u8 unknown_0x10[0x10];
     /* 0x20 */ SO *alo;
-    /* 0x24 */ XF *xf;
+    union {
+        /* 0x24 */ XF *xf;
+        /* 0x24 */ void *part;
+    };
     u8 unknown_0x28[8];
 };
 
@@ -566,23 +563,21 @@ XFREF *func_001F8510(SO *alo, int id, int dof)
     return 0;
 }
 
-struct Node { Node *next; Node *prev; u8 unknown_0x8[4]; void *vtable; u8 unknown_0x10[0x10]; void *owner; void *part; u8 unknown_0x28[0x8]; };
-
 extern char D_002CA280[];
 
 extern "C" void *PpartFindAlo(void *);
 
-extern "C" Node *func_001F85E0(void *owner)
+extern "C" XFREF *func_001F85E0(void *owner)
 {
     void *part = PpartFindAlo(owner);
     if (!part) return 0;
-    Node *node = (Node *)PvAllocSlotheapImpl(&B_003E15CC);
+    XFREF *node = (XFREF *)PvAllocSlotheapImpl(&B_003E15CC);
     memset(node, 0, 0x30);
-    node->owner = owner;
+    node->alo = (SO *)owner;
     node->part = part;
     node->vtable = D_002CA280;
-    node->next = 0;
-    node->prev = 0;
+    node->a = 0;
+    node->b = 0;
     return node;
 }
 

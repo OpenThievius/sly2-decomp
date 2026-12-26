@@ -3,20 +3,7 @@
 #include "gifs.h"
 #include "zpr.h"
 #include "rogwindow.h"
-struct GSTEX0 {
-    u64 TBP0 : 14;
-    u64 TBW : 6;
-    u64 PSM : 6;
-    u64 TW : 4;
-    u64 TH : 4;
-    u64 TCC : 1;
-    u64 TFX : 2;
-    u64 CBP : 14;
-    u64 CPSM : 4;
-    u64 CSM : 1;
-    u64 CSA : 5;
-    u64 CLD : 3;
-};
+#include "gstex0.h"
 extern "C" {
 void AllocStatic__4DMASiP2QW(DMAS *, s32, QW *);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
@@ -51,12 +38,12 @@ extern "C" void func_001BE398(ROGWINDOW *window, ZPR *zpr)
     int bufferWidth = BufferWidthFromPixels(window->width);
     int block = AllocZpr(zpr, BlockCount(window->width, window->height, 64));
     GSTEX0 *tex0 = (GSTEX0 *)&window->tex0;
-    tex0->TBP0 = block;
-    tex0->TBW = bufferWidth;
-    tex0->PSM = 0;
-    tex0->TW = NLog2__FUi(window->width);
-    tex0->TH = NLog2__FUi(window->height);
-    tex0->TCC = 1;
+    tex0->tbp0 = block;
+    tex0->tbw = bufferWidth;
+    tex0->psm = 0;
+    tex0->tw = NLog2__FUi(window->width);
+    tex0->th = NLog2__FUi(window->height);
+    tex0->tcc = 1;
     int framePage = block >> 5;
     int depthPage = ((s32)(sptr)zpr->field_0x8 - 0x100) >> 5;
     GIFS gifs;

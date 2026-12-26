@@ -1,13 +1,13 @@
 #include "sly2.h"
 #include "stackframe.h"
-struct Spawner { u8 unknown_0x0[0x50]; int count; void *points; u8 unknown_0x58[0x3C]; void *templates; int offsetCount; void *offsets; };
+#include "guardspawner.h"
 extern "C" QW g_2a2dd0;
 extern "C" void *AllocateBackMemory(void *);
 extern "C" void *AllocateZeroedBackMemory(void *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(void *, void *);
-extern "C" void AddSpawnerOffset(Spawner *, QW);
-extern "C" void LoadLoFromBrx(Spawner *, void *);
-extern "C" void func_001731B8(Spawner *spawner, void *bis)
+extern "C" void AddSpawnerOffset(GUARDSPAWNER *, QW);
+extern "C" void LoadLoFromBrx(GUARDSPAWNER *, void *);
+extern "C" void func_001731B8(GUARDSPAWNER *spawner, void *bis)
 {
     char frame[0x10];
     int reqStorage[2];
@@ -15,24 +15,24 @@ extern "C" void func_001731B8(Spawner *spawner, void *bis)
     int *req = reqStorage;
     req[0] = 0xE00;
     req[1] = 0x10;
-    spawner->points = AllocateZeroedBackMemory(req);
+    spawner->points = (GUARDSPAWNPOINT *)AllocateZeroedBackMemory(req);
     req[0] = 0x100;
     req[1] = 0x10;
-    spawner->offsets = AllocateBackMemory(req);
+    spawner->offsets = (QW *)AllocateBackMemory(req);
     req[0] = 0x20;
     req[1] = 0x10;
-    spawner->templates = AllocateBackMemory(req);
+    spawner->aplo = (LO **)AllocateBackMemory(req);
     AddSpawnerOffset(spawner, g_2a2dd0);
     LoadLoFromBrx(spawner, bis);
     req[0] = spawner->count * 0x1C;
     req[1] = 0x10;
-    spawner->points = PvAllocSwCopyImpl__FiPv(req, spawner->points);
+    spawner->points = (GUARDSPAWNPOINT *)PvAllocSwCopyImpl__FiPv(req, spawner->points);
     req[0] = spawner->offsetCount << 4;
     req[1] = 0x10;
-    spawner->offsets = PvAllocSwCopyImpl__FiPv(req, spawner->offsets);
-    void *oldTemplates = spawner->templates;
+    spawner->offsets = (QW *)PvAllocSwCopyImpl__FiPv(req, spawner->offsets);
+    void *oldTemplates = spawner->aplo;
     req[0] = 0x20;
     req[1] = 0x10;
-    spawner->templates = PvAllocSwCopyImpl__FiPv(req, oldTemplates);
+    spawner->aplo = (LO **)PvAllocSwCopyImpl__FiPv(req, oldTemplates);
     CStackFrame_Destructor(frame, 2);
 }

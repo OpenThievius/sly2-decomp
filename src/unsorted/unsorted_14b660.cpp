@@ -4,6 +4,7 @@
 #include "splicesizes.h"
 #include "m2c_macros.h"
 #include "types.h"
+#include "cfilelocation.h"
 
 extern "C" {
 extern s32 g_2bd4c0;
@@ -14,18 +15,13 @@ void func_0014B660(void) {
 }
 
 extern "C" {
-typedef struct CFileLocation {
-    u8 unknown_0x0[4];
-    s32 field_0x4;
-    s32 kind;
-} CFileLocation;
 
 s32 CFileLocation_Cb(CFileLocation *location) {
     s32 result;
 
     result = 0;
     if (location->kind == 2) {
-        result = location->field_0x4;
+        result = location->slot;
     }
     return result;
 }

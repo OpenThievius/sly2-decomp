@@ -9,6 +9,7 @@
 #ifndef SLY2_BLOT_H
 #define SLY2_BLOT_H
 #include "types.h"
+#include "dl.h"
 #include "lo.h"
 #include "sl.h"
 #include "job.h"
@@ -50,7 +51,7 @@ struct BLOT : LO {
     /* 0xA8 */ s32 field_0xA8;          /* PostBlotLoad sets -1 */
     /* 0xAC */ s32 modal;               /* readers: PlayBlotLabel, StopBlotLabel (SetBlotModal when set) */
     /* 0xB0 */ s32 fSlowsClock;         /* reader: SetBlotState slows the game clock while the blot is active; func_001DD690, JobMenu_PostLoad, MemcardMenu_PostLoad set it to 1 on the menu's blot */
-    u8 unknown_0xB4[0x8];
+    /* 0xB4 */ DLE dleModal;            /* SW::dlBlotModal (Sw_Construct: ibDle 0xB4): IsBlotCovered walks it */
     /* 0xBC */ s32 field_0xBC;          /* LoadBlotFromBrx reads it from the stream; PostBlotLoad finds the world's font when it is set */
     /* 0xC0 */ BLOTSTREAM *pstream;     /* LoadBlotFromBrx: the streamed record */
     /* 0xC4 */ void *palloc;            /* LoadBlotFromBrx: B_003E1C70 (streamed) or B_003E1C80 (movie) */

@@ -6,10 +6,6 @@
 #include "m2c_macros.h"
 #include "subtitle.h"
 
-struct GRFCHAR { unsigned grf; unsigned char ch; u8 unknown_0x5[3]; };
-
-struct GRFTABLE { GRFCHAR entry[16]; };
-
 extern "C" {
 extern const GRFTABLE RO_002A97F8;
 extern const char RO_STR_002A9878[];

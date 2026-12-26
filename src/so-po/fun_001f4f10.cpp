@@ -1,12 +1,12 @@
 #include "sly2.h"
-struct PMF { s64 v; } __attribute__((packed));
 #include "so.h"
 #include "pmfarg.h"
 #include "oxa.h"
+#include "pmf8.h"
 extern "C" char B_003DD490[];
-extern PMF D_002A8278;
+extern PMF8 D_002A8278;
 extern "C" void QueueSwCallbackOnce(char *, SO *, PMFARG, int);
-#define PM PMF_ARG(D_002A8278, D_002A8278.v)
+#define PM PMF_ARG(D_002A8278, D_002A8278.value)
 
 void func_001F4F10(SO *so)
 {

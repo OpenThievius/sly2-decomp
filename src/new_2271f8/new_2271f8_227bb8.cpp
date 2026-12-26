@@ -17,28 +17,29 @@ struct BSP;
 #include "alloc.h"
 #include "xfm.h"
 
-/* A local volume layout (no shared type: BSPZONE is not retyped here): func_00227C90 reads the bounding sphere (centre 0x110, radius 0x120)
-   and the BSP tree at 0xEC, func_00227D20 the node count at 0xE4. */
-struct VOLUME { u8 unknown_0x0[0xE4]; int cnode; u8 unknown_0xE8[4]; BSP *pbsp; u8 unknown_0xF0[0x20]; QW center; float radius; };
+struct VOLUMEGEOM {
+    s32 cvert;
+    void *averts;
+};
+
+/* A volume with a BSP tree, an XFM (no shared type: BSPZONE is not retyped here): LoadVolumeFromBrx reads it, func_00227C90 and func_00227D20 test a point
+   and a sphere against it. */
+struct VOLUME : XFM {
+    /* 0xE0 */ u8 unknown_0xE0[0x4];
+    /* 0xE4 */ s32 cnode;
+    u8 unknown_0xE8[0x4];
+    /* 0xEC */ BSP *pbsp;
+    /* 0xF0 */ VOLUMEGEOM geom;
+    u8 unknown_0xF8[0x18];
+    /* 0x110 */ QW center;
+    /* 0x120 */ f32 radius;   /* the bounding sphere's, squared */
+};
 
 extern "C" QW ConvertAloPos(void *, VOLUME *, QW);
 
 extern "C" int PcgtPointInCbspQuick__FP4CBSPP6VECTOR(void *, int, QW);
 
 struct BufferedStream;
-
-struct VOLUMEGEOM {
-    s32 cvert;
-    void *averts;
-};
-
-struct VOLUME_227BB8 : XFM {
-    u8 bspc[0x10];
-    VOLUMEGEOM geom;
-    u8 unknown_0xF8[0x18];
-    QW center;
-    u32 radiusSquared;
-};
 
 extern "C" void LoadXfmFromBrx(void *, BufferedStream *);
 
@@ -50,20 +51,20 @@ extern "C" QW ComputeVertexMinimum(s32, void *);
 
 extern "C" QW ComputeVertexMaximum(s32, void *);
 
-extern "C" void LoadVolumeFromBrx(VOLUME_227BB8 *pvolume, BufferedStream *pbis)
+extern "C" void LoadVolumeFromBrx(VOLUME *pvolume, BufferedStream *pbis)
 {
     LoadXfmFromBrx(pvolume, pbis);
     ReadMeshFromStream(pbis, &pvolume->geom);
-    ReadFaceTree(pbis, &pvolume->geom, pvolume->bspc);
+    ReadFaceTree(pbis, &pvolume->geom, pvolume->unknown_0xE0);
     if (pvolume->geom.cvert > 0) {
         QW minimum = ComputeVertexMinimum(pvolume->geom.cvert, pvolume->geom.averts);
         QW maximum = ComputeVertexMaximum(pvolume->geom.cvert, pvolume->geom.averts);
         VectorHolder half = VectorHolderFromFloat(0.5f);
         QW center = BlendX(half.m_q, minimum, half.m_q, maximum);
         pvolume->center = center;
-        StoreLaneXWord(&pvolume->radiusSquared, SquaredLength(VectorSub(center, minimum)));
+        StoreLaneXWord((u32 *)&pvolume->radius, SquaredLength(VectorSub(center, minimum)));
     } else {
-        *(f32 *)&pvolume->radiusSquared = -3.4028235e38f;
+        pvolume->radius = -3.4028235e38f;
     }
 }
 

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "crv.h"
-struct CONSTR;
-struct CRVMC { CRV *pcrv; CONSTR *pconstr; QW pos; };
+#include "crvmeasure.h"
 extern "C" float GMeasureCrvU(CRVMC *, float);
 extern "C" float UWrapCrv(CRV *, float);
 extern "C" float SFromCrvU(CRV *, float);

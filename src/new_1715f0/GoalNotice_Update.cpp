@@ -15,7 +15,6 @@ extern SW B_003DD490;
 
 /* what STEPGUARD::field_0xFC4 points at: only its divisor at 0x20 is read, here */
 struct DIVISOR { u8 unknown_0x0[0x20]; float gDivisor; };
-struct TARGET { int a[4]; QW pos; };
 
 extern "C" {
 void func_001EEF98(GOALNOTICE *);
@@ -27,8 +26,8 @@ int func_00175D00(GOALNOTICE *);
 void GoalNotice_SetState(GOALNOTICE *, int);
 QW PosLoWorld(void *);
 PATHZONE *PpathzoneFindPos(QW, int);
-void func_002562A8(TARGET *);
-void SetGoalTarget(GOAL *, TARGET *);
+void func_002562A8(GOALTARGET *);
+void SetGoalTarget(GOAL *, GOALTARGET *);
 int FGoalReactDone(GOAL *);
 int FGoalAnimDone(GOAL *);
 int func_0017B7F8(GOAL *);
@@ -60,7 +59,7 @@ static inline int FMoved(QW current, QW last)
 
 extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
 {
-    TARGET target;
+    GOALTARGET target;
     func_001EEF98(pgoal);
     int state;
     do {

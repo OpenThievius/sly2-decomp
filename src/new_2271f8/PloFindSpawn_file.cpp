@@ -11,6 +11,7 @@
 #include "bis.h"
 #include "po.h"
 #include "alloc.h"
+#include "vectorquad.h"
 
 
 extern "C" SPAWN *PloFindSpawn(SW *psw, int oid, int oidContext)
@@ -226,7 +227,7 @@ extern "C" u8 B_002F66B0[]; /* the movie queue */
 
 extern "C" void UpdateWarp(WARP *pwarp)
 {
-    union { QW q; float f[4]; } pos; /* VECTOR local: retail stores the QW at sp+0 */
+    VECTORQUAD pos;
     UpdateLo(pwarp);
     switch (pwarp->state) {
     case 4: {

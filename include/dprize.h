@@ -16,11 +16,11 @@
 #include "sma.h"
 
 
-/* the data of message 10 (an SMA event) that HandleDprizeMessage reads */
+/* the data of message 10, an SMA entering a state: NotifySmaSpliceOnEnterState fills it, HandleDprizeMessage reads it */
 struct SMAMSG {
     /* 0x0 */ struct SMA *psma;
-    u8 unknown_0x4[0x4];
-    /* 0x8 */ s32 event; /* 0x186: the prize's own animation ended */
+    /* 0x4 */ s32 oidFrom; /* the id of the state it leaves (NotifySmaSpliceOnEnterState) */
+    /* 0x8 */ s32 event; /* the id of the state it enters; 0x186: the prize's own animation ended */
 };
 
 /* what a prize's collect and expire hooks are: an object whose slot 51 (offset 0x198) takes a message {1, source}; its class is not

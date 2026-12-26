@@ -2,14 +2,14 @@
 #include "sly2.h"
 #include "tn.h"
 #include "sw.h"
+#include "bytes8.h"
 
 #define OBJECT_FLAG_SET 2
 #define NO_OVERRIDE (-1)
 
-struct EightBytes { char bytes[8]; };
 extern "C" {
 extern const QW D_002C41C0;
-extern const EightBytes D_002C41D0;
+extern const BYTES8 D_002C41D0;
 void InitXfm(void *);
 void func_001A6CA8(void *, int);
 void InitCameraZone(TN *ptn)
@@ -22,7 +22,7 @@ void InitCameraZone(TN *ptn)
     ptn->field_0x174 = 1.0f;
     ptn->field_0x180 = -1;
     ptn->field_0x1A0 = *initialValue;
-    *(EightBytes *)ptn->field_0x1B0 = D_002C41D0;
+    *(BYTES8 *)ptn->field_0x1B0 = D_002C41D0;
     ptn->tnsOverride = NO_OVERRIDE;
     ptn->flags = 7;
     func_001A6CA8(ptn, 1);

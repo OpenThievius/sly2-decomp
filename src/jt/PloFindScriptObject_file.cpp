@@ -16,8 +16,6 @@ struct CMD { unsigned op; int a; int b; int c; int d; float e; };
 
 struct CMDPOS { unsigned op; int a; QW *ppos; float g; };
 
-struct GTARGET { LO *target0; LO *target1; QW vec2; };
-
 struct OBJ2 { u8 unknown_0x0[8]; float value; };
 
 struct GOALSCRIPT : GOAL {
@@ -74,14 +72,14 @@ extern "C" int func_001EF038(GOALSCRIPT *);
 
 extern "C" GOAL *func_00205438(STEPGUARD *, int);
 
-extern "C" void func_002562A8(GTARGET *);
+extern "C" void func_002562A8(GOALTARGET *);
 
 
-static inline void InitGoalTarget(GTARGET *ptarget) { func_002562A8(ptarget); }
+static inline void InitGoalTarget(GOALTARGET *ptarget) { func_002562A8(ptarget); }
 
 extern "C" void ExecuteGuardScriptCmd(GOALSCRIPT *self, CMD *cmd) {
     VECTOR position;
-    GTARGET target;
+    GOALTARGET target;
     float heading;
     int *argument;
     int asegResult;
@@ -166,16 +164,16 @@ extern "C" void ExecuteGuardScriptCmd(GOALSCRIPT *self, CMD *cmd) {
         CMD *current = self->pcmd;
         int objectId = current->a;
         if (objectId == -1) {
-            target.vec2 = *((CMDPOS *)current)->ppos;
+            target.pos = *((CMDPOS *)current)->ppos;
             self->value48 = ((CMDPOS *)current)->g;
         } else {
             LO *found = PloFindScriptObject_1715F0(self, objectId);
             if (found != 0) {
                 func_00171AF8_1715F0(self, found, 0, &self->value48);
                 if (FIsBasicDerivedFrom(found, 0xA))
-                    target.target0 = found;
+                    target.pcrv = found;
                 else
-                    target.target1 = found;
+                    target.plo = found;
             }
         }
         STEPGUARD *player = (STEPGUARD *)self->pstep;
@@ -331,14 +329,12 @@ extern "C" void GoalBrain_SetCommand_171D58(int brain, void *command);
 
 extern "C" void *memset_171D58(void *, int, unsigned);
 
-struct Cmd_171D58 { int kind; u8 unknown_0x4[0x6C]; };
-
 extern "C" void func_00171D58(void *self, LO *plo) {
-    Cmd_171D58 command __attribute__((aligned(16)));
+    GOALCMD command __attribute__((aligned(16)));
     int brain = func_00205458_171D58(self, 0x9C);
     if (brain != 0) {
         memset_171D58(&command, 0, 0x70);
-        command.kind = 1;
+        command.type = 1;
         GoalBrain_SetCommand_171D58(brain, &command);
     }
 }

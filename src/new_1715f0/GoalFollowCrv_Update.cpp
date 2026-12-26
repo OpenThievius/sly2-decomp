@@ -5,14 +5,8 @@
 #include "goals.h"
 #include "crv.h"
 #include "phys.h"
+#include "link.h"
 
-/* The region link a solid object's PHYS points at (PHYS::plink): only the part func_001BD718's caller reads. */
-struct LINK {
-    u8 unknown_0x0[0x10];
-    /* 0x10 */ s32 id;         /* GoalFollowCrv_Update passes it as the second argument */
-    u8 unknown_0x14[0xC];
-    /* 0x20 */ u8 region[1];   /* GoalFollowCrv_Update passes its address as the third argument */
-};
 
 /* The curve family object GoalFollowCrv_Update follows (a CRV subclass, 0x1D8 and up: the class table has CRV children of 0x1C0 to 0x1F0). */
 struct CRVBUSY : CRV {
@@ -30,7 +24,7 @@ void FindCrvClosestPointAll(CRV *, QW, void *, int, int, int, float *);
 void GoalFollowCrv_Steer(GOALFOLLOWCRVSTATE *);
 QW PosLoWorld(void *);
 float SDiffCrv(CRV *, float, float);
-unsigned func_001BD718(QW, int, void *, CRV *, float, int, CRV **, float *);
+unsigned func_001BD718(QW, PATHZONE *, void *, CRV *, float, int, CRV **, float *);
 void func_001EEF98();
 extern char B_003DD020[];
 void GoalFollowCrv_Update(GOALFOLLOWCRVSTATE *self) {
@@ -50,9 +44,9 @@ void GoalFollowCrv_Update(GOALFOLLOWCRVSTATE *self) {
                 PHYS *pphys = GOAL_GUARD(self)->pphys;
                 LINK *plink = 0;
                 if (pphys != 0) plink = pphys->plink;
-                int id = 0;
-                if (plink != 0) id = plink->id;
-                unsigned result = func_001BD718(pos, id, GOAL_GUARD(self)->pphys->plink->region, self->pcrv, self->s, self->reverse == 0, &self->pcrvLast, &self->diff);
+                PATHZONE *pzone = 0;
+                if (plink != 0) pzone = plink->zone;
+                unsigned result = func_001BD718(pos, pzone, GOAL_GUARD(self)->pphys->plink->region, self->pcrv, self->s, self->reverse == 0, &self->pcrvLast, &self->diff);
                 self->result = result;
                 switch (result) {
                 case 0:

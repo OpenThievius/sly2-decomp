@@ -2,8 +2,8 @@
 #include "sohit.h"
 #include "pmfarg.h"
 #include "sw.h"
+#include "pmf8.h"
 extern "C" {
-struct PMF8 { u64 value; } __attribute__((packed)); /* a pointer to member function: 8 bytes, read whole (CancelSwCallbacks's PMF) */
 void QueueSwCallback(SW *psw, SOHIT *pso, PMFARG, void *pother);
 extern SW B_003DD490;
 extern const PMF8 D_002A5630;

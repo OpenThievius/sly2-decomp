@@ -10,31 +10,9 @@
 #include "jt.h"
 #include "phys.h"
 #include "ps2inline.h"
-
-/* an object the player takes as its input source (JT::pseqnode): slot 1 runs when it is taken, slot 2 when it leaves */
-struct SEQNODEBASE {
-    u8 unknown_0x0[0xC];
-    virtual void Slot1();
-    virtual void Slot2();
-};
-struct SEQNODE : SEQNODEBASE {
-    /* 0x10 */ s32 cref;  /* readers: Seqnode_AddRef, Seqnode_Release (AddJsgContext_file.cpp): the reference count */
-    u8 unknown_0x14[0x2C];
-    /* 0x40 */ s32 *precDrive; /* readers: func_00143DE8 tests the kind word of the record; SetSeqnodeDrive, the seqnode's drive JSGE (AddJsgContext_file.cpp, whose jsgek is that first word) */
-};
-
-/* the binoculars' part of the player (JT::PvBinoc()): the state word bevy_player_p15_binoc_active tests */
-struct BINOC {
-    /* 0x0 */ JT *pjt; /* readers: bevy_player_p15_binoc_default stores its argument; UpdateBinoc, SetBinocHudState (bevy_player_p15_binoc_default_file.cpp) */
-    /* 0x4 */ u32 state;
-};
-
-/* the damage JT_FLethalHit judges */
-struct HITINFO {
-    u8 unknown_0x0[0xC];
-    /* 0xC */ s32 grf;
-    /* 0x10 */ s32 field_0x10;
-};
+#include "jtzappart.h"
+#include "binoc.h"
+#include "seqnode.h"
 
 extern "C" {
 void TranslateStepToPos(JT *pjt);
@@ -86,7 +64,7 @@ void func_00143DE8(JT *pjt, SEQNODE *pseqnodeNew)
     pjt->pseqnode = pseqnodeNew;
     if (pseqnodeNew == 0)
         return;
-    pseqnodeNew->Slot1();
+    pseqnodeNew->OnAdd();
     GoalStack_Clear(pjt->pgoalstack());
     if (bevy_player_p15_binoc_active(pjt))
         SetBinocState(pjt->PvBinoc(), -1);
@@ -278,7 +256,7 @@ extern "C" int func_00144388(JT *pjt, int target)
 
 extern "C" {
 s32 bevy_player_p15_binoc_active(JT *pjt) {
-    return ((BINOC *)pjt->PvBinoc())->state < 3U;
+    return (u32)((BINOC *)pjt->PvBinoc())->state < 3U;
 }
 
 s32 func_001443E8(JT *pjt) {
@@ -294,9 +272,9 @@ s32 func_00144408(JT *pjt) {
 }
 }
 
-extern "C" int JT_FLethalHit(JT *pjt, HITINFO *phit) {
-    if (-phit->field_0x10 < pjt->field_0xDFC) return 0;
-    switch (phit->grf) {
+extern "C" int JT_FLethalHit(JT *pjt, ZPD *phit) {
+    if (-phit->dhealth < pjt->field_0xDFC) return 0;
+    switch (phit->grftak) {
     case 0:
     case 1:
     case 0x80000:

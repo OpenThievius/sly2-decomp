@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "stepguard.h"
-#include "goal.h"
-/* the goal: only its word at 0x40 is read here (one reader: a local view) */
-struct GOAL_176060 : GOAL { u8 unknown_0x30[0x10]; int busy; };
+#include "goals.h"
 extern "C" int func_0020A7E0(ALERT *);
-int func_00176060(GOAL_176060 *obj)
+int func_00176060(GOALNOTICE *obj)
 {
     int result;
-    if (obj->busy) {
+    if (obj->field_0x40) {
         result = 0;
     } else {
         STEPGUARD *parent = (STEPGUARD *)obj->pstep;

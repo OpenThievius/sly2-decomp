@@ -15,6 +15,7 @@
 #include "clq.h"
 #include "sw.h"
 #include "vectorops.h"
+#include "vectorquad.h"
 
 struct SO;
 
@@ -30,15 +31,10 @@ extern "C" QW g_2a2dc0;
 
 extern "C" QW g_2a2dd0;
 
-union VECTORQ {
-    QW q;
-    VECTOR v;
-};
-
 extern "C" QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW origin, QW target, float blend, QW velocityBasis, SO *pso)
 {
     float sinBlend = sinf(blend);
-    VECTORQ flat;
+    VECTORQUAD flat;
     flat.q = VectorSubByReference(target, origin);
     float height = flat.v.z;
     flat.v.z = 0.0f;
@@ -55,7 +51,7 @@ extern "C" QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW origin, QW target,
     {
         float root = Sqrt(speed);
         speed = distance * root / cosf(angle);
-        VECTORQ direction;
+        VECTORQUAD direction;
         direction.q = flat.q;
         direction.v.z = distance * tanf(angle);
         QW unit = ScaleByReciprocalX(direction.q, SqrtX(DotProduct(direction.q, direction.q)));
@@ -67,40 +63,8 @@ extern "C" QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW origin, QW target,
 
 INCLUDE_ASM(0X1D69F0);
 
-struct IVec { int x; float y; int z; };
-
-/* a launcher: an LO subclass (InitLaunch calls InitLo on it; LO's 0x50 bytes, then its own from 0x50) */
-struct Launch : LO {
-    u8 unknown_0x50[0x20];
-    int a0, a1, a2;
-    u8 unknown_0x7C[4];
-    int f80; float f84;
-    u8 unknown_0x88[8];
-    int f90; float f94; int f98;
-    u8 unknown_0x9C[4];
-    int fA0; float fA4;
-    u8 unknown_0xA8[8];
-    float fB0;
-};
-
 extern "C" void InitLo();
 
-extern "C" void InitLaunch(Launch *self) {
-    InitLo();
-    self->a0 = 0;
-    int *a = &self->a0;
-    int *c = &self->f90;
-    a[1] = 0;
-    a[2] = 0;
-    self->f80 = 0;
-    self->f84 = 3.4028235e38f;
-    self->f90 = 0;
-    ((float *)c)[1] = 1.0f;
-    c[2] = 0;
-    self->fB0 = 0.5f;
-    self->fA4 = 3.4028235e38f;
-    self->fA0 = 0;
-}
 
 /* a launcher (InitLaunch sets its defaults): where it aims, how far ahead it leads the target and what it gives the object it launches */
 struct LAUNCH : LO {
@@ -117,6 +81,23 @@ struct LAUNCH : LO {
     /* 0xA8 */ LM lmSpin;        /* a random angular speed */
     /* 0xB0 */ f32 blend;        /* FCalculateMuzzleVelocity's: how much the shot arcs */
 };
+
+extern "C" void InitLaunch(LAUNCH *plaunch) {
+    InitLo();
+    plaunch->clqLead.g0 = 0.0f;
+    CLQ *pclqLead = &plaunch->clqLead;
+    CLQ *pclqDistance = &plaunch->clqDistance;
+    pclqLead->g1 = 0.0f;
+    pclqLead->g2 = 0.0f;
+    plaunch->lmLead.gMin = 0.0f;
+    plaunch->lmLead.gMax = 3.4028235e38f;
+    plaunch->clqDistance.g0 = 0.0f;
+    pclqDistance->g1 = 1.0f;
+    pclqDistance->g2 = 0.0f;
+    plaunch->blend = 0.5f;
+    plaunch->lmDistance.gMax = 3.4028235e38f;
+    plaunch->lmDistance.gMin = 0.0f;
+}
 
 /* class 0x50, the missile: slot 78 is FireMissile */
 struct LAUNCHMISSILE : BOMB {
@@ -199,11 +180,6 @@ static inline QW NormalizeOr(QW v, QW fallback)
     return ScaleByReciprocalX(v, length);
 }
 
-union VU_SCALE {
-    QW q;
-    VECTOR v;
-};
-
 /* lane x of `scale` along `v`, or along the fallback axis when `v` is too short to have a direction */
 static inline QW ScaledUnit(QW v, QW scale)
 {
@@ -219,7 +195,7 @@ static inline QW PosAlongX(QW pos, QW v, QW scale)
 /* a vector of length `length` along `v` */
 static inline VectorHolder VectorOfLength(VectorHolder v, const float &length)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = VectorFromMemory(length);
     VectorHolder scaled;
     scaled.m_q = ScaledUnit(v.m_q, scale.q);
@@ -229,7 +205,7 @@ static inline VectorHolder VectorOfLength(VectorHolder v, const float &length)
 /* `pos` moved `distance` along `v` */
 static inline VectorHolder PosAlong(VectorHolder pos, VectorHolder v, float distance)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     scale.q = VectorFromFloat(distance);
     VectorHolder moved;
     moved.m_q = PosAlongX(pos.m_q, v.m_q, scale.q);

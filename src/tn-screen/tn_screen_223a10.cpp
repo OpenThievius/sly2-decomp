@@ -10,13 +10,12 @@
 #include "cm.h"
 #include "sw.h"
 #include "vu0inline.h"
+#include "cstackframe.h"
 
 extern "C" float FtndCptnSquishConstraint(void *unused, QW normal, void *unused2, QW *plane)
 {
     return FloatFromWord(VectorWordX(PlaneDistance(plane[1], normal)));
 }
-
-class CStackFrame { public: CStackFrame(); ~CStackFrame(); };
 
 struct SOBSP;
 

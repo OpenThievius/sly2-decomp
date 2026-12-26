@@ -8,6 +8,7 @@
 #define SLY2_RIP_H
 #include "types.h"
 #include "dl.h"
+#include "matrix3q.h"
 #include "emitter.h"
 #ifdef __cplusplus
 #include "so.h"
@@ -56,9 +57,14 @@ struct RIP {
     u8 unknown_0x24[0xC];
     QW field_0x30;
 #endif
-    /* 0x40 */ QW field_0x40;       /* InitRip: the first three quadwords of a 0x2A2D00 table */
-    /* 0x50 */ QW field_0x50;
-    /* 0x60 */ QW field_0x60;
+    union {
+        struct {
+            /* 0x40 */ QW field_0x40;       /* InitRip: the first three quadwords of a 0x2A2D00 table */
+            /* 0x50 */ QW field_0x50;
+            /* 0x60 */ QW field_0x60;
+        };
+        struct MATRIX3Q rotation; /* PostLeafEmit, MoveDelayedEffect */
+    };
     /* 0x70 */ QW pos;              /* readers: UpdateRip (passed to SO slot 73), MoveFacingEffect (kept in posPrev); InitRip sets it */
     /* 0x80 */ QW posPrev;          /* InitRip sets it to the position it gets; TouchDroplet reads it */
     /* 0x90 */ QW field_0x90;       /* reader: RenderFlying (the axis it builds its matrix on) */

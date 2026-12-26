@@ -6,13 +6,10 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
+#include "hitmark.h"
 
 struct ALO;
 struct SO;
-/* a hit mark: an effect held on what was hit */
-struct STUCK : RIP {
-    s32 anchor; /* 0xF0: the transform its position is given in */
-};
 #define RIPKIND_HIT_MARK 10
 
 extern "C" {

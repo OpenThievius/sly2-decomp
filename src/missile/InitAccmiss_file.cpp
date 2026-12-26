@@ -9,6 +9,9 @@
 #include "cm.h"
 
 #include "xfm.h"
+#ifndef __mips__
+#include <new> /* host: placement new */
+#endif
 /* ACCMISS, class 44 (0x140 bytes) of retail's class table, a child of class 3 (XFM, 0xE0 bytes): InitAccmiss starts with InitXfm. */
 struct ACCMISS : XFM {
     u8 unknown_0xE0[0x20];
@@ -93,19 +96,18 @@ void Camobj_RemoveFocalUser(CAMOBJ *camobj) {
 }
 
 extern "C" {
-typedef struct CAMOBJ_12E760 {
-    u8 unknown_0x0[0xC];
-    void *field_0xC;
-} CAMOBJ_12E760;
-
-struct CPLCY *InitCplcy();
+CPLCY *InitCplcy();
 
 extern char D_002CAB90[];
 
-CAMOBJ_12E760 *InitCplcyCamobj(CAMOBJ_12E760 *camobj) {
+CPLCYCAMOBJ *InitCplcyCamobj(CPLCYCAMOBJ *pcplcy) {
+#ifdef __mips__
     InitCplcy();
-    camobj->field_0xC = D_002CAB90;
-    return camobj;
+    ((CPLCYVIEW *)pcplcy)->vtable = D_002CAB90;
+    return pcplcy;
+#else
+    return new (pcplcy) CPLCYCAMOBJ;
+#endif
 }
 }
 
@@ -144,9 +146,7 @@ void bevy_classes_k30_cam_deactivate(CPLCYCAMOBJ *pk30cam, s32 pso, CAMOBJ *pcm)
 }
 }
 
-struct M4 { QW row[4]; };
-
-struct Locals12E858 { QW copy[3]; QW negZ; QW negX; QW rowY; M4 mat; QW negone; };
+struct Locals12E858 { QW copy[3]; QW negZ; QW negX; QW rowY; MATRIX4 mat; QW negone; };
 
 
 extern "C" QW PosLoWorld(void *);
@@ -155,7 +155,7 @@ extern "C" QW *PmatLoWorld(void *);
 
 extern "C" void SetCmLookAt(CM *, float, float, QW, QW);
 
-extern "C" void SetCmPosMat(CM *, M4 *);
+extern "C" void SetCmPosMat(CM *, MATRIX4 *);
 
 extern "C" void SetCmFov(CM *, float);
 
@@ -182,7 +182,7 @@ extern "C" void CplcyCamobj_Update(CPLCYCAMOBJ *self)
     } else {
         QW *m = PmatLoWorld(camobj);
         Locals12E858 l;
-        M4 *mat = &l.mat;
+        MATRIX4 *mat = &l.mat;
         QW row0 = m[0];
         QW negone = VectorFromFloat(-1.0f);
         l.copy[0] = row0;

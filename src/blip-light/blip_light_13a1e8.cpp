@@ -15,13 +15,8 @@
 #include "matrix3q.h"
 #include "vifs.h"
 #include "stackframe.h"
+#include "drawentry.h"
 
-/* the draw item the frame's list keeps for a DMA chain */
-struct DRAWITEM {
-    s32 kind;
-    f32 value;
-    u8 *pbDma;
-};
 /* the counts the blip microprogram reads before each buffer */
 struct BLIPTAG {
     u16 uAddrBlips;
@@ -45,7 +40,7 @@ MATRIX3Q *PmatLoWorld(LO *);
 int FInsideCmFrustrum(CM *, QW, QW);
 int FInsideCmMrd(CM *, QW, float *, float);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
-DRAWITEM *AddDrawEntry();
+DRAWENTRY *AddDrawEntry();
 void func_0013A688(BLIPG *);
 void AddDmaCnt__4DMAS(void *);
 void EndDmaCnt__4DMAS(void *);
@@ -127,9 +122,9 @@ extern "C" void DrawBlipg(BLIPG *pblipg)
         return;
     }
     int cheader = 0;
-    DRAWITEM *pitem = AddDrawEntry();
+    DRAWENTRY *pitem = AddDrawEntry();
     pitem->kind = 0xC;
-    pitem->value = 0.0f;
+    pitem->zSort = 0.0f;
     u8 *pbDma = g_2dea28.pbCur;
     AddDmaCnt__4DMAS(&g_2dea28);
     for (BLIP *pblip = (BLIP *)pblipg->dlBlips.head; pblip; pblip = (BLIP *)pblip->dle.next) {
@@ -167,7 +162,7 @@ extern "C" void DrawBlipg(BLIPG *pblipg)
     }
     EndDmaCnt__4DMAS(&g_2dea28);
     AddDmaRet__4DMAS(&g_2dea28);
-    pitem->pbDma = pbDma;
+    pitem->pqwPacket = (u32 *)pbDma;
     CStackFrame_Destructor(&frame, 2);
 }
 

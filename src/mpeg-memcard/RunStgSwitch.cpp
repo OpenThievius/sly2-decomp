@@ -1,21 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "lo.h"
 #include "sw.h"
-
-struct STGNODE { int id; int fForward; int count; void *ents; };
-struct STGPART { int unknown; int active; };
-struct STGSWITCH : LO {
-    u8 unknown_0x50[0x100];
-    /* 0x150 */ int cpart;
-    /* 0x154 */ STGPART *apart;
-    /* 0x158 */ int cframe;
-    /* 0x15C */ int istage;
-    /* 0x160 */ int cstage;
-    /* 0x164 */ STGNODE *anode;
-    /* 0x168 */ int grfFx;
-    /* 0x16C */ LO *ploHit;
-    /* 0x170 */ int kind;
-};
+#include "stgswitch.h"
 
 extern "C" {
 int FStgSwitchDone(STGSWITCH *);
@@ -55,9 +41,9 @@ void RunStgSwitch(STGSWITCH *psw)
     if (psw->ploHit == 0 || !FIsBasicDerivedFrom(psw->ploHit, 0x38) || FIsBasicDerivedFrom(psw->ploHit, 0x3C) != 0)
         SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(psw), psw->ploHit);
     if (pnode->fForward > 0) {
-        psw->cframe++;
-        if (psw->cframe >= pnode->fForward) {
-            psw->cframe = 0;
+        psw->fPending++;
+        if (psw->fPending >= pnode->fForward) {
+            psw->fPending = 0;
             psw->istage++;
             if (psw->istage >= psw->cstage) {
                 psw->PostMessage(0x10, psw);
@@ -69,8 +55,8 @@ void RunStgSwitch(STGSWITCH *psw)
     if (FStgSwitchInStageRange(psw) != 0) {
         pnode = &psw->anode[psw->istage];
         if (pnode->fForward <= 0) {
-            for (int ipart = 0; ipart < psw->cpart; ipart++)
-                psw->apart[ipart].active = 0;
+            for (int iclass = 0; iclass < psw->cclass; iclass++)
+                psw->aclass[iclass].field_0x4 = 0;
         }
     }
 }

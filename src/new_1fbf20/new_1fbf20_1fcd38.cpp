@@ -154,7 +154,8 @@ extern "C" int func_001FD0C0(void *pmgr, unsigned index)
     return D_002C3C40[index];
 }
 
-struct OIDV { int unknown_0x0[2]; int w8; u8 unknown_0xC[0x38 - 0xC]; int w38; int w3C; };
+/* an object id (OIDB, sndsystem.h) by the words its readers combine */
+struct OIDV { u32 w0; u32 w4; u32 w8; u8 unknown_0xC[0x34 - 0xC]; u32 w34; u32 w38; u32 w3C; };
 
 extern "C" void ReadBufferedStreamBytes(BufferedStream *, int, void *);
 
@@ -276,8 +277,6 @@ extern "C" void LoadSndFromBrx(SNDSYSTEM *snd, BufferedStream *stream)
     }
 }
 
-struct SndRec { unsigned w0; unsigned w1; u8 unknown_0x8[0x2C]; unsigned w34; unsigned w38; unsigned w3c; };
-
 extern "C" int snd_BankLoadByLoc(unsigned, int);
 
 extern "C" void snd_ResolveBankXREFS();
@@ -290,11 +289,11 @@ void LoadSndBank(SNDSYSTEM *snd)
         CFileLocation loc;
         loc.kind = 2;
         loc.Clear();
-        SndRec *rec = (SndRec *)&snd->oid;
+        OIDV *rec = (OIDV *)&snd->oid;
         int valid;
         if (!rec) valid = 0; else {
-            unsigned x = rec->w1;
-            unsigned y = rec->w3c;
+            unsigned x = rec->w4;
+            unsigned y = rec->w3C;
             loc.kind = 2;
             loc.slot = x ^ y;
             loc.hash = (rec->w0 ^ rec->w34) + 0xCA0;
@@ -578,9 +577,17 @@ void func_001FDEC0(SNDSYSTEM *psnd) {
 }
 }
 
-struct Entry { s16 delay; u8 unknown_0x2[6]; };
+/* a cue of a stream, one of the eight-byte records at SNDENT::data */
+struct STREAMCUE {
+    /* 0x0 */ s16 delay; /* UpdateStreamCues: the time after the cue before, in sixtieths of a second */
+    /* 0x2 */ s16 kind;  /* RunStreamCue: which of SNDSYSTEM::aplo it is for, -1 for none */
+    union {
+        /* 0x4 */ s32 oid;    /* RunStreamCue hands it to SetSmaGoal */
+        /* 0x4 */ f32 closed; /* kind 3: SetAloEyesClosed */
+    };
+};
 
-extern "C" void RunStreamCue_1FDEC8(SNDSYSTEM *, Entry *);
+extern "C" void RunStreamCue_1FDEC8(SNDSYSTEM *, STREAMCUE *);
 
 extern "C" void StopStream_1FDEC8(SNDSYSTEM *);
 
@@ -606,7 +613,7 @@ extern "C" void UpdateStreamCues(SNDSYSTEM *self) {
                 if (Ticks(self->pambStream->played) * 3.390842e-9f > 0.0f || sub->level <= self->total) StopStream_1FDEC8(self);
             } else {
                 while (self->icue < sub->count) {
-                    Entry *entry = &((Entry *)sub->data)[self->icue];
+                    STREAMCUE *entry = &((STREAMCUE *)sub->data)[self->icue];
                     f32 delay = (f32)entry->delay * 0.016666668f;
                     if (!(Ticks(self->pambStream->played) * 3.390842e-9f >= self->elapsed + delay)) break;
                     RunStreamCue_1FDEC8(self, entry);
@@ -622,13 +629,11 @@ struct SMA;
 
 struct ALO;
 
-struct Cue_1FE0E8 { short unknown_0x0; short kind; union { int oid; float closed; }; };
-
 extern "C" void SetAloEyesClosed(ALO *, float);
 
 void SetSmaGoal__FP3SMA3OID(SMA *, int);
 
-extern "C" void RunStreamCue(SNDSYSTEM *stream, Cue_1FE0E8 *cue)
+extern "C" void RunStreamCue(SNDSYSTEM *stream, STREAMCUE *cue)
 {
     int kind = cue->kind;
     if (kind != -1) {
@@ -874,7 +879,7 @@ void StopStream(SNDSYSTEM *stream)
     SNDENT *rec = (SNDENT *)stream->pambStream->pstreamRecord;
     int cue = stream->icue;
     while (cue < rec->count) {
-        RunStreamCue_1FE738(stream, &((Entry *)rec->data)[cue]);
+        RunStreamCue_1FE738(stream, &((STREAMCUE *)rec->data)[cue]);
         cue = ++stream->icue;
     }
     if (stream->aplo[5])
@@ -1124,23 +1129,16 @@ extern "C" int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002
 
 extern "C" char B_004520A8[], B_004520D0[], B_004520F8[], B_00452120[], B_00452148[], B_00452170[];
 
-struct Ref_1FF188 {
-    STREAMAMB *object;
-    ~Ref_1FF188() {
-        if (object != 0) object->Release();
-    }
-};
-
 struct Basic_1FF188 {
     u8 unknown_0x0[0x200];
     ~Basic_1FF188() { BASIC_Destruct(this, 2); }
 };
 
 struct SND_1FF188 : Basic_1FF188 {
-    Ref_1FF188 obj200;
+    AMBREF obj200;
     u8 unknown_0x204[4];
-    Ref_1FF188 array[8];
-    Ref_1FF188 obj228;
+    AMBREF array[8];
+    AMBREF obj228;
     ~SND_1FF188() {}
 };
 

@@ -13,31 +13,6 @@
 #include "clq.h"
 #include "vectorops.h"
 
-/* GoalFollowCrv with the state GoalFollowCrv_Steer keeps between frames (goals.h leaves these bytes unnamed) */
-struct GOALFOLLOWCRVSTEER : GOAL {
-    /* 0x30 */ CRV *pcrv;
-    /* 0x34 */ f32 s;
-    /* 0x38 */ s32 reverse;
-    /* 0x3C */ s32 open;
-    /* 0x40 */ s32 field_0x40;      /* while set, neither the neighbours nor the pathzone bend the path */
-    /* 0x44 */ f32 sEnd;
-    /* 0x48 */ f32 sHint;
-    /* 0x4C */ u32 state;
-    /* 0x50 */ f32 tState;
-    /* 0x54 */ CRV *pcrvLast;
-    /* 0x58 */ u32 result;
-    /* 0x5C */ f32 hint;
-    /* 0x60 */ f32 diff;
-    /* 0x64 */ f32 field_0x64;
-    /* 0x68 */ f32 nearDist;
-    /* 0x6C */ f32 farDist;
-    /* 0x70 */ f32 distCurve;       /* the actor's distance from the curve in the xy plane */
-    u8 unknown_0x74[0xC];
-    /* 0x80 */ QW posGoal;          /* the point the actor steers at */
-    /* 0x90 */ QW velGoal;          /* its velocity */
-    /* 0xA0 */ s32 fSnap;           /* start the point on the curve instead of easing it there */
-};
-
 /* a pathzone's LINK in its list (PATHZONE::dlItem links them at 0x60) */
 struct LINKENTRY : LINK {
     LINKENTRY *Next() { return *(LINKENTRY **)&unknown_0x14[0x4C]; }
@@ -49,7 +24,7 @@ float SWrapCrv(CRV *, float);
 float SMaxCrv(CRV *);
 void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, void *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 void GetPathPosFromS(CRV *, QW *, QW *, float);
-int GoalFollowCrv_FAtEnd(GOALFOLLOWCRVSTEER *);
+int GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *);
 void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 int func_001C0B50(PATHZONE *, QW, QW *);
 extern char B_003DD020[];
@@ -140,7 +115,7 @@ static inline float NormalizeOrFallback(QW *pvec, const QW &fallback)
     return LaneXMoved(magnitude);
 }
 
-extern "C" void GoalFollowCrv_Steer(GOALFOLLOWCRVSTEER *self)
+extern "C" void GoalFollowCrv_Steer(GOALFOLLOWCRV *self)
 {
     VECTORQW posClosest;
     VECTORQW tangent;

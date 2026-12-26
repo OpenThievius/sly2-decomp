@@ -9,6 +9,7 @@
 #include "swfind.h"
 #include "emitter.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 
 int func_00194F48(TGT *left, TGT *right)
 {
@@ -144,8 +145,6 @@ wrap:
     qsort(list, psw->ctgt, sizeof(TGT), (int (*)(const void *, const void *))func_00194F48);
 }
 
-union VU_SCALE { QW q; VECTOR v; };
-
 float GRandInRange(float, float);
 
 void OnEmitterValuesChanged(EMITTER *);
@@ -182,7 +181,7 @@ void EmitTargetSparkles(SW *psw, JT *pjt, int ctgt, TGT *atgt)
             VECTOR pos;
             VECTOR normal;
             VECTOR v;
-            VU_SCALE scale;
+            VECTORQUAD scale;
             ptgt->ptgtdef->GetPoint(ptgt->s, &pos, &normal);
             scale.q = VectorFromFloat(GRandInLm((LM *)pemitv));
             *(QW *)&v = VectorScaleX(*(QW *)&normal, scale.q);

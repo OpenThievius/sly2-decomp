@@ -2,14 +2,11 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "sly2.h"
+#include "guardspawner.h"
+#include "clock.h"
+#include "stepguard.h"
 
-struct Plo { char pad0[0x28]; unsigned long flags; };
-struct Point { int kind; int oid; Plo *plo; };
-struct Slot { Plo *actor; float tSpawn; float tFree; Point *point; int kindRelease; char pad14[0xC]; QW posRelease; };
-struct Spawner { char pad0[0x5C]; int slotCount; Slot *slots; };
 extern "C" float D_FLT_002BE5DC;
-struct g_2dded0_T { float v; };
-extern "C" g_2dded0_T g_2dded0;
 
 /* squared distance in the xy plane compared with the constant: the vector difference, then the xy square and its sqrt */
 static inline int FFar(QW from, QW to)
@@ -17,23 +14,23 @@ static inline int FFar(QW from, QW to)
     return D_FLT_002BE5DC < LaneX(SqrtX(SquaredLengthXy(VectorSub(from, to))));
 }
 
-extern "C" void func_00173928(Spawner *, Slot *, long, long);
-extern "C" void func_00173D18(Spawner *spawner, QW posFocus)
+extern "C" void func_00173928(GUARDSPAWNER *, GUARDSPAWNSLOT *, long, long);
+extern "C" void func_00173D18(GUARDSPAWNER *spawner, QW posFocus)
 {
     int index;
-    for (index = 0; index < spawner->slotCount; index++) {
-        Slot *slot = spawner->slots + index;
-        Plo *actor = slot->actor;
+    for (index = 0; index < spawner->cSlotMax; index++) {
+        GUARDSPAWNSLOT *slot = spawner->slots + index;
+        STEPGUARD *actor = slot->pactor;
         if (actor == 0) {
-            if (slot->kindRelease == 1) {
+            if (slot->kind == 1) {
                 if (FFar(slot->posRelease, posFocus)) {
-                    slot->kindRelease = 0;
-                    slot->tFree = g_2dded0.v;
+                    slot->kind = 0;
+                    slot->tFree = g_2dded0.t;
                 }
             }
-        } else if (*(int *)((char *)actor + 0x330) != 0) {
+        } else if (actor->field_0x330 != 0) {
             func_00173928(spawner, slot, 1, 0);
-        } else if (((actor->flags >> 60) & 1) == 0 || ((slot->point->plo->flags >> 60) & 1) == 0) {
+        } else if (((actor->grfo >> 60) & 1) == 0 || ((slot->ppoint->plo->grfo >> 60) & 1) == 0) {
             func_00173928(spawner, slot, 0, 0);
         } else {
             float seen = *(float *)((char *)actor + 0x84);

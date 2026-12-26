@@ -1,28 +1,7 @@
 #include "types.h"
 #define EE_REGISTER(type, address) (*(type *)(address))
 #include "ps2inline.h"
-typedef struct AlarmSlot {
-    struct AlarmSlot *next;
-    s32 field04;
-    u32 id;
-    u32 flags;
-    s64 interval;
-    s64 base;
-    s64 time;
-    s32 (*callback)(u32, s64, s64, s32, s32);
-    s32 globalPointer;
-    s32 argument;
-    s32 pad[3];
-} AlarmSlot;
-typedef struct AlarmState {
-    volatile s64 ticks; // volatile-ok: advanced by this handler and read by the alarm routines
-    s32 field08;
-    s32 generation;
-    volatile s32 count; // volatile-ok: alarm count changed by this interrupt handler and the alarm routines
-    AlarmSlot *freeList;
-    AlarmSlot *head;
-    volatile s32 current; // volatile-ok: set and cleared by this alarm interrupt handler
-} AlarmState;
+#include "alarm.h"
 extern AlarmState D_002C5A30;
 extern void func_00239AC0(u32);
 extern void func_00239CD8(s64);

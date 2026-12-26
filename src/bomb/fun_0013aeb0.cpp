@@ -8,9 +8,7 @@
 #include "sw.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-
-/* a pointer to member function read as the eight bytes that travel in one register */
-struct PMF8 { s64 value; } __attribute__((packed));
+#include "pmf8.h"
 
 void PrimeBomb(BOMB *pbomb, float dt);
 

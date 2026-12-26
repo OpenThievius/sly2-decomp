@@ -7,11 +7,9 @@
 #include "rows3.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
+#include "diranim.h"
 
-struct ASEGA;
-/* what a kind-3 ANIMREF's pinst and pdata point at (src/steprun-stream has the rest of both): the playing direction animation and its set */
-struct DIRANIM { u8 unknown_0x0[0x24]; ASEGA *pasega; };
-struct DIRANIMS { u8 unknown_0x0[0x10]; QW velocity; };
 
 extern "C" void GoalFollowCrv_Update(GOALFOLLOWCRVANIM *);
 extern "C" QW PosLoWorld(STEPGUARD *);
@@ -61,7 +59,7 @@ static inline QW ScaledUnitOr(QW v, QW fallback, QW scale)
 /* A vector of length `length` along `v`, or along `fallback` when `v` is too short to have a direction */
 static inline QW VectorOfLength(QW v, QW fallback, float length)
 {
-    union VU_SCALE { QW q; VECTOR v; } scale;
+    VECTORQUAD scale;
     scale.q = VectorFromFloat(length);
     return ScaledUnitOr(v, fallback, scale.q);
 }
@@ -86,7 +84,7 @@ extern "C" void GoalFollowCrvAnim_Update(GOALFOLLOWCRVANIM *pgoal)
             ROWS3 *pmat = PmatLoWorld((STEPGUARD *)pgoal->pstep);
             QW *arow = (QW *)pmat;
             QW local = RowDots(arow[0], arow[1], arow[2], flat);
-            float speed = LaneX(SqrtX(SquaredLengthXy(((DIRANIMS *)panimref->pdata)->velocity)));
+            float speed = LaneX(SqrtX(SquaredLengthXy(((DIRANIMS *)panimref->pdata)->achoice[0].direction)));
             QW velocity = VectorOfLength(local, g_2a2dd0, pgoal->field_0xC4 * svt * speed);
             SetDirAnimDirection((DIRANIM *)panimref->pinst, velocity);
             SetAsegaSpeed(((DIRANIM *)panimref->pinst)->pasega, svt);

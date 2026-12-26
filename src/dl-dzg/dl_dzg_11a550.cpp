@@ -6,6 +6,7 @@
 #include "dl.h"
 #include "m2c_macros.h"
 #include "stackframe.h"
+#include "alloc.h"
 
 struct DL;
 
@@ -285,8 +286,6 @@ void SolveDzgPrefilled(DZG *dzg)
     }
 }
 
-struct ALLOC { int cb; int align; };
-
 extern "C" void *func_0011A550_11AD30(void *, int);
 
 extern "C" void *AllocateBackMemory_11AD30(void *);
@@ -299,9 +298,9 @@ extern "C" void SolveDzgPrefilled(void *);
 
 static inline void *PvAllocStack(int cb)
 {
-    ALLOC req;
+    ALLOCREQ req;
     req.cb = cb;
-    req.align = 0x10;
+    req.cbAlign = 0x10;
     return AllocateBackMemory_11AD30(&req);
 }
 

@@ -4,14 +4,14 @@
 #include "so.h"
 #include "phys.h"
 #include "sw.h"
-struct UL { u64 v; } __attribute__((packed));
+#include "pmf8.h"
 extern "C" {
 void RemoveLoHierarchy(SO *);
 void RemoveSoGeomsFromOxa(SO *);
 void CancelSwCallbacks(SW *, unsigned, SO *, PMFARG, int);
 void func_001F37C8(SO *, int);
 extern SW B_003DD490;
-extern const UL D_002A8270;
+extern const PMF8 D_002A8270;
 }
 
 extern "C" void RemoveSoLoHierarchy(SO *pso)
@@ -26,7 +26,7 @@ extern "C" void RemoveSoLoHierarchy(SO *pso)
         hasXr = pphys->plink;
     }
     if (hasXr != 0) {
-        CancelSwCallbacks(&B_003DD490, 3, pso, PMF_ARG(D_002A8270, D_002A8270.v), 0);
+        CancelSwCallbacks(&B_003DD490, 3, pso, PMF_ARG(D_002A8270, D_002A8270.value), 0);
         func_001F37C8(pso, 0);
     }
     DLI dli;

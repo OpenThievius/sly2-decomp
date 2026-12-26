@@ -1,12 +1,10 @@
-#include "types.h"
-struct Sub { u8 unknown_0x0[0x54]; int value; };
-struct Obj { u8 unknown_0x0[0x64]; Sub *a; Sub *b; };
-int func_00163430(Obj *obj)
+#include "job.h"
+int func_00163430(JOB *pjob)
 {
-    int v = obj->a->value;
+    int v = pjob->ptaskStart->state;
     if (v >= 2) {
         int m = 1;
-        int w = obj->b->value;
+        int w = pjob->ptaskEnd->state;
         return w > m ? w : m;
     }
     return v;

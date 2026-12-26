@@ -9,6 +9,7 @@
 #include "sly2.h"
 #include "m2c_macros.h"
 #include "gsenv.h"
+#include "vectorquad.h"
 
 struct RootRecord { LO *plo; };
 
@@ -143,8 +144,6 @@ int FUpdateSwDuringWipe(WIPE *pwipe)
 /* A texture coordinate pair. */
 struct WIPEUV { float u, v; };
 
-union WIPEPOINT { QW q; VECTOR v; };
-
 extern "C" void DrawWipeSetup(WIPE *);
 
 extern "C" void SetWipeState(WIPE *, int);
@@ -226,7 +225,7 @@ void UpdateWipe(WIPE *pwipe)
         AddPrimPack__4GIFSiiUl(&B_002DEA00, 0x14, 3, 0x512);
         for (u32 icorner = 0; icorner < 4; icorner++) {
             QW *pposCorner = &D_002BD3B0[icorner];
-            WIPEPOINT clip;
+            VECTORQUAD clip;
             clip.q = __ml__FRC7MATRIX4G10VU_VECTOR4(&D_002BD410, __ml__FRC7MATRIX4G10VU_VECTOR4(&amat[imat], *pposCorner));
             Force__FPv(&clip);
             float gInverseW = 1.0f / clip.v.w;

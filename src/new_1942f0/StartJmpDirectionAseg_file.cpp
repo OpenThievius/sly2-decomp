@@ -25,6 +25,7 @@
 #include "spire.h"
 #include "stackframe.h"
 #include "vectorquad.h"
+#include "cstackframe.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -413,12 +414,6 @@ extern "C" void SetJmpBodyState(char *, int, void *);
 extern "C" void SolveInequalities(int, const float *, const float *, float *, float);
 
 extern float g_2a63b0;
-
-struct CStackFrame {
-    char data[0x10];
-    CStackFrame();
-    ~CStackFrame();
-};
 
 static inline float *PvAllocStack(ALLOCREQ *preq, int cb)
 {

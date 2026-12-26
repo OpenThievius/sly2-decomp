@@ -2,6 +2,7 @@
 #ifdef VERSION_EU
 #include "sly2.h"
 #include "memcard.h"
+#include "cstackframe.h"
 extern "C" {
 int sprintf(char *, const char *, ...);
 int OpenMemoryCardFile(SAVE *, const char *, int, int *);
@@ -12,13 +13,6 @@ extern const u8 g_memoryCardIcon[];
 extern const char RO_002A6CB8[]; /* "%s/%s" */
 }
 extern const char RO_002A6CA0[]; /* "memcard_icon.ico" */
-
-/* the stack allocator's mark: its constructor (0x1AE478) and its destructor (0x1AE4A0) are out of line */
-class CStackFrame {
-public:
-    CStackFrame();
-    ~CStackFrame();
-};
 
 /* the game's card result codes (MapMemoryCardErrorCode) */
 enum {

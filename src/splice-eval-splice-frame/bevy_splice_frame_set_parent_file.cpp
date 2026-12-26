@@ -7,20 +7,15 @@
 #include "cref.h"
 #include "sidebag.h"
 #include "splicenodes.h"
+#include "splicehandles.h"
 #include "m2c_macros.h"
 
 extern "C" {
-struct SPLICEFRAME {
-    u8 unknown_0x0[8];
-    s32 grfFlags;
-    char cframeptr[1];
-};
-
 void CFramePtr_Assign(void *);                   /* extern */
 
-void bevy_splice_frame_set_parent(struct SPLICEFRAME *pspliceframe) {
-    pspliceframe->grfFlags = 1;
-    CFramePtr_Assign(pspliceframe->cframeptr);
+void bevy_splice_frame_set_parent(struct CFrame *pframe) {
+    pframe->cpframeParent = 1;
+    CFramePtr_Assign(pframe->apframeParent);
 }
 }
 
@@ -54,13 +49,9 @@ extern "C" void CFrame_RemoveParent(CFrame *pframe, CFrame *pparent)
 }
 
 
-/* A counted handle: the declared copy constructor makes it a BLKmode aggregate in g++ 2.95, so it takes a 16-byte stack slot
-   of its own as in retail (docs/contributing/exceptions.md "Frames"). */
-struct HV { VARB *p; HV() {} HV(const HV &); };
-
 extern "C" VARB *PvarbNew(void);
 
-extern "C" void func_00257430(HV *h, VARB *v);
+extern "C" void func_00257430(VARBHANDLE *h, VARB *v);
 
 extern "C" void VarbPtr_Assign(void *h, VARB *v);
 
@@ -76,7 +67,7 @@ extern "C" char B_004520D0[];
 
 extern "C" CRef *CFrame_RefAddBinding(CRef *pref, CFrame *powner, int sym, CRef *pvalue)
 {
-    HV h;
+    VARBHANDLE h;
     VARB **pvarbHead = &powner->pvarb;
     func_00257430(&h, PvarbNew());
     h.p->symid = sym;
@@ -146,13 +137,9 @@ done:
 }
 
 
-struct HV_127E90 { VARB *p; HV_127E90() {} HV_127E90(const HV_127E90 &); };
-
-struct HFrame { CFrame *p; HFrame() {} HFrame(const HFrame &); };
-
 extern "C" CFrame *PframeNew(void);
 
-extern "C" void func_00257058(HFrame *h, CFrame *p);
+extern "C" void func_00257058(FRAMEHANDLE *h, CFrame *p);
 
 extern "C" void CFramePtr_Assign_127E90(void *dst, void *src);
 
@@ -162,11 +149,11 @@ extern "C" void UnlinkVarbNode_127E90(VARB *v);
 
 extern "C" void CFrame_DeletingDestructor(CFrame *p, int flags);
 
-extern "C" HV_127E90 *func_0012B0E8(HV_127E90 *result, VARB *src, CFrame *frame, u64 arg);
+extern "C" VARBHANDLE *func_0012B0E8(VARBHANDLE *result, VARB *src, CFrame *frame, u64 arg);
 
-extern "C" HFrame *PframeClone(HFrame *result, CFrame *src, u64 arg)
+extern "C" FRAMEHANDLE *PframeClone(FRAMEHANDLE *result, CFrame *src, u64 arg)
 {
-    HFrame h;
+    FRAMEHANDLE h;
     int i = 0;
     func_00257058(&h, PframeNew());
     h.p->cpframeParent = src->cpframeParent;
@@ -174,7 +161,7 @@ extern "C" HFrame *PframeClone(HFrame *result, CFrame *src, u64 arg)
         CFramePtr_Assign_127E90((char *)(i * sizeof(CFrame *)) + (sptr)h.p + (sptr)&((CFrame *)0)->apframeParent, src->apframeParent[i]);
     }
     if (src->pvarb != 0) {
-        HV_127E90 varbs;
+        VARBHANDLE varbs;
         CFrame *pframeNew = h.p;
         func_0012B0E8(&varbs, src->pvarb, pframeNew, arg);
         VarbPtr_Assign_127E90(&pframeNew->pvarb, varbs.p);

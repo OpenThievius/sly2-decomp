@@ -5,25 +5,17 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "sw.h"
-struct DIRANIMENTRY {
-    ASEG *paseg;
-    QW direction;
-    float speed;
-};
-struct DIRANIMS {
-    DIRANIMENTRY entries[4];
-    int loaded;
-};
+#include "diranim.h"
 extern "C" SW B_003DD490;
 extern "C" LO *PloFindSwObject_thunk(void *, int, int, LO *);
 extern "C" ASEGCHN *PchnFindAseg(ASEG *, SO *, int, int);
 extern "C" void LoadDirAnimSet(DIRANIMS *set, SO *scope)
 {
-    if (set->loaded)
+    if (set->fLoaded)
         return;
     for (u32 index = 0; index < 4; index++) {
-        DIRANIMENTRY *entry = &set->entries[index];
-        ASEG *paseg = (ASEG *)PloFindSwObject_thunk(&B_003DD490, 4, (int)entry->paseg, scope);
+        DIRCHOICE *entry = &set->achoice[index];
+        ASEG *paseg = (ASEG *)PloFindSwObject_thunk(&B_003DD490, 4, entry->oid, scope);
         entry->paseg = paseg;
         if (paseg) {
             ASEGCHN *channel = PchnFindAseg(paseg, scope, 1, 1);
@@ -37,5 +29,5 @@ extern "C" void LoadDirAnimSet(DIRANIMS *set, SO *scope)
             *(u32 *)&entry->speed = VectorWordX(SqrtX(DotProduct(direction, direction)));
         }
     }
-    set->loaded = 1;
+    set->fLoaded = 1;
 }

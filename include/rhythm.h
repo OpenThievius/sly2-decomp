@@ -35,7 +35,7 @@ struct RHYTHMNOTE {
     /* 0x4 */ s32 btn;                 /* the button of the move: PlayDancerMove's second argument */
     /* 0x8 */ s32 oid;                 /* PlayDancerMove's third argument */
     /* 0xC */ f32 time;                /* UpdateRhythm compares it with the clock; JudgeRhythmPress reads it */
-    u8 unknown_0x10[0x4];
+    /* 0x10 */ f32 tQueued;     /* QueueRhythmCue: the clock when it was queued */
     /* 0x14 */ s32 fPlayed;            /* UpdateRhythm (mode 1) */
     /* 0x18 */ s32 fAnnounced;         /* UpdateRhythm (mode 2: set when the cue starts) */
     /* 0x1C */ s32 fHit;               /* UpdateRhythm (tests it) and JudgeRhythmPress (same offset) */

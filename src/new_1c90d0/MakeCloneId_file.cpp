@@ -17,6 +17,7 @@
 #include "phys.h"
 #include "ploarray.h"
 #include "bislayout.h"
+#include "cstackframe.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" char B_003DD490[];
@@ -318,13 +319,6 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
     }
 }
 }
-
-/* the world's scratch stack, held for the length of a scope */
-class CStackFrame {
-public:
-    CStackFrame();
-    ~CStackFrame();
-};
 
 extern "C" int IsetFromCloneId(int cloneid);
 

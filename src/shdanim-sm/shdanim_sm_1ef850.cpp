@@ -6,6 +6,7 @@
 #include "po.h"
 #include "sly2.h"
 #include "ps2inline.h"
+#include "vectorquad.h"
 #ifndef __mips__
 #include "cm.h"
 #endif
@@ -28,8 +29,6 @@ void func_001EF850(SO *pso) {
 }
 }
 
-struct VEC { union { QW q; float f[4]; }; };
-
 extern "C" void UpdateSo(PO *, float);
 
 extern "C" QW PosLoWorld(void *);
@@ -43,10 +42,10 @@ extern MATRIX4 g_2ddfa0;
 void bevy_gfx_screen_C2d9500_v15(PO *ppo, float dt)
 {
     UpdateSo(ppo, dt);
-    VEC pos;
+    VECTORQUAD pos;
     pos.q = g_2ddfa0.row[3];
     if (ppo->pjoy == 0)
-        pos.f[2] = LaneZ(PosLoWorld(ppo));
+        pos.v.z = LaneZ(PosLoWorld(ppo));
     ppo->TranslateToPos(pos.q);
 }
 

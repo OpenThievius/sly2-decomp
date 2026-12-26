@@ -8,6 +8,7 @@
 #include "m2c_macros.h"
 #include "classinfo.h"
 #include "lo.h"
+#include "lm.h"
 #include "sl.h"
 #include "saa.h"
 #include "shd.h"
@@ -66,8 +67,6 @@ void *func_001ED850(BASIC *pobj) {
 }
 }
 
-struct F2 { float lo, hi; };
-
 /* the 0x20-byte record InitSaa and the subclasses' Init functions read (func_001ED7A8 reads it from the stream): every subclass
    takes the four floats at 0xC to 0x18 under its own names (loop and pause for InitLoop, a to d for InitPingpong, ...) */
 struct SAAF {
@@ -77,11 +76,11 @@ struct SAAF {
     u16 field_0xA;
     union {
         struct { f32 field_0xC; f32 field_0x10; };
-        F2 loop;
+        LM loop;
     };
     union {
         struct { f32 field_0x14; f32 field_0x18; };
-        F2 pause;
+        LM pause;
     };
     union {
         s32 field_0x1C;
@@ -208,8 +207,8 @@ s32 FMatchesSaaOid(struct SAA *saa, s32 *oid) {
 }
 
 struct LOOP : SAA {
-    /* 0x50 */ F2 loop;            /* the range of seconds one pass takes */
-    /* 0x58 */ F2 pause;           /* the range of seconds it waits between passes */
+    /* 0x50 */ LM loop;            /* the range of seconds one pass takes */
+    /* 0x58 */ LM pause;           /* the range of seconds it waits between passes */
     /* 0x60 */ float rate;         /* frames per second */
     /* 0x64 */ float gframe;
     /* 0x68 */ float req;          /* the pause drawn for this pass */
@@ -223,22 +222,22 @@ extern "C" float GRandInRange(float, float);
 extern "C" void InitLoop__FP4LOOPP4SAAF(LOOP *loop, SAAF *saaf)
 {
     InitSaa_1EDB98(loop, saaf);
-    F2 *pl = &loop->loop;
-    F2 *pp = &loop->pause;
-    F2 *sl = &saaf->loop;
-    F2 *sp = &saaf->pause;
-    float a = sl->lo, b = sl->hi;
-    pl->lo = a;
-    pl->hi = b;
-    float c = sp->lo, d = sp->hi;
-    pp->lo = c;
-    pp->hi = d;
+    LM *pl = &loop->loop;
+    LM *pp = &loop->pause;
+    LM *sl = &saaf->loop;
+    LM *sp = &saaf->pause;
+    float a = sl->gMin, b = sl->gMax;
+    pl->gMin = a;
+    pl->gMax = b;
+    float c = sp->gMin, d = sp->gMax;
+    pp->gMin = c;
+    pp->gMax = d;
     int frame = saaf->frame;
-    float lo = pl->lo;
+    float lo = pl->gMin;
     loop->gframe = (float)frame;
-    float dt = GRandInRange(lo, pl->hi);
+    float dt = GRandInRange(lo, pl->gMax);
     loop->rate = (float)loop->cframe / dt;
-    float pause = GRandInRange(pp->lo, pp->hi);
+    float pause = GRandInRange(pp->gMin, pp->gMax);
     loop->req = pause;
     loop->cur = pause;
 }
@@ -263,9 +262,9 @@ void UpdateLoop(LOOP *ploop, float dt)
     float gframe = ploop->gframe + ploop->rate * g_2dded0.dt;
     ploop->gframe = gframe;
     if ((float)cframe <= gframe) {
-        float dtLoop = GRandInRange(ploop->loop.lo, ploop->loop.hi);
+        float dtLoop = GRandInRange(ploop->loop.gMin, ploop->loop.gMax);
         ploop->rate = (float)ploop->cframe / dtLoop;
-        float dtPauseNew = GRandInRange(ploop->pause.lo, ploop->pause.hi);
+        float dtPauseNew = GRandInRange(ploop->pause.gMin, ploop->pause.gMax);
         ploop->req = dtPauseNew;
         ploop->cur = dtPauseNew;
     }
@@ -281,11 +280,9 @@ extern "C" f32 UCompleteLoop__FP4LOOP(LOOP *loop) {
     return (loop->gframe / rate) / (((f32) loop->cframe / rate) + loop->req);
 }
 
-struct R2 { float a, b; };
-
 struct PINGPONG : SAA {
-    /* 0x50 */ R2 dt;              /* the range of seconds one sweep takes */
-    /* 0x58 */ R2 pause;           /* the range of seconds it waits at the start */
+    /* 0x50 */ LM dt;              /* the range of seconds one sweep takes */
+    /* 0x58 */ LM pause;           /* the range of seconds it waits at the start */
     /* 0x60 */ float sv;           /* frames per second, negative on the way back (UCompletePingpong) */
     /* 0x64 */ float gframe;
     /* 0x68 */ float dtReq;        /* the pause drawn for this sweep */
@@ -297,22 +294,22 @@ extern "C" void InitSaa_1EDD60(SAA *, SAAF *);
 extern "C" void InitPingpong__FP8PINGPONGP4SAAF(PINGPONG *pp, SAAF *saaf)
 {
     InitSaa_1EDD60(pp, saaf);
-    R2 *dt = &pp->dt;
-    R2 *pause = &pp->pause;
+    LM *dt = &pp->dt;
+    LM *pause = &pp->pause;
     float a = saaf->field_0xC;
     float b = saaf->field_0x10;
-    dt->a = a;
-    dt->b = b;
+    dt->gMin = a;
+    dt->gMax = b;
     float c = saaf->field_0x14;
     float d = saaf->field_0x18;
-    pause->a = c;
-    pause->b = d;
+    pause->gMin = c;
+    pause->gMax = d;
     int frame = saaf->frame;
     pp->gframe = (float)frame;
-    float t = GRandInRange(dt->a, dt->b);
+    float t = GRandInRange(dt->gMin, dt->gMax);
     int twice = pp->cframe << 1;
     pp->sv = (float)twice / t;
-    float p = GRandInRange(pause->a, pause->b);
+    float p = GRandInRange(pause->gMin, pause->gMax);
     pp->dtReq = p;
     pp->dtPause = p;
 }
@@ -340,9 +337,9 @@ void UpdatePingpong(PINGPONG *ppingpong, float dt)
     }
     if (ppingpong->gframe < 0.0f) {
         ppingpong->gframe = 0.0f;
-        float dtPingpong = GRandInRange(ppingpong->dt.a, ppingpong->dt.b);
+        float dtPingpong = GRandInRange(ppingpong->dt.gMin, ppingpong->dt.gMax);
         ppingpong->sv = (float)(ppingpong->cframe << 1) / dtPingpong;
-        float dtPause = GRandInRange(ppingpong->pause.a, ppingpong->pause.b);
+        float dtPause = GRandInRange(ppingpong->pause.gMin, ppingpong->pause.gMax);
         ppingpong->dtReq = dtPause;
         ppingpong->dtPause = dtPause;
     }

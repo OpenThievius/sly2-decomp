@@ -3,11 +3,11 @@
 #include "types.h"
 #include "cref.h"
 #include "timedcall.h"
+#include "bytes8.h"
 #ifdef __mips__
-struct B8 { char b[8]; };
 struct OBJ { virtual void v0(); int pad; };
 typedef void (OBJ::*PMF)(int);
-struct CB { OBJ *plo; B8 pmf; int nArg; CB *pnext; };
+struct CB { OBJ *plo; BYTES8 pmf; int nArg; CB *pnext; };
 #else
 #include "swcb.h"
 #endif
@@ -49,7 +49,7 @@ extern "C" void UpdateSwCallbacks(SW *psw)
         for (; pcb != 0; ) {
 #ifdef __mips__
             PMF pmf;
-            *(B8 *)&pmf = pcb->pmf;
+            *(BYTES8 *)&pmf = pcb->pmf;
             (pcb->plo->*pmf)(pcb->nArg);
 #else
             /* the entry holds the whole PMF (swcb.h); a virtual member (index not -1) needs retail's vtable records */

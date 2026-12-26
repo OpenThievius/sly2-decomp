@@ -11,6 +11,7 @@
 #include "cloneset.h"
 #include "ploarray.h"
 #include "zpr.h"
+#include "cstackframe.h"
 
 extern "C" void LoadSwStringsFromBrx(SW *, BufferedStream *);
 
@@ -47,8 +48,6 @@ public:
 };
 
 #endif
-
-class CStackFrame { public: CStackFrame(); ~CStackFrame(); };
 
 struct LOGO_13DA18 { int n0; };
 

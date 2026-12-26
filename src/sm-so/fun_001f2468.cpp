@@ -1,10 +1,10 @@
 #include "sly2.h"
 #include "so.h"
+#include "ro.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-struct RO { u8 unknown_0x0[8]; s32 count; };
 #ifdef __mips__
 extern char B_003E12D4[];
 #else

@@ -6,7 +6,6 @@
 #include "pathzone.h"
 #include "phys.h"
 #include "sw.h"
-struct UL { u64 v; } __attribute__((packed));
 extern "C" {
 void AddLoHierarchy(SO *);
 void UpdateAloXfWorld(SO *);
@@ -16,7 +15,7 @@ QW PosLoWorld(void *);
 void func_001F37C8(SO *, int);
 int PpathzoneFindPos(QW, int);
 extern SW B_003DD490;
-extern const UL D_002A8270;
+extern const PMFCONSTANT D_002A8270;
 }
 
 static inline int FIsInline(unsigned flags)
@@ -46,7 +45,7 @@ extern "C" void AddSoLoHierarchy(SO *pso)
         if (pgraph != 0 && pgraph->fHookedUp != 0) {
             func_001F37C8(pso, PpathzoneFindPos(PosLoWorld(pso), 1));
         } else {
-            QueueSwCallback(&B_003DD490, pso, PMF_ARG(D_002A8270, D_002A8270.v), 0);
+            QueueSwCallback(&B_003DD490, pso, PMF_ARG(D_002A8270, D_002A8270.value), 0);
         }
     }
     for (LO *plo = (LO *)pso->dlChild.head; plo != pso->ploChildEnd; plo = plo->ploNext) {

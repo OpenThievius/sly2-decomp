@@ -1,14 +1,14 @@
 #include "sly2.h"
-struct CMovieText { u8 unknown_0x0[0x8]; void* font; u8 unknown_0xC[0x7C]; float gScale; };
-extern "C" void RewindMovieText(CMovieText*, int);
-extern "C" int ReadMovieTextChar(CMovieText*);
+#include "cmovietext.h"
+extern "C" void RewindMovieText(CMOVIETEXT*, int);
+extern "C" int ReadMovieTextChar(CMOVIETEXT*);
 extern "C" float DxFromFontCh(void*, int);
 #ifdef __mips__
 static inline float GMax(float a, float b) { return a >? b; }
 #else
 static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GCC 2.95 has no >? on clang */
 #endif
-extern "C" float CMovieText_DxMaxLine(CMovieText* ptext)
+extern "C" float CMovieText_DxMaxLine(CMOVIETEXT* ptext)
 {
     float dxMax = 0.0f;
     float dxLine = 0.0f;
@@ -19,7 +19,7 @@ extern "C" float CMovieText_DxMaxLine(CMovieText* ptext)
             dxMax = GMax(dxLine, dxMax);
             dxLine = 0.0f;
         } else {
-            dxLine = dxLine + DxFromFontCh(ptext->font, ch) * ptext->gScale;
+            dxLine = dxLine + DxFromFontCh(ptext->font, ch) * ptext->glyphScale;
         }
     }
     float r = GMax(dxLine, dxMax);

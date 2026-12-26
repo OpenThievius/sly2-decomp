@@ -2,12 +2,11 @@
 #include "sly2.h"
 #include "stepguard.h"
 #include "goals.h"
-struct M3 { QW row[3]; };
 extern "C" QW g_2a2dc0;
 extern "C" void func_001EEF70(GOAL *);
 extern "C" GOAL *func_00205438(STEPGUARD *, int);
 extern "C" QW *PmatLoWorld(void *);
-extern "C" M3 BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
+extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 void func_0017D1F0(GOAL *pgoal)
 {
     func_001EEF70(pgoal);
@@ -16,7 +15,7 @@ void func_0017D1F0(GOAL *pgoal)
     panim->Activate();
     STEPGUARD *pguard = GOAL_GUARD(pgoal);
     QW *path = PmatLoWorld(GOAL_GUARD(pgoal)->ptargetPath);
-    M3 mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(path[0], g_2a2dc0);
+    MATRIX3Q mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(path[0], g_2a2dc0);
     pguard->matHeading.row[0] = mat.row[0];
     pguard->matHeading.row[1] = mat.row[1];
     pguard->matHeading.row[2] = mat.row[2];

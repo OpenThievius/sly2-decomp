@@ -6,6 +6,7 @@
 #include "m2c_macros.h"
 #include "stgswitch.h"
 #include "so.h"
+#include "alloc.h"
 
 extern "C" int *PactAddStgAction_1BBA60(void *, int);
 
@@ -142,17 +143,15 @@ void AddStgActionDisablePart(s32 stage, s32 argument) {
 }
 }
 
-struct ALLOCREQ_1BBD48 { int cb; int cbAlign; };
-
 struct STGACTION_1BBD48 { int unk0; int *args; };
 
 extern "C" STGACTION_1BBD48 *PactAddStgAction_1BBD48(void *, int);
 
-extern "C" int *AllocateBackMemory(ALLOCREQ_1BBD48 *);
+extern "C" int *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" void func_001BBD48(void *stg, int first, int second) {
     STGACTION_1BBD48 *action = PactAddStgAction_1BBD48(stg, 0xC);
-    ALLOCREQ_1BBD48 req;
+    ALLOCREQ req;
     req.cb = 8;
     req.cbAlign = 0x10;
     action->args = AllocateBackMemory(&req);

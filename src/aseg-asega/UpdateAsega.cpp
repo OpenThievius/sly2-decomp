@@ -16,16 +16,11 @@ static inline unsigned GrfValue(ASEG *aseg)
         return aseg->pgrfentry->grf;
     return value;
 }
-struct AsegaHold {
-    ASEGA *pasega;
-    AsegaHold(ASEGA *target) { pasega = target; pasega->OnAdd(); }
-    ~AsegaHold() { pasega->Slot2(); }
-};
 extern "C" void UpdateAsega(ASEGA *asega)
 {
     if (__builtin_fabsf(asega->svtLocal) < 0.0001f)
         return;
-    AsegaHold hold(asega);
+    ASEGAHOLD hold(asega);
     unsigned grf = GrfValue(asega->paseg);
     if (grf & 0x100)
         asega->tLocal = asega->tLocal + asega->svtLocal * g_2ddf10;

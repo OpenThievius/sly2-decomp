@@ -2,15 +2,15 @@
 #include "crfodb.h"
 #include "pmfarg.h"
 #include "sw.h"
+#include "pmf8.h"
 struct ATTACHPT;
 extern "C" {
 void AttachPt_OnAdd(ATTACHPT *pattachpt);
 void QueueSwCallbackOnce(void *psw, CRFODB *pcrfodb, PMFARG, s32 arg);
 extern SW B_003DD490; /* the world */
-struct Unaligned64 { s64 v; } __attribute__((packed));
-extern Unaligned64 D_002A4BB0;
+extern PMF8 D_002A4BB0;
 void Crfodb_OnAdd(CRFODB *pcrfodb) {
     AttachPt_OnAdd((ATTACHPT *)pcrfodb);
-    QueueSwCallbackOnce(&B_003DD490, pcrfodb, PMF_ARG(D_002A4BB0, D_002A4BB0.v), 0);
+    QueueSwCallbackOnce(&B_003DD490, pcrfodb, PMF_ARG(D_002A4BB0, D_002A4BB0.value), 0);
 }
 }

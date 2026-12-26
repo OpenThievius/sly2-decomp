@@ -1,52 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "asmlabel.h"
-struct CPair;
-struct CRef {
-    int tagk;
-    union {
-        int n;
-        CPair *ppair;
-    };
-    CRef() { tagk = -1; }
-    CRef &operator=(const CRef &) SLY2_ASM_LABEL("__as__4CRefRC4CRef");
-};
-struct CPair { int cref; int pad4; CRef ref; CPair *next; };
+#include "timedcall.h"
 struct CFrame;
+struct NilRef : CRef { NilRef() { m_tagk = TAGK_Nil; } };
 CRef RefOpEqual(int, CRef *, CFrame *);
-extern "C" CRef *CopyScriptValue(CRef *, CRef *);
-extern "C" void CRef_Destruct(CRef *);
-extern "C" CRef *RefOpIsMember(CRef *pret, int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef RefOpIsMember(int carg, CRef *aref, CFrame *pframe)
 {
-    CRef refResult;
-    CRef arefPair[2];
-    CRef refFound;
+    NilRef refResult;
+    NilRef arefPair[2];
+    CRef refFound(0, TAGK_Bool);
     CRef *pfound = &refFound;
-    refFound.tagk = 0x17;
-    refFound.n = 0;
-    if (aref[1].tagk == 0x1F) {
-        arefPair[0] = aref[0];
-        CPair *ppair = aref[1].ppair;
-        if (ppair) do {
-            arefPair[1] = ppair->ref;
-            {
-                CRef refTest = RefOpEqual(2, arefPair, pframe);
-                refResult = refTest;
-                CRef_Destruct(&refTest);
-            }
-            if (refResult.tagk == 0x17 && refResult.n != 0) {
-                pfound->n = 1;
+    if (aref[1].m_tagk == TAGK_Pair) {
+        static_cast<CRef &>(arefPair[0]) = aref[0];
+        for (CPair *ppair = aref[1].m_tag.m_ppair; ppair; ppair = ppair->next) {
+            static_cast<CRef &>(arefPair[1]) = ppair->ref;
+            static_cast<CRef &>(refResult) = RefOpEqual(2, arefPair, pframe);
+            if (refResult.m_tagk == TAGK_Bool && refResult.m_tag.m_bool != 0) {
+                pfound->m_tag.m_bool = 1;
                 break;
             }
-            ppair = ppair->next;
-        } while (ppair);
+        }
     }
-    CopyScriptValue(pret, pfound);
-    CRef_Destruct(pfound);
-    CRef *pelement = arefPair + 2;
-    while (arefPair != pelement) {
-        --pelement;
-        CRef_Destruct(pelement);
-    }
-    CRef_Destruct(&refResult);
-    return pret;
+    return refFound;
 }

@@ -32,15 +32,7 @@ extern "C" int FHitFxCoversPos(HITFX *phitfx, QW pos)
     return !fOutside;
 }
 
-struct Parms_1569B8 { u8 unknown_0x0[0x4020]; HITFXDEF *p20, *p24, *p28, *p2C, *p30, *p34, *p38; };
-
 extern "C" LO *PloNew(int, int, int, int);
-
-/* the word after the definition's 0x64 bytes: InitSwHitFxParms is its one writer, so a local view of hitfx.h's HITFXDEF */
-struct HITFXDEF64 {
-    u8 unknown_0x0[0x64];
-    /* 0x64 */ s32 field_0x64; /* InitSwHitFxParms: 3 for one definition */
-};
 
 extern "C" float g_2bdd00;
 
@@ -56,44 +48,44 @@ extern "C" float g_2bdd14;
 
 extern "C" float g_2bdd18;
 
-extern "C" void InitSwHitFxParms(Parms_1569B8 *parms) {
+extern "C" void InitSwHitFxParms(SW *psw) {
     HITFXDEF *obj;
     obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C2, -1);
     obj->fSense = 0;
-    parms->p20 = obj;
+    psw->phitfxdef = obj;
     obj->Remove();
     obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C3, -1);
     obj->fSense = 1;
     obj->duration = g_2bdd00;
-    parms->p24 = obj;
+    psw->phitfxdefB = obj;
     obj->Remove();
     obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C4, -1);
     obj->fSense = 0;
     obj->strength = g_2bdd04;
-    parms->p28 = obj;
+    psw->field_0x4028 = obj;
     obj->Remove();
     obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C5, -1);
     obj->strength = g_2bdd08;
     obj->duration = g_2bdd0c;
     obj->fSense = 0;
-    parms->p2C = obj;
+    psw->field_0x402C = (s32)(sptr)obj;
     obj->Remove();
     obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C7, -1);
-    ((HITFXDEF64 *)obj)->field_0x64 = 3;
+    obj->field_0x64 = 3;
     obj->duration = -1.0f;
     obj->fSense = 0;
-    parms->p34 = obj;
+    psw->phitfxdef2C7 = obj;
     obj->Remove();
     obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C6, -1);
     obj->strength = g_2bdd10;
     obj->duration = g_2bdd14;
     obj->fSense = 0;
-    parms->p30 = obj;
+    psw->phitfxdef2C6 = obj;
     obj->Remove();
     obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C8, -1);
     obj->fSense = 0;
     obj->strength = g_2bdd18;
-    parms->p38 = obj;
+    psw->phitfxdef2C8 = obj;
     obj->Remove();
 }
 

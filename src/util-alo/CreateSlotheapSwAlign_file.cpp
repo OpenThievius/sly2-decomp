@@ -9,18 +9,11 @@
 #include "m2c_macros.h"
 #include "include_asm.h"
 
-typedef struct SlotheapSwAlign {
-    s32 field_0x0;
-    s32 field_0x4;
-    s32 field_0x8;
-    void *field_0xC; /* SLOTHEAP::pslotFree (sw.h): a pointer, so it is the free list on a host too */
-} SlotheapSwAlign;
-
-SlotheapSwAlign *CreateSlotheapSwAlign(SlotheapSwAlign *self, s32 cb, s32 cslot, s32 cbAlign) {
-    self->field_0x0 = cb;
-    self->field_0x4 = cslot;
-    self->field_0x8 = cbAlign;
-    self->field_0xC = 0;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign) {
+    self->cb = cb;
+    self->c = cslot;
+    self->cbAlign = cbAlign;
+    self->pslotFree = 0;
     return self;
 }
 

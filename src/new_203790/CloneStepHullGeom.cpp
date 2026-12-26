@@ -3,9 +3,6 @@
 #include "geom.h"
 #include "vu0inline.h"
 
-/* a vertex block of a GEOM (0x78 in the shape's own space, 0x90 in world space) */
-struct GEOMPOINTS { s32 cpos; QW *apos; };
-
 extern "C" {
 extern QW g_2a2dc0; /* up */
 extern QW g_2a2dd0; /* zero */
@@ -14,7 +11,7 @@ void AddSoGeomsToOxa(SO *);
 int FIsBasicDerivedFrom(void *, int);
 void CloneCloth(GEOM *, XF *, int, GEOM *);
 void EnsureSogeomLvo(GEOM *);
-void TransformGeom(const MATRIX4 *, GEOMPOINTS *, GEOMPOINTS *);
+void TransformGeom(const MATRIX4 *, GEOMSHAPE *, GEOMSHAPE *);
 }
 
 /* Clones the hull shape into the step's next GEOM, with two or three vertices added: posLocal, the point field_0x214 above it, and the
@@ -26,28 +23,28 @@ extern "C" void CloneStepHullGeom(STEP *pstep, GEOM *pgeomSource)
     int fOrigin = 0;
     pstep->pgeomHull = &pstep->ageom[pstep->cgeom++];
     if (!FIsBasicDerivedFrom(pstep, 0x34))
-        fOrigin = pgeomSource->cfixed == ((GEOMPOINTS *)pgeomSource->field_0x78)->cpos;
+        fOrigin = pgeomSource->cfixed == ((GEOMSHAPE *)pgeomSource->field_0x78)->cpos;
     CloneCloth(pgeomSource, pstep->pxfRoot, !fOrigin ? 2 : 3, pstep->pgeomHull);
     EnsureSogeomLvo(pstep->pgeomHull);
 
     float zLowest = 3.4028235e38f;
     for (int ipos = 0; ipos < pstep->pgeomHull->cfixed; ipos++) {
-        float z = ((VECTOR *)((GEOMPOINTS *)pstep->pgeomHull->field_0x78)->apos)[ipos].z;
+        float z = ((VECTOR *)((GEOMSHAPE *)pstep->pgeomHull->field_0x78)->apos)[ipos].z;
         zLowest = zLowest < z ? zLowest : z;
     }
     pstep->zHullLowest = zLowest;
 
     int ipos = pstep->pgeomHull->cfixed;
     pstep->pgeomHull->cfixed = ipos + 2;
-    ((GEOMPOINTS *)pstep->pgeomHull->field_0x78)->apos[ipos] = pstep->posLocal;
+    ((GEOMSHAPE *)pstep->pgeomHull->field_0x78)->apos[ipos] = pstep->posLocal;
     VectorHolder height = VectorHolderFromMemory(pstep->field_0x214); // retail: lw rX,off(rY); qmtc2.ni rX
-    ((GEOMPOINTS *)pstep->pgeomHull->field_0x78)->apos[ipos + 1] = ScaleAddX(pstep->posLocal, g_2a2dc0, height.m_q);
+    ((GEOMSHAPE *)pstep->pgeomHull->field_0x78)->apos[ipos + 1] = ScaleAddX(pstep->posLocal, g_2a2dc0, height.m_q);
     if (fOrigin)
-        ((GEOMPOINTS *)pstep->pgeomHull->field_0x78)->apos[ipos + 2] = g_2a2dd0;
+        ((GEOMSHAPE *)pstep->pgeomHull->field_0x78)->apos[ipos + 2] = g_2a2dd0;
 
-    TransformGeom(&pstep->pgeomHull->pxf->matWorld, (GEOMPOINTS *)pstep->pgeomHull->field_0x78, (GEOMPOINTS *)pstep->pgeomHull->field_0x90);
-    pstep->ppos = &((GEOMPOINTS *)pstep->pgeomHull->field_0x90)->apos[ipos];
-    pstep->pposBumper = &((GEOMPOINTS *)pstep->pgeomHull->field_0x90)->apos[ipos + 1];
+    TransformGeom(&pstep->pgeomHull->pxf->matWorld, (GEOMSHAPE *)pstep->pgeomHull->field_0x78, (GEOMSHAPE *)pstep->pgeomHull->field_0x90);
+    pstep->ppos = &((GEOMSHAPE *)pstep->pgeomHull->field_0x90)->apos[ipos];
+    pstep->pposBumper = &((GEOMSHAPE *)pstep->pgeomHull->field_0x90)->apos[ipos + 1];
     if ((int)(pstep->grfo >> 60) & 1)
         AddSoGeomsToOxa(pstep);
 }

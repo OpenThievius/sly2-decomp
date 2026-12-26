@@ -3,10 +3,9 @@
 #include "gamesave.h"
 #include "sw.h"
 #include "epsel.h"
-struct CRef_15CF30 { int tag; union { float g; int n; }; int p2; int p3; };
+#include "cref.h"
 extern "C" {
 int CGc_FFindScreen(void *);
-void CRef_Destruct(CRef_15CF30 *);
 int FBlotLabelPlaying(BLOT *, int);
 int FJoyButtonPressed(void *, int);
 int IrowLastEpselReplay(EPSEL *);
@@ -16,7 +15,7 @@ int PdescFromEpisode(int);
 void *PloFindSwObject_thunk(SW *, int, int, int);
 struct MOVIE;
 void QueueMovie(void *, const MOVIE *);
-CRef_15CF30 RefGetGameSaveValue(SAVEPATH *, void *);
+CRef RefGetGameSaveValue(SAVEPATH *, void *);
 void RequestTransition(SW *, int, int, int, int, int);
 void SetEmitterUnpositioned(void *, void *);
 void SetEpselHint(EPSEL *, int);
@@ -40,17 +39,11 @@ extern int D_002BE278[];
 extern int D_002BE2A8[];
 static inline int GetSaveInt_15CF30(SAVEPATH *path)
 {
-    CRef_15CF30 ref = RefGetGameSaveValue(path, &B_003D4A60);
-    int n = ref.n;
-    CRef_Destruct(&ref);
-    return n;
+    return RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_n;
 }
 static inline float GetSaveFloat_15CF30(SAVEPATH *path)
 {
-    CRef_15CF30 ref = RefGetGameSaveValue(path, &B_003D4A60);
-    float g = ref.g;
-    CRef_Destruct(&ref);
-    return g;
+    return RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_g;
 }
 void UpdateEpsel(EPSEL *self)
 {

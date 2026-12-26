@@ -1,4 +1,5 @@
 #include "sly2.h"
+#include "clock.h"
 struct HITFX;
 struct VTE { short delta; short index; void (*fn)(void *, ...); };
 struct VT { u8 unknown_0x0[8]; VTE entry[4]; };
@@ -10,8 +11,6 @@ struct HITFX {
 #include "sw.h"
 extern "C" SW B_003DD490;
 extern "C" char D_002CE2B8;
-struct CLOCK_156548 { float t; float dt; int cframe; };
-extern "C" CLOCK_156548 g_2dded0;
 extern "C" void *PvAllocSlotheapImpl(void *);
 extern "C" void AppendDlEntry(void *, void *);
 extern "C" void CFramePtr_Assign(void *, int);

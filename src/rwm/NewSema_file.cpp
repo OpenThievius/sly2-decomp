@@ -8,23 +8,17 @@
 #include "critsect.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#include "sema.h"
 
-struct SemaParams {
-    s32 field_0x0;
-    s32 field_0x4;
-    s32 field_0x8;
-    u8 unknown_0xC[0x14];
-};
-
-extern "C" int CreateSema(SemaParams *);
+extern "C" int CreateSema(SEMAPARAM *);
 
 extern "C" void *memset(void *, int, unsigned int);
 
 extern "C" int NewSema(s32 initCount, s32 maxCount) {
-    SemaParams params __attribute__((aligned(16)));
+    SEMAPARAM params __attribute__((aligned(16)));
     memset(&params, 0, 0x18);
-    params.field_0x8 = initCount;
-    params.field_0x4 = maxCount;
+    params.initCount = initCount;
+    params.maxCount = maxCount;
     return CreateSema(&params);
 }
 

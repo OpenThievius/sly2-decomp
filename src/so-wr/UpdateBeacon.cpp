@@ -3,6 +3,7 @@
 #include "vu0inline.h"
 #include "jt.h"
 #include "sw.h"
+#include "beacon.h"
 
 #define CLASS_ID_JT 0x34
 #define ALERT_LEVEL_FULL 2
@@ -16,14 +17,6 @@ enum BeaconKind {
 };
 
 /* the beacon over an object of the level (so_wr_22a908.cpp draws it), as its update sees it */
-struct BEACON : SO {
-    /* 0x150 */ s32 kind;         /* BeaconKind */
-    /* 0x154 */ s32 focusClass;   /* the class the focused object must have */
-    /* 0x158 */ f32 nearDistance; /* the beacon becomes active within this distance of the focus */
-    /* 0x15C */ f32 farDistance;  /* and stays so up to this one */
-    u8 unknown_0x160[0x4];
-    /* 0x164 */ s32 active;
-};
 
 extern SW B_003DD490;
 

@@ -73,7 +73,7 @@ struct SO : LO {
     /* 0x138 */ struct XA *pxaFirst;   /* the list of XA records driving this object (XA::pxaNextSo): AddSoXa, RemoveSoXa, UpdateSoDriven */
     /* 0x13C */ f32 field_0x13C;       /* InitSo (from a constant) */
     /* 0x140 */ s32 field_0x140;       /* InitSo (-1) */
-    u8 unknown_0x144[0x4];
+    /* 0x144 */ struct RTE *prte;       /* its render tree entry: AddAloToRenderTree, RemoveAloFromRenderTree */
     union {
         /* 0x148 */ u64 grfso;         /* ZapContinue, ExtractUniqueSosFromGeoms, UpdateSwXaList and others */
         s8 bGrfso[8];               /* InitSo stores its first two bytes on their own (sb) */

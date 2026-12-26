@@ -18,6 +18,7 @@
 #include "dl.h"
 #include "stackframe.h"
 #include "vectorquad.h"
+#include "cstackframe.h"
 
 extern "C" void FreeSlotheapPv(SLOTHEAP *, void *);
 
@@ -1073,13 +1074,6 @@ extern "C" void MarkSoCustomContacts(SW *psw, OXA *poxaRoot, OXA *poxaOwner, GEO
     }
     PrependMqList(psw, pxpLocal, ppxpHead);
 }
-
-/* the allocators' stack mark: its constructor records the stack top, its destructor (in-charge 2) pops back to it */
-class CStackFrame {
-public:
-    CStackFrame();
-    ~CStackFrame();
-};
 
 struct PLN;
 

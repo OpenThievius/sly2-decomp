@@ -1,21 +1,5 @@
 #include "sly2.h"
-
-struct COLOR4 {
-    char component[4];
-};
-
-struct CMOVIETEXT {
-    u8 unknown_0x0[0x4];
-    /* 0x04 */ unsigned char *cursor;
-    /* 0x08 */ int font;
-    /* 0x0C */ int baseFont;
-    /* 0x10 */ int markupFont;
-    /* 0x14 */ COLOR4 color;
-    /* 0x18 */ COLOR4 baseColor;
-    /* 0x1C */ COLOR4 markupColor;
-    u8 unknown_0x20[0x40];
-    /* 0x60 */ int fontChanged;
-};
+#include "cmovietext.h"
 
 extern "C" void CMovieText_UpdateFont(CMOVIETEXT *);
 #ifdef VERSION_EU

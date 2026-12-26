@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "pmfarg.h"
-struct UL { u64 v; } __attribute__((packed));
 #include "stepguard.h"
+#include "pmf8.h"
 /* The routine PostGuardLoad creates (class 0x71): its home follows LO's fields. */
 struct ROUTINE : LO { HOME *phome; };
 extern "C" {
@@ -22,7 +22,7 @@ void *func_001F4C58(STEPGUARD *, int, int);
 void *func_0012DC18(STEPGUARD *, void *, int, int, int, QW);
 extern char D_002C3CF8[];
 extern char B_003DD490[];
-extern const UL D_002A8608;
+extern const PMF8 D_002A8608;
 extern QW RO_002A2DE0;
 }
 void PostGuardLoad(STEPGUARD *guard)
@@ -41,7 +41,7 @@ void PostGuardLoad(STEPGUARD *guard)
     guard->pdamage = (GUARDDAMAGE *)damage;
     func_0020D1B0(damage, guard);
     if (guard->pscope->field_0x24 == 0)
-        QueueSwCallback(B_003DD490, guard, PMF_ARG(D_002A8608, D_002A8608.v), 0);
+        QueueSwCallback(B_003DD490, guard, PMF_ARG(D_002A8608, D_002A8608.value), 0);
     ROUTINE *routine = PloNew(0x71, 0, 0x2CB, -1);
     guard->field_0x2EC = routine;
     AddScriptGoto(routine, -1, -1, 40.0f);

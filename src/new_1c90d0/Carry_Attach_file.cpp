@@ -12,19 +12,17 @@
 #include "carrypart.h"
 #include "rows3.h"
 
-struct M4 { QW row[4]; };
-
 extern "C" void func_0012E460(void *);
 
 extern "C" SO *func_001CCA40(JT *, SO *);
 
-extern "C" M4 ConvertAloMat(SO *, SO *, M4 *);
+extern "C" MATRIX4 ConvertAloMat(SO *, SO *, MATRIX4 *);
 
-extern "C" M4 InvertMatrix4Affine(M4 *);
+extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 
-extern "C" M4 c1CD098__ml__FRC7MATRIX4T0(const M4 &, const M4 &);
+extern "C" MATRIX4 c1CD098__ml__FRC7MATRIX4T0(const MATRIX4 &, const MATRIX4 &);
 
-extern "C" void SetLoPosMat(SO *, M4 *);
+extern "C" void SetLoPosMat(SO *, MATRIX4 *);
 
 extern "C" void SetSoCnstrForce(SO *, int);
 
@@ -47,16 +45,16 @@ void Carry_Attach(CARRYPART *carry, SO *so)
     func_0012E460(&carry->act94);
     func_0012E460(&carry->act98);
     func_0012E460(&carry->act9C);
-    M4 matSource;
+    MATRIX4 matSource;
     LO *source = carry->source;
     void *xfSource = source->Slot32(&matSource);
     so->SetParent((LO *)carry->pjt, xfSource, 0);
     LO *source2 = carry->source;
-    M4 matPlace = *(M4 *)source2->PmatWorld();
+    MATRIX4 matPlace = *(MATRIX4 *)source2->PmatWorld();
     SO *anchor = func_001CCA40(carry->pjt, so);
     if (anchor) {
-        M4 matAnchor;
-        matAnchor = ConvertAloMat(0, so, (M4 *)anchor->PmatWorld());
+        MATRIX4 matAnchor;
+        matAnchor = ConvertAloMat(0, so, (MATRIX4 *)anchor->PmatWorld());
         matPlace = c1CD098__ml__FRC7MATRIX4T0(matPlace, InvertMatrix4Affine(&matAnchor));
     }
     SetLoPosMat(so, &matPlace);
@@ -116,7 +114,7 @@ void func_001CD308(CARRYPART *carry, LO *target)
     func_0012E460(&carry->act98);
     func_0012E460(&carry->act9C);
     if (target->psoParent) {
-        M4 buffer;
+        MATRIX4 buffer;
         void *xf = target->Slot32(&buffer);
         SO *attached = carry->attached;
         attached->SetParent(target->psoParent, xf, 0xF);

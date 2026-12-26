@@ -1,24 +1,23 @@
 #include "sly2.h"
-struct DIR;
-struct ANIM { int kind; DIR *pv; int pad0; int n; };
-struct DIR { int a; int p0[11]; int b; int p1[11]; int c; int p2[11]; int d; };
+#include "guard.h"
+#include "diranim.h"
 struct STEPGUARD;
 struct CRef;
 extern "C" int GrfsgsFromRef(CRef *);
-extern "C" ANIM *PguardanimEnsure(STEPGUARD *, int);
-extern "C" DIR *func_0020CA00(int);
-extern "C" void func_0020C7D8(DIR *);
+extern "C" ANIMREF *PguardanimEnsure(STEPGUARD *, int);
+extern "C" DIRANIMS *func_0020CA00(int);
+extern "C" void func_0020C7D8(DIRANIMS *);
 
 void func_00207C48(STEPGUARD *guard, CRef *ref, int a, int b, int c, int d)
 {
-    ANIM *anim = PguardanimEnsure(guard, GrfsgsFromRef(ref));
+    ANIMREF *anim = PguardanimEnsure(guard, GrfsgsFromRef(ref));
     anim->kind = 3;
-    DIR *dir = func_0020CA00(0xD0);
-    anim->pv = dir;
-    func_0020C7D8(dir);
-    anim->pv->a = a;
-    anim->pv->b = b;
-    anim->pv->c = c;
-    anim->pv->d = d;
-    anim->n = 8;
+    DIRANIMS *pdiranims = func_0020CA00(0xD0);
+    anim->pdata = pdiranims;
+    func_0020C7D8(pdiranims);
+    ((DIRANIMS *)anim->pdata)->achoice[0].oid = a;
+    ((DIRANIMS *)anim->pdata)->achoice[1].oid = b;
+    ((DIRANIMS *)anim->pdata)->achoice[2].oid = c;
+    ((DIRANIMS *)anim->pdata)->achoice[3].oid = d;
+    anim->grf = 8;
 }

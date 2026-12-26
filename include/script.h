@@ -20,6 +20,23 @@ struct PCMD {
     s32 oid;   /* PcmdAllocScript stores its third argument */
 };
 
+/* a command as the list holds it, its arguments left out: ResolveScriptObjects and UpdateGuardScriptBeh walk the links */
+struct PCMDNODE {
+    struct PCMD pcmd;
+    u8 unknown_0x8[0x10];
+    /* 0x18 */ struct PCMDNODE *pcmdNext;
+};
+
+struct PCMDPAUSE { /* type 5 */
+    struct PCMD pcmd;
+    f32 dtPause; /* AddScriptPause's argument; FGuardScriptWaiting ends the wait after it */
+};
+
+struct PCMDVALUE { /* types 13, 14 and 15 */
+    struct PCMD pcmd;
+    s32 value; /* func_00170D70, func_00170DA0 and func_00170DD0 store their third argument */
+};
+
 struct PCMDRUN { /* type 6 */
     struct PCMD pcmd;
     s32 field_0x8; /* AddScriptRun's third argument */

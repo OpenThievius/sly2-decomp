@@ -4,8 +4,8 @@
 #include "alo.h"
 #include "glob.h"
 #include "alloc.h"
+#include "sly2.h"
 struct BIS_167320;
-struct VEC_167320 { float x, y, z; };
 struct INFO_167320 { float f0; int pad4; int n8; };
 extern "C" {
 void *memset(void *, int, unsigned int);
@@ -16,7 +16,7 @@ int ReadBufferedU16(BIS_167320 *);
 int ReadBufferedS32(BIS_167320 *);
 unsigned ReadBufferedU32(BIS_167320 *);
 float ReadBufferedFloat(BIS_167320 *);
-void ReadBufferedVector3(BIS_167320 *, VEC_167320 *);
+void ReadBufferedVector3(BIS_167320 *, VECTOR *);
 void ReadBufferedStreamBytes(BIS_167320 *, int, void *);
 void SkipBufferedStreamBytes(BIS_167320 *, int);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
@@ -43,7 +43,7 @@ extern "C" void LoadGlobsetFromBrx(GLOBSET *pglobset, ALO *palo, BIS_167320 *pbi
 {
     pglobset->palo = palo;
     int fNoSub = ReadBufferedS8(pbis);
-    ReadBufferedVector3(pbis, (VEC_167320 *)pglobset->center);
+    ReadBufferedVector3(pbis, (VECTOR *)pglobset->center);
     pglobset->radius = ReadBufferedFloat(pbis);
     pglobset->cpsaa = ReadBufferedU8(pbis);
     pglobset->apsaa = (SAA **)PvAllocSwClear(pglobset->cpsaa * 4);
@@ -88,7 +88,7 @@ extern "C" void LoadGlobsetFromBrx(GLOBSET *pglobset, ALO *palo, BIS_167320 *pbi
         info.n8 = ReadBufferedS8(pbis);
         pglobi->fFlag = ReadBufferedS8(pbis);
         if (!fNoSub) {
-            ReadBufferedVector3(pbis, (VEC_167320 *)psubglob->pos);
+            ReadBufferedVector3(pbis, (VECTOR *)psubglob->pos);
             psubglob->radius = ReadBufferedFloat(pbis);
             psubglob->field_0x14 = ReadBufferedU32(pbis);
             if ((psubglob->field_0x10 = ReadBufferedFloat(pbis)) == FLT_MAX_167320) {

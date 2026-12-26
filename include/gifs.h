@@ -16,6 +16,9 @@ struct GIFS : DMAS {
     void CheckReg(int, int);
     void ListUV(int, int);
     void ListXYZF(int, int, int, int);
+    void PackAD(s64 addr, s64 data);
+    void PackRGBA(unsigned int rgba);
+    void PackXYZF(int x, int y, int z, int f);
 };
 
 #if defined(__mips__)

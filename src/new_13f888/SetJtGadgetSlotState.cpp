@@ -1,5 +1,4 @@
-struct CLOCKT { float t; };
-extern "C" CLOCKT g_2dded0;
+#include "clock.h"
 struct SLOT { int gadget; int state; float t; };
 #include "jt.h"
 

@@ -421,11 +421,6 @@ void func_001A5EE0(void) {
 }
 }
 
-/* LO slot 20 as func_001A5EE8 calls it: a matrix by value, then 0 and two floats (lo.h declares Slot20 for the render caller). */
-struct VT_1A5EE8 { u8 unknown_0x0[0xA0]; short deltaApply; short indexApply; void (*fnApply)(void *, MATRIX4, int, float, float); };
-
-struct Lo { u8 unknown_0x0[0xC]; VT_1A5EE8 *vt; };
-
 extern "C" void InvertMatrix4Affine(MATRIX4 *, MATRIX4 *);
 
 extern "C" void c1A5EE8__ml__FRC7MATRIX4T0(MATRIX4 *, const MATRIX4 *, const MATRIX4 *);
@@ -440,8 +435,7 @@ extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float g0, float g1)
     InvertMatrix4Affine(pinverse, current);
     c1A5EE8__ml__FRC7MATRIX4T0(pdelta, world, pinverse);
     copy = delta;
-    VT_1A5EE8 *vt = ((Lo *)lo)->vt;
-    vt->fnApply((char *)lo + vt->deltaApply, copy, 0, g0, g1);
+    lo->Slot20(&copy, g0, g1, 0);
 }
 
 extern "C" void func_001A5EE8_1A5FB8(void *, MATRIX4 *, float, float);
@@ -556,7 +550,7 @@ extern "C" void HandleLoSpliceEvent(LO *plo, s32 event) {
     }
 }
 
-/* A clone node of the object's scope chain (CNODE_1A6730 below): the links of LO::pscope that belong to the object. */
+/* A clone node of the object's scope chain (SCOPE below): the links of LO::pscope that belong to the object. */
 int func_001A6260(LO *lo)
 {
     int result = -1;
@@ -608,13 +602,11 @@ extern "C" QW GetLoEulerDegrees(LO *plo)
     return VectorHolderFromFloats3(LaneX(euler) * 57.295776f, LaneYInGeneralRegister(euler) * 57.295776f, LaneZInGeneralRegister(euler) * 57.295776f).m_q;
 }
 
-struct M3 { QW row[3]; };
-
-extern "C" void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(M3 *, QW);
+extern "C" void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3Q *, QW);
 
 void func_001A63B0(LO *plo, QW vec)
 {
-    struct L { M3 copy; QW angles; M3 mat; } l; /* angles: a store retail keeps and never reads (exceptions.md "Frames") */
+    struct L { MATRIX3Q copy; QW angles; MATRIX3Q mat; } l; /* angles: a store retail keeps and never reads (exceptions.md "Frames") */
     float x = LaneX(vec) * 0.017453294f;
     float y = LaneYInGeneralRegister(vec) * 0.017453294f;
     float z = LaneZInGeneralRegister(vec) * 0.017453294f;
@@ -721,22 +713,6 @@ void ClearLoGrfField(LO *plo, unsigned bits)
     plo->grfSw = field & ~bits;
 }
 
-struct FRAME_1A6730 {
-    s32 cref;
-};
-
-/* A clone node of the object's scope chain, 0x28 bytes (the same layout as PcnodeFindOrAddClonePath's CNODE). */
-struct CNODE_1A6730 {
-    s32 cloneid;
-    /* 0x04 */ CNODE_1A6730 *pcnodeParent;
-    /* 0x08 */ s32 oid;
-    /* 0x0C */ u8 sle0C[0x4];
-    /* 0x10 */ LO *plo;
-    /* 0x14 */ u8 sle14[0x4];
-    /* 0x18 */ SL slChild;
-    /* 0x24 */ s32 field_0x24;    /* SCOPE::field_0x24 (the same node: InitCloneSets sets it to 1) */
-};
-
 /* The bits of LO::grfo a clone takes from its template. */
 struct GRFO_1A6730 {
     u64 unknown_0 : 48;
@@ -755,7 +731,7 @@ struct SIDEBAGPTR_1A6730 {
 };
 
 struct FRAMEPTR_1A6730 {
-    FRAME_1A6730 *pframe;
+    CFrame *pframe;
     FRAMEPTR_1A6730(const FRAMEPTR_1A6730 &frameptr);
     ~FRAMEPTR_1A6730();
 };
@@ -770,10 +746,10 @@ void UnlinkVarbNode(VARB *pvarb);
 void UnlinkSidebagNode(SIDEBAG *psidebag);
 void FreeSlotheapPv_1A6730(SLOTHEAP *pslotheap, void *pv);
 void func_00258178(SIDEBAG *psidebag);
-FRAMEPTR_1A6730 PframeClone(FRAME_1A6730 *pframe, LO *plo);
-void CFramePtr_Assign(FRAME_1A6730 **ppframe, FRAME_1A6730 *pframe);
-void CFrame_DeletingDestructor(FRAME_1A6730 *pframe, int flags);
-void func_00259A88(FRAME_1A6730 *pframe);
+FRAMEPTR_1A6730 PframeClone(CFrame *pframe, LO *plo);
+void CFramePtr_Assign(CFrame **ppframe, CFrame *pframe);
+void CFrame_DeletingDestructor(CFrame *pframe, int flags);
+void func_00259A88(CFrame *pframe);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *preq, void *pvSrc);
 void ClearSle(void *psle);
 void ClearSl(SL *psl);
@@ -805,35 +781,27 @@ inline SIDEBAGPTR_1A6730::~SIDEBAGPTR_1A6730()
 
 inline FRAMEPTR_1A6730::~FRAMEPTR_1A6730()
 {
-    FRAME_1A6730 *pframe = this->pframe;
-    if (pframe != 0 && --pframe->cref == 0)
+    CFrame *pframe = this->pframe;
+    if (pframe != 0 && --pframe->node.cref == 0)
         CFrame_DeletingDestructor(pframe, 3);
 }
 
-/* The object's two script handles, at 0x0 and 0x4 of LO's first words. */
-struct LOHANDLES_1A6730 {
-    FRAME_1A6730 *pframe;
-    SIDEBAG *psidebag;
-};
-
 void CLo_Clone(LO *plo, LO *ploBase)
 {
-    LOHANDLES_1A6730 *phandles = (LOHANDLES_1A6730 *)plo;
-    LOHANDLES_1A6730 *phandlesBase = (LOHANDLES_1A6730 *)ploBase;
 
     func_00128148(g_2dd598);
 
-    if (phandlesBase->psidebag != 0) {
+    if (ploBase->psidebag != 0) {
         {
-            SIDEBAGPTR_1A6730 sidebagptr = PsidebagClone(phandlesBase->psidebag, plo);
-            SidebagPtr_Assign(&phandles->psidebag, sidebagptr.psidebag);
+            SIDEBAGPTR_1A6730 sidebagptr = PsidebagClone((SIDEBAG *)ploBase->psidebag, plo);
+            SidebagPtr_Assign((SIDEBAG **)&plo->psidebag, sidebagptr.psidebag);
         }
-        func_00258178(phandles->psidebag);
+        func_00258178((SIDEBAG *)plo->psidebag);
     }
 
-    if (phandlesBase->pframe != 0) {
-        CFramePtr_Assign(&phandles->pframe, PframeClone(phandlesBase->pframe, plo).pframe);
-        func_00259A88(phandles->pframe);
+    if (ploBase->pframe != 0) {
+        CFramePtr_Assign(&plo->pframe, PframeClone(ploBase->pframe, plo).pframe);
+        func_00259A88(plo->pframe);
     }
 
     plo->radius = ploBase->radius;
@@ -860,20 +828,20 @@ void CLo_Clone(LO *plo, LO *ploBase)
     if (B_003DD490_1A6730.field_0x3F10 != -2) {
         plo->pscope = ploBase->pscope;
     } else {
-        CNODE_1A6730 *pcnode = (CNODE_1A6730 *)ploBase->pscope;
-        while (pcnode != 0 && pcnode->plo == ploBase) {
+        SCOPE *pscope = ploBase->pscope;
+        while (pscope != 0 && pscope->plo == ploBase) {
             ALLOCREQ req;
-            req.cb = sizeof(CNODE_1A6730);
+            req.cb = sizeof(SCOPE);
             ALLOCREQ *preq = &req;
             preq->cbAlign = 0x10;
-            CNODE_1A6730 *pcnodeClone = (CNODE_1A6730 *)PvAllocSwCopyImpl__FiPv(preq, pcnode);
-            pcnodeClone->plo = plo;
-            ClearSle(pcnodeClone->sle0C);
-            ClearSle(pcnodeClone->sle14);
-            ClearSl(&pcnodeClone->slChild);
-            AppendSlEntry(&pcnodeClone->pcnodeParent->slChild, pcnodeClone);
-            AppendSlEntry(func_0015E3C0(&B_003DD490_1A6730, pcnodeClone->oid), pcnodeClone);
-            pcnode = pcnode->pcnodeParent;
+            SCOPE *pscopeClone = (SCOPE *)PvAllocSwCopyImpl__FiPv(preq, pscope);
+            pscopeClone->plo = plo;
+            ClearSle(&pscopeClone->pscopeNextOid);
+            ClearSle(&pscopeClone->pscopeNextSibling);
+            ClearSl((SL *)pscopeClone->sl);
+            AppendSlEntry((SL *)pscopeClone->pscopeParent->sl, pscopeClone);
+            AppendSlEntry(func_0015E3C0(&B_003DD490_1A6730, pscopeClone->field_0x8), pscopeClone);
+            pscope = pscope->pscopeParent;
         }
     }
 

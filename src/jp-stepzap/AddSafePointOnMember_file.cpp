@@ -8,18 +8,8 @@
 #include "m2c_macros.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-
-/* what UpdateJtSafePoints reads through SLY::psoSurface (STEP 0x208; the class is a guess, so a view): an object at 0x4C, a position at 0x60 */
-struct SAFESURFACE {
-    u8 unknown_0x0[0x40];
-    /* 0x40 */ int field_0x40;
-    u8 unknown_0x44[8];
-    /* 0x4C */ SO *pso;
-    u8 unknown_0x50[0x10];
-    /* 0x60 */ QW pos;
-    u8 unknown_0x70[0x18];
-    /* 0x88 */ float unk88;
-};
+#include "safept.h"
+#include "jmp.h"
 
 /* the object at 0x100 of what SLY::ploJtcs points at (a view): its flag at 0xC, its owner from slot 6 */
 struct SAFEMEMBEROBJ {
@@ -55,13 +45,13 @@ void UpdateJtSafePoints(SLY *self)
     switch (self->jts) {
     case 0: case 1: case 5: case 6: case 9: case 10: case 0xb: case 0xc:
     case 0xf: case 0x10: case 0x11: case 0x14: case 0x17: case 0x18: {
-        SAFESURFACE *geom = (SAFESURFACE *)self->psoSurface;
+        SURFACE *geom = (SURFACE *)self->psoSurface;
         if (geom) {
             float level = geom->unk88;
             if (0.7f < level) {
-                if (!(geom->pso->grfso & 0x20000000UL)) {
+                if (!(geom->act->flags & 0x20000000UL)) {
                     if (self->field_0x108C == 0)
-                        AddSafePointOnGeom(self->PvPart9E0(), geom->field_0x40, geom->pos);
+                        AddSafePointOnGeom(self->PvPart9E0(), geom->unk40, geom->pos);
                 }
             }
         }
@@ -83,25 +73,13 @@ void UpdateJtSafePoints(SLY *self)
     }
 }
 
-/* one safe point of a JT's list (0x20 bytes): the object it was taken on, the member or geom, when, and where */
-struct SP {
-    /* 0x0 */ LO *plo;          /* AddSafePointOnMember stores the member's owner; RemoveSafePoints drops the points of an object */
-    /* 0x4 */ void *pmember;    /* AddSafePointOnMember; WarpJtToSafePoint tests the word (SAFEPT::field4) */
-    /* 0x8 */ GEOM *pgeom;      /* RemoveSafePoints drops the points of a geom (it compares this word); AddSafePointOnMember clears it */
-    /* 0xC */ float tStamp;     /* AddSafePointOnMember: the clock */
-    union {
-        /* 0x10 */ float x;     /* AddSafePointOnMember: the parameter along the member */
-        /* 0x10 */ QW second;   /* the point's second quadword (WarpJtToSafePoint copies it whole) */
-    };
-} __attribute__((aligned(16)));
-
-struct SPL { void *pjt; int count; u8 unknown_0x8[8]; SP items[1]; };
+struct SPL { void *pjt; int count; u8 unknown_0x8[8]; SAFEPT items[1]; };
 
 extern "C" float g_2dded0[];
 
 void *memmove(void *, const void *, unsigned int);
 
-static inline SP *Slot(SPL *list, int found)
+static inline SAFEPT *Slot(SPL *list, int found)
 {
     if (found < list->count)
         return &list->items[0];
@@ -115,24 +93,24 @@ static inline SP *Slot(SPL *list, int found)
 void AddSafePointOnMember(float parameter, SPL *list, SAFEMEMBEROBJ *pmember)
 {
     int found = 1;
-    SP *first;
+    SAFEPT *first;
     for (; found < list->count; found++) {
         first = &list->items[found];
-        if ((void *)pmember == first->pmember && __builtin_fabsf(parameter - first->x) < 50.0f) {
+        if ((void *)pmember == first->pmember && __builtin_fabsf(parameter - first->parameter) < 50.0f) {
             if (found != 1) {
-                SP saved = *first;
+                SAFEPT saved = *first;
                 memmove(&list->items[2], &list->items[1], (found - 1) * 32);
                 list->items[1] = saved;
             }
             break;
         }
     }
-    SP *slot = Slot(list, found);
+    SAFEPT *slot = Slot(list, found);
     first = slot;
     memset(slot, 0, 0x20);
     list->items[0].plo = pmember->PloOwner();
-    first->pmember = pmember;
-    first->x = parameter;
+    first->pmember = (MEMBER *)pmember;
+    first->parameter = parameter;
     first->tStamp = g_2dded0[0];
     list->items[0].plo->grfo |= 1UL << 59;
 }
@@ -143,16 +121,16 @@ extern "C" void AddSafePointOnGeom(void *plist, sptr geomword, QW pos)
 {
     SPL *list = (SPL *)plist;
     GEOM *pgeom = (GEOM *)geomword;
-    SP *slot;
-    SP *history;
+    SAFEPT *slot;
+    SAFEPT *history;
     int found = 1;
     for (; found < list->count; found++) {
         history = &list->items[found];
         if (pgeom == history->pgeom) {
-            float distance = LaneX(SqrtX(SquaredLength(VectorSub(pos, list->items[found].second))));
+            float distance = LaneX(SqrtX(SquaredLength(VectorSub(pos, list->items[found].pos))));
             if (distance < 50.0f) {
                 if (found != 1) {
-                    SP saved = *history;
+                    SAFEPT saved = *history;
                     memmove(&list->items[2], &list->items[1], (found - 1) * 32);
                     list->items[1] = saved;
                 }
@@ -174,15 +152,15 @@ extern "C" void AddSafePointOnGeom(void *plist, sptr geomword, QW pos)
         history->pgeom = pgeom;
         pgeom->grf |= 1UL << 51;
     }
-    list->items[0].second = pos;
+    list->items[0].pos = pos;
     history->tStamp = g_2dded0[0];
 }
 
 void RemoveSafePoints(SPL *list, LO *plo, GEOM *pgeom)
 {
-    SP *dst = list->items;
-    SP *end = list->items + list->count;
-    SP *src = dst;
+    SAFEPT *dst = list->items;
+    SAFEPT *end = list->items + list->count;
+    SAFEPT *src = dst;
     while (src < end) {
         if ((plo == 0 || plo != src->plo) && (pgeom == 0 || pgeom != src->pgeom)) {
             if (src != dst) {

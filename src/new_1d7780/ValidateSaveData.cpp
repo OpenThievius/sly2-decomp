@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "savevars.h"
-struct SAVEDATA { u8 unknown_0x0[0x5400]; int nLayout; int nChecksum; };
+#include "memcard.h"
 void *memset(void *, int, unsigned int);
 inline int NChecksum(unsigned char *pb, int cb)
 {

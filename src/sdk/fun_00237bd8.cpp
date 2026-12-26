@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "interrupts.h"
+#include "fileslot.h"
 
 /* a word the RPC reply holds at any alignment (retail reads it with lwl and lwr) */
 struct UnalignedWord { s32 value __attribute__((packed)); };
@@ -9,7 +10,6 @@ extern "C" {
 struct SifClient { char pad0[0x24]; int serverReady; };
 /* the callback record of SIF command 0x80000013: its handler func_00237B90 calls function(argument) when function is set */
 struct StdioCallback { void (*function)(void *); void *argument; };
-struct FileEntry { int handle; int flags; int field8; int fieldC; };
 struct TwoPointers { char *first; char *second; };
 void sceSifInitRpc(int mode);
 void func_0023ADA8(u32 id, void *function, void *argument);
@@ -23,7 +23,7 @@ int func_002375E0(SifClient *client, int a1, int a2, TwoPointers *a3, int a4, ch
 extern StdioCallback B_0044BE00;
 extern char B_0044BDC0[];
 extern SifClient B_0044BD80;
-extern FileEntry B_0044BB80[0x20];
+extern FILESLOT B_0044BB80[0x20];
 extern char B_0044B300[];
 extern char B_0044B2C0[];
 extern TwoPointers B_0044A640;
@@ -38,7 +38,7 @@ int func_00237BD8()
 {
     SifClient *client;
     int count;
-    FileEntry *entry;
+    FILESLOT *entry;
     StdioCallback *callback = &B_0044BE00;
     sceSifInitRpc(0);
     B_0044BE00.function = 0;
@@ -63,7 +63,7 @@ int func_00237BD8()
     func_002374E0();
     WaitSema(D_002C4A88);
     for (entry = B_0044BB80; entry < B_0044BB80 + 0x20; entry++) {
-        entry->flags = 0;
+        entry->state = 0;
     }
     SignalSema(D_002C4A88);
     B_0044A640.first = B_0044B300;

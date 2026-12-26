@@ -9,9 +9,16 @@
 #ifdef __mips__
 typedef s64 PMFARG;
 #define PMF_ARG(object, value) (value)
+/* the constant itself: 8 bytes at a 4-byte boundary, read whole */
+struct PMFCONSTANT {
+    PMFARG value;
+} __attribute__((packed));
 #else
 typedef const void *PMFARG;
 #define PMF_ARG(object, value) ((const void *)&(object))
+struct PMFCONSTANT {
+    u8 bytes[16];
+};
 #endif
 
 #endif

@@ -79,16 +79,14 @@ Arena *InitArena(Arena *a, int cb, void *base)
     return a;
 }
 
-struct Arena_116AB8 { void *vt; int cb; char *base; int used; };
-
-extern "C" void *PvAllocGlobalImpl__Fi(Arena_116AB8 *a, int cb)
+extern "C" void *PvAllocGlobalImpl__Fi(Arena *a, int cb)
 {
     int used = a->used;
     int next = used + ((cb + 0xF) & ~0xF);
     if (a->cb < next)
         return 0;
     a->used = next;
-    return a->base + used;
+    return (char *)a->base + used;
 }
 
 void func_00116AF8(ALLOCATOR *a, int unused, int cb, int tag)

@@ -8,6 +8,7 @@
 #include "xfm.h"
 #include "lm.h"
 #include "vectorquad.h"
+#include "targetlist.h"
 
 /* A place to search, one entry of SEARCH: where it is and its heading from the guard's own, 0 to 2 pi (FAddSearchCand). */
 struct SEARCHCAND {
@@ -26,14 +27,6 @@ struct SEARCH {
     /* 0x820 */ QW posCand;
 };
 
-/* The listed objects, as BuildJtTargetList has them: the target interface at 0x190 or 0xE0, the list link behind it. */
-struct TARGET : TGTDEF {
-    /* 0x24 */ DLE dleTarget;
-};
-struct BASE190 { u8 unknown_0x0[0x190]; };
-struct BASEE0 { u8 unknown_0x0[0xE0]; };
-struct TGTOBJA : BASE190, TARGET { };
-struct TGTOBJB : BASEE0, TARGET { };
 struct TGTLOVIEW : XFM {
     /* 0xE0 */ DLE dleList;
     /* 0xE8 */ u32 grf;

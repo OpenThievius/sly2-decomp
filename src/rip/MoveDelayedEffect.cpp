@@ -3,26 +3,10 @@
 #include "clock.h"
 #include "matrix3q.h"
 #include "vu0inline.h"
+#include "ripkinds.h"
+#include "alo.h"
 
-/* the object the effect moves to: the transform it is drawn with */
-struct MATCHTARGET { u8 unknown_0x0[0x60]; void *transform; };
 
-/* a delayed effect: rip.h's RIP and its own words from 0xF0 (LaunchMatch) */
-struct MATCH {
-    u8 unknown_0x0[0x14];
-    /* 0x14 */ float start;
-    /* 0x18 */ float lifetime;
-    /* 0x1C */ MATCHTARGET *target;
-    u8 unknown_0x20[0x20];
-    /* 0x40 */ MATRIX3Q rotation;
-    /* 0x70 */ QW pos;
-    /* 0x80 */ QW posPrev;
-    /* 0x90 */ QW velocity;
-    /* 0xA0 */ QW acceleration;
-    u8 unknown_0xB0[0x40];
-    /* 0xF0 */ QW turnAxis;
-    /* 0x100 */ float turnAngle; /* how far it turns about turnAxis over its life */
-};
 
 extern "C" {
 void PredictXfTransform(void *, void *, float, QW *, void *);
@@ -45,20 +29,20 @@ static inline void RotateMatrix3(MATRIX3Q *out, const MATRIX3Q &rotation, const 
 /* Moves a started effect towards where its target will be at the end of its life, turning it so that it arrives in the target's pose. */
 extern "C" void MoveDelayedEffect(MATCH *effect)
 {
-    if (g_2dded0.t < effect->start)
+    if (g_2dded0.t < effect->tStart)
         return;
 
     QW targetFrame[4];
     MATRIX3Q rotation;
     effect->posPrev = effect->pos;
-    float lifeLeft = g_2dded0.dt >? (effect->start + effect->lifetime - g_2dded0.t);
-    PredictXfTransform(effect->target->transform, 0, lifeLeft, targetFrame, 0);
-    QW velocity = effect->velocity;
+    float lifeLeft = g_2dded0.dt >? (effect->tStart + effect->dtLifetime - g_2dded0.t);
+    PredictXfTransform(effect->palo->pxfRoot, 0, lifeLeft, targetFrame, 0);
+    QW velocity = effect->field_0x90;
     QW velocityEnd = BlendThreeX(VectorHolderFromFloat(1.5f / lifeLeft).m_q, VectorSub(targetFrame[3], effect->pos),
                             VectorHolderFromFloat(-0.5f).m_q, velocity,
-                            VectorHolderFromFloat(0.25f).m_q, VectorScaleX(effect->acceleration, VectorHolderFromFloat(lifeLeft).m_q));
-    EvaluateBezierPos__FfffP6VECTORN63(lifeLeft, g_2dded0.dt, 1.0f, effect->pos, velocity, targetFrame[3], velocityEnd, &effect->pos, &effect->velocity, 0);
-    rotation = LoadRotateMatrixRad(effect->turnAxis, effect->turnAngle * lifeLeft / effect->lifetime);
+                            VectorHolderFromFloat(0.25f).m_q, VectorScaleX(effect->field_0xA0, VectorHolderFromFloat(lifeLeft).m_q));
+    EvaluateBezierPos__FfffP6VECTORN63(lifeLeft, g_2dded0.dt, 1.0f, effect->pos, velocity, targetFrame[3], velocityEnd, &effect->pos, &effect->field_0x90, 0);
+    rotation = LoadRotateMatrixRad(effect->turnAxis, effect->turnAngle * lifeLeft / effect->dtLifetime);
     MATRIX3Q turned;
     RotateMatrix3(&turned, rotation, *(MATRIX3Q *)targetFrame);
     effect->rotation = turned;

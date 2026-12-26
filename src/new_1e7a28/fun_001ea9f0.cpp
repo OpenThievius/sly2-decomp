@@ -1,14 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
 #include "dmachans.h"
+#include "gifs.h"
 #include "sly2.h"
 extern SW B_003DD490;
-#ifdef __mips__
-struct GIFS { u8 unknown_0x0[0x30]; };
-#else
-/* a host's GIFS is 0x40 bytes (8-byte pointers and vptr): the constructor writes all of it */
-struct GIFS { u8 unknown_0x0[0x40] __attribute__((aligned(8))); };
-#endif
 struct CLR {
     int rgba;
     CLR() {}
@@ -18,7 +13,6 @@ struct CLR {
 // steer-ok: a helper call keeps fold from re-associating scaled * (alpha * 128) into (scaled * 128) * alpha, as retail's operand order shows
 static inline int ScaleAlpha(float scale, float alpha) { return (int)(scale * alpha); }
 extern "C" {
-GIFS *__4GIFS(GIFS *);
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
 void AddDmaCnt__4DMAS(GIFS *);
 void AddDmaRefs__4DMASiP2QW(GIFS *, int, int *);
@@ -44,11 +38,6 @@ void func_001EA9F0(SW *self, int arg1)
             alpha[color] = ((float *)((VECTOR *)&B_003DD490.ahsvClut))[color - 3] * 0.003921569f;
         }
         CLR palette[0x100];
-        GIFS gifs;
-        char buffer[0x800];
-        int handle;
-        QW *dmaBuffer = (QW *)buffer;
-        int *dmaDone = &handle;
         CLR *out = palette;
         int count = 0;
         int limit = 0;
@@ -84,8 +73,10 @@ void func_001EA9F0(SW *self, int arg1)
         } while (limit < 0x100);
         if (arg1 != 0)
             self->gs = (AllocZpr(arg1, 4) << 37) | (((0x8000UL << 37) | 0xD800) << 9);
-        __4GIFS(&gifs);
-        AllocStatic__4DMASiP2QW(&gifs, 0x80, dmaBuffer);
+        GIFS gifs;
+        QW buffer[0x80];
+        int handle;
+        AllocStatic__4DMASiP2QW(&gifs, 0x80, buffer);
         AddDmaCnt__4DMAS(&gifs);
         BuildImageGifs__FiiiiiiP4GIFS((int)((self->gs >> 37) & 0x3FFF), 1, 0, 0x10, 0x10, 0x40, &gifs);
         AddDmaRefs__4DMASiP2QW(&gifs, 0x40, (int *)palette);
@@ -94,7 +85,7 @@ void func_001EA9F0(SW *self, int arg1)
         PackAD__4GIFSll(&gifs, 0x61, 0);
         EndGifPacket(&gifs);
         AddDmaEndTag(&gifs);
-        DetachPacketBuffer(&gifs, 0, dmaDone);
+        DetachPacketBuffer(&gifs, 0, &handle);
         SendGsPacketAndWait(g_2de598, handle);
     }
 }

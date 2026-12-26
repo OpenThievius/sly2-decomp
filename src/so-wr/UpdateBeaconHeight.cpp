@@ -9,6 +9,8 @@
 #include "sw.h"
 #include "vectorops.h"
 #include "vectorquad.h"
+#include "cstackframe.h"
+#include "vec.h"
 
 #define FACE_FLAG_MARKED 0x4000 // the BSP walk sets it on each face it lists
 #define MAX_FACES 0x4000
@@ -32,16 +34,6 @@ struct BEACON {
     /* 0x178 */ s32 heightCameraSerial; /* the camera activation the height was computed for */
     /* 0x17C */ s32 heightValid;
     /* 0x180 */ float height;        /* how far its head is raised so that the camera sees it over what is between them */
-};
-struct VU_QUAD {
-    QW m_q;
-    VU_QUAD() __asm__("func_002564C0");
-};
-class CStackFrame {
-public:
-    void *m_pvStack;
-    CStackFrame();
-    ~CStackFrame();
 };
 extern "C" {
 QW PosLoWorld(void *);
@@ -114,7 +106,7 @@ extern "C" void UpdateBeaconHeight(BEACON *beacon)
     QW plane = PlaneThrough(cameraPosition.m_q, position.m_q, corners[1]);
     for (int corner = 0; corner < SIGHT_QUAD_CORNERS; corner++) {
         QW edge = VectorSub(*(corners + (corner + 1) % SIGHT_QUAD_CORNERS), *(corners + corner));
-        VU_QUAD planeCopy;
+        VEC planeCopy;
         planeCopy.m_q = plane;
         QW normal = CrossProduct(edge, planeCopy.m_q);
         normal = ScaleByReciprocalX(normal, SqrtX(SquaredLength(normal)));

@@ -1,13 +1,4 @@
-struct V4 { float x, y, z, w; };
-struct CMovieText {
-    char pad0[0x14];
-    unsigned char rgba[4];
-    char pad18[8];
-    V4 add;
-    V4 mul;
-    V4 addBase;
-    V4 mulBase;
-};
+#include "cmovietext.h"
 
 static inline float ClampFloat(float value, float low, float high)
 {
@@ -16,19 +7,19 @@ static inline float ClampFloat(float value, float low, float high)
     return value;
 }
 
-extern "C" void CMovieText_UpdateFont(CMovieText *self)
+extern "C" void CMovieText_UpdateFont(CMOVIETEXT *self)
 {
-    float scaled = self->mulBase.w * 0.007874016f;
-    float red = self->addBase.x + (float)self->rgba[0];
-    float green = self->addBase.y + (float)self->rgba[1];
-    float blue = self->addBase.z + (float)self->rgba[2];
-    self->add.x = red < 255.0f ? red : 255.0f;
-    self->add.y = green < 255.0f ? green : 255.0f;
-    self->add.z = blue < 255.0f ? blue : 255.0f;
-    self->add.w = self->addBase.w;
-    self->mul.x = self->mulBase.x;
-    self->mul.y = self->mulBase.y;
-    self->mul.z = self->mulBase.z;
-    float alpha = scaled * (float)self->rgba[3];
-    self->mul.w = ClampFloat(alpha, 0.0f, 1.0f);
+    float scaled = self->baseMulColor.v.w * 0.007874016f;
+    float red = self->baseAddColor.v.x + (float)self->color.r;
+    float green = self->baseAddColor.v.y + (float)self->color.g;
+    float blue = self->baseAddColor.v.z + (float)self->color.b;
+    self->addColor.v.x = red < 255.0f ? red : 255.0f;
+    self->addColor.v.y = green < 255.0f ? green : 255.0f;
+    self->addColor.v.z = blue < 255.0f ? blue : 255.0f;
+    self->addColor.v.w = self->baseAddColor.v.w;
+    self->mulColor.v.x = self->baseMulColor.v.x;
+    self->mulColor.v.y = self->baseMulColor.v.y;
+    self->mulColor.v.z = self->baseMulColor.v.z;
+    float alpha = scaled * (float)self->color.a;
+    self->mulColor.v.w = ClampFloat(alpha, 0.0f, 1.0f);
 }

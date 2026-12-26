@@ -669,8 +669,6 @@ extern "C" void Obstacle_UpdatePlanes(OBSTACLE *obstacle)
     }
 }
 
-struct LSG_1BD560 { VECTOR pos; u8 unknown_0x10[0x50]; };
-
 extern float D_002C0AC0;
 
 extern "C" void GetPathPosFromS_1BD560(CRV *, float, VECTOR *, int);
@@ -679,13 +677,13 @@ extern "C" float SMinCrv(CRV *);
 
 extern "C" float SMaxCrv(CRV *);
 
-extern "C" int ClsgClipEdgeToObstacle_1BD560(OBSTACLE *, QW, QW, int, LSG_1BD560 *);
+extern "C" int ClsgClipEdgeToObstacle_1BD560(OBSTACLE *, QW, QW, int, LSG *);
 
 int func_001BD560(OBSTACLE *pobs, CRV *pcrv, float sStart, int fForward, VECTOR *pposHit, float *psHit)
 {
     VECTOR posPrev;
     VECTOR pos;
-    LSG_1BD560 alsg[2];
+    LSG alsg[2];
     float s = sStart;
     GetPathPosFromS_1BD560(pcrv, s, &pos, 0);
     float ds = D_002C0AC0;
@@ -718,7 +716,7 @@ int func_001BD560(OBSTACLE *pobs, CRV *pcrv, float sStart, int fForward, VECTOR 
             if (psHit)
                 *psHit = s;
             if (pposHit)
-                *pposHit = alsg[clsg - 1].pos;
+                *pposHit = *(VECTOR *)&alsg[clsg - 1].apos[0];
             return -1;
         }
     }
@@ -949,8 +947,6 @@ extern "C" void Obstacle_JoinGroup(OBSTACLE *obstacle, OBSTACLE *group) {
     }
 }
 
-struct CSTACKFRAME_1BDE80 { u8 unknown_0x0[0x10]; };
-
 /* the request PvAllocStackImpl takes, filled by its constructor */
 struct STACKREQ_1BDE80 : ALLOCREQ {
     STACKREQ_1BDE80(int cbRequest, int cbRequestAlign)
@@ -959,8 +955,6 @@ struct STACKREQ_1BDE80 : ALLOCREQ {
         cbAlign = cbRequestAlign;
     }
 };
-
-struct OBSTACLEGROUP; /* the group obstacle as its allocator declares it */
 
 extern "C" OBSTACLEGROUP *PobstacleGroupAlloc();
 
@@ -979,8 +973,8 @@ extern "C" void MergeObstacles(int cpobstacle, OBSTACLE **apobstacle)
     int cpos = 0;
     for (int i = 0; i < cpobstacle; i++)
         cpos += apobstacle[i]->ccv - 1;
-    CSTACKFRAME_1BDE80 frame;
-    CStackFrame_Construct(&frame);
+    char frame[0x10];
+    CStackFrame_Construct(frame);
     QW *apos;
     {
         STACKREQ_1BDE80 request(cpos * sizeof(QW), sizeof(QW));
@@ -1027,7 +1021,7 @@ extern "C" void MergeObstacles(int cpobstacle, OBSTACLE **apobstacle)
     pgroup->closed = 1;
     MeasureCrv(pgroup);
     pgroup->convk = func_001BC2F8(pgroup);
-    CStackFrame_Destructor(&frame, 2);
+    CStackFrame_Destructor(frame, 2);
 }
 
 extern "C" s32 FIsDlEmpty__FP2DL(s32 *);

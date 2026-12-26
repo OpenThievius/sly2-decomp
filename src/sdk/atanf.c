@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "mathbits.h"
-typedef union { float value; int bits; } FloatBits;
 /* the arctangent of 0.5, 1, 1.5 and infinity, as a high and a low part */
 static const float angleHigh[4] = {0.4636476f, 0.7853981f, 0.9827937f, 1.5707963f};
 static const float angleLow[4] = {5.0121582e-09f, 3.7748947e-08f, 3.4473217e-08f, 7.5497894e-08f};

@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-struct CMOVIETEXT {
-    char unknown_0x0[4];
-    char *cursor;
-};
+#include "cmovietext.h"
 extern "C" {
 int ReadMovieTextChar(CMOVIETEXT *);
 void RewindMovieText(CMOVIETEXT *, int);

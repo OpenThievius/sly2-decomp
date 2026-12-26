@@ -1,24 +1,22 @@
-#include "sly2.h"
-struct GUN { int pad0; int pad4; u8 unknown_0x8[4]; char *vt; u8 unknown_0x10[4]; int f14; int f18; u8 unknown_0x1C[0x2C - 0x1C]; int f2C; u8 unknown_0x30[8]; int f38; };
-struct VEHICLE { u8 unknown_0x0[0x4F8]; unsigned count; GUN *guns[8]; };
+#include "vehiclegun.h"
 extern "C" void *__builtin_new(unsigned int);
-extern "C" void InitVehicleGun(GUN *, VEHICLE *);
+extern "C" void InitVehicleGun(VEHICLEGUN *, VEHICLE *);
 extern "C" char D_002C94A0;
 
-void AddVehicleGun(VEHICLE *vehicle, int a, int b, int c, int d)
+void AddVehicleGun(VEHICLE *vehicle, int word, int oidSm, int oidXf, int oidMuzzle)
 {
-    if (vehicle->count < 8) {
-        GUN *gun = (GUN *)__builtin_new(0xB0);
-        gun->pad0 = 0;
-        gun->vt = &D_002C94A0;
-        gun->pad4 = 0;
+    if ((u32)vehicle->cgun < 8) {
+        VEHICLEGUN *gun = (VEHICLEGUN *)__builtin_new(0xB0);
+        gun->pframe = 0;
+        gun->vtable = &D_002C94A0;
+        gun->psidebag = 0;
         InitVehicleGun(gun, vehicle);
-        unsigned count = vehicle->count;
-        gun->f14 = a;
-        gun->f18 = b;
-        gun->f2C = c;
-        gun->f38 = d;
-        vehicle->guns[count] = gun;
-        vehicle->count = count + 1;
+        s32 count = vehicle->cgun;
+        gun->word_0x14 = word;
+        gun->oidSm = oidSm;
+        gun->oidXf = oidXf;
+        gun->oidMuzzle = oidMuzzle;
+        vehicle->apgun[count] = gun;
+        vehicle->cgun = count + 1;
     }
 }

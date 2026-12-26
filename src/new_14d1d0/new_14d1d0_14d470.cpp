@@ -23,6 +23,8 @@
 #include "clq.h"
 #include "vu.h"
 #include "stackframe.h"
+#include "vectorquad.h"
+#include "stackscope.h"
 
 extern "C" {
 void func_0014D470(void *pv) {
@@ -743,12 +745,6 @@ extern "C" void SolveInequalities(int, const float *, const float *, float *, fl
 
 extern float D_FLT_002BD8D4;
 
-struct CStackFrame {
-    char unknown_0x0[0x10];
-    CStackFrame() { CStackFrame_Construct(this); }
-    ~CStackFrame() { CStackFrame_Destructor(this, 2); }
-};
-
 static inline void *PvAllocStack(int cb)
 {
     ALLOCREQ req;
@@ -889,23 +885,21 @@ extern "C" QW ClipCmEye(CM *pcm, QW pos, QW posNext)
 
 INCLUDE_ASM(0X14F268);
 
-union VIEW_14F308 { QW q; f32 f[4]; };
-
 // The view-space point: x forward depth, y horizontal, z vertical, divided by the depth when it is in front of the camera.
 extern "C" QW ConvertCmWorldToScreen(CM *camera, QW position)
 {
-    VIEW_14F308 view;
+    VECTORQUAD view;
     MATRIX4 inverse = InvertMatrix4Affine(&camera->mat);
     view.q = TransformPoint(position, inverse.row[0], inverse.row[1], inverse.row[2], inverse.row[3]);
-    float depth = view.f[0];
-    float horizontal = -view.f[1] / camera->xScreenRange;
-    float vertical = view.f[2] / camera->yScreenRange;
-    view.f[2] = depth;
-    view.f[1] = vertical;
-    view.f[0] = horizontal;
+    float depth = view.v.x;
+    float horizontal = -view.v.y / camera->xScreenRange;
+    float vertical = view.v.z / camera->yScreenRange;
+    view.v.z = depth;
+    view.v.y = vertical;
+    view.v.x = horizontal;
     if (depth > 0.0001f) {
-        view.f[0] = horizontal / depth;
-        view.f[1] = vertical / depth;
+        view.v.x = horizontal / depth;
+        view.v.y = vertical / depth;
     }
     return view.q;
 }
@@ -949,13 +943,11 @@ extern "C" QW bevy_camera_cm_14f478(CM *pcm)
     return VectorHolderFromFloats3(LaneX(euler) * 57.295776f, LaneYInGeneralRegister(euler) * 57.295776f, LaneZInGeneralRegister(euler) * 57.295776f).m_q;
 }
 
-struct M3 { QW row[3]; };
-
-extern "C" void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3_14F4E0(M3 *, QW);
+extern "C" void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3_14F4E0(MATRIX3Q *, QW);
 
 extern "C" void func_0014F4E0(CM *pcm, QW vecDegrees)
 {
-    struct LOCALS { MATRIX4 matrix; QW euler; M3 rotate; } l;
+    struct LOCALS { MATRIX4 matrix; QW euler; MATRIX3Q rotate; } l;
     float x = LaneX(vecDegrees) * 0.017453294f;
     float y = LaneYInGeneralRegister(vecDegrees) * 0.017453294f;
     float z = LaneZInGeneralRegister(vecDegrees) * 0.017453294f;
@@ -1059,8 +1051,6 @@ void JoltCm(CM *pcm, int nJolt)
     pcm->nJolt = nJolt;
 }
 
-union VU_SCALE { QW q; VECTOR v; };
-
 extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
 
 extern "C" void CombineEyeLookAtProj(const MATRIX4 *eye, const MATRIX4 *proj, MATRIX4 *out);
@@ -1076,7 +1066,7 @@ extern "C" void bevy_camera_cm_14f768(CM *cm, int eye, const MATRIX4 *proj, MATR
         stereo = -cm->sStereo;
         break;
     }
-    VU_SCALE position;
+    VECTORQUAD position;
     position.q = ScaleAddX(cm->mat.row[3], cm->mat.row[1], VectorHolderFromFloat(stereo).m_q);
     const MATRIX4 *rotation = &cm->mat;
     __as__6VECTORG9VU_VECTOR(&view->row[3], position.q);

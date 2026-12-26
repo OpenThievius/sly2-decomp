@@ -9,6 +9,7 @@
 #include "ee.h"
 #include "include_asm.h"
 #include "dmachans.h"
+#include "dmatag.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define QUADWORD_BYTES 0x10
@@ -204,10 +205,6 @@ extern "C" void AddDmaCallTag(DMAS *dmas, QW *chain)
 }
 
 extern "C" {
-struct DMATAG {
-    s64 low;
-    s64 high;
-};
 
 s32 EndDmaCnt__4DMAS_157620(DMAS *);
 

@@ -4,6 +4,7 @@
 #include "splicesizes.h"
 #include "types.h"
 #include "pmfarg.h"
+#include "pmf8.h"
 #include "m2c_macros.h"
 
 extern "C" char B_003DD490;
@@ -28,13 +29,11 @@ extern "C" s32 B_003DD490_18E3A0;
 
 extern "C" s32 RO_002A5F9F;
 
-struct UL { u64 v; } __attribute__((packed));
-
 extern "C" char D_002A5F98[];
 
 extern "C" void func_0018E3A0(s32 plo) {
     JT_OnPoActive();
-    QueueSwCallbackOnce(&B_003DD490_18E3A0, plo, PMF_ARG(D_002A5F98, ((UL *)D_002A5F98)->v), 0);
+    QueueSwCallbackOnce(&B_003DD490_18E3A0, plo, PMF_ARG(D_002A5F98, ((PMF8 *)D_002A5F98)->value), 0);
 }
 
 extern "C" {

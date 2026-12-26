@@ -8,6 +8,8 @@
 #define SLY2_CREFBOXES_H
 #include "sly2.h"
 #include "cref.h"
+#include "lm.h"
+#include "smp.h"
 
 struct SLOTHEAP;
 
@@ -23,6 +25,16 @@ struct VECTORBOX {
 
 struct MATRIXBOX {
     struct MATRIX4 matrix;
+    s32 cref;
+};
+
+struct LMBOX {
+    struct LM lm;
+    s32 cref;
+};
+
+struct SMPBOX {
+    struct SMP smp;
     s32 cref;
 };
 

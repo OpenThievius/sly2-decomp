@@ -1,6 +1,6 @@
 #include "sly2.h"
-struct B8 { char b[8]; };
-struct PAL { B8 h0; B8 h1; };
+#include "bytes8.h"
+struct PAL { BYTES8 h0; BYTES8 h1; };
 #include "palette.h"
 extern "C" void FilterColorRgba8_1ed278(unsigned *);
 PALETTE *CopyPaletteHeader(PALETTE *dst, PALETTE *src)

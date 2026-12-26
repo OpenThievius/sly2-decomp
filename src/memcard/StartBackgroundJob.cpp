@@ -2,15 +2,7 @@
 #include "threadids.h"
 #include "types.h"
 #include "memcard.h"
-struct THREADPARAM {
-    int attributes;
-    void *entry;
-    void *stack;
-    int stackSize;
-    void *globalPointer;
-    int priority;
-    int unknown_0x18[6];
-};
+#include "threadparam.h"
 
 #define MEMCARD_THREAD_STACK_SIZE 0x4000
 #define MEMCARD_THREAD_PRIORITY 3

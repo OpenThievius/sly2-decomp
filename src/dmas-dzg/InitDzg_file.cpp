@@ -16,6 +16,8 @@
 #include "lo.h"
 #include "clock.h"
 #include "stackframe.h"
+#include "phys.h"
+#include "stackscope.h"
 
 extern "C" DZG *func_0011A550(DZG *, int);
 
@@ -34,14 +36,6 @@ extern "C" DZG *InitDzg(DZG *pdzg, int cxp, int axp, int cso, int apso)
 
 extern "C" void AppendDlEntry(DL *, DZ *);
 
-/* what DZG::axpd holds (0x60 bytes each, one per contact): one reader, no header; 0x54 points at an array of directions, one per
-   index of the XP (XP::ixp) */
-struct DZGXPVIEW {
-    u8 unknown_0x0[0x54];
-    /* 0x54 */ QW *adirection;
-    u8 unknown_0x58[8];
-};
-
 /* Fills the new inequality's row entry for every earlier inequality that has a row: the dot product of the impulse (arg 3, XPARG) with
    the direction of its contact for that index, stored at index cdz; then lists the new one as uncategorised and counts it. The
    mangled name carries two parameters, retail's code reads a third (a2). */
@@ -54,7 +48,7 @@ extern "C" void AppendDzgDz__FP3DZGP2DZ(DZG *pdzg, DZ *pdz, XPARG *pxparg)
             DZ *pdzEntry = &pdzg->adz[idz];
             f32 *row = pdzEntry->row;
             if (row != 0) {
-                DZGXPVIEW *pview = &((DZGXPVIEW *)pdzg->axpd)[idz];
+                DZCONTACT *pview = &((DZCONTACT *)pdzg->axpd)[idz];
                 ((u32 *)row)[pdzg->cdz] = VectorWordX(DotProduct(pxparg->impulse, pview->adirection[idir]));
             }
             idz++;
@@ -187,19 +181,6 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf)
     }
 }
 
-/* the moving part of a kind 0xE contact: its rate and its friction limit */
-struct ROLLER {
-    u8 unknown_0x0[0x88];
-    f32 rate;
-    u8 unknown_0x8C[0x44];
-    f32 load;
-};
-
-struct ROLLEROWNER {
-    u8 unknown_0x0[0xE8];
-    ROLLER *proller;
-};
-
 extern "C" f32 D_002BDDE8;
 
 extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *, int);
@@ -261,14 +242,14 @@ extern "C" void SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf(DZG *pdzg, int flags)
         pcontact->direction = ScaleByReciprocalX(vecBest, length.m_q);
         pdzFric->dzk = 1;
         if (pxpBest->kind == 0xE) {
-            ROLLER *proller = ((ROLLEROWNER *)pxpBest->axpd[0].psoRoot)->proller;
+            PHYS *pphys = pxpBest->axpd[0].psoRoot->pphys;
             f32 limit;
             if (flags & 1) {
-                limit = -proller->rate * proller->load * g_2dded0.dt;
+                limit = -pphys->gravity[2] * pphys->field_0xD0 * g_2dded0.dt;
                 f32 sdv = __builtin_fabsf(pdzFric->pother->sdv);
                 pdzFric->hi = pxpBest->friction * (limit > sdv ? limit : sdv);
             } else {
-                f32 load = proller->load;
+                f32 load = pphys->field_0xD0;
                 limit = load * D_002BDDE8;
                 f32 friction = pxpBest->friction * __builtin_fabsf(pdzFric->pother->sdv);
                 pdzFric->hi = friction < limit ? friction : limit;
@@ -281,20 +262,7 @@ extern "C" void SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf(DZG *pdzg, int flags)
     }
 }
 
-/* the two velocities of an SO that the solver changes (inside SO's unknown_0xF0) */
-struct SOVELOCITY {
-    u8 unknown_0x0[0xF0];
-    /* 0xF0 */ QW v;
-    /* 0x100 */ QW w;
-};
-
 extern "C" QW ClampVectorLength(QW, float);
-
-struct CStackFrame {
-    char unknown_0x0[0x10];
-    CStackFrame() { CStackFrame_Construct(this); }
-    ~CStackFrame() { CStackFrame_Destructor(this, 2); }
-};
 
 /* cb bytes of the stack allocator, 16-aligned */
 static inline void *PvAllocStack(s32 cb)
@@ -317,25 +285,25 @@ static inline void AddScaled(QW *pvalue, const float &scale, const QW &step)
 void ApplyDzg(DZG *pdzg, float sdvMax, float sdwMax)
 {
     CStackFrame frame;
-    SOVELOCITY *pso;
+    SO *pso;
     PvAllocStack(pdzg->cso * 0x20);
     for (int idz = 0; idz < pdzg->cdz; idz++) {
         DZ *pdz = &pdzg->adz[idz];
         if (pdz->sdv != 0.0f) {
             XPARG *pxparg = &((XPARG *)pdzg->axpd)[idz];
             for (int ixpd = 0; ixpd < 2; ixpd++) {
-                pso = (SOVELOCITY *)pxparg->pxp->axpd[ixpd].psoRoot;
+                pso = pxparg->pxp->axpd[ixpd].psoRoot;
                 if (pso != 0) {
-                    AddScaled(&pso->v, pdz->sdv, pxparg->aside[ixpd].dv);
-                    AddScaled(&pso->w, pdz->sdv, pxparg->aside[ixpd].dw);
+                    AddScaled(&pso->dposPending, pdz->sdv, pxparg->aside[ixpd].dv);
+                    AddScaled(&pso->drotPending, pdz->sdv, pxparg->aside[ixpd].dw);
                 }
             }
         }
     }
     for (int ipso = 0; ipso < pdzg->cso; ipso++) {
-        pso = ((SOVELOCITY **)pdzg->apso)[ipso];
-        pso->v = ClampVectorLength(pso->v, sdvMax);
-        pso->w = ClampVectorLength(pso->w, sdwMax);
+        pso = ((SO **)pdzg->apso)[ipso];
+        pso->dposPending = ClampVectorLength(pso->dposPending, sdvMax);
+        pso->drotPending = ClampVectorLength(pso->drotPending, sdwMax);
     }
 }
 

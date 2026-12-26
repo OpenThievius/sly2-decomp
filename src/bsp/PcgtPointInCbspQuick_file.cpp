@@ -12,6 +12,7 @@
 #include "vu0class.h"
 #include "bspzone.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 
 struct CBSP
 {
@@ -123,18 +124,16 @@ void CloneBspc(GEOM *src, BSPC *srcBspc, GEOM *dst, BSPC *dstBspc)
 
 struct PLANE_119308 { float x, y, z; int w; };
 
-union NORMAL { QW q; float f[4]; };
-
 void BuildPlane(PLANE_119308 *pplane, QW pos0, QW pos1, QW pos2)
 {
-    NORMAL normal;
+    VECTORQUAD normal;
     QW edge0 = VectorSub(pos1, pos0);
     QW edge1 = VectorSub(pos2, pos0);
     QW cross = CrossProduct(edge0, edge1);
     normal.q = ScaleByReciprocalX(cross, SqrtX(SquaredLength(cross)));
-    float x = normal.f[0];
-    float y = normal.f[1];
-    float z = normal.f[2];
+    float x = normal.v.x;
+    float y = normal.v.y;
+    float z = normal.v.z;
     pplane->x = x;
     pplane->y = y;
     pplane->z = z;

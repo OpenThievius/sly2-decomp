@@ -1,11 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-struct RENDER_RECORD
-{
-    int bucket;
-    float depth;
-    int field8;
-    int fieldC;
-};
+#include "renderrecord.h"
 extern "C" {
 void qsort(void *base, unsigned int count, unsigned int size, int (*compare)(const void *, const void *));
 int func_00157A50(const void *, const void *);

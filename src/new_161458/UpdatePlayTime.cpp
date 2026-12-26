@@ -4,12 +4,11 @@
 #include "job.h"
 #include "cref.h"
 #include "gamesave.h"
-struct CLOCKTICK { float a; float dt; };
+#include "clock.h"
 extern "C" {
 extern SW B_003DD490;
 extern char B_002DE578[];
 extern int B_FLT_002E0C20;
-extern CLOCKTICK g_2dded0;
 CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
 unsigned IEpisodeCurrent(void);
 void AddSuck(void *, float);

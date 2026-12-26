@@ -18,35 +18,23 @@ extern "C" void func_001CBEB0(STEPGUARD *self)
 
 extern "C" int func_00208BE0(STEPGUARD *, HITFX *);
 
-/* a range of two floats, copied whole */
-struct HITRANGE { f32 lo; f32 hi; };
 
-/* func_001CBEE0 is the one reader of these words, so local views of hitfx.h's HITFXDEF (the range at 0x58) and HITFX (the target at 0x40) */
-struct HITFXDEFRANGE {
-    u8 unknown_0x0[0x58];
-    /* 0x58 */ HITRANGE range;
-};
-
-struct HITFXTARGET {
-    u8 unknown_0x0[0x40];
-    /* 0x40 */ LO *ploTarget;
-};
 
 extern "C" int func_001CBEE0(STEPGUARD *self, HITFX *stim)
 {
     HITFXDEF *sense = stim->pdef;
-    HITRANGE saved = ((HITFXDEFRANGE *)sense)->range;
+    LM saved = sense->lmHeight;
     float strength = sense->strength;
-    if (sense->fSense == 0 && ((HITFXTARGET *)stim)->ploTarget != 0 && ((HITFXTARGET *)stim)->ploTarget->oid == 0x246) {
+    if (sense->fSense == 0 && stim->ploTarget != 0 && stim->ploTarget->oid == 0x246) {
         float doubled = strength + strength;
-        float half = (saved.hi - saved.lo) * 0.5f;
-        float mid = saved.lo + half;
-        ((HITFXDEFRANGE *)sense)->range.hi = mid + (half + half);
+        float half = (saved.gMax - saved.gMin) * 0.5f;
+        float mid = saved.gMin + half;
+        sense->lmHeight.gMax = mid + (half + half);
         sense->strength = doubled;
-        ((HITFXDEFRANGE *)sense)->range.lo = mid - (half + half);
+        sense->lmHeight.gMin = mid - (half + half);
     }
     int result = func_00208BE0(self, stim);
-    ((HITFXDEFRANGE *)sense)->range = saved;
+    sense->lmHeight = saved;
     sense->strength = strength;
     return result;
 }

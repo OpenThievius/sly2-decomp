@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "joy.h"
+#include "matrix3q.h"
 #ifndef __mips__
-/* host: the camera manager's matrix is read as a member; cm.h's MATRIX3 (4-byte aligned) is not this file's (16-byte, by-value return) */
-#define MATRIX3 CMMATRIX3
-#include "cm.h"
-#undef MATRIX3
+#include "cm.h" /* host: the camera manager's matrix is read as a member */
 #endif
-struct MATRIX3 { float mat[3][4]; } __attribute__((aligned(16)));
 
 struct TARGET {
     char field0[0x154];
@@ -25,7 +22,7 @@ struct VJOY {
     float field2C;
     int field30;
     char field34[0x40 - 0x34];
-    MATRIX3 matrix;
+    MATRIX3Q matrix;
     float field70;
     float field74;
     int field78;
@@ -38,20 +35,19 @@ extern int g_2dfbc0;
 extern JOY B_002DFC00;
 extern JOY B_002E0D00;
 #ifdef __mips__
-extern MATRIX3 g_2ddfa0;
+extern MATRIX3Q g_2ddfa0;
 #else
-#define g_2ddfa0 (*(MATRIX3 *)&B_002DDF40.mat)
+#define g_2ddfa0 (*(MATRIX3Q *)&B_002DDF40.mat)
 #endif
 void ResetVjoy(VJOY *pvjoy);
-MATRIX3 LoadRotateMatrixPanTilt(float pan, float tilt);
-void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *pmat, float *ppan, float *ptilt);
+MATRIX3Q LoadRotateMatrixPanTilt(float pan, float tilt);
+void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3Q *pmat, float *ppan, float *ptilt);
 void UpdateVjoyStick(float pan, VJOY *pvjoy, float *px, float *py, float *pdx, float *pdy, float *pout);
 void UpdateVjoyPressTimes(VJOY *pvjoy);
 }
 
-// Choices: LoadRotateMatrixPanTilt returns MATRIX3 by value (retail copies into the hidden pointer in $a0 and returns it); MATRIX3 is
-// 16-byte aligned so the copy is lq/sq, not memcpy (this unit declares its own, the shared header's is 4-byte aligned); `pan = tilt = 0.0f`
-// gives retail's store order.
+// Choices: LoadRotateMatrixPanTilt returns the matrix by value (retail copies into the hidden pointer in $a0 and returns it), as MATRIX3Q,
+// whose copy is lq/sq where MATRIX3's is a memcpy; `pan = tilt = 0.0f` gives retail's store order.
 extern "C" void UpdateVjoy(VJOY *pvjoy)
 {
     float pan;

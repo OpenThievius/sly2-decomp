@@ -22,7 +22,7 @@ struct TN {
     /* 0xFC */ u8 bspc[0xC];        /* the BSP the same function reads next (ReadFaceTree, with the geometry) */
     /* 0x108 */ void *pcbsp;        /* the BSP's collision tree: UpdateCameraZoneState (the callback the tunnel registers) asks it for the polygon around the focus (PcgtPointInCbspQuick) */
     /* 0x10C */ struct CRV *pcrv;   /* the curve: CloneTn clones it, LoadCameraZone loads it, UpdateCameraZoneRailPosition measures on it */
-    /* 0x110 */ s32 cstep;         /* the number of camera steps: LoadCameraZone sizes the world copy of the steps (0x90 bytes each) with it */
+    /* 0x110 */ s32 cstep;         /* the number of camera steps: LoadCameraZone sizes the world copy of the steps (tnfn.h, 0x90 bytes each) with it */
     /* 0x114 */ void *pstep;        /* the camera steps: LoadCameraZone reads the stack copy, then keeps the world copy */
     /* 0x118 */ void *pstepCurrent; /* the current camera step: SelectCameraZoneStep sets it, ClearCameraZoneStep clears it; LoadCameraZone points it at the world copy */
     /* 0x11C */ s32 fStepsFixed;    /* LoadCameraZone sets 1 once the steps live in the world heap */
@@ -45,7 +45,10 @@ struct TN {
     /* 0x178 */ f32 field_0x178;    /* InitTn sets 2.0 */
     /* 0x17C */ f32 field_0x17C;    /* InitTn sets 1.0 */
     /* 0x180 */ s32 field_0x180;    /* InitTn sets -1 */
-    u8 unknown_0x184[0x1C];
+    /* 0x184 */ s32 fCut;        /* ActivateFollowCameraController: the camera cuts to its first view */
+    /* 0x188 */ f32 radFov;     /* the same: the field of view, 0 for the usual one */
+    /* 0x18C */ s32 fNoSightCut; /* CheckFollowCameraTargetInSight: the camera never cuts for want of sight in this tunnel */
+    u8 unknown_0x190[0x10];
     /* 0x1A0 */ QW field_0x1A0;     /* InitTn copies a quadword (D_002C41C0) here */
     /* 0x1B0 */ u8 field_0x1B0[0x8]; /* InitTn copies eight bytes (D_002C41D0) here */
 };

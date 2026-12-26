@@ -12,11 +12,6 @@
 struct SMP;
 extern SW B_003DD490;
 
-/* the drive words of VEHICLE between 0x540 and 0x554 (func_001D2150's view) */
-struct VEHICLEDRIVE {
-    u8 unknown_0x0[0x550];
-    /* 0x550 */ f32 speedGoal;
-};
 
 extern "C" {
 extern QW g_2a2dc0, g_2a2db0;
@@ -75,7 +70,7 @@ extern "C" void func_001D41F8(VEHICLE *vehicle)
         if (iwheel < 2)
             dradGoal = 0.0f;
         else
-            dradGoal = ((VEHICLEDRIVE *)vehicle)->speedGoal / wheel->radius;
+            dradGoal = vehicle->speedGoal / wheel->radius;
         if (contact != 0) {
             float dradRoll = velocity.v.x / wheel->radius;
             if ((0.0f < dradGoal && dradRoll < D_002C21CC * dradGoal) || (dradGoal < 0.0f && D_002C21CC * dradGoal < dradRoll))

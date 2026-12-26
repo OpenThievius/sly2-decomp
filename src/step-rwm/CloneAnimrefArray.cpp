@@ -1,6 +1,6 @@
-struct Animref { int pad[4]; };
-extern "C" void CloneAnimref(Animref *);
-extern "C" void CloneAnimrefArray(void *unused, Animref *refs) {
+#include "guard.h"
+extern "C" void CloneAnimref(ANIMREF *);
+extern "C" void CloneAnimrefArray(void *unused, ANIMREF *refs) {
     int remaining = 0x19;
     do {
         remaining -= 1;

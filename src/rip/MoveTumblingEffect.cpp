@@ -8,8 +8,6 @@
 #include "vu0inline.h"
 #include "vectorops.h"
 
-struct LEAF : RIP {};
-
 extern "C" {
 extern CLQ g_2c2010;       /* how fast it flips, by its speed along its first axis */
 extern LM g_2c2020;        /* the limits of that rate */
@@ -51,7 +49,7 @@ static inline void RotateMatrix3(MATRIX3Q *out, const MATRIX3Q &rotation, const 
 
 /* Moves a tumbling effect one step: it flips about its second axis, faster the more it moves along the first, glides along the first at a
    settling speed, and its own damping slows only the rest of the velocity. */
-extern "C" void MoveTumblingEffect(LEAF *effect, float dt)
+extern "C" void MoveTumblingEffect(RIP *effect, float dt)
 {
     QW glideAxis = effect->field_0x40;
     QW flipAxis = effect->field_0x50;

@@ -9,6 +9,11 @@
 #include "types.h"
 #include "lo.h"
 #include "cref.h"
+#include "rows3.h"
+#include "smp.h"
+#include "bytes8.h"
+#include "timedcall.h"
+#include "eopid.h"
 
 struct CSidebag { int FFindBinding(int, CRef *); };
 
@@ -74,46 +79,37 @@ s32 RefEnsureOption__FP5BASICiP4CRef(s32 prefResult, BASIC *pbasic, s32 optid, s
 }
 }
 
-struct CPAIR { int refcount; u8 unknown_0x4[4]; char ref[8]; CPAIR *next; };
+extern "C" CPair *PpairNew(void);
 
-#ifdef __mips__
-struct EOPID { int otyp; int grfeopid; int ibGet; int fieldC[7]; };
-#else
-/* A host: the shared option record (include/eopid.h), the one RefGetPeopid reads; its offset is get.ibGet. */
-#include "eopid.h"
-#endif
+extern "C" void PairHandle_Init(void *, CPair *);
 
-extern "C" CPAIR *PpairNew(void);
+extern "C" void PairHandle_Assign(void *, CPair *);
 
-extern "C" void PairHandle_Init(void *, CPAIR *);
+extern "C" void CPairPtr_Destructor(CPair **, int);
 
-extern "C" void PairHandle_Assign(void *, CPAIR *);
-
-extern "C" void CPairPtr_Destructor(CPAIR **, int);
-
-extern "C" void UnlinkPairNode(CPAIR *);
+extern "C" void UnlinkPairNode(CPair *);
 
 extern "C" void FreeSlotheapPv(void *, void *);
 
-extern "C" void ConstructScriptValueChain(void *, CPAIR *);
+extern "C" void ConstructScriptValueChain(void *, CPair *);
 
 extern "C" char B_004520A8;
 
 // A counted handle to a pair: PairHandle_Init (0x256C38) is its constructor, PairHandle_Assign (0x256C58) its assignment, and the
 // release block retail repeats for the loop's handle and for the head is its inline destructor.
 struct PairHandle {
-    CPAIR *p;
+    CPair *p;
     PairHandle() : p(0) {}
-    PairHandle(CPAIR *pair) { PairHandle_Init(this, pair); }
+    PairHandle(CPair *pair) { PairHandle_Init(this, pair); }
     PairHandle(const PairHandle &other);
-    void operator=(CPAIR *pair) { PairHandle_Assign(this, pair); }
+    void operator=(CPair *pair) { PairHandle_Assign(this, pair); }
     ~PairHandle()
     {
-        CPAIR *held = p;
+        CPair *held = p;
         if (held) {
-            if (--held->refcount == 0) {
+            if (--held->cref == 0) {
                 CPairPtr_Destructor(&held->next, 2);
-                CRef_Destruct(held->ref);
+                held->ref.Decref();
                 UnlinkPairNode(held);
                 FreeSlotheapPv(&B_004520A8, held);
             }
@@ -129,18 +125,14 @@ CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **a
     }
     EOPID eopid;
     PairHandle head;
-#ifdef __mips__
-    memset(&eopid, 0, 0x28);
-#else
     memset(&eopid, 0, sizeof(eopid));
-#endif
     eopid.grfeopid = 2;
     PairHandle *tail = &head;
     for (int ipv = 0; ipv < cpv; ipv++) {
         void *pv = apv[ipv];
         eopid.otyp = aotyp[ipv];
         PairHandle handle(PpairNew());
-        CRef *prefNew = (CRef *)handle.p->ref;
+        CRef *prefNew = &handle.p->ref;
         *prefNew = RefGetPeopid(pv, &eopid);
         *tail = handle.p;
         tail = (PairHandle *)&handle.p->next;
@@ -171,13 +163,9 @@ extern "C" CRef *func_00200F58(CRef *pret, int count, int otyp, BASIC *pbasic)
     head = 0;
     PairHandle *tail = &head;
     for (int index = 0; index < count; index++) {
-#ifdef __mips__
-        eopid.ibGet = index * 4;
-#else
         eopid.get.ibGet = index * 4;
-#endif
         PairHandle handle(PpairNew());
-        CRef *dst = (CRef *)handle.p->ref;
+        CRef *dst = &handle.p->ref;
         *dst = RefGetPeopid(pbasic, &eopid);
         *tail = handle.p;
         tail = (PairHandle *)&handle.p->next;
@@ -185,12 +173,6 @@ extern "C" CRef *func_00200F58(CRef *pret, int count, int otyp, BASIC *pbasic)
     ConstructScriptValueChain(pret, head.p);
     return pret;
 }
-
-struct Bytes8 { char bytes[8]; };
-
-struct Bytes12 { char bytes[8]; int tail; };
-
-struct Blob48 { QW row[3]; };
 
 extern "C" CRef CRef_RefCoerceF32(CRef *);
 
@@ -228,17 +210,17 @@ extern "C" CRef *RefSetPvsFromSplice__FiP4CRefP4OTYPPPv(CRef *ret, int count, CR
             }
             break;
         case 4:
-            *(Blob48 *)dst = *(Blob48 *)q.m_tag.m_pmatrix;
+            *(ROWS3 *)dst = *(ROWS3 *)q.m_tag.m_pmatrix;
             break;
         case 2:
         case 9:
             *(QW *)dst = *(QW *)q.m_tag.m_pvector;
             break;
         case 10:
-            *(Bytes8 *)dst = *(Bytes8 *)q.m_tag.m_plm;
+            *(BYTES8 *)dst = *(BYTES8 *)q.m_tag.m_plm;
             break;
         case 11:
-            *(Bytes12 *)dst = *(Bytes12 *)q.m_tag.m_psmp;
+            *(SMP *)dst = *q.m_tag.m_psmp;
             break;
         default:
             if (type & 0x8000) {
@@ -288,9 +270,7 @@ extern "C" void *RefSetArgsFromSplice__FiP4CRefP4OTYPe(void *pret, int carg, voi
     return pret;
 }
 
-struct NODE { u8 unknown_0x0[8]; int ref[2]; NODE *next; };
-
-struct LIST { int carg; NODE *first; };
+struct LIST { int carg; CPair *first; };
 
 extern "C" CRef RefSetArgsFromSplice__FiP4CRefP4OTYPe_2013D8(int, CRef *, int *, ...);
 
@@ -301,10 +281,10 @@ CRef *func_002013D8(CRef *result, LIST *list, int otyp, int unused, int *pcArg, 
         result->SetTag(TAGK_Void);
     } else {
         *pcArg = 0;
-        for (NODE *node = list->first; node != 0; node = node->next) {
+        for (CPair *node = list->first; node != 0; node = node->next) {
             CRef refItem;
             refItem.m_tagk = TAGK_Nil;
-            refItem = RefSetArgsFromSplice__FiP4CRefP4OTYPe_2013D8(1, (CRef *)node->ref, &otyp, &apvArg[*pcArg]);
+            refItem = RefSetArgsFromSplice__FiP4CRefP4OTYPe_2013D8(1, &node->ref, &otyp, &apvArg[*pcArg]);
             *pcArg = *pcArg + 1;
         }
         result->SetTag(TAGK_Void);

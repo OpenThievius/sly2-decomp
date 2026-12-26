@@ -1,8 +1,8 @@
 #include "sly2.h"
 #include "sw.h"
 #include "cm.h"
-struct V3_157CF0 { char xy[8]; int z; };
-struct V4_157CF0 { V3_157CF0 v; float w; };
+#include "acr.h"
+struct V4_157CF0 { VECTOR3 v; float w; };
 /* the DMA stream a pass appends to (name from the mangled methods; only the word at 0x20 is read here) */
 #include "vifs.h"
 extern "C" {
@@ -41,11 +41,11 @@ void DrawPassSetupCamera(VIFS *pvifs, int forwardedFirst, int forwardedSecond) {
     WriteVifFlush(pvifs);
     AddVifDirect__4VIFSiP2QWi(pvifs, 0x25, B_002DF010, 0);
     AddVifBaseOffset__4VIFSii(pvifs, 0, 0);
-    params[0].v = *(V3_157CF0 *)D_002C1F00;
+    params[0].v = *(VECTOR3 *)D_002C1F00;
     float ratio = (B_002DDF40.sNearClip + B_002DDF40.sFarClip) / (B_002DDF40.sNearClip - B_002DDF40.sFarClip);
     float scale = B_002DDF40.sNearClip * (1.0f - ratio);
     params[0].w = 1.0f / scale;
-    params[1].v = *(V3_157CF0 *)D_002C1F10;
+    params[1].v = *(VECTOR3 *)D_002C1F10;
     params[1].w = -ratio / scale;
     AddVifUnpack__4VIFS3UPKiPvi(pvifs, 0xC, 2, params, 0);
     if (B_003DD490.field_0x3E38 != 0) {

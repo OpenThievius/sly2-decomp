@@ -2,27 +2,7 @@
 #include "lo.h"
 #include "sw.h"
 #include "stgswitch.h"
-
-struct ENT { int kind; int arg; };
-struct NODE { int id; int fForward; int count; ENT *ents; };
-
-/* An explosion's parameters, 0x40 bytes: the layout ExplodeExplParams fills (src/dzg-emitter/InitEmitb_file.cpp). */
-struct EXPLP {
-    u32 grfexpl;
-    LO *palo;
-    f32 r1;
-    f32 r2;
-    QW pos;
-    QW normal;
-    QW unknown_0x30;
-};
-
-/* Class 0x1E (an explosion): slot 51 explodes it with EXPLP, as SendEmptyMessage and ExplodeExplParams call it. */
-struct EXPL : LO {
-    virtual void Slot49();
-    virtual void Slot50();
-    virtual void Explode(EXPLP *pexplp);
-};
+#include "expl.h"
 
 extern "C" {
 LO *PloFindSwObject_thunk(SW *, int, int, void *);
@@ -42,11 +22,11 @@ extern char B_002DFC00[];
 extern char B_002DE578[];
 extern char B_002DEB30[];
 
-void RunStgSwitchStage(STGSWITCH *psw, NODE *pnode)
+void RunStgSwitchStage(STGSWITCH *psw, STGNODE *pnode)
 {
     LO *ploLast = 0;
     for (int index = 0; index < pnode->count; index++) {
-        ENT *ent = &pnode->ents[index];
+        STGENT *ent = &pnode->aent[index];
         if ((psw->fPending > 0 || pnode->fForward <= 0) && ((0x3F >> ent->kind) & 1))
             continue;
         LO *plo = 0;
@@ -67,10 +47,10 @@ void RunStgSwitchStage(STGSWITCH *psw, NODE *pnode)
         case 5: func_001F6B48(psw, ent->arg); break;
         case 7:
             if (FIsBasicDerivedFrom(plo, 0x1E)) {
-                EXPLP explp;
-                explp.grfexpl = 1;
-                explp.palo = ploLast ? ploLast : plo;
-                ((EXPL *)plo)->Explode(&explp);
+                EXPLSO explso;
+                explso.grfexpl = 1;
+                explso.palo = (ALO *)(ploLast ? ploLast : plo);
+                ((EXPL *)plo)->ExplodeExplso(&explso);
             }
             break;
         case 8:

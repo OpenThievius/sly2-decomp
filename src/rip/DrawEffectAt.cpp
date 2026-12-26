@@ -8,12 +8,11 @@
 #include "cm.h"
 #include "rows3.h"
 
-struct MATRIX44 { float mat[4][4]; } __attribute__((aligned(16)));
 extern "C" LM g_2bbb60;
 extern "C" int FInsideCmFrustrum(CM *, QW, QW);
 extern "C" int FInsideCmMrd(CM *, QW, float *, float);
-extern "C" MATRIX44 func_0011C288(QW, ROWS3 *, float);
-extern "C" void func_001A5EE8(ALO *, MATRIX44 *, float, float);
+extern "C" MATRIX4 func_0011C288(QW, ROWS3 *, float);
+extern "C" void func_001A5EE8(ALO *, MATRIX4 *, float, float);
 
 static inline float Quadratic(RIPQUADRATIC *curve, float u)
 {
@@ -53,8 +52,8 @@ int DrawEffectAt(RIP *effect, QW pos, ROWS3 *rotation)
         return 0;
     if (opacity < 0.0001f && size < 0.0001f)
         return 1;
-    MATRIX44 world;
-    MATRIX44 built = func_0011C288(pos, rotation, size);
+    MATRIX4 world;
+    MATRIX4 built = func_0011C288(pos, rotation, size);
     world = built;
     func_001A5EE8(effect->palo, &world, opacity * distanceFade, 1.0f);
     return 1;

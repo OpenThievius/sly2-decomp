@@ -5,35 +5,31 @@
 #include "goal.h"
 #include "sly.h"
 #include "vectorquad.h"
-struct LO_TARGET { char pad[0x330]; int fBlocked; };
-struct GOAL_1467A0 : GOAL {
-    int state;
-    float tState;
-    LO_TARGET *ptarget;
-};
+#include "goals.h"
+#include "stepguard.h"
 extern "C" {
 void func_001EEF98(void *);
 int FIsLoInWorld(void *);
 QW PosLoWorld(void *);
 QW *PmatLoWorld(void *);
 float GRandInRange(float, float);
-void func_00146E18(GOAL_1467A0 *, int);
+void func_00146E18(GOALPARTNERATTACK *, int);
 }
 extern QW g_2a2da0;
 extern float D_002BD360[];
 extern float D_002BD368;
 extern float D_002BD36C;
 extern float D_002BD370;
-extern "C" void func_001467A0(GOAL_1467A0 *pgoal)
+extern "C" void func_001467A0(GOALPARTNERATTACK *pgoal)
 {
     func_001EEF98(pgoal);
     if (pgoal->state == -1)
         return;
-    if (((JT *)pgoal->pstep)->zapState != -1 || !FIsLoInWorld(pgoal->ptarget) || pgoal->ptarget->fBlocked != 0) {
+    if (((JT *)pgoal->pstep)->zapState != -1 || !FIsLoInWorld(pgoal->ploTarget) || ((STEPGUARD *)pgoal->ploTarget)->field_0x330 != 0) {
         func_00146E18(pgoal, -1);
         return;
     }
-    QW target = PosLoWorld(pgoal->ptarget);
+    QW target = PosLoWorld(pgoal->ploTarget);
     QW self = PosLoWorld(pgoal->pstep);
     QW *pdefault = &g_2a2da0;
     VECTORQUAD dir;

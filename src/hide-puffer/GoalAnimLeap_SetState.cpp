@@ -10,12 +10,8 @@
 #include "sw.h"
 #include "stepguard.h"
 #include "goals.h"
+#include "lead.h"
 
-/* the 0x30-byte lead the player's goals pass (JT::PredictLead); only its kind is read here (0: nothing found) */
-struct LEAD {
-    s32 kind;
-    u8 unknown_0x4[0x2C];
-};
 
 extern "C" {
 void func_0012E460(ACTVAL **);

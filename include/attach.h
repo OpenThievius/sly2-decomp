@@ -25,7 +25,9 @@ struct ATTACH {
     /* 0x02C */ s32 field_0x2C; /* SetAttachSubstate sets -1 */
     u8 unknown_0x30[0x4];
     /* 0x034 */ s32 field_0x34; /* SetAttachSubstate clears it */
-    u8 unknown_0x38[0x1C];
+    u8 unknown_0x38[0x8];
+    /* 0x040 */ VECTOR posTarget; /* GetAttachCpdefi: the point the camera looks at */
+    /* 0x050 */ f32 speed;        /* GetAttachCpdefi: how far ahead along the curve that point lies */
     /* 0x054 */ void *apaseg[5]; /* PasegAttachBase (the attach's own reader): the animation segment of the kind (0: [0], or [3] for sub-kind 5; 1: [1]; 8: [4] for sub-kinds 9 and 10, the secondary one); [2] is not read there */
     /* 0x068 */ TN *ptn;        /* LoadAttach: PloNew(0xF, 0, 0x148, -1); ResetJtDynamicTunnel reads its tunnel from here */
     u8 unknown_0x6C[0x4];

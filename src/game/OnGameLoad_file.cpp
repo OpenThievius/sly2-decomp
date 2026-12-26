@@ -12,13 +12,8 @@
 #include "cm.h"
 #include "screen.h"
 #include "ctextbox.h"
-
-struct GIFS {
-    void AddPrimPack(int cqw, int nloop, u64 tag);
-    void PackAD(s64 addr, s64 data);
-    void PackRGBA(unsigned int rgba);
-    void PackXYZF(int x, int y, int z, int f);
-};
+#include "drawentry.h"
+#include "gifs.h"
 
 extern "C" void FillScreenRect__FP4RGBAP4GIFSffff(RGBA *prgba, GIFS *pgifs, float x0, float y0, float x1, float y1)
 {
@@ -107,12 +102,10 @@ extern "C" void bevy_camera_cm_screen_px_ps2(QW posWorld, float scale, char *pch
     CMovieText_Draw(&text, &textBox, 6);
 }
 
-struct Slot_1CD998 { u8 unknown_0x0[8]; char data[8]; };
+extern "C" DRAWENTRY *B_003D4A50;
 
-extern "C" Slot_1CD998 *B_003D4A50;
-
-extern "C" Slot_1CD998 *AddDrawEntry(void) {
-    memset(B_003D4A50->data, 0, 8);
+extern "C" DRAWENTRY *AddDrawEntry(void) {
+    memset(&B_003D4A50->pqwPacket, 0, 8);
     return B_003D4A50++;
 }
 

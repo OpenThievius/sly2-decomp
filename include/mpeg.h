@@ -176,9 +176,16 @@ typedef struct MPEGDEC {
 /* What the decoder's entry points are given: the decoder sits at 0x40 (func_0024ACD8, sceMpegIsEnd, func_0024B590, func_0024B7A8,
    func_0024B9A0, func_0024B9C8) */
 typedef struct MPEGHANDLE {
-    u8 unknown_0x0[0x8];
+    int field_0x0;                                /* 0x00 to 0x38: sceMpegCreate sets each, to 0 or to -1 */
+    int field_0x4;
     int field_0x8;                                /* 0x08, func_0024B590 (the reset) clears it */
-    u8 unknown_0xC[0x40 - 0xC];
+    u8 unknown_0xC[0x4];
+    s64 field_0x10;
+    s64 field_0x18;
+    s64 field_0x20;
+    s64 field_0x28;
+    s64 field_0x30;
+    s64 field_0x38;
     MPEGDEC *state;                               /* 0x40 */
 } MPEGHANDLE;
 

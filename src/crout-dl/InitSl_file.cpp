@@ -70,42 +70,36 @@ extern "C" void InsertSlEntryAfter(SL *psl, void *pv, void *pvNew) {
     }
 }
 
-struct SL_11A118 { char *first; char *last; int offset; };
-
-struct SLI { int pad0; char **slot; int pad8; SLI *next; };
-
 extern "C" SLI *g_2dd2f8;
 
-void RemoveSlEntry(SL_11A118 *list, void *entry)
+void RemoveSlEntry(SL *list, void *entry)
 {
-    char **removed = (char **)((char *)entry + list->offset);
+    char **removed = (char **)((char *)entry + list->ibSle);
     char **toRemoved = (char **)list;
-    if (entry != list->first) {
+    if (entry != list->pvFirst) {
         char *current;
         do {
             current = *toRemoved;
-            toRemoved = (char **)(current + list->offset);
+            toRemoved = (char **)(current + list->ibSle);
         } while (entry != *toRemoved);
     }
-    for (SLI *iterator = g_2dd2f8; iterator; iterator = iterator->next) {
-        if (iterator->slot == removed)
-            iterator->slot = toRemoved;
+    for (SLI *iterator = g_2dd2f8; iterator; iterator = iterator->psliNext) {
+        if (iterator->ppvCur == (void **)removed)
+            iterator->ppvCur = (void **)toRemoved;
     }
     char *following = *removed;
     *toRemoved = following;
-    if (list->first == 0)
-        list->last = 0;
+    if (list->pvFirst == 0)
+        list->pvLast = 0;
     else if (following == 0)
-        list->last = (char *)toRemoved - list->offset;
+        list->pvLast = (char *)toRemoved - list->ibSle;
     *removed = 0;
 }
 
-struct SL_11A1B8 { int first; char *last; int ib; };
-
-int FFindSlEntry(SL_11A1B8 *list, char *pv)
+int FFindSlEntry(SL *list, char *pv)
 {
     int found = 0;
-    if (*(int *)(pv + list->ib) != 0 || list->last == pv)
+    if (*(int *)(pv + list->ibSle) != 0 || list->pvLast == pv)
         found = 1;
     return found;
 }

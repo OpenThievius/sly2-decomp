@@ -7,234 +7,160 @@
 #include "include_asm.h"
 #include "alloc.h"
 #include "stackframe.h"
-#ifndef __mips__
+#include "splicenodes.h"
 #include "sw.h"
+#ifndef __mips__
 extern SW B_003DD490;
 #endif
 
-struct Node_1281B0 { int pad0; unsigned low : 31; unsigned mark : 1; };
-
-struct Gc_1281B0 {
+/* The collector: its generation, which a node it has reached carries, and the stacks of reached nodes whose own references are still to be
+   marked. */
+struct Gc {
     int gen;
-    int cframe; Node_1281B0 **aframe;
-    int cproc; Node_1281B0 **aproc;
-    int cpair; Node_1281B0 **apair;
+    int cframe; CFrame **aframe;
+    int cpair; CPair **apair;
+    int cproc; CProc **aproc;
 };
 
-struct Ref_1281B0 { int tagk; Node_1281B0 *pv; };
+extern Gc g_2dd598;
 
-struct Binding_1281B0 { int pad0; unsigned low : 31; unsigned mark : 1; int pad8; Ref_1281B0 ref; Binding_1281B0 *next; };
-
-struct Frame_1281B0 { int pad0; unsigned low : 31; unsigned mark : 1; int count; Node_1281B0 *child[4]; Binding_1281B0 *bindings; };
-
-struct Link_1281B0 { int pad0; unsigned low : 31; unsigned mark : 1; int pad8; int padC; Link_1281B0 *next; };
-
-struct Pair_1281B0 { int pad0; unsigned low : 31; unsigned mark : 1; Node_1281B0 *frame; int padC; int pad10; Link_1281B0 *links; Node_1281B0 *proc; };
-
-struct Proc_1281B0 { int pad0; unsigned low : 31; unsigned mark : 1; Ref_1281B0 ref; Node_1281B0 *next; };
-
-extern Gc_1281B0 g_2dd598;
-
-extern "C" void bevy_splice_eval_reset(Gc_1281B0 *gc)
+extern "C" void bevy_splice_eval_reset(Gc *gc)
 {
-    Node_1281B0 *node;
-    Frame_1281B0 *frame;
-    Proc_1281B0 *proc;
+    GNODE *node;
+    CFrame *frame;
+    CPair *pair;
     for (;;) {
         if (gc->cframe > 0)
-            frame = (Frame_1281B0 *)gc->aframe[--gc->cframe];
+            frame = gc->aframe[--gc->cframe];
         else
             frame = 0;
         if (frame) {
-            for (Binding_1281B0 *binding = frame->bindings; binding; binding = binding->next) {
-                Ref_1281B0 *ref = &binding->ref;
-                binding->mark = g_2dd598.gen;
-                switch (ref->tagk) {
-                case 0x1F: {
-                    Node_1281B0 *proc = ref->pv;
-                    if (proc->mark != g_2dd598.gen) {
-                        proc->mark = g_2dd598.gen;
-                        gc->aproc[gc->cproc++] = proc;
+            for (VARB *binding = frame->pvarb; binding; binding = binding->pvarbNext) {
+                CRef *ref = &binding->ref;
+                binding->node.gen = g_2dd598.gen;
+                switch (ref->m_tagk) {
+                case TAGK_Pair: {
+                    CPair *target = ref->m_tag.m_ppair;
+                    if (((GNODE *)target)->gen != g_2dd598.gen) {
+                        ((GNODE *)target)->gen = g_2dd598.gen;
+                        gc->apair[gc->cpair++] = target;
                     }
                     break;
                 }
-                case 0x20:
-                    node = ref->pv;
-                    if (node->mark != g_2dd598.gen) {
-                        node->mark = g_2dd598.gen;
-                        gc->apair[gc->cpair++] = node;
+                case TAGK_Proc:
+                    node = &ref->m_tag.m_pproc->node;
+                    if (node->gen != g_2dd598.gen) {
+                        node->gen = g_2dd598.gen;
+                        gc->aproc[gc->cproc++] = (CProc *)node;
                     }
                     break;
-                case 0x22:
-                    /* retail marks the node of the last 0x20 binding, not ref->pv (stale pointer in the original) */
-                    node->mark = g_2dd598.gen;
+                case TAGK_Method:
+                    /* retail marks the node of the last TAGK_Proc binding, not the method (stale pointer in the original) */
+                    node->gen = g_2dd598.gen;
                     break;
                 }
             }
-            for (int index = 0; index < frame->count; index++) {
-                Node_1281B0 *child = frame->child[index];
-                if (child->mark != g_2dd598.gen) {
-                    child->mark = g_2dd598.gen;
-                    gc->aframe[gc->cframe++] = child;
+            for (int index = 0; index < frame->cpframeParent; index++) {
+                CFrame *parent = frame->apframeParent[index];
+                if (parent->node.gen != g_2dd598.gen) {
+                    parent->node.gen = g_2dd598.gen;
+                    gc->aframe[gc->cframe++] = parent;
                 }
-            }
-            continue;
-        }
-        if (gc->cpair > 0)
-            node = gc->apair[--gc->cpair];
-        else
-            node = 0;
-        if (node) {
-            Pair_1281B0 *pair = (Pair_1281B0 *)node;
-            for (proc = (Proc_1281B0 *)pair->links; proc; proc = (Proc_1281B0 *)((Link_1281B0 *)proc)->next) {
-                if (proc->mark != g_2dd598.gen)
-                    proc->mark = g_2dd598.gen;
-            }
-            proc = (Proc_1281B0 *)pair->proc;
-            if (proc->mark != g_2dd598.gen) {
-                proc->mark = g_2dd598.gen;
-                gc->aproc[gc->cproc++] = (Node_1281B0 *)proc;
-            }
-            frame = (Frame_1281B0 *)pair->frame;
-            if (frame->mark != g_2dd598.gen) {
-                frame->mark = g_2dd598.gen;
-                gc->aframe[gc->cframe++] = (Node_1281B0 *)frame;
             }
             continue;
         }
         if (gc->cproc > 0)
-            proc = (Proc_1281B0 *)gc->aproc[--gc->cproc];
+            node = &gc->aproc[--gc->cproc]->node;
         else
-            proc = 0;
-        if (!proc)
+            node = 0;
+        if (node) {
+            CProc *proc = (CProc *)node;
+            for (pair = proc->ppairFormals; pair; pair = pair->next) {
+                if (((GNODE *)pair)->gen != g_2dd598.gen)
+                    ((GNODE *)pair)->gen = g_2dd598.gen;
+            }
+            pair = proc->ppairCode;
+            if (((GNODE *)pair)->gen != g_2dd598.gen) {
+                ((GNODE *)pair)->gen = g_2dd598.gen;
+                gc->apair[gc->cpair++] = pair;
+            }
+            frame = proc->pframe;
+            if (frame->node.gen != g_2dd598.gen) {
+                frame->node.gen = g_2dd598.gen;
+                gc->aframe[gc->cframe++] = frame;
+            }
+            continue;
+        }
+        if (gc->cpair > 0)
+            pair = gc->apair[--gc->cpair];
+        else
+            pair = 0;
+        if (!pair)
             return;
-        switch (proc->ref.tagk) {
-        case 0x1F: {
-            Node_1281B0 *target = proc->ref.pv;
-            if (target->mark != g_2dd598.gen) {
-                target->mark = g_2dd598.gen;
-                gc->aproc[gc->cproc++] = target;
+        switch (pair->ref.m_tagk) {
+        case TAGK_Pair: {
+            CPair *target = pair->ref.m_tag.m_ppair;
+            if (((GNODE *)target)->gen != g_2dd598.gen) {
+                ((GNODE *)target)->gen = g_2dd598.gen;
+                gc->apair[gc->cpair++] = target;
             }
             break;
         }
-        case 0x20:
-            node = proc->ref.pv;
-            if (node->mark != g_2dd598.gen) {
-                node->mark = g_2dd598.gen;
-                gc->apair[gc->cpair++] = node;
+        case TAGK_Proc:
+            node = &pair->ref.m_tag.m_pproc->node;
+            if (node->gen != g_2dd598.gen) {
+                node->gen = g_2dd598.gen;
+                gc->aproc[gc->cproc++] = (CProc *)node;
             }
             break;
-        case 0x22:
-            proc->ref.pv->mark = g_2dd598.gen;
+        case TAGK_Method:
+            pair->ref.m_tag.m_pmethod->node.gen = g_2dd598.gen;
             break;
         }
-        proc = (Proc_1281B0 *)proc->next;
-        if (proc && proc->mark != g_2dd598.gen) {
-            proc->mark = g_2dd598.gen;
-            gc->aproc[gc->cproc++] = (Node_1281B0 *)proc;
+        pair = pair->next;
+        if (pair && ((GNODE *)pair)->gen != g_2dd598.gen) {
+            ((GNODE *)pair)->gen = g_2dd598.gen;
+            gc->apair[gc->cpair++] = pair;
         }
     }
 }
 
-struct Node { int pad; unsigned low : 31; unsigned mark : 1; };
-
-struct Stack { int count; Node **array; };
-
-struct Gc { int gen; int pad4; int pad8; Stack procs; Stack pairs; };
-
-struct Ref { int tagk; Node *pv; };
+/* cref.h's CRef under the name the symbol of CGc_MarkRef carries */
+struct Ref { int tagk; GNODE *pv; };
 
 extern int g_2dd598_1285D8;
 
 void CGc_MarkRef(Gc *gc, Ref *ref)
 {
     switch (ref->tagk) {
-    case 0x1F: {
-        Node *node = ref->pv;
-        if (node->mark != g_2dd598_1285D8) {
-            node->mark = g_2dd598_1285D8;
-            int count = gc->procs.count;
-            Node **array = gc->procs.array;
-            array[count] = node;
-            gc->procs.count = count + 1;
+    case TAGK_Pair: {
+        GNODE *node = ref->pv;
+        if (node->gen != g_2dd598_1285D8) {
+            node->gen = g_2dd598_1285D8;
+            int count = gc->cpair;
+            CPair **array = gc->apair;
+            array[count] = (CPair *)node;
+            gc->cpair = count + 1;
         }
         break;
     }
-    case 0x20: {
-        Node *node = ref->pv;
-        if (node->mark != g_2dd598_1285D8) {
-            node->mark = g_2dd598_1285D8;
-            int count = gc->pairs.count;
-            Node **array = gc->pairs.array;
-            array[count] = node;
-            gc->pairs.count = count + 1;
+    case TAGK_Proc: {
+        GNODE *node = ref->pv;
+        if (node->gen != g_2dd598_1285D8) {
+            node->gen = g_2dd598_1285D8;
+            int count = gc->cproc;
+            CProc **array = gc->aproc;
+            array[count] = (CProc *)node;
+            gc->cproc = count + 1;
         }
         break;
     }
-    case 0x22:
-        ref->pv->mark = g_2dd598_1285D8;
+    case TAGK_Method:
+        ref->pv->gen = g_2dd598_1285D8;
         break;
     }
 }
 
-// The slot heaps of the Splice nodes (CreateSlotheapSwAlign at 0x4520A8, 0x4520F8, 0x452120): sw.h SLOTHEAP's first
-// fields, typed as there so the live-slot count (SLOTHEAP::cslotUsed, +0x10) follows the free-slot pointer on a host too.
-struct SlotHeap_1286E0 {
-    int cb;
-    int c;
-    int cbAlign;
-    void *pslotFree;
-    int cslot;
-    int cslotMax;
-};
-struct Links_1286E0 {
-    unsigned prevIndex : 13;
-    unsigned prevPool : 2;
-    unsigned unused15 : 1;
-    unsigned nextIndex : 13;
-    unsigned nextPool : 2;
-    unsigned mark : 1;
-};
-struct FrameNode_1286E0 {
-    int pad0;
-    Links_1286E0 links;
-    /* to the slot size of B_004520F8 (splicesizes.h): retail's under __mips__, the host node's on a host, so `chunk[pool] + index` steps by
-       the heap's own slot */
-    char pad8[FRAME_SIZE - 8];
-};
-struct Ref_1286E0 {
-    int tagk;
-    void *pv;
-};
-struct Sub_1286E0 {
-    int pad0;
-    Links_1286E0 links;
-    int pad8;
-    Ref_1286E0 ref;
-    Sub_1286E0 *next;
-};
-struct SidebagNode_1286E0 {
-    int pad0;
-    Links_1286E0 links;
-    Sub_1286E0 *subs;
-};
-struct Stack_1286E0 {
-    int count;
-    FrameNode_1286E0 **array;
-};
-struct Gc_1286E0 {
-    int gen;
-    Stack_1286E0 frames;
-    Stack_1286E0 procs;
-    Stack_1286E0 pairs;
-};
-struct Link_1286E0 {
-    int pad0;
-    Links_1286E0 links;
-    FrameNode_1286E0 *node;
-    int padC;
-    Link_1286E0 *next;
-};
 extern "C" {
 void func_002574E0(void);
 void func_002574E8(void);
@@ -243,27 +169,27 @@ void func_002574F8(void);
 void func_00257500(void);
 void func_00257508(void);
 void *AllocateBackMemory(ALLOCREQ *);
-void CGc_MarkRef(Gc_1286E0 *, Ref_1286E0 *);
-void bevy_splice_eval_reset_1286E0(Gc_1286E0 *);
+void CGc_MarkRef(Gc *, CRef *);
+void bevy_splice_eval_reset_1286E0(Gc *);
 void SweepFrames(void);
 void SweepVarbs(void);
 void SweepPairs(void);
 void SweepProcs(void);
 void SweepSidebags(void);
 void func_00257C18(void);
-extern FrameNode_1286E0 *B_002DD2AC;
-extern SidebagNode_1286E0 *B_002DD2CC;
+extern CFrame *B_002DD2AC;
+extern SIDEBAG *B_002DD2CC;
 #ifdef __mips__
-extern Link_1286E0 *B_003E0E80;
+extern TIMEDCALL *B_003E0E80;
 #else
-#define B_003E0E80 (*(Link_1286E0 * *)&B_003DD490.ptimedcallFirst)
+#define B_003E0E80 (*(TIMEDCALL * *)&B_003DD490.ptimedcallFirst)
 #endif
-extern SlotHeap_1286E0 B_004520A8_1286E0;
-extern SlotHeap_1286E0 B_004520F8_1286E0;
-extern SlotHeap_1286E0 B_00452120_1286E0;
-extern FrameNode_1286E0 *B_004520E8[];
-extern SidebagNode_1286E0 *B_00452138[];
-extern Gc_1286E0 g_2dd598_1286E0;
+extern SLOTHEAP B_004520A8_1286E0;
+extern SLOTHEAP B_004520F8_1286E0;
+extern SLOTHEAP B_00452120_1286E0;
+extern CFrame *B_004520E8[];
+extern SIDEBAG *B_00452138[];
+extern Gc g_2dd598_1286E0;
 }
 
 // Allocates cb bytes, 16-byte aligned, on the stack frame's heap.
@@ -276,21 +202,21 @@ static inline void *PvAllocStack(int cb)
     return AllocateBackMemory(&req);
 }
 
-static inline FrameNode_1286E0 *FrameNodeFromLink(unsigned index, unsigned pool)
+static inline CFrame *FrameNodeFromLink(unsigned index, unsigned pool)
 {
     if (index == 0 && pool == 0)
         return 0;
     return B_004520E8[pool] + index;
 }
 
-static inline SidebagNode_1286E0 *SidebagNodeFromLink(unsigned index, unsigned pool)
+static inline SIDEBAG *SidebagNodeFromLink(unsigned index, unsigned pool)
 {
     if (index == 0 && pool == 0)
         return 0;
     return B_00452138[pool] + index;
 }
 
-extern "C" void CGc_Collect(Gc_1286E0 *gc)
+extern "C" void CGc_Collect(Gc *gc)
 {
     char frame[0x10];
     gc->gen = gc->gen == 0;
@@ -301,37 +227,37 @@ extern "C" void CGc_Collect(Gc_1286E0 *gc)
     func_00257500();
     func_00257508();
     CStackFrame_Construct(frame);
-    gc->frames.array = (FrameNode_1286E0 **)PvAllocStack(B_004520F8_1286E0.cslot * (int)sizeof(FrameNode_1286E0 *));
-    gc->frames.count = 0;
-    gc->procs.array = (FrameNode_1286E0 **)PvAllocStack(B_004520A8_1286E0.cslot * (int)sizeof(FrameNode_1286E0 *));
-    gc->procs.count = 0;
-    gc->pairs.array = (FrameNode_1286E0 **)PvAllocStack(B_00452120_1286E0.cslot * (int)sizeof(FrameNode_1286E0 *));
-    gc->pairs.count = 0;
-    for (FrameNode_1286E0 *node = B_002DD2AC; node;) {
-        if (node->links.mark != g_2dd598_1286E0.gen) {
-            node->links.mark = g_2dd598_1286E0.gen;
-            gc->frames.array[gc->frames.count++] = node;
+    gc->aframe = (CFrame **)PvAllocStack(B_004520F8_1286E0.cslotUsed * (int)sizeof(CFrame *));
+    gc->cframe = 0;
+    gc->apair = (CPair **)PvAllocStack(B_004520A8_1286E0.cslotUsed * (int)sizeof(CPair *));
+    gc->cpair = 0;
+    gc->aproc = (CProc **)PvAllocStack(B_00452120_1286E0.cslotUsed * (int)sizeof(CProc *));
+    gc->cproc = 0;
+    for (CFrame *node = B_002DD2AC; node;) {
+        if (node->node.gen != g_2dd598_1286E0.gen) {
+            node->node.gen = g_2dd598_1286E0.gen;
+            gc->aframe[gc->cframe++] = node;
         }
-        FrameNode_1286E0 *next;
-        next = FrameNodeFromLink(node->links.nextIndex, node->links.nextPool);
+        CFrame *next;
+        next = FrameNodeFromLink(node->node.nextIndex, node->node.nextChunk);
         node = next;
     }
-    for (SidebagNode_1286E0 *bag = B_002DD2CC; bag;) {
-        if (bag->links.mark != g_2dd598_1286E0.gen)
-            bag->links.mark = g_2dd598_1286E0.gen;
-        for (Sub_1286E0 *sub = bag->subs; sub; sub = sub->next) {
-            sub->links.mark = g_2dd598_1286E0.gen;
-            CGc_MarkRef(gc, &sub->ref);
+    for (SIDEBAG *bag = B_002DD2CC; bag;) {
+        if (bag->node.gen != g_2dd598_1286E0.gen)
+            bag->node.gen = g_2dd598_1286E0.gen;
+        for (VARB *binding = bag->pvarb; binding; binding = binding->pvarbNext) {
+            binding->node.gen = g_2dd598_1286E0.gen;
+            CGc_MarkRef(gc, &binding->ref);
         }
-        SidebagNode_1286E0 *next;
-        next = SidebagNodeFromLink(bag->links.nextIndex, bag->links.nextPool);
+        SIDEBAG *next;
+        next = SidebagNodeFromLink(bag->node.nextIndex, bag->node.nextChunk);
         bag = next;
     }
-    for (Link_1286E0 *link = B_003E0E80; link; link = link->next) {
-        FrameNode_1286E0 *target = link->node;
-        if (target->links.mark != g_2dd598_1286E0.gen) {
-            target->links.mark = g_2dd598_1286E0.gen;
-            gc->procs.array[gc->procs.count++] = target;
+    for (TIMEDCALL *call = B_003E0E80; call; call = call->pnext) {
+        CPair *target = call->ppair;
+        if (((GNODE *)target)->gen != g_2dd598_1286E0.gen) {
+            ((GNODE *)target)->gen = g_2dd598_1286E0.gen;
+            gc->apair[gc->cpair++] = target;
         }
     }
     bevy_splice_eval_reset_1286E0(gc);

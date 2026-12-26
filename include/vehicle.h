@@ -51,7 +51,7 @@ struct VEHICLEAXLE {
     /* 0x00 */ s32 oid;          /* PostVehicleLoad */
     /* 0x04 */ struct XF *pxf;   /* PostVehicleLoad: the frame it finds for oid */
     /* 0x08 */ void *pact;       /* PostVehicleLoad: func_0012DC18's result */
-    u8 unknown_0xC[0x8];
+    /* 0x0C */ struct BYTES8 field_0xC; /* AddVehicleAxle copies the script's eight bytes */
 };
 
 /* one ammunition slot, 0xC bytes (RefSetVehicleAmmo, RefSetVehicleAmmoType, RefCAmmoVehicle go through the three functions) */
@@ -94,7 +94,7 @@ struct VEHICLE {
     /* 0x558 */ f32 uSpeedGoal;  /* the same: the fraction of speedGoal it drives to */
     /* 0x55C */ s32 hpMax;       /* func_001D14C0 copies it to hp; UpdateVehicleHpBlot divides by it */
     /* 0x560 */ s32 hp;          /* func_001D14C0 */
-    u8 unknown_0x564[0x4];
+    /* 0x564 */ s32 fHpInverted; /* UpdateVehicleHpBlot: the blot shows the damage taken instead of the health left */
     /* 0x568 */ struct BLOT *pblot; /* SetVehicleState (a method): the vehicle's HUD blot: Select(-1) and PlayBlotSpriteLabel when the state leaves 0, Hide when it enters 0 */
     /* 0x56C */ struct SM *psm;  /* PostVehicleLoad: the state machine psma runs */
     /* 0x570 */ struct SMA *psma; /* func_001D14C0 (snapped to its goal), SetVehicleState */

@@ -7,6 +7,7 @@
 #include "cm.h"
 #include "sw.h"
 #include "matrix3q.h"
+#include "tn.h"
 
 #define PAD_SELECT_SCENE 2        // a bit of B_002DFBC4: a scene has the controller
 #define SIGHT_POINTS 5
@@ -14,16 +15,12 @@
 #define DESTROY_STACK_FRAME 2     // CStackFrame_Destructor's flag for an object on the stack
 
 /* the word of TN's unknown_0x184 (tn.h) that this function reads */
-struct TNVIEW {
-    u8 unknown_0x0[0x18C];
-    /* 0x18C */ s32 fNoSightCut; /* set: the camera never cuts for want of sight in this tunnel */
-};
 
 /* the words of CPTN (cplcy.h) that this function uses */
 struct SQUISHCUT {
     /* 0x00 */ SO *pso;
     u8 unknown_0x4[0xC];
-    /* 0x10 */ TNVIEW *ptn;
+    /* 0x10 */ TN *ptn;
     u8 unknown_0x14[0x6C];
     /* 0x80 */ float tClear; /* the last time the focus was in sight */
 };

@@ -19,6 +19,7 @@ struct VU_VECTOR
     QW m_q;
     VU_VECTOR() __asm__("func_002564B8");
     VU_VECTOR(const VECTOR &vector);
+    VU_VECTOR(QW q) { m_q = q; } /* inline: what the operators return (VecCombo, operator*) */
 };
 
 /* A quadword value with inline constructors, ours: retail stores each by-value argument to its own stack slot (sq to sp+0) before it loads

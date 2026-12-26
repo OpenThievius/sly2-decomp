@@ -1,40 +1,37 @@
 #include "sly2.h"
-struct Pair { int pad0; int pad4; int tagk; Pair *pv; Pair *next; };
-struct Frame;
-struct Proc { int cref; int pad4; Frame *pframe; int crefReq; int fVarArg; Pair *formals; Pair *code; };
-struct Ref { int a; };
+#include "splicenodes.h"
 extern "C" {
-Proc *PprocNew(void);
-void func_00257038(Proc **h, Proc *p);
-void CFramePtr_Assign(void *h, Frame *f);
-void PairHandle_Assign(void *h, Pair *p);
-void ConstructScriptValueFunction(Ref *r, Proc *p);
-void CProc_DeletingDestructor(Proc *p, int f);
+CProc *PprocNew(void);
+void func_00257038(CProc **h, CProc *p);
+void CFramePtr_Assign(void *h, CFrame *f);
+void PairHandle_Assign(void *h, CPair *p);
+void ConstructScriptValueFunction(CRef *r, CProc *p);
+void CProc_DeletingDestructor(CProc *p, int f);
 }
-Ref *RefEvalLambda(Ref *ret, Pair *pair, Frame *frame)
+CRef *RefEvalLambda(CRef *ret, CPair *pair, CFrame *frame)
 {
-    Pair *formals = pair->pv->next;
-    Pair *code = formals->next;
-    Proc *h;
+    CPair *formals = pair->ref.m_tag.m_ppair->next;
+    CPair *code = formals->next;
+    CProc *h;
     func_00257038(&h, PprocNew());
     CFramePtr_Assign(&h->pframe, frame);
-    if (formals->tagk == 0)
-        PairHandle_Assign(&h->formals, 0);
+    if (formals->ref.m_tagk == 0)
+        PairHandle_Assign(&h->ppairFormals, 0);
     else
-        PairHandle_Assign(&h->formals, formals->pv);
-    PairHandle_Assign(&h->code, code);
+        PairHandle_Assign(&h->ppairFormals, formals->ref.m_tag.m_ppair);
+    PairHandle_Assign(&h->ppairCode, code);
     int vararg = 0;
     int req = 0;
-    Pair *p = h->formals;
+    CPair *p = h->ppairFormals;
     while (p) {
-        if (p->tagk == 0x14) { vararg = 1; p = 0; }
+        if (p->ref.m_tagk == 0x14) { vararg = 1; p = 0; }
         else { p = p->next; req++; }
     }
     h->crefReq = req;
     h->fVarArg = vararg;
     ConstructScriptValueFunction(ret, h);
-    Proc *t = h;
-    if (t && --t->cref == 0)
+    CProc *t = h;
+    if (t && --t->node.cref == 0)
         CProc_DeletingDestructor(t, 3);
     return ret;
 }

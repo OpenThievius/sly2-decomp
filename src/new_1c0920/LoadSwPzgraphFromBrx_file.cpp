@@ -15,6 +15,7 @@
 #include "dl.h"
 #include "vu.h"
 #include "stackframe.h"
+#include "cstackframe.h"
 
 /* PZENTRY with its two child words as the array this walk indexes: the front (0) or back (1) child of the plane; the top bit marks a leaf,
    the rest of the word is then a pathzone's index */
@@ -645,13 +646,6 @@ struct PZSEARCH
 };
 
 struct LO;
-
-class CStackFrame {
-public:
-    void *m_pvStack;
-    CStackFrame();
-    ~CStackFrame();
-};
 
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 

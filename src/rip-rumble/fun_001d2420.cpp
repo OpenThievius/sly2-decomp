@@ -1,13 +1,12 @@
 #include "types.h"
 #include "ps2inline.h"
-struct ELEMENT { float x, y, z, w; };
-struct TABLE { u8 unknown_0x0[0xE8]; int count; u8 unknown_0xEC[8]; ELEMENT *pelements; };
-struct HOLDER { u8 unknown_0x0[0x5AC]; TABLE *ptable; int field_0x5B0; };
+#include "vehicle.h"
+#include "crv.h"
 extern "C" QW PosLoWorld(void *);
-void func_001D2420(HOLDER *pholder)
+void func_001D2420(VEHICLE *pvehicle)
 {
-    pholder->field_0x5B0 = 0;
-    QW pos = PosLoWorld(pholder);
-    for (int index = 0; index < pholder->ptable->count; index++)
-        pholder->ptable->pelements[index].z = FloatFromWord(LaneWordZ(pos));
+    pvehicle->sPath = 0.0f;
+    QW pos = PosLoWorld(pvehicle);
+    for (int index = 0; index < pvehicle->pcrv->ccv; index++)
+        ((VECTOR *)pvehicle->pcrv->apos)[index].z = FloatFromWord(LaneWordZ(pos));
 }

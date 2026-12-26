@@ -1,17 +1,16 @@
 #include "sly2.h"
 #include "sly.h"
-
-struct SmoothParam { float a; float b; float c; };
+#include "smp.h"
 
 extern "C" {
 extern unsigned int g_2ddf54;
 extern float g_2dded0[];
 extern const float D_FLT_002BD268;
 extern const float D_FLT_002BD26C;
-extern SmoothParam D_002BD270;
+extern SMP D_002BD270;
 extern SLY *g_2e1e40;
 void func_001F3C10(JT *);
-float GSmooth__FfffP3SMPPf(float, float, float, SmoothParam *, float *);
+float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void RenderGlobset(void *, void *, void *, float, float);
 }
 

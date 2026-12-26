@@ -1,10 +1,9 @@
 #include "types.h"
+#include "cref.h"
 extern "C" {
-struct RefCell { s32 tag; s32 value; };
-struct RefCellF32 { s32 tag; f32 value; };
-RefCell *func_00123668(RefCell *arg0, s8 *unused_arg1, RefCellF32 *arg2) {
-    arg0->value = arg2->value;
-    arg0->tag = 0x15;
+CRef *func_00123668(CRef *arg0, s8 *unused_arg1, CRef *arg2) {
+    arg0->m_tag.m_n = arg2->m_tag.m_g;
+    arg0->m_tagk = TAGK_S32;
     return arg0;
 }
 }

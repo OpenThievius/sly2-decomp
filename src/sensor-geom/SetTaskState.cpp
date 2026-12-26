@@ -6,12 +6,7 @@
 #include "gamesave.h"
 #include "job.h"
 #include "causescope.h"
-class CStackFrame {
-public:
-    int unknown_0x0;
-    CStackFrame();
-    ~CStackFrame();
-};
+#include "cstackframe.h"
 struct ACT;
 extern "C" {
 extern int B_002DEB28;

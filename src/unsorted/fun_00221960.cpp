@@ -1,8 +1,7 @@
-#include "sly2.h"
-struct TNFN { u8 unknown_0x0[0x70]; f32 x, y, z; };
-struct TN { u8 unknown_0x0[0x118]; TNFN *pstepCur; };
+#include "tn.h"
+#include "tnfn.h"
 extern "C" void func_00221960(TN *ptn, float g)
 {
-    ptn->pstepCur->x = ptn->pstepCur->y = g;
-    ptn->pstepCur->z = 1.0f;
+    ((TNFN *)ptn->pstepCurrent)->offsetScale[0] = ((TNFN *)ptn->pstepCurrent)->offsetScale[1] = g;
+    ((TNFN *)ptn->pstepCurrent)->offsetScale[2] = 1.0f;
 }

@@ -8,20 +8,18 @@
 #include "cm.h"
 #include "vifs.h"
 #include "frm.h"
+#include "drawentry.h"
+#include "acr.h"
 
-struct V3_157FA0 { char xy[8]; int z; };
-
-struct V4_157FA0 { V3_157FA0 v; float w; };
+struct V4_157FA0 { VECTOR3 v; float w; };
 
 typedef VIFS Vifs_157FA0;
 
 typedef FRM Dmas_157FA0;
 
-struct Rec_157FA0 { int type; int unk4; u32 chain0; u32 chain1; };
-
 typedef void (*PFNPASS_157FA0)(Vifs_157FA0 *, int, int);
 
-extern "C" int SortRenderRecords(int, QW *, Rec_157FA0 **, int *, int *);
+extern "C" int SortRenderRecords(int, QW *, DRAWENTRY **, int *, int *);
 
 extern "C" void AddDmaCallTag(void *, void *);
 
@@ -78,7 +76,7 @@ extern "C" PFNPASS_157FA0 D_002BDD88[][2];
 extern "C" void FlushRenderRecords(SW *psw)
 {
     QW mat[8];
-    Rec_157FA0 *aprec[8192];
+    DRAWENTRY *aprec[8192];
     int aiStart[28];
     int aiEnd[28];
     V4_157FA0 params[2];
@@ -100,11 +98,11 @@ extern "C" void FlushRenderRecords(SW *psw)
         }
     }
     AddVifBaseOffset__4VIFSii(&g_2dea28, 0, 0);
-    params[0].v = *(V3_157FA0 *)D_002C1F00;
+    params[0].v = *(VECTOR3 *)D_002C1F00;
     float ratio = (B_002DDF40.sNearClip + B_002DDF40.sFarClip) / (B_002DDF40.sNearClip - B_002DDF40.sFarClip);
     float scale = B_002DDF40.sNearClip * (1.0f - ratio);
     params[0].w = 1.0f / scale;
-    params[1].v = *(V3_157FA0 *)D_002C1F10;
+    params[1].v = *(VECTOR3 *)D_002C1F10;
     params[1].w = -ratio / scale;
     AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 0xC, 2, params, 0);
     AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 0, 1, &B_002DE5A4, 0xD);
@@ -135,8 +133,8 @@ extern "C" void FlushRenderRecords(SW *psw)
     int ipassCurrent = -1;
     int typeStart = -1;
     for (int irec = 0; irec < crec; irec++) {
-        Rec_157FA0 *prec = aprec[irec];
-        int type = prec->type;
+        DRAWENTRY *prec = aprec[irec];
+        int type = prec->kind;
         int ipass = D_002BDD20[type];
         if (ipass != ipassCurrent) {
             if (ipassCurrent != -1) {
@@ -146,12 +144,12 @@ extern "C" void FlushRenderRecords(SW *psw)
             typeStart = type;
             ipassCurrent = ipass;
         }
-        if (prec->chain0 != 0) {
-            *g_2dea28.pdwCur = ((u64)prec->chain0 << 32) | 0x50000000;
+        if (prec->pqwPacket != 0) {
+            *g_2dea28.pdwCur = ((u64)(u32)(uptr)prec->pqwPacket << 32) | 0x50000000;
             g_2dea28.pbCur += 16;
         }
-        if (prec->chain1 != 0) {
-            *g_2dea28.pdwCur = ((u64)prec->chain1 << 32) | 0x50000000;
+        if (prec->nExtra != 0) {
+            *g_2dea28.pdwCur = ((u64)(u32)prec->nExtra << 32) | 0x50000000;
             g_2dea28.pbCur += 16;
         }
     }

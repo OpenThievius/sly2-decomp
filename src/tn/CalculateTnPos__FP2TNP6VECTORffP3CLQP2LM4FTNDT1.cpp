@@ -5,10 +5,8 @@
 #include "matrix3q.h"
 #include "tn.h"
 #include "crv.h"
-#include "lm.h"
+#include "tnfn.h"
 
-/* the 16-byte form its caller GetTnfnNose passes (include/clq.h has the 12-byte one) */
-struct CLQ { float g0, g1, g2, g3; };
 #define TWO_PI 6.2831855f
 enum FTND { FTND_X, FTND_FORWARD, FTND_MIRROR };
 

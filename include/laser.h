@@ -54,7 +54,11 @@ struct BEAM {
 struct LASERFX { void *plo; void *paseg; void *pasega; void *pchn; };
 
 struct LASER : SO {
-    u8 unknown_0x150[0x48];         /* func_001DE2D8 reads an oid and a class filter here (one reader, not a method: its own view) */
+    /* 0x150 */ s32 coid;       /* func_001DE2D8: the objects by id it singles out, then those by class (func_001DE3B0 adds one) */
+    /* 0x154 */ s32 aoid[7];
+    /* 0x170 */ s32 ccid;
+    /* 0x174 */ s32 acid[7];
+    u8 unknown_0x190[0x8];         /* func_001DE2D8 reads an oid and a class filter here (one reader, not a method: its own view) */
     /* 0x198 */ int cbeam;
     /* 0x19C */ BEAM *abeam;
     /* 0x1A0 */ LASERFX afx[2];

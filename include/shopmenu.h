@@ -10,10 +10,10 @@
 
 /* a row of the gadget table (D_002BCD00, 0x2B rows) */
 struct GADGETDEF {
-    u8 unknown_0x0[4];
+    /* 0x00 */ s32 slotState;   /* UpdateJtGadgets: the state SetJtGadgetSlotState puts the slot in when the gadget is used */
     /* 0x04 */ s32 type;        /* ShopMenu_UpdateBlot: 7, 8 and 9 pick the row's label (the table was read as D_002BCD04) */
     /* 0x08 */ s32 price;       /* ShopMenu_Update, GetShopRowPrice */
-    u8 unknown_0xC[4];
+    /* 0x0C */ s32 power;       /* UpdateJtGadgets, SpendJtGadgetPower: the power a use costs */
     /* 0x10 */ s32 episodeMin;  /* FGadgetOnSale: -1 never on sale, else on sale once NEpisodeBest() reaches it */
     /* 0x14 */ s32 sidName;     /* GetShopRowName, GetGadgetMenuText: the string id of the gadget's name, -1 for none */
     /* 0x18 */ s32 sidDesc;     /* func_001DCAB0, GetGadgetMenuText: the string id of its description, -1 for none */

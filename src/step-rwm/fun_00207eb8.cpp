@@ -1,4 +1,4 @@
-struct ANIMREF { int a; int oid; int c; int n; };
+#include "guard.h"
 extern "C" void ResetAnimref(void *, void *);
 void func_00207EB8(void *pguard, unsigned grf, int oid, int n, ANIMREF *aanimref)
 {
@@ -11,7 +11,7 @@ void func_00207EB8(void *pguard, unsigned grf, int oid, int n, ANIMREF *aanimref
         if (bit != 0) {
             ResetAnimref(aanimref, pguard);
             aanimref->oid = oid;
-            aanimref->n = n;
+            aanimref->grf = n;
         }
         aanimref++;
     } while (i >= 0);

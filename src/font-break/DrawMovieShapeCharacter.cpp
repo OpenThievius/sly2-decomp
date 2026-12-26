@@ -4,12 +4,9 @@
 #include "blot.h"
 #include "vifs.h"
 #include "screen.h"
-/* a shape character of a movie: DrawMovieCharacter's kind 1 */
-struct SHAPECHARACTER { u8 unknown_0x0[0x8]; BLOT *pblot; u8 unknown_0xC[0x6]; u16 count; s32 limit; u8 unknown_0x18[0x4]; s32 call; };
-/* the 2D affine matrix of a character: the two columns, then the translation */
-struct SHAPEMATRIX { f32 xx; f32 xy; f32 yx; f32 yy; f32 dx; f32 dy; };
-struct SHAPEPARAM { s32 field_0x0; s32 kind; f32 base; s32 limit; u8 unknown_0x10[0x1C]; f32 cutoff; };
-struct DRAWENTRY { s32 kind; f32 order; s32 tag; s32 call; };
+#include "fbsprite.h"
+#include "shapecharacter.h"
+#include "drawentry.h"
 extern "C" {
 extern VIFS g_2dea28;
 DRAWENTRY *AddDrawEntry(void);
@@ -45,16 +42,16 @@ static inline void AddUnpack(VIFS *pv, int code, int *from, int count)
     pv->pbCur += count * 4;
 }
 static inline void AddTag(VIFS *pv, s64 tag) { *(s64 *)pv->pbCur = tag; pv->pbCur += 0x10; }
-void DrawMovieShapeCharacter(SHAPECHARACTER *pcharacter, SHAPEMATRIX *pmatrix, SHAPEPARAM *pparam, int fFade)
+void DrawMovieShapeCharacter(SHAPECHARACTER *pcharacter, AFFINE2D *pmatrix, SHAPEPARAM *pparam, int fFade)
 {
     MATRIX4 mat;
     memset(&mat, 0, sizeof(mat));
-    mat.mat[0][0] = pmatrix->xx * 0.8f;
-    mat.mat[0][1] = pmatrix->xy * GS_LINES_PER_UNIT;
-    mat.mat[1][0] = pmatrix->yx * 0.8f;
-    mat.mat[1][1] = pmatrix->yy * GS_LINES_PER_UNIT;
-    mat.mat[2][0] = pmatrix->dx * 0.8f + pcharacter->pblot->pblotSelf->field_0x9C + 786432.0f;
-    mat.mat[2][1] = pmatrix->dy * GS_LINES_PER_UNIT + pcharacter->pblot->pblotSelf->field_0xA0 + 786432.0f;
+    mat.mat[0][0] = pmatrix->a * 0.8f;
+    mat.mat[0][1] = pmatrix->b * GS_LINES_PER_UNIT;
+    mat.mat[1][0] = pmatrix->c * 0.8f;
+    mat.mat[1][1] = pmatrix->d * GS_LINES_PER_UNIT;
+    mat.mat[2][0] = pmatrix->e * 0.8f + pcharacter->pblot->pblotSelf->field_0x9C + 786432.0f;
+    mat.mat[2][1] = pmatrix->f * GS_LINES_PER_UNIT + pcharacter->pblot->pblotSelf->field_0xA0 + 786432.0f;
     mat.mat[2][2] = 1.0f;
     mat.mat[3][3] = 1.0f;
     if (pcharacter->count >= 2U)
@@ -84,8 +81,8 @@ void DrawMovieShapeCharacter(SHAPECHARACTER *pcharacter, SHAPEMATRIX *pmatrix, S
     g_2dea28.pbCur += 0x10;
     DRAWENTRY *slot = AddDrawEntry();
     slot->kind = 0x15;
-    slot->order = pparam->base + (float)(pcharacter->pblot->order << 0x12);
-    slot->tag = EE_PHYSICAL((sptr)tag);
-    slot->call = pcharacter->call;
+    slot->zSort = pparam->base + (float)(pcharacter->pblot->order << 0x12);
+    slot->pqwPacket = (u32 *)(EE_PHYSICAL((sptr)tag));
+    slot->nExtra = pcharacter->call;
 }
 }

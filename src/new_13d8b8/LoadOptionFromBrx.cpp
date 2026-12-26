@@ -8,6 +8,7 @@
 #include "vu0inline.h"
 #include "matrix3q.h"
 #include "rgba.h"
+#include "cstackframe.h"
 
 struct SW;
 /* CRef as in include/cref.h, but its default constructor sets the tag to TAGK_Nil: retail's array loops store -1 */
@@ -44,13 +45,6 @@ struct EOPID {
 };
 
 struct OPTCALL { int oid; PMFINT pmf; };
-
-class CStackFrame {
-public:
-    int unknown_0x0;
-    CStackFrame();
-    ~CStackFrame();
-};
 
 extern "C" {
 CRef LoadRefFromBrx(int otyp, BufferedStream *pbis);

@@ -13,7 +13,6 @@
 struct DIFFICULTY;
 struct AMB;
 /* a pointer to member function read as the eight bytes that travel in one register */
-struct PMF8 { s64 value; } __attribute__((packed));
 
 extern "C" {
 int func_001A2358(JTZAP *pzap, ZPD *pzpd);
@@ -34,11 +33,11 @@ extern char B_002DEB30[];
 extern SW B_003DD490;
 extern QW D_002BFB10;
 extern QW g_2a2dd0;
-extern const PMF8 D_002A6768;
-extern const PMF8 D_002A6770;
-extern const PMF8 D_002A6778;
-extern const PMF8 D_002A6780;
-extern const PMF8 D_002A6788;
+extern const PMFCONSTANT D_002A6768;
+extern const PMFCONSTANT D_002A6770;
+extern const PMFCONSTANT D_002A6778;
+extern const PMFCONSTANT D_002A6780;
+extern const PMFCONSTANT D_002A6788;
 void SetZapContinuation(JTZAP *pzap, PMFARG continuation);
 }
 

@@ -5,20 +5,16 @@
 #include "crv.h"
 #include "goal.h"
 #include "link.h"
-struct GOAL_144F48 : GOAL {
-    int fSimple;
-    u8 unknown_0x34[0xC];
-    QW posGoal;
-};
+#include "goals.h"
 extern "C" QW PosLoWorld(STEP *);
 extern "C" int FFindPathzoneCrv(void *, QW, QW, CRV *);
 extern "C" void MeasureCrv(CRV *);
-extern "C" void GoalFollowCrv_SetCrv(GOAL_144F48 *, CRV *, int);
+extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
 
-void GoalGotoPos_SetPos(GOAL_144F48 *goal, QW posGoal)
+void GoalGotoPos_SetPos(GOALGOTOPOS *goal, QW posGoal)
 {
     goal->posGoal = posGoal;
-    if (((GOAL_144F48 *)goal->pgoalChild) == 0)
+    if (goal->pgoalChild == 0)
         return;
     STEP *step = goal->pstep;
     CRV *crv = (CRV *)step->pcrv;
@@ -38,5 +34,5 @@ void GoalGotoPos_SetPos(GOAL_144F48 *goal, QW posGoal)
     } else {
         FFindPathzoneCrv(zone, posOwner, goal->posGoal, crv);
     }
-    GoalFollowCrv_SetCrv(((GOAL_144F48 *)goal->pgoalChild), crv, 0);
+    GoalFollowCrv_SetCrv((GOALFOLLOWCRV *)goal->pgoalChild, crv, 0);
 }

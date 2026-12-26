@@ -16,6 +16,7 @@
 #include "goals.h"
 #ifndef __mips__
 #include "sw.h"
+#include "lm.h"
 extern SW B_003DD490;
 #endif
 
@@ -53,19 +54,14 @@ extern "C" void func_001CBA20(CRV13 *ppipe) {
     ppipe->kept = kept;
 }
 
-struct CURVERANGE {
-    f32 minimum;
-    f32 maximum;
-};
-
 extern "C" f32 SMaxCrv(CRV *);
 
 extern "C" f32 SMinCrv(CRV *);
 
-extern "C" s32 func_001CBA68(CRV *pcrv, CURVERANGE *range) {
+extern "C" s32 func_001CBA68(CRV *pcrv, LM *range) {
     if (pcrv->closed != 0) {
-        range->minimum = SMinCrv(pcrv);
-        range->maximum = SMaxCrv(pcrv);
+        range->gMin = SMinCrv(pcrv);
+        range->gMax = SMaxCrv(pcrv);
         return 1;
     }
     return 0;

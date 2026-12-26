@@ -2,6 +2,7 @@
 #include "ee.h"
 #include "dmas.h"
 #include "blot.h"
+#include "drawentry.h"
 
 #define DMA_TAG_CNT 0x10000000
 #define DMA_TAG_RET 0x60000000
@@ -12,13 +13,6 @@
 #define BLOT_ORDER_SHIFT 18    // the depths a blot's draws have to themselves
 #define VU1_DRAW_KIND 0x15
 
-// One draw of the frame's sorted list.
-struct DRAWENTRY {
-    int kind;
-    float depth;
-    int packet;
-    int call;
-};
 
 extern "C" {
 void CopyQuadwords(void *, void *, int);
@@ -77,7 +71,7 @@ extern "C" void AddBlotSetupPacket(BLOT *blot)
     EndPacket(&g_2dea28, tag);
     DRAWENTRY *entry = AddDrawEntry();
     entry->kind = VU1_DRAW_KIND;
-    entry->depth = (float)(blot->order << BLOT_ORDER_SHIFT);
-    entry->call = 0;
-    entry->packet = EE_PHYSICAL((sptr)tag);
+    entry->zSort = (float)(blot->order << BLOT_ORDER_SHIFT);
+    entry->nExtra = 0;
+    entry->pqwPacket = (u32 *)(EE_PHYSICAL((sptr)tag));
 }

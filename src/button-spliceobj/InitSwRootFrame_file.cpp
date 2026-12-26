@@ -11,6 +11,7 @@
 #include "include_asm.h"
 #include "bis.h"
 #include "alloc.h"
+#include "timedcall.h"
 
 extern "C" {
 void CFramePtr_Assign(void *, void *);
@@ -43,13 +44,12 @@ void func_001FF830()
     ShutdownCatalog();
 }
 
-struct PAIR_1FF858 { s32 count; u8 unknown_0x4[4]; u8 ref[8]; PAIR_1FF858 *next; };
-struct ENTRY { PAIR_1FF858 *ppair; void *pframe; };
-struct BLOCK { s32 id; s32 cEntry; ENTRY *aentry; BLOCK *pnext; };
+struct Entry { CPair *ppair; CFrame *pframe; };
+struct BLOCK { s32 id; s32 cEntry; Entry *aentry; BLOCK *pnext; };
 struct WORK16 {
     union {
         ALLOCREQ req;
-        PAIR_1FF858 *ppair;
+        CPair *ppair;
     };
     s32 unknown_0x4[2];
 };
@@ -62,7 +62,7 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *request)
 
 extern "C" {
 void CPairPtr_Destructor(void *, int);
-void UnlinkPairNode(PAIR_1FF858 *);
+void UnlinkPairNode(CPair *);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 void PpairSerializeIn(WORK16 *, BufferedStream *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
@@ -88,12 +88,12 @@ void ReadSpliceBlock(SW *psw, int id, BufferedStream *pbis)
         ref.req.cb = -1;
         pblock->cEntry = cEntry;
         work.req.cb = cEntry * 8;
-        pblock->aentry = (ENTRY *)PvAllocSwImpl__Fi(Aligned(&work.req));
+        pblock->aentry = (Entry *)PvAllocSwImpl__Fi(Aligned(&work.req));
         for (; index < cEntry; index++) {
-            ENTRY *pentry = &pblock->aentry[index];
+            Entry *pentry = &pblock->aentry[index];
             PpairSerializeIn(&work, pbis);
             if (work.ppair != 0)
-                work.ppair->count++;
+                work.ppair->cref++;
             pentry->ppair = work.ppair;
             pentry->pframe = 0;
             if (B_003E1C34 != 0) {
@@ -101,9 +101,9 @@ void ReadSpliceBlock(SW *psw, int id, BufferedStream *pbis)
                 pbis->SkipBlock();
                 pbis->SkipBlock();
             }
-            PAIR_1FF858 *ppair = work.ppair;
+            CPair *ppair = work.ppair;
             if (ppair != 0) {
-                if (--ppair->count == 0) {
+                if (--ppair->cref == 0) {
                     CPairPtr_Destructor(&ppair->next, 2);
                     CRef_Destruct_1FF858(&ppair->ref);
                     UnlinkPairNode(ppair);
@@ -133,8 +133,6 @@ extern "C" void *PframeFromSpliceBlock(SW *psw, int iblock)
 INCLUDE_ASM(0X1FFA68);
 
 /* the frames are splicenodes.h's CFrame: the count in its GNODE, the block entry flag at 0x24 */
-
-struct Entry { void *ppair; CFrame *pframe; };
 
 struct Block { u8 unknown_0x0[8]; Entry *aentry; };
 

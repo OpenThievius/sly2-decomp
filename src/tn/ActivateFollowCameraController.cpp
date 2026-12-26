@@ -35,12 +35,6 @@ struct CPTNVIEW : CPLCY {
     /* 0x80 */ f32 tClear;    /* the last time the focus was in sight (CheckFollowCameraTargetInSight) */
 };
 
-/* the words of TN's unknown_0x184 (tn.h) that this function reads */
-struct TNVIEW {
-    u8 unknown_0x0[0x184];
-    /* 0x184 */ s32 fCut;   /* the camera cuts when the tunnel takes over */
-    /* 0x188 */ f32 radFov; /* the camera's field of view in this tunnel, 0 for no change */
-};
 
 extern "C" {
 void ActivateCplcy(CPLCY *pcplcy, SO *pso, void *pv); /* CPLCY::Activate (slot 2); the base does not read pv */
@@ -102,11 +96,11 @@ extern "C" void ActivateFollowCameraController(CPTNVIEW *pcptn, SO *pso, TN *ptn
     pcptn->dradSpring = pcptn->ptnfn->field_0x5C;
     pcptn->ftnd = 0;
     if (pcptn->ptn) {
-        if (((TNVIEW *)pcptn->ptn)->fCut)
+        if (pcptn->ptn->fCut)
             SetResetFlag__FP2CM(&B_002DDF40);
     }
     pcptn->tClear = g_2dded0.t;
-    TNVIEW *ptnview = (TNVIEW *)pcptn->ptn;
+    TN *ptnview = pcptn->ptn;
     pcptn->tCut = g_2dded0.t;
     pcptn->tManual = g_2dded0.t - D_FLT_002C41DC;
     pcptn->fLocked = 0;

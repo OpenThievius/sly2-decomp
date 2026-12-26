@@ -17,6 +17,8 @@
 #include "cm.h"
 #include "vifs.h"
 #include "globset.h"
+#include "glob.h"
+#include "drawentry.h"
 #include "microprograms.h"
 #include "vectorops.h"
 
@@ -37,17 +39,17 @@ void PushRenderNode(Stack *stack, int node) {
     }
 }
 
-struct Stack_1D57E0 { int count; int nodes[256]; };
-
-int PopRenderNode(Stack_1D57E0 *stack) {
+int PopRenderNode(Stack *stack) {
     int n = stack->count;
     if (n == 0) return 0;
     stack->count = n - 1;
     return stack->nodes[n - 1];
 }
 
-// One render tree entry (RTE in src/new_1d54b8/InitRenderNodeStack_file.cpp, with the bits this function reads named).
-struct RTEBITS_1D5808 {
+struct RTB;
+
+// The word of a render tree entry: what the entry is and where it draws.
+struct RTEBITS {
     u64 low : 32;
     s64 kind : 4;         // -1 none, 0 part, 1 child node, 3 packet, 4 deferred object
     s64 grf : 8;          // the passes it draws in
@@ -56,19 +58,25 @@ struct RTEBITS_1D5808 {
     u64 iglob : 13;
 };
 
-struct RTE_1D5808 {
+// One render tree entry (0x20 bytes): a sphere and what it holds. AddSphereToRenderTree treats kind -1 as a free entry;
+// RemoveAloFromRenderTree frees one.
+struct RTE {
     float x, y, z, radius;
     union {
         float sRadius;    // the draw distance
-        RTEBITS_1D5808 bits;
+        RTEBITS bits;
         s64 word;
     };
-    u32 child;            // the child node, the deferred object or the packet
-    u32 next;             // in the last entry of a node: the next node
+    union {
+        RTB *child;       // the child node
+        LO *plo;          // the deferred object
+        u32 packet;
+    };
+    RTB *next;            // in the last entry of a node: the next node
 };
 
-struct RTN_1D5808 {
-    RTE_1D5808 arte[4];
+struct RTB {
+    RTE arte[4];
 };
 
 // the matrices of a water-ripple object (WRMATRICES in src/new_167320/LoadGlobsetBndTreeFromBrx_file.cpp)
@@ -78,23 +86,9 @@ struct WRMATRICES_1D5808 {
     MATRIX4 amatDuv[4];   // 0x7F0
 };
 
-// one glob's record, 0x14 bytes
-struct GLOBREC_1D5808 {
-    u8 unknown_0x0[4];
-    float zSort;          // 0x4
-    u8 unknown_0x8[0xC];
-};
-
 // the globset with the word after its known part
 struct GLOBSETSHADE_1D5808 : GLOBSET {
     float uAlpha;         // 0x50
-};
-
-struct RENDERREC {
-    s32 kind;
-    float zSort;
-    u32 *pqwPacket;
-    s32 nExtra;
 };
 
 int FUpdatableSaa(SAA *psaa);
@@ -103,7 +97,7 @@ extern "C" void func_001681F8(GLOBSET *pglobset);
 
 extern "C" void PushRenderNode(void *pstack, u32 node);
 
-extern "C" RTN_1D5808 *PopRenderNode(void *pstack);
+extern "C" RTB *PopRenderNode(void *pstack);
 
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 
@@ -113,9 +107,9 @@ extern "C" VIFS g_2dea28;
 
 extern "C" SW B_003DD490;
 
-extern "C" RENDERREC *B_003D4A50;
+extern "C" DRAWENTRY *B_003D4A50;
 
-extern "C" RENDERREC B_003B3980[0x2000];
+extern "C" DRAWENTRY B_003B3980[0x2000];
 
 // A DMA cnt tag: cqw quadwords of data follow in the stream.
 static inline void AddDmaCnt(VIFS *pvifs, int cqw)
@@ -262,10 +256,10 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
     cploDeferred = 0;
     PushRenderNode(pstack, (u32)pglobset->abndnode);
     int grfPass = B_002DDF40.field_0x14;
-    RTN_1D5808 *prtn;
+    RTB *prtn;
     while ((prtn = PopRenderNode(pstack)) != 0) {
         for (u32 irte = 0; irte < 4; irte++) {
-            RTE_1D5808 *prte = &prtn->arte[irte];
+            RTE *prte = &prtn->arte[irte];
             int kindEntry = prte->bits.kind;
             if (kindEntry == -1) {
                 continue;
@@ -287,11 +281,11 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
             s64 word = prte->word;
             switch (RteKind(word)) {
             case 1:
-                PushRenderNode(pstack, prte->child);
+                PushRenderNode(pstack, (u32)prte->child);
                 break;
             case 4:
                 if (cploDeferred < sizeof(aploDeferred) / sizeof(aploDeferred[0])) {
-                    aploDeferred[cploDeferred++] = (LO *)prte->child;
+                    aploDeferred[cploDeferred++] = prte->plo;
                 }
                 break;
             case 3: {
@@ -301,7 +295,7 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
                 if (B_003D4A50 - B_003B3980 >= sizeof(B_003B3980) / sizeof(B_003B3980[0])) {
                     break;
                 }
-                RENDERREC *prr = B_003D4A50++;
+                DRAWENTRY *prr = B_003D4A50++;
                 int kind = RteRecordKind(word);
                 prr->kind = kind;
                 StoreLaneXWordMoved(&prr->zSort, SquaredLength(posView));
@@ -316,13 +310,13 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
                     }
                 }
                 if (1.0f <= uVisible) {
-                    prr->pqwPacket = (u32 *)prte->child;
+                    prr->pqwPacket = (u32 *)prte->packet;
                     prr->nExtra = 0;
                 } else {
                     VECTOR vecFade;
                     prr->pqwPacket = g_2dea28.pwCur;
-                    prr->nExtra = prte->child + 0x70;
-                    AddDmaRefs(&g_2dea28, (const void *)(prte->child + 0x10), 6);
+                    prr->nExtra = prte->packet + 0x70;
+                    AddDmaRefs(&g_2dea28, (const void *)(prte->packet + 0x10), 6);
                     vecFade.x = uVisible;
                     vecFade.y = 1.0f;
                     vecFade.z = ((GLOBSETSHADE_1D5808 *)pglobset)->uAlpha;
@@ -337,14 +331,14 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
             case 0: {
                 u32 iglob = prte->bits.iglob;
                 GLOBENTRY *pglobi = &pglobset->aglobi[iglob];
-                GLOBREC_1D5808 *pglob = &((GLOBREC_1D5808 *)pglobset->aglob)[iglob];
+                GLOBREC *pglob = &pglobset->aglob[iglob];
                 if (prte->bits.fHidden) {
                     break;
                 }
                 if (B_003D4A50 - B_003B3980 >= sizeof(B_003B3980) / sizeof(B_003B3980[0])) {
                     break;
                 }
-                RENDERREC *prr = B_003D4A50++;
+                DRAWENTRY *prr = B_003D4A50++;
                 prr->kind = RteRecordKind(prte->word);
                 if (uVisible < 1.0f) {
                     switch (RteRecordKind(prte->word)) {
@@ -356,7 +350,7 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
                         break;
                     }
                 }
-                prr->zSort = (pglobi->grf & 0x400) != 0 ? pglob->zSort : LaneXMoved(SquaredLength(posView));
+                prr->zSort = (pglobi->grf & 0x400) != 0 ? pglob->f4 : LaneXMoved(SquaredLength(posView));
                 u32 *ptag = BeginTag(&g_2dea28);
                 if (pglobi->pmat != 0) {
                     MATRIX4 matWorld;
@@ -409,7 +403,7 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
             }
         }
         if (prtn->arte[3].next != 0) {
-            PushRenderNode(pstack, prtn->arte[3].next);
+            PushRenderNode(pstack, (u32)prtn->arte[3].next);
         }
     }
     for (int iplo = 0; iplo < cploDeferred; iplo++) {
@@ -419,42 +413,16 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
 
 #define NULL 0
 
-// One render tree entry (0x20 bytes): a sphere (x, y, z, radius), the signed 4-bit kind at bit 32 of the doubleword at +0x10
-// (AddSphereToRenderTree reads it with dsll 28 / dsra32 28 and treats -1 as a free entry; RemoveAloFromRenderTree frees one
-// by or-ing 0xF << 32 in) and the child block. Both functions read the same entry, which each used to declare on its own.
-struct RTB;
-
-struct RTEBITS {
-    u64 low : 32;
-    s64 kind : 4;
-    s64 grf : 8;
-    u64 flag : 1;
-    u64 rest : 19;
-};
-
-struct RTE {
-    float x, y, z, radius;
-    union {
-        float sRadius;
-        RTEBITS bits;
-    };
-    RTB *child;
-    s32 unknown_0x1C;
-};
-
-/* RemoveAloFromRenderTree's view of the object: its render tree entry at 0x144 (so.h leaves the word undeclared: one reader) */
-struct SORENDER { u8 unknown_0x0[0x144]; RTE *prte; };
-
 extern "C" {
 void RemoveAloFromRenderTree(SO *object) {
     GRFENTRY *pgrfentry;
     RTE *node;
-    node = ((SORENDER *)object)->prte;
+    node = object->prte;
     if (node != NULL) {
         node->bits.kind = -1;
         object->field_0x140 = -1;
         pgrfentry = object->pgrfentry;
-        ((SORENDER *)object)->prte = NULL;
+        object->prte = NULL;
         if (((sptr)pgrfentry ^ 1) & 1) {
             pgrfentry->grf = (s32)pgrfentry->grf & ~0x80;
             return;
@@ -464,24 +432,11 @@ void RemoveAloFromRenderTree(SO *object) {
 }
 }
 
-struct RTE_1D6378 {
-    float x, y, z, radius;
-    RTEBITS bits;
-    RTB *child;
-    s32 unknown_0x1C;
-};
-
-/* the render tree entry word (0x144) and the world generation (0x140) of an object that is entered in the render tree */
-struct SORENDER_1D6378 {
-    u8 unknown_0x0[0x144];
-    RTE_1D6378 *prte;
-};
-
 extern "C" SW B_003DD490;
 
 extern "C" float GMaxAxisScale(MATRIX4 *pmat);
 
-extern "C" RTE_1D6378 *AddSphereToRenderTree_1D6378(float radius, float sRadius, SW *psw, QW pos, int grf);
+extern "C" RTE *AddSphereToRenderTree_1D6378(float radius, float sRadius, SW *psw, QW pos, int grf);
 
 /* enters an object's bounding sphere (globset center and radius, moved by its world matrix) in the render tree */
 extern "C" void AddAloToRenderTree(SO *pso)
@@ -499,11 +454,11 @@ extern "C" void AddAloToRenderTree(SO *pso)
     QW posCenter = TransformPoint(center, row0, row1, row2, row3);
     mat.row[3] = row3;
     float scale = GMaxAxisScale(&mat);
-    RTE_1D6378 *prte = AddSphereToRenderTree_1D6378(scale * pso->globset.radius, pso->radius, &B_003DD490, posCenter, ((u8 *)pso)[0x2D]);
-    ((SORENDER_1D6378 *)pso)->prte = prte;
+    RTE *prte = AddSphereToRenderTree_1D6378(scale * pso->globset.radius, pso->radius, &B_003DD490, posCenter, ((u8 *)pso)[0x2D]);
+    pso->prte = prte;
     if (prte != 0) {
         prte->bits.kind = 4;
-        ((SORENDER_1D6378 *)pso)->prte->child = (RTB *)pso;
+        pso->prte->child = (RTB *)pso;
         GRFENTRY *pgrfentry = pso->pgrfentry;
         if (((sptr)pgrfentry ^ 1) & 1)
             pgrfentry->grf = pgrfentry->grf | 0x80;
@@ -513,25 +468,21 @@ extern "C" void AddAloToRenderTree(SO *pso)
     }
 }
 
-struct RTN { RTE arte[4]; };
-
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 // Retail loads the four state doublewords, stores them in the order 0x70, 0x50, 0x30, 0x10, and only the 0x70 entry
 // gets a bare `or` of 0xF << 32: the others get `and ~(0xF << 32)` then `or`. That is one chained bitfield assignment:
 // the innermost store (arte[3]) sees the constant -1 and gcc writes all ones with a single or; each outer store gets the
 // previous assignment's value in a register and goes through the general mask-and-insert path.
-RTN *AllocRenderTreeNode()
+RTB *AllocRenderTreeNode()
 {
     ALLOCREQ request;
     request.cb = 0x80;
     request.cbAlign = 0x10;
-    RTN *node = (RTN *)AllocateZeroedFrontMemory(&request);
+    RTB *node = (RTB *)AllocateZeroedFrontMemory(&request);
     node->arte[0].bits.kind = node->arte[1].bits.kind = node->arte[2].bits.kind = node->arte[3].bits.kind = -1;
     return node;
 }
-
-struct RTB { RTE aentry[3]; float x, y, z, radius; u64 bits; RTB *child; RTB *next; };
 
 extern "C" RTB *AllocRenderTreeNode(SW *);
 
@@ -554,7 +505,7 @@ extern "C" RTE *AddSphereToRenderTree(SW *psw, QW pos, int grf, float radius, fl
         pfree = 0;
         pb = pblock;
         for (;;) {
-            RTB *chain = pb->next;
+            RTB *chain = pb->arte[3].next;
             unsigned int i = 0;
             RTE *pe = (RTE *)pb;
             for (; i < 4; i++, pe++) {
@@ -589,7 +540,7 @@ extern "C" RTE *AddSphereToRenderTree(SW *psw, QW pos, int grf, float radius, fl
         if (pnext == 0) {
             if (pfree == 0) {
                 RTB *pnew = AllocRenderTreeNode(psw);
-                pb->next = pnew;
+                pb->arte[3].next = pnew;
                 pfree = (RTE *)pnew;
             }
             pfree->sRadius = sRadius;

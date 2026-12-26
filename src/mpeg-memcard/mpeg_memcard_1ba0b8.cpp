@@ -14,6 +14,7 @@
 #include "matrix3q.h"
 #include "dl.h"
 #include "stackframe.h"
+#include "clock.h"
 
 /* ZONEGUARD, the guard class these functions belong to (class 60): stepguard.h */
 
@@ -153,10 +154,6 @@ extern "C" void func_001BA128(ZONEGUARD *self)
     }
 }
 
-struct Clock { float time; float dt; };
-
-extern "C" Clock g_2dded0;
-
 extern "C" LO *g_2e1e40;
 
 extern QW g_2a2dd0;
@@ -195,7 +192,7 @@ extern "C" void func_001BA408(ZONEGUARD *guard, int mode)
     } else {
         guard->modeLook = mode;
     }
-    guard->tModeLook = g_2dded0.time;
+    guard->tModeLook = g_2dded0.t;
     if (mode == 1) {
         ApplyAseg(guard->pasegLook, guard, 0.0f, 1.0f, 1, &guard->pasegaLook);
         BASIC *pasega = guard->pasegaLook;
@@ -269,8 +266,6 @@ extern "C" int func_00227C90(sptr, QW);
 
 extern "C" void SetZoneScriptState_1BA608(ZONESCRIPTBEH *, int);
 
-extern "C" Clock g_2dded0;
-
 extern "C" LO *g_2e1e40;
 
 extern "C" void UpdateZoneScriptBeh(ZONESCRIPTBEH *self)
@@ -287,7 +282,7 @@ extern "C" void UpdateZoneScriptBeh(ZONESCRIPTBEH *self)
         case 1:
             if (func_00227C90((sptr)((ZONEGUARD *)GOAL_GUARD(self))->psensor->pvolume, PosLoWorld(g_2e1e40)) != 0)
                 SetZoneScriptState_1BA608(self, 0);
-            else if (((ZONEGUARD *)GOAL_GUARD(self))->reach < g_2dded0.time - self->tState)
+            else if (((ZONEGUARD *)GOAL_GUARD(self))->reach < g_2dded0.t - self->tState)
                 SetZoneScriptState_1BA608(self, 2);
             break;
         case 2:

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-struct CMD { int type; u8 unknown_0x4[0xC]; int value; u8 unknown_0x14[8]; int value2; };
-int GoalBrain_FCmdEqual(CMD *a, CMD *b)
+#include "goals.h"
+int GoalBrain_FCmdEqual(GOALCMD *a, GOALCMD *b)
 {
     int type = a->type;
     if (type != b->type)
@@ -10,23 +10,23 @@ int GoalBrain_FCmdEqual(CMD *a, CMD *b)
     case 9:
     case 10:
     case 11:
-        return a->value2 == b->value2;
+        return a->args.grfHit == b->args.grfHit;
     case 4:
-        return a->value == b->value;
+        return a->args.arg == b->args.arg;
     case 5:
-        return a->value == b->value;
+        return a->args.arg == b->args.arg;
     case 3:
-        return a->value == b->value;
+        return a->args.arg == b->args.arg;
     case 13:
-        return a->value == b->value;
+        return a->args.arg == b->args.arg;
     case 2:
-        return a->value == b->value;
+        return a->args.arg == b->args.arg;
     case 14:
-        return a->value == b->value;
+        return a->args.arg == b->args.arg;
     case 18:
-        return a->value == b->value;
+        return a->args.arg == b->args.arg;
     case 6:
-        return a->value == b->value;
+        return a->args.arg == b->args.arg;
     default:
         return 1;
     }

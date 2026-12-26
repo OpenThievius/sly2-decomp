@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly.h"
+#include "lead.h"
 
-// the 0x30-byte lead the player's goals pass (JT::PredictLead); only its kind is written here
-struct LEAD {
-    s32 kind;
-    u8 unknown_0x4[0x2C];
-};
 
 extern "C" void PredictLoLead(SLY *self, LEAD *plead, float dt);
 

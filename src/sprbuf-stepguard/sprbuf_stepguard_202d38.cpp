@@ -15,16 +15,7 @@
 #include "sly.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-
-// bevy_ui_binoc_recon_202d38: per-frame update of the binocucom recon mode.
-// Behaviour: projects the current target (and a point above it, offset by the camera's row 1 * the target's radius)
-// to screen space (x * 320 + 320, y * -SCREEN_CENTER_Y + SCREEN_CENTER_Y); fCenter = clamp(1 - (|screen - center|.xy - 128) / 128, 0, 1)
-// at +0x90, fSize = |top - screen|.xy / 120 at +0x94 (folded to 2 - fSize and flag +0x98 cleared when > 1),
-// then runs the recon state machine (state at +0, -1..10) through bevy_ui_binoc_recon_202768.
-struct BINOC {
-    u8 unknown_0x0[0x20];
-    /* 0x20 */ s32 mode;
-};
+#include "binoc.h"
 
 /* pblotA's own fields: the text it shows for each reason a picture is refused */
 struct RECONBLOT : BLOT {
@@ -298,11 +289,6 @@ void OnStepguardAdd__FP9STEPGUARD(RECON *recon) {
 }
 }
 
-struct Object203670 {
-    u8 unknown_0x0[0xF38];
-    s32 field_0xF38;
-};
-
 extern "C" s32 FIsBasicDerivedFrom(void *, s32);
 
 extern "C" void HandleLoMessage();
@@ -317,16 +303,16 @@ extern "C" s32 B_003DD490;
 
 extern "C" void func_00203670(s32 plo, s32 msgid) {
     s32 target;
-    Object203670 *focus;
+    JT *focus;
 
     HandleLoMessage();
     if (msgid == 0x11) {
-        focus = (Object203670 *)PpoSwFocusBase(&B_003DD490);
+        focus = (JT *)PpoSwFocusBase(&B_003DD490);
         if ((focus != 0) && (FIsBasicDerivedFrom(focus, 0x34) != 0)) {
-            target = focus->field_0xF38;
+            target = (s32)(sptr)focus->pgadgetlist;
             if (target != 0) {
                 bevy_ui_binoc_recon_202030(target);
-                bevy_ui_binoc_recon_2021f8(focus->field_0xF38);
+                bevy_ui_binoc_recon_2021f8((s32)(sptr)focus->pgadgetlist);
             }
         }
     }

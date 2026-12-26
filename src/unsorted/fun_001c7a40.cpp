@@ -1,15 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "types.h"
 // 0x1C7A40 GetCoinLootDefId
-struct LOOTHOLDER {
-    u8 unknown_0x0[0x244];
-    s32 *pdefId;
-};
-int func_001C7A40(LOOTHOLDER *holder)
+#include "coin.h"
+int func_001C7A40(COIN *coin)
 {
     int defId = -1;
-    if (holder->pdefId != 0) {
-        defId = *holder->pdefId;
+    if (coin->cur != 0) {
+        defId = coin->cur->id;
     }
     return defId;
 }

@@ -14,6 +14,7 @@
 #include "vu0class.h"
 #include "microprograms.h"
 #include "stackframe.h"
+#include "vectorquad.h"
 
 INCLUDE_ASM(0X11B300);
 
@@ -201,11 +202,9 @@ extern "C" QW GetPerpendicularVector(QW);
 
 extern "C" float GLimitAbs__Fff(float, float);
 
-union VU_SCALE { QW q; VECTOR v; };
-
 extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW vec1, QW vec2) return __ret
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     QW len1 = SqrtX(SquaredLength(vec1));
     QW len2 = SqrtX(SquaredLength(vec2));
     if (LaneXMoved(len1) < 0.0001f || LaneXInGeneralRegister(len2) < 0.0001f) {
@@ -390,9 +389,7 @@ s32 TransposeMatrix4(s32 transpose, s32 source) {
     return transpose;
 }
 
-struct Mat4 { QW row[4]; };
-
-extern "C" Mat4 *LoadMatrixFromPosRotScale(Mat4 *out, QW pos, QW *rot, float *scale)
+extern "C" MATRIX4 *LoadMatrixFromPosRotScale(MATRIX4 *out, QW pos, QW *rot, float *scale)
 {
     VectorHolder scaleX = VectorHolderFromMemory(scale[0]);
     out->row[0] = VectorScaleX(rot[0], scaleX.m_q);
@@ -436,12 +433,11 @@ void FInvertMatrix4__FP7MATRIX4T0(s32 source, s32 inverse) {
 INCLUDE_ASM(0X11C318);
 
 extern "C" {
-struct MATRIX4_11C3D0 { s128 row[4]; };
-MATRIX4_11C3D0 InvertMatrix4Affine(int);
-void __ml__FRC7MATRIX4T0(MATRIX4_11C3D0 *, int, MATRIX4_11C3D0 *);
-void CalculateDmat4(int matrixFrom, int matrixTo, MATRIX4_11C3D0 *out) {
-    MATRIX4_11C3D0 product;
-    MATRIX4_11C3D0 inverse = InvertMatrix4Affine(matrixFrom);
+MATRIX4 InvertMatrix4Affine(int);
+void __ml__FRC7MATRIX4T0(MATRIX4 *, int, MATRIX4 *);
+void CalculateDmat4(int matrixFrom, int matrixTo, MATRIX4 *out) {
+    MATRIX4 product;
+    MATRIX4 inverse = InvertMatrix4Affine(matrixFrom);
     __ml__FRC7MATRIX4T0(&product, matrixTo, &inverse);
     *out = product;
 }

@@ -49,7 +49,7 @@ typedef struct GLOBENTRY {
     /* 0x14 */ s32 field_0x14;     /* CloneGlobset; func_001681F8 sends it as the first word of the glob's packet */
     /* 0x18 */ struct GLOBWEIGHT *aweight; /* the bones, GLOBREC::cweight of them: UploadGlobPoseMatrices (as GLOBINFO), func_00169198 */
     /* 0x1C */ GLOBVIEWS *pviews;  /* func_00169198 */
-    u8 unknown_0x20[0x4];
+    /* 0x20 */ struct SAA *psaa;   /* CloneGlobset: the animated texture, cloned with the glob when its flag 4 is set */
     /* 0x24 */ struct GEOM *pgeom; /* func_001F6978, func_001F69F8, func_001F6A68; func_001681F8 and func_00169198 read a world position there */
 } GLOBENTRY;
 

@@ -8,17 +8,10 @@
 #include "alloc.h"
 #include "sly2.h"
 #include "types.h"
+#include "lead.h"
 
 extern QW g_2a2dd0;
 
-// the 0x30-byte lead the player's goals pass (JT::PredictLead): PredictMurrayLead writes these words
-struct LEAD {
-    s32 kind;
-    f32 field_0x4;
-    u8 unknown_0x8[0x8];
-    QW field_0x10;
-    QW field_0x20;
-};
 
 extern "C" void PredictLoLead(void *, void *);
 
@@ -28,8 +21,8 @@ extern "C" void PredictMurrayLead(MURRAY *self, LEAD *out)
     switch (self->state) {
     case 11:
         out->kind = 1;
-        out->field_0x10 = self->field_0x1830;
-        out->field_0x20 = g_2a2dd0;
+        out->posPredicted = self->field_0x1830;
+        out->velocityHorizontal = g_2a2dd0;
         break;
     case 0: case 1: case 9: case 10:
         out->kind = 1;
@@ -37,7 +30,7 @@ extern "C" void PredictMurrayLead(MURRAY *self, LEAD *out)
     default:
         break;
     }
-    out->field_0x4 = 200.0f;
+    out->radiusA = 200.0f;
 }
 
 struct SMA;

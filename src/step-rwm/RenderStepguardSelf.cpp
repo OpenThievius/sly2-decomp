@@ -8,8 +8,8 @@
 #include "lm.h"
 #include "stepguard.h"
 #include "xf.h"
-struct CURVE { float c0, c1, c2; };
-struct SELFSCALE { CURVE curve; float unknown_0xC; LM lm; };
+#include "clq.h"
+struct SELFSCALE { CLQ curve; float unknown_0xC; LM lm; };
 #ifdef __mips__
 extern "C" SELFSCALE B_003E1A60;
 #else
@@ -19,7 +19,7 @@ extern "C" SW B_003DD490;
 #define B_003E1A60 (*(SELFSCALE *)B_003DD490.field_0x45D0)
 #endif
 extern "C" float D_002C3D4C;
-extern "C" CURVE D_002C3D50;
+extern "C" CLQ D_002C3D50;
 extern "C" LM D_002C3D60;
 extern "C" LM g_2bbb60;
 extern "C" void func_001F3C10(SO *);
@@ -30,9 +30,9 @@ extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
 extern "C" MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 extern "C" MATRIX4 MultiplyMatrix4(const MATRIX4 &, const MATRIX4 &) asm("__ml__FRC7MATRIX4T0");
 extern "C" float sinf(float);
-static inline float Quadratic(CURVE *pcoeffs, float u)
+static inline float Quadratic(CLQ *pcoeffs, float u)
 {
-    return pcoeffs->c0 + u * (pcoeffs->c1 + u * pcoeffs->c2);
+    return pcoeffs->g0 + u * (pcoeffs->g1 + u * pcoeffs->g2);
 }
 static inline float GLimitLm(LM *plm, float g)
 {

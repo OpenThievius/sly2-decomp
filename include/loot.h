@@ -20,7 +20,7 @@ struct LOOTDEF {
     /* 0x14 */ s32 field_0x14;     /* func_0013C3B8 sets it (its last argument): one reader */
     /* 0x18 */ s32 field_0x18;     /* func_0013C3B8 sets -1: one reader */
     /* 0x1C */ u32 cslot;          /* func_0013C448 reads it as the count of the slots at 0x20, func_0013C3B8 clears it: two readers agree */
-    u8 unknown_0x20[0xC];          /* func_0013C448 reads three words here (one reader: its own view) */
+    /* 0x20 */ s32 aslot[3];       /* func_0013C448 appends to it, SetLootState hands each to func_001F6978 */
 };
 
 #ifdef __cplusplus
@@ -44,6 +44,8 @@ struct LOOT {
     s32 clootdef;
     struct LOOTDEF *alootdef;
     struct LOOTDEF *plootdefSel;
+    u8 unknown_0x15C[0x28];
+    /* 0x184 */ s32 state;   /* FAbsorbLootWkr */
 };
 #endif
 #endif

@@ -1,6 +1,7 @@
 #include "sly2.h"
 #include "goal.h"
 #include "crv.h"
+#include "goals.h"
 /* GoalFollowCurve (goals.h GOALFOLLOWCURVE) with the curve held as a pointer: the shared field is an s32 (guess) */
 struct GOAL_17ECF0 : GOAL {
     CRVRANGES *crv;
@@ -11,7 +12,6 @@ struct GOAL_17ECF0 : GOAL {
     u8 unknown_0x50[0x8];
     int param;
 };
-struct TARGET { int a[4]; QW pos; };
 extern float D_FLT_002BE7BC;
 extern float D_FLT_002BE7C0;
 extern float D_FLT_002BE7C4;
@@ -23,8 +23,8 @@ float SWrapCrv(CRVRANGES *, float);
 void UpdateCrvExcludedRanges(void *);
 float *PgFindCrvExcludedRange(void *, float);
 void GetPathPosFromS(CRVRANGES *, QW *, void *, float);
-void func_002562A8(TARGET *);
-void SetGoalTarget(void *, TARGET *);
+void func_002562A8(GOALTARGET *);
+void SetGoalTarget(void *, GOALTARGET *);
 }
 extern "C" void func_0017ECF0(GOAL_17ECF0 *pgoal, int force)
 {
@@ -66,7 +66,7 @@ extern "C" void func_0017ECF0(GOAL_17ECF0 *pgoal, int force)
     pgoal->s = snew;
     GetPathPosFromS(pgoal->crv, &pgoal->pos, 0, snew);
     void *child = ((void *)pgoal->pgoalChild);
-    TARGET t;
+    GOALTARGET t;
     func_002562A8(&t);
     t.pos = pgoal->pos;
     SetGoalTarget(child, &t);

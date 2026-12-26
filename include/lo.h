@@ -139,7 +139,8 @@ struct LO : BASIC {
     /* 0x28 */ union {
         u64 grfo;                      /* RecalcSoLocked, func_001C4BD8, UpdateRip */
         struct {
-            u8 unknown_0x28[0x5];
+            u8 unknown_0x28[0x4];
+            /* 0x2C */ s8 depth;       /* the search depth CploFindSwObjects marks on the context and its parents, and clears after: MatchSwObject reads it */
             /* 0x2D */ u8 grfzon;      /* bits 40 to 47 of grfo, read and written as a byte: the zones the object belongs to.
                                           SetLoGrfzon ors its grf into each parent's, func_001A6DC0 and func_001A6DC8 store it,
                                           InitLo sets 0xFF, func_001CB4E0 and func_00147F40 read it. Byte 5 of the u64 is bits

@@ -13,6 +13,7 @@
 #include "vectorops.h"
 #include "cm.h"
 #include "matrix3q.h"
+#include "ro.h"
 
 struct BSPNODE { QW plane; BSPNODE *pnodeFront; BSPNODE *pnodeBack; int iregionFront; int iregionBack; };
 
@@ -215,21 +216,6 @@ extern "C" int func_001A4258(QW point, int count, const PATHSPHERE *spheres, flo
     }
     return 0;
 }
-
-/* the render options block an SO points at (SO::field_0x134), as this function fills it: the packets of the lights and of the shadow */
-struct RO {
-    s32 field_0x0;
-    /* 0x04 */ QW *ppos;           /* where the object is, in the space of the matrix given */
-    u8 unknown_0x8[0x8];
-    /* 0x10 */ f32 uLight;         /* 0: no lights */
-    /* 0x14 */ s32 cqwLight;
-    /* 0x18 */ u32 *pwLight;
-    /* 0x1C */ f32 radiusShadow;   /* 0: no shadow */
-    /* 0x20 */ f32 sShadow;        /* how far behind the object the shadow reaches */
-    /* 0x24 */ u32 *pwShadow;
-    /* 0x28 */ s32 cqwShadow;
-    /* 0x2C */ u32 *pwShadowStart;
-};
 
 /* the shadow volume as VU1 reads it, five quadwords */
 struct SHADOWBLOCK {

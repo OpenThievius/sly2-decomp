@@ -2,20 +2,20 @@
 #include "tn.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-struct M3 { QW row[3]; };
+#include "matrix3q.h"
 extern "C" {
 extern QW g_2a2dc0; // up
 void GetPathPosFromS(void *, QW *, QW *, float);
-void BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(M3 *, QW, QW);
+void BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(MATRIX3Q *, QW, QW);
 QW ComputePolarOffset(float, float, float);
-M3 *PmatLoWorld(void *);
+MATRIX3Q *PmatLoWorld(void *);
 QW ConvertAloPos(void *, void *, QW);
 
 // A position in the tunnel's frame at the closest point: its offset there, and the direction the tunnel runs in. The frame is the
 // curve's, or that of a circle around the axis point, or the object's own.
 void ComputeCameraZoneRailCoordinates(TN *tunnel, QW position, QW *localPosition, QW *direction)
 {
-    struct { QW pathPosition; M3 matrixOut; M3 matrix; M3 matrixFake; } frame;
+    struct { QW pathPosition; MATRIX3Q matrixOut; MATRIX3Q matrix; MATRIX3Q matrixFake; } frame;
     if (tunnel->pcrv) {
         GetPathPosFromS(tunnel->pcrv, &frame.pathPosition, direction, tunnel->sClosest);
         BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(&frame.matrix, *direction, g_2a2dc0);

@@ -8,12 +8,17 @@
 #include "lo.h" /* SLY2_SIZE_CHECK */
 
 struct LO;
+struct GEOM;
 struct MEMBER;
 struct SAFEPT {
     /* 0x00 */ struct LO *plo;         /* the object the point is on: WarpJtToSafePoint tests its class (FIsBasicDerivedFrom) */
     /* 0x04 */ struct MEMBER *pmember; /* AddJsgContext_file sets it from PmemberFromLo; WarpJtToSafePoint tests it against 0 */
-    u8 unknown_0x8[0x8];
-    /* 0x10 */ QW pos;                 /* where the player lands */
+    /* 0x08 */ struct GEOM *pgeom;     /* AddSafePointOnGeom; RemoveSafePoints drops the points of a geom */
+    /* 0x0C */ f32 tStamp;             /* AddSafePointOnMember, AddSafePointOnGeom: the clock */
+    union {
+        /* 0x10 */ QW pos;             /* where the player lands */
+        /* 0x10 */ f32 parameter;      /* AddSafePointOnMember: the place along the member */
+    };
 };
 
 #if defined(__mips__)

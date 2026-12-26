@@ -41,17 +41,10 @@ float GLimitAbs(float value, float limit)
     return result;
 }
 
-// How a value approaches its target: at the cruise speed, falling to the end speed over the last rampTime.
-struct SMP11D018 {
-    float cruiseSpeed;
-    float endSpeed;
-    float rampTime;
-};
-
 extern "C" int CSolveQuadratic(float, float, float, float *);
 
 // Moves value toward target for a time step; gives the new value and, when asked, the speed.
-extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP11D018 *smooth, float *newVelocity)
+extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP *smooth, float *newVelocity)
 {
     float roots[2];
     float position; // the distance left to the target, then the new value
@@ -59,7 +52,7 @@ extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP11
     int flipped = 0;
     float distance;
 
-    if (smooth->cruiseSpeed == 0.0f) {
+    if (smooth->svFast == 0.0f) {
         if (newVelocity)
             *newVelocity = 0.0f;
         return value;
@@ -69,12 +62,12 @@ extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP11
         distance = -distance;
         flipped = 1;
     }
-    float rampDistance = (smooth->endSpeed + smooth->cruiseSpeed) * smooth->rampTime * 0.5f;
+    float rampDistance = (smooth->svSlow + smooth->svFast) * smooth->dtFast * 0.5f;
     if (rampDistance <= distance) {
-        float cruiseTime = (distance - rampDistance) / smooth->cruiseSpeed;
+        float cruiseTime = (distance - rampDistance) / smooth->svFast;
         if (dt <= cruiseTime) {
-            velocity = -smooth->cruiseSpeed;
-            position = distance - smooth->cruiseSpeed * dt;
+            velocity = -smooth->svFast;
+            position = distance - smooth->svFast * dt;
         } else {
             dt -= cruiseTime;
             distance = rampDistance;
@@ -82,15 +75,15 @@ extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP11
         }
     } else {
     onRamp:
-        int rootCount = CSolveQuadratic((smooth->cruiseSpeed - smooth->endSpeed) / (2.0f * smooth->rampTime), smooth->endSpeed, -distance, roots);
+        int rootCount = CSolveQuadratic((smooth->svFast - smooth->svSlow) / (2.0f * smooth->dtFast), smooth->svSlow, -distance, roots);
         float timeLeft = roots[rootCount - 1] - dt;
         position = 0.0f;
         if (timeLeft > 0.0f) {
-            float speedChange = (smooth->cruiseSpeed - smooth->endSpeed) * timeLeft;
-            position = (speedChange * timeLeft) / (2.0f * smooth->rampTime) + smooth->endSpeed * timeLeft;
-            velocity = -(smooth->endSpeed + speedChange / smooth->rampTime);
+            float speedChange = (smooth->svFast - smooth->svSlow) * timeLeft;
+            position = (speedChange * timeLeft) / (2.0f * smooth->dtFast) + smooth->svSlow * timeLeft;
+            velocity = -(smooth->svSlow + speedChange / smooth->dtFast);
         } else {
-            velocity = -smooth->endSpeed;
+            velocity = -smooth->svSlow;
         }
     }
     if (flipped) {
@@ -134,8 +127,6 @@ extern "C" float ApproachValueClampingVelocity(float value, float speed, float t
 }
 
 INCLUDE_ASM(0X11D2C8);
-
-struct SMP;
 
 extern "C" float GSmooth__FfffP3SMPPf_11D2D0(float, float, float, SMP *, float *);
 

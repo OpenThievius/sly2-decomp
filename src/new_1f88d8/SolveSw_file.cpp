@@ -19,6 +19,8 @@
 #include "dzg.h"
 #include "vu.h"
 #include "stackframe.h"
+#include "vectorquad.h"
+#include "stackscope.h"
 
 extern "C" void RecalcSwXpAll(SW *);
 
@@ -207,12 +209,6 @@ extern "C" void SleepSo(SO *pso);
 
 extern "C" SW B_003DD490;
 
-struct CStackFrame {
-    char unknown_0x0[0x10];
-    CStackFrame() { CStackFrame_Construct(this); }
-    ~CStackFrame() { CStackFrame_Destructor(this, 2); }
-};
-
 /* how far a speed carries in a time step */
 // steer-ok: the arguments load dt before the speed, as retail; speed * dt in place scores 4
 static inline float DistanceInStep(float dt, float speed)
@@ -390,8 +386,6 @@ void AddSoGravityAcceleration(SO *pso)
 
  extern "C" MATRIX3Q LoadRotateMatrix(QW);
 
-union VU_SCALE { QW q; VECTOR v; };
-
 /* the rows of mat each rotated by the three rows of rotation, into out */
 static inline void RotateMatrix3(MATRIX3Q *out, const MATRIX3Q &rotation, const MATRIX3Q &mat)
 {
@@ -420,7 +414,7 @@ extern "C" void func_001F4D50(SO *);
 
 extern "C" void SleepSo(SO *pso)
 {
-    VU_SCALE scale;
+    VECTORQUAD scale;
     MATRIX3Q mat;
     XF *pxfLinear = pso->pxfLinear;
     XF *pxfAngular = pso->pxfAngular;

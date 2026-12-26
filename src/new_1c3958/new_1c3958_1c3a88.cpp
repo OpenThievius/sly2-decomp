@@ -9,6 +9,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "matrix3q.h"
+#include "lm.h"
 
 extern "C" float g_2c0d10;
 
@@ -43,22 +44,17 @@ extern "C" void func_001C3A88(CRV *pcrv, QW *ppos, QW *pdir, float s)
     *pdir = rotated;
 }
 
-struct CurveRange {
-    f32 minimum;
-    f32 maximum;
-};
-
 extern "C" {
 f32 SMaxCrv(CRV *);                               /* extern */
 f32 SMinCrv(CRV *);                               /* extern */
 
-s32 func_001C3BB0(CRV *curve, CurveRange *range) {
+s32 func_001C3BB0(CRV *curve, LM *range) {
     s32 result;
     if (curve->closed == 0) {
         { result = 0; goto done; }
     }
-    range->minimum = SMinCrv(curve);
-    range->maximum = SMaxCrv(curve);
+    range->gMin = SMinCrv(curve);
+    range->gMax = SMaxCrv(curve);
     { result = 1; goto done; }
 done:
     return result;

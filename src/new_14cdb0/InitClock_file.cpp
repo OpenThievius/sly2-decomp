@@ -28,14 +28,6 @@ extern "C" void InitClock(int *clock)
     RecalcClockRate_14D068();
 }
 
-/* the two words of CLOCK only MarkClockTick reads (clock.h leaves them in unknown spans): the real time at 0x14 and the last tick count at 0x48 */
-struct CLOCKTICKVIEW {
-    u8 unknown_0x0[0x14];
-    float t14;
-    u8 unknown_0x18[0x30];
-    u64 ticks;
-};
-
 extern "C" char B_002DEB30;
 
 extern "C" s64 TickReadCount(CLOCK *);
@@ -44,9 +36,8 @@ extern "C" void UpdatePlayTime(void *);
 
 void MarkClockTick__FP5CLOCK(CLOCK *clock, int realOnly)
 {
-    CLOCKTICKVIEW *view = (CLOCKTICKVIEW *)clock;
     u64 now = TickReadCount(clock);
-    u64 diff = now - view->ticks;
+    u64 diff = now - clock->tickStart;
     float seconds = (float)diff * 3.390842e-9f;
     float hi = FRAME_SECONDS * 2;
     float dt;
@@ -60,14 +51,14 @@ void MarkClockTick__FP5CLOCK(CLOCK *clock, int realOnly)
     float dtScaled = dt * clock->arate[3];
     clock->field_0x10 = dtReal;
     clock->dtReal = dtScaled;
-    view->t14 += dtReal;
+    clock->field_0x14 += dtReal;
     if (realOnly == 0) {
         float dtGame = dtScaled * clock->rate;
         clock->dt = dtGame;
         clock->t += dtGame;
         UpdatePlayTime(&B_002DEB30);
     }
-    view->ticks = now;
+    clock->tickStart = now;
     clock->tReal += clock->dtReal;
 }
 

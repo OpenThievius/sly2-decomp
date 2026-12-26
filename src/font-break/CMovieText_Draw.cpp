@@ -2,23 +2,17 @@
 #include "sly2.h"
 #include "ee.h"
 #include "dmas.h"
-struct COLOR4 { char c[4]; };
-struct MT {
-    u8 unknown_0x0[0x6C];
-    float f6C, f70, f74, f78;
-    float rxScale, ryScale, dyLine, gScale; /* names as in CMovieText_DrawAffine */
-    int i8C, i90, i94;
-};
-struct ARGS { float x, y, z, w; COLOR4 color; int i14; int i18; };
+#include "cmovietext.h"
+#include "ctextbox.h"
 /* the affine block handed to CMovieText_BuildGsMatrix, cleared on construction: retail computes its
    address afresh for memset and for the call, which an inline constructor gives */
 struct ZEROAFF { float f[8]; ZEROAFF() { memset(this, 0, sizeof(*this)); } };
 struct PKT { int a; float b; unsigned c; int d; };
 struct GPARAM { int a; int b; float f8; int c; QW q10; QW q20; };
 extern "C" {
-void SetMovieTextBaseColor(MT *, COLOR4 *);
-void CMovieText_BuildGsMatrix(MT *, float *, float *);
-void CMovieText_DrawGlyphs(MT *, float *, GPARAM *);
+void SetMovieTextBaseColor(CMOVIETEXT *, RGBA *);
+void CMovieText_BuildGsMatrix(CMOVIETEXT *, float *, float *);
+void CMovieText_DrawGlyphs(CMOVIETEXT *, float *, GPARAM *);
 void CopyQuadwords(void *, void *, int);
 PKT *AddDrawEntry();
 extern char B_002DF010[];
@@ -48,23 +42,23 @@ static inline void PadEnd(DMAS *d)
     }
 }
 
-void CMovieText_Draw(MT *pmt, ARGS *pargs, int arg2)
+void CMovieText_Draw(CMOVIETEXT *pmt, CTextBox *pargs, int arg2)
 {
     if (pargs != 0) {
-        pmt->f6C = pargs->x;
-        pmt->f70 = pargs->y;
-        pmt->f74 = pargs->z;
-        pmt->f78 = pargs->w;
-        pmt->i90 = pargs->i14;
-        pmt->i8C = pargs->i18;
-        pmt->i94 = arg2;
-        COLOR4 color = pargs->color;
+        pmt->x = pargs->x;
+        pmt->y = pargs->y;
+        pmt->width = pargs->dx;
+        pmt->height = pargs->dy;
+        pmt->horizontalJustify = pargs->justH;
+        pmt->verticalJustify = pargs->justV;
+        pmt->order = arg2;
+        RGBA color = *(RGBA *)pargs->rgba;
         SetMovieTextBaseColor(pmt, &color);
         ZEROAFF aff;
-        aff.f[3] = pmt->ryScale * pmt->gScale;
-        aff.f[4] = pmt->f6C;
-        aff.f[0] = pmt->rxScale * pmt->gScale;
-        aff.f[5] = pmt->f70 + pmt->dyLine * pmt->ryScale;
+        aff.f[3] = pmt->scaleY * pmt->glyphScale;
+        aff.f[4] = pmt->x;
+        aff.f[0] = pmt->scaleX * pmt->glyphScale;
+        aff.f[5] = pmt->y + pmt->lineHeight * pmt->scaleY;
         float matrix[16];
         CMovieText_BuildGsMatrix(pmt, matrix, aff.f);
         GPARAM param;
@@ -85,7 +79,7 @@ void CMovieText_Draw(MT *pmt, ARGS *pargs, int arg2)
         g_2dea28.pwCur += 4;
         PKT *p = AddDrawEntry();
         p->a = 0x15;
-        p->b = (float)(pmt->i94 << 18);
+        p->b = (float)(pmt->order << 18);
         p->c = EE_PHYSICAL((uptr)tag);
         p->d = 0;
     }

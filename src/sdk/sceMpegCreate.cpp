@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
+#include "mpeg.h"
 extern "C" {
 void func_0024A908(s32);
 int func_0024B590(s8 *);
@@ -12,19 +13,6 @@ int func_0024FA90(s32, const char *, s32);
 void *memset(s8 *, s32, s32);
 extern char func_0024B9A0;
 extern char func_0024B9C8;
-typedef struct {
-    s32 field0;
-    s32 field4;
-    s32 field8;
-    u8 unknown_0xC[0x4];
-    s64 field10;
-    s64 field18;
-    s64 field20;
-    s64 field28;
-    s64 field30;
-    s64 field38;
-    s32 field40;
-} MPEG;
 typedef struct {
     u8 unknown_0x0[0xC];
     s32 fieldC;
@@ -94,7 +82,7 @@ typedef struct {
     s8 * field868;
 } MPWORK;
 
-s32 sceMpegCreate(MPEG *mpeg, s8 *workArea, s32 workSize) {
+s32 sceMpegCreate(MPEGHANDLE *mpeg, s8 *workArea, s32 workSize) {
     s32 alignedSize;
     s32 misalignment;
     s32 areaAddress;
@@ -109,17 +97,17 @@ s32 sceMpegCreate(MPEG *mpeg, s8 *workArea, s32 workSize) {
     }
     areaAddress = workAddress + 0x118;
     MPWORK *work = (MPWORK *)workAddress;
-    mpeg->field40 = workAddress;
+    mpeg->state = (MPEGDEC *)workAddress;
     func_0024B8F8(areaAddress, workAddress + 0x19A0, alignedSize - 0x19A0);
-    mpeg->field0 = 0;
-    mpeg->field4 = 0;
-    mpeg->field8 = 0;
-    mpeg->field10 = -1;
-    mpeg->field18 = -1;
-    mpeg->field20 = 0;
-    mpeg->field28 = -1;
-    mpeg->field30 = -1;
-    mpeg->field38 = 0;
+    mpeg->field_0x0 = 0;
+    mpeg->field_0x4 = 0;
+    mpeg->field_0x8 = 0;
+    mpeg->field_0x10 = -1;
+    mpeg->field_0x18 = -1;
+    mpeg->field_0x20 = 0;
+    mpeg->field_0x28 = -1;
+    mpeg->field_0x30 = -1;
+    mpeg->field_0x38 = 0;
     work->fieldC8 = 0;
     work->fieldCC = 0;
     work->fieldD0 = 0;

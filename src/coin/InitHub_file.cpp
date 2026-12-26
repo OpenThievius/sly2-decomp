@@ -10,9 +10,7 @@
 #include "po.h"
 #include "sw.h"
 #include "job.h"
-
-/* a state machine (SM): the hub reads its entry count */
-struct SM { u8 unknown_0x0[0x50]; s32 csms; };
+#include "sma.h"
 
 /* one door of the hub: the state machine animation it belongs to, the button that opens it and the object it starts (-1: none) */
 struct HUBENTRY { int sma; int button; int oid; };
@@ -124,9 +122,6 @@ struct NOTIFY_OBJECT : SO {
     virtual void Notify(int message);
 };
 
-/* the word SetHubState tests on the current job (JOB leaves it as a gap: one reader) */
-struct JOBHUB { u8 unknown_0x0[0x74]; s32 field_0x74; };
-
 extern "C" SW B_003DD490;
 
 extern "C" int g_2dfbc0;
@@ -143,7 +138,7 @@ extern "C" int OidFromSmIsms(SM *, int);
 
 extern "C" void StepHubState_1D7480(HUB *, int);
 
-extern "C" void bevy_jobs_162e38(JOBHUB *);
+extern "C" void bevy_jobs_162e38(JOB *);
 
 extern "C" void bevy_player_p18_gadget_refill(void *, int);
 
@@ -172,7 +167,7 @@ void SetHubState(HUB *hub, int state)
     hub->state = state;
     if (state != 1)
         return;
-    JOBHUB *job = (JOBHUB *)B_003DD490.pjobCurrent;
+    JOB *job = B_003DD490.pjobCurrent;
     if (job && job->field_0x74 == 0)
         bevy_jobs_162e38(job);
     int count = CploFindSwObjectsByClass(&B_003DD490, 5, 0x34, 0, 3, players);
@@ -248,8 +243,8 @@ extern "C" void StepHubState(HUB *hub, int step)
     for (;;) {
         index += step;
         if (index < 0)
-            index = hub->sm->csms - 1;
-        else if (index >= hub->sm->csms)
+            index = hub->sm->cisms - 1;
+        else if (index >= hub->sm->cisms)
             index = 0;
         int oid = OidFromSmIsms(hub->sm, index);
         for (int slot = 0; slot < hub->coid; slot++) {

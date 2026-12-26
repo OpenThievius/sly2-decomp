@@ -13,6 +13,7 @@
 #include "bomb.h"
 #include "phys.h"
 #include "clock.h"
+#include "smp.h"
 #include "ps2inline.h"
 #include "lsg.h"
 
@@ -34,6 +35,9 @@ struct ROV : MISSILE {
 struct TARMISS : MISSILE {
     u8 unknown_0x270[0x4];
     /* 0x274 */ f32 field_0x274; /* InitTarmiss sets it to 1500 */
+    /* 0x278 */ f32 tArrive;     /* PresetTarmissAccel: when it arrives */
+    u8 unknown_0x27C[0x4];
+    /* 0x280 */ QW velArrive;    /* PresetTarmissAccel: the velocity it should arrive with */
 };
 
 void InitBomb();                                     /* extern */
@@ -136,12 +140,6 @@ void InitRov__FP3ROV(ROV *rov)
     rov->field_0x274 = 5000.0f;
     rov->fActbank = 0;
 }
-
-struct SMP {
-    f32 svFast;
-    f32 svSlow;
-    f32 dtFast;
-};
 
 /* the ground-hugging missile: PresetGroundmissAccel steers its speed toward svTrack */
 struct GROUNDMISS : MISSILE {
@@ -247,14 +245,6 @@ extern "C" VECTOR PosPredictMissileTarget(BOMB *pbomb, float dt)
     return result;
 }
 
-/* the target missile: when it arrives and the velocity it should arrive with (InitTarmiss: a MISSILE, BOMB to 0x260) */
-struct TARMISS_1B2468 : BOMB {
-    u8 unknown_0x260[0x18];
-    /* 0x278 */ f32 tArrive;
-    u8 unknown_0x27C[0x4];
-    /* 0x280 */ QW velArrive;
-};
-
 extern "C" int FFloatsNear__Ffff(float, float, float);
 
 extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
@@ -273,7 +263,7 @@ static inline int Near3(QW p, QW q)
     return result;
 }
 
-void PresetTarmissAccel(TARMISS_1B2468 *ptarmiss)
+void PresetTarmissAccel(TARMISS *ptarmiss)
 {
     if (ptarmiss->field_0x1E8 != 0)
         return;

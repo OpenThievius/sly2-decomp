@@ -3,12 +3,12 @@
 #include "amb.h"
 #include "sly2.h"
 #include "smp.h"
+#include "matrix3q.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-struct Rows { QW row[3]; };
-struct M4x { Rows rot; QW pos; }; /* MATRIX4 viewed as three rotation rows and a position */
+struct M4x { MATRIX3Q rot; QW pos; }; /* MATRIX4 viewed as three rotation rows and a position */
 static inline float Ratio(float value, float low, float high) {
     if (low == high) return 0.0f;
     return (value - low) / (high - low);
@@ -20,11 +20,11 @@ static inline float Clamp(float value, float low, float high) {
 }
 extern "C" {
 void ContinueAmb(AMB *);
-QW DecomposeRotateMatrixEuler(Rows *);
+QW DecomposeRotateMatrixEuler(MATRIX3Q *);
 void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(M4x *, float *, float *);
 float GLimitLm__FP2LMf(void *, float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
-void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(Rows *, QW);
+void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3Q *, QW);
 void PauseAmb(AMB *);
 QW ApproachPointWithRamp(QW, QW, SMP *, float *, float);
 float RadSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
@@ -33,7 +33,7 @@ void SetAmbVolume(AMB *, float);
 void SetCmFov(void *, float);
 void SetCmLookAt(void *, float, float, QW, QW);
 void SetCmPosMat(void *, M4x *);
-void SmoothMatrix(float, Rows *, Rows *, SMP *, Rows *, QW *);
+void SmoothMatrix(float, MATRIX3Q *, MATRIX3Q *, SMP *, MATRIX3Q *, QW *);
 void UpdateCplcy();
 s32 __as__6VECTORG9VU_VECTOR(void *, QW);
 QW bevy_classes_k30_cam_150780(K30CAM *);
@@ -55,10 +55,10 @@ extern float g_2dded0[];
 // The w zeros are written last to first (retail emits 0xEC, 0xDC, 0xCC). Still differs: rows 0 and 1 of the copy
 // get $v0/$v1 swapped (score 4, local register allocation).
 void bevy_classes_k30_cam_update(K30CAM *self) {
-    Rows prev;
-    Rows next;
-    Rows out;
-    Rows tmp;
+    MATRIX3Q prev;
+    MATRIX3Q next;
+    MATRIX3Q out;
+    MATRIX3Q tmp;
     M4x placed;
     UpdateCplcy();
     if (g_2dded0[1] != 0.0f) {

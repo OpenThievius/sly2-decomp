@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
-struct HDR_1D7D30 { int count; unsigned char *pb; };
-struct LAYOUT_1D7D30 { u8 unknown_0x0[0x5400]; int last; int sum; };
+#include "savevars.h"
+#include "memcard.h"
 static inline int SumBytes(unsigned char *pb, int cb)
 {
     int sum = 0;
@@ -9,11 +9,11 @@ static inline int SumBytes(unsigned char *pb, int cb)
         sum += *pb++;
     return sum;
 }
-extern "C" int FSaveDataMatchesLayout(HDR_1D7D30 *phdr, LAYOUT_1D7D30 *playout)
+extern "C" int FSaveDataMatchesLayout(SAVEVARS *psavevars, SAVEDATA *psavedata)
 {
-    int sum = SumBytes(phdr->pb, phdr->count * 10);
+    int sum = SumBytes((unsigned char *)psavevars->arec, psavevars->crec * sizeof(SAVEVARREC));
     int f = 0;
-    if (*(unsigned short *)(phdr->pb + phdr->count * 10 - 6) == playout->last)
-        f = sum == playout->sum;
+    if (psavevars->arec[psavevars->crec - 1].ib == psavedata->nLayout)
+        f = sum == psavedata->nChecksum;
     return f;
 }

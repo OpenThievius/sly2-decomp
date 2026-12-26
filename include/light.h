@@ -7,13 +7,7 @@
 #ifdef __cplusplus
 #include "lo.h"
 #include "xf.h"
-#include "bytes8.h"
-
-/* twelve bytes copied as one block (the xyz of a position): RebuildLight */
-struct BYTES12 {
-    BYTES8 first;
-    s32 second;
-};
+#include "bytes12.h"
 
 /* the packet func_001A4AD8 builds from an object's lights: where it starts and how many quadwords it has. Readers: func_00169198, which
    clears 0x30 bytes of it first */

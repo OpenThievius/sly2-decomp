@@ -4,20 +4,8 @@
 #include "splicesizes.h"
 #include "sw.h"
 #include "clock.h"
-
-struct Rgba { u8 r, g, b, a; };
-
-/* the screen fade: an LO (InitFade enters it in the world's grf table, StartFade and UpdateFade call LO slots 8 and 9) */
-struct FADE : LO {
-    /* 0x50 */ Rgba c0;       /* DrawFade: colour at the start */
-    /* 0x54 */ Rgba c1;       /* the colour it fades to, holds, then leaves from */
-    /* 0x58 */ Rgba c2;       /* the colour it ends on */
-    /* 0x5C */ f32 d1;        /* DrawFade: duration of the first leg; UpdateFade sums d1 + d2 + d3 */
-    /* 0x60 */ f32 d2;        /* the hold */
-    /* 0x64 */ f32 d3;        /* the last leg */
-    /* 0x68 */ f32 start;     /* StartFade stores g_2dded0; DrawFade and UpdateFade measure from it */
-    /* 0x6C */ s32 kind;      /* DrawFade: 0 or 1 picks the display-list word */
-};
+#include "fade.h"
+#include "dmas.h"
 
 #ifdef __mips__
 extern "C" void InitLo();
@@ -60,8 +48,6 @@ extern "C" void UpdateFade(FADE *self) {
     }
 }
 
-struct Dmas { u8 unknown_0x0[0xC]; s32 mark; };
-
 struct Dli { s32 word0; f32 value; s32 mark; };
 
 extern "C" void AddDmaCnt__4DMAS(void *);
@@ -70,13 +56,13 @@ extern "C" void AddDmaRet__4DMAS(void *);
 
 extern "C" void AddVifDirect__4VIFSiP2QWi(void *, s32, void *, s32);
 
-extern "C" void BuildClearGifs__FP2QWG4RGBAi(void *, Rgba *, s32);
+extern "C" void BuildClearGifs__FP2QWG4RGBAi(void *, FADERGBA *, s32);
 
 extern "C" void EndDmaCnt__4DMAS(void *);
 
 extern "C" Dli *AddDrawEntry();
 
-extern "C" Dmas g_2dea28;
+extern "C" DMAS g_2dea28;
 
 static inline u8 Lerp(s32 from, s32 to, f32 t) {
     if (from == to) return to;
@@ -85,7 +71,7 @@ static inline u8 Lerp(s32 from, s32 to, f32 t) {
 }
 
 extern "C" void DrawFade(FADE *self) {
-    Rgba copy, from, to, pass, x, y, out;
+    FADERGBA copy, from, to, pass, x, y, out;
     f32 elapsed = g_2dded0.t - self->start;
     f32 denom;
     if (elapsed < self->d1) {
@@ -113,7 +99,7 @@ extern "C" void DrawFade(FADE *self) {
     pass = copy;
     char buffer[0x250];
     BuildClearGifs__FP2QWG4RGBAi(buffer, &pass, 3);
-    s32 mark = g_2dea28.mark;
+    s32 mark = (s32)(sptr)g_2dea28.pbCur;
     AddDmaCnt__4DMAS(&g_2dea28);
     AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, buffer, 0);
     EndDmaCnt__4DMAS(&g_2dea28);

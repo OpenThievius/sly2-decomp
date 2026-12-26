@@ -7,11 +7,8 @@
 #include "alo.h"
 #include "cm.h"
 #include "matrix3q.h"
+#include "ripkinds.h"
 
-/* a GLINT follows an object: its RIP is followed by the object at 0xF0 (MoveFacingEffect) */
-struct GLINT : RIP {
-    LO *host;
-};
 
 extern "C" {
 extern LM g_2bbb60;

@@ -1,8 +1,8 @@
 #include "types.h"
-struct Blot { u8 unknown_0x0[0xB0]; int unk0xB0; };
-extern "C" void InitLo(Blot *);
-void JobBlot_Init(Blot *blot)
+#include "blot.h"
+extern "C" void InitLo(JOBBLOT *);
+void JobBlot_Init(JOBBLOT *blot)
 {
     InitLo(blot);
-    blot->unk0xB0 = 1;
+    blot->fSlowsClock = 1;
 }

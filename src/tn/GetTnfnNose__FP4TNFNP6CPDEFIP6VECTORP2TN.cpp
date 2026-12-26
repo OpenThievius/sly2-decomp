@@ -3,17 +3,8 @@
 #include "vu0inline.h"
 #include "cm.h"
 #include "tn.h"
-#include "lm.h"
+#include "tnfn.h"
 
-/* the camera step's words this function reads */
-struct TNFN {
-    u8 unknown_0x0[0x40];
-    /* 0x40 */ char cameraLimits[0x20];
-    /* 0x60 */ float adjustFraction; /* how far the nose moves from the focus to its adjusted position */
-    u8 unknown_0x64[0xC];
-    /* 0x70 */ float offsetScale[3]; /* how much of its offset in the tunnel's frame the nose keeps, per axis */
-};
-struct CLQ { float g0, g1, g2, g3; };
 enum FTND { FTND_X, FTND_FORWARD };
 extern "C" void ComputeCameraZoneRailCoordinates(TN *, QW, void *, void *);
 void CalculateTnPos(TN *, VECTOR *, float, float, CLQ *, LM *, FTND, VECTOR *);
@@ -22,7 +13,7 @@ void CalculateTnPos(TN *, VECTOR *, float, float, CLQ *, LM *, FTND, VECTOR *);
 void GetTnfnNose(TNFN *step, CPDEFI *definition, VECTOR *nose, TN *tunnel)
 {
     struct Frame { QW offset; CLQ curves[3]; QW direction; } frame;
-    float adjusted = step->adjustFraction;
+    float adjusted = step->uAdjust;
     float unadjusted = 1.0f - adjusted;
     QW adjustedScale = VectorFromFloat(adjusted);
     QW unadjustedScale = VectorFromFloat(unadjusted);
@@ -37,7 +28,7 @@ void GetTnfnNose(TNFN *step, CPDEFI *definition, VECTOR *nose, TN *tunnel)
         int cylindrical = tunnel->field_0x120; // the offset is taken as cylindrical while it is set
         tunnel->field_0x120 = 0;
         ComputeCameraZoneRailCoordinates(tunnel, *(QW *)nose, &frame.offset, &frame.direction);
-        CalculateTnPos(tunnel, (VECTOR *)&frame.offset, tunnel->sClosest, 0.0f, frame.curves, (LM *)step->cameraLimits, FTND_FORWARD, nose);
+        CalculateTnPos(tunnel, (VECTOR *)&frame.offset, tunnel->sClosest, 0.0f, frame.curves, step->alm, FTND_FORWARD, nose);
         tunnel->field_0x120 = cylindrical;
     }
 }

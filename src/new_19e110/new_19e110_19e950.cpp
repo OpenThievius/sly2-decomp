@@ -11,6 +11,7 @@
 #include "sly.h"
 #include "asega.h"
 #include "jtpipe.h"
+#include "lm.h"
 
 /* the matched GetPathPosFromS (0x1E6F10): the curve, the position and the unit tangent out (either may be 0), then s */
 extern "C" void GetPathPosFromS(void *, QW *, QW *, float);
@@ -84,8 +85,6 @@ struct VEC_19EAB0 {
     void Clear() { x = y = z = 0; }
 } __attribute__((aligned(16)));
 
-struct LM_19EAB0 { float gMin; float gMax; };
-
 extern "C" void SubscribeLoObject(PIPE *, JT *);
 
 extern "C" void UnsubscribeLoObject(PIPE *, JT *);
@@ -94,9 +93,9 @@ extern "C" void func_00204F78(JT *, PIPE *, int);
 
 extern "C" float func_001E6728(PIPE *, float);
 
-extern "C" void bevy_player_p14_19e110(JTPIPE *, LM_19EAB0 *);
+extern "C" void bevy_player_p14_19e110(JTPIPE *, LM *);
 
-extern "C" float GLimitLm__FP2LMf(LM_19EAB0 *, float);
+extern "C" float GLimitLm__FP2LMf(LM *, float);
 
 extern "C" void func_00140C88(JT *, int);
 
@@ -123,7 +122,7 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
     struct {
         QW posAhead;
         QW posBehind;
-        LM_19EAB0 lm;
+        LM lm;
         QW pos;
         QW posLocal;
     } l;

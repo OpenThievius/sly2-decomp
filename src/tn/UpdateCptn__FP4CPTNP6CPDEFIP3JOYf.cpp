@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "clock.h"
+#include "crv.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-#include "lm.h"
+#include "tnfn.h"
 #include "smp.h"
 #include "vectorquad.h"
 
@@ -37,10 +39,7 @@ enum FollowKind {
 #define MANUAL_ACTIVITY_INTERVAL 5.0f
 
 union VU_SMP { QW q; VECTOR v; SMP smp; };
-struct CLQ { float g0, g1, g2, pad; };
 struct SMPA { float g0, g1, g2, g3; };
-struct CRV { char pad0[0xE0]; int fClosed; char pad1[4]; int ccv; };
-struct LO;
 struct TN {
     char pad0[0x10C];
     CRV *pcrv;
@@ -68,22 +67,6 @@ struct TN {
     char pad7[0x1A0 - 0x194];
     CLQ clqLook;
     LM lmLook;
-};
-struct TNFN {
-    char pad0[4];
-    float dsOffset;
-    char pad1[0x10 - 8];
-    CLQ aclq[3];
-    LM alm[3];
-    float tiltLook;
-    float panLook;
-    char pad2[0x64 - 0x60];
-    float gSmooth;
-    float gFollow;
-    char pad3[0x80 - 0x6C];
-    float gSpring;
-    float gDamp;
-    LM lmTilt;
 };
 struct CPDEFI {
     int grf;
@@ -167,7 +150,6 @@ struct CM {
     float panCut;
     float tiltCut;
 };
-struct CLOCK { float t; float dt; char pad0[8]; float dtReal; float tReal; };
 struct BEVYCAM { char pad0[4]; float tActivity; };
 
 extern "C" {
@@ -200,7 +182,6 @@ void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *, float *, float *);
 void SetCmLookAt(CM *, QW, QW, float, float);
 void GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(TNFN *, CPDEFI *, VECTOR *, TN *);
 
-extern CLOCK g_2dded0;
 extern CM B_002DDF40;
 extern QW B_002DE220;
 extern BEVYCAM B_002DEB30;
@@ -293,7 +274,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
     float panCm;
     float tiltCm;
 
-    float dtReal = g_2dded0.dtReal;
+    float dtReal = g_2dded0.field_0x10;
     LO *palo = pcptn->palo;
     TN *ptn = pcptn->ptn;
     JT *pjt = FIsBasicDerivedFrom(palo, CLASS_ID_JT) ? (JT *)palo : 0;
@@ -415,8 +396,8 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             pan = RadNormalize__Ff(pan + pcptn->dpan * dtReal);
             tilt = RadNormalize__Ff(tilt + pcptn->dtilt * dtReal);
             tilt = GLimitLm__FP2LMf(&D_002C41B0, tilt);
-            if (MANUAL_ACTIVITY_INTERVAL < g_2dded0.tReal - B_002DEB30.tActivity) {
-                B_002DEB30.tActivity = g_2dded0.tReal;
+            if (MANUAL_ACTIVITY_INTERVAL < g_2dded0.field_0x14 - B_002DEB30.tActivity) {
+                B_002DEB30.tActivity = g_2dded0.field_0x14;
                 bevy_camera_follow_activity(&B_002DEB30, 6, 0);
             }
         }
@@ -566,7 +547,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             tilt = RadNormalize__Ff(tilt + (1.0f - w) * dtiltA + w * dtiltF);
             if (!pcptn->fReset) {
                 CRV *pcrv = pcptn->ptn->pcrv;
-                if (!pcrv || pcrv->fClosed || pcrv->ccv < 3) {
+                if (!pcrv || pcrv->crvk || pcrv->ccv < 3) {
                     if (grftnd & VIEW_FORWARD) {
                         if ((RadNormalize__Ff(pcptn->pan - pcptn->panFwd) * RadNormalize__Ff(pan - panFwd) <= 0.0f ||
                              __builtin_fabsf(RadNormalize__Ff(pan - panFwd)) < SMALLEST_ANGLE) &&

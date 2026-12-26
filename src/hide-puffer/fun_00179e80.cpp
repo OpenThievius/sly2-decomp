@@ -3,19 +3,19 @@
 #include "clock.h"
 #include "goal.h"
 #include "stepguard.h"
-struct GOAL_179E80 : GOAL { float timer; };
+#include "goals.h"
 extern "C" {
 float GRandInRange(float, float);
 extern const float RO_002A5594;
-void func_00179E80(GOAL_179E80 *self) {
-    if (self->timer < RO_002A5594) {
+void func_00179E80(GOALIDLE *self) {
+    if (self->tScriptLimit < RO_002A5594) {
     } else {
         float limit = ((STEPGUARD *)self->pstep)->field_0x2CC.gMin;
         if (limit == RO_002A5594) {
-            self->timer = RO_002A5594;
+            self->tScriptLimit = RO_002A5594;
         } else {
             float base = g_2dded0.t;
-            self->timer = base + GRandInRange(limit, ((STEPGUARD *)self->pstep)->field_0x2CC.gMax);
+            self->tScriptLimit = base + GRandInRange(limit, ((STEPGUARD *)self->pstep)->field_0x2CC.gMax);
         }
     }
 }

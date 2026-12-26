@@ -16,6 +16,7 @@
 #include "ps2inline.h"
 #include "alloc.h"
 #include "bis.h"
+#include "vectorquad.h"
 
 /* ACTVAL (kind 8, act.h): CloneAct copies the header, then the goal time comes from the XF's tArrive, and ActivateAct's follower
    hands the goal time back to it */
@@ -143,8 +144,6 @@ struct SEGCHAIN;
 
 static inline float GMax(float a, float b) { return a >? b; }
 
-union VU_VECTOR { QW q; VECTOR v; };
-
 /* a vector scaled to length 1, or the fallback when it is too short */
 static inline QW NormalizeOrFallback(QW vector, QW fallback)
 {
@@ -170,7 +169,7 @@ extern "C" SW B_003DD490;
 
 extern "C" void UpdateXfSegNode(SO *pso, SEGNODE *pnode)
 {
-    VU_VECTOR velRoot;
+    VECTORQUAD velRoot;
     XF *pxf = pnode->pxf;
     SEGCHAIN *pchain = pnode->pchain;
     XF *pxfParent = pxf->pxfParent;
@@ -223,7 +222,7 @@ extern "C" void UpdateXfSegNode(SO *pso, SEGNODE *pnode)
             QW velPrev = velRoot.q;
             QW dirPrev = dirRoot;
             for (inode = pnode - pchain->anode; inode < pchain->cnode; inode++) {
-                VU_VECTOR normal;
+                VECTORQUAD normal;
                 MATRIX3Q mat;
                 pnodeCur = &pchain->anode[inode];
                 QW pos = pnodeCur->pos;

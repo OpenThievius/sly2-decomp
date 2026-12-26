@@ -1,51 +1,52 @@
 #include "types.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "sly2.h"
+#include "chn.h"
+#include "guard.h"
+
 extern "C" {
-struct VT_20BD88 { char pad[0x18]; short delta; short unused; void (*fn)(char *, char *, int, float, float); };
-struct OBJ_20BD88 { VT_20BD88 *vt; };
-char *PchnFindAseg(int, int, int, int);
-float *PeaFindAsegLabel(int, int);
-int PloFindSwObject_thunk(void *, int, int, int);
+CHN *PchnFindAseg(void *paseg, int owner, int, int);
+float *PeaFindAsegLabel(void *paseg, int label);
+void *PloFindSwObject_thunk(void *, int, int, int);
 extern char B_003DD490;
-void LoadJumpAnim(char *jumpAnim, int owner) {
-    char positions[0x30] __attribute__((aligned(16)));
-    if ((*(int *)(jumpAnim + 0x30) == 0) && ((*(int *)(jumpAnim + 4) != 0) || (*(int *)(jumpAnim + 4) = PloFindSwObject_thunk(&B_003DD490, 4, *(int *)jumpAnim, owner), (*(int *)(jumpAnim + 4) != 0)))) {
-        float *label_a = PeaFindAsegLabel(*(int *)(jumpAnim + 4), 0x22);
+
+/* finds the jump's animation and works out, from its labels and its curve, when it leaves the ground and lands, how far it goes and the gravity */
+void LoadJumpAnim(JUMPANIM *pjumpanim, int owner) {
+    VECTOR positions[3];
+    if ((pjumpanim->fLoaded == 0) && ((pjumpanim->pobject != 0) || (pjumpanim->pobject = PloFindSwObject_thunk(&B_003DD490, 4, pjumpanim->field_0x0, owner), (pjumpanim->pobject != 0)))) {
+        float *label_a = PeaFindAsegLabel(pjumpanim->pobject, 0x22);
         if (label_a != 0) {
-            float *label_b = PeaFindAsegLabel(*(int *)(jumpAnim + 4), 0x23);
+            float *label_b = PeaFindAsegLabel(pjumpanim->pobject, 0x23);
             if (label_b != 0) {
-                float *label_c = PeaFindAsegLabel(*(int *)(jumpAnim + 4), 0x24);
+                float *label_c = PeaFindAsegLabel(pjumpanim->pobject, 0x24);
                 if (label_c != 0) {
                     float value_a = *label_a;
-                    *(float *)(jumpAnim + 8) = value_a;
+                    pjumpanim->tSeek1 = value_a;
                     float value_b = *label_b;
-                    *(float *)(jumpAnim + 0xC) = value_b;
+                    pjumpanim->tSeek2 = value_b;
                     float value_c = *label_c;
-                    *(float *)(jumpAnim + 0x10) = value_c;
-                    *(float *)(jumpAnim + 0x18) = value_c - value_b;
-                    *(float *)(jumpAnim + 0x14) = value_c - value_a;
-                    char *aseg = PchnFindAseg(*(int *)(jumpAnim + 4), owner, 1, 1);
-                    if (aseg != 0) {
-                        OBJ_20BD88 *obj = *(OBJ_20BD88 **)(aseg + 4);
-                        obj->vt->fn((char *)obj + obj->vt->delta, positions, 0, *(float *)(jumpAnim + 8), 1.0f);
-                        OBJ_20BD88 *obj2 = *(OBJ_20BD88 **)(aseg + 4);
-                        obj2->vt->fn((char *)obj2 + obj2->vt->delta, positions + 0x10, 0, *(float *)(jumpAnim + 0x10), 1.0f);
-                        float start = *(float *)(jumpAnim + 8);
-                        float finish = *(float *)(jumpAnim + 0x10);
-                        QW lengthLane = SqrtX(SquaredLengthXy(VectorSub(*(QW *)positions, *(QW *)(positions + 0x10))));
+                    pjumpanim->tSeek3 = value_c;
+                    pjumpanim->dtMin = value_c - value_b;
+                    pjumpanim->dtFlight = value_c - value_a;
+                    CHN *pchn = PchnFindAseg(pjumpanim->pobject, owner, 1, 1);
+                    if (pchn != 0) {
+                        pchn->curve->Eval(pjumpanim->tSeek1, 1.0f, (QW *)&positions[0], 0);
+                        pchn->curve->Eval(pjumpanim->tSeek3, 1.0f, (QW *)&positions[1], 0);
+                        float start = pjumpanim->tSeek1;
+                        float finish = pjumpanim->tSeek3;
+                        QW lengthLane = SqrtX(SquaredLengthXy(VectorSub(*(QW *)&positions[0], *(QW *)&positions[1])));
                         float half = (finish - start) * 0.5f;
-                        StoreLaneXWord(jumpAnim + 0x1C, lengthLane);
-                        OBJ_20BD88 *obj3 = *(OBJ_20BD88 **)(aseg + 4);
-                        obj3->vt->fn((char *)obj3 + obj3->vt->delta, positions + 0x20, 0, start + half, 1.0f);
-                        char *tail = jumpAnim + 0x20;
-                        *(int *)(jumpAnim + 0x20) = 0;
-                        *(int *)(tail + 4) = 0;
-                        float zEnd = *(float *)(positions + 0x28);
-                        float zStart = *(float *)(positions + 8);
-                        *(float *)(tail + 8) = (zStart - zEnd) / (half * half * 0.5f);
+                        StoreLaneXWord(&pjumpanim->distance, lengthLane);
+                        pchn->curve->Eval(start + half, 1.0f, (QW *)&positions[2], 0);
+                        VECTOR *pgravity = (VECTOR *)&pjumpanim->vGravity;
+                        pgravity->x = 0.0f;
+                        pgravity->y = 0.0f;
+                        float zEnd = positions[2].z;
+                        float zStart = positions[0].z;
+                        pgravity->z = (zStart - zEnd) / (half * half * 0.5f);
                     }
-                    *(int *)(jumpAnim + 0x30) = 1;
+                    pjumpanim->fLoaded = 1;
                 }
             }
         }

@@ -12,16 +12,11 @@
 #include "jt.h"
 #include "oxa.h"
 #include "xp.h"
+#include "seqnode.h"
 
 void func_00144638(s32 *destination, s32 value) {
     *destination = value;
 }
-
-/* JT::pseqnode's object: the same SEQNODE as in JT_TranslateToPos_file.cpp, whose drive record is at 0x40 (SetSeqnodeDrive in AddJsgContext_file.cpp names it precDrive) */
-struct SEQNODE {
-    u8 unknown_0x0[0x40];
-    /* 0x40 */ int *precDrive; /* readers: func_00144640 tests the first word of the record; func_00143DE8; SetSeqnodeDrive */
-};
 
 struct Act_144640 { JT *jt; u8 unknown_0x4[0x10 - 4]; QW pos; float distance; float tNext; int flag; };
 

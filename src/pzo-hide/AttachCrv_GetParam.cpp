@@ -1,13 +1,13 @@
 #include "sly2.h"
-struct Crv { u8 unknown_0x0[0xE4]; int closed; };
-struct Jt { u8 unknown_0x0[0x218]; QW *pole; };
-extern "C" void FindCrvClosestPointAll(Crv *, QW, void *, QW *, void *, void *, float *);
-extern "C" float SMaxCrv(Crv *);
+#include "crv.h"
+#include "jt.h"
+extern "C" void FindCrvClosestPointAll(CRV *, QW, void *, QW *, void *, void *, float *);
+extern "C" float SMaxCrv(CRV *);
 
-extern "C" void AttachCrv_GetParam(Crv *crv, Jt *jt, float *arc)
+extern "C" void AttachCrv_GetParam(CRV *crv, JT *jt, float *arc)
 {
     QW closest;
-    FindCrvClosestPointAll(crv, *jt->pole, 0, &closest, 0, 0, arc);
+    FindCrvClosestPointAll(crv, *jt->ppos, 0, &closest, 0, 0, arc);
     if (crv->closed == 0) {
         float maxArc = SMaxCrv(crv);
         float lo = 30.0f;

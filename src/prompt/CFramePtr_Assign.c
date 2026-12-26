@@ -1,20 +1,20 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
+#include "splicenodes.h"
 
-typedef struct CFRAME { s32 refCount; } CFRAME;
-void CFrame_DeletingDestructor(CFRAME *, s32);
+void CFrame_DeletingDestructor(struct CFrame *, s32);
 
-void CFramePtr_Assign(CFRAME **pptr, CFRAME *frame) {
-    CFRAME *old;
+void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame) {
+    struct CFrame *old;
     s32 count;
 
     if (frame != 0) {
-        frame->refCount += 1;
+        frame->node.cref += 1;
     }
     old = *pptr;
     if (old != 0) {
-        count = old->refCount - 1;
-        old->refCount = count;
+        count = old->node.cref - 1;
+        old->node.cref = count;
         if (count == 0) {
             CFrame_DeletingDestructor(old, 3);
         }

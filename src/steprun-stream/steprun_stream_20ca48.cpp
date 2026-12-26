@@ -8,91 +8,53 @@
 #include "vu0inline.h"
 #include "alo.h"
 #include "asega.h"
+#include "diranim.h"
 
 extern "C" void ApplyAsegToHandle(ASEG *, ALO *, int, ASEGA **, float, float);
+extern "C" s32 func_0020CA98(DIRANIM *);
 
-struct FlagObject;
-extern "C" s32 func_0020CA98(struct FlagObject *);
-
-extern "C" void func_0020CA48(s32 flagObject) {
-    if (func_0020CA98((struct FlagObject *)flagObject) == 0) {
-        ApplyAsegToHandle(0, 0, 0, (ASEGA **)(0x24 + flagObject), 0.0f, 1.0f);
+extern "C" void func_0020CA48(DIRANIM *pdiranim) {
+    if (func_0020CA98(pdiranim) == 0) {
+        ApplyAsegToHandle(0, 0, 0, &pdiranim->pasega, 0.0f, 1.0f);
     }
 }
 
 extern "C" {
-struct ASEGA;
-struct ALO;
-struct DIRANIMS;
-struct FlagObject {
-    u8 unknown_0x0[0x24];
-    /* 0x24 */ ASEGA *pasega;       /* reader: StartDirAnim stores the handle there */
-};
 
-s32 func_0020CA98(struct FlagObject *object) {
-    return object->pasega == 0;
+s32 func_0020CA98(DIRANIM *pdiranim) {
+    return pdiranim->pasega == 0;
 }
 }
-
-/* a playing direction animation (DIRANIM of src/steprun-stream/StartDirAnim.cpp): the members below are those StartDirAnim stores */
-struct DirAnim {
-    /* 0x0 */ s32 field_0x0;
-    /* 0x4 */ s32 field_0x4;
-    u8 unknown_0x8[0x4];
-    /* 0xC */ void *pvtable;
-    u8 unknown_0x10[0x10];
-    /* 0x20 */ ALO *palo;
-    /* 0x24 */ ASEGA *pasega;
-    /* 0x28 */ DIRANIMS *pdiranims;
-    /* 0x2C */ void *ppasegCurrent;
-    /* 0x30 */ u32 grfapl;
-    /* 0x34 */ s32 field_0x34;
-    /* 0x38 */ s32 field_0x38;
-};
 
 struct LoMessage {
     u8 unknown_0x0[0x8];
     s32 field_0x8;
 };
 
-extern "C" void HandleLoMessage(DirAnim *, s32, LoMessage *);
+extern "C" void HandleLoMessage(DIRANIM *, s32, LoMessage *);
 
-extern "C" void HandleDirAnimMessage(DirAnim *object, s32 message, LoMessage *arguments) {
+extern "C" void HandleDirAnimMessage(DIRANIM *object, s32 message, LoMessage *arguments) {
     s32 code;
 
     if (message == 9) {
         code = arguments->field_0x8;
         switch (code) {
         case 0x180:
-            object->field_0x38 = 0;
+            object->fSecondary = 0;
             break;
         case 0x17D:
-            object->field_0x34 = 1;
+            object->fPrimary = 1;
             break;
         case 0x17E:
-            object->field_0x34 = 0;
+            object->fPrimary = 0;
             break;
         case 0x17F:
-            object->field_0x38 = 1;
+            object->fSecondary = 1;
             break;
         }
     }
     HandleLoMessage(object, message, arguments);
 }
-
-struct DIRCHOICE { ASEG *paseg; u8 unknown_0x4[0xC]; QW direction; float word; u8 unknown_0x24[0xC]; };
-
-struct DIRANIM {
-    u8 unknown_0x0[0x10];
-    QW direction;
-    ALO *proot;
-    ASEGA *phandle;
-    DIRCHOICE *achoice;
-    DIRCHOICE *pchoice;
-    u32 grfapl;
-    int fPrimary;
-    int fSecondary;
-};
 
 extern "C" float *PeaFindAsegLabel(ASEG *, int);
 
@@ -113,12 +75,12 @@ extern "C" void SetDirAnimDirection(DIRANIM *pdiranim, QW direction)
     float best = -3.4028235e38f;
     DIRCHOICE *pbest = 0;
     if (pdiranim->fPrimary != 0 || pdiranim->fSecondary != 0) {
-        DIRCHOICE *pchoice = pdiranim->achoice;
+        DIRCHOICE *pchoice = pdiranim->pdiranims->achoice;
         for (u32 index = 0; index < 4; index++, pchoice++) {
             if (pchoice->paseg != 0) {
                 QW unit = ScaleByReciprocalX(pchoice->direction, SqrtX(SquaredLength(pchoice->direction)));
                 float score = FloatFromWord(VectorWordX(DotProduct(normal, unit)));
-                if (pchoice->paseg == pdiranim->phandle->paseg)
+                if (pchoice->paseg == pdiranim->pasega->paseg)
                     score *= D_002C3DE4;
                 if (best < score) {
                     best = score;
@@ -141,12 +103,12 @@ extern "C" void SetDirAnimDirection(DIRANIM *pdiranim, QW direction)
             plabel = PeaFindAsegLabel(paseg, oid);
             if (plabel != 0)
                 label = *plabel;
-            ApplyAsegToHandle(pbest->paseg, pdiranim->proot, pdiranim->grfapl, &pdiranim->phandle, label, 1.0f);
-            SubscribeLoObject(pdiranim->phandle, pdiranim);
+            ApplyAsegToHandle(pbest->paseg, pdiranim->palo, pdiranim->grfapl, &pdiranim->pasega, label, 1.0f);
+            SubscribeLoObject(pdiranim->pasega, pdiranim);
             pdiranim->pchoice = pbest;
         }
     }
-    VectorHolder scale = VectorHolderFromMemory(pdiranim->pchoice->word);
+    VectorHolder scale = VectorHolderFromMemory(pdiranim->pchoice->speed);
     pdiranim->direction = VectorScaleX(normal, scale.m_q);
 }
 

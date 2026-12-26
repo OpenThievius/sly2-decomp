@@ -4,19 +4,18 @@
 #include "stackframe.h"
 #include "gifs.h"
 #include "vifs.h"
+#include "dmatag.h"
+#include "zpr.h"
 
-struct QWL { s64 lo; s64 hi; };
 /* the stack allocator's scope (stackframe.h) */
 struct SFRAME { int unknown_0x0; QW *packet; u8 unknown_0x8[8]; };
-/* the GSB, the ZPR (zpr.h) as far as the upload reads it: its next free block, and the word it is compared with */
-struct GSB { u8 unknown_0x0[4]; int cursor; int limit; };
 extern "C" {
 void AllocateTempPacketBuffer(VIFS *, int);
 void AddDmaCnt__4DMAS(VIFS *);
 void WriteVifFlush(VIFS *);
 void Reset__4DMAS(GIFS *);
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
-int AllocZpr(GSB *, int);
+int AllocZpr(ZPR *, int);
 void BuildClutTex2__FP4CLUTi(CLUT *, int);
 void BuildClutGifs__FP4CLUTiP4GIFS(CLUT *, int, GIFS *);
 void BuildBmpTex0__FP3BMPi(BMP *, int);
@@ -54,13 +53,13 @@ enum {
 /* Sets the end-of-packet bit of the image tag the packet ends with. */
 static inline void EndPacketAtLastTag(GIFS *gifs)
 {
-    QWL *imageTag = (QWL *)gifs->pbCur - 1;
-    imageTag->lo |= GIF_TAG_EOP;
+    DMATAG *imageTag = (DMATAG *)gifs->pbCur - 1;
+    imageTag->low |= GIF_TAG_EOP;
 }
 
 /* Builds a permanent VIF packet that uploads a group's palettes and bitmaps and flushes the texture cache: its address, or 0 when
    the group is empty. */
-extern "C" int PqwVifsBitmapUpload__Fi(GSB *gsb, int group)
+extern "C" int PqwVifsBitmapUpload__Fi(ZPR *zpr, int group)
 {
     GIFS gifs;
     int result = 0;
@@ -70,7 +69,7 @@ extern "C" int PqwVifsBitmapUpload__Fi(GSB *gsb, int group)
     int packetQuadwords;
     QW *packet;
     int index = 0;
-    int cursorStart = gsb->cursor;
+    int cursorStart = zpr->cur;
     CStackFrame_Construct(&frame);
     AllocateTempPacketBuffer(&vifs, (B_003DCF9C * 3 + B_003DCF98) * 10 + 4);
     AddDmaCnt__4DMAS(&vifs);
@@ -80,7 +79,7 @@ extern "C" int PqwVifsBitmapUpload__Fi(GSB *gsb, int group)
         if (palette->group == group) {
             Reset__4DMAS(&gifs);
             AllocStatic__4DMASiP2QW(&gifs, UPLOAD_PACKET_QUADWORDS, packetMemory);
-            int block = AllocZpr(gsb, palette->iblock);
+            int block = AllocZpr(zpr, palette->iblock);
             BuildClutTex2__FP4CLUTi(palette, block);
             BuildClutGifs__FP4CLUTiP4GIFS(palette, block, &gifs);
             EndPacketAtLastTag(&gifs);
@@ -94,7 +93,7 @@ extern "C" int PqwVifsBitmapUpload__Fi(GSB *gsb, int group)
         if (group == bitmap->bmpk) {
             Reset__4DMAS(&gifs);
             AllocStatic__4DMASiP2QW(&gifs, UPLOAD_PACKET_QUADWORDS, packetMemory);
-            int block = AllocZpr(gsb, bitmap->iblock);
+            int block = AllocZpr(zpr, bitmap->iblock);
             BuildBmpTex0__FP3BMPi(bitmap, block);
             BuildBmpGifs__FP3BMPiP4GIFS(bitmap, block, &gifs);
             EndPacketAtLastTag(&gifs);
@@ -103,7 +102,7 @@ extern "C" int PqwVifsBitmapUpload__Fi(GSB *gsb, int group)
             WriteVifDirectRef(&vifs, bitmap->cqw, (QW *)bitmap->pvPixels, 0);
         }
     }
-    if (cursorStart < gsb->cursor) {
+    if (cursorStart < zpr->cur) {
         Reset__4DMAS(&gifs);
         AllocStatic__4DMASiP2QW(&gifs, UPLOAD_PACKET_QUADWORDS, packetMemory);
         AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);

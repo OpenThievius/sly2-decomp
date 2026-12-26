@@ -9,24 +9,12 @@
 #include "ps2inline.h"
 #include "sly.h"
 #include "stepguard.h"
+#include "vectorquad.h"
+#include "asega.h"
+#include "chn.h"
+#include "blendentry.h"
 
-struct VT {
-    char pad[0x18];
-    short delta;
-    short index;
-    void (*fn)(void *, float, float, float *, int);
-};
-
-struct CHN {
-    int unk0;
-    void **panim;
-};
-
-struct ASEG {
-    char pad[0x74];
-    float duration;
-};
-
+/* BLENDENTRY (blendentry.h) under the name BuildPlainBlend's symbol carries */
 struct ENT { int u0; ASEG *paseg; int u8; int uc; QW vel; };
 
 extern "C" CHN *PchnFindAseg(ASEG *, void *, int, int);
@@ -43,14 +31,10 @@ void BuildPlainBlend(void *palo, ENT *aent, int *ppasegbl)
         if (paseg != 0) {
             CHN *pchn = PchnFindAseg(paseg, palo, 1, 1);
             if (pchn != 0) {
-                void *panim = pchn->panim;
-                VT *vt = *(VT **)panim;
-                vt->fn((char *)panim + vt->delta, 0.0f, 1.0f, (float *)&l.start, 0);
-                void *panim2 = pchn->panim;
-                VT *vt2 = *(VT **)panim2;
-                vt2->fn((char *)panim2 + vt2->delta, pent->paseg->duration, 1.0f, (float *)&l.end, 0);
+                pchn->curve->Eval(0.0f, 1.0f, &l.start, 0);
+                pchn->curve->Eval(pent->paseg->tLength, 1.0f, &l.end, 0);
                 QW delta = VectorSub(l.start, l.end);
-                VectorHolder scale = VectorHolderFromMemory(pent->paseg->duration);
+                VectorHolder scale = VectorHolderFromMemory(pent->paseg->tLength);
                 pent->vel = ScaleByReciprocalX(delta, scale.m_q);
             }
         }
@@ -63,28 +47,16 @@ void BuildPlainBlend(void *palo, ENT *aent, int *ppasegbl)
 
 struct ASEG;
 
-struct BLENDENT {
-    /* 0x00 */ f32 weight;
-    /* 0x04 */ ASEG *paseg;
-    u8 unknown_0x8[8];
-    /* 0x10 */ QW vel;
-};
-
-struct JTSPEED {
-    u8 unknown_0x0[0x40];
-    f32 speed;
-};
-
 extern "C" void ReblendAsegbl(void *);
 
-extern "C" void SolvePlainBlendWeights(JT *pjt, BLENDENT *aent, void *pasegbl)
+extern "C" void SolvePlainBlendWeights(JT *pjt, BLENDENTRY *aent, void *pasegbl)
 {
     int order[5];
     int count;
     VECTOR sum;
     if (pasegbl == 0)
         return;
-    f32 speed = ((JTSPEED *)pjt->field_0x1030)->speed;
+    f32 speed = ((ASEGA *)pjt->field_0x1030)->svtLocal;
     if (aent[6].paseg == 0 || aent[7].paseg == 0) {
         pjt->field_0x1038 = -1;
     } else if (pjt->field_0x1038 == -1) {
@@ -129,7 +101,7 @@ extern "C" void SolvePlainBlendWeights(JT *pjt, BLENDENT *aent, void *pasegbl)
     float total = 0.0f;
     if (speed > 0.0f) {
         for (int i = 1; i < count; i++) {
-            BLENDENT *pent = &aent[order[i]];
+            BLENDENTRY *pent = &aent[order[i]];
             QW lengthSquared = SquaredLength(pent->vel);
             QW along = DotProduct(pjt->velGoal, pent->vel);
             float weight = LaneXMoved(along) / (speed * LaneXMoved(lengthSquared));
@@ -138,7 +110,7 @@ extern "C" void SolvePlainBlendWeights(JT *pjt, BLENDENT *aent, void *pasegbl)
             total += weight;
         }
     }
-    BLENDENT *pfirst = &aent[order[0]];
+    BLENDENTRY *pfirst = &aent[order[0]];
     if (total < 1.0f) {
         pfirst->weight = 1.0f - total;
     } else {
@@ -164,26 +136,6 @@ static inline float GMin(float a, float b) { return a <? b; }
 // steer-ok: as GMin
 static inline float GMax(float a, float b) { return a >? b; }
 
-union VU_SCALE { QW q; VECTOR v; };
-
-/* the velocities the stick blends between */
-struct STICKVEL {
-    u8 unknown_0x0[0x10];
-    /* 0x10 */ QW vel0x10;
-    u8 unknown_0x20[0x10];
-    /* 0x30 */ QW vel0x30;
-    u8 unknown_0x40[0x10];
-    /* 0x50 */ QW vel0x50;
-    u8 unknown_0x60[0x10];
-    /* 0x70 */ QW vel0x70;
-    u8 unknown_0x80[0x10];
-    /* 0x90 */ QW vel0x90;
-    u8 unknown_0xA0[0x10];
-    /* 0xB0 */ QW vel0xB0;
-};
-
-struct JTSPEED_1A0720 { u8 unknown_0x0[0x40]; f32 scale; };
-
 extern "C" void func_002046F0(void *, void *);
 
 extern "C" float RadNormalize__Ff(float);
@@ -194,7 +146,7 @@ extern "C" QW *PmatLoWorld(void *);
 
 extern "C" float g_2bf9f0;
 
-extern "C" void SetJtGoalVelocityFromStick(SLY *psly, STICKVEL *pvel, void *pactive, float radStick, float uStick)
+extern "C" void SetJtGoalVelocityFromStick(SLY *psly, BLENDENTRY *aent, void *pactive, float radStick, float uStick)
 {
     if (!pactive)
         return;
@@ -206,7 +158,7 @@ extern "C" void SetJtGoalVelocityFromStick(SLY *psly, STICKVEL *pvel, void *pact
         func_002046F0(psly, ptarget);
     }
 
-    VU_SCALE dir;
+    VECTORQUAD dir;
     int side;
     dir.q = ComputePolarOffset(RadNormalize__Ff(radStick - psly->radHeading), uStick, 0.0f);
 
@@ -215,7 +167,7 @@ extern "C" void SetJtGoalVelocityFromStick(SLY *psly, STICKVEL *pvel, void *pact
             dir.v.y = 0.0f;
             QW vel = psly->GetVelocityVec();
             QW up = PmatLoWorld(psly)[1];
-            VU_SCALE velFlat;
+            VECTORQUAD velFlat;
             velFlat.q = VectorSub(vel, VectorScaleX(up, DotProduct(vel, up)));
             psly->Slot35(velFlat.q);
         }
@@ -225,7 +177,7 @@ extern "C" void SetJtGoalVelocityFromStick(SLY *psly, STICKVEL *pvel, void *pact
             dir.v.y = 0.0f;
             QW vel = psly->GetVelocityVec();
             QW up = PmatLoWorld(psly)[1];
-            VU_SCALE velFlat;
+            VECTORQUAD velFlat;
             velFlat.q = VectorSub(vel, VectorScaleX(up, DotProduct(vel, up)));
             psly->Slot35(velFlat.q);
             side = 0;
@@ -240,17 +192,17 @@ extern "C" void SetJtGoalVelocityFromStick(SLY *psly, STICKVEL *pvel, void *pact
 
     if (side == 1) {
         float uSide = dir.v.x;
-        psly->velGoal = BlendThreeX(VectorHolderFromFloat(dir.v.y).m_q, pvel->vel0x30,
-                                    VectorHolderFromFloat(GMax(0.0f, uSide)).m_q, pvel->vel0x70,
-                                    VectorHolderFromFloat(-GMin(0.0f, uSide)).m_q, pvel->vel0xB0);
+        psly->velGoal = BlendThreeX(VectorHolderFromFloat(dir.v.y).m_q, aent[1].vel,
+                                    VectorHolderFromFloat(GMax(0.0f, uSide)).m_q, aent[3].vel,
+                                    VectorHolderFromFloat(-GMin(0.0f, uSide)).m_q, aent[5].vel);
     } else {
         float uSide = dir.v.x;
-        psly->velGoal = BlendThreeX(VectorHolderFromFloat(-dir.v.y).m_q, pvel->vel0x10,
-                                    VectorHolderFromFloat(GMax(0.0f, uSide)).m_q, pvel->vel0x50,
-                                    VectorHolderFromFloat(-GMin(0.0f, uSide)).m_q, pvel->vel0x90);
+        psly->velGoal = BlendThreeX(VectorHolderFromFloat(-dir.v.y).m_q, aent[0].vel,
+                                    VectorHolderFromFloat(GMax(0.0f, uSide)).m_q, aent[2].vel,
+                                    VectorHolderFromFloat(-GMin(0.0f, uSide)).m_q, aent[4].vel);
     }
     ((VECTOR *)&psly->velGoal)->z = 0.0f;
-    psly->velGoal = VectorScaleX(psly->velGoal, VectorHolderFromMemory(((JTSPEED_1A0720 *)psly->field_0x1030)->scale).m_q);
+    psly->velGoal = VectorScaleX(psly->velGoal, VectorHolderFromMemory(((ASEGA *)psly->field_0x1030)->svtLocal).m_q);
     psly->field_0x1038 = side;
 }
 

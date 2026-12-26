@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "streamamb.h"
-struct B8 { char b[8]; };
+#include "lm.h"
 extern "C" void SetAmbGrf(AMB *, int, int);
-void AddAmbSlotSource(STREAMAMB *amb, unsigned slot, LO *palo, const B8 *range, float vol)
+void AddAmbSlotSource(STREAMAMB *amb, unsigned slot, LO *palo, const LM *range, float vol)
 {
     if (slot < 6) {
         if (amb->count[slot] < 8) {
@@ -10,7 +10,7 @@ void AddAmbSlotSource(STREAMAMB *amb, unsigned slot, LO *palo, const B8 *range, 
             AMBSLOTSOURCE *src = &amb->src[slot][amb->count[slot]++];
             src->palo = palo;
             src->vol = vol;
-            *(B8 *)&src->lmMin = *range;
+            *(LM *)&src->lmMin = *range;
             float a = src->lmMin;
             float b = src->lmMax;
             if (a == b)
