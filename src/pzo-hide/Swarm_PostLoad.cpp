@@ -17,9 +17,7 @@ void AddSoGeomsToOxa(SWARM *);
 
 void Swarm_PostLoad(SWARM *self)
 {
-    s32 index;
-    s32 count;
-    for (index = 0; index < self->cgroup; index++) {
+    for (s32 index = 0; index < self->cgroup; index++) {
         SWARMGROUP *group = &self->agroup[index];
         group->pcrv = (CRV *)PloFindSwObject_thunk(&B_003DD490, 4, group->oid, self);
         if (group->pcrv == 0) {
@@ -27,7 +25,7 @@ void Swarm_PostLoad(SWARM *self)
             self->cgroup -= 1;
         } else {
             InitDl__FP2DLi(&group->dl, SWARMRIDER_DLE_OFFSET);
-            for (count = 0; count < group->total; count++) {
+            for (s32 count = 0; count < group->total; count++) {
                 ALLOCREQ request;
                 request.cb = 0x70;
                 request.cbAlign = 0x10;

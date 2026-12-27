@@ -11,8 +11,7 @@ extern "C" void SetJmpState(void *, int, int, int);
 extern "C" void ZapContinue(JTZAP *zap)
 {
 #ifdef __mips__
-    BYTES8 saved;
-    saved = zap->continuation;
+    BYTES8 saved = zap->continuation;
     memset(&zap->continuation, 0, 8);
     PMF *pmf = (PMF *)&saved;
     if (pmf->index != 0) {

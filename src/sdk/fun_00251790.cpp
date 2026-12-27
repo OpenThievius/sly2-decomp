@@ -21,12 +21,9 @@ static inline void SendVlcCommand(MPEGDEC *decoder) {
 }
 
 static inline short ReadVlcResult(MPEGDEC *decoder) {
-    s64 result;
-    u32 bitPosition;
-    s64 top;
-    result = func_00251FC8(decoder);
-    bitPosition = EE_REGISTER(volatile u32, 0x10002020);
-    top = EE_REGISTER(volatile s64, 0x10002030);
+    s64 result = func_00251FC8(decoder);
+    u32 bitPosition = EE_REGISTER(volatile u32, 0x10002020);
+    s64 top = EE_REGISTER(volatile s64, 0x10002030);
     decoder->topBits = (int)top;
     if (top < 0) {
         decoder->bitsAvailable = (32 - (bitPosition & 0x1F)) & 0x1F;
@@ -45,9 +42,8 @@ static inline short GetMacroblockType(MPEGDEC *decoder) {
 }
 
 static inline void IssueCommand(MPEGDEC *decoder, u32 command) {
-    unsigned state;
     EE_REGISTER(volatile u32, 0x10002000) = command;
-    state = command & 0xF0000000;
+    unsigned state = command & 0xF0000000;
     decoder->commandState = state;
     if (state == 0x20000000 || state == 0x30000000 || state == 0x40000000) {
         decoder->commandPending = 0;
@@ -65,8 +61,6 @@ int func_00251790(MPEGDEC *decoder, int *macroblockType, int *motionType, int *d
                   int fieldSelect[2][2], int *dualPrime) {
     int vectorCount;
     int vectorFormat;
-    int dualPrimeFlag;
-    int scaleVertical;
 
     EE_REGISTER(volatile u32, 0x10002010) = (EE_REGISTER(volatile u32, 0x10002010) & 0xF8FFFFFF) | (decoder->pictureCodingType << 24);
     *macroblockType = GetMacroblockType(decoder);
@@ -93,8 +87,8 @@ int func_00251790(MPEGDEC *decoder, int *macroblockType, int *motionType, int *d
         vectorCount = *motionType == 2 ? 2 : 1;
         vectorFormat = 0;
     }
-    dualPrimeFlag = *motionType == 3;
-    scaleVertical = vectorFormat == 0 && decoder->pictureStructure == 3;
+    int dualPrimeFlag = *motionType == 3;
+    int scaleVertical = vectorFormat == 0 && decoder->pictureStructure == 3;
 
     *dctType = (decoder->pictureStructure == 3 && !decoder->framePredFrameDct && (*macroblockType & 3))
                    ? func_00252148(decoder, 1)

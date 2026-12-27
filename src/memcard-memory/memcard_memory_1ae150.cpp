@@ -106,11 +106,8 @@ void CheckAllocationSize_1AE318(s32);
 
 /* Takes memory from the back: it lasts until FreeStackImpl goes back to the mark below it. */
 void *AllocateBackMemory(ALLOCREQ *request) {
-    s32 size;
-    char *result;
-
-    size = request->cb;
-    result = 0;
+    s32 size = request->cb;
+    char *result = 0;
     if (size != 0) {
         CheckAllocationSize_1AE318(size);
         result = (char *)((uptr)(g_2f6388 - ((request->cb + 0xF) & ~0xF)) & -request->cbAlign);
@@ -123,10 +120,8 @@ void *AllocateBackMemory(ALLOCREQ *request) {
 extern "C" void *AllocateBackMemory_1AE378(ALLOCREQ *);
 
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *request) {
-    ALLOCREQ saved;
-    void *result;
-    saved = *request;
-    result = AllocateBackMemory_1AE378(&saved);
+    ALLOCREQ saved = *request;
+    void *result = AllocateBackMemory_1AE378(&saved);
     if (result != 0) {
         memset(result, 0, request->cb);
     }
@@ -143,10 +138,8 @@ extern "C" s32 g_2f639c_1AE3D8;
 
 /* Marks the back, and keeps other threads off it. */
 extern "C" void PushBackMemoryMark(void) {
-    s32 depth;
-
     EnterCritSect__FP8CRITSECT(&B_002F6390_1AE3D8);
-    depth = g_2f639c_1AE3D8 + 1;
+    s32 depth = g_2f639c_1AE3D8 + 1;
     g_2f639c_1AE3D8 = depth;
     B_002F63A0[depth] = g_2f6388;
 }

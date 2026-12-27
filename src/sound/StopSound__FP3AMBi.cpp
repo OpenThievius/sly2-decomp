@@ -5,8 +5,7 @@ void snd_AutoVol(s32 voice, s32 volume, s32 ticks, s32 mode);
 void snd_StopSound(s32 voice);
 void StopSound__FP3AMBi(AMB *pamb)
 {
-    f32 fadeSeconds;
-    fadeSeconds = pamb->fadeSeconds;
+    f32 fadeSeconds = pamb->fadeSeconds;
     if (fadeSeconds > 0.0f) {
         snd_AutoVol(pamb->voice, -4, (s32)(fadeSeconds * 240.0f), 2);
         return;

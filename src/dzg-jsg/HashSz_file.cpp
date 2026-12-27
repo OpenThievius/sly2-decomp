@@ -10,16 +10,14 @@ extern unsigned char RO_002AA6A1[];
 extern unsigned char RO_002A4150[];
 
 int HashSz(unsigned char *text) {
-    unsigned char *cursor;
-    int hash;
     int current;
     int adjusted;
 
-    cursor = text;
+    unsigned char *cursor = text;
     if (cursor == 0) {
         cursor = RO_002A4150;
     }
-    hash = 0;
+    int hash = 0;
     if (*cursor != 0) {
         do {
             current = *cursor;

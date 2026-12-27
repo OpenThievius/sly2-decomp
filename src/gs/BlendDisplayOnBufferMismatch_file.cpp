@@ -274,14 +274,13 @@ void ClearFrameBuffers(void);
 extern "C" void ResetDisplayBuffers(void)
 {
     void *drawenv;
-    s32 field;
 
     B_002DFB5C = 1;
     ClearFrameBuffers();
     SyncVBlank();
     B_002DFB5C = 0;
     sceGsResetGraph(0, 1, GS_VIDEO_MODE, 1);
-    field = ((u32) EE_REGISTER(u32, 0x12001000) >> GS_CSR_FIELD_SHIFT) & 1;
+    s32 field = ((u32) EE_REGISTER(u32, 0x12001000) >> GS_CSR_FIELD_SHIFT) & 1;
     g_2dedbc = DISPLAY_FIELD_MODE_OFF;
     D_002BE594 = 0;
     g_2dedb8 = field;
@@ -476,9 +475,8 @@ extern "C" void BuildDrawEnvGifs(int gifQuadwords, QW *gifPacket, int vifQuadwor
 
     VIFBUF buf;
     memset(&buf, 0, sizeof(buf));
-    GSFRAME frame;
     GSTEX0 tex0;
-    frame = environment->frame.f;
+    GSFRAME frame = environment->frame.f;
     tex0.tbp0 = frame.FBP << 5;
     tex0.tbw = frame.FBW;
     tex0.psm = GS_PSMCT32;
@@ -579,8 +577,7 @@ void StartupGs(void)
         *pmode |= 0x20;
         address += sizeof(DISPENV);
     } while (address < (sptr)&B_002DEB80.disp[2]);
-    u32 color;
-    color = OPAQUE_BLACK;
+    u32 color = OPAQUE_BLACK;
     BuildClearGifs__FP2QWG4RGBAi(B_002DEDC0, (RGBA *)&color, CLEAR_COLOR_AND_DEPTH);
     color = OPAQUE_BLACK;
     BuildClearGifs__FP2QWG4RGBAi(B_002DF260, (RGBA *)&color, CLEAR_COLOR_AND_DEPTH);

@@ -10,9 +10,7 @@ void SetWantedBlotState(LO *, s32); /* extern */
 extern SW B_003DD490;
 
 void func_001A3020(LO **pplo) {
-    LO *plo;
-
-    plo = PloFindSwObject_thunk(&B_003DD490, 0x405, 0x373, 0);
+    LO *plo = PloFindSwObject_thunk(&B_003DD490, 0x405, 0x373, 0);
     *pplo = plo;
     if (plo != 0) {
         SetWantedBlotState(plo, 1);

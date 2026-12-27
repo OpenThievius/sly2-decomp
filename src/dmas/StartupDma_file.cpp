@@ -77,12 +77,10 @@ void *AllocateBackMemory(void *, int);
 void AllocateTempPacketBuffer(DMAS *dmas, int quadwordCount)
 {
     int request[4]; // an ALLOCREQ: the size, then the alignment
-    int size;
-    u8 *block;
-    size = quadwordCount << BYTES_TO_QUADWORDS_SHIFT;
+    int size = quadwordCount << BYTES_TO_QUADWORDS_SHIFT;
     request[0] = size;
     request[1] = QUADWORD_BYTES;
-    block = (u8 *)AllocateBackMemory(request, quadwordCount);
+    u8 *block = (u8 *)AllocateBackMemory(request, quadwordCount);
     dmas->pbCur = block;
     dmas->pbMax = block + size;
     dmas->pbBase = block;
@@ -210,10 +208,8 @@ s32 EndDmaCnt__4DMAS_157620(DMAS *);
 
 // Closes the open tag and adds a ret tag: the end of a called chain.
 void AddDmaRet__4DMAS(DMAS *dmas) {
-    DMATAG *tag;
-
     EndDmaCnt__4DMAS_157620(dmas);
-    tag = (DMATAG *)dmas->pbCur;
+    DMATAG *tag = (DMATAG *)dmas->pbCur;
     dmas->pbCur = (u8 *)(tag + 1);
     tag->low = DMA_TAG_RET;
     tag->high = 0;
@@ -233,10 +229,8 @@ s32 EndDmaCnt__4DMAS_1576B0(DMAS *);
 
 // Closes the open tag and adds an end tag: the end of the whole chain.
 void AddDmaEndTag(DMAS *dmas) {
-    DMATAG *tag;
-
     EndDmaCnt__4DMAS_1576B0(dmas);
-    tag = (DMATAG *)dmas->pbCur;
+    DMATAG *tag = (DMATAG *)dmas->pbCur;
     dmas->pbCur = (u8 *)(tag + 1);
     tag->low = DMA_TAG_END;
     tag->high = 0;

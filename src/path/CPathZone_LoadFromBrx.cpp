@@ -21,9 +21,6 @@ extern SW B_003DD490;
 extern "C" void CPathZone_LoadFromBrx(PATHZONE *zone, BufferedStream *stream)
 {
     ALLOCREQ request;
-    int index;
-    int linkIndex;
-    int edgeIndex;
     LoadXfmFromBrx(zone, stream);
     zone->cg.ccgv = ReadBufferedU16(stream);
     request.cb = zone->cg.ccgv * sizeof(CGV);
@@ -33,19 +30,19 @@ extern "C" void CPathZone_LoadFromBrx(PATHZONE *zone, BufferedStream *stream)
     request.cb = zone->cg.ccgf * sizeof(CGF);
     request.cbAlign = 0x10;
     zone->cg.acgf = (CGF *)AllocateZeroedFrontMemory(&request);
-    for (index = 0; index < zone->cg.ccgv; index++) {
+    for (int index = 0; index < zone->cg.ccgv; index++) {
         CGV *vertex = &zone->cg.acgv[index];
         ReadBufferedVector3(stream, (VECTOR *)&vertex->pos);
         vertex->cedge = ReadBufferedU8(stream);
         request.cb = vertex->cedge * sizeof(CGVEDGE) + sizeof(CGVEDGE);
         request.cbAlign = 0x10;
         vertex->aedge = (CGVEDGE *)PvAllocSwImpl__Fi(&request);
-        for (linkIndex = 0; linkIndex < vertex->cedge; linkIndex++) {
+        for (int linkIndex = 0; linkIndex < vertex->cedge; linkIndex++) {
             CGVEDGE *link = &vertex->aedge[linkIndex];
             link->pcgvTo = &zone->cg.acgv[ReadBufferedU16(stream)];
         }
     }
-    for (edgeIndex = 0; edgeIndex < zone->cg.ccgf; edgeIndex++) {
+    for (int edgeIndex = 0; edgeIndex < zone->cg.ccgf; edgeIndex++) {
         CGV **slot = zone->cg.acgf[edgeIndex].apcgv;
         int remaining = 2;
         do {
@@ -58,7 +55,7 @@ extern "C" void CPathZone_LoadFromBrx(PATHZONE *zone, BufferedStream *stream)
     request.cb = zone->cg.ccge * sizeof(CGE);
     request.cbAlign = 0x10;
     zone->cg.acge = (CGE *)AllocateZeroedFrontMemory(&request);
-    for (index = 0; index < zone->cg.ccge; index++) {
+    for (int index = 0; index < zone->cg.ccge; index++) {
         CGE *point = &zone->cg.acge[index];
         point->xNormal = ReadBufferedFloat(stream);
         point->yNormal = ReadBufferedFloat(stream);

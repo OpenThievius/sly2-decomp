@@ -307,9 +307,8 @@ extern "C" void SetXfKind(ALO *, XF *, s32);
 
 extern "C" void func_00131A90(ASEGA *asega, f32 tArrive) {
     XF *xf;
-    ACTASEG *actaseg;
 
-    actaseg = asega->pactFirst;
+    ACTASEG *actaseg = asega->pactFirst;
     if (actaseg != 0) {
         do {
             if (FActDrivesXf(&actaseg->act) != 0) {
@@ -363,9 +362,7 @@ extern "C" {
 void ActivateAct(ACTASEG *, ACTASEG *);
 
 void ActivateActseg(ACTASEG *actaseg) {
-    ASEGANIM *panimAlt;
-
-    panimAlt = actaseg->panimAlt;
+    ASEGANIM *panimAlt = actaseg->panimAlt;
     if (panimAlt != 0) {
         ((IKLIMB *)actaseg->act.pxf->pxfSource)->pcurveTwist = (SCALARCURVE *)panimAlt;
         ((IKLIMB *)actaseg->act.pxf->pxfSource)->ptTwist = &actaseg->pasega->tLocal;

@@ -85,9 +85,8 @@ extern "C" s32 B_003DD490_132238;
 extern "C" Continuation RO_002A4790;
 
 extern "C" void AdjustBarrierNewXp(s32 *pbarrier) {
-    s32 frame;
     func_001F4FB0();
-    frame = *pbarrier;
+    s32 frame = *pbarrier;
     if ((frame != 0) && (PrefFindBinding__6CFrameUii(frame, 5, 1) != 0)) {
         QueueSwCallbackOnce(&B_003DD490_132238, pbarrier, PMF_ARG(RO_002A4790, RO_002A4790.value), 0);
     }

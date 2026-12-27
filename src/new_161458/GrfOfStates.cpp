@@ -4,9 +4,8 @@ int GrfOfState(int);
 int GrfOfStates(int count, int *states) {
     int *cursor;
     int remaining;
-    int flags;
 
-    flags = 0;
+    int flags = 0;
     if (count > 0) {
         cursor = states;
         remaining = count;

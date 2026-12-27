@@ -21,7 +21,6 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
 {
     ALLOCREQ req;
     int i;
-    int j;
     ppathzone->cg.ccgv = 4;
     req.cb = 4 * sizeof(CGV);
     req.cbAlign = 0x10;
@@ -35,7 +34,7 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
         req.cb = ccgv * sizeof(CGVEDGE) + sizeof(CGVEDGE);
         req.cbAlign = 0x10;
         pcgv->aedge = (CGVEDGE *)PvAllocSwImpl__Fi(&req);
-        for (j = 0; j < pcgv->cedge; j++) {
+        for (int j = 0; j < pcgv->cedge; j++) {
             CGVEDGE *pedge = &pcgv->aedge[j];
             pedge->pcgvTo = &ppathzone->cg.acgv[pdef->aicgv[j]];
         }
@@ -44,8 +43,7 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
     req.cb = 2 * sizeof(CGF);
     req.cbAlign = 0x10;
     ppathzone->cg.acgf = (CGF *)AllocateZeroedFrontMemory(&req);
-    int icgf;
-    for (icgf = 0; icgf < ppathzone->cg.ccgf; icgf++) {
+    for (int icgf = 0; icgf < ppathzone->cg.ccgf; icgf++) {
         CGV **ppcgv = ppathzone->cg.acgf[icgf].apcgv;
         int *picgv = D_002C0C90[icgf].aicgv;
         for (i = 0; i < 3; i++)

@@ -43,8 +43,7 @@ extern "C" void func_0017E0E0(GOALFLEE *pgoal)
     QW posBest = func_001C1EC0(&pgoto->target, posSelf);
     float dBest = 0.0f;
     for (unsigned int i = 0; i < 16; i++) {
-        QW posProbe;
-        posProbe = VectorAdd(posSelf, ComputePolarOffset(rad + D_002BE770[i], g_2be76c, 0.0f));
+        QW posProbe = VectorAdd(posSelf, ComputePolarOffset(rad + D_002BE770[i], g_2be76c, 0.0f));
         if (func_001C0B50(ppathzone, posProbe, (QW *)&posResult)) {
             float d = LaneX(SqrtX(SquaredLengthXy(VectorSub(*(QW *)&posResult, posThreat))));
             if (dBest < d) {

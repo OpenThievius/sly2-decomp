@@ -48,16 +48,14 @@ extern "C" ACT *PactNew(s32 kind) {
 
     switch (kind) {
     case 0: {
-            ACT *pactNew;
-            pactNew = (ACT *)PvAllocAct(0x2C);
+            ACT *pactNew = (ACT *)PvAllocAct(0x2C);
             pactNew->kind = 0;
             pactNew->vtable = &D_002CAF08;
             pact = pactNew;
             break;
         }
     case 1: {
-            ACT1 *pactNew;
-            pactNew = (ACT1 *)PvAllocAct(0x30);
+            ACT1 *pactNew = (ACT1 *)PvAllocAct(0x30);
             pactNew->act.vtable = &D_002CA820;
             pactNew->act.kind = 1;
             pactNew->field_0x1C = 2;
@@ -65,42 +63,36 @@ extern "C" ACT *PactNew(s32 kind) {
             break;
         }
     case 2: {
-            ACT *pactNew;
-            pactNew = (ACT *)PvAllocAct(0x80);
+            ACT *pactNew = (ACT *)PvAllocAct(0x80);
             pactNew->vtable = &D_002CA7E0;
             pactNew->kind = 2;
             pact = pactNew;
             break;
         }
     case 3: {
-            ACT *pactNew;
-            pactNew = (ACT *)PvAllocAct(0x20);
+            ACT *pactNew = (ACT *)PvAllocAct(0x20);
             pactNew->vtable = &D_002DB338;
             pactNew->kind = 3;
             pact = pactNew;
             break;
         }
     case 4: {
-            ACT *pactNew;
-            pactNew = (ACT *)PvAllocAct(0x28);
+            ACT *pactNew = (ACT *)PvAllocAct(0x28);
             pactNew->vtable = &D_002CA7A0;
             pactNew->kind = 4;
             pact = pactNew;
             break;
         }
     case 5: {
-            ACT *pactNew;
-            pactNew = (ACT *)PvAllocAct(0x30);
+            ACT *pactNew = (ACT *)PvAllocAct(0x30);
             pactNew->vtable = &D_002CA760;
             pactNew->kind = 5;
             pact = pactNew;
             break;
         }
     case 6: {
-            ACTMATRIX *pactNew;
-            MATRIX4 *pmat;
-            pactNew = (ACTMATRIX *)PvAllocAct(0x60);
-            pmat = &pactNew->mat;
+            ACTMATRIX *pactNew = (ACTMATRIX *)PvAllocAct(0x60);
+            MATRIX4 *pmat = &pactNew->mat;
             pactNew->act.vtable = &D_002CA720;
             pactNew->act.kind = 6;
             memset(pmat, 0, 0x40);
@@ -112,24 +104,21 @@ extern "C" ACT *PactNew(s32 kind) {
             break;
         }
     case 7: {
-            ACT *pactNew;
-            pactNew = (ACT *)PvAllocAct(0x20);
+            ACT *pactNew = (ACT *)PvAllocAct(0x20);
             pactNew->vtable = &D_002D2E58;
             pactNew->kind = 7;
             pact = pactNew;
             break;
         }
     case 8: {
-            ACT *pactNew;
-            pactNew = (ACT *)PvAllocAct(0x40);
+            ACT *pactNew = (ACT *)PvAllocAct(0x40);
             pactNew->vtable = &D_002CA6E0;
             pactNew->kind = 8;
             pact = pactNew;
             break;
         }
     case 9: {
-            ACT *pactNew;
-            pactNew = (ACT *)PvAllocAct(0x30);
+            ACT *pactNew = (ACT *)PvAllocAct(0x30);
             pactNew->vtable = &D_002CA6A0;
             pactNew->kind = 9;
             pactNew->xfk = 0x14;
@@ -154,11 +143,8 @@ struct ACTVTABLE {
 ACT *PactNew_12E3F0(s32);
 
 ACT *PactClone(ACT *pactSource, s32 arg1, s32 arg2) {
-    ACT *pact;
-    ACTVTABLE *pvtact;
-
-    pact = PactNew_12E3F0(pactSource->kind);
-    pvtact = (ACTVTABLE *)pact->vtable;
+    ACT *pact = PactNew_12E3F0(pactSource->kind);
+    ACTVTABLE *pvtact = (ACTVTABLE *)pact->vtable;
     pvtact->pfnClone((char *)pact + pvtact->dpActThis, pactSource, arg1, arg2);
     return pact;
 }
@@ -170,9 +156,7 @@ void FreeAct(void *);
 void RemoveLookat(LOOKAT *);
 
 void func_0012E460(LOOKAT **pplookat) {
-    LOOKAT *plookat;
-
-    plookat = *pplookat;
+    LOOKAT *plookat = *pplookat;
     if (plookat != 0) {
         RemoveLookat(plookat);
         FreeAct(plookat);

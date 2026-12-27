@@ -15,8 +15,7 @@ extern "C" {
 void sceGsPutDispEnv(GSDISPENV *env);
 int sceGsPutDrawEnv(GSDRAWENV *env);
 void sceGsSwapDBuff(GSDBUFF *buffers, s32 index) {
-    s32 side;
-    side = index & 1;
+    s32 side = index & 1;
     sceGsPutDispEnv(&buffers->disp[side]);
     if (side != 0) {
         sceGsPutDrawEnv(&buffers->draw[1]);

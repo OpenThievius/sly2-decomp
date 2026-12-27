@@ -43,11 +43,9 @@ enum {
 /* Builds the packet that uploads the decoded picture to GS memory, a macroblock at a time. */
 void UploadMovieFrame(CMpeg *mpeg)
 {
-    int columnCount;
-    int rowCount;
     sptr macroblock = (sptr)mpeg->pbBuffer + MOVIE_BUFFER_PICTURE;
-    columnCount = mpeg->uFrame / MACROBLOCK_SIZE;
-    rowCount = mpeg->vFrame / MACROBLOCK_SIZE;
+    int columnCount = mpeg->uFrame / MACROBLOCK_SIZE;
+    int rowCount = mpeg->vFrame / MACROBLOCK_SIZE;
     GIFS gifs;
     AllocStatic__4DMASiP2QW(&gifs, UPLOAD_PACKET_QUADWORDS, (QW *)(mpeg->pbBuffer + MOVIE_BUFFER_UPLOAD_PACKET));
     AddDmaCnt__4DMAS(&gifs);

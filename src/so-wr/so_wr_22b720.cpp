@@ -99,14 +99,13 @@ extern "C" void func_001A6CA8(WR *, s32);
 
 // Initializes a WR.
 extern "C" void InitOscillator(WR *wr) {
-    s32 flags;
     InitLo(wr);
     wr->idPending = NO_PENDING_WARP;
     wr->iwreCur = -1;
     wr->updateTime = -1.0f;
     InitSl(wr->list, WRBG_NEXT_OFFSET);
     func_001A6CA8(wr, 1);
-    flags = (s32)wr->grfSw;
+    s32 flags = (s32)wr->grfSw;
     if ((flags ^ 1) & 1) {
         wr->pgrfentry->grf |= WR_FLAG_SET;
         return;

@@ -72,12 +72,10 @@ extern "C" void SetClockRate(CLOCK *clocks, int index, float rate)
 
 extern "C" {
 void RecalcClockRate(CLOCK *pclock) {
-    f32 *prate;
     f32 factor;
-    u32 index;
 
-    index = 0;
-    prate = pclock->arate;
+    u32 index = 0;
+    f32 *prate = pclock->arate;
     pclock->rate = 1.0f;
     do {
         factor = *prate;

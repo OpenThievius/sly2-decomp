@@ -238,8 +238,7 @@ extern "C" void CGc_Collect(Gc *gc)
             node->node.gen = g_2dd598_1286E0.gen;
             gc->aframe[gc->cframe++] = node;
         }
-        CFrame *next;
-        next = FrameNodeFromLink(node->node.nextIndex, node->node.nextChunk);
+        CFrame *next = FrameNodeFromLink(node->node.nextIndex, node->node.nextChunk);
         node = next;
     }
     for (SIDEBAG *bag = B_002DD2CC; bag;) {
@@ -249,8 +248,7 @@ extern "C" void CGc_Collect(Gc *gc)
             binding->node.gen = g_2dd598_1286E0.gen;
             CGc_MarkRef(gc, &binding->ref);
         }
-        SIDEBAG *next;
-        next = SidebagNodeFromLink(bag->node.nextIndex, bag->node.nextChunk);
+        SIDEBAG *next = SidebagNodeFromLink(bag->node.nextIndex, bag->node.nextChunk);
         bag = next;
     }
     for (TIMEDCALL *call = B_003E0E80; call; call = call->pnext) {

@@ -7,8 +7,7 @@ extern "C" char *Swarm_PriderNearest(char *self, QW pos)
     float best = 3.402823466e+38f;
     char *nearest = 0;
     int count = *(int *)(self + 0x1C8);
-    int index;
-    for (index = 0; index < count; index++) {
+    for (int index = 0; index < count; index++) {
         char *node = *(char **)(self + index * 0x30 + 0x1DC);
         if (node != 0) {
             QW target = VectorFromQuad(pos);

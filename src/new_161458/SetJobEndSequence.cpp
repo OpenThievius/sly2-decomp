@@ -22,8 +22,7 @@ void SetJobEndSequence(JOB *self, int arg1) {
             }
         }
         if (self->field_0xC0 != 0) {
-            int dep;
-            for (dep = 0; dep < ((TASK *)self->field_0xC0)->cprereq; dep++) {
+            for (int dep = 0; dep < ((TASK *)self->field_0xC0)->cprereq; dep++) {
                 TASK *ptaskPrereq = ((TASK *)self->field_0xC0)->aprereq[dep];
                 if (ptaskPrereq == self->ptaskEnd) continue;
                 if (FTaskComplete(ptaskPrereq) == 0) {

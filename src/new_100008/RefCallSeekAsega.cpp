@@ -7,11 +7,10 @@ extern const struct B12 { int w[3]; } RO_002A3AF8;
 
 CRef RefCallSeekAsega(BASIC *object, int count, CRef *args)
 {
-    B12 aotyp;
     int a;
     float b;
     float c;
-    aotyp = RO_002A3AF8;
+    B12 aotyp = RO_002A3AF8;
     RefSetArgsFromSplice(3, args, (const int *)&aotyp, &a, &b, &c);
     CRef ref;
     ref.SetTag(TAGK_Void);

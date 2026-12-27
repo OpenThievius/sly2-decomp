@@ -31,14 +31,13 @@ static inline float NormalizeVector(QW *pvector)
 extern "C" void FindCrvlClosestPointFromU(CRV *pcrv, QW pos, float u, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps)
 {
     VECTOR segment;
-    MATRIX4 mat;
     float du;
     float duSeg;
     int fBackward = 0;
     int fForward = 0;
     int icvLast;
     int icv = IcvFindCrvU(pcrv, u, &du, &duSeg);
-    mat = *pcrv->PmatWorld();
+    MATRIX4 mat = *pcrv->PmatWorld();
     for (;;) {
         const MATRIX3Q *prot = (const MATRIX3Q *)&mat; /* the matrix without its position */
         QW direction = TransformVector(VectorSub(pcrv->apos[icv + 1], pcrv->apos[icv]), prot->row[0], prot->row[1], prot->row[2]);

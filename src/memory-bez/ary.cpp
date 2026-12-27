@@ -77,10 +77,8 @@ extern "C" int memcpy(void *, int, int);
 
 void func_00116E30(CAry *ary, int items, int itemCount)
 {
-    int elementSize;
-
     CAry_Reserve(ary, ary->count + itemCount);
-    elementSize = ary->elemSize;
+    int elementSize = ary->elemSize;
     memcpy((char *)ary->data + (elementSize * ary->count), items, elementSize * itemCount);
     ary->count += itemCount;
 }

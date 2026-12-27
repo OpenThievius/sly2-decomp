@@ -119,10 +119,9 @@ void FormatConversionArg(TFT *format, OSTRM *stream, va_list *arguments, char *s
                 stream->CbWrite((void *)matrixBreak, strlen_21E718(matrixBreak));
             }
             for (int row = 0; row < format->cVecRow; ) {
-                int nextRow;
                 if (row != 0)
                     stream->CbWrite((void *)rowSeparator, strlen_21E718(rowSeparator));
-                nextRow = row + 1;
+                int nextRow = row + 1;
                 stream->CbWrite((void *)rowOpen, strlen_21E718(rowOpen));
                 for (int column = 0; column < format->cVecElem; column++) {
                     if (column != 0)
@@ -237,10 +236,9 @@ extern "C" s32 vprintf(char *format, void *arguments) {
 extern "C" s32 vprintf(char *format, va_list arguments) { /* host: printf's va_list, passed on to CchOstrmPrintf */
 #endif
     OSTRM_21EBB8 stream __attribute__((aligned(16)));
-    s32 length;
 
     c21EBB8__5OSTRMi(&stream, -1);
-    length = CchOstrmPrintf__FP5OSTRMPcT1_21EBB8(&stream, format, arguments);
+    s32 length = CchOstrmPrintf__FP5OSTRMPcT1_21EBB8(&stream, format, arguments);
     DestroyOutputStream(&stream, DESTROY_KEEP);
     return length;
 }
@@ -285,10 +283,9 @@ extern "C" s32 vsprintf(char *buffer, char *format, void *arguments) {
 extern "C" s32 vsprintf(char *buffer, char *format, va_list arguments) { /* host: sprintf's va_list, passed on to CchOstrmPrintf */
 #endif
     OSTRM_21EC60 stream __attribute__((aligned(16)));
-    s32 length;
 
     c21EC60__5OSTRMPvi(&stream, buffer, 0);
-    length = CchOstrmPrintf__FP5OSTRMPcT1_21EC60(&stream, format, arguments);
+    s32 length = CchOstrmPrintf__FP5OSTRMPcT1_21EC60(&stream, format, arguments);
     buffer[length] = 0;
     DestroyOutputStream_21EC60(&stream, DESTROY_KEEP);
     return length;
@@ -332,11 +329,8 @@ extern "C" void CopyAb__FPvT0Ui_21EDA0(void *, void *, u32);
 extern "C" u32 strlen_21EDA0(char *);
 
 extern "C" char *strcat(char *destination, char *source) {
-    u32 lengthDestination;
-    u32 length;
-
-    lengthDestination = strlen_21EDA0(destination);
-    length = strlen_21EDA0(source);
+    u32 lengthDestination = strlen_21EDA0(destination);
+    u32 length = strlen_21EDA0(source);
     CopyAb__FPvT0Ui_21EDA0(destination + lengthDestination, source, length + 1);
     return destination;
 }

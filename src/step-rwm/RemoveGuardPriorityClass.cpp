@@ -4,8 +4,7 @@
 void *memmove(void *, const void *, unsigned int);
 void RemoveGuardPriorityClass(STEPGUARD *guard, int cid)
 {
-    int index;
-    for (index = 0; index < guard->cgroup; index++) {
+    for (int index = 0; index < guard->cgroup; index++) {
         int *list = guard->agroup;
         if (list[index] == cid) {
             memmove(&list[index], &list[index + 1], (guard->cgroup - index) * 4 - 4);

@@ -25,7 +25,6 @@ extern "C" void SetLookRigState(LOOKRIG *prig, int state)
 {
     struct { QW dir; QW vecPos; TARGET *ptarget; } l;
     void *paseg;
-    float rBlend;
     if (state == prig->state)
         return;
     if (prig->state == -1) {
@@ -49,7 +48,7 @@ extern "C" void SetLookRigState(LOOKRIG *prig, int state)
         }
     }
     prig->state = state;
-    rBlend = 0.0f;
+    float rBlend = 0.0f;
     if (state == -1) {
         paseg = 0;
     } else {

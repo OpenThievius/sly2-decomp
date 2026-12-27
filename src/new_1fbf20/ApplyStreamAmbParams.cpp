@@ -19,9 +19,8 @@ void ApplyStreamAmbParams(STREAMAMB *pamb)
         func_00233088(0x524B5553, 5, pamb->voice, param, vol, pamb->pan, pitch);
     }
     if (pamb->grf & 0x180) {
-        int slot;
         unsigned one;
-        for (slot = 0, one = 1; slot < 6; slot++) {
+        for (int slot = 0, one = 1; slot < 6; slot++) {
             if (pamb->mask & (one << slot))
                 func_00233088(0x524B5553, 6, pamb->voice, slot, (int)(pamb->vol[slot] * 1024.0f), pamb->slotPan[slot], 0);
         }

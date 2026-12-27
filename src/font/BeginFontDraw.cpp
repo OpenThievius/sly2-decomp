@@ -42,8 +42,6 @@ void BeginFontDraw(CFONT *font, CTextBox *textBox, GIFS *gifs) {
     s32 x1;
     s32 y0;
     s64 y1;
-    s32 loaded;
-    s64 test;
 
     if (textBox != 0) {
         left = textBox->x;
@@ -55,12 +53,12 @@ void BeginFontDraw(CFONT *font, CTextBox *textBox, GIFS *gifs) {
         AddPrimPack__4GIFSiiUl(gifs, 0, 1, GIF_REG_AD);
         PackAD__4GIFSll(gifs, GS_SCISSOR_1, x0 | ((s64) x1 << 16) | ((s64) y0 << 32) | (y1 << 48));
     }
-    loaded = AddFontImagesToFrame(font, gifs);
+    s32 loaded = AddFontImagesToFrame(font, gifs);
     AddPrimPack__4GIFSiiUl(gifs, 6, 1, GIF_REG_AD);
     if (loaded != 0) {
         PackAD__4GIFSll(gifs, GS_TEXFLUSH, 0);
     }
-    test = TEST_COLOR_ONLY;
+    s64 test = TEST_COLOR_ONLY;
     if (font->fTest != 0) {
         test = font->test;
     }

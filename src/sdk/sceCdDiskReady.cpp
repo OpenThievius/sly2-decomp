@@ -28,13 +28,11 @@ void func_0023B170(void *, int);
 int sceCdDiskReady(int mode)
 {
     int spinCount;
-    int interruptsWereEnabled;
-    int result;
 
     if (D_002C6750 > 0) {
         func_00236960("OLD DiskReady Call\n");
     }
-    interruptsWereEnabled = func_00239450();
+    int interruptsWereEnabled = func_00239450();
     D_002C6780 = 1;
     if (interruptsWereEnabled != 0) {
         func_002394A0();
@@ -79,7 +77,7 @@ int sceCdDiskReady(int mode)
     if (D_002C6750 > 0) {
         func_00236960("DiskReady ended\n");
     }
-    result = *(int *)EE_UNCACHED(D_002C7940);
+    int result = *(int *)EE_UNCACHED(D_002C7940);
     SignalSema(D_002C676C);
     return result;
 }

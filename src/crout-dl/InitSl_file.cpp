@@ -190,8 +190,7 @@ extern DLI *g_2dd2fc;
 void RemoveDlEntry(DL *pdl, void *pv)
 {
     DLE *pdle = (DLE *)((char *)pv + pdl->ibDle);
-    DLI *pdli;
-    for (pdli = g_2dd2fc; pdli != 0; pdli = pdli->m_pdliNext) {
+    for (DLI *pdli = g_2dd2fc; pdli != 0; pdli = pdli->m_pdliNext) {
         if (pdli->m_ppv == (void **)pdle) {
             if (pdle->prev != 0)
                 pdli->m_ppv = (void **)((char *)pdle->prev + pdl->ibDle);

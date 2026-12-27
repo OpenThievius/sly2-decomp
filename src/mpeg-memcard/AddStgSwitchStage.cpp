@@ -5,9 +5,8 @@ void *AllocateBackMemory(void *);
 
 void AddStgSwitchStage(STGSWITCH *pstgswitch, s32 id) {
     struct StkParams_1BB950 { s32 size; s32 align; } sp;
-    s32 istage;
     STGNODE *pnode;
-    istage = pstgswitch->cstage;
+    s32 istage = pstgswitch->cstage;
     if (istage < 0x20) {
         pstgswitch->istage = istage;
         pstgswitch->cstage = istage + 1;

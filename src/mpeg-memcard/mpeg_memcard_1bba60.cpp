@@ -168,9 +168,8 @@ extern "C" s32 RO_002A76C0;
 extern "C" STGENT *PactAddStgAction(s32 stage, s32 kind) {
     STGENT *action;
     s32 count;
-    STGNODE *stgSwitch;
 
-    stgSwitch = PstageStgSwitchCur_1BBDB0(stage, &RO_002A76C0);
+    STGNODE *stgSwitch = PstageStgSwitchCur_1BBDB0(stage, &RO_002A76C0);
     if (stgSwitch != NULL) {
         count = stgSwitch->count;
         if (count < 0x40) {
@@ -186,11 +185,8 @@ extern "C" STGENT *PactAddStgAction(s32 stage, s32 kind) {
 
 extern "C" {
 s32 FStgSwitchInStageRange(STGSWITCH *stage) {
-    s32 current;
-    s32 result;
-
-    current = stage->istage;
-    result = 0;
+    s32 current = stage->istage;
+    s32 result = 0;
     if (((current >= 0) && (current < stage->cstage)) || (current == -1)) {
         result = 1;
     }

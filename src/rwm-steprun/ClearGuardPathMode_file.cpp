@@ -57,11 +57,10 @@ void SetGuardPathTarget(Guard *guard, void *target, int n)
 extern "C" s64 GrfsgsFromSgs(int);
 
 extern "C" s32 NGuardAlertLevel(STEPGUARD *guard) {
-    s64 grfs;
     if (guard->grfsgs & GrfsgsFromSgs(7)) {
         return 2;
     }
-    grfs = GrfsgsFromSgs(5);
+    s64 grfs = GrfsgsFromSgs(5);
     grfs |= GrfsgsFromSgs(6);
     if (guard->grfsgs & grfs) {
         return 1;
@@ -95,9 +94,8 @@ extern "C" void InitLo();
 extern "C" void func_001A6CA8_20B4A8(LO *, s32);
 
 extern "C" void func_0020B4A8(LO *object) {
-    s32 flags;
     InitLo();
-    flags = object->grfSw;
+    s32 flags = object->grfSw;
     if ((flags ^ 1) & 1) {
         object->pgrfentry->grf |= 2;
     } else {

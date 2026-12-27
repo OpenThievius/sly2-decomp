@@ -54,11 +54,8 @@ extern s32 B_003E159C;
 #endif
 
 void *func_001ED850(BASIC *pobj) {
-    void *pclone;
-    struct CLASSINFO *pclassinfo;
-
-    pclassinfo = pobj->Slot6();
-    pclone = pclassinfo->pfnCreate();
+    struct CLASSINFO *pclassinfo = pobj->Slot6();
+    void *pclone = pclassinfo->pfnCreate();
     CopyAb__FPvT0Ui_1ED850(pclone, pobj, pclassinfo->cb);
     ClearSl((char *)pclone + 0x34);
     ClearSle((char *)pclone + 0x40);
@@ -274,9 +271,7 @@ void UpdateLoop(LOOP *ploop, float dt)
 }
 
 extern "C" f32 UCompleteLoop__FP4LOOP(LOOP *loop) {
-    f32 rate;
-
-    rate = loop->rate;
+    f32 rate = loop->rate;
     return (loop->gframe / rate) / (((f32) loop->cframe / rate) + loop->req);
 }
 
@@ -367,12 +362,9 @@ struct ACTSEG : SAA {
 extern "C" void InitSaa_1EDFA0(SAA *, SAAF *);
 
 extern "C" void CloneActseg__FP6ACTSEGT0(ACTSEG *actseg, SAAF *saaf) {
-    f32 valueA;
-    f32 valueB;
-
     InitSaa_1EDFA0(actseg, saaf);
-    valueB = saaf->field_0xC;
-    valueA = saaf->field_0x10;
+    f32 valueB = saaf->field_0xC;
+    f32 valueA = saaf->field_0x10;
     actseg->field_0x54 = valueA;
     actseg->field_0x50 = valueB;
 }

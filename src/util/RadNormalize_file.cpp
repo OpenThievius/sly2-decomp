@@ -173,13 +173,11 @@ extern "C" {
 s32 NRandRaw_11D448();
 
 float GRandInRange(float low, float high) {
-    s32 raw;
-    float fraction;
     if (low == high) {
         return low;
     }
-    raw = NRandRaw_11D448();
-    fraction = (float)(raw % RANDOM_FRACTION_STEPS);
+    s32 raw = NRandRaw_11D448();
+    float fraction = (float)(raw % RANDOM_FRACTION_STEPS);
     return low + (high - low) * fraction * RANDOM_FRACTION_SCALE;
 }
 }
@@ -261,9 +259,8 @@ extern "C" void ComputeSinCos(float angle, float *sineOut, float *cosineOut)
     else if (highest < sine)
         sine = highest;
     float cosineSquared = 1.0f - sine * sine;
-    float cosine;
     // cos = sqrt(1 - sin^2) through the Sqrt helper: retail computes the cosine from the clamped sine, not with a second polynomial.
-    cosine = Sqrt(cosineSquared);
+    float cosine = Sqrt(cosineSquared);
     if (odd)
         cosine = -cosine;
     *cosineOut = cosine;
@@ -338,12 +335,9 @@ float GModPositive(float value, float modulus)
 extern "C" {
 // Fits the quadratic that is atZero at 0, atOne at 1 and atEnd at end.
 void FitQuadraticCurve(CLQ *clq, f32 atZero, f32 atOne, f32 end, f32 atEnd) {
-    f32 delta;
-    f32 curvature;
-
-    delta = atOne - atZero;
+    f32 delta = atOne - atZero;
     clq->g0 = atZero;
-    curvature = (((atEnd - atZero) / end) - delta) / (end - 1.0f);
+    f32 curvature = (((atEnd - atZero) / end) - delta) / (end - 1.0f);
     clq->g2 = curvature;
     clq->g1 = (f32) (delta - curvature);
 }
@@ -353,9 +347,7 @@ extern "C" {
 
 // Whether a value lies inside a range, its ends left out.
 s32 FCheckLm__FP2LMf(LM *range, f32 value) {
-    s32 result;
-
-    result = 0;
+    s32 result = 0;
     if ((range->gMin < value) && (value < range->gMax)) {
         result = 1;
     }
@@ -429,7 +421,6 @@ extern "C" void MinimizeRange__FPFPvf_fPvffffPfT6(Objective function, void *cont
     bracket.middle.y = function(context, start);
     bracket.right.x = MinOf(high, start + step);
     bracket.right.y = function(context, bracket.right.x);
-    int iteration;
     while (1) {
         if (bracket.left.y < bracket.middle.y) {
             bracket.right = bracket.middle;
@@ -447,7 +438,7 @@ extern "C" void MinimizeRange__FPFPvf_fPvffffPfT6(Objective function, void *cont
         }
         break;
     }
-    for (iteration = MINIMIZE_LAST_HALVING; iteration >= 0; iteration--) {
+    for (int iteration = MINIMIZE_LAST_HALVING; iteration >= 0; iteration--) {
         bracket.leftHalf.x = (bracket.left.x + bracket.middle.x) * 0.5f;
         bracket.leftHalf.y = function(context, bracket.leftHalf.x);
         bracket.rightHalf.x = (bracket.middle.x + bracket.right.x) * 0.5f;

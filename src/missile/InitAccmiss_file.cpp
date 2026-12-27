@@ -117,11 +117,9 @@ extern "C" void ActivateCplcy();
 extern "C" void SetCmFov(CM *, f32);
 
 extern "C" void bevy_classes_k30_cam_activate(CPLCYCAMOBJ *self, s32 pso, CAMOBJ *target) {
-    f32 fov;
-
     ActivateCplcy();
     self->pcamobj = target;
-    fov = target->fov;
+    f32 fov = target->fov;
     if (fov != 0.0f) {
         SetCmFov(&B_002DDF40, fov);
     }

@@ -377,11 +377,9 @@ struct LASEREND_1DF908 {
 extern "C" void AddLaserBeam(LASER *plaser, int oid0, int mode0, int oid1, int mode1, float u0, float v0, float d0, float u1, float v1, float d1)
 {
     if (plaser->cbeam < 0x40) {
-        LASEREND_1DF908 *pend;
-        PATHPARAMS_1DF908 *pparams;
-        pend = (LASEREND_1DF908 *)&plaser->abeam[plaser->cbeam].aseg[0];
+        LASEREND_1DF908 *pend = (LASEREND_1DF908 *)&plaser->abeam[plaser->cbeam].aseg[0];
         pend->oid = oid0;
-        pparams = &pend->params;
+        PATHPARAMS_1DF908 *pparams = &pend->params;
         pparams->u = u0;
         pparams->speed = v0;
         pparams->period = d0;

@@ -140,9 +140,7 @@ extern "C" {
 
 // Gives back the space of byteCount held bytes, or of all of them when byteCount is 0.
 void FreeDrain__10CByteQueuei(CByteQueue *queue, s32 byteCount) {
-    s32 amount;
-
-    amount = byteCount;
+    s32 amount = byteCount;
     if ((amount != 0) || (amount = queue->held, (amount != 0))) {
         queue->space += amount;
         queue->held -= amount;
@@ -162,11 +160,8 @@ typedef struct CQueueInputMemory {
 s32 memcpy(s32, s32, s32);
 
 s32 CbRead__17CQueueInputMemoryiPv(CQueueInputMemory *input, s32 limit, s32 destination) {
-    s32 remaining;
-    s32 count;
-
-    remaining = input->remaining;
-    count = (limit < remaining) ? limit : remaining;
+    s32 remaining = input->remaining;
+    s32 count = (limit < remaining) ? limit : remaining;
     memcpy(destination, input->data + input->position, count);
     input->position += count;
     input->remaining -= count;

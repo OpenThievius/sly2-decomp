@@ -25,14 +25,12 @@ extern "C" void func_00257C18(void) {
     for (current = B_002DD2D0; current != B_002DD2D8;) {
         if (current->links.gen != g_2dd598[0])
             current->links.gen = g_2dd598[0];
-        METHODNODE *next;
-        next = ProcNodeFromLink(current->links.nextIndex, current->links.nextChunk);
+        METHODNODE *next = ProcNodeFromLink(current->links.nextIndex, current->links.nextChunk);
         current = next;
     }
     while (current != 0) {
         METHODNODE *node = current;
-        METHODNODE *next;
-        next = ProcNodeFromLink(node->links.nextIndex, node->links.nextChunk);
+        METHODNODE *next = ProcNodeFromLink(node->links.nextIndex, node->links.nextChunk);
         current = next;
         if (node->links.gen != g_2dd598[0]) {
             func_00256120(node);

@@ -10,9 +10,7 @@
    0x1000B420 the quadword count, 0x1000B410 the address, 0x1000B400 the control. */
 s32 CbWrite__15CQueueOutputIpuiPv(void *self, u32 size, u32 address)
 {
-    s32 byteCount;
-
-    byteCount = size & 0xFFFFFFF0;
+    s32 byteCount = size & 0xFFFFFFF0;
     if (byteCount > IPU_TRANSFER_MAX_BYTES) {
         byteCount = IPU_TRANSFER_MAX_BYTES;
     }

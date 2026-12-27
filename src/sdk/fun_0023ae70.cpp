@@ -12,11 +12,10 @@ int sceSifSetDma(SifDmaEntry *, int);
 extern int B_0044EDE0;
 int func_0023AE70(int argument0, int flags, unsigned char *packet, int size, int argument4, int argument5, int argument6) {
     SifDmaEntry dma[2];
-    int count;
     if ((unsigned int)(size - 0x10) >= 0x61) {
         return 0;
     }
-    count = 0;
+    int count = 0;
     if (argument6 > 0) {
         dma[0].source = argument4;
         *(int *)(packet + 4) = dma[0].destination = argument5;

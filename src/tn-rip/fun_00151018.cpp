@@ -8,9 +8,8 @@ extern "C" QW bevy_classes_k30_cam_1507f8(void *);
 
 int func_00151018(K30CAM *self)
 {
-    QW b;
     QW a = self->target;
-    b = bevy_classes_k30_cam_1507f8(self);
+    QW b = bevy_classes_k30_cam_1507f8(self);
     int result = 0;
     if (Near(LaneX(a), LaneX(b))) {
         if (Near(LaneYInGeneralRegister(a), LaneYInGeneralRegister(b))) {

@@ -43,15 +43,11 @@ extern "C" void AdvanceSpriteInstance(float dt, SPRITELABEL *label, int iinst, A
     SPRITEINST *inst;
     int cslot;
     SLOT *aslot;
-    float tNow;
-    int ikey;
-    int firstPass;
-    float tLast;
     cslot = PinstFromLabel(label, iinst)->cslot;
-    ikey = (unsigned short)PinstFromLabel(label, iinst)->ikeyNext;
-    firstPass = (ikey == 0);
-    tNow = PinstFromLabel(label, iinst)->t;
-    tLast = tNow;
+    int ikey = (unsigned short)PinstFromLabel(label, iinst)->ikeyNext;
+    int firstPass = (ikey == 0);
+    float tNow = PinstFromLabel(label, iinst)->t;
+    float tLast = tNow;
     aslot = PinstFromLabel(label, iinst)->aslot;
     do {
         if (ikey < label->ckey) {

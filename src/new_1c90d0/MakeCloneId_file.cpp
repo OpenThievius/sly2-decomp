@@ -546,18 +546,14 @@ extern "C" void ClonePool_AddLoGrfEntry(CLONEPOOL *ppool) {
 
 extern "C" {
 s32 IcloneFromLease(CLONEPOOL *ppool, CLONELEASE *please) {
-    CLONESET *set;
-
-    set = ppool->set;
+    CLONESET *set = ppool->set;
     return (s32)(please - set->axf) + set->icloneFree;
 }
 }
 
 extern "C" {
 CLONELEASE *PleaseFromIclone(CLONEPOOL *ppool, s32 iclone) {
-    CLONESET *set;
-
-    set = ppool->set;
+    CLONESET *set = ppool->set;
     return &set->axf[iclone - set->icloneFree];
 }
 }
@@ -620,7 +616,6 @@ static inline void SetIdentity(float *mat)
 extern "C" void ReleaseLease(CLONEPOOL *ppool, CLONELEASE *please)
 {
     MATRIX4 mat;
-    LO *ploPool;
     int iplo;
     CLONELEASE *pleaseWalk = ppool->head;
     if (pleaseWalk != 0) {
@@ -643,7 +638,7 @@ extern "C" void ReleaseLease(CLONEPOOL *ppool, CLONELEASE *please)
         }
     }
     please->ppool = 0;
-    ploPool = ppool;
+    LO *ploPool = ppool;
     MATRIX4 matInverse = InvertMatrix4Affine(please->mat);
     mat = matInverse;
     SetIdentity(please->mat);
@@ -752,7 +747,6 @@ CLONELEASE *PleaseFindBest(CLONEPOOL *, int);
 
 CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 grade)
 {
-    LO *ploPool;
     CLONELEASE *please = PleaseFindBest(ppool, grade);
     if (please == 0)
         return 0;
@@ -761,7 +755,7 @@ CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 grade)
     please->ppool = ppool;
     please->next = ppool->head;
     ppool->head = please;
-    ploPool = ppool;
+    LO *ploPool = ppool;
     *(MATRIX4 *)please->mat = ppool->matLocal;
     int iclone = IcloneFromLease(ppool, please);
     int cloneid = MakeCloneId(ppool->set - ((SW *)B_003DD490)->acloneset, iclone);

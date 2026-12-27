@@ -13,9 +13,8 @@ void JobBlot_Update(JOBBLOT *blot) {
     s32 completeB = 0;
     s32 completeA = 0;
     s32 playing = 0;
-    s32 index;
     UpdateBlotMovie(blot);
-    for (index = 0; index < blot->ctaskA; index++) {
+    for (s32 index = 0; index < blot->ctaskA; index++) {
         TASK *task = blot->ataskA[index].ptask;
         if (task != 0) {
             if (task->state == 1) {
@@ -26,7 +25,7 @@ void JobBlot_Update(JOBBLOT *blot) {
             }
         }
     }
-    for (index = 0; index < blot->ctaskB; index++) {
+    for (s32 index = 0; index < blot->ctaskB; index++) {
         TASK *task = blot->ataskB[index].ptask;
         if (task != 0) {
             if (task->state == 1) {

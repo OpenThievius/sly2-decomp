@@ -168,9 +168,7 @@ extern s32 B_003DD490_22B420;
 
 // After a level load: finds the blot again in the new level and uncovers the screen.
 void PostLoadWipe(SCREENWIPE *wipe) {
-    void *found;
-
-    found = PloFindSwObject_thunk(&B_003DD490_22B420, 0x405, wipe->blotId, 0);
+    void *found = PloFindSwObject_thunk(&B_003DD490_22B420, 0x405, wipe->blotId, 0);
     wipe->blot = (BLOT *)found;
     if ((found == 0) || (wipe->state != WIPE_STATE_COVERED)) {
         SetWipeWipes_22B420(wipe, WIPE_STATE_IDLE);

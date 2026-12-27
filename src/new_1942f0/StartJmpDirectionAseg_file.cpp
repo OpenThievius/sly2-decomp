@@ -1756,13 +1756,12 @@ extern "C" void BuildJmpEdgeProbes(JMPBOX *pbox, MATRIX4 *pmat, int cpos, VECTOR
 {
     MATRIX4 mat;
     VECTOR *ppos = apos;
-    VECTOR *pprobe;
     int i;
 
     SetProbe(ppos++, pbox->xHigh, 0.0f, pbox->zTop);
     SetProbe(ppos++, pbox->xHigh, 0.0f, pbox->zHigh);
     SetProbe(ppos++, pbox->xLow, 0.0f, pbox->zMid);
-    pprobe = ppos++;
+    VECTOR *pprobe = ppos++;
     SetProbe(pprobe, pbox->xHigh, 0.0f, pbox->zTop);
     float y = pprobe->y;
     QW first = VectorFromFloats3(pbox->xLow, y, pbox->zMid);
@@ -1882,8 +1881,7 @@ extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *pjmp, GEOM *pgeo
             return 0;
         QW sum = g_2a2dd0;
         int fFound = 0;
-        EDGERECORD *pedge;
-        for (pedge = pface->pedgeFirst0; pedge; pedge = pedge->pedgeNext0) {
+        for (EDGERECORD *pedge = pface->pedgeFirst0; pedge; pedge = pedge->pedgeNext0) {
             if (FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(pjmp, pgeom, pedge, (QW *)&normalClip)) {
                 QW *apos = (QW *)((SUBGEOMVIEW *)pgeom->field_0x90)->verts;
                 if (ClsgClipEdgeToBsp(((BSPC *)pjmp->pjt->pgeomHull->field_0x68)->pcbsp, 0x7FFFFFFF, apos[pedge->v0], apos[pedge->v1], 2, alsg) > 0) {
@@ -1892,7 +1890,7 @@ extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *pjmp, GEOM *pgeo
                 }
             }
         }
-        for (pedge = pface->pedgeFirst1; pedge; pedge = pedge->pedgeNext1) {
+        for (EDGERECORD *pedge = pface->pedgeFirst1; pedge; pedge = pedge->pedgeNext1) {
             if (FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(pjmp, pgeom, pedge, (QW *)&normalClip)) {
                 QW *apos = (QW *)((SUBGEOMVIEW *)pgeom->field_0x90)->verts;
                 if (ClsgClipEdgeToBsp(((BSPC *)pjmp->pjt->pgeomHull->field_0x68)->pcbsp, 0x7FFFFFFF, apos[pedge->v0], apos[pedge->v1], 2, alsg) > 0) {

@@ -189,12 +189,11 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
             break;
         }
         case 3: {
-            XA *pxa;
             FIELD(LO *, 0x18C4)->HandleSpliceEvent(6, 0, 0, 0, 0);
             UnsubscribeLoObject(FIELD(LO *, 0x18C4), pjt);
             SetJtJtcs(pjt, -1);
             RemoveXfAct(pjt, FIELD(void *, 0x19C0), FIELD(void *, 0x1A00));
-            pxa = FIELD(XA *, 0x1900);
+            XA *pxa = FIELD(XA *, 0x1900);
             if (pxa != 0) {
                 RemoveSoXa(*(SO **)((char *)pxa + 4), pxa);
                 FreeSwXaList(&B_003DD490, FIELD(XA *, 0x1900));
@@ -204,9 +203,8 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
             break;
         }
         case 8: {
-            int jtcs;
             SetJtPipeState((char *)pjt + 0xF50, -1);
-            jtcs = -1;
+            int jtcs = -1;
             if (jtsNew == 2 && FIELD(int, 0x14D8) != 0) {
                 jtcs = 0xB;
             }
@@ -475,14 +473,12 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
         case 0x10:
             FIELD(int, 0x10E0) |= 4;
             if (FGadgetAcquired(0x1C)) {
-                MATROWS3 *pmat;
                 paseg = FIELD(ASEG *, 0x2050);
                 func_0018E1E0(pjt);
-                pmat = &FIELD(MATROWS3, 0x1B0);
+                MATROWS3 *pmat = &FIELD(MATROWS3, 0x1B0);
                 pjt->Slot35(TransformVector(VectorScaleX(FIELD(QW, 0x190), VectorHolderFromFloat(-1.0f).m_q), pmat->row[0], pmat->row[1], pmat->row[2]));
                 FixStepAngularVelocity(pjt);
             } else {
-                float tLabel;
                 EFFECT effect;
                 MATROWS3 *pmat;
                 paseg = FIELD(ASEG *, 0x1D1C);
@@ -494,7 +490,7 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
                     }
                 }
                 FixStepAngularVelocity(pjt);
-                tLabel = TFindAsegLabel(paseg, (OID)0x173);
+                float tLabel = TFindAsegLabel(paseg, (OID)0x173);
                 PredictAsegEffect(paseg, pjt, *(int *)(FIELD(char *, 0x19A4) + 0x60), FIELD(int, 0x60), tLabel, 0.0f, &effect, 0);
                 tLabel = tLabel / *(float *)((char *)paseg + 0x78);
                 {
@@ -570,9 +566,8 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
             SetStepRadTarget(pjt, *(float *)(FIELD(char *, 0x150) + 0x18));
             {
                 QW vel = ComputePolarOffset(FIELD(float, 0x1A8), D_002BF3E8, zero);
-                VECTOR *pv;
                 pjt->Slot35(vel);
-                pv = &FIELD(VECTOR, 0x190);
+                VECTOR *pv = &FIELD(VECTOR, 0x190);
                 pv->z = zero;
                 pv->y = zero;
                 pv->x = zero;

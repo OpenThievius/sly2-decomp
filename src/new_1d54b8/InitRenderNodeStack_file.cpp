@@ -153,13 +153,12 @@ static inline void CopyAw(u32 *pwDst, const u32 *pwSrc, int cw)
 {
     int cwRemainder = cw & 3;
     int cwBulk = cw - cwRemainder;
-    int iw;
     if (cwRemainder != 0) {
-        for (iw = 0; iw < cwRemainder; iw++) {
+        for (int iw = 0; iw < cwRemainder; iw++) {
             *pwDst++ = *pwSrc++;
         }
     }
-    for (iw = 0; iw < cwBulk; iw += 4) {
+    for (int iw = 0; iw < cwBulk; iw += 4) {
         u32 w0 = pwSrc[0];
         u32 w1 = pwSrc[1];
         u32 w2 = pwSrc[2];
@@ -416,8 +415,7 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
 extern "C" {
 void RemoveAloFromRenderTree(SO *object) {
     GRFENTRY *pgrfentry;
-    RTE *node;
-    node = object->prte;
+    RTE *node = object->prte;
     if (node != NULL) {
         node->bits.kind = -1;
         object->field_0x140 = -1;

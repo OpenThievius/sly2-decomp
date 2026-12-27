@@ -21,19 +21,12 @@ void FormatFloatArg(TFT *format, OSTRM *stream, double value)
     char signText[16];
     char padText[16];
     int zeroPadding = 0;
-    int rightPadding;
-    int leftPadding;
-    int repeat;
-    int digitCount;
-    int signLength;
-    int length;
-    int negative;
     if (format->cchPrec == 0 && format->fPrec == 0) {
         format->cchPrec = DEFAULT_PRECISION;
     } else if (format->fPrec != 0 && format->chType == 'g') {
         format->cchPrec = 1;
     }
-    negative = value < 0.0;
+    int negative = value < 0.0;
     if (negative)
         value = 0.0 - value;
     signText[0] = 0;
@@ -43,14 +36,14 @@ void FormatFloatArg(TFT *format, OSTRM *stream, double value)
         *(unsigned short *)signText = RO_002A9468;
     else if (format->fSpace)
         *(unsigned short *)signText = RO_002A9470;
-    signLength = strlen(signText);
-    digitCount = FormatFloatDigits(digits, FLOAT_DIGITS_SIZE, format, value);
+    int signLength = strlen(signText);
+    int digitCount = FormatFloatDigits(digits, FLOAT_DIGITS_SIZE, format, value);
     digits[digitCount] = 0;
     if (format->fUpper)
         UpperizePchz__FPc(digits);
-    length = signLength + digitCount;
-    leftPadding = 0;
-    rightPadding = 0;
+    int length = signLength + digitCount;
+    int leftPadding = 0;
+    int rightPadding = 0;
     if (length < format->cchWidth) {
         int padding = format->cchWidth - length;
         if (format->fLeft)
@@ -61,7 +54,7 @@ void FormatFloatArg(TFT *format, OSTRM *stream, double value)
             leftPadding = padding;
     }
     padText[0] = ' ';
-    repeat = leftPadding;
+    int repeat = leftPadding;
     while (repeat-- > 0) {
         if (stream->CbWrite(padText, 1) != 1)
             break;

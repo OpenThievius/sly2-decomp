@@ -24,10 +24,7 @@ int sceCdDiskReady(int);
 
 int func_002425F0(int mode)
 {
-    int retries;
     int spinCount;
-    int interruptsWereEnabled;
-    int result;
 
     if (D_002C6750 > 0) {
         func_00236960("NEW DiskReady Call\n");
@@ -37,7 +34,7 @@ int func_002425F0(int mode)
         return (mode != 8) ? 6 : -1;
     }
     sceSifInitRpc(0);
-    retries = 0;
+    int retries = 0;
     if (D_002C6790 < 0) {
         for (;;) {
             if (sceSifBindRpc(&B_00450510, 0x8000059C, 0) < 0) {
@@ -65,7 +62,7 @@ int func_002425F0(int mode)
             }
         }
     }
-    interruptsWereEnabled = func_00239450();
+    int interruptsWereEnabled = func_00239450();
     D_002C6780 = 0;
     if (interruptsWereEnabled != 0) {
         func_002394A0();
@@ -79,7 +76,7 @@ int func_002425F0(int mode)
     if (D_002C6750 > 0) {
         func_00236960("DiskReady ended\n");
     }
-    result = *(int *)EE_UNCACHED(D_002C81C0);
+    int result = *(int *)EE_UNCACHED(D_002C81C0);
     SignalSema(D_002C6770);
     return result;
 }

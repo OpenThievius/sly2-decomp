@@ -7,12 +7,10 @@ s32 FSwLoadBusy(SW *);
 extern SW B_003DD490;
 
 s32 FTaskRunning(TASK *task) {
-    s32 state;
-
     if (task->field_0x50 != 0) {
         return 0;
     }
-    state = task->cause;
+    s32 state = task->cause;
     if (state == 2) {
         return 0;
     }

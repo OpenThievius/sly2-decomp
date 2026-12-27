@@ -16,45 +16,27 @@ void func_002505B0(MPEGDEC *decoder, MpegReference *reference, int fieldOffset, 
     int index = decoder->buffers[decoder->bufferIndex].blockCount;
     MPEGBLOCK *luma = &decoder->buffers[decoder->bufferIndex].blocks[index];
     MPEGBLOCK *chroma = &decoder->buffers[decoder->bufferIndex].blocks[4 + index];
-    int x;
     int y;
-    int lumaX;
-    int lumaY;
-    int blockX;
-    int blockY;
-    int fraction;
-    int offset;
     int base;
-    u8 *upper;
-    u8 *lower;
     u8 *source;
-    int routine;
-    int chromaVectorY;
-    int chromaVectorX;
-    int chromaHeight;
-    int chromaRow;
-    int chromaOffset;
-    u8 *block;
-    int xHalf;
-    int yHalf;
 
-    x = (vectorX >> 1) + column;
+    int x = (vectorX >> 1) + column;
     if (fieldPrediction) {
         y = ((vectorY >> 1) << 1) + row + (rowOffset + fieldOffset);
     } else {
         y = (vectorY >> 1) + row + (rowOffset + fieldOffset);
     }
-    lumaX = x >> 4;
-    lumaY = y >> 4;
-    upper = reference->base + (lumaX * reference->width + lumaY) * 0x180;
-    lower = reference->base + (lumaX * reference->width + lumaY + reference->width) * 0x180;
+    int lumaX = x >> 4;
+    int lumaY = y >> 4;
+    u8 *upper = reference->base + (lumaX * reference->width + lumaY) * 0x180;
+    u8 *lower = reference->base + (lumaX * reference->width + lumaY + reference->width) * 0x180;
     decoder->buffers[decoder->bufferIndex].upper[index] = upper;
     decoder->buffers[decoder->bufferIndex].lower[index] = lower;
     luma->address = output + (destinationRow + row) * 32;
     luma->offset = x - (lumaX << 4);
-    fraction = y - (lumaY << 4);
-    xHalf = vectorX & 1;
-    yHalf = vectorY & 1;
+    int fraction = y - (lumaY << 4);
+    int xHalf = vectorX & 1;
+    int yHalf = vectorY & 1;
     if (yHalf) {
         if (fraction + (height << fieldPrediction) > 15) {
             luma->firstCount = (16 >> fieldPrediction) - (fraction >> fieldPrediction) - 1;
@@ -82,20 +64,20 @@ void func_002505B0(MPEGDEC *decoder, MpegReference *reference, int fieldOffset, 
         luma->secondSource = lower + fraction * 16;
     }
     luma->stride = 16 << fieldPrediction;
-    routine = (average << 2) | (xHalf << 1) | yHalf;
-    chromaVectorY = vectorY / 2;
-    chromaVectorX = vectorX / 2;
-    chromaHeight = height >> 1;
-    chromaRow = row >> 1;
+    int routine = (average << 2) | (xHalf << 1) | yHalf;
+    int chromaVectorY = vectorY / 2;
+    int chromaVectorX = vectorX / 2;
+    int chromaHeight = height >> 1;
+    int chromaRow = row >> 1;
     x = (chromaVectorX >> 1) + (column >> 1);
     if (fieldPrediction) {
         y = ((chromaVectorY >> 1) << 1) + chromaRow + ((rowOffset >> 1) + fieldOffset);
     } else {
         y = (chromaVectorY >> 1) + chromaRow + ((rowOffset >> 1) + fieldOffset);
     }
-    blockX = x >> 3;
-    blockY = y >> 3;
-    chromaOffset = ((destinationRow + chromaRow) << 4) + 0x200;
+    int blockX = x >> 3;
+    int blockY = y >> 3;
+    int chromaOffset = ((destinationRow + chromaRow) << 4) + 0x200;
     fraction = y - (blockY << 3);
     xHalf = chromaVectorX & 1;
     yHalf = chromaVectorY & 1;
@@ -118,8 +100,8 @@ void func_002505B0(MPEGDEC *decoder, MpegReference *reference, int fieldOffset, 
             chroma->secondCount = 0;
         }
     }
-    offset = ((blockX - lumaX) * 2 + (blockY - lumaY)) * 0x180;
-    block = source + offset;
+    int offset = ((blockX - lumaX) * 2 + (blockY - lumaY)) * 0x180;
+    u8 *block = source + offset;
     if (decoder->sameFrame == 0) {
         chroma->firstSource = block + (fraction * 8 + 0x100);
         chroma->secondSource = block + (fraction * 8 + 0x400);

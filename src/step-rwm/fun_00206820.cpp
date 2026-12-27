@@ -3,9 +3,8 @@ struct OBJ { int pad0[3]; virtual void p0(); virtual void p1(); virtual void Cal
 struct ARGS { int *values; };
 extern "C" void func_00206820(OBJ *object)
 {
-    int value;
     ARGS args;
-    value = 0;
+    int value = 0;
     args.values = &value;
     object->StopA(0);
     object->Call(0xF, 0, 1, &args, 0);

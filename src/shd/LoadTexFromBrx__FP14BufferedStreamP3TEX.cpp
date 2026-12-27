@@ -7,14 +7,13 @@ extern "C" CLUT *B_003DCFFC;
 void LoadTexFromBrx(BufferedStream *pbis, TEX *ptex)
 {
     ALLOCREQ req;
-    int i;
     ReadBufferedStreamBytes(pbis, 8, ptex);
     int cbmp = ptex->cbmp;
     if (cbmp != 0) {
         req.cb = cbmp * sizeof(BMP *);
         req.cbAlign = 0x10;
         ptex->abmp = (BMP **)PvAllocSwImpl__Fi(&req);
-        for (i = 0; i < ptex->cbmp; i++) {
+        for (int i = 0; i < ptex->cbmp; i++) {
             unsigned index = pbis->ReadU16();
             ptex->abmp[i] = B_003DCFF4 + index;
         }
@@ -24,7 +23,7 @@ void LoadTexFromBrx(BufferedStream *pbis, TEX *ptex)
         req.cb = cpal * sizeof(CLUT *);
         req.cbAlign = 0x10;
         ptex->apal = (CLUT **)PvAllocSwImpl__Fi(&req);
-        for (i = 0; i < ptex->cpal; i++) {
+        for (int i = 0; i < ptex->cpal; i++) {
             unsigned index = pbis->ReadU16();
             if (index == 0xFFFF)
                 ptex->apal[i] = 0;

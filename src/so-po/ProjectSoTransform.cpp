@@ -12,9 +12,8 @@ int FXfKindDynamic(int);
 void bevy_physics_driven_22de88(SO *);
 void ProjectSoTransform(SO *pso)
 {
-    int index;
     func_001F3900(pso);
-    for (index = 0; index < pso->cgeom; index++) {
+    for (int index = 0; index < pso->cgeom; index++) {
         GEOM *pgeom = &pso->ageom[index];
         if ((u32)pgeom->grf != 0) IntegrateCloth(pgeom, g_2dded0[1]);
     }
@@ -41,7 +40,7 @@ void ProjectSoTransform(SO *pso)
         }
     }
     bevy_physics_driven_22de88(pso);
-    for (index = 0; index < pso->cgeom; index++) {
+    for (int index = 0; index < pso->cgeom; index++) {
         GEOM *pgeom = &pso->ageom[index];
         if ((pgeom->grf & 0x4000000000000UL) == 0) func_001F38A8(pgeom);
     }

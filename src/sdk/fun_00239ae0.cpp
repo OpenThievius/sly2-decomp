@@ -15,10 +15,6 @@ extern AlarmBlock_44C300 B_0044C300[128];
 extern AlarmState_2C5A30 D_002C5A30;
 extern char func_00239F28[];
 s32 func_00239AE0(s32 flags) {
-    s32 i;
-    s32 handlerId;
-    s32 hadPending;
-    s32 control;
     if (D_002C5A30.handlerId >= 0) {
         return 0x80008001;
     }
@@ -26,18 +22,18 @@ s32 func_00239AE0(s32 flags) {
     D_002C5A30.field10 = 0;
     memset(B_0044C300, 0, 0x2000);
     D_002C5A30.pool = B_0044C300;
-    for (i = 0x7F; i >= 0; i--) {
+    for (s32 i = 0x7F; i >= 0; i--) {
         B_0044C300[i].next = &B_0044C300[i + 1];
     }
     B_0044C300[0x7F].next = 0;
     func_0023A618();
-    handlerId = AddIntcHandler2(0xB, func_00239F28, 0, 0);
+    s32 handlerId = AddIntcHandler2(0xB, func_00239F28, 0, 0);
     if (handlerId < 0) {
         return 0x80009021;
     }
     D_002C5A30.handlerId = handlerId;
-    hadPending = func_00239450();
-    control = EE_REGISTER(volatile s32, 0x10001010);
+    s32 hadPending = func_00239450();
+    s32 control = EE_REGISTER(volatile s32, 0x10001010);
     control = (control & 0xFFFFFFFC) | flags;
     control |= 0x300;
     if (!(control & 0x80)) {

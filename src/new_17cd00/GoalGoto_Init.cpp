@@ -8,7 +8,7 @@ extern SW B_003DD490;
 extern "C" {
 void func_001EEF68(GOALGOTO *pgoal);
 
-// Member stores (pgoal->state = -1 and the others) let gcc hoist the load of ((GLOBAL3E1A5C *)B_003DD490.ppzgraph) above them (score 10); retail's
+// Member stores (pgoal->state = -1 and the others) let gcc hoist the load of B_003DD490.ppzgraph above them (score 10); retail's
 // order needs the stores through a byte pointer, so the offsets stay casts here.
 void GoalGoto_Init(GOALGOTO *pgoal) {
     char *base = (char *)pgoal;

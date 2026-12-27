@@ -35,15 +35,13 @@ union DoubleWords {
 double rint(double x) {
     int highWord;
     unsigned int lowWord;
-    int exponent;
-    int sign;
     unsigned int mask;
     double sum;
     double result;
     DoubleWords frameSlot;
     SPLIT_WORDS(highWord, lowWord, x);
-    sign = (highWord >> 31) & 1;
-    exponent = ((highWord >> 20) & 0x7FF) - 0x3FF;
+    int sign = (highWord >> 31) & 1;
+    int exponent = ((highWord >> 20) & 0x7FF) - 0x3FF;
     if (exponent < 20) {
         if (exponent < 0) {
             if (((highWord & 0x7FFFFFFF) | lowWord) == 0) {

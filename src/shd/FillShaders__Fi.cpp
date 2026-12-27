@@ -93,7 +93,6 @@ void FillShaders(int grfshd) {
         case 3: {
             GIFS gifs;
             unsigned char rgba[4];
-            RGBA rgbaTex;
             gifs.AllocStatic(pdmaref->cqw, pdmaref->aqw);
             if (pshd->grf & 2) {
                 gifs.AddPrimBulk(0x7C, 0, 4, 0x4F12, 0);
@@ -151,7 +150,7 @@ void FillShaders(int grfshd) {
             gifs.Clear();
             gifs.AllocStatic(pdmaref->cqw, pdmaref->aqw);
             gifs.AddPrimBulk(0x4D, 0, 1, 4, 0);
-            rgbaTex = pshd->rgbaTex;
+            RGBA rgbaTex = pshd->rgbaTex;
             gifs.AddPrimPack(0, 1, 0xE);
             {
                 unsigned long sel = (pshd->grf & 1) == 0 ? 1 : 2;

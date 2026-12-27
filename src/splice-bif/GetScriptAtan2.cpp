@@ -5,8 +5,7 @@ extern "C" float atan2f(float, float);
 extern "C" CRef *GetScriptAtan2(CRef *result, int count, CRef *arguments)
 {
     float operands[2] __attribute__((aligned(16)));
-    int index;
-    for (index = 0; index < 2; index++) {
+    for (int index = 0; index < 2; index++) {
         if (arguments[index].m_tagk == TAGK_F32)
             operands[index] = arguments[index].m_tag.m_g;
         else

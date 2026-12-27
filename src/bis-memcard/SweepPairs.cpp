@@ -27,14 +27,12 @@ extern "C" void SweepPairs(void) {
     for (current = B_002DD280; current != B_002DD288;) {
         if (current->links.gen != g_2dd598[0])
             current->links.gen = g_2dd598[0];
-        PAIRNODE *next;
-        next = PairNodeFromLink(current->links.nextIndex, current->links.nextChunk);
+        PAIRNODE *next = PairNodeFromLink(current->links.nextIndex, current->links.nextChunk);
         current = next;
     }
     while (current != 0) {
         PAIRNODE *node = current;
-        PAIRNODE *next;
-        next = PairNodeFromLink(node->links.nextIndex, node->links.nextChunk);
+        PAIRNODE *next = PairNodeFromLink(node->links.nextIndex, node->links.nextChunk);
         current = next;
         if (node->links.gen != g_2dd598[0]) {
             UnlinkPairNode(node);

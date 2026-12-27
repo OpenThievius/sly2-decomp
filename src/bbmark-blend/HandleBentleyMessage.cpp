@@ -31,9 +31,8 @@ extern "C" void HandleBentleyMessage(BENTLEY *pbentley, int msgid, int *pv)
             }
         }
     } else {
-        int islot;
         BENTLEYSLOT *pslot = pbentley->aslot;
-        for (islot = 5; islot >= 0; islot--, pslot++) {
+        for (int islot = 5; islot >= 0; islot--, pslot++) {
             if (pslot->plo == (LO *)pv)
                 func_0018D698(pbentley, pslot, 0);
         }

@@ -25,14 +25,12 @@ extern "C" void SweepVarbs(void) {
     for (current = B_002DD290; current != B_002DD298;) {
         if (current->links.gen != g_2dd598[0])
             current->links.gen = g_2dd598[0];
-        VARBNODE *next;
-        next = VarbNodeFromLink(current->links.nextIndex, current->links.nextChunk);
+        VARBNODE *next = VarbNodeFromLink(current->links.nextIndex, current->links.nextChunk);
         current = next;
     }
     while (current != 0) {
         VARBNODE *node = current;
-        VARBNODE *next;
-        next = VarbNodeFromLink(node->links.nextIndex, node->links.nextChunk);
+        VARBNODE *next = VarbNodeFromLink(node->links.nextIndex, node->links.nextChunk);
         current = next;
         if (node->links.gen != g_2dd598[0]) {
             UnlinkVarbNode(node);

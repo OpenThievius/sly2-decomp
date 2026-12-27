@@ -9,11 +9,9 @@ void func_00208540(STEPGUARD *, LO *);
 /* GoalPostRun_Activate */
 void func_001555E0(GOALPOSTRUN *pgoal)
 {
-    STEPGUARDPOSTS *pguard;
-
     func_001EEF70(pgoal);
     func_00208540((STEPGUARD *)pgoal->pstep, pgoal->ptarget);
-    pguard = (STEPGUARDPOSTS *)pgoal->pstep;
+    STEPGUARDPOSTS *pguard = (STEPGUARDPOSTS *)pgoal->pstep;
     if ((pguard->tickPick - pguard->field_0x33C) >= 0x5A) {
         pgoal->ppost = func_00155868(pgoal);
     }

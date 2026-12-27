@@ -625,12 +625,9 @@ extern "C" QW CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR_14E920();
 
 extern "C" void ResetCmAdjust__FP2CMP2SOP6CPDEFI(CM *pcm)
 {
-    VECTOR *pvSecond;
-    VECTOR *pvFirst;
-
     pcm->dposAdjust = CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR_14E920();
-    pvSecond = &pcm->field_0x2F0;
-    pvFirst = &pcm->vAdjust;
+    VECTOR *pvSecond = &pcm->field_0x2F0;
+    VECTOR *pvFirst = &pcm->vAdjust;
     pvFirst->z = 0.0f;
     pvFirst->y = 0.0f;
     pcm->vAdjust.x = 0.0f;
@@ -701,14 +698,12 @@ extern "C" QW FindCmClosestClearPos(int cpso, SOBSP **apso, QW pos, float sRadiu
     float du = 5.0f / sRadius;
     float uBest = 3.402823466e+38f;
     QW posBest = pos;
-    int iring;
 
-    for (iring = 0; iring < 9; iring++) {
+    for (int iring = 0; iring < 9; iring++) {
         int cpoint = D_002BD8B0[iring];
         float radTilt = (float)(iring - 4) * 0.3926991f;
-        int ipoint;
 
-        for (ipoint = 0; ipoint < cpoint; ipoint++) {
+        for (int ipoint = 0; ipoint < cpoint; ipoint++) {
             float uFrom;
             float uTo;
             QW offset = ComputeDirectionFromAngles((float)ipoint * 3.1415927f / (float)cpoint, radTilt, 1.0f);
@@ -957,9 +952,7 @@ extern "C" void func_0014F4E0(CM *pcm, QW vecDegrees)
 
 extern "C" void SetCmFov(CM *pcm, f32 radFov)
 {
-    s32 fChanged;
-
-    fChanged = (__builtin_fabsf(radFov - pcm->radFov) > 0.0001f) ? 1 : 0;
+    s32 fChanged = (__builtin_fabsf(radFov - pcm->radFov) > 0.0001f) ? 1 : 0;
     pcm->radFov = radFov;
     pcm->radFovTarget = radFov;
     pcm->dradFov = 0.0f;
@@ -970,9 +963,7 @@ extern "C" void SetCmFov(CM *pcm, f32 radFov)
 
 void func_0014F5F8(CM *pcm, f32 radFovTarget)
 {
-    CPLCY *pcplcy;
-
-    pcplcy = pcm->acpr[0].pcplcy;
+    CPLCY *pcplcy = pcm->acpr[0].pcplcy;
     pcm->radFovTarget = radFovTarget;
     if (pcplcy != 0) {
         pcplcy->savedRadFovTarget = radFovTarget;

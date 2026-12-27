@@ -49,8 +49,7 @@ extern "C" float g_2bdd14;
 extern "C" float g_2bdd18;
 
 extern "C" void InitSwHitFxParms(SW *psw) {
-    HITFXDEF *obj;
-    obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C2, -1);
+    HITFXDEF *obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C2, -1);
     obj->fSense = 0;
     psw->phitfxdef = obj;
     obj->Remove();
@@ -159,10 +158,9 @@ extern "C" {
 void InitXfm();
 void func_001A6CA8(HITFXSENSOR *, s32);
 void InitHitFxSensor(HITFXSENSOR *sensor) {
-    s32 flags;
     InitXfm();
     func_001A6CA8(sensor, 0);
-    flags = sensor->grfSw;
+    s32 flags = sensor->grfSw;
     if ((flags ^ 1) & 1) {
         sensor->pgrfentry->grf |= 2;
         return;

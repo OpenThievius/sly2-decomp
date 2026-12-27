@@ -161,8 +161,7 @@ void HookupPzgraph(PZGRAPH *pgraph)
 {
     LO *aplo[0x400];
     ALLOCREQ req;
-    int ipathzone;
-    for (ipathzone = 0; ipathzone < pgraph->cpathzone; ipathzone++) {
+    for (int ipathzone = 0; ipathzone < pgraph->cpathzone; ipathzone++) {
         PATHZONE *ppathzone = (PATHZONE *)PloFindSwObject_thunk(B_003DD490, 5, pgraph->aoidPathzone[ipathzone], 0);
         ppathzone->ipathzone = ipathzone;
         pgraph->appathzone[ipathzone] = ppathzone;
@@ -228,14 +227,11 @@ extern "C" void BuildPzgraphAdjacency(PZGRAPH *pzg)
 }
 
 extern "C" void ResetPathzoneQuery(PATHZONE *pzone, PATHQUERY *pquery) {
-    s32 cepLast;
-    s32 cepLastY;
-
     memset(pquery, 0, 0x40);
-    cepLast = pzone->cep - 2;
+    s32 cepLast = pzone->cep - 2;
     pquery->iepMaxX = cepLast;
     pquery->iepMinX = cepLast;
-    cepLastY = pzone->cep - 2;
+    s32 cepLastY = pzone->cep - 2;
     pquery->stamp = -1;
     pquery->iepMaxY = cepLastY;
     pquery->iepMinY = cepLastY;
@@ -594,9 +590,8 @@ extern "C" void RemovePzlinkHierarchy(void)
 extern "C" s32 FIsBasicDerivedFrom(void *object, s32 kind);
 
 extern "C" void func_001C20E8(PZLINK *plink, void *pobject) {
-    u32 count;
     TARGETSLOT *slot;
-    count = plink->ctarget;
+    u32 count = plink->ctarget;
     if (count < 6) {
         plink->ctarget = count + 1;
         slot = &plink->atarget[count];

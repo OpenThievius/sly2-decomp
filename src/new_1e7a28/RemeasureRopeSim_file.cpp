@@ -54,9 +54,7 @@ extern "C" {
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
 
 void RemeasureRopeSim(struct ROPESIM *sim) {
-    struct CRV *pcrv;
-
-    pcrv = sim->pcrv;
+    struct CRV *pcrv = sim->pcrv;
     CopyAb__FPvT0Ui(sim->as, pcrv->as, pcrv->ccv * 4);
 }
 }

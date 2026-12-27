@@ -87,8 +87,7 @@ extern "C" void UpdateCplookat(CPLOOKAT *policy)
     }
     posFocus.v.z = 150.0f;
 
-    VECTORQUAD posLook;
-    posLook = posFocus;
+    VECTORQUAD posLook = posFocus;
     posLook.v.z += GLimitLm(&D_002BDAE0, GEvaluateClq(&D_002BDAD0, distance));
 
     QW side = Normalize(CrossProduct(between.q, g_2a2dc0));

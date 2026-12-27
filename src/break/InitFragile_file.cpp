@@ -42,9 +42,8 @@ struct FRAGILE : SO {
 extern "C" void InitSo();
 
 void InitFragile(FRAGILE *fragile) {
-    VECTOR *paxis;
     InitSo();
-    paxis = &fragile->axis;
+    VECTOR *paxis = &fragile->axis;
     fragile->axis.x = 1.0f;
     paxis->y = 0.0f;
     paxis->z = 0.0f;

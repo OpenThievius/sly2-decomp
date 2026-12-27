@@ -25,12 +25,11 @@ extern "C" void DrawLoadingLogo(GIFS *pgifs, AFFINE2D *pxf, float alpha)
     RGBA rgba;
     LOGOVERTEX vec;
     LOGOVERTEX pos;
-    unsigned int ipart;
 
     AddPrimPack__4GIFSiiUl(pgifs, 0, 1, 0xE);
     PackAD__4GIFSll(pgifs, 0x47, 0x31001);
     PackAD__4GIFSll(pgifs, 0x42, 0x44);
-    for (ipart = 0; ipart < 5; ipart++) {
+    for (unsigned int ipart = 0; ipart < 5; ipart++) {
         LOGOPART *ppart = &B_003D3A00[ipart];
         AddPrimPack__4GIFSiiUl(pgifs, 0, 2, 0xE1);
         rgba = ppart->rgba;

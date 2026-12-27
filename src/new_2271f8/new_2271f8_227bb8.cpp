@@ -90,17 +90,15 @@ extern "C" int func_00227D20(VOLUME *pvolume, QW pos, float radius)
     int fInside = 0;
     char frame[16];
     ALLOCREQ req;
-    int cnode;
-    void *pscratch;
     CStackFrame_Construct(frame);
     int count = pvolume->cnode;
     int limit = 0x1554;
     int clamped = limit < count ? 0x1555 : count;
-    cnode = clamped;
+    int cnode = clamped;
     ALLOCREQ *preq = &req;
     preq->cb = clamped * 12;
     preq->cbAlign = 0x10;
-    pscratch = AllocateBackMemory(preq);
+    void *pscratch = AllocateBackMemory(preq);
     QW posLocal = ConvertAloPos(0, pvolume, pos);
     int result = PruneBsp__FP3BSPP6VECTORfPP3BSP(pvolume->pbsp, (BSP *)0x7FFFFFFF, posLocal, radius, &cnode, &pscratch);
     if (result == 0 || result == 2)

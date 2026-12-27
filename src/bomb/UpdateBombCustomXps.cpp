@@ -24,8 +24,7 @@ extern "C" void UpdateBombCustomXps(BOMB *bomb)
 {
     CListWalk walk(&B_003E13B4);
     LSG lsg;
-    int ixp;
-    for (ixp = 0; ixp < bomb->cXp; ixp++) {
+    for (int ixp = 0; ixp < bomb->cXp; ixp++) {
         UpdateSwPox(&B_003DD490, bomb->poxa, bomb->axp[ixp].pso->poxa, 2);
     }
     bomb->cXp = 0;

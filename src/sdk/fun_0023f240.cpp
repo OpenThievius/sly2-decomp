@@ -3,15 +3,11 @@
 extern "C" {
 /* reads an unsigned LEB128 number at bytes into *value and returns the address after it */
 u8 *func_0023F240(u8 *bytes, s32 *value) {
-    s32 result;
-    s32 shift;
-    u8 *cursor;
-    u8 byte;
     u8 nextByte;
-    byte = *bytes;
-    shift = 0;
-    cursor = bytes + 1;
-    result = byte & 0x7F;
+    u8 byte = *bytes;
+    s32 shift = 0;
+    u8 *cursor = bytes + 1;
+    s32 result = byte & 0x7F;
     if (byte & 0x80) {
         do {
             nextByte = *cursor;

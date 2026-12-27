@@ -245,9 +245,8 @@ extern "C" void TeleportGuardScript(GOAL *pgoal, QW target, float radTarget)
 
 extern "C" void func_00171C18(GUARDSCRIPTBEH *script, SCRIPTRESUME *pose) {
     PCMD *command;
-    s32 modePath;
 
-    modePath = ((STEPGUARD *)script->pstep)->modePath;
+    s32 modePath = ((STEPGUARD *)script->pstep)->modePath;
     if (modePath == -1) {
         command = script->pcmd;
         pose->pcmd = command;
@@ -288,9 +287,8 @@ extern "C" void GoalBrain_SetCommand(void *behavior, int *message);
 
 extern "C" void func_00171CF8(void *guard, s32 commandArgument) {
     int message[0x1c];
-    void *behavior;
 
-    behavior = func_00205458(guard, 0x9C);
+    void *behavior = func_00205458(guard, 0x9C);
     if (behavior != 0) {
         memset_171CF8(message, 0, 0x70);
         message[0] = 5;
@@ -318,11 +316,8 @@ extern "C" void func_00171D58(void *self, LO *plo) {
 extern "C" GOALBRAIN *func_00205458_171DA8(s32, s32);
 
 extern "C" s32 func_00171DA8(s32 guard, void *commandArgument) {
-    s32 isMatch;
-    GOALBRAIN *brain;
-
-    brain = func_00205458_171DA8(guard, 0x9C);
-    isMatch = 0;
+    GOALBRAIN *brain = func_00205458_171DA8(guard, 0x9C);
+    s32 isMatch = 0;
     if (brain != 0) {
         if (brain->cmd.type == 5) {
             isMatch = brain->cmd.args.arg == commandArgument;

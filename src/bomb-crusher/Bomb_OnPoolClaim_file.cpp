@@ -34,11 +34,8 @@ extern "C" s32 FIgnoreSoIntersection();
 extern "C" s32 IMax(s32, s32);
 
 extern "C" s32 FIgnoreBombIntersection(BOMB *bomb, BOMB *other) {
-    s32 result;
-    BOMB *owner;
-
-    result = FIgnoreSoIntersection();
-    owner = bomb->pbombOwner;
+    s32 result = FIgnoreSoIntersection();
+    BOMB *owner = bomb->pbombOwner;
     if (*(s32 *)other->prootEntry == *(s32 *)owner->prootEntry) {
         result = IMax(result, 1);
     }

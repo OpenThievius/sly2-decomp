@@ -24,10 +24,8 @@ extern void *D_002CD378[];
 
 extern "C" CM *CM_Construct(CM *pcm) {
 #ifdef __mips__
-    CPLCY *pcplcy;
-
     pcm->pframe = 0;
-    pcplcy = &pcm->cplookat;
+    CPLCY *pcplcy = &pcm->cplookat;
     pcm->psidebag = 0;
     ((BASICVIEW *)pcm)->vtable = D_002CA4D0;
     InitCpman(&pcm->cpman);

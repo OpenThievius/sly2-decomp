@@ -4,8 +4,7 @@
 void *memmove(void *, const void *, unsigned int);
 void RemoveGuardIgnoredClass(STEPGUARD *guard, int cid)
 {
-    int index;
-    for (index = 0; index < guard->cignoredClass; index++) {
+    for (int index = 0; index < guard->cignoredClass; index++) {
         int *list = guard->aignoredClass;
         if (list[index] == cid) {
             memmove(&list[index], &list[index + 1], (guard->cignoredClass - index) * 4 - 4);

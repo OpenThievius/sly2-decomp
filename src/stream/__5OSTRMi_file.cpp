@@ -93,7 +93,6 @@ extern char RO_STR_002A8910[];
 void Flush__5OSTRM(OSTRM_20D798 *self)
 {
     char buf[0x90];
-    int done;
     char *src;
     int chunk;
     int remaining;
@@ -104,7 +103,7 @@ void Flush__5OSTRM(OSTRM_20D798 *self)
         return;
     if (self->fd < 0) {
         src = self->data;
-        for (done = 0; done < self->count; done += chunk) {
+        for (int done = 0; done < self->count; done += chunk) {
             remaining = self->count - done;
             chunk = 0x80;
             if (!(remaining > 0x7F))

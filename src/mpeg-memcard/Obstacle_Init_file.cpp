@@ -97,10 +97,8 @@ extern "C" s32 B_003E1A4C;
 #endif
 
 extern "C" void Obstacle_RemoveLoHierarchy(OBSTACLE *obstacle) {
-    OBSTACLE *group;
-
     RemoveLoHierarchy();
-    group = obstacle->group;
+    OBSTACLE *group = obstacle->group;
     if (group != 0) {
         ObstacleGroup_Dissolve_1BC198(group);
     }
@@ -571,9 +569,7 @@ extern "C" {
 void RemovePathzoneObstacle(PATHZONE *, OBSTACLE *);
 
 void Obstacle_RemoveFromPathzone(OBSTACLE *obstacle) {
-    PATHZONE *pathzone;
-
-    pathzone = obstacle->ppathzone;
+    PATHZONE *pathzone = obstacle->ppathzone;
     if (pathzone != 0) {
         RemovePathzoneObstacle(pathzone, obstacle);
         obstacle->ppathzone = 0;
@@ -1005,8 +1001,7 @@ extern "C" void MergeObstacles(int cpobstacle, OBSTACLE **apobstacle)
         if (*(s32 *)pobstacle->unknown_0x1C0) {
             DLI iterator;
             PushDli(&iterator, &pobstacle->members);
-            OBSTACLE *pchild;
-            for (pchild = (OBSTACLE *)PvFirst(&iterator); pchild; pchild = (OBSTACLE *)PvStep(&iterator)) {
+            for (OBSTACLE *pchild = (OBSTACLE *)PvFirst(&iterator); pchild; pchild = (OBSTACLE *)PvStep(&iterator)) {
                 RemoveDlEntry_1BDE80(&pobstacle->members, pchild);
                 pchild->group = 0;
                 Obstacle_JoinGroup(pchild, pgroup);

@@ -65,9 +65,7 @@ extern "C" {
 void AddSafePointOnMember(void *, void *, void *, f32); /* extern */
 
 void UpdateJtPipeLook(JTPIPE *pjtpipe) {
-    PIPE *pmember;
-
-    pmember = pjtpipe->ppath;
+    PIPE *pmember = pjtpipe->ppath;
     if (pmember->member.field_0xC == 0) {
         AddSafePointOnMember(pjtpipe->pjt->PvPart9E0(), (pmember == NULL) ? NULL : &pmember->member, pmember, pjtpipe->s);
     }

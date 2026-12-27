@@ -3,13 +3,10 @@
 extern "C" {
 /* reads a signed LEB128 number at bytes into *value and returns the address after it */
 u8 *func_0023F288(u8 *bytes, s32 *value) {
-    s32 result;
-    u32 shift;
-    u8 *cursor;
     u8 byte;
-    cursor = bytes;
-    shift = 0;
-    result = 0;
+    u8 *cursor = bytes;
+    u32 shift = 0;
+    s32 result = 0;
     do {
         byte = *cursor;
         cursor += 1;

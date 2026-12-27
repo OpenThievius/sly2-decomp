@@ -72,7 +72,6 @@ extern "C" void PlaceSpriteKeyCharacters(float tKey, float dt, SPRITELABEL *labe
         }
         if (place->fTween != 0 && slot->pxfTo != 0 && slot->tFrom < slot->tTo) {
             LM limits;
-            float u;
             {
                 LM range;
                 memset(&range, 0, sizeof(LM));
@@ -80,7 +79,7 @@ extern "C" void PlaceSpriteKeyCharacters(float tKey, float dt, SPRITELABEL *labe
                 range.gMax = slot->tTo;
                 limits = range;
             }
-            u = (GLimitLm(&limits, dt) - slot->tFrom) / (slot->tTo - slot->tFrom);
+            float u = (GLimitLm(&limits, dt) - slot->tFrom) / (slot->tTo - slot->tFrom);
             {
                 AFFINE2D xfLerped; /* written, never read, as in retail */
                 AFFINE2D lerped;

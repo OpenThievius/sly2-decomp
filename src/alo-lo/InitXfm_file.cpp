@@ -61,10 +61,9 @@ extern "C" {
 void func_00231220(XFM *pxfm, XFM *pxfmSrc, XF **ppxf) {
     s32 index;
     SO *psoSrc;
-    XF *pxfSrc;
     XF *pxfNew;
 
-    pxfSrc = *ppxf;
+    XF *pxfSrc = *ppxf;
     if (pxfSrc != (XF *)0) {
         psoSrc = pxfmSrc->psoParent;
         index = (s32) (pxfSrc - psoSrc->axf);
@@ -195,12 +194,10 @@ extern "C" {
 extern void *D_002C44F0[64]; /* src/data/new_160260.cpp: an XF template (identity matrices) */
 
 XF *func_00231550(XFM *xfm, MATRIX4 *matrix) {
-    XF *result;
-
     if (matrix != 0) {
         *matrix = xfm->matLocal;
     }
-    result = xfm->pxf;
+    XF *result = xfm->pxf;
     if (result == 0) {
         result = (XF *)D_002C44F0;
     }

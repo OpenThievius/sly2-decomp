@@ -371,11 +371,10 @@ extern "C" void ReadAnalogStick(JOY *pjoy, u8 rawX, u8 rawY, float *xOut, float 
 extern "C" s32 PollPadInput(JOY *self)
 {
     u8 report[PAD_REPORT_SIZE];
-    s32 connected;
     s32 previousButtons;
     float previousX, previousY, previousRightX, previousRightY;
 
-    connected = 1;
+    s32 connected = 1;
     memset(report, 0, PAD_REPORT_SIZE);
     if (scePadRead(self->port, self->slot, report) > 0) {
         previousButtons = self->grfbtnLatest;

@@ -13,9 +13,7 @@ extern s32 B_003E1590;
 #endif
 
 s32 PshdframesOrFirst(void) {
-    s32 var_v0;
-
-    var_v0 = PshdframesFromOid();
+    s32 var_v0 = PshdframesFromOid();
     if (var_v0 == 0) {
         var_v0 = B_003E1590;
     }

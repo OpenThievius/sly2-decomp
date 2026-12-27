@@ -147,7 +147,6 @@ extern char g_2dea28[];
 
 void func_001CDA80(SW *sw)
 {
-    int index;
     func_001A3EE8(sw);
     sw->field_0x3D60 += 1;
     B_003D4A50_1CDA80 = B_003B3980;
@@ -155,7 +154,7 @@ void func_001CDA80(SW *sw)
         sw->frameLast = sw->frame;
         func_001CD9E0_1CDA80(sw);
     }
-    index = 0;
+    int index = 0;
     sw->pigrfentryRunning = &index;
     for (index = 0; index < sw->cgrfentry; index++) {
         GRFENTRY *pgrfentry = &sw->agrfentry[index];

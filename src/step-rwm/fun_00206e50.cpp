@@ -6,12 +6,10 @@ void RemoveGuardIgnoredClass(STEPGUARD *, s32);
 extern s32 D_002C3D10[5];
 
 void func_00206E50(STEPGUARD *pguard) {
-    s32 *pcid;
     s32 cid;
-    u32 icid;
 
-    icid = 0;
-    pcid = D_002C3D10;
+    u32 icid = 0;
+    s32 *pcid = D_002C3D10;
     do {
         cid = *pcid;
         icid += 1;

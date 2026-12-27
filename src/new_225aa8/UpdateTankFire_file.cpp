@@ -80,7 +80,6 @@ extern "C" void UpdateTankFov(TANK *ptank)
         VECTORQUAD dpos;
         VECTORQUAD dposLocal;
         VECTOR view;
-        SMPA smpa;
         SO *psoAim = (SO *)ptank->ploAim;
         float radius = 0.0f;
         if (psoAim->poxa != 0)
@@ -112,7 +111,7 @@ extern "C" void UpdateTankFov(TANK *ptank)
         fov = GMax(fovNear, fov);
         float uGoal = GLimitLm__FP2LMf(&g_2bbb60, 1.0f - GFracLm(&ptank->lmSkill, fov));
         float uZoom = ptank->uZoom;
-        smpa = D_002A97B0;
+        SMPA smpa = D_002A97B0;
         ScaleSmpa(&smpa, GLerpLm(&D_002C4418, __builtin_fabsf(uGoal - uZoom)));
         ptank->uZoom = ApproachValueClampingVelocity(uZoom, ptank->duZoom, uGoal, g_2dded0.dt, &smpa, &ptank->duZoom);
     } else if (ptank->pjoy != 0) {
@@ -155,11 +154,8 @@ s32 FIgnoreSoIntersection(SO *pso, SO *psoOther);
 s32 IMax(s32, s32);
 
 s32 FIgnoreTankIntersection(TANK *ptank, SO *psoOther) {
-    s32 result;
-    LO *ploCloneSrc;
-
-    result = FIgnoreSoIntersection(ptank, psoOther);
-    ploCloneSrc = ptank->ploCloneSrc;
+    s32 result = FIgnoreSoIntersection(ptank, psoOther);
+    LO *ploCloneSrc = ptank->ploCloneSrc;
     if (ploCloneSrc != 0) {
         if (psoOther->pscope == ploCloneSrc->pscope) {
             result = IMax(result, 1);
@@ -218,8 +214,7 @@ extern SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_2263f8(s32 initializeP, s32 priority) {
     if ((priority == 0xFFFF) && (initializeP != 0)) {
-        s32 count;
-        count = B_002DD2E0 + 1;
+        s32 count = B_002DD2E0 + 1;
         B_002DD2E0 = count;
         if (count == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);

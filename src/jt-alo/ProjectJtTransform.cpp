@@ -5,9 +5,7 @@ QW PosLoWorld(void *);
 void ProjectSoTransform(SO *);
 
 void ProjectJtTransform(SLY *self) {
-    QW partPosition;
-
-    partPosition = PosLoWorld(self->apartHide[1]);
+    QW partPosition = PosLoWorld(self->apartHide[1]);
     self->cbounds = 0;
     self->abounds[1] = partPosition;
     ProjectSoTransform(self);

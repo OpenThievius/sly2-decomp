@@ -30,8 +30,6 @@ extern "C" void LoadTaskFromBrx(TASK *task, BufferedStream *stream)
 {
     char frame[0x10];
     ALLOCREQ req;
-    int index;
-    int secondIndex;
     CStackFrame_Construct(frame);
     req.cb = 0x200;
     task->atoggle = AllocateBackMemory(Aligned(&req));
@@ -48,7 +46,7 @@ extern "C" void LoadTaskFromBrx(TASK *task, BufferedStream *stream)
     task->aprereq = (TASK **)AllocateZeroedFrontMemory(Aligned(&req));
     req.cb = task->cprereq * 4;
     task->aoidPrereq = (s32 *)PvAllocSwImpl__Fi(Aligned(&req));
-    for (index = 0; index < task->cprereq; index++) {
+    for (int index = 0; index < task->cprereq; index++) {
         task->aoidPrereq[index] = ReadBufferedS32(stream);
     }
     int secondCount = ReadBufferedU8(stream);
@@ -57,7 +55,7 @@ extern "C" void LoadTaskFromBrx(TASK *task, BufferedStream *stream)
     task->adep = (TASK **)AllocateZeroedFrontMemory(Aligned(&req));
     req.cb = task->cdep * 4;
     task->aoidDep = (s32 *)PvAllocSwImpl__Fi(Aligned(&req));
-    for (secondIndex = 0; secondIndex < task->cdep; secondIndex++) {
+    for (int secondIndex = 0; secondIndex < task->cdep; secondIndex++) {
         task->aoidDep[secondIndex] = ReadBufferedS32(stream);
     }
     SkipBufferedBlock(stream);

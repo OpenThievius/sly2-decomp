@@ -41,10 +41,6 @@ void snd_PostMessage(void);
 void snd_SendIOPCommandNoWait(int command, int size, char *data, SoundCallback callback, u64 value)
 {
     int paused = 0;
-    int total;
-    int attempts;
-    char *destination;
-    int index;
 
     if (D_002C4684 == 0 && D_002C4640 == 0 && size == 0 && callback == 0) {
         func_00231F38(B_00443840, 1);
@@ -58,8 +54,8 @@ void snd_SendIOPCommandNoWait(int command, int size, char *data, SoundCallback c
         sceSifCallRpc(B_00443800, command, 1, 0, 0, B_00443840, 0xC, 0, 0);
         return;
     }
-    total = size + 4;
-    attempts = 0;
+    int total = size + 4;
+    int attempts = 0;
     if (total % 4 != 0) {
         total += 4 - total % 4;
     }
@@ -85,17 +81,17 @@ void snd_SendIOPCommandNoWait(int command, int size, char *data, SoundCallback c
     if (paused) {
         D_002C4684 = 1;
     }
-    destination = (char *)D_002C4660[D_002C4680] - (D_002C4668[D_002C4680] - 0x1000);
+    char *destination = (char *)D_002C4660[D_002C4680] - (D_002C4668[D_002C4680] - 0x1000);
     *(short *)destination = command;
     destination += 2;
     *(short *)destination = size;
     destination += 2;
     if (command != 0x68) {
-        for (index = 0; index < size; index++) {
+        for (int index = 0; index < size; index++) {
             destination[index] = data[index];
         }
     } else {
-        for (index = 0; index < 0xC; index++) {
+        for (int index = 0; index < 0xC; index++) {
             destination[index] = data[index];
         }
         memcpy(destination + 0xC, ((ExternalCommand *)data)->data, ((ExternalCommand *)data)->length);

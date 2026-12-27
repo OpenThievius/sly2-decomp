@@ -2919,12 +2919,10 @@ extern "C" {
 void func_00143DE8(LO *target, SEQNODE *owner);
 
 void SetSeqnodeDrive(SEQNODE *node, JSGE *precDrive, LO *ploDrive) {
-    LO *current;
-
     if (precDrive != node->precDrive) {
         node->precDrive = precDrive;
     }
-    current = node->ploDrive;
+    LO *current = node->ploDrive;
     if (ploDrive != current) {
         if (current != 0) {
             func_00143DE8(current, 0);
@@ -3114,9 +3112,7 @@ void func_001E53D8(SEQNODE *node) {
 extern "C" void UnsubscribeLoObject(LO *subscriber, SEQNODE *owner);
 
 extern "C" void ReleaseSeqnodeSma(SEQNODE *pseqnode) {
-    LO *sma;
-
-    sma = pseqnode->psma;
+    LO *sma = pseqnode->psma;
     if (sma != 0) {
         UnsubscribeLoObject(sma, pseqnode);
         pseqnode->psma->Slot2();

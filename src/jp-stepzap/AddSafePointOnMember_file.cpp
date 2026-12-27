@@ -106,7 +106,6 @@ extern "C" void AddSafePointOnGeom(void *plist, sptr geomword, QW pos)
 {
     SAFEPTLIST *list = (SAFEPTLIST *)plist;
     GEOM *pgeom = (GEOM *)geomword;
-    SAFEPT *slot;
     SAFEPT *history;
     int found = 1;
     for (; found < list->count; found++) {
@@ -129,7 +128,7 @@ extern "C" void AddSafePointOnGeom(void *plist, sptr geomword, QW pos)
             list->count = count + 1;
         memmove(&list->items[1], &list->items[0], list->count * 32 - 32);
     }
-    slot = &list->items[0];
+    SAFEPT *slot = &list->items[0];
     history = slot;
     memset(slot, 0, 0x20);
     if (pgeom != 0) {

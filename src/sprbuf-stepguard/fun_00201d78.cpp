@@ -15,14 +15,12 @@ struct BINOCRECON {
 extern "C" void func_00201D78(BINOCRECON *arg0, LO **arg1)
 {
     f32 *tail = arg0->pos;
-    float oldField10;
-    float oldField14;
     arg0->pos[0] = 0.0f;
     arg0->pplo = arg1;
     ((int *)tail)[1] = 0;
     ((int *)tail)[2] = 0;
-    oldField10 = arg0->pos[0];
-    oldField14 = tail[1];
+    float oldField10 = arg0->pos[0];
+    float oldField14 = tail[1];
     arg0->pos[0] = (oldField10 * 320.0f) + 320.0f;
     tail[1] = SCREEN_CENTER_Y;
     tail[2] = oldField14;

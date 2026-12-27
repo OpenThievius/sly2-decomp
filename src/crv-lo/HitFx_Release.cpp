@@ -10,9 +10,7 @@ void SidebagPtr_Assign(CSidebag **, int);
 
 void HitFx_Release(HITFX *pfx)
 {
-    s32 cRef;
-
-    cRef = pfx->cRef - 1;
+    s32 cRef = pfx->cRef - 1;
     pfx->cRef = cRef;
     if (cRef <= 0) {
         CFramePtr_Assign(&pfx->pframe, 0);

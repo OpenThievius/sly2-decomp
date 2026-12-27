@@ -7,12 +7,11 @@ extern const struct B16 { char b[16]; } RO_002A3AC0;
 
 CRef RefCallPasegaApplyAseg(BASIC *object, int count, CRef *args)
 {
-    B16 aotyp;
     int oid;
     float a;
     float b;
     int c;
-    aotyp = RO_002A3AC0;
+    B16 aotyp = RO_002A3AC0;
     CRef ref = RefSetArgsFromSplice(4, args, &aotyp, &oid, &a, &b, &c);
     ref.SetBasic(PasegaApplyAseg(object, oid, a, b, c));
     return ref;

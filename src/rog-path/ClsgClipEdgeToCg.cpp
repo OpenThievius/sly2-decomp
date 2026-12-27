@@ -40,7 +40,6 @@ extern "C" int ClsgClipEdgeToCg(CG *pcg, QW pos0, QW pos1, int clsgMax, LSG *als
 {
     CGSPAN span;
     CGSPAN aspan[32];
-    CGSPAN *pspan;
     LSG *plsg = 0;
     LSG *plsgCursor = alsg;
     CGE *acge = pcg->acge;
@@ -50,7 +49,7 @@ extern "C" int ClsgClipEdgeToCg(CG *pcg, QW pos0, QW pos1, int clsgMax, LSG *als
     if (grf & 1)
         grfLeaf = 0x8000;
     memset(&span, 0, sizeof(span));
-    pspan = aspan;
+    CGSPAN *pspan = aspan;
     span.pcge = acge;
     memset(pspan, 0, sizeof(*pspan));
     pspan->s = 1.0f;

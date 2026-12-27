@@ -15,9 +15,8 @@ extern QW g_2a2dd0;
 }
 extern "C" void func_0017E9B0(GOALSNAPTOPOINT *pgoal)
 {
-    QW pos;
     Goal_Pop(&pgoal->pgoalChild);
-    pos = func_001C1EC0(&pgoal->target, PosLoWorld(pgoal->pstep));
+    QW pos = func_001C1EC0(&pgoal->target, PosLoWorld(pgoal->pstep));
     if (!FFindSurfaceAlongUp(&pos, 1, 0, 150.0f, -250.0f))
         func_0017D608(&pos);
     if (((STEPGUARD *)pgoal->pstep)->grf & 1) {

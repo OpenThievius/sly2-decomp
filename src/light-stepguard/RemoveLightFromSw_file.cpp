@@ -118,11 +118,10 @@ extern "C" void *memset(void *, int, unsigned);
 /* The clight strongest lights at pos, strongest first: the world's global lights plus those of the BSP region that holds pos. */
 extern "C" void FindSwLights(SW *psw, QW pos, int clight, LightDistance *aldist)
 {
-    LightSet lightset;
     u32 iword;
     float distance;
     memset(aldist, 0, clight * sizeof(LightDistance));
-    lightset = *(LightSet *)psw->setLightsGlobal;
+    LightSet lightset = *(LightSet *)psw->setLightsGlobal;
     if (psw->abspnode) {
         BSPNODE *pnode = psw->abspnode;
         LightSet *pregion;

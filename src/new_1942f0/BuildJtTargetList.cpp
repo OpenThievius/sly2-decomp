@@ -94,14 +94,13 @@ extern "C" void BuildJtTargetList(void *pv, JT *pjt, int grf)
 {
     if (FIsPoSwFocusBase(pjt)) {
         TGT atgt[4];
-        QW posJt;
         int ctgt;
         memset(atgt, 0, sizeof(atgt));
         for (unsigned int i = 0; i < 4; i++) {
             atgt[i].iRank = -1;
             atgt[i].sRank = RO_002BF664;
         }
-        posJt = PosLoWorld(pjt);
+        QW posJt = PosLoWorld(pjt);
         if (grf & 8) {
             for (TGTOBJA *p = (TGTOBJA *)B_003E13F0.head; p; p = (TGTOBJA *)p->dleTarget.next)
                 InsertTargetCandidate(pv, pjt, posJt, p, p, 4, atgt);

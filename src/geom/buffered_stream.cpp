@@ -136,7 +136,6 @@ void BufferedStream::Unpack()
     int flagByteMark = UNPACK_FLAG_BYTE_MARK;
     while ((windowOpen = windowPosition < UNPACK_WINDOW_BYTES) != 0) {
         u8 flagByte;
-        u8 low;
         flagBits >>= 1;
         if ((flagBits & UNPACK_FLAG_BYTE_LIVE) == 0) {
             if (--inputLeft < 0) {
@@ -157,16 +156,12 @@ void BufferedStream::Unpack()
             input = next;
             inputLeft = nextCount - 1;
         }
-        low = *input;
+        u8 low = *input;
         input++;
         if (flagBits & UNPACK_FLAG_LITERAL) {
             window[windowPosition] = low;
             windowPosition++;
         } else {
-            u8 high;
-            int reference;
-            int copiesLeft;
-            int copyFrom;
             // The second byte is taken without checking for the end of the stream.
             inputLeft--;
             if (inputLeft < 0) {
@@ -174,11 +169,11 @@ void BufferedStream::Unpack()
                 input = next;
                 inputLeft = nextCount - 1;
             }
-            high = *input;
+            u8 high = *input;
             input++;
-            reference = low + (high << 8);
-            copiesLeft = (reference >> UNPACK_COPY_OFFSET_BITS) + UNPACK_COPY_MIN_LENGTH - 1;
-            copyFrom = reference & UNPACK_WINDOW_MASK;
+            int reference = low + (high << 8);
+            int copiesLeft = (reference >> UNPACK_COPY_OFFSET_BITS) + UNPACK_COPY_MIN_LENGTH - 1;
+            int copyFrom = reference & UNPACK_WINDOW_MASK;
             while (copiesLeft >= 0) {
                 window[windowPosition] = window[copyFrom & UNPACK_WINDOW_MASK];
                 copyFrom++;
@@ -420,10 +415,8 @@ extern "C" void ReadMeshFromStream(BufferedStream *stream, GEOMSHAPE *mesh)
     scratch.allocreq.cbAlign = 0x10;
     mesh->cedge = edgeCount;
     scratch.allocreq.cb = edgeCount * sizeof(GEOMEDGE);
-    GEOMEDGE *freeEdge;
-    freeEdge = mesh->aedge = (GEOMEDGE *)AllocateZeroedFrontMemory(&scratch.allocreq);
-    int faceIndex;
-    faceIndex = 0;
+    GEOMEDGE *freeEdge = mesh->aedge = (GEOMEDGE *)AllocateZeroedFrontMemory(&scratch.allocreq);
+    int faceIndex = 0;
     while (faceIndex < mesh->csurf) {
         int nextFaceIndex = faceIndex + 1;
         {

@@ -55,10 +55,8 @@ extern "C" void SetTaskState(TASK *self, int state)
     }
     if (mode != -1) {
         CStackFrame frame;
-        int ctask;
-        TASK **aptask;
-        ctask = 0;
-        aptask = (TASK **)PvAllocStackClear(B_003DD490.ctask << 2);
+        int ctask = 0;
+        TASK **aptask = (TASK **)PvAllocStackClear(B_003DD490.ctask << 2);
         self->pending = state;
         CollectTaskPrerequisites(self, mode, &ctask, aptask);
         for (int index = 0; index < ctask; index++) {

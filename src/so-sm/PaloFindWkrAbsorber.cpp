@@ -5,9 +5,7 @@ extern "C" {
 s32 GrficFromAlo(LO *, s32);
 
 LO *PaloFindWkrAbsorber(LO *palo, s32 grftak) {
-    LO *current;
-
-    current = palo;
+    LO *current = palo;
     while (current != 0) {
         if (GrficFromAlo(current, grftak) != 0) {
             return current;

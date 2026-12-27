@@ -25,14 +25,12 @@ extern "C" void SweepSidebags(void) {
     for (current = B_002DD2C0; current != B_002DD2C8;) {
         if (current->links.gen != g_2dd598[0])
             current->links.gen = g_2dd598[0];
-        SIDEBAGNODE *next;
-        next = SidebagNodeFromLink(current->links.nextIndex, current->links.nextChunk);
+        SIDEBAGNODE *next = SidebagNodeFromLink(current->links.nextIndex, current->links.nextChunk);
         current = next;
     }
     while (current != 0) {
         SIDEBAGNODE *node = current;
-        SIDEBAGNODE *next;
-        next = SidebagNodeFromLink(node->links.nextIndex, node->links.nextChunk);
+        SIDEBAGNODE *next = SidebagNodeFromLink(node->links.nextIndex, node->links.nextChunk);
         current = next;
         if (node->links.gen != g_2dd598[0]) {
             UnlinkSidebagNode(node);

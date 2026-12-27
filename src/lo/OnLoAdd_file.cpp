@@ -51,9 +51,7 @@ extern "C" void SidebagPtr_Assign(CSidebag **, CSidebag *);
 extern "C" void func_00258178(CSidebag *);
 
 extern "C" void func_00132B78(BASIC *owner) {
-    CSidebag **sidebagSlot;
-
-    sidebagSlot = &owner->psidebag;
+    CSidebag **sidebagSlot = &owner->psidebag;
     if (owner->psidebag == 0) {
         SidebagPtr_Assign(sidebagSlot, PsidebagNew());
         func_00258178(owner->psidebag);

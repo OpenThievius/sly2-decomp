@@ -65,8 +65,7 @@ struct SEQNODE {
 
 SEQNODE *PseqnodeFind(JSG *owner, int key, SEQNODE *skip) {
     CListWalk walk(&owner->dlSeqnode);
-    SEQNODE *node;
-    for (node = (SEQNODE *)owner->dlSeqnode.head; node != 0; node = node->next) {
+    for (SEQNODE *node = (SEQNODE *)owner->dlSeqnode.head; node != 0; node = node->next) {
         if (node != skip && node->keyed->key == key)
             return node;
     }

@@ -73,9 +73,8 @@ int GrficFromAlo(SO *palo, int grftak)
 
 extern "C" void SetAloInteract(SO *alo, unsigned mask, unsigned value)
 {
-    int index;
     unsigned bit;
-    for (index = 0, bit = 1; index < 0x1A; index++, bit <<= 1) {
+    for (int index = 0, bit = 1; index < 0x1A; index++, bit <<= 1) {
         if ((bit & mask) != 0)
             alo->ainteract[index] = value;
     }
@@ -414,8 +413,7 @@ s32 PalertEnsure(s32 palo) {
 extern "C" ALERT *PalertEnsure_1F82B8();
 
 extern "C" void func_001F82B8(s32 object, s32 value, BYTES8 *bytes) {
-    ALERT *alert;
-    alert = PalertEnsure_1F82B8();
+    ALERT *alert = PalertEnsure_1F82B8();
     alert->field_0x10 = value;
     if (bytes != 0) {
         *(BYTES8 *)&alert->field_0x14 = *bytes;
@@ -631,9 +629,7 @@ extern "C" void SidebagPtr_Assign(CSidebag **, s32);
 extern "C" s32 B_003E15CC_1F8740;
 
 extern "C" void Sm_Release(Sm *sm) {
-    s32 newCount;
-
-    newCount = sm->referenceCount - 1;
+    s32 newCount = sm->referenceCount - 1;
     sm->referenceCount = newCount;
     if (newCount <= 0) {
         CFramePtr_Assign(sm, 0);
@@ -806,10 +802,9 @@ struct Object1F8BF0Inner1 {
 };
 
 extern "C" void func_001F8BF0(XFREF *object, s32 value, s128 vector, f32 first, f32 second, f32 third, f32 degrees) {
-    XF *inner;
     Object1F8BF0Inner2 *target;
 
-    inner = object->xf;
+    XF *inner = object->xf;
     if (inner->kind == 0x10) {
         f32 angle = degrees * 0.017453294f;
         target = ((Object1F8BF0Inner1 *)inner->pxfSource)->field_0x60;

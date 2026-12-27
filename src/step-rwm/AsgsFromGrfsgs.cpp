@@ -4,13 +4,9 @@ extern "C" {
 u64 GrfsgsFromSgs(s32);
 
 s32 AsgsFromGrfsgs(u64 grfsgs, s32 *asgs) {
-    s32 *pasgs;
-    s32 sgs;
-    s32 csgs;
-
-    sgs = 0x2E;
-    pasgs = asgs;
-    csgs = 0;
+    s32 sgs = 0x2E;
+    s32 *pasgs = asgs;
+    s32 csgs = 0;
     do {
         if (grfsgs & GrfsgsFromSgs(sgs)) {
             *pasgs = sgs;

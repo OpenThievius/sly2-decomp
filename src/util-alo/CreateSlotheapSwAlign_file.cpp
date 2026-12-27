@@ -21,7 +21,6 @@ extern "C" char *PvAllocSwImpl__Fi(ALLOCREQ *);
 
 char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap)
 {
-    char *slot;
     if (!pslotheap->pslotFree) {
         ALLOCREQ req;
         req.cb = pslotheap->c * pslotheap->cb;
@@ -34,7 +33,7 @@ char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap)
         pslotheap->pslotFree = block;
         pslotheap->pblockCur = block;
     }
-    slot = (char *)pslotheap->pslotFree;
+    char *slot = (char *)pslotheap->pslotFree;
     pslotheap->pslotFree = *(char **)slot;
     memset(slot, 0, pslotheap->cb);
     pslotheap->cslotUsed++;

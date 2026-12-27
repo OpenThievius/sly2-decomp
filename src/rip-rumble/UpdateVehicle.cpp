@@ -90,8 +90,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
     if (pvehicle->PmatWorld()->mat[2][2] > 0.5f)
         pvehicle->tUprightLast = g_2dded0.t;
 
-    int iaxle;
-    for (iaxle = 0; iaxle < pvehicle->caxle; iaxle++) {
+    for (int iaxle = 0; iaxle < pvehicle->caxle; iaxle++) {
         VEHICLEAXLE *paxle = &pvehicle->aaxle[iaxle];
         QW vec = ComputePolarOffset(pvehicle->aim, 1.0f, 0.0f);
         QW dir = ConvertXfVec(0, paxle->pxf->pxfParent, vec);
@@ -101,8 +100,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
         func_0012D108((ACT *)paxle->pact, angles.q);
     }
 
-    int iwheel;
-    for (iwheel = 0; iwheel < pvehicle->cwheel; iwheel++) {
+    for (int iwheel = 0; iwheel < pvehicle->cwheel; iwheel++) {
         VEHICLEWHEEL *pwheel = &pvehicle->awheel[iwheel];
         float radGoal;
         if (pvehicle->speedGoal != 0.0f)

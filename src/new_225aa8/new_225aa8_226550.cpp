@@ -96,8 +96,7 @@ void UpdateSw(SW *psw)
 void UpdateSwPaused(SW *psw)
 {
     DLI iterator;
-    int index;
-    index = 0;
+    int index = 0;
     psw->pigrfentryRunning = &index;
     for (index = 0; index < psw->cgrfentry; index++) {
         GRFENTRY *pgrfentry = &psw->agrfentry[index];
@@ -154,8 +153,7 @@ extern SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_226960(s32 initializeP, s32 priority) {
     if ((priority == 0xFFFF) && (initializeP != 0)) {
-        s32 count;
-        count = B_002DD2E0 + 1;
+        s32 count = B_002DD2E0 + 1;
         B_002DD2E0 = count;
         if (count == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);

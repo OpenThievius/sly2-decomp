@@ -10,9 +10,7 @@ s32 func_001F78A0(u32 mask);
 extern char B_002DEB30[];
 
 void func_001796D0(GOALHIT *pgoal) {
-    ANIMREF *panimref;
-
-    panimref = ((STEPGUARD *)pgoal->pstep)->aarefB + func_001F78A0(pgoal->args.grfHit);
+    ANIMREF *panimref = ((STEPGUARD *)pgoal->pstep)->aarefB + func_001F78A0(pgoal->args.grfHit);
     pgoal->panimref = panimref;
     if (panimref->kind == -1) {
         pgoal->panimref = 0;

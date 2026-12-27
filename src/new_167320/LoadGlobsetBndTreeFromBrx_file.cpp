@@ -282,7 +282,6 @@ extern "C" void UploadRelightLights(void *vifs)
 {
     void *lights[0x180];
     int *header;
-    int *dest;
     int staticCount = 0;
     LIGHT *light;
     int index;
@@ -303,7 +302,7 @@ extern "C" void UploadRelightLights(void *vifs)
     header[1] = staticCount * 3 + 1;
     int written = 0;
     int chunkEnd = 0;
-    dest = 0;
+    int *dest = 0;
     for (index = 0; index < count; index++) {
         light = (LIGHT *)lights[index];
         if (light->fDynamic != 0)
@@ -934,9 +933,7 @@ typedef struct SORTKEY {
 } SORTKEY;
 
 s32 func_00169988(SORTKEY *left, SORTKEY *right) {
-    s32 difference;
-
-    difference = (s32)(left->field_0x4 - right->field_0x4) >> 6;
+    s32 difference = (s32)(left->field_0x4 - right->field_0x4) >> 6;
     if (difference == 0) {
         difference = left->field_0x8 - right->field_0x8;
         if (difference == 0) {
@@ -953,8 +950,7 @@ s32 func_00169988(SORTKEY *left, SORTKEY *right) {
 extern "C" void func_00169AC8_1699E8(void *, GLOBREC *, GLOBINFO *, SUBGLOB *, GLOBREC *, GLOBINFO *, SUBGLOB *, int, int, int, BufferedStream *);
 
 extern "C" void func_001699E8(void *pctx, GLOBREC *pglob, GLOBINFO *pglobi, SUBGLOB *pextra, int cextra, int cstrip, int acstrip, int aastrip, BufferedStream *pbis) {
-    int i;
-    for (i = 0; i < cextra; i++) {
+    for (int i = 0; i < cextra; i++) {
         func_00169AC8_1699E8(pctx, pglob, pglobi, pextra, pglob + i + 1, pglobi + i + 1, pextra ? pextra + i + 1 : 0, cstrip, acstrip, aastrip, pbis);
     }
 }
@@ -2641,7 +2637,6 @@ extern "C" int g_2deb70[2];
 
 extern "C" void func_0016DA48(void *vifs, int kind, int otherKind) {
     void *cursorStart;
-    void *cursor;
     EnsureVu1Code__FP4VIFSPvT1_16DA48(vifs, RO_0025C1C0, RO_0025E040);
     AddDmaCnt__4DMAS_16DA48(vifs);
     if (otherKind != 7 && B_003E12C8 != 0) {
@@ -2650,7 +2645,7 @@ extern "C" void func_0016DA48(void *vifs, int kind, int otherKind) {
         AddVifBaseOffset__4VIFSii_16DA48(vifs, 0x32, 0x1E7);
     }
     UnpackHelper__4VIFS3UPKiiPiPPUi_16DA48(vifs, 5, 5, 0x1B, 0, &cursorStart);
-    cursor = cursorStart;
+    void *cursor = cursorStart;
     GIFS gifs;
     char buffer[0x1000] __attribute__((aligned(16)));
     AllocStatic__4DMASiP2QW_16DA48(&gifs, 0x100, buffer);
@@ -2756,10 +2751,9 @@ extern "C" int g_2deb70[2];
 
 extern "C" void func_0016DD58(void *vifs, int unused, int otherKind) {
     void *cursorStart;
-    void *cursor;
     AddDmaCnt__4DMAS_16DD58(vifs);
     UnpackHelper__4VIFS3UPKiiPiPPUi_16DD58(vifs, 5, 8, 0x1B, 0, &cursorStart);
-    cursor = cursorStart;
+    void *cursor = cursorStart;
     GIFS gifs;
     char buffer[0x2000] __attribute__((aligned(16)));
     AllocStatic__4DMASiP2QW_16DD58(&gifs, 0x200, buffer);
@@ -2893,10 +2887,8 @@ extern "C" s32 B_003DCFA0;
 extern "C" s32 B_003DCFA8[];
 
 extern "C" void AddBitmapUploads(s32 dmas) {
-    s32 index;
-
     func_0016E1A8_16E298(dmas);
-    for (index = 0; index < B_003DCFA0; index++) {
+    for (s32 index = 0; index < B_003DCFA0; index++) {
         AddDmaCallTag_16E298(dmas, B_003DCFA8[index]);
     }
 }

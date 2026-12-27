@@ -17,9 +17,7 @@ void func_0014B660(void) {
 extern "C" {
 
 s32 CFileLocation_Cb(CFileLocation *location) {
-    s32 result;
-
-    result = 0;
+    s32 result = 0;
     if (location->kind == 2) {
         result = location->slot;
     }

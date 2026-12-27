@@ -841,8 +841,7 @@ int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCenter, float r
             if (u > radius * radius)
                 continue;
             if (ipos >= 0) {
-                int ivh;
-                for (ivh = cvh - 1; ivh >= 0; ivh--) {
+                for (int ivh = cvh - 1; ivh >= 0; ivh--) {
                     if (avh[ivh].ipos == ipos)
                         goto next;
                 }
@@ -977,7 +976,6 @@ extern "C" void MarkSoContactsSweptPoints(SW *psw, GEOM *pgeomA, GEOM *pgeomB, X
 {
     for (int ipos = pgeomA->cfixed; ipos < ((GEOMPOINTS *)pgeomA->field_0x78)->cpos; ipos++) {
         LSG alsg[2];
-        QW posPrev;
         QW *arow = (QW *)&pgeomA->matWorld;
         QW pos = TransformPoint(((GEOMPOINTS *)pgeomA->field_0x78)->apos[ipos], arow[0], arow[1], arow[2], arow[3]);
         if (pgeomB->generationBound != pgeomB->generationMat) {
@@ -988,7 +986,7 @@ extern "C" void MarkSoContactsSweptPoints(SW *psw, GEOM *pgeomA, GEOM *pgeomB, X
             QW *arowXf = (QW *)&pxf->matWorld;
             pos = TransformPoint(pos, arowXf[0], arowXf[1], arowXf[2], arowXf[3]);
         }
-        posPrev = ((GEOMPOINTS *)pgeomA->field_0x90)->apos[ipos];
+        QW posPrev = ((GEOMPOINTS *)pgeomA->field_0x90)->apos[ipos];
         int chit = ClsgClipEdgeToObject(pgeomB, pos, posPrev, 2, alsg);
         if (chit == 0)
             continue;
@@ -1101,12 +1099,11 @@ extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB)
 {
     s32 cbspLeft;
     BSP *pbspNext;
-    XP *pxpFirst;
     XP *pxpShared;
 
     GEOM *pgeomB;
     OXA *poxaSwap = poxaA;
-    pxpFirst = 0;
+    XP *pxpFirst = 0;
     if (poxaA->sRadius > poxaB->sRadius) {
         poxaA = poxaB;
         poxaB = poxaSwap;

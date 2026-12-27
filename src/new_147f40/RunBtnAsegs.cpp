@@ -42,9 +42,8 @@ void ApplyTaskStateRequests(void *, int, void *, void *);
 // unsigned iash, continue and statement-order (permuter) forms did not change it.
 extern "C" void RunBtnAsegs(BTN *pbtn, int iash)
 {
-    int i;
     BTNRUN *view = (BTNRUN *)pbtn;
-    for (i = 0; i < view->aash[iash].caseg; i++) {
+    for (int i = 0; i < view->aash[iash].caseg; i++) {
         ASEGLOADED *paseg = view->aash[iash].aaseg[i].paseg;
         if (paseg != 0) {
             int oid = paseg->rec->plo->oid;

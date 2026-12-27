@@ -47,8 +47,7 @@ extern "C" float ScoreSafePoint(SAFEPOINTLIST *plist, SAFEPT *ppoint, int cplo, 
     int calo;
     ALO **apalo;
     float score = 0.0f;
-    QW pos;
-    pos = func_0019F3F8(plist->pjt, ppoint, score);
+    QW pos = func_0019F3F8(plist->pjt, ppoint, score);
     if (ppoint->pgeom != 0) {
         CStackFrame_Construct(frame);
         IntersectSwBoundingSphere(&B_003DD490, pos, FFilterOxa, plist->pjt->poxa, &calo, g_2bf944, &apalo);

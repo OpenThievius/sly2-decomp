@@ -4,10 +4,8 @@
 extern "C" {
 void func_0024FA38(MPEGDEC *, const char *);
 s32 func_0024B930(MPEGDEC *decoder, MPEGWORKAREA *area, s32 size, u32 alignment) {
-    s32 start;
-    u32 end;
-    start = ((area->used + alignment - 1) / alignment) * alignment;
-    end = start + size;
+    s32 start = ((area->used + alignment - 1) / alignment) * alignment;
+    u32 end = start + size;
     if (area->base + area->size < end) {
         func_0024FA38(decoder, "work area size is too small");
         return 0;

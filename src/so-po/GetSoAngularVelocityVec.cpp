@@ -27,8 +27,7 @@ extern "C" QW GetSoAngularVelocityVec(SO *pso)
     if (pxf == 0 || pxf->dof != 6)
         return g_2a2dd0;
     MATRIX3Q mat;
-    MATRIX3Q matRate;
-    matRate = RotationOf(func_0022D148(pxf, 0));
+    MATRIX3Q matRate = RotationOf(func_0022D148(pxf, 0));
     mat = RotationOf(pxf->matWorld);
     NormalizeRotateMatrix3__FP7MATRIX3(&mat);
     matRate = TransformRows3(matRate, TransformRows3(InverseOf(RotationOf(pxf->matWorld)), mat));

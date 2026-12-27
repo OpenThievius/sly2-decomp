@@ -25,14 +25,12 @@ extern "C" void SweepProcs(void) {
     for (current = B_002DD2B0; current != B_002DD2B8;) {
         if (current->links.gen != g_2dd598[0])
             current->links.gen = g_2dd598[0];
-        PROCNODE *next;
-        next = ProcNodeFromLink(current->links.nextIndex, current->links.nextChunk);
+        PROCNODE *next = ProcNodeFromLink(current->links.nextIndex, current->links.nextChunk);
         current = next;
     }
     while (current != 0) {
         PROCNODE *node = current;
-        PROCNODE *next;
-        next = ProcNodeFromLink(node->links.nextIndex, node->links.nextChunk);
+        PROCNODE *next = ProcNodeFromLink(node->links.nextIndex, node->links.nextChunk);
         current = next;
         if (node->links.gen != g_2dd598[0]) {
             UnlinkProcNode(node);

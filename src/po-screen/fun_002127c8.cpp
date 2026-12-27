@@ -7,9 +7,8 @@ struct Node_2127C8 { u8 unknown_0x0[0x40]; Inner_2127C8 *inner; u8 unknown_0x44[
 extern "C" {
 extern s32 g_2be538;
 s32 func_002127C8(void) {
-    Node_2127C8 *node;
     s32 value;
-    for (node = ((Node_2127C8 *)B_003DD490.slStream.pvFirst); node != 0; node = node->next) {
+    for (Node_2127C8 *node = ((Node_2127C8 *)B_003DD490.slStream.pvFirst); node != 0; node = node->next) {
         Inner_2127C8 *inner = node->inner;
         if (inner->state == 0) continue;
         if (inner->state == 1) {

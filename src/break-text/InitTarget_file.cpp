@@ -77,8 +77,7 @@ void AddTarget(s32 target) {
 extern "C" void CloneXfm(TARGET *);
 
 extern "C" void CloneTarget(TARGET *target) {
-    BYTES8 saved;
-    saved = target->field_0xE0;
+    BYTES8 saved = target->field_0xE0;
     CloneXfm(target);
     target->field_0xE0 = saved;
 }

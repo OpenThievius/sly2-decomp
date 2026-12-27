@@ -29,9 +29,8 @@
 extern "C" void InitSo();
 
 extern "C" void InitBrk(BRK *brk) {
-    s32 *pgrfentry;
     InitSo();
-    pgrfentry = (s32 *)brk->pgrfentry;
+    s32 *pgrfentry = (s32 *)brk->pgrfentry;
     brk->field_0x180 = 1;
     brk->field_0x184 = -0xA;
     brk->field_0x188 = 0x2000;
@@ -47,11 +46,9 @@ extern "C" void func_001F3590();
 extern "C" void func_001F68A8(SO *, s32);
 
 extern "C" void func_00228BB0(SO *owner) {
-    PHYS *target;
-
     func_001F3590();
     func_001F68A8(owner, 1);
-    target = owner->pphys;
+    PHYS *target = owner->pphys;
     target->field_0xD8 = 1.0f;
     target->field_0xD4 = 1.0f;
 }
@@ -314,10 +311,8 @@ extern "C" void RemoveSoLoHierarchy();
 extern "C" void RemoveSoXa__FP2SOP2XA_229308(SO *, XA *);
 
 extern "C" void RemoveWater(WATER *water) {
-    XA *link;
-
     RemoveSoLoHierarchy();
-    link = water->pxaFirst;
+    XA *link = water->pxaFirst;
     if (link != 0) {
         do {
             RemoveSoXa__FP2SOP2XA_229308(link->pso, link);

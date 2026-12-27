@@ -22,10 +22,9 @@ void func_001A2BD0(int);
 
 void func_001A2DA0(int nScf)
 {
-    LANGS langs;
     int clanguage;
     int *ailanguage;
-    langs = RO_002A69E8;
+    LANGS langs = RO_002A69E8;
     int *pscf = langs.ascf;
     for (int ilanguage = 0; ilanguage < LANGUAGE_COUNT; ilanguage++) {
         if (nScf == *pscf) {

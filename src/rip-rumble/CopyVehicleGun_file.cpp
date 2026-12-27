@@ -34,9 +34,8 @@ struct SMA;
 extern "C" void InitSo(SO *);
 
 extern "C" void func_001D4E68(AMMOPICKUP *object) {
-    u32 flags;
     InitSo(object);
-    flags = object->grfSw;
+    u32 flags = object->grfSw;
     object->cammo = 0x1E;
     object->state = -1;
     if ((flags ^ 1) & 1) {
@@ -119,8 +118,7 @@ extern struct SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_1d4ff8(s32 initializeP, s32 priority) {
     if ((priority == 0xFFFF) && (initializeP != 0)) {
-        s32 count;
-        count = B_002DD2E0 + 1;
+        s32 count = B_002DD2E0 + 1;
         B_002DD2E0 = count;
         if (count == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);

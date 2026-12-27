@@ -9,12 +9,9 @@ void func_00252390(MPEGDEC *decoder, int bitCount);
 void func_0024FA90(MPEGDEC *decoder, const char *format, ...);
 
 static inline short ReadVlcResult(MPEGDEC *decoder) {
-    s64 result;
-    u32 bitPosition;
-    s64 top;
-    result = func_00251FC8(decoder);
-    bitPosition = *(volatile u32 *)0x10002020;
-    top = *(volatile s64 *)0x10002030;
+    s64 result = func_00251FC8(decoder);
+    u32 bitPosition = *(volatile u32 *)0x10002020;
+    s64 top = *(volatile s64 *)0x10002030;
     decoder->topBits = (int)top;
     if (top < 0) {
         decoder->bitsAvailable = (32 - (bitPosition & 0x1F)) & 0x1F;
@@ -26,9 +23,8 @@ static inline short ReadVlcResult(MPEGDEC *decoder) {
 }
 
 static inline void IssueCommand(MPEGDEC *decoder, u32 command) {
-    unsigned state;
     *(volatile u32 *)0x10002000 = command;
-    state = command & 0xF0000000;
+    unsigned state = command & 0xF0000000;
     decoder->commandState = state;
     if (state == 0x20000000 || state == 0x30000000 || state == 0x40000000) {
         decoder->commandPending = 0;

@@ -19,8 +19,7 @@ void PostGuardAimLoad(AIMSTATE *paim)
     while (pguard != 0 && !FIsBasicDerivedFrom(pguard, 0x38))
         pguard = pguard->psoParent;
     paim->pguard = (STEPGUARD *)pguard;
-    ANIMREF *panimref;
-    panimref = &paim->animref;
+    ANIMREF *panimref = &paim->animref;
     BindAnimref(panimref, paim->pguard);
     if (paim->oid != 0x2CC)
         paim->panimref = panimref;

@@ -243,8 +243,7 @@ extern "C" void LoadSndFromBrx(SNDSYSTEM *snd, BufferedStream *stream)
     }
     int cent = stream->ReadS32();
     SNDENT *aent = (SNDENT *)AllocClear(&req, cent * 0x5C);
-    int entIndex;
-    for (entIndex = 0; entIndex < cent; entIndex++) {
+    for (int entIndex = 0; entIndex < cent; entIndex++) {
         SNDENT *ent = aent + entIndex;
         ent->id = stream->ReadS16();
         ent->ref48 = stream->ReadS16();
@@ -901,11 +900,10 @@ void StopStream(SNDSYSTEM *stream)
 
 extern "C" int FStreamPlaying(SNDSYSTEM *psnd, int id)
 {
-    STREAMAMB *pamb;
     SNDENT *psndent;
     int fPlaying;
 
-    pamb = psnd->pambStream;
+    STREAMAMB *pamb = psnd->pambStream;
     if (pamb != 0) {
         psndent = (SNDENT *)pamb->pstreamRecord;
         fPlaying = 0;

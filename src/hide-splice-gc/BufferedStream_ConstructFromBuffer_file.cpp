@@ -144,9 +144,7 @@ void PumpCd__14BufferedStream(BufferedFileStream *stream)
 s32 sceRead(s32, sptr, s32);                         /* extern */
 
 void BufferedFileStream_PumpFile(BufferedFileStream *stream) {
-    sptr buffer;
-
-    buffer = stream->pbBuffer;
+    sptr buffer = stream->pbBuffer;
     stream->next = (u8 *)buffer;
     stream->nextCount = sceRead(stream->fd, buffer, stream->cbBuffer);
 }
@@ -176,9 +174,7 @@ s32 sceCdBreak();                               /* extern */
 s32 sceClose(s32);                              /* extern */
 
 void BufferedFileStream_Close(BufferedFileStream *stream) {
-    s32 handle;
-
-    handle = stream->fd;
+    s32 handle = stream->fd;
     if (handle >= 0) {
         sceClose(handle);
         stream->fd = -1;
@@ -206,11 +202,7 @@ unsigned BufferedFileStream_184D60::FOpenLocation(Loc *loc)
 
 extern "C" {
 s32 FOpenSector__14BufferedStreamUiUi(BufferedFileStream *stream, s32 sector, s32 count) {
-    s32 megabytes;
-    s32 ctBuffer;
-    s32 size;
-
-    size = stream->cbBuffer;
+    s32 size = stream->cbBuffer;
     stream->field_0x50 = sector;
     stream->field_0x48 = count;
     stream->next = (u8 *)stream->pbBuffer;
@@ -220,9 +212,9 @@ s32 FOpenSector__14BufferedStreamUiUi(BufferedFileStream *stream, s32 sector, s3
     if (size < 0) {
         size += 0xFFFFF;
     }
-    megabytes = size >> 0x14;
+    s32 megabytes = size >> 0x14;
     stream->field_0x58 = 0;
-    ctBuffer = 2; if (ctBuffer < megabytes) ctBuffer = megabytes;
+    s32 ctBuffer = 2; if (ctBuffer < megabytes) ctBuffer = megabytes;
     stream->field_0x5C = 0;
     stream->field_0x54 = ctBuffer;
     stream->field_0x60 = ctBuffer - 1;

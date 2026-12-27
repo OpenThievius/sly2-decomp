@@ -122,9 +122,7 @@ extern "C" int JT_FPosing(JT *pjt) {
 }
 
 extern "C" s32 bevy_player_p4_144068(JT *pjt) {
-    s32 result;
-
-    result = 0;
+    s32 result = 0;
     if ((pjt->pgoalstack()->count > 0) || (pjt->pseqnode != 0)) {
         result = 1;
     }
@@ -163,9 +161,7 @@ extern "C" void bevy_player_p18_gadget_refill(JT *pjt, int fForce)
 }
 
 extern "C" void SetJtHealth(JT *pjt, s32 health) {
-    s32 healthMax;
-
-    healthMax = pjt->field_0xDFC;
+    s32 healthMax = pjt->field_0xDFC;
     *pjt->pnHealth = (health >= healthMax) ? healthMax : health;
 }
 

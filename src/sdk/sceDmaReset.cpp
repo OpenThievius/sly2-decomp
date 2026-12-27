@@ -10,9 +10,8 @@ extern volatile int* D_002C6710[]; // volatile-ok: DMA channel register blocks (
 int sceDmaReset(int mode) {
     DmaEnvironment environment;
     int previousEnable = EE_REGISTER(volatile int, 0x1000E000) & 1;
-    int channelIndex;
 
-    for (channelIndex = 0; channelIndex < 10; channelIndex++) {
+    for (int channelIndex = 0; channelIndex < 10; channelIndex++) {
         if (D_002AB380[channelIndex] != 0) {
             volatile int* channel = D_002C6710[channelIndex]; // volatile-ok: one DMA channel register block
             channel[0x80 / 4] = 0;

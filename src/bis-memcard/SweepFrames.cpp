@@ -25,14 +25,12 @@ extern "C" void SweepFrames(void) {
     for (current = B_002DD2A0; current != B_002DD2A8;) {
         if (current->links.gen != g_2dd598[0])
             current->links.gen = g_2dd598[0];
-        FRAMENODE *next;
-        next = FrameNodeFromLink(current->links.nextIndex, current->links.nextChunk);
+        FRAMENODE *next = FrameNodeFromLink(current->links.nextIndex, current->links.nextChunk);
         current = next;
     }
     while (current != 0) {
         FRAMENODE *node = current;
-        FRAMENODE *next;
-        next = FrameNodeFromLink(node->links.nextIndex, node->links.nextChunk);
+        FRAMENODE *next = FrameNodeFromLink(node->links.nextIndex, node->links.nextChunk);
         current = next;
         if (node->links.gen != g_2dd598[0]) {
             UnlinkFrameNode(node);

@@ -21,7 +21,6 @@ int sceMcInit(void) {
     SEMAPARAM param;
     int retries = 0;
     int delay;
-    int result;
     if (D_002C8354 < 0) {
         param.initCount = 1;
         param.maxCount = 1;
@@ -61,7 +60,7 @@ int sceMcInit(void) {
             return -0x5B;
         }
     }
-    result = sceSifCallRpc(&B_00450880, 0xFE, 0, &B_00450900, 0x30, B_00451E40, 0xC, 0, 0);
+    int result = sceSifCallRpc(&B_00450880, 0xFE, 0, &B_00450900, 0x30, B_00451E40, 0xC, 0, 0);
     SignalSema(D_002C8354);
     if (result < 0) {
         B_00450880.server = 0;

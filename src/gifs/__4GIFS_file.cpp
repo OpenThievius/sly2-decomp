@@ -117,10 +117,8 @@ void GIFS::AddPrimPack(int prim, int registerCount, u64 registers)
 }
 
 extern "C" void PackRGBA__4GIFSUi(GIFS *gifs, u32 color) {
-    u32 *quad;
-
     gifs->CheckReg(1, GIF_REG_RGBAQ);
-    quad = gifs->pwCur;
+    u32 *quad = gifs->pwCur;
     gifs->pwCur = quad + 4;
     quad[0] = color & 0xFF;
     quad[1] = (color & 0xFF00) >> 8;
@@ -129,20 +127,16 @@ extern "C" void PackRGBA__4GIFSUi(GIFS *gifs, u32 color) {
 }
 
 extern "C" void AddGifUvEntry(GIFS *gifs, s32 u, s32 v) {
-    s32 *quad;
-
     gifs->CheckReg(1, GIF_REG_UV);
-    quad = gifs->piCur;
+    s32 *quad = gifs->piCur;
     gifs->piCur = quad + 4;
     quad[0] = u;
     quad[1] = v;
 }
 
 extern "C" void PackSTQ__4GIFSfff(GIFS *gifs, f32 s, f32 t, f32 q) {
-    f32 *quad;
-
     gifs->CheckReg(1, GIF_REG_ST);
-    quad = gifs->pfCur;
+    f32 *quad = gifs->pfCur;
     gifs->pfCur = quad + 4;
     quad[0] = s;
     quad[1] = t;
@@ -159,10 +153,8 @@ extern "C" void AddGifXyzEntry(GIFS *gifs, int x, int y, s64 z) {
 }
 
 extern "C" void PackXYZF__4GIFSiiii(GIFS *gifs, s32 x, s32 y, s32 z, s32 fog) {
-    s32 *quad;
-
     gifs->CheckReg(1, GIF_REG_XYZF2);
-    quad = gifs->piCur;
+    s32 *quad = gifs->piCur;
     gifs->piCur = quad + 4;
     quad[0] = x;
     quad[1] = y;
@@ -174,10 +166,8 @@ INCLUDE_ASM(0X166E88);
 
 /* Writes any GS register, by its number. */
 extern "C" void PackAD__4GIFSll(GIFS *gifs, s64 address, s64 data) {
-    s64 *quad;
-
     gifs->CheckReg(1, GIF_REG_AD);
-    quad = gifs->pllCur;
+    s64 *quad = gifs->pllCur;
     gifs->pllCur = quad + 2;
     quad[0] = data;
     quad[1] = address;
@@ -187,10 +177,8 @@ INCLUDE_ASM(0X166EE8);
 
 /* Opens a register list: List* add its elements, EndPrim fills in the loop count. */
 extern "C" void BeginGifRegListTag(GIFS *gifs, s32 registerCount, u64 registers) {
-    u64 *tag;
-
     gifs->EndPrim(0);
-    tag = gifs->pdwCur;
+    u64 *tag = gifs->pdwCur;
     gifs->pdwCur = tag + 2;
     tag[1] = registers;
     tag[0] = ((u64)registerCount << GIF_TAG_NREG_SHIFT) | GIF_TAG_FORMAT_REGISTER_LIST;
@@ -213,21 +201,16 @@ extern "C" void ListRGBAQ__4GIFSUif(GIFS *gifs, unsigned rgba, float q) {
 INCLUDE_ASM(0X166FE0);
 
 void GIFS::ListUV(int u, int v) {
-    s64 *entry;
-    s64 value;
-
     CheckReg(0, GIF_REG_UV);
-    value = (s64)u | (s64)(v << 16);
-    entry = pllCur;
+    s64 value = (s64)u | (s64)(v << 16);
+    s64 *entry = pllCur;
     pllCur = entry + 1;
     *entry = value;
 }
 
 extern "C" void GIFS_ListXYZ(GIFS *gifs, s32 x, s32 y, s64 z) {
-    s64 *entry;
-
     gifs->CheckReg(0, GIF_REG_XYZ2);
-    entry = gifs->pllCur;
+    s64 *entry = gifs->pllCur;
     gifs->pllCur = entry + 1;
     *entry = x | (y << 0x10) | (z << 0x20);
 }

@@ -37,8 +37,6 @@ extern int D_002C4A80;
 int func_00237BD8()
 {
     SifRpcClient *client;
-    int count;
-    FILESLOT *entry;
     StdioCallback *callback = &B_0044BE00;
     sceSifInitRpc(0);
     B_0044BE00.function = 0;
@@ -57,12 +55,12 @@ int func_00237BD8()
         if (client->field_0x24 != 0) {
             break;
         }
-        for (count = 0x100000; count != -1; count--) {
+        for (int count = 0x100000; count != -1; count--) {
         }
     }
     func_002374E0();
     WaitSema(D_002C4A88);
-    for (entry = B_0044BB80; entry < B_0044BB80 + 0x20; entry++) {
+    for (FILESLOT *entry = B_0044BB80; entry < B_0044BB80 + 0x20; entry++) {
         entry->state = 0;
     }
     SignalSema(D_002C4A88);

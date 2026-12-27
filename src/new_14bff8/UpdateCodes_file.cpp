@@ -95,8 +95,7 @@ extern "C" s32 RequestTransition_14C190(s32 *, s32, s32, s32, s32, s32);
 extern "C" s32 B_003DD490_14C190;
 
 extern "C" void OnCodeWarpToEpisode(void) {
-    s32 pdesc;
-    pdesc = PdescFromEpisode();
+    s32 pdesc = PdescFromEpisode();
     if (pdesc == 0) {
         pdesc = PdescFromEpisode(0);
     }

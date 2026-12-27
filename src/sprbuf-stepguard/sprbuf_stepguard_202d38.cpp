@@ -279,10 +279,8 @@ void PostLoLoad();
 void SubscribeLoObject(void *, void *);
 
 void OnStepguardAdd__FP9STEPGUARD(RECON *recon) {
-    void *target;
-
     PostLoLoad();
-    target = recon->ptask;
+    void *target = recon->ptask;
     if (target != 0) {
         SubscribeLoObject(target, recon);
     }

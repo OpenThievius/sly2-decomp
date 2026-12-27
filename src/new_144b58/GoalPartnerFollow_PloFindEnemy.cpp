@@ -23,12 +23,11 @@ static inline float Distance(QW pos, QW other)
 extern "C" ENT *GoalPartnerFollow_PloFindEnemy(GOALPARTNERFOLLOW *self)
 {
     LOCALS loc;
-    QW pos;
     int index = 0;
     float best_distance = RO_002A4E30;
     loc.best = 0;
     PosLoWorld(self->pstep);
-    pos = PosLoWorld(self->ploLeader);
+    QW pos = PosLoWorld(self->ploLeader);
     u64 mask = GrfsgsFromSgs(7) | GrfsgsFromSgs(0x10) | GrfsgsFromSgs(0x16) | GrfsgsFromSgs(0x17) | GrfsgsFromSgs(0x2A) | GrfsgsFromSgs(0x2B);
     ALERT *list = (ALERT *)((JT *)self->pstep)->field_0x1088;
     if (list->cguard > 0) {

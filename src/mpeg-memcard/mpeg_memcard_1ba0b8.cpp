@@ -112,7 +112,6 @@ extern "C" void func_001BA128(ZONEGUARD *self)
         }
         if (self->ploLook == 0) {
             if (!FIsGuardInSgs(self, 2)) {
-                int index;
                 char frame[0x10];
                 PICK **apick;
                 int cpick;
@@ -122,7 +121,7 @@ extern "C" void func_001BA128(ZONEGUARD *self)
                 QW posFar = VectorAdd(center, D_002C0AA0);
                 CStackFrame_Construct(frame);
                 bevy_camera_follow_push_out(&B_003DD490, posNear, posFar, (void *)func_001BA100, 0, &cpick, (int *)&apick);
-                for (index = 0; index < cpick; index++) {
+                for (int index = 0; index < cpick; index++) {
                     PICK *ppick = apick[index];
                     if (func_00227C90((sptr)volume, PosLoWorld(ppick->plo))) {
                         self->ploLook = ppick->plo;
@@ -363,12 +362,11 @@ extern "C" void *memset(void *, int, unsigned int);
 
 extern "C" void func_001BA980(ZONEGUARD *owner, LO *value) {
     s8 command[0x70] __attribute__((aligned(16)));
-    s32 handle;
     memset(owner->stateScript, 0, 0xC);
     owner->ploCommand = value;
     memset(command, 0, 0x70);
     *(s32 *)command = 0xF;
-    handle = func_00205458_1BA980(owner, 0x9C);
+    s32 handle = func_00205458_1BA980(owner, 0x9C);
     if (handle != 0) {
         GoalBrain_SetCommand(handle, command);
     }

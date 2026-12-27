@@ -5,10 +5,9 @@ s32 FGadgetAcquired(s32);
 s32 FGadgetOnSale(s32);
 
 void GadgetMenu_RefreshFlags(GADGETMENU *menu) {
-    s32 index;
     GADGETMENUENTRY *entry;
 
-    index = 0;
+    s32 index = 0;
     if (menu->cgme > 0) {
         do {
             entry = &menu->agme[index];

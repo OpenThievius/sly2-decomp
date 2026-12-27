@@ -4,7 +4,6 @@ extern "C" {
 float __ieee754_sqrtf(float x) {
     float z;
     int bits, exponent, root, sum, trial, shift;
-    unsigned int bit;
     GET_FLOAT_WORD(bits, x);
     if ((bits & 0x7f800000) == 0x7f800000) {
         return x * x + x;
@@ -31,7 +30,7 @@ float __ieee754_sqrtf(float x) {
     exponent >>= 1;
     bits += bits;
     root = sum = 0;
-    bit = 0x01000000;
+    unsigned int bit = 0x01000000;
     while (bit != 0) {
         trial = sum + bit;
         if (trial <= bits) {

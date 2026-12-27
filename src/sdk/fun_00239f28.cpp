@@ -10,10 +10,8 @@ extern AlarmSlot *func_00239EF0(AlarmSlot *);
 
 static inline s64 ReadAlarmTime(void)
 {
-    u32 mode;
-    u32 count;
-    count = EE_REGISTER(volatile u32, 0x10001000);
-    mode = EE_REGISTER(volatile u32, 0x10001010);
+    u32 count = EE_REGISTER(volatile u32, 0x10001000);
+    u32 mode = EE_REGISTER(volatile u32, 0x10001010);
     if (mode & 0x800) {
         D_002C5A30.ticks++;
         func_00239AC0(mode & 0xFFFFFBFF);

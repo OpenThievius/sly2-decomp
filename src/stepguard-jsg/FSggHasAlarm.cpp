@@ -3,8 +3,7 @@
 #include "jsg.h"
 extern "C" int FSggHasAlarm(JSG *sgg, int alarm)
 {
-    int index;
-    for (index = 0; index < sgg->csignal; index++) {
+    for (int index = 0; index < sgg->csignal; index++) {
         if (sgg->asignal[index] == alarm)
             return 1;
     }

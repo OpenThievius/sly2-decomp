@@ -11,9 +11,7 @@ extern void *g_2e1e40;
 extern void *g_2f7900;
 
 void GadgetMenu_Open(GADGETMENU *menu) {
-    void *focus;
-
-    focus = PpoSwFocusBase(&B_003DD490);
+    void *focus = PpoSwFocusBase(&B_003DD490);
     if (focus != 0) {
         if (focus == g_2e1e40) {
             GadgetMenu_SetPage(menu, 0);

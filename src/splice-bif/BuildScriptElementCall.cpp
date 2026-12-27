@@ -14,13 +14,12 @@ void SetTag__4CRef4TAGK(CRef *, int);
 extern "C" PairHandle *BuildScriptElementCall(PairHandle *result, CRef **calleeOut, CRef **argumentOut)
 {
     PairHandle outer(PpairNew());
-    CPair *added;
     CRef *outerValue = &outer.p->ref;
     SetScriptValueChain(outerValue, PpairNew());
     CPair *call = outer.p->ref.m_tag.m_ppair;
     CRef *calleeForm = &call->ref;
     SetScriptValueChain(calleeForm, PpairNew());
-    added = PpairNew();
+    CPair *added = PpairNew();
     PairHandle_Assign(&call->next, added);
     CPair *calleeQuote = calleeForm->m_tag.m_ppair;
     CRef *calleeQuoteHead = &calleeQuote->ref;

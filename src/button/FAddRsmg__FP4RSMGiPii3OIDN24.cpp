@@ -2,8 +2,7 @@
 #include "rsmg.h"
 extern "C" int FAddRsmg__FP4RSMGiPii3OIDN24(void *unused, RSMG *arsmg, int crsmgMax, int *pcrsmg, int fOnTrigger, int oidRoot, int oidSM, int oidGoal)
 {
-    int irsmg;
-    for (irsmg = 0; irsmg < *pcrsmg; irsmg++) {
+    for (int irsmg = 0; irsmg < *pcrsmg; irsmg++) {
         RSMG *prsmg = &arsmg[irsmg];
         if (prsmg->oidRoot == oidRoot && (prsmg->oidSM == -1 || prsmg->oidSM == oidSM)) {
             if (fOnTrigger != 0)

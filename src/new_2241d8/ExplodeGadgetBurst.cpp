@@ -24,10 +24,9 @@ extern "C" void ExplodeGadgetBurst(GADGETOBJ *pgadget, int word1, int word2, QW 
     WKR awkr[32];
     int cgeom;
     GEOM **ageom;
-    int cwkr;
     CStackFrame_Construct(frame);
     IntersectSwBoundingSphere(&B_003DD490, origin, (void *)FFilterOxaBasic, pgadget->poxa, fradius, &cgeom, &ageom);
-    cwkr = 0;
+    int cwkr = 0;
     for (unsigned int iring = 0; iring < 11; iring++) {
         for (int ipoint = 0; ipoint < D_002C4368[iring]; ipoint++) {
             QW offset = ComputeDirectionFromAngles(2.0f * (float)ipoint * 3.1415927f / (float)D_002C4368[iring], D_002C4338[iring], fradius);

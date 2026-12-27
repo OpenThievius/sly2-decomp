@@ -18,7 +18,6 @@ u32 func_0023A920(s32 useTable, void *a1) {
     CallbackEntry *entry;
     s32 count;
     s32 remaining;
-    u32 savedGlobalPointer;
 
     if (useTable) {
         count = 32;
@@ -27,7 +26,7 @@ u32 func_0023A920(s32 useTable, void *a1) {
         table = D_002C5A50;
         count = D_002C5A54;
     }
-    savedGlobalPointer = ReadGlobalPointerClobber();
+    u32 savedGlobalPointer = ReadGlobalPointerClobber();
     if (count > 0) {
         entry = table;
         remaining = count;

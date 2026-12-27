@@ -20,12 +20,11 @@ void sceSifStopDma();
 extern SifRebootPacket_44C280 B_0044C280;
 s32 func_00239198(char *path, s32 argument) {
     SIFDMATRANSFER dma;
-    s32 destination;
     s32 length;
     func_0023A920(0, 0);
     func_0023A920(1, 0);
     sceSifStopDma();
-    destination = sceSifGetReg(0x80000000);
+    s32 destination = sceSifGetReg(0x80000000);
     B_0044C280.argument = argument;
     for (length = 0; path[length] != 0; length++) {
         B_0044C280.path[length] = path[length];

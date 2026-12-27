@@ -291,8 +291,7 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
             RGBA rgbaRead;
             *(u32 *)&rgbaRead = pbis->ReadU32();
             FilterColorRgba8_1ed278(&rgbaRead);
-            RGBA rgba;
-            rgba = rgbaRead;
+            RGBA rgba = rgbaRead;
             (pbasicSet->*(PMFPV)pmf)(&rgba);
             break;
         }

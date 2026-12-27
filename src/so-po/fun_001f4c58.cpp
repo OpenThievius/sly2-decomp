@@ -2,11 +2,9 @@
 #include "xf.h"
 extern "C" XF *func_001F4C58(SO *object, int oid, int kind) {
     XF *xf;
-    int index;
-    int count;
 
-    count = object->cxf;
-    index = 0;
+    int count = object->cxf;
+    int index = 0;
     if (count > 0) {
         xf = object->axf;
         do {

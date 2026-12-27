@@ -8,8 +8,7 @@ struct SGG {
 
 void EnsureSggAlarm(SGG *psgg, ALARM *palarm)
 {
-    int ialarm;
-    for (ialarm = 0; ialarm < psgg->calarm; ialarm++) {
+    for (int ialarm = 0; ialarm < psgg->calarm; ialarm++) {
         if (psgg->aalarm[ialarm] == palarm)
             return;
     }

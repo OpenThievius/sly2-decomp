@@ -216,8 +216,7 @@ void func_00200F58(s32, s32, s32, s32 *);
 s32 func_001F1EB8(s32 dest, STEPGUARD *pguard) {
     s32 aoid[8] __attribute__((aligned(16)));
     s32 coid = 0;
-    s32 iguardact;
-    for (iguardact = pguard->iguardactCur; iguardact < pguard->cguardact; iguardact++) {
+    for (s32 iguardact = pguard->iguardactCur; iguardact < pguard->cguardact; iguardact++) {
         aoid[coid] = pguard->aguardact[iguardact].oid;
         coid++;
     }

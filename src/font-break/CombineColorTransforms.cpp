@@ -4,14 +4,13 @@ static inline float Max(float a, float b) { return b > a ? b : a; }
 extern "C" void CombineColorTransforms(unsigned char *parentMul, unsigned char *parentAdd, unsigned char *slotMul,
                                        unsigned char *slotAdd, unsigned char *outMul, unsigned char *outAdd)
 {
-    int i;
     float pm;
     float sm;
     float mul;
     float pa;
     float add;
 
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         pm = (float)((int)parentMul[i] - 0x7F) * 0.007874016f;
         sm = (float)((int)slotMul[i] - 0x7F) * 0.007874016f;
         pm = Max(Min(pm, 1.0f), -1.0f);

@@ -17,14 +17,13 @@ void Menu_PostLoad(MENU *);
 
 void MemcardMenu_PostLoad(MEMCARDMENU *menu) {
     s32 state;
-    BLOT *blot;
 
 #ifdef __mips__
     Menu_PostLoad(); /* retail leaves its argument in $a0 */
 #else
     Menu_PostLoad(menu);
 #endif
-    blot = menu->pblot;
+    BLOT *blot = menu->pblot;
     if (blot != 0) {
         blot->fSlowsClock = 1;
         state = menu->state;

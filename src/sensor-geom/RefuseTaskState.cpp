@@ -10,10 +10,9 @@ extern JOBMGR B_002DEB30;
 }
 
 void RefuseTaskState(TASK *task, s32 state) {
-    s32 local;
     void *args[1];
 
-    local = state;
+    s32 local = state;
     args[0] = &local;
     if (FTaskRunning(task)) {
         B_002DEB30.state = local;

@@ -7,11 +7,10 @@ extern const struct B12 { int w[3]; } RO_002A3B60;
 
 CRef func_001031B8(BASIC *object, int count, CRef *args)
 {
-    B12 aotyp;
     int a;
     int b;
     int c;
-    aotyp = RO_002A3B60;
+    B12 aotyp = RO_002A3B60;
     RefSetArgsFromSplice(3, args, (const int *)&aotyp, &a, &b, &c);
     CRef ref;
     ref.SetTag(TAGK_Void);

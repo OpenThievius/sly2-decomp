@@ -218,11 +218,10 @@ extern "C" struct SMA *PsmaApplySm_1F00C8(SM *, s32, s32, s32);
 extern "C" s32 B_003DD490;
 
 extern "C" void PostSmLoad(SM *psm) {
-    SMINIT *pinit;
     SMINIT *pinitAgain;
 
     PostLoLoad();
-    pinit = psm->pinit;
+    SMINIT *pinit = psm->pinit;
     if (pinit != NULL) {
         s32 found = PloFindSwObject_thunk(&B_003DD490, 4, pinit->oidRoot, psm);
         pinitAgain = psm->pinit;
@@ -361,10 +360,8 @@ extern "C" SMDIST *func_001F0458(SM *psm, unsigned mask) {
 extern "C" SMDIST *func_001F0458_1F0498(SM *, unsigned);
 
 extern "C" s8 func_001F0498(SM *psm, unsigned mask, s32 ismsFrom, s32 ismsTo) {
-    s8 result;
-    SMDIST *pdist;
-    pdist = func_001F0458_1F0498(psm, mask);
-    result = 0;
+    SMDIST *pdist = func_001F0458_1F0498(psm, mask);
+    s8 result = 0;
     if (pdist != NULL) {
         result = pdist->adist[(ismsFrom * psm->cisms) + ismsTo];
     }
@@ -399,9 +396,7 @@ extern "C" s32 B_003E1278;
 #endif
 
 extern "C" void Sma_Release(SMA *psma) {
-    s32 remaining;
-
-    remaining = psma->cref - 1;
+    s32 remaining = psma->cref - 1;
     psma->cref = remaining;
     if (remaining <= 0) {
         CFramePtr_Assign_1F0538(&psma->pframe, 0);
@@ -545,9 +540,8 @@ extern "C" void SeekAsega(ASEGA *, s32, f32, f32);
 
 extern "C" void SnapSmaTransition(SMA *psma) {
     f32 time;
-    ASEGA *pasega;
 
-    pasega = psma->pasega;
+    ASEGA *pasega = psma->pasega;
     if (pasega != NULL) {
         psma->pasega = NULL;
         time = pasega->svtLocal;

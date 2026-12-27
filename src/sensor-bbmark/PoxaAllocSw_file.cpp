@@ -56,16 +56,12 @@ extern "C" void RemoveDlEntry(void *, void *);
 extern "C" void *memmove(void *, const void *, unsigned int);
 
 extern "C" void FreeSwPoxa(SW *sw, OXA *poxa) {
-    OX *node;
     OX *current;
     OX *extracted;
     OBR *first;
-    OBR *entry;
     OBR *base;
     OBR *last;
-    int axis;
-    void *slotheap;
-    node = poxa->first;
+    OX *node = poxa->first;
     if (node != 0) {
         do {
             poxa->owner->Slot54(node->pso);
@@ -94,10 +90,10 @@ extern "C" void FreeSwPoxa(SW *sw, OXA *poxa) {
     if (poxa->grf & 2) {
         RemoveDlEntry(&sw->dlOxaDirty, poxa);
     }
-    slotheap = &sw->slotheapOxa;
-    for (axis = 0; axis < 3; axis++) {
+    void *slotheap = &sw->slotheapOxa;
+    for (int axis = 0; axis < 3; axis++) {
         base = sw->aobr[axis];
-        for (entry = base; ; entry++) {
+        for (OBR *entry = base; ; entry++) {
             if (entry->poxa != poxa) {
                 continue;
             }
@@ -153,7 +149,6 @@ void UpdateSwPox(SW *psw, OXA *pa, OXA *pb, s32 mode)
         pb->owner->Slot54(pa->owner);
         OX *poxA = PoxExtractFromPoxa_133A38(psw, pa, pb);
         OX *poxB = PoxExtractFromPoxa_133A38(psw, pb, pa);
-        void *pheap;
         if (poxA->pxp != 0) {
             FreeSwMqList__FP2SWP2MQ(psw, poxA->pxp);
             if (poxA->pso->FIsLocked() == 0)
@@ -161,7 +156,7 @@ void UpdateSwPox(SW *psw, OXA *pa, OXA *pb, s32 mode)
             if (poxB->pso->FIsLocked() == 0)
                 func_001F5078(poxB->pso);
         }
-        pheap = &psw->slotheapOx;
+        void *pheap = &psw->slotheapOx;
         pcur = 0;
         FreeSlotheapPv(pheap, poxA);
         FreeSlotheapPv(pheap, poxB);
@@ -176,9 +171,7 @@ void UpdateSwPox(SW *psw, OXA *pa, OXA *pb, s32 mode)
 extern "C" OX *PvAllocSlotheapImpl_133C68(SLOTHEAP *); /* extern */
 
 extern "C" OX *AllocSwOx(SW *psw, OXA *poxa, OXA *poxaOther) {
-    OX *node;
-
-    node = PvAllocSlotheapImpl_133C68(&psw->slotheapOx);
+    OX *node = PvAllocSlotheapImpl_133C68(&psw->slotheapOx);
     node->pso = poxaOther->owner;
     node->next = poxa->first;
     poxa->first = node;
@@ -249,13 +242,12 @@ extern "C" void UpdateSwAaox__FP2SW(SW *psw)
     psw->fAaoxDirty = 0;
     if (psw->cobr == 0)
         return;
-    int remaining;
     for (int axis = 0; axis < 3; axis++) {
         OBR *current = psw->aobr[axis];
         float highest = *(float *)current->ps;
         OBR *first = current;
         current++;
-        for (remaining = psw->cobr; --remaining > 0;) {
+        for (int remaining = psw->cobr; --remaining > 0;) {
             float key = *(float *)current->ps;
             if (highest <= key) {
                 highest = key;

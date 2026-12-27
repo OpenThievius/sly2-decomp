@@ -502,8 +502,7 @@ extern "C" void UpdateEffectSpawner(EMITTER *emitter, float dt)
     if (emitter->oidTarget != NO_OID)
         return;
     if (!FIsDlEmpty__FP2DL_159C80(&emitter->dlSrc)) {
-        SOURCEEMITTER *source;
-        for (source = (SOURCEEMITTER *)emitter->dlSrc.head; source; source = source->pNext) {
+        for (SOURCEEMITTER *source = (SOURCEEMITTER *)emitter->dlSrc.head; source; source = source->pNext) {
             if (!FIsLoInWorld(source))
                 continue;
             if (!source->psoParent)
@@ -657,21 +656,18 @@ void CopyEffectOwnerMargin(RIPG *, EMITB *);
 
 /* Hands a changed record to the groups the emitter feeds, and draws a new rate. */
 void OnEmitterValuesChanged__FP7EMITTER(EMITTER *emitter) {
-    f32 minimum;
     f32 rate;
-    BLIPG *blipg;
-    RIPG *ripg;
 
     emitter->ensured = 0;
-    blipg = emitter->pblipg;
+    BLIPG *blipg = emitter->pblipg;
     if (blipg != 0) {
         ApplySpawnRecordLook(blipg, emitter->pemitb);
     }
-    ripg = emitter->pripg;
+    RIPG *ripg = emitter->pripg;
     if (ripg != 0) {
         CopyEffectOwnerMargin(ripg, emitter->pemitb);
     }
-    minimum = emitter->lmRate.gMin;
+    f32 minimum = emitter->lmRate.gMin;
     if (emitter->emitk == EMIT_BURST_RATE) {
         rate = GRandInRange_15A1C0(minimum, emitter->lmRate.gMax) * FRAMES_PER_SECOND;
     } else {
@@ -1047,11 +1043,10 @@ void ComputeSpawnRingDirection(EMITVX_15AF08 *rings, float spread, float axisSca
     VECTORQUAD sphere;
     QW basis[2];
     QW axis[1];
-    float pan;
     int ring = index / rings->perRing;
     int place = index % rings->perRing;
     float tilt = rings->tiltMin + (float)ring * rings->tiltStep;
-    pan = rings->panMin + (float)place * rings->panStep;
+    float pan = rings->panMin + (float)place * rings->panStep;
     if (spread != 0.0f) {
         tilt += spread * GRandInRange(-0.5f, 0.5f) * rings->tiltStep;
         pan += spread * GRandInRange(-0.5f, 0.5f) * rings->panStep;

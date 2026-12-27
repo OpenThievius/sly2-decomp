@@ -95,9 +95,8 @@ int CchParsePchzTft(char *text, TFT *format, va_list *arguments) /* host: advanc
                 if (*cursor == '*') {
 #ifdef __mips__
                     int *argument = (int *)*arguments;
-                    int width;
                     *arguments = (char *)(argument + 2);
-                    width = *argument;
+                    int width = *argument;
 #else
                     int width = va_arg(*arguments, int);
 #endif
@@ -122,9 +121,8 @@ int CchParsePchzTft(char *text, TFT *format, va_list *arguments) /* host: advanc
                 if (*cursor == '*') {
 #ifdef __mips__
                     int *argument = (int *)*arguments;
-                    int precision;
                     *arguments = (char *)(argument + 2);
-                    precision = *argument;
+                    int precision = *argument;
 #else
                     int precision = va_arg(*arguments, int);
 #endif
@@ -160,13 +158,11 @@ int CchParsePchzTft(char *text, TFT *format, va_list *arguments) /* host: advanc
                 case 'v': {
                     int elementCount = 3;
                     int rowCount = 1;
-                    int ch;
-                    int lower;
                     if (RO_002AA6A1[*cursor] & CTYPE_UPPER)
                         elementCount = 4;
                     format->cVecElem = elementCount;
-                    ch = *cursor;
-                    lower = (RO_002AA6A1[ch] & CTYPE_UPPER) ? ch + CASE_OFFSET : ch;
+                    int ch = *cursor;
+                    int lower = (RO_002AA6A1[ch] & CTYPE_UPPER) ? ch + CASE_OFFSET : ch;
                     if (lower ^ 'v')
                         rowCount = elementCount;
                     format->cVecRow = rowCount;
@@ -182,11 +178,9 @@ int CchParsePchzTft(char *text, TFT *format, va_list *arguments) /* host: advanc
             case FORMAT_PARSE_CONVERSION:
                 if (*cursor != '%') {
                     int ch = *cursor;
-                    int letter;
-                    int lower;
                     format->fUpper = RO_002AA6A1[ch] & CTYPE_UPPER;
-                    letter = *cursor;
-                    lower = (RO_002AA6A1[letter] & CTYPE_UPPER) ? letter + CASE_OFFSET : letter;
+                    int letter = *cursor;
+                    int lower = (RO_002AA6A1[letter] & CTYPE_UPPER) ? letter + CASE_OFFSET : letter;
                     format->chType = lower;
                 }
                 advance = 1;

@@ -90,7 +90,6 @@ extern "C" void SetDirAnimDirection(DIRANIM *pdiranim, QW direction)
         }
         if (pbest != pdiranim->pchoice) {
             float label = 0.0f;
-            float *plabel;
             ASEG *paseg;
             int oid;
             if (pdiranim->fPrimary != 0) {
@@ -100,7 +99,7 @@ extern "C" void SetDirAnimDirection(DIRANIM *pdiranim, QW direction)
                 paseg = pbest->paseg;
                 oid = 0x17F;
             }
-            plabel = PeaFindAsegLabel(paseg, oid);
+            float *plabel = PeaFindAsegLabel(paseg, oid);
             if (plabel != 0)
                 label = *plabel;
             ApplyAsegToHandle(pbest->paseg, pdiranim->palo, pdiranim->grfapl, &pdiranim->pasega, label, 1.0f);

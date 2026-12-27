@@ -5,8 +5,7 @@
 extern "C" {
 void func_0024AC10(MPEGDEC *);
 s32 func_0024B590(MPEGHANDLE *handle) {
-    MPEGDEC *decoder;
-    decoder = handle->state;
+    MPEGDEC *decoder = handle->state;
     decoder->field_0x878 = 0;
     decoder->done = 0;
     decoder->field_0x4 = 0;

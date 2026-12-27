@@ -17,8 +17,7 @@ static inline int FFar(QW from, QW to)
 extern "C" void func_00173928(GUARDSPAWNER *, GUARDSPAWNSLOT *, long, long);
 extern "C" void func_00173D18(GUARDSPAWNER *spawner, QW posFocus)
 {
-    int index;
-    for (index = 0; index < spawner->cSlotMax; index++) {
+    for (int index = 0; index < spawner->cSlotMax; index++) {
         GUARDSPAWNSLOT *slot = spawner->slots + index;
         STEPGUARD *actor = slot->pactor;
         if (actor == 0) {

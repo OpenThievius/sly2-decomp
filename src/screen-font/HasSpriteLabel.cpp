@@ -1,10 +1,9 @@
 #include "blotsprite.h"
 
 s32 HasSpriteLabel(s32 blot, BLOTSPRITE *sprite, s32 label) {
-    s32 index;
     s32 *labelId;
     if (label == -1) return 0;
-    index = 0;
+    s32 index = 0;
     if (index < sprite->clabel) {
         labelId = &sprite->alabel->id;
         do {

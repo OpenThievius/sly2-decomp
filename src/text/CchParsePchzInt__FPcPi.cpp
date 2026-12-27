@@ -2,15 +2,10 @@
 extern "C" {
 // Reads an optional '-' and decimal digits, stores the number and gives the count of characters read.
 s32 CchParsePchzInt__FPcPi(u8 *text, s32 *result) {
-    s32 sign;
-    s32 value;
-    s32 length;
-    u8 *cursor;
-
-    cursor = text;
-    value = 0;
-    sign = ((*cursor ^ '-') == 0) ? -1 : 1;
-    length = 0;
+    u8 *cursor = text;
+    s32 value = 0;
+    s32 sign = ((*cursor ^ '-') == 0) ? -1 : 1;
+    s32 length = 0;
     if (sign == -1) {
         cursor += 1;
         length = 1;

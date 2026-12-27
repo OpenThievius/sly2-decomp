@@ -5,8 +5,7 @@ void __terminate(void);
 void *malloc(u32 size);
 void *memset(void *destination, s32 value, u32 size);
 EHCONTEXTBLOCK *new_eh_context(void) {
-    EHCONTEXTBLOCK *block;
-    block = (EHCONTEXTBLOCK *)malloc(0x18);
+    EHCONTEXTBLOCK *block = (EHCONTEXTBLOCK *)malloc(0x18);
     if (block == 0) {
         __terminate();
     }

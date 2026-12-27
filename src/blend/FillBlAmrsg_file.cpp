@@ -355,8 +355,7 @@ void ReblendAsegbl(ASEGBL *pasegbl)
     SetAsegblIpasegDominant_1384C0(pasegbl, ipaseg);
     for (ASEGA *pasega = (ASEGA *)pasegbl->dlAsega.head; pasega != 0; pasega = pasega->pasegaNext)
         pasega->tLocal /= pasegbl->tLength;
-    int imrsgc;
-    for (imrsgc = 0; imrsgc < pasegbl->cmrsgc; imrsgc++) {
+    for (int imrsgc = 0; imrsgc < pasegbl->cmrsgc; imrsgc++) {
         MRSGC *pmrsgc = &pasegbl->pamrsgc[imrsgc];
         CalculateBlendAmrsg__FiiPviiP4MRSGPf_1384C0(pasegbl, pmrsgc->ibMrsg, pmrsgc->cmrsg, pmrsgc->amrsg, &pasegbl->tLength);
     }
@@ -518,12 +517,8 @@ void EvaluateAcpbl(BLENDANIMP *pacpbl, VECTOR *pvectorFirst, VECTOR *pvectorSeco
 extern "C" void func_00138BA0(BLENDANIMG *self, float *outA, float *outB, float time, float scale) {
     float values[3];
     float base;
-    float sumA;
-    float sumB;
-    int index;
     int found;
     MRSG *entry;
-    ASEGBL *host;
     if (self->pmrsgc == 0) {
         base = time / self->pasegbl->tLength;
     } else {
@@ -531,11 +526,11 @@ extern "C" void func_00138BA0(BLENDANIMG *self, float *outA, float *outB, float 
         entry = &self->pmrsgc->amrsg[found];
         base = values[0] / entry->gLength;
     }
-    host = self->pasegbl;
-    sumA = 0.0f;
-    sumB = 0.0f;
+    ASEGBL *host = self->pasegbl;
+    float sumA = 0.0f;
+    float sumB = 0.0f;
     {
-        for (index = 0; index < host->cbl; index++) {
+        for (int index = 0; index < host->cbl; index++) {
             ASEGBLENTRY *channel = (ASEGBLENTRY *)(host->abl + index * host->cbBl);
             if (channel->w != 0.0f) {
                 SCALARCURVE *object = (SCALARCURVE *)self->apanim[index];

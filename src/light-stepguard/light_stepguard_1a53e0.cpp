@@ -225,7 +225,6 @@ extern "C" char B_003DD490_1A5900;
 extern "C" void SetLoParent(LO *plo, LO *ploParent, void *pv, int grf);
 
 void SetLoParent(LO *plo, LO *ploParent, void *pv, int grf) {
-    u64 newActive;
     u64 grfo = plo->grfo;
     u64 wasActive = (grfo >> 60) & 1;
     void *oldList;
@@ -233,7 +232,7 @@ void SetLoParent(LO *plo, LO *ploParent, void *pv, int grf) {
     void *newList;
     LO **newFirst;
     LO **children;
-    newActive = 0;
+    u64 newActive = 0;
     if (ploParent == 0 || (int)(ploParent->grfo >> 60) & 1) {
         if ((grfo & (1UL << 56)) == 0) newActive = 1;
     }
@@ -362,8 +361,7 @@ extern "C" DCB *PdcbAllocSw(s32 *);
 extern "C" s32 B_003DD490_1A5D58;
 
 extern "C" DCB *func_001A5D58(LO *lo) {
-    DCB *pdcb;
-    pdcb = PdcbAllocSw(&B_003DD490_1A5D58);
+    DCB *pdcb = PdcbAllocSw(&B_003DD490_1A5D58);
     pdcb->pdcbNext = lo->pdcb;
     lo->pdcb = pdcb;
     return pdcb;
@@ -396,9 +394,8 @@ void UpdateLo(LO *plo) {
 }
 
 extern "C" void func_001A5E80(LO *lo) {
-    SO *parent;
     sptr flags;
-    parent = lo->psoParent;
+    SO *parent = lo->psoParent;
     if ((parent == 0) || !(parent->pgrfentry->grf & 4)) {
         flags = (s32)lo->grfSw;
         if ((flags ^ 1) & 1) {
@@ -524,8 +521,7 @@ extern "C" void func_001A6178(LO *plo) {
 }
 
 extern "C" s32 FIsLoInWorld(LO *lo) {
-    s32 result;
-    result = 0;
+    s32 result = 0;
     if ((u32)(lo->grfo >> 0x3C) & 1) {
         result = FFindDlEntry(&B_003DD4BC, lo->proot) != 0;
     }
@@ -560,9 +556,8 @@ int func_001A6260(LO *lo)
 }
 
 extern "C" int FLoHasOid(LO *lo, int oid) {
-    SCOPE *link;
     if (lo->oid == oid) return 1;
-    link = lo->pscope;
+    SCOPE *link = lo->pscope;
     while (link) {
         if (link->plo != lo) break;
         if (link->field_0x8 == oid) return 1;
@@ -958,8 +953,7 @@ void func_001A6DC0(LO *lo, s8 value) {
 extern "C" s32 SetLoGrfzon_1A6DC8(LO *, s32);
 
 extern "C" void func_001A6DC8(SO *lo, s32 value) {
-    LO *child;
-    child = (LO *)lo->dlChild.head;
+    LO *child = (LO *)lo->dlChild.head;
     ((s8 *)&lo->grfo)[5] = value;
     if (child != 0) {
         do {

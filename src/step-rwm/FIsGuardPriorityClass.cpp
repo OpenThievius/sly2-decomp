@@ -4,8 +4,7 @@
 extern "C" {
 int FIsBasicDerivedFrom(int, int);
 int FIsGuardPriorityClass(STEPGUARD *self, int cls) {
-    int index;
-    for (index = 0; index < self->cgroup; index++) {
+    for (int index = 0; index < self->cgroup; index++) {
         if (FIsBasicDerivedFrom(cls, self->agroup[index]) != 0) return 1;
     }
     return 0;
