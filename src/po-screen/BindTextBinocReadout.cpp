@@ -24,24 +24,24 @@ void BindTextBinocReadout(char *pchzDest)
         return;
     if (FIsBasicDerivedFrom(pjt, 0x34) == 0)
         return;
-    float gValue;
+    float gZoom;
     switch (pjt->binocPhase) {
     case 0:
-        gValue = g_2de3b8 * pjt->field_0xF3C;
+        gZoom = g_2de3b8 * pjt->field_0xF3C;
         break;
     case 1:
-        gValue = g_2de514 * pjt->field_0xF3C;
+        gZoom = g_2de514 * pjt->field_0xF3C;
         break;
     }
     if (FIsBasicDerivedFrom(pjt, 0x35) != 0) {
-        sprintf(pchzDest, RO_STR_002A8AB8, (int)gValue);
+        sprintf(pchzDest, RO_STR_002A8AB8, (int)gZoom);
     } else if (FIsBasicDerivedFrom(pjt, 0x37) != 0) {
-        sprintf(pchzDest, RO_STR_002A8AC0, fptodp(gValue));
+        sprintf(pchzDest, RO_STR_002A8AC0, fptodp(gZoom));
     } else if (FIsBasicDerivedFrom(pjt, 0x36) != 0) {
-        int nValue = (int)gValue;
-        if (nValue < 4)
+        int nZoom = (int)gZoom;
+        if (nZoom < 4)
             sprintf(pchzDest, RO_STR_002A8AC8);
-        else if (nValue < 8)
+        else if (nZoom < 8)
             sprintf(pchzDest, RO_STR_002A8AD0);
         else
             sprintf(pchzDest, RO_STR_002A8AD8);

@@ -60,7 +60,7 @@ extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *request) {
         s32 alignment = request->cbAlign;
         char *lastUsed = g_2f6384 - 1;
         char *aligned = (char *)(((uptr)lastUsed + alignment) & -alignment);
-        g_2f6384 = aligned + ((request->cb + 0xF) & -0x10);
+        g_2f6384 = aligned + ((request->cb + 0xF) & ~0xF);
         return aligned;
     }
     return 0;
@@ -215,10 +215,8 @@ extern "C" void CopyQuadwords(s128 *destination, s128 *source, s32 count) {
     if (remainder != 0) {
         counter = remainder;
         do {
-            s128 quadword = *source++;
-            counter--;
-            *destination++ = quadword;
-        } while (counter != 0);
+            *destination++ = *source++;
+        } while (--counter != 0);
     }
     for (counter = 0; counter < blockCount; counter += 4) {
         s128 first = source[0];
@@ -243,42 +241,33 @@ void CopyAb__FPvT0Ui(void *destination, void *source, unsigned int byteCount)
     if ((misalignment & 3) != 0) {
         unsigned char *destinationByte = (unsigned char *)destination;
         unsigned char *sourceByte = (unsigned char *)source;
-        unsigned int index = 0;
-        if (byteCount != 0) {
-            do {
-                *destinationByte++ = *sourceByte++;
-                index++;
-            } while (index < byteCount);
-        }
+        for (unsigned int index = 0; index < byteCount; index++)
+            *destinationByte++ = *sourceByte++;
     } else if ((misalignment & 0xf) != 0) {
         int wordCount = byteCount >> 2;
         unsigned int *destinationWord = (unsigned int *)destination;
-        byteCount = wordCount & 3;
+        unsigned int remainder = wordCount & 3;
         unsigned int *sourceWord = (unsigned int *)source;
         int counter;
-        int blockWords = wordCount - byteCount;
-        if (byteCount != 0) {
-            counter = byteCount;
+        int blockWords = wordCount - remainder;
+        if (remainder != 0) {
+            counter = remainder;
             do {
                 *destinationWord++ = *sourceWord++;
                 counter--;
             } while (counter != 0);
         }
-        if (blockWords > 0) {
-            counter = 0;
-            do {
-                unsigned int first = sourceWord[0];
-                counter += 4;
-                unsigned int second = sourceWord[1];
-                unsigned int third = sourceWord[2];
-                unsigned int fourth = sourceWord[3];
-                destinationWord[0] = first;
-                sourceWord += 4;
-                destinationWord[1] = second;
-                destinationWord[2] = third;
-                destinationWord[3] = fourth;
-                destinationWord += 4;
-            } while (counter < blockWords);
+        for (counter = 0; counter < blockWords; counter += 4) {
+            unsigned int first = sourceWord[0];
+            unsigned int second = sourceWord[1];
+            unsigned int third = sourceWord[2];
+            unsigned int fourth = sourceWord[3];
+            destinationWord[0] = first;
+            sourceWord += 4;
+            destinationWord[1] = second;
+            destinationWord[2] = third;
+            destinationWord[3] = fourth;
+            destinationWord += 4;
         }
     } else {
         CopyQuadwords_1AE5A0(destination, source, byteCount >> 4);

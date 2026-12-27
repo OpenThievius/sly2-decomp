@@ -8,6 +8,9 @@
 
 struct VECTOR3 { f32 x, y, z; };
 
+/* the streams store a key time as a count of these */
+#define ACR_FRAME_SECONDS (1.0f / 60.0f)
+
 /* a Bezier key, 0x30 bytes: the position, its time, the incoming and outgoing tangent */
 struct KEYB {
     /* 0x00 */ VECTOR3 pos;

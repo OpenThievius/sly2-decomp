@@ -34,15 +34,15 @@ extern "C" int NNextSensorState(SENSOR *psensor, STEP *pobj, int state)
     void *pfocus = PpoSwFocusBase(&B_003DD490);
     if (pobj == 0 || !FIsLoInWorld(pobj)) {
         state = 0;
-    } else if (FIsBasicDerivedFrom(pobj, 0x32) && pobj->NAlertLevel() == 2) {
+    } else if (FIsBasicDerivedFrom(pobj, CID_PO) && pobj->NAlertLevel() == 2) {
         state = 0;
-    } else if (FIsBasicDerivedFrom(pobj, 0x34) && pfocus && FIsBasicDerivedFrom(pfocus, 0x46)) {
+    } else if (FIsBasicDerivedFrom(pobj, CID_JT) && pfocus && FIsBasicDerivedFrom(pfocus, 0x46)) {
         state = 0;
     } else if (FSwBinocActive(&B_003DD490)) {
         state = 0;
     } else if (psensor->fSuppress) {
         state = 0;
-    } else if (FIsBasicDerivedFrom(pobj, 0x34) && ((JT *)pobj)->field_0x11AC) {
+    } else if (FIsBasicDerivedFrom(pobj, CID_JT) && ((JT *)pobj)->field_0x11AC) {
         state = 0;
     } else if (psensor->fForce) {
         state = 1;

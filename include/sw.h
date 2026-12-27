@@ -31,7 +31,8 @@ struct TARGET;
 struct SAVEPATH;
 struct CB;
 struct PZGRAPH;
-struct SWSTRING;
+/* a world string: its id and its text (LoadSwStringsFromBrx) */
+struct SWSTRING { s32 id; char *pch; };
 struct JOY;
 struct LIGHT;
 struct FADE;

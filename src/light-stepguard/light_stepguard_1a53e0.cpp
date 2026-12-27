@@ -310,7 +310,7 @@ extern "C" int FIsBasicDerivedFrom(BASIC *, int);
 
 LO *func_001A5BF0(LO *plo)
 {
-    if (FIsBasicDerivedFrom(plo, 0x30))
+    if (FIsBasicDerivedFrom(plo, CID_SO))
         return plo;
     return plo->psoParent;
 }

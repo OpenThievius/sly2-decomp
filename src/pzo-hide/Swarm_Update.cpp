@@ -55,7 +55,7 @@ extern "C" void Swarm_Update(SWARM *pswarm)
             float accelOffset = D_FLT_002BE898 * prider->offset + D_FLT_002BE89C * prider->offsetVelocity;
             float accelRoll = D_FLT_002BE8A0 * prider->roll + D_FLT_002BE8A4 * prider->rollVelocity;
             IntegrateVelocity(&prider->offset, &prider->offsetVelocity, accelOffset, g_2dded0.dt);
-            /* retail adds the roll's step to the offset too: roll itself is only read here */
+            /* the roll's step moves the offset too: roll itself is only read here */
             IntegrateVelocity(&prider->offset, &prider->rollVelocity, accelRoll, g_2dded0.dt);
             Swarm_UpdateRiderState(pswarm, prider);
         }

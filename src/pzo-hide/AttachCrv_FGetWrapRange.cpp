@@ -7,15 +7,11 @@ f32 SMinCrv(void *);
 
 s32 AttachCrv_FGetWrapRange(ATTACHCRV *attach, f32 *range)
 {
-    s32 result;
-    if (attach->closed == 0) {
-        result = 0;
-        goto done;
+    if (attach->closed) {
+        range[0] = SMinCrv(attach);
+        range[1] = SMaxCrv(attach);
+        return 1;
     }
-    range[0] = SMinCrv(attach);
-    range[1] = SMaxCrv(attach);
-    result = 1;
-done:
-    return result;
+    return 0;
 }
 }

@@ -17,11 +17,8 @@ extern "C" void UpdateGadgetObj(GADGETOBJ *pgadget)
     if (pgadget->powner) {
         QW posGadget = PosLoWorld(pgadget);
         QW posOwner = PosLoWorld(pgadget->powner);
-        int inRange = 1;
-        if (pgadget->field_0x170 < LaneX(SqrtX(SquaredLength(VectorSub(posGadget, posOwner))))) {
-        } else
-            inRange = 0;
-        if (inRange) {
+        int outOfRange = pgadget->field_0x170 < LaneX(SqrtX(SquaredLength(VectorSub(posGadget, posOwner))));
+        if (outOfRange) {
             pgadget->FAbsorbWkr(0);
         }
     }

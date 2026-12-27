@@ -8,6 +8,8 @@
 #include "types.h"
 #include "xfm.h"
 
+#define CID_BSPZONE 0x105 /* BSPZONE's class (CploFindSwObjectsByClass) */
+
 struct CBSP;
 
 struct BSPC {

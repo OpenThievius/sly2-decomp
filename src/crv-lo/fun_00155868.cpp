@@ -6,30 +6,30 @@ extern "C" QW PosLoWorld(LO *);
 extern int g_2bdc50;
 extern const float g_2a5130;
 
-extern "C" POSTPAIR *func_00155868(GOALPOSTRUN *goal)
+extern "C" POSTPAIR *func_00155868(GOALPOSTRUN *pgoal)
 {
-    QW target = PosLoWorld(goal->ptarget);
-    float best = g_2a5130;
-    POSTPAIR *selected = 0;
-    for (int i = 0; i < ((STEPGUARDPOSTS *)goal->pstep)->cpost; i++) {
-        POSTPAIR *post = &((STEPGUARDPOSTS *)goal->pstep)->apost[i];
-        if (g_2bdc50 || !post->used) {
-            QW a = PosLoWorld(post->ploA);
-            QW b = PosLoWorld(post->ploB);
-            QW offsetA = VectorSub(a, target);
-            QW offsetB = VectorSub(b, target);
-            QW lengthA = DotProduct(offsetA, offsetA);
-            QW lengthB = DotProduct(offsetB, offsetB);
-            QW rootA = SqrtX(lengthA);
-            QW rootB = SqrtX(lengthB);
-            float da = LaneX(rootA);
-            float db = LaneX(rootB);
-            float distance = da < db ? da : db;
-            if (best < distance) {
-                best = distance;
-                selected = post;
+    QW posTarget = PosLoWorld(pgoal->ptarget);
+    float sBest = g_2a5130;
+    POSTPAIR *ppostBest = 0;
+    for (int ipost = 0; ipost < ((STEPGUARDPOSTS *)pgoal->pstep)->cpost; ipost++) {
+        POSTPAIR *ppost = &((STEPGUARDPOSTS *)pgoal->pstep)->apost[ipost];
+        if (g_2bdc50 || !ppost->used) {
+            QW posA = PosLoWorld(ppost->ploA);
+            QW posB = PosLoWorld(ppost->ploB);
+            QW offsetA = VectorSub(posA, posTarget);
+            QW offsetB = VectorSub(posB, posTarget);
+            QW squareA = DotProduct(offsetA, offsetA);
+            QW squareB = DotProduct(offsetB, offsetB);
+            QW rootA = SqrtX(squareA);
+            QW rootB = SqrtX(squareB);
+            float sA = LaneX(rootA);
+            float sB = LaneX(rootB);
+            float sNearer = sA < sB ? sA : sB;
+            if (sBest < sNearer) {
+                sBest = sNearer;
+                ppostBest = ppost;
             }
         }
     }
-    return selected;
+    return ppostBest;
 }

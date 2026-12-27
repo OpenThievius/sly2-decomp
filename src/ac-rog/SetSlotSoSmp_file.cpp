@@ -11,6 +11,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "slotso_api.h"
+#include "vectorquad.h"
 
 extern unsigned int D_002C0248[4]; /* src/data/ac-rog.cpp: the smoothing constant, read as an SMP */
 
@@ -19,19 +20,19 @@ extern "C" void SetSlotSoSmp(SLOTSO *pso, float scale)
     pso->smp = *(SMP *)D_002C0248;
     pso->smp.svFast *= scale;
     pso->smp.svSlow *= scale;
-    float root = Sqrt(scale);
+    float rootScale = Sqrt(scale);
     pso->smpScale = scale;
-    pso->smp.dtFast *= 1.0f / root;
+    pso->smp.dtFast *= 1.0f / rootScale;
 }
 
 extern "C" ROWS3 LoadRotateMatrixRad(QW);
 
 extern "C" QW g_2a2dc0;
 
-extern "C" void SetSlotSoHeading(SLOTSO *slotSo, f32 radians) {
-    slotSo->radHeading = radians;
+extern "C" void SetSlotSoHeading(SLOTSO *pso, f32 radHeading) {
+    pso->radHeading = radHeading;
     ROWS3 matrix = LoadRotateMatrixRad(g_2a2dc0);
-    slotSo->rotation = matrix;
+    pso->rotation = matrix;
 }
 
 extern "C" float atan2f(float, float);
@@ -42,9 +43,9 @@ int FSlotSoFacingHeading(SLOTSO *pso)
 {
     MATRIX4 *pmat = pso->PmatWorld();
     float rad = atan2f(pmat->mat[0][1], pso->PmatWorld()->mat[0][0]);
-    float err = RadNormalize(pso->radHeading - rad);
-    float mag = __builtin_fabsf(err);
-    return mag < 0.017453294f;
+    float radError = RadNormalize(pso->radHeading - rad);
+    float radErrorAbs = __builtin_fabsf(radError);
+    return radErrorAbs < 0.017453294f; /* one degree */
 }
 
 extern "C" QW PosLoWorld(LO *plo);
@@ -53,29 +54,28 @@ extern "C" LO *func_001C4AF8(SW *psw, QW pos);
 
 extern "C" SW B_003DD490;
 
-extern "C" int SenseSlotSoTargetState(SLOTSO *pslot)
+/* Turns toward a player within range and returns SLOTSOS_Alert, else the current state; past the inner radius only a moving player
+   is noticed */
+extern "C" int SenseSlotSoTargetState(SLOTSO *pso)
 {
-    int stateKept = pslot->state;
-    QW selfPos = PosLoWorld(pslot);
+    int state = pso->state;
+    QW selfPos = PosLoWorld(pso);
     LO *ptarget = func_001C4AF8(&B_003DD490, selfPos);
     if (ptarget == 0)
-        return stateKept;
+        return state;
     QW targetPos = PosLoWorld(ptarget);
-    union {
-        QW q;
-        VECTOR v;
-    } offset;
+    VECTORQUAD offset;
     offset.q = VectorSub(targetPos, selfPos);
     float distance = LaneX(SqrtX(SquaredLength(offset.q)));
-    if (pslot->field_0x154 < distance)
-        return stateKept;
-    if (pslot->field_0x150 < distance) {
+    if (pso->field_0x154 < distance)
+        return state;
+    if (pso->field_0x150 < distance) {
         QW velocity = ptarget->GetVelocityVec();
         if (LaneX(SqrtX(SquaredLength(velocity))) < 150.0f)
-            return stateKept;
+            return state;
     }
-    SetSlotSoHeading(pslot, atan2f(offset.v.y, offset.v.x));
-    return 3;
+    SetSlotSoHeading(pso, atan2f(offset.v.y, offset.v.x));
+    return SLOTSOS_Alert;
 }
 
 extern "C" ASEGCHN *PchnFindAseg(ASEG *, SO *, int, int);
@@ -91,28 +91,29 @@ void GSpeedSlotSoAseg(SLOTSO *pso, ASEG *paseg, float *pgSpeed)
         if (pchn != 0) {
             pchn->panim->GetValues(0.0f, 1.0f, agStart, 0);
             pchn->panim->GetValues(paseg->tLength, 1.0f, agEnd, 0);
-            float d = agEnd[0] - agStart[0];
-            *pgSpeed = __builtin_fabsf(d) / paseg->tLength * paseg->svtMaster;
+            float dx = agEnd[0] - agStart[0];
+            *pgSpeed = __builtin_fabsf(dx) / paseg->tLength * paseg->svtMaster;
         }
     }
 }
 
 extern "C" {
-s32 func_001B1B10(u32 arg0) {
-    return arg0 < 6U;
+s32 func_001B1B10(u32 islot) {
+    return islot < 6U;
 }
 }
 
 extern "C" s32 func_001B1B10_1B1B18(s32);
 
-extern "C" void func_001B1B18(SLOTSO *pso, s32 index, s32 value, s32 extra) {
+/* sets the animation of a state that has one: its object id and, unless -1, its flags */
+extern "C" void func_001B1B18(SLOTSO *pso, s32 state, s32 oid, s32 def) {
     SLOTDEF *pslot;
 
-    if ((func_001B1B10_1B1B18(index) != 0) && (index != 2) && (index != 5)) {
-        pslot = &pso->aslot[index];
-        pslot->oid = value;
-        if (extra != -1) {
-            pslot->def = extra;
+    if ((func_001B1B10_1B1B18(state) != 0) && (state != SLOTSOS_TurnBack) && (state != SLOTSOS_Break)) {
+        pslot = &pso->aslot[state];
+        pslot->oid = oid;
+        if (def != -1) {
+            pslot->def = def;
         }
     }
 }
@@ -132,8 +133,8 @@ extern "C" LO *func_001B1B98(LO *plo, s32 oid) {
 extern "C" LO *func_001B1B98_1B1BF0(SLOTSO *, int);
 
 extern "C" void ResolveSlotSoAsegs(SLOTSO *pso) {
-    for (int index = 0; index < 6; index++) {
-        SLOTDEF *pslot = &pso->aslot[index];
+    for (int islot = 0; islot < 6; islot++) {
+        SLOTDEF *pslot = &pso->aslot[islot];
         if (pslot->oid != -1) {
             pslot->paseg = (ASEG *)func_001B1B98_1B1BF0(pso, pslot->oid);
             pslot->oid = -1;
@@ -184,7 +185,7 @@ void StaticInitSlotheaps_1b1c60(s32 fInit, s32 priority) {
 }
 
 extern "C" {
-s32 StaticInitSlotheaps_1b1c60_1B1D98(s32, s32); /* extern */
+s32 StaticInitSlotheaps_1b1c60_1B1D98(s32, s32);
 
 void func_001B1D98(void) {
     StaticInitSlotheaps_1b1c60_1B1D98(1, 0xFFFF);

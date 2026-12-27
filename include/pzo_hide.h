@@ -74,7 +74,7 @@ struct ATTACHCYL {
     u8 unknown_0x3C[0xE0 - 0x3C];
     /* 0xE0 */ struct MEMBER member;
     /* 0x104 */ struct BYTES8 kept; /* AttachCyl_Clone */
-    /* 0x10C */ f32 heightOffset;   /* AttachCyl_GetRandomPos adds it to the random height; AttachCyl_PostLoad reads it as the radius */
+    /* 0x10C */ f32 heightOffset;   /* the cylinder's radius: AttachCyl_GetParam and _GetPosFromParam turn angles into arc lengths with it */
 };
 
 /* a flat attachment: an XFM with a MEMBER at +0xE0 */
@@ -84,6 +84,7 @@ struct ATTACHFLAT {
     u8 unknown_0x3C[0xE0 - 0x3C];
     /* 0xE0 */ struct MEMBER member;
     /* 0x104 */ struct BYTES8 kept; /* AttachFlat_Clone */
+    /* 0x10C */ s32 fNoReach;       /* AttachFlat_GetPosFromParam: the player's reach is not applied */
 };
 
 /* an attach point: an XFM with a MEMBER at +0xE0 (the constructor func_00183F08 is InitXfm, the member's, then three stores; AttachPt_OnAdd and
@@ -213,17 +214,25 @@ SLY2_OFFSET_CHECK(CHASER, vecVelocity, 0x210);
 SLY2_OFFSET_CHECK(CHASER, smp, 0x378);
 SLY2_OFFSET_CHECK(CHASER, speedGain, 0x384);
 
+/* SWARMRIDER::state */
+enum SWARMRIDERSTATE {
+    SWARMRIDERSTATE_Nil = -1,
+    SWARMRIDERSTATE_Ride = 0,
+    SWARMRIDERSTATE_Hit = 1,  /* knocked but alive: back to riding after a while */
+    SWARMRIDERSTATE_Dead = 2,
+};
+
 /* a Swarm rider (0x70 bytes: Swarm_PostLoad allocates them; the swarm keeps them in its groups' lists and its dead list, linked through the DLE at 0x60) */
 struct SWARMRIDER {
     /* 0x00 */ QW pos;                   /* Swarm_AbsorbTouch: the rider nearest the touching object, its position goes to the weapon record and the explosion */
     /* 0x10 */ QW tangent;               /* Swarm_Update: GetPathPosFromS fills it beside pos; Swarm_Render builds the rider's frame on it */
     /* 0x20 */ struct SWARMGROUP *group; /* Swarm_Reset, Swarm_SetRiderState; Swarm_PostLoad sets it on each rider it allocates */
-    /* 0x24 */ s32 state;                /* Swarm_SetRiderState (2 = dead); Swarm_PostLoad sets -1, SwarmGroup_PlaceRiders sets -1 before its state call */
+    /* 0x24 */ s32 state;                /* SWARMRIDERSTATE: Swarm_SetRiderState; Swarm_PostLoad sets Nil, SwarmGroup_PlaceRiders does before its state call */
     /* 0x28 */ f32 tState;               /* the clock at the change */
-    /* 0x2C */ f32 field_0x2C;           /* reader: SwarmGroup_UpdateTargets (one end of the lerp that gives the rider's slot along the curve) */
-    /* 0x30 */ f32 field_0x30;           /* the other end */
-    /* 0x34 */ f32 field_0x34;           /* the group target at which the lerp is at field_0x2C */
-    /* 0x38 */ f32 field_0x38;           /* the group target at which the lerp is at field_0x30 */
+    /* 0x2C */ f32 sSlotMin;             /* SwarmGroup_UpdateTargets: one end of the lerp that gives the rider's slot along the curve */
+    /* 0x30 */ f32 sSlotMax;             /* the other end; SwarmGroup_LayoutBands writes the two together */
+    /* 0x34 */ f32 sTargetMin;           /* the group target at which the lerp is at sSlotMin */
+    /* 0x38 */ f32 sTargetMax;           /* the group target at which the lerp is at sSlotMax */
     /* 0x3C */ f32 s;                    /* reader: SwarmGroup_PlaceRiders (its place along the curve: the curve's length times (index + 0.5) over the alive count) */
     /* 0x40 */ f32 v;                    /* SwarmGroup_PlaceRiders clears it */
     /* 0x44 */ f32 sGoal;                /* SwarmGroup_UpdateTargets: the clamped slot */
@@ -242,7 +251,7 @@ struct SWARMRIDER {
 struct SWARMGROUP {
     /* 0x0 */ s32 oid;    /* Swarm_AddGroup's first argument; Swarm_PostLoad finds the curve object by it */
     /* 0x4 */ s32 total;  /* Swarm_Reset: alive is reset to it; Swarm_PostLoad allocates that many riders (Swarm_AddGroup's second argument) */
-    /* 0x8 */ s32 field_0x8; /* Swarm_AddGroup's third argument */
+    /* 0x8 */ s32 cBandMax; /* SwarmGroup_LayoutBands: at most this many riders make up the band; Swarm_AddGroup's third argument */
     /* 0xC */ s32 alive;  /* Swarm_Reset, Swarm_SetRiderState, SwarmGroup_PlaceRiders, SwarmGroup_UpdateTargets */
     /* 0x10 */ DL dl;     /* the group's live riders: Swarm_SetRiderState removes a dying one; Swarm_PostLoad inits it (InitDl 0x60) and appends; the head is the first rider */
     /* 0x1C */ s32 hpRider; /* SwarmGroup_PlaceRiders gives it to each rider; Swarm_AddGroup stores the constant at 0x2BE8AC */

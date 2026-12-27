@@ -68,7 +68,7 @@ extern "C" void GoalFollowCrvVjoy_FillVjoy(GOALFOLLOWCRVVJOY *pgoal, JOY *pjoy)
             int fFar = D_FLT_002BD2F0 < XyDistance(PosLoWorld(pgoal->pstep), PosLoWorld(pjt));
             if (fFar)
                 pjoy->grfbtn |= 8;
-            if (FIsBasicDerivedFrom(pjt, 0x34))
+            if (FIsBasicDerivedFrom(pjt, CID_JT))
                 fCopy = pjt->Slot89() != 0;
             if (fCopy) {
                 pjoy->grfbtn |= pgoal->pjoy->grfbtn & pgoal->grfbtnCopy;

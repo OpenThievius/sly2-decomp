@@ -38,27 +38,6 @@ extern float D_002C4104;
 extern QW g_2a2dc0;
 }
 extern SW B_003DD490;
-/* CARRYTHROW with the word that follows the fields carrythrow.h declares */
-struct CARRYTHROWARC : CARRYTHROW {
-    /* 0x130 */ f32 tArc; /* the time the shown arc ends */
-};
-
-/* one point of the displayed arc (0x50 bytes) */
-struct ARCPOINT {
-    /* 0x00 */ f32 t;
-    /* 0x04 */ f32 fVisible;
-    /* 0x08 */ s32 field_0x8;
-    u8 unknown_0xC[0x4];
-    /* 0x10 */ MATRIX4 mat;
-};
-
-/* the object that shows the arc (CARRYTHROW::ploDisplay) */
-struct ARCDISPLAY {
-    u8 unknown_0x0[0x158];
-    /* 0x158 */ s32 cpoint;
-    /* 0x15C */ ARCPOINT *apoint;
-};
-
 static inline float GMax(float a, float b)
 {
     return a >? b;
@@ -93,16 +72,16 @@ static inline QW PosBallistic(const QW &pos, const QW &gravity, const QW &veloci
 
 /* Recomputes the throw's arc: the launch velocity that reaches the aim point, the time it hits something (kept within a rate of change), the
    points shown up to there, and the weights of the aim and throw blends */
-extern "C" void CarryThrow_UpdateArc(CARRYTHROWARC *pcarry, int fLimitRate)
+extern "C" void CarryThrow_UpdateArc(CARRYTHROW *pcarry, int fLimitRate)
 {
     QW posLaunch = ConvertAloPos(pcarry->pjtOwner, 0, pcarry->vecLaunch.q);
     QW posAim = pcarry->cameraAnchor.q;
     QW gravity = pcarry->pso->pphys->dvGravity;
-    float uDistance = GClamp((LaneX(SqrtX(SquaredLengthXy(VectorSub(posAim, PosLoWorld(pcarry->pjtOwner))))) - pcarry->field_0x1C) / (pcarry->field_0x20 - pcarry->field_0x1C), 0.0f, 1.0f);
+    float uDistance = GClamp((LaneX(SqrtX(SquaredLengthXy(VectorSub(posAim, PosLoWorld(pcarry->pjtOwner))))) - pcarry->lmReach.gMin) / (pcarry->lmReach.gMax - pcarry->lmReach.gMin), 0.0f, 1.0f);
     QW velocity = FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(posLaunch, pcarry->cameraAnchor.q, EvaluateClq(&D_002C40F0, uDistance), gravity);
     float zVelocity = LaneZInGeneralRegister(velocity);
     QW posApex = PosBallistic(posLaunch, gravity, velocity, GMax(-zVelocity / LaneZInGeneralRegister(gravity), 0.0f));
-    float dtArc = FGadgetAcquired(0x24) ? D_002C40E4 * pcarry->field_0x24 : pcarry->field_0x24;
+    float dtArc = FGadgetAcquired(0x24) ? D_002C40E4 * pcarry->dtArcMax : pcarry->dtArcMax;
     QW posEnd = PosBallistic(posLaunch, gravity, velocity, dtArc);
     CStackFrame frame;
     int cpso;
@@ -195,29 +174,28 @@ extern "C" void CarryThrow_UpdateArc(CARRYTHROWARC *pcarry, int fLimitRate)
     QW posTarget = pcarry->cameraAnchor.q;
     offset.q = VectorSub(posTarget, PosLoWorld(pcarry->pjtOwner));
     float radTarget = atan2f(offset.f[1], offset.f[0]);
-    float gAim = RadNormalize__Ff(radTarget - RadYawSo(pcarry->pjtOwner)) / pcarry->field_0x18;
+    float gAim = RadNormalize__Ff(radTarget - RadYawSo(pcarry->pjtOwner)) / pcarry->radAimMax;
     gAim = GClamp(gAim, -1.0f, 1.0f);
     float uAim = gAim * 0.5f + 0.5f;
 
-    /* the two blends: EnsureAsegBlendDynamic, 3 weights a segment */
     if (fLimitRate) {
-        float uDistancePrev = ((f32 *)pcarry->ablThrow)[3];
+        float uDistancePrev = pcarry->agThrow[3];
         float uAimPrev;
         if (uDistancePrev > 0.5f)
-            uAimPrev = ((f32 *)pcarry->ablAim)[9] / uDistancePrev;
+            uAimPrev = pcarry->agAim[9] / uDistancePrev;
         else
-            uAimPrev = ((f32 *)pcarry->ablAim)[3] / (1.0f - uDistancePrev);
+            uAimPrev = pcarry->agAim[3] / (1.0f - uDistancePrev);
         float dt = g_2dded0.dt;
         float duLimit = D_002C4104 * dt;
         uDistance = GClamp(uDistance, uDistancePrev - duLimit, uDistancePrev + duLimit);
         uAim = GClamp(uAim, uAimPrev - duLimit, uAimPrev + duLimit);
     }
-    ((f32 *)pcarry->ablAim)[0] = (1.0f - uAim) * (1.0f - uDistance);
-    ((f32 *)pcarry->ablAim)[3] = uAim * (1.0f - uDistance);
-    ((f32 *)pcarry->ablAim)[6] = (1.0f - uAim) * uDistance;
-    ((f32 *)pcarry->ablAim)[9] = uAim * uDistance;
+    pcarry->agAim[0] = (1.0f - uAim) * (1.0f - uDistance);
+    pcarry->agAim[3] = uAim * (1.0f - uDistance);
+    pcarry->agAim[6] = (1.0f - uAim) * uDistance;
+    pcarry->agAim[9] = uAim * uDistance;
     ReblendAsegbl(pcarry->pasegblAim);
-    ((f32 *)pcarry->ablThrow)[0] = 1.0f - uDistance;
-    ((f32 *)pcarry->ablThrow)[3] = uDistance;
+    pcarry->agThrow[0] = 1.0f - uDistance;
+    pcarry->agThrow[3] = uDistance;
     ReblendAsegbl(pcarry->pasegblThrow);
 }

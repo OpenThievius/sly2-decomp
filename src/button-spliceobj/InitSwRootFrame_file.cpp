@@ -21,16 +21,16 @@ void *PframeNew();
 
 void func_00259A88(void *);
 
-void InitSwRootFrame(SW *world) {
-    world->fRootFrame = 1;
-    CFramePtr_Assign(world, PframeNew());
-    func_00259A88(world->pframe);
+void InitSwRootFrame(SW *psw) {
+    psw->fRootFrame = 1;
+    CFramePtr_Assign(psw, PframeNew());
+    func_00259A88(psw->pframe);
 }
 }
 
 extern "C" {
-void ClearSwRootFrameFlag(SW *world) {
-    world->fRootFrame = 0;
+void ClearSwRootFrameFlag(SW *psw) {
+    psw->fRootFrame = 0;
 }
 }
 
@@ -76,7 +76,7 @@ extern char g_2dd598[];
 
 void ReadSpliceBlock(SW *psw, int id, BufferedStream *pbis)
 {
-    WORK16 ref;
+    WORK16 ref; /* first the block's allocation request, then a Nil CRef, destroyed at the end */
     WORK16 work;
     int cEntry = pbis->ReadU32();
     if (cEntry != 0) {
@@ -85,7 +85,7 @@ void ReadSpliceBlock(SW *psw, int id, BufferedStream *pbis)
         ref.req.cbAlign = 0x10;
         BLOCK *pblock = (BLOCK *)AllocateZeroedFrontMemory(&ref.req);
         pblock->id = id;
-        ref.req.cb = -1;
+        ref.req.cb = TAGK_Nil;
         pblock->cEntry = cEntry;
         work.req.cb = cEntry * 8;
         pblock->aentry = (Entry *)PvAllocSwImpl__Fi(Aligned(&work.req));
@@ -132,8 +132,6 @@ extern "C" void *PframeFromSpliceBlock(SW *psw, int iblock)
 
 INCLUDE_ASM(0X1FFA68);
 
-/* the frames are splicenodes.h's CFrame: the count in its GNODE, the block entry flag at 0x24 */
-
 struct Block { u8 unknown_0x0[8]; Entry *aentry; };
 
 extern "C" CFrame *PframeNew_1FFA70();
@@ -166,8 +164,8 @@ CRef RunSpliceBlockEntry(void *sw, Block *block, int index)
     ref.m_tagk = TAGK_Nil;
     if (block->aentry[index].ppair != 0 && block->aentry[index].pframe == 0) {
         CFramePtr handle;
-        CFrame *fresh = PframeNew_1FFA70();
-        func_00257058(&handle, fresh);
+        CFrame *pframeNew = PframeNew_1FFA70();
+        func_00257058(&handle, pframeNew);
         func_00259A88_1FFA70(handle.pframe);
         handle.pframe->fBlockEntry = 1;
         ref = RefEval(block->aentry[index].ppair, handle.pframe);
@@ -180,7 +178,7 @@ CRef RunSpliceBlockEntry(void *sw, Block *block, int index)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32 cb, s32 c, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -194,17 +192,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void func_001FFBA0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

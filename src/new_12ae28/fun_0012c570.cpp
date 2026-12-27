@@ -1,40 +1,34 @@
 #include "sly2.h"
-struct BufferedStream;
+#include "bislayout.h"
 #include "alloc.h"
 #include "acr.h"
-extern "C" {
-void ReadBufferedVector3(BufferedStream *s, VECTOR *v);
-unsigned ReadBufferedU16(BufferedStream *s);
-unsigned ReadBufferedU8(BufferedStream *s);
-float ReadBufferedFloat(BufferedStream *s);
-}
 void *PvAllocSwImpl(ALLOCREQ *);
-void func_0012C570(ACRAXIS *acr, BufferedStream *bis)
+void func_0012C570(ACRAXIS *acr, BufferedStream *pbis)
 {
     int ikey;
-    ReadBufferedVector3(bis, (VECTOR *)acr->adefault);
-    int ckey = ReadBufferedU16(bis);
+    pbis->ReadVector3((VECTOR *)acr->adefault);
+    int ckey = pbis->ReadU16();
     ALLOCREQ req;
     req.cb = ckey << 2;
     req.cbAlign = 0x10;
     acr->ckey = ckey;
     acr->atime = (float *)PvAllocSwImpl(&req);
     for (ikey = 0; ikey < acr->ckey; ikey++) {
-        int frame = ReadBufferedU16(bis);
-        acr->atime[ikey] = (float)frame * (1.0f / 60.0f);
+        int frame = pbis->ReadU16();
+        acr->atime[ikey] = (float)frame * ACR_FRAME_SECONDS;
     }
-    unsigned grf = ReadBufferedU8(bis);
+    int maskAxes = pbis->ReadU8();
     int bit = 1;
     for (int iaxis = 0; iaxis < 3; iaxis++, bit <<= 1) {
-        if ((bit & grf) == 0)
+        if ((bit & maskAxes) == 0)
             continue;
         req.cbAlign = 0x10;
         req.cb = acr->ckey << 3;
         float *apg = (float *)PvAllocSwImpl(&req);
         acr->aaxis[iaxis] = apg;
         for (ikey = 0; ikey < acr->ckey; ikey++) {
-            apg[ikey * 2] = ReadBufferedFloat(bis);
-            apg[ikey * 2 + 1] = ReadBufferedFloat(bis);
+            apg[ikey * 2] = pbis->ReadFloat();
+            apg[ikey * 2 + 1] = pbis->ReadFloat();
         }
     }
 }

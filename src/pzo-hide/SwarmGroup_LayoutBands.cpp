@@ -9,12 +9,12 @@ extern "C" void SwarmGroup_LayoutBands(SWARM *, SWARMGROUP *group)
     int alive = group->alive;
 #ifdef __mips__
     float gap = ((length * 0.5f) / (float)alive) <? group->gap;
-    int riders = alive <? group->field_0x8;
+    int riders = alive <? group->cBandMax;
 #else
     float gap = (length * 0.5f) / (float)alive;
     if (group->gap < gap)
         gap = group->gap;
-    int riders = alive < group->field_0x8 ? alive : group->field_0x8;
+    int riders = alive < group->cBandMax ? alive : group->cBandMax;
 #endif
     float ridersF = (float)riders;
     float countF = (float)(alive - riders + 1);
@@ -36,8 +36,8 @@ extern "C" void SwarmGroup_LayoutBands(SWARM *, SWARMGROUP *group)
     outer.gMax = outerMax;
 
     for (SWARMRIDER *rider = (SWARMRIDER *)group->dl.head; rider != 0; rider = (SWARMRIDER *)rider->dle.next) {
-        *(BYTES8 *)&rider->field_0x2C = *(BYTES8 *)&band;
-        *(BYTES8 *)&rider->field_0x34 = *(BYTES8 *)&outer;
+        *(BYTES8 *)&rider->sSlotMin = *(BYTES8 *)&band;
+        *(BYTES8 *)&rider->sTargetMin = *(BYTES8 *)&outer;
         band.gMin += step;
         band.gMax += step;
         outer.gMin += step;

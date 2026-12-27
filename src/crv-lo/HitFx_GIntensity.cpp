@@ -10,17 +10,17 @@ static inline float GMin(float a, float b) { return a < b ? a : b; } /* host: GC
 extern "C" {
 extern float g_2bdce0;
 extern float g_2bdcf0[3];
-float HitFx_GIntensity(HITFX *fx)
+float HitFx_GIntensity(HITFX *phitfx)
 {
-    HITFXDEF *def = fx->pdef;
-    float duration = def->duration;
+    HITFXDEF *pdef = phitfx->pdef;
+    float duration = pdef->duration;
     if (duration > 0.0f) {
-        float limit = g_2bdce0;
-        float divisor = limit < duration ? limit : duration;
-        float elapsed = g_2dded0.t - fx->tStart;
-        float t = GMin(1.0f, elapsed / divisor);
-        return def->strength * (g_2bdcf0[0] + t * (g_2bdcf0[1] + t * g_2bdcf0[2]));
+        float dtMax = g_2bdce0;
+        float dtFade = dtMax < duration ? dtMax : duration;
+        float dtElapsed = g_2dded0.t - phitfx->tStart;
+        float u = GMin(1.0f, dtElapsed / dtFade);
+        return pdef->strength * (g_2bdcf0[0] + u * (g_2bdcf0[1] + u * g_2bdcf0[2]));
     }
-    return def->strength;
+    return pdef->strength;
 }
 }

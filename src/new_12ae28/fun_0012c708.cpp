@@ -1,11 +1,11 @@
 #include "acr.h"
 extern "C" {
-int func_0012C708(ACRAXIS *self, float value) {
-    int index = 1;
-    int limit = self->ckey - 1;
-    while (index < limit) {
-        if (value < self->atime[index]) break;
-        index++;
+int func_0012C708(ACRAXIS *pacr, float time) {
+    int last = pacr->ckey - 1;
+    int index;
+    for (index = 1; index < last; index++) {
+        if (time < pacr->atime[index])
+            break;
     }
     return index;
 }

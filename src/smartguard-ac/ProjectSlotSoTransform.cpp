@@ -22,5 +22,4 @@ void ProjectSlotSoTransform(SLOTSO *pso) {
     }
     ProjectSoTransform(pso);
 }
-
 }

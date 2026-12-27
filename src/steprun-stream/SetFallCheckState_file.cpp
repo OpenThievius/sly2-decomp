@@ -16,20 +16,20 @@
 
 extern "C" struct SO *PaloAbsorbWkr(WKR *);
 
-void SetFallCheckState(FALLCHECK *self, int state)
+void SetFallCheckState(FALLCHECK *pfallcheck, int state)
 {
-    WKR absorb;
-    if (self->state != state) {
-        self->state = state;
-        self->tState = g_2dded0.t;
+    WKR wkr;
+    if (pfallcheck->state != state) {
+        pfallcheck->state = state;
+        pfallcheck->tState = g_2dded0.t;
         if (state == 2) {
-            memset(&absorb, 0, 0x60);
-            PO *owner = self->pguard;
-            absorb.psoSource = owner;
-            absorb.ploTarget = owner;
-            absorb.grftak = 0x4000;
-            absorb.damage = 0;
-            PaloAbsorbWkr(&absorb);
+            memset(&wkr, 0, sizeof(WKR));
+            PO *ppoGuard = pfallcheck->pguard;
+            wkr.psoSource = ppoGuard;
+            wkr.ploTarget = ppoGuard;
+            wkr.grftak = 0x4000;
+            wkr.damage = 0;
+            PaloAbsorbWkr(&wkr);
         }
     }
 }
@@ -72,14 +72,15 @@ void UpdateGuardDamage(GUARDDAMAGE *pdamage)
 {
     if (pdamage->fActive == 0)
         return;
-    int stateCheck;
+    int state;
     do {
-        stateCheck = pdamage->state;
-        switch (stateCheck) {
+        state = pdamage->state;
+        switch (state) {
         case 0: {
-            int fHit = 0;
             SRC_DAMAGE *psrc = pdamage->psrc;
+            int fHit = 0;
             if (psrc != 0) {
+                /* a hit only while the guard is moving down */
                 if (psrc->Slot73(PosLoWorld(pdamage->pguard)) != 0) {
                     if (FloatFromWord(LaneWordZ(pdamage->pguard->GetVelocityVec())) < 0.0f)
                         fHit = 1;
@@ -102,12 +103,10 @@ void UpdateGuardDamage(GUARDDAMAGE *pdamage)
                 SetGuardDamageState(pdamage, 0);
             break;
         }
-    } while (pdamage->state != stateCheck);
+    } while (pdamage->state != state);
 }
 
-struct CK { float t; };
-
-extern "C" CK g_2dded0_20D3C0;
+extern "C" CLOCK g_2dded0_20D3C0;
 
 extern "C" QW PosLoWorld(void *);
 
@@ -122,7 +121,7 @@ void SetGuardDamageState(GUARDDAMAGE *pdamage, int state)
     if (state != 2)
         return;
     WKR wkr;
-    memset(&wkr, 0, 0x60);
+    memset(&wkr, 0, sizeof(WKR));
     SRC_DAMAGE *psrc = pdamage->psrc;
     wkr.psoSource = psrc;
     wkr.ploTarget = pdamage->pguard;
@@ -169,42 +168,23 @@ extern SLOTHEAP B_00452148;
 extern SLOTHEAP B_00452170;
 
 void stream__static_initialization_and_destruction_0(s32 fInitialize, s32 nPriority) {
-    s32 cRefA;
-    s32 cRefB;
-    s32 cRefC;
-    s32 cRefD;
-    s32 cRefE;
-    s32 cRefF;
-
     if ((nPriority == 0xFFFF) && (fInitialize != 0)) {
-        cRefA = B_002DD2E0 + 1;
-        B_002DD2E0 = cRefA;
-        if (cRefA == 1) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        cRefB = B_002DD2E4 + 1;
-        B_002DD2E4 = cRefB;
-        if (cRefB == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        cRefC = B_002DD2E8 + 1;
-        B_002DD2E8 = cRefC;
-        if (cRefC == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        cRefD = B_002DD2EC + 1;
-        B_002DD2EC = cRefD;
-        if (cRefD == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        cRefE = B_002DD2F0 + 1;
-        B_002DD2F0 = cRefE;
-        if (cRefE == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        cRefF = B_002DD2F4 + 1;
-        B_002DD2F4 = cRefF;
-        if (cRefF == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

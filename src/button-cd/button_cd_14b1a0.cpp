@@ -8,6 +8,7 @@
 #include "sw.h"
 #include "goalpatrol.h"
 #include "clq.h"
+#include "jt.h"
 #include "types.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
@@ -65,8 +66,9 @@ extern "C" void *func_002082D0(STEPGUARD *);
 
 extern "C" CLQ g_2bd4b0;
 
-/* Picks the object the guard attends to (func_002082D0's pick in sgs 0x24): field_0x390 while bit 60 of its grfo is set, else the best ranked and nearest of the
-   objects its sensor senses; the distance to the current alert object is first rescaled by the curve g_2bd4b0. */
+/* Picks the object the guard attends to (func_002082D0's pick in sgs 0x24): field_0x390 while that object is in the hierarchy,
+   else the best ranked and nearest of the objects its sensor senses; the distance to the current alert object is first rescaled by the
+   curve g_2bd4b0. */
 extern "C" LO *func_0014B290(STEPGUARD *pguard)
 {
     if (FIsGuardInSgs(pguard, 0x24) != 0)
@@ -80,32 +82,32 @@ extern "C" LO *func_0014B290(STEPGUARD *pguard)
     if (plo != 0 && ((int)(plo->grfo >> 60) & 1)) {
         result = plo;
     } else {
-    bestDistance = 3.4028235e38f;
-    bestRank = 0x3E7;
-    origin = PosLoWorld(pguard);
-    for (index = 0; index < pguard->psensor->centry; index++) {
-        SENSORENTRY *pentry = &pguard->psensor->aentry[index];
-        if (pentry->state != 0) {
-        int rank;
-        if (FIsBasicDerivedFrom(pentry->plo, 0x34) != 0)
-            rank = 0;
-        else if (FIsBasicDerivedFrom(pentry->plo, 0x3A) != 0)
-            rank = 1;
-        else
-            rank = 2;
-        QW position = PosLoWorld(pentry->plo);
-        LO *ploNow = pentry->plo;
-        BASIC *pbasicNow = pguard->pbasicAlert;
-        float distance = LaneX(SqrtX(SquaredLength(VectorSub(origin, position))));
-        if (ploNow == pbasicNow)
-            distance = g_2bd4b0.g0 + distance * (g_2bd4b0.g1 + distance * g_2bd4b0.g2);
-        if (rank < bestRank || (rank == bestRank && distance < bestDistance)) {
-            bestRank = rank;
-            bestDistance = distance;
-            result = pentry->plo;
+        bestDistance = 3.4028235e38f;
+        bestRank = 0x3E7;
+        origin = PosLoWorld(pguard);
+        for (index = 0; index < pguard->psensor->centry; index++) {
+            SENSORENTRY *pentry = &pguard->psensor->aentry[index];
+            if (pentry->state != 0) {
+                int rank;
+                if (FIsBasicDerivedFrom(pentry->plo, CID_JT) != 0)
+                    rank = 0;
+                else if (FIsBasicDerivedFrom(pentry->plo, 0x3A) != 0)
+                    rank = 1;
+                else
+                    rank = 2;
+                QW position = PosLoWorld(pentry->plo);
+                LO *ploNow = pentry->plo;
+                BASIC *pbasicNow = pguard->pbasicAlert;
+                float distance = LaneX(SqrtX(SquaredLength(VectorSub(origin, position))));
+                if (ploNow == pbasicNow)
+                    distance = g_2bd4b0.g0 + distance * (g_2bd4b0.g1 + distance * g_2bd4b0.g2);
+                if (rank < bestRank || (rank == bestRank && distance < bestDistance)) {
+                    bestRank = rank;
+                    bestDistance = distance;
+                    result = pentry->plo;
+                }
+            }
         }
-        }
-    }
     }
     return result;
 }

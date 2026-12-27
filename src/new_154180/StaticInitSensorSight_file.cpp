@@ -25,7 +25,7 @@ extern "C" QW *PmatLoWorld(void *);
 /* whether the player's attachment hides him from a sensor: by attachment kind and, for kinds 0 and 13, the side he faces */
 extern "C" int func_00154770(LO *ploSensor, JT *pjt)
 {
-    if (!FIsBasicDerivedFrom(pjt, 0x34))
+    if (!FIsBasicDerivedFrom(pjt, CID_JT))
         return 0;
     if (pjt->field_0x4CC == -1)
         return 0;

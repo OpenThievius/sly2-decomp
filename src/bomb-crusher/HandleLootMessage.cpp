@@ -6,14 +6,14 @@ extern "C" void HandleLootMessage(LOOT *ploot, int msgid, void *pv)
     HandleLoMessage(ploot, msgid, pv);
     switch (msgid) {
     case 4:
-        if (ploot->state == 5)
-            SetLootState(ploot, 0);
+        if (ploot->state == LOOTS_DROPPED)
+            SetLootState(ploot, LOOTS_GONE);
         break;
     case 8:
         if (pv == ploot->psender) {
             switch (ploot->state) {
-            case 2: SetLootState(ploot, 4); break;
-            case 3: SetLootState(ploot, 1); break;
+            case LOOTS_TO_JT: SetLootState(ploot, LOOTS_HELD); break;
+            case LOOTS_TO_GUARD: SetLootState(ploot, LOOTS_CARRIED); break;
             }
         }
         break;

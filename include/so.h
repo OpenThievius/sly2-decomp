@@ -14,7 +14,7 @@ struct GEOM;
 struct RO;
 
 #define CID_SO 0x30 /* SO's class in the class table (FIsBasicDerivedFrom) */
-#define SO_CINTERACT 0x1A /* the take bits of SO::ainteract */
+#define SO_CINTERACT 0x1A /* how many take bits SO::ainteract has a byte for */
 
 struct SO : LO {
     virtual void Slot49(int value);     /* 49: func_0010DAF0 passes -1 */
@@ -38,8 +38,8 @@ struct SO : LO {
     virtual void Slot65();
     virtual void Slot66();
     virtual void Slot67();
-    virtual void Slot68();
-    virtual void Slot69();
+    virtual void Slot68(struct DZ *pdz, struct DZCONTACT *pcontact, s32 grf, int ixpd); /* 68: FillDzgDz calls it on each side of the new row's contact */
+    virtual void Slot69(void *paside, QW pos, QW *pvelocity); /* 69: FillDzgDz passes a contact's side and point, and reads the result back */
     virtual void Slot70();              /* 70: called without arguments (ProjectSoTransform) */
     virtual void Slot71(struct XA *pxa); /* 71: UpdateSoDriven calls it on each XA's water, with the XA */
     virtual void Slot72(void *pwater, float dt); /* 72: AddWaterExternalAccelerations */

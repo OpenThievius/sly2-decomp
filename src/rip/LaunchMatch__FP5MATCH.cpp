@@ -34,7 +34,7 @@ void LaunchMatch__FP5MATCH(MATCH *effect)
     scale.q = VectorFromFloat(perSecond);
     QW deltaScale = scale.q;
     scale.q = VectorFromFloat(negativeHalfLife);
-    effect->velocity = BlendX(deltaScale, delta, scale.q, effect->field_0xA0);
+    effect->velocity = BlendX(deltaScale, delta, scale.q, effect->acceleration);
 
     MATRIX3Q turnProduct = MatMulMatTransMat(targetFrame, &effect->rotation);
     turn = turnProduct;

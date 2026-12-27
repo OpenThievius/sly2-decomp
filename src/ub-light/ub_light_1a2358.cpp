@@ -20,6 +20,7 @@
 #include "wkr.h"
 #include "stackframe.h"
 #include "water.h"
+#include "vectorquad.h"
 
 struct Obj {
     u8 unknown_0x0[0xC];
@@ -140,12 +141,15 @@ extern "C" void *bevy_player_p7_damage_1a23f8(JTZAP *pzap, int *out)
 {
     void *paseg = 0;
     int state = pzap->state;
-    while (state != -1) { paseg = pzap->aasegBase[state]; if (paseg != 0) break; state = D_002BFB28[state]; }
+    while (state != -1) {
+        paseg = pzap->aasegBase[state];
+        if (paseg != 0)
+            break;
+        state = D_002BFB28[state];
+    }
     *out = 0;
     return paseg;
 }
-
-union POSITION { QW q; struct { float x, y, z, w; }; };
 
 extern "C" QW PosLoWorld(LO *);
 
@@ -163,20 +167,20 @@ static inline WATER *PwaterFromJt(JT *pjt)
 }
 
 /* a matrix's translation row */
-static inline POSITION *PposFromMat(MATRIX4 *pmat)
+static inline VECTOR *PposFromMat(MATRIX4 *pmat)
 {
-    return (POSITION *)&pmat->row[3];
+    return (VECTOR *)&pmat->row[3];
 }
 
 void UpdateJtWater(JT *pjt)
 {
-    POSITION posSurface;
+    VECTORQUAD posSurface;
     int inside;
     if (PwaterFromJt(pjt) != 0) {
         posSurface.q = PosLoWorld(pjt);
-        posSurface.z += pjt->field_0x10A0;
+        posSurface.v.z += pjt->field_0x10A0;
         if (pjt->zapState == 3 || pjt->zapState == 10)
-            posSurface.z -= 10.0f;
+            posSurface.v.z -= 10.0f;
         WATER *pwater = PwaterFromJt(pjt);
         inside = pwater->Slot73(posSurface.q);
     } else {
@@ -210,7 +214,7 @@ void UpdateJtWater(JT *pjt)
         if (g_2dded0.t - pentry->tSplash < 0.05f)
             continue;
         LO *plo = pentry->plo;
-        POSITION posLo;
+        VECTORQUAD posLo;
         MATRIX4 matPredicted;
         MATRIX4 matWorld;
         posLo.q = PosLoWorld(plo);
@@ -218,18 +222,18 @@ void UpdateJtWater(JT *pjt)
         matPredicted = matPredicted * matWorld;
 
         int crossed = 0;
-        if (posSurface.z <= posLo.z) {
-            if (PposFromMat(&matPredicted)->z <= posSurface.z)
+        if (posSurface.v.z <= posLo.v.z) {
+            if (PposFromMat(&matPredicted)->z <= posSurface.v.z)
                 crossed = 1;
         } else {
-            if (posSurface.z <= PposFromMat(&matPredicted)->z)
+            if (posSurface.v.z <= PposFromMat(&matPredicted)->z)
                 crossed = 1;
         }
         if (crossed) {
             EXPLSO explso;
             explso.grfexpl = 4;
             explso.pos = posLo.q;
-            ((POSITION *)&explso.pos)->z = posSurface.z;
+            ((VECTOR *)&explso.pos)->z = posSurface.v.z;
             PwaterFromJt(pjt)->pexplSplash->ExplodeExplso(&explso);
             pentry->tSplash = g_2dded0.t;
         }
@@ -248,27 +252,27 @@ extern "C" int func_00229D60(void *, void *);
 
 int FFindWaterSurface(JT *pjt, ALO *pwater, QW *pposSurface)
 {
-    struct { QW zero; float posTo[4]; float posFrom[4]; LSG alsg[0x10]; char frame[0x10]; ALLOCREQ req; } l;
-    l.zero = g_2a2dd0;
+    struct { QW zero; float posTo[4]; float posFrom[4]; LSG alsg[0x10]; CSTACKFRAME frame; ALLOCREQ request; } locals;
+    locals.zero = g_2a2dd0;
     QW pos = PosLoWorld(pjt);
     float dzFrom = pjt->field_0x109C;
-    char *pframe = l.frame;
-    QW difference = VectorSub(pos, l.zero);
-    *(QW *)l.posFrom = difference;
-    *(QW *)l.posTo = difference;
-    l.posTo[2] += pjt->field_0x1098;
-    l.posFrom[2] += dzFrom;
+    void *pframe = &locals.frame;
+    QW difference = VectorSub(pos, locals.zero);
+    *(QW *)locals.posFrom = difference;
+    *(QW *)locals.posTo = difference;
+    locals.posTo[2] += pjt->field_0x1098;
+    locals.posFrom[2] += dzFrom;
     CStackFrame_Construct(pframe);
-    ALLOCREQ *preq = &l.req;
-    preq->cb = pwater->cgeom << 2;
-    preq->cbAlign = 0x10;
-    void *apart = AllocateBackMemory(preq);
+    ALLOCREQ *prequest = &locals.request;
+    prequest->cb = pwater->cgeom << 2;
+    prequest->cbAlign = 0x10;
+    void *apart = AllocateBackMemory(prequest);
     int cpart = CpartCollectAlo(pwater, func_00229D60, 0, apart);
-    if (!ClsgClipEdgeToObjects(*(QW *)l.posFrom, *(QW *)l.posTo, cpart, apart, 0x10, l.alsg)) {
+    if (!ClsgClipEdgeToObjects(*(QW *)locals.posFrom, *(QW *)locals.posTo, cpart, apart, 0x10, locals.alsg)) {
         CStackFrame_Destructor(pframe, 2);
         return 0;
     }
-    *pposSurface = VectorAdd(l.alsg[0].apos[0], l.zero);
+    *pposSurface = VectorAdd(locals.alsg[0].apos[0], locals.zero);
     CStackFrame_Destructor(pframe, 2);
     return 1;
 }
@@ -339,7 +343,7 @@ extern "C" void func_001A28B0(JT *self, void *pwater)
 struct SLOTHEAP;
 
 extern "C" {
-s32 CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;
@@ -355,42 +359,23 @@ extern SLOTHEAP B_00452148;
 extern SLOTHEAP B_00452170;
 
 void func_001A2A78(s32 fActive, s32 phase) {
-    s32 count0;
-    s32 count1;
-    s32 count2;
-    s32 count3;
-    s32 count4;
-    s32 count5;
-
     if ((phase == 0xFFFF) && (fActive != 0)) {
-        count0 = B_002DD2E0 + 1;
-        B_002DD2E0 = count0;
-        if (count0 == 1) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        count1 = B_002DD2E4 + 1;
-        B_002DD2E4 = count1;
-        if (count1 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        count2 = B_002DD2E8 + 1;
-        B_002DD2E8 = count2;
-        if (count2 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        count3 = B_002DD2EC + 1;
-        B_002DD2EC = count3;
-        if (count3 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        count4 = B_002DD2F0 + 1;
-        B_002DD2F0 = count4;
-        if (count4 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        count5 = B_002DD2F4 + 1;
-        B_002DD2F4 = count5;
-        if (count5 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

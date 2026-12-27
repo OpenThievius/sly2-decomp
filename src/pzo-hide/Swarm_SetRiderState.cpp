@@ -11,10 +11,9 @@ void Swarm_SetRiderState(SWARM *swarm, SWARMRIDER *rider, int state)
     if (state != rider->state) {
         rider->state = state;
         rider->tState = g_2dded0.t;
-        if (state == 2) {
+        if (state == SWARMRIDERSTATE_Dead) {
             SWARMGROUP *group = rider->group;
-            int alive = group->alive - 1;
-            group->alive = alive;
+            group->alive--;
             RemoveDlEntry(&group->dl, rider);
             AppendDlEntry(&swarm->dlDead, rider);
             if (group->alive == 0)

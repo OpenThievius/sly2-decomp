@@ -10,41 +10,41 @@ extern char D_002C3EC0[];
 extern const char RO_002A8AA0[];
 
 void JobBlot_Update(JOBBLOT *blot) {
-    s32 completeB = 0;
-    s32 completeA = 0;
-    s32 playing = 0;
+    s32 ctaskComplete = 0;
+    s32 ctaskRequiredComplete = 0;
+    s32 ctaskActive = 0;
     UpdateBlotMovie(blot);
-    for (s32 index = 0; index < blot->ctaskA; index++) {
-        TASK *task = blot->ataskA[index].ptask;
+    for (s32 itask = 0; itask < blot->ctaskRequired; itask++) {
+        TASK *task = blot->ataskRequired[itask].ptask;
         if (task != 0) {
             if (task->state == 1) {
-                playing++;
+                ctaskActive++;
             } else if (FTaskComplete(task) != 0) {
-                completeB++;
-                completeA++;
+                ctaskComplete++;
+                ctaskRequiredComplete++;
             }
         }
     }
-    for (s32 index = 0; index < blot->ctaskB; index++) {
-        TASK *task = blot->ataskB[index].ptask;
+    for (s32 itask = 0; itask < blot->ctaskOptional; itask++) {
+        TASK *task = blot->ataskOptional[itask].ptask;
         if (task != 0) {
             if (task->state == 1) {
-                playing++;
+                ctaskActive++;
             } else if (FTaskComplete(task) != 0) {
-                completeB++;
+                ctaskComplete++;
             }
         }
     }
     if (FBlotLabelPlaying(blot, 0x314) != 0) {
-        sprintf(D_002C3EC0, RO_002A8AA0, completeA);
-        sprintf(D_002C3EC0 + 0x30, RO_002A8AA0, blot->ctaskA);
-        sprintf(D_002C3EC0 + 0x60, RO_002A8AA0, blot->ctaskA - completeA);
+        sprintf(D_002C3EC0, RO_002A8AA0, ctaskRequiredComplete);
+        sprintf(D_002C3EC0 + 0x30, RO_002A8AA0, blot->ctaskRequired);
+        sprintf(D_002C3EC0 + 0x60, RO_002A8AA0, blot->ctaskRequired - ctaskRequiredComplete);
     }
-    if (completeB == blot->ctaskA + blot->ctaskB || playing == 0) {
+    if (ctaskComplete == blot->ctaskRequired + blot->ctaskOptional || ctaskActive == 0) {
         blot->Hide();
         return;
     }
-    if (playing > 0) {
+    if (ctaskActive > 0) {
         blot->Select(-1);
     }
 }

@@ -3,27 +3,15 @@
 extern "C" {
 s32 func_001B0078(PAUSEMENU *pmenu);
 
+/* Whether the menu shows a slot page. */
 s32 func_001B0108(PAUSEMENU *pmenu) {
-    s32 kind;
-    s32 result;
-
-    kind = func_001B0078(pmenu);
-    if (kind != 0x19) {
-        if (kind >= 0x19) {
-            if (kind < 0x20) {
-                if (kind >= 0x1E) {
-                    goto accept;
-                }
-                { result = 0; goto done; }
-            }
-            { result = 0; goto done; }
-        }
+    switch (func_001B0078(pmenu)) {
+    case SLOTPAGE_Save:
+    case SLOTPAGE_NewGame:
+    case SLOTPAGE_Load:
+        return 1;
+    default:
         return 0;
     }
-accept:
-    return 1;
-done:
-    return result;
 }
-
 }

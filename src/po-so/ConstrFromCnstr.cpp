@@ -16,13 +16,13 @@ struct Constraint {
 extern "C" void ConstrFromCnstr(SO *so, const XF *xf, int cnstr, Constraint *constraint)
 {
     constraint->kind = D_002C3C20[cnstr];
-    QW table = D_002C3BA0[cnstr];
-    QW fallback = g_2a2dd0;
+    QW axisLocal = D_002C3BA0[cnstr];
+    QW zero = g_2a2dd0;
     const MATRIX3Q *rotation = (const MATRIX3Q *)&xf->mat;
-    QW direction = TransformVector(table, rotation->row[0], rotation->row[1], rotation->row[2]);
+    QW direction = TransformVector(axisLocal, rotation->row[0], rotation->row[1], rotation->row[2]);
     QW length = SqrtX(SquaredLength(direction));
     if (LaneXInGeneralRegister(length) < 0.0001f)
-        length = fallback;
+        length = zero;
     else
         length = ScaleByReciprocalX(direction, length);
     constraint->direction = length;

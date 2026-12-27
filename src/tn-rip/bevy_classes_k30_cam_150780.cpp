@@ -1,11 +1,12 @@
 #include "cm.h"
+#include "sw.h"
 extern "C" {
 extern CM B_002DDF40;
-extern char B_003DD490;
+extern SW B_003DD490;
 s128 PosLoWorld(int);
-int PpoSwFocus(char *);
-s128 bevy_classes_k30_cam_150780(K30CAM *self) {
-    s128 position;
+int PpoSwFocus(SW *);
+QW bevy_classes_k30_cam_150780(K30CAM *self) {
+    QW position;
     int target = self->field_0x10;
     if (target != 0) {
         position = PosLoWorld(target);

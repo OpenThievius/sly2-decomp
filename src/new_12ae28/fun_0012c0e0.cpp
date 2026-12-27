@@ -5,18 +5,11 @@
 extern "C" {
 
 s32 func_0012C0E0(ACRAXIS *pacr, f32 time) {
-    f32 *elements;
-
-    s32 index = 1;
-    s32 count = pacr->ckey - 1;
-    if (index < count) {
-        elements = pacr->atime;
-        while (index < count) {
-            if (time < elements[index]) {
-                break;
-            }
-            index += 1;
-        }
+    s32 last = pacr->ckey - 1;
+    s32 index;
+    for (index = 1; index < last; index++) {
+        if (time < pacr->atime[index])
+            break;
     }
     return index;
 }

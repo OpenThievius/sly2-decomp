@@ -7,7 +7,6 @@
 #include "vectorquad.h"
 extern "C" {
 QW PosLoWorld(LO *);
-QW bevy_classes_k30_cam_150780(K30CAM *);
 float atan2f(float, float);
 MATRIX3Q *LoadRotateMatrixPanTilt(MATRIX3Q *, float, float);
 extern QW RO_002A5000;

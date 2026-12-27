@@ -22,8 +22,7 @@ struct VOLUMEGEOM {
     void *averts;
 };
 
-/* A volume with a BSP tree, an XFM (no shared type: BSPZONE is not retyped here): LoadVolumeFromBrx reads it, func_00227C90 and func_00227D20 test a point
-   and a sphere against it. */
+/* A volume with a BSP tree, an XFM: LoadVolumeFromBrx reads it, func_00227C90 and func_00227D20 test a point and a sphere against it. */
 struct VOLUME : XFM {
     /* 0xE0 */ u8 unknown_0xE0[0x4];
     /* 0xE4 */ s32 cnode;
@@ -88,17 +87,16 @@ extern "C" int func_00227D20(VOLUME *pvolume, QW pos, float radius)
         return func_00227C90(pvolume, pos);
     }
     int fInside = 0;
-    char frame[16];
-    ALLOCREQ req;
+    char frame[0x10];
+    ALLOCREQ request;
     CStackFrame_Construct(frame);
-    int count = pvolume->cnode;
-    int limit = 0x1554;
-    int clamped = limit < count ? 0x1555 : count;
-    int cnode = clamped;
-    ALLOCREQ *preq = &req;
-    preq->cb = clamped * 12;
-    preq->cbAlign = 0x10;
-    void *pscratch = AllocateBackMemory(preq);
+    int cnodeMax = 0x1554;
+    int cnodeClamped = cnodeMax < pvolume->cnode ? 0x1555 : pvolume->cnode;
+    int cnode = cnodeClamped;
+    ALLOCREQ *prequest = &request;
+    prequest->cb = cnodeClamped * 12;
+    prequest->cbAlign = 0x10;
+    void *pscratch = AllocateBackMemory(prequest);
     QW posLocal = ConvertAloPos(0, pvolume, pos);
     int result = PruneBsp__FP3BSPP6VECTORfPP3BSP(pvolume->pbsp, (BSP *)0x7FFFFFFF, posLocal, radius, &cnode, &pscratch);
     if (result == 0 || result == 2)
@@ -108,9 +106,9 @@ extern "C" int func_00227D20(VOLUME *pvolume, QW pos, float radius)
 }
 
 extern "C" {
-void AppendDlEntry(s32 *, s32);              /* extern */
+void AppendDlEntry(s32 *, s32);
 
-void func_001A6178();                            /* extern */
+void func_001A6178();
 
 #ifdef __mips__
 extern s32 B_003E1480;
@@ -125,9 +123,9 @@ void func_00227E20(s32 object) {
 }
 
 extern "C" {
-void RemoveAloHierarchy();                       /* extern */
+void RemoveAloHierarchy();
 
-void RemoveDlEntry(s32 *, s32);              /* extern */
+void RemoveDlEntry(s32 *, s32);
 
 void func_00227E58(s32 object) {
     RemoveAloHierarchy();
@@ -136,30 +134,19 @@ void func_00227E58(s32 object) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
-
 extern s32 B_002DD2E4;
-
 extern s32 B_002DD2E8;
-
 extern s32 B_002DD2EC;
-
 extern s32 B_002DD2F0;
-
 extern s32 B_002DD2F4;
-
 extern s32 B_004520A8;
-
 extern s32 B_004520D0;
-
 extern s32 B_004520F8;
-
 extern s32 B_00452120;
-
 extern s32 B_00452148;
-
 extern s32 B_00452170;
 
 void StaticInitSlotheaps_227e90(s32 initialize, s32 priority) {

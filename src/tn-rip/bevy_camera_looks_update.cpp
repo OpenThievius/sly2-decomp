@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#ifndef __mips__
+#include <math.h> /* host: fabsf is a builtin of retail's compiler */
+#endif
 #include "sly2.h"
 #include "clock.h"
 #include "clq.h"
@@ -60,8 +63,8 @@ extern "C" void bevy_camera_looks_update(CPCLOSE *pcpclose, CPDEFI *pcpdefi, JOY
     if (pjoy->uStickRight > 0.0f) {
         float signPan = pjoy->xStickRight > 0.0f ? -1.0f : 1.0f;
         float signTilt = pjoy->yStickRight > 0.0f ? 1.0f : -1.0f;
-        float pan = signPan * GLimitLm(&D_FLT_002BDA20, GEvaluateClq(&D_FLT_002BDA10, __builtin_fabsf(pjoy->xStickRight)));
-        float tilt = signTilt * GLimitLm(&D_FLT_002BDA40, GEvaluateClq(&D_FLT_002BDA30, __builtin_fabsf(pjoy->yStickRight)));
+        float pan = signPan * GLimitLm(&D_FLT_002BDA20, GEvaluateClq(&D_FLT_002BDA10, fabsf(pjoy->xStickRight)));
+        float tilt = signTilt * GLimitLm(&D_FLT_002BDA40, GEvaluateClq(&D_FLT_002BDA30, fabsf(pjoy->yStickRight)));
         velocity = VectorZero();
         stored.q = VectorFromFloats3(0.0f, tilt, pan);
         pos = stored.q;

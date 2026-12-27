@@ -8,7 +8,7 @@ extern PAUSEMENU B_003D9ED0;
 void func_001B06D8(PAUSEITEM *pitem) {
     func_001AF390(&B_003D9ED0, pitem->citemSub, pitem->aitemSub);
     if (pitem != 0) {
-        pitem->grf |= 2;
+        pitem->grf |= PAUSEITEMF_KeepOpen;
     }
 }
 }

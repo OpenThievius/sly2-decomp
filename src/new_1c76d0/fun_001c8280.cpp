@@ -5,8 +5,8 @@
 
 extern "C" void InitPo(PO *po);
 
-// Whether an LO's flag word still holds its flags rather than its world table entry.
-static inline bool FIsFlagWord(int grf) { return (grf & 1) == 0; }
+// Whether an LO's flag word holds its world table entry rather than the flags themselves.
+static inline bool FIsEntryPointer(int grf) { return (grf & 1) == 0; }
 
 extern "C" void func_001C8280(KEYPAD *pkeypad)
 {
@@ -19,7 +19,7 @@ extern "C" void func_001C8280(KEYPAD *pkeypad)
     pkeypad->state = KEYPAD_Nil;
     pkeypad->icell = -1;
     int grf = pkeypad->grfSw;
-    if (FIsFlagWord(grf)) {
+    if (FIsEntryPointer(grf)) {
         pkeypad->pgrfentry->grf |= 2;
     } else {
         pkeypad->grfSw = grf | 2;

@@ -34,20 +34,17 @@ void SetXfKind(ALO *palo, XF *pxf, int kind)
         case 10:
             pxf->vel = rate.row[3];
             break;
-        case 11: {
+        case 11:
             SetVectorXyz((VECTOR *)&pxf->vel, rate.mat[1][0], rate.mat[2][0], rate.mat[2][1]);
             break;
-        }
-        case 12: {
+        case 12:
             SetVectorXyz((VECTOR *)&pxf->vel, rate.mat[0][0], rate.mat[1][1], rate.mat[2][2]);
             break;
-        }
         case 6:
-        case 7: {
+        case 7:
             rate = rate * InvertMatrix4Affine(&pxf->mat);
             SetVectorXyz((VECTOR *)&pxf->vel, rate.mat[1][2], rate.mat[2][0], rate.mat[0][1]);
             break;
-        }
         }
     }
     switch (kind) {

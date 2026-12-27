@@ -13,8 +13,8 @@ extern "C" void Member_GetRandomPos(MEMBER *pmember, QW *ppos, QW *pnormal)
 {
     void *plo = pmember->Slot6();
     float azimuth = GRandInRange(-3.1415927f, 3.1415927f);
-    float g = GRandInRange(-1.0f, 1.0f);
-    float elevation = __builtin_fabsf(g) * g * 1.5707964f;
+    float u = GRandInRange(-1.0f, 1.0f);
+    float elevation = __builtin_fabsf(u) * u * 1.5707964f;
     float radius = GRandInRange(0.0f, g_2be8b0);
     QW center = PosLoWorld(plo);
     QW offset = ComputeDirectionFromAngles(azimuth, elevation, radius);

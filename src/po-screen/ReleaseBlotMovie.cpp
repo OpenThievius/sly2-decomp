@@ -1,15 +1,15 @@
 #include "blot.h"
 extern "C" {
 void ClearSl(SL *);
-void ReleaseBlotMovie(BLOT *arg0) {
-    arg0->field_0xF8 = 0;
-    arg0->field_0x50 = 0;
-    arg0->achar = 0;
-    arg0->csprite = 0;
-    arg0->asprite = 0;
-    ClearSl(&arg0->sl);
-    BLOTSTREAM *temp_v0 = arg0->pstream;
-    temp_v0->start = 0;
-    temp_v0->end = 0;
+void ReleaseBlotMovie(BLOT *pblot) {
+    pblot->field_0xF8 = 0;
+    pblot->field_0x50 = 0;
+    pblot->achar = 0;
+    pblot->csprite = 0;
+    pblot->asprite = 0;
+    ClearSl(&pblot->sl);
+    BLOTSTREAM *pstream = pblot->pstream;
+    pstream->start = 0;
+    pstream->end = 0;
 }
 }

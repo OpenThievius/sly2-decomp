@@ -3,20 +3,25 @@
 #include "clock.h"
 #include "loot.h"
 #include "rows3.h"
-#include "lm.h"
-/* RenderLoot's stack frame: the scale vector, the matrix it hands to func_001A5EE8 and the one LoadMatrixFromPosRotScale builds */
+#include "clq.h"
+/* the scale, the matrix handed to func_001A5EE8 and the one LoadMatrixFromPosRotScale builds */
 struct LOOTRENDERFRAME {
     QW scale;
     MATRIX4 matRender;
     MATRIX4 matBuilt;
 };
 extern "C" LM g_2bbb60;
-extern const float RO_002A4B30[4];
+extern const CLQ RO_002A4B30;
 extern "C" void func_001F3C70(LOOT *);
 extern "C" void func_001A5EE8(LOOT *, MATRIX4 *, float, float);
 extern "C" void LoadMatrixFromPosRotScale(MATRIX4 *, QW, ROWS3 *, float *);
 extern "C" QW PosLoWorld(LOOT *);
 extern "C" ROWS3 *PmatLoWorld(LOOT *);
+static inline float GEvaluateClq(const CLQ *pclq, float g)
+{
+    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
+}
+
 static inline float GLimitLm(LM *plm, float g)
 {
     float lo = plm->gMin;
@@ -27,36 +32,33 @@ static inline float GLimitLm(LM *plm, float g)
         return hi;
     return g;
 }
+/* Draws a loot: while Jt holds it, with a scale that goes from 1 to scaleHeld over dtBlend; not at all while an effect flies it. */
 extern "C" void RenderLoot(LOOT *ploot)
 {
     LOOTRENDERFRAME frame;
     switch (ploot->state) {
-    case 4: {
+    case LOOTS_HELD: {
         float dtBlend = ploot->dtBlend;
         float elapsed = g_2dded0.t - ploot->tState;
         if (dtBlend <= elapsed) {
-            frame.scale = ploot->vHeld;
+            frame.scale = ploot->scaleHeld;
         } else {
             float u = elapsed / dtBlend;
-            float gBlend = GLimitLm(&g_2bbb60, RO_002A4B30[0] + u * (RO_002A4B30[1] + u * RO_002A4B30[2]));
-            float *pheld = (float *)&ploot->vHeld;
-            float *pscale = (float *)&frame.scale;
+            float gBlend = GLimitLm(&g_2bbb60, GEvaluateClq(&RO_002A4B30, u));
             for (int iaxis = 0; iaxis < 3; iaxis++)
-                pscale[iaxis] = (1.0f - gBlend) + gBlend * pheld[iaxis];
+                ((float *)&frame.scale)[iaxis] = (1.0f - gBlend) + gBlend * ((float *)&ploot->scaleHeld)[iaxis];
         }
-        MATRIX4 *pmat = &frame.matBuilt;
-        QW pos = PosLoWorld(ploot);
-        LoadMatrixFromPosRotScale(pmat, pos, PmatLoWorld(ploot), (float *)&frame.scale);
+        LoadMatrixFromPosRotScale(&frame.matBuilt, PosLoWorld(ploot), PmatLoWorld(ploot), (float *)&frame.scale);
         frame.matRender = frame.matBuilt;
         func_001A5EE8(ploot, &frame.matRender, 1.0f, 1.0f);
         break;
     }
-    case 1:
-    case 5:
+    case LOOTS_CARRIED:
+    case LOOTS_DROPPED:
         func_001F3C70(ploot);
         break;
-    case 2:
-    case 3:
+    case LOOTS_TO_JT:
+    case LOOTS_TO_GUARD:
         break;
     }
 }

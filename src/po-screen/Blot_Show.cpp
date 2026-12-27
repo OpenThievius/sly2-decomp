@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "blot.h"
 
-enum TIMERS { TIMERS_dummy };
 extern "C" void SetBlotState(BLOT *, int);
-extern "C" void SetWantedBlotState(BLOT *, TIMERS);
+extern "C" void SetWantedBlotState(BLOT *, int);
 extern "C" int HasSpriteLabel(BLOT *, sptr, int);
 
 void Blot_Show(BLOT *pblot, int labelStart) {
     if (pblot->blots == 0)
         SetBlotState(pblot, 1);
-    SetWantedBlotState(pblot, (TIMERS)2);
+    SetWantedBlotState(pblot, 2);
     pblot->labelVisible = labelStart;
     pblot->labelAppear = -1;
     pblot->labelDisappear = -1;

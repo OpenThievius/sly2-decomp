@@ -1,6 +1,7 @@
 extern "C" {
 int FFloatsNear(float, float, float);
 }
+/* The line y = intercept + slope * x through two points; flat at y0 when x0 and x1 coincide */
 extern "C" void FitLinearFunction__FffffPfT4(float x0, float y0, float x1, float y1, float *pIntercept, float *pSlope)
 {
     float epsilon = 0.0001f;

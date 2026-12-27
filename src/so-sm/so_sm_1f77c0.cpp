@@ -584,7 +584,7 @@ extern "C" void func_001F8668(SO *alo, s64 hidden)
         else RemoveAloFromRenderTree(alo);
     }
     for (SO *child = (SO *)alo->dlChild.head; child; child = (SO *)child->ploNext) {
-        if (FIsBasicDerivedFrom_1F8668(child, 0x30)) {
+        if (FIsBasicDerivedFrom_1F8668(child, CID_SO)) {
             func_001F8668(child, hidden);
         }
     }
@@ -775,7 +775,7 @@ struct Object1F8BF0Inner2 {
     s128 field_0x20;
 };
 
-/* the block the source transform of an XF of kind 0x10 points at */
+/* the block XF::pxfSource points at in an XF of kind 0x10 */
 struct Object1F8BF0Inner1 {
     u8 unknown_0x0[0x60];
     Object1F8BF0Inner2 *field_0x60;

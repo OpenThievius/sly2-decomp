@@ -25,10 +25,10 @@ extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice)
         plo->AddHierarchy();
     if (FIsLoInWorld(plo) != 0)
         plo->Slot23();
-    LO **plog = B_003DD490.pploPostLoadEnd;
-    if (plog != 0) {
-        *plog = plo;
-        B_003DD490.pploPostLoadEnd = plog + 1;
+    LO **pploEnd = B_003DD490.pploPostLoadEnd;
+    if (pploEnd != 0) {
+        *pploEnd = plo;
+        B_003DD490.pploPostLoadEnd = pploEnd + 1;
     }
     return plo;
 }

@@ -11,7 +11,7 @@
 struct ALO;
 struct ACTADJ;
 
-/* what the heel's XF (kind 6) holds at 0xA8: one reader, not in xf.h */
+/* what the heel's XF (kind 6) holds at 0xA8 */
 struct XFLINK {
     /* 0x00 */ XF *pxf;
     u8 unknown_0x4[0x9C];

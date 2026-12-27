@@ -3,16 +3,17 @@
 #include "sly2.h"
 extern "C" int FInvulnerableJt(void *, int);
 extern "C" int func_00194640(void *, int);
-extern "C" int JT_FInvulnerable(SLY *self, int arg)
+extern "C" int JT_FInvulnerable(SLY *self, int grftak)
 {
     switch (self->jts) {
     case 3: case 8: case 21: case 22:
-        if (arg != 0x4000) goto call;
-        return 1;
+        if (grftak == 0x4000)
+            return 1;
+        break;
     case 7:
-        if (func_00194640(self->PvAttach(), arg) != 0) return 1;
-    default:
-    call:
-        return FInvulnerableJt(self, arg);
+        if (func_00194640(self->PvAttach(), grftak) != 0)
+            return 1;
+        break;
     }
+    return FInvulnerableJt(self, grftak);
 }

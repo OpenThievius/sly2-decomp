@@ -1,8 +1,8 @@
 #include "sly2.h"
 extern char D_002DAA10[];
-struct A { int f0; int f4; int f8; void* vt; int f10; };
-A* InitJumper(A* a)
+struct A { int field_0x0; int field_0x4; int field_0x8; void* pvtable; int state; };
+A* InitJumper(A* pjumper)
 {
-    a->vt=D_002DAA10; a->f10=-1; a->f0=0; a->f4=0;
-    return a;
+    pjumper->pvtable=D_002DAA10; pjumper->state=-1; pjumper->field_0x0=0; pjumper->field_0x4=0;
+    return pjumper;
 }

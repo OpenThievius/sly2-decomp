@@ -18,9 +18,9 @@ extern "C" void func_00146560(GOALPARTNERATTACK *pgoal, JOY *pvjoy)
     int state = pgoal->state;
     if (state < GOALPARTNERATTACKSTATE_Jump) {
         if (state >= GOALPARTNERATTACKSTATE_Face) {
-            QW target = PosLoWorld(pgoal->ploTarget);
-            QW self = PosLoWorld(pgoal->pstep);
-            QW diff = VectorSub(target, self);
+            QW posTarget = PosLoWorld(pgoal->ploTarget);
+            QW posSelf = PosLoWorld(pgoal->pstep);
+            QW diff = VectorSub(posTarget, posSelf);
             float speed = 1.0f;
             if (pgoal->state == GOALPARTNERATTACKSTATE_Face)
                 speed = 0.1f;

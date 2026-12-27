@@ -82,7 +82,7 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
         pgoal->tActivate = g_2dded0.t;
     float dt = g_2dded0.t - pgoal->tActivate;
     if (GRandInRange(g_2bd468.gMin, g_2bd468.gMax) < dt && !FSwHandsOff(&B_003DD490)) {
-        if (FIsBasicDerivedFrom(pfocus, 0x34) && pfocus->jmpState == 0x11) {
+        if (FIsBasicDerivedFrom(pfocus, CID_JT) && pfocus->jmpState == 0x11) {
             GEOM *pgeom = pfocus->pgeomHull;
             posAim = PosLoWorld(pfocus);
             for (int ipos = 0; ipos < pgeom->shapeWorld.cpos; ipos++) {

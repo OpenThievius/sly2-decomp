@@ -259,8 +259,8 @@ struct JT : STEP {
                               (AddJsgContext_file, PLAYERJT::sPipe) read it (name: c8, from those readers) */
     u8 unknown_0xF64[0x4];
     /* 0xF68 */ s32 fPipeReverse; /* JTPIPE::fReverse */
-    /* 0xF6C */ s32 field_0xF6C; /* JTPIPE::n1C */
-    /* 0xF70 */ s32 stateExitPipe; /* JTPIPE::stateExit */
+    /* 0xF6C */ s32 field_0xF6C; /* JTPIPE::uSpeedRecent */
+    /* 0xF70 */ s32 stateExitPipe; /* JTPIPE::dirStick */
     u8 unknown_0xF74[0xC];
     /* 0xF80 */ QW posPipeFoot; /* JTPIPE::foot: InitJtPipe, SetJtPipeHandFoot, SetJtPipeState */
     /* 0xF90 */ QW posPipeHand; /* JTPIPE::hand: InitJtPipe, SetJtPipeHandFoot */
@@ -342,7 +342,7 @@ struct JT : STEP {
     /* 0x114C */ f32 tGlance; /* func_00142868 sets T_GLANCE_NONE; ScheduleJtGlance sets the next time; SetJtLookTarget tests for it */
     /* 0x1150 */ MATRIX3Q matLookRest; /* InitJtLookRig: the look transform's rotation in the root's frame; UpdateJtLookRig */
     /* 0x1180 */ GADGETSLOT aslot[3]; /* LoadJtGadgetSlots (called by PostJtLoad, slot 15; calls slot 103) */
-    u8 unknown_0x11A4[0x4];
+    /* 0x11A4 */ struct SO *psoLootCarry; /* SetLootState: the object a loot Jt carries hangs on */
     /* 0x11A8 */ struct LOOT *plootHeld; /* GiveJtLoot, DropJtLoot, DeliverJtLoot, Crfodb_OnGrab; level_loaded (class 52 objects) */
     /* 0x11AC */ s32 field_0x11AC; /* NNextSensorState: a guard's sensor does not see the player while it is set */
     /* The carry part InitJt starts at 0x11B0 (carrythrow.h CARRYTHROW, whose own functions read or set these: certain) */
@@ -352,12 +352,12 @@ struct JT : STEP {
     /* 0x11C0 */ struct GADGETOBJ *pgadgetLeased; /* in the carry state InitJt starts at 0x11B0 (CARRYTHROW::pso, the carried object): UseSlyGadget
                                                     and UseBentleyGadget (slot 100 of Sly and Bentley) store the gadget object they leased (gadgetobj.h);
                                                     StartJtCarry stores the object it starts carrying */
-    /* 0x11C4 */ f32 field_0x11C4; /* CARRYTHROW::field_0x14: CarryThrow_Init sets 1 */
-    /* 0x11C8 */ f32 field_0x11C8; /* CARRYTHROW::field_0x18: CarryThrow_Init sets 1 */
-    /* 0x11CC */ f32 field_0x11CC; /* CARRYTHROW::field_0x1C: CarryThrow_Init sets 500 */
-    /* 0x11D0 */ f32 field_0x11D0; /* CARRYTHROW::field_0x20: CarryThrow_Init sets 1500 */
-    /* 0x11D4 */ f32 field_0x11D4; /* CARRYTHROW::field_0x24: CarryThrow_Init sets 1.5 */
-    /* 0x11D8 */ f32 field_0x11D8; /* CARRYTHROW::field_0x28: CarryThrow_Init sets 1000 */
+    /* 0x11C4 */ f32 field_0x11C4; /* CARRYTHROW::radTurnHold: CarryThrow_Init sets 1 */
+    /* 0x11C8 */ f32 field_0x11C8; /* CARRYTHROW::radAimMax: CarryThrow_Init sets 1 */
+    /* 0x11CC */ f32 field_0x11CC; /* CARRYTHROW::lmReach.gMin: CarryThrow_Init sets 500 */
+    /* 0x11D0 */ f32 field_0x11D0; /* CARRYTHROW::lmReach.gMax: CarryThrow_Init sets 1500 */
+    /* 0x11D4 */ f32 field_0x11D4; /* CARRYTHROW::dtArcMax: CarryThrow_Init sets 1.5 */
+    /* 0x11D8 */ f32 field_0x11D8; /* CARRYTHROW::svAim: CarryThrow_Init sets 1000 */
     u8 unknown_0x11DC[0x4];
     /* 0x11E0 */ QW omegaCarry; /* CARRYTHROW::omega: CarryThrow_Init sets (0, 0, 25), CarryThrow_Launch */
     u8 unknown_0x11F0[0x18];

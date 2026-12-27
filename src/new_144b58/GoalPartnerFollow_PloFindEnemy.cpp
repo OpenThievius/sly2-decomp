@@ -11,7 +11,7 @@ extern float RO_002A4E30;
 extern CLQ RO_002BD300;
 extern CLQ RO_002BD310;
 extern CLQ RO_002BD320;
-static inline float EvaluateClq(const CLQ *pclq, float g)
+static inline float GEvaluateClq(const CLQ *pclq, float g)
 {
     return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
 }
@@ -41,9 +41,9 @@ extern "C" STEPGUARD *GoalPartnerFollow_PloFindEnemy(GOALPARTNERFOLLOW *pgoal)
                 LO *ploTarget = pgoal->ploTarget;
                 float distance = Distance(pos, other);
                 if (pguard == ploTarget)
-                    distance = EvaluateClq(&RO_002BD300, distance);
+                    distance = GEvaluateClq(&RO_002BD300, distance);
                 if (FIsGuardInSgs(pguard, 3) != 0)
-                    distance = EvaluateClq(&RO_002BD320, distance);
+                    distance = GEvaluateClq(&RO_002BD320, distance);
                 if (distance < sBest) {
                     pguardBest = pguard;
                     sBest = distance;
@@ -59,11 +59,11 @@ extern "C" STEPGUARD *GoalPartnerFollow_PloFindEnemy(GOALPARTNERFOLLOW *pgoal)
                 QW other = PosLoWorld(pguard);
                 LO *ploTarget = pgoal->ploTarget;
                 float distance = Distance(pos, other);
-                distance = EvaluateClq(&RO_002BD310, distance);
+                distance = GEvaluateClq(&RO_002BD310, distance);
                 if (pguard == ploTarget)
-                    distance = EvaluateClq(&RO_002BD300, distance);
+                    distance = GEvaluateClq(&RO_002BD300, distance);
                 if (FIsGuardInSgs(pguard, 3) != 0)
-                    distance = EvaluateClq(&RO_002BD320, distance);
+                    distance = GEvaluateClq(&RO_002BD320, distance);
                 if (distance < sBest) {
                     pguardBest = pguard;
                     sBest = distance;

@@ -2,13 +2,14 @@
 #include "pausemenu.h"
 extern PAUSEITEM D_002BFDA8[];
 int CGc_FFindScreen();
+/* Whether the new game slot page is showing, or is the one about to appear. */
 int func_001B0160(PAUSEMENU *pmenu)
 {
     if (!CGc_FFindScreen()) return 0;
     int depth = pmenu->depth;
     if (depth <= 0) return 0;
     PAUSEPAGE *ppage = &pmenu->apage[depth - 1];
-    if (pmenu->state == 1) {
+    if (pmenu->state == PAUSESTATE_Enter) {
         int depthNext = pmenu->depthNext;
         if (depth < depthNext) ppage = &pmenu->apage[depthNext - 1];
     }

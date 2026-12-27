@@ -197,7 +197,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
         case 10:
             if (pattach->pjt->field_0x1030 == 0 || FAsegaGone(pattach->pjt->field_0x1030)) {
                 pattach->pjt->SetMode(0);
-            } else if (g_2dded0.t - pattach->t > D_FLT_002BF5B8 && (pattach->pjt->pjoy->uStick > 0.0f || (pattach->pjt->pjoy->grfbtn & 0xD0))) {
+            } else if (g_2dded0.t - pattach->t > D_FLT_002BF5B8 && (pattach->pjt->pjoy->uStick > 0.0f || (pattach->pjt->pjoy->grfbtn & (JOYBTN_Triangle | JOYBTN_Cross | JOYBTN_Square)))) {
                 pattach->pjt->SetMode(0);
                 return;
             }
@@ -229,7 +229,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
             } else if (GrfbtnVjoyPressedWithin(pjoy, 0x400, 0.15f) && pattach->pjt->FCanUseGadget(3) && (pattach->kind == 0 || pattach->kind == 13)) {
                 ClearVjoyPresses(pjoy, 0x400);
                 StartBinoc(pattach->pjt->PvBinoc(), 0, 0, 0);
-            } else if (pattach->noHold == 0 && (B_002DFBC4 & 1) == 0 && !(pjoy->grfbtn & 0x20)) {
+            } else if (pattach->noHold == 0 && (B_002DFBC4 & 1) == 0 && !(pjoy->grfbtn & JOYBTN_Circle)) {
                 pattach->pjt->SetMode(0);
             }
             break;

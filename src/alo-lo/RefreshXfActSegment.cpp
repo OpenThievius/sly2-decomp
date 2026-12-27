@@ -11,8 +11,7 @@ extern "C" void RefreshXfActSegment(ALO *palo, XF *pxf) {
     if (value < pxf->tMin || pxf->tMax < value || pxf->sub >= 3) {
         ACT *pact = pxf->pactFirst;
         if (pact != 0) {
-            ACTVT *vt = (ACTVT *)pact->vtable;
-            vt->slot4.fn((char *)pact + vt->slot4.delta);
+            CallActSlot4(pact);
             switch (pxf->kind) {
             case 10:
                 if ((unsigned short)pxf->sub - 3U >= 2U) {
@@ -26,13 +25,13 @@ extern "C" void RefreshXfActSegment(ALO *palo, XF *pxf) {
                 if ((unsigned short)pxf->sub - 3U < 2U)
                     SetXfKind(palo, pxf, 7);
                 break;
-            case 0x13:
+            case 19:
                 if (pxf->sub != 2)
-                    SetXfKind(palo, pxf, 0x12);
+                    SetXfKind(palo, pxf, 18);
                 break;
             case 12:
                 if (pxf->sub != 2)
-                    SetXfKind(palo, pxf, 0xB);
+                    SetXfKind(palo, pxf, 11);
                 break;
             }
         } else {

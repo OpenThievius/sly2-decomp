@@ -11,7 +11,7 @@ extern "C" void DiscardSoXps(SO *);
 extern "C" void func_001F5078(SO *);
 extern "C" SW B_003DD490;
 
-/* Takes a shape out of the object's collision list; an object that shares another's list leaves it with its last shape in it. */
+/* Takes a shape out of the object's collision list; an object that shares another's list drops it once none of its shapes are in it. */
 void RemoveSoGeomFromOxa(SO *pso, GEOM *pgeom)
 {
     if (pso->poxa == 0 || FFindDlEntry(&pso->poxa->dlGeom, pgeom) == 0)

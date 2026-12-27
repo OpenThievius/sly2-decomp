@@ -2,13 +2,14 @@
 #include "pausemenu.h"
 extern PAUSEITEM D_002BFE08[];
 int CGc_FFindScreen();
+/* Whether the load slot page is showing, or is the one about to appear. */
 int func_001B01E8(PAUSEMENU *pmenu)
 {
     if (!CGc_FFindScreen()) return 0;
     int depth = pmenu->depth;
     if (depth <= 0) return 0;
     PAUSEPAGE *ppage = &pmenu->apage[depth - 1];
-    if (pmenu->state == 1) {
+    if (pmenu->state == PAUSESTATE_Enter) {
         int depthNext = pmenu->depthNext;
         if (depth < depthNext) ppage = &pmenu->apage[depthNext - 1];
     }

@@ -4,7 +4,7 @@
 #include "xp.h"
 #include "vehicle.h"
 
-struct CANDIDATELIST; /* a VEHICLEWHEEL: the callers declare it so */
+struct CANDIDATELIST; /* the type this function's symbol names: the list is a VEHICLEWHEEL */
 
 /* the wheel's contact with the largest gScale, or 0 */
 XP *func_001D2DD0(void *self, CANDIDATELIST *list) {

@@ -13,20 +13,14 @@ void func_0012CA68(ACRAXIS *acr, VECTOR *pos, VECTOR *vel, float t, float svt)
     if (acr->ckey == 0)
         return;
     int ikey = func_0012C708(acr, t);
-    int o = ikey * 8;
-    int o1 = o - 8;
-    float **pp = acr->aaxis;
-    int off = 0;
-    do {
-        float *apg = *pp;
+    for (unsigned int iaxis = 0; iaxis < 3; iaxis++) {
+        float *apg = acr->aaxis[iaxis];
         if (apg) {
-            float *prev = (float *)((char *)apg + o1);
-            float *key = (float *)((char *)apg + o);
+            float *prev = &apg[ikey * 2 - 2];
+            float *key = &apg[ikey * 2];
             float tPrev = acr->atime[ikey - 1];
             EvaluateBezierFloat(acr->atime[ikey] - tPrev, t - tPrev, svt, prev[0], prev[1], key[0], key[1],
-                pos ? (float *)((char *)pos + off) : 0, vel ? (float *)((char *)vel + off) : 0);
+                pos ? (float *)pos + iaxis : 0, vel ? (float *)vel + iaxis : 0);
         }
-        pp++;
-        off += 4;
-    } while (pp < &acr->aaxis[3]);
+    }
 }

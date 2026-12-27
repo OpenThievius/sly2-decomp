@@ -52,9 +52,9 @@ extern "C" void MoveEffect(RIP *effect, float)
         }
     }
     effect->posPrev = effect->pos;
-    int moving = !FIsZeroV__FP6VECTOR(effect->velocity) || !FIsZeroDv__FP6VECTOR(effect->field_0xA0);
+    int moving = !FIsZeroV__FP6VECTOR(effect->velocity) || !FIsZeroDv__FP6VECTOR(effect->acceleration);
     if (moving) {
-        effect->velocity = TransformPointByMatrix(effect->velocity, BuildVelocityStepMatrix((EMITDV *)&effect->field_0xA0));
+        effect->velocity = TransformPointByMatrix(effect->velocity, BuildVelocityStepMatrix((EMITDV *)&effect->acceleration));
         effect->pos = ScaleAddX(effect->pos, effect->velocity, VectorHolderFromMemory(g_2dded0.dt).m_q);
     }
 }

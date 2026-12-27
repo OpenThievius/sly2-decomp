@@ -3,6 +3,7 @@
 #include "types.h"
 #include "pausemenu.h"
 #include "lm.h"
+#include "sndsystem.h"
 /* the limits of the display offset the player can set */
 #ifdef VERSION_EU
 #define DISPLAY_X_MIN 438.0f
@@ -15,19 +16,19 @@
 #define DISPLAY_Y_MIN 10.0f
 #define DISPLAY_Y_MAX 90.0f
 #endif
-struct SNDBANKS { u8 unknown_0x0[0x14C]; float gVolumeMusic; float gVolumeFx; };
-struct DisplayReg64 { u64 lo : 12; u64 mid : 11; u64 rest : 41; };
-struct DisplayReg32 { u32 lo : 12; u32 mid : 11; u32 rest : 9; u32 hi; } __attribute__((aligned(8)));
-struct DisplayRegs { u8 unknown_0x0[0x18]; DisplayReg32 f18; u8 unknown_0x20[0x20]; DisplayReg64 f40; };
+/* views of a display environment's DISPLAY register (gsenv.h GsDisplay), as 64 bits and as its low word */
+struct DisplayReg64 { u64 dx : 12; u64 dy : 11; u64 rest : 41; };
+struct DisplayReg32 { u32 dx : 12; u32 dy : 11; u32 rest : 9; u32 hi; } __attribute__((aligned(8)));
+struct DisplayRegs { u8 unknown_0x0[0x18]; DisplayReg32 display0; u8 unknown_0x20[0x20]; DisplayReg64 display1; };
 extern "C" {
 float GLimitLm__FP2LMf(LM *, float);
-void SetSndbankVolumeFactor(SNDBANKS *, int, float, int);
+void SetSndbankVolumeFactor(SNDSYSTEM *, int, float, int);
 void SeekBlotLabel(BLOT *, int, float);
 int UpdateJoyNavX(void *);
 int UpdateJoyNavY(void *);
 s32 func_0023E1C8(float);
 extern DisplayRegs D_002DEB80;
-extern SNDBANKS D_003DD040;
+extern SNDSYSTEM D_003DD040;
 extern float D_002F6468;
 extern float D_002F646C;
 extern float D_002C01C8;
@@ -43,50 +44,51 @@ static inline float ClampFloat(float value, float low, float high)
         return high;
     return value;
 }
+/* One frame of changing an option with the stick: the two volumes (factor 1 of the sound banks), or the picture's position. */
 extern "C" void PauseMenu_AdjustOption(PAUSEMENU *pmenu, PAUSEPAGE *ppage, PAUSEITEM *pitem)
 {
-    float g;
+    float volume;
     switch (pitem->kind) {
-    case 0x67: {
+    case PAUSEKIND_MusicVolume: {
         float dx = (float)UpdateJoyNavX(pmenu->pjoy);
         if (dx != 0.0f) {
-            g = GLimitLm__FP2LMf(&g_2bbb60, D_003DD040.gVolumeFx + dx * g_2ddf10 * 1.5f);
-            SetSndbankVolumeFactor(&D_003DD040, 1, g, 1);
-            SeekBlotLabel(ppage->pblot, 0x315, g);
+            volume = GLimitLm__FP2LMf(&g_2bbb60, D_003DD040.grid[1][1] + dx * g_2ddf10 * 1.5f);
+            SetSndbankVolumeFactor(&D_003DD040, 1, volume, 1);
+            SeekBlotLabel(ppage->pblot, 0x315, volume);
         }
         break;
     }
-    case 0x68: {
+    case PAUSEKIND_EffectsVolume: {
         float dx = (float)UpdateJoyNavX(pmenu->pjoy);
         if (dx != 0.0f) {
-            g = GLimitLm__FP2LMf(&g_2bbb60, D_003DD040.gVolumeMusic + dx * g_2ddf10 * 1.5f);
-            SetSndbankVolumeFactor(&D_003DD040, 0, g, 1);
-            SetSndbankVolumeFactor(&D_003DD040, 3, g, 1);
-            SeekBlotLabel(ppage->pblot, 0x315, g);
+            volume = GLimitLm__FP2LMf(&g_2bbb60, D_003DD040.grid[1][0] + dx * g_2ddf10 * 1.5f);
+            SetSndbankVolumeFactor(&D_003DD040, 0, volume, 1);
+            SetSndbankVolumeFactor(&D_003DD040, 3, volume, 1);
+            SeekBlotLabel(ppage->pblot, 0x315, volume);
         }
         break;
     }
-    case 0x3F: {
+    case PAUSEKIND_ScreenPosition: {
         float dx = (float)UpdateJoyNavX(pmenu->pjoy);
         float dy = (float)UpdateJoyNavY(pmenu->pjoy);
         if (dx == 0.0f && dy == 0.0f)
             break;
         D_002F6468 = ClampFloat(D_002F6468 + dx * D_002C01C8, DISPLAY_X_MIN, DISPLAY_X_MAX);
-        float v = ClampFloat(D_002F646C + dy * D_002C01CC, DISPLAY_Y_MIN, DISPLAY_Y_MAX);
-        D_002F646C = v;
-        DisplayRegs *gs = &D_002DEB80;
-        s32 h = func_0023E1C8(D_002F6468);
-        DisplayReg64 ra = gs->f40;
-        DisplayReg32 rb = gs->f18;
-        ra.lo = h;
-        rb.lo = h;
-        gs->f40 = ra;
-        gs->f18 = rb;
-        s32 w = func_0023E1C8(v);
-        ra.mid = w & ~1;
-        rb.mid = w & 0x7FE;
-        gs->f40 = ra;
-        gs->f18 = rb;
+        float y = ClampFloat(D_002F646C + dy * D_002C01CC, DISPLAY_Y_MIN, DISPLAY_Y_MAX);
+        D_002F646C = y;
+        DisplayRegs *regs = &D_002DEB80;
+        s32 dxRegister = func_0023E1C8(D_002F6468);
+        DisplayReg64 display1 = regs->display1;
+        DisplayReg32 display0 = regs->display0;
+        display1.dx = dxRegister;
+        display0.dx = dxRegister;
+        regs->display1 = display1;
+        regs->display0 = display0;
+        s32 dyRegister = func_0023E1C8(y);
+        display1.dy = dyRegister & ~1;
+        display0.dy = dyRegister & 0x7FE;
+        regs->display1 = display1;
+        regs->display0 = display0;
         break;
     }
     }

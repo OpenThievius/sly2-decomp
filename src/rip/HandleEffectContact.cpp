@@ -88,7 +88,7 @@ extern "C" int HandleEffectContact(RIP *effect, GEOM *shape, VU_VECTOR pos, VU_V
         VECTORQW velocityLiquid;
         LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(shape->pso, pos.m_q, &velocityLiquid, 0);
         effect->velocity = ScaleAddX(effect->velocity, VectorSub(velocityLiquid.q, effect->velocity), VectorHolderFromMemory(g_2c1f64).m_q);
-        effect->field_0xA0 = ScaleByReciprocalX(VectorSub(velocityLiquid.q, effect->velocity), VectorHolderFromFloat(g_2c1f60).m_q);
+        effect->acceleration = ScaleByReciprocalX(VectorSub(velocityLiquid.q, effect->velocity), VectorHolderFromFloat(g_2c1f60).m_q);
         ShortenEffectLife(effect, g_2c1f60);
         return 1;
     }

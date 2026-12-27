@@ -1,28 +1,25 @@
 #include "types.h"
 #include "crv.h"
-struct CurveSpan {
-    u8 unknown_0x0[0xC];
-    CRV *owner;
-    u8 unknown_0x10[0x8];
-    s32 reversed;
-};
+#include "jtpipe.h"
+#include "lm.h"
 extern "C" {
 float SMinCrv(CRV *);
 float SMaxCrv(CRV *);
 }
-extern "C" void bevy_player_p14_19e110(CurveSpan *span, float *range)
+/* The arc lengths the player may ride between: any on a closed pipe, else short of both ends, farther from the end it faces */
+extern "C" void bevy_player_p14_19e110(JTPIPE *ppipe, LM *plm)
 {
-    CRV *owner = span->owner;
-    if (owner->closed != 0) {
-        range[0] = -3.402823466e+38f;
-        range[1] = 3.402823466e+38f;
+    PIPE *ppath = ppipe->ppath;
+    if (ppath->closed != 0) {
+        plm->gMin = -3.402823466e+38f;
+        plm->gMax = 3.402823466e+38f;
         return;
     }
-    if (span->reversed != 0) {
-        range[0] = SMinCrv(owner) + 35.0f;
-        range[1] = SMaxCrv(span->owner) - 100.0f;
+    if (ppipe->fReverse != 0) {
+        plm->gMin = SMinCrv(ppath) + 35.0f;
+        plm->gMax = SMaxCrv(ppipe->ppath) - 100.0f;
     } else {
-        range[0] = SMinCrv(owner) + 100.0f;
-        range[1] = SMaxCrv(span->owner) - 35.0f;
+        plm->gMin = SMinCrv(ppath) + 100.0f;
+        plm->gMax = SMaxCrv(ppipe->ppath) - 35.0f;
     }
 }

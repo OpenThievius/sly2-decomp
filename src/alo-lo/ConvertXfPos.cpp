@@ -4,16 +4,16 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
-extern "C" QW ConvertXfPos(XF *from, XF *to, QW position)
+extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos)
 {
-    if (from) {
-        const MATRIX4 *world = &from->matWorld;
-        position = TransformPoint(position, world->row[0], world->row[1], world->row[2], world->row[3]);
+    if (pxfFrom) {
+        const MATRIX4 *pmatWorld = &pxfFrom->matWorld;
+        pos = TransformPoint(pos, pmatWorld->row[0], pmatWorld->row[1], pmatWorld->row[2], pmatWorld->row[3]);
     }
 
-    if (to) {
-        MATRIX4 inverse = InvertMatrix4Affine(&to->matWorld);
-        position = TransformPoint(position, inverse.row[0], inverse.row[1], inverse.row[2], inverse.row[3]);
+    if (pxfTo) {
+        MATRIX4 matInverse = InvertMatrix4Affine(&pxfTo->matWorld);
+        pos = TransformPoint(pos, matInverse.row[0], matInverse.row[1], matInverse.row[2], matInverse.row[3]);
     }
-    return position;
+    return pos;
 }

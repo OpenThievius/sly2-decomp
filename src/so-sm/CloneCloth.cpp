@@ -22,9 +22,9 @@ void CloneCloth(CLOTH *source, XF *pxf, int cadd, CLOTH *dest)
 {
     MATRIX4 matrix;
     GEOMSHAPE local;
-    char frame[0x10];
+    CSTACKFRAME frame;
     ALLOCREQ req;
-    CStackFrame_Construct(frame);
+    CStackFrame_Construct(&frame);
     dest->pxf = pxf;
     dest->pso = source->pso;
     dest->alo = source->alo;
@@ -51,5 +51,5 @@ void CloneCloth(CLOTH *source, XF *pxf, int cadd, CLOTH *dest)
     CloneGeom(&local, &matrix, &dest->shapeLocal);
     CloneGeom(&dest->shapeLocal, &pxf->matWorld, &dest->shapeWorld);
     CloneBspc((GEOM *)source->field_0x68, (BSPC *)source->field_0x90, (GEOM *)dest->field_0x68, (BSPC *)dest->field_0x90);
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }

@@ -6,18 +6,9 @@ struct STATE_12C140 {
     u8 unknown_0x0[0x80]; float t0; float t1; float *pcur; float *pnext; u8 unknown_0x90[0x9A - 0x90]; short flag;
     u8 unknown_0x9C[0xC0 - 0x9C]; float a[4]; float q0[4]; float b[4]; float q1[4];
 };
-extern "C" {
-int FFloatsNear__Ffff(float, float, float);
-}
 extern QW g_2a2dd0;
-#include "ps2inline.h"
+#include "nearqw.h"
 #include "acr_api.h"
-static inline int Near(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
-static inline int Near3(QW p, QW q)
-{
-    return Near(LaneX(p), LaneX(q)) && Near(LaneYInGeneralRegister(p), LaneYInGeneralRegister(q)) &&
-           Near(LaneZInGeneralRegister(p), LaneZInGeneralRegister(q));
-}
 extern "C" void bevy_anim_keys_axis_segment(ACRAXIS *acr, STATE_12C140 *state)
 {
     int ikey;
@@ -48,12 +39,9 @@ extern "C" void bevy_anim_keys_axis_segment(ACRAXIS *acr, STATE_12C140 *state)
         }
     }
     int ok = 0;
-    int same = Near3(*(QW *)state->a, *(QW *)state->b);
-    if (same) {
-        int second = Near3(g_2a2dd0, *(QW *)state->q0);
-        if (second) {
-            int third = Near3(g_2a2dd0, *(QW *)state->q1);
-            ok = third;
+    if (Near3(*(QW *)state->a, *(QW *)state->b)) {
+        if (Near3(g_2a2dd0, *(QW *)state->q0)) {
+            ok = Near3(g_2a2dd0, *(QW *)state->q1);
         }
     }
     state->flag = ok ? 2 : 1;

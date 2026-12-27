@@ -25,7 +25,7 @@ extern float D_002C0D74;
 extern float D_002C0D78;
 }
 
-/* *presult = the unit vector of `vector`, or the fallback when it is shorter than 0.0001 */
+/* *presult = the unit vector of `v`, or the fallback when it is shorter than 0.0001 */
 static inline float NormalizeOrFallback(QW *presult, QW v, const QW &fallback)
 {
     QW length = SqrtX(SquaredLength(v));

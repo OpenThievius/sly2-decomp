@@ -2,10 +2,10 @@
 #include "xf.h"
 #include "acr.h"
 
-/* The source of the goal position: three floats at 4. */
+/* The source of the goal position. */
 struct XFSOURCE {
     u8 unknown_0x0[0x4];
-    /* 0x4 */ VECTOR3 pos; /* func_0012B520 */
+    /* 0x4 */ VECTOR3 pos;
 };
 
 extern "C" void func_0012B520(XFSOURCE *psrc, XF *pxf)

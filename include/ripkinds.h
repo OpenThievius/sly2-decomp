@@ -6,7 +6,7 @@
 #define SLY2_RIPKINDS_H
 #include "rip.h"
 
-/* RIP::kind, what ConstructEffectOfKind makes; the names in brackets are retail's */
+/* RIP::kind, what ConstructEffectOfKind makes; in brackets, the struct of the kind */
 enum RIPKIND {
     RIPKIND_RISING = 0,       /* wanders upwards, and ends when it leaves its target (BUBLET) */
     RIPKIND_FALLING = 1,      /* falls, and leaves an impact when it enters its target (DROPLET) */

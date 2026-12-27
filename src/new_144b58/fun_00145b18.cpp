@@ -25,7 +25,7 @@ extern "C" void func_00145B18(GOALPARTNERFOLLOW *pgoal, int state)
     switch (state) {
     case GOALPARTNERFOLLOWSTATE_Follow: {
         GOALFOLLOWCRVVJOY *pgoalLook = (GOALFOLLOWCRVVJOY *)func_00205438(pgoal->pstep, GOALCID_FollowCrvVjoy);
-        if (FIsBasicDerivedFrom(pgoal->ploLeader, 0x32) != 0) {
+        if (FIsBasicDerivedFrom(pgoal->ploLeader, CID_PO) != 0) {
             pgoalLook->pjoy = ((PO *)pgoal->ploLeader)->pjoy;
             pgoalLook->grfbtnCopy = 8;
             pgoalLook->tDelay = GRandInRange(0.1f, 0.3f);

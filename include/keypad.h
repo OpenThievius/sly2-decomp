@@ -37,14 +37,12 @@ struct KEYPAD : PO {
     /* 0x18C */ f32 tStateCell;  /* func_001C8918: the clock when stateCell last changed */
     /* 0x190 */ PO *ppoUser;      /* func_001C8730: the object using it (a PO); func_001C8730 calls its SetPlayable(1) and clears it in states 0 and 5 */
     /* 0x194 */ s32 icell;        /* the cell pointed at; KEYPAD_Entry starts on 5 */
-    /* 0x198 */ s32 codeEntered;  /* the digits pressed, the last three, after a leading 1 */
+    /* 0x198 */ s32 codeEntered;  /* the last three digits pressed, as one decimal number: cell n is the digit n + 1 */
     /* 0x19C */ s32 jsg;          /* func_001C8730 starts and stops it; func_001C8350 */
     /* 0x1A0 */ void *hAsega;    /* func_001C8918: the asega handle it releases and ApplyAsegToHandle fills (one reader) */
     /* 0x1A4 */ s32 stream;       /* func_001C8730: the playing stream, stopped on every state change */
-    /* 0x1A8 */ void *acell[8];  /* func_001C8918: the objects the player is attached to, indexed by icell (one reader) */
-    u8 unknown_0x1C8[0x4];
-    /* 0x1CC */ void *aaseg[8];  /* func_001C8918: the animation played for the cell icell (one reader) */
-    u8 unknown_0x1EC[0x4];
+    /* 0x1A8 */ void *acell[9];  /* func_001C8918: the objects the player is attached to, indexed by icell (one reader) */
+    /* 0x1CC */ void *aaseg[9];  /* func_001C8918: the animation played for the cell icell (one reader) */
     /* 0x1F0 */ s32 code;         /* what codeEntered must equal to open: func_001C8280 sets 123 */
     /* 0x1F4 */ s32 streamB;      /* func_001C8730 starts it in state 2 */
     /* 0x1F8 */ s32 streamClue;  /* func_001C8280 sets -1 like streamA and B; func_001C8AF0 starts it when set */

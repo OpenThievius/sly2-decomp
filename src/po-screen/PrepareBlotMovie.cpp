@@ -7,7 +7,8 @@
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-struct COUNTERS { u8 unknown_0x0[0xC]; int limit; };
+/* a view of the arena at B_003E1C70, for its word 0xC */
+struct ARENAVIEW { u8 unknown_0x0[0xC]; int mark; };
 #include "filestream.h"
 extern "C" {
 void BufferedFileStream_Destructor(STREAM *, int);
@@ -26,47 +27,45 @@ extern BLOTSTREAM *B_003E106C;
 #else
 #define B_003E106C (*(BLOTSTREAM * *)&B_003DD490.slStream)
 #endif
-extern COUNTERS B_003E1C70;
+extern ARENAVIEW B_003E1C70;
 extern int g_2be538;
 }
-/* Two passes over the movie-blot list: the newest end frame of the live blots is kept, blots starting at or after it are
- * reset, and it is stored to the arena's mark (B_003E1C70+0xC). Then the movie's BRX file is opened through a stack buffer,
- * its "ZRB." magic and version 6 checked, and the dictionary and sprites loaded between two arena marks.
- * Each early exit runs the stream and stack-frame destructors itself, as the scope exits of the original did; the
- * post-reload cross-jump merges them into the one shared tail retail shows. */
+/* Takes the largest end mark of the movie blots still in use, resets the blots that start at or after it and stores it in the arena.
+ * Then opens the blot's movie file through a stack buffer, checks the "ZRB." magic and version 6, and loads the dictionary and
+ * the sprites; the stream's start and end are the arena's marks before and after. */
 extern "C" void PrepareBlotMovie(BLOT *pblot)
 {
-    int latest = 0;
+    int markEnd = 0;
     BLOTSTREAM *node;
     BLOT *blot;
     for (node = B_003E106C; node != 0; node = node->pnext) {
         blot = node->pblot;
         if (blot->blots != 0 && (blot->blots != 1 || g_2be538 - blot->tagState < 2)) {
-            int last = node->end;
-            latest = latest < last ? last : latest;
+            int end = node->end;
+            markEnd = markEnd < end ? end : markEnd;
         }
     }
     for (node = B_003E106C; node != 0; node = node->pnext) {
         blot = node->pblot;
-        if (node->start >= latest && blot->blots != 0) SetBlotState(blot, 0);
+        if (node->start >= markEnd && blot->blots != 0) SetBlotState(blot, 0);
     }
-    B_003E1C70.limit = latest;
+    B_003E1C70.mark = markEnd;
     char frame[0x10];
     CStackFrame_Construct(frame);
     void *buffer;
     {
         ALLOCREQ request;
-        ALLOCREQ *req = &request;
+        ALLOCREQ *prequest = &request;
         request.cb = 0x10000;
-        req->cbAlign = 0x40;
-        buffer = AllocateBackMemory(req);
+        prequest->cbAlign = 0x40;
+        buffer = AllocateBackMemory(prequest);
     }
     STREAM stream;
     BufferedStream_ConstructFromBuffer(&stream, 0x10000, buffer, 0);
     CFileLocation location;
-    CFileLocation *loc = &location;
-    loc->kind = 2;
-    loc->Clear();
+    CFileLocation *plocation = &location;
+    plocation->kind = 2;
+    plocation->Clear();
     if (!location.Set(pblot->pstream)) {
         BufferedFileStream_Destructor(&stream, 2);
         CStackFrame_Destructor(frame, 2);
@@ -96,10 +95,10 @@ extern "C" void PrepareBlotMovie(BLOT *pblot)
             return;
         }
     }
-    pblot->pstream->start = B_003E1C70.limit;
+    pblot->pstream->start = B_003E1C70.mark;
     LoadMovieDictionary(pblot, &stream, pblot, &pblot->field_0x50, (int *)&pblot->achar);
     LoadMovieSprites(pblot, &stream, pblot);
-    pblot->pstream->end = B_003E1C70.limit;
+    pblot->pstream->end = B_003E1C70.mark;
     BufferedFileStream_Destructor(&stream, 2);
     CStackFrame_Destructor(frame, 2);
 }

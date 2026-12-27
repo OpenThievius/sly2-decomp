@@ -11,7 +11,7 @@
 #define EVENT_MOVE_ENDED 0x28
 #define EVENT_TAKE_VELOCITY 0x15E
 
-/* The table of DANCER's virtuals, read by hand: the entry is taken before the velocity is turned into the dancer's heading. */
+/* DANCER::Slot35 is called by hand through the virtual table, whose pointer is read before velGoal is stored. */
 struct DANCERVTABLE { u8 unknown_0x0[0x118]; short delta; short index; void (*fn)(char *, QW); };
 struct DANCERVTVIEW { u8 unknown_0x0[0xC]; DANCERVTABLE *vt; };
 

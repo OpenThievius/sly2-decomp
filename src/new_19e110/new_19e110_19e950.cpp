@@ -13,7 +13,7 @@
 #include "jtpipe.h"
 #include "lm.h"
 
-/* the matched GetPathPosFromS (0x1E6F10): the curve, the position and the unit tangent out (either may be 0), then s */
+/* the position and the unit tangent of the path at s (either may be 0) */
 extern "C" void GetPathPosFromS(void *, QW *, QW *, float);
 
 extern "C" QW ConvertAloPos(void *, void *, QW);
@@ -26,7 +26,7 @@ extern "C" void func_0019E950(JTPIPE *ppipe)
     ppipe->pjt->Slot82(7, ppipe->ppath, l.pos, l.tangent, l.posWorld);
 }
 
-/* a record the pipe's constraint fills: two words at 0x94 */
+/* a record of the pipe's constraint: the two words it clears */
 struct PIPECONSTRAINT {
     u8 unknown_0x0[0x94];
     /* 0x94 */ s32 field_0x94;
@@ -44,7 +44,7 @@ void func_0019E9D8(JTPIPE *self, QW *ppos)
     GetPathPosFromS(self->ppath, ppos, 0, self->s);
 }
 
-/* what func_0019EA00 fills: a velocity at 0x20 and a word it clears at 0x34 */
+/* what func_0019EA00 fills: the velocity, and a word it clears */
 struct PIPEMOTION {
     u8 unknown_0x0[0x20];
     /* 0x20 */ QW vel;
@@ -62,26 +62,21 @@ extern "C" void func_0019EA00(JTPIPE *ppipe, PIPEMOTION *pmotion)
 }
 
 extern "C" {
-void AddSafePointOnMember(void *, void *, void *, f32); /* extern */
+void AddSafePointOnMember(void *, void *, void *, f32);
 
 void UpdateJtPipeLook(JTPIPE *pjtpipe) {
-    PIPE *pmember = pjtpipe->ppath;
-    if (pmember->member.field_0xC == 0) {
-        AddSafePointOnMember(pjtpipe->pjt->PvPart9E0(), (pmember == NULL) ? NULL : &pmember->member, pmember, pjtpipe->s);
+    PIPE *ppath = pjtpipe->ppath;
+    if (ppath->member.field_0xC == 0) {
+        AddSafePointOnMember(pjtpipe->pjt->PvPart9E0(), (ppath == NULL) ? NULL : &ppath->member, ppath, pjtpipe->s);
     }
 }
 }
 
-extern "C" void SetJtPipeHandFoot(JTPIPE *self, s128 foot, s128 hand)
+extern "C" void SetJtPipeHandFoot(JTPIPE *ppipe, QW foot, QW hand)
 {
-    self->foot = foot;
-    self->hand = hand;
+    ppipe->foot = foot;
+    ppipe->hand = hand;
 }
-
-struct VEC_19EAB0 {
-    float x, y, z, w;
-    void Clear() { x = y = z = 0; }
-} __attribute__((aligned(16)));
 
 extern "C" void SubscribeLoObject(PIPE *, JT *);
 
@@ -115,6 +110,7 @@ extern "C" JT *g_2e1e40;
 
 extern "C" QW g_2a2dc0;
 
+/* Enters a pipe state: mounts or leaves the pipe, then starts the state's animation */
 extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
 {
     struct {
@@ -128,18 +124,18 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
     if (state == stateOld)
         return;
     switch (stateOld) {
-    case -1: {
+    case JTPIPES_Nil: {
         float ds = 50.0f;
         PIPE *ppath = ppipe->ppath;
         ppath->HandleSpliceEvent(5, 0, 0, 0, 0);
         SubscribeLoObject(ppipe->ppath, ppipe->pjt);
         func_00204F78(ppipe->pjt, ppipe->ppath, 1);
-        ppipe->stateExit = stateOld;
+        ppipe->dirStick = stateOld; /* JTPIPESTICK_Nil */
         float sAhead = func_001E6728(ppipe->ppath, ppipe->s + ds);
         GetPathPosFromS(ppipe->ppath, &l.posAhead, 0, sAhead);
         float sBehind = func_001E6728(ppipe->ppath, ppipe->s - ds);
         GetPathPosFromS(ppipe->ppath, &l.posBehind, 0, sBehind);
-        QW dir = g_2a2dc0;
+        QW dir = g_2a2dc0; /* kept when the two points coincide */
         QW delta = VectorSub(l.posAhead, l.posBehind);
         QW length = SqrtX(SquaredLength(delta));
         if (LaneX(length) < 0.0001f)
@@ -163,7 +159,7 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
         }
         break;
     }
-    case 0: {
+    case JTPIPES_Mount: {
         JT *pjt = ppipe->pjt;
         if (pjt == g_2e1e40)
             SetJtJtcs(pjt, ((SLY *)pjt)->apasegHide[0] ? 10 : 2);
@@ -177,7 +173,7 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
     float svt = 1.0f;
     ppipe->tState = g_2dded0.t;
     switch (state) {
-    case -1: {
+    case JTPIPES_Nil: {
         PIPE *ppath = ppipe->ppath;
         ppath->HandleSpliceEvent(6, 0, 0, 0, 0);
         UnsubscribeLoObject(ppipe->ppath, ppipe->pjt);
@@ -195,29 +191,29 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
         ppipe->ppath = 0;
         return;
     }
-    case 0:
+    case JTPIPES_Mount:
         paseg = ppipe->pasegEnter;
         if (!paseg) {
             paseg = ppipe->pasegSpin;
             tStart = paseg->tLength * 0.5f;
             svt = 0.5f;
         }
-        ppipe->n1C = 0;
+        ppipe->uSpeedRecent = 0.0f;
         break;
-    case 1:
+    case JTPIPES_Idle:
         paseg = ppipe->pasegExit;
         grf = 9;
         break;
-    case 2:
+    case JTPIPES_Slide:
         paseg = ppipe->pasegSlide;
         grf = 9;
         break;
-    case 3:
+    case JTPIPES_SlideBack:
         paseg = ppipe->pasegSlide;
         svt = -1.0f;
         grf = 9;
         break;
-    case 4:
+    case JTPIPES_Turn:
         ppipe->fReverse = !ppipe->fReverse;
         paseg = ppipe->pasegSpin;
         break;
@@ -225,7 +221,10 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
     RetractSmaRef(&ppipe->pjt->field_0x1034);
     JT *pjt = ppipe->pjt;
     ApplyAsegToHandle(paseg, tStart, svt, pjt, grf, &pjt->field_0x1030);
-    ((VEC_19EAB0 *)&ppipe->pjt->velGoal)->Clear();
+    VECTOR *pvelGoal = (VECTOR *)&ppipe->pjt->velGoal;
+    pvelGoal->z = 0.0f;
+    pvelGoal->y = 0.0f;
+    pvelGoal->x = 0.0f;
 }
 
 extern "C" int FActiveCplcy(void *);
@@ -247,7 +246,7 @@ extern "C" int func_0019EEF0(JTPIPE *ppipe, int gadget) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -298,7 +297,7 @@ void func_0019EF50(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 func_0019EF50_19F088(s32, s32);            /* extern */
+s32 func_0019EF50_19F088(s32, s32);
 
 void func_0019F088(void) {
     func_0019EF50_19F088(1, 0xFFFF);

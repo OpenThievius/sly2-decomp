@@ -71,7 +71,7 @@ struct RIP {
     /* 0x70 */ QW pos;              /* readers: UpdateRip (passed to SO slot 73), MoveFacingEffect (kept in posPrev); InitRip sets it */
     /* 0x80 */ QW posPrev;          /* InitRip sets it to the position it gets; TouchDroplet reads it */
     /* 0x90 */ QW velocity;         /* MoveEffect moves pos by it; DrawProjectileEffect faces the effect along it */
-    /* 0xA0 */ QW field_0xA0;       /* the acceleration: InitFallingEffect sets a constant, InitRisingEffect that constant scaled by -0.2;
+    /* 0xA0 */ QW acceleration;     /* InitFallingEffect sets a constant, InitRisingEffect that constant scaled by -0.2;
                                       MoveEffect reads an EMITDV (emitter.h) from here */
     u8 unknown_0xB0[0x14];
     /* 0xC4 */ f32 damping;         /* EMITDV::damp: InitRisingEffect sets -8.0, MoveTumblingEffect takes it out for its glide */
@@ -96,7 +96,7 @@ struct RIP {
 #if defined(__cplusplus) && defined(__mips__)
 typedef char check_RIP_size[(sizeof(RIP) == 0xF0) ? 1 : -1];
 SLY2_OFFSET_CHECK(RIP, velocity, 0x90);
-SLY2_OFFSET_CHECK(RIP, field_0xA0, 0xA0);
+SLY2_OFFSET_CHECK(RIP, acceleration, 0xA0);
 SLY2_OFFSET_CHECK(RIP, damping, 0xC4);
 SLY2_OFFSET_CHECK(RIP, psoTouch, 0xE0);
 #endif

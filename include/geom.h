@@ -78,7 +78,7 @@ struct GEOM {
             u8 unknown_0x10[0x4];
             /* 0x14 */ s16 damage;      /* ashGrf[2] by name */
             u64 fBit48 : 1;             /* CSo_LoadFromBrx reads them one byte each */
-            u64 fBit49 : 1;
+            u64 fSphere : 1;            /* bit 49, GEOM_SPHERE */
             u64 fHidden : 1;            /* bit 50 */
         } loadBits;
     };

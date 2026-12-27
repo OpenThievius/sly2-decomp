@@ -27,7 +27,7 @@ int func_001459C0(GOALPARTNERFOLLOW *pgoal)
         return 0;
     if (pzone->oid == 0x2CA)
         return 0;
-    if (FIsBasicDerivedFrom(pgoal->ploLeader, 0x34)) {
+    if (FIsBasicDerivedFrom(pgoal->ploLeader, CID_JT)) {
         if (((JT *)pgoal->ploLeader)->jmpState != -1)
             return 0;
     }

@@ -9,6 +9,8 @@
 #include "alo.h"
 #include "asega.h"
 #include "diranim.h"
+#include "asegmsg.h"
+#include "sw.h"
 
 extern "C" void ApplyAsegToHandle(ASEG *, ALO *, int, ASEGA **, float, float);
 extern "C" s32 func_0020CA98(DIRANIM *);
@@ -26,34 +28,26 @@ s32 func_0020CA98(DIRANIM *pdiranim) {
 }
 }
 
-struct LoMessage {
-    u8 unknown_0x0[0x8];
-    s32 field_0x8;
-};
+extern "C" void HandleLoMessage(DIRANIM *, s32, ASEGMSG *);
 
-extern "C" void HandleLoMessage(DIRANIM *, s32, LoMessage *);
-
-extern "C" void HandleDirAnimMessage(DIRANIM *object, s32 message, LoMessage *arguments) {
-    s32 code;
-
-    if (message == 9) {
-        code = arguments->field_0x8;
-        switch (code) {
+extern "C" void HandleDirAnimMessage(DIRANIM *pdiranim, s32 msgid, ASEGMSG *pmessage) {
+    if (msgid == 9) {
+        switch (pmessage->event) {
         case 0x180:
-            object->fSecondary = 0;
+            pdiranim->fSecondary = 0;
             break;
         case 0x17D:
-            object->fPrimary = 1;
+            pdiranim->fPrimary = 1;
             break;
         case 0x17E:
-            object->fPrimary = 0;
+            pdiranim->fPrimary = 0;
             break;
         case 0x17F:
-            object->fSecondary = 1;
+            pdiranim->fSecondary = 1;
             break;
         }
     }
-    HandleLoMessage(object, message, arguments);
+    HandleLoMessage(pdiranim, msgid, pmessage);
 }
 
 extern "C" float *PeaFindAsegLabel(ASEG *, int);
@@ -112,7 +106,7 @@ extern "C" void SetDirAnimDirection(DIRANIM *pdiranim, QW direction)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32 cb, s32 c, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -126,17 +120,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void func_0020CCD0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

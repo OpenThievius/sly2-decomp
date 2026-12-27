@@ -53,47 +53,47 @@ extern "C" void SetSlotSoState(SLOTSO *pso, int state)
     if (pso->state == state)
         return;
     switch (pso->state) {
-    case -1:
-    case 0:
-    case 2:
-    case 3:
+    case SLOTSOS_Nil:
+    case SLOTSOS_Idle:
+    case SLOTSOS_TurnBack:
+    case SLOTSOS_Alert:
         SetXfKind(pso, pso->pxfAngular, pso->kindAngular);
         InvalidateXfSegment(pso, pso->pxfAngular);
         break;
     }
     switch (state) {
-    case 0: {
+    case SLOTSOS_Idle: {
         pso->Slot35(g_2a2dd0);
         func_0022C818(pso, pso->pxfAngular);
         float now = g_2dded0.t;
         pso->tNext = now + GRandInRange(pso->field_0x158, pso->field_0x15C);
         break;
     }
-    case 1: {
+    case SLOTSOS_Wander: {
         pso->SetGrfField(4);
         float now = g_2dded0.t;
         pso->tNext = now + GRandInRange(pso->field_0x160, pso->field_0x164);
         break;
     }
-    case 2: {
+    case SLOTSOS_TurnBack: {
         float radHeading;
-        float scale = -1.0f;
-        pso->duWander *= scale;
+        float reverse = -1.0f;
+        pso->duWander *= reverse;
         QW forward = pso->PmatWorld()->row[0];
-        ConvertOffsetToSpherical(VectorScaleX(forward, VectorHolderFromFloat(scale).m_q), &radHeading, 0, 0);
+        ConvertOffsetToSpherical(VectorScaleX(forward, VectorHolderFromFloat(reverse).m_q), &radHeading, 0, 0);
         SetSlotSoHeading(pso, radHeading);
         pso->Slot35(g_2a2dd0);
         SetXfKind(pso, pso->pxfAngular, 1);
         InvalidateXfSegment(pso, pso->pxfAngular);
         break;
     }
-    case 3:
+    case SLOTSOS_Alert:
         pso->Slot35(g_2a2dd0);
         SetSlotSoSmp(pso, pso->smpScale * 2.0f);
         SetXfKind(pso, pso->pxfAngular, 1);
         InvalidateXfSegment(pso, pso->pxfAngular);
         break;
-    case 4: {
+    case SLOTSOS_Flee: {
         VECTORQUAD posFrom, posTo, offset, velocity;
         posFrom.q = PosLoWorld(pso);
         if (pso->pcrvFlee) {
@@ -113,12 +113,12 @@ extern "C" void SetSlotSoState(SLOTSO *pso, int state)
         QW direction;
         QW fallback = g_2a2da0;
         NormalizeOrFallback(&direction, offset.q, fallback);
-        velocity.q = VectorScaleX(direction, VectorHolderFromMemory(pso->field_0x1D0).m_q); // retail: lw $v0,0x1D0($s1); qmtc2.ni $v0
+        velocity.q = VectorScaleX(direction, VectorHolderFromMemory(pso->field_0x1D0).m_q);
         pso->Slot35(velocity.q);
         pso->SetGrfField(4);
         break;
     }
-    case 5: {
+    case SLOTSOS_Break: {
         AMB *pamb = NewEmitter(0x14);
         SetEmitterUnpositioned(pamb, 0);
         SetAmbPos(pamb, PosLoWorld(pso));
@@ -129,6 +129,6 @@ extern "C" void SetSlotSoState(SLOTSO *pso, int state)
     }
     pso->state = state;
     pso->tState = g_2dded0.t;
-    if (state != 2)
+    if (state != SLOTSOS_TurnBack)
         ApplyAsegToHandle(pso->aslot[state].paseg, pso, 0.0f, 1.0f, pso->aslot[state].def | 1, &pso->pactAnim);
 }

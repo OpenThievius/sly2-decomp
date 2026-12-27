@@ -11,6 +11,7 @@ extern "C" void GoalGoto_SetState(GOALGOTO *goal, int newState)
     int previous = goal->state;
     if (newState == previous)
         return;
+    /* Idle and the two curve-following states keep the child goal between them; any other change pops it. */
     if (newState >= GOALGOTOSTATE_Idle && newState < GOALGOTOSTATE_FollowRoute && previous >= GOALGOTOSTATE_Idle && previous < GOALGOTOSTATE_FollowRoute) {
         goal->state = newState;
     } else {

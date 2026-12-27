@@ -52,7 +52,7 @@ extern QW D_002C1F40; /* the fall's acceleration */
 void InitFallingEffect(DROPLET *effect, QW pos, float radius, SO *target) {
     InitEffect(effect, pos, radius, target);
     effect->dtLifetime = 5.0f;
-    effect->field_0xA0 = D_002C1F40;
+    effect->acceleration = D_002C1F40;
 }
 }
 
@@ -101,7 +101,7 @@ void InitRisingEffect(RIP *effect, QW pos, float radius, SO *target)
     InitEffect(effect, pos, radius, target);
     effect->radius.c0 = 0.33f;
     VectorHolder scale = VectorHolderFromFloat(-0.2f);
-    effect->field_0xA0 = VectorScaleX(D_002C1F40, scale.m_q);
+    effect->acceleration = VectorScaleX(D_002C1F40, scale.m_q);
     effect->damping = -8.0f;
 }
 

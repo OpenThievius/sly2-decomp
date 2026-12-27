@@ -5,13 +5,16 @@
 #include "jobmgr.h"
 #include "sw.h"
 #include "new_161458_api.h"
+struct AMB;
+struct LO;
+
 extern "C" {
 int FJoyButtonPressed(JOY *, int);
 void Menu_SetDialog(MENU *, int, int);
 void Menu_Update(MENU *);
 void Menu_UpdateStick(MENU *);
-void *NewEmitter(int);
-void SetEmitterUnpositioned(void *, void *);
+AMB *NewEmitter(int);
+void SetEmitterUnpositioned(AMB *, LO *);
 void SetGadgetAcquired(int, int);
 void SetGameCoins(void *, int);
 void ShopMenu_SetPage(SHOPMENU *, int);

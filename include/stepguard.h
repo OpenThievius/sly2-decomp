@@ -15,6 +15,8 @@
 #include "guard.h"
 #include "clq.h"
 
+#define CID_STEPGUARD 0x38 /* STEPGUARD's class in the class table (FIsBasicDerivedFrom) */
+
 struct RIGOBJ;
 struct ASEG;
 struct ASEGA;

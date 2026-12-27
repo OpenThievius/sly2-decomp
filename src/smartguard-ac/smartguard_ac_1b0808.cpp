@@ -11,18 +11,30 @@
 #include "memcardmenu.h"
 #include "sw.h"
 #include "job.h"
+#include "jobmenu.h"
+
+/* the card menu's state: the prompt it shows, by the id of its text */
+enum {
+    CARD_PROMPT_SAVING = 26,
+    CARD_PROMPT_AUTOSAVE_WARNING = 34
+};
+
+/* MEMCARDMENU::mode: what follows a save */
+enum {
+    AFTER_SAVE_RESTART_BOOT_QUEUE = 1
+};
 #ifndef __mips__
 #include "sw.h"
 extern "C" SW B_003DD490;
 #endif
 
-extern "C" void JobMenu_SetPage(s32 *, s32);
+extern "C" void JobMenu_SetPage(JOBMENU *, s32);
 
 extern "C" void bevy_camera_follow_activity(s32 *, s32, s32);
 
 extern "C" s32 B_002DEB30;
 
-extern "C" s32 B_003DA3C0;
+extern "C" JOBMENU B_003DA3C0;
 
 #ifdef __mips__
 extern "C" s32 B_003E0F9C;
@@ -37,6 +49,7 @@ extern "C" void func_001B0808(void) {
 
 extern "C" SAVE B_002E65E0;
 
+/* Gives one of two ids, by whether a save slot is in use. */
 extern "C" void func_001B0848(int *out)
 {
     if (B_002E65E0.pslotCur)
@@ -66,32 +79,34 @@ extern "C" void RestartBootQueue();
 
 extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 
-extern "C" void MemcardMenu_SetState(void *, int);
+extern "C" void MemcardMenu_SetState(MEMCARDMENU *, int);
 
 extern "C" void func_001ABD40(void *);
 
+/* With a save slot in use, saves (after the autosave warning when the player has not seen it) and restarts the boot queue;
+   else only restarts the boot queue. */
 extern "C" void func_001B0878(PAUSEITEM *pitem)
 {
     bevy_camera_follow_activity_1B0878(B_002DEB30_1B0878, 0x2D, 0);
     bevy_camera_follow_activity_1B0878(B_002DEB30_1B0878, 0x2E, 0);
     if (B_002E65E0_1B0878.pslotCur != 0) {
-        B_002E6550.mode = 1;
-        int fSaved;
+        B_002E6550.mode = AFTER_SAVE_RESTART_BOOT_QUEUE;
+        int fWarned;
         {
             CRef ref = RefGetGameSaveValue(B_003E0FE4, &B_003D4A60);
-            fSaved = ref.m_tag.m_bool;
+            fWarned = ref.m_tag.m_bool;
         }
-        if (fSaved == 0) {
-            MemcardMenu_SetState(&B_002E6550, 0x22);
+        if (fWarned == 0) {
+            MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_AUTOSAVE_WARNING);
         } else {
-            MemcardMenu_SetState(&B_002E6550, 0x1A);
+            MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_SAVING);
             func_001ABD40(&B_002E65E0_1B0878);
         }
     } else {
         RestartBootQueue();
     }
     if (pitem)
-        pitem->grf |= 2;
+        pitem->grf |= PAUSEITEMF_KeepOpen;
 }
 
 extern "C" char B_002DEB30_1B0970;
@@ -116,18 +131,18 @@ extern "C" SW B_003DD490;
 
 extern "C" char RO_002A3928[];
 
-extern "C" void func_001B09A8(PAUSEITEM *target) {
+extern "C" void func_001B09A8(PAUSEITEM *pitem) {
     RequestTransition(&B_003DD490, RO_002A3928, 0x189, -1, 0x80, -1);
     if (B_003DD490.pjobCurrent != 0) {
         bevy_jobs_162e38_1B09A8(B_003DD490.pjobCurrent);
     }
-    if (target != 0) {
-        target->grf |= 2;
+    if (pitem != 0) {
+        pitem->grf |= PAUSEITEMF_KeepOpen;
     }
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -153,6 +168,7 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
+/* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
 void StaticInitSlotheaps_1b0a20(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
@@ -178,7 +194,7 @@ void StaticInitSlotheaps_1b0a20(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 StaticInitSlotheaps_1b0a20_1B0B58(s32, s32); /* extern */
+s32 StaticInitSlotheaps_1b0a20_1B0B58(s32, s32);
 
 void func_001B0B58(void) {
     StaticInitSlotheaps_1b0a20_1B0B58(1, 0xFFFF);

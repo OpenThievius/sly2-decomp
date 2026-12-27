@@ -3,6 +3,7 @@
 #include "screen.h"
 #include "cref.h"
 #include "sw.h"
+#include "pausemenu.h"
 /* the display offset that centers the picture */
 #ifdef VERSION_EU
 #define DISPLAY_X_CENTER GS_DISPLAY_DX
@@ -12,58 +13,63 @@
 #define DISPLAY_Y_CENTER GS_DISPLAY_DY
 #endif
 extern "C" {
-void PauseMenu_SetState(int, int);
+void PauseMenu_SetState(PAUSEMENU *, int);
 void ApplyOptionsFromSave(SAVEDATA *);
 extern SW B_003DD490;
 extern float B_003DD18C, B_003DD190;
 extern float RO_002F6468, RO_002F646C;
 extern int g_2c2d8c;
 }
-extern "C" void PauseMenu_ApplyOption(int menu, int *option)
+/* rumble's setting (g_2c2d8c) */
+#define RUMBLE_On 2
+#define RUMBLE_Off 3
+
+/* Stores the option's value in the save, then applies the save's options. The sliders' values are already live: they are read back. */
+extern "C" void PauseMenu_ApplyOption(PAUSEMENU *pmenu, PAUSEITEM *pitem)
 {
-    switch (*option) {
-    case 0x67:
+    switch (pitem->kind) {
+    case PAUSEKIND_MusicVolume:
         B_003D4A60.SetFloat(B_003DD490.psavepathMusicVolume, 1.0f - B_003DD190);
-        PauseMenu_SetState(menu, 9);
+        PauseMenu_SetState(pmenu, PAUSESTATE_AdjustEnd);
         break;
-    case 0x68:
+    case PAUSEKIND_EffectsVolume:
         B_003D4A60.SetFloat(B_003DD490.psavepathEffectsVolume, 1.0f - B_003DD18C);
-        PauseMenu_SetState(menu, 9);
+        PauseMenu_SetState(pmenu, PAUSESTATE_AdjustEnd);
         break;
-    case 0x3F:
+    case PAUSEKIND_ScreenPosition:
         B_003D4A60.SetFloat(B_003DD490.psavepathDxScreenCenter, RO_002F6468 - DISPLAY_X_CENTER);
         B_003D4A60.SetFloat(B_003DD490.psavepathDyScreenCenter, RO_002F646C - DISPLAY_Y_CENTER);
-        PauseMenu_SetState(menu, 9);
+        PauseMenu_SetState(pmenu, PAUSESTATE_AdjustEnd);
         break;
-    case 0x4E:
+    case PAUSEKIND_MixerMode0:
         B_003D4A60.SetInt(B_003DD490.psavepathMixerMode, 0);
         break;
-    case 0x4D:
+    case PAUSEKIND_MixerMode2:
         B_003D4A60.SetInt(B_003DD490.psavepathMixerMode, 2);
         break;
-    case 0x4C:
+    case PAUSEKIND_MixerMode1:
         B_003D4A60.SetInt(B_003DD490.psavepathMixerMode, 1);
         break;
-    case 0x4F:
-    case 0x50:
-        B_003D4A60.SetBool(B_003DD490.psavepathUseHeadset, *option == 0x4F);
+    case PAUSEKIND_HeadsetOn:
+    case PAUSEKIND_HeadsetOff:
+        B_003D4A60.SetBool(B_003DD490.psavepathUseHeadset, pitem->kind == PAUSEKIND_HeadsetOn);
         break;
-    case 0x48:
-    case 0x49:
+    case PAUSEKIND_VibrationOn:
+    case PAUSEKIND_VibrationOff:
     {
-        int high = *option == 0x49;
-        if (high) g_2c2d8c = 3;
-        else g_2c2d8c = 2;
-        B_003D4A60.SetBool(B_003DD490.psavepathNoVibration, high);
+        int fOff = pitem->kind == PAUSEKIND_VibrationOff;
+        if (fOff) g_2c2d8c = RUMBLE_Off;
+        else g_2c2d8c = RUMBLE_On;
+        B_003D4A60.SetBool(B_003DD490.psavepathNoVibration, fOff);
     }
         break;
-    case 0x51:
-    case 0x52:
-        B_003D4A60.SetBool(B_003DD490.psavepathReverseLookAround, *option == 0x52);
+    case PAUSEKIND_LookAroundNormal:
+    case PAUSEKIND_LookAroundReversed:
+        B_003D4A60.SetBool(B_003DD490.psavepathReverseLookAround, pitem->kind == PAUSEKIND_LookAroundReversed);
         break;
-    case 0x53:
-    case 0x54:
-        B_003D4A60.SetBool(B_003DD490.psavepathReverseAim, *option == 0x54);
+    case PAUSEKIND_AimNormal:
+    case PAUSEKIND_AimReversed:
+        B_003D4A60.SetBool(B_003DD490.psavepathReverseAim, pitem->kind == PAUSEKIND_AimReversed);
         break;
     }
     ApplyOptionsFromSave(&B_003D4A60);

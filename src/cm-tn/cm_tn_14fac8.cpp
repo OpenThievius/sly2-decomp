@@ -33,7 +33,7 @@ void func_0014FAF8(STEPGUARD *owner) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -59,6 +59,7 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
+/* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
 void tn__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {

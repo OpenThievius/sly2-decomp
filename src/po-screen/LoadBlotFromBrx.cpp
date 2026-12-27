@@ -19,15 +19,15 @@ void LoadBlotFromBrx(BLOT *blot, BIS *stream) {
     blot->labelAppear = 0x30F;
     blot->labelDisappear = 0x311;
     LoadLoFromBrx(blot, stream);
-    int streamed = ReadBufferedS8(stream);
+    int fStreamed = ReadBufferedS8(stream);
     blot->dwell = ReadBufferedFloat(stream);
     blot->height = ReadBufferedU32(stream);
     blot->width = ReadBufferedU32(stream);
     blot->field_0xBC = ReadBufferedU32(stream);
-    if (streamed) {
+    if (fStreamed) {
         blot->blots = 0;
         ALLOCREQ request;
-        request.cb = 0x50;
+        request.cb = sizeof(BLOTSTREAM);
         request.cbAlign = 0x10;
         blot->palloc = B_003E1C70;
         BLOTSTREAM *pstream = (BLOTSTREAM *)AllocateZeroedFrontMemory(&request);

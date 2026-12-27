@@ -81,6 +81,6 @@ extern "C" void GoalGoto_Replan(GOALGOTO *goal)
         }
     }
     GoalGoto_SetState(goal, state);
-    goal->field_0xA0 = g_2dded0.t;
+    goal->tReplan = g_2dded0.t;
     goal->stampPzgraph = B_003DD490.ppzgraph->stamp;
 }

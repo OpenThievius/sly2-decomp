@@ -38,7 +38,7 @@ extern "C" void MoveDelayedEffect(MATCH *effect)
     QW velocity = effect->velocity;
     QW velocityEnd = BlendThreeX(VectorHolderFromFloat(1.5f / lifeLeft).m_q, VectorSub(targetFrame[3], effect->pos),
                             VectorHolderFromFloat(-0.5f).m_q, velocity,
-                            VectorHolderFromFloat(0.25f).m_q, VectorScaleX(effect->field_0xA0, VectorHolderFromFloat(lifeLeft).m_q));
+                            VectorHolderFromFloat(0.25f).m_q, VectorScaleX(effect->acceleration, VectorHolderFromFloat(lifeLeft).m_q));
     EvaluateBezierPos__FfffP6VECTORN63(lifeLeft, g_2dded0.dt, 1.0f, effect->pos, velocity, targetFrame[3], velocityEnd, &effect->pos, &effect->velocity, 0);
     rotation = LoadRotateMatrixRad(effect->turnAxis, effect->turnAngle * lifeLeft / effect->dtLifetime);
     MATRIX3Q turned;

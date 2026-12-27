@@ -15,9 +15,9 @@ extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 
 extern "C" void func_0019F0A8(void *pv)
 {
-    JT *found[8];
-    int count = CploFindSwObjectsByClass(&B_003DD490, 5, 0x34, 0, 8, found);
-    for (int index = 0; index < count; index++) found[index]->Slot104();
+    JT *ajt[8];
+    int cjt = CploFindSwObjectsByClass(&B_003DD490, 5, CID_JT, 0, 8, ajt);
+    for (int ijt = 0; ijt < cjt; ijt++) ajt[ijt]->Slot104();
 }
 
 extern "C" void SetSwGuardsFrozen_19F120(SW *, s32);
@@ -69,7 +69,7 @@ extern "C" void SetSwGuardsMode(s32 unusedWorld, s32 mode) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -120,7 +120,7 @@ void func_0019F290(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 func_0019F290_19F3C8(s32, s32);            /* extern */
+s32 func_0019F290_19F3C8(s32, s32);
 
 void func_0019F3C8(void) {
     func_0019F290_19F3C8(1, 0xFFFF);

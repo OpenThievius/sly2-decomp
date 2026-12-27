@@ -6,7 +6,8 @@
 #define SLY2_VIFS_H
 #include "dmas.h"
 
-enum UPK { UPK_DUMMY };
+/* the VIF unpack formats (the command's vn and vl bits) */
+enum UPK { UPK_S_32 = 0x0, UPK_V4_32 = 0xC };
 struct GIFS;
 
 struct VIFS : DMAS {

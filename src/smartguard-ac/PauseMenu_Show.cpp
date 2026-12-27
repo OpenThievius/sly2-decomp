@@ -15,5 +15,4 @@ void PauseMenu_Show(void) {
     SetHandsOff(&B_003DD490, 0);
     bevy_camera_follow_activity(&B_002DEB30, 0x28, 0);
 }
-
 }

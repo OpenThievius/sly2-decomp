@@ -11,8 +11,8 @@ extern "C" void HandleSlotSoMessage(SLOTSO *pslotso, int msgid, ASEGA *pasega)
 {
     HandleLoMessage(pslotso, msgid, pasega);
     if (msgid == 2 && pasega == (ASEGA *)pslotso->pactAnim) {
-        if (pasega->paseg == pslotso->aslot[3].paseg) {
-            SetSlotSoState(pslotso, 4);
+        if (pasega->paseg == pslotso->aslot[SLOTSOS_Alert].paseg) {
+            SetSlotSoState(pslotso, SLOTSOS_Flee);
         }
     }
 }

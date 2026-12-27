@@ -21,6 +21,17 @@ struct SLOTDEF {
     /* 0x8 */ s32 def;
 };
 
+/* SLOTSO::state, set by SetSlotSoState; aslot holds the animation of each */
+enum SLOTSOS {
+    SLOTSOS_Nil = -1,
+    SLOTSOS_Idle = 0,     /* standing still until tNext */
+    SLOTSOS_Wander = 1,   /* along pcrvWander */
+    SLOTSOS_TurnBack = 2, /* at an end of pcrvWander: it reverses */
+    SLOTSOS_Alert = 3,    /* turns toward a player it has sensed */
+    SLOTSOS_Flee = 4,
+    SLOTSOS_Break = 5     /* gives its prize and is removed */
+};
+
 struct SLOTSO : SO {
     /* 0x150 */ f32 field_0x150;       /* func_001B0B78 sets it to 400 */
     /* 0x154 */ f32 field_0x154;       /* func_001B0B78 sets it to 800 */

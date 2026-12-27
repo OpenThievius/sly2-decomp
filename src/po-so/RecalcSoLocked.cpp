@@ -1,7 +1,8 @@
 #include "so.h"
+#include "sw.h"
 #include "oxa.h"
 extern "C" {
-extern char B_003DD490;
+extern SW B_003DD490;
 SO *func_001F2798(SO *);
 int CploFindSwObjectsByClass(void *, int, int, SO *, int, SO **);
 void AddSoGeomsToOxa(SO *);
@@ -13,7 +14,7 @@ void RecalcSoLocked(SO *pso)
     if (((pso->grfo >> 60) & 1) == 0) return;
     SO *apso[64];
     if ((OXA *)func_001F2798(pso) != (OXA *)pso->poxa->owner) {
-        int count = CploFindSwObjectsByClass(&B_003DD490, 1, 0x30, pso, 0x40, apso);
+        int count = CploFindSwObjectsByClass(&B_003DD490, 1, CID_SO, pso, 64, apso);
         for (int index = 0; index < count; index++) {
             SO *member = apso[index];
             if (member->poxa == 0) continue;

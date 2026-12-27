@@ -32,15 +32,15 @@ void StaticInitSw(int init, int prio)
 #ifdef VERSION_EU
             if (++B_002DD2E0 == 1) CreateSlotheapSwAlign(B_004520A8, PAIR_SIZE, 0x2000, 0x10);
 #else
-            char *e = D_002C3EB8;
-            char *f = B_003E1C60;
+            char *pchB = D_002C3EB8;
+            char *pchD = B_003E1C60;
             B_003E1C20.a = 0;
-            int n = B_002DD2E0 + 1;
-            B_003E1C20.d = f;
-            B_003E1C20.b = e;
-            B_002DD2E0 = n;
+            int cinit = B_002DD2E0 + 1;
+            B_003E1C20.d = pchD;
+            B_003E1C20.b = pchB;
+            B_002DD2E0 = cinit;
             B_003E1C20.c = 0;
-            if (n == 1) CreateSlotheapSwAlign(B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            if (cinit == 1) CreateSlotheapSwAlign(B_004520A8, PAIR_SIZE, 0x2000, 0x10);
 #endif
             if (++B_002DD2E4 == 1) CreateSlotheapSwAlign(B_004520D0, VARB_SIZE, 0x800, 0x10);
             if (++B_002DD2E8 == 1) CreateSlotheapSwAlign(B_004520F8, FRAME_SIZE, 0x200, 0x10);

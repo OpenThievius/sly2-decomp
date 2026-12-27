@@ -10,7 +10,6 @@ int FAbsorbSlotSoWkr(SLOTSO *pso, WKR *pwkr)
     int fAbsorbed = FAbsorbSoWkr(pso, pwkr);
     if (fAbsorbed != 0 && (pwkr->flags & 8) != 0 && pso->state != 5) {
         SetSlotSoState(pso, 5);
-        /* SLOTSO::field_0x1C8 is an explosion: it is called through EXPL's slot 51 with an EXPLSO */
         EXPL *pexpl = (EXPL *)pso->field_0x1C8;
         if (pexpl != 0) {
             EXPLSO explso;

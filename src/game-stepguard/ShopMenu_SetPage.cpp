@@ -2,14 +2,17 @@
 #include "blot.h"
 #include "clock.h"
 #include "sw.h"
+struct AMB;
+struct LO;
+
 extern "C" {
 void SetClockRate(CLOCK *, int, float);
 void SetHandsOff(void *, int);
 void ClearHandsOff(void *, int);
 void SetBlotState(BLOT *, int);
 void SetWantedBlotState(BLOT *, int);
-void *NewEmitter(int);
-void SetEmitterUnpositioned(void *, int);
+AMB *NewEmitter(int);
+void SetEmitterUnpositioned(AMB *, LO *);
 extern SW B_003DD490;
 }
 

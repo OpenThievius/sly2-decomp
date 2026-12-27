@@ -130,7 +130,8 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
             VECTOR dpos;
             VECTOR tangent;
             EvaluateCrvFromU((CRV *)plo, pattach->u, &pattach->pjt->posWorld, (QW *)&tangent);
-            // Bug: the curve's tangent is never read: the direction normalised here is dpos, of which only z is set.
+            // Bug: the curve's tangent is never read: the direction normalised here is dpos, of which only z is set, so fReverse
+            // depends on whatever the stack held.
             dpos.z = 0.0f;
             NormalizeOrFallback((QW *)&dpos, (QW *)&dpos, g_2a2da0);
             QW dir = *(QW *)&dpos;

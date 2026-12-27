@@ -36,12 +36,12 @@ extern "C" void TranslateSoToPos(SO *pso, QW pos)
     if (pparent != 0) {
         l.parent = pparent->matWorld;
     } else {
-        float *pp = (float *)&l.parent;
-        memset(pp, 0, 0x40);
-        pp[15] = 1.0f;
-        pp[10] = 1.0f;
-        pp[5] = 1.0f;
-        ((float *)&l.parent)[0] = 1.0f;
+        MATRIX4 *pidentity = &l.parent;
+        memset(pidentity, 0, sizeof(MATRIX4));
+        pidentity->mat[3][3] = 1.0f;
+        pidentity->mat[2][2] = 1.0f;
+        pidentity->mat[1][1] = 1.0f;
+        l.parent.mat[0][0] = 1.0f;
     }
     MATRIX4 *plocal = &l.local;
     InvertMatrix4Affine(&l.parentInverse, &l.parent);

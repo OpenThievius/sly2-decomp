@@ -22,54 +22,49 @@ extern "C" void InitXfm(XFM *pxfm)
     if (pxfm->psoParent != 0)
         pxfm->pxf = pxfm->psoParent->pxfRoot;
     MATRIX4 *pmat = &pxfm->matLocal;
-    memset(pmat, 0, 0x40);
+    memset(pmat, 0, sizeof(MATRIX4));
     pmat->mat[3][3] = 1.0f;
     pmat->mat[2][2] = 1.0f;
     pmat->mat[1][1] = 1.0f;
-    pxfm->matLocal.mat[0][0] = 1.0f;
+    pmat->mat[0][0] = 1.0f;
     InvalidateXfmMatWorld_231100(pxfm);
 }
 
 extern "C" {
 void LoadOptionsFromBrx__FPvP14BufferedStream_231170(XFM *, void *); /* extern */
 
-void LoadXfmBaseFromBrx_231170();                       /* extern */
+void LoadXfmBaseFromBrx_231170(XFM *, void *);          /* extern */
 
 void LoadXfmFromBrx(XFM *pxfm, void *pbis) {
-    LoadXfmBaseFromBrx_231170();
+    LoadXfmBaseFromBrx_231170(pxfm, pbis);
     LoadOptionsFromBrx__FPvP14BufferedStream_231170(pxfm, pbis);
 }
 }
 
 extern "C" {
-void CLo_Clone();                                  /* extern */
+void CLo_Clone(XFM *, XFM *);                      /* extern */
 
 void InvalidateXfmMatWorld_2311B0(XFM *);              /* extern */
 
 void CloneXfm(XFM *pxfmNew, XFM *pxfmSrc) {
-    CLo_Clone();
+    CLo_Clone(pxfmNew, pxfmSrc);
     pxfmSrc->Slot50(pxfmSrc, &pxfmSrc->pxf);
     pxfmNew->Slot50(pxfmSrc, &pxfmNew->pxf);
     InvalidateXfmMatWorld_2311B0(pxfmNew);
 }
 }
 
-/* Slot 50 of XFM: points *ppxf at the same entry of this object's parent's XF array as the source's entry in the source's
-   array, and re-points the entry's own range pointers at the new entry. Retail's second test stores through the first
-   pointer again (ptMin, not ptMax): kept. */
+/* Points *ppxf at the same entry of this object's parent's XF array as the source's entry in the source's array, and
+   re-points the entry's own range pointers at the new entry. The second test also stores through ptMin, not ptMax. */
 extern "C" {
 void func_00231220(XFM *pxfm, XFM *pxfmSrc, XF **ppxf) {
-    s32 index;
-    SO *psoSrc;
-    XF *pxfNew;
-
     XF *pxfSrc = *ppxf;
-    if (pxfSrc != (XF *)0) {
-        psoSrc = pxfmSrc->psoParent;
-        index = (s32) (pxfSrc - psoSrc->axf);
-        pxfNew = (XF *)0;
-        if ((index >= 0) && (index < psoSrc->cxf)) {
-            pxfNew = pxfm->psoParent->axf + index;
+    if (pxfSrc != 0) {
+        SO *psoSrc = pxfmSrc->psoParent;
+        s32 ixf = pxfSrc - psoSrc->axf;
+        XF *pxfNew = 0;
+        if ((ixf >= 0) && (ixf < psoSrc->cxf)) {
+            pxfNew = pxfm->psoParent->axf + ixf;
         }
         if (pxfNew->ptMin == &pxfSrc->tMin) {
             pxfNew->ptMin = &pxfNew->tMin;
@@ -110,16 +105,10 @@ extern "C" ROWS3 ConvertXfMat(int, XF *, ROWS3 *);
 
 extern "C" void InvalidateXfmMatWorld_231300(XFM *);
 
-// Retail loads rows 0 and 1 of the converted matrix, stores them, and only then loads row 2 into the register row 0 used
-// ($v0 reused), with the destination held as a pointer ($v1 = xfm + 0x60) and the three w lanes cleared after the copies.
-// Copying through a pointer pair (an inline helper taking destination and source pointers) makes the row loads depend on
-// the earlier row stores; a direct copy from the local lets gcc hoist all three loads and allocate three registers.
-// ConvertXfMat returns the 3x4 matrix by value (hidden pointer in $a0), as in src/new_1c90d0/fun_001cd308.cpp;
-// InvalidateXfmMatWorld takes only the transform (its disassembly reads $a0 alone).
-extern "C" void RotateXfmToMat(XFM *xfm, ROWS3 *matrix) {
-    ROWS3 local = ConvertXfMat(0, xfm->pxf, matrix);
-    CopyRotation(&xfm->rowsLocal, &local);
-    InvalidateXfmMatWorld_231300(xfm);
+extern "C" void RotateXfmToMat(XFM *pxfm, ROWS3 *pmat) {
+    ROWS3 matLocal = ConvertXfMat(0, pxfm->pxf, pmat);
+    CopyRotation(&pxfm->rowsLocal, &matLocal);
+    InvalidateXfmMatWorld_231300(pxfm);
 }
 
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
@@ -141,18 +130,18 @@ extern "C" void ReinsertSwRoot(SW *, sptr);
 
 extern "C" SW B_003DD490;
 
-extern "C" void InvalidateXfmMatWorld(XFM *xfm) {
-    xfm->generation = -1;
-    if ((xfm->psoParent == 0) && ((s32)(xfm->grfo >> 0x3C) & 1)) {
-        ReinsertSwRoot(&B_003DD490, xfm->proot);
+extern "C" void InvalidateXfmMatWorld(XFM *pxfm) {
+    pxfm->generation = -1;
+    if ((pxfm->psoParent == 0) && ((s32)(pxfm->grfo >> 0x3C) & 1)) {
+        ReinsertSwRoot(&B_003DD490, pxfm->proot);
     }
 }
 
 extern "C" {
-void UpdateXfmMatWorld_231440();
+void UpdateXfmMatWorld_231440(XFM *);
 
 MATRIX4 *GetXfmMatWorld(XFM *pxfm) {
-    UpdateXfmMatWorld_231440();
+    UpdateXfmMatWorld_231440(pxfm);
     return &pxfm->matWorld;
 }
 }
@@ -162,46 +151,44 @@ extern "C" QW VelocityXfAtPos(XF *, int, QW);
 extern QW g_2a2dd0;
 
 // matLocal.row[3] is the local position; the velocity of the XF at that point, or zero without an XF
-extern "C" QW GetXfmVelocity(XFM *self)
+extern "C" QW GetXfmVelocity(XFM *pxfm)
 {
-    XF *pxf = self->pxf;
+    XF *pxf = pxfm->pxf;
     if (!pxf)
         return g_2a2dd0;
-    const MATRIX4 *world = &pxf->matWorld;
-    return VelocityXfAtPos(pxf, 0, TransformPoint(self->matLocal.row[3], world->row[0], world->row[1], world->row[2], world->row[3]));
+    const MATRIX4 *pmatWorld = &pxf->matWorld;
+    return VelocityXfAtPos(pxf, 0, TransformPoint(pxfm->matLocal.row[3], pmatWorld->row[0], pmatWorld->row[1], pmatWorld->row[2], pmatWorld->row[3]));
 }
 
-struct Mat_2314D0 { QW row[4]; };
-
-extern "C" Mat_2314D0 func_0022D148(XF *, XF *);
+extern "C" MATRIX4 func_0022D148(XF *, XF *);
 
 extern "C" QW g_2a2dd0;
 
-extern "C" QW GetXfmAngularVelocity(XFM *self) {
-    XF *source = self->pxf;
-    if (source == 0)
+extern "C" QW GetXfmAngularVelocity(XFM *pxfm) {
+    XF *pxf = pxfm->pxf;
+    if (pxf == 0)
         return g_2a2dd0;
-    Mat_2314D0 matrix;
-    Mat_2314D0 raw = func_0022D148(source, 0);
+    MATRIX4 matrix;
+    MATRIX4 raw = func_0022D148(pxf, 0);
     matrix = raw;
-    float *cells = (float *)&matrix;
-    QW result = VectorFromFloats3(cells[6], cells[8], cells[1]);
+    float *pelement = (float *)&matrix;
+    QW result = VectorFromFloats3(pelement[6], pelement[8], pelement[1]);
     raw.row[0] = result;
     return result;
 }
 
 extern "C" {
-extern void *D_002C44F0[64]; /* src/data/new_160260.cpp: an XF template (identity matrices) */
+extern void *D_002C44F0[64]; /* an XF template: identity matrices */
 
-XF *func_00231550(XFM *xfm, MATRIX4 *matrix) {
-    if (matrix != 0) {
-        *matrix = xfm->matLocal;
+XF *func_00231550(XFM *pxfm, MATRIX4 *pmat) {
+    if (pmat != 0) {
+        *pmat = pxfm->matLocal;
     }
-    XF *result = xfm->pxf;
-    if (result == 0) {
-        result = (XF *)D_002C44F0;
+    XF *pxf = pxfm->pxf;
+    if (pxf == 0) {
+        pxf = (XF *)D_002C44F0;
     }
-    return result;
+    return pxf;
 }
 }
 
@@ -251,12 +238,12 @@ extern "C" void InvalidateXfmMatWorld_231768(void *);
 
 extern "C" s32 SetLoGrfzon(void *, s32);
 
-extern "C" void LoadXfmBaseFromBrx(XFM *self, void *stream) {
-    s32 value = ReadBufferedS16_231768(stream);
-    self->pxf = self->Slot49(value);
-    ReadBufferedMatrix4(stream, &self->matLocal);
-    InvalidateXfmMatWorld_231768(self);
-    SetLoGrfzon(self, ReadBufferedU32_231768(stream));
+extern "C" void LoadXfmBaseFromBrx(XFM *pxfm, void *pbis) {
+    s32 ixf = ReadBufferedS16_231768(pbis);
+    pxfm->pxf = pxfm->Slot49(ixf);
+    ReadBufferedMatrix4(pbis, &pxfm->matLocal);
+    InvalidateXfmMatWorld_231768(pxfm);
+    SetLoGrfzon(pxfm, ReadBufferedU32_231768(pbis));
 }
 
 
@@ -266,14 +253,14 @@ extern "C" void func_0022D698(void *);
 
 void LoadSwObjectsFromBrx(void *, void *, PLOARRAY *);
 
-void LoadPloarrayFromBrx(XFM *xfm, void *bis, PLOARRAY *sink)
+void LoadPloarrayFromBrx(XFM *pxfm, void *pbis, PLOARRAY *pploarray)
 {
-    func_0022D670(xfm->pxf);
-    LoadSwObjectsFromBrx(xfm->psoParent, bis, sink);
-    func_0022D698(xfm->pxf);
-    for (int index = 0; index < sink->cplo; index++) {
-        LO *object = sink->aplo[index];
-        object->Slot37(&xfm->matLocal);
+    func_0022D670(pxfm->pxf);
+    LoadSwObjectsFromBrx(pxfm->psoParent, pbis, pploarray);
+    func_0022D698(pxfm->pxf);
+    for (int iplo = 0; iplo < pploarray->cplo; iplo++) {
+        LO *plo = pploarray->aplo[iplo];
+        plo->Slot37(&pxfm->matLocal);
     }
 }
 

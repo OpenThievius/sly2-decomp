@@ -12,17 +12,11 @@ extern "C" void InsertXfAct(ALO *palo, XF *pxf, ACT *pact)
     *ppactLink = pact;
     if (pxf->pactFirst != pactTopOld) {
         InvalidateXfSegment(palo, pxf);
-        if (pactTopOld) {
-            ACTVT *vtOld = (ACTVT *)pactTopOld->vtable;
-            vtOld->slot2.fn((char *)pactTopOld + vtOld->slot2.delta);
-        }
-        ACT *pactNew = pxf->pactFirst;
-        ACTVT *vtNew = (ACTVT *)pactNew->vtable;
-        vtNew->slot1.fn((char *)pactNew + vtNew->slot1.delta);
+        if (pactTopOld)
+            CallActSlot2(pactTopOld);
+        CallActSlot1(pxf->pactFirst);
     } else {
-        if (pactTopOld) {
-            ACTVT *vtOld = (ACTVT *)pactTopOld->vtable;
-            vtOld->slot3.fn((char *)pactTopOld + vtOld->slot3.delta);
-        }
+        if (pactTopOld)
+            CallActSlot3(pactTopOld);
     }
 }

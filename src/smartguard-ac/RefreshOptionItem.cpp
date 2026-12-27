@@ -1,88 +1,94 @@
 #include "sly2.h"
 #include "gamesave.h"
 #include "cref.h"
+#include "pausemenu.h"
 extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
+/* the world's save paths psavepathMixerMode, psavepathNoVibration, psavepathReverseLookAround and psavepathReverseAim (sw.h) */
 extern "C" void *B_003E0FC0, *B_003E0FD8, *B_003E0FDC, *B_003E0FE0;
-extern "C" int B_003DD050;
+extern "C" int B_003DD050; /* SNDSYSTEM::field_0x10, the headset setting */
 extern "C" int g_2c2d8c;
 
 static inline int ReadSave(void *path)
 {
-    int value = RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_n;
-    return value;
+    return RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_n;
 }
 
-extern "C" void RefreshOptionItem(int *pitem)
+/* rumble's setting (g_2c2d8c) */
+#define RUMBLE_FromSave 1
+#define RUMBLE_On 2
+#define RUMBLE_Off 3
+
+/* Gives an option's item the kind that shows the current setting. */
+extern "C" void RefreshOptionItem(PAUSEITEM *pitem)
 {
-    int item;
-    switch (*pitem) {
-    case 0x3F:
-    case 0x68:
+    switch (pitem->kind) {
+    case PAUSEKIND_ScreenPosition:
+    case PAUSEKIND_EffectsVolume:
         break;
-    case 0x4C:
-    case 0x4D:
-    case 0x4E: {
-        int value = ReadSave(B_003E0FC0);
-        switch (value) {
+    case PAUSEKIND_MixerMode1:
+    case PAUSEKIND_MixerMode2:
+    case PAUSEKIND_MixerMode0: {
+        int kind;
+        switch (ReadSave(B_003E0FC0)) {
         case 0:
-            item = 0x4E;
+            kind = PAUSEKIND_MixerMode0;
             break;
         case 1:
-            item = 0x4C;
+            kind = PAUSEKIND_MixerMode1;
             break;
         case 2:
-            item = 0x4D;
+            kind = PAUSEKIND_MixerMode2;
             break;
         default:
-            item = 0x4E;
+            kind = PAUSEKIND_MixerMode0;
             break;
         }
-        *pitem = item;
+        pitem->kind = kind;
         break;
     }
-    case 0x4F:
-    case 0x50:
-        *pitem = (B_003DD050 != 0) ? 0x4F : 0x50;
+    case PAUSEKIND_HeadsetOn:
+    case PAUSEKIND_HeadsetOff:
+        pitem->kind = (B_003DD050 != 0) ? PAUSEKIND_HeadsetOn : PAUSEKIND_HeadsetOff;
         break;
-    case 0x48:
-    case 0x49: {
-        int value;
+    case PAUSEKIND_VibrationOn:
+    case PAUSEKIND_VibrationOff: {
+        int fOff;
         switch (g_2c2d8c) {
-        case 1:
-            value = ReadSave(B_003E0FD8);
+        case RUMBLE_FromSave:
+            fOff = ReadSave(B_003E0FD8);
             break;
-        case 2:
-            value = 0;
+        case RUMBLE_On:
+            fOff = 0;
             break;
-        case 3:
-            value = 1;
+        case RUMBLE_Off:
+            fOff = 1;
             break;
         default:
-            value = 0;
+            fOff = 0;
             break;
         }
-        if (value != 0)
-            *pitem = 0x49;
+        if (fOff != 0)
+            pitem->kind = PAUSEKIND_VibrationOff;
         else
-            *pitem = 0x48;
+            pitem->kind = PAUSEKIND_VibrationOn;
         break;
     }
-    case 0x51:
-    case 0x52: {
-        int value = ReadSave(B_003E0FDC);
-        if (value != 0)
-            *pitem = 0x52;
+    case PAUSEKIND_LookAroundNormal:
+    case PAUSEKIND_LookAroundReversed: {
+        int fReversed = ReadSave(B_003E0FDC);
+        if (fReversed != 0)
+            pitem->kind = PAUSEKIND_LookAroundReversed;
         else
-            *pitem = 0x51;
+            pitem->kind = PAUSEKIND_LookAroundNormal;
         break;
     }
-    case 0x53:
-    case 0x54: {
-        int value = ReadSave(B_003E0FE0);
-        if (value != 0)
-            *pitem = 0x54;
+    case PAUSEKIND_AimNormal:
+    case PAUSEKIND_AimReversed: {
+        int fReversed = ReadSave(B_003E0FE0);
+        if (fReversed != 0)
+            pitem->kind = PAUSEKIND_AimReversed;
         else
-            *pitem = 0x53;
+            pitem->kind = PAUSEKIND_AimNormal;
         break;
     }
     }

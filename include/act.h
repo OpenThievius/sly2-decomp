@@ -70,6 +70,14 @@ static inline void CallActSlot2(struct ACT *pact)
 {
     CallActvtEntry(pact, &((struct ACTVT *)pact->vtable)->slot2);
 }
+static inline void CallActSlot3(struct ACT *pact)
+{
+    CallActvtEntry(pact, &((struct ACTVT *)pact->vtable)->slot3);
+}
+static inline void CallActSlot4(struct ACT *pact)
+{
+    CallActvtEntry(pact, &((struct ACTVT *)pact->vtable)->slot4);
+}
 /* slot 5: the act's goal position and velocity, written through ppos and pvel (either may be null) */
 static inline void GetActPositionGoalVirtual(struct ACT *pact, float dt, QW *ppos, QW *pvel)
 {

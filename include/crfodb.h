@@ -16,7 +16,8 @@ struct CRFODB : LO {
     /* 0x18C */ f32 field_0x18C; /* reader: InitCrfodb (sets 15.0f) */
     /* 0x190 */ s32 fAlert;     /* Crfodb_OnGrab */
     /* 0x194 */ struct LOOT *ploot; /* Crfodb_SpawnLoot, Crfodb_OnGrab: the loot it carries */
-    u8 unknown_0x198[0x8];
+    /* 0x198 */ struct HITFX *phitfx; /* SetLootState hands its address to ReplaceSwHitFx */
+    u8 unknown_0x19C[0x4];
 };
 
 #ifdef __cplusplus

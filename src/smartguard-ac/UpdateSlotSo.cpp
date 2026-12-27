@@ -15,14 +15,11 @@ extern "C" void UpdateSlotSo(SLOTSO *pso, float dt)
     UpdateSo(pso, dt);
     int stateNext = pso->state;
     switch (pso->state) {
-    case 0: {
+    case 0:
         stateNext = SenseSlotSoTargetState(pso);
-        if (stateNext != 3 && pso->tNext <= g_2dded0.t) {
-            if (pso->pcrvWander)
-                stateNext = 1;
-        }
+        if (stateNext != 3 && pso->tNext <= g_2dded0.t && pso->pcrvWander)
+            stateNext = 1;
         break;
-    }
     case 1:
         stateNext = SenseSlotSoTargetState(pso);
         if (stateNext != 3 && pso->tNext <= g_2dded0.t)

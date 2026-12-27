@@ -15,10 +15,10 @@ void PostBlotLoad(BLOT *blot) {
     int height = blot->height;
     blot->pblotSelf = blot;
     blot->field_0xA8 = -1;
-    int quotient = (height << 9) / 0x280;
-    float scaled = (float)blot->width * GS_LINES_PER_UNIT;
-    blot->field_0xA0 = 2048.0f - scaled * 0.5f;
-    blot->field_0x9C = 2048.0f - (float)quotient * 0.5f;
+    int heightScaled = (height << 9) / 0x280;
+    float widthScaled = (float)blot->width * GS_LINES_PER_UNIT;
+    blot->field_0xA0 = 2048.0f - widthScaled * 0.5f;
+    blot->field_0x9C = 2048.0f - (float)heightScaled * 0.5f;
     if (blot->field_0x6D != 0) {
         blot->Select(-1);
     }

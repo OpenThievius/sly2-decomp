@@ -33,133 +33,133 @@ static inline XF *ReadXf(ALO *palo, Bis *pbis)
 }
 extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
 {
-    int index = 0;
+    int ixf = 0;
     ALLOCREQ req;
-    int count = ReadBufferedS16(pbis);
-    req.cb = count << 8;
+    int cxf = ReadBufferedS16(pbis);
+    req.cb = cxf * sizeof(XF);
     req.cbAlign = 0x10;
-    palo->cxf = count;
+    palo->cxf = cxf;
     palo->axf = (XF *)AllocateZeroedFrontMemory(&req);
     {
-        ACT2 *actB;
-        ACT4 *actC;
-        ACT1 *actA;
-        ACT9 *actD;
-        int hasA;
-        int hasB;
-        int hasC;
-        for (; index < palo->cxf; index++) {
-            XF *rec = &palo->axf[index];
-            rec->pxfParent = ReadXf(palo, pbis);
-            rec->dof = ReadBufferedS16(pbis);
-            rec->id = ReadBufferedS32(pbis);
+        ACT2 *pactLookat;
+        ACT4 *pactBank;
+        ACT1 *pactPos;
+        ACT9 *pactVec;
+        int fActPos;
+        int fActLookat;
+        int fActBank;
+        for (; ixf < palo->cxf; ixf++) {
+            XF *pxf = &palo->axf[ixf];
+            pxf->pxfParent = ReadXf(palo, pbis);
+            pxf->dof = ReadBufferedS16(pbis);
+            pxf->id = ReadBufferedS32(pbis);
             unsigned flags = ReadBufferedU8(pbis);
             if (flags & 1) {
-                float scaleA = ReadBufferedFloat(pbis);
-                rec->limitHi = 1000;
-                rec->limitLo = (int)(scaleA * 1000.0f);
+                float gLimit = ReadBufferedFloat(pbis);
+                pxf->limitHi = 1000;
+                pxf->limitLo = (int)(gLimit * 1000.0f);
             } else if (flags & 2) {
-                rec->limitLo = (int)(ReadBufferedFloat(pbis) * 1000.0f);
-                rec->limitHi = (int)(ReadBufferedFloat(pbis) * 1000.0f);
+                pxf->limitLo = (int)(ReadBufferedFloat(pbis) * 1000.0f);
+                pxf->limitHi = (int)(ReadBufferedFloat(pbis) * 1000.0f);
             } else {
-                rec->limitLo = 1000;
-                rec->limitHi = 1000;
+                pxf->limitLo = 1000;
+                pxf->limitHi = 1000;
             }
-            hasA = flags & 4;
-            if (hasA) {
-                ACT1 *fresh = (ACT1 *)PvAllocAct(0x30);
-                fresh->act.vtable = D_002CA820;
-                fresh->act.kind = 1;
-                fresh->field_0x1C = 2;
-                actA = fresh;
-                actA->act.xfk = ReadBufferedS8(pbis);
+            fActPos = flags & 4;
+            if (fActPos) {
+                ACT1 *pactNew = (ACT1 *)PvAllocAct(sizeof(ACT1));
+                pactNew->act.vtable = D_002CA820;
+                pactNew->act.kind = 1;
+                pactNew->field_0x1C = 2;
+                pactPos = pactNew;
+                pactPos->act.xfk = ReadBufferedS8(pbis);
             }
-            hasB = flags & 8;
-            if (hasB) {
-                ACT2 *fresh = (ACT2 *)PvAllocAct(0x80);
-                fresh->act.kind = 2;
-                fresh->act.vtable = D_002CA7E0;
-                actB = fresh;
-                actB->act.xfk = ReadBufferedS8(pbis);
-                actB->sLookat = ReadBufferedFloat(pbis);
-                ReadBufferedQuadratic(pbis, &actB->clqPan);
-                ReadBufferedRange(pbis, &actB->lmPan);
-                ReadBufferedQuadratic(pbis, &actB->clqTilt);
-                ReadBufferedRange(pbis, &actB->lmTilt);
-                actB->priorityLookat = ReadBufferedS8(pbis);
-                actB->priorityRest = ReadBufferedS8(pbis);
-                actB->oidTarget = ReadBufferedS32(pbis);
+            fActLookat = flags & 8;
+            if (fActLookat) {
+                ACT2 *pactNew = (ACT2 *)PvAllocAct(sizeof(ACT2));
+                pactNew->act.kind = 2;
+                pactNew->act.vtable = D_002CA7E0;
+                pactLookat = pactNew;
+                pactLookat->act.xfk = ReadBufferedS8(pbis);
+                pactLookat->sLookat = ReadBufferedFloat(pbis);
+                ReadBufferedQuadratic(pbis, &pactLookat->clqPan);
+                ReadBufferedRange(pbis, &pactLookat->lmPan);
+                ReadBufferedQuadratic(pbis, &pactLookat->clqTilt);
+                ReadBufferedRange(pbis, &pactLookat->lmTilt);
+                pactLookat->priorityLookat = ReadBufferedS8(pbis);
+                pactLookat->priorityRest = ReadBufferedS8(pbis);
+                pactLookat->oidTarget = ReadBufferedS32(pbis);
             }
-            hasC = flags & 0x10;
-            if (hasC) {
-                ACT4 *fresh = (ACT4 *)PvAllocAct(0x28);
-                fresh->act.kind = 4;
-                fresh->act.vtable = D_002CA7A0;
-                actC = fresh;
-                actC->act.xfk = ReadBufferedS8(pbis);
-                actC->uBank = ReadBufferedFloat(pbis);
-                actC->dtPredict = ReadBufferedFloat(pbis);
+            fActBank = flags & 0x10;
+            if (fActBank) {
+                ACT4 *pactNew = (ACT4 *)PvAllocAct(sizeof(ACT4));
+                pactNew->act.kind = 4;
+                pactNew->act.vtable = D_002CA7A0;
+                pactBank = pactNew;
+                pactBank->act.xfk = ReadBufferedS8(pbis);
+                pactBank->uBank = ReadBufferedFloat(pbis);
+                pactBank->dtPredict = ReadBufferedFloat(pbis);
             }
-            int hasD = flags & 0x20;
-            if (hasD) {
-                ACT9 *fresh = (ACT9 *)PvAllocAct(0x30);
-                fresh->act.vtable = D_002CA6A0;
-                fresh->act.kind = 9;
-                fresh->act.xfk = 0x14;
-                actD = fresh;
-                ReadBufferedVector3(pbis, &actD->vec20);
+            int fActVec = flags & 0x20;
+            if (fActVec) {
+                ACT9 *pactNew = (ACT9 *)PvAllocAct(sizeof(ACT9));
+                pactNew->act.vtable = D_002CA6A0;
+                pactNew->act.kind = 9;
+                pactNew->act.xfk = 0x14;
+                pactVec = pactNew;
+                ReadBufferedVector3(pbis, &pactVec->vec20);
             }
-            switch (rec->dof) {
+            switch (pxf->dof) {
             case 0:
             case 13:
             case 15:
-                ReadBufferedMatrix4(pbis, &rec->mat);
+                ReadBufferedMatrix4(pbis, &pxf->mat);
                 break;
             case 8:
             case 14:
-                memset(&rec->mat, 0, 0x40);
-                rec->mat.mat[3][3] = 1.0f;
-                rec->mat.mat[2][2] = 1.0f;
-                rec->mat.mat[1][1] = 1.0f;
-                rec->mat.mat[0][0] = 1.0f;
-                rec->pxfSource = ReadXf(palo, pbis);
-                rec->mat.mat[3][0] = -rec->pxfSource->mat.mat[3][0];
-                rec->mat.mat[3][1] = -rec->pxfSource->mat.mat[3][1];
-                rec->mat.mat[3][2] = -rec->pxfSource->mat.mat[3][2];
+                memset(&pxf->mat, 0, sizeof(MATRIX4));
+                pxf->mat.mat[3][3] = 1.0f;
+                pxf->mat.mat[2][2] = 1.0f;
+                pxf->mat.mat[1][1] = 1.0f;
+                pxf->mat.mat[0][0] = 1.0f;
+                pxf->pxfSource = ReadXf(palo, pbis);
+                pxf->mat.mat[3][0] = -pxf->pxfSource->mat.mat[3][0];
+                pxf->mat.mat[3][1] = -pxf->pxfSource->mat.mat[3][1];
+                pxf->mat.mat[3][2] = -pxf->pxfSource->mat.mat[3][2];
                 break;
             default:
-                ReadBufferedMatrix4(pbis, &rec->mat);
-                QW dof = GetXfDofValue(rec, rec);
-                rec->field_0xE0 = dof;
-                rec->posGoal = dof;
+                ReadBufferedMatrix4(pbis, &pxf->mat);
+                QW value = GetXfDofValue(pxf, pxf);
+                pxf->field_0xE0 = value;
+                pxf->posGoal = value;
                 break;
             }
-            func_0022C818(palo, rec);
-            if (hasA) {
-                actA->act.palo = palo;
-                actA->act.pxf = rec;
-                actA->act.priority = -1;
-                actA->posTarget = GetXfDofValue(rec, rec);
-                InsertXfAct(palo, rec, &actA->act);
+            func_0022C818(palo, pxf);
+            if (fActPos) {
+                pactPos->act.palo = palo;
+                pactPos->act.pxf = pxf;
+                pactPos->act.priority = -1;
+                pactPos->posTarget = GetXfDofValue(pxf, pxf);
+                InsertXfAct(palo, pxf, &pactPos->act);
             }
-            if (hasB) {
-                actB->act.palo = palo;
-                actB->act.pxf = rec;
-                actB->act.priority = actB->priorityRest;
-                actB->posTarget = GetXfDofValue(rec, rec);
-                InsertXfAct(palo, rec, &actB->act);
+            if (fActLookat) {
+                pactLookat->act.palo = palo;
+                pactLookat->act.pxf = pxf;
+                pactLookat->act.priority = pactLookat->priorityRest;
+                pactLookat->posTarget = GetXfDofValue(pxf, pxf);
+                InsertXfAct(palo, pxf, &pactLookat->act);
             }
-            if (hasC) {
-                actC->act.palo = palo;
-                actC->act.pxf = rec;
-                actC->act.priority = -1;
-                InsertXfAct(palo, rec, &actC->act);
+            if (fActBank) {
+                pactBank->act.palo = palo;
+                pactBank->act.pxf = pxf;
+                pactBank->act.priority = -1;
+                InsertXfAct(palo, pxf, &pactBank->act);
             }
-            if (hasD) {
-                actD->act.palo = palo;
-                actD->act.pxf = rec;
-                actD->act.priority = -1;
-                InsertXfAct(palo, rec, &actD->act);
+            if (fActVec) {
+                pactVec->act.palo = palo;
+                pactVec->act.pxf = pxf;
+                pactVec->act.priority = -1;
+                InsertXfAct(palo, pxf, &pactVec->act);
             }
         }
     }

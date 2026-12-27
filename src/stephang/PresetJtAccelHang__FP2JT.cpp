@@ -9,31 +9,31 @@ extern "C" SMP D_002BF548;
 extern "C" void AddSoAcceleration(JT *, QW);
 extern "C" QW PosLoWorld(void *);
 extern "C" void BuildRotateVectorsMatrix(MATRIX3Q *, QW, QW);
-extern "C" int LoadRotateMatrixRad(MATRIX3Q *, float, QW);
+extern "C" void LoadRotateMatrixRad(MATRIX3Q *, float, QW);
 extern "C" void AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(JT *, MATRIX3Q *, SMP *);
-extern "C" void PresetJtAccelHang__FP2JT(SLY *pjt)
+extern "C" void PresetJtAccelHang__FP2JT(SLY *psly)
 {
     QW avecHang[2];
-    MATRIX3Q aim;
-    MATRIX3Q heading;
-    MATRIX3Q goal;
+    MATRIX3Q basis;
+    MATRIX3Q rotation;
+    MATRIX3Q pose;
     MATRIX3Q mat;
     MATRIX3Q product;
-    AddSoAcceleration(pjt, pjt->field_0x1910);
-    QW posHang = PosLoWorld(pjt->ploJtcs);
+    AddSoAcceleration(psly, psly->field_0x1910);
+    QW posHang = PosLoWorld(psly->ploJtcs);
     avecHang[0] = posHang;
-    QW dir = VectorSub(posHang, PosLoWorld(pjt));
+    QW dir = VectorSub(posHang, PosLoWorld(psly));
     avecHang[1] = dir;
     BuildRotateVectorsMatrix(&mat, g_2a2dc0, dir);
-    aim = mat;
-    LoadRotateMatrixRad(&mat, pjt->radHeading, g_2a2dc0);
-    heading = mat;
-    product.row[0] = TransformVectorRowsFirst(heading.row[0], aim.row[0], aim.row[1], aim.row[2]);
+    basis = mat;
+    LoadRotateMatrixRad(&mat, psly->radHeading, g_2a2dc0);
+    rotation = mat;
+    product.row[0] = TransformVectorRowsFirst(rotation.row[0], basis.row[0], basis.row[1], basis.row[2]);
     mat.row[0] = product.row[0];
-    product.row[1] = TransformVectorRowsFirst(heading.row[1], aim.row[0], aim.row[1], aim.row[2]);
+    product.row[1] = TransformVectorRowsFirst(rotation.row[1], basis.row[0], basis.row[1], basis.row[2]);
     mat.row[1] = product.row[1];
-    product.row[2] = TransformVectorRowsFirst(heading.row[2], aim.row[0], aim.row[1], aim.row[2]);
+    product.row[2] = TransformVectorRowsFirst(rotation.row[2], basis.row[0], basis.row[1], basis.row[2]);
     mat.row[2] = product.row[2];
-    goal = mat;
-    AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(pjt, &goal, &D_002BF548);
+    pose = mat;
+    AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(psly, &pose, &D_002BF548);
 }

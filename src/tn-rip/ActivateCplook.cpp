@@ -1,14 +1,15 @@
 #include "sly2.h"
 #include "cplcy.h"
 #include "clock.h"
-#include "bytes8.h"
+#include "jt.h"
+#include "lm.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
 extern "C" {
-extern const BYTES8 D_002BD950, D_002BD958, D_002BD968, D_002BD970;
-extern char D_002BD960[];
+extern const LM D_002BD950, D_002BD958, D_002BD968, D_002BD970;
+extern LM D_002BD960;
 #ifdef __mips__
 extern float B_FLT_003E1BE0;
 #else
@@ -22,39 +23,39 @@ void PauseAmb(void *);
 void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(void *, float *, float *);
 int FIsBasicDerivedFrom(void *, int);
 void *PmatLoWorld(void *);
-float GLimitLm__FP2LMf(void *, float);
+float GLimitLm__FP2LMf(LM *, float);
 void SetCmNearClip(void *, float);
 }
 extern "C" void ActivateCplook(CPLOOK *pcplook)
 {
     ActivateCplcy(pcplook);
-    void *emitterZoom = NewEmitter(0x26);
-    SetEmitterUnpositioned(emitterZoom, 0);
-    VirtualRefPtr_Assign(&pcplook->ambience, emitterZoom);
-    void *emitterBinoc = NewEmitter(0x25);
-    SetEmitterUnpositioned(emitterBinoc, 0);
-    VirtualRefPtr_Assign(&pcplook->field_0x38, emitterBinoc);
+    void *pambZoom = NewEmitter(0x26);
+    SetEmitterUnpositioned(pambZoom, 0);
+    VirtualRefPtr_Assign(&pcplook->ambience, pambZoom);
+    void *pambBinoc = NewEmitter(0x25);
+    SetEmitterUnpositioned(pambBinoc, 0);
+    VirtualRefPtr_Assign(&pcplook->field_0x38, pambBinoc);
     PauseAmb(pcplook->ambience);
     CM *pcmView = &B_002DDF40;
     DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(&pcmView->mat, &pcplook->radPan, &pcplook->radTilt);
-    if (FIsBasicDerivedFrom((void *)pcplook->active, 0x34)) {
-        *(BYTES8 *)&pcplook->radPanMin = D_002BD950;
-        *(BYTES8 *)&pcplook->radTiltMin = D_002BD958;
+    if (FIsBasicDerivedFrom((void *)pcplook->active, CID_JT)) {
+        *(LM *)&pcplook->radPanMin = D_002BD950;
+        *(LM *)&pcplook->radTiltMin = D_002BD958;
     } else {
-        *(BYTES8 *)&pcplook->radPanMin = D_002BD968;
-        *(BYTES8 *)&pcplook->radTiltMin = D_002BD970;
+        *(LM *)&pcplook->radPanMin = D_002BD968;
+        *(LM *)&pcplook->radTiltMin = D_002BD970;
         pcplook->radPanSaved = pcplook->radPan;
         pcplook->radTiltSaved = pcplook->radTilt;
-        void *viewer = PmatLoWorld((void *)pcplook->active);
-        DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(viewer, &pcplook->radPan, &pcplook->radTilt);
-        float radTilt = GLimitLm__FP2LMf(D_002BD960, pcplook->radTilt);
+        void *pmatFocus = PmatLoWorld((void *)pcplook->active);
+        DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(pmatFocus, &pcplook->radPan, &pcplook->radTilt);
+        float radTilt = GLimitLm__FP2LMf(&D_002BD960, pcplook->radTilt);
         pcplook->radTilt = radTilt;
         pcplook->radPanMin += pcplook->radPan;
         pcplook->radPanMax += pcplook->radPan;
         pcplook->radTiltMin += radTilt;
         pcplook->radTiltMax += radTilt;
-        pcplook->radTiltMin = GLimitLm__FP2LMf(D_002BD960, radTilt);
-        pcplook->radTiltMax = GLimitLm__FP2LMf(D_002BD960, pcplook->radTilt);
+        pcplook->radTiltMin = GLimitLm__FP2LMf(&D_002BD960, radTilt);
+        pcplook->radTiltMax = GLimitLm__FP2LMf(&D_002BD960, pcplook->radTilt);
     }
     CM *pcm = &B_002DDF40;
     pcplook->dradPan = 0;

@@ -1,14 +1,15 @@
 #include "types.h"
-struct Option_13F810 { int pad0; unsigned int flags; u8 unknown_0x8[0x20]; };
+#include "eopid.h"
 extern "C" {
-extern "C" void LoadOptionFromBrx(void *, Option_13F810 *, unsigned int, void *);
+void LoadOptionFromBrx(void *, EOPID *, unsigned int, void *);
 int ReadBufferedS16(void *);
-extern Option_13F810 D_002AC880[];
-void LoadOptionsFromBrx__FPvP14BufferedStream(void *self, void *stream) {
-    int index;
-    while ((index = ReadBufferedS16(stream)) >= 0) {
-        Option_13F810 *option = &D_002AC880[index];
-        LoadOptionFromBrx(self, option, option->flags & 0x2580, stream);
+extern EOPID D_002AC880[];
+/* reads option numbers until a negative one and loads each of those options of pvObject */
+void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis) {
+    int ieopid;
+    while ((ieopid = ReadBufferedS16(pbis)) >= 0) {
+        EOPID *peopid = &D_002AC880[ieopid];
+        LoadOptionFromBrx(pvObject, peopid, peopid->grfeopid & 0x2580, pbis);
     }
 }
 }

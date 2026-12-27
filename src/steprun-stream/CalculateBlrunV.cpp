@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "vu0inline.h"
+#include "runblend.h"
 extern QW g_2a2dd0;
-extern "C" QW CalculateBlrunV(void *pvBlrun)
+/* the blend's velocity: each run's velocity by its weight, its first step's length over that of the blended step */
+extern "C" QW CalculateBlrunV(RUNBLEND *prunblend)
 {
-    char *pbase = (char *)pvBlrun;
-    float dt = *(float *)(*(char **)(*(char **)(*(char **)(pbase + 4) + 0xD0) + 8) + 4);
-    QW sum = g_2a2dd0;
-    char *pentry = pbase + 0x10;
-    for (u32 i = 0; i < 2; i++) {
-        float scale = *(float *)pentry * (*(float *)(pentry + 0x24) / dt);
+    float gLengthBlend = prunblend->pasegbl->pamrsgc->amrsg->gLength;
+    QW velocity = g_2a2dd0;
+    for (u32 irun = 0; irun < 2; irun++) {
+        BLRUN *pblrun = &prunblend->abl[irun];
+        float scale = pblrun->w * (((MRSG *)pblrun->amrsg)->gLength / gLengthBlend);
         VectorHolder s = VectorHolderFromFloat(scale);
-        sum = ScaleAddX(sum, *(QW *)(pentry + 0x10), s.m_q);
-        pentry += 0x40;
+        velocity = ScaleAddX(velocity, pblrun->velocity, s.m_q);
     }
-    return sum;
+    return velocity;
 }

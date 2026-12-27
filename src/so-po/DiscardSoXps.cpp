@@ -10,11 +10,11 @@ void DiscardSoXps(SO *pso)
     if (pso->poxa) {
         func_001F4BF8(pso);
         for (OX *link = pso->poxa->first; link; link = link->next) {
-                pso->poxa->owner->Slot54(link->pso);
-                link->pso->Slot54(pso->poxa->owner);
-                FreeSwMqList__FP2SWP2MQ(&B_003DD490, link->pxp);
-                link->pair->pxp = 0;
-                link->pxp = 0;
+            pso->poxa->owner->Slot54(link->pso);
+            link->pso->Slot54(pso->poxa->owner);
+            FreeSwMqList__FP2SWP2MQ(&B_003DD490, link->pxp);
+            link->pair->pxp = 0;
+            link->pxp = 0;
         }
         pso->Slot54(0);
         FreeSwMqList__FP2SWP2MQ(&B_003DD490, pso->poxa->own);

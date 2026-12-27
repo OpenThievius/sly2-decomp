@@ -56,8 +56,8 @@ extern "C" void GadgetMenu_SetDirection(GADGETMENU *menu, int direction)
 
     int gadgetBest = -1;
     float gBest = 3.402823466e+38f;
-    for (int i = 0; i < menu->cgme; i++) {
-        GADGETMENUENTRY *pgme = &menu->agme[i];
+    for (int ientry = 0; ientry < menu->cgme; ientry++) {
+        GADGETMENUENTRY *pgme = &menu->agme[ientry];
         if (pgme != pgmeCur && (pgme->flags & GADGETMENUFLAG_Acquired)) {
             QW pos = GadgetSlotPos(pgme).m_q;
             LSG lsg;

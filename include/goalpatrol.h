@@ -53,7 +53,7 @@ GOAL_CLASS(GOALPATROL, GOAL, GOALPATROL_FIELDS)
 
 #ifdef __cplusplus
 #include "stepguard.h"
-/* a guard with an object it looks at and moves around (func_0014B1D8 creates it, func_0014A4D0 moves it) */
+/* a guard with an object for it to look at (func_0014B1D8 creates the object, func_0014A4D0 moves it) */
 struct PATROLGUARD : STEPGUARD {
     /* 0x1010 */ LO *ploLookAt;
 };

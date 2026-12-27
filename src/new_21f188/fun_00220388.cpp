@@ -29,14 +29,14 @@ static inline void ScaleToLength(QW *presult, const float &sLength, QW vector, c
 
 extern "C" void CarryThrow_AdjustCameraGoal(CARRYTHROW *pcarry, CAMGOAL *pcam)
 {
-    float back = g_2c4108;
-    pcam->pos = ScaleAddX(pcam->pos, g_2ddfa0.row[1], VectorHolderFromFloat(back).m_q);
+    float dsBack = g_2c4108;
+    pcam->pos = ScaleAddX(pcam->pos, g_2ddfa0.row[1], VectorHolderFromFloat(dsBack).m_q);
     int state = pcarry->state;
-    if (state < 7) {
-        if (state < 4)
+    if (state < CARRYTHROWS_Throw) {
+        if (state < CARRYTHROWS_Aim)
             return;
         VECTORMEM offset;
-        offset = ScaleAddTwoX(pcarry->cameraAnchor.q, pcam->pos, ScaleFromFloat(-1.0f), g_2ddfa0.row[1], ScaleFromFloat(-back));
+        offset = ScaleAddTwoX(pcarry->cameraAnchor.q, pcam->pos, ScaleFromFloat(-1.0f), g_2ddfa0.row[1], ScaleFromFloat(-dsBack));
         offset.ag[2] = 0.0f;
         ScaleToLength(&pcam->reach, g_2c410c, offset, g_2a2dd0);
     }

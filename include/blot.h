@@ -81,13 +81,13 @@ struct TASKSLOT {
     TASK *ptask;
 };
 struct JOBBLOT : BLOT {
-    /* 0x110 */ s32 ctaskB;             /* JobBlot_AddOptionalJob, JobBlot_PostLoad, JobBlot_Update */
-    /* 0x114 */ TASKSLOT ataskB[16];
-    /* 0x194 */ s32 ctaskA;             /* JobBlot_AddRequiredJob, JobBlot_PostLoad, JobBlot_Update */
-    /* 0x198 */ TASKSLOT ataskA[16];
+    /* 0x110 */ s32 ctaskOptional;      /* JobBlot_AddOptionalJob, JobBlot_PostLoad, JobBlot_Update */
+    /* 0x114 */ TASKSLOT ataskOptional[16];
+    /* 0x194 */ s32 ctaskRequired;      /* JobBlot_AddRequiredJob, JobBlot_PostLoad, JobBlot_Update */
+    /* 0x198 */ TASKSLOT ataskRequired[16];
 };
 SLY2_SIZE_CHECK(JOBBLOT, 0x218); /* func_00112C90 allocates 0x220, the size rounded up to 16 */
-SLY2_OFFSET_CHECK(JOBBLOT, ctaskA, 0x194);
+SLY2_OFFSET_CHECK(JOBBLOT, ctaskRequired, 0x194);
 
 /* the restart prompt's blot */
 struct RESTARTBLOT : BLOT {

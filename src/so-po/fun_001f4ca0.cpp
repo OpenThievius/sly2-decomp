@@ -19,7 +19,7 @@ extern "C" void func_001F4CA0(SO *so, SO *src, XF **ref)
     }
     if (pxfNew->ptMin == &pxfOld->tMin)
         pxfNew->ptMin = &pxfNew->tMin;
-    // Bug: sets ptMin, not ptMax, so the copy's ptMax keeps pointing into the source.
+    // Bug: sets ptMin to the copy's tMax instead of setting ptMax, so ptMax keeps pointing into the source.
     if (pxfNew->ptMax == &pxfOld->tMax)
         pxfNew->ptMin = &pxfNew->tMax;
     *ref = pxfNew;

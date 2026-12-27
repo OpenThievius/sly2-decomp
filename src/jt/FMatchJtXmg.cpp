@@ -10,18 +10,7 @@
 #include "vu0inline.h"
 #include "stackframe.h"
 #include "act_api.h"
-
-/* a foot's contact, one per leg (SLY 0x1520 and 0x1620; RebuildJtXmg fills it, MatchJtXmgRail reads it) */
-struct XMG {
-    /* 0x00 */ ASEG *paseg;   /* the animation it was built for */
-    /* 0x04 */ s32 fRail;     /* 1 when the edge through posA meets the sphere at posB */
-    /* 0x08 */ f32 radius;
-    u8 unknown_0xC[0x4];
-    /* 0x10 */ QW posA;
-    /* 0x20 */ QW posB;
-    /* 0x30 */ QW posClip[2]; /* the two ends of the clipped edge */
-    /* 0x50 */ QW posBottom;  /* posB less the radius along z */
-};
+#include "xmg.h"
 
 struct OXA;
 struct GEOM;
@@ -41,7 +30,7 @@ int FMatchJtXmg(JT *pjt, XMG *pxmg, ACTADJ *padj)
         return 1;
     LSG lsg;
     char frame[0x10];
-    VECTOR posLocal; /* retail keeps it in the frame (sqc2) */
+    VECTOR posLocal;
     int cpso;
     SO **apso;
     CStackFrame_Construct(frame);

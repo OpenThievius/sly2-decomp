@@ -11,12 +11,12 @@ const char *PchzStringFromId(SW *, s32);
 char *strcpy(char *, const char *);
 }
 
-void func_002111F0(char *dest, int index) {
-    JT *focus = (JT *)PpoSwFocusBase(&B_003DD490);
-    if (focus == 0 || FIsBasicDerivedFrom(focus, 0x34) == 0)
+void func_002111F0(char *pchzDest, int igadget) {
+    JT *pjt = (JT *)PpoSwFocusBase(&B_003DD490);
+    if (pjt == 0 || FIsBasicDerivedFrom(pjt, 0x34) == 0)
         return;
-    GADGETLIST *gadget = focus->pgadgetlist;
-    if (gadget == 0 || index >= gadget->count)
+    GADGETLIST *pgadgets = pjt->pgadgetlist;
+    if (pgadgets == 0 || igadget >= pgadgets->count)
         return;
-    strcpy(dest, PchzStringFromId(&B_003DD490, gadget->apentry[index]->stringId));
+    strcpy(pchzDest, PchzStringFromId(&B_003DD490, pgadgets->apentry[igadget]->stringId));
 }

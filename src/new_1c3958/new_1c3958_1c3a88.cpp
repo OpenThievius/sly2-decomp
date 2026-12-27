@@ -47,7 +47,7 @@ extern "C" {
 f32 SMaxCrv(CRV *);
 f32 SMinCrv(CRV *);
 
-/* an open curve's range of distances along it; returns 0 for a closed one */
+/* a closed curve's range of distances along it; returns 0 for an open one */
 s32 func_001C3BB0(CRV *curve, LM *range) {
     s32 result;
     if (curve->closed == 0) {

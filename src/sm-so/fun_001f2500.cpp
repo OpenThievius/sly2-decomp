@@ -19,8 +19,9 @@ QW PosLoWorld(void *);
 void *PvAllocSlotheapImpl(void *);
 }
 
-/* Gives an object with the flag bits 32 or 33 the render options its ancestors share (made at the highest one that needs them), then
-   grows their light and shadow radii to reach this object. */
+/* Gives an object with the flag bits 32 or 33 shared render options: those an ancestor already has, or new ones made at the first
+   object up the chain, itself included, that has no parent or has 1 in bits 20 to 23 of grfso. Then grows the light radius (bit 32) and
+   the shadow radius (bit 33) to reach this object. */
 extern "C" void func_001F2500(SO *pso)
 {
     if (pso->field_0xD0 & (0x3UL << 32)) {

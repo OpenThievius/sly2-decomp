@@ -4,34 +4,29 @@
 #include "vu0inline.h"
 #include "joy.h"
 #include "smp.h"
-struct PIPEV { char pad[0x28]; unsigned long grf; char pad2[0xE4 - 0x30]; int closed; };
-struct JTV { char pad0[0xC]; char *vptr; };
-struct JTPIPE {
-    JTV *pjt; int state; int pad8; PIPEV *pipe; float s; float vS; int fReverse; float gStick; int nStick;
-    char pad24[0x50 - 0x24]; float w0; char pad54[0x5C - 0x54]; float sv0; float w1; char pad64[0x6C - 0x64]; float sv1; void *pasegbl;
-};
-struct VTV { char pad[0x318]; short delta; short index; int (*fn)(void *, int); };
+#include "clock.h"
+#include "jtpipe.h"
+#include "lm.h"
 
-extern float g_2dded0[];
 extern QW g_2a2dd0;
 extern QW g_2a2dc0;
 extern char D_002BF928[];
 extern "C" QW ApproachPointWithRamp(float, QW, QW, void *, int);
 extern "C" void SetJmpState(void *, int, int, int);
-extern "C" int FButtonPressedWithin(float, void *, int);
-extern "C" int GrfbtnVjoyPressedWithin(float, void *, int);
-extern "C" void ClearVjoyPresses(void *, int);
+extern "C" int FButtonPressedWithin(JOY *pjoy, u32 grfbtn, float dtWithin);
+extern "C" int GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, float dtWithin);
+extern "C" void ClearVjoyPresses(JOY *pjoy, int grfbtn);
 extern "C" void StartBinoc(void *, int, int, int);
-extern "C" int FAsegaGone(void *);
-extern "C" void SetJtPipeState(JTPIPE *, int);
-extern "C" float func_001E6728(PIPEV *, float);
-extern "C" void GetPathPosFromS(float, PIPEV *, QW *, int);
-extern "C" QW bevy_player_p14_1c4768(void *, QW);
-extern "C" void bevy_player_p14_19e110(JTPIPE *, float *);
+extern "C" int FAsegaGone(ASEGA *pasega);
+extern "C" void SetJtPipeState(JTPIPE *ppipe, int state);
+extern "C" float func_001E6728(PIPE *, float);
+extern "C" void GetPathPosFromS(float, PIPE *, QW *, int);
+extern "C" QW bevy_player_p14_1c4768(JOY *, QW);
+extern "C" void bevy_player_p14_19e110(JTPIPE *, LM *);
 float GSmooth(float, float, float, SMP *, float *);
 float GModPositive(float, float);
-extern "C" float SMaxCrv(PIPEV *);
-extern "C" void func_001F4BF8(void *);
+extern "C" float SMaxCrv(CRV *);
+extern "C" void func_001F4BF8(SO *pso);
 extern "C" void ReblendAsegbl(void *);
 
 /* v scaled to unit length, or `fallback` when v is shorter than 0.0001 */
@@ -52,173 +47,147 @@ static inline float GClamp(float g, float lo, float hi)
     return g;
 }
 
-extern "C" void UpdateJtActivePipe(JTPIPE *pjtpipe)
+/* The player's update while on a pipe: the stick picks the direction and the speed, then the position along the pipe moves */
+extern "C" void UpdateJtActivePipe(JTPIPE *ppipe)
 {
-    struct { QW pos0; QW pos1; union { QW stick; SMP smp; }; float lm[4]; float out[4]; } l;
-    float dt = g_2dded0[1];
-    char *pjt0 = (char *)pjtpipe->pjt;
-    *(QW *)(pjt0 + 0x1010) = ApproachPointWithRamp(dt, *(QW *)(pjt0 + 0x1010), g_2a2dd0, D_002BF928, 0);
+    struct { QW posAhead; QW posBehind; union { QW stick; SMP smp; }; float agLimit[4]; float asvLimit[4]; } l;
+    JT *pjt = ppipe->pjt;
+    pjt->posOffset = ApproachPointWithRamp(g_2dded0.dt, pjt->posOffset, g_2a2dd0, D_002BF928, 0);
     JOY *pjoy;
     {
-        PIPEV *pipe0 = pjtpipe->pipe;
-        pjoy = *(JOY **)((char *)pjtpipe->pjt + 0x150);
-        if (((pipe0->grf >> 60) & 1) == 0) {
-            SetJmpState((char *)pjtpipe->pjt + 0x2c0, 0, 0, 0);
+        PIPE *ppath = ppipe->ppath;
+        pjoy = ppipe->pjt->pjoy;
+        if (((ppath->grfo >> 60) & 1) == 0) {
+            SetJmpState(ppipe->pjt->PvJmp(), 0, 0, 0);
             return;
         }
     }
-    if (pjtpipe->state != 0) {
-        if (FButtonPressedWithin(0.25f, pjoy, 0x40)) {
-            SetJmpState((char *)pjtpipe->pjt + 0x2c0, 2, 0, 0);
+    if (ppipe->state != JTPIPES_Mount) {
+        if (FButtonPressedWithin(pjoy, JOYBTN_Cross, 0.25f)) {
+            SetJmpState(ppipe->pjt->PvJmp(), 2, 0, 0);
             return;
         }
     }
-    if (GrfbtnVjoyPressedWithin(0.15f, pjoy, 0x400)) {
-        JTV *pjt = pjtpipe->pjt;
-        VTV *vt = (VTV *)pjt->vptr;
-        if (vt->fn((char *)pjt + vt->delta, 3)) {
-            ClearVjoyPresses(pjoy, 0x400);
-            StartBinoc((char *)pjtpipe->pjt + 0xF00, 0, 0, 0);
+    if (GrfbtnVjoyPressedWithin(pjoy, JOYBTN_R3, 0.15f)) {
+        if (ppipe->pjt->FCanUseGadget(3)) {
+            ClearVjoyPresses(pjoy, JOYBTN_R3);
+            StartBinoc(ppipe->pjt->PvBinoc(), 0, 0, 0);
         }
     }
     int stateBefore;
     int stateNow;
     do {
-        stateBefore = pjtpipe->state;
-        if (stateBefore == 0 || stateBefore == 4) {
-            if (FAsegaGone(*(void **)((char *)pjtpipe->pjt + 0x1030)))
-                SetJtPipeState(pjtpipe, 1);
+        stateBefore = ppipe->state;
+        if (stateBefore == JTPIPES_Mount || stateBefore == JTPIPES_Turn) {
+            if (FAsegaGone((ASEGA *)ppipe->pjt->field_0x1030))
+                SetJtPipeState(ppipe, JTPIPES_Idle);
         }
-        stateNow = pjtpipe->state;
+        stateNow = ppipe->state;
     } while (stateNow != stateBefore);
-    if (stateNow == 0 || stateNow == 4)
+    if (stateNow == JTPIPES_Mount || stateNow == JTPIPES_Turn)
         return;
 
-    GetPathPosFromS(func_001E6728(pjtpipe->pipe, pjtpipe->s + 50.0f), pjtpipe->pipe, &l.pos0, 0);
-    GetPathPosFromS(func_001E6728(pjtpipe->pipe, pjtpipe->s - 50.0f), pjtpipe->pipe, &l.pos1, 0);
-    QW tangent = GeneralFromVector(NormalizeOr(VectorSub(l.pos0, l.pos1), g_2a2dc0));
-    {
-        float half = 0.5f;
-        float z = LaneZInGeneralRegister(tangent);
-        float zero = 0.0f;
-        if (half < __builtin_fabsf(z)) {
-            if (zero < z) {
-                if (pjtpipe->fReverse != 0) { SetJtPipeState(pjtpipe, 4); return; }
-            } else {
-                if (pjtpipe->fReverse == 0) { SetJtPipeState(pjtpipe, 4); return; }
-            }
+    GetPathPosFromS(func_001E6728(ppipe->ppath, ppipe->s + 50.0f), ppipe->ppath, &l.posAhead, 0);
+    GetPathPosFromS(func_001E6728(ppipe->ppath, ppipe->s - 50.0f), ppipe->ppath, &l.posBehind, 0);
+    QW tangent = GeneralFromVector(NormalizeOr(VectorSub(l.posAhead, l.posBehind), g_2a2dc0));
+    float zTangent = LaneZInGeneralRegister(tangent);
+    /* turn around when the pipe climbs or drops steeply against the way the player faces */
+    if (__builtin_fabsf(zTangent) > 0.5f) {
+        if (zTangent > 0.0f) {
+            if (ppipe->fReverse != 0) { SetJtPipeState(ppipe, JTPIPES_Turn); return; }
+        } else {
+            if (ppipe->fReverse == 0) { SetJtPipeState(ppipe, JTPIPES_Turn); return; }
         }
     }
-    {
-        float high = 0.4f;
-        if (high < pjtpipe->gStick) {
-            if (pjtpipe->fReverse != 0) {
-                float low = -0.3f;
-                float zz = LaneZInGeneralRegister(tangent);
-                if (low < zz) { SetJtPipeState(pjtpipe, 4); return; }
-            }
-        }
-        float low2 = -0.4f;
-        if (pjtpipe->gStick < low2) {
-            if (pjtpipe->fReverse == 0) {
-                float high2 = 0.3f;
-                float zz = LaneZInGeneralRegister(tangent);
-                if (zz < high2) { SetJtPipeState(pjtpipe, 4); return; }
-            }
+    if (ppipe->uSpeedRecent > 0.4f) {
+        if (ppipe->fReverse != 0) {
+            if (LaneZInGeneralRegister(tangent) > -0.3f) { SetJtPipeState(ppipe, JTPIPES_Turn); return; }
         }
     }
-    {
-    QW screen = bevy_player_p14_1c4768(pjoy, VectorSub(l.pos0, l.pos1));
-    float joyx = pjoy->xLeft;
-    float joyy = pjoy->yLeft;
-    QW stick = VectorFromFloats3(joyx, joyy, 0.0f);
-    float sStick = pjoy->uStick;
-    float zero = 0.0f;
+    if (ppipe->uSpeedRecent < -0.4f) {
+        if (ppipe->fReverse == 0) {
+            if (LaneZInGeneralRegister(tangent) < 0.3f) { SetJtPipeState(ppipe, JTPIPES_Turn); return; }
+        }
+    }
+    QW screen = bevy_player_p14_1c4768(pjoy, VectorSub(l.posAhead, l.posBehind));
+    float xJoy = pjoy->xLeft;
+    float yJoy = pjoy->yLeft;
+    QW stick = VectorFromFloats3(xJoy, yJoy, 0.0f);
+    float uStick = pjoy->uStick;
     l.stick = stick;
     float g = LaneXMoved(DotProduct(screen, stick));
-    switch (pjtpipe->nStick) {
-    case 0: {
-        float quarter = 0.25f;
-        if (sStick < quarter) pjtpipe->nStick = -1;
-        else {
-            float minus7 = -0.7f;
-            if (g < minus7) pjtpipe->nStick = 1;
-        }
+    switch (ppipe->dirStick) {
+    case JTPIPESTICK_With:
+        if (uStick < 0.25f)
+            ppipe->dirStick = JTPIPESTICK_Nil;
+        else if (g < -0.7f)
+            ppipe->dirStick = JTPIPESTICK_Against;
         break;
-    }
-    case 1: {
-        float quarter = 0.25f;
-        if (sStick < quarter) pjtpipe->nStick = -1;
-        else {
-            float plus7 = 0.7f;
-            if (plus7 < g) pjtpipe->nStick = 0;
-        }
+    case JTPIPESTICK_Against:
+        if (uStick < 0.25f)
+            ppipe->dirStick = JTPIPESTICK_Nil;
+        else if (g > 0.7f)
+            ppipe->dirStick = JTPIPESTICK_With;
         break;
-    }
-    case -1: {
-        float third = 0.35f;
-        if (third < sStick) {
-            if (zero <= g)
-                pjtpipe->nStick = 0;
+    case JTPIPESTICK_Nil:
+        if (uStick > 0.35f) {
+            if (g >= 0.0f)
+                ppipe->dirStick = JTPIPESTICK_With;
             else
-                pjtpipe->nStick = 1;
+                ppipe->dirStick = JTPIPESTICK_Against;
         }
         break;
     }
-    }
-    int stateNew = -1;
-    switch (pjtpipe->nStick) {
-    case 0:
-        stateNew = pjtpipe->fReverse != 0 ? 3 : 2;
-        g = sStick;
+    int stateNew = JTPIPES_Nil;
+    switch (ppipe->dirStick) {
+    case JTPIPESTICK_With:
+        stateNew = ppipe->fReverse != 0 ? JTPIPES_SlideBack : JTPIPES_Slide;
+        g = uStick;
         break;
-    case 1:
-        stateNew = pjtpipe->fReverse != 0 ? 2 : 3;
-        g = sStick;
+    case JTPIPESTICK_Against:
+        stateNew = ppipe->fReverse != 0 ? JTPIPES_Slide : JTPIPES_SlideBack;
+        g = uStick;
         break;
-    case -1:
-        stateNew = 1;
+    case JTPIPESTICK_Nil:
+        stateNew = JTPIPES_Idle;
         g = 0.0f;
         break;
     }
-    float vTarget;
-    float hundredth = 0.01f;
-    if (hundredth < g) {
-        vTarget = (1.0f - g) * pjtpipe->sv0 + g * pjtpipe->sv1;
-        if (stateNew == 3) vTarget = -vTarget;
+    float svTarget;
+    if (g > 0.01f) {
+        svTarget = (1.0f - g) * ppipe->aent[0].speed + g * ppipe->aent[1].speed;
+        if (stateNew == JTPIPES_SlideBack) svTarget = -svTarget;
     } else {
-        vTarget = 0.0f;
-        stateNew = 1;
+        svTarget = 0.0f;
+        stateNew = JTPIPES_Idle;
     }
-    if (pjtpipe->fReverse != 0) vTarget = -vTarget;
-    l.smp.svFast = __builtin_fabsf(pjtpipe->sv1);
+    if (ppipe->fReverse != 0) svTarget = -svTarget;
+    l.smp.svFast = __builtin_fabsf(ppipe->aent[1].speed);
     l.smp.svSlow = 0.0f;
     l.smp.dtFast = 0.2f;
-    dt = g_2dded0[1];
-    pjtpipe->gStick = (-dt * vTarget) / l.smp.svFast + (1.0f - dt) * pjtpipe->gStick;
-    if (pjtpipe->pipe->closed == 0) {
-        bevy_player_p14_19e110(pjtpipe, l.lm);
-        GSmooth(pjtpipe->s, l.lm[0], g_2dded0[1], &l.smp, &l.out[0]);
-        GSmooth(pjtpipe->s, l.lm[1], g_2dded0[1], &l.smp, &l.out[1]);
-        vTarget = GClamp(vTarget, -l.out[1], -l.out[0]);
+    float dt = g_2dded0.dt;
+    ppipe->uSpeedRecent = (-dt * svTarget) / l.smp.svFast + (1.0f - dt) * ppipe->uSpeedRecent;
+    if (ppipe->ppath->closed == 0) {
+        bevy_player_p14_19e110(ppipe, (LM *)l.agLimit);
+        GSmooth(ppipe->s, l.agLimit[0], g_2dded0.dt, &l.smp, &l.asvLimit[0]);
+        GSmooth(ppipe->s, l.agLimit[1], g_2dded0.dt, &l.smp, &l.asvLimit[1]);
+        svTarget = GClamp(svTarget, -l.asvLimit[1], -l.asvLimit[0]);
     }
-    pjtpipe->vS = -vTarget;
-    if (vTarget != 0.0f) {
-        pjtpipe->s = pjtpipe->s + pjtpipe->vS * g_2dded0[1];
-        func_001F4BF8(pjtpipe->pjt);
+    ppipe->sv = -svTarget;
+    if (svTarget != 0.0f) {
+        ppipe->s = ppipe->s + ppipe->sv * g_2dded0.dt;
+        func_001F4BF8(ppipe->pjt);
     }
-    if (pjtpipe->pipe->closed != 0)
-        pjtpipe->s = GModPositive(pjtpipe->s, SMaxCrv(pjtpipe->pipe));
-    float hundredth2 = 0.01f;
-    if (__builtin_fabsf(vTarget) < hundredth2) {
-        stateNew = 1;
+    if (ppipe->ppath->closed != 0)
+        ppipe->s = GModPositive(ppipe->s, SMaxCrv(ppipe->ppath));
+    if (__builtin_fabsf(svTarget) < 0.01f) {
+        stateNew = JTPIPES_Idle;
     } else {
-        g = (__builtin_fabsf(vTarget) - __builtin_fabsf(pjtpipe->sv0)) / (__builtin_fabsf(pjtpipe->sv1) - __builtin_fabsf(pjtpipe->sv0));
+        g = (__builtin_fabsf(svTarget) - __builtin_fabsf(ppipe->aent[0].speed)) / (__builtin_fabsf(ppipe->aent[1].speed) - __builtin_fabsf(ppipe->aent[0].speed));
         g = GClamp(g, 0.0f, 1.0f);
-        pjtpipe->w1 = g;
-        pjtpipe->w0 = 1.0f - g;
-        ReblendAsegbl(pjtpipe->pasegbl);
+        ppipe->aent[1].weight = g;
+        ppipe->aent[0].weight = 1.0f - g;
+        ReblendAsegbl(ppipe->pasegSlide);
     }
-    SetJtPipeState(pjtpipe, stateNew);
-    }
+    SetJtPipeState(ppipe, stateNew);
 }

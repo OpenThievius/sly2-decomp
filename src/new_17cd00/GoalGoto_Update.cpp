@@ -33,7 +33,7 @@ extern "C" void GoalGoto_Update(GOALGOTO *goal)
             GOALFOLLOWCRVANIM *follow = (GOALFOLLOWCRVANIM *)goal->pgoalChild;
             if (previous == GOALGOTOSTATE_FollowToLink && GoalFollowCrv_FAtEnd(follow)) {
                 GoalGoto_SetState(goal, GOALGOTOSTATE_FollowRoute);
-            } else if (g_2dded0.t - goal->field_0xA0 > D_FLT_002BE758 || goal->stampPzgraph != B_003DD490.ppzgraph->stamp) {
+            } else if (g_2dded0.t - goal->tReplan > D_FLT_002BE758 || goal->stampPzgraph != B_003DD490.ppzgraph->stamp) {
                 GoalGoto_Replan(goal);
             } else if (func_001792E8(follow)) {
                 float ahead = follow->s + D_FLT_002BE75C;

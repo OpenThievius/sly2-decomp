@@ -1,11 +1,12 @@
 #include "types.h"
 #include "shopmenu.h"
 #include "textid.h"
+#include "sw.h"
 extern "C" {
 char *PchzStringFromId(void *, s32);
 char *strcpy(char *, const char *);
 extern SHOPMENU B_003DA150;
-extern char B_003DD490[];
+extern SW B_003DD490;
 
 void func_001DCA30(char *pchz) {
     s32 sid;
@@ -17,6 +18,6 @@ void func_001DCA30(char *pchz) {
         *pchz = 0;
         return;
     }
-    strcpy(pchz, PchzStringFromId(B_003DD490, sid));
+    strcpy(pchz, PchzStringFromId(&B_003DD490, sid));
 }
 }

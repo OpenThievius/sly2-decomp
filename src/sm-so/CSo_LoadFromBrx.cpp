@@ -48,7 +48,7 @@ extern "C" void CSo_LoadFromBrx(SO *pso, Bis *pbis)
             pgeom->pxf = (XF *)pso->PxfFromRef(shapeId);
             pgeom->alo = ReadBufferedS32(pbis);
             pgeom->loadBits.fBit48 = ReadBufferedS8(pbis);
-            pgeom->loadBits.fBit49 = ReadBufferedS8(pbis);
+            pgeom->loadBits.fSphere = ReadBufferedS8(pbis);
             pgeom->radius = ReadBufferedFloat(pbis);
             ReadMeshFromStream(pbis, &pgeom->shapeLocal);
             GEOMSHAPE *pshapeUsed;

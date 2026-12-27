@@ -3,7 +3,7 @@
 extern "C" {
 void AddSoLoHierarchy(GADGETOBJ *);
 void func_001F1448(SM *, GADGETOBJ *, s32, s32, SMA **);
-/* 0x224028: add the hierarchy, then if the state machine at +0x164 is set, apply it with the animation reference at +0x168 */
+/* the gadget object's state machine, if it has one, is applied once its hierarchy is in */
 void AddGadgetObjLoHierarchy(GADGETOBJ *gadget) {
     AddSoLoHierarchy(gadget);
     SM *psm = gadget->psm;

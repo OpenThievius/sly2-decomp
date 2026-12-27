@@ -42,7 +42,7 @@ void func_001F1900(STEPGUARD *pguard)
 }
 
 /* an object of class 0x5C holds a task (job.h) at 0x230 */
-struct LOJOB { u8 unknown_0x0[0x230]; TASK *pjob; };
+struct LOTASK { u8 unknown_0x0[0x230]; TASK *ptask; };
 
 /* one weighted choice, and an episode's record: how many prizes to share out (a range), the chance of a special act, its six choices
    (src/data/sm-so_2c3748.cpp, sm-so_2c3968.cpp) */
@@ -54,7 +54,7 @@ extern WEIGHTEDRECORD D_002C3748[9];
 
 extern WEIGHTEDRECORD D_002C3968[9];
 
-extern "C" LOJOB *PloFindSwObject_thunk(void *, int, int, RIGOBJ *);
+extern "C" LOTASK *PloFindSwObject_thunk(void *, int, int, RIGOBJ *);
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
 
@@ -66,8 +66,8 @@ extern "C" int FTaskComplete(TASK *);
 
 extern "C" float GRandInRange(float, float);
 
-/* Fills the guard's queued acts for the current episode: up to three that share out its prizes, then the act that was under way or a
-   weighted pick. */
+/* Fills the guard's queued acts for the current episode: up to three that share out its prizes, then the act that was under way or, by
+   chance, a weighted pick. */
 extern "C" void func_001F1A40(STEPGUARD *pguard)
 {
     GUARDACT guardactLast;
@@ -84,10 +84,10 @@ extern "C" void func_001F1A40(STEPGUARD *pguard)
         }
         memset(&guardactLast, 0, sizeof(guardactLast));
         if (pguard->cguardact > 0) {
-            LOJOB *plo = PloFindSwObject_thunk(&B_003DD490, 4, pguard->aguardact[0].oid, pguard->prig);
+            LOTASK *plo = PloFindSwObject_thunk(&B_003DD490, 4, pguard->aguardact[0].oid, pguard->prig);
             if (plo != 0 && FIsBasicDerivedFrom(plo, 0x5C) != 0) {
-                TASK *pjob = plo->pjob;
-                if (pjob != 0 && FTaskComplete(pjob) != 0) {
+                TASK *ptask = plo->ptask;
+                if (ptask != 0 && FTaskComplete(ptask) != 0) {
                     pguard->cguardact = 0;
                 }
             }
@@ -139,7 +139,7 @@ extern "C" void func_001F1A40(STEPGUARD *pguard)
     }
 }
 
-extern "C" LOJOB *PloFindSwObject_thunk(void *, int, int, RIGOBJ *);
+extern "C" LOTASK *PloFindSwObject_thunk(void *, int, int, RIGOBJ *);
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
 
@@ -152,20 +152,20 @@ void func_001F1CF8(STEPGUARD *pguard)
     pguard->fActionDone = 0;
     for (int iguardact = pguard->iguardactCur; iguardact < pguard->cguardact; iguardact = ++pguard->iguardactCur) {
         GUARDACT *pguardact = &pguard->aguardact[iguardact];
-        LOJOB *plo = PloFindSwObject_thunk(&B_003DD490, 4, pguardact->oid, pguard->prig);
+        LOTASK *plo = PloFindSwObject_thunk(&B_003DD490, 4, pguardact->oid, pguard->prig);
         if (plo == 0)
             continue;
         int idLoot = pguardact->idLoot;
         int oidSpawn = 0x2B0;
         if (FIsBasicDerivedFrom(plo, 0x5C)) {
-            TASK *pjob = plo->pjob;
-            if (pjob) {
-                int nJobState = pjob->state;
-                if (nJobState == -1 || nJobState == 0) {
+            TASK *ptask = plo->ptask;
+            if (ptask) {
+                int stateTask = ptask->state;
+                if (stateTask == -1 || stateTask == 0) {
                     pguard->fActionDone = 1;
                     break;
                 }
-                if (nJobState != 1)
+                if (stateTask != 1)
                     continue;
             }
             oidSpawn = 0x2B1;

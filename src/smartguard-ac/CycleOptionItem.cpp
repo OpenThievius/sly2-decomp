@@ -4,8 +4,7 @@
 extern PAUSEMENU B_003D9ED0;
 extern "C" void PauseMenu_ApplyOption(PAUSEMENU *, PAUSEITEM *);
 
-/* An item that cycles through a list of kinds: takes the kind after its own (citemSub counts the list, which such an item keeps in the
-   aitemSub slot), then applies it */
+/* For an item that cycles through a list of kinds (kept in aitemSub, citemSub long): takes the kind after its own, then applies it. */
 extern "C" void CycleOptionItem(PAUSEITEM *pitem)
 {
     s32 *akind = (s32 *)pitem->aitemSub;
@@ -17,5 +16,5 @@ extern "C" void CycleOptionItem(PAUSEITEM *pitem)
         }
     }
     PauseMenu_ApplyOption(&B_003D9ED0, pitem);
-    pitem->grf |= 2;
+    pitem->grf |= PAUSEITEMF_KeepOpen;
 }

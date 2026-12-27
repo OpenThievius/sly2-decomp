@@ -6,7 +6,6 @@
 #include "clock.h"
 #include "button.h"
 #include "wkr.h"
-#include "jt.h"
 #include "xfm.h"
 #include "sw.h"
 #include "alloc.h"
@@ -55,21 +54,16 @@ void func_00149010(BUTTON *button)
 {
     if (FIsBasicDerivedFrom(button->ptarget, 0x34)) {
         JT *pjt = (JT *)button->ptarget;
-        if (pjt->jmpState == 0x11)
-            goto clear;
-        if (pjt->field_0x2C4 == 3) {
-            if (g_2dded0.t - pjt->tJmpState < 0.15f) {
-clear:
-                button->ptarget = 0;
-                return;
-            }
+        if (pjt->jmpState == 0x11 || (pjt->field_0x2C4 == 3 && g_2dded0.t - pjt->tJmpState < 0.15f)) {
+            button->ptarget = 0;
+            return;
         }
     }
     SetButtonButtons_149010(button, 1);
 }
 
 extern "C" {
-void SetBtnButtons__FP3BTN7BUTTONS(BTN *, int);        /* extern */
+void SetBtnButtons__FP3BTN7BUTTONS(BTN *, int);
 
 void SetButtonButtons(BUTTON *pbutton, int buttons) {
     SetBtnButtons__FP3BTN7BUTTONS(&pbutton->btn, buttons);
@@ -77,7 +71,7 @@ void SetButtonButtons(BUTTON *pbutton, int buttons) {
 }
 
 extern "C" {
-void TriggerBtn(BTN *);                            /* extern */
+void TriggerBtn(BTN *);
 
 void TriggerButton(BUTTON *pbutton) {
     TriggerBtn(&pbutton->btn);
@@ -85,7 +79,7 @@ void TriggerButton(BUTTON *pbutton) {
 }
 
 extern "C" {
-void UntriggerBtn(BTN *);                          /* extern */
+void UntriggerBtn(BTN *);
 
 void UntriggerButton(BUTTON *pbutton) {
     UntriggerBtn(&pbutton->btn);
@@ -116,52 +110,52 @@ int FCheckButtonObject(BUTTON *pbutton, LO *pobject)
 }
 
 extern "C" {
-void AddBtnAseg(BTN *);                            /* extern */
+void AddBtnAseg(BTN *, s32, s32);
 
-void AddButtonAseg(BUTTON *pbutton) {
-    AddBtnAseg(&pbutton->btn);
+void AddButtonAseg(BUTTON *pbutton, s32 oid, s32 nArg) {
+    AddBtnAseg(&pbutton->btn, oid, nArg);
 }
 }
 
 extern "C" {
-void AddBtnOffAseg(BTN *);                         /* extern */
+void AddBtnOffAseg(BTN *, s32, s32);
 
-void AddButtonOffAseg(BUTTON *pbutton) {
-    AddBtnOffAseg(&pbutton->btn);
+void AddButtonOffAseg(BUTTON *pbutton, s32 oid, s32 nArg) {
+    AddBtnOffAseg(&pbutton->btn, oid, nArg);
 }
 }
 
 void func_00149220(BUTTON *pbutton, LO *plo)
 {
-    unsigned count = pbutton->cploPush;
-    if (count < 8) {
-        pbutton->aploPush[count] = plo;
-        pbutton->cploPush = count + 1;
+    unsigned cplo = pbutton->cploPush;
+    if (cplo < 8) {
+        pbutton->aploPush[cplo] = plo;
+        pbutton->cploPush = cplo + 1;
     }
 }
 
 void func_00149248(BUTTON *pbutton, int cid)
 {
-    unsigned count = pbutton->ccidPush;
-    if (count < 8) {
-        pbutton->acidPush[count] = cid;
-        pbutton->ccidPush = count + 1;
+    unsigned ccid = pbutton->ccidPush;
+    if (ccid < 8) {
+        pbutton->acidPush[ccid] = cid;
+        pbutton->ccidPush = ccid + 1;
     }
 }
 
 extern "C" {
-void SetAlarmRsmg__FP5ALARMi3OIDN22(BTN *);        /* extern */
+void SetAlarmRsmg__FP5ALARMi3OIDN22(BTN *, int, int, int, int);
 
-void SetButtonRsmg(BUTTON *pbutton) {
-    SetAlarmRsmg__FP5ALARMi3OIDN22(&pbutton->btn);
+void SetButtonRsmg(BUTTON *pbutton, int fOnTrigger, int oidRoot, int oidSM, int oidGoal) {
+    SetAlarmRsmg__FP5ALARMi3OIDN22(&pbutton->btn, fOnTrigger, oidRoot, oidSM, oidGoal);
 }
 }
 
 extern "C" {
-void func_00148B78(BTN *);                         /* extern */
+void func_00148B78(BTN *, int, int);
 
-void func_00149290(BUTTON *pbutton) {
-    func_00148B78(&pbutton->btn);
+void func_00149290(BUTTON *pbutton, int oid, int state) {
+    func_00148B78(&pbutton->btn, oid, state);
 }
 }
 
@@ -177,30 +171,31 @@ extern "C" void func_001492B0(BUTTON *pbutton)
     }
 }
 
-/* VOLBTN, the volume button: an XFM (xfm.h) with its BTN at 0x130 and its own push lists after it */
+/* VOLBTN, the volume button: an XFM (xfm.h) with its BTN and its own push lists */
 struct VOLBTN : XFM {
     u8 unknown_0xE0[0x50];
     /* 0x130 */ BTN btn;
-    /* 0x288 */ u32 cploPush;     /* func_001497B8 appends to it */
+    /* 0x288 */ u32 cploPush;     /* func_001497B8 appends to aploPush */
     /* 0x28C */ LO *aploPush[8];
-    /* 0x2AC */ u32 ccidPush;     /* func_001497E0 appends to it */
+    /* 0x2AC */ u32 ccidPush;     /* func_001497E0 appends to acidPush */
     /* 0x2B0 */ s32 acidPush[4];
-    /* 0x2C0 */ s32 field_0x2C0;  /* RemoveVolbtn clears it */
-    /* 0x2C4 */ void *field_0x2C4; /* CVolbtn_PostLoad allocates 0x100 bytes for it when field_0x2C8 is set */
-    /* 0x2C8 */ s32 field_0x2C8;  /* LoadVolbtnFromBrx, CVolbtn_PostLoad, RemoveVolbtn test it */
+    /* 0x2C0 */ s32 cploInside;   /* the objects inside at the last update, while fTrackInside; RemoveVolbtn clears it */
+    /* 0x2C4 */ void *aploInside; /* them, sorted (CVolbtn_PostLoad allocates it) */
+    /* 0x2C8 */ s32 fTrackInside; /* when set, a change of who is inside raises splice event 9 */
 };
 
-extern "C" void InitXfm(VOLBTN *); /* extern */
+extern "C" void InitXfm(VOLBTN *);
 
-extern "C" void InitBtn(BTN *); /* extern */
+extern "C" void InitBtn(BTN *);
 
-extern "C" void func_001A6CA8(VOLBTN *, s32); /* extern */
+extern "C" void func_001A6CA8(VOLBTN *, s32);
 
 extern "C" void InitVolbtn(VOLBTN *button) {
     InitXfm(button);
     InitBtn(&button->btn);
     button->btn.field_0x9C = 1;
     func_001A6CA8(button, 0);
+    /* the object's flags, kept in its world table entry once it has one */
     u32 grf = button->grfSw;
     if (((sptr)grf ^ 1) & 1) {
         button->pgrfentry->grf |= 2;
@@ -217,7 +212,7 @@ void LoadVolbtnFromBrx__FP6VOLBTNP14BufferedStream(VOLBTN *pvolbtn, void *pbis)
 {
     LoadVolumeFromBrx(pvolbtn, pbis);
     InitBtn_149358(&pvolbtn->btn, pvolbtn);
-    if (pvolbtn->field_0x2C8 != 0)
+    if (pvolbtn->fTrackInside != 0)
         pvolbtn->btn.field_0xA4 = 1;
 }
 
@@ -235,25 +230,26 @@ void CVolbtn_PostLoad(VOLBTN *pvolbtn) {
     PostLoLoad(pvolbtn);
     PostBtnLoad(&pvolbtn->btn);
     SetVolbtnButtons_149398(pvolbtn, 0);
-    if (pvolbtn->field_0x2C8 != 0) {
+    if (pvolbtn->fTrackInside != 0) {
         req.cb = 0x100;
         req.cbAlign = 0x10;
-        pvolbtn->field_0x2C4 = PvAllocSwImpl__Fi(&req);
+        pvolbtn->aploInside = PvAllocSwImpl__Fi(&req);
     }
 }
 
 extern "C" {
-void CloneXfm(); /* extern */
+void CloneXfm(VOLBTN *, VOLBTN *);
 
-void CloneVolbtn__FP6VOLBTNT0(VOLBTN *button) {
-    CloneXfm();
+void CloneVolbtn__FP6VOLBTNT0(VOLBTN *button, VOLBTN *buttonSource) {
+    CloneXfm(button, buttonSource);
     button->btn.pbutton = (BUTTON *)button;
 }
 }
 
 extern "C" {
-s32 func_00149420(s32 *arg0, s32 *arg1) {
-    return (s32) ((*arg0 - *arg1) * 0xCCCCCCCD) >> 4;
+/* qsort order of object pointers, by address */
+s32 func_00149420(LO **pplo0, LO **pplo1) {
+    return *pplo0 - *pplo1;
 }
 }
 
@@ -271,9 +267,9 @@ extern "C" QW PosLoWorld(LO *plo);
 
 extern "C" int func_00227C90(VOLBTN *pvolbtn, QW pos);
 
-extern "C" s32 func_00149420(s32 *arg0, s32 *arg1);
+extern "C" s32 func_00149420(LO **pplo0, LO **pplo1);
 
-extern "C" void qsort(void *pv, int c, int cb, s32 (*pfn)(s32 *, s32 *));
+extern "C" void qsort(void *pv, int c, int cb, s32 (*pfn)(LO **, LO **));
 
 void CopyAb(void *pvDst, void *pvSrc, unsigned int cb);
 
@@ -308,17 +304,17 @@ extern "C" void UpdateVolbtn(VOLBTN *pvolbtn)
                 fIn = 1;
                 if (pvolbtn->btn.pjsgSubject == 0)
                     pvolbtn->btn.pjsgSubject = plo;
-                if (pvolbtn->field_0x2C8 == 0)
-                    goto LDone;
+                if (pvolbtn->fTrackInside == 0)
+                    goto done;
                 aploIn[cploIn++] = plo;
             }
         }
-        if (pvolbtn->field_0x2C8 != 0) {
+        if (pvolbtn->fTrackInside != 0) {
             int fChanged = 0;
             qsort(aplo, clo, 4, func_00149420);
-            if (pvolbtn->field_0x2C0 == cploIn) {
+            if (pvolbtn->cploInside == cploIn) {
                 for (int iplo = 0; iplo < cploIn; iplo++) {
-                    if (aploIn[iplo] != ((LO **)pvolbtn->field_0x2C4)[iplo]) {
+                    if (aploIn[iplo] != ((LO **)pvolbtn->aploInside)[iplo]) {
                         fChanged = 1;
                         break;
                     }
@@ -327,12 +323,12 @@ extern "C" void UpdateVolbtn(VOLBTN *pvolbtn)
                 fChanged = 1;
             }
             if (fChanged) {
-                pvolbtn->field_0x2C0 = cploIn;
-                CopyAb(pvolbtn->field_0x2C4, aploIn, cploIn * 4);
+                pvolbtn->cploInside = cploIn;
+                CopyAb(pvolbtn->aploInside, aploIn, cploIn * 4);
                 pvolbtn->HandleSpliceEvent(9, 0, 0, 0, 0);
             }
         }
-    LDone:
+    done:
         SetVolbtnButtons(pvolbtn, fIn);
     }
 }
@@ -356,44 +352,44 @@ void func_00149758(VOLBTN *pvolbtn) {
 }
 
 extern "C" {
-void AddVolbtnAseg(VOLBTN *pvolbtn) {
-    AddBtnAseg(&pvolbtn->btn);
+void AddVolbtnAseg(VOLBTN *pvolbtn, s32 oid, s32 nArg) {
+    AddBtnAseg(&pvolbtn->btn, oid, nArg);
 }
 }
 
 extern "C" {
-void AddVolbtnOffAseg(VOLBTN *pvolbtn) {
-    AddBtnOffAseg(&pvolbtn->btn);
+void AddVolbtnOffAseg(VOLBTN *pvolbtn, s32 oid, s32 nArg) {
+    AddBtnOffAseg(&pvolbtn->btn, oid, nArg);
 }
 }
 
 void func_001497B8(VOLBTN *pvolbtn, LO *plo)
 {
-    unsigned count = pvolbtn->cploPush;
-    if (count < 8) {
-        pvolbtn->aploPush[count] = plo;
-        pvolbtn->cploPush = count + 1;
+    unsigned cplo = pvolbtn->cploPush;
+    if (cplo < 8) {
+        pvolbtn->aploPush[cplo] = plo;
+        pvolbtn->cploPush = cplo + 1;
     }
 }
 
 void func_001497E0(VOLBTN *pvolbtn, int cid)
 {
-    unsigned count = pvolbtn->ccidPush;
-    if (count < 4) {
-        pvolbtn->acidPush[count] = cid;
-        pvolbtn->ccidPush = count + 1;
+    unsigned ccid = pvolbtn->ccidPush;
+    if (ccid < 4) {
+        pvolbtn->acidPush[ccid] = cid;
+        pvolbtn->ccidPush = ccid + 1;
     }
 }
 
 extern "C" {
-void SetVolbtnRsmg(VOLBTN *pvolbtn) {
-    SetAlarmRsmg__FP5ALARMi3OIDN22(&pvolbtn->btn);
+void SetVolbtnRsmg(VOLBTN *pvolbtn, int fOnTrigger, int oidRoot, int oidSM, int oidGoal) {
+    SetAlarmRsmg__FP5ALARMi3OIDN22(&pvolbtn->btn, fOnTrigger, oidRoot, oidSM, oidGoal);
 }
 }
 
 extern "C" {
-void func_00149828(VOLBTN *pvolbtn) {
-    func_00148B78(&pvolbtn->btn);
+void func_00149828(VOLBTN *pvolbtn, int oid, int state) {
+    func_00148B78(&pvolbtn->btn, oid, state);
 }
 }
 
@@ -401,22 +397,22 @@ struct Dst;
 
 void func_00200F58(Dst *, int, int, sptr);
 
-Dst *FGetVolbtnPushObjectsWithinList(Dst *self, VOLBTN *src)
+Dst *FGetVolbtnPushObjectsWithinList(Dst *pref, VOLBTN *pvolbtn)
 {
-    func_00200F58(self, src->field_0x2C0, 0x2002, (sptr)src->field_0x2C4);
-    return self;
+    func_00200F58(pref, pvolbtn->cploInside, 0x2002, (sptr)pvolbtn->aploInside);
+    return pref;
 }
 
-extern "C" void RemoveLoHierarchy();
+extern "C" void RemoveLoHierarchy(LO *plo);
 
 extern "C" void SetVolbtnButtons_149880(VOLBTN *, s32);
 
 extern "C" void RemoveVolbtn(VOLBTN *button) {
-    RemoveLoHierarchy();
+    RemoveLoHierarchy(button);
     if ((u32) (button->btn.buttons - 1) < 2U) {
         SetVolbtnButtons_149880(button, 0);
-        if (button->field_0x2C8 != 0) {
-            button->field_0x2C0 = 0;
+        if (button->fTrackInside != 0) {
+            button->cploInside = 0;
             button->HandleSpliceEvent(9, 0, 0, 0, 0);
         }
     }
@@ -465,7 +461,7 @@ void StaticInitSlotheaps_1498f8(s32 fInit, s32 priority) {
 }
 
 extern "C" {
-s32 StaticInitSlotheaps_1498f8_149A30(s32, s32); /* extern */
+s32 StaticInitSlotheaps_1498f8_149A30(s32, s32);
 
 void StaticInitSlotheaps_1498f8_thunk(void) {
     StaticInitSlotheaps_1498f8_149A30(1, 0xFFFF);

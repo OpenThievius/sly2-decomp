@@ -14,6 +14,51 @@ struct PAUSEITEM;
 struct PAUSELABELS;
 typedef void (*PFNPAUSEITEM)(PAUSEITEM *);
 
+/* PAUSEITEM::grf: what PauseMenu_Update does after pfnActivate; with neither it closes the menu */
+#define PAUSEITEMF_PopPage 0x1
+#define PAUSEITEMF_KeepOpen 0x2
+
+/* PAUSEITEM::kind of the options (other items have kinds of their own) */
+enum PAUSEKIND {
+    PAUSEKIND_ScreenPosition = 0x3F,
+    PAUSEKIND_VibrationOn = 0x48,
+    PAUSEKIND_VibrationOff = 0x49,
+    PAUSEKIND_MixerMode1 = 0x4C,
+    PAUSEKIND_MixerMode2 = 0x4D,
+    PAUSEKIND_MixerMode0 = 0x4E,
+    PAUSEKIND_HeadsetOn = 0x4F,
+    PAUSEKIND_HeadsetOff = 0x50,
+    PAUSEKIND_LookAroundNormal = 0x51,
+    PAUSEKIND_LookAroundReversed = 0x52,
+    PAUSEKIND_AimNormal = 0x53,
+    PAUSEKIND_AimReversed = 0x54,
+    PAUSEKIND_MusicVolume = 0x67,
+    PAUSEKIND_EffectsVolume = 0x68
+};
+
+/* PAUSEMENU::state */
+enum PAUSESTATE {
+    PAUSESTATE_Hidden = 0,
+    PAUSESTATE_Enter = 1,        /* a pushed page appears */
+    PAUSESTATE_Leave = 2,        /* the top page is popped */
+    PAUSESTATE_SwitchOut = 3,    /* to another page on the same blot: the old labels leave */
+    PAUSESTATE_SwitchIn = 4,     /* then the new ones appear */
+    PAUSESTATE_NextItem = 5,
+    PAUSESTATE_PreviousItem = 6,
+    PAUSESTATE_Idle = 7,         /* takes input */
+    PAUSESTATE_Close = 8,
+    PAUSESTATE_AdjustEnd = 9,
+    PAUSESTATE_Adjust = 10,      /* the player changes an option's value */
+    PAUSESTATE_AdjustBegin = 11
+};
+
+/* the slot pages, by the id of the title's text (func_001B0078) */
+enum SLOTPAGE {
+    SLOTPAGE_Save = 0x19,
+    SLOTPAGE_NewGame = 0x1E,
+    SLOTPAGE_Load = 0x1F
+};
+
 /* one 0x20-byte menu item: PauseMenu_Update (pfnUpdate, pfnActivate, grf), PauseMenu_Push and func_001AF390 (pfnEnter),
    OpenPauseMenu (kind, grf) */
 struct PAUSEITEM {
@@ -25,7 +70,7 @@ struct PAUSEITEM {
     PFNPAUSEITEM pfnEnter;
     PAUSELABELS *plabelsSub; /* 0x18: func_001B0688 passes it to PauseMenu_Push as the sub-page's labels (the push's last argument,
                                 PAUSELABELS * in PauseMenu_Push's own signature); one reader on a certain struct */
-    u32 grf; /* bit 1: the item closes nothing itself; bit 2: leave the menu open */
+    u32 grf; /* PAUSEITEMF_* */
 };
 
 /* a page's label table: words 0 to 2 are selector words PauseMenu_SetState hands to the blot's select slot, words 3 to 7 label ids it plays */

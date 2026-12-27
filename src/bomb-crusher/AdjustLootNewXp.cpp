@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "pmfarg.h"
+#include "jt.h"
 #include "loot.h"
+#include "sw.h"
 #include "xp.h"
-extern "C" char B_003DD490[];
+extern "C" SW B_003DD490;
 extern "C" const PMFCONSTANT D_002A4B58;
 void func_001F4FB0(SO *, XP *, int);
 int FIsBasicDerivedFrom(void *, int);
@@ -11,8 +13,8 @@ void QueueSwCallbackOnce(void *, SO *, PMFARG, int);
 void AdjustLootNewXp(LOOT *ploot, XP *pxp, int iside)
 {
     func_001F4FB0(ploot, pxp, iside);
-    if (ploot->state == 5) {
-        if (!FIsBasicDerivedFrom(pxp->axpd[1 - iside].psoRoot, 0x34))
-            QueueSwCallbackOnce(B_003DD490, ploot, PMF_ARG(D_002A4B58, D_002A4B58.value), 0);
+    if (ploot->state == LOOTS_DROPPED) {
+        if (!FIsBasicDerivedFrom(pxp->axpd[1 - iside].psoRoot, CID_JT))
+            QueueSwCallbackOnce(&B_003DD490, ploot, PMF_ARG(D_002A4B58, D_002A4B58.value), 0);
     }
 }

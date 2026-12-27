@@ -16,18 +16,17 @@ extern "C" void AllocSwBuffers(SW *sw)
 {
     ALLOCREQ req;
     ZPR zpr;
-    OBR **slot = sw->aobr;
-    for (int index = 2; index >= 0; index--) {
+    for (int iaxis = 0; iaxis < 3; iaxis++) {
         req.cb = 0x4800;
         req.cbAlign = 0x10;
-        *slot++ = (OBR *)PvAllocSwImpl__Fi(&req);
+        sw->aobr[iaxis] = (OBR *)PvAllocSwImpl__Fi(&req);
     }
-    unsigned index = 0;
-    ROGWINDOW *entry = sw->arogwindow;
-    req.cb = 0x8000;
+    unsigned iwindow = 0;
+    ROGWINDOW *pwindow = sw->arogwindow;
+    req.cb = 0x1000 * sizeof(GRFENTRY);
     req.cbAlign = 0x10;
     sw->agrfentry = (GRFENTRY *)AllocateZeroedFrontMemory(&req);
-    req.cb = 0x28;
+    req.cb = sizeof(SCOPE);
     req.cbAlign = 0x10;
     SCOPE *pscope = (SCOPE *)AllocateZeroedFrontMemory(&req);
     sw->pscopeDefault = pscope;
@@ -35,9 +34,9 @@ extern "C" void AllocSwBuffers(SW *sw)
     sw->pscopeDefault->field_0x8 = -1;
     InitSl(sw->pscopeDefault->sl, SCOPE_NEXT_SIBLING_OFFSET);
     InitZpr__FP3ZPR3ZPKP2LO(&zpr, 0x1400, 0x1800);
-    for (; index < 2; index++) {
-        func_001BE398(entry, &zpr);
-        entry++;
+    for (; iwindow < 2; iwindow++) {
+        func_001BE398(pwindow, &zpr);
+        pwindow++;
     }
     if (sw->loadreq.grf & 0x20)
         sw->field_0x3E38 = 1;

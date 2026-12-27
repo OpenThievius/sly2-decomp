@@ -71,14 +71,6 @@ static inline float GMax(float a, float b) { return a >? b; }
 static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GCC 2.95 has no >? on clang */
 #endif
 
-static inline int SameLevel(const LEVELID *left, const LEVELID *right)
-{
-    if (left == right) return 1;
-    if (left == 0) return 0;
-    if (right == 0) return 0;
-    return (left->field_0x8 ^ left->field_0x38) == (right->field_0x8 ^ right->field_0x38);
-}
-
 /* a level with no file of its own */
 static inline int FNoFile(const LEVELID *plevel) { return plevel->field_0x4 == plevel->field_0x3C; }
 
@@ -119,7 +111,7 @@ void ExecuteSwLoadRequest(SW *psw)
     }
     LEVELID *plevelCur = &psw->level;
     LEVELID *plevelNew = &loadreq.level;
-    int fNewLevel = !SameLevel(plevelNew, plevelCur);
+    int fNewLevel = !FSameLevel(plevelNew, plevelCur);
     STREAM stream;
     BufferedStream_ConstructFromBuffer(&stream, 0xD8000, B_002F7980, 0);
     if (fFile && !BufferedFileStream_FOpenLocation(&stream, &location)) {
@@ -178,14 +170,14 @@ void ExecuteSwLoadRequest(SW *psw)
             }
             for (int ilo = 0; ilo < psw->clo; ilo++) {
                 LO *plo = psw->aplo[ilo];
-                if (plo != ppo && FIsBasicDerivedFrom(plo, 0x34) && !GetPoVjoyMode((PO *)plo))
+                if (plo != ppo && FIsBasicDerivedFrom(plo, CID_JT) && !GetPoVjoyMode((PO *)plo))
                     plo->Remove();
             }
         }
     }
     if (IEpisodeCurrent() == 0) {
         PO *ppoFocus = PpoSwFocusBase(psw);
-        if (ppoFocus && FIsBasicDerivedFrom(ppoFocus, 0x34)) {
+        if (ppoFocus && FIsBasicDerivedFrom(ppoFocus, CID_JT)) {
             BLOT *pblot = ((JT *)ppoFocus)->pblotBinocA;
             if (pblot && pblot->blots == 0)
                 SetBlotState(pblot, 1);

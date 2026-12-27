@@ -31,7 +31,7 @@ extern "C" void AttachCrv_GetPosFromParam(CRV *pcrv, JT *pjt, QW *ppos, float *p
     GetPathPosFromS(pcrv, (QW *)&pos, (QW *)&tangent, s);
     QW side = NormalizeOr(CrossProduct(*(QW *)&tangent, g_2a2dc0), g_2a2da0);
     if (ppos)
-        *ppos = VectorSub(ScaleAddX(*(QW *)&pos, side, VectorHolderFromMemory(pjt->field_0x103C).m_q), pjt->posLocal); // retail: lw rX,off(rY); qmtc2.ni rX
+        *ppos = VectorSub(ScaleAddX(*(QW *)&pos, side, VectorHolderFromMemory(pjt->field_0x103C).m_q), pjt->posLocal);
     if (pradHeading) {
         if (pjt->field_0x1040 == 1)
             side = VectorScaleX(side, VectorHolderFromFloat(-1.0f).m_q);

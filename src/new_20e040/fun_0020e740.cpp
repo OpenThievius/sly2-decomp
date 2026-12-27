@@ -36,16 +36,11 @@ void func_0020E740(SW *sw)
     ShutdownSplice__Fv(B_003D9E70);
     for (;;) {
         UpdateSwCallbacks(sw);
-        LO **end = sw->pploPostLoadEnd;
-        LO **begin = sw->pploPostLoadBegin;
-        if (end == begin)
+        if (sw->pploPostLoadEnd == sw->pploPostLoadBegin)
             break;
-        LO **current = begin;
-        if (current < end) {
-            do {
-                LO *plo = *current++;
-                plo->PostLoad();
-            } while (current < sw->pploPostLoadEnd);
+        for (LO **pplo = sw->pploPostLoadBegin; pplo < sw->pploPostLoadEnd;) {
+            LO *plo = *pplo++;
+            plo->PostLoad();
         }
         sw->pploPostLoadEnd = sw->pploPostLoadBegin;
     }

@@ -1,13 +1,15 @@
 #include "sly2.h"
 #include "jt.h"
 #include "coin.h"
-struct Rec { int a; int sid; int c; };
+#include "sw.h"
+/* an entry of D_002C3288, indexed by a coin's lootkc */
+struct LOOTTEXT { int field_0x0; int sid; int field_0x8; };
 extern "C" {
-extern char B_003DD490;
-extern Rec D_002C3288[];
-void *PpoSwFocusBase(void *);
+extern SW B_003DD490;
+extern LOOTTEXT D_002C3288[];
+void *PpoSwFocusBase(SW *);
 int FIsBasicDerivedFrom(void *, int);
-char *PchzStringFromId(void *, int);
+char *PchzStringFromId(SW *, int);
 char *strcpy(char *, const char *);
 }
 void func_00211420(char *pchzDest)

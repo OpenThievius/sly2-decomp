@@ -132,6 +132,7 @@ enum GOALCID {
     GOALCID_Goto = 0xBA,
     GOALCID_Flee = 0xBD,
     GOALCID_SnapToPoint = 0xBF,
+    GOALCID_PartnerFollow = 0xC2,
     GOALCID_PartnerAttackMurray = 0xC3,
     GOALCID_PartnerAttackBentley = 0xC4,
     GOALCID_PartnerAttackSly = 0xC5
@@ -451,7 +452,7 @@ enum GOALGOTOSTATE {
     /* 0x40 */ struct GOALTARGET target;   /* SetGoalTarget; func_0017D8A8 resolves it */ \
     /* 0x60 */ struct GOALTARGET targetResolved; /* func_0017D8A8: target, or the near end of the path */ \
     /* 0x80 */ struct GOALTARGET targetSnap; /* GoalGoto_SetState (state 5) copies it to the snap goal's target */ \
-    /* 0xA0 */ f32 field_0xA0;      /* the clock at the last GoalGoto_Replan; GoalGoto_Init and SetGoalTarget write -FLT_MAX */ \
+    /* 0xA0 */ f32 tReplan;         /* the clock at the last GoalGoto_Replan; GoalGoto_Init and SetGoalTarget write -FLT_MAX */ \
     /* 0xA4 */ s32 stampPzgraph;    /* the path graph's stamp at the last plan: GoalGoto_Update plans again when it changes */ \
     /* 0xA8 */ struct LO *ptarget;  /* func_0017C928; GoalGoto_SetState hands it to the animation and follow goals */ \
     /* 0xAC */ s32 field_0xAC;      /* func_0017C928 sets 1; GoalGoto_SetState tests it */ \

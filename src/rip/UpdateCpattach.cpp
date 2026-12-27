@@ -41,7 +41,7 @@ static inline MATRIX3Q MulBasis(const MATRIX3Q &matrix, const MATRIX3Q &basis) r
 extern "C" void UpdateCpattach(CPATTACH *policy)
 {
     UpdateCplcy(policy);
-    TANK *tank = (TANK *)policy->active;
+    TANK *tank = (TANK *)policy->active; /* CPLCY::active holds the object ActivateCplcy was given */
     MATRIX4 mat = *tank->field_0x1D0->PmatWorld();
     if (B_002DDF40.fCut == 0 && tank->field_0x1D4 != 0) {
         MATRIX3Q turnToTarget;
@@ -76,7 +76,7 @@ extern "C" void UpdateCpattach(CPATTACH *policy)
     }
     SetCmPosMat(&B_002DDF40, &mat);
     if (B_002DDF40.radFovTarget != B_002DDF40.radFov)
-        B_002DDF40.radFovTarget = tank->skill; /* TANK::skill serves as the field of view here */
+        B_002DDF40.radFovTarget = tank->skill; /* the field of view is read from TANK::skill */
     else
         SetCmFov(&B_002DDF40, tank->skill);
 }

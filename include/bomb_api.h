@@ -5,9 +5,11 @@
 #include "types.h"
 
 struct BOMB;
+struct SO;
 
 extern "C" {
 void PrepareBombDetonation(BOMB *self, QW pos, QW up);
+void GetBombVictims(BOMB *pbomb, int *pcpso, SO ***papso);
 }
 
 #endif

@@ -149,19 +149,19 @@ struct CPLOOK CPLCY_BASE {
     /* 0x14 */ f32 radTilt;    /* the same for the tilt */
     /* 0x18 */ f32 dradPan;    /* the pan speed: UpdateCplook smooths it, ActivateCplook clears it */
     /* 0x1C */ f32 dradTilt;   /* the tilt speed */
-    /* 0x20 */ f32 u;  /* UpdateCplook's u */
-    /* 0x24 */ f32 du; /* its du */
+    /* 0x20 */ f32 u;  /* the zoom, 0 to 1: the right stick moves it, and the fov goes from fovMax (0) to fovMin (1) */
+    /* 0x24 */ f32 du; /* the speed of u; it drives the ambience */
     /* 0x28 */ f32 field_0x28; /* InitCplook: 7.0; ActivateCplook divides the camera's fov by it (the zoom factor) */
-    /* 0x2C */ f32 fovMin;     /* UpdateCplook mixes it with fovMax by u; ActivateCplook sets it to the camera's fov / field_0x28 */
+    /* 0x2C */ f32 fovMin;     /* UpdateCplook mixes fovMax with it by u; ActivateCplook sets it to the camera's fov / field_0x28 */
     /* 0x30 */ f32 fovMax;     /* ActivateCplook sets it to the camera's fov */
     /* 0x34 */ void *ambience; /* reference pointer (UpdateCplook's pamb); InitCplook and bevy_camera_looks_reset clear it;
                                   CM_Destruct releases it */
     /* 0x38 */ void *field_0x38; /* reference pointer, cleared and released the same way */
-    /* 0x3C */ f32 radPanMin;  /* the pan limits: ActivateCplook sets the four limits from retail's data (the focus a STEP) or around the focus's heading */
+    /* 0x3C */ f32 radPanMin;  /* the pan limits: ActivateCplook sets the four limits from fixed ranges (the focus a JT) or around the focus's heading */
     /* 0x40 */ f32 radPanMax;
     /* 0x44 */ f32 radTiltMin; /* the tilt limits, clamped by GLimitLm */
     /* 0x48 */ f32 radTiltMax;
-    /* 0x4C */ f32 radPanSaved;  /* ActivateCplook saves the camera's pan, DeactivateCplook turns the camera back to it (not for a STEP) */
+    /* 0x4C */ f32 radPanSaved;  /* ActivateCplook saves the camera's pan, DeactivateCplook turns the camera back to it (not for a JT) */
     /* 0x50 */ f32 radTiltSaved;
     /* 0x54 */ s32 cActivate;  /* ActivateCplook increments it */
 };
@@ -198,7 +198,13 @@ struct CPVTABLE {
 
 struct CPOBJECT {
     u8 unknown_0x0[0xC];
+#ifdef __cplusplus
+    /* 0xC: the vtable pointer */
+    virtual void Activate() SLY2_HOST_TRAP   /* bevy_camera_policy_activate */
+    virtual void Deactivate() SLY2_HOST_TRAP /* bevy_camera_policy_deactivate */
+#else
     /* 0xC */ struct CPVTABLE *vtable;
+#endif
 };
 
 struct CPSTATE; /* one end of the blend; each reader defines the part it reads */
@@ -242,7 +248,7 @@ struct K30CAM CPLCY_BASE {
     /* 0x70 */ f32 previousDistance; /* the same, with currentDistance (update smooths it as the fov) */
     u8 unknown_0x74[0xC];
     /* 0x80 */ s128 currentPosition; /* bevy_classes_k30_cam_150ef0 */
-    /* 0x90 */ s128 currentTarget;
+    /* 0x90 */ s128 currentTarget;   /* bevy_classes_k30_cam_update loads it and previousTarget as Euler angles */
     /* 0xA0 */ f32 currentDistance;
     /* 0xA4 */ f32 radPan;       /* bevy_classes_k30_cam_activate_2 and bevy_classes_k30_cam_update decompose the camera's matrix into the pair */
     /* 0xA8 */ f32 radTilt;
@@ -272,7 +278,7 @@ struct CPATTACH CPLCY_BASE {
 
 struct CPATTACHSOURCE {
     u8 unknown_0x0[0x1BC];
-    /* 0x1BC */ f32 field_0x1BC; /* ActivateCpattach copies it into the camera manager */
+    /* 0x1BC */ f32 radFov; /* ActivateCpattach makes it the camera's target fov */
 };
 
 #ifndef __cplusplus
@@ -330,6 +336,8 @@ typedef char check_K30CAM_field_0xC4[((unsigned int)&((struct K30CAM *)0)->field
 extern "C" {
 QW PosCplookAnchor(CPLOOK *pcplook);
 void UpdateCameraZoneRailPosition(CPTN *pcptn, CPDEFI *pcpdefi);
+QW bevy_classes_k30_cam_150780(K30CAM *pcpz); /* where the camera stands */
+QW bevy_classes_k30_cam_1507f8(K30CAM *pcpz); /* where it looks */
 }
 #endif
 
