@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "alloc.h"
 #include "bmp.h"
+#include "new_13f888_api.h"
 extern "C" int ReadBufferedStreamBytes(void *, int, void *);
 extern "C" void SkipBufferedStreamBytes(void *, int);
-extern "C" int IsCurrentLevelListed(int, short *);
 extern "C" BMP *PidFindInIdTableA_1ed4e0(int);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 

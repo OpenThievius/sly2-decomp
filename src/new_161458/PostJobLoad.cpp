@@ -4,14 +4,17 @@
 #include "cref.h"
 #include "job.h"
 extern SW B_003DD490;
-extern "C" void PostLoLoad(JOB *);
-extern "C" int FIsCurrentJob(JOB *);
+struct LO;
+extern "C" void PostLoLoad(LO *plo);
+extern "C" s32 FIsCurrentJob(struct JOB *p);
 extern "C" int FJobRunning(JOB *);
-extern "C" void ApplyTaskToggles(JOB *, int, int, void *);
-extern "C" void ApplyTaskAnims(JOB *, int, int, void *, int);
+struct TASKTOGGLE;
+extern "C" void ApplyTaskToggles(void *owner, int state, int count, TASKTOGGLE *toggles);
+extern "C" void ApplyTaskAnims(JOB *pjob, s32 state, s32 canim, ANIMREC *aanim, s32 fPlay);
 extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 extern "C" int PvFindSaveVar(void *, void *, SAVEDATA *);
-extern "C" void *PloFindSwObject_thunk(void *, int, int, int);
+struct LO;
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 void PostJobLoad(JOB *job)
 {
     PostLoLoad(job);

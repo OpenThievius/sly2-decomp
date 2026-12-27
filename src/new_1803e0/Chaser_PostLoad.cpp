@@ -9,8 +9,10 @@
 extern "C" {
 CRV *PcrvNew(s32 oid, s32 ccv);
 void SetXfKind(SO *pso, XF *pxf, s32 kind);
-void func_0017F138(CHASER *pchaser);
-void func_0017F408(LO *ploContext, s32 centry, ANIMENTRY *aentry);
+struct SOHIT;
+void func_0017F138(SOHIT *psohit);
+struct LO;
+void func_0017F408(struct LO *ploContext, s32 centry, struct ANIMENTRY *aentry);
 
 void Chaser_PostLoad(CHASER *pchaser) {
     func_0017F138(pchaser);

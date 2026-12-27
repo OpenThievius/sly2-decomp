@@ -118,4 +118,21 @@ void func_001F4B58(SO *pso);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct PATHZONE;
+
+extern "C" {
+void AddAloToRenderTree(SO *pso);
+void AddSoGeomsToOxa(SO *pso);
+void DiscardSoXps(SO *pso);
+void RemoveAloFromRenderTree(SO *pso);
+void func_001F2500(SO *pso);
+void func_001F37C8(SO *so, PATHZONE *region);
+void func_001F3C10(SO *pso);
+void func_001F4BA8(SO *pso);
+void func_001F6A68(SO *pso);
+}
+#endif
+
 #endif

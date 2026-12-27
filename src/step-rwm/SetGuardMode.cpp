@@ -13,7 +13,7 @@ void SetAsegaMasterSpeed(ASEGA *, f32);
 void RemoveGuardPriorityClass(STEPGUARD *, int);
 void AddGuardPriorityClass(STEPGUARD *, int);
 void func_00206E50(STEPGUARD *);
-void func_00206DB0(STEPGUARD *);
+void func_00206DB0(void *pguard);
 void func_0012D108(void *, QW);
 void *PpoSwFocusBase(void *);
 void SetGuardMode(STEPGUARD *pguard, int mode);

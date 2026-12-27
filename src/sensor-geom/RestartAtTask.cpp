@@ -8,8 +8,8 @@ extern SW B_003DD490;
 extern const char RO_002A5238[]; // "oidPoCurrent"
 int IdCurrentLevel(void);
 LEVELID *PdescFromLevelRow(int);
-void RequestTransition(SW *, LEVELID *, int, int, int, int);
-void SetCurrentJob(JOB *);
+void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
+void SetCurrentJob(struct JOB *pjob);
 void SetTaskState(TASK *, int);
 CRef func_001D8B20(const CRef &value, const char *first, ...);
 void RestartAtTask(TASK *task)

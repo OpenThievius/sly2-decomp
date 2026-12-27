@@ -4,7 +4,6 @@
 
 extern "C" {
 void func_0017F1A0(SOHIT *);
-void func_0017F5B0(SOHIT *, void *);
 extern SO *g_2dfb80; /* the mount (Mount_Init stores a MOUNT there) */
 
 void Chaser_AdjustNewXp(SOHIT *chaser, XP *pxp, s32 iside) {

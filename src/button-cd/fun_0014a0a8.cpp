@@ -9,7 +9,8 @@ extern SW B_003DD490;
 void PostLoLoad(Path *);
 CRV *PcrvNew(int, int);
 LO *PloFindSwObject_thunk(SW *, int, int, Path *);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void MeasureCrv(CRV *);
 }
 

@@ -5,7 +5,8 @@
 extern "C" {
 extern SW B_003DD490;
 PO *PpoSwFocusBase(SW *);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 }
 
 /* for a JT focus, its binoculars' object (BINOC::so) is taken instead */

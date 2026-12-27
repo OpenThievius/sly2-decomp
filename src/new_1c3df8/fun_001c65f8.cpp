@@ -7,14 +7,15 @@
 extern "C" {
 float GRandInRange(float, float);
 RIP *CreateEffect(SW *, int, RIPG *);
-QW PosLoWorld(DPRIZE *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 ROWS3 *PmatLoWorld(DPRIZE *);
 int NewEmitter(int);
 void SetEmitterUnpositioned(int, int);
 void ShowCoinBlot(SW *);
-void bevy_camera_follow_activity(void *, int, DPRIZE *);
+void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 void SetDprizeDprizes(DPRIZE *, int);
-void func_001C67A0(DPRIZECOIN *, int);
+void func_001C67A0(void *pdprize, s32 unused);
 extern SW B_003DD490;
 extern void *D_002C0DA0[28];
 extern char B_002DEB30;

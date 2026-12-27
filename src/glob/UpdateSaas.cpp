@@ -5,7 +5,7 @@
 #include "saa.h"
 extern SW B_003DD490;
 extern "C" {
-int FUpdatableSaa__FP3SAA(SAA *);
+s32 FUpdatableSaa__FP3SAA(struct SAA *saa);
 void UpdateSaas(void)
 {
     CListWalk walk(&B_003DD490.slSaa);

@@ -5,8 +5,10 @@
 #define FIND_NEAREST 4 /* PloFindSwObject: the match nearest the context object */
 extern "C" {
 extern SW B_003DD490;
-void PostGuardLoad(STEPGUARDPOSTS *);
-LO *PloFindSwObject_thunk(SW *, int, int, STEPGUARDPOSTS *);
+struct STEPGUARD;
+void PostGuardLoad(STEPGUARD *guard);
+struct LO;
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 void PostLoadGuardPosts(STEPGUARDPOSTS *pguard)
 {
     int ipost = 0;

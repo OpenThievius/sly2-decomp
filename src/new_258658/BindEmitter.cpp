@@ -4,9 +4,10 @@ int memcmp(const void *, const void *, unsigned int);
 #include "alloc.h"
 #include "emitter.h"
 extern "C" {
-void PostLoLoad(EMITTER *);
+struct LO;
+void PostLoLoad(LO *plo);
 void *PloFindSwObject_thunk(void *, int, int, void *);
-struct EMITB *PemitbEnsureEmitter(EMITTER *, int);
+EMITB *PemitbEnsureEmitter(EMITTER *emitter, s32 ensk);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern char B_003DD490[];
 extern EMITBINFO D_002CE4A0;

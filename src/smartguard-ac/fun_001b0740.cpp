@@ -10,10 +10,10 @@ extern PAUSEMENU B_003D9ED0;
 extern PAUSELABELS D_002C01D0, D_002C01F0, D_002C0210;
 
 extern "C" {
-void bevy_camera_follow_activity(void *, int, int);
-void *PpoSwFocusBase(SW *);
+void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+struct PO;
+PO *PpoSwFocusBase(SW *psw);
 int CidGetBasic(void *);
-void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, BLOT *, PAUSELABELS *);
 }
 
 /* an item's pfnActivate: pushes the page of the character the player controls */

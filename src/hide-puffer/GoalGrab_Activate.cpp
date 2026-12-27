@@ -5,10 +5,13 @@
 extern "C" {
 void ClearGuardPathMode(STEPGUARD *pguard);
 void GoalAnimLeap_SetState(GOALGRAB *pgoal, int state);
-void func_00154038(void *psensor, void *flags, s32 sensorState);
-void func_00174950(GOAL *pgoal);
+struct SENSOR;
+struct LO;
+void func_00154038(SENSOR *sensor, LO *object, s32 state);
+void func_00174950(GOALANIM *goal);
 void func_001EEFC0(GOAL *pgoal);
-void func_0020AB68(STEPGUARD *pguard, void *panim, int mode, QW vec);
+struct AIMSTATE;
+void func_0020AB68(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook);
 extern QW g_2a2dd0;
 
 void GoalGrab_Activate(GOALGRAB *pgoal) {

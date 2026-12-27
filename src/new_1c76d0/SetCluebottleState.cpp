@@ -1,12 +1,17 @@
 #include "dprize.h"
 #include "clue.h"
 extern "C" {
-void *NewEmitter(int);
-void SetEmitterUnpositioned(void *, void *);
-QW PosLoWorld(DPRIZE *);
+struct AMB;
+AMB *NewEmitter(s32 sfxid);
+struct AMB;
+struct LO;
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void *SpawnSwHitFx(void *, int, QW, void *);
 CLUE *PpoolFromLoClone(DPRIZE *);
-int FIsBasicDerivedFrom(CLUE *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void SetClueFound(int, int);
 void ShowClueBlot(void *);
 void SetDprizeDprizes(DPRIZE *, int);

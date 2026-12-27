@@ -6,10 +6,12 @@
 extern SW B_003DD490;
 extern QW g_2a2dc0;
 extern "C" {
-void *PloNew(int, int, int, int);
+struct LO;
+struct SO;
+LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 void BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(MATRIX3Q *, QW, QW);
-void func_001A3610(LIGHT *, float);
-void func_001A3630(LIGHT *, float);
+void func_001A3610(struct LIGHT *light, f32 strength);
+void func_001A3630(struct LIGHT *light, f32 cone);
 }
 extern "C" void func_001A3260(struct SW *psw)
 {

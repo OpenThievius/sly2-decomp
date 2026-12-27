@@ -6,7 +6,7 @@ static const float angleLow[4] = {5.0121582e-09f, 3.7748947e-08f, 3.4473217e-08f
 static const float coefficients[11] = {0.33333334f, -0.2f, 0.14285715f, -0.111111104f, 0.09090887f, -0.07691876f, 0.06661073f, -0.058335703f, 0.04976878f, -0.03653157f, 0.01628582f};
 static const float one = 1.0f;
 static const float huge = 1.0e30f;
-float func_00244EF8(float); // fabsf, called out of line (the compiler inlines the fabsf name)
+float func_00244EF8(float); // fabsf, called out of line
 float atanf(float x) {
     float result, weight, square, odd, even;
     int highWord, absoluteWord, id;

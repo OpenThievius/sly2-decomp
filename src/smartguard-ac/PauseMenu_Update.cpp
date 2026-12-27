@@ -9,15 +9,15 @@ extern SW B_003DD490;
 #endif
 extern "C" {
 int FBlotLabelPlaying(BLOT *, int);
-int FJoyButtonPressed(void *, int);
+s32 FJoyButtonPressed(JOY *joy, s32 mask);
 void MemcardMenu_SetState(void *, int);
 void PauseMenu_AdjustOption(PAUSEMENU *, PAUSEPAGE *, PAUSEITEM *);
 void PauseMenu_ApplyOption(PAUSEMENU *, PAUSEITEM *);
 void PauseMenu_CancelOption(PAUSEMENU *, PAUSEITEM *);
 void PauseMenu_Close(PAUSEMENU *);
-void PauseMenu_SetState(PAUSEMENU *, int);
+void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state);
 CRef RefGetGameSaveValue(void *, SAVEDATA *);
-int UpdateJoyNavY(void *);
+s32 UpdateJoyNavY(JOY *self);
 int func_001B0078(PAUSEMENU *);
 void func_001D9870();
 extern char B_002E6550[];

@@ -122,7 +122,8 @@ extern "C" void GetLaserBeamPoints(LASER *, BEAM *, QW *, float *);
 
 extern "C" int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
 
-extern "C" int FIsBasicDerivedFrom(SO *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" int func_00205670(SO *, QW, QW, VECTOR *);
 
@@ -161,7 +162,7 @@ void AddLaserCustomXps(LASER *plaser, GEOM *pgeomOther, int cbsp, void *absp, vo
 
 extern "C" {
 void GetLaserBeamPoints(LASER *, BEAM *, QW *, float *);
-struct SO *PaloAbsorbWkr(WKR *);
+SO *PaloAbsorbWkr(WKR *pwkr);
 void *memset(void *, int, unsigned);
 }
 
@@ -197,7 +198,7 @@ void ClipLaserBeams(LASER *plaser, int unused)
     }
 }
 
-extern "C" void UpdateSo(LASER *);
+extern "C" void UpdateSo(SO *pso);
 
 void AdvanceLaserBeams(LASER *);
 
@@ -258,19 +259,21 @@ struct LASERBEAMLOS {
 
 extern "C" QW g_2a2dc0;
 
-extern "C" void func_001F3C70(LASER *);
+extern "C" void func_001F3C70(SO *pso);
 
 extern "C" int FInsideCmFrustrum(CM *, QW, QW);
 
-extern "C" void func_001A5FB8(void *, QW, QW, float, float);
+struct LO;
+extern "C" void func_001A5FB8(LO *plo, QW posA, QW posB, float width, float g);
 
-extern "C" void func_001A5EE8(void *, MATRIX4 *, float, float);
+struct LO;
+extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 
 extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 
 extern "C" MATRIX4 LoadMatrixFromPosRotScale(QW, MATRIX3Q *, float *);
 
-extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 extern "C" void RenderLaserSelf(LASER *laser)
 {

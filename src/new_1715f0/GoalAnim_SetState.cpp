@@ -15,9 +15,10 @@ extern "C" {
 s32 FIsGuardInSgs(STEPGUARD *, s32);
 void StartAnimref(ANIMREF *, STEPGUARD *, s32, f32);
 void StopAnimref(ANIMREF *);
-void func_001EF038(GOALANIM *);
+void func_001EF038(GOAL *goal);
 void func_00209788(void *, GOALANIM *);
-void func_00209790(void *, GOALANIM *);
+struct GUARDHEADING;
+void func_00209790(GUARDHEADING *pheading, struct GOALANIM *pgoal);
 }
 
 extern "C" void GoalAnim_SetState(GOALANIM *goal, s32 state)

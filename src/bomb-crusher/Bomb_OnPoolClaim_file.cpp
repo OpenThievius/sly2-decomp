@@ -8,13 +8,17 @@
 
 extern "C" void InferExpl(BOMB *, BOMB *);
 
-extern "C" s32 SetSoCnstrForce(BOMB *, s32);
+struct SO;
+extern "C" void SetSoCnstrForce(SO *pso, int cnstr);
 
-extern "C" s32 SetSoCnstrTorque(BOMB *, s32);
+struct SO;
+extern "C" void SetSoCnstrTorque(SO *pso, int cnstr);
 
-extern "C" void SetSoNoXpsAll(BOMB *, s32);
+struct SO;
+extern "C" void SetSoNoXpsAll(SO *pso, s32 fNoXps);
 
-extern "C" s32 func_001A58D0(BOMB *, s32, s32);
+struct LO;
+extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);
 
 extern "C" void func_001CB518();
 

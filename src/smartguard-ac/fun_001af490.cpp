@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pausemenu.h"
 extern "C" {
-void PauseMenu_SetState(PAUSEMENU *pmenu, int state);
+void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state);
 
 /* Leaves a sub-page. */
 void func_001AF490(PAUSEMENU *pmenu) {

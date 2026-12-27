@@ -8,9 +8,9 @@ extern "C" {
 void LoadXfmFromBrx(void *, BufferedStream *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-void ReadBufferedVector3(BufferedStream *, VECTOR *);
+int ReadBufferedVector3(void *stream, void *destination);
 float ReadBufferedFloat(BufferedStream *);
-int ReadBufferedU16(BufferedStream *);
+u16 ReadBufferedU16(BufferedStream *stream);
 int ReadBufferedU8(BufferedStream *);
 void HookupCg__FP2CG(CG *);
 }

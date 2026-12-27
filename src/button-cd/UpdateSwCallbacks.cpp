@@ -22,7 +22,7 @@ void RemoveSlEntry(void *, void *);
 CFrame *PframeNew(void);
 void func_00257058(CFrame **, CFrame *);
 void EvalScriptCall(void *, CPair *, CFrame *, CRef *);
-void CFrame_DeletingDestructor(CFrame *, int);
+void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 void CPairPtr_Destructor(CPair **, int);
 void CRef_Destruct(CRef *);
 void UnlinkPairNode(CPair *);

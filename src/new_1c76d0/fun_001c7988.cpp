@@ -2,7 +2,7 @@
 #include "coin.h"
 
 extern "C" {
-void func_001C7A08(COIN *coin);
+void func_001C7A08(struct COIN *coin);
 
 void func_001C7988(COIN *coin, s32 id, s32 lootkc) {
     func_001C7A08(coin);

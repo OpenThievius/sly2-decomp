@@ -15,7 +15,7 @@ void DecomposeRotateMatrixRad(MATRIX3 *, float *, VECTOR *);
 
 extern "C" {
 ROWS3 ConvertXfMat(int, XF *, ROWS3 *);
-QW ConvertXfVec(int, XF *, QW);
+QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
 void MatMulMatTransMat(ROWS3 *, XF *, ROWS3 *);
 
 void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *pso, ROWS3 *target, CLQ *pclqAngular, QW vTarget, CLQ *pclqLinear, float unused)

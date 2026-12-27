@@ -276,7 +276,8 @@ void UpdateBinoc(BINOC *binoc)
 }
 
 extern "C" {
-s32 FIsBasicDerivedFrom(void *, s32);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 void func_00201D78(BINOCRECON *, BINOC *);
 
@@ -326,11 +327,11 @@ extern "C" void SetBlotState(BLOT *, int);
 
 extern "C" void SetWantedBlotState(BLOT *, int);
 
-extern "C" void bevy_camera_follow_activity(void *, int, int);
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 
 extern "C" void func_0019D948(BINOCHUD *);
 
-extern "C" int PlayBlotSpriteLabel(BLOT *, int);
+extern "C" void PlayBlotSpriteLabel(BLOT *blot, int label);
 
 extern "C" void func_00227788(void *);
 

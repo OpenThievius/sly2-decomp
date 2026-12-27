@@ -26,7 +26,6 @@ struct EOPID {
 #include "eopid.h"
 #endif
 CRef RefSetPvsFromSplice(int cref, CRef *aref, OTYP *aotyp, void **apv);
-extern "C" CRef CRef_RefCoerceS32(CRef *pref);
 extern "C" CRef CRef_RefCoerceF32(CRef *pref);
 #ifdef __mips__
 extern "C" CRef RefSetPeopid(BASIC *pbasic, EOPID *peopid, CRef *pref)

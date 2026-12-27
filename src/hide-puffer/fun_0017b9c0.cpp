@@ -9,7 +9,8 @@
 #include "vu0inline.h"
 
 extern "C" {
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float GRandInRange(float, float);
 void FindClosestPointOnLine(QW, QW, QW, QW *, float *, float *);
 extern LM D_002BE710;

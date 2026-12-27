@@ -5,7 +5,8 @@
 #include "sw.h"
 
 extern "C" {
-void RecalcSwOxfFilterForObject(SW *, SOHITTURNER *);
+struct SO;
+void RecalcSwOxfFilterForObject(SW *world, SO *object);
 extern SW B_003DD490;
 extern float g_2a5654;
 }

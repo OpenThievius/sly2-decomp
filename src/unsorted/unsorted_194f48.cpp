@@ -238,7 +238,8 @@ extern "C" void func_00195608(SW *psw, int oid)
 
 extern "C" {
 LO *PloLeaseCloneObject(void *, int);
-void func_001A58D0(LO *, int, int);
+struct LO;
+void func_001A58D0(LO *plo, LO *ploParent, int grf);
 void FadeAloIn(LO *, float);
 }
 

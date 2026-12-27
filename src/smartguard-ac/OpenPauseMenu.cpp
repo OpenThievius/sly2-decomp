@@ -13,14 +13,14 @@ extern SW B_003DD490;
 extern JOBMENU B_003DA3C0;
 extern char B_002E6550[];
 extern PAUSELABELS D_002BFD38;
-int FSwLoadBusy(SW *);
+int FSwLoadBusy(struct SW *psw);
 int CGc_FFindScreen(void *);
-void *PpoSwFocusBase(SW *);
+struct PO;
+PO *PpoSwFocusBase(SW *psw);
 int FIsBasicDerivedFrom(void *, int);
 void SetBinocState(void *, int);
 int IEpisodeCurrent();
 int CidGetBasic(void *);
-void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, BLOT *, PAUSELABELS *);
 }
 /* Pushes the pause menu's first page with the items that apply now; 0 when the menu cannot open. */
 int OpenPauseMenu(PAUSEITEM *pitemCaller)

@@ -4,9 +4,11 @@
 #include "xf.h"
 
 extern "C" {
-void AddAloToRenderTree(ALO *);
+struct SO;
+void AddAloToRenderTree(SO *pso);
 void ReinsertSwRoot(SW *, sptr);
-void RemoveAloFromRenderTree(ALO *);
+struct SO;
+void RemoveAloFromRenderTree(SO *pso);
 extern SW B_003DD490;
 
 void func_0022FA20(ALO *palo)

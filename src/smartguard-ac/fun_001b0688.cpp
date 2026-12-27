@@ -1,5 +1,4 @@
 #include "pausemenu.h"
-extern "C" void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, BLOT *, PAUSELABELS *);
 extern PAUSEMENU B_003D9ED0;
 
 /* an item's pfnActivate: pushes the page of the item's sub-items */

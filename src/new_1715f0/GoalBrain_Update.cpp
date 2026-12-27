@@ -10,29 +10,31 @@
 #include "jtzappart.h"
 struct HITFX;
 extern "C" {
-int FGoalAnimDone(GOALANIM *);
-int FGoalNoticeDone(GOALNOTICE *);
+s32 FGoalAnimDone(struct GOALANIM *goal);
+s32 FGoalNoticeDone(struct GOALNOTICE *goal);
 int FGuardScriptDone(GOAL *);
-int FIsBasicDerivedFrom(void *, int);
-void GoalBrain_AbsorbDamage(GOALBRAIN *, int, sptr);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+void GoalBrain_AbsorbDamage(GOAL *goal, int damage, sptr source);
 void GoalBrain_ChooseNextCommand(GOALBRAIN *);
-int GoalBrain_FGotoTargetInWorld(GOALBRAIN *);
+u64 GoalBrain_FGotoTargetInWorld(GOALBRAIN *pbrain);
 void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 void HitFx_Remove(HITFX *);
 HITFX *PhitfxChooseForGuard(STEPGUARD *, HITFX *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void SetSearchGoal(GOALSEARCH *, GOAL *);
 HITFX *SpawnSwHitFx(SW *, int, QW, STEPGUARD *);
-int func_00172550(GOALSEARCH *);
+s32 func_00172550(struct GOALSEARCH *goal);
 void *func_00174898(LO *);
-int func_00177D20(GOALBRAIN *);
+s32 func_00177D20(struct GOALBRAIN *goal);
 int func_0017A9C0(GOAL *);
 int func_0017DE40(GOAL *);
 int func_0017EAE8(GOAL *);
 void func_001EEF98();
-int func_001EF0A8(GOALBRAIN *);
+s32 func_001EF0A8(GOAL *goal);
 int func_00208B38(STEPGUARD *, LO *);
-float func_00208BB0(STEPGUARD *);
+float func_00208BB0(void *pguard);
 extern SW B_003DD490;
 
 /* go for the target: flee it when func_00208B38 says so, else an animation goal aimed at it */

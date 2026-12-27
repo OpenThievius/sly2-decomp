@@ -6,7 +6,8 @@
 #include "goal.h"
 #include "link.h"
 #include "goals.h"
-extern "C" QW PosLoWorld(STEP *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" int FFindPathzoneCrv(void *, QW, QW, CRV *);
 extern "C" void MeasureCrv(CRV *);
 extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);

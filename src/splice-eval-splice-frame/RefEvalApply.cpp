@@ -8,12 +8,11 @@ struct ListRef : NilRef {
     void SetEmptyList() { Decref(); SetTag((TAGK)SCRIPTTOKEN_EmptyList); }
 };
 extern "C" {
-void CFrame_DeletingDestructor(CFrame *, int);
+void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 CPair *PpairNew(void);
 void func_00257058(CFrame **, CFrame *);
 CRef *SetScriptValueChain(CRef *, CPair *);
 CFrame *PframeNew(void);
-void bevy_splice_frame_set_parent(CFrame *, CFrame *);
 }
 struct FrameHandle {
     CFrame *p;

@@ -9,7 +9,7 @@
 struct CGV;
 struct ASTARNODE { CGV *pcgv; float sPriority; float sCost; ASTARNODE *pparent; int cStep; ASTARNODE *pnext; };
 
-extern "C" int IcgvFromPcgv__FP2CGP3CGV(CG *, CGV *);
+extern "C" s32 IcgvFromPcgv__FP2CGP3CGV(struct CG *pcg, struct CGV *pcgv);
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 

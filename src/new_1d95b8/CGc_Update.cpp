@@ -3,9 +3,10 @@ struct DL;
 #include "clock.h"
 extern "C" void ClearPadSelectFlags(int);
 int FIsDlEmpty__FP2DL(DL *);
-extern "C" int FJoyButtonPressed(void *, int);
-extern "C" int OpenPauseMenu(int);
-extern "C" void ForgetPadButtons(void *, int);
+extern "C" s32 FJoyButtonPressed(JOY *joy, s32 mask);
+struct PAUSEITEM;
+extern "C" int OpenPauseMenu(PAUSEITEM *pitemCaller);
+extern "C" void ForgetPadButtons(JOY *joy, s32 mask);
 extern "C" void PauseMenu_Update(void *);
 extern "C" void ShopMenu_Update(void *);
 extern "C" void GadgetMenu_Update(void *);

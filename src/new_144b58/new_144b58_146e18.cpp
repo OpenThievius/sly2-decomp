@@ -17,8 +17,8 @@ struct GOALMURRAYHOLD : GOAL {
 };
 
 extern "C" {
-int func_001EEFC0(GOAL *);
-int func_001EF038(GOAL *);
+void func_001EEFC0(GOAL *goal);
+void func_001EF038(GOAL *goal);
 void func_00146E18(GOALPARTNERATTACK *pgoal, int state) {
     int stateOld = pgoal->state;
     if (state != stateOld) {
@@ -39,9 +39,9 @@ void func_00146E18(GOALPARTNERATTACK *pgoal, int state) {
 }
 
 extern "C" {
-s32 SetMurrayState(MURRAY *, s32);
+void SetMurrayState(MURRAY *pmurray, int state);
 
-s32 func_001B8D30(MURRAY *, s32);
+void func_001B8D30(MURRAY *pmurray, int state);
 
 void func_001EEF70(GOAL *);
 
@@ -64,11 +64,13 @@ void func_00146EE0(GOALMURRAYHOLD *self)
 
 extern "C" void func_001EEF98(GOAL *);
 
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void SetStepRadTargetDir(void *, QW);
 
-extern "C" void SetStepRadTarget(void *, float);
+struct STEP;
+extern "C" void SetStepRadTarget(STEP *pstep, float rad);
 
 extern "C" float atan2f(float, float);
 

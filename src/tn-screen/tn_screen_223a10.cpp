@@ -11,6 +11,7 @@
 #include "vu0inline.h"
 #include "cstackframe.h"
 #include "tn.h"
+#include "util_splice_bif_api.h"
 
 extern "C" float FtndCptnSquishConstraint(void *unused, QW normal, void *unused2, QW *plane)
 {
@@ -26,15 +27,13 @@ struct CPTNVIEW {
     /* 0x34 */ s32 ftnd; /* CPTN::ftnd: set to 4 (free) when the straight line to the eye is blocked */
 };
 
-extern "C" QW PosLoWorld(LO *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, SOBSP ***);
 
 extern "C" QW FindCmClosestClearPos(int, SOBSP **, QW, float);
 
 extern "C" int FFindCmClearInterval(int, SOBSP **, QW, QW, float, float *, float *);
-
-extern "C" void ConvertOffsetToCylindrical(QW, float *, float *, float *);
 
 extern "C" QW ComputePolarOffset(float, float, float);
 

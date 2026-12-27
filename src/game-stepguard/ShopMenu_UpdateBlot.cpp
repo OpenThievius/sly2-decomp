@@ -3,7 +3,7 @@
 #include "blot.h"
 #include "fbsprite.h"
 extern "C" {
-void SwitchBlotSpriteLabel(BLOT *, int, void *);
+void SwitchBlotSpriteLabel(BLOT *blot, s32 label, s32 *currentLabel);
 int ShopMenu_IrowEnd(SHOPMENU *);
 void StopBlotSpriteLabel(BLOT *, int);
 void ResetBlotSpriteAtDepth(BLOT *, int, int);

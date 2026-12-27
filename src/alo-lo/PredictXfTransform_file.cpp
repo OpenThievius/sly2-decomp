@@ -15,8 +15,7 @@
 #include "matrix3q.h"
 #include "vu0class.h"
 #include "vectorquad.h"
-
-extern "C" int FXfKindHasVelocity(int kind);
+#include "alo_lo_api.h"
 
 extern "C" QW GetXfDofValue(XF *, XF *);
 
@@ -154,8 +153,6 @@ extern "C" void EvaluateBezierPos__FfffP6VECTORN63_230CF0(float, float, float, Q
 extern "C" int FActDrivesXf(ACTASEG *);
 
 extern "C" int FAsegaGone(ASEGA *);
-
-extern "C" void RefreshXfActSegment(ALO *, XF *);
 
 extern "C" SW B_003DD490;
 

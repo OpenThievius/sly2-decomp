@@ -3,7 +3,6 @@
 #include "sndsystem.h"
 
 extern "C" SNDSYSTEM B_003DD040;
-extern "C" s32 *func_001FD028(SNDSYSTEM *, s32);
 
 extern "C" int GetAmbKind(AMB *pamb)
 {

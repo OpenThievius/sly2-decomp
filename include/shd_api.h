@@ -11,4 +11,13 @@ extern "C" {
 void BuildClutGifs__FP4CLUTiP4GIFS(CLUT *palette, s32 block, GIFS *gifs);
 }
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct TEX;
+
+extern "C" {
+u64 func_001EA6C8(TEX *ptex, int iframe, int ipalette);
+}
+#endif
+
 #endif

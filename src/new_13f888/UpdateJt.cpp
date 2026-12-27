@@ -8,7 +8,7 @@
 extern "C" {
 void UpdateStep(JT *pjt, float dt);
 void UpdateJtGadgets(JT *pjt);
-int FButtonPressedWithin(JOY *pjoy, int grfbtn, float dt);
+s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void func_00140338(JT *pjt);
 void func_00144640(void *pvVjoy);
 int func_001449C8(void *pvVjoy);
@@ -20,7 +20,7 @@ void UpdateJtLookRig(JT *pjt);
 int FAsegaGone(void *pasega);
 void ReleaseAsegaHandle(void **ppasega);
 int FActiveCplcy(void *pcplcy);
-int GrfbtnVjoyPressedWithin(JOY *pjoy, int grfbtn, float dt);
+s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 void ClearPadPressedBits(JOY *pjoyGlobal, int grfbtn);
 void GadgetMenu_Open(void *pgadgetmenu);
 extern char B_002DE2E0;

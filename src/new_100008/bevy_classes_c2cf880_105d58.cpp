@@ -3,7 +3,7 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddScriptContext(BASIC *, int);
+extern "C" void AddScriptContext(void *pscript, int oid);
 
 extern "C" CRef RefAddScriptContext(BASIC *object, int count, CRef *args)
 {

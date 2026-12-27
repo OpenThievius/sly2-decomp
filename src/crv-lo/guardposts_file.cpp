@@ -17,6 +17,7 @@
 #include "ps2inline.h"
 #include "cstackframe.h"
 #include "suv_api.h"
+#include "util_splice_bif_api.h"
 
 extern "C" int FGoalAnimDone(void *);
 
@@ -26,7 +27,8 @@ extern "C" int GoalFollowCrv_FAtEnd(void *);
 
 extern "C" NOTICE *PsenseFindNotice(void *, LO *, int);
 
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void func_00155AE0(GOALPOSTWATCH *, int);
 
@@ -34,7 +36,8 @@ extern "C" LO *func_00155A68(GOALPOSTWATCH *);
 
 extern "C" void func_001EEF98(GOALPOSTWATCH *);
 
-extern "C" int func_001EF0A8(GOALPOSTWATCH *);
+struct GOAL;
+extern "C" s32 func_001EF0A8(GOAL *goal);
 
 extern QW g_2a2dd0;
 
@@ -106,8 +109,6 @@ extern "C" float RadNormalize__Ff(float rad);
 extern "C" QW ComputePolarOffset(float rad, float sXY, float sZ);
 
 extern "C" QW ComputeDirectionFromAngles(float radPan, float radTilt, float sRadius);
-
-extern "C" void ConvertOffsetToSpherical(QW vec, float *pradPan, float *pradTilt, float *psRadius);
 
 extern "C" void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, GEOM **, LSG *);
 

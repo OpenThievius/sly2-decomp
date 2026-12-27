@@ -20,7 +20,7 @@ struct KEYCHANNEL {
 extern "C" {
 unsigned short ReadBufferedU16(void *stream);
 float ReadBufferedFloat(void *stream);
-void *AllocateZeroedFrontMemory(void *request);
+void *AllocateZeroedFrontMemory(ALLOCREQ *request);
 }
 
 /* Reads the channel's keys from the level file; their times are stored in frames. */

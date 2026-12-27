@@ -4,11 +4,12 @@
 #include "sw.h"
 #include "tasktoggle.h"
 extern "C" SW B_003DD490;
-extern "C" void PostLoLoad(TASK *);
+struct LO;
+extern "C" void PostLoLoad(LO *plo);
 extern "C" void AppendSlEntry(SLLIST *, TASK *);
-extern "C" int FIsCurrentTask(TASK *);
+extern "C" s32 FIsCurrentTask(struct TASK *p);
 extern "C" int FTaskRunning(TASK *);
-extern "C" void ApplyTaskToggles(TASK *, int, int, TASKTOGGLE *);
+extern "C" void ApplyTaskToggles(void *owner, int state, int count, TASKTOGGLE *toggles);
 extern "C" void ApplyTaskAnims(TASK *, int, int, ANIMREC *, int);
 extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
 extern "C" TASK *PloFindSwObject_thunk(SW *, int, int, int);

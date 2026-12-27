@@ -11,7 +11,8 @@ enum SEEK { SEEK_X };
 extern char B_002DEB30[];
 extern "C" {
 extern SW B_003DD490;
-void *PloFindSwObject_thunk(void *, int, int, void *);
+struct LO;
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 struct ASEGA *PasegaEnsureAseg__FP4ASEGP3ALO4SEEKffi(ASEG *, void *, SEEK, float, float, int);
 void TriggerRsmg(void *, int, void *, void *, int);
 void StartJsg(void *, LO *);

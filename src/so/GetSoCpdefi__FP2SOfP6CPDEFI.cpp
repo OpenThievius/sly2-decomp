@@ -5,7 +5,7 @@
 #include "clock.h"
 #include "tn.h"
 extern "C" CLOCK g_2dded0;
-extern "C" QW VelocityXfAtPos(XF *, void *, QW);
+extern "C" QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
 void TiltMatUpright(MATRIX3 *, MATRIX3 *, MATRIX3 *);
 extern "C" float atan2f(float, float);
 

@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "goals.h"
 extern "C" void func_001EEF98();
-extern "C" int func_001EF0A8(GOALREACT *);
+extern "C" s32 func_001EF0A8(GOAL *goal);
 extern "C" int FGoalAnimDone(GOAL *);
 extern "C" void func_00175488(GOALREACT *, int);
 extern "C" void func_00175600(GOALREACT *pgoal)

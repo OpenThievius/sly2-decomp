@@ -12,7 +12,8 @@ extern QW g_2a2dd0;
 extern const float D_002A45A8;
 LO *PloFindSwObject_thunk(SW *, int, int, LO *);
 LO *func_001C4AF8(SW *, QW);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW ConvertXfVec(XF *, XF *, QW);
 void ResortXfActList(ALO *, XF *);
 }

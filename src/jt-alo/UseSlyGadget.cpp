@@ -19,24 +19,26 @@ extern float B_003E1BEC;
 #endif
 extern float D_002BF3EC;
 extern float D_002BF3F0;
-void bevy_camera_follow_activity(ACT *, int, void *);
+void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 void CarryThrow_SetState(void *, int);
 void SendEmptyMessage(int);
-int FGadgetObjKept(void *);
-unsigned GrfbtnJtGadget(void *, int);
-void *NewEmitter(int);
+int FGadgetObjKept(GADGETOBJ *pgadget);
+struct JT;
+unsigned GrfbtnJtGadget(JT *pjt, int gadget);
+struct AMB;
+AMB *NewEmitter(s32 sfxid);
 GADGETOBJ *PloLeaseCloneObject(void *, int);
 void SetClockRate(CLOCK *, int, float);
 void SetEmitterUnpositioned(void *, int);
 void SetJmpBodyState(void *, int, int);
 void SetJmpState(void *, int, int, int);
-void SetJtState(void *, int, int);
-void SpendJtGadgetPower(void *, int);
+void SetJtState(SLY *psly, int jtsNew, int jtbsNew);
+struct JT;
+void SpendJtGadgetPower(JT *jt, int gadget);
 void StartAttach(void *, int, LO *, int);
 void VirtualRefPtr_Assign(void **, void *);
 void func_00141D38(void *, int);
 void func_0018D698(LO *, GADGETSLOT *, LO *);
-GADGETSLOT *func_0018D6F8(SLY *, int);
 }
 extern "C" void UseSlyGadget(SLY *psly, int gadget)
 {

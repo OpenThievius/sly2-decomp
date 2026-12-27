@@ -10,7 +10,8 @@
 #include "murray.h"
 
 extern "C" {
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float RadNormalize__Ff(float);
 float atan2f(float, float);
 void RetractAsegaHandle(ASEGA **);
@@ -20,7 +21,8 @@ void FixStepAngularVelocity__FP4STEP(STEP *);
 void ApplyAsegToHandle(ASEG *, LO *, float, float, int, void *);
 float *PeaFindAsegLabel(ASEG *, int);
 void func_00131A90(ASEGA *, float);
-ASEGCHN *PchnFindAseg(ASEG *, LO *, int, int);
+struct SO;
+ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 void func_001431D0(JT *);
 extern const float RO_002C09F0;
 extern QW g_2a2dd0;

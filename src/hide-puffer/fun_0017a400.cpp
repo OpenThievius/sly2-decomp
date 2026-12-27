@@ -4,7 +4,9 @@
 #include "sly2.h"
 extern "C" {
 void GoalAnim_Update(GOALANIM *pgoal);
-void func_00209840(void *, void *);
+struct GUARDHEADING;
+struct MATRIX3Q;
+void func_00209840(struct GUARDHEADING *pheading, struct MATRIX3Q *pmat);
 
 void func_0017A400(GOALJUMP *pgoal) {
     GoalAnim_Update(pgoal);

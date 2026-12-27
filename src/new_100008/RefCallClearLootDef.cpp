@@ -3,7 +3,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct LOOT;
-extern "C" void func_0013C440(LOOT *);
+extern "C" void func_0013C440(struct LOOT *loot);
 
 extern "C" CRef RefCallClearLootDef(LOOT *loot, int count, CRef *args)
 {

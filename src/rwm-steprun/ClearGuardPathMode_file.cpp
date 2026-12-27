@@ -66,7 +66,7 @@ void SetGuardPathTarget(STEPGUARD *guard, void *ptarget, int nPath)
     }
 }
 
-extern "C" s64 GrfsgsFromSgs(int);
+extern "C" u64 GrfsgsFromSgs(int sgs);
 
 extern "C" s32 NGuardAlertLevel(STEPGUARD *guard) {
     if (guard->grfsgs & GrfsgsFromSgs(7)) {
@@ -121,11 +121,12 @@ struct PLO : LO { int count; STEPGUARD **array; };
 
 extern "C" char B_003DD490[];
 
-extern "C" void PostLoLoad(void *);
+struct LO;
+extern "C" void PostLoLoad(LO *plo);
 
 extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 
-extern "C" void *PvAllocSwImpl__Fi(void *);
+extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *request);
 
 void PostGuardRespawnerLoad(PLO *plo)
 {
@@ -147,13 +148,15 @@ extern "C" const float RO_FLT_002A88CC;
 
 extern "C" float g_2c3dbc;
 
-extern "C" void UpdateLo(void *);
+struct LO;
+extern "C" void UpdateLo(LO *plo);
 
 extern "C" void *func_00205458(void *, int);
 
 extern "C" void GoalBrain_SetCommand(void *, void *);
 
-extern "C" void ResetSensorStates(void *);
+struct SENSOR;
+extern "C" void ResetSensorStates(SENSOR *sensor);
 
 extern "C" void func_0020B590(PLO *plo)
 {

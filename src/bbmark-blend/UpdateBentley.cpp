@@ -10,7 +10,8 @@
 
 struct SW;
 extern "C" {
-void BuildJtTargetList(SW *, JT *, int);
+struct JT;
+void BuildJtTargetList(void *pv, JT *pjt, int grf);
 float GLimitAbs__Fff(float, float);
 float RadNormalize__Ff(float);
 void SetAsegaSpeed(ASEGA *, float);
@@ -28,7 +29,7 @@ void UpdateZapPost(void *);
 void bevy_player_p18_gadget_glide_steer(void *);
 void func_00135EB0(BENTLEY *);
 int func_001430C8(JT *);
-void func_002046F0(JT *, STEPGUARD *);
+void func_002046F0(void *pstep, void *plo);
 QW func_00204E38(JT *, ASEGA *, float);
 extern SW B_003DD490;
 extern float D_FLT_002BC934;

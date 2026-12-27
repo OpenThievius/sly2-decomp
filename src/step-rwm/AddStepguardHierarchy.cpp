@@ -6,7 +6,8 @@
 extern SW B_003DD490;
 extern "C" {
 void AppendDlEntry(DL *, void *);
-void func_001F3EA8(void *);
+struct SO;
+void func_001F3EA8(SO *self);
 extern f32 RO_002A8868;
 
 void AddStepguardHierarchy(STEPGUARD *pguard) {

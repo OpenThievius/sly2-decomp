@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
 extern "C" {
-s32 func_00237EA8(const char *path, s32 mode);
+int func_00237EA8(const char *path, int flags, ...);
 s32 sceRead(s32 fd, void *buffer, s32 size);
 s32 sceClose(s32 fd);
 extern char D_002C8378[0xE];

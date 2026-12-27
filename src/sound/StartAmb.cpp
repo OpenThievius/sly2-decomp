@@ -5,7 +5,7 @@
 /* a sound of kind 2 is a looping voice that reports back through OnAmbVoiceStarted */
 extern "C" {
 s32 *func_001FD028(SNDSYSTEM *, s32 sfxid);
-s16 func_001FD070(SNDSYSTEM *, s32 *);
+s32 func_001FD070(SNDSYSTEM *psnd, s32 *pbank);
 void *memset(void *, int, unsigned);
 void func_00232320(SNDPLAY *, void (*)(int, AMB *), AMB *);
 void func_002322F0(SNDPLAY *);

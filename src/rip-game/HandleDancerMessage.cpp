@@ -16,7 +16,8 @@ struct DANCERVTABLE { u8 unknown_0x0[0x118]; short delta; short index; void (*fn
 struct DANCERVTVIEW { u8 unknown_0x0[0xC]; DANCERVTABLE *vt; };
 
 extern "C" {
-void HandlePoMessage(DANCER *, int, ASEGMSG *);
+struct PO;
+void HandlePoMessage(PO *ppo, int msgid, void *pv);
 QW func_00204E38(DANCER *, ASEGA *, float);
 }
 extern "C" void HandleDancerMessage(DANCER *dancer, int message, ASEGMSG *event)

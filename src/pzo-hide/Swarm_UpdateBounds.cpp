@@ -1,7 +1,9 @@
 #include "sly2.h"
 #include "pzo_hide.h"
-extern "C" void UpdateSoBounds(void*);
-extern "C" void GetCrvBounds(void*, QW*, QW*);
+struct SO;
+extern "C" void UpdateSoBounds(SO *pso);
+struct CRV;
+extern "C" void GetCrvBounds(CRV *pcrv, QW *pposMin, QW *pposMax);
 extern "C" void ExtendSoBounds(void*, QW, float);
 extern "C" void Swarm_UpdateBounds(SWARM* swarm)
 {

@@ -4,7 +4,8 @@
 extern SW B_003DD490;
 extern "C" {
 void RemoveLoHierarchy(SPIRE *pspire);
-void RemoveDlEntry(DL *, SPIRE *);
+struct DL;
+void RemoveDlEntry(DL *pdl, void *pv);
 
 void Spire_RemoveLoHierarchy(SPIRE *pspire) {
     RemoveLoHierarchy(pspire);

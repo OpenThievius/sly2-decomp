@@ -10,9 +10,11 @@ void GetJtFocusScore(JT *, STEPGUARD *, STEPGUARD **, float *, float *);
 u64 GrfsgsFromSgs(int);
 int FIsGuardInSgs(STEPGUARD *, int);
 GOAL *func_00205458(STEPGUARD *, int);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int func_00227C90(LO *, QW);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 }
 struct LM;
 int FCheckLm(LM *, float);

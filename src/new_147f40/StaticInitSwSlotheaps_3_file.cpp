@@ -15,7 +15,7 @@ extern "C" SW B_003DD490;
 
 extern "C" PO *PpoSwFocusBase(SW *);
 
-extern "C" QW PosLoWorld(LO *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" int FFindDlEntry(DL *, void *);
 

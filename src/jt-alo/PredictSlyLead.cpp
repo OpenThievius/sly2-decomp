@@ -3,7 +3,8 @@
 #include "lead.h"
 
 
-extern "C" void PredictLoLead(SLY *self, LEAD *plead, float dt);
+struct LO;
+extern "C" void PredictLoLead(LO *plo, LEAD *plead, float dt);
 
 void PredictSlyLead(SLY *self, LEAD *plead, float dt) {
     PredictLoLead(self, plead, dt);

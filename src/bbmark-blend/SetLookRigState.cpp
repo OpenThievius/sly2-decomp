@@ -1,5 +1,6 @@
 #include "sly2.h"
 #include "lookrig.h"
+#include "new_204250_api.h"
 struct TARGET;
 extern "C" {
 void ApplyAsegToHandle(void *, void *, int, void *, float, float);
@@ -7,7 +8,6 @@ void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(void *, int, void *, floa
 QW ConvertAloPos(void *, void *, QW);
 void FixStepAngularVelocity__FP4STEP(void *);
 void ReblendAsegbl(void *);
-void SetStepRadTargetDir(void *, QW);
 void func_00131A90(void *, float);
 void func_00131B10(void *, void *, void *);
 extern QW g_2a2dd0;

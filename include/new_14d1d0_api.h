@@ -7,4 +7,13 @@ extern "C" {
 void func_0014D470(void *pv);
 }
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct MATRIX4;
+
+extern "C" {
+void CombineEyeLookAtProj(const MATRIX4 *eye, const MATRIX4 *proj, MATRIX4 *out);
+}
+#endif
+
 #endif

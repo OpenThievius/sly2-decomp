@@ -2,7 +2,8 @@
 #include "types.h"
 #include "pzo_hide.h"
 extern "C" void SwarmGroup_LayoutBands(SWARM *, SWARMGROUP *);
-extern "C" float SMaxCrv(CRV *);
+struct CRV;
+extern "C" f32 SMaxCrv(struct CRV *crv);
 extern "C" void Swarm_SetRiderState(SWARM *, SWARMRIDER *, int);
 void SwarmGroup_PlaceRiders(SWARM *pswarm, SWARMGROUP *pgroup)
 {

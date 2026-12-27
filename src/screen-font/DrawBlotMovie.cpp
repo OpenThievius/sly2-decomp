@@ -41,7 +41,8 @@ void func_002185D0(SPRITE *);
 void AddBlotSetupPacket(BLOT *);
 void func_00217298(BLOT *, int, float); // adds the draw that changes the mask state
 void DrawMovieCharacter(MOVIECHAR *, AFFINE2D *, DRAWCONTEXT *, int);
-void ClearSl(void *);
+struct SL;
+void ClearSl(SL *psl);
 extern VIFS g_2dea28;
 }
 

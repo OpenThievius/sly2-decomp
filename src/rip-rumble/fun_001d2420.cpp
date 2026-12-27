@@ -2,7 +2,8 @@
 #include "ps2inline.h"
 #include "vehicle.h"
 #include "crv.h"
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 /* rewinds the path and puts its points at the vehicle's height */
 void func_001D2420(VEHICLE *pvehicle)
 {

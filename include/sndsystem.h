@@ -131,4 +131,13 @@ SLY2_OFFSET_CHECK(SNDSYSTEM, cpamb, 0x204);
 SLY2_OFFSET_CHECK(SNDSYSTEM, queue, 0x208);
 SLY2_OFFSET_CHECK(SNDSYSTEM, pambC, 0x228);
 SLY2_OFFSET_CHECK(SNDSYSTEM, total, 0x24C);
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+s32 *func_001FD028(SNDSYSTEM *psnd, int imap);
+int func_001FD080(SNDSYSTEM *psnd, void *record);
+}
+#endif
+
 #endif

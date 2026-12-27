@@ -8,7 +8,8 @@
 #include "vu0inline.h"
 
 extern "C" {
-XF *func_001F4C58(JT *, int, int);
+struct SO;
+XF *func_001F4C58(SO *pso, int oid, int dof);
 ACT1 *func_0012DC18(JT *, XF *, int, int, int, QW);
 QW DecomposeRotateMatrixEuler(MATRIX3Q *);
 void RemoveLookat(void *);

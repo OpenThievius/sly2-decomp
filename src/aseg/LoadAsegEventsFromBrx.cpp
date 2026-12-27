@@ -13,7 +13,7 @@ extern "C" {
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-int ReadBufferedRange(BufferedStream *, LM *);
+int ReadBufferedRange(void *stream, void *destination);
 }
 static inline void *PvAllocSwClear(int cb)
 {

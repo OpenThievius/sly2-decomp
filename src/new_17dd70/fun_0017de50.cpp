@@ -8,14 +8,15 @@
 
 extern "C" {
 int FGoalAnimDone(GOAL *);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void func_0017E0E0(GOALFLEE *);
 void func_0017E278(GOALFLEE *, int);
 QW func_001C1EC0(GOALTARGET *, QW);
 void func_001EEF98(GOAL *);
 int func_001EF0A8(GOAL *);
 int func_00208B38(STEPGUARD *, void *);
-float func_00208BB0(STEPGUARD *);
+float func_00208BB0(void *pguard);
 int func_00209098(STEPGUARD *);
 extern const float RO_002BE760;
 extern const float RO_002BE764;

@@ -20,6 +20,7 @@
 #include "ub_light_api.h"
 #include "crefhelpers.h"
 #include "ctypeflags.h"
+#include "sdk_api.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define SYMTAB_BUCKETS 53           // SYMTAB::bucket
@@ -428,8 +429,6 @@ extern "C" void SetSndPlaybackMode(SNDSYSTEM *, s32);
 extern "C" void SetSndbankVolumeFactor(SNDSYSTEM *, int, float, int);
 
 extern "C" int func_001A2C98(void);
-
-extern "C" u32 func_0023E1C8(float);
 
 extern "C" SNDSYSTEM B_003DD040;
 

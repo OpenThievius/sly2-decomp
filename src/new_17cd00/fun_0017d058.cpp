@@ -4,7 +4,7 @@
 #include "goalb9.h"
 #include "clock.h"
 #include "goals.h"
-extern "C" void Goal_Pop(GOAL **);
+#include "goal.h"
 extern "C" GOAL *func_00205438(STEPGUARD *, int);
 extern "C" void func_0017D058(GOALB9 *pgoal, int state)
 {

@@ -62,7 +62,7 @@ s32 FStgSwitchInStageRange_1BBBB0(STGSWITCH *);
 
 STGENT *PactAddStgAction_1BBBB0(STGSWITCH *, s32);
 
-void func_001F6978(STGSWITCH *, s32);
+void func_001F6978(SO *pso, int oid);
 
 void AddStgActionShowGlob(STGSWITCH *pstg, s32 arg) {
     if (FStgSwitchInStageRange_1BBBB0(pstg) == 0) {
@@ -78,7 +78,7 @@ s32 FStgSwitchInStageRange_1BBC08(STGSWITCH *);
 
 STGENT *PactAddStgAction_1BBC08(STGSWITCH *, s32);
 
-void func_001F6AC8(STGSWITCH *, s32);
+void func_001F6AC8(SO *pso, int alo);
 
 void AddStgActionEnablePart(STGSWITCH *pstg, s32 arg) {
     if (FStgSwitchInStageRange_1BBC08(pstg) == 0) {
@@ -103,7 +103,7 @@ s32 FStgSwitchInStageRange_1BBC98(STGSWITCH *);
 
 STGENT *PactAddStgAction_1BBC98(STGSWITCH *, s32);
 
-void func_001F69F8(STGSWITCH *, s32);
+void func_001F69F8(SO *pso, s32 oid);
 
 void AddStgActionHideGlob(STGSWITCH *pstg, s32 arg) {
     if (FStgSwitchInStageRange_1BBC98(pstg) == 0) {
@@ -119,7 +119,7 @@ s32 FStgSwitchInStageRange_1BBCF0(STGSWITCH *);
 
 STGENT *PactAddStgAction_1BBCF0(STGSWITCH *, s32);
 
-void func_001F6B48(STGSWITCH *, s32);
+void func_001F6B48(SO *pso, int alo);
 
 void AddStgActionDisablePart(STGSWITCH *pstg, s32 arg) {
     if (FStgSwitchInStageRange_1BBCF0(pstg) == 0) {
@@ -132,7 +132,7 @@ void AddStgActionDisablePart(STGSWITCH *pstg, s32 arg) {
 
 extern "C" STGENT *PactAddStgAction_1BBD48(STGSWITCH *, int);
 
-extern "C" int *AllocateBackMemory(ALLOCREQ *);
+extern "C" void *AllocateBackMemory(ALLOCREQ *request);
 
 extern "C" void func_001BBD48(STGSWITCH *pstg, int first, int second) {
     STGENT *pent = PactAddStgAction_1BBD48(pstg, STGENTK_TaskStates);

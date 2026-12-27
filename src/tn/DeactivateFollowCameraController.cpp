@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cplcy.h"
 
-extern "C" void DeactivateCplcy(CPTN *);
+extern "C" void DeactivateCplcy(struct CPLCY *policy);
 
 // Lets go of the tunnel and its camera step.
 extern "C" void DeactivateFollowCameraController(CPTN *pcptn)

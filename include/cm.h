@@ -176,4 +176,13 @@ void UpdateCmLast(CM *pcm);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct MATRIX4;
+
+extern "C" {
+void SetCmPosMat(CM *pcm, MATRIX4 *pmat);
+}
+#endif
+
 #endif

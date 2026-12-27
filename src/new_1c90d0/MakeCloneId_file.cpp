@@ -151,7 +151,7 @@ extern "C" CLONEPOOL *PloNew(int, void *, int, int);
 
 extern "C" void InvalidateXfmMatWorld(XFM *);
 
-extern "C" void SetLoGrfzon(LO *, unsigned);
+extern "C" void SetLoGrfzon(LO *plo, int grf);
 
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
@@ -181,7 +181,7 @@ extern "C" int CploFindSwObjects(SW *, int, int, int, SCOPE *, int, LO **);
 
 extern "C" void func_0022D670(XF *);
 
-extern "C" void func_0022D698(XF *);
+extern "C" void func_0022D698(void *pv);
 
 extern "C" void LoadSwObjectsFromBrx(void *, void *, PLOARRAY *);
 
@@ -385,7 +385,7 @@ extern "C" unsigned MakeCloneId_1CA500(int, int);
 
 extern "C" void *AllocateZeroedFrontMemory_1CA500(ALLOCREQ *);
 
-extern "C" QW PosLoWorld(LO *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" ROWS3 *PmatLoWorld(LO *);
 
@@ -439,7 +439,7 @@ extern "C" void InitCloneSets(SW *sw) {
 }
 
 extern "C" {
-void InitXfm(LO *plo);
+void InitXfm(XFM *pxfm);
 
 void func_001A6CA8(LO *plo, s32 arg);
 
@@ -453,13 +453,13 @@ void func_001CA788(CLONEPOOL *ppool) {
 /* CLONEPOOL under the name its clone method's symbol carries */
 struct XFMOPTIONS : CLONEPOOL {};
 
-extern "C" void CloneXfm(XFMOPTIONS *, XFMOPTIONS *);
+extern "C" void CloneXfm(XFM *pxfmNew, XFM *pxfmSrc);
 
 extern "C" void *PvAllocSwCopyImpl__FiPv_1CA7B8(ALLOCREQ *, void *);
 
 extern "C" void PframeClone(CFrame **, CFrame *, XFMOPTIONS *);
 
-extern "C" void CFrame_DeletingDestructor(CFrame *, int);
+extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 
 extern "C" void func_00259A88(CFrame *);
 
@@ -845,8 +845,10 @@ extern "C" void func_001CB4E0(LO *self, LO *other)
 extern "C" void func_001CB4E0_1CB518(void *, void *);
 extern "C" void func_001F7A68(void *, int);
 extern "C" QW PosLoWorld_1CB518(void *);
-extern "C" void *PpathzoneFindPos(QW, int);
-extern "C" void func_001F37C8(void *, void *);
+struct PATHZONE;
+extern "C" PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault);
+struct PATHZONE;
+extern "C" void func_001F37C8(SO *so, PATHZONE *region);
 
 extern "C" void func_001CB518(SO *so, void *pool)
 {

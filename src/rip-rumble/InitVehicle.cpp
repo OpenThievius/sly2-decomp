@@ -4,7 +4,8 @@
 /* the type InitVehicle's symbol names */
 struct VEH : VEHICLE {};
 
-extern "C" void InitPo(VEHICLE *);
+struct PO;
+extern "C" void InitPo(PO *ppo);
 void InitVehicle(VEH *vehicle)
 {
     InitPo(vehicle);

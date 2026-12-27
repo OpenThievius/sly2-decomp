@@ -5,7 +5,8 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "lead.h"
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" QW g_2a2dc0;
 extern "C" QW g_2a2da0;
 extern "C" float g_2be6c4;

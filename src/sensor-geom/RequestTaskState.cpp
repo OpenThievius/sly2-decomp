@@ -3,7 +3,7 @@
 #include "causescope.h"
 extern "C" void SetTaskState(TASK *, int);
 extern "C" void RefuseTaskState(TASK *, int);
-extern "C" void LeaveTaskIfCurrent(TASK *);
+extern "C" void LeaveTaskIfCurrent(struct TASK *task);
 void RequestTaskState(TASK *task, int request, int causeArg)
 {
     CAUSESCOPE scopeTask(task, task->cause, causeArg);

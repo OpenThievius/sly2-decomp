@@ -41,7 +41,8 @@ extern "C" void AddLightToBspRegions(SW *psw, BSPNODE *pnode, QW pos, float radi
 }
 
 extern "C" {
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 }
 /* ibitBase plus the number of the one bit set in grf */
 static inline int IbitLowest(u32 grf, int ibitBase)

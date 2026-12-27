@@ -2,7 +2,8 @@
 #include "pzo_hide.h"
 #include "sly2.h"
 #include "lm.h"
-extern "C" float SMaxCrv(CRV *);
+struct CRV;
+extern "C" f32 SMaxCrv(struct CRV *crv);
 extern "C" void SwarmGroup_LayoutBands(SWARM *, SWARMGROUP *group)
 {
     float length = SMaxCrv(group->pcrv);

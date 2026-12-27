@@ -90,7 +90,7 @@ extern "C" void SetAmmopickupState(AMMOPICKUP *object, s32 state) {
 
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

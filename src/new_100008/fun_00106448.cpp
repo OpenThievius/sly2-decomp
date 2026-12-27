@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void func_00170D30(BASIC *);
+extern "C" void func_00170D30(void *pscript);
 
 extern "C" CRef func_00106448(BASIC *object, int count, CRef *args)
 {

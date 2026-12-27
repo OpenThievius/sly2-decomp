@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "so.h"
 struct SW; struct LO; struct ALO;
-extern "C" void *PloFindSwObject_thunk(SW*, int, int, LO*);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" int FIsBasicDerivedFrom(void*, int);
 extern "C" void func_001F6AC8(void*, int);
 extern "C" void func_001F6B48(void*, int);

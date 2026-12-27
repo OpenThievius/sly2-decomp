@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sohitturner.h"
 #include "xp.h"
+#include "sohit.h"
 
 #define CID_SOHIT 0x47
 
 extern "C" {
-s32 FIsBasicDerivedFrom(SO *, s32);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void func_0017F1A0(SOHITTURNER *, XP *, s32);
-void func_0017F5B0(SOHIT *, void *);
 }
 
 /* A new contact: queues a touch on the other side's object; with fBounce set only a SOHIT is touched, and the contact bounces fully. */

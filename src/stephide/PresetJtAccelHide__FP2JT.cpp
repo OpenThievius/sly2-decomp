@@ -11,7 +11,8 @@ struct Locals { QW velocity; QW tangent; QW scaled; QW scale; float accelMax; fl
 extern "C" {
 void EvaluateCrvFromU(void *, int, QW *, float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
-void AddSoAcceleration(void *, QW);
+struct SO;
+void AddSoAcceleration(SO *pso, QW dv);
 extern SMP D_002BF700;
 }
 /* On a swinging pole, adds the acceleration that makes gravity's pull along the pole count gGravity times, limited so that the speed

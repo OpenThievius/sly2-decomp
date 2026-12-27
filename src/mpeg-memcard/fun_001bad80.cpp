@@ -4,7 +4,7 @@
 extern SW B_003DD490;
 extern "C" {
 
-void RemoveDlEntry(struct DL *, void *);
+void RemoveDlEntry(DL *pdl, void *pv);
 void func_001F3E00();
 
 void func_001BAD80(void *pentry) {

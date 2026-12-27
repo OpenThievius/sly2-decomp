@@ -2,7 +2,6 @@
 #include "so.h"
 #include "oxa.h"
 extern "C" {
-void DiscardSoXps(SO *);
 void SetSoNoXpsAll(SO *pso, s32 fNoXps) {
     OXA *poxa = pso->poxa;
     if (poxa != 0) {

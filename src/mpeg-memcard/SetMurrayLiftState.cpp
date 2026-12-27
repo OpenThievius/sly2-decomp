@@ -12,24 +12,24 @@
 struct GADGETSTATE { u8 unknown_0x0[0x1C]; int flag; };
 extern "C" {
 void func_0012E460(void *);
-int func_001A58D0(void *, void *, int);
-void SetSoCnstrForce(void *, int);
-void SetSoNoXpsAll(void *, int);
+void func_001A58D0(LO *plo, LO *ploParent, int grf);
+void SetSoCnstrForce(SO *pso, int cnstr);
+void SetSoNoXpsAll(SO *pso, s32 fNoXps);
 float *PeaFindAsegLabel(void *, int);
 void PredictXfTransform(XF *, XF *, QW *, int, float);
 void ConvertAloMat(QW *, void *, int, QW *);
 void func_001B72B0(void *, XF *, void *, QW *, QW *);
-int FIsBasicDerivedFrom(void *, int);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void PostGuardStunCommand(void *, void *);
-void CalcMurrayThrow(void *, QW, float *, float *, QW *, QW *);
+void CalcMurrayThrow(MURRAY *pmurray, QW posTarget, float *ptRelease, float *pdt, QW *pvelStart, QW *pvelEnd);
 int func_0012DE58(void *, void *, int, QW, QW, float);
 QW ConvertXfVec(XF *, XF *, QW);
 int func_0012DC18(void *, void *, int, int, int, QW);
 int func_0012DD28(void *, XF *, int, void *);
 int func_0012DDB0(void *, void *, int, int, void *, QW *);
 void func_00209E88(void *);
-void DetachMurrayObject(void *);
-void SetMurrayState(void *, int);
+void DetachMurrayObject(MURRAY *pmurray);
+void SetMurrayState(MURRAY *pmurray, int state);
 extern float RO_002C0A3C, RO_002C0A40;
 extern QW RO_002A2D30;
 void SetMurrayLiftState(MURRAY *self, int state)

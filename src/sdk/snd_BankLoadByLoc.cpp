@@ -1,9 +1,9 @@
 #include "sdk_api.h"
+#include "text_api.h"
 
 extern "C" {
 void FlushCache(int);
 void func_00234F48(unsigned int *, unsigned int *);
-int printf(const char *, ...);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, int, int);
 int sceSifCheckStatRpc(void *);
 int snd_FlushSoundCommands(void);

@@ -6,7 +6,7 @@ extern const char RO_STR_002AC620[];
 void func_00252358(MPEGDEC *decoder);
 s64 func_00251FC8(MPEGDEC *decoder);
 int func_00252148(MPEGDEC *decoder, int bitCount);
-void func_00252390(MPEGDEC *decoder, int bitCount);
+void func_00252390(void *pdecoder, int cbit);
 void func_0024FA38(MPEGDEC *decoder, const char *message);
 void func_00253478(void *buffer, int size);
 void func_002511C8(MPEGDEC *decoder, int *prediction, int *dualPrime, int horizontalRange, int verticalRange,

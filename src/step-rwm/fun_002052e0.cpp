@@ -2,7 +2,8 @@
 #include "sly2.h"
 #include "jt.h"
 #include "vu0inline.h"
-extern "C" int FIsBasicDerivedFrom(LO *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void MatchSoOtherObject(SO *, LO *);
 extern "C" QW g_2a2dc0, g_2a2dd0;
 extern "C" void func_002052E0(STEP *self, LO *other)

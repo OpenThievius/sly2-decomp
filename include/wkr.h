@@ -29,4 +29,14 @@ struct WKR {
 typedef char check_WKR_flags[((unsigned int)&((struct WKR *)0)->flags == 0x44) ? 1 : -1];
 typedef char check_WKR_size[(sizeof(struct WKR) == 0x60) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct SO;
+
+extern "C" {
+SO *PaloAbsorbWkr(WKR *pwkr);
+}
+#endif
+
 #endif

@@ -2,7 +2,8 @@
 #include "gadgetobj.h"
 #include "sw.h"
 extern "C" {
-void InitSo(GADGETOBJ *);
+struct SO;
+void InitSo(SO *so);
 void InitGadgetObj(GADGETOBJ *gadget) {
     InitSo(gadget);
     u32 grfSw = gadget->grfSw;

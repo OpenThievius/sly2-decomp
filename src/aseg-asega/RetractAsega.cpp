@@ -6,9 +6,10 @@ extern SW B_003DD490;
 
 extern "C" int FAsegaGone(ASEGA *);
 extern "C" void SetAsegaHandsOff(ASEGA *, int);
-extern "C" void RemoveDlEntry(void *, void *);
+struct DL;
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" void RemoveXfAct(ALO *, XF *, ACT *);
-extern "C" void FreeAct(ACT *);
+extern "C" void FreeAct(void *pact);
 extern "C" void func_0012CE70(PARTLINK *);
 extern "C" void VirtualRefPtr_Assign(void *, void *);
 extern "C" void PostLoMessage(ASEGA *, int, void *);

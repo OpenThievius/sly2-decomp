@@ -2,9 +2,9 @@
 #include "sly.h"
 #include "joy.h"
 extern "C" {
-int FButtonPressedWithin(JOY *pjoy, int grfbtn, float dt);
+s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void SetJmpState(void *pjmp, int jmps, int arg1, int arg2);
-void SetJtState(JT *pjt, int jts, int jtbs);
+void SetJtState(SLY *psly, int jtsNew, int jtbsNew);
 void SetJtJtcs(SLY *psly, int jtcs);
 int ChooseJtCaneSwing(SLY *psly);
 int ChooseJtCaneAlternateSwing(SLY *psly);

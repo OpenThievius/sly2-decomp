@@ -5,7 +5,8 @@
 #include "vectorquad.h"
 // The heading is declared ahead of the flags: floats pass in registers of their own, so the call is the same, with the heading set up first.
 extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *, float, int, QW *, float, float, TARGET **, QW *);
-extern "C" void SetStepRadTarget(JT *, float);
+struct STEP;
+extern "C" void SetStepRadTarget(STEP *pstep, float rad);
 extern "C" void FixStepAngularVelocity__FP4STEP(JT *);
 extern "C" float atan2f(float, float);
 extern char D_002BF4D0[];

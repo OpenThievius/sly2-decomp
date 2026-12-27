@@ -4,7 +4,8 @@
 
 extern "C" {
 void GadgetMenu_SetPage(GADGETMENU *, s32);
-void *PpoSwFocusBase(SW *);
+struct PO;
+PO *PpoSwFocusBase(SW *psw);
 extern SW B_003DD490;
 extern void *g_2dd5bc;
 extern void *g_2e1e40;

@@ -51,13 +51,15 @@ extern "C" void func_00220508(CARRYTHROW *pcarry, void *plo)
     }
 }
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void SetSoCnstrForce(SO *, int);
 
 extern "C" void SetSoCnstrTorque(SO *, int);
 
-extern "C" QW bevy_camera_follow_track_heading_weight(JT *, void *, QW);
+struct LO;
+extern "C" QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
 
 extern "C" void func_00136530(BENTLEY *, int);
 
@@ -88,7 +90,8 @@ done:
 
 extern "C" void Carry_Attach(void *, void *);
 
-extern "C" void RecalcSwOxfFilterForObject(void *, void *);
+struct SO;
+extern "C" void RecalcSwOxfFilterForObject(SW *world, SO *object);
 
 extern "C" float RadYawSo(void *);
 
@@ -102,11 +105,13 @@ extern "C" void FadeAloOut(float, void *);
 
 extern "C" void ReblendAsegbl(void *);
 
-extern "C" QW ConvertAloPos(void *, void *, QW);
+struct LO;
+extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 
-extern "C" void CarryThrow_UpdateArc(void *, int);
+extern "C" void CarryThrow_UpdateArc(CARRYTHROW *pcarry, int fLimitRate);
 
-extern "C" void SpendJtGadgetPower(void *, int);
+struct JT;
+extern "C" void SpendJtGadgetPower(JT *jt, int gadget);
 
 extern "C" void RetractSmaRef(void *);
 

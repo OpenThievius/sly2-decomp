@@ -5,20 +5,22 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 extern "C" {
-void Goal_Pop(GOAL **ppgoal);
 GOAL *func_00205438(STEPGUARD *pguard, int classId);
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW func_00172760(GOALSEARCH *goal);
 void func_00172560(GOALSEARCH *goal);
 void func_001728B0(GOALSEARCH *goal);
 void func_00172F10(GOALSEARCH *goal);
-void func_00209818(void *pactor, float angle);
+struct GUARDHEADING;
+void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
 float atan2f(float, float);
 void func_002562A8(GOALTARGET *);
-void SetGoalTarget(GOAL *, GOALTARGET *);
+void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 void SetSearchGoal(GOALSEARCH *, GOAL *);
 }
 #include "clock.h"
+#include "goal.h"
 extern "C" const float RO_FLT_002A5398;
 extern "C" void SetSearchState(GOALSEARCH *goal, int newState)
 {

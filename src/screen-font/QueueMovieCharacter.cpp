@@ -1,7 +1,6 @@
 #include "fbsprite.h"
 extern "C" {
 void PrependSlEntry(SL *, void *);
-void func_002185F8(SPRITE *, int, int);
 
 // Queues a slot to be drawn: a sprite queues its own slots, anything else goes on its blot's list.
 void QueueMovieCharacter(MOVIECHAR *character, SLOT *slot, int fFade) {

@@ -9,7 +9,8 @@
 
 extern "C" {
 void func_00257038(PROCHANDLE *h, CProc *p);
-void CFramePtr_Assign(CFrame **h, CFrame *f);
+struct CFrame;
+void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 void PairHandle_Assign(CPair **h, CPair *p);
 void CProc_DeletingDestructor(CProc *p, int f);
 }

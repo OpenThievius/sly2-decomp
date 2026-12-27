@@ -46,7 +46,7 @@ void Pipe_RemoveLoGrfEntry(LO *plo) {
 }
 }
 
-extern "C" void CloneCrv(CRV13 *);
+extern "C" void CloneCrv(CRV *crv);
 
 extern "C" void func_001CBA20(CRV13 *ppipe) {
     BYTES8 kept = ppipe->kept;
@@ -54,9 +54,9 @@ extern "C" void func_001CBA20(CRV13 *ppipe) {
     ppipe->kept = kept;
 }
 
-extern "C" f32 SMaxCrv(CRV *);
+extern "C" f32 SMaxCrv(struct CRV *crv);
 
-extern "C" f32 SMinCrv(CRV *);
+extern "C" f32 SMinCrv(struct CRV *crv);
 
 extern "C" s32 func_001CBA68(CRV *pcrv, LM *prange) {
     if (pcrv->closed != 0) {
@@ -89,7 +89,7 @@ void func_001CBAC0(CRV *pcrv, JT *pjt, float *ps)
     }
 }
 
-extern "C" void GetPathPosFromS(CRV *, QW *, QW *, float);
+extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 
 /* The way from pstep to the point of the curve at arc length s */
 extern "C" void func_001CBB58(CRV *pcrv, STEP *pstep, QW *pdelta, float s)

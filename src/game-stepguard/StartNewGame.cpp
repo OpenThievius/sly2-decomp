@@ -33,7 +33,8 @@ void StartNewGame(void *pmenu)
 #ifdef VERSION_EU
 #include "pausemenu.h"
 extern "C" {
-void *PloFindSwObject_thunk(void *, int, int, int);
+struct LO;
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 void func_001A2C48(int *, int **);
 void *memset(void *, int, unsigned);
 void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, BLOT *, PAUSELABELS *);

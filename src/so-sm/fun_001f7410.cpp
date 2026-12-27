@@ -8,7 +8,6 @@ struct SW;
 extern "C" {
 extern char B_003DD490;
 LO *PaloFindWkrAbsorber(LO *, int);
-SO *PaloAbsorbWkr(WKR *);
 void FreeSwMqList__FP2SWP2MQ(void *, void *);
 }
 void func_001F7410(SO *pso)

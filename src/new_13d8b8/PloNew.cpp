@@ -7,9 +7,12 @@ extern "C" CLASSINFO D_002BAAE8[];
 extern "C" SW B_003DD490;
 extern "C" void *PframeFromSpliceBlock(SW *, int, LO *);
 extern "C" void CFramePtr_Assign(void *, void *);
-extern "C" void *PdlFromSwOid(SW *, int);
-extern "C" void *PdlFromSwCid(SW *, int);
-extern "C" void AppendSlEntry(void *, LO *);
+struct SL;
+extern "C" SL *PdlFromSwOid(SW *psw, int oid);
+struct SL;
+extern "C" SL *PdlFromSwCid(SW *psw, s32 cid);
+struct SL;
+extern "C" void AppendSlEntry(SL *psl, void *pv);
 extern "C" int FIsLoInWorld(LO *);
 
 extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice)

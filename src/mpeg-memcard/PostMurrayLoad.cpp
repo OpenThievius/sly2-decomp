@@ -3,13 +3,17 @@
 struct STEP; struct BLRUN; struct ASEG;
 #include "murray.h"
 extern const QW RO_002A2DE0;
-extern "C" void PostJtLoad(MURRAY *);
+struct JT;
+extern "C" void PostJtLoad(JT *self);
 extern "C" void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(void *);
 extern "C" void BuildPlainBlend(MURRAY *, char *, void *);
 extern "C" void LoadJumpAnim(void *, MURRAY *);
 extern "C" void CarryThrow_EnsureBlends(void *);
-extern "C" void InitJtLookRig(MURRAY *, int);
-extern "C" void *func_001F4C58(MURRAY *, int, int);
+struct JT;
+extern "C" void InitJtLookRig(JT *self, int oid);
+struct XF;
+struct SO;
+extern "C" XF *func_001F4C58(SO *pso, int oid, int dof);
 extern "C" int func_0012DC18(MURRAY *, void *, int, int, int, QW);
 extern "C" void SetMurrayState(MURRAY *, int);
 

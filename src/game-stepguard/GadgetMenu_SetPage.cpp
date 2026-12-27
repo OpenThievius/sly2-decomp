@@ -2,12 +2,15 @@
 #include "blot.h"
 #include "clock.h"
 #include "swfind.h"
-extern "C" void ClearHandsOff(void *, int);
+struct SW;
+extern "C" void ClearHandsOff(SW *psw, int grf);
 extern "C" void GadgetMenu_RefreshFlags(GADGETMENU *);
 extern "C" void GadgetMenu_SelectGadget(GADGETMENU *, int);
-extern "C" void Menu_SetDialog(GADGETMENU *, int, int);
-extern "C" void SetClockRate(void *, int, float);
-extern "C" void SetHandsOff(void *, int);
+struct MENU;
+extern "C" void Menu_SetDialog(MENU *self, int kind, int arg);
+extern "C" void SetClockRate(CLOCK *clocks, int index, float rate);
+struct SW;
+extern "C" void SetHandsOff(SW *psw, int grf);
 extern SW B_003DD490;
 extern GADGETMENUENTRY D_002C2DE8[];
 extern GADGETMENUENTRY D_002C3028[];

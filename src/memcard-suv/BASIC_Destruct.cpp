@@ -4,11 +4,12 @@
 #include "splicenodes.h"
 
 extern "C" {
-void VarbPtr_Destructor(void *, int);
-void CRef_Destruct(void *);
+void VarbPtr_Destructor(VARB **ppvarb, int grf);
+struct CRef;
+void CRef_Destruct(CRef *pref);
 void UnlinkVarbNode(VARB *);
 void UnlinkSidebagNode(SIDEBAG *);
-void CFrame_DeletingDestructor(CFrame *, int);
+void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 void FreeSlotheapPv(void *, void *);
 void __builtin_delete(void *);
 extern char B_004520D0[];

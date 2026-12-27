@@ -2,7 +2,8 @@
 #include "step.h"
 #include "vu0inline.h"
 extern "C" QW *PmatLoWorld(void *);
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" unsigned int D_002C3CC8[2][3];
 
 void func_002057E8(STEP *step, QW (*out)[3])

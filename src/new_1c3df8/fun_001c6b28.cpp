@@ -2,7 +2,8 @@
 #include "dprize.h"
 
 extern "C" {
-void *NewEmitter(int);
+struct AMB;
+AMB *NewEmitter(s32 sfxid);
 void SetEmitterUnpositioned(void *, int);
 void RequestTaskState(void *, int, void *);
 void SetDprizeDprizes(DPRIZE *, int);

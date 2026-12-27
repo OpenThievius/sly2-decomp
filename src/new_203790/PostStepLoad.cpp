@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "step.h"
 #include "goals.h"
-extern "C" void PostSoLoad(STEP *);
-extern "C" void *PcrvNew(int, int);
+struct SO;
+extern "C" void PostSoLoad(SO *pso);
+struct CRV;
+extern "C" CRV *PcrvNew(int oid, int ccv);
 extern "C" void SetXfKind(STEP *, XF *, int);
-extern "C" void *PpartFindAlo(STEP *, int);
+struct GEOM;
+struct SO;
+extern "C" GEOM *PpartFindAlo(SO *pso, int alo);
 extern "C" void CloneStepHullGeom(STEP *, void *);
 extern "C" void func_001F2AD0(STEP *, void *);
 extern "C" void GoalStack_AllocGoals(GOALSTACK *);

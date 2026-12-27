@@ -9,7 +9,8 @@
 #include "util_splice_bif_api.h"
 
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW ApplyConstrLocal(void *, void *, QW);
 extern QW g_2a2da0;
 extern QW g_2a2dc0;

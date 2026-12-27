@@ -9,8 +9,10 @@
 
 extern "C" {
 int FAbsorbSoWkr(SO *, WKR *);
-int FIsBasicDerivedFrom(void *, int);
-QW PosLoWorld(void *);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void PrimeBomb__FP4BOMBf(BOMB *, float);
 extern QW g_2a2dc0;
 

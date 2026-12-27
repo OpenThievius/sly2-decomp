@@ -7,7 +7,7 @@ struct CBIS;
 extern "C" void LoadLoFromBrx(JOB *, CBIS *);
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-extern "C" void SkipBufferedBlock(CBIS *);
+extern "C" void SkipBufferedBlock(void *stream);
 void LoadJobFromBrx(JOB *job, CBIS *stream)
 {
     char frame[16];

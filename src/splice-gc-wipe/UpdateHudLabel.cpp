@@ -2,7 +2,6 @@
 #include "hudlabel.h"
 #include "sly2.h"
 extern "C" {
-void SetHudLabelState(HUDLABEL *, int);
 int IsBlotMovieDrawn(BLOT *);
 int FBlotLabelPlaying(BLOT *, int);
 }

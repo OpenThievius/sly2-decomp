@@ -4,9 +4,12 @@
 /* the script object made for a kind-1 spawn point */
 struct SCRIPTOBJ { u8 unknown_0x0[0x54]; void *data; };
 extern "C" char B_003DD490;
-extern "C" void PostLoLoad(GUARDSPAWNER *);
+struct LO;
+extern "C" void PostLoLoad(LO *plo);
 extern "C" void *PloFindSwObject_thunk(void *, int, int, int);
-extern "C" void *PloNew(int, int, int, int);
+struct LO;
+struct SO;
+extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 extern "C" void AddScriptRun(void *, int, int, int);
 extern "C" void *AllocateZeroedFrontMemory(void *);
 extern "C" void func_001A6CA8(GUARDSPAWNER *, int);

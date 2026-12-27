@@ -7,7 +7,7 @@
 #include "goals.h"
 
 extern "C" {
-void Goal_FillVjoy(GOALPARTNERATTACK *, JOY *);
+void Goal_FillVjoy(GOAL *goal, JOY *vjoy);
 QW PosLoWorld(void *);
 float atan2f(float, float);
 }

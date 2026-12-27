@@ -2,7 +2,8 @@
 #include "cplcy.h"
 /* The camera manager's destructor releases the four objects its policies hold references to: the look policy's two (CPLOOK,
    cplcy.h) and K30CAM's two. */
-extern "C" void BASIC_Destruct(void *, int);
+struct BASIC;
+extern "C" void BASIC_Destruct(BASIC *pbasic, int flags);
 static inline void Release(void *pbasic)
 {
     if (pbasic != 0) {

@@ -66,4 +66,12 @@ SLY2_OFFSET_CHECK(GUARDSPAWNER, mode, 0xAC);
 SLY2_SIZE_CHECK(GUARDSPAWNPOINT, 0x1C);
 SLY2_SIZE_CHECK(GUARDSPAWNSLOT, 0x30);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void func_00173928(GUARDSPAWNER *pspawner, GUARDSPAWNSLOT *pslot, int kind, unsigned fKeepPoint);
+}
+#endif
+
 #endif

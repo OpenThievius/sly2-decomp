@@ -1,7 +1,6 @@
 #include "sly2.h"
 #include "fbsprite.h"
-
-extern "C" int RestartSpriteOnLabel(BLOT *, int, int, int, SLOT *);
+#include "blot.h"
 
 // Stops a label: puts its sprite back on the first label when it is playing, else drops the label it was to start on.
 void StopBlotSpriteLabel(BLOT *blot, int label)

@@ -8,7 +8,8 @@
 #include "vu0inline.h"
 
 extern "C" {
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 int FReconTargetPickable(RECON *);
 int FInsideCmFrustrum(CM *, QW, QW);
 void ProbeReconTargetVisibility(BINOCRECON *, RECON *);

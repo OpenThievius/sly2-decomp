@@ -25,7 +25,8 @@ extern "C" {
 QW ComputePolarOffset(float rad, float sXY, float sZ);
 void GetPathPosFromS(CRV *, float, VECTOR *, VECTOR *);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW vecY, QW vecZ);
-QW ConvertAloPos(void *, void *, QW);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
 extern QW g_2a2dc0;
 }
 

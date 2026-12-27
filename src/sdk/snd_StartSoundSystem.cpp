@@ -2,6 +2,7 @@
 #include "types.h"
 #include "sifremote.h"
 #include "sndcall.h"
+#include "text_api.h"
 extern "C" {
 struct SndReturnBuffer {
     volatile int field0; // volatile-ok: IOP-side 989snd writes this return word over SIF DMA
@@ -14,7 +15,6 @@ struct SndStartCommand {
     unsigned int flags;
 };
 int func_002325E0(int command, int size, void *payload);
-int printf(const char *, ...);
 int sceSifBindRpc(SifRpcClient *client, int serverId, int mode);
 void sceSifInitRpc(int mode);
 extern SifRpcClient B_00443800;

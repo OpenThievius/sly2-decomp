@@ -15,9 +15,10 @@ extern "C" {
 void IntersectSwBoundingSphere(SW *, QW, void *, void *, float, int *, GEOM ***);
 QW ComputeDirectionFromAngles(float, float, float);
 void AddGadgetBurstWkr(GADGETOBJ *, int, int, QW, QW, int, GEOM **, int, int *, WKR *);
-struct SO *PaloAbsorbWkr(WKR *);
+SO *PaloAbsorbWkr(WKR *pwkr);
 HITFX *PhitfxSpawn(int, QW, LO *);
-s32 FFilterOxaBasic();
+struct OXA;
+s32 FFilterOxaBasic(OXA *poxaIgnore, GEOM *pgeom);
 }
 extern "C" void ExplodeGadgetBurst(GADGETOBJ *pgadget, int grftak, int damage, QW origin, float radius)
 {

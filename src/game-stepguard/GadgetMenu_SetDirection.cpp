@@ -15,7 +15,8 @@ extern "C" {
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, float, QW, QW, int, LSG *);
 void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 void GadgetMenu_SelectGadget(GADGETMENU *, int);
-void Menu_ClearDialog(GADGETMENU *);
+struct MENU;
+void Menu_ClearDialog(MENU *menu);
 AMB *NewEmitter(int);
 void SetEmitterUnpositioned(AMB *, LO *);
 extern float g_2c3274, g_2c3278, g_2c327c, g_2c3280;

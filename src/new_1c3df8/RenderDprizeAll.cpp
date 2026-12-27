@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "dprize.h"
 
-extern "C" void func_001F3C70(DPRIZE *);
-extern "C" void func_001A5EE8(DPRIZE *, MATRIX4 *, float, float);
+struct SO;
+extern "C" void func_001F3C70(SO *pso);
+struct LO;
+struct MATRIX4;
+extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 extern "C" void LoadMatrixFromPosRotScale(MATRIX4 *, QW, MATRIX3 *, float *);
-extern "C" ASEGCHN *PchnFindAseg(ASEG *, DPRIZE *, int, int);
-extern "C" QW PosLoWorld(DPRIZE *);
+struct ASEGCHN;
+struct ASEG;
+struct SO;
+extern "C" ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" MATRIX3 *PmatLoWorld(DPRIZE *);
 // Draws the prize, scaled by its animation's scale channel when it has one; a hidden prize is not drawn
 extern "C" void RenderDprizeAll(DPRIZE *pdprize)

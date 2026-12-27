@@ -38,7 +38,7 @@ extern "C" DZG *InitDzg(DZG *pdzg, int cxp, int axp, int cso, int apso)
     return pdzg;
 }
 
-extern "C" void AppendDlEntry(DL *, DZ *);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 /* Fills the new inequality's row entry for every earlier inequality that has a row: the dot product of the impulse (arg 3, XPARG) with
    the direction of its contact for that index, stored at index cdz; then lists the new one as uncategorised and counts it. */
@@ -122,13 +122,13 @@ DZCONTACT *func_00158958(DZG *pdzg, DZ *pdz) {
 }
 }
 
-extern "C" void AppendDlEntry(DL *, DZ *);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 extern "C" void EnforceDzgDz__FP3DZGP2DZ_158988(DZG *, DZ *);
 
 extern "C" void FillDzgDz(DZG *, s32, DZ *, DZCONTACT *);
 
-extern "C" void RemoveDlEntry(DL *, DZ *);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" DZCONTACT *func_00158958_158988(DZG *, DZ *);
 
@@ -265,7 +265,7 @@ static inline void *PvAllocStack(s32 cb)
 static inline void AddScaled(QW *pvalue, const float &scale, const QW &step)
 {
     QW value = *pvalue;
-    QW quadScale = VectorHolderFromMemory(scale).m_q; // retail: lw rX,off(rY); qmtc2.ni rX
+    QW quadScale = VectorHolderFromMemory(scale).m_q;
     *pvalue = ScaleAddX(value, step, quadScale);
 }
 

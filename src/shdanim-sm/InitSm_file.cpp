@@ -32,7 +32,7 @@ extern "C" void InitSm(SM *psm)
 
 extern "C" void InitDl__FP2DLi_1EFAC0(DL *, int);
 
-extern "C" void *InitPloarray(PLOARRAY *);
+extern "C" PLOARRAY *InitPloarray(PLOARRAY *pploarray);
 
 extern "C" int IsmsFindSmRequired__FP2SM3OID_1EFAC0(SM *, int);
 
@@ -257,7 +257,8 @@ extern "C" void *PvAllocSlotheapImpl(void *);
 
 extern "C" void AppendDlEntry(DL *, void *);
 
-extern "C" void CFramePtr_Assign(CFrame **, CFrame *);
+struct CFrame;
+extern "C" void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 
 extern "C" int FSmaRetracted_1F01B8(SMA *);
 
@@ -373,7 +374,7 @@ void Sma_AddRef(SMA *psma) {
 }
 }
 
-extern "C" void Basic_FreeSubscribers(SMA *);
+extern "C" void Basic_FreeSubscribers(BASIC *basic);
 
 extern "C" void CFramePtr_Assign_1F0538(CFrame **, CFrame *);
 
@@ -400,7 +401,8 @@ extern "C" int FSmaRetracted_1F0598(SMA *);
 
 extern "C" void RetractAsega(ASEGA *);
 
-extern "C" void RemoveDlEntry(DL *, SMA *);
+struct DL;
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern DL B_003E126C_1F0598;
 
@@ -420,7 +422,8 @@ void RetractSma(SMA *psma)
 }
 
 extern "C" {
-s32 FFindDlEntry(DL *, SMA *);
+struct DL;
+int FFindDlEntry(DL *pdl, void *pv);
 
 extern DL B_003E126C_1F0638;
 
@@ -960,7 +963,7 @@ INCLUDE_ASM(0X1F1608);
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

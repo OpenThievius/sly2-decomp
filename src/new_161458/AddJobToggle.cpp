@@ -1,7 +1,7 @@
 #include "job.h"
 #include "tasktoggle.h"
+#include "new_161458_api.h"
 extern "C" {
-int GrfOfState(int);
 void AddJobToggle(JOB *job, int oid, int state, int oidParent, int levelRow) {
     if (job->disabled == 0) {
         int index = job->ctoggle;

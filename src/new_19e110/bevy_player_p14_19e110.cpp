@@ -3,8 +3,8 @@
 #include "jtpipe.h"
 #include "lm.h"
 extern "C" {
-float SMinCrv(CRV *);
-float SMaxCrv(CRV *);
+f32 SMinCrv(struct CRV *crv);
+f32 SMaxCrv(struct CRV *crv);
 }
 /* The arc lengths the player may ride between: any on a closed pipe, else short of both ends, farther from the end behind it */
 extern "C" void bevy_player_p14_19e110(JTPIPE *ppipe, LM *plm)

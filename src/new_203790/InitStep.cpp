@@ -3,7 +3,8 @@
 #include "goals.h"
 extern "C" {
 void GoalStack_Init(GOALSTACK *pgoalstack, STEP *pstep);
-void InitPo(STEP *pstep);
+struct PO;
+void InitPo(PO *ppo);
 void SetStepRadTarget(STEP *pstep, f32 radTarget);
 }
 void SetStepSpinRatio(STEP *pstep, f32 ratio);

@@ -3,8 +3,11 @@
 #include "menu.h"
 #define SINGLE_MAX 3.402823466e+38f
 extern "C" float D_002C3254;
-extern "C" void *NewEmitter(int);
-extern "C" void SetEmitterUnpositioned(void *, int);
+struct AMB;
+extern "C" AMB *NewEmitter(s32 sfxid);
+struct AMB;
+struct LO;
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" void Menu_SetDialog(MENU *self, int kind, int arg)
 {
     self->dialogArg = arg;

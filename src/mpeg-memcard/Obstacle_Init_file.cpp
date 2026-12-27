@@ -34,7 +34,7 @@ enum {
 
 void InitDl(DL *, int);
 
-extern "C" void InitCrv(void *);
+extern "C" void InitCrv(CRV *crv);
 
 extern "C" void Obstacle_Init(OBSTACLE *self)
 {
@@ -210,11 +210,11 @@ extern "C" int Obstacle_IposWrap(OBSTACLE *p, int ipos)
     return iposWrapped;
 }
 
-extern "C" void PostLoLoad(OBSTACLE *);
+extern "C" void PostLoLoad(LO *plo);
 
-extern "C" float UMaxCrv(OBSTACLE *);
+extern "C" f32 UMaxCrv(struct CRV *crv);
 
-extern "C" void MeasureCrv(OBSTACLE *);
+extern "C" void MeasureCrv(CRV *pcrv);
 
 extern "C" void Obstacle_PostLoad(OBSTACLE *pobstacle)
 {
@@ -416,7 +416,7 @@ int func_001BCAC0(OBSTACLE *obstacle, void *pathzone, float sFrom, float sTo, in
 
 extern "C" float g_2c0ab8;
 
-extern "C" float SMaxCrv(CRV *);
+extern "C" f32 SMaxCrv(struct CRV *crv);
 
 int FFindCrvSInPathzone(CRV *pcrv, PATHZONE *ppathzone, float s, float sRange, float *psFound, int fSafe);
 
@@ -499,7 +499,7 @@ int FFindCrvSInPathzone(CRV *pcrv, PATHZONE *ppathzone, float s, float sRange, f
 
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
-extern "C" QW PosLoWorld(OBSTACLE *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" PATHZONE *PpathzoneFindPos(QW, int);
 
@@ -645,9 +645,9 @@ extern float D_002C0AC0;
 
 extern "C" void GetPathPosFromS_1BD560(CRV *, float, VECTOR *, int);
 
-extern "C" float SMinCrv(CRV *);
+extern "C" f32 SMinCrv(struct CRV *crv);
 
-extern "C" float SMaxCrv(CRV *);
+extern "C" f32 SMaxCrv(struct CRV *crv);
 
 extern "C" int ClsgClipEdgeToObstacle_1BD560(OBSTACLE *, QW, QW, int, LSG *);
 

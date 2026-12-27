@@ -4,7 +4,7 @@
 #include "refsplice.h"
 
 struct JSG;
-extern "C" void StartJsgFocus(JSG *);
+extern "C" void StartJsgFocus(struct JSG *jsg);
 
 extern "C" CRef RefCallStartJsgFocus(JSG *object, int count, CRef *args)
 {

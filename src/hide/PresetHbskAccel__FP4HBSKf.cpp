@@ -6,8 +6,10 @@
 
 extern "C" {
 void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(HBSK *, ROWS3 *, CLQ *, QW, CLQ *);
-void AddSoGravityAcceleration(HBSK *);
-void *PmatLoWorld(HBSK *);
+struct SO;
+void AddSoGravityAcceleration(SO *pso);
+struct LO;
+MATRIX4 *PmatLoWorld(LO *plo);
 void TiltMatUpright__FP7MATRIX3N20(void *, void *, ROWS3 *);
 extern CLQ D_002BE8D0;
 extern CLQ D_002BE8E0;

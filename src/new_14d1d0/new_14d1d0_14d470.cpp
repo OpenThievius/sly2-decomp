@@ -127,9 +127,9 @@ extern QW D_002BD830, D_002BD840;
 
 extern "C" void CPLCY_Destruct(CPLCY *);
 
-extern "C" void CPLCY_Destruct_thunk(CPLCY *);
+extern "C" void CPLCY_Destruct_thunk(struct CPLCY *pcplcy);
 
-extern "C" void ResetFollowCameraController(CPLCY *);
+extern "C" void ResetFollowCameraController(CPTN *pcptn);
 
 extern "C" void SetCmLookAt(CM *, QW, QW, float, float);
 
@@ -469,7 +469,7 @@ extern "C" void SetCmPosMat(CM *pcm, MATRIX4 *pmat)
     UpdateCmMat4(pcm);
 }
 
-extern "C" void ConvertOffsetToSpherical(QW, float *, float *, int);
+extern "C" void ConvertOffsetToSpherical(QW vec, float *panOut, float *tiltOut, float *lengthOut);
 
 extern "C" MATRIX3Q LoadRotateMatrixPanTilt(float, float);
 
@@ -595,7 +595,8 @@ extern "C" void SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(CM *pcm, QW *ppos, VE
 
 extern "C" QW CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR_14E768(CM *, CPDEFI *);
 
-extern "C" int FIsBasicDerivedFrom(SO *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR_14E768(CM *, QW *, VECTOR *, QW, float, float);
 
@@ -1087,7 +1088,7 @@ extern "C" int FInsideCmMrd(CM *pcm, QW offset, float *pt, float radius)
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

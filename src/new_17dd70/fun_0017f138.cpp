@@ -1,5 +1,6 @@
 #include "sohit.h"
-extern "C" void PostSoLoad(void *);
+struct SO;
+extern "C" void PostSoLoad(SO *pso);
 void func_0017F138(SOHIT *psohit)
 {
     PostSoLoad(psohit);

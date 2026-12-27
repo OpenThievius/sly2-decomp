@@ -218,7 +218,7 @@ extern "C" s32 CchOstrmPrintf__FP5OSTRMPcT1_21EBB8(OSTRM_STORAGE *, char *, va_l
 
 extern "C" void c21EBB8__5OSTRMi(OSTRM_STORAGE *, s32);
 
-extern "C" void DestroyOutputStream(OSTRM_STORAGE *, s32);
+extern "C" void DestroyOutputStream(void *self, int flags);
 
 #ifdef __mips__
 extern "C" s32 vprintf(char *format, void *arguments) {
@@ -351,7 +351,7 @@ void UpperizePchz(char *string) {
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

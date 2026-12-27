@@ -33,9 +33,11 @@ extern DL B_003E13B4, B_003E13C0, B_003E13CC, B_003E13D8, B_003E13E4, B_003E13F0
 #endif
 
 extern "C" {
-int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
+struct LO;
+int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 int FAddSearchCand(SEARCH *);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void FindCrvClosestPointAll(void *, QW, void *, QW *, void *, void *, float *);
 float GRandInRange(float, float);
 QW PosLoWorld(void *);

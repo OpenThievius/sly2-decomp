@@ -15,7 +15,7 @@ extern s32 B_002E1E54;                               /* the language in use (CMp
 extern struct SUBTITLE g_asubtitle[SUBTITLE_COUNT];  /* 0x2C7548 */
 
 /* the same movie: the same record, or records with the same key (field_0x8 under field_0x38). It compares two table fields through their
-   addresses: retail keeps the argument and its copy apart, which the by-value form of Execute__5CMpeg folds (score 8). */
+   addresses. */
 static inline int SameMovie(struct MOVIE **ppmovieLeft, struct MOVIE **ppmovieRight)
 {
     if (*ppmovieLeft == *ppmovieRight) return 1;

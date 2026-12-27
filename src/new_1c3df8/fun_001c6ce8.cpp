@@ -3,7 +3,8 @@
 #include "so.h"
 #include "sw.h"
 #include "dprize.h"
-extern "C" LO *PloFindSwObject_thunk(SW *, int, int, int);
+struct LO;
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" LO *PloLeaseCloneObject(LO *, int);
 extern "C" void LockLeaseOfPlo(LO *, LO *);
 int func_001C6CE8(SW *psw, int cid, int cprize, LO **applo)

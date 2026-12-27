@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "murray.h"
-extern "C" int FButtonPressedWithin(JOY *, int, float);
+struct JOY;
+extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 extern "C" int StopBinoc(void *);
 extern "C" void UpdateBinoc(void *);
 extern "C" int bevy_player_p15_binoc_active();

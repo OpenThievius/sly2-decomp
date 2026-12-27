@@ -152,7 +152,7 @@ enum {
 
 extern "C" int iSignalSema(int);
 
-extern "C" void sceGsPutDispEnv(void *);
+extern "C" void sceGsPutDispEnv(DISPENV *disp);
 
 void BlendDisplayOnBufferMismatch(void);
 
@@ -271,7 +271,7 @@ void RestoreGsBuffers(void)
     }
 }
 
-extern "C" void sceGsResetGraph(int, int, int, int);
+extern "C" void sceGsResetGraph(s16 mode, s16 interlace, s16 ffmode, s16 flag);
 
 void ClearFrameBuffers(void);
 
@@ -321,7 +321,8 @@ extern "C" int sceGsGetIMR(void);
 
 extern "C" s32 sceGsPutIMR(int);
 
-extern "C" void func_00241728(DMACHANNEL *, QW *);
+struct DMACHANNEL;
+extern "C" void func_00241728(DMACHANNEL *channel, void *tagAddress);
 
 /* Sends a packet and waits until the GS has drawn it (the packet ends with a FINISH write). */
 extern "C" void SendGsPacketAndWait(DMACHANNEL *channel, QW *packet)
@@ -341,7 +342,6 @@ extern "C" void SendGsPacketAndWait(DMACHANNEL *channel, QW *packet)
 
 extern "C" void AddDmaCnt__4DMAS(DMAS *);
 extern "C" void EndDmaCnt__4DMAS(DMAS *);
-extern "C" void AddDmaRet__4DMAS(DMAS *);
 extern "C" void AddDmaEndTag(DMAS *);
 
 extern "C" void AllocStatic__4DMASiP2QW(DMAS *, int, QW *);
@@ -349,8 +349,6 @@ extern "C" void AllocStatic__4DMASiP2QW(DMAS *, int, QW *);
 extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 
 extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
-
-extern "C" void EndGifPacket(GIFS *);
 
 /* what a clear packet writes */
 enum {
@@ -625,7 +623,8 @@ extern "C" void SendPacketToBothBuffers(QW *packet)
 
 extern "C" void AddDmaRefs__4DMASiP2QW(DMAS *, int, QW *);
 
-extern "C" void DetachPacketBuffer(DMAS *, int *, QW **);
+struct DMAS;
+extern "C" void DetachPacketBuffer(DMAS *dmas, u32 *quadwordCount, QW **quadwords);
 
 /* Clears both buffers. */
 void ClearFrameBuffers(void)
@@ -659,6 +658,7 @@ enum ZPK { ZPK_UNKNOWN };
 
 #include "zpr.h"
 #include "gifs_api.h"
+#include "dmas.h"
 
 /* the pages of GS memory, in blocks of 0x40 words */
 #define ZPR_PAGE_BLOCKS 0x80
@@ -754,15 +754,13 @@ struct GSB;
 
 int FBuildUploadBitmapGifs(int, GSB *, GIFS *);
 
-/* A scope of the stack allocator (stackframe.h) and the packet taken in it. The copy constructor is declared for the layout of the
-   caller's frame and never called. */
+/* A scope of the stack allocator (stackframe.h) and the packet taken in it. The copy constructor is declared and never
+   called. */
 struct SFRAME { int unknown_0x0; QW *packet; SFRAME() {} SFRAME(const SFRAME &); };
 
 extern int B_003DCF98; /* the counts the packet's room is taken from */
 
 extern int B_003DCF9C;
-
-extern "C" void AllocateTempPacketBuffer(DMAS *, int);
 
 /* Uploads the bitmaps of group 1 and waits until the GS has them. */
 extern "C" void UploadBitmaps__FiP3GSB(GSB *gsb)

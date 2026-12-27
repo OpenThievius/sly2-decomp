@@ -3,6 +3,7 @@
 #include "lo.h"
 #include "cref.h"
 #include "splicenodes.h"
+#include "cref_api.h"
 struct MAT3 { union { QW aq[3]; int an[12]; }; };
 struct HMETHOD;
 #ifdef __mips__
@@ -45,7 +46,6 @@ CRef *SetScriptValueBool(CRef *, int);
 CRef *SetF32__4CReff(CRef *, float);
 CRef *SetScriptValueInt(CRef *, int);
 CRef *SetScriptValueObject(CRef *, void *);
-CRef *SetScriptValueVectorByValue(CRef *, QW);
 CRef *SetScriptValueVector(CRef *, void *);
 CRef *SetScriptValueQuadratic(CRef *, void *);
 CRef *SetScriptValuePair(CRef *, void *);

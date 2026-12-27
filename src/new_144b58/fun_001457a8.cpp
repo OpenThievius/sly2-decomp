@@ -12,12 +12,14 @@
 #include "vectorquad.h"
 
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 MATRIX3Q *PmatLoWorld(void *);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
-void MeasureCrv(void *);
-PATHZONE *GoalPartnerFollow_PpathzoneTarget(void *);
+void MeasureCrv(CRV *pcrv);
+PATHZONE *GoalPartnerFollow_PpathzoneTarget(GOALPARTNERFOLLOW *pgoal);
 int FFindPathzoneCrv(PATHZONE *, QW, QW, CRV *);
 void GoalFollowCrv_SetCrv(void *, CRV *, int);
 extern QW g_2a2dc0;

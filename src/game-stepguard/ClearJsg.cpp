@@ -2,7 +2,6 @@
 #include "jsg.h"
 
 extern "C" void StopJsg(JSG *);
-extern "C" void AddJsgContext(JSG *, int);
 
 void ClearJsg(JSG *pjsg)
 {

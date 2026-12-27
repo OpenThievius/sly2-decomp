@@ -33,7 +33,7 @@ static const float ivln2_h = 1.4426879883e+00f;
 static const float ivln2_l = 7.0526075433e-06f;
 
 float __ieee754_sqrtf(float);
-float func_00244EF8(float); // fabsf, called out of line (the compiler inlines the fabsf name)
+float func_00244EF8(float); // fabsf, called out of line
 float func_0024A0E8(float, int);
 
 float __ieee754_powf(float x, float y)

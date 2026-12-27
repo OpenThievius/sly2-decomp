@@ -2,7 +2,6 @@
 #include "jsg.h"
 
 extern "C" {
-void AddSeqRecordEndThread(JSG *);
 void *PseqnodeNew(JSG *, void *, void *);
 void RunSeqnode(void *);
 int FIsDlEmpty__FP2DL(DL *);

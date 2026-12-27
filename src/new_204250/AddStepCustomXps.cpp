@@ -12,8 +12,10 @@ extern "C" {
 extern SW B_003DD490;
 extern QW g_2a2dc0;
 void func_001F5990(SO *pso, GEOM *pgeom, int cbsp, void *absp, void *pbspLast, void *ptarget);
-int FIsBasicDerivedFrom(SO *, int);
-QW PosLoWorld(void *);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct LO;
+s128 PosLoWorld(LO *plo);
 int ClsgClipEdgeToObjectPruned(GEOM *, void *, QW, QW, int, LSG *);
 int bevy_physics_motor_2048c8(STEP *, QW, GEOM *, int);
 void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, int, int, int, float, XP **);

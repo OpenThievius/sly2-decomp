@@ -16,7 +16,8 @@ extern float B_FLT_003E1BE0;
 #define B_FLT_003E1BE0 (*(float *)&B_003DD490.field_0x4750)
 #endif
 void ActivateCplcy(CPLOOK *);
-void *NewEmitter(int);
+struct AMB;
+AMB *NewEmitter(s32 sfxid);
 void SetEmitterUnpositioned(void *, void *);
 void VirtualRefPtr_Assign(void *, void *);
 void PauseAmb(void *);
@@ -24,7 +25,7 @@ void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(void *, float *, float *);
 int FIsBasicDerivedFrom(void *, int);
 void *PmatLoWorld(void *);
 float GLimitLm__FP2LMf(LM *, float);
-void SetCmNearClip(void *, float);
+void SetCmNearClip(CM *pcm, f32 sNearClip);
 }
 extern "C" void ActivateCplook(CPLOOK *pcplook)
 {

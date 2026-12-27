@@ -5,11 +5,14 @@
 extern "C" {
 float GRandInRange(float, float);
 void Goal_Pop(GOAL **);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 PATHZONE *PpathzoneFindPos(QW, int);
 void SetAlertState(ALERT *, int);
 void SetGoalTarget(GOALGOTO *, GOALTARGET *);
-void func_00154038(void *, void *, int);
+struct SENSOR;
+struct LO;
+void func_00154038(SENSOR *sensor, LO *object, s32 state);
 GOAL *func_00205438(STEPGUARD *, int);
 void func_00208540(void *, int);
 void func_002562A8(void *);

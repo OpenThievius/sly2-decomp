@@ -2,8 +2,10 @@
 #include "dprize.h"
 #include "sw.h"
 extern float D_002A7710;
-extern "C" void InitSo(DPRIZE *);
-extern "C" void SetAloInteract(DPRIZE *, int, int);
+struct SO;
+extern "C" void InitSo(SO *so);
+struct SO;
+extern "C" void SetAloInteract(SO *alo, unsigned mask, unsigned value);
 extern "C" void InitDprize(DPRIZE *dprize)
 {
     InitSo(dprize);

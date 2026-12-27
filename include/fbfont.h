@@ -18,4 +18,12 @@ typedef struct MOVIEFONT {
     /* 0x20 */ s32 codeCount;       /* FindFontCharacter */
     /* 0x24 */ s32 *codes;          /* the same: sorted */
 } MOVIEFONT;
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+s32 FindFontCharacter(MOVIEFONT *font, u8 character);
+}
+#endif
+
 #endif

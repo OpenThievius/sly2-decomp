@@ -53,23 +53,23 @@ extern "C" void ApplyAseg(void *, int, int, int, float, float);
 
 extern "C" void StartJsg(void *, int);
 
-extern "C" void SeekAsega(void *, int, float, float);
+extern "C" void SeekAsega(ASEGA *pasega, int seek, float dtLocal, float svtLocal);
 
-extern "C" void RetractAsega(void *);
+extern "C" void RetractAsega(ASEGA *pasega);
 
 extern "C" void SetAsegaHandsOff_131290(void *, int);
 
 extern "C" struct LO *ShowHideLo(void *, int, void *, void *, void *, float);
 
-extern "C" void func_00210538(void *, int, int, int, void *, void *, float);
+extern "C" void func_00210538(SW *psw, int oid, int oidTarget, int oidExtra, LO *ploContext, LO *ploUnused, float g);
 
 extern "C" void ShowHideLoGlob(void *, int, void *, int, LO *, void *, void *);
 
 extern "C" void EnableDisableLoPart(void *, int, void *, int, LO *, void *, void *);
 
-extern "C" void ShowCountdownBlot(void *, float);
+extern "C" void ShowCountdownBlot(SW *psw, float delay);
 
-extern "C" void HideCountdownBlot(void *);
+extern "C" void HideCountdownBlot(SW *psw);
 
 extern "C" void SetEyesClosedByOid(void *, int, int, void *, void *, float);
 
@@ -77,7 +77,7 @@ extern "C" void SnapAsega(void *, void *);
 
 extern "C" void SetAloSelectedOid(LO *, sptr);
 
-extern "C" int FIsBasicDerivedFrom(LO *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void SetJtLookLimits(LO *, void *, void *, void *);
 

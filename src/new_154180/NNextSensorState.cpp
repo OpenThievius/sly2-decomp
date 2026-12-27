@@ -12,14 +12,17 @@ struct BSP { u8 unknown_0x0[0xEC]; void *pclip; u8 unknown_0xF0[0x130 - 0xF0]; B
 extern "C" {
 void *PpoSwFocusBase(void *);
 int FSwBinocActive(void *);
-int FIsLoInWorld(STEP *);
+struct LO;
+s32 FIsLoInWorld(LO *lo);
 int FIsBasicDerivedFrom(void *, int);
-QW PosLoWorld(STEP *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW ConvertAloPos(void *, BSP *, QW);
 int ClsgClipEdgeToBsp(void *, int, QW, QW, int, CLIPEDGE *);
 int func_00227C90(void *, QW);
 int func_00154770(SENSOR *, STEP *);
-int FSensorSightBlocked(SENSOR *, STEP *);
+struct LO;
+int FSensorSightBlocked(SENSOR *psensor, LO *plo);
 extern char B_003DD490;
 #ifdef __mips__
 extern BSP *B_003E1480;

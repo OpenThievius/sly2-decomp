@@ -9,9 +9,10 @@ extern "C" LEVELID *PdescHubOfCurrentEpisode(void);
 extern "C" int IdCurrentLevel(void);
 extern "C" LEVELID *PdescFromLevelRow(int);
 extern "C" int FJobRunning(JOB *);
-extern "C" void bevy_camera_follow_activity(void *, int, JOB *);
-extern "C" void ApplyTaskToggles(JOB *, int, int, void *);
-extern "C" void ApplyTaskAnims(JOB *, int, int, void *, int);
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+struct TASKTOGGLE;
+extern "C" void ApplyTaskToggles(void *owner, int state, int count, TASKTOGGLE *toggles);
+extern "C" void ApplyTaskAnims(JOB *pjob, s32 state, s32 canim, ANIMREC *aanim, s32 fPlay);
 extern "C" void StopJob(JOB *job)
 {
     SetSwCurrentJob(&B_003DD490, 0);

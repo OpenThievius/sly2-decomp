@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "tank.h"
 extern LM D_002C4400;
-extern "C" void InitPo(TANK *);
+struct PO;
+extern "C" void InitPo(PO *ppo);
 void InitTank(TANK *ptank)
 {
     InitPo(ptank);

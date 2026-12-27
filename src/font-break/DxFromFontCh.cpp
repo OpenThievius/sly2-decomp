@@ -1,6 +1,6 @@
 #include "fbfont.h"
 extern "C" {
-s32 FindFontCharacter(MOVIEFONT *, s32);
+s32 FindFontCharacter(MOVIEFONT *font, u8 character);
 
 f32 DxFromFontCh(MOVIEFONT *font, s32 ch) {
     f32 dx;

@@ -6,10 +6,12 @@
 #include "link.h"
 extern "C" {
 PATHZONE *GoalPartnerFollow_PpathzoneTarget(GOALPARTNERFOLLOW *);
-int FIsBasicDerivedFrom(void *, int);
-QW PosLoWorld(void *);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct LO;
+s128 PosLoWorld(LO *plo);
 int FPosFreeInPathzone(PATHZONE *, QW, int);
-int FFindSurfaceAlongUp(float, float, QW *, int, int);
+int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 }
 int func_001459C0(GOALPARTNERFOLLOW *pgoal)
 {

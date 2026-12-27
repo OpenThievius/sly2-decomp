@@ -5,7 +5,8 @@
 extern "C" {
 void CarryThrow_Launch(void *);
 void HandleJtMessage(JT *, s32, void *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void SetMurrayLiftState(MURRAY *, s32);
 void SetMurrayState(MURRAY *, s32);
 struct HITFX *SpawnSwHitFx(SW *, s32, QW, LO *);

@@ -36,7 +36,7 @@ extern "C" float GLimitLm__FP2LMf(LM *, float);
 
 extern "C" CMOVIETEXT *InitMovieText(CMOVIETEXT *, char *, float);
 
-extern "C" void CTextBox_SetTextColor(CTextBox *, RGBA *);
+extern "C" void CTextBox_SetTextColor(void *ptextbox, void *prgba);
 
 extern "C" void CMovieText_GetExtents(CMOVIETEXT *, float *, float *);
 
@@ -102,7 +102,8 @@ extern "C" DRAWENTRY *AddDrawEntry(void) {
 
 extern "C" int CploFindSwObjectsByClass(SW *, int, int, void *, int, SO **);
 
-extern "C" void func_001681F8(void *);
+struct GLOBSET;
+extern "C" void func_001681F8(GLOBSET *pglobset);
 
 extern "C" void func_001CD9E0(SW *sw)
 {

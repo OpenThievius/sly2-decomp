@@ -148,10 +148,10 @@ static inline float Distance(const QW &first, const QW &second)
 }
 
 extern "C" {
-QW VelocityXfAtPos(XF *pxf, void *, QW pos);
+QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
 MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
-void InvalidateCrvCache(CRV *pcrv);
+void InvalidateCrvCache(struct CRV *crv);
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW posCenter, float radius, QW posFirst, QW posSecond, int, LSG *plsg);
 extern QW g_2a2da0, g_2a2dc0;
 extern float D_002C3658[4]; /* 0, 0.5, 0.5, 1: how far into the frame each stage is */

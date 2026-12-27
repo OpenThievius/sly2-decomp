@@ -62,9 +62,8 @@ inline void PopDli(DLI *pdli)
     g_2dd2fc = pdli->m_pdliNext;
 }
 
-/* The scope of a walk over one intrusive list (a DL or an SL), constructed with the list. Both members are empty in retail, so only the frame
-   shows it: one unread byte per walk (PxpMarkSwContactsRoot has two, at sp+0x50 and sp+0x51). Allowed only in a function that walks that list
-   and whose frame shows the byte (docs/contributing/exceptions.md). */
+/* The scope of a walk over one intrusive list (a DL or an SL), constructed with the list. Both members are empty: one unread byte per walk
+   (PxpMarkSwContactsRoot has two, at sp+0x50 and sp+0x51). Allowed only as docs/contributing/exceptions.md words it. */
 class CListWalk {
 public:
     CListWalk(const void *) {}
@@ -77,4 +76,13 @@ typedef char check_DL_size[(sizeof(struct DL) == 0xC) ? 1 : -1];
 typedef char check_DLE_size[(sizeof(struct DLE) == 0x8) ? 1 : -1];
 typedef char check_DLI_size[(sizeof(struct DLI) == 0x10) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+int CPvDl__FP2DL(DL *pdl);
+void PrependDlEntry(DL *pdl, void *pv);
+}
+#endif
+
 #endif

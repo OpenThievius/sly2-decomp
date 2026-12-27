@@ -14,7 +14,8 @@ enum OID { OID_NIL = -1 };
 
 extern "C" {
 void AddSoGravityAcceleration(SO *);
-void PresetStepAccel(SLY *);
+struct STEP;
+void PresetStepAccel(STEP *pstep);
 void bevy_player_p18_gadget_glide_force(void *);
 void PresetJtAccelZap(void *);
 void PresetJtOrbitAccel(void *);

@@ -1,7 +1,7 @@
 #include "lo.h"
 #include "so.h"
 extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void FadeAloIn(void *, float);
 extern "C" void FadeAloOut(void *, float);
 LO *ShowHideLo(void *psw, int fShow, int oid, void *ploContext, void *ploUnused, float dt)

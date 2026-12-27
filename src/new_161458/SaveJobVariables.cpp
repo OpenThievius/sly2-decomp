@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "gamesave.h"
 #include "job.h"
-extern "C" int FEndTaskComplete(JOB *);
+extern "C" s32 FEndTaskComplete(struct JOB *pjob);
 /* Stores a job's start count, its completion flag and its running time through the save paths the job has. */
 extern "C" void SaveJobVariables(JOB *job)
 {

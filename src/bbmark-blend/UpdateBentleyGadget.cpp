@@ -5,8 +5,9 @@
 #include "joy.h"
 extern "C" {
 int FAsegaGone(void *);
-int FVjoyButtonHeld(JOY *, int);
-int GrfbtnJtGadget(BENTLEY *, int);
+s32 FVjoyButtonHeld(struct JOY *pjoy, u32 grfbtn);
+struct JT;
+unsigned GrfbtnJtGadget(JT *pjt, int gadget);
 void ReleaseBentleyGadget(BENTLEY *);
 void SetBentleyGadgetAnim(BENTLEY *, int);
 void SetJmpState(void *, int, int, int);

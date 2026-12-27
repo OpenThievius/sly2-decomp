@@ -1,7 +1,6 @@
 #include "sly2.h"
 #include "fbsprite.h"
 extern char RO_002A3A10[];
-extern "C" void StopRootSprite(SPRITE *);
 extern "C" void StartSpriteInstance(float, SPRITE *, int, int, void *, unsigned *, unsigned *);
 
 void PlayRootSpriteLabelIndex(SPRITE *psprite, int ilabel)

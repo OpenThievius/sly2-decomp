@@ -7,7 +7,7 @@
 #include "lead.h"
 
 extern QW g_2a2dc0;
-QW PosLoWorld(LO *plo);
+s128 PosLoWorld(LO *plo);
 
 void PredictLoLead(LO *plo, LEAD *plead, float dt)
 {

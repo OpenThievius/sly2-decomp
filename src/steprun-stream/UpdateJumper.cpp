@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "stepguard.h"
 #include "clock.h"
+#include "guard.h"
 extern float D_002C3DE0;
 extern "C" {
 void SetJumperState(JUMPER *, int);
-int FIsBasicDerivedFrom(STEP *, int);
-void EnableFallCheck(void *);
-int FAsegaGone(void *);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct FALLCHECK;
+struct ASEGA;
+s32 FAsegaGone(ASEGA *asega);
 void UpdateJumper(JUMPER *pjumper)
 {
     int state;

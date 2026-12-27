@@ -15,10 +15,14 @@ struct PACKEDRGBA : RGBA {
 struct CRichText { u8 unknown_0x0[0x170]; };
 struct SUBTITLE { int unknown_0x0; int stringId; };
 extern "C" {
-void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
-void AddDmaCnt__4DMAS(GIFS *);
-void AddDmaEndTag(GIFS *);
-void DetachPacketBuffer(GIFS *, int *, QW **);
+struct DMAS;
+void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
+struct DMAS;
+void AddDmaCnt__4DMAS(DMAS *dmas);
+struct DMAS;
+void AddDmaEndTag(DMAS *dmas);
+struct DMAS;
+void DetachPacketBuffer(DMAS *dmas, u32 *quadwordCount, QW **quadwords);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void EndGifPacket(GIFS *);
 void PackAD__4GIFSll(GIFS *, s64, s64);
@@ -28,7 +32,7 @@ CRichText *__9CRichTextPcP5CFont(CRichText *, char *, CFont *);
 char *PchzFromStringTable(void *, int);
 float MeasureTextHeight(CRichText *, float);
 float DxMaxLine__9CRichText(CRichText *);
-void CTextBox_SetTextColor(CTextBox *, PACKEDRGBA *);
+void CTextBox_SetTextColor(void *ptextbox, void *prgba);
 void FillScreenRect__FP4RGBAP4GIFSffff(PACKEDRGBA, GIFS *, float, float, float, float);
 void DrawAlignedText(CRichText *, CTextBox *, CTextBox *, GIFS *);
 extern CFont *B_002DE760;

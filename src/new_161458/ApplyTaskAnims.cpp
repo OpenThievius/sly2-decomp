@@ -2,7 +2,7 @@
 #include "job.h"
 
 extern "C" {
-void func_00162250(JOB *pjob, ANIMREC *panim, s32 state, s32 fPlay);
+void func_00162250(void *owner, ANIMREC *anim, int state, int play);
 
 void ApplyTaskAnims(JOB *pjob, s32 state, s32 canim, ANIMREC *aanim, s32 fPlay) {
     for (s32 ianim = 0; ianim < canim; ianim++) {

@@ -15,4 +15,12 @@ struct HITFXSENSOR : LO {
 #if defined(__mips__)
 SLY2_OFFSET_CHECK(HITFXSENSOR, dle, 0x104);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+int FHitFxSensorReaches(HITFXSENSOR *psensor, HITFX *phitfx);
+}
+#endif
+
 #endif

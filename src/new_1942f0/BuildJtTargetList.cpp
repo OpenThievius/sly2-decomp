@@ -72,13 +72,15 @@ extern f32 RO_002BF664;
 extern f32 RO_002BF70C;
 
 extern "C" {
-int FIsPoSwFocusBase(JT *);
+struct PO;
+s32 FIsPoSwFocusBase(PO *ppo);
 void *memset(void *, int, unsigned int);
-QW PosLoWorld(JT *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void InsertTargetCandidate(void *, JT *, QW, void *, TARGET *, int, TGT *);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void EmitTargetSparkles(SW *, JT *, int, TGT *);
-void UpdateSwTargetList(SW *, JT *, int, TGT *);
 int func_001DA5B0(HUD *);
 POOLO *PpoolFromLoClone(LO *);
 void ClearHudLabel(HUD *, int);

@@ -34,13 +34,14 @@ struct VOLUME : XFM {
     /* 0x120 */ f32 radius;   /* the bounding sphere's, squared */
 };
 
-extern "C" QW ConvertAloPos(void *, VOLUME *, QW);
+struct LO;
+extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 
 extern "C" int PcgtPointInCbspQuick__FP4CBSPP6VECTOR(void *, int, QW);
 
 struct BufferedStream;
 
-extern "C" void LoadXfmFromBrx(void *, BufferedStream *);
+extern "C" void LoadXfmFromBrx(XFM *pxfm, void *pbis);
 
 extern "C" void ReadMeshFromStream(BufferedStream *, VOLUMEGEOM *);
 

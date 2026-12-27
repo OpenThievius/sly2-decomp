@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pausemenu.h"
 extern "C" void *memset(void *, int, unsigned int);
-extern "C" void PauseMenu_SetState(PAUSEMENU *, int);
+extern "C" void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state);
 /* Pushes a page; with no blot it shares the top page's. */
 extern "C" void PauseMenu_Push(PAUSEMENU *pmenu, int citem, PAUSEITEM *aitem, BLOT *pblot, PAUSELABELS *plabels)
 {

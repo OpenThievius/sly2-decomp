@@ -16,16 +16,21 @@ struct MSGHIT {
 extern "C" int D_002BE6D0[];
 extern "C" int D_002BE6E8[];
 extern "C" int GoalAnim_FHandleMessage(GOALANIM *, int, void *);
-extern "C" void *func_00209518(void *);
-extern "C" int FDoneAnimref(void *);
-extern "C" void StopAnimref(void *);
+struct ASEGA;
+struct ANIMREF;
+extern "C" ASEGA *func_00209518(ANIMREF *pref);
+struct ANIMREF;
+extern "C" int FDoneAnimref(ANIMREF *ref);
+struct ANIMREF;
+extern "C" void StopAnimref(ANIMREF *ref);
 extern "C" void StartAnimref(void *, void *, unsigned, float);
 extern "C" float *PeaFindAsegLabel(void *, int);
 extern "C" void SeekAsega(void *, int, float, float);
 extern "C" void GoalAnimLeap_SetState(GOALGRAB *, int);
 extern "C" EXPL *PloFindSwObject_thunk(SW *, int, int, int);
 extern "C" struct HITFX *PhitfxSpawn(void *, QW, void *);
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern SW B_003DD490;
 extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *pargs)
 {

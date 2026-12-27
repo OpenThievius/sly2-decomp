@@ -1,7 +1,6 @@
 #include "types.h"
 #include "cmovietext.h"
 extern "C" {
-int CMovieText_ClineWrap(CMOVIETEXT *);
 float CMovieText_DxMaxLine(CMOVIETEXT *);
 
 void CMovieText_GetExtents(CMOVIETEXT *text, float *width, float *height) {

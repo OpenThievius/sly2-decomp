@@ -1,8 +1,6 @@
 #include "button.h"
 #include "clock.h"
 extern "C" {
-void TriggerBtn(BTN *);
-void UntriggerBtn(BTN *);
 void SetBtnButtons__FP3BTN7BUTTONS(BTN *self, int buttons) {
     int oldButtons = self->buttons;
     if (oldButtons != buttons) {

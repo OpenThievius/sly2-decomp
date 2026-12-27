@@ -2,7 +2,7 @@
 #include "crv.h"
 #include "jt.h"
 extern "C" void FindCrvClosestPointAll(CRV *, QW, void *, QW *, void *, void *, float *);
-extern "C" float SMaxCrv(CRV *);
+extern "C" f32 SMaxCrv(struct CRV *crv);
 
 extern "C" void AttachCrv_GetParam(CRV *crv, JT *jt, float *arc)
 {

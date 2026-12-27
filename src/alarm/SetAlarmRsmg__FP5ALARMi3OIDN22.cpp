@@ -3,7 +3,8 @@
 #include "sw.h"
 
 extern "C" {
-int FAddRsmg__FP4RSMGiPii3OIDN24(const void *, RSMG *, int, int *, int, int, int, int);
+struct RSMG;
+int FAddRsmg__FP4RSMGiPii3OIDN24(void *unused, RSMG *arsmg, int crsmgMax, int *pcrsmg, int fOnTrigger, int oidRoot, int oidSM, int oidGoal);
 extern SW B_003DD490;
 }
 

@@ -14,7 +14,7 @@ extern SW B_003DD490;
 extern "C" {
 SO *func_001A5BF0(LO *);
 int GrficFromAlo(SO *, int);
-void *PvAllocSlotheapImpl(SLOTHEAP *);
+char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 void AppendDlEntry(DL *, void *);
 void ClearDle__FP3DLE(DLE *);
 #ifdef __mips__

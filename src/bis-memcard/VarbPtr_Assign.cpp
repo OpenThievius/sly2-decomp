@@ -2,7 +2,8 @@
 #include "splicenodes.h"
 extern "C" {
 void VarbPtr_Destructor(VARB **, int);
-void CRef_Destruct(void *);
+struct CRef;
+void CRef_Destruct(CRef *pref);
 void UnlinkVarbNode(VARB *);
 void FreeSlotheapPv(void *, void *);
 extern char B_004520D0[];

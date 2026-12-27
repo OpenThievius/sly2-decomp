@@ -4,9 +4,9 @@
 #include "goals.h"
 struct CAM;
 extern CAM B_002DEB30;
-extern "C" int func_001F78A0(int);
+extern "C" int func_001F78A0(unsigned mask);
 extern "C" void GoalHit_Activate(GOALHIT *);
-extern "C" void bevy_camera_follow_activity(CAM *, int, STEPGUARD *);
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern "C" void func_00154038(void *, void *, int);
 void func_00179780(GOALHIT *pgoal)
 {

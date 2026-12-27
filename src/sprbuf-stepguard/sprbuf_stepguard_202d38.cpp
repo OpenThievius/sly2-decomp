@@ -36,7 +36,7 @@ extern "C" int FReconTargetDone(RECON *);
 
 extern "C" int FActiveCplcy(void *);
 
-extern "C" int FButtonPressedWithin(JOY *, int, float);
+extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 
 extern "C" void StopBlotSpriteLabel(BLOT *, int);
 
@@ -46,7 +46,7 @@ extern "C" int FBlotLabelPlaying(BLOT *, int);
 
 extern "C" void SeekBlotLabel(BLOT *, int, float);
 
-extern "C" QW PosLoWorld(LO *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 /* the up axis of a rotation */
 // steer-ok: retail keeps the matrix's address in a register and makes the camera's from it, which the helper's reference gives; mat.row[1] in place scores 33
@@ -281,15 +281,11 @@ void OnStepguardAdd__FP9STEPGUARD(RECON *precon) {
 }
 }
 
-extern "C" s32 FIsBasicDerivedFrom(void *, s32);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void HandleLoMessage();
 
 extern "C" void *PpoSwFocusBase(s32 *);
-
-extern "C" void bevy_ui_binoc_recon_202030(BINOCRECON *);
-
-extern "C" void bevy_ui_binoc_recon_2021f8(BINOCRECON *);
 
 extern "C" s32 B_003DD490;
 
@@ -318,8 +314,6 @@ extern "C" void RequestTaskState(TASK *, int, RECON *);
 extern "C" char *PpoSwFocusBase_2036E8(int *);
 
 extern "C" int FIsBasicDerivedFrom_2036E8(char *, int);
-
-extern "C" void func_0019D948(BINOCHUD *);
 
 extern "C" void SetReconTargetDone(RECON *precon, int fDone)
 {

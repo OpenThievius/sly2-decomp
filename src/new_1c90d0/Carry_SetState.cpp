@@ -12,10 +12,13 @@
 
 extern "C" {
 void func_0012E460(void *);
-int FIsBasicDerivedFrom(void *, int);
-QW PosLoWorld(LO *);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void FindCrvClosestPointAll(CRV *pcrv, QW pos, void *pfn, QW *pposClosest, QW *pnormal, float *pu, float *ps);
-LO *func_001CCA40(JT *, LO *);
+struct LO;
+CARRYANCHOR *func_001CCA40(JT *pjt, LO *ploContext);
 QW GetXfDofValue(XF *, const MATRIX4 *);
 void *func_0012DC18(JT *, XF *, int, int, int, QW);
 void ReblendAsegbl(void *);

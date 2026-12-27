@@ -6,7 +6,8 @@
 #include "xf.h"
 #include "sw.h"
 extern "C" {
-void PostStepLoad(JT *);
+struct STEP;
+void PostStepLoad(STEP *pstep);
 void SetSoProperties(void *, int, void *);
 void func_001959C0(void *);
 void LoadAttach(void *);
@@ -17,10 +18,11 @@ void CarryThrow_EnsureBlends(void *);
 void PostJtLoadPipe(void *);
 int CploFindSwObjects_thunk(SW *, int, int, void *, int, void **);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
-void bevy_player_p18_gadget_refill(void *, int);
+void bevy_player_p18_gadget_refill(JT *pjt, int fForce);
 void *PalertEnsure(void *);
 void SetSoMass__FP2SOf(void *, float);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW *PmatLoWorld(void *);
 void QueueSwCallback(SW *, void *, PMFARG, int);
 void LoadJtGadgetSlots(JT *);

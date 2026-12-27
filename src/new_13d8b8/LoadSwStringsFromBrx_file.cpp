@@ -17,7 +17,7 @@
 extern "C" void LoadSwStringsFromBrx(SW *, BufferedStream *);
 
 struct Bis;
-extern "C" void LoadSwBspFromBrx(SW *, struct Bis *);
+extern "C" void LoadSwBspFromBrx(SW *psw, Bis *pbis);
 
 /* a CFileLocation that starts cleared, as a kind 2 location */
 struct CClearedFileLocation : CFileLocation {
@@ -58,9 +58,9 @@ extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" void StartLoadingLogo(LOADINGLOGO *);
 
-extern "C" void StopLoadingLogo(LOADINGLOGO *);
+extern "C" void StopLoadingLogo(void *logo);
 
-extern "C" void func_001C9090(LOADINGLOGO *, char *);
+extern "C" void func_001C9090(void *plogo, const char *pchz);
 
 extern "C" void LoadSndFromBrx(void *, BufferedStream *);
 
@@ -68,9 +68,10 @@ extern "C" void LoadSndBank(void *);
 
 extern "C" void LoadSaveVarsFromBis(void *, BufferedStream *);
 
-extern "C" void LoadLevelTableFromBrx(SW *, BufferedStream *);
+class BufferedStream;
+extern "C" void LoadLevelTableFromBrx(void *unused, BufferedStream *pbis);
 
-extern "C" void LoadOptionsFromBrx__FPvP14BufferedStream(void *, BufferedStream *);
+extern "C" void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
 
 extern "C" void InitSwRootFrame(SW *);
 
@@ -94,11 +95,12 @@ extern "C" void func_0020F5D0(int, BufferedStream *);
 
 extern "C" void ReadSpliceBlock(SW *, int, BufferedStream *);
 
-extern "C" void LoadShadersFromBrx(ZPR *, ZPR *, BufferedStream *);
+class BufferedStream;
+extern "C" void LoadShadersFromBrx(void *gsb, void *zpr, BufferedStream *pbis);
 
 extern "C" void LoadSwPzgraphFromBrx(SW *, BufferedStream *);
 
-extern "C" void InitPloarray(PLOARRAY *);
+extern "C" PLOARRAY *InitPloarray(PLOARRAY *pploarray);
 
 extern "C" void LoadSwObjectsFromBrx(void *, BufferedStream *, PLOARRAY *);
 
@@ -106,7 +108,7 @@ extern "C" void func_001EC7A0();
 
 extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned int);
 
-extern "C" LO *PloCloneLo(LO *, void *);
+extern "C" LO *PloCloneLo(LO *plo, int paloParent);
 
 extern "C" char B_003DD040[];
 
@@ -293,7 +295,8 @@ extern "C" {
 extern int B_002E1E54;
 extern char B_003E1C20[];
 extern char g_2dd590[];
-int ReadBufferedU8(void *);
+class BufferedStream;
+int ReadBufferedU8(BufferedStream *stream);
 int ReadBufferedS16(void *);
 void SkipBufferedBlock(void *);
 void ReadBufferedString(void *, char **, char *, int);

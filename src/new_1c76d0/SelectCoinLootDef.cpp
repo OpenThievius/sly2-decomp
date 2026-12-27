@@ -1,7 +1,9 @@
 #include "sly2.h"
 #include "coin.h"
-extern "C" void func_001F6A68(COIN *);
-extern "C" void func_001F6978(COIN *, int);
+struct SO;
+extern "C" void func_001F6A68(SO *pso);
+struct SO;
+extern "C" void func_001F6978(SO *pso, int oid);
 /* Selects the loot entry with the id, or the first entry if none has it, and updates the coin's meshes to match. */
 extern "C" void SelectCoinLootDef(COIN *coin, int id)
 {

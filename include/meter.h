@@ -44,4 +44,12 @@ static inline void SetMeterLabels(METER *meter, int label0, int label1, int labe
     meter->alabel[3] = label3;
     meter->alabel[4] = label4;
 }
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void SetMeterState(METER *meter, unsigned state);
+}
+#endif
+
 #endif

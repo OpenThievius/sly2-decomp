@@ -2,7 +2,9 @@
 #include "step.h"
 extern "C" {
 
-void *PpartFindAlo(STEP *pstep, s32 key);
+struct GEOM;
+struct SO;
+GEOM *PpartFindAlo(SO *pso, int alo);
 void func_00203D00(STEP *pstep, void *palo, s32 arg2);
 
 void func_00203CB8(STEP *pstep, s32 key, s32 arg2) {

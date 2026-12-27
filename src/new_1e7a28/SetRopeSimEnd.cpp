@@ -4,9 +4,9 @@
 #include "xf.h"
 #include "crv.h"
 extern "C" XF D_002C44F0;
-extern "C" float UMinCrv(CRV *);
-extern "C" float UMaxCrv(CRV *);
-extern "C" void EvaluateCrvFromU(CRV *, float, void *, void *);
+extern "C" f32 UMinCrv(struct CRV *crv);
+extern "C" f32 UMaxCrv(struct CRV *crv);
+extern "C" void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pnormTangent);
 extern "C" void SetRopeSimEnd(ROPESIM *prope, int iend, LO *plo)
 {
     prope->aploEnd[iend] = plo;

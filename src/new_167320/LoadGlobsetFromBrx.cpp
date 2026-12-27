@@ -6,6 +6,7 @@
 #include "glob.h"
 #include "alloc.h"
 #include "sly2.h"
+#include "new_13f888_api.h"
 struct BIS_167320;
 struct INFO_167320 { float f0; int pad4; int n8; };
 extern "C" {
@@ -17,12 +18,11 @@ int ReadBufferedU16(BIS_167320 *);
 int ReadBufferedS32(BIS_167320 *);
 unsigned ReadBufferedU32(BIS_167320 *);
 float ReadBufferedFloat(BIS_167320 *);
-void ReadBufferedVector3(BIS_167320 *, VECTOR *);
+int ReadBufferedVector3(void *stream, void *destination);
 void ReadBufferedStreamBytes(BIS_167320 *, int, void *);
-void SkipBufferedStreamBytes(BIS_167320 *, int);
+void SkipBufferedStreamBytes(void *stream, int byteCount);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 SAA *func_001ED7A8(int, BIS_167320 *);
-int IsCurrentLevelListed(int, short *);
 void LoadGlobFromBrx(GLOBSET *, GLOBREC *, GLOBINFO *, INFO_167320 *, SUBGLOB *, int, BIS_167320 *);
 void LoadGlobSkinnedFromBrx(GLOBSET *, GLOBREC *, GLOBINFO *, INFO_167320 *, SUBGLOB *, int, BIS_167320 *);
 void LoadGlobStreamedFromBrx(GLOBSET *, GLOBREC *, GLOBINFO *, INFO_167320 *, SUBGLOB *, int, BIS_167320 *);

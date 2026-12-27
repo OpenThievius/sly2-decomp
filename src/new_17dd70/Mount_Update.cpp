@@ -20,9 +20,11 @@ void PauseAmb(AMB *);
 void SetAmbVolume(AMB *, float);
 void SetSmaGoal__FP3SMA3OID(void *, int);
 QW ComputePolarOffset(float, float, float);
-void UpdateSo(MOUNT *);
+struct SO;
+void UpdateSo(SO *pso);
 void func_0012D108(void *, QW);
-int func_0017F550(MOUNT *);
+struct SOHIT;
+s32 func_0017F550(SOHIT *psohit);
 extern SMP D_002BE7F0;
 extern float g_2be7e8;
 void Mount_Update(MOUNT *pmount) {

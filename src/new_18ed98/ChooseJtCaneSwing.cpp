@@ -9,11 +9,12 @@
 #define PI 3.14159274f
 
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 int FCheckLm__FP2LMf(LM *, float);
-void *GoalStack_PgoalFind(GOALSTACK *, int);
+struct GOALSTACK;
+GOAL *GoalStack_PgoalFind(GOALSTACK *stack, int cid);
 void SetJtState(SLY *, int, int);
-int FCheckJtCaneSide(SLY *);
 float atan2f(float, float);
 float RadNormalize__Ff(float);
 extern float D_002BF4AC; /* how near the guard holding him must be, in xy */

@@ -16,7 +16,7 @@ int DeleteSema(int semaphore);
 int WaitSema(int semaphore);
 int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int sendSize, void *receiveBuffer, int receiveSize,
                   void *endFunction, void *endParameter, int noRetry);
-FILESLOT *func_002376D0(unsigned int index);
+struct FILESLOT *func_002376D0(unsigned int index);
 extern CloseRequest B_0044A680;
 extern FILESLOT B_0044BB80[32];
 extern int B_0044B2C0[];

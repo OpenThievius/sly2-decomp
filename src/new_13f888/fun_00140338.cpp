@@ -8,7 +8,8 @@ int IEpisodeCurrent();
 void ShowCoinBlot(SW *);
 void ShowClueBlot(SW *);
 int CploFindSwObjectsByClass(SW *, int, int, int, int, int);
-void *NewEmitter(int);
+struct AMB;
+AMB *NewEmitter(s32 sfxid);
 void SetEmitterUnpositioned(void *, int);
 void func_00140338(JT *pjt)
 {

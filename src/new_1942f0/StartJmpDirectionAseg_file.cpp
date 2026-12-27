@@ -59,12 +59,14 @@ static inline void ClearVelocity(JT *pjt)
 }
 extern "C" void ApplyAsegToHandle(void *, void *, float, float, int, void *);
 extern "C" void Carry_SetState(void *, int);
-extern "C" QW ConvertXfPos(void *, void *, QW);
-extern "C" QW ConvertXfVec(void *, void *, QW);
+extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
+extern "C" QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
 extern "C" float DtSolveJumpLaunch(QW, QW, float, float, float, float);
-extern "C" int FIsBasicDerivedFrom(void *, int);
-extern "C" void BuildPerpendicularPair(QW, QW, QW, void *);
-extern "C" QW PosLoWorld(void *);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+extern "C" void BuildPerpendicularPair(QW normal, QW reference, QW alternateReference, QW *normals);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void ReblendAsegbl(void *);
 extern "C" void RecalcSwOxfFilterForObject(void *, void *);
 extern "C" void RetractSmaRef(void *);
@@ -74,13 +76,13 @@ extern "C" void SetSmaGoal__FP3SMA3OID(void *, int);
 extern "C" void SetSoNoXpsAll(SO *, int);
 extern "C" void SetStepGravityRatio__FP4STEPf(STEP *, float);
 extern "C" void SetStepRadTarget(STEP *, float);
-extern "C" void SetStepRadTargetDir(JT *, QW);
+extern "C" void SetStepRadTargetDir(void *pstep, QW delta);
 extern "C" void SetXfKind(SO *, XF *, int);
 extern "C" int func_0012DE58(SO *, XF *, int, QW, QW, float);
 extern "C" void func_0012E460(ACTVAL **);
 extern "C" void func_00140C88(JT *, void *);
 extern "C" QW func_0019F3F8(JT *, LANDING *, float);
-extern "C" void func_00204F78(JT *, SO *, int);
+extern "C" void func_00204F78(SO *pso, SO *psoOther, int fAdd);
 extern SW B_003DD490;
 extern float D_002BF780[6];
 extern float D_002BF798[2];
@@ -498,13 +500,15 @@ extern "C" float D_002BF7F8;
 extern "C" CLQ D_002BF800;
 extern "C" float D_002BF810;
 extern "C" float D_002BF814;
-extern "C" QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
+struct LO;
+extern "C" QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
 extern "C" MATRIX3Q LoadRotateMatrix(QW);
 extern "C" MATRIX3Q LoadLookAtMatrix(QW);
 extern "C" MATRIX3Q *PmatLoWorld(void *);
 extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 extern "C" void AddSoAcceleration(SO *, QW);
-extern "C" void AccelSoTowardPosSpring(SO *, QW, void *, QW, void *);
+struct CLQ;
+extern "C" void AccelSoTowardPosSpring(SO *pso, QW posTarget, CLQ *pclqPos, QW vTarget, CLQ *pclqV);
 extern "C" void LimitJmpAccelByContacts(JMP *, QW *);
 extern "C" void bevy_player_p18_gadget_glide_force(JMP *);
 
@@ -696,11 +700,11 @@ extern "C" float D_002BF830;
 extern "C" unsigned int D_002BF820[3];
 extern "C" MURRAY *g_2f7900;
 extern "C" void bevy_player_19c828(JMP *);
-extern "C" int GrfbtnVjoyPressedWithin(JOY *, int, float);
-extern "C" int FButtonPressedWithin(JOY *, int, float);
+extern "C" s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
+extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 extern "C" int FJtLandsWithin(JT *, float);
 extern "C" void ClearVjoyPresses(JOY *, int);
-extern "C" void SetJmpState(JMP *, int, int, int);
+extern "C" void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 extern "C" void JtbsChooseJtLanding(JMP *, LO *);
 extern "C" int FGadgetAcquired(int);
 extern "C" void SpendJtGadgetPower(JT *, int);
@@ -713,14 +717,16 @@ extern "C" void SetJtState(JT *, int, int);
 extern "C" void *g_2dd5bc;
 extern "C" XP *PxpFindJtBestEdge__FP2JTPiP6VECTOR(JMP *, int *, QW *);
 extern "C" int FJtStuck(JT *, float *, float);
-extern "C" void WarpJtToSafePoint(JT *, int);
+struct SAFEPT;
+extern "C" void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint);
 extern "C" QW ApproachPointWithRamp(QW, QW, void *, int, float);
 extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *, GEOM *, QW, int, void *, QW *);
 extern "C" void StartBinoc(void *, int, int, int);
 extern "C" int PmqFirstOxaContact(void *);
 extern "C" u32 GrfbtnJtGadget(JT *, int);
 extern "C" int FAsegaGone(void *);
-extern "C" void SetActvalGoal(ACTVAL *, QW, QW);
+struct ACTVAL;
+extern "C" void SetActvalGoal(struct ACTVAL *pactval, QW posGoal, QW velGoal);
 extern "C" int GetJtPower(JT *);
 
 extern "C" void UpdateJmpBodyState(JMP *pjmp)
@@ -1755,7 +1761,7 @@ extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *pjmp, GEOM *pgeo
 
 extern "C" s32 bevy_player_p4_144068(JT *pjt);
 extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *pjmp, GEOM *pgeom, QW pos, int kind, void *pv, QW *pnormal);
-extern "C" struct CBSP *PcgtPointInCbspQuick__FP4CBSPP6VECTOR(struct CBSP *pcbsp, struct CBSP *pcbspMax, QW pos);
+extern "C" CBSP *PcgtPointInCbspQuick__FP4CBSPP6VECTOR(CBSP *pcbsp, CBSP *pcbspMax, QW pos);
 extern "C" SW B_003DD490;
 
 extern "C" float D_002BF8A4;          /* how far off the edge the player hangs */
@@ -2176,7 +2182,8 @@ extern "C" float GMeasureJumpTargetTime(MJT *pmjt, float dt)
 struct MJP { JMP *pjmp; LO *plo; };
 
 extern "C" void GetPathPosFromS(float, void *, QW *, void *);
-extern "C" QW ConvertAloPos(void *, void *, QW);
+struct LO;
+extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 extern "C" float GMeasureJumpTargetTime_19ABF0(void *, float);
 
 void MinimizeRange(float (*)(void *, float), void *, float, float, float, float, float *, float *);
@@ -2331,7 +2338,7 @@ extern "C" float D_002BF904, D_002BF908, D_002BF90C, D_002BF914, D_002BF918;
 extern "C" float GAdjustJtLandingScore_19B110(JMP *, void *, float, float);
 extern "C" void MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1_19B110(JMP *, QW, void *, QW, QW, float *, float *, QW *, QW *);
 extern "C" int FFindJtObstruction_19B110(JMP *, float, void *, void *, QW, QW, QW, QW, void *);
-extern "C" int FFilterOxa(void *, void *);
+extern "C" int FFilterOxa(OXA *poxaIgnore, GEOM *pgeom);
 extern "C" int func_0019B0A8_19B110(void *, void *);
 extern "C" float GMeasureJumpRail__FP3MJRf_19B110(void *, float);
 extern "C" float GMeasureJumpTargetTime_19B110(void *, float);
@@ -2340,7 +2347,7 @@ extern "C" float GMeasureJumpPipe_19B110(void *, float);
 extern "C" float GMeasureJumpHpnt_19B110(void *, float);
 extern "C" float GMeasureJumpToHshape_19B110(void *, float);
 extern "C" void FindCrvClosestPointAll(void *, QW, int, QW *, int, int, float *);
-extern "C" void Spire_FindClosestPoint(void *, QW, int, int, QW *, int);
+extern "C" void Spire_FindClosestPoint(SPIRE *pspire, QW pos, int, SPIREPOINT *phit, QW *ppos, QW *pnormal);
 extern "C" void bevy_player_p5_target_1e7410(void *, void *, void *, int, int, float *, int);
 extern "C" float bevy_player_p5_target_1e77e8(void *);
 extern "C" float UFromCrvS(void *, float);
@@ -3038,7 +3045,7 @@ extern "C" void CloneCnvo(CNVO *pcnvo) {
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;

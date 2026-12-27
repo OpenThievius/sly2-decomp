@@ -30,7 +30,8 @@ enum {
 
 extern "C" {
 void func_001A5EE8(void *ploPrize, MATRIX4 *pmat, f32 scale, f32 alpha);
-void func_001F3C70(PrizeSpewer *pspewer);
+struct SO;
+void func_001F3C70(SO *pso);
 
 void RenderPrizeSpewer(PrizeSpewer *pspewer) {
     func_001F3C70(pspewer);
@@ -54,7 +55,8 @@ extern "C" void *PloLeaseCloneObject(void *, int);
 
 extern "C" void SelectCoinLootDef(void *, int);
 
-extern "C" XF *func_001F4C58(PrizeSpewer *, int, int);
+struct SO;
+extern "C" XF *func_001F4C58(SO *pso, int oid, int dof);
 
 int SetPrizeSpewerObject(PrizeSpewer *pspewer, void *pobject, int idLoot, int oidSpawn)
 {
@@ -189,7 +191,7 @@ extern "C" LO *SpewPrizes(PrizeSpewer *pspewer, int cprize)
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

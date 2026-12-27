@@ -3,12 +3,14 @@
 #include "joy.h"
 #include "po_screen_api.h"
 extern "C" {
-void Menu_Update(JOBMENU *);
+struct MENU;
+void Menu_Update(MENU *menu);
 void SetBlotState(BLOT *, int);
 void SetWantedBlotState(BLOT *, int);
 int FJoyButtonPressed(JOY *, int);
 void JobMenu_SetPage(JOBMENU *, int);
-void Menu_UpdateStick(JOBMENU *);
+struct MENU;
+void Menu_UpdateStick(MENU *pthis);
 void JobMenu_UpdateBlot(JOBMENU *);
 }
 

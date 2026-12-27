@@ -9,7 +9,8 @@
 
 extern "C" {
 void GetSoCpdefi__FP2SOfP6CPDEFI(JT *, CPDEFI *);
-QW PosLoWorld(JT *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float GSmooth__FfffP3SMPPf(void *, int, float, float, float);
 QW ApproachPointWithRamp(QW, QW, void *, int, float);
 void GetAttachCpdefi(void *, CPDEFI *);

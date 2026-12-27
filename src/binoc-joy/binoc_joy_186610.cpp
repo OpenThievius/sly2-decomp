@@ -144,7 +144,7 @@ extern "C" {
 float acosf(float);
 QW ConvertXfVec(XF *, XF *, QW);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
-void *__as__6VECTORG9VU_VECTOR(void *, QW);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 }
 
 static inline float GLimit(float g, float gMin, float gMax)

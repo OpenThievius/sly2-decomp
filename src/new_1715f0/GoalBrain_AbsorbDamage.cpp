@@ -3,7 +3,7 @@
 #include "goal.h"
 #include "step.h"
 extern "C" {
-struct SO *PaloAbsorbWkr(WKR *);
+SO *PaloAbsorbWkr(WKR *pwkr);
 void *memset(void *, int, unsigned);
 void GoalBrain_AbsorbDamage(GOAL *goal, int damage, sptr source) {
     WKR wkr __attribute__((aligned(16)));

@@ -132,7 +132,7 @@ extern "C" void OnDifficultyEvent(DIFFICULTY *difficulty, int event, void *sende
     }
 }
 
-extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
+extern "C" CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
 
 static inline float SuckFromSave(SAVEPATH *path)
 {
@@ -255,7 +255,7 @@ extern "C" s32 SFromCrvlU__FP4CRVLf(Crvl *crvl, s32 length) {
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

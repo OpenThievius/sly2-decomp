@@ -9,8 +9,10 @@ int func_0017CE30(void *, PCMD *);
 int func_0017D188(void *, PCMD *);
 int GoalGoto_FArrived(void *, PCMD *);
 int FGoalAnimDone(void *, PCMD *);
-void func_00209818(void *, float);
-void Goal_Pop(void *);
+struct GUARDHEADING;
+void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
+struct GOAL;
+void Goal_Pop(GOAL **ppgoal);
 }
 /* whether the guard is still busy with its current command; when it is done, its goal is popped */
 extern "C" int FGuardScriptWaiting(GUARDSCRIPTBEH *pbeh)

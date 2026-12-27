@@ -9,7 +9,7 @@
 #include "alo.h"
 
 extern "C" {
-QW PosLoWorld(LO *);
+s128 PosLoWorld(LO *plo);
 MATRIX3Q *PmatLoWorld(LO *);
 void PredictXfTransform(void *, void *, float, QW *, void *);
 MATRIX3Q MatMulMatTransMat(QW *, MATRIX3Q *);

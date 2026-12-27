@@ -2,7 +2,8 @@
 #include "goalpost.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern int g_2bdc50;
 extern const float g_2a5130;
 

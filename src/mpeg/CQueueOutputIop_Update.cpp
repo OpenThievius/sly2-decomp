@@ -2,7 +2,7 @@
 #include "cmpeg.h"
 
 extern "C" int func_00233018();
-extern "C" unsigned func_00232FC0();
+extern "C" int func_00232FC0();
 
 #define AUDIO_FORMAT_CHANNEL_BLOCKS 0x10 /* the audio goes to the IOP in 1 KiB blocks of one channel, ADPCM */
 #define AUDIO_BLOCK_BYTES 0x400

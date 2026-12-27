@@ -290,4 +290,12 @@ void SwarmGroup_LayoutBands(SWARM *, SWARMGROUP *group);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+SWARMRIDER *Swarm_PriderNearest(SWARM *pswarm, QW pos);
+void func_001815E8(struct GRAB *grab, s32 state);
+}
+#endif
+
 #endif

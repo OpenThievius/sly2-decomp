@@ -47,4 +47,12 @@ struct BINOC {
     /* 0x40 */ STEP *so;    /* StartBinoc: the object looked at or from; SetBinocState stops it (velGoal, slots 35 and 36) */
     /* 0x44 */ BLOT *blot;  /* StartBinoc */
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void func_0019D948(BINOCHUD *phud);
+}
+#endif
+
 #endif

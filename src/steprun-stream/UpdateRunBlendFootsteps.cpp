@@ -1,9 +1,11 @@
 #include "sly2.h"
 #include "runblend.h"
 extern "C" float GModPositive__Fff(float, float);
-extern "C" void *NewEmitter(int);
+struct AMB;
+extern "C" AMB *NewEmitter(s32 sfxid);
 extern "C" void SetEmitterUnpositioned(void *, int);
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void SetAmbPos(void *, QW);
 extern "C" void SetAmbRange(void *, float, float);
 extern "C" void SetAmbVolume(void *, float);

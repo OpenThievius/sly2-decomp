@@ -38,11 +38,12 @@ extern "C" void bevy_camera_follow_activity(void *, int, void *);
 
 extern "C" void FadeAloOut(void *, float);
 
-extern "C" QW PosLoWorld(JT *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" int FFindSurfaceAlongUp(void *, int, int, float, float);
 
-extern "C" int func_0017D608(void *);
+extern "C" int func_0017D608(QW *ppos);
 
 extern "C" void WarpJtToPoint(JT *, QW);
 

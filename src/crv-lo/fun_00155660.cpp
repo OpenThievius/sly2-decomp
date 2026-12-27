@@ -5,9 +5,11 @@
 #include "goalpost.h"
 
 extern "C" void func_001EEF98(GOALPOSTRUN *);
-extern "C" int func_001EF0A8(GOALPOSTRUN *);
+struct GOAL;
+extern "C" s32 func_001EF0A8(GOAL *goal);
 extern "C" void func_00155788(GOALPOSTRUN *, int);
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void GoalPostRun_Update(GOALPOSTRUN *pgoal)
 {

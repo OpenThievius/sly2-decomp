@@ -6,7 +6,8 @@
 #include "matrix3q.h"
 #include "vectorquad.h"
 extern "C" {
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
 MATRIX3Q *LoadRotateMatrixPanTilt(MATRIX3Q *, float, float);
 extern QW RO_002A5000;

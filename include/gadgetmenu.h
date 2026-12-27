@@ -48,4 +48,11 @@ GADGETMENUENTRY *GadgetMenu_PgmeFind(GADGETMENU *menu, int id);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void GadgetMenu_SelectGadget(GADGETMENU *menu, int gadget);
+}
+#endif
+
 #endif

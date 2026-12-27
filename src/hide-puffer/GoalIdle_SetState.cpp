@@ -3,9 +3,9 @@
 #include "goals.h"
 #include "sly2.h"
 #include "clock.h"
+#include "goal.h"
 extern "C" {
 void func_00171C18(GOAL *pgoalChild, u8 *scratch);
-void Goal_Pop(GOAL **);
 GOAL *func_00205438(STEPGUARD *, int);
 void SetGuardScript(GOAL *pscriptGoal, void *pscript, int flags, u8 *scratch);
 void func_00179E80(GOALIDLE *);

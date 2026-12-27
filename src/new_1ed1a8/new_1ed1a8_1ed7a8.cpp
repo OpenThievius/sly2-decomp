@@ -51,7 +51,7 @@ SAA *func_001ED7A8(SAA *owner, BufferedStream *stream)
 extern "C" {
 void AppendSlEntry(s32 *, void *);
 
-void ClearSl(void *);
+void ClearSl(SL *psl);
 
 void ClearSle(void *);
 

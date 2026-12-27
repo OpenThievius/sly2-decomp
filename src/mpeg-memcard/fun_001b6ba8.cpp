@@ -5,10 +5,13 @@
 #include "murray.h"
 #include "joy.h"
 extern "C" int FAsegaGone(ASEGA *);
-extern "C" int FJtStuck(MURRAY *, float *, float);
+struct JT;
+extern "C" int FJtStuck(JT *pjt, float *ptStuck, float tState);
 extern "C" void SetMurrayState(MURRAY *, int);
 extern "C" QW ComputePolarOffset(float, float, float);
-extern "C" void WarpJtToSafePoint(MURRAY *, int);
+struct JT;
+struct SAFEPT;
+extern "C" void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint);
 extern "C" void func_001B6DA8(MURRAY *, int);
 extern "C" float D_002BF730;
 extern "C" float D_002C09A0;

@@ -3,12 +3,12 @@
 #include "gamesave.h"
 #include "sw.h"
 #include "savevars.h"
+#include "button_po_api.h"
 
 void CopyAb(void *destination, void *source, unsigned int count);
 
 extern "C" {
 int IdCurrentLevel();
-SAVEPATH *func_002109B8(int idLevel);
 unsigned *PvFindSaveVar(SAVEVARS *save, SAVEPATH *path, void *defaultValue);
 int SymidFindSymtab(SYMTAB *symtab, const char *name);
 extern SW B_003DD490;

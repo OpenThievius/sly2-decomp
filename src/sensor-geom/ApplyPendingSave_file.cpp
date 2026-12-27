@@ -34,9 +34,9 @@ extern "C" void StoreAudioModeInSave();
 
 extern "C" void func_001DD888(void *);
 
-extern "C" EPISODEDESC *PdescFromEpisode(s32);
+extern "C" struct EPISODEDESC *PdescFromEpisode(s32 episode);
 
-extern "C" void RequestTransition(SW *, void *, int, int, int, int);
+extern "C" void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
 
 static inline float GetSaveFloat(SAVEPATH *path, SAVEDATA *psave)
 {

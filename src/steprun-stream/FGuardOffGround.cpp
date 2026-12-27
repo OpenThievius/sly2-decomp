@@ -3,9 +3,11 @@
 #include "stepguard.h"
 extern "C" {
 int FIsGuardInSgs(STEPGUARD *, int);
-QW ConvertAloPos(STEPGUARD *, int, QW);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
 int FFindSurfaceAlongUp(float, float, QW *, s64, void *);
-int func_0020CFC0();
+struct GEOM;
+int func_0020CFC0(int arg0, GEOM *pgeom);
 extern QW D_002C3E00[5];
 extern float g_2c3e50;
 extern float g_2c3e54;

@@ -8,15 +8,19 @@
 #define GRFSTGENTK_FIRST_HIT_ONLY 0x3F
 
 extern "C" {
-LO *PloFindSwObject_thunk(SW *, int, int, void *);
-void func_001F6978(STGSWITCH *, int);
-void func_001F69F8(STGSWITCH *, int);
-void func_001F6AC8(STGSWITCH *, int);
-void func_001F6B48(STGSWITCH *, int);
-int FIsBasicDerivedFrom(LO *, int);
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
+struct SO;
+void func_001F6978(SO *pso, int oid);
+struct SO;
+void func_001F69F8(SO *pso, s32 oid);
+struct SO;
+void func_001F6AC8(SO *pso, int alo);
+struct SO;
+void func_001F6B48(SO *pso, int alo);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void JoltCm(void *, int);
 void StartPadRecordPattern(void *, int, float);
-QW PosLoWorld(LO *);
+s128 PosLoWorld(LO *plo);
 void OnDifficultyBreak(void *, QW, int, int, void *);
 void ApplyTaskStateRequests(void *, int, int, void *);
 extern SW B_003DD490;

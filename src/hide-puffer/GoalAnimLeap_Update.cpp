@@ -17,7 +17,8 @@ struct LEAP { QW matrix[4]; LQ pos; LQ vel; LQ target; LQ result; };
 extern "C" {
 void GoalAnimLeap_SetState(GOALGRAB *, int);
 void GoalAnim_Update();
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void PredictXfTransform(int, int, float, void *, void *);
 void func_0017ABC8(GOALGRAB *);
 extern float D_FLT_002BE6C8;

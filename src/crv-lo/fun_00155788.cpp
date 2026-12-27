@@ -3,8 +3,8 @@
 #include "clock.h"
 #include "goalpost.h"
 #include "goals.h"
+#include "goal.h"
 extern "C" {
-void Goal_Pop(GOAL **);
 GOAL *func_00205438(STEPGUARD *, int);
 }
 

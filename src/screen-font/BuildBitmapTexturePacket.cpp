@@ -26,7 +26,8 @@ enum GsRegister {
 };
 
 extern "C" SHDFRAMES *PshdframesFromOid(int);
-extern "C" void AllocateTempPacketBuffer(GIFS *, int);
+struct DMAS;
+extern "C" void AllocateTempPacketBuffer(DMAS *dmas, int quadwordCount);
 extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
 extern "C" void EndGifPacket(GIFS *);

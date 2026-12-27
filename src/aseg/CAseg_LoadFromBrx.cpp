@@ -9,7 +9,7 @@ void *AllocateZeroedFrontMemory(ALLOCREQ *);
 ACOBJ *PacrNew(int);
 ACOBJ *PacpNew__F4ACVK(int);
 void LoadAsegEventsFromBrx(ASEG *, BufferedStream *, int, int *, ASEGEVENT **);
-void LoadOptionsFromBrx__FPvP14BufferedStream(void *, BufferedStream *);
+void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
 void CAseg_LoadFromBrx(ASEG *aseg, BufferedStream *pbis) {
     ALLOCREQ request;
     int i = 0;

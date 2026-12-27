@@ -15,16 +15,19 @@
 extern "C" {
 void func_0012E460(ACTVAL **);
 void SetXfKind(SO *, XF *, int);
-void RecalcSwOxfFilterForObject(SW *, STEP *);
+struct SO;
+void RecalcSwOxfFilterForObject(SW *world, SO *object);
 void DiscardSoXps(SO *);
-void GoalAnim_SetState(GOALGRAB *, int);
+void GoalAnim_SetState(GOALANIM *goal, s32 state);
 void func_0017AA78(GOALGRAB *, LEAD *, QW *, QW *);
 ACTVAL *func_0012DE58(SO *, XF *, int, float, QW, QW);
-SO *PpoSwFocusBase(SW *);
+struct PO;
+PO *PpoSwFocusBase(SW *psw);
 void StartPadRecordPattern(void *, int, float);
 float *PeaFindAsegLabel(void *, int);
 void SeekAsega(void *, int, float, float);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW ConvertXfPos(XF *, XF *, QW);
 QW ConvertXfVec(XF *, XF *, QW);
 extern char B_002DFC00[];

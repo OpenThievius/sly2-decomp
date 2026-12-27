@@ -17,11 +17,15 @@ extern "C" s8 B_003DD490[];
 
 extern "C" SLI *g_2dd2f8;
 
-extern "C" void RemoveSlEntry(void *, void *);
+struct SL;
+extern "C" void RemoveSlEntry(SL *list, void *entry);
 
-extern "C" void *NewEmitter(int);
+struct AMB;
+extern "C" AMB *NewEmitter(s32 sfxid);
 
-extern "C" void SetEmitterUnpositioned(void *, int);
+struct AMB;
+struct LO;
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 extern "C" void UnmarkAll__10CSplotheap(void *);
 
@@ -115,7 +119,7 @@ s32 NewEmitter_14C200(s32);
 
 s32 SetEmitterUnpositioned_14C200(s32, s32);
 
-s32 SetGadgetAcquired(s32, s32);
+void SetGadgetAcquired(int gadget, int acquired);
 
 #ifdef __mips__
 extern s32 B_003E0EA8;

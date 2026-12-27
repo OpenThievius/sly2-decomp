@@ -21,7 +21,6 @@ void UpdateCplcy(CPPOLICY *, CPDEFI *, JOY *);
 MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *, QW);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 void SetCmFov(CM *, float);
-void SetCmPosMat(CM *, MATRIX4 *);
 extern QW D_002BDA70[]; /* the coefficients of u^3, u^2 and u of each easing curve */
 }
 

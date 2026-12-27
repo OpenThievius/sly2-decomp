@@ -218,4 +218,17 @@ QW func_00153E60(SENSOR *sensor);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct GEOM;
+
+extern "C" {
+void EnableFallCheck(FALLCHECK *pfallcheck);
+int FDoneAnimref(ANIMREF *ref);
+int FFilterSensorBasic(SENSOR* psensor, GEOM* pgeom);
+void ResetSensorStates(SENSOR *sensor);
+void StopAnimref(ANIMREF *ref);
+}
+#endif
+
 #endif

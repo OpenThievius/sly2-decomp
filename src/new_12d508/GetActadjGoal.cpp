@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "act.h"
 #include "vu0inline.h"
-extern "C" void func_0012CF28(ACTADJ *);
+extern "C" void func_0012CF28(struct ACTADJ *pactadj);
 extern "C" void GetActadjGoal(ACTADJ *pactadj)
 {
     ACT *pact = pactadj->pactBase;

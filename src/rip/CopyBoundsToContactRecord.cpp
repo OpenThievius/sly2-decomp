@@ -6,7 +6,8 @@
 extern SW B_003DD490;
 
 extern "C" {
-void func_001F4BA8(void *);
+struct SO;
+void func_001F4BA8(SO *pso);
 }
 
 /* Copies the owner's bounds into its contact record and marks the world's axis lists out of order. */

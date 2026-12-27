@@ -9,10 +9,12 @@ int sceMpegInit();
 s32 sceMpegCreate(void *, void *, int);
 void *sceMpegAddStrCallback(void *, int, int, void *, CMpeg *);
 s32 sceMpegAddCallback(void *, int, void *, CMpeg *);
-s32 AcceptMovieDataIntoRing();
-void PassMovieDataToStream();
-int FlushMovieToIpu();
-int FMpegBackground();
+s32 AcceptMovieDataIntoRing(sceMpeg *, sceMpegCbDataStr *chunk, CMpeg *mpeg);
+int PassMovieDataToStream(sceMpeg *, sceMpegCbDataStr *chunk, CMpeg *mpeg);
+struct sceMpegCbData;
+int FlushMovieToIpu(sceMpeg *, sceMpegCbData *, CMpeg *mpeg);
+struct sceMpegCbData;
+int FMpegBackground(sceMpeg *, sceMpegCbData *, CMpeg *mpeg);
 s32 func_001B3508();
 }
 

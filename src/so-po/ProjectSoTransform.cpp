@@ -7,7 +7,7 @@
 #include "alo_lo_api.h"
 extern "C" {
 void IntegrateCloth(GEOM *, float);
-void func_001F38A8(GEOM *);
+void func_001F38A8(struct GEOM *pgeom);
 void bevy_physics_driven_22de88(SO *);
 void ProjectSoTransform(SO *pso)
 {

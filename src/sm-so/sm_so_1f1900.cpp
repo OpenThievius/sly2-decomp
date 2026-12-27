@@ -143,7 +143,7 @@ extern "C" LOTASK *PloFindSwObject_thunk(void *, int, int, RIGOBJ *);
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
 
-extern "C" int SetPrizeSpewerObject(RIGOBJ *, void *, int, int);
+extern "C" int SetPrizeSpewerObject(PrizeSpewer *pspewer, void *pobject, int idLoot, int oidSpawn);
 
 extern "C" void func_001F1900_1F1CF8(STEPGUARD *);
 
@@ -179,7 +179,7 @@ void func_001F1CF8(STEPGUARD *pguard)
 
 extern char B_002DEB30[];
 
-extern "C" void bevy_camera_follow_activity(char *, int, STEPGUARD *);
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 
 extern "C" LO *SpewPrizes(PrizeSpewer *, int);
 

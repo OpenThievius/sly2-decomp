@@ -7,12 +7,12 @@ extern float D_FLT_002BE7C0;
 extern float D_FLT_002BE7C4;
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
-float SMinCrv(CRVRANGES *);
-float SMaxCrv(CRVRANGES *);
-float SWrapCrv(CRVRANGES *, float);
-void UpdateCrvExcludedRanges(void *);
+f32 SMinCrv(struct CRV *crv);
+f32 SMaxCrv(struct CRV *crv);
+float SWrapCrv(CRV *crv, float s);
+void UpdateCrvExcludedRanges(CRVEX *pranges);
 float *PgFindCrvExcludedRange(void *, float);
-void GetPathPosFromS(CRVRANGES *, QW *, void *, float);
+void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 void func_002562A8(GOALTARGET *);
 void SetGoalTarget(void *, GOALTARGET *);
 }

@@ -10,6 +10,7 @@
 #include "dmachannel.h"
 #include "ee.h"
 #include "dmachans.h"
+#include "sdk_api.h"
 
 struct SPRBUFENTRY { int cb; unsigned pvSpr; };
 
@@ -25,8 +26,6 @@ extern "C" SPRBUF B_003DD2C0[2];
 extern "C" int g_2c3c5c;
 
 extern "C" s32 func_002417F0(DMACHANNEL *, int, int);
-
-extern "C" void func_00241728(DMACHANNEL *, void *);
 
 /* Loads the other scratchpad buffer from (byte count, source) pairs that end at a zero count: one ref tag per chunk with a source,
    each chunk 0x10 bytes past the last one's end (SaveSprBuf puts its tag there). */

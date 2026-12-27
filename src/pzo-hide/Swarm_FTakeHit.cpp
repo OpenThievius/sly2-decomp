@@ -4,7 +4,6 @@
 #include "pzo_hide.h"
 #include "wkr.h"
 extern "C" {
-SWARMRIDER *Swarm_PriderNearest(SWARM *, QW);
 float GRandInRange(float, float);
 void Swarm_SetRiderState(SWARM *, SWARMRIDER *, int);
 void SendTwoVectorMessage(void *, unsigned, void *, QW, QW, float, float);

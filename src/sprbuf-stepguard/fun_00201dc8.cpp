@@ -5,7 +5,8 @@
 #include "jt.h"
 #include "sly.h"
 extern "C" char B_003DD490[];
-extern "C" int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
 extern "C" int CploFindSwObjectsByClass(void *, int, int, void *, int, RECON **);
 void func_00201DC8(BINOCRECON *pbinocrecon)

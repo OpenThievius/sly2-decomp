@@ -3,7 +3,6 @@
 #include "button.h"
 
 extern "C" {
-void InitBtn(BTN *);
 void InitSo(SO *pso);
 
 void InitButton(BUTTON *pbutton)

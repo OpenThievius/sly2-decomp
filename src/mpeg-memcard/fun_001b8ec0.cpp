@@ -7,10 +7,9 @@ struct JUMPER;
 extern "C" {
 extern float RO_002C0A30, RO_002C0A34;
 int FAsegaGone(ASEGA *);
-int FJumperDone(JUMPER *);
+s32 FJumperDone(struct JUMPER *pjumper);
 void SetMurrayState(MURRAY *, int);
 void UpdateJumper(JUMPER *);
-void func_001B8D30(MURRAY *, int);
 void func_001B8EC0(MURRAY *pmurray) {
     int stateStart;
     for (;;) {

@@ -7,7 +7,8 @@
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-extern "C" void func_001A6178(SO *);
+struct LO;
+extern "C" void func_001A6178(LO *plo);
 extern "C" void AddAloToRenderTree(SO *);
 extern "C" int FFindDlEntry(void *, void *);
 extern "C" void AppendDlEntry(void *, void *);

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "slotso.h"
 #include "sly2.h"
-extern "C" void InitSo(SLOTSO *);
+struct SO;
+extern "C" void InitSo(SO *so);
 extern int D_002C0230[6];
 extern "C" void func_001B0B78(SLOTSO *pso)
 {

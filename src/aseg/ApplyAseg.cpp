@@ -7,7 +7,7 @@
 #include "basicvptr.h"
 extern SW B_003DD490;
 
-void *PvAllocSlotheapImpl(SLOTHEAP *);
+char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 static inline float GFromClq(CLQ *pclq, float g) { return pclq->g0 + g * (pclq->g1 + g * pclq->g2); }
 static inline float GLimitLm(LM *plm, float g)
@@ -35,11 +35,13 @@ float GetSuck(void *);
 void SetAsegaSpeed(ASEGA *, float);
 void AppendDlEntry(DL *, void *);
 void CFramePtr_Assign(void *, void *);
-void func_001F8668(SO *, int);
+struct SO;
+void func_001F8668(SO *alo, s64 hidden);
 void *PvAllocAct(int);
 void InsertXfAct(SO *, XF *, ACT *);
-void func_00130010(ASEG *, ALO *, ASEGPART *, LO **, unsigned *);
-PARTLINK *func_0012CE50(int);
+struct LO;
+void func_00130010(ASEG *paseg, LO *ploRoot, ASEGPART *ppart, LO **pplo, unsigned *pnTarget);
+struct PARTLINK *func_0012CE50(int cb);
 void SetAsegaHandsOff(ASEGA *, int);
 void SnapAsega(ASEGA *, int);
 void HandleAsegaEventsFF(ASEGA *);

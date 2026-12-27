@@ -6,17 +6,19 @@
 #include "sly.h"
 #include "murray.h"
 #include "bentley.h"
+#include "goal.h"
 
 struct STEP;
 
 extern "C" {
-void Goal_Pop(GOAL **ppgoal);
 void WarpJtToPoint(STEP *pjt, QW pos);
 GOAL *func_00205438(STEP *pstep, int type);
-int FIsBasicDerivedFrom(LO *plo, int index);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 float GRandInRange(float min, float max);
 void func_001457A8(GOALPARTNERFOLLOW *pgoal);
-int CidGetBasic(STEP *pstep);
+struct BASIC;
+s32 CidGetBasic(BASIC *pbasic);
 }
 
 extern "C" void func_00145B18(GOALPARTNERFOLLOW *pgoal, int state)

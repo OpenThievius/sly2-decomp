@@ -140,7 +140,7 @@ void *AllocateZeroedBackMemory(ALLOCREQ *);
 void LoadMovieDictionary(BLOT *, BufferedStream *, void *, void *, void *);
 void AllocateTempPacketBuffer(DMAS *, int);
 void PackSTQ__4GIFSfff(GIFS *, float, float, float);
-void AddGifXyzEntry(GIFS *, int, int, int);
+void AddGifXyzEntry(GIFS *gifs, int x, int y, s64 z);
 void AddDmaRet__4DMAS(DMAS *);
 void WriteVifStrow(VIFS *, void *);
 void DMAS_DetachCopy(DMAS *, SLOTHEAP *, void *, int, void *);

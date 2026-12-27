@@ -11,7 +11,8 @@ extern float D_002BD450[4];    /* [0]: how far a point may move before the pass 
 
 extern "C" {
 PO *PpoSwFocusBase(SW *psw);
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void RemoveSwRootRaw(SW *psw, void *proot);
 void RetractSwRoot(SW *psw, void *proot);
 int FFindDlEntry(DL *pdl, void *pv);

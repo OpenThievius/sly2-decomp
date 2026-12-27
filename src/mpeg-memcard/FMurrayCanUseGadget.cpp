@@ -2,11 +2,13 @@
 #include "murray.h"
 #include "carry.h"
 #include "stepguard.h"
-extern "C" int bevy_player_p15_binoc_active(MURRAY *pmurray);
+struct JT;
+extern "C" s32 bevy_player_p15_binoc_active(JT *pjt);
 extern "C" int FJmpAllowsGadget(void *pjmp, int gadget);
 extern "C" int FAttachAllowsGadget(void *pattach, int gadget);
 extern "C" int func_0019EEF0(void *p, int gadget);
-extern "C" int FIsBasicDerivedFrom(void *pbasic, int cls);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" int FActiveCplcy(void *);
 extern "C" char B_002DE2E0[];
 extern int g_2dfbc0;

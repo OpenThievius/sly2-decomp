@@ -11,7 +11,8 @@ extern SO *g_2dd5bc;
 extern SO *g_2f7900;
 extern "C" {
 s32 bevy_player_p4_144068(JT *);
-void AdjustSoXpVelocity(JT *, s32, XPARG *, s32, s32);
+struct SO;
+void AdjustSoXpVelocity(SO *pso, int, XPARG *pxp, int, int ixpd);
 }
 void AdjustJtXpVelocity(JT *pjt, s32 a1, XPARG *pxp, s32 a3, s32 ixpd)
 {

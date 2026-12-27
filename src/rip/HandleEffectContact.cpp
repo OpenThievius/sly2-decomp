@@ -14,11 +14,13 @@
 #define CLASS_ID_LIQUID_VOLUME 0x59
 
 extern "C" {
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(void *, QW, void *, void *);
-void ShortenEffectLife(RIP *, float);
-QW VelocityXfAtPos(XF *, void *, QW);
-void FindClosestPointOnSegment(QW, QW, QW, void *, float *, float *);
+void ShortenEffectLife(struct RIP *effect, float limit);
+struct XF;
+QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
+void FindClosestPointOnSegment(QW pos, QW lineStart, QW lineEnd, QW *closestOut, float *parameterOut, float *distanceOut);
 extern QW g_2a2da0;
 extern QW g_2a2dd0;
 extern float g_2c1f60; /* the life left to an effect in a liquid, over which it takes the liquid's velocity */

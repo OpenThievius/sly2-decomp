@@ -7,4 +7,16 @@ extern "C" {
 void func_00205D10(void);
 }
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct GUARDHEADING;
+struct MATRIX3Q;
+
+extern "C" {
+void PostGuardStunCommand(void *pguard, void *ptarget);
+float func_00208BB0(void *pguard);
+void func_00209840(struct GUARDHEADING *pheading, struct MATRIX3Q *pmat);
+}
+#endif
+
 #endif

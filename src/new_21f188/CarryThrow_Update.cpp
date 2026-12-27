@@ -12,7 +12,8 @@
 #include "ps2inline.h"
 
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 int FGadgetAcquired(int);
 QW ComputePolarOffset(float rad, float sXY, float sZ);
 void ConvertOffsetToCylindrical(QW vec, float *prad, float *psXY, float *psZ);
@@ -24,8 +25,9 @@ float RadYawSo(void *);
 float RadNormalize__Ff(float);
 void ReblendAsegbl(void *);
 int FAsegaGone(ASEGA *);
-int FIsBasicDerivedFrom(void *, int);
-int FButtonPressedWithin(JOY *, int, float);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void func_00136530(BENTLEY *, int);
 CHN *PchnFindAseg(void *, void *, int, int);
 extern BENTLEY *g_2dd5bc;

@@ -17,6 +17,7 @@
 #include "clock.h"
 #include "lookat.h"
 #include "stgswitch.h"
+#include "goal.h"
 
 /* ZONEGUARD, the guard class these functions belong to: stepguard.h */
 
@@ -41,7 +42,7 @@ int func_001BA100(void *unused, O *ppick) {
 
 struct PICK { int unknown; LO *plo; };
 
-extern "C" void UpdateGuard(ZONEGUARD *);
+extern "C" void UpdateGuard(STEPGUARD *pguard);
 
 extern "C" int FIsGuardInSgs(void *, int);
 
@@ -49,9 +50,9 @@ extern "C" QW PosLoWorld(void *);
 
 extern "C" int func_00227C90(sptr, QW); /* the file's later functions pass the volume as a word */
 
-extern "C" QW ConvertAloPos(ZONEGUARD *, int, QW);
+extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 
-extern "C" QW ConvertXfPos(int, XF *, QW);
+extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 
 extern "C" void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);
 
@@ -231,7 +232,7 @@ void EnterZoneScriptBeh(s32 zoneScript) {
 }
 }
 
-extern "C" void Goal_Deactivate(ZONESCRIPTBEH *);
+extern "C" void Goal_Deactivate(GOAL *goal);
 
 extern "C" void RemoveGuardSgs(STEPGUARD *, s32);
 
@@ -254,7 +255,7 @@ static inline float GClamp(float g, float lo, float hi)
 
 extern "C" void func_001EEF98(ZONESCRIPTBEH *);
 
-extern "C" int func_001EF0A8(ZONESCRIPTBEH *);
+extern "C" s32 func_001EF0A8(GOAL *goal);
 
 extern "C" QW PosLoWorld(void *);
 
@@ -307,8 +308,6 @@ extern "C" void UpdateZoneScriptBeh(ZONESCRIPTBEH *self)
 extern "C" GOAL *func_00205438(STEPGUARD *, int);
 
 extern "C" void func_00171C18(GOAL *, u8 *);
-
-extern "C" void Goal_Pop(GOAL **);
 
 extern "C" void SetGuardScript(GOAL *, void *, int, u8 *);
 

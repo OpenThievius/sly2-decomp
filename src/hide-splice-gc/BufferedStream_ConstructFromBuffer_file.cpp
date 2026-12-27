@@ -148,9 +148,9 @@ void BufferedFileStream_PumpFile(BufferedFileStream *stream) {
     stream->nextCount = sceRead(stream->fd, buffer, stream->cbBuffer);
 }
 
-void BufferedFileStream_PumpFile(void *);
+void BufferedFileStream_PumpFile(BufferedFileStream *stream);
 
-void PumpCd__14BufferedStream(void *);
+void PumpCd__14BufferedStream(BufferedFileStream *stream);
 
 void BufferedFileStream_Pump(BufferedFileStream *stream)
 {

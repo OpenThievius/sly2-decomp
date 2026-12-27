@@ -12,7 +12,7 @@ extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *, int, QW 
 
 extern "C" void FixStepAngularVelocity__FP4STEP(JT *);
 
-extern "C" void SetStepRadTargetDir(JT *, QW);
+extern "C" void SetStepRadTargetDir(void *pstep, QW delta);
 
 extern char D_002BF4E0[];
 

@@ -16,6 +16,7 @@
 #include "ps2inline.h"
 #include "util_api.h"
 #include "util_splice_bif_api.h"
+#include "stgswitch_api.h"
 
 /* the target object (class 0x12: InitTarget sets the kinds of attack it takes, src/break-text/InitTarget_file.cpp) */
 struct TARGET : LO {
@@ -26,12 +27,13 @@ struct TARGET : LO {
 
 extern "C" {
 JT *PpoSwFocusBase(SW *);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float GRandInRange(float, float);
 int FSwHandsOff(SW *);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void func_00208540(STEPGUARD *, LO *);
-int FStgSwitchDone(STGSWITCH *);
 int CploFindSwObjectsByClass(SW *, int, int, LO *, int, TARGET **);
 QW ComputeDirectionFromAngles(float, float, float);
 QW ComputePolarOffset(float, float, float);

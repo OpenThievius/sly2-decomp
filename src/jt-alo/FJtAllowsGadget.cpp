@@ -9,7 +9,6 @@ extern "C" int FActiveCplcy(void *);
 extern "C" int FCanLease(int lease);
 extern "C" int FGadgetObjActive(GADGETOBJ *pgadget);
 extern "C" void *PleaseFindBest(int pool, int gradeMin);
-extern "C" GADGETSLOT *func_0018D6F8(SLY *psly, int gadget);
 extern "C" char B_002DE2E0[];
 extern "C" float B_FLT_002DDEEC;
 extern "C" const float D_FLT_002BF3EC;

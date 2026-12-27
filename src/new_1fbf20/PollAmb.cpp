@@ -1,6 +1,6 @@
 #include "amb.h"
 extern "C" {
-void SetAmbGrf(void *, s32, s32);
+void SetAmbGrf(AMB *pamb, s32 grfMask, s32 grfValue);
 void snd_SoundIsStillPlaying_CB(s32, void *, void *);
 extern char OnAmbVoicePolled;
 void PollAmb(AMB *pamb) {

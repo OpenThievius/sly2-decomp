@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "lsg.h"
+#include "clip_api.h"
+#include "geom_api.h"
 struct GEOM;
 extern "C" {
-int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
-int ClsgMergeAlsg(int clsg, LSG *alsg, int clsgNew, LSG *alsgNew, int clsgMax, LSG *alsgOut, int);
 
 // Clips the edge against each object in turn and merges the segments; returns their count.
 int ClsgClipEdgeToObjects(QW pos0, QW pos1, int cgeom, GEOM **apgeom, int clsgMax, LSG *alsg)

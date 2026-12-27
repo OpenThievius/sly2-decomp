@@ -4,9 +4,10 @@
 #include "splicetokens.h"
 extern "C" {
 void func_00257038(CProc **, CProc *);
-void CFramePtr_Assign(CFrame **, CFrame *);
+void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 void PairHandle_Assign(CPair **, CPair *);
-void ConstructScriptValueFunction(CRef *, CProc *);
+struct CRef;
+CRef *ConstructScriptValueFunction(CRef *self, CProc *procedure);
 void CProc_DeletingDestructor(CProc *, int);
 }
 CRef *RefEvalLambda(CRef *pref, CPair *ppair, CFrame *pframe)

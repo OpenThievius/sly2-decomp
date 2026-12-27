@@ -11,4 +11,12 @@ QW GetPerpendicularVector(QW vec);
 void GetVectorAngles(QW vec, float *pan, float *tilt);
 }
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void ConvertOffsetToCylindrical(QW vec, float *panOut, float *radiusOut, float *heightOut);
+void ConvertOffsetToSpherical(QW vec, float *panOut, float *tiltOut, float *lengthOut);
+}
+#endif
+
 #endif

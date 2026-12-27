@@ -4,7 +4,7 @@
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-extern "C" void SetClockRate(void *, int, float);
+extern "C" void SetClockRate(CLOCK *clocks, int index, float rate);
 extern "C" void StopAmb(void *, float);
 extern "C" void VirtualRefPtr_Assign(void *, void *);
 extern "C" void func_00141E28(void *);

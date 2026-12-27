@@ -21,12 +21,15 @@ extern SW B_003DD490;
 
 extern "C" {
 void func_001FE5B8(void *, int, int);
-void SetClockRate(void *, int, float);
-void SetHandsOff(void *, int);
-void ClearHandsOff(void *, int);
-int FIsLoInWorld(void *);
-void AppendDlEntry(void *, void *);
-void SetAsegaMasterSpeed(void *, float);
+void SetClockRate(CLOCK *clocks, int index, float rate);
+void SetHandsOff(SW *psw, int grf);
+void ClearHandsOff(SW *psw, int grf);
+struct LO;
+s32 FIsLoInWorld(LO *lo);
+struct DL;
+void AppendDlEntry(DL *pdl, void *pv);
+struct ASEGA;
+void SetAsegaMasterSpeed(ASEGA *asega, f32 masterSpeed);
 }
 
 extern "C" void SetWipeState(WIPE *wipe, int wipes)
@@ -84,13 +87,16 @@ extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
 
 extern "C" void PackRGBA__4GIFSUi(GIFS *, unsigned int);
 
-extern "C" void AddGifXyzEntry(GIFS *, int, int, int);
+extern "C" void AddGifXyzEntry(GIFS *gifs, int x, int y, s64 z);
 
-extern "C" void EndDmaCnt__4DMAS(GIFS *);
+struct DMAS;
+extern "C" void EndDmaCnt__4DMAS(DMAS *dmas);
 
-extern "C" void AddDmaRefs__4DMASiP2QW(GIFS *, int, QW *);
+struct DMAS;
+extern "C" void AddDmaRefs__4DMASiP2QW(DMAS *dmas, int quadwordCount, QW *data);
 
-extern "C" void AddDmaCnt__4DMAS(GIFS *);
+struct DMAS;
+extern "C" void AddDmaCnt__4DMAS(DMAS *dmas);
 
 extern "C" GIFS B_002DEA00;
 

@@ -3,7 +3,7 @@
 extern "C" {
 extern const int RO_002ABFB0[];
 extern const int RO_002ABC98[];
-float func_00244EF8(float); // fabsf, called out of line (the compiler inlines the fabsf name)
+float func_00244EF8(float); // fabsf, called out of line
 int __kernel_rem_pio2f(float *, float *, int, int, int, const int *);
 static const float zero = 0.0f;
 static const float half = 5.0000000000e-01f;

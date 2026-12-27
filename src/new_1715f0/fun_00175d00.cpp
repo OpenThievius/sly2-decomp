@@ -14,9 +14,11 @@ struct HITOBJ { u8 unknown_0x0[0x14]; JT **pptarget; };
 struct HIT { u8 unknown_0x0[4]; HITOBJ *pobj; };
 extern "C" {
 void ConvertOffsetToSpherical(QW, float *, float *, float *);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 QW *PmatLoWorld(void *);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 HIT *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, LSG *);
 float RadYawSo(void *);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);

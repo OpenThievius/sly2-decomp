@@ -4,7 +4,9 @@
 #include "lm.h"
 extern "C" void ClearSle(void *);
 extern "C" void CombineColorTransforms(RGBA *, RGBA *, RGBA *, RGBA *, RGBA *, RGBA *);
-extern "C" void PlaceMovieCharacter(MOVIECHAR *, SLOT *, void *, RGBA *, RGBA *);
+struct SLOT;
+struct RGBA;
+extern "C" void PlaceMovieCharacter(MOVIECHAR *character, SLOT *slot, AFFINE2D *transform, RGBA *addColor, RGBA *mulColor);
 float GLimitLm(LM *, float);
 
 static inline float ItoF(int v) { return (float)v; }

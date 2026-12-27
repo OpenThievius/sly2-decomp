@@ -8,7 +8,7 @@ extern "C" int ReadBufferedS8(BIS *);
 extern "C" float ReadBufferedFloat(BIS *);
 extern "C" unsigned ReadBufferedU32(BIS *);
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
-extern "C" void ReadBufferedBlock64(BIS *, BLOTSTREAM *);
+extern "C" int ReadBufferedBlock64(void *stream, void *destination);
 extern "C" void AppendSlEntry(void *, void *);
 extern "C" void LoadMovieDictionary(void *, BIS *, void *, void *, void *);
 extern "C" void LoadMovieSprites(void *, BIS *, void *);

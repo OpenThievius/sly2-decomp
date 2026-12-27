@@ -4,7 +4,7 @@
 #include "ee.h"
 extern "C" {
 void func_00241368(DMACHANNEL *);
-u32 func_002413E0(uptr);
+uptr func_002413E0(uptr address);
 void func_00241728(DMACHANNEL *channel, void *tagAddress) {
     u32 translated = func_002413E0(DMA_ADDRESS(tagAddress));
     func_00241368(channel);

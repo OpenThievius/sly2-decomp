@@ -4,10 +4,9 @@
 #include "act.h"
 #include "vectorquad.h"
 #include "vu0inline.h"
-
+#include "alo.h"
 
 extern "C" {
-void RefreshXfActSegment(ALO *, XF *);
 MATRIX4 GetXfLocalRateMatrix(XF *);
 MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);

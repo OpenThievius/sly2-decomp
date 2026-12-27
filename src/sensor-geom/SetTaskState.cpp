@@ -16,8 +16,8 @@ extern SW B_003DD490;
 void CollectTaskPrerequisites(TASK *, int, int *, TASK **);
 int FTaskRunning(TASK *);
 int IEpisodeCurrent(void);
-int NPercentComplete(JOBMGR *);
-void NotifyJobTaskState(JOB *, TASK *);
+int NPercentComplete(void *pgame);
+void NotifyJobTaskState(struct JOB *pjob, struct TASK *ptask);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
 void TryAutosave(SAVE *, int);
 }

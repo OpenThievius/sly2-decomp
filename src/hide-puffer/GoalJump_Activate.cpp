@@ -21,8 +21,10 @@ static inline QW VectorSubFrom(const QW &first, QW second)
 
 extern "C" {
 u64 GrfsgsFromSgs(int sgs);
-int FIsBasicDerivedFrom(void *pbasic, int cid);
-QW PosLoWorld(LO *plo);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct LO;
+s128 PosLoWorld(LO *plo);
 MATRIX4 *PmatLoWorld(LO *plo);
 void FindCrvClosestPointAll(void *pcrv, QW pos, int, QW *ppos, VECTOR *pdir, int, float *pu);
 float atan2f(float y, float x);
@@ -32,10 +34,13 @@ MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW vecY, QW vecZ);
 void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(JT *pjt, float u, PIPE *ppipe, MATRIX3Q *pmat);
 int FFindSurfaceAlongUp(QW *ppos, int, int, float, float);
 void func_0017A468(GOALJUMP *pgoal);
-void func_00174950(GOALJUMP *pgoal);
-void func_001EEFC0(GOALJUMP *pgoal);
-void func_00209818(void *p, float rad);
-void func_00209840(void *p, MATRIX3Q *pmat);
+void func_00174950(GOALANIM *goal);
+void func_001EEFC0(GOAL *goal);
+struct GUARDHEADING;
+void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
+struct GUARDHEADING;
+struct MATRIX3Q;
+void func_00209840(struct GUARDHEADING *pheading, struct MATRIX3Q *pmat);
 void SetJumperTarget(JUMPER *pjumper, QW pos);
 extern QW g_2a2dc0;
 extern float g_2be6b8[2];

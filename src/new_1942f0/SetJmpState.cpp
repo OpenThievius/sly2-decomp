@@ -8,15 +8,17 @@
 #include "vu0inline.h"
 #include "jmp.h"
 #include "jmp_api.h"
+#include "util_splice_bif_api.h"
 
 extern "C" {
 void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param);
 void SetStepGravityRatio__FP4STEPf(STEP *pstep, float ratio);
 QW ComputePolarOffset(float rad, float sXY, float sZ);
-void ConvertOffsetToCylindrical(QW vec, float *prad, float *psXY, float *psZ);
 void func_00140C88(JT *pjt, int n);
-int FIsBasicDerivedFrom(void *pv, int cid);
-QW PosLoWorld(void *plo);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct LO;
+s128 PosLoWorld(LO *plo);
 extern CLOCK g_2dded0;
 extern const QW g_2a2dc0;
 extern const QW D_002BF770;

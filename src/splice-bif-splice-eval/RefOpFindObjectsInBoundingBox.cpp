@@ -3,13 +3,13 @@
 #include "cref.h"
 #include "sw.h"
 #include "stackframe.h"
+#include "sw_button_api.h"
 struct CFrame;
 struct GEOM;
 struct SO;
 extern SW B_003DD490;
 extern "C" {
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(void *, void *), void *, int *, GEOM ***);
-void ExtractUniqueSosFromGeoms(int cgeom, GEOM **ageom, int *pcso, SO ***papso);
 CRef RefFromAplo(int, LO **);
 CRef *CopyScriptValue(CRef *, CRef *);
 }

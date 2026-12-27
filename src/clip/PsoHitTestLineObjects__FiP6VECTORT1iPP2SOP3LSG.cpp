@@ -1,9 +1,9 @@
 #include "sly2.h"
 #include "lsg.h"
+#include "geom_api.h"
 #define FLT_MAX 3.4028235e38f
 struct SO;
 struct GEOM;
-extern "C" int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
 /* The object of apso that the edge from start to end enters first, its segment in *plsg; bit 0 of grf passes over a segment that
    begins at start. The list holds shapes (GEOM) under the SO type of the symbol's name. */
 extern "C" SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int grf, QW start, QW end, int cpso, SO **apso, LSG *plsg)

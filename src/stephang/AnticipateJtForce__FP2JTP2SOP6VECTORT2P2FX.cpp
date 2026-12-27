@@ -17,7 +17,8 @@ static inline float SignObject(int j)
 
 extern "C" {
 extern MATRIX3Q RO_002A2D00;
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void CroutDecomp__FiPfT1(int c, float *amat, float *afactor);
 void CroutSolve__FiPfN21(int c, float *afactor, float *ab, float *ax);
 }

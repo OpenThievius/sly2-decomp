@@ -1,6 +1,7 @@
 #include "sly2.h"
 #include "so.h"
-extern "C" void SetLoPosMatFromLo(SO *, LO *);
+struct LO;
+extern "C" void SetLoPosMatFromLo(LO *plo, LO *ploSource);
 void MatchSoOtherObject(SO *pso, LO *plo)
 {
     SetLoPosMatFromLo(pso, plo);

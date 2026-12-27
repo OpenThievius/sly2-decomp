@@ -22,7 +22,7 @@ void func_0024FA38(MPEGDEC *, const char *);
 int func_00250360(MPEGDEC *, int, int, int, int, MacroblockScratch_250E98 *, char *, char *);
 int func_00251790(MPEGDEC *, int *, int *, char *, MacroblockScratch_250E98 *, char *, char *);
 int func_00251CE8(MPEGDEC *);
-int func_00252230(MPEGDEC *, int);
+unsigned func_00252230(MPEGDEC *decoder, int count);
 void func_00252358(MPEGDEC *);
 int func_00252398(MPEGDEC *, MacroblockScratch_250E98 *, int *, char *, int *);
 int func_00253518(MPEGDEC *, int, int *, int *, MacroblockScratch_250E98 *);

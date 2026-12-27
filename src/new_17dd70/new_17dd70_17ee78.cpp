@@ -20,9 +20,9 @@ extern "C" int func_0017EE78(GOAL *pgoal) {
 
 struct GOALCRVEND : GOAL { CRV *pcrv; int useMax; float sTarget; };
 
-extern "C" float SMaxCrv(CRV *);
+extern "C" f32 SMaxCrv(struct CRV *crv);
 
-extern "C" float SMinCrv(CRV *);
+extern "C" f32 SMinCrv(struct CRV *crv);
 
 extern "C" const float RO_002BE7B8;
 

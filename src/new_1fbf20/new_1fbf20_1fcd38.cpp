@@ -34,8 +34,7 @@ extern "C" void InitDl__FP2DLi(DL *, int);
 
 extern "C" void FitQuadraticCurve(float, float, float, float, CLQ *);
 
-/* The sound system's constructor: empties the object and fits the curves fitA and fitB. The order of the loads and stores depends on the
-   two tables being const and on the pointers to the three smoothing curves. */
+/* The sound system's constructor: empties the object and fits the curves fitA and fitB. */
 extern "C" SNDSYSTEM *func_001FCD38(SNDSYSTEM *psnd)
 {
     psnd->field_0x0 = 0;
@@ -71,11 +70,11 @@ extern "C" SNDSYSTEM *func_001FCD38(SNDSYSTEM *psnd)
     return psnd;
 }
 
-extern "C" void snd_StartSoundSystem(int);
+extern "C" void snd_StartSoundSystem(unsigned int flags);
 
 extern "C" int func_00233048(int, s64, s64, s64, s64, s64, s64);
 
-extern "C" s64 TickReadCount(void *);
+extern "C" s64 TickReadCount(CLOCK *clock);
 
 extern "C" SNDSYSTEM B_003DD040;
 
@@ -178,7 +177,7 @@ extern "C" void *NewStreamAmb(void *, int);
 
 extern "C" void func_00259B48(void *, void *);
 
-extern "C" void snd_UnloadBank(int);
+extern "C" int snd_UnloadBank(int bank);
 
 extern "C" int snd_FlushSoundCommands(void);
 
@@ -287,7 +286,7 @@ extern "C" void LoadSndFromBrx(SNDSYSTEM *snd, BufferedStream *stream)
     }
 }
 
-extern "C" int snd_BankLoadByLoc(unsigned, int);
+extern "C" int snd_BankLoadByLoc(int arg0, int arg1);
 
 extern "C" void snd_ResolveBankXREFS();
 
@@ -464,7 +463,8 @@ extern "C" SW B_003DD490;
 
 extern "C" s32 func_001FCF70_1FDA48;
 
-extern "C" void *PpoSwFocusBase(void *);
+struct PO;
+extern "C" PO *PpoSwFocusBase(SW *psw);
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
 
@@ -673,7 +673,8 @@ extern "C" void *g_2e1e40;
 
 extern "C" AMBREF func_001FE478_1FE150(SNDSYSTEM *, int);
 
-extern "C" void StopAmb(STREAMAMB *, float);
+struct AMB;
+extern "C" void StopAmb(AMB *pamb, float fadeSeconds);
 
 extern "C" void *func_001FCFF8_1FE150(SNDSYSTEM *, int);
 

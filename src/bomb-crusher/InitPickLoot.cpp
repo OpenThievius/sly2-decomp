@@ -3,7 +3,8 @@
 #include "loot.h"
 #include "sw.h"
 extern "C" {
-void InitSo(LOOT *);
+struct SO;
+void InitSo(SO *so);
 extern const QW RO_002A2DE0;
 void InitPickLoot(LOOT *ploot) {
     InitSo(ploot);

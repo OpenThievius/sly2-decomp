@@ -2,8 +2,6 @@
 #include "dl.h"
 #include "sly2.h"
 #include "so.h"
-extern "C" void RemoveAloFromRenderTree(SO *);
-extern "C" void AddAloToRenderTree(SO *);
 extern "C" void ReinsertSwRoot(void *, int);
 extern char B_003DD490;
 extern "C" void func_001F3118(SO *pso, float radius)

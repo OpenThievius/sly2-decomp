@@ -9,11 +9,13 @@
 extern "C" {
 extern QW g_2a2dd0;
 extern MURRAY *g_2f7900;
-void func_001A58D0(void *, int, int);
+struct LO;
+void func_001A58D0(LO *plo, LO *ploParent, int grf);
 void func_0012E460(void *);
 void SetXfKind(void *, XF *, int);
 float RadYawSo(void *);
-void SetStepRadTarget(void *, float);
+struct STEP;
+void SetStepRadTarget(STEP *pstep, float rad);
 void CarryThrow_SetState(void *, int);
 MATRIX4 ConvertXfMatrix4(XF *, XF *, MATRIX4 *);
 QW DecomposeRotateMatrixEuler(MATRIX4 *);

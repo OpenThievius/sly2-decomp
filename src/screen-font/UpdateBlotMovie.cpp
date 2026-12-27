@@ -3,7 +3,8 @@
 #include "fbsprite.h"
 
 extern "C" {
-void UpdateLo(BLOT *);
+struct LO;
+void UpdateLo(LO *plo);
 int FBlotLabelPlaying(BLOT *, int);
 void SetWantedBlotState(BLOT *, int);
 void SetBlotState(BLOT *, int);

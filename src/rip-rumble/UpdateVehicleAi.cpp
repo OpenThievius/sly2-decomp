@@ -15,16 +15,17 @@
 #include "act.h"
 
 extern "C" {
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 MATRIX3Q *PmatLoWorld(LO *);
 VEHICLEGUN *func_001D2240(VEHICLE *);
 LO *func_001D22D0(VEHICLE *);
 int FCheckLm__FP2LMf(LM *, float);
-void SetVehicleAiState(VEHICLE *, s32);
+void SetVehicleAiState(struct VEHICLE *vehicle, s32 aiState);
 float acosf(float);
 float atan2f(float, float);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
-int ClsgClipEdgeToPathzone(PATHZONE *, QW, QW, int, LSG *, int);
+s32 ClsgClipEdgeToPathzone(struct PATHZONE *pzone, QW posStart, QW posEnd, s32 mode, void *plsg, s32 clsgMax);
 void MeasureCrv(CRV *);
 void func_001D2420(VEHICLE *);
 void func_001D2490(VEHICLE *);

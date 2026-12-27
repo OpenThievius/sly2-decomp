@@ -6,7 +6,8 @@ extern "C" SW B_003DD490;
 extern "C" void *__builtin_new(unsigned int);
 extern "C" int GetPoVjoyMode(PO *);
 extern "C" void *VJOY_constructor(void *, PO *);
-extern "C" void SetVjoyMode(void *, int);
+struct JOY;
+extern "C" void SetVjoyMode(struct JOY *pjoy, s32 vjoym);
 extern "C" void SetSwFocusBase(SW *, PO *);
 extern "C" void SetPoPlayable(PO *ppo, int vjoym)
 {

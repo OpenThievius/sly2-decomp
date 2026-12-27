@@ -6,7 +6,7 @@ struct CLIPPARAM { VECTOR3 v; float w; };
 #include "vifs.h"
 extern "C" {
 void AddDmaCallTag(void *, void *);
-int WriteVifFlush(void *);
+sptr WriteVifFlush(VIFS *vifs);
 void AddVifDirect__4VIFSiP2QWi(void *, int, void *, int);
 void bevy_camera_cm_14f768(void *, int, int, void *, void *);
 void func_0016E1A8(void *, int, int);

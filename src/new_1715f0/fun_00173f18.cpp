@@ -19,12 +19,13 @@ extern float D_002BE5E8; /* the spacing of the samples along a path */
 extern LM g_2bbb60;
 extern QW g_2a2dc0;
 void func_001B44D8(int *, GEOM ***);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 MATRIX3Q *PmatLoWorld(LO *);
-float SMaxCrv(CRV *);
+f32 SMaxCrv(struct CRV *crv);
 float GRandInRange(float, float);
-struct RANGE *PgFindCrvExcludedRange(CRVEX *, float);
-void GetPathPosFromS(CRV *, QW *, QW *, float);
+LM *PgFindCrvExcludedRange(CRVEX *pranges, float s);
+void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 float atan2f(float, float);
 MATRIX3Q LoadRotateMatrixRad(float, QW);
 int func_00173768(GUARDSPAWNER *, QW, int, int, float);

@@ -556,4 +556,29 @@ void SetJtGadgetSlotState(JT *jt, GADGETSLOT *slot, int state);
 void PresetJtAccelPipe(JT *pipeJt);
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct ACTADJ;
+struct CRFODB;
+struct LO;
+struct SAVEPATH;
+struct XMG;
+
+extern "C" {
+int FJtInFocusRange(JT *jt, int fWide);
+int FJtLandsWithin(JT *pjt, float dt);
+int FJtStuck(JT *pjt, float *ptStuck, float tState);
+int FMatchJtXmg(JT *pjt, XMG *pxmg, ACTADJ *padj);
+void InitJtLookRig(JT *self, int oid);
+void ScheduleJtGlance(JT *pjt);
+void UpdateJtLootSave(JT *self, int mode, CRFODB *pcrfodb);
+int func_001423A0(JT *pjt);
+void func_00142868(JT *pjt, int fGlance);
+int func_001430C8(JT *pjt);
+SAVEPATH *func_00143AF0(JT *self, int idLoot);
+void func_00171D58(void *self, LO *plo);
+void func_0018E1E0(JT *jt);
+}
+#endif
+
 #endif

@@ -8,7 +8,8 @@ enum {
 
 #ifdef __mips__
 extern "C" {
-MEMCARDMENU *Menu_Construct(MEMCARDMENU *);
+struct MENU;
+MENU *Menu_Construct(MENU *menu);
 void Menu_ResetState(MEMCARDMENU *);
 extern int D_002D3750;
 

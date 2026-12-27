@@ -196,7 +196,7 @@ extern "C" void AddLoHierarchy(LO *plo) {
     plo->PostMessage(0, plo);
 }
 
-extern "C" void RemoveSafePointsOfLo(void *, LO *, void *);
+extern "C" void RemoveSafePointsOfLo(void *sw, LO *lo, GEOM *geom);
 
 extern "C" char B_003DD490_1A5848[];
 
@@ -530,7 +530,7 @@ extern "C" s32 FIsLoInWorld(LO *lo) {
 
 extern "C" void PostScriptMessage();
 
-extern "C" void bevy_camera_follow_activity(s32 *, s32, LO *);
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 
 extern "C" s32 B_002DEB30;
 
@@ -731,15 +731,16 @@ struct FRAMEPTR {
 extern "C" {
 SIDEBAGPTR PsidebagClone(SIDEBAG *psidebag, LO *plo);
 void SidebagPtr_Assign(SIDEBAG **ppsidebag, SIDEBAG *psidebag);
-void VarbPtr_Destructor(void *pvarbptr, int flags);
-void CRef_Destruct(void *pref);
+void VarbPtr_Destructor(VARB **ppvarb, int grf);
+struct CRef;
+void CRef_Destruct(CRef *pref);
 void UnlinkVarbNode(VARB *pvarb);
 void UnlinkSidebagNode(SIDEBAG *psidebag);
 void FreeSlotheapPv_1A6730(SLOTHEAP *pslotheap, void *pv);
 void func_00258178(SIDEBAG *psidebag);
 FRAMEPTR PframeClone(CFrame *pframe, LO *plo);
-void CFramePtr_Assign(CFrame **ppframe, CFrame *pframe);
-void CFrame_DeletingDestructor(CFrame *pframe, int flags);
+void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
+void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 void func_00259A88(CFrame *pframe);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *preq, void *pvSrc);
 void ClearSle(void *psle);

@@ -5,7 +5,6 @@ extern "C" {
 void *AllocateBackMemory(ALLOCREQ *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
-void AddJsgContext(JSG *, int);
 void LoadLoFromBrx(JSG *, void *);
 }
 

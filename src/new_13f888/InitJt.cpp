@@ -10,7 +10,8 @@ void bevy_player_p15_binoc_default(void *, void *);
 void CarryThrow_Init(void *, void *);
 void InitJtPipe(void *, void *);
 void func_00144638(void *, void *);
-void SetAloInteract(JT *, int, int);
+struct SO;
+void SetAloInteract(SO *alo, unsigned mask, unsigned value);
 }
 void InitJt(JT *pjt)
 {

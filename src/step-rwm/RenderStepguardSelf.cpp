@@ -9,6 +9,7 @@
 #include "stepguard.h"
 #include "xf.h"
 #include "clq.h"
+#include "so.h"
 struct STEPGUARDSCALE { CLQ curve; float unknown_0xC; LM lm; };
 #ifdef __mips__
 extern "C" STEPGUARDSCALE B_003E1A60;
@@ -22,11 +23,11 @@ extern "C" float D_002C3D4C;
 extern "C" CLQ D_002C3D50;
 extern "C" LM D_002C3D60;
 extern "C" LM g_2bbb60;
-extern "C" void func_001F3C10(SO *);
 extern "C" int FActiveCplcy(void *);
 extern "C" void RenderGlobset(void *, void *, float, float, void *);
-extern "C" QW PosLoWorld(LO *);
-extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 extern "C" MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 extern "C" MATRIX4 MultiplyMatrix4(const MATRIX4 &, const MATRIX4 &) asm("__ml__FRC7MATRIX4T0");
 extern "C" float sinf(float);

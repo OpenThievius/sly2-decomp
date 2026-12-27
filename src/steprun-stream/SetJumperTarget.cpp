@@ -6,7 +6,7 @@
 #include "lookat.h"
 
 extern "C" {
-QW ConvertXfPos(int, XF *, QW);
+QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 void SetJumperTarget(JUMPER *pjumper, QW pos) {
     switch (pjumper->state) {
     case 0:

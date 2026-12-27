@@ -157,7 +157,7 @@ s32 FSpooling__18CBinaryAsyncStream(CBinaryAsyncStream *stream) {
     return stream->spoolingBytes != 0;
 }
 
-extern "C" int sceIoctl(int, int, int *);
+extern "C" int sceIoctl(int handle, int command, void *argument);
 
 extern "C" int sceCdSync_1327E0(int);
 

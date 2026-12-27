@@ -3,7 +3,7 @@
 #include "stepguard.h"
 /* the object a class 0x4F object belongs to */
 struct OWNED { u8 unknown_0x0[0x200]; LO *powner; };
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 /* the guard (class 0x38) at the root of the object, or of its owner; 0 when there is none */
 extern "C" void *func_00174898(LO *plo)
 {

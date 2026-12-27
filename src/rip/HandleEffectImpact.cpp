@@ -7,7 +7,8 @@
 
 #define CLASS_ID_LIQUID_VOLUME 0x59
 
-extern "C" int FIsBasicDerivedFrom(void *object, int classId);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" STUCK *AttachHitMarkEffect(RIP *, ALO *, XF *, QW, QW);
 extern int D_002C1F70[]; /* the classes a projectile passes through */
 

@@ -6,7 +6,7 @@
 extern "C" {
 void SetXfKind(SO *, XF *, int);
 void ConstrFromCnstr(SO *, XF *, int, void *);
-void func_001F8668(SO *, int);
+void func_001F8668(SO *alo, s64 hidden);
 
 void SetSoCnstrTorque(SO *pso, int cnstr) {
     if (pso->pphys) {

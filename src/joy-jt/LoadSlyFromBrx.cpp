@@ -3,7 +3,8 @@
 #include "soproperty.h"
 extern "C" {
 void LoadStepFromBrx(STEP *step);
-void SetSoProperties(SO *so, s32 count, SOPROPERTY *properties);
+struct SO;
+void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
 extern SOPROPERTY D_002BE990[173];
 
 void LoadSlyFromBrx(SLY *sly) {

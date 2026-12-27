@@ -9,17 +9,19 @@
 #include "jt.h"
 
 extern "C" {
-void func_001A58D0(HBSK *, int, int);
+struct LO;
+void func_001A58D0(LO *plo, LO *ploParent, int grf);
 void SetXfKind(HBSK *, XF *, int);
-void SetSoCnstrForce(HBSK *, int);
-void SetSoCnstrTorque(HBSK *, int);
-void func_001F68A8(HBSK *, int);
+void SetSoCnstrForce(SO *pso, int cnstr);
+void SetSoCnstrTorque(SO *pso, int cnstr);
+void func_001F68A8(SO *pso, int value);
 void func_00147F40(void *);
-void *PmatLoWorld(HBSK *);
+struct LO;
+MATRIX4 *PmatLoWorld(LO *plo);
 void TiltMatUpright__FP7MATRIX3N20(void *, void *, ROWS3 *);
 ROWS3 ConvertXfMat(int, XF *, ROWS3 *);
 QW DecomposeRotateMatrixEuler(ROWS3 *);
-QW ConvertXfPos(int, XF *, QW);
+QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 extern char B_003DD490;
 extern QW g_2a2dd0;
 extern QW g_2be8f0;

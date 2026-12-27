@@ -1,6 +1,6 @@
 #include "fbfont.h"
 extern "C" {
-s32 FindFontCharacter(MOVIEFONT *, s32);
+s32 FindFontCharacter(MOVIEFONT *font, u8 character);
 
 MOVIEGLYPH *PglyphFromFontCh(MOVIEFONT *font, s32 ch) {
     MOVIEGLYPH *pglyph;

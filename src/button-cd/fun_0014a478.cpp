@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "goalpatrol.h"
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" int FFindSurfaceAlongUp(QW *, int, int, float, float);
 int func_0014A478(GOALPATROL *pgoal) {
     STEPGUARD *pguard = GOAL_GUARD(pgoal);

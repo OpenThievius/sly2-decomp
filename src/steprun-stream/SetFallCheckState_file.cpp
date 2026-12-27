@@ -14,8 +14,6 @@
 
 // FALLCHECK and GUARDDAMAGE (guard.h), SRC_DAMAGE (stepguard.h)
 
-extern "C" struct SO *PaloAbsorbWkr(WKR *);
-
 void SetFallCheckState(FALLCHECK *pfallcheck, int state)
 {
     WKR wkr;
@@ -62,7 +60,8 @@ void func_0020D1C8(GUARDDAMAGE *pdamage)
     SetGuardDamageState_20D1C8(pdamage, 0);
 }
 
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void SetGuardDamageState(GUARDDAMAGE *, int);
 
@@ -108,7 +107,8 @@ void UpdateGuardDamage(GUARDDAMAGE *pdamage)
 
 extern "C" CLOCK g_2dded0_20D3C0;
 
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" struct SO *PaloAbsorbWkr_20D3C0(WKR *);
 

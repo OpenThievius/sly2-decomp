@@ -573,4 +573,18 @@ void func_00133E30(SW *psw);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct JT;
+struct SL;
+
+extern "C" {
+void HideCountdownBlot(SW *psw);
+SL *PdlFromSwOid(SW *psw, int oid);
+void ShowCountdownBlot(SW *psw, float delay);
+void UpdateSwTargetList(SW *psw, JT *pjt, int ctgt, TGT *atgt);
+SL *func_0015E3C0(SW *psw, int oid);
+}
+#endif
+
 #endif

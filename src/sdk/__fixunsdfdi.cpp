@@ -1,12 +1,12 @@
 #include "types.h"
 
 extern "C" {
-s32 dpcmp(f64, f64);
-f64 __muldf3(f64, f64);
-f64 __subdf3(f64, f64);
-f64 __adddf3(f64, f64);
-f64 __floatdidf(s64);
-u32 func_0023DED0(f64);
+int dpcmp(double a, double b);
+double __muldf3(double a, double b);
+double __subdf3(double a, double b);
+double __adddf3(double a, double b);
+double __floatdidf(s64 value);
+u32 func_0023DED0(double a);
 }
 
 extern "C" s64 __fixunsdfdi(f64 value) {

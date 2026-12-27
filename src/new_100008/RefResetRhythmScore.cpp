@@ -4,7 +4,7 @@
 #include "refsplice.h"
 
 struct RHYTHM;
-extern "C" void ResetRhythmScore(RHYTHM *);
+extern "C" void ResetRhythmScore(void *game);
 
 extern "C" CRef RefResetRhythmScore(RHYTHM *object, int count, CRef *args)
 {

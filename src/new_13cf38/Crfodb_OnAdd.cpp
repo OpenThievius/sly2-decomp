@@ -4,7 +4,7 @@
 #include "sw.h"
 struct ATTACHPT;
 extern "C" {
-void AttachPt_OnAdd(ATTACHPT *pattachpt);
+void AttachPt_OnAdd(struct ATTACHPT *attach);
 void QueueSwCallbackOnce(void *psw, CRFODB *pcrfodb, PMFARG, s32 arg);
 extern SW B_003DD490; /* the world */
 extern PMFCONSTANT D_002A4BB0;

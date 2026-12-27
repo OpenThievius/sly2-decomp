@@ -2,6 +2,7 @@
 #include "recon_api.h"
 #include "binoc.h"
 #include "jt.h"
+#include "blot.h"
 
 /* pblotB as the blot that shows a target */
 struct RECONBLOTVIEW {
@@ -15,7 +16,6 @@ void ClearReconVisibility(BINOCRECON *, int);
 int NewEmitter(int, int);
 void SeekBlotLabel(BLOT *, int, float);
 void SetBlotState(BLOT *, int);
-void SetBlotModal(BLOT *, int);
 void SetClockRate(void *, int, float);
 void SetEmitterUnpositioned(int, int);
 void SetHandsOff(void *, int);
@@ -24,10 +24,8 @@ void SetWantedBlotState(BLOT *, int);
 void ShowReconLinks(BINOCRECON *);
 int StartStream(void *, int, int);
 void StartWipe(void *, int, int);
-void bevy_camera_follow_activity(void *, int, int);
+void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 void bevy_ui_binoc_recon_201f90(BINOCRECON *);
-void bevy_ui_binoc_recon_202030(BINOCRECON *);
-void bevy_ui_binoc_recon_2021f8(BINOCRECON *);
 void func_0014FE28(void *);
 void func_001FE5B8(void *, int, int);
 void StopBlotSpriteLabel(BLOT *, int);

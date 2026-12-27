@@ -204,7 +204,7 @@ extern "C" void PairHandle_Assign(CPair **, CPair *);
 
 extern "C" CRef *SetScriptValueChain(CRef *, CPair *);
 
-extern "C" CRef *SetScriptValueSymbol(CRef *, unsigned);
+extern "C" CRef *SetScriptValueSymbol(CRef *self, int symbolId);
 
 extern "C" CRef *SetScriptValueObject(CRef *, void *);
 
@@ -274,7 +274,7 @@ extern TCLIST B_003E0E80;
 
 extern SW B_003DD490;
 
-extern "C" void *PvAllocSlotheapImpl(void *);
+extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 extern "C" void InsertSlEntryAfter(TCLIST *, TIMEDCALL *, TIMEDCALL *);
 

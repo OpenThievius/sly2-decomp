@@ -402,7 +402,7 @@ extern "C" void func_001F82B8(s32 palo, s32 arg0, BYTES8 *arg1) {
     }
 }
 
-extern "C" void *AllocateZeroedFrontMemory(void *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *request);
 
 extern "C" int FIsBasicDerivedFrom_1F8300(void *, int);
 
@@ -521,7 +521,7 @@ extern SLOTHEAP B_003E15CC;
 
 extern char D_002CA2C0[];
 
-extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *);
+extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 void *memset(void *, int, unsigned int);
 
@@ -602,7 +602,7 @@ void PartHandle_AddRef(Sm *handle) {
 }
 }
 
-extern "C" void Basic_FreeSubscribers(Sm *);
+extern "C" void Basic_FreeSubscribers(BASIC *basic);
 
 extern "C" void CFramePtr_Assign(Sm *, s32);
 
@@ -675,7 +675,7 @@ XF *func_001F88D8(XFREF *ref, s32 fWake) {
 
 extern "C" void RemoveXfAct(SO *, XF *, ACT *);
 
-extern "C" void FreeAct(ACT *);
+extern "C" void FreeAct(void *pact);
 
 extern "C" void ResortXfActList(SO *, XF *);
 

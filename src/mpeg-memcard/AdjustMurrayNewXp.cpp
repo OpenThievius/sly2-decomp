@@ -7,7 +7,8 @@ extern "C" {
 extern float D_002C0A38;
 extern float D_002C3C60[];
 extern char B_003DD490[];
-void AdjustStepNewXp(void *, void *, int);
+struct STEP;
+void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside);
 void AdjustJtZapNewXp(void *, void *, int);
 void func_0019E9C8(void *, void *, int);
 void *CloneMqList(void *, void *);

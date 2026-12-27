@@ -3,7 +3,8 @@
 
 extern "C" {
 void func_001A58D0(LO *plo, LO *ploParent, int grf);
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void ExplodeGadgetBurst(GADGETOBJ *pgadget, int grftak, int damage, QW origin, float radius);
 
 void DetonateGadgetObj(GADGETOBJ *pgadget, float radius) {

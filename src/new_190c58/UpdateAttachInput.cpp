@@ -26,26 +26,29 @@ struct ATTACHVAULT : LO {
 
 extern "C" {
 void *AllocateBackMemory(ALLOCREQ *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 int FFilterOxa(OXA *, GEOM *);
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(OXA *, GEOM *), OXA *, int *, GEOM ***);
 int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
-void func_001F38A8(GEOM *);
+void func_001F38A8(struct GEOM *pgeom);
 QW ComputeVertexMinimum(int, QW *);
 QW ComputeVertexMaximum(int, QW *);
 int PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *, BSP *, QW, float, int *, BSP **);
-void MarkSoContactsSphereBsp(SW *, GEOM *, GEOM *, int, void *, XP **);
+struct SW;
+void MarkSoContactsSphereBsp(SW *psw, GEOM *pgeomSphere, GEOM *pgeomBsp, int cbspPruned, BSP *abspPruned, XP **ppxpFirst);
 void MarkSoContactsBspBsp(SW *, GEOM *, GEOM *, int, BSP *, BSP *, XP **);
 void FreeSwMqList__FP2SWP2MQ(SW *, XP *);
 void SetAttachSubstate(ATTACH *, int);
 int FAsegaGone(void *);
-int FButtonPressedWithin(JOY *, int, float);
-int GrfbtnVjoyPressedWithin(JOY *, int, float);
+s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
+s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 void ClearVjoyPresses(JOY *, int);
 void SetJmpState(void *, int, int, void *);
 void StartBinoc(void *, int, void *, void *);
 void Carry_Attach(CARRYPART *, SO *);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int func_001423A0(JT *);
 int GetJtPower(JT *);
 unsigned GrfbtnJtGadget(JT *, int);

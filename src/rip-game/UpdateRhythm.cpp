@@ -11,9 +11,10 @@ void AddRhythmScore(RHYTHM *, f32);
 f32 GSmooth__FfffP3SMPPf(f32 value, f32 goal, f32 dt, SMP *psmp, f32 *pdvalue);
 f32 MarkClockTickRealOnly__FP5CLOCK(void *);
 void PlayDancerMove(DANCER *, s32, s32, s32);
-void UpdateLo(RHYTHM *);
+struct LO;
+void UpdateLo(LO *plo);
 void UpdateRhythmCrowd(RHYTHM *);
-void bevy_camera_follow_activity(void *, s32, RHYTHM *);
+void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern char B_002DEB30;
 extern char B_003DD040;
 

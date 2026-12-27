@@ -12,18 +12,21 @@
 extern "C" {
 extern QW g_2a2dd0;
 void SetXfKind(void *, XF *, int);
-void ScheduleJtGlance(void *);
+struct JT;
+void ScheduleJtGlance(JT *pjt);
 void SendEmptyMessage(void *);
 void SetJmpBodyState(void *, int, int);
 void SetAttachSubstate(void *, int);
 void SetJtZapState(void *, int);
 void SetJtPipeState(void *, int);
 void ReleaseBentleyGadget(void *);
-void SetBentleyGadgetAnim(void *, int);
-void func_00136530(void *, int);
+void SetBentleyGadgetAnim(BENTLEY *pbentley, int gadgets);
+void func_00136530(BENTLEY *pbentley, int newState);
 void CarryThrow_SetState(void *, int);
-int func_001430C8(void *);
-void func_00142868(void *, int);
+struct JT;
+int func_001430C8(JT *pjt);
+struct JT;
+void func_00142868(JT *pjt, int fGlance);
 void ResetRunBlendFootsteps(void *);
 void SetBinocState(void *, int);
 void RetractAsegaHandle(void *);

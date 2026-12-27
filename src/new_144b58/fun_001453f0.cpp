@@ -13,12 +13,14 @@
 
 extern "C" {
 void func_001EEF98(GOALPARTNERFOLLOW *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 LO *GoalPartnerFollow_PloFindEnemy(GOALPARTNERFOLLOW *);
-int func_001EF0A8(GOALPARTNERFOLLOW *);
+s32 func_001EF0A8(GOAL *goal);
 int func_001459C0(GOALPARTNERFOLLOW *);
 void func_00145B18(GOALPARTNERFOLLOW *, int);
-int CidGetBasic(LO *);
+struct BASIC;
+s32 CidGetBasic(BASIC *pbasic);
 int GoalPartnerAttackSly_FIdle(void *);
 int GoalPartnerAttackMurray_FIdle(void *);
 int GoalPartnerAttackBentley_FIdle(void *);

@@ -2,7 +2,8 @@
 #include "dprize.h"
 
 extern "C" {
-void func_001CB518(DPRIZE *pdprize, void *pv);
+struct SO;
+void func_001CB518(SO *so, void *pool);
 
 void func_001C7E68(DPRIZE *pdprize, void *pv) {
     func_001CB518(pdprize, pv);

@@ -154,7 +154,7 @@ static inline QW NormalizeOrFallback(QW vector, QW fallback)
 
 extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 
-extern "C" QW VelocityXfAtPos(XF *pxf, void *, QW pos);
+extern "C" QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
 
 extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 
@@ -282,7 +282,7 @@ extern "C" void UpdateXfSegNode(SO *pso, SEGNODE *pnode)
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

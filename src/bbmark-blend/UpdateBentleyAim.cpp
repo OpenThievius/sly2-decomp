@@ -4,12 +4,12 @@
 #include "joy.h"
 #include "sma.h"
 extern "C" {
-int FButtonPressedWithin(JOY *, int, float);
+s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void SeekSma(void *, int);
 void SetBentleyAimState(BENTLEY *, int);
-void ThrowBentleyBomb(BENTLEY *, int);
 void UpdateLookRig(void *, int);
-int bevy_player_p15_binoc_active(BENTLEY *);
+struct JT;
+s32 bevy_player_p15_binoc_active(JT *pjt);
 extern float RO_002BC994;
 void UpdateBentleyAim(BENTLEY *self) {
     int state;

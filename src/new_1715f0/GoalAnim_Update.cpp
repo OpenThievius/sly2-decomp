@@ -1,6 +1,6 @@
 #include "goals.h"
+#include "guard.h"
 extern "C" void func_001EEF98();
-extern "C" int FDoneAnimref(ANIMREF *);
 extern "C" void GoalAnim_SetState(GOALANIM *, int);
 extern "C" void GoalAnim_Update(GOALANIM *goal)
 {

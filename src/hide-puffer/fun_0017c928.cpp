@@ -3,13 +3,15 @@
 #include "goals.h"
 #include "sly2.h"
 #include "clock.h"
+#include "goal.h"
 extern "C" {
-void Goal_Pop(GOAL **);
 GOAL *func_00205438(STEPGUARD *, int);
-QW PosLoWorld(void *);
-QW ConvertAloPos(void *, void *, QW);
+struct LO;
+s128 PosLoWorld(LO *plo);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
 void func_002562A8(GOALTARGET *);
-void SetGoalTarget(GOAL *, GOALTARGET *);
+void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 }
 extern "C" void func_0017C928(GOALGOTOTARGET *pgoal, int state)
 {

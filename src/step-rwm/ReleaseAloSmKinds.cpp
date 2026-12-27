@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "alo.h"
 #include "sma.h"
-extern "C" int func_001FD0C0(void *, int);
+extern "C" int func_001FD0C0(void *pmgr, unsigned index);
 extern "C" SM *PloFindSwObject_thunk(void *, int, int, void *);
 extern "C" void RetractSma(SMA *);
 extern "C" char B_003DD490;

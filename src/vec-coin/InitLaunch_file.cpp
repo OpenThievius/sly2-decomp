@@ -115,11 +115,11 @@ extern "C" XF D_002C44F0;
 
 extern "C" QW g_2a2da0; // the x axis
 
-extern "C" QW PosLoWorld(void *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void PredictXfTransform(void *, void *, float, float *, float *);
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void InferExpl(BOMB *, BOMB *);
 
@@ -129,9 +129,9 @@ extern "C" void SetSoCnstrForce(SO *, int);
 
 extern "C" void SetSoCnstrTorque(SO *, int);
 
-extern "C" void func_001A58D0(SO *, int, int);
+extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);
 
-extern "C" void func_001F4898(void *, QW);
+extern "C" void func_001F4898(SO *pso, QW velocity);
 
 extern "C" MATRIX3 LoadLookAtMatrix(QW);
 
@@ -284,7 +284,7 @@ extern "C" void LaunchSoAtTarget(LAUNCH *plaunch, SO *pso)
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

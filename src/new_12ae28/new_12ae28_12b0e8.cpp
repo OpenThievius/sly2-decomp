@@ -14,9 +14,11 @@ extern "C" void CRef_RefClone(CRef *out, CRef *src, CFrame *frame, u64 arg);
 
 extern "C" void CRef_Destruct(CRef *r);
 
-extern "C" void VarbPtr_Assign(void *h, VARB *v);
+struct VARB;
+extern "C" void VarbPtr_Assign(VARB **ppvarb, VARB *pvarb);
 
-extern "C" void VarbPtr_Destructor(void *h, int f);
+struct VARB;
+extern "C" void VarbPtr_Destructor(VARB **ppvarb, int grf);
 
 extern "C" void UnlinkVarbNode(VARB *v);
 

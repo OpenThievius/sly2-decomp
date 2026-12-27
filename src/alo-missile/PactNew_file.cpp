@@ -4,9 +4,9 @@
 #include "splicesizes.h"
 #include "act.h"
 #include "lookat.h"
+#include "alo_missile_api.h"
 
 extern "C" void *PvAllocAct(s32 cb);
-
 
 extern "C" s32 D_002CA6A0;
 
@@ -130,9 +130,8 @@ ACT *PactClone(ACT *pactSource, s32 arg0, s32 arg1) {
 }
 
 extern "C" {
-void FreeAct(void *);
 
-void RemoveLookat(LOOKAT *);
+void RemoveLookat(struct LOOKAT *plookat);
 
 void func_0012E460(LOOKAT **pplookat) {
     LOOKAT *plookat = *pplookat;
@@ -147,7 +146,7 @@ void func_0012E460(LOOKAT **pplookat) {
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

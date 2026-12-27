@@ -57,13 +57,13 @@ struct LO;
 
 extern "C" {
 int FActiveCplcy(void *);
-int FJoyButtonPressed(void *, int);
+s32 FJoyButtonPressed(JOY *joy, s32 mask);
 int GetSmaCur(int);
 LO *PloFindSwObject_thunk(void *, int, int, void *);
 void ShopMenu_SetPage(void *, int);
 void StartJsg(LO *, int);
 void StepHubState_1D72A8(HUB *, int);
-int UpdateJoyNavX(void *);
+s32 UpdateJoyNavX(JOY *self);
 void UpdateSo(void);
 extern char B_002DE2E0[];
 extern JOY B_002DFC00;
@@ -146,9 +146,9 @@ extern "C" void bevy_jobs_162e38(JOB *);
 
 extern "C" void bevy_player_p18_gadget_refill(void *, int);
 
-extern "C" void ResetPadStepRepeat(void *);
+extern "C" void ResetPadStepRepeat(JOY *joy);
 
-extern "C" CRef func_001D8A38(const char *, int);
+extern "C" CRef func_001D8A38(const char *first, ...);
 
 extern "C" void func_001F1448(SM *, HUB *, int, int, int *);
 

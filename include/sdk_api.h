@@ -37,4 +37,23 @@ int snd_StreamSafeCdSync(int);
 
 AlarmSlot *func_00239EF0(AlarmSlot *node);
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct DMACHANNEL;
+struct FILESLOT;
+
+extern "C" {
+double __adddf3(double a, double b);
+double __muldf3(double a, double b);
+double __subdf3(double a, double b);
+int dpcmp(double a, double b);
+struct FILESLOT *func_002376D0(unsigned int index);
+int func_00237EA8(const char *path, int flags, ...);
+u32 func_0023E1C8(float a);
+void func_00241728(DMACHANNEL *channel, void *tagAddress);
+void func_00252390(void *pdecoder, int cbit);
+int sceMcGetDir(int port, int slot, const char *name, int offset, int maxEntries, void *table);
+}
+#endif
+
 #endif

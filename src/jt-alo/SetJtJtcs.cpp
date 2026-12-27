@@ -21,10 +21,10 @@ struct AMB;
 
 extern "C" void ApplyAsegToHandle(ASEG *paseg, SLY *psly, int grf, ASEGA **ppasega, float tLocal, float svt);
 extern "C" void Carry_SetState(void *pcarry, int carrys);
-extern "C" void ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL(SLY *psly, BL *pbl, ASEGBL *pasegbl);
+extern "C" void ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL(SLY *pjt, BL *pbl, void *pasegbl);
 extern "C" QW ConvertAloPos(LO *ploFrom, LO *ploTo, QW pos);
 extern "C" AMB *NewEmitter(int sfx);
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void SeekSma(void *psma, int oid);
 extern "C" void SetAmbPos(AMB *pamb, QW pos);
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *plo);

@@ -62,7 +62,7 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *request)
 }
 
 extern "C" {
-void CPairPtr_Destructor(void *, int);
+void CPairPtr_Destructor(CPair **ppair, int flags);
 void UnlinkPairNode(CPair *);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 void PpairSerializeIn(WORK16 *, BufferedStream *);
@@ -140,7 +140,7 @@ extern "C" void func_00259A88_1FFA70(CFrame *);
 
 extern "C" CRef RefEval(void *, CFrame *);
 
-extern "C" void CFrame_DeletingDestructor(CFrame *, int);
+extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 
 inline void ReleaseFrame(CFrame *frame)
 {

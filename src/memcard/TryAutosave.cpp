@@ -20,12 +20,13 @@ extern "C" MEMCARDMENU B_002E6550;
 extern "C" char B_002E65A0[]; /* the busy menu */
 extern void *g_2deb4c;
 extern "C" {
-int FSwLoadBusy(void *);
+int FSwLoadBusy(struct SW *psw);
 int IEpisodeCurrent(void);
-CRef RefGetGameSaveValue(void *, void *);
+struct SAVEPATH;
+CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
 void CRef_Destruct(CRef *);
-void MemcardMenu_SetState(void *, int);
-void func_001ABCE8(void *);
+void MemcardMenu_SetState(MEMCARDMENU *menu, int state);
+void func_001ABCE8(SAVE *save);
 void BusyMenu_Show(void *);
 }
 

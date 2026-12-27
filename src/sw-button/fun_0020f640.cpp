@@ -7,7 +7,7 @@ extern "C" int B_003E1C30;
 extern "C" void AlignBufferedStreamPosition(CBIS *, int);
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 extern "C" void ReadBufferedStreamBytes(CBIS *, int, void *);
-extern "C" void SkipBufferedStreamBytes(CBIS *, int);
+extern "C" void SkipBufferedStreamBytes(void *stream, int byteCount);
 extern "C" void func_001EA568(void *);
 extern "C" void UploadBitmaps__FiP3GSB(void *);
 extern "C" void func_00170828(void *);

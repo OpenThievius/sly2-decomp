@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sortlist.h"
-// Written from retail's disassembly; the worker recognised libgcc's frame-table merge (GCC), no source opened or copied (ruled 2026-12-23).
+// Written from retail's disassembly; recognised as libgcc's frame-table merge (GCC), no source opened or copied (ruled 2026-12-23).
 // Behaviour: merges the sorted `incoming` list into the sorted `list`, from the back, in the room the caller left after `list`'s items.
 extern "C" {
 

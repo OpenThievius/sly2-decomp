@@ -4,8 +4,10 @@
 extern SW B_003DD490;
 
 extern "C" {
-void Basic_FreeSubscribers(ASEGA *);
-void CFramePtr_Assign(void *, void *);
+struct BASIC;
+void Basic_FreeSubscribers(BASIC *basic);
+struct CFrame;
+void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 void SidebagPtr_Assign(void *, void *);
 

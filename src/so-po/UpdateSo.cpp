@@ -3,10 +3,14 @@
 #include "phys.h"
 #include "so.h"
 extern "C" {
-void UpdateLo(SO *);
-QW PosLoWorld(SO *);
-void *PpathzoneFindPos(QW, int);
-void func_001F37C8(SO *, void *);
+struct LO;
+void UpdateLo(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
+struct PATHZONE;
+PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault);
+struct PATHZONE;
+void func_001F37C8(SO *so, PATHZONE *region);
 }
 extern "C" void UpdateSo(SO *pso)
 {

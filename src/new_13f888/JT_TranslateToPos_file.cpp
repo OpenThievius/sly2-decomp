@@ -75,7 +75,8 @@ struct SW;
 
 extern "C" SW B_003DD490;
 
-extern "C" void *PloFindSwObject_thunk(SW *, int, int, void *);
+struct LO;
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
 
@@ -126,7 +127,8 @@ extern "C" s32 bevy_player_p4_144068(JT *pjt) {
 extern "C" {
 extern "C" int bevy_player_p7_damage_1a23c0(void *pvZap);
 
-s32 func_001C41B8(JT *pjt);
+struct BASIC;
+int func_001C41B8(BASIC *pbasic);
 
 s32 JT_FIsPoAvailable(JT *pjt) {
     if (func_001C41B8(pjt) == 0) {
@@ -268,7 +270,8 @@ extern "C" int JT_FLethalHit(JT *pjt, ZPD *phit) {
     return 1;
 }
 
-extern "C" void OnPoActive(JT *pjt, s32 fActive);
+struct PO;
+extern "C" void OnPoActive(PO *ppo, int fActive);
 
 extern "C" void JT_OnPoActive(JT *pjt, s32 fActive) {
     OnPoActive(pjt, fActive);

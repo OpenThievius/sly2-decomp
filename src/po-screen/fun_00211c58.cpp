@@ -9,7 +9,7 @@ struct BLOTPLAINVIEW : BLOTVIEW {
     s32 field_0x120;
 };
 extern "C" {
-s32 Blot_Construct(BLOTVIEW *);
+BLOTVIEW *Blot_Construct(BLOTVIEW *blot);
 extern s32 D_002C9670;
 BLOTPLAINVIEW *func_00211C58(BLOTPLAINVIEW *pblot) {
     Blot_Construct(pblot);

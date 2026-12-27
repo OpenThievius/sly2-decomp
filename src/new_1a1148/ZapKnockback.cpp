@@ -9,9 +9,12 @@
 #include "murray.h"
 
 extern "C" {
-int FIsBasicDerivedFrom(void *, int);
-QW PosLoWorld(void *);
-MATRIX4 *PmatLoWorld(void *);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct LO;
+s128 PosLoWorld(LO *plo);
+struct LO;
+MATRIX4 *PmatLoWorld(LO *plo);
 void SetJtZapState(JTZAP *, int);
 extern float D_002BFACC;
 extern float D_002BFAD0;

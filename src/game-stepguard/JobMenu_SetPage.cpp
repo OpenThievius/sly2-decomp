@@ -5,8 +5,8 @@
 #include "clock.h"
 extern SW B_003DD490;
 extern "C" {
-void SetHandsOff(void *, int);
-void ClearHandsOff(void *, int);
+void SetHandsOff(SW *psw, int grf);
+void ClearHandsOff(SW *psw, int grf);
 void SetBlotState(BLOT *, int);
 void SetWantedBlotState(BLOT *, int);
 void JobMenu_BuildList(JOBMENU *);

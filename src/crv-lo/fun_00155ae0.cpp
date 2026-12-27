@@ -5,15 +5,19 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "goals.h"
+#include "goal.h"
 extern "C" {
 float GRandInRange(float, float);
-void Goal_Pop(GOAL **);
 LO *func_00155A68(GOALPOSTWATCH *);
 GOAL *func_00205438(STEPGUARD *, int);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
-void func_00209818(GUARDHEADING *, float);
-void func_0020AC28(STEPGUARD *, int, int, QW);
+struct GUARDHEADING;
+void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
+struct STEPGUARD;
+struct XF;
+void func_0020AC28(STEPGUARD *pguard, XF *paim, XF *pxfLookFrom, QW vecLook);
 void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
 void MeasureCrv(CRV *);
 extern QW g_2a2dd0;

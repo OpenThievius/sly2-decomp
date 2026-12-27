@@ -7,11 +7,12 @@
 
 extern "C" {
 extern QW g_2a2dc0;
-void func_001F3C70(SWARM *);
+struct SO;
+void func_001F3C70(SO *pso);
 void func_001A5EE8(LO *, MATRIX4 *, float, float);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
-void *__as__6VECTORG9VU_VECTOR(void *, QW);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 }
 
 /* the rows of right each rotated by the three rows of left */

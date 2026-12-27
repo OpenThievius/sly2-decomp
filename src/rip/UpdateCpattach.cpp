@@ -17,7 +17,6 @@ MATRIX3Q MatMulMatTransMat(MATRIX3Q *, MATRIX3Q *);
 void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *, float *, VECTOR *);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 float GSmooth__FfffP3SMPPf(float g, float gTarget, float dt, SMP *psmp, float *pdg);
-void SetCmPosMat(CM *, MATRIX4 *);
 void SetCmFov(CM *, float);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 extern SMP D_002BDAB0; /* how the turn closes in */

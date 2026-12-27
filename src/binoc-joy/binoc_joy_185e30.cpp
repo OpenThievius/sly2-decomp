@@ -37,7 +37,8 @@ extern "C" SMP D_002BE930;
 
 extern "C" SMP D_002BE940;
 
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" MATRIX3Q *PmatLoWorld(void *);
 

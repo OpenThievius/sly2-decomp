@@ -7,11 +7,11 @@
 #include "goals.h"
 extern "C" {
 void func_001EEF98(GOALSEARCH *);
-int func_001EF0A8(GOALSEARCH *);
+s32 func_001EF0A8(GOAL *goal);
 int FGoalAnimDone(GOAL *);
 int func_00209098(STEP *);
 void func_00209818(void *, float);
-int func_00172658(GOALSEARCH *);
+int func_00172658(GOAL *pgoal);
 QW func_00172760(GOALSEARCH *);
 void func_00172560(GOALSEARCH *);
 void func_00172F10(GOALSEARCH *);
@@ -20,7 +20,8 @@ void SetGoalTarget(GOAL *, GOALTARGET *);
 int GoalGoto_FArrived(GOAL *);
 int GoalGoto_FBlocked(GOAL *);
 void SetSearchState(GOALSEARCH *, int);
-QW PosLoWorld(STEP *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
 }
 

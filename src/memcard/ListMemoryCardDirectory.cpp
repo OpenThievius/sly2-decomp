@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "memcard.h"
+#include "sdk_api.h"
 extern "C" {
-int sceMcGetDir(int, int, const char *, int, int, void *);
 int FinishMemoryCardCall(void *, int, int, int *);
 void ConvertMemoryCardDirEntry(void *, MCFILEINFO *);
 unsigned strlen(const char *);

@@ -5,7 +5,7 @@
 /* a sound effect: id -1 (none), a range and a volume */
 struct SFX { s32 sfxid; f32 lmMin; f32 lmMax; f32 volume; u8 unknown_0x10[4]; };
 extern "C" {
-char *AllocateZeroedFrontMemory(ALLOCREQ *);
+void *AllocateZeroedFrontMemory(ALLOCREQ *request);
 SFX *NewSfx__FPP3SFX(void)
 {
     ALLOCREQ req;

@@ -18,7 +18,8 @@ struct ATTACHEDOBJ {
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
 
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" QW *PmatLoWorld(void *);
 

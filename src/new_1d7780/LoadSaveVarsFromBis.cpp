@@ -8,7 +8,7 @@ extern "C" {
 unsigned ReadBufferedU16(Bis *);
 void InitSymtab(SYMTAB *, int);
 void ReadBufferedString(Bis *, char **, char *, int);
-void AddSymtabEntry(SYMTAB *, char *, int);
+void AddSymtabEntry(SYMTAB *psymtab, const char *pchz, int symid);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void ReadBufferedStreamBytes(Bis *, int, void *);
 void ValidateSaveData(SAVEVARS *, SAVEDATA *);

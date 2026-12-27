@@ -20,7 +20,7 @@ extern float D_002C0D4C;
 void ProjectSoTransform(SO *);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 MATRIX3Q LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(QW);
-void *__as__6VECTORG9VU_VECTOR(void *, QW);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 }
 
 /* the length of a clock's current frame */

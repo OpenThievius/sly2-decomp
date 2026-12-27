@@ -12,7 +12,7 @@ struct ASEGA;
 extern "C" {
 void EnsureSggAlarm__FP3SGGP5ALARM(int jsg, int alarm);
 int FAsegaGone(ASEGA *pasega);
-int FButtonPressedWithin(JOY *pjoy, int grfbtn, float dt);
+s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void func_001C8918(KEYPAD *pkeypad, int stateCell);
 extern QW D_002C0FF0[9]; /* the stick's direction for each of the nine cells */
 extern const float D_002C0FE8;

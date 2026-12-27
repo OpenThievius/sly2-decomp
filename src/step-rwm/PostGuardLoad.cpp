@@ -5,19 +5,24 @@
 /* The routine PostGuardLoad creates (class 0x71): its home follows LO's fields. */
 struct ROUTINE : LO { HOME *phome; };
 extern "C" {
-void PostStepLoad(STEPGUARD *);
+struct STEP;
+void PostStepLoad(STEP *pstep);
 void SetSoProperties(STEPGUARD *, int, void *);
-void SetStepGravityRatio__FP4STEPf(STEPGUARD *, float);
+struct STEP;
+void SetStepGravityRatio__FP4STEPf(STEP *step, float ratio);
 void SetXfKind(STEPGUARD *, XF *, int);
 void BindGuardAnimrefs(STEPGUARD *);
 void ResolveGuardAimObjects(STEPGUARD *);
 void *__builtin_new(unsigned int);
 void func_0020CE28(void *, STEPGUARD *);
-void func_0020D1B0(void *, STEPGUARD *);
+struct GUARDDAMAGE;
+void func_0020D1B0(GUARDDAMAGE *pdamage, STEPGUARD *pguard);
 void QueueSwCallback(void *, STEPGUARD *, PMFARG, int);
 ROUTINE *PloNew(int, int, int, int);
 void AddScriptGoto(LO *, int, int, float);
-void *func_001F4C58(STEPGUARD *, int, int);
+struct XF;
+struct SO;
+XF *func_001F4C58(SO *pso, int oid, int dof);
 void *func_0012DC18(STEPGUARD *, void *, int, int, int, QW);
 extern char D_002C3CF8[];
 extern char B_003DD490[];

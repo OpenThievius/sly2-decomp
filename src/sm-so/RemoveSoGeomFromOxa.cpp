@@ -3,10 +3,13 @@
 #include "oxa.h"
 #include "geom.h"
 #include "sw.h"
-extern "C" int FFindDlEntry(DL *, GEOM *);
-extern "C" void RemoveDlEntry(DL *, GEOM *);
+struct DL;
+extern "C" int FFindDlEntry(DL *pdl, void *pv);
+struct DL;
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" int FIsDlEmpty__FP2DL(DL *);
-extern "C" void RemoveSafePointsOfLo(SW *, int, GEOM *);
+struct LO;
+extern "C" void RemoveSafePointsOfLo(void *sw, LO *lo, GEOM *geom);
 extern "C" void DiscardSoXps(SO *);
 extern "C" void func_001F5078(SO *);
 extern "C" SW B_003DD490;

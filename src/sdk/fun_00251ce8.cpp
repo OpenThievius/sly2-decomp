@@ -4,9 +4,9 @@ extern "C" {
 extern const char RO_002AC640[];
 void func_00252358(MPEGDEC *decoder);
 s64 func_00251FC8(MPEGDEC *decoder);
-int func_00252230(MPEGDEC *decoder, int bitCount);
-void func_00252390(MPEGDEC *decoder, int bitCount);
-void func_0024FA90(MPEGDEC *decoder, const char *format, ...);
+unsigned func_00252230(MPEGDEC *decoder, int count);
+void func_00252390(void *pdecoder, int cbit);
+void func_0024FA90(MPEGDEC *decoder, const char *format, unsigned int value);
 
 static inline short ReadVlcResult(MPEGDEC *decoder) {
     s64 result = func_00251FC8(decoder);

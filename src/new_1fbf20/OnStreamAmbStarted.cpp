@@ -1,6 +1,8 @@
 #include "streamamb.h"
-extern "C" void SetAmbGrf(STREAMAMB *, int, int);
-extern "C" void ContinueAmb(STREAMAMB *);
+struct AMB;
+extern "C" void SetAmbGrf(AMB *pamb, s32 grfMask, s32 grfValue);
+struct AMB;
+extern "C" void ContinueAmb(AMB *pamb);
 extern "C" void OnStreamAmbStarted(int voice, s64 handle)
 {
     STREAMAMB *amb = (STREAMAMB *)handle;

@@ -6,13 +6,16 @@
 #include "goals.h"
 extern SW B_003DD490;
 extern "C" {
-int FIsBasicDerivedFrom(void *, int);
-void *PpoSwFocusBase(SW *);
-int func_00177D20(GOALBRAIN *);
-int func_00177D70(GOALBRAIN *);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct PO;
+PO *PpoSwFocusBase(SW *psw);
+s32 func_00177D20(struct GOALBRAIN *goal);
+s32 func_00177D70(struct GOALBRAIN *goal);
 int func_00208B38(void *, void *);
 float func_00208BB0(void *);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void *SpawnSwHitFx(SW *, int, QW, void *);
 void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 }

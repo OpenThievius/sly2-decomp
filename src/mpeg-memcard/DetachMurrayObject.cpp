@@ -6,7 +6,8 @@ struct XF;
 extern "C" void func_0012E460(void *);
 extern "C" void SetXfKind(SO *, XF *, int);
 extern "C" void SetSoNoXpsAll(SO *, int);
-extern "C" void func_001A58D0(SO *, int, int);
+struct LO;
+extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);
 extern "C" void RecalcSwOxfFilterForObject(void *, MURRAY *);
 extern "C" char B_003DD490[];
 extern "C" void DetachMurrayObject(MURRAY *pmurray)

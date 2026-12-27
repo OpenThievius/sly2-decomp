@@ -14,11 +14,12 @@
 extern char D_3DD490[];
 extern "C" {
 void ApplyAsegToHandle(void *paseg, STEP *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
-int FIsBasicDerivedFrom(void *, int);
-void SubscribeLoObject(void *, void *);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct BASIC;
+void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 void ClearGuardPathMode(void *);
 void DisableFallCheck(FALLCHECK *);
-void EnableFallCheck(FALLCHECK *);
 void EndJumperFlight(JUMPER *);
 void RecalcSwOxfFilterForObject(char *, STEP *);
 int func_0012DE58(STEP *, XF *, int, QW, QW, float);

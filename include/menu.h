@@ -77,4 +77,13 @@ SLY2_OFFSET_CHECK(MENU, pblot, 0x24);
 SLY2_OFFSET_CHECK(MENU, dialogArg, 0x38);
 #endif
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void Menu_ClearDialog(MENU *menu);
+void Menu_UpdateStick(MENU *pthis);
+}
+#endif
+
 #endif

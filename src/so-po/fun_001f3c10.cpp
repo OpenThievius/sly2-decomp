@@ -2,7 +2,8 @@
 #include "sw.h"
 #include "ro.h"
 extern SW B_003DD490;
-extern "C" void func_001A4478(SW *, int, RO *);
+struct MATRIX4;
+extern "C" void func_001A4478(SW *psw, MATRIX4 *pmat, RO *pro);
 extern "C" void func_001F3C10(SO *pso)
 {
     RO *pro = pso->field_0x134;

@@ -70,9 +70,10 @@ done:
     return pguard;
 }
 
-extern "C" void RemoveLoHierarchy(void*);
+struct LO;
+extern "C" void RemoveLoHierarchy(LO *plo);
 
-extern "C" void func_00173928(GUARDSPAWNER *, GUARDSPAWNSLOT *, int, int);
+extern "C" void func_00173928(GUARDSPAWNER *pspawner, GUARDSPAWNSLOT *pslot, int kind, unsigned fKeepPoint);
 
 extern "C" void func_001746B8(GUARDSPAWNER *pspawner)
 {

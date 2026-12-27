@@ -5,8 +5,10 @@
 #include "sly.h"
 #include "xp.h"
 extern "C" {
-void AdjustStepXpVelocity(void *, XP *, int);
-QW PosLoWorld(void *);
+struct STEP;
+void AdjustStepXpVelocity(STEP *pstep, XP *pxp, int ixpd);
+struct LO;
+s128 PosLoWorld(LO *plo);
 }
 extern "C" void AdjustSlyXpVelocity(SLY *pjt, XP *pxp, int ixpd)
 {

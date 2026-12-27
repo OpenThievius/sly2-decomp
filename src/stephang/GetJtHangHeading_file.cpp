@@ -37,11 +37,11 @@ QW PosJtHangGrip(JT *pjt)
     return ScaleAddX(position, direction, radiusVector);
 }
 
-extern "C" QW ConvertXfVec(int, XF *, QW);
+extern "C" QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
 
 extern "C" void SolveIkLimb(SLY *, void *);
 
-extern "C" void __as__6VECTORG9VU_VECTOR(void *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 QW PosJtHangGrip(JT *);
 

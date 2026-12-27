@@ -12,15 +12,15 @@
 #include "so.h"
 
 extern "C" {
-void AddSoGeomsToOxa(SO *);
 LO *PloFindSwObject_thunk(SW *, int, int, LO *);
-int FIsBasicDerivedFrom(void *, int);
-float SMaxCrv(CRV *);
-void GetPathPosFromS(CRV *, QW *, QW *, float);
-QW PosLoWorld(void *);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+f32 SMaxCrv(struct CRV *crv);
+void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW ConvertXfPos(XF *, XF *, QW);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
-void CloneGeom(GEOMSHAPE *, MATRIX4 *, GEOMSHAPE *);
 void *memset(void *, int, unsigned);
 extern SW B_003DD490;
 extern float D_002C3610;

@@ -4,8 +4,10 @@
 #include "jt.h"
 #include "sdk_api.h"
 extern "C" {
-QW PosLoWorld(void *);
-QW ConvertAloPos(void *, JT *, QW);
+struct LO;
+s128 PosLoWorld(LO *plo);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
 float atan2f(float, float);
 extern float D_FLT_002BD2C0;
 extern float D_FLT_002BD2C4;

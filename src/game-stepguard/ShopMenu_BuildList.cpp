@@ -4,7 +4,7 @@
 extern "C" {
 int FGadgetAcquired(int);
 int FGadgetOnSale(int);
-CRef func_001D8A38(const char *, const char *, char *, int);
+CRef func_001D8A38(const char *first, ...);
 int sprintf(char *, const char *, ...);
 extern const char RO_002A79A0[];
 extern const char RO_002A79D0[];

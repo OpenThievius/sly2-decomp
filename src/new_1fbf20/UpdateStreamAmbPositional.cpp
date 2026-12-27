@@ -5,7 +5,7 @@
 extern "C" {
 int FFloatsNear__Ffff(float, float, float);
 }
-QW PosLoWorld(LO *);
+s128 PosLoWorld(LO *plo);
 void UpdateAmbPositional(AMB *);
 void CalculateVolPan(AMB *, QW, void *, float *, int *);
 void SetAmbSlotPan(AMB *, int, int);

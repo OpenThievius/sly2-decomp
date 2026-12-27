@@ -6,8 +6,9 @@
 extern SW B_003DD490;
 
 extern "C" {
-void func_001A6178(struct CRV *crv);
-void AppendDlEntry(struct DL *, void *);
+struct LO;
+void func_001A6178(LO *plo);
+void AppendDlEntry(DL *pdl, void *pv);
 
 void AddCrv(struct CRV *crv) {
     func_001A6178(crv);

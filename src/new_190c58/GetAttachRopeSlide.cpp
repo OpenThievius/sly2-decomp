@@ -16,7 +16,7 @@ extern QW g_2a2dd0;
 extern const f32 D_FLT_002BF668;
 void EvaluateCrvFromU(CRV *pcrv, f32 u, QW *ppos, QW *ptangent);
 f32 SFromCrvU(CRV *pcrv, f32 u);
-f32 SMaxCrv(CRV *pcrv);
+f32 SMaxCrv(struct CRV *crv);
 f32 GSmooth__FfffP3SMPPf(f32 value, f32 goal, f32 dt, SMP *psmp, f32 *pdvalue);
 QW ComputePolarOffset(f32 rad, f32 radius, f32 z);
 

@@ -5,7 +5,7 @@
 extern "C" int NewSema(int, int);
 extern "C" int CreateThread(THREADPARAM *);
 extern "C" int func_002355E0(int, int);
-extern "C" void MpegDisplayThread(void *);
+extern "C" void MpegDisplayThread();
 extern CMpeg B_002F66B0;
 extern char B_002E5270[];
 extern char B_002F6900[];

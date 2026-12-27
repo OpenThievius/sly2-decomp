@@ -10,7 +10,8 @@ extern "C" void *PpoSwFocusBase(void *);
 extern "C" int FSwHandsOff(void *);
 extern "C" int GetSmaCur(void *);
 extern "C" int GetSmaGoal(void *);
-extern "C" int FButtonPressedWithin(JOY *, int, float);
+struct JOY;
+extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 extern "C" void SetSmaGoal__FP3SMA3OID(void *, int);
 
 void UpdateMurrayMash(MURRAY *pmurray)

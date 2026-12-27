@@ -4,8 +4,9 @@
 extern SW B_003DD490;
 extern "C" {
 
-void AppendDlEntry(struct DL *pdl, struct HBSK *phbsk);
-void func_001F3EA8(struct HBSK *phbsk);
+void AppendDlEntry(DL *pdl, void *pv);
+struct SO;
+void func_001F3EA8(SO *self);
 
 void OnHbskAdd(struct HBSK *phbsk) {
     func_001F3EA8(phbsk);

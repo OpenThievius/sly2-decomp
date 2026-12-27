@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "text_api.h"
 extern unsigned *D_002C4640;
 extern int D_002C4644;
 extern int D_002C46B8;
 extern char B_00443800[];
 extern "C" void FlushCache(int);
 extern "C" int sceSifCheckStatRpc(char *);
-extern "C" int printf(const char *, ...);
 int snd_GotReturns()
 {
     FlushCache(0);

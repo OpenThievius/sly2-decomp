@@ -14,7 +14,8 @@
 
 extern "C" SW B_003DD490;
 
-extern "C" void *PloFindSwObject_thunk(SW *, int, int, LO *);
+struct LO;
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
 LO *PloFindScriptObject(GUARDSCRIPTBEH *script, int oid)
 {
@@ -30,7 +31,8 @@ extern "C" void EnsureCrvExcludedRanges(LO *);
 
 extern "C" void EnsureSggAlarm__FP3SGGP5ALARM_1715F0(LO *, int);
 
-extern "C" int FIsBasicDerivedFrom(LO *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" PCMD *PcmdFindScriptLabel(SCRIPT *, int);
 
@@ -38,7 +40,7 @@ extern "C" LO *PloFindScriptObject_1715F0(GUARDSCRIPTBEH *, int);
 
 extern "C" void ResetAnimref(void *, void *);
 
-extern "C" void SetGoalTarget(void *, void *);
+extern "C" void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 
 extern "C" void TeleportGuardScript_1715F0(GUARDSCRIPTBEH *, QW, float);
 
@@ -48,14 +50,13 @@ extern "C" void func_0017CDB8(void *, int);
 
 extern "C" void func_0017D110(void *, int);
 
-extern "C" int func_001EEFC0(GUARDSCRIPTBEH *);
+extern "C" void func_001EEFC0(GOAL *goal);
 
-extern "C" int func_001EF038(GUARDSCRIPTBEH *);
+extern "C" void func_001EF038(GOAL *goal);
 
 extern "C" GOAL *func_00205438(STEPGUARD *, int);
 
 extern "C" void func_002562A8(GOALTARGET *);
-
 
 static inline void InitGoalTarget(GOALTARGET *ptarget) { func_002562A8(ptarget); }
 
@@ -218,10 +219,10 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
     self->tPause = g_2dded0.t;
 }
 
-
 extern "C" void GetScriptPose(SCRIPT *, s128, s32, s32, s32);
 
-extern "C" s128 PosLoWorld(STEPGUARD *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void func_00171AF8(GUARDSCRIPTBEH *script, s32 target, s32 position, s32 heading) {
     GetScriptPose(script->pscript, PosLoWorld((STEPGUARD *)script->pstep), target, position, heading);
@@ -265,7 +266,6 @@ extern "C" void func_00171C18(GUARDSCRIPTBEH *script, SCRIPTRESUME *pose) {
 }
 
 extern "C" {
-void Goal_Pop(GOAL **);
 
 PCMD *PcmdFindScriptLabel_171C98(SCRIPT *, s32);
 

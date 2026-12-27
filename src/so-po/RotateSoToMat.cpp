@@ -7,7 +7,6 @@
 #include "vu0inline.h"
 extern SW B_003DD490;
 extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3 *);
-extern "C" void DiscardSoXps(SO *);
 extern "C" void WakeXf(SO *, XF *);
 
 /* turns the solid object so that its angular transform has the world rotation `target` */

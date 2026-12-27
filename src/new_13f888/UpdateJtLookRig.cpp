@@ -15,14 +15,15 @@
 #include "util_splice_bif_api.h"
 
 extern "C" {
-void ScheduleJtGlance(JT *);
 void SetJtLookTarget(JT *, int, LO *);
 void GetJtFocusScore(JT *, LO *, LO **, float *, float *);
 int FCheckLm__FP2LMf(LM *, float);
-void AddLookat(void *);
-void RemoveLookat(void *);
-QW PosLoWorld(void *);
-QW ConvertAloPos(void *, JT *, QW);
+void AddLookat(struct LOOKAT *plookat);
+void RemoveLookat(struct LOOKAT *plookat);
+struct LO;
+s128 PosLoWorld(LO *plo);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
 float ClampAngleToRange(LM *, float);
 MATRIX3Q LoadRotateMatrixPanTilt(float, float);
 MATRIX3Q LoadRotateMatrixRad(QW, float);

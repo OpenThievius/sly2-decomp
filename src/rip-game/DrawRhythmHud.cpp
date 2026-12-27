@@ -24,7 +24,7 @@ struct RGBAWORD : RGBA {
 };
 
 extern "C" {
-void CTextBox_SetTextColor(CTextBox *, RGBA *);
+void CTextBox_SetTextColor(void *ptextbox, void *prgba);
 }
 
 /* the text box with its constructor (the same one is inlined in bevy_camera_cm_screen_px_ps2 and DrawMpegFrame) */
@@ -57,7 +57,7 @@ void func_001A5ED8(void);
 float MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *);
 CMOVIETEXT *InitMovieText(CMOVIETEXT *, const char *, float);
 void CMovieText_Draw(CMOVIETEXT *, CTextBox *, int);
-void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, void *);
+void EvaluateBezierPos__FfffP6VECTORN63(float dtTotal, float dtElapsed, float timeScale, QW pos0, QW velocity0, QW pos1, QW velocity1, QW *pos, QW *velocity, QW *acceleration);
 }
 
 static inline float GMax(float first, float second)

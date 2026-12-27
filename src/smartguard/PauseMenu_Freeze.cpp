@@ -1,7 +1,8 @@
 #include "pausemenu.h"
 
 extern "C" {
-void ResetPadStepRepeat(void *pjoy);
+struct JOY;
+void ResetPadStepRepeat(JOY *joy);
 void func_001D98A8(void);
 
 void PauseMenu_Freeze(PAUSEMENU *pmenu, s32 fResetNav) {

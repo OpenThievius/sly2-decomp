@@ -10,7 +10,8 @@
 
 extern "C" {
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, f32, QW, QW, int, LSG *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void UpdateSwPox(SW *, OXA *, OXA *, int);
 extern SW B_003DD490;
 #ifdef __mips__

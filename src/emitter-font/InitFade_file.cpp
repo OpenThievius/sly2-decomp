@@ -34,7 +34,8 @@ extern "C" void InitFade(FADE *pfade) {
 #ifdef __mips__
 extern "C" void UpdateLo();
 #else
-extern "C" void UpdateLo(FADE *);
+struct LO;
+extern "C" void UpdateLo(LO *plo);
 #endif
 
 extern "C" void UpdateFade(FADE *pfade) {
@@ -49,7 +50,8 @@ extern "C" void UpdateFade(FADE *pfade) {
     }
 }
 
-extern "C" void AddDmaRet__4DMAS(void *);
+struct DMAS;
+extern "C" void AddDmaRet__4DMAS(DMAS *dmas);
 
 extern "C" void BuildClearGifs__FP2QWG4RGBAi(void *, FADERGBA *, s32);
 

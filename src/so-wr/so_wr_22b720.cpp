@@ -159,7 +159,7 @@ struct WRBG {
 
 extern "C" MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 
-extern "C" void CopyAb__FPvT0Ui(void *, const void *, unsigned int);
+extern "C" void CopyAb__FPvT0Ui(void *destination, void *source, unsigned int byteCount);
 
 extern "C" QW ConvertAloPos(LO *, LO *, QW);
 

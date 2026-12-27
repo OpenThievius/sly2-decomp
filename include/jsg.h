@@ -48,4 +48,13 @@ typedef char check_JSG_fRunning[((unsigned int)&((struct JSG *)0)->fRunning == 0
 typedef char check_JSG_csignal[((unsigned int)&((struct JSG *)0)->csignal == 0x84) ? 1 : -1];
 typedef char check_JSG_asignal[((unsigned int)&((struct JSG *)0)->asignal == 0x88) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void AddJsgContext(JSG *jsg, int oidContext);
+void AddSeqRecordEndThread(JSG *jsg);
+}
+#endif
+
 #endif

@@ -6,15 +6,17 @@
 #include "carrythrow.h"
 extern "C" {
 extern JOBMGR B_002DEB30;
-void bevy_camera_follow_activity(JOBMGR *, int, void *);
-BENTLEYSLOT *PslotBentleyGadget(void *, int);
+void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+BENTLEYSLOT *PslotBentleyGadget(BENTLEY *pbentley, s32 gadget);
 void CarryThrow_SetState(void *, int);
 void *PloLeaseCloneObject(void *, int);
-int FGadgetObjKept(void *);
+int FGadgetObjKept(GADGETOBJ *pgadget);
 void func_0018D698(void *, void *, void *);
-unsigned GrfbtnJtGadget(void *, int);
-void SetBentleyState(void *, int);
-void SpendJtGadgetPower(void *, int);
+struct JT;
+unsigned GrfbtnJtGadget(JT *pjt, int gadget);
+void SetBentleyState(BENTLEY *pbentley, int state);
+struct JT;
+void SpendJtGadgetPower(JT *jt, int gadget);
 void StartAttach(void *, int, void *, int);
 void func_00141D38(void *, int);
 }

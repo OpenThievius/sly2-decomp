@@ -14,11 +14,13 @@
 struct TNFNOFFSET { u8 unknown_0x0[0x10]; /* 0x10 */ f32 g0; };
 extern SMP D_002BF348;
 extern "C" float RadYawSo(JT *);
-extern "C" int FIsBasicDerivedFrom(void *, int);
-extern "C" float SMaxCrv(CRV *);
-extern "C" float SMinCrv(CRV *);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+extern "C" f32 SMaxCrv(struct CRV *crv);
+extern "C" f32 SMinCrv(struct CRV *crv);
 extern "C" void GetPathPosFromS(CRV *, float, QW *, int);
-extern "C" QW PosLoWorld(JT *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" MATRIX3Q *PmatLoWorld(JT *);
 float GSmooth(float, float, float, SMP *, float *);
 

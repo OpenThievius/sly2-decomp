@@ -3,7 +3,7 @@
 #include "dmaenv.h"
 extern "C" {
 void memclr(void* destination, int size);
-int sceDmaPutEnv(void* environment);
+int sceDmaPutEnv(DmaEnvironment* environment);
 extern const int D_002AB380[10];
 extern volatile int* D_002C6710[]; // volatile-ok: DMA channel register blocks (0x10008000-0x1000D400)
 

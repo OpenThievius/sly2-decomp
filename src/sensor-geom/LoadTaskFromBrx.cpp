@@ -5,14 +5,15 @@ struct BufferedStream;
 #include "job.h"
 #include "tasktoggle.h"
 extern "C" {
-void LoadLoFromBrx(TASK *, BufferedStream *);
+struct LO;
+void LoadLoFromBrx(LO *plo, BufferedStream *pbis);
 void *AllocateBackMemory(ALLOCREQ *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 int ReadBufferedS32(BufferedStream *);
 int ReadBufferedU8(BufferedStream *);
-void SkipBufferedBlock(BufferedStream *);
+void SkipBufferedBlock(void *stream);
 }
 
 // Sets the request's alignment through the pointer the allocator is then given.

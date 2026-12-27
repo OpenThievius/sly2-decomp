@@ -4,7 +4,8 @@ extern "C" {
 void BuildPlainBlend(SLY *, u8 *, void **);
 struct ACTADJ *CreateXfActadj(SO *, XF *, s32);
 void EnsureAsegBlendDynamic(SLY *, s32, s32, void *, s32, s32, s32, void *);
-void InitJtLookRig(SLY *, s32);
+struct JT;
+void InitJtLookRig(JT *self, int oid);
 void PostJtLoad();
 void PostJtLoadSwing(SLY *, f32 *, ASEGBL **);
 void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(void *);
@@ -16,7 +17,9 @@ void *func_0012DC18(SLY *, XF *, s32, s32, s32, QW);
 void func_0018B348(SLY *);
 void func_001A6CA8(SLY *, s32);
 void func_001CC5E8(u8 *, SLY *, ASEGA **);
-XF *func_001F4C58(SLY *, s32, s32);
+struct XF;
+struct SO;
+XF *func_001F4C58(SO *pso, int oid, int dof);
 extern s32 D_002BF1B0;
 extern QW g_2a2dd0;
 void PostSlyLoad(SLY *psly) {

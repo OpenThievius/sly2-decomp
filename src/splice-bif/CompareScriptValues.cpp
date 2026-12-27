@@ -3,7 +3,7 @@
 #include "cref.h"
 #include "timedcall.h"
 #include "splicenodes.h"
-extern "C" void ConstructScriptValueChain(CRef *, CPair *);
+extern "C" CRef *ConstructScriptValueChain(CRef *self, CPair *pair);
 
 // Deep equality of two values, as a bool: the tags must agree, then lists and procedures compare element by element, methods by object and
 // function, and plain words by value. The special forms' tags (below TAGK_S32) and TAGK_Void hold nothing to compare. Floats, vectors and the

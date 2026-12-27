@@ -16,8 +16,10 @@
 #include "cstackframe.h"
 
 extern "C" {
-QW ConvertAloPos(void *, void *, QW);
-QW PosLoWorld(void *);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW, QW, float, QW);
 int FGadgetAcquired(int);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);
@@ -26,7 +28,7 @@ int PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, LSG *)
 int CSolveQuadratic__FfffPf(float, float, float, float *);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 void func_0021C5F8(void *, QW);
-void *__as__6VECTORG9VU_VECTOR(void *, QW);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 float atan2f(float, float);
 float RadYawSo(void *);
 float RadNormalize__Ff(float);

@@ -2,7 +2,7 @@
 #include "tn.h"
 #include "tnfn.h"
 
-extern "C" void ClearCameraZoneStep(TN *);
+extern "C" void ClearCameraZoneStep(struct TN *tn);
 extern TNFN D_002C4120; // the default step
 
 // Makes the step of a class the current one, adding it as a copy of the last step (or the default) while there is room. Once the

@@ -8,27 +8,30 @@
 #include "asega.h"
 #include "clock.h"
 extern "C" {
-void BuildJtTargetList(void *, void *, int);
-int FAsegaGone(void *);
+struct JT;
+void BuildJtTargetList(void *pv, JT *pjt, int grf);
+s32 FAsegaGone(ASEGA *asega);
 int FPoxaPairInteracts(void *, void *, void *);
-void MoveMurrayAttack(void *);
+void MoveMurrayAttack(MURRAY *pmurray);
 void RecalcSwOxfFilterForObject(void *, void *);
-void ReleaseAsegaHandle(void *);
+void ReleaseAsegaHandle(ASEGA **ppasega);
 void SetAsegaSpeed(void *, float);
 void SetRunBlendU(void *, float);
 void SetSmaMask(int, int);
-void SetStepRadTarget(void *, float);
+struct STEP;
+void SetStepRadTarget(STEP *pstep, float rad);
 void UpdateAttachMotion(void *);
 void UpdateJt();
-void UpdateMurrayActive(void *);
-void UpdateMurrayBinoc(void *);
-void UpdateMurrayStandOn(void *);
+void UpdateMurrayActive(MURRAY *pmurray);
+void UpdateMurrayBinoc(MURRAY *pmurray);
+void UpdateMurrayStandOn(MURRAY *pmurray);
 void UpdateRunBlendFootsteps(void *);
 void UpdateZapPost(void *);
 void bevy_player_p18_gadget_glide_steer(void *);
 void func_0012D108(int, QW);
-int func_001430C8(void *);
-void func_001B90B8(void *);
+struct JT;
+int func_001430C8(JT *pjt);
+void func_001B90B8(MURRAY *pmurray);
 QW func_00204E38(void *, void *, float);
 extern char B_003DD490;
 extern QW D_002C08F0;

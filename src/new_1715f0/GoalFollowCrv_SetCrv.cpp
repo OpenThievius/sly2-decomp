@@ -4,12 +4,13 @@
 #include "sly2.h"
 #include "crv.h"
 extern "C" char B_003DD020;
-extern "C" QW PosLoWorld(LO *plo);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void FindCrvClosestPointFromS(CRV *, QW, void *, int, int, int, float *, float);
 extern "C" void FindCrvClosestPointAll(CRV *, QW, void *, int, int, int, float *);
-extern "C" float SMinCrv(CRV *);
-extern "C" float SMaxCrv(CRV *);
-extern "C" void GetPathPosFromS(CRV *, void *, int, float);
+extern "C" f32 SMinCrv(struct CRV *crv);
+extern "C" f32 SMaxCrv(struct CRV *crv);
+extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *goal, CRV *crv, int reverse)
 {
     goal->reverse = reverse;

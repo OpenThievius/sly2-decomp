@@ -13,13 +13,16 @@ struct CLR {
 // steer-ok: a helper call keeps fold from re-associating scaled * (alpha * 128) into (scaled * 128) * alpha, as retail's operand order shows
 static inline int ScaleAlpha(float scale, float alpha) { return (int)(scale * alpha); }
 extern "C" {
-void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
-void AddDmaCnt__4DMAS(GIFS *);
+struct DMAS;
+void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
+struct DMAS;
+void AddDmaCnt__4DMAS(DMAS *dmas);
 void AddDmaRefs__4DMASiP2QW(GIFS *, int, int *);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 void EndGifPacket(GIFS *);
-void AddDmaEndTag(GIFS *);
+struct DMAS;
+void AddDmaEndTag(DMAS *dmas);
 void DetachPacketBuffer(GIFS *, int, int *);
 void BuildImageGifs__FiiiiiiP4GIFS(int, int, int, int, int, int, GIFS *);
 void ConvertHsv255ToRgb255(VECTOR *, VECTOR *);

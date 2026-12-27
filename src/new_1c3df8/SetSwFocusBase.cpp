@@ -7,8 +7,9 @@
 extern "C" {
 CRef func_001D8B20(const CRef &value, const char *first, ...);
 PO *PpoSwFocus(SW *);
-int FIsBasicDerivedFrom(PO *, int);
-void UpdateSwTargetList(SW *, int, int, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+void UpdateSwTargetList(SW *psw, JT *pjt, int ctgt, TGT *atgt);
 void func_001C48C0(SW *);
 extern const char RO_002A76F8[];
 }

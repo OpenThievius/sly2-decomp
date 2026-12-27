@@ -17,15 +17,17 @@ extern "C" {
 extern QW g_2a2dc0, g_2a2db0;
 extern float D_002C21CC;
 extern SMP D_002C21A0, D_002C21B0, D_002C21C0;
-QW bevy_camera_follow_track_heading_weight(void *, VEHICLE *, QW);
+struct LO;
+QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
 QW ConvertXfPos(XF *, XF *, QW);
 XP *func_001D2DD0(VEHICLE *, VEHICLEWHEEL *);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 float RadNormalize__Ff(float);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 void UpdateAloXfWorld(VEHICLE *);
-void func_001F3C70(VEHICLE *);
-void *__as__6VECTORG9VU_VECTOR(void *, QW);
+struct SO;
+void func_001F3C70(SO *pso);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 }
 
 /* the rows of right each rotated by the three rows of left */

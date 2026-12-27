@@ -5,7 +5,7 @@
 #include "crv.h"
 
 extern "C" {
-void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, void *);
+void EvaluateBezierPos__FfffP6VECTORN63(float dtTotal, float dtElapsed, float timeScale, QW pos0, QW velocity0, QW pos1, QW velocity1, QW *pos, QW *velocity, QW *acceleration);
 
 void FillCrvcCache(CRV *pcrv, int icv)
 {

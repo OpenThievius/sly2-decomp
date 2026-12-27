@@ -7,6 +7,7 @@
 #include "util_api.h"
 #include "clock.h"
 #include "lm.h"
+#include "cm.h"
 #ifndef __mips__
 #include <math.h> /* host: fabsf is a builtin of retail's compiler */
 #endif
@@ -36,7 +37,6 @@ void SetAmbPitch(AMB *, float);
 void SetAmbVolume(AMB *, float);
 void SetCmFov(CM *, float);
 void SetCmLookAt(CM *, QW, QW, float, float);
-void SetCmPosMat(CM *, MATRIX4 *);
 void SmoothMatrix(float, MATRIX3Q *, MATRIX3Q *, SMP *, MATRIX3Q *, QW *);
 void UpdateCplcy();
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);

@@ -14,7 +14,7 @@
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 
 extern "C" {
-void CFramePtr_Assign(CFrame **, CFrame *);
+void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 
 void bevy_splice_frame_set_parent(CFrame *pframe, CFrame *pparent) {
     pframe->cpframeParent = 1;
@@ -28,7 +28,7 @@ extern "C" void CFrame_AddParent(CFrame *pframe, CFrame *pparent)
 {
     int index = pframe->cpframeParent;
     pframe->cpframeParent = index + 1;
-    /* &pframe->apframeParent[index], summed index first */
+    /* &pframe->apframeParent[index] */
     CFramePtr_Assign_127B40((CFrame **)(index * sizeof(CFrame *) + (sptr)pframe + (sptr)&((CFrame *)0)->apframeParent), pparent);
 }
 
@@ -145,7 +145,7 @@ extern "C" void VarbPtr_Assign_127E90(VARB **, VARB *);
 
 extern "C" void UnlinkVarbNode_127E90(VARB *);
 
-extern "C" void CFrame_DeletingDestructor(CFrame *, int);
+extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 
 extern "C" VARBHANDLE *func_0012B0E8(VARBHANDLE *result, VARB *src, CFrame *frame, u64 arg0);
 

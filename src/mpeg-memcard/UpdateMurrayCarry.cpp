@@ -12,13 +12,14 @@
 extern "C" {
 void ClearVjoyPresses(JOY *, int);
 void DetachMurrayObject(MURRAY *);
-int FButtonPressedWithin(JOY *, int, float);
+s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 int FGadgetAcquired(int);
-int GrfbtnVjoyPressedWithin(JOY *, int, float);
+s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 void SetJmpState(void *, int, int, int);
 void SetMurrayState(MURRAY *, int);
 void SetRunBlendU(void *, float);
-void SetStepRadTarget(MURRAY *, float);
+struct STEP;
+void SetStepRadTarget(STEP *pstep, float rad);
 void StartBinoc(void *, int, int, int);
 void UpdateRunBlendFootsteps(void *);
 QW func_00204E38(MURRAY *, ASEGA *, float);

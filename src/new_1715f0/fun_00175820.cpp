@@ -7,7 +7,8 @@
 /* the filter's first argument, read only here: a local view */
 struct Arg0_175820 { u8 unknown_0x0[0x74]; int field_0x74; };
 extern "C" {
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int func_00175820(Arg0_175820 *pfilter, GEOM *pgeom) {
     if ((pgeom->grf & (1L << 48)) != 0)
         return 0;

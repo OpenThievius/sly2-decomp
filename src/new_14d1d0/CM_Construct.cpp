@@ -8,15 +8,23 @@
    function; the last member is a CPLCY that is then given the vtable D_002CD378. A host instead runs the real constructors by
    placement new. */
 extern "C" {
-CPLCY *InitCplcy(CPLCY *);
+struct CPLCY;
+struct CPLCY *InitCplcy(struct CPLCY *policy);
 CPLCYCAMOBJ *InitCplcyCamobj(CPLCYCAMOBJ *);
-CPLOOK *InitCplook(CPLOOK *);
-CPLCY *InitCpman(CPLCY *);
-CPTN *InitCptn(CPTN *);
-K30CAM *func_00150728(K30CAM *);
-CPCLOSE *func_00151208(CPCLOSE *);
-CPPOLICY *func_00151610(CPPOLICY *);
-CPLCY *func_001518C8(CPLCY *);
+struct CPLOOK;
+struct CPLOOK *InitCplook(struct CPLOOK *look);
+struct CPLCY;
+struct CPLCY *InitCpman(struct CPLCY *policy);
+struct CPTN;
+struct CPTN *InitCptn(struct CPTN *cptn);
+struct K30CAM;
+struct K30CAM *func_00150728(struct K30CAM *camera);
+struct CPLCY;
+struct CPLCY *func_00151208(struct CPLCY *policy);
+struct CPLCY;
+struct CPLCY *func_00151610(struct CPLCY *policy);
+struct CPLCY;
+struct CPLCY *func_001518C8(struct CPLCY *policy);
 }
 extern void *D_002CA4D0[];
 extern void *D_002CD378[];

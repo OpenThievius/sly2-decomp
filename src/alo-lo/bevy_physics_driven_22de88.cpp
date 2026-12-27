@@ -37,7 +37,6 @@ extern float D_002C4628;
 extern float D_002C462C;
 extern float D_002C4630;
 
-void RefreshXfActSegment(ALO *, XF *);
 int FFloatsNear__Ffff(float, float, float);
 float RadNormalize__Ff(float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
@@ -52,7 +51,7 @@ void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *, float *, QW *);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 void SolveIkLimb(ALO *, XF *);
-void UpdateXfMirror(ALO *, XFMIRROR *);
+void UpdateXfMirror(void *unused, XFMIRROR *pmirror);
 void UpdateXfSegNode(ALO *, XF *);
 }
 

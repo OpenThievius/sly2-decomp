@@ -462,7 +462,7 @@ struct GLOBPACKET {
     MATRIX4 mat;
 };
 
-extern "C" void CopyAb__FPvT0Ui(void *, const void *, unsigned);
+extern "C" void CopyAb__FPvT0Ui(void *destination, void *source, unsigned int byteCount);
 
 extern "C" float GMaxAxisScale(MATRIX4 *);
 
@@ -917,7 +917,8 @@ extern "C" int func_001BEE10(RTALO *, int);
 
 extern "C" void CopyAb__FPvT0Ui_169198(void *, const void *, unsigned);
 
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void func_00169198(GLOBSET *pglobset, RTALO *prtalo)
 {
@@ -1294,9 +1295,9 @@ struct SAVEDSUBMESH { int cvtx; int grf; u32 ast; u32 apos; u32 auvl; u32 argbaL
 
 struct SAVEDGLOB { GLOBRECBITS *pglob; int csm; SAVEDSUBMESH *asubmesh; struct SAVEDGLOB *next; };
 
-extern "C" void ReadBufferedQuadratic(void *, void *);
+extern "C" int ReadBufferedQuadratic(void *stream, void *destination);
 
-extern "C" void ReadBufferedRange(void *, void *);
+extern "C" int ReadBufferedRange(void *stream, void *destination);
 
 extern "C" void AllocateTempPacketBuffer(DMAS *, int);
 
@@ -1324,7 +1325,8 @@ extern "C" void WriteVifStrow(VIFS *, void *);
 
 extern "C" void AddVifMscal__4VIFSPv(VIFS *, void *);
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void BuildCmFgfn__FP2CMfP4FGFN(CM *, float, FGFN *);
 
@@ -2377,9 +2379,9 @@ extern "C" void LoadGlobStreamedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GL
 
 extern "C" float func_002599D8(VECTOR *);
 
-extern "C" float func_002599E0(VECTOR *);
+extern "C" f32 func_002599E0(struct VECTOR *pvector);
 
-extern "C" float func_002599E8(VECTOR *);
+extern "C" f32 func_002599E8(struct VECTOR *pvector);
 
 extern "C" void func_001699E8(void *, GLOBREC *, GLOBINFO *, SUBGLOB *, int, int, int, int, BufferedStream *);
 
@@ -3149,11 +3151,11 @@ extern "C" int B_003DA790;
 
 extern "C" SLENT B_003DA798[];
 
-extern "C" void ClearSle(void *);
+extern "C" void ClearSle(s32 *psle);
 
 extern "C" void CopyGlobDmaChain(GLOBREC *, GLOBENTRY *, int, void *, int, void *, void *);
 
-extern "C" void PrependSlEntry(void *, void *);
+extern "C" void PrependSlEntry(SL *psl, void *pv);
 
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 
@@ -3249,13 +3251,13 @@ extern "C" void CloneGlobset(GLOBSETEXT *pglobset, SO *psoNew, SO *psoBase)
     }
 }
 
-extern "C" void RemoveAloFromRenderTree(ALO *);
+extern "C" void RemoveAloFromRenderTree(SO *pso);
 
 extern "C" float func_002599D8(VECTOR *);
 
-extern "C" float func_002599E0(VECTOR *);
+extern "C" f32 func_002599E0(struct VECTOR *pvector);
 
-extern "C" float func_002599E8(VECTOR *);
+extern "C" f32 func_002599E8(struct VECTOR *pvector);
 
 extern "C" VECTOR g_2a2dd0;
 

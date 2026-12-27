@@ -8,7 +8,8 @@ extern "C" {
 void LoadDirAnimSet(void *pdiranims);
 void LoadJumpAnim(void *pjumpanim, LO *ploOwner);
 LO *PloFindSwObject_thunk(SW *, int, int, LO *);
-int CidGetBasic(LO *);
+struct BASIC;
+s32 CidGetBasic(BASIC *pbasic);
 void *PeaFindAsegLabel(LO *, int);
 void *func_0020C010(u32 cb);
 void func_0020BD78(JUMPANIM *);

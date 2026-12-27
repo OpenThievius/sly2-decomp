@@ -21,13 +21,17 @@ struct GLOWLO { char pad[0xA8]; GLOWSO *pso; };
 struct SLYGLOW { char pad[0x19B8]; GLOWLO *aplo[2]; };
 
 extern "C" {
-int FIsBasicDerivedFrom(void *, int);
-QW PosLoWorld(void *);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float RadYawSo(void *);
 float atan2f(float, float);
-void SetStepRadTarget(void *, float);
+struct STEP;
+void SetStepRadTarget(STEP *pstep, float rad);
 void SetStepRadTargetDir(void *, QW);
-void func_001F4BF8(void *);
+struct SO;
+void func_001F4BF8(SO *pso);
 void RetractAsegaHandle(void *);
 void RetractSmaRef(void *);
 void ApplyAsegToHandle(void *, void *, int, void *, float, float);

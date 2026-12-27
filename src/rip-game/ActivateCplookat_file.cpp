@@ -26,7 +26,6 @@ void UpdateCplcy(CPLOOKAT *);
 QW PosLoWorld(void *);
 ROWS3 LoadLookAtMatrix(QW);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
-void SetCmPosMat(CM *, MATRIX4 *);
 void SetCmFov(CM *, float);
 }
 

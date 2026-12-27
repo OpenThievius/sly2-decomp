@@ -12,7 +12,7 @@
 extern "C" {
 void FindClosestPointOnSegment(QW pos, QW pos0, QW pos1, QW *pposClosest, float *pu, float *pdist);
 float GSmooth__FfffP3SMPPf(float g, float gGoal, float dt, SMP *psmp, float *pgSmoothed);
-void SetPlane(PLANE *pplane, QW normal, float distance);
+void SetPlane(PLANE *plane, s128 normal, f32 distance);
 
 /* Adds a plane for each open edge of the spire's triangles that one of the points is near. */
 void func_001856C0(SPIRE *pspire, PLANELIST *plist, int cpos, QW *aposCheck, SMP *psmp, float radius)

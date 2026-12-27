@@ -3,7 +3,7 @@
 #include "ambref.h"
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
-void bevy_camera_cm_14d8d8(void *, float, float);
+void bevy_camera_cm_14d8d8(CM *pcm, float arg0, float arg1);
 void DeactivateCplcy(void *, void *, void *);
 }
 

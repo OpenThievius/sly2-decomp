@@ -3,7 +3,7 @@
 #include "vehicle.h"
 #include "vehiclegun.h"
 enum OID { OID_NONE };
-extern "C" int FButtonPressedWithin(JOY *, int, float);
+extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void SetSmaGoal(SMA *, OID);
 
 void func_001D2150(VEHICLE *vehicle)

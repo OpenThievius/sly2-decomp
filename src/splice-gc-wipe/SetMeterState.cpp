@@ -18,7 +18,8 @@ extern GADGETMENUENTRY D_002C3028[];
 extern GADGETMENUENTRY D_002C3148[];
 extern "C" {
 int FGadgetAcquired(int);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void SeekBlotLabel(float, BLOT *, int);
 void StopBlotSpriteLabel(BLOT *, int);
 void PlayBlotSpriteLabel(BLOT *, int);

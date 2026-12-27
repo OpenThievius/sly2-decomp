@@ -17,13 +17,15 @@ void LoadGlobsetFromBrx(void *, SO *, Bis *);
 void ReadMeshFromStream(Bis *, GEOMSHAPE *);
 void ReadFaceTree(Bis *, GEOMSHAPE *, void *);
 void ReadBufferedRotation3(Bis *, void *);
-void CloneGeom(GEOMSHAPE *, int, GEOMSHAPE *);
+struct MATRIX4;
+void CloneGeom(GEOMSHAPE *source, MATRIX4 *transform, GEOMSHAPE *clone);
 void AddSoGeomsToOxa(SO *);
 void AdjustSoMomint__FP2SOf(SO *, float);
-void LoadOptionsFromBrx__FPvP14BufferedStream(SO *, Bis *);
+void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
 void func_001F2500(SO *);
 void LoadSwObjectsFromBrx(SO *, Bis *, int);
-int SetLoGrfzon(SO *, int);
+struct LO;
+void SetLoGrfzon(LO *plo, int grf);
 extern char D_002C44F0[];
 }
 extern "C" void CSo_LoadFromBrx(SO *pso, Bis *pbis)

@@ -44,8 +44,8 @@ extern "C" void func_001C3A88(CRV *pcrv, QW *ppos, QW *pdir, float s)
 }
 
 extern "C" {
-f32 SMaxCrv(CRV *);
-f32 SMinCrv(CRV *);
+f32 SMaxCrv(struct CRV *crv);
+f32 SMinCrv(struct CRV *crv);
 
 /* a closed curve's range of distances along it; returns 0 for an open one */
 s32 func_001C3BB0(CRV *curve, LM *range) {

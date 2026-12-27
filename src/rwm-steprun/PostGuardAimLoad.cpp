@@ -7,9 +7,10 @@
 struct ASEG;
 extern "C" {
 void PostLoLoad(LO *);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void BindAnimref(ANIMREF *, STEPGUARD *);
-XF *func_001F4C58(STEPGUARD *, int, int);
+XF *func_001F4C58(SO *pso, int oid, int dof);
 float *PeaFindAsegLabel(void *, int);
 void PredictAsegEffect(float, void *, void *, void *, void *, float, void *, int);
 }

@@ -3,7 +3,7 @@
 #include "vu0inline.h"
 #include "xf.h"
 #include "stepguard.h"
-extern "C" void PostGuardLoad(ZONEGUARD *);
+extern "C" void PostGuardLoad(STEPGUARD *guard);
 extern "C" void SetSoProperties(ZONEGUARD *, int, const void *);
 extern "C" float *PeaFindAsegLabel(void *, int);
 extern "C" void PredictAsegEffect(float, float, void *, ZONEGUARD *, void *, XF *, QW *, int);

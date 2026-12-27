@@ -177,6 +177,11 @@ extern "C" void AddSeqRecordDestroyThread(JSG *jsg, int oidThread)
 }
 
 #include "cref.h"
+#include "button_po_api.h"
+#include "mpeg_memcard_api.h"
+#include "new_1c3df8_api.h"
+#include "new_204250_api.h"
+#include "splice_ref_crv_api.h"
 
 extern "C" CRef func_002013D8(CRef *, int, int, unsigned *, int *);
 
@@ -901,8 +906,6 @@ void Seqnode_AddRef(SEQNODE *node) {
 }
 }
 
-extern "C" void Basic_FreeSubscribers(SEQNODE *node);
-
 extern "C" void CFramePtr_Assign(void *target, s32 value);
 
 extern "C" void FreeSlotheapPv(void *slotheap, void *pointer);
@@ -1093,8 +1096,6 @@ extern "C" MAT3 LoadRotateMatrixRad(QW, float);
 
 extern "C" void SetJmpState(void *, int, int, int);
 
-extern "C" void DiscardSoXps(LO *);
-
 extern "C" void SetResetFlag__FP2CM(CM *);
 
 extern "C" void func_001E4F20(SEQNODE *, LO *);
@@ -1109,7 +1110,7 @@ extern "C" void SetJtState(LO *, int, int);
 
 extern "C" void SetJtAttach5(LO *, LO *);
 
-extern "C" void StartJtCarry(LO *, LO *, LO *);
+extern "C" void StartJtCarry(JT *jt, void *palo, void *ploFrom);
 
 extern "C" void SetJtAttach9(LO *, LO *);
 
@@ -1117,9 +1118,7 @@ extern "C" void func_001421A0(LO *, LO *);
 
 extern "C" void func_001421F8(LO *, LO *);
 
-extern "C" QW PosLoWorld(LO *);
-
-extern "C" void SetStepRadTargetDir(LO *, QW);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void func_001424E0(LO *, LO *, LO *, int);
 
@@ -1135,7 +1134,7 @@ extern "C" MEMBER *PmemberFromLo(LO *);
 
 extern "C" int FFindSurfaceAlongUp(VECTOR *, int, int, float, float);
 
-extern "C" void WarpJtToSafePoint(LO *, SAFEPT *);
+extern "C" void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint);
 
 extern "C" void func_00141968(LO *, QW, float, float);
 
@@ -1150,8 +1149,6 @@ extern "C" void JoltCm(CM *, int);
 extern "C" void StartPadRecordPattern(void *, int, float);
 
 extern "C" void func_00210538(void *, int, int, int, LO *, LO *, float);
-
-extern "C" void SetEyesClosedByOid(void *, int, int, LO *, LO *, float);
 
 extern "C" void StartSwAmbSfx(void *, int, int, int, int, float, float, float, int, LO *, LO *, void *);
 
@@ -1199,7 +1196,8 @@ extern "C" struct STREAMAMB *QueueStream(void *, int);
 
 extern "C" void DequeueStream(void *, int);
 
-extern "C" void *PsmaFindAlo(LO *, int);
+struct SMA;
+extern "C" SMA *PsmaFindAlo(void *paloRoot, int oid);
 
 extern "C" void StartMurrayMash(LO *, void *, int, int, int);
 
@@ -1208,10 +1206,6 @@ extern "C" void ShowHudLabel(void *, int, float);
 extern "C" void ClearHudLabel(void *, int);
 
 extern "C" void func_00171CF8(LO *, LO *);
-
-extern "C" void func_00171D58(LO *, LO *);
-
-extern "C" void func_001B9880(LO *);
 
 extern "C" void func_00220508(void *, LO *);
 
@@ -1997,14 +1991,14 @@ extern "C" int FSggHasAlarm(LO *, int);
 extern "C" int FStreamPlaying(void *, int);
 
 extern "C" int FVjoyButtonPressed(void *, int);
-
 extern "C" float GLimitLm__FP2LMf(QW *, float);
 
 extern "C" int GoalFollowCrv_FAtEnd(GOAL *);
 
 extern "C" int GoalGotoPos_FArrived(GOAL *);
 
-extern "C" void GoalStack_Clear(void *);
+struct GOALSTACK;
+extern "C" void GoalStack_Clear(GOALSTACK *stack);
 
 extern "C" int JT_FPosing(LO *);
 
@@ -2013,8 +2007,6 @@ extern "C" float MarkClockTickRealOnly__FP5CLOCK(void *);
 extern "C" float TStream(void *);
 
 extern "C" void bevy_player_p14_19e110(void *, QW *);
-
-extern "C" int func_001423A0(JT *);
 
 extern "C" int func_001424C0(JT *);
 
@@ -2585,19 +2577,13 @@ extern "C" float atan2f(float, float);
 
 extern "C" float RadNormalize__Ff(float);
 
-extern "C" float SMaxCrv(CRV *);
+extern "C" f32 SMaxCrv(struct CRV *crv);
 
-extern "C" float UMaxCrv(CRV *);
-
-extern "C" float func_001E6728(CRV *, float);
-
-extern "C" void GetPathPosFromS(CRV *, void *, int, float);
+extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 
 extern "C" void EvaluateCrvFromU(CRV *, void *, void *, float);
 
-extern "C" QW bevy_player_p14_1c4768(JOY *, QW);
-
-extern "C" QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
+extern "C" QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
 
 extern "C" QW g_2a2da0;
 
@@ -3011,7 +2997,7 @@ void func_001E53D8(SEQNODE *node) {
 }
 }
 
-extern "C" void UnsubscribeLoObject(LO *subscriber, SEQNODE *owner);
+extern "C" void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 
 extern "C" void ReleaseSeqnodeSma(SEQNODE *pseqnode) {
     LO *sma = pseqnode->psma;
@@ -3085,7 +3071,7 @@ struct SeqnodeScope {
 
 extern "C" int FSeqnodeStopped_1E5628(SEQNODE_1E5628 *);
 
-extern "C" void RemoveDlEntry(void *, SEQNODE_1E5628 *);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void ReleaseSeqnodeAnim_1E5628(SEQNODE_1E5628 *);
 
@@ -3143,7 +3129,7 @@ void StopSeqnode(SEQNODE_1E5628 *pseqnode)
 }
 
 extern "C" {
-s32 FFindDlEntry(DL *pdl, SEQNODE *entry);
+int FFindDlEntry(DL *pdl, void *pv);
 
 /* a node is stopped once it is off its owner's list */
 s32 FSeqnodeStopped(SEQNODE *node) {
@@ -3245,8 +3231,6 @@ extern char D_002D8C08;
 extern "C" void *PvAllocSlotheapImpl(void *);
 
 extern "C" void *PloFindSwObject_thunk_1E5AE0(void *, int, int, int);
-
-extern "C" void PrependDlEntry(void *, void *);
 
 SEQNODE_1E5AE0 *PseqnodeNew(OWNER *powner, JSGE *prec, SEQNODE_1E5AE0 *pparent)
 {

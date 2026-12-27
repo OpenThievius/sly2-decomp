@@ -28,4 +28,12 @@ SLY2_SIZE_CHECK(SOHIT, 0x1C0);
 SLY2_OFFSET_CHECK(SOHIT, fTouchQueued, 0x18C);
 SLY2_OFFSET_CHECK(SOHIT, vecKnock, 0x1A0);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void func_0017F5B0(SOHIT *pso, void *pother);
+}
+#endif
+
 #endif

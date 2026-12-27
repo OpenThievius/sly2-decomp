@@ -3,7 +3,7 @@
 #include "pzo_hide.h"
 extern "C" {
 void Chaser_SetState(CHASER *, int);
-void bevy_camera_follow_activity(void *, int, CHASER *);
+void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 int func_0017F1D0(CHASER *, int *);
 extern char B_002DEB30;
 

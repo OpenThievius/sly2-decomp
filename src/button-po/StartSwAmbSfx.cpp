@@ -18,14 +18,16 @@ static inline float GLimitLm(LM *plm, float g)
 extern "C" {
 extern CLQ D_FLT_002C3EA0;
 extern LM D_FLT_002C3EB0;
-void *PloFindSwObject_thunk(SW *, int, int, LO *);
-int FIsBasicDerivedFrom(LO *, int);
+struct LO;
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 AMB *NewEmitter(int);
 void SetEmitterUnpositioned(AMB *, LO *);
 void SetAmbRange(AMB *, float, float);
 void SetAmbVolume(AMB *, float);
 void SetAmbPitch(AMB *, float);
-void func_001FB520(AMB *, float);
+void func_001FB520(void *pamb, float g);
 void VirtualRefPtr_Assign(AMB **, AMB *);
 // Starts an ambient sound on the object; when the object is a guard, a value of its act bends the pitch.
 void StartSwAmbSfx(SW *psw, int sfxid, int oid, int sStart, int sFull, LO *plo, float gPitch, float gPan, float uVolume, LO *ploContext, int iUnused,

@@ -50,7 +50,7 @@ void InitFragile(FRAGILE *fragile) {
     fragile->length = 100.0f;
 }
 
-extern "C" void AddSoLoHierarchy(FRAGILE *);
+extern "C" void AddSoLoHierarchy(SO *pso);
 
 extern "C" void func_0021BC08(FRAGILE *);
 
@@ -88,7 +88,7 @@ extern "C" void PostSoLoad(SO *);
 
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
-extern "C" void CopyAb__FPvT0Ui(void *, const void *, unsigned int);
+extern "C" void CopyAb__FPvT0Ui(void *destination, void *source, unsigned int byteCount);
 
 /* clear memory from the world's allocator, on a quadword boundary */
 static inline void *PvAllocSwClear(int cb)
@@ -157,7 +157,8 @@ extern "C" void func_0021BD18(FRAGILE *self)
     }
 }
 
-extern "C" void UpdateLo(SO *);
+struct LO;
+extern "C" void UpdateLo(LO *plo);
 
 void func_0021C0D8(FRAGILE *pfragile)
 {
@@ -183,9 +184,10 @@ void func_0021C0D8(FRAGILE *pfragile)
 
 extern "C" CLOCK g_2dded0;
 
-extern "C" void ProjectSoTransform(FRAGILE *);
+extern "C" void ProjectSoTransform(SO *pso);
 
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void func_0021C5F8(FRAGILE *, QW);
 

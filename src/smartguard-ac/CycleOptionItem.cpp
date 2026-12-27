@@ -2,7 +2,6 @@
 #include "pausemenu.h"
 
 extern PAUSEMENU B_003D9ED0;
-extern "C" void PauseMenu_ApplyOption(PAUSEMENU *, PAUSEITEM *);
 
 /* For an item that cycles through a list of kinds (kept in aitemSub, citemSub long): takes the kind after its own, then applies it. */
 extern "C" void CycleOptionItem(PAUSEITEM *pitem)

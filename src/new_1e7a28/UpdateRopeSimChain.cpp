@@ -8,10 +8,10 @@
 #include "vu0inline.h"
 
 extern "C" {
-QW VelocityXfAtPos(XF *, int, QW);
+QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
 void SetRopeSimLength(ROPESIM *, float);
 MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
-void InvalidateCrvCache(CRV *);
+void InvalidateCrvCache(struct CRV *crv);
 extern QW g_2a2da0;
 }
 

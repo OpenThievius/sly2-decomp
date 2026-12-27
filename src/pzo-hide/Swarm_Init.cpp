@@ -2,7 +2,8 @@
 #include "pzo_hide.h"
 #include "swheaps.h"
 
-extern "C" void func_0017F090(SWARM *);
+struct SOHIT;
+extern "C" void func_0017F090(SOHIT *pso);
 extern "C" void InitDl__FP2DLi(DL *, int);
 
 extern "C" void Swarm_Init(SWARM *swarm)

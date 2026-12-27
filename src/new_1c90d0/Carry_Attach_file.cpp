@@ -15,7 +15,8 @@ extern "C" void func_0012E460(void *);
 
 extern "C" SO *func_001CCA40(JT *, SO *);
 
-extern "C" MATRIX4 ConvertAloMat(SO *, SO *, MATRIX4 *);
+struct LO;
+extern "C" MATRIX4 ConvertAloMat(LO *paloFrom, LO *paloTo, MATRIX4 *pmat);
 
 extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 
@@ -81,9 +82,10 @@ extern "C" void Carry_SetState(CARRYPART *, int);
 
 extern "C" void func_001A58D0(LO *, LO *, int);
 
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" QW ConvertXfPos(int, XF *, QW);
+extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 
 extern "C" void *func_0012DE58(float, SO *, XF *, int, QW, QW);
 

@@ -5,8 +5,8 @@ extern "C" {
 extern SW B_003DD490;
 int CploFindSwObjectsByClass(SW *, int, int, int, int, JOB **);
 int FTaskComplete(TASK *);
-void StopJobIfCurrent(JOB *);
-void SetCurrentJob(JOB *);
+void StopJobIfCurrent(struct JOB *pjob);
+void SetCurrentJob(struct JOB *pjob);
 #define JOB_SEARCH_MAX 256
 // The current job is the last one found whose start task is complete and whose end task is not.
 void UpdateCurrentJob()

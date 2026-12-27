@@ -7,18 +7,22 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 extern "C" {
-void func_00174950(GOAL *pgoal);
+void func_00174950(GOALANIM *goal);
 MATRIX3 *PmatLoWorld(void *plo);
-QW PosLoWorld(void *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
-void func_00209818(void *, float);
+struct GUARDHEADING;
+void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
 float RadNormalize__Ff(float);
 QW ComputePolarOffset(float, float, float);
 void SetJumperTarget(void *ptarget, QW position);
-void func_0020AB68(STEPGUARD *pguard, void *panim, int mode, QW vec);
+struct AIMSTATE;
+void func_0020AB68(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook);
 void func_001EEFC0(GOAL *pgoal);
 void ReplaceSwHitFx(SW *pworld, int, QW, STEPGUARD *pguard, void *pfx);
-void *PpoSwFocusBase(SW *pworld);
+struct PO;
+PO *PpoSwFocusBase(SW *psw);
 int func_001A6AF8(void *, void *);
 void StartPadRecordPattern(void *pjoy, int, float);
 extern SW B_003DD490;

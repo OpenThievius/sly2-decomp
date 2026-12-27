@@ -15,7 +15,8 @@ struct FX {
     VECTORMEM dw;
 };
 
-extern "C" QW PosLoWorld(LO *plo);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" MATRIX3Q *PmatLoWorld(LO *plo);
 extern "C" QW VelocityXfAtPos(void *pxf, int, QW pos);
 extern "C" float SplitVectorAlongAxis(QW vec, QW dir, VECTORMEM *pvecAlong, VECTORMEM *pvecPerp);

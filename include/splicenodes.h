@@ -77,4 +77,12 @@ typedef char check_CPair_size[(sizeof(struct CPair) == 0x14) ? 1 : -1];
 typedef char check_VARB_size[(sizeof(struct VARB) == 0x18) ? 1 : -1];
 typedef char check_SIDEBAG_size[(sizeof(struct SIDEBAG) == 0xC) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void bevy_splice_frame_set_parent(CFrame *pframe, CFrame *pparent);
+}
+#endif
+
 #endif

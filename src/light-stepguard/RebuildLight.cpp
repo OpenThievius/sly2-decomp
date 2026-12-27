@@ -6,9 +6,10 @@ extern "C" {
 void ConvertAngleStrength__FffffPfT4(float, float, float, float, float *, float *);
 void ConvertHsv255ToRgb255(VECTOR *, VECTOR *);
 void GreyColor_1ed2d8(VECTOR *);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void FitLinearFunction__FffffPfT4(float, float, float, float, float *, float *);
-void func_001A3B38(void *);
+void func_001A3B38(LIGHT *plight);
 
 void RebuildLight(LIGHT *light)
 {

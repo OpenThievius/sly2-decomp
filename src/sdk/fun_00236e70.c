@@ -34,9 +34,7 @@ void func_00236E70(Request *request, int arg1)
     } else {
         packet = func_00236CF0(arg1);
     }
-    /* Choice: both request fields are read into locals before the first store to packet. Retail loads field14 and field1C ahead of every store
-       (gcc keeps a load below an earlier store that may alias it, so the source has to read first). The locals hold real values the code reads and
-       then stores, the "bind it to a local first" form; they are not a variable that only moves a register (docs/contributing/exceptions.md). */
+    /* both request fields are read before the first store to packet */
     field14 = request->field14;
     field1C = request->field1C;
     packet->field14 = field14;

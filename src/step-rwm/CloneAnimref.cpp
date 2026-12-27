@@ -1,8 +1,8 @@
 #include "sly2.h"
 #include "guard.h"
 #include "diranim.h"
-extern "C" void *func_0020C010(int);
-extern "C" void *func_0020CA00(int);
+extern "C" void *func_0020C010(u32 cb);
+extern "C" void *func_0020CA00(u32 cb);
 void CopyAb(void *, void *, unsigned int);
 
 void CloneAnimref(ANIMREF *ref)

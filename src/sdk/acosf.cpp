@@ -1,9 +1,9 @@
 #include "mathexception.h"
 extern "C" {
 float __ieee754_acosf(float);
-float func_00244EF8(float); // fabsf, called out of line (the compiler inlines the fabsf name)
+float func_00244EF8(float); // fabsf, called out of line
 int func_0024A0C0(float);
-int matherr(struct MATHEXCEPTION *);
+int matherr(MATHEXCEPTION *error);
 int *func_002401C8(void);
 extern int RO_002AC138;
 float acosf(float x) {

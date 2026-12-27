@@ -3,8 +3,8 @@
 extern "C" {
 extern QW g_2a2dd0;
 void ActivateCplcy(void *, int, int);
-void SetCmNearClip(void *, float);
-void SetCmFov(void *, float);
+void SetCmNearClip(CM *pcm, f32 sNearClip);
+void SetCmFov(CM *pcm, f32 radFov);
 int func_0012DC18(int, int, int, int, int, QW);
 }
 extern "C" void bevy_camera_looks_activate(CPCLOSE *pcpclose, int focusObj, int xf)

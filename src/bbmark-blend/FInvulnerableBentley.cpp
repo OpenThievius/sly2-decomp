@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "bentley.h"
 extern "C" int func_00194640(void *, int);
-extern "C" int FInvulnerableJt(void *, int);
+struct JT;
+extern "C" int FInvulnerableJt(JT *pjt, int grf);
 extern "C" int FInvulnerableBentley(BENTLEY *pbentley, int grfjt)
 {
     if (pbentley->state != 3) {

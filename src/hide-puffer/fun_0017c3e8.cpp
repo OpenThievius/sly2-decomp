@@ -8,11 +8,12 @@
 #include "link.h"
 #include "goals.h"
 #include "guard.h"
+#include "util_splice_bif_api.h"
 extern "C" void func_001EEF98(GOALB3 *);
 extern "C" QW PosLoWorld(void *);
-extern "C" void ConvertOffsetToCylindrical(QW, float *, float *, float *);
 extern "C" float RadNormalize__Ff(float);
-extern "C" int FCheckLm__FP2LMf(void *, float);
+struct LM;
+extern "C" s32 FCheckLm__FP2LMf(LM *range, f32 value);
 extern "C" QW func_0017BFF8(GOALB3 *, void *, QW, float);
 extern "C" int FFindPathzoneCrv(void *, QW, QW, CRV *);
 extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);

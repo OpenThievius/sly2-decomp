@@ -3,7 +3,8 @@
 #include "so.h"
 #include "sly2.h"
 extern "C" void AddSoGeomsToOxa(SO *);
-extern "C" void func_001A5B80(SO *, SO *, SO *);
+struct LO;
+extern "C" void func_001A5B80(LO *plo, LO *ploChanged, SO *psoOldParent);
 #define FLAG (0x8000UL << 41)
 void UpdateSoRoot(SO *pso, SO *psoStop, SO *psoOther)
 {

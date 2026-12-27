@@ -1,5 +1,6 @@
+#include "new_161458_api.h"
+
 extern "C" {
-int GrfOfState(int);
 
 int GrfOfStates(int count, int *states) {
     int flags = 0;

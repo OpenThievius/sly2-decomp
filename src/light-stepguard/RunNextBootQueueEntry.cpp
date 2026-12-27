@@ -11,9 +11,9 @@ extern char B_002DEB30;
 extern MEMCARDMENU B_002E6550;
 extern char D_002BFCA0;
 extern "C" {
-int FBootQueueHasEntries(BOOTQ *);
-void QueueMovie(CMpeg *, MOVIE *);
-void RequestTransition(SW *, void *, int, int, int, int);
+s32 FBootQueueHasEntries(struct BOOTQ *pbootq);
+void QueueMovie(CMpeg *mpeg, const MOVIE *movie);
+void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
 void RestartAtTaskOid(void *, int, int);
 void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
 }

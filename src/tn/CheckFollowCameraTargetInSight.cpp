@@ -19,7 +19,8 @@
 struct CSTACKFRAME { int unknown_0x0; };
 
 extern "C" {
-QW PosLoWorld(SO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void *CStackFrame_Construct(CSTACKFRAME *);
 void CStackFrame_Destructor(CSTACKFRAME *, int);
 void bevy_camera_follow_push_out(SW *, QW, QW, void *, void *, int *, SO ***);

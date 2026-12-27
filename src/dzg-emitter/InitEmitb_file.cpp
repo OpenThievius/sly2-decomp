@@ -149,8 +149,10 @@ extern "C" void InitSpawnRecord(EMITB *record)
     record->emitv = *(EMITV *)&B_002DE5F0;
 }
 
-extern "C" void InitXfm(EMITTER *);
-extern "C" void InitDl__FP2DLi(void *, int);
+struct XFM;
+extern "C" void InitXfm(XFM *pxfm);
+struct DL;
+extern "C" void InitDl__FP2DLi(DL *pdl, s32 ibDle);
 extern "C" void func_001A6CA8(EMITTER *, int);
 
 void InitEmitter(EMITTER *emitter)
@@ -257,7 +259,8 @@ extern "C" EMITTER *PloNew(int, void *, int, int);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void func_001A6CA8_159500(EMITTER *, int);
 extern "C" MATRIX3Q *PmatLoWorld(LO *);
-extern "C" void AppendDlEntry(void *, EMITTER *);
+struct DL;
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 /* Once the level is loaded: finds what the record names, chooses when to emit if the level did not say, starts the rate or the first pause, and
    scales the rate by the size of the box. An emitter with a target feeds that emitter, which is made as a copy of this one when it does not
@@ -363,7 +366,7 @@ extern "C" void StartEffectSpawner(EMITTER *emitter)
 }
 
 extern "C" {
-void func_001A58D0(EMITTER *, LO *, s32);
+void func_001A58D0(LO *plo, LO *ploParent, int grf);
 
 LO *func_001A5BF0(LO *);
 
@@ -423,7 +426,7 @@ extern "C" void WrapSpawnerParticlesIntoBox(EMITTER *emitter)
             *(QW *)&boxMax = *(QW *)&size;
         }
         VECTOR shift;
-        VECTOR vecUnused;  // never read or written: it holds a 16-byte slot of the frame
+        VECTOR vecUnused;  // never read or written
         f32 side = 2.0f * emitter->sRadius;
         size.z = side;
         size.y = side;
@@ -459,11 +462,12 @@ void PauseEmitterIndefinite__FP7EMITTER(EMITTER *);
 void HoldEffectSpawnerFor_159C80(EMITTER *, float);
 int IsEffectSpawnerHeld_159C80(EMITTER *);
 void WrapSpawnerParticlesIntoBox_159C80(EMITTER *);
-void UpdateLo(void *);
+void UpdateLo(LO *plo);
 QW PosLoWorld(void *);
-int FIsLoInWorld(void *);
+s32 FIsLoInWorld(LO *lo);
 int FIsDlEmpty__FP2DL_159C80(void *);
-int CPvDl__FP2DL(void *);
+struct DL;
+int CPvDl__FP2DL(DL *pdl);
 float GRandInRange(float, float);
 extern CM B_002DDF40;
 }
@@ -571,7 +575,7 @@ active:
     }
     }
     if (count) {
-        VECTOR posEmit;  // never read or written: it holds a 16-byte slot of the frame
+        VECTOR posEmit;  // never read or written
         EMITG groups;
         memset(&groups, 0, sizeof(groups));
         groups.plo = emitter;
@@ -629,7 +633,7 @@ f32 GRandInRange_15A1C0(f32, f32);
 
 void ApplySpawnRecordLook(BLIPG *, EMITB *);
 
-void CopyEffectOwnerMargin(RIPG *, EMITB *);
+void CopyEffectOwnerMargin(struct RIPG *owner, struct EMITB *record);
 
 /* Hands a changed record to the groups the emitter feeds, and draws a new rate. */
 void OnEmitterValuesChanged__FP7EMITTER(EMITTER *emitter) {
@@ -794,7 +798,7 @@ struct EMITSTART {
 };
 
 extern "C" QW g_2a2da0;
-extern "C" void GetPathPosFromS(CRV *, QW *, QW *, float);
+extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 
 /* *result = the unit vector of `vector`, or the fallback when it is shorter than 0.0001 */
 static inline void NormalizeOrFallback(QW *result, QW vector, QW fallback)
@@ -941,9 +945,9 @@ struct EMITO { u8 unknown_0x0[8]; LO **reference; u8 unknown_0xC[4]; STARTKINDS 
 
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 
-extern "C" QW ConvertMatPos(MATRIX4 *, void *, QW);
+extern "C" QW ConvertMatPos(MATRIX4 *from, MATRIX4 *to, QW position);
 extern "C" QW ConvertAloVec(MATRIX4 *, void *, QW);
-extern "C" QW VelocityXfAtPos(XF *, void *, QW);
+extern "C" QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
 
 /* Carries a place and a velocity from the space of the object the record follows into the world, and adds the object's own velocity: at its
    centre, or at the place itself. */
@@ -1066,8 +1070,8 @@ extern SW B_003DD490_15B1B0;
 
 extern "C" RIPG *PripgNew(SW *, int);
 extern "C" RIP *CreateEffect(SW *, int, RIPG *);
-extern "C" void CopyEffectOwnerMargin(RIPG *, EMITB *);
-extern "C" void SubscribeLoObject(RIPG *, LO *);
+extern "C" void CopyEffectOwnerMargin(struct RIPG *owner, struct EMITB *record);
+extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" MATRIX3Q *PmatLoWorld_15B1B0(LO *);
 extern "C" int FIsDlEmpty__FP2DL(DL *);
 
@@ -1432,9 +1436,11 @@ struct EXPLG : EXPL {
     /* 0xE4 */ LO **apexpl; /* LoadGroupMembers, CopyGroupMembers: the objects themselves (EXPLs, cloned with the group) */
 };
 
-extern "C" void LoadXfmFromBrx(EXPLG *, void *);
+struct XFM;
+extern "C" void LoadXfmFromBrx(XFM *pxfm, void *pbis);
 extern "C" PLOARRAY *InitPloarray(PLOARRAY *);
-extern "C" void LoadPloarrayFromBrx(EXPLG *, void *, PLOARRAY *);
+struct XFM;
+extern "C" void LoadPloarrayFromBrx(XFM *pxfm, void *pbis, PLOARRAY *pploarray);
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" int FIsBasicDerivedFrom(LO *, int);
 
@@ -1475,7 +1481,8 @@ s32 func_0015C310(EMITTER *emitter, EMITB **out) {
 }
 }
 
-extern "C" void CloneXfm(EXPLG *, EXPLG *);
+struct XFM;
+extern "C" void CloneXfm(XFM *pxfmNew, XFM *pxfmSrc);
 extern "C" void *PvAllocSwCopyImpl__FiPv_15C320(ALLOCREQ *, void *);
 extern "C" LO *PloCloneLo(LO *, void *);
 
@@ -1577,7 +1584,7 @@ float GLimitLm(LM_15C690 *range, float value);
 
 extern "C" float GRandInRange(float gLow, float gHigh);
 extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *pvector, VU_VECTOR vuv);
-extern "C" QW ConvertAloPos(void *paloFrom, void *paloTo, QW pos);
+extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 
 struct AMB;
 

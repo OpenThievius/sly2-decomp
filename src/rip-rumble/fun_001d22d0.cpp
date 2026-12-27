@@ -11,7 +11,8 @@ extern SW B_003DD490;
 extern "C" {
 extern const float RO_FLT_002A7810;
 extern CLQ g_2c20c0;
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 /* the ammunition pickup it goes for: the best by distance plus its slot's bias, the current one's distance passed through g_2c20c0 */
 LO *func_001D22D0(VEHICLE *vehicle)
 {

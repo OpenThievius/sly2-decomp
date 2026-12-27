@@ -1,6 +1,6 @@
 #include "vifs.h"
 extern "C" {
-void EnsureVu1Code__FP4VIFSPvT1(void *, void *, void *);
+void EnsureVu1Code__FP4VIFSPvT1(void *vifs, char *start, char *end);
 void AddDmaCnt__4DMAS(void *);
 void WriteVifFlush(void *);
 void AddDmaCallTag(void *, void *);

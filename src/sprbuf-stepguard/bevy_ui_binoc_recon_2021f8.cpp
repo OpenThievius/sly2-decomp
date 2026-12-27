@@ -1,8 +1,8 @@
 #include "sly2.h"
 #include "recon.h"
+#include "blot.h"
 extern int D_002C3588[];
 extern "C" int FReconTargetDone(RECON *);
-extern "C" void PlayBlotSpriteLabelAtDepth(BLOT *, int, int);
 extern "C" void bevy_ui_binoc_recon_2021f8(BINOCRECON *pbinocrecon)
 {
     for (int ilist = 0; ilist < pbinocrecon->clist; ++ilist) {

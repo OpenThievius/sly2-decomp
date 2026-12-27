@@ -199,7 +199,8 @@ extern "C" QW ConvertAloPos(LO *ploFrom, LO *plo, QW pos);
 
 extern "C" int PcgtPointInCbspQuick__FP4CBSPP6VECTOR(void *pcbsp, int pcbspMax, QW pos);
 
-extern "C" QW PosLoWorld(LO *plo);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void QueueMovie(u8 *pmovieq, int idMovie);
 
@@ -333,7 +334,8 @@ void func_002289D0(BRK *pbrk)
     AddBrkTouchClass(pbrk, 0x18A);
 }
 
-extern "C" int CreateSlotheapSwAlign(SLOTHEAP *pslotheap, int cbSlot, int cslotMax, int cbAlign);
+struct SLOTHEAP;
+extern "C" SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern "C" s32 B_002DD2E0;
 

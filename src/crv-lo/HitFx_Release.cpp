@@ -4,7 +4,8 @@
 extern SW B_003DD490;
 extern "C" {
 void Basic_FreeSubscribers(BASIC *);
-void CFramePtr_Assign(void *, int);
+struct CFrame;
+void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 void SidebagPtr_Assign(CSidebag **, int);
 

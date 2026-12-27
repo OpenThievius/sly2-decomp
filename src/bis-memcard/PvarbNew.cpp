@@ -8,7 +8,7 @@ extern SW B_003DD490;
 static const unsigned CCHUNK_BEFORE_COLLECT = 4;
 
 extern "C" {
-void *PvAllocSlotheapImpl(SLOTHEAP *);
+char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 void CGc_Collect(void *);
 void *InitVarbNode(void *);

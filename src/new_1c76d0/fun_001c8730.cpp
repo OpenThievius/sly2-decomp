@@ -12,7 +12,7 @@ void IncrementSwBinocCount(void *);
 void DecrementSwBinocCount(void *);
 void IncrementSwShowCount(void *);
 void DecrementSwShowCount(void *);
-void func_001C8918(void *, int);
+void func_001C8918(KEYPAD *pkeypad, int state);
 extern char B_003DD040;
 extern char B_003DD490;
 }

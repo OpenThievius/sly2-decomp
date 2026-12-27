@@ -6,7 +6,9 @@
 #define SHUFFLE_CAPACITY 0x80
 extern "C" {
 CPair *PpairNew(void);
-void ConstructScriptValueChain(CRef *, CPair *);
+struct CRef;
+struct CPair;
+CRef *ConstructScriptValueChain(CRef *self, CPair *pair);
 }
 // Script built-in: takes a list used like a deck, its first element the current one, to its next state, as a new list. An empty list among the
 // elements marks where the used ones start. While others are left before the marker, the current element moves behind it; otherwise (no marker, or

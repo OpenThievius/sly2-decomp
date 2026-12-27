@@ -10,7 +10,7 @@ extern SW B_003DD490;
 extern char B_002DE578[];
 extern int B_FLT_002E0C20;
 CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
-unsigned IEpisodeCurrent(void);
+s32 IEpisodeCurrent(void);
 void AddSuck(void *, float);
 }
 /* Adds the frame's time to a play time kept in the save data (a CRef float at path) */

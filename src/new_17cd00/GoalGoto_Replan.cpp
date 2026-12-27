@@ -11,11 +11,12 @@
 #include "vu0inline.h"
 extern "C" {
 extern SW B_003DD490;
-int func_001EF0A8(GOALGOTO *);
+s32 func_001EF0A8(GOAL *goal);
 void GoalGoto_SetState(GOALGOTO *, int);
 void func_0017D8A8(GOALGOTO *);
 void func_002562A8(GOALTARGET *);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW func_001C1EC0(void *, QW);
 void FindClosestPointOnSegment(QW, QW, QW, VECTOR *, float *, float *);
 int FFindPathzoneCrv(PATHZONE *, QW, QW, CRV *);

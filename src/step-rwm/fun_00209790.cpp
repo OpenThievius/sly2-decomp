@@ -2,7 +2,8 @@
 #include "guard.h"
 #include "step.h"
 
-extern "C" void func_001F5078(STEP *);
+struct SO;
+extern "C" void func_001F5078(SO *pso);
 void func_00209790(GUARDHEADING *pheading, struct GOALANIM *pgoal)
 {
     pheading->field_0x0 = 0;

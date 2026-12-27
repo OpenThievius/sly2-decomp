@@ -19,10 +19,12 @@
 #include "amb.h"
 #include "matrix3q.h"
 #include "slypart.h"
+#include "new_204250_api.h"
 
 extern "C" {
 int FIsBasicDerivedFrom(BASIC *plo, int cid);
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void FindCrvClosestPointAll(CRV *pcrv, QW pos, void *pfn, QW *pposClosest, QW *pnormal, float *pu, float *ps);
 void SetHbskHbsks(HBSK *phbsk, int hbsks);
 void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
@@ -35,14 +37,12 @@ void SetEmitterUnpositioned(AMB *pamb, LO *plo);
 void VirtualRefPtr_Assign(void **ppv, void *pv);
 void func_002046F0(void *pstep, void *plo);
 void FixStepAngularVelocity__FP4STEP(STEP *pstep);
-void SetStepRadTargetDir(void *pstep, QW delta);
 void SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv(CM *pcm, int cpp, void *pcplcy, SO *pso, void *pv);
 void RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv(CM *pcm, int grf, int cpp, void *pcplcy, SO *pso, void *pv);
 void Carry_SetState(void *pcarry, int state);
 void Carry_Detach(void *pcarry);
 void StopAmb(AMB *pamb, float dt);
 void func_00140C88(JT *pjt, TN *ptn);
-void ResetJtDynamicTunnel__FP2JT(ATTACH *pattach);
 QW ConvertAloPos(LO *ploFrom, LO *ploTo, QW pos);
 void ResetRunBlendFootsteps(void *prunblend);
 void RetractAsegaHandle(void *ppasega);

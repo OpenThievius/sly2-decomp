@@ -40,4 +40,13 @@ void func_0022FA20(ALO *palo);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct XF;
+
+extern "C" {
+void RefreshXfActSegment(ALO *palo, XF *pxf);
+}
+#endif
+
 #endif

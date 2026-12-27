@@ -1,5 +1,6 @@
 #include "bentley.h"
-extern "C" int func_00143C78(void *);
+struct JT;
+extern "C" s32 func_00143C78(JT *self);
 extern "C" int NBentleyActionCategory(BENTLEY *pbentley)
 {
     if (pbentley->field_0x204 != 0)

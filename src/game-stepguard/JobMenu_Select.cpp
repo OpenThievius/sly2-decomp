@@ -1,5 +1,6 @@
 #include "jobmenu.h"
-extern "C" void Menu_ClearDialog(JOBMENU *);
+struct MENU;
+extern "C" void Menu_ClearDialog(MENU *menu);
 extern "C" void JobMenu_Select(JOBMENU *menu, int index)
 {
     if (menu->cent == 0)

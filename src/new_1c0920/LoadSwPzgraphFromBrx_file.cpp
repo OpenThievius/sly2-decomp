@@ -129,7 +129,8 @@ extern "C" void LoadPzgraphFromBrx(PZGRAPH *pzg, int cent, CBIS *pcbis)
         pzg->aoidPathzone[ipathzone] = ReadBufferedS32_1C0F30(pcbis);
 }
 
-extern "C" LO *PloNew(int, int, int, int);
+struct SO;
+extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 
 extern "C" void SetupDefaultPathzone(LO *);
 
@@ -150,9 +151,9 @@ extern "C" void func_001C10C8(SW *self)
     HookupPzgraph_1C10C8(self->ppzgraph);
 }
 
-extern "C" LO *PloFindSwObject_thunk(void *, int, int, LO *);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
-extern "C" int CploFindSwObjectsByClass(void *, int, int, LO *, int, LO **);
+extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 
 extern "C" void *PvAllocSwCopyImpl__FiPv_1C1138(ALLOCREQ *, void *);
 
@@ -604,7 +605,7 @@ void func_001C2148(PZLINK *plink, QW value) {
     }
 }
 
-extern "C" void PostLoLoad(PZLINK *);
+extern "C" void PostLoLoad(LO *plo);
 extern "C" PATHZONE *PpathzoneFindPos(QW, int);
 extern "C" QW func_001C1F28_1C2170(TARGETSLOT *);
 
@@ -843,7 +844,7 @@ int FPzlinkUsable(PZGRAPH *pgraph, PZLINK *plink, STEPGUARD *pstepguard)
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

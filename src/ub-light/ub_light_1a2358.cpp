@@ -21,6 +21,7 @@
 #include "stackframe.h"
 #include "water.h"
 #include "vectorquad.h"
+#include "break_mat_api.h"
 
 struct Obj {
     u8 unknown_0x0[0xC];
@@ -119,7 +120,7 @@ int func_001A2358(Obj **holder, int passthrough)
 
 extern "C" void SetAloEyesClosed(float);
 
-extern "C" void func_00140EB0(JT *);
+extern "C" void func_00140EB0(void *pvArgument);
 
 void JT_Die(JT *self)
 {
@@ -151,9 +152,8 @@ extern "C" void *bevy_player_p7_damage_1a23f8(JTZAP *pzap, int *out)
     return paseg;
 }
 
-extern "C" QW PosLoWorld(LO *);
-
-extern "C" void *PaloAbsorbWkr(WKR *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" int FFindWaterSurface_1A2460(JT *, WATER *, QW *);
 
@@ -343,7 +343,7 @@ extern "C" void func_001A28B0(JT *self, void *pwater)
 struct SLOTHEAP;
 
 extern "C" {
-s32 CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;

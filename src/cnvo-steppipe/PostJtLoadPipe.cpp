@@ -5,7 +5,8 @@
 struct JTPIPEBLEND : JTPIPE {};
 
 extern "C" {
-ASEGCHN *PchnFindAseg(ASEG *, void *, int, int);
+struct SO;
+ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 void EnsureAsegBlendDynamic(void *, int, int, void *, int, void *, void *, void *);
 }
 void PostJtLoadPipe(JTPIPEBLEND *ppipe)

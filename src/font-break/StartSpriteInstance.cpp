@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "fbsprite.h"
+#include "font_break_api.h"
 struct STARTARGS { AFFINE2D composed; QW add; QW mul; };
-extern "C" void AdvanceSpriteInstance(float dt, SPRITELABEL *plabel, int iinst, AFFINE2D *pxf, RGBA *padd, RGBA *pmul);
 void StartSpriteInstance(float t, SPRITE *psprite, int ilabel, int iinst, AFFINE2D *pxf, RGBA *padd, RGBA *pmul)
 {
     SPRITEINST *pinst = psprite->insts + iinst;

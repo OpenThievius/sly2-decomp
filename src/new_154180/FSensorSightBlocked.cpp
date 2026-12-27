@@ -14,11 +14,13 @@ extern "C" {
 extern char B_003DD490;
 extern QW D_002BDBF0[1];
 void *AllocateBackMemory(ALLOCREQ *);
-QW ConvertAloPos(void *, void *, QW);
-int FFilterSensorSight(void *, void *);
-int FFilterSensorBasic(void *, void *);
+QW ConvertAloPos(LO *from, LO *to, QW position);
+struct GEOM;
+int FFilterSensorSight(SENSOR *psensor, GEOM *pgeom);
+struct GEOM;
+int FFilterSensorBasic(SENSOR* psensor, GEOM* pgeom);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, SO ***);
-void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, SO **, LSG *);
+SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int grf, QW start, QW end, int cpso, SO **apso, LSG *plsg);
 }
 
 // Whether something stands between the sensor and every probe point of the object.

@@ -5,7 +5,7 @@
    vnop, the results as outputs). A function body names no register and holds no asm. Only vcallms entry points belong here.
    Each group's comment lists every register the microprogram overwrites, read from its microcode in the executable. The vcallms does not tell the
    compiler about them: a value GCC keeps in one of those registers between the start and the wait would be lost, so a new caller has to be
-   checked for it (a match is, by its bytes). C++ only, PS2 only: no host forms yet. */
+   checked for it. C++ only, PS2 only: no host forms yet. */
 #ifndef SLY2_MICROPROGRAMS_H
 #define SLY2_MICROPROGRAMS_H
 #ifndef __cplusplus

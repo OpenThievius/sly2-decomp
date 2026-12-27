@@ -10,7 +10,7 @@ extern "C" const char RO_002A79D8[];
 extern "C" const char RO_002A7A30[];
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strcpy(char *, const char *);
-extern "C" CRef func_001D8A38(const char *, const char *, const char *, int);
+extern "C" CRef func_001D8A38(const char *first, ...);
 const char *PchzStringFromId(void *, int);
 
 void GetLootRowName(char *pchz, int irow)

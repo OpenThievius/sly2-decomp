@@ -1,7 +1,8 @@
 #include "types.h"
 #include "grfentry.h"
 #include "laser.h"
-extern "C" void func_001DE2A0(LASER *);
+struct SO;
+extern "C" void func_001DE2A0(SO *so);
 extern "C" void InitLaser(LASER *self) {
     func_001DE2A0(self);
     int grfSw = self->grfSw;

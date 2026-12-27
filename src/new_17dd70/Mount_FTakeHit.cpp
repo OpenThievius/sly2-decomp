@@ -4,8 +4,9 @@
 extern "C" int FSwHandsOff(void *);
 extern "C" void Mount_SetState(MOUNT *, int);
 extern "C" void Mount_UpdateHealthBlot(MOUNT *);
-extern "C" void bevy_camera_follow_activity(void *, int, struct SO *);
-extern "C" int func_0017F1D0(MOUNT *, WKR *);
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+struct SOHIT;
+extern "C" int func_0017F1D0(SOHIT *psohit, WKR *pwkr);
 extern "C" char B_002DEB30, B_003DD490;
 extern "C" int g_2e1e00;
 extern "C" int Mount_FTakeHit(MOUNT *pmount, WKR *pwkr)

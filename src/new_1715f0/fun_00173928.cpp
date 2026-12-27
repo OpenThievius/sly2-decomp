@@ -3,7 +3,7 @@
 #include "clock.h"
 #include "stepguard.h"
 #include "guardspawner.h"
-extern "C" QW PosSpawnerFocus(void *);
+extern "C" s128 PosSpawnerFocus(struct GUARDSPAWNER *pspawner);
 extern "C" void func_00173928(GUARDSPAWNER *pspawner, GUARDSPAWNSLOT *pslot, int kind, unsigned fKeepPoint)
 {
     pslot->kind = kind;

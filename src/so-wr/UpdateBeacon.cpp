@@ -13,10 +13,13 @@
 extern SW B_003DD490;
 
 extern "C" {
-void UpdateSo(void *);
+struct SO;
+void UpdateSo(SO *pso);
 PO *PpoSwFocusBase(SW *);
-int FIsBasicDerivedFrom(void *, int);
-QW PosLoWorld(void *);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct LO;
+s128 PosLoWorld(LO *plo);
 }
 
 // Makes the beacon active while the focused object is near it, and tells its script when that changes.

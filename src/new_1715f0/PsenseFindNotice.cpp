@@ -16,10 +16,13 @@
 #include "clock.h"
 #include "sw.h"
 extern "C" {
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int func_0020A818(void *, void *);
-QW PosLoWorld(void *);
-QW ConvertAloPos(void *, void *, QW);
+struct LO;
+s128 PosLoWorld(LO *plo);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
 float atan2f(float, float);
 int func_00175820(void);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);

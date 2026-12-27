@@ -1,7 +1,7 @@
 #include "pad.h"
 extern PADPORT B_004505D0[];
 extern "C" {
-char *func_00243270(int port, int slot);
+PADFRAME *func_00243270(s32 port, s32 slot);
 int func_00243A08(int port, int slot) {
     int result;
     if (B_004505D0[port].slot[slot].opened == 0) return 0;

@@ -113,7 +113,7 @@ struct ACT1 {
 
 /* the look-at act (vtable D_002CA7E0: slot 2 func_0012D210, slot 4 GetActlaRotationGoal, retail 0x12D220). Within sLookat of its
    target object it turns the transform toward it, pan and tilt each a quadratic of the angle clamped to a range; farther away
-   it holds posTarget. Member roles from GetActlaRotationGoal's code in retail (no matched source yet) unless noted */
+   it holds posTarget. Member roles from GetActlaRotationGoal's code in retail unless noted */
 struct ACT2 {
     struct ACT act;
     u8 unknown_0x1C[0x4];
@@ -179,9 +179,7 @@ struct ACTVAL {
     /* 0x30 */ QW velGoal;         /* SetActvalGoal; the jump code passes it back to SetActvalGoal */
 };
 
-/* CreateXfActbank (retail 0x12DCA0): a new bank act on the transform, inserted in its act list. The floats take $f12 and $f13 wherever
-   they stand; their place after the ints is the one order that reproduces both callers, FireMissile and func_001F8B58 (the order of the
-   arguments moves their scheduling) */
+/* CreateXfActbank (retail 0x12DCA0): a new bank act on the transform, inserted in its act list. Callers: FireMissile and func_001F8B58 */
 #ifdef __cplusplus
 extern "C" struct ACT4 *CreateXfActbank(struct ALO *palo, struct XF *pxf, int priority, int xfk, float uBank, float dtPredict);
 #else

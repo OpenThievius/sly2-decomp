@@ -18,4 +18,14 @@ struct ROGWINDOW {
     /* 0x20 */ struct RTALO *pcamobj; /* the RTALO shown in the window, 0 while it is free */
     u8 unknown_0x24[0x4];
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct VIFS;
+
+extern "C" {
+void func_001BE6F0(ROGWINDOW *pwindow, VIFS *pvifs);
+}
+#endif
+
 #endif

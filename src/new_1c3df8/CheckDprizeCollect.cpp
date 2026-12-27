@@ -7,7 +7,8 @@ extern "C" {
 extern SW B_003DD490;
 int func_001C4BD8(SW *psw, int cpmagnetMax, void **apmagnet);
 int func_001C5B20(DPRIZE *pdprize, void *pmagnet);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 }
 
 void CheckDprizeCollect(DPRIZE *pdprize)

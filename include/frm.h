@@ -41,4 +41,11 @@ void DrainRenderFrames(int redraw);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void EnsureVu1Code__FP4VIFSPvT1(void *vifs, char *start, char *end);
+}
+#endif
+
 #endif

@@ -4,7 +4,8 @@
 #ifndef __mips__
 #include <math.h> /* fabsf on a host */
 #endif
-extern "C" float SMaxCrv(CRV *);
+struct CRV;
+extern "C" f32 SMaxCrv(struct CRV *crv);
 static inline float GClamp(float value, float lower, float upper)
 {
     if (value < lower)

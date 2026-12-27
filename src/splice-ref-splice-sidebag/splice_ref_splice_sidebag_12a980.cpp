@@ -11,9 +11,9 @@ extern "C" VARB *PvarbNew(void);
 
 extern "C" void func_00257430(VARBHANDLE *h, VARB *v);
 
-extern "C" void VarbPtr_Assign(void *h, VARB *v);
+extern "C" void VarbPtr_Assign(VARB **ppvarb, VARB *pvarb);
 
-extern "C" void VarbPtr_Destructor(void *h, int f);
+extern "C" void VarbPtr_Destructor(VARB **ppvarb, int grf);
 
 extern "C" void CRef_Destruct(CRef *r);
 
@@ -78,9 +78,10 @@ struct HS { SIDEBAG *p; u8 unknown_0x4[0xC]; };
 
 extern "C" SIDEBAG *PsidebagNew(void);
 
-extern "C" void func_00257E68(void *h, SIDEBAG *s);
+extern "C" void func_00257E68(void* ppnode, void* pnode);
 
-extern "C" void *func_0012B0E8(void *out, VARB *src, void *nf, u64 arg);
+struct CFrame;
+extern "C" VARBHANDLE *func_0012B0E8(VARBHANDLE *result, VARB *src, CFrame *frame, u64 arg);
 
 extern "C" void VarbPtr_Assign_12AB78(void *h, VARB *v);
 

@@ -34,4 +34,12 @@ struct PLOARRAY : CPloSink {
     virtual void Append(int cploNew, LO **aploNew) { AppendPloarray(this, cploNew, aploNew); }
 };
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+PLOARRAY *InitPloarray(PLOARRAY *pploarray);
+}
+#endif
+
 #endif

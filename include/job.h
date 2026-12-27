@@ -180,4 +180,12 @@ void UpdateCurrentJob();
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void RestartAtTask(TASK *task);
+void StartJob(JOB *job);
+}
+#endif
+
 #endif

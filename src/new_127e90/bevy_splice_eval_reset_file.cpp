@@ -179,7 +179,7 @@ extern Gc g_2dd598_1286E0;
 static inline void *PvAllocStack(int cb)
 {
     ALLOCREQ req;
-    VECTOR vecUnused; // never used: it takes a 16-byte slot of the stack frame
+    VECTOR vecUnused; // never used
     req.cb = cb;
     req.cbAlign = 0x10;
     return AllocateBackMemory(&req);
@@ -254,7 +254,7 @@ extern "C" void CGc_Collect(Gc *gc)
 }
 
 extern "C" {
-s32 CGc_Construct(s32 *);
+s32 *CGc_Construct(s32 *arg0);
 
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 

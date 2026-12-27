@@ -68,4 +68,12 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *binocRecon, int stateNew);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void bevy_ui_binoc_recon_202030(BINOCRECON *pbinocrecon);
+void bevy_ui_binoc_recon_2021f8(BINOCRECON *pbinocrecon);
+}
+#endif
+
 #endif

@@ -8,6 +8,7 @@
 #include "vu0inline.h"
 #include "safept.h"
 #include "fade.h"
+#include "new_204250_api.h"
 
 extern CM B_002DDF40;
 extern SW B_003DD490;
@@ -15,15 +16,17 @@ extern f32 D_FLT_002BF940;
 
 extern "C" {
 void FindBestSafePoint(void *, void *);
-void *PpoSwFocusBase(void *);
+struct PO;
+PO *PpoSwFocusBase(SW *psw);
 QW func_0019F3F8(void *, void *, float);
 float DtSolveJumpLaunch(QW, QW, float, float, float, float);
-void SetStepRadTargetDir(void *, QW);
 void SetResetFlag__FP2CM(void *);
 void SetJmpState(void *, int, int, int);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void JtbsChooseJtLanding(void *, void *);
-void func_00148300(void *, void *);
+struct LO;
+void func_00148300(SW *psw, LO *plo);
 }
 
 void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)

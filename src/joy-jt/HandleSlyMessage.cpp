@@ -11,13 +11,15 @@ struct VECTORCLEAR {
 /* the data of message 11 */
 struct WKRMSG { u8 unknown_0x0[4]; SLY *psly; WKR *pwkr; };
 extern "C" {
-void HandleJtMessage(SLY *, int, void *);
+struct JT;
+void HandleJtMessage(JT *pjt, int msg, void *pv);
 void SetJtJtcs(SLY *, int);
 void SetJtState(SLY *, int, int);
 void SetJmpState(void *, int, int, int);
 void func_00131B10(ASEGA *, SLY *, void *);
 void func_00131B60(ASEGA *, SLY *, int, void *);
-QW PosLoWorld(SLY *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 int func_001F1E20(STEPGUARD *, QW);
 int FIsBasicDerivedFrom(int, int);
 int PloFindSwObject_thunk(void *, int, int, SLY *);

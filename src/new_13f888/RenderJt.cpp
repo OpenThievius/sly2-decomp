@@ -10,7 +10,8 @@ extern const float D_FLT_002BD268;
 extern const float D_FLT_002BD26C;
 extern SMP D_002BD270;
 extern SLY *g_2e1e40;
-void func_001F3C10(JT *);
+struct SO;
+void func_001F3C10(SO *pso);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void RenderGlobset(void *, void *, void *, float, float);
 }

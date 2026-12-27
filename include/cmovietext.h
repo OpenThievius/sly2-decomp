@@ -80,4 +80,18 @@ float CMovieText_Dx(CMOVIETEXT *ptext);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct CTextBox;
+struct RGBA;
+
+extern "C" {
+int CMovieText_ClineWrap(CMOVIETEXT *ptext);
+void CMovieText_Draw(CMOVIETEXT *pmt, CTextBox *ptextbox, int order);
+void CMovieText_UpdateFont(CMOVIETEXT *self);
+unsigned char ReadMovieTextChar(CMOVIETEXT *text);
+void SetMovieTextBaseColor(CMOVIETEXT *text, const RGBA *color);
+}
+#endif
+
 #endif

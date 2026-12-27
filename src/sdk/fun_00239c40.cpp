@@ -2,8 +2,8 @@
 #include "ee.h"
 #include "interrupts.h"
 extern "C" {
-void func_00239AC0(unsigned);
-void func_00239CD8(int);
+void func_00239AC0(int value);
+void func_00239CD8(u64 now);
 int func_0023A1D0(void);
 int func_00239C40(void) {
     int wasEnabled = func_00239450();

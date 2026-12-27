@@ -12,10 +12,13 @@ struct LOOTRENDERFRAME {
 };
 extern "C" LM g_2bbb60;
 extern const CLQ RO_002A4B30;
-extern "C" void func_001F3C70(LOOT *);
-extern "C" void func_001A5EE8(LOOT *, MATRIX4 *, float, float);
+struct SO;
+extern "C" void func_001F3C70(SO *pso);
+struct LO;
+extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 extern "C" void LoadMatrixFromPosRotScale(MATRIX4 *, QW, ROWS3 *, float *);
-extern "C" QW PosLoWorld(LOOT *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" ROWS3 *PmatLoWorld(LOOT *);
 static inline float GEvaluateClq(const CLQ *pclq, float g)
 {

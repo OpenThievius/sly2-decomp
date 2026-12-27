@@ -1,8 +1,9 @@
 #include "jobmenu.h"
 #include "blot.h"
 extern "C" {
-void SwitchBlotSpriteLabel(BLOT *, int, void *);
-int FEndTaskComplete(JOB *);
+void SwitchBlotSpriteLabel(BLOT *blot, s32 label, s32 *currentLabel);
+struct JOB;
+s32 FEndTaskComplete(struct JOB *pjob);
 int FTaskComplete(TASK *);
 }
 

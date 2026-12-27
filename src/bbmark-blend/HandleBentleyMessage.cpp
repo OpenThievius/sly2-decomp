@@ -2,10 +2,11 @@
 #include "bentley.h"
 #include "gadgetobj.h"
 extern "C" {
-void HandleJtMessage(void *, int, int *);
+struct JT;
+void HandleJtMessage(JT *pjt, int msg, void *pv);
 void *PloLeaseCloneObject(void *, int);
 void LockLeaseOfPlo(void *, void *);
-void ThrowBentleyBomb(void *, int);
+void ThrowBentleyBomb(BENTLEY *pbentley, int grfGeom);
 void HandleLookRigMessage(void *, int, int *);
 void func_0018D698(void *, void *, int);
 }

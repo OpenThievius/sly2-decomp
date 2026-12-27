@@ -4,12 +4,11 @@
 #include "xf.h"
 #include "alo_lo_api.h"
 
-extern "C" int FXfKindHasVelocity(int kind);
 extern "C" int FXfKindStatic(int kind);
 extern "C" MATRIX4 GetXfLocalRateMatrix(XF *);
 extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 MATRIX4 operator*(const MATRIX4 &matrixLeft, const MATRIX4 &matrixRight);
-extern "C" void func_0022C818(ALO *, XF *);
+extern "C" void func_0022C818(void *palo, XF *pxf);
 
 static inline void SetVectorXyz(VECTOR *pvec, float x, float y, float z)
 {

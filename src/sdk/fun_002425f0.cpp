@@ -12,7 +12,7 @@ extern int D_002C6750;
 extern volatile int D_002C6770; // volatile-ok: semaphore id shared with the CD library's other threads
 extern int D_002C6780;
 extern int D_002C6790;
-int sceSifBindRpc(SifRpcClient *client, unsigned int rpcNumber, unsigned int mode);
+int sceSifBindRpc(SifRpcClient *client, int serverId, int mode);
 int sceSifCallRpc(SifRpcClient *client, int rpcNumber, int mode, void *sendBuffer, int sendSize,
                   void *receiveBuffer, int receiveSize, void *endFunction, void *endParameter);
 void sceSifInitRpc(int);

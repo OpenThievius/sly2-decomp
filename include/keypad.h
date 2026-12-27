@@ -67,4 +67,12 @@ struct KEYPAD {
     struct XF *pxf;
 };
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void func_001C8918(KEYPAD *pkeypad, int state);
+}
+#endif
+
 #endif

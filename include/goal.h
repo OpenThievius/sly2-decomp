@@ -39,4 +39,12 @@ SLY2_OFFSET_CHECK(GOAL, pgoalChild, 0x18);
 SLY2_OFFSET_CHECK(GOAL, plink, 0x14);
 SLY2_OFFSET_CHECK(GOAL, cActiveLinked, 0x20);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void Goal_Pop(GOAL **ppgoal);
+}
+#endif
+
 #endif

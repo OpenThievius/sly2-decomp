@@ -7,7 +7,8 @@ struct DIRANIMS;
 extern "C" {
 void ApplyAseg(void *paseg, void *paloRoot, float tLocal, float svtLocal, int grfapl, void **ppinst);
 void PsmaApplySmInternal_thunk(void *psma, void *paloRoot, int tLocal, int grfapl, void **ppinst);
-void StartJumpAnim(JUMPANIM *pjumpanim, STEP *pso, int field_0x3C, JUMPER *pjumper);
+struct STEP;
+void StartJumpAnim(struct JUMPANIM *pjumpanim, struct STEP *pso, s32 field_0x3C, struct JUMPER *pjumper);
 void StartDirAnim(DIRANIMS *pdiranims, void *palo, int grfapl, DIRANIM *pdiranim);
 }
 

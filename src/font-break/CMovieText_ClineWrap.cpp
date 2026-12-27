@@ -4,7 +4,7 @@
 
 extern "C" {
 extern const unsigned char RO_002AA6A1[]; /* the C library's character table, entry 0 first */
-void RewindMovieText(CMOVIETEXT *, int);
+void RewindMovieText(CMOVIETEXT *text, u8 *newText);
 unsigned char ReadMovieTextChar(CMOVIETEXT *);
 float DxFromFontCh(void *, int);
 }

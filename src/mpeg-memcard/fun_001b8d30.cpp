@@ -6,8 +6,10 @@
 #include "vu0inline.h"
 extern "C" {
 void CancelJumper(JUMPER *);
-void StartJumpAnim(JUMPANIM *, STEP *, s32, JUMPER *);
-QW PosLoWorld(LO *);
+struct STEP;
+void StartJumpAnim(struct JUMPANIM *pjumpanim, struct STEP *pso, s32 field_0x3C, struct JUMPER *pjumper);
+struct LO;
+s128 PosLoWorld(LO *plo);
 MATRIX4 *PmatLoWorld(LO *);
 void RetractSmaRef(void *);
 void ApplyAsegToHandle(float, float, void *, void *, int, void *);

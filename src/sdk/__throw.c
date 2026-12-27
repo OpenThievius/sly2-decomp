@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-/* Corresponds to libgcc's __throw (the compiler's exception runtime); matched from retail's bytes, no libgcc source read (ruled 2026-12-25) */
+/* Corresponds to libgcc's __throw (the compiler's exception runtime); written from retail's code, no libgcc source read (ruled 2026-12-25) */
 // C, not C++: the unwinding builtins below exist only in the C front end of this compiler. Built with -fexceptions.
 #include "types.h"
 #include "ehcontext.h"

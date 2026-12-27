@@ -13,7 +13,8 @@ struct ACT_17BFF8 {
     /* 0x20 */ f32 scale;
 };
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void ConvertOffsetToCylindrical(QW, float *, float *, float *);
 float RadNormalize__Ff(float);
 float GLimitAbs__Fff(float, float);

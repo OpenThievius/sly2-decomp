@@ -9,19 +9,21 @@ extern "C" {
 extern float D_002C08DC;
 void ClearVjoyPresses(JOY *, int);
 int FAttachGroundTarget(void *, int, int);
-int FButtonPressedWithin(JOY *, int, float);
-int FJtInFocusRange(MURRAY *, int);
+s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
+struct JT;
+int FJtInFocusRange(JT *jt, int fWide);
 int FMurrayAttackCanChain(MURRAY *);
-int GrfbtnVjoyPressedWithin(JOY *, int, float);
+s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 void SetJmpState(void *, int, int, int);
 void SetMurrayState(MURRAY *, int);
 void SetRunBlendU(void *, float);
-void SetStepRadTarget(MURRAY *, float);
+struct STEP;
+void SetStepRadTarget(STEP *pstep, float rad);
 QW ComputePolarOffset(float, float, float);
 void SolvePlainBlendWeights(MURRAY *, void *, ASEG *);
 void StartBinoc(void *, int, int, int);
 void UpdateRunBlendFootsteps(void *);
-void func_002046F0(MURRAY *, STEPGUARD *);
+void func_002046F0(void *pstep, void *plo);
 
 void func_001B5990(MURRAY *pmurray)
 {

@@ -4,7 +4,7 @@
 #include "sly2.h"
 #include "so.h"
 #include "oxa.h"
-extern "C" int FIgnoreSoIntersection(STEPGUARD *, SO *);
+extern "C" int FIgnoreSoIntersection(SO *a, SO *b);
 extern "C" int FIsGuardInSgs(STEPGUARD *, int);
 extern "C" GOAL *GoalStack_PgoalFind(GOALSTACK *, int);
 extern "C" int IMax(int, int);

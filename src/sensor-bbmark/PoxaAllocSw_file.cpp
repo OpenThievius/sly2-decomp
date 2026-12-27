@@ -16,11 +16,13 @@ struct OBR { int obrf; OXA *poxa; f32 *ps; };
 #define OBR_MIN 0
 #define OBR_MAX 1
 
-extern "C" void *PvAllocSlotheapImpl(void *);
+extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
-extern "C" void InitDl__FP2DLi(void *, int);
+struct DL;
+extern "C" void InitDl__FP2DLi(DL *pdl, s32 ibDle);
 
-extern "C" void AppendDlEntry(void *, void *);
+struct DL;
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 extern "C" int FFindDlEntry(void *, sptr);
 
@@ -270,7 +272,8 @@ extern "C" void UpdateSwAaox__FP2SW_134040(void *);
 
 extern "C" void FreeSwMqList__FP2SWP2MQ_134040(void *, XP *);
 
-extern "C" XP *PxpMarkSwContactsRoot(void *, OXA *, OXA *);
+struct XP;
+extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB);
 
 extern "C" void RemoveDlEntry(void *, void *);
 

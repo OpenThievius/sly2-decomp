@@ -6,9 +6,13 @@ extern char D_002CB5D8; /* BLIPG's vtable: game data, so it is stored as a point
 
 #define CLASS_ID_BLIPG 0x1C
 extern "C" {
-void *PvAllocSlotheapImpl(SLOTHEAP *);
-void *PdlFromSwCid(SW *, int);
-void AppendSlEntry(void *, void *);
+struct SLOTHEAP;
+char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
+struct SL;
+struct SW;
+SL *PdlFromSwCid(SW *psw, s32 cid);
+struct SL;
+void AppendSlEntry(SL *psl, void *pv);
 }
 
 /* Takes a cleared particle system from its slot heap, puts it on its class's list and initializes it; 0 when no slot is free. */

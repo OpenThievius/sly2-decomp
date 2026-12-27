@@ -3,9 +3,9 @@
 #include "stepguard.h"
 #include "goals.h"
 extern "C" {
-void Goal_Deactivate(GOALFLEE *);
+void Goal_Deactivate(GOAL *goal);
 void RemoveGuardSgs(STEPGUARD *, int);
-void ResetSensorStates(struct SENSOR *);
+void ResetSensorStates(SENSOR *sensor);
 void func_0017E278(GOALFLEE *, int);
 void func_00208540(STEP *, int);
 

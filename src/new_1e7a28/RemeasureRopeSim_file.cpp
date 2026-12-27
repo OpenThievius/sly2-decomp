@@ -42,8 +42,8 @@ SLY2_SIZE_CHECK(CRVEX, 0x9C);
 extern SW B_003DD490;
 extern float g_2c367c;
 
-extern "C" float SMinCrv(CRV *);
-extern "C" float SMaxCrv(CRV *);
+extern "C" f32 SMinCrv(struct CRV *crv);
+extern "C" f32 SMaxCrv(struct CRV *crv);
 extern "C" void GetPathPosFromS(CRV *, float, VECTOR *, int);
 extern "C" PATHZONE *PpathzoneFindPos(QW, int);
 extern "C" int FPosInPathzone(PATHZONE *, QW, int);
@@ -81,7 +81,8 @@ extern XF D_002C44F0; /* the identity transform */
 
 extern "C" void PostSoLoad(SO *);
 
-extern "C" MATRIX3Q *PmatLoWorld(LO *);
+struct LO;
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
@@ -148,7 +149,7 @@ extern "C" void func_001E9858(CRVSO *pso)
 
 extern "C" void func_001F3C70(SO *);
 
-extern "C" float UMaxCrv(CRV *);
+extern "C" f32 UMaxCrv(struct CRV *crv);
 
 extern "C" void EvaluateCrvFromU(CRV *, float, VECTOR *, VECTOR *);
 

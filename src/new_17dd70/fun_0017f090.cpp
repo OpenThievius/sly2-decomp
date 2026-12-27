@@ -2,7 +2,8 @@
 #include "sohit.h"
 #include "sw.h"
 extern "C" {
-void InitSo(SOHIT *pso);
+struct SO;
+void InitSo(SO *so);
 extern QW D_002BE7D0;
 extern LM D_002BE7E0;
 

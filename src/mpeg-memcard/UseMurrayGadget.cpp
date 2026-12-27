@@ -4,12 +4,13 @@
 #include "sly2.h"
 extern "C" {
 extern ACT B_002DEB30;
-extern "C" void bevy_camera_follow_activity(ACT *, int, void *);
-void SpendJtGadgetPower(void *, int);
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+struct JT;
+void SpendJtGadgetPower(JT *jt, int gadget);
 void StartAttach(void *, int, void *, int);
 void func_00141D38(void *, int);
 void SetMurrayState(MURRAY *, int);
-void func_001B8D30(void *, int);
+void func_001B8D30(MURRAY *pmurray, int state);
 }
 extern "C" void UseMurrayGadget(MURRAY *pmurray, int gadget)
 {

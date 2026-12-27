@@ -5,7 +5,7 @@
 extern SW B_003DD490;
 #endif
 #include "basichold.h"
-extern "C" int FHitFxGone(HITFX *);
+extern "C" s32 FHitFxGone(void *pfx);
 extern "C" void RemoveDlEntry(void *, HITFX *);
 #ifdef __mips__
 extern char B_003E148C;

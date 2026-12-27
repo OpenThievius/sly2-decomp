@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "gsenv.h"
 extern "C" {
-/* DISPENV of gsenv.h with each register as one 64-bit word: its unions would alias every load of the GsCrtState fields */
+/* DISPENV of gsenv.h with each register as one 64-bit word and no unions */
 struct DisplayRegisters {
     u64 pmode;
     u64 smode2;

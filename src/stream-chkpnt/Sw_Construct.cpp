@@ -4,8 +4,9 @@
 #include "basicvptr.h"
 /* Sw_Construct sets SW's vtable pointer by hand, as a constructor would. */
 extern "C" {
-void *CreateSlotheapSwAlign(SLOTHEAP *, int, int, int);
-void InitDl__FP2DLi(void *, int);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
+struct DL;
+void InitDl__FP2DLi(DL *pdl, s32 ibDle);
 void InitSl(void *, int);
 int GetEffectSlotSize();
 void *memset(void *, int, unsigned);

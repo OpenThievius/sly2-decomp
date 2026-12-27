@@ -14,8 +14,10 @@ extern const char RO_STR_002A8AD0[];
 extern const char RO_STR_002A8AD8[];
 extern float g_2de3b8;
 extern float g_2de514;
-void *PpoSwFocusBase(SW *);
-int FIsBasicDerivedFrom(void *, int);
+struct PO;
+PO *PpoSwFocusBase(SW *psw);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int sprintf(char *, const char *, ...);
 double fptodp(float);
 }

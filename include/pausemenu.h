@@ -126,4 +126,16 @@ s32 func_001B0108(PAUSEMENU *pmenu);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct BLOT;
+
+extern "C" {
+void PauseMenu_ApplyOption(PAUSEMENU *pmenu, PAUSEITEM *pitem);
+void PauseMenu_Close(PAUSEMENU *pmenu);
+void PauseMenu_Push(PAUSEMENU *pmenu, int citem, PAUSEITEM *aitem, BLOT *pblot, PAUSELABELS *plabels);
+void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state);
+}
+#endif
+
 #endif

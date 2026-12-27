@@ -14,9 +14,11 @@
 #include "lm.h"
 
 /* the position and the unit tangent of the path at s (either may be 0) */
-extern "C" void GetPathPosFromS(void *, QW *, QW *, float);
+struct CRV;
+extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 
-extern "C" QW ConvertAloPos(void *, void *, QW);
+struct LO;
+extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 
 extern "C" void func_0019E950(JTPIPE *ppipe)
 {
@@ -78,13 +80,16 @@ extern "C" void SetJtPipeHandFoot(JTPIPE *ppipe, QW foot, QW hand)
     ppipe->hand = hand;
 }
 
-extern "C" void SubscribeLoObject(PIPE *, JT *);
+struct BASIC;
+extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 
-extern "C" void UnsubscribeLoObject(PIPE *, JT *);
+struct BASIC;
+extern "C" void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 
 extern "C" void func_00204F78(JT *, PIPE *, int);
 
-extern "C" float func_001E6728(PIPE *, float);
+struct CRV;
+extern "C" float func_001E6728(CRV *pcrv, float s);
 
 extern "C" void bevy_player_p14_19e110(JTPIPE *, LM *);
 
@@ -98,7 +103,8 @@ extern "C" void SetEmitterUnpositioned(int, void *);
 
 extern "C" void SetAmbPos(int, QW);
 
-extern "C" QW PosLoWorld(JT *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void SetJtJtcs(JT *, int);
 

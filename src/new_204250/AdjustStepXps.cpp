@@ -6,7 +6,8 @@
 #include "xp.h"
 #include "step.h"
 #include "oxa.h"
-extern "C" void func_001F4F10(void *);
+struct SO;
+extern "C" void func_001F4F10(SO *pso);
 extern "C" void FreeSwMqList__FP2SWP2MQ(SW *, XP *);
 extern "C" SW B_003DD490;
 #define UNBOUNDED 3.4028235e38f /* the largest float */

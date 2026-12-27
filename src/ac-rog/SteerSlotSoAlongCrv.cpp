@@ -5,11 +5,12 @@
 #include "vu0inline.h"
 #include "goals.h"
 
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void FindCrvClosestPointFromU(CRV *, QW, float, void *, QW *, QW *, float *, float *);
-extern "C" float UMinCrv(CRV *);
-extern "C" float UMaxCrv(CRV *);
-extern "C" void EvaluateCrvFromU(CRV *, float, QW *, void *);
+extern "C" f32 UMinCrv(struct CRV *crv);
+extern "C" f32 UMaxCrv(struct CRV *crv);
+extern "C" void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pnormTangent);
 extern "C" void SetSlotSoState(SLOTSO *, int);
 extern "C" QW g_2a2da0;
 

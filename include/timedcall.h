@@ -31,4 +31,14 @@ typedef char check_TIMEDCALL_ppair[((unsigned int)&((struct TIMEDCALL *)0)->ppai
 typedef char check_TIMEDCALL_idCall[((unsigned int)&((struct TIMEDCALL *)0)->idCall == 0x0C) ? 1 : -1];
 typedef char check_TIMEDCALL_pnext[((unsigned int)&((struct TIMEDCALL *)0)->pnext == 0x10) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct SAVEPATH;
+
+extern "C" {
+void ConvertListToSavePath(CPair *plist, SAVEPATH *ppath);
+}
+#endif
+
 #endif

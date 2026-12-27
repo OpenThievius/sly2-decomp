@@ -27,7 +27,7 @@
 
 extern "C" void RecalcSwXpAll(SW *);
 
-extern "C" void func_001F8F80(SW *, int);
+extern "C" void func_001F8F80(SW *psw, unsigned grf);
 
 /* bits of SO::grfso that mark an object while the groups are gathered */
 #define SO_IN_GROUP 0x8000000UL
@@ -427,11 +427,11 @@ static inline void RotateMatrix3(MATRIX3Q *out, const MATRIX3Q &rotation, const 
 
 extern "C" void SleepXf(SO *, XF *);
 
-extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *);
 
-extern "C" void func_001F38A8(GEOM *);
+extern "C" void func_001F38A8(struct GEOM *pgeom);
 
 extern "C" void func_001F4D50(SO *);
 
@@ -673,7 +673,8 @@ QW DvFromImpulse(SO *so, QW impulse)
     return ApplyConstrLocal(&so->pphys->cnstrForce, so->pxfLinear, dv);
 }
 
-extern "C" QW PosLoWorld(SO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 QW DwFromTorque(SO *, QW);
 

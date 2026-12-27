@@ -11,7 +11,7 @@
 extern "C" {
 void FreeSwMqList__FP2SWP2MQ(void *, XP *);
 int PaloFindWkrAbsorber(SO *, int);
-struct SO *PaloAbsorbWkr(WKR *);
+SO *PaloAbsorbWkr(WKR *pwkr);
 float *PeaFindAsegLabel(void *, int);
 void RetractAsega(void *);
 void SeekAsega(void *, int, float, float);

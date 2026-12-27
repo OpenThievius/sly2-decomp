@@ -28,7 +28,7 @@ extern "C" void bevy_camera_cm_14f768(void *, int, int, void *, void *);
 
 extern "C" void func_001574A0(void *);
 
-extern "C" void func_001EA9F0(void *, int);
+extern "C" void func_001EA9F0(SW *self, int arg1);
 
 extern "C" VIFS g_2dea28;
 

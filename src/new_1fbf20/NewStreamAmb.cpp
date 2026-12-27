@@ -2,7 +2,7 @@
 #include "streamamb.h"
 extern "C" {
 STREAMAMB *InitStreamAmb(STREAMAMB *pamb, s32 record, s32 start);
-void *PvAllocStreamAmb(s32 cb);
+void *PvAllocStreamAmb(u32 cb);
 
 STREAMAMB *NewStreamAmb(s32 record, s32 start) {
     STREAMAMB *pamb;

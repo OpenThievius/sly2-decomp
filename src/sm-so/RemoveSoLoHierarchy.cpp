@@ -5,9 +5,11 @@
 #include "phys.h"
 #include "sw.h"
 extern "C" {
-void RemoveLoHierarchy(SO *);
+struct LO;
+void RemoveLoHierarchy(LO *plo);
 void CancelSwCallbacks(SW *, unsigned, SO *, PMFARG, int);
-void func_001F37C8(SO *, int);
+struct PATHZONE;
+void func_001F37C8(SO *so, PATHZONE *region);
 extern SW B_003DD490;
 extern const PMFCONSTANT D_002A8270;
 }

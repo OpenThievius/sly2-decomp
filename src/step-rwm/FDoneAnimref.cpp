@@ -5,7 +5,8 @@
 extern "C" {
 int FAsegaGone(ASEGA *);
 int FSmaRetracted(SMA *);
-int FJumperDone(JUMPER *);
+struct JUMPER;
+s32 FJumperDone(struct JUMPER *pjumper);
 int func_0020CA98(void *);
 }
 

@@ -25,7 +25,9 @@ void func_0014B1A0(STEPGUARD *self)
 }
 
 extern "C" {
-LO *PloNew(s32, s32, s32, s32);
+struct LO;
+struct SO;
+LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 
 void PostGuardLoad(STEPGUARD *);
 
@@ -58,9 +60,11 @@ void func_0014B218(STEPGUARD *pguard, s32 msgid, MSGARGS *pmsg) {
 }
 }
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void *func_002082D0(STEPGUARD *);
 

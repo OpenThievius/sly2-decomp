@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Written from retail's disassembly; the worker recognised libgcc's frame-table lookup (GCC), no source opened or copied.
+// Written from retail's disassembly; recognised as libgcc's frame-table lookup (GCC), no source opened or copied.
 #include "types.h"
 #include "ehframe.h"
 extern "C" {

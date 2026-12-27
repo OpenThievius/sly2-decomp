@@ -5,7 +5,7 @@
 #include "murray.h"
 #include "carry.h"
 #include "step_rwm_api.h"
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void func_001B81B8(MURRAY *pmurray, int fTake)
 {
     func_00205D10();

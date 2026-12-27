@@ -7,11 +7,16 @@
 #define CLASS_ID_RIPG 0x57
 
 extern SW B_003DD490;
-extern "C" void RemoveSoLoHierarchy(RIPG *);
-extern "C" void func_001A57A8(RIPG *);
-extern "C" void func_001A53E0(RIPG *);
-extern "C" void *PdlFromSwCid(SW *, int);
-extern "C" void RemoveSlEntry(void *, RIPG *);
+struct SO;
+extern "C" void RemoveSoLoHierarchy(SO *pso);
+struct LO;
+extern "C" void func_001A57A8(LO *lo);
+struct LO;
+extern "C" void func_001A53E0(LO *lo);
+struct SL;
+extern "C" SL *PdlFromSwCid(SW *psw, s32 cid);
+struct SL;
+extern "C" void RemoveSlEntry(SL *list, void *entry);
 extern "C" void FreeSlotheapPv(void *, RIPG *);
 
 /* Takes an effect owner out of the world: its effects, its contact record and its entry in the class list, then frees its slot. */

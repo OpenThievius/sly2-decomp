@@ -3,7 +3,6 @@
 #include "rgba.h"
 extern SW B_003DD490;
 extern "C" {
-void GreyColor_1ed2d8(VECTOR *);
 void PackColorBytes(VECTOR *, int, RGBA *);
 void UnpackColorBytes(RGBA *, VECTOR *);
 

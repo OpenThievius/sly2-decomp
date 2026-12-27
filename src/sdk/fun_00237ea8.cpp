@@ -19,7 +19,7 @@ int WaitSema(int semaphore);
 int SignalSema(int semaphore);
 int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int sendSize, void *receiveBuffer, int receiveSize,
                   void *endFunction, void *endParameter, int noRetry);
-FILESLOT *func_00237558(void);
+struct FILESLOT *func_00237558(void);
 int func_00237DE0(void);
 extern OpenRequest B_0044A680;
 extern FILESLOT B_0044BB80[32];

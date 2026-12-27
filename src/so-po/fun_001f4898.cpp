@@ -1,13 +1,13 @@
 #include "sly2.h"
 #include "xf.h"
 #include "so.h"
-extern "C" int FXfKindHasVelocity(short);
+extern "C" int FXfKindHasVelocity(int kind);
 extern "C" void SetXfKind(SO *, XF *, int);
 extern "C" QW ConvertXfVec(XF *, XF *, QW);
 extern "C" void WakeXf(SO *, XF *);
 extern "C" void func_001F4BF8(SO *);
 extern "C" void func_001F5078(SO *);
-extern "C" void func_001F8668(SO *, int);
+extern "C" void func_001F8668(SO *alo, s64 hidden);
 
 void func_001F4898(SO *pso, QW velocity)
 {

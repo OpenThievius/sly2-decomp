@@ -3,7 +3,8 @@
 
 extern "C" {
 void GoalStack_Clear(GOALSTACK *);
-void SetPoPlayable(JT *, int);
+struct PO;
+void SetPoPlayable(PO *ppo, int vjoym);
 void func_001F82B8(JT *, int, int);
 void func_001406E8(JT *pjt, int mode) {
     SetPoPlayable(pjt, mode);

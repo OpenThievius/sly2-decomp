@@ -5,10 +5,10 @@
 #include "cref.h"
 #include "cstackframe.h"
 #include "savevars.h"
+#include "timedcall.h"
 extern SW B_003DD490;
 struct CFrame;
 struct CPair;
-extern "C" void ConvertListToSavePath(CPair *plist, SAVEPATH *ppath);
 extern "C" CRef RefSetSaveValue(SAVEVARS *, SAVEPATH *, CRef *, SAVEDATA *);
 
 extern "C" CRef RefOpSetSaveValue(int carg, CRef *aref, CFrame *pframe)

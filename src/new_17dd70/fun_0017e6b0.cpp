@@ -7,10 +7,11 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "crv.h"
+#include "goal.h"
 extern "C" {
-void Goal_Pop(GOAL **);
 GOAL *func_00205438(STEP *, int);
-QW PosLoWorld(STEP *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW func_001C1EC0(GOALTARGET *, QW);
 void MeasureCrv(CRV *);
 void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);

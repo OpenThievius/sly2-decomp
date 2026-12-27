@@ -14,7 +14,7 @@
 #define DISPLAY_Y_CENTER GS_DISPLAY_DY
 #endif
 extern "C" {
-void PauseMenu_SetState(PAUSEMENU *, int);
+void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state);
 void ApplyOptionsFromSave(SAVEDATA *);
 extern SW B_003DD490;
 extern float B_003DD18C, B_003DD190;

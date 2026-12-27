@@ -2,7 +2,7 @@
 #include "amb.h"
 extern "C" {
 extern void BASIC_Destruct(AMB *, int);
-extern void FreeAmb(AMB *);
+extern void FreeAmb(void *pv);
 
 void AMB_Release(AMB *pamb) {
     int cRef = pamb->cRef - 1;
