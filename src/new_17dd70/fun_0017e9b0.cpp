@@ -8,7 +8,7 @@ void Goal_Pop(GOAL **);
 struct LO;
 s128 PosLoWorld(LO *plo);
 QW func_001C1EC0(GOALTARGET *, QW);
-int FFindSurfaceAlongUp(QW *, int, int, float, float);
+int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 int func_0017D608(QW *);
 GOAL *func_00205438(STEP *, int);
 void ClearGuardPathMode(STEPGUARD *);
@@ -18,7 +18,7 @@ extern "C" void func_0017E9B0(GOALSNAPTOPOINT *pgoal)
 {
     Goal_Pop(&pgoal->pgoalChild);
     QW pos = func_001C1EC0(&pgoal->target, PosLoWorld(pgoal->pstep));
-    if (!FFindSurfaceAlongUp(&pos, 1, 0, 150.0f, -250.0f))
+    if (!FFindSurfaceAlongUp(150.0f, -250.0f, &pos, 1, 0))
         func_0017D608(&pos);
     if (((STEPGUARD *)pgoal->pstep)->grf & 1) {
         GOALJUMP *pjump = (GOALJUMP *)func_00205438(pgoal->pstep, GOALCID_Jump);

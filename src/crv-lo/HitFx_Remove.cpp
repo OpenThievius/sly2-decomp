@@ -6,7 +6,8 @@ extern SW B_003DD490;
 #endif
 #include "basichold.h"
 extern "C" s32 FHitFxGone(void *pfx);
-extern "C" void RemoveDlEntry(void *, HITFX *);
+struct DL;
+void RemoveDlEntry(DL *pdl, void *pv);
 #ifdef __mips__
 extern char B_003E148C;
 #else
@@ -20,7 +21,7 @@ extern "C" void HitFx_Remove(HITFX *phitfx)
         if (FHitFxGone(phitfx) != 0) {
             return;
         }
-        RemoveDlEntry(&B_003E148C, phitfx);
+        RemoveDlEntry((DL *)&B_003E148C, phitfx);
         phitfx->HandleSpliceEvent(3, 0, 0, 0, 0);
         phitfx->Slot2();
     }

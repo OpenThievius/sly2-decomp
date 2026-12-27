@@ -8,8 +8,11 @@ struct JTTUNING {
     f32 field_0xC;
 };
 extern "C" void InitJt(JT *);
-extern "C" void func_0020B840(void *, void *, int);
-extern "C" void func_0020BD78(void *);
+struct JUMPANIM;
+struct RUNBLEND;
+struct ALO;
+extern "C" void func_0020B840(RUNBLEND *, ALO *, int);
+extern "C" void func_0020BD78(JUMPANIM *);
 extern "C" void CarryThrow_Init(void *, void *);
 extern "C" void *g_2f7900;
 extern "C" void InitMurray(MURRAY *murray)
@@ -28,11 +31,11 @@ extern "C" void InitMurray(MURRAY *murray)
     murray->field_0x1414 = 3500.0f;
     murray->field_0x103C = 60.0f;
     murray->field_0x1048 = 125.0f;
-    func_0020B840(murray->runBlendA, murray, 0x15);
-    func_0020B840(murray->runBlendCarry, murray, 0x15);
-    func_0020B840(murray->runBlendD, murray, 0x15);
-    func_0020B840(murray->runBlendC, murray, 0x15);
-    func_0020BD78(murray->part1850);
+    func_0020B840((RUNBLEND *)murray->runBlendA, (ALO *)murray, 0x15);
+    func_0020B840((RUNBLEND *)murray->runBlendCarry, (ALO *)murray, 0x15);
+    func_0020B840((RUNBLEND *)murray->runBlendD, (ALO *)murray, 0x15);
+    func_0020B840((RUNBLEND *)murray->runBlendC, (ALO *)murray, 0x15);
+    func_0020BD78((JUMPANIM *)murray->part1850);
     JTTUNING *tuning = (JTTUNING *)&murray->field_0x10A8;
     murray->field_0x1AC8 = -60.0f;
     murray->field_0x1434 = -60.0f;

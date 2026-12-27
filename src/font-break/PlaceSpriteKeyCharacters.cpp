@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "fbsprite.h"
 #include "lm.h"
-extern "C" void ClearSle(void *);
+extern "C" void ClearSle(void *psle);
 extern "C" void CombineColorTransforms(RGBA *, RGBA *, RGBA *, RGBA *, RGBA *, RGBA *);
 struct SLOT;
 struct RGBA;

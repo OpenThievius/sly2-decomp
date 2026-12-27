@@ -16,7 +16,7 @@ void SetSoCnstrForce(SO *, int);
 void SetSoCnstrTorque(SO *, int);
 struct LO;
 struct LO *func_0014AE18(struct GOALPATROL *pgoal);
-GOAL *func_00205438(STEPGUARD *, int);
+GOAL *func_00205438(STEP *, int);
 struct STEPGUARD;
 struct XF;
 void func_0020AC28(STEPGUARD *pguard, XF *paim, XF *pxfLookFrom, QW vecLook);

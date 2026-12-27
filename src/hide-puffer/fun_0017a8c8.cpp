@@ -8,7 +8,7 @@ struct SGSTABLE { union { struct { BYTES8 a; BYTES8 b; int c; }; int asgs[5]; };
 extern "C" const SGSTABLE RO_002A55A0;
 extern "C" void Goal_Pop(GOAL **ppgoal);
 extern "C" void func_001EF038(GOAL *goal);
-extern "C" GOALANIM *func_00205438(STEPGUARD *, int);
+extern "C" GOAL *func_00205438(STEP *, int);
 void func_0017A8C8(GOALB0 *pgoal, int state)
 {
     if (pgoal->state == state)
@@ -22,7 +22,7 @@ void func_0017A8C8(GOALB0 *pgoal, int state)
     case 2:
     case 3:
     case 4: {
-        GOALANIM *panim = func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Anim);
+        GOALANIM *panim = (GOALANIM *)func_00205438(pgoal->pstep, GOALCID_Anim);
         SGSTABLE table = RO_002A55A0;
         panim->sgs = table.asgs[pgoal->state];
         panim->Activate();

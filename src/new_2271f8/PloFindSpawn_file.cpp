@@ -343,7 +343,7 @@ void func_002289D0(BRK *pbrk)
 }
 
 struct SLOTHEAP;
-extern "C" SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern "C" s32 B_002DD2E0;
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "matrix3q.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "xf.h"
@@ -12,7 +13,7 @@ struct ASEGBL;
 struct LOOKATGOAL;
 struct CONSTR;
 extern "C" {
-QW PosLoWorld(void *);
+QW PosLoWorld(LO *plo);
 void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 MATRIX4 __ml__FRC7MATRIX4T0(const MATRIX4 &, const MATRIX4 &);
@@ -22,7 +23,7 @@ float Carry_SDistEndCurves(void *, float);
 void MinimizeRange__FPFPvf_fPvffffPfT6(float (*)(void *, float), void *, float *, float *, float, float, float, float);
 void func_001CC1F8(CARRYPART *, QW, float *, int, float);
 void func_001CC168(CARRYPART *, QW, float *, int, float);
-MATRIX4 ConvertXfMat(void *, void *, QW *);
+MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 QW DecomposeRotateMatrixEuler(QW *);
 void func_0012D108(LOOKATGOAL *plookat, QW pos);
 void SeekAsega(ASEGA *, int, float, float);
@@ -41,7 +42,7 @@ extern "C" void func_001CC2E8(CARRYPART *pcarry)
     switch (pcarry->kind) {
     case CARRYKIND_CURVE: {
         LO *pcrv = pcarry->plo;
-        FindCrvClosestPointFromS((CRV *)pcrv, PosLoWorld(pcarry->pjt), pcarry->sPath, 0, &posTarget.q, 0, 0, &pcarry->sPath);
+        FindCrvClosestPointFromS((CRV *)pcrv, PosLoWorld((LO *)pcarry->pjt), pcarry->sPath, 0, &posTarget.q, 0, 0, &pcarry->sPath);
         break;
     }
     case CARRYKIND_OBJECT:
@@ -74,7 +75,7 @@ extern "C" void func_001CC2E8(CARRYPART *pcarry)
         MinimizeRange__FPFPvf_fPvffffPfT6(Carry_SDistEndCurves, &probe, &u, &sDist, 0.5f, 0.1f, 0.0f, 1.0f);
         func_001CC1F8(pcarry, probe.posFlat, &gBlend, 0, u);
         QW rot2[3];
-        MATRIX4 inParent = ConvertXfMat(0, pcarry->pxfSource->pxfParent, rot);
+        MATRIX3Q inParent = ConvertXfMat(0, pcarry->pxfSource->pxfParent, (const MATRIX3Q *)rot);
         rot2[0] = inParent.row[0];
         rot2[1] = inParent.row[1];
         rot2[2] = inParent.row[2];
@@ -88,7 +89,7 @@ extern "C" void func_001CC2E8(CARRYPART *pcarry)
     pcarry->ablend[0].g = 1.0f - gBlend;
     ReblendAsegbl((ASEGBL *)pcarry->pasegbl);
     QW target = posTarget.q;
-    QW posJt = PosLoWorld(pcarry->pjt);
+    QW posJt = PosLoWorld((LO *)pcarry->pjt);
     SetStepRadTargetDir(pcarry->pjt, VectorSub(target, posJt));
     FixStepAngularVelocity__FP4STEP(pcarry->pjt);
 }

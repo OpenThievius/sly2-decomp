@@ -1,7 +1,7 @@
 #include "sw.h"
 extern "C" {
 char *PchzStringFromId(SW *, s32);
-char *strcpy(char *, char *);
+char *strcpy(char *, const char *);
 extern SW B_003DD490;
 
 struct T211348 {

@@ -4,7 +4,7 @@
 
 void GoalGoto_SetState(struct GOALGOTO *pgoal, s32 state);
 void Goal_Deactivate(struct GOALGOTO *pgoal);
-void RemoveGuardSgs(void *pguard, s32 sgs);
+void RemoveGuardSgs(struct STEPGUARD *guard, s32 sgs);
 
 void GoalGoto_Deactivate(struct GOALGOTO *pgoal) {
     Goal_Deactivate(pgoal);

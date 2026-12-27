@@ -535,7 +535,7 @@ struct LoPositionView {
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 /* Whether an object is within range, in the xy plane, of the closest point of a target; an object of class 0x40 always is. */
-extern "C" int func_001C1FA0(float range, TARGETSLOT *point, LO *lo)
+extern "C" int func_001C1FA0(TARGETSLOT *point, LO *lo, float range)
 {
     int result;
     if (FIsBasicDerivedFrom(lo, 0x40)) {
@@ -606,7 +606,7 @@ void func_001C2148(PZLINK *plink, QW value) {
     }
 }
 
-extern "C" void PostLoLoad(LO *plo);
+void PostLoLoad(LO *plo);
 extern "C" PATHZONE *PpathzoneFindPos(QW, int);
 extern "C" QW func_001C1F28_1C2170(TARGETSLOT *);
 
@@ -656,9 +656,9 @@ extern "C" VU_VECTOR PosLoWorld_1C21D8(void *);
 
 extern "C" PATHZONE *PpathzoneFindPos_1C21D8(VU_VECTOR, s32);
 
-extern "C" void AppendDlEntry(DL *, void *);
+void AppendDlEntry(DL *pdl, void *pv);
 
-extern "C" void RemoveDlEntry(DL *, void *);
+void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void InsertDlEntryBefore(DL *, void *, void *);
 
@@ -842,10 +842,10 @@ int FPzlinkUsable(PZGRAPH *pgraph, PZLINK *plink, STEPGUARD *pstepguard)
     return 1;
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

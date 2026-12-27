@@ -4,7 +4,7 @@
 #include "sly2.h"
 #include "murray.h"
 #include "joy.h"
-extern "C" int FAsegaGone(ASEGA *);
+extern "C" s32 FAsegaGone(ASEGA *asega);
 struct JT;
 extern "C" int FJtStuck(JT *pjt, float *ptStuck, float tState);
 extern "C" void SetMurrayState(MURRAY *, int);

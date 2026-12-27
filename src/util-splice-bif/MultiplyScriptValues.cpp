@@ -14,7 +14,7 @@ struct MATRIX { QW row[4]; };
 VU_VECTOR operator*(VU_FLOAT scale, VU_VECTOR vector);
 MATRIX4 operator*(const MATRIX4 &left, const MATRIX4 &right);
 extern "C" {
-CRef *CRef_RefClone(CRef *pref, CRef *prefSource, CFrame *pframe, u64 ulArg);
+extern "C" CRef CRef_RefClone(CRef *prefSource, CFrame *pframe, u64 ulArg);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *self, VU_VECTOR value);
 }
 
@@ -80,9 +80,7 @@ CRef MultiplyScriptValues(int count, CRef *arguments)
     case TAGK_Matrix:
     case TAGK_Clq:
     case TAGK_Lm: {
-        CRef clone;
-        CRef_RefClone(&clone, arguments, 0, 0);
-        result = clone;
+        result = CRef_RefClone(arguments, 0, 0);
         break;
     }
     }

@@ -5,6 +5,7 @@
 #include "sw.h"
 #include "asegmsg.h"
 #include "expl.h"
+#include "asega.h"
 /* message 0xC (a hit): the hit's flags and strength */
 struct MSGHIT {
     u8 unknown_0x0[0xC];
@@ -25,8 +26,7 @@ extern "C" int FDoneAnimref(ANIMREF *ref);
 struct ANIMREF;
 extern "C" void StopAnimref(ANIMREF *ref);
 extern "C" void StartAnimref(void *, void *, unsigned, float);
-struct ASEGEVENT;
-extern "C" float *PeaFindAsegLabel(void *, int);
+extern "C" ASEGEVENT *PeaFindAsegLabel(ASEG *, int);
 extern "C" void SeekAsega(ASEGA *pasega, int seek, float dtLocal, float svtLocal);
 extern "C" void GoalAnimLeap_SetState(GOALGRAB *, int);
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
@@ -74,9 +74,9 @@ extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *p
     if (chit < 4)
         ilabel = chit;
     for (; ilabel > 0; ilabel--) {
-        float *plabel = PeaFindAsegLabel(pgoal->panimref->pdata, D_002BE6D0[ilabel]);
+        ASEGEVENT *plabel = PeaFindAsegLabel((ASEG *)pgoal->panimref->pdata, D_002BE6D0[ilabel]);
         if (plabel) {
-            seek = *plabel;
+            seek = plabel->tLocal;
             break;
         }
     }

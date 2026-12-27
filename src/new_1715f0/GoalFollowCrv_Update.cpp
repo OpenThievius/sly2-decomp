@@ -22,12 +22,11 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 float SDiffCrv(struct CRV *curve, float from, float to);
 unsigned func_001BD718(QW, PATHZONE *, void *, CRV *, float, int, CRV **, float *);
-void func_001EEF98();
 extern char B_003DD020[];
 void GoalFollowCrv_Update(GOALFOLLOWCRV *goal) {
     float closest;
     QW pos;
-    func_001EEF98();
+    func_001EEF98(goal);
     GoalFollowCrv_Steer(goal);
     pos = PosLoWorld(goal->pstep);
     unsigned statePrevious;

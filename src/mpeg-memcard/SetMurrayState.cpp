@@ -10,10 +10,10 @@
 #include "carrythrow.h"
 #include "jtpipe.h"
 #include "binoc.h"
+void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 extern QW g_2a2dd0;
 extern SO *g_2dd5bc; /* Bentley */
-void SetXfKind(ALO *palo, XF *pxf, int kind);
 struct JT;
 void ScheduleJtGlance(JT *pjt);
 struct EXPL;

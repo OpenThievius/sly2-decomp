@@ -120,10 +120,11 @@ extern "C" void EvaluateBezierMat(float dt, float t, float gScale, MATRIX3Q *pma
 
 INCLUDE_ASM(0X117640);
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

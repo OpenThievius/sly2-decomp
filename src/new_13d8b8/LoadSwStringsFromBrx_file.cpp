@@ -36,14 +36,14 @@ struct RGBA {
 #ifndef __mips__
 
 /* host: the stream over a buffer is the class of bislayout.h, built and closed by its own functions */
-void *BufferedStream_ConstructFromBuffer(BufferedFileStream *, int, sptr, int);
+extern "C" void *BufferedStream_ConstructFromBuffer(BufferedFileStream *, int, void *, int);
 
-void BufferedFileStream_Destructor(BufferedFileStream *, s32);
+extern "C" void BufferedFileStream_Destructor(BufferedFileStream *, s32);
 
 class CStreamOverBuffer {
 public:
     BufferedFileStream stream;
-    CStreamOverBuffer(int size, void *buffer, int grf) { BufferedStream_ConstructFromBuffer(&stream, size, (sptr)buffer, grf); }
+    CStreamOverBuffer(int size, void *buffer, int grf) { BufferedStream_ConstructFromBuffer(&stream, size, buffer, grf); }
     ~CStreamOverBuffer() { BufferedFileStream_Destructor(&stream, 0); }
 };
 
@@ -366,8 +366,8 @@ extern "C" void LoadSwBspFromBrx(SW *psw, Bis *pbis)
     psw->aregion = AllocateZeroedFrontMemory(&allocreq);
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32 cb, s32 c, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

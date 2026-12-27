@@ -3,13 +3,12 @@
 #include "cref.h"
 #include "pausemenu.h"
 #include "rumble.h"
-extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 /* the world's save paths psavepathMixerMode, psavepathNoVibration, psavepathReverseLookAround and psavepathReverseAim (sw.h) */
-extern "C" void *B_003E0FC0, *B_003E0FD8, *B_003E0FDC, *B_003E0FE0;
+extern "C" SAVEPATH *B_003E0FC0, *B_003E0FD8, *B_003E0FDC, *B_003E0FE0;
 extern "C" int B_003DD050; /* SNDSYSTEM::field_0x10, the headset setting */
 extern "C" int g_2c2d8c;
 
-static inline int ReadSave(void *path)
+static inline int ReadSave(SAVEPATH *path)
 {
     return RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_n;
 }

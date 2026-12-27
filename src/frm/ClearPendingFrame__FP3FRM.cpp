@@ -3,11 +3,12 @@
 #include "frm.h"
 // The slot heaps of FRMBLIPs and of their extra parts.
 extern char B_003E1518, B_003E1530;
+struct SLOTHEAP;
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
+void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 void ClearDl__FP2DL(DL *);
 int FIsDlEmpty__FP2DL(DL *);
-void FreeSlotheapPv(void *, void *);
-void RemoveDlEntry(DL *, void *);
 }
 
 // Lets go of what the frame's two lists hold and empties them.
@@ -28,9 +29,9 @@ extern "C" void ClearPendingFrame__FP3FRM(FRM *frame)
         PushDli(&iterator, &frame->dlBlip);
         for (FRMBLIP *entry = (FRMBLIP *)PvStep(&iterator); entry; entry = (FRMBLIP *)PvStep(&iterator)) {
             if (entry->extra)
-                FreeSlotheapPv(&B_003E1530, entry->extra);
+                FreeSlotheapPv((SLOTHEAP *)&B_003E1530, entry->extra);
             RemoveDlEntry(&frame->dlBlip, entry);
-            FreeSlotheapPv(&B_003E1518, entry);
+            FreeSlotheapPv((SLOTHEAP *)&B_003E1518, entry);
         }
         ClearDl__FP2DL(&frame->dlBlip);
         PopDli(&iterator);

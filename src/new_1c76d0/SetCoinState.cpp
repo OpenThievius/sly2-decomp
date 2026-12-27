@@ -5,7 +5,7 @@
 #include "new_1d7780_api.h"
 extern "C" {
 float GRandInRange(float, float);
-CRef func_001D8B20(const CRef &value, const char *first, ...);
+extern "C" CRef func_001D8B20(const CRef &value, const char *first, ...);
 int sprintf(char *, const char *, ...);
 void SetDprizeDprizes(DPRIZE *, int);
 extern const char RO_002A7768[];

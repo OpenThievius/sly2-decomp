@@ -20,7 +20,7 @@ void SetBentleyState(BENTLEY *pbentley, int state);
 struct JT;
 void SpendJtGadgetPower(JT *jt, int gadget);
 void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 imember);
-void func_00141D38(void *, int);
+void func_00141D38(JT *, int);
 }
 extern "C" void UseBentleyGadget(BENTLEY *pbentley, int gadget)
 {

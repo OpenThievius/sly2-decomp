@@ -3,7 +3,6 @@
 #include "stackframe.h"
 #include "savevars.h"
 extern int B_002E65E0;
-extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
 extern "C" void TryAutosave(int *, int);
 
 static inline int GetSaveInt(SAVEPATH *path)

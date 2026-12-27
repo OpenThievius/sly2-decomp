@@ -18,7 +18,7 @@ extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW vec1, QW vec2);
 
 extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *pmat, float *prad, VECTOR *pnormal);
 
-extern "C" QW PosLoWorld(void *);
+extern "C" QW PosLoWorld(LO *plo);
 
 extern "C" int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 
@@ -135,7 +135,7 @@ void func_00205D10(void) {
 
 }
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -164,22 +164,22 @@ extern s32 B_00452170;
 void guard__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

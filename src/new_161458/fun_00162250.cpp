@@ -6,7 +6,7 @@ struct SMA;
 extern "C" SW B_003DD490;
 extern "C" int IdCurrentLevel(void);
 extern "C" int CploFindSwObjects_thunk(SW *, int, int, void *, int, void **);
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" SMA *PsmaFindAlo(void *, int);
 extern "C" void SnapSmaToGoal(SMA *, int);
 extern "C" void SetSmaGoal__FP3SMA3OID(SMA *, int);
@@ -21,7 +21,7 @@ void func_00162250(void *owner, ANIMREC *anim, int state, int play)
     void *object;
     if (CploFindSwObjects_thunk(&B_003DD490, 0x205, anim->oid, 0, 1, &object) != 1)
         return;
-    if (!FIsBasicDerivedFrom(object, CID_SO))
+    if (!FIsBasicDerivedFrom((BASIC *)object, CID_SO))
         return;
     SMA *sma = PsmaFindAlo(object, anim->oidSel);
     if (sma == 0)

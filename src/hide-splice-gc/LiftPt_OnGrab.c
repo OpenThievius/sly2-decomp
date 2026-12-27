@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "pzo_hide.h"
 
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(struct BASIC *pbasic, int cidBase);
 void StartMurrayLift(void *, struct LIFTPT *);
 void func_00184130(struct LIFTPT *, void *);
 

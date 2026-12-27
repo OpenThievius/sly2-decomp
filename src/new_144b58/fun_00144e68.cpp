@@ -3,10 +3,10 @@
 extern "C" {
 void GoalGotoPos_SetPos(GOALGOTOPOS *, QW);
 void func_001EEF70(GOAL *);
-GOALFOLLOWCRVVJOY *func_00205438(STEP *, int);
+GOAL *func_00205438(STEP *, int);
 void func_00144E68(GOALGOTOPOS *pgoal) {
     func_001EEF70(pgoal);
-    GOALFOLLOWCRVVJOY *pgoalFollow = func_00205438(pgoal->pstep, GOALCID_FollowCrvVjoy);
+    GOALFOLLOWCRVVJOY *pgoalFollow = (GOALFOLLOWCRVVJOY *)func_00205438(pgoal->pstep, GOALCID_FollowCrvVjoy);
     pgoalFollow->field_0x40 = pgoal->fSimple;
     pgoalFollow->field_0x64 = pgoal->field_0x34;
     pgoalFollow->field_0xCC = pgoal->field_0x38;

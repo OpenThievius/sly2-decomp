@@ -15,11 +15,12 @@ PALH *CopyPaletteHeader(PALH *dst, PALH *src);
 extern "C" BMPH *CopyBmpHeader(BMPH *dst, BMPH *src);
 inline PALH::PALH(const PALH &src) { CopyPaletteHeader(this, (PALH *)&src); }
 inline BMPH::BMPH(const BMPH &src) { CopyBmpHeader(this, (BMPH *)&src); }
-int CreateSlotheapSwAlign(int *slotheap, int cb, int c, int align);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, int cb, int cslot, int cbAlign);
 extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
 extern int B_004520A8, B_004520D0, B_004520F8, B_00452120, B_00452148, B_00452170;
 #define NODE_HEAP_ALIGNMENT 0x10
-#define SLOTHEAP_INIT(cls, users, heap, slotSize, slotCount) struct cls { cls() { if (++users == 1) CreateSlotheapSwAlign(&heap, slotSize, slotCount, NODE_HEAP_ALIGNMENT); } }; static cls s_##cls;
+#define SLOTHEAP_INIT(cls, users, heap, slotSize, slotCount) struct cls { cls() { if (++users == 1) CreateSlotheapSwAlign((SLOTHEAP *)&heap, slotSize, slotCount, NODE_HEAP_ALIGNMENT); } }; static cls s_##cls;
 extern PALH RO_0029A8C0; extern BMPH RO_002A28D0;
 const RGBA RO_002A2900[256] = {
     RGBA(0x01, 0x01, 0x01, 0x2D),

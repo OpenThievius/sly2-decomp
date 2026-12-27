@@ -1,11 +1,12 @@
 #include "dprize.h"
 #include "clue.h"
+struct AMB;
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
 struct AMB;
 struct LO;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 struct LO;
 s128 PosLoWorld(LO *plo);
 void *SpawnSwHitFx(void *, int, QW, void *);

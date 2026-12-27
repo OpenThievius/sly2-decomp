@@ -5,7 +5,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 extern "C" {
-GOAL *func_00205438(STEPGUARD *pguard, int classId);
+GOAL *func_00205438(STEP *pstep, int classId);
 struct LO;
 s128 PosLoWorld(LO *plo);
 QW func_00172760(GOALSEARCH *goal);

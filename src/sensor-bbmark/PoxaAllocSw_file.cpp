@@ -22,7 +22,7 @@ struct DL;
 extern "C" void InitDl__FP2DLi(DL *pdl, s32 ibDle);
 
 struct DL;
-extern "C" void AppendDlEntry(DL *pdl, void *pv);
+void AppendDlEntry(DL *pdl, void *pv);
 
 extern "C" int FFindDlEntry(DL *pdl, void *pv);
 
@@ -48,7 +48,7 @@ void *PoxaAllocSw(SW *psw, SO *pso)
     return poxa;
 }
 
-extern "C" void FreeSlotheapPv(void *, void *);
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 extern "C" void FreeSwMqList__FP2SWP2MQ(SW *psw, XP *pxp);
 
@@ -56,7 +56,7 @@ extern "C" OX *PoxExtractFromPoxa(SW *, OXA *, OXA *);
 
 extern "C" void func_001F5078(SO *);
 
-extern "C" void RemoveDlEntry(DL *pdl, void *pv);
+void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void *memmove(void *, const void *, unsigned int);
 
@@ -115,10 +115,10 @@ extern "C" void FreeSwPoxa(SW *sw, OXA *poxa) {
     FreeSlotheapPv(&sw->slotheapOxa, poxa);
 }
 
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 OX *AllocSwOx_133A38(SW *, OXA *, OXA *);
 int FPoxaPairInteracts_133A38(SW *, OXA *, OXA *);
-void FreeSlotheapPv(void *, void *);
 void FreeSwMqList__FP2SWP2MQ(SW *psw, XP *pxp);
 OX *PoxExtractFromPoxa_133A38(SW *, OXA *, OXA *);
 void func_001F5078(SO *);
@@ -275,7 +275,7 @@ extern "C" void FreeSwMqList__FP2SWP2MQ_134040(void *, XP *);
 struct XP;
 extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB);
 
-extern "C" void RemoveDlEntry(DL *pdl, void *pv);
+void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void func_001F5078(SO *);
 
@@ -367,8 +367,8 @@ extern "C" void RecalcSwOxfFilterForObject(SW *world, SO *object) {
     }
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
 
 extern s32 B_002DD2E0;
 
@@ -397,22 +397,22 @@ extern s32 B_00452170;
 void StaticInitBbmark(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

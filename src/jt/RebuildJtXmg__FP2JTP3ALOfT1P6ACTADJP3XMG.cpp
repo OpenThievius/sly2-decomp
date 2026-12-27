@@ -29,7 +29,7 @@ extern "C" {
 extern QW g_2a2dc0;
 extern float g_2bf340;
 extern float g_2bf344;
-float *PeaFindAsegLabel(ASEG *, s32);
+ASEGEVENT *PeaFindAsegLabel(ASEG *, int);
 void PredictAsegEffect(ASEG *paseg, ALO *paloRoot, float t, float svt, XF *pxfLeaf, XF *pxfBasis, MATRIX4 *pmat, MATRIX4 *pmatRate);
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, float, QW, QW, int, LSG *);
 }
@@ -62,9 +62,9 @@ void RebuildJtXmg(JT *pjt, ALO *ploBall, float dzBall, ALO *ploHeel, ACTADJ *pad
     pxmg->paseg = pasega->paseg;
 
     float t = 0.0f;
-    float *plabel = PeaFindAsegLabel(pasega->paseg, 0x16A);
+    ASEGEVENT *plabel = PeaFindAsegLabel(pasega->paseg, 0x16A);
     if (plabel)
-        t = *plabel;
+        t = plabel->tLocal;
 
     MATRIX4 matBall;
     PredictAsegEffect(pasega->paseg, (ALO *)pjt, t, 0.0f, (XF *)ploBall, pjt->pxfRoot, &matBall, 0);

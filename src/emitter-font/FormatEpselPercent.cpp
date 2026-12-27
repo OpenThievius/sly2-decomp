@@ -8,7 +8,6 @@ extern "C" const int D_002BE2F8[];
 extern "C" const char RO_002A5160[];
 struct SAVEPATH;
 struct SAVEDATA;
-extern "C" CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
 extern "C" int FGadgetAcquired(int);
 extern "C" int sprintf(char *, const char *, ...);
 

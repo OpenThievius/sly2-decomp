@@ -9,7 +9,7 @@
 
 extern "C" {
 void RefreshXfActSegment(ALO *palo, XF *pxf);
-MATRIX3Q ConvertXfMat(int, struct XF *, MATRIX3Q *);
+MATRIX3Q ConvertXfMat(struct XF *pxfFrom, struct XF *pxfTo, const MATRIX3Q *pmat);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
 extern QW D_002BC380;

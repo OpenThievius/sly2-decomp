@@ -14,11 +14,11 @@ struct CB { OBJ *plo; BYTES8 pmf; int nArg; CB *pnext; };
 #include "sw.h"
 struct CFrame { int refs; };
 struct OWNER { CFrame *pframe; };
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 int FIsSlEmpty(void *);
 struct SL;
 void ClearSl(SL *psl);
-void FreeSlotheapPv(SLOTHEAP *, void *);
 void RemoveSlEntry(SL *list, void *entry);
 CFrame *PframeNew(void);
 void func_00257058(CFrame **, CFrame *);
@@ -26,8 +26,7 @@ void EvalScriptCall(void *, CPair *, CFrame *, CRef *);
 void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 void CPairPtr_Destructor(CPair **, int);
 void CRef_Destruct(CRef *);
-struct PAIRNODE;
-void UnlinkPairNode(PAIRNODE *node);
+void UnlinkPairNode(CPair *ppair);
 extern SLOTHEAP B_004520A8;
 }
 struct CFramePtr {
@@ -82,7 +81,7 @@ extern "C" void UpdateSwCallbacks(SW *psw)
         if (--ppair->cref == 0 && ppair != 0) {
             CPairPtr_Destructor(&ppair->next, 2);
             CRef_Destruct(&ppair->ref);
-            UnlinkPairNode((PAIRNODE *)ppair);
+            UnlinkPairNode(ppair);
             FreeSlotheapPv(&B_004520A8, ppair);
         }
         FreeSlotheapPv(&psw->slotheapTimedcall, pcall);

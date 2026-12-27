@@ -80,7 +80,7 @@ extern "C" void SetSoNoXpsAll(SO *, int);
 extern "C" void SetStepGravityRatio__FP4STEPf(STEP *, float);
 extern "C" void SetStepRadTarget(STEP *, float);
 extern "C" void SetStepRadTargetDir(void *pstep, QW delta);
-extern "C" void SetXfKind(ALO *palo, XF *pxf, int kind);
+void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" ACTVAL *func_0012DE58(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
 extern "C" void func_0012E460(ACTVAL **);
 struct JTVIEW;
@@ -3016,10 +3016,10 @@ void InitCnvo__FP4CNVO(struct CNVO *pcnvo) {
 }
 }
 
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 void AddLoHierarchy(LO *plo);
 
-void AppendDlEntry(DL *pdl, void *pv);
 
 #ifdef __mips__
 extern s32 B_003E1420;
@@ -3033,8 +3033,8 @@ void AddCnvo(s32 pcnvo) {
 }
 }
 
-extern "C" {
 void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" {
 
 void RemoveLoHierarchy(LO *plo);
 
@@ -3052,10 +3052,10 @@ extern "C" void CloneCnvo(CNVO *pcnvo) {
     pcnvo->field_0xE0 = saved;
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;

@@ -2,9 +2,9 @@
 #include "sw.h"
 #include "dl.h"
 extern SW B_003DD490;
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 
-void AppendDlEntry(DL *pdl, void *pv);
 void func_001F3EA8();
 
 void func_001BADB8(void *pentry) {

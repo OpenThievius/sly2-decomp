@@ -14,7 +14,6 @@ void func_0017E0E0(GOALFLEE *);
 void func_0017E278(GOALFLEE *, int);
 struct TARGETSLOT;
 QW func_001C1EC0(TARGETSLOT *target, QW pos);
-void func_001EEF98(GOAL *);
 int func_001EF0A8(GOAL *);
 int func_00208B38(STEPGUARD *, void *);
 float func_00208BB0(void *pguard);

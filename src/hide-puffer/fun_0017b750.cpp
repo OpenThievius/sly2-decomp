@@ -4,7 +4,7 @@
 #include "sly2.h"
 #include "clock.h"
 #include "goal.h"
-extern "C" GOAL *func_00205438(STEPGUARD *, int);
+extern "C" GOAL *func_00205438(STEP *, int);
 void func_0017B750(GOALSTAND *pgoal, int state)
 {
     if (state == pgoal->state)
@@ -15,7 +15,7 @@ void func_0017B750(GOALSTAND *pgoal, int state)
     pgoal->state = state;
     pgoal->tState = g_2dded0.t;
     if (state == 0) {
-        GOALANIM *panim = (GOALANIM *)func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Anim);
+        GOALANIM *panim = (GOALANIM *)func_00205438(pgoal->pstep, GOALCID_Anim);
         panim->sgs = 0x11;
         panim->ptarget = pgoal->ptarget;
         panim->Activate();

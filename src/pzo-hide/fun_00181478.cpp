@@ -4,8 +4,9 @@
 #include "pzo_hide.h"
 extern "C" {
 struct SO;
+struct LO;
 void UpdateSo(SO *pso);
-QW PosLoWorld(void *);
+QW PosLoWorld(LO *plo);
 struct SOHIT;
 s32 func_0017F550(SOHIT *psohit);
 void func_001815E8(struct GRAB *grab, s32 state);
@@ -21,8 +22,8 @@ extern "C" void func_00181478(GRAB *pgrab)
         switch (stateBefore) {
         case 0:
             if (g_2dfb80) {
-                QW posPlayer = PosLoWorld(g_2dfb80);
-                QW posAnchor = PosLoWorld(pgrab->anchor);
+                QW posPlayer = PosLoWorld((LO *)g_2dfb80);
+                QW posAnchor = PosLoWorld((LO *)pgrab->anchor);
                 float distance = LaneX(SqrtX(SquaredLength(VectorSub(posPlayer, posAnchor))));
                 int inRange = distance < g_2be880;
                 if (inRange) {

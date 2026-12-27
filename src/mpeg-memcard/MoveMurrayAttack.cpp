@@ -7,7 +7,7 @@
 #include "joy.h"
 extern "C" {
 QW func_00204E38(MURRAY *, ASEGA *, float);
-float *PeaFindAsegLabel(void *, int);
+ASEGEVENT *PeaFindAsegLabel(ASEG *, int);
 QW ComputePolarOffset(float, float, float);
 struct LO;
 QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
@@ -32,9 +32,9 @@ extern "C" void MoveMurrayAttack(MURRAY *pmurray)
         QW velocity = func_00204E38(pmurray, pasega, pasega->tLocal);
         pmurray->velGoal = VectorScaleX(velocity, VectorHolderFromFloat(-1.0f).m_q);
         if (pmurray->field_0x1818 != 0) {
-            float *plabelStart = PeaFindAsegLabel(((ASEGA *)pmurray->field_0x1030)->paseg, 0x240);
-            float *plabelEnd = PeaFindAsegLabel(((ASEGA *)pmurray->field_0x1030)->paseg, 0x242);
-            float u = (((ASEGA *)pmurray->field_0x1030)->tLocal - *plabelStart) / (*plabelEnd - *plabelStart);
+            ASEGEVENT *plabelStart = PeaFindAsegLabel(((ASEGA *)pmurray->field_0x1030)->paseg, 0x240);
+            ASEGEVENT *plabelEnd = PeaFindAsegLabel(((ASEGA *)pmurray->field_0x1030)->paseg, 0x242);
+            float u = (((ASEGA *)pmurray->field_0x1030)->tLocal - plabelStart->tLocal) / (plabelEnd->tLocal - plabelStart->tLocal);
             float blend = GLimitLm(&g_2bbb60, D_002C0A20[0] + u * (D_002C0A20[1] + u * D_002C0A20[2]));
             JOY *pjoy = pmurray->pjoy;
             float distance = LaneX(SqrtX(SquaredLengthXy(*(QW *)(pmurray->blendFocus + 0x10))));

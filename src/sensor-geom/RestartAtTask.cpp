@@ -11,7 +11,7 @@ LEVELID *PdescFromLevelRow(int);
 void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
 void SetCurrentJob(struct JOB *pjob);
 void SetTaskState(TASK *, int);
-CRef func_001D8B20(const CRef &value, const char *first, ...);
+extern "C" CRef func_001D8B20(const CRef &value, const char *first, ...);
 void RestartAtTask(TASK *task)
 {
     CAUSESCOPE holdTask(task, 2, 0);

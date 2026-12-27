@@ -2,8 +2,8 @@
 #include "blip.h"
 struct SLOTHEAP;
 extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
-extern "C" void FreeSlotheapPv(SLOTHEAP *, void *);
-extern "C" void AppendDlEntry(DL *, void *);
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
+void AppendDlEntry(DL *pdl, void *pv);
 
 #define BLIP_MOTION_CURVE 2 /* BLIPG::mode: each particle flies to an end of its own */
 

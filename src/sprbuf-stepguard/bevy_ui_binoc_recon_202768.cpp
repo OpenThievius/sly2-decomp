@@ -14,6 +14,7 @@ struct RECONBLOTVIEW {
     /* 0xF4 */ RECON *precon;
 };
 
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 void ClearHandsOff(SW *psw, int grf);
 void ClearReconVisibility(BINOCRECON *pbinocrecon);
@@ -21,7 +22,6 @@ AMB *NewEmitter(s32 sfxid);
 void SeekBlotLabel(float fraction, BLOT *blot, int label);
 void SetBlotState(BLOT *, int);
 void SetClockRate(CLOCK *clocks, int index, float rate);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 void SetHandsOff(SW *psw, int grf);
 void SetReconTargetDone(RECON *, int);
 void SetWantedBlotState(BLOT *, int);

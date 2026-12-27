@@ -5,6 +5,7 @@
 struct AMB;
 struct LO;
 
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 void SetClockRate(CLOCK *, int, float);
 void SetHandsOff(SW *psw, int grf);
@@ -12,7 +13,6 @@ void ClearHandsOff(SW *psw, int grf);
 void SetBlotState(BLOT *, int);
 void SetWantedBlotState(BLOT *, int);
 AMB *NewEmitter(int);
-void SetEmitterUnpositioned(AMB *, LO *);
 extern SW B_003DD490;
 }
 

@@ -4,8 +4,8 @@
 #include "oxa.h"
 extern SW B_003DD490;
 
-extern "C" {
 void AppendDlEntry(DL *pdl, void *pv);
+extern "C" {
 
 void func_001F4BF8(SO *pso) {
     func_001F4B58(pso);

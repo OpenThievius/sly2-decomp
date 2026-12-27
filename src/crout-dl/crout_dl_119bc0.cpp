@@ -37,9 +37,10 @@ extern "C" void func_00119C08(void **pthis, void **ppchz, void *pbis)
 
 INCLUDE_ASM(0X119C30);
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;

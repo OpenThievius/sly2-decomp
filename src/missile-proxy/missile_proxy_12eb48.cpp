@@ -68,7 +68,7 @@ extern "C" void func_0012EB78(PROXY *pproxy, void *pbis)
     CStackFrame_Destructor(&frame, 2);
 }
 
-extern "C" void PostLoLoad(LO *plo);
+void PostLoLoad(LO *plo);
 
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
@@ -100,7 +100,7 @@ extern "C" void func_001A6178(LO *plo);
 extern "C" AMB *NewEmitter(int);
 
 struct AMB;
-extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 extern "C" void SetAmbRange(AMB *, float, float);
 
@@ -178,10 +178,10 @@ extern "C" void AddProxySlotSource(PROXY *pproxy, int sfxid, int sStart, int sFu
     }
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

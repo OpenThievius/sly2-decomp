@@ -5,7 +5,7 @@ struct BASIC;
 struct LO;
 struct SW;
 
-s32 FIsBasicDerivedFrom(struct BASIC *pbasic, s32 cid);
+int FIsBasicDerivedFrom(struct BASIC *pbasic, int cidBase);
 struct LO *PloFindSwObject_thunk(struct SW *psw, s32 grffso, s32 oid, struct LO *ploContext);
 extern struct SW B_003DD490;
 

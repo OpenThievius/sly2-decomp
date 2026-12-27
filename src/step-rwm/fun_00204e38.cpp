@@ -3,7 +3,7 @@
 #include "asega.h"
 #include "chn.h"
 extern QW g_2a2dd0;
-extern "C" int FAsegaGone(ASEGA *);
+extern "C" s32 FAsegaGone(ASEGA *asega);
 extern "C" CHN *PchnFindAseg(void *, void *, int, int);
 extern "C" QW func_00204E38(float t, void *plo, ASEGA *asega)
 {

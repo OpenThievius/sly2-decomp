@@ -4,10 +4,10 @@
 #include "asega.h"
 #include "xf.h"
 
-extern "C" int FAsegaGone(ASEGA *);
+extern "C" s32 FAsegaGone(ASEGA *asega);
 void UpdateAsegaIeaCur__FP5ASEGA(ASEGA *);
 extern "C" int FActDrivesXf(ACTASEG *);
-extern "C" void WakeXf(ALO *, XF *);
+extern "C" void WakeXf(SO *pso, XF *pxf);
 extern "C" void SnapAsega(ASEGA *, int);
 
 /* how SeekAsega reads its time */

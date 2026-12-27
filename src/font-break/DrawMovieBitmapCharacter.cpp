@@ -25,7 +25,7 @@ struct BITMAPCHARACTER {
 extern "C" {
 extern VIFS g_2dea28;
 DRAWENTRY *AddDrawEntry(void);
-void CopyQuadwords(void *, void *, int);
+void CopyQuadwords(s128 *destination, s128 *source, s32 count);
 
 /* pads so that the data after the next code word starts on a quadword */
 static inline void PadCode(VIFS *pv) { while (((sptr)pv->pbCur & 0xF) != 0xC) { *(int *)pv->pbCur = 0; pv->pbCur = pv->pbCur + 4; } }
@@ -69,7 +69,7 @@ static inline void AddDirect(VIFS *pv, int cqw, void *pqw)
     PadCode(pv);
     *(int *)pv->pbCur = cqw | VIF_CODE_DIRECT;
     pv->pbCur += 4;
-    CopyQuadwords(pv->pbCur, pqw, cqw);
+    CopyQuadwords((s128 *)pv->pbCur, (s128 *)pqw, cqw);
     pv->pbCur += cqw * 16;
 }
 

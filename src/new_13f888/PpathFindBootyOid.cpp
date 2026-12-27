@@ -9,7 +9,6 @@
 void CopyAb(void *destination, void *source, unsigned int count);
 
 extern "C" {
-CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEDATA *pbBase);
 int SymidFindSymtab(SYMTAB *symtab, const char *name);
 void *AllocateBackMemory(ALLOCREQ *);
 extern SW B_003DD490;
@@ -26,7 +25,7 @@ static inline SYMTAB *SymtabOfSave(SAVEVARS *psavevars)
 }
 
 // Reads one of the game's save variables.
-static inline CRef RefGetGameSaveValue(SAVEPATH *ppath, SAVEDATA *pbBase)
+static inline CRef ReadGameSaveValue(SAVEPATH *ppath, SAVEDATA *pbBase)
 {
     return RefGetSaveValue(&B_003DD490.savevars, ppath, pbBase);
 }
@@ -67,7 +66,7 @@ extern "C" SAVEPATH *PpathFindBootyOid(int oid)
             for (int index = 0; index < 15; index++) {
                 asym[6] = index;
                 path.csym = 7;
-                ref = RefGetGameSaveValue(&path, &B_003D4A60);
+                ref = ReadGameSaveValue(&path, &B_003D4A60);
                 if (ref.m_tag.m_n == oid) {
                     ALLOCREQ reqSymid;
                     ALLOCREQ reqPath;

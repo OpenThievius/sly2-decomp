@@ -4,6 +4,7 @@
 #include "gcnode.h"
 #include "sw.h"
 typedef GCNODE<PROC_SIZE> PROCNODE;
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 extern PROCNODE *B_002DD2B0;
 extern PROCNODE *B_002DD2B8;
@@ -11,7 +12,6 @@ extern PROCNODE *B_00452110[];
 extern SLOTHEAP B_00452120;
 extern unsigned g_2dd598[];
 void UnlinkProcNode(PROCNODE *);
-void FreeSlotheapPv(SLOTHEAP *, void *);
 }
 
 static inline PROCNODE *ProcNodeFromLink(unsigned index, unsigned pool) {

@@ -49,7 +49,7 @@ void ShutdownCatalog(void) {
     ResetSlotheap(&B_004521E8);
 }
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -88,37 +88,37 @@ extern s32 B_00452170;
 void StaticInitSlotheaps_12aeb0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((struct SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((struct SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign((struct SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((struct SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign((struct SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign((struct SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
         if (++B_002DD300 == 1) {
-            CreateSlotheapSwAlign(&B_00452188, 0x20, 0x100, 0x10);
+            CreateSlotheapSwAlign((struct SLOTHEAP *)&B_00452188, 0x20, 0x100, 0x10);
         }
         if (++B_002DD304 == 1) {
-            CreateSlotheapSwAlign(&B_004521A0, 0x50, 0x100, 0x10);
+            CreateSlotheapSwAlign((struct SLOTHEAP *)&B_004521A0, 0x50, 0x100, 0x10);
         }
         if (++B_002DD308 == 1) {
-            CreateSlotheapSwAlign(&B_004521B8, 0x20, 0x40, 0x10);
+            CreateSlotheapSwAlign((struct SLOTHEAP *)&B_004521B8, 0x20, 0x40, 0x10);
         }
         if (++B_002DD30C == 1) {
-            CreateSlotheapSwAlign(&B_004521D0, 0xC, 0x40, 0x10);
+            CreateSlotheapSwAlign((struct SLOTHEAP *)&B_004521D0, 0xC, 0x40, 0x10);
         }
         if (++B_002DD310 == 1) {
-            CreateSlotheapSwAlign(&B_004521E8, 0x10, 0x20, 0x10);
+            CreateSlotheapSwAlign((struct SLOTHEAP *)&B_004521E8, 0x10, 0x20, 0x10);
         }
     }
 }

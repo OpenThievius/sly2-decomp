@@ -9,7 +9,7 @@ extern "C" {
 float GRandInRange(float, float);
 void SetGuardScript(GOAL *, void *, int, int);
 void SetSearchGoal(GOALSEARCH *, GOAL *);
-GOAL *func_00205438(STEPGUARD *, int);
+GOAL *func_00205438(STEP *, int);
 void func_00208540(STEPGUARD *, LO *);
 extern float D_002BE618[2];
 void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd) {

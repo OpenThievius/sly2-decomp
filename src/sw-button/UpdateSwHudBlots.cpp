@@ -5,6 +5,7 @@
 #define HUDBLOT_COUNT 4
 
 struct SMPA20F7E0;
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 int IsBlotMovieDrawn(SPRITEMOVIE *);
 float ApproachValueClampingVelocity(float, float, float, float, SMPA20F7E0 *, float *);
@@ -12,7 +13,6 @@ struct AMB;
 AMB *NewEmitter(s32 sfxid);
 struct AMB;
 struct LO;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern char D_002C3E88;
 extern float D_002C3E80;
 static inline float ClampLow(float value, float low) { return value < low ? low : value; }

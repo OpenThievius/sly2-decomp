@@ -7,7 +7,7 @@ struct SW;
 struct SCRIPTOBJ { u8 unknown_0x0[0x54]; void *data; };
 extern "C" SW B_003DD490;
 struct LO;
-extern "C" void PostLoLoad(LO *plo);
+void PostLoLoad(LO *plo);
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 struct LO;
 struct SO;

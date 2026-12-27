@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "script.h"
-void *PcmdAllocScript(void *, int, int);
+extern "C" void *PcmdAllocScript(SCRIPT *script, s32 type, s32 oid);
 void AddScriptContext(void *pscript, int oid)
 {
-    PcmdAllocScript(pscript, PCMDK_Context, oid);
+    PcmdAllocScript((SCRIPT *)pscript, PCMDK_Context, oid);
 }

@@ -9,7 +9,7 @@
 extern "C" {
 float GRandInRange(float, float);
 LO *func_00155A68(GOALPOSTWATCH *);
-GOAL *func_00205438(STEPGUARD *, int);
+GOAL *func_00205438(STEP *, int);
 struct LO;
 s128 PosLoWorld(LO *plo);
 float atan2f(float, float);

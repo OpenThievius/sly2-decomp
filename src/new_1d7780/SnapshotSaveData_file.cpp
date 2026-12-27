@@ -245,13 +245,11 @@ extern "C" void BuildSavePath_1D8A38(const char *, char *, SAVEPATH *);
 extern "C" void BuildSavePath_1D8A38(const char *, va_list, SAVEPATH *);
 #endif
 
-extern "C" CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, char *pbBase);
-
 extern "C" SAVEDATA B_003D4A60_1D8A38;
 
 static inline CRef GetSaveValue(SAVEPATH *path, SAVEDATA *data)
 {
-    return RefGetSaveValue(&B_003E0EA8, path, (char *)data);
+    return RefGetSaveValue(&B_003E0EA8, path, data);
 }
 
 extern "C" CRef func_001D8A38(const char *first, ...)
@@ -285,7 +283,7 @@ static inline CRef SetSaveValue(SAVEPATH *path, CRef *pvalue, SAVEDATA *data)
     return RefSetSaveValue(&B_003E0EA8, path, pvalue, (char *)data);
 }
 
-extern "C" CRef func_001D8B20(CRef *pvalue, const char *first, ...)
+extern "C" CRef func_001D8B20(const CRef &value, const char *first, ...)
 {
     CRef ref;
     ref.m_tagk = TAGK_Nil;
@@ -299,7 +297,7 @@ extern "C" CRef func_001D8B20(CRef *pvalue, const char *first, ...)
     BuildSavePath(first, args, &path);
     va_end(args);
 #endif
-    ref = SetSaveValue(&path, pvalue, &B_003D4A60);
+    ref = SetSaveValue(&path, (CRef *)&value, &B_003D4A60);
     return ref;
 }
 
@@ -360,7 +358,7 @@ extern "C" void *memset(void *, int, unsigned int);
 
 static inline CRef GetSaveValue_1D8D80(SAVEPATH *ppath, SAVEDATA *pbSave)
 {
-    return RefGetSaveValue(&B_003E0EA8, ppath, (char *)pbSave);
+    return RefGetSaveValue(&B_003E0EA8, ppath, pbSave);
 }
 
 static inline void SetGameSaveValue(SAVEPATH *ppath, CRef ref, SAVEDATA *pbSave)
@@ -421,8 +419,6 @@ struct DisplayReg64 { u64 dx : 12; u64 dy : 11; u64 rest : 41; };
 struct DisplayReg32 { u32 dx : 12; u32 dy : 11; u32 rest : 9; u32 hi; } __attribute__((aligned(8)));
 
 struct DisplayRegs { u8 unknown_0x0[0x18]; DisplayReg32 display0; u8 unknown_0x20[0x20]; DisplayReg64 display1; };
-
-extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
 
 extern "C" void SetSndPlaybackMode(SNDSYSTEM *, s32);
 
@@ -499,8 +495,8 @@ extern "C" void ApplyOptionsFromSave(SAVEDATA *psave)
 
 struct SLOTHEAP;
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 c, s32 cbAlign);
 
 // how many modules use each shared node heap
 extern s32 B_002DD2E0;

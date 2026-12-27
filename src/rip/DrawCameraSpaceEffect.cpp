@@ -8,12 +8,12 @@
 #include "vectorquad.h"
 #include "ripkinds.h"
 
+int DrawEffectAt(RIP *effect, QW pos, MATRIX3Q *rotation);
 extern "C" {
 QW ConvertCmScreenToWorld(CM *, QW);
 MATRIX3Q MatMulMatTransMat(MATRIX3Q *, MATRIX3Q *);
 void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *, float *, VECTOR *);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
-int DrawEffectAt(RIP *, QW, MATRIX3Q *);
 extern CM B_002DDF40;
 }
 

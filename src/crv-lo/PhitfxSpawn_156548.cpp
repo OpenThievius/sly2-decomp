@@ -8,7 +8,7 @@ extern "C" char D_002CE2B8;
 #include "basichold.h"
 extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 struct DL;
-extern "C" void AppendDlEntry(DL *pdl, void *pv);
+void AppendDlEntry(DL *pdl, void *pv);
 struct CFrame;
 extern "C" void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 extern "C" void PhitfxSpawn_156548(HITFXDEF *pdef, QW pos, LO *ploTarget, HITFX **pphitfx)

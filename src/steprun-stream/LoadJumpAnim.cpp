@@ -4,10 +4,11 @@
 #include "sly2.h"
 #include "chn.h"
 #include "guard.h"
+#include "asega.h"
 
 extern "C" {
 CHN *PchnFindAseg(void *paseg, int owner, int, int);
-float *PeaFindAsegLabel(void *paseg, int label);
+ASEGEVENT *PeaFindAsegLabel(ASEG *paseg, int id);
 void *PloFindSwObject_thunk(void *, int, int, int);
 extern char B_003DD490;
 
@@ -17,17 +18,17 @@ void LoadJumpAnim(JUMPANIM *pjumpanim, int owner) {
     if (pjumpanim->fLoaded == 0 &&
         (pjumpanim->pobject != 0 ||
          (pjumpanim->pobject = PloFindSwObject_thunk(&B_003DD490, 4, pjumpanim->field_0x0, owner), pjumpanim->pobject != 0))) {
-        float *plabelStart = PeaFindAsegLabel(pjumpanim->pobject, 0x22);
+        ASEGEVENT *plabelStart = PeaFindAsegLabel((ASEG *)pjumpanim->pobject, 0x22);
         if (plabelStart != 0) {
-            float *plabelSeek2 = PeaFindAsegLabel(pjumpanim->pobject, 0x23);
+            ASEGEVENT *plabelSeek2 = PeaFindAsegLabel((ASEG *)pjumpanim->pobject, 0x23);
             if (plabelSeek2 != 0) {
-                float *plabelSeek3 = PeaFindAsegLabel(pjumpanim->pobject, 0x24);
+                ASEGEVENT *plabelSeek3 = PeaFindAsegLabel((ASEG *)pjumpanim->pobject, 0x24);
                 if (plabelSeek3 != 0) {
-                    float tSeek1 = *plabelStart;
+                    float tSeek1 = plabelStart->tLocal;
                     pjumpanim->tSeek1 = tSeek1;
-                    float tSeek2 = *plabelSeek2;
+                    float tSeek2 = plabelSeek2->tLocal;
                     pjumpanim->tSeek2 = tSeek2;
-                    float tSeek3 = *plabelSeek3;
+                    float tSeek3 = plabelSeek3->tLocal;
                     pjumpanim->tSeek3 = tSeek3;
                     pjumpanim->dtMin = tSeek3 - tSeek2;
                     pjumpanim->dtFlight = tSeek3 - tSeek1;

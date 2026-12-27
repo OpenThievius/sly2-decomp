@@ -6,6 +6,7 @@
 #include "sw.h"
 extern SW B_003DD490;
 #endif
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 #ifdef __mips__
 extern ROGWINDOW B_003E1A78[];
@@ -19,7 +20,6 @@ extern char B_003DD4BC[];
 #endif
 struct LO;
 s32 FIsLoInWorld(LO *lo);
-void AppendDlEntry(void *, void *);
 }
 ROGWINDOW *func_001BEB28(RTALO *alo)
 {
@@ -41,7 +41,7 @@ ROGWINDOW *func_001BEB28(RTALO *alo)
                     *pflag = 1;
                     pso->Add();
                     if (FIsLoInWorld(pso) == 0) {
-                        AppendDlEntry(B_003DD4BC, (void *)pso->proot);
+                        AppendDlEntry((DL *)B_003DD4BC, (void *)pso->proot);
                         ((ROOT *)pso->prootEntry)->plo->Slot23();
                     }
                 }

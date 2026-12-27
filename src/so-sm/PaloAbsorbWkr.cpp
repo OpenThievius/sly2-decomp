@@ -11,11 +11,11 @@ extern SW B_003DD490;
 #endif
 
 
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 SO *func_001A5BF0(LO *);
 int GrficFromAlo(SO *, int);
 char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
-void AppendDlEntry(DL *, void *);
 void ClearDle__FP3DLE(DLE *);
 #ifdef __mips__
 extern SLOTHEAP B_003E15A8;

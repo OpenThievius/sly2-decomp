@@ -6,7 +6,6 @@
 #include "pathzone.h"
 #include "link.h"
 extern "C" {
-void func_001EEF98(GOAL *);
 s32 func_0017E570(struct GOALFOLLOWROUTE *pgoal);
 int func_0017EAE8(void *);
 int func_0017E5F0(GOALFOLLOWROUTE *);

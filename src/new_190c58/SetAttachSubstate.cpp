@@ -21,19 +21,19 @@
 #include "slypart.h"
 #include "new_204250_api.h"
 
+void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
-int FIsBasicDerivedFrom(BASIC *plo, int cid);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;
 s128 PosLoWorld(LO *plo);
 void FindCrvClosestPointAll(CRV *pcrv, QW pos, void *pfn, QW *pposClosest, QW *pnormal, float *pu, float *ps);
 void SetHbskHbsks(HBSK *phbsk, int hbsks);
-void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 void func_00204F78(SO *pso, SO *psoOther, int fAdd);
 void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pdpos);
 MATRIX4 *PmatLoWorld(LO *plo);
 AMB *NewEmitter(s32 sfxid);
-void SetEmitterUnpositioned(AMB *pamb, LO *plo);
 void VirtualRefPtr_Assign(void **ppv, void *pv);
 void func_002046F0(void *pstep, void *plo);
 void FixStepAngularVelocity__FP4STEP(STEP *pstep);

@@ -13,13 +13,13 @@
 // by the square of the animation's rate, and a guided jump aims a look-at at the predicted landing.
 struct SW;
 extern SW D_3DD490;
+void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" {
 struct ALO;
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct BASIC;
-void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 void ClearGuardPathMode(STEPGUARD *pguard);
 void DisableFallCheck(FALLCHECK *);
 void EndJumperFlight(JUMPER *);

@@ -44,6 +44,7 @@ SLY2_OFFSET_CHECK(GOAL, cActiveLinked, 0x20);
 /* Functions that several sources call. */
 extern "C" {
 void Goal_Pop(GOAL **ppgoal);
+void func_001EEF98(GOAL *pgoal); /* GOAL's Update, which does nothing: subclasses' Update methods call it first */
 }
 #endif
 

@@ -20,7 +20,7 @@ struct ICONSYS {
 };
 extern "C" {
 void ConvertAsciiToSjis(const char *src, unsigned short *dest);
-char *strcpy(char *destination, char *source);
+char *strcpy(char *destination, const char *source);
 int sprintf(char *, const char *, ...);
 }
 int CreateMemoryCardFile(SAVE *save, const char *path, void *buffer, int byteCount);

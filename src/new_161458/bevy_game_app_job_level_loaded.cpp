@@ -23,7 +23,6 @@ struct LO;
 LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 void PostTaskJobEvent(struct TASK *task);
 struct SAVEPATH;
-CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
 void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
 void SetSwCurrentJob(SW *psw, JOB *pjob);
 void SetSwCurrentTask(SW *psw, TASK *ptask);

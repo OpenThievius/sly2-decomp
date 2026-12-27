@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "splicenodes.h"
+struct SLOTHEAP;
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 void VarbPtr_Destructor(VARB **, int);
 struct CRef;
 void CRef_Destruct(CRef *pref);
 void UnlinkVarbNode(VARB *);
-void FreeSlotheapPv(void *, void *);
 extern char B_004520D0[];
 }
 void VarbPtr_Assign(VARB **ppvarb, VARB *pvarb)
@@ -18,7 +19,7 @@ void VarbPtr_Assign(VARB **ppvarb, VARB *pvarb)
             VarbPtr_Destructor(&pvarbOld->pvarbNext, 2);
             CRef_Destruct(&pvarbOld->ref);
             UnlinkVarbNode(pvarbOld);
-            FreeSlotheapPv(B_004520D0, pvarbOld);
+            FreeSlotheapPv((SLOTHEAP *)B_004520D0, pvarbOld);
         }
     }
     *ppvarb = pvarb;

@@ -3,12 +3,12 @@
 #include "sw.h"
 extern SW B_003DD490;
 
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 struct BASIC;
 void Basic_FreeSubscribers(BASIC *basic);
 struct CFrame;
 void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
-void FreeSlotheapPv(SLOTHEAP *, void *);
 void SidebagPtr_Assign(void *, void *);
 
 void Asega_Release(ASEGA *pasega)

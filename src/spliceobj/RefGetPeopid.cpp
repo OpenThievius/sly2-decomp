@@ -36,11 +36,12 @@ struct EOPID {
 #include "eopid.h"
 #endif
 extern char B_00452170[];
+struct SLOTHEAP;
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 CMethod *PmethodNew(void);
 void func_00259CF8(HMETHOD *, CMethod *);
 void func_00256120(CMethod *);
-void FreeSlotheapPv(void *, void *);
 CRef *SetScriptValueHostFunction(CRef *, CMethod *);
 CRef *SetScriptValueBool(CRef *, int);
 CRef *SetF32__4CReff(CRef *, float);
@@ -60,7 +61,7 @@ struct HMETHOD {
         CMethod *pmethod = p;
         if (pmethod != 0 && --pmethod->node.cref == 0) {
             func_00256120(pmethod);
-            FreeSlotheapPv(B_00452170, pmethod);
+            FreeSlotheapPv((SLOTHEAP *)B_00452170, pmethod);
         }
     }
 };

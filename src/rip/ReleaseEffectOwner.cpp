@@ -17,7 +17,7 @@ struct SL;
 extern "C" SL *PdlFromSwCid(SW *psw, s32 cid);
 struct SL;
 extern "C" void RemoveSlEntry(SL *list, void *entry);
-extern "C" void FreeSlotheapPv(void *, RIPG *);
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 /* Takes an effect owner out of the world: its effects, its contact record and its entry in the class list, then frees its slot. */
 void ReleaseEffectOwner(RIPG *owner)

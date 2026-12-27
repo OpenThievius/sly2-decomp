@@ -36,7 +36,7 @@ extern "C" QW g_2a2dd0; // the zero vector
 
 // The velocity that lobs a shot from origin to target under gravity, its launch angle raised from the line to the target (level,
 // when the target is below) toward vertical by the fraction sin(blend); the zero vector when there is none.
-extern "C" QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW origin, QW target, float blend, QW gravity, SO *pso)
+extern "C" QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW origin, QW target, float blend, QW gravity)
 {
     float sinBlend = sinf(blend);
     VECTORQUAD flat;
@@ -281,10 +281,10 @@ extern "C" void LaunchSoAtTarget(LAUNCH *plaunch, SO *pso)
 #define DEFAULT_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define NODE_HEAP_ALIGNMENT 0x10
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

@@ -5,6 +5,7 @@
 #include "jt.h"
 struct AMB;
 
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 extern int D_002C3258[];
 extern SW B_003DD490;
@@ -13,14 +14,13 @@ void Menu_Update(MENU *menu);
 int FJoyButtonPressed(JOY *, int);
 struct PO;
 PO *PpoSwFocusBase(SW *psw);
-int FIsBasicDerivedFrom(void *, int);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void GadgetMenu_SetPage(GADGETMENU *, int);
 struct MENU;
 void Menu_UpdateStick(MENU *pthis);
 struct MENU;
 void Menu_SetDialog(MENU *self, int kind, int arg);
 AMB *NewEmitter(int);
-void SetEmitterUnpositioned(AMB *, LO *);
 void EquipJtGadget(void *, int, int);
 void GadgetMenu_Update(GADGETMENU *menu)
 {
@@ -32,7 +32,7 @@ void GadgetMenu_Update(GADGETMENU *menu)
         return;
     }
     void *pjt = PpoSwFocusBase(&B_003DD490);
-    if (pjt == 0 || FIsBasicDerivedFrom(pjt, CID_JT) == 0) {
+    if (pjt == 0 || FIsBasicDerivedFrom((BASIC *)pjt, CID_JT) == 0) {
         GadgetMenu_SetPage(menu, -1);
         return;
     }

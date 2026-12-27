@@ -3,7 +3,6 @@
 #include "goal.h"
 #include "goals.h"
 extern "C" {
-void func_001EEF98(GOALB2 *);
 int func_00209098(void *);
 void func_0017B9C0(GOALB2 *);
 void func_0017B8B0(GOALB2 *, int);

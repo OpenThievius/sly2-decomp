@@ -305,21 +305,21 @@ extern "C" int strlen(const unsigned char *string)
 
 extern "C" void CopyAb__FPvT0Ui_21ED58(void *, void *, u32);
 
-extern "C" u32 strlen_21ED58(char *);
+extern "C" u32 strlen_21ED58(const char *);
 
-extern "C" char *strcpy(char *destination, char *source) {
-    CopyAb__FPvT0Ui_21ED58(destination, source, strlen_21ED58(source) + 1);
+extern "C" char *strcpy(char *destination, const char *source) {
+    CopyAb__FPvT0Ui_21ED58(destination, (void *)source, strlen_21ED58(source) + 1);
     return destination;
 }
 
 extern "C" void CopyAb__FPvT0Ui_21EDA0(void *, void *, u32);
 
-extern "C" u32 strlen_21EDA0(char *);
+extern "C" u32 strlen_21EDA0(const char *);
 
-extern "C" char *strcat(char *destination, char *source) {
+extern "C" char *strcat(char *destination, const char *source) {
     u32 lengthDestination = strlen_21EDA0(destination);
     u32 length = strlen_21EDA0(source);
-    CopyAb__FPvT0Ui_21EDA0(destination + lengthDestination, source, length + 1);
+    CopyAb__FPvT0Ui_21EDA0(destination + lengthDestination, (void *)source, length + 1);
     return destination;
 }
 
@@ -348,10 +348,11 @@ void UpperizePchz(char *string) {
     }
 }
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

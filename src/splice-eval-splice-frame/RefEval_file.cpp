@@ -13,108 +13,87 @@
 
 struct CFrame;
 
-extern "C" CRef *CopyScriptValue(CRef *, CRef *);
+extern "C" CRef RefEvalSymbol(CPair *, CFrame *);
 
-extern "C" void RefEvalSymbol(CRef *, CPair *, CFrame *);
+extern "C" CRef RefEvalSet(CPair *, CFrame *);
 
-extern "C" void RefEvalSet(CRef *, CPair *, CFrame *);
+extern "C" CRef RefEvalDefine(CPair *, CFrame *);
 
-extern "C" void RefEvalDefine(CRef *, CPair *, CFrame *);
+extern "C" CRef EvalScriptAssert(CPair *, CFrame *);
 
-extern "C" void EvalScriptAssert(CRef *, CPair *, CFrame *);
+extern "C" CRef EvalScriptOperand(CPair *, CFrame *);
 
-extern "C" void EvalScriptOperand(CRef *, CPair *, CFrame *);
+extern "C" CRef EvalScriptIf(CPair *, CFrame *);
 
-extern "C" void EvalScriptIf(CRef *, CPair *, CFrame *);
+extern "C" CRef EvalScriptOr(CPair *, CFrame *);
 
-extern "C" void EvalScriptOr(CRef *, CPair *, CFrame *);
+extern "C" CRef EvalScriptAnd(CPair *, CFrame *);
 
-extern "C" void EvalScriptAnd(CRef *, CPair *, CFrame *);
+extern "C" CRef EvalScriptCond(CPair *, CFrame *);
 
-extern "C" void EvalScriptCond(CRef *, CPair *, CFrame *);
+extern "C" CRef EvalScriptCase(CPair *, CFrame *);
 
-extern "C" void EvalScriptCase(CRef *, CPair *, CFrame *);
+extern "C" CRef EvalScriptLet(CPair *, CFrame *);
 
-extern "C" void EvalScriptLet(CRef *, CPair *, CFrame *);
+extern "C" CRef EvalScriptWhile(CPair *, CFrame *);
 
-extern "C" void EvalScriptWhile(CRef *, CPair *, CFrame *);
+extern "C" CRef RefEvalLambda(CPair *, CFrame *);
 
-extern "C" CRef *RefEvalLambda(CRef *, CPair *, CFrame *);
+extern "C" CRef RefEvalBegin(CPair *, CFrame *);
 
-extern "C" void RefEvalBegin(CRef *, CPair *, CFrame *);
+extern "C" CRef RefEvalApply(CPair *, CFrame *);
 
-extern "C" void RefEvalApply(CRef *, CPair *, CFrame *);
-
-extern "C" CRef *RefEval(CRef *pref, CPair *ppair, CFrame *pframe)
+extern "C" CRef RefEval(CPair *ppair, CFrame *pframe)
 {
     switch (ppair->ref.m_tagk) {
     default:
-        CopyScriptValue(pref, &ppair->ref);
-        break;
+        return ppair->ref;
     case TAGK_Symid:
-        RefEvalSymbol(pref, ppair, pframe);
-        break;
+        return RefEvalSymbol(ppair, pframe);
     case TAGK_Pair: {
         CPair *head = ppair->ref.m_tag.m_ppair;
         switch (head->ref.m_tagk) {
         case SCRIPTTOKEN_Set:
-            RefEvalSet(pref, ppair, pframe);
-            break;
+            return RefEvalSet(ppair, pframe);
         case SCRIPTTOKEN_Define:
-            RefEvalDefine(pref, ppair, pframe);
-            break;
+            return RefEvalDefine(ppair, pframe);
         case SCRIPTTOKEN_Assert:
-            EvalScriptAssert(pref, ppair, pframe);
-            break;
+            return EvalScriptAssert(ppair, pframe);
         case SCRIPTTOKEN_Operand:
-            EvalScriptOperand(pref, ppair, pframe);
-            break;
+            return EvalScriptOperand(ppair, pframe);
         case SCRIPTTOKEN_If:
-            EvalScriptIf(pref, ppair, pframe);
-            break;
+            return EvalScriptIf(ppair, pframe);
         case SCRIPTTOKEN_Or:
-            EvalScriptOr(pref, ppair, pframe);
-            break;
+            return EvalScriptOr(ppair, pframe);
         case SCRIPTTOKEN_And:
-            EvalScriptAnd(pref, ppair, pframe);
-            break;
+            return EvalScriptAnd(ppair, pframe);
         case SCRIPTTOKEN_Cond:
-            EvalScriptCond(pref, ppair, pframe);
-            break;
+            return EvalScriptCond(ppair, pframe);
         case SCRIPTTOKEN_Case:
-            EvalScriptCase(pref, ppair, pframe);
-            break;
+            return EvalScriptCase(ppair, pframe);
         case SCRIPTTOKEN_Let:
-            EvalScriptLet(pref, ppair, pframe);
-            break;
+            return EvalScriptLet(ppair, pframe);
         case SCRIPTTOKEN_While:
-            EvalScriptWhile(pref, ppair, pframe);
-            break;
+            return EvalScriptWhile(ppair, pframe);
         case SCRIPTTOKEN_Begin:
-            RefEvalBegin(pref, ppair, pframe);
-            break;
+            return RefEvalBegin(ppair, pframe);
         case SCRIPTTOKEN_Lambda:
-            RefEvalLambda(pref, ppair, pframe);
-            break;
+            return RefEvalLambda(ppair, pframe);
         case SCRIPTTOKEN_Quote:
-            CopyScriptValue(pref, &head->next->ref);
-            break;
+            return head->next->ref;
         case SCRIPTTOKEN_Nil:
-            pref->SetTag(TAGK_Nil);
-            break;
+            return CRef(TAGK_Nil);
         default:
-            RefEvalApply(pref, ppair, pframe);
-            break;
+            return RefEvalApply(ppair, pframe);
         }
-        break;
     }
     }
-    return pref;
 }
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

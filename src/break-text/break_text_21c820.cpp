@@ -279,10 +279,10 @@ extern "C" void UpdateXfSegNode(SO *pso, SEGNODE *pnode)
     }
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

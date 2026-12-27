@@ -9,6 +9,8 @@
 extern CM B_002DDF40;          /* the camera manager */
 extern float D_002BD450[4];    /* [0]: how far a point may move before the pass restarts */
 
+void AppendDlEntry(DL *pdl, void *pv);
+void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 PO *PpoSwFocusBase(SW *psw);
 struct LO;
@@ -16,8 +18,6 @@ s128 PosLoWorld(LO *plo);
 void RemoveSwRootRaw(SW *psw, void *proot);
 void RetractSwRoot(SW *psw, void *proot);
 int FFindDlEntry(DL *pdl, void *pv);
-void AppendDlEntry(DL *pdl, void *pv);
-void RemoveDlEntry(DL *pdl, void *pv);
 }
 
 /* The world's per-frame update of its root objects: each is entered in or removed from dlRootNext by its LOACTIVE kind. A root whose

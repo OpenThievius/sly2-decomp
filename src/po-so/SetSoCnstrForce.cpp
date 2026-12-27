@@ -3,8 +3,8 @@
 #include "phys.h"
 #include "xf.h"
 
+void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
-void SetXfKind(SO *, XF *, int);
 void ConstrFromCnstr(SO *, XF *, int, void *);
 void func_001F8668(SO *alo, s64 hidden);
 

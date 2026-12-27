@@ -51,7 +51,7 @@ void SetJtState(SLY *, int, int);
 void ReblendAsegbl(ASEGBL *pasegbl);
 void UpdateZapPost(JTZAP *pzap);
 void UpdateJtSafePoints(SLY *);
-int FAsegaGone(int);
+s32 FAsegaGone(ASEGA *asega);
 void ReleaseAsegaHandle(void *);
 }
 float RadNormalize(float);
@@ -190,7 +190,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
     }
     UpdateZapPost((JTZAP *)psly->PvZap());
     UpdateJtSafePoints(psly);
-    if (psly->field_0x1310 && FAsegaGone(psly->field_0x1310)) {
+    if (psly->field_0x1310 && FAsegaGone((ASEGA *)psly->field_0x1310)) {
         ReleaseAsegaHandle(&psly->field_0x1310);
         psly->field_0x1314 = -1;
     }

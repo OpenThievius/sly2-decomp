@@ -2,20 +2,22 @@
 #include "sly2.h"
 #include "sw.h"
 #include "pairnode.h"
+#include "timedcall.h"
 extern SW B_003DD490;
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
-void FreeSlotheapPv(SLOTHEAP *, void *);
-void CGc_Collect(void *);
+struct Gc;
+void CGc_Collect(Gc *gc);
 void *func_002550A0(void *);
 extern SLOTHEAP B_004520A8;
 extern void *B_00452098[];
 extern unsigned B_002DD284;
 extern char g_2dd598;
-void *PpairNew(void)
+CPair *PpairNew(void)
 {
     if (!B_004520A8.pslotFree) {
-        if (!B_003DD490.fRootFrame || B_002DD284 >= 4) CGc_Collect(&g_2dd598);
+        if (!B_003DD490.fRootFrame || B_002DD284 >= 4) CGc_Collect((Gc *)&g_2dd598);
         if (!B_004520A8.pslotFree) {
             void *chunk = PvAllocSlotheapImpl(&B_004520A8);
             if (B_002DD284) FreeSlotheapPv(&B_004520A8, chunk);
@@ -26,6 +28,6 @@ void *PpairNew(void)
     func_002550A0(p);
     p->field_0x8 = -1;
     p->field_0x10 = 0;
-    return p;
+    return (CPair *)p;
 }
 }

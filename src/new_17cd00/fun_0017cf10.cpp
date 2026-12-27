@@ -5,7 +5,6 @@
 #include "clock.h"
 #include "smp.h"
 struct CRV;
-extern "C" void func_001EEF98(GOALB9 *);
 extern "C" int func_0017D188(GOALB9 *);
 extern "C" void func_0017D058(GOALB9 *, int);
 extern "C" float SWrapCrv(CRV *, float);

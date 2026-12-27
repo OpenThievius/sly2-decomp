@@ -789,7 +789,7 @@ extern "C" void func_00170828(GSB *gsb)
     FBuildUploadBitmapGifs(1, gsb, 0);
 }
 
-extern "C" SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, int, int, int);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern int B_002DD2E0;
 

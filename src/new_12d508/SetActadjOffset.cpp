@@ -5,7 +5,8 @@
 
 extern "C" {
 int FFloatsNear__Ffff(float, float, float);
-void WakeXf(ALO *, XF *);
+struct SO;
+void WakeXf(SO *pso, XF *pxf);
 extern QW g_2a2dd0;
 }
 
@@ -28,6 +29,6 @@ extern "C" void SetActadjOffset(ACTADJ *pactadj, QW offset)
     if (!Near3(g_2a2dd0, dpos)) {
         pactadj->act.pxf->posGoal = VectorAdd(pactadj->act.pxf->posGoal, dpos);
         pactadj->act.pxf->field_0xE0 = VectorAdd(pactadj->act.pxf->field_0xE0, dpos);
-        WakeXf(pactadj->act.palo, pactadj->act.pxf);
+        WakeXf((SO *)pactadj->act.palo, pactadj->act.pxf);
     }
 }

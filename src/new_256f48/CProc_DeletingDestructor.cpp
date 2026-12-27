@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "splicenodes.h"
+struct SLOTHEAP;
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 void CPairPtr_Destructor(CPair **, int);
 struct CRef;
@@ -7,7 +9,6 @@ void CRef_Destruct(CRef *pref);
 void UnlinkPairNode(CPair *);
 void UnlinkProcNode(CProc *);
 void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
-void FreeSlotheapPv(void *, void *);
 extern char B_004520A8[];
 extern char B_00452120[];
 }
@@ -19,7 +20,7 @@ static inline void ReleasePair(CPair *ppair)
             CPairPtr_Destructor(&ppair->next, 2);
             CRef_Destruct(&ppair->ref);
             UnlinkPairNode(ppair);
-            FreeSlotheapPv(B_004520A8, ppair);
+            FreeSlotheapPv((SLOTHEAP *)B_004520A8, ppair);
         }
     }
 }
@@ -33,5 +34,5 @@ extern "C" void CProc_DeletingDestructor(CProc *pproc, int grf)
         if (--pframe->node.cref == 0) CFrame_DeletingDestructor(pframe, 3);
     }
     UnlinkProcNode(pproc);
-    if (grf & 1) FreeSlotheapPv(B_00452120, pproc);
+    if (grf & 1) FreeSlotheapPv((SLOTHEAP *)B_00452120, pproc);
 }

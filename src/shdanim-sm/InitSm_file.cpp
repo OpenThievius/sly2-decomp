@@ -213,14 +213,14 @@ extern "C" void CSm_LoadFromBrx(SM *psm, BufferedStream *pbis)
 struct SW;
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
-extern "C" void PostLoLoad();
+void PostLoLoad(LO *plo);
 
 extern "C" struct SMA *PsmaApplySm_1F00C8(SM *, LO *, s32, s32);
 
 extern "C" SW B_003DD490;
 
 extern "C" void PostSmLoad(SM *psm) {
-    PostLoLoad();
+    PostLoLoad(psm);
     SMINIT *pinit = psm->pinit;
     if (pinit != 0) {
         LO *ploRoot = PloFindSwObject_thunk(&B_003DD490, 4, pinit->oidRoot, psm);
@@ -257,7 +257,7 @@ extern "C" char D_002D9768[];
 struct SLOTHEAP;
 extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
-extern "C" void AppendDlEntry(DL *, void *);
+void AppendDlEntry(DL *pdl, void *pv);
 
 struct CFrame;
 extern "C" void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
@@ -380,7 +380,7 @@ extern "C" void Basic_FreeSubscribers(BASIC *basic);
 
 extern "C" void CFramePtr_Assign_1F0538(CFrame **, CFrame *);
 
-extern "C" void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv);
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 extern "C" void SidebagPtr_Assign(CSidebag **, CSidebag *);
 
@@ -404,7 +404,7 @@ extern "C" int FSmaRetracted_1F0598(SMA *);
 extern "C" void RetractAsega(ASEGA *);
 
 struct DL;
-extern "C" void RemoveDlEntry(DL *pdl, void *pv);
+void RemoveDlEntry(DL *pdl, void *pv);
 
 extern DL B_003E126C_1F0598;
 
@@ -962,10 +962,10 @@ extern "C" void RetractSmaRef(SMA **ppsma)
 
 INCLUDE_ASM(0X1F1608);
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

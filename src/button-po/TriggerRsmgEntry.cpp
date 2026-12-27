@@ -7,7 +7,7 @@
 extern "C" int CploFindSwObjects_thunk(void *, int, int, int, int, void **);
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" SMA *PsmaFindAlo(void *paloRoot, int oid);
-extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" void SnapSmaToGoal(SMA *psma, int oid);
 extern "C" void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 void TriggerRsmgEntry(void *psw, RSMG *prsmg, int ploContext, int flags, void *subscriber, void **ppsma)

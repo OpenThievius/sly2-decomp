@@ -1,6 +1,7 @@
 #include "sly2.h"
-void *PcmdAllocScript(void *, int, int);
+struct SCRIPT;
+extern "C" void *PcmdAllocScript(SCRIPT *script, s32 type, s32 oid);
 void func_00170D50(void *pscript)
 {
-    PcmdAllocScript(pscript, 12, -1);
+    PcmdAllocScript((SCRIPT *)pscript, 12, -1);
 }

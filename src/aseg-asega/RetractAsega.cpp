@@ -4,10 +4,10 @@
 #include "sly2.h"
 extern SW B_003DD490;
 
-extern "C" int FAsegaGone(ASEGA *);
+extern "C" s32 FAsegaGone(ASEGA *asega);
 extern "C" void SetAsegaHandsOff(ASEGA *, int);
 struct DL;
-extern "C" void RemoveDlEntry(DL *pdl, void *pv);
+void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" void RemoveXfAct(ALO *, XF *, ACT *);
 extern "C" void FreeAct(void *pact);
 extern "C" void func_0012CE70(PARTLINK *);

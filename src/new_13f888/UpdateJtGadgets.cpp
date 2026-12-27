@@ -5,6 +5,7 @@
 #include "shopmenu.h"
 /* the emitter started when a gadget is refused */
 #define EMITTER_GADGET_REFUSED 0x2E
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 int GetJtPower(JT *);
@@ -12,7 +13,6 @@ struct AMB;
 AMB *NewEmitter(s32 sfxid);
 struct AMB;
 struct LO;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern GADGETDEF D_002BCD00[];
 extern int D_002C3258[];
 void UpdateJtGadgets(JT *self)

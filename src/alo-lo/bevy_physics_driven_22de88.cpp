@@ -20,7 +20,7 @@ struct XFMIRROR;
 /* a value on the stack, passed by address and read as one quadword */
 union GOALVECTOR { QW q; VECTOR v; s32 word[4]; };
 
-void SetXfKind(ALO *, XF *, int);
+void SetXfKind(SO *pso, XF *pxf, int kind);
 
 extern "C" {
 extern SW B_003DD490;

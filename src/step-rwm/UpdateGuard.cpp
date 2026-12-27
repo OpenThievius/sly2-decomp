@@ -15,7 +15,7 @@ extern "C" void func_0020ACC0(STEPGUARD *);
 extern "C" void UpdateFallCheck(FALLCHECK *);
 extern "C" void UpdateGuardDamage(GUARDDAMAGE *);
 extern "C" void func_002097E0(GUARDHEADING *);
-extern "C" int FAsegaGone(ASEGA *);
+extern "C" s32 FAsegaGone(ASEGA *asega);
 extern "C" void ReleaseAsegaHandle(ASEGA **);
 extern "C" QW g_2a2dd0;
 

@@ -10,7 +10,7 @@ struct SO;
 extern SW B_003DD490;
 extern "C" {
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(void *, void *), void *, int *, GEOM ***);
-CRef RefFromAplo(int, LO **);
+extern "C" CRef RefFromAplo(int cplo, LO **aplo);
 CRef *CopyScriptValue(CRef *, CRef *);
 }
 extern "C" CRef *RefOpFindObjectsInBoundingBox(CRef *pret, int carg, CRef *aref, CFrame *pframe)

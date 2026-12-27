@@ -5,7 +5,7 @@
 #include "goals.h"
 #include "goal.h"
 extern "C" {
-GOAL *func_00205438(STEPGUARD *, int);
+GOAL *func_00205438(STEP *, int);
 }
 
 /* GoalPostRun_SetState */

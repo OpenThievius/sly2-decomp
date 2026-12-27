@@ -67,17 +67,15 @@ extern SAVE B_002E65E0_1B0878;
 extern MEMCARDMENU B_002E6550;
 
 #ifdef __mips__
-extern void * B_003E0FE4;
+extern SAVEPATH *B_003E0FE4;
 #else
-#define B_003E0FE4 (*(void * *)&B_003DD490.psavepathAutosaveWarned)
+#define B_003E0FE4 (B_003DD490.psavepathAutosaveWarned)
 #endif
 
 
 extern "C" void bevy_camera_follow_activity_1B0878(void *, int, int);
 
 extern "C" void RestartBootQueue();
-
-extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 
 extern "C" void MemcardMenu_SetState(MEMCARDMENU *, int);
 
@@ -141,8 +139,8 @@ extern "C" void func_001B09A8(PAUSEITEM *pitem) {
     }
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -172,22 +170,22 @@ extern s32 B_00452170;
 void StaticInitSlotheaps_1b0a20(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "script.h"
 
-void PostLoLoad(struct SCRIPT *script);
+struct LO;
+void PostLoLoad(struct LO *plo);
 void ResolveScriptObjects(struct SCRIPT *script);
 
 void PostLoadScript(struct SCRIPT *script) {
-    PostLoLoad(script);
+    PostLoLoad((struct LO *)script);
     ResolveScriptObjects(script);
 }

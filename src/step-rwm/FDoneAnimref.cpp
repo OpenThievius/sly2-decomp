@@ -3,7 +3,7 @@
 #include "stepguard.h"
 #include "sma.h"
 extern "C" {
-int FAsegaGone(ASEGA *);
+s32 FAsegaGone(ASEGA *asega);
 int FSmaRetracted(SMA *);
 struct JUMPER;
 s32 FJumperDone(struct JUMPER *pjumper);

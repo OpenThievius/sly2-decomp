@@ -29,7 +29,7 @@ QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
 struct ACTVAL;
 ACTVAL *func_0012DE58(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
-MATRIX3Q ConvertXfMat(int, XF *, MATRIX4 *);
+MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 struct MATRIX3;
 QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 struct ACT1;
@@ -95,7 +95,7 @@ extern "C" void func_001CCC88(CARRYPART *pcarry, SO *pso)
     QW vel = ConvertXfVec(0, pso->pxfLinear->pxfParent, vEnd);
     pcarry->act94 = func_0012DE58(tDone, (ALO *)pso, pso->pxfLinear, 5, pos, vel);
     MATRIX3Q matRot;
-    matRot = ConvertXfMat(0, pso->pxfAngular->pxfParent, &matLaunch);
+    matRot = ConvertXfMat(0, pso->pxfAngular->pxfParent, (const MATRIX3Q *)&matLaunch);
     pcarry->act9C = func_0012DC18((ALO *)pso, pso->pxfAngular, 5, 9, 2, DecomposeRotateMatrixEuler((MATRIX3 *)&matRot));
     if (pso->pxfAngular->pactFirst == pcarry->act9C)
         pso->pxfAngular->tArrive = tDone;

@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "goals.h"
-extern "C" void func_001EEF98();
 extern "C" s32 func_001EF0A8(GOAL *goal);
 extern "C" int FGoalAnimDone(GOAL *);
 extern "C" void func_00175488(GOALREACT *, int);
 extern "C" void func_00175600(GOALREACT *pgoal)
 {
-    func_001EEF98();
+    func_001EEF98(pgoal);
     for (;;) {
         if (func_001EF0A8(pgoal) != 0)
             return;

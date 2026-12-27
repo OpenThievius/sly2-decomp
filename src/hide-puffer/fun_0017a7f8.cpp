@@ -6,7 +6,6 @@
 #include "goals.h"
 #include "clock.h"
 #include "hitfx.h"
-extern "C" void func_001EEF98(void);
 extern "C" void func_0017A8C8(GOALB0 *, int);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
@@ -15,7 +14,7 @@ extern "C" SW B_003DD490;
 extern "C" float D_FLT_002BE6C0;
 void func_0017A7F8(GOALB0 *pgoal)
 {
-    func_001EEF98();
+    func_001EEF98(pgoal);
     int state;
     do {
         state = pgoal->state;

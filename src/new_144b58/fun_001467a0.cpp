@@ -8,7 +8,6 @@
 #include "goals.h"
 #include "stepguard.h"
 extern "C" {
-void func_001EEF98(void *);
 struct LO;
 s32 FIsLoInWorld(LO *lo);
 struct LO;

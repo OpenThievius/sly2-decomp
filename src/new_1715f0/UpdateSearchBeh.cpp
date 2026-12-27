@@ -6,7 +6,6 @@
 #include "stepguard.h"
 #include "goals.h"
 extern "C" {
-void func_001EEF98(GOALSEARCH *);
 s32 func_001EF0A8(GOAL *goal);
 s32 FGoalAnimDone(struct GOALANIM *goal);
 int func_00209098(STEPGUARD *pguard);
@@ -16,8 +15,7 @@ int func_00172658(GOAL *pgoal);
 QW func_00172760(GOALSEARCH *);
 void func_00172560(GOALSEARCH *);
 void func_00172F10(GOALSEARCH *);
-struct CARY;
-void func_002562A8(CARY *pary);
+void func_002562A8(GOALTARGET *ptarget);
 void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 s32 GoalGoto_FArrived(struct GOALGOTO *pgoal);
 s32 GoalGoto_FBlocked(GOALGOTO *pgoal);
@@ -46,7 +44,7 @@ extern "C" void UpdateSearchBeh(GOALSEARCH *search)
                 } else {
                     QW pos = func_00172760(search);
                     GOALTARGET target;
-                    func_002562A8((CARY *)&target);
+                    func_002562A8(&target);
                     target.pos = pos;
                     SetGoalTarget((GOALGOTO *)search->pgoalChild, &target);
                 }

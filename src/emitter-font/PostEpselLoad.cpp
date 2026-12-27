@@ -8,7 +8,6 @@ extern int D_002BE26C;
 extern int D_002BE270;
 extern char B_002DFC00;
 extern "C" void PostBlotLoad(BLOT *);
-extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
 extern "C" void ResetPadStepRepeat(char *);
 // steer-ok: GetSaveFloat and GetSaveInt read the value through an inline return, which shortens its live range and raises its allocation priority (matching.md "Register allocation"); the two CRef temporaries share one frame slot
 static inline float GetSaveFloat(SAVEPATH *path)

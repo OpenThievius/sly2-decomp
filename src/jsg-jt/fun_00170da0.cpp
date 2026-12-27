@@ -1,6 +1,6 @@
 #include "script.h"
-extern "C" PCMDVALUE *PcmdAllocScript(void *self, int type, int arg);
+extern "C" void *PcmdAllocScript(SCRIPT *script, s32 type, s32 oid);
 void func_00170DA0(void *self, int arg, int value)
 {
-    PcmdAllocScript(self, PCMDK_Anim, arg)->value = value;
+    ((PCMDVALUE *)PcmdAllocScript((SCRIPT *)self, PCMDK_Anim, arg))->value = value;
 }

@@ -227,7 +227,7 @@ extern "C" void SetBinocState(BINOC *binoc, int state)
     ApplyAsegToHandle(paseg, (ALO *)binoc->pjt, 0.0f, 1.0f, 1, &binoc->pasega);
 }
 
-extern "C" int FAsegaGone(ASEGA *);
+extern "C" s32 FAsegaGone(ASEGA *asega);
 extern "C" void SetBinocState_19D330(BINOC *, int);
 extern "C" void SetStepRadTarget(STEP *, float);
 extern "C" void UpdateBinocHud_19D330(BINOCHUD *);
@@ -504,8 +504,8 @@ void SetBinocHudBlot(BINOCHUD *phud, BLOT *pblot)
     phud->pblotCur = phud->pblotB;
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

@@ -26,7 +26,6 @@ void SetCmLookAt(CM *, QW, QW, float, float);
 QW PosCplookEye(CPLOOK *);
 struct SAVEPATH;
 struct SAVEDATA;
-CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
 void CRef_Destruct(CRef *);
 float RadNormalize__Ff(float);
 extern CLQ D_002BD980;

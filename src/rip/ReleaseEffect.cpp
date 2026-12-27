@@ -4,7 +4,7 @@
 #include "rip.h"
 extern SW B_003DD490;
 struct SLOTHEAP;
-extern "C" void FreeSlotheapPv(SLOTHEAP *heap, void *item);
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 #define MESSAGE_EFFECT_ENDED 8
 

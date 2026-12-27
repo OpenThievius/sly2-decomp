@@ -43,7 +43,7 @@ void SetAttachSubstate(ATTACH *, int);
 s32 FAsegaGone(ASEGA *asega);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
-void ClearVjoyPresses(char *pvjoy, int grfbtn);
+void ClearVjoyPresses(JOY *pjoy, int grfbtn);
 struct JMP;
 void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
@@ -104,7 +104,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
             }
         binoc:
             if (GrfbtnVjoyPressedWithin(pjoy, 0x400, 0.15f) && pattach->pjt->FCanUseGadget(3)) {
-                ClearVjoyPresses((char *)pjoy, 0x400);
+                ClearVjoyPresses(pjoy, 0x400);
                 StartBinoc((BINOC *)pattach->pjt->PvBinoc(), 0, 0, 0);
             }
             break;
@@ -231,7 +231,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
             jump:
                 SetJmpState((JMP *)pattach->pjt->PvJmp(), 1, 0, 0);
             } else if (GrfbtnVjoyPressedWithin(pjoy, 0x400, 0.15f) && pattach->pjt->FCanUseGadget(3) && (pattach->kind == 0 || pattach->kind == 13)) {
-                ClearVjoyPresses((char *)pjoy, 0x400);
+                ClearVjoyPresses(pjoy, 0x400);
                 StartBinoc((BINOC *)pattach->pjt->PvBinoc(), 0, 0, 0);
             } else if (pattach->noHold == 0 && (B_002DFBC4 & 1) == 0 && !(pjoy->grfbtn & JOYBTN_Circle)) {
                 pattach->pjt->SetMode(0);

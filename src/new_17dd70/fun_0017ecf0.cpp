@@ -16,8 +16,7 @@ void UpdateCrvExcludedRanges(CRVEX *pranges);
 struct LM;
 LM *PgFindCrvExcludedRange(CRVEX *pranges, float s);
 void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
-struct CARY;
-void func_002562A8(CARY *pary);
+void func_002562A8(GOALTARGET *ptarget);
 void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 }
 extern "C" void func_0017ECF0(GOALFOLLOWCURVE *pgoal, int force)
@@ -58,7 +57,7 @@ extern "C" void func_0017ECF0(GOALFOLLOWCURVE *pgoal, int force)
     GetPathPosFromS((CRVRANGES *)pgoal->pcrv, &pgoal->pos, 0, sNew);
     GOAL *pgoalChild = pgoal->pgoalChild;
     GOALTARGET target;
-    func_002562A8((CARY *)&target);
+    func_002562A8(&target);
     target.pos = pgoal->pos;
     SetGoalTarget((GOALGOTO *)pgoalChild, &target);
 }

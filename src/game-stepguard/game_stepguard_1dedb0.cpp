@@ -213,7 +213,7 @@ extern "C" void UpdateLaser(LASER *plaser) {
 extern "C" void GetLaserBeamPoints(LASER *, BEAM *, QW *, float *);
 
 struct DL;
-extern "C" void AppendDlEntry(DL *pdl, void *pv);
+void AppendDlEntry(DL *pdl, void *pv);
 
 #ifdef __mips__
 extern "C" char B_003E11C4[];
@@ -367,8 +367,8 @@ extern "C" void AddLaserBeam(LASER *plaser, int oid0, int kind0, int oid1, int k
     }
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 /* the reference counts of the six static slot heaps */
 extern s32 B_002DD2E0;

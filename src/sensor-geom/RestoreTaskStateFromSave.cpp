@@ -2,7 +2,6 @@
 #include "gamesave.h"
 #include "cref.h"
 #include "job.h"
-extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
 void RestoreTaskStateFromSave(TASK *task)
 {
     int state = 0;

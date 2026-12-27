@@ -7,6 +7,8 @@
 #include "joy.h"
 #include "job.h"
 struct EPISODEDESC;
+struct AMB;
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 int CGc_FFindScreen(void *);
 int FBlotLabelPlaying(BLOT *, int);
@@ -21,11 +23,9 @@ struct MOVIE;
 void QueueMovie(CMpeg *mpeg, const MOVIE *movie);
 struct SAVEPATH;
 struct SAVEDATA;
-CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
 void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
 struct AMB;
 struct LO;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 void UpdateBlotMovie(BLOT *);
 int UpdateJoyNavX(JOY *);
 int UpdateJoyNavY(JOY *, int);

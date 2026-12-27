@@ -8,7 +8,6 @@ int FGuardScriptDone(GOAL *pgoalChild);
 void GoalIdle_SetState(GOALIDLE *, int);
 int func_00209098(STEPGUARD *);
 int func_001EF0A8(GOAL *);
-void func_001EEF98(GOAL *);
 }
 extern "C" void GoalIdle_Update(GOALIDLE *pgoal)
 {

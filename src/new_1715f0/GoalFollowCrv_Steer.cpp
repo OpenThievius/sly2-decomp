@@ -19,7 +19,7 @@ struct LINKENTRY : LINK {
 };
 
 extern "C" {
-VectorHolder PosLoWorld(void *);
+VectorHolder PosLoWorld(LO *plo);
 float SWrapCrv(CRV *, float);
 f32 SMaxCrv(struct CRV *crv);
 void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, void *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);

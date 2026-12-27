@@ -22,7 +22,7 @@ void func_00131B60(ASEGA *, SLY *, int, void *);
 struct LO;
 s128 PosLoWorld(LO *plo);
 int func_001F1E20(STEPGUARD *, QW);
-int FIsBasicDerivedFrom(int, int);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int PloFindSwObject_thunk(void *, int, int, SLY *);
 void func_001424E0(SLY *, int, int, int);
 int func_00205458(STEPGUARD *, int);
@@ -105,7 +105,7 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
             case 0x167:
                 if (psly->field_0x10DC && psly->field_0x1BD4) {
                     int ptarget = func_001F1E20(psly->field_0x10DC, PosLoWorld(psly));
-                    if (ptarget && !FIsBasicDerivedFrom(ptarget, 0x5B) && !FIsBasicDerivedFrom(ptarget, 0x5D)) {
+                    if (ptarget && !FIsBasicDerivedFrom((BASIC *)ptarget, 0x5B) && !FIsBasicDerivedFrom((BASIC *)ptarget, 0x5D)) {
                         int request = PloFindSwObject_thunk(B_003DD490, 1, 0x282, psly);
                         psly->field_0x1BCC = ptarget;
                         func_001424E0(psly, request, ptarget, -1);

@@ -3,6 +3,6 @@
 
 struct GOAL *GoalStack_Push(struct GOALSTACK *, s32);
 
-struct GOAL *func_00205438(struct STEPGUARDVIEW *pguard, s32 type) {
-    return GoalStack_Push(&pguard->goalstack, type);
+struct GOAL *func_00205438(struct STEPVIEW *pstep, s32 type) {
+    return GoalStack_Push(&pstep->goalstack, type);
 }

@@ -10,7 +10,7 @@ extern "C" VARB *PvarbNew(void);
 
 extern "C" void func_00257430(VARBHANDLE *h, VARB *p);
 
-extern "C" void CRef_RefClone(CRef *out, CRef *src, CFrame *frame, u64 arg);
+extern "C" CRef CRef_RefClone(CRef *prefSource, CFrame *pframe, u64 ulArg);
 
 extern "C" void CRef_Destruct(CRef *r);
 
@@ -22,7 +22,8 @@ extern "C" void VarbPtr_Destructor(VARB **ppvarb, int grf);
 
 extern "C" void UnlinkVarbNode(VARB *v);
 
-extern "C" void FreeSlotheapPv(void *heap, void *p);
+struct SLOTHEAP;
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 extern "C" char B_004520D0[];
 
@@ -35,7 +36,7 @@ static inline void ReleaseVarb(VARB *pvarb)
         VarbPtr_Destructor(&pvarb->pvarbNext, 2);
         CRef_Destruct(&pvarb->ref);
         UnlinkVarbNode(pvarb);
-        FreeSlotheapPv(B_004520D0, pvarb);
+        FreeSlotheapPv((SLOTHEAP *)B_004520D0, pvarb);
     }
 }
 
@@ -44,12 +45,7 @@ extern "C" VARBHANDLE *func_0012B0E8(VARBHANDLE *result, VARB *src, CFrame *fram
     VARBHANDLE h;
     func_00257430(&h, PvarbNew());
     h.p->symid = src->symid;
-    {
-        CRef refClone;
-        CRef *dst = &h.p->ref;
-        CRef_RefClone(&refClone, &src->ref, frame, arg);
-        *dst = refClone;
-    }
+    h.p->ref = CRef_RefClone(&src->ref, frame, arg);
     if (src->pvarbNext) {
         VARBHANDLE next;
         VARB *cur = h.p;
@@ -62,8 +58,8 @@ extern "C" VARBHANDLE *func_0012B0E8(VARBHANDLE *result, VARB *src, CFrame *fram
     return result;
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
 
 extern s32 B_002DD2E0;
 
@@ -92,22 +88,22 @@ extern s32 B_00452170;
 void StaticInitSlotheaps_12b258(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0_12B258, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0_12B258, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

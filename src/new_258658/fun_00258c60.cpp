@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "emitter.h"
 extern "C" {
-EMITPARAMS *PemitripEnsureEmitter(EMITTER *, s32);
+EMITRIP *PemitripEnsureEmitter(EMITTER *, int);
 void SetEmitterRipt(void *pemitter, int ript);
 extern s32 B_002DE750;
 
@@ -13,7 +13,7 @@ s32 *func_00258C60(EMITTER *emitter, s32 ensk) {
         SetEmitterRipt(emitter, 2);
         params = &emitter->pemitb->params;
     } else {
-        params = PemitripEnsureEmitter(emitter, ensk);
+        params = (EMITPARAMS *)PemitripEnsureEmitter(emitter, ensk); /* the rip block and params share their words */
     }
     if (params->kind == 2) {
         result = &params->payload;

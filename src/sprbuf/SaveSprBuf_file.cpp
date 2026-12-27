@@ -136,11 +136,12 @@ extern "C" void func_00201998(void)
 }
 
 // The two scratchpad double buffers: an uncached DMA tag buffer and a scratchpad half each.
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
 extern int B_004520A8, B_004520D0, B_004520F8, B_00452120, B_00452148, B_00452170;
 extern char B_003DD380[], B_003DD400[];
-int CreateSlotheapSwAlign(int *slotheap, int cb, int c, int align);
 }
 // The uncached (0x20000000) mirror of a main-memory address.
 inline unsigned UncachedAddress(void *pv) { return EE_UNCACHED(pv); }
@@ -150,7 +151,7 @@ extern "C" SPRBUF B_003DD2C0[2] = {
     {UncachedAddress(B_003DD400), 0x70002000},
 };
 // The counted static objects of the slot heaps' header: the first file to run creates each heap.
-#define SLOTHEAP_INIT(cls, count, heap, cb, c) struct cls { cls() { if (++count == 1) CreateSlotheapSwAlign(&heap, cb, c, 0x10); } }; static cls s_##cls;
+#define SLOTHEAP_INIT(cls, count, heap, cb, c) struct cls { cls() { if (++count == 1) CreateSlotheapSwAlign((SLOTHEAP *)&heap, cb, c, 0x10); } }; static cls s_##cls;
 SLOTHEAP_INIT(SH0, B_002DD2E0, B_004520A8, PAIR_SIZE, 0x2000)
 SLOTHEAP_INIT(SH1, B_002DD2E4, B_004520D0, VARB_SIZE, 0x800)
 SLOTHEAP_INIT(SH2, B_002DD2E8, B_004520F8, FRAME_SIZE, 0x200)

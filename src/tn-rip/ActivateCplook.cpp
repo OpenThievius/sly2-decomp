@@ -7,6 +7,7 @@
 #include "sw.h"
 extern SW B_003DD490;
 #endif
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 extern const LM D_002BD950, D_002BD958, D_002BD968, D_002BD970;
 extern LM D_002BD960;
@@ -18,7 +19,6 @@ extern float B_FLT_003E1BE0;
 void ActivateCplcy(CPLOOK *);
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 struct COUNTEDOBJ;
 void VirtualRefPtr_Assign(COUNTEDOBJ **ppobj, COUNTEDOBJ *pobj);
 void PauseAmb(AMB *pamb);

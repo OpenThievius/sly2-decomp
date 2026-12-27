@@ -11,7 +11,8 @@
 extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
-QW ApplyConstrLocal(void *, void *, QW);
+struct CONSTR;
+QW ApplyConstrLocal(CONSTR *pconstr, XF *pxf, QW v);
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
 }
@@ -57,7 +58,7 @@ extern "C" int func_0017F1D0(SOHIT *psohit, WKR *pwkr)
         QW velocity = psohit->GetVelocityVec();
         velocity = ScaleAddX(velocity, direction, VectorHolderFromFloat(speed).m_q);
         velocity = ClampVectorLength(velocity, psohit->lmKnock.gMax);
-        velocity = ApplyConstrLocal(&psohit->pphys->cnstrForce, psohit->pxfLinear, velocity);
+        velocity = ApplyConstrLocal((CONSTR *)&psohit->pphys->cnstrForce, psohit->pxfLinear, velocity);
         psohit->Slot35(velocity);
     }
     return 1;

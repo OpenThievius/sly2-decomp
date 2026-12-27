@@ -27,8 +27,8 @@ extern QW g_2a2dd0; /* the zero vector */
 
 #define NEARLY_ZERO_LENGTH 0.0001f
 
-/* the vector at `angle` in the xy plane, `radius` long there, with height `height`; the first argument is not read */
-extern "C" QW ComputePolarOffset(void *unused, float angle, float radius, float height)
+/* the vector at `angle` in the xy plane, `radius` long there, with height `height` */
+extern "C" QW ComputePolarOffset(float angle, float radius, float height)
 {
     struct { QW vector; float sine; float cosine; } locals;
     ComputeSinCos(angle, &locals.sine, &locals.cosine);
@@ -37,8 +37,8 @@ extern "C" QW ComputePolarOffset(void *unused, float angle, float radius, float 
     return locals.vector;
 }
 
-/* the vector `length` long at angle `pan` in the xy plane and `tilt` above it; the first argument is not read */
-extern "C" QW ComputeDirectionFromAngles(void *unused, float pan, float tilt, float length)
+/* the vector `length` long at angle `pan` in the xy plane and `tilt` above it */
+extern "C" QW ComputeDirectionFromAngles(float pan, float tilt, float length)
 {
     struct { QW vector; float panSine; float panCosine; float tiltSine; float tiltCosine; } locals;
     ComputeSinCos(pan, &locals.panSine, &locals.panCosine);
@@ -434,7 +434,8 @@ extern "C" QW ComputeVertexMaximum(int count, QW *verts) {
     return maximum;
 }
 
-s32 CreateSlotheapSwAlign(s32 *slotheap, s32 slotSize, s32 slotsPerBlock, s32 alignment);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 /* how many modules' static initializers have run for each heap below: the first one creates it */
 extern s32 B_002DD2E0;
@@ -458,22 +459,22 @@ extern s32 B_00452170;
 void bif__static_initialization_and_destruction_0(s32 isInitializing, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (isInitializing != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
         }
     }
 }

@@ -5,17 +5,14 @@
 #include "timedcall.h"
 #include "splicebuiltins.h"
 extern "C" {
-CRef *CopyScriptValue(CRef *, CRef *);
 void PairHandle_Assign(CPair **, CPair *);
-CPair *PpairNew();
+CPair *PpairNew(void);
 CRef *SetScriptValueChain(CRef *, CPair *);
 }
-extern "C" CRef *RefFromAplo(CRef *pret, int cplo, LO **aplo)
+extern "C" CRef RefFromAplo(int cplo, LO **aplo)
 {
-    if (cplo == 0) {
-        pret->SetTag(SCRIPT_TAG_EMPTY_LIST);
-        return pret;
-    }
+    if (cplo == 0)
+        return CRef(SCRIPT_TAG_EMPTY_LIST);
     CRef refList;
     refList.m_tagk = TAGK_Nil;
     CPair *pprev = 0;
@@ -29,6 +26,5 @@ extern "C" CRef *RefFromAplo(CRef *pret, int cplo, LO **aplo)
         ppair->ref.SetBasic(aplo[iplo]);
         pprev = ppair;
     }
-    CopyScriptValue(pret, &refList);
-    return pret;
+    return refList;
 }

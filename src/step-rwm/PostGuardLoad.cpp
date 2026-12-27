@@ -5,13 +5,13 @@
 struct SOPROPERTY;
 /* The routine PostGuardLoad creates (class 0x71): its home follows LO's fields. */
 struct ROUTINE : LO { HOME *phome; };
+void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 struct STEP;
 void PostStepLoad(STEP *pstep);
 void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
 struct STEP;
 void SetStepGravityRatio__FP4STEPf(STEP *step, float ratio);
-void SetXfKind(STEPGUARD *, XF *, int);
 void BindGuardAnimrefs(STEPGUARD *);
 void ResolveGuardAimObjects(STEPGUARD *);
 void *__builtin_new(unsigned int);

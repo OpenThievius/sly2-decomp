@@ -12,7 +12,7 @@ PO *PpoSwFocusBase(SW *psw);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 char *PchzStringFromId(SW *, int);
-char *strcpy(char *destination, char *source);
+char *strcpy(char *destination, const char *source);
 }
 void func_00211420(char *pchzDest)
 {

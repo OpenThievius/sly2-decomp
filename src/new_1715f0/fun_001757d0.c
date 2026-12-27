@@ -3,7 +3,7 @@
 
 void GoalNotice_SetState(struct GOALNOTICE *goal, s32 state);
 void Goal_Deactivate(void);
-void RemoveGuardSgs(struct STEPGUARD *pguard, s32 sgs);
+void RemoveGuardSgs(struct STEPGUARD *guard, s32 sgs);
 
 void func_001757D0(struct GOALNOTICE *goal) {
     Goal_Deactivate();

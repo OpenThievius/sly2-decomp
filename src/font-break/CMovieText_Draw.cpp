@@ -14,7 +14,7 @@ struct RGBA;
 void SetMovieTextBaseColor(CMOVIETEXT *text, const RGBA *color);
 void CMovieText_BuildGsMatrix(CMOVIETEXT *, float *, float *);
 void CMovieText_DrawGlyphs(CMOVIETEXT *, float *, SHAPEPARAM *);
-void CopyQuadwords(void *, void *, int);
+void CopyQuadwords(s128 *destination, s128 *source, s32 count);
 DRAWENTRY *AddDrawEntry();
 extern char B_002DF010[];
 extern char B_00442210[];
@@ -32,7 +32,7 @@ static inline void AddDirect(DMAS *d, void *src, int count)
     }
     *d->pwCur = VIF_CODE_DIRECT | count;
     d->pwCur += 1;
-    CopyQuadwords(d->pwCur, src, count);
+    CopyQuadwords((s128 *)d->pwCur, (s128 *)src, count);
     d->pwCur += count * 4;
 }
 static inline void PadEnd(DMAS *d)

@@ -10,7 +10,7 @@ extern "C" {
 extern QW g_2a2da0;
 void func_001F4FA8(void);
 void GetPathPosFromS(void *, float, QW *, QW *);
-QW PosLoWorld(void *);
+QW PosLoWorld(LO *plo);
 QW *PmatLoWorld(void *);
 void func_00209C88(STEPGUARD *guard)
 {
@@ -27,21 +27,21 @@ void func_00209C88(STEPGUARD *guard)
         GetPathPosFromS(guard->ptargetPath, guard->sPath, &position, &tangent);
         QW pos = position;
         QW dir = tangent;
-        guard->Slot82(7, guard->ptargetPath, pos, dir, PosLoWorld(guard->prefPath));
+        guard->Slot82(7, guard->ptargetPath, pos, dir, PosLoWorld((LO *)guard->prefPath));
         break;
     }
     case 2: {
         SLOT *slot = &((VOBJ *)guard)->vt->slot;
         char *self = (char *)guard + slot->delta;
-        QW pos = PosLoWorld(guard->ptargetPath);
+        QW pos = PosLoWorld((LO *)guard->ptargetPath);
         QW dir = *PmatLoWorld(guard->ptargetPath);
-        slot->fn(self, 7, guard->ptargetPath, pos, dir, PosLoWorld(guard->prefPath));
+        slot->fn(self, 7, guard->ptargetPath, pos, dir, PosLoWorld((LO *)guard->prefPath));
         break;
     }
     case 3: {
         SLOT *slot = &((VOBJ *)guard)->vt->slot;
         char *self = (char *)guard + slot->delta;
-        QW pos = PosLoWorld(guard->ptargetPath);
+        QW pos = PosLoWorld((LO *)guard->ptargetPath);
         slot->fn(self, 7, guard->ptargetPath, pos, g_2a2da0, *guard->ppos);
         break;
     }

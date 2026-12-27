@@ -4,18 +4,19 @@
 #include "types.h"
 #include "pzo_hide.h"
 
+void PostLoLoad(LO *plo);
 extern "C" {
-void PostLoLoad(void *plo);
-QW PosLoWorld(void *plo);
+struct LO;
+QW PosLoWorld(LO *plo);
 QW ConvertAloPos(void *plo, int index, QW point);
 extern float D_FLT_002BE904;
 }
 
 void func_001843F0(ATTACHZONE *pzone)
 {
-    PostLoLoad(pzone);
+    PostLoLoad((LO *)pzone);
     if (pzone->radius == 1e10f) {
-        QW posObject = PosLoWorld(pzone);
+        QW posObject = PosLoWorld((LO *)pzone);
         QW posPoint = ConvertAloPos(pzone, 0, pzone->field_0x110);
         QW toObject = VectorSub(posObject, posPoint);
         float length = LaneX(SqrtX(SquaredLength(toObject)));

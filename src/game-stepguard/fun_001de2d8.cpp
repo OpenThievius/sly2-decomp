@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "laser.h"
 extern "C" int FLoHasOid(void *, int);
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" int IMax(int, int);
 
 int func_001DE2D8(LASER *plaser, void *plo)
@@ -12,7 +12,7 @@ int func_001DE2D8(LASER *plaser, void *plo)
             result = IMax(result, 2);
     }
     for (int index = 0; index < plaser->ccid; index++) {
-        if (FIsBasicDerivedFrom(plo, plaser->acid[index]))
+        if (FIsBasicDerivedFrom((BASIC *)plo, plaser->acid[index]))
             result = IMax(result, 2);
     }
     return result;

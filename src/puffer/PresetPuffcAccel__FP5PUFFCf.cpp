@@ -7,7 +7,6 @@
 #include "vu0inline.h"
 
 extern "C" {
-void func_001EEF98(GOAL *);
 struct LO;
 s128 PosLoWorld(LO *plo);
 float SWrapCrv(void *pcrv, float s);

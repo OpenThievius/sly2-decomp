@@ -32,7 +32,7 @@ float RadNormalize__Ff(float rad);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW vecY, QW vecZ);
 void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(JT *pjt, float u, PIPE *ppipe, MATRIX3Q *pmat);
-int FFindSurfaceAlongUp(QW *ppos, int, int, float, float);
+int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 void func_0017A468(GOALJUMP *pgoal);
 void func_00174950(GOALANIM *goal);
 void func_001EEFC0(GOAL *goal);
@@ -93,7 +93,7 @@ void GoalJump_Activate(GOALJUMP *pgoal)
             pgoal->mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(PmatLoWorld(pgoal->ploTarget)->row[0], g_2a2dc0);
             func_0017A468(pgoal);
         } else {
-            FFindSurfaceAlongUp(&pgoal->posTarget, 1, 0, g_2be6b8[1], g_2be6b8[0]);
+            FFindSurfaceAlongUp(g_2be6b8[1], g_2be6b8[0], &pgoal->posTarget, 1, 0);
             pgoal->ploTarget = 0;
         }
     }

@@ -3,7 +3,7 @@
 #include "mpeg.h"
 
 extern char RO_STR_002AC290[];
-void func_0024FA38(MPEGDEC *mpeg, char *message);
+void func_0024FA38(MPEGDEC *mpeg, const char *message);
 
 void func_0024A908(MPEGDEC *mpeg)
 {

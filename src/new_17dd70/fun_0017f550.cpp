@@ -1,11 +1,12 @@
 #include "sohit.h"
 extern "C" {
-s32 FAsegaGone(s32);
+struct ASEGA;
+s32 FAsegaGone(ASEGA *asega);
 s32 GetSmaCur(s32);
 s32 GetSmaGoal(s32);
 s32 func_0017F550(SOHIT *psohit) {
     if (psohit->hAsega != 0) {
-        return FAsegaGone(psohit->hAsega);
+        return FAsegaGone((ASEGA *)psohit->hAsega);
     }
     s32 result = 1;
     if (psohit->hSma != 0) {

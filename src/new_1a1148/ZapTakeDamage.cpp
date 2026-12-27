@@ -16,6 +16,7 @@
 struct DIFFICULTY;
 struct AMB;
 
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 int func_001A2358(JTZAP *pzap, ZPD *pzpd);
 int SFromCrvlU__FP4CRVLf(DIFFICULTY *pdiff, int u);
@@ -29,7 +30,6 @@ void ZapKnockback(JTZAP *pzap);
 struct BASIC;
 s32 CidGetBasic(BASIC *pbasic);
 AMB *NewEmitter(int sfx);
-void SetEmitterUnpositioned(AMB *pamb, LO *plo);
 struct LO;
 s128 PosLoWorld(LO *plo);
 struct HITFX;

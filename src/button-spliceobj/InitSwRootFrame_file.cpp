@@ -61,10 +61,10 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *request)
     return request;
 }
 
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 void CPairPtr_Destructor(CPair **ppair, int flags);
 void UnlinkPairNode(CPair *);
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv);
 void PpairSerializeIn(WORK16 *, BufferedStream *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
@@ -139,7 +139,7 @@ extern "C" CFrame *PframeNew_1FFA70();
 
 extern "C" void func_00259A88_1FFA70(CFrame *);
 
-extern "C" CRef RefEval(void *, CFrame *);
+extern "C" CRef RefEval(CPair *, CFrame *);
 
 extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 
@@ -178,8 +178,8 @@ CRef RunSpliceBlockEntry(void *sw, Block *block, int index)
     return ref;
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32 cb, s32 c, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

@@ -1,10 +1,10 @@
 #include "types.h"
+#include "menu.h"
 
-struct Menu;
-void Menu_Reset(struct Menu *);
-void ShopMenu_InitPage(struct Menu *);
+void Menu_Reset(MENUVIEW *);
+void ShopMenu_InitPage(MENUVIEW *);
 
-void ShopMenu_Reset(struct Menu *menu) {
+void ShopMenu_Reset(MENUVIEW *menu) {
     Menu_Reset(menu);
     ShopMenu_InitPage(menu);
 }

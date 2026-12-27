@@ -6,7 +6,6 @@
 extern int D_002BE26C;
 extern int D_002BE2D0[];
 extern SW B_003DD490;
-extern "C" CRef RefGetGameSaveValue(SAVEPATH *ppath, SAVEDATA *pgsv);
 extern "C" int IrowLastEpselReplay(EPSEL *pepsel)
 {
     if (D_002BE26C != 0) return 0x10;

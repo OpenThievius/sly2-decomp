@@ -111,12 +111,13 @@ CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **a
 }
 
 // Builds a list of count refs, read as otyp from the 4-byte slots at the start of the object, and returns it as a ref to the head pair.
-extern "C" CRef *func_00200F58(CRef *pret, int count, int otyp, BASIC *pbasic)
+extern "C" CRef *ConstructScriptValueChain(CRef *self, CPair *pair);
+inline CRef::CRef(CPair *ppair) { ConstructScriptValueChain(this, ppair); }
+
+extern "C" CRef func_00200F58(int count, int otyp, void *pv)
 {
-    if (count == 0) {
-        pret->SetTag(SCRIPT_TAG_EMPTY_LIST);
-        return pret;
-    }
+    if (count == 0)
+        return CRef(SCRIPT_TAG_EMPTY_LIST);
     EOPID eopid;
     PairHandle head;
     head.p = 0;
@@ -129,12 +130,11 @@ extern "C" CRef *func_00200F58(CRef *pret, int count, int otyp, BASIC *pbasic)
         eopid.get.ibGet = index * 4;
         PairHandle handle(PpairNew());
         CRef *prefNew = &handle.p->ref;
-        *prefNew = RefGetPeopid(pbasic, &eopid);
+        *prefNew = RefGetPeopid((BASIC *)pv, &eopid);
         *tail = handle.p;
         tail = (PairHandle *)&handle.p->next;
     }
-    ConstructScriptValueChain(pret, head.p);
-    return pret;
+    return CRef(head.p);
 }
 
 extern "C" CRef CRef_RefCoerceF32(CRef *);
@@ -254,8 +254,8 @@ CRef *func_002013D8(CRef *prefResult, LIST *plist, int otyp, int unused, int *pc
 
 struct SLOTHEAP;
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

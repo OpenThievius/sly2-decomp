@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "slyview.h"
 
-void SubscribeLoObject(struct LO *plo, struct LO *ploSubscriber);
+struct BASIC;
+void SubscribeLoObject(struct BASIC *plo, struct BASIC *ploTarget);
 void UnsubscribeLoObject(struct LO *plo, struct LO *ploSubscriber);
 
 void func_0018D698(struct LO *ploSubscriber, struct GADGETSLOTVIEW *pslot, struct LO *plo) {
@@ -14,6 +15,6 @@ void func_0018D698(struct LO *ploSubscriber, struct GADGETSLOTVIEW *pslot, struc
     }
     if (plo != 0) {
         pslot->plo = plo;
-        SubscribeLoObject(plo, ploSubscriber);
+        SubscribeLoObject((struct BASIC *)plo, (struct BASIC *)ploSubscriber);
     }
 }

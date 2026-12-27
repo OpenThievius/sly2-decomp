@@ -1,7 +1,7 @@
 #include "m2c_macros.h"
 
-s32 PcgtPointInCgQuick(s32);                        /* extern */
+void *PcgtPointInCgQuick(void *, QW, s32);
 
-s32 FPosInPathzone(s32 arg0) {
-    return PcgtPointInCgQuick(arg0 + 0xE0) != 0;
+s32 FPosInPathzone(void *ppathzone, QW pos, s32 arg2) {
+    return PcgtPointInCgQuick((char *)ppathzone + 0xE0, pos, arg2) != 0;
 }

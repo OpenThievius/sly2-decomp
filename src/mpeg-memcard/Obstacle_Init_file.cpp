@@ -75,10 +75,10 @@ void Obstacle_Clone(OBSTACLE *pobstacle, OBSTACLE *pbase)
     pobstacle->pplanes = AllocateZeroedFrontMemory_1BC0D0(preq);
 }
 
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 s32 AddLoHierarchy();                           /* extern */
 
-void AppendDlEntry(s32 *, s32);              /* extern */
 
 #ifdef __mips__
 extern s32 B_003E1A4C;
@@ -88,7 +88,7 @@ extern s32 B_003E1A4C;
 
 void Obstacle_AddLoHierarchy(s32 obstacle) {
     AddLoHierarchy();
-    AppendDlEntry(&B_003E1A4C, obstacle);
+    AppendDlEntry((DL *)&B_003E1A4C, (void *)obstacle);
 }
 }
 
@@ -98,7 +98,7 @@ extern "C" void ObstacleGroup_Dissolve_1BC198(OBSTACLE *);
 
 extern "C" void Obstacle_RemoveFromPathzone_1BC198(OBSTACLE *);
 
-extern "C" void RemoveDlEntry(DL *pdl, void *pv);
+void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void RemoveLoHierarchy(LO *plo);
 
@@ -210,7 +210,7 @@ extern "C" int Obstacle_IposWrap(OBSTACLE *p, int ipos)
     return iposWrapped;
 }
 
-extern "C" void PostLoLoad(LO *plo);
+void PostLoLoad(LO *plo);
 
 extern "C" f32 UMaxCrv(struct CRV *crv);
 
@@ -996,8 +996,9 @@ extern "C" void AssignObstaclesToPathzones(void) {
     }
 }
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
 
 extern s32 B_002DD2E0;
 
@@ -1026,22 +1027,22 @@ extern s32 B_00452170;
 void CreateSharedSlotheaps_1be240(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

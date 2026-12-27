@@ -12,7 +12,6 @@
 #include "bentley.h"
 
 extern "C" {
-void func_001EEF98(GOALPARTNERFOLLOW *);
 struct LO;
 s128 PosLoWorld(LO *plo);
 STEPGUARD *GoalPartnerFollow_PloFindEnemy(GOALPARTNERFOLLOW *pgoal);

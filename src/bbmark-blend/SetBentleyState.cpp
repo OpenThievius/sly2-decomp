@@ -9,10 +9,10 @@
 #include "carrythrow.h"
 #include "jtpipe.h"
 #include "binoc.h"
+void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 extern QW g_2a2dd0;
 struct ALO;
-void SetXfKind(ALO *palo, XF *pxf, int kind);
 struct JT;
 void ScheduleJtGlance(JT *pjt);
 struct EXPL;
@@ -48,13 +48,13 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
         return;
     switch (pbentley->state) {
     case 0:
-        SetXfKind((ALO *)pbentley, pbentley->pxfLinear, 2);
-        SetXfKind((ALO *)pbentley, pbentley->pxfAngular, 2);
+        SetXfKind((SO *)pbentley, pbentley->pxfLinear, 2);
+        SetXfKind((SO *)pbentley, pbentley->pxfAngular, 2);
         ScheduleJtGlance(pbentley);
         break;
     case 9: case 10: case 11:
-        SetXfKind((ALO *)pbentley, pbentley->pxfLinear, 2);
-        SetXfKind((ALO *)pbentley, pbentley->pxfAngular, 2);
+        SetXfKind((SO *)pbentley, pbentley->pxfLinear, 2);
+        SetXfKind((SO *)pbentley, pbentley->pxfAngular, 2);
         break;
     case 2:
         if (pbentley->field_0x108C == 0) {
@@ -128,8 +128,8 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
     pbentley->tState = g_2dded0.t;
     switch (state) {
     case 0:
-        SetXfKind((ALO *)pbentley, pbentley->pxfLinear, 1);
-        SetXfKind((ALO *)pbentley, pbentley->pxfAngular, 1);
+        SetXfKind((SO *)pbentley, pbentley->pxfLinear, 1);
+        SetXfKind((SO *)pbentley, pbentley->pxfAngular, 1);
         if (pbentley->field_0x181C != 0) {
             pasegNew = pbentley->pasegState0;
             cAseg = 9;
@@ -174,8 +174,8 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
     case 9:
         psm = pbentley->field_0x102C;
     case 10: case 11:
-        SetXfKind((ALO *)pbentley, pbentley->pxfLinear, 1);
-        SetXfKind((ALO *)pbentley, pbentley->pxfAngular, 1);
+        SetXfKind((SO *)pbentley, pbentley->pxfLinear, 1);
+        SetXfKind((SO *)pbentley, pbentley->pxfAngular, 1);
         pbentley->velGoal = g_2a2dd0;
         break;
     case 12:

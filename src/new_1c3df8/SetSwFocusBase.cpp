@@ -5,7 +5,7 @@
 #include "jt.h"
 #include "sw.h"
 extern "C" {
-CRef func_001D8B20(const CRef &value, const char *first, ...);
+extern "C" CRef func_001D8B20(const CRef &value, const char *first, ...);
 PO *PpoSwFocus(SW *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);

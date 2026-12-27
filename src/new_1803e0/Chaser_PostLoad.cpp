@@ -6,9 +6,9 @@
 
 #define CHASER_STATES 5
 
+void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 CRV *PcrvNew(s32 oid, s32 ccv);
-void SetXfKind(SO *pso, XF *pxf, s32 kind);
 struct SOHIT;
 void func_0017F138(SOHIT *psohit);
 struct LO;

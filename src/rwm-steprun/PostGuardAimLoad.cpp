@@ -4,14 +4,14 @@
 #include "so.h"
 #include "xf.h"
 #include "stepguard.h"
-struct ASEG;
+#include "asega.h"
+void PostLoLoad(LO *plo);
 extern "C" {
-void PostLoLoad(LO *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void BindAnimref(ANIMREF *, STEPGUARD *);
 XF *func_001F4C58(SO *pso, int oid, int dof);
-float *PeaFindAsegLabel(void *, int);
+ASEGEVENT *PeaFindAsegLabel(ASEG *, int);
 void PredictAsegEffect(float, void *, void *, void *, void *, float, void *, int);
 }
 void PostGuardAimLoad(AIMSTATE *paim)
@@ -30,7 +30,7 @@ void PostGuardAimLoad(AIMSTATE *paim)
         paim->pxfA = func_001F4C58(paim->pguard, paim->oidA, 6);
         paim->pxfB = func_001F4C58(paim->pguard, paim->oidB, 6);
         void *paseg = paim->animref.pdata;
-        PredictAsegEffect(*PeaFindAsegLabel(paseg, paim->oidLabel), paseg, paim->pguard, paim->pxfB, paim->pxfA->pxfParent, 1.0f, &mat, 0);
+        PredictAsegEffect(PeaFindAsegLabel((ASEG *)paseg, paim->oidLabel)->tLocal, paseg, paim->pguard, paim->pxfB, paim->pxfA->pxfParent, 1.0f, &mat, 0);
         paim->vecRest = mat.row[3];
     }
 }

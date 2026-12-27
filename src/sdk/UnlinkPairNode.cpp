@@ -1,16 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "splicesizes.h"
-#include "gcnode.h"
-typedef GCNODE<PAIR_SIZE> PAIRNODE;
+#include "timedcall.h"
 extern "C" {
-extern PAIRNODE *B_002DD280;
-extern PAIRNODE *B_002DD288;
-extern PAIRNODE *B_002DD28C;
-extern PAIRNODE *B_00452098[];
+extern CPair *B_002DD280;
+extern CPair *B_002DD288;
+extern CPair *B_002DD28C;
+extern CPair *B_00452098[];
 
-void UnlinkPairNode(PAIRNODE *node) {
-    PAIRNODE *prev;
-    PAIRNODE *next;
+void UnlinkPairNode(CPair *node) {
+    CPair *prev;
+    CPair *next;
     unsigned prevIndex = node->links.prevIndex;
     unsigned prevPool = node->links.prevChunk;
     if (prevIndex == 0 && prevPool == 0)

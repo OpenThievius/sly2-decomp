@@ -36,7 +36,7 @@ struct ALO {
 #ifdef __cplusplus
 /* Functions that several sources call. */
 extern "C" {
-void func_0022FA20(ALO *palo);
+void func_0022FA20(SO *pso);
 }
 #endif
 

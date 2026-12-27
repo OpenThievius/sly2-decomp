@@ -8,7 +8,6 @@ extern "C" SW B_003DD490;
 extern "C" const char RO_002A5168[];
 struct SAVEPATH;
 struct SAVEDATA;
-extern "C" CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
 extern "C" int sprintf(char *, const char *, ...);
 
 void FormatEpselTime(char *out)

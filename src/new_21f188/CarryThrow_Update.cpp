@@ -24,7 +24,7 @@ float atan2f(float, float);
 float RadYawSo(void *);
 float RadNormalize__Ff(float);
 void ReblendAsegbl(ASEGBL *pasegbl);
-int FAsegaGone(ASEGA *);
+s32 FAsegaGone(ASEGA *asega);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);

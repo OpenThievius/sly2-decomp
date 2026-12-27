@@ -15,7 +15,7 @@ extern "C" void *ConstructBufferedStream(void *);
 
 extern "C" char D_002D2918[];
 
-void *BufferedStream_ConstructFromBuffer(BufferedFileStream *pstream, int size, sptr address, int grf)
+extern "C" void *BufferedStream_ConstructFromBuffer(BufferedFileStream *pstream, int size, void *buffer, int grf)
 {
 #ifdef __mips__
     ConstructBufferedStream(pstream);
@@ -23,12 +23,12 @@ void *BufferedStream_ConstructFromBuffer(BufferedFileStream *pstream, int size, 
     /* the class sets its own vtable pointer off the PS2, where ConstructBufferedStream would overwrite it */
     new (pstream) BufferedFileStream;
 #endif
-    sptr start = (address + 0x3F) & ~(sptr)0x3F;
+    sptr start = ((sptr)buffer + 0x3F) & ~(sptr)0x3F;
 #ifdef __mips__
     ((STREAMVPTR *)pstream)->vt = D_002D2918;
 #endif
     pstream->flags = grf;
-    pstream->cbBuffer = (int)((address + size - start) & ~(sptr)0x3F);
+    pstream->cbBuffer = (int)(((sptr)buffer + size - start) & ~(sptr)0x3F);
     pstream->lsn = -1;
     pstream->fd = -1;
     pstream->pbBuffer = start;
@@ -47,7 +47,7 @@ void BufferedFileStream_Close();
 
 void __builtin_delete(void *);
 
-void BufferedFileStream_Destructor(BufferedFileStream *stream, s32 flags) {
+extern "C" void BufferedFileStream_Destructor(BufferedFileStream *stream, s32 flags) {
 #ifdef __mips__
     ((STREAMVPTR *)stream)->vt = &D_002D2918;
 #endif
@@ -222,7 +222,8 @@ s32 FOpenSector__14BufferedStreamUiUi(BufferedFileStream *stream, s32 lsn, s32 c
 
 }
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -251,22 +252,22 @@ extern s32 B_00452170;
 void bis__static_initialization_and_destruction_0(s32 fConstruct, s32 priority) {
     if ((priority == 0xFFFF) && (fConstruct != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

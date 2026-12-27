@@ -8,7 +8,7 @@
 extern "C" SW B_003DD490;
 extern "C" const PMFCONSTANT D_002A4B58;
 void func_001F4FB0(SO *, XP *, int);
-int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void QueueSwCallbackOnce(void *, SO *, PMFARG, int);
 void AdjustLootNewXp(LOOT *ploot, XP *pxp, int iside)
 {

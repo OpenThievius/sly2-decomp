@@ -5,14 +5,13 @@
 #include "tasktoggle.h"
 extern "C" SW B_003DD490;
 struct LO;
-extern "C" void PostLoLoad(LO *plo);
+void PostLoLoad(LO *plo);
 struct SL;
 extern "C" void AppendSlEntry(SL *psl, void *pv);
 extern "C" s32 FIsCurrentTask(struct TASK *p);
 extern "C" int FTaskRunning(TASK *);
 extern "C" void ApplyTaskToggles(void *owner, int state, int count, TASKTOGGLE *toggles);
 extern "C" void ApplyTaskAnims(JOB *pjob, s32 state, s32 canim, ANIMREC *aanim, s32 fPlay);
-extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" void func_001A6CA8(TASK *, int);
 extern "C" void PostLoadTask(TASK *task)

@@ -45,13 +45,13 @@ struct CAMOBJ : LO {
     /* 0x130 */ f32 fov; /* the field of view set when the policy activates, unless 0 */
 };
 
-extern "C" void PostLoLoad();
+void PostLoLoad(LO *plo);
 
 void SetCmPolicy(CM *, CPP, CPLCY *, SO *, void *);
 void RevokeCmPolicy(CM *, int, CPP, CPLCY *, SO *, void *);
 
 extern "C" void Camobj_PostLoLoad(CAMOBJ *camobj) {
-    PostLoLoad();
+    PostLoLoad(camobj);
     camobj->fActive = 1;
     if ((int)(camobj->grfo >> 0x3C) & 1) {
         SetCmPolicy(&B_002DDF40, CPP_CAMOBJ, &B_002DDF40.cplcyCamobj, 0, camobj);
@@ -97,13 +97,13 @@ void Camobj_RemoveFocalUser(CAMOBJ *camobj) {
 }
 
 extern "C" {
-CPLCY *InitCplcy();
+CPLCY *InitCplcy(CPLCY *policy);
 
 extern char D_002CAB90[];
 
 CPLCYCAMOBJ *InitCplcyCamobj(CPLCYCAMOBJ *pcplcy) {
 #ifdef __mips__
-    InitCplcy();
+    InitCplcy((CPLCY *)pcplcy);
     ((CPLCYVIEW *)pcplcy)->vtable = D_002CAB90;
     return pcplcy;
 #else
@@ -147,7 +147,7 @@ void bevy_classes_k30_cam_deactivate(CPLCYCAMOBJ *self, s32 pso, CAMOBJ *camobj)
 /* the object's world matrix and the camera's rows made from it */
 struct CameraRows { QW copy[3]; QW negZ; QW negX; QW rowY; MATRIX4 mat; QW minusOne; };
 
-extern "C" QW PosLoWorld(void *);
+extern "C" QW PosLoWorld(LO *plo);
 
 extern "C" QW *PmatLoWorld(void *);
 
@@ -178,7 +178,7 @@ extern "C" void CplcyCamobj_Update(CPLCYCAMOBJ *self)
     CAMOBJ *camobj = (CAMOBJ *)self->pcamobj;
     if (camobj->target) {
         QW eye = PosLoWorld(camobj);
-        QW tgt = PosLoWorld(camobj->target);
+        QW tgt = PosLoWorld((LO *)camobj->target);
         SetCmLookAt(&B_002DDF40, eye, tgt, 0.0f, 0.0f);
     } else {
         QW *worldMatrix = PmatLoWorld(camobj);
@@ -218,8 +218,9 @@ extern "C" void CplcyCamobj_Update(CPLCYCAMOBJ *self)
 #define STATIC_INIT_PRIORITY 0xFFFF
 #define SLOT_ALIGNMENT 0x10
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
 
 extern s32 B_002DD2E0;
 
@@ -249,22 +250,22 @@ extern s32 B_00452170;
 void func_0012E9F0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
         }
     }
 }

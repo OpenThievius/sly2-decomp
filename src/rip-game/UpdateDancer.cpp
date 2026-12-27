@@ -7,11 +7,11 @@
 #include "vectorquad.h"
 #define XF_KIND_IDLE 1
 
+void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 extern RHYTHM *B_002DE570;
 void UpdateStep(DANCER *, float);
-int FAsegaGone(ASEGA *);
-void SetXfKind(SO *, XF *, int);
+s32 FAsegaGone(ASEGA *asega);
 void PlayDancerAnim(DANCER *dancer, void *animation, unsigned flags);
 void PlayDancerMove(DANCER *, int, int, int);
 void JudgeRhythmPress(RHYTHM *, DANCER *);

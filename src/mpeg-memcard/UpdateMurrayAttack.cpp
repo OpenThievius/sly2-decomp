@@ -3,7 +3,7 @@
 #include "joy.h"
 
 extern "C" {
-int FAsegaGone(void *pasega);
+s32 FAsegaGone(ASEGA *asega);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 int FMurrayAttackCanChain(MURRAY *pmurray);
 void SetMurrayState(MURRAY *pmurray, int state);
@@ -14,7 +14,7 @@ void UpdateMurrayAttack(MURRAY *pmurray)
     s32 attackStatePrevious;
     for (;;) {
         attackStatePrevious = pmurray->field_0x1810;
-        if (pmurray->field_0x1030 == 0 || FAsegaGone(pmurray->field_0x1030) != 0) {
+        if (pmurray->field_0x1030 == 0 || FAsegaGone((ASEGA *)pmurray->field_0x1030) != 0) {
             SetMurrayState(pmurray, MURRAYS_Stand);
         } else {
             switch (pmurray->field_0x1810) {

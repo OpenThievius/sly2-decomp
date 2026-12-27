@@ -53,15 +53,16 @@ void ChooseJtSmashTarget(JT *pjt);
 void FixStepAngularVelocity(STEP *pstep);
 float TFindAsegLabel(ASEG *paseg, OID oid);
 
+void SetXfKind(SO *pso, XF *pxf, int kind);
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" {
 QW ComputePolarOffset(float rad, float sXY, float sZ);
-QW PosLoWorld(void *plo);
-void SetXfKind(JT *pjt, void *pxf, int kind);
+QW PosLoWorld(LO *plo);
 void SetJtJtcs(SLY *psly, int jtcs);
 void ScheduleJtGlance(JT *pjt);
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 void SetAmbVolume(AMB *pamb, float volume);
 void SetAmbRange(AMB *pamb, float lmMin, float lmMax);
 void SetAmbPos(AMB *pamb, QW pos);
@@ -70,7 +71,6 @@ void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param);
 struct BASIC;
 void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 struct BASIC;
-void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 void RemoveXfAct(JT *pjt, void *pxf, void *pact);
 void InsertXfAct(JT *pjt, void *pxf, void *pact);
 void func_00140C88(JT *pjt, void *ptunnel);
@@ -405,7 +405,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             t = 0.5f;
             InsertXfAct(psly, psly->pxfCane, psly->field_0x1A00);
             {
-                QW posGrip = PosLoWorld(psly->apartHide[1]);
+                QW posGrip = PosLoWorld((LO *)psly->apartHide[1]);
                 psly->posHangOffset = VectorSub(posGrip, PosJtHangGrip(psly));
             }
             UpdateJtHangPose(psly);

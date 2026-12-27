@@ -1,4 +1,5 @@
 #include "cref.h"
+#include "gamesave.h"
 #include "sw.h"
 #include "joy.h"
 #include "memcard.h"
@@ -8,7 +9,6 @@ extern SW B_003DD490;
 extern "C" const char RO_002A7A70[];
 extern "C" char *strcpy(char *, const char *);
 extern "C" char *strcat(char *, const char *);
-extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
 extern "C" int func_001A2C98();
 const char *PchzStringFromId(void *, int);
 

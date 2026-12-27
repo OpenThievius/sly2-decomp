@@ -9,8 +9,6 @@
 extern SW B_003DD490;
 struct CFrame;
 struct CPair;
-extern "C" CRef RefGetSaveValue(SAVEVARS *, SAVEPATH *, SAVEDATA *);
-
 extern "C" CRef bevy_audio_bif_stop_sound(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;

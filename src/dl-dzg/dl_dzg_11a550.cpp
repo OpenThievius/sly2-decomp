@@ -101,7 +101,7 @@ void ClearDl(DL *);
 
 void ClearDle(DLE *);
 
-void AppendDlEntry(DL *, DZ *);
+void AppendDlEntry(DL *pdl, void *pv);
 
 void ClearDzgSolution(DZG *dzg)
 {
@@ -124,7 +124,7 @@ extern "C" const float RO_002A4124;
 
 extern "C" void AppendDlEntry_11A770(DL *, DZ *);
 
-extern "C" void RemoveDlEntry(DL *pdl, void *pv);
+void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void CroutDecomp__FiPfT1_11A770(int, float *, float *);
 
@@ -263,9 +263,9 @@ extern "C" void EnforceDzgDz__FP3DZGP2DZ(DZG *dzg, DZ *pdz) {
     } while (iterations < DZ_ITERATIONS_MAX);
 }
 
-void RemoveDlEntry(DL *, void *);
+void RemoveDlEntry(DL *pdl, void *pv);
 
-void AppendDlEntry(DL *, void *);
+void AppendDlEntry(DL *pdl, void *pv);
 
 extern "C" void EnforceDzgDz__FP3DZGP2DZ(DZG *, DZ *);
 
@@ -339,8 +339,9 @@ void SolveInequalities(int cdz, const float *aag, const float *ag, float *agSoln
     CStackFrame_Destructor(&frame, 2);
 }
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 /* the reference counts of the slot heaps: the first user of each creates it */
 extern s32 B_002DD2E0;
@@ -370,22 +371,22 @@ extern s32 B_00452170;
 void StaticInitSlotheaps_11ae88(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

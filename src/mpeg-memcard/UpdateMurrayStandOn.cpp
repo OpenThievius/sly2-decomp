@@ -3,7 +3,7 @@
 #include "so.h"
 #include "geom.h"
 #include "xp.h"
-extern "C" void AddSafePointOnGeom(void *, GEOM *, QW);
+extern "C" void AddSafePointOnGeom(void *plist, GEOM *pgeom, QW pos);
 extern "C" void func_001942F0(void *);
 extern "C" void UpdateJtPipeLook(void *);
 

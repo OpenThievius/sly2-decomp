@@ -2,7 +2,7 @@
 #include "goals.h"
 
 void Goal_Deactivate(struct GOALFOLLOWCURVE *pgoal);
-void RemoveGuardSgs(struct STEPGUARD *pguard, s32 sgs);
+void RemoveGuardSgs(struct STEPGUARD *guard, s32 sgs);
 
 void func_0017EC80(struct GOALFOLLOWCURVE *pgoal) {
     Goal_Deactivate(pgoal);

@@ -3,11 +3,12 @@
 #include "jt.h"
 #include "phys.h"
 
+struct JMP;
 extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
 QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW, QW, float, QW);
-void SetJmpState(void *, int, int, int);
+void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 }
 
 extern "C" void func_00141968(float gravity, float gain, JT *pjt, QW target)
@@ -18,7 +19,7 @@ extern "C" void func_00141968(float gravity, float gain, JT *pjt, QW target)
     local.velocity = FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(local.posFrom, target, gravity, pjt->pphys->dvGravity);
     pjt->Slot35(local.velocity);
     if (pjt->zapState == -1) {
-        SetJmpState(pjt->PvJmp(), 8, 0, 0);
+        SetJmpState((JMP *)pjt->PvJmp(), 8, 0, 0);
         pjt->field_0x300 = 3;
         pjt->velocityJump = local.velocity;
         ((float *)&pjt->velocityJump)[2] = 0.0f;

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cref.h"
+#include "gamesave.h"
 #include "sw.h"
 #include "savevars.h"
 
@@ -11,13 +12,12 @@ extern SW B_003DD490;
 extern "C" {
 extern int D_002C2DC0[];
 extern const char RO_002A78F0[];
-CRef RefGetGameSaveValue(SAVEPATH *path, unsigned char *pb);
 int SymidFindSymtab(SYMTAB *symtab, const char *name);
 }
 
 static inline int NGetSaveValue(SAVEPATH *path, unsigned char *pb)
 {
-    return RefGetGameSaveValue(path, pb).m_tag.m_n;
+    return RefGetGameSaveValue(path, (SAVEDATA *)pb).m_tag.m_n;
 }
 
 static inline int NClamp(int n, int nMin, int nMax)

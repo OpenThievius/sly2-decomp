@@ -9,9 +9,9 @@ extern "C" QW g_2a2dd0;
 struct BASIC;
 extern "C" void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 struct BASIC;
-extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" void Goal_Pop(GOAL **ppgoal);
-extern "C" GOAL *func_00205438(STEPGUARD *pguard, int classId);
+extern "C" GOAL *func_00205438(STEP *pstep, int classId);
 extern "C" void func_0020AC28(STEPGUARD *pguard, XF *paim, void *pxfLookFrom, QW vecLook);
 extern "C" void func_001EF038(GOAL *goal);
 extern "C" void func_00175488(GOALREACT *pgoal, int state)

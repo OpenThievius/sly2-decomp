@@ -4,11 +4,12 @@ extern "C" float D_FLT_002BE62C;
 extern "C" float D_FLT_002BE624;
 extern "C" float D_FLT_002BE628;
 extern "C" void func_001EEF70(void*);
-extern "C" QW PosLoWorld(void*);
+struct LO;
+extern "C" QW PosLoWorld(LO *plo);
 extern "C" void GoalFollowCrv_Activate(GOALFOLLOWCRV* goal)
 {
     func_001EEF70(goal);
-    goal->posGoal = PosLoWorld(goal->pstep);
+    goal->posGoal = PosLoWorld((LO *)goal->pstep);
     float radius = goal->field_0x64;
     radius = (radius > D_FLT_002BE62C) ? radius : D_FLT_002BE62C;
     float quarter = radius * 0.25f;

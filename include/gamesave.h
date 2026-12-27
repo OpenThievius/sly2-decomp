@@ -14,6 +14,10 @@ extern SAVEDATA B_003D4A60;
 
 #ifdef __cplusplus
 #include "cref.h"
+struct SAVEVARS;
+/* the value the save variable's path names in this save: with the world's save variables, or with the ones given */
+extern "C" CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
+extern "C" CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *path, SAVEDATA *data);
 extern "C" CRef RefSetGameSaveValue(SAVEPATH *, const CRef &, SAVEDATA *);
 
 /* Stores one value through a save variable's path. The value comes by value: the caller's CRef is copied (the copy constructor's call)

@@ -25,4 +25,18 @@ struct PROCHANDLE {
     PROCHANDLE() {}
     PROCHANDLE(const PROCHANDLE &);
 };
+
+/* a counted pointer that holds a new lambda until the value it is given to counts it, and drops its reference itself */
+extern "C" void CProc_DeletingDestructor(CProc *, int);
+struct PROCPTR {
+    CProc *p;
+    PROCPTR() {}
+    PROCPTR(const PROCPTR &);
+    ~PROCPTR()
+    {
+        CProc *held = p;
+        if (held && --held->node.cref == 0)
+            CProc_DeletingDestructor(held, 3);
+    }
+};
 #endif

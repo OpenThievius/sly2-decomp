@@ -2,12 +2,12 @@
 #include "vehicle.h"
 #include "blot.h"
 #include "clock.h"
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 void PlayBlotSpriteLabel(BLOT *, int);
 void UpdateVehicleHpBlot(struct VEHICLE *vehicle);
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
-void SetEmitterUnpositioned(void *, VEHICLE *);
 void VirtualRefPtr_Assign(void *, void *);
 struct AMB;
 void SetAmbRange(AMB *pamb, float lmMin, float lmMax);
@@ -32,7 +32,7 @@ void SetVehicleState(VEHICLE *vehicle, int state)
         }
         if (vehicle->sfxid != -1) {
             void *pamb = NewEmitter(vehicle->sfxid);
-            SetEmitterUnpositioned(pamb, vehicle);
+            SetEmitterUnpositioned((AMB *)pamb, vehicle);
             VirtualRefPtr_Assign((void **)&vehicle->pamb, pamb);
             SetAmbRange(vehicle->pamb, 500.0f, 1500.0f);
             PauseAmb(vehicle->pamb);

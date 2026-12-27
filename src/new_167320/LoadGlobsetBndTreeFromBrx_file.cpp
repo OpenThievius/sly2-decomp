@@ -3153,7 +3153,7 @@ extern "C" int B_003DA790;
 
 extern "C" SLENT B_003DA798[];
 
-extern "C" void ClearSle(s32 *psle);
+extern "C" void ClearSle(void *psle);
 
 extern "C" void CopyGlobDmaChain(GLOBREC *, GLOBENTRY *, int, void *, int, void *, void *);
 
@@ -3280,8 +3280,8 @@ void func_0016EF00(GLOBSET *pglobset, int isubglob)
     psubglob->pos[0] = x; psubglob->pos[1] = y; psubglob->pos[2] = z;
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

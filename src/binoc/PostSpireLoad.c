@@ -3,13 +3,14 @@
 
 enum TNS { TNS_X };
 
-void PostLoLoad(struct SPIRE *pspire);
+struct LO;
+void PostLoLoad(struct LO *plo);
 void SetTnTns__FP2TN3TNS(struct TN *ptn, enum TNS tns);
 
 void PostSpireLoad(struct SPIRE *pspire) {
     struct TN *ptn;
 
-    PostLoLoad(pspire);
+    PostLoLoad((struct LO *)pspire);
     ptn = pspire->ptn;
     if (ptn != 0) {
         SetTnTns__FP2TN3TNS(ptn, TNS_X);

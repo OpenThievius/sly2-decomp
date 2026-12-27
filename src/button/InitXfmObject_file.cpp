@@ -32,20 +32,20 @@ void InitXfmObject(XFMOBJECT *object) {
 }
 }
 
-extern "C" void PostLoLoad();
+void PostLoLoad(LO *plo);
 
 extern "C" f32 RO_002C3C58;
 
 extern "C" void PostXfmObjectLoad(XFMOBJECT *object)
 {
-    PostLoLoad();
+    PostLoLoad(object);
     if (object->radius == 1e10f) {
         object->radius = RO_002C3C58;
     }
 }
 
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
-void AppendDlEntry(s32 *, s32);              /* extern */
 
 void func_001A6178();                            /* extern */
 
@@ -57,18 +57,18 @@ extern s32 B_003E13D8;
 
 void AddXfmObject(s32 object) {
     func_001A6178();
-    AppendDlEntry(&B_003E13D8, object);
+    AppendDlEntry((DL *)&B_003E13D8, (void *)object);
 }
 }
 
+void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 void RemoveAloHierarchy();                       /* extern */
 
-void RemoveDlEntry(s32 *, s32);              /* extern */
 
 void RemoveXfmObject(s32 object) {
     RemoveAloHierarchy();
-    RemoveDlEntry(&B_003E13D8, object);
+    RemoveDlEntry((DL *)&B_003E13D8, (void *)object);
 }
 }
 
@@ -80,19 +80,19 @@ extern "C" void CloneXfmObject(XFMOBJECT *pxfmobject) {
     pxfmobject->field_0x104 = saved;
 }
 
-extern "C" QW PosLoWorld(void *);
+extern "C" QW PosLoWorld(LO *plo);
 
 extern "C" void func_001FF4F0(void *plo, STEP *pstep, QW *pdelta)
 {
     if (pdelta != 0)
-        *pdelta = VectorSub(PosLoWorld(plo), pstep->posLocal);
+        *pdelta = VectorSub(PosLoWorld((LO *)plo), pstep->posLocal);
 }
 
 #define STATIC_INIT_PRIORITY 0xFFFF
 #define SLOT_ALIGNMENT 0x10
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
 
 extern s32 B_002DD2E0;
 
@@ -122,22 +122,22 @@ extern s32 B_00452170;
 void button__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
         }
     }
 }

@@ -7,10 +7,11 @@ extern SW B_003DD490;
 /* once a heap has this many chunks, running out of slots starts a collection before another chunk is added */
 static const unsigned CCHUNK_BEFORE_COLLECT = 4;
 
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
-void FreeSlotheapPv(SLOTHEAP *, void *);
-void CGc_Collect(void *);
+struct Gc;
+void CGc_Collect(Gc *gc);
 void *InitSidebagNode(void *);
 extern SLOTHEAP B_00452148;
 extern void *B_00452138[];
@@ -20,7 +21,7 @@ void *PsidebagNew(void)
 {
     if (!B_00452148.pslotFree) {
         if (!B_003DD490.fRootFrame || B_002DD2C4 >= CCHUNK_BEFORE_COLLECT)
-            CGc_Collect(&g_2dd598);
+            CGc_Collect((Gc *)&g_2dd598);
         if (!B_00452148.pslotFree) {
             void *chunk = PvAllocSlotheapImpl(&B_00452148);
             if (B_002DD2C4)

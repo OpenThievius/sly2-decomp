@@ -5,7 +5,7 @@
 extern "C" {
 struct LO;
 void SetLoParent(LO *plo, LO *ploParent, void *pv, int grf);
-void UpdateAloXfWorld(SO *);
+void UpdateAloXfWorld(SO *pso);
 MATRIX4 __ml__FRC7MATRIX4T0(void *, MATRIX4 *);
 void func_001F26A8(SO *);
 void func_001F8668(SO *alo, s64 hidden);

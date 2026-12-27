@@ -13,9 +13,9 @@ void SetGoalTarget(GOALGOTO *, GOALTARGET *);
 struct SENSOR;
 struct LO;
 void func_00154038(SENSOR *sensor, LO *object, s32 state);
-GOAL *func_00205438(STEPGUARD *, int);
+GOAL *func_00205438(STEP *, int);
 void func_00208540(void *, int);
-void func_002562A8(void *);
+void func_002562A8(GOALTARGET *);
 
 void GoalNotice_SetState(GOALNOTICE *goal, unsigned state) {
     GOALTARGET target;

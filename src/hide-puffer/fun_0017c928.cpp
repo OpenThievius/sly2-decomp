@@ -5,7 +5,7 @@
 #include "clock.h"
 #include "goal.h"
 extern "C" {
-GOAL *func_00205438(STEPGUARD *, int);
+GOAL *func_00205438(STEP *, int);
 struct LO;
 s128 PosLoWorld(LO *plo);
 struct LO;
@@ -22,7 +22,7 @@ extern "C" void func_0017C928(GOALGOTOTARGET *pgoal, int state)
     pgoal->tState = g_2dded0.t;
     switch (state) {
     case 1: {
-        GOALGOTO *pgoto = (GOALGOTO *)func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Goto);
+        GOALGOTO *pgoto = (GOALGOTO *)func_00205438(pgoal->pstep, GOALCID_Goto);
         QW pos = PosLoWorld(pgoal->ptarget);
         pgoal->pos = pos;
         pgoto->fLink = 1;
@@ -37,7 +37,7 @@ extern "C" void func_0017C928(GOALGOTOTARGET *pgoal, int state)
         break;
     }
     case 2: {
-        GOALANIM *palert = (GOALANIM *)func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Anim9E);
+        GOALANIM *palert = (GOALANIM *)func_00205438(pgoal->pstep, GOALCID_Anim9E);
         LO *ptarget = pgoal->ptarget;
         palert->sgs = 1;
         palert->ptarget = ptarget;
@@ -45,7 +45,7 @@ extern "C" void func_0017C928(GOALGOTOTARGET *pgoal, int state)
         break;
     }
     case 0: {
-        GOALGOTO *pgoto = (GOALGOTO *)func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Goto);
+        GOALGOTO *pgoto = (GOALGOTO *)func_00205438(pgoal->pstep, GOALCID_Goto);
         pgoal->pos = PosLoWorld(pgoal->ptarget);
         QW offset = ConvertAloPos(pgoal->ptarget, 0, pgoal->offset);
         pgoto->fLink = 1;

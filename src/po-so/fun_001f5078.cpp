@@ -2,7 +2,7 @@
 #include "so.h"
 
 extern "C" {
-void WakeXf(SO *, XF *);
+void WakeXf(SO *pso, XF *pxf);
 
 void func_001F5078(SO *pso) {
     if (pso->poxa != 0) {

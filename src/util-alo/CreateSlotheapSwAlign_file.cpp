@@ -9,12 +9,12 @@
 #include "m2c_macros.h"
 #include "include_asm.h"
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign) {
-    self->cb = cb;
-    self->c = cslot;
-    self->cbAlign = cbAlign;
-    self->pslotFree = 0;
-    return self;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign) {
+    pslotheap->cb = cb;
+    pslotheap->c = cslot;
+    pslotheap->cbAlign = cbAlign;
+    pslotheap->pslotFree = 0;
+    return pslotheap;
 }
 
 extern "C" char *PvAllocSwImpl__Fi(ALLOCREQ *);
@@ -41,10 +41,10 @@ char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap)
     return slot;
 }
 
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv) {
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv) {
     pslotheap->cslotUsed -= 1;
-    *ppv = pslotheap->pslotFree;
-    pslotheap->pslotFree = ppv;
+    *(void **)pv = pslotheap->pslotFree;
+    pslotheap->pslotFree = pv;
 }
 
 // Forgets every slot and block of the heap.
@@ -57,16 +57,16 @@ void func_0011CDB8(SLOTHEAP *pslotheap)
 
 INCLUDE_ASM(0X11CDC8);
 
-void FreeSlotheapPv(s32, s32);                   /* extern */
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 s32 PvAllocSlotheapImpl();                          /* extern */
 
 // Takes a slot and gives it back, so the heap has its first block.
 void PrimeSlotheap(s32 pslotheap) {
-    FreeSlotheapPv(pslotheap, PvAllocSlotheapImpl());
+    FreeSlotheapPv((SLOTHEAP *)pslotheap, (void *)PvAllocSlotheapImpl());
 }
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -99,22 +99,22 @@ extern s32 B_00452170;
 void StaticInitSlotheaps_11ce08(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }

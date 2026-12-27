@@ -10,7 +10,7 @@ void GoalFlinch_SetState(GOALFLINCH *, int);
 void ResetSensorStates(SENSOR *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void ReplaceSwHitFx(SW *, int, QW, STEPGUARD *, HITFX **);
+void ReplaceSwHitFx(SW *, int, QW, void *, HITFX **);
 void func_0017A4E8(GOALFLINCH *pgoal) {
     func_00174950(pgoal);
     GoalFlinch_SetState(pgoal, 0);

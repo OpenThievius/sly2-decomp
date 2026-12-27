@@ -7,10 +7,10 @@
 #include "geom.h"
 #include "swfind.h"
 
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 extern SW B_003DD490;
 void InitDl__FP2DLi(DL *, s32);
-void AppendDlEntry(DL *, void *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 struct SOHIT;
 void func_0017F138(SOHIT *psohit);

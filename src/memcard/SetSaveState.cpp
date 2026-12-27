@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "gamesave.h"
 #include "cref.h"
 #include "types.h"
 #include "memcard.h"
@@ -37,7 +38,6 @@ void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
 int BusyMenu_FShowing(MENU *menu);
 void BusyMenu_Hide(MENU *menu);
 void MemcardMenu_SetState(MEMCARDMENU *, int);
-CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
 void ResetSaveKeepingOptions(SAVEDATA *pbSave, int fKeepOptions);
 int CompareMemoryCardEntryTimes(MCFILEINFO *, MCFILEINFO *);
 }

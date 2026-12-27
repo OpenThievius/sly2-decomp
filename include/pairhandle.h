@@ -8,12 +8,12 @@
 #include "timedcall.h"
 
 struct SLOTHEAP;
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 void PairHandle_Init(struct PairHandle *, struct CPair *);
 void PairHandle_Assign(struct CPair **, struct CPair *);
 void CPairPtr_Destructor(struct CPair **, int);
 void UnlinkPairNode(struct CPair *);
-void FreeSlotheapPv(struct SLOTHEAP *, void *);
 extern struct SLOTHEAP B_004520A8;
 }
 

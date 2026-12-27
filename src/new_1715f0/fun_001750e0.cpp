@@ -4,7 +4,7 @@
 #include "goals.h"
 #include "asegmsg.h"
 extern "C" int GoalAnim_FHandleMessage(GOALANIM *, int, int *);
-extern "C" void SetXfKind(STEPGUARD *, XF *, int);
+void SetXfKind(SO *pso, XF *pxf, int kind);
 struct ASEGA;
 struct ANIMREF;
 extern "C" ASEGA *func_00209518(ANIMREF *pref);

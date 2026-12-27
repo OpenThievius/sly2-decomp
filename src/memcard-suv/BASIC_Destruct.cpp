@@ -3,6 +3,8 @@
 #include "sidebag.h"
 #include "splicenodes.h"
 
+struct SLOTHEAP;
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 void VarbPtr_Destructor(VARB **ppvarb, int grf);
 struct CRef;
@@ -10,7 +12,6 @@ void CRef_Destruct(CRef *pref);
 void UnlinkVarbNode(VARB *);
 void UnlinkSidebagNode(SIDEBAG *);
 void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
-void FreeSlotheapPv(void *, void *);
 void __builtin_delete(void *);
 extern char B_004520D0[];
 extern char B_00452148[];
@@ -29,11 +30,11 @@ extern "C" void BASIC_Destruct(BASIC *pbasic, int flags)
                     VarbPtr_Destructor(&pvarb->pvarbNext, 2);
                     CRef_Destruct(&pvarb->ref);
                     UnlinkVarbNode(pvarb);
-                    FreeSlotheapPv(B_004520D0, pvarb);
+                    FreeSlotheapPv((SLOTHEAP *)B_004520D0, pvarb);
                 }
             }
             UnlinkSidebagNode(psidebag);
-            FreeSlotheapPv(B_00452148, psidebag);
+            FreeSlotheapPv((SLOTHEAP *)B_00452148, psidebag);
         }
     }
     CFrame *pframe = pbasic->pframe;

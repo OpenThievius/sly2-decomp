@@ -326,15 +326,13 @@ extern "C" void func_001AD168(MEMCARDMENU *menu)
 }
 
 #ifdef __mips__
-extern "C" void *B_003E0FAC;
+extern "C" SAVEPATH *B_003E0FAC;
 #else
-#define B_003E0FAC (*(void * *)&(*(SW *)&B_003DD490).psavepathDt)
+#define B_003E0FAC ((*(SW *)&B_003DD490).psavepathDt)
 #endif
 
 /* a save slot's item of the pause menu: a PAUSEITEM that keeps the slot's index where a sub-page's item count would be */
 struct SLOTITEM { u8 unknown_0x0[8]; int slot; u8 unknown_0xC[0x10]; unsigned grf; };
-
-extern "C" CRef RefGetGameSaveValue(void *, void *);
 
 extern "C" void ResetSaveKeepingOptions(void *, int);
 
@@ -343,13 +341,13 @@ extern "C" void StartGameFromSave(void *);
 struct AMB;
 extern "C" AMB *NewEmitter(s32 sfxid);
 
-extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 /* A slot of the new game page: starts a game in an empty one; a slot in use only sounds the refusal. */
 extern "C" void func_001AD250(SLOTITEM *item)
 {
     SLOT *slot = &B_002E65E0.aslot[item->slot];
-    float playTime = RefGetGameSaveValue(B_003E0FAC, slot).m_tag.m_g;
+    float playTime = RefGetGameSaveValue(B_003E0FAC, &slot->data).m_tag.m_g;
     if (playTime == 0.0f) {
         B_002E65E0.pslotCur = slot;
         ResetSaveKeepingOptions(slot, 1);
@@ -366,7 +364,7 @@ extern "C" void func_001AD250(SLOTITEM *item)
 void SlotItem_Load(SLOTITEM *item)
 {
     SLOT *slot = &B_002E65E0.aslot[item->slot];
-    float playTime = RefGetGameSaveValue(B_003E0FAC, slot).m_tag.m_g;
+    float playTime = RefGetGameSaveValue(B_003E0FAC, &slot->data).m_tag.m_g;
     B_002E65E0.pslotCur = slot;
     if (playTime == 0.0f) {
         ResetSaveKeepingOptions(slot, 1);
@@ -383,9 +381,9 @@ extern SAVE B_002E65E0;
 extern MEMCARDMENU B_002E6550;
 
 #ifdef __mips__
-extern void *B_003E0FE4;
+extern SAVEPATH *B_003E0FE4;
 #else
-#define B_003E0FE4 (*(void * *)&(*(SW *)&B_003DD490).psavepathAutosaveWarned)
+#define B_003E0FE4 ((*(SW *)&B_003DD490).psavepathAutosaveWarned)
 #endif
 
 /* Saves to the slot chosen, after the autosave warning when the player has not seen it. */
@@ -406,7 +404,7 @@ void func_001AD3E0()
 extern "C" void func_001AD480(SLOTITEM *item)
 {
     SLOT *slot = &B_002E65E0.aslot[item->slot];
-    float playTime = RefGetGameSaveValue(B_003E0FAC, slot).m_tag.m_g;
+    float playTime = RefGetGameSaveValue(B_003E0FAC, &slot->data).m_tag.m_g;
     B_002E65E0.pslotInit = slot;
     if (playTime == 0.0f)
         func_001AD3E0();
@@ -426,7 +424,7 @@ extern "C" PAUSEMENU B_003D9ED0_1AD538;
 
 extern "C" void SetMemoryCardDisplayMode_1AD538(MEMCARDMENU *, int);
 
-extern "C" CRef RefGetGameSaveValue_1AD538(void *, void *);
+extern "C" CRef RefGetGameSaveValue_1AD538(SAVEPATH *, SAVEDATA *);
 
 extern "C" int func_001B0078_1AD538(PAUSEMENU *);
 
@@ -434,7 +432,7 @@ extern "C" int func_001B0078_1AD538(PAUSEMENU *);
 static inline float SlotPlayTime(int index)
 {
     SLOT *slot = &B_002E65E0_1AD538.aslot[index];
-    return RefGetGameSaveValue_1AD538(B_003DD490_1AD538.psavepathDt, slot).m_tag.m_g;
+    return RefGetGameSaveValue_1AD538(B_003DD490_1AD538.psavepathDt, &slot->data).m_tag.m_g;
 }
 
 /* Opens a slot page: puts its cursor on the first empty slot (new game), the first in use (load) or the current one (save). */
@@ -592,7 +590,7 @@ const char *PchzStringFromId(SW *, int);
 static inline float SlotPlayTime_1ADA20(int index)
 {
     SLOT *slot = &B_002E65E0.aslot[index];
-    return RefGetGameSaveValue(B_003DD490.psavepathDt, slot).m_tag.m_g;
+    return RefGetGameSaveValue(B_003DD490.psavepathDt, &slot->data).m_tag.m_g;
 }
 
 /* The prompt for the slot the menu's top page points at: one text per page kind, chosen by whether the slot holds a game */
@@ -658,13 +656,13 @@ SAVEPATH *PsavepathNewStack(const char *first, ...);
 /* a number save variable of a slot */
 static inline float GetSaveFloat(SAVEPATH *path, SLOT *slot)
 {
-    return RefGetGameSaveValue(path, slot).m_tag.m_g;
+    return RefGetGameSaveValue(path, &slot->data).m_tag.m_g;
 }
 
 /* a whole-number save variable of a slot */
 static inline int GetSaveInt(SAVEPATH *path, SLOT *slot)
 {
-    return RefGetGameSaveValue(path, slot).m_tag.m_n;
+    return RefGetGameSaveValue(path, &slot->data).m_tag.m_n;
 }
 
 /* The label of a save slot: the episode it reached and its percentage, or for an empty slot the text of the menu page */
@@ -696,14 +694,14 @@ extern "C" void func_001ADC40(char *text, int slotIndex)
 }
 
 #ifdef __mips__
-extern "C" s32 Menu_Construct();
+extern "C" MENUVIEW *Menu_Construct(MENUVIEW *);
 
 extern "C" void Menu_ResetState(MENUVIEW *);
 
 extern "C" char D_002D36D0[];
 
 extern "C" MENUVIEW *BusyMenu_Construct(MENUVIEW *menu) {
-    Menu_Construct();
+    Menu_Construct(menu);
     menu->oid = 0x5D4;
     menu->vtable = D_002D36D0;
     Menu_ResetState(menu);
@@ -787,12 +785,12 @@ void BusyMenu_SetDir(MENU *menu, s32 dir) {
 }
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 void BASIC_Destruct(s32 *, s32);
 
 s32 BusyMenu_Construct_1ADF98(s32 *);
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 s32 MemcardMenu_Construct(s32 *);
 

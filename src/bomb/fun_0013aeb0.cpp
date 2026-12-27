@@ -16,7 +16,7 @@ void PrimeBomb(BOMB *pbomb, float dt);
 
 extern "C" {
 void func_001F4F10(SO *);
-int FIsBasicDerivedFrom(BASIC *, int);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int func_001C4098(SO *);
 int func_0013B1C8(SO *, LO *);
 void QueueSwCallback(SW *, void *, PMFARG, int);

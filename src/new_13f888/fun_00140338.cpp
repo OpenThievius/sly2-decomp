@@ -10,7 +10,7 @@ void ShowClueBlot(SW *);
 int CploFindSwObjectsByClass(SW *, int, int, int, int, int);
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
-void SetEmitterUnpositioned(void *, int);
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 void func_00140338(JT *pjt)
 {
     if (IEpisodeCurrent() != 0) {

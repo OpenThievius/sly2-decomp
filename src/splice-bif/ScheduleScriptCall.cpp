@@ -10,7 +10,7 @@ CPair *PpairNew(void);
 CRef *SetScriptValueChain(CRef *, CPair *);
 CRef *SetScriptValueFunction(CRef *, CProc *);
 CRef *SetScriptValueInt(CRef *, int);
-CRef CRef_RefCoerceF32(CRef *);
+extern "C" CRef CRef_RefCoerceF32(CRef *);
 TIMEDCALL *AddSwTimedCall(SW *, void *, CPair *, float);
 extern SW B_003DD490;
 }

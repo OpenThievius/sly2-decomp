@@ -24,7 +24,7 @@ XP *func_001D2DD0(VEHICLE *, VEHICLEWHEEL *);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 float RadNormalize__Ff(float);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
-void UpdateAloXfWorld(VEHICLE *);
+void UpdateAloXfWorld(SO *pso);
 struct SO;
 void func_001F3C70(SO *pso);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);

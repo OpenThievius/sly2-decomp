@@ -34,7 +34,6 @@ extern "C" void func_00155AE0(GOALPOSTWATCH *, int);
 
 extern "C" LO *func_00155A68(GOALPOSTWATCH *);
 
-extern "C" void func_001EEF98(GOALPOSTWATCH *);
 
 struct GOAL;
 extern "C" s32 func_001EF0A8(GOAL *goal);
@@ -220,7 +219,7 @@ extern "C" QW PosAimAtPlayer(BASIC *, QW pos)
     return VectorAdd(pos, ComputeDirectionFromAngles(radBest, radTilt, sRadius));
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 c, s32 cbAlign); /* extern */
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

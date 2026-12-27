@@ -11,7 +11,7 @@
 extern SW B_003DD490;
 extern "C" const PMFCONSTANT RO_002A7840;
 void func_001F4FB0(SO *, XP *, int);
-int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void QueueSwCallbackOnce(void *, SO *, PMFARG, sptr);
 
 void AdjustVehicleNewXp(SO *pvehicle, XP *pcontact, int side)

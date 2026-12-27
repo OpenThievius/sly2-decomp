@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly.h"
 #include "joy.h"
+struct JMP;
 extern "C" {
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
-void SetJmpState(void *pjmp, int jmps, int arg1, int arg2);
+void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 void SetJtState(SLY *psly, int jtsNew, int jtbsNew);
 void SetJtJtcs(SLY *psly, int jtcs);
 int ChooseJtCaneSwing(SLY *psly);
@@ -23,7 +24,7 @@ extern "C" void UpdateJtCaneInput(SLY *psly)
     case 21:
     case 22:
         if (FButtonPressedWithin(psly->pjoy, JOYBTN_Square, 0.0f)) {
-            SetJmpState(psly->PvJmp(), 0, 0, 0);
+            SetJmpState((JMP *)psly->PvJmp(), 0, 0, 0);
         }
         break;
     case 7:

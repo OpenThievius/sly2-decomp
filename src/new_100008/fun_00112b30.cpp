@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
+#include "goals.h"
 extern "C" {
-struct CARY;
 struct Element { char bytes[0x20]; };
 struct Holder {
     NEWBASIC basic;
@@ -9,7 +9,7 @@ struct Holder {
     Element elements[6];
 };
 extern char D_002D5120[];
-void func_002562A8(CARY *);
+void func_002562A8(GOALTARGET *);
 Holder *func_00112B30(void) {
     Holder *holder = (Holder *)__builtin_new(0x160);
     holder->basic.field_0x0 = 0;
@@ -17,7 +17,7 @@ Holder *func_00112B30(void) {
     holder->basic.pvtbl = D_002D5120;
     Element *element = holder->elements;
     for (int remaining = 5; remaining != -1; remaining--, element++) {
-        func_002562A8((CARY *)element);
+        func_002562A8((GOALTARGET *)element);
     }
     return holder;
 }

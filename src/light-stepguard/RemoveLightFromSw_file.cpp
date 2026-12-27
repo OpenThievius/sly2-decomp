@@ -411,7 +411,7 @@ extern "C" void func_001A4478(SW *psw, MATRIX4 *pmat, RO *pro)
     pro->cqwShadow = ((char *)g_2dea28.pwCur - (char *)pro->pwShadowStart) >> 4;
 }
 
-void RebuildLight(LIGHT *plight);
+extern "C" void RebuildLight(LIGHT *light);
 
 void func_001A4AD8(void *unused, int clight, LIGHT **pplight, LIGHTLIST *plist)
 {
@@ -427,8 +427,8 @@ void func_001A4AD8(void *unused, int clight, LIGHT **pplight, LIGHTLIST *plist)
     plist->cqwBlocks = (int)((char *)g_2dea28.pwCur - (char *)plist->pstart) >> 4;
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -457,22 +457,22 @@ extern s32 B_00452170;
 void light__static_initialization_and_destruction_0(s32 fConstruct, s32 nPriority) {
     if ((nPriority == 0xFFFF) && (fConstruct != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

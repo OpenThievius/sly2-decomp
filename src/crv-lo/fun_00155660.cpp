@@ -4,7 +4,6 @@
 #include "vu0inline.h"
 #include "goalpost.h"
 
-extern "C" void func_001EEF98(GOALPOSTRUN *);
 struct GOAL;
 extern "C" s32 func_001EF0A8(GOAL *goal);
 extern "C" void func_00155788(GOALPOSTRUN *, int);

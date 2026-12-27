@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "bentley.h"
 extern "C" void InitJt(JT *);
-extern "C" void func_0020B840(void *, void *, int);
+struct RUNBLEND;
+struct ALO;
+extern "C" void func_0020B840(RUNBLEND *, ALO *, int);
 extern "C" void *g_2dd5bc;
 extern "C" void InitBentley(BENTLEY *pbentley)
 {
@@ -13,8 +15,8 @@ extern "C" void InitBentley(BENTLEY *pbentley)
     pbentley->field_0x1800 = -1;
     pbentley->field_0x103C = 45.0f;
     pbentley->field_0x1048 = 125.0f;
-    func_0020B840(pbentley->PvBlendState1(), pbentley, 0x73);
-    func_0020B840(pbentley->PvBlendState7(), pbentley, 0x73);
+    func_0020B840((RUNBLEND *)pbentley->PvBlendState1(), (ALO *)pbentley, 0x73);
+    func_0020B840((RUNBLEND *)pbentley->PvBlendState7(), (ALO *)pbentley, 0x73);
     pbentley->field_0x3D8 = -70.0f;
     pbentley->field_0x1098 = -100.0f;
     pbentley->field_0x109C = 100.0f;

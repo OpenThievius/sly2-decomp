@@ -2,9 +2,9 @@
 #include "emitter.h"
 int memcmp(const void *, const void *, unsigned int);
 #include "alloc.h"
+void PostLoLoad(LO *plo);
 extern "C" {
 struct LO;
-void PostLoLoad(LO *plo);
 void *PloFindSwObject_thunk(void *, int, int, void *);
 EMITB *func_002590F0(EMITTER *emitter, s32 ensk);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);

@@ -2,9 +2,8 @@
 #include "guardscriptbeh.h"
 extern "C" {
 int FGuardScriptWaiting(GUARDSCRIPTBEH *);
-void func_001EEF98();
 void UpdateGuardScriptBeh(GUARDSCRIPTBEH *self) {
-    func_001EEF98();
+    func_001EEF98(self);
     if (self->pcmd != 0) {
         do {
             if (FGuardScriptWaiting(self) != 0)

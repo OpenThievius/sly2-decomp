@@ -7,7 +7,7 @@
 
 extern char D_002DA9D0[];
 extern "C" void ApplyAsegToHandle(float, float, ASEG *, ALO *, int, ASEGA **);
-extern "C" void SubscribeLoObject(void *, void *);
+void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 
 void StartDirAnim(DIRANIMS *pdiranims, ALO *palo, int grfapl, DIRANIM *pdiranim)
 {
@@ -20,6 +20,6 @@ void StartDirAnim(DIRANIMS *pdiranims, ALO *palo, int grfapl, DIRANIM *pdiranim)
     pdiranim->field_0x0 = 0;
     pdiranim->field_0x4 = 0;
     ApplyAsegToHandle(0.0f, 1.0f, pdiranims->achoice[1].paseg, palo, grfapl, &pdiranim->pasega);
-    SubscribeLoObject(pdiranim->pasega, pdiranim);
+    SubscribeLoObject(pdiranim->pasega, (BASIC *)pdiranim);
     pdiranim->pchoice = &pdiranims->achoice[1];
 }

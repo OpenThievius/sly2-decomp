@@ -7,7 +7,7 @@
 #include "ripkinds.h"
 extern "C" QW g_2a2dc0; /* the world's up */
 extern CM B_002DDF40;
-extern "C" int DrawEffectAt(RIP *, QW, MATRIX3Q *);
+int DrawEffectAt(RIP *effect, QW pos, MATRIX3Q *rotation);
 extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 
 /* Draws the effect along its velocity, its up towards the camera when it faces it. */

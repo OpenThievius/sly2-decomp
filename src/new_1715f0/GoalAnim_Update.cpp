@@ -1,10 +1,9 @@
 #include "goals.h"
 #include "guard.h"
-extern "C" void func_001EEF98();
 extern "C" void GoalAnim_SetState(GOALANIM *, int);
 extern "C" void GoalAnim_Update(GOALANIM *goal)
 {
-    func_001EEF98();
+    func_001EEF98(goal);
     int state;
     do {
         state = goal->state;

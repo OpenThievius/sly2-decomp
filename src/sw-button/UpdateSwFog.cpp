@@ -6,8 +6,6 @@
 #include "sly2.h"
 #include "vectorquad.h"
 #include "sw.h"
-/* SW under the type name that is part of UpdateSwFog's symbol */
-struct FOGSW : SW {};
 struct FOGRGB { float x, y, z; };
 #define PER_BYTE (1.0f / 255.0f)
 
@@ -16,7 +14,7 @@ extern "C" {
 void ConvertHsvToRgb__FP6VECTORT0(VECTOR *, VECTOR *);
 float GLimitLm__FP2LMf(LM *, float);
 }
-void UpdateSwFog(FOGSW *psw)
+extern "C" void UpdateSwFog(SW *psw)
 {
     VECTOR hsv;
     VECTOR rgb;

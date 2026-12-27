@@ -10,7 +10,7 @@ struct SCRATCH {
     union { AFFINE2D xf; struct { RGBA rgba0; u8 unknown_0x4[12]; RGBA rgba1; } colors; } second;
 };
 struct FRAME { AFFINE2D xf; RGBAQUAD outAdd, outMul, rgbaAdd, rgbaMul, rgbaMulSlot; SCRATCH scratch; };
-extern "C" void ClearSle(void *);
+extern "C" void ClearSle(void *psle);
 extern "C" void ApplySpriteKeySounds(SPRITELABEL *, int, int);
 extern "C" void func_002190F8(SPRITELABEL *, int, int);
 extern "C" void ClearSpriteKeySlots(SPRITELABEL *, int, int);

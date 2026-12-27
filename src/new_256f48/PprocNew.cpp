@@ -3,10 +3,11 @@
 #include "sw.h"
 #include "splicenodes.h"
 extern SW B_003DD490;
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
-void FreeSlotheapPv(SLOTHEAP *, void *);
-void CGc_Collect(void *);
+struct Gc;
+void CGc_Collect(Gc *gc);
 void *InitProcNode(void *);
 extern SLOTHEAP B_00452120;
 extern void *B_00452110[];
@@ -15,7 +16,7 @@ extern char g_2dd598;
 CProc *PprocNew(void)
 {
     if (!B_00452120.pslotFree) {
-        if (!B_003DD490.fRootFrame || B_002DD2B4 >= 4) CGc_Collect(&g_2dd598);
+        if (!B_003DD490.fRootFrame || B_002DD2B4 >= 4) CGc_Collect((Gc *)&g_2dd598);
         if (!B_00452120.pslotFree) {
             void *chunk = PvAllocSlotheapImpl(&B_00452120);
             if (B_002DD2B4) FreeSlotheapPv(&B_00452120, chunk);

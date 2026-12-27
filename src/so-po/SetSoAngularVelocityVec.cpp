@@ -7,10 +7,10 @@
 #include "vu0class.h"
 
 extern "C" int FXfKindHasVelocity(int kind);
-extern "C" void SetXfKind(SO *, XF *, int);
+void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *);
 extern "C" QW ConvertXfVec(XF *, XF *, QW);
-extern "C" void WakeXf(SO *, XF *);
+extern "C" void WakeXf(SO *pso, XF *pxf);
 extern "C" void func_001F4BF8(SO *);
 extern "C" void func_001F5078(SO *);
 extern "C" void func_001F8668(SO *alo, s64 hidden);

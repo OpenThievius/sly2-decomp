@@ -4,8 +4,8 @@
 #include "goals.h"
 #include "dl.h"
 extern SW B_003DD490;
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
-void AppendDlEntry(DL *, void *);
 struct SO;
 void func_001F3EA8(SO *self);
 extern f32 RO_002A8868;

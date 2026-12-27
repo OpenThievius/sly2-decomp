@@ -1,24 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "splicesizes.h"
-#include "gcnode.h"
-typedef GCNODE<SIDEBAG_SIZE> SIDEBAGNODE;
+#include "sidebag.h"
 extern "C" {
-extern SIDEBAGNODE *B_002DD2C0;
-extern SIDEBAGNODE *B_002DD2C8;
-extern SIDEBAGNODE *B_002DD2CC;
-extern SIDEBAGNODE *B_00452138[];
+extern SIDEBAG *B_002DD2C0;
+extern SIDEBAG *B_002DD2C8;
+extern SIDEBAG *B_002DD2CC;
+extern SIDEBAG *B_00452138[];
 
-void UnlinkSidebagNode(SIDEBAGNODE *node) {
-    SIDEBAGNODE *prev;
-    SIDEBAGNODE *next;
-    unsigned prevIndex = node->links.prevIndex;
-    unsigned prevPool = node->links.prevChunk;
+void UnlinkSidebagNode(SIDEBAG *node) {
+    SIDEBAG *prev;
+    SIDEBAG *next;
+    unsigned prevIndex = node->node.prevIndex;
+    unsigned prevPool = node->node.prevChunk;
     if (prevIndex == 0 && prevPool == 0)
         prev = 0;
     else
         prev = B_00452138[prevPool] + prevIndex;
-    unsigned nextIndex = node->links.nextIndex;
-    unsigned nextPool = node->links.nextChunk;
+    unsigned nextIndex = node->node.nextIndex;
+    unsigned nextPool = node->node.nextChunk;
     if (nextIndex == 0 && nextPool == 0)
         next = 0;
     else
@@ -26,16 +24,16 @@ void UnlinkSidebagNode(SIDEBAGNODE *node) {
     if (node == B_002DD2C8)
         B_002DD2C8 = next;
     if (prev) {
-        prev->links.nextIndex = node->links.nextIndex;
-        prev->links.nextChunk = node->links.nextChunk;
+        prev->node.nextIndex = node->node.nextIndex;
+        prev->node.nextChunk = node->node.nextChunk;
     } else if (node == B_002DD2C0) {
         B_002DD2C0 = next;
     } else if (node == B_002DD2CC) {
         B_002DD2CC = next;
     }
     if (next) {
-        next->links.prevIndex = node->links.prevIndex;
-        next->links.prevChunk = node->links.prevChunk;
+        next->node.prevIndex = node->node.prevIndex;
+        next->node.prevChunk = node->node.prevChunk;
     }
 }
 }

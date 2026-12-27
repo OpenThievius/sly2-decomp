@@ -89,7 +89,8 @@ typedef struct MPEGDEC {
     int done;                                     /* 0x000 */
     int field_0x4;                                /* 0x004, func_0024B590 (the reset) clears it */
     int field_0x8;                                /* 0x008, func_0024B590 clears it */
-    u8 unknown_0xC[0x68 - 0xC];
+    int field_0xC;                                /* 0x00C, func_0024FA38 posts its message to the handle only when nonzero */
+    u8 unknown_0x10[0x68 - 0x10];
     IPUSTATE ipuState;                            /* 0x068, saved and restored around other users of the IPU; func_0024B9A0, func_0024B9C8 */
     int timingEnabled;                            /* 0x08C */
     s64 timingScale;                              /* 0x090 */

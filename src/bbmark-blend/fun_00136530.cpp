@@ -6,13 +6,13 @@
 #include "so.h"
 #include "xf.h"
 #include "carrythrow.h"
+void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 extern QW g_2a2dd0;
 extern MURRAY *g_2f7900;
 struct LO;
 void func_001A58D0(LO *plo, LO *ploParent, int grf);
 void func_0012E460(void *);
-void SetXfKind(ALO *palo, XF *pxf, int kind);
 float RadYawSo(void *);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
@@ -37,8 +37,8 @@ extern "C" void func_00136530(BENTLEY *pbentley, int newState)
         pbentley->field_0x9E4 = saved9E4;
         func_0012E460(&pbentley->pactLinear);
         func_0012E460(&pbentley->pactAngular);
-        SetXfKind((ALO *)pbentley, pbentley->pxfLinear, 2);
-        SetXfKind((ALO *)pbentley, pbentley->pxfAngular, 2);
+        SetXfKind((SO *)pbentley, pbentley->pxfLinear, 2);
+        SetXfKind((SO *)pbentley, pbentley->pxfAngular, 2);
         break;
     }
     case 1:

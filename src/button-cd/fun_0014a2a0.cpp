@@ -15,7 +15,6 @@ void func_0014A4D0(GOALPATROL *);
 int func_0014AA30(GOALPATROL *);
 void func_0014AD70(GOALPATROL *);
 void func_0014AE38(GOALPATROL *, int);
-void func_001EEF98(GOALPATROL *);
 struct GOAL;
 s32 func_001EF0A8(GOAL *goal);
 int func_00209098(STEPGUARD *);

@@ -2,7 +2,7 @@
 #include "goalpost.h"
 
 void Goal_Deactivate(struct GOALPOSTWATCH *pgoal);
-void RemoveGuardSgs(struct STEPGUARD *pguard, s32 sgs);
+void RemoveGuardSgs(struct STEPGUARD *guard, s32 sgs);
 void func_00155AE0(struct GOALPOSTWATCH *pgoal, s32 state);
 
 /* GoalPostWatch_Deactivate */

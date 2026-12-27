@@ -4,9 +4,9 @@
 #include "dl.h"
 #include "guard.h"
 extern SW B_003DD490;
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 
-void AppendDlEntry(DL *pdl, void *pv);
 
 struct ALERT *InitAlert(struct ALERT *palert, struct LO *palo) {
     palert->palo = palo;

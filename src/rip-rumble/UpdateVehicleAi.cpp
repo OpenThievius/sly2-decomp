@@ -14,6 +14,7 @@
 #include "vectorquad.h"
 #include "act.h"
 
+struct VOLUME;
 extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
@@ -30,7 +31,7 @@ void MeasureCrv(CRV *);
 void func_001D2420(VEHICLE *);
 void func_001D2490(VEHICLE *);
 int FFindPathzoneCrv(PATHZONE *, QW, QW, CRV *);
-int func_00227C90(LO *, QW);
+int func_00227C90(VOLUME *, QW);
 QW GetXfDofValue(XF *, MATRIX4 *);
 float RadNormalize__Ff(float);
 void SetSmaGoal__FP3SMA3OID(SMA *, int);
@@ -199,7 +200,7 @@ extern "C" void UpdateVehicleAi(VEHICLE *vehicle)
             VEHICLEGUN *gun = vehicle->apgun[igun];
             if (!FVehicleGunHasAmmo(gun))
                 continue;
-            if (gun->ploZone != 0 && !func_00227C90(gun->ploZone, posTarget))
+            if (gun->ploZone != 0 && !func_00227C90((VOLUME *)gun->ploZone, posTarget))
                 continue;
             if (gun->lmEngage.gMax > 0.0f && vehicle->aiState != VEHICLEAI_Attack)
                 continue;

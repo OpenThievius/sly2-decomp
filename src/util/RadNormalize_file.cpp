@@ -142,9 +142,9 @@ extern "C" f32 ApproachValueClampingVelocity_11D340(f32, f32, f32, f32, SMPA *, 
 
 extern "C" f32 RadNormalize__Ff_11D340(f32);
 
-// ApproachValueClampingVelocity for angles. The new angle is not returned.
-extern "C" void ApproachAngleClampingVelocity(f32 current, f32 speed, f32 target, f32 dt, SMPA *smooth, f32 *speedOut) {
-    RadNormalize__Ff_11D340(current + ApproachValueClampingVelocity_11D340(0.0f, speed, RadNormalize__Ff_11D340(target - current), dt, smooth, speedOut));
+// ApproachValueClampingVelocity for angles.
+extern "C" f32 ApproachAngleClampingVelocity(f32 current, f32 speed, f32 target, f32 dt, SMPA *smooth, f32 *speedOut) {
+    return RadNormalize__Ff_11D340(current + ApproachValueClampingVelocity_11D340(0.0f, speed, RadNormalize__Ff_11D340(target - current), dt, smooth, speedOut));
 }
 
 extern "C" {
@@ -356,10 +356,7 @@ s32 FCheckLm__FP2LMf(LM *range, f32 value) {
 
 INCLUDE_ASM(0X11D940);
 
-/* LM under its own name, so GLimitLm keeps its symbol */
-struct LM_11D948 : LM {};
-
-float GLimitLm(LM_11D948 *range, float value)
+float GLimitLm(LM *range, float value)
 {
     if (value < range->gMin)
         return range->gMin;
@@ -543,10 +540,11 @@ extern "C" void ConvertHsv255ToRgb255(QW *userHsv, float *userRgb) {
 
 INCLUDE_ASM(0X11E020);
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

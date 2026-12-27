@@ -38,7 +38,7 @@ extern "C" DZG *InitDzg(DZG *pdzg, int cxp, int axp, int cso, int apso)
     return pdzg;
 }
 
-extern "C" void AppendDlEntry(DL *pdl, void *pv);
+void AppendDlEntry(DL *pdl, void *pv);
 
 /* Fills the new inequality's row entry for every earlier inequality that has a row: the dot product of the impulse (arg 3, XPARG) with
    the direction of its contact for that index, stored at index cdz; then lists the new one as uncategorised and counts it. */
@@ -122,13 +122,13 @@ DZCONTACT *func_00158958(DZG *pdzg, DZ *pdz) {
 }
 }
 
-extern "C" void AppendDlEntry(DL *pdl, void *pv);
+void AppendDlEntry(DL *pdl, void *pv);
 
 extern "C" void EnforceDzgDz__FP3DZGP2DZ_158988(DZG *, DZ *);
 
 extern "C" void FillDzgDz(DZG *, s32, DZ *, DZCONTACT *);
 
-extern "C" void RemoveDlEntry(DL *pdl, void *pv);
+void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" DZCONTACT *func_00158958_158988(DZG *, DZ *);
 
@@ -295,8 +295,9 @@ void ApplyDzg(DZG *pdzg, float sdvMax, float sdwMax)
     }
 }
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -325,22 +326,22 @@ extern s32 B_00452170;
 void dzg__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

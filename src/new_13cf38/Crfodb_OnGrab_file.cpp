@@ -31,6 +31,7 @@ extern char B_003DA0C0[];
 
 extern char B_002DEB30[];
 
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -39,7 +40,6 @@ struct AMB;
 AMB *NewEmitter(s32 sfxid);
 struct AMB;
 struct LO;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" void bevy_camera_follow_activity(void *, int, void *);
 void UpdateJtLootSave(JT *self, int mode, CRFODB *pcrfodb);
 void SetLootState(void *, int);
@@ -119,7 +119,6 @@ extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *pcrfodb)
 #include "cref.h"
 
 extern "C" {
-CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
 }
 
 static inline int GetSaveInt_13D248(void *path)
@@ -164,8 +163,9 @@ extern "C" void Crfodb_SetLootId(CRFODB *pcrfodb, int idLoot)
     CStackFrame_Destructor(&frame, 2);
 }
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-s32 CreateSlotheapSwAlign(void *pheap, s32 cbElement, s32 celement, s32 cbAlign);
 
 /* the reference counts of the slot heaps: the first user of each creates it */
 extern s32 B_002DD2E0;
@@ -195,22 +195,22 @@ extern s32 B_00452170;
 void StaticInitSlotheaps_13d400(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

@@ -4,14 +4,14 @@
 #include "job.h"
 #include "jobmgr.h"
 extern SW B_003DD490;
-extern "C" {
 void AppendDlEntry(DL *pdl, void *pv);
+void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" {
 void ApplyTaskAnims(TASK *, int, int, ANIMREC *, int);
 struct TASKTOGGLE;
 extern "C" void ApplyTaskToggles(void *owner, int state, int count, TASKTOGGLE *toggles);
 int FTaskRunning(TASK *);
 void LeaveTaskIfCurrent(struct TASK *task);
-void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern JOBMGR B_002DEB30;
 extern int B_002DEB44; // B_002DEB30.oidTask

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pzo_hide.h"
 
-extern "C" void RemoveDlEntry(DL *, void *);
-extern "C" void AppendDlEntry(DL *, void *);
+void RemoveDlEntry(DL *pdl, void *pv);
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" void bevy_camera_follow_activity(void *, int, void *);
 extern "C" char B_002DEB30[];
 

@@ -6,7 +6,7 @@
 #include "goal.h"
 extern "C" {
 void func_00171C18(GOAL *pgoalChild, u8 *scratch);
-GOAL *func_00205438(STEPGUARD *, int);
+GOAL *func_00205438(STEP *, int);
 void SetGuardScript(GOAL *pscriptGoal, void *pscript, int flags, u8 *scratch);
 void func_00179E80(GOALIDLE *);
 void func_00179EF8(GOALIDLE *);
@@ -24,14 +24,14 @@ extern "C" void GoalIdle_SetState(GOALIDLE *pgoal, int state)
     switch (state) {
     case 1:
     case 2: {
-        GOAL *panim = func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Anim9E);
+        GOAL *panim = func_00205438(pgoal->pstep, GOALCID_Anim9E);
         panim->Activate();
         func_00179EF8(pgoal);
         pgoal->tScriptLimit = D_002A5590;
         break;
     }
     case 0: {
-        GOAL *pscriptGoal = func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Script);
+        GOAL *pscriptGoal = func_00205438(pgoal->pstep, GOALCID_Script);
         SetGuardScript(pscriptGoal, pgoal->pscript, 0, ((STEPGUARD *)pgoal->pstep)->scratch);
         pscriptGoal->Activate();
         func_00179E80(pgoal);
@@ -39,7 +39,7 @@ extern "C" void GoalIdle_SetState(GOALIDLE *pgoal, int state)
         break;
     }
     case 3: {
-        GOALANIM *panim = (GOALANIM *)func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Anim9E);
+        GOALANIM *panim = (GOALANIM *)func_00205438(pgoal->pstep, GOALCID_Anim9E);
         panim->sgs = 1;
         panim->Activate();
         break;

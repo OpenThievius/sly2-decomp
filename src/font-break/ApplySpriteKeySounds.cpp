@@ -4,10 +4,10 @@
 #include "amb.h"
 #include "sndsystem.h"
 
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 AMB *NewEmitter(int);
 struct LO;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 void *StartStream(SNDSYSTEM *, int, int);
 void StopStream(SNDSYSTEM *);
 extern SNDSYSTEM B_003DD040;

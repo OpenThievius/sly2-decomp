@@ -2,22 +2,22 @@
 #include "alo.h"
 #include "xf.h"
 
-extern "C" void SetXfKind(ALO *, XF *, int);
-extern "C" void WakeXf(ALO *palo, XF *pxf)
+void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void WakeXf(SO *pso, XF *pxf)
 {
     switch (pxf->kind) {
     case 6:
     case 10:
-        SetXfKind(palo, pxf, 7);
+        SetXfKind(pso, pxf, 7);
         break;
     case 12:
-        SetXfKind(palo, pxf, 11);
+        SetXfKind(pso, pxf, 11);
         break;
     case 19:
-        SetXfKind(palo, pxf, 18);
+        SetXfKind(pso, pxf, 18);
         break;
     case 3:
-        SetXfKind(palo, pxf, 1);
+        SetXfKind(pso, pxf, 1);
         break;
     }
 }

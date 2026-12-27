@@ -4,7 +4,7 @@
 #include "goals.h"
 extern "C" {
 void Goal_Deactivate(GOAL *goal);
-void RemoveGuardSgs(STEPGUARD *, int);
+void RemoveGuardSgs(STEPGUARD *guard, s32 sgs);
 void ResetSensorStates(SENSOR *sensor);
 void func_0017E278(GOALFLEE *, int);
 void func_00208540(STEP *, int);

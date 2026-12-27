@@ -7,7 +7,7 @@ struct PROP2255C8 { u8 unknown_0x0[4]; SO *pso; };
 struct LO2255C8 { u8 unknown_0x0[0x1B0]; void *ploPos; };
 extern "C" {
 void AddSoAcceleration(SO *, QW);
-QW PosLoWorld(void *);
+QW PosLoWorld(LO *plo);
 void AccelSoTowardPosSpring(SO *, QW, void *, QW, void *);
 extern QW g_2a2dd0;
 extern char D_002C43D0[];
@@ -21,7 +21,7 @@ void func_002255C8(LO2255C8 *self, PROP2255C8 *prop)
     VectorHolder scale = VectorHolderFromFloat(-1.0f);
     AddSoAcceleration(pso, VectorScaleX(dvGravity, scale.m_q));
     QW pos;
-    if (self->ploPos != 0) pos = PosLoWorld(self->ploPos);
-    else pos = PosLoWorld(self);
+    if (self->ploPos != 0) pos = PosLoWorld((LO *)self->ploPos);
+    else pos = PosLoWorld((LO *)self);
     AccelSoTowardPosSpring(pso, pos, D_002C43D0, g_2a2dd0, D_002C43E0);
 }

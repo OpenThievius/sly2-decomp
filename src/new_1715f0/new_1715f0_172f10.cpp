@@ -10,8 +10,7 @@
 
 extern "C" {
 s32 GoalGoto_FArrived(struct GOALGOTO *pgoal);
-struct CARY;
-void func_002562A8(CARY *pary);
+void func_002562A8(GOALTARGET *ptarget);
 void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 extern const float RO_FLT_002A53D4;
 }
@@ -32,16 +31,17 @@ extern "C" void func_00172F10(GOALSEARCH *pgoal)
         if (ispot > 3)
             pgoal->ispot = 0;
         GOALTARGET target;
-        func_002562A8((CARY *)&target);
+        func_002562A8(&target);
         target.pos = pspot->pos;
         SetGoalTarget((GOALGOTO *)pgoalGoto, &target);
         pgoal->field_0x3C = RO_FLT_002A53D4;
     }
 }
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

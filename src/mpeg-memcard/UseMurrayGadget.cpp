@@ -8,7 +8,7 @@ extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 struct JT;
 void SpendJtGadgetPower(JT *jt, int gadget);
 void StartAttach(void *, int, void *, int);
-void func_00141D38(void *, int);
+void func_00141D38(JT *, int);
 void SetMurrayState(MURRAY *, int);
 void func_001B8D30(MURRAY *pmurray, int state);
 }

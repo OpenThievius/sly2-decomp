@@ -6,7 +6,8 @@
 struct CM;
 extern "C" const AFFINE2D RO_002A3A10;
 extern CM B_002DDF40;
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" QW PosLoWorld(LO *plo);
 extern "C" QW ConvertCmWorldToScreen(CM *, QW);
 extern "C" void UpdateSpriteInstance(SPRITE *, float, int, AFFINE2D *, RGBA *, RGBA *);
 #include "ps2inline.h"
@@ -16,7 +17,7 @@ extern "C" void UpdateRootSprite(float dt, SPRITE *sprite)
     if (sprite->fRoot == 0) return;
     AFFINE2D xf = RO_002A3A10;
     if (sprite->pmovie->plo != 0) {
-        QW pos = PosLoWorld(sprite->pmovie->plo);
+        QW pos = PosLoWorld((LO *)sprite->pmovie->plo);
         QW screen = ConvertCmWorldToScreen(&B_002DDF40, pos);
         float x = LaneX(screen) * SCREEN_CENTER_X;
         float y = LaneYInGeneralRegister(screen) * -SCREEN_CENTER_Y;

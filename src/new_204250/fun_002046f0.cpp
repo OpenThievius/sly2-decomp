@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "vu0inline.h"
 #include "new_204250_api.h"
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" QW PosLoWorld(LO *plo);
 extern "C" void func_002046F0(void *pstep, void *plo)
 {
-    QW target = PosLoWorld(plo);
-    SetStepRadTargetDir(pstep, VectorSub(target, PosLoWorld(pstep)));
+    QW target = PosLoWorld((LO *)plo);
+    SetStepRadTargetDir(pstep, VectorSub(target, PosLoWorld((LO *)pstep)));
 }

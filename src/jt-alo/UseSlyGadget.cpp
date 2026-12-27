@@ -8,6 +8,7 @@
 #include "sw.h"
 extern SW B_003DD490;
 #endif
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 /* what bevy_camera_follow_activity takes; UseSlyGadget puts the gadget used in it */
 struct ACT { u8 unknown_0x0[0xC]; int gadget; };
@@ -31,7 +32,6 @@ AMB *NewEmitter(s32 sfxid);
 struct CLONEPOOL;
 LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);
 void SetClockRate(CLOCK *, int, float);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 struct JMP;
 void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param);
 void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
@@ -42,7 +42,7 @@ struct ATTACH;
 void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 imember);
 struct COUNTEDOBJ;
 void VirtualRefPtr_Assign(COUNTEDOBJ **ppobj, COUNTEDOBJ *pobj);
-void func_00141D38(void *, int);
+void func_00141D38(JT *, int);
 void func_0018D698(LO *, GADGETSLOT *, LO *);
 }
 extern "C" void UseSlyGadget(SLY *psly, int gadget)

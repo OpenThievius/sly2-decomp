@@ -4,8 +4,8 @@
 #include "oxa.h"
 extern SW B_003DD490;
 
-extern "C" {
 void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" {
 
 void func_001F4BA8(SO *pso) {
     OXA *poxa = pso->poxa;

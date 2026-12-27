@@ -3,7 +3,7 @@
 extern "C" {
 extern char RO_002AC3D8[];
 extern char RO_002AC3F8[];
-void func_0024FA38(MPEGDEC *, char *);
+void func_0024FA38(MPEGDEC *, const char *);
 int func_00250C58(MPEGDEC *);
 }
 

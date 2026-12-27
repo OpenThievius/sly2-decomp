@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
 
-void func_002562A8(void *);
+void func_002562A8(struct GOALTARGET *);
 extern char D_002CFC20[];
 
 void *func_00113840(void)
@@ -10,6 +10,6 @@ void *func_00113840(void)
     pobject->basic.pvtbl = D_002CFC20;
     pobject->basic.field_0x0 = 0;
     pobject->basic.psidebag = 0;
-    func_002562A8(pobject->sub_0x30);
+    func_002562A8((struct GOALTARGET *)pobject->sub_0x30);
     return pobject;
 }

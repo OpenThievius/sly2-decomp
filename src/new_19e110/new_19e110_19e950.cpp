@@ -82,7 +82,7 @@ extern "C" void SetJtPipeHandFoot(JTPIPE *ppipe, QW foot, QW hand)
 }
 
 struct BASIC;
-extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 
 struct BASIC;
 extern "C" void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
@@ -100,7 +100,7 @@ extern "C" void func_00140C88(JT *, int);
 
 extern "C" AMB *NewEmitter(s32 sfxid);
 
-extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 extern "C" void SetAmbPos(AMB *pamb, QW pos);
 
@@ -252,8 +252,8 @@ extern "C" int func_0019EEF0(JTPIPE *ppipe, int gadget) {
     return 0;
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

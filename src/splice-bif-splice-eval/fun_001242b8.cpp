@@ -9,7 +9,7 @@ extern SW B_003DD490;
 extern "C" {
 struct LO;
 LO *PloFindSwObject(SW *psw, int grffso, int oid, LO *ploContext, void *pownerContext);
-CPair *PpairNew();
+CPair *PpairNew(void);
 CRef *ConstructScriptValueChain(CRef *, CPair *);
 CRef *SetScriptValueChain(CRef *, CPair *);
 }

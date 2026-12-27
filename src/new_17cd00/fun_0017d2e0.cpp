@@ -3,7 +3,7 @@
 #include "stepguard.h"
 #include "goals.h"
 extern "C" void func_001EEF70(GOAL *);
-extern "C" GOAL *func_00205438(STEPGUARD *, int);
+extern "C" GOAL *func_00205438(STEP *, int);
 extern "C" void func_0017D2E0(GOAL *pgoal) {
     func_001EEF70(pgoal);
     GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim);

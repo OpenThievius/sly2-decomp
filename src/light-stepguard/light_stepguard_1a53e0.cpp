@@ -41,16 +41,16 @@ extern char B_003DD490;
 
 extern "C" s32 FFindDlEntry(void *, sptr);
 
-extern "C" void RemoveDlEntry(void *, sptr);
+void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void RemoveSwRoot(SW *psw, DLE *proot);
 
-extern "C" void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv);
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 extern "C" void func_001A53E0(LO *lo) {
     char *pdlRootNext = &B_003DD4BC; /* SW::dlRootNext */
     if (FFindDlEntry(pdlRootNext, lo->proot) != 0) {
-        RemoveDlEntry(pdlRootNext, lo->proot);
+        RemoveDlEntry((DL *)pdlRootNext, (void *)lo->proot);
     }
     RemoveSwRoot((SW *)(pdlRootNext - 0x2C), (DLE *)lo->proot);
     FreeSlotheapPv((SLOTHEAP *)(pdlRootNext + 0x3960), (void **)lo->proot);
@@ -135,7 +135,7 @@ extern "C" int FIsLoInWorld_1A5630(LO *);
 
 extern "C" void RemoveDlEntry_1A5630(void *, void *);
 
-extern "C" void AppendDlEntry(DL *pdl, void *pv);
+void AppendDlEntry(DL *pdl, void *pv);
 
 extern "C" void RemoveSwRoot_1A5630(void *, sptr);
 
@@ -306,7 +306,7 @@ s32 CReturnZeroLo(void) {
 }
 }
 
-extern "C" int FIsBasicDerivedFrom(BASIC *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 LO *func_001A5BF0(LO *plo)
 {
@@ -747,7 +747,7 @@ void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 struct FRAMENODE;
 void func_00259A88(FRAMENODE *pnode);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *preq, void *pvSrc);
-void ClearSle(s32 *psle);
+void ClearSle(void *psle);
 void ClearSl(SL *psl);
 void AppendSlEntry(SL *psl, void *pv);
 SL *func_0015E3C0(SW *psw, int oid);
@@ -833,8 +833,8 @@ void CLo_Clone(LO *plo, LO *ploBase)
             preq->cbAlign = 0x10;
             SCOPE *pscopeClone = (SCOPE *)PvAllocSwCopyImpl__FiPv(preq, pscope);
             pscopeClone->plo = plo;
-            ClearSle((s32 *)&pscopeClone->pscopeNextOid);
-            ClearSle((s32 *)&pscopeClone->pscopeNextSibling);
+            ClearSle(&pscopeClone->pscopeNextOid);
+            ClearSle(&pscopeClone->pscopeNextSibling);
             ClearSl((SL *)pscopeClone->sl);
             AppendSlEntry((SL *)pscopeClone->pscopeParent->sl, pscopeClone);
             AppendSlEntry(func_0015E3C0(&B_003DD490_1A6730, pscopeClone->field_0x8), pscopeClone);
@@ -1127,8 +1127,8 @@ extern "C" QW ConvertAloVec(const MATRIX3Q *from, const MATRIX3Q *to, QW vec)
 
 INCLUDE_ASM(0X1A73B0);
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

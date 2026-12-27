@@ -11,7 +11,7 @@ extern const char RO_002A5238[]; // "oidPoCurrent"
 extern "C" void OrderTasks(int *, TASK ***);
 TASK *PloFindSwObject_thunk(SW *, int, int, void *);
 void SetTaskState(TASK *, int);
-CRef func_001D8B20(const CRef &value, const char *first, ...);
+extern "C" CRef func_001D8B20(const CRef &value, const char *first, ...);
 }
 extern "C" void func_00165280(JOBMGR *self)
 {

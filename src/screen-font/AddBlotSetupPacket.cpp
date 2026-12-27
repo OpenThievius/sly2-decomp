@@ -11,7 +11,7 @@
 #define VU1_DRAW_KIND 0x15
 
 extern "C" {
-void CopyQuadwords(void *, void *, int);
+void CopyQuadwords(s128 *destination, s128 *source, s32 count);
 DRAWENTRY *AddDrawEntry(void); // appends an entry to the list
 extern char B_002DF010[];             // the GIF packet that clears the depth buffer (BuildClearGifs)
 extern char B_00442210[];             // the GIF packet that sets the dither
@@ -25,7 +25,7 @@ static inline void PadTo(DMAS *dmas, int remainder) {
 static inline void AddQuadwords(DMAS *dmas, int code, void *source, int count) {
     *dmas->piCur = code;
     dmas->piCur += 1;
-    CopyQuadwords(dmas->piCur, source, count);
+    CopyQuadwords((s128 *)dmas->piCur, (s128 *)source, count);
     dmas->piCur = dmas->piCur + count * 4;
 }
 static inline int *BeginPacket(DMAS *dmas, void *ditherPacket) {

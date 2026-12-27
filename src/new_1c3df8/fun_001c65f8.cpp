@@ -4,6 +4,8 @@
 #include "sw.h"
 #include "ripkinds.h"
 
+struct AMB;
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 float GRandInRange(float, float);
 RIP *CreateEffect(SW *, int, RIPG *);
@@ -11,7 +13,6 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 ROWS3 *PmatLoWorld(DPRIZE *);
 int NewEmitter(int);
-void SetEmitterUnpositioned(int, int);
 void ShowCoinBlot(SW *);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 void SetDprizeDprizes(DPRIZE *, int);
@@ -47,7 +48,7 @@ void func_001C65F8(DPRIZECOIN *pcoin, int dprizes)
         } else {
             func_001C67A0(pcoin, 0);
         }
-        SetEmitterUnpositioned(NewEmitter(0x29), 0);
+        SetEmitterUnpositioned((AMB *)NewEmitter(0x29), 0);
         NotifyDprizeSink(pcoin->aoidploB[1].plo, pcoin);
         dprizes = DPRIZES_HIDDEN;
         pcoin->HandleSpliceEvent(5, 0, 0, 0, 0);

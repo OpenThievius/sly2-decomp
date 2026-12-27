@@ -19,8 +19,9 @@ extern DIFFICULTY B_002DE578;
 extern QW g_2a2da0;
 extern QW g_2a2dd0;
 
+void SetXfKind(SO *pso, XF *pxf, int kind);
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
-void SetXfKind(SO *, XF *, int);
 struct LO;
 void InvalidateXfSegment(LO *plo, XF *pxf);
 void func_0022C818(void *palo, XF *pxf);
@@ -33,7 +34,6 @@ f32 bevy_player_p5_target_1e77e8(CRV *);
 f32 SMaxCrv(struct CRV *crv);
 LO *func_001C4AF8(SW *, QW);
 AMB *NewEmitter(int);
-void SetEmitterUnpositioned(AMB *, LO *);
 void SetAmbPos(AMB *, QW);
 QW ConvertAloPos(LO *, LO *, QW);
 void OnDifficultyBreak(DIFFICULTY *, QW, int, int, void *);

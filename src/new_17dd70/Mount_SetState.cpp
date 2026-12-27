@@ -5,6 +5,8 @@
 #include "blot.h"
 #include "amb.h"
 struct SMA;
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 extern char B_002DEB30;
 extern QW g_2a2dd0;
@@ -13,13 +15,11 @@ QW DecomposeRotateMatrixEuler(void *);
 void Mount_UpdateHealthBlot(MOUNT *);
 AMB *NewEmitter(int);
 void PauseAmb(AMB *);
-void SetEmitterUnpositioned(AMB *, LO *);
 void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 struct SO;
 void SetSoCnstrForce(SO *pso, int cnstr);
 struct SO;
 void SetSoCnstrTorque(SO *pso, int cnstr);
-void SetXfKind(MOUNT *, XF *, int);
 void StopAmb(AMB *, float);
 void VirtualRefPtr_Assign(AMB **, AMB *);
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);

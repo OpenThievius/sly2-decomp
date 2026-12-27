@@ -196,7 +196,7 @@ s32 func_00132ED0(s32 value) {
 
 struct SLOTHEAP;
 
-extern "C" void *PpairNew(void);
+extern "C" CPair *PpairNew(void);
 
 extern "C" void PairHandle_Init(int **handle, int *pair);
 
@@ -213,9 +213,9 @@ extern "C" void CRef_Destruct_132ED8(CRef *);
 extern "C" void CPairPtr_Destructor(CPair **, int);
 
 struct PAIRNODE;
-extern "C" void UnlinkPairNode(PAIRNODE *node);
+extern "C" void UnlinkPairNode(CPair *ppair);
 
-extern "C" void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv);
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 extern "C" SLOTHEAP B_004520A8;
 
@@ -238,30 +238,21 @@ extern "C" CPair **BuildScriptCall(CPair **ppairOut, void *pbasic, unsigned oid,
         if (--ppair->cref == 0) {
             CPairPtr_Destructor(&ppair->next, 2);
             CRef_Destruct_132ED8(&ppair->ref);
-            UnlinkPairNode((PAIRNODE *)ppair);
+            UnlinkPairNode(ppair);
             FreeSlotheapPv(&B_004520A8, (void **)ppair);
         }
     }
     return ppairOut;
 }
 
-extern "C" {
-struct CRef;
-}
+extern "C" CRef RefEval(CPair *ppair, CFrame *pframe);
 
-extern "C" void RefEval(struct CRef *);
-
-extern "C" void c133000__as__4CRefRC4CRef(s32, struct CRef *);
-
-extern "C" void CRef_Destruct_133000(struct CRef *);
-
-extern "C" void EvalScriptCall(s32 pobject, s32 ppair, s32 pframe, s32 prefResult) {
-    char ref[0x10];
-    RefEval((struct CRef *)ref);
+/* evaluates the script expression in the frame; the value goes to *prefResult when there is one */
+extern "C" void EvalScriptCall(void *pobject, CPair *ppair, CFrame *pframe, CRef *prefResult) {
+    CRef ref = RefEval(ppair, pframe);
     if (prefResult != 0) {
-        c133000__as__4CRefRC4CRef(prefResult, (struct CRef *)ref);
+        *prefResult = ref;
     }
-    CRef_Destruct_133000((struct CRef *)ref);
 }
 
 /* the world's list of timed calls, kept sorted by tFire */
@@ -467,10 +458,10 @@ void HandleLoMessage(void) {
 }
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP_133598;
 
-struct SLOTHEAP_133598 *CreateSlotheapSwAlign(struct SLOTHEAP_133598 *, s32, s32, s32);
 
 /* the reference counts of the slot heaps: the first user of each creates it */
 extern s32 B_002DD2E0;
@@ -500,22 +491,22 @@ extern struct SLOTHEAP_133598 B_00452170;
 void StaticInitBasic(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8_133598, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8_133598, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

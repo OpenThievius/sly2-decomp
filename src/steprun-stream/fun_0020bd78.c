@@ -1,5 +1,7 @@
 #include "m2c_macros.h"
 
-void func_0020BD78(s32 *arg0) {
-    *arg0 = -1;
+#include "guard.h"
+
+void func_0020BD78(struct JUMPANIM *pjumpanim) {
+    pjumpanim->field_0x0 = -1;
 }

@@ -5,7 +5,7 @@
 #include "clock.h"
 #include "goals.h"
 #include "goal.h"
-extern "C" GOAL *func_00205438(STEPGUARD *, int);
+extern "C" GOAL *func_00205438(STEP *, int);
 extern "C" void func_0017D058(GOALB9 *pgoal, int state)
 {
     if (state == pgoal->state)

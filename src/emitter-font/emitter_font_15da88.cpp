@@ -20,7 +20,7 @@ extern SW B_003DD490;
 
 extern "C" char *PchzStringFromId(SW *, int);
 
-extern "C" char *strcpy(char *destination, char *source);
+extern "C" char *strcpy(char *destination, const char *source);
 
 extern "C" void func_0015DA88(char *dest, int fPrevious)
 {
@@ -42,8 +42,8 @@ extern "C" void func_0015DA88(char *dest, int fPrevious)
     }
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

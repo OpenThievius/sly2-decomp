@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "script.h"
 extern "C" {
-void *PcmdAllocScript(struct SCRIPT *script, s32 type, s32 oid);
+void *PcmdAllocScript(SCRIPT *script, s32 type, s32 oid);
 
 void AddScriptGoto(f32 field_0x14, SCRIPT *pscript, int oid, int field_0x10) {
     PCMDGOTO *pcmd = (PCMDGOTO *)PcmdAllocScript(pscript, PCMDK_Goto, oid);

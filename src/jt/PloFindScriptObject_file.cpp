@@ -56,12 +56,11 @@ extern "C" void func_001EEFC0(GOAL *goal);
 
 extern "C" void func_001EF038(GOAL *goal);
 
-extern "C" GOAL *func_00205438(STEPGUARD *, int);
+extern "C" GOAL *func_00205438(STEP *, int);
 
-struct CARY;
-extern "C" void func_002562A8(CARY *pary);
+extern "C" void func_002562A8(GOALTARGET *ptarget);
 
-static inline void InitGoalTarget(GOALTARGET *ptarget) { func_002562A8((CARY *)ptarget); }
+static inline void InitGoalTarget(GOALTARGET *ptarget) { func_002562A8(ptarget); }
 
 extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
     VECTOR position;
@@ -192,7 +191,7 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
         break;
     case PCMDK_Leap: {
         LO *plo = PloFindScriptObject_1715F0(self, self->pcmd->oid);
-        GOALJUMP *obj = (GOALJUMP *)func_00205438((STEPGUARD *)self->pstep, GOALCID_Jump);
+        GOALJUMP *obj = (GOALJUMP *)func_00205438(self->pstep, GOALCID_Jump);
         obj->ploTarget = plo;
         obj->fTrackTarget = 1;
         obj->fFacing = ((PCMDVALUE *)cmd)->value;
@@ -330,8 +329,8 @@ extern "C" s32 func_00171DA8(s32 guard, void *commandArgument) {
     return isMatch;
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;

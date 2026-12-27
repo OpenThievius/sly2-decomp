@@ -10,7 +10,7 @@
 #include "rip.h"
 
 extern "C" {
-int FIsBasicDerivedFrom(void *, int);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int HandleEffectContact(RIP *, GEOM *, QW, QW);
 }
 
@@ -18,9 +18,9 @@ int HandleEffectContact(RIP *, GEOM *, QW, QW);
 extern "C" int HandleSpinningEffectImpact(RIP *effect, GEOM *shape, QW pos, QW normal)
 {
     void *owner = shape->pso->poxa->owner;
-    if (FIsBasicDerivedFrom(owner, CLASS_ID_PO))
+    if (FIsBasicDerivedFrom((BASIC *)owner, CLASS_ID_PO))
         return 0;
-    if (FIsBasicDerivedFrom(owner, CLASS_ID_LIQUID_VOLUME)) {
+    if (FIsBasicDerivedFrom((BASIC *)owner, CLASS_ID_LIQUID_VOLUME)) {
         RemoveRip(effect);
         return 1;
     }

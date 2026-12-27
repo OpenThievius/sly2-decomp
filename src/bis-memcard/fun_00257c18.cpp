@@ -4,6 +4,7 @@
 #include "gcnode.h"
 #include "sw.h"
 typedef GCNODE<METHOD_SIZE> METHODNODE;
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 extern METHODNODE *B_002DD2D0;
 extern METHODNODE *B_002DD2D8;
@@ -11,7 +12,6 @@ extern METHODNODE *B_00452160[];
 extern SLOTHEAP B_00452170;
 extern unsigned g_2dd598[];
 void func_00256120(METHODNODE *);
-void FreeSlotheapPv(SLOTHEAP *, void *);
 }
 
 static inline METHODNODE *MethodNodeFromLink(unsigned index, unsigned pool) {

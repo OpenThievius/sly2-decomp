@@ -9,8 +9,7 @@
 #include "goals.h"
 #include "guard.h"
 #include "util_splice_bif_api.h"
-extern "C" void func_001EEF98(GOALB3 *);
-extern "C" QW PosLoWorld(void *);
+extern "C" QW PosLoWorld(LO *plo);
 extern "C" float RadNormalize__Ff(float);
 struct LM;
 extern "C" s32 FCheckLm__FP2LMf(LM *range, f32 value);
@@ -34,7 +33,7 @@ extern "C" void func_0017C3E8(GOALB3 *pgoal)
     ALERT *palert = pguard->palert;
     void *palo = palert->palo;
     float pan = GetAlertPan(palert);
-    QW posAlert = PosLoWorld(palo);
+    QW posAlert = PosLoWorld((LO *)palo);
     GOALFOLLOWCRV *pgoalFollow = (GOALFOLLOWCRV *)pgoal->pgoalChild;
     float angles[2];
     if (D_FLT_002BE748 < pgoalFollow->distCurve)

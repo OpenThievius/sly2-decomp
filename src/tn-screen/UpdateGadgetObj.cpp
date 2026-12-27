@@ -5,9 +5,10 @@
 
 extern "C" {
 struct SO;
+struct LO;
 void UpdateSo(SO *pso);
 void StickGadgetObj(GADGETOBJ *, int);
-QW PosLoWorld(void *);
+QW PosLoWorld(LO *plo);
 }
 
 extern "C" void UpdateGadgetObj(GADGETOBJ *pgadget)
@@ -17,7 +18,7 @@ extern "C" void UpdateGadgetObj(GADGETOBJ *pgadget)
         StickGadgetObj(pgadget, pgadget->field_0x1A0);
     if (pgadget->powner) {
         QW posGadget = PosLoWorld(pgadget);
-        QW posOwner = PosLoWorld(pgadget->powner);
+        QW posOwner = PosLoWorld((LO *)pgadget->powner);
         int outOfRange = pgadget->field_0x170 < LaneX(SqrtX(SquaredLength(VectorSub(posGadget, posOwner))));
         if (outOfRange) {
             pgadget->FAbsorbWkr(0);

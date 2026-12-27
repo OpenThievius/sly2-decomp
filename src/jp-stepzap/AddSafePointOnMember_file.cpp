@@ -28,7 +28,7 @@ struct SAFEMEMBER {
 
 extern VECTOR g_2a2dd0;
 
-extern "C" void AddSafePointOnGeom(void *, sptr, QW);
+extern "C" void AddSafePointOnGeom(void *plist, GEOM *pgeom, QW pos);
 
 extern "C" void AddSafePointOnMember(float, void *, void *);
 
@@ -48,7 +48,7 @@ void UpdateJtSafePoints(SLY *self)
             if (normalZ > MIN_FLOOR_NORMAL_Z) {
                 if (!(pcontact->axpd[1].pso->grfso & 0x20000000UL)) {
                     if (self->field_0x108C == 0)
-                        AddSafePointOnGeom(self->PvPart9E0(), (sptr)pcontact->axpd[1].pgeom, pcontact->axpd[1].posConv);
+                        AddSafePointOnGeom(self->PvPart9E0(), pcontact->axpd[1].pgeom, pcontact->axpd[1].posConv);
                 }
             }
         }
@@ -112,10 +112,9 @@ void AddSafePointOnMember(float parameter, SAFEPTLIST *list, MEMBER *pmember)
 
 extern "C" void *memset(void *, int, unsigned int);
 
-extern "C" void AddSafePointOnGeom(void *plist, sptr geomword, QW pos)
+extern "C" void AddSafePointOnGeom(void *plist, GEOM *pgeom, QW pos)
 {
     SAFEPTLIST *list = (SAFEPTLIST *)plist;
-    GEOM *pgeom = (GEOM *)geomword;
     SAFEPT *entry;
     int found = 1;
     for (; found < list->count; found++) {
@@ -186,8 +185,8 @@ extern "C" void RemoveSafePointsOfLo(void *sw, LO *lo, GEOM *geom)
         geom->grf &= ~GEOM_HAS_SAFE_POINTS;
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
 
 extern s32 B_002DD2E0;
 
@@ -216,22 +215,22 @@ extern s32 B_00452170;
 void StaticInitSlotheaps_1a01a8(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

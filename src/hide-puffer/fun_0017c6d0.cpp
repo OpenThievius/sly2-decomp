@@ -4,7 +4,6 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 extern "C" {
-void func_001EEF98(GOAL *);
 int func_001EF0A8(GOAL *);
 int func_00209098(STEPGUARD *);
 void func_0017C928(GOALGOTOTARGET *, int);

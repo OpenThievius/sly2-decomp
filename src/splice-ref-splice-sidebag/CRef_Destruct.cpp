@@ -5,10 +5,10 @@
 #include "sw.h"
 #include "splicenodes.h"
 
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 void CPairPtr_Destructor(CPair **ppair, s32 flags);
 void CProc_DeletingDestructor(CProc *pproc, s32 flags);
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 void UnlinkPairNode(CPair *ppair);
 void func_00256120(CMethod *pmethod);
 extern SLOTHEAP B_004520A8;

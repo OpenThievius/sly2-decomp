@@ -10,7 +10,7 @@ struct SO;
 extern SW B_003DD490;
 extern "C" {
 void IntersectSwBoundingSphere(SW *, QW, int (*)(void *, GEOM *), void *, int *, float, GEOM ***);
-CRef RefFromAplo(int, LO **);
+extern "C" CRef RefFromAplo(int cplo, LO **aplo);
 CRef *CopyScriptValue(CRef *, CRef *);
 }
 extern "C" CRef *RefOpFindObjectsInBoundingSphere(CRef *pret, int carg, CRef *aref, CFrame *pframe)

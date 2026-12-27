@@ -4,8 +4,8 @@
 #include "phys.h"
 #include "so.h"
 int FFindDlEntry(void *, void *);
-void RemoveDlEntry(void *, void *);
-void AppendDlEntry(void *, void *);
+void RemoveDlEntry(DL *pdl, void *pv);
+void AppendDlEntry(DL *pdl, void *pv);
 void ResetPathzoneQuery(void *, void *);
 void func_001F37C8(SO *so, PATHZONE *region)
 {

@@ -2,7 +2,7 @@
 #include "pzo_hide.h"
 
 void func_001A6178(struct ATTACHPT *);
-void AppendDlEntry(struct DL *, void *);
+void AppendDlEntry(struct DL *pdl, void *pv);
 
 void AttachPt_OnAdd(struct ATTACHPT *attach) {
     func_001A6178(attach);

@@ -2,9 +2,9 @@
 #include "sw.h"
 #include "hbsk.h"
 extern SW B_003DD490;
+void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 
-void RemoveDlEntry(DL *pdl, void *pv);
 struct SO;
 void func_001F3E00(SO *palo);
 

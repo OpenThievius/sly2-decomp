@@ -2,11 +2,11 @@
 #include "hitfx.h"
 #include "sw.h"
 extern SW B_003DD490;
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 void Basic_FreeSubscribers(BASIC *);
 struct CFrame;
 void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
-void FreeSlotheapPv(SLOTHEAP *, void *);
 void SidebagPtr_Assign(CSidebag **, int);
 
 void HitFx_Release(HITFX *phitfx)

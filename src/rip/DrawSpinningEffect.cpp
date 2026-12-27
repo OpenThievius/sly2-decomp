@@ -5,7 +5,7 @@
 #include "goals.h"
 #include "ripkinds.h"
 extern "C" QW g_2a2dc0;
-extern "C" int DrawEffectAt(RIP *, QW, MATRIX3Q *);
+int DrawEffectAt(RIP *effect, QW pos, MATRIX3Q *rotation);
 
 /* Draws the spinning effect lifted by its bounce radius. */
 void DrawSpinningEffect(SHRAPNEL *effect)

@@ -11,11 +11,12 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "lead.h"
+#include "asega.h"
 
+void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 void func_0012E460(ACTVAL **);
 struct ALO;
-void SetXfKind(ALO *palo, XF *pxf, int kind);
 struct SO;
 void RecalcSwOxfFilterForObject(SW *world, SO *object);
 void DiscardSoXps(SO *);
@@ -26,7 +27,7 @@ struct PO;
 PO *PpoSwFocusBase(SW *psw);
 struct JOY;
 void StartPadRecordPattern(JOY *joy, s32 rumk, f32 duration);
-float *PeaFindAsegLabel(void *, int);
+ASEGEVENT *PeaFindAsegLabel(ASEG *, int);
 struct ASEGA;
 void SeekAsega(ASEGA *pasega, int seek, float dtLocal, float svtLocal);
 struct LO;
@@ -60,8 +61,8 @@ extern "C" void GoalAnimLeap_SetState(GOALGRAB *pgoal, int state)
     }
     if ((u32)pgoal->phase < 2 && (u32)state >= 2) {
         func_0012E460(&pgoal->pact);
-        SetXfKind((ALO *)pgoal->pstep, pgoal->pstep->pxfLinear, 2);
-        SetXfKind((ALO *)pgoal->pstep, pgoal->pstep->pxfAngular, 2);
+        SetXfKind((SO *)pgoal->pstep, pgoal->pstep->pxfLinear, 2);
+        SetXfKind((SO *)pgoal->pstep, pgoal->pstep->pxfAngular, 2);
     }
     int phase = pgoal->phase;
     int drivenBefore = 0;
@@ -107,17 +108,17 @@ extern "C" void GoalAnimLeap_SetState(GOALGRAB *pgoal, int state)
         break;
     }
     case 3: {
-        float *plabel = PeaFindAsegLabel(pgoal->panimref->pdata, 0x3C);
+        ASEGEVENT *plabel = PeaFindAsegLabel((ASEG *)pgoal->panimref->pdata, 0x3C);
         if (plabel)
-            SeekAsega((ASEGA *)pgoal->panimref->pinst, 0, *plabel, 1.0f);
+            SeekAsega((ASEGA *)pgoal->panimref->pinst, 0, plabel->tLocal, 1.0f);
         break;
     }
     case 4:
     case 5:
         if (pgoal->phase == 4) {
-            float *plabel = PeaFindAsegLabel(pgoal->panimref->pdata, 0x173);
+            ASEGEVENT *plabel = PeaFindAsegLabel((ASEG *)pgoal->panimref->pdata, 0x173);
             if (plabel)
-                SeekAsega((ASEGA *)pgoal->panimref->pinst, 0, *plabel, 1.0f);
+                SeekAsega((ASEGA *)pgoal->panimref->pinst, 0, plabel->tLocal, 1.0f);
         }
         break;
     }

@@ -6,7 +6,7 @@
 #include "jt.h"
 
 extern "C" {
-QW PosLoWorld(void *);
+QW PosLoWorld(LO *plo);
 QW ComputePolarOffset(float angle, float sRadius, float z);
 }
 
@@ -15,7 +15,7 @@ extern "C" void AttachCyl_GetPosFromParam(ATTACHCYL *attach, JT *pjt, QW *outPos
     float angle = param / attach->heightOffset;
     float sRadius = attach->heightOffset + pjt->field_0x103C;
     if (outPos != 0) {
-        QW base = PosLoWorld(attach);
+        QW base = PosLoWorld((LO *)attach);
         QW cylinder = ComputePolarOffset(angle, sRadius, 0.0f);
         *outPos = VectorSub(VectorAdd(base, cylinder), pjt->posLocal);
     }

@@ -31,7 +31,6 @@ s32 func_00177D20(struct GOALBRAIN *goal);
 s32 func_0017A9C0(struct GOALB0 *pgoal);
 s32 func_0017DE40(struct GOALFLEE *pgoal);
 int func_0017EAE8(GOALSNAPTOPOINT *pgoal);
-void func_001EEF98();
 s32 func_001EF0A8(GOAL *goal);
 int func_00208B38(STEPGUARD *, LO *);
 float func_00208BB0(void *pguard);
@@ -51,7 +50,7 @@ static inline void SetTargetCommand(GOALCMD *pcmd, GOALBRAIN *goal, LO *ptarget)
 }
 
 void GoalBrain_Update(GOALBRAIN *goal) {
-    func_001EEF98();
+    func_001EEF98(goal);
     while (func_001EF0A8(goal) == 0) {
         GOALCMD cmdOld(goal->cmd);
         switch (goal->cmd.type) {

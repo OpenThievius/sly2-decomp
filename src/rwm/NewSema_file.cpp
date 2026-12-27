@@ -93,10 +93,11 @@ int StartupThread()
 #define DEFAULT_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define NODE_HEAP_ALIGNMENT 0x10
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

@@ -25,7 +25,7 @@ void JT_TranslateToPos(JT *pjt) {
 
 extern "C" int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 
-QW PosLoWorld(void *);
+QW PosLoWorld(LO *plo);
 
 extern "C" int FJtLandsWithin(JT *pjt, float dt)
 {
@@ -284,9 +284,10 @@ extern "C" void JT_OnPoActive(JT *pjt, s32 fActive) {
     }
 }
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

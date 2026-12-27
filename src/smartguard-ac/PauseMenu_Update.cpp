@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cref.h"
+#include "gamesave.h"
 #include "pausemenu.h"
 #include "memcard.h"
 #include "joy.h"
@@ -16,16 +17,15 @@ void PauseMenu_ApplyOption(PAUSEMENU *, PAUSEITEM *);
 void PauseMenu_CancelOption(PAUSEMENU *, PAUSEITEM *);
 void PauseMenu_Close(PAUSEMENU *);
 void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state);
-CRef RefGetGameSaveValue(void *, SAVEDATA *);
 s32 UpdateJoyNavY(JOY *self);
 int func_001B0078(PAUSEMENU *);
 void func_001D9870();
 extern char B_002E6550[];
 extern SAVE B_002E65E0;
 #ifdef __mips__
-extern void * B_003E0FAC;
+extern SAVEPATH *B_003E0FAC;
 #else
-#define B_003E0FAC (*(void * *)&B_003DD490.psavepathDt)
+#define B_003E0FAC (B_003DD490.psavepathDt)
 #endif
 }
 

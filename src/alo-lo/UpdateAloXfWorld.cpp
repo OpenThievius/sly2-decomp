@@ -5,13 +5,13 @@
 
 extern "C" {
 extern const MATRIX4 RO_002A2D30; /* the identity matrix */
-void func_0022FA20(ALO *);
+void func_0022FA20(SO *);
 
-void UpdateAloXfWorld(ALO *palo)
+void UpdateAloXfWorld(SO *pso)
 {
-    if (palo->cxf > 0) {
-        XF *pxf = palo->axf;
-        XF *pxfLast = pxf + palo->cxf - 1;
+    if (pso->cxf > 0) {
+        XF *pxf = pso->axf;
+        XF *pxfLast = pxf + pso->cxf - 1;
         register QW parentX asm("vf1");  // vcallms-abi-ok: 0x22FAA0 microprogram 0x60 input, the parent's world matrix
         register QW parentY asm("vf2");  // vcallms-abi-ok: 0x22FAA0 microprogram 0x60 input
         register QW parentZ asm("vf3");  // vcallms-abi-ok: 0x22FAA0 microprogram 0x60 input
@@ -84,6 +84,6 @@ void UpdateAloXfWorld(ALO *palo)
             matPos = nextPos;
         }
     }
-    func_0022FA20(palo);
+    func_0022FA20(pso);
 }
 }

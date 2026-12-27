@@ -11,7 +11,7 @@ struct LO;
 extern "C" void func_001A6178(LO *plo);
 extern "C" void AddAloToRenderTree(SO *);
 extern "C" int FFindDlEntry(void *, void *);
-extern "C" void AppendDlEntry(void *, void *);
+void AppendDlEntry(DL *pdl, void *pv);
 #ifdef __mips__
 extern "C" char B_003E11AC;
 #else
@@ -39,7 +39,7 @@ void func_001F3EA8(SO *self)
     if (poxa != 0 && poxa->owner == self) {
         char *list = &B_003E11AC;
         if (FFindDlEntry(list, poxa) == 0)
-            AppendDlEntry(list, self->poxa);
+            AppendDlEntry((DL *)list, self->poxa);
         VTSLOT49 *vt = ((SOVIEW *)self)->vptr;
         vt->fn((char *)self + vt->delta);
     }

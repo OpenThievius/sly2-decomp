@@ -3,7 +3,8 @@ extern "C" {
 int CopyScriptValue(int, char *);
 int CRef_Destruct(char *);
 int SetScriptValueBool(char *, int);
-int FIsBasicDerivedFrom(int, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int RefSetArgsFromSplice__FiP4CRefP4OTYPe(char *, int, int, int *, int *);
 int RefCallFIsBasicDerivedFrom(int result, int object, int unused, int args)
 {
@@ -11,7 +12,7 @@ int RefCallFIsBasicDerivedFrom(int result, int object, int unused, int args)
     int classId;
     int aotyp = 7;
     RefSetArgsFromSplice__FiP4CRefP4OTYPe(resultRef, 1, args, &aotyp, &classId);
-    SetScriptValueBool(resultRef, FIsBasicDerivedFrom(object, classId) != 0);
+    SetScriptValueBool(resultRef, FIsBasicDerivedFrom((BASIC *)object, classId) != 0);
     CopyScriptValue(result, resultRef);
     CRef_Destruct(resultRef);
     return result;

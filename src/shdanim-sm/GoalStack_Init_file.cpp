@@ -123,7 +123,7 @@ extern "C" void Goal_Deactivate(GOAL *goal) {
 }
 
 extern "C" {
-void func_001EEF98(void) {
+void func_001EEF98(GOAL *pgoal) {
 
 }
 }
@@ -197,7 +197,7 @@ extern "C" void Goal_Pop(GOAL **ppgoal)
 /* BASICVPTR under its own name, so PgoalConstruct keeps its symbol */
 struct OBJ : BASICVPTR {};
 
-extern "C" void func_002562A8(void *);
+extern "C" void func_002562A8(GOALTARGET *);
 
 extern "C" char D_002CC1C0[];
 
@@ -464,10 +464,11 @@ s32 CbGoalMax(void) {
 }
 }
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

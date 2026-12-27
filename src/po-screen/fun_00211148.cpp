@@ -6,7 +6,7 @@
 extern "C" {
 extern SW B_003DD490;
 PO *PpoSwFocusBase(SW *);
-s32 FIsBasicDerivedFrom(BASIC *, s32);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 char *func_002026F8(GADGETLIST *);
 char *func_00202730(GADGETLIST *);
 char *strcpy(char *, const char *);

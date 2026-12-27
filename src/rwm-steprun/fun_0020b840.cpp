@@ -1,5 +1,5 @@
 #include "runblend.h"
-void func_0020B840(RUNBLEND *prunblend, ALO *palo, int sfx)
+extern "C" void func_0020B840(RUNBLEND *prunblend, ALO *palo, int sfx)
 {
     prunblend->palo = palo;
     prunblend->sfx = sfx;

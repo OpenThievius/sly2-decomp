@@ -9,7 +9,7 @@
 extern "C" {
 struct LO;
 void AddLoHierarchy(LO *plo);
-void UpdateAloXfWorld(SO *);
+void UpdateAloXfWorld(SO *pso);
 void AddSoGeomsToOxa(SO *);
 void QueueSwCallback(SW *, SO *, PMFARG, int);
 struct LO;

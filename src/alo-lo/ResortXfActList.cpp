@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "act.h"
 struct ALO;
-void InvalidateXfSegment(ALO *, XF *);
+extern "C" void InvalidateXfSegment(LO *plo, XF *pxf);
 void ResortXfActList(ALO *palo, XF *pxf)
 {
     ACT *apact[16];
@@ -28,7 +28,7 @@ void ResortXfActList(ALO *palo, XF *pxf)
         *ppactLink = pact;
     }
     if (pxf->pactFirst != pactTopOld) {
-        InvalidateXfSegment(palo, pxf);
+        InvalidateXfSegment((LO *)palo, pxf);
         if (pactTopOld)
             CallActSlot2(pactTopOld);
         if (pxf->pactFirst)

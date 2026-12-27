@@ -260,7 +260,7 @@ extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void func_001A6CA8_159500(EMITTER *, int);
 extern "C" MATRIX3Q *PmatLoWorld(LO *);
 struct DL;
-extern "C" void AppendDlEntry(DL *pdl, void *pv);
+void AppendDlEntry(DL *pdl, void *pv);
 
 /* Once the level is loaded: finds what the record names, chooses when to emit if the level did not say, starts the rate or the first pause, and
    scales the rate by the size of the box. An emitter with a target feeds that emitter, which is made as a copy of this one when it does not
@@ -400,7 +400,7 @@ EMITTER *MarkEffectSpawnerChanged(EMITTER *emitter, s32 value) {
 }
 }
 
-extern "C" QW PosLoWorld(void *);
+extern "C" QW PosLoWorld(LO *plo);
 extern "C" f32 GModPositive__Fff(f32, f32);
 
 /* Keeps the particles of an emitter with a box around what it follows: one that left the box on one side comes back in on the other. */
@@ -463,7 +463,7 @@ void HoldEffectSpawnerFor_159C80(EMITTER *, float);
 int IsEffectSpawnerHeld_159C80(EMITTER *);
 void WrapSpawnerParticlesIntoBox_159C80(EMITTER *);
 void UpdateLo(LO *plo);
-QW PosLoWorld(void *);
+QW PosLoWorld(LO *plo);
 s32 FIsLoInWorld(LO *lo);
 int FIsDlEmpty__FP2DL_159C80(void *);
 struct DL;
@@ -692,7 +692,7 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void SetAmbVolume(AMB *, float);
 extern "C" void StopAmb(AMB *, float);
 extern "C" AMB *NewEmitter(int);
-extern "C" void SetEmitterUnpositioned(AMB *, LO *);
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" void SetAmbRange(AMB *, float, float);
 extern "C" void VirtualRefPtr_Assign(AMB **, AMB *);
 extern "C" RIP *CreateEffect(SW *, int, RIPG *);
@@ -1071,7 +1071,7 @@ extern SW B_003DD490_15B1B0;
 extern "C" RIPG *PripgNew(SW *, int);
 extern "C" RIP *CreateEffect(SW *, int, RIPG *);
 extern "C" void CopyEffectOwnerMargin(struct RIPG *owner, struct EMITB *record);
-extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" MATRIX3Q *PmatLoWorld_15B1B0(LO *);
 extern "C" int FIsDlEmpty__FP2DL(DL *);
 
@@ -1576,11 +1576,10 @@ s32 GetOrCreateSoundParams(EXPLS *spawner) {
 }
 }
 
-struct LM_15C690 { float gMin; float gMax; };
 
 VU_VECTOR operator*(VU_FLOAT vuf, VU_VECTOR vuv);
 
-float GLimitLm(LM_15C690 *range, float value);
+float GLimitLm(LM *range, float value);
 
 extern "C" float GRandInRange(float gLow, float gHigh);
 extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *pvector, VU_VECTOR vuv);
@@ -1588,10 +1587,10 @@ extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 
 struct AMB;
 
-extern LM_15C690 D_002BDEC0; /* the limits of what a message's scale does to the speed */
+extern LM D_002BDEC0; /* the limits of what a message's scale does to the speed */
 
 extern "C" AMB *NewEmitter(int sfx);
-extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" void SetAmbPos(AMB *pamb, QW pos);
 extern "C" void SetAmbRange(AMB *pamb, float lmMin, float lmMax);
 extern "C" void SetAmbVolume(AMB *pamb, float uVolume);
@@ -1702,20 +1701,20 @@ void FireExplsExplso(EXPLS *spawner, EXPLSO *message)
 }
 
 // The brace initialisers below make this file's static initializer. g_2de5b0 is the same object as B_002DE5B0.
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 extern VECTOR g_2a2dd0;
 extern VECTOR g_2a2da0_15CAD8;
 extern VECTOR g_2a2dc0;
 extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
 extern SLOTHEAP B_004520A8, B_004520D0, B_004520F8, B_00452120, B_00452148, B_00452170;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 }
 // data-ok: .bss in retail (zero), filled by this file's static initializer below
 STARTDEFAULTS B_002DE5B0 = {0, -1, {g_2a2dd0}, g_2a2da0_15CAD8};
 // data-ok: .bss in retail (zero), filled by this file's static initializer below
 MOTIONDEFAULTS B_002DE5F0 = {{750.0f, 750.0f, -1.0f, 1.0f}, {0.0f, 0.0f, -1500.0f, 0.0f}, g_2a2dc0, 0.0f, 200, 1.0f, 1.0f, 0, 0, {1.0f, 0.0f, -1.0f, 0.0f}};
 // The counted static objects of the slot heaps' header: the first file to run creates each heap.
-#define SLOTHEAP_INIT(owner, useCount, heap, slotSize, slots) struct owner { owner() { if (++useCount == 1) CreateSlotheapSwAlign(&heap, slotSize, slots, 0x10); } }; static owner s_##owner;
+#define SLOTHEAP_INIT(owner, useCount, heap, slotSize, slots) struct owner { owner() { if (++useCount == 1) CreateSlotheapSwAlign((SLOTHEAP *)&heap, slotSize, slots, 0x10); } }; static owner s_##owner;
 SLOTHEAP_INIT(SLOTHEAP_INIT_A8, B_002DD2E0, B_004520A8, PAIR_SIZE, 0x2000)
 SLOTHEAP_INIT(SLOTHEAP_INIT_D0, B_002DD2E4, B_004520D0, VARB_SIZE, 0x800)
 SLOTHEAP_INIT(SLOTHEAP_INIT_F8, B_002DD2E8, B_004520F8, FRAME_SIZE, 0x200)

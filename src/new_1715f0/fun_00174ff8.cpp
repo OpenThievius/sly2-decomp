@@ -8,7 +8,7 @@ extern "C" int FIsGuardInSgs(STEPGUARD *, int);
 struct AIMSTATE;
 extern "C" void func_0020AB68(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook);
 extern "C" void ResetSensorStates(SENSOR *);
-extern "C" void SetXfKind(STEPGUARD *, XF *, int);
+void SetXfKind(SO *pso, XF *pxf, int kind);
 void func_00174FF8(GOALANIM *pgoal)
 {
     func_00174950(pgoal);

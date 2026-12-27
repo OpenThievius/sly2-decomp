@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "jtview.h"
 
-void SetJmpState(void *pvJmp, s32 state, s32 arg2, s32 arg3);
+void SetJmpState(struct JMP *pjmp, s32 kind, s32 param, void *pvBody);
 void SpendJtGadgetPower(struct JTVIEW *pjt, s32 gadget);
 void StartAttach(void *pvAttach, s32 kind, s32 ptarget, s32 pmember);
 
@@ -15,7 +15,7 @@ void func_00141D38(struct JTVIEW *pjt, s32 gadget) {
         return;
     case 12:
         SpendJtGadgetPower(pjt, 0xC);
-        SetJmpState(pjt->jmp, 0x11, 0, 0);
+        SetJmpState((struct JMP *)pjt->jmp, 0x11, 0, 0);
         return;
     }
 }

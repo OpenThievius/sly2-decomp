@@ -50,9 +50,9 @@ extern "C" void HandleDirAnimMessage(DIRANIM *pdiranim, s32 msgid, ASEGMSG *pmes
     HandleLoMessage(pdiranim, msgid, pmessage);
 }
 
-extern "C" float *PeaFindAsegLabel(ASEG *, int);
+extern "C" ASEGEVENT *PeaFindAsegLabel(ASEG *, int);
 
-extern "C" void SubscribeLoObject(void *, void *);
+void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 
 extern float D_002C3DE4;
 
@@ -93,11 +93,11 @@ extern "C" void SetDirAnimDirection(DIRANIM *pdiranim, QW direction)
                 paseg = pbest->paseg;
                 oid = 0x17F;
             }
-            float *plabel = PeaFindAsegLabel(paseg, oid);
+            ASEGEVENT *plabel = PeaFindAsegLabel(paseg, oid);
             if (plabel != 0)
-                label = *plabel;
+                label = plabel->tLocal;
             ApplyAsegToHandle(pbest->paseg, pdiranim->palo, pdiranim->grfapl, &pdiranim->pasega, label, 1.0f);
-            SubscribeLoObject(pdiranim->pasega, pdiranim);
+            SubscribeLoObject(pdiranim->pasega, (BASIC *)pdiranim);
             pdiranim->pchoice = pbest;
         }
     }
@@ -105,8 +105,8 @@ extern "C" void SetDirAnimDirection(DIRANIM *pdiranim, QW direction)
     pdiranim->direction = VectorScaleX(normal, scale.m_q);
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32 cb, s32 c, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

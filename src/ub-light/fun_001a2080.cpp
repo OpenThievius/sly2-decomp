@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "jtzap.h"
+struct JMP;
 extern "C" {
-void SetJmpState(void *, s32, s32, s32);
+void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 void SetJtZapState(JTZAP *, s32);
 void WarpZapToSafePoint(JTZAP *);
 
@@ -11,7 +12,7 @@ void func_001A2080(JTZAP *pzap) {
         if (ptarget != 0 && (ptarget->grfso & (1UL << 33))) {
             WarpZapToSafePoint(pzap);
         } else {
-            SetJmpState(pzap->pjt->PvJmp(), 0xB, 0, 0);
+            SetJmpState((JMP *)pzap->pjt->PvJmp(), 0xB, 0, 0);
         }
         return;
     }

@@ -15,7 +15,7 @@ void ActivateCplcy(CPLCY *pcplcy, SO *pso, void *pv); // the base policy does no
 void UpdateStepXfWorld__FP4STEP(TNFN *ptnfn);
 void GetCmCpdefi__FP2CMP2SOfP6CPDEFI(CM *pcm, SO *pso, CPDEFI *pcpdefi);
 void GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(TNFN *ptnfn, CPDEFI *pcpdefi, QW *pposNose, TN *ptn);
-int FIsBasicDerivedFrom(void *pbasic, int cid);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void FindCrvClosestPointAll(void *pcrv, QW pos, int arg2, QW *pposClosest, int arg4, int arg5, float *psClosest);
 QW ComputeDirectionFromAngles(float radPan, float radTilt, float sRadius);
 void SetResetFlag__FP2CM(CM *pcm);
@@ -38,7 +38,7 @@ extern "C" void ActivateFollowCameraController(CPTN *pcptn, SO *pso, TN *ptn)
         TNFN *pstepBest = (TNFN *)ptn->pstep;
         for (int istep = 1; istep < pcptn->ptn->cstep; istep++) {
             TNFN *pstep = &((TNFN *)pcptn->ptn->pstep)[istep];
-            if (FIsBasicDerivedFrom(pso, pstep->cid)) {
+            if (FIsBasicDerivedFrom((BASIC *)pso, pstep->cid)) {
                 if (FIsCidDerivedFrom(pstep->cid, pstepBest->cid))
                     pstepBest = pstep;
             }

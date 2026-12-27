@@ -1,9 +1,9 @@
 #include "joy.h"
 
-void ClearVjoyPresses(char *pvjoy, int grfbtn)
+extern "C" void ClearVjoyPresses(JOY *pjoy, int grfbtn)
 {
     if (grfbtn != 0) {
-        float *ptButton = ((JOY *)pvjoy)->tButton;
+        float *ptButton = pjoy->tButton;
         do {
             if (grfbtn & 1)
                 *ptButton = -3.402823466e+38f;

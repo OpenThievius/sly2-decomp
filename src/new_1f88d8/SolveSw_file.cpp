@@ -357,7 +357,8 @@ extern QW g_2a2dd0;
 
 extern "C" int FFloatsNear__Ffff(float, float, float);
 
-QW ApplyConstrLocal(void *, void *, QW);
+struct CONSTR;
+extern "C" QW ApplyConstrLocal(CONSTR *pconstr, XF *pxf, QW v);
 
 void AddSoAcceleration(SO *, QW);
 
@@ -383,7 +384,7 @@ void AddSoGravityAcceleration(SO *pso)
         apply = pso->pphys->ctForce != CT_LOCKED;
     if (apply) {
         PHYS *pphys = pso->pphys;
-        AddSoAcceleration(pso, ApplyConstrLocal(&pphys->cnstrForce, pso->pxfLinear, pphys->dvGravity));
+        AddSoAcceleration(pso, ApplyConstrLocal((CONSTR *)&pphys->cnstrForce, pso->pxfLinear, pphys->dvGravity));
     }
     if (pso->pxaFirst != 0) UpdateSoDriven(pso);
 }
@@ -472,7 +473,7 @@ extern "C" void SleepSo(SO *pso)
     func_001F4D50(pso);
 }
 
-extern "C" void WakeXf(ALO *palo, XF *pxf);
+extern "C" void WakeXf(SO *pso, XF *pxf);
 
 extern "C" QW ConvertXfVec(XF *, XF *, QW);
 
@@ -501,7 +502,7 @@ extern "C" void bevy_physics_driver_1f9e70(SO *pso)
     if (!FSameXyzMoved(g_2a2dd0, pso->dposPending)) {
         VECTOR *pdv = (VECTOR *)&pso->dposPending;
         changed = 1;
-        WakeXf((ALO *)pso, pxfLinear);
+        WakeXf((SO *)pso, pxfLinear);
         dv = ConvertXfVec(0, pxfLinear->pxfParent, pso->dposPending);
         ClearXyz(pdv);
         pxfLinear->vel = VectorAdd(pxfLinear->vel, dv);
@@ -511,7 +512,7 @@ extern "C" void bevy_physics_driver_1f9e70(SO *pso)
     if (!FSameXyzMoved(g_2a2dd0, pso->drotPending)) {
         VECTOR *pdw = (VECTOR *)&pso->drotPending;
         changed = 1;
-        WakeXf((ALO *)pso, pxfAngular);
+        WakeXf((SO *)pso, pxfAngular);
         dw = ConvertXfVec(0, pxfAngular->pxfParent, pso->drotPending);
         ClearXyz(pdw);
         pxfAngular->vel = VectorAdd(pxfAngular->vel, dw);
@@ -545,7 +546,7 @@ extern "C" void func_001FA328(SO *pso)
         if (!FSameXyz(g_2a2dd0, pso->dposPending)) {
             XF *pxf = pso->pxfLinear;
             VECTOR *pdv = (VECTOR *)&pso->dposPending;
-            WakeXf((ALO *)pso, pxf);
+            WakeXf((SO *)pso, pxf);
             QW dv = VectorFromQuad(ConvertXfVec(0, pxf->pxfParent, *(QW *)pdv));
             pdv->z = 0;
             pdv->y = 0;
@@ -556,7 +557,7 @@ extern "C" void func_001FA328(SO *pso)
         if (!FSameXyz(g_2a2dd0, pso->drotPending)) {
             XF *pxf = pso->pxfAngular;
             VECTOR *pdv = (VECTOR *)&pso->drotPending;
-            WakeXf((ALO *)pso, pxf);
+            WakeXf((SO *)pso, pxf);
             QW dv = VectorFromQuad(ConvertXfVec(0, pxf->pxfParent, *(QW *)pdv));
             pdv->z = 0;
             pdv->y = 0;
@@ -577,7 +578,7 @@ extern "C" void func_001FA528(SO *pso)
         XF *pxf = pso->pxfLinear;
         VECTOR *pdpos = (VECTOR *)&pso->dposPending;
         changed = 1;
-        WakeXf((ALO *)pso, pxf);
+        WakeXf((SO *)pso, pxf);
         QW moved = ConvertXfVec(0, pxf->pxfParent, pso->dposPending);
         ClearXyz(pdpos);
         __as__6VECTORG9VU_VECTOR(&pxf->mat.row[3], VectorAdd(pxf->mat.row[3], moved));
@@ -588,7 +589,7 @@ extern "C" void func_001FA528(SO *pso)
         XF *pxf = pso->pxfAngular;
         VECTOR *pdrot = (VECTOR *)&pso->drotPending;
         changed = 1;
-        WakeXf((ALO *)pso, pxf);
+        WakeXf((SO *)pso, pxf);
         QW moved = ConvertXfVec(0, pxf->pxfParent, pso->drotPending);
         ClearXyz(pdrot);
         MATRIX3Q *pmat = (MATRIX3Q *)&pxf->mat;
@@ -670,7 +671,7 @@ QW DvFromImpulse(SO *so, QW impulse)
 {
     VectorHolder scale = VectorHolderFromMemory(so->pphys->field_0xD0);
     QW dv = ScaleByReciprocalX(impulse, scale.m_q);
-    return ApplyConstrLocal(&so->pphys->cnstrForce, so->pxfLinear, dv);
+    return ApplyConstrLocal((CONSTR *)&so->pphys->cnstrForce, so->pxfLinear, dv);
 }
 
 struct LO;
@@ -694,7 +695,7 @@ QW DwFromTorque(SO *pso, QW torque)
     QW scaled = TransformVector(local, pmatPhys->row[0], pmatPhys->row[1], pmatPhys->row[2]);
     const MATRIX3Q *pmatWorld = (const MATRIX3Q *)&pxf->matWorld;
     QW world = TransformVector(scaled, pmatWorld->row[0], pmatWorld->row[1], pmatWorld->row[2]);
-    return ApplyConstrLocal(&pso->pphys->cnstrTorque, pso->pxfAngular, world);
+    return ApplyConstrLocal((CONSTR *)&pso->pphys->cnstrTorque, pso->pxfAngular, world);
 }
 
 /* the velocity of the point `pos` of a body that moves at avel[0] and turns at avel[1] about its angular transform's position */
@@ -766,8 +767,8 @@ extern "C" void func_001FADD0(SO *pso, QW *avel, QW pos, VECTOR *pvelocity)
     *(QW *)pvelocity = VecVelocityAtPos(pso, avel, pos);
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

@@ -2,12 +2,12 @@
 #include "goalpatrol.h"
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" int FFindSurfaceAlongUp(QW *, int, int, float, float);
+extern "C" int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 int func_0014A478(GOALPATROL *pgoal) {
     STEPGUARD *pguard = GOAL_GUARD(pgoal);
     if (pguard->psoSurface != 0) {
         return 0;
     }
     QW pos = PosLoWorld(pguard);
-    return FFindSurfaceAlongUp(&pos, 1, 0, 100.0f, -250.0f) == 0;
+    return FFindSurfaceAlongUp(100.0f, -250.0f, &pos, 1, 0) == 0;
 }

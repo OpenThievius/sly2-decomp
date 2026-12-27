@@ -152,7 +152,7 @@ extern "C" void EvaluateBezierPos__FfffP6VECTORN63_230CF0(float, float, float, Q
 
 extern "C" int FActDrivesXf(ACT *pact);
 
-extern "C" int FAsegaGone(ASEGA *);
+extern "C" s32 FAsegaGone(ASEGA *asega);
 
 extern "C" SW B_003DD490;
 
@@ -233,10 +233,10 @@ extern "C" void SnapAsega(ASEGA *pasega, int snap) {
     }
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;

@@ -2,7 +2,6 @@
 #include "stepguard.h"
 #include "goal.h"
 #include "goals.h"
-extern "C" void func_001EEF98(GOALSNAPTOPOINT *);
 extern "C" int FGoalAnimDone(void *);
 extern "C" int func_001C1FA0(void *, STEPGUARD *, float);
 extern "C" void func_0017E9B0(GOALSNAPTOPOINT *);

@@ -9,7 +9,7 @@
    placement new. */
 extern "C" {
 struct CPLCY;
-struct CPLCY *InitCplcy(struct CPLCY *policy);
+CPLCY *InitCplcy(CPLCY *policy);
 CPLCYCAMOBJ *InitCplcyCamobj(CPLCYCAMOBJ *);
 struct CPLOOK;
 struct CPLOOK *InitCplook(struct CPLOOK *look);

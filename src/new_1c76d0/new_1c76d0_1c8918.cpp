@@ -9,6 +9,7 @@
 #include "xf.h"
 #include "clock.h"
 
+void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 struct ASEGA;
 void ReleaseAsegaHandle(ASEGA **ppasega);
@@ -19,7 +20,6 @@ QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
 QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
 QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 s128 PosLoWorld(LO *plo);
-void SetXfKind(ALO *palo, XF *pxf, int kind);
 struct ASEG;
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 extern QW D_002C1080;
@@ -50,7 +50,7 @@ void func_001C8918(KEYPAD *pkeypad, int state)
         xfPos->posGoal = ConvertXfPos(0, xfPos->pxfParent, PosLoWorld((LO *)pkeypad->acell[pkeypad->icell]));
         XF *xfTan = pkeypad->pxf;
         xfTan->velGoal = ConvertXfVec(0, xfTan->pxfParent, bevy_camera_follow_track_heading_weight(pkeypad->ppoUser, 0, D_002C1090));
-        SetXfKind((ALO *)pkeypad, pkeypad->pxf, 0x11);
+        SetXfKind((SO *)pkeypad, pkeypad->pxf, 0x11);
         break;
     }
     case KEYCELL_Press:
@@ -85,8 +85,8 @@ extern "C" void func_001C8AF0(KEYPAD *pkeypad, PO *ppoThief)
         StartStream((SNDSYSTEM *)&B_003DD040, pkeypad->streamClue, 1);
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

@@ -108,9 +108,9 @@ extern "C" int func_00227D20(VOLUME *pvolume, QW pos, float radius)
     return fInside;
 }
 
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct DL;
-void AppendDlEntry(DL *pdl, void *pv);
 
 void func_001A6178(LO *plo);
 
@@ -126,10 +126,10 @@ void func_00227E20(s32 object) {
 }
 }
 
+void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 void RemoveAloHierarchy(LO *plo);
 
-void RemoveDlEntry(DL *pdl, void *pv);
 
 void func_00227E58(s32 object) {
     RemoveAloHierarchy((LO *)object);
@@ -137,9 +137,10 @@ void func_00227E58(s32 object) {
 }
 }
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;

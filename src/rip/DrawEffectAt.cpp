@@ -6,11 +6,11 @@
 #include "rip.h"
 #include "alo.h"
 #include "cm.h"
-#include "rows3.h"
+#include "matrix3q.h"
 
 extern "C" LM g_2bbb60;
 extern "C" int FInsideCmFrustrum(CM *, QW, QW);
-extern "C" MATRIX4 func_0011C288(QW, ROWS3 *, float);
+extern "C" MATRIX4 func_0011C288(QW, MATRIX3Q *, float);
 struct LO;
 extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 
@@ -27,7 +27,7 @@ static inline float GLimitLm(LM *range, float g)
 
 /* Draws the object the effect shows at a place and rotation, sized and faded by its curves at this point of its life. Returns 0 when there is
    nothing left to draw: its life is not set, or it is too far away. */
-int DrawEffectAt(RIP *effect, QW pos, ROWS3 *rotation)
+int DrawEffectAt(RIP *effect, QW pos, MATRIX3Q *rotation)
 {
     if (effect->palo == 0)
         return 1;

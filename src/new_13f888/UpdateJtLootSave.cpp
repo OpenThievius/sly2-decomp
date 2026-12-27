@@ -10,7 +10,7 @@
 #include "button_po_api.h"
 #include "new_1d7780_api.h"
 extern "C" {
-CRef func_001D8B20(const CRef &value, const char *first, ...);
+extern "C" CRef func_001D8B20(const CRef &value, const char *first, ...);
 int IdCurrentLevel(void);
 int LootId(LOOT *);
 int CploFindSwObjectsByClass(SW *, int, int, int, int, CRFODB **);

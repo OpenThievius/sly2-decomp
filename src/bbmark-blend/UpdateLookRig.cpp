@@ -1,14 +1,14 @@
 #include "lookrig.h"
 #include "joy.h"
 extern "C" {
-int FAsegaGone(void *);
+s32 FAsegaGone(ASEGA *asega);
 int GrfbtnVjoyPressedWithin(float, JOY *, int);
 void ClearVjoyPresses(JOY *, int);
 void SetLookRigState(LOOKRIG *, int);
 }
 extern "C" void UpdateLookRig(LOOKRIG *prig, int mode)
 {
-    if (prig->phandle != 0 && FAsegaGone(prig->phandle) != 0)
+    if (prig->phandle != 0 && FAsegaGone((ASEGA *)prig->phandle) != 0)
         SetLookRigState(prig, -1);
     if (mode != prig->state && prig->state != -1)
         SetLookRigState(prig, mode);

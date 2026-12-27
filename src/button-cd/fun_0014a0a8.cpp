@@ -2,11 +2,11 @@
 #include "crv.h"
 #include "goalpatrol.h"
 #include "sw.h"
+void PostLoLoad(LO *plo);
 extern "C" {
 /* func_0014A0A8 takes a PATH under this name */
 struct Path : PATH {};
 extern SW B_003DD490;
-void PostLoLoad(Path *);
 CRV *PcrvNew(int, int);
 LO *PloFindSwObject_thunk(SW *, int, int, Path *);
 struct LO;
@@ -17,7 +17,7 @@ void MeasureCrv(CRV *);
 void func_0014A0A8(Path *ppath)
 {
     int inode = 0;
-    PostLoLoad(ppath);
+    PostLoLoad((LO *)ppath);
     CRV *pcrv = PcrvNew(0x62C, ppath->cnode);
     ppath->pcrv = pcrv;
     pcrv->ccv = ppath->cnode;

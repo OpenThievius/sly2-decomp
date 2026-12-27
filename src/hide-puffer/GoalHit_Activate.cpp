@@ -20,7 +20,7 @@ void SetJumperTarget(JUMPER *pjumper, QW pos);
 struct AIMSTATE;
 void func_0020AB68(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook);
 void func_001EEFC0(GOAL *pgoal);
-void ReplaceSwHitFx(SW *pworld, int, QW, STEPGUARD *pguard, void *pfx);
+void ReplaceSwHitFx(SW *, int, QW, void *, HITFX **);
 struct PO;
 PO *PpoSwFocusBase(SW *psw);
 int func_001A6AF8(SO *pso, SO *psoTarget);

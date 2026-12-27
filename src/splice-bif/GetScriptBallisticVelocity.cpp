@@ -7,7 +7,7 @@
 #include "timedcall.h"
 struct CFrame;
 extern "C" {
-CRef CRef_RefCoerceF32(CRef *);
+extern "C" CRef CRef_RefCoerceF32(CRef *);
 QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW, QW, float, QW);
 }
 

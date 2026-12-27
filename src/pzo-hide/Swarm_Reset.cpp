@@ -4,7 +4,7 @@
 struct SOHIT;
 extern "C" void func_0017F6B0(SOHIT *pso);
 extern "C" void ClearDle__FP3DLE(DLE *);
-extern "C" void AppendDlEntry(DL *, void *);
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" void ClearDl__FP2DL(DL *);
 extern "C" void SwarmGroup_PlaceRiders(SWARM *, SWARMGROUP *);
 

@@ -1,5 +1,5 @@
 #include "asega.h"
-extern "C" int FAsegaGone(ASEGA *);
+extern "C" s32 FAsegaGone(ASEGA *asega);
 
 /* handles, one at a time, the events the clock has passed, forwards or backwards */
 extern "C" void HandleAsegaEvents(ASEGA *pasega)

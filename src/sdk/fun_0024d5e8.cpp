@@ -2,6 +2,7 @@
 /* libmpeg: reads one MPEG-2 program-stream PES packet header from the demuxer's bit reader */
 #include "types.h"
 #include "bitreader.h"
+#include "mpeg.h"
 
 extern "C" {
 
@@ -9,7 +10,7 @@ extern "C" {
 
 /* what the header says about the packet */
 
-void func_0024FA38(void *context, const char *message);
+void func_0024FA38(MPEGDEC *, const char *);
 
 static inline void FlushBits(BitReader *reader, int count)
 {
@@ -104,7 +105,7 @@ int func_0024D5E8(void *context, BitReader *reader, PacketHeader *header)
                 FlushBits(reader, 32);
             }
             if (packHeaderFlag == 1) {
-                func_0024FA38(context, "pack_header_field_flag needs to be '0' in PS\n");
+                func_0024FA38((MPEGDEC *)context, "pack_header_field_flag needs to be '0' in PS\n");
                 return 0;
             }
             if (sequenceFlag == 1)

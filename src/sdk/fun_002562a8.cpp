@@ -1,6 +1,8 @@
-#include "cvector.h"
-void func_002562A8(CARY *pary)
+#include "goals.h"
+
+/* Clears a target's curve and object. */
+extern "C" void func_002562A8(GOALTARGET *ptarget)
 {
-    pary->pb = 0;
-    pary->c = 0;
+    ptarget->pcrv = 0;
+    ptarget->plo = 0;
 }

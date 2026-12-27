@@ -7,8 +7,9 @@
 #include "goals.h"
 
 extern "C" {
+struct LO;
 void Goal_FillVjoy(GOAL *goal, JOY *vjoy);
-QW PosLoWorld(void *);
+QW PosLoWorld(LO *plo);
 float atan2f(float, float);
 }
 
@@ -19,7 +20,7 @@ extern "C" void func_00146560(GOALPARTNERATTACK *pgoal, JOY *pvjoy)
     if (state < GOALPARTNERATTACKSTATE_Jump) {
         if (state >= GOALPARTNERATTACKSTATE_Face) {
             QW posTarget = PosLoWorld(pgoal->ploTarget);
-            QW posSelf = PosLoWorld(pgoal->pstep);
+            QW posSelf = PosLoWorld((LO *)pgoal->pstep);
             QW diff = VectorSub(posTarget, posSelf);
             float speed = 1.0f;
             if (pgoal->state == GOALPARTNERATTACKSTATE_Face)

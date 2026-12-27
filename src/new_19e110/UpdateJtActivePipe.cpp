@@ -16,9 +16,9 @@ struct JMP;
 extern "C" void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 extern "C" int GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, float dtWithin);
-extern "C" void ClearVjoyPresses(char *pvjoy, int grfbtn);
+extern "C" void ClearVjoyPresses(JOY *pjoy, int grfbtn);
 extern "C" void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
-extern "C" int FAsegaGone(ASEGA *pasega);
+extern "C" s32 FAsegaGone(ASEGA *asega);
 extern "C" void SetJtPipeState(JTPIPE *ppipe, int state);
 struct CRV;
 extern "C" float func_001E6728(CRV *pcrv, float s);
@@ -73,7 +73,7 @@ extern "C" void UpdateJtActivePipe(JTPIPE *ppipe)
     }
     if (GrfbtnVjoyPressedWithin(pjoy, JOYBTN_R3, 0.15f)) {
         if (ppipe->pjt->FCanUseGadget(3)) {
-            ClearVjoyPresses((char *)pjoy, JOYBTN_R3);
+            ClearVjoyPresses(pjoy, JOYBTN_R3);
             StartBinoc((BINOC *)ppipe->pjt->PvBinoc(), 0, 0, 0);
         }
     }

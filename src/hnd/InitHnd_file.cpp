@@ -29,18 +29,20 @@ void InitHnd__FP3HND(HND *hnd) {
 }
 }
 
-QW PosLoWorld();
+struct LO;
+QW PosLoWorld(LO *plo);
 
 extern f32 g_2be910;
 
 void func_00184F98(s32 pmember, s32 joint, VECTORQUAD *position) {
-    position->q = PosLoWorld();
+    position->q = PosLoWorld((LO *)pmember);
     position->v.z += g_2be910;
 }
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

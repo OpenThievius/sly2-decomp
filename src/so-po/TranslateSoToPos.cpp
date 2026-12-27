@@ -9,7 +9,7 @@ void InvertMatrix4Affine(MATRIX4 *, MATRIX4 *);
 void __ml__FRC7MATRIX4T0(MATRIX4 *, const MATRIX4 *, const MATRIX4 *);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 void DiscardSoXps(SO *);
-void WakeXf(SO *, XF *);
+void WakeXf(SO *pso, XF *pxf);
 struct LO;
 s128 PosLoWorld(LO *plo);
 struct PATHZONE;

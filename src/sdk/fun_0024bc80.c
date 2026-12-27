@@ -4,7 +4,7 @@
 extern char RO_002AC438[];
 extern u32 D_002C8398[];
 int func_00236918(char *, int, const char *, ...);
-void func_0024FA38(MPEGDEC *, char *);
+void func_0024FA38(MPEGDEC *, const char *);
 void func_0024C670(MPEGDEC *, MPEGPICTURE *);
 void func_0024B9F0(MPEGDEC *, MPEGPICTURE *);
 

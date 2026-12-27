@@ -909,7 +909,7 @@ void Seqnode_AddRef(SEQNODE *node) {
 
 extern "C" void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 
-extern "C" void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv);
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 struct SIDEBAG;
 extern "C" void SidebagPtr_Assign(SIDEBAG **ppsidebag, SIDEBAG *psidebag);
@@ -1134,7 +1134,7 @@ extern "C" void func_001424E0(LO *, LO *, LO *, int);
 
 extern "C" int FAttachGroundTarget(void *, int, LO *);
 
-extern "C" GOAL *func_00205438(LO *, int);
+extern "C" GOAL *func_00205438(STEP *, int);
 
 extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
 
@@ -1142,7 +1142,7 @@ extern "C" void GoalGotoPos_SetPos(GOALGOTOPOS *, QW);
 
 extern "C" MEMBER *PmemberFromLo(LO *);
 
-extern "C" int FFindSurfaceAlongUp(VECTOR *, int, int, float, float);
+extern "C" int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 
 extern "C" void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint);
 
@@ -1710,7 +1710,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
                     warp.plo = pdest;
                 } else {
                     GetSeqnodeObjectPosRad(pseqnode, pdest, (VECTOR *)&warp.pos, 0);
-                    FFindSurfaceAlongUp((VECTOR *)&warp.pos, 0, 0, 100.0f, -150.0f);
+                    FFindSurfaceAlongUp(100.0f, -150.0f, (QW *)&warp.pos, 0, 0);
                 }
             }
             WarpJtToSafePoint(pjt, &warp);
@@ -2008,7 +2008,7 @@ extern "C" int FSggHasAlarm(JSG *pjsg, int alarm);
 
 extern "C" int FStreamPlaying(SNDSYSTEM *psnd, int id);
 
-extern "C" int FVjoyButtonPressed(void *, int);
+extern "C" int FVjoyButtonPressed(JOY *, int);
 extern "C" float GLimitLm__FP2LMf(QW *, float);
 
 extern "C" s32 GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *pgoal);
@@ -3092,7 +3092,7 @@ struct SeqnodeScope {
 
 extern "C" int FSeqnodeStopped_1E5628(SEQNODE_1E5628 *);
 
-extern "C" void RemoveDlEntry(DL *pdl, void *pv);
+void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void ReleaseSeqnodeAnim_1E5628(SEQNODE_1E5628 *);
 
@@ -3295,8 +3295,8 @@ done:
     return pseqnode;
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

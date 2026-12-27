@@ -11,16 +11,16 @@ struct SO;
 void RemoveAloFromRenderTree(SO *pso);
 extern SW B_003DD490;
 
-void func_0022FA20(ALO *palo)
+void func_0022FA20(SO *pso)
 {
-    if ((int)(palo->grfo >> 0x3C) & 1) {
-        s32 generation = palo->field_0x140;
-        if ((generation != -1) && (palo->pxfRoot->generation != generation)) {
-            RemoveAloFromRenderTree(palo);
-            AddAloToRenderTree(palo);
+    if ((int)(pso->grfo >> 0x3C) & 1) {
+        s32 generation = pso->field_0x140;
+        if ((generation != -1) && (pso->pxfRoot->generation != generation)) {
+            RemoveAloFromRenderTree(pso);
+            AddAloToRenderTree(pso);
         }
-        if (palo->psoParent == 0) {
-            ReinsertSwRoot(&B_003DD490, palo->proot);
+        if (pso->psoParent == 0) {
+            ReinsertSwRoot(&B_003DD490, pso->proot);
         }
     }
 }

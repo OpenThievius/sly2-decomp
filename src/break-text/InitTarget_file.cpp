@@ -26,22 +26,22 @@ void InitTarget(TGTXFM *ptarget) {
 }
 }
 
-extern "C" void PostLoLoad();
+void PostLoLoad(LO *plo);
 
 extern "C" f32 RO_002C40C0;
 
 extern "C" void func_0021D2C8(TGTXFM *ptarget) {
-    PostLoLoad();
+    PostLoLoad(ptarget);
     if (ptarget->radius == 1e10f) {
         ptarget->radius = ptarget->field_0xEC + RO_002C40C0;
     }
 }
 
+void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct LO;
 void RemoveAloHierarchy(LO *plo);
 
-void RemoveDlEntry(DL *, void *);
 
 #ifdef __mips__
 extern DL B_003E13B4;
@@ -55,8 +55,8 @@ void RemoveTarget(TGTXFM *ptarget) {
 }
 }
 
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
-void AppendDlEntry(DL *, void *);
 
 struct LO;
 void func_001A6178(LO *plo);
@@ -113,10 +113,10 @@ extern "C" void func_0021D498(LOOKSPOT *plookspot) {
     plookspot->dle = saved;
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

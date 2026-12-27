@@ -4,8 +4,6 @@
 #include "cref.h"
 
 extern "C" {
-CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
-
 s32 FTaskComplete(TASK *task) {
     if (task->state == -1) {
         if (task->pathSave.csym != 0) {

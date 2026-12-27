@@ -3,13 +3,14 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" QW PosLoWorld(LO *plo);
 
 extern "C" s32 GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *pgoal)
 {
     if (pgoal->open == 0)
         return 0;
-    QW positionWorld = PosLoWorld(pgoal->pstep);
+    QW positionWorld = PosLoWorld((LO *)pgoal->pstep);
     QW offsetToEnd = VectorSub(positionWorld, pgoal->posEnd);
     float distanceToEnd = LaneX(SqrtX(SquaredLengthXy(offsetToEnd)));
     return distanceToEnd <= pgoal->field_0x64;

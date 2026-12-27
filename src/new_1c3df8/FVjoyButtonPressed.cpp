@@ -1,4 +1,5 @@
-extern "C" int FButtonPressedWithin(float);
-int FVjoyButtonPressed() {
-    return FButtonPressedWithin(0.0f) != 0;
+struct JOY;
+extern "C" int FButtonPressedWithin(JOY *pjoy, unsigned int grfbtn, float dt);
+int FVjoyButtonPressed(JOY *pjoy, int grfbtn) {
+    return FButtonPressedWithin(pjoy, grfbtn, 0.0f) != 0;
 }

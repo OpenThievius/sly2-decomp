@@ -186,7 +186,7 @@ extern "C" int ClsgClipEdgeToObjects(QW pos0, QW pos1, int cgeom, GEOM **apgeom,
 
 extern "C" AMB *NewEmitter(int);
 
-extern "C" void SetEmitterUnpositioned(AMB *, LO *);
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 extern "C" void SetAmbRange(AMB *, float, float);
 
@@ -419,7 +419,7 @@ XA *PxaAllocSw(SW *psw) {
 }
 }
 
-extern "C" void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv);
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 void FreeSwXaList(SW *sw, XA *xaList)
 {
@@ -621,8 +621,8 @@ void FPointInAloParts_thunk(void) {
 }
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

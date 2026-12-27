@@ -45,6 +45,7 @@ struct JOY {
     float uStickRight;
 };
 
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -64,7 +65,6 @@ struct AMB;
 AMB *NewEmitter(s32 sfxid);
 struct AMB;
 struct LO;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 float ApproachAngleClampingVelocity(float, float, float, float, SMPA *, float *);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 MATRIX4 *PmatLoWorld(LO *plo);

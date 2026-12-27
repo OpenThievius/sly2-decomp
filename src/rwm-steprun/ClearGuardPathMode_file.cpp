@@ -38,7 +38,7 @@ struct PATHOBJECT { u8 unknown_0x0[0x124]; int field_0x124; };
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" QW PosLoWorld(void *);
+extern "C" QW PosLoWorld(LO *plo);
 
 extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 
@@ -50,7 +50,7 @@ void SetGuardPathTarget(STEPGUARD *guard, void *ptarget, int nPath)
     guard->nPath = nPath;
     if (FIsBasicDerivedFrom((BASIC *)ptarget, 0xB) != 0) {
         guard->modePath = 1;
-        FindCrvClosestPointAll((CRV *)guard->ptargetPath, PosLoWorld(guard->prefPath), 0, 0, 0, 0, &guard->sPath);
+        FindCrvClosestPointAll((CRV *)guard->ptargetPath, PosLoWorld((LO *)guard->prefPath), 0, 0, 0, 0, &guard->sPath);
         func_00204F78_20B2A8(guard, guard->ptargetPath, 1);
     } else if (FIsBasicDerivedFrom((BASIC *)guard->ptargetPath, 0xD) != 0) {
         guard->modePath = 0;
@@ -123,7 +123,7 @@ struct PLO : LO { int count; STEPGUARD **array; };
 extern "C" char B_003DD490[];
 
 struct LO;
-extern "C" void PostLoLoad(LO *plo);
+void PostLoLoad(LO *plo);
 
 extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 
@@ -190,8 +190,8 @@ extern "C" void func_0020B590(PLO *plo)
     }
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

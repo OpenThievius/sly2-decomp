@@ -14,6 +14,7 @@ extern CM B_002DDF40;
 extern SW B_003DD490;
 extern f32 D_FLT_002BF940;
 
+struct JMP;
 extern "C" {
 void FindBestSafePoint(void *, void *);
 struct PO;
@@ -21,7 +22,7 @@ PO *PpoSwFocusBase(SW *psw);
 QW func_0019F3F8(void *, void *, float);
 float DtSolveJumpLaunch(QW, QW, float, float, float, float);
 void SetResetFlag__FP2CM(void *);
-void SetJmpState(void *, int, int, int);
+void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void JtbsChooseJtLanding(void *, void *);
@@ -48,7 +49,7 @@ void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)
                 SetStepRadTargetDir(pjt, B_002DDF40.mat.row[0]);
                 pjt->Slot30(&pjt->matHeading);
                 SetResetFlag__FP2CM(&B_002DDF40);
-                SetJmpState(pjt->PvJmp(), 0xB, 0, 0);
+                SetJmpState((JMP *)pjt->PvJmp(), 0xB, 0, 0);
                 if (point.pmember != 0 &&
                     (FIsBasicDerivedFrom(point.plo, 0x13) || FIsBasicDerivedFrom(point.plo, 0xB) ||
                      FIsBasicDerivedFrom(point.plo, 0xD) || FIsBasicDerivedFrom(point.plo, 0x27) ||
@@ -64,5 +65,5 @@ void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)
     }
     pjt->field_0x490 = *(QW *)ppoint;
     pjt->field_0x4A0 = ppoint->pos;
-    SetJmpState(pjt->PvJmp(), 0xA, 0, 0);
+    SetJmpState((JMP *)pjt->PvJmp(), 0xA, 0, 0);
 }

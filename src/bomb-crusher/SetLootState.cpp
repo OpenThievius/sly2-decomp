@@ -42,7 +42,7 @@ void ShowCountdownBlot(SW *psw, float t);
 void HideCountdownBlot(SW *psw);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void ReplaceSwHitFx(SW *psw, int n, QW pos, LO *plo, HITFX **pphitfx);
+void ReplaceSwHitFx(SW *, int, QW, void *, HITFX **);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 struct SO;
 void SetSoCnstrForce(SO *pso, int cnstr);

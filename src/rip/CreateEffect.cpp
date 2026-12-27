@@ -3,12 +3,12 @@
 #include "rip.h"
 #include "sw.h"
 void AddRipRef(RIP *);
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 RIPG *PripgNew(void *, int);
 char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 RIP *ConstructEffectOfKind(void *, int);
 struct DL;
-void AppendDlEntry(DL *pdl, void *pv);
 extern char B_003DD490[];
 }
 

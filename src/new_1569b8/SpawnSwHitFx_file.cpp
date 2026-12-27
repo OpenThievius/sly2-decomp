@@ -127,8 +127,8 @@ void ReplaceHitFx(HITFXPARMS *parms, QW pos, void *owner, HITFX **slot)
 }
 
 extern "C" {
-int ReplaceHitFx(BASIC *, QW, int, int);
-int ReplaceSwHitFx(SW *self, int side, QW vec, int a, int b) {
+void ReplaceHitFx(BASIC *, QW, void *, HITFX **);
+void ReplaceSwHitFx(SW *self, int side, QW pos, void *owner, HITFX **slot) {
     BASIC *target;
     switch (side) {
     case 0:
@@ -141,7 +141,7 @@ int ReplaceSwHitFx(SW *self, int side, QW vec, int a, int b) {
         target = 0;
         break;
     }
-    return ReplaceHitFx(target, vec, a, b);
+    ReplaceHitFx(target, pos, owner, slot);
 }
 }
 
@@ -172,7 +172,7 @@ void InitHitFxSensor(HITFXSENSOR *sensor) {
 
 s32 AddLoHierarchy();
 
-void AppendDlEntry(s32 *, s32);
+void AppendDlEntry(DL *pdl, void *pv);
 
 #ifdef __mips__
 extern s32 B_003E1468;
@@ -182,10 +182,10 @@ extern s32 B_003E1468;
 
 void AddHitFxSensorHierarchy(s32 sensor) {
     AddLoHierarchy();
-    AppendDlEntry(&B_003E1468, sensor);
+    AppendDlEntry((DL *)&B_003E1468, (void *)sensor);
 }
 
-void RemoveDlEntry(s32 *, s32);
+void RemoveDlEntry(DL *pdl, void *pv);
 
 s32 RemoveLoHierarchy();
 
@@ -194,7 +194,7 @@ void SweepHitFxSensor(s32, s32);
 void RemoveHitFxSensorHierarchy(s32 sensor) {
     RemoveLoHierarchy();
     SweepHitFxSensor(sensor, 1);
-    RemoveDlEntry(&B_003E1468, sensor);
+    RemoveDlEntry((DL *)&B_003E1468, (void *)sensor);
 }
 
 extern "C" {
@@ -283,7 +283,7 @@ extern "C" int FHitFxSensorReaches(HITFXSENSOR *psensor, HITFX *phitfx)
     return 0;
 }
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -312,22 +312,22 @@ extern s32 B_00452170;
 void hitfx__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

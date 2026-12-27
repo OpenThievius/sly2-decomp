@@ -8,7 +8,7 @@ struct CFrame;
 extern SW B_003DD490;
 extern "C" {
 int CploFindSwObjects(SW *, int, int, LO *, SCOPE *, int, LO **);
-CRef RefFromAplo(int, LO **);
+extern "C" CRef RefFromAplo(int cplo, LO **aplo);
 }
 
 extern "C" CRef RefOpFindObjects(int carg, CRef *aref, CFrame *pframe)

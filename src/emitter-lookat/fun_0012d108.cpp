@@ -7,7 +7,8 @@
 
 extern "C" {
 int FFloatsNear__Ffff(float, float, float);
-void WakeXf(ALO *, XF *);
+struct SO;
+void WakeXf(SO *pso, XF *pxf);
 }
 extern QW g_2a2dd0;
 
@@ -29,6 +30,6 @@ extern "C" void func_0012D108(LOOKATGOAL *plookat, QW pos)
         return;
     if (!VectorsNear(g_2a2dd0, difference)) {
         plookat->pxf->posGoal = pos;
-        WakeXf(plookat->palo, plookat->pxf);
+        WakeXf((SO *)plookat->palo, plookat->pxf);
     }
 }

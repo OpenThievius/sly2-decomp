@@ -15,7 +15,6 @@ extern SW B_003DD490;
 #endif
 
 extern "C" {
-void func_001EEF98(GOALNOTICE *);
 s32 func_001EF0A8(GOAL *goal);
 int func_00209098(STEPGUARD *);
 int func_00176060(GOALNOTICE *);

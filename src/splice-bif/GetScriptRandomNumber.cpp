@@ -3,7 +3,7 @@
 #include "util_api.h"
 struct CFrame;
 extern "C" {
-CRef CRef_RefCoerceF32(CRef *);
+extern "C" CRef CRef_RefCoerceF32(CRef *);
 float GRandInRange(float, float);
 }
 

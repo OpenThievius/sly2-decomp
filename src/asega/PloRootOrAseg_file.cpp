@@ -315,7 +315,7 @@ void SetAsegaPriority(ASEGA *asega, int priority) {
 
 extern "C" s32 FActDrivesXf(ACT *);
 
-extern "C" void SetXfKind(ALO *, XF *, s32);
+void SetXfKind(SO *pso, XF *pxf, int kind);
 
 extern "C" void func_00131A90(ASEGA *asega, f32 tArrive) {
     XF *xf;
@@ -429,8 +429,8 @@ void GetActsegPositionGoal(ACTASEG *pact, void *ppos, void *pvel, float dt)
     }
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

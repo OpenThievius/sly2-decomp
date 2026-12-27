@@ -267,10 +267,10 @@ extern "C" void func_002035A8(RECON *precon)
     }
 }
 
-extern "C" {
 void PostLoLoad(LO *plo);
-
 void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+extern "C" {
+
 
 void OnStepguardAdd__FP9STEPGUARD(RECON *precon) {
     PostLoLoad((LO *)precon);
@@ -349,9 +349,10 @@ extern "C" int FReconTargetPickable(RECON *precon)
     return 1;
 }
 
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

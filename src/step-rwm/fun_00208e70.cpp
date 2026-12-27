@@ -3,6 +3,7 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "jt.h"
+struct VOLUME;
 extern "C" {
 extern const float D_FLT_002C3D90;
 extern const float D_FLT_002C3D94;
@@ -12,7 +13,7 @@ int FIsGuardInSgs(STEPGUARD *, int);
 GOAL *func_00205458(STEPGUARD *, int);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-int func_00227C90(LO *, QW);
+int func_00227C90(VOLUME *, QW);
 struct LO;
 s128 PosLoWorld(LO *plo);
 }
@@ -54,7 +55,7 @@ int func_00208E70(STEPGUARD *pguard, JT *pjt, float *pscore)
         else
             pvolume = pguard->field_0x3F4;
         if (pvolume != 0 && ((int)(pvolume->grfo >> 60) & 1) != 0) {
-            if (func_00227C90(pvolume, PosLoWorld(pjt)))
+            if (func_00227C90((VOLUME *)pvolume, PosLoWorld(pjt)))
                 return 3;
         }
     }

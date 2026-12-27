@@ -6,7 +6,7 @@ struct CFrame;
 extern SW B_003DD490;
 extern "C" {
 int CploFindSwObjectsByClass(SW *, int, int, LO *, int, LO **);
-CRef RefFromAplo(int, LO **);
+extern "C" CRef RefFromAplo(int cplo, LO **aplo);
 }
 extern "C" CRef RefOpFindClassObjects(int carg, CRef *aref, CFrame *pframe)
 {

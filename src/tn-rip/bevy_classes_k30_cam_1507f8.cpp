@@ -9,7 +9,7 @@ extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
-MATRIX3Q *LoadRotateMatrixPanTilt(MATRIX3Q *, float, float);
+MATRIX3Q LoadRotateMatrixPanTilt(float, float);
 extern QW RO_002A5000;
 }
 extern "C" QW bevy_classes_k30_cam_1507f8(K30CAM *pcam)
@@ -30,10 +30,9 @@ extern "C" QW bevy_classes_k30_cam_1507f8(K30CAM *pcam)
         negated.q = VectorFromFloat(-LaneXMoved(offsetLength));
         result = VectorAdd(posCam2, VectorScaleX(direction.q, negated.q));
     } else {
-        MATRIX3Q mat;
         VectorHolder offset;
         offset.m_q = RO_002A5000;
-        LoadRotateMatrixPanTilt(&mat, pcam->radPan, pcam->radTilt);
+        MATRIX3Q mat = LoadRotateMatrixPanTilt(pcam->radPan, pcam->radTilt);
         QW posCam = bevy_classes_k30_cam_150780(pcam);
         QW rotated = TransformVector(offset.m_q, mat.row[0], mat.row[1], mat.row[2]);
         result = VectorAdd(posCam, rotated);

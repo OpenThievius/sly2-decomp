@@ -8,20 +8,20 @@
 struct AMB;
 struct LO;
 
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 int FJoyButtonPressed(JOY *, int);
 void Menu_SetDialog(MENU *, int, int);
 void Menu_Update(MENU *);
 void Menu_UpdateStick(MENU *);
 AMB *NewEmitter(int);
-void SetEmitterUnpositioned(AMB *, LO *);
 void SetGadgetAcquired(int, int);
 void SetGameCoins(void *, int);
 void ShopMenu_SetPage(SHOPMENU *, int);
 void ShopMenu_UpdateBlot(SHOPMENU *);
 void func_0019F0A8(void *);
 CRef func_001D8A38(const char *first, ...);
-CRef func_001D8B20(const CRef &, const char *, const char *, char *, int);
+extern "C" CRef func_001D8B20(const CRef &value, const char *first, ...);
 int sprintf(char *, const char *, ...);
 extern JOBMGR B_002DEB30;
 extern SW B_003DD490;

@@ -3,7 +3,7 @@
 extern "C" {
 void func_0024BC80(MPEGDEC *, MPEGPICTURE *, int);
 void func_0024BF40(MPEGDEC *, MPEGPICTURE *, MPEGPICTURE *, int);
-void func_0024FA38(MPEGDEC *, const char *, int);
+void func_0024FA38(MPEGDEC *, const char *);
 int func_0024C360(MPEGHANDLE *owner) {
     MPEGDEC *mpeg = owner->state;
     int result = 0;
@@ -11,7 +11,7 @@ int func_0024C360(MPEGHANDLE *owner) {
         if (mpeg->field_0x8 != 0) {
             int count = mpeg->field_0x128;
             if (mpeg->field_0x130 != 0) {
-                func_0024FA38(mpeg, "the second field is missing", count);
+                func_0024FA38(mpeg, "the second field is missing");
             } else {
                 if (mpeg->pictureStructure == 3) {
                     func_0024BC80(mpeg, mpeg->framePictures[1], count - 1);

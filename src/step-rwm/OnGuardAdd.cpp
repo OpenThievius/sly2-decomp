@@ -23,7 +23,7 @@ struct SENSOR;
 struct LO;
 void func_00153EF8(SENSOR *sensor, void *excluded, LO *object);
 void func_001F1A40(STEPGUARD *);
-GOAL *func_00205438(STEPGUARD *, int);
+GOAL *func_00205438(STEP *, int);
 struct LO;
 void func_001A58D0(LO *plo, LO *ploParent, int grf);
 extern LO *g_2e1e40, *g_2f7900, *g_2dd5bc;

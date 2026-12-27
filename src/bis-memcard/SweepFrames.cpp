@@ -4,6 +4,7 @@
 #include "gcnode.h"
 #include "sw.h"
 typedef GCNODE<FRAME_SIZE> FRAMENODE;
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 extern FRAMENODE *B_002DD2A0;
 extern FRAMENODE *B_002DD2A8;
@@ -11,7 +12,6 @@ extern FRAMENODE *B_004520E8[];
 extern SLOTHEAP B_004520F8;
 extern unsigned g_2dd598[];
 void UnlinkFrameNode(FRAMENODE *);
-void FreeSlotheapPv(SLOTHEAP *, void *);
 }
 
 static inline FRAMENODE *FrameNodeFromLink(unsigned index, unsigned pool) {

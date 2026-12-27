@@ -2,13 +2,13 @@
 #include "types.h"
 #include "blot.h"
 extern SW B_003DD490;
+void AppendDlEntry(DL *pdl, void *pv);
+void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct DL;
-void AppendDlEntry(DL *pdl, void *pv);
 struct DL;
 int FFindDlEntry(DL *pdl, void *pv);
 struct DL;
-void RemoveDlEntry(DL *pdl, void *pv);
 
 // Changes the blot's modal state and keeps the modal list in step.
 void SetBlotModal(BLOT *blot, s32 state) {

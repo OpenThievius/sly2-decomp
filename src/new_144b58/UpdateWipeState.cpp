@@ -2,7 +2,7 @@
 #include "wipe.h"
 
 extern "C" {
-int FAsegaGone(ASEGA *pasega);
+s32 FAsegaGone(ASEGA *asega);
 int FStreamPlaying(u8 *pstreams, int hstream);
 void ReleaseAsegaHandle(ASEGA **ppasega);
 extern u8 B_003DD040[];

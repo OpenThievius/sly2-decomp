@@ -2,12 +2,12 @@
 #include "so.h"
 #include "oxa.h"
 #include "geom.h"
+void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 void EnsureSoOxa(SO *);
 struct DL;
 int FFindDlEntry(DL *pdl, void *pv);
 struct DL;
-void AppendDlEntry(DL *pdl, void *pv);
 void func_001F4BF8(SO *);
 void func_001F38A8(struct GEOM *pgeom);
 void func_001F5078(SO *);

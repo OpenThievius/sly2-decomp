@@ -5,7 +5,7 @@
 
 extern "C" {
 void GoalFlinch_SetState(GOAL *, int);
-void ReplaceSwHitFx(SW *, int, QW, STEPGUARD *, HITFX **);
+void ReplaceSwHitFx(SW *, int, QW, void *, HITFX **);
 void func_00174B28();
 extern SW B_003DD490;
 extern QW g_2a2dd0;

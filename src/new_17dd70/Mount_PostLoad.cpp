@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "mount.h"
 #include "xf.h"
-extern "C" {
 void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" {
 struct SOHIT;
 void func_0017F138(SOHIT *psohit);
 struct LO;

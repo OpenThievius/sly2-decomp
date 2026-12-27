@@ -60,28 +60,37 @@ extern "C" void VarbPtr_Destructor(VARB **, int);
 extern "C" void UnlinkVarbNode(VARB *v);
 
 struct SLOTHEAP;
-extern "C" void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv);
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 extern "C" char B_004520D0[];
 
-extern "C" CRef *CFrame_RefAddBinding(CRef *pref, CFrame *pframe, int symid, CRef *pvalue)
+/* the handle that holds the new binding until the frame's list counts it */
+struct VARBPTR {
+    VARB *p;
+    VARBPTR() {}
+    VARBPTR(const VARBPTR &);
+    ~VARBPTR()
+    {
+        VARB *pvarb = p;
+        if (pvarb && --pvarb->node.cref == 0) {
+            VarbPtr_Destructor(&pvarb->pvarbNext, 2);
+            pvarb->ref.Decref();
+            UnlinkVarbNode(pvarb);
+            FreeSlotheapPv((SLOTHEAP *)B_004520D0, (void **)pvarb);
+        }
+    }
+};
+
+extern "C" CRef CFrame_RefAddBinding(CFrame *pframe, int symid, CRef *pvalue)
 {
-    VARBHANDLE varb;
+    VARBPTR varb;
     VARB **ppvarbFirst = &pframe->pvarb;
     func_00257430((int **)&varb, (int *)PvarbNew());
     varb.p->symid = symid;
     varb.p->ref = *pvalue;
     VarbPtr_Assign(&varb.p->pvarbNext, *ppvarbFirst);
     VarbPtr_Assign(ppvarbFirst, varb.p);
-    pref->SetTag(TAGK_Void);
-    VARB *pvarb = varb.p;
-    if (pvarb && --pvarb->node.cref == 0) {
-        VarbPtr_Destructor(&pvarb->pvarbNext, 2);
-        pvarb->ref.Decref();
-        UnlinkVarbNode(pvarb);
-        FreeSlotheapPv((SLOTHEAP *)B_004520D0, (void **)pvarb);
-    }
-    return pref;
+    return CRef(TAGK_Void);
 }
 
 CRef CFrame::RefSetBinding(unsigned int symid, CRef *pref)
@@ -180,8 +189,8 @@ extern "C" FRAMEHANDLE *PframeClone(FRAMEHANDLE *result, CFrame *src, u64 arg0)
     return result;
 }
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

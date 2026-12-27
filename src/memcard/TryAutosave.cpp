@@ -23,7 +23,6 @@ extern "C" {
 int FSwLoadBusy(struct SW *psw);
 int IEpisodeCurrent(void);
 struct SAVEPATH;
-CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
 void CRef_Destruct(CRef *);
 void MemcardMenu_SetState(MEMCARDMENU *menu, int state);
 void func_001ABCE8(SAVE *save);

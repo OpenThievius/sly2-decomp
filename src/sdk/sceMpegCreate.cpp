@@ -8,7 +8,7 @@ int func_0024B7A8(s8 *);
 void func_0024B8F8(s32, s32, s32);
 void func_0024B910(s32);
 s32 func_0024B930(s32, s32, int, int);
-int func_0024FA38(s32, const char *, s32);
+void func_0024FA38(MPEGDEC *, const char *);
 int func_0024FA90(s32, const char *, s32);
 void *memset(s8 *, s32, s32);
 extern char func_0024B9A0;
@@ -87,7 +87,7 @@ s32 sceMpegCreate(MPEGHANDLE *mpeg, s8 *workArea, s32 workSize) {
     s32 workAddress = ((u32) ((sptr)workArea + 3) >> 2) * 4;
     s32 alignedSize = workSize - (workAddress - (sptr)workArea);
     if (alignedSize < 0x19A0) {
-        func_0024FA38(workAddress, (const char *)("The size of work area is too small"), alignedSize);
+        func_0024FA38((MPEGDEC *)workAddress, "The size of work area is too small");
         return 0;
     }
     s32 areaAddress = workAddress + 0x118;

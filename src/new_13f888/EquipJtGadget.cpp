@@ -4,7 +4,7 @@
 #include "jt.h"
 #include "clock.h"
 extern "C" {
-CRef func_001D8B20(const CRef &value, const char *first, ...);
+extern "C" CRef func_001D8B20(const CRef &value, const char *first, ...);
 int sprintf(char *, const char *, ...);
 extern const char RO_002A4D50[];
 extern const char RO_002A4D58[];

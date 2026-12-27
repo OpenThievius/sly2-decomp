@@ -4,7 +4,7 @@
 #include "fbsprite.h"
 
 extern "C" {
-void ClearSle(void *);
+void ClearSle(void *psle);
 void StartSpriteInstance(float, SPRITE *, int, int, AFFINE2D *, RGBA *, RGBA *);
 
 // Restarts the instance of a sprite placed at a depth id on a label, looking through the slots (the root sprite's when none

@@ -2,7 +2,7 @@
 #include "pzo_hide.h"
 
 void RemoveAloHierarchy(struct ATTACHZONE *);
-void RemoveDlEntry(struct DL *, void *);
+void RemoveDlEntry(struct DL *pdl, void *pv);
 
 void AttachZone_OnRemove(struct ATTACHZONE *attach) {
     RemoveAloHierarchy(attach);

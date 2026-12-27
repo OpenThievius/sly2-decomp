@@ -6,8 +6,8 @@
 #define GUARD_EYE_HEIGHT 80.0f
 
 extern "C" {
-QW PosLoWorld(void *);
-int FIsBasicDerivedFrom(void *, int);
+QW PosLoWorld(LO *plo);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern QW g_2a2dc0;
 
 /* Where the sensor watches from: its owner's place, raised to the eyes for a guard; its own when nothing owns it. */
@@ -16,11 +16,11 @@ QW func_00153E60(SENSOR *sensor)
     if (sensor->powner == 0) {
         return PosLoWorld(sensor);
     }
-    if (FIsBasicDerivedFrom(sensor->powner, CLASS_ID_STEPGUARD)) {
-        QW position = PosLoWorld(sensor->powner);
+    if (FIsBasicDerivedFrom((BASIC *)sensor->powner, CLASS_ID_STEPGUARD)) {
+        QW position = PosLoWorld((LO *)sensor->powner);
         VectorHolder scale = VectorHolderFromFloat(GUARD_EYE_HEIGHT);
         return ScaleAddX(position, g_2a2dc0, scale.m_q);
     }
-    return PosLoWorld(sensor->powner);
+    return PosLoWorld((LO *)sensor->powner);
 }
 }

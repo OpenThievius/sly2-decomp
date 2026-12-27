@@ -66,7 +66,6 @@ extern JOB *B_003E0F9C; // B_003DD490.pjobCurrent
 #endif
 
 extern "C" {
-CRef RefGetSaveValue(SAVEVARS *, SAVEPATH *, SAVEDATA *);
 extern const char D_002A5060[];
 extern const char D_002A5070[];
 extern const char D_002A5080[];
@@ -132,8 +131,6 @@ extern "C" void OnDifficultyEvent(DIFFICULTY *difficulty, int event, void *sende
     }
 }
 
-extern "C" CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
-
 static inline float SuckFromSave(SAVEPATH *path)
 {
     CRef ref = RefGetGameSaveValue(path, &B_003D4A60);
@@ -185,7 +182,7 @@ extern "C" char B_003DD490_154E10;
 
 extern "C" float GetSuck_154E10(void *);
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void CpdprizeAttractSwDprizes(void *, int, QW, void *, int);
 
@@ -215,7 +212,7 @@ extern "C" void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPr
         int nHigh = NSuckLerp(pdiff, 1, 1);
         pdiff->nPrize = NRandInRange(nLow, nHigh);
     }
-    int dBreak = FIsBasicDerivedFrom(pso, CID_STEPGUARD) ? -2 : -1;
+    int dBreak = FIsBasicDerivedFrom((BASIC *)pso, CID_STEPGUARD) ? -2 : -1;
     pdiff->nBreak += dBreak;
     pdiff->nPrize += dPrize;
     if (cprize < 0) {
@@ -252,10 +249,10 @@ extern "C" s32 SFromCrvlU__FP4CRVLf(Crvl *crvl, s32 length) {
 #define DEFAULT_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define NODE_HEAP_ALIGNMENT 0x10
 
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

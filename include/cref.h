@@ -69,6 +69,16 @@ struct CRef {
     TAG m_tag;
     CRef() {}
     CRef(int n, TAGK tagk) { m_tagk = tagk; m_tag.m_n = n; }
+    explicit CRef(TAGK tagk) { SetTag(tagk); } /* a value with no payload: nil, void, the empty list */
+    /* a value of each kind held by pointer; a source that builds one defines it inline over its ConstructScriptValue function */
+    explicit CRef(struct VECTOR *pvector);
+    explicit CRef(struct MATRIX4 *pmatrix);
+    explicit CRef(struct CLQ *pclq);
+    explicit CRef(struct LM *plm);
+    explicit CRef(struct SMP *psmp);
+    explicit CRef(struct CPair *ppair);
+    explicit CRef(struct CProc *pproc);
+    explicit CRef(struct BASIC *pbasic);
     CRef(const CRef &ref) SLY2_ASM_LABEL("CopyScriptValue");
     ~CRef() { Decref(); }
     CRef &operator=(const CRef &ref) SLY2_ASM_LABEL("__as__4CRefRC4CRef");

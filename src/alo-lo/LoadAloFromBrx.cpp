@@ -25,7 +25,7 @@ void LoadXfMirrors(SO *palo, Bis *pbis);
 void func_0021C888(SO *pso, BufferedStream *pbis);
 struct XF;
 void func_0022C818(void *palo, XF *pxf);
-void UpdateAloXfWorld(ALO *);
+void UpdateAloXfWorld(SO *pso);
 extern char D_002CA6A0[], D_002CA7A0[], D_002CA7E0[], D_002CA820[];
 }
 static inline XF *ReadXf(ALO *palo, BufferedStream *pbis)
