@@ -9,7 +9,7 @@ extern "C" {
 void AddPrimPack__4GIFSiiUl(GIFS *gifs, int prim, int registerCount, u64 registers);
 void PackAD__4GIFSll(GIFS *gifs, s64 reg, s64 value);
 
-// Puts the scissor SetupDraw set for a text box back to the whole screen.
+// Puts the scissor BeginFontDraw set for a text box back to the whole screen.
 void ResetFontClipRect(CFONT *font, CTextBox *textBox, GIFS *gifs) {
     if (textBox != 0) {
         AddPrimPack__4GIFSiiUl(gifs, 0, 1, GIF_REG_AD);

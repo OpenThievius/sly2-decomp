@@ -11,7 +11,7 @@ extern "C" CRef *SetScriptValueVectorByValue(CRef *self, QW vector)
     VECTORBOX *box = (VECTORBOX *)PvAllocSlotheapImpl(&B_00452188);
     box->cref = 0;
     self->m_tag.m_pvector = &box->vector;
-    box->cref += 1;
+    box->cref++;
     *(QW *)self->m_tag.m_pvector = vector;
     return self;
 }

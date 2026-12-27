@@ -18,6 +18,7 @@
 #include "gstex0.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF
+#define SLOT_ALIGNMENT 0x10
 
 extern DBUFF B_002DEB80;
 
@@ -43,7 +44,9 @@ extern int g_2dedb0; /* the frame counter: its parity picks the buffer */
 extern int g_2dedb8; /* the field the shown buffer was drawn for */
 
 #define GS_PRIVILEGED_REGISTERS ((GsPrivRegs *)0x12000000)
-/* the bits of CSR, the status register at 0x12001000, and of IMR */
+#define GS_CSR_ADDRESS 0x12001000 /* CSR, the status register */
+#define GIF_MODE_ADDRESS 0x10003010
+/* the bits of CSR and of IMR */
 #define GS_CSR_FINISH 2
 #define GS_CSR_FIELD_SHIFT 13
 #define GS_IMR_FINISH_MASK 0x200
@@ -208,6 +211,12 @@ extern "C" int sceGsSyncPath(int, int);
 
 void SyncVBlank(void);
 
+/* the field on screen, 0 or 1 */
+static inline unsigned GsCurrentField(void)
+{
+    return (EE_REGISTER(unsigned, GS_CSR_ADDRESS) >> GS_CSR_FIELD_SHIFT) & 1;
+}
+
 /* Ends a frame: at the vertical blank shows the buffer just drawn and sets the other up for drawing. */
 void SwapGsBuffers(void)
 {
@@ -220,20 +229,18 @@ void SwapGsBuffers(void)
         B_002DEDB4 = 0;
         D_002BE594 -= 1;
     } else {
-        unsigned csr = EE_REGISTER(unsigned, 0x12001000);
-        unsigned bit = (csr >> GS_CSR_FIELD_SHIFT) & 1;
-        B_002DEDB4 = bit == 0;
+        B_002DEDB4 = GsCurrentField() == 0;
     }
     EnterCritSect(&B_002DFB40);
     if (g_2dedb0 & 1)
         drawenv = &B_002DEB80.env0;
     else
-        drawenv = (&B_002DEB80.env0 + 1);
-    sceGsSetHalfOffset(drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, (short)B_002DEDB4);
+        drawenv = &B_002DEB80.env0 + 1;
+    sceGsSetHalfOffset(drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, B_002DEDB4);
     FlushCache(0);
     g_2dedb0 += 1;
     sceGsSwapDBuff(&B_002DEB80, g_2dedb0);
-    if ((unsigned)(g_2dedbc - DISPLAY_FIELD_MODE_REARM) < 2U)
+    if (g_2dedbc == DISPLAY_FIELD_MODE_REARM || g_2dedbc == DISPLAY_FIELD_MODE_CORRECT)
         BlendDisplayOnBufferMismatch();
     sceGsSyncPath(0, 0);
     LeaveCritSect(&B_002DFB40);
@@ -249,14 +256,12 @@ void RestoreGsBuffers(void)
         g_2dedbc = DISPLAY_FIELD_MODE_CORRECT;
     if (B_002DFB60 != 0) {
         B_002DFB60 = 0;
-        unsigned csr = EE_REGISTER(unsigned, 0x12001000);
-        unsigned bit = (csr >> GS_CSR_FIELD_SHIFT) & 1;
-        B_002DEDB4 = bit == 0;
+        B_002DEDB4 = GsCurrentField() == 0;
         if (g_2dedb0 & 1)
-            drawenv = (&B_002DEB80.env0 + 1);
+            drawenv = &B_002DEB80.env0 + 1;
         else
             drawenv = &B_002DEB80.env0;
-        sceGsSetHalfOffset(drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, (short)B_002DEDB4);
+        sceGsSetHalfOffset(drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, B_002DEDB4);
         FlushCache(0);
         if (g_2dedb0 & 1)
             drawenv = &B_002DEB80.env0.tagNext;
@@ -270,7 +275,7 @@ extern "C" void sceGsResetGraph(int, int, int, int);
 
 void ClearFrameBuffers(void);
 
-/* Clears both buffers and starts the display over, whatever the name says (it is no interrupt handler). */
+/* Clears both buffers and starts the display over. */
 extern "C" void ResetDisplayBuffers(void)
 {
     void *drawenv;
@@ -280,7 +285,7 @@ extern "C" void ResetDisplayBuffers(void)
     SyncVBlank();
     B_002DFB5C = 0;
     sceGsResetGraph(0, 1, GS_VIDEO_MODE, 1);
-    s32 field = ((u32) EE_REGISTER(u32, 0x12001000) >> GS_CSR_FIELD_SHIFT) & 1;
+    s32 field = GsCurrentField();
     g_2dedbc = DISPLAY_FIELD_MODE_OFF;
     D_002BE594 = 0;
     g_2dedb8 = field;
@@ -288,9 +293,9 @@ extern "C" void ResetDisplayBuffers(void)
     if (g_2dedb0 & 1) {
         drawenv = &B_002DEB80.env0;
     } else {
-        drawenv = (&B_002DEB80.env0 + 1);
+        drawenv = &B_002DEB80.env0 + 1;
     }
-    sceGsSetHalfOffset(drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, (s16) B_002DEDB4);
+    sceGsSetHalfOffset(drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, B_002DEDB4);
     FlushCache(0);
     g_2dedb0 += 1;
     sceGsSwapDBuff(&B_002DEB80, g_2dedb0);
@@ -303,7 +308,7 @@ extern int B_002DFB54; /* set while a thread waits for it */
 /* The GS's interrupt handler: its FINISH event wakes SendDmaSyncGsFinish. */
 s32 ResetGs(void)
 {
-    if (B_002DFB54 != 0 && (EE_REGISTER(volatile u64, 0x12001000) & GS_CSR_FINISH)) {
+    if (B_002DFB54 != 0 && (EE_REGISTER(volatile u64, GS_CSR_ADDRESS) & GS_CSR_FINISH)) {
         B_002DFB54 = 0;
         iSignalSema(B_002DFB50);
     }
@@ -323,7 +328,7 @@ extern "C" void SendGsPacketAndWait(DMACHANNEL *channel, QW *packet)
 {
     EnterCritSect(&B_002DFB40);
     B_002DFB54 = 1;
-    EE_REGISTER(volatile u64, 0x12001000) |= GS_CSR_FINISH;
+    EE_REGISTER(volatile u64, GS_CSR_ADDRESS) |= GS_CSR_FINISH;
     sceGsPutIMR(sceGsGetIMR() & ~GS_IMR_FINISH_MASK);
     FlushCache(0);
     func_00241728(channel, packet);
@@ -383,8 +388,8 @@ extern "C" void BuildClearGifs__FP2QWG4RGBAi(QW *packet, RGBA *rgba, int clear)
     PackAD__4GIFSll(&gifs, GS_TEST_1, test);
     PackAD__4GIFSll(&gifs, GS_ALPHA_1, GS_ALPHA_NORMAL);
     for (int x = 0; x < DISPLAY_WIDTH; x += CLEAR_STRIP_WIDTH) {
-        PackAD__4GIFSll(&gifs, GS_XYZ2, ((x + 0x700) << 4) | ((s64)GS_FIELD_TOP_SUBPIXELS << 16)); /* 12.4 fixed point around the drawing offset */
-        PackAD__4GIFSll(&gifs, GS_XYZ2, ((x + 0x700 + CLEAR_STRIP_WIDTH) << 4) | ((s64)GS_FIELD_BOTTOM_SUBPIXELS << 16));
+        PackAD__4GIFSll(&gifs, GS_XYZ2, ((x + (GS_DRAWING_OFFSET - DISPLAY_WIDTH / 2)) << 4) | ((s64)GS_FIELD_TOP_SUBPIXELS << 16)); /* 12.4 fixed point around the drawing offset */
+        PackAD__4GIFSll(&gifs, GS_XYZ2, ((x + (GS_DRAWING_OFFSET - DISPLAY_WIDTH / 2) + CLEAR_STRIP_WIDTH) << 4) | ((s64)GS_FIELD_BOTTOM_SUBPIXELS << 16));
     }
     PackAD__4GIFSll(&gifs, GS_TEST_1, GS_TEST(0, 0, GS_ZTEST_GREATER));
     EndGifPacket(&gifs);
@@ -393,12 +398,12 @@ extern "C" void BuildClearGifs__FP2QWG4RGBAi(QW *packet, RGBA *rgba, int clear)
 extern "C" void EndPrim__4GIFSi(GIFS *, int);
 
 /* A packet that sets FBA_1: whether every pixel written gets its alpha's top bit set. */
-extern "C" void BuildFbaGif(int count, QW *buffer, int value)
+extern "C" void BuildFbaGif(int quadwordCount, QW *packet, int alphaBit)
 {
     GIFS gifs;
-    AllocStatic__4DMASiP2QW(&gifs, count, buffer);
+    AllocStatic__4DMASiP2QW(&gifs, quadwordCount, packet);
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
-    PackAD__4GIFSll(&gifs, GS_FBA_1, value);
+    PackAD__4GIFSll(&gifs, GS_FBA_1, alphaBit);
     EndPrim__4GIFSi(&gifs, 1);
 }
 
@@ -418,18 +423,18 @@ extern "C" void BuildFrameTextureGifs(void)
         current = &B_002DEB80.env0;
         other = current + 1;
     } else {
-        current = (&B_002DEB80.env0 + 1);
+        current = &B_002DEB80.env0 + 1;
         other = current - 1;
     }
     GIFS currentGifs;
     AllocStatic__4DMASiP2QW(&currentGifs, 2, B_002DFB00);
     AddPrimPack__4GIFSiiUl(&currentGifs, 0, 1, GIF_REG_AD);
-    PackAD__4GIFSll(&currentGifs, GS_TEX0_2, (current->frame.ul & 0x1FF) << 5 | (current->frame.ul >> 16 & 0x3F) << 14 | FRAME_TEXTURE_SIZE_BITS);
+    PackAD__4GIFSll(&currentGifs, GS_TEX0_2, current->frame.f.FBP << 5 | current->frame.f.FBW << 14 | FRAME_TEXTURE_SIZE_BITS);
     EndGifPacket(&currentGifs);
     GIFS otherGifs;
     AllocStatic__4DMASiP2QW(&otherGifs, 2, B_002DFB20);
     AddPrimPack__4GIFSiiUl(&otherGifs, 0, 1, GIF_REG_AD);
-    PackAD__4GIFSll(&otherGifs, GS_TEX0_2, (other->frame.ul & 0x1FF) << 5 | (other->frame.ul >> 16 & 0x3F) << 14 | FRAME_TEXTURE_SIZE_BITS);
+    PackAD__4GIFSll(&otherGifs, GS_TEX0_2, other->frame.f.FBP << 5 | other->frame.f.FBW << 14 | FRAME_TEXTURE_SIZE_BITS);
     EndGifPacket(&otherGifs);
 }
 
@@ -449,7 +454,7 @@ extern "C" void BuildDrawEnvGifs(int gifQuadwords, QW *gifPacket, int vifQuadwor
     DRAWENV *environment;
     DRAWENV *otherEnvironment;
     if (g_2dedb0 & 1) {
-        environment = (&B_002DEB80.env0 + 1);
+        environment = &B_002DEB80.env0 + 1;
         otherEnvironment = environment - 1;
     } else {
         environment = &B_002DEB80.env0;
@@ -569,14 +574,12 @@ void StartupGs(void)
     sceGsResetGraph(0, 1, GS_VIDEO_MODE, 1);
     sceGsSetDefDBuff(&B_002DEB80, GS_PSMCT32, DISPLAY_WIDTH, DISPLAY_HEIGHT, 3, GS_PSMZ32, 0);
     /* both display environments: circuit 1 off (PMODE EN1), the fixed blend alpha at 0x80 and used (ALP, MMOD) */
-    sptr address = (sptr)&B_002DEB80;
-    do {
-        int *pmode = (int *)address;
-        *pmode &= -2;
-        ((unsigned char *)pmode)[1] = 0x80;
-        *pmode |= 0x20;
-        address += sizeof(DISPENV);
-    } while (address < (sptr)&B_002DEB80.disp[2]);
+    for (int buffer = 0; buffer < 2; buffer++) {
+        GsPmode *pmode = &B_002DEB80.disp[buffer].pmode;
+        pmode->en1 = 0;
+        pmode->alp = 0x80;
+        pmode->mmod = 1;
+    }
     u32 color = OPAQUE_BLACK;
     BuildClearGifs__FP2QWG4RGBAi(B_002DEDC0, (RGBA *)&color, CLEAR_COLOR_AND_DEPTH);
     color = OPAQUE_BLACK;
@@ -595,7 +598,7 @@ void StartupGs(void)
     AddIntcHandler(INTERRUPT_CAUSE_GS, (int (*)(int))ResetGs, 0);
     EnableIntc(INTERRUPT_CAUSE_GS);
     ResetDisplayBuffers();
-    EE_REGISTER(volatile int, 0x10003010) = 0;
+    EE_REGISTER(volatile int, GIF_MODE_ADDRESS) = 0;
 }
 
 extern "C" s32 func_002417F0(DMACHANNEL *, int, int);
@@ -751,8 +754,8 @@ struct GSB;
 
 int FBuildUploadBitmapGifs(int, GSB *, GIFS *);
 
-/* The Splice stack frame: its constructor writes nothing (it calls InitStackImpl); the declared copy constructor makes it a
-   BLKmode aggregate in g++ 2.95, which takes the 16-byte stack slot retail gives it (docs/contributing/exceptions.md "Frames"). */
+/* A scope of the stack allocator (stackframe.h) and the packet taken in it. The copy constructor is declared for the layout of the
+   caller's frame and never called. */
 struct SFRAME { int unknown_0x0; QW *packet; SFRAME() {} SFRAME(const SFRAME &); };
 
 extern int B_003DCF98; /* the counts the packet's room is taken from */
@@ -818,22 +821,22 @@ extern "C" void StaticInitSlotheaps_170850(int initialize, int priority)
 {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
         }
     }
 }

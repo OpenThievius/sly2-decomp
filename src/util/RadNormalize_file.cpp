@@ -138,14 +138,12 @@ extern "C" float RadSmooth__FfffP3SMPPf(float current, float target, float dt, S
     return RadNormalize__Ff_11D2D0(current + GSmooth__FfffP3SMPPf_11D2D0(0.0f, RadNormalize__Ff_11D2D0(target - current), dt, smooth, speedOut));
 }
 
-struct SMPA_11D340;
-
-extern "C" f32 ApproachValueClampingVelocity_11D340(f32, f32, f32, f32, SMPA_11D340 *, f32 *);
+extern "C" f32 ApproachValueClampingVelocity_11D340(f32, f32, f32, f32, SMPA *, f32 *);
 
 extern "C" f32 RadNormalize__Ff_11D340(f32);
 
-// GSmoothA for angles; retail drops the new angle.
-extern "C" void ApproachAngleClampingVelocity(f32 current, f32 speed, f32 target, f32 dt, SMPA_11D340 *smooth, f32 *speedOut) {
+// ApproachValueClampingVelocity for angles. The new angle is not returned.
+extern "C" void ApproachAngleClampingVelocity(f32 current, f32 speed, f32 target, f32 dt, SMPA *smooth, f32 *speedOut) {
     RadNormalize__Ff_11D340(current + ApproachValueClampingVelocity_11D340(0.0f, speed, RadNormalize__Ff_11D340(target - current), dt, smooth, speedOut));
 }
 
@@ -195,12 +193,13 @@ int FFloatsNear(float a, float b, float tolerance)
 }
 
 /* Solves a*x^2 + b*x + c = 0. Returns 0 when the discriminant is negative, 1 (a double root in roots[0]) when the half spread
-   sqrt(discriminant)/2a is below 0.0001, else 2 with roots[0] <= roots[1]. a, b and the discriminant are reused in place. */
+   sqrt(discriminant)/2a is below 0.0001, else 2 with roots[0] <= roots[1]. */
 int CSolveQuadratic(float a, float b, float c, float *roots)
 {
     float discriminant = b * b - 4.0f * a * c;
     if (discriminant < 0.0f)
         return 0;
+    // From here a holds 2a, discriminant the half spread of the roots and b the negated middle between them.
     a += a;
     discriminant = Sqrt(discriminant) / a;
     b /= a;
@@ -220,14 +219,21 @@ int CSolveQuadratic(float a, float b, float c, float *roots)
 }
 
 extern "C" {
-// A quadratic: constant + linear * t + square * t * t.
-
-// The quadratic source(scale * t + offset).
+// Makes dest the quadratic source(scale * t + offset).
 void RemapQuadraticParameter(CLQ *source, CLQ *dest, f32 scale, f32 offset) {
     dest->g2 = (f32) (source->g2 * scale * scale);
     dest->g1 = (f32) ((2.0f * source->g2 * scale * offset) + (source->g1 * scale));
     dest->g0 = (f32) ((source->g2 * offset * offset) + (source->g1 * offset) + source->g0);
 }
+}
+
+static inline float GClamp(float value, float low, float high)
+{
+    if (value < low)
+        return low;
+    if (high < value)
+        return high;
+    return value;
 }
 
 // The sine and cosine of an angle, brought within a quarter turn first.
@@ -252,14 +258,9 @@ extern "C" void ComputeSinCos(float angle, float *sineOut, float *cosineOut)
     sine = sine + angle * -0.00019807414f;
     angle *= angleSquared;
     sine = sine + angle * 2.601887e-06f;
-    float lowest = -1.0f;
-    float highest = 1.0f;
-    if (sine < lowest)
-        sine = lowest;
-    else if (highest < sine)
-        sine = highest;
+    sine = GClamp(sine, -1.0f, 1.0f);
     float cosineSquared = 1.0f - sine * sine;
-    // cos = sqrt(1 - sin^2) through the Sqrt helper: retail computes the cosine from the clamped sine, not with a second polynomial.
+    // The cosine comes from the clamped sine, its sign from the quarter turn.
     float cosine = Sqrt(cosineSquared);
     if (odd)
         cosine = -cosine;
@@ -355,7 +356,6 @@ s32 FCheckLm__FP2LMf(LM *range, f32 value) {
 
 INCLUDE_ASM(0X11D940);
 
-/* LM under its own name, so GLimitLm keeps its symbol */
 struct LM_11D948 : LM {};
 
 float GLimitLm(LM_11D948 *range, float value)
@@ -383,20 +383,14 @@ float ClampAngleToRange(float *range, float angle) {
 }
 
 extern "C" {
+// Does nothing.
 void Force__FPv(void *object) {
-
 }
 }
 
 static inline float MaxOf(float a, float b) { return b > a ? b : a; }
 
 static inline float MinOf(float a, float b) { return b < a ? b : a; }
-
-static inline float Clamp(float value, float low, float high) {
-    if (value < low) return low;
-    if (high < value) return high;
-    return value;
-}
 
 struct Point { float x, y; };
 
@@ -412,7 +406,7 @@ typedef float (*Objective)(void *, float);
 extern "C" void MinimizeRange__FPFPvf_fPvffffPfT6(Objective function, void *context, float start, float step,
                                                    float low, float high, float *outX, float *outY) {
     Bracket bracket;
-    start = Clamp(start, low, high);
+    start = GClamp(start, low, high);
     bracket.left.x = MaxOf(low, start - step);
     bracket.left.y = function(context, bracket.left.x);
     bracket.middle.x = start;
@@ -468,16 +462,14 @@ INCLUDE_ASM(0X11DCD0);
 extern "C" {
 struct ColorU8 { unsigned char red; unsigned char green; unsigned char blue; };
 
-struct ColorFloat { float red; float green; float blue; };
+struct Color { float red; float green; float blue; };
 
-void UnpackColorBytes(struct ColorU8 *source, struct ColorFloat *target) {
+void UnpackColorBytes(struct ColorU8 *source, struct Color *target) {
     target->red = (float)source->red * BYTE_TO_UNIT;
     target->green = (float)source->green * BYTE_TO_UNIT;
     target->blue = (float)source->blue * BYTE_TO_UNIT;
 }
 }
-
-struct Color { float red; float green; float blue; };
 
 extern "C" void PackColorBytes(Color *color, int alpha, u8 *out) {
     out[0] = (int)(color->red * UNIT_TO_BYTE + 0.5f);
@@ -487,15 +479,6 @@ extern "C" void PackColorBytes(Color *color, int alpha, u8 *out) {
 }
 
 extern "C" float floorf(float);
-
-static inline float GClamp(float value, float low, float high)
-{
-    if (value < low)
-        return low;
-    if (high < value)
-        return high;
-    return value;
-}
 
 #define FULL_CIRCLE_DEGREES 360.0f
 #define SECTOR_DEGREES 60.0f
@@ -543,13 +526,11 @@ void ConvertHsvToRgb(VECTOR *hsv, VECTOR *rgb)
     }
 }
 
-struct V4_11DFA0 { float x, y, z, w; } __attribute__((aligned(16)));
-
-extern "C" void ConvertHsvToRgb__FP6VECTORT0_11DFA0(V4_11DFA0 *, float *);
+extern "C" void ConvertHsvToRgb__FP6VECTORT0_11DFA0(VECTOR *, float *);
 
 // The same with saturation, value and the result in 0 to 255.
 extern "C" void ConvertHsv255ToRgb255(QW *userHsv, float *userRgb) {
-    V4_11DFA0 hsv;
+    VECTOR hsv;
     *(QW *)&hsv = *userHsv;
     hsv.y *= BYTE_TO_UNIT;
     hsv.z *= BYTE_TO_UNIT;
@@ -584,7 +565,7 @@ extern struct SLOTHEAP B_00452170;
 #define DEFAULT_INIT_PRIORITY 0xFFFF
 #define NODE_HEAP_ALIGNMENT 0x10
 
-// The module's static initializer: the first module to run creates the shared node heaps.
+// The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_11e040(s32 initialize, s32 priority) {
     if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {

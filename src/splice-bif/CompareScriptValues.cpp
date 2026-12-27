@@ -71,8 +71,10 @@ extern "C" CRef CompareScriptValues(CRef *first, CRef *second)
             CMethod *secondMethod = second->m_tag.m_pmethod;
             if (firstMethod == secondMethod) {
                 isEqual = 1;
-            } else if (isEqual = 0, firstMethod->pbasic == secondMethod->pbasic) {
-                isEqual = firstMethod->pfnMethod == secondMethod->pfnMethod;
+            } else {
+                isEqual = 0;
+                if (firstMethod->pbasic == secondMethod->pbasic)
+                    isEqual = firstMethod->pfnMethod == secondMethod->pfnMethod;
             }
             break;
         }

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "alloc.h"
-
-#define SECONDS_PER_FRAME 0.016666668f
+#include "acr.h"
 
 /* a key of an animation channel: its time, value and the two floats that shape the curve there */
 struct CHANNELKEY {
@@ -38,7 +37,7 @@ extern "C" void LoadAcgbFromBrx(KEYCHANNEL *channel, void *stream)
         CHANNELKEY *key = &channel->keys[index];
         index++;
         int frame = ReadBufferedU16(stream);
-        key->time = (float)frame * SECONDS_PER_FRAME;
+        key->time = (float)frame * ACR_FRAME_SECONDS;
         key->value = ReadBufferedFloat(stream);
         key->firstShape = ReadBufferedFloat(stream);
         key->secondShape = ReadBufferedFloat(stream);

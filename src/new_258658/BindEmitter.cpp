@@ -53,6 +53,6 @@ void BindEmitter(EMITTER *emitter)
         ALLOCREQ *preq = &req;
         preq->cb = sizeof(apobj);
         preq->cbAlign = 0x10;
-        emitter->pemitb->pinfo = (EMITBINFO *)PvAllocSwCopyImpl__FiPv(&req, apobj);
+        emitter->pemitb->pinfo = (EMITBINFO *)PvAllocSwCopyImpl__FiPv(preq, apobj);
     }
 }

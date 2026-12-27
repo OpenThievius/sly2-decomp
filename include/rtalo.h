@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* RTALO: the object func_001BEB28 (RtAlo_Show_thunk) and its neighbours handle (src rog-path, vtable at 0xC): up to four children and
-   a pointer into the window array at 0x3E1A78. Layout from func_001BEE60 (count, children, window) and func_001BEE10 (window);
-   func_001BEB28 reads the same words with a local type. C++ only. */
+   a pointer into the window array at 0x3E1A78. Layout from func_001BEE60 (count, children, window) and func_001BEE10 (window).
+   C++ only. */
 #ifndef SLY2_RTALO_H
 #define SLY2_RTALO_H
 #include "so.h"

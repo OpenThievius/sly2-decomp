@@ -2,13 +2,13 @@
 #include "rumble.h"
 
 extern "C" {
-void SetRumbleRums__FP6RUMBLE4RUMS(RUMBLE *, s32);
+void SetRumbleRums__FP6RUMBLE4RUMS(RUMBLE *, RUMS);
 
 void InitRumble__FP6RUMBLEii(RUMBLE *rumble, s32 port, s32 slot) {
-    if (rumble->rums == 0) {
-        SetRumbleRums__FP6RUMBLE4RUMS(rumble, 1);
+    if (rumble->rums == RUMS_Off) {
+        SetRumbleRums__FP6RUMBLE4RUMS(rumble, RUMS_Idle);
     } else {
-        SetRumbleRums__FP6RUMBLE4RUMS(rumble, 3);
+        SetRumbleRums__FP6RUMBLE4RUMS(rumble, RUMS_StoppingToIdle);
     }
     rumble->nPort = port;
     rumble->nSlot = slot;

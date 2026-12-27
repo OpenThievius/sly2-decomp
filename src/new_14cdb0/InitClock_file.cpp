@@ -8,15 +8,16 @@
 #include "types.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
-#include "ps2inline.h"
 
 INCLUDE_ASM(0X14CFE0);
 
+#define SECONDS_PER_COUNT 3.390842e-9f // the Count register runs at 294.912 MHz
+
 extern "C" void RecalcClockRate_14D068(void);
 
-extern "C" void InitClock(int *clock)
+extern "C" void InitClock(CLOCK *clock)
 {
-    *clock = 0;
+    clock->t = 0.0f;
     g_2dded0.arate[0] = 1.0f;
     g_2dded0.arate[1] = 1.0f;
     g_2dded0.arate[2] = 1.0f;
@@ -38,13 +39,13 @@ void MarkClockTick__FP5CLOCK(CLOCK *clock, int realOnly)
 {
     u64 now = TickReadCount(clock);
     u64 diff = now - clock->tickStart;
-    float seconds = (float)diff * 3.390842e-9f;
-    float hi = FRAME_SECONDS * 2;
+    float seconds = (float)diff * SECONDS_PER_COUNT;
+    float longestFrame = FRAME_SECONDS * 2;
     float dt;
     if (seconds < FRAME_SECONDS)
         dt = FRAME_SECONDS;
-    else if (hi < seconds)
-        dt = hi;
+    else if (longestFrame < seconds)
+        dt = longestFrame;
     else
         dt = seconds;
     float dtReal = dt * clock->rateCopy;
@@ -72,18 +73,10 @@ extern "C" void SetClockRate(CLOCK *clocks, int index, float rate)
 
 extern "C" {
 void RecalcClockRate(CLOCK *pclock) {
-    f32 factor;
-
-    u32 index = 0;
-    f32 *prate = pclock->arate;
     pclock->rate = 1.0f;
-    do {
-        factor = *prate;
-        index += 1;
-        prate += 1;
-        pclock->rate = (f32) (pclock->rate * factor);
-    } while (index < 9U);
-    pclock->rateCopy = (f32) pclock->arate[8];
+    for (u32 irate = 0; irate < 9; irate++)
+        pclock->rate *= pclock->arate[irate];
+    pclock->rateCopy = pclock->arate[8];
 }
 }
 
@@ -124,25 +117,29 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
+#define STATIC_INIT_PRIORITY 0xFFFF
+#define NODE_HEAP_ALIGNMENT 0x10
+
+// The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_14d280(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
@@ -152,6 +149,6 @@ extern "C" {
 s32 StaticInitSlotheaps_14d280_14D3B8(s32, s32); /* extern */
 
 void GlobalCtorSlotheaps_14d3b8(void) {
-    StaticInitSlotheaps_14d280_14D3B8(1, 0xFFFF);
+    StaticInitSlotheaps_14d280_14D3B8(1, STATIC_INIT_PRIORITY);
 }
 }

@@ -5,7 +5,7 @@ extern "C" {
 void EnsureAsegBlendDynamic(ALO *, int, int, void *, int, const int *, const int *, ASEGBL **);
 }
 
-/* builds the blend of the three swing segments, weighted by three words each of agSwing */
+/* builds the blend of the swing's three entries at agSwing, 12 bytes each: a weight, then the segment */
 extern "C" void PostJtLoadSwing(ALO *palo, float *agSwing, ASEGBL **ppasegbl)
 {
     ASEGBL *pasegbl;

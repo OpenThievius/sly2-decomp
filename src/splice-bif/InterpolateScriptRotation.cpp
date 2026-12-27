@@ -4,15 +4,13 @@
 #include "vu0inline.h"
 #include "matrix3q.h"
 struct CFrame;
-void *memset(void *, int, unsigned int);
 extern "C" {
 void MatMulMatTransMat(MATRIX3Q *product, MATRIX3Q *left, MATRIX3Q *right);
 void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *matrix, float *angle, VECTOR *axis);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float angle);
 }
 
-/* makes `value` a new identity matrix. An inline, not open code: open code keeps &result in one saved register from the
-   SetTag call to the end, retail computes it again after LoadRotateMatrixRad (open code scores 17) */
+// Makes `value` a new identity matrix.
 static inline void SetIdentityMatrix(CRef *value)
 {
     value->SetTag(TAGK_Matrix);
@@ -24,8 +22,8 @@ static inline void SetIdentityMatrix(CRef *value)
     elements[0] = 1.0f;
 }
 
-/* Script built-in: the rotation from arguments[0] to arguments[1], scaled by arguments[2] (its angle), applied to arguments[0]: a new matrix.
-   Retail stores each product row twice (0x50 and 0xB0) before loading the next: the second, write-only copy is productCopy (as in InitJtLookRig) */
+// Script built-in: the rotation from arguments[0] to arguments[1], scaled by arguments[2] (its angle), applied to arguments[0]: a new matrix.
+// Each row of the product is also stored in productCopy, which nothing reads.
 extern "C" CRef InterpolateScriptRotation(int count, CRef *arguments, CFrame *frame)
 {
     MATRIX3Q between;

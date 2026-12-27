@@ -21,7 +21,7 @@ extern "C" void SendGsPacketAndWait(DMACHANNEL *, void *);
 extern "C" void BlendPrevFrame__Fv(void);
 extern "C" s32 func_002417F0(DMACHANNEL *, int, int);
 extern "C" void SwapGsBuffers__Fv(void);
-static inline void SendDmaSync_160B70(DMACHANNEL *channel, void *packet)
+static inline void SendPacket(DMACHANNEL *channel, void *packet)
 {
     SendGsPacketAndWait(channel, packet);
 }
@@ -35,13 +35,13 @@ extern "C" void FrameRenderLoop__FPv(void *argument)
         g_2deb14 = &B_002DEA50[B_002DEB0C];
         g_2deb20 = 0;
         B_002DEB0C += 1;
-        if (B_002DEB0C > FRAME_COUNT - 1)
+        if (B_002DEB0C >= FRAME_COUNT)
             B_002DEB0C = 0;
         FlushSaaUnpacks();
         RestoreGsBuffers__Fv();
         BuildAllDrawEnvGifs();
-        SendDmaSync_160B70(g_2de594, g_2deb14->pqwVifSend);
-        SendDmaSync_160B70(g_2de598, g_2deb14->pqwGif);
+        SendPacket(g_2de594, g_2deb14->pqwVifSend);
+        SendPacket(g_2de598, g_2deb14->pqwGif);
         if ((g_2deb14->grf & FRAME_GRF_BLEND_PREVIOUS) != 0)
             BlendPrevFrame__Fv();
         func_002417F0(g_2de594, 0, 0);

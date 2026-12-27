@@ -1,32 +1,33 @@
 #include "sly2.h"
-struct Bis;
+#include "bis.h"
 #include "alloc.h"
 #include "emitter.h"
 #include "rgba.h"
+#define MAX_BLIP_COLORS 0x20
 extern "C" {
-unsigned ReadBufferedU16(Bis *);
-unsigned ReadBufferedU8(Bis *);
-unsigned ReadBufferedU32(Bis *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void FilterColorRgba8_1ed278(void *);
-void LoadEmitblipColorsFromBrx(EMITTER *emitter, Bis *bis)
+/* Reads the blip's colours into a table of a count and at most MAX_BLIP_COLORS colours. */
+void LoadEmitblipColorsFromBrx(EMITTER *pemitter, BufferedStream *pbis)
 {
-    int count = ReadBufferedU16(bis);
+    int count = pbis->ReadU16();
     if (count) {
-        EMITPARAMS *blip = &emitter->pemitb->params;
-        union { ALLOCREQ req; unsigned rgba; RGBA raw; } u;
-        u.req.cb = count * 4 + 4;
+        EMITPARAMS *pparams = &pemitter->pemitb->params;
+        union { ALLOCREQ req; unsigned rgba; RGBA color; } u;
+        u.req.cb = count * sizeof(RGBA) + sizeof(int);
         u.req.cbAlign = 0x10;
         int *table = (int *)PvAllocSwImpl__Fi(&u.req);
-        blip->table = table;
-        blip->colorRanges = ReadBufferedU8(bis);
-        int limit = 0x20;
-        if (count <= 0x1f) limit = count;
+        pparams->table = table;
+        pparams->colorRanges = pbis->ReadU8();
+        int limit = MAX_BLIP_COLORS;
+        if (count < MAX_BLIP_COLORS)
+            limit = count;
         *table = limit;
         for (int index = 0; index < count; index++) {
-            u.rgba = ReadBufferedU32(bis);
+            u.rgba = pbis->ReadU32();
             FilterColorRgba8_1ed278(&u.rgba);
-            if (index < *table) ((RGBA *)(table + 1))[index] = u.raw;
+            if (index < *table)
+                ((RGBA *)(table + 1))[index] = u.color;
         }
     }
 }

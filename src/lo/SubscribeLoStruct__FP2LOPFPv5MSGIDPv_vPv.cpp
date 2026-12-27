@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "cref.h"
 #include "timedcall.h"
 extern "C" CRef *CopyScriptValue(CRef *, CRef *);

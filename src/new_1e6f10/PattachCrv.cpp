@@ -5,24 +5,23 @@ extern "C" void *ConstructRopeSim(void *, CRV *);
 extern "C" void MeasureCrv(CRV *);
 extern "C" void func_001A6CA8(CRV *, int);
 
+/* the object's flags are in grfSw while bit 0 is set, else in its entry of the world's table */
 static inline void ClearGrf(CRV *pcrv, unsigned mask)
 {
-    unsigned tagged = pcrv->grfSw;
-    if (((tagged ^ 1) & 1) != 0) {
-        unsigned *pu = (unsigned *)pcrv->pgrfentry;
-        *pu = *pu & ~mask;
+    unsigned grfSw = pcrv->grfSw;
+    if (((grfSw ^ 1) & 1) != 0) {
+        pcrv->pgrfentry->grf &= ~mask;
     } else {
-        pcrv->grfSw = tagged & ~mask;
+        pcrv->grfSw = grfSw & ~mask;
     }
 }
 static inline void SetGrf(CRV *pcrv, unsigned mask)
 {
-    unsigned tagged = pcrv->grfSw;
-    if (((tagged ^ 1) & 1) != 0) {
-        unsigned *pu = (unsigned *)pcrv->pgrfentry;
-        *pu = *pu | mask;
+    unsigned grfSw = pcrv->grfSw;
+    if (((grfSw ^ 1) & 1) != 0) {
+        pcrv->pgrfentry->grf |= mask;
     } else {
-        pcrv->grfSw = tagged | mask;
+        pcrv->grfSw = grfSw | mask;
     }
 }
 

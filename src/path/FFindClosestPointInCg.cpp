@@ -2,7 +2,7 @@
 #include "cg.h"
 
 extern "C" {
-/* retail's call leaves its fourth word (the flags) as it finds it: PcgtPointInCgSafe takes (CG *, CGE *, QW, int) */
+/* PcgtPointInCgSafe also takes a grf (CG_ALL_LEAVES), which this call does not pass */
 void *PcgtPointInCgSafe(CG *pcg, CGE *pcgeFirst, QW point);
 QW PosClosestOnCgt(void *pcgt, QW point);
 

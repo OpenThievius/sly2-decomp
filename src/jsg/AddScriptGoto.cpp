@@ -3,7 +3,6 @@
 extern "C" {
 void *PcmdAllocScript(SCRIPT *, int, int);
 
-
 void AddScriptGoto(f32 field_0x14, SCRIPT *pscript, int oid, int field_0x10) {
     PCMDGOTO *pcmd = (PCMDGOTO *)PcmdAllocScript(pscript, PCMDK_Goto, oid);
     pcmd->field_0x14 = field_0x14;

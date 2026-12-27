@@ -10,13 +10,17 @@
 #include "oxa.h"
 #include "xp.h"
 #include "sw.h"
+#include "splicenodes.h"
+
+#define BARRIER_LIST_MAX 4 // the objects and the classes a barrier lists
+#define BARRIER_TOUCHERS_MAX 16
 
 /* a barrier: an SO that lets through or stops the objects and classes it lists (FIgnoreBarrierIntersection) */
 struct BARRIER : SO {
     /* 0x150 */ s32 coid;     /* reader: AddBarrierObject (count), FIgnoreBarrierIntersection */
-    /* 0x154 */ s32 aoid[4];  /* AddBarrierObject appends, FIgnoreBarrierIntersection passes each to FLoHasOid */
+    /* 0x154 */ s32 aoid[BARRIER_LIST_MAX];  /* AddBarrierObject appends, FIgnoreBarrierIntersection passes each to FLoHasOid */
     /* 0x164 */ s32 ccid;     /* AddBarrierClass (count), FIgnoreBarrierIntersection */
-    /* 0x168 */ s32 acid[4];  /* AddBarrierClass appends, FIgnoreBarrierIntersection passes each to FIsBasicDerivedFrom */
+    /* 0x168 */ s32 acid[BARRIER_LIST_MAX];  /* AddBarrierClass appends, FIgnoreBarrierIntersection passes each to FIsBasicDerivedFrom */
     /* 0x178 */ s32 fAllow;   /* FIgnoreBarrierIntersection: the lists name what may pass instead of what is stopped */
     /* 0x17C */ SO *psoToucher; /* NotifyBarrierImpact stores the object that touched it before each event */
 };
@@ -49,6 +53,7 @@ extern "C" int FIsBasicDerivedFrom(SO *, int);
 
 extern "C" int FIgnoreSoIntersection(BARRIER *, SO *);
 
+// Whether the barrier stops or lets through the other object, by the objects and classes it lists.
 int FIgnoreBarrierIntersection(BARRIER *pbarrier, SO *psoOther)
 {
     int fMatched = 0;
@@ -74,9 +79,7 @@ int FIgnoreBarrierIntersection(BARRIER *pbarrier, SO *psoOther)
 
 struct Continuation { s64 value; } __attribute__((packed));
 
-extern "C" s32 PrefFindBinding__6CFrameUii(s32, s32, s32);
-
-extern "C" void QueueSwCallbackOnce(s32 *, s32 *, PMFARG, s32);
+extern "C" void QueueSwCallbackOnce(s32 *, BARRIER *, PMFARG, s32);
 
 extern "C" void func_001F4FB0();
 
@@ -84,23 +87,24 @@ extern "C" s32 B_003DD490_132238;
 
 extern "C" Continuation RO_002A4790;
 
-extern "C" void AdjustBarrierNewXp(s32 *pbarrier) {
+extern "C" void AdjustBarrierNewXp(BARRIER *pbarrier) {
     func_001F4FB0();
-    s32 frame = *pbarrier;
-    if ((frame != 0) && (PrefFindBinding__6CFrameUii(frame, 5, 1) != 0)) {
+    CFrame *pframe = pbarrier->pframe;
+    if ((pframe != 0) && (pframe->PrefFindBinding(5, 1) != 0)) {
         QueueSwCallbackOnce(&B_003DD490_132238, pbarrier, PMF_ARG(RO_002A4790, RO_002A4790.value), 0);
     }
 }
 
+// Raises the event once for each object touching the barrier.
 extern "C" void NotifyBarrierImpact(BARRIER *pbarrier)
 {
-    SO *apso[16];
+    SO *apso[BARRIER_TOUCHERS_MAX];
     int cpso = 0;
     int ipso;
     for (OX *pnode = pbarrier->poxa->first; pnode != 0; pnode = pnode->next) {
         for (XP *pxp = pnode->pxp; pxp != 0; pxp = pxp->pxpNext) {
-            int fNotSelf = pxp->axpd[0].psoRoot != pbarrier;
-            SO *pso = pxp->axpd[1 - fNotSelf].psoRoot;
+            int fOtherFirst = pxp->axpd[0].psoRoot != pbarrier;
+            SO *pso = pxp->axpd[1 - fOtherFirst].psoRoot;
             for (ipso = 0; ipso < cpso; ipso++) {
                 if (pso == apso[ipso])
                     break;
@@ -108,7 +112,7 @@ extern "C" void NotifyBarrierImpact(BARRIER *pbarrier)
             if (ipso < cpso)
                 continue;
             apso[cpso++] = pso;
-            if ((unsigned)cpso >= 16)
+            if ((unsigned)cpso >= BARRIER_TOUCHERS_MAX)
                 goto done;
         }
     }
@@ -119,21 +123,21 @@ done:
     }
 }
 
-void AddBarrierObject(BARRIER *self, s32 oid)
+void AddBarrierObject(BARRIER *pbarrier, s32 oid)
 {
-    unsigned count = self->coid;
-    if (count < 4) {
-        self->aoid[count] = oid;
-        self->coid = count + 1;
+    unsigned coid = pbarrier->coid;
+    if (coid < BARRIER_LIST_MAX) {
+        pbarrier->aoid[coid] = oid;
+        pbarrier->coid = coid + 1;
     }
 }
 
-void AddBarrierClass(BARRIER *self, s32 cid)
+void AddBarrierClass(BARRIER *pbarrier, s32 cid)
 {
-    unsigned count = self->ccid;
-    if (count < 4) {
-        self->acid[count] = cid;
-        self->ccid = count + 1;
+    unsigned ccid = pbarrier->ccid;
+    if (ccid < BARRIER_LIST_MAX) {
+        pbarrier->acid[ccid] = cid;
+        pbarrier->ccid = ccid + 1;
     }
 }
 
@@ -164,34 +168,38 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
+#define STATIC_INIT_PRIORITY 0xFFFF
+#define NODE_HEAP_ALIGNMENT 0x10
+
+// The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void barrier__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
 }
 
 extern "C" {
-s32 barrier__static_initialization_and_destruction_0_132550(s32, s32); /* extern */
+s32 barrier__static_initialization_and_destruction_0_132550(s32, s32);
 
 void barrier__static_initialization_and_destruction_0_thunk(void) {
-    barrier__static_initialization_and_destruction_0_132550(1, 0xFFFF);
+    barrier__static_initialization_and_destruction_0_132550(1, STATIC_INIT_PRIORITY);
 }
 }

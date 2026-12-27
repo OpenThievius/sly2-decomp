@@ -4,6 +4,7 @@
 #define FRAME_COUNT 2
 #define REDRAW_COUNT 3
 #define FRAME_GRF_BLEND_PREVIOUS 1 // FRM::grf
+#define BUFFER_MODE_FRAMES 3       // SetFrameBufferMode: memory for the two frames' packets
 
 extern "C" int WaitSema(int);
 extern "C" int SignalSema(int);
@@ -21,16 +22,10 @@ extern FRM B_002DEA50[FRAME_COUNT];
 // buffer, then empties the frames.
 void DrainRenderFrames(int redraw)
 {
-    unsigned index = 0;
-    do {
+    for (unsigned index = 0; index < FRAME_COUNT; index++)
         WaitSema(g_2deb1c);
-        index++;
-    } while (index < FRAME_COUNT);
-    index = 0;
-    do {
+    for (unsigned freed = 0; freed < FRAME_COUNT; freed++)
         SignalSema(g_2deb1c);
-        index++;
-    } while (index < FRAME_COUNT);
     while (g_2deb20 == 0) {
     }
     if (redraw != 0) {
@@ -51,6 +46,6 @@ void DrainRenderFrames(int redraw)
             } while (frame < B_002DEA50 + FRAME_COUNT);
         }
     }
-    LeaveFrameBufferMode(3);
+    LeaveFrameBufferMode(BUFFER_MODE_FRAMES);
     g_2deb14 = 0;
 }

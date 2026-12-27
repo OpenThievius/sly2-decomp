@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The buffered stream reader: reset, refill, LZ-style unpacking and the typed readers (integers, floats, vectors, matrices,
-// meshes, face trees, strings, blocks).
-// source:sly1-decomp buffered_stream (function names)
+// meshes, face trees, strings, blocks). Retail 0X1177F0-0X118668: one source file, its end from the constructor list
+// (config/us/whole_files.tsv). Function names: source:sly1-decomp buffered_stream (config/names/sly1_renames.tsv).
 #include "splicesizes.h"
 #include "sly2.h"
 #include "m2c_macros.h"
@@ -450,7 +450,7 @@ extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" char D_002BBAF0; // the face of a node that names none
 
-/* GEOMSHAPE and GEOMBSP under the names ReadFaceTree's parameters are declared with */
+/* GEOMSHAPE and GEOMBSP under the type names that are part of ReadFaceTree's symbol */
 struct Mesh : GEOMSHAPE {};
 struct FaceTree : GEOMBSP {};
 

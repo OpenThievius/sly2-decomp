@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-/* the DMA methods are extern "C" under their retail names: cfont.h brings types.h, whose QW is a typedef, so they cannot be
-   declared as methods whose mangling names a struct QW (P2QW) */
+/* the DMA methods are declared extern "C" under their mangled names: cfont.h brings types.h, whose QW is a typedef, and as
+   methods they take a struct QW (P2QW) */
 #include "cfont.h"
 #include "frm.h"
 extern "C" {

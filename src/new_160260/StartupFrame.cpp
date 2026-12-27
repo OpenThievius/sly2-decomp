@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "blip.h"
 #include "swheaps.h"
@@ -13,10 +14,13 @@ extern "C" char B_002DEB00[];
 extern "C" void InitDl__FP2DLi(void *, int);
 extern "C" int func_002355E0(int, int);
 
+#define INTC_VIF1 5
+
+// Hooks and enables the VIF1 interrupt, makes the frame semaphores and sets up the two blip lists.
 void StartupFrame()
 {
-    AddIntcHandler(5, Vif1InterruptHandler, 0);
-    EnableIntc(5);
+    AddIntcHandler(INTC_VIF1, Vif1InterruptHandler, 0);
+    EnableIntc(INTC_VIF1);
     g_2deb18 = NewSema(0, 2);
     g_2deb1c = NewSema(2, 2);
     InitDl__FP2DLi(B_002DEAF0, BLIPG_DLE_OFFSET);

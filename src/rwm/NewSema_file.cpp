@@ -17,7 +17,7 @@ extern "C" void *memset(void *, int, unsigned int);
 
 extern "C" int NewSema(s32 initCount, s32 maxCount) {
     SEMAPARAM params __attribute__((aligned(16)));
-    memset(&params, 0, 0x18);
+    memset(&params, 0, sizeof(params));
     params.initCount = initCount;
     params.maxCount = maxCount;
     return CreateSema(&params);
@@ -53,9 +53,7 @@ extern "C" void SignalSema(s32);
 
 void LeaveCritSect(CRITSECT *pcritsect)
 {
-    s32 cEnter = pcritsect->cEnter - 1;
-    pcritsect->cEnter = cEnter;
-    if (cEnter == 0) {
+    if (--pcritsect->cEnter == 0) {
         pcritsect->thread = -1;
         SignalSema(pcritsect->sema);
     }
@@ -73,22 +71,32 @@ extern "C" int CreateThread(THREADPARAM *);
 
 void FrameRenderLoop(void *);
 
+#define STARTUP_THREAD_PRIORITY 5
+#define RENDER_THREAD_PRIORITY 2
+#define RENDER_THREAD_STACK_SIZE 0x1000
+
+// Lowers the priority of the thread that runs main and creates the render thread (StartupFrame starts it).
 int StartupThread()
 {
     THREADPARAM param;
     B_004425D0.startup = GetThreadId();
-    ChangeThreadPriority(B_004425D0.startup, 5);
-    memset(&param, 0, 0x30);
-    param.stackSize = 0x1000;
+    ChangeThreadPriority(B_004425D0.startup, STARTUP_THREAD_PRIORITY);
+    memset(&param, 0, sizeof(param));
+    param.stackSize = RENDER_THREAD_STACK_SIZE;
     param.stack = B_004425F0;
-    param.priority = 2;
+    param.priority = RENDER_THREAD_PRIORITY;
     param.globalPointer = B_002E5270;
     param.entry = (void *)FrameRenderLoop;
     B_004425D0.render = CreateThread(&param);
 }
 
+#define DEFAULT_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
+#define NODE_HEAP_ALIGNMENT 0x10
+
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+struct SLOTHEAP;
+
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
 
 extern s32 B_002DD2E0;
 
@@ -102,37 +110,38 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern struct SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern struct SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern struct SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern struct SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern struct SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern struct SLOTHEAP B_00452170;
 
+// The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void func_0021F188(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
@@ -142,6 +151,6 @@ extern "C" {
 s32 func_0021F188_21F2C0(s32, s32);            /* extern */
 
 void InitSharedSlotheaps_2_thunk(void) {
-    func_0021F188_21F2C0(1, 0xFFFF);
+    func_0021F188_21F2C0(1, DEFAULT_INIT_PRIORITY);
 }
 }

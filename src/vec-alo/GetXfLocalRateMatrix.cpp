@@ -6,9 +6,9 @@
 #include "vu0inline.h"
 
 extern "C" {
-MATRIX4 BuildXfAngularRateMatrix(XF *pxf, XF *pxfOther, QW pos, QW vel);
+MATRIX4 BuildXfAngularRateMatrix(XF *pxf, const MATRIX4 &matRotation, QW pos, QW vel);
 MATRIX4 BuildXfLinearRateMatrix(XF *pxf, QW vel);
-MATRIX4 BuildXfSpinRateMatrix(XF *pxf, XF *pxfOther, QW vel);
+MATRIX4 BuildXfSpinRateMatrix(XF *pxf, const MATRIX4 &matRotation, QW vel);
 QW DecomposeRotateMatrixEuler(QW *pmat);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, VECTOR *, VECTOR *, VECTOR *);
 QW GetXfDofValue(XF *, XF *);
@@ -74,28 +74,7 @@ static inline VectorHolder GetXfVelGoal(XF *pxf)
 /* GetXfVelGoal into memory, for the linear rate */
 static inline void StoreXfVelGoal(XF *pxf, QW *pvel)
 {
-    QW vel;
-    switch (pxf->sub) {
-    case 3:
-    case 4:
-        vel = pxf->velGoal;
-        break;
-    case 1: {
-        VECTORQUAD vec;
-        float tStart = pxf->tMin;
-        EvaluateBezierPos__FfffP6VECTORN63(pxf->tMax - tStart, *pxf->ptMin - tStart,
-            *pxf->ptMax, pxf->posGoal, pxf->velGoal, pxf->field_0xE0, pxf->accelQ, 0, &vec.v, 0);
-        vel = vec.q;
-        break;
-    }
-    case 0:
-    case 2:
-    case 5:
-    default:
-        vel = g_2a2dd0;
-        break;
-    }
-    *pvel = vel;
+    *pvel = GetXfVelGoal(pxf).m_q;
 }
 
 extern "C" MATRIX4 *GetXfLocalRateMatrix(MATRIX4 *pmat, XF *pxf)
@@ -113,68 +92,68 @@ extern "C" MATRIX4 *GetXfLocalRateMatrix(MATRIX4 *pmat, XF *pxf)
         memset(pmat, 0, sizeof(MATRIX4));
         break;
     default:
-    switch (pxf->dof) {
-    case 0:
-    case 2:
-    case 3:
-    case 13:
-    case 15:
-        break;
-    case 8:
-    case 14: {
-        MATRIX4 mat;
-        GetXfLocalRateMatrix(&mat, pxf->pxfSource);
-        memcpy(pmat, &mat, sizeof(MATRIX4));
-        pmat->mat[3][0] = -pmat->mat[3][0];
-        pmat->mat[3][1] = -pmat->mat[3][1];
-        pmat->mat[3][2] = -pmat->mat[3][2];
-        break;
-    }
-    case 6:
-    case 7:
-        switch ((short)(pxf->kind - 1)) {
-        case 0: case 1: case 6: case 7: case 8: case 10: case 16: case 17: case 19: case 20: {
-            MATRIX4 mat = BuildXfSpinRateMatrix(pxf, pxf, pxf->vel);
+        switch (pxf->dof) {
+        case 0:
+        case 2:
+        case 3:
+        case 13:
+        case 15:
+            break;
+        case 8:
+        case 14: {
+            MATRIX4 mat;
+            GetXfLocalRateMatrix(&mat, pxf->pxfSource);
             memcpy(pmat, &mat, sizeof(MATRIX4));
+            pmat->mat[3][0] = -pmat->mat[3][0];
+            pmat->mat[3][1] = -pmat->mat[3][1];
+            pmat->mat[3][2] = -pmat->mat[3][2];
             break;
         }
-        case 4:
-        case 5: {
-            if (pxf->sub == 5) {
-                memset(pmat, 0, sizeof(MATRIX4));
+        case 6:
+        case 7:
+            switch ((short)(pxf->kind - 1)) {
+            case 0: case 1: case 6: case 7: case 8: case 10: case 16: case 17: case 19: case 20: {
+                MATRIX4 mat = BuildXfSpinRateMatrix(pxf, pxf->mat, pxf->vel);
+                memcpy(pmat, &mat, sizeof(MATRIX4));
                 break;
             }
-            VectorHolder pos, vel;
-            pos = GetXfPosGoal(pxf);
-            vel = GetXfVelGoal(pxf);
-            MATRIX4 mat = BuildXfAngularRateMatrix(pxf, pxf, pos.m_q, vel.m_q);
+            case 4:
+            case 5: {
+                if (pxf->sub == 5) {
+                    memset(pmat, 0, sizeof(MATRIX4));
+                    break;
+                }
+                VectorHolder pos, vel;
+                pos = GetXfPosGoal(pxf);
+                vel = GetXfVelGoal(pxf);
+                MATRIX4 mat = BuildXfAngularRateMatrix(pxf, pxf->mat, pos.m_q, vel.m_q);
+                memcpy(pmat, &mat, sizeof(MATRIX4));
+                break;
+            }
+            }
+            break;
+        case 1:
+        case 4:
+        case 5:
+        case 9:
+        case 10:
+        case 11:
+        case 12: {
+            VECTORQUAD vel;
+            switch ((short)(pxf->kind - 1)) {
+            case 0: case 1: case 6: case 7: case 8: case 10: case 16: case 17: case 19: case 20:
+                vel.q = pxf->vel;
+                break;
+            case 4:
+            case 5:
+                StoreXfVelGoal(pxf, &vel.q);
+                break;
+            }
+            MATRIX4 mat = BuildXfLinearRateMatrix(pxf, vel.q);
             memcpy(pmat, &mat, sizeof(MATRIX4));
             break;
         }
         }
-        break;
-    case 1:
-    case 4:
-    case 5:
-    case 9:
-    case 10:
-    case 11:
-    case 12: {
-        VECTORQUAD vel;
-        switch ((short)(pxf->kind - 1)) {
-        case 0: case 1: case 6: case 7: case 8: case 10: case 16: case 17: case 19: case 20:
-            vel.q = pxf->vel;
-            break;
-        case 4:
-        case 5:
-            StoreXfVelGoal(pxf, &vel.q);
-            break;
-        }
-        MATRIX4 mat = BuildXfLinearRateMatrix(pxf, vel.q);
-        memcpy(pmat, &mat, sizeof(MATRIX4));
-        break;
-    }
-    }
         break;
     }
     return pmat;

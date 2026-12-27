@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "cref.h"
 #include "splicenodes.h"
 struct SLOTHEAP;
@@ -21,18 +22,13 @@ extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf)
             FreeSlotheapPv(&B_004520D0, pvarb);
         }
     }
-    unsigned fFree = grf & 1;
     CFrame **ppframeBegin = pframe->apframeParent;
     if (ppframeBegin != 0) {
         CFrame **ppframe = ppframeBegin + 4;
-        if (ppframeBegin != ppframe) {
-            do {
-                --ppframe;
-                func_002572E0(ppframe, 0);
-            } while (ppframeBegin != ppframe);
-        }
+        while (ppframeBegin != ppframe)
+            func_002572E0(--ppframe, 0);
     }
     UnlinkFrameNode(pframe);
-    if (fFree != 0)
+    if (grf & 1)
         FreeSlotheapPv(&B_004520F8, pframe);
 }

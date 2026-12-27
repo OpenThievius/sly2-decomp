@@ -1,6 +1,9 @@
-extern "C" void SetMeterState(int *, int);
-extern "C" void ReleaseMeter(int *meter)
+#include "meter.h"
+
+extern "C" void SetMeterState(METER *, int);
+
+extern "C" void ReleaseMeter(METER *meter)
 {
-    SetMeterState(meter, 0);
-    meter[0xE] = 0;
+    SetMeterState(meter, METERSTATE_Hidden);
+    meter->pblot = 0;
 }

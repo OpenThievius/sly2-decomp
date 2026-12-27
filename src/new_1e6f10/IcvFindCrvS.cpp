@@ -2,8 +2,6 @@
 #include "crv.h"
 extern "C" float SWrapCrv(CRV *, float);
 
-// The forward search has its own counter (`icvNext`) and the backward branch is a plain `else`; reusing `icv` for both loops swapped $v0
-// and $v1 on the `ccv - 1` / `slt` pair.
 extern "C" int IcvFindCrvS(CRV *pcrv, float s, float *pds, float *pdsSeg)
 {
     s = SWrapCrv(pcrv, s);

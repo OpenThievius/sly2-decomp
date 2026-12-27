@@ -3,6 +3,7 @@
 #include "alloc.h"
 #include "stackframe.h"
 #include "lsg.h"
+#define FLT_MAX 3.4028235e38f
 
 extern "C" {
 void *AllocateBackMemory(ALLOCREQ *);
@@ -18,11 +19,11 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *request)
 // Merges two sorted segment lists into alsgResult: mode 0 keeps their union, mode 1 their intersection.
 extern "C" int ClsgMergeAlsg(int clsg0, LSG *alsg0, int clsg1, LSG *alsg1, int clsgMax, LSG *alsgResult, int mode)
 {
-    char frame[0x10];
+    CSTACKFRAME frame;
     ALLOCREQ req;
     LSG *aplsg[2];
     int cIn;
-    CStackFrame_Construct(frame);
+    CStackFrame_Construct(&frame);
     req.cb = clsgMax * sizeof(LSG);
     LSG *alsg = (LSG *)AllocateBackMemory(Aligned(&req));
     int iend0 = 0;
@@ -42,8 +43,8 @@ extern "C" int ClsgMergeAlsg(int clsg0, LSG *alsg0, int clsg1, LSG *alsg1, int c
         break;
     }
     while (aplsg[0] < plsgEnd0 || aplsg[1] < plsgEnd1) {
-        float s0 = (aplsg[0] < plsgEnd0) ? aplsg[0]->as[iend0] : 3.4028235e38f;
-        float s1 = (aplsg[1] < plsgEnd1) ? aplsg[1]->as[iend1] : 3.4028235e38f;
+        float s0 = (aplsg[0] < plsgEnd0) ? aplsg[0]->as[iend0] : FLT_MAX;
+        float s1 = (aplsg[1] < plsgEnd1) ? aplsg[1]->as[iend1] : FLT_MAX;
         int iend;
         LSG **pplsg;
         if (s0 <= s1) {
@@ -81,6 +82,6 @@ extern "C" int ClsgMergeAlsg(int clsg0, LSG *alsg0, int clsg1, LSG *alsg1, int c
     }
     int clsg = (int)(plsg - alsg);
     CopyAb__FPvT0Ui(alsgResult, alsg, clsg * sizeof(LSG));
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
     return clsg;
 }

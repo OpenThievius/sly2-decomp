@@ -3,27 +3,30 @@
 #include "sly2.h"
 extern "C" void ClearHudLabel(HUDLABEL *, int);
 extern "C" void SetHudLabelState(HUDLABEL *, int);
-void ShowHudLabel(HUDLABEL *label, int id, float value) {
-    if (id == -1) {
-        ClearHudLabel(label, -1);
+
+// Shows the label for tHold, or queues it behind the one being shown.
+void ShowHudLabel(HUDLABEL *phudlabel, int label, float tHold) {
+    if (label == -1) {
+        ClearHudLabel(phudlabel, -1);
         return;
     }
-    switch (label->state) {
-    case 1:
-        SetHudLabelState(label, -1);
-    case 0:
-    case 3:
-        label->label = id;
-        label->tHold = value;
-        SetHudLabelState(label, 1);
+    switch (phudlabel->state) {
+    case HUDLABEL_STATE_Appearing:
+        // -1 is no state: it lets the appearing state below be entered again
+        SetHudLabelState(phudlabel, -1);
+    case HUDLABEL_STATE_Idle:
+    case HUDLABEL_STATE_Leaving:
+        phudlabel->label = label;
+        phudlabel->tHold = tHold;
+        SetHudLabelState(phudlabel, HUDLABEL_STATE_Appearing);
         return;
-    case 2:
-        if (label->label == id) {
-            label->tHold = value;
+    case HUDLABEL_STATE_Shown:
+        if (phudlabel->label == label) {
+            phudlabel->tHold = tHold;
             return;
         }
-    case 4:
-        label->labelNext = id;
-        label->tHoldNext = value;
+    case HUDLABEL_STATE_Switching:
+        phudlabel->labelNext = label;
+        phudlabel->tHoldNext = tHold;
     }
 }

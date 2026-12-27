@@ -6,19 +6,21 @@
 extern "C" void ActivateAct(ACT *pact);
 extern "C" QW g_2a2da0;
 
+#define SHORTEST_NORMALIZED_LENGTH 0.0001f
+
 /* Makes *presult the unit vector of *pvector, or *pfallback when it is too short; returns its length in lane x. */
 static inline QW NormalizeOrFallback(QW *presult, const QW *pvector, const QW *pfallback)
 {
     QW vector = VectorFromQuad(*pvector);
     QW length = SqrtX(SquaredLength(vector));
-    if (LaneXMoved(length) < 0.0001f)
+    if (LaneXMoved(length) < SHORTEST_NORMALIZED_LENGTH)
         *presult = *pfallback;
     else
         *presult = ScaleByReciprocalX(vector, length);
     return length;
 }
 
-/* The slot-1 entry of a kind-9 act: starts it with its vector as the velocity, the unit vector as the goal and the length as the goal's velocity. */
+/* Starts a kind-9 act: its vector becomes the transform's velocity, the unit vector the goal and the length the goal's velocity. */
 extern "C" void func_0012E120(ACT9 *pact)
 {
     ActivateAct(&pact->act);

@@ -6,7 +6,7 @@
 #include "sly2.h"
 #include "vectorquad.h"
 #include "sw.h"
-/* SW under the name UpdateSwFog's parameter is declared with */
+/* SW under the type name that is part of UpdateSwFog's symbol */
 struct FOGSW : SW {};
 struct FOGRGB { float x, y, z; };
 #define PER_BYTE (1.0f / 255.0f)

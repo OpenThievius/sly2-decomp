@@ -14,6 +14,7 @@
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define QUADWORD_BYTES 0x10
 #define BYTES_TO_QUADWORDS_SHIFT 4
+#define SLOT_ALIGNMENT 0x10
 
 // The channel numbers sceDmaGetChan takes.
 enum DmaChannelIndex {
@@ -49,14 +50,13 @@ void InitDmaChannels(void) {
 
 extern "C" void Clear__4DMAS_157278(DMAS *);
 
-/* retail writes fPad, fEndPrim, then the vtable pointer (D_002CE488), then clears; the compiler's own constructor is this one */
 DMAS::DMAS() {
     fPad = 0;
     fEndPrim = 0;
     Clear__4DMAS_157278(this);
 }
 
-// 0x1572B8 DMAS::Clear: forgets the buffer without freeing it.
+// Forgets the buffer without freeing it.
 extern "C" void Clear__4DMAS(DMAS *dmas)
 {
     dmas->pbMax = 0;
@@ -281,22 +281,22 @@ extern s32 B_00452170;
 void StaticInitSlotheaps_1577a0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
         }
     }
 }

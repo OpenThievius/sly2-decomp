@@ -5,7 +5,7 @@ struct CLQ;
 extern "C" CRef CRef_RefCoerceF32(CRef *);
 void FitQuadraticCurve(float, float, float, float, CLQ *);
 
-// Script built-in: the quadratic FitClq fits through its four numbers (the values at 0 and 1, then a third point's position and value).
+// Script built-in: the quadratic fitted through its four numbers (the values at 0 and 1, then a third point's position and value).
 extern "C" CRef FitScriptQuadratic(int count, CRef *arguments, CFrame *frame)
 {
     CRef result;

@@ -19,6 +19,9 @@
 
 struct SO;
 
+#define HALF_PI 1.5707964f
+#define FLT_MAX 3.4028235e38f
+
 extern "C" float sinf(float);
 
 extern "C" float cosf(float);
@@ -27,11 +30,13 @@ extern "C" float tanf(float);
 
 extern "C" float atan2f(float, float);
 
-extern "C" QW g_2a2dc0;
+extern "C" QW g_2a2dc0; // the z axis
 
-extern "C" QW g_2a2dd0;
+extern "C" QW g_2a2dd0; // the zero vector
 
-extern "C" QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW origin, QW target, float blend, QW velocityBasis, SO *pso)
+// The velocity that lobs a shot from origin to target under gravity, its launch angle raised from the straight line toward
+// vertical by the fraction sin(blend); the zero vector when there is none.
+extern "C" QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW origin, QW target, float blend, QW gravity, SO *pso)
 {
     float sinBlend = sinf(blend);
     VECTORQUAD flat;
@@ -42,23 +47,20 @@ extern "C" QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW origin, QW target,
     float pitch = atan2f(height, distance);
     if (pitch < 0.0f)
         pitch = 0.0f;
-    float speedBasis = LaneX(DotProductByReference(velocityBasis, g_2a2dc0));
-    float angle = pitch + (1.5707964f - pitch) * sinBlend;
+    float gravityZ = LaneX(DotProductByReference(gravity, g_2a2dc0));
+    float angle = pitch + (HALF_PI - pitch) * sinBlend;
     float denominator = 2.0f * (height - distance * tanf(angle));
-    float speed = speedBasis / denominator;
+    float speed = gravityZ / denominator;
     if (speed <= 0.0f)
         return g_2a2dd0;
-    {
-        float root = Sqrt(speed);
-        speed = distance * root / cosf(angle);
-        VECTORQUAD direction;
-        direction.q = flat.q;
-        direction.v.z = distance * tanf(angle);
-        QW unit = ScaleByReciprocalX(direction.q, SqrtX(DotProduct(direction.q, direction.q)));
-        direction.q = VectorScaleX(unit, VectorHolderFromFloat(speed).m_q);
-        return direction.q;
-    }
-    return g_2a2dd0;
+    float root = Sqrt(speed);
+    speed = distance * root / cosf(angle);
+    VECTORQUAD direction;
+    direction.q = flat.q;
+    direction.v.z = distance * tanf(angle);
+    QW unit = ScaleByReciprocalX(direction.q, SqrtX(DotProduct(direction.q, direction.q)));
+    direction.q = VectorScaleX(unit, VectorHolderFromFloat(speed).m_q);
+    return direction.q;
 }
 
 INCLUDE_ASM(0X1D69F0);
@@ -84,22 +86,22 @@ struct LAUNCH : LO {
 
 extern "C" void InitLaunch(LAUNCH *plaunch) {
     InitLo();
-    plaunch->clqLead.g0 = 0.0f;
     CLQ *pclqLead = &plaunch->clqLead;
     CLQ *pclqDistance = &plaunch->clqDistance;
+    pclqLead->g0 = 0.0f;
     pclqLead->g1 = 0.0f;
     pclqLead->g2 = 0.0f;
     plaunch->lmLead.gMin = 0.0f;
-    plaunch->lmLead.gMax = 3.4028235e38f;
-    plaunch->clqDistance.g0 = 0.0f;
+    plaunch->lmLead.gMax = FLT_MAX;
+    pclqDistance->g0 = 0.0f;
     pclqDistance->g1 = 1.0f;
     pclqDistance->g2 = 0.0f;
     plaunch->blend = 0.5f;
-    plaunch->lmDistance.gMax = 3.4028235e38f;
+    plaunch->lmDistance.gMax = FLT_MAX;
     plaunch->lmDistance.gMin = 0.0f;
 }
 
-/* class 0x50, the missile: slot 78 is FireMissile */
+/* a missile (class 0x50) */
 struct LAUNCHMISSILE : BOMB {
     virtual void Slot76();
     virtual void Slot77();
@@ -111,7 +113,7 @@ extern SW B_003DD490;
 
 extern "C" XF D_002C44F0;
 
-extern "C" QW g_2a2da0;
+extern "C" QW g_2a2da0; // the x axis
 
 extern "C" QW PosLoWorld(void *);
 
@@ -218,6 +220,8 @@ static inline float GRandInLm(LM *plm)
     return GRandInRange(plm->gMin, plm->gMax);
 }
 
+// Aims pso from where it is at the launcher's target (led and ranged by the launcher's curves), adds it to the
+// world and sets it moving by its class.
 extern "C" void LaunchSoAtTarget(LAUNCH *plaunch, SO *pso)
 {
     VectorHolder pos = HolderOf(PosLoWorld(pso));
@@ -274,8 +278,13 @@ extern "C" void LaunchSoAtTarget(LAUNCH *plaunch, SO *pso)
     }
 }
 
+#define DEFAULT_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
+#define NODE_HEAP_ALIGNMENT 0x10
+
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+struct SLOTHEAP;
+
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
 
 extern s32 B_002DD2E0;
 
@@ -289,37 +298,38 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern struct SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern struct SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern struct SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern struct SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern struct SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern struct SLOTHEAP B_00452170;
 
+// The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_1d70e0(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
@@ -328,6 +338,6 @@ void StaticInitSlotheaps_1d70e0(s32 initialize, s32 priority) {
 extern "C" {
 
 void func_001D7218(void) {
-    StaticInitSlotheaps_1d70e0(1, 0xFFFF);
+    StaticInitSlotheaps_1d70e0(1, DEFAULT_INIT_PRIORITY);
 }
 }

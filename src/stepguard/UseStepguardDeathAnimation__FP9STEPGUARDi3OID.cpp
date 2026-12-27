@@ -2,14 +2,12 @@
 #include "sly2.h"
 #include "mount.h"
 enum OID { OID_NONE = -1 };
-void UseStepguardDeathAnimation(MOUNT *pmount, int a, OID oid);
-void UseStepguardDeathAnimation(MOUNT *pmount, int a, OID oid)
+/* Adds a part record to the mount, when it has room for one. */
+void UseStepguardDeathAnimation(MOUNT *pmount, int oidPart, OID oidObject)
 {
-    unsigned n = pmount->crec;
-    if (n < 4) {
-        pmount->crec = n + 1;
-        MOUNTREC *prec = &pmount->arec[n];
-        prec->oidPart = a;
-        prec->oidObject = oid;
+    if ((unsigned)pmount->crec < 4) {
+        MOUNTREC *prec = &pmount->arec[pmount->crec++];
+        prec->oidPart = oidPart;
+        prec->oidObject = oidObject;
     }
 }

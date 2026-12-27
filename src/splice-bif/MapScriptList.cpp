@@ -3,8 +3,8 @@
 #include "ps2inline.h"
 #include "cref.h"
 #include "pairhandle.h"
+#include "splicebuiltins.h"
 struct CFrame;
-#define SCRIPT_TAG_EMPTY_LIST 0
 extern "C" {
 CRef *CopyScriptValue(CRef *, const CRef *);
 CPair *PpairNew(void);
@@ -21,7 +21,7 @@ extern "C" CRef MapScriptList(int count, CRef *arguments, CFrame *frame) return 
 #else
 extern "C" CRef MapScriptList(int count, CRef *arguments, CFrame *frame)
 {
-    CRef result; /* host: g++'s named return value as a local returned on every path (NRVO builds it in the return slot, as retail's does) */
+    CRef result; /* without the named return value extension, the result is a local returned on every path */
 #endif
     if (arguments[1].m_tagk == SCRIPT_TAG_EMPTY_LIST) {
         CopyScriptValue(&result, &arguments[1]);

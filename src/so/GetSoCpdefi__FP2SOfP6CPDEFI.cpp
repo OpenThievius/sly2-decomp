@@ -3,6 +3,7 @@
 #include "so.h"
 #include "cm.h"
 #include "clock.h"
+#include "tn.h"
 extern "C" CLOCK g_2dded0;
 extern "C" QW VelocityXfAtPos(XF *, void *, QW);
 void TiltMatUpright(MATRIX3 *, MATRIX3 *, MATRIX3 *);
@@ -21,5 +22,5 @@ void GetSoCpdefi(SO *pso, float dt, CPDEFI *pcpdefi)
     pcpdefi->sAdjust = 100.0f;
     pcpdefi->grfcpd = 0;
     pcpdefi->tMoveLast = g_2dded0.t;
-    pcpdefi->cfk = 0;
+    pcpdefi->cfk = TNFOLLOW_ACROSS;
 }

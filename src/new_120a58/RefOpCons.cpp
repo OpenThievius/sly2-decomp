@@ -12,7 +12,7 @@ extern "C" CRef *RefOpCons(CRef *pref, int carg, CRef *aref, CFrame *pframe)
     PairHandle h(PpairNew());
     h.p->ref = *aref;
     CRef *pcdr = &aref[1];
-    if (pcdr->m_tagk == 0x1F) {
+    if (pcdr->m_tagk == TAGK_Pair) {
         PairHandle_Assign(&h.p->next, pcdr->m_tag.m_ppair);
     }
     ConstructScriptValueChain(pref, h.p);

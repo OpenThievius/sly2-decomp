@@ -1,24 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "timedcall.h"
-extern "C" {
-void CPairPtr_Destructor(CPair **, int);
-void CRef_Destruct(void *);
-void UnlinkPairNode(CPair *);
-void FreeSlotheapPv(void *, void *);
-void __builtin_delete(void *);
-extern char B_004520A8[];
-}
-void CPairPtr_Destructor(CPair **self, int flags)
+#include "pairhandle.h"
+extern "C" void __builtin_delete(void *);
+
+/* Drops the handle's reference and frees the pair, and the rest of its list, with the last one. */
+void CPairPtr_Destructor(CPair **ppair, int flags)
 {
-    CPair *pair = *self;
+    CPair *pair = *ppair;
     if (pair != 0) {
         if (--pair->cref == 0) {
             CPairPtr_Destructor(&pair->next, 2);
-            CRef_Destruct(&pair->ref);
+            pair->ref.Decref();
             UnlinkPairNode(pair);
-            FreeSlotheapPv(B_004520A8, pair);
+            FreeSlotheapPv(&B_004520A8, pair);
         }
     }
     if (flags & 1)
-        __builtin_delete(self);
+        __builtin_delete(ppair);
 }

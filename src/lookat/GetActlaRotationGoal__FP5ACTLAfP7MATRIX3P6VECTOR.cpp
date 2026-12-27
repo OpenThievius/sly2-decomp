@@ -33,6 +33,7 @@ static inline float GLimitLm(LM *plm, float g)
     return g;
 }
 
+// The goal of a look-at act: toward its target while that is within sLookat, else its rest position.
 extern "C" void GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR(ACT2 *pactla)
 {
     VECTOR posGoal;
@@ -40,7 +41,7 @@ extern "C" void GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR(ACT2 *pactla)
     QW relative;
     if (pactla->ploTarget == 0 && pactla->oidTarget != -1)
         pactla->ploTarget = PloFindSwObject_thunk(&B_003DD490, 0x104, pactla->oidTarget, (LO *)pactla->act.palo);
-    /* the point looked at: the act's own place until a target is found (retail holds it in $a1 beside its copy at 0x50) */
+    /* the point looked at: the act's own place until a target is found */
     QW pos = pactla->act.pxf->matWorld.row[3];
     QW origin = pos;
     LO *plo = pactla->ploTarget;
@@ -60,7 +61,7 @@ extern "C" void GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR(ACT2 *pactla)
         ResortXfActList(pactla->act.palo, pactla->act.pxf);
         ACT *pactFirst = pactla->act.pxf->pactFirst;
         if (pactFirst != &pactla->act) {
-            CallActvtEntry(pactFirst, &((ACTVT *)pactFirst->vtable)->slot4);
+            CallActSlot4(pactFirst);
             return;
         }
     }
@@ -78,7 +79,7 @@ extern "C" void GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR(ACT2 *pactla)
         posGoal.z = pan;
         QW velocity;
         if (pactla->fTracking)
-            velocity = ScaleByReciprocalX(VectorSub(*(QW *)&posGoal, pactla->act.pxf->posGoal), VectorHolderFromMemory(g_2dded0.dt).m_q); // retail: lw rX,off(rY); qmtc2.ni rX
+            velocity = ScaleByReciprocalX(VectorSub(*(QW *)&posGoal, pactla->act.pxf->posGoal), VectorHolderFromMemory(g_2dded0.dt).m_q);
         else
             velocity = g_2a2dd0;
         *(QW *)&velGoal = velocity;

@@ -5,27 +5,29 @@
 #include "types.h"
 #include "gamesave.h"
 #include "sly2.h"
-#include "m2c_macros.h"
-
 #include "rumble.h"
 #include "rumblepattern.h"
 #include "sw.h"
 extern "C" SW B_003DD490;
 
-enum RUMS { RUMS_OFF, RUMS_ACTUATE = 2 };
+/* rumble's setting (g_2c2d8c) */
+#define RUMBLE_FromSave 1
+#define RUMBLE_On 2
+#define RUMBLE_Off 3
+
 void SetRumbleRums(RUMBLE *, RUMS);
 
 extern "C" {
 unsigned int func_001D55B8(void);
 
 void TriggerRumbleRumpat__FP6RUMBLEP6RUMPATf(RUMBLE *rumble, RUMPAT *rumpat, f32 duration) {
-    if ((rumble->rums != 0) && (rumpat->crumins > 0) && (func_001D55B8() != 0)) {
+    if ((rumble->rums != RUMS_Off) && (rumpat->crumins > 0) && (func_001D55B8() != 0)) {
         rumble->dtRumble = duration;
         rumble->prumpat = rumpat;
         rumble->irumins = 0;
         rumble->dtRumins = rumpat->arumins[0].duration;
-        rumble->rums = -1;
-        SetRumbleRums(rumble, RUMS_ACTUATE);
+        rumble->rums = RUMS_Nil;
+        SetRumbleRums(rumble, RUMS_Actuating);
     }
 }
 }
@@ -39,10 +41,10 @@ void SetRumbleRums(RUMBLE *rumble, RUMS rums)
     if (rums == rumble->rums)
         return;
     switch (rums) {
-    case 0:
-    case 1:
+    case RUMS_Off:
+    case RUMS_Idle:
         break;
-    case 2: {
+    case RUMS_Actuating: {
         char actuators[2];
         RUMPAT *pattern = rumble->prumpat;
         actuators[0] = pattern->arumins[0].actuators[0];
@@ -50,8 +52,8 @@ void SetRumbleRums(RUMBLE *rumble, RUMS rums)
         scePadSetActDirect(rumble->nPort, rumble->nSlot, actuators);
         break;
     }
-    case 3:
-    case 4:
+    case RUMS_StoppingToIdle:
+    case RUMS_StoppingToOff:
         StopRumbleActuators(rumble);
         rumble->dtRumins = g_2ddf10 * 4.0f;
         break;
@@ -72,27 +74,27 @@ extern s32 g_2c2d8c;
 
 void RumbleUnknown1__Fv(void) {
     if (g_2c2d8c == 0) {
-        g_2c2d8c = 1;
+        g_2c2d8c = RUMBLE_FromSave;
     }
 }
 }
 
 extern "C" s32 g_2c2d8c;
 
-/* Writes the rumble mode into the save's "flags/fNoVibration": mode 2 stores false, mode 3 true; modes 0 and 1 leave the save alone. */
+/* Writes the rumble setting into the save's "flags/fNoVibration": on stores false, off stores true; otherwise the save is left alone. */
 extern "C" void StoreAudioModeInSave(void)
 {
     switch (g_2c2d8c) {
     case 0:
-    case 1:
+    case RUMBLE_FromSave:
         break;
-    case 2:
+    case RUMBLE_On:
     {
         SAVEPATH *path = B_003DD490.psavepathNoVibration;
         B_003D4A60.SetBool(path, 0);
         break;
     }
-    case 3:
+    case RUMBLE_Off:
     {
         SAVEPATH *path = B_003DD490.psavepathNoVibration;
         B_003D4A60.SetBool(path, 1);
@@ -116,28 +118,29 @@ extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 unsigned int func_001D55B8(void)
 {
     switch (g_2c2d8c) {
-    case 1:
+    case RUMBLE_FromSave:
         break;
     case 0:
         return 0;
-    case 2:
+    case RUMBLE_On:
         return 1;
-    case 3:
+    case RUMBLE_Off:
         return 0;
     default:
         break;
     }
-    unsigned int on;
+    unsigned int fNoVibration;
     {
         CRef ref = RefGetGameSaveValue(B_003E0FD8, &B_003D4A60);
-        on = ref.m_tag.m_bool;
+        fNoVibration = ref.m_tag.m_bool;
     }
-    return on ^ 1;
+    return fNoVibration ^ 1;
 }
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
+/* the reference counts of the slot heaps: the first user of each creates it */
 extern s32 B_002DD2E0;
 
 extern s32 B_002DD2E4;

@@ -33,8 +33,8 @@ enum {
     XPK_SPHERE_EDGE = 5,
     XPK_SPHERE_FACE = 6,
     XPK_SPHERE_SPHERE = 7,
-    XPK_SWEPT_FACE = 8,       /* a point swept since the last step into a mesh, or into a sphere */
-    XPK_SWEPT_SPHERE = 9,
+    XPK_SWEPT_FACE = 8,       /* a point swept since the last step into a mesh */
+    XPK_SWEPT_SPHERE = 9,     /* or into a sphere */
     XPK_SPHERE_INSIDE = 0xC,  /* a sphere's centre inside a mesh: the surface nearest to it */
     XPK_CENTER = 0xD          /* two meshes that cross with no feature to report: the first one's centre */
 };
@@ -546,10 +546,10 @@ extern "C" void bevy_physics_sphere_1a9108(BSP *pbsp, BSP *pbspMax, float radius
         BSP *pbspNext = abspFree;
         int cbsp = cbspMax;
         switch (PruneBsp__FP3BSPP6VECTORfPP3BSP(pbsp, pbspMax, pos, radius, &cbsp, &pbspNext)) {
-        case 0:
-        case 1:
+        case BSPSIDE_Back:
+        case BSPSIDE_Front:
             break;
-        case 2: {
+        case BSPSIDE_Split: {
             float uMax = 0.0f;
             cbsp = pbspNext - abspFree;
             for (int ibsp = 0; ibsp < cbsp; ibsp++) {
@@ -651,9 +651,9 @@ extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCent
         abspPruned = (BSP *)PvAllocStack(cbsp * sizeof(BSP));
         pbspNext = abspPruned;
         switch (PruneBsp__FP3BSPP6VECTORfPP3BSP(pgeom->bsp.absp, (BSP *)cbspMax, posCenter, radius, &cbsp, &pbspNext)) {
-        case 0:
+        case BSPSIDE_Back:
             goto inside;
-        case 1:
+        case BSPSIDE_Front:
             goto done;
         }
         cbspPruned = pbspNext - abspPruned;
@@ -1006,7 +1006,7 @@ extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB)
             continue;
         BSP *abspPruned;
         int cbspPruned;
-        int prune = 2;
+        int prune = BSPSIDE_Split;
         if ((pgeomB->grf & GEOM_SPHERE) || (poxaA->grf & 0x20)) {
             pbspNext = 0;
             abspPruned = 0;
@@ -1017,9 +1017,9 @@ extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB)
             pbspNext = abspBuffer;
             abspPruned = pbspNext;
             prune = PruneBsp__FP3BSPP6VECTORfPP3BSP(pgeomB->bsp.absp, (BSP *)BSP_NO_LAST, poxaA->posCenter, poxaA->sRadius, &cbspLeft, &pbspNext);
-            if (prune == 1)
+            if (prune == BSPSIDE_Front)
                 continue;
-            if (prune == 0) {
+            if (prune == BSPSIDE_Back) {
                 cbspPruned = 0;
                 pbspNext = &D_002BBB20;
                 abspPruned = &D_002BBB20;
@@ -1074,7 +1074,7 @@ extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB)
                         MarkSoContactsSphereBsp(psw, pgeomB, pgeomA, 0, 0, ppxp);
                 } else if (pgeomA->grf & GEOM_SPHERE) {
                     int fUnpruned = 0;
-                    if (prune == 0 || 1.0f < LaneX(SquaredLength(VectorSub(pgeomB->pxf->matWorld.row[3], poxaA->posCenter))) ||
+                    if (prune == BSPSIDE_Back || 1.0f < LaneX(SquaredLength(VectorSub(pgeomB->pxf->matWorld.row[3], poxaA->posCenter))) ||
                         1.0f < __builtin_fabsf(pgeomB->radius - poxaA->sRadius))
                         fUnpruned = 1;
                     MarkSoContactsSphereBsp(psw, pgeomA, pgeomB, fUnpruned ? 0 : cbspPruned, fUnpruned ? 0 : abspPruned, ppxp);

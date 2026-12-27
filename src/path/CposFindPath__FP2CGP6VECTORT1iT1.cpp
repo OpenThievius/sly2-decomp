@@ -20,6 +20,9 @@ extern QW g_2a2da0;
 }
 void FindPathAStar(CG *, CGV *, CGV *, int, int *, CGV **);
 
+/* the most vertices a path through the graph holds */
+#define CPCGV_PATH_MAX 0x80
+
 static inline void *PvAllocStack(ALLOCREQ *preq, int cb)
 {
     preq->cb = cb;
@@ -44,7 +47,7 @@ static inline int FFartherXy(float distance, const QW &first, const QW &second)
    D_002C0C04 merged; returns their count, 0 when either end is outside the graph. */
 extern "C" int CposFindPath__FP2CGP6VECTORT1iT1(CG *pcg, QW posFrom, QW posTo, int cposMax, VU_VECTOR *apos)
 {
-    char frame[16];
+    CSTACKFRAME frame;
     int cpos;
     VU_VECTOR *pposFirst;
     CGF *pcgtFrom = PcgtPointInCgSafe(pcg, pcg->acge, posFrom, 1);
@@ -66,9 +69,9 @@ extern "C" int CposFindPath__FP2CGP6VECTORT1iT1(CG *pcg, QW posFrom, QW posTo, i
         CGV cgvStart;
         CGV cgvEnd;
         int ccgv;
-        CStackFrame_Construct(frame);
+        CStackFrame_Construct(&frame);
         pposFirst = &apos[1];
-        CGV **apcgv = (CGV **)PvAllocStack(&req, 0x200);
+        CGV **apcgv = (CGV **)PvAllocStack(&req, CPCGV_PATH_MAX * sizeof(CGV *));
         cgvStart.pos = posStart;
         cgvStart.cedge = 3;
         cgvStart.aedge = (CGVEDGE *)PvAllocStack(&req, 3 * sizeof(CGVEDGE));
@@ -88,7 +91,7 @@ extern "C" int CposFindPath__FP2CGP6VECTORT1iT1(CG *pcg, QW posFrom, QW posTo, i
             pedge->pcgvTo = pcgvEnd;
             StoreLaneXWord(&pedge->dist, DistanceXy(pcgv->pos, posEnd));
         }
-        FindPathAStar(pcg, &cgvStart, pcgvEnd, 0x80, &ccgv, apcgv);
+        FindPathAStar(pcg, &cgvStart, pcgvEnd, CPCGV_PATH_MAX, &ccgv, apcgv);
         if (ccgv >= 3)
             SimplifyApcgvNeighbor((CBSP *)pcg, &ccgv, apcgv);
         cpos = Min(cposMax, ccgv);
@@ -96,7 +99,7 @@ extern "C" int CposFindPath__FP2CGP6VECTORT1iT1(CG *pcg, QW posFrom, QW posTo, i
             apos[ipos].m_q = apcgv[ipos]->pos;
         for (int icgv = 0; icgv < 3; icgv++)
             pcgtTo->apcgv[icgv]->cedge--;
-        CStackFrame_Destructor(frame, 2);
+        CStackFrame_Destructor(&frame, 2);
     }
     VU_VECTOR *pposEnd = &apos[cpos];
     QW posPrevious = apos[0].m_q;
@@ -116,7 +119,7 @@ extern "C" int CposFindPath__FP2CGP6VECTORT1iT1(CG *pcg, QW posFrom, QW posTo, i
     if (cpos == 1) {
         apos[1].m_q = apos[0].m_q;
         cpos = 2;
-        VectorHolder distance = VectorHolderFromValue(D_002C0C04); // retail: lw $v1,%lo(D_002C0C04)($v1); qmtc2.ni $v1,$vf3
+        VectorHolder distance = VectorHolderFromValue(D_002C0C04);
         apos[0].m_q = ScaleAddX(apos[0].m_q, g_2a2da0, distance.m_q);
     }
     return cpos;

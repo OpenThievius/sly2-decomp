@@ -9,30 +9,30 @@ void SetHudLabelState(HUDLABEL *phudlabel, int state)
     if (state == statePrevious)
         return;
     switch (statePrevious) {
-    case 3:
-        if (state == 1 && phudlabel->tState == g_2dded0.t)
-            state = 2;
+    case HUDLABEL_STATE_Leaving:
+        if (state == HUDLABEL_STATE_Appearing && phudlabel->tState == g_2dded0.t)
+            state = HUDLABEL_STATE_Shown;
         break;
-    case 4:
+    case HUDLABEL_STATE_Switching:
         phudlabel->label = phudlabel->labelNext;
         phudlabel->tHold = phudlabel->tHoldNext;
         phudlabel->labelNext = -1;
         phudlabel->tHoldNext = -1.0f;
         break;
     }
-    if (state == 0)
+    if (state == HUDLABEL_STATE_Idle)
         phudlabel->label = -1;
     if (phudlabel->pblot != 0) {
-        if (phudlabel->state == 4 && state == 2)
-            PlayBlotLabel(phudlabel->pblot, 0x310);
+        if (phudlabel->state == HUDLABEL_STATE_Switching && state == HUDLABEL_STATE_Shown)
+            PlayBlotLabel(phudlabel->pblot, HUDLABEL_BLOT_LABEL_SHOWN);
         switch (state) {
-        case 4:
-            PlayBlotLabel(phudlabel->pblot, 0x312);
+        case HUDLABEL_STATE_Switching:
+            PlayBlotLabel(phudlabel->pblot, HUDLABEL_BLOT_LABEL_SWITCH);
             break;
-        case 3:
+        case HUDLABEL_STATE_Leaving:
             phudlabel->pblot->Hide();
             break;
-        case 1:
+        case HUDLABEL_STATE_Appearing:
             SetBlotLabelList(phudlabel->pblot, 1, &phudlabel->label);
             break;
         }

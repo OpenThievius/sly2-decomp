@@ -10,6 +10,9 @@ extern "C" int FActDrivesXf(ACTASEG *);
 extern "C" void WakeXf(ALO *, XF *);
 extern "C" void SnapAsega(ASEGA *, int);
 
+/* how SeekAsega reads its time */
+enum { SEEK_FROM_START, SEEK_FROM_CURRENT, SEEK_FROM_END };
+
 extern "C" void SeekAsega(ASEGA *pasega, int seek, float dtLocal, float svtLocal)
 {
     if (FAsegaGone(pasega))
@@ -18,9 +21,9 @@ extern "C" void SeekAsega(ASEGA *pasega, int seek, float dtLocal, float svtLocal
     pasega->svtLocal = svtLocal * pasega->svtMaster * pasega->factor;
     float tNew;
     switch (seek) {
-    case 0: tNew = dtLocal; break;
-    case 1: tNew = pasega->tLocal + dtLocal; break;
-    case 2: tNew = pasega->paseg->tLength + dtLocal; break;
+    case SEEK_FROM_START: tNew = dtLocal; break;
+    case SEEK_FROM_CURRENT: tNew = pasega->tLocal + dtLocal; break;
+    case SEEK_FROM_END: tNew = pasega->paseg->tLength + dtLocal; break;
     }
     if (tNew != pasega->tLocal) {
         pasega->tLocal = tNew;
@@ -29,10 +32,9 @@ extern "C" void SeekAsega(ASEGA *pasega, int seek, float dtLocal, float svtLocal
         for (ACTASEG *pact = pasega->pactFirst; pact != 0; pact = pact->pactNext) {
             if (!FActDrivesXf(pact))
                 continue;
-            float tCurrent = *pact->act.pxf->ptMin;
-            if (tCurrent < pact->act.pxf->tMin || pact->act.pxf->tMax < tCurrent) {
-                ACTVT *vt = (ACTVT *)pact->act.vtable;
-                vt->slot4.fn((char *)pact + vt->slot4.delta);
+            float tClock = *pact->act.pxf->ptMin;
+            if (tClock < pact->act.pxf->tMin || pact->act.pxf->tMax < tClock) {
+                CallActSlot4(&pact->act);
             }
             WakeXf(pact->act.palo, pact->act.pxf);
         }

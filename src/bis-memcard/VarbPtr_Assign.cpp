@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// SPDX-License-Identifier: GPL-3.0-or-later
 #include "splicenodes.h"
 extern "C" {
 void VarbPtr_Destructor(VARB **, int);

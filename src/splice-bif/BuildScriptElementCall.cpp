@@ -2,11 +2,21 @@
 #include "sly2.h"
 #include "cref.h"
 #include "pairhandle.h"
-#define SCRIPT_FORM_QUOTE 0x12 /* heads an expression that gives its operand unevaluated */
+#include "splicebuiltins.h"
 extern "C" {
 CPair *PpairNew(void);
 CRef *SetScriptValueChain(CRef *, CPair *);
-void SetTag__4CRef4TAGK(CRef *, int);
+}
+
+// Makes the pair `quote` the two-element form (quote operand) and returns the operand's value, for the caller to fill.
+static inline CRef *FillQuoteForm(CPair *quote)
+{
+    CRef *head = &quote->ref;
+    head->Decref();
+    head->SetTag(SCRIPT_FORM_QUOTE);
+    CPair *added = PpairNew();
+    PairHandle_Assign(&quote->next, added);
+    return &quote->next->ref;
 }
 
 // Builds the call expression ((quote callee) (quote argument)) that MapScriptList, FilterScriptList and ForEachScriptListItem evaluate once per element. The two
@@ -21,22 +31,10 @@ extern "C" PairHandle *BuildScriptElementCall(PairHandle *result, CRef **calleeO
     SetScriptValueChain(calleeForm, PpairNew());
     CPair *added = PpairNew();
     PairHandle_Assign(&call->next, added);
-    CPair *calleeQuote = calleeForm->m_tag.m_ppair;
-    CRef *calleeQuoteHead = &calleeQuote->ref;
-    calleeQuoteHead->Decref();
-    SetTag__4CRef4TAGK(calleeQuoteHead, SCRIPT_FORM_QUOTE);
-    added = PpairNew();
-    PairHandle_Assign(&calleeQuote->next, added);
-    *calleeOut = &calleeQuote->next->ref;
+    *calleeOut = FillQuoteForm(calleeForm->m_tag.m_ppair);
     CRef *argumentForm = &call->next->ref;
     SetScriptValueChain(argumentForm, PpairNew());
-    CPair *argumentQuote = argumentForm->m_tag.m_ppair;
-    CRef *argumentQuoteHead = &argumentQuote->ref;
-    argumentQuoteHead->Decref();
-    SetTag__4CRef4TAGK(argumentQuoteHead, SCRIPT_FORM_QUOTE);
-    added = PpairNew();
-    PairHandle_Assign(&argumentQuote->next, added);
-    *argumentOut = &argumentQuote->next->ref;
+    *argumentOut = FillQuoteForm(argumentForm->m_tag.m_ppair);
     PairHandle_Init(result, outer.p);
     return result;
 }

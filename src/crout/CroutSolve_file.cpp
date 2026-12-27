@@ -4,9 +4,12 @@
 #include "splicesizes.h"
 #include "m2c_macros.h"
 
-// source:sly1-decomp FactorSymmetricMatrix (src/main/symmetric_solve.cpp, AGPL-3.0, same maintainers), a draft that scores 0
+// source:sly1-decomp FactorSymmetricMatrix (src/main/symmetric_solve.cpp, AGPL-3.0, same maintainers)
 #include "types.h"
 
+#define PIVOT_EPSILON 1e-8f
+
+// Factors a symmetric matrix, stored by rows, for CroutSolve. A pivot below PIVOT_EPSILON zeroes the entries it would divide.
 void CroutDecomp(s32 dimension, f32* matrix, f32* factor)
 {
     s32 index;
@@ -22,7 +25,7 @@ void CroutDecomp(s32 dimension, f32* matrix, f32* factor)
     {
         factor[index] = matrix[index];
     }
-    if (__builtin_fabsf(factor[0]) < 1e-8f)
+    if (__builtin_fabsf(factor[0]) < PIVOT_EPSILON)
     {
         for (pivot = 0; pivot < dimension; pivot++)
         {
@@ -47,7 +50,7 @@ void CroutDecomp(s32 dimension, f32* matrix, f32* factor)
             }
             factor[pivot * dimension + index] = matrix[pivot * dimension + index] - sum;
         }
-        if (__builtin_fabsf(factor[pivot * dimension + pivot]) < 1e-8f)
+        if (__builtin_fabsf(factor[pivot * dimension + pivot]) < PIVOT_EPSILON)
         {
             for (inner = pivot; inner < dimension; inner++)
             {
@@ -73,12 +76,13 @@ void CroutDecomp(s32 dimension, f32* matrix, f32* factor)
         sum += factor[(dimension - 1) + inner * dimension] * factor[(dimension - 1) * dimension + inner];
     }
     factor[(dimension - 1) * dimension + (dimension - 1)] = matrix[(dimension - 1) * dimension + (dimension - 1)] - sum;
-    if (__builtin_fabsf(factor[(dimension - 1) * dimension + (dimension - 1)]) < 1e-8f)
+    if (__builtin_fabsf(factor[(dimension - 1) * dimension + (dimension - 1)]) < PIVOT_EPSILON)
     {
         factor[(dimension - 1) * dimension + (dimension - 1)] = 0.0f;
     }
 }
 
+// Solves with the factors of CroutDecomp. A zero pivot gives 0 for its unknown.
 extern "C" void CroutSolve__FiPfN21(int dimension, float *factor, float *rightHandSide, float *solution) {
     int row;
     int column;
@@ -132,25 +136,29 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
+#define STATIC_INIT_PRIORITY 0xFFFF
+#define NODE_HEAP_ALIGNMENT 0x10
+
+// The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_119a68(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
@@ -159,6 +167,6 @@ void StaticInitSlotheaps_119a68(s32 initialize, s32 priority) {
 extern "C" {
 
 void func_00119BA0(void) {
-    StaticInitSlotheaps_119a68(1, 0xFFFF);
+    StaticInitSlotheaps_119a68(1, STATIC_INIT_PRIORITY);
 }
 }

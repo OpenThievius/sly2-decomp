@@ -36,8 +36,8 @@ extern "C" int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW center, float radiu
     QW offset = VectorSub(a, center);
     float cc = LaneXMoved(SquaredLength(offset)) - radius * radius;
     QW edge = VectorSub(b, a);
-    float aa, bb;
-    bb = 2.0f * LaneXMoved(DotProduct(edge, offset));
+    float aa;
+    float bb = 2.0f * LaneXMoved(DotProduct(edge, offset));
     aa = LaneXMoved(SquaredLength(edge));
     float discriminant = bb * bb - 4.0f * aa * cc;
     if (discriminant < 0.0001f)

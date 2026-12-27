@@ -1,17 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "cref.h"
+#include "crefhelpers.h"
+#include "splicebuiltins.h"
 #include "pairhandle.h"
 #include "util_api.h"
-#define SCRIPT_TAG_EMPTY_LIST ((TAGK)0)
 #define SHUFFLE_CAPACITY 0x80
 extern "C" {
 CPair *PpairNew(void);
 void ConstructScriptValueChain(CRef *, CPair *);
 }
-// A value made with its tag: cref.h's CRef has no such constructor.
-struct TaggedRef : CRef {
-    TaggedRef(TAGK tag) { SetTag(tag); }
-};
 // Script built-in: takes a list used like a deck, its first element the current one, to its next state, as a new list. An empty list among the
 // elements marks where the used ones start. While others are left before the marker, the current element moves behind it; otherwise (no marker, or
 // one in front) all elements are put in a random order that does not start with the current one, with the marker at the end.

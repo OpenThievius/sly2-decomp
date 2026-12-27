@@ -113,7 +113,7 @@ extern "C" CRef *RefEval(CRef *pref, CPair *ppair, CFrame *pframe)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

@@ -5,7 +5,6 @@ struct CFrame;
 extern "C" {
 CRef CRef_RefCoerceF32(CRef *);
 float GRandInRange(float, float);
-CRef *SetF32__4CReff(CRef *, float);
 }
 
 // Script built-in: a random number between two others, an int when both are ints and a float otherwise.
@@ -18,7 +17,7 @@ extern "C" CRef GetScriptRandomNumber(int count, CRef *arguments, CFrame *frame)
     } else {
         float minimum = CRef_RefCoerceF32(&arguments[0]).m_tag.m_g;
         float maximum = CRef_RefCoerceF32(&arguments[1]).m_tag.m_g;
-        SetF32__4CReff(&result, GRandInRange(minimum, maximum));
+        result.SetF32(GRandInRange(minimum, maximum));
     }
     return result;
 }

@@ -501,7 +501,7 @@ extern "C" void ApplyOptionsFromSave(SAVEDATA *psave)
 struct SLOTHEAP;
 
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 c, s32 cbAlign); /* extern */
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 c, s32 cbAlign);
 
 // how many modules use each shared node heap
 extern s32 B_002DD2E0;
@@ -554,7 +554,7 @@ void StaticInitSlotheaps_1d9280(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 StaticInitSlotheaps_1d9280_1D93B8(s32, s32); /* extern */
+s32 StaticInitSlotheaps_1d9280_1D93B8(s32, s32);
 
 void GlobalCtorSlotheaps_1d93b8(void) {
     StaticInitSlotheaps_1d9280_1D93B8(1, STATIC_INIT_PRIORITY);

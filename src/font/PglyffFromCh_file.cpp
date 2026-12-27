@@ -370,10 +370,10 @@ extern struct SLOTHEAP B_00452120;
 extern struct SLOTHEAP B_00452148;
 extern struct SLOTHEAP B_00452170;
 
-#define DEFAULT_INIT_PRIORITY 0xFFFF
+#define DEFAULT_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define NODE_HEAP_ALIGNMENT 0x10
 
-// The module's static initializer: the first module to run creates the shared node heaps.
+// The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void InitStaticSlotheaps_frm(s32 initialize, s32 priority) {
     if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {

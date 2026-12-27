@@ -18,6 +18,8 @@ struct GIFS : DMAS {
     void ListXYZF(int, int, int, int);
     void PackAD(s64 addr, s64 data);
     void PackRGBA(unsigned int rgba);
+    void PackSTQ(f32 s, f32 t, f32 q);
+    void ListRGBAQ(unsigned int rgba, float q);
     void PackXYZF(int x, int y, int z, int f);
 };
 

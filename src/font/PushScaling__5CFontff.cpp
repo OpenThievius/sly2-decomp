@@ -3,7 +3,7 @@ struct CFont : CFONT {
     void PushScaling(float factorX, float factorY);
 };
 
-// Saves the scale and sets it to the font's first one times the factors. Retail saves the x scale as both.
+// Saves the scale and sets it to the font's first one times the factors. The x scale is saved as both.
 void CFont::PushScaling(float factorX, float factorY)
 {
     CFONTSCALE *saved = &ascale[scaleDepth++];

@@ -1,6 +1,6 @@
 #include "vu.h"
 #include "vu0inline.h"
-// VU_FLOAT * VU_VECTOR: the vector scaled by the float in lane x (vmulx.xyzw)
+// VU_FLOAT * VU_VECTOR: the vector scaled by the float in lane x
 VU_VECTOR operator*(VU_FLOAT scale, VU_VECTOR vector);
 VU_VECTOR operator*(VU_FLOAT scale, VU_VECTOR vector)
 {

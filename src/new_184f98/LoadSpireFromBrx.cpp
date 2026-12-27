@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 struct Bis;
 #include "alloc.h"
@@ -14,14 +15,14 @@ extern "C" void LoadSpireFromBrx(SPIRE *pspire, Bis *pbis)
     LoadXfmBaseFromBrx(pspire, pbis);
     int cvert = ReadBufferedS16(pbis);
     ALLOCREQ req;
-    req.cb = cvert << 4;
+    req.cb = cvert * sizeof(QW);
     req.cbAlign = 0x10;
     pspire->cvert = cvert;
     pspire->avert = (QW *)PvAllocSwImpl__Fi(&req);
     for (int ivert = 0; ivert < pspire->cvert; ++ivert)
         ReadBufferedVector3(pbis, pspire->avert + ivert);
     int ctri = ReadBufferedS16(pbis);
-    req.cb = ctri * 0xC;
+    req.cb = ctri * 3 * sizeof(s32);
     req.cbAlign = 0x10;
     pspire->ctri = ctri;
     pspire->atri = (s32 *)PvAllocSwImpl__Fi(&req);
@@ -31,7 +32,7 @@ extern "C" void LoadSpireFromBrx(SPIRE *pspire, Bis *pbis)
         aiVert[1] = ReadBufferedS16(pbis);
         aiVert[2] = ReadBufferedS16(pbis);
     }
-    req.cb = pspire->ctri * 0xC;
+    req.cb = pspire->ctri * 3 * sizeof(s32);
     req.cbAlign = 0x10;
     pspire->aneighbor = (s32 *)PvAllocSwImpl__Fi(&req);
     for (int itri = 0; itri < pspire->ctri; ++itri) {

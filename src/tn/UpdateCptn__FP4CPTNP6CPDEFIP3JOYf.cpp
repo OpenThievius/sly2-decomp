@@ -30,7 +30,7 @@ enum CameraCut { CUT_NONE = 0, CUT_TO_ANGLES = 2 };
 #define NUDGE_CONE_WIDE 1.3089969f   // 75 degrees
 #define MANUAL_ACTIVITY_INTERVAL 5.0f
 #define FULL_FOLLOW_SPEED 600.0f // the focus's speed at which the camera's following reaches full strength
-#define FULL_FOLLOW_SPEED_4CC 200.0f // the same while JT::field_0x4CC is set and the player is not attached
+#define FULL_FOLLOW_SPEED_4CC 200.0f // the same while JT::field_0x4CC is not -1 and JT::attachKind is 0
 
 union VU_SMP { QW q; VECTOR v; SMP smp; };
 // joy.h's JOY, the fields read here (joy.h cannot be included beside tnfn.h: both bring a CLQ)

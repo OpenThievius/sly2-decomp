@@ -22,9 +22,7 @@ extern "C" CRef EvalScriptCond(CPair *expression, CFrame *frame)
             isMatch = 1;
         } else {
             test = RefEval(body, frame);
-            isMatch = 0;
-            if (test.m_tagk != TAGK_Bool || test.m_tag.m_bool != 0)
-                isMatch = 1;
+            isMatch = test.m_tagk != TAGK_Bool || test.m_tag.m_bool != 0;
             if (isMatch != 0 && body->next == 0)
                 result = test;
         }

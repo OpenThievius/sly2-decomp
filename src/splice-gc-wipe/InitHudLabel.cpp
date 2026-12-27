@@ -1,8 +1,11 @@
-extern "C" void SetHudLabelState(int *, int);
-extern "C" void InitHudLabel(int *label)
+#include "hudlabel.h"
+
+extern "C" void SetHudLabelState(HUDLABEL *, int);
+
+extern "C" void InitHudLabel(HUDLABEL *phudlabel)
 {
-    label[6] = -1;
-    label[8] = -1;
-    label[10] = 0;
-    SetHudLabelState(label, 0);
+    phudlabel->label = -1;
+    phudlabel->labelNext = -1;
+    phudlabel->pblot = 0;
+    SetHudLabelState(phudlabel, HUDLABEL_STATE_Idle);
 }

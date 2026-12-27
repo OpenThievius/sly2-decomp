@@ -1,36 +1,14 @@
 #include "sly2.h"
 #include "cref.h"
-#include "pairhandle.h"
+#include "manualpairhandle.h"
+#include "splicebuiltins.h"
 struct CFrame;
-#define SCRIPT_TAG_EMPTY_LIST 0
 extern "C" {
 CPair *PpairNew(void);
 PairHandle *PpairClone(PairHandle *, int, CFrame *, u64);
-void SetTag__4CRef4TAGK(CRef *, int);
 void ConstructScriptValueChain(CRef *, CPair *);
 CRef *CopyScriptValue(CRef *, CRef *);
 CRef *SetScriptValueChain(CRef *, CPair *);
-}
-
-// PairHandle (pairhandle.h) without its destructor: retail repeats the release in both arms at the end, where a destructor would share it, so this
-// one is released by hand with ReleasePair.
-struct ManualPairHandle {
-    CPair *p;
-    ManualPairHandle() {}
-    ManualPairHandle(const ManualPairHandle &); /* declared, never defined, as PairHandle's */
-};
-
-// Drops one reference on a pair and frees it on the last.
-static inline void ReleasePair(CPair *held)
-{
-    if (held) {
-        if (--held->cref == 0) {
-            CPairPtr_Destructor(&held->next, 2);
-            held->ref.Decref();
-            UnlinkPairNode(held);
-            FreeSlotheapPv(&B_004520A8, held);
-        }
-    }
 }
 
 // Script built-in: joins the lists among its arguments end to end into one. Every list but the last is copied; the last is linked as it is.
@@ -66,7 +44,7 @@ extern "C" CRef *AppendScriptLists(CRef *result, int count, CRef *arguments)
         }
     }
     if (joined.p == 0) {
-        SetTag__4CRef4TAGK(result, SCRIPT_TAG_EMPTY_LIST);
+        result->SetTag(SCRIPT_TAG_EMPTY_LIST);
         ReleasePair(joined.p);
     } else {
         ConstructScriptValueChain(result, joined.p->ref.m_tag.m_ppair);

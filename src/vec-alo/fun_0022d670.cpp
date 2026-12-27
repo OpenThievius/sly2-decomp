@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 extern int B_004437A0;
 extern int B_004437A8[];
 void func_0022D670(int pxf)

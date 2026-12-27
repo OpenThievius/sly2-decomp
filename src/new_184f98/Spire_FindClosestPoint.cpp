@@ -7,27 +7,26 @@
 #include "vectorops.h"
 #include "vectorquad.h"
 
-/* the closest triangle of a spire and the barycentric weights of its first two vertices */
-struct SPIREHIT { int itri; float u; float v; };
-
 extern "C" void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
+
+#define FLT_MAX 3.402823466e+38f
 
 /* The point of a spire's surface closest to pos: every triangle in turn, projected onto its plane and, when the projection falls outside,
    onto the edge it is beyond. phit gets the triangle and its weights, ppos the point, pnormal the unit normal; each may be left out. */
-extern "C" void Spire_FindClosestPoint(SPIRE *pspire, QW pos, int, SPIREHIT *phit, QW *ppos, QW *pnormal)
+extern "C" void Spire_FindClosestPoint(SPIRE *pspire, QW pos, int, SPIREPOINT *phit, QW *ppos, QW *pnormal)
 {
     MATRIX4 mat = *((LO *)pspire)->PmatWorld();
-    SPIREHIT hit;
-    SPIREHIT best;
+    SPIREPOINT hit;
+    SPIREPOINT best;
     VECTORQUAD point;
     VECTORQUAD scale;
     VECTORQUAD param;
     VECTORQUAD bestNormal;
     QW bestPos;
-    float distBest = 3.402823466e+38f;
+    float distBest = FLT_MAX;
 
     for (int itri = 0; itri < pspire->ctri; itri++) {
-        int *aivert = ((int (*)[3])pspire->atri)[itri];
+        int *aivert = pspire->atri + itri * 3;
         VectorHolder a = TransformPointHolder(pspire->avert[aivert[0]], mat);
         VectorHolder b = TransformPointHolder(pspire->avert[aivert[1]], mat);
         VectorHolder c = TransformPointHolder(pspire->avert[aivert[2]], mat);

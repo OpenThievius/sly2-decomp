@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-/* points *ppcref at a counted node (its count is its first word) and counts the new holder */
-void func_00257430(int** ppcref, int* pcref)
+/* points *ppnode at a counted node (its count is its first word) and counts the new holder */
+void func_00257430(int** ppnode, int* pnode)
 {
-    if (pcref != 0)
-        *pcref = *pcref + 1;
-    *ppcref = pcref;
+    if (pnode != 0)
+        *pnode = *pnode + 1;
+    *ppnode = pnode;
 }

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "timedcall.h"
+#include "crefhelpers.h"
 struct CFrame;
-struct NilRef : CRef { NilRef() { m_tagk = TAGK_Nil; } };
 CRef RefOpEqual(int, CRef *, CFrame *);
+/* Whether the first argument equals an item of the list in the second. */
 extern "C" CRef RefOpIsMember(int carg, CRef *aref, CFrame *pframe)
 {
     NilRef refResult;

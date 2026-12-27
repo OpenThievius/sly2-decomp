@@ -3,21 +3,20 @@
 #include "timedcall.h"
 struct CFrame;
 
+/* The item of the list in the first argument at the index in the second, counted from 0. */
 CRef RefOpNth(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.SetTag((TAGK)0);
-    if (aref[0].m_tagk == 0x1F) {
-        CRef *pnth = &aref[1];
-        int index = 0;
-        CPair *ppair = aref[0].m_tag.m_ppair;
-        while (ppair != 0) {
-            if (index == pnth->m_tag.m_n) {
+    if (aref[0].m_tagk == TAGK_Pair) {
+        CRef *prefIndex = &aref[1];
+        int ipair = 0;
+        for (CPair *ppair = aref[0].m_tag.m_ppair; ppair != 0; ppair = ppair->next) {
+            if (ipair == prefIndex->m_tag.m_n) {
                 refResult = ppair->ref;
                 break;
             }
-            index++;
-            ppair = ppair->next;
+            ipair++;
         }
     }
     return refResult;

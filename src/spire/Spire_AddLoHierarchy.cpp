@@ -3,11 +3,10 @@
 #include "spire.h"
 extern SW B_003DD490;
 extern "C" {
+void AddLoHierarchy(SPIRE *pspire);
+void AppendDlEntry(DL *, SPIRE *);
 
-void AddLoHierarchy(struct SPIRE *pspire);
-void AppendDlEntry(struct DL *, struct SPIRE *);
-
-void Spire_AddLoHierarchy(struct SPIRE *pspire) {
+void Spire_AddLoHierarchy(SPIRE *pspire) {
     AddLoHierarchy(pspire);
     AppendDlEntry(&B_003DD490.dlSpire, pspire);
 }

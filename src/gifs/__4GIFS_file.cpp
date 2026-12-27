@@ -37,8 +37,6 @@ GIFS::GIFS() {
     cregAll = 0;
 }
 
-extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, int);
-
 /* Ends the packet: closes the open primitive as the last one, or an empty one when none is open. */
 extern "C" void EndGifPacket(GIFS *gifs)
 {
@@ -46,11 +44,11 @@ extern "C" void EndGifPacket(GIFS *gifs)
         gifs->EndPrim(1);
         return;
     }
-    AddPrimPack__4GIFSiiUl(gifs, 0, 1, GIF_REG_AD);
+    gifs->AddPrimPack(0, 1, GIF_REG_AD);
     gifs->EndPrim(1);
 }
 
-/* GIFS::EndPrim, the override of DMAS::EndPrim: defining it as a member here would make this file emit the vtable */
+/* GIFS::EndPrim, the override of DMAS::EndPrim: closes the open primitive and writes its loop count, ending the packet when asked. */
 extern "C" void EndPrim__4GIFSi(GIFS *gifs, int endOfPacket) {
     if (gifs->pdwTag != 0) {
         unsigned loopCount = (unsigned)gifs->cregAll / (unsigned)gifs->creg;
@@ -116,10 +114,10 @@ void GIFS::AddPrimPack(int prim, int registerCount, u64 registers)
     pdwTag = tag;
 }
 
-extern "C" void PackRGBA__4GIFSUi(GIFS *gifs, u32 color) {
-    gifs->CheckReg(1, GIF_REG_RGBAQ);
-    u32 *quad = gifs->pwCur;
-    gifs->pwCur = quad + 4;
+void GIFS::PackRGBA(unsigned int color) {
+    CheckReg(1, GIF_REG_RGBAQ);
+    u32 *quad = pwCur;
+    pwCur = quad + 4;
     quad[0] = color & 0xFF;
     quad[1] = (color & 0xFF00) >> 8;
     quad[2] = (color >> 0x10) & 0xFF;
@@ -134,10 +132,10 @@ extern "C" void AddGifUvEntry(GIFS *gifs, s32 u, s32 v) {
     quad[1] = v;
 }
 
-extern "C" void PackSTQ__4GIFSfff(GIFS *gifs, f32 s, f32 t, f32 q) {
-    gifs->CheckReg(1, GIF_REG_ST);
-    f32 *quad = gifs->pfCur;
-    gifs->pfCur = quad + 4;
+void GIFS::PackSTQ(f32 s, f32 t, f32 q) {
+    CheckReg(1, GIF_REG_ST);
+    f32 *quad = pfCur;
+    pfCur = quad + 4;
     quad[0] = s;
     quad[1] = t;
     quad[2] = q;
@@ -152,10 +150,10 @@ extern "C" void AddGifXyzEntry(GIFS *gifs, int x, int y, s64 z) {
     ((s64 *)quad)[1] = z;
 }
 
-extern "C" void PackXYZF__4GIFSiiii(GIFS *gifs, s32 x, s32 y, s32 z, s32 fog) {
-    gifs->CheckReg(1, GIF_REG_XYZF2);
-    s32 *quad = gifs->piCur;
-    gifs->piCur = quad + 4;
+void GIFS::PackXYZF(int x, int y, int z, int fog) {
+    CheckReg(1, GIF_REG_XYZF2);
+    s32 *quad = piCur;
+    piCur = quad + 4;
     quad[0] = x;
     quad[1] = y;
     quad[2] = z;
@@ -165,10 +163,10 @@ extern "C" void PackXYZF__4GIFSiiii(GIFS *gifs, s32 x, s32 y, s32 z, s32 fog) {
 INCLUDE_ASM(0X166E88);
 
 /* Writes any GS register, by its number. */
-extern "C" void PackAD__4GIFSll(GIFS *gifs, s64 address, s64 data) {
-    gifs->CheckReg(1, GIF_REG_AD);
-    s64 *quad = gifs->pllCur;
-    gifs->pllCur = quad + 2;
+void GIFS::PackAD(s64 address, s64 data) {
+    CheckReg(1, GIF_REG_AD);
+    s64 *quad = pllCur;
+    pllCur = quad + 2;
     quad[0] = data;
     quad[1] = address;
 }
@@ -189,12 +187,12 @@ extern "C" void BeginGifRegListTag(GIFS *gifs, s32 registerCount, u64 registers)
 
 union FloatBits { float value; unsigned bits; };
 
-extern "C" void ListRGBAQ__4GIFSUif(GIFS *gifs, unsigned rgba, float q) {
-    gifs->CheckReg(0, GIF_REG_RGBAQ);
+void GIFS::ListRGBAQ(unsigned int rgba, float q) {
+    CheckReg(0, GIF_REG_RGBAQ);
     FloatBits bits;
     bits.value = q;
-    u64 *cursor = gifs->pdwCur;
-    gifs->pdwCur = cursor + 1;
+    u64 *cursor = pdwCur;
+    pdwCur = cursor + 1;
     *cursor = (u64)rgba | ((u64)bits.bits << 32);
 }
 
@@ -261,26 +259,28 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-/* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
+#define NODE_HEAP_ALIGNMENT 0x10
+
+// The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void glob__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }

@@ -1,14 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "xf.h"
+#include "act.h"
+#include "vectorquad.h"
 #include "vu0inline.h"
 
-struct ALO;
-
-struct XFACTVIEW {
-    s32 field_0x0;
-    ALO *palo; /* 0x4 */
-};
 
 extern "C" {
 void RefreshXfActSegment(ALO *, XF *);
@@ -67,17 +63,17 @@ extern "C" QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos)
                 case 5:
                 case 6:
                     if (pxf->pactFirst != 0)
-                        RefreshXfActSegment(((XFACTVIEW *)pxf->pactFirst)->palo, pxf);
+                        RefreshXfActSegment(pxf->pactFirst->palo, pxf);
                     switch (pxf->sub) {
                     case 3:
                     case 4:
                         local = pxf->velGoal;
                         break;
                     case 1: {
-                        VECTOR velBezier;
+                        VECTORQUAD velBezier;
                         EvaluateBezierPos__FfffP6VECTORN63(pxf->tMax - pxf->tMin, *pxf->ptMin - pxf->tMin, *pxf->ptMax, pxf->posGoal,
-                                                           pxf->velGoal, pxf->field_0xE0, pxf->accelQ, 0, (QW *)&velBezier, 0);
-                        local = *(QW *)&velBezier;
+                                                           pxf->velGoal, pxf->field_0xE0, pxf->accelQ, 0, &velBezier.q, 0);
+                        local = velBezier.q;
                         break;
                     }
                     case 0:
@@ -98,7 +94,7 @@ extern "C" QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos)
             }
             default: {
                 if (pxf->pactFirst != 0)
-                    RefreshXfActSegment(((XFACTVIEW *)pxf->pactFirst)->palo, pxf);
+                    RefreshXfActSegment(pxf->pactFirst->palo, pxf);
                 rate = GetXfLocalRateMatrix(pxf);
                 XF *pxfParent = pxf->pxfParent;
                 if (pxfParent != 0) {

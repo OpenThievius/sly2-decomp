@@ -5,12 +5,6 @@
 #include "act.h"
 #include "lookat.h"
 
-/* ACT kind 6: a 4x4 matrix after the header, cleared and set to identity */
-struct ACTMATRIX {
-    struct ACT act;
-    struct MATRIX4 mat;
-};
-
 extern "C" void *PvAllocAct(s32 cb);
 
 
@@ -34,28 +28,21 @@ extern "C" s32 D_002D2E58;
 
 extern "C" s32 D_002DB338;
 
-/* PactNew: allocate an actuator of the given kind from the act slot heap, store its kind
- * at +0x0 and its vtable at +0x18, and initialise the per-kind fields (kind 1: +0x1C = 2;
- * kind 6: a 4x4 float matrix at +0x20 cleared then set to identity; kind 9: +0x14 = 0x14).
- * Retail keeps each case's new pointer in its own register ($v0, $s1 in case 6) and copies
- * it into a separate result register $a2 at the end of the case, so each case declares its
- * own local and assigns the result after its stores; with one shared pointer gcc keeps it in
- * $s1 for every case. Retail stores the identity diagonal as 0x14, 0x3C, 0x28, then +0x20
- * through the act pointer: gcc 2.95's scheduler emits these in that order from the source
- * order m[15], m[10], m[5], m[0]. */
+// Allocates an act of the given kind from the act slot heap, sets its kind and vtable and the fields that kind starts with. Each case builds
+// its act through a local of the kind's own type.
 extern "C" ACT *PactNew(s32 kind) {
     ACT *pact;
 
     switch (kind) {
     case 0: {
-            ACT *pactNew = (ACT *)PvAllocAct(0x2C);
-            pactNew->kind = 0;
-            pactNew->vtable = &D_002CAF08;
-            pact = pactNew;
+            ACTASEG *pactNew = (ACTASEG *)PvAllocAct(sizeof(ACTASEG));
+            pactNew->act.kind = 0;
+            pactNew->act.vtable = &D_002CAF08;
+            pact = &pactNew->act;
             break;
         }
     case 1: {
-            ACT1 *pactNew = (ACT1 *)PvAllocAct(0x30);
+            ACT1 *pactNew = (ACT1 *)PvAllocAct(sizeof(ACT1));
             pactNew->act.vtable = &D_002CA820;
             pactNew->act.kind = 1;
             pactNew->field_0x1C = 2;
@@ -63,10 +50,10 @@ extern "C" ACT *PactNew(s32 kind) {
             break;
         }
     case 2: {
-            ACT *pactNew = (ACT *)PvAllocAct(0x80);
-            pactNew->vtable = &D_002CA7E0;
-            pactNew->kind = 2;
-            pact = pactNew;
+            ACT2 *pactNew = (ACT2 *)PvAllocAct(sizeof(ACT2));
+            pactNew->act.vtable = &D_002CA7E0;
+            pactNew->act.kind = 2;
+            pact = &pactNew->act;
             break;
         }
     case 3: {
@@ -77,25 +64,25 @@ extern "C" ACT *PactNew(s32 kind) {
             break;
         }
     case 4: {
-            ACT *pactNew = (ACT *)PvAllocAct(0x28);
-            pactNew->vtable = &D_002CA7A0;
-            pactNew->kind = 4;
-            pact = pactNew;
+            ACT4 *pactNew = (ACT4 *)PvAllocAct(sizeof(ACT4));
+            pactNew->act.vtable = &D_002CA7A0;
+            pactNew->act.kind = 4;
+            pact = &pactNew->act;
             break;
         }
     case 5: {
-            ACT *pactNew = (ACT *)PvAllocAct(0x30);
-            pactNew->vtable = &D_002CA760;
-            pactNew->kind = 5;
-            pact = pactNew;
+            ACTADJ *pactNew = (ACTADJ *)PvAllocAct(sizeof(ACTADJ));
+            pactNew->act.vtable = &D_002CA760;
+            pactNew->act.kind = 5;
+            pact = &pactNew->act;
             break;
         }
     case 6: {
-            ACTMATRIX *pactNew = (ACTMATRIX *)PvAllocAct(0x60);
+            ACTREL *pactNew = (ACTREL *)PvAllocAct(sizeof(ACTREL));
             MATRIX4 *pmat = &pactNew->mat;
             pactNew->act.vtable = &D_002CA720;
             pactNew->act.kind = 6;
-            memset(pmat, 0, 0x40);
+            memset(pmat, 0, sizeof(MATRIX4));
             pmat->mat[3][3] = 1.0f;
             pmat->mat[2][2] = 1.0f;
             pmat->mat[1][1] = 1.0f;
@@ -104,25 +91,25 @@ extern "C" ACT *PactNew(s32 kind) {
             break;
         }
     case 7: {
-            ACT *pactNew = (ACT *)PvAllocAct(0x20);
-            pactNew->vtable = &D_002D2E58;
-            pactNew->kind = 7;
-            pact = pactNew;
+            ACTREF *pactNew = (ACTREF *)PvAllocAct(sizeof(ACTREF));
+            pactNew->act.vtable = &D_002D2E58;
+            pactNew->act.kind = 7;
+            pact = &pactNew->act;
             break;
         }
     case 8: {
-            ACT *pactNew = (ACT *)PvAllocAct(0x40);
-            pactNew->vtable = &D_002CA6E0;
-            pactNew->kind = 8;
-            pact = pactNew;
+            ACTVAL *pactNew = (ACTVAL *)PvAllocAct(sizeof(ACTVAL));
+            pactNew->act.vtable = &D_002CA6E0;
+            pactNew->act.kind = 8;
+            pact = &pactNew->act;
             break;
         }
     case 9: {
-            ACT *pactNew = (ACT *)PvAllocAct(0x30);
-            pactNew->vtable = &D_002CA6A0;
-            pactNew->kind = 9;
-            pactNew->xfk = 0x14;
-            pact = pactNew;
+            ACT9 *pactNew = (ACT9 *)PvAllocAct(sizeof(ACT9));
+            pactNew->act.vtable = &D_002CA6A0;
+            pactNew->act.kind = 9;
+            pactNew->act.xfk = 0x14;
+            pact = &pactNew->act;
             break;
         }
     default:
@@ -133,19 +120,12 @@ extern "C" ACT *PactNew(s32 kind) {
 }
 
 extern "C" {
-struct ACTVTABLE {
-    u8 unknown_0x0[0x30];
-    s16 dpActThis;
-    s16 unknown_0x32;
-    void (*pfnClone)(void *, ACT *, s32, s32);
-};
-
 ACT *PactNew_12E3F0(s32);
 
-ACT *PactClone(ACT *pactSource, s32 arg1, s32 arg2) {
+ACT *PactClone(ACT *pactSource, s32 arg0, s32 arg1) {
     ACT *pact = PactNew_12E3F0(pactSource->kind);
-    ACTVTABLE *pvtact = (ACTVTABLE *)pact->vtable;
-    pvtact->pfnClone((char *)pact + pvtact->dpActThis, pactSource, arg1, arg2);
+    const ACTVTCLONEENTRY *pentry = &((ACTVT *)pact->vtable)->slot6;
+    pentry->fn((char *)pact + pentry->delta, pactSource, arg0, arg1);
     return pact;
 }
 }
@@ -194,8 +174,8 @@ extern struct SLOTHEAP B_00452148;
 
 extern struct SLOTHEAP B_00452170;
 
-void CreateSharedSlotheaps(s32 fInit, s32 nEvent) {
-    if ((nEvent == 0xFFFF) && (fInit != 0)) {
+void CreateSharedSlotheaps(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }

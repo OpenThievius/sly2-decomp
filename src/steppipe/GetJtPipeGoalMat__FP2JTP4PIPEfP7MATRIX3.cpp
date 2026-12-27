@@ -63,7 +63,8 @@ extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, float s, in
         if (ppipe->closed == 0) {
             if (sTry < sMin)
                 continue;
-            if (sMax < s) // Bug: tests s, not sTry, against the far end
+            // Bug: tests s, not sTry, so a place past the far end is not skipped; the points sampled there are clamped to the end.
+            if (sMax < s)
                 continue;
         } else {
             sTry = sMin + GModPositive__Fff(sTry - sMin, sMax - sMin);

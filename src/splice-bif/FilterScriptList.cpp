@@ -1,36 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cref.h"
-#include "pairhandle.h"
+#include "manualpairhandle.h"
+#include "splicebuiltins.h"
 struct CFrame;
-#define SCRIPT_TAG_EMPTY_LIST 0
-// PairHandle (pairhandle.h) without its destructor: retail repeats the release in both arms at the end, where a destructor would share it, so this
-// one is released by hand with ReleasePair.
-struct ManualPairHandle {
-    CPair *p;
-    ManualPairHandle() {}
-    ManualPairHandle(const ManualPairHandle &); /* declared, never defined, as PairHandle's */
-};
 extern "C" {
 CRef RefEval(CPair *, CFrame *);
 CRef *CopyScriptValue(CRef *, CRef *);
 void ConstructScriptValueChain(CRef *, CPair *);
-void SetTag__4CRef4TAGK(CRef *, int);
 CPair *PpairNew(void);
 CRef *SetScriptValueChain(CRef *, CPair *);
 ManualPairHandle *BuildScriptElementCall(ManualPairHandle *, CRef **, CRef **);
-}
-
-// Drops one reference on a pair and frees it on the last.
-static inline void ReleasePair(CPair *held)
-{
-    if (held) {
-        if (--held->cref == 0) {
-            CPairPtr_Destructor(&held->next, 2);
-            held->ref.Decref();
-            UnlinkPairNode(held);
-            FreeSlotheapPv(&B_004520A8, held);
-        }
-    }
 }
 
 // Script built-in: a new list of the elements of arguments[1] for which the procedure arguments[0] returns true.
@@ -71,7 +50,7 @@ extern "C" CRef *FilterScriptList(CRef *result, int count, CRef *arguments, CFra
         element = element->next;
     }
     if (kept.p == 0) {
-        SetTag__4CRef4TAGK(result, SCRIPT_TAG_EMPTY_LIST);
+        result->SetTag(SCRIPT_TAG_EMPTY_LIST);
         ReleasePair(kept.p);
         ReleasePair(call.p);
     } else {

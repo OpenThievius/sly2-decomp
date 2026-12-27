@@ -8,7 +8,7 @@ extern SW B_003DD490;
 extern "C" {
 void func_001EAE40(BufferedStream *);
 void LoadBitmapsFromBrx(BufferedStream *);
-MAT *func_001ED7A8(int, BufferedStream *);
+struct SAA *func_001ED7A8(struct SAA *, BufferedStream *);
 void LoadShdFromBrx(BufferedStream *, SHD *);
 void func_0020F640(void *, BufferedStream *);
 void *PqwVifsBitmapUpload__Fi(void *, int);
@@ -33,7 +33,7 @@ void LoadShadersFromBrx(void *gsb, void *zpr, BufferedStream *pbis) {
     request.cbAlign = 0x10;
     B_003DD004 = (MAT **)AllocateZeroedBackMemory(&request);
     for (int imat = 0; imat < B_003DD000; imat++) {
-        B_003DD004[imat] = func_001ED7A8(0, pbis);
+        B_003DD004[imat] = (MAT *)func_001ED7A8(0, pbis);
     }
     B_003DCFE8 = pbis->ReadU16();
     request.cb = B_003DCFE8 * sizeof(SHD);

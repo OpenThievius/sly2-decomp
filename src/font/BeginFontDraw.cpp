@@ -33,22 +33,16 @@ void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, int, s64);
 
 // Starts drawing with the font: the scissor of the text box (if any), the font's images, the drawing registers and the
-// glyph list DxDrawCh adds to.
+// glyph list DrawFontGlyph adds to.
 void BeginFontDraw(CFONT *font, CTextBox *textBox, GIFS *gifs) {
-    f32 left;
-    f32 top;
-    s32 x0;
-    s32 x1;
-    s32 y0;
-    s64 y1;
-
     if (textBox != 0) {
-        left = textBox->x;
-        top = textBox->y;
-        x0 = (s32) (left * SCREEN_TO_FRAME_X);
-        x1 = (s32) ((left + (textBox->dx * FRAME_WIDTH)) * ONE_OVER_SCREEN_WIDTH) - 1; // retail scales only dx by the frame's width
-        y0 = (s32) (top * GS_LINES_PER_UNIT);
-        y1 = (s32) ((top + textBox->dy) * GS_LINES_PER_UNIT) - 1;
+        f32 left = textBox->x;
+        f32 top = textBox->y;
+        s32 x0 = (s32) (left * SCREEN_TO_FRAME_X);
+        // the frame's width scales dx alone, not left
+        s32 x1 = (s32) ((left + (textBox->dx * FRAME_WIDTH)) * ONE_OVER_SCREEN_WIDTH) - 1;
+        s32 y0 = (s32) (top * GS_LINES_PER_UNIT);
+        s64 y1 = (s32) ((top + textBox->dy) * GS_LINES_PER_UNIT) - 1;
         AddPrimPack__4GIFSiiUl(gifs, 0, 1, GIF_REG_AD);
         PackAD__4GIFSll(gifs, GS_SCISSOR_1, x0 | ((s64) x1 << 16) | ((s64) y0 << 32) | (y1 << 48));
     }

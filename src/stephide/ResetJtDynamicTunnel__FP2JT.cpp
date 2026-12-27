@@ -1,13 +1,15 @@
 #include "types.h"
 #include "attach.h"
 #include "tn.h"
+#include "geom.h"
 extern "C" {
 extern int D_002BF670;
+/* Makes the attachment's tunnel one with a single camera step (D_002BF670), no curve and no collision tree. */
 void ResetJtDynamicTunnel__FP2JT(ATTACH *pattach) {
     TN *ptn = pattach->ptn;
-    ((s32 *)ptn->bspc)[1] = 0;
-    ptn->flags = 5;
-    ((s32 *)ptn->bspc)[0] = 0;
+    ((GEOMBSP *)ptn->bspc)->field_0x4 = 0;
+    ptn->flags = FTND_FORWARD | FTND_FREE;
+    ((GEOMBSP *)ptn->bspc)->cbsp = 0;
     ptn->pcbsp = 0;
     ptn->pcrv = 0;
     ptn->pstep = &D_002BF670;

@@ -23,7 +23,7 @@ struct ATTACH {
     /* 0x024 */ s32 fReverse;   /* kind 3: the player moves toward the curve's start (UpdateAttachMotion); SetAttachSubstate sets it from the heading */
     /* 0x028 */ s32 dirStick;   /* kind 3: the way along the curve the stick last chose, 0 forward, 1 back, -1 none (UpdateAttachMotion) */
     /* 0x02C */ s32 field_0x2C; /* SetAttachSubstate sets -1 */
-    u8 unknown_0x30[0x4];
+    /* 0x030 */ f32 tHfdk;      /* SetJtHfdk: the clock when field_0x2C last changed */
     /* 0x034 */ s32 field_0x34; /* SetAttachSubstate clears it */
     u8 unknown_0x38[0x8];
     /* 0x040 */ VECTOR posTarget; /* GetAttachCpdefi: the point the camera looks at */

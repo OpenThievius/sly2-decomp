@@ -4,6 +4,13 @@
 #include "gifs.h"
 #include "zpr.h"
 #include "shd_api.h"
+
+/* GS pixel formats */
+enum {
+    GS_PSMCT32 = 0
+};
+#define PSMCT32_BLOCK_ALIGNMENT 0x20 /* a 32-bit bitmap starts on a boundary of this many blocks */
+
 extern "C" {
 void AddDmaRefs__4DMASiP2QW(GIFS *, int, QW *);
 void AddToIdTableA_1ed470(BMP *);
@@ -21,12 +28,7 @@ extern CLUT *B_003DCFFC;
    registers; with a packet, adds the uploads of those that fit under the limit. Gives whether the packet grew. */
 extern "C" int FBuildUploadBitmapGifs__FiP3GSBP4GIFS(int group, ZPR *zpr, GIFS *gifs)
 {
-    u8 *cursorStart;
-    if (gifs != 0) {
-        cursorStart = gifs->pbCur;
-    } else {
-        cursorStart = 0;
-    }
+    u8 *cursorStart = gifs != 0 ? gifs->pbCur : 0;
     for (int i = 0; i < B_003DCFF8; i++) {
         CLUT *palette = &B_003DCFFC[i];
         if (group == palette->group) {
@@ -51,10 +53,10 @@ extern "C" int FBuildUploadBitmapGifs__FiP3GSBP4GIFS(int group, ZPR *zpr, GIFS *
             if (loaded != 0) {
                 bitmap->tex0 = loaded->tex0;
             } else {
-                if (bitmap->pixelFormat == 0) { /* 32-bit pixels start on a 32-block boundary */
-                    int misaligned = zpr->cur & 0x1F;
+                if (bitmap->pixelFormat == GS_PSMCT32) {
+                    int misaligned = zpr->cur & (PSMCT32_BLOCK_ALIGNMENT - 1);
                     if (misaligned != 0)
-                        AllocZpr(zpr, 0x20 - misaligned);
+                        AllocZpr(zpr, PSMCT32_BLOCK_ALIGNMENT - misaligned);
                 }
                 int block = AllocZpr(zpr, bitmap->iblock);
                 BuildBmpTex0__FP3BMPi(bitmap, block);

@@ -12,6 +12,7 @@ struct CBinaryAsyncStream;
 struct sceMpeg;
 struct sceMpegCbData;
 struct CQueueOutput;
+struct CQueueInput;
 
 /* What the SDK hands a stream callback: the demuxed chunk (FMpegAcceptVideo, FMpegAcceptAudio) */
 struct sceMpegCbDataStr {
@@ -32,6 +33,7 @@ struct CByteQueue {
     void Init(int cb, void *pv);
     void Reset();
     int CbFill(int cb, u8 *pb);     /* FMpegAcceptVideo, FMpegDecodeVideo */
+    int CbFill(int limit, CQueueInput *pinput);
     void FreeDrain(int cb);
     int CbDrain(int cb, CQueueOutput *poutput); /* bytes drained (bq/Init_file.cpp) */
 };
@@ -41,7 +43,7 @@ struct CQueueOutputIop {
     /* 0x04 */ s32 wfmt;
     /* 0x08 */ s32 rate;
     /* 0x0C */ s32 cChannel;
-    /* 0x10 */ s32 cbChunk;  /* reader: CQueueOutputIop_FInit stores the stream header's run, Deinterleave reads it as its chunk size */
+    /* 0x10 */ s32 cbChunk;  /* reader: CQueueOutputIop_FInit stores the stream header's cbChunk, Deinterleave reads it as its chunk size */
     /* 0x14 */ s32 pbIop;
     /* 0x18 */ s32 cbBuffer;  /* Reset copies it to cbFree */
     /* 0x1C */ s32 ibWrite;   /* Reset clears it */

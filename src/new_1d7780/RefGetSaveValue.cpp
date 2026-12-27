@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cref.h"
 #include "savevars.h"
+#include "crefboxes.h"
 #include "smp.h"
 #include "lm.h"
 extern "C" {
@@ -45,8 +46,7 @@ CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, char *pbBase)
         SetScriptValueVector(&ref, (VECTOR *)pb + savevarloc.iElement);
         break;
     case SAVEK_Clq:
-        /* read 16 bytes apart; RefSetSaveValue stores them sizeof(CLQ) apart */
-        SetScriptValueQuadratic(&ref, (CLQ *)(pb + savevarloc.iElement * 16));
+        SetScriptValueQuadratic(&ref, (CLQ *)pb + savevarloc.iElement);
         break;
     case SAVEK_Lm:
         SetScriptValuePair(&ref, (LM *)pb + savevarloc.iElement);

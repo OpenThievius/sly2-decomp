@@ -33,12 +33,12 @@ void UpdateSwHudBlots(SW *psw)
             if (iblot == HUDBLOT_COUNT - 1) {
                 float now = g_2dded0.t;
                 float remaining = psw->tEmit - now;
-                int csec = (int)ClampLow(remaining, 0.0f);
-                if (csec != psw->emitStamp) {
+                int secondsLeft = (int)ClampLow(remaining, 0.0f);
+                if (secondsLeft != psw->emitStamp) {
                     int kind = 0x31;
-                    if (csec & 1) kind = 0x30;
+                    if (secondsLeft & 1) kind = 0x30;
                     SetEmitterUnpositioned(NewEmitter(kind), 0);
-                    psw->emitStamp = csec;
+                    psw->emitStamp = secondsLeft;
                 }
             }
         }

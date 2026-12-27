@@ -4,7 +4,7 @@
 #include "sidebag.h"
 extern SW B_003DD490;
 
-/* the chunks a heap holds before a full one is collected rather than grown */
+/* once a heap has this many chunks, running out of slots starts a collection before another chunk is added */
 static const unsigned CCHUNK_BEFORE_COLLECT = 4;
 
 extern "C" {

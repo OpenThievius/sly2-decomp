@@ -10,16 +10,20 @@ void CopyAb__FPvT0Ui(void *, void *, unsigned);
 int FClipEdgeToCg(CBSP *, QW, QW, int);
 }
 
+static inline void *PvAllocStack(ALLOCREQ *preq, int cb)
+{
+    preq->cb = cb;
+    preq->cbAlign = 0x10;
+    return AllocateBackMemory(preq);
+}
+
 void SimplifyApcgvNeighbor(CBSP *pbsp, int *pcpcgv, CGV **apcgv)
 {
-    char frame[16];
-    CStackFrame_Construct(frame);
+    CSTACKFRAME frame;
+    CStackFrame_Construct(&frame);
     int cpcgv = *pcpcgv;
     ALLOCREQ req;
-    ALLOCREQ *preq = &req;
-    preq->cb = cpcgv * 4;
-    preq->cbAlign = 0x10;
-    CGV **kept = (CGV **)AllocateBackMemory(preq);
+    CGV **kept = (CGV **)PvAllocStack(&req, cpcgv * sizeof(CGV *));
     kept[0] = apcgv[0];
     int ckept = 1;
     CGV **last = apcgv;
@@ -43,7 +47,7 @@ void SimplifyApcgvNeighbor(CBSP *pbsp, int *pcpcgv, CGV **apcgv)
     if (ckept < cpcgv) {
         if (ckept > 2) SimplifyApcgvNeighbor(pbsp, &ckept, kept);
     }
-    CopyAb__FPvT0Ui(apcgv, kept, ckept * 4);
+    CopyAb__FPvT0Ui(apcgv, kept, ckept * sizeof(CGV *));
     *pcpcgv = ckept;
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }

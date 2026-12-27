@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "emitter.h"
+#include "emitmesh.h"
 #include "alloc.h"
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" EMITB *PemitbEnsureEmitter(EMITTER *, int);
@@ -26,7 +27,7 @@ extern "C" void SetEmitterEmitok(EMITTER *emitter, int emitok)
                 pemitb->field_0x30 = -1;
                 break;
             case EMITOK_MESH:
-                pemitb->field_0x30 = Alloc(0x30);
+                pemitb->field_0x30 = Alloc(sizeof(EMITMESH));
                 break;
             }
         }

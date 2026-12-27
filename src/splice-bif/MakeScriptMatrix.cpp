@@ -3,7 +3,6 @@
 #include "timedcall.h"
 struct CFrame;
 extern "C" CRef CRef_RefCoerceF32(CRef *);
-void *memset(void *, int, unsigned int);
 
 // Script built-in: a matrix. No argument gives the identity, one number a scale, 3 or 4 vectors its rows, 9 or 16 numbers its elements (3x3 or 4x4).
 // Elements not given are the identity's.

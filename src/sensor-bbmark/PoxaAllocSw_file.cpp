@@ -287,7 +287,7 @@ extern "C" void RecalcSwXpAll(SW *sw)
     OXA *poxa;
     for (poxa = (OXA *)sw->dlOxaDirty.head; poxa; poxa = (OXA *)poxa->dleDirty.next) {
         u64 grf = poxa->grf;
-        if (!(grf & 4)) {
+        if (!(grf & OXA_GRF_NOXPS)) {
             grf |= OXA_GRF_VISITED;
             poxa->grf = grf;
             if (!(grf & OXA_GRF_LISTED)) {
@@ -301,7 +301,7 @@ extern "C" void RecalcSwXpAll(SW *sw)
                     OXA *poxaOther = pox->pso->poxa;
                     u64 grfOther = poxaOther->grf;
                     if (!(grfOther & OXA_GRF_VISITED)) {
-                      if (!(grfOther & 4)) {
+                      if (!(grfOther & OXA_GRF_NOXPS)) {
                         if (!(grfOther & OXA_GRF_LISTED)) {
                             count++;
                             poxaOther->grf = grfOther | OXA_GRF_LISTED;

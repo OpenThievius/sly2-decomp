@@ -3,7 +3,8 @@
 #include "sly.h"
 #include "joy.h"
 #include "vectorquad.h"
-extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *, float, int, void *, float, float, TARGET **, QW *);
+// The heading is declared ahead of the flags: floats pass in registers of their own, so the call is the same, with the heading set up first.
+extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *, float, int, QW *, float, float, TARGET **, QW *);
 extern "C" void SetStepRadTarget(JT *, float);
 extern "C" void FixStepAngularVelocity__FP4STEP(JT *);
 extern "C" float atan2f(float, float);
@@ -20,7 +21,7 @@ extern "C" void ChooseJtRushTarget__FP2JT(SLY *pjt)
     } else {
         rushAngle = pjt->radHeading;
     }
-    ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(pjt, rushAngle, 8, D_002BF4D0, 0.25f, 1.0f, &found.ptarget, &found.dir.q);
+    ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(pjt, rushAngle, 8, (QW *)D_002BF4D0, 0.25f, 1.0f, &found.ptarget, &found.dir.q);
     pjt->ptarget = found.ptarget;
     if (found.ptarget != 0) {
         rushAngle = atan2f(found.dir.v.y, found.dir.v.x);

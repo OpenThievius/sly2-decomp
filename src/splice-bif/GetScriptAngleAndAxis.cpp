@@ -6,7 +6,6 @@
 struct CFrame;
 extern "C" {
 CPair *PpairNew(void);
-CRef *SetF32__4CReff(CRef *, float);
 CRef *ConstructScriptValueChain(CRef *, CPair *);
 }
 
@@ -17,11 +16,11 @@ extern "C" CRef *GetScriptAngleAndAxis(CRef *result, int count, CRef *arguments,
     CPair *first = list.p;
     CPair *second = PpairNew();
     PairHandle_Assign(&first->next, second);
-    CRef *normal = &list.p->next->ref;
-    normal->Decref();
-    normal->SetTag(TAGK_Vector);
-    SetF32__4CReff(&list.p->ref, ComputeAngleBetweenVectors(*(QW *)arguments[0].m_tag.m_pvector, *(QW *)arguments[1].m_tag.m_pvector,
-                                                                 (QW *)normal->m_tag.m_pvector));
+    CRef *axis = &list.p->next->ref;
+    axis->Decref();
+    axis->SetTag(TAGK_Vector);
+    list.p->ref.SetF32(ComputeAngleBetweenVectors(*(QW *)arguments[0].m_tag.m_pvector, *(QW *)arguments[1].m_tag.m_pvector,
+                                                  (QW *)axis->m_tag.m_pvector));
     ConstructScriptValueChain(result, list.p);
     return result;
 }

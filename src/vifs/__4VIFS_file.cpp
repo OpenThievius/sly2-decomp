@@ -9,8 +9,6 @@
 #include "gifs.h"
 #include "include_asm.h"
 
-#define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
-
 // The VIF codes: the command in the top byte, its operands below.
 #define VIF_CODE_STCYCL 0x1000000  // the unpacks' cycle: write length (bits 8-15), cycle length (bits 0-7)
 #define VIF_CODE_OFFSET 0x2000000  // the second buffer starts at BASE plus this
@@ -33,7 +31,6 @@
 
 #define VIF_LAST_WORD 3 // Align: where a code goes so that its data starts on a quadword
 
-/* retail writes the vtable pointer (DMAS's, D_002CE488) between the two stores: the compiler's own constructor does it */
 VIFS::VIFS() {
     fPad = 1;
     mask = 0;
@@ -192,21 +189,17 @@ void VIFS::AddVifUnpack(UPK format, int count, void *source, int address)
             *to++ = *from++;
         } while (--index != 0);
     }
-    index = 0;
-    if (groupedWords > 0) {
-        do {
-            unsigned word0 = from[0];
-            unsigned word1 = from[1];
-            unsigned word2 = from[2];
-            unsigned word3 = from[3];
-            index += 4;
-            to[0] = word0;
-            to[1] = word1;
-            to[2] = word2;
-            to[3] = word3;
-            from += 4;
-            to += 4;
-        } while (index < groupedWords);
+    for (index = 0; index < groupedWords; index += 4) {
+        unsigned word0 = from[0];
+        unsigned word1 = from[1];
+        unsigned word2 = from[2];
+        unsigned word3 = from[3];
+        to[0] = word0;
+        to[1] = word1;
+        to[2] = word2;
+        to[3] = word3;
+        from += 4;
+        to += 4;
     }
 }
 
@@ -223,7 +216,7 @@ extern "C" void VIFS_AddVifUnpackFromStream(void *vifs, void *format, s32 count,
     ReadBufferedStreamBytes(stream, dataBytes, data);
 }
 
-// VIFS as AddVifUnpackRefs sees it: the open cnt tag (DMAS::pbCnt).
+// A view of VIFS that names the open cnt tag (DMAS::pbCnt).
 struct VIFS_227010 {
     u8 unknown_0x0[8];
     u8 *openTag;
@@ -279,41 +272,46 @@ void VIFS::AddVifGifs(GIFS *gifs)
     AddVifDirect((int)(((uptr)gifs->pbCur - (uptr)gifs->pbBase) >> 4), (QW *)gifs->pbBase, 0);
 }
 
+#define DEFAULT_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
+#define NODE_HEAP_ALIGNMENT 0x10
+
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+struct SLOTHEAP;
+
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;
 extern s32 B_002DD2E8;
 extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
-extern s32 B_004520A8;
-extern s32 B_004520D0;
-extern s32 B_004520F8;
-extern s32 B_00452120;
-extern s32 B_00452148;
-extern s32 B_00452170;
+extern struct SLOTHEAP B_004520A8;
+extern struct SLOTHEAP B_004520D0;
+extern struct SLOTHEAP B_004520F8;
+extern struct SLOTHEAP B_00452120;
+extern struct SLOTHEAP B_00452148;
+extern struct SLOTHEAP B_00452170;
 
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_2271f8(s32 initialize, s32 priority) {
-    if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
+    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
@@ -323,6 +321,6 @@ extern "C" {
 s32 StaticInitSlotheaps_2271f8_227330(s32, s32);
 
 void func_00227330(void) {
-    StaticInitSlotheaps_2271f8_227330(1, STATIC_INIT_PRIORITY);
+    StaticInitSlotheaps_2271f8_227330(1, DEFAULT_INIT_PRIORITY);
 }
 }

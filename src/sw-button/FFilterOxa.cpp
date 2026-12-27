@@ -7,7 +7,7 @@ int FFilterOxa(OXA *poxaIgnore, GEOM *pgeom)
 {
     OXA *poxa = pgeom->pso->poxa;
     if (pgeom->grf & (1ULL << 48)) return 0;
-    if (poxa->grf & 4) return 0;
+    if (poxa->grf & OXA_GRF_NOXPS) return 0;
     if (poxa == poxaIgnore) return 0;
     int ignoreByOwner = poxaIgnore->owner->FIgnoreIntersection(poxa->owner);
     int ignoreByOther = poxa->owner->FIgnoreIntersection(poxaIgnore->owner);

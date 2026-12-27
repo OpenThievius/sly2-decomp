@@ -74,7 +74,7 @@ extern int g_2dfbc0;
 void UpdateHub(HUB *hub)
 {
     UpdateSo();
-    if (hub->state != 0) {
+    if (hub->state != HUBSTATE_Inactive) {
         if (hub->state == HUBSTATE_Active && hub->sma != 0 && FActiveCplcy(B_002DE2E0) == 0) {
             JOY *joy = g_2dfbc0 & 2 ? &B_002DFC00 : &B_002E0D00;
             int nav = UpdateJoyNavX(joy);

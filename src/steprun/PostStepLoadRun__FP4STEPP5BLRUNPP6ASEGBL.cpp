@@ -5,6 +5,7 @@
 #include "runblend.h"
 #include "xf.h"
 #include "vu0inline.h"
+#include "vectorquad.h"
 
 extern "C" {
 void FillBlAmrsg__FiiPviiP3OID(int, int, void *, int, int, const void *);
@@ -14,6 +15,7 @@ void ReblendAsegbl(ASEGBL *);
 extern char D_002C3DC0[], D_002C3DC8[], D_002C3DD0[], D_002C3DD8[];
 }
 
+/* Once both runs have their asegs, builds the blend of them and times its footstep channels by the second section. */
 void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(RUNBLEND *prun)
 {
     if (prun->abl[0].paseg == 0)
@@ -24,25 +26,25 @@ void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(RUNBLEND *prun)
         BLRUN *pbl = &prun->abl[ibl];
         ASEG *paseg = pbl->paseg;
         if (paseg != 0) {
-            VECTOR start, end;
+            VECTORQUAD start, end;
             ASEGCHN *pchn = PchnFindAseg(paseg, prun->palo, 1, 1);
-            pchn->panim->GetValues(0.0f, 1.0f, &start.x, 0);
-            pchn->panim->GetValues(paseg->tLength, 1.0f, &end.x, 0);
-            VectorHolder length = VectorHolderFromMemory(paseg->tLength); // retail: lw rX,off(rX); qmtc2.ni rX
-            pbl->velocity = ScaleByReciprocalX(VectorSub(*(QW *)&end, *(QW *)&start), length.m_q);
+            pchn->panim->GetValues(0.0f, 1.0f, &start.v.x, 0);
+            pchn->panim->GetValues(paseg->tLength, 1.0f, &end.v.x, 0);
+            VectorHolder length = VectorHolderFromMemory(paseg->tLength);
+            pbl->velocity = ScaleByReciprocalX(VectorSub(end.q, start.q), length.m_q);
         }
     }
     EnsureAsegBlendDynamic(prun->palo, sizeof(BLRUN), 2, prun->abl, 2, D_002C3DD8, D_002C3DD0, &prun->pasegbl);
     for (int ichn = 0; ichn < prun->pasegbl->cchn; ichn++) {
         ASEGCHN *pchn = &prun->pasegbl->achn[ichn];
-        BLENDANIM *panimA;
-        BLENDANIM *panimB;
-        if ((int)pchn->grf < 0) {
-            panimA = 0;
-            panimB = (BLENDANIM *)pchn->panim;
+        BLENDANIM *panimMain;
+        BLENDANIM *panimAlt;
+        if (pchn->fAlt) {
+            panimMain = 0;
+            panimAlt = (BLENDANIM *)pchn->panim;
         } else {
-            panimA = (BLENDANIM *)pchn->panim;
-            panimB = 0;
+            panimMain = (BLENDANIM *)pchn->panim;
+            panimAlt = 0;
         }
         SO *pso;
         XF *pxf;
@@ -51,20 +53,20 @@ void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(RUNBLEND *prun)
         case 16:
         case 18:
         case 20:
-            if (panimA != 0)
-                panimA->pmrsgc = &prun->pasegbl->pamrsgc[1];
-            if (panimB != 0)
-                panimB->pmrsgc = &prun->pasegbl->pamrsgc[1];
+            if (panimMain != 0)
+                panimMain->pmrsgc = &prun->pasegbl->pamrsgc[1];
+            if (panimAlt != 0)
+                panimAlt->pmrsgc = &prun->pasegbl->pamrsgc[1];
             break;
         case 17:
         case 19:
         case 21:
             break;
         default:
-            if (panimA != 0)
-                panimA->pmrsgc = 0;
-            if (panimB != 0)
-                panimB->pmrsgc = 0;
+            if (panimMain != 0)
+                panimMain->pmrsgc = 0;
+            if (panimAlt != 0)
+                panimAlt->pmrsgc = 0;
             break;
         }
     }

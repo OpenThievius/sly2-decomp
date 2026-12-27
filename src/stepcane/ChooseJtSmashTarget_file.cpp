@@ -8,7 +8,7 @@
 #include "sly.h"
 
 
-extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *, int, void *, float, float, float, TARGET **, QW *);
+extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *, int, QW *, float, float, TARGET **, QW *, float);
 
 extern "C" void FixStepAngularVelocity__FP4STEP(JT *);
 
@@ -18,7 +18,7 @@ extern char D_002BF4E0[];
 
 extern "C" void ChooseJtSmashTarget__FP2JT(SLY *pjt) {
     struct { QW dir; TARGET *ptarget; } found;
-    ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(pjt, 4, D_002BF4E0, pjt->radHeading, 0.25f, 3.15f, &found.ptarget, &found.dir);
+    ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(pjt, 4, (QW *)D_002BF4E0, pjt->radHeading, 0.25f, &found.ptarget, &found.dir, 3.15f);
     pjt->ptarget = found.ptarget;
     if (found.ptarget != 0) {
         SetStepRadTargetDir(pjt, found.dir);
@@ -53,12 +53,12 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-#define DEFAULT_INIT_PRIORITY 0xFFFF
+#define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define NODE_HEAP_ALIGNMENT 0x10
 
 // The module's static initializer: the first module to run creates the shared node heaps.
 void StaticInitSlotheaps_18f7b0(s32 initialize, s32 priority) {
-    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
+    if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
@@ -84,6 +84,6 @@ void StaticInitSlotheaps_18f7b0(s32 initialize, s32 priority) {
 extern "C" {
 
 void func_0018F8E8(void) {
-    StaticInitSlotheaps_18f7b0(1, DEFAULT_INIT_PRIORITY);
+    StaticInitSlotheaps_18f7b0(1, STATIC_INIT_PRIORITY);
 }
 }

@@ -13,7 +13,7 @@ extern "C" int IcvFindCrvU(CRV *pcrv, float u, float *pdu, float *pduSeg)
                 break;
         }
         icv--;
-    } else if (icv > 0) {
+    } else {
         while (icv > 0) {
             if (!(u < mpicvu[icv]))
                 break;

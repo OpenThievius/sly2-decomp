@@ -27,7 +27,6 @@ extern "C" int FHitFxCoversPos(HITFX *phitfx, QW pos)
     if (FCheckLm__FP2LMf(&phitfx->pdef->lmHeight, LaneZInGeneralRegister(offset)) == 0)
         return 0;
     float distance = LaneXInGeneralRegister(SqrtX(SquaredLengthXy(offset)));
-    /* retail materialises the comparison, then inverts it */
     int fOutside = HitFx_GIntensity(phitfx) < distance;
     return !fOutside;
 }
@@ -49,43 +48,43 @@ extern "C" float g_2bdd14;
 extern "C" float g_2bdd18;
 
 extern "C" void InitSwHitFxParms(SW *psw) {
-    HITFXDEF *obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C2, -1);
-    obj->fSense = 0;
-    psw->phitfxdef = obj;
-    obj->Remove();
-    obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C3, -1);
-    obj->fSense = 1;
-    obj->duration = g_2bdd00;
-    psw->phitfxdefB = obj;
-    obj->Remove();
-    obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C4, -1);
-    obj->fSense = 0;
-    obj->strength = g_2bdd04;
-    psw->field_0x4028 = obj;
-    obj->Remove();
-    obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C5, -1);
-    obj->strength = g_2bdd08;
-    obj->duration = g_2bdd0c;
-    obj->fSense = 0;
-    psw->field_0x402C = (s32)(sptr)obj;
-    obj->Remove();
-    obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C7, -1);
-    obj->field_0x64 = 3;
-    obj->duration = -1.0f;
-    obj->fSense = 0;
-    psw->phitfxdef2C7 = obj;
-    obj->Remove();
-    obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C6, -1);
-    obj->strength = g_2bdd10;
-    obj->duration = g_2bdd14;
-    obj->fSense = 0;
-    psw->phitfxdef2C6 = obj;
-    obj->Remove();
-    obj = (HITFXDEF *)PloNew(0x75, 0, 0x2C8, -1);
-    obj->fSense = 0;
-    obj->strength = g_2bdd18;
-    psw->phitfxdef2C8 = obj;
-    obj->Remove();
+    HITFXDEF *def = (HITFXDEF *)PloNew(0x75, 0, 0x2C2, -1);
+    def->fSense = 0;
+    psw->phitfxdef = def;
+    def->Remove();
+    def = (HITFXDEF *)PloNew(0x75, 0, 0x2C3, -1);
+    def->fSense = 1;
+    def->duration = g_2bdd00;
+    psw->phitfxdefB = def;
+    def->Remove();
+    def = (HITFXDEF *)PloNew(0x75, 0, 0x2C4, -1);
+    def->fSense = 0;
+    def->strength = g_2bdd04;
+    psw->field_0x4028 = def;
+    def->Remove();
+    def = (HITFXDEF *)PloNew(0x75, 0, 0x2C5, -1);
+    def->strength = g_2bdd08;
+    def->duration = g_2bdd0c;
+    def->fSense = 0;
+    psw->field_0x402C = (s32)(sptr)def;
+    def->Remove();
+    def = (HITFXDEF *)PloNew(0x75, 0, 0x2C7, -1);
+    def->field_0x64 = 3;
+    def->duration = -1.0f;
+    def->fSense = 0;
+    psw->phitfxdef2C7 = def;
+    def->Remove();
+    def = (HITFXDEF *)PloNew(0x75, 0, 0x2C6, -1);
+    def->strength = g_2bdd10;
+    def->duration = g_2bdd14;
+    def->fSense = 0;
+    psw->phitfxdef2C6 = def;
+    def->Remove();
+    def = (HITFXDEF *)PloNew(0x75, 0, 0x2C8, -1);
+    def->fSense = 0;
+    def->strength = g_2bdd18;
+    psw->phitfxdef2C8 = def;
+    def->Remove();
 }
 
 extern "C" {
@@ -145,12 +144,13 @@ int ReplaceSwHitFx(SW *self, int side, QW vec, int a, int b) {
 }
 }
 
-/* The hit-effect sensor: an LO (retail's class 0x75's sibling; InitHitFxSensor starts it with InitXfm) that keeps up to eight hit effects
-   it has seen, and sits in the list B_003E1468 through the DLE at 0x104 (InitDl ibDle 0x104). */
+/* The hit-effect sensor: an LO that keeps up to eight hit effects it has seen, and sits in the list B_003E1468 through the DLE at 0x104
+   (InitDl ibDle 0x104). */
+#define SENSOR_HITFX_MAX 8
 struct HITFXSENSOR : LO {
     u8 unknown_0x50[0x90];
     /* 0xE0 */ s32 chitfx;        /* SweepHitFxSensor, UpdateHitFxSensor: how many hit effects it holds */
-    /* 0xE4 */ HITFX *aphitfx[8]; /* the same */
+    /* 0xE4 */ HITFX *aphitfx[SENSOR_HITFX_MAX]; /* the same */
     /* 0x104 */ DLE dle;         /* its link in B_003E1468: CloneHitFxSensor keeps it across CloneXfm */
 };
 
@@ -161,17 +161,17 @@ void InitHitFxSensor(HITFXSENSOR *sensor) {
     InitXfm();
     func_001A6CA8(sensor, 0);
     s32 flags = sensor->grfSw;
-    if ((flags ^ 1) & 1) {
+    if (!(flags & 1)) {
         sensor->pgrfentry->grf |= 2;
         return;
     }
-    sensor->grfSw = (s32) (flags | 2);
+    sensor->grfSw = flags | 2;
 }
 }
 
-s32 AddLoHierarchy();                           /* extern */
+s32 AddLoHierarchy();
 
-void AppendDlEntry(s32 *, s32);              /* extern */
+void AppendDlEntry(s32 *, s32);
 
 #ifdef __mips__
 extern s32 B_003E1468;
@@ -184,11 +184,11 @@ void AddHitFxSensorHierarchy(s32 sensor) {
     AppendDlEntry(&B_003E1468, sensor);
 }
 
-void RemoveDlEntry(s32 *, s32);              /* extern */
+void RemoveDlEntry(s32 *, s32);
 
-s32 RemoveLoHierarchy();                        /* extern */
+s32 RemoveLoHierarchy();
 
-void SweepHitFxSensor(s32, s32);             /* extern */
+void SweepHitFxSensor(s32, s32);
 
 void RemoveHitFxSensorHierarchy(s32 sensor) {
     RemoveLoHierarchy();
@@ -216,7 +216,7 @@ void SweepHitFxSensor(HITFXSENSOR *psensor, int fRemoveAll)
         HITFX *phitfx = *pslot;
         if (fRemoveAll != 0 || FHitFxGone(phitfx) != 0) {
             phitfx->Slot2();
-            memmove(pslot, pslot + 1, (psensor->chitfx - ihitfx) * 4 - 4);
+            memmove(pslot, pslot + 1, (psensor->chitfx - ihitfx) * sizeof(HITFX *) - sizeof(HITFX *));
             psensor->chitfx -= 1;
         } else {
             ihitfx++;
@@ -242,12 +242,12 @@ extern "C" void UpdateHitFxSensor(HITFXSENSOR *sensor)
     UpdateLo(sensor);
     SweepHitFxSensor_156EB8(sensor, 0);
     for (HITFX *fx = B_003E148C; fx; fx = fx->pnext) {
-        int i;
-        for (i = 0; i < sensor->chitfx; i++) {
-            if (fx == sensor->aphitfx[i]) break;
+        int index;
+        for (index = 0; index < sensor->chitfx; index++) {
+            if (fx == sensor->aphitfx[index]) break;
         }
-        if (i < sensor->chitfx || !FHitFxSensorReaches(sensor, fx)) continue;
-        if ((unsigned)sensor->chitfx > 7) return;
+        if (index < sensor->chitfx || !FHitFxSensorReaches(sensor, fx)) continue;
+        if ((unsigned)sensor->chitfx >= SENSOR_HITFX_MAX) return;
         fx->OnAdd();
         int count = sensor->chitfx;
         sensor->aphitfx[count] = fx;
@@ -261,8 +261,8 @@ extern "C" QW PosLoWorld(LO *);
 
 extern "C" int FCheckLm__FP2LMf(LM *, float);
 
-/* a sensor the zone bit lets hear effects reaches one when its definition is not a sense-only one and the effect lies inside the
-   definition's height range and horizontal reach */
+/* A sensor whose grfo bit 60 is set reaches an effect when the effect's definition is not a sense-only one and the sensor lies inside the
+   definition's height range and horizontal reach of the effect. */
 extern "C" int FHitFxSensorReaches(HITFXSENSOR *psensor, HITFX *phitfx)
 {
     if (((psensor->grfo >> 60) & 1) == 0)
@@ -273,7 +273,7 @@ extern "C" int FHitFxSensorReaches(HITFXSENSOR *psensor, HITFX *phitfx)
         QW delta = VectorSub(posSensor, phitfx->pos);
         if (FCheckLm__FP2LMf(&pdef->lmHeight, LaneZInGeneralRegister(delta)) != 0) {
             float distance = LaneX(SqrtX(DotProductXy(delta, delta)));
-            int inside = distance < pdef->strength; /* retail keeps the compare as a value and tests it */
+            int inside = distance < pdef->strength;
             if (inside)
                 return 1;
         }
@@ -282,7 +282,7 @@ extern "C" int FHitFxSensorReaches(HITFXSENSOR *psensor, HITFX *phitfx)
     return 0;
 }
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -331,7 +331,7 @@ void hitfx__static_initialization_and_destruction_0(s32 initialize, s32 priority
     }
 }
 
-s32 hitfx__static_initialization_and_destruction_0_1571E0(s32, s32); /* extern */
+s32 hitfx__static_initialization_and_destruction_0_1571E0(s32, s32);
 
 void func_001571E0(void) {
     hitfx__static_initialization_and_destruction_0_1571E0(1, 0xFFFF);

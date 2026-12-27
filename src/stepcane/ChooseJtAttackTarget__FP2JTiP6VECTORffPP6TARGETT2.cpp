@@ -32,7 +32,8 @@ extern float D_002BF4B8;
 }
 
 // Picks an attack's target among those with one of grf's flags, within radMax of the heading: the one whose movement over dt passes
-// closest (under 300) to the point *poffset reaches ahead of the player. pvecDir gets the way to it.
+// closest (under 300) to the point *poffset reaches ahead of the player; one with a class 0x33 object counts as closer (D_002BF4B8
+// is negative). pvecDir gets the way to it.
 extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int grf, QW *poffset, float radHeading, float dt, TARGET **pptarget, QW *pvecDir, float radMax)
 {
     MATRIX3Q heading;

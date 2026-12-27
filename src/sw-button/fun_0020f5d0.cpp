@@ -8,11 +8,11 @@ extern int B_003E1C58;
 
 void func_0020F5D0(int fLoad, BufferedStream *pbis) {
     int cb = pbis->ReadS32();
-    int version = pbis->ReadS32();
+    int key = pbis->ReadS32();
     B_003E1C30 = cb;
-    if (version != B_003E1C58)
+    if (key != B_003E1C58)
         fLoad = 1;
     B_003E1C54 = fLoad;
-    B_003E1C58 = version;
+    B_003E1C58 = key;
 }
 }

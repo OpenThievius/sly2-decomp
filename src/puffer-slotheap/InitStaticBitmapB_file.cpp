@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail 0X114AE0-0X116918: one source file, its end from the constructor list (config/us/whole_files.tsv).
-// The file's code is the static initializer g++ 2.95 generates for its globals (InitStaticBitmapB, 0x114AE0, is
-// __static_initialization_and_destruction_0) and the constructor-list entry that calls it (InitStaticBitmapB_thunk, 0x1168F8,
-// _GLOBAL_$I$ of the file). The globals are named after their retail addresses; link_image.py links their uses there.
-// - RO_002A2900: a 256-entry palette built entry by entry (retail keeps it in .rodata, zero until this code runs).
-// - B_002DD548, B_002DD568: a palette and a bitmap header copied from their templates.
-// - six slot heaps created by the first file that includes their header (the counted static objects of SLOTHEAP_INIT).
+// Global objects that are built when the program starts:
+// - RO_002A2900: a 256-entry palette.
+// - B_002DD548, B_002DD568: a palette header and a bitmap header copied from their templates.
+// - the six script node slot heaps, each created by the first module that counts itself in.
 #include "splicesizes.h"
 struct RGBA {
     unsigned char r, g, b, a;
@@ -20,7 +18,8 @@ inline BMPH::BMPH(const BMPH &src) { CopyBmpHeader(this, (BMPH *)&src); }
 int CreateSlotheapSwAlign(int *slotheap, int cb, int c, int align);
 extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
 extern int B_004520A8, B_004520D0, B_004520F8, B_00452120, B_00452148, B_00452170;
-#define SLOTHEAP_INIT(cls, count, heap, cb, c) struct cls { cls() { if (++count == 1) CreateSlotheapSwAlign(&heap, cb, c, 0x10); } }; static cls s_##cls;
+#define NODE_HEAP_ALIGNMENT 0x10
+#define SLOTHEAP_INIT(cls, users, heap, slotSize, slotCount) struct cls { cls() { if (++users == 1) CreateSlotheapSwAlign(&heap, slotSize, slotCount, NODE_HEAP_ALIGNMENT); } }; static cls s_##cls;
 extern PALH RO_0029A8C0; extern BMPH RO_002A28D0;
 const RGBA RO_002A2900[256] = {
     RGBA(0x01, 0x01, 0x01, 0x2D),

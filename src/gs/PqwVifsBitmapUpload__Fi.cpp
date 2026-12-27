@@ -9,7 +9,7 @@
 #include "shd_api.h"
 #include "vifs_api.h"
 
-/* the stack allocator's scope (stackframe.h) */
+/* a scope of the stack allocator (stackframe.h) */
 struct SFRAME { int unknown_0x0; QW *packet; u8 unknown_0x8[8]; };
 extern "C" {
 void AllocateTempPacketBuffer(VIFS *, int);
@@ -66,13 +66,12 @@ extern "C" int PqwVifsBitmapUpload__Fi(ZPR *zpr, int group)
     QW packetMemory[UPLOAD_PACKET_QUADWORDS];
     int packetQuadwords;
     QW *packet;
-    int index = 0;
     int cursorStart = zpr->cur;
     CStackFrame_Construct(&frame);
     AllocateTempPacketBuffer(&vifs, (B_003DCF9C * 3 + B_003DCF98) * 10 + 4);
     AddDmaCnt__4DMAS(&vifs);
     WriteVifFlush(&vifs);
-    for (index = 0; index < B_003DCFF8; index++) {
+    for (int index = 0; index < B_003DCFF8; index++) {
         CLUT *palette = &B_003DCFFC[index];
         if (palette->group == group) {
             Reset__4DMAS(&gifs);
@@ -86,7 +85,7 @@ extern "C" int PqwVifsBitmapUpload__Fi(ZPR *zpr, int group)
             WriteVifDirectRef(&vifs, palette->cb2, (QW *)palette->pqw2, 0);
         }
     }
-    for (index = 0; index < B_003DCFF0; index++) {
+    for (int index = 0; index < B_003DCFF0; index++) {
         BMP *bitmap = &B_003DCFF4[index];
         if (group == bitmap->bmpk) {
             Reset__4DMAS(&gifs);

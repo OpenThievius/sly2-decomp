@@ -42,11 +42,11 @@ void SetLootState(void *, int);
 void func_00184130(void *, void *);
 }
 
-extern "C" void Crfodb_OnGrab(CRFODB *guard, JT *jt)
+extern "C" void Crfodb_OnGrab(CRFODB *pcrfodb, JT *jt)
 {
     if (FIsBasicDerivedFrom(jt, 0x34) == 0)
         return;
-    LOOT *plootCarried = guard->ploot;
+    LOOT *plootCarried = pcrfodb->ploot;
     LOOT *plootHeld = jt->plootHeld;
     if (plootHeld == 0 && plootCarried == 0)
         return;
@@ -57,28 +57,28 @@ extern "C" void Crfodb_OnGrab(CRFODB *guard, JT *jt)
             return;
         }
     }
-    if (guard->fAlert != 0 || (plootHeld != 0 && plootHeld->plootdefSel->field_0x14 != guard->kind)) {
-        bevy_camera_follow_activity(B_002DEB30, 0x32, guard);
+    if (pcrfodb->fAlert != 0 || (plootHeld != 0 && plootHeld->plootdefSel->field_0x14 != pcrfodb->kind)) {
+        bevy_camera_follow_activity(B_002DEB30, 0x32, pcrfodb);
         return;
     }
-    if (guard->ploot != 0)
+    if (pcrfodb->ploot != 0)
         SetEmitterUnpositioned(NewEmitter(0x27), 0);
-    UpdateJtLootSave(jt, 0, guard);
+    UpdateJtLootSave(jt, 0, pcrfodb);
     if (jt->plootHeld != 0) {
-        if (guard->ploot != 0) {
-            jt->plootHeld->pguard = guard;
-            SetLootState(jt->plootHeld, 3);
-            guard->ploot->pjt = jt;
-            SetLootState(guard->ploot, 2);
+        if (pcrfodb->ploot != 0) {
+            jt->plootHeld->pguard = pcrfodb;
+            SetLootState(jt->plootHeld, LOOTS_TO_GUARD);
+            pcrfodb->ploot->pjt = jt;
+            SetLootState(pcrfodb->ploot, LOOTS_TO_JT);
         } else {
-            jt->plootHeld->pguard = guard;
-            SetLootState(jt->plootHeld, 3);
+            jt->plootHeld->pguard = pcrfodb;
+            SetLootState(jt->plootHeld, LOOTS_TO_GUARD);
         }
     } else {
-        guard->ploot->pjt = jt;
-        SetLootState(guard->ploot, 2);
+        pcrfodb->ploot->pjt = jt;
+        SetLootState(pcrfodb->ploot, LOOTS_TO_JT);
     }
-    func_00184130(guard, jt);
+    func_00184130(pcrfodb, jt);
 }
 
 extern "C" int IdCurrentLevel(void);
@@ -95,18 +95,18 @@ extern "C" char B_003E0EA8[];
 #define B_003E0EA8 ((char *)&B_003DD490.savevars)
 #endif
 
-static inline void *SymtabOfSave(char *save) { return save + 8; }
+static inline SYMTAB *PsymtabOfSave(char *save) { return &((SAVEVARS *)save)->symtab; }
 
-extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *guard)
+extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *pcrfodb)
 {
     u16 asym[3];
     SAVEPATH path;
     int idLevel = IdCurrentLevel();
     if (idLevel == -1)
         idLevel = 0;
-    asym[0] = SymidFindSymtab(SymtabOfSave(B_003E0EA8), "booty");
-    asym[1] = SymidFindSymtab(SymtabOfSave(B_003E0EA8), "aoidAssembly");
-    asym[2] = guard->oid;
+    asym[0] = SymidFindSymtab(PsymtabOfSave(B_003E0EA8), "booty");
+    asym[1] = SymidFindSymtab(PsymtabOfSave(B_003E0EA8), "aoidAssembly");
+    asym[2] = pcrfodb->oid;
     path.csym = 3;
     path.asymid = asym;
     return PpathConcatStack(func_002109B8(idLevel), &path);
@@ -126,8 +126,8 @@ static inline int GetSaveInt_13D248(void *path)
 
 int IdlootCrfodb(CRFODB *pcrfodb)
 {
-    char frame[16];
-    CStackFrame_Construct(frame);
+    CSTACKFRAME frame;
+    CStackFrame_Construct(&frame);
     int id = GetSaveInt_13D248(PpathCrfodbLoot(pcrfodb));
     if (id == 0) {
         id = pcrfodb->idLootDefault;
@@ -141,7 +141,7 @@ int IdlootCrfodb(CRFODB *pcrfodb)
     case 0x2C0: id = 0x2BD; break;
     case 0x2C1: id = 0x2BE; break;
     }
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
     return id;
 }
 
@@ -151,19 +151,19 @@ extern "C" void SetLootState(void *, int);
 extern "C" void Crfodb_SetLootId(CRFODB *pcrfodb, int idLoot)
 {
     if (pcrfodb->ploot != 0)
-        SetLootState(pcrfodb->ploot, 0);
-    char frame[16];
-    CStackFrame_Construct(frame);
+        SetLootState(pcrfodb->ploot, LOOTS_GONE);
+    CSTACKFRAME frame;
+    CStackFrame_Construct(&frame);
     B_003D4A60.SetInt(PpathCrfodbLoot(pcrfodb), idLoot);
     if (idLoot != -1)
         Crfodb_SpawnLoot(pcrfodb, 0);
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(void *pheap, s32 cbElement, s32 celement, s32 cbAlign); /* extern */
+s32 CreateSlotheapSwAlign(void *pheap, s32 cbElement, s32 celement, s32 cbAlign);
 
-/* reference counts: the first user of each slot heap creates it */
+/* the reference counts of the slot heaps: the first user of each creates it */
 extern s32 B_002DD2E0;
 
 extern s32 B_002DD2E4;
@@ -188,43 +188,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitSlotheaps_13d400(s32 fInit, s32 grfPhase) {
-    s32 cusers0;
-    s32 cusers1;
-    s32 cusers2;
-    s32 cusers3;
-    s32 cusers4;
-    s32 cusers5;
-
-    if ((grfPhase == 0xFFFF) && (fInit != 0)) {
-        cusers0 = B_002DD2E0 + 1;
-        B_002DD2E0 = cusers0;
-        if (cusers0 == 1) {
+void StaticInitSlotheaps_13d400(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        cusers1 = B_002DD2E4 + 1;
-        B_002DD2E4 = cusers1;
-        if (cusers1 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        cusers2 = B_002DD2E8 + 1;
-        B_002DD2E8 = cusers2;
-        if (cusers2 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        cusers3 = B_002DD2EC + 1;
-        B_002DD2EC = cusers3;
-        if (cusers3 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        cusers4 = B_002DD2F0 + 1;
-        B_002DD2F0 = cusers4;
-        if (cusers4 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        cusers5 = B_002DD2F4 + 1;
-        B_002DD2F4 = cusers5;
-        if (cusers5 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

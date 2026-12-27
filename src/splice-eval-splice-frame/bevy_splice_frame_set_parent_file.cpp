@@ -180,7 +180,7 @@ extern "C" FRAMEHANDLE *PframeClone(FRAMEHANDLE *result, CFrame *src, u64 arg0)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -232,7 +232,7 @@ void frame__static_initialization_and_destruction_0(s32 initialize, s32 priority
 }
 
 extern "C" {
-s32 frame__static_initialization_and_destruction_0_128118(s32, s32); /* extern */
+s32 frame__static_initialization_and_destruction_0_128118(s32, s32);
 
 void frame__static_initialization_and_destruction_0_thunk(void) {
     frame__static_initialization_and_destruction_0_128118(1, STATIC_INIT_PRIORITY);

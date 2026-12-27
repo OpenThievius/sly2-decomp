@@ -8,6 +8,16 @@
 
 struct RUMPAT;
 
+/* RUMBLE::rums */
+enum RUMS {
+    RUMS_Nil = -1,            /* TriggerRumbleRumpat: makes the next SetRumbleRums apply */
+    RUMS_Off = 0,             /* no pattern may be started */
+    RUMS_Idle = 1,
+    RUMS_Actuating = 2,       /* a pattern is running */
+    RUMS_StoppingToIdle = 3,  /* the actuators are stopped for a few frames, then idle */
+    RUMS_StoppingToOff = 4    /* the same, then off */
+};
+
 struct RUMBLE {
     /* 0x0 */ s32 nPort;
     /* 0x4 */ s32 nSlot;
