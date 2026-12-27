@@ -8,14 +8,13 @@ extern "C" void bevy_camera_follow_activity(ACT *, int, void *);
 void SpendJtGadgetPower(void *, int);
 void StartAttach(void *, int, void *, int);
 void func_00141D38(void *, int);
-void SetMurrayState(void *, int);
+void SetMurrayState(MURRAY *, int);
 void func_001B8D30(void *, int);
 }
 extern "C" void UseMurrayGadget(MURRAY *pmurray, int gadget)
 {
     B_002DEB30.priority = gadget;
     bevy_camera_follow_activity(&B_002DEB30, 0x3C, pmurray);
-    void *plo;
     switch (gadget) {
     case 0x14:
         SpendJtGadgetPower(pmurray, gadget);

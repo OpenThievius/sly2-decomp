@@ -12,8 +12,6 @@ void InitJtPipe(void *, void *);
 void func_00144638(void *, void *);
 void SetAloInteract(JT *, int, int);
 }
-// The `0x12F0 = 0x10F0 = 1` chain is two plain stores: 0x10F0 before the 0x10D4/0x10D8 float chain, 0x12F0 after the 0x1144 store. The
-// scheduler keeps a store that needs no constant register last in source order, which puts 0x10F0 before 0x10D8 as in retail.
 void InitJt(JT *pjt)
 {
     InitStep(pjt);
@@ -28,15 +26,15 @@ void InitJt(JT *pjt)
     pjt->field_0x103C = 20.0f;
     pjt->field_0x1048 = 125.0f;
     pjt->field_0x10F0 = 1;
-    pjt->field_0x10D4 = pjt->field_0x10D8 = 1.0f;
-    pjt->field_0x1138 = 1.5f;
-    pjt->field_0x113C = 2.5f;
-    pjt->field_0x1140 = 3.0f;
-    pjt->field_0x1144 = 5.0f;
+    pjt->uFadeScale = pjt->uFadeScaleOther = 1.0f;
+    pjt->dtGlanceMin = 1.5f;
+    pjt->dtGlanceMax = 2.5f;
+    pjt->dtGlanceWaitMin = 3.0f;
+    pjt->dtGlanceWaitMax = 5.0f;
     pjt->fGadgetsAllowed = 1;
     pjt->field_0x1020 = 100.0f;
     pjt->nPowerMax = 100;
-    pjt->field_0x1304 = -60.0f;
+    pjt->tPowerUse = -60.0f;
     pjt->focusMode = -1;
     pjt->focusKind = -1;
     pjt->sidDefault = -1;

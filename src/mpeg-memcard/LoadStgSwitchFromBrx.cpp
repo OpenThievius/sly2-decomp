@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "alloc.h"
 #include "stgswitch.h"
@@ -6,45 +7,47 @@ extern "C" void *AllocateBackMemory(ALLOCREQ *);
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void CSo_LoadFromBrx(STGSWITCH *, void *);
-static inline ALLOCREQ *Aligned(ALLOCREQ *request)
+static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
 {
-    request->cbAlign = 0x10;
-    return request;
+    preq->cbAlign = 0x10;
+    return preq;
 }
+/* Loads into scratch arrays of the largest size, then copies what was used into the world's memory. anode[-1] is a stage
+   of its own, so the array is allocated and copied from one node before anode. */
 void LoadStgSwitchFromBrx(STGSWITCH *pstgsw, void *pbis)
 {
-    char frame[0x10];
-    CStackFrame_Construct(frame);
+    CSTACKFRAME frame;
+    CStackFrame_Construct(&frame);
     ALLOCREQ req;
-    req.cb = 0x40;
+    req.cb = CSTGCLASS_MAX * sizeof(STGCLASS);
     pstgsw->aclass = (STGCLASS *)AllocateBackMemory(Aligned(&req));
-    req.cb = 0x200;
-    pstgsw->anode = (STGNODE *)((char *)AllocateZeroedBackMemory(Aligned(&req)) + 0x10);
+    req.cb = CSTGNODE_MAX * sizeof(STGNODE);
+    pstgsw->anode = (STGNODE *)AllocateZeroedBackMemory(Aligned(&req)) + 1;
     CSo_LoadFromBrx(pstgsw, pbis);
-    STGCLASS *table = pstgsw->aclass;
+    STGCLASS *aclass = pstgsw->aclass;
     pstgsw->istage = 0;
-    req.cb = pstgsw->cclass * 8;
-    pstgsw->aclass = (STGCLASS *)PvAllocSwCopyImpl__FiPv(Aligned(&req), table);
+    req.cb = pstgsw->cclass * sizeof(STGCLASS);
+    pstgsw->aclass = (STGCLASS *)PvAllocSwCopyImpl__FiPv(Aligned(&req), aclass);
     if (pstgsw->cstage != 0) {
         req.cbAlign = 0x10;
-        req.cb = pstgsw->cstage * 0x10 + 0x10;
-        pstgsw->anode = (STGNODE *)((char *)PvAllocSwCopyImpl__FiPv(&req, (char *)pstgsw->anode - 0x10) + 0x10);
-        for (int iGroup = -1; iGroup < pstgsw->cstage; iGroup++) {
-            STGNODE *pgroup = pstgsw->anode + iGroup;
-            STGENT *entries = pgroup->aent;
-            req.cb = pgroup->count * 8;
-            pgroup->aent = (STGENT *)PvAllocSwCopyImpl__FiPv(Aligned(&req), entries);
-            for (int iEntry = 0; iEntry < pgroup->count; iEntry++) {
-                STGENT *pentry = pgroup->aent + iEntry;
-                if (pentry->kind == 0xC) {
-                    void *value = pentry->pv;
+        req.cb = pstgsw->cstage * sizeof(STGNODE) + sizeof(STGNODE);
+        pstgsw->anode = (STGNODE *)PvAllocSwCopyImpl__FiPv(&req, pstgsw->anode - 1) + 1;
+        for (int istage = -1; istage < pstgsw->cstage; istage++) {
+            STGNODE *pnode = pstgsw->anode + istage;
+            STGENT *aent = pnode->aent;
+            req.cb = pnode->count * sizeof(STGENT);
+            pnode->aent = (STGENT *)PvAllocSwCopyImpl__FiPv(Aligned(&req), aent);
+            for (int ient = 0; ient < pnode->count; ient++) {
+                STGENT *pent = pnode->aent + ient;
+                if (pent->kind == STGENTK_TaskStates) {
+                    void *pv = pent->pv;
                     req.cb = 8;
-                    pentry->pv = PvAllocSwCopyImpl__FiPv(Aligned(&req), value);
+                    pent->pv = PvAllocSwCopyImpl__FiPv(Aligned(&req), pv);
                 }
             }
         }
     } else {
         pstgsw->anode = 0;
     }
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }

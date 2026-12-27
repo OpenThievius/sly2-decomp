@@ -2,14 +2,14 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct VJOY;
-extern "C" int FVjoyButtonHeld(VJOY *, int);
+struct JOY;
+extern "C" int FVjoyButtonHeld(JOY *, int grfbtn);
 
-extern "C" CRef RefCallFVjoyButtonHeld(VJOY *object, int count, CRef *args)
+extern "C" CRef RefCallFVjoyButtonHeld(JOY *pjoy, int count, CRef *args)
 {
     int aotyp = 5;
-    int button;
-    CRef refResult = RefSetArgsFromSplice(1, args, &aotyp, &button);
-    refResult.SetBool(FVjoyButtonHeld(object, button) != 0);
-    return refResult;
+    int grfbtn;
+    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &grfbtn);
+    ref.SetBool(FVjoyButtonHeld(pjoy, grfbtn) != 0);
+    return ref;
 }

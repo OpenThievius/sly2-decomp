@@ -18,8 +18,8 @@ extern "C" int func_00172658(GOAL *pgoal)
 {
     if ((((STEPGUARD *)pgoal->pstep)->grf & 2) == 0 || ((STEPGUARD *)pgoal->pstep)->field_0xE78 == 2)
         return 1;
-    void *ptarget = ((STEPGUARD *)pgoal->pstep)->field_0xE74;
-    if (ptarget == 0)
+    LO *ptarget = ((STEPGUARD *)pgoal->pstep)->field_0xE74;
+    if (!ptarget)
         return 0;
     QW posTarget = PosLoWorld(ptarget);
     float distTarget = DistanceXy(posTarget, PosLoWorld(pgoal->pstep));

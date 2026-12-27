@@ -8,6 +8,38 @@
 #include "so.h"
 #include "dl.h"
 
+#define CID_STGSWITCH 0x62
+/* The stage ids StepStgSwitch treats specially: before the first stage and after the last. */
+#define OID_STGSWITCH_RESET 0x609
+#define OID_STGSWITCH_FINISH 0x60A
+
+/* STGENT::kind */
+enum STGENTK {
+    STGENTK_AddObject = 0,
+    STGENTK_RemoveObject = 1,
+    STGENTK_ShowGlob = 2,
+    STGENTK_HideGlob = 3,
+    STGENTK_EnablePart = 4,
+    STGENTK_DisablePart = 5,
+    STGENTK_SelectObject = 6, /* the object the later actions of the stage act on or at */
+    STGENTK_ExplodeObject = 7,
+    STGENTK_JoltCamera = 8,
+    STGENTK_RumblePad = 9,
+    STGENTK_DifficultyBreak = 10,
+    STGENTK_SpliceEvent = 11,
+    STGENTK_TaskStates = 12
+};
+/* STGSWITCH::grfFx */
+enum GRFSTGFX {
+    GRFSTGFX_Cancel = 1,
+    GRFSTGFX_Jolt = 2,
+    GRFSTGFX_Rumble = 4,
+    GRFSTGFX_Break = 8
+};
+enum {
+    CSTGCLASS_MAX = 8,
+    CSTGNODE_MAX = 0x20
+};
 /* One action of a stage (8 bytes): StepStgSwitch runs it forward or backward by kind (0 and 1 Add and Remove an object found by arg,
    2 to 5 call the stage helpers), LoadStgSwitchFromBrx copies the kind 0xC ones' payload. */
 struct STGENT {
@@ -15,6 +47,7 @@ struct STGENT {
     union {
         s32 arg;  /* kinds 0 to 5: the object's oid or the helper's argument */
         void *pv; /* kind 0xC: a payload LoadStgSwitchFromBrx copies */
+        s32 *an;  /* kind 0xC: the same payload as func_001BBD48 fills it, two words */
     };
 };
 /* One class a hitter may be of (8 bytes): AddStgSwitchClass appends, func_001BADF0 matches the toucher against cid. */

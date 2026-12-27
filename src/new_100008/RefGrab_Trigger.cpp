@@ -3,13 +3,14 @@
 #include "cref.h"
 #include "pzo_hide.h"
 #include "refsplice.h"
+
 extern "C" void func_00181780(GRAB *);
 
 extern "C" CRef RefGrab_Trigger(GRAB *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef result;
+    result.SetTag(TAGK_Void);
     func_00181780(object);
-    return refResult;
+    return result;
 }

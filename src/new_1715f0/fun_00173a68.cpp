@@ -9,8 +9,6 @@
 #include "matrix3q.h"
 #include "so_sm_api.h"
 
-struct MESSAGE { void **ppactor; };
-
 extern SW B_003DD490;
 extern "C" {
 void UpdateLo(GUARDSPAWNER *);
@@ -33,7 +31,7 @@ void func_00173A68(GUARDSPAWNER *spawner)
 {
     QW position[1];
     MATRIX3Q rotation;
-    int goal;
+    int fFlip;
     UpdateLo(spawner);
     QW focus = PosSpawnerFocus(spawner);
     func_00173D18(spawner, focus);
@@ -47,9 +45,9 @@ void func_00173A68(GUARDSPAWNER *spawner)
             return;
     }
     ALERT *alert = 0;
-    void *base = PpoSwFocusBase(&B_003DD490);
-    if (base) {
-        alert = PalertFind(base);
+    void *pfocus = PpoSwFocusBase(&B_003DD490);
+    if (pfocus) {
+        alert = PalertFind(pfocus);
         if (alert) {
             if (alert->cguard == 0) {
                 alert = 0;
@@ -68,19 +66,19 @@ void func_00173A68(GUARDSPAWNER *spawner)
             }
         }
     }
-    void *handle = 0;
+    void *palertGuard = 0;
     if (alert && alert->cguard == 1)
-        handle = alert->apguard[0];
-    GUARDSPAWNSLOT *slot = func_00173E78(spawner, handle);
+        palertGuard = alert->apguard[0];
+    GUARDSPAWNSLOT *slot = func_00173E78(spawner, palertGuard);
     if (!slot)
         return;
-    GUARDSPAWNPOINT *point = func_00173F18(spawner, focus, position, &rotation, &goal);
+    GUARDSPAWNPOINT *point = func_00173F18(spawner, focus, position, &rotation, &fFlip);
     if (!point)
         return;
     spawner->posLast = focus;
     if (slot->pactor)
         func_00173928(spawner, slot, 0, 1);
-    STEPGUARD *actor = func_00174490(spawner, point, position, &rotation, goal);
+    STEPGUARD *actor = func_00174490(spawner, point, position, &rotation, fFlip);
     if (!actor)
         return;
     SetAloAlpha(actor, 0.01f);
@@ -92,9 +90,9 @@ void func_00173A68(GUARDSPAWNER *spawner)
     slot->ppoint = point;
     spawner->cSlot++;
     point->fBusy = 1;
-    MESSAGE message;
-    message.ppactor = (void **)&actor;
+    void *parg;
+    parg = &actor;
     spawner->tNext = g_2dded0.t + D_002BE5D8;
-    spawner->HandleSpliceEvent(0x19, 0, 1, (sptr)&message, 0);
+    spawner->HandleSpliceEvent(0x19, 0, 1, (sptr)&parg, 0);
 }
 }

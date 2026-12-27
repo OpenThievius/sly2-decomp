@@ -1,20 +1,18 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
-extern "C" void Mount_SetStateAnim(BASIC *, int, int, int);
+extern "C" void Mount_SetStateAnim(BASIC *, int index, int oid, int flags);
 extern const ARGTYPES<3> RO_002A4078;
 
 CRef RefCall1800D8(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<3> aotyp;
-    int a;
-    int b;
-    int c;
-    aotyp = RO_002A4078;
-    RefSetArgsFromSplice(3, args, &aotyp, &a, &b, &c);
+    ARGTYPES<3> aotyp = RO_002A4078;
+    int index;
+    int oid;
+    int flags;
+    RefSetArgsFromSplice(3, args, &aotyp, &index, &oid, &flags);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    Mount_SetStateAnim(object, a, b, c);
+    Mount_SetStateAnim(object, index, oid, flags);
     return ref;
 }

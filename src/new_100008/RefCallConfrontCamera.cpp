@@ -2,18 +2,17 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 extern "C" const ARGTYPES<5> RO_002A3DE0;
-extern "C" void AddSeqRecordConfrontCamera(BASIC *, QW, QW, float, float, int);
+extern "C" void AddSeqRecordConfrontCamera(BASIC *, QW position, QW degrees, int field44, float field30, float field40);
 CRef RefCallConfrontCamera(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<5> aotyp = RO_002A3DE0;
-    VECTOR v0, v1;
-    float v2, v3;
-    int v4;
-    RefSetArgsFromSplice(5, args, &aotyp, &v0, &v1, &v2, &v3, &v4);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    AddSeqRecordConfrontCamera(object, *(QW *)&v0, *(QW *)&v1, v2, v3, v4);
-    return refResult;
+    VECTOR position, degrees;
+    float field30, field40;
+    int field44;
+    RefSetArgsFromSplice(5, args, &aotyp, &position, &degrees, &field30, &field40, &field44);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddSeqRecordConfrontCamera(object, *(QW *)&position, *(QW *)&degrees, field44, field30, field40);
+    return ref;
 }

@@ -7,7 +7,7 @@ void RemoveGuardPriorityClass(STEPGUARD *guard, int cid)
     for (int index = 0; index < guard->cgroup; index++) {
         int *list = guard->agroup;
         if (list[index] == cid) {
-            memmove(&list[index], &list[index + 1], (guard->cgroup - index) * 4 - 4);
+            memmove(&list[index], &list[index + 1], (guard->cgroup - index) * sizeof(int) - sizeof(int));
             guard->cgroup -= 1;
         }
     }

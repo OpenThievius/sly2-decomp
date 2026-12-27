@@ -35,13 +35,13 @@ void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)
         ppoint = &point;
         if (pjt == PpoSwFocusBase(&B_003DD490)) {
             launch = func_0019F3F8(pjt, &point, 0.0f);
-            QW toward = VectorSub(launch, pjt->pxfLinear->matWorld.row[3]);
-            float reach = DtSolveJumpLaunch(toward, pjt->pphys->dvGravity, 1000.0f, -1000.0f, 1.0f, -1.0f);
-            if (D_FLT_002BF940 < reach) {
+            QW toLaunch = VectorSub(launch, pjt->pxfLinear->matWorld.row[3]);
+            float dtLaunch = DtSolveJumpLaunch(toLaunch, pjt->pphys->dvGravity, 1000.0f, -1000.0f, 1.0f, -1.0f);
+            if (dtLaunch > D_FLT_002BF940) {
                 QW offset = VectorSub(launch, pjt->posLocal);
-                s32 saved = pjt->field_0x9E4;
+                s32 saved9E4 = pjt->field_0x9E4;
                 pjt->TranslateToPos(offset);
-                pjt->field_0x9E4 = saved;
+                pjt->field_0x9E4 = saved9E4;
                 SetStepRadTargetDir(pjt, B_002DDF40.mat.row[0]);
                 pjt->Slot30(&pjt->matHeading);
                 SetResetFlag__FP2CM(&B_002DDF40);

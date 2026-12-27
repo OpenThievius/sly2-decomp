@@ -1,16 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
-extern "C" void AddJsgContext(BASIC *, int);
+struct JSG;
+extern "C" void AddJsgContext(JSG *, int);
 
-extern "C" CRef RefCallAddJsgContext(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddJsgContext(JSG *jsg, int count, CRef *args)
 {
     int aotyp = 6;
-    int value;
-    RefSetArgsFromSplice(1, args, &aotyp, &value);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    AddJsgContext(object, value);
-    return refResult;
+    int arg0;
+    RefSetArgsFromSplice(1, args, &aotyp, &arg0);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddJsgContext(jsg, arg0);
+    return ref;
 }

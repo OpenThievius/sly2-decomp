@@ -1,22 +1,20 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 
-struct Raw12 { ARGTYPES<2> x; int z; };
-extern "C" void Chaser_SetStateAngleRanges(BASIC *, int, void *, void *);
-extern "C" const Raw12 RO_002A4098;
+struct BASIC;
+extern "C" void Chaser_SetStateAngleRanges(BASIC *, int, VECTOR *, VECTOR *);
+extern "C" const ARGTYPES<3> RO_002A4098;
 
 CRef RefChaser_SetStateAngleRanges(BASIC *object, int count, CRef *args)
 {
-    Raw12 types;
-    char v1[16];
-    char v2[16];
-    int a;
-    types = RO_002A4098;
-    RefSetArgsFromSplice(3, args, &types, &a, v1, v2);
-    CRef ref;
-    ref.SetTag(TAGK_Void);
-    Chaser_SetStateAngleRanges(object, a, v1, v2);
-    return ref;
+    ARGTYPES<3> aotyp = RO_002A4098;
+    VECTOR vec1;
+    VECTOR vec2;
+    int arg;
+    RefSetArgsFromSplice(3, args, &aotyp, &arg, &vec1, &vec2);
+    CRef result;
+    result.SetTag(TAGK_Void);
+    Chaser_SetStateAngleRanges(object, arg, &vec1, &vec2);
+    return result;
 }

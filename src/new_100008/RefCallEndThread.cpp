@@ -2,14 +2,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void *AddSeqRecordEndThread(BASIC *);
+struct JSG;
+extern "C" void AddSeqRecordEndThread(JSG *);
 
-extern "C" CRef RefCallEndThread(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallEndThread(JSG *jsg, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    AddSeqRecordEndThread(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddSeqRecordEndThread(jsg);
+    return ref;
 }
 

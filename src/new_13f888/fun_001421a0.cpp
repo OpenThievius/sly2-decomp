@@ -1,17 +1,18 @@
-#include "types.h"
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "jt.h"
 
 extern "C" {
-void Carry_Attach(s32, s32);
-void Carry_Detach(s32);
-void SetJtAttach5(s32, s32);
+void Carry_Attach(void *, s32);
+void Carry_Detach(void *);
+void SetJtAttach5(JT *, s32);
 
-void func_001421A0(s32 arg0, s32 arg1) {
-    SetJtAttach5(arg0, 0);
-    if (arg1 != 0) {
-        Carry_Attach(arg0 + 0x900, arg1);
+void func_001421A0(JT *pjt, s32 ptarget) {
+    SetJtAttach5(pjt, 0);
+    if (ptarget != 0) {
+        Carry_Attach(pjt->PvAttachCarry(), ptarget);
         return;
     }
-    Carry_Detach(arg0 + 0x900);
+    Carry_Detach(pjt->PvAttachCarry());
 }
 
 }

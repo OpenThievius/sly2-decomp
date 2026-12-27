@@ -29,7 +29,7 @@ extern "C" void func_001BB250(STGSWITCH *pstg)
             if (pclass->field_0x4 != 0 && FIsBasicDerivedFrom(pox->pso, pclass->cid)) {
                 if (!(pstg->grfso & 0x03000000))
                     SetStgSwitchHitter(pstg, pox->pso, 0);
-                if (FIsBasicDerivedFrom(pox->pso, 0x62)) {
+                if (FIsBasicDerivedFrom(pox->pso, CID_STGSWITCH)) {
                     STGSWITCH *pstgOther = (STGSWITCH *)pox->pso;
                     int iclsOther = 0;
                     while (iclsOther < pstgOther->cclass) {

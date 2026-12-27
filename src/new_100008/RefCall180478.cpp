@@ -1,16 +1,17 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
-extern "C" void func_00180478(BASIC *, int);
+struct SOHITTURNER;
+struct SO;
+extern "C" void func_00180478(SOHITTURNER *, SO *psoIgnore);
 
-extern "C" CRef RefCall180478(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCall180478(SOHITTURNER *psohit, int count, CRef *args)
 {
     int aotyp[1] = {0x2030};
-    int a;
-    RefSetArgsFromSplice(1, args, aotyp, &a);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    func_00180478(object, a);
-    return refResult;
+    SO *psoIgnore;
+    RefSetArgsFromSplice(1, args, aotyp, &psoIgnore);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_00180478(psohit, psoIgnore);
+    return ref;
 }

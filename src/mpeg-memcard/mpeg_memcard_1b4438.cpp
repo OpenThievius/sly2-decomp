@@ -13,9 +13,9 @@ extern SW B_003DD490;
 
 extern "C" void InitSo(SO *);
 
-extern "C" void func_001B4438(SO *obj) {
-    InitSo(obj);
-    obj->grfso &= ~(1ULL << 35);
+extern "C" void func_001B4438(SO *pso) {
+    InitSo(pso);
+    pso->grfso &= ~(1ULL << 35);
 }
 
 extern "C" void *InitRenderNodeStack(void *);
@@ -46,27 +46,27 @@ extern SO *B_003E0714;
 void func_001B44D8(int *pcgeom, GEOM ***papgeom)
 {
     SO *pso;
-    int total = 0;
+    int cgeomMax = 0;
     for (pso = B_003E0714; pso != 0; pso = (SO *)pso->ploNextCid)
-        total += pso->cgeom;
+        cgeomMax += pso->cgeom;
     ALLOCREQ req;
-    req.cb = total * 4;
+    req.cb = cgeomMax * 4;
     req.cbAlign = 0x10;
     GEOM **apgeom = (GEOM **)AllocateBackMemory(&req);
-    GEOM **next = apgeom;
+    GEOM **ppgeom = apgeom;
     for (pso = B_003E0714; pso != 0; pso = (SO *)pso->ploNextCid) {
-        for (int index = 0; index < pso->cgeom; index++) {
-            GEOM *pgeom = &pso->ageom[index];
+        for (int igeom = 0; igeom < pso->cgeom; igeom++) {
+            GEOM *pgeom = &pso->ageom[igeom];
             if ((pgeom->grf & (1ULL << 48)) == 0)
-                *next++ = pgeom;
+                *ppgeom++ = pgeom;
         }
     }
-    *pcgeom = (s32)(next - apgeom);
+    *pcgeom = (s32)(ppgeom - apgeom);
     *papgeom = apgeom;
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

@@ -6,7 +6,6 @@ int FIsPoSwFocusBase(PO *ppo);
 int ZapFInvulnerable(void *pvZap, int grf);
 extern PO *B_003D4A54;
 
-/* JT slot 76 (FInvulnerable) */
 int FInvulnerableJt(JT *pjt, int grf) {
     if (pjt->binocPhase == 1) return 1;
     if (pjt->jmpState == 0x15) return 1;

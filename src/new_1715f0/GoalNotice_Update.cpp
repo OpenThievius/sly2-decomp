@@ -8,13 +8,11 @@
 #include "phys.h"
 #include "pathzone.h"
 #include "link.h"
+#include "act.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-
-/* what STEPGUARD::field_0xFC4 points at: only its divisor at 0x20 is read, here */
-struct DIVISOR { u8 unknown_0x0[0x20]; float gDivisor; };
 
 extern "C" {
 void func_001EEF98(GOALNOTICE *);
@@ -40,14 +38,14 @@ extern float B_FLT_003E1BE8;
 #define B_FLT_003E1BE8 (*(float *)&B_003DD490.tNoticeNext)
 #endif
 
-static inline PATHZONE *ZoneOf(STEPGUARD *pstep)
+static inline PATHZONE *ZoneOf(STEPGUARD *pguard)
 {
-    PHYS *pphys = pstep->pphys;
+    PHYS *pphys = pguard->pphys;
     LINK *plink = 0;
-    if (pphys != 0)
+    if (pphys)
         plink = pphys->plink;
     PATHZONE *pzone = 0;
-    if (plink != 0)
+    if (plink)
         pzone = plink->zone;
     return pzone;
 }
@@ -67,14 +65,14 @@ extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
         switch (state) {
         case 0:
         case 3:
-            if (func_001EF0A8(pgoal) == 0) {
-                if (func_00209098((STEPGUARD *)pgoal->pstep) != 0) {
+            if (!func_001EF0A8(pgoal)) {
+                if (func_00209098((STEPGUARD *)pgoal->pstep)) {
                     GoalNotice_SetState(pgoal, 5);
-                } else if (func_00176060(pgoal) != 0) {
+                } else if (func_00176060(pgoal)) {
                     GoalNotice_SetState(pgoal, 4);
-                } else if (func_00175FF0(pgoal) != 0) {
+                } else if (func_00175FF0(pgoal)) {
                     GoalNotice_SetState(pgoal, 1);
-                } else if (func_00175D00(pgoal) != 0) {
+                } else if (func_00175D00(pgoal)) {
                     GoalNotice_SetState(pgoal, 2);
                 } else {
                     QW pos = PosLoWorld(pgoal->ptarget);
@@ -82,13 +80,13 @@ extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
                     float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(pos, posStep))));
                     if (((STEPGUARD *)pgoal->pstep)->mode == 8 || ((STEPGUARD *)pgoal->pstep)->mode == 13) {
                         if (((STEPGUARD *)pgoal->pstep)->field_0xFC4 != 0)
-                            distance /= ((DIVISOR *)((STEPGUARD *)pgoal->pstep)->field_0xFC4)->gDivisor;
+                            distance /= ((VECTOR *)&((ACT1 *)((STEPGUARD *)pgoal->pstep)->field_0xFC4)->posTarget)->x;
                     }
                     PATHZONE *pzone = PpathzoneFindPos(pos, 1);
                     if (pgoal->state != 0) {
                         if (pgoal->state == 3) {
-                            STEPGUARD *pstepFar = (STEPGUARD *)pgoal->pstep;
-                            if (distance < pstepFar->gNear && pzone == ZoneOf(pstepFar)) {
+                            STEPGUARD *pguardFar = (STEPGUARD *)pgoal->pstep;
+                            if (distance < pguardFar->gNear && pzone == ZoneOf(pguardFar)) {
                                 GoalNotice_SetState(pgoal, 0);
                             } else if (pgoal->pzone != pzone || FMoved(pos, pgoal->posLast)) {
                                 pgoal->pzone = pzone;
@@ -99,26 +97,26 @@ extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
                             }
                         }
                     } else {
-                        STEPGUARD *pstepNear = (STEPGUARD *)pgoal->pstep;
-                        if (pstepNear->gFar < distance || pzone != ZoneOf(pstepNear))
+                        STEPGUARD *pguardNear = (STEPGUARD *)pgoal->pstep;
+                        if (pguardNear->gFar < distance || pzone != ZoneOf(pguardNear))
                             GoalNotice_SetState(pgoal, 3);
                     }
                 }
             }
             break;
         case 1:
-            if (func_00209098((STEPGUARD *)pgoal->pstep) != 0) {
+            if (func_00209098((STEPGUARD *)pgoal->pstep)) {
                 GoalNotice_SetState(pgoal, 5);
-            } else if (func_001EF0A8(pgoal) == 0) {
-                if (FGoalReactDone(pgoal->pgoalChild) != 0)
+            } else if (!func_001EF0A8(pgoal)) {
+                if (FGoalReactDone(pgoal->pgoalChild))
                     GoalNotice_SetState(pgoal, 0);
             }
             break;
         case 2:
-            if (func_00209098((STEPGUARD *)pgoal->pstep) != 0) {
+            if (func_00209098((STEPGUARD *)pgoal->pstep)) {
                 GoalNotice_SetState(pgoal, 5);
-            } else if (func_001EF0A8(pgoal) == 0) {
-                if (func_0017B7F8(pgoal->pgoalChild) != 0)
+            } else if (!func_001EF0A8(pgoal)) {
+                if (func_0017B7F8(pgoal->pgoalChild))
                     GoalNotice_SetState(pgoal, 0);
             }
             break;
@@ -132,7 +130,7 @@ extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
             break;
         }
     } while (state != pgoal->state);
-    STEPGUARD *pstepEnd = (STEPGUARD *)pgoal->pstep;
-    if (pstepEnd->fActive != 0 && state < 4 && state >= 0 && pstepEnd->tMin <= g_2dded0.t && B_FLT_003E1BE8 <= g_2dded0.t)
-        func_0020B140(pstepEnd, pgoal->ptarget);
+    STEPGUARD *pguard = (STEPGUARD *)pgoal->pstep;
+    if (pguard->fActive != 0 && state < 4 && state >= 0 && g_2dded0.t >= pguard->tMin && g_2dded0.t >= B_FLT_003E1BE8)
+        func_0020B140(pguard, pgoal->ptarget);
 }

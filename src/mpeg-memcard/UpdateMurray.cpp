@@ -5,9 +5,11 @@
 #include "sly2.h"
 #include "vectorquad.h"
 #include "joy.h"
+#include "asega.h"
+#include "clock.h"
 extern "C" {
 void BuildJtTargetList(void *, void *, int);
-int FAsegaGone(int);
+int FAsegaGone(void *);
 int FPoxaPairInteracts(void *, void *, void *);
 void MoveMurrayAttack(void *);
 void RecalcSwOxfFilterForObject(void *, void *);
@@ -32,85 +34,79 @@ extern char B_003DD490;
 extern QW D_002C08F0;
 extern float D_FLT_002C08E4;
 extern QW RO_002A2DE0;
-extern float g_2dded0;
 }
 
-static inline void StoreNegatedVelocity(MURRAY *self, QW v)
+static inline void SetVelGoalReversed(MURRAY *pmurray, QW v)
 {
     VECTORQUAD scale;
     scale.q = VectorFromFloat(-1.0f);
-    self->velGoal = VectorScaleX(v, scale.q);
+    pmurray->velGoal = VectorScaleX(v, scale.q);
 }
 
-extern "C" void UpdateMurray(MURRAY *self)
+extern "C" void UpdateMurray(MURRAY *pmurray)
 {
     UpdateJt();
-    if (((self->grfo >> 0x3C) & 1) == 0)
+    if (((pmurray->grfo >> 0x3C) & 1) == 0)
         return;
-    int hAsega = *(int *)((char *)self + 0x190C);
-    if (hAsega != 0 && FAsegaGone(hAsega) != 0)
-        ReleaseAsegaHandle((char *)self + 0x190C);
-    BuildJtTargetList(&B_003DD490, self, 0xF8FA);
-    UpdateMurrayBinoc(self);
-    UpdateMurrayActive(self);
-    switch (self->state) {
+    if (pmurray->field_0x190C != 0 && FAsegaGone(pmurray->field_0x190C) != 0)
+        ReleaseAsegaHandle(&pmurray->field_0x190C);
+    BuildJtTargetList(&B_003DD490, pmurray, 0xF8FA);
+    UpdateMurrayBinoc(pmurray);
+    UpdateMurrayActive(pmurray);
+    switch (pmurray->state) {
     case 0:
-        SetSmaMask((int)self->field_0x1034, func_001430C8(self));
+        SetSmaMask((int)pmurray->field_0x1034, func_001430C8(pmurray));
         break;
-    case 1: {
-        char *pblend = (char *)self + 0x1320;
-        SetStepRadTarget(self, self->pjoy->radStick);
-        SetRunBlendU(pblend, 1.0f);
-        UpdateRunBlendFootsteps(pblend);
+    case 1:
+        SetStepRadTarget(pmurray, pmurray->pjoy->radStick);
+        SetRunBlendU(pmurray->runBlendA, 1.0f);
+        UpdateRunBlendFootsteps(pmurray->runBlendA);
         break;
-    }
-    case 10: {
-        char *pblend = (char *)self + 0x1540;
-        SetStepRadTarget(self, self->pjoy->radStick);
-        SetRunBlendU(pblend, self->pjoy->uStick);
-        UpdateRunBlendFootsteps(pblend);
+    case 10:
+        SetStepRadTarget(pmurray, pmurray->pjoy->radStick);
+        SetRunBlendU(pmurray->runBlendC, pmurray->pjoy->uStick);
+        UpdateRunBlendFootsteps(pmurray->runBlendC);
         break;
-    }
     case 2:
-        bevy_player_p18_gadget_glide_steer((char *)self + 0x2C0);
+        bevy_player_p18_gadget_glide_steer(pmurray->PvJmp());
         break;
     case 13:
-        UpdateAttachMotion((char *)self + 0x4C0);
+        UpdateAttachMotion(pmurray->PvAttach());
         break;
     case 11:
-        MoveMurrayAttack(self);
+        MoveMurrayAttack(pmurray);
         break;
     case 12:
-        func_001B90B8(self);
+        func_001B90B8(pmurray);
         break;
     case 17: {
-        char *ptarget = (char *)self->field_0x1030;
-        StoreNegatedVelocity(self, func_00204E38(self, ptarget, *(float *)(ptarget + 0x1C)));
+        ASEGA *pasega = (ASEGA *)pmurray->field_0x1030;
+        SetVelGoalReversed(pmurray, func_00204E38(pmurray, pasega, pasega->tLocal));
         break;
     }
     case 18: {
-        char *ptarget = (char *)self->field_0x1030;
-        QW velocity = func_00204E38(self, ptarget, *(float *)(ptarget + 0x1C));
+        ASEGA *pasega = (ASEGA *)pmurray->field_0x1030;
+        QW velocity = func_00204E38(pmurray, pasega, pasega->tLocal);
         VectorHolder scale = VectorHolderFromFloat(-1.0f);
-        self->velGoal = VectorScaleX(velocity, scale.m_q);
-        SetAsegaSpeed(self->field_0x1030, self->pjoy->uStick);
-        SetStepRadTarget(self, self->pjoy->radStick);
+        pmurray->velGoal = VectorScaleX(velocity, scale.m_q);
+        SetAsegaSpeed(pmurray->field_0x1030, pmurray->pjoy->uStick);
+        SetStepRadTarget(pmurray, pmurray->pjoy->radStick);
         break;
     }
     }
-    UpdateMurrayStandOn(self);
-    UpdateZapPost((char *)self + 0xDF0);
-    if (self->psoDropped != 0 && self->field_0x1434 + 0.1f < g_2dded0) {
-        void *poxaDropped = self->psoDropped->poxa;
-        if (poxaDropped == 0 || FPoxaPairInteracts(&B_003DD490, self->poxa, poxaDropped) == 0)
-            self->psoDropped = 0;
-        if (self->psoDropped == 0)
-            RecalcSwOxfFilterForObject(&B_003DD490, self);
+    UpdateMurrayStandOn(pmurray);
+    UpdateZapPost(pmurray->PvZap());
+    if (pmurray->psoDropped != 0 && pmurray->field_0x1434 + 0.1f < g_2dded0.t) {
+        void *poxaDropped = pmurray->psoDropped->poxa;
+        if (poxaDropped == 0 || FPoxaPairInteracts(&B_003DD490, pmurray->poxa, poxaDropped) == 0)
+            pmurray->psoDropped = 0;
+        if (pmurray->psoDropped == 0)
+            RecalcSwOxfFilterForObject(&B_003DD490, pmurray);
     }
-    if (self->field_0x1ACC != 0) {
-        if (g_2dded0 - self->field_0x1AC8 < D_FLT_002C08E4)
-            func_0012D108(self->field_0x1ACC, D_002C08F0);
+    if (pmurray->field_0x1ACC != 0) {
+        if (g_2dded0.t - pmurray->field_0x1AC8 < D_FLT_002C08E4)
+            func_0012D108(pmurray->field_0x1ACC, D_002C08F0);
         else
-            func_0012D108(self->field_0x1ACC, RO_002A2DE0);
+            func_0012D108(pmurray->field_0x1ACC, RO_002A2DE0);
     }
 }

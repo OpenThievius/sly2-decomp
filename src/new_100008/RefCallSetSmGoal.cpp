@@ -1,22 +1,22 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 struct BASIC;
 extern "C" const ARGTYPES<5> RO_002A3C98;
 extern "C" void AddSeqRecordSetSmGoal(BASIC *, int, int, int, int, int);
 
 CRef RefCallSetSmGoal(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<5> aotyp;
-    int v0;
-    int v1;
-    int v2;
-    int v3;
-    int v4;
-    aotyp = RO_002A3C98;
-    RefSetArgsFromSplice(5, args, &aotyp, &v0, &v1, &v2, &v3, &v4);
-    CRef ref;
-    ref.SetTag(TAGK_Void);
-    AddSeqRecordSetSmGoal(object, v0, v1, v2, v3, v4);
-    return ref;
+    ARGTYPES<5> aotyp = RO_002A3C98;
+    int arg1;
+    int arg2;
+    int arg3;
+    int arg4;
+    int arg5;
+    RefSetArgsFromSplice(5, args, &aotyp, &arg1, &arg2, &arg3, &arg4, &arg5);
+    CRef result;
+    result.SetTag(TAGK_Void);
+    AddSeqRecordSetSmGoal(object, arg1, arg2, arg3, arg4, arg5);
+    return result;
 }

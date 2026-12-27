@@ -2,14 +2,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 struct JSG;
 extern "C" void StartJsgFocus(JSG *);
 
 extern "C" CRef RefCallStartJsgFocus(JSG *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef result;
+    result.SetTag(TAGK_Void);
     StartJsgFocus(object);
-    return refResult;
+    return result;
 }

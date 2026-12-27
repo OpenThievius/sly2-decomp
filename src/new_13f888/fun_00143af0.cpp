@@ -16,7 +16,6 @@ extern "C" SAVEPATH *func_00143AF0(JT *self, int idLoot)
         B_003D4A60.SetInt(ppath, idLoot);
     }
     {
-        /* the previous value comes back by value and dies after the argument (retail destroys the argument first) */
         CRef refOld = func_001D8B20(CRef(-1, TAGK_S32), self->Slot103(), RO_002A4DB0, 0);
     }
     return ppath;

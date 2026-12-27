@@ -2,14 +2,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void *AddSeqRecordCutCamera(BASIC *);
+struct JSG;
+extern "C" void AddSeqRecordCutCamera(JSG *);
 
-extern "C" CRef RefCallCutCamera(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallCutCamera(JSG *jsg, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    AddSeqRecordCutCamera(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddSeqRecordCutCamera(jsg);
+    return ref;
 }
 

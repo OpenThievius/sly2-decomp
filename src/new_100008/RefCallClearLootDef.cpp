@@ -2,14 +2,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void func_0013C440(BASIC *);
+struct LOOT;
+extern "C" void func_0013C440(LOOT *);
 
-extern "C" CRef RefCallClearLootDef(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallClearLootDef(LOOT *loot, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    func_0013C440(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_0013C440(loot);
+    return ref;
 }
 

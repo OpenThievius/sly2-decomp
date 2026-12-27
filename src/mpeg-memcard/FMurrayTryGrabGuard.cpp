@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "murray.h"
 #include "stepguard.h"
 #include "goals.h"
@@ -52,7 +52,7 @@ extern "C" int FMurrayTryGrabGuard(MURRAY *pmurray)
         fAttack = FButtonPressedWithin(pmurray->pjoy, 0x80, 0.15f) != 0;
     }
     if (fAttack) {
-        SetMurrayState(pmurray, 0xB);
+        SetMurrayState(pmurray, MURRAYS_Attack);
         SetMurrayAttackState(pmurray, 4);
         return 1;
     }

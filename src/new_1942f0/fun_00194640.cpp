@@ -2,22 +2,15 @@
 #include "attach.h"
 extern "C" {
 s32 func_00194640(ATTACH *pattach, int unused) {
-    s32 result;
-    s32 kind;
-
-    kind = pattach->kind;
-    switch (kind) {                              /* irregular */
+    switch (pattach->kind) {
     case 8:
-        if ((u32) (pattach->field_0x0C - 9) < 2U) {
-        case 12:
+        if (pattach->field_0x0C >= 9 && pattach->field_0x0C <= 10)
             return 1;
-        }
-        { result = 0; goto done; }
-    default:
-        { result = 0; goto done; }
+        break;
+    case 12:
+        return 1;
     }
-done:
-    return result;
+    return 0;
 }
 
 }

@@ -3,13 +3,14 @@
 #include "cref.h"
 #include "murray.h"
 #include "refsplice.h"
+
 extern "C" void StartMurrayFlop(MURRAY *);
 
 extern "C" CRef RefCallStartMurrayFlop(MURRAY *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef result;
+    result.SetTag(TAGK_Void);
     StartMurrayFlop(object);
-    return refResult;
+    return result;
 }

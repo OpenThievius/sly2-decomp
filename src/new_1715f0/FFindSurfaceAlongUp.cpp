@@ -23,7 +23,7 @@ extern "C" int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fStee
     CStackFrame_Construct(&frame);
     QW posStart = ScaleAddX(*ppos, g_2a2dc0, VectorHolderFromFloat(sStart).m_q);
     QW posEnd = ScaleAddX(*ppos, g_2a2dc0, VectorHolderFromFloat(sEnd).m_q);
-    if (pfnFilter == 0)
+    if (!pfnFilter)
         pfnFilter = (void *)FFilterHitTestDefault;
     LSG lsg;
     int cpso;

@@ -3,14 +3,14 @@
 #include "cref.h"
 #include "stepguard.h"
 #include "refsplice.h"
+
 extern "C" void ClearGuardIgnoredClasses(STEPGUARD *);
 
 extern "C" CRef func_001038B8(STEPGUARD *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef result;
+    result.SetTag(TAGK_Void);
     ClearGuardIgnoredClasses(object);
-    return refResult;
+    return result;
 }
-

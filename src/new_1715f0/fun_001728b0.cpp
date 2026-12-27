@@ -9,25 +9,9 @@
 #include "lm.h"
 #include "vectorquad.h"
 #include "targetlist.h"
+#include "goalsearch.h"
 
-/* A place to search, one entry of SEARCH: where it is and its heading from the guard's own, 0 to 2 pi (FAddSearchCand). */
-struct SEARCHCAND {
-    /* 0x0 */ QW pos;
-    /* 0x10 */ f32 rad;
-    u8 unknown_0x14[0xC];
-};
-
-/* The candidates around a guard: FAddSearchCand takes posCand, checks it against posOrigin and appends it to acand. */
-struct SEARCH {
-    /* 0x0 */ QW posOrigin;
-    /* 0x10 */ f32 radOrigin;
-    /* 0x14 */ s32 ccand;
-    u8 unknown_0x18[0x8];
-    /* 0x20 */ SEARCHCAND acand[64];
-    /* 0x820 */ QW posCand;
-};
-
-/* an object of the list B_003E1450 (its class is not recovered) */
+/* an object on the list SW::field_0x3FC0; its class is unknown */
 struct SOLISTED {
     u8 unknown_0x0[0x174];
     /* 0x174 */ DLE dle;
@@ -99,8 +83,8 @@ extern "C" void func_001728B0(GOALSEARCH *pgoal)
         dpos.v.z = 0.0f;
         QW normalDefault = g_2a2da0;
         QW normal = SqrtX(SquaredLength(dpos.q));
-        QW radius = VectorFromMemory(((ATTACHCYL *)pcyl)->heightOffset); // the radius; retail: lw rX,off(rY); qmtc2.ni rX
-        VECTORQUAD scale; // retail stores the scale (0x840($sp)) and does not read it back
+        QW radius = VectorFromMemory(((ATTACHCYL *)pcyl)->heightOffset); /* heightOffset is read as the cylinder's radius */
+        VECTORQUAD scale; /* stored, never read */
         scale.q = radius;
         if (LaneX(normal) < 0.0001f)
             normal = normalDefault;

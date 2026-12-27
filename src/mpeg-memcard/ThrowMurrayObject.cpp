@@ -18,18 +18,18 @@ void func_001F7A68(LO *plo, int mode);
 extern "C" void ThrowMurrayObject(MURRAY *pmurray)
 {
     DetachMurrayObject(pmurray);
-    LO *plo = ((CARRY *)pmurray->ploCarried)->pso;
+    LO *ploThrown = ((CARRY *)pmurray->ploCarried)->pso;
     pmurray->ploCarried = 0;
-    if ((int)(plo->grfo >> 60) & 1) {
-        if (FIsBasicDerivedFrom(plo, 0x38))
-            func_00209FB8(plo);
-        float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(PosLoWorld(plo), pmurray->posThrowTarget))));
+    if ((int)(ploThrown->grfo >> 60) & 1) {
+        if (FIsBasicDerivedFrom(ploThrown, 0x38))
+            func_00209FB8(ploThrown);
+        float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(PosLoWorld(ploThrown), pmurray->posThrowTarget))));
         float time = distance / pmurray->field_0x1414;
-        QW position = PosLoWorld(plo);
+        QW position = PosLoWorld(ploThrown);
         QW target = pmurray->posThrowTarget;
-        QW gravity = GetSoDvGravity(plo);
+        QW gravity = GetSoDvGravity(ploThrown);
         QW velocity = VelBallistic(position, target, gravity, time);
-        plo->Slot35(velocity);
-        func_001F7A68(plo, 2);
+        ploThrown->Slot35(velocity);
+        func_001F7A68(ploThrown, 2);
     }
 }

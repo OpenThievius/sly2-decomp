@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 extern "C" {
-/* the 16-byte result slot func_002013D8 fills is the frame's, as retail has it (cref.h's CRef is 8 bytes) */
+/* the 16-byte result slot func_002013D8 fills */
 struct REFSLOT {
     u8 unknown_0x0[0x10];
 };

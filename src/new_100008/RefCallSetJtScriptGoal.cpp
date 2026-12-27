@@ -2,17 +2,19 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3B78;
 extern "C" void func_00142540(BASIC *, int, QW);
+
 CRef RefCallSetJtScriptGoal(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B78;
-    int a;
-    VECTOR b;
-    RefSetArgsFromSplice(2, args, &aotyp, &a, &b);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    func_00142540(object, a, *(QW *)&b);
-    return refResult;
+    int arg;
+    VECTOR vec;
+    RefSetArgsFromSplice(2, args, &aotyp, &arg, &vec);
+    CRef result;
+    result.SetTag(TAGK_Void);
+    func_00142540(object, arg, *(QW *)&vec);
+    return result;
 }

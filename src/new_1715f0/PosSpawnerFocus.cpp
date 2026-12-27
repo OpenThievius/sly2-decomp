@@ -8,9 +8,8 @@ extern CM B_002DDF40;
 extern SW B_003DD490;
 
 s128 PosSpawnerFocus(struct GUARDSPAWNER *pspawner) {
-    if (PpoSwFocusBase(&B_003DD490) != 0) {
+    if (PpoSwFocusBase(&B_003DD490))
         return PosLoWorld(PpoSwFocusBase(&B_003DD490));
-    }
     return B_002DDF40.mat.row[3];
 }
 }

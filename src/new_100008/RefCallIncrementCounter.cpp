@@ -2,14 +2,14 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct SNDMANAGER;
-extern "C" void func_001FEE90(SNDMANAGER *);
+struct SNDSYSTEM;
+extern "C" void func_001FEE90(SNDSYSTEM *);
 
-extern "C" CRef RefCallIncrementCounter(SNDMANAGER *object, int count, CRef *args)
+extern "C" CRef RefCallIncrementCounter(SNDSYSTEM *psnd, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    func_001FEE90(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_001FEE90(psnd);
+    return ref;
 }

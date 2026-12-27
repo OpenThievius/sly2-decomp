@@ -2,14 +2,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 struct ASEG;
 extern "C" float TFindAsegLabel__FP4ASEG3OID(ASEG *, int);
 
 extern "C" CRef RefCallTFindAsegLabel(ASEG *object, int count, CRef *args)
 {
-    int aotyp = 6;
+    int aotyp[1] = {6};
     int oid;
-    CRef refResult = RefSetArgsFromSplice(1, args, &aotyp, &oid);
-    refResult.SetF32(TFindAsegLabel__FP4ASEG3OID(object, oid));
-    return refResult;
+    CRef result = RefSetArgsFromSplice(1, args, aotyp, &oid);
+    result.SetF32(TFindAsegLabel__FP4ASEG3OID(object, oid));
+    return result;
 }

@@ -89,7 +89,7 @@ extern "C" void func_00205910(STEP *step, LM *plm, int cpos, QW *apos)
     GEOM **apgeom;
     CStackFrame_Construct(pframe);
     IntersectSwBoundingSphere(&B_003DD490, mat.row[3], radius, FFilterHitTestDefault, step->poxa, &cgeom, &apgeom);
-    for (int i = 0; i < D_002C3CE4; i++)
+    for (int iiteration = 0; iiteration < D_002C3CE4; iiteration++)
     {
         QW up = mat.row[2];
         for (int ipos = 0; ipos < cpos; ipos++)
@@ -101,7 +101,7 @@ extern "C" void func_00205910(STEP *step, LM *plm, int cpos, QW *apos)
             else
             {
                 QW posReach = pos.q;
-                *(QW *)&aposGround[ipos] = ScaleAddX(posReach, up, VectorHolderFromMemory(D_002C3CE0).m_q); // retail: lw rX,off(rY); qmtc2.ni rX
+                *(QW *)&aposGround[ipos] = ScaleAddX(posReach, up, VectorHolderFromMemory(D_002C3CE0).m_q);
             }
         }
         QW normal = NormalizeOrFallback(CrossProduct(VectorSub(*(QW *)&aposGround[1], *(QW *)&aposGround[0]), VectorSub(*(QW *)&aposGround[2], *(QW *)&aposGround[0])), g_2a2dc0);
@@ -135,7 +135,7 @@ void func_00205D10(void) {
 
 }
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

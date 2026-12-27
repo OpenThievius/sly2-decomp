@@ -9,14 +9,14 @@
 #include "stepguard.h"
 #include "xf.h"
 #include "clq.h"
-struct SELFSCALE { CLQ curve; float unknown_0xC; LM lm; };
+struct STEPGUARDSCALE { CLQ curve; float unknown_0xC; LM lm; };
 #ifdef __mips__
-extern "C" SELFSCALE B_003E1A60;
+extern "C" STEPGUARDSCALE B_003E1A60;
 #else
 /* the world's field, by name where the host layout differs */
 #include "sw.h"
 extern "C" SW B_003DD490;
-#define B_003E1A60 (*(SELFSCALE *)B_003DD490.field_0x45D0)
+#define B_003E1A60 (*(STEPGUARDSCALE *)B_003DD490.field_0x45D0)
 #endif
 extern "C" float D_002C3D4C;
 extern "C" CLQ D_002C3D50;
@@ -68,21 +68,22 @@ extern "C" void RenderStepguardSelf(STEPGUARD *pstepguard)
     float scale = GLimitLm(&B_003E1A60.lm, Quadratic(&B_003E1A60.curve, sCamera));
     float scaleXy = scale;
     float scaleZ = scale;
+    const float dtWobble = 0.85f;
     float dt = g_2dded0.t - pstepguard->field_0x360;
-    if (dt < 0.85f) {
+    if (dt < dtWobble) {
         float uSine = (sinf(dt * D_002C3D4C) + 1.0f) * 0.5f;
-        float wobble = GLerpLm(&D_002C3D60, uSine) * GLimitLm(&g_2bbb60, Quadratic(&D_002C3D50, dt / 0.85f));
+        float wobble = GLerpLm(&D_002C3D60, uSine) * GLimitLm(&g_2bbb60, Quadratic(&D_002C3D50, dt / dtWobble));
         scaleXy = 1.0f - wobble;
         scaleZ = wobble + 1.0f;
     }
     matScale.mat[0][0] = scaleXy;
     matScale.mat[1][1] = scaleXy;
     matScale.mat[2][2] = scaleZ;
-    VECTOR vec;
-    vec.x = (1.0f - scaleXy) * pstepguard->vecLocal.x;
-    vec.y = (1.0f - scaleXy) * pstepguard->vecLocal.y;
-    vec.z = (1.0f - scaleZ) * pstepguard->vecLocal.z;
-    __as__6VECTORG9VU_VECTOR(&matScale.row[3], *(QW *)&vec);
+    VECTOR offset;
+    offset.x = (1.0f - scaleXy) * pstepguard->vecLocal.x;
+    offset.y = (1.0f - scaleXy) * pstepguard->vecLocal.y;
+    offset.z = (1.0f - scaleZ) * pstepguard->vecLocal.z;
+    __as__6VECTORG9VU_VECTOR(&matScale.row[3], *(QW *)&offset);
     matScale.mat[3][3] = 1.0f;
     MATRIX4 matWorld = pstepguard->pxfRoot->matWorld;
     MATRIX4 matDraw = MultiplyMatrix4(MultiplyMatrix4(matWorld, matScale), InvertMatrix4Affine(&matWorld));

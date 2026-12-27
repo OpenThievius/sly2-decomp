@@ -1,11 +1,12 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "jt.h"
 #include "types.h"
 extern "C" {
 s32 func_00143C78(JT *self) {
     if (self->field_0x204 != 0) return 0;
-    s32 b = self->attachKind;
-    if (b < 5) {
-        if (b >= 3) return 4;
+    s32 attachKind = self->attachKind;
+    if (attachKind < 5) {
+        if (attachKind >= 3) return 4;
     }
     if (self->jmpState != -1) return 1;
     switch (self->zapState) {

@@ -2,14 +2,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void func_001F8238(BASIC *);
+struct SO;
+extern "C" void func_001F8238(SO *);
 
-extern "C" CRef RefCallClearAloSelectedOid(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallClearAloSelectedOid(SO *pso, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    func_001F8238(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_001F8238(pso);
+    return ref;
 }
 

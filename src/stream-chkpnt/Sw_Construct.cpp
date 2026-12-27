@@ -2,8 +2,7 @@
 #include "swcb.h"
 #include "swheaps.h"
 #include "basicvptr.h"
-/* What Sw_Construct writes outside SW's declared fields: the vtable pointer it sets by hand (as a compiler-made constructor
-   would). */
+/* Sw_Construct sets SW's vtable pointer by hand, as a constructor would. */
 extern "C" {
 void *CreateSlotheapSwAlign(SLOTHEAP *, int, int, int);
 void InitDl__FP2DLi(void *, int);
@@ -32,8 +31,8 @@ SW *Sw_Construct(SW *this_)
     CreateSlotheapSwAlign(&this_->field_0x3E44, 0x30, 0x40, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapHitfx, HITFX_SIZE, 0x40, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapRipg, RIPG_SIZE, 0x10, 0x10);
-    int cb = GetEffectSlotSize();
-    CreateSlotheapSwAlign(&this_->slotheapRip, (cb != 0) ? cb : RIP_SIZE, 0x80, 0x10);
+    int sizeEffect = GetEffectSlotSize();
+    CreateSlotheapSwAlign(&this_->slotheapRip, (sizeEffect != 0) ? sizeEffect : RIP_SIZE, 0x80, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapBlipg, BLIPG_SIZE, 0x28, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapBlip, BLIP_SIZE, 0x80, 0x40);
     CreateSlotheapSwAlign(&this_->slotheapBlipSp, 0x560, 8, 0x10);
@@ -85,22 +84,22 @@ SW *Sw_Construct(SW *this_)
     InitSl(&this_->slStream, 0x4C);
     for (u32 i = 0; i < 0x200; i++)
         InitSl(&this_->aslOid[i], LO_NEXT_OID_OFFSET);
-    f32 *phsv = (f32 *)&this_->hsvFog;
-    f32 *pv2 = this_->field_0x45E0;
-    f32 *pv3 = this_->field_0x45D0;
-    u32 *pgrf = this_->grfLightSlotFree;
-    SL *psl = this_->aslCid;
+    f32 *pflFog = (f32 *)&this_->hsvFog;
+    f32 *pgStepguardLm = this_->field_0x45E0;
+    f32 *pgStepguardClq = this_->field_0x45D0;
+    u32 *pgrfSlotFree = this_->grfLightSlotFree;
+    SL *pslCid = this_->aslCid;
     for (s32 i = 0xC6; i >= 0; i--) {
-        InitSl(psl, LO_NEXT_CID_OFFSET);
-        psl++;
+        InitSl(pslCid, LO_NEXT_CID_OFFSET);
+        pslCid++;
     }
     for (u32 i = 0; i < 0x200; i++)
         InitSl(&this_->field_0x1838[i], SCOPE_NEXT_OID_OFFSET);
-    float fd = D_002C3E6C, fc = D_002C3E68, fb = D_002C3E64, fa = D_002C3E60;
-    float denom = fb - fa;
+    float scaleNear = D_002C3E6C, scaleFar = D_002C3E68, dNear = D_002C3E64, dFar = D_002C3E60;
+    float dRange = dNear - dFar;
     ((f32 *)&this_->hsvFog)[0] = 180.0f;
-    phsv[1] = 255.0f;
-    phsv[2] = 255.0f;
+    pflFog[1] = 255.0f;
+    pflFog[2] = 255.0f;
     this_->scaleFog = 90.0f;
     this_->field_0x3E64 = 128.0f;
     this_->field_0x3E68 = 96.0f;
@@ -109,18 +108,18 @@ SW *Sw_Construct(SW *this_)
     this_->field_0x3C80 = -1;
     this_->field_0x3C8C = -1;
     this_->fAaoxDirty = 1;
-    this_->field_0x45E0[0] = fd;
+    this_->field_0x45E0[0] = scaleNear;
     this_->field_0x3F10 = -2;
     this_->alphaFog = 0;
-    pv2[1] = fc;
-    this_->field_0x45D0[0] = (fb * fc - fa * fd) / denom;
-    pv3[1] = (fd - fc) / denom;
-    pv3[2] = 0;
+    pgStepguardLm[1] = scaleFar;
+    this_->field_0x45D0[0] = (dNear * scaleFar - dFar * scaleNear) / dRange;
+    pgStepguardClq[1] = (scaleNear - scaleFar) / dRange;
+    pgStepguardClq[2] = 0;
     this_->field_0x4740 = -1;
     this_->field_0x4750 = -60.0f;
     this_->tL3 = -60.0f;
     this_->fLightsDirty = 1;
-    memset(pgrf, -1, 0x20);
+    memset(pgrfSlotFree, -1, 0x20);
     return this_;
 }
 }

@@ -3,11 +3,12 @@
 #include "cref.h"
 #include "lo.h"
 #include "refsplice.h"
-extern "C" LO *PloLeaseCloneObject(LO *, int);
+struct CLONEPOOL;
+extern "C" LO *PloLeaseCloneObject(CLONEPOOL *, int);
 
-extern "C" CRef RefCallPloLeaseCloneObject(LO *object, int count, CRef *args)
+extern "C" CRef RefCallPloLeaseCloneObject(CLONEPOOL *ppool, int count, CRef *args)
 {
-    CRef refResult = RefSetArgsFromSplice(0, args, 0);
-    refResult.SetBasic(PloLeaseCloneObject(object, 0));
-    return refResult;
+    CRef ref = RefSetArgsFromSplice(0, args, 0);
+    ref.SetBasic(PloLeaseCloneObject(ppool, 0));
+    return ref;
 }

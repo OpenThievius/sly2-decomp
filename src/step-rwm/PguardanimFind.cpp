@@ -3,15 +3,9 @@
 #include "stepguard.h"
 GUARDANIM *PguardanimFind(STEPGUARD *owner, u64 key)
 {
-    int index = 0;
-    int count = owner->canim;
-    if (index < count) {
-        GUARDANIM *anim = owner->aanim;
-        do {
-            index++;
-            if (anim->grf == key) return anim;
-            anim++;
-        } while (index < count);
+    for (int index = 0; index < owner->canim; index++) {
+        GUARDANIM *anim = &owner->aanim[index];
+        if (anim->grf == key) return anim;
     }
     return 0;
 }

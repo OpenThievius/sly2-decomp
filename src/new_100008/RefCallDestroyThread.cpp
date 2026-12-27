@@ -1,16 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
-extern "C" void AddSeqRecordDestroyThread(BASIC *, int);
+struct JSG;
+extern "C" void AddSeqRecordDestroyThread(JSG *, int);
 
-extern "C" CRef RefCallDestroyThread(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallDestroyThread(JSG *jsg, int count, CRef *args)
 {
     int aotyp = 6;
-    int value;
-    RefSetArgsFromSplice(1, args, &aotyp, &value);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    AddSeqRecordDestroyThread(object, value);
-    return refResult;
+    int arg0;
+    RefSetArgsFromSplice(1, args, &aotyp, &arg0);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddSeqRecordDestroyThread(jsg, arg0);
+    return ref;
 }

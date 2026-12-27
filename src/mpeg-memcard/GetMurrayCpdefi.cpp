@@ -7,7 +7,7 @@ extern "C" void func_0019EA00(void *, unsigned *);
 
 void GetMurrayCpdefi(MURRAY *murray, unsigned *flags)
 {
-    if (murray->state != 0) {
+    if (murray->state != MURRAYS_Stand) {
         if (murray->state != 0x10) {
             if (murray->field_0x4CC != 0)
                 murray->field_0x1080 = g_2dded0.t;
@@ -15,17 +15,17 @@ void GetMurrayCpdefi(MURRAY *murray, unsigned *flags)
     }
     GetJtCpdefi(murray, flags);
     switch (murray->state) {
-    case 11:
+    case MURRAYS_Attack:
         if (murray->focusKind != 4) break;
-    case 3:
+    case MURRAYS_Flop:
     case 9:
     case 12:
         *flags |= 1;
         break;
-    case 15:
+    case MURRAYS_CarryThrow:
         func_00220388(murray->PvCarry(), flags);
         break;
-    case 20:
+    case MURRAYS_Pipe:
         func_0019EA00(murray->PvPipe(), flags);
         break;
     }

@@ -1,18 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3C70;
-extern "C" void AddRhythmCrowd(BASIC *, int, int);
+extern "C" void AddRhythmCrowd(BASIC *, int oid, int oidCheer);
 CRef RefAddRhythmCrowd(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<2> types;
-    int a;
-    int b;
-    types = RO_002A3C70;
-    RefSetArgsFromSplice(2, args, &types, &a, &b);
+    ARGTYPES<2> aotyp = RO_002A3C70;
+    int oid;
+    int oidCheer;
+    RefSetArgsFromSplice(2, args, &aotyp, &oid, &oidCheer);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddRhythmCrowd(object, a, b);
+    AddRhythmCrowd(object, oid, oidCheer);
     return ref;
 }

@@ -16,12 +16,11 @@ void func_0020BD78(JUMPANIM *);
 
 void BindAnimref(ANIMREF *ref, STEPGUARD *owner)
 {
-    if (ref->kind != 2) {
-        if (ref->kind == 3) {
-            LoadDirAnimSet(ref->pdata);
-            return;
-        }
-    } else {
+    switch (ref->kind) {
+    case 3:
+        LoadDirAnimSet(ref->pdata);
+        return;
+    case 2:
         LoadJumpAnim(ref->pdata, owner);
         return;
     }
@@ -31,7 +30,7 @@ void BindAnimref(ANIMREF *ref, STEPGUARD *owner)
         case 0x6D:
             if (PeaFindAsegLabel(plo, 0x22) != 0) {
                 ref->kind = 2;
-                ref->pdata = func_0020C010(0x40);
+                ref->pdata = func_0020C010(sizeof(JUMPANIM));
                 func_0020BD78((JUMPANIM *)ref->pdata);
                 ((JUMPANIM *)ref->pdata)->pobject = plo;
                 LoadJumpAnim(ref->pdata, owner);

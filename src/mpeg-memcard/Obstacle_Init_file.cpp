@@ -21,6 +21,17 @@
 extern SW B_003DD490;
 #endif
 
+/* OBSTACLE::convk: a convex outline, and one that is convex but wound the other way until Obstacle_PostLoad reverses it */
+enum CONVK {
+    CONVK_Convex = 3,
+    CONVK_Reversed = 4
+};
+/* the points a hull keeps, and the groups PobstacleGroupAlloc makes at a time */
+enum {
+    CCV_HULL_MAX = 0x20,
+    COBSTACLEGROUP_BATCH = 0x10
+};
+
 void InitDl(DL *, int);
 
 extern "C" void InitCrv(void *);
@@ -28,7 +39,7 @@ extern "C" void InitCrv(void *);
 extern "C" void Obstacle_Init(OBSTACLE *self)
 {
     InitCrv(self);
-    self->field_0x1E8 = -1;
+    self->generationPlanes = -1;
     InitDl(&self->members, 0x1D0);
 }
 
@@ -91,11 +102,6 @@ extern "C" void RemoveDlEntry(s32 *, OBSTACLE *);
 
 extern "C" void RemoveLoHierarchy();
 
-#ifdef __mips__
-extern "C" s32 B_003E1A4C;
-#else
-#endif
-
 extern "C" void Obstacle_RemoveLoHierarchy(OBSTACLE *obstacle) {
     RemoveLoHierarchy();
     OBSTACLE *group = obstacle->group;
@@ -142,10 +148,6 @@ extern "C" int OrientXy(QW first, QW second, QW third)
     return 0;
 }
 
-extern "C" int CmpPosXy(QW, QW);
-
-extern "C" int OrientXy(QW, QW, QW);
-
 extern "C" int Obstacle_IposWrap(OBSTACLE *, int);
 
 extern "C" int func_001BC2F8(OBSTACLE *obstacle)
@@ -154,13 +156,12 @@ extern "C" int func_001BC2F8(OBSTACLE *obstacle)
         return 2;
     }
     int crossings = 0;
-    int index = 0;
     int turn = 0;
     MATRIX4 mat = *obstacle->PmatWorld();
     const QW *apos = obstacle->apos;
-    int prevCmp = CmpPosXy(TransformPoint(apos[0], mat.row[0], mat.row[1], mat.row[2], mat.row[3]),
+    int cmpPrev = CmpPosXy(TransformPoint(apos[0], mat.row[0], mat.row[1], mat.row[2], mat.row[3]),
                            TransformPoint(apos[1], mat.row[0], mat.row[1], mat.row[2], mat.row[3]));
-    for (; index < obstacle->ccv - 1; index++) {
+    for (int index = 0; index < obstacle->ccv - 1; index++) {
         int first = Obstacle_IposWrap(obstacle, index);
         int second = Obstacle_IposWrap(obstacle, first + 1);
         int third = Obstacle_IposWrap(obstacle, second + 1);
@@ -170,11 +171,11 @@ extern "C" int func_001BC2F8(OBSTACLE *obstacle)
         QW pos0 = TransformPoint(apos[first], mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
         int cmp = CmpPosXy(pos1, pos2);
         if (cmp != 0) {
-            if (cmp == -prevCmp) {
+            if (cmp == -cmpPrev) {
                 crossings++;
             }
         }
-        prevCmp = cmp;
+        cmpPrev = cmp;
         int orient = OrientXy(pos0, pos1, pos2);
         if (orient != 0) {
             if (orient == -turn) {
@@ -187,9 +188,9 @@ extern "C" int func_001BC2F8(OBSTACLE *obstacle)
         return turn == 0;
     switch (turn) {
     case -1:
-        return 4;
+        return CONVK_Reversed;
     case 1:
-        return 3;
+        return CONVK_Convex;
     default:
         return 2;
     }
@@ -200,8 +201,7 @@ extern "C" int Obstacle_IposWrap(OBSTACLE *p, int ipos)
     int cpos = p->ccv;
     int iposWrapped = ipos % cpos;
     if (!(iposWrapped >= 0)) {
-        int before = iposWrapped - 1;
-        iposWrapped = before + cpos;
+        iposWrapped += cpos - 1;
     } else {
         if (iposWrapped == cpos - 1) {
             iposWrapped = 0;
@@ -212,8 +212,6 @@ extern "C" int Obstacle_IposWrap(OBSTACLE *p, int ipos)
 
 extern "C" void PostLoLoad(OBSTACLE *);
 
-extern "C" int func_001BC2F8(OBSTACLE *);
-
 extern "C" float UMaxCrv(OBSTACLE *);
 
 extern "C" void MeasureCrv(OBSTACLE *);
@@ -223,8 +221,10 @@ extern "C" void Obstacle_PostLoad(OBSTACLE *pobstacle)
     PostLoLoad(pobstacle);
     int convk = func_001BC2F8(pobstacle);
     pobstacle->convk = convk;
-    if (convk != 3) {
-      if (convk == 4) {
+    switch (convk) {
+    case CONVK_Convex:
+        break;
+    case CONVK_Reversed: {
         int cswap = pobstacle->ccv / 2;
         float uMax = UMaxCrv(pobstacle);
         for (int iswap = 0; iswap < cswap; iswap++) {
@@ -241,8 +241,8 @@ extern "C" void Obstacle_PostLoad(OBSTACLE *pobstacle)
             pobstacle->au[iposOther] = uMax - pobstacle->au[iposOther];
         }
         MeasureCrv(pobstacle);
-        pobstacle->convk = 3;
-      }
+        pobstacle->convk = CONVK_Convex;
+    }
     }
 }
 
@@ -342,8 +342,6 @@ extern "C" int ClsgClipEdgeToObstacle(OBSTACLE *pobstacle, QW pos0, QW pos1, int
     return clsg;
 }
 
-extern "C" void Obstacle_UpdatePlanes(OBSTACLE *obstacle);
-
 extern "C" s32 FObstacleContainsPos(OBSTACLE *obstacle, QW pos)
 {
     Obstacle_UpdatePlanes(obstacle);
@@ -361,11 +359,8 @@ extern "C" void GetPathPosFromS(CRV *, float, void *, int);
 
 extern "C" int FClipEdgeToPathzone(void *ppathzone, QW posFrom, QW posTo, int grf);
 
-// The obstacle's outline (apos, through its world matrix) and the path from sFrom to sTo must stay inside the
-// pathzone: tried first with grf 0, then with grf 1. Returns the attempt that fits, or 2. icvFrom, the result, the
-// transformed point and the address of posPrev live in reload's spill slots (0x60, 0x64, 0x70, 0x80), not in locals.
-// GetPathPosFromS takes s before the position, as in the matched func_001BD560 and func_001BD718: with s last, as
-// FFindCrvSInPathzone declares it, the argument moves of the first call come out in another order.
+// Follows the obstacle's outline (apos, through its world matrix) from sFrom to sTo, with or against the order of its
+// points, clipping each edge to the pathzone: tried with grf 0, then with grf 1. Returns the attempt that stays inside, or 2.
 int func_001BCAC0(OBSTACLE *obstacle, void *pathzone, float sFrom, float sTo, int forward)
 {
     MATRIX4 mat;
@@ -425,9 +420,9 @@ extern "C" float SMaxCrv(CRV *);
 
 int FFindCrvSInPathzone(CRV *pcrv, PATHZONE *ppathzone, float s, float sRange, float *psFound, int fSafe);
 
-// Finds the obstacle's curve points nearest s and *psExit inside the pathzone (unsafe first, then safe), stores the
-// second in *psExit, and picks the direction around the obstacle: 1 or 2 from which way func_001BCAC0 finds clear, by
-// the arc length (scaled by the mode) when both are equal, 4 when no point or no way is found.
+// Finds the curve points of the obstacle nearest s and *psExit that are inside the pathzone (trying fSafe 0, then 1) and
+// stores the second in *psExit. Returns the way around the obstacle to take: 1 backward, 2 forward, whichever
+// func_001BCAC0 finds clearer (when they are equal, the shorter arc, weighted by mode), or 4 when there is none.
 extern "C" int func_001BCCE0(OBSTACLE *pobstacle, PATHZONE *ppathzone, float *psExit, int mode, float s)
 {
     float as[2];
@@ -473,36 +468,31 @@ extern "C" int func_001BCCE0(OBSTACLE *pobstacle, PATHZONE *ppathzone, float *ps
     return 4;
 }
 
-struct PATHZONE;
-
 extern "C" float g_2c0abc;
 
 extern "C" float SWrapCrv(CRV *, float);
-
-extern "C" void GetPathPosFromS(CRV *, float, void *, int);
 
 extern "C" int FPosInPathzone(PATHZONE *, QW, int);
 
 int FFindCrvSInPathzone(CRV *pcrv, PATHZONE *ppathzone, float s, float sRange, float *psFound, int fSafe)
 {
-    struct { QW posMinus; QW posPlus; } l;
+    QW posMinus;
+    QW posPlus;
     float ds = 0.0f;
-    if (sRange > 0.0f) {
-        do {
-            float sWrapped = SWrapCrv(pcrv, s - ds);
-            GetPathPosFromS(pcrv, sWrapped, &l.posMinus, 0);
-            if (FPosInPathzone(ppathzone, l.posMinus, fSafe)) {
-                if (psFound) *psFound = sWrapped;
-                return 1;
-            }
-            sWrapped = SWrapCrv(pcrv, s + ds);
-            GetPathPosFromS(pcrv, sWrapped, &l.posPlus, 0);
-            if (FPosInPathzone(ppathzone, l.posPlus, fSafe)) {
-                if (psFound) *psFound = sWrapped;
-                return 1;
-            }
-            ds += g_2c0abc;
-        } while (ds < sRange);
+    while (ds < sRange) {
+        float sWrapped = SWrapCrv(pcrv, s - ds);
+        GetPathPosFromS(pcrv, sWrapped, &posMinus, 0);
+        if (FPosInPathzone(ppathzone, posMinus, fSafe)) {
+            if (psFound) *psFound = sWrapped;
+            return 1;
+        }
+        sWrapped = SWrapCrv(pcrv, s + ds);
+        GetPathPosFromS(pcrv, sWrapped, &posPlus, 0);
+        if (FPosInPathzone(ppathzone, posPlus, fSafe)) {
+            if (psFound) *psFound = sWrapped;
+            return 1;
+        }
+        ds += g_2c0abc;
     }
     return 0;
 }
@@ -522,25 +512,20 @@ extern "C" const float RO_002A76D4;
 void Obstacle_AddToPathzone(OBSTACLE *pobstacle)
 {
     struct Locals {
-        char frame[0x10];
+        CSTACKFRAME frame;
         ALLOCREQ req;
         QW mat[4];
     } locals;
-    CStackFrame_Construct(locals.frame);
+    CStackFrame_Construct(&locals.frame);
     ALLOCREQ *preq = &locals.req;
-    preq->cb = pobstacle->ccv * 0x10 - 1;
+    preq->cb = pobstacle->ccv * sizeof(QW) - 1;
     preq->cbAlign = 0x10;
     QW *aposWorld = (QW *)AllocateBackMemory(preq);
     const MATRIX4 *pmatWorld = pobstacle->PmatWorld();
-    const QW *rows = (const QW *)pmatWorld;
-    QW row0 = rows[0];
-    locals.mat[0] = row0;
-    QW row1 = rows[1];
-    locals.mat[1] = row1;
-    QW row2 = rows[2];
-    locals.mat[2] = row2;
-    QW row3 = rows[3];
-    locals.mat[3] = row3;
+    QW row0 = locals.mat[0] = pmatWorld->row[0];
+    QW row1 = locals.mat[1] = pmatWorld->row[1];
+    QW row2 = locals.mat[2] = pmatWorld->row[2];
+    QW row3 = locals.mat[3] = pmatWorld->row[3];
     QW first = TransformPoint(pobstacle->apos[0], row0, row1, row2, row3);
     pobstacle->posMin = first;
     pobstacle->posMax = first;
@@ -552,15 +537,15 @@ void Obstacle_AddToPathzone(OBSTACLE *pobstacle)
         pobstacle->posMax = VectorMaxXyz(pobstacle->posMax, world);
         aposWorld[ipos] = world;
     }
-    ((float *)&pobstacle->posMin)[2] = RO_002A76D0;
-    ((float *)&pobstacle->posMax)[2] = RO_002A76D4;
+    ((VECTOR *)&pobstacle->posMin)->z = RO_002A76D0;
+    ((VECTOR *)&pobstacle->posMax)->z = RO_002A76D4;
     PATHZONE *ppathzone = PpathzoneFindPos(PosLoWorld(pobstacle), 0);
     if (ppathzone == 0) {
-        CStackFrame_Destructor(locals.frame, 2);
+        CStackFrame_Destructor(&locals.frame, 2);
         return;
     }
     AddPathzoneObstacle(ppathzone, pobstacle);
-    CStackFrame_Destructor(locals.frame, 2);
+    CStackFrame_Destructor(&locals.frame, 2);
 }
 
 extern "C" {
@@ -589,17 +574,12 @@ int FFindDlEntry_1BD218(void *, void *);
 
 void AppendDlEntry_1BD218(void *, void *);
 
-// Retail stores the iterator into g_2dd2fc and keeps list->offset in a register before it loads the
-// first member (lw 0x1C4 after the global store, addu with the kept offset): the first item is read
-// through the pushed iterator (current starts at the list head, as in ReleaseEffectOwner and UpdateCodes),
-// and PushDli reads the old head as it->next = g_2dd2fc. A draft that read list->first directly let
-// the scheduler hoist that load above the push (score 12).
+// Returns the members to the obstacles waiting for a pathzone and the group to the free groups.
 void ObstacleGroup_Dissolve(OBSTACLE *group)
 {
     DLI iterator;
     PushDli(&iterator, &group->members);
-    for (char *item = (char *)PvStep(&iterator); item != 0; item = (char *)PvStep(&iterator)) {
-        OBSTACLE *member = (OBSTACLE *)item;
+    for (OBSTACLE *member = (OBSTACLE *)PvStep(&iterator); member != 0; member = (OBSTACLE *)PvStep(&iterator)) {
         RemoveDlEntry_1BD218(&group->members, member);
         member->group = 0;
         if (!FFindDlEntry_1BD218(B_003E1A4C_1BD218, member))
@@ -647,7 +627,7 @@ extern "C" void Obstacle_UpdatePlanes(OBSTACLE *obstacle)
     s32 generation = 0;
     if (pxf != 0)
         generation = pxf->generation;
-    if (obstacle->field_0x1E8 != generation) {
+    if (obstacle->generationPlanes != generation) {
         MATRIX4 mat = *obstacle->PmatWorld();
         QW pos = TransformPoint(obstacle->apos[0], mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
         for (s32 ipos = 1; ipos < obstacle->ccv; ipos++) {
@@ -657,7 +637,7 @@ extern "C" void Obstacle_UpdatePlanes(OBSTACLE *obstacle)
             normal = ScaleByReciprocalX(normal, SqrtX(SquaredLength(normal)));
             InitPlaneFromNormalPos(&((QW *)obstacle->pplanes)[ipos - 1], normal, posPrev);
         }
-        obstacle->field_0x1E8 = generation;
+        obstacle->generationPlanes = generation;
     }
 }
 
@@ -671,6 +651,7 @@ extern "C" float SMaxCrv(CRV *);
 
 extern "C" int ClsgClipEdgeToObstacle_1BD560(OBSTACLE *, QW, QW, int, LSG *);
 
+// Steps along the curve from sStart until a step crosses the obstacle: returns -1 and the hit, or 3 if the walk ends first.
 int func_001BD560(OBSTACLE *pobs, CRV *pcrv, float sStart, int fForward, VECTOR *pposHit, float *psHit)
 {
     VECTOR posPrev;
@@ -719,46 +700,50 @@ extern float g_2c0ac4;
 
 extern char B_003DD020[];
 
-extern "C" float SWrapCrv_1BD718(void *, float);
+extern "C" float SWrapCrv_1BD718(CRV *, float);
 
-extern "C" void GetPathPosFromS_1BD718(void *, float, QW *, void *);
+extern "C" void GetPathPosFromS_1BD718(CRV *, float, QW *, void *);
 
-extern "C" void *PobstacleFindEdgeBlocker_1BD718(void *, void *, QW, QW);
+extern "C" OBSTACLE *PobstacleFindEdgeBlocker_1BD718(PATHZONE *, void *, QW, QW);
 
-extern "C" void FindCrvClosestPointAll(void *, QW, void *, int, int, int, float *);
+extern "C" void FindCrvClosestPointAll(OBSTACLE *, QW, void *, int, int, int, float *);
 
-extern "C" int func_001BD560_1BD718(void *, void *, float, int, QW *, int);
+extern "C" int func_001BD560_1BD718(OBSTACLE *, CRV *, float, int, QW *, int);
 
 extern "C" int func_001BCCE0(OBSTACLE *, PATHZONE *, float *, int, float);
 
-struct Locals { QW posTarget; QW posExit; float sPos; float sFar; };
-
-extern "C" int func_001BD718(float sNow, QW pos, void *ppathzone, void *pquery, void *pcrv, int fForward, void **ppobstacle, float *psExit)
+// When an obstacle blocks the straight way from pos to the curve just ahead of sNow: the way around it to take
+// (func_001BCCE0's), from the point where the curve leaves it (*psExit, when asked for). 0 when nothing blocks.
+extern "C" int func_001BD718(float sNow, QW pos, PATHZONE *ppathzone, void *pquery, CRV *pcrv, int fForward, OBSTACLE **ppobstacle, float *psExit)
 {
-    Locals l;
+    QW posTarget;
+    QW posExit;
+    float sPos;
+    float sFar;
     float sWrapped;
     if (fForward != 0)
         sWrapped = SWrapCrv_1BD718(pcrv, sNow + g_2c0ac4);
     else
         sWrapped = SWrapCrv_1BD718(pcrv, sNow - g_2c0ac4);
-    GetPathPosFromS_1BD718(pcrv, sWrapped, &l.posTarget, 0);
-    void *pobstacle = PobstacleFindEdgeBlocker_1BD718(ppathzone, pquery, pos, l.posTarget);
+    GetPathPosFromS_1BD718(pcrv, sWrapped, &posTarget, 0);
+    OBSTACLE *pobstacle = PobstacleFindEdgeBlocker_1BD718(ppathzone, pquery, pos, posTarget);
     if (ppobstacle != 0)
         *ppobstacle = pobstacle;
     if (pobstacle == 0)
         return 0;
-    int nWalk = func_001BD560_1BD718(pobstacle, pcrv, sWrapped, fForward, &l.posExit, 0);
+    int nWalk = func_001BD560_1BD718(pobstacle, pcrv, sWrapped, fForward, &posExit, 0);
     if (nWalk != -1)
         return nWalk;
-    FindCrvClosestPointAll(pobstacle, pos, B_003DD020, 0, 0, 0, &l.sPos);
-    FindCrvClosestPointAll(pobstacle, l.posExit, B_003DD020, 0, 0, 0, &l.sFar);
+    FindCrvClosestPointAll(pobstacle, pos, B_003DD020, 0, 0, 0, &sPos);
+    FindCrvClosestPointAll(pobstacle, posExit, B_003DD020, 0, 0, 0, &sFar);
     if (psExit != 0)
-        *psExit = l.sFar;
+        *psExit = sFar;
     else
-        psExit = &l.sFar;
-    return func_001BCCE0((OBSTACLE *)pobstacle, (PATHZONE *)ppathzone, psExit, -1, l.sPos);
+        psExit = &sFar;
+    return func_001BCCE0(pobstacle, ppathzone, psExit, -1, sPos);
 }
 
+// Whether an edge of self crosses other, or self contains other's first point.
 extern "C" int func_001BD8A8(OBSTACLE *self, OBSTACLE *other)
 {
     MATRIX4 mat;
@@ -784,26 +769,7 @@ extern "C" int func_001BD8A8(OBSTACLE *self, OBSTACLE *other)
 
 void *memset(void *, int, unsigned int);
 
-struct OBSTACLEGROUP : LO {
-    u8 unknown_0x50[0x10];
-    float mat[16];
-    u8 unknown_0xA0[0x40];
-    s32 field_0xE0;
-    s32 field_0xE4;
-    u8 unknown_0xE8[4];
-    float *mpicv;
-    void *field_0xF0;
-    void *field_0xF4;
-    u8 unknown_0xF8[0xC8];
-    s32 field_0x1C0;
-    u8 unknown_0x1C4[0x14];
-    s32 field_0x1D8;
-    u8 unknown_0x1DC[0xC];
-    s32 field_0x1E8;
-    void *field_0x1EC;
-};
-
-extern "C" OBSTACLEGROUP *PloNew(int, int, int, int);
+extern "C" OBSTACLE *PloNew(int, int, int, int);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
@@ -813,47 +779,48 @@ extern "C" void RemoveDlEntry_1BDA00(DL *, void *);
 
 extern "C" DL B_003E1A40_1BDA00;
 
-extern "C" OBSTACLEGROUP *PobstacleGroupAlloc()
+// Takes a group from the free groups, making more of them when there are none.
+extern "C" OBSTACLE *PobstacleGroupAlloc()
 {
-    OBSTACLEGROUP *group = (OBSTACLEGROUP *)B_003E1A40_1BDA00.head;
+    OBSTACLE *group = (OBSTACLE *)B_003E1A40_1BDA00.head;
     if (group == 0) {
-        int index = 0;
+        int igroup = 0;
         do {
-            OBSTACLEGROUP *fresh = PloNew(0xE, 0, 0x2CD, -1);
+            OBSTACLE *fresh = PloNew(0xE, 0, 0x2CD, -1);
             float *pmat = fresh->mat;
-            fresh->field_0xE0 = 0;
-            fresh->field_0xE4 = 1;
-            fresh->field_0x1C0 = 1;
-            memset(pmat, 0, 0x40);
+            fresh->crvk = 0;
+            fresh->closed = 1;
+            fresh->fGroup = 1;
+            memset(pmat, 0, sizeof(fresh->mat));
             pmat[15] = 1.0f;
             pmat[10] = 1.0f;
             pmat[5] = 1.0f;
             pmat[0] = 1.0f;
             ALLOCREQ request;
-            request.cb = 0x80;
+            request.cb = CCV_HULL_MAX * sizeof(float);
             request.cbAlign = 0x10;
-            fresh->mpicv = (float *)PvAllocSwImpl__Fi(&request);
-            for (int icv = 0; icv < 0x20; icv++)
-                fresh->mpicv[icv] = (float)icv;
-            request.cb = 0x80;
+            fresh->au = (float *)PvAllocSwImpl__Fi(&request);
+            for (int icv = 0; icv < CCV_HULL_MAX; icv++)
+                fresh->au[icv] = (float)icv;
+            request.cb = CCV_HULL_MAX * sizeof(float);
             request.cbAlign = 0x10;
-            fresh->field_0xF0 = PvAllocSwImpl__Fi(&request);
-            index++;
-            request.cb = 0x200;
+            fresh->as = (float *)PvAllocSwImpl__Fi(&request);
+            igroup++;
+            request.cb = CCV_HULL_MAX * sizeof(QW);
             request.cbAlign = 0x10;
-            fresh->field_0xF4 = PvAllocSwImpl__Fi(&request);
-            request.cb = 0x1F0;
+            fresh->apos = (QW *)PvAllocSwImpl__Fi(&request);
+            request.cb = (CCV_HULL_MAX - 1) * sizeof(QW);
             request.cbAlign = 0x10;
-            fresh->field_0x1EC = PvAllocSwImpl__Fi(&request);
+            fresh->pplanes = PvAllocSwImpl__Fi(&request);
             fresh->Remove();
             AppendDlEntry_1BDA00(&B_003E1A40_1BDA00, fresh);
-        } while (index < 0x10);
-        group = (OBSTACLEGROUP *)B_003E1A40_1BDA00.head;
+        } while (igroup < COBSTACLEGROUP_BATCH);
+        group = (OBSTACLE *)B_003E1A40_1BDA00.head;
     }
     RemoveDlEntry_1BDA00(&B_003E1A40_1BDA00, group);
-    group->field_0x1E8 = -1;
+    group->generationPlanes = -1;
     group->Add();
-    group->field_0x1D8 = 0;
+    group->group = 0;
     return group;
 }
 
@@ -869,18 +836,19 @@ extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned);
 
 extern "C" void qsort(void *, int, int, int (*)(const void *, const void *));
 
+// Makes the obstacle's points the convex hull in x and y of apos (which it sorts), keeping at most CCV_HULL_MAX.
 extern "C" void Obstacle_SetConvexHull(OBSTACLE *obstacle, int cpos, QW *apos)
 {
     int chull = 2;
-    qsort(apos, cpos, 0x10, func_001BDBC8);
-    char frame[16];
-    CStackFrame_Construct(frame);
+    qsort(apos, cpos, sizeof(QW), func_001BDBC8);
+    CSTACKFRAME frame;
+    CStackFrame_Construct(&frame);
     ALLOCREQ req;
     ALLOCREQ *preq = &req;
-    req.cb = 0x800;
+    req.cb = 0x80 * sizeof(QW);
     preq->cbAlign = 0x10;
     QW *ahull = (QW *)AllocateBackMemory(preq);
-    CopyAb__FPvT0Ui(ahull, apos, 0x20);
+    CopyAb__FPvT0Ui(ahull, apos, 2 * sizeof(QW));
     for (int ipos = 2; ipos < cpos; ipos++) {
         ahull[chull] = apos[ipos];
         chull++;
@@ -914,12 +882,12 @@ extern "C" void Obstacle_SetConvexHull(OBSTACLE *obstacle, int cpos, QW *apos)
                 break;
         }
     }
-    int cclamped = 0x20;
-    if (chull < 0x20)
+    int cclamped = CCV_HULL_MAX;
+    if (chull < CCV_HULL_MAX)
         cclamped = chull;
     obstacle->ccv = cclamped;
-    CopyAb__FPvT0Ui(obstacle->apos, ahull, cclamped * 0x10);
-    CStackFrame_Destructor(frame, 2);
+    CopyAb__FPvT0Ui(obstacle->apos, ahull, cclamped * sizeof(QW));
+    CStackFrame_Destructor(&frame, 2);
 }
 
 extern "C" void AppendDlEntry_1BDE18(DL *, OBSTACLE *);
@@ -940,19 +908,13 @@ extern "C" void Obstacle_JoinGroup(OBSTACLE *obstacle, OBSTACLE *group) {
 }
 
 /* the request PvAllocStackImpl takes, filled by its constructor */
-struct STACKREQ_1BDE80 : ALLOCREQ {
-    STACKREQ_1BDE80(int cbRequest, int cbRequestAlign)
+struct STACKREQ : ALLOCREQ {
+    STACKREQ(int cbRequest, int cbRequestAlign)
     {
         cb = cbRequest;
         cbAlign = cbRequestAlign;
     }
 };
-
-extern "C" OBSTACLEGROUP *PobstacleGroupAlloc();
-
-extern "C" void Obstacle_SetConvexHull(OBSTACLE *, int, QW *);
-
-extern "C" void Obstacle_JoinGroup(OBSTACLE *, OBSTACLE *);
 
 extern "C" void RemoveDlEntry_1BDE80(DL *, void *);
 
@@ -960,21 +922,23 @@ extern "C" void AppendDlEntry_1BDE80(DL *, void *);
 
 extern "C" QW g_2a2dd0;
 
+// Replaces the obstacles with one group whose outline is the hull of all their points, centred on the group's position.
+// A group among them gives its members to the new one.
 extern "C" void MergeObstacles(int cpobstacle, OBSTACLE **apobstacle)
 {
     int cpos = 0;
     for (int i = 0; i < cpobstacle; i++)
         cpos += apobstacle[i]->ccv - 1;
-    char frame[0x10];
-    CStackFrame_Construct(frame);
+    CSTACKFRAME frame;
+    CStackFrame_Construct(&frame);
     QW *apos;
     {
-        STACKREQ_1BDE80 request(cpos * sizeof(QW), sizeof(QW));
+        STACKREQ request(cpos * sizeof(QW), sizeof(QW));
         apos = (QW *)AllocateBackMemory(&request);
     }
     int ipos = 0;
-    for (int j = 0; j < cpobstacle; j++) {
-        OBSTACLE *pobstacle = apobstacle[j];
+    for (int iobstacle = 0; iobstacle < cpobstacle; iobstacle++) {
+        OBSTACLE *pobstacle = apobstacle[iobstacle];
         MATRIX4 matrix = *pobstacle->PmatWorld();
         for (int icv = 0; icv < pobstacle->ccv - 1; icv++)
         {
@@ -982,19 +946,19 @@ extern "C" void MergeObstacles(int cpobstacle, OBSTACLE **apobstacle)
             apos[ipos - 1] = TransformPoint(pobstacle->apos[icv], matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
         }
     }
-    OBSTACLE *pgroup = (OBSTACLE *)PobstacleGroupAlloc();
+    OBSTACLE *pgroup = PobstacleGroupAlloc();
     Obstacle_SetConvexHull(pgroup, cpos, apos);
     QW sum = g_2a2dd0;
-    for (int k = pgroup->ccv - 2; k >= 0; k--)
-        sum = VectorAdd(sum, pgroup->apos[k]);
+    for (int ipoint = pgroup->ccv - 2; ipoint >= 0; ipoint--)
+        sum = VectorAdd(sum, pgroup->apos[ipoint]);
     sum = ScaleByReciprocalX(sum, VectorHolderFromFloat((float)(pgroup->ccv - 1)).m_q);
     pgroup->TranslateToPos(sum);
-    int m = pgroup->ccv;
-    while (--m >= 0)
-        pgroup->apos[m] = VectorSub(pgroup->apos[m], sum);
-    for (int n = 0; n < cpobstacle; n++) {
-        OBSTACLE *pobstacle = apobstacle[n];
-        if (*(s32 *)pobstacle->unknown_0x1C0) {
+    int imove = pgroup->ccv;
+    while (--imove >= 0)
+        pgroup->apos[imove] = VectorSub(pgroup->apos[imove], sum);
+    for (int imerged = 0; imerged < cpobstacle; imerged++) {
+        OBSTACLE *pobstacle = apobstacle[imerged];
+        if (pobstacle->fGroup) {
             DLI iterator;
             PushDli(&iterator, &pobstacle->members);
             for (OBSTACLE *pchild = (OBSTACLE *)PvFirst(&iterator); pchild; pchild = (OBSTACLE *)PvStep(&iterator)) {
@@ -1012,7 +976,7 @@ extern "C" void MergeObstacles(int cpobstacle, OBSTACLE **apobstacle)
     pgroup->closed = 1;
     MeasureCrv(pgroup);
     pgroup->convk = func_001BC2F8(pgroup);
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }
 
 extern "C" s32 FIsDlEmpty__FP2DL(s32 *);

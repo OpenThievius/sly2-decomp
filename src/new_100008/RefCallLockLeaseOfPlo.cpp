@@ -1,16 +1,17 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
-extern "C" void LockLeaseOfPlo(BASIC *, int);
+struct CLONEPOOL;
+struct LO;
+extern "C" void LockLeaseOfPlo(CLONEPOOL *, LO *plo);
 
-extern "C" CRef RefCallLockLeaseOfPlo(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallLockLeaseOfPlo(CLONEPOOL *ppool, int count, CRef *args)
 {
     int aotyp[1] = {0x2002};
-    int a;
-    RefSetArgsFromSplice(1, args, aotyp, &a);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    LockLeaseOfPlo(object, a);
-    return refResult;
+    LO *plo;
+    RefSetArgsFromSplice(1, args, aotyp, &plo);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    LockLeaseOfPlo(ppool, plo);
+    return ref;
 }

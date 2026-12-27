@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// UpdateMurrayActive: per-frame state update of Murray's active states.
+// UpdateMurrayActive: per-frame update of Murray's state; it runs again while the state changes.
 #include "murray.h"
 #include "clock.h"
 #include "joy.h"
@@ -35,10 +35,10 @@ void func_001B8EC0(MURRAY *);
 
 void UpdateMurrayActive(MURRAY *pmurray)
 {
-    int murraysStart;
+    int stateStart;
     do {
-        murraysStart = pmurray->state;
-        switch (murraysStart) {
+        stateStart = pmurray->state;
+        switch (stateStart) {
         case 2: case 3: case 4: case 6: case 7: case 8:
         case 14: case 15: case 16: case 17: case 18: case 20:
             break;
@@ -107,9 +107,9 @@ void UpdateMurrayActive(MURRAY *pmurray)
             default:
                 if (GrfbtnVjoyPressedWithin(pmurray->pjoy, 0x90, D_002C08DC) &&
                     pmurray->FCanUseGadget(2)) {
-                    int cjump = pmurray->jmpState;
-                    if (cjump < 6) {
-                        if (cjump > 0 && !FJtLandsWithin(pmurray, D_002C08E0)) {
+                    int jumpState = pmurray->jmpState;
+                    if (jumpState < 6) {
+                        if (jumpState > 0 && !FJtLandsWithin(pmurray, D_002C08E0)) {
                             ClearVjoyPresses(pmurray->pjoy, 0x90);
                             pmurray->field_0x13E8 = 0;
                             SetMurrayState(pmurray, 3);
@@ -170,6 +170,6 @@ void UpdateMurrayActive(MURRAY *pmurray)
                 SetMurrayState(pmurray, 0);
             break;
         }
-    } while (pmurray->state != murraysStart);
+    } while (pmurray->state != stateStart);
 }
 }

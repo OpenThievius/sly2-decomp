@@ -6,11 +6,9 @@
 
 CRef func_00100C80(SO *object, int count, CRef *args)
 {
-    int aotyp[1];
+    int aotyp[1] = {2};
     VECTOR vec;
-    aotyp[0] = 2;
-    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &vec);
-    int value = object->Slot73(*(QW *)&vec);
-    ref.SetBool(value != 0);
-    return ref;
+    CRef result = RefSetArgsFromSplice(1, args, aotyp, &vec);
+    result.SetBool(object->Slot73(*(QW *)&vec) != 0);
+    return result;
 }

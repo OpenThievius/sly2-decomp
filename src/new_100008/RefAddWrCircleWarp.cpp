@@ -5,12 +5,12 @@
 struct WR;
 extern "C" void AddOscillatorWave(WR *);
 
-extern "C" CRef RefAddWrCircleWarp(WR *object, int count, CRef *args)
+extern "C" CRef RefAddWrCircleWarp(WR *wr, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    AddOscillatorWave(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddOscillatorWave(wr);
+    return ref;
 }
 

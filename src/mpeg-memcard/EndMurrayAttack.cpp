@@ -11,7 +11,7 @@ void EndMurrayAttack(MURRAY *pmurray) {
     ASEGA *pasega = (ASEGA *)pmurray->field_0x1030;
     pmurray->field_0x1030 = 0;
     pmurray->field_0x190C = pasega;
-    SetMurrayState(pmurray, 0);
+    SetMurrayState(pmurray, MURRAYS_Stand);
 }
 
 }

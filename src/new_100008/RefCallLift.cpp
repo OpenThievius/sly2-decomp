@@ -1,18 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 extern "C" const ARGTYPES<6> RO_002A3E78;
-extern "C" void AddSeqRecordLift(BASIC *, int, int, int, int, int, int);
+extern "C" void AddSeqRecordLift(BASIC *, int, int, int, int, int, int fAsync);
 
 CRef RefCallLift(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<6> aotyp;
-    int v0, v1, v2, v3, v4, v5;
-    aotyp = RO_002A3E78;
-    RefSetArgsFromSplice(6, args, &aotyp, &v0, &v1, &v2, &v3, &v4, &v5);
+    ARGTYPES<6> aotyp = RO_002A3E78;
+    int arg1, arg3, arg2, arg4, arg0, fAsync;
+    RefSetArgsFromSplice(6, args, &aotyp, &arg1, &arg3, &arg2, &arg4, &arg0, &fAsync);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordLift(object, v0, v1, v2, v3, v4, v5);
+    AddSeqRecordLift(object, arg1, arg3, arg2, arg4, arg0, fAsync);
     return ref;
 }

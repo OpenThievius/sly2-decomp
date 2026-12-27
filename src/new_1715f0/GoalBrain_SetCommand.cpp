@@ -13,114 +13,114 @@ GOAL *func_00205438(STEPGUARD *, int);
 void func_00208540(STEPGUARD *, LO *);
 extern float D_002BE618[2];
 void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd) {
-    if (GoalBrain_FCmdEqual(pcmd, &goal->cmd) == 0) {
+    if (!GoalBrain_FCmdEqual(pcmd, &goal->cmd)) {
         Goal_Pop(&goal->pgoalChild);
         goal->cmd = *pcmd;
         goal->tCommand = g_2dded0.t;
-        int notify = 0;
+        int fReleaseAlert = 0;
         switch (pcmd->type) {
-        case 5: {
-            notify = 1;
-            GOAL *script = func_00205438(GOAL_GUARD(goal), 0xA9);
+        case GOALCMDK_Script: {
+            fReleaseAlert = 1;
+            GOAL *script = func_00205438(GOAL_GUARD(goal), GOALCID_Script);
             SetGuardScript(script, pcmd->args.arg, 1, 0);
             script->Activate();
             break;
         }
-        case 1: {
-            notify = 1;
-            GOAL *idle = func_00205438(GOAL_GUARD(goal), 0xAA);
+        case GOALCMDK_Idle: {
+            fReleaseAlert = 1;
+            GOAL *idle = func_00205438(GOAL_GUARD(goal), GOALCID_Idle);
             idle->Activate();
             break;
         }
-        case 3: {
-            GOALANIM *anim = (GOALANIM *)func_00205438(GOAL_GUARD(goal), 0x9D);
+        case GOALCMDK_Anim: {
+            GOALANIM *anim = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim);
             anim->sgs = 0xB;
             anim->ptarget = (LO *)pcmd->args.arg;
             anim->Activate();
             break;
         }
-        case 4: {
-            GOALNOTICE *notice = (GOALNOTICE *)func_00205438(GOAL_GUARD(goal), 0xA5);
+        case GOALCMDK_Notice: {
+            GOALNOTICE *notice = (GOALNOTICE *)func_00205438(GOAL_GUARD(goal), GOALCID_Notice);
             notice->ptarget = (LO *)pcmd->args.arg;
             notice->Activate();
             break;
         }
-        case 2: {
-            notify = 1;
-            GOALSEARCH *search = (GOALSEARCH *)func_00205438(GOAL_GUARD(goal), 0xAB);
+        case GOALCMDK_Search: {
+            fReleaseAlert = 1;
+            GOALSEARCH *search = (GOALSEARCH *)func_00205438(GOAL_GUARD(goal), GOALCID_Search);
             SetSearchGoal(search, (GOAL *)pcmd->args.arg);
             search->Activate();
             break;
         }
-        case 9: {
-            GOALHIT *withArgs = (GOALHIT *)func_00205438(GOAL_GUARD(goal), 0xA1);
-            withArgs->args = pcmd->args;
-            withArgs->Activate();
-            break;
-        }
-        case 10: {
-            GOALHIT *withArgs = (GOALHIT *)func_00205438(GOAL_GUARD(goal), 0xA2);
-            withArgs->args = pcmd->args;
-            withArgs->Activate();
-            break;
-        }
-        case 11: {
-            GOALHIT *withArgs = (GOALHIT *)func_00205438(GOAL_GUARD(goal), 0xA3);
-            withArgs->args = pcmd->args;
-            withArgs->Activate();
-            notify = 1;
-            break;
-        }
-        case 8: {
-            GOAL *react = func_00205438(GOAL_GUARD(goal), 0xAF);
-            react->Activate();
-            break;
-        }
-        case 6: {
-            GOALB0 *hit = (GOALB0 *)func_00205438(GOAL_GUARD(goal), 0xB0);
-            hit->phitter = (void *)goal->cmd.args.arg;
+        case GOALCMDK_HitA1: {
+            GOALHIT *hit = (GOALHIT *)func_00205438(GOAL_GUARD(goal), GOALCID_HitA1);
+            hit->args = pcmd->args;
             hit->Activate();
             break;
         }
-        case 7: {
-            GOALGRAB *b1 = (GOALGRAB *)func_00205438(GOAL_GUARD(goal), 0xB1);
-            b1->psoHeld = (SO *)pcmd->args.arg;
-            b1->Activate();
+        case GOALCMDK_HitA2: {
+            GOALHIT *hit = (GOALHIT *)func_00205438(GOAL_GUARD(goal), GOALCID_HitA2);
+            hit->args = pcmd->args;
+            hit->Activate();
             break;
         }
-        case 12: {
-            GOAL *stunned = func_00205438(GOAL_GUARD(goal), 0xB2);
-            stunned->Activate();
+        case GOALCMDK_HitA3: {
+            GOALHIT *hit = (GOALHIT *)func_00205438(GOAL_GUARD(goal), GOALCID_HitA3);
+            hit->args = pcmd->args;
+            hit->Activate();
+            fReleaseAlert = 1;
             break;
         }
-        case 13: {
-            GOALANIM *anim = (GOALANIM *)func_00205438(GOAL_GUARD(goal), 0xB4);
+        case GOALCMDK_Flinch: {
+            GOAL *flinch = func_00205438(GOAL_GUARD(goal), GOALCID_Flinch);
+            flinch->Activate();
+            break;
+        }
+        case GOALCMDK_B0: {
+            GOALB0 *react = (GOALB0 *)func_00205438(GOAL_GUARD(goal), GOALCID_B0);
+            react->phitter = (void *)goal->cmd.args.arg;
+            react->Activate();
+            break;
+        }
+        case GOALCMDK_Grab: {
+            GOALGRAB *grab = (GOALGRAB *)func_00205438(GOAL_GUARD(goal), GOALCID_Grab);
+            grab->psoHeld = (SO *)pcmd->args.arg;
+            grab->Activate();
+            break;
+        }
+        case GOALCMDK_B2: {
+            GOAL *watch = func_00205438(GOAL_GUARD(goal), GOALCID_B2);
+            watch->Activate();
+            break;
+        }
+        case GOALCMDK_AnimB4: {
+            GOALANIM *anim = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_AnimB4);
             anim->ptarget = (LO *)pcmd->args.arg;
             anim->Activate();
             break;
         }
-        case 14: {
-            GOALANIM *anim = (GOALANIM *)func_00205438(GOAL_GUARD(goal), 0xB6);
+        case GOALCMDK_AnimB6: {
+            GOALANIM *anim = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_AnimB6);
             anim->ptarget = (LO *)pcmd->args.arg;
             anim->Activate();
             break;
         }
-        case 15: {
-            GOALANIM *anim = (GOALANIM *)func_00205438(GOAL_GUARD(goal), 0xAE);
+        case GOALCMDK_AnimAE: {
+            GOALANIM *anim = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_AnimAE);
             anim->ptarget = ((ZONEGUARD *)goal->pstep)->ploCommand;
             anim->Activate();
             break;
         }
-        case 16: {
-            notify = 1;
-            GOALGOTOTARGET *b7 = (GOALGOTOTARGET *)func_00205438(GOAL_GUARD(goal), 0xB7);
-            b7->ptarget = GOAL_GUARD(goal)->ptargetGoto;
-            b7->offset = GOAL_GUARD(goal)->posGoto;
-            b7->Activate();
+        case GOALCMDK_GotoTarget: {
+            fReleaseAlert = 1;
+            GOALGOTOTARGET *gotoTarget = (GOALGOTOTARGET *)func_00205438(GOAL_GUARD(goal), GOALCID_GotoTarget);
+            gotoTarget->ptarget = GOAL_GUARD(goal)->ptargetGoto;
+            gotoTarget->offset = GOAL_GUARD(goal)->posGoto;
+            gotoTarget->Activate();
             break;
         }
-        case 17: {
-            GOALANIM *anim = (GOALANIM *)func_00205438(GOAL_GUARD(goal), 0x9E);
+        case GOALCMDK_Anim9E: {
+            GOALANIM *anim = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim9E);
             anim->sgs = 0x1A;
             anim->ptarget = (LO *)pcmd->args.arg;
             anim->Activate();
@@ -128,21 +128,21 @@ void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd) {
             goal->tRetry = now + GRandInRange(D_002BE618[0], D_002BE618[1]);
             break;
         }
-        case 18: {
-            GOALFLEE *bd = (GOALFLEE *)func_00205438(GOAL_GUARD(goal), 0xBD);
-            bd->ptarget = (LO *)pcmd->args.arg;
-            bd->field_0x40 = pcmd->args.argf;
-            bd->Activate();
+        case GOALCMDK_Flee: {
+            GOALFLEE *flee = (GOALFLEE *)func_00205438(GOAL_GUARD(goal), GOALCID_Flee);
+            flee->ptarget = (LO *)pcmd->args.arg;
+            flee->field_0x40 = pcmd->args.argf;
+            flee->Activate();
             break;
         }
-        case 19: {
-            GOALSNAPTOPOINT *bf = (GOALSNAPTOPOINT *)func_00205438(GOAL_GUARD(goal), 0xBF);
-            bf->target.pos = GOAL_GUARD(goal)->posCopy;
-            bf->Activate();
+        case GOALCMDK_SnapToPoint: {
+            GOALSNAPTOPOINT *snap = (GOALSNAPTOPOINT *)func_00205438(GOAL_GUARD(goal), GOALCID_SnapToPoint);
+            snap->target.pos = GOAL_GUARD(goal)->posCopy;
+            snap->Activate();
             break;
         }
         }
-        if (notify != 0) func_00208540(GOAL_GUARD(goal), 0);
+        if (fReleaseAlert) func_00208540(GOAL_GUARD(goal), 0);
     }
 }
 }

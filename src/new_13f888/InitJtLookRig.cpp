@@ -7,7 +7,6 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 
-
 extern "C" {
 XF *func_001F4C58(JT *, int, int);
 ACT1 *func_0012DC18(JT *, XF *, int, int, int, QW);

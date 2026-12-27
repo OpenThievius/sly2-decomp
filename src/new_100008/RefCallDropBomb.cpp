@@ -1,16 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
-extern "C" void AddSeqRecordDropBomb(BASIC *, int);
+struct JSG;
+extern "C" void AddSeqRecordDropBomb(JSG *, int);
 
-extern "C" CRef RefCallDropBomb(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallDropBomb(JSG *jsg, int count, CRef *args)
 {
-    int aotyp[1] = {0x6};
-    int a;
-    RefSetArgsFromSplice(1, args, aotyp, &a);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    AddSeqRecordDropBomb(object, a);
-    return refResult;
+    int aotyp[1] = {6};
+    int arg0;
+    RefSetArgsFromSplice(1, args, aotyp, &arg0);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddSeqRecordDropBomb(jsg, arg0);
+    return ref;
 }

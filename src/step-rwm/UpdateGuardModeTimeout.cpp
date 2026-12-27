@@ -12,18 +12,18 @@ void UpdateGuardModeTimeout(STEPGUARD *guard)
     switch (guard->mode) {
     case 8:
     case 13:
-        if (D_002C3D40 < g_2dded0.t - guard->tMode) {
+        if (g_2dded0.t - guard->tMode > D_002C3D40) {
             SetGuardMode(guard, -1);
         }
         break;
     case 34:
     case 37:
-        if (D_002C3D44 < g_2dded0.t - guard->tMode) {
+        if (g_2dded0.t - guard->tMode > D_002C3D44) {
             SetGuardMode(guard, -1);
         }
         break;
     case 21:
-        if (D_002C3D48 < g_2dded0.t - guard->tMode) {
+        if (g_2dded0.t - guard->tMode > D_002C3D48) {
             SetGuardMode(guard, -1);
         }
         break;

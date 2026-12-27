@@ -15,33 +15,33 @@ QW bevy_camera_follow_track_heading_weight(MURRAY *, int, QW);
 
 void ReleaseMurrayObject(MURRAY *pmurray)
 {
-    if (pmurray->state == 6) {
+    if (pmurray->state == MURRAYS_Mash) {
         if (pmurray->psmaPartner != 0)
             SetSmaGoal__FP3SMA3OID(pmurray->psmaPartner, 0x1CA);
         return;
     }
-    LO *pobj = pmurray->ploCarried;
-    if (pobj == 0) return;
-    if (pmurray->state == 4 && pmurray->field_0x1450 == 0) {
-        pobj->HandleSpliceEvent(6, 0, 0, 0, 0);
+    LO *ploCarried = pmurray->ploCarried;
+    if (ploCarried == 0) return;
+    if (pmurray->state == MURRAYS_Lift && pmurray->field_0x1450 == 0) {
+        ploCarried->HandleSpliceEvent(6, 0, 0, 0, 0);
         pmurray->ploCarried = 0;
         return;
     }
     DetachMurrayObject(pmurray);
-    LO *plo = ((CARRY *)pmurray->ploCarried)->pso;
-    if (FIsBasicDerivedFrom(plo, 0x38) != 0)
-        func_00209EE0(plo);
+    SO *pso = ((CARRY *)pmurray->ploCarried)->pso;
+    if (FIsBasicDerivedFrom(pso, 0x38) != 0)
+        func_00209EE0(pso);
     else
-        func_001F7A68(plo, 1);
+        func_001F7A68(pso, 1);
     switch (pmurray->state) {
-    case 5:
-        plo->Slot35(bevy_camera_follow_track_heading_weight(pmurray, 0, D_002C09E0));
+    case MURRAYS_Carry:
+        pso->Slot35(bevy_camera_follow_track_heading_weight(pmurray, 0, D_002C09E0));
         break;
-    case 2:
-    case 4:
-    case 7:
-    case 8:
-        plo->Slot35(g_2a2dd0);
+    case MURRAYS_Jump:
+    case MURRAYS_Lift:
+    case MURRAYS_ThrowAim:
+    case MURRAYS_Throw:
+        pso->Slot35(g_2a2dd0);
         break;
     }
     pmurray->ploCarried = 0;

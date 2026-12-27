@@ -1,10 +1,6 @@
-#include "murray.h"
 // SPDX-License-Identifier: GPL-3.0-or-later
-// InitMurray: retail stores 0x220 and 0x17F4 before the other float stores, and 0x1434 before the 0x1098 group.
-// gcc 2.95's first scheduler ranks a store that is the last use of its constant (REG_DEAD, weight -1) ahead of one that is not,
-// then by source order: the -1 stores are written with 0x17F4 last (the one that kills the constant), before the float stores,
-// and the -60 store to 0x1AC8 comes before the one to 0x1434 so that 0x1434 is the dying use and is emitted first.
-/* the tail of the tuning block at JT 0x10A8 (field_0x10A8, field_0x10AC, field_0x10B0, field_0x10B4), seen from its start */
+#include "murray.h"
+/* JT's fields 0x10A8 to 0x10B4, addressed from the first */
 struct JTTUNING {
     f32 field_0x0;
     s32 field_0x4;

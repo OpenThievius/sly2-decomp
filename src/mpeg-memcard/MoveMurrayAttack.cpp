@@ -31,15 +31,14 @@ extern "C" void MoveMurrayAttack(MURRAY *pmurray)
         QW velocity = func_00204E38(pmurray, pasega, pasega->tLocal);
         pmurray->velGoal = VectorScaleX(velocity, VectorHolderFromFloat(-1.0f).m_q);
         if (pmurray->field_0x1818 != 0) {
-            ASEGA *pasegaNow = (ASEGA *)pmurray->field_0x1030;
-            float *plabelStart = PeaFindAsegLabel(pasegaNow->paseg, 0x240);
+            float *plabelStart = PeaFindAsegLabel(((ASEGA *)pmurray->field_0x1030)->paseg, 0x240);
             float *plabelEnd = PeaFindAsegLabel(((ASEGA *)pmurray->field_0x1030)->paseg, 0x242);
             float u = (((ASEGA *)pmurray->field_0x1030)->tLocal - *plabelStart) / (*plabelEnd - *plabelStart);
             float blend = GLimitLm(&g_2bbb60, D_002C0A20[0] + u * (D_002C0A20[1] + u * D_002C0A20[2]));
             JOY *pjoy = pmurray->pjoy;
-            float distance = LaneX(SqrtX(SquaredLengthXy(*(QW *)((char *)pmurray + 0x1700))));
-            QW cylinder = ComputePolarOffset(pjoy->radStick, pjoy->uStick * distance, 0.0f);
-            QW heading = bevy_camera_follow_track_heading_weight(0, pmurray, cylinder);
+            float distance = LaneX(SqrtX(SquaredLengthXy(*(QW *)(pmurray->blendFocus + 0x10))));
+            QW velocityStick = ComputePolarOffset(pjoy->radStick, pjoy->uStick * distance, 0.0f);
+            QW heading = bevy_camera_follow_track_heading_weight(0, pmurray, velocityStick);
             QW scaledHeading = VectorScaleX(heading, VectorHolderFromFloat(-1.0f).m_q);
             pmurray->velGoal = BlendX(VectorHolderFromFloat(1.0f - blend).m_q, pmurray->velGoal, VectorHolderFromFloat(blend).m_q, scaledHeading);
         }

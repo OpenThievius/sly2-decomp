@@ -1,16 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 extern "C" void AddGuardSensedObject_thunk(void *, int);
 
-CRef func_00103498(void *self, int count, CRef *args)
+CRef func_00103498(void *object, int count, CRef *args)
 {
-    int aotyp[1];
-    int value;
-    aotyp[0] = 0x2002;
-    RefSetArgsFromSplice(1, args, aotyp, &value);
-    CRef ref;
-    ref.SetTag(TAGK_Void);
-    AddGuardSensedObject_thunk(self, value);
-    return ref;
+    int aotyp[1] = {0x2002};
+    int sensed;
+    RefSetArgsFromSplice(1, args, aotyp, &sensed);
+    CRef result;
+    result.SetTag(TAGK_Void);
+    AddGuardSensedObject_thunk(object, sensed);
+    return result;
 }

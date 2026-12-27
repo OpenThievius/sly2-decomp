@@ -20,17 +20,16 @@ int sprintf(char *, const char *, ...);
 extern SW B_003DD490;
 extern const char RO_002A4D50[], RO_002A4DB0[], RO_002A4DC0[], RO_002A4DC8[];
 }
-/* Keeps the save in step with the loot the player carries. Mode 0: the player swaps loot with a crate (the crate's slot takes the
-   player's loot or the player's id, the booty's slot is cleared when the crate was empty). Mode 1: the loot is delivered (the booty's
-   slot is cleared and the delivery count of that booty goes up). Mode 2: after a load, the held loot is tied again to the crate whose
-   object id ends the booty's save path. Every save write is the SAVEDATA setter; func_001D8A38 and func_001D8B20 take a
-   terminating 0. */
+/* Keeps the save in step with the loot the player carries. LOOTSAVE_SWAP: the player swaps loot with a crate (the crate's slot takes
+   the player's loot or the player's id, the booty's slot is cleared when the crate was empty). LOOTSAVE_DELIVER: the loot is delivered
+   (the booty's slot is cleared and the delivery count of that booty goes up). LOOTSAVE_DROP: the held loot is tied again to the crate
+   whose object id ends the booty's save path. func_001D8A38 and func_001D8B20 take a terminating 0. */
 extern "C" void UpdateJtLootSave(JT *self, int mode, CRFODB *pcrfodb)
 {
     char frame[0x10];
     CStackFrame_Construct(frame);
     switch (mode) {
-    case 0: {
+    case LOOTSAVE_SWAP: {
         CRef result = func_001D8B20(CRef(pcrfodb->ploot != 0 ? LootId(pcrfodb->ploot) : -1, TAGK_S32), self->Slot103(), RO_002A4DB0, 0);
         if (self->plootHeld != 0) {
             if (pcrfodb->ploot == 0) {
@@ -44,7 +43,7 @@ extern "C" void UpdateJtLootSave(JT *self, int mode, CRFODB *pcrfodb)
         }
         break;
     }
-    case 1: {
+    case LOOTSAVE_DELIVER: {
         SAVEPATH *ppathBooty = PpathFindBootyOid(self->oid);
         if (ppathBooty != 0) {
             B_003D4A60.SetInt(ppathBooty, -1);
@@ -59,7 +58,7 @@ extern "C" void UpdateJtLootSave(JT *self, int mode, CRFODB *pcrfodb)
         }
         break;
     }
-    case 2: {
+    case LOOTSAVE_DROP: {
         SAVEPATH *ppath = func_00143AF0(self, LootId(self->plootHeld));
         int level = IdCurrentLevel();
         if (ppath != 0 && level != -1) {

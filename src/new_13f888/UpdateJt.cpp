@@ -28,7 +28,6 @@ extern JOY B_002DFC00;
 extern char B_003DA0F0;
 }
 
-/* JT slot 16 (Update) */
 void UpdateJt(JT *pjt, float dt)
 {
     UpdateStep(pjt, dt);

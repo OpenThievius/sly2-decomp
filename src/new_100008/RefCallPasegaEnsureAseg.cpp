@@ -1,19 +1,18 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
-extern "C" BASIC *PasegaEnsureAseg__FP4ASEGP3ALO4SEEKffi(BASIC *, int, int, float, float, int);
-extern const struct B20 { char b[16]; int w; } RO_002A3AE0;
+extern "C" BASIC *PasegaEnsureAseg__FP4ASEGP3ALO4SEEKffi(BASIC *, int paloRoot, int seek, float tLocal, float svtLocal, int grfapl);
+extern "C" const ARGTYPES<5> RO_002A3AE0;
 
 CRef RefCallPasegaEnsureAseg(BASIC *object, int count, CRef *args)
 {
-    int a;
-    int b;
-    float d;
-    float e;
-    int c;
-    B20 aotyp = RO_002A3AE0;
-    CRef ref = RefSetArgsFromSplice(5, args, &aotyp, &a, &b, &d, &e, &c);
-    ref.SetBasic(PasegaEnsureAseg__FP4ASEGP3ALO4SEEKffi(object, a, b, d, e, c));
+    int paloRoot;
+    int seek;
+    float tLocal;
+    float svtLocal;
+    int grfapl;
+    ARGTYPES<5> aotyp = RO_002A3AE0;
+    CRef ref = RefSetArgsFromSplice(5, args, &aotyp, &paloRoot, &seek, &tLocal, &svtLocal, &grfapl);
+    ref.SetBasic(PasegaEnsureAseg__FP4ASEGP3ALO4SEEKffi(object, paloRoot, seek, tLocal, svtLocal, grfapl));
     return ref;
 }

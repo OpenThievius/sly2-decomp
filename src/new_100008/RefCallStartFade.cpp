@@ -3,13 +3,12 @@
 #include "cref.h"
 #include "refsplice.h"
 #include "fade.h"
-struct FADE;
 
 extern "C" CRef RefCallStartFade(FADE *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef result;
+    result.SetTag(TAGK_Void);
     StartFade(object);
-    return refResult;
+    return result;
 }

@@ -10,19 +10,19 @@ void SetMurrayAnimBase(MURRAY *self)
     int secondary = 0;
     void *paseg;
     switch (self->state) {
-    case 0xD:
+    case MURRAYS_Attach:
         paseg = PasegAttachBase(self->PvAttach(), &secondary);
         break;
-    case 0xE:
+    case MURRAYS_Zap:
         paseg = bevy_player_p7_damage_1a23f8(self->PvZap(), &secondary);
         break;
-    case 2:
+    case MURRAYS_Jump:
         if (self->ploCarried != 0)
             paseg = self->pasegCarry;
         else
             paseg = func_0019C870(self->PvJmp(), &secondary);
         break;
-    case 5:
+    case MURRAYS_Carry:
         paseg = self->apasegByIndex[self->iapasegByIndex];
         break;
     default:

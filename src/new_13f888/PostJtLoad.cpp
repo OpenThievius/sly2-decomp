@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "alloc.h"
 #include "pmfarg.h"
@@ -31,7 +32,7 @@ extern "C" void PostJtLoad(JT *self)
 {
     void *found[16];
     ALLOCREQ request;
-    QW saved[3];
+    QW matRoot[3];
     PostStepLoad(self);
     SetSoProperties(self, 0x35, D_002BC9F0);
     func_001959C0(self->PvJmp());
@@ -43,11 +44,11 @@ extern "C" void PostJtLoad(JT *self)
     PostJtLoadPipe(self->PvPipe());
     int count = CploFindSwObjects_thunk(&B_003DD490, 0x401, 0x2AB, self, 0x10, found);
     if (count != 0) {
-        ALLOCREQ *pointer = &request;
-        pointer->cb = count * 8;
+        ALLOCREQ *prequest = &request;
+        prequest->cb = count * sizeof(JTLOENTRY);
         self->cloentry = count;
-        pointer->cbAlign = 0x10;
-        JTLOENTRY *objects = (JTLOENTRY *)AllocateZeroedFrontMemory(pointer);
+        prequest->cbAlign = 0x10;
+        JTLOENTRY *objects = (JTLOENTRY *)AllocateZeroedFrontMemory(prequest);
         self->aloentry = objects;
         for (int index = 0; index < count; index++) {
             LO *object = (LO *)found[index];
@@ -64,21 +65,21 @@ extern "C" void PostJtLoad(JT *self)
     if (self->axf->dof == 0) {
         QW position = PosLoWorld(self);
         QW *matrix = PmatLoWorld(self);
-        saved[0] = matrix[0];
-        saved[1] = matrix[1];
-        saved[2] = matrix[2];
-        XF *body = self->axf;
-        memset(body, 0, 0x40);
-        body->mat.mat[3][3] = 1.0f;
-        body->mat.mat[2][2] = 1.0f;
-        body->mat.mat[1][1] = 1.0f;
-        body->mat.mat[0][0] = 1.0f;
+        matRoot[0] = matrix[0];
+        matRoot[1] = matrix[1];
+        matRoot[2] = matrix[2];
+        XF *pxf = self->axf;
+        memset(pxf, 0, sizeof(pxf->mat));
+        pxf->mat.mat[3][3] = 1.0f;
+        pxf->mat.mat[2][2] = 1.0f;
+        pxf->mat.mat[1][1] = 1.0f;
+        pxf->mat.mat[0][0] = 1.0f;
         int serial = B_003DD490.generation + 1;
         B_003DD490.generation = serial;
         self->axf->generation = serial;
         self->UpdateXfWorldHierarchy();
         self->TranslateToPos(position);
-        self->Slot30(saved);
+        self->Slot30(matRoot);
     }
     QueueSwCallback(&B_003DD490, self, PMF_ARG(D_002A4D10, D_002A4D10.value), 0);
 }

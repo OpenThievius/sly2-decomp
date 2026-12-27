@@ -1,21 +1,19 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 extern "C" const ARGTYPES<4> RO_002A3DA0;
 extern "C" void AddSeqRecordExplode(BASIC *, int, int, int, float);
 
 CRef RefCallExplode(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<4> aotyp;
-    int v0;
-    int v1;
-    int v2;
-    float v3;
-    aotyp = RO_002A3DA0;
-    RefSetArgsFromSplice(4, args, &aotyp, &v0, &v1, &v2, &v3);
+    ARGTYPES<4> aotyp = RO_002A3DA0;
+    int arg0;
+    int arg1;
+    int arg2;
+    float arg3;
+    RefSetArgsFromSplice(4, args, &aotyp, &arg0, &arg1, &arg2, &arg3);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordExplode(object, v0, v1, v2, v3);
+    AddSeqRecordExplode(object, arg0, arg1, arg2, arg3);
     return ref;
 }

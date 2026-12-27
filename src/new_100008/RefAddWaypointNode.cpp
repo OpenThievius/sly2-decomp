@@ -1,18 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A4070;
-extern "C" void func_0014A178(BASIC *, int, int);
+extern "C" void func_0014A178(BASIC *, int kind, int);
 CRef RefAddWaypointNode(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<2> types;
-    int a;
-    int b;
-    types = RO_002A4070;
-    RefSetArgsFromSplice(2, args, &types, &a, &b);
+    ARGTYPES<2> aotyp = RO_002A4070;
+    int kind;
+    int arg1;
+    RefSetArgsFromSplice(2, args, &aotyp, &kind, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_0014A178(object, a, b);
+    func_0014A178(object, kind, arg1);
     return ref;
 }

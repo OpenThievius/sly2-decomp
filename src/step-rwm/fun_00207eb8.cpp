@@ -1,18 +1,15 @@
 #include "guard.h"
 extern "C" void ResetAnimref(void *, void *);
-void func_00207EB8(void *pguard, unsigned grf, int oid, int n, ANIMREF *aanimref)
+void func_00207EB8(void *pguard, unsigned grfAref, int oid, int grf, ANIMREF *aaref)
 {
     unsigned mask = 1;
-    int i = 0x19;
-    do {
-        unsigned bit = grf & mask;
-        i--;
+    for (int iaref = 0; iaref < 26; iaref++) {
+        unsigned bit = grfAref & mask;
         mask <<= 1;
         if (bit != 0) {
-            ResetAnimref(aanimref, pguard);
-            aanimref->oid = oid;
-            aanimref->grf = n;
+            ResetAnimref(&aaref[iaref], pguard);
+            aaref[iaref].oid = oid;
+            aaref[iaref].grf = grf;
         }
-        aanimref++;
-    } while (i >= 0);
+    }
 }

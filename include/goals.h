@@ -76,8 +76,61 @@ struct GOALCMDARGS {
     u8 unknown_0x40[0x20];
 } __attribute__((aligned(16)));    /* the 0x60 bytes are copied whole to the goal of commands 9, 10 and 11 */
 
+/* GOALCMD::type, named after the goal GoalBrain_SetCommand starts for it */
+enum GOALCMDK {
+    GOALCMDK_Nil = -1,      /* GoalBrain_Init */
+    GOALCMDK_Start = 0,     /* GoalBrain_Activate; GoalBrain_Update turns it into GOALCMDK_Idle */
+    GOALCMDK_Idle = 1,
+    GOALCMDK_Search = 2,
+    GOALCMDK_Anim = 3,
+    GOALCMDK_Notice = 4,
+    GOALCMDK_Script = 5,
+    GOALCMDK_B0 = 6,
+    GOALCMDK_Grab = 7,
+    GOALCMDK_Flinch = 8,
+    GOALCMDK_HitA1 = 9,
+    GOALCMDK_HitA2 = 10,
+    GOALCMDK_HitA3 = 11,
+    GOALCMDK_B2 = 12,
+    GOALCMDK_AnimB4 = 13,
+    GOALCMDK_AnimB6 = 14,
+    GOALCMDK_AnimAE = 15,
+    GOALCMDK_GotoTarget = 16,
+    GOALCMDK_Anim9E = 17,
+    GOALCMDK_Flee = 18,
+    GOALCMDK_SnapToPoint = 19
+};
+
+/* the class ids of the goals func_00205438 and func_00205458 take */
+enum GOALCID {
+    GOALCID_Anim = 0x9D,
+    GOALCID_Anim9E = 0x9E,
+    GOALCID_Hit = 0xA0,
+    GOALCID_HitA1 = 0xA1,
+    GOALCID_HitA2 = 0xA2,
+    GOALCID_HitA3 = 0xA3,
+    GOALCID_React = 0xA4,
+    GOALCID_Notice = 0xA5,
+    GOALCID_Script = 0xA9,
+    GOALCID_Idle = 0xAA,
+    GOALCID_Search = 0xAB,
+    GOALCID_Stand = 0xAD,
+    GOALCID_AnimAE = 0xAE,
+    GOALCID_Flinch = 0xAF,
+    GOALCID_B0 = 0xB0,
+    GOALCID_Grab = 0xB1,
+    GOALCID_B2 = 0xB2,
+    GOALCID_B3 = 0xB3,
+    GOALCID_AnimB4 = 0xB4,
+    GOALCID_AnimB6 = 0xB6,
+    GOALCID_GotoTarget = 0xB7,
+    GOALCID_Goto = 0xBA,
+    GOALCID_Flee = 0xBD,
+    GOALCID_SnapToPoint = 0xBF
+};
+
 struct GOALCMD {
-    /* 0x0 */ s32 type;             /* GoalBrain_SetCommand switches on it (0 to 19), GoalBrain_Update; func_0020A540 */
+    /* 0x0 */ s32 type;             /* GOALCMDK: GoalBrain_SetCommand switches on it, GoalBrain_Update; func_0020A540 */
     u8 unknown_0x4[0xC];
     /* 0x10 */ struct GOALCMDARGS args;
 } __attribute__((aligned(16)));

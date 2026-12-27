@@ -25,41 +25,40 @@ QW func_00204E38(MURRAY *, ASEGA *, float);
 
 void UpdateMurrayCarry(MURRAY *pmurray)
 {
-    VECTORQUAD scale;
-    int stateStart;
+    int iapasegStart;
     for (;;) {
-        stateStart = pmurray->iapasegByIndex;
-        if (stateStart < 3) {
-            if (stateStart >= 0) {
-                if (((int)(((CARRY *)pmurray->ploCarried)->pso->grfo >> 60) & 1) == 0) {
-                    DetachMurrayObject(pmurray);
-                    pmurray->ploCarried = 0;
-                    SetMurrayState(pmurray, 0);
-                } else if (GrfbtnVjoyPressedWithin(pmurray->pjoy, 0x40, 0.1f) && FGadgetAcquired(0x12)) {
-                    ClearVjoyPresses(pmurray->pjoy, 0x40);
-                    SetJmpState(pmurray->PvJmp(), 0xF, 0, 0);
-                } else if (FButtonPressedWithin(pmurray->pjoy, 0xA0, 0.0f)) {
-                    SetMurrayState(pmurray, 7);
-                } else if (FButtonPressedWithin(pmurray->pjoy, 0x10, 0.0f) && pmurray->pasegThrow) {
-                    pmurray->field_0x143C = 0;
-                    SetMurrayState(pmurray, 8);
-                } else if (GrfbtnVjoyPressedWithin(pmurray->pjoy, 0x400, 0.15f) && pmurray->FCanUseGadget(3)) {
-                    ClearVjoyPresses(pmurray->pjoy, 0x400);
-                    StartBinoc(pmurray->PvBinoc(), 0, 0, 0);
+        iapasegStart = pmurray->iapasegByIndex;
+        if (iapasegStart < 3) {
+          if (iapasegStart >= 0) {
+            if (((int)(((CARRY *)pmurray->ploCarried)->pso->grfo >> 60) & 1) == 0) {
+                DetachMurrayObject(pmurray);
+                pmurray->ploCarried = 0;
+                SetMurrayState(pmurray, 0);
+            } else if (GrfbtnVjoyPressedWithin(pmurray->pjoy, 0x40, 0.1f) && FGadgetAcquired(0x12)) {
+                ClearVjoyPresses(pmurray->pjoy, 0x40);
+                SetJmpState(pmurray->PvJmp(), 0xF, 0, 0);
+            } else if (FButtonPressedWithin(pmurray->pjoy, 0xA0, 0.0f)) {
+                SetMurrayState(pmurray, 7);
+            } else if (FButtonPressedWithin(pmurray->pjoy, 0x10, 0.0f) && pmurray->pasegThrow) {
+                pmurray->field_0x143C = 0;
+                SetMurrayState(pmurray, 8);
+            } else if (GrfbtnVjoyPressedWithin(pmurray->pjoy, 0x400, 0.15f) && pmurray->FCanUseGadget(3)) {
+                ClearVjoyPresses(pmurray->pjoy, 0x400);
+                StartBinoc(pmurray->PvBinoc(), 0, 0, 0);
+            } else {
+                float uStick = pmurray->pjoy->uStick;
+                if (pmurray->iapasegByIndex == 0 ? uStick > 0.1f : uStick > 0.0f) {
+                    if ((pmurray->pjoy->grfbtn & 8) && FGadgetAcquired(0x12))
+                        SetMurrayCarryState(pmurray, 2);
+                    else
+                        SetMurrayCarryState(pmurray, 1);
                 } else {
-                    float uStick = pmurray->pjoy->uStick;
-                    if (pmurray->iapasegByIndex == 0 ? uStick > 0.1f : uStick > 0.0f) {
-                        if ((pmurray->pjoy->grfbtn & 8) && FGadgetAcquired(0x12))
-                            SetMurrayCarryState(pmurray, 2);
-                        else
-                            SetMurrayCarryState(pmurray, 1);
-                    } else {
-                        SetMurrayCarryState(pmurray, 0);
-                    }
+                    SetMurrayCarryState(pmurray, 0);
                 }
             }
+          }
         }
-        if (pmurray->iapasegByIndex == stateStart || pmurray->state != 5)
+        if (pmurray->iapasegByIndex == iapasegStart || pmurray->state != 5)
             break;
     }
 
@@ -74,10 +73,11 @@ void UpdateMurrayCarry(MURRAY *pmurray)
     case 2:
         SetStepRadTarget(pmurray, pmurray->pjoy->radStick);
         {
-            ASEGA *anim = (ASEGA *)pmurray->field_0x1030;
-            QW vel = func_00204E38(pmurray, anim, anim->tLocal);
+            ASEGA *pasega = (ASEGA *)pmurray->field_0x1030;
+            QW velocity = func_00204E38(pmurray, pasega, pasega->tLocal);
+            VECTORQUAD scale;
             scale.q = VectorFromFloat(-1.0f);
-            pmurray->velGoal = VectorScaleX(vel, scale.q);
+            pmurray->velGoal = VectorScaleX(velocity, scale.q);
         }
         break;
     }

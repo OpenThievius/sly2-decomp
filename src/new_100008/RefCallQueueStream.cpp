@@ -2,14 +2,14 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct SND;
-extern "C" BASIC *QueueStream(SND *, int);
+struct SNDSYSTEM;
+extern "C" BASIC *QueueStream(SNDSYSTEM *, int id);
 
-extern "C" CRef RefCallQueueStream(SND *object, int count, CRef *args)
+extern "C" CRef RefCallQueueStream(SNDSYSTEM *psnd, int count, CRef *args)
 {
-    int aotyp = 0x13;
+    int aotyp = 19;
     int id;
-    CRef refResult = RefSetArgsFromSplice(1, args, &aotyp, &id);
-    refResult.SetBasic(QueueStream(object, id));
-    return refResult;
+    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &id);
+    ref.SetBasic(QueueStream(psnd, id));
+    return ref;
 }

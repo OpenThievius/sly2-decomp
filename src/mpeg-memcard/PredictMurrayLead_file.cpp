@@ -12,19 +12,18 @@
 
 extern QW g_2a2dd0;
 
-
 extern "C" void PredictLoLead(void *, void *);
 
 extern "C" void PredictMurrayLead(MURRAY *self, LEAD *out)
 {
     PredictLoLead(self, out);
     switch (self->state) {
-    case 11:
+    case MURRAYS_Attack:
         out->kind = 1;
         out->posPredicted = self->field_0x1830;
         out->velocityHorizontal = g_2a2dd0;
         break;
-    case 0: case 1: case 9: case 10:
+    case MURRAYS_Stand: case MURRAYS_Run: case 9: case 10:
         out->kind = 1;
         break;
     default:
@@ -47,7 +46,7 @@ void StartMurrayMash(MURRAY *murray, SMA *partner, int oid, int level, int snap)
 {
     murray->psmaPartner = partner;
     murray->iMashLevel = level;
-    SetMurrayState(murray, 6);
+    SetMurrayState(murray, MURRAYS_Mash);
     if (oid != -1) {
         if (murray->psmaPartner) {
             if (snap) SnapSmaToGoal(murray->psmaPartner, oid);
@@ -62,9 +61,9 @@ extern "C" void GoalStack_Clear(GOALSTACK *goalStack);
 
 extern "C" GOAL *func_00205438(STEPGUARD *guard, s32 id);
 
-extern "C" void func_001B9CA0(STEPGUARD *pguard, s32 arg1) {
+extern "C" void func_001B9CA0(STEPGUARD *pguard, s32 fActivate) {
     GoalStack_Clear(pguard->pgoalstack());
-    if (arg1 != 0) {
+    if (fActivate != 0) {
         GOAL *pgoal = func_00205438(pguard, 0xC6);
         pgoal->Activate();
     }
@@ -72,7 +71,7 @@ extern "C" void func_001B9CA0(STEPGUARD *pguard, s32 arg1) {
 
 void StartMurrayFlop(MURRAY *self) {
     self->field_0x13E8 = 0;
-    SetMurrayState(self, 3);
+    SetMurrayState(self, MURRAYS_Flop);
 }
 
 extern "C" int FGadgetAcquired(int);
@@ -84,8 +83,8 @@ extern "C" void func_001B9D28(MURRAY *pmurray, QW pos)
     if (FGadgetAcquired(0x11) == 0)
         return;
     LO *plo = pmurray->ploA;
-    u64 bit = (plo->grfo >> 60) & 1;
-    if (bit)
+    u64 bit60 = (plo->grfo >> 60) & 1;
+    if (bit60)
         return;
     plo->TranslateToPos(pos);
     ApplyAseg(pmurray->pasegA, pmurray->ploA, 0.0f, 1.0f, 0, 0);
@@ -129,43 +128,24 @@ extern SLOTHEAP B_00452148;
 
 extern SLOTHEAP B_00452170;
 
-void StaticInitGuardLook(s32 arg0, s32 arg1) {
-    s32 count0;
-    s32 count1;
-    s32 count2;
-    s32 count3;
-    s32 count4;
-    s32 count5;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        count0 = B_002DD2E0 + 1;
-        B_002DD2E0 = count0;
-        if (count0 == 1) {
+void StaticInitGuardLook(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        count1 = B_002DD2E4 + 1;
-        B_002DD2E4 = count1;
-        if (count1 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        count2 = B_002DD2E8 + 1;
-        B_002DD2E8 = count2;
-        if (count2 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        count3 = B_002DD2EC + 1;
-        B_002DD2EC = count3;
-        if (count3 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        count4 = B_002DD2F0 + 1;
-        B_002DD2F0 = count4;
-        if (count4 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        count5 = B_002DD2F4 + 1;
-        B_002DD2F4 = count5;
-        if (count5 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

@@ -2,16 +2,17 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void *AddSeqRecordHideBinoc(BASIC *, int);
+struct JSG;
+extern "C" void AddSeqRecordHideBinoc(JSG *, int fAsync);
 
-extern "C" CRef RefCallHideBinoc(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallHideBinoc(JSG *jsg, int count, CRef *args)
 {
     int aotyp = 0;
-    int hide;
-    RefSetArgsFromSplice(1, args, &aotyp, &hide);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    AddSeqRecordHideBinoc(object, hide);
-    return refResult;
+    int fAsync;
+    RefSetArgsFromSplice(1, args, &aotyp, &fAsync);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddSeqRecordHideBinoc(jsg, fAsync);
+    return ref;
 }
 

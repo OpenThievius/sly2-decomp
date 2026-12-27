@@ -8,7 +8,7 @@
 
 extern "C" {
 GOAL *func_00205458(STEPGUARD *, int);
-ASEGA *func_00209518(void *);
+ASEGA *func_00209518(ANIMREF *);
 void SetAsegaMasterSpeed(ASEGA *, f32);
 void RemoveGuardPriorityClass(STEPGUARD *, int);
 void AddGuardPriorityClass(STEPGUARD *, int);
@@ -87,7 +87,7 @@ void SetGuardMode(STEPGUARD *pguard, int mode)
         f32 *pvel = (f32 *)&pguard->velGoal;
         pvel[2] = 0.0f;
         pvel[1] = 0.0f;
-        ((f32 *)&pguard->velGoal)[0] = 0.0f;
+        pvel[0] = 0.0f;
         break;
     }
     case 21: {

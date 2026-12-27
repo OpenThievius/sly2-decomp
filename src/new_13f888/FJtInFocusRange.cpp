@@ -35,8 +35,5 @@ int FJtInFocusRange(JT *jt, int fWide)
     } delta;
     delta.q = VectorSub(posObj, PosLoWorld(jt));
     float horizontal = LaneX(SqrtX(SquaredLengthXy(delta.q)));
-    int result = 0;
-    if (horizontal < range && dzLow < delta.f[2] && delta.f[2] < dzHigh)
-        result = 1;
-    return result;
+    return horizontal < range && dzLow < delta.f[2] && delta.f[2] < dzHigh;
 }

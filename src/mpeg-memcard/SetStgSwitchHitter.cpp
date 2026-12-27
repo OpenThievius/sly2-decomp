@@ -1,5 +1,5 @@
-#include "types.h"
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "types.h"
 #include "stgswitch.h"
 #include "pmfarg.h"
 extern const PMFCONSTANT RO_002A7630;

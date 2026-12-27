@@ -33,20 +33,20 @@ void PostGuardLoad(STEPGUARD *guard)
     SetXfKind(guard, guard->pxfAngular, 2);
     BindGuardAnimrefs(guard);
     ResolveGuardAimObjects(guard);
-    void *hurt = __builtin_new(0x10);
-    guard->pfallcheck = (FALLCHECK *)hurt;
-    func_0020CE28(hurt, guard);
-    void *damage = __builtin_new(0x14);
-    guard->pdamage = (GUARDDAMAGE *)damage;
-    func_0020D1B0(damage, guard);
+    FALLCHECK *pfallcheck = (FALLCHECK *)__builtin_new(sizeof(FALLCHECK));
+    guard->pfallcheck = pfallcheck;
+    func_0020CE28(pfallcheck, guard);
+    GUARDDAMAGE *pdamage = (GUARDDAMAGE *)__builtin_new(sizeof(GUARDDAMAGE));
+    guard->pdamage = pdamage;
+    func_0020D1B0(pdamage, guard);
     if (guard->pscope->field_0x24 == 0)
         QueueSwCallback(B_003DD490, guard, PMF_ARG(D_002A8608, D_002A8608.value), 0);
     ROUTINE *routine = PloNew(0x71, 0, 0x2CB, -1);
     guard->field_0x2EC = routine;
     AddScriptGoto(routine, -1, -1, 40.0f);
-    ROUTINE *home = (ROUTINE *)guard->field_0x2EC;
-    guard->phome = home->phome;
-    home->Remove();
+    ROUTINE *created = (ROUTINE *)guard->field_0x2EC;
+    guard->phome = created->phome;
+    created->Remove();
     if (guard->field_0x3F4) {
         guard->field_0x3F4->Remove();
     }

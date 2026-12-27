@@ -3,13 +3,13 @@
 #include "cref.h"
 #include "lo.h"
 #include "refsplice.h"
-extern "C" BASIC *PasegaFindAlo(LO *, int);
+extern "C" BASIC *PasegaFindAlo(LO *, int oid);
 
-extern "C" CRef RefCallPasegaFindAlo(LO *object, int count, CRef *args)
+extern "C" CRef RefCallPasegaFindAlo(LO *lo, int count, CRef *args)
 {
     int aotyp = 6;
     int oid;
-    CRef refResult = RefSetArgsFromSplice(1, args, &aotyp, &oid);
-    refResult.SetBasic(PasegaFindAlo(object, oid));
-    return refResult;
+    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &oid);
+    ref.SetBasic(PasegaFindAlo(lo, oid));
+    return ref;
 }

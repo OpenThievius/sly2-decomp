@@ -2,23 +2,22 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 struct EXPL;
-extern "C" void SendTwoVectorMessage(EXPL *, unsigned, int, QW, QW, float, float);
+extern "C" void SendTwoVectorMessage(EXPL *, unsigned grfexpl, int reference, QW direction, QW position, float scale, float percent);
 extern const ARGTYPES<6> RO_002A3C38;
 
 CRef RefCallExplodeOvr(EXPL *expl, int count, CRef *args)
 {
     ARGTYPES<6> aotyp = RO_002A3C38;
-    int flags;
-    int palo;
-    VECTOR vec;
-    VECTOR origin;
+    int grfexpl;
+    int reference;
+    VECTOR direction;
+    VECTOR position;
     float scale;
-    float radius;
-    RefSetArgsFromSplice(6, args, &aotyp, &flags, &palo, &vec, &origin, &scale, &radius);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    SendTwoVectorMessage(expl, flags, palo, *(QW *)&vec, *(QW *)&origin, scale, radius);
-    return refResult;
+    float percent;
+    RefSetArgsFromSplice(6, args, &aotyp, &grfexpl, &reference, &direction, &position, &scale, &percent);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    SendTwoVectorMessage(expl, grfexpl, reference, *(QW *)&direction, *(QW *)&position, scale, percent);
+    return ref;
 }

@@ -4,10 +4,17 @@
 #include "vu0inline.h"
 #include "vectorquad.h"
 #include "wkr.h"
-enum CMDK { CMDK_Nil = -1 };
-struct CMD { int kind; char pad4[0xC]; WKR hit; };
-struct VT { char pad[0x2B0]; short delta; short idx; int (*fn)(void *, void *); };
-struct OBJ { char pad[0xC]; VT *vt; };
+#include "stepguard.h"
+#include "goals.h"
+#include "bentley.h"
+#include "sw.h"
+#include "clock.h"
+
+/* a GOALCMD whose arguments are a hit */
+struct HITCMD { int type; char pad4[0xC]; WKR hit; };
+/* the guard's vtable, as far as the entry where STEPGUARD overrides STEP::FLethalHit with a check that takes the hit */
+struct LETHALVTABLE { char pad[0x2B0]; short delta; short index; int (*FIsGuardWkrLethal)(void *, void *); };
+struct GUARDVTABLEVIEW { char pad[0xC]; LETHALVTABLE *pvtable; };
 extern "C" {
 int Goal_FHandleMessage(void *, int, void *);
 void func_001B9DB8(void *, QW);
@@ -18,7 +25,7 @@ void GoalBrain_SetCommand(void *, void *);
 void func_001F7A68(void *, int);
 int GrficFromAlo(void *, int);
 void SetAlertState(void *, int);
-void GoalFlinch_SetState(void *, int);
+void GoalFlinch_SetState(GOAL *, int);
 void ApplyAsegToHandle(void *, void *, float, float, int, void *);
 u64 GrfsgsFromSgs(int);
 int func_0020A378(void *, int, u64);
@@ -29,7 +36,6 @@ void *PguardanimBestMatch(void *, u64);
 QW bevy_camera_follow_track_heading_weight(int, void *, QW);
 QW PosLoWorld(void *);
 QW *PmatLoWorld(int);
-
 }
 extern void *g_2f7900;
 #ifdef __mips__
@@ -37,255 +43,235 @@ extern void *B_003E14BC;
 extern void *B_003E14B0;
 #else
 /* the world's fields, by name where the host layout differs */
-#include "sw.h"
-#define B_003E14BC (*(void **)&((SW *)B_003DD490)->field_0x402C)
-#define B_003E14B0 (*(void **)&((SW *)B_003DD490)->phitfxdef)
+#define B_003E14BC (*(void **)&B_003DD490.field_0x402C)
+#define B_003E14B0 (*(void **)&B_003DD490.phitfxdef)
 #endif
-extern char B_003DD490[];
-extern float g_2dded0;
+extern SW B_003DD490;
 extern float D_002BE620;
+/* the exported symbol takes the goal as a char pointer */
 int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
 {
-    CMD cmd;
+    GOALBRAIN *goal = (GOALBRAIN *)pgoal;
+    HITCMD cmd;
     if (nMsg == 0xC) {
-    WKR *phitWork = phit;
-    OBJ *pguardObj = *(OBJ **)(pgoal + 0x10);
-    if (pguardObj->vt->fn((char *)pguardObj + pguardObj->vt->delta, phit)) {
-        if (g_2f7900) {
-            if ((sptr)phit->psoSource == (int)g_2f7900) {
-                if (phit->grftak == 0x40000) {
-                    if (*(int *)((sptr)phit->psoSource + 0x143C)) {
-                        func_001B9DB8(g_2f7900, PosLoWorld(*(void **)(pgoal + 0x10)));
-                    }
-                }
+        WKR *phitWork = phit;
+        GUARDVTABLEVIEW *pview = (GUARDVTABLEVIEW *)goal->pstep;
+        if (pview->pvtable->FIsGuardWkrLethal((char *)pview + pview->pvtable->delta, phit)) {
+            if (g_2f7900 && phit->psoSource == (SO *)g_2f7900 && phit->grftak == 0x40000 && *(int *)((sptr)phit->psoSource + 0x143C))
+                func_001B9DB8(g_2f7900, PosLoWorld(goal->pstep));
+            if (phit->grftak == 0x40000) {
+                void *fx = B_003E14BC;
+                PhitfxSpawn(fx, PosLoWorld(goal->pstep), goal->pstep);
             }
-        }
-        if (phit->grftak == 0x40000) {
-            void *fx = B_003E14BC;
-            PhitfxSpawn(fx, PosLoWorld(*(void **)(pgoal + 0x10)), *(void **)(pgoal + 0x10));
-        }
-        memset(&cmd, 0, 0x70);
-        cmd.kind = 0xB;
-        cmd.hit = *phit;
-        cmd.hit.flags = 0x40;
-        GoalBrain_SetCommand(pgoal, &cmd);
-        return 1;
-    }
-    char *pguard = *(char **)(pgoal + 0x10);
-    int mode = *(int *)(pguard + 0xFBC);
-    switch (mode) {
-    case 0xE:
-        SetGuardMode(pguard, -1);
-        break;
-    case 0xD:
-    case 8:
-        phit->damage <<= 2;
-        break;
-    }
-    if (*(int *)(*(char **)(pgoal + 0x10) + 0x29C))
-        phit->damage = 0;
-    CMDK kindNow = *(CMDK *)(pgoal + 0x30);
-    if (*(int *)((*(char **)(pgoal + 0x10)) + 0x4A4) && kindNow != 0xB && kindNow != 5 && (phit->grftak == 0x4000 || phit->grftak == 0x2000)) {
-        func_001F7A68((*(char **)(pgoal + 0x10)), 0);
-        memset(&cmd, 0, 0x70);
-        cmd.kind = 0x13;
-        GoalBrain_SetCommand(pgoal, &cmd);
-        return 1;
-    }
-    switch (kindNow) {
-    case 9:
-        if (!(GrficFromAlo((*(char **)(pgoal + 0x10)), phit->grftak) & 0x40)) {
-            int hitA = *(int *)(*(char **)(pgoal + 0x10) + 0x350);
-            if (!(phit->grftak & hitA) || (*(int *)(*(char **)(pgoal + 0x18) + 0x5C) & hitA))
-                return 1;
-        }
-        break;
-    case 0xA:
-        if (!(phit->grftak & *(int *)((*(char **)(pgoal + 0x10)) + 0x354)))
+            memset(&cmd, 0, sizeof(cmd));
+            cmd.type = GOALCMDK_HitA3;
+            cmd.hit = *phit;
+            cmd.hit.flags = 0x40;
+            GoalBrain_SetCommand(goal, &cmd);
             return 1;
-        break;
-    case 0xB: {
-        int knock = *(int *)((*(char **)(pgoal + 0x10)) + 0x358);
-        if (!(phit->grftak & knock))
-            return 1;
-        if (!(*(int *)(*(char **)(pgoal + 0x18) + 0x5C) & knock))
+        }
+        STEPGUARD *pguard = GOAL_GUARD(goal);
+        int mode = pguard->mode;
+        switch (mode) {
+        case 0xE:
+            SetGuardMode(pguard, -1);
             break;
+        case 0xD:
+        case 8:
+            phit->damage <<= 2;
+            break;
+        }
+        if (GOAL_GUARD(goal)->fNoDamage)
+            phit->damage = 0;
+        GOALCMDK kindNow = (GOALCMDK)goal->cmd.type;
+        if (GOAL_GUARD(goal)->field_0x4A4 && kindNow != GOALCMDK_HitA3 && kindNow != GOALCMDK_Script && (phit->grftak == 0x4000 || phit->grftak == 0x2000)) {
+            func_001F7A68(goal->pstep, 0);
+            memset(&cmd, 0, sizeof(cmd));
+            cmd.type = GOALCMDK_SnapToPoint;
+            GoalBrain_SetCommand(goal, &cmd);
+            return 1;
+        }
+        switch (kindNow) {
+        case GOALCMDK_HitA1:
+            if (!(GrficFromAlo(goal->pstep, phit->grftak) & 0x40)) {
+                int grftak = GOAL_GUARD(goal)->grftakCommand9;
+                if (!(phit->grftak & grftak) || (((GOALHIT *)goal->pgoalChild)->args.grfHit & grftak))
+                    return 1;
+            }
+            break;
+        case GOALCMDK_HitA2:
+            if (!(phit->grftak & GOAL_GUARD(goal)->grftakCommandA))
+                return 1;
+            break;
+        case GOALCMDK_HitA3: {
+            int grftak = GOAL_GUARD(goal)->grftakCommandB;
+            if (!(phit->grftak & grftak))
+                return 1;
+            if (!(((GOALHIT *)goal->pgoalChild)->args.grfHit & grftak))
+                break;
+            return 1;
+        }
+        }
+        pguard = GOAL_GUARD(goal);
+        if (pguard->pbasicAlert == (BASIC *)phit->psoSource)
+            SetAlertState(pguard->palert, 5);
+        if (phit->grftak == 0x80000 && (phit->flags & 8)) {
+            if (goal->cmd.type == GOALCMDK_Flinch) {
+                GOALFLINCH *flinch = (GOALFLINCH *)goal->pgoalChild;
+                GoalFlinch_SetState(flinch, 0);
+                float tMin = g_2dded0.t + D_002BE620;
+                float tNext = flinch->tNext;
+                flinch->tNext = tMin < tNext ? tNext : tMin;
+            } else {
+                GOAL_GUARD(goal)->field_0xE88 += phit->damage;
+                if (GOAL_GUARD(goal)->field_0xE88 <= 0) {
+                    GOAL_GUARD(goal)->field_0xE88 = GOAL_GUARD(goal)->field_0xE84;
+                    memset(&cmd, 0, sizeof(cmd));
+                    cmd.type = GOALCMDK_Flinch;
+                    GoalBrain_SetCommand(goal, &cmd);
+                } else {
+                    ApplyAsegToHandle(GOAL_GUARD(goal)->pasegB, goal->pstep, 0.0f, 1.0f, 1, &GOAL_GUARD(goal)->pasegaB);
+                }
+            }
+        } else {
+            if (phit->grftak == 0x200000 && (phit->flags & 8) && func_0020A378(goal->pstep, (sptr)phit->psoSource, GrfsgsFromSgs(6))) {
+                STEPGUARD *pguardHit = GOAL_GUARD(goal);
+                int health = pguardHit->field_0x33C + phit->damage;
+                pguardHit->field_0x33C = health > 4 ? health : 5;
+                PhitfxSpawn(B_003DD490.field_0x4028, PosLoWorld(goal->pstep), goal->pstep);
+                memset(&cmd, 0, sizeof(cmd));
+                cmd.type = GOALCMDK_Grab;
+                cmd.hit.psoSource = phit->psoSource;
+                GoalBrain_SetCommand(goal, &cmd);
+            } else if (phit->grftak == 0x1000000 && (phit->flags & 8)) {
+                memset(&cmd, 0, sizeof(cmd));
+                if (func_0020A298(goal->pstep, (sptr)phit->psoSource, GrfsgsFromSgs(0x17)))
+                    cmd.type = GOALCMDK_HitA2;
+                else
+                    cmd.type = GOALCMDK_HitA1;
+                cmd.hit = *phit;
+                goal->cmd.type = GOALCMDK_Nil;
+                GoalBrain_SetCommand(goal, &cmd);
+                SetGuardMode(goal->pstep, 8);
+            } else if (phit->grftak == 0x2000000 && (phit->flags & 8)) {
+                memset(&cmd, 0, sizeof(cmd));
+                if (func_0020A298(goal->pstep, (sptr)phit->psoSource, GrfsgsFromSgs(0x17)))
+                    cmd.type = GOALCMDK_HitA2;
+                else
+                    cmd.type = GOALCMDK_HitA1;
+                cmd.hit = *phit;
+                goal->cmd.type = GOALCMDK_Nil;
+                GoalBrain_SetCommand(goal, &cmd);
+                SetGuardMode(goal->pstep, 0x22);
+            } else if (phit->flags & 0xF0) {
+                int flags = phit->flags;
+                memset(&cmd, 0, sizeof(cmd));
+                void *phitfxdef;
+                if (phit->grftak == 0x40000)
+                    phitfxdef = B_003E14BC;
+                else
+                    phitfxdef = B_003E14B0;
+                PhitfxSpawn(phitfxdef, PosLoWorld(goal->pstep), goal->pstep);
+                int kindRunning = goal->cmd.type;
+                if (kindRunning < GOALCMDK_HitA3) {
+                    if (kindRunning >= GOALCMDK_Flinch) {
+                        if (FIsBasicDerivedFrom((sptr)phit->psoSource, 0x65) && (flags & 0xB0))
+                            flags |= 0x40;
+                    }
+                }
+                if (func_0020A298(goal->pstep, (sptr)phit->psoSource, GrfsgsFromSgs(0x17)))
+                    flags |= 0x80;
+                if (flags & 0x40)
+                    flags &= ~0xB0;
+                if (flags & 0xA0)
+                    flags &= ~0x10;
+                if (flags & 0x80) {
+                    flags &= ~0x20;
+                    int kindA = GOAL_GUARD(goal)->aarefA[func_001F78A0(phit->grftak)].kind;
+                    if (kindA == -1) {
+                        if (GOAL_GUARD(goal)->aarefB[func_001F78A0(phit->grftak)].kind != kindA) {
+                            flags &= ~0x80;
+                            flags |= 0x20;
+                        }
+                    }
+                    if (GOAL_GUARD(goal)->aarefA[func_001F78A0(phit->grftak)].kind == -1) {
+                        if (!PguardanimBestMatch(goal->pstep, GrfsgsFromSgs(6))) {
+                            flags &= ~0x80;
+                            flags |= 0x20;
+                        }
+                    }
+                }
+                if (flags & 0x10) {
+                    STEPGUARD *pguardArmor = GOAL_GUARD(goal);
+                    if (pguardArmor->field_0x340 < 1) {
+                        flags |= 0x20;
+                    } else {
+                        pguardArmor->field_0x344 += phit->damage;
+                        STEPGUARD *pguardNow = GOAL_GUARD(goal);
+                        if (pguardNow->field_0x344 > 0) {
+                            ApplyAsegToHandle(pguardNow->paseg, pguardNow, 0.0f, 1.0f, 1, &pguardNow->pasega);
+                            GOAL_GUARD(goal)->field_0x360 = g_2dded0.t;
+                        } else {
+                            flags |= 0x20;
+                        }
+                    }
+                }
+                if (flags & 0xA0) {
+                    GOAL_GUARD(goal)->field_0x344 = GOAL_GUARD(goal)->field_0x340;
+                    STEPGUARD *pguardLoss = GOAL_GUARD(goal);
+                    int armor = pguardLoss->field_0x340;
+                    int loss;
+                    if (armor > 0)
+                        loss = -armor;
+                    else
+                        loss = phit->damage;
+                    int health = pguardLoss->field_0x33C + loss;
+                    if (health < 0)
+                        health = 0;
+                    pguardLoss->field_0x33C = health;
+                    if (GOAL_GUARD(goal)->field_0x33C > 0) {
+                        cmd.type = (flags & 0x80) ? GOALCMDK_HitA2 : GOALCMDK_HitA1;
+                        cmd.hit = *phit;
+                        phitWork = &cmd.hit;
+                    } else {
+                        flags |= 0x40;
+                    }
+                }
+                if (flags & 0x40) {
+                    cmd.type = GOALCMDK_HitA3;
+                    cmd.hit = *phitWork;
+                    phitWork = &cmd.hit;
+                }
+                if (flags & 0xE0) {
+                    if (FIsBasicDerivedFrom((sptr)phitWork->psoSource, 0x34)) {
+                        QW posGuard = PosLoWorld(goal->pstep);
+                        QW posSource = PosLoWorld((void *)(sptr)phitWork->psoSource);
+                        QW offset = VectorHolderMoveFloat(-150.0f).m_q;
+                        QW *pmat = PmatLoWorld((sptr)phitWork->psoSource);
+                        QW away = VectorSub(posGuard, ScaleAddX(posSource, pmat[0], offset));
+                        if (FIsBasicDerivedFrom((sptr)phitWork->psoSource, 0x36)) {
+                            BENTLEY *pbentley = (BENTLEY *)phitWork->psoSource;
+                            if (pbentley->state == 0xC) {
+                                VECTORQUAD heading;
+                                heading.q = bevy_camera_follow_track_heading_weight(0, pbentley, away);
+                                heading.v.x *= 0.25f;
+                                away = bevy_camera_follow_track_heading_weight((sptr)pbentley, 0, heading.q);
+                            }
+                        }
+                        QW unit = ScaleByReciprocalX(away, SqrtX(SquaredLength(away)));
+                        phitWork->vel = VectorScaleX(unit, VectorHolderFromFloat(500.0f).m_q);
+                    } else if (GOAL_GUARD(goal)->mode == -1 && FIsBasicDerivedFrom((sptr)phitWork->psoSource, 0x38)
+                               && ((STEPGUARD *)phitWork->psoSource)->mode == 0x22) {
+                        SetGuardMode(goal->pstep, 0x22);
+                    }
+                    goal->cmd.type = GOALCMDK_Nil;
+                    GoalBrain_SetCommand(goal, &cmd);
+                }
+            }
+        }
+        if (g_2f7900 && phitWork->grftak == 0x20000)
+            func_001B9D28(g_2f7900, PosLoWorld(goal->pstep));
         return 1;
     }
-    }
-    pguard = *(char **)(pgoal + 0x10);
-    if (*(int *)(pguard + 0x38C) == (sptr)phit->psoSource)
-        SetAlertState(*(void **)(pguard + 0x3CC), 5);
-    if (phit->grftak == 0x80000 && (phit->flags & 8)) {
-        if (*(int *)(pgoal + 0x30) == 8) {
-            char *child = *(char **)(pgoal + 0x18);
-            GoalFlinch_SetState(child, 0);
-            float tMin = g_2dded0 + D_002BE620;
-            float tEnd = *(float *)(child + 0x58);
-            *(float *)(child + 0x58) = tMin < tEnd ? tEnd : tMin;
-        } else {
-            *(int *)(*(char **)(pgoal + 0x10) + 0xE88) += phit->damage;
-            if (*(int *)(*(char **)(pgoal + 0x10) + 0xE88) <= 0) {
-                *(int *)(*(char **)(pgoal + 0x10) + 0xE88) = *(int *)(*(char **)(pgoal + 0x10) + 0xE84);
-                memset(&cmd, 0, 0x70);
-                cmd.kind = 8;
-                GoalBrain_SetCommand(pgoal, &cmd);
-            } else {
-                ApplyAsegToHandle(*(void **)(*(char **)(pgoal + 0x10) + 0xE8C), *(char **)(pgoal + 0x10), 0.0f, 1.0f, 1, *(char **)(pgoal + 0x10) + 0xE90);
-            }
-        }
-    } else {
-        if (phit->grftak == 0x200000 && (phit->flags & 8) && func_0020A378(*(void **)(pgoal + 0x10), (sptr)phit->psoSource, GrfsgsFromSgs(6))) {
-            char *g = *(char **)(pgoal + 0x10);
-            int health = *(int *)(g + 0x33C) + phit->damage;
-            *(int *)(g + 0x33C) = health > 4 ? health : 5;
-            char *sw = B_003DD490;
-            PhitfxSpawn(*(void **)(sw + 0x4028), PosLoWorld(*(void **)(pgoal + 0x10)), *(void **)(pgoal + 0x10));
-            memset(&cmd, 0, 0x70);
-            cmd.kind = 7;
-            cmd.hit.psoSource = phit->psoSource;
-            GoalBrain_SetCommand(pgoal, &cmd);
-        } else if (phit->grftak == 0x1000000 && (phit->flags & 8)) {
-            memset(&cmd, 0, 0x70);
-            if (func_0020A298(*(void **)(pgoal + 0x10), (sptr)phit->psoSource, GrfsgsFromSgs(0x17)))
-                cmd.kind = 0xA;
-            else
-                cmd.kind = 9;
-            cmd.hit = *phit;
-            *(int *)(pgoal + 0x30) = -1;
-            GoalBrain_SetCommand(pgoal, &cmd);
-            SetGuardMode(*(void **)(pgoal + 0x10), 8);
-        } else if (phit->grftak == 0x2000000 && (phit->flags & 8)) {
-            memset(&cmd, 0, 0x70);
-            if (func_0020A298(*(void **)(pgoal + 0x10), (sptr)phit->psoSource, GrfsgsFromSgs(0x17)))
-                cmd.kind = 0xA;
-            else
-                cmd.kind = 9;
-            cmd.hit = *phit;
-            *(int *)(pgoal + 0x30) = -1;
-            GoalBrain_SetCommand(pgoal, &cmd);
-            SetGuardMode(*(void **)(pgoal + 0x10), 0x22);
-        } else if (phit->flags & 0xF0) {
-            int flags = phit->flags;
-            memset(&cmd, 0, 0x70);
-            void *fx;
-            if (phit->grftak == 0x40000)
-                fx = B_003E14BC;
-            else
-                fx = B_003E14B0;
-            PhitfxSpawn(fx, PosLoWorld(*(void **)(pgoal + 0x10)), *(void **)(pgoal + 0x10));
-            int kindRunning = *(int *)(pgoal + 0x30);
-            if (kindRunning < 0xB) {
-                if (kindRunning >= 8) {
-                    if (FIsBasicDerivedFrom((sptr)phit->psoSource, 0x65) && (flags & 0xB0))
-                        flags |= 0x40;
-                }
-            }
-            if (func_0020A298(*(void **)(pgoal + 0x10), (sptr)phit->psoSource, GrfsgsFromSgs(0x17)))
-                flags |= 0x80;
-            if (flags & 0x40)
-                flags &= ~0xB0;
-            if (flags & 0xA0)
-                flags &= ~0x10;
-            if (flags & 0x80) {
-                flags &= ~0x20;
-                char *pguardHit = *(char **)(pgoal + 0x10);
-                pguardHit += func_001F78A0(phit->grftak) * 16;
-                int animA = *(int *)(pguardHit + 0x8D0);
-                if (animA == -1) {
-                    char *pguardAlt = *(char **)(pgoal + 0x10);
-                    pguardAlt += func_001F78A0(phit->grftak) * 16;
-                    if (*(int *)(pguardAlt + 0xA70) != animA) {
-                        flags &= ~0x80;
-                        flags |= 0x20;
-                    }
-                }
-                char *pguardCheck = *(char **)(pgoal + 0x10);
-                pguardCheck += func_001F78A0(phit->grftak) * 16;
-                if (*(int *)(pguardCheck + 0x8D0) == -1) {
-                    if (!PguardanimBestMatch(*(void **)(pgoal + 0x10), GrfsgsFromSgs(6))) {
-                        flags &= ~0x80;
-                        flags |= 0x20;
-                    }
-                }
-            }
-            if (flags & 0x10) {
-                char *g = *(char **)(pgoal + 0x10);
-                if (*(int *)(g + 0x340) < 1) {
-                    flags |= 0x20;
-                } else {
-                    *(int *)(g + 0x344) += phit->damage;
-                    char *gNow = *(char **)(pgoal + 0x10);
-                    if (*(int *)(gNow + 0x344) > 0) {
-                        ApplyAsegToHandle(*(void **)(gNow + 0x348), gNow, 0.0f, 1.0f, 1, gNow + 0x34C);
-                        *(float *)(*(char **)(pgoal + 0x10) + 0x360) = g_2dded0;
-                    } else {
-                        flags |= 0x20;
-                    }
-                }
-            }
-            if (flags & 0xA0) {
-                *(int *)(*(char **)(pgoal + 0x10) + 0x344) = *(int *)(*(char **)(pgoal + 0x10) + 0x340);
-                char *g = *(char **)(pgoal + 0x10);
-                int armor = *(int *)(g + 0x340);
-                int loss;
-                if (armor > 0)
-                    loss = -armor;
-                else
-                    loss = phit->damage;
-                int health = *(int *)(g + 0x33C) + loss;
-                if (health < 0)
-                    health = 0;
-                *(int *)(g + 0x33C) = health;
-                if (*(int *)(*(char **)(pgoal + 0x10) + 0x33C) > 0) {
-                    cmd.kind = (flags & 0x80) ? 0xA : 9;
-                    cmd.hit = *phit;
-                    phitWork = &cmd.hit;
-                } else {
-                    flags |= 0x40;
-                }
-            }
-            if (flags & 0x40) {
-                cmd.kind = 0xB;
-                cmd.hit = *phitWork;
-                phitWork = &cmd.hit;
-            }
-            if (flags & 0xE0) {
-                if (FIsBasicDerivedFrom((sptr)phitWork->psoSource, 0x34)) {
-                    QW posGuard = PosLoWorld(*(void **)(pgoal + 0x10));
-                    QW posSource = PosLoWorld((void *)(sptr)phitWork->psoSource);
-                    QW offset = VectorHolderMoveFloat(-150.0f).m_q;
-                    QW *pmat = PmatLoWorld((sptr)phitWork->psoSource);
-                    QW away = VectorSub(posGuard, ScaleAddX(posSource, pmat[0], offset));
-                    if (FIsBasicDerivedFrom((sptr)phitWork->psoSource, 0x36)) {
-                        int hitter = (sptr)phitWork->psoSource;
-                        if (*(int *)(hitter + 0x13D0) == 0xC) {
-                            VECTORQUAD heading;
-                            heading.q = bevy_camera_follow_track_heading_weight(0, (void *)hitter, away);
-                            heading.v.x *= 0.25f;
-                            away = bevy_camera_follow_track_heading_weight(hitter, 0, heading.q);
-                        }
-                    }
-                    QW unit = ScaleByReciprocalX(away, SqrtX(SquaredLength(away)));
-                    phitWork->vel = VectorScaleX(unit, VectorHolderFromFloat(500.0f).m_q);
-                } else {
-                    if (*(int *)(*(char **)(pgoal + 0x10) + 0xFBC) == -1) {
-                        if (FIsBasicDerivedFrom((sptr)phitWork->psoSource, 0x38)) {
-                            if (*(int *)((sptr)phitWork->psoSource + 0xFBC) == 0x22)
-                                SetGuardMode(*(void **)(pgoal + 0x10), 0x22);
-                        }
-                    }
-                }
-                *(int *)(pgoal + 0x30) = -1;
-                GoalBrain_SetCommand(pgoal, &cmd);
-            }
-        }
-    }
-    if (g_2f7900) {
-        if (phitWork->grftak == 0x20000)
-            func_001B9D28(g_2f7900, PosLoWorld(*(void **)(pgoal + 0x10)));
-    }
-    return 1;
-    }
-    return Goal_FHandleMessage(pgoal, nMsg, phit);
+    return Goal_FHandleMessage(goal, nMsg, phit);
 }

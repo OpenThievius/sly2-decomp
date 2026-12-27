@@ -2,16 +2,14 @@
 #include "cref.h"
 #include "jt.h"
 #include "refsplice.h"
-extern "C" CRef *SetScriptValueBool(CRef *, int);
 
 CRef bevy_game_methods_cls_10b028(JT *object, int count, CRef *args)
 {
-    int aotyp[1];
-    int arg;
-    aotyp[0] = 0x1057;
-    RefSetArgsFromSplice(1, args, aotyp, &arg);
-    CRef ref;
-    ref.SetTag(TAGK_Void);
-    object->SetMode(arg);
-    return ref;
+    int aotyp[1] = {0x1057};
+    int mode;
+    RefSetArgsFromSplice(1, args, aotyp, &mode);
+    CRef result;
+    result.SetTag(TAGK_Void);
+    object->SetMode(mode);
+    return result;
 }

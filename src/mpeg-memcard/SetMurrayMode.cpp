@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "murray.h"
 extern "C" void SetMurrayState(MURRAY *, int);
 extern "C" void ReleaseMurrayObject(MURRAY *);
@@ -7,27 +8,27 @@ extern "C" void SetMurrayMode(MURRAY *murray, unsigned mode)
     switch (mode) {
     case 0:
         if (murray->ploCarried != 0)
-            SetMurrayState(murray, 5);
+            SetMurrayState(murray, MURRAYS_Carry);
         else
-            SetMurrayState(murray, 0);
+            SetMurrayState(murray, MURRAYS_Stand);
         break;
     case 1: {
         int state = murray->field_0x2C4;
-        if (state < 0x11) {
-            if (state >= 0xF)
-                goto set2;
+        switch (state) {
+        case 0xF: case 0x10:
+            break;
+        default:
+            ReleaseMurrayObject(murray);
         }
-        ReleaseMurrayObject(murray);
-    set2:
-        SetMurrayState(murray, 2);
+        SetMurrayState(murray, MURRAYS_Jump);
         break;
     }
     case 2:
-        SetMurrayState(murray, 0xD);
+        SetMurrayState(murray, MURRAYS_Attach);
         break;
     case 3:
         ReleaseMurrayObject(murray);
-        SetMurrayState(murray, 0xE);
+        SetMurrayState(murray, MURRAYS_Zap);
         break;
     case 4:
         SetMurrayState(murray, 0x10);
@@ -46,7 +47,7 @@ extern "C" void SetMurrayMode(MURRAY *murray, unsigned mode)
         break;
     case 8:
         ReleaseMurrayObject(murray);
-        SetMurrayState(murray, 0x14);
+        SetMurrayState(murray, MURRAYS_Pipe);
         break;
     }
 }

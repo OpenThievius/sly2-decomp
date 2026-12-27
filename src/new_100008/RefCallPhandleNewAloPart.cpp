@@ -8,7 +8,7 @@ extern "C" CRef RefCallPhandleNewAloPart(BASIC *object, int count, CRef *args)
 {
     int aotyp = 6;
     int oid;
-    CRef refResult = RefSetArgsFromSplice(1, args, &aotyp, &oid);
-    refResult.SetBasic(func_001F85E0(object, oid));
-    return refResult;
+    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &oid);
+    ref.SetBasic(func_001F85E0(object, oid));
+    return ref;
 }

@@ -4,6 +4,10 @@
 #include "stgswitch.h"
 #include "expl.h"
 
+/* the STGENTK actions that happen only on a stage's first hit, and those that act on an object found by oid */
+#define GRFSTGENTK_FIRST_HIT_ONLY 0x3F
+#define GRFSTGENTK_OBJECT 0xC3
+
 extern "C" {
 LO *PloFindSwObject_thunk(SW *, int, int, void *);
 void func_001F6978(STGSWITCH *, int);
@@ -27,25 +31,25 @@ void RunStgSwitchStage(STGSWITCH *psw, STGNODE *pnode)
     LO *ploLast = 0;
     for (int index = 0; index < pnode->count; index++) {
         STGENT *ent = &pnode->aent[index];
-        if ((psw->fPending > 0 || pnode->fForward <= 0) && ((0x3F >> ent->kind) & 1))
+        if ((psw->fPending > 0 || pnode->fForward <= 0) && ((GRFSTGENTK_FIRST_HIT_ONLY >> ent->kind) & 1))
             continue;
         LO *plo = 0;
-        if ((0xC3 >> ent->kind) & 1) {
+        if ((GRFSTGENTK_OBJECT >> ent->kind) & 1) {
             plo = PloFindSwObject_thunk(&B_003DD490, 1, ent->arg, psw);
             if (plo == 0)
                 continue;
         }
         switch (ent->kind) {
-        case 6:
+        case STGENTK_SelectObject:
             ploLast = plo;
             break;
-        case 0: plo->Add(); break;
-        case 1: plo->Remove(); break;
+        case STGENTK_AddObject: plo->Add(); break;
+        case STGENTK_RemoveObject: plo->Remove(); break;
         case 2: func_001F6978(psw, ent->arg); break;
         case 3: func_001F69F8(psw, ent->arg); break;
         case 4: func_001F6AC8(psw, ent->arg); break;
         case 5: func_001F6B48(psw, ent->arg); break;
-        case 7:
+        case STGENTK_ExplodeObject:
             if (FIsBasicDerivedFrom(plo, 0x1E)) {
                 EXPLSO explso;
                 explso.grfexpl = 1;
@@ -53,16 +57,16 @@ void RunStgSwitchStage(STGSWITCH *psw, STGNODE *pnode)
                 ((EXPL *)plo)->ExplodeExplso(&explso);
             }
             break;
-        case 8:
-            if (psw->grfFx & 2)
+        case STGENTK_JoltCamera:
+            if (psw->grfFx & GRFSTGFX_Jolt)
                 JoltCm(B_002DDF40, ent->arg);
             break;
-        case 9:
-            if (psw->grfFx & 4)
+        case STGENTK_RumblePad:
+            if (psw->grfFx & GRFSTGFX_Rumble)
                 StartPadRecordPattern(B_002DFC00, ent->arg, 0.3f);
             break;
-        case 10:
-            if (psw->grfFx & 8) {
+        case STGENTK_DifficultyBreak:
+            if (psw->grfFx & GRFSTGFX_Break) {
                 QW pos;
                 if (ploLast)
                     pos = PosLoWorld(ploLast);
@@ -71,13 +75,13 @@ void RunStgSwitchStage(STGSWITCH *psw, STGNODE *pnode)
                 OnDifficultyBreak(B_002DE578, pos, ent->arg, -100, psw);
             }
             break;
-        case 11: {
+        case STGENTK_SpliceEvent: {
             void *apv[1];
             apv[0] = &ent->arg;
             psw->HandleSpliceEvent(4, 0, 1, (sptr)apv, 0);
             break;
         }
-        case 12:
+        case STGENTK_TaskStates:
             ApplyTaskStateRequests(B_002DEB30, 1, ent->arg, psw);
             break;
         }

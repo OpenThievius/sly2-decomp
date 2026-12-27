@@ -182,7 +182,8 @@ struct SLY : JT {
     };
     /* 0x1FE0 */ s32 field_0x1FE0; /* UseSlyGadget (100) */
     /* 0x1FE4 */ s32 field_0x1FE4; /* UseSlyGadget (100) */
-    u8 unknown_0x1FE8[0x2C];
+    u8 unknown_0x1FE8[0x28];
+    /* 0x2010 */ void *field_0x2010; /* a clone pool: HandleJtMessage leases from it for gadget 23, FJtAllowsGadget asks FCanLease */
     /* 0x2014 */ f32 field_0x2014; /* bevy_player_input_from_pad_cm */
     u8 unknown_0x2018[0x8];
     /* 0x2020 */ f32 field_0x2020; /* bevy_player_input_from_pad_cm */
@@ -213,6 +214,7 @@ SLY2_OFFSET_CHECK(SLY, accelAngularHang, 0x1940);
 SLY2_OFFSET_CHECK(SLY, field_0x1AA4, 0x1AA4);
 SLY2_OFFSET_CHECK(SLY, field_0x1FE0, 0x1FE0);
 SLY2_OFFSET_CHECK(SLY, field_0x1FE4, 0x1FE4);
+SLY2_OFFSET_CHECK(SLY, field_0x2010, 0x2010);
 SLY2_OFFSET_CHECK(SLY, field_0x204C, 0x204C);
 SLY2_OFFSET_CHECK(SLY, pemitter, 0x2044);
 SLY2_OFFSET_CHECK(SLY, field_0x14D0, 0x14D0);

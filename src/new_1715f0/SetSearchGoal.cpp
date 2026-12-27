@@ -1,14 +1,12 @@
 #include "goals.h"
-extern "C" void SetSearchGoal(GOALSEARCH *self, GOAL *goal) {
-    GOAL *old = self->pgoalSearch;
+extern "C" void SetSearchGoal(GOALSEARCH *search, GOAL *goal) {
+    GOAL *old = search->pgoalSearch;
     if (goal != old) {
-        if (old != 0) {
+        if (old)
             old->Slot2();
-        }
-        self->pgoalSearch = goal;
-        if (goal != 0) {
+        search->pgoalSearch = goal;
+        if (goal)
             goal->OnAdd();
-        }
-        self->fChanged = 1;
+        search->fChanged = 1;
     }
 }

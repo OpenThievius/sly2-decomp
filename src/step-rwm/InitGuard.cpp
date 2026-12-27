@@ -19,13 +19,12 @@ extern "C" void InitGuard(STEPGUARD *pguard)
     func_001A6CA8(pguard->psensor, 2);
     SENSOR *psensor = pguard->psensor;
     s32 grf = psensor->grfSw;
-    if ((grf ^ 1) & 1)
+    if (!(grf & 1))
         psensor->pgrfentry->grf = (s32)psensor->pgrfentry->grf & ~2;
     else
         psensor->grfSw = grf & ~2;
     pguard->lmDistance.gMin = 300.0f;
     pguard->lmDistance.gMax = 1200.0f;
-    /* retail loads both angles once and negates them (neg.s): each is a variable used with both signs */
     float radYaw = 0.78539824f;
     float radPitch = 1.308997f;
     pguard->lmYaw.gMin = -radYaw;

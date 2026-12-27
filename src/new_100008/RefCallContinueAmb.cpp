@@ -5,12 +5,12 @@
 struct AMB;
 extern "C" void ContinueAmb(AMB *);
 
-extern "C" CRef RefCallContinueAmb(AMB *object, int count, CRef *args)
+extern "C" CRef RefCallContinueAmb(AMB *amb, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    ContinueAmb(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    ContinueAmb(amb);
+    return ref;
 }
 

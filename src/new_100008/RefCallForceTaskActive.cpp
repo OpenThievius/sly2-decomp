@@ -5,12 +5,12 @@
 struct TASK;
 extern "C" void func_00164B38(TASK *);
 
-extern "C" CRef RefCallForceTaskActive(TASK *object, int count, CRef *args)
+extern "C" CRef RefCallForceTaskActive(TASK *task, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    func_00164B38(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_00164B38(task);
+    return ref;
 }
 

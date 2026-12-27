@@ -104,7 +104,8 @@ struct JT : STEP {
     /* 0x2E8 */ s32 field_0x2E8; /* JMP::field_0x28: the jump's update tests and clears it; StartNextSeqnodeRecord sets it, func_00141968 clears it */
     /* 0x2EC */ s32 jmpPending; /* JMP::pending: the jump's own functions; func_00141968 clears it */
     /* 0x2F0 */ s32 fJmpStarted; /* JMP::fStarted: the jump's own functions */
-    u8 unknown_0x2F4[0xC];
+    /* 0x2F4 */ f32 gainJmp; /* JMP::gain: func_00141968 stores it */
+    u8 unknown_0x2F8[0x8];
     /* 0x300 */ s32 field_0x300; /* JMP::field_0x40: the jump's update tests 3; func_00141968 sets 3 */
     u8 unknown_0x304[0x2C];
     /* 0x330 */ s32 field_0x330; /* func_00145DB0: a leader with this set cannot be followed */
@@ -281,15 +282,15 @@ struct JT : STEP {
     /* 0x1040 */ s32 field_0x1040; /* InitBentley sets 0 */
     /* 0x1044 */ s32 fLook; /* func_001E5000: set while the seqnode's look target steers it (guess: reader is certain JT, class 0x34 test) */
     /* 0x1048 */ f32 field_0x1048; /* InitJt sets 125; func_00141588 */
-    /* 0x104C */ f32 field_0x104C; /* func_00141588 */
-    /* 0x1050 */ f32 field_0x1050; /* GetJtCpdefi (JT slot 50) */
+    /* 0x104C */ f32 zCpdefiGoal; /* the height GetJtCpdefi wants the camera at; func_00141588 returns it off a surface */
+    /* 0x1050 */ f32 zCpdefi; /* GetJtCpdefi (JT slot 50): the height it last gave, which it smooths from */
     u8 unknown_0x1054[0xC];
     /* 0x1060 */ QW look; /* func_001E5000 */
     /* 0x1070 */ QW dir; /* func_001E5000 */
     /* 0x1080 */ f32 field_0x1080; /* GetMurrayCpdefi (Murray slot 50) */
     /* 0x1084 */ struct SEQNODE *pseqnode; /* UpdateJt (JT slot 16) passes it to UpdateSeqnodeVjoy when the goal stack is empty; bevy_player_p4_144068 tests it */
     /* 0x1088 */ struct GADGETSTATE *field_0x1088; /* SetMurrayLiftState (guess: one reader) */
-    /* 0x108C */ s32 field_0x108C; /* SetBentleyState and func_00135EB0 (Bentley's slots) test it against 0 before blowing up a bomb or adding a safe point; func_001942F0 reads it too */
+    /* 0x108C */ void *field_0x108C; /* HandleJtMessage stores the data of message 4 here and clears it on message 5; SetBentleyState and func_00135EB0 (Bentley's slots) test it against 0 before blowing up a bomb or adding a safe point; func_001942F0 reads it too */
     /* 0x1090 */ struct JTLOENTRY *aloentry; /* reader: PostJtLoad (slot 15) allocates it for the objects CploFindSwObjects returns */
     /* 0x1094 */ s32 cloentry;               /* reader: PostJtLoad, the count */
     /* 0x1098 */ f32 field_0x1098; /* InitMurray and InitBentley set -100 */
@@ -307,8 +308,8 @@ struct JT : STEP {
     /* 0x10C8 */ s32 field_0x10C8; /* InitJt sets -1; UpdateSndMix */
     /* 0x10CC */ f32 field_0x10CC; /* func_00140750 (calls slot 98 on the object): eased toward 0 or 1 by the hit-effect probe func_001409E8 */
     /* 0x10D0 */ f32 field_0x10D0; /* func_00140750: eased by slot 98's result, spawns the hit effect at 1 */
-    /* 0x10D4 */ f32 field_0x10D4; /* InitJt sets 1 */
-    /* 0x10D8 */ f32 field_0x10D8; /* InitJt sets 1 */
+    /* 0x10D4 */ f32 uFadeScale; /* RenderJt smooths it and scales the player's fade by it; InitJt sets 1 */
+    /* 0x10D8 */ f32 uFadeScaleOther; /* the same, for RenderGlobset's second alpha */
     /* 0x10DC */ struct STEPGUARD *field_0x10DC; /* the focused guard: SetJtFocus (JT slot 95) stores pguardNear in it, func_00208E70 compares it with
                                                   a STEPGUARD, ChooseJtCaneSwing and func_001431D0 take its goal stack, HandleSlyMessage passes it to
                                                   func_001F1E20 (STEPGUARD *) and func_00205458 (STEPGUARD *) */
@@ -330,12 +331,12 @@ struct JT : STEP {
     /* 0x1120 */ LM lmPan;       /* SetJtLookLimits sets the three ranges; UpdateJtLookRig limits the angles to them */
     /* 0x1128 */ LM lmTilt;
     /* 0x1130 */ LM lmRoll;      /* the roll at the ends of the pan range */
-    /* 0x1138 */ f32 field_0x1138; /* InitJt sets 1.5 */
-    /* 0x113C */ f32 field_0x113C; /* InitJt sets 2.5 */
-    /* 0x1140 */ f32 field_0x1140; /* InitJt sets 3 */
-    /* 0x1144 */ f32 field_0x1144; /* InitJt sets 5 */
+    /* 0x1138 */ f32 dtGlanceMin; /* ScheduleJtGlance: how long a glance lasts, at least and at most; InitJt sets 1.5 and 2.5 */
+    /* 0x113C */ f32 dtGlanceMax;
+    /* 0x1140 */ f32 dtGlanceWaitMin; /* the same for the time between glances; InitJt sets 3 and 5 */
+    /* 0x1144 */ f32 dtGlanceWaitMax;
     /* 0x1148 */ s32 fGlance; /* func_00142868 sets it; ScheduleJtGlance picks the delay range by it; SetJtLookTarget sets it */
-    /* 0x114C */ f32 tGlance; /* func_00142868 sets FLT_MAX; ScheduleJtGlance sets the next time; SetJtLookTarget tests for FLT_MAX */
+    /* 0x114C */ f32 tGlance; /* func_00142868 sets T_GLANCE_NONE; ScheduleJtGlance sets the next time; SetJtLookTarget tests for it */
     /* 0x1150 */ MATRIX3Q matLookRest; /* InitJtLookRig: the look transform's rotation in the root's frame; UpdateJtLookRig */
     /* 0x1180 */ GADGETSLOT aslot[3]; /* LoadJtGadgetSlots (called by PostJtLoad, slot 15; calls slot 103) */
     u8 unknown_0x11A4[0x4];
@@ -375,7 +376,7 @@ struct JT : STEP {
     /* 0x12F8 */ struct EMITTER *pemitterTarget; /* EmitTargetSparkles: the emitter whose blips it draws on the targets in reach */
     /* 0x12FC */ s32 *pnPower; /* SetJtPower, which reads nPowerMax next to it */
     /* 0x1300 */ s32 nPowerMax; /* InitJt sets 100; SetJtPower */
-    /* 0x1304 */ f32 field_0x1304; /* InitJt sets -60; SpendJtGadgetPower */
+    /* 0x1304 */ f32 tPowerUse; /* the clock when a gadget last spent power or was refused for lack of it; InitJt sets -60 */
     /* 0x1308 */ f32 powerFraction; /* DrainJtPower accumulates the fraction of a power point; bevy_player_p18_gadget_refill clears it */
     /* 0x130C */ s32 field_0x130C; /* UseSlyGadget (Sly slot 100) */
     /* 0x1310 */ s32 field_0x1310; /* bevy_player_input_from_pad_cm */
@@ -392,7 +393,7 @@ SLY2_OFFSET_CHECK(JT, powerFraction, 0x1308);
 SLY2_OFFSET_CHECK(JT, pgadgetLeased, 0x11C0);
 SLY2_OFFSET_CHECK(JT, field_0x12F4, 0x12F4);
 SLY2_OFFSET_CHECK(JT, field_0x9E4, 0x9E4);
-SLY2_OFFSET_CHECK(JT, field_0x1050, 0x1050);
+SLY2_OFFSET_CHECK(JT, zCpdefi, 0x1050);
 SLY2_OFFSET_CHECK(JT, pseqnode, 0x1084);
 SLY2_OFFSET_CHECK(JT, field_0x108C, 0x108C);
 SLY2_OFFSET_CHECK(JT, pguardBest, 0x10E8);
@@ -425,7 +426,7 @@ SLY2_OFFSET_CHECK(JT, field_0x1034, 0x1034);
 SLY2_OFFSET_CHECK(JT, field_0x103C, 0x103C);
 SLY2_OFFSET_CHECK(JT, field_0x1040, 0x1040);
 SLY2_OFFSET_CHECK(JT, field_0x1048, 0x1048);
-SLY2_OFFSET_CHECK(JT, field_0x104C, 0x104C);
+SLY2_OFFSET_CHECK(JT, zCpdefiGoal, 0x104C);
 SLY2_OFFSET_CHECK(JT, field_0x1080, 0x1080);
 SLY2_OFFSET_CHECK(JT, field_0x1088, 0x1088);
 SLY2_OFFSET_CHECK(JT, field_0xF1C, 0xF1C);
@@ -440,8 +441,8 @@ SLY2_OFFSET_CHECK(JT, field_0x10B0, 0x10B0);
 SLY2_OFFSET_CHECK(JT, field_0x10B4, 0x10B4);
 SLY2_OFFSET_CHECK(JT, field_0x10B8, 0x10B8);
 SLY2_OFFSET_CHECK(JT, field_0x10C8, 0x10C8);
-SLY2_OFFSET_CHECK(JT, field_0x10D4, 0x10D4);
-SLY2_OFFSET_CHECK(JT, field_0x10D8, 0x10D8);
+SLY2_OFFSET_CHECK(JT, uFadeScale, 0x10D4);
+SLY2_OFFSET_CHECK(JT, uFadeScaleOther, 0x10D8);
 SLY2_OFFSET_CHECK(JT, fFocusBusy, 0x10E0);
 SLY2_OFFSET_CHECK(JT, focusKind, 0x10E4);
 SLY2_OFFSET_CHECK(JT, focusMode, 0x10EC);
@@ -451,17 +452,17 @@ SLY2_OFFSET_CHECK(JT, fLookFixed, 0x1104);
 SLY2_OFFSET_CHECK(JT, radPanFixed, 0x1110);
 SLY2_OFFSET_CHECK(JT, lmPan, 0x1120);
 SLY2_OFFSET_CHECK(JT, matLookRest, 0x1150);
-SLY2_OFFSET_CHECK(JT, field_0x1138, 0x1138);
-SLY2_OFFSET_CHECK(JT, field_0x113C, 0x113C);
-SLY2_OFFSET_CHECK(JT, field_0x1140, 0x1140);
-SLY2_OFFSET_CHECK(JT, field_0x1144, 0x1144);
+SLY2_OFFSET_CHECK(JT, dtGlanceMin, 0x1138);
+SLY2_OFFSET_CHECK(JT, dtGlanceMax, 0x113C);
+SLY2_OFFSET_CHECK(JT, dtGlanceWaitMin, 0x1140);
+SLY2_OFFSET_CHECK(JT, dtGlanceWaitMax, 0x1144);
 SLY2_OFFSET_CHECK(JT, aslot, 0x1180);
 SLY2_OFFSET_CHECK(JT, plootHeld, 0x11A8);
 SLY2_OFFSET_CHECK(JT, field_0x11B4, 0x11B4);
 SLY2_OFFSET_CHECK(JT, fGadgetsAllowed, 0x12F0);
 SLY2_OFFSET_CHECK(JT, pnPower, 0x12FC);
 SLY2_OFFSET_CHECK(JT, nPowerMax, 0x1300);
-SLY2_OFFSET_CHECK(JT, field_0x1304, 0x1304);
+SLY2_OFFSET_CHECK(JT, tPowerUse, 0x1304);
 SLY2_OFFSET_CHECK(JT, field_0x130C, 0x130C);
 SLY2_OFFSET_CHECK(JT, sidDefault, 0x1318);
 SLY2_OFFSET_CHECK(JT, field_0x10DC, 0x10DC);
@@ -532,6 +533,13 @@ typedef char check_JT_zap_size[(sizeof(((JT *)0)->zap) == __builtin_offsetof(JTZ
 #undef SLY2_JT_ZAP_CHECK
 #pragma GCC diagnostic pop
 #endif
+
+#define T_GLANCE_NONE 3.4028235e38f /* JT::tGlance while no next glance is due */
+
+/* what UpdateJtLootSave is called for */
+#define LOOTSAVE_SWAP 0
+#define LOOTSAVE_DELIVER 1
+#define LOOTSAVE_DROP 2
 
 #ifdef __cplusplus
 /* Functions that several sources call. */

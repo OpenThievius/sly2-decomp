@@ -1,16 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
-extern "C" void AddSeqRecordHideBrief(BASIC *, int);
+struct JSG;
+extern "C" void AddSeqRecordHideBrief(JSG *, int);
 
-extern "C" CRef RefCallHideBrief(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallHideBrief(JSG *jsg, int count, CRef *args)
 {
-    int aotyp[1] = {0x10};
-    int a;
-    RefSetArgsFromSplice(1, args, aotyp, &a);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    AddSeqRecordHideBrief(object, a);
-    return refResult;
+    int aotyp[1] = {16};
+    int arg0;
+    RefSetArgsFromSplice(1, args, aotyp, &arg0);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddSeqRecordHideBrief(jsg, arg0);
+    return ref;
 }

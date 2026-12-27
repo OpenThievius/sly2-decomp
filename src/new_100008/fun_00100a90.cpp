@@ -6,8 +6,8 @@
 CRef func_00100A90(LO *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef ref;
-    ref.SetTag(TAGK_Void);
+    CRef result;
+    result.SetTag(TAGK_Void);
     object->Add();
-    return ref;
+    return result;
 }

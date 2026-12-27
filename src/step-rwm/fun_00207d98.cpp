@@ -4,16 +4,16 @@
 extern "C" {
 s32 GrfsgsFromRef(s32);
 GUARDANIM *PguardanimEnsure(STEPGUARD *, s64);
-void func_0020BD78(s32 *);
+void func_0020BD78(JUMPANIM *);
 JUMPANIM *func_0020C010(s32);
 
-void func_00207D98(STEPGUARD *pguard, s32 refList, s32 idJump) {
+void func_00207D98(STEPGUARD *pguard, s32 refList, s32 oid) {
     GUARDANIM *panim = PguardanimEnsure(pguard, GrfsgsFromRef(refList));
     panim->ref.kind = 2;
-    JUMPANIM *pjump = func_0020C010(0x40);
+    JUMPANIM *pjump = func_0020C010(sizeof(JUMPANIM));
     panim->ref.pdata = pjump;
-    func_0020BD78(&pjump->field_0x0);
-    ((JUMPANIM *)panim->ref.pdata)->field_0x0 = idJump; /* reloaded through the slot, as retail does */
+    func_0020BD78(pjump);
+    ((JUMPANIM *)panim->ref.pdata)->field_0x0 = oid;
     panim->ref.grf = 0;
 }
 

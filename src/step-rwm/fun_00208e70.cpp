@@ -18,10 +18,11 @@ struct LM;
 int FCheckLm(LM *, float);
 int func_00208E70(STEPGUARD *pguard, JT *pjt, float *pscore)
 {
-    float sg[2];
-    GetJtFocusScore(pjt, pguard, &pjt->field_0x10DC, &sg[0], &sg[1]);
+    float distance;
+    float dz;
+    GetJtFocusScore(pjt, pguard, &pjt->field_0x10DC, &distance, &dz);
     if (pscore != 0)
-        *pscore = sg[0];
+        *pscore = distance;
     if ((pguard->grfsgs & GrfsgsFromSgs(1)) == 0) {
         if (pguard->field_0x364 != 0 && pjt->field_0x10F0 != 0) {
             BASIC *pheld;
@@ -56,10 +57,10 @@ int func_00208E70(STEPGUARD *pguard, JT *pjt, float *pscore)
         }
     }
     LM *plm = FIsGuardInSgs(pguard, 0x17) ? &pguard->field_0x368 : &pguard->field_0x370;
-    if (sg[0] <= pguard->field_0x378 * D_FLT_002C3D94 && FCheckLm(plm, sg[1]) && pguard->field_0x364 != 0)
+    if (distance <= pguard->field_0x378 * D_FLT_002C3D94 && FCheckLm(plm, dz) && pguard->field_0x364 != 0)
         return 2;
-    if (sg[0] <= pguard->field_0x388) {
-        if (!FCheckLm(&pguard->field_0x380, sg[1]))
+    if (distance <= pguard->field_0x388) {
+        if (!FCheckLm(&pguard->field_0x380, dz))
             return 0;
         if (pguard->field_0x37C != 0)
             return 1;

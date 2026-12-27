@@ -3,6 +3,8 @@
 #include "clock.h"
 #include "joy.h"
 #include "shopmenu.h"
+/* the emitter started when a gadget is refused */
+#define EMITTER_GADGET_REFUSED 0x2E
 extern "C" {
 int FButtonPressedWithin(JOY *, int, float);
 int GetJtPower(JT *);
@@ -21,10 +23,10 @@ void UpdateJtGadgets(JT *self)
             case 0:
                 if (FButtonPressedWithin(self->pjoy, button, 0.15f)) {
                     if (!self->FCanUseGadget(gadget)) {
-                        SetEmitterUnpositioned(NewEmitter(0x2E), 0);
+                        SetEmitterUnpositioned(NewEmitter(EMITTER_GADGET_REFUSED), 0);
                     } else if (GetJtPower(self) < D_002BCD00[gadget].power) {
-                        SetEmitterUnpositioned(NewEmitter(0x2E), 0);
-                        self->field_0x1304 = g_2dded0.t;
+                        SetEmitterUnpositioned(NewEmitter(EMITTER_GADGET_REFUSED), 0);
+                        self->tPowerUse = g_2dded0.t;
                     } else {
                         SetJtGadgetSlotState(self, slot, D_002BCD00[gadget].slotState);
                     }

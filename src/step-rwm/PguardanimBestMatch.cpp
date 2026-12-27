@@ -19,7 +19,7 @@ extern "C" GUARDANIM *PguardanimBestMatch(STEPGUARD *pguard, u64 grf)
     for (int index = 0; index < pguard->canim; index++) {
         GUARDANIM *anim = &pguard->aanim[index];
         int csgs = CsgsMatchGrfsgs(anim->grf, grf);
-        if (csgs != 0 && (anim->grf & lowest) != 0 && csgsBest < csgs) {
+        if (csgs != 0 && (anim->grf & lowest) != 0 && csgs > csgsBest) {
             csgsBest = csgs;
             best = anim;
         }

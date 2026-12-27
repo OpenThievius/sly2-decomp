@@ -7,7 +7,7 @@ void RemoveGuardClassFilter(STEPGUARD *guard, int cid)
     for (int index = 0; index < guard->cclassFilter; index++) {
         int *list = guard->aclassFilter;
         if (list[index] == cid) {
-            memmove(&list[index], &list[index + 1], (guard->cclassFilter - index) * 4 - 4);
+            memmove(&list[index], &list[index + 1], (guard->cclassFilter - index) * sizeof(int) - sizeof(int));
             guard->cclassFilter -= 1;
         }
     }

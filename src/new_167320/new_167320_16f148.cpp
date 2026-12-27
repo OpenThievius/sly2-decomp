@@ -8,14 +8,14 @@
 
 extern "C" void InitGuard(STEPGUARD *);
 
-void func_0016F148(STEPGUARD *obj)
+void func_0016F148(STEPGUARD *pguard)
 {
-    InitGuard(obj);
-    obj->field_0xE78 = 1;
+    InitGuard(pguard);
+    pguard->field_0xE78 = 1;
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

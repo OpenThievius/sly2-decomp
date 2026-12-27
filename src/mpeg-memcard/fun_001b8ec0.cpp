@@ -1,51 +1,56 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "murray.h"
 #include "clock.h"
 #include "joy.h"
 #include "types.h"
+struct JUMPER;
 extern "C" {
 extern float RO_002C0A30, RO_002C0A34;
-static inline float Ld(const float *p) { return *p; }
 int FAsegaGone(ASEGA *);
-int FJumperDone(int);
+int FJumperDone(JUMPER *);
 void SetMurrayState(MURRAY *, int);
-void UpdateJumper(int);
+void UpdateJumper(JUMPER *);
 void func_001B8D30(MURRAY *, int);
-void func_001B8EC0(MURRAY *self) {
-    int previous;
+void func_001B8EC0(MURRAY *pmurray) {
+    int stateStart;
     for (;;) {
-        previous = self->field_0x1840;
-        switch (previous) {
+        stateStart = pmurray->field_0x1840;
+        switch (stateStart) {
         case 0:
-            if (self->field_0x1030 == 0 || FAsegaGone((ASEGA *)self->field_0x1030) != 0) func_001B8D30(self, 1);
+            if (pmurray->field_0x1030 == 0 || FAsegaGone((ASEGA *)pmurray->field_0x1030) != 0)
+                func_001B8D30(pmurray, 1);
             break;
         case 1:
-            if (self->field_0x1030 == 0 || FAsegaGone((ASEGA *)self->field_0x1030) != 0) {
-                SetMurrayState(self, 0);
-            } else if (self->field_0x1908 != 0) {
-                func_001B8D30(self, 2);
-            } else if (self->field_0x1AC0 == 0 && Ld(&RO_002C0A30) < g_2dded0.t - self->field_0x1844) {
-                func_001B8D30(self, 3);
+            if (pmurray->field_0x1030 == 0 || FAsegaGone((ASEGA *)pmurray->field_0x1030) != 0) {
+                SetMurrayState(pmurray, 0);
+            } else if (pmurray->field_0x1908 != 0) {
+                func_001B8D30(pmurray, 2);
+            } else if (pmurray->field_0x1AC0 == 0 && g_2dded0.t - pmurray->field_0x1844 > RO_002C0A30) {
+                func_001B8D30(pmurray, 3);
             }
             break;
         case 2:
-            if (self->jumper == 0 || FJumperDone(self->jumper) != 0) {
-                if (self->field_0x1AC0 != 0) func_001B8D30(self, 0);
-                else SetMurrayState(self, 0);
+            if (pmurray->jumper == 0 || FJumperDone(pmurray->jumper) != 0) {
+                if (pmurray->field_0x1AC0 != 0)
+                    func_001B8D30(pmurray, 0);
+                else
+                    SetMurrayState(pmurray, 0);
             } else {
-                UpdateJumper(self->jumper);
+                UpdateJumper(pmurray->jumper);
             }
             break;
         case 3:
-            if (self->field_0x1030 == 0 || FAsegaGone((ASEGA *)self->field_0x1030) != 0) {
-                SetMurrayState(self, 0);
-            } else if (Ld(&RO_002C0A34) < g_2dded0.t - self->field_0x1844) {
-                JOY *target = self->pjoy;
-                if (target->vjoym == 1 && target->uStick > 0.0f) SetMurrayState(self, 0);
+            if (pmurray->field_0x1030 == 0 || FAsegaGone((ASEGA *)pmurray->field_0x1030) != 0) {
+                SetMurrayState(pmurray, 0);
+            } else if (g_2dded0.t - pmurray->field_0x1844 > RO_002C0A34) {
+                JOY *pjoy = pmurray->pjoy;
+                if (pjoy->vjoym == 1 && pjoy->uStick > 0.0f)
+                    SetMurrayState(pmurray, 0);
             }
             break;
         }
-        if (self->field_0x1840 != previous) { if (self->field_0x1840 != -1) continue; }
-        break;
+        if (pmurray->field_0x1840 == stateStart || pmurray->field_0x1840 == -1)
+            break;
     }
 }
 }

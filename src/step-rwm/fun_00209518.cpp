@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-/* a reference to an object by kind (0 the object, 1 to 3 a holder): which pointer func_00209518 picks depends on the kind */
-struct OBJHOLDER { char unknown_0x0[0x24]; char *field_0x24; char unknown_0x28[0x8]; char *field_0x30; char unknown_0x34[0x4]; char *field_0x38; };
-struct OBJREF { int kind; char unknown_0x4[0x4]; OBJHOLDER *pholder; };
+#include "guard.h"
+#include "sma.h"
+#include "diranim.h"
+
+/* the ASEGA an animation reference's instance plays */
 extern "C" {
-char *func_00209518(OBJREF *pref) {
+ASEGA *func_00209518(ANIMREF *pref) {
     switch (pref->kind) {
-    case 0: return (char *)pref->pholder;
-    case 1: return pref->pholder->field_0x30;
-    case 2: return pref->pholder->field_0x38;
-    case 3: return pref->pholder->field_0x24;
+    case 0: return (ASEGA *)pref->pinst;
+    case 1: return ((SMA *)pref->pinst)->pasega;
+    case 2: return ((JUMPER *)pref->pinst)->pasega;
+    case 3: return ((DIRANIM *)pref->pinst)->pasega;
     }
     return 0;
 }

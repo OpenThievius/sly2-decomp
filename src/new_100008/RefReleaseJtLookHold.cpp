@@ -3,13 +3,14 @@
 #include "cref.h"
 #include "jt.h"
 #include "refsplice.h"
+
 extern "C" void ReleaseJtLookHold(JT *);
 
 extern "C" CRef RefReleaseJtLookHold(JT *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef result;
+    result.SetTag(TAGK_Void);
     ReleaseJtLookHold(object);
-    return refResult;
+    return result;
 }

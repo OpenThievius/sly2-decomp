@@ -2,11 +2,12 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" int FCanLease(BASIC *);
+struct CLONEPOOL;
+extern "C" int FCanLease(CLONEPOOL *);
 
-extern "C" CRef RefCallFCanLease(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallFCanLease(CLONEPOOL *ppool, int count, CRef *args)
 {
-    CRef refResult = RefSetArgsFromSplice(0, args, 0);
-    refResult.SetBool(FCanLease(object) != 0);
-    return refResult;
+    CRef ref = RefSetArgsFromSplice(0, args, 0);
+    ref.SetBool(FCanLease(ppool) != 0);
+    return ref;
 }

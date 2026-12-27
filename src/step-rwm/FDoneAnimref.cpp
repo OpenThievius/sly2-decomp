@@ -14,31 +14,20 @@ int FDoneAnimref(ANIMREF *ref)
     int result;
     switch (ref->kind) {
     case 0:
-        result = 0;
-        if (ref->pinst != 0) { if (!FAsegaGone((ASEGA *)ref->pinst)) goto out; }
-        result = 1;
+        result = ref->pinst == 0 || FAsegaGone((ASEGA *)ref->pinst);
         break;
     case 1:
-        result = 0;
-        if (ref->pinst != 0) {
-            if (!FSmaRetracted((SMA *)ref->pinst)) { if (((SMA *)ref->pinst)->pasega != 0) goto out; }
-        }
-        result = 1;
+        result = ref->pinst == 0 || FSmaRetracted((SMA *)ref->pinst) || ((SMA *)ref->pinst)->pasega == 0;
         break;
     case 2:
-        result = 0;
-        if (ref->pinst != 0) { if (!FJumperDone((JUMPER *)ref->pinst)) goto out; }
-        result = 1;
+        result = ref->pinst == 0 || FJumperDone((JUMPER *)ref->pinst);
         break;
     case 3:
-        result = 0;
-        if (ref->pinst != 0) { if (!func_0020CA98(ref->pinst)) goto out; }
-        result = 1;
+        result = ref->pinst == 0 || func_0020CA98(ref->pinst);
         break;
     case -1:
     default:
         result = 1;
     }
-out:
     return result;
 }

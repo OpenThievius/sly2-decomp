@@ -2,24 +2,16 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-struct MQ;
-struct HALF { int f0; int f4; void *powner; int fC; QW f10; char pad20[0x10]; QW f30; };
-struct PAIR { HALF half[2]; char pad[0x2C]; PAIR *pnext; };
-struct ABS_1B6DA8 { void *powner; int a4; int a8; int c; int d; char pad14[0xC]; QW q20; QW q30; char pad40[0x20]; };
-struct VT {
-    char pad0[0x108]; short d108; short p10A; QW (*f10C)(void *); char pad110[8]; short d118; short p11A; void (*f11C)(void *, QW);
-};
-struct OBJ {
-    char pad0[0xC]; VT *pvt;
-    char pad10[0x180]; int a190; int a194; int a198;
-    char pad19C[0x1030 - 0x19C]; char *pasega;
-    char pad1034[0x131C - 0x1034]; float t131C;
-    char pad1320[0x13D8 - 0x1320]; int state; float tState; int pad13E0; PAIR *ppair; char pad13E8[0x24];
-};
+#include "murray.h"
+#include "asega.h"
+#include "clock.h"
+#include "wkr.h"
+#include "xp.h"
+
 extern "C" {
-void FreeSwMqList__FP2SWP2MQ(void *, PAIR *);
-int PaloFindWkrAbsorber(void *, int);
-struct SO *PaloAbsorbWkr(ABS_1B6DA8 *);
+void FreeSwMqList__FP2SWP2MQ(void *, XP *);
+int PaloFindWkrAbsorber(SO *, int);
+struct SO *PaloAbsorbWkr(WKR *);
 float *PeaFindAsegLabel(void *, int);
 void RetractAsega(void *);
 void SeekAsega(void *, int, float, float);
@@ -27,70 +19,67 @@ void SeekAsega(void *, int, float, float);
 extern char B_003DD490;
 extern float D_002C09A8;
 extern QW g_2a2dc0;
-extern float g_2dded0[];
 
-extern "C" void func_001B6DA8(OBJ *self, int state)
+extern "C" void func_001B6DA8(MURRAY *pmurray, int state)
 {
-    if (self->state == state)
+    if (pmurray->field_0x13D8 == state)
         return;
-    if (self->state == -1) {
-        int *pclear = &self->a190;
-        pclear[2] = 0;
-        pclear[1] = 0;
-        self->a190 = 0;
+    if (pmurray->field_0x13D8 == -1) {
+        VECTOR *pvelGoal = (VECTOR *)&pmurray->velGoal;
+        pvelGoal->z = 0.0f;
+        pvelGoal->y = 0.0f;
+        pvelGoal->x = 0.0f;
     }
-    self->state = state;
-    self->tState = g_2dded0[0];
+    pmurray->field_0x13D8 = state;
+    pmurray->field_0x13DC = g_2dded0.t;
     switch (state) {
     case 0:
         break;
     case -1:
-        FreeSwMqList__FP2SWP2MQ(&B_003DD490, self->ppair);
-        self->ppair = 0;
+        FreeSwMqList__FP2SWP2MQ(&B_003DD490, pmurray->field_0x13E4);
+        pmurray->field_0x13E4 = 0;
         break;
     case 1: {
-        VT *pvt = self->pvt;
-        QW velocity = pvt->f10C((char *)self + pvt->d108);
+        QW velocity = pmurray->GetVelocityVec();
         QW axis = g_2a2dc0;
         QW dot = DotProduct(velocity, axis);
-        QW rest = VectorSub(velocity, VectorScaleX(axis, dot));
-        VT *pvtSet = self->pvt;
-        VectorHolder scaleHolder = VectorHolderFromMemory(D_002C09A8); // retail: lw rX,off(rY); qmtc2.ni rX
-        QW target = ScaleAddX(rest, axis, scaleHolder.m_q);
-        pvtSet->f11C((char *)self + pvtSet->d118, target);
-        self->t131C = g_2dded0[0];
+        QW velocityFlat = VectorSub(velocity, VectorScaleX(axis, dot));
+        VectorHolder speedUp = VectorHolderFromMemory(D_002C09A8);
+        QW velocityNew = ScaleAddX(velocityFlat, axis, speedUp.m_q);
+        pmurray->Slot35(velocityNew);
+        pmurray->field_0x131C = g_2dded0.t;
         break;
     }
     case 2: {
-        ABS_1B6DA8 absorb;
-        int *pclear = &self->a190;
-        pclear[2] = 0;
-        pclear[1] = 0;
-        self->a190 = 0;
-        for (PAIR *ppair = self->ppair; ppair; ppair = ppair->pnext) {
-            int fOther = ppair->half[0].powner != self;
-            HALF *phalfA = &ppair->half[1 - fOther];
-            HALF *phalfB = &ppair->half[fOther];
-            int pwkr = PaloFindWkrAbsorber((void *)phalfA->fC, 4);
-            if (pwkr) {
-                memset(&absorb, 0, 0x60);
-                absorb.powner = self;
-                absorb.a4 = phalfB->f0;
-                absorb.a8 = pwkr;
-                absorb.c = 4;
-                absorb.d = -0x14;
-                absorb.q20 = phalfA->f10;
-                absorb.q30 = phalfB->f30;
-                PaloAbsorbWkr(&absorb);
+        WKR wkr;
+        VECTOR *pvelGoal = (VECTOR *)&pmurray->velGoal;
+        pvelGoal->z = 0.0f;
+        pvelGoal->y = 0.0f;
+        pvelGoal->x = 0.0f;
+        for (XP *pxp = pmurray->field_0x13E4; pxp; pxp = pxp->pxpNext) {
+            int fOther = pxp->axpd[0].psoRoot != pmurray;
+            XPD *pxpdOther = &pxp->axpd[1 - fOther];
+            XPD *pxpdSelf = &pxp->axpd[fOther];
+            int ploAbsorber = PaloFindWkrAbsorber(pxpdOther->pso, 4);
+            if (ploAbsorber) {
+                memset(&wkr, 0, sizeof(wkr));
+                wkr.psoSource = pmurray;
+                wkr.ppartSource = pxpdSelf->pgeom;
+                wkr.ploTarget = (LO *)ploAbsorber;
+                wkr.grftak = 4;
+                wkr.damage = -0x14;
+                wkr.pos = pxpdOther->pos;
+                wkr.vel = pxpdSelf->vel;
+                PaloAbsorbWkr(&wkr);
             }
         }
-        FreeSwMqList__FP2SWP2MQ(&B_003DD490, self->ppair);
-        self->ppair = 0;
-        float *pg = PeaFindAsegLabel(*(void **)((char *)self->pasega + 0x14), 0x1A5);
-        if (pg)
-            SeekAsega(self->pasega, 0, *pg, 1.0f);
+        FreeSwMqList__FP2SWP2MQ(&B_003DD490, pmurray->field_0x13E4);
+        pmurray->field_0x13E4 = 0;
+        float *ptLabel = PeaFindAsegLabel(((ASEGA *)pmurray->field_0x1030)->paseg, 0x1A5);
+        if (ptLabel)
+            SeekAsega(pmurray->field_0x1030, 0, *ptLabel, 1.0f);
         else
-            RetractAsega(self->pasega);
+            RetractAsega(pmurray->field_0x1030);
         break;
     }
     }

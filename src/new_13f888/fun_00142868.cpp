@@ -3,5 +3,5 @@
 
 void func_00142868(JT *pjt, int fGlance) {
     pjt->fGlance = fGlance;
-    pjt->tGlance = 3.402823466e38f;
+    pjt->tGlance = T_GLANCE_NONE;
 }
