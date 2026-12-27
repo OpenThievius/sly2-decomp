@@ -37,7 +37,7 @@ extern "C" int FJtLandsWithin(JT *pjt, float t)
     float acc = t * half * pjt->pphys->gravity[2];
     z += dz;
     z += acc;
-    if (0.0f < z)
+    if (z > 0.0f)
         return 0;
     QW pos = PosLoWorld(pjt);
     return FFindSurfaceAlongUp(&pos, 0, 0, 0.0f, z);

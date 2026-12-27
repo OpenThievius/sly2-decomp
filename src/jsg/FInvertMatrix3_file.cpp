@@ -269,7 +269,7 @@ extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *pmat, fl
 {
     float *ag = &pmat->mat[0][0];
     float cosine = ((ag[0] + ag[5] + ag[10]) - 1.0f) * 0.5f;
-    if (0.999999f < cosine) {
+    if (cosine > 0.999999f) {
         *prad = 0.0f;
         *pnormal = g_2a2da0;
         return;
@@ -344,7 +344,7 @@ extern "C" QW DecomposeRotateMatrixEuler(float *pmat)
     QW result;
     float eulY = asinf(GLimitAbs__Fff(-pmat[2], 1.0f));
     if (eulY < 1.5706964f) {
-        if (-1.5706964f < eulY) {
+        if (eulY > -1.5706964f) {
             float eulX = atan2f(pmat[6], pmat[10]);
             float eulZ = atan2f(pmat[1], pmat[0]);
             { QW eulerVector = VectorFromFloats3(eulX, eulY, eulZ); frame.dead[0] = eulerVector; result = eulerVector; }

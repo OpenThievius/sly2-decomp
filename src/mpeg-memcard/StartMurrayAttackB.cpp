@@ -27,7 +27,7 @@ static inline int AttackStateToStart(MURRAY *pmurray, int first)
         QW dir = VectorSub(posTarget, posSelf);
         QW local = bevy_camera_follow_track_heading_weight(0, pmurray, dir);
         float y = LaneYInGeneralRegister(local);
-        if (0.0f < y)
+        if (y > 0.0f)
             return first;
         return first + 1;
     }

@@ -5,7 +5,7 @@ extern "C" float SWrapCrv(CRV *crv, float s)
     if (crv->closed == 0)
         return s;
     float last = crv->as[crv->ccv - 1];
-    if (0.0f <= s) {
+    if (s >= 0.0f) {
         if (s <= last)
             return s;
     }

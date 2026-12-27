@@ -89,7 +89,7 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
         }
     }
     if (dDepth < 0.0f) {
-        if (0.7f < normal.v.z && pdprize->dprizes == 4) {
+        if (normal.v.z > 0.7f && pdprize->dprizes == 4) {
             VECTORQUAD across;
             float sUp = SplitVectorAlongAxis(*(QW *)&pdprize->velocity, g_2a2dc0, 0, &across.q);
             float sAcross = NormalizeHolder(HolderOf(across.q), &across.q, g_2a2dd0);

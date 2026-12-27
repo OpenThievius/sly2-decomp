@@ -326,7 +326,7 @@ extern "C" void RenderLaserSelf(LASER *laser)
         }
         if (plos->ploBeamCore != 0) {
             float length = LaneX(SqrtX(DotProduct(direction, direction)));
-            if (0.01f < length) {
+            if (length > 0.01f) {
                 float scale[3];
                 MATRIX4 core;
                 scale[0] = length * 0.01f;

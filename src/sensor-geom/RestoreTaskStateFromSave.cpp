@@ -18,7 +18,7 @@ void RestoreTaskStateFromSave(TASK *task)
         int value = RefGetGameSaveValue(pathForced, &B_003D4A60).m_tag.m_n;
         forced = value;
     }
-    if (forced != 0 && task->job != 0 && state < 3 && 0 < state) {
+    if (forced != 0 && task->job != 0 && state < 3 && state > 0) {
         task->cEnter = 0;
         state = 1;
         if (task->job->ptaskStart == task)

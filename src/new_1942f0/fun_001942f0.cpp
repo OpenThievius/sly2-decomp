@@ -56,7 +56,7 @@ void func_001942F0(ATTACH *pattach)
         SURFACE *psurface = (SURFACE *)pattach->pjt->psoSurface;
         if (psurface) {
             float level = psurface->unk88;
-            if (0.7f < level) {
+            if (level > 0.7f) {
                 if (!(psurface->act->flags & 0x20000000UL)) {
                     if (pattach->pjt->field_0x108C == 0)
                         AddSafePointOnGeom(pattach->pjt->PvPart9E0(), psurface->unk40, psurface->pos);

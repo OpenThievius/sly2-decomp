@@ -58,7 +58,7 @@ extern "C" void func_0017B9C0(GOALB2 *pgoal)
             for (int j = 0; j < GOAL_GUARD(pgoal)->cploBlocker; j++) {
                 float u, sBlocker;
                 FindClosestPointOnLine(PosLoWorld(GOAL_GUARD(pgoal)->aploBlocker[j]), posGuard, pos, 0, &u, &sBlocker);
-                if (u < 0.0f || 1.0f < u)
+                if (u < 0.0f || u > 1.0f)
                     continue;
                 s += GLimit(GEvaluateClq(&D_002BE730, sBlocker), D_002BE740.gMin, D_002BE740.gMax);
             }
@@ -81,7 +81,7 @@ extern "C" void func_0017B9C0(GOALB2 *pgoal)
         if (ploCandidate) {
             float u, sLine;
             FindClosestPointOnLine(pos, posGuard, posCandidate, 0, &u, &sLine);
-            if (u < 0.0f || 1.0f < u || 500.0f < sLine)
+            if (u < 0.0f || u > 1.0f || sLine > 500.0f)
                 continue;
         }
         ploBlocker = plo;

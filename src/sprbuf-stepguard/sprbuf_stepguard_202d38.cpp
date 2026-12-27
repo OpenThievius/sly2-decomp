@@ -94,7 +94,7 @@ void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinoc)
         pbinoc->uCenter = GMax(0.0f, GMin(1.0f, 1.0f - uFar));
         pbinoc->uSize = uSize;
         pbinoc->fSmall = 1;
-        if (1.0f < uSize) {
+        if (uSize > 1.0f) {
             pbinoc->fSmall = 0;
             pbinoc->uSize = 2.0f - uSize;
         }
@@ -110,7 +110,7 @@ void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinoc)
             bevy_ui_binoc_recon_202768(pbinoc, 2);
         else if (pbinoc->precon->vis == 3)
             bevy_ui_binoc_recon_202768(pbinoc, 3);
-        else if (1.0f <= pbinoc->uCenter) {
+        else if (pbinoc->uCenter >= 1.0f) {
             if (pbinoc->fSmall)
                 bevy_ui_binoc_recon_202768(pbinoc, 5);
             else
@@ -159,7 +159,7 @@ void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinoc)
         if (FBlotLabelPlaying(pbinoc->pblotA, 0x358))
             break;
         int fSet = 0;
-        if (pbinoc->precon != 0 && pbinoc->precon->vis == 1 && 1.0f <= pbinoc->uCenter && 1.0f - pbinoc->precon->radiusScale <= pbinoc->uSize) {
+        if (pbinoc->precon != 0 && pbinoc->precon->vis == 1 && pbinoc->uCenter >= 1.0f && 1.0f - pbinoc->precon->radiusScale <= pbinoc->uSize) {
             if (pbinoc->precon->fAlt == 0) {
                 bevy_ui_binoc_recon_202768(pbinoc, 9);
             } else {
@@ -171,10 +171,10 @@ void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinoc)
             if (pbinoc->precon != 0 && pbinoc->precon->vis != 1) {
                 pbinoc->sidB = ((RECONBLOT *)pbinoc->pblotA)->asid[0];
                 bevy_ui_binoc_recon_202768(pbinoc, 3);
-            } else if (1.0f <= pbinoc->uCenter && pbinoc->fSmall != 0) {
+            } else if (pbinoc->uCenter >= 1.0f && pbinoc->fSmall != 0) {
                 pbinoc->sidB = ((RECONBLOT *)pbinoc->pblotA)->asid[1];
                 bevy_ui_binoc_recon_202768(pbinoc, 5);
-            } else if (1.0f <= pbinoc->uCenter && pbinoc->fSmall == 0) {
+            } else if (pbinoc->uCenter >= 1.0f && pbinoc->fSmall == 0) {
                 pbinoc->sidB = ((RECONBLOT *)pbinoc->pblotA)->asid[2];
                 bevy_ui_binoc_recon_202768(pbinoc, 6);
             } else if (pbinoc->precon != 0) {

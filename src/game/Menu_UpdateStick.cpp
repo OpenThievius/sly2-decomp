@@ -9,7 +9,7 @@ extern "C" void Menu_UpdateStick(MENU *pthis)
         return;
     int stickIndex = pthis->direction;
     if (stickIndex == -1) {
-        if (0.8f < psrc->uStickLeft) {
+        if (psrc->uStickLeft > 0.8f) {
             float angle = atan2f(psrc->yStick, psrc->xStick);
             float scaled = angle * 1.27323949f + 8.5f;
             int target = (int)scaled;

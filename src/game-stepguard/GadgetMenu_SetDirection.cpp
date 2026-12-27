@@ -66,7 +66,7 @@ extern "C" void GadgetMenu_SetDirection(GADGETMENU *menu, int direction)
                 float u;
                 float dist;
                 FindClosestPointOnSegment(pos, posCur.m_q, VectorAdd(posCur.m_q, vReach), 0, &u, &dist);
-                if (dist < g_2c327c && 0.0f < u)
+                if (dist < g_2c327c && u > 0.0f)
                     g = g_2c3274 + dist;
                 else
                     continue;

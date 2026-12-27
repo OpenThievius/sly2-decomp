@@ -24,7 +24,7 @@ extern "C" void ChooseJtRushTarget__FP2JT(SLY *pjt)
     struct { QW dir; TARGET *ptarget; } l;
     JOY *pjoy = pjt->pjoy;
     float rushAngle;
-    if (pjoy != 0 && 0.5f < pjoy->uStick) {
+    if (pjoy != 0 && pjoy->uStick > 0.5f) {
         rushAngle = pjoy->radStick;
     } else {
         rushAngle = pjt->radHeading;

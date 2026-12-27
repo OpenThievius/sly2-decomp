@@ -187,13 +187,13 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
             float u = sDist0 / (sDist0 - sDist1);
             if (u < 0.0f)
                 continue;
-            if (1.0f < u)
+            if (u > 1.0f)
                 continue;
             VECTORQUAD posLerp;
             VECTORQUAD posLocal;
             posLerp.q = BlendX(VectorHolderFromFloat(1.0f - u).m_q, pos0, VectorHolderFromFloat(u).m_q, pos1);
             posLocal.q = TransformPoint(posLerp.q, matInverse.row[0], matInverse.row[1], matInverse.row[2], matInverse.row[3]);
-            if (0.0f < posLocal.v.z) {
+            if (posLocal.v.z > 0.0f) {
                 if (sRadius < __builtin_fabsf(posLocal.v.x))
                     continue;
             } else if (FOutsideRadius(posLocal.q, sRadius)) {
@@ -320,7 +320,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
         }
     }
 
-    if (0.0f < gLiftBest) {
+    if (gLiftBest > 0.0f) {
         QW posContact = TransformPosition(&matWheel, posBest).m_q;
         QW normal;
         func_002564C0(&normal);

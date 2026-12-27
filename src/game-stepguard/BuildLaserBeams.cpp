@@ -82,9 +82,9 @@ extern "C" void BuildLaserBeams(LASER *plaser)
                         if (path.kind != 8 && path.kind != 0x10 && path.kind != 0)
                             path.kind = 8;
                         float sMax = SMaxCrv(pcrv);
-                        if (0.0f < path.period)
+                        if (path.period > 0.0f)
                             path.speed = sMax / path.period;
-                        else if (0.0f < path.speed)
+                        else if (path.speed > 0.0f)
                             path.period = sMax / path.speed;
                         float s = path.u * sMax;
                         if (path.speed == 0.0f || path.period == 0.0f) {

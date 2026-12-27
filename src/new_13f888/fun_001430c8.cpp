@@ -22,7 +22,7 @@ extern "C" int func_001430C8(JT *pjt)
             quadrant = 0;
         else if (D_FLT_002BD2C4 < magnitude)
             quadrant = 3;
-        else if (0.0f < angle)
+        else if (angle > 0.0f)
             quadrant = 1;
         else
             quadrant = 2;

@@ -255,7 +255,7 @@ void UpdateLoop(LOOP *ploop, float dt)
     if (cframe < 2)
         return;
     float dtPause = ploop->cur;
-    if (0.0f < dtPause) {
+    if (dtPause > 0.0f) {
         ploop->cur = dtPause - g_2dded0.dt;
         return;
     }
@@ -323,7 +323,7 @@ void UpdatePingpong(PINGPONG *ppingpong, float dt)
     int cframe = ppingpong->cframe;
     if (cframe < 2)
         return;
-    if (0.0f < ppingpong->dtPause) {
+    if (ppingpong->dtPause > 0.0f) {
         ppingpong->dtPause -= g_2dded0.dt;
         return;
     }
@@ -395,7 +395,7 @@ void UpdateShuffle(SHUFFLE *pshuffle, float dt)
     if (cframe < 2)
         return;
     float dtPause;
-    if (0.0f < pshuffle->dtPause) {
+    if (pshuffle->dtPause > 0.0f) {
         dtPause = pshuffle->dtPause - g_2dded0.dt;
     } else {
         int step = NRandInRange(1, cframe - 1);

@@ -36,7 +36,7 @@ extern "C" void PostEpselLoad(EPSEL *pepsel)
             void *ppath = PathAt(percentbase, pepsel->last - 1);
             int percent = 0;
             if (ppath != 0) percent = GetSaveInt(ppath);
-            if (99 < percent)
+            if (percent > 99)
                 break;
             pepsel->last--;
             if (pepsel->last < 2)

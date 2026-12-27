@@ -28,7 +28,7 @@ void GetLootRowName(char *pchz, int irow)
     }
     if (sid != -1) {
         strcpy(pchz, PchzStringFromId(&B_003DD490, sid));
-        if (1 < cloot)
+        if (cloot > 1)
             sprintf(pchz, RO_002A7A30, pchz, cloot);
     } else {
         pchz[0] = 0;

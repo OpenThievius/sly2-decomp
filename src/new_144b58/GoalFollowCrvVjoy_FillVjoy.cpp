@@ -56,7 +56,7 @@ extern "C" void GoalFollowCrvVjoy_FillVjoy(GOALFOLLOWCRVVJOY *pgoal, JOY *pjoy)
     QW up = g_2a2dc0;
     QW flat = VectorSub(delta, VectorScaleX(up, DotProduct(delta, up)));
     float speed = GLimitLm(&g_2bbb60, EvaluateClq(&D_FLT_002BD2E0, LaneX(SqrtX(SquaredLengthXy(flat)))));
-    if (0.0f < speed) {
+    if (speed > 0.0f) {
         pjoy->uStick = speed * pgoal->field_0xD0;
         pjoy->radStick = atan2f(LaneYInGeneralRegister(flat), LaneX(flat));
     }

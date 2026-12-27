@@ -109,7 +109,7 @@ extern "C" float ApproachValueClampingVelocity(float value, float speed, float t
     float newSpeed;
     float result = GSmooth__FfffP3SMPPf_11D1C0(value, target, dt, (SMP *)smooth, &newSpeed);
     float maxAcceleration = smooth->maxAcceleration;
-    if (0.0f < maxAcceleration) {
+    if (maxAcceleration > 0.0f) {
         float maxSpeed = speed + maxAcceleration * dt;
         float minSpeed = speed - maxAcceleration * dt;
         if (maxSpeed < newSpeed) {

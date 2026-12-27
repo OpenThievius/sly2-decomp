@@ -201,7 +201,7 @@ extern "C" void UpdateVehicleAi(VEHICLE *vehicle)
                 continue;
             if (gun->ploZone != 0 && !func_00227C90(gun->ploZone, posTarget))
                 continue;
-            if (0.0f < gun->lmEngage.gMax && vehicle->aiState != 1)
+            if (gun->lmEngage.gMax > 0.0f && vehicle->aiState != 1)
                 continue;
             if (gun->pxf != 0) {
                 MATRIX3Q mat = *PmatLoWorld(gun->ploMuzzle);

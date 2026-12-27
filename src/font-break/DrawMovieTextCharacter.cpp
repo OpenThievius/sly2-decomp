@@ -100,7 +100,7 @@ extern "C" void DrawMovieTextCharacter(TEXTCHARACTER *ch, Matrix_216BC8 *mat, Ct
                 elapsed -= D_002C40B8;
                 float period = span * 0.01f;
                 float phase = GModPositive__Fff(elapsed, period);
-                if (0.0f <= B_003DA0C0.tHold) {
+                if (B_003DA0C0.tHold >= 0.0f) {
                     float over = span - ch->width * scale;
                     float end = (span + GMax(over, 0.0f) + gap) * 0.01f;
                     end = GMax(end, B_003DA0C0.tHold);

@@ -390,7 +390,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                 QW now = GetXfDofValue(pxf, pxf);
                 QW direction = VectorSub(goal, now);
                 float distance = LaneX(SqrtX(SquaredLength(direction)));
-                if (0.0001f < distance)
+                if (distance > 0.0001f)
                     direction = ScaleByReciprocalX(direction, Scale(distance));
                 else
                     direction = g_2a2da0;

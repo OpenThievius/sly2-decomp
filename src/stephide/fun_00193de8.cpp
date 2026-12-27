@@ -38,7 +38,7 @@ void func_00193DE8(CRVFOLLOW *follow)
             if ((speed < -2.0f || speedGoal < 2.0f) && follow->value < SMinCrv(pcrv) + 50.0f) {
                 event = 0x2A;
                 GetPathPosFromS(pcrv, SMinCrv(pcrv) + 50.0f, &l.pos, 0);
-            } else if ((2.0f < speed || -2.0f < speedGoal) && SMaxCrv(pcrv) - 50.0f < follow->value) {
+            } else if ((speed > 2.0f || speedGoal > -2.0f) && SMaxCrv(pcrv) - 50.0f < follow->value) {
                 event = 0x2A;
                 GetPathPosFromS(pcrv, SMaxCrv(pcrv) - 50.0f, &l.pos, 0);
                 l.flip.m_q = VectorFromFloat(-1.0f);

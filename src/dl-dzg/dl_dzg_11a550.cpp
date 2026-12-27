@@ -166,7 +166,7 @@ extern "C" void EnforceDzgDz__FP3DZGP2DZ(DZG *dzg, DZ *pdz) {
         for (outer = (DZ *)dzg->dlPos.head; outer; outer = outer->next) {
             float delta = *cursor;
             cursor++;
-            if (0.0001f < delta) {
+            if (delta > 0.0001f) {
                 if (outer->hi != 3.4028235e38f) {
                     float candidate = (outer->hi - outer->sdv) / delta;
                     if (candidate < step) {
@@ -188,7 +188,7 @@ extern "C" void EnforceDzgDz__FP3DZGP2DZ(DZG *dzg, DZ *pdz) {
         }
         for (DZ *dz = (DZ *)dzg->dlZero.head; dz; dz = dz->next) {
             float db = dz->db;
-            if (-0.0001f < db) {
+            if (db > -0.0001f) {
             } else {
                 float candidate = -dz->sf / db;
                 if (candidate < step) {

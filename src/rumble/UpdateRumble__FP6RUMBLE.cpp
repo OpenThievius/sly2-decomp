@@ -11,7 +11,7 @@ void UpdateRumble(RUMBLE *prumble)
     switch (prumble->rums) {
     case 2: {
         float dtRumbleNow = prumble->dtRumble;
-        if (0.0f < dtRumbleNow) {
+        if (dtRumbleNow > 0.0f) {
             float dtRuminsLeft = prumble->dtRumins - dt;
             prumble->dtRumins = dtRuminsLeft;
             if (dtRuminsLeft <= 0.0f) {
@@ -34,7 +34,7 @@ void UpdateRumble(RUMBLE *prumble)
     case 3:
     case 4: {
         float dtRuminsNow = prumble->dtRumins;
-        if (0.0f < dtRuminsNow) {
+        if (dtRuminsNow > 0.0f) {
             StopRumbleActuators(prumble);
             prumble->dtRumins -= dt;
         } else {

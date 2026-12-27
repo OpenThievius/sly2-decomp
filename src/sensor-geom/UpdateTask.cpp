@@ -18,7 +18,7 @@ extern "C" void UpdateTask(TASK *task)
 {
     UpdateLo(task);
     if (task->state == 1) {
-        if (0.0f < task->tLimit) {
+        if (task->tLimit > 0.0f) {
             float gap = g_2dded0.t - task->tState;
             if (gap < task->tLimit) {
                 if (task->tLimit + g_2dded0.dt <= gap) {

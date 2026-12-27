@@ -155,11 +155,11 @@ static inline float Normalize(QW *pvector, const QW *pfallback)
 /* how far the push toward the tunnel's own view has come in since the last cut and the last manual turn, 0 to 1 */
 static inline float PushFraction(TN *ptn, float dtCut, float dtManual)
 {
-    if (0.0f < ptn->dtPushIn) {
+    if (ptn->dtPushIn > 0.0f) {
         float g = GLimitLm__FP2LMf(&g_2bbb60, dtCut / ptn->dtPushIn);
         return g * GLimitLm__FP2LMf(&g_2bbb60, dtManual / ptn->dtPushIn);
     }
-    if (0.0f < dtCut && 0.0f < dtManual)
+    if (dtCut > 0.0f && dtManual > 0.0f)
         return 1.0f;
     return 0.0f;
 }
@@ -278,10 +278,10 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
 
     float pan = pcptn->pan;
     float tilt = pcptn->tilt;
-    if ((grftnd & VIEW_FREE) && (pcptn->fManual || 0.0f < pjoy->gManual || pcptn->dpan != 0.0f || pcptn->dtilt != 0.0f)) {
+    if ((grftnd & VIEW_FREE) && (pcptn->fManual || pjoy->gManual > 0.0f || pcptn->dpan != 0.0f || pcptn->dtilt != 0.0f)) {
         if (pcptn->ftnd != VIEW_FREE)
             SetEmitterUnpositioned(NewEmitter(3), 0);
-        if (0.0f < pjoy->gManual)
+        if (pjoy->gManual > 0.0f)
             pcptn->fManual = 0;
         if (pcptn->fManual) {
             SMPA *psmpa;
@@ -304,7 +304,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             float angle = atan2f(__builtin_fabsf(pjoy->yRight), __builtin_fabsf(pjoy->xRight));
             if (angle < NUDGE_CONE_NARROW)
                 pcptn->dtilt = 0.0f;
-            else if (NUDGE_CONE_WIDE < angle)
+            else if (angle > NUDGE_CONE_WIDE)
                 pcptn->dpan = 0.0f;
             pan = RadNormalize__Ff(pan + pcptn->dpan * dtReal);
             tilt = RadNormalize__Ff(tilt + pcptn->dtilt * dtReal);
@@ -357,7 +357,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         float panAuto = RadNormalize__Ff(pan + dpanAuto * g_2dded0.dt);
         float gSpeed = fmin2(1.0f, LaneX(SqrtX(SquaredLengthXy(dpos.q))) * 0.0016666667f);
         float tiltAuto;
-        if (0.1f < gSpeed) {
+        if (gSpeed > 0.1f) {
             smp.svFast = D_002C4260.svFast * gSpeed;
             smp.svSlow = D_002C4260.svSlow * gSpeed;
             smp.dtFast = D_002C4260.dtFast;
@@ -401,7 +401,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
                 vecHeading.q = bevy_camera_follow_track_heading_weight(ptn, 0, vecHeading.q);
                 float dot = LaneX(DotProduct(vecFacing.q, vecHeading.q));
                 w = dot * dot * (3.0f - (__builtin_fabsf(dot) + __builtin_fabsf(dot)));
-                if (!(grftnd & VIEW_REVERSE) || 0.0f < dot) {
+                if (!(grftnd & VIEW_REVERSE) || dot > 0.0f) {
                     panGoal = panFwd;
                     tiltGoal = tiltFwd;
                 } else {
@@ -431,7 +431,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             }
             if (fPullBack && !pcptn->fLocked) {
                 float g;
-                if (0.0f < ptn->dtPullBack)
+                if (ptn->dtPullBack > 0.0f)
                     g = GLimitLm__FP2LMf(&g_2bbb60, (g_2dded0.t - ptn->tTns) / ptn->dtPullBack);
                 else
                     g = 1.0f;

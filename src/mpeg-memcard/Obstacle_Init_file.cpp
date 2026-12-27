@@ -491,7 +491,7 @@ int FFindCrvSInPathzone(CRV *pcrv, PATHZONE *ppathzone, float s, float sRange, f
 {
     struct { QW posMinus; QW posPlus; } l;
     float ds = 0.0f;
-    if (0.0f < sRange) {
+    if (sRange > 0.0f) {
         do {
             float sWrapped = SWrapCrv(pcrv, s - ds);
             GetPathPosFromS(pcrv, sWrapped, &l.posMinus, 0);

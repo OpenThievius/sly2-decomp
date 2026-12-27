@@ -20,13 +20,13 @@ extern "C" void UpdateVjoyPressTimes(JOY *vjoy)
         } while (buttonsPressed != 0);
     }
     s32 leftIndex = 0;
-    if (0.0f < vjoy->uStick) {
+    if (vjoy->uStick > 0.0f) {
         leftIndex = 4;
     }
     char *leftSlot = (char *)vjoy->tStickLeft;
     *(float *)(leftSlot + leftIndex) = timeNow;
     s32 rightIndex = 0;
-    if (0.0f < vjoy->field_0x2C) {
+    if (vjoy->field_0x2C > 0.0f) {
         rightIndex = 4;
     }
     char *rightSlot = (char *)vjoy->tStickRight;

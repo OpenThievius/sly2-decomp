@@ -754,7 +754,7 @@ extern "C" void SpawnSurfaceContactEffects(SO *object, WATER *water, float dt, Q
     float random = GRandInRange(0.0f, 3.0f);
     int makesRipple = random < dt;
     PO *playable = FIsBasicDerivedFrom(object, CLASS_ID_PO) ? (PO *)object : 0;
-    if (WADING_SPEED < speed || makesRipple) {
+    if (speed > WADING_SPEED || makesRipple) {
         float strength = GClamp((speed - WADING_SPEED) * 0.0012658228f, 0.0f, 1.0f);
         if (playable != 0 && water->fSound != 0) {
             AMB **sound = &playable->pamb;
@@ -792,7 +792,7 @@ extern "C" void SpawnSurfaceContactEffects(SO *object, WATER *water, float dt, Q
         ripple->palo = (ALO *)water->ploRipple;
         if (playable != 0)
             playable->tRipple = g_2dded0.t;
-        if (SPLASHING_SPEED < speed && water->ploDroplet != 0) {
+        if (speed > SPLASHING_SPEED && water->ploDroplet != 0) {
             EMITRIP look = { RIPKIND_FALLING, 0, water->ploDroplet->oid, water->ploRipple->oid, water->oid, 0.0f, { { 8.0f, 12.0f } }, 1.0f };
             EMITV motion = { { { speed * 0.5f, speed * 0.75f } }, 0.0f, 1.0f, object->pphys->dvGravity, *(QW *)&g_2a2dc0, 0.0f, 0, 1.0f, 5.0f,
                 { { 0.3926991f, 1.0471976f } }, { { 0.0f, 0.0f } }, { { 0.0f, 0.0f } }, { 0 }, { { 1.0f, 0.0f, -1.0f } } };

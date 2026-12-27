@@ -581,7 +581,7 @@ void AddSoWaterAcceleration(SO *pso, WATER *pwater)
         VECTOR dvTangent;
         float uNormalScale;
         float sdvNormal = SplitVectorAlongAxis(VectorSub(QUAD(velWater), vel), QUAD(normal), &dvNormal, &dvTangent);
-        if (uSubmerged == 1.0f || 0.0f < sdvNormal)
+        if (uSubmerged == 1.0f || sdvNormal > 0.0f)
             uNormalScale = 1.0f;
         else
             uNormalScale = uSubmerged * 0.5f + 0.5f;
@@ -618,7 +618,7 @@ void AddSoWaterAcceleration(SO *pso, WATER *pwater)
         float gTorque = gBuoyancy * 3.0f;
         AddSoAngularAcceleration(pso, VectorScaleX(QUAD(normalTilt), VectorHolderFromFloat(radTilt * gTorque * uSubmerged).m_q));
     }
-    if (0.0f < uSubmerged && uSubmerged < 1.0f && 0.9f < normal.z) {
+    if (0.0f < uSubmerged && uSubmerged < 1.0f && normal.z > 0.9f) {
         OXA *poxa = pso->poxa;
         SpawnSurfaceContactEffects(pso, pwater, g_2dded0.dt, QUAD(velWater), QUAD(posSurface), 0.1f,
                                                ((poxa->aMax[0] - poxa->aMin[0]) + (poxa->aMax[1] - poxa->aMin[1])) * 0.25f);

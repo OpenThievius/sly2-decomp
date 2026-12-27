@@ -480,7 +480,7 @@ extern "C" void func_001FDA48(SNDSYSTEM *psnd)
     void *focus = PpoSwFocusBase(&B_003DD490);
     if (focus != 0) {
         if (FIsBasicDerivedFrom(focus, 0x34) != 0) {
-            if (0.5f < psnd->progress) {
+            if (psnd->progress > 0.5f) {
                 target = (HitFxTarget *)B_003DD490.phitfxdef2C7;
                 position = PosLoWorld(focus);
                 f32 progress = psnd->progress;

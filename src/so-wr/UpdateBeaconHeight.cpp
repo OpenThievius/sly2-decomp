@@ -155,7 +155,7 @@ extern "C" void UpdateBeaconHeight(BEACON *beacon)
                 VectorHolder posEnd = HolderOf(shape->shapeWorld.apos[edge->aipos[1]]);
                 float startDistance = LaneXMoved(PlaneDistance(plane, posStart.m_q));
                 float endDistance = LaneXMoved(PlaneDistance(plane, posEnd.m_q));
-                if (0.0f < startDistance && 0.0f < endDistance)
+                if (startDistance > 0.0f && endDistance > 0.0f)
                     continue;
                 if (startDistance < 0.0f && endDistance < 0.0f)
                     continue;

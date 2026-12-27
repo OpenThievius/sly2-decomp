@@ -311,7 +311,7 @@ extern "C" void UploadRelightLights(void *vifs)
         if (chunkEnd <= written) {
             int rest = staticCount - written;
             int chunk = 0x20;
-            if (!(0x1F < rest))
+            if (!(rest > 0x1F))
                 chunk = rest;
             chunkEnd = written + chunk;
             UnpackHelper__4VIFS3UPKiiPiPPUi_167FC0(vifs, 0xC, (chunkEnd - written) * 3, written * 3 + 1, 0, &dest);

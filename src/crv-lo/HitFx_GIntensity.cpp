@@ -14,7 +14,7 @@ float HitFx_GIntensity(HITFX *fx)
 {
     HITFXDEF *def = fx->pdef;
     float duration = def->duration;
-    if (0.0f < duration) {
+    if (duration > 0.0f) {
         float limit = g_2bdce0;
         float divisor = limit < duration ? limit : duration;
         float elapsed = g_2dded0.t - fx->tStart;

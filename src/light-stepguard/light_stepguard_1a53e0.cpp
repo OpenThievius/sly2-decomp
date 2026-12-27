@@ -449,7 +449,7 @@ extern "C" void func_001A5FB8(void *plo, QW posA, QW posB, float width, float g)
     QW toPoint = VectorSub(posA, B_002DDF40.mat.row[3]);
     basis.row[1] = CrossProduct(toPoint, diff);
     float norm = LaneX(SqrtX(SquaredLength(basis.row[1])));
-    if (0.01f < norm) {
+    if (norm > 0.01f) {
         MATRIX4 mat;
         MATRIX4 *pmat = &mat;
         float scale = width / norm;

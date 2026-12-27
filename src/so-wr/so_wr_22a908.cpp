@@ -173,7 +173,7 @@ extern "C" void DrawBeacon(BEACON *beacon)
             pmat->mat[3][3] = 1.0f;
             func_001A5EE8(beacon->base, &mat, glow, glow);
         }
-        if (0.0f < textAlpha && beacon->source && beacon->source->text && beacon->source->text->stringId != -1) {
+        if (textAlpha > 0.0f && beacon->source && beacon->source->text && beacon->source->text->stringId != -1) {
             float textHeight = beacon->head ? scale * beacon->head->globset.radius : 0.0f;
             QW textPosition = ScaleAddXScaleFirst(headPosition, g_2a2dc0, VectorHolderFromFloat(textHeight).m_q);
             RGBA backColor;

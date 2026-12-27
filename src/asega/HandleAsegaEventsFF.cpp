@@ -23,7 +23,7 @@ extern "C" void HandleAsegaEventsFF(ASEGA *pasega)
         ASEGEVENT *pea;
         if (pasega->iea < PtableOf(pasega)->cea) {
             pea = (ASEGEVENT *)(pasega->iea * sizeof(ASEGEVENT) + (uptr)PtableOf(pasega)->aea);
-            if (pea->tLocal <= tTarget && 0.0f <= pasega->svtLocal) {
+            if (pea->tLocal <= tTarget && pasega->svtLocal >= 0.0f) {
                 pasega->iea += 1;
                 goto dispatch;
             }

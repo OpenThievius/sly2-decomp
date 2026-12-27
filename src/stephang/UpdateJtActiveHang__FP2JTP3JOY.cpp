@@ -74,12 +74,12 @@ extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
         radHeading = RadNormalize__Ff(radHeading + 3.1415927f);
     SetStepRadTarget(psly, radHeading);
     float radStick = RadNormalize__Ff(psly->pjoy->radStick - psly->radHeading);
-    if (0.3f < psly->pjoy->uStick) {
+    if (psly->pjoy->uStick > 0.3f) {
         float radAbs = __builtin_fabsf(radStick);
         if (radAbs < 1.0471976f) {
             fForward = 1;
             psly->tHangStick = g_2dded0.t;
-        } else if (2.0943952f < radAbs) {
+        } else if (radAbs > 2.0943952f) {
             fBack = 1;
             psly->tHangStick = g_2dded0.t;
         }

@@ -42,7 +42,7 @@ extern "C" void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside)
     pxp->friction = 0.0f;
     pxp->bounce = 0.0f;
     if (pxp->kind == 0xE) {
-        if (0.7f < pxp->vecNormal.z) {
+        if (pxp->vecNormal.z > 0.7f) {
             pxp->friction = D_002C3C90;
             pxp->s = pstep->pphys->field_0xD0 * -4500.0f;
             *(f32 *)&pxp->field_0xA4 = pstep->pphys->field_0xD0 * 9000.0f;

@@ -31,7 +31,7 @@ void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *so, ROWS3 *targe
             copy = matrix;
         }
         DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&copy, &angle, &axis);
-        if (0.0001f < angle) {
+        if (angle > 0.0001f) {
             float strength = angular->g2 * angle * angle + angular->g1 * angle + angular->g0;
             xf->accelQ = ScaleAddX(xf->accelQ, *(QW *)&axis, VectorHolderFromFloat(strength).m_q);
         }
@@ -40,7 +40,7 @@ void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *so, ROWS3 *targe
         QW target_velocity = ConvertXfVec(0, xf->pxfParent, velocity);
         QW difference = VectorSub(target_velocity, xf->vel);
         float length = LaneX(SqrtX(SquaredLength(difference)));
-        if (0.0001f < length) {
+        if (length > 0.0001f) {
             float strength = linear->g2 * length + linear->g1 + linear->g0 / length;
             float limit = 1.0f / g_2dded0.dt;
             if (limit < strength)

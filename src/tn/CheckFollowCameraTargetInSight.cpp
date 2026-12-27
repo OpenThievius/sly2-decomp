@@ -95,7 +95,7 @@ extern "C" void CheckFollowCameraTargetInSight(CPTN *pcptn)
             screen.q = ConvertCmWorldToScreen(&B_002DDF40, pos);
             screen.f[2] = B_002DDF40.sNearClip;
             screen.q = ConvertCmScreenToWorld(&B_002DDF40, screen.q);
-            if (FFindCmClearInterval(cpso, apso, *pposCur, screen.q, 0, &uTo, 0.0f) && 1.0f <= uTo) {
+            if (FFindCmClearInterval(cpso, apso, *pposCur, screen.q, 0, &uTo, 0.0f) && uTo >= 1.0f) {
                 pcptn->tClear = g_2dded0;
                 break;
             }

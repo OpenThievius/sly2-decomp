@@ -37,7 +37,7 @@ void UpdateJtSafePoints(SLY *self)
         XP *pcontact = (XP *)self->psoSurface;
         if (pcontact) {
             float level = pcontact->vecNormal.z;
-            if (0.7f < level) {
+            if (level > 0.7f) {
                 if (!(pcontact->axpd[1].pso->grfso & 0x20000000UL)) {
                     if (self->field_0x108C == 0)
                         AddSafePointOnGeom(self->PvPart9E0(), (sptr)pcontact->axpd[1].pgeom, pcontact->axpd[1].posConv);

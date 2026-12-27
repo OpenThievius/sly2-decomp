@@ -309,7 +309,7 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
                         break;
                     }
                 }
-                if (1.0f <= uVisible) {
+                if (uVisible >= 1.0f) {
                     prr->pqwPacket = (u32 *)prte->packet;
                     prr->nExtra = 0;
                 } else {

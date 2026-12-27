@@ -51,7 +51,7 @@ extern "C" void func_0018B460(SLY *psly)
     ASEGA *pasega = (ASEGA *)psly->field_0x1030;
     float dtLook = (psly->tLookLabel - pasega->tLocal) / pasega->svtLocal;
     if (psly->field_0x10DC && psly->field_0x10DC->prig) {
-        if (0.0f < dtLook) {
+        if (dtLook > 0.0f) {
             func_002046F0(psly, psly->field_0x10DC->prig);
             MATRIX4 mat;
             PredictXfTransform(psly->field_0x10DC->prig->pxfLook, 0, D_002BF380 < dtLook ? D_002BF380 : dtLook, &mat, 0);

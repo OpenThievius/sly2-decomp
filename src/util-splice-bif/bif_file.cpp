@@ -260,7 +260,7 @@ extern "C" s32 IntersectRayTriangle(QW direction, QW origin, QW vertex0, QW vert
     float inverseDeterminant = 1.0f / determinant;
     *(QW *)&fromVertex = VectorSub(origin, vertex0);
     float u = LaneXMoved(DotProduct(*(QW *)&fromVertex, *(QW *)&perpendicular)) * inverseDeterminant;
-    if (u < 0.0f || 1.0f < u)
+    if (u < 0.0f || u > 1.0f)
     {
         return 0;
     }
@@ -378,7 +378,7 @@ extern "C" QW ApproachPointWithRamp(float dt, QW current, QW goal, SMP *smoothin
     VectorHolder displacement;
     displacement = DisplacementBetween(current, goal);
     float distance = LaneX(SqrtX(DotProduct(displacement.m_q, displacement.m_q)));
-    if (NEARLY_ZERO_LENGTH < distance) {
+    if (distance > NEARLY_ZERO_LENGTH) {
         float speed;
         float distanceSmoothed = GSmooth__FfffP3SMPPf(0.0f, distance, dt, smoothing, &speed);
         if (velocityOut)

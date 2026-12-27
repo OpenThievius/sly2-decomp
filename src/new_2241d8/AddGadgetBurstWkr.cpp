@@ -68,13 +68,13 @@ void AddGadgetBurstWkr(SO *psoSource, int grftak, int damage, QW posStart, QW po
     float sAlong = LaneXMoved(DotProduct(VelocityXfAtPos(psoRoot->pxfRoot, 0, lsg.apos[0]), normal));
     float gScale = Limit(EvaluateQuadratic(D_002C4320, sAlong / D_002C4334), g_2bbb60.gMin, g_2bbb60.gMax);
     float uFactor = 0.0f;
-    if (0.0f < gScale) {
+    if (gScale > 0.0f) {
         QW impulse = VectorScaleX(normal, VectorHolderFromFloat(gScale * D_002C4330).m_q);
         QW dv = DvFromImpulse(psoRoot, impulse);
         QW dw = DwFromImpulseAtPos(psoRoot, lsg.apos[0], impulse);
         QW dposHit = VectorSub(lsg.apos[0], *(QW *)&psoRoot->pxfAngular->matWorld.row[3]);
         float sRate = LaneX(DotProduct(VectorAdd(dv, CrossProduct(dw, dposHit)), normal));
-        if (0.0f < sRate) {
+        if (sRate > 0.0f) {
             uFactor = Limit((D_002C4334 - sAlong) / sRate, 0.0f, 1.0f);
             QW velNew = ScaleAddXScaleFirst(psoRoot->GetVelocityVec(), dv, VectorHolderMoveFloat(uFactor).m_q);
             QW angNew = ScaleAddXScaleFirst(psoRoot->Slot34(), dw, VectorHolderMoveFloat(uFactor).m_q);

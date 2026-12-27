@@ -16,7 +16,7 @@ void AccelSoTowardPosSpring(SO *pso, QW posTarget, CLQ *pclqPos, QW vTarget, CLQ
     if (pclqPos != 0) {
         QW delta = VectorSub(posTarget, PosLoWorld(pso));
         float length = LaneX(SqrtX(SquaredLength(delta)));
-        if (0.0001f < length) {
+        if (length > 0.0001f) {
             float scale = pclqPos->g2 * length + pclqPos->g1 + pclqPos->g0 / length;
             QW before = pxf->accelQ;
             VectorHolder scaleHolder = VectorHolderMoveFloat(scale);
@@ -27,7 +27,7 @@ void AccelSoTowardPosSpring(SO *pso, QW posTarget, CLQ *pclqPos, QW vTarget, CLQ
     if (pclqV != 0) {
         QW delta = VectorSubByReference(vTarget, pso->GetVelocityVec());
         float length = LaneX(SqrtX(SquaredLength(delta)));
-        if (0.0001f < length) {
+        if (length > 0.0001f) {
             float scale = pclqV->g2 * length + pclqV->g1 + pclqV->g0 / length;
             float cap = 1.0f / g_2dded0.dt;
             if (cap < scale)

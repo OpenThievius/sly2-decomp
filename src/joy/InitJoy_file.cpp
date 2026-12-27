@@ -504,7 +504,7 @@ extern "C" s32 UpdateJoyNavX(JOY *self)
             self->dirNavX = -1;
         } else if (pressed & PAD_BUTTON_RIGHT) {
             self->dirNavX = 1;
-        } else if (STEP_START_DEFLECTION <= self->uStickLeft) {
+        } else if (self->uStickLeft >= STEP_START_DEFLECTION) {
             float alongMagnitude = fabsf(self->xStick);
             float acrossMagnitude = fabsf(self->yStick);
             if (acrossMagnitude < alongMagnitude) {
@@ -525,7 +525,7 @@ extern "C" s32 UpdateJoyNavX(JOY *self)
         if (self->dirNavX < 0) {
             if (self->grfbtnLatest & PAD_BUTTON_LEFT) {
                 stillHeld = 1;
-            } else if (STEP_HOLD_DEFLECTION <= self->uStickLeft) {
+            } else if (self->uStickLeft >= STEP_HOLD_DEFLECTION) {
                 float alongMagnitude = fabsf(self->xStick);
                 float acrossMagnitude = fabsf(self->yStick);
                 if (acrossMagnitude < alongMagnitude) {
@@ -535,11 +535,11 @@ extern "C" s32 UpdateJoyNavX(JOY *self)
         } else {
             if (self->grfbtnLatest & PAD_BUTTON_RIGHT) {
                 stillHeld = 1;
-            } else if (STEP_HOLD_DEFLECTION <= self->uStickLeft) {
+            } else if (self->uStickLeft >= STEP_HOLD_DEFLECTION) {
                 float alongMagnitude = fabsf(self->xStick);
                 float acrossMagnitude = fabsf(self->yStick);
                 if (acrossMagnitude < alongMagnitude) {
-                    if (0.0f < self->xStick) stillHeld = 1;
+                    if (self->xStick > 0.0f) stillHeld = 1;
                 }
             }
         }
@@ -580,11 +580,11 @@ extern "C" s32 UpdateJoyNavY(JOY *self)
             self->dirNavY = -1;
         } else if (pressed & PAD_BUTTON_DOWN) {
             self->dirNavY = 1;
-        } else if (STEP_START_DEFLECTION <= self->uStickLeft) {
+        } else if (self->uStickLeft >= STEP_START_DEFLECTION) {
             float alongMagnitude = fabsf(self->yStick);
             float acrossMagnitude = fabsf(self->xStick);
             if (acrossMagnitude < alongMagnitude) {
-                if (0.0f < self->yStick) {
+                if (self->yStick > 0.0f) {
                     self->dirNavY = -1;
                 } else {
                     self->dirNavY = 1;
@@ -601,17 +601,17 @@ extern "C" s32 UpdateJoyNavY(JOY *self)
         if (self->dirNavY < 0) {
             if (self->grfbtnLatest & PAD_BUTTON_UP) {
                 stillHeld = 1;
-            } else if (STEP_HOLD_DEFLECTION <= self->uStickLeft) {
+            } else if (self->uStickLeft >= STEP_HOLD_DEFLECTION) {
                 float alongMagnitude = fabsf(self->yStick);
                 float acrossMagnitude = fabsf(self->xStick);
                 if (acrossMagnitude < alongMagnitude) {
-                    if (0.0f < self->yStick) stillHeld = 1;
+                    if (self->yStick > 0.0f) stillHeld = 1;
                 }
             }
         } else {
             if (self->grfbtnLatest & PAD_BUTTON_DOWN) {
                 stillHeld = 1;
-            } else if (STEP_HOLD_DEFLECTION <= self->uStickLeft) {
+            } else if (self->uStickLeft >= STEP_HOLD_DEFLECTION) {
                 float alongMagnitude = fabsf(self->yStick);
                 float acrossMagnitude = fabsf(self->xStick);
                 if (acrossMagnitude < alongMagnitude) {

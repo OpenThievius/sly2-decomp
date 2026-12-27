@@ -41,7 +41,7 @@ void LaunchMatch__FP5MATCH(MATCH *effect)
     DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&turn, &effect->turnAngle, &effect->turnAxis);
 
     float angle = effect->turnAngle;
-    if (0.0f < angle)
+    if (angle > 0.0f)
         effect->turnAngle = angle + 6.2831855f;
     else
         effect->turnAngle = angle - 6.2831855f;

@@ -26,7 +26,7 @@ extern "C" void UpdateSo(SO *pso)
             pso->duFade = 0.0f;
             pso->Remove();
         } else {
-            if (1.0f <= uFade) {
+            if (uFade >= 1.0f) {
                 pso->uFade = 1.0f;
                 pso->duFade = 0.0f;
             }

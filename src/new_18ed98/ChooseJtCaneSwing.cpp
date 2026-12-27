@@ -47,9 +47,9 @@ extern "C" int ChooseJtCaneSwing(SLY *pjt)
         float magnitude = diff < 0.0f ? -diff : diff;
         if (magnitude < 0.7853982f)
             swing = 0xE;
-        else if (2.3561945f < magnitude)
+        else if (magnitude > 2.3561945f)
             swing = 0x10;
-        else if (0.0f < diff)
+        else if (diff > 0.0f)
             swing = 0x12;
         else
             swing = 0x14;

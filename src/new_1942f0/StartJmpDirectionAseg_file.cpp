@@ -395,12 +395,12 @@ float DtSolveJumpLaunch(QW velocity, QW gravity, float lowX, float highX, float 
     }
     float speed = LaneX(SqrtX(SquaredLengthXy(velocity)));
     float time = (lowY * speed - z) / -half;
-    if (0.0f < time) {
+    if (time > 0.0f) {
         float root = Sqrt(time);
         best = best > root ? best : root;
     }
     time = (highY * speed - z) / half;
-    if (0.0f < time) {
+    if (time > 0.0f) {
         float root = Sqrt(time);
         best = best > root ? best : root;
     }
@@ -694,9 +694,9 @@ extern "C" void StartJmpDirectionAseg(JMP *pthis)
     float absDiff = diff < 0.0f ? -diff : diff;
     if (absDiff < 1.0995574f) {
         pthis->field_0x8 = 3;
-    } else if (2.0420351f < absDiff) {
+    } else if (absDiff > 2.0420351f) {
         pthis->field_0x8 = 4;
-    } else if (0.0f < diff) {
+    } else if (diff > 0.0f) {
         pthis->field_0x8 = 2;
     } else {
         pthis->field_0x8 = 1;
@@ -1698,9 +1698,9 @@ extern "C" int FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(JMP *pjmp, GEOM *pgeo
     FACERECORD *pfaceA = (FACERECORD *)(psub->faces + (pedge->f0 << 5));
     FACERECORD *pfaceB = (FACERECORD *)(psub->faces + (pedge->f1 << 5));
     FACERECORD *pwall;
-    if (0.7f < pfaceA->nz && pfaceB->nz < 0.55f)
+    if (pfaceA->nz > 0.7f && pfaceB->nz < 0.55f)
         pwall = pfaceB;
-    else if (pfaceA->nz < 0.55f && 0.7f < pfaceB->nz)
+    else if (pfaceA->nz < 0.55f && pfaceB->nz > 0.7f)
         pwall = pfaceA;
     else
         return 0;
@@ -2308,7 +2308,7 @@ extern "C" QW GetJmpLaunchVelocity(JMP *pjmp, int state)
         float launchSpeed = Sqrt(gravity * launchDrop);
         CSolveQuadratic__FfffPf(gravity * 0.5f, launchSpeed, RO_002BF738, roots);
         float later = roots[1] - fallTime;
-        if (0.0f < limited) {
+        if (limited > 0.0f) {
             float apexDrop = (RO_002BF73C - apex) * -2.0f;
             candidate = Sqrt(gravity * apexDrop);
         } else {
