@@ -25,8 +25,8 @@ extern "C" void RemoveDlEntry(DL *, void *);
 
 extern "C" void func_00148300(SW *, LO *);
 
-/* adds a root object to the world's active roots or takes it out: by its kind always, never, or when the camera (kind 0) or the focus
-   object (kind 3) is within its radius and shares a zone with it */
+/* adds a root object to the world's active roots or takes it out: by its LOACTIVE kind always, never, or when the camera or the focus
+   object is within its radius and the camera is in one of its zones */
 void func_00148300(SW *psw, LO *plo)
 {
     if (B_003DD490.pploPostLoadBegin != 0)
@@ -37,21 +37,21 @@ void func_00148300(SW *psw, LO *plo)
     QW posFocus = ppoFocus ? PosLoWorld(ppoFocus) : posCamera;
     void *proot = plo->prootEntry;
     int fActive;
-    switch ((s64)(plo->grfo << 8) >> 60) {
-    case 1:
+    switch (LO_ACTIVE_KIND(plo->grfo)) {
+    case LOACTIVE_Always:
         fActive = 1;
         break;
-    case 2:
+    case LOACTIVE_Never:
         fActive = 0;
         break;
-    case 0:
+    case LOACTIVE_NearCamera:
         if ((grfzon & plo->grfoBytes.grfzon)
             && plo->radius * plo->radius > LaneX(SquaredLength(VectorSub(PosLoWorld(plo), posCamera))))
             fActive = 1;
         else
             fActive = 0;
         break;
-    case 3:
+    case LOACTIVE_NearFocus:
         if ((grfzon & plo->grfoBytes.grfzon)
             && plo->radius * plo->radius > LaneX(SquaredLength(VectorSub(PosLoWorld(plo), posFocus))))
             fActive = 1;
@@ -71,7 +71,7 @@ void func_00148300(SW *psw, LO *plo)
     }
 }
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

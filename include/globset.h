@@ -39,6 +39,8 @@ typedef struct GLOBVIEWS {
 /* one glob's state, 0x28 bytes each (GLOBSET::aglobi): func_001F5FF8 looks one up by its oid; func_001F6978, func_001F69F8
    (ShowHideLoGlob) and func_001F6A68 clear or set flag 0x800 of grf and bit 50 of its geom's word 0x10 (GEOM::grf);
    LoadGlobsetFromBrx fills oid, pxf and that flag (its own view names the bits of grf) */
+#define GLOBENTRY_HIDDEN 0x800 /* GLOBENTRY::grf: ShowHideLoGlob sets it to hide the glob */
+
 typedef struct GLOBENTRY {
     /* 0x0 */ s32 oid;             /* LoadGlobsetFromBrx (S32Read), func_001F5FF8, func_001F6978 compare it */
     /* 0x4 */ struct XF *pxf;      /* LoadGlobsetFromBrx: what the owner's slot 51 (PxfFromRef) returns for the glob's shape id */

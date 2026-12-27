@@ -41,8 +41,8 @@ void DrawMovieShapeCharacter(SHAPECHARACTER *pcharacter, AFFINE2D *pmatrix, SHAP
     }
     u8 *tag = g_2dea28.pbCur;
     AddVifTag(&g_2dea28, DMA_TAG_CNT);
-    AddVifUnpackWords(&g_2dea28, VIF_UNPACK_V4_32(4, 0xC000), (int *)&mat, 16);
-    AddVifUnpackWords(&g_2dea28, VIF_UNPACK_V4_32(3, 0xC004), (int *)pparam, 12);
+    AddVifUnpackWords(&g_2dea28, VIF_UNPACK_V4_32(4, 0), (int *)&mat, 16);
+    AddVifUnpackWords(&g_2dea28, VIF_UNPACK_V4_32(3, 4), (int *)pparam, 12);
     PadVif(&g_2dea28);
     *(int *)tag |= (int)((g_2dea28.pbCur - tag) >> 4) - 1;
     *(s64 *)g_2dea28.pbCur = DMA_TAG_RET;

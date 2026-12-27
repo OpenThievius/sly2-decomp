@@ -17,11 +17,12 @@
 #include "asega.h"
 #include "plane.h"
 
-void func_00185E30(SLY *psly, QW firstVector, QW secondVector, QW thirdVector)
+/* sets the three points of his own frame that UpdateJtSurfaceWalk puts onto the surface */
+void func_00185E30(SLY *psly, QW pos0, QW pos1, QW pos2)
 {
-    *(QW *)&psly->aposSurfaceCheck[0] = firstVector;
-    *(QW *)&psly->aposSurfaceCheck[1] = secondVector;
-    *(QW *)&psly->aposSurfaceCheck[2] = thirdVector;
+    *(QW *)&psly->aposSurfaceCheck[0] = pos0;
+    *(QW *)&psly->aposSurfaceCheck[1] = pos1;
+    *(QW *)&psly->aposSurfaceCheck[2] = pos2;
 }
 
 struct SMP;
@@ -191,7 +192,7 @@ extern "C" void UpdateJtSurfaceWalk(SLY *psly)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

@@ -15,8 +15,15 @@
 /* one door of the hub: the state machine animation it belongs to, the button that opens it and the object it starts (-1: none) */
 struct HUBENTRY { int sma; int button; int oid; };
 
-/* the hub: a playable object (PO, 0x180 bytes) with its state, state machine and the table of doors UpdateHub walks (AddHubEntry
-   appends, at most 12) and the allowed object ids SetHubAllowedStates reads from its argument */
+enum HUBSTATE {
+    HUBSTATE_Inactive,
+    HUBSTATE_Active
+};
+
+#define HUB_OID_SHOP 0x378 /* a door that opens the shop menu instead of starting an object */
+
+/* the hub: a playable object with its state, its state machine, the table of doors UpdateHub walks (AddHubEntry appends, at most 12) and the
+   states of the machine that are allowed (SetHubAllowedStates) */
 struct HUB : PO {
     /* 0x180 */ s32 state;
     /* 0x184 */ SM *sm;
@@ -27,20 +34,20 @@ struct HUB : PO {
     /* 0x224 */ s32 aoid[6];
 };
 
-extern "C" void *B_003D4A54;
+extern "C" HUB *B_003D4A54;
 
-extern "C" void InitPo(void);
+extern "C" void InitPo(PO *);
 
-extern "C" void InitHub(void *hub)
+extern "C" void InitHub(HUB *hub)
 {
-    InitPo();
+    InitPo(hub);
     B_003D4A54 = hub;
 }
 
-extern "C" void PostSoLoad(char *arg0);
+extern "C" void PostSoLoad(SO *pso);
 
 extern "C" void PostHubLoad(HUB *hub) {
-    PostSoLoad((char *)hub);
+    PostSoLoad(hub);
     hub->SetPlayable(0);
 }
 
@@ -63,22 +70,19 @@ extern char B_003DA150[];
 extern char B_003DD490_1D72A8[];
 extern int g_2dfbc0;
 
+/* while the hub is active: the stick steps the selection, a door's button opens the selected door */
 void UpdateHub(HUB *hub)
 {
     UpdateSo();
     if (hub->state != 0) {
-        if (hub->state == 1 && hub->sma != 0 && FActiveCplcy(B_002DE2E0) == 0) {
-            JOY *joy;
-            if (g_2dfbc0 & 2)
-                joy = &B_002DFC00;
-            else
-                joy = &B_002E0D00;
+        if (hub->state == HUBSTATE_Active && hub->sma != 0 && FActiveCplcy(B_002DE2E0) == 0) {
+            JOY *joy = g_2dfbc0 & 2 ? &B_002DFC00 : &B_002E0D00;
             int nav = UpdateJoyNavX(joy);
             if (nav == 0) {
                 for (int index = 0; index < hub->centry; index++) {
                     HUBENTRY *entry = &hub->entry[index];
                     if (entry->sma == GetSmaCur(hub->sma) && FJoyButtonPressed(joy, entry->button) && entry->oid != -1) {
-                        if (entry->oid == 0x378) {
+                        if (entry->oid == HUB_OID_SHOP) {
                             ShopMenu_SetPage(B_003DA150, 0);
                             break;
                         }
@@ -98,18 +102,18 @@ void UpdateHub(HUB *hub)
 }
 
 extern "C" {
-s32 SetHubState_1D7418(s32, s32);                  /* extern */
+s32 SetHubState_1D7418(HUB *, s32);
 
-s32 SetPoPlayable();                            /* extern */
+void SetPoPlayable(PO *, s32);
 
-void SetHubPlayable(s32 hub, s32 state) {
-    SetPoPlayable();
-    switch (state) {                                 /* irregular */
+void SetHubPlayable(HUB *hub, s32 state) {
+    SetPoPlayable(hub, state);
+    switch (state) {
     case 0:
-        SetHubState_1D7418(hub, 0);
+        SetHubState_1D7418(hub, HUBSTATE_Inactive);
         return;
     case 1:
-        SetHubState_1D7418(hub, 1);
+        SetHubState_1D7418(hub, HUBSTATE_Active);
         break;
     }
 }
@@ -117,7 +121,7 @@ void SetHubPlayable(s32 hub, s32 state) {
 
 #include "cref.h"
 
-// Objects of class 0x64 receive slot 76 (+0x260) with one int argument: the first slot past SO's.
+// Objects of class 0x64 take a message through their first virtual past SO's.
 struct NOTIFY_OBJECT : SO {
     virtual void Notify(int message);
 };
@@ -146,10 +150,8 @@ extern "C" CRef func_001D8A38(const char *, int);
 
 extern "C" void func_001F1448(SM *, HUB *, int, int, int *);
 
-// Retail's third loop loads each object into $a1 and calls slot 9 (LO::Remove) with $a0 = object + delta and nothing else set up:
-// $a1 is just the next free register, not an argument. Declaring that slot with an argument (the object) makes gcc
-// copy the object into $a1 and keep it in $a0 (score 12); the slot takes no argument, as written here.
-// The three virtual calls are real C++ virtual calls (gcc 2.95 vtables), as in src/new_17dd70/Mount_SetState.cpp.
+/* enters or leaves the active state; entering it readies the players, tells the objects of class 0x64, removes those of class 0x4F and
+   picks the state of the machine to show */
 void SetHubState(HUB *hub, int state)
 {
     void *players[4];
@@ -157,12 +159,12 @@ void SetHubState(HUB *hub, int state)
     LO *reset[0x20];
     if (hub->state == state)
         return;
-    if (hub->state == 1) {
+    if (hub->state == HUBSTATE_Active) {
         func_001F1448(0, hub, -1, 0, &hub->sma);
         hub->HandleSpliceEvent(6, 0, 0, 0, 0);
     }
     hub->state = state;
-    if (state != 1)
+    if (state != HUBSTATE_Active)
         return;
     JOB *job = B_003DD490.pjobCurrent;
     if (job && job->field_0x74 == 0)
@@ -181,15 +183,15 @@ void SetHubState(HUB *hub, int state)
         reset[index]->Remove();
     int oid;
     if (hub->sm) {
-        int value;
+        int oidSaved;
         {
             CRef ref = func_001D8A38(RO_002A7878, 0);
-            value = ref.m_tag.m_n;
+            oidSaved = ref.m_tag.m_n;
         }
-        if (IsmsFindSmOptional__FP2SM3OID(hub->sm, value) == -1)
+        if (IsmsFindSmOptional__FP2SM3OID(hub->sm, oidSaved) == -1)
             oid = OidFromSmIsms(hub->sm, 0);
         else
-            oid = value;
+            oid = oidSaved;
     } else {
         oid = -1;
     }
@@ -199,15 +201,15 @@ void SetHubState(HUB *hub, int state)
     hub->HandleSpliceEvent(5, 0, 0, 0, 0);
 }
 
-extern "C" void AddHubEntry(HUB *hub, int a, int b, int c)
+extern "C" void AddHubEntry(HUB *hub, int sma, int button, int oid)
 {
     unsigned count = hub->centry;
     if (count < 12) {
         hub->centry = count + 1;
         HUBENTRY *entry = &hub->entry[count];
-        entry->sma = a;
-        entry->button = b;
-        entry->oid = c;
+        entry->sma = sma;
+        entry->button = button;
+        entry->oid = oid;
     }
 }
 
@@ -230,20 +232,21 @@ extern "C" void SetSmaGoal__FP3SMA3OID(int, int);
 
 extern "C" void func_001F1448_1D77D0(int, HUB *, int, int, int *);
 
+/* moves the machine to the next allowed state in the direction of step; step 0 keeps the current one if it is allowed, else looks forward */
 extern "C" void StepHubState(HUB *hub, int step)
 {
     if (hub->sma == 0)
         return;
     int current = GetSmaCur(hub->sma);
-    int index = IsmsFindSmRequired__FP2SM3OID(hub->sm, current);
-    int start = index;
+    int isms = IsmsFindSmRequired__FP2SM3OID(hub->sm, current);
+    int ismsStart = isms;
     for (;;) {
-        index += step;
-        if (index < 0)
-            index = hub->sm->cisms - 1;
-        else if (index >= hub->sm->cisms)
-            index = 0;
-        int oid = OidFromSmIsms(hub->sm, index);
+        isms += step;
+        if (isms < 0)
+            isms = hub->sm->cisms - 1;
+        else if (isms >= hub->sm->cisms)
+            isms = 0;
+        int oid = OidFromSmIsms(hub->sm, isms);
         for (int slot = 0; slot < hub->coid; slot++) {
             if (hub->aoid[slot] == oid) {
                 SetSmaGoal__FP3SMA3OID(hub->sma, oid);
@@ -252,7 +255,7 @@ extern "C" void StepHubState(HUB *hub, int step)
         }
         if (step == 0) {
             step = 1;
-        } else if (index == start) {
+        } else if (isms == ismsStart) {
             func_001F1448_1D77D0(0, hub, -1, 0, &hub->sma);
             return;
         }
@@ -260,7 +263,7 @@ extern "C" void StepHubState(HUB *hub, int step)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -311,7 +314,7 @@ void hub__static_initialization_and_destruction_0(s32 initialize, s32 priority) 
 }
 
 extern "C" {
-s32 hub__static_initialization_and_destruction_0_1D7A10(s32, s32); /* extern */
+s32 hub__static_initialization_and_destruction_0_1D7A10(s32, s32);
 
 void func_001D7A10(void) {
     hub__static_initialization_and_destruction_0_1D7A10(1, 0xFFFF);

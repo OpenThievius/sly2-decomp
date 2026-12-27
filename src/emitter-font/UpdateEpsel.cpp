@@ -5,18 +5,20 @@
 #include "epsel.h"
 #include "cref.h"
 #include "joy.h"
+#include "job.h"
+struct EPISODEDESC;
 extern "C" {
 int CGc_FFindScreen(void *);
 int FBlotLabelPlaying(BLOT *, int);
 int FJoyButtonPressed(JOY *, int);
 int IrowLastEpselReplay(EPSEL *);
 void *NewEmitter(int);
-int PdescFromEpisode(int);
+EPISODEDESC *PdescFromEpisode(int);
 void *PloFindSwObject_thunk(SW *, int, int, int);
 struct MOVIE;
 void QueueMovie(void *, const MOVIE *);
 CRef RefGetGameSaveValue(SAVEPATH *, void *);
-void RequestTransition(SW *, int, int, int, int, int);
+void RequestTransition(SW *, void *, int, int, int, int);
 void SetEmitterUnpositioned(void *, void *);
 void UpdateBlotMovie(BLOT *);
 int UpdateJoyNavX(JOY *);
@@ -90,7 +92,7 @@ void UpdateEpsel(EPSEL *pepsel)
         case 1:
             if (FJoyButtonPressed(&B_002DFC00, JOYBTN_Square)) {
                 QueueMovie(B_002F66B0, D_002BE248[pepsel->episode]);
-                RequestTransition(&B_003DD490, 0, 0x189, -1, 0, -1);
+                RequestTransition(&B_003DD490, 0, OID_SPAWN_DEFAULT, -1, 0, -1);
                 SetEmitterUnpositioned(NewEmitter(0x34), 0);
                 break;
             }
@@ -115,7 +117,7 @@ void UpdateEpsel(EPSEL *pepsel)
                 int irow = pepsel->irowReplay;
                 D_002BE270 = irow;
                 QueueMovie(B_002F66B0, D_002BE200[irow]);
-                RequestTransition(&B_003DD490, 0, 0x189, -1, 0, -1);
+                RequestTransition(&B_003DD490, 0, OID_SPAWN_DEFAULT, -1, 0, -1);
                 SetEmitterUnpositioned(NewEmitter(0x34), 0);
                 break;
             }
@@ -166,8 +168,8 @@ void UpdateEpsel(EPSEL *pepsel)
                 }
             }
             if (fWarp == 0) {
-                int pdesc = PdescFromEpisode(pepsel->episode);
-                RequestTransition(&B_003DD490, pdesc, 0x189, -1, 0, 0x30A);
+                EPISODEDESC *pdesc = PdescFromEpisode(pepsel->episode);
+                RequestTransition(&B_003DD490, pdesc, OID_SPAWN_DEFAULT, -1, 0, 0x30A);
             }
             SetEpselMode(pepsel, -1, -1);
         }

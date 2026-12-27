@@ -117,7 +117,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
             break;
         case 4:
             ref.Decref();
-            SetTag__4CRef4TAGK(&ref, 0x1B);
+            SetTag__4CRef4TAGK(&ref, TAGK_Matrix);
             CopyMat((MAT3 *)ref.m_tag.m_pmatrix, (MAT3 *)pv);
             break;
         case 9:
@@ -172,7 +172,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
             break;
         case 4:
             ref.Decref();
-            SetTag__4CRef4TAGK(&ref, 0x1B);
+            SetTag__4CRef4TAGK(&ref, TAGK_Matrix);
             {
                 MAT3 *pmat = (MAT3 *)ref.m_tag.m_pmatrix;
                 CopyMat(pmat, (pbasic->*(peopid->pmfm))());
@@ -180,18 +180,18 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
             break;
         case 9:
             ref.Decref();
-            SetTag__4CRef4TAGK(&ref, 0x1C);
-            (pbasic->*(peopid->pmfp))(ref.m_tag.m_pvector);
+            SetTag__4CRef4TAGK(&ref, TAGK_Clq);
+            (pbasic->*(peopid->pmfp))(ref.m_tag.m_pclq);
             break;
         case 10:
             ref.Decref();
-            SetTag__4CRef4TAGK(&ref, 0x1C);
-            (pbasic->*(peopid->pmfp))(ref.m_tag.m_pvector);
+            SetTag__4CRef4TAGK(&ref, TAGK_Clq);
+            (pbasic->*(peopid->pmfp))(ref.m_tag.m_pclq);
             break;
         case 11:
             ref.Decref();
-            SetTag__4CRef4TAGK(&ref, 0x1E);
-            (pbasic->*(peopid->pmfp))(ref.m_tag.m_pvector);
+            SetTag__4CRef4TAGK(&ref, TAGK_Smp);
+            (pbasic->*(peopid->pmfp))(ref.m_tag.m_psmp);
             break;
         case 3:
         case 12:
@@ -263,7 +263,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
             break;
         case 4:
             ref.Decref();
-            SetTag__4CRef4TAGK(&ref, 0x1B);
+            SetTag__4CRef4TAGK(&ref, TAGK_Matrix);
             CopyMat((MAT3 *)ref.m_tag.m_pmatrix, (MAT3 *)pv);
             break;
         case 9:
@@ -319,7 +319,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
             break;
         case 4:
             ref.Decref();
-            SetTag__4CRef4TAGK(&ref, 0x1B);
+            SetTag__4CRef4TAGK(&ref, TAGK_Matrix);
             {
                 MAT3 *pmat = (MAT3 *)ref.m_tag.m_pmatrix;
                 CopyMat(pmat, ((PFNGETM)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic)));
@@ -327,18 +327,18 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
             break;
         case 9:
             ref.Decref();
-            SetTag__4CRef4TAGK(&ref, 0x1C);
-            ((PFNGETP)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic), ref.m_tag.m_pvector);
+            SetTag__4CRef4TAGK(&ref, TAGK_Clq);
+            ((PFNGETP)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic), ref.m_tag.m_pclq);
             break;
         case 10:
             ref.Decref();
-            SetTag__4CRef4TAGK(&ref, 0x1C);
-            ((PFNGETP)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic), ref.m_tag.m_pvector);
+            SetTag__4CRef4TAGK(&ref, TAGK_Clq);
+            ((PFNGETP)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic), ref.m_tag.m_pclq);
             break;
         case 11:
             ref.Decref();
-            SetTag__4CRef4TAGK(&ref, 0x1E);
-            ((PFNGETP)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic), ref.m_tag.m_pvector);
+            SetTag__4CRef4TAGK(&ref, TAGK_Smp);
+            ((PFNGETP)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic), ref.m_tag.m_psmp);
             break;
         case 3:
         case 12:

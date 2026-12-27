@@ -31,17 +31,19 @@ extern SW B_003DD490;
 extern float D_002BF4B8;
 }
 
+// Picks an attack's target among those with one of grf's flags, within radMax of the heading: the one whose movement over dt passes
+// closest (under 300) to the point *poffset reaches ahead of the player. pvecDir gets the way to it.
 extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int grf, QW *poffset, float radHeading, float dt, TARGET **pptarget, QW *pvecDir, float radMax)
 {
     MATRIX3Q heading;
-    VECTORQUAD posLead, posConv, posAim, aimMinus, posTarget;
+    VECTORQUAD posLead, dposOffset, posAim, posAimOrigin, posTarget;
     MATRIX4 pred;
-    VECTORQUAD outVec;
-    TGTXFM *best = 0;
+    VECTORQUAD vecBest;
+    TGTXFM *ptgtxfmBest = 0;
     float sBest = 300.0f;
     {
         MATRIX3Q matRotate = LoadRotateMatrixRad(g_2a2dc0, radHeading);
-        VECTOR vecUnused; // frame: retail has 16 unread bytes after matRotate (0x100)
+        VECTOR vecUnused;
         heading.row[0] = matRotate.row[0];
         heading.row[2] = matRotate.row[2];
         heading.row[1] = matRotate.row[1];
@@ -51,19 +53,19 @@ extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int gr
         VectorHolder scale = VectorHolderMoveFloat(dt);
         posLead.q = ScaleAddXScaleFirst(posJt, jt->GetVelocityVec(), scale.m_q);
     }
-    posConv.q = ConvertAloPos(jt, 0, *poffset);
+    dposOffset.q = ConvertAloPos(jt, 0, *poffset);
     posAim.q = VectorAdd(TransformVector(*poffset, heading.row[0], heading.row[1], heading.row[2]), posLead.q);
-    aimMinus.q = VectorSub(posAim.q, posConv.q);
-    for (TGTXFM *obj = B_003E13B4; obj; obj = (TGTXFM *)obj->dleList.next) {
-        if (!(obj->grf & grf))
+    posAimOrigin.q = VectorSub(posAim.q, dposOffset.q);
+    for (TGTXFM *ptgtxfm = B_003E13B4; ptgtxfm; ptgtxfm = (TGTXFM *)ptgtxfm->dleList.next) {
+        if (!(ptgtxfm->grf & grf))
             continue;
         struct { MATRIX4 local; float closest[2]; } m;
-        posTarget.q = PosLoWorld(obj);
-        void *xf = obj->Slot32(&m.local);
+        posTarget.q = PosLoWorld(ptgtxfm);
+        void *xf = ptgtxfm->Slot32(&m.local);
         PredictXfTransform(xf, 0, dt, &pred, 0);
-        QW posSub = TransformPoint(m.local.row[3], pred.row[0], pred.row[1], pred.row[2], pred.row[3]);
-        FindClosestPointOnSegment(posAim.q, posTarget.q, posSub, 0, &m.closest[0], &m.closest[1]);
-        if (PloFindSwObjectByClass(&B_003DD490, 3, 0x33, obj))
+        QW posTargetLead = TransformPoint(m.local.row[3], pred.row[0], pred.row[1], pred.row[2], pred.row[3]);
+        FindClosestPointOnSegment(posAim.q, posTarget.q, posTargetLead, 0, &m.closest[0], &m.closest[1]);
+        if (PloFindSwObjectByClass(&B_003DD490, 3, 0x33, ptgtxfm))
             m.closest[1] += D_002BF4B8;
         if (m.closest[1] < sBest) {
             VECTORQUAD dpos;
@@ -72,11 +74,11 @@ extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int gr
             float rel = RadNormalize__Ff(atan2f(dpos.v.y, dpos.v.x) - radHeading);
             if (radMax < __builtin_fabsf(rel))
                 continue;
-            best = obj;
-            outVec.q = VectorSub(pred.row[3], posLead.q);
+            ptgtxfmBest = ptgtxfm;
+            vecBest.q = VectorSub(pred.row[3], posLead.q);
             sBest = m.closest[1];
         }
     }
-    *pptarget = (TARGET *)(void *)best;
-    *pvecDir = outVec.q;
+    *pptarget = (TARGET *)(void *)ptgtxfmBest;
+    *pvecDir = vecBest.q;
 }

@@ -9,8 +9,8 @@ int CQueueOutputIop_SendToIop(CQueueOutputIop *queue, int byteCount, char *sourc
 #define AUDIO_BLOCK_BYTES 0x400
 #define AUDIO_BLOCKS_PER_BUFFER 4 /* of one channel */
 
-/* the flag byte of a 16-byte ADPCM frame (its second): a loop's start, its middle and its end */
 #define ADPCM_FRAME_BYTES 0x10
+/* the flag byte of a 16-byte ADPCM frame (its second): a loop's start, its middle and its end */
 #define ADPCM_LOOP_START 6
 #define ADPCM_LOOP 2
 

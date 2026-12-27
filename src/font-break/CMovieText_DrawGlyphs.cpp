@@ -7,7 +7,7 @@
 #include "drawentry.h"
 extern "C" {
 int ReadMovieTextChar(CMOVIETEXT *);
-void RewindMovieText(CMOVIETEXT *, int);
+void RewindMovieText(CMOVIETEXT *, u8 *);
 float DxFromFontCh(void *, int);
 void EmitGlyphDma(SHAPECHARACTER *, MATRIX4 *, SHAPEPARAM *, int);
 DRAWENTRY *AddDrawEntry();

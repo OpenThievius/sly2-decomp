@@ -56,6 +56,13 @@ struct SHD {
     /* 0x28 */ struct MAT *pmat;       /* LoadShdFromBrx: the entry of B_003DD004 the stream names (mat.h); LoadGlobFromBrx asks it FUsable */
 };
 
+/* how many bitmap uploads LoadShadersFromBrx can queue (B_003DCFA8) */
+#define BITMAP_UPLOAD_MAX 0x10
+
+/* SHD::grf bits */
+#define SHD_GRF_ADDITIVE 0x1 /* FillShaders: the alpha blend adds to the frame */
+#define SHD_GRF_FRAMES 0x40  /* LoadShadersFromBrx builds it an SHDFRAMES */
+
 #if defined(__mips__)
 typedef char check_SHD_size[(sizeof(struct SHD) == 0x2C) ? 1 : -1];
 typedef char check_TEX_size[(sizeof(struct TEX) == 0x14) ? 1 : -1];

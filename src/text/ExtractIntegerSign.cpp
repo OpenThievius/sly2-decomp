@@ -1,13 +1,6 @@
 #include "sly2.h"
 #include "tft.h"
 
-// TFT::cbArg, the size of an integer argument.
-enum FormatLength {
-    FORMAT_LENGTH_INT,
-    FORMAT_LENGTH_SHORT,
-    FORMAT_LENGTH_LONG // 64 bits
-};
-
 // Widens the argument to 64 bits; for d and i, makes a negative one positive in place. Tells whether it was negative.
 int ExtractIntegerSign(TFT *format, u64 *argument)
 {

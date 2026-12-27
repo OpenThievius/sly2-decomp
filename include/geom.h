@@ -63,6 +63,8 @@ struct GEOMBSP {
 
 /* GEOM::grf: the shape is the sphere of its radius about its transform, not a BSP */
 #define GEOM_SPHERE (1ULL << 49)
+/* GEOM::grf: hidden with its glob (ShowHideLoGlob) */
+#define GEOM_HIDDEN (1ULL << 50)
 
 struct GEOM {
     /* 0x00 */ struct XF *pxf;          /* the transform the shape follows: func_001F3900, func_001F38A8 */

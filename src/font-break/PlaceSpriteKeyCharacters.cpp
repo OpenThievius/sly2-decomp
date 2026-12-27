@@ -36,8 +36,8 @@ extern "C" void PlaceSpriteKeyCharacters(float tKey, float dt, SPRITELABEL *labe
         AFFINE2D xf;
         RGBA outAdd, outMul;
         RGBA addSlot, mulSlot;
-        SetRgbaWord(&slot->rgbaAddFrom, 0x7F7F7F7F);
-        SetRgbaWord(&addSlot, 0x7F7F7F7F);
+        SetRgbaWord(&slot->rgbaAddFrom, NEUTRAL_ADD);
+        SetRgbaWord(&addSlot, NEUTRAL_ADD);
         SetRgbaWord(&slot->rgbaMulFrom, 0xFFFFFFFF);
         SetRgbaWord(&mulSlot, 0xFFFFFFFF);
         if (pair) {

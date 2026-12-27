@@ -9,28 +9,21 @@ extern "C" {
 int CploFindSwObjects(SW *, int, int, LO *, SCOPE *, int, LO **);
 CRef RefFromAplo(int, LO **);
 }
+
 extern "C" CRef RefOpFindObjects(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
-    LO *basis = (LO *)aref[1].m_tag.m_pbasic;
+    LO *ploContext = (LO *)aref[1].m_tag.m_pbasic;
     refResult.m_tagk = TAGK_Nil;
-    LO *scopeObject;
-    if (aref[2].m_tagk != 0)
-        scopeObject = (LO *)aref[2].m_tag.m_ppair->ref.m_tag.m_pbasic;
-    else
-        scopeObject = basis;
+    LO *ploScope = aref[2].m_tagk != 0 ? (LO *)aref[2].m_tag.m_ppair->ref.m_tag.m_pbasic : ploContext;
     SW *psw = &B_003DD490;
     int grffso = 5;
-    if (basis != 0)
+    if (ploContext != 0)
         grffso = 1;
-    int id = aref[0].m_tag.m_n;
-    SCOPE *pscope;
-    if (scopeObject != 0)
-        pscope = scopeObject->pscope;
-    else
-        pscope = psw->pscopeDefault;
+    int oid = aref[0].m_tag.m_n;
+    SCOPE *pscope = ploScope != 0 ? ploScope->pscope : psw->pscopeDefault;
     LO *aplo[0x40];
-    int cplo = CploFindSwObjects(psw, grffso, id, basis, pscope, 0x40, aplo);
+    int cplo = CploFindSwObjects(psw, grffso, oid, ploContext, pscope, 0x40, aplo);
     {
         CRef refList = RefFromAplo(cplo, aplo);
         refResult = refList;

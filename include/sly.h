@@ -33,6 +33,10 @@ struct SWEEP {
     struct ASEGBL *pasegbl;
 };
 
+/* SLY::jtcs values of the cane swings: 0xC to 0x17, in pairs */
+#define JTCS_CANE_SWING_FIRST 0xC
+#define JTCS_CANE_ALTERNATE 0x16 /* the alternate swing's pair */
+
 struct SLY : JT {
     /* The parts InitSly starts in place (their layouts are local to the part's own functions): InitSly passes each its own address,
        AdjustSlyNewXp passes the one at 0x1FF0 on (func_001374E0) */

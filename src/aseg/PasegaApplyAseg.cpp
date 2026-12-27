@@ -1,7 +1,11 @@
-extern "C" void ApplyAseg(void *, void *, void *, void *);
-extern "C" int PasegaApplyAseg(void *a, void *b, void *c)
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "asega.h"
+
+extern "C" void ApplyAseg(ASEG *, ALO *, float, float, int, ASEGA **);
+
+extern "C" ASEGA *PasegaApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl)
 {
-    int result;
-    ApplyAseg(a, b, c, &result);
-    return result;
+    ASEGA *pasega;
+    ApplyAseg(paseg, paloRoot, tLocal, svtLocal, grfapl, &pasega);
+    return pasega;
 }

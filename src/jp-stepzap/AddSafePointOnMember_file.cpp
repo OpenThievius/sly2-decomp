@@ -13,7 +13,7 @@
 #include "xp.h"
 
 #define MIN_FLOOR_NORMAL_Z 0.7f     // a contact flatter than this can hold a safe point
-#define SAFE_POINT_SPACING 50.0f    // a new point this close to an old one replaces it
+#define SAFE_POINT_SPACING 50.0f    // a point this close to a listed one does not lengthen the list
 #define SAFE_POINT_MAX 0x20         // SAFEPTLIST::items
 #define GRFO_HAS_SAFE_POINTS (1UL << 59)    // LO::grfo
 #define GEOM_HAS_SAFE_POINTS (1UL << 51)    // GEOM::grf
@@ -70,7 +70,8 @@ void UpdateJtSafePoints(SLY *self)
 
 void *memmove(void *, const void *, unsigned int);
 
-// Makes the first entry free unless the point is already listed; a full list drops its oldest.
+// The first entry, which the caller overwrites. When no listed point was near, the list is shifted down first; a full list
+// drops its oldest.
 static inline SAFEPT *FrontSlot(SAFEPTLIST *list, int found)
 {
     if (found < list->count)

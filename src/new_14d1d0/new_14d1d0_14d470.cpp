@@ -574,7 +574,7 @@ static inline void ClearXyz(VECTOR *pv)
 }
 
 /* the last frame's length in lane x of a holder */
-// steer-ok: dt is read through a pointer to the clock
+// steer-ok: retail keeps the address of g_2dded0 in a register and loads dt through it; reading the field directly scores 24
 static inline VectorHolder FrameTimeHolder(const CLOCK *pclock)
 {
     return VectorHolderFromMemory(pclock->dt);

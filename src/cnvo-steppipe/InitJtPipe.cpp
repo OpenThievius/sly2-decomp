@@ -1,19 +1,18 @@
 #include "types.h"
 #include "jtpipe.h"
-struct Limit { float first; int second; float third; };
 /* JTPIPE under its own name, so InitJtPipe keeps its symbol */
 struct JtPipe : JTPIPE {};
 
-void InitJtPipe(JtPipe *pipe, int owner)
+void InitJtPipe(JtPipe *pipe, int pjt)
 {
-    Limit *limitA = (Limit *)&pipe->foot;
-    Limit *limitB = (Limit *)&pipe->hand;
-    pipe->pjt = (JT *)owner;
+    VECTOR *pposFoot = (VECTOR *)&pipe->foot;
+    VECTOR *pposHand = (VECTOR *)&pipe->hand;
+    pipe->pjt = (JT *)pjt;
     pipe->state = -1;
-    limitA->first = 45.0f;
-    limitA->third = 40.0f;
-    limitA->second = 0;
-    limitB->first = 45.0f;
-    limitB->third = -20.0f;
-    limitB->second = 0;
+    pposFoot->x = 45.0f;
+    pposFoot->z = 40.0f;
+    pposFoot->y = 0.0f;
+    pposHand->x = 45.0f;
+    pposHand->z = -20.0f;
+    pposHand->y = 0.0f;
 }

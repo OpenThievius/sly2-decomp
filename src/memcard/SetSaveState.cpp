@@ -69,7 +69,7 @@ void SetSaveState(SAVE *save, int state)
         break;
     case MEMORY_CARD_STATE_READY:
         save->pslotNewest = &save->aslot[0];
-        for (int slotIndex = 0; slotIndex < 3; slotIndex++) {
+        for (int slotIndex = 0; slotIndex < SAVE_SLOT_COUNT; slotIndex++) {
             SLOT *slot = &save->aslot[slotIndex];
             float playTime = RefGetGameSaveValue(B_003DD490.psavepathDt, slot).m_tag.m_g;
             if (playTime != 0.0f) {

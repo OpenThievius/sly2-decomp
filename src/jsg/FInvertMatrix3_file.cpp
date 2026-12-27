@@ -61,7 +61,7 @@ extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad) return matResult;
     matResult = LoadRotateMatrixSinCos(VectorHolderLoadWord((const u32 *)&sine).m_q, VectorHolderLoadWord((const u32 *)&cosine).m_q, axis);
 }
 
-extern "C" const MATRIX3 RO_002A2D00;
+extern "C" const MATRIX3 RO_002A2D00; /* the identity rotation */
 
 extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 
@@ -77,26 +77,21 @@ extern "C" MATRIX3 *LoadRotateMatrix(MATRIX3 *pmat, QW vec)
     return pmat;
 }
 
-void ComputeSinCos(float rad, float *pgSin, float *pgCos);
-
 extern "C" MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResult, QW eul)
 {
-    float gSinX, gCosX, gSinY, gCosY, gCosZ, gSinZ;
-    ComputeSinCos(LaneX(eul), &gSinX, &gCosX);
-    float y = LaneYInGeneralRegister(eul);
-    ComputeSinCos(y, &gSinY, &gCosY);
-    float z = LaneZInGeneralRegister(eul);
-    ComputeSinCos(z, &gSinZ, &gCosZ);
-    float *ag = (float *)pmatResult;
-    ag[4] = gSinX * gSinY * gCosZ - gCosX * gSinZ;
-    ag[0] = gCosY * gCosZ;
-    ag[5] = gSinX * gSinY * gSinZ + gCosX * gCosZ;
-    ag[1] = gCosY * gSinZ;
-    ag[8] = gCosX * gSinY * gCosZ + gSinX * gSinZ;
-    ag[6] = gSinX * gCosY;
-    ag[9] = gCosX * gSinY * gSinZ - gSinX * gCosZ;
-    ag[2] = -gSinY;
-    ag[10] = gCosX * gCosY;
+    float sinX, cosX, sinY, cosY, cosZ, sinZ;
+    ComputeSinCos(LaneX(eul), &sinX, &cosX);
+    ComputeSinCos(LaneYInGeneralRegister(eul), &sinY, &cosY);
+    ComputeSinCos(LaneZInGeneralRegister(eul), &sinZ, &cosZ);
+    pmatResult->mat[1][0] = sinX * sinY * cosZ - cosX * sinZ;
+    pmatResult->mat[0][0] = cosY * cosZ;
+    pmatResult->mat[1][1] = sinX * sinY * sinZ + cosX * cosZ;
+    pmatResult->mat[0][1] = cosY * sinZ;
+    pmatResult->mat[2][0] = cosX * sinY * cosZ + sinX * sinZ;
+    pmatResult->mat[1][2] = sinX * cosY;
+    pmatResult->mat[2][1] = cosX * sinY * sinZ - sinX * cosZ;
+    pmatResult->mat[0][2] = -sinY;
+    pmatResult->mat[2][2] = cosX * cosY;
     return pmatResult;
 }
 
@@ -149,7 +144,7 @@ static inline QW NormalizeVectorOr(QW vector, QW fallback)
    (any perpendicular of row 0 when the two are parallel), row 2 their cross product */
 extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW forward, QW up) return __ret
 {
-    VECTOR side;
+    VECTOR side; /* never read */
     __ret.row[0] = NormalizeVectorOr(forward, *(QW *)&g_2a2da0);
     const QW &upward = up;
     QW cross = CrossProduct(upward, __ret.row[0]);
@@ -164,28 +159,28 @@ extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW forward, QW
 
 extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 
-/* Builds the rotation that keeps the forward axis (row 2 of mat) and puts the world up (g_2a2dc0) on it; writes it to out (a scratch
-   copy when out is null). With outRelative, also writes the rows of mat carried through that rotation. */
+/* Builds the rotation that takes row 2 of mat onto g_2a2dc0 (the world up) and writes it to out, when out is not null. With outRelative,
+   also writes the rows of mat carried through that rotation. */
 void TiltMatUpright(MATRIX3 *mat, MATRIX3 *out, MATRIX3 *outRelative)
 {
     MATRIX3Q discarded;
     MATRIX3Q *destination = out ? (MATRIX3Q *)out : &discarded;
     MATRIX3Q *source = (MATRIX3Q *)mat;
     MATRIX3Q upright = BuildRotateVectorsMatrix(source->row[2], g_2a2dc0);
-    QW rightAxis = upright.row[0];
-    destination->row[0] = rightAxis;
-    QW upAxis = upright.row[1];
-    destination->row[1] = upAxis;
-    QW forwardAxis = upright.row[2];
-    destination->row[2] = forwardAxis;
+    QW turnX = upright.row[0];
+    destination->row[0] = turnX;
+    QW turnY = upright.row[1];
+    destination->row[1] = turnY;
+    QW turnZ = upright.row[2];
+    destination->row[2] = turnZ;
     if (outRelative != 0) {
         MATRIX3Q *relative = (MATRIX3Q *)outRelative;
         MATRIX3Q carried;
-        carried.row[0] = TransformVector(source->row[0], rightAxis, upAxis, forwardAxis);
+        carried.row[0] = TransformVector(source->row[0], turnX, turnY, turnZ);
         upright.row[0] = carried.row[0];
-        carried.row[1] = TransformVector(source->row[1], rightAxis, upAxis, forwardAxis);
+        carried.row[1] = TransformVector(source->row[1], turnX, turnY, turnZ);
         upright.row[1] = carried.row[1];
-        carried.row[2] = TransformVector(source->row[2], rightAxis, upAxis, forwardAxis);
+        carried.row[2] = TransformVector(source->row[2], turnX, turnY, turnZ);
         upright.row[2] = carried.row[2];
         relative->row[0] = carried.row[0];
         relative->row[1] = carried.row[1];
@@ -195,16 +190,15 @@ void TiltMatUpright(MATRIX3 *mat, MATRIX3 *out, MATRIX3 *outRelative)
 
 INCLUDE_ASM(0X11BA00);
 
-// Draft: builds the rotation taking vec1 onto vec2 (axis = normalised vec1 x vec2, or a perpendicular of vec1
-// when they are parallel; cos = clamp(vec1.vec2 / (|vec1||vec2|), +-1), sin = sqrt(1 - cos^2)); identity when
-// either vector is shorter than 0.0001. Returns pmat.
+/* the rotation taking vec1 onto vec2: around the unit vector along vec1 x vec2 (a perpendicular of vec1 when they are parallel), with
+   cosine vec1.vec2 / (|vec1||vec2|) limited to 1 in size; the identity when either vector is shorter than 0.0001 */
 extern "C" QW GetPerpendicularVector(QW);
 
 extern "C" float GLimitAbs__Fff(float, float);
 
 extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW vec1, QW vec2) return __ret
 {
-    VECTORQUAD scale;
+    VECTORQUAD scratch;
     QW len1 = SqrtX(SquaredLength(vec1));
     QW len2 = SqrtX(SquaredLength(vec2));
     if (LaneXMoved(len1) < 0.0001f || LaneXInGeneralRegister(len2) < 0.0001f) {
@@ -220,12 +214,12 @@ extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW vec1, QW vec2) return __ret
         axis = ScaleByReciprocalX(axis, lenAxis);
     else
         axis = GetPerpendicularVector(vec1);
-    scale.q = QuadFromFloat(LaneXMoved(DotProduct(vec1, vec2)) / (LaneXMoved(len1) * LaneXMoved(len2)));
-    scale.q = QuadFromFloat(GLimitAbs__Fff(LaneX(scale.q), 1.0f));
-    QW cosine = scale.q;
+    scratch.q = QuadFromFloat(LaneXMoved(DotProduct(vec1, vec2)) / (LaneXMoved(len1) * LaneXMoved(len2)));
+    scratch.q = QuadFromFloat(GLimitAbs__Fff(LaneX(scratch.q), 1.0f));
+    QW cosine = scratch.q;
     float gCos = LaneX(cosine);
-    scale.q = QuadFromFloat(Sqrt(1.0f - gCos * gCos));
-    __ret = LoadRotateMatrixSinCos(scale.q, cosine, axis);
+    scratch.q = QuadFromFloat(Sqrt(1.0f - gCos * gCos));
+    __ret = LoadRotateMatrixSinCos(scratch.q, cosine, axis);
     return;
 }
 
@@ -249,25 +243,17 @@ extern "C" MATRIX3 MatMulMatTransMat(const MATRIX3Q &first, const MATRIX3Q &seco
 
 extern "C" float atan2f(float, float);
 
-// Retail loads mat[0][2] in the delay slot of the second atan2f call, after the sqrt.s: the source reads it
-// directly in the call's argument list. A named local for it (earlier draft) moved the load above the
-// multiplies (score 2).
 extern "C" void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *mat, float *pan, float *tilt)
 {
-    float *values = (float *)mat;
-    *pan = atan2f(values[1], values[0]);
-    *tilt = atan2f(values[2], Sqrt(values[0] * values[0] + values[1] * values[1]));
+    *pan = atan2f(mat->mat[0][1], mat->mat[0][0]);
+    *tilt = atan2f(mat->mat[0][2], Sqrt(mat->mat[0][0] * mat->mat[0][0] + mat->mat[0][1] * mat->mat[0][1]));
 }
 
-extern "C" {
-float acosf(float);
-extern VECTOR g_2a2da0;
-}
+extern "C" float acosf(float);
 
 extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *pmat, float *prad, VECTOR *pnormal)
 {
-    float *ag = &pmat->mat[0][0];
-    float cosine = ((ag[0] + ag[5] + ag[10]) - 1.0f) * 0.5f;
+    float cosine = ((pmat->mat[0][0] + pmat->mat[1][1] + pmat->mat[2][2]) - 1.0f) * 0.5f;
     if (cosine > 0.999999f) {
         *prad = 0.0f;
         *pnormal = g_2a2da0;
@@ -276,7 +262,7 @@ extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *pmat, fl
     float *normal = &pnormal->x;
     float remaining = 1.0f;
     for (int axis = 0; axis < 2; axis++) {
-        float square = fabsf((ag[5 * axis] - cosine) / (1.0f - cosine));
+        float square = fabsf((pmat->mat[axis][axis] - cosine) / (1.0f - cosine));
         if (remaining < square)
             square = remaining;
         else if (square < 0.0f)
@@ -292,33 +278,33 @@ extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *pmat, fl
         float z = pnormal->z;
         if (y < x) {
             if (z < x) {
-                if (ag[1] < 0.0f)
+                if (pmat->mat[0][1] < 0.0f)
                     pnormal->y = -y;
-                if (ag[2] < 0.0f)
+                if (pmat->mat[0][2] < 0.0f)
                     pnormal->z = -pnormal->z;
             } else {
-                goto thirdAxis;
+                goto zLargest;
             }
         } else if (z < y) {
-            if (ag[4] < 0.0f)
+            if (pmat->mat[1][0] < 0.0f)
                 pnormal->x = -x;
-            if (ag[6] < 0.0f)
+            if (pmat->mat[1][2] < 0.0f)
                 pnormal->z = -pnormal->z;
         } else {
-        thirdAxis:
-            if (ag[8] < 0.0f)
+        zLargest:
+            if (pmat->mat[2][0] < 0.0f)
                 pnormal->x = -x;
-            if (ag[9] < 0.0f)
+            if (pmat->mat[2][1] < 0.0f)
                 pnormal->y = -pnormal->y;
         }
         return;
     }
     *prad = acosf(cosine);
-    if (ag[4] > ag[1])
+    if (pmat->mat[1][0] > pmat->mat[0][1])
         pnormal->z = -pnormal->z;
-    if (ag[8] < ag[2])
+    if (pmat->mat[2][0] < pmat->mat[0][2])
         pnormal->y = -pnormal->y;
-    if (ag[9] > ag[6])
+    if (pmat->mat[2][1] > pmat->mat[1][2])
         pnormal->x = -pnormal->x;
 }
 
@@ -331,29 +317,25 @@ extern "C" QW DecomposeRotateMatrix(MATRIX3 *pmat)
     return VectorScaleX(*(QW *)&axis, scale.m_q);
 }
 
-struct Frame_11BFF0 { QW dead[1]; };
-
-extern "C" float GLimitAbs__Fff(float, float);
-
 extern "C" float asinf(float);
 
-extern "C" QW DecomposeRotateMatrixEuler(float *pmat)
+extern "C" QW DecomposeRotateMatrixEuler(MATRIX3 *pmat)
 {
-    Frame_11BFF0 frame;
+    VECTOR eulerCopy; /* never read */
     QW result;
-    float eulY = asinf(GLimitAbs__Fff(-pmat[2], 1.0f));
+    float eulY = asinf(GLimitAbs__Fff(-pmat->mat[0][2], 1.0f));
     if (eulY < 1.5706964f) {
         if (eulY > -1.5706964f) {
-            float eulX = atan2f(pmat[6], pmat[10]);
-            float eulZ = atan2f(pmat[1], pmat[0]);
-            { QW eulerVector = VectorFromFloats3(eulX, eulY, eulZ); frame.dead[0] = eulerVector; result = eulerVector; }
+            float eulX = atan2f(pmat->mat[1][2], pmat->mat[2][2]);
+            float eulZ = atan2f(pmat->mat[0][1], pmat->mat[0][0]);
+            { QW eulerVector = VectorFromFloats3(eulX, eulY, eulZ); *(QW *)&eulerCopy = eulerVector; result = eulerVector; }
         } else {
-            float eulZ = atan2f(-pmat[4], -pmat[8]);
-            { QW eulerVector = VectorFromFloats3(0.0f, eulY, eulZ); frame.dead[0] = eulerVector; result = eulerVector; }
+            float eulZ = atan2f(-pmat->mat[1][0], -pmat->mat[2][0]);
+            { QW eulerVector = VectorFromFloats3(0.0f, eulY, eulZ); *(QW *)&eulerCopy = eulerVector; result = eulerVector; }
         }
     } else {
-        float eulZ = atan2f(-pmat[4], pmat[8]);
-        { QW eulerVector = VectorFromFloats3(0.0f, eulY, eulZ); frame.dead[0] = eulerVector; result = eulerVector; }
+        float eulZ = atan2f(-pmat->mat[1][0], pmat->mat[2][0]);
+        { QW eulerVector = VectorFromFloats3(0.0f, eulY, eulZ); *(QW *)&eulerCopy = eulerVector; result = eulerVector; }
     }
     return result;
 }
@@ -383,9 +365,9 @@ extern "C" QW __ml__FRC7MATRIX4G10VU_VECTOR4(const MATRIX4 &matrix, QW v)
 
 void bevy_splice_bif_transpose(s32, s32, s32, s32); /* extern */
 
-s32 TransposeMatrix4(s32 transpose, s32 source) {
-    bevy_splice_bif_transpose(4, 4, source, transpose);
-    return transpose;
+s32 TransposeMatrix4(s32 dest, s32 source) {
+    bevy_splice_bif_transpose(4, 4, source, dest);
+    return dest;
 }
 
 extern "C" MATRIX4 *LoadMatrixFromPosRotScale(MATRIX4 *out, QW pos, QW *rot, float *scale)
@@ -397,31 +379,30 @@ extern "C" MATRIX4 *LoadMatrixFromPosRotScale(MATRIX4 *out, QW pos, QW *rot, flo
     VectorHolder scaleZ = VectorHolderFromMemory(scale[2]);
     out->row[2] = VectorScaleX(rot[2], scaleZ.m_q);
     out->row[3] = pos;
-    float zero = 0.0f;
-    float one = 1.0f;
-    float *flat = (float *)out;
-    flat[11] = zero;
-    flat[7] = zero;
-    flat[3] = zero;
-    flat[15] = one;
+    float axisW = 0.0f;
+    float posW = 1.0f;
+    out->mat[2][3] = axisW;
+    out->mat[1][3] = axisW;
+    out->mat[0][3] = axisW;
+    out->mat[3][3] = posW;
     return out;
 }
 
 extern "C" MATRIX4 *func_0011C288(MATRIX4 *pmat, QW pos, const MATRIX3Q *prot, float scale)
 {
-    float zero = 0.0f;
-    float one = 1.0f;
-    VectorHolder holder = VectorHolderFromFloat(scale);
-    pmat->row[0] = VectorScaleX(prot->row[0], holder.m_q);
-    VectorHolder second = VectorHolderFromFloat(scale);
-    pmat->row[1] = VectorScaleX(prot->row[1], second.m_q);
-    VectorHolder third = VectorHolderFromFloat(scale);
-    pmat->row[2] = VectorScaleX(prot->row[2], third.m_q);
+    float axisW = 0.0f;
+    float posW = 1.0f;
+    VectorHolder scaleX = VectorHolderFromFloat(scale);
+    pmat->row[0] = VectorScaleX(prot->row[0], scaleX.m_q);
+    VectorHolder scaleY = VectorHolderFromFloat(scale);
+    pmat->row[1] = VectorScaleX(prot->row[1], scaleY.m_q);
+    VectorHolder scaleZ = VectorHolderFromFloat(scale);
+    pmat->row[2] = VectorScaleX(prot->row[2], scaleZ.m_q);
     pmat->row[3] = pos;
-    pmat->mat[2][3] = zero;
-    pmat->mat[1][3] = zero;
-    pmat->mat[0][3] = zero;
-    pmat->mat[3][3] = one;
+    pmat->mat[2][3] = axisW;
+    pmat->mat[1][3] = axisW;
+    pmat->mat[0][3] = axisW;
+    pmat->mat[3][3] = posW;
     return pmat;
 }
 
@@ -446,16 +427,15 @@ void *memset(void *, int, unsigned int);
 
 void BuildSimpleProjectionMatrix(float xScale, float yScale, float xCenter, float yCenter, float nearClip, float farClip, MATRIX4 *matrix)
 {
-    float *out = (float *)matrix;
-    memset(matrix, 0, 0x40);
+    memset(matrix, 0, sizeof(MATRIX4));
     float depth = (nearClip + farClip) / (nearClip - farClip);
-    out[0] = xScale;
-    out[8] = xCenter;
-    out[14] = nearClip * (1.0f - depth);
-    out[10] = depth;
-    out[5] = yScale;
-    out[9] = yCenter;
-    out[11] = 1.0f;
+    matrix->mat[0][0] = xScale;
+    matrix->mat[2][0] = xCenter;
+    matrix->mat[3][2] = nearClip * (1.0f - depth);
+    matrix->mat[2][2] = depth;
+    matrix->mat[1][1] = yScale;
+    matrix->mat[2][1] = yCenter;
+    matrix->mat[2][3] = 1.0f;
 }
 
 INCLUDE_ASM(0X11C4F8);
@@ -464,10 +444,10 @@ extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned);
 
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
-/* inverts the count by count matrix source (rows of stride floats) into inverse by column operations with partial pivoting; 0 when it is
-   singular. The pivot search indexes the row it runs along */
+/* inverts the count by count matrix source (rows of stride floats) into inverse by column operations, swapping in the column with the
+   largest pivot; returns 0 when a pivot is smaller than 0.0001 */
 extern "C" int FInvertMatrix__FiPfT1(int stride, int count, float *source, float *inverse) {
-    char frame[16];
+    CSTACKFRAME frame;
     ALLOCREQ request;
     float *work;
     int result = 0;
@@ -477,11 +457,11 @@ extern "C" int FInvertMatrix__FiPfT1(int stride, int count, float *source, float
     int other;
     float largest;
     float value;
-    CStackFrame_Construct(frame);
-    ALLOCREQ *pointer = &request;
+    CStackFrame_Construct(&frame);
+    ALLOCREQ *prequest = &request;
     request.cb = count * stride * 4;
-    pointer->cbAlign = 0x10;
-    work = (float *)AllocateBackMemory(pointer);
+    prequest->cbAlign = 0x10;
+    work = (float *)AllocateBackMemory(prequest);
     CopyAb__FPvT0Ui(work, source, count * stride * 4);
     for (step = 0; step < count; step++) {
         for (column = 0; column < count; column++) {
@@ -495,9 +475,9 @@ extern "C" int FInvertMatrix__FiPfT1(int stride, int count, float *source, float
     }
     for (step = 0; step < count; step++) {
         pivot = step;
-        largest = __builtin_fabsf(work[step * stride + step]);
+        largest = fabsf(work[step * stride + step]);
         for (other = step + 1; other < count; other++) {
-            value = __builtin_fabsf((&work[step * stride])[other]);
+            value = fabsf(work[step * stride + other]);
             if (largest < value) {
                 largest = value;
                 pivot = other;
@@ -541,7 +521,7 @@ extern "C" int FInvertMatrix__FiPfT1(int stride, int count, float *source, float
     }
     result = 1;
 done:
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
     return result;
 }
 

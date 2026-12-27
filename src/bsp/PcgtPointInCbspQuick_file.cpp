@@ -26,9 +26,8 @@ static inline CBSP *PcbspClip(CBSP *pcbsp, CBSP *pcbspMax)
 }
 
 /* The quick form of PcgtPointInCbsp: no band around the plane, so no recursion. Walks down from pcbsp, to the negative child when
-   the point is behind the node's plane (within 0.0001) and to the positive child otherwise; a child at or past pcbspMax counts as
-   none. Returns the node whose negative side holds the point, or 0 when the walk leaves through a positive side.
-   The null test returns before an endless loop: the loop then has two entry points for loop.c, which leaves the 0.0001f where it is. */
+   the point is behind the node's plane (within BSP_PLANE_EPSILON) and to the positive child otherwise; a child at or past pcbspMax counts
+   as none. Returns the node whose negative side holds the point, or 0 when the walk leaves through a positive side. */
 extern "C" CBSP *PcgtPointInCbspQuick__FP4CBSPP6VECTOR(CBSP *pcbsp, CBSP *pcbspMax, QW pos)
 {
     CBSP *next;
@@ -37,7 +36,7 @@ extern "C" CBSP *PcgtPointInCbspQuick__FP4CBSPP6VECTOR(CBSP *pcbsp, CBSP *pcbspM
     for (;;)
     {
         float distance = LaneXMoved(PlaneDistance(*pcbsp->ppln, pos));
-        if (distance < 0.0001f)
+        if (distance < BSP_PLANE_EPSILON)
         {
             next = PcbspClip(pcbsp->pcbspNeg, pcbspMax);
             if (!next)
@@ -58,14 +57,14 @@ extern "C" CBSP *PcgtPointInCbsp(CBSP *pcbsp, CBSP *pcbspMax, QW pos)
     while (pcbsp)
     {
         float distance = LaneXMoved(PlaneDistance(*pcbsp->ppln, pos));
-        if (distance < -0.0001f)
+        if (distance < -BSP_PLANE_EPSILON)
         {
             CBSP *next = pcbsp->pcbspNeg < pcbspMax ? pcbsp->pcbspNeg : 0;
             if (!next)
                 return pcbsp;
             pcbsp = next;
         }
-        else if (distance > 0.0001f)
+        else if (distance > BSP_PLANE_EPSILON)
         {
             CBSP *next = pcbsp->pcbspPos < pcbspMax ? pcbsp->pcbspPos : 0;
             if (!next)
@@ -100,17 +99,17 @@ void CloneBspc(GEOMBSP *src, BSPC *srcBspc, GEOMBSP *dst, BSPC *dstBspc)
     dst->cbsp = src->cbsp;
     req.cbAlign = 0x10;
     dst->field_0x4 = src->field_0x4;
-    req.cb = src->cbsp * 12;
+    req.cb = src->cbsp * sizeof(BSP);
     dst->absp = (BSP *)PvAllocSwImpl__Fi(&req);
-    for (int i = 0; i < dst->cbsp; i++) {
-        BSP *s = (BSP *)((char *)src->absp + i * 12);
-        BSP *d = (BSP *)((char *)dst->absp + i * 12);
-        if (s->psurf == (GEOMSURF *)D_002BBAF0)
-            d->psurf = s->psurf;
+    for (int ibsp = 0; ibsp < dst->cbsp; ibsp++) {
+        BSP *pbspSrc = &src->absp[ibsp];
+        BSP *pbspDst = &dst->absp[ibsp];
+        if (pbspSrc->psurf == (GEOMSURF *)D_002BBAF0)
+            pbspDst->psurf = pbspSrc->psurf;
         else
-            d->psurf = (GEOMSURF *)((char *)dstBspc->pcbsp + ((char *)s->psurf - (char *)srcBspc->pcbsp));
-        d->pbspNeg = s->pbspNeg == 0 ? 0 : (BSP *)((char *)dst->absp + ((char *)s->pbspNeg - (char *)src->absp));
-        d->pbspPos = s->pbspPos == 0 ? 0 : (BSP *)((char *)dst->absp + ((char *)s->pbspPos - (char *)src->absp));
+            pbspDst->psurf = (GEOMSURF *)((char *)dstBspc->pcbsp + ((char *)pbspSrc->psurf - (char *)srcBspc->pcbsp));
+        pbspDst->pbspNeg = pbspSrc->pbspNeg == 0 ? 0 : (BSP *)((char *)dst->absp + ((char *)pbspSrc->pbspNeg - (char *)src->absp));
+        pbspDst->pbspPos = pbspSrc->pbspPos == 0 ? 0 : (BSP *)((char *)dst->absp + ((char *)pbspSrc->pbspPos - (char *)src->absp));
     }
 }
 
@@ -149,7 +148,8 @@ void SetPlane(PLANE *plane, s128 normal, f32 distance) {
 
 INCLUDE_ASM(0X1193D0);
 
-/* 0x2564C0 only returns its argument (default constructor of a quadword holder); 0x2564A8 stores the quadword and returns the address */
+/* func_002564C0 only returns its argument (the default constructor of a quadword holder); func_002564A8 stores the quadword and returns the
+   address */
 extern "C" QW *func_002564C0(QW *);
 
 extern "C" QW *func_002564A8(QW *, QW);
@@ -177,7 +177,7 @@ extern "C" QW TransformPlane(MATRIX4 *pmat, QW plane)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

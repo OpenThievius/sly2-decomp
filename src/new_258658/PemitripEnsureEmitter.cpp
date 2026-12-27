@@ -6,11 +6,11 @@ extern "C" EMITB *PemitbEnsureEmitter(EMITTER *, int);
 extern "C" EMITRIP *PemitripEnsureEmitter(EMITTER *pemitter, int ensk)
 {
     EMITB *pemitb = PemitbEnsureEmitter(pemitter, ensk);
-    if (ensk == 1 && pemitb->emitpk == -1) {
-        pemitb->emitpk = ensk;
+    if (ensk == 1 && pemitb->emitpk == EMITPK_NONE) {
+        pemitb->emitpk = EMITPK_RIP;
         pemitb->emitrip = D_002BDE70;
     }
-    if (pemitb->emitpk != 1)
+    if (pemitb->emitpk != EMITPK_RIP)
         return &B_002DE720;
     return &pemitb->emitrip;
 }

@@ -16,20 +16,20 @@ void ValidateSaveData(SAVEVARS *, SAVEDATA *);
 
 void LoadSaveVarsFromBis(SAVEVARS *vars, Bis *bis)
 {
-    int count = ReadBufferedU16(bis);
-    InitSymtab(&vars->symtab, count);
-    for (int index = 0; index < count; index++) {
+    int csym = ReadBufferedU16(bis);
+    InitSymtab(&vars->symtab, csym);
+    for (int index = 0; index < csym; index++) {
         int symid = ReadBufferedU16(bis);
         char *name;
         ReadBufferedString(bis, &name, g_2dd590, 0x2D);
         AddSymtabEntry(&vars->symtab, name, symid);
     }
-    int records = ReadBufferedU16(bis);
-    vars->crec = records;
+    int crec = ReadBufferedU16(bis);
+    vars->crec = crec;
     ALLOCREQ req;
-    req.cb = records * sizeof(SAVEVARREC);
+    req.cb = crec * sizeof(SAVEVARREC);
     req.cbAlign = 0x10;
     vars->arec = (SAVEVARREC *)PvAllocSwImpl__Fi(&req);
-    ReadBufferedStreamBytes(bis, records * sizeof(SAVEVARREC), vars->arec);
+    ReadBufferedStreamBytes(bis, crec * sizeof(SAVEVARREC), vars->arec);
     ValidateSaveData(vars, &B_003D4A60);
 }

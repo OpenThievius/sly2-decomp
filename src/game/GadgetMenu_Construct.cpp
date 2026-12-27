@@ -27,8 +27,8 @@ void GadgetMenu_Reset(MENU *);
 void GadgetMenu_InitPage(GADGETMENU *);
 }
 
-/* A host's GadgetMenu: a real class, so that the compiler emits its vtable. GadgetMenu_SetDirection is not written in C, so
-   MENU's trapping default stands in for it. */
+/* A host's GadgetMenu: a real class, so that the compiler emits its vtable. The class does not override
+   GadgetMenu_SetDirection's slot, so MENU's trapping default stands in for it. */
 struct GADGETMENUHOST : GADGETMENU {
     HOST_MENU_SHARED_SLOTS
     virtual void Slot7() { GadgetMenu_Update(this); }

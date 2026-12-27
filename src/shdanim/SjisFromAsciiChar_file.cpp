@@ -7,17 +7,15 @@
 
 INCLUDE_ASM(0X1EE978);
 
-struct SjisRange { unsigned short w0; unsigned short w1; };
+/* a Shift JIS code and the ASCII character it stands for; in D_002C3728, the pair that begins a run of digits or letters */
+struct SjisRange { unsigned short sjis; unsigned short ch; };
 
 extern "C" SjisRange D_002C3728[];
 
 extern "C" SjisRange D_002C36A0[];
 
-// Retail reads only $a0: $a1 is written before every read, so the function takes one argument (as ConvertAsciiToSjis calls it) and
-// `range` is a plain uninitialised local. isymbolBase is 1 plus the number of letters and digits below the character's symbol run
-// (0, 10, 36, 62), so a symbol's table index is its printable offset (c - 0x20) less those skipped characters: written that way,
-// gcc keeps retail's `addiu v0,v1,0x1F; subu v0,a2,v0` instead of folding 0x1F into c. The tail is one result assigned in an
-// if/else with the symbol arm first: that reproduces retail's beql to the letter/digit arm and its register choice.
+/* the two-byte Shift JIS code of a printable ASCII character, 0 for any other. A symbol's place in D_002C36A0 is its offset from the space
+   less the digits and letters below it: isymbolBase is 1 more than their number. */
 extern "C" unsigned int SjisFromAsciiChar(unsigned int ch)
 {
     int isymbolBase = 0;
@@ -42,9 +40,9 @@ extern "C" unsigned int SjisFromAsciiChar(unsigned int ch)
     }
     unsigned int result;
     if (isymbolBase != 0)
-        result = D_002C36A0[c - 0x20 - (isymbolBase - 1)].w0;
+        result = D_002C36A0[c - 0x20 - (isymbolBase - 1)].sjis;
     else
-        result = (D_002C3728[range].w0 + c - D_002C3728[range].w1) & 0xFFFF;
+        result = (D_002C3728[range].sjis + c - D_002C3728[range].ch) & 0xFFFF;
     return result;
 }
 
@@ -52,13 +50,21 @@ extern "C" int strlen(const char *);
 
 extern "C" unsigned SjisFromAsciiChar(unsigned);
 
+/* dest gets each code with its first byte first in memory, and a terminating 0 */
 extern "C" void ConvertAsciiToSjis(const char *src, unsigned short *dest)
 {
-int ich = 0; int cch = strlen(src); for (; ich < cch; ich++) { unsigned w = SjisFromAsciiChar((unsigned char)src[ich]); unsigned lo = (w & 0xFF) << 8; dest[ich] = ((w >> 8) & 0xFF) | lo; } dest[ich] = 0;
+    int ich = 0;
+    int cch = strlen(src);
+    for (; ich < cch; ich++) {
+        unsigned code = SjisFromAsciiChar((unsigned char)src[ich]);
+        unsigned lowByte = (code & 0xFF) << 8;
+        dest[ich] = ((code >> 8) & 0xFF) | lowByte;
+    }
+    dest[ich] = 0;
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

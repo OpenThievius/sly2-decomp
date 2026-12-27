@@ -1,10 +1,11 @@
 #include "sly2.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
-struct V3_1BE6F0 { char xy[8]; int z; };
-struct V4_1BE6F0 { V3_1BE6F0 v; float w; };
-struct Camobj { u8 unknown_0x0[0x118]; Camobj *parent; float fov; float nearPlane; float farPlane; };
-struct Window { int width; int height; u8 unknown_0x8[0x8]; int originX; int originY; u8 unknown_0x18[0x8]; Camobj *camobj; };
+#include "rogwindow.h"
+#include "rtalo.h"
+#include "vifs.h"
+struct FLOAT3_1BE6F0 { float x, y, z; };
+struct VECTOR4_1BE6F0 { FLOAT3_1BE6F0 xyz; float w; };
 extern "C" {
 QW PosLoWorld(void *);
 QW *PmatLoWorld(void *);
@@ -12,74 +13,72 @@ void __as__6VECTORG9VU_VECTOR(void *, QW);
 float tanf(float);
 void BuildSimpleProjectionMatrix__FffffffP7MATRIX4(MATRIX4 *, float, float, float, float, float, float);
 void CombineEyeLookAtProj(MATRIX4 *, MATRIX4 *, MATRIX4 *);
-void AddDmaCnt__4DMAS(void *);
 int WriteVifFlush(void *);
-void AddVifDirect__4VIFSiP2QWi(void *, int, int, void *);
 int WriteVifFlushA(void *);
-void AddVifBaseOffset__4VIFSii(void *, int, int);
-void AddVifUnpack__4VIFS3UPKiPvi(void *, int, int, void *, int);
-void EndDmaCnt__4DMAS(void *);
+void AddVifDirect__4VIFSiP2QWi(VIFS *, int, QW *, int);
 extern char D_002C1F00[];
 extern char D_002C1F10[];
-void func_001BE6F0(Window *window, void *vifs)
+/* uploads the window's render target packet and its camera's matrices */
+void func_001BE6F0(ROGWINDOW *pwindow, VIFS *pvifs)
 {
-    if (window->camobj) {
-        Camobj *parent = window->camobj->parent;
-        Camobj *camobj = parent ? parent : window->camobj;
-        QW *m = PmatLoWorld(camobj);
+    if (pwindow->pcamobj) {
+        RTALO *prtaloView = pwindow->pcamobj;
+        LO *plo = prtaloView->ploCamera ? prtaloView->ploCamera : prtaloView;
+        QW *arow = PmatLoWorld(plo);
         QW world[3];
         QW look[3];
         MATRIX4 matCam;
-        VECTORQUAD negone;
+        VECTORQUAD vecMinusOne; /* stored and not read */
         MATRIX4 *mat = &matCam;
         QW minusOne = VectorFromFloat(-1.0f);
-        QW row0 = m[0];
+        QW row0 = arow[0];
         world[0] = row0;
-        QW row1 = m[1];
+        QW row1 = arow[1];
         world[1] = row1;
-        QW row2 = m[2];
+        QW row2 = arow[2];
         QW negZ = VectorScaleX(row2, minusOne);
         QW negX = VectorScaleX(row0, minusOne);
-        negone.q = minusOne;
+        vecMinusOne.q = minusOne;
         look[0] = negZ;
         look[1] = negX;
         look[2] = world[1];
         world[2] = row2;
-        QW pos = PosLoWorld(camobj);
+        QW pos = PosLoWorld(plo);
         __as__6VECTORG9VU_VECTOR(&mat->row[3], pos);
         mat->row[0] = look[0];
-        float aspect = (float)window->width / (float)window->height;
+        float aspect = (float)pwindow->width / (float)pwindow->height;
         mat->row[1] = look[1];
         mat->row[2] = look[2];
         ((int *)&matCam.row[2])[3] = 0;
         ((int *)&matCam.row[1])[3] = 0;
         ((int *)&matCam.row[0])[3] = 0;
         ((float *)&mat->row[3])[3] = 1.0f;
-        float tangent = tanf(window->camobj->fov * 0.5f);
+        RTALO *pcamera = pwindow->pcamobj;
+        float tangent = tanf(pcamera->radFov * 0.5f);
         MATRIX4 projection;
         MATRIX4 combined;
-        V4_1BE6F0 params[2];
-        BuildSimpleProjectionMatrix__FffffffP7MATRIX4(&projection, (float)window->width / (tangent * aspect * 4096.0f), (float)window->height / (tangent * 4096.0f), 0.0f, 0.0f, window->camobj->nearPlane, window->camobj->farPlane);
+        VECTOR4_1BE6F0 params[2];
+        BuildSimpleProjectionMatrix__FffffffP7MATRIX4(&projection, (float)pwindow->width / (tangent * aspect * 4096.0f), (float)pwindow->height / (tangent * 4096.0f), 0.0f, 0.0f, pwindow->pcamobj->sNear, pwindow->pcamobj->sFar);
         CombineEyeLookAtProj(mat, &projection, &combined);
-        Camobj *pc = window->camobj;
-        float nearValue = pc->nearPlane;
-        float farValue = pc->farPlane;
-        params[0].v = *(V3_1BE6F0 *)D_002C1F00;
-        float ratio = (nearValue + farValue) / (nearValue - farValue);
-        float scale = pc->nearPlane * (1.0f - ratio);
+        RTALO *prtalo = pwindow->pcamobj;
+        float sNear = prtalo->sNear;
+        float sFar = prtalo->sFar;
+        params[0].xyz = *(FLOAT3_1BE6F0 *)D_002C1F00;
+        float ratio = (sNear + sFar) / (sNear - sFar);
+        float scale = prtalo->sNear * (1.0f - ratio);
         params[0].w = 1.0f / scale;
-        params[1].v = *(V3_1BE6F0 *)D_002C1F10;
-        params[1].w = -ratio / (pc->nearPlane * (1.0f - ratio));
-        AddDmaCnt__4DMAS(vifs);
-        WriteVifFlush(vifs);
-        AddVifDirect__4VIFSiP2QWi(vifs, window->originX, window->originY, 0);
-        WriteVifFlushA(vifs);
-        AddVifBaseOffset__4VIFSii(vifs, 0, 0);
-        AddVifUnpack__4VIFS3UPKiPvi(vifs, 0xC, 4, &combined, 2);
-        AddVifUnpack__4VIFS3UPKiPvi(vifs, 0xC, 4, mat, 6);
-        AddVifUnpack__4VIFS3UPKiPvi(vifs, 0xC, 2, params, 0);
-        AddVifBaseOffset__4VIFSii(vifs, 0x32, 0x1E7);
-        EndDmaCnt__4DMAS(vifs);
+        params[1].xyz = *(FLOAT3_1BE6F0 *)D_002C1F10;
+        params[1].w = -ratio / (prtalo->sNear * (1.0f - ratio));
+        pvifs->AddDmaCnt();
+        WriteVifFlush(pvifs);
+        AddVifDirect__4VIFSiP2QWi(pvifs, pwindow->cqwTarget, pwindow->aqwTarget, 0);
+        WriteVifFlushA(pvifs);
+        pvifs->AddVifBaseOffset(0, 0);
+        pvifs->AddVifUnpack(UPK_V4_32, 4, &combined, 2);
+        pvifs->AddVifUnpack(UPK_V4_32, 4, mat, 6);
+        pvifs->AddVifUnpack(UPK_V4_32, 2, params, 0);
+        pvifs->AddVifBaseOffset(0x32, 0x1E7);
+        pvifs->EndDmaCnt();
     }
 }
 }

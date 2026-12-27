@@ -10,21 +10,20 @@ void EnsureAsegBlendDynamic(void *, int, int, void *, int, void *, void *, void 
 }
 void PostJtLoadPipe(JTPIPEBLEND *ppipe)
 {
-    float agStart[4];
-    float agEnd[4];
-    int i = 1;
+    float posStart[4];
+    float posEnd[4];
     PIPEBLENDENTRY *pent = &ppipe->aent[0];
-    do {
+    for (int ientry = 0; ientry < 2; ientry++) {
         ASEG *paseg = pent->paseg;
         if (paseg != 0) {
             ASEGCHN *pchn = PchnFindAseg(paseg, ppipe->pjt, 1, 1);
             if (pchn != 0) {
-                pchn->panim->GetValues(0.0f, 1.0f, agStart, 0);
-                pchn->panim->GetValues(paseg->tLength, 1.0f, agEnd, 0);
-                pent->speed = (agStart[2] - agEnd[2]) / paseg->tLength;
+                pchn->panim->GetValues(0.0f, 1.0f, posStart, 0);
+                pchn->panim->GetValues(paseg->tLength, 1.0f, posEnd, 0);
+                pent->speed = (posStart[2] - posEnd[2]) / paseg->tLength;
             }
         }
         pent++;
-    } while (--i >= 0);
-    EnsureAsegBlendDynamic(ppipe->pjt, 0x10, 2, &ppipe->aent[0], 0, 0, 0, &ppipe->pasegSlide);
+    }
+    EnsureAsegBlendDynamic(ppipe->pjt, sizeof(PIPEBLENDENTRY), 2, &ppipe->aent[0], 0, 0, 0, &ppipe->pasegSlide);
 }

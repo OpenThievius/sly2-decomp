@@ -19,8 +19,11 @@
 #include "vu0class.h"
 #include "util_splice_bif_api.h"
 
+#define GRFSO_HAS_IK_LIMBS 0x1000000000UL /* SO::grfso */
+
 extern "C" void CloneAct(void *);
 
+/* clones the act, keeping the transform that its own transform mirrors */
 void func_00186610(ACT1 *pact)
 {
     CloneAct(pact);
@@ -28,8 +31,9 @@ void func_00186610(ACT1 *pact)
 }
 
 extern "C" {
-s32 ActivateAct();                                  /* extern */
+s32 ActivateAct();
 
+/* activates the act and gives its transform that mirrored transform back */
 void func_00186640(ACT1 *pact) {
     ActivateAct();
     pact->act.pxf->pxfSource = pact->pxfSource;
@@ -51,33 +55,31 @@ static inline XF *ReadXf(ALO *palo, Bis *pbis)
     return (XF *)palo->PxfFromRef(ReadBufferedS16(pbis));
 }
 
+/* reads the object's limbs, and puts an act on the upper and lower bone's transform of each */
 extern "C" void LoadAloIkLimbs(ALO *palo, Bis *pbis)
 {
-    int count = ReadBufferedU8(pbis);
-    if (count == 0)
+    int climb = ReadBufferedU8(pbis);
+    if (climb == 0)
         return;
-    palo->grfso |= 0x1000000000UL;
-    if (count <= 0)
+    palo->grfso |= GRFSO_HAS_IK_LIMBS;
+    if (climb <= 0)
         return;
     ALLOCREQ req;
-    int cbRec = 0xE0;
-    int cbAlign = 0x10;
-    int remaining = count;
-    do {
-        req.cb = cbRec;
-        req.cbAlign = cbAlign;
+    for (int remaining = climb; remaining != 0;) {
+        req.cb = sizeof(IKLIMB);
+        req.cbAlign = 0x10;
         remaining--;
-        IKLIMB *rec = (IKLIMB *)AllocateZeroedFrontMemory(&req);
-        rec->pxfUpper = ReadXf(palo, pbis);
-        rec->pxfLower = ReadXf(palo, pbis);
-        rec->pxfEnd = ReadXf(palo, pbis);
-        ReadBufferedVector3(pbis, &rec->posEffector);
-        rec->xf0 = ReadXf(palo, pbis);
-        ReadBufferedVector3(pbis, &rec->posTarget);
-        InitIkLimb(rec);
-        func_0012DD28(palo, rec->pxfUpper, -1, rec);
-        func_0012DD28(palo, rec->pxfLower, -1, rec);
-    } while (remaining != 0);
+        IKLIMB *plimb = (IKLIMB *)AllocateZeroedFrontMemory(&req);
+        plimb->pxfUpper = ReadXf(palo, pbis);
+        plimb->pxfLower = ReadXf(palo, pbis);
+        plimb->pxfEnd = ReadXf(palo, pbis);
+        ReadBufferedVector3(pbis, &plimb->posEffector);
+        plimb->xf0 = ReadXf(palo, pbis);
+        ReadBufferedVector3(pbis, &plimb->posTarget);
+        InitIkLimb(plimb);
+        func_0012DD28(palo, plimb->pxfUpper, -1, plimb);
+        func_0012DD28(palo, plimb->pxfLower, -1, plimb);
+    }
 }
 
 // steer-ok: retail computes the matrix's address once for its four rows; TransformPoint on the rows directly scores 40 in SolveIkLimb
@@ -96,7 +98,7 @@ static inline QW DistanceX(QW first, QW second)
 /* the lengths of the two bones of every limb of the object, from where its transforms are now */
 extern "C" void RefreshAloIkLimbLengths(SO *pso)
 {
-    if (pso->grfso & 0x1000000000UL) {
+    if (pso->grfso & GRFSO_HAS_IK_LIMBS) {
         for (int ixf = 0; ixf < pso->cxf; ixf++) {
             XF *pxf = pso->axf + ixf;
             for (ACT *pact = pxf->pactFirst; pact; pact = pact->pactNext) {
@@ -209,7 +211,7 @@ extern "C" void SolveIkLimb(void *, IKLIMB *plimb)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

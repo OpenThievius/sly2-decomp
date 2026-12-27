@@ -1,11 +1,12 @@
 #include "geom.h"
 #include "so.h"
 extern "C" {
-void func_001F68A8(SO *so, int value)
+void func_001F68A8(SO *pso, int value)
 {
-    for (int index = 0; index < so->cgeom; index++) {
-        GEOM *geom = (GEOM *)(index * sizeof(GEOM) + (uptr)so->ageom);
-        geom->grf = (geom->grf & ~(1L << 48)) | ((s64)(value & 1) << 48);
+    for (int igeom = 0; igeom < pso->cgeom; igeom++) {
+        /* &pso->ageom[igeom], summed index first */
+        GEOM *pgeom = (GEOM *)(igeom * sizeof(GEOM) + (uptr)pso->ageom);
+        pgeom->loadBits.fBit48 = value;
     }
 }
 }

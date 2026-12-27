@@ -2,14 +2,11 @@
 #include "types.h"
 #include "savevars.h"
 
-struct SAVEVARS;
-struct SAVEPATH;
-
 extern "C" {
-extern s32 D_002C2D90[];
-char *PvFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, char *base) {
+extern s32 D_002C2D90[]; // the size of one value of each SAVEK
+char *PvFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, char *pbBase) {
     SAVEVARLOC savevarloc;
     FFindSaveVar(psavevars, ppath, &savevarloc);
-    return base + (savevarloc.prec->ib + savevarloc.iElement * D_002C2D90[savevarloc.prec->savek]);
+    return pbBase + (savevarloc.prec->ib + savevarloc.iElement * D_002C2D90[savevarloc.prec->savek]);
 }
 }

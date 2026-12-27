@@ -27,7 +27,7 @@ void func_001AB630(SAVE *save, int flags)
         SLOT *slot = save->aslot;
         WaitForBackgroundJob(&save->mc);
         int applyLanguage = flags & VALIDATE_APPLY_LANGUAGE;
-        for (int index = 2; index >= 0; index--, slot++)
+        for (int index = SAVE_SLOT_COUNT - 1; index >= 0; index--, slot++)
             ValidateSaveSlot(save, slot);
         save->cardState = MEMORY_CARD_STATE_READY;
         SetSaveState(save, MEMORY_CARD_STATE_READY);
@@ -42,7 +42,7 @@ void func_001AB630(SAVE *save)
     if (save->state == MEMORY_CARD_STATE_SLOTS_READ && g_savedata_3e0ea8 != 0) {
         SLOT *slot = save->aslot;
         WaitForBackgroundJob(&save->mc);
-        for (int index = 2; index >= 0; index--, slot++)
+        for (int index = SAVE_SLOT_COUNT - 1; index >= 0; index--, slot++)
             ValidateSaveSlot(save, slot);
         save->cardState = MEMORY_CARD_STATE_READY;
         SetSaveState(save, MEMORY_CARD_STATE_READY);

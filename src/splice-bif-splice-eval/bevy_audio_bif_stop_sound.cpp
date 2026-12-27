@@ -7,8 +7,9 @@
 #include "savevars.h"
 extern SW B_003DD490;
 struct CFrame;
-extern "C" void ConvertListToSavePath(int, SAVEPATH *);
-extern "C" CRef RefGetSaveValue(SAVEVARS *, SAVEPATH *, void *);
+struct CPair;
+extern "C" void ConvertListToSavePath(CPair *plist, SAVEPATH *ppath);
+extern "C" CRef RefGetSaveValue(SAVEVARS *, SAVEPATH *, SAVEDATA *);
 
 extern "C" CRef bevy_audio_bif_stop_sound(int carg, CRef *aref, CFrame *pframe)
 {
@@ -16,7 +17,7 @@ extern "C" CRef bevy_audio_bif_stop_sound(int carg, CRef *aref, CFrame *pframe)
     refResult.m_tagk = TAGK_Nil;
     CStackFrame frame;
     SAVEPATH path;
-    ConvertListToSavePath(aref[0].m_tag.m_n, &path);
+    ConvertListToSavePath(aref[0].m_tag.m_ppair, &path);
     refResult = RefGetSaveValue(&B_003DD490.savevars, &path, &B_003D4A60);
     return refResult;
 }

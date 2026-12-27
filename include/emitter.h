@@ -15,6 +15,17 @@ struct LO;
 struct EMITMESH;
 struct XFR;
 
+/* EMITB::emitpk, the parameter block in use */
+#define EMITPK_NONE (-1)
+#define EMITPK_BLIP 0
+#define EMITPK_RIP 1
+
+/* EMITB::emitok, where particles start */
+#define EMITOK_POINT 0
+#define EMITOK_BOX 1
+#define EMITOK_CURVE 2
+#define EMITOK_MESH 3
+
 /* EMITDV, the transform acceleration embedded in a BLIPG (BuildVelocityStepMatrix). */
 struct EMITDV {
     /* 0x00 */ f32 acc[3];
@@ -50,7 +61,7 @@ struct EMITPARAMS {
     union {
         struct CLQ clqSize;     /* EMITB 0xE0, the blip kind: SetBlipgEmitb prescales it */
     /* 0x20 */ struct VECTOR vecScale; /* EMITB 0xE0: FireExplsExplso scales it for a blip-kind block (EmitRips reads the rip kind's words at 0x24
-                                          and 0x28 through its own view: one reader) */
+                                          and 0x28 through EMITB::emitrip) */
     };
     union {
         /* EMITB 0xF0: CopyEffectSourceIds and PostRemitEmit read its first word. */

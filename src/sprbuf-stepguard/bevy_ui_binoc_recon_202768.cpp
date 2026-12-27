@@ -45,7 +45,7 @@ static inline int GrfOf(LO *plo)
         return *(int *)grf;
     return grf;
 }
-/* sets all flags but the lowest bit, which says where they are kept */
+/* replaces the flags with bits, keeping the lowest bit of the word they are kept in */
 static inline void SetGrf(LO *plo, int bits)
 {
     int grf = plo->grfSw;
@@ -107,7 +107,7 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
         }
         case 9:
             func_0014FE28(&B_002DE390);
-            SetBlotModal(pbinocrecon->pblotA, -1);
+            SetBlotModal(pbinocrecon->pblotA, BLOT_MODAL_NONE);
             pbinocrecon->pblotA->Select(0x310);
             if (pbinocrecon->pobjWipe != 0) {
                 int stream = pbinocrecon->precon->stream;
@@ -173,7 +173,7 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
         case 9:
             pbinocrecon->pblotB->Select(0x339);
             pbinocrecon->pblotA->Select(0x35C);
-            SetBlotModal(pbinocrecon->pblotA, 0);
+            SetBlotModal(pbinocrecon->pblotA, BLOT_MODAL_LISTED);
             return;
         case 3:
         case 4:
@@ -198,14 +198,14 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
             if (statePrev != 0xA) {
                 bevy_camera_follow_activity(&B_002DEB30, 0xB, 0);
                 BLOT *pblotA = pbinocrecon->pblotA;
-                if (pblotA->blots != 0) {
-                    SetBlotState(pblotA, 1);
-                    SetWantedBlotState(pbinocrecon->pblotA, 1);
+                if (pblotA->blots != BLOT_STATE_RELEASED) {
+                    SetBlotState(pblotA, BLOT_STATE_HIDDEN);
+                    SetWantedBlotState(pbinocrecon->pblotA, WANTED_BLOT_HIDDEN);
                 }
                 BLOT *pblotB = pbinocrecon->pblotB;
-                if (pblotB->blots != 0) {
-                    SetBlotState(pblotB, 1);
-                    SetWantedBlotState(pbinocrecon->pblotB, 1);
+                if (pblotB->blots != BLOT_STATE_RELEASED) {
+                    SetBlotState(pblotB, BLOT_STATE_HIDDEN);
+                    SetWantedBlotState(pbinocrecon->pblotB, WANTED_BLOT_HIDDEN);
                 }
             }
             break;

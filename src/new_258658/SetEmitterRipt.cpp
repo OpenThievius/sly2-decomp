@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "bytes8.h"
 #include "bytes12.h"

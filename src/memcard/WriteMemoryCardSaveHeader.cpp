@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-struct SAVE;
+#include "memcard.h"
 // The memory card's icon.sys image (0x3C4 bytes), as WriteMemoryCardSaveHeader fills it.
 struct ICONSYS {
     char magic[4];
@@ -28,7 +28,7 @@ int CreateMemoryCardFile(SAVE *save, const char *path, void *buffer, int byteCou
 int WriteMemoryCardSaveHeader(SAVE *save, const char *directory, const char *title)
 {
     ICONSYS icon;
-    char path[0x50];
+    char path[SAVE_PATH_SIZE];
     memset(&icon, 0, sizeof(icon));
     strcpy(icon.magic, "PS2D");
     icon.titleBreakOffset = 0x20;

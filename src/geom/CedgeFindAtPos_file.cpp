@@ -154,57 +154,47 @@ extern "C" void TransformGeom(const MATRIX4 *transform, GEOMSHAPE *source, GEOMS
 }
 
 extern "C" {
-s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(s32, s32, s128, sptr *, sptr *, f32);
-sptr AllocateBackMemory(s32 *);
+int PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *, BSP *, QW, float, int *, BSP **);
+void *AllocateBackMemory(ALLOCREQ *);
 
-// Collects the edges that end at a vertex, each once and at most maxEdges of them; gives how many it found. The faces searched
+// Collects the edges that end at a vertex, each once and at most cedgeMax of them; gives how many it found. The faces searched
 // are those of the BSP nodes within 1.0 of the vertex.
-s32 CedgeFindAtPos(GEOMSHAPE *vertices, GEOMBSP *tree, s32 vertex, s32 maxEdges, GEOMEDGE **edges) {
-    s8 frame[0x10];
+s32 CedgeFindAtPos(GEOMSHAPE *shape, GEOMBSP *tree, s32 ipos, s32 cedgeMax, GEOMEDGE **apedge) {
+    CSTACKFRAME frame;
     ALLOCREQ request;
-    sptr pruned[2]; // the node count allowed, then the end of the node list
-    CStackFrame_Construct(frame);
-    s32 treeCount = tree->field_0x4;
-    s32 count;
-    if (treeCount <= MAX_PRUNED_NODES - 1) count = treeCount; else count = MAX_PRUNED_NODES;
-    pruned[0] = count;
-    s32 bytes = count * BSP_NODE_BYTES;
-    s32 *requestWords = (s32 *)&request;
-    request.cb = bytes;
-    requestWords[1] = 0x10;
-    sptr nodes = AllocateBackMemory(requestWords);
-    pruned[1] = nodes;
-    if (PruneBsp__FP3BSPP6VECTORfPP3BSP((s32)tree->absp, 0x7FFFFFFF, *(s128 *)&vertices->apos[vertex], &pruned[0], &pruned[1], 1.0f) != PRUNE_BSP_SPLIT) {
-        CStackFrame_Destructor(frame, DESTROY_STACK_FRAME);
+    int cbsp;
+    BSP *pbspEnd; // the end of the list of nodes
+    CStackFrame_Construct(&frame);
+    int cbspMax;
+    if (tree->field_0x4 < MAX_PRUNED_NODES)
+        cbspMax = tree->field_0x4;
+    else
+        cbspMax = MAX_PRUNED_NODES;
+    cbsp = cbspMax;
+    request.cb = cbspMax * sizeof(BSP);
+    BSP *absp = (BSP *)AllocateBackMemory(Aligned(&request));
+    pbspEnd = absp;
+    if (PruneBsp__FP3BSPP6VECTORfPP3BSP(tree->absp, (BSP *)0x7FFFFFFF, shape->apos[ipos], 1.0f, &cbsp, &pbspEnd) != PRUNE_BSP_SPLIT) {
+        CStackFrame_Destructor(&frame, DESTROY_STACK_FRAME);
         return 0;
     }
-    s32 index = 0;
-    s32 nodeCount = (((s32)(pruned[1] - nodes)) * (s32)INVERSE_OF_THREE) >> 2;
-    s32 found = 0;
-    if (nodeCount > 0) {
-        for (; index < nodeCount; index++) {
-            BSP *node = (BSP *)(nodes + index * BSP_NODE_BYTES);
-            GEOMEDGE *edge = node->psurf->apedgeFirst[0];
-            if (edge == 0) continue;
-            GEOMEDGE **slot = (GEOMEDGE **)(found * 4 + (sptr)edges);
-            while (edge != 0) {
-                if (vertex == edge->aipos[0] || vertex == edge->aipos[1]) {
-                    s32 scan;
-                    for (scan = 0; scan < found; scan++) {
-                        if (edge == edges[scan]) break;
-                    }
-                    if (scan >= found && found < maxEdges) {
-                        *slot = edge;
-                        slot++;
-                        found++;
-                    }
+    int cbspFound = pbspEnd - absp;
+    int cedge = 0;
+    for (int ibsp = 0; ibsp < cbspFound; ibsp++) {
+        for (GEOMEDGE *pedge = absp[ibsp].psurf->apedgeFirst[0]; pedge != 0; pedge = pedge->apedgeNext[0]) {
+            if (ipos == pedge->aipos[0] || ipos == pedge->aipos[1]) {
+                int iedge;
+                for (iedge = 0; iedge < cedge; iedge++) {
+                    if (pedge == apedge[iedge])
+                        break;
                 }
-                edge = edge->apedgeNext[0];
+                if (iedge >= cedge && cedge < cedgeMax)
+                    apedge[cedge++] = pedge;
             }
         }
     }
-    CStackFrame_Destructor(frame, DESTROY_STACK_FRAME);
-    return found;
+    CStackFrame_Destructor(&frame, DESTROY_STACK_FRAME);
+    return cedge;
 }
 }
 
@@ -223,7 +213,7 @@ extern s32 B_00452120;
 extern s32 B_00452148;
 extern s32 B_00452170;
 
-// The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
+// The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_1667c8(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {

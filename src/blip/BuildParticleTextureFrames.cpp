@@ -4,6 +4,7 @@
 #define GS_REGISTER_TEX0_1 6
 #define SHADER_FLAG_ADDITIVE 1
 #define TEXTURE_FRAMES_MAX 31
+#define COLOR_CHANNELS 4
 
 /* one write of a GS register as a packet holds it */
 struct REGISTERWRITE { s64 value; int gsRegister; int unused; };
@@ -19,7 +20,7 @@ extern "C" void BuildParticleTextureFrames(BLIPG *blipg, int shaderOid)
     blipg->pgifs = (shader->grf & SHADER_FLAG_ADDITIVE) ? &B_002DD600 : &B_002DD5C0;
     if (blipg->hasColor == 0) {
         blipg->hasColor = 1;
-        for (int channel = 0; channel < 4; channel++)
+        for (int channel = 0; channel < COLOR_CHANNELS; channel++)
             blipg->color[channel] = (shader->achannel[channel] + 1) >> 1;
     }
     int doubledFrames = 0;
@@ -27,7 +28,8 @@ extern "C" void BuildParticleTextureFrames(BLIPG *blipg, int shaderOid)
     for (int shifted = shader->cframe >> 1; shifted != 0; shifted >>= 1)
         slotCount <<= 1;
     int frameCount = shader->cframe;
-    slotCount <<= (slotCount < frameCount) ? 1 : 0;
+    if (slotCount < frameCount)
+        slotCount <<= 1;
     while (slotCount > TEXTURE_FRAMES_MAX)
         slotCount >>= 1;
     if (frameCount < slotCount) {

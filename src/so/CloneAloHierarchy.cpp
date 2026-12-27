@@ -3,15 +3,11 @@
 #include "so.h"
 extern "C" LO *PloCloneLo(LO *, SO *);
 
-void CloneAloHierarchy(SO *palo, SO *base)
+void CloneAloHierarchy(SO *palo, SO *paloBase)
 {
-    palo->Slot41(base);
-    LO *lo = (LO *)base->dlChild.head;
-    if (lo != base->ploChildEnd) {
-        do {
-            if ((lo->grfo & (1UL << 57)) == 0)
-                PloCloneLo(lo, palo);
-            lo = lo->ploNext;
-        } while (lo != base->ploChildEnd);
+    palo->Slot41(paloBase);
+    for (LO *plo = (LO *)paloBase->dlChild.head; plo != paloBase->ploChildEnd; plo = plo->ploNext) {
+        if ((plo->grfo & (1UL << 57)) == 0)
+            PloCloneLo(plo, palo);
     }
 }

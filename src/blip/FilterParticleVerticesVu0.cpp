@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "blip.h"
+#include "clock.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "microprograms.h"
 extern "C" float RadNormalize__Ff(float);
-extern float g_2dded0; /* the clock's time */
 
 #define BLIP_KIND_SPINNING 2
 
@@ -17,7 +17,7 @@ extern "C" int FilterParticleVerticesVu0(MATRIX4 *velocityStep, QW stepSeconds, 
     int expired = 0;
     int kept = -1;
     LoadBlipFrame(*velocityStep, stepSeconds, *boundsMax, *boundsMin);
-    float now = g_2dded0;
+    float now = g_2dded0.t;
     for (int index = 0; index < count; index++) {
         if (velocities[index].w <= now) {
             expired++;

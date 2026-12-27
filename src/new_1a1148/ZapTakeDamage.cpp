@@ -12,7 +12,6 @@
 
 struct DIFFICULTY;
 struct AMB;
-/* a pointer to member function read as the eight bytes that travel in one register */
 
 extern "C" {
 int func_001A2358(JTZAP *pzap, ZPD *pzpd);

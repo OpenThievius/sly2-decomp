@@ -4,9 +4,9 @@
 extern SW B_003DD490;
 extern "C" {
 extern int *D_002C0BF8[];
-s32 func_001BEE10(RTALO *prtalo, s32 index) {
+s32 func_001BEE10(RTALO *prtalo, s32 ipass) {
     ROGWINDOW *pwindow = prtalo->pwindow;
     if (pwindow == 0) return -1;
-    return D_002C0BF8[pwindow - B_003DD490.arogwindow][index];
+    return D_002C0BF8[pwindow - B_003DD490.arogwindow][ipass];
 }
 }

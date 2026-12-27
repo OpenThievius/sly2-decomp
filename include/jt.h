@@ -154,7 +154,9 @@ struct JT : STEP {
     /* 0x4E4 */ s32 fAttachReverse; /* UpdateJtBalance negates the lean while it is set; SetAttachSubstate sets it from the heading along the rail */
     u8 unknown_0x4E8[0xC];
     /* 0x4F4 */ s32 attachMode; /* in the attachment InitJt starts at 0x4C0: AdjustCmCpdefi switches on it after testing the object is class 0x34 (JT) */
-    u8 unknown_0x4F8[0x1C];
+    u8 unknown_0x4F8[0x8];
+    /* 0x500 */ QW field_0x500; /* UpdateCptn: while attachMode is 2, the camera's offset springs toward this point less the nose */
+    u8 unknown_0x510[0x4];
     /* 0x514 */ void *apasegAttach[5]; /* ATTACH::apaseg: PasegAttachBase picks the kind's animation; BindJtStepAseg (Sly slot 90) takes [3] in states 21 and 22 */
     /* 0x528 */ struct TN *ptnAttach; /* ATTACH::ptn: LoadAttach creates it; ResetJtDynamicTunnel */
     u8 unknown_0x52C[0x104];

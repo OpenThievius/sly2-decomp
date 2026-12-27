@@ -9,6 +9,23 @@
 
 struct LO;
 
+/* bits of AMB::grf: the changes and requests UpdateAmb has still to act on */
+#define AMB_GRF_START 0x1
+#define AMB_GRF_PAUSE 0x2
+#define AMB_GRF_CONTINUE 0x4
+#define AMB_GRF_STOP 0x8
+#define AMB_GRF_VOLUME 0x10
+#define AMB_GRF_PAN 0x20
+#define AMB_GRF_PITCH 0x40
+#define AMB_GRF_POSITIONAL 0x200     /* the volume and pan follow a position */
+#define AMB_GRF_PARAMS 0x1F0         /* the changed parameters UpdateAmb passes on together */
+#define AMB_GRF_ALL 0x1FFF
+#define AMB_GRF_REQUESTS 0x7F        /* start, pause, continue, stop and the changes of volume, pan and pitch */
+
+#define AMB_VOLUME_STEPS 1024.0f     /* the sound driver's units in a volume of 1.0 */
+#define AMB_DEFAULT_LM_MIN 300.0f    /* a new sound's range */
+#define AMB_DEFAULT_LM_MAX 3000.0f
+
 struct AMBBASE {
     DLE dle;                            /* InitAmbBase clears both words; ActivateAmb appends the emitter to the active list (ibDle 0) */
     u8 unknown_0x8[4];

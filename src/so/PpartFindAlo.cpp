@@ -1,10 +1,10 @@
 #include "geom.h"
 #include "so.h"
-extern "C" GEOM *PpartFindAlo(SO *so, int alo)
+extern "C" GEOM *PpartFindAlo(SO *pso, int alo)
 {
-    for (int index = 0; index < so->cgeom; index++) {
-        if (so->ageom[index].alo == alo)
-            return &so->ageom[index];
+    for (int igeom = 0; igeom < pso->cgeom; igeom++) {
+        if (pso->ageom[igeom].alo == alo)
+            return &pso->ageom[igeom];
     }
     return 0;
 }

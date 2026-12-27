@@ -20,13 +20,13 @@ static inline float GLimitLm(LM *plm, float g)
         g = gMax;
     return g;
 }
-/* Holds a reference on a handle for the rest of ApplyAseg (slot 1 retains, slot 2 releases) */
+/* holds a reference on a handle for the rest of ApplyAseg */
 struct ASEGALOCK {
     ASEGA *p;
     ASEGALOCK(ASEGA *pasega) { p = pasega; p->OnAdd(); }
     ~ASEGALOCK() { p->Slot2(); }
 };
-/* retail sets the handle's vtable pointer (0xC) by hand: the handle comes from a slot heap, not from new */
+/* the handle comes from a slot heap, not from new, so its vtable pointer is set here */
 extern "C" {
 extern char B_002DE578[];
 extern void *D_002CAF48[]; /* the handle's vtable */
@@ -48,7 +48,7 @@ void UpdateAsegaIeaCur__FP5ASEGA(ASEGA *);
 extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega)
 {
     ASEGA *pasega = (ASEGA *)PvAllocSlotheapImpl(&B_003DD490.slotheapAsega);
-    memset(pasega, 0, 0x60);
+    memset(pasega, 0, sizeof(*pasega));
     pasega->pframe = 0;
     pasega->psidebag = 0;
     ((BASICVPTR *)pasega)->vtable = D_002CAF48;
@@ -68,35 +68,31 @@ extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLoc
     CFramePtr_Assign(pasega, paseg->pframe);
     if (ppasega)
         *ppasega = pasega;
-    int ichn = 0;
-    if (ichn < paseg->cchn) {
-        do {
-            ASEGCHN *pchn = &paseg->achn[ichn];
-            if (pchn->grf & 0x40000000)
-                goto next;
-            SO *pso;
-            XF *pxf;
-            BindAsegChn(paseg, paloRoot, pchn, &pso, &pxf);
-            if (pxf) {
-                func_001F8668(pso, 0);
-                ACTASEG *pact = (ACTASEG *)PvAllocAct(0x2C);
-                pact->act.vtable = D_002CAF08;
-                pact->act.kind = 0;
-                if (pchn->grf & 0x80000000)
-                    pact->panimAlt = pchn->panim;
-                else
-                    pact->panim = pchn->panim;
-                pact->act.palo = (ALO *)pso;
-                pact->act.pxf = pxf;
-                pact->act.priority = paseg->priorityAct;
-                pact->act.xfk = (grfapl & 1) ? 7 : 5;
-                pact->pasega = pasega;
-                pact->pactNext = pasega->pactFirst;
-                pasega->pactFirst = pact;
-                InsertXfAct(pso, pxf, &pact->act);
-            }
-        next:;
-        } while (++ichn < paseg->cchn);
+    for (int ichn = 0; ichn < paseg->cchn; ichn++) {
+        ASEGCHN *pchn = &paseg->achn[ichn];
+        if (pchn->fStrip)
+            continue;
+        SO *pso;
+        XF *pxf;
+        BindAsegChn(paseg, paloRoot, pchn, &pso, &pxf);
+        if (pxf) {
+            func_001F8668(pso, 0);
+            ACTASEG *pact = (ACTASEG *)PvAllocAct(sizeof(ACTASEG));
+            pact->act.vtable = D_002CAF08;
+            pact->act.kind = 0;
+            if (pchn->fAlt)
+                pact->panimAlt = pchn->panim;
+            else
+                pact->panim = pchn->panim;
+            pact->act.palo = (ALO *)pso;
+            pact->act.pxf = pxf;
+            pact->act.priority = paseg->priorityAct;
+            pact->act.xfk = (grfapl & 1) ? 7 : 5;
+            pact->pasega = pasega;
+            pact->pactNext = pasega->pactFirst;
+            pasega->pactFirst = pact;
+            InsertXfAct(pso, pxf, &pact->act);
+        }
     }
     for (int ipart = 0; ipart < paseg->cpart; ipart++) {
         ASEGPART *ppart = &paseg->apart[ipart];

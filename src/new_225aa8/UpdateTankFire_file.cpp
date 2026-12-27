@@ -72,6 +72,7 @@ static inline void ConvertWorldToLo(LO *plo, QW pos, VECTORQUAD *pposLocal)
     pposLocal->q = RowDots(pmat->row[0], pmat->row[1], pmat->row[2], pposLocal->q);
 }
 
+/* sets the zoom: to frame the aimed object where it will be, or from the stick */
 extern "C" void UpdateTankFov(TANK *ptank)
 {
     if (ptank->ploAim != 0 && ptank->fFov != 0) {
@@ -128,11 +129,12 @@ int FVjoyButtonPressed(JOY *pjoy, int grfbtn);
 SO *PloLeaseCloneObject(LO *ploSource, int);
 void LaunchSoAtTarget(LAUNCH *plaunch, SO *pso);
 
+/* on a fire button: clones and launches the shot, if the tank has something to clone, and reports it to the script */
 void UpdateTankFire(TANK *ptank)
 {
     if (ptank->pjoy == 0)
         return;
-    if (FVjoyButtonPressed(ptank->pjoy, 0xFF) == 0)
+    if (FVjoyButtonPressed(ptank->pjoy, JOYBTN_Shoulders | JOYBTN_Face) == 0)
         return;
     if (ptank->ploCloneSrc != 0) {
         SO *psoClone = PloLeaseCloneObject(ptank->ploCloneSrc, 0);
@@ -153,14 +155,12 @@ s32 FIgnoreSoIntersection(SO *pso, SO *psoOther);
 
 s32 IMax(s32, s32);
 
+/* also ignores, at least partly, the objects that share the scope of the tank's clone source */
 s32 FIgnoreTankIntersection(TANK *ptank, SO *psoOther) {
     s32 result = FIgnoreSoIntersection(ptank, psoOther);
     LO *ploCloneSrc = ptank->ploCloneSrc;
-    if (ploCloneSrc != 0) {
-        if (psoOther->pscope == ploCloneSrc->pscope) {
-            result = IMax(result, 1);
-        }
-    }
+    if (ploCloneSrc != 0 && psoOther->pscope == ploCloneSrc->pscope)
+        result = IMax(result, 1);
     return result;
 }
 }
@@ -171,6 +171,7 @@ extern "C" ACT *func_0012DC18(TANK *, XF *, int, int, int, QW);
 
 extern "C" void func_0012E460(ACT **);
 
+/* starts or stops the act that turns the tank to its pan and tilt */
 void func_00226370(TANK *ptank, int fRotAct)
 {
     VU_VECTOR euler;
@@ -214,34 +215,22 @@ extern SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_2263f8(s32 initializeP, s32 priority) {
     if ((priority == 0xFFFF) && (initializeP != 0)) {
-        s32 count = B_002DD2E0 + 1;
-        B_002DD2E0 = count;
-        if (count == 1) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        count = B_002DD2E4 + 1;
-        B_002DD2E4 = count;
-        if (count == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2E8 + 1;
-        B_002DD2E8 = count;
-        if (count == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        count = B_002DD2EC + 1;
-        B_002DD2EC = count;
-        if (count == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2F0 + 1;
-        B_002DD2F0 = count;
-        if (count == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        count = B_002DD2F4 + 1;
-        B_002DD2F4 = count;
-        if (count == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

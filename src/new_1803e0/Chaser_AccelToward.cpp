@@ -13,12 +13,12 @@ extern "C" void Chaser_AccelToward(CHASER *pchaser)
 {
     if (pchaser->state != 4) {
         MATRIX3Q matGoal;
-        MATRIX3Q matYaw;
-        LoadRotateMatrixRad(&matYaw, pchaser->radYaw, g_2a2dc0);
-        matGoal = matYaw;
+        MATRIX3Q mat;
+        LoadRotateMatrixRad(&mat, pchaser->radYaw, g_2a2dc0);
+        matGoal = mat;
         if (pchaser->state != 3) {
-            ConvertXfMat(&matYaw, pchaser->pxfAngular->pxfParent, 0, &matGoal);
-            matGoal = matYaw;
+            ConvertXfMat(&mat, pchaser->pxfAngular->pxfParent, 0, &matGoal);
+            matGoal = mat;
         }
         AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(pchaser, &matGoal, pchaser->smp);
     }

@@ -24,8 +24,8 @@ void FlushCache(int);
 void LoadSprBuf__Fie(int cb, ...);
 void SaveSprBuf__FPve(void *pvDest, ...);
 void func_00201998(void);
-int func_002417F0(DMACHANNEL *, int, int); /* returns whether the channel is busy, which nobody here reads; two arguments used (src/sdk/fun_002417f0.cpp) */
-/* retail's VU_FLOAT, one quadword passed by value: a VectorHolder has the same layout. The three pointers are the blip's arrays in the scratchpad */
+int func_002417F0(DMACHANNEL *, int, int); /* returns whether the channel is busy */
+/* the three addresses are the chunk's arrays in the scratchpad */
 int FilterParticleVerticesVu0(
     MATRIX4 *velocityStep, VectorHolder stepSeconds, unsigned positions, unsigned velocities, unsigned rows, int count, int spriteKind, VECTOR *boundsMin, VECTOR *boundsMax);
 }
@@ -89,11 +89,11 @@ extern "C" void StepMovingParticles(BLIPG *blipg, float dt)
         if (blipg->cblipe <= 0) {
             blipg->Remove();
         } else {
-            QW posMaxFinal = *(QW *)&boundsMax;
+            QW maximum = *(QW *)&boundsMax;
             VectorHolder half = VectorHolderFromFloat(0.5f);
-            QW posCenter = BlendX(half.m_q, *(QW *)&boundsMin, half.m_q, posMaxFinal);
-            blipg->center = posCenter;
-            blipg->radius = LaneX(SqrtX(SquaredLength(VectorSub(posCenter, posMaxFinal)))) + blipg->radiusBase;
+            QW center = BlendX(half.m_q, *(QW *)&boundsMin, half.m_q, maximum);
+            blipg->center = center;
+            blipg->radius = LaneX(SqrtX(SquaredLength(VectorSub(center, maximum)))) + blipg->radiusBase;
         }
         PopDli(&iterator);
     }

@@ -2,16 +2,16 @@
 #include "splicesizes.h"
 #include "types.h"
 #include "gcnode.h"
+#include "sw.h"
 typedef GCNODE<SIDEBAG_SIZE> SIDEBAGNODE;
-struct SlotHeap257AB0;
 extern "C" {
 extern SIDEBAGNODE *B_002DD2C0;
 extern SIDEBAGNODE *B_002DD2C8;
 extern SIDEBAGNODE *B_00452138[];
-extern SlotHeap257AB0 B_00452148;
+extern SLOTHEAP B_00452148;
 extern unsigned g_2dd598[];
 void UnlinkSidebagNode(SIDEBAGNODE *);
-void FreeSlotheapPv(SlotHeap257AB0 *, void *);
+void FreeSlotheapPv(SLOTHEAP *, void *);
 }
 
 static inline SIDEBAGNODE *SidebagNodeFromLink(unsigned index, unsigned pool) {
@@ -21,20 +21,20 @@ static inline SIDEBAGNODE *SidebagNodeFromLink(unsigned index, unsigned pool) {
 }
 
 extern "C" void SweepSidebags(void) {
-    SIDEBAGNODE *current;
-    for (current = B_002DD2C0; current != B_002DD2C8;) {
-        if (current->links.gen != g_2dd598[0])
-            current->links.gen = g_2dd598[0];
-        SIDEBAGNODE *next = SidebagNodeFromLink(current->links.nextIndex, current->links.nextChunk);
-        current = next;
+    SIDEBAGNODE *pnode;
+    for (pnode = B_002DD2C0; pnode != B_002DD2C8;) {
+        if (pnode->links.gen != g_2dd598[0])
+            pnode->links.gen = g_2dd598[0];
+        SIDEBAGNODE *pnodeNext = SidebagNodeFromLink(pnode->links.nextIndex, pnode->links.nextChunk);
+        pnode = pnodeNext;
     }
-    while (current != 0) {
-        SIDEBAGNODE *node = current;
-        SIDEBAGNODE *next = SidebagNodeFromLink(node->links.nextIndex, node->links.nextChunk);
-        current = next;
-        if (node->links.gen != g_2dd598[0]) {
-            UnlinkSidebagNode(node);
-            FreeSlotheapPv(&B_00452148, node);
+    while (pnode != 0) {
+        SIDEBAGNODE *pnodeDead = pnode;
+        SIDEBAGNODE *pnodeNext = SidebagNodeFromLink(pnodeDead->links.nextIndex, pnodeDead->links.nextChunk);
+        pnode = pnodeNext;
+        if (pnodeDead->links.gen != g_2dd598[0]) {
+            UnlinkSidebagNode(pnodeDead);
+            FreeSlotheapPv(&B_00452148, pnodeDead);
         }
     }
 }

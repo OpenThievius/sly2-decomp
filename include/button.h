@@ -25,10 +25,12 @@ struct ASHENTRY {
     s32 nArg;
 };
 
-/* a list of up to eight pairs after its count: FAddAshOid (0x148620) appends one */
+#define ASHLIST_MAX 8
+
+/* a list of up to ASHLIST_MAX pairs after its count: FAddAshOid (0x148620) appends one */
 struct ASHLIST {
     u32 count;
-    struct ASHENTRY aentry[8];
+    struct ASHENTRY aentry[ASHLIST_MAX];
 };
 
 /* Readers: UpdateButton, FAbsorbButtonWkr, func_00149010, func_001492B0, RemoveVolbtn (buttons); CloneButton (pbutton);
@@ -37,7 +39,7 @@ struct BTN {
     /* 0x00 */ struct BUTTON *pbutton; /* CloneButton points it at the button that owns it */
     /* 0x04 */ struct ASHLIST ashOn;   /* AddBtnAseg appends to it */
     /* 0x48 */ struct ASHLIST ashOff;  /* AddBtnOffAseg appends to it */
-    /* 0x8C */ f32 field_0x8C; /* reader: InitBtn sets it to 1 (the Btn family's init) */
+    /* 0x8C */ f32 svtAsegs;   /* the speed RunBtnAsegs plays the segments at; InitBtn sets it to 1 */
     /* 0x90 */ s32 buttons;   /* the pressed state UpdateButton and FAbsorbButtonWkr pass to SetButtonButtons */
     /* 0x94 */ f32 tButtons;  /* the time of the last change */
     /* 0x98 */ f32 dtRepush;  /* how long a mode 2 button waits before it can be pressed again; negative: never released */

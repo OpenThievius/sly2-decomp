@@ -1,21 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-struct Bis;
+#include "bis.h"
 #include "alloc.h"
 #include "asega.h"
-struct EVDATA0_12F590 { int n0; int n1; int n2; int n3; float g4; float g5; float g6; };
-struct EVDATA20_12F590 { int n0; int n1; float g; };
-struct EVDATA17_12F590 { int n0; int n1; int n2; float g; };
+struct EVDATA0 { int n0; int n1; int n2; int n3; float g4; float g5; float g6; };
+struct EVDATA20 { int n0; int n1; float g; };
+struct EVDATA17 { int n0; int n1; int n2; float g; };
+/* the times in the file count sixtieths of a second */
+static const float SECONDS_PER_TICK = 1.0f / 60.0f;
+
 extern "C" {
-unsigned ReadBufferedU8(Bis *);
-int ReadBufferedS8(Bis *);
-int ReadBufferedS16(Bis *);
-int ReadBufferedS32(Bis *);
-float ReadBufferedFloat(Bis *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-int ReadBufferedRange(Bis *, void *);
+int ReadBufferedRange(BufferedStream *, LM *);
 }
 static inline void *PvAllocSwClear(int cb)
 {
@@ -38,76 +36,64 @@ static inline void *PvAllocSwCopy(int cb, void *pv)
     req.cbAlign = 0x10;
     return PvAllocSwCopyImpl__FiPv(&req, pv);
 }
-static inline void *PvLoadEvdata0(Bis *pbis)
+static inline void *PvLoadEvdata20(BufferedStream *pbis)
 {
-    EVDATA0_12F590 data;
-    data.n0 = ReadBufferedS16(pbis);
-    data.n1 = ReadBufferedS32(pbis);
-    data.n2 = ReadBufferedS32(pbis);
-    data.n3 = ReadBufferedS32(pbis);
-    data.g6 = ReadBufferedFloat(pbis);
-    data.g4 = ReadBufferedFloat(pbis);
-    data.g5 = ReadBufferedFloat(pbis);
+    EVDATA20 data;
+    data.n0 = pbis->ReadS32();
+    data.n1 = pbis->ReadS32();
+    data.g = pbis->ReadFloat();
     return PvAllocSwCopy(sizeof(data), &data);
 }
-static inline void *PvLoadEvdata20(Bis *pbis)
+extern "C" void LoadAsegEventsFromBrx(ASEG *paseg, BufferedStream *pbis, int fTime, int *pcevt, ASEGEVENT **paevt)
 {
-    EVDATA20_12F590 data;
-    data.n0 = ReadBufferedS32(pbis);
-    data.n1 = ReadBufferedS32(pbis);
-    data.g = ReadBufferedFloat(pbis);
-    return PvAllocSwCopy(sizeof(data), &data);
-}
-extern "C" void LoadAsegEventsFromBrx(void *paseg, Bis *pbis, int fTime, int *pcevt, ASEGEVENT **paevt)
-{
-    int cevt = ReadBufferedU8(pbis);
+    int cevt = pbis->ReadU8();
     *pcevt = cevt;
-    ASEGEVENT *aevt = (ASEGEVENT *)PvAllocSwClear(cevt * 0x10);
+    ASEGEVENT *aevt = (ASEGEVENT *)PvAllocSwClear(cevt * sizeof(ASEGEVENT));
     *paevt = aevt;
     for (int ievt = 0; ievt < cevt; ievt++) {
         ASEGEVENT *pevt = &aevt[ievt];
-        pevt->eatyp = ReadBufferedS8(pbis);
+        pevt->eatyp = pbis->ReadS8();
         if (fTime)
-            pevt->tLocal = ReadBufferedS16(pbis) * (1.0f / 60.0f);
+            pevt->tLocal = pbis->ReadS16() * SECONDS_PER_TICK;
         switch (pevt->eatyp) {
         case 0: {
-            EVDATA0_12F590 data;
-            data.n0 = ReadBufferedS16(pbis);
-            data.n1 = ReadBufferedS32(pbis);
-            data.n2 = ReadBufferedS32(pbis);
-            data.n3 = ReadBufferedS32(pbis);
-            data.g6 = ReadBufferedFloat(pbis);
-            data.g4 = ReadBufferedFloat(pbis);
-            data.g5 = ReadBufferedFloat(pbis);
+            EVDATA0 data;
+            data.n0 = pbis->ReadS16();
+            data.n1 = pbis->ReadS32();
+            data.n2 = pbis->ReadS32();
+            data.n3 = pbis->ReadS32();
+            data.g6 = pbis->ReadFloat();
+            data.g4 = pbis->ReadFloat();
+            data.g5 = pbis->ReadFloat();
             pevt->pv = PvAllocSwCopy(sizeof(data), &data);
             break;
         }
         case 3:
-            pevt->g = ReadBufferedS16(pbis) * (1.0f / 60.0f);
-            pevt->id = ReadBufferedS16(pbis);
+            pevt->g = pbis->ReadS16() * SECONDS_PER_TICK;
+            pevt->id = pbis->ReadS16();
             break;
         case 5:
-            *(float *)&pevt->pv = ReadBufferedS16(pbis) * (1.0f / 60.0f);
-            pevt->g = ReadBufferedFloat(pbis);
+            *(float *)&pevt->pv = pbis->ReadS16() * SECONDS_PER_TICK;
+            pevt->g = pbis->ReadFloat();
             break;
         case 7:
         case 8:
-            pevt->id = ReadBufferedS32(pbis);
-            pevt->g = ReadBufferedFloat(pbis);
+            pevt->id = pbis->ReadS32();
+            pevt->g = pbis->ReadFloat();
             break;
         case 13:
         case 14:
         case 15:
         case 16:
-            pevt->id = ReadBufferedS32(pbis);
-            pevt->n = ReadBufferedS32(pbis);
+            pevt->id = pbis->ReadS32();
+            pevt->n = pbis->ReadS32();
             break;
         case 17:
-            pevt->pv = PvAllocSwClear(0x10);
-            ((EVDATA17_12F590 *)pevt->pv)->n0 = ReadBufferedS32(pbis);
-            ((EVDATA17_12F590 *)pevt->pv)->n1 = ReadBufferedS32(pbis);
-            ((EVDATA17_12F590 *)pevt->pv)->n2 = ReadBufferedS32(pbis);
-            ((EVDATA17_12F590 *)pevt->pv)->g = ReadBufferedFloat(pbis);
+            pevt->pv = PvAllocSwClear(sizeof(EVDATA17));
+            ((EVDATA17 *)pevt->pv)->n0 = pbis->ReadS32();
+            ((EVDATA17 *)pevt->pv)->n1 = pbis->ReadS32();
+            ((EVDATA17 *)pevt->pv)->n2 = pbis->ReadS32();
+            ((EVDATA17 *)pevt->pv)->g = pbis->ReadFloat();
             break;
         case 20:
             pevt->pv = PvLoadEvdata20(pbis);
@@ -115,20 +101,20 @@ extern "C" void LoadAsegEventsFromBrx(void *paseg, Bis *pbis, int fTime, int *pc
         case 1:
         case 2:
         case 21:
-            pevt->id = ReadBufferedS16(pbis);
+            pevt->id = pbis->ReadS16();
             break;
         case 4:
         case 11:
         case 12:
         case 22:
-            pevt->id = ReadBufferedS32(pbis);
+            pevt->id = pbis->ReadS32();
             break;
         case 24: {
-            char *pb = (char *)PvAllocSw(0x18);
-            ReadBufferedRange(pbis, pb);
-            ReadBufferedRange(pbis, pb + 8);
-            ReadBufferedRange(pbis, pb + 0x10);
-            pevt->pv = pb;
+            LM *alm = (LM *)PvAllocSw(3 * sizeof(LM));
+            ReadBufferedRange(pbis, &alm[0]);
+            ReadBufferedRange(pbis, &alm[1]);
+            ReadBufferedRange(pbis, &alm[2]);
+            pevt->pv = alm;
             break;
         }
         case 6:

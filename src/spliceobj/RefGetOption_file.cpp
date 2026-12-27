@@ -109,7 +109,7 @@ CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **a
     return prefResult;
 }
 
-// Builds a list of count refs, read from the int array at the start of the object, and returns it as a ref to the head pair.
+// Builds a list of count refs, read as otyp from the 4-byte slots at the start of the object, and returns it as a ref to the head pair.
 extern "C" CRef *func_00200F58(CRef *pret, int count, int otyp, BASIC *pbasic)
 {
     if (count == 0) {

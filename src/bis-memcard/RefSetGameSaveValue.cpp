@@ -7,7 +7,7 @@ extern SW B_003DD490;
 extern "C" {
 CRef RefSetSaveValue(SAVEVARS *, SAVEPATH *, const CRef *, SAVEDATA *);
 
-/* the same with the value to store; the CRef comes back through the caller's slot (declared in gamesave.h) */
+/* stores a save value with the world's save variables */
 CRef RefSetGameSaveValue(SAVEPATH *path, const CRef &value, SAVEDATA *data) {
     return RefSetSaveValue(&B_003DD490.savevars, path, &value, data);
 }

@@ -13,7 +13,7 @@ extern "C" CRef func_00125510(int carg, CRef *aref, CFrame *pframe)
             if (pframeCur == 0 || pframeCur->cpframeParent != 1)
                 goto fail;
         }
-        CRef *pref = pframeCur->apframeParent[0]->PrefFindBinding(aref[0].m_tag.m_n, 1);
+        CRef *pref = pframeCur->apframeParent[0]->PrefFindBinding(aref[0].m_tag.m_symid, 1);
         if (pref != 0)
             return *pref;
     }

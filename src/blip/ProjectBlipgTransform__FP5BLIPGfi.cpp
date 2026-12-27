@@ -23,6 +23,11 @@ MATRIX4 BuildVelocityStepMatrix(EMITDV *);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
 }
 
+static inline float Min(float a, float b)
+{
+    return a <? b;
+}
+
 /* a vector as a point transformed by a matrix (rotation rows, then the translation row) */
 static inline QW TransformPointByMatrix(QW vector, const MATRIX4 &matrix)
 {
@@ -80,7 +85,7 @@ void ProjectBlipgTransform(BLIPG *blipg, float dt, int)
             }
             case BLIP_MOTION_CURVE: {
                 float timeLeft = velocity->w - g_2dded0.t;
-                EvaluateBezierPos__FfffP6VECTORN63(timeLeft, timeLeft <? g_2dded0.dt, 1.0f, *(QW *)oldPos, *(QW *)velocity,
+                EvaluateBezierPos__FfffP6VECTORN63(timeLeft, Min(timeLeft, g_2dded0.dt), 1.0f, *(QW *)oldPos, *(QW *)velocity,
                                                    *(QW *)&((BLIPSPR *)blip->psp)[index].vel, *(QW *)&((BLIPSPR *)blip->psp)[index].pos, (QW *)nextPos, (QW *)nextVelocity, 0);
                 if (keptIndex != index)
                     ((BLIPSPR *)blip->psp)[keptIndex] = ((BLIPSPR *)blip->psp)[index];

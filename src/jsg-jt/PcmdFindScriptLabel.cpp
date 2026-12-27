@@ -7,7 +7,7 @@ extern "C" PCMDNODE *PcmdFindScriptLabel(SCRIPT *script, int label)
     CListWalk walk(&script->slPcmd);
     PCMDNODE *cmd = (PCMDNODE *)script->slPcmd.pvFirst;
     while (cmd != 0) {
-        if (cmd->pcmd.type == 9 && cmd->pcmd.oid == label)
+        if (cmd->pcmd.type == PCMDK_Label && cmd->pcmd.oid == label)
             break;
         cmd = cmd->pcmdNext;
     }

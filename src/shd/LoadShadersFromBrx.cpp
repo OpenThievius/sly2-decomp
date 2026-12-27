@@ -8,7 +8,7 @@ extern SW B_003DD490;
 extern "C" {
 void func_001EAE40(BufferedStream *);
 void LoadBitmapsFromBrx(BufferedStream *);
-int func_001ED7A8(int, BufferedStream *);
+MAT *func_001ED7A8(int, BufferedStream *);
 void LoadShdFromBrx(BufferedStream *, SHD *);
 void func_0020F640(void *, BufferedStream *);
 void *PqwVifsBitmapUpload__Fi(void *, int);
@@ -18,44 +18,44 @@ void AppendSlEntry(SL *, void *);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 }
-extern int B_003DD000;
-extern int *B_003DD004;
-extern int B_003DCFE8;
+extern int B_003DD000; /* the number of materials */
+extern MAT **B_003DD004;
+extern int B_003DCFE8; /* the number of shaders */
 extern SHD *B_003DCFEC;
 extern unsigned int B_003DCFA0;
 extern void *B_003DCFA8[];
-void LoadShadersFromBrx(void *arg0, void *arg1, BufferedStream *pbis) {
+void LoadShadersFromBrx(void *gsb, void *zpr, BufferedStream *pbis) {
     ALLOCREQ request;
     func_001EAE40(pbis);
     LoadBitmapsFromBrx(pbis);
     B_003DD000 = pbis->ReadU16();
-    request.cb = B_003DD000 * 4;
+    request.cb = B_003DD000 * sizeof(MAT *);
     request.cbAlign = 0x10;
-    B_003DD004 = (int *)AllocateZeroedBackMemory(&request);
-    for (int index = 0; index < B_003DD000; index++) {
-        B_003DD004[index] = func_001ED7A8(0, pbis);
+    B_003DD004 = (MAT **)AllocateZeroedBackMemory(&request);
+    for (int imat = 0; imat < B_003DD000; imat++) {
+        B_003DD004[imat] = func_001ED7A8(0, pbis);
     }
     B_003DCFE8 = pbis->ReadU16();
-    request.cb = B_003DCFE8 * 0x2C;
+    request.cb = B_003DCFE8 * sizeof(SHD);
     request.cbAlign = 0x10;
     B_003DCFEC = (SHD *)AllocateZeroedBackMemory(&request);
-    for (int index = 0; index < B_003DCFE8; index++) {
-        LoadShdFromBrx(pbis, &B_003DCFEC[index]);
+    for (int ishd = 0; ishd < B_003DCFE8; ishd++) {
+        LoadShdFromBrx(pbis, &B_003DCFEC[ishd]);
     }
-    func_0020F640(arg0, pbis);
-    void *upload = PqwVifsBitmapUpload__Fi(arg1, 3);
-    if (upload != 0 && B_003DCFA0 < 0x10) {
+    func_0020F640(gsb, pbis);
+    void *upload = PqwVifsBitmapUpload__Fi(zpr, 3);
+    if (upload != 0 && B_003DCFA0 < BITMAP_UPLOAD_MAX) {
         B_003DCFA8[B_003DCFA0++] = upload;
     }
     FillShaders__Fi();
-    for (int index = 0; index < B_003DCFE8; index++) {
-        SHD *shader = &B_003DCFEC[index];
-        if (shader->grf & 0x40) {
-            request.cb = 0x1C;
+    for (int ishd = 0; ishd < B_003DCFE8; ishd++) {
+        SHD *pshd = &B_003DCFEC[ishd];
+        if (pshd->grf & SHD_GRF_FRAMES) {
+            request.cb = sizeof(SHDFRAMES);
             request.cbAlign = 0x10;
-            SHDFRAMES *entry = (SHDFRAMES *)AllocateZeroedFrontMemory(&request);
-            func_001EB678(shader, entry);
-            AppendSlEntry(&B_003DD490.slShdframes, entry);
+            SHDFRAMES *pframes = (SHDFRAMES *)AllocateZeroedFrontMemory(&request);
+            func_001EB678(pshd, pframes);
+            AppendSlEntry(&B_003DD490.slShdframes, pframes);
         }
     }
 }

@@ -11,7 +11,7 @@ extern "C" int g_savedata_3e0ea8;
 /* Resets a slot, keeping the options, and writes it to its file. */
 extern "C" int InitAndWriteSaveSlot(SAVE *save, SLOT *slot)
 {
-    char path[0x50];
+    char path[SAVE_PATH_SIZE];
 #ifdef VERSION_EU
     if (g_savedata_3e0ea8 != 0)
         ValidateSaveData(&g_savedata_3e0ea8, slot);
@@ -23,10 +23,6 @@ extern "C" int InitAndWriteSaveSlot(SAVE *save, SLOT *slot)
 
 /* PAL only: US has no such function */
 #ifdef VERSION_EU
-#include "sly2.h"
-#include "memcard.h"
-extern "C" void BuildSlotFilePath(SAVE *, SLOT *, char *);
-extern "C" int CreateMemoryCardFile(SAVE *, char *, SLOT *, int);
 extern "C" int OpenMemoryCardFile(SAVE *, const char *, int, int *);
 extern "C" int CloseMemoryCardFile(SAVE *, int);
 
@@ -35,7 +31,7 @@ extern "C" int CloseMemoryCardFile(SAVE *, int);
 /* Writes a slot to its file when the card has no such file yet. */
 extern "C" int CreateMissingSaveSlot(SAVE *save, SLOT *slot)
 {
-    char path[0x50];
+    char path[SAVE_PATH_SIZE];
     BuildSlotFilePath(save, slot, path);
     int cardFile = -1;
     if (OpenMemoryCardFile(save, path, CARD_OPEN_READ, &cardFile) == 0) {

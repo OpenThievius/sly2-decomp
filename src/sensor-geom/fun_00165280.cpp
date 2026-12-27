@@ -2,18 +2,16 @@
 #include "job.h"
 #include "stackframe.h"
 #include "sw.h"
+#include "cref.h"
 #include "jobmgr.h"
 #include "causescope.h"
-/* cref.h's CRef without its members: the result and the argument are released by the explicit CRef_Destruct calls. */
-struct CRefX { int tagk; int n; CRefX() {} CRefX(const CRefX &); };
 extern "C" {
 extern SW B_003DD490;
 extern const char RO_002A5238[]; // "oidPoCurrent"
-void CRef_Destruct(CRefX *);
 extern "C" void OrderTasks(int *, TASK ***);
 TASK *PloFindSwObject_thunk(SW *, int, int, void *);
 void SetTaskState(TASK *, int);
-void func_001D8B20(CRefX *, CRefX *, const char *, int);
+CRef func_001D8B20(const CRef &value, const char *first, ...);
 }
 extern "C" void func_00165280(JOBMGR *self)
 {
@@ -37,13 +35,7 @@ extern "C" void func_00165280(JOBMGR *self)
     SetTaskState(ptaskRestart, 1);
     int oidPo = ptaskRestart->field_0xC0;
     if (oidPo != -1) {
-        CRefX result;
-        CRefX value;
-        value.tagk = 0x15; // TAGK_S32
-        value.n = oidPo;
-        func_001D8B20(&result, &value, RO_002A5238, 0);
-        CRef_Destruct(&result);
-        CRef_Destruct(&value);
+        func_001D8B20(CRef(oidPo, TAGK_S32), RO_002A5238, 0);
     }
     for (int index = 0; index < ctask; index++) {
         TASK *ptask = aptask[index];

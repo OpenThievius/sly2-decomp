@@ -1,12 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// func_00147F40: the world's per-frame root update (UpdateSw calls it). It takes the camera's position and zone mask (CM::mat
-// row 3, CM::field_0x14) and the focus object's position, and when either point moved more than 500 units since the last full
-// pass, or the zone mask changed, restarts the pass (SW::field_0x39A4 = 0) and records the new points (SW::grfzonPass,
-// posCameraPass, posFocusPass). Then it walks the root list (SW::dlRoot, ROOT entries) up to field_0x39A4 and decides for each
-// root whether its object is active, from the object's kind (LO::grfo bits 52 to 55): 1 always, 2 never (both leave the root
-// list), 0 near the camera, 3 near the focus (within LO::radius, and only in the camera's zones, LO::grfoBytes.grfzon). A
-// root far from where it was last judged is retracted (RetractSwRoot, moved to the end and judged again later). An object that
-// changes state is entered in or removed from SW::dlRootNext and told through LO slot 23 or slot 22.
 #include "sw.h"
 #include "po.h"
 #include "cm.h"
@@ -15,7 +7,7 @@
 #include "vu0inline.h"
 
 extern CM B_002DDF40;          /* the camera manager */
-extern float D_002BD450[4];    /* 500.0: how far a point may move before the pass restarts */
+extern float D_002BD450[4];    /* [0]: how far a point may move before the pass restarts */
 
 extern "C" {
 PO *PpoSwFocusBase(SW *psw);
@@ -27,6 +19,9 @@ void AppendDlEntry(DL *pdl, void *pv);
 void RemoveDlEntry(DL *pdl, void *pv);
 }
 
+/* The world's per-frame update of its root objects: each is entered in or removed from dlRootNext by its LOACTIVE kind. A root whose
+   object cannot change before the pass restarts is retracted, past field_0x39A4, and skipped until then. The pass restarts when the camera
+   or the focus object has moved too far since it began, or the camera's zones changed. */
 extern "C" void func_00147F40(SW *psw)
 {
     QW posCamera = B_002DDF40.mat.row[3];
@@ -56,39 +51,39 @@ extern "C" void func_00147F40(SW *psw)
         LO *plo = proot->plo;
         DL *pdlNext;
         QW pos;
-        float d;
-        s64 kind = (s64)(plo->grfo << 8) >> 60;
+        float dist;
+        s64 kind = LO_ACTIVE_KIND(plo->grfo);
 
         switch (kind) {
-        case 2:
+        case LOACTIVE_Never:
             fActive = 0;
             RemoveSwRootRaw(psw, proot);
             break;
-        case 1:
+        case LOACTIVE_Always:
             fActive = 1;
             RemoveSwRootRaw(psw, proot);
             break;
-        case 0:
+        case LOACTIVE_NearCamera:
             if (!(grfzone & plo->grfoBytes.grfzon)) {
                 fActive = 0;
                 RetractSwRoot(psw, proot);
             } else {
                 pos = PosLoWorld(plo);
-                d = LaneX(SqrtX(SquaredLength(VectorSub(pos, posCamera)))) - plo->radius;
-                fActive = d < 0.0f;
-                if (D_002BD450[0] < __builtin_fabsf(d) - dposCamera) {
+                dist = LaneX(SqrtX(SquaredLength(VectorSub(pos, posCamera)))) - plo->radius;
+                fActive = dist < 0.0f;
+                if (D_002BD450[0] < __builtin_fabsf(dist) - dposCamera) {
                     RetractSwRoot(psw, proot);
                 }
             }
             break;
-        case 3:
+        case LOACTIVE_NearFocus:
             if (!(grfzone & plo->grfoBytes.grfzon)) {
                 fActive = 0;
             } else {
                 pos = PosLoWorld(plo);
-                d = LaneX(SqrtX(SquaredLength(VectorSub(pos, posFocus)))) - plo->radius;
-                fActive = d < 0.0f;
-                if (D_002BD450[0] < __builtin_fabsf(d) - dposFocus) {
+                dist = LaneX(SqrtX(SquaredLength(VectorSub(pos, posFocus)))) - plo->radius;
+                fActive = dist < 0.0f;
+                if (D_002BD450[0] < __builtin_fabsf(dist) - dposFocus) {
                     RetractSwRoot(psw, proot);
                 }
             }

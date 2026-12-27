@@ -596,12 +596,12 @@ extern "C" float GRandInRange(float, float);
 
 extern "C" SMT *PsmtChooseRandom(SM *psm, int cpsmt, SMT **apsmt)
 {
-    float g = 0.0f;
-    for (int ipsmt = 0; ipsmt < cpsmt; ipsmt++) g += apsmt[ipsmt]->g;
-    g = GRandInRange(0.0f, g);
+    float total = 0.0f;
+    for (int ipsmt = 0; ipsmt < cpsmt; ipsmt++) total += apsmt[ipsmt]->g;
+    total = GRandInRange(0.0f, total);
     for (int ipsmt = 0; ipsmt < cpsmt; ipsmt++) {
-        g -= apsmt[ipsmt]->g;
-        if (g <= 0.0f) return apsmt[ipsmt];
+        total -= apsmt[ipsmt]->g;
+        if (total <= 0.0f) return apsmt[ipsmt];
     }
     return 0;
 }

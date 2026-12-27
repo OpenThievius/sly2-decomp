@@ -7,7 +7,6 @@ extern "C" {
 extern AFFINE2D RO_002A3A10; // the identity
 void ClearSle(void *);
 
-
 // Empties a slot: no character, no mask and neutral colors.
 void ClearMovieSlot(SLOT *slot) {
     slot->pchar = 0;

@@ -36,8 +36,8 @@ static inline float GLimit(float g, float gMin, float gMax)
     return g;
 }
 
-/* one ray of a gadget's blast: the first absorber it hits gets a weapon record in awkr, once per object, and its root, if it has
-   physics, is pushed along the ray */
+/* one ray of a gadget's blast: the absorber of what it hits first gets a weapon record in awkr, once per object, and its root,
+   if it has physics, is pushed along the ray */
 void AddGadgetBurstWkr(SO *psoSource, int grftak, int damage, QW posStart, QW posEnd, int cpso, SO **apso, int cwkrMax, int *pcwkr, WKR *awkr)
 {
     LSG lsg;

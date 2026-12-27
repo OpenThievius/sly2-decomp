@@ -4,7 +4,7 @@ extern "C" void SetSwFocusOverride(SW *, int);
 void func_002102A0(SW *psw)
 {
     SetSwFocusOverride(psw, 0);
-    // Slot 24 of every object in the world, list by list; the list of a class is reached by its byte offset.
+    // Calls Slot24 on every object in the world, class by class; a class's list is reached by its byte offset.
     for (int cid = 0; cid < 199; cid++) {
         SL *psl = (SL *)((char *)psw->aslCid + cid * 12);
         LO *plo = (LO *)psl->pvFirst;

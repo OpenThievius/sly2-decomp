@@ -76,18 +76,18 @@ struct JOY {
     /* 0x103C */ f32 xStick;    /* FReadJoy: the left stick (or the pad), x */
     /* 0x1040 */ f32 yStick;    /* y */
     /* 0x1044 */ f32 uStickLeft; /* its magnitude: UpdateJoyNavX/Y compare it with 0.8 and 0.25 */
-    /* 0x1048 */ u8 field_0x1048; /* GetJoyXYDeflection's two byte outputs for the left stick (FReadJoy passes their addresses) */
-    /* 0x1049 */ u8 field_0x1049;
+    /* 0x1048 */ u8 rawXLeft;   /* the left stick's bytes at the last read (ReadAnalogStick keeps them) */
+    /* 0x1049 */ u8 rawYLeft;
     u8 unknown_0x104A[0x2];
-    /* 0x104C */ s32 field_0x104C; /* GetJoyXYDeflection's int output for the left stick; SetJoyJoys clears it */
+    /* 0x104C */ s32 fStickLeftActive; /* the left stick has moved or left the middle (ReadAnalogStick); SetJoyJoys clears it */
     /* 0x1050 */ struct LM lmLeft[4]; /* the left stick's limits: SetJoyJoys resets them, FReadJoy passes them on */
     /* 0x1070 */ f32 xStickRight; /* FReadJoy: the right stick, x */
     /* 0x1074 */ f32 yStickRight;
     /* 0x1078 */ f32 uStickRight;
-    /* 0x107C */ u8 field_0x107C; /* the right stick's byte outputs */
-    /* 0x107D */ u8 field_0x107D;
+    /* 0x107C */ u8 rawXRight;  /* the right stick's bytes at the last read */
+    /* 0x107D */ u8 rawYRight;
     u8 unknown_0x107E[0x2];
-    /* 0x1080 */ s32 field_0x1080; /* the right stick's int output; SetJoyJoys clears it */
+    /* 0x1080 */ s32 fStickRightActive; /* the same for the right stick; SetJoyJoys clears it */
     /* 0x1084 */ struct LM lmRight[4]; /* the right stick's limits */
     /* 0x10A4 */ f32 dxStickLeft;  /* FReadJoy: the left stick's change per second */
     /* 0x10A8 */ f32 dyStickLeft;

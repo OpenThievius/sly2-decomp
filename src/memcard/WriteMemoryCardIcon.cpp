@@ -29,7 +29,7 @@ static inline int MinInt(int first, int second) { return (first < second) ? firs
 extern "C" int WriteMemoryCardIcon(SAVE *save, const char *directory)
 {
     CStackFrame frame;
-    char path[0x50];
+    char path[SAVE_PATH_SIZE];
     sprintf(path, RO_002A6CB8, directory, RO_002A6CA0);
     int cardFile = -1;
     int error = OpenMemoryCardFile(save, path, CARD_OPEN_CREATE_WRITE, &cardFile);

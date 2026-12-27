@@ -5,6 +5,8 @@
 #define SLY2_ROGWINDOW_H
 #include "types.h"
 
+struct RTALO;
+
 struct ROGWINDOW {
     /* 0x00 */ s32 width;
     /* 0x04 */ s32 height;
@@ -13,7 +15,7 @@ struct ROGWINDOW {
     /* 0x14 */ QW *aqwTarget;
     /* 0x18 */ s32 cqwTexture;  /* the packet that selects the target as the texture */
     /* 0x1C */ QW *aqwTexture;
-    /* 0x20 */ void *pcamobj;
+    /* 0x20 */ struct RTALO *pcamobj; /* the RTALO shown in the window, 0 while it is free */
     u8 unknown_0x24[0x4];
 };
 #endif

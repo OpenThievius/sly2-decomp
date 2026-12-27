@@ -1,13 +1,15 @@
-extern "C" const float RO_002C0C00;
+#include "cg.h"
+
+extern "C" const float RO_002C0C00; /* the tolerance: a point this near to a line is on it */
 
 int CbskFromG(float gDist)
 {
-    float f0 = RO_002C0C00;
-    if (f0 < gDist) {
-        return 0;
+    float epsilon = RO_002C0C00;
+    if (epsilon < gDist) {
+        return CBSK_Front;
     }
-    if (gDist < -f0) {
-        return 1;
+    if (gDist < -epsilon) {
+        return CBSK_Back;
     }
-    return 2;
+    return CBSK_On;
 }

@@ -1,11 +1,15 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "amb.h"
-struct E { int kind; };
-extern "C" char B_003DD040;
-extern "C" E *func_001FD028(void *, int);
+#include "sndsystem.h"
+
+extern "C" SNDSYSTEM B_003DD040;
+extern "C" s32 *func_001FD028(SNDSYSTEM *, s32);
+
 extern "C" int GetAmbKind(AMB *pamb)
 {
-    E *e = func_001FD028(&B_003DD040, pamb->sfxid);
+    s32 *pkind = func_001FD028(&B_003DD040, pamb->sfxid);
     int kind = -1;
-    if (e) kind = e->kind;
+    if (pkind)
+        kind = *pkind;
     return kind;
 }

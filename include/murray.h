@@ -30,6 +30,8 @@ enum MURRAYS {
     MURRAYS_Pipe = 20
 };
 
+#define CID_MURRAY 0x36 /* MURRAY's class in the class table */
+
 struct MURRAY : JT {
     void *PvCarry() { return (char *)this + 0x1910; } /* Murray's carry part, CarryThrow_Init's second one (JT::PvCarry is the first, at 0x11B0): InitMurray, PostMurrayLoad, GetMurrayCpdefi, HandleMurrayMessage, UpdateMurrayActive and func_001B8450 pass its address */
     u8 runBlendA[0xB0]; /* reader: InitMurray (7) starts a run blend part here (func_0020B840); SetMurrayCarryState passes it to ResetRunBlendFootsteps */

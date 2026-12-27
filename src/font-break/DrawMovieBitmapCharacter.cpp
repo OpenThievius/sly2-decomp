@@ -101,9 +101,9 @@ void DrawMovieBitmapCharacter(BITMAPCHARACTER *pcharacter, AFFINE2D *pmatrix, SH
     pparam->limit = 0x7FFF;
     u8 *tag = g_2dea28.pbCur;
     AddVifTag(&g_2dea28, DMA_TAG_CNT);
-    AddUnpack(&g_2dea28, VIF_UNPACK_V4_32(4, 0xC000), (int *)&mat, 16);
-    AddUnpack(&g_2dea28, VIF_UNPACK_V4_32(3, 0xC004), (int *)pparam, 12);
-    if (pcharacter->kind == 6)
+    AddUnpack(&g_2dea28, VIF_UNPACK_V4_32(4, 0), (int *)&mat, 16);
+    AddUnpack(&g_2dea28, VIF_UNPACK_V4_32(3, 4), (int *)pparam, 12);
+    if (pcharacter->kind == MOVIE_CHARACTER_WINDOW)
         AddDirect(&g_2dea28, pcharacter->pbitmap->cqw, pcharacter->pbitmap->pqw);
     else
         AddDirect(&g_2dea28, pcharacter->field_0x1C, pcharacter->pqw);
@@ -115,7 +115,7 @@ void DrawMovieBitmapCharacter(BITMAPCHARACTER *pcharacter, AFFINE2D *pmatrix, SH
     pentry->kind = 0x15;
     pentry->zSort = pparam->base + (float)(pcharacter->pblot->order << 0x12);
     pentry->pqwPacket = (u32 *)EE_PHYSICAL((sptr)tag);
-    if (pcharacter->kind == 6)
+    if (pcharacter->kind == MOVIE_CHARACTER_WINDOW)
         pentry->nExtra = pcharacter->field_0x1C;
     else
         pentry->nExtra = pcharacter->field_0x18;

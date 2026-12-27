@@ -13,6 +13,14 @@ struct BLOT;
 struct JT;
 struct STEP;
 
+/* BINOC::state and BINOCHUD::state */
+enum BINOCS {
+    BINOCS_Nil = -1, /* away */
+    BINOCS_Raise = 0,
+    BINOCS_Up = 1,
+    BINOCS_Lower = 2
+};
+
 /* the binocular view's blots and recon object, inside BINOC from 0x24 */
 struct BINOCHUD {
     /* 0x00 */ BINOC *pbinoc;  /* InitBinocHud */

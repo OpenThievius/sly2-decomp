@@ -2,6 +2,8 @@
 #include "sw.h"
 #include "clock.h"
 #include "fbsprite.h"
+#define HUDBLOT_COUNT 4
+
 struct SMPA20F7E0;
 extern "C" {
 int IsBlotMovieDrawn(SPRITEMOVIE *);
@@ -10,12 +12,12 @@ void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, int);
 extern char D_002C3E88;
 extern float D_002C3E80;
-static inline float Clamp(float value, float low) { return value < low ? low : value; }
-void UpdateSwHudBlots(SW *owner)
+static inline float ClampLow(float value, float low) { return value < low ? low : value; }
+void UpdateSwHudBlots(SW *psw)
 {
     float level = 0.0f;
-    for (int index = 0; index < 4; index++) {
-        HUDBLOT *blot = &owner->ahudblot[index];
+    for (int iblot = 0; iblot < HUDBLOT_COUNT; iblot++) {
+        HUDBLOT *blot = &psw->ahudblot[iblot];
         SPRITEMOVIE *movie = (SPRITEMOVIE *)blot->plo;
         if (movie == 0 || IsBlotMovieDrawn(movie) == 0) {
             blot->fresh = 1;
@@ -28,15 +30,15 @@ void UpdateSwHudBlots(SW *owner)
                 movie->pxf->f = ApproachValueClampingVelocity(movie->pxf->f, blot->velocity, level, g_2dded0.dt, (SMPA20F7E0 *)&D_002C3E88, &blot->velocity);
             }
             level += D_002C3E80;
-            if (index == 3) {
+            if (iblot == HUDBLOT_COUNT - 1) {
                 float now = g_2dded0.t;
-                float remaining = owner->tEmit - now;
-                int stamp = (int)Clamp(remaining, 0.0f);
-                if (stamp != owner->emitStamp) {
+                float remaining = psw->tEmit - now;
+                int csec = (int)ClampLow(remaining, 0.0f);
+                if (csec != psw->emitStamp) {
                     int kind = 0x31;
-                    if (stamp & 1) kind = 0x30;
+                    if (csec & 1) kind = 0x30;
                     SetEmitterUnpositioned(NewEmitter(kind), 0);
-                    owner->emitStamp = stamp;
+                    psw->emitStamp = csec;
                 }
             }
         }

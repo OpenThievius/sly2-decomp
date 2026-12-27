@@ -55,7 +55,7 @@ static inline float GLimitLm(LM *plm, float g)
 }
 
 /* v in the frame of the rotation *pmat */
-// steer-ok: a helper, so the address of the matrix is computed once for its three rows
+// steer-ok: retail computes the address of matHeading once for its three rows; RowDots on the rows directly scores 32
 static inline QW RotateIntoMatrix(const MATRIX3Q *pmat, QW v)
 {
     return RowDots(pmat->row[0], pmat->row[1], pmat->row[2], v);

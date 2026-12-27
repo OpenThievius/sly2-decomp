@@ -7,7 +7,7 @@ void PlaceSpriteInstance(SPRITE *sprite, int id, int iinst, AFFINE2D *xf, RGBA *
 {
     float start = 0.0f;
     int ilabel;
-    if (id == 0x314) {
+    if (id == ROOT_SPRITE_LABEL) {
         ilabel = sprite->ilabelPending;
         if (ilabel != -1) {
             sprite->ilabelPending = -1;

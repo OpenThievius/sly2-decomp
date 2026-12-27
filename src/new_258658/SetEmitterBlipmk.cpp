@@ -7,14 +7,14 @@ extern float g_2bde00;
 extern B16 D_002BDDF0;
 extern "C" void SetEmitterBlipmk(EMITTER *emitter, int blipmk)
 {
-    EMITPARAMS *blk = PemitblipEnsureEmitter(emitter, 1);
-    if (blk->kind == blipmk || emitter->pemitb->params.kind != 0)
+    EMITPARAMS *params = PemitblipEnsureEmitter(emitter, 1);
+    if (params->kind == blipmk || emitter->pemitb->params.kind != 0)
         return;
-    blk->kind = blipmk;
+    params->kind = blipmk;
     if (blipmk != 1) {
         if (blipmk == 2)
-            *(B16 *)&blk->payload = D_002BDDF0;
+            *(B16 *)&params->payload = D_002BDDF0;
     } else {
-        *(float *)&blk->payload = g_2bde00;
+        params->payloadFloat = g_2bde00;
     }
 }

@@ -12,6 +12,22 @@ struct SAVEPATH {
     /* 0x4 */ u16 *asymid;
 };
 
+/* SAVEVARREC::savek */
+enum SAVEK {
+    SAVEK_Group = -1, /* a group of records, no value */
+    SAVEK_Int0 = 0,   /* 0, 1, 2, 9 and 10 are read and written as a word */
+    SAVEK_Int1 = 1,
+    SAVEK_Int2 = 2,
+    SAVEK_Float = 3,
+    SAVEK_Bool = 4,   /* one word, or one bit per element */
+    SAVEK_Vector = 5,
+    SAVEK_Clq = 6,
+    SAVEK_Lm = 7,
+    SAVEK_Smp = 8,
+    SAVEK_Int9 = 9,
+    SAVEK_Int10 = 10
+};
+
 /* one record (0xA bytes): a name, the kind of its value and where that lies */
 struct SAVEVARREC {
     /* 0x0 */ s16 symid;
@@ -56,6 +72,20 @@ typedef char check_SAVEVARREC_size[(sizeof(struct SAVEVARREC) == 0xA) ? 1 : -1];
 typedef char check_SAVEVARS_size[(sizeof(struct SAVEVARS) == 0xE4) ? 1 : -1];
 typedef char check_SAVEVARLOC_size[(sizeof(struct SAVEVARLOC) == 0x8) ? 1 : -1];
 #endif
+
+/* the sum of the bytes, which the save data keeps of the variables' records to tell their layout */
+static __inline__ int NChecksum(const u8 *pb, int cb)
+{
+    int sum = 0;
+    for (; cb != 0; cb--)
+        sum += *pb++;
+    return sum;
+}
+
+static __inline__ int NChecksumSaveVars(struct SAVEVARS *psavevars)
+{
+    return NChecksum((const u8 *)psavevars->arec, psavevars->crec * sizeof(struct SAVEVARREC));
+}
 
 #ifdef __cplusplus
 /* Functions that several sources call. */

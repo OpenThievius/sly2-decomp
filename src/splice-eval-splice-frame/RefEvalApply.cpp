@@ -3,9 +3,9 @@
 #include "timedcall.h"
 #include "pairhandle.h"
 #include "splicenodes.h"
-#define SCRIPT_TAG_EMPTY_LIST ((TAGK)0)
+#include "splicetokens.h"
 struct ListRef : NilRef {
-    void SetEmptyList() { Decref(); SetTag(SCRIPT_TAG_EMPTY_LIST); }
+    void SetEmptyList() { Decref(); SetTag((TAGK)SCRIPTTOKEN_EmptyList); }
 };
 extern "C" {
 void CFrame_DeletingDestructor(CFrame *, int);
@@ -28,92 +28,93 @@ struct FrameHandle {
         }
     }
 };
-struct ENTRY { CRef (*fn)(int, CRef *, CFrame *); int count; int hasRest; };
+// a built-in function: its code, how many arguments it requires and whether it takes more
+struct BIFENTRY { CRef (*pfn)(int, CRef *, CFrame *); int crefReq; int fVarArg; };
 typedef CRef (*METHODFUNCTION)(BASIC *, int, CRef *);
 extern "C" {
 CRef RefEval(CPair *, CFrame *);
 CRef RefEvalProcBody(CProc *, CFrame *);
 CRef CFrame_RefAddBinding(CFrame *, int, CRef *);
-extern ENTRY D_002BBB90[];
+extern BIFENTRY D_002BBB90[];
 }
 
-extern "C" CRef RefEvalApply(CPair *expr, CFrame *env)
+extern "C" CRef RefEvalApply(CPair *ppair, CFrame *pframe)
 {
     ListRef result;
-    ENTRY *entry = 0;
-    CProc *proc = 0;
-    CMethod *callee = 0;
-    CPair *call = expr->ref.m_tag.m_ppair;
-    CRef kind = RefEval(call, env);
-    int fixedCount;
-    int hasRest;
-    if (kind.m_tagk == TAGK_Bifk) {
-        entry = &D_002BBB90[kind.m_tag.m_bifk];
-        fixedCount = entry->count;
-        hasRest = entry->hasRest;
-    } else if (kind.m_tagk == TAGK_Method) {
-        callee = kind.m_tag.m_pmethod;
-        hasRest = 0;
-        fixedCount = callee->cArg;
+    BIFENTRY *pentry = 0;
+    CProc *pproc = 0;
+    CMethod *pmethod = 0;
+    CPair *ppairCall = ppair->ref.m_tag.m_ppair;
+    CRef refFunction = RefEval(ppairCall, pframe);
+    int crefReq;
+    int fVarArg;
+    if (refFunction.m_tagk == TAGK_Bifk) {
+        pentry = &D_002BBB90[refFunction.m_tag.m_bifk];
+        crefReq = pentry->crefReq;
+        fVarArg = pentry->fVarArg;
+    } else if (refFunction.m_tagk == TAGK_Method) {
+        pmethod = refFunction.m_tag.m_pmethod;
+        fVarArg = 0;
+        crefReq = pmethod->cArg;
     } else {
-        proc = kind.m_tag.m_pproc;
-        fixedCount = proc->crefReq;
-        hasRest = proc->fVarArg;
+        pproc = refFunction.m_tag.m_pproc;
+        crefReq = pproc->crefReq;
+        fVarArg = pproc->fVarArg;
     }
-    int total = fixedCount + (hasRest != 0);
-    ListRef args[32];
-    CPair *cursor = call->next;
-    int count = fixedCount;
-    int index;
-    for (index = 0; index < fixedCount; index++) {
-        static_cast<CRef &>(result) = RefEval(cursor, env);
-        static_cast<CRef &>(args[index]) = result;
-        cursor = cursor->next;
+    int cformal = crefReq + (fVarArg != 0);
+    ListRef aref[32];
+    CPair *ppairNext = ppairCall->next;
+    int cref = crefReq;
+    int iref;
+    for (iref = 0; iref < crefReq; iref++) {
+        static_cast<CRef &>(result) = RefEval(ppairNext, pframe);
+        static_cast<CRef &>(aref[iref]) = result;
+        ppairNext = ppairNext->next;
     }
-    if (hasRest) {
-        PairHandle rest(cursor);
-        PairHandle tail;
-        PairHandle head;
-        tail.p = 0;
-        head.p = 0;
-        while (rest.p) {
-            PairHandle item(PpairNew());
-            item.p->ref = RefEval(rest.p, env);
-            if (tail.p) {
-                PairHandle_Assign(&tail.p->next, item.p);
-                PairHandle_Assign(&tail.p, item.p);
+    if (fVarArg) {
+        PairHandle ppairRest(ppairNext);
+        PairHandle ppairLast;
+        PairHandle ppairFirst;
+        ppairLast.p = 0;
+        ppairFirst.p = 0;
+        while (ppairRest.p) {
+            PairHandle ppairItem(PpairNew());
+            ppairItem.p->ref = RefEval(ppairRest.p, pframe);
+            if (ppairLast.p) {
+                PairHandle_Assign(&ppairLast.p->next, ppairItem.p);
+                PairHandle_Assign(&ppairLast.p, ppairItem.p);
             } else {
-                PairHandle_Assign(&tail.p, item.p);
-                PairHandle_Assign(&head.p, tail.p);
+                PairHandle_Assign(&ppairLast.p, ppairItem.p);
+                PairHandle_Assign(&ppairFirst.p, ppairLast.p);
             }
-            count++;
-            rest = rest.p->next;
+            cref++;
+            ppairRest = ppairRest.p->next;
         }
-        if (head.p) {
-            SetScriptValueChain(&args[index], head.p);
+        if (ppairFirst.p) {
+            SetScriptValueChain(&aref[iref], ppairFirst.p);
         } else {
-            args[index].SetEmptyList();
+            aref[iref].SetEmptyList();
         }
     }
-    switch (kind.m_tagk) {
+    switch (refFunction.m_tagk) {
     case TAGK_Bifk:
-        static_cast<CRef &>(result) = entry->fn(count, args, env);
+        static_cast<CRef &>(result) = pentry->pfn(cref, aref, pframe);
         break;
     case TAGK_Proc: {
         FrameHandle frame(PframeNew());
-        bevy_splice_frame_set_parent(frame.p, proc->pframe);
-        cursor = proc->ppairFormals;
-        for (index = 0; index < total; index++) {
-            if (cursor->ref.m_tagk == 0x14)
-                cursor = cursor->next;
-            CRef binding = CFrame_RefAddBinding(frame.p, cursor->ref.m_tag.m_symid, &args[index]);
-            cursor = cursor->next;
+        bevy_splice_frame_set_parent(frame.p, pproc->pframe);
+        ppairNext = pproc->ppairFormals;
+        for (iref = 0; iref < cformal; iref++) {
+            if (ppairNext->ref.m_tagk == SCRIPTTOKEN_Rest)
+                ppairNext = ppairNext->next;
+            CRef refBinding = CFrame_RefAddBinding(frame.p, ppairNext->ref.m_tag.m_symid, &aref[iref]);
+            ppairNext = ppairNext->next;
         }
-        static_cast<CRef &>(result) = RefEvalProcBody(proc, frame.p);
+        static_cast<CRef &>(result) = RefEvalProcBody(pproc, frame.p);
         break;
     }
     case TAGK_Method:
-        static_cast<CRef &>(result) = ((METHODFUNCTION)callee->pfnMethod)(callee->pbasic, count, args);
+        static_cast<CRef &>(result) = ((METHODFUNCTION)pmethod->pfnMethod)(pmethod->pbasic, cref, aref);
         break;
     }
     return result;

@@ -10,6 +10,7 @@
 #define VIF_CODE_FLUSHA 0x13000000
 #define VIF_CODE_MSCAL 0x14000000
 #define VIF_CODE_DIRECT 0x50000000  // the quadwords that follow go to the GIF
+/* unpacks count quadwords, unsigned, to the address in VU1's current buffer */
 #define VIF_UNPACK_V4_32(count, address) (0x6C00C000 | ((count) << 16) | (address))
 
 /* fills with NOPs up to the next quadword */
@@ -50,6 +51,7 @@ static inline void CopyVifWords(int *to, int *from, int count)
         } while (i < blocks);
     }
 }
+
 static inline void AddVifUnpackWords(VIFS *pv, int code, int *from, int count)
 {
     *(int *)pv->pbCur = code;

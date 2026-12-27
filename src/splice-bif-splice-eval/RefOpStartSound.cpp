@@ -1,17 +1,20 @@
 #include "types.h"
 #include "cref.h"
 
+struct AMB;
+struct LO;
+
 extern "C" {
 
+AMB *NewEmitter(s32 sfxid);
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 CRef *ConstructScriptValueObject(CRef *, void *);
-void *NewEmitter(s32);
-void SetEmitterUnpositioned(void *, s32);
 
-CRef *RefOpStartSound(CRef *arg0, s32 arg1, CRef *arg2) {
-    s32 argument = arg2[1].m_tag.m_n;
-    void *emitter = NewEmitter(arg2->m_tag.m_n);
-    SetEmitterUnpositioned(emitter, argument);
-    ConstructScriptValueObject(arg0, emitter);
-    return arg0;
+CRef *RefOpStartSound(CRef *pref, int carg, CRef *aref) {
+    LO *palo = (LO *)aref[1].m_tag.m_pbasic;
+    AMB *pamb = NewEmitter(aref[0].m_tag.m_n);
+    SetEmitterUnpositioned(pamb, palo);
+    ConstructScriptValueObject(pref, pamb);
+    return pref;
 }
 }

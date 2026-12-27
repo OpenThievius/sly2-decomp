@@ -7,7 +7,7 @@ extern "C" int IMax(int, int);
 int FIgnoreHbskIntersection(void *phbsk, void *pother)
 {
     int ignore = FIgnoreSoIntersection(phbsk, pother);
-    if (FIsBasicDerivedFrom(pother, 0x34) != 0) {
+    if (FIsBasicDerivedFrom(pother, CID_JT) != 0) {
         JT *pjt = (JT *)pother;
         if (pjt->attachKind == 1 && phbsk == (void *)pjt->field_0x4D4)
             ignore = IMax(ignore, 1);

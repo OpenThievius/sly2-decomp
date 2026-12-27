@@ -66,8 +66,8 @@ extern "C" void SolvePlainBlendWeights(JT *pjt, BLENDENTRY *aent, void *pasegbl)
     }
     for (int i = 7; i >= 0; i--)
         aent[i].weight = 0.0f;
-    int blendSide = pjt->field_0x1038;
-    switch (blendSide) {
+    int mode = pjt->field_0x1038;
+    switch (mode) {
     case -1:
         if (aent[7].paseg == 0) {
             order[0] = 6;
@@ -93,7 +93,7 @@ extern "C" void SolvePlainBlendWeights(JT *pjt, BLENDENTRY *aent, void *pasegbl)
         order[0] = 7;
         order[1] = 3;
         order[2] = 5;
-        order[3] = blendSide;
+        order[3] = mode;
         count = 4;
         break;
     }

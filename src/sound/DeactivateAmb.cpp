@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "amb.h"
 extern "C" {
 s32 FFindDlEntry(void *, void *);

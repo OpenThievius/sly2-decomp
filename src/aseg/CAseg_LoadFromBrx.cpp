@@ -8,49 +8,49 @@ void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 ACOBJ *PacrNew(int);
 ACOBJ *PacpNew__F4ACVK(int);
-void LoadAsegEventsFromBrx(void *, BufferedStream *, int, int *, void *);
+void LoadAsegEventsFromBrx(ASEG *, BufferedStream *, int, int *, ASEGEVENT **);
 void LoadOptionsFromBrx__FPvP14BufferedStream(void *, BufferedStream *);
 void CAseg_LoadFromBrx(ASEG *aseg, BufferedStream *pbis) {
     ALLOCREQ request;
-    int index = 0;
+    int i = 0;
     aseg->tLength = pbis->ReadFloat();
     aseg->cchn = pbis->ReadS16();
-    request.cb = aseg->cchn * 8;
+    request.cb = aseg->cchn * sizeof(ASEGCHN);
     request.cbAlign = 0x10;
     aseg->achn = (ASEGCHN *)PvAllocSwImpl__Fi(&request);
-    for (; index < aseg->cchn; index++) {
-        ASEGCHN *pchn = &aseg->achn[index];
+    for (; i < aseg->cchn; i++) {
+        ASEGCHN *pchn = &aseg->achn[i];
         pchn->oid = pbis->ReadS32();
         pchn->ixf = pbis->ReadS16();
-        int id = pbis->ReadS8();
-        if (id != -1) {
-            ACOBJ *object = PacrNew(id);
-            pchn->panim = (ASEGANIM *)object;
-            object->LoadFromBrx(pbis);
+        int kind = pbis->ReadS8();
+        if (kind != -1) {
+            ACOBJ *pobj = PacrNew(kind);
+            pchn->panim = (ASEGANIM *)pobj;
+            pobj->LoadFromBrx(pbis);
             pchn->fAlt = 0;
         }
-        id = pbis->ReadS8();
-        if (id != -1) {
-            ACOBJ *object = PacpNew__F4ACVK(id);
-            pchn->panim = (ASEGANIM *)object;
-            object->LoadFromBrx(pbis);
+        kind = pbis->ReadS8();
+        if (kind != -1) {
+            ACOBJ *pobj = PacpNew__F4ACVK(kind);
+            pchn->panim = (ASEGANIM *)pobj;
+            pobj->LoadFromBrx(pbis);
             pchn->fAlt = 1;
         }
         pchn->fStrip = pbis->ReadU8() != 0;
     }
-    index = 0;
+    i = 0;
     int count = pbis->ReadU8();
     aseg->cpart = count;
-    request.cb = count * 0xC;
+    request.cb = count * sizeof(ASEGPART);
     request.cbAlign = 0x10;
     aseg->apart = (ASEGPART *)AllocateZeroedFrontMemory(&request);
-    for (; index < aseg->cpart; index++) {
-        ASEGPART *ppart = &aseg->apart[index];
+    for (; i < aseg->cpart; i++) {
+        ASEGPART *ppart = &aseg->apart[i];
         ppart->ipart = pbis->ReadU8();
         ppart->oid = pbis->ReadS32();
-        ACOBJ *object = PacpNew__F4ACVK(pbis->ReadS8());
-        ppart->psink = (ASEGSINK *)object;
-        object->LoadFromBrx(pbis);
+        ACOBJ *pobj = PacpNew__F4ACVK(pbis->ReadS8());
+        ppart->psink = (ASEGSINK *)pobj;
+        pobj->LoadFromBrx(pbis);
     }
     LoadAsegEventsFromBrx(aseg, pbis, 0, &aseg->cevent, &aseg->aevent);
     LoadAsegEventsFromBrx(aseg, pbis, 1, &aseg->cea, &aseg->aea);

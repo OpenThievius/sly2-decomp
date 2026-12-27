@@ -386,10 +386,9 @@ extern "C" float ApplyBiasCurve_22BF70(float, float);
 // The noise's value now.
 float GFromOnz(ONZ *noise)
 {
-    int index = 0;
     float noiseSum = 0.0f;
     float amplitudeSum = 0.0f;
-    for (; index < noise->octaveCount; index++) {
+    for (int index = 0; index < noise->octaveCount; index++) {
         ONZE *octave = &noise->octaves[index];
         float value = UNoise_22BF70(octave->frequency, octave->phase, octave->randomness);
         noiseSum += octave->amplitude * value;

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Retail 0X187150-0X188488: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // The controller: its connection state machine, the reading of its buttons and sticks, and the repeating menu steps.
 // Mode, step and button names: source:sly1-decomp pad_input.
-// Retail 0X187150-0X188488: one source file, its end from the constructor list (config/us/whole_files.tsv).
 #include "splicesizes.h"
 #include "types.h"
 #include "include_asm.h"
@@ -105,11 +105,11 @@ extern "C" s32 scePadSetMainMode(s32, s32, s32, s32);
 extern "C" u8 func_00243388(s32, s32);
 extern "C" void *memset(void *, int, unsigned int);
 
-extern "C" void InitRumble__FP6RUMBLEii(RUMBLE *, int, int);
-extern "C" void UpdateRumble__FP6RUMBLE(RUMBLE *);
+void InitRumble(RUMBLE *, int, int);
+void UpdateRumble(RUMBLE *);
 extern "C" void TriggerRumbleRumk__FP6RUMBLE4RUMKf(RUMBLE *, s32, f32);
 
-extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned int);
+void CopyAb(void *, void *, unsigned int);
 extern "C" void ReadAnalogStick(JOY *, u8, u8, f32 *, f32 *, f32 *, u8 *, u8 *, s32 *, LM *);
 extern "C" void AdvanceButtonCodes(CODELIST *, JOY *, unsigned short);
 extern "C" s32 PpoSwFocusBase(void *);
@@ -154,7 +154,6 @@ extern "C" void UpdateJoy__FP3JOY(JOY *self) {
     if (!ready) {
         return;
     }
-    s32 waiting = PAD_MODE_WAITING;
     s32 nextMode = self->joys;
     s32 nextStep = self->joyk;
     switch (nextMode) {
@@ -178,18 +177,21 @@ extern "C" void UpdateJoy__FP3JOY(JOY *self) {
             break;
         }
         case PAD_STEP_DIGITAL:
-            nextMode = (scePadSetMainMode(self->port, self->slot, PAD_MAIN_MODE_ANALOG, PAD_MAIN_MODE_LOCK) == 1) ? waiting : nextStep;
+            if (scePadSetMainMode(self->port, self->slot, PAD_MAIN_MODE_ANALOG, PAD_MAIN_MODE_LOCK) == 1)
+                nextMode = PAD_MODE_WAITING;
+            else
+                nextMode = nextStep;
             break;
         case PAD_STEP_ANALOG: {
             // The two vibration motors expected; a pad without them is used as it is.
             s32 count = scePadInfoAct(self->port, self->slot, -1, 0);
-            if (count != nextStep
-                || scePadInfoAct(self->port, self->slot, 0, 1) != nextMode
-                || scePadInfoAct(self->port, self->slot, 0, 2) != nextStep
+            if (count != PAD_ACTUATOR_COUNT
+                || scePadInfoAct(self->port, self->slot, 0, 1) != 1
+                || scePadInfoAct(self->port, self->slot, 0, 2) != 2
                 || scePadInfoAct(self->port, self->slot, 0, 3) != 0
-                || scePadInfoAct(self->port, self->slot, 1, 1) != nextMode
-                || scePadInfoAct(self->port, self->slot, 1, 2) != nextMode
-                || scePadInfoAct(self->port, self->slot, 1, 3) != nextMode) {
+                || scePadInfoAct(self->port, self->slot, 1, 1) != 1
+                || scePadInfoAct(self->port, self->slot, 1, 2) != 1
+                || scePadInfoAct(self->port, self->slot, 1, 3) != 1) {
                 nextMode = PAD_MODE_READY;
                 break;
             }
@@ -203,12 +205,12 @@ extern "C" void UpdateJoy__FP3JOY(JOY *self) {
             break;
         }
         case PAD_STEP_VIBRATION:
-            if (scePadInfoPressMode(self->port, self->slot) != nextMode) {
+            if (scePadInfoPressMode(self->port, self->slot) != 1) {
                 nextMode = PAD_MODE_READY;
                 break;
             }
             if (scePadEnterPressMode(self->port, self->slot) == 1) {
-                nextMode = waiting;
+                nextMode = PAD_MODE_WAITING;
             }
             break;
         }
@@ -247,7 +249,7 @@ extern "C" void UpdateJoy__FP3JOY(JOY *self) {
     case PAD_MODE_READY:
         if (PollPadInput(self) != 0) {
             if (self->fRumble != 0 && self->joyk >= PAD_STEP_VIBRATION) {
-                UpdateRumble__FP6RUMBLE(&self->rumble);
+                UpdateRumble(&self->rumble);
             }
         } else {
             nextMode = PAD_MODE_SEARCHING;
@@ -260,47 +262,41 @@ extern "C" void UpdateJoy__FP3JOY(JOY *self) {
 
 // Moves the connection to a mode and step and stamps the time. Going back to PAD_STEP_IDENTIFY always means searching; becoming
 // ready or leaving it forgets the buttons and the sticks.
-// Retail: the four running pointers of the reset loop (0x1084, 0x1050, 0x1088, 0x1054, stride 8) are set up after the
-// hoisted `lui %hi(g_2dded0)`, i.e. they come from loop.c strength reduction of an indexed loop over two arrays of
-// {min, max} pairs, not from pointers in the source; the counter stays (`sltiu`, unsigned) for the exit test.
-// The float zeros are `swc1` of one `mtc1 $zero` register, not `sw $zero`: chained assignments (the value of each
-// inner assignment feeds the next store) give that; separate `= 0.0f` stores become `sw $zero`.
-extern "C" void SetPadConnectionState(JOY *pjoy, s32 mode, s32 step)
-{
-    if (mode == pjoy->joys && step == pjoy->joyk)
+extern "C" void SetPadConnectionState(JOY *joy, s32 mode, s32 step) {
+    if (mode == joy->joys && step == joy->joyk)
         return;
     if (step == PAD_STEP_IDENTIFY) {
-        pjoy->idPad = 0;
+        joy->idPad = 0;
         mode = PAD_MODE_SEARCHING;
     }
-    if (pjoy->joyk < PAD_STEP_VIBRATION && step >= PAD_STEP_VIBRATION)
-        InitRumble__FP6RUMBLEii(&pjoy->rumble, pjoy->port, pjoy->slot);
-    if ((pjoy->joyk == PAD_STEP_PRESSURE) ? (step != PAD_STEP_PRESSURE) : (step == PAD_STEP_PRESSURE))
-        memset(pjoy->pressure, 0, sizeof(pjoy->pressure));
-    if ((pjoy->joys == PAD_MODE_READY) ? (mode != PAD_MODE_READY) : (mode == PAD_MODE_READY)) {
-        pjoy->tRead = 0;
-        pjoy->field_0x1080 = 0;
-        pjoy->field_0x104C = 0;
-        pjoy->grfbtnPressed = 0;
-        pjoy->grfbtnLatest = 0;
-        pjoy->grfbtnHeld = PAD_BUTTONS_ALL;
-        memset(pjoy->pressure, 0, sizeof(pjoy->pressure));
-        pjoy->dirNavY = 0;
-        pjoy->xStick = pjoy->yStick = pjoy->uStickLeft = 0.0f;
-        pjoy->xStickRight = pjoy->yStickRight = pjoy->uStickRight = 0.0f;
-        pjoy->dxStickLeft = pjoy->dyStickLeft = 0.0f;
-        pjoy->dxStickRight = pjoy->dyStickRight = 0.0f;
-        pjoy->dirNavX = 0;
+    if (joy->joyk < PAD_STEP_VIBRATION && step >= PAD_STEP_VIBRATION)
+        InitRumble(&joy->rumble, joy->port, joy->slot);
+    if ((joy->joyk == PAD_STEP_PRESSURE) ? (step != PAD_STEP_PRESSURE) : (step == PAD_STEP_PRESSURE))
+        memset(joy->pressure, 0, sizeof(joy->pressure));
+    if ((joy->joys == PAD_MODE_READY) ? (mode != PAD_MODE_READY) : (mode == PAD_MODE_READY)) {
+        joy->tRead = 0;
+        joy->fStickRightActive = 0;
+        joy->fStickLeftActive = 0;
+        joy->grfbtnPressed = 0;
+        joy->grfbtnLatest = 0;
+        joy->grfbtnHeld = PAD_BUTTONS_ALL;
+        memset(joy->pressure, 0, sizeof(joy->pressure));
+        joy->dirNavY = 0;
+        joy->xStick = joy->yStick = joy->uStickLeft = 0.0f;
+        joy->xStickRight = joy->yStickRight = joy->uStickRight = 0.0f;
+        joy->dxStickLeft = joy->dyStickLeft = 0.0f;
+        joy->dxStickRight = joy->dyStickRight = 0.0f;
+        joy->dirNavX = 0;
         for (unsigned int direction = 0; direction < STICK_DIRECTION_COUNT; direction++) {
-            pjoy->lmRight[direction].gMin = -STICK_START_REACH;
-            pjoy->lmLeft[direction].gMin = -STICK_START_REACH;
-            pjoy->lmRight[direction].gMax = STICK_START_REACH;
-            pjoy->lmLeft[direction].gMax = STICK_START_REACH;
+            joy->lmRight[direction].gMin = -STICK_START_REACH;
+            joy->lmLeft[direction].gMin = -STICK_START_REACH;
+            joy->lmRight[direction].gMax = STICK_START_REACH;
+            joy->lmLeft[direction].gMax = STICK_START_REACH;
         }
     }
-    pjoy->joys = mode;
-    pjoy->joyk = step;
-    pjoy->tJoys = g_2dded0.tReal;
+    joy->joys = mode;
+    joy->joyk = step;
+    joy->tJoys = g_2dded0.tReal;
 }
 
 /* the four directions a stick's limits are kept for, as x and y */
@@ -318,15 +314,15 @@ static inline float Clamp(float value, float low, float high)
 /* A stick's two bytes as a deflection: its x and y on the unit circle times how far it is pushed (*magnitudeOut, 0 to 1), measured against the
    largest deflection seen in each of four directions (reaches, widened here), past a dead zone. The stick counts as centered until a
    read after the first finds it moved or out of the middle (*active) */
-extern "C" void ReadAnalogStick(JOY *pjoy, u8 rawX, u8 rawY, float *xOut, float *yOut, float *magnitudeOut,
-                                                               u8 *previousRawX, u8 *previousRawY, s32 *active, LM *reaches)
+extern "C" void ReadAnalogStick(JOY *joy, u8 rawX, u8 rawY, float *xOut, float *yOut, float *magnitudeOut,
+                                u8 *previousRawX, u8 *previousRawY, s32 *active, LM *reaches)
 {
     float x, y;
     float length;   /* the deflection along one direction, then the length of (x, y) */
     float response; /* its share of the widest reach that way, then the result */
 
     if (!*active)
-        *active = pjoy->tRead != 0.0f && (rawX != *previousRawX || rawY != *previousRawY || rawX < STICK_RAW_CENTER_LOW ||
+        *active = joy->tRead != 0.0f && (rawX != *previousRawX || rawY != *previousRawY || rawX < STICK_RAW_CENTER_LOW ||
                                           rawX > STICK_RAW_CENTER_HIGH || rawY < STICK_RAW_CENTER_LOW || rawY > STICK_RAW_CENTER_HIGH);
     if (*active) {
         x = (float)rawX * 2.0f * (1.0f / 255.0f) + -1.0f;
@@ -388,31 +384,23 @@ extern "C" s32 PollPadInput(JOY *self)
         }
         self->idPad = report[PAD_REPORT_TYPE];
         if (self->joyk == PAD_STEP_PRESSURE)
-            CopyAb__FPvT0Ui(self->pressure, report + PAD_REPORT_PRESSURE, sizeof(self->pressure));
+            CopyAb(self->pressure, report + PAD_REPORT_PRESSURE, sizeof(self->pressure));
         previousX = self->xStick;
         previousY = self->yStick;
         previousRightX = self->xStickRight;
         previousRightY = self->yStickRight;
         if (self->joyk >= PAD_STEP_ANALOG) {
             ReadAnalogStick(self, report[PAD_REPORT_LEFT_X], report[PAD_REPORT_LEFT_Y], &self->xStick, &self->yStick,
-                                                                   &self->uStickLeft, &self->field_0x1048, &self->field_0x1049, &self->field_0x104C, self->lmLeft);
+                            &self->uStickLeft, &self->rawXLeft, &self->rawYLeft, &self->fStickLeftActive, self->lmLeft);
             ReadAnalogStick(self, report[PAD_REPORT_RIGHT_X], report[PAD_REPORT_RIGHT_Y], &self->xStickRight, &self->yStickRight,
-                                                                   &self->uStickRight, &self->field_0x107C, &self->field_0x107D, &self->field_0x1080, self->lmRight);
+                            &self->uStickRight, &self->rawXRight, &self->rawYRight, &self->fStickRightActive, self->lmRight);
         } else {
-            float zero = 0.0f;
-            self->uStickLeft = zero;
-            self->yStick = zero;
-            self->xStick = zero;
-            self->uStickRight = zero;
-            self->yStickRight = zero;
-            self->xStickRight = zero;
+            self->xStick = self->yStick = self->uStickLeft = 0.0f;
+            self->xStickRight = self->yStickRight = self->uStickRight = 0.0f;
         }
         if (B_002DDF40.ccpr == 0 || B_002DDF40.acpr[0].pcplcy != &B_002DDF40.cpman) {
             if ((self->grfbtnLatest & PAD_BUTTONS_DPAD) != 0) {
-                float zero = 0.0f;
-                self->uStickLeft = zero;
-                self->yStick = zero;
-                self->xStick = zero;
+                self->xStick = self->yStick = self->uStickLeft = 0.0f;
                 if ((self->grfbtnLatest & PAD_BUTTON_LEFT) != 0) {
                     self->xStick = -self->uDpad;
                 } else if ((self->grfbtnLatest & PAD_BUTTON_RIGHT) != 0) {
@@ -477,15 +465,14 @@ extern "C" void ForgetPadButtons(JOY *joy, s32 mask) {
     joy->grfbtnHeld &= others;
 }
 
-extern "C" void StartPadRecordPattern(JOY *pjoy, s32 rumk, f32 duration) {
-    if ((pjoy->fRumble != 0) && (pjoy->joyk >= PAD_STEP_VIBRATION) && (pjoy->joys == PAD_MODE_READY)) {
-        TriggerRumbleRumk__FP6RUMBLE4RUMKf(&pjoy->rumble, rumk, duration);
+extern "C" void StartPadRecordPattern(JOY *joy, s32 rumk, f32 duration) {
+    if ((joy->fRumble != 0) && (joy->joyk >= PAD_STEP_VIBRATION) && (joy->joys == PAD_MODE_READY)) {
+        TriggerRumbleRumk__FP6RUMBLE4RUMKf(&joy->rumble, rumk, duration);
     }
 }
 
 INCLUDE_ASM(0X187E70);
 
-// 0x187E78 ResetJoyNav
 extern "C" void ResetPadStepRepeat(JOY *joy)
 {
     joy->dirNavX = 0;
@@ -495,8 +482,6 @@ extern "C" void ResetPadStepRepeat(JOY *joy)
 // The menu step along x, -1, 0 or 1: one when the d-pad or left stick is first pushed, then repeats, each a third sooner.
 extern "C" s32 UpdateJoyNavX(JOY *self)
 {
-    float interval;
-    float baseTime;
     if (self->dirNavX == 0) {
         s32 pressed = FJoyButtonPressed(self, PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT);
         if (pressed & PAD_BUTTON_LEFT) {
@@ -504,9 +489,7 @@ extern "C" s32 UpdateJoyNavX(JOY *self)
         } else if (pressed & PAD_BUTTON_RIGHT) {
             self->dirNavX = 1;
         } else if (self->uStickLeft >= STEP_START_DEFLECTION) {
-            float alongMagnitude = fabsf(self->xStick);
-            float acrossMagnitude = fabsf(self->yStick);
-            if (acrossMagnitude < alongMagnitude) {
+            if (fabsf(self->xStick) > fabsf(self->yStick)) {
                 if (self->xStick < 0.0f) {
                     self->dirNavX = -1;
                 } else {
@@ -514,65 +497,41 @@ extern "C" s32 UpdateJoyNavX(JOY *self)
                 }
             }
         }
-        if (self->dirNavX == 0)
-            goto done;
-        interval = STEP_LONGEST_INTERVAL;
-        self->dtNavX = interval;
-        baseTime = g_2dded0.tReal;
+        if (self->dirNavX != 0) {
+            self->dtNavX = STEP_LONGEST_INTERVAL;
+            self->tNavX = g_2dded0.tReal + STEP_LONGEST_INTERVAL;
+        }
     } else {
         s32 stillHeld = 0;
         if (self->dirNavX < 0) {
             if (self->grfbtnLatest & PAD_BUTTON_LEFT) {
                 stillHeld = 1;
             } else if (self->uStickLeft >= STEP_HOLD_DEFLECTION) {
-                float alongMagnitude = fabsf(self->xStick);
-                float acrossMagnitude = fabsf(self->yStick);
-                if (acrossMagnitude < alongMagnitude) {
-                    if (self->xStick < 0.0f) stillHeld = 1;
-                }
+                if (fabsf(self->xStick) > fabsf(self->yStick) && self->xStick < 0.0f) stillHeld = 1;
             }
         } else {
             if (self->grfbtnLatest & PAD_BUTTON_RIGHT) {
                 stillHeld = 1;
             } else if (self->uStickLeft >= STEP_HOLD_DEFLECTION) {
-                float alongMagnitude = fabsf(self->xStick);
-                float acrossMagnitude = fabsf(self->yStick);
-                if (acrossMagnitude < alongMagnitude) {
-                    if (self->xStick > 0.0f) stillHeld = 1;
-                }
+                if (fabsf(self->xStick) > fabsf(self->yStick) && self->xStick > 0.0f) stillHeld = 1;
             }
         }
         if (stillHeld == 0) {
             self->dirNavX = 0;
-            goto done;
-        }
-        if (self->tNavX <= g_2dded0.tReal) {
-            float minimumInterval = STEP_SHORTEST_INTERVAL;
-            float maximumInterval = STEP_LONGEST_INTERVAL;
-            float scaledInterval = (self->dtNavX + self->dtNavX) * (1.0f / 3.0f);
-            if (scaledInterval < minimumInterval) {
-                interval = minimumInterval;
-            } else if (maximumInterval < scaledInterval) {
-                interval = maximumInterval;
-            } else {
-                interval = scaledInterval;
-            }
+        } else if (self->tNavX <= g_2dded0.tReal) {
+            float interval = Clamp(2.0f * self->dtNavX * (1.0f / 3.0f), STEP_SHORTEST_INTERVAL, STEP_LONGEST_INTERVAL);
             self->dtNavX = interval;
-            baseTime = g_2dded0.tReal;
+            self->tNavX = g_2dded0.tReal + interval;
         } else {
             return 0;
         }
     }
-    self->tNavX = baseTime + interval;
-done:
     return self->dirNavX;
 }
 
 // The same along y, up being -1.
 extern "C" s32 UpdateJoyNavY(JOY *self)
 {
-    float interval;
-    float baseTime;
     if (self->dirNavY == 0) {
         s32 pressed = FJoyButtonPressed(self, PAD_BUTTON_UP | PAD_BUTTON_DOWN);
         if (pressed & PAD_BUTTON_UP) {
@@ -580,9 +539,7 @@ extern "C" s32 UpdateJoyNavY(JOY *self)
         } else if (pressed & PAD_BUTTON_DOWN) {
             self->dirNavY = 1;
         } else if (self->uStickLeft >= STEP_START_DEFLECTION) {
-            float alongMagnitude = fabsf(self->yStick);
-            float acrossMagnitude = fabsf(self->xStick);
-            if (acrossMagnitude < alongMagnitude) {
+            if (fabsf(self->yStick) > fabsf(self->xStick)) {
                 if (self->yStick > 0.0f) {
                     self->dirNavY = -1;
                 } else {
@@ -590,57 +547,35 @@ extern "C" s32 UpdateJoyNavY(JOY *self)
                 }
             }
         }
-        if (self->dirNavY == 0)
-            goto done;
-        interval = STEP_LONGEST_INTERVAL;
-        self->dtNavY = interval;
-        baseTime = g_2dded0.tReal;
+        if (self->dirNavY != 0) {
+            self->dtNavY = STEP_LONGEST_INTERVAL;
+            self->tNavY = g_2dded0.tReal + STEP_LONGEST_INTERVAL;
+        }
     } else {
         s32 stillHeld = 0;
         if (self->dirNavY < 0) {
             if (self->grfbtnLatest & PAD_BUTTON_UP) {
                 stillHeld = 1;
             } else if (self->uStickLeft >= STEP_HOLD_DEFLECTION) {
-                float alongMagnitude = fabsf(self->yStick);
-                float acrossMagnitude = fabsf(self->xStick);
-                if (acrossMagnitude < alongMagnitude) {
-                    if (self->yStick > 0.0f) stillHeld = 1;
-                }
+                if (fabsf(self->yStick) > fabsf(self->xStick) && self->yStick > 0.0f) stillHeld = 1;
             }
         } else {
             if (self->grfbtnLatest & PAD_BUTTON_DOWN) {
                 stillHeld = 1;
             } else if (self->uStickLeft >= STEP_HOLD_DEFLECTION) {
-                float alongMagnitude = fabsf(self->yStick);
-                float acrossMagnitude = fabsf(self->xStick);
-                if (acrossMagnitude < alongMagnitude) {
-                    if (self->yStick < 0.0f) stillHeld = 1;
-                }
+                if (fabsf(self->yStick) > fabsf(self->xStick) && self->yStick < 0.0f) stillHeld = 1;
             }
         }
         if (stillHeld == 0) {
             self->dirNavY = 0;
-            goto done;
-        }
-        if (self->tNavY <= g_2dded0.tReal) {
-            float minimumInterval = STEP_SHORTEST_INTERVAL;
-            float maximumInterval = STEP_LONGEST_INTERVAL;
-            float scaledInterval = (self->dtNavY + self->dtNavY) * (1.0f / 3.0f);
-            if (scaledInterval < minimumInterval) {
-                interval = minimumInterval;
-            } else if (maximumInterval < scaledInterval) {
-                interval = maximumInterval;
-            } else {
-                interval = scaledInterval;
-            }
+        } else if (self->tNavY <= g_2dded0.tReal) {
+            float interval = Clamp(2.0f * self->dtNavY * (1.0f / 3.0f), STEP_SHORTEST_INTERVAL, STEP_LONGEST_INTERVAL);
             self->dtNavY = interval;
-            baseTime = g_2dded0.tReal;
+            self->tNavY = g_2dded0.tReal + interval;
         } else {
             return 0;
         }
     }
-    self->tNavY = baseTime + interval;
-done:
     return self->dirNavY;
 }
 
@@ -662,7 +597,7 @@ extern SLOTHEAP B_00452120;
 extern SLOTHEAP B_00452148;
 extern SLOTHEAP B_00452170;
 
-// The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
+// The module's static initializer: the first module to run creates the shared node heaps.
 void func_00188330(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {

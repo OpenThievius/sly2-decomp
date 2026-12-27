@@ -7,9 +7,9 @@ void func_001F69F8(SO *pso, s32 oid) {
         GLOBENTRY *pglob = &pso->globset.aglobi[iglob];
         if (pglob->oid == oid) {
             GEOM *pgeom = pglob->pgeom;
-            pglob->grf |= 0x800;
+            pglob->grf |= GLOBENTRY_HIDDEN;
             if (pgeom != 0) {
-                pgeom->grf |= (0x8000UL << 0x23);
+                pgeom->grf |= GEOM_HIDDEN;
             }
         }
     }

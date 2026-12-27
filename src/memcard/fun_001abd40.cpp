@@ -5,12 +5,10 @@
 #include "savevars.h"
 
 extern SW B_003DD490;
-/* a pointer to member function (MCPMF) as retail loads it: eight unaligned bytes */
-struct CallbackConstant { s64 v; } __attribute__((packed));
 
 extern "C" {
 void StoreAudioModeInSave();
-extern CallbackConstant D_002A6C90;
+extern MCPMFCONSTANT D_002A6C90;
 /* Snapshots the game into the current slot and starts the save job (func_001ABB60). */
 void func_001ABD40(SAVE *save) {
     StoreAudioModeInSave();

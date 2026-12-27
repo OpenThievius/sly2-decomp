@@ -4,13 +4,10 @@
 #include "geom.h"
 #include "oxa.h"
 extern "C" {
-
 s32 FFilterOxaBasic(OXA *poxaIgnore, GEOM *pgeom) {
-    OXA *poxa;
-
     s32 fAccept = 0;
-    if (!(pgeom->grf & (0x8000L << 0x21))) {
-        poxa = pgeom->pso->poxa;
+    if (!(pgeom->grf & (1ULL << 48))) {
+        OXA *poxa = pgeom->pso->poxa;
         if (!(poxa->grf & 4)) {
             fAccept = poxa != poxaIgnore;
         }

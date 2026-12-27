@@ -15,6 +15,11 @@ struct XP;
 /* bits of OXA::grf: the record is in SW::dlOxaRecalc, in SW::dlOxaDirty */
 #define OXA_GRF_RECALC 1
 #define OXA_GRF_DIRTY 2
+/* SetSoNoXpsAll sets it, GetSoNoXpsAll reads it */
+#define OXA_GRF_NOXPS_BIT 2
+#define OXA_GRF_NOXPS (1 << OXA_GRF_NOXPS_BIT)
+#define OXA_GRF_LISTED 8     /* in RecalcSwXpAll's list of records to finish */
+#define OXA_GRF_VISITED 0x10 /* RecalcSwXpAll has gone through the record's pairs in this pass */
 
 /* One pair of objects in contact, seen from one of them (0x14 bytes). UpdateSwPox creates the two nodes of a pair together (AllocSwOx
    on each object's OXA, each node's pair pointing at the other) and frees both; the pair's contact list is stored in both nodes. */

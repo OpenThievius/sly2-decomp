@@ -17,10 +17,13 @@ void AdvanceButtonCodes(CODELIST *codes, JOY *joy, unsigned short previousButton
     if (previousButtons == joy->grfbtnLatest || joy->grfbtnLatest == 0 || B_003DA0B8 == 0)
         return;
     for (CODE *code = (CODE *)codes->pvFirst; code != 0; code = code->next) {
-        int entered = code->igrfMatched;
-        int complete = entered >= code->cgrfSequence;
-        if (!complete) {
-            if (code->agrfSequence[entered] == joy->grfbtnLatest) code->igrfMatched = entered + 1; else code->igrfMatched = 0;
+        int igrfMatched = code->igrfMatched;
+        int fComplete = igrfMatched >= code->cgrfSequence;
+        if (!fComplete) {
+            if (code->agrfSequence[igrfMatched] == joy->grfbtnLatest)
+                code->igrfMatched = igrfMatched + 1;
+            else
+                code->igrfMatched = 0;
         }
     }
     codes->tJudge = g_2dded0.tReal + CODE_JUDGE_DELAY;

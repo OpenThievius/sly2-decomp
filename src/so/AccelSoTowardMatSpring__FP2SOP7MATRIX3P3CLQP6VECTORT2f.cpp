@@ -8,44 +8,47 @@
 #include "rows3.h"
 #include "clock.h"
 
+#define SPRING_ERROR_MIN 0.0001f // a smaller error is left alone
+
+void NormalizeRotateMatrix3(MATRIX3 *);
+void DecomposeRotateMatrixRad(MATRIX3 *, float *, VECTOR *);
+
 extern "C" {
 ROWS3 ConvertXfMat(int, XF *, ROWS3 *);
 QW ConvertXfVec(int, XF *, QW);
 void MatMulMatTransMat(ROWS3 *, XF *, ROWS3 *);
-void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3 *);
-void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(ROWS3 *, float *, VECTOR *);
 
-void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *so, ROWS3 *target, CLQ *angular, QW velocity, CLQ *linear, float unused)
+void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *pso, ROWS3 *target, CLQ *pclqAngular, QW vTarget, CLQ *pclqLinear, float unused)
 {
-    XF *xf = so->pxfAngular;
-    if (angular) {
-        ROWS3 frame;
-        ROWS3 copy;
-        VECTOR axis;
+    XF *pxf = pso->pxfAngular;
+    if (pclqAngular) {
+        ROWS3 matTarget;
+        ROWS3 matError;
+        VECTOR vecAxis;
         float angle;
         {
-            ROWS3 matrix = ConvertXfMat(0, xf->pxfParent, target);
-            frame = matrix;
-            NormalizeRotateMatrix3__FP7MATRIX3((MATRIX3 *)&frame);
-            MatMulMatTransMat(&matrix, xf, &frame);
-            copy = matrix;
+            ROWS3 matrix = ConvertXfMat(0, pxf->pxfParent, target);
+            matTarget = matrix;
+            NormalizeRotateMatrix3((MATRIX3 *)&matTarget);
+            MatMulMatTransMat(&matrix, pxf, &matTarget);
+            matError = matrix;
         }
-        DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&copy, &angle, &axis);
-        if (angle > 0.0001f) {
-            float strength = angular->g2 * angle * angle + angular->g1 * angle + angular->g0;
-            xf->accelQ = ScaleAddX(xf->accelQ, *(QW *)&axis, VectorHolderFromFloat(strength).m_q);
+        DecomposeRotateMatrixRad((MATRIX3 *)&matError, &angle, &vecAxis);
+        if (angle > SPRING_ERROR_MIN) {
+            float gain = pclqAngular->g2 * angle * angle + pclqAngular->g1 * angle + pclqAngular->g0;
+            pxf->accelQ = ScaleAddX(pxf->accelQ, *(QW *)&vecAxis, VectorHolderFromFloat(gain).m_q);
         }
     }
-    if (linear) {
-        QW target_velocity = ConvertXfVec(0, xf->pxfParent, velocity);
-        QW difference = VectorSub(target_velocity, xf->vel);
-        float length = LaneX(SqrtX(SquaredLength(difference)));
-        if (length > 0.0001f) {
-            float strength = linear->g2 * length + linear->g1 + linear->g0 / length;
+    if (pclqLinear) {
+        QW velocityTarget = ConvertXfVec(0, pxf->pxfParent, vTarget);
+        QW dv = VectorSub(velocityTarget, pxf->vel);
+        float length = LaneX(SqrtX(SquaredLength(dv)));
+        if (length > SPRING_ERROR_MIN) {
+            float gain = pclqLinear->g2 * length + pclqLinear->g1 + pclqLinear->g0 / length;
             float limit = 1.0f / g_2dded0.dt;
-            if (limit < strength)
-                strength = limit;
-            xf->accelQ = ScaleAddX(xf->accelQ, difference, VectorHolderFromFloat(strength).m_q);
+            if (limit < gain)
+                gain = limit;
+            pxf->accelQ = ScaleAddX(pxf->accelQ, dv, VectorHolderFromFloat(gain).m_q);
         }
     }
 }

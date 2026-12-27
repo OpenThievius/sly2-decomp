@@ -41,7 +41,7 @@ extern "C" float D_FLT_002BF438;
 extern "C" float D_FLT_002BF43C;
 extern "C" float D_FLT_002BF440;
 
-// steer-ok: GMin keeps the operands of the min in order
+// steer-ok: GMin keeps the operands of the min in order (matching.md "Register allocation"); same form as HitFx_GIntensity's GMin
 #ifdef __mips__
 static inline float GMin(float a, float b) { return a <? b; }
 #else

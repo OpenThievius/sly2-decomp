@@ -1,19 +1,17 @@
 #include "sly2.h"
 #include "job.h"
 #include "causescope.h"
-/* cref.h's CRef without its members: the result and the argument are released by the explicit CRef_Destruct calls. */
-struct CRefX { int tagk; int n; CRefX() {} CRefX(const CRefX &); };
 #include "sw.h"
+#include "cref.h"
 extern "C" {
 extern SW B_003DD490;
 extern const char RO_002A5238[]; // "oidPoCurrent"
-void CRef_Destruct(CRefX *);
 int IdCurrentLevel(void);
 LEVELID *PdescFromLevelRow(int);
 void RequestTransition(SW *, LEVELID *, int, int, int, int);
 void SetCurrentJob(JOB *);
 void SetTaskState(TASK *, int);
-void func_001D8B20(CRefX *, CRefX *, const char *, int);
+CRef func_001D8B20(const CRef &value, const char *first, ...);
 void RestartAtTask(TASK *task)
 {
     CAUSESCOPE holdTask(task, 2, 0);
@@ -30,13 +28,7 @@ void RestartAtTask(TASK *task)
     SwitchCurrentTask(task);
     int oidPo = task->field_0xC0;
     if (oidPo != -1) {
-        CRefX result;
-        CRefX value;
-        value.tagk = 0x15; // TAGK_S32
-        value.n = oidPo;
-        func_001D8B20(&result, &value, RO_002A5238, 0);
-        CRef_Destruct(&result);
-        CRef_Destruct(&value);
+        func_001D8B20(CRef(oidPo, TAGK_S32), RO_002A5238, 0);
     }
     int grfTransition = 4;
     int oidSpawn = task->oidSpawn == -1 ? OID_SPAWN_DEFAULT : task->oidSpawn;

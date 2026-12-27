@@ -9,7 +9,6 @@
 #include "sdk_api.h"
 
 #define TWO_PI 6.2831855f
-enum FTND { FTND_X, FTND_FORWARD, FTND_MIRROR };
 
 /* the camera's place in the tunnel: its offset in the tunnel's frame, the point of the curve and the tangent there, the frame, the
    offset in the world */
@@ -31,7 +30,7 @@ extern QW g_2a2dc0;
 }
 
 // The world position of the camera in the tunnel: its offset, each axis through its curve and limits, put in the tunnel's frame at
-// dsOffset along from sBase (or before it, looking back).
+// dsOffset along from sBase (or before it, looking back). The reverse view mirrors the offset across.
 void CalculateTnPos(TN *ptn, VECTOR *pdposCrv, float sBase, float dsOffset, CLQ *aclq, LM *alm, FTND ftnd, VECTOR *position)
 {
     TNFRAME frame;
@@ -46,7 +45,7 @@ void CalculateTnPos(TN *ptn, VECTOR *pdposCrv, float sBase, float dsOffset, CLQ 
             gOut = gMax;
         (&frame.dposCam.x)[axis] = gOut;
     }
-    if (ftnd == FTND_MIRROR)
+    if (ftnd == FTND_REVERSE)
         frame.dposCam.x = -frame.dposCam.x;
     if (ptn->fCylinder != 0)
         *(QW *)&frame.dposCam = ComputePolarOffset(frame.dposCam.x, frame.dposCam.y, frame.dposCam.z);

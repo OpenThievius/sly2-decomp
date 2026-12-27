@@ -2,11 +2,11 @@
 #include "geom.h"
 #include "so.h"
 extern "C" {
-void func_001F6BC8(SO *pso, s32 id, s32 value) {
+void func_001F6BC8(SO *pso, s32 alo, s32 grftak) {
     for (s32 igeom = 0; igeom < pso->cgeom; igeom++) {
         GEOM *pgeom = &pso->ageom[igeom];
-        if (pgeom->alo == id) {
-            pgeom->grftak = value;
+        if (pgeom->alo == alo) {
+            pgeom->grftak = grftak;
         }
     }
 }

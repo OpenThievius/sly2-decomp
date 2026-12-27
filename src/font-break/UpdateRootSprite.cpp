@@ -8,7 +8,7 @@ extern "C" const AFFINE2D RO_002A3A10;
 extern CM B_002DDF40;
 extern "C" QW PosLoWorld(void *);
 extern "C" QW ConvertCmWorldToScreen(CM *, QW);
-extern "C" void UpdateSpriteInstance(SPRITE *, float, int, AFFINE2D *, unsigned *, unsigned *);
+extern "C" void UpdateSpriteInstance(SPRITE *, float, int, AFFINE2D *, RGBA *, RGBA *);
 #include "ps2inline.h"
 
 extern "C" void UpdateRootSprite(float dt, SPRITE *sprite)
@@ -26,9 +26,9 @@ extern "C" void UpdateRootSprite(float dt, SPRITE *sprite)
     if (sprite->pmovie->pxf != 0) {
         xf = Mult(xf, *sprite->pmovie->pxf);
     }
-    unsigned add[4];
-    unsigned mul[4];
-    add[0] = 0x7F7F7F7F;
-    mul[0] = 0xFFFFFFFF;
+    RGBA add[4];
+    RGBA mul[4];
+    *(u32 *)&add[0] = NEUTRAL_ADD;
+    *(u32 *)&mul[0] = NEUTRAL_MUL;
     UpdateSpriteInstance(sprite, dt, 0, &xf, add, mul);
 }

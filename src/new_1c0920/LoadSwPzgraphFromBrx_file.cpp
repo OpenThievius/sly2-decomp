@@ -443,7 +443,7 @@ extern "C" void *memset_1C1D20(void *, int, unsigned int);
 /* the slot of the two sentinel endpoints at the ends of an axis */
 #define PZEP_ISLOT_SENTINEL 0xFF
 
-/* Grows a pathzone's slots from 0 to 0x10 to 0x80; a pathzone with 0x80 slots gets no new count. */
+/* Grows a pathzone's slots from 0 to 0x10, and from 0x10 to 0x80; for one that has 0x80 the new count is left unset. */
 extern "C" void GrowPathzoneSlots(PATHZONE *pz)
 {
     int cslotNew;
@@ -720,8 +720,8 @@ static inline void *PvAllocStack(int cb)
     return AllocateBackMemory(&req);
 }
 
-/* A* over the pathzone graph from the object's position to posGoal: fills applink with the first cplinkMax links of the path, or with one
-   null link when no link is needed, and returns their number. */
+/* A* over the pathzone graph from the object's position to posGoal: fills applink with the first cplinkMax links of the path, or, without
+   fExact, with one null link when no link is needed, and returns their number. */
 extern "C" int CpzlinkFindPath(PZGRAPH *graph, void *object, VU_VECTOR posGoal, int fExact, int cplinkMax, PZLINK **applink)
 {
     CStackFrame frame;
@@ -841,51 +841,48 @@ int FPzlinkUsable(PZGRAPH *pgraph, PZLINK *plink, STEPGUARD *pstepguard)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(void *, s32, s32, s32);
+struct SLOTHEAP;
 
-extern s32 B_002DD2E0;
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
 
-extern s32 B_002DD2E4;
+// The node heaps every module shares, and how many modules have asked for each.
+extern s32 B_002DD2E0; // pairs
+extern s32 B_002DD2E4; // varbs
+extern s32 B_002DD2E8; // frames
+extern s32 B_002DD2EC; // procedures
+extern s32 B_002DD2F0; // sidebags
+extern s32 B_002DD2F4; // methods
 
-extern s32 B_002DD2E8;
+extern struct SLOTHEAP B_004520A8;
+extern struct SLOTHEAP B_004520D0;
+extern struct SLOTHEAP B_004520F8;
+extern struct SLOTHEAP B_00452120;
+extern struct SLOTHEAP B_00452148;
+extern struct SLOTHEAP B_00452170;
 
-extern s32 B_002DD2EC;
+#define DEFAULT_INIT_PRIORITY 0xFFFF
+#define NODE_HEAP_ALIGNMENT 0x10
 
-extern s32 B_002DD2F0;
-
-extern s32 B_002DD2F4;
-
-extern s32 B_004520A8;
-
-extern s32 B_004520D0;
-
-extern s32 B_004520F8;
-
-extern s32 B_00452120;
-
-extern s32 B_00452148;
-
-extern s32 B_00452170;
-
+// The module's static initializer: the first module to run creates the shared node heaps.
 void StaticInitSlotheaps_1c27c8(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
@@ -895,6 +892,6 @@ extern "C" {
 void StaticInitSlotheaps_1c27c8_1C2900(s32, s32);
 
 void func_001C2900(void) {
-    StaticInitSlotheaps_1c27c8_1C2900(1, 0xFFFF);
+    StaticInitSlotheaps_1c27c8_1C2900(1, DEFAULT_INIT_PRIORITY);
 }
 }

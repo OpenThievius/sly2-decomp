@@ -2,10 +2,7 @@
 
 // The radix a conversion letter writes an integer in.
 s32 GetConversionRadix(s32 conversion) {
-    s32 letter;
-
-    letter = conversion & 0xFF;
-    switch (letter) {
+    switch (conversion & 0xFF) {
     case 'd':
     case 'i':
     case 'u':

@@ -42,8 +42,7 @@ static inline float Normalize(VECTOR *pvec)
 }
 
 /* the frame of a rider at s along a pipe: z along the pipe (against it unless fReverse), y toward the pipe's up vector turned with the pipe from
-   its start. Where the pipe runs nearly against its start direction (cosine under -0.9), a place 20, 40, ... to either side along it is used to turn it.
-   The second range test reads s, not sTry, as retail does */
+   its start. Where the pipe runs nearly against its start direction (cosine under -0.9), a place 20, 40, ... to either side along it is used to turn it. */
 extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, float s, int fReverse, MATRIX3Q *pmat)
 {
     MATRIX3Q mat;
@@ -64,7 +63,7 @@ extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, float s, in
         if (ppipe->closed == 0) {
             if (sTry < sMin)
                 continue;
-            if (sMax < s)
+            if (sMax < s) // Bug: tests s, not sTry, against the far end
                 continue;
         } else {
             sTry = sMin + GModPositive__Fff(sTry - sMin, sMax - sMin);

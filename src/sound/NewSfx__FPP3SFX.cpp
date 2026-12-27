@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "alloc.h"
-/* a sound effect (retail names it SFX): id -1 (none), range 300 to 3000, volume 1.0; no reader gives the
-   fields more than the constructor's stores, so they stay unnamed beyond their values */
+#include "amb.h"
+
+/* a sound effect: id -1 (none), a range and a volume */
 struct SFX { s32 sfxid; f32 lmMin; f32 lmMax; f32 volume; u8 unknown_0x10[4]; };
 extern "C" {
 char *AllocateZeroedFrontMemory(ALLOCREQ *);
 SFX *NewSfx__FPP3SFX(void)
 {
     ALLOCREQ req;
-    req.cb = 0x14;
+    req.cb = sizeof(SFX);
     req.cbAlign = 0x10;
     SFX *psfx = (SFX *)AllocateZeroedFrontMemory(&req);
     psfx->sfxid = -1;
-    psfx->lmMin = 300.0f;
-    psfx->lmMax = 3000.0f;
+    psfx->lmMin = AMB_DEFAULT_LM_MIN;
+    psfx->lmMax = AMB_DEFAULT_LM_MAX;
     psfx->volume = 1.0f;
     return psfx;
 }

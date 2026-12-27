@@ -2,6 +2,7 @@
 #include "sdk_api.h"
 extern const unsigned char D_002C40C8[]; // the digits 0 to 9, then a to f
 double GTrunc(double);
+// The double arithmetic calls the support library's routines by name.
 extern "C" double __muldf3(double, double);
 extern "C" double mul_dl(double, s64) __asm__("__muldf3");
 extern "C" double __subdf3(double, double);

@@ -40,9 +40,9 @@ enum {
 /* Copies what a movie source names on the disc into a directory of the card, a chunk at a time. */
 extern "C" int WriteMemoryCardKeyedFile(SAVE *save, const char *directory, const MOVIE *source, const char *fileName)
 {
-    char frame[0x10];
-    char path[0x50];
-    CStackFrame_Construct(frame);
+    CSTACKFRAME frame;
+    char path[SAVE_PATH_SIZE];
+    CStackFrame_Construct(&frame);
     sprintf(path, RO_002A6CB8, directory, fileName);
     int cardFile = -1;
     int error = OpenMemoryCardFile(save, path, CARD_OPEN_CREATE_WRITE, &cardFile);
@@ -82,7 +82,7 @@ extern "C" int WriteMemoryCardKeyedFile(SAVE *save, const char *directory, const
             error = closeError;
         BufferedFileStream_Destructor(&stream, 2);
     }
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
     return error;
 }
 #endif

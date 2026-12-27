@@ -10,7 +10,7 @@
 #include "emitter_font_api.h"
 
 extern "C" {
-void ActivateCplcy(CPLCY *pcplcy, SO *pso, void *pv); /* CPLCY::Activate (slot 2); the base does not read pv */
+void ActivateCplcy(CPLCY *pcplcy, SO *pso, void *pv); // the base policy does not read pv
 void UpdateStepXfWorld__FP4STEP(TNFN *ptnfn);
 void GetCmCpdefi__FP2CMP2SOfP6CPDEFI(CM *pcm, SO *pso, CPDEFI *pcpdefi);
 void GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(TNFN *ptnfn, CPDEFI *pcpdefi, QW *pposNose, TN *ptn);
@@ -23,7 +23,7 @@ extern TNFN D_002C4120; /* the steering used without a tunnel */
 extern float D_FLT_002C41DC;
 }
 
-/* Makes the tunnel policy current (CPLCY slot 2): picks the camera step of the most derived class that fits the focus, places the
+/* Makes the tunnel policy current: picks the camera step of the most derived class that fits the focus, places the
    closest point of the tunnel, then derives the eye from the camera's position about the nose. */
 extern "C" void ActivateFollowCameraController(CPTN *pcptn, SO *pso, TN *ptn)
 {
@@ -35,25 +35,24 @@ extern "C" void ActivateFollowCameraController(CPTN *pcptn, SO *pso, TN *ptn)
     if (ptn == 0) {
         pcptn->ptnfn = &D_002C4120;
     } else {
-        TNFN *ptnfnBest = (TNFN *)ptn->pstep;
-        for (int itnfn = 1; itnfn < pcptn->ptn->cstep; itnfn++) {
-            TNFN *ptnfn = &((TNFN *)pcptn->ptn->pstep)[itnfn];
-            if (FIsBasicDerivedFrom(pso, ptnfn->cid)) {
-                if (FIsCidDerivedFrom(ptnfn->cid, ptnfnBest->cid))
-                    ptnfnBest = ptnfn;
+        TNFN *pstepBest = (TNFN *)ptn->pstep;
+        for (int istep = 1; istep < pcptn->ptn->cstep; istep++) {
+            TNFN *pstep = &((TNFN *)pcptn->ptn->pstep)[istep];
+            if (FIsBasicDerivedFrom(pso, pstep->cid)) {
+                if (FIsCidDerivedFrom(pstep->cid, pstepBest->cid))
+                    pstepBest = pstep;
             }
         }
-        pcptn->ptnfn = ptnfnBest;
+        pcptn->ptnfn = pstepBest;
     }
     pcptn->fReset = 1;
     UpdateStepXfWorld__FP4STEP(pcptn->ptnfn);
     GetCmCpdefi__FP2CMP2SOfP6CPDEFI(&B_002DDF40, pso, &cpdefi);
     GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(pcptn->ptnfn, &cpdefi, &posNose, 0);
-    TN *ptnNow = pcptn->ptn;
-    if (ptnNow) {
-        if (ptnNow->pcrv) {
-            FindCrvClosestPointAll(ptnNow->pcrv, posNose, 0, &posClosest, 0, 0, &ptnNow->sClosest);
-        } else if (ptnNow->fFakeCylinder) {
+    if (pcptn->ptn) {
+        if (pcptn->ptn->pcrv) {
+            FindCrvClosestPointAll(pcptn->ptn->pcrv, posNose, 0, &posClosest, 0, 0, &pcptn->ptn->sClosest);
+        } else if (pcptn->ptn->fFakeCylinder) {
             UpdateCameraZoneRailPosition(pcptn, &cpdefi);
         }
         GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(pcptn->ptnfn, &cpdefi, &posNose, pcptn->ptn);
@@ -65,18 +64,15 @@ extern "C" void ActivateFollowCameraController(CPTN *pcptn, SO *pso, TN *ptn)
     pcptn->rad -= B_002DDF40.sNearClip;
     pcptn->posEye = VectorAdd(posCenter, ComputeDirectionFromAngles(pcptn->pan, pcptn->tilt, pcptn->rad));
     pcptn->dradSpring = pcptn->ptnfn->panLook;
-    pcptn->ftnd = 0;
-    if (pcptn->ptn) {
-        if (pcptn->ptn->fCut)
-            SetResetFlag__FP2CM(&B_002DDF40);
-    }
+    pcptn->ftnd = FTND_NONE;
+    if (pcptn->ptn && pcptn->ptn->fCut)
+        SetResetFlag__FP2CM(&B_002DDF40);
     pcptn->tClear = g_2dded0.t;
-    TN *ptnview = pcptn->ptn;
     pcptn->tCut = g_2dded0.t;
     pcptn->tManual = g_2dded0.t - D_FLT_002C41DC;
     pcptn->fLocked = 0;
-    if (ptnview) {
-        float radFov = ptnview->radFov;
+    if (pcptn->ptn) {
+        float radFov = pcptn->ptn->radFov;
         if (radFov != 0.0f)
             B_002DDF40.radFovTarget = radFov;
     }

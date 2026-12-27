@@ -45,7 +45,7 @@ int FAsegaGone(int);
 void ReleaseAsegaHandle(void *);
 }
 float RadNormalize(float);
-// steer-ok: GMax keeps the constant as the first operand of the max, so its result shares the constant's register
+// steer-ok: GMax keeps the constant as the first operand of the max, so its result shares the constant's register (matching.md "Register allocation"); same form as HitFx_GIntensity's GMin
 #ifdef __mips__
 static inline float GMax(float a, float b) { return a >? b; }
 #else

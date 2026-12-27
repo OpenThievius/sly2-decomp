@@ -65,6 +65,13 @@ struct ASEGEVENT {
     };
 };
 
+/* the apply an ASEG makes of itself once loaded (PostAsegLoadCallback) */
+struct ASEGDEFAULT {
+    /* 0x0 */ f32 tLocal;
+    /* 0x4 */ f32 svtLocal;
+    /* 0x8 */ s32 grfapl;
+};
+
 struct ASEG : LO {
     /* 0x50 */ DL dlAsega;     /* InitAseg: InitDl(&dlAsega, 0x2C), the playing handles; ApplyAseg appends, SetAsegsvtMaster walks it */
     /* 0x5C */ s32 cchn;       /* PchnFindAseg, ApplyAseg */
@@ -98,7 +105,7 @@ struct ASEG : LO {
         };
         s32 wordsA8[2]; /* EnsureAsegBlendDynamic copies both words with the event data. */
     };
-    /* 0xB0 */ s32 field_0xB0; /* PostAsegLoad passes it to its queued callback when it is not 0 */
+    /* 0xB0 */ ASEGDEFAULT *pdefault; /* set by func_0012FDE8; PostAsegLoad queues PostAsegLoadCallback with it */
 };
 
 struct ASEGA : BASIC {

@@ -1,6 +1,8 @@
-void func_00257430(int** arg0, int* arg1)
+// SPDX-License-Identifier: GPL-3.0-or-later
+/* points *ppcref at a counted node (its count is its first word) and counts the new holder */
+void func_00257430(int** ppcref, int* pcref)
 {
-    if (arg1 != 0)
-        *arg1 = *arg1 + 1;
-    *arg0 = arg1;
+    if (pcref != 0)
+        *pcref = *pcref + 1;
+    *ppcref = pcref;
 }

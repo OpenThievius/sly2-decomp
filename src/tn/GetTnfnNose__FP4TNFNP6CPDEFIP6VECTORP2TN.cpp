@@ -5,7 +5,6 @@
 #include "tn.h"
 #include "tnfn.h"
 
-enum FTND { FTND_X, FTND_FORWARD };
 extern "C" void ComputeCameraZoneRailCoordinates(TN *, QW, void *, void *);
 void CalculateTnPos(TN *, VECTOR *, float, float, CLQ *, LM *, FTND, VECTOR *);
 
@@ -25,10 +24,10 @@ void GetTnfnNose(TNFN *step, CPDEFI *definition, VECTOR *nose, TN *tunnel)
         frame.curves[0].g1 = step->offsetScale[0];
         frame.curves[1].g1 = step->offsetScale[1];
         frame.curves[2].g1 = step->offsetScale[2];
-        int cylindrical = tunnel->fCylinder; // the offset is taken as cylindrical while it is set
+        int fCylinder = tunnel->fCylinder; // the nose's offset is taken in plain coordinates, whatever the tunnel's shape
         tunnel->fCylinder = 0;
         ComputeCameraZoneRailCoordinates(tunnel, *(QW *)nose, &frame.offset, &frame.direction);
         CalculateTnPos(tunnel, (VECTOR *)&frame.offset, tunnel->sClosest, 0.0f, frame.curves, step->alm, FTND_FORWARD, nose);
-        tunnel->fCylinder = cylindrical;
+        tunnel->fCylinder = fCylinder;
     }
 }

@@ -202,10 +202,11 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
         character->data.text.horizontalJustify = stream->ReadS8();
         int source = stream->ReadS8();
         character->data.text.source = source;
+        // both sources have an id
         if (source == TEXT_SOURCE_FUNCTION)
-         character->data.text.id = stream->ReadS32();
+            character->data.text.id = stream->ReadS32();
         else if (source == TEXT_SOURCE_STRING)
-         character->data.text.id = stream->ReadS32();
+            character->data.text.id = stream->ReadS32();
         if (character->data.text.source == TEXT_SOURCE_FUNCTION && character->data.text.id == TEXT_FUNCTION_CENTERED)
             character->data.text.verticalJustify = TEXT_JUSTIFY_CENTER;
         else

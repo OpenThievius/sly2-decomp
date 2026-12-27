@@ -24,7 +24,7 @@ char *strcat(char *, const char *);
 CMOVIETEXT *InitCharacterMovieText(CMOVIETEXT *, char *, TEXTCHARACTER *, SHAPEPARAM);
 int CMovieText_ClineWrap(CMOVIETEXT *);
 void func_00227820(char *, CMOVIETEXT *);
-void RewindMovieText(CMOVIETEXT *, char *);
+void RewindMovieText(CMOVIETEXT *, u8 *);
 int ReadMovieTextChar(CMOVIETEXT *);
 void SetMovieTextBaseColor(CMOVIETEXT *, RGBA *);
 void CMovieText_DrawAffine(CMOVIETEXT *, AFFINE2D *, SHAPEPARAM *);
@@ -68,7 +68,7 @@ extern "C" void DrawMovieTextCharacter(TEXTCHARACTER *pchar, AFFINE2D *pxf, SHAP
                 lines--;
                 if (*pch) pch++;
             }
-            RewindMovieText(&text, (char *)pch);
+            RewindMovieText(&text, pch);
             RGBA color = B_004435F4;
             SetMovieTextBaseColor(&text, &color);
             CMovieText_DrawAffine(&text, pxf, pparam);
@@ -78,11 +78,11 @@ extern "C" void DrawMovieTextCharacter(TEXTCHARACTER *pchar, AFFINE2D *pxf, SHAP
             char marquee[0x810];
             InitCharacterMovieText(&text, str, pchar, *pparam);
             strcpy(marquee, RO_002A8B88);
-            RewindMovieText(&text, marquee);
+            RewindMovieText(&text, (u8 *)marquee);
             float scale = pxf->a;
             float gap = CMovieText_Dx(&text) * scale;
             strcat(marquee, str);
-            RewindMovieText(&text, marquee);
+            RewindMovieText(&text, (u8 *)marquee);
             float span = CMovieText_Dx(&text) * scale;
             strcat(marquee, RO_002A8B88);
             strcat(marquee, str);

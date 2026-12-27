@@ -15,15 +15,15 @@ extern "C" void ConvertListToSavePath(CPair *plist, SAVEPATH *ppath)
     if (ppath->csym == 0) {
         return;
     }
-    req.cb = ppath->csym << 1;
+    req.cb = ppath->csym * sizeof(u16);
     req.cbAlign = 0x10;
     ppath->asymid = (u16 *)AllocateBackMemory(&req);
-    int index = 0;
+    int isym = 0;
     for (ppair = plist; ppair != 0; ppair = ppair->next) {
-        if (ppair->ref.m_tagk == 0x15 || ppair->ref.m_tagk == 0x18) {
-            int value = ppair->ref.m_tag.m_n;
-            ppath->asymid[index] = value;
+        if (ppair->ref.m_tagk == TAGK_S32 || ppair->ref.m_tagk == TAGK_Symid) {
+            int symid = ppair->ref.m_tag.m_n;
+            ppath->asymid[isym] = symid;
         }
-        index++;
+        isym++;
     }
 }

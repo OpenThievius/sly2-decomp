@@ -19,7 +19,7 @@ extern "C" int CreateSaveDirectory(SAVE *save)
     if (error != 0)
         return error;
     const char *title = "Sly 2";
-    error = CreateMemoryCardFile(save, "/" SAVE_DIRECTORY_NAME "/" SAVE_DIRECTORY_NAME, title, 5);
+    error = CreateMemoryCardFile(save, "/" SAVE_DIRECTORY_NAME "/" SAVE_DIRECTORY_NAME, title, sizeof("Sly 2") - 1);
     if (error != 0)
         return error;
     error = WriteMemoryCardSaveHeader(save, directory, title);
@@ -28,7 +28,7 @@ extern "C" int CreateSaveDirectory(SAVE *save)
     error = WriteMemoryCardIcon(save, directory);
     if (error != 0)
         return error;
-    for (int index = 0; index < 3; index++) {
+    for (int index = 0; index < SAVE_SLOT_COUNT; index++) {
         error = CreateMissingSaveSlot(save, &save->aslot[index]);
         if (error != 0)
             return error;
@@ -43,7 +43,7 @@ extern "C" int CreateSaveDirectory(SAVE *save)
     int error = CreateMemoryCardDirectory(save, directory);
     if (error == 0) {
         const char *title = "Sly 2";
-        error = CreateMemoryCardFile(save, "/" SAVE_DIRECTORY_NAME "/" SAVE_DIRECTORY_NAME, title, 5);
+        error = CreateMemoryCardFile(save, "/" SAVE_DIRECTORY_NAME "/" SAVE_DIRECTORY_NAME, title, sizeof("Sly 2") - 1);
         if (error == 0) {
             error = WriteMemoryCardSaveHeader(save, directory, title);
             if (error == 0)

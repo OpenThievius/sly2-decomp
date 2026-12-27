@@ -2,7 +2,7 @@
 #include "step.h"
 #include "phys.h"
 #include "vu0inline.h"
-// steer-ok: GMax takes the constant as the first operand of the max; same form as HitFx_GIntensity's GMin
+// steer-ok: GMax keeps the constant as the first operand of the max, so its result shares the constant's register (matching.md "Register allocation"); same form as HitFx_GIntensity's GMin
 #ifdef __mips__
 static inline float GMax(float a, float b) { return a >? b; }
 #else

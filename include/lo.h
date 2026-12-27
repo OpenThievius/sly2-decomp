@@ -74,6 +74,15 @@ struct SCOPE {
 #define LO_GRFO_REMOVED (1UL << 56)      /* RemoveLo sets it, AddLo clears it */
 #define LO_GRFO_IN_HIERARCHY (1UL << 60) /* AddLoHierarchy sets it, RemoveLoHierarchy clears it */
 
+/* when a root object is among the world's active ones: LO::grfo bits 52 to 55 (func_00147F40, func_00148300) */
+enum LOACTIVE {
+    LOACTIVE_NearCamera = 0,
+    LOACTIVE_Always = 1,
+    LOACTIVE_Never = 2,
+    LOACTIVE_NearFocus = 3
+};
+#define LO_ACTIVE_KIND(grfo) ((s64)((grfo) << 8) >> 60)
+
 struct LO : BASIC {
     virtual void Init() SLY2_HOST_TRAP                /*  7: InitLo, InitSo */
     virtual void Add() SLY2_HOST_TRAP                 /*  8: AddLo; InstantiateClone calls it without arguments */

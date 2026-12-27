@@ -15,8 +15,11 @@ enum {
     MEMORY_CARD_UNFORMATTED = 12
 };
 
+#define CARD_BLOCK_SIZE 0x400
+
 extern "C" int sceMcGetInfo(int, int, int *, int *, int *);
 extern "C" int FinishMemoryCardCall(void *, int, int, int *);
+/* Asks the card for its free space, in bytes: 0 when the card gives no answer or is not formatted. */
 int GetMemoryCardFreeBytes(SAVE *save, int *freeBytes)
 {
     MEMCARD *card = &save->mc;
@@ -31,7 +34,7 @@ int GetMemoryCardFreeBytes(SAVE *save, int *freeBytes)
         break;
     }
     if (error == MEMORY_CARD_OK)
-        *freeBytes = save->cFree << 10; /* blocks of 1 KiB */
+        *freeBytes = save->cFree * CARD_BLOCK_SIZE;
     else
         *freeBytes = 0;
     return error;

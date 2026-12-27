@@ -10,6 +10,10 @@
 #define SLY2_CRV_H
 #include "types.h"
 
+/* the arc-length samples of a curve segment (CRV::mpisamps): at CRV_SAMPLE_SPANS equal steps of the segment, both ends included */
+#define CRV_SAMPLE_SPANS 10
+#define CRV_SAMPLE_COUNT (CRV_SAMPLE_SPANS + 1)
+
 struct ROPESIM;
 #ifdef __cplusplus
 #include "lo.h"
@@ -33,7 +37,7 @@ struct CRV {
     /* 0x140 */ QW *field_0x140; /* LoadCrvFromBrx allocates and reads ccv vectors into it when crvk is not 0 */
     /* 0x144 */ QW *field_0x144; /* the same: the second array */
     /* 0x148 */ s32 field_0x148; /* InitCrv and InvalidateCrvCache set -1 */
-    /* 0x14C */ f32 mpisamps[11]; /* the cache FillCrvcCache fills for a curve segment: SFromCrvU and UFromCrvS read the arc-length samples (11 of 0x2C bytes, agreed by the two readers) */
+    /* 0x14C */ f32 mpisamps[CRV_SAMPLE_COUNT]; /* the cache FillCrvcCache fills for a curve segment: SFromCrvU and UFromCrvS read the arc-length samples (11 of 0x2C bytes, agreed by the two readers) */
     /* 0x178 */ s32 icvHint;     /* the last segment found: IcvFindCrvS and IcvFindCrvU read and write it; InitCrv sets 1, InvalidateCrvCache 0 */
     /* 0x17C */ struct ROPESIM *pattach; /* the rope simulation PattachCrv makes; CloneCrv drops it, func_001E6340 updates it */
 };

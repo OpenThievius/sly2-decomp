@@ -5,13 +5,11 @@
 #include "sly2.h"
 #include "cref.h"
 #include "sidebag.h"
-
-struct HV { VARB *p; u8 unknown_0x4[0xC]; };
-
+#include "splicehandles.h"
 
 extern "C" VARB *PvarbNew(void);
 
-extern "C" void func_00257430(HV *h, VARB *v);
+extern "C" void func_00257430(VARBHANDLE *h, VARB *v);
 
 extern "C" void VarbPtr_Assign(void *h, VARB *v);
 
@@ -25,30 +23,30 @@ extern "C" void FreeSlotheapPv(void *heap, void *p);
 
 extern "C" char B_004520D0[];
 
-extern "C" CRef *CSidebag_RefAddBinding(CRef *pref, SIDEBAG *powner, int sym, CRef *pvalue)
+extern "C" CRef *CSidebag_RefAddBinding(CRef *pref, SIDEBAG *powner, int symid, CRef *pvalue)
 {
-    HV h;
+    VARBHANDLE varb;
     VARB **pvarbHead = &powner->pvarb;
-    func_00257430(&h, PvarbNew());
-    h.p->symid = sym;
-    h.p->ref = *pvalue;
-    VarbPtr_Assign(&h.p->pvarbNext, *pvarbHead);
-    VarbPtr_Assign(pvarbHead, h.p);
+    func_00257430(&varb, PvarbNew());
+    varb.p->symid = symid;
+    varb.p->ref = *pvalue;
+    VarbPtr_Assign(&varb.p->pvarbNext, *pvarbHead);
+    VarbPtr_Assign(pvarbHead, varb.p);
     pref->SetTag(TAGK_Void);
-    VARB *t = h.p;
-    if (t && --t->node.cref == 0) {
-        VarbPtr_Destructor(&t->pvarbNext, 2);
-        CRef_Destruct(&t->ref);
-        UnlinkVarbNode(t);
-        FreeSlotheapPv(B_004520D0, t);
+    VARB *held = varb.p;
+    if (held && --held->node.cref == 0) {
+        VarbPtr_Destructor(&held->pvarbNext, 2);
+        held->ref.Decref();
+        UnlinkVarbNode(held);
+        FreeSlotheapPv(B_004520D0, held);
     }
     return pref;
 }
 
-extern "C" CRef CSidebag_RefSetBinding(SIDEBAG *psidebag, int sym, CRef *pvalue)
+extern "C" CRef CSidebag_RefSetBinding(SIDEBAG *psidebag, int symid, CRef *pvalue)
 {
     for (VARB *pbinding = psidebag->pvarb; pbinding != 0; pbinding = pbinding->pvarbNext) {
-        if (pbinding->symid == sym) {
+        if (pbinding->symid == symid) {
             CRef ref;
             ref.m_tagk = TAGK_Nil;
             pbinding->ref = *pvalue;
@@ -75,6 +73,7 @@ extern "C" int FFindBinding__8CSidebagiP4CRef(SIDEBAG *psidebag, int symid, CRef
     return 0;
 }
 
+/* a counted pointer to a sidebag (the name is part of PsidebagClone's symbol) */
 struct HS { SIDEBAG *p; u8 unknown_0x4[0xC]; };
 
 extern "C" SIDEBAG *PsidebagNew(void);
@@ -91,33 +90,31 @@ extern "C" void UnlinkSidebagNode(SIDEBAG *s);
 
 extern "C" char B_00452148[];
 
+static inline void ReleaseVarb(VARB *pvarb)
+{
+    if (pvarb && --pvarb->node.cref == 0) {
+        VarbPtr_Destructor(&pvarb->pvarbNext, 2);
+        pvarb->ref.Decref();
+        UnlinkVarbNode_12AB78(pvarb);
+        FreeSlotheapPv(B_004520D0, pvarb);
+    }
+}
+
 HS *PsidebagClone(HS *result, SIDEBAG *src, u64 arg)
 {
-    HS h;
-    HV clone;
-    func_00257E68(&h, PsidebagNew());
+    HS sidebag;
+    VARBHANDLE clone;
+    func_00257E68(&sidebag, PsidebagNew());
     if (src->pvarb) {
-        SIDEBAG *cur = h.p;
+        SIDEBAG *cur = sidebag.p;
         func_0012B0E8(&clone, src->pvarb, 0, arg);
         VarbPtr_Assign_12AB78(&cur->pvarb, clone.p);
-        VARB *t = clone.p;
-        if (t && --t->node.cref == 0) {
-            VarbPtr_Destructor(&t->pvarbNext, 2);
-            CRef_Destruct(&t->ref);
-            UnlinkVarbNode_12AB78(t);
-            FreeSlotheapPv(B_004520D0, t);
-        }
+        ReleaseVarb(clone.p);
     }
-    func_00257E68(result, h.p);
-    SIDEBAG *s = h.p;
+    func_00257E68(result, sidebag.p);
+    SIDEBAG *s = sidebag.p;
     if (s && --s->node.cref == 0) {
-        VARB *t = s->pvarb;
-        if (t && --t->node.cref == 0) {
-            VarbPtr_Destructor(&t->pvarbNext, 2);
-            CRef_Destruct(&t->ref);
-            UnlinkVarbNode_12AB78(t);
-            FreeSlotheapPv(B_004520D0, t);
-        }
+        ReleaseVarb(s->pvarb);
         UnlinkSidebagNode(s);
         FreeSlotheapPv(B_00452148, s);
     }

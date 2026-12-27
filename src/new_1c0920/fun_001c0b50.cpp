@@ -14,7 +14,8 @@ void FindClosestPointOnSegment(QW, QW, QW, QW *, int, float *);
 int FFindPathzoneClosestPoint(PATHZONE *, QW, QW *, int);
 }
 extern "C" float D_002A76DC;
-/* A position of the pathzone near pos: the closest one on its graph, or, when an obstacle covers pos, one by that obstacle's outline. */
+/* Gives a position of the pathzone near pos: the closest point of its collision geometry, or, when an obstacle covers pos, one by that
+   obstacle's outline. Returns 0 when no triangle of the geometry is found for pos. */
 int func_001C0B50(PATHZONE *ppathzone, QW pos, QW *pposOut)
 {
     OBSTACLE *apobstacle[128];

@@ -3,6 +3,10 @@
 #include "sw.h"
 #include "sidebag.h"
 extern SW B_003DD490;
+
+/* the chunks a heap holds before a full one is collected rather than grown */
+static const unsigned CCHUNK_BEFORE_COLLECT = 4;
+
 extern "C" {
 void *PvAllocSlotheapImpl(SLOTHEAP *);
 void FreeSlotheapPv(SLOTHEAP *, void *);
@@ -15,10 +19,12 @@ extern char g_2dd598;
 void *PvarbNew(void)
 {
     if (!B_004520D0.pslotFree) {
-        if (!B_003DD490.fRootFrame || B_002DD294 >= 4) CGc_Collect(&g_2dd598);
+        if (!B_003DD490.fRootFrame || B_002DD294 >= CCHUNK_BEFORE_COLLECT)
+            CGc_Collect(&g_2dd598);
         if (!B_004520D0.pslotFree) {
             void *chunk = PvAllocSlotheapImpl(&B_004520D0);
-            if (B_002DD294) FreeSlotheapPv(&B_004520D0, chunk);
+            if (B_002DD294)
+                FreeSlotheapPv(&B_004520D0, chunk);
             B_004520C0[B_002DD294++] = chunk;
         }
     }

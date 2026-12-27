@@ -4,34 +4,11 @@
 #include "splicesizes.h"
 #include "m2c_macros.h"
 #include "cref.h"
-#ifndef __mips__
-#define CPair CPairStream /* host: splicesizes.h brings the shared CPair (timedcall.h); this file's view, whose next link is a PairHandle, takes another */
-#endif
-
-struct CPair;
-
-struct PairHandle {
-    CPair *p;
-    int pad[3];
-    void Init(CPair *) asm("PairHandle_Init");
-    PairHandle(CPair *ppair) { Init(ppair); }
-    inline ~PairHandle();
-    PairHandle &operator=(CPair *) asm("PairHandle_Assign");
-};
-
-struct CPair { int cref; int pad4; CRef ref; PairHandle next; };
+#include "pairhandle.h"
 
 struct BufferedStream;
 
 extern "C" CPair *PpairNew(void);
-
-extern "C" void CPairPtr_Destructor(PairHandle *, int);
-
-extern "C" void UnlinkPairNode(CPair *);
-
-extern "C" void FreeSlotheapPv(void *, void *);
-
-extern "C" int B_004520A8;
 
 extern "C" int B_003E1C34;
 
@@ -55,20 +32,7 @@ extern "C" CRef *SetScriptValueBuiltin(CRef *, unsigned int);
 
 extern "C" CRef *SetScriptValueChain(CRef *, CPair *);
 
-static inline void ReleasePair(CPair *ppair)
-{
-    if (ppair) {
-        if (--ppair->cref == 0) {
-            CPairPtr_Destructor(&ppair->next, 2);
-            ppair->ref.Decref();
-            UnlinkPairNode(ppair);
-            FreeSlotheapPv(&B_004520A8, ppair);
-        }
-    }
-}
-
-PairHandle::~PairHandle() { ReleasePair(p); }
-
+/* a pair and, when the top bit of its tag byte is set, the pairs that follow it; a tag byte of 0xFF is the null pair */
 extern "C" PairHandle PpairSerializeIn(BufferedStream *pbis)
 {
     unsigned int code = ReadBufferedU8(pbis);
@@ -95,25 +59,25 @@ extern "C" PairHandle PpairSerializeIn(BufferedStream *pbis)
         pref->Decref();
         pref->SetTag((TAGK)tagk);
         break;
-    case 21:
+    case TAGK_S32:
         pref->SetS32(ReadBufferedS32(pbis));
         break;
-    case 22:
+    case TAGK_F32:
         CRef_SetF32(pref, ReadBufferedFloat(pbis));
         break;
-    case 23:
+    case TAGK_Bool:
         pref->SetBool(ReadBufferedU32(pbis) != 0);
         break;
-    case 33:
+    case TAGK_Basic:
         SetScriptValueObject(pref, ReadBufferedU32(pbis));
         break;
-    case 24:
+    case TAGK_Symid:
         SetScriptValueSymbol(pref, ReadBufferedU32(pbis));
         break;
-    case 25:
+    case TAGK_Bifk:
         SetScriptValueBuiltin(pref, ReadBufferedU32(pbis));
         break;
-    case 26:
+    case TAGK_Vector:
         pref->Decref();
         pref->SetTag(TAGK_Vector);
         for (int i = 0; i < 3; i++) {
@@ -121,7 +85,7 @@ extern "C" PairHandle PpairSerializeIn(BufferedStream *pbis)
             *pv = ReadBufferedFloat(pbis);
         }
         break;
-    case 27:
+    case TAGK_Matrix:
         pref->Decref();
         pref->SetTag(TAGK_Matrix);
         for (int i = 0; i < 16; i++)
@@ -132,7 +96,7 @@ extern "C" PairHandle PpairSerializeIn(BufferedStream *pbis)
             *pv = value;
         }
         break;
-    case 28:
+    case TAGK_Clq:
         pref->Decref();
         pref->SetTag(TAGK_Clq);
         for (int i = 0; i < 3; i++)
@@ -143,7 +107,7 @@ extern "C" PairHandle PpairSerializeIn(BufferedStream *pbis)
             *pv = value;
         }
         break;
-    case 29:
+    case TAGK_Lm:
         pref->Decref();
         pref->SetTag(TAGK_Lm);
         for (int i = 0; i < 2; i++)
@@ -154,7 +118,7 @@ extern "C" PairHandle PpairSerializeIn(BufferedStream *pbis)
             *pv = value;
         }
         break;
-    case 30:
+    case TAGK_Smp:
         pref->Decref();
         pref->SetTag(TAGK_Smp);
         for (int i = 0; i < 3; i++)
@@ -165,14 +129,14 @@ extern "C" PairHandle PpairSerializeIn(BufferedStream *pbis)
             *pv = value;
         }
         break;
-    case 31:
+    case TAGK_Pair:
         SetScriptValueChain(pref, PpairSerializeIn(pbis).p);
         break;
     }
     if (fNext) {
         CPair *ppair = h.p;
         PairHandle nextHandle = PpairSerializeIn(pbis);
-        ppair->next = nextHandle.p;
+        PairHandle_Assign(&ppair->next, nextHandle.p);
     }
     return PairHandle(h.p);
 }
@@ -191,8 +155,6 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
-
 extern s32 B_004520D0;
 
 extern s32 B_004520F8;
@@ -206,7 +168,7 @@ extern s32 B_00452170;
 void StaticInitializeSidebagSlotheaps(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign((s32 *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);

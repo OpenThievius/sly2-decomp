@@ -17,6 +17,7 @@
 #include "vu0inline.h"
 #include "binoc.h"
 #include "recon_api.h"
+#include "fbsprite.h"
 
 /* pblotA's own fields: the string ids for each reason a picture is refused */
 struct RECONBLOT : BLOT {
@@ -204,11 +205,11 @@ void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinocrecon)
         break;
     }
     case 10:
-        if (!FBlotLabelPlaying(pbinocrecon->pblotA, 0x314))
+        if (!FBlotLabelPlaying(pbinocrecon->pblotA, ROOT_SPRITE_LABEL))
             bevy_ui_binoc_recon_202768(pbinocrecon, -1);
         break;
     case 0:
-        if (FBlotLabelPlaying(pbinocrecon->pblotA, 0x314))
+        if (FBlotLabelPlaying(pbinocrecon->pblotA, ROOT_SPRITE_LABEL))
             bevy_ui_binoc_recon_202768(pbinocrecon, 1);
         break;
     case 1:
@@ -299,8 +300,8 @@ extern "C" void func_00203670(s32 plo, s32 msgid) {
     HandleLoMessage();
     if (msgid == 0x11) {
         pjt = (JT *)PpoSwFocusBase(&B_003DD490);
-        if ((pjt != 0) && (FIsBasicDerivedFrom(pjt, 0x34) != 0)) {
-            /* the word jt.h calls pgadgetlist is the hud's precon here */
+        if ((pjt != 0) && (FIsBasicDerivedFrom(pjt, CID_JT) != 0)) {
+            /* the word jt.h calls pgadgetlist is read as a BINOCRECON here */
             pbinocrecon = (BINOCRECON *)pjt->pgadgetlist;
             if (pbinocrecon != 0) {
                 bevy_ui_binoc_recon_202030(pbinocrecon);
@@ -325,7 +326,7 @@ extern "C" void SetReconTargetDone(RECON *precon, int fDone)
     if (precon->ptask != 0) {
         RequestTaskState(precon->ptask, 2, precon);
         char *ppo = PpoSwFocusBase_2036E8(&B_003DD490_2036E8);
-        if (ppo != 0 && FIsBasicDerivedFrom_2036E8(ppo, 0x34))
+        if (ppo != 0 && FIsBasicDerivedFrom_2036E8(ppo, CID_JT))
             func_0019D948((BINOCHUD *)((JT *)ppo)->PvBinocHud());
     } else {
         precon->fDone = fDone;

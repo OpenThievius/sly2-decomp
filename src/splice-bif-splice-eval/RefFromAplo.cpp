@@ -18,22 +18,15 @@ extern "C" CRef *RefFromAplo(CRef *pret, int cplo, LO **aplo)
     CRef refList;
     refList.m_tagk = TAGK_Nil;
     CPair *pprev = 0;
-    if (cplo > 0) {
-        LO **pplo = aplo;
-        unsigned int index = cplo;
-        do {
-            CPair *ppair = PpairNew();
-            if (pprev != 0) {
-                PairHandle_Assign(&pprev->next, ppair);
-            } else {
-                SetScriptValueChain(&refList, ppair);
-            }
-            LO *plo = *pplo;
-            ppair->ref.SetBasic(plo);
-            pprev = ppair;
-            pplo++;
-            index--;
-        } while (index != 0);
+    for (int iplo = 0; iplo < cplo; iplo++) {
+        CPair *ppair = PpairNew();
+        if (pprev != 0) {
+            PairHandle_Assign(&pprev->next, ppair);
+        } else {
+            SetScriptValueChain(&refList, ppair);
+        }
+        ppair->ref.SetBasic(aplo[iplo]);
+        pprev = ppair;
     }
     CopyScriptValue(pret, &refList);
     return pret;

@@ -42,7 +42,7 @@ void func_001A7900(void) {
 }
 
 extern "C" {
-CPROG *__5CProgP4RGBAN31(CPROG *, RGBA *, RGBA *, RGBA *, RGBA *);
+CPROG *__5CProgP4RGBAN31(CPROG *, const RGBA *, const RGBA *, const RGBA *, const RGBA *);
 void Begin__5CProg(CPROG *);
 void End__5CProg(CPROG *);
 void SetRemain__5CProgi(CPROG *, int);

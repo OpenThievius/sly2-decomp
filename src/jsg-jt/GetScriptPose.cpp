@@ -6,16 +6,15 @@ extern "C" QW PosLoWorld(void *);
 extern "C" float atan2f(float, float);
 extern "C" void GetScriptPose(void *pscript, QW posFrom, LO *plo, QW *ppos, float *prad)
 {
-    struct { QW pos; float normal[4]; } l;
+    struct { QW pos; float tangent[4]; } l;
     float rad;
     if (plo != 0) {
         if (FIsBasicDerivedFrom(plo, 10)) {
-            FindCrvClosestPointAll(plo, posFrom, 0, &l.pos, l.normal, 0, 0);
-            rad = atan2f(l.normal[1], l.normal[0]);
+            FindCrvClosestPointAll(plo, posFrom, 0, &l.pos, l.tangent, 0, 0);
+            rad = atan2f(l.tangent[1], l.tangent[0]);
         } else {
             l.pos = PosLoWorld(plo);
-            MATRIX4 *pmat = plo->PmatWorld();
-            rad = atan2f(pmat->mat[0][1], plo->PmatWorld()->mat[0][0]);
+            rad = atan2f(plo->PmatWorld()->mat[0][1], plo->PmatWorld()->mat[0][0]);
         }
     } else {
         l.pos = posFrom;

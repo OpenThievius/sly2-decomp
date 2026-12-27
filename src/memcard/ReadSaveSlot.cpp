@@ -22,7 +22,7 @@ enum {
 /* Reads a slot's file when it is an ordinary file of a save's size. */
 int ReadSaveSlot(SAVE *save, SLOT *slot)
 {
-    char path[0x50];
+    char path[SAVE_PATH_SIZE];
     memset(slot, 0, sizeof(SLOT));
     BuildSlotFilePath(save, slot, path);
     int error = CheckMemoryCardFileExists(save, path, &slot->info);

@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #ifndef __mips__
-#include <stdarg.h> /* host: a `*` width or precision comes from the caller's va_list; retail steps a pointer over 8-byte argument slots */
+#include <stdarg.h> /* host: a `*` width or precision comes from the caller's va_list; the console build steps a pointer over 8-byte argument slots */
 #endif
 #include "sly2.h"
 #include "tft.h"
 #include "ctypeflags.h"
 extern unsigned char RO_002AA6A1[]; // the CTYPE_* class bits of each character
 
-#define TFT_CLEARED_BYTES 0x34
 #define CASE_OFFSET ('a' - 'A')
 
 // The steps of the parser, in the order a conversion is written.
@@ -21,27 +20,20 @@ enum FormatParseState {
     FORMAT_PARSE_DONE
 };
 
-// TFT::cbArg, the size of an integer argument.
-enum FormatLength {
-    FORMAT_LENGTH_INT,
-    FORMAT_LENGTH_SHORT, // h
-    FORMAT_LENGTH_LONG   // l, ll, L, q: 64 bits
-};
-
 int CchParsePchzInt(char *, int *);
 
 // Fills the record from the conversion at the text (a '*' takes the next argument) and gives the count of characters read.
 #ifdef __mips__
 int CchParsePchzTft(char *text, TFT *format, char **arguments)
 #else
-int CchParsePchzTft(char *text, TFT *format, va_list *arguments) /* host: advances the caller's va_list, as retail advances its slot pointer */
+int CchParsePchzTft(char *text, TFT *format, va_list *arguments) /* host: advances the caller's va_list, as the console build advances its slot pointer */
 #endif
 {
     int state = FORMAT_PARSE_PERCENT;
     unsigned char *cursor = (unsigned char *)text;
     int next;
 
-    memset(format, 0, TFT_CLEARED_BYTES);
+    memset(format, 0, sizeof(TFT));
     if (*cursor != 0) {
         for (;;) {
             int advance = 0;
@@ -147,6 +139,7 @@ int CchParsePchzTft(char *text, TFT *format, va_list *arguments) /* host: advanc
                         format->cbArg = FORMAT_LENGTH_LONG;
                         break;
                     }
+                    // fall through: "ll"
                 case 'L':
                 case 'q':
                     format->cbArg = FORMAT_LENGTH_LONG;
@@ -163,7 +156,7 @@ int CchParsePchzTft(char *text, TFT *format, va_list *arguments) /* host: advanc
                     format->cVecElem = elementCount;
                     int ch = *cursor;
                     int lower = (RO_002AA6A1[ch] & CTYPE_UPPER) ? ch + CASE_OFFSET : ch;
-                    if (lower ^ 'v')
+                    if (lower != 'v')
                         rowCount = elementCount;
                     format->cVecRow = rowCount;
                     advance = 1;

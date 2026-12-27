@@ -1,37 +1,38 @@
 #include "sly2.h"
 #include "splicenodes.h"
 #include "new_256f48_api.h"
+#include "splicetokens.h"
 extern "C" {
-void func_00257038(CProc **h, CProc *p);
-void CFramePtr_Assign(void *h, CFrame *f);
-void PairHandle_Assign(void *h, CPair *p);
-void ConstructScriptValueFunction(CRef *r, CProc *p);
-void CProc_DeletingDestructor(CProc *p, int f);
+void func_00257038(CProc **, CProc *);
+void CFramePtr_Assign(CFrame **, CFrame *);
+void PairHandle_Assign(CPair **, CPair *);
+void ConstructScriptValueFunction(CRef *, CProc *);
+void CProc_DeletingDestructor(CProc *, int);
 }
-CRef *RefEvalLambda(CRef *ret, CPair *pair, CFrame *frame)
+CRef *RefEvalLambda(CRef *pref, CPair *ppair, CFrame *pframe)
 {
-    CPair *formals = pair->ref.m_tag.m_ppair->next;
-    CPair *code = formals->next;
-    CProc *h;
-    func_00257038(&h, PprocNew());
-    CFramePtr_Assign(&h->pframe, frame);
-    if (formals->ref.m_tagk == 0)
-        PairHandle_Assign(&h->ppairFormals, 0);
+    CPair *ppairFormals = ppair->ref.m_tag.m_ppair->next;
+    CPair *ppairCode = ppairFormals->next;
+    CProc *pproc;
+    func_00257038(&pproc, PprocNew());
+    CFramePtr_Assign(&pproc->pframe, pframe);
+    if (ppairFormals->ref.m_tagk == SCRIPTTOKEN_EmptyList)
+        PairHandle_Assign(&pproc->ppairFormals, 0);
     else
-        PairHandle_Assign(&h->ppairFormals, formals->ref.m_tag.m_ppair);
-    PairHandle_Assign(&h->ppairCode, code);
-    int vararg = 0;
-    int req = 0;
-    CPair *p = h->ppairFormals;
-    while (p) {
-        if (p->ref.m_tagk == 0x14) { vararg = 1; p = 0; }
-        else { p = p->next; req++; }
+        PairHandle_Assign(&pproc->ppairFormals, ppairFormals->ref.m_tag.m_ppair);
+    PairHandle_Assign(&pproc->ppairCode, ppairCode);
+    int fVarArg = 0;
+    int crefReq = 0;
+    CPair *ppairFormal = pproc->ppairFormals;
+    while (ppairFormal) {
+        if (ppairFormal->ref.m_tagk == SCRIPTTOKEN_Rest) { fVarArg = 1; ppairFormal = 0; }
+        else { ppairFormal = ppairFormal->next; crefReq++; }
     }
-    h->crefReq = req;
-    h->fVarArg = vararg;
-    ConstructScriptValueFunction(ret, h);
-    CProc *t = h;
-    if (t && --t->node.cref == 0)
-        CProc_DeletingDestructor(t, 3);
-    return ret;
+    pproc->crefReq = crefReq;
+    pproc->fVarArg = fVarArg;
+    ConstructScriptValueFunction(pref, pproc);
+    CProc *pprocHeld = pproc;
+    if (pprocHeld && --pprocHeld->node.cref == 0)
+        CProc_DeletingDestructor(pprocHeld, 3);
+    return pref;
 }

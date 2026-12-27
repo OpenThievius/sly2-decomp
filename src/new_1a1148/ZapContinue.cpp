@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "jtzap.h"
+#include "pmf.h"
 
-#ifdef __mips__
-struct PMF { short delta; short index; void (*fn)(void *); };
-#endif
 extern "C" void WarpZapToSafePoint(JTZAP *);
 extern "C" void SetJmpState(void *, int, int, int);
 
@@ -15,7 +13,7 @@ extern "C" void ZapContinue(JTZAP *zap)
     memset(&zap->continuation, 0, 8);
     PMF *pmf = (PMF *)&saved;
     if (pmf->index != 0) {
-        pmf->fn((char *)zap + pmf->delta);
+        ((void (*)(void *))pmf->pfn_or_delta2.pfn)((char *)zap + pmf->delta);
         return;
     }
 #else
@@ -29,8 +27,7 @@ extern "C" void ZapContinue(JTZAP *zap)
     }
 #endif
     if ((unsigned)(zap->state - 8) < 5) {
-        JT *pjt = zap->pjt;
-        pjt->Slot93();
+        zap->pjt->Slot93();
         return;
     }
     if (zap->ptarget != 0 && (zap->ptarget->grfso & 0x200000000UL) != 0) {

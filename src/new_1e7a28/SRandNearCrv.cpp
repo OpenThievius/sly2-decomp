@@ -20,8 +20,7 @@ static inline float GLimit(float g, float gMin, float gMax)
     return g;
 }
 
-/* a random arc length within `ds` of `s` on the curve: spread by the shape g_2c3650 picks:
-   uniform (0), towards the middle (1),
+/* a random arc length within `ds` of `s` on the curve. g_2c3650 picks the spread: uniform (0), towards the middle (1),
    towards the middle and both ends (2) or towards the ends (3) */
 float SRandNearCrv(CRV *pcrv, float s, float ds)
 {

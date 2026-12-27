@@ -28,7 +28,6 @@ void CRef_Destruct(CRef *pref) {
                 FreeSlotheapPv(&B_00452188, pvectorbox);
             }
         }
-    default:
         break;
     case TAGK_Matrix:
         {

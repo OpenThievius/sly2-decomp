@@ -58,7 +58,7 @@ static inline QW NormalizeOrFallback(QW vector, QW fallback)
 }
 
 /* base + scale.x * offset */
-// steer-ok: base is taken by value (a copy) and the scale argument comes before the offset, for the order of the operands
+// steer-ok: base by value is the copy retail makes (vmove $vf11,$vf8) and the arguments put the scale before the offset; ScaleAddX in place scores 99
 static inline QW AddScaled(VU_VECTOR base, QW scale, QW offset)
 {
     base.m_q = ScaleAddX(base.m_q, offset, scale);

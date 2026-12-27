@@ -1,8 +1,8 @@
 #include "oxa.h"
 #include "so.h"
-extern "C" int GetSoNoXpsAll(SO *so)
+extern "C" int GetSoNoXpsAll(SO *pso)
 {
-    if (so->poxa == 0)
+    if (pso->poxa == 0)
         return 1;
-    return (int)(so->poxa->grf >> 2) & 1;
+    return (int)(pso->poxa->grf >> OXA_GRF_NOXPS_BIT) & 1;
 }

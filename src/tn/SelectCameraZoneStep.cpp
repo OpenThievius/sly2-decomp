@@ -2,8 +2,6 @@
 #include "tn.h"
 #include "tnfn.h"
 
-#define MAX_CAMERA_STEPS 4
-
 extern "C" void ClearCameraZoneStep(TN *);
 extern TNFN D_002C4120; // the default step
 

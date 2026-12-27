@@ -232,7 +232,7 @@ extern "C" int FIsBasicDerivedFrom(void *pbasic, int cid);
 extern "C" void MatchSwObject_15E9C8(void *psw, LO *plo, LO *ploMatch, unsigned grffso, LO *ploContext, LO *plst, int cploMax, int *pcploMatch, LO **aplo,
                    int *pipsl);
 
-#define CCID 0xC7 /* the classes of the class table */
+#define CCID 0xC7 /* the number of classes in the class table */
 
 /* Stores into aplo (up to cploMax) the objects of class cid, or of a class derived from it, that stand in the relation grffso & 0xFF to
    ploContext (2 its children, 3 its ancestors, 5 the whole world, 1 and 4 what MatchSwObject decides from the marked ancestors) and

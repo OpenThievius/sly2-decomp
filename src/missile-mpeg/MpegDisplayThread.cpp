@@ -1,8 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "cmpeg.h"
 #include "dmachans.h"
 #include "clock.h"
-struct LM;
+#include "lm.h"
+
+/* the movie's subtitle as this thread reads it: the range of time since tPicture in which it shows */
+struct SUBTITLE { u8 unknown_0x0[0x8]; LM lmShown; };
+
 extern "C" int WaitSema(int);
 extern "C" void SendGsPacketAndWait(DMACHANNEL *, void *);
 extern "C" void RestoreGsBuffers__Fv();
@@ -19,6 +24,7 @@ extern "C" CLOCK g_2dded0;
 #define CFRAME_PER_SINGLE 3
 #endif
 
+/* The movie's display thread: for each decoded picture it uploads it, draws it with its subtitle and shows it for the fields it lasts. */
 void MpegDisplayThread()
 {
 #ifdef VERSION_EU
@@ -33,7 +39,7 @@ void MpegDisplayThread()
         B_002F66B0.SetPending(2);
         RestoreGsBuffers__Fv();
         if (B_002F66B0.psubtitle != 0) {
-            if (FCheckLm__FP2LMf((LM *)((char *)B_002F66B0.psubtitle + 8), g_2dded0.tReal - B_002F66B0.tPicture))
+            if (FCheckLm__FP2LMf(&B_002F66B0.psubtitle->lmShown, g_2dded0.tReal - B_002F66B0.tPicture))
                 ppacketSubtitle = B_002F66B0.PbPacket(MOVIE_BUFFER_SUBTITLE_PACKET);
         }
         SendGsPacketAndWait(g_2de598, B_002F66B0.pbBuffer + MOVIE_BUFFER_DRAW_PACKET);

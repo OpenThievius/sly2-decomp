@@ -40,8 +40,8 @@ struct JTPIPE {
     /* 0x1C */ f32 uSpeedRecent; /* UpdateJtActivePipe: the recent speed along the pipe over the fast speed, smoothed */
     /* 0x20 */ s32 dirStick;     /* JTPIPESTICK */
     u8 unknown_0x24[0xC];
-    /* 0x30 */ QW foot;  /* InitJtPipe sets its first and third floats to 45 and 40 (JtPipe limitA); SetJtPipeHandFoot stores it; SetJtPipeState reads it as a position */
-    /* 0x40 */ QW hand;   /* InitJtPipe (45, 0, -20: limitB); SetJtPipeHandFoot */
+    /* 0x30 */ QW foot;  /* InitJtPipe sets its first and third floats to 45 and 40; SetJtPipeHandFoot stores it; SetJtPipeState reads it as a position */
+    /* 0x40 */ QW hand;   /* InitJtPipe (45, 0, -20); SetJtPipeHandFoot */
     /* 0x50 */ PIPEBLENDENTRY aent[2];
     /* 0x70 */ ASEG *pasegSlide;
     /* 0x74 */ ASEG *pasegEnter;

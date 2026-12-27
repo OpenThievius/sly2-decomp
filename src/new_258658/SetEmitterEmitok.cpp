@@ -11,22 +11,22 @@ static inline sptr Alloc(int size)
     request.cbAlign = 0x10;
     return (sptr)AllocateZeroedFrontMemory(&request);
 }
-extern "C" void SetEmitterEmitok(EMITTER *emitter, int value)
+extern "C" void SetEmitterEmitok(EMITTER *emitter, int emitok)
 {
     int current = emitter->pemitb->emitok;
-    if (current != value) {
-        if (current == 0) {
-            EMITB *block = PemitbEnsureEmitter(emitter, 1);
-            block->emitok = value;
-            switch (value) {
-            case 1:
-                block->field_0x30 = Alloc(0x20);
+    if (current != emitok) {
+        if (current == EMITOK_POINT) {
+            EMITB *pemitb = PemitbEnsureEmitter(emitter, 1);
+            pemitb->emitok = emitok;
+            switch (emitok) {
+            case EMITOK_BOX:
+                pemitb->field_0x30 = Alloc(sizeof(EMITBBOX));
                 break;
-            case 2:
-                block->field_0x30 = -1;
+            case EMITOK_CURVE:
+                pemitb->field_0x30 = -1;
                 break;
-            case 3:
-                block->field_0x30 = Alloc(0x30);
+            case EMITOK_MESH:
+                pemitb->field_0x30 = Alloc(0x30);
                 break;
             }
         }

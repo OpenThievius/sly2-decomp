@@ -7,6 +7,8 @@
 
 struct CFrame;
 
+/* Every function here returns nil. */
+
 extern "C" CRef func_001258F0(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;

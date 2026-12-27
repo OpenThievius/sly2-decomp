@@ -1,14 +1,15 @@
 #include "sly2.h"
 #include "cref.h"
 struct CFrame;
-extern "C" MATRIX4 ConvertAloMat(int, int, MATRIX4 *);
+struct LO;
+extern "C" MATRIX4 ConvertAloMat(LO *paloFrom, LO *paloTo, MATRIX4 *pmat);
 
 CRef RefOpConvertObjectMatrix(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.SetTag(TAGK_Matrix);
-    MATRIX4 *pdest = refResult.m_tag.m_pmatrix;
-    MATRIX4 mat = ConvertAloMat(aref[0].m_tag.m_n, aref[1].m_tag.m_n, aref[2].m_tag.m_pmatrix);
-    *pdest = mat;
+    MATRIX4 *pmatResult = refResult.m_tag.m_pmatrix;
+    MATRIX4 mat = ConvertAloMat((LO *)aref[0].m_tag.m_pbasic, (LO *)aref[1].m_tag.m_pbasic, aref[2].m_tag.m_pmatrix);
+    *pmatResult = mat;
     return refResult;
 }
