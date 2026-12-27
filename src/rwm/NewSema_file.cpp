@@ -75,7 +75,7 @@ void FrameRenderLoop(void *);
 #define RENDER_THREAD_PRIORITY 2
 #define RENDER_THREAD_STACK_SIZE 0x1000
 
-// Lowers the priority of the thread that runs main and creates the render thread (StartupFrame starts it).
+// Puts the thread that runs main below the render thread in priority and creates that thread (StartupFrame starts it).
 int StartupThread()
 {
     THREADPARAM param;

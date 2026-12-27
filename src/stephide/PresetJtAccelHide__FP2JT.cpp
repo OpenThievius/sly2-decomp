@@ -14,7 +14,8 @@ float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void AddSoAcceleration(void *, QW);
 extern SMP D_002BF700;
 }
-/* On a swinging pole, accelerates the player along it at gravity's share, as far as keeping within the pole's top speed allows. */
+/* On a swinging pole, adds the acceleration that makes gravity's pull along the pole count gGravity times, limited so that the speed
+   along it stays within speedMax. */
 extern "C" void PresetJtAccelHide__FP2JT(ATTACH *pattach)
 {
     if (pattach->kind == 3) {

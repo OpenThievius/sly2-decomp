@@ -28,8 +28,7 @@ extern "C" s32 D_002D2E58;
 
 extern "C" s32 D_002DB338;
 
-// Allocates an act of the given kind from the act slot heap, sets its kind and vtable and the fields that kind starts with. Each case builds
-// its act through a local of the kind's own type.
+// Allocates an act of the given kind from the act slot heap, sets its kind and vtable and the fields that kind starts with.
 extern "C" ACT *PactNew(s32 kind) {
     ACT *pact;
 

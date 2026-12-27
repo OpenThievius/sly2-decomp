@@ -6,7 +6,7 @@
 #include "attach.h"
 #include "attachpole.h"
 
-/* ATTACH under the name func_00193DE8's symbol carries */
+/* ATTACH under its own name, so func_00193DE8 keeps its symbol */
 struct CRVFOLLOW : ATTACH {};
 /* how near an end of a fixed pole the player is stopped */
 #define POLE_END_MARGIN 50.0f
@@ -20,8 +20,8 @@ float SMinCrv(CRV *);
 float SMaxCrv(CRV *);
 }
 
-/* Hands the player the place on what he is attached to (Slot82); at an end of a fixed pole that he is moving past, holds him
-   POLE_END_MARGIN inside it. */
+/* Hands the player the place on what he is attached to (Slot82); near an end of a fixed pole, depending on his speed and goal
+   velocity along it, holds him POLE_END_MARGIN inside that end. */
 void func_00193DE8(CRVFOLLOW *pattach)
 {
     struct { QW pos; QW tangent; VectorHolder velocity; VectorHolder negate; } l;

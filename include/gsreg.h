@@ -11,11 +11,13 @@ enum GSREG {
     GSREG_TEX1_1 = 0x14,
     GSREG_XYOFFSET_1 = 0x18,
     GSREG_FOGCOL = 0x3D,
+    GSREG_TEXFLUSH = 0x3F,
     GSREG_SCISSOR_1 = 0x40,
     GSREG_ALPHA_1 = 0x42,
     GSREG_TEST_1 = 0x47,
     GSREG_FRAME_1 = 0x4C,
-    GSREG_ZBUF_1 = 0x4E
+    GSREG_ZBUF_1 = 0x4E,
+    GSREG_FINISH = 0x61
 };
 
 /* the register descriptor of a GIF tag that takes A+D data */

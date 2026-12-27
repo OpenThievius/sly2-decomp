@@ -53,7 +53,7 @@ extern "C" int FIsBasicDerivedFrom(SO *, int);
 
 extern "C" int FIgnoreSoIntersection(BARRIER *, SO *);
 
-// Whether the barrier stops or lets through the other object, by the objects and classes it lists.
+// How the barrier treats an intersection with the other object, as a code chosen by whether its lists name the object.
 int FIgnoreBarrierIntersection(BARRIER *pbarrier, SO *psoOther)
 {
     int fMatched = 0;

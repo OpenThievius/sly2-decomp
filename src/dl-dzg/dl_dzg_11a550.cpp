@@ -15,7 +15,8 @@ extern "C" void *AllocateZeroedBackMemory_11A550(void *);
 
 extern "C" void InitDl__FP2DLi_11A550(DL *, int);
 
-/* one inequality of the solver: its kind, bounds, running value, slack and its row of the matrix; dle links it into one of the DZG's lists */
+/* one inequality of the solver: its kind, bounds, running value, slack and its row of the matrix; dle links it into one of the DZG's lists.
+   DZ and DZG are the names in the mangled EnforceDzgDz__FP3DZGP2DZ. */
 struct DZ {
     s32 dzk;        /* 1: it starts in the active set */
     f32 lo;         /* the lower bound of sdv */
@@ -339,7 +340,7 @@ void SolveInequalities(int cdz, const float *aag, const float *ag, float *agSoln
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 /* the reference counts of the slot heaps: the first user of each creates it */
 extern s32 B_002DD2E0;

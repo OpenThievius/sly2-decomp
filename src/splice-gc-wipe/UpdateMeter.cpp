@@ -15,7 +15,7 @@ extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 extern "C" int GetJtPower(JT *);
 extern "C" PO *PpoSwFocusBase(SW *);
 extern "C" void SeekBlotLabel(float, BLOT *, int);
-extern "C" void SetMeterState(METER *, int);
+extern "C" void SetMeterState(METER *, unsigned);
 extern "C" SW B_003DD490;
 extern SMP D_002C3248;
 

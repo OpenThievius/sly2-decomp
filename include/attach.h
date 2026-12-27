@@ -22,7 +22,7 @@ struct ATTACH {
     /* 0x020 */ f32 value;      /* func_001942F0 passes it to AddSafePointOnMember (kinds 3, 0 and 13) */
     /* 0x024 */ s32 fReverse;   /* kind 3: the player moves toward the curve's start (UpdateAttachMotion); SetAttachSubstate sets it from the heading */
     /* 0x028 */ s32 dirStick;   /* kind 3: the way along the curve the stick last chose, 0 forward, 1 back, -1 none (UpdateAttachMotion) */
-    /* 0x02C */ s32 field_0x2C; /* SetAttachSubstate sets -1 */
+    /* 0x02C */ s32 field_0x2C; /* SetAttachSubstate sets -1; SetJtHfdk keeps its HFDK here */
     /* 0x030 */ f32 tHfdk;      /* SetJtHfdk: the clock when field_0x2C last changed */
     /* 0x034 */ s32 field_0x34; /* SetAttachSubstate clears it */
     u8 unknown_0x38[0x8];

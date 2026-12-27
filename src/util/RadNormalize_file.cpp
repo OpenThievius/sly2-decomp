@@ -260,7 +260,7 @@ extern "C" void ComputeSinCos(float angle, float *sineOut, float *cosineOut)
     sine = sine + angle * 2.601887e-06f;
     sine = GClamp(sine, -1.0f, 1.0f);
     float cosineSquared = 1.0f - sine * sine;
-    // The cosine comes from the clamped sine, its sign from the quarter turn.
+    // The cosine comes from the clamped sine, its sign from whether an odd number of half turns was taken out.
     float cosine = Sqrt(cosineSquared);
     if (odd)
         cosine = -cosine;
@@ -356,6 +356,7 @@ s32 FCheckLm__FP2LMf(LM *range, f32 value) {
 
 INCLUDE_ASM(0X11D940);
 
+/* LM under its own name, so GLimitLm keeps its symbol */
 struct LM_11D948 : LM {};
 
 float GLimitLm(LM_11D948 *range, float value)
@@ -562,12 +563,12 @@ extern struct SLOTHEAP B_00452120;
 extern struct SLOTHEAP B_00452148;
 extern struct SLOTHEAP B_00452170;
 
-#define DEFAULT_INIT_PRIORITY 0xFFFF
+#define STATIC_INIT_PRIORITY 0xFFFF
 #define NODE_HEAP_ALIGNMENT 0x10
 
 // The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_11e040(s32 initialize, s32 priority) {
-    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
+    if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
@@ -594,6 +595,6 @@ extern "C" {
 void StaticInitSlotheaps_11e040_11E178(s32 initialize, s32 priority);
 
 void func_0011E178(void) {
-    StaticInitSlotheaps_11e040_11E178(1, DEFAULT_INIT_PRIORITY);
+    StaticInitSlotheaps_11e040_11E178(1, STATIC_INIT_PRIORITY);
 }
 }

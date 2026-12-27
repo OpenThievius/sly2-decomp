@@ -248,7 +248,7 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-/* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
+/* The static initializer: counts this module in as a user of each script node heap; the first user creates the heap. */
 void func_0012E9F0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {

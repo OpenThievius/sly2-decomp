@@ -90,7 +90,7 @@ static inline void StoreSaveValue(SAVEPATH *path, const CRef &value)
     RefSetGameSaveValue(path, value, &B_003D4A60);
 }
 
-/* the events OnDifficultyEvent handles (bevy_camera_follow_activity passes every world event on) */
+/* the events OnDifficultyEvent handles (bevy_camera_follow_activity passes on every event it gets) */
 #define DIFFICULTY_EVENT_LOAD 3
 #define DIFFICULTY_EVENT_JOB_STOPPED 0x22        /* the sender is the job (StopJob) */
 #define DIFFICULTY_EVENT_TASK_STATE_CHANGED 0x25 /* the sender is the task (ApplyTaskState) */

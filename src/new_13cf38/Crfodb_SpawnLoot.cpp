@@ -9,20 +9,20 @@ LOOT *PloLeaseCloneObject(void *, int);
 void SelectLootDef(LOOT *, int);
 void SetLootState(LOOT *, int);
 /* A callback the world runs; the argument is never read. */
-extern "C" void Crfodb_SpawnLoot(CRFODB *pguard, int nUnused)
+extern "C" void Crfodb_SpawnLoot(CRFODB *pcrfodb, int nUnused)
 {
     SW *psw;
-    if (pguard->ploot == 0) {
+    if (pcrfodb->ploot == 0) {
         psw = &B_003DD490;
         if (psw->ppool != 0) {
-            int idLoot = IdlootCrfodb(pguard);
+            int idLoot = IdlootCrfodb(pcrfodb);
             if (idLoot != -1) {
                 LOOT *ploot = PloLeaseCloneObject(psw->ppool, 0);
-                pguard->ploot = ploot;
+                pcrfodb->ploot = ploot;
                 if (ploot != 0) {
                     SelectLootDef(ploot, idLoot);
-                    pguard->ploot->pguard = pguard;
-                    SetLootState(pguard->ploot, LOOTS_CARRIED);
+                    pcrfodb->ploot->pguard = pcrfodb;
+                    SetLootState(pcrfodb->ploot, LOOTS_CARRIED);
                 }
             }
         }

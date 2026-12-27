@@ -60,7 +60,7 @@ extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *);
 
 extern "C" SW B_003DD490;
 
-// Gives the mirror the mirrored transform's world position and rotation, each when its flag is set.
+// Gives the target transform the source transform's world position and rotation, each when its flag is set.
 extern "C" void UpdateXfMirror(void *unused, XFMIRROR *pmirror)
 {
     MATRIX3Q rotation;

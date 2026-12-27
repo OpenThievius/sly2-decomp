@@ -7,6 +7,7 @@
 #include "classinfo.h"
 #include "types.h"
 #include "cref.h"
+#include "splicebuiltins.h"
 #include "sly2.h"
 #include "timedcall.h"
 #include "splicenodes.h"
@@ -228,7 +229,7 @@ extern "C" CPair **BuildScriptCall(CPair **ppairOut, void *pbasic, unsigned oid,
     PairHandle_Assign(&list->next, created);
     CPair *object = list->next;
     SetScriptValueObject(&object->ref, pbasic);
-    if (prefArgs != 0 && prefArgs->m_tagk != 0)
+    if (prefArgs != 0 && prefArgs->m_tagk != SCRIPT_TAG_EMPTY_LIST)
         PairHandle_Assign(&object->next, (CPair *)prefArgs->m_tag.m_ppair);
     PairHandle_Init(ppairOut, handle);
     CPair *ppair = handle;

@@ -15,7 +15,8 @@ void ReblendAsegbl(ASEGBL *);
 extern char D_002C3DC0[], D_002C3DC8[], D_002C3DD0[], D_002C3DD8[];
 }
 
-/* Once both runs have their asegs, builds the blend of them and times its footstep channels by the second section. */
+/* Once the first run has its aseg, builds the blend of the two and sets the section that times each channel: the second for transform
+   ids 16, 18 and 20, none for ids outside 16 to 21, which keep theirs. */
 void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(RUNBLEND *prun)
 {
     if (prun->abl[0].paseg == 0)

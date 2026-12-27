@@ -2,7 +2,7 @@
 #include "attach.h"
 extern "C" float g_2dded0;
 
-/* ATTACH under the name SetJtHfdk's symbol carries */
+/* SetJtHfdk is given the player's attachment */
 struct JTPART : ATTACH {};
 enum HFDK { HFDK_NONE = 0 };
 

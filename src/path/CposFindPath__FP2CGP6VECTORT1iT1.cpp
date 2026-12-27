@@ -20,7 +20,7 @@ extern QW g_2a2da0;
 }
 void FindPathAStar(CG *, CGV *, CGV *, int, int *, CGV **);
 
-/* the most vertices a path through the graph holds */
+/* the length of the array FindPathAStar stores the path in; it does not check it */
 #define CPCGV_PATH_MAX 0x80
 
 static inline void *PvAllocStack(ALLOCREQ *preq, int cb)

@@ -73,7 +73,7 @@ extern "C" void BlendPrevFrame__Fv(void)
     AllocStatic__4DMASiP2QW(&gifs, 100, packet);
     AddDmaCnt__4DMAS(&gifs);
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
-    PackAD__4GIFSll(&gifs, 0x3F, 0);
+    PackAD__4GIFSll(&gifs, GSREG_TEXFLUSH, 0);
 
     u64 *frame;
     if (g_2dedb0 & 1)
@@ -99,7 +99,7 @@ extern "C" void BlendPrevFrame__Fv(void)
 
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
     PackAD__4GIFSll(&gifs, GSREG_SCISSOR_1, ((s64)(GS_FIELD_HEIGHT - 1) << 48) | 0x01FF0000L);
-    PackAD__4GIFSll(&gifs, 0x61, 0);
+    PackAD__4GIFSll(&gifs, GSREG_FINISH, 0);
     EndGifPacket(&gifs);
     AddDmaEndTag(&gifs);
     EndDmaCnt__4DMAS(&gifs);

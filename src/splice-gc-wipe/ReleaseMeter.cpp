@@ -1,6 +1,6 @@
 #include "meter.h"
 
-extern "C" void SetMeterState(METER *, int);
+extern "C" void SetMeterState(METER *, unsigned);
 
 extern "C" void ReleaseMeter(METER *meter)
 {

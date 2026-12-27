@@ -16,7 +16,8 @@ extern "C" int func_002355E0(int, int);
 
 #define INTC_VIF1 5
 
-// Hooks and enables the VIF1 interrupt, makes the frame semaphores and sets up the two blip lists.
+// Hooks and enables the VIF1 interrupt, makes the frame semaphores, sets up the two blip lists
+// and starts the render thread.
 void StartupFrame()
 {
     AddIntcHandler(INTC_VIF1, Vif1InterruptHandler, 0);

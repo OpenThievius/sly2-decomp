@@ -34,8 +34,8 @@ extern "C" QW g_2a2dc0; // the z axis
 
 extern "C" QW g_2a2dd0; // the zero vector
 
-// The velocity that lobs a shot from origin to target under gravity, its launch angle raised from the straight line toward
-// vertical by the fraction sin(blend); the zero vector when there is none.
+// The velocity that lobs a shot from origin to target under gravity, its launch angle raised from the line to the target (level,
+// when the target is below) toward vertical by the fraction sin(blend); the zero vector when there is none.
 extern "C" QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW origin, QW target, float blend, QW gravity, SO *pso)
 {
     float sinBlend = sinf(blend);

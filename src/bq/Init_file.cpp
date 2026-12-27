@@ -170,12 +170,12 @@ extern struct SLOTHEAP B_00452120;
 extern struct SLOTHEAP B_00452148;
 extern struct SLOTHEAP B_00452170;
 
-#define DEFAULT_INIT_PRIORITY 0xFFFF
+#define STATIC_INIT_PRIORITY 0xFFFF
 #define NODE_HEAP_ALIGNMENT 0x10
 
 // The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void StaticInitSharedSlotheaps(s32 initialize, s32 priority) {
-    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
+    if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
@@ -201,6 +201,6 @@ void StaticInitSharedSlotheaps(s32 initialize, s32 priority) {
 extern "C" {
 
 void GlobalCtorSharedSlotheaps(void) {
-    StaticInitSharedSlotheaps(1, DEFAULT_INIT_PRIORITY);
+    StaticInitSharedSlotheaps(1, STATIC_INIT_PRIORITY);
 }
 }

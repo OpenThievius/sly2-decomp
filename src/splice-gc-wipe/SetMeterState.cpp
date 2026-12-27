@@ -24,7 +24,8 @@ void StopBlotSpriteLabel(BLOT *, int);
 void PlayBlotSpriteLabel(BLOT *, int);
 }
 
-// Enters a state and selects its blot label. The power bar is shown only when the character owns a gadget that uses power.
+// Enters a state, selecting the blot label the state has, if any. Entering METERSTATE_Shown shows the power bar only when the
+// character owns a gadget that uses power.
 extern "C" void SetMeterState(METER *meter, unsigned state)
 {
     if (meter->state == state) return;

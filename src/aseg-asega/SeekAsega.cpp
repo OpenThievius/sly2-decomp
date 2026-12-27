@@ -32,8 +32,8 @@ extern "C" void SeekAsega(ASEGA *pasega, int seek, float dtLocal, float svtLocal
         for (ACTASEG *pact = pasega->pactFirst; pact != 0; pact = pact->pactNext) {
             if (!FActDrivesXf(pact))
                 continue;
-            float tClock = *pact->act.pxf->ptMin;
-            if (tClock < pact->act.pxf->tMin || pact->act.pxf->tMax < tClock) {
+            float gMin = *pact->act.pxf->ptMin;
+            if (gMin < pact->act.pxf->tMin || pact->act.pxf->tMax < gMin) {
                 CallActSlot4(&pact->act);
             }
             WakeXf(pact->act.palo, pact->act.pxf);

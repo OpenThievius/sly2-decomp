@@ -21,15 +21,16 @@ struct sceMpegCbDataStr {
     /* 0x0C */ u32 size;
 };
 
+/* a ring of bytes: filled at one position, drained at another */
 struct CByteQueue {
     /* 0x00 */ u8 *pbBuffer;
     /* 0x04 */ s32 cbBuffer;  /* CByteQueue::Init stores it; Reset copies it to cbFree */
     /* 0x08 */ s32 ibFill;
     /* 0x0C */ s32 ibDrain;
     /* 0x10 */ s32 cbFree;    /* FMpegAcceptVideo compares the chunk size with it */
-    /* 0x14 */ s32 cbData;    /* FMpegDecodeVideo reads the queued byte count */
-    /* 0x18 */ s32 cbHeld;
-    /* 0x1C */ s32 cbTotal;
+    /* 0x14 */ s32 cbData;    /* filled and not drained yet; FMpegDecodeVideo reads the queued byte count */
+    /* 0x18 */ s32 cbHeld;    /* drained and not given back by FreeDrain yet */
+    /* 0x1C */ s32 cbTotal;   /* filled since the reset */
     void Init(int cb, void *pv);
     void Reset();
     int CbFill(int cb, u8 *pb);     /* FMpegAcceptVideo, FMpegDecodeVideo */
